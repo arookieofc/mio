@@ -14,6 +14,8 @@ type Scenario = {
   ai?: boolean
   long?: boolean
   continueState?: RebaseContinueState
+  /** The branch a paused operation names under its verb. */
+  rebasing?: string
   /** Which in-flight step to show, or an Abort the host can't run. */
   busy?: 'continue' | 'resolve' | 'abort' | 'host-unsupported'
 }
@@ -44,10 +46,11 @@ function Row({
   ai = true,
   long,
   continueState = 'ready',
-  busy
+  busy,
+  rebasing
 }: Scenario & { kind: OperationRowOperation }): React.JSX.Element {
   const resolve = ai ? { busy: busy === 'resolve', onPress: () => {} } : null
-  const branch = long ? LONG_BRANCH : 'feature/ledger'
+  const branch = rebasing ?? (long ? LONG_BRANCH : 'feature/ledger')
   const detached = getWorktreeGitIdentityDisplay({ head: SHA })
   const note = detached?.kind === 'detached' ? detached.sourceControlLabel : null
   if (kind === 'rebase') {
@@ -155,6 +158,16 @@ export const rebaseConflicts260 = at(260, { kind: 'rebase', conflicts: 2 })
 export const rebaseConflicts220 = at(220, { kind: 'rebase', conflicts: 2, long: true })
 export const rebaseConflictsNoAi260 = at(260, { kind: 'rebase', conflicts: 2, ai: false })
 export const rebaseEmptyStep260 = at(260, { kind: 'rebase', conflicts: 0, continueState: 'empty' })
+export const rebasingLong260 = at(260, {
+  kind: 'rebase',
+  conflicts: 0,
+  rebasing: 'feature/very-long-example-branch-name-for-testing'
+})
+export const rebasingShort260 = at(260, {
+  kind: 'rebase',
+  conflicts: 0,
+  rebasing: 'feature/ledger'
+})
 export const rebaseCheckFailed220 = at(220, {
   kind: 'rebase',
   conflicts: 0,
@@ -194,7 +207,7 @@ export const cherryPickHostUnsupported = defineFixture({
   }
 })
 
-// A long translated detail beside a long Retry label at the narrowest width truncates, never blanks.
+// A long translated detail beside a long Retry label at the narrowest width truncates on its own line.
 export const longDetail220 = defineFixture({
   width: 220 + 32,
   render: () => (
