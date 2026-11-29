@@ -1,7 +1,10 @@
 import { type ReactNode, useCallback, useEffect, useLayoutEffect, useState } from 'react'
 import { useLatestRef } from '../../hooks/use-latest-ref'
 import { MountedBottomDrawer, type MountedBottomDrawerProps } from './mounted-bottom-drawer'
-import { useBottomDrawerModalHost } from './bottom-drawer-modal-host-scope'
+import {
+  InsideBottomDrawerContext,
+  useBottomDrawerModalHost
+} from './bottom-drawer-modal-host-scope'
 import { SheetPageScrollContext } from '../nav-bar/sheet-page-scroll'
 
 // Own one Modal and swap only after prior unmount commit: iOS rejects second presentation even mid-close.
@@ -87,7 +90,9 @@ export function KeyedBottomDrawer<T>({
       onHidden={handleHidden}
     >
       <SheetPageScrollContext.Provider value={null}>
-        {children(presented)}
+        <InsideBottomDrawerContext.Provider value={true}>
+          {children(presented)}
+        </InsideBottomDrawerContext.Provider>
       </SheetPageScrollContext.Provider>
     </MountedBottomDrawer>
   )
