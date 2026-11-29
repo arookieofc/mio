@@ -73,15 +73,27 @@ export function webhookOnlyWhen(filters: WebhookFilters, t: Translate, intlLocal
     : t('bots.webhooks.everyCall', 'Every call')
 }
 
-export function webhookErrorMessage(code: WebhookErrorCode, botName: string, t: Translate): string {
+/** The bot's computer is too old for its hooks; the page shows the update notice for it. */
+export function webhookHostNeedsUpdate(host: PhoneWebhook['host'] | WebhookErrorCode): boolean {
+  return host === 'host_needs_update'
+}
+
+export function webhookErrorMessage(
+  code: WebhookErrorCode,
+  botName: string,
+  t: Translate,
+  /** The shared update line (useHostUpdateToast) naming the bot's computer, or the server it runs on. */
+  hostUpdateLine: string
+): string {
   switch (code) {
     case 'webhook_not_found':
       return t('bots.webhooks.errors.notFound', 'This webhook was deleted.')
     case 'webhooks_unavailable':
       return t('bots.webhooks.errors.unavailable', 'Webhooks aren’t available right now.')
     case 'host_offline':
-    case 'host_needs_update':
       return webhookHostLine(code, botName, t) ?? ''
+    case 'host_needs_update':
+      return hostUpdateLine
     case 'failed':
       return t('bots.errors.generic', 'Something went wrong. Try again.')
   }
