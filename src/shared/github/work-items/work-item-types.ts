@@ -68,7 +68,7 @@ export type GitHubWorkItemDetails = {
   body: string
   bodyImageUrls?: Record<string, string>
   comments: PRComment[]
-  /** Issue-only provider activity such as assignment, references, project moves, and state changes. */
+  /** Provider activity such as assignment, references, project moves, review lifecycle, and state changes. */
   timelineItems?: GitHubIssueTimelineItem[]
   /** Only set for PRs. Head/base SHAs used by the Files tab to fetch per-file content. */
   headSha?: string

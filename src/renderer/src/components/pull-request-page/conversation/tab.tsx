@@ -18,6 +18,10 @@ import {
   type PRCommentAudienceFilter
 } from '../../../../../shared/source-control/review-comments/pr-comment-audience'
 import { groupPRComments } from '../../../../../shared/source-control/review-comments/pr-comment-groups'
+import {
+  EMPTY_TIMELINE_ITEMS,
+  getPRConversationEntries
+} from '../../../../../shared/source-control/review-comments/pr-conversation-entries'
 import { resolveCommentReplyTarget } from '@/components/github/comment-reply-target-state'
 import { runWorkItemBodyUpdate } from '@/components/github/github-work-item-edit-mutations'
 import { resolvePullRequestRepo } from '@/components/github/github-work-item-identity'
@@ -36,16 +40,16 @@ import type {
   GitHubWorkItemDetails
 } from '../../../../../shared/github/work-items/work-item-types'
 import type { PRCheckDetail } from '../../../../../shared/github/checks/check-types'
-import type { PRComment } from '../../../../../shared/github/comments/comment-types'
+import type {
+  GitHubIssueTimelineItem,
+  PRComment
+} from '../../../../../shared/github/comments/comment-types'
 import { cn } from '@/lib/class-names'
 import { translate } from '@/i18n/i18n'
 import { useTranslate } from '@/i18n/use-translate'
 import type { PullRequestPageProjectOrigin } from '../page-types'
 import { buildMentionOptions } from '../mentions/options'
-import { PRActionsPanel } from '../actions/panel'
-import { PRAssigneesPanel } from '@/components/github/PRAssigneesPanel'
-import { PRReviewersPanel } from '../reviewers/panel'
-import { ChecksTab } from '../checks/tab'
+import { ConversationRightPanel } from './right-panel'
 import { GHCommentComposer } from '../comments/composer'
 import { PRReviewSubmitForm } from '../reviews/submit-form'
 import { ConversationDescription } from './description'
@@ -61,6 +65,7 @@ export function ConversationTab({
   body,
   bodyImageUrls,
   comments,
+  timelineItems,
   files,
   headSha,
   baseSha,
@@ -84,6 +89,7 @@ export function ConversationTab({
   body: string
   bodyImageUrls?: Record<string, string>
   comments: PRComment[]
+  timelineItems?: GitHubIssueTimelineItem[]
   files: GitHubPRFile[]
   headSha: string | undefined
   baseSha: string | undefined
@@ -126,6 +132,11 @@ export function ConversationTab({
     [botAuthorOverrides, commentFilter, comments]
   )
   const visibleCommentGroups = useMemo(() => groupPRComments(visibleComments), [visibleComments])
+  const resolvedTimelineItems = timelineItems ?? EMPTY_TIMELINE_ITEMS
+  const conversationEntries = useMemo(
+    () => getPRConversationEntries(visibleCommentGroups, resolvedTimelineItems),
+    [visibleCommentGroups, resolvedTimelineItems]
+  )
   const resolvedReplyingTo = resolveCommentReplyTarget(replyingTo, visibleComments)
   const mentionOptions = useMemo(
     () =>
@@ -246,47 +257,21 @@ export function ConversationTab({
 
   const rightPanel =
     item.type === 'pr' ? (
-      <div className="flex h-fit flex-col gap-5 xl:sticky xl:top-4">
-        <PRActionsPanel
-          item={item}
-          headSha={headSha}
-          repoPath={repoPath}
-          repoId={item.repoId}
-          sourceContext={sourceContext}
-          projectOrigin={projectOrigin}
-          localState={localState}
-          onStateChange={onStateChange}
-          onMutated={onMutated}
-        />
-        <PRAssigneesPanel
-          item={item}
-          repoPath={repoPath}
-          projectOrigin={projectOrigin}
-          sourceContext={sourceContext}
-          onMutated={onMutated}
-        />
-        <PRReviewersPanel
-          item={item}
-          loading={loading}
-          repoPath={repoPath}
-          sourceContext={sourceContext}
-          projectOrigin={projectOrigin}
-          onReviewersRequested={onReviewersRequested}
-          onMutated={onMutated}
-        />
-        <aside className="overflow-hidden rounded-lg border border-border/50 bg-card shadow-xs">
-          <ChecksTab
-            item={item}
-            repoPath={repoPath}
-            repoId={item.repoId}
-            sourceContext={sourceContext}
-            headSha={headSha}
-            checks={checks}
-            loading={loading || !detailsLoaded}
-            onChecksUpdated={onChecksUpdated}
-          />
-        </aside>
-      </div>
+      <ConversationRightPanel
+        item={item}
+        repoPath={repoPath}
+        sourceContext={sourceContext}
+        projectOrigin={projectOrigin}
+        headSha={headSha}
+        checks={checks}
+        loading={loading}
+        detailsLoaded={detailsLoaded}
+        localState={localState}
+        onStateChange={onStateChange}
+        onMutated={onMutated}
+        onChecksUpdated={onChecksUpdated}
+        onReviewersRequested={onReviewersRequested}
+      />
     ) : null
 
   return (
@@ -351,7 +336,8 @@ export function ConversationTab({
             comments={comments}
             loadingSkeleton={detailsPending}
             visibleComments={visibleComments}
-            visibleCommentGroups={visibleCommentGroups}
+            conversationEntries={conversationEntries}
+            timelineItemsLength={resolvedTimelineItems.length}
             commentFilter={commentFilter}
             commentCounts={commentCounts}
             repoPath={repoPath}

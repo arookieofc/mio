@@ -6,7 +6,6 @@ import {
   getPrCommentAudienceFilters
 } from '@/lib/source-control/review/comments/pr-comment-audience-labels'
 import type { PRCommentAudienceFilter } from '../../../../../shared/source-control/review-comments/pr-comment-audience'
-import type { PRCommentGroup } from '../../../../../shared/source-control/review-comments/pr-comment-groups'
 import type { PRComment } from '../../../../../shared/github/comments/comment-types'
 import type { GitHubRepositoryIdentity as GitHubOwnerRepo } from '../../../../../shared/github/repositories/repository-identity'
 import type { GitHubPRFile } from '../../../../../shared/github/pull-requests/pull-request-types'
@@ -14,6 +13,7 @@ import type { GitHubWorkItem } from '../../../../../shared/github/work-items/wor
 import type { TaskSourceContext } from '../../../../../shared/work-items/task-source-context'
 import { useTranslate } from '@/i18n/use-translate'
 import type { IssueConversationEntry } from './issue-conversation-entries'
+import type { PRConversationEntry } from '../../../../../shared/source-control/review-comments/pr-conversation-entries'
 import { ConversationTabCommentCard } from './conversation-tab-comment-card'
 import { ConversationTabCommentGroup } from './conversation-tab-comment-group'
 import { ConversationTabTimelineActivity } from './conversation-tab-timeline'
@@ -24,9 +24,9 @@ export function ConversationTabActivity({
   commentFilter,
   commentCounts,
   visibleComments,
-  visibleCommentGroups,
   resolvedTimelineItemsLength,
   issueConversationEntries,
+  prConversationEntries,
   commentCardProps,
   onCommentFilterChange
 }: {
@@ -35,9 +35,9 @@ export function ConversationTabActivity({
   commentFilter: PRCommentAudienceFilter
   commentCounts: Record<PRCommentAudienceFilter, number>
   visibleComments: PRComment[]
-  visibleCommentGroups: PRCommentGroup[]
   resolvedTimelineItemsLength: number
   issueConversationEntries: IssueConversationEntry[]
+  prConversationEntries: PRConversationEntry[]
   commentCardProps: {
     repoPath: string | null
     repoId: string
@@ -69,9 +69,9 @@ export function ConversationTabActivity({
             ? t('auto.components.GitHubItemDialog.timeline.activity', 'Activity')
             : t('auto.components.GitHubItemDialog.1506916c09', 'Comments')}
         </span>
-        {comments.length + (item.type === 'issue' ? resolvedTimelineItemsLength : 0) > 0 && (
+        {comments.length + resolvedTimelineItemsLength > 0 && (
           <span className="rounded-full border border-border/50 bg-muted/30 px-1.5 py-0.5 text-[11px] tabular-nums text-muted-foreground">
-            {comments.length + (item.type === 'issue' ? resolvedTimelineItemsLength : 0)}
+            {comments.length + resolvedTimelineItemsLength}
           </span>
         )}
       </div>
@@ -120,24 +120,28 @@ export function ConversationTabActivity({
             )}
           </div>
         )
-      ) : comments.length === 0 ? (
+      ) : comments.length === 0 && prConversationEntries.length === 0 ? (
         <div className="rounded-lg border border-dashed border-border/50 px-3 py-6 text-left text-[13px] text-muted-foreground">
           {t('auto.components.GitHubItemDialog.5a94f3d0e9', 'No comments yet.')}
         </div>
-      ) : visibleComments.length === 0 ? (
+      ) : visibleComments.length === 0 && prConversationEntries.length === 0 ? (
         <div className="rounded-lg border border-dashed border-border/50 px-3 py-6 text-center text-[13px] text-muted-foreground">
           {getPRCommentAudienceEmptyLabel(commentFilter, t)}
         </div>
       ) : (
         <div className="flex min-w-0 flex-col gap-3">
-          {visibleCommentGroups.map((group) => (
-            <ConversationTabCommentGroup
-              itemType={item.type}
-              key={group.kind === 'thread' ? group.root.id : group.comment.id}
-              group={group}
-              {...commentCardProps}
-            />
-          ))}
+          {prConversationEntries.map((entry) =>
+            entry.kind === 'activity' ? (
+              <ConversationTabTimelineActivity key={entry.id} activity={entry.activity} />
+            ) : (
+              <ConversationTabCommentGroup
+                itemType={item.type}
+                key={entry.id}
+                group={entry.group}
+                {...commentCardProps}
+              />
+            )
+          )}
         </div>
       )}
     </>

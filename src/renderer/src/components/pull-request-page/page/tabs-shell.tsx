@@ -138,6 +138,7 @@ export function PullRequestPageTabs({
             body={body}
             bodyImageUrls={bodyImageUrls}
             comments={comments}
+            timelineItems={details?.timelineItems}
             files={files}
             headSha={details?.headSha}
             baseSha={details?.baseSha}

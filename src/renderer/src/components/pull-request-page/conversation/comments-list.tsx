@@ -5,11 +5,8 @@ import {
   getPRCommentAudienceEmptyLabel,
   getPrCommentAudienceFilters
 } from '@/lib/source-control/review/comments/pr-comment-audience-labels'
-import {
-  getPRCommentGroupId,
-  type PRCommentGroup
-} from '../../../../../shared/source-control/review-comments/pr-comment-groups'
 import type { PRCommentAudienceFilter } from '../../../../../shared/source-control/review-comments/pr-comment-audience'
+import type { PRConversationEntry } from '../../../../../shared/source-control/review-comments/pr-conversation-entries'
 import type { GitHubRepositoryIdentity as GitHubOwnerRepo } from '../../../../../shared/github/repositories/repository-identity'
 import type { GitHubPRFile } from '../../../../../shared/github/pull-requests/pull-request-types'
 import type { PRComment } from '../../../../../shared/github/comments/comment-types'
@@ -18,13 +15,15 @@ import type { MentionOption } from '../page-types'
 import { useTranslate } from '@/i18n/use-translate'
 import { ConversationCommentGroup } from './comment-group'
 import { CommentAudienceFilterLoading, CommentCardsLoading } from './conversation-loading'
+import { ConversationTabTimelineActivity } from '../../github-item-dialog/discuss-item/conversation-tab-timeline'
 
 export function ConversationCommentsList({
   itemType,
   comments,
   loadingSkeleton = false,
   visibleComments,
-  visibleCommentGroups,
+  conversationEntries,
+  timelineItemsLength,
   commentFilter,
   commentCounts,
   repoPath,
@@ -47,7 +46,8 @@ export function ConversationCommentsList({
   /** Cold read: no details yet. Never shows "No comments yet." before a read confirms it. */
   loadingSkeleton?: boolean
   visibleComments: PRComment[]
-  visibleCommentGroups: PRCommentGroup[]
+  conversationEntries: PRConversationEntry[]
+  timelineItemsLength: number
   commentFilter: PRCommentAudienceFilter
   commentCounts: Record<PRCommentAudienceFilter, number>
   repoPath: string | null
@@ -73,9 +73,9 @@ export function ConversationCommentsList({
         <span className="text-[13px] font-medium text-foreground">
           {t('auto.components.PullRequestPage.3463d10a63', 'Comments')}
         </span>
-        {comments.length > 0 && (
+        {comments.length + timelineItemsLength > 0 && (
           <span className="rounded-full border border-border/50 bg-muted/30 px-1.5 py-0.5 text-[11px] tabular-nums text-muted-foreground">
-            {comments.length}
+            {comments.length + timelineItemsLength}
           </span>
         )}
       </div>
@@ -107,36 +107,40 @@ export function ConversationCommentsList({
 
       {loadingSkeleton ? (
         <CommentCardsLoading />
-      ) : comments.length === 0 ? (
+      ) : comments.length === 0 && timelineItemsLength === 0 ? (
         <div className="rounded-lg border border-dashed border-border/50 px-3 py-6 text-left text-[13px] text-muted-foreground">
           {t('auto.components.PullRequestPage.d2d589556c', 'No comments yet.')}
         </div>
-      ) : visibleComments.length === 0 ? (
+      ) : visibleComments.length === 0 && timelineItemsLength === 0 ? (
         <div className="rounded-lg border border-dashed border-border/50 px-3 py-6 text-center text-[13px] text-muted-foreground">
           {getPRCommentAudienceEmptyLabel(commentFilter, t)}
         </div>
       ) : (
         <div className="flex min-w-0 flex-col gap-3">
-          {visibleCommentGroups.map((group) => (
-            <ConversationCommentGroup
-              key={getPRCommentGroupId(group)}
-              group={group}
-              repoPath={repoPath}
-              repoId={repoId}
-              sourceContext={sourceContext}
-              itemType={itemType}
-              prNumber={prNumber}
-              prRepo={prRepo}
-              files={files}
-              headSha={headSha}
-              baseSha={baseSha}
-              markdownGitHubRepo={markdownGitHubRepo}
-              mentionOptions={mentionOptions}
-              resolvedReplyingTo={resolvedReplyingTo}
-              onToggleReply={onToggleReply}
-              onSubmitReply={onSubmitReply}
-            />
-          ))}
+          {conversationEntries.map((entry) =>
+            entry.kind === 'activity' ? (
+              <ConversationTabTimelineActivity key={entry.id} activity={entry.activity} />
+            ) : (
+              <ConversationCommentGroup
+                key={entry.id}
+                group={entry.group}
+                repoPath={repoPath}
+                repoId={repoId}
+                sourceContext={sourceContext}
+                itemType={itemType}
+                prNumber={prNumber}
+                prRepo={prRepo}
+                files={files}
+                headSha={headSha}
+                baseSha={baseSha}
+                markdownGitHubRepo={markdownGitHubRepo}
+                mentionOptions={mentionOptions}
+                resolvedReplyingTo={resolvedReplyingTo}
+                onToggleReply={onToggleReply}
+                onSubmitReply={onSubmitReply}
+              />
+            )
+          )}
         </div>
       )}
     </>

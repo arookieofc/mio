@@ -66,6 +66,20 @@ export type GitHubIssueTimelineItem = {
     | 'closed'
     | 'reopened'
     | 'moved_columns_in_project'
+    | 'labeled'
+    | 'unlabeled'
+    | 'renamed'
+    | 'review_requested'
+    | 'review_request_removed'
+    | 'reviewed'
+    | 'review_dismissed'
+    | 'committed'
+    | 'merged'
+    | 'head_ref_force_pushed'
+    | 'head_ref_deleted'
+    | 'head_ref_restored'
+    | 'ready_for_review'
+    | 'convert_to_draft'
   actor: string
   actorAvatarUrl: string
   createdAt: string
@@ -76,6 +90,24 @@ export type GitHubIssueTimelineItem = {
   previousColumnName?: string | null
   columnName?: string | null
   projectName?: string | null
+  /** Name of the label added or removed; only set for labeled/unlabeled. */
+  labelName?: string | null
+  /** Name or slug of the reviewer/team whose review was requested; only set for review_requested/review_request_removed. */
+  requestedReviewer?: string | null
+  /** Web URL of the underlying review/commit event for opening on GitHub. */
+  url?: string | null
+  /** GitHub review state (approved/changes_requested/commented/…) for reviewed events. */
+  reviewState?: string | null
+  /** True when the reviewed row carries a body that the comment list already shows. */
+  hasReviewBody?: boolean
+  /** First line of the commit message; only set for committed events. */
+  commitMessage?: string | null
+  /** Commit SHA for committed/merged/head_ref_force_pushed events. */
+  commitSha?: string | null
+  /** Title before the rename; only set for renamed events. */
+  renameFrom?: string | null
+  /** Title after the rename; only set for renamed events. */
+  renameTo?: string | null
 }
 
 export type GitHubCommentResult = { ok: true; comment: PRComment } | { ok: false; error: string }

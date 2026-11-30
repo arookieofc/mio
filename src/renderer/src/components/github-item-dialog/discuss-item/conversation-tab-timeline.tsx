@@ -1,5 +1,21 @@
 import React from 'react'
-import { CheckCircle2, CircleDot, Link2, MoveRight, UserMinus, UserPlus } from 'lucide-react'
+import {
+  CheckCircle2,
+  CircleDot,
+  CircleX,
+  Eye,
+  GitCommit,
+  GitMerge,
+  GitPullRequest,
+  Link2,
+  MoveRight,
+  Pencil,
+  Tag,
+  UserCheck,
+  UserMinus,
+  UserPlus,
+  UserX
+} from 'lucide-react'
 import { formatRelativeTime } from '@/components/github/work-item-state-presentation'
 import type {
   GitHubIssueTimelineItem,
@@ -134,6 +150,89 @@ function getTimelineActivityTemplate(
       return t('auto.components.GitHubItemDialog.timeline.reopenedThis', '<actor/> reopened this')
     case 'moved_columns_in_project':
       return getMovedTimelineTemplate(activity, t)
+    case 'labeled':
+      return t(
+        'auto.components.GitHubItemDialog.timeline.labeledThis',
+        '<actor/> added the <label/> label'
+      )
+    case 'unlabeled':
+      return t(
+        'auto.components.GitHubItemDialog.timeline.unlabeledThis',
+        '<actor/> removed the <label/> label'
+      )
+    case 'renamed':
+      return activity.renameFrom && activity.renameTo
+        ? t(
+            'auto.components.GitHubItemDialog.timeline.renamedFromTo',
+            '<actor/> changed the title from <before/> to <after/>'
+          )
+        : t('auto.components.GitHubItemDialog.timeline.renamedThis', '<actor/> changed the title')
+    case 'review_requested':
+      return t(
+        'auto.components.GitHubItemDialog.timeline.reviewRequestedFrom',
+        '<actor/> requested review from <reviewer/>'
+      )
+    case 'review_request_removed':
+      return t(
+        'auto.components.GitHubItemDialog.timeline.reviewRequestRemoved',
+        '<actor/> removed review request for <reviewer/>'
+      )
+    case 'reviewed':
+      if (activity.reviewState === 'approved') {
+        return t(
+          'auto.components.GitHubItemDialog.timeline.reviewApproved',
+          '<actor/> approved these changes'
+        )
+      }
+      if (activity.reviewState === 'changes_requested') {
+        return t(
+          'auto.components.GitHubItemDialog.timeline.reviewChangesRequested',
+          '<actor/> requested changes'
+        )
+      }
+      return t('auto.components.GitHubItemDialog.timeline.reviewedThis', '<actor/> reviewed')
+    case 'review_dismissed':
+      return t(
+        'auto.components.GitHubItemDialog.timeline.reviewDismissed',
+        '<actor/> dismissed a review'
+      )
+    case 'committed':
+      return activity.commitSha
+        ? t(
+            'auto.components.GitHubItemDialog.timeline.committedSha',
+            '<actor/> added commit <commit/>'
+          )
+        : t('auto.components.GitHubItemDialog.timeline.committedThis', '<actor/> added a commit')
+    case 'merged':
+      return t(
+        'auto.components.GitHubItemDialog.timeline.mergedThis',
+        '<actor/> merged this pull request'
+      )
+    case 'head_ref_force_pushed':
+      return t(
+        'auto.components.GitHubItemDialog.timeline.forcePushed',
+        '<actor/> force-pushed new commits'
+      )
+    case 'head_ref_deleted':
+      return t(
+        'auto.components.GitHubItemDialog.timeline.headRefDeleted',
+        '<actor/> deleted the head branch'
+      )
+    case 'head_ref_restored':
+      return t(
+        'auto.components.GitHubItemDialog.timeline.headRefRestored',
+        '<actor/> restored the head branch'
+      )
+    case 'ready_for_review':
+      return t(
+        'auto.components.GitHubItemDialog.timeline.readyForReview',
+        '<actor/> marked this pull request as ready for review'
+      )
+    case 'convert_to_draft':
+      return t(
+        'auto.components.GitHubItemDialog.timeline.convertToDraft',
+        '<actor/> converted this pull request to draft'
+      )
   }
 }
 
@@ -142,6 +241,7 @@ export function renderTimelineActivityMessage(
   t: Translate = translate
 ): React.ReactNode {
   const emphasis = 'font-medium text-foreground'
+  const shortSha = activity.commitSha ? activity.commitSha.slice(0, 7) : undefined
   return (
     <Trans
       i18n={i18n}
@@ -153,6 +253,16 @@ export function renderTimelineActivityMessage(
             {activity.assignee ?? t('auto.components.GitHubItemDialog.timeline.someone', 'someone')}
           </span>
         ),
+        reviewer: (
+          <span className={emphasis}>
+            {activity.requestedReviewer ??
+              t('auto.components.GitHubItemDialog.timeline.someone', 'someone')}
+          </span>
+        ),
+        label: <span className={emphasis}>{activity.labelName}</span>,
+        commit: <span className={emphasis}>{shortSha}</span>,
+        before: <span className={emphasis}>{activity.renameFrom}</span>,
+        after: <span className={emphasis}>{activity.renameTo}</span>,
         target: renderTimelineTarget(
           activity.event === 'closed' ? activity.closer : activity.source,
           t
@@ -165,23 +275,40 @@ export function renderTimelineActivityMessage(
   )
 }
 
+const TIMELINE_ACTIVITY_ICONS: Record<GitHubIssueTimelineItem['event'], typeof UserPlus> = {
+  assigned: UserPlus,
+  unassigned: UserMinus,
+  closed: CheckCircle2,
+  reopened: CircleDot,
+  moved_columns_in_project: MoveRight,
+  mentioned: Link2,
+  'cross-referenced': Link2,
+  labeled: Tag,
+  unlabeled: Tag,
+  renamed: Pencil,
+  review_requested: UserCheck,
+  review_request_removed: UserX,
+  reviewed: Eye,
+  review_dismissed: CircleX,
+  committed: GitCommit,
+  merged: GitMerge,
+  head_ref_force_pushed: GitPullRequest,
+  head_ref_deleted: GitPullRequest,
+  head_ref_restored: GitPullRequest,
+  ready_for_review: GitPullRequest,
+  convert_to_draft: GitPullRequest
+}
+
+function getTimelineActivityIcon(event: GitHubIssueTimelineItem['event']): typeof UserPlus {
+  return TIMELINE_ACTIVITY_ICONS[event]
+}
+
 export function renderTimelineActivity(
   activity: GitHubIssueTimelineItem,
   t?: Translate,
   intlLocale?: string
 ): React.JSX.Element {
-  const Icon =
-    activity.event === 'assigned'
-      ? UserPlus
-      : activity.event === 'unassigned'
-        ? UserMinus
-        : activity.event === 'closed'
-          ? CheckCircle2
-          : activity.event === 'reopened'
-            ? CircleDot
-            : activity.event === 'moved_columns_in_project'
-              ? MoveRight
-              : Link2
+  const Icon = getTimelineActivityIcon(activity.event)
   return (
     <div
       key={`activity-${activity.id}`}
