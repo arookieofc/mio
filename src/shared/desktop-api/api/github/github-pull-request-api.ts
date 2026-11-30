@@ -20,6 +20,7 @@ import type { GitHubRepositoryIdentity as GitHubOwnerRepo } from '../../../githu
 import type {
   GitHubPRFile,
   GitHubPRFileContents,
+  GitHubPRReviewEvent,
   GitHubViewer,
   PRInfo
 } from '../../../github/pull-requests/pull-request-types'
@@ -177,6 +178,20 @@ export type GithubPullRequestApi = {
   markPRReadyForReview: (
     args: GitHubRepoSelectorArgs & {
       prNumber: number
+      prRepo?: GitHubOwnerRepo | null
+    }
+  ) => Promise<{ ok: true } | { ok: false; error: string }>
+  markPRDraft: (
+    args: GitHubRepoSelectorArgs & {
+      prNumber: number
+      prRepo?: GitHubOwnerRepo | null
+    }
+  ) => Promise<{ ok: true } | { ok: false; error: string }>
+  submitPRReview: (
+    args: GitHubRepoSelectorArgs & {
+      prNumber: number
+      event: GitHubPRReviewEvent
+      body?: string
       prRepo?: GitHubOwnerRepo | null
     }
   ) => Promise<{ ok: true } | { ok: false; error: string }>

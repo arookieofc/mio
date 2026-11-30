@@ -25,6 +25,7 @@ type GitHubReviewMutationName =
   | 'setRepoPRAutoMerge'
   | 'markRepoPRReadyForReview'
   | 'markRepoPRDraft'
+  | 'submitRepoPRReview'
   | 'updateRepoPRState'
   | 'requestRepoPRReviewers'
   | 'removeRepoPRReviewers'
@@ -100,6 +101,7 @@ export function installRuntimeReviewCommandSurface(
     setRepoPRAutoMerge: ghm.setRepoPRAutoMerge.bind(ghm),
     markRepoPRReadyForReview: ghm.markRepoPRReadyForReview.bind(ghm),
     markRepoPRDraft: ghm.markRepoPRDraft.bind(ghm),
+    submitRepoPRReview: ghm.submitRepoPRReview.bind(ghm),
     updateRepoPRState: ghm.updateRepoPRState.bind(ghm),
     requestRepoPRReviewers: ghm.requestRepoPRReviewers.bind(ghm),
     removeRepoPRReviewers: ghm.removeRepoPRReviewers.bind(ghm),
@@ -125,6 +127,10 @@ export function installRuntimeReviewCommandSurface(
     updateGitHubIssueTypeBySlug: projects.updateGitHubIssueTypeBySlug.bind(projects),
     addGitHubIssueCommentBySlug: projects.addGitHubIssueCommentBySlug.bind(projects),
     updateGitHubIssueCommentBySlug: projects.updateGitHubIssueCommentBySlug.bind(projects),
-    deleteGitHubIssueCommentBySlug: projects.deleteGitHubIssueCommentBySlug.bind(projects)
+    deleteGitHubIssueCommentBySlug: projects.deleteGitHubIssueCommentBySlug.bind(projects),
+    listGitHubNotifications: projects.listGitHubNotifications.bind(projects),
+    markGitHubNotificationRead: projects.markGitHubNotificationRead.bind(projects),
+    markGitHubNotificationDone: projects.markGitHubNotificationDone.bind(projects),
+    markAllGitHubNotificationsRead: projects.markAllGitHubNotificationsRead.bind(projects)
   })
 }

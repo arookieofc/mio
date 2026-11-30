@@ -7,6 +7,7 @@ import {
   GitMerge,
   GitPullRequest,
   GitPullRequestClosed,
+  GitPullRequestDraft,
   LoaderCircle
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -32,6 +33,7 @@ import type { TaskSourceContext } from '../../../../../shared/work-items/task-so
 import type { PullRequestPageProjectOrigin } from '../page-types'
 import { WorkItemStateBadge } from '../presentation/state-badge'
 import { changePullRequestState, mergePullRequest, setPullRequestAutoMerge } from './merge-actions'
+import { setPullRequestDraft } from './draft-actions'
 import { openAppHttpLink } from '@/lib/browser/navigation/app-http-link-open'
 
 export function PRActionsPanel({
@@ -59,6 +61,7 @@ export function PRActionsPanel({
   const t = useTranslate()
   const [statePending, setStatePending] = useState(false)
   const [mergePending, setMergePending] = useState(false)
+  const [draftPending, setDraftPending] = useState(false)
   const patchWorkItem = useAppStore((s) => s.patchWorkItem)
   const patchProjectRowContent = useAppStore((s) => s.patchProjectRowContent)
   const confirm = useConfirmationDialog()
@@ -74,6 +77,7 @@ export function PRActionsPanel({
   const canMutateState = localState !== 'merged' && canMutateWithRepoContext
   const nextState: 'open' | 'closed' = localState === 'closed' ? 'open' : 'closed'
   const canMergeWithRepoContext = !!repoPath || mergeTarget.kind === 'environment'
+  const canChangeDraft = canMergeWithRepoContext && !draftPending
   const mergeDisabled =
     !canMergeWithRepoContext || mergePending || !mergePresentation.directMergeAvailable
 
@@ -96,6 +100,22 @@ export function PRActionsPanel({
     [item.id, item.repoId, onStateChange, patchProjectRowIfNeeded, patchWorkItem, sourceContext]
   )
 
+  const updateDraft = (draft: boolean): Promise<void> =>
+    setPullRequestDraft({
+      canMutate: canMergeWithRepoContext,
+      draftPending,
+      draft,
+      item,
+      repoPath,
+      repoId,
+      sourceContext,
+      prRepo,
+      confirm,
+      setDraftPending,
+      applyStatePatch,
+      onMutated
+    })
+
   return (
     <aside className="rounded-lg border border-border/50 bg-card p-3 shadow-xs">
       <div className="mb-3 flex items-center justify-between gap-2">
@@ -109,6 +129,22 @@ export function PRActionsPanel({
       </div>
 
       <div className="grid gap-2">
+        {localState === 'draft' && (
+          <Button
+            type="button"
+            size="sm"
+            className="w-full justify-center"
+            disabled={!canChangeDraft}
+            onClick={() => void updateDraft(false)}
+          >
+            {draftPending ? (
+              <LoaderCircle className="size-3.5 animate-spin" />
+            ) : (
+              <GitPullRequest className="size-3.5" />
+            )}
+            {t('auto.components.PullRequestPage.readyForReview', 'Ready for review')}
+          </Button>
+        )}
         <DropdownMenu modal={false}>
           <Tooltip>
             <TooltipTrigger asChild>
@@ -194,6 +230,12 @@ export function PRActionsPanel({
                 {getPullRequestMergeMethodLabel(method, t)}
               </DropdownMenuItem>
             ))}
+            {localState === 'open' && (
+              <DropdownMenuItem disabled={!canChangeDraft} onSelect={() => void updateDraft(true)}>
+                <GitPullRequestDraft className="size-4" />
+                {t('auto.components.PullRequestPage.convertToDraft', 'Convert to draft')}
+              </DropdownMenuItem>
+            )}
             <DropdownMenuItem onSelect={() => openAppHttpLink(item.url)}>
               <ExternalLink className="size-4" />
               {t('auto.components.PullRequestPage.7df8d5fc60', 'Open GitHub merge box')}

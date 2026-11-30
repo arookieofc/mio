@@ -181,6 +181,7 @@ export const EXECUTION_HOST_METHODS = [
   'github.resolveReviewThread',
   'github.setPRAutoMerge',
   'github.setPRFileViewed',
+  'github.submitPRReview',
   'github.updateIssue',
   'github.updatePR',
   'github.updatePRState',

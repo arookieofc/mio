@@ -107,3 +107,12 @@ export const PRReviewCommentReply = lazyZodSchema(() =>
     prRepo: SlugRepo.nullable().optional()
   })
 )
+
+export const SubmitPrReview = lazyZodSchema(() =>
+  RepoSelector.extend({
+    prNumber: z.number().int().positive(),
+    prRepo: SlugRepo.nullable().optional(),
+    event: z.enum(['APPROVE', 'REQUEST_CHANGES', 'COMMENT']),
+    body: z.string().optional()
+  })
+)

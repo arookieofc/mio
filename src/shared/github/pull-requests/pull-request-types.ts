@@ -20,6 +20,8 @@ export type PRConflictSummary = {
 
 export type GitHubPRMergeMethod = 'merge' | 'squash' | 'rebase'
 
+export type GitHubPRReviewEvent = 'APPROVE' | 'REQUEST_CHANGES' | 'COMMENT'
+
 export type GitHubPRMergeMethodSettings = {
   defaultMethod: GitHubPRMergeMethod
   allowedMethods: Record<GitHubPRMergeMethod, boolean>

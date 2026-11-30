@@ -34,6 +34,7 @@ import { usePRFilesDiffViewPersistence } from './view-restore'
 import { buildInlineReviewComments } from './inline-comments'
 import { usePRFileSectionHeights } from './section-heights'
 import { usePRFileActiveSection } from './active-section'
+import { canUseGitHubRepoContext } from '@/lib/work-items/github/github-source-runtime-context'
 import { openAppHttpLink } from '@/lib/browser/navigation/app-http-link-open'
 
 export function PRFilesCombinedDiffViewer({
@@ -49,7 +50,8 @@ export function PRFilesCombinedDiffViewer({
   baseSha,
   pendingViewedPaths,
   onCommentAdded,
-  onViewedChange
+  onViewedChange,
+  onReviewSubmitted
 }: PRFilesCombinedDiffViewerProps): React.JSX.Element {
   const t = useTranslate()
   const isDark = useDocumentDarkTheme()
@@ -320,6 +322,11 @@ export function PRFilesCombinedDiffViewer({
         onShowFileTree={() => setFileTreeCollapsed(false)}
         onToggleAllCollapsed={() => setAllSectionsCollapsed(!allSectionsCollapsed)}
         onToggleSideBySide={() => setSideBySide((prev) => !prev)}
+        review={
+          onReviewSubmitted && canUseGitHubRepoContext(repoPath, sourceContext)
+            ? { repoPath, repoId, sourceContext, prNumber, prRepo, onSubmitted: onReviewSubmitted }
+            : undefined
+        }
       />
       <div className="flex min-h-0 flex-1">
         <CombinedDiffFileTree

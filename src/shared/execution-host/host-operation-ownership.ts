@@ -88,6 +88,10 @@ export const HOST_OPERATION_OWNERSHIP = {
 /** Method overrides for scope-picked forge reads and streams without a subscription name. */
 const HOST_OPERATION_METHOD_OWNERSHIP = {
   'desktopBrowserBridge.attach': 'stream',
+  'github.getNotifications': 'scope-picked',
+  'github.markAllNotificationsRead': 'scope-picked',
+  'github.markNotificationDone': 'scope-picked',
+  'github.markNotificationRead': 'scope-picked',
   'github.project.listAccessible': 'scope-picked',
   'github.project.listViews': 'scope-picked',
   'github.project.resolveRef': 'scope-picked',

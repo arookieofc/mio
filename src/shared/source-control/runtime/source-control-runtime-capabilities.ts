@@ -7,6 +7,8 @@ import {
 export const GITHUB_COMPLETE_PR_CHECK_OBSERVATION_CAPABILITY =
   'github.complete-pr-check-observation.v1' as const
 export const GITHUB_MARK_PR_READY_RUNTIME_CAPABILITY = 'github.markPRReadyForReview' as const
+export const GITHUB_MARK_PR_DRAFT_RUNTIME_CAPABILITY = 'github.markPRDraft' as const
+export const GITHUB_SUBMIT_PR_REVIEW_RUNTIME_CAPABILITY = 'github.submitPRReview' as const
 export const GITHUB_EXACT_WORK_ITEM_TARGET_RUNTIME_CAPABILITY =
   'github.exact-work-item-target.v1' as const
 // Hosts with this capability let mobile call github.markPRReadyForReview.
@@ -17,6 +19,10 @@ export const MOBILE_GITHUB_MARK_PR_DRAFT_RUNTIME_CAPABILITY =
   'mobile.github.markPRDraft.v1' as const
 export const GITHUB_MARK_PR_READY_UPDATE_REQUIRED_MESSAGE =
   'Marking a pull request ready requires a newer Orca server. Update the server and try again.'
+export const GITHUB_MARK_PR_DRAFT_UPDATE_REQUIRED_MESSAGE =
+  'Converting a pull request to draft requires a newer Orca server. Update the server and try again.'
+export const GITHUB_SUBMIT_PR_REVIEW_UPDATE_REQUIRED_MESSAGE =
+  'Submitting a pull request review requires a newer Orca server. Update the server and try again.'
 export const GITLAB_READY_FOR_REVIEW_RUNTIME_CAPABILITY =
   'gitlab.updateMR.readyForReview.v1' as const
 export const GITLAB_READY_FOR_REVIEW_UPDATE_REQUIRED_MESSAGE =
@@ -40,6 +46,8 @@ export const SOURCE_CONTROL_RUNTIME_CAPABILITIES = [
   GITHUB_EXACT_WORK_ITEM_TARGET_RUNTIME_CAPABILITY,
   ANTIGRAVITY_CONFIGURED_MODEL_RUNTIME_CAPABILITY,
   GITHUB_MARK_PR_READY_RUNTIME_CAPABILITY,
+  GITHUB_MARK_PR_DRAFT_RUNTIME_CAPABILITY,
+  GITHUB_SUBMIT_PR_REVIEW_RUNTIME_CAPABILITY,
   MOBILE_GITHUB_MARK_PR_READY_RUNTIME_CAPABILITY,
   MOBILE_GITHUB_MARK_PR_DRAFT_RUNTIME_CAPABILITY,
   GITLAB_READY_FOR_REVIEW_RUNTIME_CAPABILITY,

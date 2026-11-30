@@ -132,7 +132,14 @@ export function TaskPageGitHubListChrome({
   const views = <TaskPageGitHubViews model={model} />
   const scope = <TaskPageRepositoryScope model={model} />
   if (model.githubMode !== 'items') {
-    return <TaskPageListBands model={model} scope={scope} views={views} />
+    // Notifications are account-wide, so the repository scope would not filter anything.
+    return (
+      <TaskPageListBands
+        model={model}
+        scope={model.githubMode === 'notifications' ? undefined : scope}
+        views={views}
+      />
+    )
   }
   const stateLabel = t('auto.components.TaskPage.issueFilterState', 'State')
   const presetLabel = t('auto.components.TaskPage.issueFilterPreset', 'Preset')

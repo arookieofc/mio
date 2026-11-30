@@ -15,6 +15,11 @@ export function TaskPageGitHubViews({ model }: Props): React.JSX.Element | null 
     handleSelectGithubTaskKind
   } = model
   const selectMode = (mode: (typeof githubModeButtons)[number]['id']): void => {
+    if (mode === 'notifications') {
+      // Resume state only persists items/project so older hosts keep parsing it.
+      setGithubMode('notifications')
+      return
+    }
     if (mode === 'project') {
       setGithubMode('project')
       setTaskResumeState({ githubMode: 'project' })
@@ -27,7 +32,7 @@ export function TaskPageGitHubViews({ model }: Props): React.JSX.Element | null 
   return (
     <RailPageViews
       label={t('auto.components.TaskPage.acef77f7ca', 'GitHub')}
-      value={githubMode === 'project' ? 'project' : activeGithubTaskKind}
+      value={githubMode === 'items' ? activeGithubTaskKind : githubMode}
       onValueChange={selectMode}
       onReselect={selectMode}
       items={githubModeButtons

@@ -4,11 +4,16 @@ import { requireGitHubWorkItemTargetDetails } from '../../../../../shared/github
 import { shouldAcceptMergedFallbackPR } from '../../../../../shared/github/pull-requests/refresh/pr-branch-fallback-rule'
 import type { PreloadApi } from '../../../../../shared/desktop-api/api-types'
 import {
+  GITHUB_MARK_PR_DRAFT_RUNTIME_CAPABILITY,
+  GITHUB_MARK_PR_DRAFT_UPDATE_REQUIRED_MESSAGE,
   GITHUB_MARK_PR_READY_RUNTIME_CAPABILITY,
-  GITHUB_MARK_PR_READY_UPDATE_REQUIRED_MESSAGE
+  GITHUB_MARK_PR_READY_UPDATE_REQUIRED_MESSAGE,
+  GITHUB_SUBMIT_PR_REVIEW_RUNTIME_CAPABILITY,
+  GITHUB_SUBMIT_PR_REVIEW_UPDATE_REQUIRED_MESSAGE
 } from '../../../../../shared/source-control/runtime/source-control-runtime-capabilities'
 import { translate } from '@/i18n/i18n'
 import { GITHUB_WEB_RPC_METHODS, type WebGitHubRuntimeMethod } from './web-github-routes'
+import { createGitHubNotificationsApi } from './web-github-notifications-api'
 
 import { mapRepoPathArg } from '@/runtime/source-control/forge/runtime-repo-selector-params'
 import { callRuntimeResult, getRemoteRuntimeStatus } from '../../runtime/client/web-runtime-calls'
@@ -22,6 +27,7 @@ export function createGitHubApi(): WebGitHubApi {
   const route = <Result>(method: WebGitHubRuntimeMethod, args?: unknown): Promise<Result> =>
     callRuntimeResult<Result>(method, mapRepoPathArg(args))
   const githubApi = {
+    ...createGitHubNotificationsApi(),
     viewer: () => Promise.resolve(null),
     repoSlug: (args) => route<WebGitHubResult<'repoSlug'>>(GITHUB_WEB_RPC_METHODS.repoSlug, args),
     repoUpstream: (args) =>
@@ -127,6 +133,20 @@ export function createGitHubApi(): WebGitHubApi {
         GITHUB_WEB_RPC_METHODS.markPRReadyForReview,
         args
       )
+    },
+    markPRDraft: async (args) => {
+      const status = await getRemoteRuntimeStatus().catch(() => null)
+      if (!status?.capabilities?.includes(GITHUB_MARK_PR_DRAFT_RUNTIME_CAPABILITY)) {
+        return { ok: false, error: GITHUB_MARK_PR_DRAFT_UPDATE_REQUIRED_MESSAGE }
+      }
+      return route<WebGitHubResult<'markPRDraft'>>(GITHUB_WEB_RPC_METHODS.markPRDraft, args)
+    },
+    submitPRReview: async (args) => {
+      const status = await getRemoteRuntimeStatus().catch(() => null)
+      if (!status?.capabilities?.includes(GITHUB_SUBMIT_PR_REVIEW_RUNTIME_CAPABILITY)) {
+        return { ok: false, error: GITHUB_SUBMIT_PR_REVIEW_UPDATE_REQUIRED_MESSAGE }
+      }
+      return route<WebGitHubResult<'submitPRReview'>>(GITHUB_WEB_RPC_METHODS.submitPRReview, args)
     },
     setPRAutoMerge: (args) =>
       route<WebGitHubResult<'setPRAutoMerge'>>(GITHUB_WEB_RPC_METHODS.setPRAutoMerge, args),

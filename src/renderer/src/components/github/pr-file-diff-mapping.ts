@@ -119,4 +119,6 @@ export type PRFilesCombinedDiffViewerProps = {
   pendingViewedPaths: ReadonlySet<string>
   onCommentAdded: (comment: PRComment) => void
   onViewedChange: (path: string, viewed: boolean) => Promise<boolean>
+  /** Enables the toolbar's Submit review action. */
+  onReviewSubmitted?: () => void
 }

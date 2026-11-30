@@ -234,6 +234,11 @@ export function PullRequestPageTabs({
               pendingViewedPaths={pendingViewedPaths}
               onCommentAdded={appendOptimisticComment}
               onViewedChange={handlePRFileViewedChange}
+              onReviewSubmitted={
+                localState === 'merged' || localState === 'closed'
+                  ? undefined
+                  : invalidateCurrentDetailsCache
+              }
             />
           )}
         </TabsContent>

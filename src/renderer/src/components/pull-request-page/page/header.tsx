@@ -27,6 +27,10 @@ import { useIntlLocale, useTranslate } from '@/i18n/use-translate'
 import type { GitHubWorkItem } from '../../../../../shared/github/work-items/work-item-types'
 import { getSolidStateTone } from '../presentation/state-badge'
 import { openAppHttpLink } from '@/lib/browser/navigation/app-http-link-open'
+import type { TaskSourceContext } from '../../../../../shared/work-items/task-source-context'
+import type { GitHubRepositoryIdentity as GitHubOwnerRepo } from '../../../../../shared/github/repositories/repository-identity'
+import type { GitHubWorkItemProjectOrigin } from '@/components/github/github-work-item-identity'
+import { PullRequestTitleEditor } from './title-editor'
 
 export function PullRequestPageHeader({
   workItem,
@@ -41,7 +45,14 @@ export function PullRequestPageHeader({
   localState,
   Icon,
   onOpenOrUsePR,
-  onUseWorkItem
+  onUseWorkItem,
+  repoPath,
+  repoId,
+  sourceContext,
+  projectOrigin,
+  prRepo,
+  canEditTitle,
+  onMutated
 }: {
   workItem: GitHubWorkItem
   displayWorkItem: GitHubWorkItem | null
@@ -56,6 +67,13 @@ export function PullRequestPageHeader({
   Icon: React.ComponentType<{ className?: string }>
   onOpenOrUsePR: () => void
   onUseWorkItem: () => void
+  repoPath: string | null
+  repoId: string | null
+  sourceContext?: TaskSourceContext | null
+  projectOrigin?: GitHubWorkItemProjectOrigin
+  prRepo: GitHubOwnerRepo | null
+  canEditTitle: boolean
+  onMutated: () => void
 }): React.JSX.Element {
   const t = useTranslate()
   const intlLocale = useIntlLocale()
@@ -140,7 +158,18 @@ export function PullRequestPageHeader({
         {/* Why: a floor rather than min-w-0 — otherwise the title shrinks away and the actions never wrap. */}
         <div className="flex flex-wrap items-start gap-4">
           <h1 className="min-w-40 flex-1 text-[26px] font-medium leading-snug text-foreground">
-            <span className="break-words">{workItem.title}</span>
+            <PullRequestTitleEditor
+              itemId={workItem.id}
+              number={workItem.number}
+              title={displayWorkItem?.title ?? workItem.title}
+              canEdit={canEditTitle}
+              repoPath={repoPath}
+              repoId={repoId}
+              sourceContext={sourceContext}
+              projectOrigin={projectOrigin}
+              prRepo={prRepo}
+              onMutated={onMutated}
+            />
             <span className="ml-2 align-baseline text-[20px] font-normal text-muted-foreground/70">
               #{workItem.number}
             </span>

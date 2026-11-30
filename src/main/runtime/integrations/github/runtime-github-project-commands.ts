@@ -20,6 +20,17 @@ import { resolveProjectRef } from '../../../github/project-view/project-view-ref
 import { updateIssueBySlug } from '../../../github/project-view/mutations'
 import { updateIssueTypeBySlug } from '../../../github/project-view/issue-type-mutation'
 import { updatePullRequestBySlug } from '../../../github/project-view/pull-request-mutation'
+import { listGitHubNotifications } from '../../../github/client/fetch/get-notifications'
+import {
+  markAllGitHubNotificationsRead,
+  markGitHubNotificationDone,
+  markGitHubNotificationRead
+} from '../../../github/client/update/notification-thread'
+import type {
+  GitHubNotificationThreadArgs,
+  ListGitHubNotificationsArgs,
+  MarkAllGitHubNotificationsReadArgs
+} from '../../../../shared/github/notifications/notification-types'
 import type {
   AddIssueCommentBySlugArgs,
   ClearProjectItemFieldArgs,
@@ -87,5 +98,17 @@ export class RuntimeGitHubProjectCommands {
   }
   deleteGitHubIssueCommentBySlug(args: DeleteIssueCommentBySlugArgs) {
     return deleteIssueCommentBySlug(args)
+  }
+  listGitHubNotifications(args?: ListGitHubNotificationsArgs) {
+    return listGitHubNotifications(args)
+  }
+  markGitHubNotificationRead(args: GitHubNotificationThreadArgs) {
+    return markGitHubNotificationRead(args)
+  }
+  markGitHubNotificationDone(args: GitHubNotificationThreadArgs) {
+    return markGitHubNotificationDone(args)
+  }
+  markAllGitHubNotificationsRead(args?: MarkAllGitHubNotificationsReadArgs) {
+    return markAllGitHubNotificationsRead(args)
   }
 }

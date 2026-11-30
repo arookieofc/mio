@@ -47,6 +47,7 @@ import { PRAssigneesPanel } from '@/components/github/PRAssigneesPanel'
 import { PRReviewersPanel } from '../reviewers/panel'
 import { ChecksTab } from '../checks/tab'
 import { GHCommentComposer } from '../comments/composer'
+import { PRReviewSubmitForm } from '../reviews/submit-form'
 import { ConversationDescription } from './description'
 import { ConversationCommentsList } from './comments-list'
 import { CommentComposerLoading } from './conversation-loading'
@@ -182,6 +183,11 @@ export function ConversationTab({
       ? Boolean(projectOrigin || bodySlug)
       : Boolean(projectOrigin || canUseRepoMutationContext)
   const bodyChanged = resolvedBodyDraft !== body
+  const canSubmitReview =
+    item.type === 'pr' &&
+    canUseRepoMutationContext &&
+    localState !== 'merged' &&
+    localState !== 'closed'
 
   const handleSaveBody = useCallback(async (): Promise<void> => {
     if (bodySaving || !bodyChanged) {
@@ -381,6 +387,21 @@ export function ConversationTab({
             mentionError={repoAssignees.error}
             onCommentAdded={onCommentAdded}
           />
+        )}
+        {detailsLoaded && canSubmitReview && (
+          <section className="rounded-lg border border-border/50 bg-card p-3 shadow-xs">
+            <h2 className="mb-3 text-[13px] font-medium text-foreground">
+              {t('auto.components.PullRequestPage.submitReview', 'Submit review')}
+            </h2>
+            <PRReviewSubmitForm
+              repoPath={repoPath ?? ''}
+              repoId={item.repoId}
+              sourceContext={sourceContext}
+              prNumber={item.number}
+              prRepo={prRepo}
+              onSubmitted={onMutated}
+            />
+          </section>
         )}
       </div>
 
