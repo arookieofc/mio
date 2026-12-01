@@ -1,15 +1,18 @@
 import type { TaskPageComposerActionsModel } from '../../use-task-page-composer-actions'
-import { getIssueTaskQueryPresets } from '@/components/task-page/task-page-localized-options'
-import { cn } from '@/lib/class-names'
+import {
+  getGitHubPRStateChips,
+  getGitHubPRWhoChips,
+  getIssueTaskQueryPresets
+} from '@/components/task-page/task-page-localized-options'
 import PRFilterDropdowns, {
   PRFilterPills,
   getPRFilterPills
 } from '@/components/github/PRFilterDropdowns'
-import { filterStateLabel } from '@/components/github/PRFilterSections'
 import { RailPagePrimaryButton, RailPageRefreshButton } from '@/components/rail-page/RailPageHeader'
 import { RailPageSearch } from '@/components/rail-page/RailPageSearch'
 import { TaskPageListBands } from '../../ListBands'
 import { TaskPageRepositoryScope } from '../../RepositoryScope'
+import { TaskPageGitHubRepositoryNavigation } from '../RepositoryNavigation'
 import { TaskPageGitHubViews } from './ModeControls'
 import {
   getDefaultPresetForGitHubTaskKind,
@@ -19,8 +22,11 @@ import {
 import { getTaskPresetQuery } from '../../../../../../shared/work-items/task-preset-query'
 import { parseTaskQuery } from '../../../../../../shared/work-items/task-query'
 import { Search, X, Plus } from 'lucide-react'
+import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { useTranslate } from '@/i18n/use-translate'
+import { cn } from '@/lib/class-names'
 import { resolveNewIssueOpenSeed } from '@/components/task-page/task-page-new-issue-draft'
 import { useAppStore } from '@/store/index'
 import { useShallow } from 'zustand/react/shallow'
@@ -31,9 +37,13 @@ import IssueSourceSelector, { issueSourceChipClass } from '@/components/github/I
 import RepoBadgeLabel from '@/components/repo/RepoBadgeLabel'
 import { repoMatchesHostIdentity } from '@/store/repos/repo-host-identity'
 import { deriveGitHubTaskPreset } from './task-page-preset-highlight'
-import { deriveGitHubPRStateChip } from './task-page-pr-chips'
+import {
+  deriveGitHubPRStateChip,
+  deriveGitHubPRWhoChip,
+  gitHubPRWhoChange
+} from './task-page-pr-chips'
 
-function PresetChip({
+function FilterChip({
   label,
   active,
   onSelect,
@@ -46,27 +56,21 @@ function PresetChip({
   onSetDefault?: () => void
 }): React.JSX.Element {
   return (
-    <button
+    <Button
       type="button"
+      variant={active ? 'secondary' : 'outline'}
+      size="toolbar"
       aria-pressed={active}
       onClick={onSelect}
-      onContextMenu={
-        onSetDefault
-          ? (event) => {
-              event.preventDefault()
-              onSetDefault()
-            }
-          : undefined
-      }
-      className={cn(
-        'rounded-md border px-2.5 py-1 text-xs font-medium transition',
-        active
-          ? 'border-border/50 bg-foreground/90 text-background shadow-xs'
-          : 'border-border/60 bg-background text-foreground shadow-xs hover:bg-muted/60'
-      )}
+      onContextMenu={(event) => {
+        if (onSetDefault) {
+          event.preventDefault()
+          onSetDefault()
+        }
+      }}
     >
       {label}
-    </button>
+    </Button>
   )
 }
 export function TaskPageGitHubListChrome({
@@ -89,12 +93,6 @@ export function TaskPageGitHubListChrome({
     perRepoSourceState,
     githubSourceDisplayState,
     handleRefreshGithubTasks,
-    setNewIssueOpen,
-    setNewIssueTitle,
-    setNewIssueBody,
-    setNewIssueLabels,
-    setNewIssueAssignees,
-    setNewIssueRepoId,
     newIssueTargetRepo,
     activeGithubTaskKind,
     appliedTaskQuery,
@@ -107,89 +105,71 @@ export function TaskPageGitHubListChrome({
     handleTaskSearchKeyDown,
     githubTasksBusy
   } = model
+  const isPullRequests = activeGithubTaskKind === 'prs'
+  const initialQuery = getTaskPresetQuery(getDefaultPresetForGitHubTaskKind(activeGithubTaskKind))
   const savedPreset = normalizeGitHubTaskPreset(model.settings?.defaultTaskViewPreset)
   const savedQuery = getTaskPresetQuery(savedPreset)
   const defaultQuery =
-    getGitHubTaskKind(savedPreset, savedQuery) === activeGithubTaskKind
-      ? savedQuery
-      : getTaskPresetQuery(getDefaultPresetForGitHubTaskKind(activeGithubTaskKind))
+    getGitHubTaskKind(savedPreset, savedQuery) === activeGithubTaskKind ? savedQuery : initialQuery
   const defaultFilters = parseTaskQuery(defaultQuery)
   const pills = getPRFilterPills(appliedTaskQuery, defaultFilters, t)
-  const highlightedPreset = deriveGitHubTaskPreset(activeGithubTaskKind, appliedTaskQuery)
-  const prStateChip = deriveGitHubPRStateChip(appliedTaskQuery)
   // Why: filter metadata for the primary slug is read from the host that owns the repo it came from.
   const primaryGithubFilterSource = perRepoSourceState.find((state) =>
-    activeGithubTaskKind === 'prs' ? state.sources?.prs : state.sources?.issues
+    isPullRequests ? state.sources?.prs : state.sources?.issues
   )
-  const primaryGithubFilterRepoId = primaryGithubFilterSource?.repoId ?? null
-  // Why the host: a twin's two rows share the id, so only the source's row host names one.
-  const primaryGithubFilterHostId = primaryGithubFilterSource?.hostId ?? null
+  const { repoId, hostId } = primaryGithubFilterSource ?? {}
   const primaryGithubFilterTarget = useAppStore(
-    useShallow((s) =>
-      getGitHubRepoRoutingTarget(s, primaryGithubFilterRepoId, null, primaryGithubFilterHostId)
-    )
+    useShallow((s) => getGitHubRepoRoutingTarget(s, repoId, null, hostId))
   )
   const views = <TaskPageGitHubViews model={model} />
   const scope = <TaskPageRepositoryScope model={model} />
+  const repositoryNavigation = <TaskPageGitHubRepositoryNavigation model={model} />
   if (model.githubMode !== 'items') {
     // Notifications are account-wide, so the repository scope would not filter anything.
     return (
       <TaskPageListBands
         model={model}
         scope={model.githubMode === 'notifications' ? undefined : scope}
+        actions={model.githubMode === 'project' ? repositoryNavigation : undefined}
         views={views}
       />
     )
   }
-  const stateLabel = t('auto.components.TaskPage.issueFilterState', 'State')
+  const stateLabel = t('auto.components.github.PRFilterDropdowns.13b3ac0a84', 'Status')
+  const showLabel = t('auto.components.github.PRFilterDropdowns.show', 'Show')
   const presetLabel = t('auto.components.TaskPage.issueFilterPreset', 'Preset')
-  const presets =
-    activeGithubTaskKind === 'issues' ? (
-      <div className="border-b border-border p-2">
-        <div className="flex flex-col gap-2">
-          <span aria-hidden className="text-2xs font-medium text-muted-foreground">
-            {stateLabel}
-          </span>
-          <div role="group" aria-label={stateLabel} className="flex flex-wrap gap-1.5">
-            {(['open', 'closed', 'all'] as const).map((state) => (
-              <PresetChip
-                key={state}
-                label={
-                  state === 'all'
-                    ? t('auto.components.github.PRFilterDropdowns.anyState', 'Any')
-                    : filterStateLabel(state, t)
-                }
-                active={prStateChip === state}
-                onSelect={() => applyPRFilterChange({ state })}
-              />
-            ))}
-          </div>
-          <span aria-hidden className="text-2xs font-medium text-muted-foreground">
-            {presetLabel}
-          </span>
-          <div role="group" aria-label={presetLabel} className="flex flex-wrap gap-1.5">
-            {getIssueTaskQueryPresets().map(({ id, label, query }) => (
-              <PresetChip
-                key={id}
-                label={label}
-                active={highlightedPreset === id}
-                onSelect={() => {
-                  setTaskSearchInput(query)
-                  setAppliedTaskSearch(query)
-                  setActiveTaskPreset(id)
-                  setTaskResumeState({
-                    githubItemsPreset: id,
-                    githubItemsQuery: query
-                  })
-                  setTaskRefreshNonce((current) => current + 1)
-                }}
-                onSetDefault={() => handleSetDefaultTaskPreset(id)}
-              />
-            ))}
-          </div>
-        </div>
-      </div>
-    ) : undefined
+  const resetSearchLabel = t('auto.components.TaskPage.githubResetSearch', 'Reset search')
+  const canResetSearch = taskSearchInput !== initialQuery || appliedTaskSearch !== initialQuery
+  const activeState = deriveGitHubPRStateChip(appliedTaskQuery)
+  const activeWho = deriveGitHubPRWhoChip(appliedTaskQuery)
+  const assignedToMe = appliedTaskQuery.assignee?.toLowerCase() === '@me'
+  const highlightedPreset = deriveGitHubTaskPreset(activeGithubTaskKind, appliedTaskQuery)
+  const presets = isPullRequests ? undefined : (
+    <div
+      role="group"
+      aria-label={presetLabel}
+      className="flex flex-wrap items-center gap-1.5 border-b border-border p-2"
+    >
+      <span aria-hidden className="text-xs text-muted-foreground">
+        {presetLabel}
+      </span>
+      {getIssueTaskQueryPresets().map(({ id, label, query }) => (
+        <FilterChip
+          key={id}
+          label={label}
+          active={highlightedPreset === id}
+          onSelect={() => {
+            setTaskSearchInput(query)
+            setAppliedTaskSearch(query)
+            setActiveTaskPreset(id)
+            setTaskResumeState({ githubItemsPreset: id, githubItemsQuery: query })
+            setTaskRefreshNonce((current) => current + 1)
+          }}
+          onSetDefault={() => handleSetDefaultTaskPreset(id)}
+        />
+      ))}
+    </div>
+  )
   const sourceNotices = (() => {
     // Why: show the source-slug chip only when the selector can't render (no upstream to toggle); otherwise it duplicates the selector.
     const rows = githubSourceDisplayState.filter(
@@ -285,18 +265,82 @@ export function TaskPageGitHubListChrome({
                 draft: useAppStore.getState().newIssueDraft,
                 selectedRepoIds: selectedRepos.map((r) => r.id)
               })
-              setNewIssueTitle(seed.title)
-              setNewIssueBody(seed.body)
-              setNewIssueLabels(seed.labels)
-              setNewIssueAssignees(seed.assignees)
-              setNewIssueRepoId(seed.repoId)
-              setNewIssueOpen(true)
+              model.setNewIssueTitle(seed.title)
+              model.setNewIssueBody(seed.body)
+              model.setNewIssueLabels(seed.labels)
+              model.setNewIssueAssignees(seed.assignees)
+              model.setNewIssueRepoId(seed.repoId)
+              model.setNewIssueOpen(true)
             }}
           />
         </>
       }
       controls={
-        <>
+        <div
+          className={cn(
+            'flex min-w-0 items-center gap-1.5 @min-[40rem]/rail-page:w-[min(50cqi,32rem)]',
+            isPullRequests && '@min-[56rem]/rail-page:w-[min(70cqi,52rem)]'
+          )}
+        >
+          <RailPageSearch
+            inputRef={taskSearchInputRef}
+            hasValue={canResetSearch}
+            className="min-w-0 @min-[40rem]/rail-page:flex-1"
+          >
+            <div className="relative w-full min-w-0">
+              <Search
+                aria-hidden
+                className="pointer-events-none absolute left-2.5 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground"
+              />
+              <Input
+                ref={taskSearchInputRef}
+                data-github-items-search-input
+                role="searchbox"
+                aria-label={
+                  isPullRequests
+                    ? t('auto.components.TaskPage.eee4df4c66', 'Search GitHub PRs...')
+                    : t('auto.components.TaskPage.b15ceb409d', 'Search GitHub issues...')
+                }
+                placeholder={
+                  isPullRequests
+                    ? t('auto.components.TaskPage.githubPrSearchExample', 'Try author:@me')
+                    : t('auto.components.TaskPage.githubIssueSearchExample', 'Try label:bug')
+                }
+                autoCapitalize="none"
+                autoCorrect="off"
+                spellCheck={false}
+                enterKeyHint="search"
+                value={taskSearchInput}
+                onChange={handleTaskSearchChange}
+                onKeyDown={handleTaskSearchKeyDown}
+                variant="code"
+                density="compact"
+                surface="background"
+                inset="leadingIcon"
+                adornment={canResetSearch ? 'trailing' : 'shortcut'}
+              />
+              {canResetSearch ? (
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <Button
+                      type="button"
+                      variant="ghost-muted"
+                      size="icon-xs"
+                      aria-label={resetSearchLabel}
+                      onClick={() => {
+                        taskSearchInputRef.current?.focus({ preventScroll: true })
+                        handleResetGithubTaskSearch()
+                      }}
+                      className="absolute right-0.5 top-1/2 -translate-y-1/2"
+                    >
+                      <X />
+                    </Button>
+                  </TooltipTrigger>
+                  <TooltipContent sideOffset={4}>{resetSearchLabel}</TooltipContent>
+                </Tooltip>
+              ) : null}
+            </div>
+          </RailPageSearch>
           <PRFilterDropdowns
             parsed={appliedTaskQuery}
             defaultFilters={defaultFilters}
@@ -309,54 +353,56 @@ export function TaskPageGitHubListChrome({
             activeCount={pills.length}
             presets={presets}
           />
-          <RailPageSearch
-            inputRef={taskSearchInputRef}
-            hasValue={taskSearchInput !== defaultQuery && Boolean(taskSearchInput)}
-          >
-            <div className="relative w-full min-w-0">
-              <Search className="pointer-events-none absolute left-2.5 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground" />
-              <Input
-                ref={taskSearchInputRef}
-                data-github-items-search-input
-                value={taskSearchInput}
-                onChange={handleTaskSearchChange}
-                onKeyDown={handleTaskSearchKeyDown}
-                placeholder={
-                  activeGithubTaskKind === 'prs'
-                    ? t('auto.components.TaskPage.eee4df4c66', 'Search GitHub PRs...')
-                    : t('auto.components.TaskPage.b15ceb409d', 'Search GitHub issues...')
-                }
-                density="compact"
-                surface="background"
-                inset="leadingIcon"
-                adornment={taskSearchInput === defaultQuery ? 'shortcutAndClear' : 'trailing'}
-              />
-              {taskSearchInput || appliedTaskSearch ? (
-                <button
-                  type="button"
-                  aria-label={t('auto.components.TaskPage.b797bdd7c3', 'Clear search')}
-                  onClick={handleResetGithubTaskSearch}
-                  className={cn(
-                    'absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground transition hover:text-foreground',
-                    taskSearchInput === defaultQuery && 'right-11 @max-[40rem]/rail-page:right-2'
-                  )}
-                >
-                  <X className="size-4" />
-                </button>
-              ) : null}
-            </div>
-          </RailPageSearch>
-        </>
+        </div>
       }
       notices={
-        pills.length > 0 || sourceNotices ? (
-          <>
-            {pills.length > 0 ? (
-              <PRFilterPills pills={pills} onChange={applyPRFilterChange} />
-            ) : null}
+        <>
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
+            <div role="group" aria-label={stateLabel} className="flex flex-wrap gap-1.5">
+              {getGitHubPRStateChips()
+                .filter(({ id }) => isPullRequests || id !== 'merged')
+                .map(({ id, label }) => (
+                  <FilterChip
+                    key={id}
+                    label={label}
+                    active={activeState === id}
+                    onSelect={() => {
+                      if (activeState !== id) {
+                        applyPRFilterChange({ state: id })
+                      }
+                    }}
+                  />
+                ))}
+            </div>
+            {isPullRequests ? (
+              <div role="group" aria-label={showLabel} className="flex flex-wrap gap-1.5">
+                {getGitHubPRWhoChips()
+                  .filter(({ id }) => id !== 'everyone')
+                  .map(({ id, label }) => (
+                    <FilterChip
+                      key={id}
+                      label={label}
+                      active={activeWho === id}
+                      onSelect={() =>
+                        applyPRFilterChange(gitHubPRWhoChange(activeWho === id ? 'everyone' : id))
+                      }
+                    />
+                  ))}
+              </div>
+            ) : (
+              <FilterChip
+                label={t('auto.components.TaskPage.94f0339621', 'Assigned to me')}
+                active={assignedToMe}
+                onSelect={() => applyPRFilterChange({ assignee: assignedToMe ? null : '@me' })}
+              />
+            )}
+          </div>
+          {pills.length > 0 ? <PRFilterPills pills={pills} onChange={applyPRFilterChange} /> : null}
+          <div className="flex flex-wrap items-center gap-1.5 empty:hidden">
             {sourceNotices}
-          </>
-        ) : null
+            {repositoryNavigation}
+          </div>
+        </>
       }
     />
   )

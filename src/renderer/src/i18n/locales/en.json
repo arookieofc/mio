@@ -704,7 +704,9 @@
     "logsEmpty": "No log output was returned.",
     "logsNotRequested": "Log excerpt wasn't requested. At most five failed-job excerpts are loaded per check.",
     "noLogExcerpt": "No log excerpt is available.",
-    "refreshingDetails": "Refreshing check details…"
+    "refreshingDetails": "Refreshing check details…",
+    "otherChecks": "Other checks",
+    "workflowRunId": "Workflow run {{id}}"
   },
   "settings": {
     "chat": {
@@ -3564,15 +3566,9 @@
         "refreshTask": "Refresh task",
         "refreshTaskFailed": "Unable to refresh this task. Try again.",
         "refreshTaskUnsupported": "Update Orca on this server to refresh tasks here.",
-        "3cd5ae5b7b": "No files changed.",
-        "filesUnavailable": "Couldn't load changed files.",
-        "filesRetry": "Retry",
-        "999b5ad7d9": "Files",
         "4bd1f5b055": "Checks",
-        "e30a5470c9": "Conversation",
         "3fdf777817": "Open on GitHub",
         "c43fe79ee0": "Copy GitHub link",
-        "0caac1a18f": "Start workspace",
         "0ab4664a8b": "Start workspace",
         "36182aa57f": "Start new workspace",
         "fe6ff12dc2": "More issue workspace actions",
@@ -3688,7 +3684,6 @@
         "94ab23a9f9": "Enter a reviewer",
         "038b3d39b1": "Copied",
         "773ff70035": "unknown",
-        "3e544d966d": "Issue",
         "7d42606f66": "Annotation",
         "2511f44bb7": "Fix broken checks",
         "9157d48ddb": "Fix checks",
@@ -3708,8 +3703,6 @@
         "d00a0a7f8f": "Collapse All",
         "3c19ec3069": "Expand All",
         "b0b09778c8": "Failed to add review comment.",
-        "16c1abe76c": "Mark viewed",
-        "ba8e329d92": "Unmark viewed",
         "3f79ffc8b7": "Open the PR details to view current reviewers.",
         "5c1c973855": "Remove reviewer",
         "commentTooLarge": "Comment is too large to submit safely.",
@@ -4098,7 +4091,6 @@
         "4d18310d55": "Files changed",
         "94d95cf1f7": "Checks",
         "9e8d45700e": "Conversation",
-        "dd5d9a4f17": "updated {{value0}}",
         "71a3c0f9d2": "Start workspace",
         "00b7b82329": "head branch",
         "c44b70352b": "base branch",
@@ -4146,15 +4138,12 @@
         "246b2c6456": "Failed to refresh checks",
         "c057f2fcb0": "Unable to refresh checks without a repository path.",
         "6591b1fa82": "Cancel",
-        "7df8d5fc60": "Open GitHub merge box",
-        "1939d0f663": "Pull request",
         "973ef2fac9": "Failed to disable auto-merge",
         "d31f4b508c": "Failed to enable auto-merge",
         "0f5821b035": "Auto-merge disabled",
         "5edbe7eefa": "Auto-merge enabled",
         "aae645d36d": "Failed to merge pull request",
         "c57873d721": "Pull request merged",
-        "a63b3c159c": "This will update the pull request on GitHub.",
         "710e47aa06": "Pull request reopened",
         "7aa3b5f706": "Pull request closed",
         "3d77438c92": "This will reopen the pull request on GitHub.",
@@ -4177,12 +4166,6 @@
         "d8c3ba91c4": "Unable to comment without the PR head SHA.",
         "74660bd80b": "Diff unavailable because the PR commit SHAs are missing.",
         "5ad00c7a0e": "No matching reviewers.",
-        "2760fa29a4": "Everyone else",
-        "828f045847": "Suggestions",
-        "57750f4a8c": "Loading...",
-        "a04c137bb7": "Reviewer",
-        "3bde131f49": "Type or choose a user",
-        "d10b6d5209": "No reviewers requested.",
         "ae9a38fd4a": "Remove reviewer {{value0}}",
         "acbd110867": "Loading reviewers",
         "00d3be6bcd": "Reviewers",
@@ -4208,17 +4191,13 @@
         "894cfd884b": "Posting…",
         "9d5425918e": "Reopen PR",
         "96d013ed28": "Close pull request",
-        "eca289e593": "Merge requires a registered local repo",
         "31a7b202f2": "Reply to @{{value0}}",
         "408e634fbb": "Reply in this review thread",
         "34b9f7c264": ":L{{value0}}",
         "5821aab360": "Failed to post reply.",
-        "1378d79e83": "Side by Side",
-        "e5f4a24f78": "Inline",
         "dd94111c18": "Collapse All",
         "eb722a5a8c": "Expand All",
         "19628e058d": "Failed to add review comment.",
-        "56ec6eafb7": "Open the PR details to view current reviewers.",
         "7f964a365a": "Remove reviewer",
         "commentTooLarge": "Comment is too large to submit safely.",
         "checkActionRequiredHint": "Needs a manual action on GitHub (e.g. approving the run) to unblock merging.",
@@ -4264,7 +4243,65 @@
         "submitReviewFailed": "Failed to submit review",
         "editTitle": "Edit title",
         "titleRequired": "Title is required",
-        "updateTitleFailed": "Failed to update pull request title"
+        "updateTitleFailed": "Failed to update pull request title",
+        "allCommits": "All commits",
+        "annotationDetails": "Annotation details",
+        "combinedDiffInOrca": "Combined diff in Orca",
+        "commentEditorTabs": "Comment editor",
+        "commits": "Commits",
+        "confirmDisableAutoMerge": "GitHub will turn off auto-merge for this pull request.",
+        "confirmDisableAutoMergeTitle": "Disable auto-merge for PR #{{number}}?",
+        "confirmEnableAutoMergeTitle": "Enable auto-merge for PR #{{number}}?",
+        "confirmMerge": "GitHub will recheck this pull request before merging.",
+        "confirmMergeIntoBranch": "GitHub will recheck this pull request before merging into {{branch}}.",
+        "confirmQueueTitle": "Merge PR #{{number}} when ready?",
+        "copyHeadBranch": "Copy head branch name",
+        "diffLayout": "Diff layout",
+        "diffSettings": "Diff settings",
+        "editReviewers": "Edit reviewers",
+        "finishYourReview": "Finish your review",
+        "mergeChecksCancelled": "Checks cancelled",
+        "mergeChecksCancelledDetail": "GitHub will check merge eligibility again before merging.",
+        "mergeCompleted": "Changes by <author/> were merged into <base/> from <head/>",
+        "mergeConnectionRequired": "Merging here requires a repository connection.",
+        "mergeMethod": "Merge method",
+        "mergeOptions": "Merge options",
+        "mergeProposed": "<author/> wants to merge into <base/> from <head/>",
+        "mergePullRequest": "Merge pull request",
+        "mergeQueueRequestAccepted": "Merge queue request accepted",
+        "mergeQueueRequired": "Merge queue required",
+        "mergeReviewApproved": "Review approved",
+        "mergeStatus": "Merge status",
+        "mergeStatusChecks": "Status checks",
+        "mergeStatusUnavailable": "Merge status unavailable",
+        "noMergeMethods": "The repository has no available merge method for this pull request.",
+        "noReviewers": "No reviewers",
+        "pendingReviewComments": "Pending comments",
+        "pullRequestTabs": "Pull request navigation",
+        "removePendingReviewComment": "Remove",
+        "removePendingReviewCommentAt": "Remove pending comment at {{location}} ({{side}})",
+        "requestEnteredReviewers": "Request {{count}} reviewers",
+        "requestReviewAgain": "Re-request review",
+        "requestReviewAgainFrom": "Re-request review from {{value0}}",
+        "reviewChanges": "Review changes",
+        "reviewDiffSideLeft": "Left",
+        "reviewDiffSideRight": "Right",
+        "reviewerStatusApproved": "Approved",
+        "reviewerStatusChangesRequested": "Changes requested",
+        "reviewerStatusCommented": "Commented",
+        "reviewerStatusDismissed": "Dismissed",
+        "reviewerStatusPending": "Pending",
+        "reviewerStatusRequested": "Review requested",
+        "reviewerStatusUnavailable": "Review status unavailable",
+        "reviewersUnavailable": "Reviewer details unavailable",
+        "reviewSummaryOptional": "Review summary (optional)",
+        "reviewSummaryRequired": "Review summary (required)",
+        "searchReviewers": "Search reviewers",
+        "showWhitespaceChanges": "Show whitespace changes",
+        "splitDiff": "Split",
+        "stateConnectionRequired": "Changing this pull request’s status here requires a repository connection.",
+        "unifiedDiff": "Unified",
+        "wordWrap": "Word wrap"
       },
       "QuickOpen": {
         "1dbd3f59ff": "Move",
@@ -4414,11 +4451,8 @@
         "054bf695cc": "Draft",
         "5b6b2af943": "Retrying…",
         "0c0de0fc0e": "Couldn't load issues from",
-        "443f7dd928": "Merge",
         "a7396b05c6": "Checks",
-        "f6fa3c97d0": "Reviewers",
         "8aba10579d": "Assignees",
-        "5eccb3c841": "Title / Context",
         "d4c2830063": "Refresh GitLab work items",
         "c679af7ad9": "Refresh My Todos",
         "dfd72673e7": "Failed to save project selection.",
@@ -4541,8 +4575,6 @@
         "6430594b18": "unknown author",
         "0bfbf62f75": "Retry",
         "31f81cc334": "Refreshing GitHub work…",
-        "bc46d8204e": "Select one project to open in GitHub",
-        "d1132848f8": "Select one GitHub project to open in GitHub",
         "2af3ab5c58": "Select one team to open in Linear",
         "aec5feeb69": "Failed to create Jira issue.",
         "7437e340b4": "Failed to create issue.",
@@ -4602,7 +4634,6 @@
         "shortcutToSubmit": "{{shortcut}} to submit.",
         "projectsFailedToLoad_one": "{{failed}} of {{count}} project failed to load",
         "projectsFailedToLoad_other": "{{failed}} of {{count}} projects failed to load",
-        "draftPullRequestNumber": "Draft pull request #{{number}}",
         "pullRequestNumber": "Pull request #{{number}}",
         "issueNumber": "Issue #{{number}}",
         "loadGitHubWorkFailed": "Failed to load GitHub work.",
@@ -4631,10 +4662,8 @@
           "linearViewRestoreFailed": "Failed to restore saved Linear view."
         },
         "shownCount_one": "{{count}} shown",
-        "issueFilterState": "State",
         "issueFilterPreset": "Preset",
         "githubNotifications": "Notifications",
-        "githubNotificationsFilterAnyReason": "Any reason",
         "githubNotificationsReasonMention": "Mentioned",
         "githubNotificationsReasonReview": "Review requested",
         "githubNotificationsReasonAssign": "Assigned",
@@ -4657,13 +4686,27 @@
         "githubNotificationsEmptyUnread": "No unread notifications.",
         "githubNotificationsEmptyFiltered": "No notifications match these filters.",
         "githubNotificationsUnreadCount": "{{count}} unread",
-        "githubNotificationsHasMore": "Showing the 100 most recent notifications.",
         "githubNotificationsMarkRead": "Mark as read",
         "githubNotificationsMarkDone": "Mark as done",
         "githubNotificationsOpenOnGitHub": "Open on GitHub",
         "githubNotificationsMarkReadFailed": "Could not mark as read",
         "githubNotificationsMarkDoneFailed": "Could not mark as done",
-        "githubNotificationsMarkAllFailed": "Could not mark all as read"
+        "githubNotificationsMarkAllFailed": "Could not mark all as read",
+        "a04c137bb7": "Reviewer",
+        "chooseGitHubIssueTemplate": "Choose a template on GitHub",
+        "githubIssueSearchExample": "Try label:bug",
+        "githubListLoading": "Loading results…",
+        "githubListPageCount": "{{count}} on this page",
+        "githubNotificationsAllRepositories": "All repositories",
+        "githubNotificationsFilters": "Filters",
+        "githubNotificationsInbox": "Inbox",
+        "githubNotificationsRecentOnly": "Only recent notifications are loaded.",
+        "githubNotificationsRepository": "Repository",
+        "githubPrSearchExample": "Try author:@me",
+        "githubResetSearch": "Reset search",
+        "githubRowComments_one": "{{count}} comment",
+        "githubRowComments_other": "{{count}} comments",
+        "githubRowUpdated": "Updated {{time}}"
       },
       "Terminal": {
         "73768427cf": "Close",
@@ -4896,23 +4939,18 @@
             "4450efea9c": "GitHub item"
           },
           "ProjectPicker": {
-            "96739284c3": "Paste a project URL below to reach missing ones.",
             "9b36829267": "No views found.",
             "72a05c04a6": "Loading views…",
             "9bf55fa1e8": "Choose a view",
-            "a51b3337ab": "← Back",
             "8ab5447c64": "Pin",
             "5009ffc2f3": "Remove pin",
             "fce99a24a7": "Add",
             "5113ecc298": "Add by URL or owner/number",
-            "7b6d39627e": "Loading…",
             "b787682111": "Browse all",
-            "ba0ab9a117": "Browse all (loading…)",
             "b3044b7a25": "Recent",
             "707843206c": "Pinned",
             "f492e1b539": "Search projects",
-            "44b2c6326b": "Failed to load views: {{value0}}",
-            "1a2b8e512e": "Table"
+            "44b2c6326b": "Failed to load views: {{value0}}"
           },
           "ProjectRow": {
             "75b5d816e3": "Start work",
@@ -4931,16 +4969,13 @@
             "55de4fb57a": "{{value0}}. {{value1}} File a feature request at {{value2}}.",
             "2edf5e7e77": "{{value0}} — Orca doesn't support {{value1}} project views yet. File a feature request at {{value2}}.",
             "7245c3d7ac": "Clear search",
-            "c5bc7ec007": "View filter: {{value0}}",
             "840c268665": "Add repo",
             "dffa899f36": "Cancel",
             "7037c8f5f1": "Repository not in Orca",
             "512fc171d6": "Choose a project to get started.",
-            "71fb69926c": "Refresh",
             "a8fa0d2bf5": "Refreshing",
             "fd15491034": "Open view in GitHub",
             "22df63c393": "Sub-issue data is unavailable for your token.",
-            "067119985c": "GitHub search, e.g. assignee:@me is:open",
             "1850fceac8": "{{value0}}/{{value1}} isn't added to Orca. Add it to start work, or open in GitHub.",
             "1aa7c952b9": "Project view",
             "f352abf7c3": "Repository list is updating.",
@@ -4998,7 +5033,6 @@
             "7d1220d979": "Restricted item"
           },
           "ProjectPickerPanels": {
-            "04ec212ccb": "Roadmap",
             "9fe1ac868c": "Unsupported"
           },
           "ProjectViewStates": {
@@ -15369,7 +15403,9 @@
             "reviewUpdatedAt": "{{review}} updated {{time}}"
           },
           "CreateHostedReviewComposer": {
-            "741ff8a0d2": "Push & Create {{value0}}"
+            "741ff8a0d2": "Push & Create {{value0}}",
+            "creationOptions": "Pull request creation options",
+            "pushDraft": "Push & {{action}}"
           },
           "FileExplorer": {
             "79b1537dd3": "Select a workspace to browse files",
@@ -15588,7 +15624,6 @@
             "a9bf7c171a": "Commit Failed",
             "011f9713fc": "Commit blocked",
             "cc199ccc5f": "More commit and remote actions",
-            "4d6e1fd7f3": "More actions",
             "37a81f29ad": "Generating commit message. Click to stop.",
             "b94112eb9e": "Commit message",
             "0d0a8359d3": "Message",
@@ -15606,7 +15641,6 @@
             "4f76c0a9de": "Base branch must differ from the head branch.",
             "c5e4175139": "More {{value0}} and remote actions",
             "78ddfd0bb4": "Create as draft",
-            "e64a632456": "main",
             "6055949c50": "{{value0}} base branch",
             "9484270f45": "Generating title & description…",
             "a0dc20fc93": "Description (optional)",
@@ -16853,7 +16887,8 @@
             "205ef284fa": "Base branch",
             "bb4b41d563": "from {{value0}}",
             "5a9315b61a": "No branches match “{{value0}}”. Press Enter to use it anyway.",
-            "da4d57c9c2": "Leave empty to use {{value0}}."
+            "da4d57c9c2": "Leave empty to use {{value0}}.",
+            "compareBranch": "Compare branch"
           },
           "CreateHostedReviewComposerFields": {
             "90cabf6cfc": "Stack this PR above #{{value0}}",
@@ -19092,6 +19127,11 @@
           },
           "diffCommentZoneCard": {
             "noteAlreadySent": "Note already sent"
+          },
+          "DiffCommentDraftCard": {
+            "addSingleComment": "Add single comment",
+            "addToPendingReview": "Add to pending review",
+            "startReview": "Start a review"
           }
         }
       },
@@ -26394,11 +26434,17 @@
   },
   "projectBoard": {
     "noColumnField": "This board view has no single-select or iteration field to group by, so Orca is listing items instead.",
-    "noField": "No {{field}}"
+    "noField": "No {{field}}",
+    "region": "Project board"
   },
   "projectBoardCard": {
     "restrictedItem": "Restricted item",
-    "itemLabel": "{{number}} — {{title}}"
+    "assignees": "Assigned to {{users}}",
+    "draftIssue": "Draft issue",
+    "issue": "Issue",
+    "moveItem": "Move {{title}} to another column",
+    "moveToColumn": "Move to column",
+    "pullRequest": "Pull request"
   },
   "projectViews": {
     "layout": {
@@ -26437,7 +26483,13 @@
       "listFailed": "Failed to list projects",
       "detailsFailed": "Failed to load details",
       "viewFailed": "Failed to fetch project view",
-      "chooseProject": "Choose a project"
+      "chooseProject": "Choose a project",
+      "backToProjects": "Back to projects",
+      "loadingProjects": "Loading projects…",
+      "noMatches": "No projects match your search.",
+      "noProjects": "No projects found.",
+      "organizationOwner": "Organization",
+      "personalOwner": "Personal"
     },
     "error": {
       "notFoundState": "Could not find this project or view.",
@@ -26476,6 +26528,20 @@
     },
     "columns": {
       "type": "Type"
+    },
+    "toolbar": {
+      "clearFilter": "Clear filter",
+      "filterItems": "Filter items in this view",
+      "filterPlaceholder": "Filter by keyword or field",
+      "openProject": "Open project in GitHub",
+      "projectNumber": "Project #{{number}}",
+      "refreshView": "Refresh view",
+      "resetFilter": "Reset to saved filter",
+      "savedViews": "Project views",
+      "view": "View",
+      "viewActions": "View actions",
+      "visibleItems_one": "{{count}} item",
+      "visibleItems_other": "{{count}} items"
     }
   },
   "projectField": {
@@ -27592,10 +27658,6 @@
     }
   },
   "github": {
-    "viewed": {
-      "markFile": "Mark {{path}} as viewed",
-      "unmarkFile": "Unmark {{path}} as viewed"
-    },
     "pasteImageFile": "Paste the image as a file to attach it to GitHub.",
     "imageUploadFailed": "Could not attach image: {{message}}",
     "imageUploadError": "GitHub could not upload this image.",
@@ -31380,7 +31442,11 @@
   },
   "checks": {
     "gitlabAllowedFailure": "Allowed to fail",
-    "rerunUnsuccessful": "Rerun unsuccessful"
+    "rerunUnsuccessful": "Rerun unsuccessful",
+    "actions": "Actions",
+    "details": "Details",
+    "openJobInActions": "Open {{name}} in GitHub Actions",
+    "rerunChecks": "Rerun checks"
   },
   "gitGraph": {
     "copyHash": "Copy commit hash",
@@ -31851,5 +31917,23 @@
       "badJson": "Check the pasted JSON: it doesn’t parse.",
       "none": "Orca found no server it can add. SSE servers, servers with their own OAuth client or tool filters, and values read from the environment (${VAR}) aren’t supported."
     }
+  },
+  "combinedDiff": {
+    "fileTree": {
+      "filterFiles": "Filter files"
+    }
+  },
+  "pullRequestCommits": {
+    "empty": "No commits in this pull request.",
+    "loading": "Loading commits…",
+    "noMessage": "No commit message",
+    "partial": "Showing {{shown}} of {{total}} commits.",
+    "retry": "Retry",
+    "unavailable": "Commit history is unavailable.",
+    "unknownAuthor": "Unknown author",
+    "unknownCount": "The total commit count is unavailable.",
+    "unknownDate": "Unknown date",
+    "viewAll": "View all commits on GitHub",
+    "partialFiles": "Showing the first {{count}} changed files."
   }
 }

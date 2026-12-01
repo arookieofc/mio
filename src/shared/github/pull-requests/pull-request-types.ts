@@ -22,6 +22,14 @@ export type GitHubPRMergeMethod = 'merge' | 'squash' | 'rebase'
 
 export type GitHubPRReviewEvent = 'APPROVE' | 'REQUEST_CHANGES' | 'COMMENT'
 
+export type GitHubPRReviewDraftComment = {
+  path: string
+  line: number
+  side: 'LEFT' | 'RIGHT'
+  startLine?: number
+  body: string
+}
+
 export type GitHubPRMergeMethodSettings = {
   defaultMethod: GitHubPRMergeMethod
   allowedMethods: Record<GitHubPRMergeMethod, boolean>
@@ -144,9 +152,20 @@ export type GitHubPRFile = {
   isBinary: boolean
   /** Modified-side line numbers that GitHub accepts for inline review comments. */
   reviewCommentLineNumbers?: number[]
+  /** Original-side deletion and context line numbers in GitHub's patch. */
+  reviewCommentLeftLineNumbers?: number[]
   /** GitHub's per-viewer review state. DISMISSED means new changes arrived after the file was viewed. */
   viewerViewedState?: GitHubPRFileViewedState
 }
+
+export type GitHubPRCommitFiles =
+  | {
+      status: 'ready' | 'truncated'
+      parentOid: string | null
+      files: GitHubPRFile[]
+      contentRepo: GitHubRepositoryIdentity
+    }
+  | { status: 'unavailable'; files: [] }
 
 export type GitHubPRFileContents = {
   original: string

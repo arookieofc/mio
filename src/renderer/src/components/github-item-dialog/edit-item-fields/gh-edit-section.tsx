@@ -31,7 +31,7 @@ import {
   runGHEditLabelToggle,
   runGHEditStateChange
 } from './gh-edit-section-mutations'
-import { GHEditSectionTopColumns } from './gh-edit-section-top-columns'
+import { GHEditSectionMetadata } from './gh-edit-section-metadata'
 import { GHEditSectionHorizontal } from './gh-edit-section-horizontal'
 import { useGitHubDuplicateIssueCandidates } from '@/components/github/github-duplicate-issue-candidates'
 
@@ -47,7 +47,11 @@ function sameLogins(a: string[] | undefined, b: string[]): boolean {
 // One shared empty list, so callbacks that read the unknown-assignee case keep their identity.
 const NO_ASSIGNEES: string[] = []
 
-export function GHEditSection(props: GitHubItemDialogEditSectionProps): React.JSX.Element | null {
+type GHEditSectionProps = Omit<GitHubItemDialogEditSectionProps, 'layout'> & {
+  layout?: GitHubItemDialogEditSectionProps['layout'] | 'sidebar'
+}
+
+export function GHEditSection(props: GHEditSectionProps): React.JSX.Element | null {
   const { item, projectOrigin } = props
   if (item.type === 'pr') {
     return null
@@ -74,7 +78,7 @@ function GHEditSectionItem({
   onOpenOrUse,
   attachedWorkspaceLabel,
   layout = 'horizontal'
-}: GitHubItemDialogEditSectionProps): React.JSX.Element | null {
+}: GHEditSectionProps): React.JSX.Element | null {
   const t = useTranslate()
   const languageRevision = useUiLanguageRevision()
   const [labelPopoverOpen, setLabelPopoverOpen] = useState(false)
@@ -387,8 +391,8 @@ function GHEditSectionItem({
     onLabelToggle: handleLabelToggle
   }
 
-  if (layout === 'top-columns') {
-    return <GHEditSectionTopColumns {...layoutProps} />
+  if (layout !== 'horizontal') {
+    return <GHEditSectionMetadata {...layoutProps} layout={layout} />
   }
 
   return (

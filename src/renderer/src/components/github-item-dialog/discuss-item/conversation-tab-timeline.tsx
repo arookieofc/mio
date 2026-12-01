@@ -1,5 +1,6 @@
 import React from 'react'
 import {
+  Check,
   CheckCircle2,
   CircleDot,
   CircleX,
@@ -8,6 +9,7 @@ import {
   GitMerge,
   GitPullRequest,
   Link2,
+  MessageSquareWarning,
   MoveRight,
   Pencil,
   Tag,
@@ -16,34 +18,48 @@ import {
   UserPlus,
   UserX
 } from 'lucide-react'
-import { formatRelativeTime } from '@/components/github/work-item-state-presentation'
+import { GitHubUserAvatar } from '@/components/github/github-user-avatar'
+import { Button } from '@/components/ui/button'
 import type {
   GitHubIssueTimelineItem,
   GitHubIssueTimelineTarget
 } from '../../../../../shared/github/comments/comment-types'
 import { Trans } from 'react-i18next'
 import { i18n, translate } from '@/i18n/i18n'
+import { uiDateTimeFormat } from '@/i18n/ui-intl-formatters'
 import { useIntlLocale, useTranslate, type Translate } from '@/i18n/use-translate'
 import { getTimelineTargetLabel } from './issue-conversation-entries'
-import { openAppHttpLink } from '@/lib/browser/navigation/app-http-link-open'
+import {
+  openAppHttpLink,
+  openAppHttpLinkFromAnchor
+} from '@/lib/browser/navigation/app-http-link-open'
+import { cn } from '@/lib/class-names'
 
-export function renderTimelineTarget(
+const EVENT_DATE_FORMAT: Intl.DateTimeFormatOptions = { dateStyle: 'medium' }
+const EVENT_DATE_TIME_FORMAT: Intl.DateTimeFormatOptions = {
+  dateStyle: 'medium',
+  timeStyle: 'short'
+}
+
+function renderTimelineTarget(
   target: GitHubIssueTimelineTarget | undefined,
   t?: Translate
 ): React.JSX.Element | null {
   if (!target) {
     return null
   }
+  const label = getTimelineTargetLabel(target, t)
   return (
-    <button
+    <Button
       key={target.url}
       type="button"
-      className="min-w-0 truncate font-medium text-foreground underline underline-offset-2 hover:text-muted-foreground"
-      title={getTimelineTargetLabel(target, t)}
+      variant="link-underlined"
+      size="inlineInherit"
+      className="inline whitespace-normal"
       onClick={(event) => openAppHttpLink(target.url, { event })}
     >
-      {getTimelineTargetLabel(target, t)}
-    </button>
+      {label}
+    </Button>
   )
 }
 
@@ -236,7 +252,7 @@ function getTimelineActivityTemplate(
   }
 }
 
-export function renderTimelineActivityMessage(
+function renderTimelineActivityMessage(
   activity: GitHubIssueTimelineItem,
   t: Translate = translate
 ): React.ReactNode {
@@ -260,7 +276,7 @@ export function renderTimelineActivityMessage(
           </span>
         ),
         label: <span className={emphasis}>{activity.labelName}</span>,
-        commit: <span className={emphasis}>{shortSha}</span>,
+        commit: <code className="font-mono text-xs text-foreground">{shortSha}</code>,
         before: <span className={emphasis}>{activity.renameFrom}</span>,
         after: <span className={emphasis}>{activity.renameTo}</span>,
         target: renderTimelineTarget(
@@ -299,36 +315,46 @@ const TIMELINE_ACTIVITY_ICONS: Record<GitHubIssueTimelineItem['event'], typeof U
   convert_to_draft: GitPullRequest
 }
 
-function getTimelineActivityIcon(event: GitHubIssueTimelineItem['event']): typeof UserPlus {
-  return TIMELINE_ACTIVITY_ICONS[event]
+function getTimelineActivityMarker(activity: GitHubIssueTimelineItem) {
+  if (activity.event === 'reviewed' && activity.reviewState === 'approved') {
+    return { Icon: Check, tone: 'text-status-success' }
+  }
+  if (activity.event === 'reviewed' && activity.reviewState === 'changes_requested') {
+    return { Icon: MessageSquareWarning, tone: 'text-status-warning-foreground' }
+  }
+  return { Icon: TIMELINE_ACTIVITY_ICONS[activity.event], tone: 'text-muted-foreground' }
 }
 
-export function renderTimelineActivity(
+function renderTimelineTimestamp(
   activity: GitHubIssueTimelineItem,
-  t?: Translate,
   intlLocale?: string
-): React.JSX.Element {
-  const Icon = getTimelineActivityIcon(activity.event)
-  return (
-    <div
-      key={`activity-${activity.id}`}
-      className="flex min-w-0 items-start gap-3 rounded-md px-1 py-1.5 text-[13px] text-muted-foreground"
+): React.JSX.Element | null {
+  const date = new Date(activity.createdAt)
+  if (!Number.isFinite(date.getTime())) {
+    return null
+  }
+  const time = (
+    <time
+      dateTime={activity.createdAt}
+      title={uiDateTimeFormat(EVENT_DATE_TIME_FORMAT, intlLocale).format(date)}
     >
-      <span className="mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-full border border-border/50 bg-muted/30 text-muted-foreground">
-        <Icon className="size-3.5" />
-      </span>
-      {activity.actorAvatarUrl ? (
-        <img src={activity.actorAvatarUrl} alt="" className="mt-1 size-5 shrink-0 rounded-full" />
-      ) : null}
-      <div className="min-w-0 flex-1">
-        <div className="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-1">
-          <span className="contents">{renderTimelineActivityMessage(activity, t)}</span>
-          <span className="text-[12px] text-muted-foreground">
-            {formatRelativeTime(activity.createdAt, intlLocale)}
-          </span>
-        </div>
-      </div>
-    </div>
+      {uiDateTimeFormat(EVENT_DATE_FORMAT, intlLocale).format(date)}
+    </time>
+  )
+  const url = activity.url?.trim()
+  return (
+    <span className="text-xs whitespace-nowrap text-muted-foreground">
+      <span aria-hidden="true"> · </span>
+      {url && /^https?:\/\//i.test(url) ? (
+        <Button asChild variant="link-muted" size="inlineText" className="inline">
+          <a href={url} target="_blank" rel="noreferrer" onClick={openAppHttpLinkFromAnchor}>
+            {time}
+          </a>
+        </Button>
+      ) : (
+        time
+      )}
+    </span>
   )
 }
 
@@ -339,5 +365,34 @@ export function ConversationTabTimelineActivity({
 }): React.JSX.Element {
   const t = useTranslate()
   const intlLocale = useIntlLocale()
-  return renderTimelineActivity(activity, t, intlLocale)
+  const { Icon, tone } = getTimelineActivityMarker(activity)
+  return (
+    <div className="flex min-w-0 items-start gap-3 text-sm leading-5 text-muted-foreground">
+      <span
+        aria-hidden="true"
+        className={cn(
+          'relative flex size-6 shrink-0 items-center justify-center rounded-full border border-border bg-muted',
+          tone
+        )}
+      >
+        <Icon className="size-3.5" />
+      </span>
+      <div className="flex min-w-0 items-start gap-2 py-0.5">
+        {activity.actorAvatarUrl && (
+          <GitHubUserAvatar
+            login={activity.actor}
+            avatarUrl={activity.actorAvatarUrl}
+            className="size-5"
+          />
+        )}
+        <div className="min-w-0 wrap-anywhere">
+          {renderTimelineActivityMessage(activity, t)}
+          {renderTimelineTimestamp(activity, intlLocale)}
+          {activity.event === 'committed' && activity.commitMessage && (
+            <div className="text-xs">{activity.commitMessage}</div>
+          )}
+        </div>
+      </div>
+    </div>
+  )
 }

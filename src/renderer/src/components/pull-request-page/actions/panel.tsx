@@ -1,4 +1,4 @@
-import React, { useCallback, useState } from 'react'
+import React, { useCallback, useRef, useState } from 'react'
 import { useShallow } from 'zustand/react/shallow'
 import {
   ChevronDown,
@@ -7,20 +7,23 @@ import {
   GitMerge,
   GitPullRequest,
   GitPullRequestClosed,
-  GitPullRequestDraft,
-  LoaderCircle
+  GitPullRequestDraft
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { ButtonGroup } from '@/components/ui/button-group'
+import { LoadingSpinner } from '@/components/ui/LoadingSpinner'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu'
 import { useConfirmationDialog } from '@/components/dismiss/confirmation/confirmation-dialog-context'
-import { cn } from '@/lib/class-names'
 import { useAppStore } from '@/store/index'
 import { getGitHubRepoRoutingTarget } from '@/lib/work-items/github/github-source-runtime-context'
 import { presentGitHubPRMergeState } from '@/components/github/github-pr-merge-state'
@@ -28,13 +31,30 @@ import { resolveGitHubPRMergeMethods } from '../../../../../shared/github/pull-r
 import { resolvePullRequestRepo } from '@/components/github/github-work-item-identity'
 import { useTranslate } from '@/i18n/use-translate'
 import { getPullRequestMergeMethodLabel } from '@/components/github/pull-request-confirmation-copy'
+import type { GitHubPRMergeMethod } from '../../../../../shared/github/pull-requests/pull-request-types'
 import type { GitHubWorkItem } from '../../../../../shared/github/work-items/work-item-types'
 import type { TaskSourceContext } from '../../../../../shared/work-items/task-source-context'
 import type { PullRequestPageProjectOrigin } from '../page-types'
-import { WorkItemStateBadge } from '../presentation/state-badge'
 import { changePullRequestState, mergePullRequest, setPullRequestAutoMerge } from './merge-actions'
 import { setPullRequestDraft } from './draft-actions'
+import { MergeReadiness } from './merge-readiness'
 import { openAppHttpLink } from '@/lib/browser/navigation/app-http-link-open'
+
+async function runAction(
+  actionInProgress: React.RefObject<boolean>,
+  action: () => Promise<void>
+): Promise<void> {
+  // The mutation helpers set their pending state after confirmation.
+  if (actionInProgress.current) {
+    return
+  }
+  actionInProgress.current = true
+  try {
+    await action()
+  } finally {
+    actionInProgress.current = false
+  }
+}
 
 export function PRActionsPanel({
   item,
@@ -62,12 +82,25 @@ export function PRActionsPanel({
   const [statePending, setStatePending] = useState(false)
   const [mergePending, setMergePending] = useState(false)
   const [draftPending, setDraftPending] = useState(false)
+  const [mergeChoice, setMergeChoice] = useState<{ url: string; method: GitHubPRMergeMethod }>()
+  const actionInProgress = useRef(false)
   const patchWorkItem = useAppStore((s) => s.patchWorkItem)
   const patchProjectRowContent = useAppStore((s) => s.patchProjectRowContent)
   const confirm = useConfirmationDialog()
   const actionItem = { ...item, state: localState }
   const mergePresentation = presentGitHubPRMergeState(actionItem, t)
+  const { directMergeAvailable, autoMergeAction } = mergePresentation
   const mergeMethods = resolveGitHubPRMergeMethods(actionItem.mergeMethodSettings)
+  const allowedMethods = mergeMethods.methods.filter(
+    (method) => item.mergeMethodSettings?.allowedMethods[method] !== false
+  )
+  const selectedMethod =
+    mergeChoice?.url === item.url && allowedMethods.includes(mergeChoice.method)
+      ? mergeChoice.method
+      : allowedMethods[0]
+  const autoMergeUsesMethod = autoMergeAction?.kind === 'enable' && item.mergeQueueRequired !== true
+  const autoMergeMethod = autoMergeUsesMethod ? selectedMethod : mergeMethods.defaultMethod
+  const mergeUsesMethod = directMergeAvailable || autoMergeUsesMethod
   const mergeTarget = useAppStore(
     useShallow((s) => getGitHubRepoRoutingTarget(s, item.repoId ?? repoId ?? null, sourceContext))
   )
@@ -77,9 +110,11 @@ export function PRActionsPanel({
   const canMutateState = localState !== 'merged' && canMutateWithRepoContext
   const nextState: 'open' | 'closed' = localState === 'closed' ? 'open' : 'closed'
   const canMergeWithRepoContext = !!repoPath || mergeTarget.kind === 'environment'
-  const canChangeDraft = canMergeWithRepoContext && !draftPending
-  const mergeDisabled =
-    !canMergeWithRepoContext || mergePending || !mergePresentation.directMergeAvailable
+  const pending = statePending || mergePending || draftPending
+  const mergeDisabled = !canMergeWithRepoContext || pending || !directMergeAvailable
+  const autoMergeDisabled =
+    !canMergeWithRepoContext || pending || (autoMergeUsesMethod && !selectedMethod)
+  const canChangeDraft = canMergeWithRepoContext && !pending
 
   const patchProjectRowIfNeeded = useCallback(
     (state: GitHubWorkItem['state']) => {
@@ -101,189 +136,246 @@ export function PRActionsPanel({
   )
 
   const updateDraft = (draft: boolean): Promise<void> =>
-    setPullRequestDraft({
-      canMutate: canMergeWithRepoContext,
-      draftPending,
-      draft,
-      item,
-      repoPath,
-      repoId,
-      sourceContext,
-      prRepo,
-      confirm,
-      setDraftPending,
-      applyStatePatch,
-      onMutated
-    })
+    runAction(actionInProgress, () =>
+      setPullRequestDraft({
+        canMutate: canChangeDraft,
+        draftPending,
+        draft,
+        item,
+        repoPath,
+        repoId,
+        sourceContext,
+        prRepo,
+        confirm,
+        setDraftPending,
+        applyStatePatch,
+        onMutated
+      })
+    )
+
+  const updateState = (): Promise<void> =>
+    runAction(actionInProgress, () =>
+      changePullRequestState({
+        canMutateState: canMutateState && !pending,
+        statePending,
+        nextState,
+        localState,
+        item,
+        repoPath,
+        repoId,
+        sourceContext,
+        projectOrigin,
+        prRepo,
+        confirm,
+        setStatePending,
+        applyStatePatch,
+        onMutated
+      })
+    )
+
+  const mergeSelectedMethod = (method: GitHubPRMergeMethod): Promise<void> =>
+    runAction(actionInProgress, () =>
+      mergePullRequest({
+        mergeDisabled,
+        method,
+        item,
+        expectedHeadSha: headSha ?? item.headSha ?? null,
+        repoPath,
+        repoId,
+        sourceContext,
+        prRepo,
+        mergeTarget,
+        confirm,
+        setMergePending,
+        applyStatePatch,
+        onMutated
+      })
+    )
+
+  const updateAutoMerge = (): Promise<void> =>
+    runAction(actionInProgress, () =>
+      setPullRequestAutoMerge({
+        canMergeWithRepoContext: !autoMergeDisabled,
+        autoMergeAction,
+        method: autoMergeMethod,
+        item,
+        repoPath,
+        repoId,
+        sourceContext,
+        prRepo,
+        mergeTarget,
+        confirm,
+        setMergePending,
+        onMutated
+      })
+    )
+
+  const primaryAutoMerge = directMergeAvailable ? null : autoMergeAction
+  const mergeLabel =
+    primaryAutoMerge?.label ??
+    (directMergeAvailable && selectedMethod && selectedMethod !== 'merge'
+      ? getPullRequestMergeMethodLabel(selectedMethod, t)
+      : t('auto.components.PullRequestPage.mergePullRequest', 'Merge pull request'))
+  const mergeOptionsLabel = t('auto.components.PullRequestPage.mergeOptions', 'Merge options')
+  const showMethodOptions = canMergeWithRepoContext && mergeUsesMethod && allowedMethods.length > 1
 
   return (
-    <aside className="rounded-lg border border-border/50 bg-card p-3 shadow-xs">
-      <div className="mb-3 flex items-center justify-between gap-2">
-        <div className="flex items-center gap-2">
-          <GitPullRequest className="size-3.5 text-muted-foreground" />
-          <span className="text-[13px] font-medium text-foreground">
-            {t('auto.components.PullRequestPage.1939d0f663', 'Pull request')}
-          </span>
-        </div>
-        <WorkItemStateBadge item={actionItem} />
-      </div>
+    <section
+      aria-label={t('auto.components.PullRequestPage.mergeStatus', 'Merge status')}
+      className="min-w-0 rounded-xl border border-border bg-card text-card-foreground shadow-xs"
+    >
+      <MergeReadiness item={actionItem} presentation={mergePresentation} />
 
-      <div className="grid gap-2">
-        {localState === 'draft' && (
-          <Button
-            type="button"
-            size="sm"
-            className="w-full justify-center"
-            disabled={!canChangeDraft}
-            onClick={() => void updateDraft(false)}
-          >
-            {draftPending ? (
-              <LoaderCircle className="size-3.5 animate-spin" />
-            ) : (
-              <GitPullRequest className="size-3.5" />
+      <div aria-busy={pending} className="space-y-2 border-t border-border px-4 py-3">
+        {localState !== 'merged' &&
+          (localState === 'closed' ? !canMutateState : !canMergeWithRepoContext) && (
+            <p className="text-xs text-muted-foreground">
+              {localState === 'open'
+                ? t(
+                    'auto.components.PullRequestPage.mergeConnectionRequired',
+                    'Merging here requires a repository connection.'
+                  )
+                : t(
+                    'auto.components.PullRequestPage.stateConnectionRequired',
+                    'Changing this pull request’s status here requires a repository connection.'
+                  )}
+            </p>
+          )}
+        {localState === 'open' && canMergeWithRepoContext && mergeUsesMethod && !selectedMethod && (
+          <p className="text-xs text-muted-foreground">
+            {t(
+              'auto.components.PullRequestPage.noMergeMethods',
+              'The repository has no available merge method for this pull request.'
             )}
-            {t('auto.components.PullRequestPage.readyForReview', 'Ready for review')}
-          </Button>
+          </p>
         )}
-        <DropdownMenu modal={false}>
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <DropdownMenuTrigger asChild>
+
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+          <div className="flex min-w-0 flex-wrap items-center gap-2">
+            {localState === 'open' && (
+              <ButtonGroup className="max-w-full">
                 <Button
                   type="button"
                   size="sm"
-                  className={cn(
-                    'w-full justify-center gap-2 bg-green-600 text-white hover:bg-green-700',
-                    'disabled:cursor-not-allowed disabled:opacity-50'
-                  )}
+                  variant={primaryAutoMerge?.kind === 'disable' ? 'outline' : 'default'}
+                  className="h-auto min-h-8 min-w-0 shrink whitespace-normal"
+                  disabled={primaryAutoMerge ? autoMergeDisabled : mergeDisabled || !selectedMethod}
+                  onClick={() => {
+                    if (primaryAutoMerge) {
+                      void updateAutoMerge()
+                    } else if (selectedMethod) {
+                      void mergeSelectedMethod(selectedMethod)
+                    }
+                  }}
                 >
-                  {mergePending ? (
-                    <LoaderCircle className="size-3.5 animate-spin" />
-                  ) : (
-                    <GitMerge className="size-3.5" />
-                  )}
-                  {mergePresentation.autoMergeAction?.label ??
-                    (mergePresentation.directMergeAvailable
-                      ? getPullRequestMergeMethodLabel(mergeMethods.defaultMethod, t)
-                      : mergePresentation.label)}
-                  <ChevronDown className="size-3 opacity-60" />
+                  {mergePending ? <LoadingSpinner /> : <GitMerge aria-hidden="true" />}
+                  {mergeLabel}
                 </Button>
-              </DropdownMenuTrigger>
-            </TooltipTrigger>
-            <TooltipContent side="bottom" sideOffset={6}>
-              {!canMergeWithRepoContext
-                ? t(
-                    'auto.components.PullRequestPage.eca289e593',
-                    'Merge requires a registered local repo'
-                  )
-                : mergePresentation.tooltip}
-            </TooltipContent>
-          </Tooltip>
-          <DropdownMenuContent align="start" className="w-52">
-            {mergePresentation.autoMergeAction && (
-              <DropdownMenuItem
-                disabled={!canMergeWithRepoContext || mergePending}
-                onSelect={() =>
-                  void setPullRequestAutoMerge({
-                    canMergeWithRepoContext,
-                    mergePresentation,
-                    item,
-                    repoPath,
-                    repoId,
-                    sourceContext,
-                    prRepo,
-                    mergeTarget,
-                    mergeMethods,
-                    setMergePending,
-                    onMutated
-                  })
-                }
-              >
-                <GitMerge className="size-4" />
-                {mergePresentation.autoMergeAction.label}
-              </DropdownMenuItem>
+                {canMergeWithRepoContext && (
+                  <DropdownMenu modal={false}>
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <DropdownMenuTrigger asChild>
+                          <Button
+                            type="button"
+                            size="icon-sm"
+                            variant="secondary"
+                            className="h-auto min-h-8"
+                            aria-label={mergeOptionsLabel}
+                            disabled={pending}
+                          >
+                            <ChevronDown aria-hidden="true" />
+                          </Button>
+                        </DropdownMenuTrigger>
+                      </TooltipTrigger>
+                      <TooltipContent side="top" sideOffset={4}>
+                        {mergeOptionsLabel}
+                      </TooltipContent>
+                    </Tooltip>
+                    <DropdownMenuContent align="end">
+                      {showMethodOptions && (
+                        <>
+                          <DropdownMenuLabel>
+                            {t('auto.components.PullRequestPage.mergeMethod', 'Merge method')}
+                          </DropdownMenuLabel>
+                          <DropdownMenuRadioGroup value={selectedMethod}>
+                            {allowedMethods.map((method) => (
+                              <DropdownMenuRadioItem
+                                key={method}
+                                value={method}
+                                onSelect={() => setMergeChoice({ url: item.url, method })}
+                              >
+                                {getPullRequestMergeMethodLabel(method, t)}
+                              </DropdownMenuRadioItem>
+                            ))}
+                          </DropdownMenuRadioGroup>
+                          <DropdownMenuSeparator />
+                        </>
+                      )}
+                      {directMergeAvailable && autoMergeAction && (
+                        <DropdownMenuItem
+                          disabled={autoMergeDisabled}
+                          onSelect={() => void updateAutoMerge()}
+                        >
+                          <GitMerge aria-hidden="true" />
+                          {autoMergeAction.label}
+                        </DropdownMenuItem>
+                      )}
+                      <DropdownMenuItem
+                        disabled={!canChangeDraft}
+                        onSelect={() => void updateDraft(true)}
+                      >
+                        <GitPullRequestDraft aria-hidden="true" />
+                        {t('auto.components.PullRequestPage.convertToDraft', 'Convert to draft')}
+                      </DropdownMenuItem>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                )}
+              </ButtonGroup>
             )}
-            {mergePresentation.autoMergeAction && <DropdownMenuSeparator />}
-            {mergeMethods.methods.map((method) => (
-              <DropdownMenuItem
-                key={method}
-                disabled={mergeDisabled}
-                onSelect={() =>
-                  void mergePullRequest({
-                    mergeDisabled,
-                    method,
-                    item,
-                    expectedHeadSha: headSha ?? item.headSha ?? null,
-                    repoPath,
-                    repoId,
-                    sourceContext,
-                    prRepo,
-                    mergeTarget,
-                    confirm,
-                    setMergePending,
-                    applyStatePatch,
-                    onMutated
-                  })
-                }
+            {localState === 'draft' && (
+              <Button
+                type="button"
+                size="sm"
+                disabled={!canChangeDraft}
+                onClick={() => void updateDraft(false)}
               >
-                <GitMerge className="size-4" />
-                {getPullRequestMergeMethodLabel(method, t)}
-              </DropdownMenuItem>
-            ))}
-            {localState === 'open' && (
-              <DropdownMenuItem disabled={!canChangeDraft} onSelect={() => void updateDraft(true)}>
-                <GitPullRequestDraft className="size-4" />
-                {t('auto.components.PullRequestPage.convertToDraft', 'Convert to draft')}
-              </DropdownMenuItem>
+                {draftPending ? <LoadingSpinner /> : <GitPullRequest aria-hidden="true" />}
+                {t('auto.components.PullRequestPage.readyForReview', 'Ready for review')}
+              </Button>
             )}
-            <DropdownMenuItem onSelect={() => openAppHttpLink(item.url)}>
-              <ExternalLink className="size-4" />
-              {t('auto.components.PullRequestPage.7df8d5fc60', 'Open GitHub merge box')}
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
-
-        <Button
-          type="button"
-          variant={nextState === 'closed' ? 'outline' : 'secondary'}
-          size="sm"
-          className={cn(
-            'w-full justify-center gap-2',
-            nextState === 'closed' &&
-              'border-border bg-background text-foreground hover:bg-accent hover:text-accent-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50'
-          )}
-          disabled={!canMutateState || statePending}
-          onClick={() =>
-            void changePullRequestState({
-              canMutateState,
-              statePending,
-              nextState,
-              localState,
-              item,
-              repoPath,
-              repoId,
-              sourceContext,
-              projectOrigin,
-              prRepo,
-              confirm,
-              setStatePending,
-              applyStatePatch,
-              onMutated
-            })
-          }
-        >
-          {statePending ? (
-            <LoaderCircle className="size-3.5 animate-spin" />
-          ) : nextState === 'closed' ? (
-            <GitPullRequestClosed className="size-3.5 text-destructive" />
-          ) : (
-            <CircleDot className="size-3.5" />
-          )}
-          {nextState === 'closed'
-            ? t('auto.components.PullRequestPage.96d013ed28', 'Close pull request')
-            : t('auto.components.PullRequestPage.9d5425918e', 'Reopen PR')}
-        </Button>
+            {localState !== 'merged' && (
+              <Button
+                type="button"
+                size="sm"
+                variant={nextState === 'closed' ? 'ghost-muted' : 'default'}
+                disabled={!canMutateState || pending}
+                onClick={() => void updateState()}
+              >
+                {statePending ? (
+                  <LoadingSpinner />
+                ) : nextState === 'closed' ? (
+                  <GitPullRequestClosed aria-hidden="true" />
+                ) : (
+                  <CircleDot aria-hidden="true" />
+                )}
+                {nextState === 'closed'
+                  ? t('auto.components.PullRequestPage.96d013ed28', 'Close pull request')
+                  : t('auto.components.PullRequestPage.9d5425918e', 'Reopen PR')}
+              </Button>
+            )}
+          </div>
+          <Button
+            type="button"
+            variant="link-muted"
+            size="inlineText"
+            onClick={() => openAppHttpLink(item.url)}
+          >
+            {t('auto.components.PullRequestPage.8ecda455a0', 'Open on GitHub')}
+            <ExternalLink aria-hidden="true" />
+          </Button>
+        </div>
       </div>
-    </aside>
+    </section>
   )
 }

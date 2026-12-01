@@ -2,6 +2,7 @@ import type { GitHubImageIntake } from '@/components/github/use-github-image-upl
 import type { DiffCommentOwner } from '@/store/slices/diff-comments/diff-comment-owner'
 import type { RefObject } from 'react'
 import type { Root } from 'react-dom/client'
+import type { DiffComment } from '../../../../shared/file-review/diff-comment-types'
 import { formatDiffComments } from '../../../../shared/file-review/diff-comments-format'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import type { DiffCommentDeliverySnapshot } from '@/store/slices/diff-comments/create-diff-comments-slice'
@@ -17,10 +18,13 @@ import { TranslationScopeProvider } from '@/i18n/translation-scope-provider'
 
 export function getRenderSignature(
   comment: DecoratedDiffComment,
-  formatCommentPrompt?: (comment: DecoratedDiffComment) => string
+  formatCommentPrompt?: (comment: DiffComment) => string
 ): string {
   return JSON.stringify({
     body: comment.body,
+    lineNumber: comment.lineNumber,
+    startLine: comment.startLine,
+    status: comment.status,
     sentAt: comment.sentAt ?? null,
     author: comment.author ?? null,
     authorAvatarUrl: comment.authorAvatarUrl ?? null,
@@ -28,14 +32,20 @@ export function getRenderSignature(
     url: comment.url ?? null,
     canDelete: comment.canDelete ?? null,
     canEdit: comment.canEdit ?? null,
-    sendPrompt: formatCommentPrompt ? formatCommentPrompt(comment) : null
+    sendPrompt: isLocalNote(comment) ? formatCommentPrompt?.(comment) : undefined
   })
 }
 
+function isLocalNote(
+  comment: DecoratedDiffComment
+): comment is Extract<DecoratedDiffComment, { side: 'modified' }> {
+  return comment.side === 'modified' && comment.author === undefined && comment.status === undefined
+}
+
 function getSingleCommentSendScopes(
-  comment: DecoratedDiffComment,
-  formatCommentPrompt?: (comment: DecoratedDiffComment) => string
-): NotesSendMenuScope<DecoratedDiffComment>[] {
+  comment: DiffComment,
+  formatCommentPrompt?: (comment: DiffComment) => string
+): NotesSendMenuScope<DiffComment>[] {
   return [
     {
       id: 'note',
@@ -56,7 +66,7 @@ export type DiffCommentZoneCardContext = {
   worktreeId: string
   filePath: string
   activeGroupId: string
-  formatCommentPrompt?: (comment: DecoratedDiffComment) => string
+  formatCommentPrompt?: (comment: DiffComment) => string
   resizeZone: (commentId: string) => void
   onDeleteCommentRef: RefObject<(commentId: string) => void>
   onUpdateCommentRef: RefObject<((commentId: string, body: string) => Promise<boolean>) | undefined>
@@ -91,6 +101,7 @@ export function renderDiffCommentZoneCard(
           body={comment.body}
           sentAt={comment.sentAt}
           author={comment.author}
+          status={comment.status}
           createdAtLabel={comment.createdAtLabel}
           url={comment.url}
           onDelete={
@@ -110,7 +121,7 @@ export function renderDiffCommentZoneCard(
           onContentResize={() => resizeZone(comment.id)}
           observeRenderedSize
           headerActions={
-            worktreeId && comment.author === undefined ? (
+            worktreeId && isLocalNote(comment) ? (
               <NotesSendMenu
                 owner={owner}
                 worktreeId={worktreeId}
@@ -146,6 +157,8 @@ export type DiffCommentDraftCardContext = {
   resizeZone: () => void
   onCancel: () => void
   onSubmit: (body: string) => Promise<boolean>
+  onStage?: (body: string) => Promise<boolean>
+  hasPendingReview?: boolean
 }
 
 export function renderDiffCommentDraftCard(
@@ -160,7 +173,9 @@ export function renderDiffCommentDraftCard(
     onBodyChange,
     resizeZone,
     onCancel,
-    onSubmit
+    onSubmit,
+    onStage,
+    hasPendingReview
   }: DiffCommentDraftCardContext
 ): void {
   root.render(
@@ -177,6 +192,8 @@ export function renderDiffCommentDraftCard(
           onBodyChange={onBodyChange}
           onCancel={onCancel}
           onSubmit={onSubmit}
+          onStage={onStage}
+          hasPendingReview={hasPendingReview}
           onContentResize={resizeZone}
         />
       </TooltipProvider>

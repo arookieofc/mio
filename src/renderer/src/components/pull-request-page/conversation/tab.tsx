@@ -49,9 +49,10 @@ import { translate } from '@/i18n/i18n'
 import { useTranslate } from '@/i18n/use-translate'
 import type { PullRequestPageProjectOrigin } from '../page-types'
 import { buildMentionOptions } from '../mentions/options'
+import { PRActionsPanel } from '../actions/panel'
+import { ChecksTab } from '../checks/tab'
 import { ConversationRightPanel } from './right-panel'
 import { GHCommentComposer } from '../comments/composer'
-import { PRReviewSubmitForm } from '../reviews/submit-form'
 import { ConversationDescription } from './description'
 import { ConversationCommentsList } from './comments-list'
 import { CommentComposerLoading } from './conversation-loading'
@@ -107,6 +108,7 @@ export function ConversationTab({
   onReviewersRequested: (reviewRequests: GitHubAssignableUser[]) => void
 }): React.JSX.Element {
   const t = useTranslate()
+  const isPullRequest = item.type === 'pr'
   const authorLabel = item.author ?? t('auto.components.PullRequestPage.77d9388fb0', 'unknown')
   const [replyingTo, setReplyingTo] = useState<number | null>(null)
   const [commentFilter, setCommentFilter] = useState<PRCommentAudienceFilter>('all')
@@ -189,16 +191,10 @@ export function ConversationTab({
         : bodySlug,
     [bodySlug, projectOrigin]
   )
-  const canEditBody =
-    item.type === 'pr'
-      ? Boolean(projectOrigin || bodySlug)
-      : Boolean(projectOrigin || canUseRepoMutationContext)
+  const canEditBody = isPullRequest
+    ? Boolean(projectOrigin || bodySlug)
+    : Boolean(projectOrigin || canUseRepoMutationContext)
   const bodyChanged = resolvedBodyDraft !== body
-  const canSubmitReview =
-    item.type === 'pr' &&
-    canUseRepoMutationContext &&
-    localState !== 'merged' &&
-    localState !== 'closed'
 
   const handleSaveBody = useCallback(async (): Promise<void> => {
     if (bodySaving || !bodyChanged) {
@@ -255,143 +251,149 @@ export function ConversationTab({
     [canUseRepoMutationContext, item, onCommentAdded, prRepo, repoPath, sourceContext]
   )
 
-  const rightPanel =
-    item.type === 'pr' ? (
-      <ConversationRightPanel
-        item={item}
-        repoPath={repoPath}
-        sourceContext={sourceContext}
-        projectOrigin={projectOrigin}
-        headSha={headSha}
-        checks={checks}
-        loading={loading}
-        detailsLoaded={detailsLoaded}
-        localState={localState}
-        onStateChange={onStateChange}
-        onMutated={onMutated}
-        onChecksUpdated={onChecksUpdated}
-        onReviewersRequested={onReviewersRequested}
-      />
-    ) : null
-
   return (
-    <div
-      className={cn(
-        'grid min-w-0 gap-5 px-4 py-4',
-        // Why: on narrow windows the drawer is near full-width, so keep PR controls beside the conversation, not below long threads.
-        item.type === 'pr' && 'grid-cols-[minmax(0,1fr)_300px]'
-      )}
-    >
-      <div className="flex min-w-0 flex-col gap-4">
-        <ConversationDescription
-          imageUploadAddress={() => {
-            const slug = item.type === 'pr' ? (prRepo ?? bodySlug) : markdownGitHubRepo
-            return (item.type === 'pr' || projectOrigin) && slug
-              ? {
-                  runtime:
-                    sourceContext?.provider === 'github'
-                      ? taskSourceRuntimeTarget(sourceContext)
-                      : getGitHubMutationTarget(item.repoId, projectOrigin),
-                  target: { kind: 'slug', ...slug, wakeWslDistro: true }
-                }
-              : githubCommentImageUploadAddress({
-                  repoPath: repoPath ?? '',
-                  repoId: item.repoId,
-                  sourceContext,
-                  type: item.type,
-                  prRepo: bodySlug
-                })
-          }}
-          authorLabel={authorLabel}
-          updatedAt={item.updatedAt}
-          canEditBody={canEditBody}
-          loading={loading}
-          detailsLoaded={detailsLoaded}
-          bodyEditing={bodyEditing}
-          bodySaving={bodySaving}
-          bodyChanged={bodyChanged}
-          body={body}
-          bodyImageUrls={bodyImageUrls}
-          resolvedBodyDraft={resolvedBodyDraft}
-          bodyTextareaRef={bodyTextareaRef}
-          mentionOptions={mentionOptions}
-          markdownGitHubRepo={markdownGitHubRepo}
-          onCancelEdit={() => {
-            setBodyDraft(body)
-            setBodyEditing(false)
-          }}
-          onStartEdit={() => {
-            setBodyDraft(body)
-            setBodyEditing(true)
-          }}
-          onSave={() => {
-            void handleSaveBody()
-          }}
-          onDraftChange={setBodyDraft}
-        />
-
-        {detailsLoaded || detailsPending ? (
-          <ConversationCommentsList
-            itemType={item.type}
-            comments={comments}
-            loadingSkeleton={detailsPending}
-            visibleComments={visibleComments}
-            conversationEntries={conversationEntries}
-            timelineItemsLength={resolvedTimelineItems.length}
-            commentFilter={commentFilter}
-            commentCounts={commentCounts}
-            repoPath={repoPath}
-            repoId={item.repoId}
-            sourceContext={sourceContext}
-            prNumber={item.number}
-            prRepo={prRepo}
-            files={files}
-            headSha={headSha}
-            baseSha={baseSha}
-            markdownGitHubRepo={markdownGitHubRepo}
-            mentionOptions={mentionOptions}
-            resolvedReplyingTo={resolvedReplyingTo}
-            onFilterChange={setCommentFilter}
-            onToggleReply={(commentId) =>
-              setReplyingTo((current) => (current === commentId ? null : commentId))
-            }
-            onSubmitReply={handleReply}
-          />
-        ) : null}
-
-        {detailsPending && canUseRepoMutationContext && <CommentComposerLoading className="mt-1" />}
-        {detailsLoaded && canUseRepoMutationContext && (
-          <GHCommentComposer
-            className="mt-1"
-            repoPath={repoPath ?? ''}
-            repoId={item.repoId}
-            sourceContext={sourceContext}
-            issueNumber={item.number}
-            itemType={item.type}
-            prRepo={prRepo}
-            mentionOptions={mentionOptions}
-            mentionError={repoAssignees.error}
-            onCommentAdded={onCommentAdded}
-          />
+    <div className="@container/conversation min-w-0">
+      <div
+        className={cn(
+          'grid min-w-0 grid-cols-1 gap-5 px-4 py-4',
+          isPullRequest && '@4xl/conversation:grid-cols-[minmax(0,1fr)_18.75rem]'
         )}
-        {detailsLoaded && canSubmitReview && (
-          <section className="rounded-lg border border-border/50 bg-card p-3 shadow-xs">
-            <h2 className="mb-3 text-[13px] font-medium text-foreground">
-              {t('auto.components.PullRequestPage.submitReview', 'Submit review')}
-            </h2>
-            <PRReviewSubmitForm
-              repoPath={repoPath ?? ''}
+      >
+        <div className="flex min-w-0 flex-col gap-4">
+          <ConversationDescription
+            imageUploadAddress={() => {
+              const slug = isPullRequest ? (prRepo ?? bodySlug) : markdownGitHubRepo
+              return (isPullRequest || projectOrigin) && slug
+                ? {
+                    runtime:
+                      sourceContext?.provider === 'github'
+                        ? taskSourceRuntimeTarget(sourceContext)
+                        : getGitHubMutationTarget(item.repoId, projectOrigin),
+                    target: { kind: 'slug', ...slug, wakeWslDistro: true }
+                  }
+                : githubCommentImageUploadAddress({
+                    repoPath: repoPath ?? '',
+                    repoId: item.repoId,
+                    sourceContext,
+                    type: item.type,
+                    prRepo: bodySlug
+                  })
+            }}
+            authorLabel={authorLabel}
+            updatedAt={item.updatedAt}
+            canEditBody={canEditBody}
+            loading={loading}
+            detailsLoaded={detailsLoaded}
+            bodyEditing={bodyEditing}
+            bodySaving={bodySaving}
+            bodyChanged={bodyChanged}
+            body={body}
+            bodyImageUrls={bodyImageUrls}
+            resolvedBodyDraft={resolvedBodyDraft}
+            bodyTextareaRef={bodyTextareaRef}
+            mentionOptions={mentionOptions}
+            markdownGitHubRepo={markdownGitHubRepo}
+            onCancelEdit={() => {
+              setBodyDraft(body)
+              setBodyEditing(false)
+            }}
+            onStartEdit={() => {
+              setBodyDraft(body)
+              setBodyEditing(true)
+            }}
+            onSave={() => {
+              void handleSaveBody()
+            }}
+            onDraftChange={setBodyDraft}
+          />
+
+          {detailsLoaded || detailsPending ? (
+            <ConversationCommentsList
+              itemType={item.type}
+              comments={comments}
+              loadingSkeleton={detailsPending}
+              visibleComments={visibleComments}
+              conversationEntries={conversationEntries}
+              timelineItemsLength={resolvedTimelineItems.length}
+              commentFilter={commentFilter}
+              commentCounts={commentCounts}
+              repoPath={repoPath}
               repoId={item.repoId}
               sourceContext={sourceContext}
               prNumber={item.number}
               prRepo={prRepo}
-              onSubmitted={onMutated}
+              files={files}
+              headSha={headSha}
+              baseSha={baseSha}
+              markdownGitHubRepo={markdownGitHubRepo}
+              mentionOptions={mentionOptions}
+              resolvedReplyingTo={resolvedReplyingTo}
+              onFilterChange={setCommentFilter}
+              onToggleReply={(commentId) =>
+                setReplyingTo((current) => (current === commentId ? null : commentId))
+              }
+              onSubmitReply={handleReply}
             />
-          </section>
+          ) : null}
+
+          {isPullRequest && (
+            <>
+              <div className="overflow-hidden rounded-lg border border-border/50 bg-card shadow-xs">
+                <ChecksTab
+                  item={item}
+                  repoPath={repoPath}
+                  repoId={item.repoId}
+                  sourceContext={sourceContext}
+                  headSha={headSha}
+                  checks={checks}
+                  loading={loading || !detailsLoaded}
+                  onChecksUpdated={onChecksUpdated}
+                />
+              </div>
+              <PRActionsPanel
+                item={item}
+                headSha={headSha}
+                repoPath={repoPath}
+                repoId={item.repoId}
+                sourceContext={sourceContext}
+                projectOrigin={projectOrigin}
+                localState={localState}
+                onStateChange={onStateChange}
+                onMutated={onMutated}
+              />
+            </>
+          )}
+          {detailsPending && canUseRepoMutationContext && (
+            <CommentComposerLoading className="mt-1" />
+          )}
+          {detailsLoaded && canUseRepoMutationContext && (
+            <GHCommentComposer
+              className="mt-1"
+              repoPath={repoPath ?? ''}
+              repoId={item.repoId}
+              sourceContext={sourceContext}
+              issueNumber={item.number}
+              itemType={item.type}
+              prRepo={prRepo}
+              mentionOptions={mentionOptions}
+              mentionError={repoAssignees.error}
+              onCommentAdded={onCommentAdded}
+            />
+          )}
+        </div>
+
+        {isPullRequest && (
+          <ConversationRightPanel
+            item={item}
+            repoPath={repoPath}
+            sourceContext={sourceContext}
+            projectOrigin={projectOrigin}
+            loading={loading}
+            onMutated={onMutated}
+            onReviewersRequested={onReviewersRequested}
+          />
         )}
       </div>
-
-      {rightPanel}
     </div>
   )
 }

@@ -1,7 +1,7 @@
 import React from 'react'
-import { FileText, ListChecks, MessageSquare, RefreshCw } from 'lucide-react'
+import { RefreshCw } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { Tabs, TabsContent } from '@/components/ui/tabs'
 import {
   resolvePullRequestRepo,
   type ItemDialogTab
@@ -27,8 +27,11 @@ import {
 import { ChecksPanelLoadingAnnouncement } from '@/components/right-sidebar/checks-panel/presentation/checks-panel-loading-announcement'
 import { ConversationTab } from '../conversation/tab'
 import { ChecksTab } from '../checks/tab'
-import { PRFilesCombinedDiffViewer } from '../files/combined-diff-viewer'
+import { PRFilesByCommit } from '../files/browse-files'
 import { PRFilesLoading } from '../files/files-loading'
+import { PRCommitsTab } from '../commits/tab'
+import { PullRequestTabBar } from './tab-bar'
+import { canUseGitHubRepoContext } from '@/lib/work-items/github/github-source-runtime-context'
 
 export function PullRequestPageTabs({
   tab,
@@ -87,6 +90,8 @@ export function PullRequestPageTabs({
   ) => void
 }): React.JSX.Element {
   const t = useTranslate()
+  const [selectedCommitOid, setSelectedCommitOid] = React.useState<string | null>(null)
+  const hasSelectedCommit = details?.commits?.some((commit) => commit.oid === selectedCommitOid)
   return (
     <Tabs
       value={tab}
@@ -98,34 +103,12 @@ export function PullRequestPageTabs({
         loading={loading && !detailsLoaded}
         reviewKey={detailsCacheKey ?? ''}
       />
-      {/* Why: the line variant already underlines the active tab via ::after; a second border would box the trigger. */}
-      <TabsList
-        variant="line"
-        className="mx-0 justify-start gap-2 border-b border-border/60 bg-transparent px-6"
-      >
-        <TabsTrigger value="conversation" className="px-3 py-2.5">
-          <MessageSquare className="size-3.5" />
-          {t('auto.components.PullRequestPage.9e8d45700e', 'Conversation')}
-        </TabsTrigger>
-        <TabsTrigger value="checks" className="px-3 py-2.5">
-          <ListChecks className="size-3.5" />
-          {t('auto.components.PullRequestPage.94d95cf1f7', 'Checks')}
-          {checks.length > 0 && (
-            <span className="ml-1 rounded-full bg-muted px-1.5 text-[10px] text-muted-foreground">
-              {checks.length}
-            </span>
-          )}
-        </TabsTrigger>
-        <TabsTrigger value="files" className="px-3 py-2.5">
-          <FileText className="size-3.5" />
-          {t('auto.components.PullRequestPage.4d18310d55', 'Files changed')}
-          {files.length > 0 && (
-            <span className="ml-1 rounded-full bg-muted px-1.5 text-[10px] text-muted-foreground">
-              {files.length}
-            </span>
-          )}
-        </TabsTrigger>
-      </TabsList>
+      <PullRequestTabBar
+        showCommits={workItem.type === 'pr'}
+        commitCount={details?.commitCount}
+        checkCount={details?.checks?.length}
+        fileCount={workItem.changedFiles ?? details?.files?.length}
+      />
 
       <div className="min-h-0 flex-1 overflow-y-auto scrollbar-sleek">
         <TabsContent value="conversation" className="mt-0">
@@ -173,6 +156,24 @@ export function PullRequestPageTabs({
           />
         </TabsContent>
 
+        <TabsContent value="commits" className="mt-0">
+          <PRCommitsTab
+            commits={details?.commits}
+            commitCount={details?.commitCount}
+            prUrl={workItem.url}
+            loading={loading && !detailsLoaded}
+            onRetry={invalidateCurrentDetailsCache}
+            onSelectCommit={
+              canUseGitHubRepoContext(repoPath, sourceContext)
+                ? (oid) => {
+                    setSelectedCommitOid(oid)
+                    onTabChange('files')
+                  }
+                : undefined
+            }
+          />
+        </TabsContent>
+
         <TabsContent value="checks" className="mt-0">
           <ChecksTab
             item={workItem}
@@ -192,9 +193,9 @@ export function PullRequestPageTabs({
         </TabsContent>
 
         <TabsContent value="files" className="mt-0 h-full min-h-0 overflow-hidden">
-          {loading && files.length === 0 ? (
+          {loading && files.length === 0 && !hasSelectedCommit ? (
             <PRFilesLoading />
-          ) : filesUnavailable && files.length === 0 ? (
+          ) : filesUnavailable && files.length === 0 && !hasSelectedCommit ? (
             // Why: fetch failed (rate limit/auth/unresolved remote); offer retry instead of implying the PR is empty.
             <div className="flex flex-col items-center gap-3 px-4 py-10 text-center">
               <div className="text-[12px] text-muted-foreground">
@@ -216,12 +217,14 @@ export function PullRequestPageTabs({
                 'PR details unavailable'
               )}
             </div>
-          ) : files.length === 0 ? (
+          ) : files.length === 0 && !details?.commits?.length ? (
             <div className="px-4 py-10 text-center text-[12px] text-muted-foreground">
               {t('auto.components.PullRequestPage.6ad2c1ab9c', 'No files changed.')}
             </div>
           ) : (
-            <PRFilesCombinedDiffViewer
+            <PRFilesByCommit
+              selectedOid={selectedCommitOid ?? undefined}
+              onSelectCommit={setSelectedCommitOid}
               files={files}
               comments={comments}
               repoPath={repoPath ?? ''}
@@ -230,6 +233,9 @@ export function PullRequestPageTabs({
               prNumber={workItem.number}
               prRepo={resolvePullRequestRepo(workItem, projectOrigin)}
               prUrl={workItem.url}
+              reviewScopeKey={detailsCacheKey ?? undefined}
+              commits={details?.commits}
+              commitCount={details?.commitCount}
               headSha={details?.headSha}
               baseSha={details?.baseSha}
               pendingViewedPaths={pendingViewedPaths}

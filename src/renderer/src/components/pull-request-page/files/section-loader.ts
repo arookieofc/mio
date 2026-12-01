@@ -113,20 +113,15 @@ export function usePRFileSectionLoader(args: {
             }
           }
         }
-        if (!headSha || !baseSha) {
-          return {
-            result: {
-              kind: 'text',
-              originalContent: '',
-              modifiedContent: '',
-              originalIsBinary: false,
-              modifiedIsBinary: false
-            },
-            error: translate(
+        const originalRef = baseSha || (file.status === 'added' ? headSha : undefined)
+        const modifiedRef = headSha || (file.status === 'removed' ? baseSha : undefined)
+        if (!modifiedRef || !originalRef) {
+          throw new Error(
+            translate(
               'auto.components.PullRequestPage.74660bd80b',
               'Diff unavailable because the PR commit SHAs are missing.'
             )
-          }
+          )
         }
         const requestArgs = {
           repoPath,
@@ -135,8 +130,8 @@ export function usePRFileSectionLoader(args: {
           prNumber,
           prRepo,
           file,
-          headSha,
-          baseSha
+          headSha: modifiedRef,
+          baseSha: originalRef
         }
         const contentsRequest = loadPRFileContents(requestArgs)
         const contents = await rejectAfterLoadTimeout(contentsRequest, () =>
@@ -146,19 +141,12 @@ export function usePRFileSectionLoader(args: {
       }
 
       load()
-        .catch((error) => ({
-          result: {
-            kind: 'text',
-            originalContent: '',
-            modifiedContent: '',
-            originalIsBinary: false,
-            modifiedIsBinary: false
-          } as GitDiffResult,
+        .catch((error: unknown) => ({
+          result: null,
           resultContents: undefined,
           error:
-            error instanceof Error
-              ? error.message
-              : translate('auto.components.PullRequestPage.4b8ae7303f', 'Failed to load diff.')
+            (error instanceof Error && error.message) ||
+            translate('auto.components.PullRequestPage.4b8ae7303f', 'Failed to load diff.')
         }))
         .then(({ result, resultContents, error }) => {
           // Why: a generation bump already cleared the set, so a stale load must not evict the new entry.
@@ -167,20 +155,23 @@ export function usePRFileSectionLoader(args: {
           }
           loadingIndicesRef.current.delete(index)
           const largeDiffRenderLimit =
-            !error && result.kind === 'text' && resultContents
+            result?.kind === 'text' && resultContents
               ? getPRFileContentsRenderLimit(resultContents)
               : null
-          const storedContent = getStoredTextDiffContent(result, largeDiffRenderLimit)
-          const storedResult = getStoredTextDiffResult(result, largeDiffRenderLimit)
-          loadedIndicesRef.current.add(index)
+          const storedContent = result
+            ? getStoredTextDiffContent(result, largeDiffRenderLimit)
+            : { originalContent: '', modifiedContent: '' }
+          const storedResult = result ? getStoredTextDiffResult(result, largeDiffRenderLimit) : null
+          if (result) {
+            loadedIndicesRef.current.add(index)
+          }
           setSections((prev) =>
             prev.map((current, currentIndex) =>
               currentIndex === index
                 ? {
                     ...current,
+                    ...storedContent,
                     diffResult: storedResult,
-                    originalContent: storedContent.originalContent,
-                    modifiedContent: storedContent.modifiedContent,
                     loading: false,
                     error,
                     largeDiffRenderLimit

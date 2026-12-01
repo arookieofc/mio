@@ -172,6 +172,7 @@ export const EXECUTION_HOST_METHODS = [
   'github.prCheckDetails',
   'github.prChecks',
   'github.prComments',
+  'github.prCommitFiles',
   'github.prFileContents',
   'github.prForBranch',
   'github.removePRReviewers',

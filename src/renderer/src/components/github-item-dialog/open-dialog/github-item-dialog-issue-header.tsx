@@ -12,6 +12,7 @@ import {
   Plus,
   RefreshCw
 } from 'lucide-react'
+import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { ButtonGroup } from '@/components/ui/button-group'
 import {
@@ -71,225 +72,207 @@ export function GitHubItemDialogIssueHeader({
   const t = useTranslate()
   const intlLocale = useIntlLocale()
   const ownerRepo = parseOwnerRepoFromItemUrl(workItem.url)
-  const issueStateBadgeTone =
-    localState === 'closed' ? 'bg-rose-600 text-white' : 'bg-emerald-600 text-white'
+  const isClosed = localState === 'closed'
+  const StateIcon = isClosed ? CircleDashed : CircleDot
 
   return (
-    <>
-      <div className="flex-none border-b border-border/60 bg-muted/30 px-6 py-2.5">
-        <div className="flex items-center gap-2 text-[13px] text-muted-foreground">
+    <header className="@container/issue-header flex-none border-b border-border bg-background">
+      <div className="flex items-center gap-3 border-b border-border bg-muted/30 px-4 py-2 @lg/issue-header:px-6">
+        <div className="flex min-w-0 flex-1 items-center gap-2 text-sm text-muted-foreground">
           <Button
             type="button"
-            variant="ghost"
-            size="sm"
+            variant="ghost-muted"
+            size="toolbar"
             onClick={onClose}
-            className="-ml-2 h-7 gap-1 px-2 text-muted-foreground hover:text-foreground"
+            className="-ml-2 min-w-0 shrink"
             aria-label={backLabel}
           >
-            <ChevronLeft className="size-4" />
-            {backLabel}
+            <ChevronLeft aria-hidden="true" />
+            <span className="truncate">{backLabel}</span>
           </Button>
-          <span className="text-border">·</span>
           {ownerRepo ? (
             <>
-              <span className="truncate">
-                <span className="text-muted-foreground">{ownerRepo.owner}</span>
-                <span className="mx-1 text-muted-foreground/60">/</span>
+              <span aria-hidden="true" className="text-muted-foreground">
+                ·
+              </span>
+              <span className="truncate" title={`${ownerRepo.owner}/${ownerRepo.repo}`}>
+                {ownerRepo.owner}
+                <span className="mx-1">/</span>
                 <span className="font-medium text-foreground">{ownerRepo.repo}</span>
               </span>
-              <span className="text-muted-foreground/60">·</span>
             </>
           ) : null}
-          <span className="font-mono text-muted-foreground">#{workItem.number}</span>
-          <div className="ml-auto flex items-center gap-1">
-            {refreshTask ? (
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  {/* A disabled button gets no pointer events; the span keeps its reason reachable. */}
-                  <span className="inline-flex">
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="icon-sm"
-                      disabled={!canRefreshTask || refreshing}
-                      onClick={() => void refreshTask()}
-                      aria-label={t('auto.components.GitHubItemDialog.refreshTask', 'Refresh task')}
-                    >
-                      <RefreshCw className={cn('size-4', refreshing && 'animate-spin')} />
-                    </Button>
-                  </span>
-                </TooltipTrigger>
-                <TooltipContent side="bottom" sideOffset={6}>
-                  {refreshUnsupported
-                    ? t(
-                        'auto.components.GitHubItemDialog.refreshTaskUnsupported',
-                        'Update Orca on this server to refresh tasks here.'
-                      )
-                    : t('auto.components.GitHubItemDialog.refreshTask', 'Refresh task')}
-                </TooltipContent>
-              </Tooltip>
-            ) : null}
+        </div>
+        <div className="flex shrink-0 items-center gap-1 text-muted-foreground">
+          {refreshTask ? (
             <Tooltip>
               <TooltipTrigger asChild>
-                <Button
-                  ref={setLinkCopyButtonRef}
-                  type="button"
-                  variant="ghost"
-                  size="icon-sm"
-                  onClick={() => void handleCopyWorkItemLink()}
-                  aria-label={t('auto.components.GitHubItemDialog.c43fe79ee0', 'Copy GitHub link')}
-                >
-                  {linkCopied ? (
-                    <Check className="size-4 text-emerald-500" />
-                  ) : (
-                    <Copy className="size-4" />
-                  )}
-                </Button>
+                {/* A disabled button gets no pointer events; the span keeps its reason reachable. */}
+                <span className="inline-flex">
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon-sm"
+                    disabled={!canRefreshTask || refreshing}
+                    onClick={() => void refreshTask()}
+                    aria-label={t('auto.components.GitHubItemDialog.refreshTask', 'Refresh task')}
+                  >
+                    <RefreshCw
+                      aria-hidden="true"
+                      className={cn(refreshing && 'motion-safe:animate-spin')}
+                    />
+                  </Button>
+                </span>
               </TooltipTrigger>
               <TooltipContent side="bottom" sideOffset={6}>
-                {linkCopied
-                  ? t('auto.components.GitHubItemDialog.038b3d39b1', 'Copied')
-                  : t('auto.components.GitHubItemDialog.c43fe79ee0', 'Copy GitHub link')}
+                {refreshUnsupported
+                  ? t(
+                      'auto.components.GitHubItemDialog.refreshTaskUnsupported',
+                      'Update Orca on this server to refresh tasks here.'
+                    )
+                  : t('auto.components.GitHubItemDialog.refreshTask', 'Refresh task')}
               </TooltipContent>
             </Tooltip>
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Button
-                  variant="ghost"
-                  size="icon-sm"
-                  onClick={(event) => openAppHttpLink(workItem.url, { event })}
-                  aria-label={t('auto.components.GitHubItemDialog.3fdf777817', 'Open on GitHub')}
-                >
-                  <ExternalLink className="size-4" />
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent side="bottom" sideOffset={6}>
-                {t('auto.components.GitHubItemDialog.3fdf777817', 'Open on GitHub')}
-              </TooltipContent>
-            </Tooltip>
-          </div>
+          ) : null}
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button
+                ref={setLinkCopyButtonRef}
+                type="button"
+                variant="ghost"
+                size="icon-sm"
+                onClick={() => void handleCopyWorkItemLink()}
+                aria-label={t('auto.components.GitHubItemDialog.c43fe79ee0', 'Copy GitHub link')}
+              >
+                {linkCopied ? (
+                  <Check aria-hidden="true" className="text-status-success" />
+                ) : (
+                  <Copy aria-hidden="true" />
+                )}
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent side="bottom" sideOffset={6}>
+              {linkCopied
+                ? t('auto.components.GitHubItemDialog.038b3d39b1', 'Copied')
+                : t('auto.components.GitHubItemDialog.c43fe79ee0', 'Copy GitHub link')}
+            </TooltipContent>
+          </Tooltip>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon-sm"
+                onClick={(event) => openAppHttpLink(workItem.url, { event })}
+                aria-label={t('auto.components.GitHubItemDialog.3fdf777817', 'Open on GitHub')}
+              >
+                <ExternalLink aria-hidden="true" />
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent side="bottom" sideOffset={6}>
+              {t('auto.components.GitHubItemDialog.3fdf777817', 'Open on GitHub')}
+            </TooltipContent>
+          </Tooltip>
         </div>
       </div>
 
-      <div className="flex-none border-b border-border/60 bg-card px-6 py-4">
-        <div className="flex items-start gap-4">
-          <h1 className="min-w-0 flex-1 text-[28px] font-medium leading-tight text-foreground">
-            <span className="break-words">{workItem.title}</span>
-            <span className="ml-2 font-light text-muted-foreground">#{workItem.number}</span>
-          </h1>
-          <div className="flex shrink-0 items-center gap-2">
-            {/* Keep Orca’s primary workspace action prominent. */}
-            {issueAttachedWorkspace ? (
-              <DropdownMenu modal={false}>
-                <ButtonGroup>
-                  <Button
-                    type="button"
-                    size="sm"
-                    onClick={() => handleOpenOrUseIssueWorkspace(workItem)}
-                    className="gap-1.5 whitespace-nowrap"
-                    aria-label={t(
-                      'auto.components.GitHubItemDialog.84855fedd0',
-                      'Open workspace attached to issue'
-                    )}
-                  >
-                    {t('auto.components.GitHubItemDialog.726db41722', 'Open workspace')}
-                    <ArrowRight className="size-3.5" />
-                  </Button>
-                  <DropdownMenuTrigger asChild>
-                    <Button
-                      type="button"
-                      size="icon-sm"
-                      aria-label={t(
-                        'auto.components.GitHubItemDialog.fe6ff12dc2',
-                        'More issue workspace actions'
-                      )}
-                    >
-                      <ChevronDown className="size-3.5" />
-                    </Button>
-                  </DropdownMenuTrigger>
-                </ButtonGroup>
-                <DropdownMenuContent align="end">
-                  <DropdownMenuItem onSelect={() => onUse(workItem)}>
-                    <Plus className="size-4" />
-                    {t('auto.components.GitHubItemDialog.36182aa57f', 'Start new workspace')}
-                  </DropdownMenuItem>
-                  <DropdownMenuItem onSelect={() => openAppHttpLink(workItem.url)}>
-                    <ExternalLink className="size-4" />
-                    {t('auto.components.GitHubItemDialog.3fdf777817', 'Open on GitHub')}
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
-            ) : (
-              <Button
-                type="button"
-                size="sm"
-                onClick={() => onUse(workItem)}
-                className="gap-1.5 whitespace-nowrap"
-                aria-label={t('auto.components.GitHubItemDialog.0ab4664a8b', 'Start workspace')}
-              >
-                {t('auto.components.GitHubItemDialog.0ab4664a8b', 'Start workspace')}
-                <ArrowRight className="size-3.5" />
-              </Button>
-            )}
-          </div>
-        </div>
-        <div className="mt-3 flex flex-wrap items-center gap-2 text-[13px] text-muted-foreground">
-          <span
-            className={cn(
-              'inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[12px] font-medium',
-              issueStateBadgeTone
-            )}
-          >
-            {localState === 'closed' ? (
-              <CircleDashed className="size-3.5" />
-            ) : (
-              <CircleDot className="size-3.5" />
-            )}
-            {localState === 'closed'
+      <div className="grid items-start gap-x-6 gap-y-3 px-4 py-4 @lg/issue-header:px-6 @2xl/issue-header:grid-cols-[minmax(0,1fr)_auto]">
+        <h1 className="min-w-0 wrap-anywhere text-2xl leading-tight font-semibold @2xl/issue-header:text-3xl">
+          {workItem.title}{' '}
+          <span className="font-normal whitespace-nowrap text-muted-foreground">
+            #{workItem.number}
+          </span>
+        </h1>
+        <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1.5 text-sm text-muted-foreground">
+          <Badge variant={isClosed ? 'secondary' : 'outline'}>
+            <StateIcon
+              aria-hidden="true"
+              className={isClosed ? 'text-muted-foreground' : 'text-status-success'}
+            />
+            {isClosed
               ? t('auto.components.GitHubItemDialog.ab050dffec', 'Closed')
               : t('auto.components.GitHubItemDialog.dc1ca081a8', 'Open')}
-          </span>
-          <span className="flex flex-wrap items-center gap-1.5">
-            <span>
-              <Trans
-                i18n={i18n}
-                defaults={t(
-                  'auto.components.GitHubItemDialog.authorOpenedThisIssue',
-                  '<author/> opened this issue'
-                )}
-                components={{
-                  author: (
-                    <span className="font-semibold text-foreground">
-                      {workItem.author ??
-                        t('auto.components.GitHubItemDialog.773ff70035', 'unknown')}
-                    </span>
-                  )
-                }}
-              />
-            </span>
-            <span className="text-muted-foreground/80">
-              {t(
-                'auto.components.GitHubItemDialog.middotUpdatedRelativeTime',
-                '· updated {{time}}',
-                {
-                  time: formatRelativeTime(workItem.updatedAt, intlLocale)
-                }
+          </Badge>
+          <span className="min-w-0 wrap-anywhere">
+            <Trans
+              i18n={i18n}
+              defaults={t(
+                'auto.components.GitHubItemDialog.authorOpenedThisIssue',
+                '<author/> opened this issue'
               )}
-            </span>
+              components={{
+                author: (
+                  <span className="font-semibold text-foreground">
+                    {workItem.author ?? t('auto.components.GitHubItemDialog.773ff70035', 'unknown')}
+                  </span>
+                )
+              }}
+            />{' '}
+            {t('auto.components.GitHubItemDialog.middotUpdatedRelativeTime', '· updated {{time}}', {
+              time: formatRelativeTime(workItem.updatedAt, intlLocale)
+            })}
           </span>
           <WorkItemIssueSourceIndicator
             url={workItem.url}
             repoId={effectiveRepoId}
             repoPath={repoPath}
           />
+        </div>
+        <div className="flex min-w-0 flex-col items-start gap-1.5 @2xl/issue-header:col-start-2 @2xl/issue-header:row-span-2 @2xl/issue-header:row-start-1 @2xl/issue-header:items-end">
+          {issueAttachedWorkspace ? (
+            <DropdownMenu modal={false}>
+              <ButtonGroup>
+                <Button
+                  type="button"
+                  size="sm"
+                  onClick={() => handleOpenOrUseIssueWorkspace(workItem)}
+                  aria-label={t(
+                    'auto.components.GitHubItemDialog.84855fedd0',
+                    'Open workspace attached to issue'
+                  )}
+                >
+                  {t('auto.components.GitHubItemDialog.726db41722', 'Open workspace')}
+                  <ArrowRight aria-hidden="true" className="size-3.5" />
+                </Button>
+                <DropdownMenuTrigger asChild>
+                  <Button
+                    type="button"
+                    size="icon-sm"
+                    aria-label={t(
+                      'auto.components.GitHubItemDialog.fe6ff12dc2',
+                      'More issue workspace actions'
+                    )}
+                  >
+                    <ChevronDown aria-hidden="true" className="size-3.5" />
+                  </Button>
+                </DropdownMenuTrigger>
+              </ButtonGroup>
+              <DropdownMenuContent align="end">
+                <DropdownMenuItem onSelect={() => onUse(workItem)}>
+                  <Plus aria-hidden="true" />
+                  {t('auto.components.GitHubItemDialog.36182aa57f', 'Start new workspace')}
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          ) : (
+            <Button
+              type="button"
+              size="sm"
+              onClick={() => onUse(workItem)}
+              aria-label={t('auto.components.GitHubItemDialog.0ab4664a8b', 'Start workspace')}
+            >
+              {t('auto.components.GitHubItemDialog.0ab4664a8b', 'Start workspace')}
+              <ArrowRight aria-hidden="true" className="size-3.5" />
+            </Button>
+          )}
           {issueAttachedWorkspaceLabel ? (
-            <span className="inline-flex min-w-0 items-center gap-1.5">
-              <FolderKanban className="size-3.5 shrink-0" />
-              <span className="truncate">{issueAttachedWorkspaceLabel}</span>
+            <span className="inline-flex min-w-0 max-w-64 items-center gap-1.5 text-xs text-muted-foreground">
+              <FolderKanban aria-hidden="true" className="size-3.5 shrink-0" />
+              <span className="wrap-anywhere">{issueAttachedWorkspaceLabel}</span>
             </span>
           ) : null}
         </div>
       </div>
-    </>
+    </header>
   )
 }

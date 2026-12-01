@@ -36,6 +36,8 @@ export type PRComment = {
   isResolved?: boolean
   /** True when GitHub no longer maps the thread to the current diff. */
   isOutdated?: boolean
+  /** The side of GitHub's diff on which the review comment is anchored. */
+  diffSide?: 'LEFT' | 'RIGHT'
   /** End line of the review annotation (1-based). */
   line?: number
   /** Start line of the review annotation range (1-based). Absent for single-line comments. */
@@ -120,5 +122,6 @@ export type GitHubPRReviewCommentInput = {
   path: string
   line: number
   startLine?: number
+  side?: 'LEFT' | 'RIGHT'
   body: string
 }

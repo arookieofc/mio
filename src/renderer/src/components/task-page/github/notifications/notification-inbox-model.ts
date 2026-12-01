@@ -27,17 +27,7 @@ const REASONS_BY_FILTER: Record<
   mention: new Set(['mention', 'team_mention']),
   review_requested: new Set(['review_requested']),
   assign: new Set(['assign']),
-  // Mirrors github.com's "Participating" reasons; subscribed/ci_activity stay out.
-  participating: new Set([
-    'author',
-    'comment',
-    'mention',
-    'team_mention',
-    'review_requested',
-    'assign',
-    'state_change',
-    'manual'
-  ])
+  participating: new Set(['comment', 'mention', 'team_mention'])
 }
 
 export function getNotificationReasonFilters(
@@ -46,15 +36,7 @@ export function getNotificationReasonFilters(
   return [
     {
       id: 'all',
-      label: t('auto.components.TaskPage.githubNotificationsFilterAnyReason', 'Any reason')
-    },
-    {
-      id: 'mention',
-      label: t('auto.components.TaskPage.githubNotificationsReasonMention', 'Mentioned')
-    },
-    {
-      id: 'review_requested',
-      label: t('auto.components.TaskPage.githubNotificationsReasonReview', 'Review requested')
+      label: t('auto.components.TaskPage.githubNotificationsInbox', 'Inbox')
     },
     {
       id: 'assign',
@@ -63,6 +45,14 @@ export function getNotificationReasonFilters(
     {
       id: 'participating',
       label: t('auto.components.TaskPage.githubNotificationsFilterParticipating', 'Participating')
+    },
+    {
+      id: 'review_requested',
+      label: t('auto.components.TaskPage.githubNotificationsReasonReview', 'Review requested')
+    },
+    {
+      id: 'mention',
+      label: t('auto.components.TaskPage.githubNotificationsReasonMention', 'Mentioned')
     }
   ]
 }
@@ -101,13 +91,33 @@ export function getNotificationReasonLabel(reason: GitHubNotificationReason, t: 
 export function filterNotifications(
   notifications: readonly GitHubNotification[],
   reasonFilter: NotificationReasonFilter,
-  readFilter: NotificationReadFilter
+  readFilter: NotificationReadFilter,
+  repositoryKey: string | null = null
 ): GitHubNotification[] {
   const reasons = reasonFilter === 'all' ? null : REASONS_BY_FILTER[reasonFilter]
   return notifications.filter(
     (notification) =>
       (readFilter === 'all' || notification.unread) &&
-      (!reasons || reasons.has(notification.reason))
+      (!reasons || reasons.has(notification.reason)) &&
+      (repositoryKey === null ||
+        notificationRepositoryScopeKey(notification.repository) === repositoryKey)
+  )
+}
+
+export function getNotificationRepositories(
+  notifications: readonly GitHubNotification[],
+  selected: GitHubNotificationRepository | null
+): GitHubNotificationRepository[] {
+  const repositories = new Map<string, GitHubNotificationRepository>()
+  // Keep the active scope selectable after its last thread leaves the inbox.
+  if (selected) {
+    repositories.set(notificationRepositoryScopeKey(selected), selected)
+  }
+  for (const { repository } of notifications) {
+    repositories.set(notificationRepositoryScopeKey(repository), repository)
+  }
+  return [...repositories.values()].sort((left, right) =>
+    left.fullName.localeCompare(right.fullName)
   )
 }
 
@@ -120,7 +130,7 @@ export function groupNotificationsByRepository(
     right.updatedAt.localeCompare(left.updatedAt)
   )
   for (const notification of sorted) {
-    const key = notification.repository.fullName.toLowerCase()
+    const key = notificationRepositoryScopeKey(notification.repository)
     const group = groups.get(key)
     if (group) {
       group.notifications.push(notification)
@@ -140,10 +150,14 @@ export function notificationRepositoryKey(repository: GitHubNotificationReposito
   return repository.fullName.toLowerCase()
 }
 
+export function notificationRepositoryScopeKey(repository: GitHubNotificationRepository): string {
+  return `${notificationRepositoryHost(repository)}/${notificationRepositoryKey(repository)}`
+}
+
 /** github.com, or the Enterprise host named by the repository's web URL. */
 export function notificationRepositoryHost(repository: GitHubNotificationRepository): string {
   try {
-    return new URL(repository.htmlUrl).hostname.toLowerCase()
+    return new URL(repository.htmlUrl).host.toLowerCase()
   } catch {
     return 'github.com'
   }

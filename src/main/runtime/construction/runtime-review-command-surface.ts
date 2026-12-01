@@ -13,6 +13,7 @@ type GitHubReviewQueryName =
   | 'getRepoPRChecks'
   | 'getRepoPRCheckDetails'
   | 'getRepoPRComments'
+  | 'getRepoPRCommitFiles'
   | 'getRepoPRFileContents'
 type GitHubReviewMutationName =
   | 'rerunRepoPRChecks'
@@ -91,6 +92,7 @@ export function installRuntimeReviewCommandSurface(
     getRepoPRCheckDetails: ghq.getRepoPRCheckDetails.bind(ghq),
     getRepoPRComments: ghq.getRepoPRComments.bind(ghq),
     getRepoPRFileContents: ghq.getRepoPRFileContents.bind(ghq),
+    getRepoPRCommitFiles: ghq.getRepoPRCommitFiles.bind(ghq),
     rerunRepoPRChecks: ghm.rerunRepoPRChecks.bind(ghm),
     setRepoPRCommentReaction: ghm.setRepoPRCommentReaction.bind(ghm),
     resolveRepoReviewThread: ghm.resolveRepoReviewThread.bind(ghm),

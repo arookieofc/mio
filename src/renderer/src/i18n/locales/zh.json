@@ -34,7 +34,9 @@
     "logsEmpty": "未返回日志输出",
     "logsNotRequested": "未请求日志摘录，每项检查最多加载五个失败作业的日志摘录",
     "noLogExcerpt": "没有可用的日志摘录",
-    "refreshingDetails": "正在刷新检查详情…"
+    "refreshingDetails": "正在刷新检查详情…",
+    "otherChecks": "其他检查",
+    "workflowRunId": "工作流运行编号 {{id}}"
   },
   "settings": {
     "chat": {
@@ -2848,15 +2850,9 @@
         "fcbee32f08": "遥测通知"
       },
       "GitHubItemDialog": {
-        "3cd5ae5b7b": "没有更改任何文件",
-        "filesUnavailable": "无法加载更改的文件",
-        "filesRetry": "重试",
-        "999b5ad7d9": "文件",
         "4bd1f5b055": "检查项",
-        "e30a5470c9": "对话",
         "3fdf777817": "在 GitHub 上打开",
         "c43fe79ee0": "复制 GitHub 链接",
-        "0caac1a18f": "启动工作区",
         "0ab4664a8b": "启动工作区",
         "36182aa57f": "启动新工作区",
         "fe6ff12dc2": "更多议题工作区操作",
@@ -2972,7 +2968,6 @@
         "94ab23a9f9": "输入评审人",
         "038b3d39b1": "已复制",
         "773ff70035": "未知",
-        "3e544d966d": "议题",
         "7d42606f66": "批注",
         "2511f44bb7": "修复失败的检查",
         "9157d48ddb": "修复检查",
@@ -2992,8 +2987,6 @@
         "d00a0a7f8f": "全部折叠",
         "3c19ec3069": "全部展开",
         "b0b09778c8": "无法添加评论",
-        "16c1abe76c": "标记已查看",
-        "ba8e329d92": "取消标记已查看",
         "3f79ffc8b7": "打开 PR 详情以查看当前评审人",
         "5c1c973855": "移除评审人",
         "commentTooLarge": "评论过长，无法安全提交",
@@ -3425,15 +3418,12 @@
         "246b2c6456": "刷新检查失败",
         "c057f2fcb0": "如果没有存储库路径，则无法刷新检查",
         "6591b1fa82": "取消",
-        "7df8d5fc60": "打开 GitHub 合并框",
-        "1939d0f663": "PR",
         "973ef2fac9": "无法禁用自动合并",
         "d31f4b508c": "无法启用自动合并",
         "0f5821b035": "自动合并已禁用",
         "5edbe7eefa": "启用自动合并",
         "aae645d36d": "合并 PR 失败",
         "c57873d721": "拉取请求已合并",
-        "a63b3c159c": "这将更新 GitHub 上的 PR",
         "710e47aa06": "拉取请求已重新打开",
         "7aa3b5f706": "拉取请求已关闭",
         "3d77438c92": "这将在 GitHub 上重新打开 PR",
@@ -3456,12 +3446,6 @@
         "d8c3ba91c4": "没有 PR head SHA 就无法发表评论",
         "74660bd80b": "差异不可用，因为 PR 提交 SHA 缺失",
         "5ad00c7a0e": "没有匹配的评审人",
-        "2760fa29a4": "其他人",
-        "828f045847": "建议",
-        "57750f4a8c": "加载中...",
-        "a04c137bb7": "评审人",
-        "3bde131f49": "输入或选择用户",
-        "d10b6d5209": "未请求评审人",
         "ae9a38fd4a": "移除评审人 {{value0}}",
         "acbd110867": "正在加载评审人",
         "00d3be6bcd": "评审人",
@@ -3487,21 +3471,16 @@
         "894cfd884b": "发布…",
         "9d5425918e": "重新打开 PR",
         "96d013ed28": "关闭 PR",
-        "eca289e593": "合并需要注册本地仓库",
         "31a7b202f2": "回复@{{value0}}",
         "408e634fbb": "在此评论主题中回复",
         "34b9f7c264": ":L{{value0}}",
         "5821aab360": "无法发表回复",
-        "1378d79e83": "并排",
-        "e5f4a24f78": "内联",
         "dd94111c18": "全部折叠",
         "eb722a5a8c": "全部展开",
         "19628e058d": "无法添加评论",
-        "56ec6eafb7": "打开 PR 详情以查看当前评审人",
         "7f964a365a": "移除评审人",
         "commentTooLarge": "评论过长，无法安全提交",
         "checkActionRequiredHint": "需要在 GitHub 上执行手动操作（例如批准运行）才能解除合并阻止",
-        "dd5d9a4f17": "{{value0}}更新",
         "71a3c0f9d2": "启动工作区",
         "filesUnavailable": "无法加载变更的文件",
         "filesRetry": "重试",
@@ -3546,7 +3525,65 @@
         "submitReviewFailed": "无法提交审查",
         "editTitle": "编辑标题",
         "titleRequired": "标题不能为空",
-        "updateTitleFailed": "无法更新拉取请求标题"
+        "updateTitleFailed": "无法更新拉取请求标题",
+        "allCommits": "所有提交",
+        "annotationDetails": "批注详情",
+        "combinedDiffInOrca": "在 Orca 中查看汇总差异",
+        "commentEditorTabs": "评论编辑器",
+        "commits": "提交",
+        "confirmDisableAutoMerge": "GitHub 将关闭此拉取请求的自动合并。",
+        "confirmDisableAutoMergeTitle": "要关闭拉取请求 #{{number}} 的自动合并吗？",
+        "confirmEnableAutoMergeTitle": "要启用拉取请求 #{{number}} 的自动合并吗？",
+        "confirmMerge": "GitHub 将在合并前重新检查此拉取请求。",
+        "confirmMergeIntoBranch": "GitHub 将在合并到 {{branch}} 之前重新检查此拉取请求。",
+        "confirmQueueTitle": "要在条件满足时合并拉取请求 #{{number}} 吗？",
+        "copyHeadBranch": "复制源分支名称",
+        "diffLayout": "差异布局",
+        "diffSettings": "差异设置",
+        "editReviewers": "编辑评审人",
+        "finishYourReview": "完成审查",
+        "mergeChecksCancelled": "检查已取消",
+        "mergeChecksCancelledDetail": "GitHub 将在合并前重新检查是否满足合并条件。",
+        "mergeCompleted": "<author/> 的更改已从 <head/> 合并到 <base/>",
+        "mergeConnectionRequired": "需要连接仓库才能在此处合并。",
+        "mergeMethod": "合并方式",
+        "mergeOptions": "合并选项",
+        "mergeProposed": "<author/> 想将 <head/> 合并到 <base/>",
+        "mergePullRequest": "合并拉取请求",
+        "mergeQueueRequestAccepted": "已接受加入合并队列的请求",
+        "mergeQueueRequired": "必须使用合并队列",
+        "mergeReviewApproved": "审查已批准",
+        "mergeStatus": "合并状态",
+        "mergeStatusChecks": "状态检查",
+        "mergeStatusUnavailable": "无法获取合并状态",
+        "noMergeMethods": "此仓库没有可用于此拉取请求的合并方式。",
+        "noReviewers": "暂无评审人",
+        "pendingReviewComments": "待提交的评论",
+        "pullRequestTabs": "拉取请求导航",
+        "removePendingReviewComment": "移除",
+        "removePendingReviewCommentAt": "移除 {{location}}（{{side}}）处的待提交评论",
+        "requestEnteredReviewers": "请求 {{count}} 名评审人",
+        "requestReviewAgain": "重新请求评审",
+        "requestReviewAgainFrom": "重新请求 {{value0}} 评审",
+        "reviewChanges": "审查更改",
+        "reviewDiffSideLeft": "左侧",
+        "reviewDiffSideRight": "右侧",
+        "reviewerStatusApproved": "已批准",
+        "reviewerStatusChangesRequested": "已请求更改",
+        "reviewerStatusCommented": "已评论",
+        "reviewerStatusDismissed": "评审已撤销",
+        "reviewerStatusPending": "待处理",
+        "reviewerStatusRequested": "已请求评审",
+        "reviewerStatusUnavailable": "无法获取评审状态",
+        "reviewersUnavailable": "无法获取评审人详情",
+        "reviewSummaryOptional": "审查摘要（选填）",
+        "reviewSummaryRequired": "审查摘要（必填）",
+        "searchReviewers": "搜索评审人",
+        "showWhitespaceChanges": "显示空白字符的改动",
+        "splitDiff": "并排",
+        "stateConnectionRequired": "需要连接仓库才能在此处更改拉取请求的状态。",
+        "unifiedDiff": "内联",
+        "wordWrap": "自动换行"
       },
       "QuickOpen": {
         "1dbd3f59ff": "移动",
@@ -3679,11 +3716,8 @@
         "054bf695cc": "草稿",
         "5b6b2af943": "正在重试...",
         "0c0de0fc0e": "无法加载议题，来源",
-        "443f7dd928": "合并",
         "a7396b05c6": "检查项",
-        "f6fa3c97d0": "评审人",
         "8aba10579d": "负责人",
-        "5eccb3c841": "标题/上下文",
         "d4c2830063": "刷新 GitLab 工作项",
         "c679af7ad9": "刷新我的待办事项",
         "dfd72673e7": "无法保存项目选择",
@@ -3806,8 +3840,6 @@
         "6430594b18": "作者不详",
         "0bfbf62f75": "重试",
         "31f81cc334": "正在刷新 GitHub 工作...",
-        "bc46d8204e": "选择一个项目在 GitHub 中打开",
-        "d1132848f8": "选择一个 GitHub 项目在 GitHub 中打开",
         "2af3ab5c58": "选择一个团队在 Linear 中打开",
         "aec5feeb69": "无法创建 Jira 议题",
         "7437e340b4": "无法创建议题",
@@ -3866,7 +3898,6 @@
         "filingInThisRepository": "将在此仓库中创建",
         "shortcutToSubmit": "按 {{shortcut}} 提交",
         "projectsFailedToLoad_other": "{{count}} 个项目中有 {{failed}} 个加载失败",
-        "draftPullRequestNumber": "草稿拉取请求 #{{number}}",
         "pullRequestNumber": "拉取请求 #{{number}}",
         "issueNumber": "议题 #{{number}}",
         "loadGitHubWorkFailed": "加载 GitHub 工作项失败",
@@ -3892,10 +3923,8 @@
           "linearViewRestoreFailed": "恢复已保存的 Linear 视图失败"
         },
         "gitlabLoadFailed": "无法加载 GitLab 工作项，请刷新重试",
-        "issueFilterState": "状态",
         "issueFilterPreset": "预设",
         "githubNotifications": "通知",
-        "githubNotificationsFilterAnyReason": "任意原因",
         "githubNotificationsReasonMention": "提到了我",
         "githubNotificationsReasonReview": "请求审查",
         "githubNotificationsReasonAssign": "已分配给我",
@@ -3918,13 +3947,26 @@
         "githubNotificationsEmptyUnread": "没有未读通知。",
         "githubNotificationsEmptyFiltered": "没有符合这些筛选条件的通知。",
         "githubNotificationsUnreadCount": "{{count}} 条未读",
-        "githubNotificationsHasMore": "正在显示最近 100 条通知。",
         "githubNotificationsMarkRead": "标为已读",
         "githubNotificationsMarkDone": "标为完成",
         "githubNotificationsOpenOnGitHub": "在 GitHub 上打开",
         "githubNotificationsMarkReadFailed": "无法标为已读",
         "githubNotificationsMarkDoneFailed": "无法标为完成",
-        "githubNotificationsMarkAllFailed": "无法全部标为已读"
+        "githubNotificationsMarkAllFailed": "无法全部标为已读",
+        "a04c137bb7": "评审人",
+        "chooseGitHubIssueTemplate": "在 GitHub 上选择模板",
+        "githubIssueSearchExample": "试试 label:bug",
+        "githubListLoading": "正在加载结果…",
+        "githubListPageCount": "本页有 {{count}} 项",
+        "githubNotificationsAllRepositories": "所有仓库",
+        "githubNotificationsFilters": "筛选条件",
+        "githubNotificationsInbox": "收件箱",
+        "githubNotificationsRecentOnly": "仅加载近期通知。",
+        "githubNotificationsRepository": "仓库",
+        "githubPrSearchExample": "试试 author:@me",
+        "githubResetSearch": "重置搜索",
+        "githubRowComments_other": "{{count}} 条评论",
+        "githubRowUpdated": "更新于 {{time}}"
       },
       "Terminal": {
         "73768427cf": "关闭",
@@ -4155,23 +4197,18 @@
             "4450efea9c": "GitHub 事项"
           },
           "ProjectPicker": {
-            "96739284c3": "粘贴下面的项目 URL 以查找缺失的项目",
             "9b36829267": "未找到任何视图",
             "72a05c04a6": "正在加载视图...",
             "9bf55fa1e8": "选择一个视图",
-            "a51b3337ab": "← 返回",
             "8ab5447c64": "固定",
             "5009ffc2f3": "取消固定",
             "fce99a24a7": "添加",
             "5113ecc298": "通过 URL 或所有者/号码添加",
-            "7b6d39627e": "加载中…",
             "b787682111": "浏览全部",
-            "ba0ab9a117": "浏览全部(加载中...)",
             "b3044b7a25": "最近的",
             "707843206c": "已固定",
             "f492e1b539": "搜索项目",
-            "44b2c6326b": "无法加载视图：{{value0}}",
-            "1a2b8e512e": "表格"
+            "44b2c6326b": "无法加载视图：{{value0}}"
           },
           "ProjectRow": {
             "75b5d816e3": "开始工作",
@@ -4190,16 +4227,13 @@
             "55de4fb57a": "{{value0}}，{{value1}} 在 {{value2}} 提交功能请求",
             "2edf5e7e77": "{{value0}} — Orca 尚不支持 {{value1}} 项目视图，在 {{value2}} 提交功能请求",
             "7245c3d7ac": "清除搜索",
-            "c5bc7ec007": "视图筛选条件：{{value0}}",
             "840c268665": "添加仓库",
             "dffa899f36": "取消",
             "7037c8f5f1": "存储库不在 Orca 中",
             "512fc171d6": "选择一个项目来开始",
-            "71fb69926c": "刷新",
             "a8fa0d2bf5": "刷新中",
             "fd15491034": "在 GitHub 中打开视图",
             "22df63c393": "你的 Token 无法获取子议题数据",
-            "067119985c": "GitHub 搜索，例如 assignee:@me is:open",
             "1850fceac8": "{{value0}}/{{value1}} 未添加到 Orca，添加它以开始工作，或在 GitHub 中打开",
             "1aa7c952b9": "项目视图",
             "f352abf7c3": "仓库列表正在更新",
@@ -4261,7 +4295,6 @@
             "7d1220d979": "受限事项"
           },
           "ProjectPickerPanels": {
-            "04ec212ccb": "路线图",
             "9fe1ac868c": "不支持"
           }
         },
@@ -14508,7 +14541,9 @@
             "reviewUpdatedAt": "{{review}} 更新于 {{time}}"
           },
           "CreateHostedReviewComposer": {
-            "741ff8a0d2": "推送并创建 {{value0}}"
+            "741ff8a0d2": "推送并创建 {{value0}}",
+            "creationOptions": "拉取请求创建选项",
+            "pushDraft": "推送并{{action}}"
           },
           "FileExplorer": {
             "79b1537dd3": "选择一个工作区来浏览文件",
@@ -14727,7 +14762,6 @@
             "a9bf7c171a": "提交失败",
             "011f9713fc": "提交被阻止",
             "cc199ccc5f": "更多提交和远程操作",
-            "4d6e1fd7f3": "更多操作",
             "37a81f29ad": "正在生成提交信息，单击停止",
             "b94112eb9e": "提交信息",
             "0d0a8359d3": "信息",
@@ -14745,7 +14779,6 @@
             "4f76c0a9de": "基础分支必须与源分支不同",
             "c5e4175139": "更多 {{value0}} 和远程操作",
             "78ddfd0bb4": "创建为草稿",
-            "e64a632456": "main",
             "6055949c50": "{{value0}} 基础分支",
             "9484270f45": "正在生成标题和描述...",
             "a0dc20fc93": "说明(可选)",
@@ -15964,7 +15997,8 @@
             "205ef284fa": "基地支部",
             "bb4b41d563": "来自 {{value0}}",
             "5a9315b61a": "没有分支匹配“{{value0}}”，无论如何，按 Enter 键即可使用它",
-            "da4d57c9c2": "留空以使用 {{value0}}"
+            "da4d57c9c2": "留空以使用 {{value0}}",
+            "compareBranch": "比较分支"
           },
           "CreateHostedReviewComposerFields": {
             "90cabf6cfc": "将此 PR 叠加在 #{{value0}} 之上",
@@ -18043,6 +18077,11 @@
           },
           "diffCommentZoneCard": {
             "noteAlreadySent": "备注已发送"
+          },
+          "DiffCommentDraftCard": {
+            "addSingleComment": "单独发表评论",
+            "addToPendingReview": "添加到待提交的审查",
+            "startReview": "开始审查"
           }
         }
       },
@@ -25697,11 +25736,17 @@
   },
   "projectBoard": {
     "noColumnField": "此看板视图没有可用于分组的单选或迭代字段，因此 Orca 改为列出这些事项",
-    "noField": "无 {{field}}"
+    "noField": "无 {{field}}",
+    "region": "项目看板"
   },
   "projectBoardCard": {
     "restrictedItem": "受限事项",
-    "itemLabel": "{{number}} — {{title}}"
+    "assignees": "分配给 {{users}}",
+    "draftIssue": "草稿议题",
+    "issue": "议题",
+    "moveItem": "将 {{title}} 移到另一列",
+    "moveToColumn": "移到列",
+    "pullRequest": "拉取请求"
   },
   "projectViews": {
     "layout": {
@@ -25740,7 +25785,13 @@
       "listFailed": "无法列出项目",
       "detailsFailed": "无法加载详情",
       "viewFailed": "无法获取项目视图",
-      "chooseProject": "选择项目"
+      "chooseProject": "选择项目",
+      "backToProjects": "返回项目列表",
+      "loadingProjects": "正在加载项目…",
+      "noMatches": "没有符合搜索条件的项目。",
+      "noProjects": "未找到项目。",
+      "organizationOwner": "组织",
+      "personalOwner": "个人"
     },
     "error": {
       "notFoundState": "找不到此项目或视图",
@@ -25778,6 +25829,19 @@
     },
     "columns": {
       "type": "类型"
+    },
+    "toolbar": {
+      "clearFilter": "清除筛选条件",
+      "filterItems": "筛选此视图中的条目",
+      "filterPlaceholder": "按关键词或字段筛选",
+      "openProject": "在 GitHub 上打开项目",
+      "projectNumber": "项目 #{{number}}",
+      "refreshView": "刷新视图",
+      "resetFilter": "重置为已保存的筛选条件",
+      "savedViews": "项目视图",
+      "view": "视图",
+      "viewActions": "视图操作",
+      "visibleItems_other": "{{count}} 项"
     }
   },
   "projectField": {
@@ -26682,10 +26746,6 @@
     }
   },
   "github": {
-    "viewed": {
-      "markFile": "将 {{path}} 标记为已查看",
-      "unmarkFile": "取消 {{path}} 的已查看标记"
-    },
     "pasteImageFile": "请将图片作为文件粘贴，才能将其附加到 GitHub",
     "imageUploadFailed": "无法附加图片：{{message}}",
     "imageUploadError": "GitHub 无法上传此图片",
@@ -30790,7 +30850,11 @@
   },
   "checks": {
     "gitlabAllowedFailure": "允许失败",
-    "rerunUnsuccessful": "重新运行未成功的检查"
+    "rerunUnsuccessful": "重新运行未成功的检查",
+    "actions": "Actions",
+    "details": "详情",
+    "openJobInActions": "在 GitHub Actions 中打开 {{name}}",
+    "rerunChecks": "重新运行检查"
   },
   "usage": {
     "failure": {
@@ -31109,5 +31173,23 @@
       "none": "Orca 未找到可添加的服务器。SSE 服务器、自带 OAuth 客户端或工具筛选器的服务器，以及从环境读取的值（${VAR}）都不支持",
       "unsupported": "这个服务器用了 SSE、自带的 OAuth 客户端，或从环境读取的值，Orca 无法按原样添加"
     }
+  },
+  "combinedDiff": {
+    "fileTree": {
+      "filterFiles": "筛选文件"
+    }
+  },
+  "pullRequestCommits": {
+    "empty": "此拉取请求没有提交。",
+    "loading": "正在加载提交…",
+    "noMessage": "无提交信息",
+    "partial": "已显示 {{shown}} 条提交，共 {{total}} 条。",
+    "retry": "重试",
+    "unavailable": "无法获取提交历史。",
+    "unknownAuthor": "未知作者",
+    "unknownCount": "无法获取提交总数。",
+    "unknownDate": "未知日期",
+    "viewAll": "在 GitHub 上查看所有提交",
+    "partialFiles": "仅显示前 {{count}} 个变更文件。"
   }
 }

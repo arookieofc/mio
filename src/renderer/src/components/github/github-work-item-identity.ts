@@ -1,6 +1,9 @@
 import { githubProjectHost } from '../../../../shared/github/projects/project-identity'
 import type { GitHubRepositoryIdentity as GitHubOwnerRepo } from '../../../../shared/github/repositories/repository-identity'
-import type { GitHubWorkItem } from '../../../../shared/github/work-items/work-item-types'
+import type {
+  GitHubPullRequestTab,
+  GitHubWorkItem
+} from '../../../../shared/github/work-items/work-item-types'
 
 import { resolveGitHubItemUrlRepository } from '../../../../shared/github/work-items/work-item-target'
 
@@ -35,7 +38,7 @@ export function resolvePullRequestRepo(
   return repo ? { ...repo, host: githubProjectHost(repo.host) } : null
 }
 
-export type ItemDialogTab = 'conversation' | 'checks' | 'files'
+export type ItemDialogTab = GitHubPullRequestTab
 
 export function normalizeItemDialogTab(
   item: GitHubWorkItem | null,

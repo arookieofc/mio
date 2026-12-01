@@ -4,6 +4,7 @@ import type {
   GitHubAssignableUser,
   GitHubPRFileViewedState
 } from '../../../../shared/github/pull-requests/pull-request-types'
+import type { GitHubWorkItemDetails } from '../../../../shared/github/work-items/work-item-types'
 import { extractExecError } from '../../../git/command-runner/process-capture/exec-error'
 import { ghExecFileAsync } from '../../../git/command-runner/hosted-cli/gh-exec-file'
 import {
@@ -25,6 +26,15 @@ function detailContextQuery(includeContext: boolean): string {
       body headRefOid baseRefOid
       participants(first: 100) {
         nodes { login avatarUrl(size: 48) ... on User { name } }
+      }
+    }
+    commitsPullRequest: pullRequest(number: $number) {
+      commits(first: 100) {
+        totalCount
+        nodes {
+          url
+          commit { oid messageHeadline authoredDate author { name user { login } } }
+        }
       }
     }`
     : ''
@@ -49,6 +59,7 @@ const envelopeSchema = lazyZodSchema(() =>
         repository: z
           .object({
             pullRequest: z.record(z.string(), z.unknown()).nullish(),
+            commitsPullRequest: z.object({ commits: z.unknown() }).nullish(),
             viewedPullRequest: z.record(z.string(), z.unknown()).nullish()
           })
           .nullish()
@@ -71,6 +82,29 @@ const metadataSchema = lazyZodSchema(() =>
     body: z.string(),
     headRefOid: z.string().min(1),
     baseRefOid: z.string().min(1)
+  })
+)
+const commitsSchema = lazyZodSchema(() =>
+  z.object({
+    totalCount: z.number().int().nonnegative(),
+    nodes: z.array(
+      z
+        .object({
+          url: z.string().min(1),
+          commit: z.object({
+            oid: z.string().min(1),
+            messageHeadline: z.string(),
+            authoredDate: z.string().min(1),
+            author: z
+              .object({
+                name: z.string().nullish(),
+                user: z.object({ login: z.string() }).nullish()
+              })
+              .nullish()
+          })
+        })
+        .nullable()
+    )
   })
 )
 const filesSchema = lazyZodSchema(() =>
@@ -98,11 +132,11 @@ type PRDetailContext = {
   participants: GitHubAssignableUser[]
   viewedStates: PRFileViewedStatesResult | null
   metadata?: PRDetailMetadata
-}
+} & Pick<GitHubWorkItemDetails, 'commits' | 'commitCount'>
 
 function sourceFailed(
   envelope: z.infer<typeof envelopeSchema>,
-  alias: 'pullRequest' | 'viewedPullRequest',
+  alias: 'pullRequest' | 'commitsPullRequest' | 'viewedPullRequest',
   ...fields: string[]
 ): boolean {
   return Boolean(
@@ -110,11 +144,39 @@ function sourceFailed(
       ({ path }) =>
         !path?.length ||
         path[0] !== 'repository' ||
-        (path[1] !== 'pullRequest' && path[1] !== 'viewedPullRequest') ||
+        (path[1] !== 'pullRequest' &&
+          path[1] !== 'commitsPullRequest' &&
+          path[1] !== 'viewedPullRequest') ||
         (path[1] === alias &&
           (path.length < 3 || (typeof path[2] === 'string' && fields.includes(path[2]))))
     )
   )
+}
+
+function readPRCommits(envelope: z.infer<typeof envelopeSchema>) {
+  const connection = commitsSchema.safeParse(envelope.data?.repository?.commitsPullRequest?.commits)
+  // Nested errors can still leave usable commit nodes and a total.
+  if (!connection.success || sourceFailed(envelope, 'commitsPullRequest')) {
+    return undefined
+  }
+  const { nodes, totalCount } = connection.data
+  const commits = nodes.flatMap((node) =>
+    node
+      ? [
+          {
+            oid: node.commit.oid,
+            headline: node.commit.messageHeadline,
+            author: node.commit.author?.user?.login || node.commit.author?.name || null,
+            authoredAt: node.commit.authoredDate,
+            url: node.url
+          }
+        ]
+      : []
+  )
+  if (commits.length > totalCount || (commits.length === 0 && totalCount !== 0)) {
+    return undefined
+  }
+  return { commits, commitCount: totalCount }
 }
 
 async function readPRDetailContext(
@@ -169,6 +231,7 @@ async function readPRDetailContext(
       const envelope = envelopeSchema.parse(JSON.parse(stdout))
       const pr = envelope.data?.repository?.pullRequest
       if (firstPage) {
+        Object.assign(result, readPRCommits(envelope))
         const participants = participantsSchema.safeParse(pr?.participants)
         if (participants.success && !sourceFailed(envelope, 'pullRequest', 'participants')) {
           result.participants = participants.data.nodes.flatMap((user) =>
@@ -235,8 +298,8 @@ export async function getPRDetailContext(
       localGitOptions
     ))
   return {
+    ...context,
     participants,
-    viewedStates: context.viewedStates ?? null,
-    metadata: context.metadata
+    viewedStates: context.viewedStates ?? null
   }
 }

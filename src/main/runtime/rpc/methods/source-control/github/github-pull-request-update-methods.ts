@@ -91,7 +91,10 @@ export const GITHUB_PULL_REQUEST_UPDATE_METHODS = [
         params.prNumber,
         params.event,
         params.body ?? '',
-        params.prRepo ?? null
+        params.prRepo ?? null,
+        params.commitId === undefined && params.comments === undefined
+          ? undefined
+          : { commitId: params.commitId, comments: params.comments }
       )
   }),
   defineMethod({
@@ -130,6 +133,7 @@ export const GITHUB_PULL_REQUEST_UPDATE_METHODS = [
         path: params.path,
         line: params.line,
         startLine: params.startLine,
+        side: params.side,
         body: params.body
       })
   }),

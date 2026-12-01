@@ -1,17 +1,10 @@
 import { RailPageScroll } from '@/components/rail-page/RailPage'
 import type { TaskPageComposerActionsModel } from '../../use-task-page-composer-actions'
 import { useAppStore } from '@/store/index'
-import { cn } from '@/lib/class-names'
-import {
-  GITHUB_TASK_HEADER_SURFACE_CLASS,
-  GITHUB_TASK_STICKY_ID_HEADER_CLASS,
-  GITHUB_TASK_STICKY_TITLE_HEADER_CLASS,
-  GITHUB_TASK_STICKY_ID_CELL_CLASS,
-  GITHUB_TASK_STICKY_TITLE_CELL_CLASS
-} from '../../task-page-source-context'
+import { filterDraftLabel, filterStateLabel } from '@/components/github/PRFilterSections'
 import { useTranslate } from '@/i18n/use-translate'
 import { Button } from '@/components/ui/button'
-import { LoaderCircle } from 'lucide-react'
+import { CircleDot, GitPullRequest, LoaderCircle } from 'lucide-react'
 import { TaskPageGitHubRows } from './Rows'
 import { PaginationBar } from '../../PaginationBar'
 import { supersedeGitHubListScrollRestore } from './task-page-github-list-scroll-restore'
@@ -45,17 +38,56 @@ export function TaskPageGitHubList({
     retryingSourceKeys,
     handleRetryIssuesFetch,
     activeGithubTaskKind,
+    appliedTaskQuery,
     filteredWorkItems,
     softHiddenVisibleCount,
     showGitHubTaskSkeletons,
-    showPRManagementColumns,
-    githubTaskGridClass,
     totalPages,
     handleLoadNextPage
   } = model
+  const isPullRequestList = activeGithubTaskKind === 'prs'
+  const KindIcon = isPullRequestList ? GitPullRequest : CircleDot
+  const listKind = isPullRequestList
+    ? t('auto.components.TaskPage.backToPullRequests', 'Pull requests')
+    : t('auto.components.TaskPage.dfc0c79bd8', 'Issues')
+  const { draft, state } = appliedTaskQuery
+  const stateLabel =
+    isPullRequestList && draft
+      ? filterDraftLabel(t)
+      : state && state !== 'all'
+        ? filterStateLabel(state, t)
+        : null
+  const visibleCount = filteredWorkItems.length
+  const showPagination =
+    !showGitHubTaskSkeletons && totalPages > 1 && (visibleCount > 0 || softHiddenVisibleCount > 0)
+  const resultsLabel = showGitHubTaskSkeletons
+    ? t('auto.components.TaskPage.githubListLoading', 'Loading results…')
+    : visibleCount > 0 || showPagination
+      ? t('auto.components.TaskPage.githubListPageCount', '{{count}} on this page', {
+          count: visibleCount
+        })
+      : null
+
   return (
-    // Join the table shell to filter chrome without a doubled seam.
-    <div className="@container flex min-h-0 min-w-0 max-h-full flex-col overflow-hidden bg-background">
+    <section
+      aria-label={listKind}
+      className="@container mx-(--rail-page-gutter) my-3 flex min-h-0 min-w-0 flex-col overflow-hidden rounded-lg border border-border bg-background"
+    >
+      <div className="flex min-h-10 shrink-0 flex-wrap items-center justify-between gap-x-4 gap-y-1 border-b border-border bg-muted/40 rail-page-row-gutter py-2">
+        <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+          <KindIcon aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
+          <h2 className="text-sm font-semibold">{listKind}</h2>
+          {stateLabel ? (
+            <span className="border-s border-border ps-2 text-xs text-muted-foreground">
+              {stateLabel}
+            </span>
+          ) : null}
+        </div>
+        <span role="status" className="text-xs tabular-nums text-muted-foreground">
+          {resultsLabel}
+        </span>
+      </div>
+
       <RailPageScroll
         containerGutter
         ref={githubListScrollRef}
@@ -85,38 +117,11 @@ export function TaskPageGitHubList({
           }
         }}
       >
-        <div
-          // Why: z-40 must beat the rows' sticky left cells (z-20); this stacking context's z sets the whole header's level.
-          className={cn(
-            'sticky top-0 z-40 grid h-8 gap-3 border-b border-border/50 rail-page-row-gutter text-[11px] font-semibold uppercase tracking-[0.05em] text-muted-foreground [&>span]:flex [&>span]:items-center',
-            GITHUB_TASK_HEADER_SURFACE_CLASS,
-            githubTaskGridClass
-          )}
-        >
-          <span className={GITHUB_TASK_STICKY_ID_HEADER_CLASS}>
-            {t('auto.components.TaskPage.eb10c32872', 'ID')}
-          </span>
-          <span className={GITHUB_TASK_STICKY_TITLE_HEADER_CLASS}>
-            {t('auto.components.TaskPage.5eccb3c841', 'Title / Context')}
-          </span>
-          {activeGithubTaskKind === 'issues' ? (
-            <span>{t('auto.components.TaskPage.8aba10579d', 'Assignees')}</span>
-          ) : null}
-          {showPRManagementColumns ? (
-            <>
-              <span>{t('auto.components.TaskPage.f6fa3c97d0', 'Reviewers')}</span>
-              <span>{t('auto.components.TaskPage.a7396b05c6', 'Checks')}</span>
-              <span>{t('auto.components.TaskPage.443f7dd928', 'Merge')}</span>
-            </>
-          ) : (
-            <span>{t('auto.components.TaskPage.154b0fa623', 'Status')}</span>
-          )}
-          <span>{t('auto.components.TaskPage.f362667d55', 'Updated')}</span>
-          <span />
-        </div>
-
         {tasksError ? (
-          <div className="border-b border-border px-4 py-4 text-sm text-destructive">
+          <div
+            role="alert"
+            className="border-b border-border rail-page-row-gutter py-4 text-sm wrap-anywhere text-destructive"
+          >
             {tasksError}
           </div>
         ) : null}
@@ -125,7 +130,7 @@ export function TaskPageGitHubList({
           // Why: name the GitHub outage explicitly so an empty list isn't misread as an Orca bug; takes priority over the count banner.
           <div
             role="alert"
-            className="border-b border-border/50 bg-destructive/10 px-4 py-3 text-sm text-destructive"
+            className="border-b border-border/50 bg-destructive/10 rail-page-row-gutter py-3 text-sm text-destructive"
           >
             {t(
               'auto.components.TaskPage.75a38d7df8',
@@ -136,7 +141,7 @@ export function TaskPageGitHubList({
 
         {!tasksError && !githubUnavailable && failedCount > 0 ? (
           // Why: per-repo partial-failure signal, distinct from a hard IPC reject (tasksError); the two are mutually exclusive.
-          <div className="border-b border-border/50 bg-amber-500/10 px-4 py-3 text-sm text-amber-700 dark:text-amber-200">
+          <div className="border-b border-status-warning-border bg-status-warning-background rail-page-row-gutter py-3 text-sm text-status-warning-text">
             {t(
               'auto.components.TaskPage.projectsFailedToLoad',
               '{{failed}} of {{count}} projects failed to load',
@@ -160,9 +165,9 @@ export function TaskPageGitHubList({
                 role="alert"
                 // Why: aria-atomic re-announces the whole banner on a new same-repo error SRs would otherwise miss (stable key → text-only diff).
                 aria-atomic="true"
-                className="flex items-center justify-between gap-3 border-b border-border/50 bg-destructive/10 px-4 py-3 text-sm text-destructive"
+                className="flex items-center justify-between gap-3 border-b border-border/50 bg-destructive/10 rail-page-row-gutter py-3 text-sm text-destructive"
               >
-                <span>
+                <span className="min-w-0 wrap-anywhere">
                   {t('auto.components.TaskPage.0c0de0fc0e', "Couldn't load issues from")}{' '}
                   <span className="font-mono">
                     {err.source.owner}/{err.source.repo}
@@ -172,6 +177,7 @@ export function TaskPageGitHubList({
                 <Button
                   variant="outline"
                   size="sm"
+                  className="shrink-0"
                   onClick={() => handleRetryIssuesFetch(s.sourceKey)}
                   disabled={githubListPending || retryingSourceKeys.has(s.sourceKey)}
                 >
@@ -194,9 +200,9 @@ export function TaskPageGitHubList({
             key={`source-unresolved-${r.repoId}`}
             role="status"
             aria-atomic="true"
-            className="flex items-center justify-between gap-3 border-b border-border/50 bg-muted/40 px-4 py-3 text-sm text-muted-foreground"
+            className="flex items-center justify-between gap-3 border-b border-border/50 bg-muted/40 rail-page-row-gutter py-3 text-sm text-muted-foreground"
           >
-            <span>
+            <span className="min-w-0 wrap-anywhere">
               {t(
                 'auto.components.TaskPage.noGithubSourceDetected',
                 'No GitHub source detected for'
@@ -210,6 +216,7 @@ export function TaskPageGitHubList({
             <Button
               variant="outline"
               size="sm"
+              className="shrink-0"
               onClick={() => handleRetryIssuesFetch(r.sourceKey)}
               disabled={githubListPending || retryingSourceKeys.has(r.sourceKey)}
             >
@@ -226,52 +233,23 @@ export function TaskPageGitHubList({
         ))}
 
         {showGitHubTaskSkeletons ? (
-          // Fill a typical viewport with shimmer rows to avoid a height jump when results arrive.
-          <div className="divide-y divide-border/40">
-            {Array.from({
-              length: 12
-            }).map((_, i) => (
+          <div aria-hidden="true" className="divide-y divide-border/40">
+            {Array.from({ length: 12 }, (_, index) => (
               <div
-                key={i}
-                className={cn(
-                  'grid min-h-12 gap-3 rail-page-row-gutter py-2.5',
-                  githubTaskGridClass
-                )}
+                key={index}
+                className="flex min-h-14 min-w-0 flex-wrap items-start gap-x-4 gap-y-1.5 rail-page-row-gutter py-2.5"
               >
-                <div className={GITHUB_TASK_STICKY_ID_CELL_CLASS}>
-                  <div className="h-6 w-16 animate-pulse rounded-md bg-muted/70" />
-                </div>
-                <div className={GITHUB_TASK_STICKY_TITLE_CELL_CLASS}>
-                  <div className="h-3.5 w-3/5 animate-pulse rounded bg-muted/70" />
-                  <div className="mt-1.5 h-3 w-2/5 animate-pulse rounded bg-muted/60" />
-                </div>
-                {!showPRManagementColumns ? (
-                  <div className="flex items-center">
-                    <div className="h-3 w-24 animate-pulse rounded bg-muted/60" />
+                <div className="flex min-w-0 flex-[1_1_18rem] items-start gap-2.5 motion-safe:animate-pulse">
+                  <div className="mt-0.5 size-4 shrink-0 rounded-full bg-muted" />
+                  <div className="flex min-w-0 flex-1 flex-col gap-1.5 py-0.5">
+                    <div className="h-3.5 w-3/5 rounded bg-muted" />
+                    <div className="h-3 w-2/5 rounded bg-muted/70" />
                   </div>
-                ) : null}
-                {showPRManagementColumns ? (
-                  <>
-                    <div className="flex items-center">
-                      <div className="h-5 w-20 animate-pulse rounded-full bg-muted/70" />
-                    </div>
-                    <div className="flex items-center">
-                      <div className="h-5 w-20 animate-pulse rounded-full bg-muted/70" />
-                    </div>
-                    <div className="flex items-center">
-                      <div className="h-5 w-20 animate-pulse rounded-full bg-muted/70" />
-                    </div>
-                  </>
-                ) : (
-                  <div className="flex items-center">
-                    <div className="h-5 w-14 animate-pulse rounded-full bg-muted/70" />
-                  </div>
-                )}
-                <div className="flex items-center">
-                  <div className="h-3 w-20 animate-pulse rounded bg-muted/60" />
                 </div>
-                <div className="flex items-center justify-start lg:justify-end">
-                  <div className="h-7 w-16 animate-pulse rounded-md bg-muted/70" />
+                <div className="ms-auto flex max-w-full flex-wrap items-center justify-end gap-1.5 motion-safe:animate-pulse pointer-coarse:[&>div]:h-9">
+                  <div className="h-6 w-12 rounded-md bg-muted/70" />
+                  <div className="h-6 w-16 rounded-md bg-muted" />
+                  <div className="size-6 rounded-md bg-muted/70 pointer-coarse:w-9" />
                 </div>
               </div>
             ))}
@@ -289,7 +267,7 @@ export function TaskPageGitHubList({
                     single page (totalPages <= 1) there's nothing else to show, so
                     surface the empty state instead of a blank panel. */}
         {!showGitHubTaskSkeletons &&
-        filteredWorkItems.length === 0 &&
+        visibleCount === 0 &&
         (softHiddenVisibleCount === 0 || totalPages <= 1) &&
         !tasksError &&
         !githubUnavailable &&
@@ -308,10 +286,8 @@ export function TaskPageGitHubList({
       {/* Why: pagination sits outside the scroll container so it
                   remains pinned at the bottom of the panel rather than
                   hiding below the last row inside the scrolling region. */}
-      {(filteredWorkItems.length > 0 || softHiddenVisibleCount > 0) &&
-      !showGitHubTaskSkeletons &&
-      totalPages > 1 ? (
-        <div className="flex-none border-t border-border/50 bg-background">
+      {showPagination ? (
+        <div className="flex-none">
           <PaginationBar
             currentPage={currentPage}
             totalPages={totalPages}
@@ -333,6 +309,6 @@ export function TaskPageGitHubList({
           />
         </div>
       ) : null}
-    </div>
+    </section>
   )
 }

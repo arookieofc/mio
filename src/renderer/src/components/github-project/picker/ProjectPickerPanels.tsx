@@ -1,15 +1,36 @@
-import React from 'react'
-import { AlertTriangle, Loader, Pin } from 'lucide-react'
+import React, { useId } from 'react'
+import {
+  AlertTriangle,
+  ArrowLeft,
+  Building2,
+  KanbanSquare,
+  Map as MapIcon,
+  PanelsTopLeft,
+  Pin,
+  PinOff,
+  Table as TableIcon,
+  UserRound
+} from 'lucide-react'
+import { Button } from '@/components/ui/button'
+import { LoadingSpinner } from '@/components/ui/LoadingSpinner'
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { GhAuthErrorHelp } from '../auth-errors/GhAuthErrorHelp'
 import { projectViewErrorMessage } from '../auth-errors/project-view-error-copy'
-import { cn } from '@/lib/class-names'
 import { useTranslate } from '@/i18n/use-translate'
 import {
   isRenderableProjectViewLayout,
   type GitHubProjectViewSummary
 } from '../../../../../shared/github/projects/project-types'
-
+import {
+  githubProjectHost,
+  type GitHubProjectIdentity
+} from '../../../../../shared/github/projects/project-identity'
+import { isDefaultGitHubHost } from '../../../../../shared/github/repositories/repository-identity-key'
 import type { GitHubProjectViewError } from '../../../../../shared/github/projects/project-result-types'
+
+const pickerRowClass = 'h-auto min-h-11 min-w-0 justify-start text-left'
+const pickerWarningClass =
+  'border-b border-status-warning-border bg-status-warning-background px-3 py-2 text-xs text-status-warning-foreground'
 
 export function ProjectPickerSection({
   label,
@@ -18,61 +39,114 @@ export function ProjectPickerSection({
   label: string
   children: React.ReactNode
 }): React.JSX.Element {
+  const labelId = useId()
   return (
-    <div className="py-1">
-      <div className="px-2 pb-0.5 text-[10px] uppercase tracking-wide text-muted-foreground">
+    <section aria-labelledby={labelId} className="px-1 py-1.5">
+      <h3
+        id={labelId}
+        className="px-2 pb-1 text-2xs font-semibold uppercase tracking-wider text-muted-foreground"
+      >
         {label}
-      </div>
+      </h3>
+      {children}
+    </section>
+  )
+}
+
+export function ProjectPickerStatus({
+  children,
+  loading = false
+}: {
+  children: React.ReactNode
+  loading?: boolean
+}): React.JSX.Element {
+  return (
+    <div
+      role="status"
+      className="flex min-h-24 items-center justify-center gap-2 px-3 py-4 text-center text-xs text-muted-foreground"
+    >
+      {loading ? <LoadingSpinner className="size-3.5" /> : null}
       {children}
     </div>
   )
 }
 
 export function ProjectPickerRow({
+  project,
   title,
-  subtitle,
   onClick,
-  zombie,
-  canPin,
   onPin,
   onRemovePin
 }: {
-  title: string
-  subtitle: string
-  onClick: () => void
-  zombie?: boolean
-  canPin?: boolean
+  project: GitHubProjectIdentity
+  title?: string
+  onClick: () => void | Promise<void>
   onPin?: () => void
   onRemovePin?: () => void
 }): React.JSX.Element {
   const t = useTranslate()
+  const host = githubProjectHost(project.host)
+  const owner = isDefaultGitHubHost(host) ? project.owner : `${project.owner} · ${host}`
+  const OwnerIcon = project.ownerType === 'organization' ? Building2 : UserRound
+  const ownerScope =
+    project.ownerType === 'organization'
+      ? t('projectViews.picker.organizationOwner', 'Organization')
+      : t('projectViews.picker.personalOwner', 'Personal')
+  const projectNumber = `#${project.number}`
+  const name = title?.trim() || projectNumber
+  const pinAction = onRemovePin ?? onPin
+  const pinLabel = onRemovePin
+    ? t('auto.components.github.project.ProjectPicker.5009ffc2f3', 'Remove pin')
+    : t('auto.components.github.project.ProjectPicker.8ab5447c64', 'Pin')
   return (
-    <div className="group flex items-center gap-2 rounded px-2 py-1 hover:bg-muted/50">
-      <button type="button" onClick={onClick} className="flex min-w-0 flex-1 flex-col text-left">
-        <span className="truncate text-sm">{title}</span>
-        <span className="truncate text-[10px] text-muted-foreground">{subtitle}</span>
-      </button>
-      {zombie ? (
-        <div className="flex items-center gap-1">
-          <AlertTriangle className="size-3.5 text-amber-500" />
-          <button
-            type="button"
-            className="text-[10px] text-muted-foreground hover:text-foreground"
-            onClick={onRemovePin}
-          >
-            {t('auto.components.github.project.ProjectPicker.5009ffc2f3', 'Remove pin')}
-          </button>
-        </div>
-      ) : null}
-      {canPin ? (
-        <button
-          type="button"
-          title={t('auto.components.github.project.ProjectPicker.8ab5447c64', 'Pin')}
-          className="can-hover:opacity-0 group-hover:opacity-100"
-          onClick={onPin}
-        >
-          <Pin className="size-3.5" />
-        </button>
+    <div className="flex items-center">
+      <Button
+        type="button"
+        variant="ghost-inset"
+        size="menu"
+        onClick={() => void onClick()}
+        className={`${pickerRowClass} flex-1`}
+      >
+        <PanelsTopLeft aria-hidden="true" className="text-muted-foreground" />
+        <span className="min-w-0 flex-1">
+          <span className="block truncate text-sm" title={name}>
+            {name}
+          </span>
+          <span className="flex items-center gap-1 text-xs font-normal text-muted-foreground">
+            <OwnerIcon aria-hidden="true" className="size-3" />
+            <span className="sr-only">{ownerScope}</span>
+            <span className="truncate" title={owner}>
+              {owner}
+            </span>
+          </span>
+        </span>
+        {name !== projectNumber ? (
+          <span className="shrink-0 text-xs font-normal text-muted-foreground">
+            {projectNumber}
+          </span>
+        ) : null}
+      </Button>
+      {pinAction ? (
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <Button
+              type="button"
+              variant="ghost-inset"
+              size="icon-sm"
+              aria-label={pinLabel}
+              onClick={pinAction}
+            >
+              {onRemovePin ? (
+                <PinOff aria-hidden="true" className="size-3.5 text-muted-foreground" />
+              ) : (
+                <Pin aria-hidden="true" className="size-3.5 text-muted-foreground" />
+              )}
+            </Button>
+          </TooltipTrigger>
+          <TooltipContent side="top" sideOffset={4}>
+            {pinLabel}
+          </TooltipContent>
+        </Tooltip>
       ) : null}
     </div>
   )
@@ -90,31 +164,40 @@ export function ProjectViewPickStep({
   onBack: () => void
 }): React.JSX.Element {
   const t = useTranslate()
+  const backLabel = t('projectViews.picker.backToProjects', 'Back to projects')
   return (
-    <div className="flex flex-col">
-      <div className="flex items-center justify-between border-b border-border/50 p-2">
-        <button
-          type="button"
-          onClick={onBack}
-          className="text-xs text-muted-foreground hover:text-foreground"
-        >
-          {t('auto.components.github.project.ProjectPicker.a51b3337ab', '← Back')}
-        </button>
-        <span className="text-xs font-medium">
+    <div className="flex max-h-(--radix-popover-content-available-height) flex-col">
+      <div className="flex shrink-0 items-center gap-2 border-b border-border px-2 py-2">
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <Button
+              type="button"
+              autoFocus
+              size="icon-sm"
+              variant="ghost-muted"
+              aria-label={backLabel}
+              onClick={onBack}
+            >
+              <ArrowLeft aria-hidden="true" />
+            </Button>
+          </TooltipTrigger>
+          <TooltipContent side="top" sideOffset={4}>
+            {backLabel}
+          </TooltipContent>
+        </Tooltip>
+        <h3 className="text-sm font-medium">
           {t('auto.components.github.project.ProjectPicker.9bf55fa1e8', 'Choose a view')}
-        </span>
-        <span />
+        </h3>
       </div>
-      <div className="max-h-[340px] overflow-y-auto p-1 scrollbar-sleek">
+      <div className="max-h-[340px] min-h-0 overflow-y-auto p-1 scrollbar-sleek">
         {loading ? (
-          <div className="flex items-center gap-2 px-2 py-2 text-xs text-muted-foreground">
-            <Loader className="size-3 animate-spin" />
+          <ProjectPickerStatus loading>
             {t('auto.components.github.project.ProjectPicker.72a05c04a6', 'Loading views…')}
-          </div>
+          </ProjectPickerStatus>
         ) : views.length === 0 ? (
-          <div className="px-2 py-2 text-xs text-muted-foreground">
+          <ProjectPickerStatus>
             {t('auto.components.github.project.ProjectPicker.9b36829267', 'No views found.')}
-          </div>
+          </ProjectPickerStatus>
         ) : (
           views.map((view) => <ProjectViewPickerRow key={view.id} view={view} onPick={onPick} />)
         )}
@@ -132,29 +215,34 @@ function ProjectViewPickerRow({
 }): React.JSX.Element {
   const t = useTranslate()
   const supported = isRenderableProjectViewLayout(view.layout)
-  const layoutLabel =
+  const [Icon, layoutLabel] =
     view.layout === 'TABLE_LAYOUT'
-      ? t('auto.components.github.project.ProjectPicker.1a2b8e512e', 'Table')
+      ? [TableIcon, t('projectViews.layout.table', 'Table')]
       : view.layout === 'ROADMAP_LAYOUT'
-        ? t('auto.components.github.project.ProjectPickerPanels.04ec212ccb', 'Roadmap')
+        ? [MapIcon, t('projectViews.layout.roadmap', 'Roadmap')]
         : view.layout === 'BOARD_LAYOUT'
-          ? t('projectViews.layout.board', 'Board')
-          : // Why: raw.layout is cast unchecked, so a future GitHub layout value
-            // lands here — keep it disabled instead of mislabeling it.
-            t('auto.components.github.project.ProjectPickerPanels.9fe1ac868c', 'Unsupported')
+          ? [KanbanSquare, t('projectViews.layout.board', 'Board')]
+          : [
+              PanelsTopLeft,
+              t('auto.components.github.project.ProjectPickerPanels.9fe1ac868c', 'Unsupported')
+            ]
   return (
-    <button
+    <Button
       type="button"
+      variant="ghost-inset"
+      size="menu"
       disabled={!supported}
       onClick={() => void onPick(view)}
-      className={cn(
-        'flex w-full flex-col items-start rounded px-2 py-1 text-left',
-        supported ? 'hover:bg-muted/50' : 'cursor-not-allowed opacity-50'
-      )}
+      className={`${pickerRowClass} w-full`}
     >
-      <span className="text-sm">{view.name}</span>
-      <span className="text-[10px] text-muted-foreground">{layoutLabel}</span>
-    </button>
+      <Icon aria-hidden="true" className="text-muted-foreground" />
+      <span className="min-w-0">
+        <span className="block truncate text-sm" title={view.name}>
+          {view.name}
+        </span>
+        <span className="block text-xs font-normal text-muted-foreground">{layoutLabel}</span>
+      </span>
+    </Button>
   )
 }
 
@@ -181,22 +269,9 @@ export function ProjectPickerPartialFailures({
     )
     .join('\n')
   return (
-    <div
-      className="border-b border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-800 dark:text-amber-200"
-      title={detail}
-    >
-      <div className="flex items-start gap-1.5">
-        <AlertTriangle className="mt-0.5 size-3 shrink-0" />
-        <div>
-          <div>{summary}</div>
-          <div className="mt-0.5 text-[11px] opacity-80">
-            {t(
-              'auto.components.github.project.ProjectPicker.96739284c3',
-              'Paste a project URL below to reach missing ones.'
-            )}
-          </div>
-        </div>
-      </div>
+    <div role="status" className={`${pickerWarningClass} flex items-start gap-1.5`} title={detail}>
+      <AlertTriangle aria-hidden="true" className="mt-0.5 size-3 shrink-0" />
+      <span>{summary}</span>
     </div>
   )
 }
@@ -219,8 +294,8 @@ export function ProjectPickerError({
     )
   }
   return (
-    <div className="border-b border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-800 dark:text-amber-200">
-      <div>{projectViewErrorMessage(error, { host }, t)}</div>
+    <div role="alert" className={pickerWarningClass}>
+      {projectViewErrorMessage(error, { host }, t)}
     </div>
   )
 }

@@ -2,7 +2,10 @@ import type { GhAccountBinding } from '../../../../shared/github/accounts/accoun
 import type { GitHubRepositoryIdentity as GitHubOwnerRepo } from '../../../../shared/github/repositories/repository-identity'
 import type { GitHubPullRequestStateUpdate } from '../../../../shared/work-items/issue-mutation-types'
 import type { GitHubReactionContent } from '../../../../shared/github/comments/comment-types'
-import type { GitHubPRReviewEvent } from '../../../../shared/github/pull-requests/pull-request-types'
+import type {
+  GitHubPRReviewDraftComment,
+  GitHubPRReviewEvent
+} from '../../../../shared/github/pull-requests/pull-request-types'
 import type { Repo } from '../../../../shared/repository/repo-types'
 import type { LocalProjectGhExecOptions } from '../../../workspaces/execution-host/project-runtime-git-options'
 import { mergePR } from '../../../github/client/merge/merge-pr'
@@ -205,7 +208,8 @@ export class RuntimeGitHubReviewMutationCommands {
     prNumber: number,
     event: GitHubPRReviewEvent,
     body: string,
-    prRepo?: GitHubOwnerRepo | null
+    prRepo?: GitHubOwnerRepo | null,
+    review?: { commitId?: string; comments?: GitHubPRReviewDraftComment[] }
   ): Promise<Awaited<ReturnType<typeof submitPRReview>>> {
     const repo = await this.deps.resolveRepo(repoSelector)
     return submitPRReview(
@@ -215,7 +219,8 @@ export class RuntimeGitHubReviewMutationCommands {
       body,
       getRepoRoutingConnectionId(repo),
       prRepo ?? null,
-      ...this.deps.getLocalGitArgs(repo)
+      this.deps.getLocalGitArgs(repo)[0],
+      review
     )
   }
 

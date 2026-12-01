@@ -1,187 +1,190 @@
-import React, { useId } from 'react'
-import { LoaderCircle, Pencil } from 'lucide-react'
-import { Input } from '@/components/ui/input'
+import React from 'react'
+import { Check, Plus, Settings } from 'lucide-react'
+import { Button } from '@/components/ui/button'
+import { Command, CommandInput, CommandItem, CommandList } from '@/components/ui/command'
+import { LoadingSpinner } from '@/components/ui/LoadingSpinner'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
+import { GitHubUserAvatar } from '@/components/github/github-user-avatar'
 import { useTranslate } from '@/i18n/use-translate'
 import type { GitHubAssignableUser } from '../../../../../shared/github/pull-requests/pull-request-types'
-import { ReviewerPickerRow } from './picker-row'
 
 export function ReviewerPicker({
   open,
   submitting,
   canRequestReview,
+  triggerRef,
   reviewerInput,
   reviewerInputRef,
   reviewerMetadataLoading,
   reviewerMetadataError,
-  hasReviewerMetadata,
-  filteredReviewerCandidates,
-  suggestedReviewerRows,
-  everyoneElseReviewerRows,
-  actionableReviewerRows,
-  activeReviewerIndex,
+  candidates,
+  enteredReviewerLogins,
   selectedReviewerLogins,
   onOpenChange,
   onInputChange,
-  onActiveIndexChange,
-  onEnter,
-  onRequestReviewer
+  onToggleReviewer,
+  onRequestEnteredReviewers
 }: {
   open: boolean
   submitting: boolean
   canRequestReview: boolean
+  triggerRef: React.RefObject<HTMLButtonElement | null>
   reviewerInput: string
   reviewerInputRef: React.RefObject<HTMLInputElement | null>
   reviewerMetadataLoading: boolean
   reviewerMetadataError?: string | null
-  hasReviewerMetadata: boolean
-  filteredReviewerCandidates: GitHubAssignableUser[]
-  suggestedReviewerRows: GitHubAssignableUser[]
-  everyoneElseReviewerRows: GitHubAssignableUser[]
-  actionableReviewerRows: GitHubAssignableUser[]
-  activeReviewerIndex: number
-  selectedReviewerLogins: Set<string>
+  candidates: readonly GitHubAssignableUser[]
+  enteredReviewerLogins: readonly string[]
+  selectedReviewerLogins: ReadonlySet<string>
   onOpenChange: (nextOpen: boolean) => void
   onInputChange: (value: string) => void
-  onActiveIndexChange: (nextIndex: number | ((current: number) => number)) => void
-  onEnter: () => void
-  onRequestReviewer: (reviewer: GitHubAssignableUser) => void
+  onToggleReviewer: (reviewer: GitHubAssignableUser) => void
+  onRequestEnteredReviewers: () => void
 }): React.JSX.Element {
   const t = useTranslate()
-  const reviewerListId = useId()
-  const reviewerRowId = (index: number): string => `${reviewerListId}-${index}`
-  const activeReviewerRow = actionableReviewerRows[activeReviewerIndex] ?? null
+  const editLabel = t('auto.components.PullRequestPage.editReviewers', 'Edit reviewers')
+  const searchLabel = t('auto.components.PullRequestPage.searchReviewers', 'Search reviewers')
+  const [enteredLogin] = enteredReviewerLogins
+  const enteredLabel =
+    enteredReviewerLogins.length > 1
+      ? t(
+          'auto.components.PullRequestPage.requestEnteredReviewers',
+          'Request {{count}} reviewers',
+          {
+            count: enteredReviewerLogins.length
+          }
+        )
+      : enteredLogin &&
+        t('auto.components.PullRequestPage.41d275d3ec', 'Request reviewer {{value0}}', {
+          value0: enteredLogin
+        })
+  const disabled = submitting || !canRequestReview
   return (
     <Popover open={open} onOpenChange={onOpenChange}>
-      <PopoverTrigger asChild>
-        <button
-          type="button"
-          disabled={submitting || !canRequestReview}
-          aria-label={t('auto.components.PullRequestPage.a04c137bb7', 'Reviewer')}
-          className="rounded p-0.5 text-muted-foreground transition hover:bg-accent hover:text-foreground disabled:opacity-50"
-        >
-          {submitting ? (
-            <LoaderCircle className="size-3 animate-spin" />
-          ) : (
-            <Pencil className="size-3" />
-          )}
-        </button>
-      </PopoverTrigger>
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <PopoverTrigger asChild>
+            <Button
+              ref={triggerRef}
+              type="button"
+              variant="ghost-muted-disclosure"
+              size="icon-xs"
+              className="pointer-coarse:size-10"
+              disabled={!canRequestReview}
+              aria-disabled={submitting || undefined}
+              aria-label={editLabel}
+            >
+              {submitting ? (
+                <LoadingSpinner className="size-3.5" />
+              ) : (
+                <Settings aria-hidden="true" className="size-3.5" />
+              )}
+            </Button>
+          </PopoverTrigger>
+        </TooltipTrigger>
+        <TooltipContent>{editLabel}</TooltipContent>
+      </Tooltip>
       <PopoverContent
-        className="flex max-h-[420px] w-[330px] flex-col overflow-hidden rounded-md border-border/70 p-0"
+        aria-label={editLabel}
+        tone="menu"
         align="end"
-        side="bottom"
-        sideOffset={6}
+        className="flex max-h-[min(26rem,var(--radix-popover-content-available-height))] w-[min(20rem,var(--radix-popover-content-available-width))] flex-col"
         onOpenAutoFocus={(event) => {
-          event.preventDefault()
+          if (reviewerInputRef.current) {
+            reviewerInputRef.current.focus()
+            event.preventDefault()
+          }
         }}
       >
-        <div className="border-b border-border/70 p-2">
-          <Input
+        <Command label={searchLabel} shouldFilter={false} surface="menu" className="min-h-0">
+          <CommandInput
             ref={reviewerInputRef}
+            variant="menu"
             value={reviewerInput}
-            onChange={(event) => onInputChange(event.target.value)}
-            disabled={submitting || !canRequestReview}
-            placeholder={t('auto.components.PullRequestPage.3bde131f49', 'Type or choose a user')}
-            aria-label={t('auto.components.PullRequestPage.a04c137bb7', 'Reviewer')}
-            role="combobox"
-            aria-expanded={open}
-            aria-haspopup="listbox"
-            aria-controls={reviewerListId}
-            aria-activedescendant={
-              activeReviewerRow ? reviewerRowId(activeReviewerIndex) : undefined
-            }
-            className="h-8 min-w-0 cursor-text rounded-md border-border/50 bg-background text-xs"
-            onKeyDown={(event) => {
-              if (event.key === 'ArrowDown' && actionableReviewerRows.length > 0) {
-                event.preventDefault()
-                onActiveIndexChange((current) => (current + 1) % actionableReviewerRows.length)
-                return
-              }
-              if (event.key === 'ArrowUp' && actionableReviewerRows.length > 0) {
-                event.preventDefault()
-                onActiveIndexChange(
-                  (current) =>
-                    (current - 1 + actionableReviewerRows.length) % actionableReviewerRows.length
-                )
-                return
-              }
-              if (event.key === 'Enter') {
-                event.preventDefault()
-                onEnter()
-                return
-              }
-              if (event.key === 'Escape') {
-                event.preventDefault()
-                onOpenChange(false)
-              }
-            }}
+            onValueChange={onInputChange}
+            readOnly={disabled}
+            placeholder={searchLabel}
           />
-        </div>
-        <div id={reviewerListId} className="min-h-0 flex-1 overflow-y-auto scrollbar-sleek">
-          {reviewerMetadataLoading ? (
-            <div className="px-3 py-2 text-[13px] text-muted-foreground">
-              {t('auto.components.PullRequestPage.57750f4a8c', 'Loading...')}
-            </div>
-          ) : filteredReviewerCandidates.length > 0 ? (
-            <>
-              {suggestedReviewerRows.length > 0 ? (
-                <>
-                  <div className="border-b border-border/70 bg-muted/50 px-3 py-1.5 text-[12px] font-semibold text-foreground">
-                    {t('auto.components.PullRequestPage.828f045847', 'Suggestions')}
-                  </div>
-                  {suggestedReviewerRows.map((reviewer, index) => (
-                    <ReviewerPickerRow
-                      key={`suggested:${reviewer.login}`}
-                      id={reviewerRowId(index)}
-                      reviewer={reviewer}
-                      suggested
-                      active={actionableReviewerRows[activeReviewerIndex]?.login === reviewer.login}
-                      selected={selectedReviewerLogins.has(reviewer.login.toLowerCase())}
-                      activeIndex={index}
-                      disabled={submitting || !canRequestReview}
-                      onHover={onActiveIndexChange}
-                      onRequest={onRequestReviewer}
-                    />
-                  ))}
-                </>
-              ) : null}
-              <div className="border-b border-border/70 bg-muted/50 px-3 py-1.5 text-[12px] font-semibold text-foreground">
-                {t('auto.components.PullRequestPage.2760fa29a4', 'Everyone else')}
-              </div>
-              {everyoneElseReviewerRows.length > 0 ? (
-                everyoneElseReviewerRows.map((reviewer, index) => (
-                  <ReviewerPickerRow
-                    key={`reviewer:${reviewer.login}`}
-                    id={reviewerRowId(suggestedReviewerRows.length + index)}
-                    reviewer={reviewer}
-                    suggested={false}
-                    active={actionableReviewerRows[activeReviewerIndex]?.login === reviewer.login}
-                    selected={selectedReviewerLogins.has(reviewer.login.toLowerCase())}
-                    activeIndex={suggestedReviewerRows.length + index}
-                    disabled={submitting || !canRequestReview}
-                    onHover={onActiveIndexChange}
-                    onRequest={onRequestReviewer}
+          <CommandList
+            label={t('auto.components.PullRequestPage.00d3be6bcd', 'Reviewers')}
+            className="min-h-0"
+          >
+            {candidates.map((reviewer) => {
+              const login = reviewer.login.toLowerCase()
+              const selected = selectedReviewerLogins.has(login)
+              return (
+                <CommandItem
+                  key={login}
+                  value={`reviewer:${login}`}
+                  aria-label={
+                    selected
+                      ? t(
+                          'auto.components.PullRequestPage.ae9a38fd4a',
+                          'Remove reviewer {{value0}}',
+                          {
+                            value0: reviewer.login
+                          }
+                        )
+                      : t(
+                          'auto.components.PullRequestPage.41d275d3ec',
+                          'Request reviewer {{value0}}',
+                          {
+                            value0: reviewer.login
+                          }
+                        )
+                  }
+                  selection="menu"
+                  density="menu"
+                  disabled={disabled}
+                  className="min-h-8 cursor-pointer pointer-coarse:min-h-11"
+                  onMouseDown={(event) => event.preventDefault()}
+                  onSelect={() => onToggleReviewer(reviewer)}
+                >
+                  <span className="flex size-4 shrink-0 items-center justify-center">
+                    {selected ? <Check aria-hidden="true" className="size-3.5" /> : null}
+                  </span>
+                  <GitHubUserAvatar
+                    login={reviewer.login}
+                    name={reviewer.name}
+                    avatarUrl={reviewer.avatarUrl}
+                    className="size-5"
                   />
-                ))
-              ) : (
-                <div className="px-3 py-2 text-[13px] text-muted-foreground">
-                  {t('auto.components.PullRequestPage.5ad00c7a0e', 'No matching reviewers.')}
-                </div>
-              )}
-            </>
-          ) : (
-            <div className="px-3 py-2 text-[13px] text-muted-foreground">
-              {reviewerMetadataError ??
-                (hasReviewerMetadata
+                  <span className="min-w-0 wrap-anywhere">
+                    <span className="font-medium">{reviewer.login}</span>
+                    {reviewer.name ? (
+                      <span className="ms-1 text-muted-foreground">{reviewer.name}</span>
+                    ) : null}
+                  </span>
+                </CommandItem>
+              )
+            })}
+            {enteredLabel ? (
+              <CommandItem
+                value="entered-reviewers"
+                selection="menu"
+                density="menu"
+                disabled={disabled}
+                className="min-h-8 cursor-pointer pointer-coarse:min-h-11"
+                onMouseDown={(event) => event.preventDefault()}
+                onSelect={onRequestEnteredReviewers}
+              >
+                <Plus aria-hidden="true" className="size-3.5" />
+                <span className="min-w-0 truncate" title={enteredLabel}>
+                  {enteredLabel}
+                </span>
+              </CommandItem>
+            ) : null}
+          </CommandList>
+          <div role="status" className="empty:hidden px-3 pb-2 text-xs text-muted-foreground">
+            {reviewerMetadataLoading
+              ? t('auto.components.PullRequestPage.acbd110867', 'Loading reviewers')
+              : (reviewerMetadataError ??
+                (candidates.length === 0 && !enteredLabel
                   ? t('auto.components.PullRequestPage.5ad00c7a0e', 'No matching reviewers.')
-                  : t(
-                      'auto.components.PullRequestPage.56ec6eafb7',
-                      'Open the PR details to view current reviewers.'
-                    ))}
-            </div>
-          )}
-        </div>
+                  : null))}
+          </div>
+        </Command>
       </PopoverContent>
     </Popover>
   )

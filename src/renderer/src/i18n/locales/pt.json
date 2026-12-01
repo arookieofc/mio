@@ -11455,7 +11455,6 @@
             "a9bf7c171a": "Falha no Commit",
             "011f9713fc": "Commit bloqueado",
             "cc199ccc5f": "Mais ações de commit e remote",
-            "4d6e1fd7f3": "Mais ações",
             "37a81f29ad": "Gerando mensagem de commit. Clique para parar.",
             "b94112eb9e": "Mensagem de commit",
             "0d0a8359d3": "Mensagem",
@@ -11473,7 +11472,6 @@
             "4f76c0a9de": "A branch base deve ser diferente da branch de origem.",
             "c5e4175139": "Mais ações de {{value0}} e remote",
             "78ddfd0bb4": "Criar como rascunho",
-            "e64a632456": "main",
             "6055949c50": "Branch base de {{value0}}",
             "9484270f45": "Gerando título e descrição…",
             "a0dc20fc93": "Descrição (opcional)",
@@ -16823,11 +16821,8 @@
         "054bf695cc": "Rascunho",
         "5b6b2af943": "Tentando novamente…",
         "0c0de0fc0e": "Não foi possível carregar issues de",
-        "443f7dd928": "Merge",
         "a7396b05c6": "Verificações",
-        "f6fa3c97d0": "Revisores",
         "8aba10579d": "Responsáveis",
-        "5eccb3c841": "Título / Contexto",
         "d4c2830063": "Atualizar itens de trabalho do GitLab",
         "c679af7ad9": "Atualizar Meus Todos",
         "dfd72673e7": "Falha ao salvar a seleção de projeto.",
@@ -16949,8 +16944,6 @@
         "6430594b18": "autor desconhecido",
         "0bfbf62f75": "Tentar novamente",
         "31f81cc334": "Atualizando trabalho do GitHub…",
-        "bc46d8204e": "Selecione um projeto para abrir no GitHub",
-        "d1132848f8": "Selecione um projeto do GitHub para abrir no GitHub",
         "2af3ab5c58": "Selecione uma equipe para abrir no Linear",
         "aec5feeb69": "Falha ao criar a issue do Jira.",
         "7437e340b4": "Falha ao criar a issue.",
@@ -17014,7 +17007,6 @@
         "projectsFailedToLoad_one": "Falha ao carregar {{failed}} de {{count}} projeto",
         "projectsFailedToLoad_other": "Falha ao carregar {{failed}} de {{count}} projetos",
         "projectsFailedToLoad_many": "Falha ao carregar {{failed}} de {{count}} projetos",
-        "draftPullRequestNumber": "Rascunho de pull request #{{number}}",
         "pullRequestNumber": "Pull request #{{number}}",
         "issueNumber": "Issue #{{number}}",
         "loadGitHubWorkFailed": "Falha ao carregar o trabalho do GitHub.",
@@ -17048,7 +17040,6 @@
           "linearViewRestoreFailed": "Falha ao restaurar a visualização do Linear salva."
         },
         "gitlabLoadFailed": "Não foi possível carregar itens de trabalho do GitLab. Atualize para tentar novamente.",
-        "issueFilterState": "Estado",
         "issueFilterPreset": "Predefinição"
       },
       "feature": {
@@ -17791,16 +17782,13 @@
             "55de4fb57a": "{{value0}}. {{value1}} Registre uma solicitação de funcionalidade em {{value2}}.",
             "2edf5e7e77": "{{value0}} — O Orca ainda não suporta visualizações de projeto {{value1}}. Registre uma solicitação de funcionalidade em {{value2}}.",
             "7245c3d7ac": "Limpar busca",
-            "c5bc7ec007": "Filtro de visualização: {{value0}}",
             "840c268665": "Adicionar repositório",
             "dffa899f36": "Cancelar",
             "7037c8f5f1": "Repositório não está no Orca",
             "512fc171d6": "Escolha um projeto para começar.",
-            "71fb69926c": "Atualizar",
             "a8fa0d2bf5": "Atualizando",
             "fd15491034": "Abrir visualização no GitHub",
             "22df63c393": "Os dados de sub-issue não estão disponíveis para o seu token.",
-            "067119985c": "Busca do GitHub, ex.: assignee:@me is:open",
             "1850fceac8": "{{value0}}/{{value1}} não está adicionado ao Orca. Adicione-o para começar a trabalhar, ou abra no GitHub.",
             "1aa7c952b9": "Visualização do projeto",
             "f352abf7c3": "A lista de repositórios está sendo atualizada.",
@@ -17865,23 +17853,18 @@
             "linkedPullRequestsOverflow": "+{{count}} a mais"
           },
           "ProjectPicker": {
-            "96739284c3": "Cole uma URL de projeto abaixo para alcançar os que estão faltando.",
             "9b36829267": "Nenhuma visualização encontrada.",
             "72a05c04a6": "Carregando visualizações…",
             "9bf55fa1e8": "Escolha uma visualização",
-            "a51b3337ab": "← Voltar",
             "8ab5447c64": "Fixar",
             "5009ffc2f3": "Remover fixação",
             "fce99a24a7": "Adicionar",
             "5113ecc298": "Adicionar por URL ou owner/número",
-            "7b6d39627e": "Carregando…",
             "b787682111": "Navegar por todos",
-            "ba0ab9a117": "Navegar por todos (carregando…)",
             "b3044b7a25": "Recentes",
             "707843206c": "Fixados",
             "f492e1b539": "Buscar projetos",
-            "44b2c6326b": "Falha ao carregar as visualizações: {{value0}}",
-            "1a2b8e512e": "Tabela"
+            "44b2c6326b": "Falha ao carregar as visualizações: {{value0}}"
           },
           "GhAuthErrorHelp": {
             "7e800068d8": "Recarregar",
@@ -17935,7 +17918,6 @@
             "7d1220d979": "Item restrito"
           },
           "ProjectPickerPanels": {
-            "04ec212ccb": "Roadmap",
             "9fe1ac868c": "Não suportado"
           },
           "ColumnResizeHandle": {
@@ -18101,15 +18083,9 @@
         }
       },
       "GitHubItemDialog": {
-        "3cd5ae5b7b": "Nenhum arquivo alterado.",
-        "filesUnavailable": "Não foi possível carregar os arquivos alterados.",
-        "filesRetry": "Tentar novamente",
-        "999b5ad7d9": "Arquivos",
         "4bd1f5b055": "Verificações",
-        "e30a5470c9": "Conversa",
         "3fdf777817": "Abrir no GitHub",
         "c43fe79ee0": "Copiar link do GitHub",
-        "0caac1a18f": "Iniciar espaço de trabalho",
         "0ab4664a8b": "Iniciar espaço de trabalho",
         "36182aa57f": "Iniciar novo espaço de trabalho",
         "fe6ff12dc2": "Mais ações de espaço de trabalho da issue",
@@ -18225,7 +18201,6 @@
         "94ab23a9f9": "Digite um revisor",
         "038b3d39b1": "Copiado",
         "773ff70035": "desconhecido",
-        "3e544d966d": "Issue",
         "7d42606f66": "Anotação",
         "2511f44bb7": "Corrigir verificações com falha",
         "9157d48ddb": "Corrigir verificações",
@@ -18245,8 +18220,6 @@
         "d00a0a7f8f": "Recolher Tudo",
         "3c19ec3069": "Expandir Tudo",
         "b0b09778c8": "Falha ao adicionar o comentário de revisão.",
-        "16c1abe76c": "Marcar como visualizado",
-        "ba8e329d92": "Desmarcar como visualizado",
         "3f79ffc8b7": "Abra os detalhes do PR para ver os revisores atuais.",
         "5c1c973855": "Remover revisor",
         "commentTooLarge": "O comentário é muito grande para ser enviado com segurança.",
@@ -18881,7 +18854,6 @@
         "4d18310d55": "Arquivos alterados",
         "94d95cf1f7": "Verificações",
         "9e8d45700e": "Conversa",
-        "dd5d9a4f17": "atualizado {{value0}}",
         "71a3c0f9d2": "Iniciar espaço de trabalho",
         "00b7b82329": "branch head",
         "c44b70352b": "branch base",
@@ -18929,15 +18901,12 @@
         "246b2c6456": "Falha ao atualizar as verificações",
         "c057f2fcb0": "Não é possível atualizar as verificações sem um caminho de repositório.",
         "6591b1fa82": "Cancelar",
-        "7df8d5fc60": "Abrir a caixa de merge do GitHub",
-        "1939d0f663": "Pull request",
         "973ef2fac9": "Falha ao desativar o merge automático",
         "d31f4b508c": "Falha ao ativar o merge automático",
         "0f5821b035": "Merge automático desativado",
         "5edbe7eefa": "Merge automático ativado",
         "aae645d36d": "Falha ao mergear o pull request",
         "c57873d721": "Pull request mergeado",
-        "a63b3c159c": "Isso vai atualizar o pull request no GitHub.",
         "710e47aa06": "Pull request reaberto",
         "7aa3b5f706": "Pull request fechado",
         "3d77438c92": "Isso vai reabrir o pull request no GitHub.",
@@ -18960,12 +18929,6 @@
         "d8c3ba91c4": "Não é possível comentar sem o SHA head do PR.",
         "74660bd80b": "O diff não está disponível porque os SHAs de commit do PR estão faltando.",
         "5ad00c7a0e": "Nenhum revisor correspondente.",
-        "2760fa29a4": "Todos os outros",
-        "828f045847": "Sugestões",
-        "57750f4a8c": "Carregando...",
-        "a04c137bb7": "Revisor",
-        "3bde131f49": "Digite ou escolha um usuário",
-        "d10b6d5209": "Nenhum revisor solicitado.",
         "ae9a38fd4a": "Remover revisor {{value0}}",
         "acbd110867": "Carregando revisores",
         "00d3be6bcd": "Revisores",
@@ -18991,17 +18954,13 @@
         "894cfd884b": "Publicando…",
         "9d5425918e": "Reabrir PR",
         "96d013ed28": "Fechar pull request",
-        "eca289e593": "O merge requer um repositório local registrado",
         "31a7b202f2": "Responder a @{{value0}}",
         "408e634fbb": "Responder nesta thread de revisão",
         "34b9f7c264": ":L{{value0}}",
         "5821aab360": "Falha ao publicar a resposta.",
-        "1378d79e83": "Lado a Lado",
-        "e5f4a24f78": "Inline",
         "dd94111c18": "Recolher Tudo",
         "eb722a5a8c": "Expandir Tudo",
         "19628e058d": "Falha ao adicionar o comentário de revisão.",
-        "56ec6eafb7": "Abra os detalhes do PR para ver os revisores atuais.",
         "7f964a365a": "Remover revisor",
         "commentTooLarge": "O comentário é muito grande para ser enviado com segurança.",
         "checkActionRequiredHint": "Precisa de uma ação manual no GitHub (por exemplo, aprovar a execução) para liberar o merge.",
@@ -26359,8 +26318,7 @@
     "noField": "Sem {{field}}"
   },
   "projectBoardCard": {
-    "restrictedItem": "Item restrito",
-    "itemLabel": "{{number}} — {{title}}"
+    "restrictedItem": "Item restrito"
   },
   "projectViews": {
     "layout": {
@@ -27359,10 +27317,6 @@
     }
   },
   "github": {
-    "viewed": {
-      "markFile": "Marcar {{path}} como visualizado",
-      "unmarkFile": "Desmarcar {{path}} como visualizado"
-    },
     "pasteImageFile": "Cole a imagem como arquivo para anexá-la no GitHub.",
     "imageUploadFailed": "Não foi possível anexar a imagem: {{message}}",
     "imageUploadError": "O GitHub não conseguiu enviar esta imagem.",

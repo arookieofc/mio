@@ -8,11 +8,12 @@ import {
   MailOpen,
   MessagesSquare,
   ShieldAlert,
-  Tag
+  Tag,
+  Workflow
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
-import { useTranslate } from '@/i18n/use-translate'
+import { useIntlLocale, useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
 import { formatRelativeTime } from '../../task-page-source-context'
 import type {
@@ -28,7 +29,7 @@ export type NotificationRowHandlers = {
   onMarkDone: (notification: GitHubNotification) => void
 }
 function SubjectIcon({ type }: { type: GitHubNotificationSubjectType }): React.JSX.Element {
-  const className = 'size-4 shrink-0 text-muted-foreground'
+  const className = 'size-4'
   switch (type) {
     case 'PullRequest':
       return <GitPullRequest className={className} />
@@ -43,6 +44,7 @@ function SubjectIcon({ type }: { type: GitHubNotificationSubjectType }): React.J
     case 'RepositoryVulnerabilityAlert':
       return <ShieldAlert className={className} />
     case 'CheckSuite':
+      return <Workflow className={className} />
     default:
       return <Bell className={className} />
   }
@@ -51,11 +53,13 @@ function SubjectIcon({ type }: { type: GitHubNotificationSubjectType }): React.J
 function RowAction({
   label,
   onClick,
-  children
+  children,
+  className
 }: {
   label: string
   onClick: (event: React.MouseEvent) => void
   children: React.ReactNode
+  className?: string
 }): React.JSX.Element {
   return (
     <Tooltip>
@@ -63,8 +67,9 @@ function RowAction({
         <Button
           type="button"
           variant="ghost-on-accent-inset"
-          size="icon-xs"
+          size="icon-toolbar"
           aria-label={label}
+          className={cn('pointer-coarse:size-11', className)}
           onClick={onClick}
         >
           {children}
@@ -85,68 +90,78 @@ export function NotificationRow({
   onMarkDone
 }: { notification: GitHubNotification } & NotificationRowHandlers): React.JSX.Element {
   const t = useTranslate()
-  const { subject, repository } = notification
-  const reference = subject.number
-    ? `${repository.fullName}#${subject.number}`
-    : repository.fullName
+  const locale = useIntlLocale()
+  const { subject, unread, updatedAt } = notification
   return (
-    <div
-      data-unread={notification.unread || undefined}
-      className="group flex items-center gap-2 rail-page-row-gutter py-1.5 hover:bg-accent focus-within:bg-accent"
+    <li
+      data-unread={unread || undefined}
+      className="flex min-w-0 flex-col gap-x-2 rail-page-row-gutter hover:bg-accent focus-within:bg-accent @sm/notifications:flex-row @sm/notifications:items-center"
     >
-      <span
-        aria-hidden
-        className={cn(
-          'size-2 shrink-0 rounded-full',
-          notification.unread ? 'bg-theme-accent' : 'bg-transparent'
-        )}
-      />
-      <button
+      <Button
         type="button"
+        variant="ghost-inset"
+        size="inline"
+        data-notification-open=""
         onClick={(event) => onOpen(notification, event)}
-        className="flex min-w-0 flex-1 items-center gap-2.5 rounded-sm py-0.5 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:ring-inset"
+        className="h-auto min-h-12 min-w-0 flex-1 justify-start text-start whitespace-normal"
       >
-        <SubjectIcon type={subject.type} />
-        <span className="flex min-w-0 flex-1 flex-col">
-          <span
-            className={cn(
-              'truncate text-[13px]',
-              notification.unread ? 'font-medium text-foreground' : 'text-muted-foreground'
-            )}
-          >
-            {subject.title}
+        <span className="grid w-full min-w-0 grid-cols-[auto_minmax(0,1fr)] items-start gap-2.5 py-2.5 font-normal">
+          <span aria-hidden="true" className="flex items-center gap-2 pt-0.5 text-muted-foreground">
+            <span className={cn('size-2 rounded-full', unread && 'bg-theme-accent')} />
+            <SubjectIcon type={subject.type} />
           </span>
-          <span className="truncate text-xs text-muted-foreground">{reference}</span>
+          <span className="grid min-w-0 items-center gap-y-0.5 @xl/notifications:grid-cols-[minmax(0,1fr)_auto] @xl/notifications:gap-x-4">
+            <span className="min-w-0 leading-5 wrap-anywhere">
+              {unread ? (
+                <span className="sr-only">
+                  {t('auto.components.TaskPage.githubNotificationsFilterUnread', 'Unread')}{' '}
+                </span>
+              ) : null}
+              <span className={unread ? 'font-semibold' : undefined}>{subject.title}</span>
+              {subject.number !== null ? (
+                <span className="ms-1.5 text-xs whitespace-nowrap text-muted-foreground tabular-nums">
+                  #{subject.number}
+                </span>
+              ) : null}
+            </span>
+            <span className="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-0.5 text-xs text-muted-foreground @xl/notifications:grid @xl/notifications:w-44 @xl/notifications:grid-cols-[minmax(0,1fr)_auto]">
+              <span className="min-w-0 wrap-anywhere">
+                {getNotificationReasonLabel(notification.reason, t)}
+              </span>
+              <time
+                dateTime={updatedAt}
+                title={new Date(updatedAt).toLocaleString(locale)}
+                className="whitespace-nowrap tabular-nums"
+              >
+                {formatRelativeTime(updatedAt)}
+              </time>
+            </span>
+          </span>
         </span>
-        <span className="shrink-0 rounded-full border border-border/60 px-2 py-0.5 text-2xs text-muted-foreground">
-          {getNotificationReasonLabel(notification.reason, t)}
-        </span>
-        <span className="w-20 shrink-0 text-right text-xs text-muted-foreground tabular-nums">
-          {formatRelativeTime(notification.updatedAt)}
-        </span>
-      </button>
-      <span className="flex shrink-0 items-center gap-0.5 opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100 pointer-coarse:opacity-100">
-        {notification.unread ? (
+      </Button>
+      <span className="mb-1.5 grid shrink-0 grid-cols-3 gap-0.5 self-end @sm/notifications:mb-0 @sm/notifications:self-center">
+        {unread ? (
           <RowAction
             label={t('auto.components.TaskPage.githubNotificationsMarkRead', 'Mark as read')}
             onClick={() => onMarkRead(notification)}
           >
-            <MailOpen />
+            <MailOpen aria-hidden="true" />
           </RowAction>
         ) : null}
         <RowAction
           label={t('auto.components.TaskPage.githubNotificationsMarkDone', 'Mark as done')}
           onClick={() => onMarkDone(notification)}
+          className="col-start-2"
         >
-          <Check />
+          <Check aria-hidden="true" />
         </RowAction>
         <RowAction
           label={t('auto.components.TaskPage.githubNotificationsOpenOnGitHub', 'Open on GitHub')}
           onClick={(event) => onOpenExternal(notification, event)}
         >
-          <ExternalLink />
+          <ExternalLink aria-hidden="true" />
         </RowAction>
       </span>
-    </div>
+    </li>
   )
 }

@@ -37,15 +37,17 @@ const pageInfo = lazyZodSchema(() =>
 const commentConnection = lazyZodSchema(() =>
   z.object({ nodes: z.array(commentSchema.nullable()), pageInfo })
 )
+const diffSideSchema = lazyZodSchema(() => z.enum(['LEFT', 'RIGHT']).nullish().catch(undefined))
 const threadSchema = lazyZodSchema(() =>
   z.object({
     id: z.string(),
     isResolved: z.boolean(),
+    isOutdated: z.boolean().nullish().catch(undefined),
     line: z.number().nullable(),
     startLine: z.number().nullable(),
     originalLine: z.number().nullable(),
     originalStartLine: z.number().nullable(),
-    diffSide: z.string().nullish().catch(undefined),
+    diffSide: diffSideSchema,
     rootHunk: z
       .object({ nodes: z.array(z.object({ diffHunk: z.string().nullish() }).nullable()) })
       .nullish()
@@ -216,6 +218,11 @@ export async function mapPRConversationSources(sources: PRConversationSources): 
       if (!thread) {
         continue
       }
+      const isOutdated = thread.isOutdated ?? thread.line === null
+      const line = isOutdated ? (thread.originalLine ?? thread.line) : thread.line
+      const startLine = isOutdated
+        ? (thread.originalStartLine ?? thread.startLine)
+        : thread.startLine
       for (const c of thread.comments.nodes.filter(hasDatabaseId)) {
         reviewComments.push(
           Object.assign(await mapGraphQLComment(c), {
@@ -226,9 +233,10 @@ export async function mapPRConversationSources(sources: PRConversationSources): 
             path: c.path,
             threadId: thread.id,
             isResolved: thread.isResolved,
-            isOutdated: thread.line == null,
-            line: thread.line ?? thread.originalLine ?? undefined,
-            startLine: thread.startLine ?? thread.originalStartLine ?? undefined
+            isOutdated,
+            ...(thread.diffSide ? { diffSide: thread.diffSide } : {}),
+            line: line ?? undefined,
+            startLine: startLine ?? undefined
           })
         )
       }
@@ -254,7 +262,8 @@ const restCommentSchema = lazyZodSchema(() =>
     body_html: z.unknown().optional(),
     created_at: z.string().optional(),
     submitted_at: z.string().nullish(),
-    html_url: z.string()
+    html_url: z.string(),
+    side: diffSideSchema
   })
 )
 
@@ -278,6 +287,7 @@ export async function parseRestPRCommentPage(
       createdAt: (reviews ? c.submitted_at : c.created_at) ?? '',
       url: c.html_url,
       isBot: c.user?.type === 'Bot',
+      ...(c.side ? { diffSide: c.side } : {}),
       ...viewerAuthorship(c.user?.login, viewerLogin)
     })
   }

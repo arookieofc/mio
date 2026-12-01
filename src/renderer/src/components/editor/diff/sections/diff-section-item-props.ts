@@ -3,7 +3,10 @@ import type { WorkspaceResource } from '@/lib/workspace/ownership/workspace-copy
 import type { Dispatch, MutableRefObject, ReactNode, SetStateAction } from 'react'
 import type { editor as monacoEditor } from 'monaco-editor'
 import type { DecoratedDiffComment } from '../../../diff-comments/decorated-diff-comment'
+import type { DiffCommentSubmission } from '../../../diff-comments/diff-comment-view-zone-entry'
 import type { DiffSection } from './diff-section-types'
+
+export type DiffSectionLineComment = DiffCommentSubmission & { side: 'LEFT' | 'RIGHT' }
 
 export type DiffSectionItemProps = {
   section: DiffSection
@@ -24,14 +27,18 @@ export type DiffSectionItemProps = {
   onOpenPreview?: (section: DiffSection, index: number) => void
   renderHeaderTrailingContent?: (section: DiffSection, index: number) => ReactNode
   imageUploadAddress?: GitHubImageIntake['address']
-  onAddLineComment?: (
+  onAddLineComment?: (section: DiffSection, args: DiffSectionLineComment) => Promise<boolean>
+  onStageLineComment?: (
     section: DiffSection,
-    args: { lineNumber: number; startLine?: number; body: string }
-  ) => Promise<boolean>
+    args: DiffSectionLineComment
+  ) => boolean | Promise<boolean>
+  hasPendingReview?: boolean
   addLineCommentLabel?: string
   addLineCommentPlaceholder?: string
   inlineComments?: readonly DecoratedDiffComment[]
   getCommentableLineNumbers?: (section: DiffSection) => readonly number[] | undefined
+  /** Original-side lines accepted by the hosted review. */
+  getCommentableOriginalLineNumbers?: (section: DiffSection) => readonly number[] | undefined
   setSectionHeights: Dispatch<SetStateAction<Record<number, number>>>
   setSections: Dispatch<SetStateAction<DiffSection[]>>
   modifiedEditorsRef: MutableRefObject<Map<number, monacoEditor.IStandaloneCodeEditor>>

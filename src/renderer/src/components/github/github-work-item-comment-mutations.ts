@@ -5,6 +5,7 @@ import { GITHUB_ACCOUNT_EXPECTATION_RUNTIME_CAPABILITY } from '../../../../share
 import { getRuntimeEnvironmentConnectionGeneration } from '@/store/slices/runtime-status/runtime-status-connection-generation'
 import { RUNTIME_CONNECTION_CHANGED_MESSAGE } from '@/web/runtime/client/web-runtime-request-registry'
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
+import { addRuntimePRReviewComment } from '@/runtime/repository-github/github-pr-review-comment-client'
 import { emitGitHubWorkItemDetailsCacheMutation } from '@/lib/work-items/github/github-work-item-details-cache-events'
 import {
   getGitHubRuntimeRepoId,
@@ -62,61 +63,39 @@ export function addIssueCommentForRepo(args: {
   })
 }
 
-export function addPRReviewCommentForRepo(args: {
-  repoId?: string
-  repoPath: string
-  sourceContext?: TaskSourceContext | null
-  prNumber: number
-  prRepo?: GitHubOwnerRepo | null
-  commitId: string
-  path: string
-  line: number
-  startLine?: number
-  body: string
-}): Promise<Awaited<ReturnType<typeof window.api.gh.addPRReviewComment>>> {
+export async function addPRReviewCommentForRepo(
+  args: Parameters<typeof window.api.gh.addPRReviewComment>[0]
+): Promise<Awaited<ReturnType<typeof window.api.gh.addPRReviewComment>>> {
   const runtimeHost = getGitHubSourceRuntimeHost(args.sourceContext)
   if (runtimeHost) {
-    return callRuntimeRpc<Awaited<ReturnType<typeof window.api.gh.addPRReviewComment>>>(
-      { kind: 'environment', environmentId: runtimeHost.environmentId },
-      'github.addPRReviewComment',
-      {
-        repo: getGitHubRuntimeRepoId(args.sourceContext, args.repoId),
-        prNumber: args.prNumber,
-        prRepo: args.prRepo ?? null,
-        commitId: args.commitId,
-        path: args.path,
-        line: args.line,
-        startLine: args.startLine,
-        body: args.body
-      },
-      { timeoutMs: 30_000 }
-    ).then((result) => {
-      if (result.ok) {
-        notifyWorkItemDetailsMutation(
-          {
-            repoPath: args.repoPath,
-            repoId: args.repoId,
-            sourceContext: args.sourceContext,
-            type: 'pr',
-            number: args.prNumber
-          },
-          { local: false }
-        )
-      }
-      return result
+    const result = await addRuntimePRReviewComment(runtimeHost.environmentId, {
+      repo: getGitHubRuntimeRepoId(args.sourceContext, args.repoId),
+      prNumber: args.prNumber,
+      prRepo: args.prRepo ?? null,
+      commitId: args.commitId,
+      path: args.path,
+      line: args.line,
+      startLine: args.startLine,
+      side: args.side,
+      body: args.body
     })
+    if (result.ok) {
+      notifyWorkItemDetailsMutation(
+        {
+          repoPath: args.repoPath,
+          repoId: args.repoId,
+          sourceContext: args.sourceContext,
+          type: 'pr',
+          number: args.prNumber
+        },
+        { local: false }
+      )
+    }
+    return result
   }
   return window.api.gh.addPRReviewComment({
-    repoPath: args.repoPath,
-    repoId: args.repoId,
-    sourceContext: args.sourceContext,
-    prNumber: args.prNumber,
-    prRepo: args.prRepo ?? null,
-    commitId: args.commitId,
-    path: args.path,
-    line: args.line,
-    startLine: args.startLine,
-    body: args.body
+    ...args,
+    prRepo: args.prRepo ?? null
   })
 }
 

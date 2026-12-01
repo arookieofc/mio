@@ -195,47 +195,47 @@ export async function getWorkItemDetails(
       const detailContext = withWorkItemDetailsPermit(() =>
         getPRDetailContext(repoPath, item.number, resolvedRepository, connectionId, localGitOptions)
       )
-      const [{ viewedStates, participants }, metadata, files, comments, prTimelineItems] =
-        await Promise.all([
-          detailContext,
-          detailContext.then(
-            ({ metadata }) =>
-              metadata ??
-              withWorkItemDetailsPermit(() =>
-                getPRMetadata(
-                  repoPath,
-                  item.number,
-                  resolvedRepository,
-                  connectionId,
-                  localGitOptions
-                )
-              )
-          ),
-          withWorkItemDetailsPermit(() =>
-            getPRFiles(repoPath, item.number, resolvedRepository, connectionId, localGitOptions, {
-              noCache: canonical
-            })
-          ),
-          resolvedRepository
-            ? getPRComments(
+      const [context, metadata, files, comments, prTimelineItems] = await Promise.all([
+        detailContext,
+        detailContext.then(
+          ({ metadata }) =>
+            metadata ??
+            withWorkItemDetailsPermit(() =>
+              getPRMetadata(
                 repoPath,
                 item.number,
-                // An explicit refresh must not join or reuse a read that started before it.
-                { prRepo: resolvedRepository, noCache: canonical },
+                resolvedRepository,
                 connectionId,
-                ...localGitOptionArgs(localGitOptions)
+                localGitOptions
               )
-            : Promise.resolve([]),
-          getPRTimelineItems(
-            repoPath,
-            item.number,
-            resolvedRepository,
-            connectionId,
-            localGitOptions,
-            canonical
-          )
-        ])
+            )
+        ),
+        withWorkItemDetailsPermit(() =>
+          getPRFiles(repoPath, item.number, resolvedRepository, connectionId, localGitOptions, {
+            noCache: canonical
+          })
+        ),
+        resolvedRepository
+          ? getPRComments(
+              repoPath,
+              item.number,
+              // An explicit refresh must not join or reuse a read that started before it.
+              { prRepo: resolvedRepository, noCache: canonical },
+              connectionId,
+              ...localGitOptionArgs(localGitOptions)
+            )
+          : Promise.resolve([]),
+        getPRTimelineItems(
+          repoPath,
+          item.number,
+          resolvedRepository,
+          connectionId,
+          localGitOptions,
+          canonical
+        )
+      ])
 
+      const { viewedStates, participants, commits, commitCount } = context
       const headSha = metadata.headSha ?? item.headSha
       const [mentionParticipants, { checks, summary }] = await Promise.all([
         withWorkItemDetailsPermit(() =>
@@ -282,6 +282,7 @@ export async function getWorkItemDetails(
         baseSha: metadata.baseSha,
         pullRequestId: viewedStates?.pullRequestId,
         checks,
+        ...(commits !== undefined ? { commits, commitCount } : {}),
         files: files === null ? undefined : mergePRFileViewedStates(files, viewedStates),
         filesUnavailable: files === null,
         participants: mentionParticipants,

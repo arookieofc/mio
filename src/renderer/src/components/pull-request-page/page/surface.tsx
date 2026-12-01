@@ -299,7 +299,7 @@ function PullRequestPageItem({
         onMutated={invalidateCurrentDetailsCache}
       />
 
-      {(canUseDetailsRepoContext || projectOrigin) && (
+      {workItem.type === 'issue' && (canUseDetailsRepoContext || projectOrigin) && (
         <GHEditSection
           item={displayWorkItem ?? workItem}
           repoPath={repoPath}

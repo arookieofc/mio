@@ -4,8 +4,10 @@ const COMMENT_FIELDS = `
   body bodyHTML createdAt url viewerDidAuthor
   reactionGroups { content viewerHasReacted reactors { totalCount } }
 `
+const THREAD_METADATA_FIELDS =
+  'id isResolved isOutdated line startLine originalLine originalStartLine diffSide'
 const THREAD_FIELDS = `
-  id isResolved line startLine originalLine originalStartLine diffSide
+  ${THREAD_METADATA_FIELDS}
   rootHunk: comments(first: 1) { nodes { diffHunk } }
   comments(first: 100) { ${PAGE_INFO} nodes { ${COMMENT_FIELDS} path } }
 `
@@ -33,7 +35,7 @@ export const REVIEW_THREADS_QUERY = reviewConversationQuery()
 export const REVIEW_THREAD_REPLIES_QUERY = `
 query($threadId: ID!, $cursor: String!) {
   node(id: $threadId) { ... on PullRequestReviewThread {
-    id isResolved line startLine originalLine originalStartLine diffSide
+    ${THREAD_METADATA_FIELDS}
     comments(first: 100, after: $cursor) { ${PAGE_INFO} nodes { ${COMMENT_FIELDS} path } }
   } }
 }`

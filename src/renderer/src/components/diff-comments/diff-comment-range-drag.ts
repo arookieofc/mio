@@ -1,8 +1,4 @@
 import type { editor as monacoEditor } from 'monaco-editor'
-// Why: a value import of 'monaco-editor' here would evaluate Monaco ahead of its NLS pack
-// (see monaco-nls-import-order.test.ts); these two modules carry no localized labels.
-import { Range } from 'monaco-editor/esm/vs/editor/common/core/range.js'
-import { MouseTargetType } from 'monaco-editor/esm/vs/editor/common/standalone/standaloneEnums.js'
 import { getDragAutoScrollStepPx, REFERENCE_FRAME_MS } from './diff-comment-drag-auto-scroll'
 import {
   areLineRangesEqual,
@@ -14,16 +10,9 @@ import { addAppKeyListener, removeAppKeyListener } from '@/lib/keyboard/app-keyb
 
 // Capture pointerdown before Monaco’s bubble handler on the same view node so gutter selection cannot compete with the drag.
 
-export type DiffCommentRangeDragEditor = Pick<
+type DiffCommentRangeDragEditor = Pick<
   monacoEditor.ICodeEditor,
-  | 'createDecorationsCollection'
-  | 'getLayoutInfo'
-  | 'getModel'
-  | 'getScrollHeight'
-  | 'getScrollTop'
-  | 'getTargetAtClientPoint'
-  | 'onDidDispose'
-  | 'setScrollTop'
+  'getLayoutInfo' | 'getScrollHeight' | 'getScrollTop' | 'onDidDispose' | 'setScrollTop'
 >
 
 type RangeDragArgs = {
@@ -32,6 +21,8 @@ type RangeDragArgs = {
   commentableLineSet: ReadonlySet<number> | null
   /** Resolves the line a press lands on, or null when the press isn't ours to take. */
   resolvePressLine: (event: PointerEvent) => number | null
+  resolveFocusLine: (anchorLine: number, editorRect: DOMRect, clientY: number) => number | null
+  paintRange: (range: DiffCommentLineRange | null) => void
   /** Fired on press, on every line the focus moves to, and on release. */
   onDragChange?: (state: { dragging: boolean; focusLine: number | null }) => void
   onCommit: (range: DiffCommentLineRange) => void
@@ -45,34 +36,16 @@ export type DiffCommentRangeDragHandle = {
   isDragging: () => boolean
 }
 
-// Claim line numbers only: decoration presses toggle folds. The external add button resolves separately.
-const GUTTER_PRESS_TARGET_TYPES: ReadonlySet<monacoEditor.MouseTargetType> = new Set([
-  MouseTargetType.GUTTER_LINE_NUMBERS
-])
-
-// Far enough into the text column to clear the gutter, close enough to stay on every line.
-const CONTENT_PROBE_INSET_PX = 4
-
-export function getGutterPressLine(
-  editor: Pick<DiffCommentRangeDragEditor, 'getTargetAtClientPoint'>,
-  event: PointerEvent
-): number | null {
-  const target = editor.getTargetAtClientPoint(event.clientX, event.clientY)
-  if (!target || !GUTTER_PRESS_TARGET_TYPES.has(target.type)) {
-    return null
-  }
-  return target.position?.lineNumber ?? null
-}
-
 export function installDiffCommentRangeDrag({
   editor,
   editorDomNode,
   commentableLineSet,
   resolvePressLine,
+  resolveFocusLine,
+  paintRange,
   onDragChange,
   onCommit
 }: RangeDragArgs): DiffCommentRangeDragHandle {
-  const decorations = editor.createDecorationsCollection()
   let pendingRange: DiffCommentLineRange | null = null
   let paintedRange: DiffCommentLineRange | null = null
   let disposed = false
@@ -91,20 +64,7 @@ export function installDiffCommentRangeDrag({
       return
     }
     paintedRange = range
-    if (!range) {
-      decorations.clear()
-      return
-    }
-    decorations.set([
-      {
-        range: new Range(range.startLine, 1, range.endLine, 1),
-        options: {
-          isWholeLine: true,
-          className: 'orca-diff-comment-range-highlight',
-          marginClassName: 'orca-diff-comment-range-margin'
-        }
-      }
-    ])
+    paintRange(range)
   }
 
   // Disposal always lands on an empty band, so a teardown mid-composer can't leave one behind.
@@ -121,17 +81,6 @@ export function installDiffCommentRangeDrag({
       cancelAnimationFrame(drag.frame)
       drag.frame = null
     }
-  }
-
-  // Probe inside the text column: Monaco cannot resolve positions over the external add button.
-  const getLineAtViewportY = (editorLeft: number, clientY: number): number | null => {
-    const model = editor.getModel()
-    if (!model) {
-      return null
-    }
-    const probeX = editorLeft + editor.getLayoutInfo().contentLeft + CONTENT_PROBE_INSET_PX
-    const line = editor.getTargetAtClientPoint(probeX, clientY)?.position?.lineNumber
-    return line == null ? null : Math.max(1, Math.min(model.getLineCount(), line))
   }
 
   const autoScroll = (rect: DOMRect, clientY: number, frameDeltaMs: number): boolean => {
@@ -155,9 +104,9 @@ export function installDiffCommentRangeDrag({
   }
 
   // Clamp offscreen coordinates to the viewport edge so dragging beyond it keeps extending the range.
-  const resolveFocusLine = (active: NonNullable<typeof drag>, rect: DOMRect): void => {
+  const updateFocusLine = (active: NonNullable<typeof drag>, rect: DOMRect): void => {
     const clampedY = Math.max(rect.top + 1, Math.min(rect.bottom - 1, active.clientY))
-    const probed = getLineAtViewportY(rect.left, clampedY)
+    const probed = resolveFocusLine(active.anchorLine, rect, clampedY)
     if (probed !== null) {
       const nextFocus = clampFocusLineToCommentable(active.anchorLine, probed, commentableLineSet)
       if (nextFocus !== active.focusLine) {
@@ -178,7 +127,7 @@ export function installDiffCommentRangeDrag({
     drag.lastFrameMs = timestampMs
     const rect = editorDomNode.getBoundingClientRect()
     const scrolling = autoScroll(rect, drag.clientY, frameDeltaMs)
-    resolveFocusLine(drag, rect)
+    updateFocusLine(drag, rect)
     repaint()
     // Continue frames only while edge scrolling; a stationary interior pointer needs no work.
     if (scrolling) {
@@ -212,7 +161,7 @@ export function installDiffCommentRangeDrag({
     // Resolve pointerup before committing: it may precede the frame or contain unseen coordinates. Do not scroll after release.
     drag.clientY = event.clientY
     cancelFrame()
-    resolveFocusLine(drag, editorDomNode.getBoundingClientRect())
+    updateFocusLine(drag, editorDomNode.getBoundingClientRect())
     const range = orderLineRange(drag.anchorLine, drag.focusLine)
     endDrag()
     onCommit(range)
@@ -313,8 +262,6 @@ export function installDiffCommentRangeDrag({
       editorDomNode.removeEventListener('pointerdown', handlePointerDown, true)
       editorDomNode.removeEventListener('mousedown', handleMouseDown, true)
       editorDisposeListener.dispose()
-      decorations.clear()
-      paintedRange = null
     },
     setPendingRange: (range) => {
       if (areLineRangesEqual(range, pendingRange)) {

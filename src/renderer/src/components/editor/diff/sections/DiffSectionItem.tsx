@@ -19,10 +19,16 @@ import { useDiffSectionLayoutMetrics } from './useDiffSectionLayoutMetrics'
 import { getLiveDiffSectionRenderLimit } from './diff-section-live-render-limit'
 import { useDiffSectionFallbackCleanup } from './useDiffSectionFallbackCleanup'
 import { submitDiffSectionComment } from './diff-section-comment-submit'
-import type { DiffSectionItemProps } from './diff-section-item-props'
+import type { DiffSectionItemProps, DiffSectionLineComment } from './diff-section-item-props'
 import { useDiffSectionModelLifecycle } from './use-diff-section-model-lifecycle'
 import { hasLayoutBox } from '@/lib/list-interaction/virtualized-hidden-row-measurement'
 import { DiffSectionSaveConflictBar } from './DiffSectionSaveConflictBar'
+import type { DecoratedDiffComment } from '../../../diff-comments/decorated-diff-comment'
+import type { DiffCommentReviewAction } from '../../../diff-comments/diff-comment-draft-zone'
+import type { DiffCommentSubmission } from '../../../diff-comments/diff-comment-view-zone-entry'
+import { OriginalDiffSectionComments } from './OriginalDiffSectionComments'
+
+const NO_INLINE_COMMENTS: readonly DecoratedDiffComment[] = []
 
 export function DiffSectionItem({
   section,
@@ -43,10 +49,13 @@ export function DiffSectionItem({
   renderHeaderTrailingContent,
   imageUploadAddress,
   onAddLineComment,
+  onStageLineComment,
+  hasPendingReview,
   addLineCommentLabel,
   addLineCommentPlaceholder,
   inlineComments,
   getCommentableLineNumbers,
+  getCommentableOriginalLineNumbers,
   setSectionHeights,
   setSections,
   modifiedEditorsRef,
@@ -77,7 +86,7 @@ export function DiffSectionItem({
     [section.contentGeneration, section.key, worktreeId]
   )
 
-  const [modifiedEditor, setModifiedEditor] = useState<monacoEditor.ICodeEditor | null>(null)
+  const [mountedDiff, setMountedDiff] = useState<monacoEditor.IStandaloneDiffEditor | null>(null)
   const diffEditorRef = useRef<monacoEditor.IStandaloneDiffEditor | null>(null)
   const lineNumberOptionsSubRef = useRef<{ dispose: () => void } | null>(null)
   const hasLineCommentAction = Boolean(worktreeId || onAddLineComment)
@@ -92,6 +101,16 @@ export function DiffSectionItem({
       section,
       sectionHeight
     })
+  const originalCommentableLineNumbers = onAddLineComment
+    ? getCommentableOriginalLineNumbers?.(section)
+    : undefined
+  const originalComments = useMemo(
+    () =>
+      inlineComments?.filter(
+        (comment) => comment.filePath === section.path && comment.side === 'original'
+      ) ?? NO_INLINE_COMMENTS,
+    [inlineComments, section.path]
+  )
 
   // Forward only this section’s scroll target to avoid waking unrelated decorators.
   const pendingScrollForThisSection = useMemo(() => {
@@ -102,15 +121,7 @@ export function DiffSectionItem({
   }, [scrollToDiffCommentId, diffComments])
 
   const handleCreateComment = useCallback(
-    async ({
-      lineNumber,
-      startLine,
-      body
-    }: {
-      lineNumber: number
-      startLine?: number
-      body: string
-    }): Promise<boolean> => {
+    async ({ lineNumber, startLine, body }: DiffCommentSubmission): Promise<boolean> => {
       return submitDiffSectionComment({
         owner: commentOwner,
         addDiffComment,
@@ -124,19 +135,30 @@ export function DiffSectionItem({
     [commentOwner, addDiffComment, onAddLineComment, section, worktreeId]
   )
 
+  const reviewActionForSide = (
+    side: DiffSectionLineComment['side']
+  ): DiffCommentReviewAction | undefined =>
+    onAddLineComment && onStageLineComment
+      ? {
+          hasPendingReview,
+          onStage: (args) => onStageLineComment(section, { ...args, side })
+        }
+      : undefined
+
   useDiffCommentDecorator({
     imageUploadAddress,
     captureCreateComment: !onAddLineComment,
     commentOwner,
-    editor: hasLineCommentAction ? modifiedEditor : null,
+    editor: hasLineCommentAction ? (mountedDiff?.getModifiedEditor() ?? null) : null,
     monacoModelIdentity: `${modelPathBase}:modified`,
     filePath: section.path,
     worktreeId: worktreeId ?? '',
-    comments: inlineComments ?? (worktreeId ? diffComments : []),
+    comments: inlineComments ?? diffComments,
     commentableLineNumbers: getCommentableLineNumbers?.(section),
     addButtonLabel: addLineCommentLabel,
     addNoteShortcutEnabled: hasLineCommentAction,
     onCreateComment: handleCreateComment,
+    reviewAction: reviewActionForSide('RIGHT'),
     draftPlaceholder: addLineCommentPlaceholder,
     draftSubmitLabel: addLineCommentLabel,
     canOpenDraft: !isLargeDiffLimited && (commentOwner !== null || Boolean(onAddLineComment)),
@@ -178,6 +200,7 @@ export function DiffSectionItem({
     lineNumberOptionsSubRef.current?.dispose()
     lineNumberOptionsSubRef.current = applyDiffEditorLineNumberOptions(editor, sideBySide)
     const modified = editor.getModifiedEditor()
+    const original = editor.getOriginalEditor()
 
     // Wait for Monaco’s hidden-region layout; earlier full-file measurements make virtualized rows jump on remount.
     let diffLayoutReady = false
@@ -218,7 +241,7 @@ export function DiffSectionItem({
       markDiffLayoutReady()
     }
 
-    setModifiedEditor(modified)
+    setMountedDiff(editor)
     // Monaco disposes inner editors on unmount; clear state so decorators and drafts cannot retain a disposed instance.
     modified.onDidDispose(() => {
       contentSizeSub.dispose()
@@ -233,7 +256,7 @@ export function DiffSectionItem({
       if (modifiedEditorsRef.current.get(index) === modified) {
         modifiedEditorsRef.current.delete(index)
       }
-      setModifiedEditor(null)
+      setMountedDiff(null)
     })
 
     if (!isEditable) {
@@ -241,7 +264,6 @@ export function DiffSectionItem({
     }
 
     modifiedEditorsRef.current.set(index, modified)
-    const original = editor.getOriginalEditor()
     const cleanupSaveShortcut = installEditorSaveShortcut(modified.getContainerDomNode(), () =>
       handleSectionSaveRef.current(index)
     )
@@ -293,7 +315,11 @@ export function DiffSectionItem({
   }, [index, loadSection])
 
   return (
-    <div ref={setSectionRootNode} className="border-b border-border">
+    <div
+      ref={setSectionRootNode}
+      data-hosted-diff-section={onAddLineComment ? true : undefined}
+      className="relative border-b border-border"
+    >
       <DiffSectionHeader
         path={section.path}
         dirty={section.dirty}
@@ -322,6 +348,25 @@ export function DiffSectionItem({
           onOverwrite={() => void handleSectionSaveRef.current(index, 'overwrite')}
         />
       )}
+      {mountedDiff &&
+        !isLargeDiffLimited &&
+        onAddLineComment &&
+        (!!originalCommentableLineNumbers?.length || originalComments.length > 0) && (
+          <OriginalDiffSectionComments
+            diffEditor={mountedDiff}
+            comments={originalComments}
+            worktreeId={worktreeId ?? ''}
+            monacoModelIdentity={`${modelPathBase}:original`}
+            filePath={section.path}
+            commentableLineNumbers={originalCommentableLineNumbers}
+            addButtonLabel={addLineCommentLabel}
+            onCreateComment={(args) => onAddLineComment(section, { ...args, side: 'LEFT' })}
+            reviewAction={reviewActionForSide('LEFT')}
+            imageUploadAddress={imageUploadAddress}
+            draftPlaceholder={addLineCommentPlaceholder}
+            draftSubmitLabel={addLineCommentLabel}
+          />
+        )}
       {!section.collapsed && (
         <DiffSectionBody
           section={section}

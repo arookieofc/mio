@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { useShallow } from 'zustand/react/shallow'
 import { useAppStore } from '@/store'
 import { useRepoAssignees } from '@/lib/work-items/github/useGitHubRepoMetadata'
@@ -8,7 +8,11 @@ import type { GitHubAssignableUser } from '../../../../../shared/github/pull-req
 import type { GitHubWorkItem } from '../../../../../shared/github/work-items/work-item-types'
 import { getGitHubRepoRoutingTarget } from '@/lib/work-items/github/github-source-runtime-context'
 import { resolvePullRequestRepo } from '@/components/github/github-work-item-identity'
-import { getGitHubPRReviewerRows } from '../../../../../shared/github/pull-requests/pr-reviewer-display'
+import {
+  getGitHubPRReviewerRows,
+  normalizeGitHubReviewerLogins,
+  parseGitHubReviewerInputLogins
+} from '../../../../../shared/github/pull-requests/pr-reviewer-display'
 import { mergeReviewerSuggestions } from '@/components/github/work-item-state-presentation'
 import {
   filterGitHubPRReviewerCandidates,
@@ -38,12 +42,9 @@ export function PRReviewersPanel({
   onMutated: () => void
 }): React.JSX.Element {
   const t = useTranslate()
+  const headingId = useId()
   const [open, setOpen] = useState(false)
   const [reviewerInput, setReviewerInput] = useState('')
-  const [activeReviewerCursor, setActiveReviewerCursor] = useState({
-    resetKey: '',
-    index: 0
-  })
   const [submitting, setSubmitting] = useState(false)
   const [localReviewRequests, setLocalReviewRequests] = useState<GitHubAssignableUser[]>(
     () => item.reviewRequests ?? []
@@ -58,6 +59,8 @@ export function PRReviewersPanel({
     useShallow((s) => getGitHubRepoRoutingTarget(s, item.repoId ?? null, sourceContext))
   )
   const submittingRef = useRef(false)
+  const reviewerPickerOpenRef = useRef(false)
+  const reviewerPickerTriggerRef = useRef<HTMLButtonElement | null>(null)
   const reviewerInputRef = useRef<HTMLInputElement | null>(null)
   const reviewerInputFocusFrameRef = useRef<number | null>(null)
   const reviewerPanelMountedRef = useRef(true)
@@ -70,7 +73,7 @@ export function PRReviewersPanel({
   }, [])
 
   const scheduleReviewerInputFocus = useCallback((): void => {
-    if (!reviewerPanelMountedRef.current) {
+    if (!reviewerPanelMountedRef.current || !reviewerPickerOpenRef.current) {
       return
     }
     cancelReviewerInputFocusFrame()
@@ -114,17 +117,12 @@ export function PRReviewersPanel({
       add(user)
     }
     for (const review of item.latestReviews ?? []) {
-      add({
-        login: review.login,
-        name: null,
-        avatarUrl: review.avatarUrl ?? ''
-      })
-    }
-    if (item.author) {
-      add({ login: item.author, name: null, avatarUrl: '' })
+      if (!byLogin.has(review.login.toLowerCase())) {
+        add({ login: review.login, name: null, avatarUrl: review.avatarUrl ?? '' })
+      }
     }
     return Array.from(byLogin.values())
-  }, [item.author, item.latestReviews, localReviewRequests])
+  }, [item.latestReviews, localReviewRequests])
 
   const reviewRepo = useMemo(
     () => resolvePullRequestRepo(item, projectOrigin),
@@ -143,19 +141,17 @@ export function PRReviewersPanel({
     { target: ownerTarget }
   )
   const reviewerMetadata = reviewRepo ? reviewerMetadataBySlug : reviewerMetadataByPath
-  const displayItem = { ...item, reviewRequests: localReviewRequests }
-  const reviewers = getGitHubPRReviewerRows(displayItem)
-  const authorLogin = item.author?.toLowerCase() ?? null
+  const reviewers = getGitHubPRReviewerRows({
+    reviewRequests: localReviewRequests,
+    latestReviews: item.latestReviews
+  })
+  const authorLogin = item.author?.trim().toLowerCase() ?? null
   const reviewerCandidates = useMemo(
     () =>
       mergeReviewerSuggestions(reviewerMetadata.data, reviewerSeedUsers).filter(
         (user) => user.login.toLowerCase() !== authorLogin
       ),
     [authorLogin, reviewerMetadata.data, reviewerSeedUsers]
-  )
-  const reviewerCandidatesByLogin = useMemo(
-    () => new Map(reviewerCandidates.map((user) => [user.login.toLowerCase(), user])),
-    [reviewerCandidates]
   )
   const selectedReviewerLogins = useMemo(
     () =>
@@ -164,73 +160,37 @@ export function PRReviewersPanel({
       ),
     [localReviewRequests]
   )
-  const reviewerQueryState = useMemo(
-    () => getGitHubPRReviewerQueryState(reviewerInput),
-    [reviewerInput]
-  )
-  const reviewerQuery = reviewerQueryState.query
-  const filteredReviewerCandidates = useMemo(
-    () =>
-      filterGitHubPRReviewerCandidates({
-        candidates: reviewerCandidates,
-        queryState: reviewerQueryState
-      }),
-    [reviewerCandidates, reviewerQueryState]
-  )
-  const suggestedReviewerRows = useMemo(
-    () =>
-      reviewerQuery.length === 0 && !reviewerQueryState.isTooLarge
-        ? reviewerSeedUsers
-            .filter((user) => !selectedReviewerLogins.has(user.login.toLowerCase()))
-            .filter((user) => user.login.toLowerCase() !== authorLogin)
-            .map((user) => reviewerCandidatesByLogin.get(user.login.toLowerCase()) ?? user)
-            .slice(0, 1)
-        : [],
-    [
-      authorLogin,
-      reviewerCandidatesByLogin,
-      reviewerQuery.length,
-      reviewerQueryState.isTooLarge,
-      reviewerSeedUsers,
-      selectedReviewerLogins
-    ]
-  )
-  const everyoneElseReviewerRows = useMemo(() => {
-    const suggestedLogins = new Set(suggestedReviewerRows.map((user) => user.login.toLowerCase()))
-    return filteredReviewerCandidates.filter(
-      (user) => !suggestedLogins.has(user.login.toLowerCase())
+  const filteredReviewerCandidates = useMemo(() => {
+    const queryState = getGitHubPRReviewerQueryState(reviewerInput)
+    const candidates = filterGitHubPRReviewerCandidates({
+      candidates: reviewerCandidates,
+      queryState
+    })
+    if (queryState.query || selectedReviewerLogins.size === 0) {
+      return candidates
+    }
+    return candidates.sort(
+      (a, b) =>
+        Number(selectedReviewerLogins.has(b.login.toLowerCase())) -
+        Number(selectedReviewerLogins.has(a.login.toLowerCase()))
     )
-  }, [filteredReviewerCandidates, suggestedReviewerRows])
-  const actionableReviewerRows = useMemo(
-    () => [...suggestedReviewerRows, ...everyoneElseReviewerRows],
-    [everyoneElseReviewerRows, suggestedReviewerRows]
+  }, [reviewerCandidates, reviewerInput, selectedReviewerLogins])
+  const enteredReviewerLogins = useMemo(
+    () =>
+      filteredReviewerCandidates.length === 0
+        ? normalizeGitHubReviewerLogins(
+            parseGitHubReviewerInputLogins(reviewerInput),
+            selectedReviewerLogins
+          ).filter((login) => login.toLowerCase() !== authorLogin)
+        : [],
+    [authorLogin, filteredReviewerCandidates.length, reviewerInput, selectedReviewerLogins]
   )
 
-  const reviewerCursorResetKey = `${reviewerQuery}\u0000${actionableReviewerRows.length}`
-  if (activeReviewerCursor.resetKey !== reviewerCursorResetKey) {
-    setActiveReviewerCursor({ resetKey: reviewerCursorResetKey, index: 0 })
-  }
-  const activeReviewerIndex =
-    activeReviewerCursor.resetKey === reviewerCursorResetKey ? activeReviewerCursor.index : 0
-  const setActiveReviewerIndex = useCallback(
-    (nextIndex: number | ((current: number) => number)): void => {
-      setActiveReviewerCursor((current) => {
-        const currentIndex = current.resetKey === reviewerCursorResetKey ? current.index : 0
-        return {
-          resetKey: reviewerCursorResetKey,
-          index: typeof nextIndex === 'function' ? nextIndex(currentIndex) : nextIndex
-        }
-      })
-    },
-    [reviewerCursorResetKey]
-  )
-
-  const hasReviewerMetadata =
-    item.reviewDecision !== undefined ||
-    localReviewRequests.length > 0 ||
-    item.reviewRequests !== undefined ||
-    item.latestReviews !== undefined
+  const hasReviewRequests = item.reviewRequests !== undefined
+  const hasReviewerMetadata = hasReviewRequests && item.latestReviews !== undefined
   const canRequestReview = !!repoPath || ownerTarget.kind === 'environment'
+  const canReRequestReview =
+    canRequestReview && hasReviewRequests && (item.state === 'open' || item.state === 'draft')
 
   const { handleRequestReview, handleRemoveReviewers, requestReviewer } =
     createReviewerRequestActions({
@@ -255,46 +215,45 @@ export function PRReviewersPanel({
     })
 
   const handleReviewerPickerOpenChange = (nextOpen: boolean): void => {
-    setOpen(nextOpen)
-    if (nextOpen) {
-      scheduleReviewerInputFocus()
+    if (nextOpen && submittingRef.current) {
       return
     }
-    setReviewerInput('')
+    reviewerPickerOpenRef.current = nextOpen
+    setOpen(nextOpen)
+    if (!nextOpen) {
+      cancelReviewerInputFocusFrame()
+      setReviewerInput('')
+    }
   }
 
   return (
-    <section>
-      <div className="mb-2 flex items-center justify-between text-[11px] font-semibold uppercase tracking-[0.05em] text-muted-foreground">
-        <span>{t('auto.components.PullRequestPage.00d3be6bcd', 'Reviewers')}</span>
+    <section aria-labelledby={headingId}>
+      <div className="mb-1 flex min-h-6 items-center justify-between gap-2">
+        <h2
+          id={headingId}
+          className="text-2xs font-semibold tracking-wider text-muted-foreground uppercase"
+        >
+          {t('auto.components.PullRequestPage.00d3be6bcd', 'Reviewers')}
+        </h2>
         <ReviewerPicker
           open={open}
           submitting={submitting}
           canRequestReview={canRequestReview}
+          triggerRef={reviewerPickerTriggerRef}
           reviewerInput={reviewerInput}
           reviewerInputRef={reviewerInputRef}
           reviewerMetadataLoading={reviewerMetadata.loading}
           reviewerMetadataError={reviewerMetadata.error}
-          hasReviewerMetadata={hasReviewerMetadata}
-          filteredReviewerCandidates={filteredReviewerCandidates}
-          suggestedReviewerRows={suggestedReviewerRows}
-          everyoneElseReviewerRows={everyoneElseReviewerRows}
-          actionableReviewerRows={actionableReviewerRows}
-          activeReviewerIndex={activeReviewerIndex}
+          candidates={filteredReviewerCandidates}
+          enteredReviewerLogins={enteredReviewerLogins}
           selectedReviewerLogins={selectedReviewerLogins}
           onOpenChange={handleReviewerPickerOpenChange}
           onInputChange={setReviewerInput}
-          onActiveIndexChange={setActiveReviewerIndex}
-          onEnter={() => {
-            const activeReviewer = actionableReviewerRows[activeReviewerIndex]
-            if (activeReviewer) {
-              void requestReviewer(activeReviewer)
-              return
-            }
-            void handleRequestReview()
-          }}
-          onRequestReviewer={(reviewer) => {
+          onToggleReviewer={(reviewer) => {
             void requestReviewer(reviewer)
+          }}
+          onRequestEnteredReviewers={() => {
+            void handleRequestReview(enteredReviewerLogins)
           }}
         />
       </div>
@@ -302,11 +261,16 @@ export function PRReviewersPanel({
         reviewers={reviewers}
         loading={loading}
         hasReviewerMetadata={hasReviewerMetadata}
-        selectedReviewerLogins={selectedReviewerLogins}
+        authorLogin={authorLogin}
         submitting={submitting}
         canRequestReview={canRequestReview}
+        canReRequestReview={canReRequestReview}
         onRemove={(login) => {
+          reviewerPickerTriggerRef.current?.focus()
           void handleRemoveReviewers([login])
+        }}
+        onRequestAgain={(login) => {
+          void handleRequestReview([login])
         }}
       />
     </section>

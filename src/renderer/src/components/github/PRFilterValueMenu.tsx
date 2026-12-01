@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useLayoutEffect, useRef } from 'react'
 import { ChevronRight } from 'lucide-react'
 import {
   DropdownMenuItem,
@@ -51,6 +51,7 @@ export function PRFilterValueMenu({
   parsed,
   reviewerActive,
   reviewerKind,
+  focusSection,
   onChange,
   onPick,
   onClearAll,
@@ -59,6 +60,7 @@ export function PRFilterValueMenu({
   parsed: ParsedTaskQuery
   reviewerActive: string | null
   reviewerKind: 'requested' | 'reviewed-by'
+  focusSection: SectionKey | null
   onChange: (change: PRFilterChange) => void
   onPick: (s: SectionKey) => void
   onClearAll: (() => void) | null
@@ -72,6 +74,10 @@ export function PRFilterValueMenu({
   const activeStateLabel = stateOptions.find((option) => option.id === activeState)?.label ?? null
   const activeWhoLabel = whoOptions.find((option) => option.id === activeWho)?.label ?? null
   const rows = buildSectionRows(parsed, 'prs', reviewerActive, reviewerKind, t)
+  const focusRowRef = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => {
+    focusRowRef.current?.focus({ preventScroll: true })
+  }, [focusSection])
 
   return (
     <>
@@ -173,6 +179,7 @@ export function PRFilterValueMenu({
       {rows.map((row) => (
         <DropdownMenuItem
           key={row.key}
+          ref={row.key === focusSection ? focusRowRef : undefined}
           onSelect={(event) => {
             event.preventDefault()
             onPick(row.key)

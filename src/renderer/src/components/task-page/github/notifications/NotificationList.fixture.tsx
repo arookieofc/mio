@@ -102,6 +102,20 @@ export const all = defineFixture({
   )
 })
 
+export const repositoryInbox = defineFixture({
+  width: 480,
+  render: () => (
+    <TaskPageGitHubNotificationList
+      {...listProps({
+        notifications: NOTIFICATIONS.filter(
+          ({ repository }) => repository.fullName === 'stablyai/orca'
+        ),
+        readFilter: 'all'
+      })}
+    />
+  )
+})
+
 export const loading = defineFixture({
   width: 900,
   render: () => (

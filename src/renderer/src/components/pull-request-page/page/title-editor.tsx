@@ -1,8 +1,8 @@
-import React, { useCallback, useState } from 'react'
-import { Check, LoaderCircle, Pencil, X } from 'lucide-react'
+import React, { useCallback, useRef, useState } from 'react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { LoadingSpinner } from '@/components/ui/LoadingSpinner'
 import { runPullRequestTitleUpdate } from '@/components/github/github-pull-request-title-draft-mutations'
 import { useMountedRef } from '@/hooks/useMountedRef'
 import { translate } from '@/i18n/i18n'
@@ -41,7 +41,8 @@ export function PullRequestTitleEditor({
   sourceContext,
   projectOrigin,
   prRepo,
-  onMutated
+  onMutated,
+  children
 }: {
   itemId: string
   number: number
@@ -53,6 +54,7 @@ export function PullRequestTitleEditor({
   projectOrigin?: GitHubWorkItemProjectOrigin
   prRepo: GitHubOwnerRepo | null
   onMutated: () => void
+  children: React.ReactNode
 }): React.JSX.Element {
   const t = useTranslate()
   const mountedRef = useMountedRef()
@@ -60,6 +62,8 @@ export function PullRequestTitleEditor({
   const [editing, setEditing] = useState(false)
   const [draft, setDraft] = useState(title)
   const [saving, setSaving] = useState(false)
+  const editorRef = useRef<HTMLDivElement>(null)
+  const restoreEditFocus = useRef(false)
   const trimmedDraft = draft.trim()
 
   const startEditing = useCallback(() => {
@@ -67,8 +71,19 @@ export function PullRequestTitleEditor({
     setEditing(true)
   }, [title])
 
-  const cancelEditing = useCallback(() => {
+  const finishEditing = useCallback(() => {
+    const focusedElement = document.activeElement
+    restoreEditFocus.current =
+      canEdit &&
+      (focusedElement === document.body || Boolean(editorRef.current?.contains(focusedElement)))
     setEditing(false)
+  }, [canEdit])
+
+  const setEditButtonRef = useCallback((button: HTMLButtonElement | null) => {
+    if (button && restoreEditFocus.current) {
+      restoreEditFocus.current = false
+      button.focus({ preventScroll: true })
+    }
   }, [])
 
   const save = useCallback(async () => {
@@ -80,7 +95,7 @@ export function PullRequestTitleEditor({
       return
     }
     if (trimmedDraft === title) {
-      setEditing(false)
+      finishEditing()
       return
     }
     setSaving(true)
@@ -97,13 +112,14 @@ export function PullRequestTitleEditor({
       patchWorkItem(itemId, { title: trimmedDraft }, repoId ?? undefined, { sourceContext })
       onMutated()
       if (mountedRef.current) {
-        setEditing(false)
+        finishEditing()
       }
     }
     if (mountedRef.current) {
       setSaving(false)
     }
   }, [
+    finishEditing,
     itemId,
     mountedRef,
     number,
@@ -119,70 +135,83 @@ export function PullRequestTitleEditor({
     trimmedDraft
   ])
 
-  if (editing) {
-    return (
-      <span className="flex items-center gap-1.5">
-        <Input
-          autoFocus
-          value={draft}
-          onChange={(event) => setDraft(event.target.value)}
+  return (
+    <div className="flex min-w-0 flex-wrap items-start gap-x-3 gap-y-2">
+      <h1
+        className={
+          editing
+            ? 'sr-only'
+            : 'min-w-0 flex-[1_1_16rem] wrap-anywhere text-2xl leading-tight font-semibold text-foreground @2xl/pr-header:text-3xl'
+        }
+      >
+        {title}{' '}
+        <span className="font-normal whitespace-nowrap text-muted-foreground">#{number}</span>
+      </h1>
+      {editing ? (
+        <div
+          ref={editorRef}
+          className="flex min-w-0 flex-[1_1_24rem] flex-wrap items-center gap-1.5"
+          aria-busy={saving}
           onKeyDown={(event) => {
-            if (event.key === 'Enter') {
+            if (event.key === 'Escape' && !saving) {
               event.preventDefault()
-              void save()
-            } else if (event.key === 'Escape') {
-              event.preventDefault()
-              cancelEditing()
+              event.stopPropagation()
+              finishEditing()
             }
           }}
-          disabled={saving}
-          aria-label={t('auto.components.PullRequestPage.editTitle', 'Edit title')}
-          variant="name"
-          className="flex-1"
-        />
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon-sm"
-          onClick={() => void save()}
-          disabled={saving || trimmedDraft.length === 0}
-          aria-label={t('auto.components.right.sidebar.ChecksPanel.2ab7fd4b6d', 'Save')}
         >
-          {saving ? (
-            <LoaderCircle className="size-4 animate-spin" />
-          ) : (
-            <Check className="size-4 text-emerald-500" />
-          )}
-        </Button>
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon-sm"
-          onClick={cancelEditing}
-          disabled={saving}
-          aria-label={t('auto.components.right.sidebar.ChecksPanel.058039787c', 'Cancel')}
-        >
-          <X className="size-4" />
-        </Button>
-      </span>
-    )
-  }
-
-  return (
-    <span className="inline">
-      <span className="break-words">{title}</span>
-      {canEdit ? (
-        <Button
-          type="button"
-          variant="ghost-muted"
-          size="icon-sm"
-          onClick={startEditing}
-          aria-label={t('auto.components.PullRequestPage.editTitle', 'Edit title')}
-          className="ml-1 align-middle"
-        >
-          <Pencil className="size-3.5" />
-        </Button>
+          <Input
+            autoFocus
+            value={draft}
+            onChange={(event) => setDraft(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key === 'Enter') {
+                event.preventDefault()
+                void save()
+              }
+            }}
+            disabled={saving}
+            aria-label={t('auto.components.PullRequestPage.editTitle', 'Edit title')}
+            variant="name"
+            className="flex-[1_1_12rem]"
+          />
+          <div className="flex max-w-full flex-wrap items-center gap-1.5">
+            <Button
+              type="button"
+              size="toolbar"
+              onClick={() => void save()}
+              disabled={saving || trimmedDraft.length === 0}
+            >
+              {t('auto.components.right.sidebar.ChecksPanel.2ab7fd4b6d', 'Save')}
+              {saving ? <LoadingSpinner className="size-3.5" /> : null}
+            </Button>
+            <Button
+              type="button"
+              variant="ghost"
+              size="toolbar"
+              onClick={finishEditing}
+              disabled={saving}
+            >
+              {t('auto.components.right.sidebar.ChecksPanel.058039787c', 'Cancel')}
+            </Button>
+          </div>
+        </div>
       ) : null}
-    </span>
+      <div className="flex min-w-0 max-w-full flex-wrap items-center gap-1 pt-0.5 @2xl/pr-header:pt-1">
+        {!editing && canEdit ? (
+          <Button
+            ref={setEditButtonRef}
+            type="button"
+            variant="outline"
+            size="toolbar"
+            onClick={startEditing}
+            aria-label={t('auto.components.PullRequestPage.editTitle', 'Edit title')}
+          >
+            {t('menu.edit', 'Edit')}
+          </Button>
+        ) : null}
+        {children}
+      </div>
+    </div>
   )
 }

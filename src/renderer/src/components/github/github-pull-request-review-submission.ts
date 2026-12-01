@@ -1,15 +1,18 @@
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
-import { assertRuntimeEnvironmentCapability } from '@/runtime/rpc/compatibility/runtime-capability-proof'
+import { runtimeEnvironmentCapabilityProof } from '@/runtime/rpc/compatibility/runtime-capability-proof'
 import {
-  GITHUB_SUBMIT_PR_REVIEW_RUNTIME_CAPABILITY,
-  GITHUB_SUBMIT_PR_REVIEW_UPDATE_REQUIRED_MESSAGE
+  GITHUB_SUBMIT_PR_REVIEW_UPDATE_REQUIRED_MESSAGE,
+  getGitHubSubmitPRReviewRuntimeCapability
 } from '../../../../shared/source-control/runtime/source-control-runtime-capabilities'
 import {
   getGitHubRuntimeRepoId,
   getGitHubSourceRuntimeHost
 } from '@/lib/work-items/github/github-source-runtime-context'
 import { notifyWorkItemDetailsMutation } from '@/components/github/github-work-item-comment-mutations'
-import type { GitHubPRReviewEvent } from '../../../../shared/github/pull-requests/pull-request-types'
+import type {
+  GitHubPRReviewDraftComment,
+  GitHubPRReviewEvent
+} from '../../../../shared/github/pull-requests/pull-request-types'
 import type { TaskSourceContext } from '../../../../shared/work-items/task-source-context'
 import type { GitHubRepositoryIdentity as GitHubOwnerRepo } from '../../../../shared/github/repositories/repository-identity'
 
@@ -21,34 +24,41 @@ export async function submitPRReviewForRepo(args: {
   prRepo?: GitHubOwnerRepo | null
   event: GitHubPRReviewEvent
   body: string
+  commitId?: string
+  comments?: GitHubPRReviewDraftComment[]
 }): Promise<Awaited<ReturnType<typeof window.api.gh.submitPRReview>>> {
-  const runtimeHost = getGitHubSourceRuntimeHost(args.sourceContext)
+  const { repoId, repoPath, sourceContext, ...review } = args
+  const runtimeHost = getGitHubSourceRuntimeHost(sourceContext)
   if (runtimeHost) {
-    await assertRuntimeEnvironmentCapability(
+    const proof = await runtimeEnvironmentCapabilityProof(
       runtimeHost.environmentId,
-      GITHUB_SUBMIT_PR_REVIEW_RUNTIME_CAPABILITY,
-      GITHUB_SUBMIT_PR_REVIEW_UPDATE_REQUIRED_MESSAGE
+      getGitHubSubmitPRReviewRuntimeCapability(review)
     )
+    if (!proof.supported || !proof.runtimeId) {
+      throw new Error(GITHUB_SUBMIT_PR_REVIEW_UPDATE_REQUIRED_MESSAGE)
+    }
     const result = await callRuntimeRpc<Awaited<ReturnType<typeof window.api.gh.submitPRReview>>>(
       { kind: 'environment', environmentId: runtimeHost.environmentId },
       'github.submitPRReview',
       {
-        repo: getGitHubRuntimeRepoId(args.sourceContext, args.repoId),
-        prNumber: args.prNumber,
-        prRepo: args.prRepo ?? null,
-        event: args.event,
-        body: args.body
+        ...review,
+        repo: getGitHubRuntimeRepoId(sourceContext, repoId),
+        prRepo: review.prRepo ?? null
       },
-      { timeoutMs: 30_000 }
+      {
+        timeoutMs: 30_000,
+        expectedEnvironmentPairingRevision: proof.pairingRevision,
+        expectedEnvironmentRuntimeId: proof.runtimeId
+      }
     )
     if (result.ok) {
       notifyWorkItemDetailsMutation(
         {
-          repoPath: args.repoPath,
-          repoId: args.repoId,
-          sourceContext: args.sourceContext,
+          repoPath,
+          repoId,
+          sourceContext,
           type: 'pr',
-          number: args.prNumber
+          number: review.prNumber
         },
         { local: false }
       )
@@ -56,12 +66,10 @@ export async function submitPRReviewForRepo(args: {
     return result
   }
   return window.api.gh.submitPRReview({
-    repoPath: args.repoPath,
-    repoId: args.repoId,
-    sourceContext: args.sourceContext,
-    prNumber: args.prNumber,
-    prRepo: args.prRepo ?? null,
-    event: args.event,
-    body: args.body
+    ...review,
+    repoPath,
+    repoId,
+    sourceContext,
+    prRepo: review.prRepo ?? null
   })
 }

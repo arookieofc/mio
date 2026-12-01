@@ -1,4 +1,5 @@
 import { callGitHubTargetOperation } from '@/lib/work-items/github/github-work-item-target-request'
+import { addWebPRReviewComment } from '@/runtime/repository-github/github-pr-review-comment-client'
 import { requireActiveEnvironment } from '../../runtime/client/web-runtime-session'
 import { requireGitHubWorkItemTargetDetails } from '../../../../../shared/github/work-items/work-item-target'
 import { shouldAcceptMergedFallbackPR } from '../../../../../shared/github/pull-requests/refresh/pr-branch-fallback-rule'
@@ -7,13 +8,13 @@ import {
   GITHUB_MARK_PR_DRAFT_RUNTIME_CAPABILITY,
   GITHUB_MARK_PR_DRAFT_UPDATE_REQUIRED_MESSAGE,
   GITHUB_MARK_PR_READY_RUNTIME_CAPABILITY,
-  GITHUB_MARK_PR_READY_UPDATE_REQUIRED_MESSAGE,
-  GITHUB_SUBMIT_PR_REVIEW_RUNTIME_CAPABILITY,
-  GITHUB_SUBMIT_PR_REVIEW_UPDATE_REQUIRED_MESSAGE
+  GITHUB_MARK_PR_READY_UPDATE_REQUIRED_MESSAGE
 } from '../../../../../shared/source-control/runtime/source-control-runtime-capabilities'
 import { translate } from '@/i18n/i18n'
 import { GITHUB_WEB_RPC_METHODS, type WebGitHubRuntimeMethod } from './web-github-routes'
 import { createGitHubNotificationsApi } from './web-github-notifications-api'
+import { readWebGitHubPRCommitFiles } from './web-github-pr-commit-files'
+import { submitWebGitHubPRReview } from './web-github-pr-review-submission'
 
 import { mapRepoPathArg } from '@/runtime/source-control/forge/runtime-repo-selector-params'
 import { callRuntimeResult, getRemoteRuntimeStatus } from '../../runtime/client/web-runtime-calls'
@@ -82,6 +83,7 @@ export function createGitHubApi(): WebGitHubApi {
         : details
     },
     notifyWorkItemMutated: () => Promise.resolve(false),
+    prCommitFiles: readWebGitHubPRCommitFiles,
     prFileContents: (args) =>
       route<WebGitHubResult<'prFileContents'>>(GITHUB_WEB_RPC_METHODS.prFileContents, args),
     listIssues: (args) =>
@@ -141,13 +143,7 @@ export function createGitHubApi(): WebGitHubApi {
       }
       return route<WebGitHubResult<'markPRDraft'>>(GITHUB_WEB_RPC_METHODS.markPRDraft, args)
     },
-    submitPRReview: async (args) => {
-      const status = await getRemoteRuntimeStatus().catch(() => null)
-      if (!status?.capabilities?.includes(GITHUB_SUBMIT_PR_REVIEW_RUNTIME_CAPABILITY)) {
-        return { ok: false, error: GITHUB_SUBMIT_PR_REVIEW_UPDATE_REQUIRED_MESSAGE }
-      }
-      return route<WebGitHubResult<'submitPRReview'>>(GITHUB_WEB_RPC_METHODS.submitPRReview, args)
-    },
+    submitPRReview: submitWebGitHubPRReview,
     setPRAutoMerge: (args) =>
       route<WebGitHubResult<'setPRAutoMerge'>>(GITHUB_WEB_RPC_METHODS.setPRAutoMerge, args),
     updatePRState: (args) =>
@@ -171,8 +167,7 @@ export function createGitHubApi(): WebGitHubApi {
         GITHUB_WEB_RPC_METHODS.addPRReviewCommentReply,
         args
       ),
-    addPRReviewComment: (args) =>
-      route<WebGitHubResult<'addPRReviewComment'>>(GITHUB_WEB_RPC_METHODS.addPRReviewComment, args),
+    addPRReviewComment: addWebPRReviewComment,
     listLabels: ({ ownerRepo, expectedGhAccount, ...args }) =>
       callGitHubTargetOperation<WebGitHubResult<'listLabels'>>({
         target: { kind: 'environment', environmentId: requireActiveEnvironment().id },

@@ -18,8 +18,10 @@ import type {
 } from '../../../github/pull-requests/refresh/pull-request-refresh-types'
 import type { GitHubRepositoryIdentity as GitHubOwnerRepo } from '../../../github/repositories/repository-identity'
 import type {
+  GitHubPRCommitFiles,
   GitHubPRFile,
   GitHubPRFileContents,
+  GitHubPRReviewDraftComment,
   GitHubPRReviewEvent,
   GitHubViewer,
   PRInfo
@@ -65,6 +67,13 @@ export type GithubPullRequestApi = {
     generation: number
   }) => Promise<boolean>
   onPRRefreshEvent: (callback: (event: GitHubPRRefreshEvent) => void) => () => void
+  prCommitFiles: (
+    args: GitHubRepoSelectorArgs & {
+      prNumber: number
+      prRepo: GitHubOwnerRepo & { host: string }
+      commitOid: string
+    }
+  ) => Promise<GitHubPRCommitFiles>
   prFileContents: (
     args: GitHubRepoSelectorArgs & {
       prNumber: number
@@ -193,6 +202,8 @@ export type GithubPullRequestApi = {
       event: GitHubPRReviewEvent
       body?: string
       prRepo?: GitHubOwnerRepo | null
+      commitId?: string
+      comments?: GitHubPRReviewDraftComment[]
     }
   ) => Promise<{ ok: true } | { ok: false; error: string }>
   requestPRReviewers: (
