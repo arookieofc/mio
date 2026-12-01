@@ -1,0 +1,44 @@
+name: Mio CI
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mio-pr-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  changed:
+    name: Changed checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      ORCA_CODE_QUALITY_BASE: ${{ github.event.pull_request.base.sha }}
+      ORCA_BACKGROUND_LAUNCH: '1'
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+
+      - uses: ./.github/actions/install-node-dependencies
+        with:
+          native-runtime: node
+          node-version: '24'
+
+      - name: Select dependencies for changed paths
+        id: scope
+        shell: bash
+        run: |
+          git diff --name-only --no-renames "$ORCA_CODE_QUALITY_BASE" HEAD |
+            node config/scripts/workflow/source-routing/pr-code-change-scope.mjs >> "$GITHUB_OUTPUT"
+
+      - uses: ./.github/actions/install-mobile-dependencies
+        if: steps.scope.outputs.mobile_dependencies == 'true'
+
+      - name: Check changes against the PR base
+        run: pnpm check:changed
