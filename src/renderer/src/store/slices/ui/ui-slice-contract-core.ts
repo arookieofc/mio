@@ -145,7 +145,6 @@ export type UiViewHistory =
   | 'workbench'
   | 'mobile'
   | 'rooms'
-  | 'node-relay'
 
 export type DiffNotesSendMenuOpenRequest = {
   worktreeId: string
@@ -200,7 +199,6 @@ export type UISliceCore = {
   previousViewBeforeArtifacts: Exclude<UiViewHistory, 'artifacts'>
   previousViewBeforeWorkbench: Exclude<UiViewHistory, 'workbench'>
   previousViewBeforeRooms: Exclude<UiViewHistory, 'rooms'>
-  previousViewBeforeNodeRelay: Exclude<UiViewHistory, 'node-relay'>
   setActiveView: (view: UISliceCore['activeView']) => void
   taskPageData: TaskPageData
   taskResumeState: TaskResumeState | undefined
@@ -260,8 +258,6 @@ export type UISliceCore = {
   closeWorkbenchPage: () => void
   openRoomsPage: () => void
   closeRoomsPage: () => void
-  openNodeRelayPage: () => void
-  closeNodeRelayPage: () => void
   openMobilePage: () => void
   closeMobilePage: () => void
   openPluginsPage: () => void

@@ -321,6 +321,7 @@ import {
   ScreencastUnsubscribe
 } from './browser/browser-screencast-params'
 import { BrowserOpenUrlParams, BrowserTabCreateParams } from './browser/browser-tab-create-params'
+import { CliWslInstall } from './cli-params'
 import {
   ClientEventsSubscribeParams,
   ClientEventsUnsubscribeParams
@@ -668,21 +669,6 @@ import {
   McpServersList
 } from './mcp-servers-params'
 import { NativeChatSession, NativeChatUnsubscribe } from './native-chat/native-chat-params'
-import {
-  NodeRelayChainIdParams,
-  NodeRelayDeleteTemplateParams,
-  NodeRelayGetStateParams,
-  NodeRelayLocalVerifyCompleteParams,
-  NodeRelayLocalVerifyPollParams,
-  NodeRelayManualHandoffParams,
-  NodeRelaySaveTemplateParams,
-  NodeRelayStartChainParams,
-  NodeRelayUpdateConfigParams,
-  NodeRelayWorkerAckParams,
-  NodeRelayWorkerHeartbeatParams,
-  NodeRelayWorkerNackParams,
-  NodeRelayWorkerPullParams
-} from './node-relay-params'
 import {
   NotificationGetMissedSinceParams,
   NotificationPushCoverageParams,
@@ -1560,6 +1546,12 @@ export const RPC_PARAMS_BY_METHOD = {
   'browser.upload': Upload,
   'browser.viewport': Viewport,
   'browser.wait': Wait,
+  'cli.getInstallStatus': null,
+  'cli.getWslInstallStatus': CliWslInstall,
+  'cli.install': null,
+  'cli.installWsl': CliWslInstall,
+  'cli.remove': null,
+  'cli.removeWsl': CliWslInstall,
   'clipboard.abortImageUpload': AbortImageUpload,
   'clipboard.appendImageUploadChunk': AppendImageUploadChunk,
   'clipboard.commitImageUpload': CommitImageUpload,
@@ -1975,21 +1967,6 @@ export const RPC_PARAMS_BY_METHOD = {
   'nativeChat.unsubscribe': NativeChatUnsubscribe,
   'network.browserTunnel': BrowserNetworkTunnelAttachParams,
   'network.portForward': NetworkPortForwardAttachParams,
-  'nodeRelay.cancelChain': NodeRelayChainIdParams,
-  'nodeRelay.deleteChain': NodeRelayChainIdParams,
-  'nodeRelay.deleteTemplate': NodeRelayDeleteTemplateParams,
-  'nodeRelay.getState': NodeRelayGetStateParams,
-  'nodeRelay.localVerifyComplete': NodeRelayLocalVerifyCompleteParams,
-  'nodeRelay.localVerifyPoll': NodeRelayLocalVerifyPollParams,
-  'nodeRelay.manualHandoff': NodeRelayManualHandoffParams,
-  'nodeRelay.retryStage': NodeRelayChainIdParams,
-  'nodeRelay.saveTemplate': NodeRelaySaveTemplateParams,
-  'nodeRelay.startChain': NodeRelayStartChainParams,
-  'nodeRelay.updateConfig': NodeRelayUpdateConfigParams,
-  'nodeRelay.workerAck': NodeRelayWorkerAckParams,
-  'nodeRelay.workerHeartbeat': NodeRelayWorkerHeartbeatParams,
-  'nodeRelay.workerNack': NodeRelayWorkerNackParams,
-  'nodeRelay.workerPull': NodeRelayWorkerPullParams,
   'notifications.getMissedSince': NotificationGetMissedSinceParams,
   'notifications.pushCoverage': NotificationPushCoverageParams,
   'notifications.registerPush': NotificationRegisterPushParams,

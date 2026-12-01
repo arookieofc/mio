@@ -137,4 +137,3 @@ export type TopLevelView =
   | 'workbench'
   | 'mobile'
   | 'rooms'
-  | 'node-relay'
