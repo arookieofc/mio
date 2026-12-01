@@ -440,6 +440,7 @@ import { UploadGitHubAttachment } from './github/github-attachment-params'
 import { CreateIssue, Issue, IssueComment, UpdateIssue } from './github/github-issue-params'
 import {
   GetPipelineConfig,
+  ReadPipelineAgentResult,
   RunPipelineCheckGate,
   RunPipelineCiWatch,
   RunPipelineMerge,
@@ -2054,6 +2055,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'pairing.getEndpoints': PairingGetEndpointsParamsSchema,
   'pairing.provisionRelay': PairingProvisionRelayParamsSchema,
   'pairing.registerDeviceKey': RegisterDeviceKeyParamsSchema,
+  'pipeline.agent.result': ReadPipelineAgentResult,
   'pipeline.ci.watch': RunPipelineCiWatch,
   'pipeline.config.get': GetPipelineConfig,
   'pipeline.gate.checkChanged': RunPipelineCheckGate,

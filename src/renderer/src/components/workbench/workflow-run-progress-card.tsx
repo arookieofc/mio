@@ -3,7 +3,8 @@ import { Check, ChevronDown, ChevronUp, FolderOpen, RotateCcw, Square, X } from 
 import { cn } from '@/lib/class-names'
 import { installWindowVisibilityInterval } from '@/lib/window-activity/window-visibility-interval'
 import { useTranslate } from '@/i18n/use-translate'
-import type { NodeRunLog, WorkflowRunRecord } from './use-workflow-runner'
+import type { NodeRunLog, WorkflowRunRecord, WorkflowRunStore } from './workflow-run-store'
+import { WorkflowReturnSummary } from './workflow-return-summary'
 
 function formatClock(ms: number): string {
   const totalSec = Math.max(0, Math.floor(ms / 1000))
@@ -60,12 +61,14 @@ function WaypointNodeDot({ node }: { node: NodeRunLog }): React.JSX.Element {
 
 export function WorkflowRunProgressCard({
   activeRun,
+  runStore,
   onStop,
   onRetry,
   onOpenWorktree,
   onClose
 }: {
   activeRun: WorkflowRunRecord
+  runStore: WorkflowRunStore
   onStop: () => void
   onRetry: () => void
   onOpenWorktree?: () => void
@@ -84,7 +87,9 @@ export function WorkflowRunProgressCard({
   }, [activeRun.running])
 
   const totalSteps = activeRun.nodes.length
-  const completedCount = activeRun.nodes.filter((n) => n.status === 'pass').length
+  const completedCount = activeRun.nodes.filter(
+    (n) => n.status === 'pass' || n.status === 'skipped'
+  ).length
   const activeIdx = activeRun.nodes.findIndex(
     (n) => n.status === 'active' || n.status === 'attention'
   )
@@ -166,6 +171,8 @@ export function WorkflowRunProgressCard({
         </div>
       </div>
 
+      <WorkflowReturnSummary key={activeRun.id} run={activeRun} store={runStore} />
+
       <div className="flex items-center gap-1.5">
         {activeRun.nodes.map((node) => (
           <div key={node.nodeId} className="h-1 flex-1 overflow-hidden rounded-full bg-muted/60">
@@ -234,10 +241,9 @@ export function WorkflowRunProgressCard({
                       <span className="font-medium text-status-warning">
                         {t('workbench.waypoints.needsYouBadge', 'Needs you')}
                       </span>
-                    ) : node.status === 'idle' &&
-                      (node.kind === 'commit' || node.kind === 'accept') ? (
-                      <span className="text-status-warning/85">
-                        {t('workbench.waypoints.asksFirst', 'Asks first')}
+                    ) : node.status === 'skipped' ? (
+                      <span className="text-muted-foreground">
+                        {t('workbench.waypoints.skipped', 'Skipped')}
                       </span>
                     ) : null}
                     {duration ? (
@@ -362,6 +368,10 @@ export function WorkflowRunProgressCard({
           )
         })}
       </div>
+
+      {activeRun.error && !activeRun.nodes.some((n) => n.error) ? (
+        <p className="whitespace-pre-wrap text-xs text-status-warning">{activeRun.error}</p>
+      ) : null}
 
       {activeRun.finished && onOpenWorktree && activeRun.worktreeId ? (
         <div className="flex items-center justify-end gap-2 border-t border-border/60 pt-3">
