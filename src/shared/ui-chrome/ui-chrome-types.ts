@@ -136,4 +136,3 @@ export type TopLevelView =
   | 'artifacts'
   | 'workbench'
   | 'mobile'
-  | 'rooms'

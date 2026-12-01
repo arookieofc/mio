@@ -13786,8 +13786,7 @@
           "d599269755": "Ocultar da barra lateral",
           "artifacts": "Artefatos",
           "skills": "Skills",
-          "workflow": "Workflow",
-          "rooms": "Bots"
+          "workflow": "Workflow"
         },
         "AddRepoHostSelector": {
           "host": "Host",

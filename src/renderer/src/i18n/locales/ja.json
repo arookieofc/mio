@@ -6912,8 +6912,7 @@
           "d599269755": "サイドバーから非表示",
           "artifacts": "アーティファクト",
           "skills": "スキル",
-          "workflow": "Workflow",
-          "rooms": "Bots"
+          "workflow": "Workflow"
         },
         "SidebarRepositoryFilterSection": {
           "d3a9c4cea1": "クリア",

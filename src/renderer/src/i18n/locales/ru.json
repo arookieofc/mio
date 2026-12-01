@@ -8040,8 +8040,7 @@
           "d599269755": "Скрыть из боковой панели",
           "artifacts": "Артефакты",
           "skills": "Навыки",
-          "workflow": "Workflow",
-          "rooms": "Bots"
+          "workflow": "Workflow"
         },
         "SidebarRepositoryFilterSection": {
           "d3a9c4cea1": "Очистить",
