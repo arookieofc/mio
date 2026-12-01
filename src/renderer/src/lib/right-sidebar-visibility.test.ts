@@ -38,8 +38,7 @@ describe('right sidebar visibility helpers', () => {
       'space',
       'skills',
       'artifacts',
-      'mobile',
-      'rooms'
+      'mobile'
     ]) {
       expect(canShowRightSidebarForView(view as AppState['activeView'])).toBe(false)
     }

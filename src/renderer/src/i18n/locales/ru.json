@@ -8001,8 +8001,7 @@
           "d599269755": "Скрыть из боковой панели",
           "artifacts": "Артефакты",
           "skills": "Навыки",
-          "workflow": "Workflow",
-          "rooms": "Bots"
+          "workflow": "Workflow"
         },
         "SidebarRepositoryFilterSection": {
           "d3a9c4cea1": "Очистить",
@@ -31494,8 +31493,27 @@
     }
   },
   "workbench": {
+    "return": {
+      "blocked": "Перед повторной попыткой изучите ошибку процесса.",
+      "blockedAt": "Перед повторной попыткой изучите ошибку на этапе «{{step}}».",
+      "checkFailed": "Сбой на этапе «{{step}}»",
+      "committed": "Создан коммит: {{subject}}",
+      "completed": "Завершено: {{steps}}",
+      "finished": "Процесс завершён. Вмешательство не требуется.",
+      "fixFailed": "Попытка исправления {{attempt}} не удалась",
+      "noRecheck": "Повторной проверки ещё не было",
+      "recheckFailed": "Повторная проверка не пройдена",
+      "recheckPassed": "Повторная проверка пройдена",
+      "rechecking": "Повторная проверка начата",
+      "repair": "Агент исправляет, попытка {{attempt}}",
+      "running": "Процесс выполняется. Вмешательство не требуется.",
+      "runningAt": "Выполняется этап «{{step}}». Вмешательство не требуется.",
+      "since": "С последнего посещения",
+      "sinceStep": "Когда вы ушли: {{step}}",
+      "stopped": "Процесс остановлен."
+    },
     "waypoints": {
-      "asksFirst": "Asks first",
+      "skipped": "Пропущено",
       "close": "返回工作流配置",
       "completed": "completed",
       "needsYou": "waiting for you",

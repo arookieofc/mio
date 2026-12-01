@@ -321,6 +321,7 @@ import {
   ScreencastUnsubscribe
 } from './browser/browser-screencast-params'
 import { BrowserOpenUrlParams, BrowserTabCreateParams } from './browser/browser-tab-create-params'
+import { CliWslInstall } from './cli-params'
 import {
   ClientEventsSubscribeParams,
   ClientEventsUnsubscribeParams
@@ -444,6 +445,7 @@ import {
 } from './github/github-notification-params'
 import {
   GetPipelineConfig,
+  ReadPipelineAgentResult,
   RunPipelineCheckGate,
   RunPipelineCiWatch,
   RunPipelineMerge,
@@ -676,21 +678,6 @@ import {
 } from './mcp-servers-params'
 import { NativeChatSession, NativeChatUnsubscribe } from './native-chat/native-chat-params'
 import {
-  NodeRelayChainIdParams,
-  NodeRelayDeleteTemplateParams,
-  NodeRelayGetStateParams,
-  NodeRelayLocalVerifyCompleteParams,
-  NodeRelayLocalVerifyPollParams,
-  NodeRelayManualHandoffParams,
-  NodeRelaySaveTemplateParams,
-  NodeRelayStartChainParams,
-  NodeRelayUpdateConfigParams,
-  NodeRelayWorkerAckParams,
-  NodeRelayWorkerHeartbeatParams,
-  NodeRelayWorkerNackParams,
-  NodeRelayWorkerPullParams
-} from './node-relay-params'
-import {
   NotificationGetMissedSinceParams,
   NotificationPushCoverageParams,
   NotificationRegisterPushParams,
@@ -706,21 +693,6 @@ import {
   OrcaAccountSignInWaitParams,
   OrcaAccountUnsubscribeParams
 } from './orca-account-params'
-import {
-  RoomAbortParams,
-  RoomBotCreateParams,
-  RoomCreateParams,
-  RoomDeleteParams,
-  RoomEnsureMainBotParams,
-  RoomListParams,
-  RoomLogParams,
-  RoomMemberAddParams,
-  RoomMemberModelParams,
-  RoomMemberRemoveParams,
-  RoomPostParams,
-  RoomSendParams,
-  RoomShowParams
-} from './orchestration-rooms-params'
 import { ApprovalAnswerParams } from './orchestration/orchestration-approval-answer-params'
 import {
   FederationDispatchParams,
@@ -1567,6 +1539,12 @@ export const RPC_PARAMS_BY_METHOD = {
   'browser.upload': Upload,
   'browser.viewport': Viewport,
   'browser.wait': Wait,
+  'cli.getInstallStatus': null,
+  'cli.getWslInstallStatus': CliWslInstall,
+  'cli.install': null,
+  'cli.installWsl': CliWslInstall,
+  'cli.remove': null,
+  'cli.removeWsl': CliWslInstall,
   'clipboard.abortImageUpload': AbortImageUpload,
   'clipboard.appendImageUploadChunk': AppendImageUploadChunk,
   'clipboard.commitImageUpload': CommitImageUpload,
@@ -1988,21 +1966,6 @@ export const RPC_PARAMS_BY_METHOD = {
   'nativeChat.unsubscribe': NativeChatUnsubscribe,
   'network.browserTunnel': BrowserNetworkTunnelAttachParams,
   'network.portForward': NetworkPortForwardAttachParams,
-  'nodeRelay.cancelChain': NodeRelayChainIdParams,
-  'nodeRelay.deleteChain': NodeRelayChainIdParams,
-  'nodeRelay.deleteTemplate': NodeRelayDeleteTemplateParams,
-  'nodeRelay.getState': NodeRelayGetStateParams,
-  'nodeRelay.localVerifyComplete': NodeRelayLocalVerifyCompleteParams,
-  'nodeRelay.localVerifyPoll': NodeRelayLocalVerifyPollParams,
-  'nodeRelay.manualHandoff': NodeRelayManualHandoffParams,
-  'nodeRelay.retryStage': NodeRelayChainIdParams,
-  'nodeRelay.saveTemplate': NodeRelaySaveTemplateParams,
-  'nodeRelay.startChain': NodeRelayStartChainParams,
-  'nodeRelay.updateConfig': NodeRelayUpdateConfigParams,
-  'nodeRelay.workerAck': NodeRelayWorkerAckParams,
-  'nodeRelay.workerHeartbeat': NodeRelayWorkerHeartbeatParams,
-  'nodeRelay.workerNack': NodeRelayWorkerNackParams,
-  'nodeRelay.workerPull': NodeRelayWorkerPullParams,
   'notifications.getMissedSince': NotificationGetMissedSinceParams,
   'notifications.pushCoverage': NotificationPushCoverageParams,
   'notifications.registerPush': NotificationRegisterPushParams,
@@ -2060,19 +2023,6 @@ export const RPC_PARAMS_BY_METHOD = {
   'orchestration.reply': ReplyParams,
   'orchestration.requestShow': RequestShowParams,
   'orchestration.reset': ResetParams,
-  'orchestration.roomAbort': RoomAbortParams,
-  'orchestration.roomBotCreate': RoomBotCreateParams,
-  'orchestration.roomCreate': RoomCreateParams,
-  'orchestration.roomDelete': RoomDeleteParams,
-  'orchestration.roomEnsureMainBot': RoomEnsureMainBotParams,
-  'orchestration.roomList': RoomListParams,
-  'orchestration.roomLog': RoomLogParams,
-  'orchestration.roomMemberAdd': RoomMemberAddParams,
-  'orchestration.roomMemberRemove': RoomMemberRemoveParams,
-  'orchestration.roomMemberSetModel': RoomMemberModelParams,
-  'orchestration.roomPost': RoomPostParams,
-  'orchestration.roomSend': RoomSendParams,
-  'orchestration.roomShow': RoomShowParams,
   'orchestration.run': RunParams,
   'orchestration.runCreate': RunCreateParams,
   'orchestration.runCurrent': RunCurrentParams,
@@ -2118,6 +2068,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'pairing.getEndpoints': PairingGetEndpointsParamsSchema,
   'pairing.provisionRelay': PairingProvisionRelayParamsSchema,
   'pairing.registerDeviceKey': RegisterDeviceKeyParamsSchema,
+  'pipeline.agent.result': ReadPipelineAgentResult,
   'pipeline.ci.watch': RunPipelineCiWatch,
   'pipeline.config.get': GetPipelineConfig,
   'pipeline.gate.checkChanged': RunPipelineCheckGate,

@@ -44,6 +44,15 @@ export const DEFAULT_LAZY_RPC_METHOD_GROUPS: readonly LazyRpcMethodGroup[] = [
     async () => (await import('./preflight/preflight')).PREFLIGHT_METHODS
   ),
   prefixRpcMethodGroup(
+    ['pipeline.'],
+    async () => (await import('./pipeline-config')).PIPELINE_CONFIG_METHODS
+  ),
+  prefixRpcMethodGroup(
+    [],
+    async () => (await import('./accounts/codex-config-sync-methods')).CODEX_CONFIG_SYNC_METHODS,
+    { exactNames: ['codexConfigSync.status'] }
+  ),
+  prefixRpcMethodGroup(
     ['workspacePorts.'],
     async () => (await import('./workspace-ports/workspace-ports')).WORKSPACE_PORT_METHODS
   ),
@@ -74,10 +83,7 @@ export const DEFAULT_LAZY_RPC_METHOD_GROUPS: readonly LazyRpcMethodGroup[] = [
     async () => (await import('./host-management/agent-cli-update')).AGENT_CLI_UPDATE_METHODS,
     { streamingNames: ['agentCliUpdate.subscribe'] }
   ),
-  prefixRpcMethodGroup(
-    ['cli.'],
-    async () => (await import('./cli')).CLI_METHODS
-  ),
+  prefixRpcMethodGroup(['cli.'], async () => (await import('./cli')).CLI_METHODS),
   prefixRpcMethodGroup(
     ['pairing.'],
     async () => (await import('./pairing/pairing')).PAIRING_METHODS,
@@ -132,6 +138,10 @@ export const DEFAULT_LAZY_RPC_METHOD_GROUPS: readonly LazyRpcMethodGroup[] = [
   prefixRpcMethodGroup(
     ['github.'],
     async () => (await import('./source-control/github/github')).GITHUB_METHODS
+  ),
+  prefixRpcMethodGroup(
+    ['pipeline.'],
+    async () => (await import('./pipeline-config')).PIPELINE_CONFIG_METHODS
   ),
   prefixRpcMethodGroup(
     ['stats.'],

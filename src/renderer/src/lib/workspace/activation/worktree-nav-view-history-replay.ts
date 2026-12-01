@@ -7,9 +7,7 @@ export function applyWorktreeNavViewEntry(entry: WorktreeNavHistoryViewEntry): v
     entry === 'automations' ||
     entry === 'artifacts' ||
     entry === 'workbench' ||
-    entry === 'skills' ||
-    entry === 'rooms' ||
-    entry === 'node-relay'
+    entry === 'skills'
   ) {
     if (entry === 'automations') {
       // Why: Back/Forward is a user navigation; the page focuses its title once it settles.

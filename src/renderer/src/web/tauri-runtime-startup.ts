@@ -20,6 +20,13 @@ export function getTauriRuntimeEnvironmentId(): string | undefined {
   return nativeRuntimeEnvironmentId
 }
 
+export function isTauriWorkflowCommandHost(environmentId: string | undefined): boolean {
+  return (
+    isTauriNativeHost() &&
+    (environmentId === undefined || environmentId === nativeRuntimeEnvironmentId)
+  )
+}
+
 // The settings partition bootstrap persists without invoking the focus readers.
 const ACTIVE_RUNTIME_ENVIRONMENT_ID_KEY = 'activeRuntimeEnvironmentId' as const
 
