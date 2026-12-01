@@ -1,0 +1,21 @@
+{
+  "extends": "./tsconfig.base.json",
+  "include": [
+    "../src/renderer/src/env.d.ts",
+    "../src/renderer/src/**/*",
+    "../src/renderer/src/**/*.tsx",
+    "../src/main/pi/rpc/options/rpc-model-schema.ts",
+    "../src/main/pi/rpc/options/rpc-model-options.ts",
+    "../src/shared/**/*",
+    "../cloud/packages/connector-contract/src/connect-messages.ts"
+  ],
+  "compilerOptions": {
+    "lib": ["ESNext", "DOM", "DOM.Iterable"],
+    "composite": true,
+    "jsx": "react-jsx",
+    "paths": {
+      "@renderer/*": ["../src/renderer/src/*"],
+      "@/*": ["../src/renderer/src/*"]
+    }
+  }
+}
