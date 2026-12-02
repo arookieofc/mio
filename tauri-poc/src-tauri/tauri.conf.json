@@ -45,7 +45,7 @@
       "../resources/runtimes": "runtimes",
       "../resources/node_modules": "node_modules"
     },
-    "icon": ["icons/icon.ico", "icons/icon.icns", "icons/icon.png"],
+    "icon": ["icons/icon.ico", "icons/icon.icns", "../../resources/icon.png"],
     "windows": {
       "nsis": {
         "installMode": "currentUser"
