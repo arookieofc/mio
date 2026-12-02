@@ -1,3 +1,4 @@
+import { listOwnsDock } from '@/store/slices/right-sidebar/tool-dock-state'
 import type { GlobalSettings } from '../../../../shared/settings/global-settings-types'
 import type { UISlice } from '@/store/slices/ui/ui-slice-contract'
 
@@ -42,7 +43,7 @@ export function selectRailPageHidesWorkspaceList(state: AppRailPageState): boole
  * page, so leaving the page restores exactly what the user chose.
  */
 export function selectWorkspaceListOpen(
-  state: AppRailPageState & Pick<UISlice, 'sidebarOpen'>
+  state: AppRailPageState & Parameters<typeof listOwnsDock>[0]
 ): boolean {
-  return state.sidebarOpen && !selectRailPageHidesWorkspaceList(state)
+  return listOwnsDock(state) && !selectRailPageHidesWorkspaceList(state)
 }

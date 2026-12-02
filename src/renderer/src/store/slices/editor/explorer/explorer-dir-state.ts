@@ -1,3 +1,4 @@
+import { toolPanelVisibility } from '../../right-sidebar/tool-dock-state'
 import type { EditorGet, EditorSet } from '../types/editor-set-get'
 import { isPathInsideOrEqual } from '../../../../../../shared/file-access/cross-platform-path'
 
@@ -60,7 +61,7 @@ export function createExplorerDirState(set: EditorSet, _get: EditorGet): Explore
     pendingExplorerReveal: null,
     revealInExplorer: (worktreeId, filePath) =>
       set((s) => ({
-        rightSidebarOpen: true,
+        ...toolPanelVisibility(s, true),
         rightSidebarTab: 'explorer',
         rightSidebarExplorerView: 'files',
         rightSidebarRouteRequestId: s.rightSidebarRouteRequestId + 1,

@@ -45,18 +45,14 @@ export type RightSidebarActivityItems = {
   isBotPage: boolean
 }
 
-export function useRightSidebarActivityItems({
-  rightSidebarOpen
-}: {
-  rightSidebarOpen: boolean
-}): RightSidebarActivityItems {
+export function useRightSidebarActivityItems(): RightSidebarActivityItems {
   const t = useTranslate()
   const languageRevision = useUiLanguageRevision()
   const explorerShortcut = useShortcutLabel('sidebar.explorer.toggle')
   const sourceControlShortcut = useShortcutLabel('sidebar.sourceControl.toggle')
   const checksShortcut = useShortcutLabel('sidebar.checks.toggle')
   const portsShortcut = useShortcutLabel('sidebar.ports.toggle')
-  const activeWorktreeId = useAppStore((s) => (rightSidebarOpen ? s.activeWorktreeId : null))
+  const activeWorktreeId = useAppStore((s) => s.activeWorktreeId)
   // Hide Git-only tabs for folder workspaces.
   const activeWorktree = useAppStore((s) =>
     activeWorktreeId ? (s.getKnownWorktreeById(activeWorktreeId) ?? null) : null
@@ -81,7 +77,7 @@ export function useRightSidebarActivityItems({
   const showsHomeTab = isBot || isGroupHome
   // The same read as Activity's count, so connector reads aren't repeated for the tab.
   const connectorsNeedingOwner = needs.filter((need) => need.kind === 'connector').length
-  const hasChatWorkers = useFocusedChatWorkers(rightSidebarOpen && !isBot).workers.length > 0
+  const hasChatWorkers = useFocusedChatWorkers(!isBot).workers.length > 0
   // Why the owner: a managed server's workspace names its server, not an SSH connection.
   const hasRemoteHost = useAppStore((s) =>
     portsPanelReachesRemoteHost(

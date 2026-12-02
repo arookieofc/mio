@@ -6,6 +6,7 @@ type UseSidebarResizeOptions<T extends HTMLElement> = {
   minWidth: number
   maxWidth: number
   deltaSign: 1 | -1
+  collapseBelowHalfMinimum?: boolean
   renderedExtraWidth?: number
   setWidth: (width: number) => void
   onDraftWidthChange?: (width: number) => void
@@ -45,6 +46,7 @@ export function getNextSidebarResizeWidth({
   startX,
   startWidth,
   deltaSign,
+  collapseBelowHalfMinimum = false,
   minWidth,
   maxWidth
 }: {
@@ -54,9 +56,13 @@ export function getNextSidebarResizeWidth({
   deltaSign: 1 | -1
   minWidth: number
   maxWidth: number
+  collapseBelowHalfMinimum?: boolean
 }): number {
   const delta = (clientX - startX) * deltaSign
-  return clampSidebarResizeWidth(startWidth + delta, minWidth, maxWidth)
+  const raw = startWidth + delta
+  return collapseBelowHalfMinimum && raw < minWidth / 2
+    ? 0
+    : clampSidebarResizeWidth(raw, minWidth, maxWidth)
 }
 
 export function useSidebarResize<T extends HTMLElement>({
@@ -65,6 +71,7 @@ export function useSidebarResize<T extends HTMLElement>({
   minWidth,
   maxWidth,
   deltaSign,
+  collapseBelowHalfMinimum = false,
   renderedExtraWidth = 0,
   setWidth,
   onDraftWidthChange,
@@ -161,6 +168,7 @@ export function useSidebarResize<T extends HTMLElement>({
         clientX: axis === 'y' ? event.clientY : event.clientX,
         startX: startXRef.current,
         startWidth: startWidthRef.current,
+        collapseBelowHalfMinimum,
         deltaSign,
         minWidth,
         maxWidth: measuredMaxWidthRef.current ?? maxWidth
@@ -180,7 +188,15 @@ export function useSidebarResize<T extends HTMLElement>({
         onDraftWidthChange?.(draftWidthRef.current)
       })
     },
-    [applyRenderedWidth, axis, deltaSign, maxWidth, minWidth, onDraftWidthChange]
+    [
+      applyRenderedWidth,
+      axis,
+      collapseBelowHalfMinimum,
+      deltaSign,
+      maxWidth,
+      minWidth,
+      onDraftWidthChange
+    ]
   )
 
   // Stable listeners read the latest handlers, so a re-render mid-drag neither tears the gesture down nor leaves it on stale props.

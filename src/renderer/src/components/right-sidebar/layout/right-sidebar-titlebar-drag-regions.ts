@@ -1,3 +1,5 @@
+import { RIGHT_SIDEBAR_SIDE_ACTIVITY_BAR_WIDTH } from './right-sidebar-width'
+
 // Electron drag hit testing ignores z-index; leave the strip draggable and opt out only actual controls.
 export const RIGHT_SIDEBAR_HEADER_NO_DRAG_CLASS_NAME = 'right-sidebar-header-no-drag'
 
@@ -9,3 +11,10 @@ export const RIGHT_SIDEBAR_WINDOWS_TOP_ACTIVITY_STRIP_PADDING = 16
 
 export const RIGHT_SIDEBAR_WINDOWS_TOP_ACTIVITY_STRIP_CLASS_NAME =
   'right-sidebar-activity-strip flex h-10 min-h-10 items-center border-b border-border px-2'
+
+export function toolDockCaptionInset(side: 'left' | 'right'): string {
+  const caption = 'var(--window-controls-width, 0px)'
+  return side === 'left'
+    ? caption
+    : `max(0px, calc(${caption} - ${RIGHT_SIDEBAR_SIDE_ACTIVITY_BAR_WIDTH}px))`
+}

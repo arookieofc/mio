@@ -1,16 +1,15 @@
+import { ToolDockFrame } from './layout/tool-dock-frame'
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { SidebarToggleIcon } from '@/components/icons/SidebarToggleIcon'
 import { useAppStore } from '@/store/index'
 import { useShallow } from 'zustand/react/shallow'
 import { cn } from '@/lib/class-names'
 import { useSidebarResize } from '@/hooks/useSidebarResize'
-import { Tooltip, TooltipTrigger, TooltipContent, TooltipProvider } from '@/components/ui/tooltip'
+import { TooltipProvider } from '@/components/ui/tooltip'
 import { ContextMenu, ContextMenuTrigger } from '@/components/ui/context-menu'
 import { DndContext, PointerSensor, useSensor, useSensors, closestCenter } from '@dnd-kit/core'
 import { SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable'
 import { getTopActivityBarLayout } from './activity-bar/activity-bar-overflow'
 import { measureTabTitle } from './right-sidebar-tab-title-width'
-import { keepPaneFocusPressProps } from '@/lib/overlay-interaction/focus-keeping-press'
 import { TopActivityOverflowMenu } from './activity-bar/activity-bar-buttons'
 import { SortableActivityButton } from './activity-bar/sortable-activity-button'
 import {
@@ -20,11 +19,9 @@ import {
   reorderActivityOrders
 } from './activity-bar/activity-bar-arrangement'
 import { getActiveChecksStatus } from './checks-panel/status/active-checks-status'
-import { useShortcutLabel } from '@/lib/keyboard/useShortcutLabel'
 import {
   RIGHT_SIDEBAR_MIN_WIDTH,
-  clampRightSidebarPanelWidth,
-  computeMaxRightSidebarPanelWidth,
+  toolDockDimensions,
   RIGHT_SIDEBAR_SIDE_ACTIVITY_BAR_WIDTH as ACTIVITY_BAR_SIDE_WIDTH
 } from './layout/right-sidebar-width'
 import { useTranslate } from '@/i18n/use-translate'
@@ -48,22 +45,30 @@ import {
 } from './layout/right-sidebar-titlebar-drag-regions'
 import { useRightSidebarActivityItems } from './activity-bar/use-right-sidebar-activity-items'
 import { useRightSidebarTabRouting } from './activity-bar/use-right-sidebar-tab-routing'
-import { useWindowWidth } from './layout/use-window-width'
+import { useToolDockWidth } from './layout/use-tool-dock-width'
+import { RightSidebarToggle } from '@/app-shell/chrome/RightSidebarToggle'
 import { useBotPanelMemory } from '../bots/use-bot-panel-memory'
 import { usePluginViewCaptureStore } from '@/store/plugins/capture/plugin-view-capture'
 import { selectWorktreeCreationSurfaceShown } from '@/lib/workspace/creation/worktree-creation-surface'
 
-function RightSidebarInner(): React.JSX.Element {
+function RightSidebarInner({
+  side = 'right',
+  reserveHeader = false
+}: {
+  side?: 'left' | 'right'
+  reserveHeader?: boolean
+}): React.JSX.Element {
   const t = useTranslate()
   const contextPlugin = useActivityBarContextPlugin()
   const [sideContextMenuOpen, setSideContextMenuOpen] = useState(false)
   useUiLanguageRevision()
   useBotPanelMemory()
-  const hasDesktopWindowChrome = shouldRenderDesktopWindowChrome({
-    platform: getRendererAppPlatform(),
-    isWebClient: isPairedWebClientWindow()
-  })
-  const rightSidebarShortcut = useShortcutLabel('sidebar.right.toggle')
+  const hasDesktopWindowChrome =
+    side === 'right' &&
+    shouldRenderDesktopWindowChrome({
+      platform: getRendererAppPlatform(),
+      isWebClient: isPairedWebClientWindow()
+    })
   const rightSidebarOpen = useAppStore((s) => s.rightSidebarOpen)
   const rightSidebarTab = useAppStore((s) => s.rightSidebarTab)
   const routeRequestId = useAppStore((s) => s.rightSidebarRouteRequestId)
@@ -76,7 +81,6 @@ function RightSidebarInner(): React.JSX.Element {
   const captureWidth = usePluginViewCaptureStore((s) => s.panelWidth)
   const rightSidebarWidth = captureWidth ?? userRightSidebarWidth
   const setRightSidebarWidth = useAppStore((s) => s.setRightSidebarWidth)
-  const toggleRightSidebar = useAppStore((s) => s.toggleRightSidebar)
   // Creation keeps the prior worktree active until handoff, so its panels would show that worktree.
   const creatingWorktree = useAppStore(selectWorktreeCreationSurfaceShown)
   const checksStatus = useAppStore((s) =>
@@ -92,7 +96,7 @@ function RightSidebarInner(): React.JSX.Element {
     pluginFetchStatus,
     installedPluginTabKeys,
     isBotPage
-  } = useRightSidebarActivityItems({ rightSidebarOpen })
+  } = useRightSidebarActivityItems()
   const { effectiveTab, selectActivityTab } = useRightSidebarTabRouting({
     visibleItems: availableItems,
     activeFolderWorkspaceKey,
@@ -166,21 +170,27 @@ function RightSidebarInner(): React.JSX.Element {
   }, [focusVaultSearch])
 
   const activityBarSideWidth = activityBarPosition === 'side' ? ACTIVITY_BAR_SIDE_WIDTH : 0
-  const windowWidth = useWindowWidth()
-  const maxWidth = computeMaxRightSidebarPanelWidth(windowWidth, activityBarSideWidth)
-  const renderedRightSidebarWidth = clampRightSidebarPanelWidth(
-    rightSidebarWidth,
-    windowWidth,
-    activityBarSideWidth
-  )
+  const dockRef = useRef<HTMLDivElement>(null)
+  const { available, overlaySpace } = useToolDockWidth(dockRef, side)
+  const {
+    overlay,
+    maxWidth,
+    width: renderedRightSidebarWidth
+  } = toolDockDimensions(available, activityBarSideWidth, rightSidebarWidth, overlaySpace)
   const { containerRef, isResizing, onResizeStart } = useSidebarResize<HTMLDivElement>({
     isOpen: rightSidebarOpen,
     width: renderedRightSidebarWidth,
     minWidth: RIGHT_SIDEBAR_MIN_WIDTH,
+    collapseBelowHalfMinimum: true,
     maxWidth,
-    deltaSign: -1,
-    renderedExtraWidth: activityBarSideWidth,
-    setWidth: setRightSidebarWidth
+    deltaSign: side === 'left' ? 1 : -1,
+    setWidth: (width) => {
+      if (width === 0) {
+        useAppStore.getState().setRightSidebarOpen(false)
+      } else {
+        setRightSidebarWidth(Math.max(RIGHT_SIDEBAR_MIN_WIDTH, width))
+      }
+    }
   })
   const topActivityStripRef = useMeasuredWidth(setTopActivityStripWidth)
   const resizeHandleRef = useRef<HTMLDivElement | null>(null)
@@ -194,10 +204,11 @@ function RightSidebarInner(): React.JSX.Element {
     () => ({
       startResize: (event: React.MouseEvent) => onResizeStartRef.current(event),
       containerRef,
+      side,
       handleRef: resizeHandleRef,
       hoverOwnerRef: gutterHoverOwnerRef
     }),
-    [containerRef]
+    [containerRef, side]
   )
 
   const panelContent = rightSidebarOpen ? (
@@ -243,32 +254,13 @@ function RightSidebarInner(): React.JSX.Element {
       key={item.id}
       item={item}
       layout="side"
-      active={effectiveTab === item.id}
+      active={rightSidebarOpen && effectiveTab === item.id}
       onClick={(fromKeyboard) => selectActivityTab(item.id, fromKeyboard)}
       statusIndicator={item.id === 'checks' ? checksStatus : null}
     />
   ))
 
-  const closeButton = rightSidebarOpen ? (
-    <Tooltip>
-      <TooltipTrigger asChild>
-        <button
-          type="button"
-          className="sidebar-toggle mr-1"
-          onClick={toggleRightSidebar}
-          {...keepPaneFocusPressProps}
-          aria-label={t('auto.components.right.sidebar.index.e8e2e4ce74', 'Toggle right sidebar')}
-        >
-          <SidebarToggleIcon side="right" size={16} />
-        </button>
-      </TooltipTrigger>
-      <TooltipContent side="bottom" sideOffset={6}>
-        {t('auto.components.right.sidebar.index.9fffaf17c1', 'Toggle right sidebar ({{value0}})', {
-          value0: rightSidebarShortcut
-        })}
-      </TooltipContent>
-    </Tooltip>
-  ) : null
+  const closeButton = rightSidebarOpen ? <RightSidebarToggle side={side} /> : null
 
   return (
     <DndContext
@@ -300,22 +292,25 @@ function RightSidebarInner(): React.JSX.Element {
         }
       }}
     >
-      <div
-        ref={containerRef}
-        className={cn(
-          'relative flex-shrink-0 flex flex-row',
-          // Allow the open resize handle to overflow; at width zero, clip mounted content and icons.
-          rightSidebarOpen ? 'overflow-visible' : 'overflow-hidden'
-        )}
+      <ToolDockFrame
+        dockRef={dockRef}
+        side={side}
+        reserveHeader={reserveHeader}
+        open={rightSidebarOpen}
+        overlay={overlay}
       >
         <div
-          className="flex flex-col flex-1 min-w-0 bg-sidebar overflow-hidden"
-          style={{
-            borderLeft: rightSidebarOpen ? '1px solid var(--sidebar-border)' : 'none'
-          }}
+          ref={containerRef}
+          className={cn(
+            'relative flex flex-col shrink-0 min-w-0 bg-sidebar',
+            !rightSidebarOpen && 'hidden',
+            side === 'left' ? 'border-r' : 'border-l',
+            'border-border'
+          )}
         >
           {activityBarPosition === 'top' ? (
             <RightSidebarTopActivityBar
+              atWindowEdge={side === 'right'}
               hasDesktopWindowChrome={hasDesktopWindowChrome}
               topActivityStripRef={topActivityStripRef}
               topActivityLayout={topActivityLayout}
@@ -331,7 +326,12 @@ function RightSidebarInner(): React.JSX.Element {
             />
           ) : (
             /* The 40px activity bar absorbs part of the 138px window-control overlay; inset the header by the remaining 98px. */
-            <div className="flex h-(--app-header-height) min-h-(--app-header-height) items-center justify-between border-b border-border px-3 right-sidebar-header-side-inset right-sidebar-header-drag">
+            <div
+              className={cn(
+                'flex h-(--app-header-height) min-h-(--app-header-height) items-center justify-between border-b border-border px-3 right-sidebar-header-drag',
+                side === 'right' && 'right-sidebar-header-side-inset'
+              )}
+            >
               <span className="min-w-0 truncate text-[11px] font-semibold uppercase tracking-wider text-foreground">
                 {orderedItems.find((item) => item.id === effectiveTab)?.title ?? ''}
               </span>
@@ -346,7 +346,8 @@ function RightSidebarInner(): React.JSX.Element {
           <div
             ref={resizeHandleRef}
             className={cn(
-              'absolute top-0 left-0 w-1 h-full cursor-col-resize hover:bg-ring/20 data-[gutter-hover]:bg-ring/20 active:bg-ring/30 transition-colors z-10',
+              side === 'left' ? 'right-0' : 'left-0',
+              'absolute top-0 w-1 h-full cursor-col-resize hover:bg-ring/20 data-[gutter-hover]:bg-ring/20 active:bg-ring/30 transition-colors z-10',
               isResizing && 'bg-ring/30'
             )}
             onMouseDown={onResizeStart}
@@ -360,7 +361,12 @@ function RightSidebarInner(): React.JSX.Element {
               onContextMenu={contextPlugin.onContextMenu}
               onPointerDown={contextPlugin.onPointerDown}
             >
-              <div className="flex flex-col items-center w-10 min-w-[40px] bg-sidebar border-l border-border side-activity-bar-windows-inset">
+              <div
+                className={cn(
+                  'flex flex-col items-center w-10 shrink-0 overflow-y-auto scrollbar-sleek bg-sidebar border-border right-sidebar-header-no-drag',
+                  side === 'left' ? 'border-r' : 'border-l side-activity-bar-windows-inset'
+                )}
+              >
                 <TooltipProvider>
                   <SortableContext
                     items={visibleItems.map((item) => item.id)}
@@ -394,7 +400,17 @@ function RightSidebarInner(): React.JSX.Element {
             />
           </ContextMenu>
         )}
-      </div>
+        {activityBarPosition === 'top' && !rightSidebarOpen && (
+          <div
+            className={cn(
+              'flex w-10 justify-center items-start bg-sidebar border-border',
+              side === 'right' ? 'border-l side-activity-bar-windows-inset' : 'border-r'
+            )}
+          >
+            <RightSidebarToggle side={side} />
+          </div>
+        )}
+      </ToolDockFrame>
     </DndContext>
   )
 }

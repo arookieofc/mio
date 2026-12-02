@@ -11,6 +11,7 @@ import {
 export const RIGHT_SIDEBAR_GUTTER_TARGET_PX = 10
 
 type GutterResize = {
+  side?: 'left' | 'right'
   startResize: (event: React.MouseEvent) => void
   /** The sidebar's outer box; its left edge is the seam's outer edge. */
   containerRef: RefObject<HTMLElement | null>
@@ -82,8 +83,13 @@ export function useRightSidebarGutterResize<T extends HTMLElement>(
     if (event.target !== event.currentTarget) {
       return false
     }
-    const seam = gutter.containerRef.current?.getBoundingClientRect().left
-    return seam !== undefined && event.clientX < seam + RIGHT_SIDEBAR_GUTTER_TARGET_PX
+    const box = gutter.containerRef.current?.getBoundingClientRect()
+    if (!box) {
+      return false
+    }
+    return gutter.side === 'left'
+      ? event.clientX > box.right - RIGHT_SIDEBAR_GUTTER_TARGET_PX
+      : event.clientX < box.left + RIGHT_SIDEBAR_GUTTER_TARGET_PX
   }
   const setHover = (element: T, on: boolean): void => {
     if ((hotRef.current === element) === on) {

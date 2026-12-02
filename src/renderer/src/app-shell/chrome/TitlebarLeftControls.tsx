@@ -23,7 +23,6 @@ import { selectAppRailVisible } from '../../components/app-rail/app-rail-layout'
 import { hasCustomTitleBar, hasMacTrafficLights } from './app-window-chrome'
 import type { AppChromeLayout } from './use-app-chrome-layout'
 import { SidebarLayoutToggle } from '../SidebarLayoutToggle'
-import { RightSidebarToggle } from './RightSidebarToggle'
 import {
   registerTitlebarSidebarToggle,
   unregisterTitlebarSidebarToggle
@@ -98,8 +97,7 @@ export function TitlebarLeftControls({ layout }: { layout: AppChromeLayout }): R
     isFullScreen,
     showSidebar,
     showTitlebarAppName,
-    activeView,
-    rightSidebarOpen
+    activeView
   } = layout
   const toggleSidebar = useAppStore((s) => s.toggleSidebar)
   const updateSettings = useAppStore((s) => s.updateSettings)
@@ -220,7 +218,6 @@ export function TitlebarLeftControls({ layout }: { layout: AppChromeLayout }): R
         )}
       </div>
       {layout.showRightSidebarControls ? <SidebarLayoutToggle /> : null}
-      {layout.showRightSidebarControls && !rightSidebarOpen ? <RightSidebarToggle /> : null}
       {/* Why: Back/Forward span worktree + page history, so show the cluster wherever the shortcut is live (hidden in Settings/non-stack views). */}
       {shouldShowWorktreeHistoryControls(activeView) && (
         // Collapsed headers shrink-wrap, so ml-auto alone cannot leave a history-button gutter.

@@ -11,6 +11,7 @@ import { selectActiveTerminalChromeState } from './active-terminal-chrome-select
 import {
   APP_RAIL_WIDTH,
   selectAppRailVisible,
+  selectWorkspaceListOpen,
   selectRailPageHidesWorkspaceList
 } from '../../components/app-rail/app-rail-layout'
 import {
@@ -27,7 +28,7 @@ export function useAppChromeLayout() {
   const sidebarWidth = useAppStore((s) => s.sidebarWidth)
   // With the rail on, a rail page fills the width: the list collapses for layout only and the saved state is kept.
   const listHiddenByRailPage = useAppStore(selectRailPageHidesWorkspaceList)
-  const sidebarOpen = savedSidebarOpen && !listHiddenByRailPage
+  const sidebarOpen = useAppStore(selectWorkspaceListOpen)
   const rightSidebarOpen = useAppStore((s) => s.rightSidebarOpen)
   const rightSidebarTab = useAppStore((s) => s.rightSidebarTab)
   const rightSidebarExplorerView = useAppStore((s) => s.rightSidebarExplorerView)

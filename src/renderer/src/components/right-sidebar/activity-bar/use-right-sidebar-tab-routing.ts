@@ -38,6 +38,20 @@ export function useRightSidebarTabRouting({
   const showRightSidebarFiles = useAppStore((s) => s.showRightSidebarFiles)
   const setRightSidebarEffectiveTab = useAppStore((s) => s.setRightSidebarEffectiveTab)
 
+  const lastMainFocus = useRef<HTMLElement | null>(null)
+  useEffect(() => {
+    const remember = (event: FocusEvent) => {
+      if (
+        event.target instanceof HTMLElement &&
+        event.target.closest('[data-workspace-shell-content]')
+      ) {
+        lastMainFocus.current = event.target
+      }
+    }
+    document.addEventListener('focusin', remember)
+    return () => document.removeEventListener('focusin', remember)
+  }, [])
+
   const rememberedFolderTabByWorkspaceKeyRef = useRef<Record<string, ActiveRightSidebarTab>>({})
   const lastRightSidebarRouteRequestIdRef = useRef(seenRouteRequestId ?? rightSidebarRouteRequestId)
 
@@ -88,6 +102,18 @@ export function useRightSidebarTabRouting({
     rememberedFolderTabByWorkspaceKeyRef.current[activeFolderWorkspaceKey] = effectiveTab
   }, [activeFolderWorkspaceKey, effectiveTab, visibleItems])
   const selectActivityTab = (tab: ActiveRightSidebarTab, fromKeyboard: boolean): void => {
+    const state = useAppStore.getState()
+    if (state.activityBarPosition === 'side' && state.rightSidebarOpen && tab === effectiveTab) {
+      state.setRightSidebarOpen(false)
+      const target = lastMainFocus.current?.isConnected
+        ? lastMainFocus.current
+        : document.querySelector<HTMLElement>('[data-workspace-shell-content]')
+      target?.focus({ preventScroll: true })
+      return
+    }
+    if (!state.rightSidebarOpen) {
+      state.setRightSidebarOpen(true)
+    }
     if (activeFolderWorkspaceKey) {
       rememberedFolderTabByWorkspaceKeyRef.current[activeFolderWorkspaceKey] = tab
     }

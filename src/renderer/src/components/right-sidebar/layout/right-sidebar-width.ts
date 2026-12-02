@@ -28,3 +28,22 @@ export function clampRightSidebarPanelWidth(
     Math.max(RIGHT_SIDEBAR_MIN_WIDTH, width)
   )
 }
+
+export function toolDockDimensions(
+  available: number | null,
+  railWidth: number,
+  preferred: number,
+  overlaySpace = available
+) {
+  const overlay =
+    available !== null &&
+    available < RIGHT_SIDEBAR_MIN_WIDTH + RIGHT_SIDEBAR_MIN_NON_SIDEBAR_AREA + railWidth
+  const maxWidth = overlay
+    ? Math.max(1, (overlaySpace ?? available) - railWidth)
+    : computeMaxRightSidebarPanelWidth(available, railWidth)
+  return {
+    overlay,
+    maxWidth,
+    width: Math.min(maxWidth, Math.max(RIGHT_SIDEBAR_MIN_WIDTH, preferred))
+  }
+}

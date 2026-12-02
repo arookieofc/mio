@@ -203,7 +203,7 @@ export function botPanelPage(open: boolean, chatState: AgentStatusState | null):
 
 // The sidebar's own shell pulls in node-only panels, so this frames its real tabs and Activity body.
 export function BotPanelFrame(): React.JSX.Element {
-  const { visibleItems } = useRightSidebarActivityItems({ rightSidebarOpen: true })
+  const { visibleItems } = useRightSidebarActivityItems()
   const tab = useAppStore((s) => s.rightSidebarTab)
   const [stripWidth, setStripWidth] = useState<number | null>(null)
   const stripRef = useMeasuredWidth(setStripWidth)

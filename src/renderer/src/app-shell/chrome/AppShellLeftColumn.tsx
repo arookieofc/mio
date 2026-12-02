@@ -27,10 +27,12 @@ export function AppShellLeftColumn({
   layout,
   titlebarLeftControls,
   rail,
+  tools,
   list
 }: {
   layout: LeftColumnLayout
   titlebarLeftControls: React.ReactNode
+  tools?: React.ReactNode
   rail: React.ReactNode
   list: React.ReactNode
 }): React.JSX.Element {
@@ -45,7 +47,7 @@ export function AppShellLeftColumn({
         key="titlebar-left"
         // The floating header covers the center border; restore the seam and size to its own controls.
         className={
-          railOn
+          railOn || tools
             ? // Why: first in the DOM so Tab follows the screen (titlebar, rail, list); spans rail and list from this
               // column's live width, so drag resizes still track.
               `titlebar-left absolute top-0 left-0 z-10${
@@ -74,14 +76,14 @@ export function AppShellLeftColumn({
       </div>
     ) : null
   const column =
-    railOn || listInColumn ? (
+    railOn || listInColumn || tools ? (
       // Remove the collapsed header from flex layout so panes reclaim the left edge.
       <div
         key="left-column"
         // Rail pages' ⌘F treats focus left here (rail, list, left titlebar) as page focus.
         data-app-left-column=""
         className={
-          railOn
+          railOn || tools
             ? 'relative flex min-h-0 shrink-0 flex-row'
             : `flex min-h-0 flex-col shrink-0${layout.sidebarOpen ? '' : ' relative w-0 overflow-visible'}`
         }
@@ -95,6 +97,7 @@ export function AppShellLeftColumn({
             {rail}
           </div>
         ) : null}
+        {tools}
         {listInColumn ? (
           // Keep a shrinkable flex viewport below the fixed header so the sidebar can scroll.
           <div
@@ -102,10 +105,12 @@ export function AppShellLeftColumn({
             // Rail-on only, so the flag-off DOM stays exactly the plain layout.
             data-left-column-list={railOn ? '' : undefined}
             className={
-              railOn
+              railOn || tools
                 ? `flex min-h-0 shrink-0${
                     layout.sidebarOpen
-                      ? ' mt-(--app-header-height)'
+                      ? shouldMount
+                        ? ' mt-(--app-header-height)'
+                        : ''
                       : layout.listHiddenByRailPage
                         ? ' w-0 overflow-hidden'
                         : ' w-0'

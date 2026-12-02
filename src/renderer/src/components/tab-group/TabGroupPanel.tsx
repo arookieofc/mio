@@ -1,3 +1,4 @@
+import { toolDockCaptionInset } from '../right-sidebar/layout/right-sidebar-titlebar-drag-regions'
 import { Suspense, useCallback, useMemo, useRef } from 'react'
 import { lazyWithRetry as lazy } from '@/app-shell/startup/lazy-with-retry'
 import { useDroppable } from '@dnd-kit/core'
@@ -77,7 +78,9 @@ export default function TabGroupPanel({
   const t = useTranslate()
   const rightSidebarOpen = useAppStore((state) => state.rightSidebarOpen)
   const sidebarOpen = useAppStore((state) => state.sidebarOpen)
-  const reserveRightTitlebarSpace = reserveClosedExplorerToggleSpace && !rightSidebarOpen
+  const toolsOnLeft = useAppStore((s) => s.settings?.toolsSidebarPosition === 'left')
+  const reserveRightTitlebarSpace =
+    reserveClosedExplorerToggleSpace && (toolsOnLeft || !rightSidebarOpen)
   const model = useTabGroupWorkspaceModel({ groupId, worktreeId })
   // A bot's page chrome sits in the top-right strip, the one that spacing flag marks, so splits show it once.
   const bot = useBotForWorkspace(reserveClosedExplorerToggleSpace ? worktreeId : null)
@@ -336,16 +339,12 @@ export default function TabGroupPanel({
                 ) : null}
               </div>
             </div>
-            {/* Why: this no-drag spacer keeps right-sidebar controls clickable. */}
             {reserveRightTitlebarSpace ? (
               <div
-                className="shrink-0"
-                style={
-                  {
-                    width: 'calc(40px + var(--window-controls-width, 0px))',
-                    WebkitAppRegion: 'no-drag'
-                  } as React.CSSProperties
-                }
+                className="shrink-0 right-sidebar-header-no-drag"
+                style={{
+                  width: toolDockCaptionInset(toolsOnLeft ? 'left' : 'right')
+                }}
               />
             ) : null}
           </div>
