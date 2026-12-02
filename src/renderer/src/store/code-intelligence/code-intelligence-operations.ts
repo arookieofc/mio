@@ -199,20 +199,35 @@ export async function runBeginRenameFlow(
   params: CodeNavActionParams,
   cb: StoreCallbacks
 ): Promise<void> {
-  if (params.navigation && !params.navigation.local) {
-    cb.showStatusHint({ text: 'Rename is unavailable on this execution host', tone: 'info' })
-    return
-  }
-  if (!isTauriNativeHost()) {
-    return
-  }
   try {
+    const target = params.navigation
+      ? await params.navigation.rename(params.line, params.column)
+      : 'legacy'
+    if (target !== 'legacy') {
+      if (!target) {
+        cb.showStatusHint({ text: 'Cannot rename symbol at cursor', tone: 'warning' })
+        return
+      }
+      cb.setRenameRequest({
+        ...params,
+        target,
+        viewId: params.navigation?.viewId,
+        currentName: target.name,
+        lspAvailable: true
+      })
+      return
+    }
+    if (!isTauriNativeHost() || params.navigation?.local === false) {
+      return
+    }
     const prep = await executeLspPrepareRename(params)
     if (!prep || !prep.canRename) {
       cb.showStatusHint({ text: 'Cannot rename symbol at cursor', tone: 'warning' })
       return
     }
     cb.setRenameRequest({
+      worktreeId: params.navigation?.workspace?.worktreeId,
+      viewId: params.navigation?.viewId,
       filePath: params.filePath,
       workspaceRoot: params.workspaceRoot,
       language: params.language,

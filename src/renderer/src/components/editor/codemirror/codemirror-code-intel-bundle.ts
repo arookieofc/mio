@@ -22,6 +22,7 @@ import {
 import { createCodeSignatureHelpExtension } from './code-signature-extension'
 
 export type CodeIntelBundleContext = OpenIdeaEditorContext & {
+  fileId: string
   fileKey: string
   viewId: string
   language: string

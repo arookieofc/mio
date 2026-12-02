@@ -1,3 +1,4 @@
+import { prepareEditorRename } from './openidea-rename'
 import { Facet } from '@codemirror/state'
 import type { EditorView } from '@codemirror/view'
 import { relativePathInsideRoot } from '../../../../../shared/file-access/cross-platform-path'
@@ -42,6 +43,8 @@ export function captureEditorNavigation(view: EditorView): EditorNavigationSourc
     workspace,
     viewId: context.viewId,
     local: (workspace?.target ?? resolveEditorHost(context))?.kind === 'local',
+    rename: (line, column) =>
+      prepareEditorRename(binding.document, doc, { line: line - 1, col: column - 1 }, workspace),
     async outline() {
       const items = await binding.document.outline(doc)
       if (!items || items === 'legacy') {

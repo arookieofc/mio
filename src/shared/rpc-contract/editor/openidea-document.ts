@@ -41,6 +41,29 @@ export const OpenIdeaDocumentParams = lazyZodSchema(() => {
       }),
       z.object({ kind: z.literal('hover'), handle, version, pos: position }),
       z.object({ kind: z.literal('signature'), handle, version, pos: position }),
+      z.object({ kind: z.literal('prepareRename'), handle, version, pos: position }),
+      z.object({
+        kind: z.literal('previewRename'),
+        handle,
+        version,
+        pos: position,
+        newName: z.string().trim().min(1).max(4096)
+      }),
+      z.object({
+        kind: z.literal('applyRename'),
+        handle,
+        version,
+        ticket: z.uuid(),
+        drafts: z.array(handle).max(4096).optional()
+      }),
+      z.object({
+        kind: z.literal('renameDraft'),
+        handle,
+        ticket: z.uuid(),
+        draft: z.uuid(),
+        offset
+      }),
+      z.object({ kind: z.literal('renameStatus'), handle, ticket: z.uuid() }),
       z.object({ kind: z.literal('outline'), handle, version }),
       z.object({ kind: z.literal('diagnostics'), handle, version }),
       z.object({ kind: z.literal('renew'), handle }),
@@ -83,7 +106,21 @@ export type OpenIdeaNavigationAction = Extract<
   OpenIdeaDocumentOperation,
   { kind: 'navigate' }
 >['action']
+export type OpenIdeaRenameFile = {
+  path: string
+  edits: { range: OpenIdeaRange; new_text: string }[]
+}
+export type OpenIdeaRenamePreview = {
+  kind: 'renamePreview'
+  ticket: string
+  files: OpenIdeaRenameFile[]
+}
 export type OpenIdeaDocumentResult =
+  | { kind: 'renameRange'; range: OpenIdeaRange | null }
+  | OpenIdeaRenamePreview
+  | { kind: 'renameApplied' }
+  | { kind: 'renameStatus'; applied: boolean }
+  | { kind: 'renameDraft'; text: string; remaining: boolean }
   | { kind: 'outline'; items: OpenIdeaOutlineItem[] }
   | { kind: 'locations'; items: OpenIdeaLocation[]; incomplete: boolean }
   | { kind: 'hover'; hover: OpenIdeaHover | null }

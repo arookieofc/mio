@@ -58,7 +58,9 @@ export function CodeIntelligenceOverlays({
       (!outline.viewId || outline.viewId === viewId) ? (
         <CodeOutlinePopover outline={outline} onClose={closeOutline} />
       ) : null}
-      {renameRequest && renameRequest.filePath === filePath ? (
+      {renameRequest &&
+      renameRequest.filePath === filePath &&
+      (!renameRequest.viewId || renameRequest.viewId === viewId) ? (
         <CodeRenamePopover
           key={`${renameRequest.filePath}:${renameRequest.line}:${renameRequest.column}`}
           request={renameRequest}

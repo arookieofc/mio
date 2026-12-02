@@ -19067,6 +19067,7 @@
           "goToTypeDefinition": "Go to Type Definition",
           "goToImplementation": "Go to Implementation",
           "findReferences": "Find References",
+          "previewRename": "Preview",
           "renameSymbol": "Rename Symbol",
           "fileStructure": "File Structure",
           "cut": "Cut",

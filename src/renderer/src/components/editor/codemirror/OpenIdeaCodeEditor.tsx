@@ -181,6 +181,7 @@ export default function OpenIdeaCodeEditor({
     }
 
     const getNavCtx = () => ({
+      fileId: propsRef.current.fileId,
       viewId: viewStateKey,
       filePath: propsRef.current.filePath,
       fileKey: propsRef.current.fileKey,

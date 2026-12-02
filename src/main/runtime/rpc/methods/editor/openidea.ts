@@ -25,11 +25,16 @@ async function resolveEditorFile(
   const target = await resolveFileExplorerPath(runtime, params.worktree, params.relativePath)
   requireLocalRuntimeFileRoute(target)
   if (closing) {
-    return { binary, root: await realpath(target.worktree.path), file: target.path }
+    return {
+      binary,
+      workspace: target.worktree.id,
+      root: await realpath(target.worktree.path),
+      file: target.path
+    }
   }
   const root = await realpath(target.worktree.path)
   const file = await canonicalProjectPath(root, target.path)
-  return { binary, root, file }
+  return { binary, root, file, workspace: target.worktree.id }
 }
 
 export const OPENIDEA_METHODS = [
@@ -42,6 +47,7 @@ export const OPENIDEA_METHODS = [
       configured: Boolean(configuredOpenIdeaServer()),
       documentProtocol: 1,
       navigationProtocol: 1,
+      renameProtocol: 1,
       debugProtocol: 1
     })
   }),
@@ -72,7 +78,7 @@ export const OPENIDEA_METHODS = [
       if (!caller) {
         throw new Error('Editor document owner unavailable')
       }
-      const { binary, root, file } = await resolveEditorFile(
+      const { binary, root, file, workspace } = await resolveEditorFile(
         runtime,
         params,
         params.operation.kind === 'close'
@@ -82,7 +88,8 @@ export const OPENIDEA_METHODS = [
         root,
         file,
         rpcCallerOperationKey(caller),
-        params.operation
+        params.operation,
+        workspace
       )
     }
   })

@@ -1,0 +1,19 @@
+import type {
+  OpenIdeaDocumentOperation,
+  OpenIdeaDocumentResult
+} from '../../../../../shared/rpc-contract/editor/openidea-document'
+import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
+import type { OpenIdeaRoute } from './openidea-editor-route'
+
+export function sendOpenIdeaDocument(route: OpenIdeaRoute, operation: OpenIdeaDocumentOperation) {
+  return callRuntimeRpc<OpenIdeaDocumentResult>(
+    route.target,
+    'editor.document',
+    {
+      worktree: route.worktree,
+      relativePath: route.relativePath,
+      operation
+    },
+    { wake: false, expectedEnvironmentPairingRevision: route.pairingRevision }
+  )
+}

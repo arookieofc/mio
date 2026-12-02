@@ -1,3 +1,4 @@
+import { relativePathInsideRoot } from '../../../../../shared/file-access/cross-platform-path'
 import { useAppStore } from '@/store'
 import {
   resolveSourceCopy,
@@ -46,4 +47,30 @@ export function resolveEditorHost(ctx: OpenIdeaEditorContext): RuntimeClientTarg
   } catch {
     return null
   }
+}
+
+export function openEditorFilesOnHost(
+  target: RuntimeClientTarget,
+  root: string | null,
+  worktreeId?: string
+) {
+  return useAppStore.getState().openFiles.filter((file) => {
+    if (
+      file.mode !== 'edit' ||
+      file.isUntitled ||
+      (worktreeId && file.worktreeId !== worktreeId) ||
+      (root && !relativePathInsideRoot(root, file.filePath))
+    ) {
+      return false
+    }
+    const host = resolveEditorHost({
+      filePath: file.filePath,
+      worktreeId: file.worktreeId,
+      workspaceRoot: root,
+      source: file
+    })
+    return target.kind === 'local'
+      ? host?.kind === 'local'
+      : host?.kind === 'environment' && host.environmentId === target.environmentId
+  })
 }

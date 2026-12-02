@@ -56,7 +56,7 @@ export async function acquireOpenIdeaProject(binary: string, root: string, owner
       server: openProject(binary, root),
       users: 0,
       nextRequest: 1,
-      documents: new OpenIdeaDocuments()
+      documents: new OpenIdeaDocuments(root)
     }
     projects.set(key, project)
   }
@@ -130,12 +130,13 @@ export async function runOpenIdeaDocumentOperation(
   root: string,
   path: string,
   owner: string,
-  operation: OpenIdeaDocumentOperation
+  operation: OpenIdeaDocumentOperation,
+  workspace: string
 ): Promise<OpenIdeaDocumentResult> {
   if (operation.kind !== 'open' && !projects.has(JSON.stringify([root, owner]))) {
     return { kind: 'expired' }
   }
   return withProject(binary, root, owner, (project, server) =>
-    project.documents.run(server, path, operation)
+    project.documents.run(server, path, operation, workspace)
   )
 }

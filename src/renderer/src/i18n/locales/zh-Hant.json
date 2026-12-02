@@ -18509,6 +18509,14 @@
           "variablesTitle": "變數",
           "breakpointCount": "{{count}} 個中斷點"
         },
+        "codeIntelligence": {
+          "renameSymbol": "重新命名符號",
+          "previewRename": "預覽",
+          "applyAction": "套用",
+          "renameScopeWorkspace": "工作區",
+          "renameScopeCurrentFile": "目前檔案",
+          "cancelRename": "取消重新命名"
+        },
         "PluginEditorNeedsDesktopNotice": {
           "browser": "{{value0}} 只能在隔離的框架中執行，而瀏覽器用戶端無法提供這種框架。",
           "isolationOff": "{{value0}} 只能在隔離的框架中執行，而隔離的外掛框架目前已關閉。",

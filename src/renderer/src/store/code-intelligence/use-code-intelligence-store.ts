@@ -38,11 +38,11 @@ export type {
   CodeStatusHint
 } from './code-intelligence-actions'
 
-export function registerLiveCodeBufferReader(fileKey: string, reader: () => string): () => void {
-  liveBufferReaders.set(fileKey, reader)
+export function registerLiveCodeBufferReader(fileId: string, reader: () => string): () => void {
+  liveBufferReaders.set(fileId, reader)
   return () => {
-    if (liveBufferReaders.get(fileKey) === reader) {
-      liveBufferReaders.delete(fileKey)
+    if (liveBufferReaders.get(fileId) === reader) {
+      liveBufferReaders.delete(fileId)
     }
   }
 }
@@ -166,13 +166,20 @@ export const useCodeIntelligenceStore = create<CodeIntelligenceState>((set, get)
       if (!trimmed || trimmed === req.currentName) {
         return
       }
-      const message = await executeCodeRenameCommit(
-        req,
-        trimmed,
-        (key) => liveBufferReaders.get(key)?.() ?? null
-      )
-      if (message) {
-        get().showStatusHint({ text: message, tone: 'info' })
+      try {
+        const message = await executeCodeRenameCommit(
+          req,
+          trimmed,
+          (id) => liveBufferReaders.get(id)?.() ?? null
+        )
+        if (message) {
+          get().showStatusHint({ text: message, tone: 'info' })
+        }
+      } catch (error) {
+        get().showStatusHint({
+          text: error instanceof Error ? error.message : String(error),
+          tone: 'warning'
+        })
       }
     },
 

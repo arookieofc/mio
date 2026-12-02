@@ -1,9 +1,11 @@
+import { openEditorFilesOnHost } from '@/lib/editor/file-operations/editor-language-host'
 import { useAppStore } from '@/store/index'
 import { invokeNative, isTauriNativeHost } from '@/web/tauri-native-host'
 import { normalizeDebugPathKey } from '../debug/debug-session-paths'
 import type {
   CodeDiagnostic,
   EditorNavigationSource,
+  EditorRenameTarget,
   SourcePosition,
   CodeGotoKind,
   CodeLocation,
@@ -35,6 +37,9 @@ export type CodeOutlineState = {
 }
 
 export type CodeRenameRequest = {
+  worktreeId?: string
+  viewId?: string
+  target?: EditorRenameTarget
   filePath: string
   workspaceRoot: string | null
   language: string
@@ -206,33 +211,35 @@ export async function executeCodeRenameCommit(
   readLiveBuffer: (key: string) => string | null
 ): Promise<string | null> {
   if (req.lspAvailable && isTauriNativeHost()) {
-    try {
-      const edit = await invokeNative<CodeWorkspaceEdit | null>('poc_lsp_rename', {
-        filePath: req.filePath,
-        workspaceRoot: req.workspaceRoot,
-        language: req.language,
-        line: req.line,
-        column: req.column,
-        newName: trimmedName,
-        text: req.text
-      })
-      if (edit && edit.files.length > 0) {
-        const stats = await applyWorkspaceEditInOrca(edit, readLiveBuffer)
-        return `Renamed '${req.currentName}' -> '${trimmedName}' (${stats.editsApplied} edits across ${stats.filesUpdated} files)`
-      }
-    } catch {
-      // Fall back to safe single-file identifier replacement when LSP rename fails.
+    const edit = await invokeNative<CodeWorkspaceEdit | null>('poc_lsp_rename', {
+      filePath: req.filePath,
+      workspaceRoot: req.workspaceRoot,
+      language: req.language,
+      line: req.line,
+      column: req.column,
+      newName: trimmedName,
+      text: req.text
+    })
+    if (!edit?.files.length) {
+      throw new Error('No symbol edits were found.')
     }
+    const stats = await applyWorkspaceEditInOrca(edit, req, readLiveBuffer)
+    return `Renamed '${req.currentName}' -> '${trimmedName}' (${stats.editsApplied} edits across ${stats.filesUpdated} files)`
   }
   const key = normalizeDebugPathKey(req.filePath)
   const appState = useAppStore.getState()
-  const openTab = appState.openFiles.find(
-    (f) => f.mode === 'edit' && !f.readOnly && normalizeDebugPathKey(f.filePath) === key
+  const openTab = openEditorFilesOnHost({ kind: 'local' }, req.workspaceRoot, req.worktreeId).find(
+    (f) =>
+      !f.readOnly &&
+      !f.externalMutation &&
+      !f.pendingOwnerMigration &&
+      !f.csvPreviewOnly &&
+      normalizeDebugPathKey(f.filePath) === key
   )
   if (!openTab) {
     return null
   }
-  const currentText = readLiveBuffer(key) ?? appState.editorDrafts[openTab.id] ?? req.text
+  const currentText = readLiveBuffer(openTab.id) ?? appState.editorDrafts[openTab.id] ?? req.text
   const { text, count } = replaceWholeWordInString(currentText, req.currentName, trimmedName)
   if (count > 0 && text !== currentText) {
     appState.setEditorDraft(openTab.id, text)

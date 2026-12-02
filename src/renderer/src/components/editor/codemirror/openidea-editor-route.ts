@@ -1,4 +1,5 @@
 import { relativePathInsideRoot } from '../../../../../shared/file-access/cross-platform-path'
+import { getRuntimeEnvironmentRevision } from '@/runtime/rpc/environment-revisions/runtime-environment-revision'
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
 import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 import { toRuntimeWorktreeSelector } from '@/runtime/rpc/targets/runtime-worktree-selector'
@@ -17,9 +18,16 @@ export type OpenIdeaRoute = {
   worktree: string
   relativePath: string
   documentProtocol: number
+  pairingRevision?: number
+  renameProtocol: number
   navigationProtocol: number
 }
-type Capability = { configured: boolean; documentProtocol?: number; navigationProtocol?: number }
+type Capability = {
+  configured: boolean
+  documentProtocol?: number
+  renameProtocol?: number
+  navigationProtocol?: number
+}
 
 export function createEditorRouteResolver() {
   let capability: { owner: string; expires: number; ready: Promise<Capability | null> } | undefined
@@ -39,7 +47,11 @@ export function createEditorRouteResolver() {
     if (!relativePath || length > 1_000_000) {
       return fallback
     }
-    const owner = JSON.stringify(target)
+    const pairingRevision =
+      target.kind === 'environment'
+        ? getRuntimeEnvironmentRevision(target.environmentId)
+        : undefined
+    const owner = JSON.stringify([target, pairingRevision])
     if (!capability || capability.owner !== owner || capability.expires < Date.now()) {
       capability = {
         owner,
@@ -48,7 +60,7 @@ export function createEditorRouteResolver() {
           target,
           'editor.openIdeaStatus',
           {},
-          { wake: false }
+          { wake: false, expectedEnvironmentPairingRevision: pairingRevision }
         ).catch(() => null)
       }
     }
@@ -59,9 +71,11 @@ export function createEditorRouteResolver() {
 
     return {
       target,
+      pairingRevision,
       worktree: toRuntimeWorktreeSelector(ctx.worktreeId),
       relativePath,
       documentProtocol: status.documentProtocol ?? 0,
+      renameProtocol: status.renameProtocol ?? 0,
       navigationProtocol: status.navigationProtocol ?? 0
     }
   }

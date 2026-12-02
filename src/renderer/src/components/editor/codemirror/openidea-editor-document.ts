@@ -1,13 +1,9 @@
 import type { ChangeSet, Text } from '@codemirror/state'
 import { runKeyedSerializedOperation } from '../../../../../shared/concurrency/keyed-serialized-operations'
-import type {
-  OpenIdeaDocumentOperation,
-  OpenIdeaNavigationAction,
-  OpenIdeaDocumentResult
-} from '../../../../../shared/rpc-contract/editor/openidea-document'
+import type { OpenIdeaNavigationAction } from '../../../../../shared/rpc-contract/editor/openidea-document'
 import type { OpenIdeaPosition } from '../../../../../shared/rpc-contract/editor/openidea-params'
 import type { CodeDiagnostic } from '@/store/code-intelligence/code-intelligence-types'
-import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
+import { sendOpenIdeaDocument as send } from './openidea-document-rpc'
 import {
   createEditorRouteResolver,
   type OpenIdeaRoute,
@@ -16,19 +12,6 @@ import {
 
 type Lease = { handle: string; version: number; doc: Text; route: OpenIdeaRoute }
 type DraftChange = { before: Text; after: Text; changes: ChangeSet }
-function send(route: OpenIdeaRoute, operation: OpenIdeaDocumentOperation) {
-  return callRuntimeRpc<OpenIdeaDocumentResult>(
-    route.target,
-    'editor.document',
-    {
-      worktree: route.worktree,
-      relativePath: route.relativePath,
-      operation
-    },
-    { wake: false }
-  )
-}
-
 export class OpenIdeaEditorDocument {
   private lease?: Lease
   private changes?: DraftChange
@@ -202,10 +185,7 @@ export class OpenIdeaEditorDocument {
     return reply?.kind === 'outline' ? reply.items : null
   }
 
-  async locations(doc: Text, action: OpenIdeaNavigationAction, pos: OpenIdeaPosition) {
-    if ((await this.navigationProvider(doc)) === 'legacy') {
-      return 'legacy' as const
-    }
+  private async waitForSemantics(doc: Text, pos: OpenIdeaPosition): Promise<boolean> {
     if (!this.semanticReady && /\.[cm]?[jt]sx?$/i.test(this.context().filePath)) {
       // vtsls answers syntax requests while the TypeScript project is still loading.
       const deadline = Date.now() + 10_000
@@ -213,7 +193,7 @@ export class OpenIdeaEditorDocument {
       while (!this.disposed && (!this.currentDoc || this.currentDoc === doc)) {
         const hover = await this.query(doc, { kind: 'hover', pos })
         if (hover?.kind !== 'hover') {
-          return null
+          return false
         }
         if (!hover.hover?.contents.value.includes('(loading...)')) {
           this.semanticReady = true
@@ -227,6 +207,45 @@ export class OpenIdeaEditorDocument {
         await new Promise<void>((resolve) => setTimeout(resolve, delay))
         delay = Math.min(delay * 2, 800)
       }
+    }
+    return !this.disposed && (!this.currentDoc || this.currentDoc === doc)
+  }
+
+  async renameTarget(doc: Text, pos: OpenIdeaPosition) {
+    const route = await this.resolve(this.context(), doc.length)
+    if (route === 'legacy' || (route && !route.renameProtocol && route.target.kind === 'local')) {
+      return 'legacy' as const
+    }
+    if (!route || !route.renameProtocol) {
+      throw new Error('Rename is unavailable on this execution host')
+    }
+    if (!(await this.waitForSemantics(doc, pos))) {
+      return null
+    }
+    const lease = await runKeyedSerializedOperation(this.queue, 'sync', () => this.synchronize(doc))
+    if (!lease || this.disposed || this.currentDoc !== doc) {
+      return null
+    }
+    const { handle, version } = lease
+    const reply = await send(route, { kind: 'prepareRename', handle, version, pos })
+    if (reply.kind !== 'renameRange' || !reply.range || this.currentDoc !== doc || this.disposed) {
+      return null
+    }
+    return {
+      route,
+      handle,
+      version,
+      range: reply.range,
+      isCurrent: () => !this.disposed && this.currentDoc === doc && this.lease === lease
+    }
+  }
+
+  async locations(doc: Text, action: OpenIdeaNavigationAction, pos: OpenIdeaPosition) {
+    if ((await this.navigationProvider(doc)) === 'legacy') {
+      return 'legacy' as const
+    }
+    if (!(await this.waitForSemantics(doc, pos))) {
+      return null
     }
     const result = await this.query(doc, { kind: 'navigate', action, pos })
     return result?.kind === 'locations' ? result : null

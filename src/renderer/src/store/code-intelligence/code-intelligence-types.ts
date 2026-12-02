@@ -1,7 +1,21 @@
 import type { EditorSourceWorkspace } from '@/lib/editor/file-operations/editor-source-location'
-import type { OpenIdeaNavigationAction } from '../../../../shared/rpc-contract/editor/openidea-document'
+import type {
+  OpenIdeaNavigationAction,
+  OpenIdeaRenameFile
+} from '../../../../shared/rpc-contract/editor/openidea-document'
 
+export type EditorRenamePreview = {
+  readonly awaitingReceipt: boolean
+  files: OpenIdeaRenameFile[]
+  apply: () => Promise<void>
+  dispose: () => void
+}
+export type EditorRenameTarget = {
+  name: string
+  preview: (newName: string) => Promise<EditorRenamePreview>
+}
 export type EditorNavigationSource = {
+  rename: (line: number, column: number) => Promise<EditorRenameTarget | 'legacy' | null>
   workspace?: EditorSourceWorkspace
   viewId: string
   local: boolean

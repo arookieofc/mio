@@ -1,9 +1,7 @@
+import { verifyDebugChannel } from './openidea-debug-smoke'
 import assert from 'node:assert/strict'
 import { setTimeout as delay } from 'node:timers/promises'
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
-import { OpenIdeaDebugChannel } from '../../../../src/main/editor/openidea/openidea-debug-channel'
-import { acquireOpenIdeaProject } from '../../../../src/main/editor/openidea/openidea-project'
-import type { OpenIdeaDebugFrame } from '../../../../src/shared/rpc-contract/editor/openidea-debug'
 import { OpenIdeaDocuments } from '../../../../src/main/editor/openidea/openidea-documents'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -36,7 +34,7 @@ async function verify(): Promise<void> {
     ])
     await server.initialize()
     await server.invoke('open_project', { path: root })
-    const documents = new OpenIdeaDocuments()
+    const documents = new OpenIdeaDocuments(root)
     const draft = 'const label = "🍀中文";\nconst probe = { oldMember: true };\nprobe.'
     const views = await Promise.all(
       [0, 1].map(() => documents.run(server, source, { kind: 'open', text: draft }))
@@ -125,6 +123,64 @@ async function verify(): Promise<void> {
       outline.kind === 'outline' &&
         outline.items.some((item) => item.name === 'marker' && item.selection_range.start.col === 6)
     )
+    const rename = {
+      kind: 'previewRename',
+      pos: { line: 0, col: withImport.indexOf('Marker') + 1 },
+      newName: 'DraftMarker',
+      handle: second.handle,
+      version: edited.version
+    } as const
+    const firstRename = await documents.run(server, source, rename)
+    assert.ok(firstRename.kind === 'renamePreview')
+    assert.deepEqual(firstRename.files.map((f) => f.path).sort(), ['main.ts', 'types.ts'])
+    const types = join(root, 'types.ts')
+    const originalType = await readFile(types, 'utf8')
+    // A change outside the IDE between preview and apply must preserve both files.
+    await writeFile(types, `${originalType}// concurrent edit\n`)
+    const apply = {
+      kind: 'applyRename',
+      handle: second.handle,
+      version: edited.version,
+      ticket: firstRename.ticket
+    } as const
+    await assert.rejects(documents.run(server, source, apply), /changed|stale|preview|out of sync/i)
+    assert.equal(await readFile(types, 'utf8'), `${originalType}// concurrent edit\n`)
+    assert.equal(await readFile(source, 'utf8'), original)
+    const fresh = await documents.run(server, source, rename)
+    assert.ok(fresh.kind === 'renamePreview' && fresh.ticket !== firstRename.ticket)
+    const commit = { ...apply, ticket: fresh.ticket, drafts: [second.handle] }
+    assert.deepEqual(await documents.run(server, source, commit, 'another-workspace'), {
+      kind: 'expired'
+    })
+    assert.deepEqual(await documents.run(server, source, commit), { kind: 'renameApplied' })
+    assert.deepEqual(await documents.run(server, source, commit), { kind: 'renameApplied' })
+    assert.deepEqual(
+      await documents.run(server, source, {
+        kind: 'renameDraft',
+        handle: second.handle,
+        draft: second.handle,
+        ticket: fresh.ticket,
+        offset: 0
+      }),
+      {
+        kind: 'renameDraft',
+        text: withImport.replace('Marker', 'DraftMarker'),
+        remaining: false
+      }
+    )
+    assert.equal(
+      await readFile(types, 'utf8'),
+      `${originalType.replace('Marker', 'DraftMarker')}// concurrent edit\n`
+    )
+    assert.equal(await readFile(source, 'utf8'), original)
+    const after = await documents.run(server, source, {
+      kind: 'outline',
+      handle: second.handle,
+      version: edited.version
+    })
+    assert.ok(
+      after.kind === 'conflict' && after.text === withImport.replace('Marker', 'DraftMarker')
+    )
     await documents.run(server, source, { kind: 'close', handle: second.handle })
     assert.deepEqual(
       await documents.run(server, source, { kind: 'renew', handle: second.handle }),
@@ -144,114 +200,11 @@ async function verify(): Promise<void> {
 
     await verifyDebugChannel(binary, root, program, python)
     console.log(
-      'Verified split-view draft completion, cross-file definition and references, debug ownership, event replay, stepping and evaluation.'
+      'Verified split-view draft completion, cross-file definition and references, transactional rename and draft recovery, debug ownership, event replay, stepping and evaluation.'
     )
   } finally {
     server.close()
     await rm(root, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 })
-  }
-}
-
-async function verifyDebugChannel(binary: string, root: string, program: string, python: string) {
-  const owner = { root, worktreeId: 'smoke-workspace', caller: 'smoke-device' }
-  const held = await acquireOpenIdeaProject(binary, root, owner.caller)
-  try {
-    const channel = await OpenIdeaDebugChannel.open(binary, owner)
-    try {
-      const stopped = Promise.withResolvers<number>()
-      const stepped = Promise.withResolvers<void>()
-      const exited = Promise.withResolvers<void>()
-      let stopSequence = 0
-      const observe = (frame: OpenIdeaDebugFrame) => {
-        if (frame.kind !== 'event') {
-          return
-        }
-        const event = frame.payload.event
-        if (event.kind === 'stopped') {
-          if (stopSequence === 0) {
-            stopSequence = frame.sequence
-            stopped.resolve(event.threadId)
-          } else if (frame.sequence > stopSequence) {
-            stepped.resolve()
-          }
-        } else if (event.kind === 'terminated') {
-          exited.resolve()
-        }
-      }
-      const detach = channel.subscribe(observe, 0)
-      await channel.run({
-        command: 'set_breakpoints',
-        path: program,
-        breakpoints: [{ line: 2, enabled: true }]
-      })
-      const session = await channel.run({
-        command: 'start',
-        config: {
-          name: 'Orca smoke',
-          adapter: 'debugpy',
-          request: 'launch',
-          program,
-          args: [],
-          cwd: root,
-          env: {},
-          extraJson: JSON.stringify({ python, console: 'internalConsole' })
-        }
-      })
-      assert.ok(typeof session === 'number')
-      const signal = AbortSignal.timeout(30_000)
-      const deadline = new Promise<never>((_, reject) =>
-        signal.addEventListener('abort', () => reject(new Error('Timed out waiting for debugpy')), {
-          once: true
-        })
-      )
-      const threadId = await Promise.race([stopped.promise, deadline])
-      detach()
-      assert.throws(() =>
-        OpenIdeaDebugChannel.find(channel.handle, { ...owner, caller: 'another-device' })
-      )
-      assert.throws(() =>
-        OpenIdeaDebugChannel.find(channel.handle, { ...owner, worktreeId: 'another-workspace' })
-      )
-      await assert.rejects(channel.run({ command: 'resume', session, threadId }), /disconnected/)
-      const resumed = OpenIdeaDebugChannel.find(channel.handle, owner)
-      const replay: number[] = []
-      resumed.subscribe((frame) => {
-        if (frame.kind === 'event') {
-          replay.push(frame.sequence)
-          observe(frame)
-        }
-      }, stopSequence - 1)
-      assert.equal(replay[0], stopSequence)
-      async function verifyStop(line: number, value: string) {
-        const frames = await resumed.run({
-          command: 'stack_trace',
-          session: Number(session),
-          threadId
-        })
-        assert.ok(Array.isArray(frames) && frames[0]?.line === line)
-        const result = await resumed.run({
-          command: 'evaluate_in',
-          session: Number(session),
-          frameId: frames[0].id,
-          expression: 'value',
-          context: 'watch'
-        })
-        assert.ok(
-          result && typeof result === 'object' && 'value' in result && result.value === value
-        )
-      }
-      await verifyStop(2, '40')
-      await resumed.run({ command: 'step_over', session, threadId })
-      await Promise.race([stepped.promise, deadline])
-      await verifyStop(3, '42')
-      await resumed.run({ command: 'resume', session, threadId })
-      await Promise.race([exited.promise, deadline])
-    } finally {
-      await channel.close()
-    }
-  } finally {
-    held.server.close()
-    held.release()
   }
 }
 

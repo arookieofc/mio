@@ -60,6 +60,7 @@ export function notifyLspDidSave(ctx: OpenIdeaEditorContext, text: string): void
 }
 
 export type CodeLspSyncParams = OpenIdeaEditorContext & {
+  fileId: string
   fileKey: string
   language: string
 }
@@ -71,10 +72,10 @@ export function createCodeLspSyncExtension(
   installCodeLspEventListeners()
 
   return ViewPlugin.define((view: EditorView) => {
-    const { filePath, fileKey, workspaceRoot, language } = getParams()
+    const { filePath, fileKey, fileId, workspaceRoot, language } = getParams()
     const unregisterBuffer =
       resolveEditorHost(getParams())?.kind === 'local'
-        ? registerLiveCodeBufferReader(fileKey, () => view.state.doc.toString())
+        ? registerLiveCodeBufferReader(fileId, () => view.state.doc.toString())
         : undefined
     let timer: ReturnType<typeof setTimeout> | null = null
     let disposed = false

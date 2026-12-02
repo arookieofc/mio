@@ -1,6 +1,10 @@
+import { OpenIdeaWorkspaceRename } from './openidea-workspace-rename'
 import { randomUUID } from 'node:crypto'
 import { runKeyedSerializedOperation } from '../../../shared/concurrency/keyed-serialized-operations'
-import type { OpenIdeaCompletion } from '../../../shared/rpc-contract/editor/openidea-params'
+import type {
+  OpenIdeaCompletion,
+  OpenIdeaRange
+} from '../../../shared/rpc-contract/editor/openidea-params'
 import type {
   OpenIdeaDiagnostic,
   OpenIdeaHover,
@@ -20,7 +24,13 @@ type DocumentSnapshot = {
   readOnly: boolean
 }
 type Server = ReturnType<typeof startOpenIdeaServer>
-type Lease = { doc: number; path: string; lastUsed: number }
+type Lease = {
+  doc: number
+  path: string
+  workspace: string
+  lastUsed: number
+  rename?: OpenIdeaWorkspaceRename
+}
 const LEASE_TTL_MS = 180_000
 
 export class OpenIdeaDocuments {
@@ -30,10 +40,13 @@ export class OpenIdeaDocuments {
 
   private nextSweep = 0
 
+  constructor(private readonly root: string) {}
+
   async run(
     server: Server,
     path: string,
-    op: OpenIdeaDocumentOperation
+    op: OpenIdeaDocumentOperation,
+    workspace = this.root
   ): Promise<OpenIdeaDocumentResult> {
     const now = Date.now()
     if (now >= this.nextSweep) {
@@ -56,13 +69,16 @@ export class OpenIdeaDocuments {
     if (!key) {
       return { kind: 'expired' }
     }
-    return runKeyedSerializedOperation(this.queues, key, () => this.execute(server, key, op))
+    return runKeyedSerializedOperation(this.queues, key, () =>
+      this.execute(server, key, op, workspace)
+    )
   }
 
   private async execute(
     server: Server,
     path: string,
-    op: OpenIdeaDocumentOperation
+    op: OpenIdeaDocumentOperation,
+    workspace: string
   ): Promise<OpenIdeaDocumentResult> {
     if (op.kind === 'open') {
       const snapshot = await server.invoke<DocumentSnapshot>('doc_open', { path })
@@ -85,7 +101,7 @@ export class OpenIdeaDocuments {
           })
         }
         const handle = randomUUID()
-        this.leases.set(handle, { path, doc: snapshot.id, lastUsed: Date.now() })
+        this.leases.set(handle, { path, workspace, doc: snapshot.id, lastUsed: Date.now() })
         return { kind: 'opened', handle, version }
       } catch (error) {
         await server.invoke('doc_close', { doc: snapshot.id }).catch(() => {})
@@ -93,7 +109,7 @@ export class OpenIdeaDocuments {
       }
     }
     const lease = this.leases.get(op.handle)
-    if (!lease || lease.path !== path) {
+    if (!lease || lease.path !== path || lease.workspace !== workspace) {
       return { kind: 'expired' }
     }
     lease.lastUsed = Date.now()
@@ -106,11 +122,31 @@ export class OpenIdeaDocuments {
       await server.invoke('doc_close', { doc })
       return { kind: 'closed' }
     }
+    if (op.kind === 'renameStatus') {
+      return lease.rename?.ticket === op.ticket
+        ? { kind: 'renameStatus', applied: lease.rename.applied }
+        : { kind: 'expired' }
+    }
+    if (op.kind === 'renameDraft') {
+      const text =
+        lease.rename?.ticket === op.ticket ? lease.rename.drafts?.get(op.draft) : undefined
+      if (text === undefined || op.offset > text.length) {
+        throw new Error('Rename draft has expired')
+      }
+      const end = op.offset + 64 * 1024
+      return { kind: 'renameDraft', text: text.slice(op.offset, end), remaining: end < text.length }
+    }
+    if (op.kind === 'applyRename' && lease.rename?.ticket === op.ticket && lease.rename.drafts) {
+      return { kind: 'renameApplied' }
+    }
     const snapshot = await server.invoke<DocumentSnapshot>('doc_snapshot', { doc })
     if (snapshot.large || snapshot.text.length > 1_000_000) {
       throw new Error('Document exceeds the IDE text limit')
     }
-    if (op.version !== snapshot.version) {
+    if (
+      op.version !== snapshot.version &&
+      !(op.kind === 'applyRename' && lease.rename?.ticket === op.ticket && lease.rename.applied)
+    ) {
       return { kind: 'conflict', version: snapshot.version, text: snapshot.text }
     }
     switch (op.kind) {
@@ -137,6 +173,49 @@ export class OpenIdeaDocuments {
           changes: { changes: op.changes }
         })
         return { kind: 'updated', version }
+      }
+      case 'prepareRename':
+        return {
+          kind: 'renameRange',
+          range: await server.invoke<OpenIdeaRange | null>('lsp_prepare_rename', {
+            doc,
+            pos: op.pos
+          })
+        }
+      case 'previewRename': {
+        lease.rename = undefined
+        lease.rename = await OpenIdeaWorkspaceRename.preview(
+          server,
+          this.root,
+          doc,
+          op.pos,
+          op.newName,
+          this.nextRequest++
+        )
+        return lease.rename.describe()
+      }
+      case 'applyRename': {
+        if (lease.rename?.ticket !== op.ticket) {
+          throw new Error('Rename preview has expired')
+        }
+        const rename = lease.rename
+        const retained = Array.from(new Set(op.drafts)).map((handle) => {
+          const pinned = this.leases.get(handle)
+          if (!pinned || pinned.workspace !== workspace || !rename.affects(pinned.path)) {
+            throw new Error('Rename draft has expired. Refresh the preview.')
+          }
+          return { handle, doc: pinned.doc }
+        })
+        await rename.apply(server)
+        const texts = new Map<number, string>()
+        await Promise.all(
+          Array.from(new Set(retained.map((pin) => pin.doc)), async (doc) => {
+            const snapshot = await server.invoke<DocumentSnapshot>('doc_snapshot', { doc })
+            texts.set(doc, snapshot.text)
+          })
+        )
+        rename.drafts = new Map(retained.map(({ handle, doc }) => [handle, texts.get(doc)!]))
+        return { kind: 'renameApplied' }
       }
       case 'complete': {
         const list = await server.invoke<{ items: OpenIdeaCompletion[] }>('lsp_completion', {
