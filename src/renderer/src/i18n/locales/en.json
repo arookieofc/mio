@@ -25302,6 +25302,16 @@
     }
   },
   "quickOpen": {
+    "symbolRuntimeUpdate": "Update the workspace runtime to search project symbols.",
+    "symbolResultCount": "Search results ({{count}})",
+    "symbols": "Symbols",
+    "goToSymbol": "Go to workspace symbol",
+    "typeSymbol": "Type a symbol name to search this workspace.",
+    "symbolQueryTooLong": "Use up to 256 characters for a symbol search.",
+    "symbolsSshUnavailable": "Symbol search requires an Orca runtime on the SSH host.",
+    "searchingSymbols": "Searching symbols…",
+    "indexingSymbols": "Indexing workspace…",
+    "noSymbols": "No matching symbols.",
     "moreMatchesAvailable": "More matches may be available. Refine your search to narrow the results.",
     "recentValidationFailed": "Recent files could not be checked: {{error}}",
     "installRipgrepOnRemote": "Install <code>ripgrep</code> on the remote to enable fast, gitignore-aware listing:",

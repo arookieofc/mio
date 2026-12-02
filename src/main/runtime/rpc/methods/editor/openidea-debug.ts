@@ -1,30 +1,16 @@
 import { acquireOpenIdeaProject } from '../../../../editor/openidea/openidea-project'
 import { WorktreeSelector } from '../../../../../shared/rpc-contract/filesystem/files-target-params'
 import { randomUUID } from 'node:crypto'
-import { realpath } from 'node:fs/promises'
+import { resolveOpenIdeaWorkspace } from './openidea-workspace'
 import {
   OpenIdeaDebugConnect,
   OpenIdeaDebugRequest
 } from '../../../../../shared/rpc-contract/editor/openidea-debug'
 import { OpenIdeaDebugChannel } from '../../../../editor/openidea/openidea-debug-channel'
 import { configuredOpenIdeaServer } from '../../../../editor/openidea/openidea-server'
-import { requireLocalRuntimeFileRoute } from '../../../files/file-target'
-import { rpcCallerOperationKey } from '../../callers/rpc-caller-identity'
-import { defineMethod, defineStreamingMethod, type RpcContext } from '../../core'
+import { defineMethod, defineStreamingMethod } from '../../core'
 import { bindStructuredAgentSessionStream } from '../structured-sessions/subscriptions/structured-agent-session-status-stream'
 
-async function debugOwner(ctx: RpcContext, worktree: string) {
-  if (!ctx.caller) {
-    throw new Error('Debug session owner unavailable')
-  }
-  const target = await ctx.runtime.resolveRuntimeFileTarget(worktree)
-  requireLocalRuntimeFileRoute(target)
-  return {
-    caller: rpcCallerOperationKey(ctx.caller),
-    worktreeId: target.worktree.id,
-    root: await realpath(target.worktree.path)
-  }
-}
 export const OPENIDEA_DEBUG_METHODS = [
   defineMethod({
     name: 'editor.debugProcesses',
@@ -35,7 +21,7 @@ export const OPENIDEA_DEBUG_METHODS = [
       if (!binary) {
         throw new Error('OpenIDEA server is not configured')
       }
-      const owner = await debugOwner(ctx, worktree)
+      const owner = await resolveOpenIdeaWorkspace(ctx, worktree)
       const held = await acquireOpenIdeaProject(binary, owner.root, owner.caller)
       try {
         return await held.server.invoke('debug_attachable_processes', {})
@@ -58,7 +44,7 @@ export const OPENIDEA_DEBUG_METHODS = [
         detach()
       )
       try {
-        const owner = await debugOwner(ctx, worktree)
+        const owner = await resolveOpenIdeaWorkspace(ctx, worktree)
         if (stream.isClosed()) {
           return
         }
@@ -91,6 +77,8 @@ export const OPENIDEA_DEBUG_METHODS = [
     permission: 'workspace',
     params: OpenIdeaDebugRequest,
     handler: async ({ worktree, handle, operation }, ctx) =>
-      OpenIdeaDebugChannel.find(handle, await debugOwner(ctx, worktree)).run(operation)
+      OpenIdeaDebugChannel.find(handle, await resolveOpenIdeaWorkspace(ctx, worktree)).run(
+        operation
+      )
   })
 ]

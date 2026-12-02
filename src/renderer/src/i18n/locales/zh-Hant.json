@@ -24554,6 +24554,16 @@
     }
   },
   "quickOpen": {
+    "symbolRuntimeUpdate": "請更新工作區的 Orca 執行階段以搜尋專案符號。",
+    "symbolResultCount": "搜尋結果（{{count}}）",
+    "symbols": "符號",
+    "goToSymbol": "尋找工作區符號",
+    "typeSymbol": "輸入符號名稱以搜尋目前的工作區。",
+    "symbolQueryTooLong": "符號名稱最多可輸入 256 個字元。",
+    "symbolsSshUnavailable": "搜尋符號需要在 SSH 主機上執行並配對 Orca。",
+    "searchingSymbols": "正在搜尋符號…",
+    "indexingSymbols": "正在為工作區建立索引…",
+    "noSymbols": "沒有相符的符號。",
     "moreMatchesAvailable": "可能還有更多符合項目。請縮小搜尋範圍。",
     "recentValidationFailed": "無法檢查最近的檔案：{{error}}",
     "installRipgrepOnRemote": "在遠端主機上安裝 <code>ripgrep</code>，即可快速列出檔案，並遵循 gitignore 規則：",

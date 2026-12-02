@@ -4,7 +4,12 @@ import { OPENIDEA_DEBUG_METHODS } from './openidea-debug'
 import { OpenIdeaDocumentParams } from '../../../../../shared/rpc-contract/editor/openidea-document'
 import { rpcCallerOperationKey } from '../../callers/rpc-caller-identity'
 import type { RpcContext } from '../../core'
-import { OpenIdeaCompletionParams } from '../../../../../shared/rpc-contract/editor/openidea-params'
+import { resolveOpenIdeaWorkspace } from './openidea-workspace'
+import { searchOpenIdeaSymbols } from '../../../../editor/openidea/openidea-project-symbols'
+import {
+  OpenIdeaCompletionParams,
+  OpenIdeaSymbolSearchParams
+} from '../../../../../shared/rpc-contract/editor/openidea-params'
 import { configuredOpenIdeaServer } from '../../../../editor/openidea/openidea-server'
 import {
   completeOpenIdeaSnapshot,
@@ -50,6 +55,19 @@ export const OPENIDEA_METHODS = [
       renameProtocol: 1,
       debugProtocol: 1
     })
+  }),
+  defineMethod({
+    name: 'editor.projectSymbols',
+    permission: 'workspace',
+    params: OpenIdeaSymbolSearchParams,
+    handler: async ({ worktree, query }, ctx) => {
+      const binary = configuredOpenIdeaServer()
+      if (!binary) {
+        throw new Error('OpenIDEA server is not configured on this host')
+      }
+      const { root, caller } = await resolveOpenIdeaWorkspace(ctx, worktree)
+      return searchOpenIdeaSymbols(binary, root, caller, query)
+    }
   }),
   defineMethod({
     name: 'editor.complete',

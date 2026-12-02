@@ -24713,6 +24713,16 @@
     }
   },
   "quickOpen": {
+    "symbolRuntimeUpdate": "请更新工作区的 Orca 运行时以搜索项目符号。",
+    "symbolResultCount": "搜索结果（{{count}}）",
+    "symbols": "符号",
+    "goToSymbol": "查找工作区符号",
+    "typeSymbol": "输入符号名称以搜索当前工作区。",
+    "symbolQueryTooLong": "符号名称最多可输入 256 个字符。",
+    "symbolsSshUnavailable": "搜索符号需要在 SSH 主机上运行并配对 Orca。",
+    "searchingSymbols": "正在搜索符号…",
+    "indexingSymbols": "正在为工作区建立索引…",
+    "noSymbols": "没有匹配的符号。",
     "moreMatchesAvailable": "可能还有更多匹配项，请优化搜索条件以缩小结果范围",
     "recentValidationFailed": "无法检查最近的文件：{{error}}",
     "installRipgrepOnRemote": "在远程主机上安装 <code>ripgrep</code>，即可按 .gitignore 规则快速列出文件：",

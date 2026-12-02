@@ -374,7 +374,7 @@ import {
 } from './connectors/connector-params'
 import { OpenIdeaDebugConnect, OpenIdeaDebugRequest } from './editor/openidea-debug'
 import { OpenIdeaDocumentParams } from './editor/openidea-document'
-import { OpenIdeaCompletionParams } from './editor/openidea-params'
+import { OpenIdeaCompletionParams, OpenIdeaSymbolSearchParams } from './editor/openidea-params'
 import {
   AttachParams as AttachParamsOfEmulatorParams,
   AxParams,
@@ -1589,6 +1589,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'editor.debugProcesses': WorktreeSelector,
   'editor.document': OpenIdeaDocumentParams,
   'editor.openIdeaStatus': null,
+  'editor.projectSymbols': OpenIdeaSymbolSearchParams,
   'emulator.attach': AttachParamsOfEmulatorParams,
   'emulator.availability': EmulatorAvailabilityParams,
   'emulator.ax': AxParams,
