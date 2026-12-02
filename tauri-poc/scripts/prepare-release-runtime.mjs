@@ -1,3 +1,5 @@
+import { stageOpenIdeaServer } from '../../config/scripts/orcad-distribution/prebuilds/stage-openidea-server.mjs'
+import { readFile } from 'node:fs/promises'
 import { build } from 'esbuild'
 import { copyFileSync, cpSync, existsSync, mkdirSync, rmSync } from 'node:fs'
 import { createRequire } from 'node:module'
@@ -31,6 +33,10 @@ for (const name of ['orcad', 'runtimes']) {
   mkdirSync(destination, { recursive: true })
   cpSync(source, destination, { recursive: true })
 }
+
+const orcadSlot = join(resourceRoot, 'orcad')
+const target = (await readFile(join(orcadSlot, '.server-target'), 'utf8')).trim()
+await stageOpenIdeaServer(orcadSlot, target)
 
 // Why fail loudly here: the packaged admin probe and orcad CLI slot both run
 // `orcad/bin/orca.exe` from the resources bundle, and a bundle without it would

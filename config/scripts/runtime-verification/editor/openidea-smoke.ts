@@ -12,7 +12,7 @@ import {
 } from '../../../../src/main/editor/openidea/openidea-server'
 
 async function verify(): Promise<void> {
-  const binary = configuredOpenIdeaServer()
+  const binary = await configuredOpenIdeaServer()
   const python = process.env.OPENIDEA_SMOKE_PYTHON
   if (!binary || !python) {
     throw new Error(

@@ -1,6 +1,8 @@
 import { build } from 'esbuild'
 import { mkdirSync, existsSync } from 'node:fs'
-import { join, resolve } from 'node:path'
+import { currentTarget } from '../../config/scripts/orcad-distribution/prebuilds/server-build-target.mjs'
+import { stageOpenIdeaServer } from '../../config/scripts/orcad-distribution/prebuilds/stage-openidea-server.mjs'
+import { isAbsolute, join, resolve } from 'node:path'
 import {
   ORCAD_CHILD_ENTRY_POINTS,
   ORCAD_COMMONJS_MODULE_OPTIONS,
@@ -18,6 +20,10 @@ const root = resolve(import.meta.dirname, '../..')
 const output = join(root, '.cache', 'orcad-dev')
 mkdirSync(output, { recursive: true })
 process.chdir(root)
+
+if (!process.env.ORCA_OPENIDEA_SERVER || !isAbsolute(process.env.ORCA_OPENIDEA_SERVER)) {
+  await stageOpenIdeaServer(output, currentTarget())
+}
 
 if (process.platform === 'win32') {
   const addon = join(output, 'windows-security.node')

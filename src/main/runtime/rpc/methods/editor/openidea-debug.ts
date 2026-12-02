@@ -17,7 +17,7 @@ export const OPENIDEA_DEBUG_METHODS = [
     permission: 'host-admin',
     params: WorktreeSelector,
     handler: async ({ worktree }, ctx) => {
-      const binary = configuredOpenIdeaServer()
+      const binary = await configuredOpenIdeaServer()
       if (!binary) {
         throw new Error('OpenIDEA server is not configured')
       }
@@ -35,7 +35,7 @@ export const OPENIDEA_DEBUG_METHODS = [
     permission: 'workspace',
     params: OpenIdeaDebugConnect,
     handler: async ({ worktree, resume }, ctx, emit) => {
-      const binary = configuredOpenIdeaServer()
+      const binary = await configuredOpenIdeaServer()
       if (!binary) {
         throw new Error('OpenIDEA server is not configured')
       }

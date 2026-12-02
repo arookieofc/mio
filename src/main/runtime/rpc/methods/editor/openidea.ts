@@ -29,7 +29,7 @@ async function resolveEditorFile(
   params: { worktree: string; relativePath: string },
   closing = false
 ) {
-  const binary = configuredOpenIdeaServer()
+  const binary = await configuredOpenIdeaServer()
   if (!binary) {
     throw new Error('OpenIDEA server is not configured')
   }
@@ -54,8 +54,8 @@ export const OPENIDEA_METHODS = [
     name: 'editor.openIdeaStatus',
     permission: 'workspace',
     params: null,
-    handler: () => ({
-      configured: Boolean(configuredOpenIdeaServer()),
+    handler: async () => ({
+      configured: Boolean(await configuredOpenIdeaServer()),
       documentProtocol: 1,
       navigationProtocol: 1,
       renameProtocol: 1,
@@ -67,7 +67,7 @@ export const OPENIDEA_METHODS = [
     permission: 'host-admin',
     params: OpenIdeaTrustRunProject,
     handler: async ({ worktree, expectedRoot }, ctx) => {
-      const binary = configuredOpenIdeaServer()
+      const binary = await configuredOpenIdeaServer()
       const owner = await resolveOpenIdeaWorkspace(ctx, worktree)
       if (!binary || owner.root !== expectedRoot) {
         throw new Error('The project changed. Refresh its trust status.')
@@ -90,7 +90,7 @@ export const OPENIDEA_METHODS = [
     permission: 'workspace',
     params: OpenIdeaRunParams,
     handler: async ({ worktree, operation }, ctx) => {
-      const binary = configuredOpenIdeaServer()
+      const binary = await configuredOpenIdeaServer()
       if (!binary) {
         throw new Error('Configure OpenIDEA on the workspace host to run projects.')
       }
@@ -102,7 +102,7 @@ export const OPENIDEA_METHODS = [
     permission: 'workspace',
     params: OpenIdeaSymbolSearchParams,
     handler: async ({ worktree, query }, ctx) => {
-      const binary = configuredOpenIdeaServer()
+      const binary = await configuredOpenIdeaServer()
       if (!binary) {
         throw new Error('OpenIDEA server is not configured on this host')
       }

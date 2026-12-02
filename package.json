@@ -48,6 +48,7 @@
     "build:native": "node config/scripts/native-build/composition/build-native-for-platform.mjs",
     "build:notification-status-macos": "node config/scripts/native-build/macos/build-notification-status-macos.mjs",
     "build:orcad": "pnpm run build:packages && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON config/scripts/orcad-distribution/prebuilds/build-orcad-node.mjs",
+    "build:orcad:ide": "pnpm run build:orcad && node config/scripts/orcad-distribution/prebuilds/stage-openidea-server.mjs",
     "build:orcad-prebuilds": "pnpm run build:packages && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON config/scripts/orcad-distribution/prebuilds/build-orcad-prebuilds.mjs",
     "build:orcad-template": "pnpm run build:packages && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON config/scripts/orcad-distribution/template/build-orcad-template.mjs",
     "build:packages": "node config/scripts/workspace-package-build/build-workspace-packages.mjs",

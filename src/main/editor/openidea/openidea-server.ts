@@ -1,5 +1,12 @@
 import { EventEmitter } from 'node:events'
-import { isAbsolute } from 'node:path'
+import { constants } from 'node:fs'
+import { access, stat } from 'node:fs/promises'
+import { isAbsolute, join } from 'node:path'
+import { hasAppEnvironment, getAppEnvironment } from '../../../shared/app-lifecycle/app-environment'
+import {
+  OPENIDEA_PROTOCOL,
+  openIdeaServerArtifact
+} from '../../../shared/editor/openidea-distribution'
 import { spawnProcess } from '@orca/process-host'
 import {
   createMessageConnection,
@@ -7,10 +14,37 @@ import {
   StreamMessageWriter
 } from 'vscode-jsonrpc/node'
 
-/** The executable is selected by the execution host, never by a workspace or an RPC caller. */
-export function configuredOpenIdeaServer(): string | undefined {
-  const binary = process.env.ORCA_OPENIDEA_SERVER
-  return binary && isAbsolute(binary) ? binary : undefined
+let lastExecutable: { path: string; check: Promise<string | undefined> } | undefined
+
+async function executable(path: string): Promise<string | undefined> {
+  try {
+    if (!(await stat(path)).isFile()) {
+      return undefined
+    }
+    await access(path, constants.X_OK)
+    return path
+  } catch {
+    return undefined
+  }
+}
+
+export async function configuredOpenIdeaServer(): Promise<string | undefined> {
+  // Only the host's explicit override or its installed runtime can supply executable code.
+  const override = process.env.ORCA_OPENIDEA_SERVER
+  let path = override
+  if (!path && hasAppEnvironment() && getAppEnvironment().isPackaged()) {
+    path = join(
+      getAppEnvironment().getAppPath(),
+      openIdeaServerArtifact(process.platform === 'win32')
+    )
+  }
+  if (!path || !isAbsolute(path)) {
+    return undefined
+  }
+  if (lastExecutable?.path !== path) {
+    lastExecutable = { path, check: executable(path) }
+  }
+  return lastExecutable.check
 }
 
 export function startOpenIdeaServer(binary: string) {
@@ -82,8 +116,8 @@ export function startOpenIdeaServer(binary: string) {
       return closed
     },
     async initialize(): Promise<void> {
-      const info = await request<{ protocol: number }>('initialize', { version: 4 })
-      if (info.protocol !== 4) {
+      const info = await request<{ protocol: number }>('initialize', { version: OPENIDEA_PROTOCOL })
+      if (info.protocol !== OPENIDEA_PROTOCOL) {
         throw new Error(`Unsupported OpenIDEA protocol ${info.protocol}`)
       }
     },
