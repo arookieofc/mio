@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto'
+import { generateId } from '../../runtime/orchestration/db/generated-id'
 import { isFinalAutomationRunStatus } from '../../../shared/automations/history/automation-run'
 import { normalizeSetupSkippedContent } from './automation-setup-skipped-content'
 import { invalidateLocalWorktreeMetadataPruneInputs } from '../../workspaces/catalog/local-worktree-metadata-prune-gate'
@@ -112,6 +113,7 @@ export function createAutomationRun(
     id,
     automationId: automation.id,
     runNumber,
+    ...(automation.pipeline ? { orchestrationRunId: generateId('run') } : {}),
     runContext: automation.runContext ?? null,
     sourceContext: automation.sourceContext ?? null,
     title: `${automation.name} run ${runNumber}`,
@@ -252,6 +254,9 @@ export function updateAutomationRun(
     startedAt: current.startedAt ?? now,
     dispatchedAt:
       result.status === 'dispatched' ? (result.dispatchedAt ?? now) : current.dispatchedAt,
+    ...(result.coordinatorTurnCompletedAt !== undefined
+      ? { coordinatorTurnCompletedAt: result.coordinatorTurnCompletedAt }
+      : {}),
     ...(result.handledInTurn ? { handledInTurn: true as const } : {}),
     // Launch evidence is durable: the first recorded dispatch-start time survives later rewrites.
     ...((current.launchedAt ?? result.launchedAt) !== undefined

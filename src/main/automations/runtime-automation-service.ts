@@ -133,13 +133,39 @@ export function createRuntimeAutomationService(input: {
               )
               const { observeAutomationChatRun } =
                 await import('./observation/runtime-chat-run-observer')
-              if (sentByRun) {
+              if (sentByRun && run.coordinatorTurnCompletedAt === undefined) {
                 const recovery = await import('./observation/self-sent-run-restart-recovery')
                 await recovery.sendRunPromptKeptAtRestart(runtime, run, options.signal)
               }
+              if (run.orchestrationRunId) {
+                const { observePipeline } = await import('./automation-pipeline-run')
+                if (run.coordinatorTurnCompletedAt === undefined) {
+                  const firstTurn = await observeAutomationChatRun(
+                    runtime,
+                    run,
+                    options.signal,
+                    true
+                  )
+                  if (firstTurn.status !== 'completed') {
+                    return firstTurn
+                  }
+                  options.signal.throwIfAborted()
+                  await service.markDispatchResult({
+                    runId: run.id,
+                    status: 'dispatched',
+                    dispatchedAt: run.dispatchedAt ?? run.createdAt,
+                    coordinatorTurnCompletedAt: Date.now()
+                  })
+                }
+                return await observePipeline(
+                  runtime.getOrchestrationDb(),
+                  run.orchestrationRunId,
+                  options.signal
+                )
+              }
               return await observeAutomationChatRun(runtime, run, options.signal, sentByRun)
             } catch (error) {
-              if (options.signal.aborted) {
+              if (options.signal.aborted || input.isHostQuitting?.()) {
                 throw error
               }
               console.error('[automations] chat run observation failed:', error)

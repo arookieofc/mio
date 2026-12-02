@@ -4,6 +4,7 @@ import type {
   AutomationCreateInput,
   AutomationUpdateInput
 } from '../../../../../shared/automations/automation-definition'
+import { EVENT_ONLY_SCHEDULE } from '../../../../../shared/automation-event-triggers'
 import { translate } from '@/i18n/i18n'
 import { listAutomationsForTarget } from '../hosts/automation-host-client'
 import {
@@ -108,6 +109,7 @@ export async function saveBotAutomation(
     const updates: AutomationUpdateInput = {
       name: draft.name,
       prompt: draft.prompt,
+      ...(draft.pipeline !== local.draftAtOpen?.pipeline ? { pipeline: draft.pipeline } : {}),
       // Unchanged, it is left out, so an automation whose bot was deleted can still be renamed.
       ...(isSameBotTarget(current?.bot, bot) ? {} : { bot }),
       timezone,
@@ -151,11 +153,11 @@ export async function saveBotAutomation(
       ? botAutomationSetup(bot, { agent: draft.agentId }).agent
       : draft.agentId,
     bot,
+    ...(draft.pipeline ? { pipeline: draft.pipeline } : {}),
     projectId: '',
     workspaceMode: 'existing',
     timezone,
-    rrule,
-    dtstart: time.now,
+    ...(draft.eventsOnly ? EVENT_ONLY_SCHEDULE : { rrule, dtstart: time.now }),
     missedRunGraceMinutes
   }
   const saved = await createAutomationOnDestination(

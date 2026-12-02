@@ -40,6 +40,7 @@ import { callerChat } from './automation-caller-chat'
 import { automationItemFlag, linkAutomationToItem } from './automation-item-link'
 import { BOT_CHAT_ID_PREFIX } from '../../shared/bots/bot-chat-row'
 import type { AutomationOnce } from '../../shared/automation-once'
+import type { AutomationPipeline } from '../../shared/automations/automation-pipeline'
 
 // A bot brings its own folder and session, so these flags have nothing to set.
 const NOT_WITH_BOT_FLAGS = [
@@ -234,7 +235,11 @@ export async function getBotTargetFlags(
   if (conflict) {
     throw new RuntimeClientError('invalid_argument', `--${conflict} cannot be used with --bot`)
   }
-  const runsInChoice = parseRunsIn(getOptionalStringFlag(flags, 'runs-in'), once ? 'chat' : 'new')
+  const pipeline = flags.has('pipeline-file')
+  const runsInChoice = parseRunsIn(
+    getOptionalStringFlag(flags, 'runs-in'),
+    once && !pipeline ? 'chat' : 'new'
+  )
   const { runsIn } = runsInChoice
   const asked = parseResultsTo(getOptionalStringFlag(flags, 'results-to'))
   // Listing first also refuses a host without bots, which would drop the bot and target cwd.
@@ -243,7 +248,8 @@ export async function getBotTargetFlags(
     throw new RuntimeClientError('invalid_argument', THREAD_REPLIES_UNSUPPORTED)
   }
   const resultsTo =
-    asked ?? (once ? 'chat' : defaultResultsTo(runsIn, on, schedule, bot.threadReplies))
+    asked ??
+    (pipeline ? 'none' : once ? 'chat' : defaultResultsTo(runsIn, on, schedule, bot.threadReplies))
   return {
     bot,
     target: withAgentSetup({ botId: bot.id, ...runsInChoice, resultsTo }, agentEdit, bot)
@@ -299,7 +305,8 @@ export async function createBotAutomation(
   { bot, target }: { bot: Bot; target: AutomationBotTarget },
   schedule: { rrule: string; dtstart: number },
   on: AutomationEventTrigger[] | undefined,
-  once?: AutomationOnce
+  once?: AutomationOnce,
+  pipeline?: AutomationPipeline
 ) {
   // Checked here too, since an older host saves the rule and it never fires.
   const refusal = botEventTriggerRefusal(bot, on ?? [])
@@ -313,6 +320,7 @@ export async function createBotAutomation(
     precheck: getPrecheckFlag(flags),
     agentId: botAutomationSetup(target, bot).agent,
     bot: target,
+    ...(pipeline ? { pipeline } : {}),
     workspaceMode: 'existing',
     ...getTimezoneFlags(flags),
     enabled: getEnabledFlag(flags),
@@ -321,7 +329,7 @@ export async function createBotAutomation(
     ...(on?.length ? { on } : {}),
     ...(once ? { once } : {}),
     ...callerChat(),
-    ...(flags.has('runs-in') ? {} : { runsInDefault: true })
+    ...(flags.has('runs-in') || pipeline ? {} : { runsInDefault: true })
   })
   if (item !== undefined) {
     await linkAutomationToItem(client, item, saved.result.automation.id)

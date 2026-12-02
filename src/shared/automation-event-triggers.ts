@@ -308,7 +308,7 @@ export function assertAutomationEventTriggers(automation: Automation): void {
   const triggers = automation.on ?? []
   if (automation.once) {
     assertOnceStarts(automation)
-  } else if (!hasAutomationSchedule(automation) && triggers.length === 0) {
+  } else if (!hasAutomationSchedule(automation) && triggers.length === 0 && !automation.pipeline) {
     throw new Error('An automation needs a schedule or an event to start it.')
   }
   if (triggers.length === 0) {

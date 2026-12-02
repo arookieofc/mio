@@ -173,6 +173,7 @@ export class RuntimeAutomationController {
           runContext: input.runContext,
           sourceContext: input.sourceContext,
           ...(botTarget ? { bot: botTarget } : {}),
+          ...(input.pipeline ? { pipeline: input.pipeline } : {}),
           ...(on ? { on } : {}),
           ...(input.once ? { once: input.once } : {}),
           projectId: target.projectId,

@@ -135,7 +135,13 @@ export function AutomationEditorSettingsSidebar({
         recordedProject={destination?.recordedProject}
         value={draft.projectId}
         onValueChange={(projectId) => {
-          onDraftChange((current) => ({ ...current, bot: null, botHostId: undefined }))
+          onDraftChange((current) => ({
+            ...current,
+            bot: null,
+            botHostId: undefined,
+            pipeline: undefined,
+            eventsOnly: false
+          }))
           onProjectChange(projectId)
         }}
         placeholder={
@@ -205,22 +211,31 @@ export function AutomationEditorSettingsSidebar({
             }
           />
         ) : null}
-        <AutomationBotTargetFields
-          target={botTarget}
-          bot={targetBot}
-          agentField={
-            targetBot ? (
-              <AutomationBotAgentField
-                target={botTarget}
-                bot={targetBot}
-                onChange={(bot) => onDraftChange((current) => ({ ...current, bot }))}
-              />
-            ) : null
-          }
-          threadReplies={threadReplies}
-          hasEventThread={botEventsHaveThreads(draft.eventsOnly === true, saved?.on ?? [])}
-          onChange={(bot) => onDraftChange((current) => ({ ...current, bot }))}
-        />
+        {draft.pipeline ? (
+          <p className="text-xs text-muted-foreground">
+            {t(
+              'automations.pipeline.target',
+              'Each run opens a coordinator chat. Results stay in its run history.'
+            )}
+          </p>
+        ) : (
+          <AutomationBotTargetFields
+            target={botTarget}
+            bot={targetBot}
+            agentField={
+              targetBot ? (
+                <AutomationBotAgentField
+                  target={botTarget}
+                  bot={targetBot}
+                  onChange={(bot) => onDraftChange((current) => ({ ...current, bot }))}
+                />
+              ) : null
+            }
+            threadReplies={threadReplies}
+            hasEventThread={botEventsHaveThreads(draft.eventsOnly === true, saved?.on ?? [])}
+            onChange={(bot) => onDraftChange((current) => ({ ...current, bot }))}
+          />
+        )}
       </aside>
     )
   }

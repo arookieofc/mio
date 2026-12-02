@@ -196,6 +196,16 @@ export async function prepareAutomationLaunchSetup<
   authority: AutomationAuthorityRef,
   input: T
 ): Promise<Omit<T, 'launchSetupPatch'> & Pick<AutomationCreateInput, 'launchSetupPatch'>> {
+  if (input.pipeline !== undefined) {
+    await assertAuthorityCapability(
+      authority,
+      'automations.pipeline.v1',
+      translate(
+        'automations.pipeline.updateRequired',
+        'Update Orca on the destination host to save workflow nodes.'
+      )
+    )
+  }
   const { launchSetupPatch, ...legacy } = input
   if (launchSetupPatch === undefined) {
     await assertExtraAgentArgsSupported(authority, input.extraAgentArgs)
