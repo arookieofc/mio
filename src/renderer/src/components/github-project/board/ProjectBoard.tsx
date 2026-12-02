@@ -1,4 +1,5 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
+import { Badge } from '@/components/ui/badge'
 import { cn } from '@/lib/class-names'
 import { useTranslate } from '@/i18n/use-translate'
 import ProjectBoardCard from './ProjectBoardCard'
@@ -19,7 +20,6 @@ import type {
   GitHubProjectTable
 } from '../../../../../shared/github/projects/project-types'
 
-const COLUMN_WIDTH_PX = 272
 const CARD_DRAG_MIME = 'application/x-orca-project-row'
 
 type Props = {
@@ -43,19 +43,35 @@ export default function ProjectBoard({
   const t = useTranslate()
   const field = useMemo(() => resolveBoardColumnField(table.selectedView), [table.selectedView])
   const columns = useMemo(
-    () => (field ? buildBoardColumns(field, sortRows(table, table.rows)) : []),
-    [field, table]
+    () =>
+      field
+        ? buildBoardColumns(field, sortRows(table, table.rows)).map((column) =>
+            column.key === EMPTY_PROJECT_GROUP_KEY
+              ? {
+                  ...column,
+                  label: t('projectBoard.noField', 'No {{field}}', { field: field.name })
+                }
+              : column
+          )
+        : [],
+    [field, table, t]
+  )
+  const dropColumns = useMemo(
+    () => columns.filter((column) => column.dropValue !== undefined),
+    [columns]
   )
   const rowsById = useMemo(() => new Map(table.rows.map((row) => [row.id, row])), [table.rows])
   const [dropTarget, setDropTarget] = useState<string | null>(null)
   const containerRef = useRef<HTMLDivElement | null>(null)
+  const pendingMoveFocus = useRef<string | null>(null)
 
   const fieldId = field?.id ?? null
   const moveRow = useCallback(
-    (rowId: string, column: ProjectBoardColumn): void => {
+    (rowId: string, column: ProjectBoardColumn, restoreFocus = false): void => {
       const row = rowsById.get(rowId)
       // Deleted options and read-only buckets have no valid mutation target.
       if (
+        !onEditField ||
         !row ||
         row.itemType === 'REDACTED' ||
         fieldId === null ||
@@ -74,11 +90,32 @@ export default function ProjectBoard({
               current?.kind === 'iteration' &&
               current.iterationId === drop.iterationId
       if (!alreadyThere) {
-        onEditField?.(row, fieldId, column.dropValue)
+        if (restoreFocus) {
+          pendingMoveFocus.current = rowId
+        }
+        onEditField(row, fieldId, drop)
       }
     },
     [rowsById, fieldId, onEditField]
   )
+  const moveFromMenu = useCallback(
+    (rowId: string, column: ProjectBoardColumn): void => moveRow(rowId, column, true),
+    [moveRow]
+  )
+
+  useEffect(() => {
+    const rowId = pendingMoveFocus.current
+    pendingMoveFocus.current = null
+    const container = containerRef.current
+    // Moving to a different column remounts the card and removes its menu trigger.
+    if (!rowId || !container || document.activeElement !== document.body) {
+      return
+    }
+    const card = container.querySelector<HTMLElement>(`[data-board-row-id="${CSS.escape(rowId)}"]`)
+    const trigger = card?.querySelector<HTMLButtonElement>('[data-board-move-trigger]')
+    const focusTarget = trigger ?? card ?? container
+    focusTarget.focus()
+  }, [columns])
 
   // Preload stops bubbling drops; commit from capture on the same document.
   useEffect(() => {
@@ -130,69 +167,64 @@ export default function ProjectBoard({
   }
 
   return (
-    <div
-      ref={containerRef}
-      className="flex min-h-0 min-w-0 flex-1 gap-3 overflow-x-auto overflow-y-hidden p-3 scrollbar-sleek"
-    >
-      {columns.map((column) => (
-        <BoardColumn
-          key={column.key}
-          column={
-            column.key === EMPTY_PROJECT_GROUP_KEY
-              ? {
-                  ...column,
-                  label: t('projectBoard.noField', 'No {{field}}', { field: field.name })
-                }
-              : column
-          }
-          highlighted={dropTarget === column.key}
-          onOpenDialog={onOpenDialog}
-          onEditField={onEditField}
-          onDragEnter={() => {
-            if (column.dropValue !== undefined) {
-              setDropTarget(column.key)
+    <div className="@container flex min-h-0 min-w-0 flex-1 flex-col">
+      <div
+        ref={containerRef}
+        role="region"
+        aria-label={t('projectBoard.region', 'Project board')}
+        tabIndex={0}
+        className="flex min-h-0 min-w-0 flex-1 flex-col gap-3 overflow-auto p-3 scrollbar-sleek focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset focus-visible:outline-none @xl:flex-row @xl:overflow-y-hidden"
+      >
+        {columns.map((column) => (
+          <BoardColumn
+            key={column.key}
+            column={column}
+            dropColumns={dropColumns}
+            highlighted={dropTarget === column.key}
+            onOpenDialog={onOpenDialog}
+            onMove={onEditField ? moveFromMenu : undefined}
+            onDragEnter={() => setDropTarget(column.key)}
+            onDragLeave={() =>
+              setDropTarget((current) => (current === column.key ? null : current))
             }
-          }}
-          onDragLeaveOrEnd={() =>
-            setDropTarget((current) => (current === column.key ? null : current))
-          }
-        />
-      ))}
+          />
+        ))}
+      </div>
     </div>
   )
 }
 
 function BoardColumn({
   column,
+  dropColumns,
   highlighted,
   onOpenDialog,
-  onEditField,
+  onMove,
   onDragEnter,
-  onDragLeaveOrEnd
+  onDragLeave
 }: {
   column: ProjectBoardColumn
+  dropColumns: readonly ProjectBoardColumn[]
   highlighted: boolean
   onOpenDialog?: (row: GitHubProjectRow) => void
-  onEditField?: Props['onEditField']
+  onMove?: (rowId: string, column: ProjectBoardColumn) => void
   onDragEnter: () => void
-  onDragLeaveOrEnd: () => void
+  onDragLeave: () => void
 }): React.JSX.Element {
+  const headingId = useId()
   const colors = column.color ? singleSelectChipColors(column.color) : null
+  const destinationColumns = dropColumns.filter((target) => target.key !== column.key)
+  const canDrop = onMove !== undefined && column.dropValue !== undefined
   return (
-    <div
-      role="list"
-      aria-label={column.label}
+    <section
       data-testid={`board-column-${column.key}`}
       data-board-column-key={column.key}
       className={cn(
-        'flex h-full min-h-0 shrink-0 flex-col rounded-lg border bg-muted/20',
-        highlighted && column.dropValue !== undefined
-          ? 'border-ring/60 bg-accent/40'
-          : 'border-border/50'
+        'flex min-w-0 flex-none flex-col rounded-lg border bg-muted/20 @xl:min-h-0 @xl:w-72',
+        highlighted && canDrop ? 'border-ring bg-accent/40' : 'border-border'
       )}
-      style={{ width: COLUMN_WIDTH_PX }}
       onDragOver={(event) => {
-        if (column.dropValue !== undefined && event.dataTransfer.types.includes(CARD_DRAG_MIME)) {
+        if (canDrop && event.dataTransfer.types.includes(CARD_DRAG_MIME)) {
           event.preventDefault()
           event.dataTransfer.dropEffect = 'move'
           onDragEnter()
@@ -203,40 +235,50 @@ function BoardColumn({
           !(event.relatedTarget instanceof Node) ||
           !event.currentTarget.contains(event.relatedTarget)
         ) {
-          onDragLeaveOrEnd()
+          onDragLeave()
         }
       }}
     >
-      <div className="flex flex-none items-center gap-1.5 px-2.5 py-2 text-xs">
+      <header className="flex min-h-10 flex-none items-center gap-2 border-b border-border px-3 py-2">
         {colors ? (
           <span
-            aria-hidden
-            className="size-2 shrink-0 rounded-full bg-[var(--github-project-chip-fg-light)] dark:bg-[var(--github-project-chip-fg-dark)]"
-            style={{
-              ...chipStyle(colors),
-              boxShadow: `0 0 0 3px ${colors.bg}`
-            }}
-          />
+            aria-hidden="true"
+            className="grid size-3.5 shrink-0 place-items-center rounded-full text-(--github-project-chip-fg-light) dark:text-(--github-project-chip-fg-dark)"
+            style={chipStyle(colors)}
+          >
+            <span className="size-1.5 rounded-full bg-current" />
+          </span>
         ) : null}
-        <span className="truncate font-medium">{column.label}</span>
-        <span className="rounded-full border border-border/50 bg-background px-1.5 text-[11px] text-muted-foreground">
-          {column.rows.length}
-        </span>
-      </div>
-      <div className="flex min-h-0 flex-1 flex-col gap-1.5 overflow-y-auto px-2 pb-2 scrollbar-sleek">
+        <h2
+          id={headingId}
+          className="min-w-0 flex-1 text-sm leading-tight font-semibold wrap-anywhere"
+        >
+          {column.label}
+        </h2>
+        <Badge variant="secondary" className="min-w-6">
+          <span className="tabular-nums">{column.rows.length}</span>
+        </Badge>
+      </header>
+      <ul
+        role="list"
+        aria-labelledby={headingId}
+        tabIndex={column.rows.length > 0 ? 0 : undefined}
+        className="flex min-h-12 flex-col gap-2 rounded-b-lg p-2 scrollbar-sleek focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset focus-visible:outline-none @xl:min-h-0 @xl:flex-1 @xl:overflow-y-auto"
+      >
         {column.rows.map((row) => (
           <ProjectBoardCard
             key={row.id}
             row={row}
-            draggable={Boolean(onEditField) && row.itemType !== 'REDACTED'}
-            onOpenDialog={() => onOpenDialog?.(row)}
+            destinationColumns={destinationColumns}
+            onOpenDialog={onOpenDialog ? () => onOpenDialog(row) : undefined}
+            onMove={onMove ? (target) => onMove(row.id, target) : undefined}
             onDragStart={(event) => {
               event.dataTransfer.setData(CARD_DRAG_MIME, row.id)
               event.dataTransfer.effectAllowed = 'move'
             }}
           />
         ))}
-      </div>
-    </div>
+      </ul>
+    </section>
   )
 }

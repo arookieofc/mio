@@ -10,7 +10,7 @@ import {
 
 import { githubHostExecOptions } from '../../repositories/github-repository-host'
 import type { GitHubRepositoryIdentity as GitHubApiRepository } from '../../../../shared/github/repositories/repository-identity'
-import { getPRReviewCommentLineNumbersFromPatch } from './pr-review-comment-lines'
+import { getPRReviewCommentLineNumbersBySideFromPatch } from './pr-review-comment-lines'
 import { noteRepositoryRateLimitSpend, repositoryRateLimitGuard } from '../../api/rate-limit'
 
 const MAX_PR_FILES = 300
@@ -141,15 +141,19 @@ export async function getPRFiles(
         break
       }
     }
-    return data.map((file) => ({
-      path: file.filename,
-      oldPath: file.previous_filename,
-      status: mapFileStatus(file.status),
-      additions: file.additions,
-      deletions: file.deletions,
-      isBinary: isBinaryHint(file),
-      reviewCommentLineNumbers: getPRReviewCommentLineNumbersFromPatch(file.patch)
-    }))
+    return data.map((file) => {
+      const { left, right } = getPRReviewCommentLineNumbersBySideFromPatch(file.patch)
+      return {
+        path: file.filename,
+        oldPath: file.previous_filename,
+        status: mapFileStatus(file.status),
+        additions: file.additions,
+        deletions: file.deletions,
+        isBinary: isBinaryHint(file),
+        reviewCommentLineNumbers: right,
+        reviewCommentLeftLineNumbers: left
+      }
+    })
   } catch {
     return null
   }

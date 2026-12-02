@@ -41,6 +41,7 @@ export const CombinedDiffFileTreeRow = memo(function CombinedDiffFileTreeRow({
   sectionIndexByKey,
   isCollapsed,
   visibleFileCount,
+  focusProps,
   onToggleDirectory,
   onNavigate
 }: {
@@ -52,6 +53,7 @@ export const CombinedDiffFileTreeRow = memo(function CombinedDiffFileTreeRow({
   sectionIndexByKey: ReadonlyMap<string, number>
   isCollapsed: boolean
   visibleFileCount?: number
+  focusProps?: Pick<React.ComponentProps<'button'>, 'ref' | 'onBlur'>
   onToggleDirectory: (key: string) => void
   onNavigate: (entry: CombinedDiffFileTreeEntry) => void
 }): React.JSX.Element {
@@ -72,8 +74,9 @@ export const CombinedDiffFileTreeRow = memo(function CombinedDiffFileTreeRow({
         }}
       >
         <button
+          {...focusProps}
           type="button"
-          className="flex min-w-0 flex-1 items-center gap-1 text-left"
+          className="flex min-w-0 flex-1 items-center gap-1 rounded-sm text-left outline-none focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-ring"
           onClick={() => onToggleDirectory(node.key)}
           aria-expanded={!isCollapsed}
         >
@@ -99,9 +102,10 @@ export const CombinedDiffFileTreeRow = memo(function CombinedDiffFileTreeRow({
 
   return (
     <button
+      {...focusProps}
       type="button"
       className={cn(
-        'group flex w-full min-w-0 cursor-pointer items-center gap-1 py-1 pr-3 text-left text-xs transition-colors hover:bg-accent/40 disabled:cursor-default disabled:opacity-50 disabled:hover:bg-transparent',
+        'group flex w-full min-w-0 cursor-pointer items-center gap-1 py-1 pr-3 text-left text-xs outline-none transition-colors hover:bg-accent/40 focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-ring disabled:cursor-default disabled:opacity-50 disabled:hover:bg-transparent',
         activeSectionKey === sectionKey && 'bg-accent/60'
       )}
       style={{

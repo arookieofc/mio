@@ -1,6 +1,7 @@
-import React from 'react'
-import { Check, LoaderCircle } from 'lucide-react'
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
+import { useEffect, useState } from 'react'
+import { Check } from 'lucide-react'
+import { Button } from '@/components/ui/button'
+import { LoadingSpinner } from '@/components/ui/LoadingSpinner'
 import { cn } from '@/lib/class-names'
 import { useTranslate } from '@/i18n/use-translate'
 
@@ -16,53 +17,52 @@ export function PRViewedCheckbox({
   onToggle: () => void
 }): React.JSX.Element {
   const t = useTranslate()
+  const label = t('auto.components.GitHubItemDialog.af924014f8', 'Viewed')
+  const [showSpinner, setShowSpinner] = useState(false)
+
+  useEffect(() => {
+    if (!pending) {
+      setShowSpinner(false)
+      return
+    }
+    const timer = setTimeout(() => setShowSpinner(true), 200)
+    return () => clearTimeout(timer)
+  }, [pending])
+
   return (
-    <Tooltip>
-      <TooltipTrigger asChild>
-        <button
-          type="button"
-          role="checkbox"
-          aria-checked={checked}
-          aria-label={
-            checked
-              ? t('github.viewed.unmarkFile', 'Unmark {{path}} as viewed', {
-                  path: filePath
-                })
-              : t('github.viewed.markFile', 'Mark {{path}} as viewed', { path: filePath })
-          }
-          disabled={pending}
-          onClick={(event) => {
-            event.stopPropagation()
-            onToggle()
-          }}
-          className={cn(
-            'flex h-6 shrink-0 items-center gap-1.5 rounded-md px-1.5 text-[11px] text-muted-foreground transition hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-            checked && 'text-foreground',
-            pending && 'cursor-default opacity-60'
-          )}
-        >
-          <span
-            className={cn(
-              'flex size-4 items-center justify-center rounded-sm border transition-colors',
-              checked
-                ? 'border-foreground bg-foreground text-background'
-                : 'border-muted-foreground/50 bg-background text-transparent'
-            )}
-          >
-            {pending ? (
-              <LoaderCircle className="size-3 animate-spin text-muted-foreground" />
-            ) : checked ? (
-              <Check className="size-3" strokeWidth={3} />
-            ) : null}
-          </span>
-          <span>{t('auto.components.GitHubItemDialog.af924014f8', 'Viewed')}</span>
-        </button>
-      </TooltipTrigger>
-      <TooltipContent side="bottom" sideOffset={4}>
-        {checked
-          ? t('auto.components.GitHubItemDialog.ba8e329d92', 'Unmark viewed')
-          : t('auto.components.GitHubItemDialog.16c1abe76c', 'Mark viewed')}
-      </TooltipContent>
-    </Tooltip>
+    <Button
+      type="button"
+      variant={checked ? 'ghost-inset' : 'ghost-muted'}
+      size="xs"
+      role="checkbox"
+      aria-checked={checked}
+      aria-label={`${label} ${filePath}`}
+      aria-disabled={pending || undefined}
+      aria-busy={pending || undefined}
+      onClick={(event) => {
+        event.stopPropagation()
+        if (!pending) {
+          onToggle()
+        }
+      }}
+      className="aria-disabled:cursor-default"
+    >
+      <span
+        aria-hidden="true"
+        className={cn(
+          'flex size-4 items-center justify-center rounded-sm border transition-colors',
+          checked
+            ? 'border-foreground bg-foreground text-background'
+            : 'border-muted-foreground bg-background'
+        )}
+      >
+        {pending && showSpinner ? (
+          <LoadingSpinner className="size-3" />
+        ) : checked ? (
+          <Check className="size-3" />
+        ) : null}
+      </span>
+      <span>{label}</span>
+    </Button>
   )
 }

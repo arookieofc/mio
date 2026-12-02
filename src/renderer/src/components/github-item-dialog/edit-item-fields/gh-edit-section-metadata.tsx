@@ -7,8 +7,10 @@ import { useTranslate } from '@/i18n/use-translate'
 import { GHEditSectionStatusPopover } from './gh-edit-section-status-popover'
 import { GHEditSectionAssigneesColumn } from './gh-edit-section-assignees'
 import { GHEditSectionLabelsColumn } from './gh-edit-section-labels'
+import { GHEditSectionMetadataHeading } from './gh-edit-section-metadata-field'
 
-export function GHEditSectionTopColumns({
+export function GHEditSectionMetadata({
+  layout,
   item,
   localState,
   localLabels,
@@ -41,6 +43,7 @@ export function GHEditSectionTopColumns({
   onAssigneeToggle,
   onLabelToggle
 }: {
+  layout: 'top-columns' | 'sidebar'
   item: GitHubWorkItem
   localState: GitHubWorkItem['state']
   localLabels: string[]
@@ -74,34 +77,49 @@ export function GHEditSectionTopColumns({
   onLabelToggle: (label: string) => void
 }): React.JSX.Element {
   const t = useTranslate()
+  const sidebar = layout === 'sidebar'
+  const Container = sidebar ? 'div' : 'aside'
+  const status = (
+    <GHEditSectionStatusPopover
+      item={item}
+      variant={sidebar ? 'sidebar' : 'column'}
+      localState={localState}
+      isPending={isStatePending}
+      statusPopoverOpen={statusPopoverOpen}
+      duplicatePickerOpen={duplicatePickerOpen}
+      duplicateSearch={duplicateSearch}
+      duplicateError={duplicateError}
+      duplicatePickerTitle={duplicatePickerTitle}
+      filteredDuplicateCandidates={filteredDuplicateCandidates}
+      directDuplicateTarget={directDuplicateTarget}
+      onOpenChange={onStatusOpenChange}
+      onStateChange={onStateChange}
+      onDuplicateSearchChange={onDuplicateSearchChange}
+      onDuplicateSearchSubmit={onDuplicateSearchSubmit}
+      onCloseAsDuplicate={onCloseAsDuplicate}
+      onBackFromDuplicate={onBackFromDuplicate}
+      onOpenDuplicatePicker={onOpenDuplicatePicker}
+    />
+  )
   return (
-    <aside className="grid grid-cols-2 gap-x-6 gap-y-5 text-[13px] sm:grid-cols-4">
+    <Container
+      className={
+        sidebar
+          ? 'min-w-0 divide-y divide-border [&>section]:py-2.5 [&>section:first-child]:pt-0 [&>section:last-child]:pb-0'
+          : 'grid grid-cols-2 gap-x-6 gap-y-5 text-[13px] sm:grid-cols-4'
+      }
+    >
       <section className="min-w-0">
-        <div className="mb-2 text-[11px] font-semibold uppercase tracking-[0.05em] text-muted-foreground">
-          {t('auto.components.GitHubItemDialog.00ccdf9b5a', 'Status')}
-        </div>
-        <GHEditSectionStatusPopover
-          item={item}
-          variant="sidebar"
-          localState={localState}
-          isPending={isStatePending}
-          statusPopoverOpen={statusPopoverOpen}
-          duplicatePickerOpen={duplicatePickerOpen}
-          duplicateSearch={duplicateSearch}
-          duplicateError={duplicateError}
-          duplicatePickerTitle={duplicatePickerTitle}
-          filteredDuplicateCandidates={filteredDuplicateCandidates}
-          directDuplicateTarget={directDuplicateTarget}
-          onOpenChange={onStatusOpenChange}
-          onStateChange={onStateChange}
-          onDuplicateSearchChange={onDuplicateSearchChange}
-          onDuplicateSearchSubmit={onDuplicateSearchSubmit}
-          onCloseAsDuplicate={onCloseAsDuplicate}
-          onBackFromDuplicate={onBackFromDuplicate}
-          onOpenDuplicatePicker={onOpenDuplicatePicker}
-        />
+        <GHEditSectionMetadataHeading
+          title={t('auto.components.GitHubItemDialog.00ccdf9b5a', 'Status')}
+          sidebar={sidebar}
+        >
+          {sidebar && status}
+        </GHEditSectionMetadataHeading>
+        {!sidebar && status}
       </section>
       <GHEditSectionAssigneesColumn
+        sidebar={sidebar}
         localAssignees={localAssignees}
         repoAssignees={repoAssignees}
         isPending={isAssigneesPending}
@@ -110,6 +128,7 @@ export function GHEditSectionTopColumns({
         onToggle={onAssigneeToggle}
       />
       <GHEditSectionLabelsColumn
+        sidebar={sidebar}
         localLabels={localLabels}
         repoLabels={repoLabels}
         repositoryLabelsUrl={repositoryLabelsUrl}
@@ -118,22 +137,24 @@ export function GHEditSectionTopColumns({
         onPopoverOpenChange={onLabelOpenChange}
         onToggle={onLabelToggle}
       />
-      <section className="min-w-0">
-        {/* Keep the primary workspace action in the issue header; these columns show metadata. */}
-        <div className="mb-2 text-[11px] font-semibold uppercase tracking-[0.05em] text-muted-foreground">
-          {t('auto.components.GitHubItemDialog.2e4d806c92', 'Workspace')}
-        </div>
-        {attachedWorkspaceLabel ? (
-          <div className="flex min-w-0 items-center gap-1.5 text-[12px] text-muted-foreground">
-            <FolderKanban className="size-3.5 shrink-0" />
-            <span className="truncate">{attachedWorkspaceLabel}</span>
-          </div>
-        ) : (
-          <div className="text-[12px] text-muted-foreground">
-            {t('auto.components.GitHubItemDialog.886a64b081', 'None yet')}
-          </div>
-        )}
-      </section>
-    </aside>
+      {!sidebar && (
+        <section className="min-w-0">
+          <GHEditSectionMetadataHeading
+            title={t('auto.components.GitHubItemDialog.2e4d806c92', 'Workspace')}
+            sidebar={false}
+          />
+          {attachedWorkspaceLabel ? (
+            <div className="flex min-w-0 items-center gap-1.5 text-[12px] text-muted-foreground">
+              <FolderKanban className="size-3.5 shrink-0" />
+              <span className="truncate">{attachedWorkspaceLabel}</span>
+            </div>
+          ) : (
+            <div className="text-[12px] text-muted-foreground">
+              {t('auto.components.GitHubItemDialog.886a64b081', 'None yet')}
+            </div>
+          )}
+        </section>
+      )}
+    </Container>
   )
 }

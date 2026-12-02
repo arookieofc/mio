@@ -2,6 +2,10 @@ import type { GhAccountBinding } from '../../../../shared/github/accounts/accoun
 import type { GitHubRepositoryIdentity as GitHubOwnerRepo } from '../../../../shared/github/repositories/repository-identity'
 import type { GitHubPullRequestStateUpdate } from '../../../../shared/work-items/issue-mutation-types'
 import type { GitHubReactionContent } from '../../../../shared/github/comments/comment-types'
+import type {
+  GitHubPRReviewDraftComment,
+  GitHubPRReviewEvent
+} from '../../../../shared/github/pull-requests/pull-request-types'
 import type { Repo } from '../../../../shared/repository/repo-types'
 import type { LocalProjectGhExecOptions } from '../../../workspaces/execution-host/project-runtime-git-options'
 import { mergePR } from '../../../github/client/merge/merge-pr'
@@ -12,6 +16,7 @@ import { resolveReviewThread } from '../../../github/client/update/resolve-revie
 import { setPRAutoMerge } from '../../../github/client/merge/pr-auto-merge'
 import { setPRCommentReaction } from '../../../github/client/update/pr-comment-reaction'
 import { setPRFileViewed } from '../../../github/client/update/pr-file-viewed'
+import { submitPRReview } from '../../../github/client/create/submit-pr-review'
 import { updatePRDetails, updatePRTitle } from '../../../github/client/update/pr-details'
 import { updatePRState } from '../../../github/client/update/pr-state'
 import { getRepoRoutingConnectionId } from '../../../../shared/execution-host/execution-host'
@@ -195,6 +200,27 @@ export class RuntimeGitHubReviewMutationCommands {
       getRepoRoutingConnectionId(repo),
       prRepo ?? null,
       ...this.deps.getLocalGitArgs(repo)
+    )
+  }
+
+  async submitRepoPRReview(
+    repoSelector: string,
+    prNumber: number,
+    event: GitHubPRReviewEvent,
+    body: string,
+    prRepo?: GitHubOwnerRepo | null,
+    review?: { commitId?: string; comments?: GitHubPRReviewDraftComment[] }
+  ): Promise<Awaited<ReturnType<typeof submitPRReview>>> {
+    const repo = await this.deps.resolveRepo(repoSelector)
+    return submitPRReview(
+      repo.path,
+      prNumber,
+      event,
+      body,
+      getRepoRoutingConnectionId(repo),
+      prRepo ?? null,
+      this.deps.getLocalGitArgs(repo)[0],
+      review
     )
   }
 

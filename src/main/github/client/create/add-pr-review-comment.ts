@@ -29,6 +29,9 @@ export async function addPRReviewComment(
   if (!ownerRepo) {
     return codeHostFailure('github.repoUnresolved')
   }
+  const side = args.side ?? 'RIGHT'
+  const startLine =
+    typeof args.startLine === 'number' && args.startLine !== args.line ? args.startLine : undefined
   await acquire()
   try {
     const fields = [
@@ -46,15 +49,10 @@ export async function addPRReviewComment(
       '--field',
       `line=${String(args.line)}`,
       '--raw-field',
-      'side=RIGHT'
+      `side=${side}`
     ]
-    if (typeof args.startLine === 'number' && args.startLine !== args.line) {
-      fields.push(
-        '--field',
-        `start_line=${String(args.startLine)}`,
-        '--raw-field',
-        'start_side=RIGHT'
-      )
+    if (startLine !== undefined) {
+      fields.push('--field', `start_line=${String(startLine)}`, '--raw-field', `start_side=${side}`)
     }
     const { stdout } = await ghExecFileAsync(fields, ghOptions)
     const data = JSON.parse(stdout) as Parameters<typeof mapReviewCommentResponse>[0]
@@ -62,9 +60,11 @@ export async function addPRReviewComment(
     if (typeof data.id !== 'number' || !Number.isSafeInteger(data.id) || data.id < 1) {
       return codeHostFailure('github.unexpectedResponse')
     }
+    const comment = await mapReviewCommentResponse(data, args.body, args.path, args.line, startLine)
+    // The submitted LEFT anchor supplies old-file coordinates for the optimistic comment.
     return {
       ok: true,
-      comment: await mapReviewCommentResponse(data, args.body, args.path, args.line, args.startLine)
+      comment: { ...comment, diffSide: side, line: side === 'LEFT' ? args.line : comment.line }
     }
   } catch (err) {
     const stderr = err instanceof Error ? err.message : String(err)

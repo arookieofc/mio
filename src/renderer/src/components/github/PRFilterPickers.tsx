@@ -15,6 +15,43 @@ import { isClipboardTextByteLengthOverLimit } from '../../../../shared/clipboard
 
 export type PickerOption = { key: string; primary: string; secondary?: string }
 
+const DRILL_IN_FOCUSABLE_SELECTOR =
+  'button:not(:disabled), input:not(:disabled), [tabindex]:not([tabindex="-1"])'
+
+export function focusPickerSearch(container: EventTarget | null): void {
+  if (container instanceof HTMLElement) {
+    container
+      .querySelector<HTMLInputElement>('[cmdk-input]:not(:disabled)')
+      ?.focus({ preventScroll: true })
+  }
+}
+
+export function handlePickerDrillInKeyDown(event: React.KeyboardEvent<HTMLDivElement>): void {
+  if (event.key === 'Escape') {
+    return
+  }
+  // Keep command navigation out of menu typeahead and handle Tab, which Radix menus cancel.
+  event.stopPropagation()
+  if (event.key !== 'Tab') {
+    return
+  }
+  event.preventDefault()
+  const focusables = Array.from(
+    event.currentTarget.querySelectorAll<HTMLElement>(DRILL_IN_FOCUSABLE_SELECTOR)
+  ).filter((element) => element.offsetParent !== null)
+  if (focusables.length === 0) {
+    return
+  }
+  const activeIndex = focusables.findIndex((element) => element.contains(document.activeElement))
+  const nextIndex =
+    activeIndex === -1
+      ? event.shiftKey
+        ? focusables.length - 1
+        : 0
+      : (activeIndex + (event.shiftKey ? -1 : 1) + focusables.length) % focusables.length
+  focusables[nextIndex]?.focus()
+}
+
 export const PULL_REQUEST_PICKER_QUERY_MAX_BYTES = 2 * 1024
 
 function isPullRequestPickerQueryTooLarge(
@@ -112,7 +149,8 @@ function CustomValueItem({
     <CommandItem
       value={`__custom__:${value}`}
       onSelect={onSelect}
-      className="items-center gap-2 px-3 py-1.5 text-xs"
+      selection="palette"
+      density="menu"
     >
       <span className="min-w-0 truncate text-muted-foreground">
         <Trans
@@ -157,12 +195,12 @@ export function SingleSelectList({
   const fallback = pickerFallbackText({ customValue, loading, queryTooLarge, error, emptyText }, t)
 
   return (
-    <Command shouldFilter={false}>
+    <Command shouldFilter={false} label={searchPlaceholder} surface="menu" density="menu">
       <CommandInput
         placeholder={searchPlaceholder}
         value={query}
         onValueChange={setQuery}
-        className="text-xs"
+        variant="menu"
       />
       <CommandList>
         <CommandEmpty>{fallback}</CommandEmpty>
@@ -173,7 +211,8 @@ export function SingleSelectList({
           <CommandItem
             value="__clear__"
             onSelect={() => onSelect(null)}
-            className="gap-2 px-3 py-1.5 text-xs text-muted-foreground"
+            selection="palette"
+            density="menu"
           >
             {t('auto.components.github.PRFilterPickers.472c12ae03', 'Clear')}
           </CommandItem>
@@ -185,9 +224,12 @@ export function SingleSelectList({
               key={opt.key}
               value={opt.key}
               onSelect={() => onSelect(isActive ? null : opt.key)}
-              className="items-center gap-2 px-3 py-1.5 text-xs"
+              aria-checked={isActive}
+              selection="palette"
+              density="menu"
             >
               <Check
+                aria-hidden
                 className={cn(
                   'size-3 text-muted-foreground',
                   isActive ? 'opacity-70' : 'opacity-0'
@@ -243,12 +285,12 @@ export function MultiSelectList({
   }
 
   return (
-    <Command shouldFilter={false}>
+    <Command shouldFilter={false} label={searchPlaceholder} surface="menu" density="menu">
       <CommandInput
         placeholder={searchPlaceholder}
         value={query}
         onValueChange={setQuery}
-        className="text-xs"
+        variant="menu"
       />
       <CommandList>
         <CommandEmpty>{fallback}</CommandEmpty>
@@ -259,7 +301,8 @@ export function MultiSelectList({
           <CommandItem
             value="__clear__"
             onSelect={() => onChange([])}
-            className="gap-2 px-3 py-1.5 text-xs text-muted-foreground"
+            selection="palette"
+            density="menu"
           >
             {t('auto.components.github.PRFilterPickers.clearSelected', 'Clear ({{count}})', {
               count: selected.length
@@ -273,9 +316,12 @@ export function MultiSelectList({
               key={opt.key}
               value={opt.key}
               onSelect={() => toggle(opt.key)}
-              className="items-center gap-2 px-3 py-1.5 text-xs"
+              aria-checked={isActive}
+              selection="palette"
+              density="menu"
             >
               <Check
+                aria-hidden
                 className={cn(
                   'size-3 text-muted-foreground',
                   isActive ? 'opacity-70' : 'opacity-0'

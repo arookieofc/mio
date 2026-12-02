@@ -6,6 +6,7 @@ export type WebGitHubRouteKey =
   | 'workItem'
   | 'workItemByOwnerRepo'
   | 'workItemDetails'
+  | 'prCommitFiles'
   | 'prFileContents'
   | 'listIssues'
   | 'createIssue'
@@ -21,6 +22,8 @@ export type WebGitHubRouteKey =
   | 'updatePRTitle'
   | 'mergePR'
   | 'markPRReadyForReview'
+  | 'markPRDraft'
+  | 'submitPRReview'
   | 'setPRAutoMerge'
   | 'updatePRState'
   | 'requestPRReviewers'
@@ -59,6 +62,7 @@ export type WebGitHubRuntimeMethod =
   | 'github.workItem'
   | 'github.workItemByOwnerRepo'
   | 'github.workItemDetails'
+  | 'github.prCommitFiles'
   | 'github.prFileContents'
   | 'github.listIssues'
   | 'github.createIssue'
@@ -74,6 +78,8 @@ export type WebGitHubRuntimeMethod =
   | 'github.updatePRTitle'
   | 'github.mergePR'
   | 'github.markPRReadyForReview'
+  | 'github.markPRDraft'
+  | 'github.submitPRReview'
   | 'github.setPRAutoMerge'
   | 'github.updatePRState'
   | 'github.requestPRReviewers'
@@ -112,6 +118,7 @@ export const GITHUB_WEB_RPC_METHODS = {
   workItem: 'github.workItem',
   workItemByOwnerRepo: 'github.workItemByOwnerRepo',
   workItemDetails: 'github.workItemDetails',
+  prCommitFiles: 'github.prCommitFiles',
   prFileContents: 'github.prFileContents',
   listIssues: 'github.listIssues',
   createIssue: 'github.createIssue',
@@ -127,6 +134,8 @@ export const GITHUB_WEB_RPC_METHODS = {
   updatePRTitle: 'github.updatePRTitle',
   mergePR: 'github.mergePR',
   markPRReadyForReview: 'github.markPRReadyForReview',
+  markPRDraft: 'github.markPRDraft',
+  submitPRReview: 'github.submitPRReview',
   setPRAutoMerge: 'github.setPRAutoMerge',
   updatePRState: 'github.updatePRState',
   requestPRReviewers: 'github.requestPRReviewers',

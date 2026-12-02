@@ -1,390 +1,358 @@
-import { getTaskPageRepoSourceContext } from '../../../../lib/work-items/task-repo-source-context'
-import type { TaskPageComposerActionsModel } from '../../use-task-page-composer-actions'
-import { getWorkItemRepo } from '@/lib/work-items/work-item-repo-row'
-import { findGithubWorkItemWorkspaceAttachment } from '@/lib/work-items/github/github-work-item-workspace-attachment'
-import { getWorktreeAttachmentLabel } from '@/lib/workspace/display/worktree-attachment-label'
-import { formatPRDelta } from '../../task-page-pr-delta-summary'
+import { useId, type ReactNode } from 'react'
 import {
-  isTaskPageGitHubDraftPR,
-  getTaskPageGitHubPRIconTone
-} from '@/components/task-page/github/listing/task-page-github-work-item-status'
-import {
-  GitPullRequestDraft,
-  GitPullRequest,
+  ArrowRight,
+  CircleCheck,
   CircleDot,
+  Ellipsis,
+  ExternalLink,
   Files,
   FolderKanban,
-  ArrowRight,
-  ChevronDown,
+  GitPullRequest,
+  MessageSquare,
   Plus,
-  ExternalLink,
-  EllipsisVertical
+  UserRound,
+  UsersRound,
+  type LucideIcon
 } from 'lucide-react'
-import { cn } from '@/lib/class-names'
-import {
-  GITHUB_TASK_STICKY_ID_CELL_CLASS,
-  GITHUB_TASK_STICKY_TITLE_CELL_CLASS,
-  formatRelativeTime
-} from '../../task-page-source-context'
-import { Tooltip, TooltipTrigger, TooltipContent } from '@/components/ui/tooltip'
-import { useIntlLocale, useTranslate } from '@/i18n/use-translate'
-import { TaskPageGitHubWorkItemStateBadge } from '@/components/task-page/github/listing/task-page-github-work-item-status-badge'
+import { getReviewStateIcon } from '@/components/github/review-state-presentation'
 import RepoBadgeLabel from '@/components/repo/RepoBadgeLabel'
-import { GHAssigneesCell } from './AssigneesCell'
-import { PRReviewCell } from '../pull-requests/ReviewCell'
-import { PRChecksCell } from '../pull-requests/ChecksCell'
-import { PRMergeCell } from '../pull-requests/MergeCell'
-import { GHStatusCell } from '../issue-status/StatusCell'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
 import {
   DropdownMenu,
-  DropdownMenuTrigger,
   DropdownMenuContent,
-  DropdownMenuItem
+  DropdownMenuItem,
+  DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu'
-import { ButtonGroup } from '@/components/ui/button-group'
-import { Button } from '@/components/ui/button'
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
+import { useIntlLocale, useTranslate } from '@/i18n/use-translate'
 import { openAppHttpLink } from '@/lib/browser/navigation/app-http-link-open'
+import { cn } from '@/lib/class-names'
+import { findGithubWorkItemWorkspaceAttachment } from '@/lib/work-items/github/github-work-item-workspace-attachment'
+import { getTaskPageRepoSourceContext } from '@/lib/work-items/task-repo-source-context'
+import { getWorkItemRepo } from '@/lib/work-items/work-item-repo-row'
+import { getWorktreeAttachmentLabel } from '@/lib/workspace/display/worktree-attachment-label'
+import { getTranslatedExecutionHostLabel } from '@/runtime/hosts/display/execution-host-label'
+import { getRepoExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
+import { isDefaultGitHubHost } from '../../../../../../shared/github/repositories/repository-identity-key'
+import { resolveGitHubWorkItemTarget } from '../../../../../../shared/github/work-items/work-item-target'
+import type { GitHubWorkItem } from '../../../../../../shared/github/work-items/work-item-types'
+import { formatPRDelta } from '../../task-page-pr-delta-summary'
+import { formatRelativeTime } from '../../task-page-source-context'
+import type { TaskPageComposerActionsModel } from '../../use-task-page-composer-actions'
+import { GHStatusCell } from '../issue-status/StatusCell'
+import { PRChecksCell } from '../pull-requests/ChecksCell'
+import { PRMergeCell } from '../pull-requests/MergeCell'
+import { PRReviewCell } from '../pull-requests/ReviewCell'
+import { GHAssigneesCell } from './AssigneesCell'
+import {
+  getTaskPageGitHubPRIconTone,
+  getTaskPageGitHubWorkItemStateLabel
+} from './task-page-github-work-item-status'
+
+const PULL_REQUEST_STATE_ICONS = {
+  open: GitPullRequest,
+  draft: getReviewStateIcon('draft') ?? GitPullRequest,
+  merged: getReviewStateIcon('merged') ?? GitPullRequest,
+  closed: getReviewStateIcon('closed') ?? GitPullRequest
+}
+
+type GitHubRowsModel = Pick<
+  TaskPageComposerActionsModel,
+  | 'allWorktrees'
+  | 'ensurePRChecksLoaded'
+  | 'filteredWorkItems'
+  | 'githubWorkItemMutation'
+  | 'handleOpenOrUseGitHubWorkItem'
+  | 'handleUseWorkItem'
+  | 'hostLabelById'
+  | 'openGitHubDetailPage'
+  | 'repos'
+  | 'selectedRepos'
+  | 'showGitHubTaskSkeletons'
+>
+
 export function TaskPageGitHubRows({
   model
 }: {
-  model: TaskPageComposerActionsModel
+  model: GitHubRowsModel
 }): React.JSX.Element | null {
+  if (model.showGitHubTaskSkeletons || model.filteredWorkItems.length === 0) {
+    return null
+  }
+  const showLocalHost =
+    model.selectedRepos.some((repo) => getRepoExecutionHostId(repo) !== 'local') ||
+    model.filteredWorkItems.some((item) => item.repoHostId && item.repoHostId !== 'local')
+
+  return (
+    <ul role="list" className="divide-y divide-border/40">
+      {model.filteredWorkItems.map((item) => (
+        <GitHubTaskRow
+          key={`${item.repoId}:${item.repoHostId ?? ''}:${item.id}`}
+          item={item}
+          model={model}
+          showLocalHost={showLocalHost}
+        />
+      ))}
+    </ul>
+  )
+}
+
+function GitHubTaskRow({
+  item,
+  model,
+  showLocalHost
+}: {
+  item: GitHubWorkItem
+  model: GitHubRowsModel
+  showLocalHost: boolean
+}): React.JSX.Element {
   const t = useTranslate()
   const intlLocale = useIntlLocale()
-  const {
-    repos,
-    allWorktrees,
-    selectedRepos,
-    openGitHubDetailPage,
-    githubWorkItemMutation,
-    filteredWorkItems,
-    showGitHubTaskSkeletons,
-    showPRManagementColumns,
-    githubTaskGridClass,
-    ensurePRChecksLoaded,
-    handleUseWorkItem,
-    handleOpenOrUseGitHubWorkItem
-  } = model
+  const id = useId()
+  const repo = getWorkItemRepo(model.repos, item) ?? null
+  const sourceContext = getTaskPageRepoSourceContext(repo, 'github')
+  const hostId = item.repoHostId ?? sourceContext?.hostId
+  const hostLabel =
+    hostId && (showLocalHost || hostId !== 'local')
+      ? (model.hostLabelById.get(hostId) ?? getTranslatedExecutionHostLabel(hostId, t))
+      : null
+  const githubRepo = resolveGitHubWorkItemTarget(item)?.repository
+  const githubHost = isDefaultGitHubHost(githubRepo?.host) ? null : githubRepo?.host
+  const repoName =
+    repo?.displayName ?? (githubRepo ? `${githubRepo.owner}/${githubRepo.repo}` : null)
+  const attachedWorkspace = findGithubWorkItemWorkspaceAttachment(
+    model.allWorktrees,
+    item.repoId,
+    item.type,
+    item.number,
+    item.url
+  )
+  const attachedWorkspaceLabel = attachedWorkspace && getWorktreeAttachmentLabel(attachedWorkspace)
+  const isPR = item.type === 'pr'
+  const prDelta = isPR ? formatPRDelta(item, t) : null
+  const stateLabel = getTaskPageGitHubWorkItemStateLabel(item, t)
+  const StateIcon = isPR
+    ? PULL_REQUEST_STATE_ICONS[item.state]
+    : item.state === 'closed'
+      ? CircleCheck
+      : CircleDot
+  const stateTone = isPR
+    ? getTaskPageGitHubPRIconTone(item)
+    : item.state === 'closed'
+      ? 'text-muted-foreground'
+      : 'text-status-success'
+  const itemNumber = isPR
+    ? t('auto.components.TaskPage.pullRequestNumber', 'Pull request #{{number}}', {
+        number: item.number
+      })
+    : t('auto.components.TaskPage.issueNumber', 'Issue #{{number}}', { number: item.number })
+  const workspaceAction = attachedWorkspace
+    ? isPR
+      ? t('auto.components.TaskPage.7753652524', 'Resume')
+      : t('auto.components.TaskPage.606a85c774', 'Open')
+    : t('auto.components.TaskPage.7d08e8be0f', 'Start')
+  const workspaceActionLabel = isPR
+    ? attachedWorkspace
+      ? t('auto.components.TaskPage.67d881244c', 'Resume workspace attached to PR')
+      : t('auto.components.TaskPage.e4b29c5bcf', 'Start workspace from PR')
+    : attachedWorkspace
+      ? t('auto.components.TaskPage.2193a99ec1', 'Open workspace attached to issue')
+      : t('auto.components.TaskPage.e104fa3d3d', 'Start workspace from issue')
+  const moreActionsLabel = isPR
+    ? t('auto.components.TaskPage.7deb9e59a5', 'More PR actions')
+    : t('auto.components.TaskPage.66ae7330f6', 'More actions')
+  const commentCount = item.commentCount ?? 0
+  const managementProps = {
+    item,
+    repo,
+    sourceContext,
+    workItemMutation: model.githubWorkItemMutation
+  }
+
   return (
-    <div className="divide-y divide-border/40">
-      {!showGitHubTaskSkeletons &&
-        filteredWorkItems.map((item) => {
-          const itemRepo = getWorkItemRepo(repos, item) ?? null
-          const attachedWorkspace = findGithubWorkItemWorkspaceAttachment(
-            allWorktrees,
-            item.repoId,
-            item.type,
-            item.number,
-            item.url
-          )
-          const attachedWorkspaceLabel = attachedWorkspace
-            ? getWorktreeAttachmentLabel(attachedWorkspace)
-            : null
-          const prDelta = item.type === 'pr' ? formatPRDelta(item, t) : null
-          const githubTaskIdPill = (
+    <li className="relative isolate flex min-h-14 min-w-0 flex-wrap items-start gap-x-4 gap-y-1.5 rail-page-row-gutter py-2.5 transition-colors hover:bg-accent">
+      <button
+        type="button"
+        aria-labelledby={`${id}-title`}
+        aria-describedby={`${id}-details`}
+        onClick={() => model.openGitHubDetailPage(item)}
+        className="group/github-task-open grid min-w-0 flex-[1_1_18rem] cursor-pointer grid-cols-[auto_minmax(0,1fr)] items-start gap-2.5 text-start outline-none after:absolute after:inset-0 focus-visible:after:ring-2 focus-visible:after:ring-ring focus-visible:after:ring-inset"
+      >
+        <span className="relative z-10 mt-0.5" title={stateLabel} aria-hidden="true">
+          <StateIcon className={cn('size-4', stateTone)} />
+        </span>
+        <span className="relative z-10 block min-w-0">
+          <span className="flex min-w-0 flex-wrap items-baseline gap-x-1.5 gap-y-0.5">
             <span
-              // Avoid a pill fill that would stack with the row hover tint.
-              className="inline-flex items-center gap-1 rounded-md border border-border/40 px-1.5 py-0.5 text-muted-foreground"
-              aria-label={
-                item.type === 'pr'
-                  ? isTaskPageGitHubDraftPR(item)
-                    ? t(
-                        'auto.components.TaskPage.draftPullRequestNumber',
-                        'Draft pull request #{{number}}',
-                        { number: item.number }
-                      )
-                    : t('auto.components.TaskPage.pullRequestNumber', 'Pull request #{{number}}', {
-                        number: item.number
-                      })
-                  : t('auto.components.TaskPage.issueNumber', 'Issue #{{number}}', {
-                      number: item.number
-                    })
-              }
+              id={`${id}-title`}
+              className="max-w-full text-sm leading-5 font-semibold wrap-anywhere text-foreground underline-offset-2 group-hover/github-task-open:underline"
             >
-              {item.type === 'pr' ? (
-                isTaskPageGitHubDraftPR(item) ? (
-                  <GitPullRequestDraft
-                    className={cn('size-3', getTaskPageGitHubPRIconTone(item))}
-                    aria-hidden="true"
-                  />
-                ) : (
-                  <GitPullRequest
-                    className={cn('size-3', getTaskPageGitHubPRIconTone(item))}
-                    aria-hidden="true"
-                  />
-                )
-              ) : (
-                <CircleDot className="size-3" aria-hidden="true" />
-              )}
-              <span className="font-mono text-[11px] font-normal">#{item.number}</span>
+              {item.title}
             </span>
-          )
-          return (
-            // Why: clickable div not a <button> — it nests buttons, and button-in-button is invalid HTML that breaks hydration.
-            <div
-              // Scope React keys by repo, host and item because twins and shared upstreams repeat item IDs.
-              key={`${item.repoId}:${item.repoHostId ?? ''}:${item.id}`}
-              role="button"
-              tabIndex={0}
-              onClick={() => openGitHubDetailPage(item)}
-              onKeyDown={(event) => {
-                if (event.key === 'Enter' || event.key === ' ') {
-                  event.preventDefault()
-                  openGitHubDetailPage(item)
-                }
-              }}
-              className={cn(
-                // Match full-height sticky cells to the row surface/hover transition so columns do not flash separately.
-                'group/github-task-row grid min-h-12 cursor-pointer gap-3 rail-page-row-gutter py-2.5 text-left transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50',
-                githubTaskGridClass
-              )}
+            {item.labels.map((label) => (
+              <Badge
+                key={label}
+                variant="referenceLabel"
+                className="h-auto min-h-3.5 max-w-full wrap-anywhere whitespace-normal"
+              >
+                {label}
+              </Badge>
+            ))}
+          </span>
+          <span
+            id={`${id}-details`}
+            className="mt-0.5 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-muted-foreground"
+          >
+            <span className="font-mono" aria-hidden="true">
+              #{item.number}
+            </span>
+            <span className="sr-only">
+              {itemNumber}, {stateLabel}
+            </span>
+            <span className="min-w-0 wrap-anywhere">
+              {item.author ?? t('auto.components.TaskPage.6430594b18', 'unknown author')}
+            </span>
+            <time
+              dateTime={item.updatedAt}
+              title={new Date(item.updatedAt).toLocaleString(intlLocale)}
             >
-              <div className={GITHUB_TASK_STICKY_ID_CELL_CLASS}>
-                {isTaskPageGitHubDraftPR(item) ? (
-                  <Tooltip>
-                    <TooltipTrigger asChild>{githubTaskIdPill}</TooltipTrigger>
-                    <TooltipContent side="bottom" sideOffset={6}>
-                      {t('auto.components.TaskPage.054bf695cc', 'Draft')}
-                    </TooltipContent>
-                  </Tooltip>
-                ) : (
-                  githubTaskIdPill
-                )}
-              </div>
+              {t('auto.components.TaskPage.githubRowUpdated', 'Updated {{time}}', {
+                time: formatRelativeTime(item.updatedAt)
+              })}
+            </time>
+            {repo && model.selectedRepos.length > 1 ? (
+              <RepoBadgeLabel
+                name={repo.displayName}
+                color={repo.badgeColor}
+                repo={repo}
+                className="max-w-full [&>span:last-child]:wrap-anywhere [&>span:last-child]:whitespace-normal"
+              />
+            ) : repoName ? (
+              <span className="min-w-0 wrap-anywhere">{repoName}</span>
+            ) : null}
+            {githubHost ? <span className="min-w-0 wrap-anywhere">{githubHost}</span> : null}
+            {hostLabel ? <span className="min-w-0 wrap-anywhere">{hostLabel}</span> : null}
+            {prDelta ? (
+              <span className="inline-flex min-w-0 items-center gap-1">
+                <Files aria-hidden="true" className="size-3 shrink-0" />
+                <span className="wrap-anywhere">{prDelta}</span>
+              </span>
+            ) : null}
+            {attachedWorkspaceLabel ? (
+              <span className="inline-flex min-w-0 items-center gap-1">
+                <FolderKanban aria-hidden="true" className="size-3 shrink-0" />
+                <span className="wrap-anywhere">{attachedWorkspaceLabel}</span>
+              </span>
+            ) : null}
+            {item.labels.length > 0 ? (
+              <span className="sr-only">{item.labels.join(', ')}</span>
+            ) : null}
+          </span>
+        </span>
+      </button>
 
-              <div className={GITHUB_TASK_STICKY_TITLE_CELL_CLASS}>
-                <div className="flex min-w-0 items-center gap-2">
-                  <h3 className="truncate text-[13px] font-medium text-foreground">{item.title}</h3>
-                  {item.type === 'pr' && item.state !== 'open' && item.state !== 'draft' ? (
-                    <TaskPageGitHubWorkItemStateBadge
-                      item={item}
-                      className="shrink-0 px-1.5 py-0"
-                    />
-                  ) : null}
-                  {selectedRepos.length > 1 && itemRepo ? (
-                    // Why: disambiguate rows in the merged multi-repo list; a single-repo view doesn't need it.
-                    <RepoBadgeLabel
-                      name={itemRepo.displayName}
-                      color={itemRepo.badgeColor}
-                      repo={itemRepo}
-                      className="shrink-0 text-[11px] text-muted-foreground"
-                    />
-                  ) : null}
-                </div>
-                <div className="mt-0.5 flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-[12px] text-muted-foreground">
-                  <span>
-                    {item.author ?? t('auto.components.TaskPage.6430594b18', 'unknown author')}
-                  </span>
-                  {selectedRepos.length === 1 && itemRepo ? (
-                    <span>{itemRepo.displayName}</span>
-                  ) : null}
-                  {item.type === 'pr' && item.state === 'draft' ? (
-                    <>
-                      <span aria-hidden="true">·</span>
-                      <span>{t('auto.components.TaskPage.054bf695cc', 'Draft')}</span>
-                    </>
-                  ) : null}
-                  {prDelta ? (
-                    <span className="inline-flex items-center gap-1">
-                      <Files className="size-3" />
-                      {prDelta}
-                    </span>
-                  ) : null}
-                  {attachedWorkspaceLabel ? (
-                    <span className="inline-flex min-w-0 items-center gap-1">
-                      <FolderKanban className="size-3 shrink-0" />
-                      <span className="truncate">{attachedWorkspaceLabel}</span>
-                    </span>
-                  ) : null}
-                  {item.labels.slice(0, 3).map((label) => (
-                    <span
-                      key={label}
-                      className="rounded-full border border-border/40 bg-muted/30 px-1.5 py-0 text-[10px] text-muted-foreground"
-                    >
-                      {label}
-                    </span>
-                  ))}
-                </div>
-              </div>
-
-              {!showPRManagementColumns ? (
-                <div className="min-w-0 flex items-center text-xs text-muted-foreground">
-                  <GHAssigneesCell
-                    item={item}
-                    repo={itemRepo ?? null}
-                    sourceContext={getTaskPageRepoSourceContext(itemRepo, 'github')}
-                    workItemMutation={githubWorkItemMutation}
-                  />
-                </div>
-              ) : null}
-
-              {showPRManagementColumns ? (
-                <>
-                  <div className="flex min-w-0 items-center">
-                    <PRReviewCell
-                      item={item}
-                      repo={itemRepo ?? null}
-                      sourceContext={getTaskPageRepoSourceContext(itemRepo, 'github')}
-                      workItemMutation={githubWorkItemMutation}
-                    />
-                  </div>
-
-                  <div className="flex min-w-0 items-center">
-                    <PRChecksCell
-                      item={item}
-                      onOpen={() => openGitHubDetailPage(item, 'checks')}
-                      onLoadChecks={() => ensurePRChecksLoaded(item)}
-                    />
-                  </div>
-
-                  <div className="flex min-w-0 items-center">
-                    <PRMergeCell
-                      item={item}
-                      repo={itemRepo ?? null}
-                      sourceContext={getTaskPageRepoSourceContext(itemRepo, 'github')}
-                      workItemMutation={githubWorkItemMutation}
-                    />
-                  </div>
-                </>
-              ) : (
-                <div className="flex items-center">
-                  <GHStatusCell
-                    item={item}
-                    repo={itemRepo ?? null}
-                    sourceContext={getTaskPageRepoSourceContext(itemRepo, 'github')}
-                    workItemMutation={githubWorkItemMutation}
-                  />
-                </div>
-              )}
-
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <div className="flex items-center text-[11px] text-muted-foreground">
-                    {formatRelativeTime(item.updatedAt)}
-                  </div>
-                </TooltipTrigger>
-                <TooltipContent side="bottom" sideOffset={6}>
-                  {new Date(item.updatedAt).toLocaleString(intlLocale)}
-                </TooltipContent>
-              </Tooltip>
-
-              <div className="flex items-center justify-start gap-1 lg:justify-end">
-                {item.type === 'pr' ? (
-                  <DropdownMenu modal={false}>
-                    <ButtonGroup>
-                      <Button
-                        type="button"
-                        variant={attachedWorkspace ? 'default' : 'outline'}
-                        size="xs"
-                        data-contextual-tour-target="tasks-start-workspace"
-                        onClick={(event) => {
-                          event.stopPropagation()
-                          handleOpenOrUseGitHubWorkItem(item)
-                        }}
-                        className={cn(
-                          'min-w-[72px] gap-1 font-semibold',
-                          attachedWorkspace ? 'shadow-xs' : 'bg-background/80'
-                        )}
-                        aria-label={
-                          attachedWorkspace
-                            ? t(
-                                'auto.components.TaskPage.67d881244c',
-                                'Resume workspace attached to PR'
-                              )
-                            : t('auto.components.TaskPage.e4b29c5bcf', 'Start workspace from PR')
-                        }
-                      >
-                        {attachedWorkspace
-                          ? t('auto.components.TaskPage.7753652524', 'Resume')
-                          : t('auto.components.TaskPage.7d08e8be0f', 'Start')}
-                        <ArrowRight className="size-3" />
-                      </Button>
-                      <DropdownMenuTrigger asChild>
-                        <Button
-                          type="button"
-                          variant={attachedWorkspace ? 'default' : 'outline'}
-                          size="icon-xs"
-                          onClick={(event) => event.stopPropagation()}
-                          className={cn(attachedWorkspace ? 'shadow-xs' : 'bg-background/80')}
-                          aria-label={t('auto.components.TaskPage.7deb9e59a5', 'More PR actions')}
-                        >
-                          <ChevronDown className="size-3" />
-                        </Button>
-                      </DropdownMenuTrigger>
-                    </ButtonGroup>
-                    <DropdownMenuContent align="end" onClick={(event) => event.stopPropagation()}>
-                      {attachedWorkspace ? (
-                        <DropdownMenuItem onSelect={() => handleUseWorkItem(item)}>
-                          <Plus className="size-4" />
-                          {t('auto.components.TaskPage.b6329379ca', 'Start new workspace')}
-                        </DropdownMenuItem>
-                      ) : null}
-                      <DropdownMenuItem onSelect={() => openAppHttpLink(item.url)}>
-                        <ExternalLink className="size-4" />
-                        {t('auto.components.TaskPage.c1d1600362', 'Open in browser')}
-                      </DropdownMenuItem>
-                    </DropdownMenuContent>
-                  </DropdownMenu>
-                ) : (
+      <div className="pointer-events-none relative z-10 ms-auto flex min-w-0 max-w-full flex-wrap items-center justify-end gap-x-2 gap-y-1 [&_button]:pointer-events-auto">
+        <div className="flex min-w-0 max-w-full flex-wrap items-center justify-end gap-1.5 [&_button]:min-h-6 [&_button]:min-w-6 [&_button]:cursor-pointer [&_button]:focus-visible:outline-2 [&_button]:focus-visible:outline-ring pointer-coarse:[&_button]:min-h-9 pointer-coarse:[&_button]:min-w-9">
+          {isPR ? (
+            <>
+              <GitHubTaskPeopleControl icon={UsersRound}>
+                <PRReviewCell {...managementProps} />
+              </GitHubTaskPeopleControl>
+              <PRChecksCell
+                item={item}
+                onOpen={() => model.openGitHubDetailPage(item, 'checks')}
+                onLoadChecks={() => model.ensurePRChecksLoaded(item)}
+              />
+              <PRMergeCell {...managementProps} />
+            </>
+          ) : (
+            <>
+              <GitHubTaskPeopleControl icon={UserRound}>
+                <GHAssigneesCell {...managementProps} />
+              </GitHubTaskPeopleControl>
+              <GHStatusCell {...managementProps} />
+            </>
+          )}
+        </div>
+        {commentCount > 0 ? (
+          <Button
+            type="button"
+            variant="ghost-on-accent-inset"
+            size="xs"
+            className="pointer-coarse:h-9"
+            aria-label={t('auto.components.TaskPage.githubRowComments', '{{count}} comments', {
+              count: commentCount,
+              defaultValue_one: '{{count}} comment'
+            })}
+            onClick={() => model.openGitHubDetailPage(item, 'conversation')}
+          >
+            <MessageSquare aria-hidden="true" />
+            <span className="tabular-nums">{commentCount}</span>
+          </Button>
+        ) : null}
+        <div className="flex shrink-0 items-center gap-1">
+          <Button
+            type="button"
+            variant={attachedWorkspace ? 'secondary' : 'outline-on-accent'}
+            size="xs"
+            data-contextual-tour-target="tasks-start-workspace"
+            className="pointer-coarse:h-9"
+            aria-label={workspaceActionLabel}
+            onClick={() => model.handleOpenOrUseGitHubWorkItem(item)}
+          >
+            {workspaceAction}
+            <ArrowRight aria-hidden="true" />
+          </Button>
+          <DropdownMenu modal={false}>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <DropdownMenuTrigger asChild>
                   <Button
                     type="button"
-                    // Why: Open resumes an existing workspace — solid primary reads stronger than outline Start (new workspace).
-                    variant={attachedWorkspace ? 'default' : 'outline'}
-                    size="xs"
-                    data-contextual-tour-target="tasks-start-workspace"
-                    onClick={(event) => {
-                      event.stopPropagation()
-                      handleOpenOrUseGitHubWorkItem(item)
-                    }}
-                    className={cn(
-                      'min-w-[72px] gap-1 font-semibold',
-                      attachedWorkspace ? 'shadow-xs' : 'bg-background/80'
-                    )}
-                    aria-label={
-                      attachedWorkspace
-                        ? t(
-                            'auto.components.TaskPage.2193a99ec1',
-                            'Open workspace attached to issue'
-                          )
-                        : t('auto.components.TaskPage.e104fa3d3d', 'Start workspace from issue')
-                    }
+                    variant="ghost-on-accent-inset"
+                    size="icon-xs"
+                    className="pointer-coarse:size-9"
+                    aria-label={moreActionsLabel}
                   >
-                    {attachedWorkspace
-                      ? t('auto.components.TaskPage.606a85c774', 'Open')
-                      : t('auto.components.TaskPage.7d08e8be0f', 'Start')}
-                    <ArrowRight className="size-3" />
+                    <Ellipsis aria-hidden="true" className="size-4" />
                   </Button>
-                )}
-                {item.type !== 'pr' ? (
-                  <DropdownMenu modal={false}>
-                    <DropdownMenuTrigger asChild>
-                      <button
-                        type="button"
-                        onClick={(e) => e.stopPropagation()}
-                        className="rounded-lg p-1.5 text-muted-foreground transition hover:bg-muted/60 hover:text-foreground"
-                        aria-label={t('auto.components.TaskPage.66ae7330f6', 'More actions')}
-                      >
-                        <EllipsisVertical className="size-4" />
-                      </button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end" onClick={(e) => e.stopPropagation()}>
-                      {attachedWorkspace ? (
-                        <DropdownMenuItem onSelect={() => handleUseWorkItem(item)}>
-                          <Plus className="size-4" />
-                          {t('auto.components.TaskPage.b6329379ca', 'Start new workspace')}
-                        </DropdownMenuItem>
-                      ) : null}
-                      <DropdownMenuItem onSelect={() => openAppHttpLink(item.url)}>
-                        <ExternalLink className="size-4" />
-                        {t('auto.components.TaskPage.c1d1600362', 'Open in browser')}
-                      </DropdownMenuItem>
-                    </DropdownMenuContent>
-                  </DropdownMenu>
-                ) : null}
-              </div>
-            </div>
-          )
-        })}
-    </div>
+                </DropdownMenuTrigger>
+              </TooltipTrigger>
+              <TooltipContent side="top" sideOffset={4}>
+                {moreActionsLabel}
+              </TooltipContent>
+            </Tooltip>
+            <DropdownMenuContent align="end">
+              {attachedWorkspace ? (
+                <DropdownMenuItem onSelect={() => model.handleUseWorkItem(item)}>
+                  <Plus aria-hidden="true" />
+                  {t('auto.components.TaskPage.b6329379ca', 'Start new workspace')}
+                </DropdownMenuItem>
+              ) : null}
+              <DropdownMenuItem onSelect={() => openAppHttpLink(item.url)}>
+                <ExternalLink aria-hidden="true" />
+                {t('auto.components.TaskPage.c1d1600362', 'Open in browser')}
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </div>
+      </div>
+    </li>
+  )
+}
+
+function GitHubTaskPeopleControl({
+  icon: Icon,
+  children
+}: {
+  icon: LucideIcon
+  children: ReactNode
+}): React.JSX.Element {
+  return (
+    <span className="relative flex max-w-full items-center [&>button]:ps-5 [&>button]:pe-1.5">
+      <Icon aria-hidden="true" className="absolute start-1.5 size-3 text-muted-foreground" />
+      {children}
+    </span>
   )
 }

@@ -11,6 +11,13 @@ export type DiffCommentLineTarget = {
   startLine?: number
 }
 
+export type DiffCommentGutterSide = 'original' | 'modified'
+
+export type DiffCommentGutterTarget = DiffCommentLineTarget & {
+  side: DiffCommentGutterSide
+  top: number
+}
+
 type LineSelection = {
   startLineNumber: number
   startColumn: number

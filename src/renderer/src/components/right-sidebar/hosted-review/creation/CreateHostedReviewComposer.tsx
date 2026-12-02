@@ -1,22 +1,8 @@
 import type { GitHubImageIntake } from '@/components/github/use-github-image-uploads'
 import { useState } from 'react'
-import {
-  ChevronDown,
-  GitMerge,
-  GitPullRequestArrow,
-  RefreshCw,
-  Sparkles,
-  Square
-} from 'lucide-react'
+import { GitMerge, GitPullRequestArrow, RefreshCw, Sparkles, Square } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger
-} from '@/components/ui/dropdown-menu'
 import { cn } from '@/lib/class-names'
 import {
   localizedHostedReviewCopy,
@@ -27,21 +13,17 @@ import {
   hostedReviewProviderSupportsDraft,
   type HostedReviewProvider
 } from '../../../../../../shared/source-control/hosted-review/hosted-review-contracts'
-import { normalizeHostedReviewBaseRef as stripBaseRef } from '../../../../../../shared/source-control/hosted-review/hosted-review-refs'
+import {
+  normalizeHostedReviewBaseRef as stripBaseRef,
+  normalizeHostedReviewHeadRef
+} from '../../../../../../shared/source-control/hosted-review/hosted-review-refs'
 import type { HostedReviewStackParent } from '../provider-actions/useHostedReviewStackParent'
 import type {
   DropdownActionKind,
   DropdownEntry
 } from '../../../../../../shared/source-control/dropdown/source-control-dropdown-item-types'
+import { CreateHostedReviewComposerActions } from './CreateHostedReviewComposerActions'
 import { CreateHostedReviewComposerFields } from './CreateHostedReviewComposerFields'
-import { getCreateButtonLabel } from './create-hosted-review-button-label'
-import {
-  RIGHT_SIDEBAR_MORPHING_PRIMARY_BUTTON_CLASS,
-  RIGHT_SIDEBAR_PRIMARY_BUTTON_LABEL_CLASS,
-  RIGHT_SIDEBAR_SPLIT_ACTION_ROW_CLASS
-} from '../../right-sidebar-primary-action-layout'
-
-const EMPTY_DROPDOWN_ITEMS: DropdownEntry[] = []
 
 export type CreateHostedReviewComposerPrimaryAction = {
   disabled: boolean
@@ -127,11 +109,12 @@ export function CreateHostedReviewComposer({
 }: CreateHostedReviewComposerProps): React.JSX.Element {
   const t = useTranslate()
   const copy = localizedHostedReviewCopy(resolveSupportedHostedReviewCopyProvider(provider), t)
+  const isGitHub = provider === 'github'
   // Providers without draft reviews must not carry a stale draft flag into submit.
   const supportsDraft = hostedReviewProviderSupportsDraft(provider)
   const effectiveDraft = supportsDraft && draft
   const ReviewIcon = provider === 'gitlab' ? GitMerge : GitPullRequestArrow
-  const stackedModeAvailable = provider === 'github' && stackedCreationSupported
+  const stackedModeAvailable = isGitHub && stackedCreationSupported
   const normalizedBase = stripBaseRef(base)
   const stackSelectionKey = stackParentReview
     ? `${normalizedBase}:${stackParentReview.number}`
@@ -146,14 +129,19 @@ export function CreateHostedReviewComposer({
     setStackSelection({ key: stackSelectionKey ?? '', enabled })
   }
   const strippedBranch = stripBaseRef(branch)
-  const baseSameAsBranch = normalizedBase.toLowerCase() === strippedBranch.toLowerCase()
+  const headBranch = isGitHub ? normalizeHostedReviewHeadRef(branch) : strippedBranch
+  const baseSameAsBranch =
+    normalizedBase !== '' && normalizedBase.toLowerCase() === strippedBranch.toLowerCase()
+  const missingHead = isGitHub && headBranch === ''
   const createDisabled =
     imageUploadPending ||
     primaryAction.disabled ||
+    isCreating ||
     generating ||
     title.trim().length === 0 ||
-    normalizedBase.trim().length === 0 ||
-    baseSameAsBranch
+    normalizedBase.length === 0 ||
+    baseSameAsBranch ||
+    missingHead
   // Explain disabled submission instead of leaving a silent gray button.
   let createDisabledReason: string | undefined
   if (generating) {
@@ -167,7 +155,7 @@ export function CreateHostedReviewComposer({
       'Enter a {{value0}} title.',
       { value0: copy.reviewLabel }
     )
-  } else if (normalizedBase.trim().length === 0) {
+  } else if (normalizedBase.length === 0) {
     createDisabledReason = t(
       'auto.components.right.sidebar.SourceControl.f76307c1f7',
       'Choose a base branch.'
@@ -176,6 +164,11 @@ export function CreateHostedReviewComposer({
     createDisabledReason = t(
       'auto.components.right.sidebar.SourceControl.4f76c0a9de',
       'Base branch must differ from the head branch.'
+    )
+  } else if (missingHead) {
+    createDisabledReason = t(
+      'auto.components.right.sidebar.source.control.dropdown.items.blockedCheckOutBranchFirst',
+      'Check out a branch first'
     )
   }
 
@@ -200,7 +193,6 @@ export function CreateHostedReviewComposer({
       variant="outline"
       size="xs"
       onClick={() => onCancelGenerate()}
-      className="text-[11px] text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
       aria-label={stopGeneratingDetailsLabel}
     >
       <RefreshCw className="size-3 animate-spin" />
@@ -214,16 +206,26 @@ export function CreateHostedReviewComposer({
       size="xs"
       disabled={generateDisabled}
       onClick={() => onGenerate()}
-      className="text-[11px] disabled:hover:bg-background"
       aria-label={generateDetailsLabel}
     >
       <Sparkles className="size-3" />
       {t('auto.components.right.sidebar.SourceControl.aee92f8684', 'Generate')}
     </Button>
   )
-  const effectiveDropdownItems = dropdownItems ?? EMPTY_DROPDOWN_ITEMS
-  const showDropdown = effectiveDropdownItems.length > 0 && onDropdownAction
-
+  const generateAction = aiGenerationEnabled ? (
+    <Tooltip>
+      {!generating && generateDisabled ? (
+        <TooltipTrigger asChild>
+          <span className="inline-flex shrink-0 cursor-not-allowed">{generateButton}</span>
+        </TooltipTrigger>
+      ) : (
+        <TooltipTrigger asChild>{generateButton}</TooltipTrigger>
+      )}
+      <TooltipContent side="left" sideOffset={6}>
+        {generateTooltipLabel}
+      </TooltipContent>
+    </Tooltip>
+  ) : null
   return (
     <div className={cn('px-3 pb-2', className)}>
       <div className="space-y-3">
@@ -236,25 +238,13 @@ export function CreateHostedReviewComposer({
               })}
             </span>
           </div>
-          {aiGenerationEnabled ? (
-            <Tooltip>
-              {!generating && generateDisabled ? (
-                <TooltipTrigger asChild>
-                  <span className="inline-flex shrink-0 cursor-not-allowed">{generateButton}</span>
-                </TooltipTrigger>
-              ) : (
-                <TooltipTrigger asChild>{generateButton}</TooltipTrigger>
-              )}
-              <TooltipContent side="left" sideOffset={6}>
-                {generateTooltipLabel}
-              </TooltipContent>
-            </Tooltip>
-          ) : null}
+          {isGitHub ? null : generateAction}
         </div>
 
         <CreateHostedReviewComposerFields
           imageUpload={imageUpload}
           copy={copy}
+          isGitHub={isGitHub}
           base={base}
           setBase={setBase}
           repoDefaultBase={repoDefaultBase}
@@ -264,7 +254,7 @@ export function CreateHostedReviewComposer({
           setBody={setBody}
           draft={draft}
           setDraft={setDraft}
-          supportsDraft={supportsDraft}
+          showDraftCheckbox={supportsDraft && !isGitHub}
           stacked={effectiveStacked}
           setStacked={setStacked}
           stackParentReview={stackedModeAvailable ? stackParentReview : null}
@@ -278,98 +268,28 @@ export function CreateHostedReviewComposer({
           createError={createError}
           fieldsLocked={fieldsLocked}
           generating={generating}
+          generateAction={isGitHub ? generateAction : null}
           normalizedBase={normalizedBase}
-          strippedBranch={strippedBranch}
+          headBranch={headBranch}
           baseSameAsBranch={baseSameAsBranch}
         />
 
-        <div className={RIGHT_SIDEBAR_SPLIT_ACTION_ROW_CLASS}>
-          <Button
-            type="button"
-            size="xs"
-            disabled={createDisabled}
-            onClick={() => onPrimaryAction(effectiveStacked)}
-            className={cn(
-              'h-8 px-3 text-xs',
-              showDropdown && 'rounded-r-none',
-              RIGHT_SIDEBAR_MORPHING_PRIMARY_BUTTON_CLASS
-            )}
-            title={createDisabledReason ?? primaryAction.title}
-          >
-            {isCreating ? (
-              <RefreshCw className="size-3.5 animate-spin" />
-            ) : (
-              <ReviewIcon className="size-3.5" />
-            )}
-            <span className={RIGHT_SIDEBAR_PRIMARY_BUTTON_LABEL_CLASS}>
-              {getCreateButtonLabel(
-                {
-                  isCreating,
-                  pushBeforeCreate,
-                  draft: effectiveDraft,
-                  stacked: effectiveStacked,
-                  shortLabel: copy.shortLabel
-                },
-                t
-              )}
-            </span>
-          </Button>
-          {showDropdown ? (
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button
-                  type="button"
-                  size="xs"
-                  className={cn(
-                    'h-8 rounded-l-none border-l border-primary-foreground/20 px-1.5 shrink-0',
-                    createDisabled && 'opacity-50'
-                  )}
-                  aria-label={t(
-                    'auto.components.right.sidebar.SourceControl.c5e4175139',
-                    'More {{value0}} and remote actions',
-                    { value0: copy.reviewLabel }
-                  )}
-                  title={t(
-                    'auto.components.right.sidebar.SourceControl.4d6e1fd7f3',
-                    'More actions'
-                  )}
-                >
-                  <ChevronDown className="size-3.5" />
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="min-w-[14rem]">
-                {effectiveDropdownItems.map((entry, index) =>
-                  entry.kind === 'separator' ? (
-                    <DropdownMenuSeparator key={`sep-${index}`} />
-                  ) : (
-                    <DropdownMenuItem
-                      key={entry.kind}
-                      disabled={entry.disabled}
-                      title={entry.title}
-                      variant={entry.variant}
-                      onSelect={(event) => {
-                        if (entry.disabled) {
-                          event.preventDefault()
-                          return
-                        }
-                        onDropdownAction(entry.kind)
-                      }}
-                    >
-                      <span className="flex min-w-0 flex-col">
-                        <span>{entry.label}</span>
-                        {entry.hint ? (
-                          <span className="truncate text-[10px] text-muted-foreground">
-                            {entry.hint}
-                          </span>
-                        ) : null}
-                      </span>
-                    </DropdownMenuItem>
-                  )
-                )}
-              </DropdownMenuContent>
-            </DropdownMenu>
-          ) : null}
-        </div>
+        <CreateHostedReviewComposerActions
+          copy={copy}
+          isGitHub={isGitHub}
+          reviewIcon={ReviewIcon}
+          draft={effectiveDraft}
+          setDraft={setDraft}
+          createModeLocked={fieldsLocked || isCreating}
+          stacked={effectiveStacked}
+          isCreating={isCreating}
+          pushBeforeCreate={pushBeforeCreate}
+          disabled={createDisabled}
+          actionTitle={createDisabledReason ?? primaryAction.title}
+          dropdownItems={dropdownItems}
+          onCreate={() => onPrimaryAction(effectiveStacked)}
+          onDropdownAction={onDropdownAction}
+        />
       </div>
     </div>
   )

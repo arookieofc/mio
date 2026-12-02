@@ -4,20 +4,17 @@ import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/h
 import { notifyWorkItemDetailsMutation } from '@/components/github/github-work-item-comment-mutations'
 import { runPullRequestStateUpdate } from '@/components/github/github-work-item-edit-mutations'
 import { getGitHubRuntimeRepoId } from '@/lib/work-items/github/github-source-runtime-context'
-import {
-  getPullRequestMergeConfirmationTitle,
-  getPullRequestMergeMethodLabel,
-  getPullRequestStateConfirmationTitle
-} from '@/components/github/pull-request-confirmation-copy'
-import type { resolveGitHubPRMergeMethods } from '../../../../../shared/github/pull-requests/merge/pull-request-merge-methods'
+import { getPullRequestStateConfirmationTitle } from '@/components/github/pull-request-confirmation-copy'
 import type { GitHubRepositoryIdentity as GitHubOwnerRepo } from '../../../../../shared/github/repositories/repository-identity'
 import type { GitHubPRMergeMethod } from '../../../../../shared/github/pull-requests/pull-request-types'
 import type { GitHubWorkItem } from '../../../../../shared/github/work-items/work-item-types'
 import type { TaskSourceContext } from '../../../../../shared/work-items/task-source-context'
 import type { PullRequestPageProjectOrigin } from '../page-types'
 import { translate } from '@/i18n/i18n'
-import type { GitHubPRMergeStatePresentation } from '@/components/github/github-pr-merge-state'
+import type { GitHubPRAutoMergeAction } from '@/components/github/github-pr-merge-state'
+import type { ConfirmationDialogContextValue } from '@/components/dismiss/confirmation/confirmation-dialog-context'
 import { codeHostErrorText } from '@/lib/source-control/remote/code-host-error-copy'
+import { getAutoMergeConfirmation, getMergeConfirmation } from './merge-confirmation'
 
 export async function changePullRequestState(args: {
   canMutateState: boolean
@@ -117,11 +114,7 @@ export async function mergePullRequest(args: {
   sourceContext?: TaskSourceContext | null
   prRepo: GitHubOwnerRepo | null
   mergeTarget: RuntimeClientTarget
-  confirm: (options: {
-    title: string
-    description: string
-    confirmLabel: string
-  }) => Promise<boolean>
+  confirm: ConfirmationDialogContextValue
   setMergePending: (value: boolean) => void
   applyStatePatch: (state: GitHubWorkItem['state']) => void
   onMutated: () => void
@@ -129,15 +122,7 @@ export async function mergePullRequest(args: {
   if (args.mergeDisabled) {
     return
   }
-  const label = getPullRequestMergeMethodLabel(args.method)
-  const confirmed = await args.confirm({
-    title: getPullRequestMergeConfirmationTitle(args.method, args.item.number),
-    description: translate(
-      'auto.components.PullRequestPage.a63b3c159c',
-      'This will update the pull request on GitHub.'
-    ),
-    confirmLabel: label
-  })
+  const confirmed = await args.confirm(getMergeConfirmation(args.item, args.method))
   if (!confirmed) {
     return
   }
@@ -199,21 +184,30 @@ export async function mergePullRequest(args: {
 
 export async function setPullRequestAutoMerge(args: {
   canMergeWithRepoContext: boolean
-  mergePresentation: GitHubPRMergeStatePresentation
+  autoMergeAction: GitHubPRAutoMergeAction | null
+  method: GitHubPRMergeMethod | undefined
   item: GitHubWorkItem
   repoPath: string | null
   repoId: string | null
   sourceContext?: TaskSourceContext | null
   prRepo: GitHubOwnerRepo | null
   mergeTarget: RuntimeClientTarget
-  mergeMethods: ReturnType<typeof resolveGitHubPRMergeMethods>
+  confirm: ConfirmationDialogContextValue
   setMergePending: (value: boolean) => void
   onMutated: () => void
 }): Promise<void> {
-  if (!args.canMergeWithRepoContext || !args.mergePresentation.autoMergeAction) {
+  const { autoMergeAction } = args
+  if (!args.canMergeWithRepoContext || !autoMergeAction) {
     return
   }
-  const enabled = args.mergePresentation.autoMergeAction.kind === 'enable'
+  const enabled = autoMergeAction.kind === 'enable'
+  const queueRequest = enabled && args.item.mergeQueueRequired === true
+  const confirmed = await args.confirm(
+    getAutoMergeConfirmation(args.item.number, autoMergeAction, args.method, queueRequest)
+  )
+  if (!confirmed) {
+    return
+  }
   args.setMergePending(true)
   try {
     const result =
@@ -225,7 +219,7 @@ export async function setPullRequestAutoMerge(args: {
               repo: getGitHubRuntimeRepoId(args.sourceContext, args.repoId ?? args.item.repoId),
               prNumber: args.item.number,
               enabled,
-              method: enabled ? args.mergeMethods.defaultMethod : undefined,
+              method: enabled ? args.method : undefined,
               prRepo: args.prRepo
             },
             { timeoutMs: 30_000 }
@@ -236,7 +230,7 @@ export async function setPullRequestAutoMerge(args: {
             sourceContext: args.sourceContext,
             prNumber: args.item.number,
             enabled,
-            method: enabled ? args.mergeMethods.defaultMethod : undefined,
+            method: enabled ? args.method : undefined,
             prRepo: args.prRepo
           })
     if (!result.ok) {
@@ -256,9 +250,14 @@ export async function setPullRequestAutoMerge(args: {
       )
     }
     toast.success(
-      enabled
-        ? translate('auto.components.PullRequestPage.5edbe7eefa', 'Auto-merge enabled')
-        : translate('auto.components.PullRequestPage.0f5821b035', 'Auto-merge disabled')
+      queueRequest
+        ? translate(
+            'auto.components.PullRequestPage.mergeQueueRequestAccepted',
+            'Merge queue request accepted'
+          )
+        : enabled
+          ? translate('auto.components.PullRequestPage.5edbe7eefa', 'Auto-merge enabled')
+          : translate('auto.components.PullRequestPage.0f5821b035', 'Auto-merge disabled')
     )
   } catch (err) {
     toast.error(

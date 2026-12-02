@@ -1,16 +1,16 @@
-import { Check, ChevronDown } from 'lucide-react'
+import { ArrowLeft, Check, ChevronDown } from 'lucide-react'
 import { useId, useRef, useState } from 'react'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { cn } from '@/lib/class-names'
 import { useTranslate } from '@/i18n/use-translate'
 import type { LocalizedHostedReviewCopy } from '@/i18n/hosted-review-localized-copy'
-import { COMPOSER_FIELD_CLASS } from './create-hosted-review-composer-field-class'
 import { CreateHostedReviewComposerMessage } from './CreateHostedReviewComposerMessage'
 import { normalizeHostedReviewBaseRef as stripBaseRef } from '../../../../../../shared/source-control/hosted-review/hosted-review-refs'
 
 type CreateHostedReviewBasePickerProps = {
   copy: LocalizedHostedReviewCopy
+  isGitHub: boolean
   base: string
   setBase: (value: string) => void
   /** The repo's default branch, where an emptied field lands. Null until resolved. */
@@ -24,13 +24,14 @@ type CreateHostedReviewBasePickerProps = {
   baseSearchPending: boolean
   baseSearchError: string | null
   fieldsLocked: boolean
-  strippedBranch: string
+  headBranch: string
   baseSameAsBranch: boolean
 }
 
 /** Keep merge-target results and base-scoped errors attached to the full-width field. */
 export function CreateHostedReviewBasePicker({
   copy,
+  isGitHub,
   base,
   setBase,
   repoDefaultBase,
@@ -43,7 +44,7 @@ export function CreateHostedReviewBasePicker({
   baseSearchPending,
   baseSearchError,
   fieldsLocked,
-  strippedBranch,
+  headBranch,
   baseSameAsBranch
 }: CreateHostedReviewBasePickerProps): React.JSX.Element {
   const t = useTranslate()
@@ -52,6 +53,7 @@ export function CreateHostedReviewBasePicker({
   // Why: marks a blur that an explicit Enter/Escape already resolved.
   const settledRef = useRef(false)
   const fieldId = useId()
+  const headFieldId = useId()
   const resultsId = useId()
 
   const trimmedQuery = baseQuery.trim()
@@ -135,73 +137,102 @@ export function CreateHostedReviewBasePicker({
     }
   }
 
+  const baseLabel = (
+    <Label
+      htmlFor={fieldId}
+      variant="settings"
+      className={isGitHub ? undefined : 'shrink-0 whitespace-nowrap'}
+    >
+      {t('auto.components.right.sidebar.CreateHostedReviewBasePicker.205ef284fa', 'Base branch')}
+    </Label>
+  )
+  const baseInput = (
+    <div className="relative">
+      <Input
+        id={fieldId}
+        ref={inputRef}
+        aria-label={t(
+          'auto.components.right.sidebar.SourceControl.6055949c50',
+          '{{value0}} base branch',
+          { value0: copy.titleLabel }
+        )}
+        role="combobox"
+        aria-autocomplete="list"
+        aria-expanded={showResults}
+        aria-controls={showResults ? resultsId : undefined}
+        aria-activedescendant={
+          showResults && activeResult >= 0 ? `${resultsId}-${activeResult}` : undefined
+        }
+        aria-invalid={baseSameAsBranch || undefined}
+        title={editing ? undefined : base}
+        value={editing ? baseQuery : base}
+        disabled={fieldsLocked}
+        onFocus={(event) => {
+          settledRef.current = false
+          setEditing(true)
+          setBaseQuery(event.currentTarget.value)
+        }}
+        onBlur={handleBlur}
+        onChange={(event) => {
+          setBaseQuery(event.target.value)
+          setActiveResult(-1)
+        }}
+        onKeyDown={handleKeyDown}
+        placeholder={trimmedRepoDefault || undefined}
+        variant={isGitHub ? 'code' : 'default'}
+        adornment="trailing"
+        density="compact"
+        className="h-8"
+      />
+      <ChevronDown
+        className="pointer-events-none absolute right-2 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground"
+        aria-hidden="true"
+      />
+    </div>
+  )
+
   return (
     <div className="space-y-1.5">
-      <div className="flex min-w-0 items-baseline justify-between gap-2">
-        {/* Keep the label on one line and let long head refs absorb narrowing. */}
-        <Label
-          htmlFor={fieldId}
-          className="shrink-0 whitespace-nowrap text-[11px] font-medium text-muted-foreground"
-        >
-          {t(
-            'auto.components.right.sidebar.CreateHostedReviewBasePicker.205ef284fa',
-            'Base branch'
-          )}
-        </Label>
-        <span className="min-w-0 truncate text-[11px] text-muted-foreground" title={strippedBranch}>
-          {t(
-            'auto.components.right.sidebar.CreateHostedReviewBasePicker.bb4b41d563',
-            'from {{value0}}',
-            { value0: strippedBranch }
-          )}
-        </span>
-      </div>
-
-      <div className="relative">
-        <Input
-          id={fieldId}
-          ref={inputRef}
-          aria-label={t(
-            'auto.components.right.sidebar.SourceControl.6055949c50',
-            '{{value0}} base branch',
-            { value0: copy.titleLabel }
-          )}
-          role="combobox"
-          aria-autocomplete="list"
-          aria-expanded={showResults}
-          // Reference the results list only while its ID exists.
-          aria-controls={showResults ? resultsId : undefined}
-          aria-activedescendant={
-            showResults && activeResult >= 0 ? `${resultsId}-${activeResult}` : undefined
-          }
-          aria-invalid={baseSameAsBranch || undefined}
-          title={editing ? undefined : base}
-          value={editing ? baseQuery : base}
-          disabled={fieldsLocked}
-          onFocus={(event) => {
-            // Clear a stale programmatic-blur latch before the next real focus/blur cycle.
-            settledRef.current = false
-            setEditing(true)
-            setBaseQuery(event.currentTarget.value)
-          }}
-          onBlur={handleBlur}
-          onChange={(event) => {
-            setBaseQuery(event.target.value)
-            setActiveResult(-1)
-          }}
-          onKeyDown={handleKeyDown}
-          // Name the actual default, which may be trunk rather than main.
-          placeholder={
-            trimmedRepoDefault ||
-            t('auto.components.right.sidebar.SourceControl.e64a632456', 'main')
-          }
-          className={cn(COMPOSER_FIELD_CLASS, 'pl-2 pr-7')}
-        />
-        <ChevronDown
-          className="pointer-events-none absolute right-2 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground"
-          aria-hidden="true"
-        />
-      </div>
+      {isGitHub ? (
+        <div className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-end gap-2">
+          <div className="min-w-0 space-y-1.5">
+            {baseLabel}
+            {baseInput}
+          </div>
+          <ArrowLeft className="mb-2 size-4 text-muted-foreground" aria-hidden="true" />
+          <div className="min-w-0 space-y-1.5">
+            <Label htmlFor={headFieldId} variant="settings">
+              {t(
+                'auto.components.right.sidebar.CreateHostedReviewBasePicker.compareBranch',
+                'Compare branch'
+              )}
+            </Label>
+            <Input
+              id={headFieldId}
+              value={headBranch}
+              title={headBranch || undefined}
+              readOnly
+              variant="code"
+              density="compact"
+              className="h-8"
+            />
+          </div>
+        </div>
+      ) : (
+        <>
+          <div className="flex min-w-0 items-baseline justify-between gap-2">
+            {baseLabel}
+            <span className="min-w-0 truncate text-2xs text-muted-foreground" title={headBranch}>
+              {t(
+                'auto.components.right.sidebar.CreateHostedReviewBasePicker.bb4b41d563',
+                'from {{value0}}',
+                { value0: headBranch }
+              )}
+            </span>
+          </div>
+          {baseInput}
+        </>
+      )}
 
       {showResults ? (
         <div
@@ -217,6 +248,7 @@ export function CreateHostedReviewBasePicker({
                 id={`${resultsId}-${index}`}
                 type="button"
                 role="option"
+                tabIndex={-1}
                 aria-selected={selected}
                 data-selected={index === activeResult ? 'true' : undefined}
                 disabled={fieldsLocked}
@@ -224,10 +256,8 @@ export function CreateHostedReviewBasePicker({
                   'flex h-7 w-full items-center justify-between gap-2 rounded-sm px-2 text-left text-xs hover:bg-accent hover:text-accent-foreground data-[selected=true]:bg-accent data-[selected=true]:text-accent-foreground disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-transparent',
                   selected && 'text-foreground'
                 )}
-                onMouseDown={(event) => {
-                  event.preventDefault()
-                  commitSearch(ref)
-                }}
+                onMouseDown={(event) => event.preventDefault()}
+                onClick={() => commitSearch(ref)}
               >
                 <span className="truncate">{ref}</span>
                 {selected ? <Check className="size-3 shrink-0" aria-hidden="true" /> : null}

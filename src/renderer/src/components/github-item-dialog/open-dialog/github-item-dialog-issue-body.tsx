@@ -1,4 +1,5 @@
 import React from 'react'
+import { cn } from '@/lib/class-names'
 import type { PRComment } from '../../../../../shared/github/comments/comment-types'
 import type { GitHubAssignableUser } from '../../../../../shared/github/pull-requests/pull-request-types'
 import type {
@@ -65,6 +66,8 @@ export function GitHubItemDialogIssueBody({
   ) => void
   canUseDetailsRepoContext: boolean
 }): React.JSX.Element {
+  const item = displayWorkItem ?? workItem
+  const showFieldEditors = Boolean(canUseDetailsRepoContext || projectOrigin)
   const body = details?.body ?? ''
   const comments = details?.comments ?? []
   const timelineItems = details?.timelineItems ?? []
@@ -72,13 +75,57 @@ export function GitHubItemDialogIssueBody({
   const checks = details?.checks ?? []
 
   return (
-    <div className="h-full min-h-0 overflow-y-auto scrollbar-sleek bg-background">
-      {/* Match header padding: this px-2 plus ConversationTab’s px-4 equals px-6. */}
-      <div className="w-full px-2 py-6">
-        {(canUseDetailsRepoContext || projectOrigin) && (
-          <div className="mb-5 border-b border-border/60 px-4 pb-5">
+    <div className="@container/issue-body scrollbar-sleek h-full min-h-0 overflow-y-auto bg-background">
+      <div
+        className={cn(
+          'grid min-w-0 grid-cols-1 items-start py-2 @lg/issue-body:px-2',
+          showFieldEditors && '@4xl/issue-body:grid-cols-[minmax(0,1fr)_18.75rem]'
+        )}
+      >
+        <ConversationTab
+          item={item}
+          repoPath={repoPath}
+          repoId={effectiveRepoId}
+          sourceContext={sourceContext}
+          body={body}
+          bodyImageUrls={details?.bodyImageUrls}
+          comments={comments}
+          timelineItems={timelineItems}
+          files={files}
+          headSha={details?.headSha}
+          baseSha={details?.baseSha}
+          loading={loading}
+          detailsLoaded={detailsLoaded}
+          checks={checks}
+          localState={localState}
+          onStateChange={onStateChange}
+          projectOrigin={projectOrigin}
+          onMutated={onMutated}
+          onChecksUpdated={(nextChecks) => {
+            if (detailsCacheKey) {
+              patchCachedPRChecks(detailsCacheKey, nextChecks)
+            }
+          }}
+          onBodyUpdated={(nextBody, representation) => {
+            if (detailsCacheKey) {
+              patchCachedWorkItemBody(detailsCacheKey, nextBody, representation)
+            }
+          }}
+          onCommentAdded={onCommentAdded}
+          onReviewersRequested={(nextReviewRequests) => {
+            if (detailsCacheKey) {
+              patchCachedPRReviewRequests(detailsCacheKey, nextReviewRequests)
+            }
+            onReviewRequestsChange?.(
+              { id: workItem.id, repoId: workItem.repoId },
+              nextReviewRequests
+            )
+          }}
+        />
+        {showFieldEditors && (
+          <aside className="mx-4 min-w-0 border-t border-border py-4 @4xl/issue-body:mt-4 @4xl/issue-body:border-t-0 @4xl/issue-body:border-l @4xl/issue-body:py-0 @4xl/issue-body:pl-4">
             <GHEditSection
-              item={displayWorkItem ?? workItem}
+              item={item}
               acceptedRefresh={acceptedRefresh}
               repoPath={repoPath}
               repoId={effectiveRepoId}
@@ -97,52 +144,10 @@ export function GitHubItemDialogIssueBody({
               onUse={onUse}
               onOpenOrUse={onOpenOrUse}
               attachedWorkspaceLabel={attachedWorkspaceLabel}
-              layout="top-columns"
+              layout="sidebar"
             />
-          </div>
+          </aside>
         )}
-        <div className="min-w-0">
-          <ConversationTab
-            item={displayWorkItem ?? workItem}
-            repoPath={repoPath}
-            repoId={effectiveRepoId}
-            sourceContext={sourceContext}
-            body={body}
-            bodyImageUrls={details?.bodyImageUrls}
-            comments={comments}
-            timelineItems={timelineItems}
-            files={files}
-            headSha={details?.headSha}
-            baseSha={details?.baseSha}
-            loading={loading}
-            detailsLoaded={detailsLoaded}
-            checks={checks}
-            localState={localState}
-            onStateChange={onStateChange}
-            projectOrigin={projectOrigin}
-            onMutated={onMutated}
-            onChecksUpdated={(nextChecks) => {
-              if (detailsCacheKey) {
-                patchCachedPRChecks(detailsCacheKey, nextChecks)
-              }
-            }}
-            onBodyUpdated={(nextBody, representation) => {
-              if (detailsCacheKey) {
-                patchCachedWorkItemBody(detailsCacheKey, nextBody, representation)
-              }
-            }}
-            onCommentAdded={onCommentAdded}
-            onReviewersRequested={(nextReviewRequests) => {
-              if (detailsCacheKey) {
-                patchCachedPRReviewRequests(detailsCacheKey, nextReviewRequests)
-              }
-              onReviewRequestsChange?.(
-                { id: workItem.id, repoId: workItem.repoId },
-                nextReviewRequests
-              )
-            }}
-          />
-        </div>
       </div>
     </div>
   )

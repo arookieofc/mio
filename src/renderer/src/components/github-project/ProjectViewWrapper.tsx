@@ -4,17 +4,15 @@ import { launchWorkItemDirect } from '@/lib/workspace/creation/work-item/launch-
 import { useAppStore } from '@/store'
 import { projectViewCacheKeyTarget } from '@/store/github/cache/cache-identity'
 import { useTranslate } from '@/i18n/use-translate'
+import { GhAuthErrorHelp } from './auth-errors/GhAuthErrorHelp'
+import { projectViewErrorMessage } from './auth-errors/project-view-error-copy'
 import ProjectViewList from './table/ProjectViewList'
 import ProjectBoard from './board/ProjectBoard'
 import ProjectRoadmap from './roadmap/ProjectRoadmap'
 import ProjectItemSlugDialog from './slug-dialog/ProjectItemSlugDialog'
 import { ProjectMissingRepoDialog } from './row-actions/ProjectMissingRepoDialog'
 import { ProjectViewToolbar } from './view/ProjectViewToolbar'
-import {
-  ProjectTableSkeleton,
-  ProjectViewErrorState,
-  ProjectViewTabStrip
-} from './view/ProjectViewStates'
+import { ProjectTableSkeleton } from './view/ProjectViewStates'
 import { useProjectRowActions } from './row-actions/useProjectRowActions'
 import { useProjectViewTable } from './view/useProjectViewTable'
 import type {
@@ -55,15 +53,8 @@ export default function ProjectViewWrapper({
   )
 
   return (
-    <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+    <section className="flex min-h-0 min-w-0 flex-1 flex-col">
       <ProjectViewToolbar tableState={tableState} />
-      {tableState.activeProject ? (
-        <ProjectViewTabStrip
-          views={tableState.views}
-          activeViewId={tableState.viewId ?? null}
-          onPick={(viewId) => void tableState.switchView(viewId)}
-        />
-      ) : null}
       <ProjectViewBody tableState={tableState} rowActions={rowActions} />
       <ProjectItemSlugDialog
         projectOrigin={slugOrigin}
@@ -75,7 +66,7 @@ export default function ProjectViewWrapper({
         onClose={() => rowActions.setRepoNotInOrca(null)}
         onAddRepo={addRepo}
       />
-    </div>
+    </section>
   )
 }
 
@@ -87,7 +78,16 @@ function ProjectViewBody({
   rowActions: ReturnType<typeof useProjectRowActions>
 }): React.JSX.Element | null {
   const t = useTranslate()
-  const { activeProject, error, loading, table, visibleTable } = tableState
+  const { activeProject, currentAppliedOverride, error, loading, table, visibleTable } = tableState
+  const displayTable = useMemo(() => {
+    if (!visibleTable || currentAppliedOverride === undefined) {
+      return visibleTable
+    }
+    return {
+      ...visibleTable,
+      selectedView: { ...visibleTable.selectedView, filter: currentAppliedOverride }
+    }
+  }, [visibleTable, currentAppliedOverride])
   // Keep the board's document drop subscription stable across wrapper renders.
   const { editField } = rowActions
   const onEditField = useCallback(
@@ -109,20 +109,25 @@ function ProjectViewBody({
     return <ProjectTableSkeleton />
   }
   if (error) {
+    const failure = error.error
+    const host = activeProject.host
     return (
-      <ProjectViewErrorState
-        error={error.error}
-        totalCount={error.totalCount}
-        host={activeProject.host}
-        onOpenInGitHub={() => {
-          if (table) {
-            openAppHttpLink(`${table.project.url}/views/${table.selectedView.number ?? ''}`)
-          }
-        }}
-      />
+      <div className="flex flex-1 flex-col items-start p-6 text-sm">
+        {failure.type === 'auth_required' || failure.type === 'scope_missing' ? (
+          <GhAuthErrorHelp error={{ ...failure, type: failure.type }} host={host} />
+        ) : (
+          <p role="alert" className="text-muted-foreground">
+            {failure.type === 'not_found'
+              ? t('projectViews.error.notFoundState', 'Could not find this project or view.')
+              : failure.type === 'schema_drift'
+                ? t('projectViews.error.schemaDrift', 'Could not read this project view.')
+                : projectViewErrorMessage(failure, { host, totalCount: error.totalCount }, t)}
+          </p>
+        )}
+      </div>
     )
   }
-  if (visibleTable && rowActions.resolvedDialogRepoItem) {
+  if (displayTable && rowActions.resolvedDialogRepoItem) {
     const dialogItem = rowActions.resolvedDialogRepoItem
     return (
       <GitHubItemDialog
@@ -154,12 +159,12 @@ function ProjectViewBody({
       />
     )
   }
-  if (!visibleTable) {
+  if (!displayTable) {
     return null
   }
   const list = (
     <ProjectViewList
-      table={visibleTable}
+      table={displayTable}
       onOpenDialog={rowActions.openDialog}
       onEditField={onEditField}
       onEditAssignees={(row, add, remove) => void rowActions.editAssignees(row, add, remove)}
@@ -174,15 +179,15 @@ function ProjectViewBody({
       sourceTarget={tableState.sourceTarget}
     />
   )
-  if (visibleTable.selectedView.layout === 'ROADMAP_LAYOUT') {
+  if (displayTable.selectedView.layout === 'ROADMAP_LAYOUT') {
     return (
-      <ProjectRoadmap table={visibleTable} onOpenDialog={rowActions.openDialog} fallback={list} />
+      <ProjectRoadmap table={displayTable} onOpenDialog={rowActions.openDialog} fallback={list} />
     )
   }
-  if (visibleTable.selectedView.layout === 'BOARD_LAYOUT') {
+  if (displayTable.selectedView.layout === 'BOARD_LAYOUT') {
     return (
       <ProjectBoard
-        table={visibleTable}
+        table={displayTable}
         onOpenDialog={rowActions.openDialog}
         onEditField={onEditField}
         fallback={list}

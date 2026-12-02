@@ -1,3 +1,4 @@
+import { usePRFilesIdentity } from './use-pr-files-identity'
 import { githubCommentImageUploadAddress } from '@/components/github/github-comment-image-upload-address'
 import {
   combinedDiffViewportAttributes,
@@ -6,7 +7,7 @@ import {
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useVirtualizer } from '@tanstack/react-virtual'
 import type { editor as monacoEditor } from 'monaco-editor'
-import { useTranslate } from '@/i18n/use-translate'
+import { useIntlLocale, useTranslate } from '@/i18n/use-translate'
 import { useDocumentDarkTheme } from '@/hooks/theme/use-document-dark-theme'
 import { DiffSectionItem } from '@/components/editor/diff/sections/DiffSectionItem'
 import { CombinedDiffFileTree } from '../../editor/combined-diff/browse-files/combined-diff-file-tree'
@@ -14,27 +15,27 @@ import { useCombinedDiffSectionIndexMap } from '../../editor/combined-diff/resol
 import { handleCombinedDiffFileTreeNavigation } from '../../editor/combined-diff/browse-files/combined-diff-file-tree-navigation'
 import { getDiffSectionRowEstimatedHeight } from '@/components/editor/diff/sections/diff-section-layout'
 import type { DiffSection } from '@/components/editor/diff/sections/diff-section-types'
-import { getCombinedDiffBranchEntriesInTreeOrder } from '../../editor/combined-diff/browse-files/combined-diff-file-tree-filter'
+import type { DiffSectionLineComment } from '@/components/editor/diff/sections/diff-section-item-props'
 import type { CombinedDiffFileTreeEntry } from '../../editor/combined-diff/resolve-changes/combined-diff-section-identity'
 import { PRViewedCheckbox } from '@/components/github/PRViewedCheckbox'
 import { isPRFileViewed } from '@/components/github/pr-file-content-size'
 import {
   PR_DIFF_OVERSCAN,
   getPRFileSectionKey,
-  gitHubPRFileToBranchEntry,
   type PRFilesCombinedDiffViewerProps
 } from '@/components/github/pr-file-diff-mapping'
-import { githubRepoIdentityKey } from '../../../../../shared/github/repositories/repository-identity-key'
-import { LOCAL_EXECUTION_HOST_ID } from '../../../../../shared/execution-host/execution-host'
 import { prFilesDiffScrollTopCache, prFilesDiffViewStateCache } from '../cache/files-diff-view'
 import { PRFilesDiffToolbar } from './toolbar'
+import { usePendingPRReview } from '../reviews/pending-review'
 import { addPullRequestLineComment } from './line-comment'
 import { usePRFileSectionLoader } from './section-loader'
 import { usePRFilesDiffViewPersistence } from './view-restore'
-import { buildInlineReviewComments } from './inline-comments'
+import { buildInlineReviewComments, buildPendingInlineReviewComments } from './inline-comments'
 import { usePRFileSectionHeights } from './section-heights'
 import { usePRFileActiveSection } from './active-section'
+import { canUseGitHubRepoContext } from '@/lib/work-items/github/github-source-runtime-context'
 import { openAppHttpLink } from '@/lib/browser/navigation/app-http-link-open'
+import type { GitHubPRCommit } from '../../../../../shared/github/work-items/work-item-types'
 
 export function PRFilesCombinedDiffViewer({
   files,
@@ -45,66 +46,52 @@ export function PRFilesCombinedDiffViewer({
   prNumber,
   prRepo,
   prUrl,
+  commitSelector,
+  historicalCommit,
+  reviewScopeKey,
   headSha,
   baseSha,
   pendingViewedPaths,
   onCommentAdded,
-  onViewedChange
-}: PRFilesCombinedDiffViewerProps): React.JSX.Element {
+  onViewedChange,
+  onReviewSubmitted
+}: PRFilesCombinedDiffViewerProps & {
+  commitSelector?: React.ReactNode
+  historicalCommit?: GitHubPRCommit
+}): React.JSX.Element {
   const t = useTranslate()
+  const intlLocale = useIntlLocale()
   const isDark = useDocumentDarkTheme()
-  const diffEntrySignature = useMemo(
-    () =>
-      JSON.stringify(
-        files.map((file) => ({
-          path: file.path,
-          oldPath: file.oldPath ?? null,
-          status: file.status,
-          additions: file.additions,
-          deletions: file.deletions,
-          isBinary: file.isBinary
-        }))
-      ),
-    [files]
-  )
-  const entries = useMemo(
-    () => getCombinedDiffBranchEntriesInTreeOrder('commit', files.map(gitHubPRFileToBranchEntry)),
-    // The signature captures branch-entry inputs; avoid array-identity churn without render-phase ref writes.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [diffEntrySignature]
-  )
-  const fileByPath = useMemo(() => new Map(files.map((file) => [file.path, file])), [files])
+  const pendingReview = usePendingPRReview(historicalCommit ? '' : (reviewScopeKey ?? ''), headSha)
+  const canComment = !historicalCommit && canUseGitHubRepoContext(repoPath, sourceContext)
+  const canReview = !!onReviewSubmitted && canComment
+  const { entries, fileByPath, entrySignature, viewStateKey } = usePRFilesIdentity({
+    files,
+    repoId,
+    repoPath,
+    prNumber,
+    prRepo,
+    headSha,
+    baseSha,
+    sourceContext,
+    commitOid: historicalCommit?.oid
+  })
   // Why: an inline arrow here re-keys every mounted row's comment decorator on every render.
   const getCommentableLineNumbers = useCallback(
     (section: DiffSection): readonly number[] | undefined =>
       fileByPath.get(section.path)?.reviewCommentLineNumbers,
     [fileByPath]
   )
+  const getCommentableOriginalLineNumbers = useCallback(
+    (section: DiffSection) => fileByPath.get(section.path)?.reviewCommentLeftLineNumbers,
+    [fileByPath]
+  )
   const inlineReviewComments = useMemo(
-    () => buildInlineReviewComments(comments, repoId, prNumber),
-    [comments, prNumber, repoId]
-  )
-  // Why: section contents are fetched through sourceContext, so local and remote hosts must not share cache entries.
-  const sourceScope = sourceContext?.hostId ?? LOCAL_EXECUTION_HOST_ID
-  const entrySignature = useMemo(
-    () =>
-      JSON.stringify({
-        repoId,
-        prNumber,
-        prRepo: prRepo ? githubRepoIdentityKey(prRepo) : null,
-        sourceScope,
-        headSha: headSha ?? null,
-        baseSha: baseSha ?? null,
-        files: diffEntrySignature
-      }),
-    [baseSha, diffEntrySignature, headSha, prNumber, prRepo, repoId, sourceScope]
-  )
-  const viewStateKey = useMemo(
-    () =>
-      [repoId || repoPath, prNumber, prRepo ? githubRepoIdentityKey(prRepo) : '', sourceScope].join(
-        '\0'
-      ),
-    [prNumber, prRepo, repoId, repoPath, sourceScope]
+    () => [
+      ...buildInlineReviewComments(comments, repoId, prNumber, intlLocale),
+      ...buildPendingInlineReviewComments(pendingReview.comments, repoId, prNumber)
+    ],
+    [comments, intlLocale, pendingReview.comments, prNumber, repoId]
   )
   const [sections, setSections] = useState<DiffSection[]>([])
   const [sideBySide, setSideBySide] = useState(false)
@@ -121,6 +108,8 @@ export function PRFilesCombinedDiffViewer({
   const generationRef = useRef(0)
   const modifiedEditorsRef = useRef<Map<number, monacoEditor.IStandaloneCodeEditor>>(new Map())
   const handleSectionSaveRef = useRef<(index: number) => Promise<void>>(async () => {})
+  // Viewed-state refreshes replace the file array without changing which sections need loading.
+  const readSectionEntries = React.useEffectEvent(() => entries)
   useLayoutEffect(() => {
     // Why: keep the loader/navigation callbacks reading the latest sections without a render-phase ref write.
     sectionsRef.current = sections
@@ -151,7 +140,7 @@ export function PRFilesCombinedDiffViewer({
     loadingIndicesRef.current.clear()
     pendingRestoreScrollTopRef.current = prFilesDiffScrollTopCache.get(viewStateKey) ?? null
     setSections(
-      entries.map((entry) => ({
+      readSectionEntries().map((entry) => ({
         key: getPRFileSectionKey(entry.path),
         path: entry.path,
         oldPath: entry.oldPath,
@@ -168,7 +157,7 @@ export function PRFilesCombinedDiffViewer({
         largeDiffRenderLimit: null
       }))
     )
-  }, [entries, entrySignature, setActiveTreeSectionKey, setSectionHeights, viewStateKey])
+  }, [entrySignature, setActiveTreeSectionKey, setSectionHeights, viewStateKey])
 
   const { loadSection, retrySection, toggleSection, setAllSectionsCollapsed } =
     usePRFileSectionLoader({
@@ -254,28 +243,15 @@ export function PRFilesCombinedDiffViewer({
   )
 
   const openFilesOnGitHub = useCallback(() => {
-    openAppHttpLink(`${prUrl.replace(/\/$/, '')}/files`)
-  }, [prUrl])
+    openAppHttpLink(historicalCommit?.url ?? `${prUrl.replace(/\/$/, '')}/files`)
+  }, [prUrl, historicalCommit?.url])
 
   const handleAddLineComment = useCallback(
-    async (
-      section: DiffSection,
-      {
-        lineNumber,
-        startLine,
-        body
-      }: {
-        lineNumber: number
-        startLine?: number
-        body: string
-      }
-    ) =>
+    async (section: DiffSection, comment: DiffSectionLineComment) =>
       addPullRequestLineComment({
         headSha,
         section,
-        lineNumber,
-        startLine,
-        body,
+        ...comment,
         repoPath,
         repoId,
         sourceContext,
@@ -284,6 +260,12 @@ export function PRFilesCombinedDiffViewer({
         onCommentAdded
       }),
     [headSha, onCommentAdded, prNumber, prRepo, repoId, repoPath, sourceContext]
+  )
+  const { addComment } = pendingReview
+  const stageLineComment = useCallback(
+    (section: DiffSection, { lineNumber, startLine, side, body }: DiffSectionLineComment) =>
+      addComment({ path: section.path, line: lineNumber, startLine, side, body }),
+    [addComment]
   )
 
   const renderViewedCheckbox = useCallback(
@@ -313,6 +295,8 @@ export function PRFilesCombinedDiffViewer({
   return (
     <div className="flex h-full min-h-0 flex-1 flex-col overflow-hidden">
       <PRFilesDiffToolbar
+        commitSelector={commitSelector}
+        showViewedProgress={!historicalCommit}
         files={files}
         fileTreeCollapsed={fileTreeCollapsed}
         allSectionsCollapsed={allSectionsCollapsed}
@@ -320,7 +304,28 @@ export function PRFilesCombinedDiffViewer({
         onShowFileTree={() => setFileTreeCollapsed(false)}
         onToggleAllCollapsed={() => setAllSectionsCollapsed(!allSectionsCollapsed)}
         onToggleSideBySide={() => setSideBySide((prev) => !prev)}
+        review={
+          canReview
+            ? {
+                repoPath,
+                repoId,
+                sourceContext,
+                prNumber,
+                prRepo,
+                commitId: headSha,
+                pendingComments: pendingReview.comments,
+                onRemovePending: pendingReview.removeComment,
+                onPendingSubmitted: pendingReview.clearSubmitted,
+                onSubmitted: onReviewSubmitted
+              }
+            : undefined
+        }
       />
+      {files.length === 0 && (
+        <div className="px-4 py-10 text-center text-sm text-muted-foreground">
+          {t('auto.components.PullRequestPage.6ad2c1ab9c', 'No files changed.')}
+        </div>
+      )}
       <div className="flex min-h-0 flex-1">
         <CombinedDiffFileTree
           mode="commit"
@@ -360,7 +365,7 @@ export function PRFilesCombinedDiffViewer({
                     sideBySide={sideBySide}
                     isDark={isDark}
                     sectionHeight={sectionHeights[virtualItem.index]}
-                    worktreeId={`github-pr:${repoId}:${prNumber}`}
+                    worktreeId={canComment ? `github-pr:${repoId}:${prNumber}` : undefined}
                     inlineComments={inlineReviewComments}
                     loadSection={loadSection}
                     retrySection={retrySection}
@@ -370,7 +375,9 @@ export function PRFilesCombinedDiffViewer({
                       'auto.components.GitHubItemDialog.85a2b66f54',
                       'Open files on GitHub'
                     )}
-                    renderHeaderTrailingContent={renderViewedCheckbox}
+                    renderHeaderTrailingContent={
+                      historicalCommit ? undefined : renderViewedCheckbox
+                    }
                     imageUploadAddress={() =>
                       githubCommentImageUploadAddress({
                         repoPath,
@@ -380,7 +387,11 @@ export function PRFilesCombinedDiffViewer({
                         prRepo
                       })
                     }
-                    onAddLineComment={handleAddLineComment}
+                    onAddLineComment={canComment ? handleAddLineComment : undefined}
+                    onStageLineComment={
+                      canReview && reviewScopeKey && headSha ? stageLineComment : undefined
+                    }
+                    hasPendingReview={pendingReview.comments.length > 0}
                     addLineCommentLabel={t(
                       'auto.components.GitHubItemDialog.bf43425540',
                       'Comment'
@@ -390,6 +401,7 @@ export function PRFilesCombinedDiffViewer({
                       'Add a review comment'
                     )}
                     getCommentableLineNumbers={getCommentableLineNumbers}
+                    getCommentableOriginalLineNumbers={getCommentableOriginalLineNumbers}
                     setSectionHeights={setSectionHeights}
                     setSections={setSections}
                     modifiedEditorsRef={modifiedEditorsRef}

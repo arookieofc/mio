@@ -1,19 +1,19 @@
 import React from 'react'
-import { Check, Filter, PanelLeftClose, Search } from 'lucide-react'
-import { cn } from '@/lib/class-names'
+import { PanelLeftClose } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import {
   getCombinedDiffFileTreeEntriesMatchingStaticFilters,
-  getEntryExtension,
-  NO_EXTENSION_KEY
+  getEntryExtension
 } from './combined-diff-file-tree-filter'
 import type {
   CombinedDiffFileTreeEntry,
   CombinedDiffFileTreeMode
 } from '../resolve-changes/combined-diff-section-identity'
-import { CombinedDiffFileTreeRows } from './combined-diff-file-tree-rows'
+import { CombinedDiffFileTreeFilterControls } from './combined-diff-file-tree-filter-controls'
+import {
+  CombinedDiffFileTreeRows,
+  type CombinedDiffFileTreeRowsHandle
+} from './combined-diff-file-tree-rows'
 import { useCombinedDiffFileTreeResize } from './use-combined-diff-file-tree-resize'
 import { useTranslate } from '@/i18n/use-translate'
 import {
@@ -31,6 +31,7 @@ const EMPTY_TREE_EXTENSIONS: readonly string[] = Object.freeze([])
 const EMPTY_UNCOMMITTED_TREE_GROUPS: CombinedDiffTreeGroup[] = []
 const EMPTY_TREE_ROOTS: CombinedDiffTreeNode[] = []
 const EMPTY_TREE_ROWS: CombinedDiffTreeNode[] = []
+const EMPTY_COLLAPSED_DIRECTORIES: ReadonlySet<string> = new Set()
 
 export function CombinedDiffFileTree({
   mode,
@@ -56,27 +57,48 @@ export function CombinedDiffFileTree({
   onNavigate: (entry: CombinedDiffFileTreeEntry) => void
 }): React.JSX.Element | null {
   const t = useTranslate()
-  const [collapsedDirectoryKeys, setCollapsedDirectoryKeys] = React.useState<Set<string>>(
-    () => new Set()
-  )
+  // Hosted reviews use commit entries without a backing source workspace.
+  const isGitHubReview = mode === 'commit' && sourceWorkspaceId === undefined
+  const resultsId = React.useId()
+  const reviewResultsRef = React.useRef<CombinedDiffFileTreeRowsHandle>(null)
+  const [browseCollapsedKeys, setBrowseCollapsedKeys] = React.useState(EMPTY_COLLAPSED_DIRECTORIES)
+  const [filterCollapsedKeys, setFilterCollapsedKeys] = React.useState(EMPTY_COLLAPSED_DIRECTORIES)
   const [query, setQuery] = React.useState('')
+  const isFilteringPaths = isGitHubReview && query.trim() !== ''
+  const collapsedDirectoryKeys = isFilteringPaths ? filterCollapsedKeys : browseCollapsedKeys
+  const setCollapsedDirectoryKeys = isFilteringPaths
+    ? setFilterCollapsedKeys
+    : setBrowseCollapsedKeys
   const [excludedExtensions, setExcludedExtensions] = React.useState<Set<string>>(() => new Set())
   const [includeViewed, setIncludeViewed] = React.useState(true)
   // Use state so virtualized lists receive the scroller on their first mount.
   const [listScrollElement, setListScrollElement] = React.useState<HTMLDivElement | null>(null)
   const { handleResizeKeyDown, handleResizeStart, maxWidth, minWidth, treeRef, width } =
     useCombinedDiffFileTreeResize(collapsed)
-  const toggleDirectory = React.useCallback((key: string) => {
-    setCollapsedDirectoryKeys((prev) => {
-      const next = new Set(prev)
-      if (next.has(key)) {
-        next.delete(key)
-      } else {
-        next.add(key)
+  const toggleDirectory = React.useCallback(
+    (key: string) => {
+      setCollapsedDirectoryKeys((prev) => {
+        const next = new Set(prev)
+        if (next.has(key)) {
+          next.delete(key)
+        } else {
+          next.add(key)
+        }
+        return next
+      })
+    },
+    [setCollapsedDirectoryKeys]
+  )
+  const changeQuery = React.useCallback(
+    (value: string) => {
+      setQuery(value)
+      if (isGitHubReview) {
+        setFilterCollapsedKeys(EMPTY_COLLAPSED_DIRECTORIES)
+        listScrollElement?.scrollTo({ top: 0 })
       }
-      return next
-    })
-  }, [])
+    },
+    [isGitHubReview, listScrollElement]
+  )
 
   const availableExtensions = React.useMemo(
     () =>
@@ -93,9 +115,10 @@ export function CombinedDiffFileTree({
         : getCombinedDiffFileTreeEntriesMatchingStaticFilters({
             entries,
             query,
-            excludedExtensions
+            excludedExtensions,
+            matchPathsOnly: isGitHubReview
           }),
-    [collapsed, entries, excludedExtensions, query]
+    [collapsed, entries, excludedExtensions, isGitHubReview, query]
   )
   const toggleExtension = React.useCallback((extension: string) => {
     setExcludedExtensions((prev) => {
@@ -109,12 +132,10 @@ export function CombinedDiffFileTree({
     })
   }, [])
   const resetFilters = React.useCallback(() => {
-    setQuery('')
+    changeQuery('')
     setExcludedExtensions(new Set())
     setIncludeViewed(true)
-  }, [])
-  const activeFilterCount =
-    excludedExtensions.size + (includeViewed ? 0 : 1) + (query.trim().length > 0 ? 1 : 0)
+  }, [changeQuery])
 
   const uncommittedTreeGroups = React.useMemo(
     () =>
@@ -217,7 +238,10 @@ export function CombinedDiffFileTree({
     >
       <div className="sticky top-0 z-20 shrink-0 bg-background">
         <div className="flex items-center justify-between gap-2 border-b border-border px-3 py-1.5">
-          <div className="text-[11px] font-semibold uppercase tracking-[0.05em] text-muted-foreground">
+          <div
+            id={`${resultsId}-heading`}
+            className="text-2xs font-semibold uppercase tracking-wider text-muted-foreground"
+          >
             {t('auto.components.editor.CombinedDiffFileTree.481e63ca52', 'Files')}
           </div>
           <Button
@@ -233,99 +257,46 @@ export function CombinedDiffFileTree({
             <PanelLeftClose className="size-3.5" />
           </Button>
         </div>
-        <div className="flex items-center gap-2 border-b border-border px-2 py-2">
-          <div className="relative min-w-0 flex-1">
-            <Search className="pointer-events-none absolute left-2 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground" />
-            <Input
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-              placeholder={t(
-                'auto.components.editor.CombinedDiffFileTree.4cc7b83ffe',
-                'Filter files...'
-              )}
-              className="h-8 pl-7 text-xs"
-            />
-          </div>
-          <Popover>
-            <PopoverTrigger asChild>
-              <Button
-                type="button"
-                variant="outline"
-                size="icon-sm"
-                aria-label={t(
-                  'auto.components.editor.CombinedDiffFileTree.cd0e0ed79e',
-                  'Filter diff files'
-                )}
-                className={cn(activeFilterCount > 0 && 'border-foreground/30 text-foreground')}
-              >
-                <Filter className="size-3.5" />
-              </Button>
-            </PopoverTrigger>
-            <PopoverContent align="end" side="bottom" sideOffset={6} className="w-56 p-0">
-              <div className="border-b border-border px-3 py-2 text-xs font-semibold text-foreground">
-                {t('auto.components.editor.CombinedDiffFileTree.c00020f081', 'File extensions')}
-              </div>
-              <div className="max-h-60 overflow-auto py-1 scrollbar-sleek">
-                {availableExtensions.map((extension) => {
-                  const checked = !excludedExtensions.has(extension)
-                  return (
-                    <button
-                      key={extension}
-                      type="button"
-                      className="flex w-full items-center gap-2 px-3 py-1.5 text-left text-xs transition-colors hover:bg-accent hover:text-accent-foreground"
-                      onClick={() => toggleExtension(extension)}
-                    >
-                      <Check
-                        className={cn('size-3.5 shrink-0', checked ? 'opacity-100' : 'opacity-0')}
-                      />
-                      <span className="min-w-0 flex-1 truncate">
-                        {extension === NO_EXTENSION_KEY
-                          ? t(
-                              'auto.components.editor.CombinedDiffViewer.noExtension',
-                              '(no extension)'
-                            )
-                          : extension}
-                      </span>
-                    </button>
-                  )
-                })}
-              </div>
-              <div className="border-t border-border py-1">
-                <button
-                  type="button"
-                  className="flex w-full items-center gap-2 px-3 py-1.5 text-left text-xs transition-colors hover:bg-accent hover:text-accent-foreground"
-                  onClick={() => setIncludeViewed((prev) => !prev)}
-                >
-                  <Check
-                    className={cn('size-3.5 shrink-0', includeViewed ? 'opacity-100' : 'opacity-0')}
-                  />
-                  <span className="min-w-0 flex-1 truncate">
-                    {t('auto.components.editor.CombinedDiffFileTree.be119cb9d1', 'Viewed files')}
-                  </span>
-                </button>
-                {activeFilterCount > 0 && (
-                  <button
-                    type="button"
-                    className="w-full px-3 py-1.5 text-left text-xs text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
-                    onClick={resetFilters}
-                  >
-                    {t('auto.components.editor.CombinedDiffFileTree.eafe1aeb53', 'Reset filters')}
-                  </button>
-                )}
-              </div>
-            </PopoverContent>
-          </Popover>
-        </div>
+        <CombinedDiffFileTreeFilterControls
+          query={query}
+          resultsId={resultsId}
+          onQueryChange={changeQuery}
+          onFocusResults={
+            isGitHubReview
+              ? (input) => reviewResultsRef.current?.focusFirstResult(input)
+              : undefined
+          }
+          availableExtensions={availableExtensions}
+          excludedExtensions={excludedExtensions}
+          includeViewed={includeViewed}
+          onToggleExtension={toggleExtension}
+          onToggleViewed={() => setIncludeViewed((prev) => !prev)}
+          onResetFilters={resetFilters}
+        />
       </div>
-      <div ref={setListScrollElement} className="min-h-0 flex-1 overflow-auto py-1 scrollbar-sleek">
-        {visibleEntryCount === 0 ? (
-          <div className="px-3 py-6 text-center text-xs text-muted-foreground">
-            {t(
-              'auto.components.editor.CombinedDiffFileTree.f984289373',
-              'No files match the current filters.'
-            )}
-          </div>
-        ) : mode === 'all' || mode === 'uncommitted' ? (
+      <div
+        id={resultsId}
+        ref={setListScrollElement}
+        role="group"
+        aria-labelledby={`${resultsId}-heading`}
+        className="min-h-0 flex-1 overflow-auto py-1 scrollbar-sleek"
+      >
+        <div
+          role="status"
+          className={
+            visibleEntryCount === 0
+              ? 'px-3 py-6 text-center text-xs text-muted-foreground'
+              : 'sr-only'
+          }
+        >
+          {visibleEntryCount === 0
+            ? t(
+                'auto.components.editor.CombinedDiffFileTree.f984289373',
+                'No files match the current filters.'
+              )
+            : null}
+        </div>
+        {visibleEntryCount === 0 ? null : mode === 'all' || mode === 'uncommitted' ? (
           <>
             {uncommittedTreeGroups.map((group) => {
               const rows =
@@ -369,6 +340,7 @@ export function CombinedDiffFileTree({
           </>
         ) : (
           <CombinedDiffFileTreeRows
+            ref={isGitHubReview ? reviewResultsRef : undefined}
             rows={branchVisibleRows?.rows ?? branchRows}
             visibleFileCounts={branchVisibleRows?.visibleFileCounts}
             {...sharedRowProps}

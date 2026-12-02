@@ -26,7 +26,9 @@ type WordWrapDiffEditor = Pick<editor.IStandaloneDiffEditor, 'getContainerDomNod
   getModifiedEditor: () => WordWrapEditor
 }
 
-function diffEditorIsSideBySide(diffEditor: WordWrapDiffEditor): boolean {
+export function diffEditorIsSideBySide(
+  diffEditor: Pick<editor.IDiffEditor, 'getContainerDomNode'>
+): boolean {
   const host = diffEditor.getContainerDomNode?.()
   if (!host) {
     return true

@@ -1,11 +1,11 @@
-import React from 'react'
-import { ChevronRight } from 'lucide-react'
+import React, { useLayoutEffect, useRef, useState } from 'react'
+import { ChevronLeft, ChevronRight } from 'lucide-react'
+import { Button } from '@/components/ui/button'
 import {
   MultiSelectList,
   SingleSelectList,
   type PickerOption
 } from '@/components/github/PRFilterPickers'
-import { cn } from '@/lib/class-names'
 import { filterAuthorsValue, filterLabelsValue } from '@/components/github/pr-filter-value-summary'
 import type { ParsedTaskQuery } from '../../../../shared/work-items/task-query'
 import { translate } from '@/i18n/i18n'
@@ -44,7 +44,7 @@ function UserOptionRow({ option }: { option: PickerOption }): React.JSX.Element 
     <div className="flex min-w-0 flex-col">
       <span className="truncate">{option.primary}</span>
       {option.secondary ? (
-        <span className="truncate text-[10px] text-muted-foreground">{option.secondary}</span>
+        <span className="truncate text-3xs text-muted-foreground">{option.secondary}</span>
       ) : null}
     </div>
   )
@@ -68,6 +68,11 @@ export function buildSectionRows(
       label: t('auto.components.github.PRFilterSections.b1d9fdea08', 'Label'),
       value: filterLabelsValue(parsed.labels, t)
     },
+    {
+      key: 'assignee',
+      label: t('auto.components.github.PRFilterSections.ea3416d646', 'Assignee'),
+      value: parsed.assignee
+    },
     ...(kind === 'prs'
       ? [
           {
@@ -79,12 +84,7 @@ export function buildSectionRows(
             value: reviewerActive
           }
         ]
-      : []),
-    {
-      key: 'assignee',
-      label: t('auto.components.github.PRFilterSections.ea3416d646', 'Assignee'),
-      value: parsed.assignee
-    }
+      : [])
   ]
 }
 
@@ -93,6 +93,7 @@ export function SectionMenu({
   kind,
   reviewerActive,
   reviewerKind,
+  focusSection,
   onPick,
   onClearAll
 }: {
@@ -100,14 +101,19 @@ export function SectionMenu({
   kind: 'prs' | 'issues'
   reviewerActive: string | null
   reviewerKind: 'requested' | 'reviewed-by'
+  focusSection: SectionKey | null
   onPick: (s: SectionKey) => void
   onClearAll: (() => void) | null
 }): React.JSX.Element {
   const t = useTranslate()
   const rows = buildSectionRows(parsed, kind, reviewerActive, reviewerKind, t)
+  const focusRowRef = useRef<HTMLButtonElement>(null)
+  useLayoutEffect(() => {
+    focusRowRef.current?.focus({ preventScroll: true })
+  }, [focusSection])
   return (
     <div className="py-1 text-xs">
-      <div className="px-3 py-1.5 text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
+      <div className="px-3 py-1.5 text-2xs font-semibold uppercase tracking-wider text-muted-foreground">
         {kind === 'prs'
           ? t('auto.components.github.PRFilterSections.filterPullRequests', 'Filter pull requests')
           : t('auto.components.github.PRFilterSections.filterIssues', 'Filter issues')}
@@ -115,6 +121,7 @@ export function SectionMenu({
       {rows.map((row) => (
         <button
           key={row.key}
+          ref={row.key === focusSection ? focusRowRef : undefined}
           type="button"
           onClick={() => onPick(row.key)}
           className="flex w-full items-center justify-between gap-2 px-3 py-1.5 text-left transition hover:bg-muted/50"
@@ -142,7 +149,7 @@ export function SectionMenu({
   )
 }
 
-export function SectionDetail({
+export function SectionPicker({
   section,
   parsed,
   authorOpts,
@@ -152,8 +159,6 @@ export function SectionDetail({
   labelsError,
   usersLoading,
   usersError,
-  reviewerMode,
-  setReviewerMode,
   onBack,
   onSelect
 }: {
@@ -166,32 +171,40 @@ export function SectionDetail({
   labelsError: string | null
   usersLoading: boolean
   usersError: string | null
-  reviewerMode: 'requested' | 'reviewed-by'
-  setReviewerMode: (mode: 'requested' | 'reviewed-by') => void
-  onBack: () => void
+  onBack?: () => void
   onSelect: (change: PRFilterChange) => void
 }): React.JSX.Element {
   const t = useTranslate()
+  const [reviewerModeOverride, setReviewerMode] = useState<'requested' | 'reviewed-by' | null>(null)
+  const reviewerMode = reviewerModeOverride ?? (parsed.reviewedBy ? 'reviewed-by' : 'requested')
+  const loginPlaceholder = t(
+    'auto.components.github.PRFilterSections.filterOrTypeLogin',
+    'Filter or type a login...'
+  )
+  const emptyUsers = t('auto.components.github.PRFilterSections.a00830d3f7', 'No users')
   return (
     <div>
-      <button
-        type="button"
-        onClick={onBack}
-        className="flex w-full items-center gap-1 border-b border-border px-3 py-1.5 text-[11px] text-muted-foreground transition hover:bg-muted/50 hover:text-foreground"
-      >
-        <ChevronRight className="size-3 rotate-180" />
-        {t('auto.components.github.PRFilterSections.b69fa4fa20', 'Back')}
-      </button>
+      {onBack ? (
+        <div className="border-b border-border p-1">
+          <Button
+            type="button"
+            variant="ghost-muted"
+            size="xs"
+            onClick={onBack}
+            className="w-full justify-start"
+          >
+            <ChevronLeft aria-hidden />
+            {t('auto.components.github.PRFilterSections.b69fa4fa20', 'Back')}
+          </Button>
+        </div>
+      ) : null}
       {section === 'author' ? (
         <MultiSelectList
           options={authorOpts}
           selected={parsed.authors}
           loading={false}
           error={null}
-          searchPlaceholder={t(
-            'auto.components.github.PRFilterSections.filterOrTypeLogin',
-            'Filter or type a login...'
-          )}
+          searchPlaceholder={loginPlaceholder}
           emptyText={t('auto.components.github.PRFilterSections.458ea3602b', 'No authors')}
           allowCustomValue
           renderOption={(opt) => <UserOptionRow option={opt} />}
@@ -204,11 +217,8 @@ export function SectionDetail({
           activeValue={parsed.assignee}
           loading={usersLoading}
           error={usersError}
-          searchPlaceholder={t(
-            'auto.components.github.PRFilterSections.filterOrTypeLogin',
-            'Filter or type a login...'
-          )}
-          emptyText={t('auto.components.github.PRFilterSections.a00830d3f7', 'No users')}
+          searchPlaceholder={loginPlaceholder}
+          emptyText={emptyUsers}
           allowCustomValue
           renderOption={(opt) => <UserOptionRow option={opt} />}
           onSelect={(value) => onSelect({ assignee: value })}
@@ -230,42 +240,43 @@ export function SectionDetail({
       ) : null}
       {section === 'reviewer' ? (
         <>
-          <div className="flex gap-1 border-b border-border p-1.5 text-[11px]">
-            <button
-              type="button"
-              onClick={() => setReviewerMode('requested')}
-              className={cn(
-                'flex-1 rounded px-2 py-1 transition',
-                reviewerMode === 'requested'
-                  ? 'bg-foreground/90 text-background'
-                  : 'text-muted-foreground hover:bg-muted/50'
-              )}
-            >
-              {t('auto.components.github.PRFilterSections.94b42b0edf', 'Review requested')}
-            </button>
-            <button
-              type="button"
-              onClick={() => setReviewerMode('reviewed-by')}
-              className={cn(
-                'flex-1 rounded px-2 py-1 transition',
-                reviewerMode === 'reviewed-by'
-                  ? 'bg-foreground/90 text-background'
-                  : 'text-muted-foreground hover:bg-muted/50'
-              )}
-            >
-              {t('auto.components.github.PRFilterSections.0103e1cb18', 'Reviewed by')}
-            </button>
+          <div
+            role="group"
+            aria-label={t('auto.components.TaskPage.a04c137bb7', 'Reviewer')}
+            className="flex gap-1 border-b border-border p-1.5"
+          >
+            {(
+              [
+                [
+                  'requested',
+                  t('auto.components.github.PRFilterSections.94b42b0edf', 'Review requested')
+                ],
+                [
+                  'reviewed-by',
+                  t('auto.components.github.PRFilterSections.0103e1cb18', 'Reviewed by')
+                ]
+              ] as const
+            ).map(([mode, label]) => (
+              <Button
+                key={mode}
+                type="button"
+                variant={reviewerMode === mode ? 'secondary' : 'ghost-muted'}
+                size="xs"
+                aria-pressed={reviewerMode === mode}
+                onClick={() => setReviewerMode(mode)}
+                className="h-auto min-h-6 flex-1 whitespace-normal"
+              >
+                {label}
+              </Button>
+            ))}
           </div>
           <SingleSelectList
             options={userOpts}
             activeValue={reviewerMode === 'requested' ? parsed.reviewRequested : parsed.reviewedBy}
             loading={usersLoading}
             error={usersError}
-            searchPlaceholder={t(
-              'auto.components.github.PRFilterSections.filterOrTypeLogin',
-              'Filter or type a login...'
-            )}
-            emptyText={t('auto.components.github.PRFilterSections.a00830d3f7', 'No users')}
+            searchPlaceholder={loginPlaceholder}
+            emptyText={emptyUsers}
             allowCustomValue
             renderOption={(opt) => <UserOptionRow option={opt} />}
             onSelect={(login) =>

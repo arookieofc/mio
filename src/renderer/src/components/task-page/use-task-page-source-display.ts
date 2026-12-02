@@ -43,7 +43,7 @@ export function useTaskPageSourceDisplay<Model extends TaskPageSourceDisplayInpu
   const taskSourceContextSummary = useMemo(() => {
     const providerLabel =
       sourceOptions.find((source) => source.id === taskSource)?.label ?? taskSource
-    if (taskSource === 'github' && githubMode === 'project') {
+    if (taskSource === 'github' && githubMode !== 'items') {
       return getGitHubProjectSourceSummary({
         providerLabel,
         hostId: accountBackedTaskSourceHostId,

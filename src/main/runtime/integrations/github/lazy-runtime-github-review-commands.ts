@@ -48,6 +48,9 @@ export class LazyRuntimeGitHubReviewQueryCommands implements ReviewQuerySurface 
   getRepoPRComments: ReviewQuerySurface['getRepoPRComments'] = async (...args) =>
     (await this.load()).getRepoPRComments(...args)
 
+  getRepoPRCommitFiles: ReviewQuerySurface['getRepoPRCommitFiles'] = async (...args) =>
+    (await this.load()).getRepoPRCommitFiles(...args)
+
   getRepoPRFileContents: ReviewQuerySurface['getRepoPRFileContents'] = async (...args) =>
     (await this.load()).getRepoPRFileContents(...args)
 }
@@ -97,6 +100,9 @@ export class LazyRuntimeGitHubReviewMutationCommands implements ReviewMutationSu
 
   markRepoPRDraft: ReviewMutationSurface['markRepoPRDraft'] = async (...args) =>
     (await this.load()).markRepoPRDraft(...args)
+
+  submitRepoPRReview: ReviewMutationSurface['submitRepoPRReview'] = async (...args) =>
+    (await this.load()).submitRepoPRReview(...args)
 
   updateRepoPRState: ReviewMutationSurface['updateRepoPRState'] = async (...args) =>
     (await this.load()).updateRepoPRState(...args)
@@ -207,4 +213,17 @@ export class LazyRuntimeGitHubProjectCommands implements ProjectSurface {
   deleteGitHubIssueCommentBySlug: ProjectSurface['deleteGitHubIssueCommentBySlug'] = async (
     ...args
   ) => (await this.load()).deleteGitHubIssueCommentBySlug(...args)
+
+  listGitHubNotifications: ProjectSurface['listGitHubNotifications'] = async (...args) =>
+    (await this.load()).listGitHubNotifications(...args)
+
+  markGitHubNotificationRead: ProjectSurface['markGitHubNotificationRead'] = async (...args) =>
+    (await this.load()).markGitHubNotificationRead(...args)
+
+  markGitHubNotificationDone: ProjectSurface['markGitHubNotificationDone'] = async (...args) =>
+    (await this.load()).markGitHubNotificationDone(...args)
+
+  markAllGitHubNotificationsRead: ProjectSurface['markAllGitHubNotificationsRead'] = async (
+    ...args
+  ) => (await this.load()).markAllGitHubNotificationsRead(...args)
 }

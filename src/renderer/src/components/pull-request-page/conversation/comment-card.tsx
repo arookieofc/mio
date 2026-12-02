@@ -1,15 +1,10 @@
 import { githubCommentImageUploadAddress } from '@/components/github/github-comment-image-upload-address'
 import React from 'react'
 import { ExternalLink, MessageSquarePlus } from 'lucide-react'
+import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import CommentMarkdown from '@/components/comment-markdown/CommentMarkdown'
-import { cn } from '@/lib/class-names'
-import {
-  PR_COMMENT_OPEN_AUTHOR_CLASS,
-  PR_COMMENT_RESOLVED_AUTHOR_CLASS,
-  PR_COMMENT_RESOLVED_CONTAINER_CLASS
-} from '@/lib/source-control/review/comments/pr-comment-resolution-classes'
 import { formatRelativeTime } from '@/components/github/work-item-state-presentation'
 import { CommentCodeContext } from '@/components/github/CommentCodeContext'
 import { CommentReactions } from '@/components/github/CommentReactions'
@@ -24,9 +19,47 @@ import { loadPRFileContents } from '../cache/file-content'
 import { CommentReplyForm } from '../comments/reply-form'
 import { openAppHttpLink } from '@/lib/browser/navigation/app-http-link-open'
 
+export function ConversationCard({
+  author,
+  avatar,
+  dateTime,
+  timestamp,
+  details,
+  actions,
+  children
+}: {
+  author: string
+  avatar: React.ReactNode
+  dateTime: string
+  timestamp: string
+  details?: React.ReactNode
+  actions?: React.ReactNode
+  children: React.ReactNode
+}): React.JSX.Element {
+  return (
+    <article className="@container min-w-0 rounded-xl border border-border bg-card text-card-foreground shadow-xs">
+      <header className="rounded-t-[inherit] border-b border-border bg-muted/60 px-3 py-2 @sm:px-4">
+        <div className="flex min-h-7 items-center gap-2">
+          <div className="flex min-w-0 flex-1 items-start gap-2">
+            {avatar}
+            <div className="flex min-w-0 flex-wrap items-baseline gap-x-2 self-center wrap-anywhere">
+              <span className="text-sm font-semibold">{author}</span>
+              <time dateTime={dateTime} className="text-xs text-muted-foreground">
+                {timestamp}
+              </time>
+            </div>
+          </div>
+          {actions && <div className="flex shrink-0 items-center gap-1 self-start">{actions}</div>}
+        </div>
+        {details}
+      </header>
+      <div className="min-w-0 p-3 text-sm leading-relaxed @sm:p-4">{children}</div>
+    </article>
+  )
+}
+
 export function ConversationCommentCard({
   comment,
-  isReply = false,
   repoPath,
   itemType,
   repoId,
@@ -43,7 +76,6 @@ export function ConversationCommentCard({
   onSubmitReply
 }: {
   comment: PRComment
-  isReply?: boolean
   itemType: 'issue' | 'pr'
   repoPath: string | null
   repoId: string
@@ -61,62 +93,63 @@ export function ConversationCommentCard({
 }): React.JSX.Element {
   const t = useTranslate()
   const intlLocale = useIntlLocale()
+  const isReplying = resolvedReplyingTo === comment.id
+  const replyLabel = t('auto.components.PullRequestPage.d6c6679de7', 'Reply to comment')
+  const openCommentLabel = t('auto.components.PullRequestPage.0ac19bb52e', 'Open comment on GitHub')
+
   return (
-    <div
-      className={cn(
-        'min-w-0 overflow-hidden rounded-lg border border-border/40 bg-card shadow-xs',
-        isReply && 'ml-6 max-w-[calc(100%-1.5rem)]',
-        comment.isResolved && PR_COMMENT_RESOLVED_CONTAINER_CLASS
-      )}
-    >
-      <div className="flex min-w-0 items-center gap-2 border-b border-border/40 px-3 py-2">
+    <ConversationCard
+      author={comment.author}
+      avatar={
         <GitHubUserAvatar
           login={comment.author}
           avatarUrl={comment.authorAvatarUrl}
-          title={comment.author}
-          className="size-5"
+          className="size-6"
         />
-        <span
-          className={cn(
-            'min-w-0 truncate text-[13px] font-semibold',
-            comment.isResolved ? PR_COMMENT_RESOLVED_AUTHOR_CLASS : PR_COMMENT_OPEN_AUTHOR_CLASS
-          )}
-        >
-          {comment.author}
-        </span>
-        <span className="shrink-0 text-[12px] text-muted-foreground">
-          · {formatRelativeTime(comment.createdAt, intlLocale)}
-        </span>
-        {comment.path && (
-          <span className="min-w-0 truncate font-mono text-[11px] text-muted-foreground/70">
-            {comment.path.split('/').pop()}
-            {comment.line
-              ? t('auto.components.PullRequestPage.34b9f7c264', ':L{{value0}}', {
-                  value0: comment.line
-                })
-              : ''}
-          </span>
-        )}
-        {comment.isResolved && (
-          <span className="rounded-full border border-border/60 bg-muted/40 px-1.5 py-0.5 text-[11px] text-muted-foreground">
-            {t('auto.components.PullRequestPage.76b2a0ac5b', 'resolved')}
-          </span>
-        )}
-        <div className="ml-auto flex shrink-0 items-center gap-1">
+      }
+      dateTime={comment.createdAt}
+      timestamp={formatRelativeTime(comment.createdAt, intlLocale)}
+      details={
+        (comment.path || comment.isResolved) && (
+          <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 ps-8">
+            {comment.path && (
+              <span
+                className="min-w-0 font-mono text-2xs wrap-anywhere text-muted-foreground"
+                title={comment.path}
+              >
+                {comment.path.split('/').pop()}
+                {comment.line
+                  ? t('auto.components.PullRequestPage.34b9f7c264', ':L{{value0}}', {
+                      value0: comment.line
+                    })
+                  : ''}
+              </span>
+            )}
+            {comment.isResolved && (
+              <Badge variant="outline">
+                {t('auto.components.PullRequestPage.76b2a0ac5b', 'resolved')}
+              </Badge>
+            )}
+          </div>
+        )
+      }
+      actions={
+        <>
           <Tooltip>
             <TooltipTrigger asChild>
               <Button
-                variant="ghost"
-                size="icon-xs"
-                className="size-7"
+                type="button"
+                variant="ghost-muted-disclosure"
+                size="icon-toolbar"
                 onClick={() => onToggleReply(comment.id)}
-                aria-label={t('auto.components.PullRequestPage.d6c6679de7', 'Reply to comment')}
+                aria-label={replyLabel}
+                aria-expanded={isReplying}
               >
-                <MessageSquarePlus className="size-3.5" />
+                <MessageSquarePlus aria-hidden="true" />
               </Button>
             </TooltipTrigger>
-            <TooltipContent>
-              {t('auto.components.PullRequestPage.d6c6679de7', 'Reply to comment')}
+            <TooltipContent side="top" sideOffset={4}>
+              {replyLabel}
             </TooltipContent>
           </Tooltip>
           {comment.url && (
@@ -124,69 +157,64 @@ export function ConversationCommentCard({
               <TooltipTrigger asChild>
                 <Button
                   type="button"
-                  variant="ghost"
-                  size="icon-xs"
-                  className="size-7"
+                  variant="ghost-muted"
+                  size="icon-toolbar"
                   onClick={(event) => openAppHttpLink(comment.url, { event })}
-                  aria-label={t(
-                    'auto.components.PullRequestPage.0ac19bb52e',
-                    'Open comment on GitHub'
-                  )}
+                  aria-label={openCommentLabel}
                 >
-                  <ExternalLink className="size-3.5" />
+                  <ExternalLink aria-hidden="true" />
                 </Button>
               </TooltipTrigger>
-              <TooltipContent>
-                {t('auto.components.PullRequestPage.0ac19bb52e', 'Open comment on GitHub')}
+              <TooltipContent side="top" sideOffset={4}>
+                {openCommentLabel}
               </TooltipContent>
             </Tooltip>
           )}
-        </div>
-      </div>
-      <div className="min-w-0 px-3 py-2">
-        <CommentCodeContext
-          comment={comment}
-          repoPath={repoPath}
-          repoId={repoId}
-          sourceContext={sourceContext}
-          prNumber={prNumber}
-          prRepo={prRepo}
-          files={files}
-          headSha={headSha}
-          baseSha={baseSha}
-          loadPRFileContents={loadPRFileContents}
+        </>
+      }
+    >
+      <CommentCodeContext
+        comment={comment}
+        repoPath={repoPath}
+        repoId={repoId}
+        sourceContext={sourceContext}
+        prNumber={prNumber}
+        prRepo={prRepo}
+        files={files}
+        headSha={headSha}
+        baseSha={baseSha}
+        loadPRFileContents={loadPRFileContents}
+      />
+      <CommentMarkdown
+        content={comment.body}
+        bodyImageUrls={comment.bodyImageUrls}
+        variant="document"
+        githubRepo={markdownGitHubRepo}
+        className="[&_a]:[word-break:normal]"
+      />
+      <CommentReactions reactions={comment.reactions} />
+      {isReplying && (
+        <CommentReplyForm
+          imageUploadAddress={githubCommentImageUploadAddress({
+            repoPath: repoPath ?? '',
+            repoId,
+            sourceContext,
+            type: itemType,
+            prRepo
+          })}
+          className="mt-3"
+          placeholder={
+            comment.path
+              ? t('auto.components.PullRequestPage.408e634fbb', 'Reply in this review thread')
+              : t('auto.components.PullRequestPage.31a7b202f2', 'Reply to @{{value0}}', {
+                  value0: comment.author
+                })
+          }
+          mentionOptions={mentionOptions}
+          onCancel={() => onToggleReply(comment.id)}
+          onSubmit={(replyBody) => onSubmitReply(comment, replyBody)}
         />
-        <CommentMarkdown
-          content={comment.body}
-          bodyImageUrls={comment.bodyImageUrls}
-          variant="document"
-          githubRepo={markdownGitHubRepo}
-          className="min-w-0 max-w-full overflow-hidden break-words text-[13px] leading-relaxed [&_a]:break-all [&_code]:break-words [&_pre]:max-w-full"
-        />
-        <CommentReactions reactions={comment.reactions} />
-        {resolvedReplyingTo === comment.id && (
-          <CommentReplyForm
-            imageUploadAddress={githubCommentImageUploadAddress({
-              repoPath: repoPath ?? '',
-              repoId,
-              sourceContext,
-              type: itemType,
-              prRepo
-            })}
-            className="mt-3"
-            placeholder={
-              comment.path
-                ? t('auto.components.PullRequestPage.408e634fbb', 'Reply in this review thread')
-                : t('auto.components.PullRequestPage.31a7b202f2', 'Reply to @{{value0}}', {
-                    value0: comment.author
-                  })
-            }
-            mentionOptions={mentionOptions}
-            onCancel={() => onToggleReply(comment.id)}
-            onSubmit={(replyBody) => onSubmitReply(comment, replyBody)}
-          />
-        )}
-      </div>
-    </div>
+      )}
+    </ConversationCard>
   )
 }

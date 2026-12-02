@@ -5,10 +5,12 @@ import { useMountedRef } from '@/hooks/useMountedRef'
 import { cn } from '@/lib/class-names'
 import { GitHubMarkdownComposer } from '@/components/github/GitHubMarkdownComposer'
 import type { GitHubImageUploadAddress } from '@/components/github/github-image-upload'
+import { useGitHubImagePending } from '@/components/github/use-github-image-uploads'
 import {
   getCommentBodySubmitState,
   hasBoundedCommentBodyText
 } from '@/lib/source-control/review/comments/comment-body-submit-state'
+import { isDefaultGitHubHost } from '../../../../../shared/github/repositories/repository-identity-key'
 import { translate } from '@/i18n/i18n'
 import { useTranslate } from '@/i18n/use-translate'
 
@@ -28,12 +30,12 @@ export function CommentReplyForm({
   const t = useTranslate()
   const [body, setBody] = useState('')
   const [submitting, setSubmitting] = useState(false)
-  const [uploading, setUploading] = useState(false)
+  const images = useGitHubImagePending()
   const mountedRef = useMountedRef()
 
   const submit = useCallback(async () => {
     const bodyState = getCommentBodySubmitState(body)
-    if (bodyState.status === 'empty' || submitting || uploading) {
+    if (bodyState.status === 'empty' || submitting || images.pendingRef.current) {
       return
     }
     if (bodyState.status === 'too-large-leading-whitespace') {
@@ -59,20 +61,29 @@ export function CommentReplyForm({
         setSubmitting(false)
       }
     }
-  }, [body, mountedRef, onSubmit, submitting, uploading])
+  }, [body, images.pendingRef, mountedRef, onSubmit, submitting])
   const canSubmitReply = hasBoundedCommentBodyText(body)
+  const target = imageUploadAddress?.target
+  const previewGithubRepo = target?.kind === 'repo' ? target.ownerRepo : target
 
   return (
-    <div className={cn('rounded-md border border-border/50 bg-background/60 p-2', className)}>
+    <div
+      className={cn(
+        'github-issue-comment-composer rounded-md border border-border/50 bg-background/60 p-2',
+        className
+      )}
+    >
       <GitHubMarkdownComposer
+        layout="tabbed"
+        previewGithubRepo={isDefaultGitHubHost(previewGithubRepo?.host) ? previewGithubRepo : null}
+        className="[&_.github-markdown-composer-tabbar-toolbar]:justify-end-safe!"
         imageUploadAddress={imageUploadAddress}
-        onImageUploadPendingChange={setUploading}
+        onImageUploadPendingChange={images.onPending}
         value={body}
         onChange={setBody}
         placeholder={placeholder}
         disabled={submitting}
         autoFocus
-        minHeightClassName="min-h-24"
         onSubmitShortcut={() => void submit()}
       />
       <div className="mt-2 flex justify-end gap-2">
@@ -81,7 +92,7 @@ export function CommentReplyForm({
         </Button>
         <Button
           size="sm"
-          disabled={!canSubmitReply || submitting || uploading}
+          disabled={!canSubmitReply || submitting || images.pending}
           onClick={() => void submit()}
         >
           {submitting

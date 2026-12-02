@@ -3,6 +3,7 @@ import { lazyZodSchema } from '../../schema/lazy-zod-schema'
 import type { GitHubPRRefreshReason } from '../../github/pull-requests/refresh/pull-request-refresh-types'
 import { OptionalGhAccountExpectation, RepoSelector, SlugRepo } from './github-repo-target-params'
 import { OptionalString, requiredString } from '../rpc-param-primitives'
+import { FullGitObjectId } from '../source-control/git-core-params'
 
 export const OptionalPRRefreshReason = lazyZodSchema(() =>
   z
@@ -74,6 +75,14 @@ export const RerunPullRequestChecks = lazyZodSchema(() =>
   PullRequest.extend({
     headSha: OptionalString,
     failedOnly: z.boolean().optional()
+  })
+)
+
+export const PullRequestCommitFiles = lazyZodSchema(() =>
+  RepoSelector.extend({
+    prNumber: z.number().int().positive(),
+    prRepo: SlugRepo.extend({ host: requiredString('Missing GitHub host') }),
+    commitOid: FullGitObjectId
   })
 )
 

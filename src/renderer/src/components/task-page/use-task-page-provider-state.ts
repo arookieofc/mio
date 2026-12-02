@@ -60,7 +60,7 @@ export function useTaskPageProviderState(model: TaskPageSourceAvailabilityModel)
   }, [settings?.defaultTaskSource, taskSource, visibleTaskProviders, setTaskSource])
 
   const projectModeVisible = taskSource === 'github'
-  const [githubMode, setGithubMode] = useState<'items' | 'project'>('items')
+  const [githubMode, setGithubMode] = useState<'items' | 'project' | 'notifications'>('items')
 
   // Like Linear, fetch GitLab directly for the primary repo without GitHub’s workItemsCache/aggregation path.
   const [gitlabFilter, setGitlabFilter] = useState<GitLabTaskFilter | GitLabIssueFilter>('opened')

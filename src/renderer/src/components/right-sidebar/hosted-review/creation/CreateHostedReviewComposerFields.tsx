@@ -1,7 +1,7 @@
 import { GitHubImageTextarea } from '@/components/github/GitHubImageTextarea'
 import type { GitHubImageIntake } from '@/components/github/use-github-image-uploads'
 import { CornerDownRight, GitPullRequestArrow, Sparkles } from 'lucide-react'
-import { useId, useState } from 'react'
+import { useId, useState, type ReactNode } from 'react'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -10,16 +10,13 @@ import { useTranslate } from '@/i18n/use-translate'
 import type { LocalizedHostedReviewCopy } from '@/i18n/hosted-review-localized-copy'
 import { CreateHostedReviewBasePicker } from './CreateHostedReviewBasePicker'
 import { CreateHostedReviewComposerMessage } from './CreateHostedReviewComposerMessage'
-import {
-  COMPOSER_CHECKBOX_CLASS,
-  COMPOSER_FIELD_CLASS,
-  COMPOSER_TEXTAREA_CLASS
-} from './create-hosted-review-composer-field-class'
+import { COMPOSER_TEXTAREA_CLASS } from './create-hosted-review-composer-field-class'
 import type { HostedReviewStackParent } from '../provider-actions/useHostedReviewStackParent'
 
 type CreateHostedReviewComposerFieldsProps = {
   imageUpload?: GitHubImageIntake
   copy: LocalizedHostedReviewCopy
+  isGitHub: boolean
   base: string
   setBase: (value: string) => void
   repoDefaultBase: string | null
@@ -29,7 +26,7 @@ type CreateHostedReviewComposerFieldsProps = {
   setBody: (value: string) => void
   draft: boolean
   setDraft: (value: boolean) => void
-  supportsDraft: boolean
+  showDraftCheckbox: boolean
   stacked: boolean
   setStacked: (value: boolean) => void
   stackParentReview: HostedReviewStackParent | null
@@ -43,14 +40,16 @@ type CreateHostedReviewComposerFieldsProps = {
   createError: string | null
   fieldsLocked: boolean
   generating: boolean
+  generateAction: ReactNode
   normalizedBase: string
-  strippedBranch: string
+  headBranch: string
   baseSameAsBranch: boolean
 }
 
 export function CreateHostedReviewComposerFields({
   imageUpload,
   copy,
+  isGitHub,
   base,
   setBase,
   repoDefaultBase,
@@ -60,7 +59,7 @@ export function CreateHostedReviewComposerFields({
   setBody,
   draft,
   setDraft,
-  supportsDraft,
+  showDraftCheckbox,
   stacked,
   setStacked,
   stackParentReview,
@@ -74,20 +73,37 @@ export function CreateHostedReviewComposerFields({
   createError,
   fieldsLocked,
   generating,
+  generateAction,
   normalizedBase,
-  strippedBranch,
+  headBranch,
   baseSameAsBranch
 }: CreateHostedReviewComposerFieldsProps): React.JSX.Element {
   const t = useTranslate()
   // Own editing state here so stack options step aside while base results would overlap them.
   const [baseEditing, setBaseEditing] = useState(false)
+  const titleFieldId = useId()
+  const bodyFieldId = useId()
   const draftFieldId = useId()
   const stackFieldId = useId()
+  const titleLabel = t('auto.components.right.sidebar.SourceControl.7d6a8f0082', 'Title')
+  const bodyLabel = t(
+    'auto.components.right.sidebar.SourceControl.a0dc20fc93',
+    'Description (optional)'
+  )
 
-  return (
-    <>
+  const details = (
+    <div className="space-y-1.5">
+      {isGitHub ? (
+        <div className="flex items-center justify-between gap-2">
+          <Label htmlFor={titleFieldId} variant="dialog-field">
+            {titleLabel}
+          </Label>
+          {generateAction}
+        </div>
+      ) : null}
       <div className="relative space-y-1.5">
         <Input
+          id={titleFieldId}
           aria-label={t(
             'auto.components.right.sidebar.SourceControl.a6eda33521',
             '{{value0}} title',
@@ -96,11 +112,19 @@ export function CreateHostedReviewComposerFields({
           value={title}
           disabled={fieldsLocked}
           onChange={(event) => setTitle(event.target.value)}
-          placeholder={t('auto.components.right.sidebar.SourceControl.7d6a8f0082', 'Title')}
-          className={cn(COMPOSER_FIELD_CLASS, 'px-2 font-medium')}
+          placeholder={isGitHub ? undefined : titleLabel}
+          variant="name"
+          density="compact"
+          className="h-8"
         />
 
+        {isGitHub ? (
+          <Label htmlFor={bodyFieldId} variant="dialog-field">
+            {bodyLabel}
+          </Label>
+        ) : null}
         <GitHubImageTextarea
+          id={bodyFieldId}
           imageUpload={imageUpload}
           aria-label={t(
             'auto.components.right.sidebar.SourceControl.a8873e1d62',
@@ -111,10 +135,7 @@ export function CreateHostedReviewComposerFields({
           value={body}
           disabled={fieldsLocked}
           onValueChange={setBody}
-          placeholder={t(
-            'auto.components.right.sidebar.SourceControl.a0dc20fc93',
-            'Description (optional)'
-          )}
+          placeholder={isGitHub ? undefined : bodyLabel}
           className={cn(COMPOSER_TEXTAREA_CLASS, 'min-h-[7rem] resize-y scrollbar-sleek')}
         />
 
@@ -136,9 +157,15 @@ export function CreateHostedReviewComposerFields({
           </div>
         ) : null}
       </div>
+    </div>
+  )
 
+  return (
+    <>
+      {isGitHub ? null : details}
       <CreateHostedReviewBasePicker
         copy={copy}
+        isGitHub={isGitHub}
         base={base}
         setBase={setBase}
         repoDefaultBase={repoDefaultBase}
@@ -151,9 +178,10 @@ export function CreateHostedReviewComposerFields({
         baseSearchPending={baseSearchPending}
         baseSearchError={baseSearchError}
         fieldsLocked={fieldsLocked}
-        strippedBranch={strippedBranch}
+        headBranch={headBranch}
         baseSameAsBranch={baseSameAsBranch}
       />
+      {isGitHub ? details : null}
 
       <div className="space-y-2.5">
         {stackParentReview && !baseEditing ? (
@@ -164,28 +192,27 @@ export function CreateHostedReviewComposerFields({
                 checked={stacked}
                 disabled={fieldsLocked}
                 onCheckedChange={(value) => setStacked(value === true)}
-                className={cn(COMPOSER_CHECKBOX_CLASS, 'mt-px')}
+                className="mt-px"
               />
               {/* Explain the stack effect; the base field already names its parent branch. */}
-              <Label
-                htmlFor={stackFieldId}
-                className="min-w-0 flex-1 flex-col items-start gap-0.5 text-xs leading-snug"
-              >
-                <span className="text-foreground">
-                  {t(
-                    'auto.components.right.sidebar.CreateHostedReviewComposerFields.90cabf6cfc',
-                    'Stack this PR above #{{value0}}',
-                    { value0: stackParentReview.number }
-                  )}
-                </span>
-                {stacked ? null : (
-                  <span className="text-[11px] font-normal text-muted-foreground">
+              <Label htmlFor={stackFieldId} variant="dialog" className="min-w-0 flex-1">
+                <span className="flex flex-col gap-0.5">
+                  <span className="font-medium text-foreground">
                     {t(
-                      'auto.components.right.sidebar.CreateHostedReviewComposerFields.ff81473a57',
-                      "Creates a GitHub Stack or extends the parent's existing stack."
+                      'auto.components.right.sidebar.CreateHostedReviewComposerFields.90cabf6cfc',
+                      'Stack this PR above #{{value0}}',
+                      { value0: stackParentReview.number }
                     )}
                   </span>
-                )}
+                  {stacked ? null : (
+                    <span className="text-[11px] font-normal text-muted-foreground">
+                      {t(
+                        'auto.components.right.sidebar.CreateHostedReviewComposerFields.ff81473a57',
+                        "Creates a GitHub Stack or extends the parent's existing stack."
+                      )}
+                    </span>
+                  )}
+                </span>
               </Label>
             </div>
 
@@ -206,7 +233,7 @@ export function CreateHostedReviewComposerFields({
                     className="size-3 shrink-0 text-muted-foreground"
                     aria-hidden="true"
                   />
-                  <span className="truncate text-foreground">{strippedBranch}</span>
+                  <span className="truncate text-foreground">{headBranch}</span>
                   <span className="shrink-0 text-muted-foreground">
                     {t(
                       'auto.components.right.sidebar.CreateHostedReviewComposerFields.29732f2fb0',
@@ -219,16 +246,15 @@ export function CreateHostedReviewComposerFields({
           </div>
         ) : null}
 
-        {supportsDraft ? (
+        {showDraftCheckbox ? (
           <div className="flex items-center gap-2">
             <Checkbox
               id={draftFieldId}
               checked={draft}
               disabled={fieldsLocked}
               onCheckedChange={(value) => setDraft(value === true)}
-              className={COMPOSER_CHECKBOX_CLASS}
             />
-            <Label htmlFor={draftFieldId} className="min-w-0 flex-1 truncate text-xs">
+            <Label htmlFor={draftFieldId} variant="dialog-field" className="min-w-0 flex-1">
               {t('auto.components.right.sidebar.SourceControl.78ddfd0bb4', 'Create as draft')}
             </Label>
           </div>

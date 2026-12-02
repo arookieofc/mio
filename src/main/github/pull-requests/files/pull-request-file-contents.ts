@@ -15,9 +15,16 @@ import { githubHostExecOptions } from '../../repositories/github-repository-host
 import { resolveGitHubRepoExecution } from '../../repositories/github-api-repository'
 import type { GitHubRepositoryIdentity as GitHubApiRepository } from '../../../../shared/github/repositories/repository-identity'
 import { isMaxBufferOverflowError } from '../../../git/command-runner/process-capture/max-buffer-overflow'
+import { extractExecError } from '../../../git/command-runner/process-capture/exec-error'
 import { noteRepositoryRateLimitSpend, repositoryRateLimitGuard } from '../../api/rate-limit'
+import { codeHostFailureText } from '../../../../shared/source-control/code-host-failure-copy'
 
 const GITHUB_RAW_CONTENT_MAX_BUFFER_BYTES = 8 * 1024 * 1024
+
+class GitHubFileContentUnavailableError extends Error {}
+
+type FileContent = { content: string; isBinary: boolean; tooLarge?: boolean }
+const absentSide: FileContent = { content: '', isBinary: false }
 
 function encodeGitHubContentPath(path: string): string {
   return path.split('/').map(encodeURIComponent).join('/')
@@ -30,14 +37,14 @@ async function fetchContentAtRef(args: {
   ownerRepo: GitHubApiRepository
   path: string
   ref: string
-}): Promise<{ content: string; isBinary: boolean; tooLarge?: boolean }> {
+}): Promise<FileContent> {
   const ghOptions = {
     ...ghRepoExecOptions(githubRepoContext(args.repoPath, args.connectionId, args.localGitOptions)),
     ...githubHostExecOptions(args.ownerRepo),
     maxBuffer: GITHUB_RAW_CONTENT_MAX_BUFFER_BYTES
   }
   if (repositoryRateLimitGuard(args.ownerRepo, 'core', ghOptions).blocked) {
-    return { content: '', isBinary: false }
+    throw new GitHubFileContentUnavailableError(codeHostFailureText('github.rateLimited'))
   }
   try {
     noteRepositoryRateLimitSpend(args.ownerRepo, 'core', 1, ghOptions)
@@ -61,7 +68,11 @@ async function fetchContentAtRef(args: {
     if (isMaxBufferOverflowError(error)) {
       return { content: '', isBinary: false, tooLarge: true }
     }
-    return { content: '', isBinary: false }
+    const detail = extractExecError(error).stderr.trim()
+    throw new GitHubFileContentUnavailableError(
+      `Could not read ${args.path} at ${args.ref} from GitHub.${detail ? ` ${detail}` : ''}`,
+      { cause: error }
+    )
   }
 }
 
@@ -89,12 +100,7 @@ export async function getPRFileContents(args: {
         args.localGitOptions
       )
       if (!ownerRepo) {
-        return {
-          original: '',
-          modified: '',
-          originalIsBinary: false,
-          modifiedIsBinary: false
-        }
+        throw new GitHubFileContentUnavailableError(codeHostFailureText('github.repoUnresolved'))
       }
 
       await acquire()
@@ -102,7 +108,8 @@ export async function getPRFileContents(args: {
         const needsOriginal = args.status !== 'added'
         const needsModified = args.status !== 'removed'
         const originalPath = args.oldPath ?? args.path
-        const [original, modified] = await Promise.all([
+        // Hold the slot until both reads finish, even when one side fails.
+        const [original, modified] = await Promise.allSettled([
           needsOriginal
             ? fetchContentAtRef({
                 repoPath: args.repoPath,
@@ -112,10 +119,7 @@ export async function getPRFileContents(args: {
                 path: originalPath,
                 ref: args.baseSha
               })
-            : Promise.resolve<{ content: string; isBinary: boolean; tooLarge?: boolean }>({
-                content: '',
-                isBinary: false
-              }),
+            : absentSide,
           needsModified
             ? fetchContentAtRef({
                 repoPath: args.repoPath,
@@ -125,18 +129,21 @@ export async function getPRFileContents(args: {
                 path: args.path,
                 ref: args.headSha
               })
-            : Promise.resolve<{ content: string; isBinary: boolean; tooLarge?: boolean }>({
-                content: '',
-                isBinary: false
-              })
+            : absentSide
         ])
+        if (original.status === 'rejected') {
+          throw original.reason
+        }
+        if (modified.status === 'rejected') {
+          throw modified.reason
+        }
         return {
-          original: original.content,
-          modified: modified.content,
-          originalIsBinary: original.isBinary,
-          modifiedIsBinary: modified.isBinary,
-          originalTooLarge: original.tooLarge,
-          modifiedTooLarge: modified.tooLarge
+          original: original.value.content,
+          modified: modified.value.content,
+          originalIsBinary: original.value.isBinary,
+          modifiedIsBinary: modified.value.isBinary,
+          originalTooLarge: original.value.tooLarge,
+          modifiedTooLarge: modified.value.tooLarge
         }
       } finally {
         release()

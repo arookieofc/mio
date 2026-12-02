@@ -1,16 +1,16 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { Check, ChevronRight, ChevronsUpDown } from 'lucide-react'
+import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
+import { Check, ChevronRight, ChevronsUpDown, FolderGit2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Command, CommandInput, CommandList } from '@/components/ui/command'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import RepoBadgeLabel from '@/components/repo/RepoBadgeLabel'
 import { isRepoSearchQueryTooLarge, searchRepos } from '@/lib/workspace/catalog/repo-search'
 import { cn } from '@/lib/class-names'
-import { translate } from '@/i18n/i18n'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
 import { projectHostCountLabel } from '../../host-picker/project-host-count-label'
 import type { Repo } from '../../../../../shared/repository/repo-types'
 import type { TaskProjectPickerGroup } from '../../../../../shared/work-items/task-repo-selection'
+import { TaskProjectSourceTriggerLabel } from './TaskProjectSourceTriggerLabel'
 import {
   getSelectedTaskProjectSource,
   hasMultipleTaskProjectHosts,
@@ -33,42 +33,7 @@ type TaskProjectSourceComboboxProps = {
   getRepoHostLabel?: (repo: Repo) => string | null | undefined
   getRepoSourceStatus?: (repo: Repo) => TaskProjectSourceStatus | null | undefined
   triggerClassName?: string
-}
-
-function renderTriggerLabel(
-  groups: readonly TaskProjectPickerGroup[],
-  selected: ReadonlySet<string>,
-  t: Translate = translate
-): React.JSX.Element {
-  if (groups.length === 0) {
-    return (
-      <span className="text-muted-foreground">
-        {t('auto.components.task.project.source.combobox.noProjects', 'No projects')}
-      </span>
-    )
-  }
-  const selectedProjectGroups = selectedTaskProjectGroups(groups, selected)
-  if (selectedProjectGroups.length === groups.length) {
-    return (
-      <span className="inline-flex min-w-0 items-center gap-1.5">
-        {t('auto.components.task.project.source.combobox.allProjects', 'All projects')}
-      </span>
-    )
-  }
-  const [first, second, ...rest] = selectedProjectGroups
-  return (
-    <span className="inline-flex min-w-0 items-center gap-1.5 truncate">
-      {first ? (
-        <RepoBadgeLabel
-          name={first.repo.displayName}
-          color={first.repo.badgeColor}
-          repo={first.repo}
-        />
-      ) : null}
-      {second ? <span className="text-muted-foreground">, {second.repo.displayName}</span> : null}
-      {rest.length > 0 ? <span className="text-muted-foreground">+{rest.length}</span> : null}
-    </span>
-  )
+  compactOnNarrow?: boolean
 }
 
 function getProjectDetail(
@@ -98,9 +63,11 @@ export default function TaskProjectSourceCombobox({
   onSelectAll,
   getRepoHostLabel,
   getRepoSourceStatus,
-  triggerClassName
+  triggerClassName,
+  compactOnNarrow = false
 }: TaskProjectSourceComboboxProps): React.JSX.Element {
   const t = useTranslate()
+  const labelId = useId()
   const [open, setOpen] = useState(false)
   const [sourceMenuProjectKey, setSourceMenuProjectKey] = useState<string | null>(null)
   const [query, setQuery] = useState('')
@@ -123,8 +90,8 @@ export default function TaskProjectSourceCombobox({
     return groups.filter((group) => searchRepos(group.sources, trimmed).length > 0)
   }, [groups, query])
   const showHostLabels = useMemo(() => hasMultipleTaskProjectHosts(groups), [groups])
-  const allSelected =
-    groups.length > 0 && selectedTaskProjectGroups(groups, selected).length === groups.length
+  const selectedGroups = selectedTaskProjectGroups(groups, selected)
+  const allSelected = groups.length > 0 && selectedGroups.length === groups.length
 
   const handleOpenChange = useCallback((nextOpen: boolean) => {
     setOpen(nextOpen)
@@ -222,17 +189,40 @@ export default function TaskProjectSourceCombobox({
         <Button
           type="button"
           variant="outline"
+          size="toolbar"
           role="combobox"
+          aria-labelledby={labelId}
           aria-expanded={open}
-          className={cn('h-8 w-full justify-between px-3 text-xs font-normal', triggerClassName)}
+          className={cn(
+            'h-8 w-full justify-between',
+            compactOnNarrow && '@max-[40rem]/rail-page:w-7 @max-[40rem]/rail-page:justify-center',
+            triggerClassName
+          )}
         >
-          {renderTriggerLabel(groups, selected, t)}
-          <ChevronsUpDown className="size-3.5 opacity-50" />
+          {compactOnNarrow && (
+            <FolderGit2 aria-hidden className="size-3.5 @min-[40rem]/rail-page:hidden" />
+          )}
+          <span
+            id={labelId}
+            className={cn('min-w-0 truncate', compactOnNarrow && '@max-[40rem]/rail-page:sr-only')}
+          >
+            <TaskProjectSourceTriggerLabel
+              selectedGroups={selectedGroups}
+              groupCount={groups.length}
+            />
+          </span>
+          <ChevronsUpDown
+            aria-hidden
+            className={cn(
+              'size-3.5 opacity-50',
+              compactOnNarrow && '@max-[40rem]/rail-page:hidden'
+            )}
+          />
         </Button>
       </PopoverTrigger>
       <PopoverContent
         align="start"
-        className="w-[min(360px,calc(100vw-1rem))] min-w-[var(--radix-popover-trigger-width)] p-0"
+        className="w-[min(360px,calc(100vw-1rem))] min-w-[var(--radix-popover-trigger-width)]"
       >
         <Command shouldFilter={false} value={commandValue} onValueChange={setCommandValue}>
           <CommandInput
@@ -243,7 +233,7 @@ export default function TaskProjectSourceCombobox({
             )}
             value={query}
             onValueChange={setQuery}
-            className="text-xs"
+            variant="menu"
           />
           <div className="border-b border-border">
             <button
@@ -353,11 +343,11 @@ export default function TaskProjectSourceCombobox({
                         side="right"
                         align="start"
                         sideOffset={6}
-                        className="w-[min(280px,calc(100vw-1rem))] p-1"
+                        className="w-[min(280px,calc(100vw-1rem))]"
                         onMouseEnter={() => setSourceMenuHover(group.projectKey, 'content', true)}
                         onMouseLeave={() => setSourceMenuHover(group.projectKey, 'content', false)}
                       >
-                        <div className="py-1">
+                        <div className="px-1 py-2">
                           {group.sources.map((source) => {
                             const status = getRepoSourceStatus?.(source)
                             const sourceSelected = source.id === selectedSource.id

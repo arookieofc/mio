@@ -1,12 +1,9 @@
-import React from 'react'
+import type React from 'react'
 import { ChecksPanelLoadingAnnouncement } from '@/components/right-sidebar/checks-panel/presentation/checks-panel-loading-announcement'
-import { FileText, ListChecks, LoaderCircle, MessageSquare, RefreshCw } from 'lucide-react'
-import { Button } from '@/components/ui/button'
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import {
-  resolvePullRequestRepo,
-  type ItemDialogTab
-} from '@/components/github/github-work-item-identity'
+import { Tabs, TabsContent } from '@/components/ui/tabs'
+import type { ItemDialogTab } from '@/components/github/github-work-item-identity'
+import { PullRequestPageTabs } from '@/components/pull-request-page/page/tabs-shell'
+import { PullRequestTabBar } from '@/components/pull-request-page/page/tab-bar'
 import { canUseGitHubRepoContext } from '@/lib/work-items/github/github-source-runtime-context'
 import { useTranslate } from '@/i18n/use-translate'
 import type { PRComment } from '../../../../../shared/github/comments/comment-types'
@@ -19,7 +16,6 @@ import type { TaskSourceContext } from '../../../../../shared/work-items/task-so
 import { ChecksTab } from '../inspect-pull-request/checks-tab'
 import { ConversationTab } from '../discuss-item/conversation-tab'
 import type { GitHubItemDialogProjectOrigin } from '../load-item-details/github-item-dialog-types'
-import { PRFilesCombinedDiffViewer } from '../inspect-pull-request/pr-files-combined-diff-viewer'
 import {
   patchCachedPRChecks,
   patchCachedPRReviewRequests,
@@ -73,50 +69,70 @@ export function GitHubItemDialogPRTabs({
   const t = useTranslate()
   const body = details?.body ?? ''
   const comments = details?.comments ?? []
-  const timelineItems = details?.timelineItems ?? []
   const files = details?.files ?? []
-  const filesUnavailable = details?.filesUnavailable ?? false
-  const canUseFilesRepoContext = canUseGitHubRepoContext(repoPath, sourceContext)
+  const isPullRequest = workItem.type === 'pr'
   const checks = details?.checks ?? []
+
+  if (isPullRequest && canUseGitHubRepoContext(repoPath, sourceContext)) {
+    return (
+      <PullRequestPageTabs
+        tab={tab}
+        onTabChange={setTab}
+        workItem={workItem}
+        displayWorkItem={displayWorkItem}
+        repoPath={repoPath}
+        effectiveRepoId={effectiveRepoId}
+        sourceContext={sourceContext}
+        projectOrigin={projectOrigin}
+        body={body}
+        bodyImageUrls={details?.bodyImageUrls}
+        comments={comments}
+        files={files}
+        filesUnavailable={details?.filesUnavailable ?? false}
+        checks={checks}
+        loading={loading || (!detailsLoaded && detailsCacheKey !== null)}
+        detailsLoaded={detailsLoaded}
+        details={details}
+        localState={localState}
+        setLocalState={onStateChange}
+        detailsCacheKey={detailsCacheKey}
+        pendingViewedPaths={pendingViewedPaths}
+        invalidateCurrentDetailsCache={onMutated}
+        appendOptimisticComment={onCommentAdded}
+        handlePRFileViewedChange={onViewedChange}
+        onReviewRequestsChange={onReviewRequestsChange}
+      />
+    )
+  }
+
+  const repositoryUnavailable = (
+    <div className="px-4 py-10 text-center text-xs text-muted-foreground">
+      {t(
+        'auto.components.GitHubItemDialog.00f55cc17b',
+        'Repository access is unavailable for this pull request.'
+      )}
+    </div>
+  )
 
   return (
     <Tabs
       value={tab}
       onValueChange={(value) => setTab(value as ItemDialogTab)}
-      className="flex h-full min-h-0 flex-col gap-0"
+      className="h-full min-h-0"
     >
       {/* Why: stays mounted across tabs so one polite status covers a sustained cold read (same as the PR page). */}
       <ChecksPanelLoadingAnnouncement
         loading={loading && !detailsLoaded}
         reviewKey={detailsCacheKey ?? ''}
       />
-      <TabsList
-        variant="line"
-        className="mx-4 mt-2 justify-start gap-3 border-b border-border/60 bg-transparent"
-      >
-        <TabsTrigger value="conversation" className="px-2">
-          <MessageSquare className="size-3.5" />
-          {t('auto.components.GitHubItemDialog.e30a5470c9', 'Conversation')}
-        </TabsTrigger>
-        {workItem.type === 'pr' && (
-          <>
-            <TabsTrigger value="checks" className="px-2">
-              <ListChecks className="size-3.5" />
-              {t('auto.components.GitHubItemDialog.4bd1f5b055', 'Checks')}
-              {checks.length > 0 && (
-                <span className="ml-1 text-[10px] text-muted-foreground">{checks.length}</span>
-              )}
-            </TabsTrigger>
-            <TabsTrigger value="files" className="px-2">
-              <FileText className="size-3.5" />
-              {t('auto.components.GitHubItemDialog.999b5ad7d9', 'Files')}
-              {files.length > 0 && (
-                <span className="ml-1 text-[10px] text-muted-foreground">{files.length}</span>
-              )}
-            </TabsTrigger>
-          </>
-        )}
-      </TabsList>
+      <PullRequestTabBar
+        showCommits={isPullRequest}
+        showChecks={isPullRequest}
+        showFiles={isPullRequest}
+        commitCount={details?.commitCount}
+        checkCount={details?.checks?.length}
+        fileCount={workItem.changedFiles ?? details?.files?.length}
+      />
 
       <div className="min-h-0 flex-1 overflow-y-auto scrollbar-sleek">
         <TabsContent value="conversation" className="mt-0">
@@ -129,7 +145,7 @@ export function GitHubItemDialogPRTabs({
             body={body}
             bodyImageUrls={details?.bodyImageUrls}
             comments={comments}
-            timelineItems={timelineItems}
+            timelineItems={details?.timelineItems}
             files={files}
             headSha={details?.headSha}
             baseSha={details?.baseSha}
@@ -163,8 +179,12 @@ export function GitHubItemDialogPRTabs({
           />
         </TabsContent>
 
-        {workItem.type === 'pr' && (
+        {isPullRequest && (
           <>
+            <TabsContent value="commits" className="mt-0">
+              {repositoryUnavailable}
+            </TabsContent>
+
             <TabsContent value="checks" className="mt-0">
               <ChecksTab
                 item={displayWorkItem ?? workItem}
@@ -184,53 +204,7 @@ export function GitHubItemDialogPRTabs({
             </TabsContent>
 
             <TabsContent value="files" className="mt-0 h-full min-h-0 overflow-hidden">
-              {(loading || !detailsLoaded) && files.length === 0 ? (
-                <div className="flex items-center justify-center py-10">
-                  <LoaderCircle className="size-5 animate-spin text-muted-foreground" />
-                </div>
-              ) : !canUseFilesRepoContext ? (
-                // Why: without a repo path or runtime host the viewer would call IPC with empty ids; diff loads and review comments both fail silently.
-                <div className="px-4 py-10 text-center text-[12px] text-muted-foreground">
-                  {t(
-                    'auto.components.GitHubItemDialog.00f55cc17b',
-                    'Repository access is unavailable for this pull request.'
-                  )}
-                </div>
-              ) : filesUnavailable && files.length === 0 ? (
-                // Why: file fetch failed (rate limit, auth, unresolved remote); offer a retry instead of implying the PR is empty.
-                <div className="flex flex-col items-center gap-3 px-4 py-10 text-center">
-                  <div className="text-[12px] text-muted-foreground">
-                    {t(
-                      'auto.components.GitHubItemDialog.filesUnavailable',
-                      "Couldn't load changed files."
-                    )}
-                  </div>
-                  <Button variant="outline" size="sm" onClick={onMutated}>
-                    <RefreshCw className="size-3.5" />
-                    {t('auto.components.GitHubItemDialog.filesRetry', 'Retry')}
-                  </Button>
-                </div>
-              ) : files.length === 0 ? (
-                <div className="px-4 py-10 text-center text-[12px] text-muted-foreground">
-                  {t('auto.components.GitHubItemDialog.3cd5ae5b7b', 'No files changed.')}
-                </div>
-              ) : (
-                <PRFilesCombinedDiffViewer
-                  files={files}
-                  comments={comments}
-                  repoPath={repoPath ?? ''}
-                  repoId={effectiveRepoId ?? ''}
-                  sourceContext={sourceContext}
-                  prNumber={workItem.number}
-                  prRepo={resolvePullRequestRepo(workItem, projectOrigin)}
-                  prUrl={workItem.url}
-                  headSha={details?.headSha}
-                  baseSha={details?.baseSha}
-                  pendingViewedPaths={pendingViewedPaths}
-                  onCommentAdded={onCommentAdded}
-                  onViewedChange={onViewedChange}
-                />
-              )}
+              {repositoryUnavailable}
             </TabsContent>
           </>
         )}

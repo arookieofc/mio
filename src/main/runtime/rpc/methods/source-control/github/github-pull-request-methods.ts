@@ -5,6 +5,7 @@ import {
   PullRequest,
   PullRequestCheckDetails,
   PullRequestChecks,
+  PullRequestCommitFiles,
   PullRequestFileContents,
   PullRequestFileViewed,
   RerunPullRequestChecks,
@@ -93,6 +94,13 @@ export const GITHUB_PULL_REQUEST_METHODS = [
         params.reacted,
         params.prRepo ?? null
       )
+  }),
+  defineMethod({
+    name: 'github.prCommitFiles',
+    permission: 'workspace',
+    params: PullRequestCommitFiles,
+    handler: async ({ repo, prRepo, prNumber, commitOid }, { runtime, signal }) =>
+      runtime.getRepoPRCommitFiles(repo, prRepo, prNumber, commitOid, signal)
   }),
   defineMethod({
     name: 'github.prFileContents',

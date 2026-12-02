@@ -68,9 +68,6 @@
   "auto.components.GitHubItemDialog.b7bf31b8de": {
     "ko": "본 상태를 GitHub와 동기화하지 못했습니다."
   },
-  "auto.components.GitHubItemDialog.ba8e329d92": {
-    "ko": "본 것으로 표시 해제"
-  },
   "auto.components.GitHubItemDialog.bd3b4492a0": {
     "ko": "PR이 다시 열렸습니다"
   },
@@ -305,9 +302,6 @@
   "auto.components.PullRequestPage.e04c027d98": {
     "ko": "체크 세부 정보를 로드하지 못했습니다."
   },
-  "auto.components.PullRequestPage.eca289e593": {
-    "ko": "병합하려면 등록된 로컬 저장소가 필요합니다."
-  },
   "auto.components.PullRequestPage.f119e5f5ef": {
     "ko": "답장"
   },
@@ -415,9 +409,6 @@
   },
   "auto.components.TaskPage.cfaadb6b22": {
     "ko": "리드 없음"
-  },
-  "auto.components.TaskPage.d1132848f8": {
-    "ko": "GitHub에서 열 GitHub 프로젝트 하나를 선택하세요."
   },
   "auto.components.TaskPage.d3d0998b7d": {
     "ko": "새 GitHub 이슈"
@@ -1066,9 +1057,6 @@
   },
   "auto.components.github.project.ProjectPicker.b3044b7a25": {
     "ko": "최근"
-  },
-  "auto.components.github.project.ProjectViewWrapper.067119985c": {
-    "ko": "GitHub 검색, 예: assignee:@me is:open"
   },
   "auto.components.github.project.ProjectViewWrapper.1850fceac8": {
     "ko": "{{value0}}/{{value1}}이(가) Orca에 추가되어 있지 않습니다. 작업을 시작하려면 추가하거나 GitHub에서 여세요."

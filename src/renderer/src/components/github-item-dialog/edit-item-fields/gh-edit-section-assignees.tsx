@@ -1,9 +1,14 @@
 import React from 'react'
-import { ChevronDown, LoaderCircle, Pencil } from 'lucide-react'
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
+import { ChevronDown, LoaderCircle } from 'lucide-react'
+import { Popover, PopoverTrigger } from '@/components/ui/popover'
 import { cn } from '@/lib/class-names'
 import type { GitHubAssignableUser } from '../../../../../shared/github/pull-requests/pull-request-types'
 import { useTranslate } from '@/i18n/use-translate'
+import {
+  GHEditSectionMetadataEditTrigger,
+  GHEditSectionMetadataHeading,
+  GHEditSectionMetadataPickerContent
+} from './gh-edit-section-metadata-field'
 
 const checkIcon = (
   <svg className="size-2.5" viewBox="0 0 12 12" fill="none">
@@ -18,6 +23,7 @@ const checkIcon = (
 )
 
 export function GHEditSectionAssigneesColumn({
+  sidebar,
   localAssignees,
   repoAssignees,
   isPending,
@@ -25,6 +31,7 @@ export function GHEditSectionAssigneesColumn({
   onPopoverOpenChange,
   onToggle
 }: {
+  sidebar: boolean
   localAssignees: string[]
   repoAssignees: { data: GitHubAssignableUser[]; loading: boolean; error: string | null }
   isPending: boolean
@@ -35,24 +42,18 @@ export function GHEditSectionAssigneesColumn({
   const t = useTranslate()
   return (
     <section className="min-w-0">
-      <div className="mb-2 flex items-center justify-between text-[11px] font-semibold uppercase tracking-[0.05em] text-muted-foreground">
-        <span>{t('auto.components.GitHubItemDialog.83ac703dda', 'Assignees')}</span>
+      <GHEditSectionMetadataHeading
+        title={t('auto.components.GitHubItemDialog.83ac703dda', 'Assignees')}
+        sidebar={sidebar}
+      >
         <Popover open={popoverOpen} onOpenChange={onPopoverOpenChange}>
-          <PopoverTrigger asChild>
-            <button
-              type="button"
-              disabled={isPending || repoAssignees.loading}
-              aria-label={t('auto.components.GitHubItemDialog.76adcf5fe2', 'Edit assignees')}
-              className="rounded p-0.5 text-muted-foreground transition hover:bg-accent hover:text-foreground disabled:opacity-50"
-            >
-              {isPending ? (
-                <LoaderCircle className="size-3 animate-spin" />
-              ) : (
-                <Pencil className="size-3" />
-              )}
-            </button>
-          </PopoverTrigger>
-          <PopoverContent className="popover-scroll-content scrollbar-sleek w-60 p-1" align="end">
+          <GHEditSectionMetadataEditTrigger
+            label={t('auto.components.GitHubItemDialog.76adcf5fe2', 'Edit assignees')}
+            sidebar={sidebar}
+            isPending={isPending}
+            disabled={isPending || repoAssignees.loading}
+          />
+          <GHEditSectionMetadataPickerContent align="end">
             {repoAssignees.error ? (
               <div className="px-2 py-3 text-center text-[12px] text-destructive">
                 {repoAssignees.error}
@@ -64,6 +65,7 @@ export function GHEditSectionAssigneesColumn({
                     key={user.login}
                     type="button"
                     onClick={() => onToggle(user.login)}
+                    aria-pressed={sidebar ? localAssignees.includes(user.login) : undefined}
                     className="flex w-full items-center gap-2 rounded-sm px-2 py-1.5 text-[12px] hover:bg-accent"
                   >
                     <span
@@ -88,15 +90,15 @@ export function GHEditSectionAssigneesColumn({
                 ))}
               </div>
             )}
-          </PopoverContent>
+          </GHEditSectionMetadataPickerContent>
         </Popover>
-      </div>
+      </GHEditSectionMetadataHeading>
       {localAssignees.length === 0 ? (
         <div className="text-[12px] text-muted-foreground">
           {t('auto.components.GitHubItemDialog.c67de9e2fe', 'No one assigned')}
         </div>
       ) : (
-        <ul className="flex flex-col gap-1.5">
+        <ul className={cn('flex flex-col', sidebar ? 'mt-1 gap-1' : 'gap-1.5')}>
           {localAssignees.map((login) => {
             const user = repoAssignees.data.find((u) => u.login === login)
             return (
@@ -110,7 +112,12 @@ export function GHEditSectionAssigneesColumn({
                 ) : (
                   <div className="size-5 shrink-0 rounded-full bg-muted" />
                 )}
-                <span className="min-w-0 truncate text-[12px] font-medium text-foreground">
+                <span
+                  className={cn(
+                    'min-w-0 font-medium text-foreground',
+                    sidebar ? 'wrap-anywhere text-xs' : 'truncate text-[12px]'
+                  )}
+                >
                   {login}
                 </span>
               </li>
@@ -164,7 +171,7 @@ export function GHEditSectionAssigneesPill({
           )}
         </button>
       </PopoverTrigger>
-      <PopoverContent className="popover-scroll-content scrollbar-sleek w-52 p-1" align="start">
+      <GHEditSectionMetadataPickerContent align="start">
         {repoAssignees.error ? (
           <div className="px-2 py-3 text-center text-[12px] text-destructive">
             {repoAssignees.error}
@@ -200,7 +207,7 @@ export function GHEditSectionAssigneesPill({
             ))}
           </div>
         )}
-      </PopoverContent>
+      </GHEditSectionMetadataPickerContent>
     </Popover>
   )
 }

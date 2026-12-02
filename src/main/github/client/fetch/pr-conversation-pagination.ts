@@ -69,14 +69,16 @@ export async function readCompletePRConversation(
       const ids = new Set(thread.comments.nodes.flatMap((node) => (node ? [node.id] : [])))
       let cursor = nextCursor(thread.comments.pageInfo, seen)
       while (cursor) {
-        const page = parsePRReviewThreadResponse(
+        const { comments, ...threadMetadata } = parsePRReviewThreadResponse(
           await read(REVIEW_THREAD_REPLIES_QUERY, { threadId: thread.id, cursor })
         )
-        if (page.id !== thread.id) {
+        if (threadMetadata.id !== thread.id) {
           throw new Error('Unexpected GitHub review thread')
         }
-        appendNodes(thread.comments.nodes, page.comments.nodes, ids)
-        cursor = nextCursor(page.comments.pageInfo, seen)
+        // A push between reply pages can move or invalidate the whole thread's anchor.
+        Object.assign(thread, threadMetadata)
+        appendNodes(thread.comments.nodes, comments.nodes, ids)
+        cursor = nextCursor(comments.pageInfo, seen)
       }
     }
     return await mapPRConversationSources(sources)

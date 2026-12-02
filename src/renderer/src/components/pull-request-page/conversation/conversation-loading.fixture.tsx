@@ -2,7 +2,10 @@ import { defineFixture } from '../../../component-fixtures/component-fixture'
 import { ConfirmationDialogProvider } from '../../dismiss/confirmation/confirmation-dialog'
 import { ConversationTab } from './tab'
 import type { GitHubWorkItem } from '../../../../../shared/github/work-items/work-item-types'
-import type { PRComment } from '../../../../../shared/github/comments/comment-types'
+import type {
+  GitHubIssueTimelineItem,
+  PRComment
+} from '../../../../../shared/github/comments/comment-types'
 
 // Synthetic data only: invented repo, authors, paths and links.
 // Why: an empty avatar URL falls back to github.com/<login>.png, which can fetch a real account's picture;
@@ -43,7 +46,57 @@ const comments: PRComment[] = [
   }
 ]
 
-function Conversation({ loaded = false }: { loaded?: boolean }): React.JSX.Element {
+const timelineItems: GitHubIssueTimelineItem[] = [
+  {
+    id: 't1',
+    event: 'review_requested',
+    actor: 'sample-author',
+    actorAvatarUrl: noAvatar,
+    createdAt: '2026-01-05T09:30:00Z',
+    requestedReviewer: 'sample-reviewer'
+  },
+  {
+    id: 't2',
+    event: 'labeled',
+    actor: 'sample-author',
+    actorAvatarUrl: noAvatar,
+    createdAt: '2026-01-05T09:32:00Z',
+    labelName: 'enhancement'
+  },
+  {
+    id: 't3',
+    event: 'committed',
+    actor: 'sample-dev',
+    actorAvatarUrl: noAvatar,
+    createdAt: '2026-01-05T10:30:00Z',
+    commitSha: 'a1b2c3d4e5f6',
+    commitMessage: 'Keep the empty copy visible'
+  },
+  {
+    id: 't4',
+    event: 'reviewed',
+    actor: 'sample-reviewer',
+    actorAvatarUrl: noAvatar,
+    createdAt: '2026-01-05T11:30:00Z',
+    reviewState: 'approved'
+  },
+  {
+    id: 't5',
+    event: 'merged',
+    actor: 'sample-author',
+    actorAvatarUrl: noAvatar,
+    createdAt: '2026-01-05T12:00:00Z',
+    commitSha: 'f6e5d4c3b2a1'
+  }
+]
+
+function Conversation({
+  loaded = false,
+  withTimeline = false
+}: {
+  loaded?: boolean
+  withTimeline?: boolean
+}): React.JSX.Element {
   return (
     <ConfirmationDialogProvider>
       <div className="bg-background text-foreground">
@@ -53,6 +106,7 @@ function Conversation({ loaded = false }: { loaded?: boolean }): React.JSX.Eleme
           repoId="fixture-repo"
           body={loaded ? body : ''}
           comments={loaded ? comments : []}
+          timelineItems={loaded && withTimeline ? timelineItems : []}
           files={[]}
           headSha={undefined}
           baseSha={undefined}
@@ -90,4 +144,12 @@ export const coldWide = defineFixture({
 export const loadedWide = defineFixture({
   width: 960,
   render: () => <Conversation loaded />
+})
+export const loadedTimelineNarrow = defineFixture({
+  width: 560,
+  render: () => <Conversation loaded withTimeline />
+})
+export const loadedTimelineWide = defineFixture({
+  width: 960,
+  render: () => <Conversation loaded withTimeline />
 })
