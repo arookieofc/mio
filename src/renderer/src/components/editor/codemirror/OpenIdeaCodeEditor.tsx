@@ -1,3 +1,4 @@
+import { debugFileKey } from '@/store/debug/debug-file-owner'
 import React, { useEffect, useRef, useState } from 'react'
 import { Compartment, EditorState, type Extension } from '@codemirror/state'
 import { EditorView } from '@codemirror/view'
@@ -10,10 +11,7 @@ import { useEditorTypography } from '@/lib/editor/appearance/use-editor-typograp
 import type { WorkspaceResource } from '@/lib/workspace/ownership/workspace-copy-owner'
 import { useCodeEditorThemeStore } from '@/store/appearance/code-editor-theme'
 import { useAppStore } from '@/store/index'
-import {
-  normalizeDebugPathKey,
-  resolveWorkspaceRootForFile
-} from '@/store/debug/debug-session-paths'
+import { resolveWorkspaceRootForFile } from '@/store/debug/debug-session-paths'
 import { useCodeIntelligenceStore } from '@/store/code-intelligence/use-code-intelligence-store'
 import { createConflictDecorationsExtension } from './codemirror-conflict-decorations'
 import { LARGE_FILE_HIGHLIGHT_LIMIT, resolveCodeMirrorLanguage } from './codemirror-languages'
@@ -104,8 +102,8 @@ export default function OpenIdeaCodeEditor({
     (s) => resolveFileEditorWordWrap(s.settings?.editorWordWrap) === 'on'
   )
   const isLargeFile = content.length > LARGE_FILE_HIGHLIGHT_LIMIT
-  const fileKey = normalizeDebugPathKey(filePath)
   const workspaceRoot = resolveWorkspaceRootForFile(filePath, relativePath, worktreeId)
+  const fileKey = debugFileKey({ filePath, worktreeId, workspaceRoot, source: noteSource })
   const runToCursorTitle = t('auto.components.editor.debug.runToCursorTitle', 'Run to Cursor')
   const resumeProgramTitle = t('auto.components.editor.debug.resumeProgramTitle', 'Resume Program')
 
@@ -398,6 +396,7 @@ export default function OpenIdeaCodeEditor({
         <EditorDebugBar
           filePath={filePath}
           relativePath={relativePath}
+          source={noteSource}
           worktreeId={worktreeId}
           language={language}
           onOpenOutline={() => {

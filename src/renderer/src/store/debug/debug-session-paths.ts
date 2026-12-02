@@ -65,6 +65,13 @@ export function resolveWorkspaceRoot(
   filePath?: string | null,
   relativePath?: string | null
 ): string | null {
+  if (filePath && relativePath) {
+    const normFile = filePath.replace(/\\/g, '/')
+    const normRel = relativePath.replace(/\\/g, '/').replace(/^\/+/, '')
+    if (normRel && normFile.endsWith(`/${normRel}`)) {
+      return filePath.slice(0, filePath.length - relativePath.length - 1) || null
+    }
+  }
   if (worktreeId) {
     const state = useAppStore.getState()
     const parsed = parseWorkspaceKey(worktreeId)
@@ -77,13 +84,6 @@ export function resolveWorkspaceRoot(
     const wt = findWorktreeById(state, worktreeId)
     if (wt?.path) {
       return wt.path
-    }
-  }
-  if (filePath && relativePath) {
-    const normFile = filePath.replace(/\\/g, '/')
-    const normRel = relativePath.replace(/\\/g, '/').replace(/^\/+/, '')
-    if (normRel && normFile.endsWith(`/${normRel}`)) {
-      return filePath.slice(0, filePath.length - relativePath.length - 1) || null
     }
   }
   return null

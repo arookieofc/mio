@@ -1,4 +1,6 @@
+import { isSessionFile } from './debug-file-owner'
 import { invokeNative, isTauriNativeHost } from '@/web/tauri-native-host'
+import { invokeDebug, hasDebugTransport } from './debug-runtime-connection'
 import type { DebugGet, DebugSet } from './debug-session-lifecycle'
 import { savePersistedBreakpoints } from './debug-session-paths'
 import type {
@@ -76,12 +78,12 @@ export async function pushFunctionBreakpoints(
   set: DebugSet,
   muted = false
 ): Promise<void> {
-  if (!isTauriNativeHost()) {
+  if (!hasDebugTransport()) {
     return
   }
   const payload = muted ? list.map((bp) => ({ ...bp, enabled: false })) : list
   try {
-    await invokeNative<DebugBreakpointState[]>('poc_debug_set_function_breakpoints', {
+    await invokeDebug<DebugBreakpointState[]>('set_function_breakpoints', {
       breakpoints: payload
     })
   } catch (err) {
@@ -96,7 +98,8 @@ export async function syncStoredBreakpointsAndFilters(
     filePath: string,
     next: ReturnType<DebugGet>['breakpointsByFile'][string],
     setFn: DebugSet,
-    muted?: boolean
+    muted?: boolean,
+    key?: string
   ) => Promise<void>
 ): Promise<void> {
   const {
@@ -109,14 +112,14 @@ export async function syncStoredBreakpointsAndFilters(
   for (const [key, bps] of Object.entries(breakpointsByFile)) {
     const bpPath = breakpointPathsByKey[key]
     if (bpPath && bps.length > 0) {
-      await pushFileBps(bpPath, bps, set, breakpointsMuted)
+      await pushFileBps(bpPath, bps, set, breakpointsMuted, key)
     }
   }
   if (functionBreakpoints.length > 0) {
     await pushFunctionBreakpoints(functionBreakpoints, set, breakpointsMuted)
   }
   if (Object.keys(exceptionFilterChoices).length > 0) {
-    await invokeNative('poc_debug_set_exception_breakpoints', {
+    await invokeDebug('set_exception_breakpoints', {
       choices: exceptionFilterChoices
     }).catch(() => {})
   }
@@ -166,7 +169,7 @@ export function createDebugManagementActions(
     },
 
     removeAllBreakpoints: async () => {
-      const paths = Object.values(get().breakpointPathsByKey)
+      const paths = Object.entries(get().breakpointPathsByKey)
       savePersistedBreakpoints({}, {})
       savePersistedFunctionBreakpoints([])
       set({
@@ -175,15 +178,16 @@ export function createDebugManagementActions(
         breakpointStatesByFile: {},
         functionBreakpoints: []
       })
-      if (!isTauriNativeHost()) {
+      if (!hasDebugTransport()) {
         return
       }
-      for (const bpPath of paths) {
-        await invokeNative('poc_debug_set_breakpoints', { path: bpPath, breakpoints: [] }).catch(
-          () => {}
-        )
+      for (const [key, bpPath] of paths) {
+        if (!isSessionFile(bpPath, key)) {
+          continue
+        }
+        await invokeDebug('set_breakpoints', { path: bpPath, breakpoints: [] }).catch(() => {})
       }
-      await invokeNative('poc_debug_set_function_breakpoints', { breakpoints: [] }).catch(() => {})
+      await invokeDebug('set_function_breakpoints', { breakpoints: [] }).catch(() => {})
     },
 
     refreshAdapterStatuses: async (cwd) => {

@@ -72,6 +72,7 @@ export function CodeIntelligenceOverlays({
         <DebugBreakpointPopover
           key={`${activeBpPopover.filePath}:${activeBpPopover.line}`}
           filePath={activeBpPopover.filePath}
+          fileKey={activeBpPopover.fileKey}
           line={activeBpPopover.line}
           x={activeBpPopover.x}
           y={activeBpPopover.y}

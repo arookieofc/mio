@@ -24,8 +24,8 @@ export function createCodeMirrorDebugExtensions(params: {
   return [
     createDebugGutterExtension(params.filePath, params.fileKey, params.onOpenBreakpointPopover),
     createDebugInlineValuesExtension(params.fileKey, params.onInspectValue),
-    createDebugValueHoverExtension(params.onInspectValue),
-    createDebugQuickEvaluateExtension(params.onInspectValue),
+    createDebugValueHoverExtension(params.filePath, params.fileKey, params.onInspectValue),
+    createDebugQuickEvaluateExtension(params.filePath, params.fileKey, params.onInspectValue),
     createDebugRunToCursorExtension(params.filePath, params.fileKey, {
       runToCursor: params.runToCursor,
       resume: params.resume
@@ -145,7 +145,7 @@ export function createSaveAndDebugKeymap(getContext: () => SaveAndDebugContext):
         }
         const ctx = getContext()
         const line1Based = view.state.doc.lineAt(view.state.selection.main.head).number
-        void dbg.runToCursor(ctx.filePath, line1Based, false)
+        void dbg.runToCursor(ctx.filePath, line1Based, false, ctx.fileKey)
         return true
       }
     }

@@ -1,10 +1,9 @@
+import { navigateToDebugSource } from '@/store/debug/debug-file-owner'
 import { useState } from 'react'
 import { Button } from '../../ui/button'
 import { useTranslate } from '@/i18n/use-translate'
 import { isImeOwnedKeyboardEvent } from '@/lib/text-input/ime/ime-composition-keyboard-event'
 import {
-  navigateToSourceLocation,
-  normalizeDebugPathKey,
   useDebugSessionStore,
   type DebugBreakpoint,
   type DebugFunctionBreakpoint
@@ -12,17 +11,19 @@ import {
 
 export function LineBreakpointDetailEditor({
   filePath,
+  fileKey,
   bp,
   onCloseDialog
 }: {
   filePath: string
+  fileKey: string
   bp: DebugBreakpoint
   onCloseDialog: () => void
 }): React.JSX.Element {
   const t = useTranslate()
   const status = useDebugSessionStore((s) => s.status)
   const bpState = useDebugSessionStore((s) =>
-    s.breakpointStatesByFile[normalizeDebugPathKey(filePath)]?.find((st) => st.line === bp.line)
+    s.breakpointStatesByFile[fileKey]?.find((st) => st.line === bp.line)
   )
   const updateBreakpoint = useDebugSessionStore((s) => s.updateBreakpoint)
   const removeBreakpoint = useDebugSessionStore((s) => s.removeBreakpoint)
@@ -35,11 +36,16 @@ export function LineBreakpointDetailEditor({
   const isActive = status === 'starting' || status === 'running' || status === 'stopped'
 
   const commit = (): void => {
-    void updateBreakpoint(filePath, bp.line, {
-      condition: condition.trim() || null,
-      hitCondition: hitCondition.trim() || null,
-      logMessage: logMessage.trim() || null
-    })
+    void updateBreakpoint(
+      filePath,
+      bp.line,
+      {
+        condition: condition.trim() || null,
+        hitCondition: hitCondition.trim() || null,
+        logMessage: logMessage.trim() || null
+      },
+      fileKey
+    )
   }
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>): void => {
@@ -66,7 +72,7 @@ export function LineBreakpointDetailEditor({
             size="xs"
             variant="outline"
             onClick={() => {
-              navigateToSourceLocation(filePath, bp.line, 1)
+              navigateToDebugSource(filePath, bp.line, 1, fileKey)
               onCloseDialog()
             }}
           >
@@ -76,7 +82,7 @@ export function LineBreakpointDetailEditor({
             type="button"
             size="xs"
             variant="ghost"
-            onClick={() => void removeBreakpoint(filePath, bp.line)}
+            onClick={() => void removeBreakpoint(filePath, bp.line, fileKey)}
           >
             {t('auto.components.editor.debug.removeAction', 'Remove')}
           </Button>
@@ -102,7 +108,9 @@ export function LineBreakpointDetailEditor({
         <input
           type="checkbox"
           checked={bp.enabled}
-          onChange={(e) => void updateBreakpoint(filePath, bp.line, { enabled: e.target.checked })}
+          onChange={(e) =>
+            void updateBreakpoint(filePath, bp.line, { enabled: e.target.checked }, fileKey)
+          }
           className="size-3.5"
         />
         <span>{t('auto.components.editor.debug.breakpointEnabledLabel', 'Enabled')}</span>

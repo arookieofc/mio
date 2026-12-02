@@ -1,4 +1,7 @@
-import { useEffect, useState } from 'react'
+import type { OpenIdeaEditorContext } from '@/lib/editor/file-operations/editor-language-host'
+import { debugFileKey } from '@/store/debug/debug-file-owner'
+import { useDebugLaunchPresets } from './use-debug-launch-presets'
+import { useMemo, useState } from 'react'
 import { Ban, Bug, ChevronDown, ChevronUp, CircleDot, Play, Plug } from 'lucide-react'
 import { Button } from '../../ui/button'
 import { EditorLspStatusControls } from '../code-intelligence/EditorLspStatusControls'
@@ -12,7 +15,6 @@ import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
 import {
   inferAdapterForFile,
-  normalizeDebugPathKey,
   resolveWorkspaceRootForFile,
   useDebugSessionStore,
   type DebugAdapterId
@@ -34,6 +36,7 @@ const MANUAL_OPTION_VALUE = '__manual__'
 export function EditorDebugBar({
   filePath,
   relativePath,
+  source,
   worktreeId,
   language = '',
   onOpenOutline,
@@ -41,6 +44,7 @@ export function EditorDebugBar({
 }: {
   filePath: string
   relativePath: string
+  source?: OpenIdeaEditorContext['source']
   worktreeId?: string
   language?: string
   onOpenOutline?: () => void
@@ -72,12 +76,11 @@ export function EditorDebugBar({
   const capabilities = useDebugSessionStore((s) => s.capabilities)
   const smartStep = useDebugSessionStore((s) => s.smartStep)
   const breakpointsMuted = useDebugSessionStore((s) => s.breakpointsMuted)
-  const discoveredConfigs = useDebugSessionStore((s) => s.discoveredConfigs)
   const lastError = useDebugSessionStore((s) => s.lastError)
   const panelOpen = useDebugSessionStore((s) => s.panelOpen)
-  const bpCount = useDebugSessionStore(
-    (s) => s.breakpointsByFile[normalizeDebugPathKey(filePath)]?.length ?? 0
-  )
+  const workspaceRoot = resolveWorkspaceRootForFile(filePath, relativePath, worktreeId)
+  const fileKey = debugFileKey({ worktreeId, workspaceRoot, filePath, source })
+  const bpCount = useDebugSessionStore((s) => s.breakpointsByFile[fileKey]?.length ?? 0)
 
   const setPanelOpen = useDebugSessionStore((s) => s.setPanelOpen)
   const setBreakpointsMuted = useDebugSessionStore((s) => s.setBreakpointsMuted)
@@ -92,14 +95,11 @@ export function EditorDebugBar({
   const startSmartStepInto = useDebugSessionStore((s) => s.startSmartStepInto)
   const chooseSmartStepTarget = useDebugSessionStore((s) => s.chooseSmartStepTarget)
   const cancelSmartStep = useDebugSessionStore((s) => s.cancelSmartStep)
-  const refreshDiscoveredConfigs = useDebugSessionStore((s) => s.refreshDiscoveredConfigs)
-
-  const workspaceRoot = resolveWorkspaceRootForFile(filePath, relativePath, worktreeId)
-
-  useEffect(() => {
-    void refreshDiscoveredConfigs(workspaceRoot, filePath)
-  }, [filePath, refreshDiscoveredConfigs, workspaceRoot])
-
+  const context = useMemo(
+    () => ({ worktreeId, workspaceRoot, filePath, source }),
+    [worktreeId, workspaceRoot, filePath, source]
+  )
+  const discoveredConfigs = useDebugLaunchPresets(context)
   const isActive = status === 'starting' || status === 'running' || status === 'stopped'
   const isStopped = status === 'stopped'
   const sessionsList = Object.values(sessionsById)
@@ -116,16 +116,19 @@ export function EditorDebugBar({
         .trim()
         .split(/\s+/)
         .filter((part) => part.length > 0)
-      void startSession({
-        name: matchedPreset.name,
-        adapter: matchedPreset.adapter,
-        request: matchedPreset.request,
-        program: matchedPreset.program,
-        args: parsedExtraArgs.length > 0 ? parsedExtraArgs : matchedPreset.args,
-        cwd: cwdOverride.trim() || matchedPreset.cwd || workspaceRoot || undefined,
-        env: matchedPreset.env,
-        extraJson: extraJson.trim() || matchedPreset.extraJson
-      })
+      void startSession(
+        {
+          name: matchedPreset.name,
+          adapter: matchedPreset.adapter,
+          request: matchedPreset.request,
+          program: matchedPreset.program,
+          args: parsedExtraArgs.length > 0 ? parsedExtraArgs : matchedPreset.args,
+          cwd: cwdOverride.trim() || matchedPreset.cwd || workspaceRoot || undefined,
+          env: matchedPreset.env,
+          extraJson: extraJson.trim() || matchedPreset.extraJson
+        },
+        context
+      )
       return
     }
     const parentDir = filePath.replace(/[\\/][^\\/]+$/, '')
@@ -133,16 +136,19 @@ export function EditorDebugBar({
       .trim()
       .split(/\s+/)
       .filter((part) => part.length > 0)
-    void startSession({
-      name: relativePath || filePath,
-      adapter: activeAdapter,
-      request: requestMode,
-      program: requestMode === 'launch' ? filePath : undefined,
-      args: parsedArgs,
-      cwd: cwdOverride.trim() || workspaceRoot || parentDir || undefined,
-      env: {},
-      extraJson: extraJson.trim() || undefined
-    })
+    void startSession(
+      {
+        name: relativePath || filePath,
+        adapter: activeAdapter,
+        request: requestMode,
+        program: requestMode === 'launch' ? filePath : undefined,
+        args: parsedArgs,
+        cwd: cwdOverride.trim() || workspaceRoot || parentDir || undefined,
+        env: {},
+        extraJson: extraJson.trim() || undefined
+      },
+      context
+    )
   }
 
   // Step-in targets are debugger-provided (a handful), not an unbounded host list.
@@ -343,6 +349,7 @@ export function EditorDebugBar({
         open={attachOpen}
         onOpenChange={setAttachOpen}
         workspaceRoot={workspaceRoot}
+        context={context}
       />
       <DebugBreakpointsDialog open={breakpointsOpen} onOpenChange={setBreakpointsOpen} />
     </div>

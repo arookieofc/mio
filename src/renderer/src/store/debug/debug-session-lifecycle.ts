@@ -1,14 +1,15 @@
-import { invokeNative, isTauriNativeHost } from '@/web/tauri-native-host'
+import { invokeDebug, hasDebugTransport } from './debug-runtime-connection'
+import { isSessionFile, navigateToDebugSource, sessionFileKey } from './debug-file-owner'
+import type { OpenIdeaEditorContext } from '@/lib/editor/file-operations/editor-language-host'
 import type { DebugEventBridgeHandlers } from './debug-event-bridge'
 import type { DebugManagementState } from './debug-session-management'
-import { navigateToSourceLocation, normalizeDebugPathKey } from './debug-session-paths'
+import { normalizeDebugPathKey } from './debug-session-paths'
 import {
   createConsoleEntry,
   type DebugBreakpoint,
   type DebugBreakpointState,
   type DebugCapabilities,
   type DebugConsoleEntry,
-  type DebugDiscoveredLaunchConfig,
   type DebugEvalContext,
   type DebugLaunchConfig,
   type DebugScope,
@@ -41,7 +42,6 @@ type DebugCoreSessionState = {
   exceptionFilters: DebugSessionExceptionFilters[]
   exceptionFilterChoices: Record<string, boolean>
   watches: DebugWatchEntry[]
-  discoveredConfigs: DebugDiscoveredLaunchConfig[]
   supportsProgramInput: boolean
   stoppedLocation: { fileKey: string; filePath: string; line: number } | null
   smartStep: DebugSmartStepState | null
@@ -50,15 +50,16 @@ type DebugCoreSessionState = {
   panelOpen: boolean
   setPanelOpen: (open: boolean) => void
   setBreakpointsMuted: (muted: boolean) => Promise<void>
-  toggleBreakpoint: (filePath: string, line1Based: number) => Promise<void>
+  toggleBreakpoint: (filePath: string, line1Based: number, key?: string) => Promise<void>
   updateBreakpoint: (
     filePath: string,
     line1Based: number,
-    patch: Partial<Omit<DebugBreakpoint, 'line'>>
+    patch: Partial<Omit<DebugBreakpoint, 'line'>>,
+    key?: string
   ) => Promise<void>
-  removeBreakpoint: (filePath: string, line1Based: number) => Promise<void>
-  remapFileBreakpoints: (filePath: string, next: DebugBreakpoint[]) => void
-  startSession: (config: DebugLaunchConfig) => Promise<void>
+  removeBreakpoint: (filePath: string, line1Based: number, key?: string) => Promise<void>
+  remapFileBreakpoints: (filePath: string, next: DebugBreakpoint[], key?: string) => void
+  startSession: (config: DebugLaunchConfig, context?: OpenIdeaEditorContext) => Promise<void>
   stopSession: () => Promise<void>
   selectSession: (sessionId: number) => Promise<void>
   selectThread: (threadId: number) => Promise<void>
@@ -67,7 +68,12 @@ type DebugCoreSessionState = {
   stepOver: () => Promise<void>
   stepInto: () => Promise<void>
   stepOut: () => Promise<void>
-  runToCursor: (filePath: string, line1Based: number, force?: boolean) => Promise<void>
+  runToCursor: (
+    filePath: string,
+    line1Based: number,
+    force?: boolean,
+    key?: string
+  ) => Promise<void>
   startSmartStepInto: (
     lineContext?: { fileKey: string; line: number; text: string } | null
   ) => Promise<void>
@@ -89,10 +95,6 @@ type DebugCoreSessionState = {
   addWatch: (expression: string) => Promise<void>
   removeWatch: (id: string) => void
   refreshWatches: () => Promise<void>
-  refreshDiscoveredConfigs: (
-    workspaceRoot?: string | null,
-    activeFile?: string | null
-  ) => Promise<void>
   clearConsole: () => void
 }
 
@@ -103,19 +105,32 @@ export type DebugSet = (
 ) => void
 export type DebugGet = () => DebugSessionState
 
+export function captureDebugFrame(get: DebugGet): () => boolean {
+  const { activeSessionId, activeFrameId, frames, status } = get()
+  return () => {
+    const state = get()
+    return (
+      state.activeSessionId === activeSessionId &&
+      state.activeFrameId === activeFrameId &&
+      state.frames === frames &&
+      state.status === status
+    )
+  }
+}
+
 export async function pushFileBreakpoints(
   filePath: string,
   next: DebugBreakpoint[],
   set: DebugSet,
-  muted = false
+  muted = false,
+  key = normalizeDebugPathKey(filePath)
 ): Promise<void> {
-  if (!isTauriNativeHost()) {
+  if (!hasDebugTransport() || !isSessionFile(filePath, key)) {
     return
   }
-  const key = normalizeDebugPathKey(filePath)
   const payload = muted ? next.map((bp) => ({ ...bp, enabled: false })) : next
   try {
-    const states = await invokeNative<DebugBreakpointState[]>('poc_debug_set_breakpoints', {
+    const states = await invokeDebug<DebugBreakpointState[]>('set_breakpoints', {
       path: filePath,
       breakpoints: payload
     })
@@ -165,7 +180,7 @@ export function createDebugSessionEventHandlers(
       set((s) => ({
         breakpointStatesByFile: {
           ...s.breakpointStatesByFile,
-          [normalizeDebugPathKey(path)]: states
+          [sessionFileKey(path)]: states
         }
       })),
     onContinued: (sid) =>
@@ -241,18 +256,20 @@ export function createDebugSessionEventHandlers(
           activeThreadId: threadId,
           activeFrameId: top?.id ?? null,
           frames,
+          scopes: [],
+          variablesByRef: {},
           capabilities: capabilities ?? s.capabilities,
           exceptionFilters,
           supportsProgramInput: Boolean(sessionsById[sessionId]?.supportsProgramInput),
           smartStep: null,
           stoppedLocation: top?.path
-            ? { fileKey: normalizeDebugPathKey(top.path), filePath: top.path, line: top.line }
+            ? { fileKey: sessionFileKey(top.path), filePath: top.path, line: top.line }
             : null
         }
       })
       if (top) {
         if (top.path) {
-          navigateToSourceLocation(top.path, top.line, top.column)
+          navigateToDebugSource(top.path, top.line, top.column)
         }
         await get().selectFrame(top.id, false)
       }

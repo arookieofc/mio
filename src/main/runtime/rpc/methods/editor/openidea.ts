@@ -1,5 +1,6 @@
 import { realpath } from 'node:fs/promises'
-import { relative, isAbsolute, sep } from 'node:path'
+import { canonicalProjectPath } from '../../../../editor/openidea/openidea-project-path'
+import { OPENIDEA_DEBUG_METHODS } from './openidea-debug'
 import { OpenIdeaDocumentParams } from '../../../../../shared/rpc-contract/editor/openidea-document'
 import { rpcCallerOperationKey } from '../../callers/rpc-caller-identity'
 import type { RpcContext } from '../../core'
@@ -26,20 +27,22 @@ async function resolveEditorFile(
   if (closing) {
     return { binary, root: await realpath(target.worktree.path), file: target.path }
   }
-  const [root, file] = await Promise.all([realpath(target.worktree.path), realpath(target.path)])
-  const within = relative(root, file)
-  if (!within || within === '..' || within.startsWith(`..${sep}`) || isAbsolute(within)) {
-    throw new Error('File is outside the IDE project')
-  }
+  const root = await realpath(target.worktree.path)
+  const file = await canonicalProjectPath(root, target.path)
   return { binary, root, file }
 }
 
 export const OPENIDEA_METHODS = [
+  ...OPENIDEA_DEBUG_METHODS,
   defineMethod({
     name: 'editor.openIdeaStatus',
     permission: 'workspace',
     params: null,
-    handler: () => ({ configured: Boolean(configuredOpenIdeaServer()), documentProtocol: 1 })
+    handler: () => ({
+      configured: Boolean(configuredOpenIdeaServer()),
+      documentProtocol: 1,
+      debugProtocol: 1
+    })
   }),
   defineMethod({
     name: 'editor.complete',

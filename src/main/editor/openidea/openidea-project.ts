@@ -44,12 +44,7 @@ function closeProjects(): void {
   registeredShutdown = false
 }
 
-async function withProject<T>(
-  binary: string,
-  root: string,
-  owner: string,
-  run: (project: Project, server: Awaited<Project['server']>) => Promise<T>
-): Promise<T> {
+export async function acquireOpenIdeaProject(binary: string, root: string, owner: string) {
   const key = JSON.stringify([root, owner])
   let project = projects.get(key)
   if (!project) {
@@ -67,22 +62,48 @@ async function withProject<T>(
   }
   clearTimeout(project.idle)
   project.users++
-  try {
-    return await run(project, await project.server)
-  } finally {
-    const server = await project.server.catch(() => null)
-    project.users--
-    if (!server || server.closed) {
-      if (projects.get(key) === project) {
-        projects.delete(key)
-      }
-    } else if (project.users === 0 && projects.get(key) === project) {
-      project.idle = setTimeout(() => {
+  const retained = project
+  const server = await retained.server.catch((error: unknown) => {
+    retained.users--
+    if (projects.get(key) === retained) {
+      projects.delete(key)
+    }
+    throw error
+  })
+  let released = false
+  const release = () => {
+    if (released) {
+      return
+    }
+    released = true
+    retained.users--
+    if (projects.get(key) !== retained) {
+      return
+    }
+    if (server.closed) {
+      projects.delete(key)
+    } else if (retained.users === 0) {
+      retained.idle = setTimeout(() => {
         projects.delete(key)
         server.close()
       }, 120_000)
-      project.idle.unref()
+      retained.idle.unref()
     }
+  }
+  return { project: retained, server, release }
+}
+
+async function withProject<T>(
+  binary: string,
+  root: string,
+  owner: string,
+  run: (project: Project, server: Awaited<Project['server']>) => Promise<T>
+): Promise<T> {
+  const held = await acquireOpenIdeaProject(binary, root, owner)
+  try {
+    return await run(held.project, held.server)
+  } finally {
+    held.release()
   }
 }
 

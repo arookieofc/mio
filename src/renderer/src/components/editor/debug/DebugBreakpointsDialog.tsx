@@ -200,9 +200,14 @@ export function DebugBreakpointsDialog({
                           checked={row.bp.enabled}
                           onChange={(e) => {
                             e.stopPropagation()
-                            void updateBreakpoint(row.filePath, row.bp.line, {
-                              enabled: e.target.checked
-                            })
+                            void updateBreakpoint(
+                              row.filePath,
+                              row.bp.line,
+                              {
+                                enabled: e.target.checked
+                              },
+                              row.fileKey
+                            )
                           }}
                           className="size-3 shrink-0"
                         />
@@ -303,6 +308,7 @@ export function DebugBreakpointsDialog({
               <LineBreakpointDetailEditor
                 key={`${selectedLine.fileKey}:${selectedLine.bp.line}`}
                 filePath={selectedLine.filePath}
+                fileKey={selectedLine.fileKey}
                 bp={selectedLine.bp}
                 onCloseDialog={() => onOpenChange(false)}
               />

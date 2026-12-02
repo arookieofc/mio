@@ -54,6 +54,7 @@ export function startOpenIdeaServer(binary: string) {
 
   return {
     close,
+    onClose: rpc.onDispose,
     onEvent<T>(listener: (message: { window: string | null; event: T }) => void) {
       return rpc.onNotification('event', listener)
     },

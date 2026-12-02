@@ -1,5 +1,8 @@
 import assert from 'node:assert/strict'
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
+import { OpenIdeaDebugChannel } from '../../../../src/main/editor/openidea/openidea-debug-channel'
+import { acquireOpenIdeaProject } from '../../../../src/main/editor/openidea/openidea-project'
+import type { OpenIdeaDebugFrame } from '../../../../src/shared/rpc-contract/editor/openidea-debug'
 import { OpenIdeaDocuments } from '../../../../src/main/editor/openidea/openidea-documents'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -85,66 +88,116 @@ async function verify(): Promise<void> {
     )
     assert.equal(await readFile(source, 'utf8'), original)
 
-    type DebugEvent = { type: string; session: number; event?: { kind: string; threadId: number } }
-    const stopped = Promise.withResolvers<DebugEvent>()
-    const exited = Promise.withResolvers<void>()
-    const subscription = server.onEvent<DebugEvent>(({ event }) => {
-      if (event.type !== 'debug') {
-        return
-      }
-      if (event.event?.kind === 'stopped') {
-        stopped.resolve(event)
-      }
-      if (event.event?.kind === 'terminated') {
-        exited.resolve()
-      }
-    })
-    await server.invoke('debug_set_breakpoints', {
-      path: program,
-      breakpoints: [{ line: 2, enabled: true }]
-    })
-    const session = await server.invoke<number>('debug_start', {
-      config: {
-        name: 'Orca smoke',
-        adapter: 'debugpy',
-        request: 'launch',
-        program,
-        args: [],
-        cwd: root,
-        env: {},
-        extraJson: JSON.stringify({ python, console: 'internalConsole' })
-      }
-    })
-    const signal = AbortSignal.timeout(30_000)
-    const deadline = new Promise<never>((_, reject) =>
-      signal.addEventListener('abort', () => reject(new Error('Timed out waiting for debugpy')), {
-        once: true
-      })
-    )
-    const paused = await Promise.race([stopped.promise, deadline])
-    assert.equal(paused.session, session)
-    const threadId = paused.event?.threadId
-    const frames = await server.invoke<{ id: number; line: number }[]>('debug_stack_trace', {
-      session,
-      threadId
-    })
-    assert.equal(frames[0].line, 2)
-    const variable = await server.invoke<{ value: string }>('debug_evaluate_in', {
-      session,
-      frameId: frames[0].id,
-      expression: 'value',
-      context: 'watch'
-    })
-    assert.equal(variable.value, '42')
-    await server.invoke('debug_resume', { session, threadId })
-    await Promise.race([exited.promise, deadline])
-    subscription.dispose()
+    await verifyDebugChannel(binary, root, program, python)
     console.log(
-      'OpenIDEA verified TypeScript draft completion and Python breakpoint, evaluation and resume.'
+      'Verified split-view draft completion, debug ownership, event replay, stepping and evaluation.'
     )
   } finally {
     server.close()
     await rm(root, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 })
+  }
+}
+
+async function verifyDebugChannel(binary: string, root: string, program: string, python: string) {
+  const owner = { root, worktreeId: 'smoke-workspace', caller: 'smoke-device' }
+  const held = await acquireOpenIdeaProject(binary, root, owner.caller)
+  try {
+    const channel = await OpenIdeaDebugChannel.open(binary, owner)
+    try {
+      const stopped = Promise.withResolvers<number>()
+      const stepped = Promise.withResolvers<void>()
+      const exited = Promise.withResolvers<void>()
+      let stopSequence = 0
+      const observe = (frame: OpenIdeaDebugFrame) => {
+        if (frame.kind !== 'event') {
+          return
+        }
+        const event = frame.payload.event
+        if (event.kind === 'stopped') {
+          if (stopSequence === 0) {
+            stopSequence = frame.sequence
+            stopped.resolve(event.threadId)
+          } else if (frame.sequence > stopSequence) {
+            stepped.resolve()
+          }
+        } else if (event.kind === 'terminated') {
+          exited.resolve()
+        }
+      }
+      const detach = channel.subscribe(observe, 0)
+      await channel.run({
+        command: 'set_breakpoints',
+        path: program,
+        breakpoints: [{ line: 2, enabled: true }]
+      })
+      const session = await channel.run({
+        command: 'start',
+        config: {
+          name: 'Orca smoke',
+          adapter: 'debugpy',
+          request: 'launch',
+          program,
+          args: [],
+          cwd: root,
+          env: {},
+          extraJson: JSON.stringify({ python, console: 'internalConsole' })
+        }
+      })
+      assert.ok(typeof session === 'number')
+      const signal = AbortSignal.timeout(30_000)
+      const deadline = new Promise<never>((_, reject) =>
+        signal.addEventListener('abort', () => reject(new Error('Timed out waiting for debugpy')), {
+          once: true
+        })
+      )
+      const threadId = await Promise.race([stopped.promise, deadline])
+      detach()
+      assert.throws(() =>
+        OpenIdeaDebugChannel.find(channel.handle, { ...owner, caller: 'another-device' })
+      )
+      assert.throws(() =>
+        OpenIdeaDebugChannel.find(channel.handle, { ...owner, worktreeId: 'another-workspace' })
+      )
+      await assert.rejects(channel.run({ command: 'resume', session, threadId }), /disconnected/)
+      const resumed = OpenIdeaDebugChannel.find(channel.handle, owner)
+      const replay: number[] = []
+      resumed.subscribe((frame) => {
+        if (frame.kind === 'event') {
+          replay.push(frame.sequence)
+          observe(frame)
+        }
+      }, stopSequence - 1)
+      assert.equal(replay[0], stopSequence)
+      async function verifyStop(line: number, value: string) {
+        const frames = await resumed.run({
+          command: 'stack_trace',
+          session: Number(session),
+          threadId
+        })
+        assert.ok(Array.isArray(frames) && frames[0]?.line === line)
+        const result = await resumed.run({
+          command: 'evaluate_in',
+          session: Number(session),
+          frameId: frames[0].id,
+          expression: 'value',
+          context: 'watch'
+        })
+        assert.ok(
+          result && typeof result === 'object' && 'value' in result && result.value === value
+        )
+      }
+      await verifyStop(2, '40')
+      await resumed.run({ command: 'step_over', session, threadId })
+      await Promise.race([stepped.promise, deadline])
+      await verifyStop(3, '42')
+      await resumed.run({ command: 'resume', session, threadId })
+      await Promise.race([exited.promise, deadline])
+    } finally {
+      await channel.close()
+    }
+  } finally {
+    held.server.close()
+    held.release()
   }
 }
 

@@ -116,7 +116,7 @@ export function createDebugRunToCursorExtension(
           if (atStoppedLine) {
             void dbg.resume()
           } else {
-            void dbg.runToCursor(filePath, line1Based, ev.altKey)
+            void dbg.runToCursor(filePath, line1Based, ev.altKey, fileKey)
           }
         })
         btn.addEventListener('mouseleave', (ev) => {

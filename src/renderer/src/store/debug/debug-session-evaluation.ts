@@ -1,12 +1,12 @@
-import { invokeNative, isTauriNativeHost } from '@/web/tauri-native-host'
-import type { DebugGet, DebugSessionState, DebugSet } from './debug-session-lifecycle'
-import { savePersistedWatches } from './debug-session-paths'
+import { invokeDebug, hasDebugTransport } from './debug-runtime-connection'
 import {
-  createConsoleEntry,
-  type DebugDiscoveredLaunchConfig,
-  type DebugVariable,
-  type DebugWatchEntry
-} from './debug-session-types'
+  captureDebugFrame,
+  type DebugGet,
+  type DebugSessionState,
+  type DebugSet
+} from './debug-session-lifecycle'
+import { savePersistedWatches } from './debug-session-paths'
+import { createConsoleEntry, type DebugVariable, type DebugWatchEntry } from './debug-session-types'
 
 export type DebugEvaluationActions = Pick<
   DebugSessionState,
@@ -17,7 +17,6 @@ export type DebugEvaluationActions = Pick<
   | 'addWatch'
   | 'removeWatch'
   | 'refreshWatches'
-  | 'refreshDiscoveredConfigs'
 >
 
 export function createDebugEvaluationActions(set: DebugSet, get: DebugGet): DebugEvaluationActions {
@@ -27,7 +26,7 @@ export function createDebugEvaluationActions(set: DebugSet, get: DebugGet): Debu
       if (activeSessionId === null) {
         throw new Error('No active debug session.')
       }
-      return invokeNative<DebugVariable>('poc_debug_evaluate_in', {
+      return invokeDebug<DebugVariable>('evaluate_in', {
         session: activeSessionId,
         frameId: activeFrameId,
         expression,
@@ -80,13 +79,13 @@ export function createDebugEvaluationActions(set: DebugSet, get: DebugGet): Debu
 
     sendProgramInput: async (text) => {
       const sid = get().activeSessionId
-      if (sid === null || !isTauriNativeHost()) {
+      if (sid === null || !hasDebugTransport()) {
         return
       }
       set((s) => ({
         consoleLines: [...s.consoleLines, createConsoleEntry('input', text)]
       }))
-      await invokeNative('poc_debug_send_input', { session: sid, text }).catch((err) =>
+      await invokeDebug('send_input', { session: sid, text }).catch((err) =>
         set({ lastError: err instanceof Error ? err.message : String(err) })
       )
     },
@@ -97,8 +96,8 @@ export function createDebugEvaluationActions(set: DebugSet, get: DebugGet): Debu
         [filterId]: !(get().exceptionFilterChoices[filterId] ?? false)
       }
       set({ exceptionFilterChoices: next })
-      if (isTauriNativeHost()) {
-        await invokeNative('poc_debug_set_exception_breakpoints', { choices: next }).catch((err) =>
+      if (hasDebugTransport()) {
+        await invokeDebug('set_exception_breakpoints', { choices: next }).catch((err) =>
           set({ lastError: err instanceof Error ? err.message : String(err) })
         )
       }
@@ -127,6 +126,7 @@ export function createDebugEvaluationActions(set: DebugSet, get: DebugGet): Debu
       if (activeSessionId === null || status !== 'stopped' || watches.length === 0) {
         return
       }
+      const current = captureDebugFrame(get)
       const updated = await Promise.all(
         watches.map(async (w) => {
           try {
@@ -147,24 +147,8 @@ export function createDebugEvaluationActions(set: DebugSet, get: DebugGet): Debu
           }
         })
       )
-      set({ watches: updated })
-    },
-
-    refreshDiscoveredConfigs: async (workspaceRoot, activeFile) => {
-      if (!isTauriNativeHost()) {
-        return
-      }
-      try {
-        const discoveredConfigs = await invokeNative<DebugDiscoveredLaunchConfig[]>(
-          'poc_debug_discover_launch_configs',
-          {
-            workspaceRoot: workspaceRoot ?? null,
-            activeFile: activeFile ?? null
-          }
-        )
-        set({ discoveredConfigs })
-      } catch {
-        // Non-fatal: manual launch config stays available.
+      if (current() && get().watches === watches) {
+        set({ watches: updated })
       }
     }
   }

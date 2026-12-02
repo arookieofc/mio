@@ -1,4 +1,5 @@
-import { invokeNative, listenNative } from '@/web/tauri-native-host'
+import { currentDebugConnection, invokeDebug } from './debug-runtime-connection'
+import { listenNative } from '@/web/tauri-native-host'
 import {
   createConsoleEntry,
   type DebugBreakpointState,
@@ -31,17 +32,26 @@ export type DebugEventBridgeHandlers = {
   onError: (msg: string) => void
 }
 
-let listenerInstalled = false
-
-export function installDebugEventListener(ops: DebugEventBridgeHandlers): void {
-  if (listenerInstalled) {
-    return
-  }
-  listenerInstalled = true
-  listenNative<DebugEventPayload>('debug:event', (payload) => {
+let detachNative: (() => void) | undefined
+export function installDebugEventListener(ops: DebugEventBridgeHandlers, isCurrent: () => boolean) {
+  const revisions = new Map<number, number>()
+  const receive = (payload: DebugEventPayload) => {
+    if (!isCurrent()) {
+      return
+    }
     const sid = payload.session
     const ev = payload.event
 
+    if (
+      ev.kind === 'stopped' ||
+      ev.kind === 'continued' ||
+      ev.kind === 'terminated' ||
+      ev.kind === 'exited'
+    ) {
+      revisions.set(sid, (revisions.get(sid) ?? 0) + 1)
+    }
+    const revision = revisions.get(sid)
+    const stillCurrent = () => isCurrent() && revisions.get(sid) === revision
     if (ev.kind === 'started') {
       ops.onStarted(sid, ev.name, ev.adapter, ev.parent)
       return
@@ -62,8 +72,12 @@ export function installDebugEventListener(ops: DebugEventBridgeHandlers): void {
       return
     }
     if (ev.kind === 'breakpointsChanged') {
-      void invokeNative<DebugBreakpointState[]>('poc_debug_breakpoint_states', { path: ev.path })
-        .then((states) => ops.onBreakpointsChanged(ev.path, states))
+      void invokeDebug<DebugBreakpointState[]>('breakpoint_states', { path: ev.path })
+        .then((states) => {
+          if (stillCurrent()) {
+            ops.onBreakpointsChanged(ev.path, states)
+          }
+        })
         .catch(() => {})
       return
     }
@@ -77,8 +91,12 @@ export function installDebugEventListener(ops: DebugEventBridgeHandlers): void {
     }
     if (ev.kind === 'thread') {
       if (sid === ops.getActiveSessionId()) {
-        void invokeNative<DebugThreadInfo[]>('poc_debug_threads', { session: sid })
-          .then((threads) => ops.onThreadChanged(sid, threads))
+        void invokeDebug<DebugThreadInfo[]>('threads', { session: sid })
+          .then((threads) => {
+            if (stillCurrent()) {
+              ops.onThreadChanged(sid, threads)
+            }
+          })
           .catch(() => {})
       }
       return
@@ -87,18 +105,17 @@ export function installDebugEventListener(ops: DebugEventBridgeHandlers): void {
       void (async () => {
         try {
           const [threads, frames, capabilities, exceptionFilters] = await Promise.all([
-            invokeNative<DebugThreadInfo[]>('poc_debug_threads', { session: sid }).catch(() => []),
-            invokeNative<DebugStackFrame[]>('poc_debug_stack_trace', {
+            invokeDebug<DebugThreadInfo[]>('threads', { session: sid }).catch(() => []),
+            invokeDebug<DebugStackFrame[]>('stack_trace', {
               session: sid,
               threadId: ev.threadId
             }),
-            invokeNative<DebugCapabilities>('poc_debug_capabilities', { session: sid }).catch(
-              () => null
-            ),
-            invokeNative<DebugSessionExceptionFilters[]>('poc_debug_exception_filters').catch(
-              () => []
-            )
+            invokeDebug<DebugCapabilities>('capabilities', { session: sid }).catch(() => null),
+            invokeDebug<DebugSessionExceptionFilters[]>('exception_filters').catch(() => [])
           ])
+          if (!stillCurrent()) {
+            return
+          }
           await ops.onStopped({
             sessionId: sid,
             threadId: ev.threadId,
@@ -108,9 +125,18 @@ export function installDebugEventListener(ops: DebugEventBridgeHandlers): void {
             exceptionFilters
           })
         } catch (err) {
-          ops.onError(err instanceof Error ? err.message : String(err))
+          if (stillCurrent()) {
+            ops.onError(err instanceof Error ? err.message : String(err))
+          }
         }
       })()
     }
+  }
+  detachNative?.()
+  detachNative = listenNative<DebugEventPayload>('debug:event', (payload) => {
+    if (!currentDebugConnection()) {
+      receive(payload)
+    }
   })
+  return receive
 }

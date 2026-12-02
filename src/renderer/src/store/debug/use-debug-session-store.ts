@@ -1,4 +1,10 @@
+import { resolveEditorHost } from '@/lib/editor/file-operations/editor-language-host'
 import { create } from 'zustand'
+import {
+  currentDebugConnection,
+  connectDebugTransport,
+  invokeDebug
+} from './debug-runtime-connection'
 import { isTauriNativeHost, invokeNative } from '@/web/tauri-native-host'
 import { installDebugEventListener } from './debug-event-bridge'
 import { createDebugEvaluationActions } from './debug-session-evaluation'
@@ -28,26 +34,8 @@ import {
 } from './debug-session-paths'
 import {
   createConsoleEntry,
-  type DebugAdapterId,
-  type DebugAdapterStatus,
   type DebugBreakpoint,
-  type DebugBreakpointState,
-  type DebugCapabilities,
-  type DebugDiscoveredLaunchConfig,
-  type DebugEvalContext,
-  type DebugFunctionBreakpoint,
-  type DebugInlineStepRange,
-  type DebugLaunchConfig,
-  type DebugMissingAdapterOffer,
-  type DebugScope,
-  type DebugSessionExceptionFilters,
-  type DebugSessionInfo,
-  type DebugSessionStatus,
-  type DebugSmartStepState,
-  type DebugStackFrame,
-  type DebugThreadInfo,
-  type DebugVariable,
-  type DebugWatchEntry
+  type DebugSessionInfo
 } from './debug-session-types'
 
 export {
@@ -55,40 +43,45 @@ export {
   navigateToSourceLocation,
   normalizeDebugPathKey,
   resolveWorkspaceRoot,
-  resolveWorkspaceRootForFile,
-  type DebugAdapterId,
-  type DebugAdapterStatus,
-  type DebugBreakpoint,
-  type DebugBreakpointState,
-  type DebugCapabilities,
-  type DebugDiscoveredLaunchConfig,
-  type DebugEvalContext,
-  type DebugFunctionBreakpoint,
-  type DebugInlineStepRange,
-  type DebugLaunchConfig,
-  type DebugMissingAdapterOffer,
-  type DebugScope,
-  type DebugSessionExceptionFilters,
-  type DebugSessionInfo,
-  type DebugSessionStatus,
-  type DebugSmartStepState,
-  type DebugStackFrame,
-  type DebugThreadInfo,
-  type DebugVariable,
-  type DebugWatchEntry
+  resolveWorkspaceRootForFile
 }
+export type {
+  DebugAdapterId,
+  DebugAdapterStatus,
+  DebugBreakpoint,
+  DebugBreakpointState,
+  DebugCapabilities,
+  DebugDiscoveredLaunchConfig,
+  DebugEvalContext,
+  DebugFunctionBreakpoint,
+  DebugInlineStepRange,
+  DebugLaunchConfig,
+  DebugMissingAdapterOffer,
+  DebugScope,
+  DebugSessionExceptionFilters,
+  DebugSessionInfo,
+  DebugSessionStatus,
+  DebugSmartStepState,
+  DebugStackFrame,
+  DebugThreadInfo,
+  DebugVariable,
+  DebugWatchEntry
+} from './debug-session-types'
 
 const persistedBreakpoints = loadPersistedBreakpoints()
 const persistedWatches = loadPersistedWatches()
 const persistedFunctionBreakpoints = loadPersistedFunctionBreakpoints()
 
+let launchGeneration = 0
+let launchInFlight = false
+
 function persistFileBreakpoints(
   filePath: string,
   next: DebugBreakpoint[],
   get: DebugGet,
-  set: DebugSet
-): string {
-  const key = normalizeDebugPathKey(filePath)
+  set: DebugSet,
+  key: string
+): void {
   const nextByFile = { ...get().breakpointsByFile, [key]: next }
   const nextPaths = { ...get().breakpointPathsByKey, [key]: filePath }
   if (next.length === 0) {
@@ -97,7 +90,6 @@ function persistFileBreakpoints(
   }
   savePersistedBreakpoints(nextByFile, nextPaths)
   set({ breakpointsByFile: nextByFile, breakpointPathsByKey: nextPaths })
-  return filePath
 }
 
 export const useDebugSessionStore = create<DebugSessionState>((set, get) => ({
@@ -123,7 +115,6 @@ export const useDebugSessionStore = create<DebugSessionState>((set, get) => ({
   exceptionFilters: [],
   exceptionFilterChoices: {},
   watches: persistedWatches,
-  discoveredConfigs: [],
   supportsProgramInput: false,
   stoppedLocation: null,
   smartStep: null,
@@ -139,51 +130,47 @@ export const useDebugSessionStore = create<DebugSessionState>((set, get) => ({
     await syncStoredBreakpointsAndFilters(get, set, pushFileBreakpoints)
   },
 
-  toggleBreakpoint: async (filePath, line1Based) => {
-    const key = normalizeDebugPathKey(filePath)
+  toggleBreakpoint: async (filePath, line1Based, key = normalizeDebugPathKey(filePath)) => {
     const current = get().breakpointsByFile[key] ?? []
     const exists = current.some((b) => b.line === line1Based)
     const next = exists
       ? current.filter((b) => b.line !== line1Based)
       : [...current, { line: line1Based, enabled: true }].sort((a, b) => a.line - b.line)
 
-    persistFileBreakpoints(filePath, next, get, set)
-    await pushFileBreakpoints(filePath, next, set, get().breakpointsMuted)
+    persistFileBreakpoints(filePath, next, get, set, key)
+    await pushFileBreakpoints(filePath, next, set, get().breakpointsMuted, key)
   },
 
-  updateBreakpoint: async (filePath, line1Based, patch) => {
-    const key = normalizeDebugPathKey(filePath)
+  updateBreakpoint: async (filePath, line1Based, patch, key = normalizeDebugPathKey(filePath)) => {
     const current = get().breakpointsByFile[key] ?? []
     const next = current.map((bp) => (bp.line === line1Based ? { ...bp, ...patch } : bp))
-    persistFileBreakpoints(filePath, next, get, set)
-    await pushFileBreakpoints(filePath, next, set, get().breakpointsMuted)
+    persistFileBreakpoints(filePath, next, get, set, key)
+    await pushFileBreakpoints(filePath, next, set, get().breakpointsMuted, key)
   },
 
-  removeBreakpoint: async (filePath, line1Based) => {
-    const key = normalizeDebugPathKey(filePath)
+  removeBreakpoint: async (filePath, line1Based, key = normalizeDebugPathKey(filePath)) => {
     const current = get().breakpointsByFile[key] ?? []
     const next = current.filter((bp) => bp.line !== line1Based)
-    persistFileBreakpoints(filePath, next, get, set)
-    await pushFileBreakpoints(filePath, next, set, get().breakpointsMuted)
+    persistFileBreakpoints(filePath, next, get, set, key)
+    await pushFileBreakpoints(filePath, next, set, get().breakpointsMuted, key)
   },
 
-  remapFileBreakpoints: (filePath, next) => {
-    persistFileBreakpoints(filePath, next, get, set)
-    void pushFileBreakpoints(filePath, next, set, get().breakpointsMuted)
+  remapFileBreakpoints: (filePath, next, key = normalizeDebugPathKey(filePath)) => {
+    persistFileBreakpoints(filePath, next, get, set, key)
+    void pushFileBreakpoints(filePath, next, set, get().breakpointsMuted, key)
   },
 
-  startSession: async (config) => {
-    installDebugEventListener(createDebugSessionEventHandlers(get, set))
-    if (!isTauriNativeHost()) {
-      set({
-        panelOpen: true,
-        lastError: 'DAP 调试引擎需要运行在 Orca 桌面客户端（Tauri Host）中。'
-      })
+  startSession: async (config, context) => {
+    if (launchInFlight) {
       return
     }
-    if (get().activeSessionId !== null) {
+    launchInFlight = true
+    if (get().activeSessionId !== null || currentDebugConnection()) {
       await get().stopSession()
     }
+    const generation = ++launchGeneration
+    const isCurrent = () => generation === launchGeneration
+    const receive = installDebugEventListener(createDebugSessionEventHandlers(get, set), isCurrent)
     set({
       status: 'starting',
       lastError: null,
@@ -200,9 +187,49 @@ export const useDebugSessionStore = create<DebugSessionState>((set, get) => ({
       panelOpen: true,
       consoleLines: [createConsoleEntry('system', `Starting ${config.adapter}: ${config.name}\n`)]
     })
-    await syncStoredBreakpointsAndFilters(get, set, pushFileBreakpoints)
+    let connection: ReturnType<typeof currentDebugConnection>
     try {
-      const sid = await invokeNative<number>('poc_debug_start', { config })
+      connection = await connectDebugTransport(
+        context,
+        (payload) => {
+          receive(payload)
+          if (
+            (payload.event.kind === 'terminated' || payload.event.kind === 'exited') &&
+            get().status === 'terminated'
+          ) {
+            void currentDebugConnection()?.release()
+          }
+        },
+        (message) => {
+          if (!isCurrent()) {
+            return
+          }
+          launchGeneration++
+          set({
+            status: 'terminated',
+            activeSessionId: null,
+            sessionId: null,
+            sessionsById: {},
+            stoppedLocation: null,
+            lastError: message
+          })
+        }
+      )
+      if (!isCurrent()) {
+        await connection?.release()
+        return
+      }
+      await syncStoredBreakpointsAndFilters(get, set, pushFileBreakpoints)
+      if (!isCurrent()) {
+        return
+      }
+      const sid = await invokeDebug<number>('start', { config })
+      if (!isCurrent()) {
+        if (!connection && isTauriNativeHost()) {
+          await invokeNative('poc_debug_stop', { session: sid }).catch(() => {})
+        }
+        return
+      }
       set((s) => {
         if (s.status === 'terminated') {
           return {}
@@ -223,21 +250,33 @@ export const useDebugSessionStore = create<DebugSessionState>((set, get) => ({
         }
       })
     } catch (err) {
+      await connection?.release()
+      if (!isCurrent()) {
+        return
+      }
       const msg = err instanceof Error ? err.message : String(err)
       set((s) => ({
         status: 'idle',
         activeSessionId: null,
         sessionId: null,
         lastError: msg,
-        missingAdapterOffer: isMissingAdapterError(config.adapter, msg)
-          ? { adapter: config.adapter, message: msg, config }
-          : null,
+        missingAdapterOffer:
+          !connection &&
+          isTauriNativeHost() &&
+          (!context || resolveEditorHost(context)?.kind === 'local') &&
+          isMissingAdapterError(config.adapter, msg)
+            ? { adapter: config.adapter, message: msg, config }
+            : null,
         consoleLines: [...s.consoleLines, createConsoleEntry('stderr', `${msg}\n`)]
       }))
+    } finally {
+      launchInFlight = false
     }
   },
 
   stopSession: async () => {
+    launchGeneration++
+    const connection = currentDebugConnection()
     const sessions = Object.keys(get().sessionsById).map(Number)
     const active = get().activeSessionId
     const targets = active !== null && !sessions.includes(active) ? [active, ...sessions] : sessions
@@ -258,6 +297,10 @@ export const useDebugSessionStore = create<DebugSessionState>((set, get) => ({
       stoppedLocation: null,
       smartStep: null
     })
+    if (connection) {
+      await connection.release()
+      return
+    }
     if (isTauriNativeHost()) {
       for (const sid of targets) {
         await invokeNative('poc_debug_stop', { session: sid }).catch(() => {})
