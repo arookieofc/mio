@@ -30,6 +30,13 @@ export const OpenIdeaDocumentParams = lazyZodSchema(() => {
         trigger: z.string().max(4).nullable()
       }),
       z.object({
+        kind: z.literal('resolveCompletion'),
+        handle,
+        version,
+        list: offset,
+        index: offset
+      }),
+      z.object({
         kind: z.literal('navigate'),
         handle,
         version,
@@ -199,5 +206,6 @@ export type OpenIdeaDocumentResult =
   | { kind: 'updated'; version: number }
   | { kind: 'conflict'; version: number; text: string }
   | { kind: 'expired' | 'closed' | 'renewed' }
-  | { kind: 'completion'; items: OpenIdeaCompletion[] }
+  | { kind: 'completion'; list?: number; items: OpenIdeaCompletion[] }
+  | { kind: 'resolvedCompletion'; item: OpenIdeaCompletion | null }
   | { kind: 'diagnostics'; items: OpenIdeaDiagnostic[] }

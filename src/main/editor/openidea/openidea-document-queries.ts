@@ -1,5 +1,4 @@
 import { queryHierarchy } from './openidea-hierarchy'
-import type { OpenIdeaCompletion } from '../../../shared/rpc-contract/editor/openidea-params'
 import type {
   OpenIdeaInlayHint,
   OpenIdeaDiagnostic,
@@ -21,7 +20,6 @@ type Query = Extract<
       | 'callHierarchy'
       | 'typeHierarchy'
       | 'inlayHints'
-      | 'complete'
       | 'outline'
       | 'navigate'
       | 'hover'
@@ -74,15 +72,6 @@ export async function queryOpenIdeaDocument(
         kind: 'textEdits',
         edits: await organizeDocumentImports(server, doc, path, op.version)
       }
-    case 'complete': {
-      const list = await server.invoke<{ items: OpenIdeaCompletion[] }>('lsp_completion', {
-        doc,
-        pos: op.pos,
-        trigger: op.trigger,
-        request
-      })
-      return { kind: 'completion', items: list.items }
-    }
     case 'outline':
       return {
         kind: 'outline',

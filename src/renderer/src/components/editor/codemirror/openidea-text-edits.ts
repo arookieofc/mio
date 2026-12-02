@@ -8,7 +8,7 @@ import {
 import type { OpenIdeaPosition } from '../../../../../shared/rpc-contract/editor/openidea-params'
 import type { OpenIdeaTextEdit } from '../../../../../shared/rpc-contract/editor/openidea-document'
 
-function editOffset(doc: Text, pos: OpenIdeaPosition): number {
+export function documentEditOffset(doc: Text, pos: OpenIdeaPosition): number {
   if (
     !Number.isInteger(pos.line) ||
     pos.line < 0 ||
@@ -26,8 +26,8 @@ export function documentTextChanges(doc: Text, edits: OpenIdeaTextEdit[]) {
   let lastEnd = 0
   const changes = edits
     .map((edit) => ({
-      from: editOffset(doc, edit.range.start),
-      to: editOffset(doc, edit.range.end),
+      from: documentEditOffset(doc, edit.range.start),
+      to: documentEditOffset(doc, edit.range.end),
       insert: edit.new_text
     }))
     .sort((a, b) => a.from - b.from || a.to - b.to)

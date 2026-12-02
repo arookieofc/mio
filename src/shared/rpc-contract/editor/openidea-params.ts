@@ -35,6 +35,7 @@ export type OpenIdeaCompletion = {
   detail: string | null
   documentation: { value: string } | null
   insertText: string
+  canResolve?: boolean
   isSnippet: boolean
   replaceRange: OpenIdeaRange | null
   additionalEdits: { range: OpenIdeaRange; new_text: string }[]

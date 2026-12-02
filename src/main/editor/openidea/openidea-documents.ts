@@ -1,3 +1,4 @@
+import { OpenIdeaCompletionList } from './openidea-completion-list'
 import { queryHierarchy } from './openidea-hierarchy'
 import { queryOpenIdeaDocument } from './openidea-document-queries'
 import {
@@ -30,6 +31,7 @@ type Lease = {
   lastUsed: number
   edit?: OpenIdeaWorkspaceEdit
   fixes?: OpenIdeaQuickFixes
+  completions?: OpenIdeaCompletionList
 }
 const LEASE_TTL_MS = 180_000
 
@@ -171,6 +173,15 @@ export class OpenIdeaDocuments {
       return { kind: 'conflict', version: snapshot.version, text: snapshot.text }
     }
     switch (op.kind) {
+      case 'complete': {
+        const list = await OpenIdeaCompletionList.open(server, doc, op, this.nextRequest++)
+        lease.completions = list
+        return list.describe()
+      }
+      case 'resolveCompletion': {
+        const item = await lease.completions?.resolve(server, doc, op)
+        return { kind: 'resolvedCompletion', item: item ?? null }
+      }
       case 'edit': {
         let lastEnd = 0
         let length = snapshot.text.length
@@ -193,6 +204,7 @@ export class OpenIdeaDocuments {
           baseVersion: op.version,
           changes: { changes: op.changes }
         })
+        lease.completions = undefined
         return { kind: 'updated', version }
       }
       case 'quickFixes': {

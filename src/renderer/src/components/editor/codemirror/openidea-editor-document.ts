@@ -256,7 +256,7 @@ export class OpenIdeaEditorDocument {
 
   async complete(doc: Text, pos: OpenIdeaPosition, trigger: string | null) {
     const reply = await this.query(doc, { kind: 'complete', pos, trigger }).catch(() => null)
-    return reply?.kind === 'completion' ? reply.items : null
+    return reply?.kind === 'completion' ? reply : null
   }
 
   async hover(doc: Text, pos: OpenIdeaPosition) {
