@@ -1,10 +1,9 @@
 <h1 align="center">
-  <a href="https://orca.dev"><img src="../../resources/build/icon.png" alt="Orca" width="64" valign="middle" /></a> Orca
+  <a href="https://github.com/arookieofc/mio"><img src="../../resources/build/icon.png" alt="" width="64" valign="middle" /></a> Mio (澪)
 </h1>
 
 <p align="center">
-  <a href="https://github.com/stablyai/orca"><img src="https://img.shields.io/github/stars/stablyai/orca?style=flat&amp;label=%E2%98%85&amp;color=08C" alt="GitHub yıldızları" /></a>
-  <a href="https://github.com/stablyai/orca/releases"><img src="../assets/readme-downloads.svg" alt="Tüm sürümlerdeki toplam indirme sayısı" /></a>
+  <a href="https://github.com/arookieofc/mio"><img src="https://img.shields.io/github/stars/arookieofc/mio?style=flat&amp;label=%E2%98%85&amp;color=08C" alt="GitHub yıldızları" /></a>
   <img src="https://img.shields.io/badge/license-MIT-08C?style=flat" alt="Lisans: MIT" />
   <a href="https://discord.gg/fzjDKHxv8Q"><img src="https://img.shields.io/badge/Discord-5865F2?logo=discord&logoColor=white" alt="Orca Discord'una katılın" /></a>
   <a href="https://x.com/orca_build"><img src="https://img.shields.io/badge/X-000000?logo=x&logoColor=white" alt="Orca'yı X'te takip edin" /></a>
@@ -246,9 +245,9 @@ Ajanlarınızı telefonunuzdan izlemek ve yönlendirmek için masaüstü uygulam
 
   <img src="../assets/wechat-qr.jpg" alt="Orca topluluğunun WeChat grubu karekodu" width="160" />
 
-- **Geri bildirim ve fikirler:** Hızlı sürüm çıkarıyoruz. Eksik bulduğunuz bir şey mi var? [Yeni bir özellik isteyin](https://github.com/stablyai/orca/issues).
+- **Geri bildirim ve fikirler:** Hızlı sürüm çıkarıyoruz. Eksik bulduğunuz bir şey mi var? [Yeni bir özellik isteyin](https://github.com/arookieofc/mio/issues).
 - **Gizlilik:** Orca'nın hangi anonim kullanım verisini topladığını ve bunu nasıl kapatacağınızı [gizlilik ve telemetri dokümanlarında](https://orca.dev/docs/telemetry) bulabilirsiniz.
-- **Destek olun:** Günlük sürümleri takip etmek için bu repoyu [yıldızlayın](https://github.com/stablyai/orca).
+- **Destek olun:** Günlük sürümleri takip etmek için bu repoyu [yıldızlayın](https://github.com/arookieofc/mio).
 
 ---
 
@@ -259,13 +258,7 @@ Katkıda bulunmak veya yerelde çalıştırmak ister misiniz? [CONTRIBUTING.md](
 Mobil uygulamayı bir masaüstü sunucusuyla eşleştiren relay de bu repoda,
 [`cloud/`](../../cloud/README.md) altında yer alıyor; ayrı bir pnpm workspace'i ve kurulum rehberi var.
 
-<a href="https://github.com/stablyai/orca/graphs/contributors">
-  <img src="https://contrib.rocks/image?repo=stablyai/orca" alt="Orca katkıda bulunanlar" />
-</a>
-
-<p align="center">
-  <img src="../assets/star-history.png" alt="stablyai/orca için GitHub yıldız geçmişi grafiği" width="880" />
-</p>
+<a href="https://github.com/arookieofc/mio/graphs/contributors">Mio katkıda bulunanlar</a>
 
 ## İmzalı Derlemeler
 
@@ -273,4 +266,4 @@ Windows kod imzalama [SignPath.io](https://signpath.io) tarafından sağlanmakta
 
 ## Lisans
 
-Orca, [MIT Lisansı](../../LICENSE) altında ücretsiz ve açık kaynaktır.
+Mio · [MIT](../../LICENSE) · [Orca](https://github.com/stablyai/orca) © 2026 Lovecast Inc.

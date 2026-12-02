@@ -1,10 +1,9 @@
 <h1 align="center">
-  <a href="https://orca.dev"><img src="../../resources/build/icon.png" alt="Orca" width="64" valign="middle" /></a> Orca
+  <a href="https://github.com/arookieofc/mio"><img src="../../resources/build/icon.png" alt="" width="64" valign="middle" /></a> Mio (澪)
 </h1>
 
 <p align="center">
-  <a href="https://github.com/stablyai/orca"><img src="https://img.shields.io/github/stars/stablyai/orca?style=flat&amp;label=%E2%98%85&amp;color=08C" alt="Estrelas no GitHub" /></a>
-  <a href="https://github.com/stablyai/orca/releases"><img src="../assets/readme-downloads.svg" alt="Total de downloads em todas as versões" /></a>
+  <a href="https://github.com/arookieofc/mio"><img src="https://img.shields.io/github/stars/arookieofc/mio?style=flat&amp;label=%E2%98%85&amp;color=08C" alt="Estrelas no GitHub" /></a>
   <img src="https://img.shields.io/badge/license-MIT-08C?style=flat" alt="Licença: MIT" />
   <a href="https://discord.gg/fzjDKHxv8Q"><img src="https://img.shields.io/badge/Discord-5865F2?logo=discord&logoColor=white" alt="Entre no Discord do Orca" /></a>
   <a href="https://x.com/orca_build"><img src="https://img.shields.io/badge/X-000000?logo=x&logoColor=white" alt="Siga o Orca no X" /></a>
@@ -244,9 +243,9 @@ Conecte ao app desktop para monitorar e conduzir seus agentes pelo celular.
 
 - **Discord:** Entre na comunidade no **[Discord](https://discord.gg/fzjDKHxv8Q)**.
 - **Twitter / X:** Siga **[@orca_build](https://x.com/orca_build)** para atualizações e anúncios.
-- **Feedback e ideias:** Lançamos rápido. Sentiu falta de algo? [Peça um novo recurso](https://github.com/stablyai/orca/issues).
+- **Feedback e ideias:** Lançamos rápido. Sentiu falta de algo? [Peça um novo recurso](https://github.com/arookieofc/mio/issues).
 - **Privacidade:** Veja a [documentação de privacidade e telemetria](https://orca.dev/docs/telemetry) para saber quais dados anônimos de uso o Orca coleta e como desativar.
-- **Mostre apoio:** Dê uma [estrela](https://github.com/stablyai/orca) neste repositório para acompanhar nossos lançamentos diários.
+- **Mostre apoio:** Dê uma [estrela](https://github.com/arookieofc/mio) neste repositório para acompanhar nossos lançamentos diários.
 
 ---
 
@@ -254,10 +253,8 @@ Conecte ao app desktop para monitorar e conduzir seus agentes pelo celular.
 
 Quer contribuir ou rodar localmente? Veja nosso guia [CONTRIBUTING.md](../../.github/CONTRIBUTING.md).
 
-<a href="https://github.com/stablyai/orca/graphs/contributors">
-  <img src="https://contrib.rocks/image?repo=stablyai/orca" alt="Contribuidores do Orca" />
-</a>
+<a href="https://github.com/arookieofc/mio/graphs/contributors">Contribuidores do Mio</a>
 
 ## Licença
 
-Orca é livre e de código aberto sob a [Licença MIT](../../LICENSE).
+Mio · [MIT](../../LICENSE) · [Orca](https://github.com/stablyai/orca) © 2026 Lovecast Inc.

@@ -3477,8 +3477,7 @@
       },
       "Landing": {
         "f9eaa9e12d": "Ajouter un projet",
-        "6ca6ff404e": "ORCA",
-        "520304a067": "Logo Orca",
+        "6ca6ff404e": "Mio",
         "c1cf168479": "Masquer",
         "00cee697c1": "Exécutez \"gh auth login\" dans un terminal pour connecter votre compte GitHub.",
         "9f96d018b7": "GitHub CLI n'est pas authentifiée",
@@ -16725,10 +16724,10 @@
           "90b5d2e363": "macOS ne délivre pas les notifications d'Orca"
         },
         "OnboardingFlow": {
-          "1b5e182e9f": "Bienvenue dans Orca",
+          "1b5e182e9f": "Bienvenue dans Mio",
           "adaa0aa627": "Aller à l'étape {{value0}} de la prise en main : {{value1}}",
-          "a249f81538": "Orca",
-          "277ba45540": "Prise en main d'Orca",
+          "a249f81538": "Mio",
+          "277ba45540": "Prise en main de Mio",
           "97c42cda00": "Installez le CLI GitHub pour :",
           "ae3b00ca82": "Configurer les tâches GitHub",
           "ff92d15436": "Orca vous préviendra quand les agents auront terminé ou auront besoin d'aide.",

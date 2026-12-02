@@ -4398,10 +4398,10 @@
           "90b5d2e363": "O macOS não está entregando as notificações do Orca"
         },
         "OnboardingFlow": {
-          "1b5e182e9f": "Bem-vindo ao Orca",
+          "1b5e182e9f": "Bem-vindo ao Mio",
           "adaa0aa627": "Ir para a etapa {{value0}} da introdução: {{value1}}",
-          "a249f81538": "Orca",
-          "277ba45540": "Introdução do Orca",
+          "a249f81538": "Mio",
+          "277ba45540": "Introdução do Mio",
           "97c42cda00": "Instale a CLI do GitHub para:",
           "ae3b00ca82": "Configurar tarefas do GitHub",
           "ff92d15436": "O Orca vai avisá-lo quando os agentes terminarem ou precisarem de ajuda.",
@@ -20926,8 +20926,7 @@
       },
       "Landing": {
         "f9eaa9e12d": "Adicionar projeto",
-        "6ca6ff404e": "ORCA",
-        "520304a067": "Logo do Orca",
+        "6ca6ff404e": "Mio",
         "c1cf168479": "Ocultar",
         "00cee697c1": "Execute \"gh auth login\" em um terminal para conectar sua conta do GitHub.",
         "9f96d018b7": "A CLI do GitHub não está autenticada",

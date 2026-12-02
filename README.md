@@ -1,12 +1,11 @@
 <h1 align="center">
-  <a href="https://orca.dev"><img src="resources/build/icon.png" alt="Orca" width="64" valign="middle" /></a> Mio (澪)
+  <a href="https://github.com/arookieofc/mio"><img src="resources/build/icon.png" alt="" width="64" valign="middle" /></a> Mio (澪)
 </h1>
 
-Mio is an independent development workbench based on Orca. It runs agent workflows and keeps track of what changed while you were working on another project. Pull requests run the [changed-file checks](.github/workflows/mio-ci.yml).
+Mio is an independent development workbench derived from [Orca](https://github.com/stablyai/orca). It runs agent workflows and keeps track of what changed while you were working on another project. Pull requests run the [changed-file checks](.github/workflows/mio-ci.yml).
 
 <p align="center">
-  <a href="https://github.com/stablyai/orca"><img src="https://img.shields.io/github/stars/stablyai/orca?style=flat&amp;label=%E2%98%85&amp;color=08C" alt="GitHub stars" /></a>
-  <a href="https://github.com/stablyai/orca/releases"><img src="docs/assets/readme-downloads.svg" alt="Total downloads across all releases" /></a>
+  <a href="https://github.com/arookieofc/mio"><img src="https://img.shields.io/github/stars/arookieofc/mio?style=flat&amp;label=%E2%98%85&amp;color=08C" alt="GitHub stars" /></a>
   <img src="https://img.shields.io/badge/license-MIT-08C?style=flat" alt="License: MIT" />
   <a href="https://discord.gg/fzjDKHxv8Q"><img src="https://img.shields.io/badge/Discord-5865F2?logo=discord&logoColor=white" alt="Join the Orca Discord" /></a>
   <a href="https://x.com/orca_build"><img src="https://img.shields.io/badge/X-000000?logo=x&logoColor=white" alt="Follow Orca on X" /></a>
@@ -327,9 +326,9 @@ Pair with your desktop app to monitor and steer your agents from your phone.
 
   <img src="docs/assets/wechat-qr.jpg" alt="WeChat QR code for the Orca community" width="160" />
 
-- **Feedback &amp; Ideas:** We ship fast. Missing something? [Request a new feature](https://github.com/stablyai/orca/issues).
+- **Feedback &amp; Ideas:** We ship fast. Missing something? [Request a new feature](https://github.com/arookieofc/mio/issues).
 - **Privacy:** See the [privacy &amp; telemetry docs](https://orca.dev/docs/telemetry) for what anonymous usage data Orca collects and how to opt out.
-- **Show Support:** [Star](https://github.com/stablyai/orca) this repo to follow along with our daily ships.
+- **Show Support:** [Star](https://github.com/arookieofc/mio) this repo to follow along with our daily ships.
 
 ---
 
@@ -345,18 +344,12 @@ pnpm run build:tauri                                    # Build desktop installe
 cargo test --manifest-path tauri-poc/src-tauri/Cargo.toml
 ```
 
-<a href="https://github.com/stablyai/orca/graphs/contributors">
-  <img src="https://contrib.rocks/image?repo=stablyai/orca&max=500&columns=30" alt="Orca contributors" />
-</a>
-
-<p align="center">
-  <img src="docs/assets/star-history.png" alt="GitHub star history chart for stablyai/orca" width="880" />
-</p>
+<a href="https://github.com/arookieofc/mio/graphs/contributors">Mio contributors</a>
 
 ## Signed Builds
 
-Windows code signing sponsored/provided by [SignPath.io](https://signpath.io), certificate by [SignPath Foundation](https://signpath.org).
+Upstream Orca Windows code signing is sponsored/provided by [SignPath.io](https://signpath.io), certificate by [SignPath Foundation](https://signpath.org).
 
 ## License
 
-Orca is free and open source under the [MIT License](LICENSE).
+Mio · [MIT](LICENSE) · [Orca](https://github.com/stablyai/orca) © 2026 Lovecast Inc.

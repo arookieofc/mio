@@ -3755,8 +3755,7 @@
       },
       "Landing": {
         "f9eaa9e12d": "新增專案",
-        "6ca6ff404e": "ORCA",
-        "520304a067": "Orca 標誌",
+        "6ca6ff404e": "Mio",
         "c1cf168479": "隱藏",
         "00cee697c1": "在終端機中執行「gh auth login」以連結你的 GitHub 帳戶。",
         "9f96d018b7": "GitHub CLI 未經過身分驗證",
@@ -16681,10 +16680,10 @@
           "90b5d2e363": "macOS 未送達 Orca 的通知"
         },
         "OnboardingFlow": {
-          "1b5e182e9f": "歡迎使用 Orca",
+          "1b5e182e9f": "歡迎使用 Mio",
           "adaa0aa627": "前往入門步驟 {{value0}}：{{value1}}",
-          "a249f81538": "Orca",
-          "277ba45540": "Orca 入門引導",
+          "a249f81538": "Mio",
+          "277ba45540": "Mio 入門引導",
           "97c42cda00": "安裝 GitHub CLI 以：",
           "ae3b00ca82": "設定 GitHub 任務",
           "ff92d15436": "Orca 會在代理程式完成工作或需要協助時發出通知。",
