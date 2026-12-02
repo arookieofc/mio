@@ -1,41 +1,55 @@
-import { expect, it } from 'vitest'
-import { listOwnsDock, toolPanelVisibility, workspaceListVisibility } from './tool-dock-state'
+// @vitest-environment happy-dom
+import { afterEach, expect, it } from 'vitest'
+import { useAppStore } from '@/store'
+import { getDefaultSettings } from '../../../../../shared/orca-profiles/constants'
+import { workspaceModeLayoutBundle } from '@/app-shell/workspace-mode'
+import { selectWorkspaceListOpen } from '@/components/app-rail/app-rail-layout'
 import { hasInteractiveActiveGitStatusConsumer } from '@/app-shell/platform/passive-macos-app-data-access'
 import {
   rememberChangeScope,
   readRememberedChangeScope
 } from '@/components/right-sidebar/source-control/panel/change-scope'
 
-it('resolves conflicting restored state and alternates content in the left dock', () => {
-  const state = {
-    settings: { toolsSidebarPosition: 'left' as const },
-    sidebarOpen: true,
-    rightSidebarOpen: true
+const initial = useAppStore.getState()
+afterEach(() => useAppStore.setState(initial, true))
+
+it('keeps list and tool visibility independent through Work and Code transitions', () => {
+  const store = useAppStore.getState()
+  for (const mode of ['work', 'code', 'work'] as const) {
+    const layout = workspaceModeLayoutBundle(mode)
+    useAppStore.setState({
+      settings: {
+        ...getDefaultSettings('/home'),
+        experimentalAppRail: true,
+        workspaceMode: mode,
+        toolsSidebarPosition: layout.toolsSidebarPosition
+      }
+    })
+    store.setSidebarOpen(layout.sidebarOpen)
+    store.setRightSidebarOpen(layout.rightSidebarOpen)
+    expect(selectWorkspaceListOpen(useAppStore.getState())).toBe(mode === 'work')
+    store.showRightSidebarFiles()
+    store.setSidebarOpen(true)
+    expect(useAppStore.getState().rightSidebarOpen).toBe(true)
+    store.toggleRightSidebar()
+    store.showRightSidebarSearch()
+    expect(selectWorkspaceListOpen(useAppStore.getState())).toBe(true)
+    store.toggleSidebar()
+    expect(useAppStore.getState().rightSidebarOpen).toBe(true)
   }
-  expect(listOwnsDock(state)).toBe(false)
-  const list = { ...state, ...workspaceListVisibility(state, true) }
-  expect(listOwnsDock(list)).toBe(true)
-  expect(list.rightSidebarOpen).toBe(false)
-  expect(toolPanelVisibility(list, true)).toEqual({ sidebarOpen: false, rightSidebarOpen: true })
 })
 
-it('leaves the opposite list open and keeps session scope across tool visibility changes', () => {
-  const state = {
-    settings: { toolsSidebarPosition: 'right' as const },
-    sidebarOpen: true,
-    rightSidebarOpen: false
-  }
+it('keeps session scope across tool visibility changes', () => {
   rememberChangeScope('wt', { kind: 'chat-session' }, 'host')
   for (const open of [true, false, true]) {
-    const next = { ...state, ...toolPanelVisibility(state, open) }
-    expect(listOwnsDock(next)).toBe(true)
+    useAppStore.getState().setRightSidebarOpen(open)
     const scope = readRememberedChangeScope('wt', 'host')
     expect(scope).toEqual({ kind: 'chat-session' })
     expect(
       hasInteractiveActiveGitStatusConsumer({
         activeWorktreeId: 'wt',
         worktreePath: '/wt',
-        rightSidebarOpen: next.rightSidebarOpen,
+        rightSidebarOpen: useAppStore.getState().rightSidebarOpen,
         rightSidebarTab: 'source-control',
         sourceControlShowingChatSession: scope.kind === 'chat-session'
       })

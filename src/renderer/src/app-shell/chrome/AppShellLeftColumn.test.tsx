@@ -119,3 +119,20 @@ it('keeps the list instance across rail flag flips while the header is mounted',
     useAppStore.setState(initial, true)
   }
 })
+
+it('retains the workspace list instance across dock swaps and rail-page navigation', () => {
+  start({ ...ACTIVE_WORKSPACE, sidebarOpen: true, rightSidebarOpen: true })
+  for (const position of ['left', 'right'] as const) {
+    act(() => {
+      useAppStore.setState((s) => ({
+        settings: { ...s.settings!, toolsSidebarPosition: position }
+      }))
+      useAppStore.getState().openTaskPage()
+    })
+    act(() => {
+      showWorkspaceListThen(useAppStore)
+    })
+    expect(mounts).toBe(1)
+    expect(useAppStore.getState()).toMatchObject({ sidebarOpen: true, rightSidebarOpen: true })
+  }
+})

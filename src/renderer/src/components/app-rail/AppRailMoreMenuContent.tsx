@@ -1,3 +1,4 @@
+import { AppRailPopupSide } from './app-rail-popup-side'
 import React, { useRef, useState } from 'react'
 import { SlidersHorizontal } from 'lucide-react'
 import {
@@ -35,6 +36,7 @@ export function AppRailMoreMenuContent({
   customizeRows: readonly AppRailCustomizeRow[]
   triggerRef: React.RefObject<HTMLButtonElement | null>
 }): React.JSX.Element {
+  const popupSide = React.useContext(AppRailPopupSide)
   // Why: Radix refocuses the trigger in a timeout after closing, which would land after (or before, on a cold page
   // load) the page's own focus; yielding makes the page's focus win every time.
   const yieldCloseFocusRef = useRef(false)
@@ -46,7 +48,7 @@ export function AppRailMoreMenuContent({
 
   return (
     <DropdownMenuContent
-      side="right"
+      side={popupSide}
       align="start"
       sideOffset={8}
       className="w-52"

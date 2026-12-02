@@ -1,3 +1,5 @@
+import { selectWorkspaceSidebarSide } from '@/app-shell/workspace-mode'
+import { selectAppRailWidth } from '../app-rail/app-rail-layout'
 import { toolDockCaptionInset } from '../right-sidebar/layout/right-sidebar-titlebar-drag-regions'
 import { Suspense, useCallback, useMemo, useRef } from 'react'
 import { lazyWithRetry as lazy } from '@/app-shell/startup/lazy-with-retry'
@@ -78,9 +80,10 @@ export default function TabGroupPanel({
   const t = useTranslate()
   const rightSidebarOpen = useAppStore((state) => state.rightSidebarOpen)
   const sidebarOpen = useAppStore((state) => state.sidebarOpen)
-  const toolsOnLeft = useAppStore((s) => s.settings?.toolsSidebarPosition === 'left')
+  const toolsOnLeft = useAppStore(selectWorkspaceSidebarSide) === 'right'
+  const railWidth = useAppStore(selectAppRailWidth)
   const reserveRightTitlebarSpace =
-    reserveClosedExplorerToggleSpace && (toolsOnLeft || !rightSidebarOpen)
+    reserveClosedExplorerToggleSpace && (toolsOnLeft ? !sidebarOpen : !rightSidebarOpen)
   const model = useTabGroupWorkspaceModel({ groupId, worktreeId })
   // A bot's page chrome sits in the top-right strip, the one that spacing flag marks, so splits show it once.
   const bot = useBotForWorkspace(reserveClosedExplorerToggleSpace ? worktreeId : null)
@@ -293,7 +296,7 @@ export default function TabGroupPanel({
         >
           <div className="flex h-full items-stretch pr-1">
             {/* Why: this no-drag spacer keeps the collapsed sidebar toggle clickable. */}
-            {reserveCollapsedSidebarHeaderSpace && !sidebarOpen ? (
+            {reserveCollapsedSidebarHeaderSpace && (toolsOnLeft || !sidebarOpen) ? (
               <div
                 className="shrink-0"
                 style={
@@ -343,7 +346,7 @@ export default function TabGroupPanel({
               <div
                 className="shrink-0 right-sidebar-header-no-drag"
                 style={{
-                  width: toolDockCaptionInset(toolsOnLeft ? 'left' : 'right')
+                  width: toolDockCaptionInset(toolsOnLeft ? railWidth : undefined)
                 }}
               />
             ) : null}

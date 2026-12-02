@@ -1,3 +1,5 @@
+import { WorkspaceListResizeHandle } from './chrome/WorkspaceListResizeHandle'
+import { selectWorkspaceSidebarSide } from '@/app-shell/workspace-mode'
 import React, { useEffect, useMemo } from 'react'
 import {
   DndContext,
@@ -94,14 +96,6 @@ const sidebarSectionDragModifiers: Modifier[] = [
         : transform.y
   })
 ]
-// Why: start on the divider pixel so pointing at the visible seam resizes instead of scrolling the list.
-export const WORKTREE_SIDEBAR_RESIZE_HANDLE_CLASS_NAME =
-  'peer absolute -right-[9px] top-0 z-20 h-full w-[9px] cursor-col-resize'
-// Why: an open drawer covers the outer side of the seam, so keep the inner overlap wide enough to grab.
-const WORKTREE_SIDEBAR_RESIZE_HANDLE_UNDER_DRAWER_CLASS_NAME = '-right-1.5 w-3'
-export const WORKTREE_SIDEBAR_RESIZE_HANDLE_LINE_CLASS_NAME =
-  'pointer-events-none absolute -right-px top-0 z-20 h-full w-px bg-transparent transition-colors peer-hover:bg-ring/50 peer-active:bg-ring'
-
 type SidebarProps = {
   worktreeScrollOffsetRef: React.MutableRefObject<number>
   worktreeScrollAnchorRef: React.MutableRefObject<VirtualizedScrollAnchor>
@@ -111,7 +105,7 @@ function Sidebar({
   worktreeScrollOffsetRef,
   worktreeScrollAnchorRef
 }: SidebarProps): React.JSX.Element {
-  // Whether the list shows: collapsed on a rail page (rail on) while the saved choice stays.
+  const side = useAppStore(selectWorkspaceSidebarSide)
   const sidebarOpen = useAppStore(selectWorkspaceListOpen)
   // Why the saved choice: a rail page only hides the rows (zero width, inert), so their drafts, open dialogs, sort
   // session and smart-sort latch survive the visit; only the user's own collapse unmounts them.
@@ -206,7 +200,7 @@ function Sidebar({
     width: sidebarWidth,
     minWidth: MIN_WIDTH,
     maxWidth: MAX_WIDTH,
-    deltaSign: 1,
+    deltaSign: side === 'right' ? -1 : 1,
     setWidth: setSidebarWidth,
     onDraftWidthChange: setSidebarLiveWidth
   })
@@ -312,7 +306,10 @@ function Sidebar({
           ref={sidebarRef}
           data-sidebar-content-shell=""
           id={WORKSPACE_LIST_REGION_ID}
-          className="relative min-h-0 flex-shrink-0 bg-worktree-sidebar flex flex-col overflow-hidden"
+          className={cn(
+            'relative min-h-0 flex-shrink-0 bg-worktree-sidebar flex flex-col overflow-hidden',
+            side === 'right' && sidebarOpen && 'border-l border-worktree-sidebar-border'
+          )}
           style={leftSidebarStyle}
           // Hidden rows stay mounted but out of the tab order, pointer and accessibility tree.
           inert={hiddenByRailPage || undefined}
@@ -372,23 +369,12 @@ function Sidebar({
         </div>
 
         {sidebarOpen && (
-          <>
-            <div
-              data-sidebar-resize-handle=""
-              className={cn(
-                WORKTREE_SIDEBAR_RESIZE_HANDLE_CLASS_NAME,
-                drawerCoversSeam && WORKTREE_SIDEBAR_RESIZE_HANDLE_UNDER_DRAWER_CLASS_NAME,
-                isResizing && 'bg-ring/10'
-              )}
-              onMouseDown={onResizeStart}
-            />
-            <div
-              className={cn(
-                WORKTREE_SIDEBAR_RESIZE_HANDLE_LINE_CLASS_NAME,
-                isResizing && 'bg-ring'
-              )}
-            />
-          </>
+          <WorkspaceListResizeHandle
+            side={side}
+            drawerCoversSeam={drawerCoversSeam}
+            isResizing={isResizing}
+            onResizeStart={onResizeStart}
+          />
         )}
       </div>
 

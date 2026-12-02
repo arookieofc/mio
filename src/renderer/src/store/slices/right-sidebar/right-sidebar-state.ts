@@ -1,4 +1,3 @@
-import { toolPanelVisibility } from './tool-dock-state'
 import type { EditorGet, EditorSet } from '../editor/types/editor-set-get'
 import type {
   ActiveRightSidebarTab,
@@ -65,7 +64,7 @@ export function createRightSidebarState(set: EditorSet, get: EditorGet): RightSi
     setActivityBarBotOrder: (activityBarBotOrder) => set({ activityBarBotOrder }),
     setActivityBarHidden: (activityBarHidden) => set({ activityBarHidden }),
     toggleRightSidebar: () => get().setRightSidebarOpen(!get().rightSidebarOpen),
-    setRightSidebarOpen: (open) => set((s) => toolPanelVisibility(s, open)),
+    setRightSidebarOpen: (open) => set({ rightSidebarOpen: open }),
     setRightSidebarWidth: (width) => set({ rightSidebarWidth: width }),
     setRightSidebarTab: (tab, options) =>
       set((s) => ({
@@ -89,7 +88,7 @@ export function createRightSidebarState(set: EditorSet, get: EditorGet): RightSi
       })),
     showRightSidebarFiles: () =>
       set((s) => ({
-        ...toolPanelVisibility(s, true),
+        rightSidebarOpen: true,
         rightSidebarTab: 'explorer',
         rightSidebarExplorerView: 'files',
         rightSidebarRouteRequestId: s.rightSidebarRouteRequestId + 1,
@@ -105,7 +104,7 @@ export function createRightSidebarState(set: EditorSet, get: EditorGet): RightSi
     showRightSidebarSearch: (payload) =>
       set((s) => {
         const next = {
-          ...toolPanelVisibility(s, true),
+          rightSidebarOpen: true,
           rightSidebarTab: 'explorer' as const,
           rightSidebarExplorerView: 'search' as const,
           rightSidebarRouteRequestId: s.rightSidebarRouteRequestId + 1,
@@ -154,7 +153,7 @@ export function createRightSidebarState(set: EditorSet, get: EditorGet): RightSi
     // Settings sends the user here; the panel owns scope, so this asks rather than writes.
     showAiVaultSearch: () =>
       set((s) => ({
-        ...toolPanelVisibility(s, true),
+        rightSidebarOpen: true,
         rightSidebarTab: 'vault' as const,
         rightSidebarRouteRequestId: s.rightSidebarRouteRequestId + 1,
         aiVaultSearchFocusRequested: true

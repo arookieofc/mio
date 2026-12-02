@@ -171,7 +171,7 @@ function RightSidebarInner({
 
   const activityBarSideWidth = activityBarPosition === 'side' ? ACTIVITY_BAR_SIDE_WIDTH : 0
   const dockRef = useRef<HTMLDivElement>(null)
-  const { available, overlaySpace } = useToolDockWidth(dockRef, side)
+  const { available, overlaySpace } = useToolDockWidth(dockRef)
   const {
     overlay,
     maxWidth,
@@ -254,6 +254,7 @@ function RightSidebarInner({
       key={item.id}
       item={item}
       layout="side"
+      side={side}
       active={rightSidebarOpen && effectiveTab === item.id}
       onClick={(fromKeyboard) => selectActivityTab(item.id, fromKeyboard)}
       statusIndicator={item.id === 'checks' ? checksStatus : null}

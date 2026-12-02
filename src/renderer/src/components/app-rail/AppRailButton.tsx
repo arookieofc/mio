@@ -1,3 +1,4 @@
+import { AppRailPopupSide } from './app-rail-popup-side'
 import React from 'react'
 import { cn } from '@/lib/class-names'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
@@ -71,7 +72,7 @@ export function AppRailButton({
   )
 }
 
-/** Tooltip to the right of a rail button; it also shows on keyboard focus. */
+/** Inward-facing rail tooltip; it also shows on keyboard focus. */
 export function RailItem({
   tooltip,
   children
@@ -79,10 +80,11 @@ export function RailItem({
   tooltip: React.ReactNode
   children: React.ReactElement
 }): React.JSX.Element {
+  const popupSide = React.useContext(AppRailPopupSide)
   return (
     <Tooltip>
       <TooltipTrigger asChild>{children}</TooltipTrigger>
-      <TooltipContent side="right" sideOffset={6}>
+      <TooltipContent side={popupSide} sideOffset={6}>
         <span className="flex items-center gap-1.5">{tooltip}</span>
       </TooltipContent>
     </Tooltip>

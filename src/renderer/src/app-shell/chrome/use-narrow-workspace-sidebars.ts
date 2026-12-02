@@ -1,0 +1,53 @@
+import { useLayoutEffect, type RefObject } from 'react'
+import { useAppStore } from '@/store'
+import { selectAppRailWidth } from '@/components/app-rail/app-rail-layout'
+import {
+  RIGHT_SIDEBAR_MIN_WIDTH,
+  RIGHT_SIDEBAR_SIDE_ACTIVITY_BAR_WIDTH
+} from '@/components/right-sidebar/layout/right-sidebar-width'
+
+/** When even an overlay cannot fit beside the list, keep the panel the user just opened. */
+export function useNarrowWorkspaceSidebars(
+  ref: RefObject<HTMLDivElement | null>,
+  enabled: boolean
+) {
+  useLayoutEffect(() => {
+    const shell = ref.current
+    if (!enabled || !shell) {
+      return
+    }
+    const fit = (preferTools: boolean) => {
+      const state = useAppStore.getState()
+      if (!state.sidebarOpen || !state.rightSidebarOpen) {
+        return
+      }
+      const rail = state.activityBarPosition === 'side' ? RIGHT_SIDEBAR_SIDE_ACTIVITY_BAR_WIDTH : 0
+      const available = shell.clientWidth - selectAppRailWidth(state) - state.sidebarWidth - rail
+      if (available < RIGHT_SIDEBAR_MIN_WIDTH) {
+        if (preferTools) {
+          state.setSidebarOpen(false)
+        } else {
+          state.setRightSidebarOpen(false)
+        }
+      }
+    }
+    fit(false)
+    const observer = new ResizeObserver(() => fit(false))
+    observer.observe(shell)
+    const unsubscribe = useAppStore.subscribe((state, previous) => {
+      if (
+        state.sidebarOpen !== previous.sidebarOpen ||
+        state.rightSidebarOpen !== previous.rightSidebarOpen ||
+        state.sidebarWidth !== previous.sidebarWidth ||
+        state.activityBarPosition !== previous.activityBarPosition ||
+        selectAppRailWidth(state) !== selectAppRailWidth(previous)
+      ) {
+        fit(!previous.rightSidebarOpen && state.rightSidebarOpen)
+      }
+    })
+    return () => {
+      unsubscribe()
+      observer.disconnect()
+    }
+  }, [ref, enabled])
+}

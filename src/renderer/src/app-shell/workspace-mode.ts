@@ -7,6 +7,10 @@ type WorkspaceModeSettings = {
   toolsSidebarPosition?: 'left' | 'right'
 }
 
+export function selectWorkspaceSidebarSide(state: { settings: WorkspaceModeSettings | null }) {
+  return state.settings?.toolsSidebarPosition === 'left' ? 'right' : 'left'
+}
+
 /** Work is the default: older profiles without the preference keep it. */
 export function resolveWorkspaceMode(
   settings: WorkspaceModeSettings | null | undefined

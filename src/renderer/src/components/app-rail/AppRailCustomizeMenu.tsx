@@ -1,3 +1,4 @@
+import { AppRailPopupSide } from './app-rail-popup-side'
 import React, { Suspense, useRef, useState } from 'react'
 import { Ellipsis } from 'lucide-react'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
@@ -25,6 +26,7 @@ export function AppRailCustomizeMenu({
   rows: readonly AppRailCustomizeRow[]
   tabStop: boolean
 }): React.JSX.Element {
+  const popupSide = React.useContext(AppRailPopupSide)
   const label = useAppRailCustomizeLabel()
   const triggerRef = useRef<HTMLButtonElement>(null)
   const [open, setOpen] = useState(false)
@@ -49,7 +51,7 @@ export function AppRailCustomizeMenu({
             />
           </DropdownMenuTrigger>
         </TooltipTrigger>
-        <TooltipContent side="right" sideOffset={6}>
+        <TooltipContent side={popupSide} sideOffset={6}>
           {label}
         </TooltipContent>
       </Tooltip>

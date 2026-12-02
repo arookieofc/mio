@@ -1,4 +1,3 @@
-import { listOwnsDock, workspaceListVisibility } from '../right-sidebar/tool-dock-state'
 import type { UISlice, UISliceGet, UISliceSet } from './ui-slice-contract'
 import { formatAgentTypeLabel } from '../../../../../shared/agent-status/presentation/agent-type-label'
 import { agentKindForAgentType } from '../../../lib/agent-status/aggregation/worktree-agent-status'
@@ -63,8 +62,8 @@ export function createUiAgentActions(
     ...createUiActivityActions(set, get),
     sidebarOpen: true,
     sidebarWidth: 280,
-    toggleSidebar: () => get().setSidebarOpen(!listOwnsDock(get())),
-    setSidebarOpen: (open) => set((s) => workspaceListVisibility(s, open)),
+    toggleSidebar: () => get().setSidebarOpen(!get().sidebarOpen),
+    setSidebarOpen: (open) => set({ sidebarOpen: open }),
     setSidebarWidth: (width) => set({ sidebarWidth: width }),
     sidebarCollapsed: false,
     setSidebarCollapsed: (collapsed) => set({ sidebarCollapsed: collapsed }),

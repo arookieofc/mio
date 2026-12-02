@@ -1,3 +1,4 @@
+import { AppRailPopupSide } from './app-rail-popup-side'
 import React, { useId, useMemo, useRef, useState } from 'react'
 import { Settings } from 'lucide-react'
 import { useAppStore } from '@/store/index'
@@ -66,6 +67,7 @@ export function AppRailAccountMenu({
   onOpenSettings: () => void
   tabStop: boolean
 }): React.JSX.Element {
+  const popupSide = React.useContext(AppRailPopupSide)
   const t = useTranslate()
   const signedIn = useAppStore((s) => s.orcaProfileAuthStatus?.state === 'connected')
   // A stable store reference, so the rail re-renders only when the auth status changes.
@@ -151,7 +153,7 @@ export function AppRailAccountMenu({
               />
             </DropdownMenuTrigger>
           </TooltipTrigger>
-          <TooltipContent side="right" sideOffset={6}>
+          <TooltipContent side={popupSide} sideOffset={6}>
             <span className="flex max-w-60 items-center gap-1.5">
               {account ? (
                 <span className="truncate">{account.name}</span>

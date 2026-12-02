@@ -1,3 +1,4 @@
+import { AppRailPopupSide } from './app-rail-popup-side'
 import React, { Suspense, useLayoutEffect, useRef, useState } from 'react'
 import { Ellipsis } from 'lucide-react'
 import { useTranslate } from '@/i18n/use-translate'
@@ -32,6 +33,7 @@ export function AppRailMoreMenu({
   destinations: readonly AppRailMoreDestination[]
   customizeRows: readonly AppRailCustomizeRow[]
 }): React.JSX.Element {
+  const popupSide = React.useContext(AppRailPopupSide)
   const t = useTranslate()
   const label = t('appRail.more', 'More')
   const triggerRef = useRef<HTMLButtonElement>(null)
@@ -59,7 +61,7 @@ export function AppRailMoreMenu({
             />
           </DropdownMenuTrigger>
         </TooltipTrigger>
-        <TooltipContent side="right" sideOffset={6}>
+        <TooltipContent side={popupSide} sideOffset={6}>
           {current ? `${label} · ${current}` : label}
         </TooltipContent>
       </Tooltip>

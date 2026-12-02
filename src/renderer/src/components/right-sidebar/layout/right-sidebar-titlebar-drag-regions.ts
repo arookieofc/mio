@@ -12,9 +12,6 @@ export const RIGHT_SIDEBAR_WINDOWS_TOP_ACTIVITY_STRIP_PADDING = 16
 export const RIGHT_SIDEBAR_WINDOWS_TOP_ACTIVITY_STRIP_CLASS_NAME =
   'right-sidebar-activity-strip flex h-10 min-h-10 items-center border-b border-border px-2'
 
-export function toolDockCaptionInset(side: 'left' | 'right'): string {
-  const caption = 'var(--window-controls-width, 0px)'
-  return side === 'left'
-    ? caption
-    : `max(0px, calc(${caption} - ${RIGHT_SIDEBAR_SIDE_ACTIVITY_BAR_WIDTH}px))`
+export function toolDockCaptionInset(railWidth = RIGHT_SIDEBAR_SIDE_ACTIVITY_BAR_WIDTH): string {
+  return `max(0px, calc(var(--window-controls-width, 0px) - ${railWidth}px))`
 }

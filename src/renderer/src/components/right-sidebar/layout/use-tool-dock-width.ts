@@ -1,6 +1,6 @@
 import { useLayoutEffect, useState, type RefObject } from 'react'
 
-export function useToolDockWidth(ref: RefObject<HTMLElement | null>, side: 'left' | 'right') {
+export function useToolDockWidth(ref: RefObject<HTMLElement | null>) {
   const [widths, setWidths] = useState<{ available: number | null; overlaySpace: number | null }>({
     available: null,
     overlaySpace: null
@@ -13,16 +13,9 @@ export function useToolDockWidth(ref: RefObject<HTMLElement | null>, side: 'left
       return
     }
     const measure = () => {
-      const frame = shell.getBoundingClientRect()
-      const main = center.getBoundingClientRect()
-      const rail = dock.getBoundingClientRect()
-      const available = Math.max(
-        0,
-        side === 'right'
-          ? frame.right - main.left
-          : frame.right - rail.left - Math.max(0, main.left - rail.right)
-      )
-      const overlaySpace = side === 'right' ? frame.width : frame.right - rail.left
+      const available = center.getBoundingClientRect().width + dock.getBoundingClientRect().width
+      const overlaySpace =
+        dock.dataset.toolDock === 'left' ? available : shell.getBoundingClientRect().width
       setWidths((previous) =>
         previous.available === available && previous.overlaySpace === overlaySpace
           ? previous
@@ -35,6 +28,6 @@ export function useToolDockWidth(ref: RefObject<HTMLElement | null>, side: 'left
     observer.observe(center)
     observer.observe(dock)
     return () => observer.disconnect()
-  }, [ref, side])
+  }, [ref])
   return widths
 }
