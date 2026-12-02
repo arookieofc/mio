@@ -2,7 +2,10 @@ import { captureEditorNavigation } from './openidea-navigation'
 import { selectAll } from '@codemirror/commands'
 import type { Text } from '@codemirror/state'
 import type { EditorView } from '@codemirror/view'
-import type { CodeGotoKind } from '@/store/code-intelligence/code-intelligence-types'
+import type {
+  CodeGotoKind,
+  EditorHierarchyMode
+} from '@/store/code-intelligence/code-intelligence-types'
 import { useCodeIntelligenceStore } from '@/store/code-intelligence/use-code-intelligence-store'
 
 const IDENT_CHAR = /[\p{L}\p{N}_$]/u
@@ -207,12 +210,12 @@ export function runCodeEditorClipboardCommand(
   }
 }
 
-export function showCallHierarchyAtCursor(view: EditorView) {
+export function showHierarchyAtCursor(view: EditorView, mode: EditorHierarchyMode) {
   const { line, column } = posToLineCol(view.state.doc, view.state.selection.main.head)
-  const request = captureEditorNavigation(view)?.callHierarchy?.(line, column)
+  const request = captureEditorNavigation(view)?.hierarchy?.(mode, line, column)
   if (!request) {
     return false
   }
-  useCodeIntelligenceStore.setState({ callHierarchyRequest: request })
+  useCodeIntelligenceStore.setState({ hierarchyRequest: request })
   return true
 }

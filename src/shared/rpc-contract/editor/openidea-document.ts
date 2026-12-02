@@ -45,6 +45,8 @@ export const OpenIdeaDocumentParams = lazyZodSchema(() => {
       z.object({ kind: z.literal('inlayHints'), handle, version, range }),
       z.object({ kind: z.literal('callHierarchy'), handle, version, pos: position, direction }),
       z.object({ kind: z.literal('inspectCalls'), pos: position, direction }),
+      z.object({ kind: z.literal('typeHierarchy'), handle, version, pos: position, direction }),
+      z.object({ kind: z.literal('inspectTypes'), pos: position, direction }),
       z.object({ kind: z.literal('hover'), handle, version, pos: position }),
       z.object({ kind: z.literal('signature'), handle, version, pos: position }),
       z.object({
@@ -157,23 +159,24 @@ export type OpenIdeaInlayHint = {
   paddingRight: boolean
   tooltip: string | null
 }
-export type CallHierarchyDirection = 'incoming' | 'outgoing'
-export type OpenIdeaCallItem = {
+export type OpenIdeaHierarchyDirection = 'incoming' | 'outgoing'
+export type OpenIdeaHierarchyItem = {
   name: string
+  detail?: string | null
   path: string
   uri?: string | null
   selectionRange: OpenIdeaRange
   fromPath?: string | null
   fromRanges: OpenIdeaRange[]
 }
-export type OpenIdeaCallHierarchy = {
-  root?: OpenIdeaCallItem | null
-  items: OpenIdeaCallItem[]
+export type OpenIdeaHierarchy = {
+  root?: OpenIdeaHierarchyItem | null
+  items: OpenIdeaHierarchyItem[]
   incomplete: string | null
 }
 export type OpenIdeaDocumentResult =
   | { kind: 'inlayHints'; hints: OpenIdeaInlayHint[] }
-  | { kind: 'callHierarchy'; hierarchy: OpenIdeaCallHierarchy }
+  | { kind: 'callHierarchy' | 'typeHierarchy'; hierarchy: OpenIdeaHierarchy }
   | { kind: 'quickFixes'; actions: OpenIdeaQuickFix[] }
   | { kind: 'textEdits'; edits: OpenIdeaTextEdit[] }
   | OpenIdeaEditStatus

@@ -70,7 +70,7 @@ export const useCodeIntelligenceStore = create<CodeIntelligenceState>((set, get)
     chooser: null,
     outline: null,
     renameRequest: null,
-    callHierarchyRequest: null,
+    hierarchyRequest: null,
     quickFixRequest: null,
     contextMenu: null,
     statusHint: null,

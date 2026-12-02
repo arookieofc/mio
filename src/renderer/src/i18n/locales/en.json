@@ -25318,6 +25318,18 @@
     "description": "Show inferred types and parameter names from the language server beside your code.",
     "keywords": "inlay hints types parameters language server"
   },
+  "ideTypes": {
+    "title": "Type Hierarchy",
+    "unavailable": "Type hierarchy is unavailable on this workspace host.",
+    "changed": "The workspace or document changed. Reopen the type hierarchy.",
+    "loading": "Finding related types…",
+    "partial": "Some related types are outside this workspace.",
+    "noParents": "No supertypes found in this workspace.",
+    "noChildren": "No subtypes found in this workspace.",
+    "explore": "Explore hierarchy for {{name}}",
+    "parents": "Supertypes",
+    "children": "Subtypes"
+  },
   "ideCalls": {
     "unavailable": "Call hierarchy is unavailable on this workspace host.",
     "outside": "This symbol is outside the workspace.",

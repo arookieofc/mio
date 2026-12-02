@@ -24570,6 +24570,18 @@
     "description": "在程式碼旁顯示語言伺服器推斷的型別和參數名稱。",
     "keywords": "行內提示 型別 參數 語言伺服器"
   },
+  "ideTypes": {
+    "title": "型別階層",
+    "unavailable": "此工作區主機不支援型別階層。",
+    "changed": "工作區或文件已變更，請重新開啟型別階層。",
+    "loading": "正在尋找相關型別…",
+    "partial": "部分相關型別位於目前工作區之外。",
+    "noParents": "此工作區中找不到父型別。",
+    "noChildren": "此工作區中找不到子型別。",
+    "explore": "檢視 {{name}} 的型別階層",
+    "parents": "父型別",
+    "children": "子型別"
+  },
   "ideCalls": {
     "unavailable": "此工作區主機不支援呼叫階層。",
     "outside": "此符號位於工作區之外。",

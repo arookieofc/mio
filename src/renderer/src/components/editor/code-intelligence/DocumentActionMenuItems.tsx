@@ -39,25 +39,32 @@ export function DocumentActionMenuItems({
   }
   return (
     <>
-      {menu.navigation?.callHierarchy && (
-        <button
-          type="button"
-          role="menuitem"
-          className="flex w-full items-center gap-2 rounded px-2 py-1 text-xs hover:bg-accent hover:text-accent-foreground"
-          onClick={() => {
-            const request = menu.navigation?.callHierarchy?.(menu.line, menu.column)
-            onClose()
-            if (request) {
-              useCodeIntelligenceStore.setState({ callHierarchyRequest: request })
-            }
-          }}
-        >
-          {t('ideCalls.title', 'Call Hierarchy')}
-          <span className="ml-auto font-mono text-[10px] text-muted-foreground">
-            {formatKeybindingList(['Alt+Shift+H'], getShortcutPlatform())}
-          </span>
-        </button>
-      )}
+      {menu.navigation?.hierarchy &&
+        (['call', 'type'] as const).map((mode) => (
+          <button
+            key={mode}
+            type="button"
+            role="menuitem"
+            className="flex w-full items-center gap-2 rounded px-2 py-1 text-xs hover:bg-accent hover:text-accent-foreground"
+            onClick={() => {
+              const request = menu.navigation?.hierarchy?.(mode, menu.line, menu.column)
+              onClose()
+              if (request) {
+                useCodeIntelligenceStore.setState({ hierarchyRequest: request })
+              }
+            }}
+          >
+            {mode === 'call'
+              ? t('ideCalls.title', 'Call Hierarchy')
+              : t('ideTypes.title', 'Type Hierarchy')}
+            <span className="ml-auto font-mono text-[10px] text-muted-foreground">
+              {formatKeybindingList(
+                [mode === 'call' ? 'Alt+Shift+H' : 'Alt+Shift+T'],
+                getShortcutPlatform()
+              )}
+            </span>
+          </button>
+        ))}
       {edit && (
         <>
           {item(

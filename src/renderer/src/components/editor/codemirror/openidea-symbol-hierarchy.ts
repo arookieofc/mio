@@ -2,11 +2,15 @@ import { translate } from '@/i18n/i18n'
 import type { Text } from '@codemirror/state'
 import { relativePathInsideRoot } from '../../../../../shared/file-access/cross-platform-path'
 import type { EditorSourceWorkspace } from '@/lib/editor/file-operations/editor-source-location'
-import type { EditorCallHierarchyRequest } from '@/store/code-intelligence/code-intelligence-types'
+import type {
+  EditorHierarchyMode,
+  EditorHierarchyRequest
+} from '@/store/code-intelligence/code-intelligence-types'
 import type { OpenIdeaEditorDocument } from './openidea-editor-document'
 import { sendOpenIdeaDocument } from './openidea-document-rpc'
 
-export function editorCallHierarchy(
+export function editorHierarchy(
+  mode: EditorHierarchyMode,
   document: OpenIdeaEditorDocument,
   doc: Text,
   viewId: string,
@@ -14,26 +18,42 @@ export function editorCallHierarchy(
   filePath: string,
   line: number,
   column: number
-): EditorCallHierarchyRequest {
+): EditorHierarchyRequest {
   const pos = { line: line - 1, col: column - 1 }
+  const types = mode === 'type'
+  const protocol = types ? 2 : 1
+  const changed = () =>
+    types
+      ? translate(
+          'ideTypes.changed',
+          'The workspace or document changed. Reopen the type hierarchy.'
+        )
+      : translate(
+          'ideCalls.changed',
+          'The workspace or document changed. Reopen the call hierarchy.'
+        )
   return {
+    mode,
     viewId,
     origin: { filePath, line, column, workspace },
     async load(direction, item) {
       const route = await document.routeFor(doc)
-      if (!route || route === 'legacy' || !route.semanticViewsProtocol) {
+      if (!route || route === 'legacy' || route.semanticViewsProtocol < protocol) {
         throw new Error(
-          translate('ideCalls.unavailable', 'Call hierarchy is unavailable on this workspace host.')
+          types
+            ? translate(
+                'ideTypes.unavailable',
+                'Type hierarchy is unavailable on this workspace host.'
+              )
+            : translate(
+                'ideCalls.unavailable',
+                'Call hierarchy is unavailable on this workspace host.'
+              )
         )
       }
       const source = await document.editTarget(doc, pos)
-      if (!source?.route.semanticViewsProtocol) {
-        throw new Error(
-          translate(
-            'ideCalls.changed',
-            'The workspace or document changed. Reopen the call hierarchy.'
-          )
-        )
+      if (!source || source.route.semanticViewsProtocol < protocol) {
+        throw new Error(changed())
       }
       const relativePath = item && relativePathInsideRoot(workspace.root, item.path)
       if (item && !relativePath) {
@@ -43,28 +63,31 @@ export function editorCallHierarchy(
         item && relativePath
           ? await sendOpenIdeaDocument(
               { ...source.route, relativePath },
-              { kind: 'inspectCalls', pos: item.selectionRange.start, direction }
+              {
+                kind: types ? 'inspectTypes' : 'inspectCalls',
+                pos: item.selectionRange.start,
+                direction
+              }
             )
           : await sendOpenIdeaDocument(source.route, {
-              kind: 'callHierarchy',
+              kind: types ? 'typeHierarchy' : 'callHierarchy',
               handle: source.handle,
               version: source.version,
               pos,
               direction
             })
       if (
-        result.kind !== 'callHierarchy' ||
+        !('hierarchy' in result) ||
+        result.kind !== (types ? 'typeHierarchy' : 'callHierarchy') ||
         !source.isCurrent() ||
         !(await source.isOwnerCurrent())
       ) {
-        throw new Error(
-          translate(
-            'ideCalls.changed',
-            'The workspace or document changed. Reopen the call hierarchy.'
-          )
-        )
+        throw new Error(changed())
       }
       const { root, items, incomplete } = result.hierarchy
+      if (types && item && root?.name !== item.name) {
+        throw new Error(changed())
+      }
       const inside = items.filter((i) => !i.uri && relativePathInsideRoot(workspace.root, i.path))
       return {
         root,

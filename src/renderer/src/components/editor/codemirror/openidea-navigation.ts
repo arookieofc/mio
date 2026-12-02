@@ -1,4 +1,4 @@
-import { editorCallHierarchy } from './openidea-call-hierarchy'
+import { editorHierarchy } from './openidea-symbol-hierarchy'
 import { runEditorDocumentAction } from './openidea-document-actions'
 import { loadEditorQuickFixes } from './openidea-quick-fixes'
 import { prepareEditorRename } from './openidea-rename'
@@ -45,9 +45,10 @@ export function captureEditorNavigation(view: EditorView): EditorNavigationSourc
   return {
     workspace,
     viewId: context.viewId,
-    callHierarchy: workspace
-      ? (line, column) =>
-          editorCallHierarchy(
+    hierarchy: workspace
+      ? (mode, line, column) =>
+          editorHierarchy(
+            mode,
             binding.document,
             doc,
             context.viewId,

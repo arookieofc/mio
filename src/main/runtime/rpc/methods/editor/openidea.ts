@@ -69,7 +69,7 @@ export const OPENIDEA_METHODS = [
       configured: Boolean(await configuredOpenIdeaServer()),
       documentProtocol: 1,
       navigationProtocol: 1,
-      semanticViewsProtocol: 1,
+      semanticViewsProtocol: 2,
       renameProtocol: 1,
       quickFixProtocol: 1,
       documentActionsProtocol: 1,

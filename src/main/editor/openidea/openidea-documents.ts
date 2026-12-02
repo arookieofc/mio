@@ -1,4 +1,4 @@
-import { queryCallHierarchy } from './openidea-call-hierarchy'
+import { queryHierarchy } from './openidea-hierarchy'
 import { queryOpenIdeaDocument } from './openidea-document-queries'
 import {
   OpenIdeaWorkspaceEdit,
@@ -80,13 +80,13 @@ export class OpenIdeaDocuments {
     op: OpenIdeaDocumentOperation,
     workspace: string
   ): Promise<OpenIdeaDocumentResult> {
-    if (op.kind === 'inspectCalls') {
+    if (op.kind === 'inspectCalls' || op.kind === 'inspectTypes') {
       const opened = await server.invoke<DocumentSnapshot>('doc_open', { path })
       try {
         if (opened.large || opened.text.length > 1_000_000) {
           throw new Error('Document exceeds the IDE text limit')
         }
-        return await queryCallHierarchy(server, opened.id, op, this.nextRequest++)
+        return await queryHierarchy(server, opened.id, op, this.nextRequest++)
       } finally {
         await server.invoke('doc_close', { doc: opened.id })
       }

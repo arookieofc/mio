@@ -24729,6 +24729,18 @@
     "description": "在代码旁显示语言服务器推断的类型和参数名称。",
     "keywords": "行内提示 类型 参数 语言服务器"
   },
+  "ideTypes": {
+    "title": "类型层级",
+    "unavailable": "此工作区主机不支持类型层级。",
+    "changed": "工作区或文档已更改，请重新打开类型层级。",
+    "loading": "正在查找相关类型…",
+    "partial": "部分相关类型位于当前工作区之外。",
+    "noParents": "此工作区中未找到父类型。",
+    "noChildren": "此工作区中未找到子类型。",
+    "explore": "查看 {{name}} 的类型层级",
+    "parents": "父类型",
+    "children": "子类型"
+  },
   "ideCalls": {
     "unavailable": "这个工作区主机不支持调用层级。",
     "outside": "该符号位于工作区之外。",

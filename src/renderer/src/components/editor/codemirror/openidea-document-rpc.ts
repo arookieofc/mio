@@ -18,7 +18,10 @@ export function sendOpenIdeaDocument(route: OpenIdeaRoute, operation: OpenIdeaDo
       wake: false,
       expectedEnvironmentPairingRevision: route.pairingRevision,
       timeoutMs:
-        operation.kind === 'callHierarchy' || operation.kind === 'inspectCalls'
+        operation.kind === 'callHierarchy' ||
+        operation.kind === 'inspectCalls' ||
+        operation.kind === 'typeHierarchy' ||
+        operation.kind === 'inspectTypes'
           ? 120_000
           : undefined
     }
