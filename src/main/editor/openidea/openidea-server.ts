@@ -1,3 +1,4 @@
+import { EventEmitter } from 'node:events'
 import { isAbsolute } from 'node:path'
 import { spawnProcess } from '@orca/process-host'
 import {
@@ -18,6 +19,14 @@ export function startOpenIdeaServer(binary: string) {
     new StreamMessageReader(child.stdout),
     new StreamMessageWriter(child.stdin)
   )
+  const events = new EventEmitter()
+  rpc.onNotification('event', (message) => {
+    events.emit('ide-event', message)
+  })
+  rpc.onNotification('channel', ({ id, data }) => {
+    events.emit(`channel:${id}`, data)
+  })
+  let nextOutputChannel = 0x40000000
   child.stderr.resume()
   let closed = false
   const close = (): void => {
@@ -40,11 +49,15 @@ export function startOpenIdeaServer(binary: string) {
   rpc.onClose(close)
   rpc.listen()
 
-  async function request<T>(method: string, params: Record<string, unknown>): Promise<T> {
+  async function request<T>(
+    method: string,
+    params: Record<string, unknown>,
+    timeoutMs: number | null = 30_000
+  ): Promise<T> {
     if (closed) {
       throw new Error('OpenIDEA server disconnected')
     }
-    const timer = setTimeout(close, 30_000)
+    const timer = timeoutMs === null ? undefined : setTimeout(close, timeoutMs)
     try {
       return await rpc.sendRequest<T>(method, params)
     } finally {
@@ -56,7 +69,14 @@ export function startOpenIdeaServer(binary: string) {
     close,
     onClose: rpc.onDispose,
     onEvent<T>(listener: (message: { window: string | null; event: T }) => void) {
-      return rpc.onNotification('event', listener)
+      events.on('ide-event', listener)
+      return { dispose: () => events.off('ide-event', listener) }
+    },
+    outputChannel<T>(listener: (data: T) => void) {
+      const id = nextOutputChannel++
+      const key = `channel:${id}`
+      events.on(key, listener)
+      return { id, dispose: () => events.off(key, listener) }
     },
     get closed() {
       return closed
@@ -67,8 +87,8 @@ export function startOpenIdeaServer(binary: string) {
         throw new Error(`Unsupported OpenIDEA protocol ${info.protocol}`)
       }
     },
-    invoke<T>(cmd: string, args: Record<string, unknown>): Promise<T> {
-      return request<T>('invoke', { window: 'main', cmd, args })
+    invoke<T>(cmd: string, args: Record<string, unknown>, timeoutMs?: number | null): Promise<T> {
+      return request<T>('invoke', { window: 'main', cmd, args }, timeoutMs)
     }
   }
 }

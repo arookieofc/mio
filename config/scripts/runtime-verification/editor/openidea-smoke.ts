@@ -1,3 +1,4 @@
+import { verifyProjectRuns } from './openidea-run-smoke'
 import { verifyDebugChannel } from './openidea-debug-smoke'
 import assert from 'node:assert/strict'
 import { setTimeout as delay } from 'node:timers/promises'
@@ -18,7 +19,7 @@ async function verify(): Promise<void> {
       'Set ORCA_OPENIDEA_SERVER and OPENIDEA_SMOKE_PYTHON to the server and a Python interpreter with debugpy.'
     )
   }
-  const root = await mkdtemp(join(tmpdir(), 'orca-ide-smoke-'))
+  const root = await mkdtemp(join(tmpdir(), 'orca ide smoke '))
   const source = join(root, 'main.ts')
   const program = join(root, 'example.py')
   const original = 'export const example = 1\n'
@@ -199,8 +200,9 @@ async function verify(): Promise<void> {
     assert.equal(await readFile(source, 'utf8'), original)
 
     await verifyDebugChannel(binary, root, program, python)
+    await verifyProjectRuns(binary, root)
     console.log(
-      'Verified split-view draft completion, cross-file definition and references, transactional rename and draft recovery, debug ownership, event replay, stepping and evaluation.'
+      'Verified project run ownership, idempotent launch, live output, stop and test failure navigation, split-view draft completion, cross-file definition and references, transactional rename and draft recovery, debug ownership, event replay, stepping and evaluation.'
     )
   } finally {
     server.close()

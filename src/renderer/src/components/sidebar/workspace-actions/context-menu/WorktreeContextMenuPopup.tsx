@@ -6,7 +6,9 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu'
-import { Bell, BellOff, Pencil, Pin, PinOff, Unlink } from 'lucide-react'
+import { openProjectRuns } from '@/components/editor/run/open-project-runs'
+import { getWorktreeExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
+import { Play, Bell, BellOff, Pencil, Pin, PinOff, Unlink } from 'lucide-react'
 import { cn } from '@/lib/class-names'
 import { WorktreeRowOpenInSubMenu } from '../open/WorktreeRowOpenInSubMenu'
 import { WorktreeDeveloperMenu } from '../open/WorktreeDeveloperMenu'
@@ -112,6 +114,19 @@ export function WorktreeContextMenuPopup({
             <DropdownMenuLabel>
               {t('auto.components.sidebar.WorktreeContextMenu.workspaceSection', 'Workspace')}
             </DropdownMenuLabel>
+          )}
+          {!isMultiContext && !openedFromAgentRow && (
+            <DropdownMenuItem
+              onSelect={() =>
+                openProjectRuns(
+                  worktree.id,
+                  getWorktreeExecutionHostId(worktree, repo ?? undefined)
+                )
+              }
+            >
+              <Play aria-hidden="true" />
+              {t('projectRun.title', 'Run and Test')}
+            </DropdownMenuItem>
           )}
           {!isMultiContext && <WorktreeWslHostStartMenuItem worktreeId={worktree.id} />}
           {isMultiContext ? (

@@ -4,6 +4,11 @@ import { OPENIDEA_DEBUG_METHODS } from './openidea-debug'
 import { OpenIdeaDocumentParams } from '../../../../../shared/rpc-contract/editor/openidea-document'
 import { rpcCallerOperationKey } from '../../callers/rpc-caller-identity'
 import type { RpcContext } from '../../core'
+import { runProjectOperation } from '../../../../editor/openidea/openidea-project-run'
+import {
+  OpenIdeaRunParams,
+  OpenIdeaTrustRunProject
+} from '../../../../../shared/rpc-contract/editor/openidea-run'
 import { resolveOpenIdeaWorkspace } from './openidea-workspace'
 import { searchOpenIdeaSymbols } from '../../../../editor/openidea/openidea-project-symbols'
 import {
@@ -12,6 +17,7 @@ import {
 } from '../../../../../shared/rpc-contract/editor/openidea-params'
 import { configuredOpenIdeaServer } from '../../../../editor/openidea/openidea-server'
 import {
+  acquireOpenIdeaProject,
   completeOpenIdeaSnapshot,
   runOpenIdeaDocumentOperation
 } from '../../../../editor/openidea/openidea-project'
@@ -55,6 +61,41 @@ export const OPENIDEA_METHODS = [
       renameProtocol: 1,
       debugProtocol: 1
     })
+  }),
+  defineMethod({
+    name: 'editor.trustRunProject',
+    permission: 'host-admin',
+    params: OpenIdeaTrustRunProject,
+    handler: async ({ worktree, expectedRoot }, ctx) => {
+      const binary = configuredOpenIdeaServer()
+      const owner = await resolveOpenIdeaWorkspace(ctx, worktree)
+      if (!binary || owner.root !== expectedRoot) {
+        throw new Error('The project changed. Refresh its trust status.')
+      }
+      const held = await acquireOpenIdeaProject(binary, owner.root, owner.caller)
+      try {
+        await held.server.invoke('project_trust_set', {
+          path: owner.root,
+          trusted: true,
+          folder: false
+        })
+        return { trusted: true }
+      } finally {
+        held.release()
+      }
+    }
+  }),
+  defineMethod({
+    name: 'editor.projectRun',
+    permission: 'workspace',
+    params: OpenIdeaRunParams,
+    handler: async ({ worktree, operation }, ctx) => {
+      const binary = configuredOpenIdeaServer()
+      if (!binary) {
+        throw new Error('Configure OpenIDEA on the workspace host to run projects.')
+      }
+      return runProjectOperation(binary, await resolveOpenIdeaWorkspace(ctx, worktree), operation)
+    }
   }),
   defineMethod({
     name: 'editor.projectSymbols',

@@ -1,4 +1,7 @@
 import type { OpenIdeaEditorContext } from '@/lib/editor/file-operations/editor-language-host'
+import { resolveEditorHost } from '@/lib/editor/file-operations/editor-language-host'
+import { toRuntimeExecutionHostId } from '../../../../../shared/execution-host/execution-host'
+import { openProjectRuns } from '../run/open-project-runs'
 import { debugFileKey } from '@/store/debug/debug-file-owner'
 import { useDebugLaunchPresets } from './use-debug-launch-presets'
 import { useMemo, useState } from 'react'
@@ -168,6 +171,28 @@ export function EditorDebugBar({
     <div className="flex shrink-0 flex-col border-t border-border bg-card/80">
       <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-1.5 text-xs">
         <div className="flex flex-wrap items-center gap-2">
+          {worktreeId && (
+            <Button
+              type="button"
+              size="xs"
+              variant="outline"
+              onClick={() => {
+                const host = resolveEditorHost(context)
+                if (host) {
+                  openProjectRuns(
+                    worktreeId,
+                    host.kind === 'environment'
+                      ? toRuntimeExecutionHostId(host.environmentId)
+                      : 'local'
+                  )
+                }
+              }}
+              disabled={!resolveEditorHost(context)}
+            >
+              <Play aria-hidden="true" />
+              {t('projectRun.title', 'Run and Test')}
+            </Button>
+          )}
           <Bug className="size-3.5 text-primary" />
 
           {discoveredConfigs.length > 0 ? (
