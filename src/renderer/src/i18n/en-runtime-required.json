@@ -3243,10 +3243,6 @@
         "remove": "Remove",
         "removed": "Removed"
       },
-      "turnDiff": {
-        "changedFiles_one": "{{count}} changed file",
-        "changedFiles_other": "{{count}} changed files"
-      },
       "workerDock": {
         "backgroundCommandCount_one": "{{count}} background command",
         "backgroundCommandCount_other": "{{count}} background commands",

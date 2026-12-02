@@ -5,6 +5,7 @@ import {
 import type { Tab } from '../../../../../shared/workspace-layout/tab-groups/tab-types'
 import { parseExecutionHostId } from '../../../../../shared/execution-host/execution-host'
 import { forgetDirectlyOpenedChat } from '@/runtime/web-session-tabs-sync/tracking/directly-opened-chat-tabs'
+import { clearChatTurnDiffsForTab } from '@/store/native-chat/chat-turn-diffs-store'
 import { retireNativeChatDraftPosition } from '../drafts/native-chat-composer-draft-memory'
 import { readNativeChatComposerDraft } from '../drafts/native-chat-composer-draft-store'
 import { structuredAgentSessionDraftScopeKey } from '../drafts/native-chat-draft-scope'
@@ -16,6 +17,7 @@ type TabsByWorktree = Record<string, Tab[]>
 
 /** Retires the tab's draft position and closes the sheet on loss of the last view. */
 export function retireNativeChatTab(tab: Tab, nextTabsByWorktree: TabsByWorktree): void {
+  clearChatTurnDiffsForTab(tab.id)
   const host = parseExecutionHostId(tab.executionHostId)
   if (host?.kind === 'runtime') {
     forgetDirectlyOpenedChat(host.environmentId, tab.worktreeId, tab.entityId, tab.id)

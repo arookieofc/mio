@@ -1,4 +1,5 @@
 import { useAppStore } from '@/store'
+import { clearChatTurnDiffsForTabs } from '@/store/native-chat/chat-turn-diffs-store'
 import { releaseNativeChatViewTabs } from '../ownership/native-chat-view-memory'
 import { chatViewRetention } from './native-chat-view-retention'
 import { forgetNativeChatAsyncSkipsForTabs } from '../../prompts/use-native-chat-async-questions'
@@ -9,6 +10,7 @@ export function releaseClosedChatTabs(closed: ReadonlySet<string>): void {
   chatViewRetention.forget(closed)
   releaseNativeChatViewTabs(closed)
   forgetNativeChatAsyncSkipsForTabs(closed)
+  clearChatTurnDiffsForTabs(closed)
 }
 
 // Chat tabs a layer has owned, by workspace: only they can hold released state.

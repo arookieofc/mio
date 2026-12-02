@@ -1,6 +1,7 @@
 import { useAppStore } from '@/store'
-import { useSourceControlSectionActive } from './worktree-scope'
-import { useCallback, useMemo, useRef, useState, useSyncExternalStore } from 'react'
+import { setWorktreeSourceControlChatScopeActive } from '@/store/native-chat/chat-turn-diffs-store'
+import { useSourceControlScope, useSourceControlSectionActive } from './worktree-scope'
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { BoundedMap } from '../../../../../../shared/collections/bounded-map'
 import { resolveSourceControlGroupOrder } from '../../../../../../shared/source-control/listing/source-control-section-order'
 import { getNextSourceControlViewMode } from './header-toolbar'
@@ -42,6 +43,7 @@ export function useSourceControlPanelViewState({
   settings: SourceControlWorktreeContext['settings']
   updateSettings: SourceControlStoreActions['updateSettings']
 }) {
+  const embedded = useSourceControlScope() !== null
   const sectionActive = useSourceControlSectionActive()
   const subscribeScopeSession = useCallback(
     (listener: () => void) => (sectionActive ? subscribeChangeScopeSession(listener) : () => {}),
@@ -81,6 +83,14 @@ export function useSourceControlPanelViewState({
     },
     [activeWorktreeId, owner]
   )
+
+  const isChatSessionScopeActive = !embedded && sectionActive && changeScope.kind === 'chat-session'
+  useEffect(() => {
+    setWorktreeSourceControlChatScopeActive(activeWorktreeId, isChatSessionScopeActive)
+    return () => {
+      setWorktreeSourceControlChatScopeActive(activeWorktreeId, false)
+    }
+  }, [activeWorktreeId, isChatSessionScopeActive])
 
   const handleToggleSourceControlViewMode = useCallback(() => {
     const current = useAppStore.getState().settings

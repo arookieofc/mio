@@ -6,6 +6,7 @@ import {
 } from './worktree-git-owner-target'
 import { useCallback, useEffect, useLayoutEffect, useRef } from 'react'
 import { useAppStore } from '@/store/index'
+import { useWorktreeSourceControlChatScopeActive } from '@/store/native-chat/chat-turn-diffs-store'
 import { useRepoById } from '@/store/repos/use-repository-catalog'
 import { useWorktreeById } from '@/store/workspaces/selection/use-selected-worktree'
 import { isGitRepoKind } from '../../../../../../shared/repository/repo-kind'
@@ -75,6 +76,9 @@ export function useWorktreeGitStatusObservation(
   const rightSidebarOpen = useAppStore((s) => s.rightSidebarOpen)
   const rightSidebarTab = useAppStore((s) => s.rightSidebarTab)
   const rightSidebarExplorerView = useAppStore((s) => s.rightSidebarExplorerView)
+  const chatSessionScopeActive = useWorktreeSourceControlChatScopeActive(
+    owner ? null : activeWorktreeId
+  )
   const pollingAllowed = useAppStore((s) =>
     owner
       ? options.enabled === true
@@ -84,7 +88,8 @@ export function useWorktreeGitStatusObservation(
           rightSidebarOpen: s.rightSidebarOpen,
           rightSidebarTab: s.rightSidebarTab,
           rightSidebarExplorerView: s.rightSidebarExplorerView,
-          openFiles: s.openFiles
+          openFiles: s.openFiles,
+          sourceControlShowingChatSession: chatSessionScopeActive
         })
   )
   const interactiveConsumerVisible = useAppStore((s) =>
@@ -96,7 +101,8 @@ export function useWorktreeGitStatusObservation(
           rightSidebarOpen: s.rightSidebarOpen,
           rightSidebarTab: s.rightSidebarTab,
           rightSidebarExplorerView: s.rightSidebarExplorerView,
-          openFiles: s.openFiles
+          openFiles: s.openFiles,
+          sourceControlShowingChatSession: chatSessionScopeActive
         })
   )
 

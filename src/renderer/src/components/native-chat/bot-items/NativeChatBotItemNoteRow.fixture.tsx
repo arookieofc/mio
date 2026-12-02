@@ -316,7 +316,6 @@ export const turnLines = defineFixture({
       liveTurnKey: undefined,
       receipts: new Map(),
       turnStatuses: { active: null, completedByTurn: {} },
-      turnDiffs: new Map(),
       expandedTurnKeys: new Set(),
       isWorking: false,
       lifecycleWorking: false

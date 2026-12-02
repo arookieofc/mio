@@ -61,6 +61,9 @@ function scopeCountTitle(
 }
 
 function scopeTriggerLabel(t: Translate, scope: SourceControlChangeScope): string {
+  if (scope.kind === 'chat-session') {
+    return t('components.rightSidebar.chatChanges.scope', 'Chat changes')
+  }
   if (scope.kind === 'commit') {
     return scope.commit.subject
   }

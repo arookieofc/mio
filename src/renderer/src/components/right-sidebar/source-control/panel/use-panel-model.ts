@@ -51,7 +51,8 @@ export function useSourceControlPanelModel() {
     inFlightRemoteOpKind,
     isRemoteOperationInAnotherWorktree,
     isAbortingOperation,
-    isBranchVisible,
+    isBranchVisible: _isBranchVisible,
+    isGitBranchVisible,
     isCommitting,
     isCreatePrIntentInFlight,
     isCreatingPr,
@@ -182,7 +183,7 @@ export function useSourceControlPanelModel() {
     activeWorktree,
     activeWorktreeId,
     fetchUpstreamStatus,
-    isBranchVisible,
+    isBranchVisible: isGitBranchVisible,
     isFolder,
     worktreePath
   })

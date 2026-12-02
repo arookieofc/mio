@@ -1,28 +1,218 @@
-import { useMemo } from 'react'
+import { useEffect, useMemo, useState } from 'react'
+import { agentJournalItemSubagentId } from '../../../../../../shared/agent-session/journal/agent-session-journal-producer'
+import type { NativeChatMessage } from '../../../../../../shared/native-chat/native-chat-types'
 import type { NativeChatSubagentRow } from '../../../../../../shared/native-chat/transcript/native-chat-transcript-projection'
 import { nativeChatRowsInTranscriptOrder } from '../../subagents/native-chat-subagent-scope'
 import {
-  nativeChatTurnDiffs,
-  type NativeChatTurnDiff
+  computeIncrementalNativeChatTurnDiffs,
+  type NativeChatTurnDiff,
+  type NativeChatTurnDiffIncrementalCache
 } from '../../../../../../shared/native-chat/tools/native-chat-turn-diffs'
 import type { NativeChatTurnRows } from '../../conversation/slots/use-native-chat-turn-membership'
+import type { NativeChatFileLinkContext } from '../../links/actions/native-chat-file-link-context'
+import {
+  publishChatTurnDiffs,
+  type ChatTurnDiffTurnMeta
+} from '@/store/native-chat/chat-turn-diffs-store'
+
+export type NativeChatTurnDiffSource = {
+  tabId: string
+  sessionId: string | null
+  worktreeId: string | null
+  fileLinkContext: NativeChatFileLinkContext | null
+  resetKey?: string
+}
+
+export type NativeChatTurnDiffState = {
+  turnDiffs: ReadonlyMap<string, NativeChatTurnDiff>
+  turnMetaByKey: ReadonlyMap<string, ChatTurnDiffTurnMeta>
+}
 
 const NO_TURN_DIFFS: ReadonlyMap<string, NativeChatTurnDiff> = new Map()
+const NO_TURN_META: ReadonlyMap<string, ChatTurnDiffTurnMeta> = new Map()
+const EMPTY_TURN_DIFF_STATE: NativeChatTurnDiffState = {
+  turnDiffs: NO_TURN_DIFFS,
+  turnMetaByKey: NO_TURN_META
+}
 
-/** Count subagent edits in their owning turn; omit totals without a journal or for partially loaded turns. */
+const MAX_PROMPT_PREVIEW_CHARS = 80
+
+function extractPromptPreview(message: NativeChatMessage): string | undefined {
+  if (message.role !== 'user') {
+    return undefined
+  }
+  for (const block of message.blocks) {
+    if (block.type !== 'text') {
+      continue
+    }
+    const line = block.text
+      .split(/\r?\n/)
+      .map((part) => part.trim())
+      .find((part) => part.length > 0)
+    if (!line) {
+      continue
+    }
+    return line.length > MAX_PROMPT_PREVIEW_CHARS
+      ? `${line.slice(0, MAX_PROMPT_PREVIEW_CHARS - 1)}…`
+      : line
+  }
+  return undefined
+}
+
+function buildSubagentSectionsMap(
+  subagentRows: readonly NativeChatSubagentRow[]
+): ReadonlyMap<string, readonly string[]> | undefined {
+  if (subagentRows.length === 0) {
+    return undefined
+  }
+  const map = new Map<string, readonly string[]>()
+  for (const row of subagentRows) {
+    const agentId = agentJournalItemSubagentId(row.message)
+    if (agentId) {
+      map.set(row.message.id, [agentId])
+    }
+  }
+  return map.size > 0 ? map : undefined
+}
+
+function buildTurnMetaByKey(
+  messages: readonly NativeChatMessage[],
+  turnKeys: readonly (string | undefined)[],
+  diffs: ReadonlyMap<string, NativeChatTurnDiff>,
+  prevMetaByKey: ReadonlyMap<string, ChatTurnDiffTurnMeta>
+): ReadonlyMap<string, ChatTurnDiffTurnMeta> {
+  if (diffs.size === 0) {
+    return NO_TURN_META
+  }
+  const turnNumbers = new Map<string, number>()
+  const previews = new Map<string, string>()
+  const timestamps = new Map<string, number>()
+  let nextTurnNumber = 0
+
+  for (let index = 0; index < messages.length; index += 1) {
+    const turnKey = turnKeys[index]
+    if (!turnKey) {
+      continue
+    }
+    if (!turnNumbers.has(turnKey)) {
+      nextTurnNumber += 1
+      turnNumbers.set(turnKey, nextTurnNumber)
+    }
+    if (!diffs.has(turnKey)) {
+      continue
+    }
+    const message = messages[index]!
+    if (!timestamps.has(turnKey) && message.timestamp !== null && message.timestamp > 0) {
+      timestamps.set(turnKey, message.timestamp)
+    }
+    if (!previews.has(turnKey)) {
+      const preview = extractPromptPreview(message)
+      if (preview !== undefined) {
+        previews.set(turnKey, preview)
+      }
+    }
+  }
+
+  const nextMeta = new Map<string, ChatTurnDiffTurnMeta>()
+  let changed = prevMetaByKey.size !== diffs.size
+  for (const turnKey of diffs.keys()) {
+    const turnNumber = turnNumbers.get(turnKey) ?? 1
+    const promptPreview = previews.get(turnKey)
+    const timestamp = timestamps.get(turnKey)
+    const prev = prevMetaByKey.get(turnKey)
+    if (
+      prev &&
+      prev.turnNumber === turnNumber &&
+      prev.promptPreview === promptPreview &&
+      prev.timestamp === timestamp
+    ) {
+      nextMeta.set(turnKey, prev)
+    } else {
+      changed = true
+      nextMeta.set(turnKey, {
+        turnKey,
+        turnNumber,
+        ...(promptPreview !== undefined ? { promptPreview } : {}),
+        ...(timestamp !== undefined ? { timestamp } : {})
+      })
+    }
+  }
+  return changed ? nextMeta : prevMetaByKey
+}
+
+function createIncrementalTurnDiffReader(): (
+  messages: readonly NativeChatMessage[] | null,
+  turnKeys: readonly (string | undefined)[] | undefined,
+  subagentRows: readonly NativeChatSubagentRow[],
+  partialTurnKey: string | undefined
+) => NativeChatTurnDiffState {
+  let cache: NativeChatTurnDiffIncrementalCache | null = null
+  let prevMetaByKey = NO_TURN_META
+  let prevResult = EMPTY_TURN_DIFF_STATE
+
+  return (messages, turnKeys, subagentRows, partialTurnKey) => {
+    if (!messages || !turnKeys) {
+      cache = null
+      prevMetaByKey = NO_TURN_META
+      prevResult = EMPTY_TURN_DIFF_STATE
+      return EMPTY_TURN_DIFF_STATE
+    }
+    const subagentSectionsOf = buildSubagentSectionsMap(subagentRows)
+    const merged = nativeChatRowsInTranscriptOrder(messages, turnKeys, subagentRows)
+    const next = computeIncrementalNativeChatTurnDiffs(
+      cache,
+      merged.messages,
+      merged.turnKeys,
+      subagentSectionsOf,
+      partialTurnKey
+    )
+    cache = next.cache
+
+    const turnMetaByKey = buildTurnMetaByKey(
+      merged.messages,
+      merged.turnKeys,
+      next.diffs,
+      prevMetaByKey
+    )
+    prevMetaByKey = turnMetaByKey
+
+    if (prevResult.turnDiffs === next.diffs && prevResult.turnMetaByKey === turnMetaByKey) {
+      return prevResult
+    }
+    prevResult = {
+      turnDiffs: next.diffs,
+      turnMetaByKey
+    }
+    return prevResult
+  }
+}
+
+/** Incrementally derive per-turn file changes and lightweight key/meta sets for transcripts and the sidebar store. */
 export function useNativeChatTurnDiffs(
   turns: NativeChatTurnRows | null,
   subagentRows: readonly NativeChatSubagentRow[]
-): ReadonlyMap<string, NativeChatTurnDiff> {
-  // Edits never live in reply text, so a reply that only streams leaves the totals as they were.
+): NativeChatTurnDiffState {
+  // Edits never live in reply text, so a reply that only streams leaves totals and references stable.
   const messages = turns ? (turns.structureMessages ?? turns.messages) : null
   const turnKeys = turns?.turnKeys
   const partialTurnKey = turns?.partialTurnKey
-  return useMemo(() => {
-    if (!messages || !turnKeys) {
-      return NO_TURN_DIFFS
+  const [readTurnDiffs] = useState(createIncrementalTurnDiffReader)
+  return useMemo(
+    () => readTurnDiffs(messages, turnKeys, subagentRows, partialTurnKey),
+    [messages, partialTurnKey, readTurnDiffs, subagentRows, turnKeys]
+  )
+}
+
+export function usePublishNativeChatTurnDiffs(
+  source: NativeChatTurnDiffSource | undefined,
+  turns: NativeChatTurnRows | null,
+  rows: readonly NativeChatSubagentRow[],
+  latestTurnKey: string | null
+): void {
+  const state = useNativeChatTurnDiffs(source ? turns : null, rows)
+  useEffect(() => {
+    if (source) {
+      publishChatTurnDiffs({ ...source, ...state, latestTurnKey })
     }
-    const merged = nativeChatRowsInTranscriptOrder(messages, turnKeys, subagentRows)
-    return nativeChatTurnDiffs(merged.messages, merged.turnKeys, undefined, partialTurnKey)
-  }, [messages, partialTurnKey, subagentRows, turnKeys])
+  }, [source, state, latestTurnKey])
 }

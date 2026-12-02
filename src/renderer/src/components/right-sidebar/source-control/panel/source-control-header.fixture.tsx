@@ -396,3 +396,27 @@ export const overflowOpenGraphUnsupported = defineFixture({
   render: () => <Panel behind={45} graphSupported={false} />,
   interact: openOverflowMenu
 })
+
+export const chatScope = defineFixture({
+  width: panelWidth(220),
+  render: () => <Panel />,
+  interact: async (frame) => {
+    const trigger = frame.querySelector<HTMLButtonElement>(
+      '[data-testid="source-control-change-scope-trigger"]'
+    )
+    trigger?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }))
+    await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()))
+    const item = document.querySelector<HTMLElement>(
+      '[data-testid="source-control-chat-session-option"]'
+    )
+    if (!item || !trigger) {
+      throw new Error('Missing chat scope option')
+    }
+    const label = item.textContent
+    item.click()
+    await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()))
+    if (trigger.textContent !== label) {
+      throw new Error('Chat scope selection failed')
+    }
+  }
+})

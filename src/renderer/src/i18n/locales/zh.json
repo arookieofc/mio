@@ -14803,7 +14803,6 @@
             "2fe2a67580": "更多笔记动作",
             "eae2d051af": "复制所有笔记",
             "cc474e0b8c": "笔记",
-            "e131cd7128": "源代码管理仅适用于 Git 存储库",
             "c07b236287": "选择一个工作区以查看更改",
             "a5e5a11090": "放弃所有失败 - 无法在放弃之前取消暂存文件",
             "8a5ba6a988": "无法加载提交差异",
@@ -21069,11 +21068,7 @@
         "progress": "已完成 {{completed}} / {{total}} 个任务"
       },
       "turnDiff": {
-        "partial": "部分差异",
-        "changedFiles_other": "{{count}} 个已更改的文件",
-        "hide": "隐藏",
-        "hidden": "Orca 将不再显示每轮更改",
-        "showMoreFiles": "再显示 {{count}} 个文件"
+        "hide": "隐藏"
       },
       "receipt": {
         "unavailable": "所选答案不可用",
@@ -22923,7 +22918,7 @@
         "openedPullRequestsSearchCard": "拉取请求卡片",
         "turnActivityTitle": "回合活动",
         "turnDiffsTitle": "每轮更改",
-        "turnDiffsCopy": "在回复下方显示每轮更改的文件及其行数",
+        "turnDiffsCopy": "在源代码管理中显示此会话更改的文件。",
         "turnDiffsSearchChangedFiles": "已更改文件",
         "turnDiffsSearchEdits": "编辑",
         "markNewMessagesTitle": "返回聊天时标记新消息",
@@ -23816,6 +23811,33 @@
         "sendNotesToAgent_other": "将 {{count}} 条备注发送给智能体",
         "sentNotesStillListed": "备注已发送，但仍在列表中。",
         "removeSentNotes": "移除"
+      }
+    },
+    "rightSidebar": {
+      "chatChanges": {
+        "previousEdit": "上一处编辑",
+        "nextEdit": "下一处编辑",
+        "scope": "会话更改",
+        "editAdded": "已添加",
+        "editDeleted": "已删除",
+        "editRenamed": "已重命名",
+        "editModified": "已编辑",
+        "copiedDiff": "已复制",
+        "revealInChat": "在对话中定位",
+        "openFile": "打开文件",
+        "noInlinePatch": "无差异预览",
+        "turnNumber": "第 {{number}} 轮",
+        "untitledChat": "聊天会话",
+        "modeTurn": "当前轮次",
+        "modeByTurn": "按轮次",
+        "modeSession": "会话汇总",
+        "viewModeLabel": "会话更改视图",
+        "noChatSession": "打开聊天标签页以查看其更改的文件。",
+        "noChangesYet": "此会话尚无文件更改。",
+        "previousTurn": "上一轮",
+        "nextTurn": "下一轮",
+        "noMatchingFiles": "没有匹配的文件。",
+        "noChangesInTurn": "此轮没有文件更改。"
       }
     }
   },

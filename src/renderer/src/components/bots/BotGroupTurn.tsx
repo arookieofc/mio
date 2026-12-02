@@ -169,7 +169,6 @@ export const BotGroupTurn = memo(function BotGroupTurn({
           completedByTurn: working || subagentOpen ? {} : { [turn.operationId]: status }
         },
         expandedTurnKeys: expandedKeys,
-        turnDiffs: new Map(),
         isWorking: scope.working,
         lifecycleWorking: scope.working,
         subagentHeads
