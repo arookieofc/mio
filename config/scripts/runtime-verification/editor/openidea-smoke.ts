@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { setTimeout as delay } from 'node:timers/promises'
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { OpenIdeaDebugChannel } from '../../../../src/main/editor/openidea/openidea-debug-channel'
 import { acquireOpenIdeaProject } from '../../../../src/main/editor/openidea/openidea-project'
@@ -30,6 +31,7 @@ async function verify(): Promise<void> {
     await Promise.all([
       writeFile(join(root, 'tsconfig.json'), '{"include":["*.ts"]}'),
       writeFile(source, original),
+      writeFile(join(root, 'types.ts'), 'export interface Marker { value: number }\n'),
       writeFile(program, 'value = 40\nvalue += 2\nprint(value)\n')
     ])
     await server.initialize()
@@ -71,6 +73,58 @@ async function verify(): Promise<void> {
       list.kind === 'completion' && list.items.some((item) => item.label === 'unsavedOnly'),
       'missing draft member after closing first view'
     )
+    const withImport = 'const marker: import("./types").Marker = { value: 2 }'
+    const edited = await documents.run(server, source, {
+      kind: 'edit',
+      handle: second.handle,
+      version: updated.version,
+      changes: [{ from: 0, to: current.length, insert: withImport }]
+    })
+    assert.ok(edited.kind === 'updated')
+    const ready = AbortSignal.timeout(20_000)
+    while (true) {
+      const hover = await documents.run(server, source, {
+        kind: 'hover',
+        handle: second.handle,
+        version: edited.version,
+        pos: { line: 0, col: withImport.indexOf('Marker') + 1 }
+      })
+      if (hover.kind === 'hover' && hover.hover?.contents.value.includes('Marker')) {
+        break
+      }
+      await delay(150, undefined, { signal: ready })
+    }
+    for (const action of ['definition', 'references'] as const) {
+      const found = await documents.run(server, source, {
+        kind: 'navigate',
+        action,
+        handle: second.handle,
+        version: edited.version,
+        pos: { line: 0, col: withImport.indexOf('Marker') + 1 }
+      })
+      assert.ok(
+        found.kind === 'locations' &&
+          found.items.some((item) => item.path.endsWith('types.ts') && item.range.start.col === 17),
+        action
+      )
+      if (action === 'references') {
+        assert.ok(
+          found.items.some(
+            (item) =>
+              item.path.endsWith('main.ts') && item.range.start.col === withImport.indexOf('Marker')
+          )
+        )
+      }
+    }
+    const outline = await documents.run(server, source, {
+      kind: 'outline',
+      handle: second.handle,
+      version: edited.version
+    })
+    assert.ok(
+      outline.kind === 'outline' &&
+        outline.items.some((item) => item.name === 'marker' && item.selection_range.start.col === 6)
+    )
     await documents.run(server, source, { kind: 'close', handle: second.handle })
     assert.deepEqual(
       await documents.run(server, source, { kind: 'renew', handle: second.handle }),
@@ -90,7 +144,7 @@ async function verify(): Promise<void> {
 
     await verifyDebugChannel(binary, root, program, python)
     console.log(
-      'Verified split-view draft completion, debug ownership, event replay, stepping and evaluation.'
+      'Verified split-view draft completion, cross-file definition and references, debug ownership, event replay, stepping and evaluation.'
     )
   } finally {
     server.close()

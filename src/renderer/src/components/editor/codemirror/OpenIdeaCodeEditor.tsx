@@ -11,6 +11,7 @@ import { useEditorTypography } from '@/lib/editor/appearance/use-editor-typograp
 import type { WorkspaceResource } from '@/lib/workspace/ownership/workspace-copy-owner'
 import { useCodeEditorThemeStore } from '@/store/appearance/code-editor-theme'
 import { useAppStore } from '@/store/index'
+import { editorSourceWorkspace } from '@/lib/editor/file-operations/editor-source-location'
 import { resolveWorkspaceRootForFile } from '@/store/debug/debug-session-paths'
 import { useCodeIntelligenceStore } from '@/store/code-intelligence/use-code-intelligence-store'
 import { createConflictDecorationsExtension } from './codemirror-conflict-decorations'
@@ -180,6 +181,7 @@ export default function OpenIdeaCodeEditor({
     }
 
     const getNavCtx = () => ({
+      viewId: viewStateKey,
       filePath: propsRef.current.filePath,
       fileKey: propsRef.current.fileKey,
       workspaceRoot: propsRef.current.workspaceRoot,
@@ -189,6 +191,7 @@ export default function OpenIdeaCodeEditor({
       readOnly: propsRef.current.readOnly
     })
 
+    const navigationWorkspace = editorSourceWorkspace(getNavCtx())
     const interactive = !propsRef.current.passiveMirror && !propsRef.current.autoHeight
     const debugExtensions: Extension[] = interactive
       ? createCodeMirrorDebugExtensions({
@@ -250,7 +253,8 @@ export default function OpenIdeaCodeEditor({
               .recordCursorPlace(
                 propsRef.current.filePath,
                 lineInfo.number,
-                head - lineInfo.from + 1
+                head - lineInfo.from + 1,
+                navigationWorkspace
               )
           }
         })
@@ -384,6 +388,7 @@ export default function OpenIdeaCodeEditor({
     <div className="flex h-full min-h-0 flex-col bg-background">
       <div ref={containerRef} className="min-h-0 flex-1 overflow-hidden" />
       <CodeIntelligenceOverlays
+        viewId={viewStateKey}
         filePath={filePath}
         workspaceRoot={workspaceRoot}
         bpPopover={bpPopover}

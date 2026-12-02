@@ -3,6 +3,7 @@ import { invokeNative, isTauriNativeHost } from '@/web/tauri-native-host'
 import {
   dedupeCodeLocations,
   executeLspPrepareRename,
+  executeCodeNavigation,
   isSelfDeclarationTarget,
   type CodeChooserState,
   type CodeNavActionParams,
@@ -10,19 +11,12 @@ import {
   type CodeRenameRequest,
   type CodeStatusHint
 } from './code-intelligence-actions'
-import type {
-  CodeGotoKind,
-  CodeNavigationResult,
-  CodeOutlineResult
-} from './code-intelligence-types'
+import type { CodeGotoKind, SourcePosition, CodeOutlineResult } from './code-intelligence-types'
 import type { CodeNavigationHistory } from './code-navigation-history'
 
 type StoreCallbacks = {
   history: CodeNavigationHistory
-  jumpToLocation: (
-    target: { filePath: string; line: number; column?: number },
-    origin?: { filePath: string; line: number; column: number }
-  ) => void
+  jumpToLocation: (target: SourcePosition, origin?: SourcePosition & { column: number }) => void
   showStatusHint: (hint: CodeStatusHint) => void
   setChooser: (chooser: CodeChooserState | null) => void
   setOutline: (outline: CodeOutlineState | null) => void
@@ -33,19 +27,14 @@ export async function runCodeGotoFlow(
   params: CodeNavActionParams & { kind: CodeGotoKind },
   cb: StoreCallbacks
 ): Promise<void> {
-  if (!isTauriNativeHost()) {
-    return
-  }
   try {
-    const result = await invokeNative<CodeNavigationResult>('poc_lsp_definition', {
-      filePath: params.filePath,
-      workspaceRoot: params.workspaceRoot,
-      language: params.language,
-      line: params.line,
-      column: params.column,
-      kind: params.kind,
-      text: params.text
-    })
+    const result = await executeCodeNavigation(params, params.kind)
+    if (!result) {
+      return
+    }
+    if (result.incomplete) {
+      cb.showStatusHint({ text: 'Showing available results within this workspace', tone: 'info' })
+    }
     const locations = dedupeCodeLocations(result.locations)
     if (locations.length === 0) {
       const label = params.word || 'symbol'
@@ -68,6 +57,7 @@ export async function runCodeGotoFlow(
     }
     if (locations.length === 1) {
       cb.jumpToLocation(locations[0], {
+        workspace: params.navigation?.workspace,
         filePath: params.filePath,
         line: params.line,
         column: params.column
@@ -81,10 +71,16 @@ export async function runCodeGotoFlow(
           ? translate('auto.store.codeIntelligence.typeDefinitionsTitle', 'Type Definitions')
           : translate('auto.store.codeIntelligence.declarationsTitle', 'Declarations')
     cb.history.update(
-      { filePath: params.filePath, line: params.line, column: params.column },
+      {
+        filePath: params.filePath,
+        line: params.line,
+        column: params.column,
+        workspace: params.navigation?.workspace
+      },
       false
     )
     cb.setChooser({
+      viewId: params.navigation?.viewId,
       title: translate(
         'auto.store.codeIntelligence.chooserTitle',
         '{{kind}} of {{symbol}} ({{count}})',
@@ -111,19 +107,14 @@ export async function runFindReferencesFlow(
   params: CodeNavActionParams,
   cb: StoreCallbacks
 ): Promise<void> {
-  if (!isTauriNativeHost()) {
-    return
-  }
   try {
-    const result = await invokeNative<CodeNavigationResult>('poc_lsp_references', {
-      filePath: params.filePath,
-      workspaceRoot: params.workspaceRoot,
-      language: params.language,
-      line: params.line,
-      column: params.column,
-      includeDeclaration: true,
-      text: params.text
-    })
+    const result = await executeCodeNavigation(params, 'references')
+    if (!result) {
+      return
+    }
+    if (result.incomplete) {
+      cb.showStatusHint({ text: 'Showing available results within this workspace', tone: 'info' })
+    }
     const items = dedupeCodeLocations(result.locations)
     if (items.length === 0) {
       cb.showStatusHint({
@@ -133,10 +124,16 @@ export async function runFindReferencesFlow(
       return
     }
     cb.history.update(
-      { filePath: params.filePath, line: params.line, column: params.column },
+      {
+        filePath: params.filePath,
+        line: params.line,
+        column: params.column,
+        workspace: params.navigation?.workspace
+      },
       false
     )
     cb.setChooser({
+      viewId: params.navigation?.viewId,
       title: translate(
         'auto.store.codeIntelligence.usagesTitle',
         'Usages of {{symbol}} ({{count}})',
@@ -159,20 +156,32 @@ export async function runFindReferencesFlow(
 }
 
 export async function runOpenOutlineFlow(
-  params: { filePath: string; workspaceRoot: string | null; language: string; text: string },
+  params: Pick<
+    CodeNavActionParams,
+    'filePath' | 'workspaceRoot' | 'language' | 'text' | 'navigation'
+  >,
   cb: StoreCallbacks
 ): Promise<void> {
-  if (!isTauriNativeHost()) {
-    return
-  }
   try {
-    const result = await invokeNative<CodeOutlineResult>('poc_lsp_document_symbols', {
-      filePath: params.filePath,
-      workspaceRoot: params.workspaceRoot,
-      language: params.language,
-      text: params.text
-    })
+    const hosted = params.navigation ? await params.navigation.outline() : 'legacy'
+    if (
+      hosted === null ||
+      (hosted === 'legacy' && (!isTauriNativeHost() || params.navigation?.local === false))
+    ) {
+      return
+    }
+    const result =
+      hosted === 'legacy'
+        ? await invokeNative<CodeOutlineResult>('poc_lsp_document_symbols', {
+            filePath: params.filePath,
+            workspaceRoot: params.workspaceRoot,
+            language: params.language,
+            text: params.text
+          })
+        : hosted
     cb.setOutline({
+      workspace: params.navigation?.workspace,
+      viewId: params.navigation?.viewId,
       filePath: params.filePath,
       language: params.language,
       symbols: result.symbols,
@@ -190,6 +199,10 @@ export async function runBeginRenameFlow(
   params: CodeNavActionParams,
   cb: StoreCallbacks
 ): Promise<void> {
+  if (params.navigation && !params.navigation.local) {
+    cb.showStatusHint({ text: 'Rename is unavailable on this execution host', tone: 'info' })
+    return
+  }
   if (!isTauriNativeHost()) {
     return
   }

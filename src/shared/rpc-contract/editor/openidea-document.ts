@@ -26,8 +26,22 @@ export const OpenIdeaDocumentParams = lazyZodSchema(() => {
         pos: position,
         trigger: z.string().max(4).nullable()
       }),
+      z.object({
+        kind: z.literal('navigate'),
+        handle,
+        version,
+        pos: position,
+        action: z.enum([
+          'definition',
+          'declaration',
+          'typeDefinition',
+          'implementation',
+          'references'
+        ])
+      }),
       z.object({ kind: z.literal('hover'), handle, version, pos: position }),
       z.object({ kind: z.literal('signature'), handle, version, pos: position }),
+      z.object({ kind: z.literal('outline'), handle, version }),
       z.object({ kind: z.literal('diagnostics'), handle, version }),
       z.object({ kind: z.literal('renew'), handle }),
       z.object({ kind: z.literal('close'), handle })
@@ -56,7 +70,22 @@ export type OpenIdeaSignatureHelp = {
   activeParameter: number
 }
 
+export type OpenIdeaOutlineItem = {
+  name: string
+  detail: string | null
+  kind: string
+  range: OpenIdeaRange
+  selection_range: OpenIdeaRange
+  children: OpenIdeaOutlineItem[]
+}
+export type OpenIdeaLocation = { path: string; range: OpenIdeaRange; uri?: string | null }
+export type OpenIdeaNavigationAction = Extract<
+  OpenIdeaDocumentOperation,
+  { kind: 'navigate' }
+>['action']
 export type OpenIdeaDocumentResult =
+  | { kind: 'outline'; items: OpenIdeaOutlineItem[] }
+  | { kind: 'locations'; items: OpenIdeaLocation[]; incomplete: boolean }
   | { kind: 'hover'; hover: OpenIdeaHover | null }
   | { kind: 'signature'; help: OpenIdeaSignatureHelp | null }
   | { kind: 'opened'; handle: string; version: number }

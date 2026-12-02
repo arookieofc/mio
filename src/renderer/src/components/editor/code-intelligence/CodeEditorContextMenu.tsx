@@ -79,6 +79,7 @@ export function CodeEditorContextMenu({
   }, [onClose])
 
   const navPayload = {
+    navigation: menu.navigation,
     filePath: menu.filePath,
     workspaceRoot: menu.workspaceRoot,
     language: menu.language,
@@ -192,6 +193,7 @@ export function CodeEditorContextMenu({
         onClick={() => {
           onClose()
           void openOutline({
+            navigation: menu.navigation,
             filePath: menu.filePath,
             workspaceRoot: menu.workspaceRoot,
             language: menu.language,

@@ -13,6 +13,7 @@ import { CodeRenamePopover } from './CodeRenamePopover'
 
 export function CodeIntelligenceOverlays({
   filePath,
+  viewId,
   workspaceRoot,
   bpPopover,
   valueInspect,
@@ -21,6 +22,7 @@ export function CodeIntelligenceOverlays({
   onRunContextCommand
 }: {
   filePath: string
+  viewId: string
   workspaceRoot: string | null
   bpPopover: BreakpointPopoverRequest | null
   valueInspect: (DebugValueInspectRequest & { filePath: string }) | null
@@ -44,14 +46,16 @@ export function CodeIntelligenceOverlays({
 
   return (
     <>
-      {chooser ? (
+      {chooser && (!chooser.viewId || chooser.viewId === viewId) ? (
         <CodeNavigationChooserPopover
           chooser={chooser}
           workspaceRoot={workspaceRoot}
           onClose={closeChooser}
         />
       ) : null}
-      {outline && outline.filePath === filePath ? (
+      {outline &&
+      outline.filePath === filePath &&
+      (!outline.viewId || outline.viewId === viewId) ? (
         <CodeOutlinePopover outline={outline} onClose={closeOutline} />
       ) : null}
       {renameRequest && renameRequest.filePath === filePath ? (
@@ -61,7 +65,9 @@ export function CodeIntelligenceOverlays({
           onClose={closeRename}
         />
       ) : null}
-      {contextMenu && contextMenu.filePath === filePath ? (
+      {contextMenu &&
+      contextMenu.filePath === filePath &&
+      (!contextMenu.navigation || contextMenu.navigation.viewId === viewId) ? (
         <CodeEditorContextMenu
           menu={contextMenu}
           onRunCommand={onRunContextCommand}

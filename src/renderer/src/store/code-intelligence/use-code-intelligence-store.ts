@@ -1,5 +1,6 @@
 import { create } from 'zustand'
 import { invokeNative, isTauriNativeHost, listenNative } from '@/web/tauri-native-host'
+import { openEditorSource } from '@/lib/editor/file-operations/editor-source-location'
 import { navigateToSourceLocation } from '../debug/debug-session-paths'
 import { executeCodeRenameCommit, type CodeIntelligenceState } from './code-intelligence-actions'
 import {
@@ -9,11 +10,20 @@ import {
   runOpenOutlineFlow
 } from './code-intelligence-operations'
 import type {
+  SourcePosition,
   LspDiagnosticsEvent,
   LspRuntimeStatusEvent,
   LspServerStatus
 } from './code-intelligence-types'
 import { CodeNavigationHistory } from './code-navigation-history'
+
+function navigateToPosition(loc: SourcePosition): void {
+  if (loc.workspace) {
+    openEditorSource(loc.filePath, loc.line, loc.column ?? 1, loc.workspace)
+  } else {
+    navigateToSourceLocation(loc.filePath, loc.line, loc.column ?? 1)
+  }
+}
 
 const navHistory = new CodeNavigationHistory()
 const liveBufferReaders = new Map<string, () => string>()
@@ -40,10 +50,8 @@ export function registerLiveCodeBufferReader(fileKey: string, reader: () => stri
 export const useCodeIntelligenceStore = create<CodeIntelligenceState>((set, get) => {
   const callbacks = {
     history: navHistory,
-    jumpToLocation: (
-      target: { filePath: string; line: number; column?: number },
-      origin?: { filePath: string; line: number; column: number }
-    ) => get().jumpToLocation(target, origin),
+    jumpToLocation: (target: SourcePosition, origin?: SourcePosition & { column: number }) =>
+      get().jumpToLocation(target, origin),
     showStatusHint: (hint: NonNullable<CodeIntelligenceState['statusHint']>) =>
       get().showStatusHint(hint),
     setChooser: (chooser: CodeIntelligenceState['chooser']) => set({ chooser }),
@@ -65,21 +73,27 @@ export const useCodeIntelligenceStore = create<CodeIntelligenceState>((set, get)
     contextMenu: null,
     statusHint: null,
 
-    recordCursorPlace: (filePath, line, column) => {
-      navHistory.update({ filePath, line, column }, false)
+    recordCursorPlace: (filePath, line, column, workspace) => {
+      navHistory.update({ filePath, line, column, workspace }, false)
       set({ canGoBack: navHistory.canGoBack(), canGoForward: navHistory.canGoForward() })
     },
 
     jumpToLocation: (target, origin) => {
       if (origin) {
         navHistory.recordJump(origin, {
+          workspace: target.workspace,
           filePath: target.filePath,
           line: target.line,
           column: target.column ?? 1
         })
       } else {
         navHistory.update(
-          { filePath: target.filePath, line: target.line, column: target.column ?? 1 },
+          {
+            filePath: target.filePath,
+            line: target.line,
+            column: target.column ?? 1,
+            workspace: target.workspace
+          },
           true
         )
       }
@@ -89,7 +103,7 @@ export const useCodeIntelligenceStore = create<CodeIntelligenceState>((set, get)
         chooser: null,
         outline: null
       })
-      navigateToSourceLocation(target.filePath, target.line, target.column ?? 1)
+      navigateToPosition(target)
     },
 
     navigateBack: () => {
@@ -98,7 +112,7 @@ export const useCodeIntelligenceStore = create<CodeIntelligenceState>((set, get)
         return false
       }
       set({ canGoBack: navHistory.canGoBack(), canGoForward: navHistory.canGoForward() })
-      navigateToSourceLocation(loc.filePath, loc.line, loc.column)
+      navigateToPosition(loc)
       return true
     },
 
@@ -108,7 +122,7 @@ export const useCodeIntelligenceStore = create<CodeIntelligenceState>((set, get)
         return false
       }
       set({ canGoBack: navHistory.canGoBack(), canGoForward: navHistory.canGoForward() })
-      navigateToSourceLocation(loc.filePath, loc.line, loc.column)
+      navigateToPosition(loc)
       return true
     },
 

@@ -1,8 +1,26 @@
-export type CodeGotoKind = 'definition' | 'declaration' | 'typeDefinition' | 'implementation'
+import type { EditorSourceWorkspace } from '@/lib/editor/file-operations/editor-source-location'
+import type { OpenIdeaNavigationAction } from '../../../../shared/rpc-contract/editor/openidea-document'
 
-export type CodeLocation = {
+export type EditorNavigationSource = {
+  workspace?: EditorSourceWorkspace
+  viewId: string
+  local: boolean
+  outline: () => Promise<CodeOutlineResult | 'legacy' | null>
+  lookup: (
+    action: OpenIdeaNavigationAction,
+    line: number,
+    column: number
+  ) => Promise<CodeNavigationResult | 'legacy' | null>
+}
+export type SourcePosition = {
   filePath: string
   line: number
+  column?: number
+  workspace?: EditorSourceWorkspace
+}
+export type CodeGotoKind = 'definition' | 'declaration' | 'typeDefinition' | 'implementation'
+
+export type CodeLocation = SourcePosition & {
   column: number
   endLine: number
   endColumn: number
@@ -12,6 +30,7 @@ export type CodeLocation = {
 
 export type CodeNavigationResult = {
   source: 'lsp' | 'fallback'
+  incomplete?: boolean
   serverId: string | null
   locations: CodeLocation[]
 }
@@ -62,7 +81,7 @@ export type CodeDocumentSymbol = {
 }
 
 export type CodeOutlineResult = {
-  source: 'lsp' | 'fallback'
+  source: 'lsp' | 'fallback' | 'openidea'
   symbols: CodeDocumentSymbol[]
 }
 
@@ -132,9 +151,7 @@ export type LspRuntimeStatusEvent = {
   message: string | null
 }
 
-export type NavigationLocation = {
-  filePath: string
-  line: number
+export type NavigationLocation = SourcePosition & {
   column: number
   time: number
 }

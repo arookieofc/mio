@@ -17,8 +17,9 @@ export type OpenIdeaRoute = {
   worktree: string
   relativePath: string
   documentProtocol: number
+  navigationProtocol: number
 }
-type Capability = { configured: boolean; documentProtocol?: number }
+type Capability = { configured: boolean; documentProtocol?: number; navigationProtocol?: number }
 
 export function createEditorRouteResolver() {
   let capability: { owner: string; expires: number; ready: Promise<Capability | null> } | undefined
@@ -60,7 +61,8 @@ export function createEditorRouteResolver() {
       target,
       worktree: toRuntimeWorktreeSelector(ctx.worktreeId),
       relativePath,
-      documentProtocol: status.documentProtocol ?? 0
+      documentProtocol: status.documentProtocol ?? 0,
+      navigationProtocol: status.navigationProtocol ?? 0
     }
   }
 }

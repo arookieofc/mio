@@ -41,6 +41,7 @@ export const OPENIDEA_METHODS = [
     handler: () => ({
       configured: Boolean(configuredOpenIdeaServer()),
       documentProtocol: 1,
+      navigationProtocol: 1,
       debugProtocol: 1
     })
   }),

@@ -1,3 +1,4 @@
+import { captureEditorNavigation } from './openidea-navigation'
 import { EditorSelection, Prec, StateEffect, StateField, type Extension } from '@codemirror/state'
 import { Decoration, EditorView, ViewPlugin, keymap, type DecorationSet } from '@codemirror/view'
 import { useCodeIntelligenceStore } from '@/store/code-intelligence/use-code-intelligence-store'
@@ -147,6 +148,7 @@ function createCtrlHoverAndClickPlugin(getContext: () => CodeNavigationContext):
         const { line, column } = posToLineCol(view.state.doc, clickedPos)
         const word = wordAtPosition(view.state.doc, clickedPos)?.text ?? ''
         useCodeIntelligenceStore.getState().openContextMenu({
+          navigation: captureEditorNavigation(view),
           filePath: ctx.filePath,
           workspaceRoot: ctx.workspaceRoot,
           language: ctx.language,

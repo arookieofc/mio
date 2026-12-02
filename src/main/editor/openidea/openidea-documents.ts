@@ -4,6 +4,8 @@ import type { OpenIdeaCompletion } from '../../../shared/rpc-contract/editor/ope
 import type {
   OpenIdeaDiagnostic,
   OpenIdeaHover,
+  OpenIdeaLocation,
+  OpenIdeaOutlineItem,
   OpenIdeaSignatureHelp,
   OpenIdeaDocumentOperation,
   OpenIdeaDocumentResult
@@ -144,6 +146,35 @@ export class OpenIdeaDocuments {
           request: this.nextRequest++
         })
         return { kind: 'completion', items: list.items }
+      }
+      case 'outline':
+        return {
+          kind: 'outline',
+          items: await server.invoke<OpenIdeaOutlineItem[]>('doc_outline', { doc })
+        }
+      case 'navigate': {
+        if (op.action !== 'references') {
+          const items = await server.invoke<OpenIdeaLocation[]>('lsp_goto', {
+            doc,
+            pos: op.pos,
+            kind: op.action
+          })
+          return { kind: 'locations', items, incomplete: false }
+        }
+        const request = this.nextRequest++
+        const result = await server.invoke<{ locations: OpenIdeaLocation[]; incomplete?: unknown }>(
+          'lsp_references',
+          {
+            doc,
+            pos: op.pos,
+            request,
+            includeDeclaration: true,
+            projectWide: true,
+            libraries: false,
+            onPartial: { $channel: request }
+          }
+        )
+        return { kind: 'locations', items: result.locations, incomplete: result.incomplete != null }
       }
       case 'hover':
         return {

@@ -69,7 +69,8 @@ export function resolveWorkspaceRoot(
     const normFile = filePath.replace(/\\/g, '/')
     const normRel = relativePath.replace(/\\/g, '/').replace(/^\/+/, '')
     if (normRel && normFile.endsWith(`/${normRel}`)) {
-      return filePath.slice(0, filePath.length - relativePath.length - 1) || null
+      const prefix = filePath.slice(0, filePath.length - normRel.length)
+      return prefix.length === 1 || /^[A-Za-z]:[\\/]$/.test(prefix) ? prefix : prefix.slice(0, -1)
     }
   }
   if (worktreeId) {

@@ -11,6 +11,7 @@ import {
   lineNumbers
 } from '@codemirror/view'
 import type { OpenIdeaEditorContext } from './openidea-editor-route'
+import { navigationDocument } from './openidea-navigation'
 import { OpenIdeaEditorDocument } from './openidea-editor-document'
 import { createCodeLspSyncExtension } from './code-lsp-sync'
 import { createCodeNavigationExtension } from './code-navigation-extension'
@@ -22,6 +23,7 @@ import { createCodeSignatureHelpExtension } from './code-signature-extension'
 
 export type CodeIntelBundleContext = OpenIdeaEditorContext & {
   fileKey: string
+  viewId: string
   language: string
   readOnly: boolean
 }
@@ -55,6 +57,7 @@ export function createCodeIntelExtensionBundle(
   }
   const document = new OpenIdeaEditorDocument(getContext)
   return [
+    navigationDocument.of({ document, context: getContext }),
     createCodeLspSyncExtension(getContext, document),
     createCodeNavigationExtension(getContext),
     createCodeIntelligenceExtension(getContext, document),

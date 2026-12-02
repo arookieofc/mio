@@ -1,3 +1,4 @@
+import { captureEditorNavigation } from './openidea-navigation'
 import { selectAll } from '@codemirror/commands'
 import type { Text } from '@codemirror/state'
 import type { EditorView } from '@codemirror/view'
@@ -110,9 +111,11 @@ export function triggerCodeAction(
   const word = wordAtPosition(view.state.doc, offset)?.text ?? ''
   const anchor = coords ?? caretPopupAnchor(view, offset)
   const text = view.state.doc.toString()
+  const navigation = captureEditorNavigation(view)
 
   if (action === 'outline') {
     void store.openOutline({
+      navigation,
       filePath: ctx.filePath,
       workspaceRoot: ctx.workspaceRoot,
       language: ctx.language,
@@ -122,6 +125,7 @@ export function triggerCodeAction(
   }
   if (action === 'references') {
     void store.runFindReferences({
+      navigation,
       filePath: ctx.filePath,
       workspaceRoot: ctx.workspaceRoot,
       language: ctx.language,
@@ -139,6 +143,7 @@ export function triggerCodeAction(
       return
     }
     void store.beginRename({
+      navigation,
       filePath: ctx.filePath,
       workspaceRoot: ctx.workspaceRoot,
       language: ctx.language,
@@ -152,6 +157,7 @@ export function triggerCodeAction(
   }
   void store.runGoto({
     kind: action,
+    navigation,
     filePath: ctx.filePath,
     workspaceRoot: ctx.workspaceRoot,
     language: ctx.language,

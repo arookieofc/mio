@@ -3,6 +3,8 @@ import { invokeNative, isTauriNativeHost } from '@/web/tauri-native-host'
 import { normalizeDebugPathKey } from '../debug/debug-session-paths'
 import type {
   CodeDiagnostic,
+  EditorNavigationSource,
+  SourcePosition,
   CodeGotoKind,
   CodeLocation,
   CodeNavigationResult,
@@ -15,6 +17,7 @@ import type {
 import { applyWorkspaceEditInOrca, replaceWholeWordInString } from './code-workspace-edit'
 
 export type CodeChooserState = {
+  viewId?: string
   title: string
   symbol: string
   items: CodeLocation[]
@@ -23,10 +26,12 @@ export type CodeChooserState = {
 }
 
 export type CodeOutlineState = {
+  viewId?: string
+  workspace?: SourcePosition['workspace']
   filePath: string
   language: string
   symbols: CodeOutlineResult['symbols']
-  source: 'lsp' | 'fallback'
+  source: CodeOutlineResult['source']
 }
 
 export type CodeRenameRequest = {
@@ -48,6 +53,7 @@ export type CodeStatusHint = {
 }
 
 export type CodeContextMenuRequest = {
+  navigation?: EditorNavigationSource
   filePath: string
   workspaceRoot: string | null
   language: string
@@ -62,6 +68,7 @@ export type CodeContextMenuRequest = {
 }
 
 export type CodeNavActionParams = {
+  navigation?: EditorNavigationSource
   filePath: string
   workspaceRoot: string | null
   language: string
@@ -85,11 +92,13 @@ export type CodeIntelligenceState = {
   contextMenu: CodeContextMenuRequest | null
   statusHint: CodeStatusHint | null
 
-  recordCursorPlace: (filePath: string, line: number, column: number) => void
-  jumpToLocation: (
-    target: { filePath: string; line: number; column?: number },
-    origin?: { filePath: string; line: number; column: number }
+  recordCursorPlace: (
+    filePath: string,
+    line: number,
+    column: number,
+    workspace?: SourcePosition['workspace']
   ) => void
+  jumpToLocation: (target: SourcePosition, origin?: SourcePosition & { column: number }) => void
   navigateBack: () => boolean
   navigateForward: () => boolean
   closeChooser: () => void
@@ -102,6 +111,7 @@ export type CodeIntelligenceState = {
   runGoto: (params: CodeNavActionParams & { kind: CodeGotoKind }) => Promise<void>
   runFindReferences: (params: CodeNavActionParams) => Promise<void>
   openOutline: (params: {
+    navigation?: EditorNavigationSource
     filePath: string
     workspaceRoot: string | null
     language: string
@@ -143,22 +153,35 @@ export function isSelfDeclarationTarget(
   )
 }
 
-export async function executeLspGoto(
-  params: CodeNavActionParams & { kind: CodeGotoKind }
-): Promise<CodeLocation[] | null> {
+export async function executeCodeNavigation(
+  params: CodeNavActionParams,
+  action: CodeGotoKind | 'references'
+): Promise<CodeNavigationResult | null> {
+  if (params.navigation) {
+    const result = await params.navigation.lookup(action, params.line, params.column)
+    if (result !== 'legacy') {
+      return result
+    }
+    if (!params.navigation.local) {
+      return null
+    }
+  }
   if (!isTauriNativeHost()) {
     return null
   }
-  const result = await invokeNative<CodeNavigationResult>('poc_lsp_definition', {
-    filePath: params.filePath,
-    workspaceRoot: params.workspaceRoot,
-    language: params.language,
-    line: params.line,
-    column: params.column,
-    kind: params.kind,
-    text: params.text
-  })
-  return dedupeCodeLocations(result.locations)
+  const result = await invokeNative<CodeNavigationResult>(
+    action === 'references' ? 'poc_lsp_references' : 'poc_lsp_definition',
+    {
+      filePath: params.filePath,
+      workspaceRoot: params.workspaceRoot,
+      language: params.language,
+      line: params.line,
+      column: params.column,
+      text: params.text,
+      ...(action === 'references' ? { includeDeclaration: true } : { kind: action })
+    }
+  )
+  return result
 }
 
 export async function executeLspPrepareRename(

@@ -2,6 +2,7 @@ import type { ChangeSet, Text } from '@codemirror/state'
 import { runKeyedSerializedOperation } from '../../../../../shared/concurrency/keyed-serialized-operations'
 import type {
   OpenIdeaDocumentOperation,
+  OpenIdeaNavigationAction,
   OpenIdeaDocumentResult
 } from '../../../../../shared/rpc-contract/editor/openidea-document'
 import type { OpenIdeaPosition } from '../../../../../shared/rpc-contract/editor/openidea-params'
@@ -33,6 +34,7 @@ export class OpenIdeaEditorDocument {
   private changes?: DraftChange
   private currentDoc?: Text
   private disposed = false
+  private semanticReady = false
   private renewal?: ReturnType<typeof setTimeout>
   private diagnosticsCache?: { doc: Text; items: CodeDiagnostic[] }
   private readonly queue = new Map<string, Promise<void>>()
@@ -58,6 +60,7 @@ export class OpenIdeaEditorDocument {
     clearTimeout(this.renewal)
     this.changes = undefined
     this.lease = undefined
+    this.semanticReady = false
     if (lease) {
       await send(lease.route, { kind: 'close', handle: lease.handle }).catch(() => {})
     }
@@ -155,7 +158,8 @@ export class OpenIdeaEditorDocument {
     query:
       | { kind: 'complete'; pos: OpenIdeaPosition; trigger: string | null }
       | { kind: 'hover' | 'signature'; pos: OpenIdeaPosition }
-      | { kind: 'diagnostics' }
+      | { kind: 'navigate'; action: OpenIdeaNavigationAction; pos: OpenIdeaPosition }
+      | { kind: 'diagnostics' | 'outline' }
   ) {
     const lease = await runKeyedSerializedOperation(this.queue, 'sync', () => this.synchronize(doc))
     if (!lease || this.disposed || doc !== this.currentDoc) {
@@ -174,6 +178,58 @@ export class OpenIdeaEditorDocument {
       })
     }
     return this.disposed || this.currentDoc !== doc ? null : reply
+  }
+
+  private async navigationProvider(doc: Text) {
+    const route = await this.resolve(this.context(), doc.length)
+    if (
+      route === 'legacy' ||
+      (route && !route.navigationProtocol && route.target.kind === 'local')
+    ) {
+      return 'legacy' as const
+    }
+    if (!route || !route.navigationProtocol) {
+      throw new Error('Code navigation is unavailable on the execution host')
+    }
+    return 'openidea' as const
+  }
+
+  async outline(doc: Text) {
+    if ((await this.navigationProvider(doc)) === 'legacy') {
+      return 'legacy' as const
+    }
+    const reply = await this.query(doc, { kind: 'outline' })
+    return reply?.kind === 'outline' ? reply.items : null
+  }
+
+  async locations(doc: Text, action: OpenIdeaNavigationAction, pos: OpenIdeaPosition) {
+    if ((await this.navigationProvider(doc)) === 'legacy') {
+      return 'legacy' as const
+    }
+    if (!this.semanticReady && /\.[cm]?[jt]sx?$/i.test(this.context().filePath)) {
+      // vtsls answers syntax requests while the TypeScript project is still loading.
+      const deadline = Date.now() + 10_000
+      let delay = 100
+      while (!this.disposed && (!this.currentDoc || this.currentDoc === doc)) {
+        const hover = await this.query(doc, { kind: 'hover', pos })
+        if (hover?.kind !== 'hover') {
+          return null
+        }
+        if (!hover.hover?.contents.value.includes('(loading...)')) {
+          this.semanticReady = true
+          break
+        }
+        if (Date.now() >= deadline) {
+          throw new Error(
+            'TypeScript is still loading the project. Try navigation again when it is ready.'
+          )
+        }
+        await new Promise<void>((resolve) => setTimeout(resolve, delay))
+        delay = Math.min(delay * 2, 800)
+      }
+    }
+    const result = await this.query(doc, { kind: 'navigate', action, pos })
+    return result?.kind === 'locations' ? result : null
   }
 
   async complete(doc: Text, pos: OpenIdeaPosition, trigger: string | null) {
