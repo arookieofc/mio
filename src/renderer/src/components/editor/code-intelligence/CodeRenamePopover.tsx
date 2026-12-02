@@ -1,3 +1,4 @@
+import { WorkspaceEditFileList } from './WorkspaceEditFileList'
 import { useEffect, useRef, useState } from 'react'
 import type { EditorRenamePreview } from '@/store/code-intelligence/code-intelligence-types'
 import { Pencil, X } from 'lucide-react'
@@ -18,6 +19,7 @@ export function CodeRenamePopover({
   const t = useTranslate()
   const [value, setValue] = useState(request.currentName)
   const [preview, setPreview] = useState<EditorRenamePreview | null>(null)
+  const [applied, setApplied] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const active = useRef(false)
@@ -60,10 +62,19 @@ export function CodeRenamePopover({
     setBusy(true)
     setError('')
     try {
-      if (preview) {
-        await preview.apply()
+      if (applied && preview?.undo) {
+        await preview.undo()
         if (active.current) {
           onClose()
+        }
+      } else if (preview) {
+        await preview.apply()
+        if (active.current) {
+          if (preview.canUndo) {
+            setApplied(true)
+          } else {
+            onClose()
+          }
         }
       } else {
         const result = await request.target.preview(name)
@@ -76,7 +87,7 @@ export function CodeRenamePopover({
       }
     } catch (reason) {
       if (active.current) {
-        if (!preview?.awaitingReceipt) {
+        if (!applied && !preview?.awaitingReceipt) {
           retained.current?.dispose()
           retained.current = null
           setPreview(null)
@@ -148,7 +159,7 @@ export function CodeRenamePopover({
           ref={inputRef}
           type="text"
           value={value}
-          disabled={busy || preview?.awaitingReceipt}
+          disabled={applied || busy || preview?.awaitingReceipt}
           onChange={(e) => {
             retained.current?.dispose()
             retained.current = null
@@ -164,9 +175,11 @@ export function CodeRenamePopover({
           variant="default"
           disabled={busy || !value.trim() || value.trim() === request.currentName}
         >
-          {request.target && !preview
-            ? t('auto.components.editor.codeIntelligence.previewRename', 'Preview')
-            : t('auto.components.editor.codeIntelligence.applyAction', 'Apply')}
+          {applied
+            ? t('ideFix.undo', 'Undo workspace edit')
+            : request.target && !preview
+              ? t('auto.components.editor.codeIntelligence.previewRename', 'Preview')
+              : t('auto.components.editor.codeIntelligence.applyAction', 'Apply')}
         </Button>
       </form>
       {error && (
@@ -174,26 +187,7 @@ export function CodeRenamePopover({
           {error}
         </p>
       )}
-      {preview && (
-        <ul className="scrollbar-sleek max-h-48 overflow-y-auto border-t border-border pt-1 text-xs">
-          {preview.files.map((file) => (
-            <li key={file.path}>
-              <details>
-                <summary className="cursor-pointer break-all px-1 py-1">
-                  {file.path} ({file.edits.length})
-                </summary>
-                <ul className="pl-4 font-mono text-muted-foreground">
-                  {file.edits.map((edit) => (
-                    <li key={JSON.stringify([edit.range, edit.new_text])}>
-                      {edit.range.start.line + 1}:{edit.range.start.col + 1} → {edit.new_text}
-                    </li>
-                  ))}
-                </ul>
-              </details>
-            </li>
-          ))}
-        </ul>
-      )}
+      {preview && <WorkspaceEditFileList files={preview.files} />}
     </div>
   )
 }

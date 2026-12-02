@@ -282,6 +282,9 @@ export default function OpenIdeaCodeEditor({
     }
 
     return () => {
+      if (useCodeIntelligenceStore.getState().quickFixRequest?.viewId === viewStateKey) {
+        useCodeIntelligenceStore.setState({ quickFixRequest: null })
+      }
       stopScrollTracking()
       snapshotCodeMirrorViewState(view, viewStateKey)
       viewRef.current = null

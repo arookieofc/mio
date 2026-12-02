@@ -24553,6 +24553,20 @@
       "cta": "建立機器人"
     }
   },
+  "ideFix": {
+    "lineBreak": "換行",
+    "deleteText": "刪除文字",
+    "textEdits": "此建議也包含後續命令。套用預覽時只會執行列出的文字變更。",
+    "title": "快速修正",
+    "choose": "選擇修正建議以預覽檔案變更。",
+    "loading": "正在尋找修正建議…",
+    "none": "此處沒有可用的快速修正。",
+    "undone": "已復原變更。",
+    "applied": "已套用變更。",
+    "apply": "套用變更",
+    "undo": "復原工作區變更",
+    "reload": "重新整理修正建議"
+  },
   "ideTools": {
     "activating": "正在啟動語言伺服器…",
     "activationFailed": "工具已安裝，語言伺服器啟動失敗",

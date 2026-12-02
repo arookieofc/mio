@@ -9,6 +9,8 @@ import {
   Scissors,
   ClipboardPaste
 } from 'lucide-react'
+import { formatKeybindingList } from '../../../../../shared/keybindings/formatting'
+import { getShortcutPlatform } from '@/lib/keyboard/shortcut-platform'
 import { useTranslate } from '@/i18n/use-translate'
 import {
   useCodeIntelligenceStore,
@@ -170,6 +172,26 @@ export function CodeEditorContextMenu({
         </span>
       </button>
 
+      {menu.navigation?.quickFixes && (
+        <button
+          type="button"
+          role="menuitem"
+          disabled={menu.readOnly}
+          onClick={() => {
+            const req = menu.navigation?.quickFixes?.(menu.line, menu.column)
+            onClose()
+            if (req) {
+              useCodeIntelligenceStore.setState({ quickFixRequest: req })
+            }
+          }}
+          className="flex w-full items-center justify-between gap-4 rounded px-2 py-1 text-xs hover:bg-accent hover:text-accent-foreground"
+        >
+          {t('ideFix.title', 'Quick Fix')}
+          <span className="font-mono text-[10px] text-muted-foreground">
+            {formatKeybindingList(['Mod+.'], getShortcutPlatform())}
+          </span>
+        </button>
+      )}
       <button
         type="button"
         role="menuitem"

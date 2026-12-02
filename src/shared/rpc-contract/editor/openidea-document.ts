@@ -8,6 +8,7 @@ export const OpenIdeaDocumentParams = lazyZodSchema(() => {
   const version = offset
   const handle = z.uuid()
   const position = z.object({ line: offset, col: offset })
+  const draftPage = { handle, ticket: z.uuid(), draft: z.uuid(), offset }
   return FileOpen.extend({
     operation: z.discriminatedUnion('kind', [
       z.object({ kind: z.literal('open'), text: z.string().max(1_000_000) }),
@@ -41,6 +42,20 @@ export const OpenIdeaDocumentParams = lazyZodSchema(() => {
       }),
       z.object({ kind: z.literal('hover'), handle, version, pos: position }),
       z.object({ kind: z.literal('signature'), handle, version, pos: position }),
+      z.object({
+        kind: z.literal('quickFixes'),
+        handle,
+        version,
+        range: z.object({ start: position, end: position })
+      }),
+      z.object({ kind: z.literal('previewQuickFix'), handle, version, action: z.uuid() }),
+      z.object({ kind: z.literal('workspaceEditStatus'), handle, ticket: z.uuid() }),
+      z.object({
+        kind: z.literal('undoWorkspaceEdit'),
+        handle,
+        ticket: z.uuid(),
+        drafts: z.array(handle).max(4096)
+      }),
       z.object({ kind: z.literal('prepareRename'), handle, version, pos: position }),
       z.object({
         kind: z.literal('previewRename'),
@@ -50,23 +65,18 @@ export const OpenIdeaDocumentParams = lazyZodSchema(() => {
         newName: z.string().trim().min(1).max(4096)
       }),
       z.object({
-        kind: z.literal('applyRename'),
+        kind: z.enum(['applyRename', 'applyWorkspaceEdit']),
         handle,
         version,
         ticket: z.uuid(),
         drafts: z.array(handle).max(4096).optional()
       }),
-      z.object({
-        kind: z.literal('renameDraft'),
-        handle,
-        ticket: z.uuid(),
-        draft: z.uuid(),
-        offset
-      }),
+      z.object({ kind: z.literal('renameDraft'), ...draftPage }),
+      z.object({ kind: z.literal('workspaceEditDraft'), ...draftPage }),
       z.object({ kind: z.literal('renameStatus'), handle, ticket: z.uuid() }),
       z.object({ kind: z.literal('outline'), handle, version }),
       z.object({ kind: z.literal('diagnostics'), handle, version }),
-      z.object({ kind: z.literal('renew'), handle }),
+      z.object({ kind: z.literal('renew'), handle, drafts: z.array(handle).optional() }),
       z.object({ kind: z.literal('close'), handle })
     ])
   })
@@ -115,12 +125,30 @@ export type OpenIdeaRenamePreview = {
   ticket: string
   files: OpenIdeaRenameFile[]
 }
+export type OpenIdeaQuickFix = {
+  id: string
+  title: string
+  disabled: string | null
+}
+export type OpenIdeaEditStatus = {
+  kind: 'workspaceEditStatus'
+  phase: 'preview' | 'applied' | 'undone'
+  canUndo: boolean
+}
 export type OpenIdeaDocumentResult =
+  | { kind: 'quickFixes'; actions: OpenIdeaQuickFix[] }
+  | OpenIdeaEditStatus
   | { kind: 'renameRange'; range: OpenIdeaRange | null }
   | OpenIdeaRenamePreview
   | { kind: 'renameApplied' }
   | { kind: 'renameStatus'; applied: boolean }
-  | { kind: 'renameDraft'; text: string; remaining: boolean }
+  | { kind: 'renameDraft' | 'workspaceEditDraft'; text: string; remaining: boolean }
+  | {
+      kind: 'workspaceEditPreview'
+      ticket: string
+      files: OpenIdeaRenameFile[]
+      hasCommand: boolean
+    }
   | { kind: 'outline'; items: OpenIdeaOutlineItem[] }
   | { kind: 'locations'; items: OpenIdeaLocation[]; incomplete: boolean }
   | { kind: 'hover'; hover: OpenIdeaHover | null }

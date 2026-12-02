@@ -10,7 +10,7 @@ import {
   type OpenIdeaEditorContext
 } from './openidea-editor-route'
 
-type Lease = { handle: string; version: number; doc: Text; route: OpenIdeaRoute }
+type Lease = { pins: Set<string>; handle: string; version: number; doc: Text; route: OpenIdeaRoute }
 type DraftChange = { before: Text; after: Text; changes: ChangeSet }
 export class OpenIdeaEditorDocument {
   private lease?: Lease
@@ -60,7 +60,11 @@ export class OpenIdeaEditorDocument {
         if (!lease || this.disposed) {
           return
         }
-        const reply = await send(lease.route, { kind: 'renew', handle: lease.handle })
+        const reply = await send(lease.route, {
+          kind: 'renew',
+          handle: lease.handle,
+          drafts: lease.pins.size ? Array.from(lease.pins) : undefined
+        })
         if (reply.kind === 'expired') {
           await this.release()
           if (this.currentDoc) {
@@ -78,7 +82,7 @@ export class OpenIdeaEditorDocument {
     if (this.disposed || this.currentDoc !== doc) {
       return null
     }
-    const route = await this.resolve(this.context(), doc.length)
+    const route = await this.routeFor(doc)
     if (this.currentDoc !== doc || this.disposed) {
       return null
     }
@@ -131,7 +135,7 @@ export class OpenIdeaEditorDocument {
     if (opened.kind !== 'opened') {
       return null
     }
-    this.lease = { route, handle: opened.handle, version: opened.version, doc }
+    this.lease = { pins: new Set(), route, handle: opened.handle, version: opened.version, doc }
     this.renewLater()
     return this.lease
   }
@@ -164,7 +168,7 @@ export class OpenIdeaEditorDocument {
   }
 
   private async navigationProvider(doc: Text) {
-    const route = await this.resolve(this.context(), doc.length)
+    const route = await this.routeFor(doc)
     if (
       route === 'legacy' ||
       (route && !route.navigationProtocol && route.target.kind === 'local')
@@ -215,14 +219,7 @@ export class OpenIdeaEditorDocument {
     return !this.disposed && (!this.currentDoc || this.currentDoc === doc)
   }
 
-  async renameTarget(doc: Text, pos: OpenIdeaPosition) {
-    const route = await this.resolve(this.context(), doc.length)
-    if (route === 'legacy' || (route && !route.renameProtocol && route.target.kind === 'local')) {
-      return 'legacy' as const
-    }
-    if (!route || !route.renameProtocol) {
-      throw new Error('Rename is unavailable on this execution host')
-    }
+  async editTarget(doc: Text, pos: OpenIdeaPosition) {
     if (!(await this.waitForSemantics(doc, pos))) {
       return null
     }
@@ -231,17 +228,19 @@ export class OpenIdeaEditorDocument {
       return null
     }
     const { handle, version } = lease
-    const reply = await send(route, { kind: 'prepareRename', handle, version, pos })
-    if (reply.kind !== 'renameRange' || !reply.range || this.currentDoc !== doc || this.disposed) {
-      return null
-    }
     return {
-      route,
+      route: lease.route,
+      pins: lease.pins,
       handle,
       version,
-      range: reply.range,
-      isCurrent: () => !this.disposed && this.currentDoc === doc && this.lease === lease
+      isCurrent: () => !this.disposed && this.currentDoc === doc && this.lease === lease,
+      isOwnerCurrent: async () =>
+        !this.disposed && JSON.stringify(await this.routeFor(doc)) === JSON.stringify(lease.route)
     }
+  }
+
+  routeFor(doc: Text) {
+    return this.resolve(this.context(), doc.length)
   }
 
   async locations(doc: Text, action: OpenIdeaNavigationAction, pos: OpenIdeaPosition) {

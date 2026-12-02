@@ -182,6 +182,31 @@ async function verify(): Promise<void> {
     assert.ok(
       after.kind === 'conflict' && after.text === withImport.replace('Marker', 'DraftMarker')
     )
+    const undo = {
+      kind: 'undoWorkspaceEdit' as const,
+      handle: second.handle,
+      ticket: fresh.ticket,
+      drafts: [second.handle]
+    }
+    assert.deepEqual(await documents.run(server, source, undo, 'another-workspace'), {
+      kind: 'expired'
+    })
+    const restored = await documents.run(server, source, undo)
+    assert.deepEqual(restored, { kind: 'workspaceEditStatus', phase: 'undone', canUndo: false })
+    assert.deepEqual(await documents.run(server, source, undo), restored)
+    assert.equal(await readFile(types, 'utf8'), `${originalType}// concurrent edit\n`)
+    const restoredDraft = await documents.run(server, source, {
+      kind: 'workspaceEditDraft',
+      handle: second.handle,
+      ticket: fresh.ticket,
+      draft: second.handle,
+      offset: 0
+    })
+    assert.deepEqual(restoredDraft, {
+      kind: 'workspaceEditDraft',
+      text: withImport,
+      remaining: false
+    })
     await documents.run(server, source, { kind: 'close', handle: second.handle })
     assert.deepEqual(
       await documents.run(server, source, { kind: 'renew', handle: second.handle }),

@@ -68,6 +68,7 @@ export const OPENIDEA_METHODS = [
       documentProtocol: 1,
       navigationProtocol: 1,
       renameProtocol: 1,
+      quickFixProtocol: 1,
       toolsProtocol: 1,
       debugProtocol: 1
     })

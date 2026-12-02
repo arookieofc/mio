@@ -1,10 +1,13 @@
 import type { EditorSourceWorkspace } from '@/lib/editor/file-operations/editor-source-location'
 import type {
   OpenIdeaNavigationAction,
+  OpenIdeaQuickFix,
   OpenIdeaRenameFile
 } from '../../../../shared/rpc-contract/editor/openidea-document'
 
 export type EditorRenamePreview = {
+  readonly canUndo?: boolean
+  undo?: () => Promise<void>
   readonly awaitingReceipt: boolean
   files: OpenIdeaRenameFile[]
   apply: () => Promise<void>
@@ -14,7 +17,19 @@ export type EditorRenameTarget = {
   name: string
   preview: (newName: string) => Promise<EditorRenamePreview>
 }
+export type EditorQuickFixPreview = EditorRenamePreview & {
+  readonly hasCommand: boolean
+  readonly canUndo: boolean
+  undo: () => Promise<void>
+}
+export type EditorQuickFixList = {
+  actions: OpenIdeaQuickFix[]
+  preview: (id: string) => Promise<EditorQuickFixPreview>
+  dispose: () => void
+}
+export type EditorQuickFixRequest = { viewId: string; load: () => Promise<EditorQuickFixList> }
 export type EditorNavigationSource = {
+  quickFixes?: (line: number, column: number) => EditorQuickFixRequest
   rename: (line: number, column: number) => Promise<EditorRenameTarget | 'legacy' | null>
   workspace?: EditorSourceWorkspace
   viewId: string

@@ -229,6 +229,18 @@ export function createCodeNavigationExtension(getContext: () => CodeNavigationCo
         }
       },
       {
+        key: 'Mod-.',
+        run: (view) => {
+          const { line, column } = posToLineCol(view.state.doc, view.state.selection.main.head)
+          const req = captureEditorNavigation(view)?.quickFixes?.(line, column)
+          if (!req) {
+            return false
+          }
+          useCodeIntelligenceStore.setState({ quickFixRequest: req })
+          return true
+        }
+      },
+      {
         key: 'F2',
         run: (view) => {
           triggerCodeAction(view, getContext(), 'rename')

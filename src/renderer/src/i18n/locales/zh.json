@@ -24712,6 +24712,20 @@
       "cta": "创建 bot"
     }
   },
+  "ideFix": {
+    "lineBreak": "换行",
+    "deleteText": "删除文本",
+    "textEdits": "此建议还包含后续命令。应用预览时只会执行列出的文本改动。",
+    "title": "快速修复",
+    "choose": "选择修复建议以预览文件改动。",
+    "loading": "正在查找修复建议…",
+    "none": "此处没有可用的快速修复。",
+    "undone": "已撤销改动。",
+    "applied": "已应用改动。",
+    "apply": "应用改动",
+    "undo": "撤销工作区改动",
+    "reload": "刷新修复建议"
+  },
   "ideTools": {
     "activating": "正在启动语言服务器…",
     "activationFailed": "工具已安装，语言服务器启动失败",

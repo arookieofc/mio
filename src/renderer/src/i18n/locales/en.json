@@ -25301,6 +25301,20 @@
       "itemSafari": "Fix the Safari login bug"
     }
   },
+  "ideFix": {
+    "lineBreak": "Line break",
+    "deleteText": "Delete text",
+    "textEdits": "This fix also includes a command. Applying the preview changes only the listed text.",
+    "title": "Quick Fix",
+    "choose": "Choose a fix to preview its file edits.",
+    "loading": "Looking for fixes…",
+    "none": "No quick fixes at this location.",
+    "undone": "Edit undone.",
+    "applied": "Edits applied.",
+    "apply": "Apply edits",
+    "undo": "Undo workspace edit",
+    "reload": "Refresh quick fixes"
+  },
   "ideTools": {
     "activating": "Starting language server…",
     "activationFailed": "Installed, but the language server could not start",
