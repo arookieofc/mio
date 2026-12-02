@@ -26,14 +26,12 @@ type LeftColumnLayout = Pick<
 export function AppShellLeftColumn({
   layout,
   titlebarLeftControls,
-  rail,
   tools,
   list
 }: {
   layout: LeftColumnLayout
   titlebarLeftControls: React.ReactNode
   tools?: React.ReactNode
-  rail: React.ReactNode
   list: React.ReactNode
 }): React.JSX.Element {
   const railOn = layout.appRailVisible
@@ -89,14 +87,6 @@ export function AppShellLeftColumn({
         }
       >
         {header}
-        {railOn ? (
-          // One stable position across views so a page switch never remounts the rail and drops keyboard focus.
-          <div key="app-rail" className="flex min-h-0 shrink-0 flex-col">
-            {/* The left titlebar covers this gap so the traffic-light row spans rail and list. */}
-            {shouldMount ? <div className="h-(--app-header-height) shrink-0" /> : null}
-            {rail}
-          </div>
-        ) : null}
         {tools}
         {listInColumn ? (
           // Keep a shrinkable flex viewport below the fixed header so the sidebar can scroll.

@@ -8,7 +8,6 @@ import { useHandToBotRequest } from '@/components/bots/hand-to-bot/hand-to-bot-o
 import { pendingCreationOpensNativeChat } from '@/lib/workspace/creation/pending-worktree-creation'
 import Sidebar from '../components/sidebar/index'
 import { AppRail } from '../components/app-rail/AppRail'
-import { APP_RAIL_WIDTH } from '../components/app-rail/app-rail-layout'
 import RightSidebar from '../components/right-sidebar/RightSidebar'
 import { RecoverableRenderErrorBoundary } from '../components/error-boundaries/RecoverableRenderErrorBoundary'
 import { FloatingTerminalToggleButton } from '../components/floating-terminal/trigger/FloatingTerminalToggleButton'
@@ -227,107 +226,117 @@ export function AppWorkspaceShell(props: {
       )}
     >
       <div
-        className="flex flex-row flex-1 min-h-0 overflow-hidden"
-        data-tool-workspace=""
+        className="flex flex-1 min-w-0 min-h-0 overflow-hidden"
         data-rail-page-active={layout.listHiddenByRailPage ? '' : undefined}
       >
-        {/* Keep the non-workspace titlebar from spanning the right sidebar. */}
-        <div className="flex flex-col flex-1 min-w-0 min-h-0">
-          {/* Workspace tab groups reach the top; other pages retain the titlebar. */}
-          {!layout.leftTitlebarChromeLayout.shouldMount ? (
-            <div className="titlebar">
-              <div
-                className="flex items-center shrink-0 mr-2"
-                // Why: a rail page lays the left segment out as Workspaces does for the saved state, so Back/Forward
-                // keep their x across the switch; untinted, because the list itself is not on screen.
-                style={
-                  layout.listHiddenByRailPage && layout.savedSidebarOpen
-                    ? {
-                        width: APP_RAIL_WIDTH + layout.sidebarWidth,
-                        alignSelf: 'stretch',
-                        marginRight: 0
-                      }
-                    : undefined
-                }
-              >
-                {titlebarLeftControls}
-              </div>
-              {titlebarMainStrip}
-            </div>
-          ) : null}
-          <div className="flex flex-row flex-1 min-h-0 overflow-hidden">
-            <AppShellLeftColumn
-              layout={layout}
-              titlebarLeftControls={titlebarLeftControls}
-              rail={
-                <AppRail
-                  listVisible={layout.showSidebar && layout.sidebarOpen}
-                  style={layout.leftSidebarStyle}
-                />
-              }
-              tools={toolSide === 'left' && tools}
-              list={<WorktreeSidebar layout={layout} scrollRefs={sidebarScrollRefs} />}
-            />
-            <div
-              className="flex flex-col flex-1 min-w-0 min-h-0 overflow-hidden"
-              data-workspace-shell-content=""
-              tabIndex={-1}
-            >
-              {/* Every page sits under the top bar; window controls and board sheets rely on it. */}
-              {layout.stackedSidebarOpen ? (
-                <div className="titlebar">{titlebarMainStrip}</div>
-              ) : null}
-              <div className="relative flex flex-1 min-w-0 min-h-0 overflow-hidden">
+        <div
+          className="flex flex-row flex-1 min-w-0 min-h-0 overflow-hidden"
+          data-tool-workspace=""
+        >
+          {/* Keep the non-workspace titlebar from spanning the right sidebar. */}
+          <div className="flex flex-col flex-1 min-w-0 min-h-0">
+            {/* Workspace tab groups reach the top; other pages retain the titlebar. */}
+            {!layout.leftTitlebarChromeLayout.shouldMount ? (
+              <div className="titlebar">
                 <div
-                  ref={pageColumnRef}
-                  data-app-page-column=""
-                  className="flex flex-1 min-w-0 min-h-0 flex-col"
+                  className="flex items-center shrink-0 mr-2"
+                  // Why: a rail page lays the left segment out as Workspaces does for the saved state, so Back/Forward
+                  // keep their x across the switch; untinted, because the list itself is not on screen.
+                  style={
+                    layout.listHiddenByRailPage && layout.savedSidebarOpen
+                      ? {
+                          width: layout.sidebarWidth,
+                          alignSelf: 'stretch',
+                          marginRight: 0
+                        }
+                      : undefined
+                  }
                 >
-                  {layout.shouldMountTerminalWorkbench ? (
-                    <TerminalWorkbenchContainer isVisible={layout.terminalWorkbenchVisible}>
-                      <Suspense fallback={null}>
-                        <RecoverableRenderErrorBoundary
-                          boundaryId="terminal.workbench"
-                          surface="terminal-workbench"
-                          resetKey="terminal"
-                          title={t('auto.App.5a9519aef0', 'The workspace workbench hit an error.')}
-                          description={t(
-                            'auto.App.98d4ea2823',
-                            'Terminal, browser, or editor rendering failed in this workspace. Retry to remount it.'
-                          )}
-                        >
-                          <Terminal />
-                        </RecoverableRenderErrorBoundary>
-                      </Suspense>
-                    </TerminalWorkbenchContainer>
-                  ) : null}
-                  <Suspense fallback={null}>
-                    <RecoverableRenderErrorBoundary
-                      boundaryId={`page.${layout.activeView}`}
-                      surface="page"
-                      resetKey={layout.activeView}
-                      title={t('auto.App.b7a714db1e', 'This page hit an error.')}
-                      description={t(
-                        'auto.App.03a14f6b5b',
-                        'Retry the page or navigate to another Orca surface.'
-                      )}
-                    >
-                      <ActivePage layout={layout} />
-                    </RecoverableRenderErrorBoundary>
-                  </Suspense>
+                  {titlebarLeftControls}
                 </div>
-                {floatingWorkspace.showToggleButton && !capturingPluginShot ? (
-                  <MemoFloatingTerminalToggleButton
-                    open={floatingWorkspace.open}
-                    onToggle={toggleFloatingWorkspace}
-                  />
+                {titlebarMainStrip}
+              </div>
+            ) : null}
+            <div className="flex flex-row flex-1 min-h-0 overflow-hidden">
+              <AppShellLeftColumn
+                layout={layout}
+                titlebarLeftControls={titlebarLeftControls}
+                tools={toolSide === 'left' && tools}
+                list={<WorktreeSidebar layout={layout} scrollRefs={sidebarScrollRefs} />}
+              />
+              <div
+                className="flex flex-col flex-1 min-w-0 min-h-0 overflow-hidden"
+                data-workspace-shell-content=""
+                tabIndex={-1}
+              >
+                {/* Every page sits under the top bar; window controls and board sheets rely on it. */}
+                {layout.stackedSidebarOpen ? (
+                  <div className="titlebar">{titlebarMainStrip}</div>
                 ) : null}
+                <div className="relative flex flex-1 min-w-0 min-h-0 overflow-hidden">
+                  <div
+                    ref={pageColumnRef}
+                    data-app-page-column=""
+                    className="flex flex-1 min-w-0 min-h-0 flex-col"
+                  >
+                    {layout.shouldMountTerminalWorkbench ? (
+                      <TerminalWorkbenchContainer isVisible={layout.terminalWorkbenchVisible}>
+                        <Suspense fallback={null}>
+                          <RecoverableRenderErrorBoundary
+                            boundaryId="terminal.workbench"
+                            surface="terminal-workbench"
+                            resetKey="terminal"
+                            title={t(
+                              'auto.App.5a9519aef0',
+                              'The workspace workbench hit an error.'
+                            )}
+                            description={t(
+                              'auto.App.98d4ea2823',
+                              'Terminal, browser, or editor rendering failed in this workspace. Retry to remount it.'
+                            )}
+                          >
+                            <Terminal />
+                          </RecoverableRenderErrorBoundary>
+                        </Suspense>
+                      </TerminalWorkbenchContainer>
+                    ) : null}
+                    <Suspense fallback={null}>
+                      <RecoverableRenderErrorBoundary
+                        boundaryId={`page.${layout.activeView}`}
+                        surface="page"
+                        resetKey={layout.activeView}
+                        title={t('auto.App.b7a714db1e', 'This page hit an error.')}
+                        description={t(
+                          'auto.App.03a14f6b5b',
+                          'Retry the page or navigate to another Orca surface.'
+                        )}
+                      >
+                        <ActivePage layout={layout} />
+                      </RecoverableRenderErrorBoundary>
+                    </Suspense>
+                  </div>
+                  {floatingWorkspace.showToggleButton && !capturingPluginShot ? (
+                    <MemoFloatingTerminalToggleButton
+                      open={floatingWorkspace.open}
+                      onToggle={toggleFloatingWorkspace}
+                    />
+                  ) : null}
+                </div>
               </div>
             </div>
           </div>
+          {/* Retain the shell for stable layout while heavy panels disconnect; tasks can unmount it. */}
+          {toolSide === 'right' && tools}
         </div>
-        {/* Retain the shell for stable layout while heavy panels disconnect; tasks can unmount it. */}
-        {toolSide === 'right' && tools}
+        {layout.appRailVisible && (
+          <div className="flex w-10 min-h-0 shrink-0 flex-col">
+            <div aria-hidden className="titlebar h-(--app-header-height) shrink-0" />
+            <AppRail
+              listVisible={layout.showSidebar && layout.sidebarOpen}
+              style={layout.leftSidebarStyle}
+            />
+          </div>
+        )}
       </div>
     </RecoverableRenderErrorBoundary>
   )

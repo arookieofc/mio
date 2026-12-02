@@ -50,7 +50,7 @@ export function AppRailCustomizeMenuContent({
   const heldInPlace = useMenuHeldInPlace(open, triggerRef, rows)
   return (
     <DropdownMenuContent
-      side="right"
+      side="left"
       align="start"
       sideOffset={8}
       {...heldInPlace}

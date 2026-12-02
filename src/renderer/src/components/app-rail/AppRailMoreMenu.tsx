@@ -59,7 +59,7 @@ export function AppRailMoreMenu({
             />
           </DropdownMenuTrigger>
         </TooltipTrigger>
-        <TooltipContent side="right" sideOffset={6}>
+        <TooltipContent side="left" sideOffset={6}>
           {current ? `${label} · ${current}` : label}
         </TooltipContent>
       </Tooltip>

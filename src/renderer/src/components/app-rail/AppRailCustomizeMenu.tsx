@@ -49,7 +49,7 @@ export function AppRailCustomizeMenu({
             />
           </DropdownMenuTrigger>
         </TooltipTrigger>
-        <TooltipContent side="right" sideOffset={6}>
+        <TooltipContent side="left" sideOffset={6}>
           {label}
         </TooltipContent>
       </Tooltip>

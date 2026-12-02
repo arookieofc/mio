@@ -49,7 +49,7 @@ export function AppRailAccountMenuContent({
 
   return (
     <DropdownMenuContent
-      side="right"
+      side="left"
       align="end"
       sideOffset={8}
       className="w-52"

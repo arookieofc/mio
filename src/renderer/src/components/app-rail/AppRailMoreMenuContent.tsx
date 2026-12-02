@@ -46,7 +46,7 @@ export function AppRailMoreMenuContent({
 
   return (
     <DropdownMenuContent
-      side="right"
+      side="left"
       align="start"
       sideOffset={8}
       className="w-52"

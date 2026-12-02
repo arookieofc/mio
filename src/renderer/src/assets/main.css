@@ -1664,7 +1664,7 @@ html.native-shell .app-layout {
 }
 
 [data-rail-page-active] [data-app-rail-nav] {
-  border-right-color: transparent;
+  border-left-color: transparent;
 }
 
 /* Reserve the same 36px baseline (4px drag strip + 32px tabs) for macOS traffic lights and sidebar chrome. */

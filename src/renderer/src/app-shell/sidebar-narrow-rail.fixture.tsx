@@ -57,6 +57,11 @@ function dock(
           observer.observe(frame, { childList: true, subtree: true })
         })
       }
+      const nav = frame.querySelector('[data-app-rail-nav]')?.getBoundingClientRect()
+      const shell = frame.querySelector('[data-tool-workspace]')?.getBoundingClientRect()
+      if (!nav || !shell || Math.abs(nav.left - shell.right) > 1 || nav.width !== 40) {
+        throw new Error('Application navigation must occupy the rightmost 40px')
+      }
       const docks = frame.querySelectorAll<HTMLElement>('[data-tool-dock]')
       const rail = docks[0]
       if (docks.length !== 1 || rail.dataset.toolDock !== side) {

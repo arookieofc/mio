@@ -82,7 +82,7 @@ export function RailItem({
   return (
     <Tooltip>
       <TooltipTrigger asChild>{children}</TooltipTrigger>
-      <TooltipContent side="right" sideOffset={6}>
+      <TooltipContent side="left" sideOffset={6}>
         <span className="flex items-center gap-1.5">{tooltip}</span>
       </TooltipContent>
     </Tooltip>
