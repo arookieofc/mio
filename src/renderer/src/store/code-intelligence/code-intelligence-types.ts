@@ -1,5 +1,7 @@
 import type { EditorSourceWorkspace } from '@/lib/editor/file-operations/editor-source-location'
 import type {
+  CallHierarchyDirection,
+  OpenIdeaCallItem,
   OpenIdeaNavigationAction,
   OpenIdeaQuickFix,
   OpenIdeaRenameFile
@@ -29,7 +31,21 @@ export type EditorQuickFixList = {
 }
 export type EditorQuickFixRequest = { viewId: string; load: () => Promise<EditorQuickFixList> }
 export type EditorDocumentAction = 'formatDocument' | 'formatSelection' | 'organizeImports'
+export type EditorCallHierarchyRequest = {
+  viewId: string
+  origin: { filePath: string; line: number; column: number; workspace: EditorSourceWorkspace }
+  load: (
+    direction: CallHierarchyDirection,
+    item?: OpenIdeaCallItem
+  ) => Promise<{
+    isCurrent: () => Promise<boolean>
+    root?: OpenIdeaCallItem | null
+    items: OpenIdeaCallItem[]
+    incomplete: boolean
+  }>
+}
 export type EditorNavigationSource = {
+  callHierarchy?: (line: number, column: number) => EditorCallHierarchyRequest
   editDocument?: (action: EditorDocumentAction) => void
   quickFixes?: (line: number, column: number) => EditorQuickFixRequest
   rename: (line: number, column: number) => Promise<EditorRenameTarget | 'legacy' | null>

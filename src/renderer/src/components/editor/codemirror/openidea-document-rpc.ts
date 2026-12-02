@@ -14,6 +14,13 @@ export function sendOpenIdeaDocument(route: OpenIdeaRoute, operation: OpenIdeaDo
       relativePath: route.relativePath,
       operation
     },
-    { wake: false, expectedEnvironmentPairingRevision: route.pairingRevision }
+    {
+      wake: false,
+      expectedEnvironmentPairingRevision: route.pairingRevision,
+      timeoutMs:
+        operation.kind === 'callHierarchy' || operation.kind === 'inspectCalls'
+          ? 120_000
+          : undefined
+    }
   )
 }

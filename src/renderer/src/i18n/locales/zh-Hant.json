@@ -24564,6 +24564,27 @@
     "description": "將 {{from}} 重新命名為 {{to}} 並更新下列參照？",
     "apply": "重新命名並更新"
   },
+  "ideHints": {
+    "title": "行內提示",
+    "description": "在程式碼旁顯示語言伺服器推斷的型別和參數名稱。",
+    "keywords": "行內提示 型別 參數 語言伺服器"
+  },
+  "ideCalls": {
+    "unavailable": "此工作區主機不支援呼叫階層。",
+    "outside": "此符號位於工作區之外。",
+    "changed": "工作區或文件已變更。請重新開啟呼叫階層。",
+    "title": "呼叫階層",
+    "loading": "正在尋找呼叫…",
+    "partial": "目前僅顯示已找到的工作區呼叫。",
+    "empty": "在此方向上找不到呼叫。",
+    "explore": "展開",
+    "exploreSymbol": "展開 {{name}} 的呼叫",
+    "sites": "呼叫位置",
+    "back": "返回上一層",
+    "incoming": "呼叫者",
+    "outgoing": "被呼叫者",
+    "refresh": "重新整理"
+  },
   "ideDocument": {
     "unavailable": "此檔案無法使用 IDE 服務。",
     "format": "格式化文件",

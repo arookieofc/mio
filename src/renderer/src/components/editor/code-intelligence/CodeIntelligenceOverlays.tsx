@@ -1,3 +1,4 @@
+import { CallHierarchyDialog } from './CallHierarchyDialog'
 import { QuickFixDialog } from './QuickFixDialog'
 import { AlertCircle, Info, X } from 'lucide-react'
 import { useTranslate } from '@/i18n/use-translate'
@@ -34,6 +35,7 @@ export function CodeIntelligenceOverlays({
   const t = useTranslate()
   const chooser = useCodeIntelligenceStore((s) => s.chooser)
   const outline = useCodeIntelligenceStore((s) => s.outline)
+  const calls = useCodeIntelligenceStore((s) => s.callHierarchyRequest)
   const quickFix = useCodeIntelligenceStore((s) => s.quickFixRequest)
   const renameRequest = useCodeIntelligenceStore((s) => s.renameRequest)
   const contextMenu = useCodeIntelligenceStore((s) => s.contextMenu)
@@ -48,6 +50,7 @@ export function CodeIntelligenceOverlays({
 
   return (
     <>
+      {calls?.viewId === viewId && <CallHierarchyDialog request={calls} />}
       {quickFix && quickFix.viewId === viewId && <QuickFixDialog request={quickFix} />}
       {chooser && (!chooser.viewId || chooser.viewId === viewId) ? (
         <CodeNavigationChooserPopover

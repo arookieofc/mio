@@ -5,6 +5,7 @@ import { normalizeDebugPathKey } from '../debug/debug-session-paths'
 import type {
   CodeDiagnostic,
   EditorNavigationSource,
+  EditorCallHierarchyRequest,
   EditorQuickFixRequest,
   EditorRenameTarget,
   SourcePosition,
@@ -95,6 +96,7 @@ export type CodeIntelligenceState = {
   chooser: CodeChooserState | null
   outline: CodeOutlineState | null
   renameRequest: CodeRenameRequest | null
+  callHierarchyRequest: EditorCallHierarchyRequest | null
   quickFixRequest: EditorQuickFixRequest | null
   contextMenu: CodeContextMenuRequest | null
   statusHint: CodeStatusHint | null

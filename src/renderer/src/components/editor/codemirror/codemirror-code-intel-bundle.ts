@@ -11,6 +11,7 @@ import {
   lineNumbers
 } from '@codemirror/view'
 import type { OpenIdeaEditorContext } from './openidea-editor-route'
+import { openIdeaInlayHints } from './openidea-inlay-hints'
 import { navigationDocument } from './openidea-navigation'
 import { OpenIdeaEditorDocument } from './openidea-editor-document'
 import { createCodeLspSyncExtension } from './code-lsp-sync'
@@ -60,6 +61,7 @@ export function createCodeIntelExtensionBundle(
   return [
     navigationDocument.of({ document, context: getContext }),
     createCodeLspSyncExtension(getContext, document),
+    openIdeaInlayHints(document),
     createCodeNavigationExtension(getContext),
     createCodeIntelligenceExtension(getContext, document),
     createCodeSignatureHelpExtension(getContext, document),

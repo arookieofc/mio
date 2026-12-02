@@ -6,6 +6,7 @@ import {
   isPrimaryNavModifier,
   posToLineCol,
   stringLiteralAtPosition,
+  showCallHierarchyAtCursor,
   triggerCodeAction,
   wordAtPosition,
   type CodeNavigationContext
@@ -228,6 +229,7 @@ export function createCodeNavigationExtension(getContext: () => CodeNavigationCo
           return true
         }
       },
+      { key: 'Alt-Shift-h', run: showCallHierarchyAtCursor },
       {
         key: 'Alt-Shift-f',
         run: (view) => {

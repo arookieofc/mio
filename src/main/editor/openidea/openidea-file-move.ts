@@ -9,7 +9,7 @@ import type {
 import { normalizeRuntimeRelativePath } from '../../runtime/files/paths/runtime-relative-paths'
 import { acquireOpenIdeaProject } from './openidea-project'
 import { OpenIdeaWorkspaceEdit, type WorkspaceEdit } from './openidea-workspace-edit'
-import type { startOpenIdeaServer } from './openidea-server'
+import { openIdeaErrorDetails, type startOpenIdeaServer } from './openidea-server'
 
 type Host = ReturnType<typeof startOpenIdeaServer>
 type Owner = { root: string; worktreeId: string; caller: string }
@@ -214,14 +214,6 @@ async function transition(record: FileMoveRecord, root: string, revision: number
   record.revision++
 }
 
-function parseEngineError(message: string): { kind: string; message: string } | undefined {
-  try {
-    return JSON.parse(message)
-  } catch {
-    return undefined
-  }
-}
-
 export function runFileMove(
   binary: string,
   owner: Owner,
@@ -248,7 +240,7 @@ export function runFileMove(
       await transition(record, owner.root, operation.revision)
     } catch (error) {
       // The engine validates fingerprints before a write and rolls failed transactions back.
-      const details = error instanceof Error ? parseEngineError(error.message) : undefined
+      const details = openIdeaErrorDetails(error)
       if (details?.kind === 'outOfSync' || details?.kind === 'alreadyExists') {
         return { kind: 'refused', reason: details.message } as const
       }

@@ -206,3 +206,13 @@ export function runCodeEditorClipboardCommand(
       .catch(() => {})
   }
 }
+
+export function showCallHierarchyAtCursor(view: EditorView) {
+  const { line, column } = posToLineCol(view.state.doc, view.state.selection.main.head)
+  const request = captureEditorNavigation(view)?.callHierarchy?.(line, column)
+  if (!request) {
+    return false
+  }
+  useCodeIntelligenceStore.setState({ callHierarchyRequest: request })
+  return true
+}

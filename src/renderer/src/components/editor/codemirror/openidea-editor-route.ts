@@ -22,6 +22,7 @@ export type OpenIdeaRoute = {
   documentActionsProtocol: number
   quickFixProtocol: number
   renameProtocol: number
+  semanticViewsProtocol: number
   navigationProtocol: number
 }
 type Capability = {
@@ -30,6 +31,7 @@ type Capability = {
   documentActionsProtocol?: number
   quickFixProtocol?: number
   renameProtocol?: number
+  semanticViewsProtocol?: number
   navigationProtocol?: number
 }
 
@@ -87,6 +89,7 @@ export function createEditorRouteResolver() {
       documentActionsProtocol: status.documentActionsProtocol ?? 0,
       quickFixProtocol: status.quickFixProtocol ?? 0,
       renameProtocol: status.renameProtocol ?? 0,
+      semanticViewsProtocol: status.semanticViewsProtocol ?? 0,
       navigationProtocol: status.navigationProtocol ?? 0
     }
   }

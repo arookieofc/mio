@@ -9,6 +9,7 @@ export const OpenIdeaDocumentParams = lazyZodSchema(() => {
   const handle = z.uuid()
   const position = z.object({ line: offset, col: offset })
   const range = z.object({ start: position, end: position })
+  const direction = z.enum(['incoming', 'outgoing'])
   const draftPage = { handle, ticket: z.uuid(), draft: z.uuid(), offset }
   return FileOpen.extend({
     operation: z.discriminatedUnion('kind', [
@@ -41,6 +42,9 @@ export const OpenIdeaDocumentParams = lazyZodSchema(() => {
           'references'
         ])
       }),
+      z.object({ kind: z.literal('inlayHints'), handle, version, range }),
+      z.object({ kind: z.literal('callHierarchy'), handle, version, pos: position, direction }),
+      z.object({ kind: z.literal('inspectCalls'), pos: position, direction }),
       z.object({ kind: z.literal('hover'), handle, version, pos: position }),
       z.object({ kind: z.literal('signature'), handle, version, pos: position }),
       z.object({
@@ -145,7 +149,31 @@ export type OpenIdeaEditStatus = {
   phase: 'preview' | 'applied' | 'undone'
   canUndo: boolean
 }
+export type OpenIdeaInlayHint = {
+  position: OpenIdeaRange['start']
+  label: string
+  kind: 'type' | 'parameter' | 'closingLabel' | 'other'
+  paddingLeft: boolean
+  paddingRight: boolean
+  tooltip: string | null
+}
+export type CallHierarchyDirection = 'incoming' | 'outgoing'
+export type OpenIdeaCallItem = {
+  name: string
+  path: string
+  uri?: string | null
+  selectionRange: OpenIdeaRange
+  fromPath?: string | null
+  fromRanges: OpenIdeaRange[]
+}
+export type OpenIdeaCallHierarchy = {
+  root?: OpenIdeaCallItem | null
+  items: OpenIdeaCallItem[]
+  incomplete: string | null
+}
 export type OpenIdeaDocumentResult =
+  | { kind: 'inlayHints'; hints: OpenIdeaInlayHint[] }
+  | { kind: 'callHierarchy'; hierarchy: OpenIdeaCallHierarchy }
   | { kind: 'quickFixes'; actions: OpenIdeaQuickFix[] }
   | { kind: 'textEdits'; edits: OpenIdeaTextEdit[] }
   | OpenIdeaEditStatus

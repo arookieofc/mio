@@ -73,6 +73,22 @@ export async function configuredOpenIdeaServer(): Promise<string | undefined> {
   return path
 }
 
+export function openIdeaErrorDetails(
+  error: unknown
+): { kind: string; message: string } | undefined {
+  if (!(error instanceof Error)) {
+    return undefined
+  }
+  try {
+    const details = JSON.parse(error.message)
+    return typeof details?.kind === 'string' && typeof details.message === 'string'
+      ? details
+      : undefined
+  } catch {
+    return undefined
+  }
+}
+
 export function startOpenIdeaServer(binary: string) {
   const child = spawnProcess({ program: binary, args: ['--stdio'], stdio: 'pipe' })
   const rpc = createMessageConnection(

@@ -1,3 +1,4 @@
+import { editorCallHierarchy } from './openidea-call-hierarchy'
 import { runEditorDocumentAction } from './openidea-document-actions'
 import { loadEditorQuickFixes } from './openidea-quick-fixes'
 import { prepareEditorRename } from './openidea-rename'
@@ -44,6 +45,18 @@ export function captureEditorNavigation(view: EditorView): EditorNavigationSourc
   return {
     workspace,
     viewId: context.viewId,
+    callHierarchy: workspace
+      ? (line, column) =>
+          editorCallHierarchy(
+            binding.document,
+            doc,
+            context.viewId,
+            workspace,
+            context.filePath,
+            line,
+            column
+          )
+      : undefined,
     editDocument:
       workspace && !context.readOnly
         ? (action) => runEditorDocumentAction(binding.document, view, doc, action)

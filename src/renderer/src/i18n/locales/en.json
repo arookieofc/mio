@@ -25312,6 +25312,27 @@
     "description": "Rename {{from}} to {{to}} and update these references?",
     "apply": "Rename and update"
   },
+  "ideHints": {
+    "title": "Inlay hints",
+    "description": "Show inferred types and parameter names from the language server beside your code.",
+    "keywords": "inlay hints types parameters language server"
+  },
+  "ideCalls": {
+    "unavailable": "Call hierarchy is unavailable on this workspace host.",
+    "outside": "This symbol is outside the workspace.",
+    "changed": "The workspace or document changed. Reopen the call hierarchy.",
+    "title": "Call Hierarchy",
+    "loading": "Finding calls…",
+    "partial": "Showing available workspace calls. Results are incomplete.",
+    "empty": "No calls found in this direction.",
+    "explore": "Explore",
+    "exploreSymbol": "Explore calls for {{name}}",
+    "sites": "Call sites",
+    "back": "Back one level",
+    "incoming": "Incoming calls",
+    "outgoing": "Outgoing calls",
+    "refresh": "Refresh"
+  },
   "ideDocument": {
     "unavailable": "The IDE service is unavailable for this file.",
     "format": "Format Document",

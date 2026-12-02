@@ -1,5 +1,7 @@
+import { queryCallHierarchy } from './openidea-call-hierarchy'
 import type { OpenIdeaCompletion } from '../../../shared/rpc-contract/editor/openidea-params'
 import type {
+  OpenIdeaInlayHint,
   OpenIdeaDiagnostic,
   OpenIdeaHover,
   OpenIdeaLocation,
@@ -16,6 +18,8 @@ type Query = Extract<
   OpenIdeaDocumentOperation,
   {
     kind:
+      | 'callHierarchy'
+      | 'inlayHints'
       | 'complete'
       | 'outline'
       | 'navigate'
@@ -35,6 +39,25 @@ export async function queryOpenIdeaDocument(
   request: number
 ): Promise<OpenIdeaDocumentResult> {
   switch (op.kind) {
+    case 'callHierarchy':
+      return queryCallHierarchy(server, doc, op, request)
+    case 'inlayHints': {
+      const hints = await server.invoke<OpenIdeaInlayHint[]>('lsp_inlay_hints', {
+        doc,
+        range: op.range
+      })
+      return {
+        kind: 'inlayHints',
+        hints: hints.map(({ position, label, kind, paddingLeft, paddingRight, tooltip }) => ({
+          position,
+          label,
+          kind,
+          paddingLeft,
+          paddingRight,
+          tooltip
+        }))
+      }
+    }
     case 'format':
       return {
         kind: 'textEdits',

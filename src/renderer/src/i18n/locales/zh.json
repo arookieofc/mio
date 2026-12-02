@@ -24723,6 +24723,27 @@
     "description": "将 {{from}} 重命名为 {{to}} 并更新以下引用？",
     "apply": "重命名并更新"
   },
+  "ideHints": {
+    "title": "行内提示",
+    "description": "在代码旁显示语言服务器推断的类型和参数名称。",
+    "keywords": "行内提示 类型 参数 语言服务器"
+  },
+  "ideCalls": {
+    "unavailable": "这个工作区主机不支持调用层级。",
+    "outside": "该符号位于工作区之外。",
+    "changed": "工作区或文档已更改。请重新打开调用层级。",
+    "title": "调用层级",
+    "loading": "正在查找调用…",
+    "partial": "当前仅显示已找到的工作区调用。",
+    "empty": "此方向上没有找到调用。",
+    "explore": "展开",
+    "exploreSymbol": "展开 {{name}} 的调用",
+    "sites": "调用位置",
+    "back": "返回上一级",
+    "incoming": "调用者",
+    "outgoing": "被调用者",
+    "refresh": "刷新"
+  },
   "ideDocument": {
     "unavailable": "此文件无法使用 IDE 服务。",
     "format": "格式化文档",
