@@ -2,14 +2,14 @@ import { Suspense, useEffect, useState } from 'react'
 import { lazyWithRetry } from '@/app-shell/startup/lazy-with-retry'
 import type { StarNagMode } from './StarNagCardBody'
 
-const ORCA_REPO_URL = 'https://github.com/arookieofc/mio'
+const MIO_REPO_URL = 'https://github.com/arookieofc/mio'
 
 const LazyStarNagCardBody = lazyWithRetry(
   () => import('./StarNagCardBody').then((module) => ({ default: module.StarNagCardBody })),
   { reloadKey: 'star-nag-card-body' }
 )
 
-const openOrcaRepoUrl = (): Promise<void> => window.api.shell.openUrl(ORCA_REPO_URL)
+const openMioRepoUrl = (): Promise<void> => window.api.shell.openUrl(MIO_REPO_URL)
 
 /** Main owns visibility thresholds and GitHub checks. Keep the card until explicit action; nonterminal exits persist a cooldown. */
 export function StarNagCard(): React.JSX.Element | null {
@@ -49,7 +49,7 @@ export function StarNagCard(): React.JSX.Element | null {
         onSetMode={setMode}
         onSetBusy={setBusy}
         onSetVisible={setVisible}
-        openRepoUrl={openOrcaRepoUrl}
+        openRepoUrl={openMioRepoUrl}
       />
     </Suspense>
   )

@@ -3,7 +3,7 @@ import { translate } from '@/i18n/i18n'
 import type { BotGitHubView } from '@/lib/bot-github-state'
 import type { ConnectorGitHubInstallation } from '../../../../../shared/connector-bot-github-contract'
 import { BOT_SLACK_DESKTOP_ERRORS } from '../../../../../shared/connector-bot-slack-contract'
-import { signedOutConnectorFace } from '../orca-cloud-sign-in'
+import { signedOutConnectorFace } from '../mio-cloud-sign-in'
 import { botGitHubErrorMessage, gitHubInstallationLabel } from './bot-github-copy'
 
 export type GitHubCardFace = {

@@ -110,7 +110,7 @@ function createStubRequest(
   },
   onTestFinished?: TestContext['onTestFinished']
 ): { request: CodexHookTrustGrantRequest; recordFile: string; pidFile: string } {
-  const root = mkdtempSync(join(tmpdir(), 'orca-codex-stub-'))
+  const root = mkdtempSync(join(tmpdir(), 'mio-codex-stub-'))
   if (onTestFinished) {
     onTestFinished(() => rmSync(root, { recursive: true, force: true }))
   } else {
@@ -146,7 +146,7 @@ function createStubRequest(
   }
 }
 
-const MANAGED_COMMAND = "/bin/sh '/tmp/orca/codex-hook.sh'"
+const MANAGED_COMMAND = "/bin/sh '/tmp/mio/codex-hook.sh'"
 // Allow loaded hosts to start the supervisor and stub before the spawn-time deadline expires
 // (they arm in well under 100ms on a loaded dev host; this is ~50x that).
 const STUB_START_DEADLINE_MS = 5_000
@@ -215,24 +215,29 @@ describe('runCodexHookTrustGrantSession', () => {
     expect(existsSync(recordFile)).toBe(false)
   })
 
-  it('rejects duplicate normalized aliases that conceal a missing expected key', async () => {
-    const aliasedKey = 'C:\\Users\\Ada\\.codex\\hooks.json:session_start:0:0'
-    const { request, recordFile } = createStubRequest({
-      scenario: 'happy',
-      hooks: [
-        managedHook(aliasedKey),
-        managedHook('c:/users/ada/.codex/hooks.json:session_start:0:0')
-      ],
-      expectedTrustKeys: [aliasedKey, 'C:\\Users\\Ada\\.codex\\hooks.json:stop:0:0'],
-      managedCommand: MANAGED_COMMAND
-    })
+  it(
+    'rejects duplicate normalized aliases that conceal a missing expected key',
+    // The test starts and drains a real app-server subprocess under the Windows worker pool.
+    { timeout: 60_000 },
+    async () => {
+      const aliasedKey = 'C:\\Users\\Ada\\.codex\\hooks.json:session_start:0:0'
+      const { request, recordFile } = createStubRequest({
+        scenario: 'happy',
+        hooks: [
+          managedHook(aliasedKey),
+          managedHook('c:/users/ada/.codex/hooks.json:session_start:0:0')
+        ],
+        expectedTrustKeys: [aliasedKey, 'C:\\Users\\Ada\\.codex\\hooks.json:stop:0:0'],
+        managedCommand: MANAGED_COMMAND
+      })
 
-    await expect(runCodexHookTrustGrantSession(request)).resolves.toMatchObject({
-      outcome: 'verify-failed',
-      reasonClass: 'list-mismatch'
-    })
-    expect(existsSync(recordFile)).toBe(false)
-  })
+      await expect(runCodexHookTrustGrantSession(request)).resolves.toMatchObject({
+        outcome: 'verify-failed',
+        reasonClass: 'list-mismatch'
+      })
+      expect(existsSync(recordFile)).toBe(false)
+    }
+  )
 
   it('decodes JSONL when a non-ASCII hook path is split across stdout chunks', async () => {
     const command = "/bin/sh '/tmp/rené/codex-hook.sh'"

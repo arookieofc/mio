@@ -10,7 +10,7 @@ import { assertReadyHidden, connectDevelopmentRenderer } from './hidden-renderer
 // with a code and observe it, then spawn a sleeper and kill it. Refuses visible windows and
 // foreign checkouts.
 const root = resolve(fileURLToPath(new URL('../..', import.meta.url)))
-const endpoint = process.env.ORCA_TAURI_CDP_ENDPOINT ?? 'http://127.0.0.1:9224'
+const endpoint = process.env.MIO_TAURI_CDP_ENDPOINT ?? 'http://127.0.0.1:9224'
 const connections = new Set()
 const token = randomUUID().slice(0, 8)
 let page

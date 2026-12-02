@@ -73,7 +73,7 @@ export async function DocsHeader() {
             target="_blank"
             rel="noopener noreferrer"
             className="hidden size-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 sm:flex"
-            aria-label="Join Orca on Discord"
+            aria-label="Join Mio on Discord"
           >
             <MessageCircle className="size-4" aria-hidden="true" />
           </a>
@@ -82,7 +82,7 @@ export async function DocsHeader() {
             target="_blank"
             rel="noopener noreferrer"
             className="hidden size-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 sm:flex"
-            aria-label="Follow Orca on X"
+            aria-label="Follow Mio on X"
           >
             <span aria-hidden="true" className="text-[15px] font-semibold leading-none">
               𝕏

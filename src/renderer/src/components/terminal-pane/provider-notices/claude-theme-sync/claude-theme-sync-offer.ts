@@ -64,7 +64,7 @@ function showClaudeThemeSyncOffer(): void {
   })
 }
 
-/** Offers theme sync once, when Claude Code first runs in an Orca terminal. */
+/** Offers theme sync once, when Claude Code first runs in an Mio terminal. */
 export function useClaudeThemeSyncOffer(): void {
   const due = useAppStore(isOfferDue)
 

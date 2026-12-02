@@ -18,7 +18,7 @@ export function automationOutcomeUnknownMessage(t: Translate): string {
   )
 }
 
-/** The catalog's error says the computer's Orca predates mobile automations. */
+/** The catalog's error says the computer's Mio predates mobile automations. */
 export function automationHostOutdated(message: string | null, t: Translate): boolean {
   return message !== null && message === automationHostUnavailableMessage(t)
 }

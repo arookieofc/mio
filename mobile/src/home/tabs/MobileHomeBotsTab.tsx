@@ -161,10 +161,10 @@ function emptyNotice(
     return one
       ? {
           kind: 'empty',
-          title: t('bots.list.updateOrcaOn', 'Update Mio on {{host}}', {
+          title: t('bots.list.updateMioOn', 'Update Mio on {{host}}', {
             host: one.label
           }),
-          message: t('home.bots.needsNewerOrca', 'Bots need a newer version.')
+          message: t('home.bots.needsNewerMio', 'Bots need a newer version.')
         }
       : {
           kind: 'empty',

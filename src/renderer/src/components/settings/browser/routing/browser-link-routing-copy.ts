@@ -37,12 +37,12 @@ export function getLinkRoutingModifierTitle(
         'Hold Shift to open in your web browser'
       )
     : t(
-        'auto.components.settings.BrowserLinkRoutingModifierSetting.titleOrca',
+        'auto.components.settings.BrowserLinkRoutingModifierSetting.titleMio',
         'Hold Shift to open in Mio'
       )
 }
 
-// Orca describes enabled inversion; while disabled the chord still opens the system browser.
+// Mio describes enabled inversion; while disabled the chord still opens the system browser.
 export function getLinkRoutingModifierDescription(
   {
     openLinksInApp,
@@ -61,7 +61,7 @@ export function getLinkRoutingModifierDescription(
         { chord }
       )
     : t(
-        'auto.components.settings.BrowserLinkRoutingModifierSetting.descriptionOrca',
+        'auto.components.settings.BrowserLinkRoutingModifierSetting.descriptionMio',
         "Links open in your system browser. When enabled, {{chord}}+click opens one in Mio's built-in browser instead.",
         { chord }
       )

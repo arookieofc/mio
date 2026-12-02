@@ -21,10 +21,10 @@ import { runtimeAccessDeniedError } from './runtime-access-denied'
 import { MAX_LOCAL_RUNTIME_RPC_MESSAGE_BYTES } from '../../../shared/remote-runtime/rpc/local-runtime-rpc-limits'
 import { daemonSocketDirIsTrusted } from '../../../main/daemon/endpoint/publication/daemon-socket-endpoint-path'
 
-// Agents read these; a blip must not send them to `orca open`, which raises the window.
+// Agents read these; a blip must not send them to `mio open`, which raises the window.
 const TRANSIENT_DISCONNECT_NEXT_STEPS = [
-  'Orca is usually busy or restarting: wait a few seconds, then retry. If the command changes something, first check whether it already took effect, and retry with the request ID this error names, if any.',
-  "Do not run 'orca open' to recover. Run it only if the user asks, or if 'orca status --json' reports Orca is not running or still cannot connect after about 30 seconds of retries."
+  'Mio is usually busy or restarting: wait a few seconds, then retry. If the command changes something, first check whether it already took effect, and retry with the request ID this error names, if any.',
+  "Do not run 'mio open' to recover. Run it only if the user asks, or if 'mio status --json' reports Mio is not running or still cannot connect after about 30 seconds of retries."
 ]
 
 export async function sendRequest<TResult>(
@@ -53,7 +53,7 @@ export async function sendRequest<TResult>(
       reject(
         new RuntimeClientError(
           'runtime_unavailable',
-          'No compatible transport found in Orca runtime metadata.'
+          'No compatible transport found in Mio runtime metadata.'
         )
       )
       return
@@ -63,7 +63,7 @@ export async function sendRequest<TResult>(
       reject(
         new RuntimeClientError(
           'runtime_unavailable',
-          'Orca runtime socket directory is not private to this user.'
+          'Mio runtime socket directory is not private to this user.'
         )
       )
       return
@@ -88,7 +88,7 @@ export async function sendRequest<TResult>(
       reject(
         new RuntimeClientError(
           'runtime_timeout',
-          'Timed out waiting for the Orca runtime to respond.',
+          'Timed out waiting for the Mio runtime to respond.',
           requestWritten ? undefined : { requestSent: false }
         )
       )
@@ -118,11 +118,9 @@ export async function sendRequest<TResult>(
         // Access denial does not establish that the app is dead.
         error:
           classifySocketError(error) ??
-          new RuntimeClientError(
-            'runtime_unavailable',
-            'This terminal could not connect to Orca.',
-            { nextSteps: TRANSIENT_DISCONNECT_NEXT_STEPS }
-          )
+          new RuntimeClientError('runtime_unavailable', 'This terminal could not connect to Mio.', {
+            nextSteps: TRANSIENT_DISCONNECT_NEXT_STEPS
+          })
       })
     })
     // A clean close without a terminal frame must reject rather than wait for the timeout.
@@ -131,7 +129,7 @@ export async function sendRequest<TResult>(
         ok: false,
         error: new RuntimeClientError(
           'runtime_unavailable',
-          'Orca closed the connection before responding.',
+          'Mio closed the connection before responding.',
           { nextSteps: TRANSIENT_DISCONNECT_NEXT_STEPS }
         )
       })
@@ -164,7 +162,7 @@ export async function sendRequest<TResult>(
             ok: false,
             error: new RuntimeClientError(
               'invalid_runtime_response',
-              'The Orca runtime returned an invalid response frame.'
+              'The Mio runtime returned an invalid response frame.'
             )
           })
           return
@@ -183,7 +181,7 @@ export async function sendRequest<TResult>(
             ok: false,
             error: new RuntimeClientError(
               'invalid_runtime_response',
-              'The Orca runtime returned an invalid response frame.'
+              'The Mio runtime returned an invalid response frame.'
             )
           })
           return
@@ -201,7 +199,7 @@ export async function sendRequest<TResult>(
             ok: false,
             error: new RuntimeClientError(
               'invalid_runtime_response',
-              'The Orca runtime returned a mismatched response id.'
+              'The Mio runtime returned a mismatched response id.'
             )
           })
           return
@@ -211,7 +209,7 @@ export async function sendRequest<TResult>(
             ok: false,
             error: new RuntimeClientError(
               'runtime_unavailable',
-              'The Orca runtime changed while the request was in flight.',
+              'The Mio runtime changed while the request was in flight.',
               { nextSteps: ['Retry the command.'] }
             )
           })

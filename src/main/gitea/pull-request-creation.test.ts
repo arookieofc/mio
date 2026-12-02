@@ -18,7 +18,7 @@ afterEach(() => {
 const input = { provider: 'gitea', base: 'main', head: 'feature', title: 'A change' } as const
 
 function stubFetch(createResponse: () => Response): void {
-  vi.stubEnv('ORCA_GITEA_TOKEN', 'test-token')
+  vi.stubEnv('MIO_GITEA_TOKEN', 'test-token')
   vi.stubGlobal('fetch', async (_input: string | URL, init?: RequestInit) =>
     init?.method === 'POST'
       ? createResponse()

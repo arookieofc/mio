@@ -206,7 +206,7 @@ function MobileAgentSessionHistoryPanelContent({
       ) : screenState.kind === 'unsupported' ? (
         <HostUpdateNotice
           variant="screen"
-          feature={t('agentHistory.panel.needsNewerOrca', 'Agent history needs a newer version.')}
+          feature={t('agentHistory.panel.needsNewerMio', 'Agent history needs a newer version.')}
         />
       ) : screenState.kind === 'error' && connState !== 'connected' ? (
         <MobileOfflineState onReconnect={retry} />

@@ -9,7 +9,7 @@ import { SearchableSetting } from '../section-layout/SearchableSetting'
 import { useTranslate } from '@/i18n/use-translate'
 
 // Do not deep-link to /stargazers: GitHub 404s that page for users without repo write access.
-const ORCA_GITHUB_URL = 'https://github.com/arookieofc/mio'
+const MIO_GITHUB_URL = 'https://github.com/arookieofc/mio'
 
 type SupportState =
   | 'loading'
@@ -35,7 +35,7 @@ export function GeneralSupportSection({
 
   useEffect(() => {
     let cancelled = false
-    void window.api.gh.checkOrcaStarred().then((result) => {
+    void window.api.gh.checkMioStarred().then((result) => {
       if (cancelled) {
         return
       }
@@ -53,7 +53,7 @@ export function GeneralSupportSection({
   const handleStarClick = async (): Promise<void> => {
     if (starState === 'web-fallback') {
       setStarState('opening-github')
-      await window.api.shell.openUrl(ORCA_GITHUB_URL)
+      await window.api.shell.openUrl(MIO_GITHUB_URL)
       if (mountedRef.current) {
         setStarState('web-fallback')
       }
@@ -63,7 +63,7 @@ export function GeneralSupportSection({
       return
     }
     setStarState('starring')
-    const ok = await window.api.gh.starOrca('settings')
+    const ok = await window.api.gh.starMio('settings')
     if (!ok) {
       if (mountedRef.current) {
         setStarState('web-fallback')

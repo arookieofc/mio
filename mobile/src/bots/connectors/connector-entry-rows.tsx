@@ -238,7 +238,7 @@ export function connectorRows(input: ConnectorRowsInput): ReactNode[] {
             onPress={() => setPage({ kind: 'github', installationId: org?.installationId ?? null })}
           />
         )
-        // Orgs taken off the bot that still have Orca installed (RemovedGitHubOrgs), after its last org.
+        // Orgs taken off the bot that still have Mio installed (RemovedGitHubOrgs), after its last org.
         if (!org || org.installationId === githubOrgs.at(-1)?.installationId) {
           rows.push(...removedGitHubRows(input))
         }
@@ -343,7 +343,7 @@ function composioProblemLine(problem: 'key' | 'unread', t: Translate): string {
     : t('bots.composio.signInsUnreadShort', 'Couldn’t read sign-ins')
 }
 
-/** Orgs taken off the bot that still have Orca installed, each with Add back. */
+/** Orgs taken off the bot that still have Mio installed, each with Add back. */
 function removedGitHubRows(input: ConnectorRowsInput): ReactNode[] {
   const { bot, githubState, t } = input
   const removed = bot.github?.removedInstallationIds ?? []

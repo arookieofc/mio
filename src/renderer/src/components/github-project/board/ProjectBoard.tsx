@@ -20,7 +20,7 @@ import type {
   GitHubProjectTable
 } from '../../../../../shared/github/projects/project-types'
 
-const CARD_DRAG_MIME = 'application/x-orca-project-row'
+const CARD_DRAG_MIME = 'application/x-mio-project-row'
 
 type Props = {
   table: GitHubProjectTable

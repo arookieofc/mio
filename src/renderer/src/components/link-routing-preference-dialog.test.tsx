@@ -25,14 +25,14 @@ function Harness({
   onSettled
 }: {
   options?: LinkRoutingPreferenceDialogOptions
-  onSettled: (openInOrca: boolean) => void
+  onSettled: (openInMio: boolean) => void
 }): React.JSX.Element {
   const requestPreference = useLinkRoutingPreferenceDialog()
   return <button onClick={() => void requestPreference(options).then(onSettled)}>Ask</button>
 }
 
 describe('LinkRoutingPreferenceDialogProvider', () => {
-  it('provides the shared context and resolves the Orca choice', async () => {
+  it('provides the shared context and resolves the Mio choice', async () => {
     const onSettled = vi.fn()
     render(
       <LinkRoutingPreferenceDialogProvider>
@@ -42,12 +42,12 @@ describe('LinkRoutingPreferenceDialogProvider', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Ask' }))
     // Why: the unified confirm layout no longer echoes the link host; the choice and blocking contract is the behavior under test.
     expect(mocks.setBlocking).toHaveBeenLastCalledWith(true)
-    await userEvent.click(screen.getByRole('button', { name: 'Open in Orca' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Open in Mio' }))
     await waitFor(() => expect(onSettled).toHaveBeenCalledWith(true))
     expect(mocks.setBlocking).toHaveBeenLastCalledWith(false)
   })
 
-  it('retains the existing Orca default and allows choosing the system browser', async () => {
+  it('retains the existing Mio default and allows choosing the system browser', async () => {
     const onSettled = vi.fn()
     render(
       <LinkRoutingPreferenceDialogProvider>
@@ -55,7 +55,7 @@ describe('LinkRoutingPreferenceDialogProvider', () => {
       </LinkRoutingPreferenceDialogProvider>
     )
     await userEvent.click(screen.getByRole('button', { name: 'Ask' }))
-    expect(screen.getByRole('button', { name: 'Keep Orca' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Keep Mio' })).toBeTruthy()
     await userEvent.click(screen.getByRole('button', { name: 'Use system browser' }))
     await waitFor(() => expect(onSettled).toHaveBeenCalledWith(false))
   })

@@ -19,7 +19,7 @@ export type UsageLimitRowWordsInput = {
   auto: NativeChatUsageLimitAutoContinueState | null
   /** When Continue applies, in the reader's clock. */
   manualTime: string | null
-  /** When Orca continues by itself, when scheduled. */
+  /** When Mio continues by itself, when scheduled. */
   autoTime: string | null
   /** The schedule is exactly when Continue applies. */
   sameTime: boolean

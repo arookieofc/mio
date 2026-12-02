@@ -171,7 +171,7 @@ export function NotificationDisplayTest({ onTroubleshoot }: { onTroubleshoot: ()
           setMessage(
             t(
               'settings.notificationDisplayTest.accepted',
-              'Accepted by Orca’s push service. Check for the notification.'
+              'Accepted by Mio’s push service. Check for the notification.'
             )
           )
           return
@@ -202,7 +202,7 @@ export function NotificationDisplayTest({ onTroubleshoot }: { onTroubleshoot: ()
               )
             : t(
                 'settings.notificationDisplayTest.pushServiceFailed',
-                'Could not send through Orca’s push service. Try again.'
+                'Could not send through Mio’s push service. Try again.'
               )
         )
       }
@@ -270,12 +270,12 @@ function clockSkewCopy(host: string, seconds: number, t: Translate): string {
   return seconds < 120
     ? t(
         'settings.notificationDisplayTest.hostClockSkew',
-        'The clock on {{host}} is off by {{seconds}} seconds, so Orca’s push service refused it. Set its clock to the correct time and try again.',
+        'The clock on {{host}} is off by {{seconds}} seconds, so Mio’s push service refused it. Set its clock to the correct time and try again.',
         { host, seconds }
       )
     : t(
         'settings.notificationDisplayTest.hostClockSkewDuration',
-        'The clock on {{host}} is off by {{duration}}, so Orca’s push service refused it. Set its clock to the correct time and try again.',
+        'The clock on {{host}} is off by {{duration}}, so Mio’s push service refused it. Set its clock to the correct time and try again.',
         { host, duration: formatMobileNativeChatDuration(seconds, t) }
       )
 }

@@ -8,7 +8,7 @@ import { assertReadyHidden, connectDevelopmentRenderer } from './hidden-renderer
 
 // Live Windows proof for the guest-held Ctrl+Tab switcher: the guest arms the shared tab switcher on a real Ctrl+Tab keydown inside a focused editable, the Ctrl-held Tab release bridges to the main window, and Control release arrives as a commit that synthesizes a Control keyup so the shared overlay cannot strand. Refuses visible windows and foreign checkouts like the sibling checks.
 const root = resolve(fileURLToPath(new URL('../..', import.meta.url)))
-const endpoint = process.env.ORCA_TAURI_CDP_ENDPOINT ?? 'http://127.0.0.1:9224'
+const endpoint = process.env.MIO_TAURI_CDP_ENDPOINT ?? 'http://127.0.0.1:9224'
 const HOST = '127.0.0.1'
 const PORT = 19233
 const PAGE_ID = `e2e-guest-ctrl-tab-${Date.now().toString(36)}`
@@ -91,7 +91,7 @@ try {
 
   let installed = false
   for (let attempt = 0; attempt < 100; attempt++) {
-    installed = await childEvaluate(page, 'window.__orcaGuestShortcutInstalled === true')
+    installed = await childEvaluate(page, 'window.__mioGuestShortcutInstalled === true')
     if (installed) {
       break
     }

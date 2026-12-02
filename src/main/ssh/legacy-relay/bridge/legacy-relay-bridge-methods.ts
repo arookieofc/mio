@@ -1,6 +1,6 @@
 /**
  * The runtime-RPC face of the bridge: paired clients drive relay-era panes through these.
- * Served through the orcad conversion seam; the registry itself answers empty/not-bridged.
+ * Served through the miod conversion seam; the registry itself answers empty/not-bridged.
  * COMPAT(legacy-relay-bridge): revisit 2027-01-15.
  */
 import {

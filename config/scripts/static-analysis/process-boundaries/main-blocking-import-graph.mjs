@@ -60,7 +60,7 @@ export async function collectImportGraph(root, files) {
       {
         name: 'main-blocking-workspace-sources',
         setup(pluginBuild) {
-          pluginBuild.onResolve({ filter: /^@orca\// }, ({ path: specifier }) => {
+          pluginBuild.onResolve({ filter: /^@mio\// }, ({ path: specifier }) => {
             const source = workspace.resolve(specifier)
             return source ? { path: source.path } : undefined
           })
@@ -125,7 +125,7 @@ function createRequireTargets(file, contents, sources) {
   return targets
 }
 
-/** CLI, daemon, and orcad event-loop entries: guarded even when a worker happens to import one. */
+/** CLI, daemon, and miod event-loop entries: guarded even when a worker happens to import one. */
 export function eventLoopEntryFiles(root) {
   // Fixtures lack build config; a renamed main entry must not disable root validation in the real repo.
   const realRepo =
@@ -162,7 +162,7 @@ export function eventLoopEntryFiles(root) {
     ts.isArrayLiteralExpression(cliList) &&
     cliList.elements.every(ts.isStringLiteral)
   const cli = validCli ? cliList.elements.map((element) => `src/main/${element.text}.ts`) : []
-  const entries = [...built, ...cli, 'src/main/orcad/main.ts']
+  const entries = [...built, ...cli, 'src/main/miod/main.ts']
   if (realRepo) {
     const tracked = new Set(listTrackedFiles(root, entries))
     const missing = entries.filter(

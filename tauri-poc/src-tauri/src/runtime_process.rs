@@ -17,7 +17,7 @@ struct RuntimeSlot {
     uncaptured_exit: Option<RuntimeUncapturedExit>,
 }
 
-pub struct OrcadRuntime {
+pub struct MiodRuntime {
     slot: Mutex<RuntimeSlot>,
     resource_root: Option<PathBuf>,
 }
@@ -55,7 +55,7 @@ impl RuntimeSlot {
         self.closed = true;
         self.pairing = None;
         if let Some(child) = &mut self.child {
-            // EOF lets orcad finish durable shutdown without stopping persistent PTYs.
+            // EOF lets miod finish durable shutdown without stopping persistent PTYs.
             drop(child.stdin.take());
         }
     }
@@ -70,7 +70,7 @@ impl RuntimeSlot {
     }
 }
 
-impl OrcadRuntime {
+impl MiodRuntime {
     pub fn new(resource_root: Option<PathBuf>) -> Self {
         Self {
             slot: Mutex::new(RuntimeSlot::default()),
@@ -148,7 +148,7 @@ impl OrcadRuntime {
             match receiver.recv_timeout(Duration::from_millis(100)) {
                 Ok(result) => break result,
                 Err(std::sync::mpsc::RecvTimeoutError::Disconnected) => {
-                    break Err("Runtime output closed.".into())
+                    break Err("Runtime output closed.".into());
                 }
                 Err(std::sync::mpsc::RecvTimeoutError::Timeout) => {
                     slot.refresh()?;
@@ -191,23 +191,23 @@ fn launch_runtime(resource_root: Option<&Path>) -> Result<Child, String> {
             .unwrap_or_else(|| path.to_path_buf())
     }
     let (root, entry, supervisor, node, profile) = if cfg!(debug_assertions) {
-        let root = std::env::var_os("ORCA_DEV_REPO_ROOT")
+        let root = std::env::var_os("MIO_DEV_REPO_ROOT")
             .map(PathBuf::from)
             .unwrap_or_else(|| PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../.."));
-        let entry = root.join(".cache/orcad-dev/orcad-server.js");
+        let entry = root.join(".cache/miod-dev/miod-server.js");
         let supervisor = root.join("tauri-poc/scripts/runtime-supervisor.mjs");
-        let node = std::env::var_os("ORCA_TAURI_NODE")
+        let node = std::env::var_os("MIO_TAURI_NODE")
             .map(PathBuf::from)
             .unwrap_or_else(|| PathBuf::from(if cfg!(windows) { "node.exe" } else { "node" }));
-        let profile = runtime_profile(root.join(".cache/tauri-orcad-profile"));
+        let profile = user_data_dir();
         (root, entry, supervisor, node, profile)
     } else {
         let root = resource_root.ok_or("Tauri resource directory is unavailable.")?;
-        let bundle = root.join("orcad");
-        let entry = bundle.join("orcad.js");
+        let bundle = root.join("miod");
+        let entry = bundle.join("miod.js");
         let supervisor = bundle.join("tauri-runtime-supervisor.mjs");
         let node = resolve_bundled_node(root, &bundle)?;
-        let profile = runtime_profile(default_packaged_profile());
+        let profile = user_data_dir();
         (root.to_path_buf(), entry, supervisor, node, profile)
     };
     let root = strip_verbatim(&root);
@@ -235,19 +235,17 @@ fn launch_runtime(resource_root: Option<&Path>) -> Result<Child, String> {
     command
         .args([&supervisor, &entry])
         .current_dir(&root)
-        .env("ORCA_USER_DATA", &profile)
-        .env("ORCA_BACKGROUND_LAUNCH", "1")
+        .env("MIO_USER_DATA", &profile)
+        .env("MIO_BACKGROUND_LAUNCH", "1")
         .stdin(Stdio::piped())
         .stdout(Stdio::piped());
     if !cfg!(debug_assertions) {
         let speech_modules = root.join("node_modules");
         if speech_modules.is_dir() {
-            command.env("ORCA_SPEECH_RECOGNIZER_DIR", &speech_modules);
+            command.env("MIO_SPEECH_RECOGNIZER_DIR", &speech_modules);
         }
     }
-    let stderr_target = profile
-        .join("orcad-supervisor-stderr.log")
-        .into_os_string();
+    let stderr_target = profile.join("miod-supervisor-stderr.log").into_os_string();
     let _ = std::fs::create_dir_all(&profile);
     match std::fs::OpenOptions::new()
         .create(true)
@@ -266,7 +264,7 @@ fn launch_runtime(resource_root: Option<&Path>) -> Result<Child, String> {
         use std::os::windows::process::CommandExt;
         command.creation_flags(0x08000000); // CREATE_NO_WINDOW
     }
-    let diag_path = profile.join("orcad-launch-diag.log");
+    let diag_path = profile.join("miod-launch-diag.log");
     let mut child = command
         .spawn()
         .map_err(|error| format!("Failed to start Node supervisor: {error}"))?;
@@ -312,52 +310,75 @@ fn resolve_bundled_node(resource_root: &Path, bundle: &Path) -> Result<PathBuf, 
         .join(executable))
 }
 
-fn default_packaged_profile() -> PathBuf {
-    if cfg!(windows) {
-        std::env::var_os("APPDATA")
-            .map(PathBuf::from)
-            .unwrap_or_else(|| std::env::temp_dir())
-            .join("ADE")
-    } else if cfg!(target_os = "macos") {
-        std::env::var_os("HOME")
-            .map(PathBuf::from)
-            .unwrap_or_else(|| std::env::temp_dir())
-            .join("Library/Application Support/Orca")
-    } else {
-        std::env::var_os("XDG_CONFIG_HOME")
-            .map(PathBuf::from)
-            .unwrap_or_else(|| {
-                std::env::var_os("HOME")
-                    .map(|home| PathBuf::from(home).join(".config"))
-                    .unwrap_or_else(|| std::env::temp_dir())
-            })
-            .join("ADE")
+fn profile_at(base: &Path, legacy_dir: Option<&str>) -> PathBuf {
+    let current = base.join("mio");
+    if current.exists() {
+        return current;
     }
-}
-
-fn runtime_profile(default: PathBuf) -> PathBuf {
-    // Why: a globally set Orca override would silently merge ADE's profile into
-    // Orca's data dir, so release builds only honor the override in dev.
-    if cfg!(debug_assertions) {
-        if let Some(explicit) = std::env::var_os("ORCA_TAURI_RUNTIME_PROFILE")
-            .or_else(|| std::env::var_os("ORCA_USER_DATA"))
-            .or_else(|| std::env::var_os("ORCA_USER_DATA_PATH"))
+    if let Some(legacy) = legacy_dir {
+        let legacy = base.join(legacy);
+        if [
+            "orca-profile-index.json",
+            "orca-profile-index.json.bak",
+            "orca-data.json",
+            "orca-data.json.bak.1",
+        ]
+        .iter()
+        .any(|name| legacy.join(name).is_file())
         {
-            return PathBuf::from(explicit);
+            return legacy;
         }
     }
-    std::env::var_os("ADE_USER_DATA").map_or(default, PathBuf::from)
+    current
 }
 
-/// The userData directory orcad resolves `getPath('userData')` against — the
-/// same profile the runtime launch env pins, so host-side features (native
-/// chat pastes) look in the folder the runtime actually wrote to.
+fn default_packaged_profile() -> PathBuf {
+    let home = || {
+        std::env::var_os("HOME")
+            .map(PathBuf::from)
+            .unwrap_or_else(std::env::temp_dir)
+    };
+    if cfg!(windows) {
+        let base = std::env::var_os("APPDATA")
+            .map(PathBuf::from)
+            .unwrap_or_else(std::env::temp_dir);
+        profile_at(&base, Some("ADE"))
+    } else if cfg!(target_os = "macos") {
+        profile_at(&home().join("Library/Application Support"), None)
+    } else {
+        let base = std::env::var_os("XDG_CONFIG_HOME")
+            .map(PathBuf::from)
+            .unwrap_or_else(|| home().join(".config"));
+        profile_at(&base, Some("ADE"))
+    }
+}
+
+/// Use one profile path for runtime startup and native readers.
 pub fn user_data_dir() -> PathBuf {
-    runtime_profile(default_packaged_profile())
+    if cfg!(debug_assertions) {
+        if let Some(path) = std::env::var_os("MIO_TAURI_RUNTIME_PROFILE")
+            .or_else(|| std::env::var_os("MIO_USER_DATA"))
+            .or_else(|| std::env::var_os("MIO_USER_DATA_PATH"))
+        {
+            return PathBuf::from(path);
+        }
+    }
+    if let Some(path) =
+        std::env::var_os("MIO_DESKTOP_USER_DATA").or_else(|| std::env::var_os("ADE_USER_DATA"))
+    {
+        return PathBuf::from(path);
+    }
+    if cfg!(debug_assertions) {
+        return std::env::var_os("MIO_DEV_REPO_ROOT")
+            .map(PathBuf::from)
+            .unwrap_or_else(|| PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../.."))
+            .join(".cache/tauri-miod-profile");
+    }
+    default_packaged_profile()
 }
 
 #[tauri::command]
-pub async fn poc_runtime_pairing(runtime: State<'_, Arc<OrcadRuntime>>) -> Result<String, String> {
+pub async fn poc_runtime_pairing(runtime: State<'_, Arc<MiodRuntime>>) -> Result<String, String> {
     let runtime = Arc::clone(runtime.inner());
     tauri::async_runtime::spawn_blocking(move || runtime.pairing())
         .await
@@ -365,9 +386,7 @@ pub async fn poc_runtime_pairing(runtime: State<'_, Arc<OrcadRuntime>>) -> Resul
 }
 
 #[tauri::command]
-pub fn poc_runtime_status(
-    runtime: State<'_, Arc<OrcadRuntime>>,
-) -> Result<RuntimeStatus, String> {
+pub fn poc_runtime_status(runtime: State<'_, Arc<MiodRuntime>>) -> Result<RuntimeStatus, String> {
     let runtime = Arc::clone(runtime.inner());
     let status = {
         let Ok(mut slot) = runtime.slot.try_lock() else {
@@ -399,7 +418,7 @@ mod tests {
 
     #[test]
     fn closing_an_idle_owner_prevents_future_launches() {
-        let runtime = OrcadRuntime::new(None);
+        let runtime = MiodRuntime::new(None);
         runtime.close_owner();
         assert!(runtime.pairing().unwrap_err().contains("closing"));
         runtime.close_owner();
@@ -423,10 +442,12 @@ mod tests {
     #[test]
     fn a_shutdown_timeout_retains_the_child_for_a_later_retry() {
         let runtime = runtime_with_shutdown_child();
-        assert!(runtime
-            .close_owner_and_wait(Duration::ZERO)
-            .unwrap_err()
-            .contains("still saving state"));
+        assert!(
+            runtime
+                .close_owner_and_wait(Duration::ZERO)
+                .unwrap_err()
+                .contains("still saving state")
+        );
         assert!(runtime.slot.lock().unwrap().child.is_some());
         runtime
             .close_owner_and_wait(Duration::from_secs(10))
@@ -434,7 +455,7 @@ mod tests {
         assert!(runtime.slot.lock().unwrap().child.is_none());
     }
 
-    fn runtime_with_shutdown_child() -> OrcadRuntime {
+    fn runtime_with_shutdown_child() -> MiodRuntime {
         let mut command = Command::new(std::env::current_exe().unwrap());
         command
             .args([
@@ -450,7 +471,7 @@ mod tests {
             use std::os::windows::process::CommandExt;
             command.creation_flags(0x08000000);
         }
-        let runtime = OrcadRuntime::new(None);
+        let runtime = MiodRuntime::new(None);
         {
             let mut slot = runtime.slot.lock().unwrap();
             slot.child = Some(command.spawn().unwrap());
@@ -471,14 +492,14 @@ mod tests {
     #[test]
     #[ignore = "Child fixture used by the runtime exit-capture tests"]
     fn runtime_exit_child() {
-        let code = std::env::var("ORCA_TEST_EXIT_CODE")
+        let code = std::env::var("MIO_TEST_EXIT_CODE")
             .ok()
             .and_then(|value| value.parse::<i32>().ok())
             .unwrap_or(3);
         std::process::exit(code);
     }
 
-    fn runtime_with_exit_child(code: &str) -> OrcadRuntime {
+    fn runtime_with_exit_child(code: &str) -> MiodRuntime {
         let mut command = Command::new(std::env::current_exe().unwrap());
         command
             .args([
@@ -486,7 +507,7 @@ mod tests {
                 "runtime_process::tests::runtime_exit_child",
                 "--ignored",
             ])
-            .env("ORCA_TEST_EXIT_CODE", code)
+            .env("MIO_TEST_EXIT_CODE", code)
             .stdin(Stdio::piped())
             .stdout(Stdio::null())
             .stderr(Stdio::null());
@@ -495,7 +516,7 @@ mod tests {
             use std::os::windows::process::CommandExt;
             command.creation_flags(0x08000000);
         }
-        let runtime = OrcadRuntime::new(None);
+        let runtime = MiodRuntime::new(None);
         {
             let mut slot = runtime.slot.lock().unwrap();
             slot.child = Some(command.spawn().unwrap());

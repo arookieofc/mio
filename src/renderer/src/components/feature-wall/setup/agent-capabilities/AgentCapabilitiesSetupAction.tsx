@@ -14,8 +14,8 @@ import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/class-names'
 import { useAppStore } from '@/store/index'
-import { useOrcaTeamFeatureBlocked } from '@/lib/orca-team-policy'
-import { ORCA_CLOUD_TEAM_POLICY_FLAGS } from '../../../../../../shared/orca-profiles/orca-cloud-team-policy'
+import { useMioTeamFeatureBlocked } from '@/lib/mio-team-policy'
+import { MIO_CLOUD_TEAM_POLICY_FLAGS } from '../../../../../../shared/mio-profiles/mio-cloud-team-policy'
 import { AgentCapabilityStatusNote, AgentCapabilityStatusPill } from './AgentCapabilityStatusBadges'
 import {
   bundledSkillInstallNeedsAttention,
@@ -64,8 +64,8 @@ function AgentCapabilitiesSetupForRuntime(
   }
 ): React.JSX.Element {
   const { onBrowserUseSkillInstalledChange, onOrchestrationSkillInstalledChange } = props
-  const computerUseBlocked = useOrcaTeamFeatureBlocked(ORCA_CLOUD_TEAM_POLICY_FLAGS.computerUse)
-  const browserUseBlocked = useOrcaTeamFeatureBlocked(ORCA_CLOUD_TEAM_POLICY_FLAGS.browserUse)
+  const computerUseBlocked = useMioTeamFeatureBlocked(MIO_CLOUD_TEAM_POLICY_FLAGS.computerUse)
+  const browserUseBlocked = useMioTeamFeatureBlocked(MIO_CLOUD_TEAM_POLICY_FLAGS.browserUse)
   const { readiness, installStatus } = useAgentCapabilitySetupStatus(
     computerUseBlocked,
     browserUseBlocked
@@ -157,7 +157,7 @@ function AgentCapabilitiesSetupForRuntime(
           }
         )
       }
-      // COMPAT(wsl-bridge): removed when WSL runs as an orcad host.
+      // COMPAT(wsl-bridge): removed when WSL runs as an miod host.
       if (legacyWsl) {
         const command = buildAgentFeatureSkillInstallCommand(result.skillNames)
         await window.api.ui.writeClipboardText(
@@ -206,7 +206,7 @@ function AgentCapabilitiesSetupForRuntime(
 
   return (
     <div className="space-y-5">
-      {/* COMPAT(wsl-bridge): removed when WSL runs as an orcad host. */}
+      {/* COMPAT(wsl-bridge): removed when WSL runs as an miod host. */}
       {wslSetup ? (
         <FeatureSetupInlineTerminal
           command={wslSetup.command}
@@ -300,7 +300,7 @@ function AgentCapabilitySetupControls(props: {
               {props.setupBusyLabel ??
                 (props.installAction?.kind === 'replace'
                   ? t(
-                      'auto.components.settings.AgentSkillSetupPanel.replaceWithOrcaCopy',
+                      'auto.components.settings.AgentSkillSetupPanel.replaceWithMioCopy',
                       'Replace with Mio’s'
                     )
                   : props.installAction?.kind === 'run' && props.installAction.changes

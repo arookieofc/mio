@@ -5,7 +5,7 @@ import type {
   UpdateStatus
 } from '../../../../../shared/updater/update-status-types'
 import { getReleaseNotesUrlForVersion } from '../../../../../shared/updater/release-channel'
-import { UpdateErrorCardContent, type UpdateErrorCardModel } from './UpdateErrorCardContent'
+import { UpdateErrmiordContent, type UpdateErrmiordModel } from './UpdateErrmiordContent'
 import { LinuxPackageInstallRecoveryCard } from './LinuxPackageInstallRecoveryCard'
 import { useTranslate } from '@/i18n/use-translate'
 import { UpdateCheckFeedback } from './UpdateCheckFeedback'
@@ -19,7 +19,7 @@ import { RequiredUpdateRestartContent } from './RequiredUpdateRestartContent'
 export function UpdateCardStateContent({
   status,
   changelog,
-  errorCard,
+  errmiord,
   linuxPackageRecovery,
   isLocalBuild,
   hasStartedDownload,
@@ -35,7 +35,7 @@ export function UpdateCardStateContent({
 }: {
   status: UpdateStatus
   changelog: ChangelogData | null
-  errorCard: UpdateErrorCardModel | null
+  errmiord: UpdateErrmiordModel | null
   linuxPackageRecovery: {
     recovery: LinuxPackageInstallRecovery
     diagnostic: string
@@ -93,8 +93,8 @@ export function UpdateCardStateContent({
       />
     )
   }
-  if (errorCard) {
-    return <UpdateErrorCardContent {...errorCard} onClose={onCollapse} />
+  if (errmiord) {
+    return <UpdateErrmiordContent {...errmiord} onClose={onCollapse} />
   }
   if (status.state === 'downloaded') {
     if (status.installing) {
@@ -120,7 +120,7 @@ export function UpdateCardStateContent({
         <RequiredUpdateRestartContent
           version={status.version}
           restart={status.teamRestart}
-          requiredByOrca={status.requiredByOrca}
+          requiredByMio={status.requiredByMio}
           onRestart={onInstallRetry}
         />
       )
@@ -133,7 +133,7 @@ export function UpdateCardStateContent({
       <UpdateReadyToInstallContent
         version={status.version}
         requiredByTeam={status.requiredByTeam}
-        requiredByOrca={status.requiredByOrca}
+        requiredByMio={status.requiredByMio}
         onRestart={onInstallRetry}
         onClose={onCollapse}
       />

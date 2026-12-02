@@ -406,7 +406,7 @@ mod tests {
 
     fn temp_dir() -> PathBuf {
         std::env::temp_dir().join(format!(
-            "orca-tauri-import-{}-{}",
+            "mio-tauri-import-{}-{}",
             std::process::id(),
             SystemTime::now()
                 .duration_since(UNIX_EPOCH)

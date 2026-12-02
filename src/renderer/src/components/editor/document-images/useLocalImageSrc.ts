@@ -13,7 +13,7 @@ import {
   subscribeToLocalImageCacheInvalidation as onImageCacheInvalidated
 } from './local-image-src-cache'
 import { pinLocalImageCacheKey as pinLocalImageCache } from './local-image-cache-pinning'
-import { decodeLocalImageForCache } from './local-image-blob-decode'
+import { decodeLocalImageFmioche } from './local-image-blob-decode'
 import {
   localImageSrcStatus,
   type LocalImageSrcOutcome,
@@ -282,7 +282,7 @@ export function loadLocalImageAbsolutePath(
         logLocalImageReadFailure(cacheKey, absolutePath, 'not-an-image')
         return null
       }
-      const blob = await decodeLocalImageForCache(cacheKey, result, superseded)
+      const blob = await decodeLocalImageFmioche(cacheKey, result, superseded)
       if (!blob) {
         return null
       }

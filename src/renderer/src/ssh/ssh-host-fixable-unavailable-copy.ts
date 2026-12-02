@@ -1,4 +1,4 @@
-// Mirror main's host-fixable OrcadHostUnavailableReason values; each names what to change on the host.
+// Mirror main's host-fixable MiodHostUnavailableReason values; each names what to change on the host.
 import { translate } from '@/i18n/i18n'
 import type { Translate } from '@/i18n/use-translate'
 
@@ -10,7 +10,7 @@ export function hostFixableUnavailableText(
     case 'runtime_noexec':
       return t(
         'auto.components.settings.sshHostServer.runtimeNoexec',
-        'This host doesn’t allow running programs from ~/.orca-remote, so Mio can’t start its server there. This usually means the home folder is mounted with noexec. Ask the host’s administrator to allow running programs there, then connect again.'
+        'This host doesn’t allow running programs from ~/.mio-remote, so Mio can’t start its server there. This usually means the home folder is mounted with noexec. Ask the host’s administrator to allow running programs there, then connect again.'
       )
     case 'windows_build_unsupported':
       return t(

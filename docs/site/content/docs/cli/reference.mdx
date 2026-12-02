@@ -5,41 +5,36 @@ description: Commands, selectors, and agent-friendly patterns for driving Mio fr
 
 import { Callout } from '@/components/docs/prose'
 
-The `orca` CLI talks to a running Mio runtime. Use it when a shell script or agent needs to inspect worktrees, launch terminals, open files, automate the built-in browser, or report progress back into Mio.
+The `mio` CLI talks to a running Mio runtime. Use it when a shell script or agent needs to inspect worktrees, launch terminals, open files, automate the built-in browser, or report progress back into Mio.
 
 ## Verify the runtime
 
 Register the CLI under [Settings → General → Mio CLI](/docs/settings), then check that it can reach Mio.
 
-<Callout title="On Linux the command is orca-ide">
-  GNOME Orca — the screen reader that ships with most GNOME desktops — already owns `/usr/bin/orca`,
-  so Mio's Linux CLI installs as `orca-ide`. Do not check for it with `command -v orca`: that
-  succeeds on a GNOME desktop and resolves to the screen reader, not to Mio. This page writes `orca`
-  throughout — read it as `orca-ide` on Linux. See [Install → Linux](/docs/install#linux).
-</Callout>
+<Callout title="On Linux the command is mio">Use `mio` for commands on every platform.</Callout>
 
 On macOS and Windows:
 
 ```bash
-command -v orca
-orca status --json
+command -v mio
+mio status --json
 ```
 
 On Linux:
 
 ```bash
-command -v orca-ide
-orca-ide status --json
+command -v mio
+mio status --json
 ```
 
 If Mio is not already running:
 
 ```bash
-orca open --json
-orca status --json
+mio open --json
+mio status --json
 ```
 
-`orca open` starts Mio without taking keyboard focus from the app you're using. If a Mio window is already open, it does nothing.
+`mio open` starts Mio without taking keyboard focus from the app you're using. If a Mio window is already open, it does nothing.
 
 Use `--json` when another tool will parse the result. Human-readable output is for quick terminal checks.
 
@@ -48,11 +43,11 @@ Use `--json` when another tool will parse the result. Human-readable output is f
 Most commands accept selectors instead of requiring long IDs:
 
 ```bash
-orca repo show --repo id:<repoId> --json
-orca worktree show --worktree active --json
-orca worktree show --worktree path:/abs/path/to/worktree --json
-orca worktree show --worktree branch:feature-name --json
-orca worktree show --worktree issue:123 --json
+mio repo show --repo id:<repoId> --json
+mio worktree show --worktree active --json
+mio worktree show --worktree path:/abs/path/to/worktree --json
+mio worktree show --worktree branch:feature-name --json
+mio worktree show --worktree issue:123 --json
 ```
 
 `active` and `current` resolve to the enclosing Mio-managed worktree from the shell's current directory or terminal context. Use explicit selectors in scripts that may run outside the target worktree. For remote runtimes, prefer full server-side selectors such as `id:<repoId>::<absolute-worktree-path>` or `path:<absolute-server-path>` because the local shell's current directory may not exist on the runtime host.
@@ -62,43 +57,43 @@ orca worktree show --worktree issue:123 --json
 List every machine the current Mio host can target and the selector for each one:
 
 ```bash
-orca host list --json
+mio host list --json
 ```
 
 The result includes this machine, its registered [SSH targets](/docs/ssh), and paired [Remote Mio Servers](/docs/remote-servers). Use `--host local` for this machine, `--host ssh:<target-id>` for an SSH target, and `--environment <server-name>` for a paired server. SSH rows include the detected remote platform (`linux`, `darwin`, or `win32`) after the target connects; older or disconnected targets report `platform unknown`. They also include `connected` and, when known, the SSH lifecycle `connectionStatus`. If you put a machine name on the wrong selector, Mio reports the matching machine and the flag to use instead of returning an empty result.
 
 `--host` also takes the bare name shown in the `name` column, on either axis — `--host trader-local` reaches the same machine as `--host ssh:ssh-1783599077486-fyasux`. Names resolve only when they are unique: a name held by two SSH targets, by two paired servers, or by one of each is refused, and the error hands back the id form for each candidate — `--host ssh:<target-id>` for an SSH target and `--host runtime:<environment-id>` for a paired server. Use those to settle it, since `--environment <server-name>` cannot separate two servers sharing a name.
 
-Remove a saved SSH target with the id `orca host list` prints:
+Remove a saved SSH target with the id `mio host list` prints:
 
 ```bash
-orca host rm --host ssh:<target-id> --json
+mio host rm --host ssh:<target-id> --json
 ```
 
-It removes the target the same way Settings does, so the passive `~/.ssh/config` import does not add the alias back on the next launch. It takes only the `ssh:<target-id>` form, not the bare name, because it deletes data. It refuses `--host local`, paired servers (use `orca environment rm`), and an id this Mio host does not have.
+It removes the target the same way Settings does, so the passive `~/.ssh/config` import does not add the alias back on the next launch. It takes only the `ssh:<target-id>` form, not the bare name, because it deletes data. It refuses `--host local`, paired servers (use `mio environment rm`), and an id this Mio host does not have.
 
 ## Runtime commands
 
 ```bash
-orca open --json
-orca status --json
-orca serve --port 6768 --bind 100.64.1.20 --pairing-address 100.64.1.20 --json
+mio open --json
+mio status --json
+mio serve --port 6768 --bind 100.64.1.20 --pairing-address 100.64.1.20 --json
 ```
 
-`orca serve` starts a runtime server in the foreground without opening the desktop window. Use it for [Remote Mio Servers](/docs/remote-servers) or headless environments, and stop it with `Ctrl-C`. It accepts clients from localhost, LAN and Tailscale addresses; add `--allow-public` to accept public internet addresses too.
+`mio serve` starts a runtime server in the foreground without opening the desktop window. Use it for [Remote Mio Servers](/docs/remote-servers) or headless environments, and stop it with `Ctrl-C`. It accepts clients from localhost, LAN and Tailscale addresses; add `--allow-public` to accept public internet addresses too.
 Use `--bind <literal-ip>` to choose the listening interface; `--pairing-address` changes the address advertised to clients.
 
 ## Repos
 
 ```bash
-orca repo list --json
-orca repo add --path /abs/path/to/repo --json
-orca repo add --path /abs/path/to/folder --kind folder --json
-orca repo show --repo id:<repoId> --json
-orca repo set-base-ref --repo id:<repoId> --ref origin/main --json
-orca repo search-refs --repo id:<repoId> --query main --limit 10 --json
-orca repo hide --repo id:<repoId> --json
-orca repo unhide --repo id:<repoId> --json
+mio repo list --json
+mio repo add --path /abs/path/to/repo --json
+mio repo add --path /abs/path/to/folder --kind folder --json
+mio repo show --repo id:<repoId> --json
+mio repo set-base-ref --repo id:<repoId> --ref origin/main --json
+mio repo search-refs --repo id:<repoId> --query main --limit 10 --json
+mio repo hide --repo id:<repoId> --json
+mio repo unhide --repo id:<repoId> --json
 ```
 
 Set the repo base ref before creating lots of worktrees so new tasks branch from the right place by default.
@@ -110,15 +105,15 @@ Set the repo base ref before creating lots of worktrees so new tasks branch from
 ## Worktrees
 
 ```bash
-orca worktree list --repo id:<repoId> --json
-orca worktree ps --json
-orca worktree current --json
-orca worktree show --worktree active --json
-orca worktree create --repo id:<repoId> --name fix-login --json
-orca worktree create --name child-task --agent codex --prompt "Investigate the flaky login test" --json
-orca worktree set --worktree active --comment "reproduced failure; testing token refresh fix" --json
-orca worktree set --worktree active --workspace-status in-review --unread --json
-orca worktree rm --worktree id:<worktreeId> --force --json
+mio worktree list --repo id:<repoId> --json
+mio worktree ps --json
+mio worktree current --json
+mio worktree show --worktree active --json
+mio worktree create --repo id:<repoId> --name fix-login --json
+mio worktree create --name child-task --agent codex --prompt "Investigate the flaky login test" --json
+mio worktree set --worktree active --comment "reproduced failure; testing token refresh fix" --json
+mio worktree set --worktree active --workspace-status in-review --unread --json
+mio worktree rm --worktree id:<worktreeId> --force --json
 ```
 
 When `worktree create` runs from inside a Mio-managed worktree, Mio records the new worktree as a child when it can infer the relationship. Pass `--parent-worktree active` to be explicit, or `--no-parent` when the new work is independent.
@@ -130,9 +125,9 @@ Pass `--branch DAT-111-fix-login` to name the Git branch yourself instead of app
 Agent startup flags:
 
 ```bash
-orca worktree create --name review-api --agent claude --setup run --json
-orca worktree create --name quick-check --agent codex --prompt "Summarize the diff" --setup skip --json
-orca worktree create --name hidden-setup --setup inherit --json
+mio worktree create --name review-api --agent claude --setup run --json
+mio worktree create --name quick-check --agent codex --prompt "Summarize the diff" --setup skip --json
+mio worktree create --name hidden-setup --setup inherit --json
 ```
 
 `--agent` launches the selected agent in the first terminal. `--prompt` sends initial work to that agent. `--setup run|skip|inherit` controls repo setup hooks; `inherit` follows the repo policy.
@@ -140,11 +135,11 @@ orca worktree create --name hidden-setup --setup inherit --json
 Link issues and reviews using the existing workspace metadata:
 
 ```bash
-orca worktree create --repo id:<repoId> --name review-task --pr 123 --json
-orca worktree create --repo id:<repoId> --name gitlab-task --gitlab-issue 42 --gitlab-mr 77 --json
-orca worktree set --worktree active --gitlab-issue '#42' --gitlab-mr '!77' --json
-orca worktree set --worktree active --gitlab-issue https://gitlab.example.com/group/project/-/work_items/42 --json
-orca worktree set --worktree active --pr null --gitlab-mr null --json
+mio worktree create --repo id:<repoId> --name review-task --pr 123 --json
+mio worktree create --repo id:<repoId> --name gitlab-task --gitlab-issue 42 --gitlab-mr 77 --json
+mio worktree set --worktree active --gitlab-issue '#42' --gitlab-mr '!77' --json
+mio worktree set --worktree active --gitlab-issue https://gitlab.example.com/group/project/-/work_items/42 --json
+mio worktree set --worktree active --pr null --gitlab-mr null --json
 ```
 
 `--pr` is a GitHub pull request number. `--gitlab-issue` accepts an issue number or `#42`; `--gitlab-mr` accepts a merge request number or `!77`. Numbers must be positive safe integers. The GitLab flags also accept HTTP(S) issue or merge request URLs, including self-hosted instances and nested groups. The URL's host and project must match the workspace's stored GitLab source context or the repository's stored remote. If that identity is missing or different, the command fails before updating metadata. A URL cannot choose another project, change the checkout, or fetch a review branch.
@@ -156,9 +151,9 @@ Folder-based repositories can store numeric links through these commands, but a 
 ### Workspace cleanup
 
 ```bash
-orca workspace cleanup preview --json
-orca workspace cleanup run --json
-orca workspace cleanup report --json
+mio workspace cleanup preview --json
+mio workspace cleanup run --json
+mio workspace cleanup report --json
 ```
 
 `preview` shows what your cleanup rules would remove now and why every other workspace stays. `run` applies the rules now: each workspace is checked again right before removal and nothing is forced. `report` lists recent runs and when the next one is due. With no rule on, nothing is removed. With **Delete agent history when a workspace is deleted** (Settings > Agents) on, `run` also deletes Mio, Claude Code and Codex chats from workspaces that no longer exist. Rules are set in Mio settings; these commands never change them. Add `--environment <id>` to run them on a paired server.
@@ -166,9 +161,9 @@ orca workspace cleanup report --json
 ## Ports
 
 ```bash
-orca ports --json
-orca ports --worktree branch:feature/login --json
-orca ports --all
+mio ports --json
+mio ports --worktree branch:feature/login --json
+mio ports --all
 ```
 
 `ports` lists the listening ports Mio tied to a workspace, from the host the workspace runs on. It defaults to the workspace that contains the current directory. Each row has `port`, `pid`, `processName`, `connectHost`, `protocol`, how Mio matched it (`owner.confidence`: `cwd` or `command`), and `advertisedUrl` when the dev server printed one in a Mio terminal. `--all` lists every listener on that host. Native folder workspaces need `--all`, because Mio does not tie ports to them. If `unavailableReason` is set, the scan could not run on that host; SSH workspaces opened directly from the desktop report this for now, while a workspace on a managed Mio server is scanned on that server.
@@ -178,46 +173,46 @@ orca ports --all
 A workspace can link multiple reviews and issues, including sources outside its repository.
 
 ```bash
-orca reference list --worktree name:api --json
-orca reference add https://github.com/acme/api/pull/5123 https://linear.app/acme/issue/STA-1234 --worktree name:api --json
-orca reference remove https://github.com/acme/api/pull/5123 --worktree name:api --json
-orca reference remove --key '<key-from-list>' --worktree name:api --json
-orca worktree create --name fix --reference https://github.com/acme/api/pull/5123 --reference https://linear.app/acme/issue/STA-1234 --json
-orca reference find STA-1234 --json
+mio reference list --worktree name:api --json
+mio reference add https://github.com/acme/api/pull/5123 https://linear.app/acme/issue/STA-1234 --worktree name:api --json
+mio reference remove https://github.com/acme/api/pull/5123 --worktree name:api --json
+mio reference remove --key '<key-from-list>' --worktree name:api --json
+mio worktree create --name fix --reference https://github.com/acme/api/pull/5123 --reference https://linear.app/acme/issue/STA-1234 --json
+mio reference find STA-1234 --json
 ```
 
 - **Writes:** full URLs only; no custom shorthand. `remove --key` supports older entries without URLs. Source-unknown legacy links cannot match an exact URL; native issue keys remain searchable when stored. Duplicate adds and absent removals are no-ops. Unrelated links and current selection are preserved. Older hosts without safe delta merging refuse writes.
 - **Create:** repeat `--reference`; incompatible with `--pr`, `--issue`, `--linear-issue`, `--gitlab-issue`, and `--gitlab-mr`. References persist before setup or agent startup.
-- **Find:** a full URL or native issue key; bare numbers are rejected. Keys search all matching sources. Reads stored metadata, without provider requests or conversation searches. Use `orca search` for conversation text.
+- **Find:** a full URL or native issue key; bare numbers are rejected. Keys search all matching sources. Reads stored metadata, without provider requests or conversation searches. Use `mio search` for conversation text.
 - **Scope:** `--worktree` selects a worktree or folder workspace. Find also accepts `--repo` instead, plus `--include-archived` and `--limit` (default 50 workspaces). `truncated: true` means more matched. Remote selectors refer to the execution host; `current` is local only.
 - **Output:** list returns `references` with opaque `key` and `selected`; writes also return `changes`. Worktree show/list/ps retain `linkedItems`. Find returns workspace matches and agents with `linked`, `liveness`, and available `terminal`/`mailbox` addresses. `linked: false` means ownership is unknown; sharing a workspace is insufficient evidence.
 
 Choose an agent from `find`, then use its exact address:
 
 ```bash
-orca orchestration send --to '<terminal-from-find>' --subject 'Status' --body 'Status?' --type question
-orca orchestration send --to '<mailbox-from-find>' --subject 'Status' --body 'Status?' --type question
+mio orchestration send --to '<terminal-from-find>' --subject 'Status' --body 'Status?' --type question
+mio orchestration send --to '<mailbox-from-find>' --subject 'Status' --body 'Status?' --type question
 ```
 
-Mailboxes are `dispatch:<id>` or `orca_session_id:<id>`; a `run:<id>` addresses a coordinator. Find never sends messages or assigns ownership. Adding references from a shell does not associate that shell with an agent.
+Mailboxes are `dispatch:<id>` or `mio_session_id:<id>`; a `run:<id>` addresses a coordinator. Find never sends messages or assigns ownership. Adding references from a shell does not associate that shell with an agent.
 
 ## Terminals
 
 ```bash
-orca terminal list --worktree active --json
-orca terminal show --terminal <handle> --json
-orca terminal read --terminal <handle> --json
-orca terminal read --terminal <handle> --screen --json
-orca terminal read --terminal <handle> --cursor <cursor> --limit 1000 --json
-orca terminal send --terminal <handle> --text "npm test" --enter --json
-orca terminal wait --terminal <handle> --for tui-idle --timeout-ms 300000 --json
-orca terminal create --worktree active --title "tests" --command "npm test" --json
-orca terminal split --terminal <handle> --direction horizontal --command "npm run dev" --json
-orca terminal rename --terminal <handle> --title "runner" --json
-orca terminal set-pane-title --terminal <handle> --title "reviewer" --json
-orca terminal switch --terminal <handle> --json
-orca terminal close --terminal <handle> --json
-orca terminal close --worktree active --all --json
+mio terminal list --worktree active --json
+mio terminal show --terminal <handle> --json
+mio terminal read --terminal <handle> --json
+mio terminal read --terminal <handle> --screen --json
+mio terminal read --terminal <handle> --cursor <cursor> --limit 1000 --json
+mio terminal send --terminal <handle> --text "npm test" --enter --json
+mio terminal wait --terminal <handle> --for tui-idle --timeout-ms 300000 --json
+mio terminal create --worktree active --title "tests" --command "npm test" --json
+mio terminal split --terminal <handle> --direction horizontal --command "npm run dev" --json
+mio terminal rename --terminal <handle> --title "runner" --json
+mio terminal set-pane-title --terminal <handle> --title "reviewer" --json
+mio terminal switch --terminal <handle> --json
+mio terminal close --terminal <handle> --json
+mio terminal close --worktree active --all --json
 ```
 
 Omit `--terminal` to target the active terminal in the current worktree. Read before sending when you are not sure what the terminal is waiting for.
@@ -231,7 +226,7 @@ close returns a failing `unverifiable` result rather than claiming the processes
 
 <Callout title="Terminal handles">
   Terminal handles are runtime-scoped. If Mio restarts or a command reports a stale terminal handle,
-  run `orca terminal list --json` and reacquire the handle.
+  run `mio terminal list --json` and reacquire the handle.
 </Callout>
 
 `terminal list` reports each terminal's `executionHostId` when Mio can verify it, plus a result-level `hostScope` with covered and omitted host IDs. Treat a missing host identity or scope as **unverifiable**, not local. A missing terminal is evidence that it exited only when its execution host is listed in `hostScope.hostIds`.
@@ -243,41 +238,41 @@ For long output, use cursor reads. Save `nextCursor` from one stream read, then 
 ## Installed agents
 
 ```bash
-orca agent installed --json
-orca agent installed --worktree active
+mio agent installed --json
+mio agent installed --worktree active
 ```
 
-Lists the agent CLIs Mio detects on the host that can start: agents turned off in Settings → Agents are left out, and ones set up there with a custom command are included. Each `id` is what `--agent` takes in `orca agent launch` and `orca worktree create`, and `default` marks the default agent. For running agents, use `agent list`. `--worktree` checks where that workspace runs agents, such as its SSH host or WSL distro; a stopped WSL distro is not started to check.
+Lists the agent CLIs Mio detects on the host that can start: agents turned off in Settings → Agents are left out, and ones set up there with a custom command are included. Each `id` is what `--agent` takes in `mio agent launch` and `mio worktree create`, and `default` marks the default agent. For running agents, use `agent list`. `--worktree` checks where that workspace runs agents, such as its SSH host or WSL distro; a stopped WSL distro is not started to check.
 
 ## Agents by ID
 
 ```bash
-orca agent list --json
-orca agent show orca_session_id:3540ecf3-47c3-4876-b825-81bf5d6b3595 --json
-orca agent read orca_session_id:3540ecf3-47c3-4876-b825-81bf5d6b3595 --limit 10
-orca agent read orca_session_id:3540ecf3-47c3-4876-b825-81bf5d6b3595 --json
+mio agent list --json
+mio agent show mio_session_id:3540ecf3-47c3-4876-b825-81bf5d6b3595 --json
+mio agent read mio_session_id:3540ecf3-47c3-4876-b825-81bf5d6b3595 --limit 10
+mio agent read mio_session_id:3540ecf3-47c3-4876-b825-81bf5d6b3595 --json
 ```
 
-Every agent, chat or terminal, has a Mio session ID (`orca_session_id:<id>`), what Copy Mio Session ID copies. `agent list` lists agents in this host's workspaces with their IDs; a terminal agent shows none until it first reports to Mio. A chat keeps its ID across `/clear`; a terminal agent gets a new one. IDs belong to the host that runs the agent: agents on other hosts are not listed, and the output names those hosts with the `--environment` that lists them. A finished terminal agent stays listed as `done` while asleep, even after Mio restarts, unless it was reopened and slept again before doing anything new. An agent put to sleep mid-turn is not listed. After reopening, a terminal agent reappears only once it reports to Mio (for Codex, on its next turn). `agent read` still reads it in all these cases. `agent show` shows a listed sleeping agent's last state and where it wakes when its workspace is reopened.
+Every agent, chat or terminal, has a Mio session ID (`mio_session_id:<id>`), what Copy Mio Session ID copies. `agent list` lists agents in this host's workspaces with their IDs; a terminal agent shows none until it first reports to Mio. A chat keeps its ID across `/clear`; a terminal agent gets a new one. IDs belong to the host that runs the agent: agents on other hosts are not listed, and the output names those hosts with the `--environment` that lists them. A finished terminal agent stays listed as `done` while asleep, even after Mio restarts, unless it was reopened and slept again before doing anything new. An agent put to sleep mid-turn is not listed. After reopening, a terminal agent reappears only once it reports to Mio (for Codex, on its next turn). `agent read` still reads it in all these cases. `agent show` shows a listed sleeping agent's last state and where it wakes when its workspace is reopened.
 
-`agent read` reads the conversation, not a screen: a chat's history, or a terminal agent's own transcript. The agent need not be running and reading never starts it. A terminal agent can be read while Mio knows where its transcript is (it is open, or asleep in a workspace; on Windows, a sleeping WSL agent only once its tab is reopened). The read can start with a state (`state` in `--json`) for the latest turn its own history records: `working` means that history shows an unfinished turn, so its reply may not be there yet, and `done` means the turn ended with its reply in the read. A terminal agent that exited mid-turn may keep reading `working`; check `orca agent show`. No state means unknown, never done. `agent list` and `agent show` report the last state known to Mio, which may differ. To message an agent, use `orca orchestration send` with its terminal handle (a terminal agent) or `orca_session_id:<id>` (a chat), not `orca terminal send`; a sleeping terminal agent can't be messaged, so reopen its workspace first.
+`agent read` reads the conversation, not a screen: a chat's history, or a terminal agent's own transcript. The agent need not be running and reading never starts it. A terminal agent can be read while Mio knows where its transcript is (it is open, or asleep in a workspace; on Windows, a sleeping WSL agent only once its tab is reopened). The read can start with a state (`state` in `--json`) for the latest turn its own history records: `working` means that history shows an unfinished turn, so its reply may not be there yet, and `done` means the turn ended with its reply in the read. A terminal agent that exited mid-turn may keep reading `working`; check `mio agent show`. No state means unknown, never done. `agent list` and `agent show` report the last state known to Mio, which may differ. To message an agent, use `mio orchestration send` with its terminal handle (a terminal agent) or `mio_session_id:<id>` (a chat), not `mio terminal send`; a sleeping terminal agent can't be messaged, so reopen its workspace first.
 
 ## Chats
 
 ```bash
-orca chat rename --session <sessionId> --name "Release notes" --json
-orca chat rename --name "Migrate auth"
+mio chat rename --session <sessionId> --name "Release notes" --json
+mio chat rename --name "Migrate auth"
 ```
 
-Renames a chat tab, the same as renaming it by hand. `--session` takes the `sessionId` that `orca agent launch` prints. Run inside a chat, it defaults to that chat; with `--environment` it is required.
+Renames a chat tab, the same as renaming it by hand. `--session` takes the `sessionId` that `mio agent launch` prints. Run inside a chat, it defaults to that chat; with `--environment` it is required.
 
 ## Files
 
 ```bash
-orca file open src/App.tsx --worktree active --json
-orca file open src/App.tsx --line 42 --column 7 --worktree active --focus --json
-orca file diff src/App.tsx --staged --worktree active --json
-orca file open-changed --mode both --worktree active --json
+mio file open src/App.tsx --worktree active --json
+mio file open src/App.tsx --line 42 --column 7 --worktree active --focus --json
+mio file diff src/App.tsx --staged --worktree active --json
+mio file open-changed --mode both --worktree active --json
 ```
 
 Paths are relative to the selected worktree; a leading `./` resolves from the current directory locally. `--line` and `--column` are 1-based; a column requires a line. Positions are applied when you select the file, or immediately with `--focus`. Markdown switches to source view for positioning. Older hosts open the file without positioning. `open-changed` reads git status and opens changed files in edit, diff, or both modes. Tabs open without changing what you are looking at; pass `--focus` to be brought to them.
@@ -289,12 +284,12 @@ Browser commands control Mio's embedded browser tab for the selected worktree. T
 Use a snapshot -> act -> snapshot loop:
 
 ```bash
-orca goto --url http://localhost:3000 --worktree active --json
-orca snapshot --worktree active --json
-orca click --element @e3 --worktree active --json
-orca fill --element @e1 --value "user@example.com" --worktree active --json
-orca wait --text "Welcome" --worktree active --json
-orca screenshot --worktree active --json
+mio goto --url http://localhost:3000 --worktree active --json
+mio snapshot --worktree active --json
+mio click --element @e3 --worktree active --json
+mio fill --element @e1 --value "user@example.com" --worktree active --json
+mio wait --text "Welcome" --worktree active --json
+mio screenshot --worktree active --json
 ```
 
 Refs such as `@e3` come from `snapshot`. Re-snapshot after navigation, tab switches, clicks that change the page, and any stale-ref error.
@@ -304,36 +299,36 @@ Refs such as `@e3` come from `snapshot`. Re-snapshot after navigation, tab switc
 Tab and capture commands:
 
 ```bash
-orca tab list --worktree active --json
-orca tab create --url http://localhost:3000 --worktree active --json
-orca tab switch --index 1 --worktree active --json
-orca capture start --worktree active --json
-orca console --limit 50 --worktree active --json
-orca network --limit 50 --worktree active --json
-orca full-screenshot --worktree active --json
-orca pdf --worktree active --json
+mio tab list --worktree active --json
+mio tab create --url http://localhost:3000 --worktree active --json
+mio tab switch --index 1 --worktree active --json
+mio capture start --worktree active --json
+mio console --limit 50 --worktree active --json
+mio network --limit 50 --worktree active --json
+mio full-screenshot --worktree active --json
+mio pdf --worktree active --json
 ```
 
-Use `orca exec --command "<agent-browser command>" --json` only for browser actions that do not have a typed Mio command yet.
+Use `mio exec --command "<agent-browser command>" --json` only for browser actions that do not have a typed Mio command yet.
 
 Browser device emulation:
 
 ```bash
-orca set device --name "iPhone 12" --worktree active --json
-orca screenshot --worktree active --json
+mio set device --name "iPhone 12" --worktree active --json
+mio screenshot --worktree active --json
 ```
 
 ## Desktop computer use
 
-Use `orca computer` for native desktop apps outside the built-in browser:
+Use `mio computer` for native desktop apps outside the built-in browser:
 
 ```bash
-orca computer permissions --json
-orca computer list-apps --json
-orca computer launch-app Safari --json
-orca computer get-app-state --app com.apple.Safari --json
-orca computer click --app com.apple.Safari --element-index 12 --json
-orca computer paste-text --app com.apple.Safari --text "hello" --json
+mio computer permissions --json
+mio computer list-apps --json
+mio computer launch-app Safari --json
+mio computer get-app-state --app com.apple.Safari --json
+mio computer click --app com.apple.Safari --element-index 12 --json
+mio computer paste-text --app com.apple.Safari --text "hello" --json
 ```
 
 See [Computer use](/docs/cli/computer-use) for the full workflow and permission setup.
@@ -343,48 +338,48 @@ See [Computer use](/docs/cli/computer-use) for the full workflow and permission 
 The mobile emulator commands control iOS Simulator devices through Mio's worktree-scoped bridge. Use them instead of raw `serve-sim` or `simctl` when an agent is operating from inside Mio, so lifecycle and active-device state stay attached to the current worktree.
 
 ```bash
-orca emulator list --worktree active --json
-orca emulator attach "<device-name-or-udid>" --worktree active --json
-orca emulator tap 0.5 0.7 --worktree active --json
-orca emulator type "hello" --worktree active --json
-orca emulator gesture '[{"type":"begin","x":0.5,"y":0.8},{"type":"move","x":0.5,"y":0.4},{"type":"end","x":0.5,"y":0.2}]' --worktree active --json
-orca emulator button home --worktree active --json
-orca emulator rotate landscape_left --worktree active --json
-orca emulator exec --command "tap 0.5 0.7" --worktree active --json
-orca emulator kill --worktree active --json
-orca emulator shutdown --worktree active --json
+mio emulator list --worktree active --json
+mio emulator attach "<device-name-or-udid>" --worktree active --json
+mio emulator tap 0.5 0.7 --worktree active --json
+mio emulator type "hello" --worktree active --json
+mio emulator gesture '[{"type":"begin","x":0.5,"y":0.8},{"type":"move","x":0.5,"y":0.4},{"type":"end","x":0.5,"y":0.2}]' --worktree active --json
+mio emulator button home --worktree active --json
+mio emulator rotate landscape_left --worktree active --json
+mio emulator exec --command "tap 0.5 0.7" --worktree active --json
+mio emulator kill --worktree active --json
+mio emulator shutdown --worktree active --json
 ```
 
 Coordinates are normalized from `0` to `1`. Prefer `tap` for single taps, and use `gesture` for drags or multi-step touch input. Pass `--device <udid-or-name>` or `--emulator <id>` when a script must target a specific simulator instead of the worktree's active emulator.
 
 ## Linear
 
-The `orca linear` surface is what agents use via the `orca-linear` skill (legacy install name `linear-tickets` still works). Prefer `--json`. Linked worktrees resolve with `--current`.
+The `mio linear` surface is what agents use via the `mio-linear` skill (legacy install name `linear-tickets` still works). Prefer `--json`. Linked worktrees resolve with `--current`.
 
 ### Connect
 
 Each Mio host keeps its own Linear connection. Connect a headless server or recipe VM from a shell, with the API key on stdin:
 
 ```bash
-printf %s "$LINEAR_API_KEY" | orca linear connect
-printf %s "$LINEAR_API_KEY" | orca linear connect --environment build-vm --json
+printf %s "$LINEAR_API_KEY" | mio linear connect
+printf %s "$LINEAR_API_KEY" | mio linear connect --environment build-vm --json
 # PowerShell
-$env:LINEAR_API_KEY | orca linear connect
+$env:LINEAR_API_KEY | mio linear connect
 ```
 
 ### Read
 
 ```bash
-orca linear issue --current --full --json
-orca linear issue ENG-123 --comments --children --relations --activity --json
-orca linear search "auth bug" --workspace all --json
-orca linear list --filter assigned --limit 10 --json
-orca linear list-issues --team ENG --state started --assignee me --json
-orca linear list-issues --query auth --updated-at -P7D --cursor <cursor> --workspace <id> --json
-orca linear team list --json
-orca linear team states --team ENG --json
-orca linear team labels --team ENG --json
-orca linear project list --query launch --json
+mio linear issue --current --full --json
+mio linear issue ENG-123 --comments --children --relations --activity --json
+mio linear search "auth bug" --workspace all --json
+mio linear list --filter assigned --limit 10 --json
+mio linear list-issues --team ENG --state started --assignee me --json
+mio linear list-issues --query auth --updated-at -P7D --cursor <cursor> --workspace <id> --json
+mio linear team list --json
+mio linear team states --team ENG --json
+mio linear team labels --team ENG --json
+mio linear project list --query launch --json
 ```
 
 `--full` expands comments, children, attachments, relations, and activity. Section flags (`--comments`, `--children`, `--attachments`, `--relations`, `--activity`) work individually.
@@ -393,12 +388,12 @@ orca linear project list --query launch --json
 
 ```bash
 # Create or update (omit id/--current to create; requires --team and --title on create)
-orca linear save-issue --team ENG --title "Fix auth" --priority high --json
-orca linear save-issue ENG-123 --state "In Progress" --assignee me --json
-orca linear save-issue --current --project null --due-date null --json
+mio linear save-issue --team ENG --title "Fix auth" --priority high --json
+mio linear save-issue ENG-123 --state "In Progress" --assignee me --json
+mio linear save-issue --current --project null --due-date null --json
 
-orca linear relation add ENG-1 --related ENG-2 --type blocks --json
-orca linear relation remove ENG-1 --related ENG-2 --type related --json
+mio linear relation add ENG-1 --related ENG-2 --type blocks --json
+mio linear relation remove ENG-1 --related ENG-2 --type related --json
 ```
 
 `save-issue` labels **replace** the full label set (Linear MCP `save_issue` semantics). Literal `null` clears assignee, estimate, due date, project, or parent.
@@ -406,44 +401,44 @@ orca linear relation remove ENG-1 --related ENG-2 --type related --json
 ### Field helpers (still valid)
 
 ```bash
-orca linear status set --current --to "In Progress" --json
-orca linear assignee set --current --me --json
-orca linear priority set ENG-123 --to high --json
-orca linear estimate set --current --to 3 --json
-orca linear due-date set --current --to 2026-08-01 --json
-orca linear label add --current --label backend --json
-orca linear comment add --current --body "Investigating regression" --json
-orca linear attach --current --url https://example.com/repro --title "Repro" --json
-orca linear create --title "Flaky login test" --team ENG --priority high --json
+mio linear status set --current --to "In Progress" --json
+mio linear assignee set --current --me --json
+mio linear priority set ENG-123 --to high --json
+mio linear estimate set --current --to 3 --json
+mio linear due-date set --current --to 2026-08-01 --json
+mio linear label add --current --label backend --json
+mio linear comment add --current --body "Investigating regression" --json
+mio linear attach --current --url https://example.com/repro --title "Repro" --json
+mio linear create --title "Flaky login test" --team ENG --priority high --json
 ```
 
-Run `orca linear --help` or `orca skills get orca-linear` for the version-matched list. Pass an explicit issue id (e.g. `ENG-123`) when a script may run outside a Mio-linked worktree.
+Run `mio linear --help` or `mio skills get mio-linear` for the version-matched list. Pass an explicit issue id (e.g. `ENG-123`) when a script may run outside a Mio-linked worktree.
 
 ## Skills (local, no runtime required)
 
 List bundled guides, print a version-matched guide, or install/update hybrid skill packages without the desktop Settings UI:
 
 ```bash
-orca skills list
-orca skills get orca-cli
-orca skills get orchestration --references
-orca skills get orchestration --reference recovery-and-cleanup
-orca skills get orchestration --full
-orca skills install --skill orca-cli --skill orchestration
-orca skills install --all --dry-run
-orca skills update --all
+mio skills list
+mio skills get mio-cli
+mio skills get orchestration --references
+mio skills get orchestration --reference recovery-and-cleanup
+mio skills get orchestration --full
+mio skills install --skill mio-cli --skill orchestration
+mio skills install --all --dry-run
+mio skills update --all
 ```
 
 `install` / `update` run Mio's own skill installer on the machine that runs them, the same planner the app's **Update skills** uses. They do not contact the Mio runtime or need `npx`. See [Mio skills](/docs/cli/skills#keep-skills-up-to-date).
 
 ## Account (host-local runtime)
 
-On a headless host running Mio (`orca serve` or the desktop app), add managed Claude/Codex accounts when the remote client cannot use **Add account** (remote runtime scope disables that button):
+On a headless host running Mio (`mio serve` or the desktop app), add managed Claude/Codex accounts when the remote client cannot use **Add account** (remote runtime scope disables that button):
 
 ```bash
-orca account list
-orca account add                 # Claude by default
-orca account add --agent codex
+mio account list
+mio account add                 # Claude by default
+mio account add --agent codex
 ```
 
 `account add` runs `claude login` / `codex login` in **this** terminal on the host, then registers the captured credentials with the local runtime. Codex uses device authorization so the browser can finish on another machine. Run these on the machine that owns the accounts — not through a client-only remote session.
@@ -451,27 +446,27 @@ orca account add --agent codex
 Switch which saved account new agents launch with, for any provider with saved accounts (Claude, Codex, OpenCode, Devin, Antigravity):
 
 ```bash
-orca account list                                               # ids, emails/labels, and the active one
-orca account select --agent claude --account you@example.com    # id, email or label
-orca worktree create --name task --agent claude --prompt "..."
-orca account select --agent claude --account system             # back to your own sign-in
-orca account rm --agent codex --account old@example.com         # forget a saved account
+mio account list                                               # ids, emails/labels, and the active one
+mio account select --agent claude --account you@example.com    # id, email or label
+mio worktree create --name task --agent claude --prompt "..."
+mio account select --agent claude --account system             # back to your own sign-in
+mio account rm --agent codex --account old@example.com         # forget a saved account
 ```
 
 A selection applies to every agent of that provider launched on the host after it — the same switch as the status-bar account menu — not to a single workspace. An email shared by several accounts (one sign-in in two organizations) is refused; pass the id instead. Antigravity has no `system` default, and `account rm` never removes system credentials.
 
 ## Artifacts
 
-Publish HTML or Markdown through the signed-in Orca account. Viewing a public link does not require sign-in; create/list/update/delete do. Publishing follows **Settings → Artifacts → Allow publishing public artifact links** on the device: on by default for new profiles, while profiles created before this default keep their previous setting. Only a human can change it; there is no CLI flag that grants the gate. `list`, `unshare`, and `delete` stay available so you can audit or revoke links after turning publishing off.
+Publish HTML or Markdown through the signed-in Mio account. Viewing a public link does not require sign-in; create/list/update/delete do. Publishing follows **Settings → Artifacts → Allow publishing public artifact links** on the device: on by default for new profiles, while profiles created before this default keep their previous setting. Only a human can change it; there is no CLI flag that grants the gate. `list`, `unshare`, and `delete` stay available so you can audit or revoke links after turning publishing off.
 
 ```bash
-orca artifacts share ./report.html --json
-orca artifacts share ./notes.md --json
-orca artifacts update ./notes.md --json
-orca artifacts unshare ./notes.md --json
-orca artifacts list --json
-orca artifacts list --cursor <cursor> --json
-orca artifacts delete <id> --json
+mio artifacts share ./report.html --json
+mio artifacts share ./notes.md --json
+mio artifacts update ./notes.md --json
+mio artifacts unshare ./notes.md --json
+mio artifacts list --json
+mio artifacts list --cursor <cursor> --json
+mio artifacts delete <id> --json
 ```
 
 - Accepted files: `.html`, `.htm`, `.md`, `.markdown`.
@@ -479,7 +474,7 @@ orca artifacts delete <id> --json
 - `list` is paged (`nextCursor` → `--cursor`). `delete` takes the artifact id from `list` and does not need the original file.
 - Relative HTML assets are not uploaded — share self-contained HTML or absolute asset URLs.
 - Denied publish/update fails with `artifact_sharing_disabled`; fix Settings instead of retrying.
-- Headless Mio servers have no Orca cloud sign-in, so artifact and skill-sharing commands there fail with `sharing_unavailable_on_host`; share from the desktop app.
+- Headless Mio servers have no Mio cloud sign-in, so artifact and skill-sharing commands there fail with `sharing_unavailable_on_host`; share from the desktop app.
 - Desktop: open a local HTML or Markdown file and use **Share as artifact**, or manage links from the sidebar **Artifacts** page.
 
 ## Automations, environments, and hooks
@@ -487,25 +482,25 @@ orca artifacts delete <id> --json
 Scheduled prompts:
 
 ```bash
-orca automations list --json
-orca automations create --name "Daily review" --trigger daily --time 09:00 --prompt "Review open changes" --provider codex --repo id:<repoId> --disabled --json
-orca automations run <automationId> --json
+mio automations list --json
+mio automations create --name "Daily review" --trigger daily --time 09:00 --prompt "Review open changes" --provider codex --repo id:<repoId> --disabled --json
+mio automations run <automationId> --json
 ```
 
 Remote runtime environments:
 
 ```bash
-orca environment add --name work-laptop --pairing-code "orca://pair?code=..." --json
-orca environment list --json
-orca environment rm --environment <selector> --json
+mio environment add --name work-laptop --pairing-code "mio://pair?code=..." --json
+mio environment list --json
+mio environment rm --environment <selector> --json
 ```
 
 Agent status hooks:
 
 ```bash
-orca agent hooks status --json
-orca agent hooks on --json
-orca agent hooks off --json
+mio agent hooks status --json
+mio agent hooks on --json
+mio agent hooks off --json
 ```
 
 ## Agent habits

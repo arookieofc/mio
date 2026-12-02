@@ -87,7 +87,7 @@ export function renewRuntimeMobileAgentStatusFromPtyTitle(
     ...(status.tabId ? { tabId: status.tabId } : {}),
     ...(status.terminalTitle ? { terminalTitle: status.terminalTitle } : {}),
     ...(status.providerSession ? { providerSession: status.providerSession } : {}),
-    ...(status.orcaSessionId !== undefined ? { orcaSessionId: status.orcaSessionId } : {}),
+    ...(status.mioSessionId !== undefined ? { mioSessionId: status.mioSessionId } : {}),
     ...(state === 'done' ? completedTurnFields(status) : {})
   })
   const titleConfirmsState =
@@ -146,8 +146,8 @@ export function renewRuntimeMobileAgentStatusFromPtyTitle(
 
 export type RuntimeHookAgentRowLookup = {
   providerSession: AgentProviderSessionMetadata | null
-  /** The host's Orca id for that provider session's conversation (see `AgentStatusEntry`). */
-  orcaSessionId: string | null | undefined
+  /** The host's Mio id for that provider session's conversation (see `AgentStatusEntry`). */
+  mioSessionId: string | null | undefined
   providerSessionAgentType: string | null
   providerSessionReceivedAt: number | null
   agentType: string | null
@@ -209,7 +209,7 @@ export function selectRuntimeHookAgentRowForPane(
   }
   return {
     providerSession: session?.providerSession ?? null,
-    orcaSessionId: session?.orcaSessionId,
+    mioSessionId: session?.mioSessionId,
     providerSessionAgentType: session?.agentType ?? null,
     providerSessionReceivedAt: session?.receivedAt ?? null,
     agentType: agent?.agentType ?? null,

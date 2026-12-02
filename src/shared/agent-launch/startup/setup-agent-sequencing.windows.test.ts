@@ -2,7 +2,7 @@ import { copyFile, link, mkdtemp, readFile, rm, writeFile } from 'node:fs/promis
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { expect, it } from 'vitest'
-import { runProcess } from '@orca/process-host'
+import { runProcess } from '@mio/process-host'
 import { CLAUDE_HOOK_PLUGIN_DIR_ENV } from '../../agent-hook-listener/providers/claude/claude-hook-plugin'
 import { getPowerShellAgentWrappers } from '../../shell/launch/agents/powershell-agent-wrappers'
 import { quotePowerShellLiteral } from '../../shell/launch/powershell-native-argument'
@@ -13,7 +13,7 @@ import {
 
 it('defines the agent wrappers in the Windows gate before running the startup command', () => {
   const sequenced = createSequencedSetupAgentCommands({
-    runnerScriptPath: `C:\\${'worktree-dir\\'.repeat(18)}orca\\setup-runner.cmd`,
+    runnerScriptPath: `C:\\${'worktree-dir\\'.repeat(18)}mio\\setup-runner.cmd`,
     startupCommand: 'claude',
     platform: 'windows'
   })
@@ -26,7 +26,7 @@ it('defines the agent wrappers in the Windows gate before running the startup co
     'utf16le'
   )
   expect(gate).toMatch(
-    /Invoke-Expression \$wrappers; Remove-Item Env:ORCA_SEQUENCED_STARTUP_SCRIPT .*Invoke-Expression \$startup/s
+    /Invoke-Expression \$wrappers; Remove-Item Env:MIO_SEQUENCED_STARTUP_SCRIPT .*Invoke-Expression \$startup/s
   )
 })
 
@@ -34,7 +34,7 @@ it('defines the agent wrappers in the Windows gate before running the startup co
 it.skipIf(process.platform !== 'win32')(
   'delivers a prompt with embedded quotes to Claude once setup finishes',
   async () => {
-    const root = await mkdtemp(join(tmpdir(), 'orca-setup-gate-'))
+    const root = await mkdtemp(join(tmpdir(), 'mio-setup-gate-'))
     try {
       const claude = join(root, 'claude.exe')
       await link(process.execPath, claude).catch(() => copyFile(process.execPath, claude))
@@ -50,7 +50,7 @@ it.skipIf(process.platform !== 'win32')(
         platform: 'windows'
       })
       const env = Object.fromEntries(
-        Object.entries(process.env).filter(([key]) => !key.startsWith('ORCA_'))
+        Object.entries(process.env).filter(([key]) => !key.startsWith('MIO_'))
       )
       const pathKey = Object.keys(env).find((key) => key.toUpperCase() === 'PATH') ?? 'PATH'
       Object.assign(env, sequenced.startupEnv, {

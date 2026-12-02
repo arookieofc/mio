@@ -26,7 +26,7 @@
       "tagline": "Open-source agent IDE for 100x builders",
       "website": "Mio releases",
       "sourceCode": "Mio source code",
-      "socialProfile": "Orca on X",
+      "socialProfile": "Mio on X",
       "openLinkFailed": "Could not open the link. Try again."
     },
     "appUpdateSettingsRows": {
@@ -104,11 +104,11 @@
       "pairDesktop": "Pair a desktop and try again.",
       "connectDesktop": "Connect a desktop and try again.",
       "desktopUnreachable": "Could not reach the desktop. Try again.",
-      "accepted": "Accepted by Orca’s push service. Check for the notification.",
+      "accepted": "Accepted by Mio’s push service. Check for the notification.",
       "rateLimited": "Too many notifications. Try again later.",
-      "pushServiceFailed": "Could not send through Orca’s push service. Try again.",
-      "hostClockSkew": "The clock on {{host}} is off by {{seconds}} seconds, so Orca’s push service refused it. Set its clock to the correct time and try again.",
-      "hostClockSkewDuration": "The clock on {{host}} is off by {{duration}}, so Orca’s push service refused it. Set its clock to the correct time and try again.",
+      "pushServiceFailed": "Could not send through Mio’s push service. Try again.",
+      "hostClockSkew": "The clock on {{host}} is off by {{seconds}} seconds, so Mio’s push service refused it. Set its clock to the correct time and try again.",
+      "hostClockSkewDuration": "The clock on {{host}} is off by {{duration}}, so Mio’s push service refused it. Set its clock to the correct time and try again.",
       "sendFailed": "Could not send push test.",
       "troubleReceivingAlerts": "Having trouble receiving alerts?",
       "description": "Test push delivery, or a local notification when push is unavailable.",
@@ -268,7 +268,7 @@
       "updateStepsServiceManager": "Update it with its package manager or service manager.",
       "updateStepsSourceCheckout": "Update it from its source checkout.",
       "updateStepsServer": "Update Mio on the server, then restart it.",
-      "orcaVersion": "Mio version",
+      "mioVersion": "Mio version",
       "computerNotFound": "This computer isn’t on this phone.",
       "computerRemoved": "This computer was removed.",
       "couldNotLoad": "Couldn’t load this computer.",
@@ -297,17 +297,17 @@
       "title": "Updates",
       "updateAll": "Update all",
       "doneNote": "Updated rows leave the list next time you open this screen.",
-      "orca": "Mio",
+      "mio": "Mio",
       "updatingTo": "Updating to {{version}}…",
       "hide": "Hide",
       "version": "Version",
-      "updateOrca": "Update Mio",
+      "updateMio": "Update Mio",
       "restarting": "Restarting Mio on {{host}}…",
       "notBack": "{{host}} hasn’t come back",
       "mayStillInstall": "It may still be installing.",
       "checkAgain": "Check again",
       "couldntUpdate": "Couldn’t update",
-      "restartOrca": "Restart Mio",
+      "restartMio": "Restart Mio",
       "downloading": "Downloading",
       "percent": "{{percent}}%",
       "download": "Download",
@@ -340,7 +340,7 @@
       "stepProgress": "Step {{step}} of {{total}}"
     },
     "notifications": {
-      "description": "Get agent alerts even when the app is closed. Delivered through Orca’s push service and Apple or Google."
+      "description": "Get agent alerts even when the app is closed. Delivered through Mio’s push service and Apple or Google."
     },
     "pairConfirm": {
       "pairingFailed": "Pairing failed: {{error}}",
@@ -358,9 +358,9 @@
       "openSettings": "Open Settings",
       "pasteCodeTitle": "Paste pairing code",
       "pasteCodeMessage": "Copy the code shown under the QR on your computer.",
-      "pasteCodePlaceholder": "orca://pair?code=... or paste the code",
+      "pasteCodePlaceholder": "mio://pair?code=... or paste the code",
       "connecting": "Connecting…",
-      "runtimeAccessLink": "This link is for another Mio app. Scan the code in Settings → Mobile on your computer, or run orca pair --mobile on your server.",
+      "runtimeAccessLink": "This link is for another Mio app. Scan the code in Settings → Mobile on your computer, or run mio pair --mobile on your server.",
       "couldNotPair": "Couldn’t pair",
       "pasteCode": "Paste code",
       "retry": "Try again",
@@ -538,7 +538,7 @@
       "showDetails": "Show details",
       "loading": "Loading agent sessions…",
       "showAllAgents": "Show all agents",
-      "needsNewerOrca": "Agent history needs a newer version."
+      "needsNewerMio": "Agent history needs a newer version."
     },
     "resumeTarget": {
       "runtimeUnavailable": "Resume from history is not available in runtime-hosted workspaces.",
@@ -855,7 +855,7 @@
       "scheduled": "Scheduled",
       "toggleFailed": "Couldn’t update {{name}}",
       "pairComputer": "Pair a computer to view and run automations.",
-      "needsNewerOrca": "Automations need a newer version."
+      "needsNewerMio": "Automations need a newer version."
     },
     "tabs": {
       "automations": "Automations",
@@ -901,7 +901,7 @@
         "items_other": "{{count}} items"
       },
       "pairComputer": "Pair a computer to see its bots here.",
-      "needsNewerOrca": "Bots need a newer version."
+      "needsNewerMio": "Bots need a newer version."
     },
     "computers": {
       "pairComputer": "Pair a computer"
@@ -1156,7 +1156,7 @@
       "notNow": "Not now",
       "skipNotifications": "Skip notifications for now",
       "sessionViewLine": "You can change this any time in Settings → Chat UI.",
-      "notificationsLine": "Orca’s push service tells this phone when an agent finishes or needs you while your computer is idle."
+      "notificationsLine": "Mio’s push service tells this phone when an agent finishes or needs you while your computer is idle."
     },
     "notificationOnboardingPreview": {
       "codexFinished": "Codex finished",
@@ -1321,7 +1321,7 @@
       "connectTitle": "Connect your Jira account",
       "connectMessage": "Browse and start work on your assigned Jira issues directly from Tasks.",
       "connect": "Connect Jira",
-      "needsNewerOrca": "Jira needs a newer version."
+      "needsNewerMio": "Jira needs a newer version."
     },
     "dictationSetupSheet": {
       "loadFailed": "Failed to load",
@@ -1541,14 +1541,11 @@
       "updateDesktopTitle": "Update Mio on this host",
       "refreshWorkspaceTitle": "Refresh the mobile workspace",
       "refreshWorkspaceBody": "The workspace cached for this host is older than the host expects. Reconnect to this host to download the current one.",
-      "mobileTooOldAppStore": "This host needs a newer Mio Mobile app. Update Mio Mobile from the App Store, then try this host again.",
       "mobileTooOldGooglePlay": "This host needs a newer Mio Mobile app. Update Mio Mobile from Google Play, then try this host again.",
       "mobileTooOldGitHubReleases": "This host needs a newer Mio Mobile app. Update Mio Mobile from GitHub Releases, then try this host again.",
-      "workspaceNeedsUpdateAppStore": "This host's mobile workspace needs a newer Mio Mobile app. Update Mio Mobile from the App Store, then try this host again.",
       "workspaceNeedsUpdateGooglePlay": "This host's mobile workspace needs a newer Mio Mobile app. Update Mio Mobile from Google Play, then try this host again.",
       "workspaceNeedsUpdateGitHubReleases": "This host's mobile workspace needs a newer Mio Mobile app. Update Mio Mobile from GitHub Releases, then try this host again.",
       "desktopTooOldBody": "Mio on this host is too old for your current Mio Mobile app. Update Mio there, then try this host again.",
-      "openAppStore": "Open App Store",
       "openGooglePlay": "Open Google Play",
       "openGitHubReleases": "Open GitHub Releases",
       "getVersion": "Get Mio {{version}}",
@@ -1559,21 +1556,21 @@
     "setupHookTrustDrawer": {
       "scriptChangedTitle": "{{repoName}}'s setup script changed",
       "runSetupTitle": "Run setup from {{repoName}}?",
-      "description": "This repository's orca.yaml runs before the workspace starts. Only run it if you trust this repository.",
+      "description": "This repository's mio.yaml runs before the workspace starts. Only run it if you trust this repository.",
       "newScriptLabel": "New setup script",
       "scriptLabel": "Setup script",
       "runHooks": "Run hooks",
       "dontRun": "Don't run",
       "runArchiveTitle": "Run archive script from {{repoName}}?",
       "archiveScriptChangedTitle": "{{repoName}}'s archive script changed",
-      "archiveDescription": "This repository's orca.yaml runs before the workspace is deleted. Only run it if you trust this repository.",
+      "archiveDescription": "This repository's mio.yaml runs before the workspace is deleted. Only run it if you trust this repository.",
       "archiveScriptLabel": "Archive script",
       "newArchiveScriptLabel": "New archive script",
       "runOnce": "Run once",
       "alwaysTrust": "Always trust",
-      "alwaysTrustScope": "Always trust runs future orca.yaml changes in {{repoName}} without asking.",
+      "alwaysTrustScope": "Always trust runs future mio.yaml changes in {{repoName}} without asking.",
       "branchDiffersTitle": "This workspace's branch has different setup commands",
-      "branchDiffersDescription": "The workspace was created, but its setup didn't run: its branch's orca.yaml differs from what you approved. Run it in this workspace only if you trust this repository.",
+      "branchDiffersDescription": "The workspace was created, but its setup didn't run: its branch's mio.yaml differs from what you approved. Run it in this workspace only if you trust this repository.",
       "branchSetupLabel": "Branch's setup script"
     },
     "smartWorkspaceAdvancedFields": {
@@ -2791,7 +2788,7 @@
       "committedDiffUnavailable": "Committed diff is unavailable",
       "commitLoadFailed": "Unable to load this commit",
       "commitDiffUnavailable": "Commit diff is unavailable",
-      "needsNewerOrca": "Review needs a newer version."
+      "needsNewerMio": "Review needs a newer version."
     },
     "diffReviewQueue": {
       "staged": "Staged",
@@ -3208,10 +3205,10 @@
       "diskFull": "The disk on the computer running this chat is full.",
       "freeDiskSpace": "Free up space on that disk, then try again.",
       "savedInOtherFolder": "This conversation was saved in another folder.",
-      "savedByNewerOrca": "Chats were saved by a newer Mio.",
-      "updateOrcaToKeepUsing": "Update Mio to keep using them.",
-      "chatSavedByNewerOrca": "This chat was saved by a newer Mio.",
-      "updateOrcaToOpenChat": "Update Mio to open it.",
+      "savedByNewerMio": "Chats were saved by a newer Mio.",
+      "updateMioToKeepUsing": "Update Mio to keep using them.",
+      "chatSavedByNewerMio": "This chat was saved by a newer Mio.",
+      "updateMioToOpenChat": "Update Mio to open it.",
       "unsupported": "This needs a newer Mio on the computer running this chat. Update Mio there, then try again.",
       "notAvailable": "This isn't available in this chat.",
       "cannotRunHere": "Mio can't run this agent in a chat here.",
@@ -3345,7 +3342,7 @@
       "outsideWorkspace": "This file is outside the workspace. Open it on desktop to view it."
     },
     "linkActionSheet": {
-      "openInOrca": "Open in Mio browser",
+      "openInMio": "Open in Mio browser",
       "openInBrowser": "Open in system browser",
       "copyLink": "Copy link"
     },
@@ -3421,7 +3418,7 @@
       "default": "Default",
       "workspaceDefault": "Workspace default"
     },
-    "orcaCommands": {
+    "mioCommands": {
       "desktopOnly": "Available in the desktop app"
     },
     "terminalInputActions": {
@@ -3720,7 +3717,7 @@
       "continuedOutside": "Continued outside this chat.",
       "continuedOutsideRewound": "Continued outside this chat. Earlier replies above are no longer in this conversation's history."
     },
-    "orcaStop": {
+    "mioStop": {
       "update": "Mio on {{machine}} restarted for an update while this response was in progress.",
       "quit": "Mio on {{machine}} was closed while this response was in progress.",
       "crash": "Mio on {{machine}} stopped unexpectedly while this response was in progress.",
@@ -4036,8 +4033,8 @@
         "notStarted": "Not started",
         "commandNotFound": "Command not found",
         "unreachable": "Can’t reach {{host}}",
-        "orcaRemoved": "Removed: restarts on next message",
-        "orcaChanged": "Changed: restarts on next message"
+        "mioRemoved": "Removed: restarts on next message",
+        "mioChanged": "Changed: restarts on next message"
       },
       "title": "MCP servers",
       "notRunning": "MCP servers connect when you send your next message.",
@@ -4068,7 +4065,7 @@
       "pasteHint": "When the browser lands on a page that won't load, copy its address and paste it here.",
       "manage": "Manage MCP servers",
       "stillFailing": "Still failing after reconnecting.",
-      "needsNewerOrca": "Update Mio on {{host}} to manage MCP servers here."
+      "needsNewerMio": "Update Mio on {{host}} to manage MCP servers here."
     },
     "selectionQuote": {
       "action": "Quote",
@@ -4816,7 +4813,7 @@
     },
     "loaders": {
       "loadFailed": "Unable to load source control",
-      "needsNewerOrca": "Source control needs a newer version."
+      "needsNewerMio": "Source control needs a newer version."
     },
     "runners": {
       "actionFailed": "Source control action failed"
@@ -5002,7 +4999,7 @@
     },
     "createdSetupReview": {
       "hostUnsupported": "Approved. Update Mio on the workspace host to run setup for an existing workspace.",
-      "changedAgain": "Setup didn't run: this workspace's orca.yaml changed again since you reviewed it.",
+      "changedAgain": "Setup didn't run: this workspace's mio.yaml changed again since you reviewed it.",
       "runFailed": "Could not start setup."
     }
   },
@@ -5186,7 +5183,7 @@
       "connectLinearTitle": "Connect your Linear account",
       "connectLinearMessage": "Browse and start work on your assigned Linear issues directly from Tasks.",
       "connectLinearButton": "Connect Linear",
-      "needsNewerOrca": "Tasks needs a newer version."
+      "needsNewerMio": "Tasks needs a newer version."
     },
     "options": {
       "githubDescription": "Issues and pull requests",
@@ -5256,7 +5253,7 @@
       "reply": "Reply"
     },
     "projectDetailDrawer": {
-      "repositoryNotInOrca": "Repository not in Mio",
+      "repositoryNotInMio": "Repository not in Mio",
       "addRepositoryFromDesktop": "{{repository}} is not added to Mio. Add this repository from the desktop app, then refresh mobile Tasks.",
       "openInGitHub": "Open in GitHub",
       "copyRepository": "Copy repository",
@@ -5592,7 +5589,7 @@
   },
   "bots": {
     "link": {
-      "updateOrca": "Update Mio",
+      "updateMio": "Update Mio",
       "openRequestFailed": "Couldn’t open request",
       "botNotFound": "Bot not found",
       "openOn": "Open {{name}} On",
@@ -5673,7 +5670,7 @@
       "signedOut": "Signed out of Mio",
       "computerFoot": "Its connectors, tools and files live on {{host}}.",
       "computerDetail": "Runs this bot’s chats, tools and automations",
-      "orcaAccount": "Orca account",
+      "mioAccount": "Mio account",
       "folder": "Folder",
       "copyPath": "Copy path",
       "pathCopied": "Path copied",
@@ -5690,7 +5687,7 @@
       "backToAgent": "Back to Agent and model",
       "useChatDefaults": "Use chat defaults",
       "modelDefault": "Default",
-      "signInChanged": "Orca sign-in changed",
+      "signInChanged": "Mio sign-in changed",
       "whoCanAskName": "Who can ask {{name}}",
       "you": "You",
       "owner": "Owner",
@@ -5806,7 +5803,7 @@
       "takesOverList": "Takes over {{names}}. Their agents keep running.",
       "runsOn": "Runs on",
       "cantReach": "Can’t reach {{host}}. Pick another computer.",
-      "otherAccount": "{{host}} uses its own Orca account ({{email}}). Its bots post and connect as that account.",
+      "otherAccount": "{{host}} uses its own Mio account ({{email}}). Its bots post and connect as that account.",
       "agent": "Agent",
       "computer": "Computer",
       "computerMessage": "Where the bot runs.",
@@ -5928,7 +5925,7 @@
       "title": "Bot templates",
       "blank": "Blank bot",
       "blankLine": "Tell it what it’s for in its first chat.",
-      "byOrca": "{{category}} · by Mio",
+      "byMio": "{{category}} · by Mio",
       "useTemplate": "Use template…",
       "backToTemplates": "Back to templates",
       "firstChat": "What it does first",
@@ -6380,7 +6377,7 @@
       "showPausedAction": "Show paused"
     },
     "list": {
-      "updateOrcaOn": "Update Mio on {{host}}",
+      "updateMioOn": "Update Mio on {{host}}",
       "cantReach": "Can’t reach {{host}}. Its bots show when it’s back.",
       "noBotsYet": "No bots yet.",
       "offline": "Offline",
@@ -7267,8 +7264,8 @@
     },
     "host": {
       "errors": {
-        "signedOut": "Sign {{host}} in to Orca Cloud to connect {{service}}.",
-        "accountChanged": "{{host}}’s Orca sign-in changed. Start again.",
+        "signedOut": "Sign {{host}} in to Mio Cloud to connect {{service}}.",
+        "accountChanged": "{{host}}’s Mio sign-in changed. Start again.",
         "notRouted": "{{service}}’s page has to open in Mio’s browser for {{host}}. Reconnect {{host}}, then start again."
       }
     },
@@ -7279,10 +7276,10 @@
         "rateLimited": "Too many tries. Wait a minute, then try again.",
         "slackUnavailable": "Slack did not answer. Try again.",
         "slackRefused": "Slack refused to set up the app.",
-        "unknownBot": "Orca Cloud has not seen this bot yet. Try again in a minute.",
+        "unknownBot": "Mio Cloud has not seen this bot yet. Try again in a minute.",
         "wrongWorkspace": "This bot’s Slack app is in another workspace. Remove it from Slack first.",
         "notInstalled": "Add this bot to Slack first.",
-        "unreachable": "Orca Cloud could not be reached. Check your connection and try again."
+        "unreachable": "Mio Cloud could not be reached. Check your connection and try again."
       },
       "setup": {
         "checking": "Checking Slack…",
@@ -7329,8 +7326,8 @@
       "postAs": {
         "title": "Post as",
         "changeOn": "Change it on {{host}}",
-        "orcaUser": "Mio user",
-        "viaOrca": "{{name}} (via Mio)",
+        "mioUser": "Mio user",
+        "viaMio": "{{name}} (via Mio)",
         "sample": "Ship it after that",
         "linePlain": "When you reply to a Slack thread from Mio, it posts as {{name}}.",
         "approve": "Approve in Slack",
@@ -7345,7 +7342,7 @@
         "label": "Configuration refresh token",
         "paste": "Paste",
         "accessPasted": "That is the Access Token. Copy the Refresh Token, the one next to it.",
-        "kept": "Orca Cloud keeps this token encrypted, so your next bots in this workspace need one click.",
+        "kept": "Mio Cloud keeps this token encrypted, so your next bots in this workspace need one click.",
         "step2Title": "Pick the workspace",
         "step3Title": "Paste the Refresh Token"
       },
@@ -7625,8 +7622,8 @@
         "prepareAgain": "This bot was shared from another window meanwhile. Open Share bot again.",
         "stopped": "This link was stopped. Publish to make a new link.",
         "moved": "This link was updated somewhere else. Open Share bot again to see it.",
-        "unavailable": "Orca Cloud doesn’t accept bot shares yet.",
-        "avatarRefused": "Orca Cloud refused the bot’s picture. Pick another picture, then try again.",
+        "unavailable": "Mio Cloud doesn’t accept bot shares yet.",
+        "avatarRefused": "Mio Cloud refused the bot’s picture. Pick another picture, then try again.",
         "tooLarge": "This bot is too large to share. Leave out some memory or skills, then try again."
       },
       "reconnect": "Sign in to Mio again to share.",
@@ -7751,8 +7748,8 @@
       "errors": {
         "off": "Linear is coming soon.",
         "replaced": "Linear didn’t finish. A newer Linear or GitHub connect may have replaced it. Start again.",
-        "wrongAccount": "This sign-in was started from another Orca account. Connect Linear again from this one.",
-        "alreadyLinked": "This Orca account is linked to another Linear user in that workspace. Unlink it from ⋯ on the Linear page first.",
+        "wrongAccount": "This sign-in was started from another Mio account. Connect Linear again from this one.",
+        "alreadyLinked": "This Mio account is linked to another Linear user in that workspace. Unlink it from ⋯ on the Linear page first.",
         "notAMember": "Only full members of the Linear workspace can pick people from it.",
         "rateLimited": "Too many tries. Wait a minute, then try again.",
         "unavailable": "Linear did not answer. Try again."
@@ -7778,7 +7775,7 @@
       },
       "connect": {
         "another": "Use another workspace",
-        "stuck": "Stuck on a Linear page that says “Could not find OAuth client”? Orca’s Linear app isn’t open to this workspace yet. An admin of the workspace that owns the app must make it public.",
+        "stuck": "Stuck on a Linear page that says “Could not find OAuth client”? Mio’s Linear app isn’t open to this workspace yet. An admin of the workspace that owns the app must make it public.",
         "pick": "Choose a Linear workspace.",
         "handoffPick": "Pick the workspace and choose Authorize.",
         "signIn": "Sign in to Linear",
@@ -7802,8 +7799,8 @@
       "errors": {
         "off": "GitHub is coming soon.",
         "replaced": "GitHub didn’t finish. A newer Linear or GitHub connect may have replaced it. Start again.",
-        "wrongAccount": "This sign-in was started from another Orca account. Sign in with GitHub again from this one.",
-        "alreadyLinked": "This Orca account is linked to another GitHub user. Unlink it from ⋯ on the GitHub page first.",
+        "wrongAccount": "This sign-in was started from another Mio account. Sign in with GitHub again from this one.",
+        "alreadyLinked": "This Mio account is linked to another GitHub user. Unlink it from ⋯ on the GitHub page first.",
         "unavailable": "GitHub did not answer. Try again."
       },
       "setup": {
@@ -7886,8 +7883,8 @@
         "description": "Choose how {{bot}} signs in to your Gmail, Calendar and Drive.",
         "self": "Self hosted",
         "selfNote": "Your own Google app.",
-        "orca": "Mio hosted",
-        "orcaNote": "Sign in with Google.",
+        "mio": "Mio hosted",
+        "mioNote": "Sign in with Google.",
         "soon": "Soon"
       },
       "importFromTeam": "Import a setup file from your team",
@@ -8231,7 +8228,7 @@
       "reset": "Reset",
       "done": "Done",
       "noMatchingRuns": "No matching runs",
-      "needsNewerOrca": "Needed to run automations here"
+      "needsNewerMio": "Needed to run automations here"
     },
     "orphanIssues": {
       "hostReselection": "Edit this automation and reselect its host before running it.",
@@ -8690,8 +8687,8 @@
     "signIn": "Sign in",
     "projectsOnly": "{{projects}} only",
     "moreFor": "More for {{name}}",
-    "moveToOrca": "Move to Mio",
-    "copyToOrca": "Copy to Mio",
+    "moveToMio": "Move to Mio",
+    "copyToMio": "Copy to Mio",
     "signInAgain": "Sign in again",
     "signOut": "Sign out",
     "workspaces": "Workspaces",

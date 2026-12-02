@@ -116,7 +116,7 @@ function completedSkillResult(input: {
         status: placement.status === 'removed' ? 'skipped' : placement.status
       })),
     ...(input.result.conflict ? { conflict: input.result.conflict } : {}),
-    ...(input.result.errorCategory ? { errorCategory: input.result.errorCategory } : {}),
+    ...(input.result.errmiotegory ? { errmiotegory: input.result.errmiotegory } : {}),
     ...(input.result.failure ? { failure: input.result.failure } : {})
   }
 }
@@ -151,7 +151,7 @@ export async function installSkillBundle(
     expectedVersionId: input.versionId
   }).destinationRoot
   await mkdir(destinationRoot, { recursive: true })
-  const stateDirectory = join(input.orcaStateDirectory, 'skill-installs')
+  const stateDirectory = join(input.mioStateDirectory, 'skill-installs')
   const recovery = await beginSkillExtractionRecovery(
     stateDirectory,
     destinationRoot,
@@ -244,7 +244,7 @@ export async function installSkillBundle(
           digest: skill.digest,
           status: failure?.category === 'cancelled' ? 'cancelled' : 'failed',
           placements: [],
-          ...(failure ? { errorCategory: failure.code, failure } : {})
+          ...(failure ? { errmiotegory: failure.code, failure } : {})
         })
       }
     }

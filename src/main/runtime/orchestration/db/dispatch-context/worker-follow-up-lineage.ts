@@ -19,7 +19,7 @@ import type { DispatchContextRow } from '../orchestration-records'
 import type { WorkerTerminalResourceRow } from '../../terminal-authority/release/worker-terminal-ownership'
 import type { OrchestrationDb } from '../orchestration-db'
 import { DISPATCH_CONTEXT_COLUMN_LIST } from '../row-column-lists'
-import { parseOrcaSessionAddress } from '../../../../../shared/agent-session/identity/orca-session-address'
+import { parseMioSessionAddress } from '../../../../../shared/agent-session/identity/mio-session-address'
 import { isStructuredWorkerHandle } from '../../../../../shared/orchestration/workers/structured-worker-handle'
 import { OrchestrationError } from '../../orchestration-error'
 
@@ -253,11 +253,9 @@ export function takeFollowUpMail(
   markUnreadFollowUpMail(db, toDispatchId)
 }
 
-/** A chat worker, assigned by session or started by Orca, gets mail whole rather than a pointer at `check`. */
+/** A chat worker, assigned by session or started by Mio, gets mail whole rather than a pointer at `check`. */
 export function receivesMailWhole(assigneeHandle: string | null | undefined): boolean {
-  return (
-    parseOrcaSessionAddress(assigneeHandle) !== null || isStructuredWorkerHandle(assigneeHandle)
-  )
+  return parseMioSessionAddress(assigneeHandle) !== null || isStructuredWorkerHandle(assigneeHandle)
 }
 
 /** Mail a follow-up held from before it started is what its Task pointed at; only newer mail starts another. */
@@ -287,7 +285,7 @@ export function listDispatchesWithFollowUpMail(db: OrchestrationDb): string[] {
   return rows.map((row) => row.id)
 }
 
-/** The worker resource Orca still holds for a pane, whose conversation a provider-session change moves. */
+/** The worker resource Mio still holds for a pane, whose conversation a provider-session change moves. */
 export function findHeldWorkerResourceForPane(
   db: OrchestrationDb,
   paneKey: string

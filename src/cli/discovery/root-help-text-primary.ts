@@ -1,7 +1,7 @@
 export const ROOT_HELP_TEXT_PRIMARY = [
   'Mio CLI',
   '',
-  'Usage: orca <command> [options]',
+  'Usage: mio <command> [options]',
   '',
   'Startup:',
   '  open                      Launch Mio and wait for the runtime to be reachable',

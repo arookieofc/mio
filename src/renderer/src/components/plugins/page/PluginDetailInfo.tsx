@@ -19,7 +19,7 @@ import {
   pluginSourceGitUrl,
   pluginSourceReadmeUrl
 } from '../presentation/plugin-source-links'
-import { PluginAuthorCard } from './PluginAuthor'
+import { PluginAuthmiord } from './PluginAuthor'
 
 function InfoRow({
   label,
@@ -90,7 +90,7 @@ export function PluginDetailInfo({
   return (
     <aside className="@max-2xl/plugin-detail:mt-6">
       {author ? (
-        <PluginAuthorCard
+        <PluginAuthmiord
           author={author}
           pluginCount={authorPluginCount}
           profileUrl={pluginAuthorGithubUrl(entry)}
@@ -131,13 +131,13 @@ export function PluginDetailInfo({
               value={formatPluginInstallCount(installCount, intlLocale)}
             />
           ) : null}
-          {entry.minimumOrca ? (
+          {entry.minimumMio ? (
             <InfoRow
               label={t('auto.components.settings.PluginDetailPage.requires', 'Requires')}
               value={t(
                 'auto.components.settings.PluginDetailPage.requiresValue',
                 'Mio {{value0}} or later',
-                { value0: entry.minimumOrca }
+                { value0: entry.minimumMio }
               )}
             />
           ) : null}

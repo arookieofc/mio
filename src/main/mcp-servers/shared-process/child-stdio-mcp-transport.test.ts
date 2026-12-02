@@ -1,11 +1,11 @@
 import { once } from 'node:events'
-import { spawnProcess } from '@orca/process-host'
+import { spawnProcess } from '@mio/process-host'
 import { expect, it } from 'vitest'
 import { ChildStdioMcpTransport } from './child-stdio-mcp-transport'
 
 it('rejects a backpressured send when the child exits without reading it', async () => {
   const child = spawnProcess({
-    program: process.env.ORCA_TEST_NODE_EXECUTABLE ?? process.execPath,
+    program: process.env.MIO_TEST_NODE_EXECUTABLE ?? process.execPath,
     args: ['-e', "process.stdout.write('ready\\n'); setInterval(() => {}, 1000)"],
     stdio: 'pipe',
     timeoutMs: null

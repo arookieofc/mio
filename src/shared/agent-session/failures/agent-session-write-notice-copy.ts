@@ -45,10 +45,10 @@ export const AGENT_SESSION_WRITE_NOTICE_COPY = {
   diskFull: 'The disk on the computer running this chat is full.',
   freeDiskSpace: 'Free up space on that disk, then try again.',
   savedInOtherFolder: 'This conversation was saved in another folder.',
-  savedByNewerOrca: 'Chats were saved by a newer Mio.',
-  updateOrcaToKeepUsing: 'Update Mio to keep using them.',
-  chatSavedByNewerOrca: 'This chat was saved by a newer Mio.',
-  updateOrcaToOpenChat: 'Update Mio to open it.',
+  savedByNewerMio: 'Chats were saved by a newer Mio.',
+  updateMioToKeepUsing: 'Update Mio to keep using them.',
+  chatSavedByNewerMio: 'This chat was saved by a newer Mio.',
+  updateMioToOpenChat: 'Update Mio to open it.',
   unsupported:
     'This needs a newer Mio on the computer running this chat. Update Mio there, then try again.',
   notAvailable: "This isn't available in this chat.",
@@ -124,6 +124,6 @@ export const AGENT_SESSION_HISTORY_UNREAD_CAUSES: ReadonlySet<AgentSessionWriteN
     'historyUnusable',
     'historyUnavailable',
     'historyUnreadable',
-    'savedByNewerOrca',
-    'chatSavedByNewerOrca'
+    'savedByNewerMio',
+    'chatSavedByNewerMio'
   ])

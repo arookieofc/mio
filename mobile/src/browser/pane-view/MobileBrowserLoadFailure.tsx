@@ -36,8 +36,8 @@ export type MobileBrowserLoadFailureState = {
   connecting: boolean
   /** The certificate warning's way past; the pane offers it in ⋯, never beside Retry. */
   proceedUnsafe: (() => void) | null
-  /** Proceeding needs a newer Orca on the computer; said once as the shared update toast. */
-  /** The refused proceed that needs a newer Orca on the computer, said once as the shared update toast. */
+  /** Proceeding needs a newer Mio on the computer; said once as the shared update toast. */
+  /** The refused proceed that needs a newer Mio on the computer, said once as the shared update toast. */
   hostUpdateChallengeId: string | null
 }
 

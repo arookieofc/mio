@@ -101,7 +101,7 @@ export function getProviderUsageStatusLabel(
           'auto.components.status.bar.tooltip.claude.waiting.label',
           'Updates when Claude runs'
         )
-      // Why: Orca never refreshes a Claude login; only an older host that still does reports these.
+      // Why: Mio never refreshes a Claude login; only an older host that still does reports these.
       case 'refreshable-credentials-without-token':
       case 'delegated-refresh-required':
         return t('auto.components.status.bar.tooltip.1804cd8c3f', 'Refreshing sign-in')
@@ -135,7 +135,7 @@ export function getProviderUsageStatusLabel(
   if (p.provider === 'minimax' && p.usageMetadata?.failureKind === 'stale-token') {
     return t('auto.components.status.bar.tooltip.minimax.expired.label', 'Sign-in expired')
   }
-  // Cursor-agent owns token rotation; signing into its CLI repairs expiry, not another Orca fetch.
+  // Cursor-agent owns token rotation; signing into its CLI repairs expiry, not another Mio fetch.
   if (p.provider === 'cursor' && p.usageMetadata?.failureKind === 'stale-token') {
     return t('auto.components.status.bar.tooltip.cursor.expired.label', 'Sign-in expired')
   }

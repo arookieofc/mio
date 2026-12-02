@@ -6,7 +6,7 @@ import {
   type BotItemNoteBy
 } from '../../shared/bots/bot-item-note'
 import type { BotItemLinkView } from '../../shared/bots/bot-items'
-import { appendOrcaChatCard } from '../runtime/orca-chat-card'
+import { appendMioChatCard } from '../runtime/mio-chat-card'
 import type { BotItemsRemote } from './bot-items-ops'
 import type { BotItemEventRecord, BotItemRecord } from './bot-items-schema'
 
@@ -33,7 +33,7 @@ export async function appendBotItemNote(
   sessionId: string,
   note: AgentJournalBotItemNoteItem | null
 ): Promise<boolean> {
-  return note ? appendOrcaChatCard(sessionId, note, 'showing an item change in its chat') : true
+  return note ? appendMioChatCard(sessionId, note, 'showing an item change in its chat') : true
 }
 
 /** The events one write made on one item: those up to `lastId` sharing its time and author. */

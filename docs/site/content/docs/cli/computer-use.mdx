@@ -5,7 +5,7 @@ description: Drive local desktop apps from an agent via accessibility trees, scr
 
 import { Callout } from '@/components/docs/prose'
 
-The `orca computer` CLI lets an agent inspect and control native desktop apps — list running apps, read accessibility trees, click controls, set values, type text, scroll, and take screenshots. Use it when a task needs to operate the OS or a third-party app rather than a terminal or the built-in browser.
+The `mio computer` CLI lets an agent inspect and control native desktop apps — list running apps, read accessibility trees, click controls, set values, type text, scroll, and take screenshots. Use it when a task needs to operate the OS or a third-party app rather than a terminal or the built-in browser.
 
 <Callout title="Beta">
   Computer use ships native helpers per platform and requires Accessibility (and on macOS, Screen
@@ -18,9 +18,9 @@ The `orca computer` CLI lets an agent inspect and control native desktop apps �
 Check the runtime and permissions:
 
 ```
-orca status --json
-orca computer permissions --json
-orca computer capabilities --json
+mio status --json
+mio computer permissions --json
+mio computer capabilities --json
 ```
 
 If `permissions` reports anything missing, grant Accessibility (and Screen Recording on macOS) to **Mio Computer Use** in System Settings, then re-run `permissions --json` to confirm.
@@ -30,9 +30,9 @@ If `permissions` reports anything missing, grant Accessibility (and Screen Recor
 Every interaction follows the same loop: read the app's current state, act on a specific element, then re-read state to verify the result.
 
 ```
-orca computer list-apps --json
-orca computer get-app-state --app com.spotify.client --json
-orca computer click --app com.spotify.client --element-index 42 --json
+mio computer list-apps --json
+mio computer get-app-state --app com.spotify.client --json
+mio computer click --app com.spotify.client --element-index 42 --json
 ```
 
 Element indexes are scoped to the latest `get-app-state` result and may be **sparse**. In `--json` output, read the tree from `result.snapshot.treeText`. Do not invent indexes from `elementCount`. Refresh state after navigation, focus changes, scrolling, or any app re-render before reusing an index.
@@ -44,9 +44,9 @@ Action results return only the accessibility-tree lines that changed since the l
 Instead of sleeping between actions, wait for what the app should show next. `wait` returns as soon as the condition holds, prints the matching elements or windows, and fails with `wait_timeout` after `--timeout` milliseconds (default 10000, at most 120000):
 
 ```bash
-orca computer wait --app com.apple.TextEdit --text "Saved" --json
-orca computer wait --app com.apple.TextEdit --enabled "Continue" --json
-orca computer wait --app com.apple.TextEdit --window-title "Save As" --json
+mio computer wait --app com.apple.TextEdit --text "Saved" --json
+mio computer wait --app com.apple.TextEdit --enabled "Continue" --json
+mio computer wait --app com.apple.TextEdit --window-title "Save As" --json
 ```
 
 `--text` matches element lines the same way as `get-app-state --query`. `--enabled` holds once elements containing the text exist and none of them is disabled. `--window-title` checks the window titles `list-windows` reports (on Windows, only the main window's). `wait` only reads the app and keeps checking while the app or window doesn't exist yet. `--enabled` needs a runtime whose provider marks disabled elements (`supports.observation.disabledState` in `capabilities`).
@@ -54,9 +54,9 @@ orca computer wait --app com.apple.TextEdit --window-title "Save As" --json
 ## Multi-window apps
 
 ```bash
-orca computer list-windows --app com.microsoft.edgemac --json
-orca computer get-app-state --app com.microsoft.edgemac --window-id <id> --json
-orca computer click --app com.microsoft.edgemac --window-id <id> --element-index 12 --json
+mio computer list-windows --app com.microsoft.edgemac --json
+mio computer get-app-state --app com.microsoft.edgemac --window-id <id> --json
+mio computer click --app com.microsoft.edgemac --window-id <id> --element-index 12 --json
 ```
 
 Prefer stable `--window-id` when the listed id is not `none`; otherwise use `--window-index`.
@@ -66,7 +66,7 @@ Prefer stable `--window-id` when the listed id is not `none`; otherwise use `--w
 Prefer bundle IDs returned by `list-apps`:
 
 ```
-orca computer get-app-state --app com.microsoft.edgemac --json
+mio computer get-app-state --app com.microsoft.edgemac --json
 ```
 
 App names work when unambiguous (`--app Spotify`). Use `--app pid:<number>` only when bundle ID and name both collide.
@@ -78,7 +78,7 @@ On macOS, apps without a Dock icon, such as menu bar apps, are listed while they
 `list-apps` shows only running apps. To start a closed one without pulling you away from what you're doing, use `launch-app`:
 
 ```
-orca computer launch-app TextEdit --json
+mio computer launch-app TextEdit --json
 ```
 
 It asks macOS and Windows to start the app in the background and leaves an app that's already running alone. Some apps still come forward on their own, so the result's `delivery` says whether the app ended up in front. `--activate` brings it forward instead. Linux doesn't support it yet.
@@ -86,16 +86,16 @@ It asks macOS and Windows to start the app in the background and leaves an app t
 ## Available actions
 
 ```
-orca computer click --app <app> --element-index <i> --json
-orca computer set-value --app <app> --element-index <i> --value "text" --json
-orca computer type-text --app <app> --text "text" --json
-orca computer type-text --app <app> --element-index <i> --text "text" --json
-orca computer press-key --app <app> --key Return --json
-orca computer hotkey --app <app> --key CmdOrCtrl+A --json
-orca computer paste-text --app <app> --text "text" --json
-orca computer scroll --app <app> --element-index <i> --direction down --json
-orca computer drag --app <app> --from-x 100 --from-y 100 --to-x 300 --to-y 300 --json
-orca computer perform-secondary-action --app <app> --element-index <i> --action <name> --json
+mio computer click --app <app> --element-index <i> --json
+mio computer set-value --app <app> --element-index <i> --value "text" --json
+mio computer type-text --app <app> --text "text" --json
+mio computer type-text --app <app> --element-index <i> --text "text" --json
+mio computer press-key --app <app> --key Return --json
+mio computer hotkey --app <app> --key CmdOrCtrl+A --json
+mio computer paste-text --app <app> --text "text" --json
+mio computer scroll --app <app> --element-index <i> --direction down --json
+mio computer drag --app <app> --from-x 100 --from-y 100 --to-x 300 --to-y 300 --json
+mio computer perform-secondary-action --app <app> --element-index <i> --action <name> --json
 ```
 
 Prefer semantic actions (`click`, `set-value`, `perform-secondary-action`) over raw `type-text` or `press-key` — they target accessibility elements directly and survive focus changes that keyboard input doesn't.
@@ -109,8 +109,8 @@ On macOS, actions run in the background: the target app isn't brought forward, y
 When accessibility targeting fails, fall back carefully to coordinates:
 
 ```bash
-orca computer click --app com.apple.Safari --x 120 --y 340 --json
-orca computer drag --app <app> --from-element-index 3 --to-element-index 9 --json
+mio computer click --app com.apple.Safari --x 120 --y 340 --json
+mio computer drag --app <app> --from-element-index 3 --to-element-index 9 --json
 ```
 
 ## Sensitive input
@@ -118,7 +118,7 @@ orca computer drag --app <app> --from-element-index 3 --to-element-index 9 --jso
 Pass secrets through stdin so they don't land in shell history:
 
 ```
-printf '%s' "$TEXT" | orca computer set-value \
+printf '%s' "$TEXT" | mio computer set-value \
   --app com.apple.Safari --element-index 7 --value-stdin --json
 ```
 
@@ -138,10 +138,10 @@ GNOME doesn't tell apps where windows are, so it returns a screenshot error. On 
 
 ## Use it from an agent
 
-The shipped `orca-computer-use` skill packages the same command surface with safety guidance. Install it into the agent's skill directory:
+The shipped `mio-computer-use` skill packages the same command surface with safety guidance. Install it into the agent's skill directory:
 
 ```
-npx skills add https://github.com/stablyai/orca --skill orca-computer-use
+npx skills add https://github.com/stablyai/orca --skill mio-computer-use
 ```
 
 See [Skills registry & MCP](/docs/cli/skills) for how skills are picked up.
@@ -151,4 +151,4 @@ See [Skills registry & MCP](/docs/cli/skills) for how skills are picked up.
 - [Mio CLI overview](/docs/cli/overview) — the rest of the CLI surface (worktrees, terminal, browser).
 - [Skills registry & MCP](/docs/cli/skills) — distributing this CLI to agents.
 
-The skill was previously named `computer-use`. Existing Mio CLI requests using that name remain supported. Use `$orca-computer-use` for agent invocations. Mio migrates verified, unedited installations through its skill updater and preserves edited copies. The old shared folder may remain as a forwarding link for existing agent profiles.
+The skill was previously named `computer-use`. Existing Mio CLI requests using that name remain supported. Use `$mio-computer-use` for agent invocations. Mio migrates verified, unedited installations through its skill updater and preserves edited copies. The old shared folder may remain as a forwarding link for existing agent profiles.

@@ -190,7 +190,7 @@ function ReconnectDialog({
 
 /**
  * Settings › Bots › Slack workspaces: the host account's grant per workspace, renewed or forgotten
- * here. `account` names the Orca account the grants belong to; `hostId` answers for it, and
+ * here. `account` names the Mio account the grants belong to; `hostId` answers for it, and
  * `botHostIds` are every computer on it, whose bots share its grants.
  */
 export function SlackWorkspacesSettings({
@@ -233,12 +233,12 @@ export function SlackWorkspacesSettings({
           account
             ? t(
                 'bots.slack.workspaces.descriptionFor',
-                'Orca Cloud keeps one encrypted token per workspace for {{account}}. The Slack user who connected it owns the bots it installs.',
+                'Mio Cloud keeps one encrypted token per workspace for {{account}}. The Slack user who connected it owns the bots it installs.',
                 { account }
               )
             : t(
                 'bots.slack.workspaces.description',
-                'For Slack, Orca Cloud keeps one encrypted token per workspace to create each bot’s app.'
+                'For Slack, Mio Cloud keeps one encrypted token per workspace to create each bot’s app.'
               )
         }
       />

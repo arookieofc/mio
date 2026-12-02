@@ -28,12 +28,12 @@ export function useThemeLooks(
       return { dark: [], light: [] }
     }
     const labels = {
-      orca: t('components.onboarding.theme.looks.sourceBuiltIn', 'Built in'),
+      mio: t('components.onboarding.theme.looks.sourceBuiltIn', 'Built in'),
       community: t('components.onboarding.theme.looks.sourceCommunity', 'Terminal palette'),
       builtIn: (base: ThemeLookBase) =>
         base === 'dark'
-          ? t('components.onboarding.theme.looks.orcaDark', 'Mio Dark')
-          : t('components.onboarding.theme.looks.orcaLight', 'Mio Light')
+          ? t('components.onboarding.theme.looks.mioDark', 'Mio Dark')
+          : t('components.onboarding.theme.looks.mioLight', 'Mio Light')
     }
     const build = (base: ThemeLookBase): ThemeLook[] =>
       buildThemeLooks({ base, pluginThemes, pluginTerminalThemes, baseline, labels }, t)

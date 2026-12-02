@@ -1,13 +1,13 @@
-// One English table for Remote Orca Server pairing save failures: main builds the wire `message`, the renderer translates by code.
+// One English table for Remote Mio Server pairing save failures: main builds the wire `message`, the renderer translates by code.
 export const REMOTE_SERVER_PAIRING_FAILURE_COPY = {
   invalidPairingCode:
-    'Invalid pairing code. Expected an orca://pair?... URL or bare pairing payload.',
+    'Invalid pairing code. Expected an mio://pair?... URL or bare pairing payload.',
   selfPairingCode:
     'This pairing code is for this Mio itself. Generate the code on the other computer instead.',
   managedDeployment:
-    'Mio runs this server on an SSH host for you; its pairing cannot be replaced or removed here. To decommission it, run `orca environment stop --environment <name> --yes` or use Settings > Mio on your SSH hosts; for a host that is gone, run `orca environment forget --environment <name> --yes`.',
+    'Mio runs this server on an SSH host for you; its pairing cannot be replaced or removed here. To decommission it, run `mio environment stop --environment <name> --yes` or use Settings > Mio on your SSH hosts; for a host that is gone, run `mio environment forget --environment <name> --yes`.',
   wslHostDeployment:
-    'Mio runs this server in a WSL distro for you; its pairing cannot be replaced or removed here. Remove the WSL host in Mio, or run `orca environment forget --environment <name> --yes` to remove it without contacting its distro.',
+    'Mio runs this server in a WSL distro for you; its pairing cannot be replaced or removed here. Remove the WSL host in Mio, or run `mio environment forget --environment <name> --yes` to remove it without contacting its distro.',
   sshAccessChangePending:
     "This server's SSH access change didn't finish. Retry or cancel it under Settings > Remote Mio Servers > SSH access for paired servers before replacing its pairing or removing it.",
   sshAccessLinked:
@@ -19,7 +19,7 @@ export const REMOTE_SERVER_PAIRING_FAILURE_COPY = {
   alreadyPairedWslHost:
     'This server is already paired as "{{name}}". Mio manages it as a WSL host, so its pairing cannot be replaced here.',
   alreadyPairedManagedDeployment:
-    'This server is already paired as "{{name}}". Mio runs this server on an SSH host for you; its pairing cannot be replaced or removed here. To decommission it, run `orca environment stop --environment <name> --yes` or use Settings > Mio on your SSH hosts; for a host that is gone, run `orca environment forget --environment <name> --yes`.',
+    'This server is already paired as "{{name}}". Mio runs this server on an SSH host for you; its pairing cannot be replaced or removed here. To decommission it, run `mio environment stop --environment <name> --yes` or use Settings > Mio on your SSH hosts; for a host that is gone, run `mio environment forget --environment <name> --yes`.',
   alreadyPairedSshAccessChangePending:
     'This server is already paired as "{{name}}". This server\'s SSH access change didn\'t finish. Retry or cancel it under Settings > Remote Mio Servers > SSH access for paired servers before replacing its pairing or removing it.',
   alreadyPairedSshAccessLinked:
@@ -29,7 +29,7 @@ export const REMOTE_SERVER_PAIRING_FAILURE_COPY = {
   alreadyPairedUnreadable:
     'This server is already paired as "{{name}}", whose saved settings this version of Mio cannot read.',
   nameTaken: 'A server named "{{name}}" already exists.',
-  idNeedsNewerOrca:
+  idNeedsNewerMio:
     'A server with this id already exists in a format that needs a newer version of Mio.',
   hostSaveFailed:
     'Mio verified the host but could not save it. Check local settings storage and try again.',

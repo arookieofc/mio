@@ -12,7 +12,7 @@ describe.runIf(modeBitsEnforced)('checkAgentCliVersion in a denied folder', () =
 
   beforeEach(async () => {
     vi.spyOn(console, 'warn').mockImplementation(() => {})
-    root = await mkdtemp(join(tmpdir(), 'orca-cli-version-'))
+    root = await mkdtemp(join(tmpdir(), 'mio-cli-version-'))
     await mkdir(join(root, 'locked'), 0o000)
     await mkdir(join(root, 'unlistable'), 0o311)
     await writeFile(join(root, 'not-executable'), '#!/bin/sh\necho 1.0.0\n', { mode: 0o644 })

@@ -1,8 +1,8 @@
 export const FLAG_HELP_TEXT: Record<string, string> = {
-  org: '--org <id|name>        Organization to use when your Orca account has more than one',
-  switch: '--switch               Replace the Orca account this host is already signed in to',
+  org: '--org <id|name>        Organization to use when your Mio account has more than one',
+  switch: '--switch               Replace the Mio account this host is already signed in to',
   'external-worktree-visibility':
-    '--external-worktree-visibility show|hide|inherit  Override or inherit non-Orca worktree visibility',
+    '--external-worktree-visibility show|hide|inherit  Override or inherit non-Mio worktree visibility',
   'browser-profile':
     '--browser-profile <id>|inherit  Browser profile for new tabs in this repo, or inherit the Browser setting',
   agent: '--agent <id>          Launch a known TUI agent in the first terminal',
@@ -20,9 +20,9 @@ export const FLAG_HELP_TEXT: Record<string, string> = {
     '--direction <dir>      Direction: up|down|left|right for scroll, horizontal|vertical for split',
   'display-name': '--display-name <name>  Override the Mio display name',
   environment:
-    "--environment <selector> Run against a saved paired Mio server (id or name), or `local` for this machine's own Mio over ORCA_ENVIRONMENT/ORCA_PAIRING_CODE; terminal handles belong to the server that issued them",
+    "--environment <selector> Run against a saved paired Mio server (id or name), or `local` for this machine's own Mio over MIO_ENVIRONMENT/MIO_PAIRING_CODE; terminal handles belong to the server that issued them",
   'pairing-code':
-    '--pairing-code <code>  Run against a remote Mio server using an orca://pair?... code',
+    '--pairing-code <code>  Run against a remote Mio server using an mio://pair?... code',
   'element-index': '--element-index <n>   Element index from get-app-state',
   title: '--title <text>         Custom title for the terminal tab (omit to reset)',
   enter: '--enter                Append Enter after sending text',
@@ -145,7 +145,7 @@ export const FLAG_HELP_TEXT: Record<string, string> = {
   expression: '--expression <js>     JavaScript expression to evaluate',
   amount: '--amount <pixels>      Scroll distance in pixels',
   index: '--index <n>            Tab index to switch to',
-  page: '--page <id>            Stable browser page id from `orca tab list --json`',
+  page: '--page <id>            Stable browser page id from `mio tab list --json`',
   'expect-url':
     '--expect-url <url>     Fail before acting unless the page is at this exact absolute URL',
   profile: '--profile <id>        Browser profile id',

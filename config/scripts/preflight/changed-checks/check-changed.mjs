@@ -23,13 +23,23 @@ import { chunkForCommandLine, fitsCommandLine } from './changed-check-path-argum
 import { resolveOxcCliInvocation } from '../../tool-invocation/oxc-cli-invocation.mjs'
 import { resolvePnpmCliInvocation } from '../../tool-invocation/pnpm-cli-invocation.mjs'
 
-const OUTPUT_TAIL_LINES = 200
+const OUTPUT_TAIL_LINES = 600
 const HEARTBEAT_MS = 60_000
 const DEFAULT_STEP_TIMEOUT_MINUTES = 30
 // Concurrent agents each run this gate; automatic Vitest sizing per run overloaded shared hosts.
 const DEFAULT_VITEST_MAX_WORKERS = '2'
 const LINTABLE = /\.[cm]?[jt]sx?$/
 const ANTI_SLOP_ROOTS = ['src/', 'config/', 'tests/', 'mobile/']
+const UNIT_TEST_PATHS = [
+  '*.test.ts',
+  '*.test.tsx',
+  '*.test.mts',
+  '*.test.cts',
+  '*.test.js',
+  '*.test.mjs',
+  '*.test.cjs',
+  '*.test.jsx'
+]
 
 function parseArgs(argv) {
   const options = {
@@ -76,7 +86,7 @@ function gitShow(root, spec) {
 }
 
 function resolveMergeBase(root, requested) {
-  for (const candidate of [requested, process.env.ORCA_CODE_QUALITY_BASE, 'origin/main', 'main']) {
+  for (const candidate of [requested, process.env.MIO_CODE_QUALITY_BASE, 'origin/main', 'main']) {
     if (!candidate) {
       continue
     }
@@ -111,40 +121,36 @@ function tail(text) {
 }
 
 // Changed tests plus tests that import a changed module; transitive fan-out stays with CI.
-function selectDirectTests(root, related) {
-  const direct = new Set(related.filter(isUnitTestFile))
-  const sources = related.filter((file) => !isUnitTestFile(file))
-  if (sources.length === 0) {
-    return [...direct]
+function findImportingTestCandidates(root, pattern) {
+  if (!fitsCommandLine([pattern])) {
+    return git(root, ['ls-files', '-z', '--', ...UNIT_TEST_PATHS])
+      .split('\0')
+      .filter(Boolean)
   }
   const grep = spawnSync(
     'git',
-    [
-      'grep',
-      '-l',
-      '-z',
-      '-E',
-      '-e',
-      importerPattern(sources),
-      '--',
-      '*.test.ts',
-      '*.test.tsx',
-      '*.test.mts',
-      '*.test.cts',
-      '*.test.js',
-      '*.test.mjs',
-      '*.test.cjs',
-      '*.test.jsx'
-    ],
+    ['grep', '-l', '-z', '-E', '-e', pattern, '--', ...UNIT_TEST_PATHS],
     { cwd: root, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 }
   )
   // Why: status 1 means no match; anything else is a grep failure, so fall back to the import graph.
   if (grep.status !== 0 && grep.status !== 1) {
     return null
   }
-  const candidates = (grep.stdout ?? '')
-    .split('\0')
-    .filter(Boolean)
+  return (grep.stdout ?? '').split('\0').filter(Boolean)
+}
+
+function selectDirectTests(root, related) {
+  const direct = new Set(related.filter(isUnitTestFile))
+  const sources = related.filter((file) => !isUnitTestFile(file))
+  if (sources.length === 0) {
+    return [...direct]
+  }
+  const paths = findImportingTestCandidates(root, importerPattern(sources))
+  if (paths === null) {
+    return null
+  }
+  const candidates = paths
+    .filter((file) => existsSync(path.join(root, file)))
     .map((file) => [file, readFileSync(path.join(root, file), 'utf8')])
   for (const file of selectImportingTests(sources, candidates)) {
     direct.add(file)
@@ -152,7 +158,7 @@ function selectDirectTests(root, related) {
   return [...direct]
 }
 
-// Why before importing @orca/process-host: its dist is what this builds, and a cache hit skips both.
+// Why before importing @mio/process-host: its dist is what this builds, and a cache hit skips both.
 function buildWorkspacePackages(root, env) {
   const pnpm = resolvePnpmCliInvocation()
   const result = spawnSync(pnpm.command, [...pnpm.prefixArgs, 'run', 'build:packages'], {
@@ -359,7 +365,7 @@ export async function main(root, argv) {
   }
   const setting = spawnSync(
     'git',
-    ['config', '--local', '--bool', '--get', 'orca.serializeChangedChecks'],
+    ['config', '--local', '--bool', '--get', 'mio.serializeChangedChecks'],
     {
       cwd: root,
       encoding: 'utf8'
@@ -369,7 +375,7 @@ export async function main(root, argv) {
     return runChangedChecks(root, options)
   }
   if (setting.status !== 0) {
-    throw new Error(setting.stderr || 'Could not read Orca check settings')
+    throw new Error(setting.stderr || 'Could not read Mio check settings')
   }
   const { acquireChangedCheckSlot } = await import('./check-changed-slot.mjs')
   const release = await acquireChangedCheckSlot()
@@ -425,9 +431,9 @@ async function runChangedChecks(root, options, signal) {
   })
   const env = {
     ...process.env,
-    ORCA_BACKGROUND_LAUNCH: '1',
+    MIO_BACKGROUND_LAUNCH: '1',
     // Why: spawned gates that read the base themselves (flaky-test ratchet) must use --base too.
-    ORCA_CODE_QUALITY_BASE: mergeBase,
+    MIO_CODE_QUALITY_BASE: mergeBase,
     ...(process.stdout.isTTY ? { FORCE_COLOR: '1' } : {})
   }
   if (process.stdout.isTTY) {
@@ -459,7 +465,7 @@ async function runChangedChecks(root, options, signal) {
       buildWorkspacePackages(root, env)
     }
   }
-  const { runProcess, runProcessSync } = admittedHost ?? (await import('@orca/process-host'))
+  const { runProcess, runProcessSync } = admittedHost ?? (await import('@mio/process-host'))
   const { resolvePinnedBunExecutable } =
     await import('../../tool-invocation/pinned-bun-executable.mjs')
   const bun = () => resolvePinnedBunExecutable(root, runProcessSync) ?? 'bun'

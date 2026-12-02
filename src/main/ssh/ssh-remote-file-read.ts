@@ -75,7 +75,7 @@ async function readSystemSshFileChunk(
   length: number,
   options?: SshRemoteFileOptions
 ): Promise<SshRemoteFileReadChunkResult> {
-  const directory = await mkdtemp(join(tmpdir(), 'orca-ssh-read-'))
+  const directory = await mkdtemp(join(tmpdir(), 'mio-ssh-read-'))
   const localPath = join(directory, 'remote-file')
   try {
     await downloadFileViaSystemSsh(host.target, remotePath, localPath, {

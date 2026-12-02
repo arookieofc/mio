@@ -97,7 +97,7 @@ function GitHubLoginRow({
   login: ConnectorGitHubLinkedAccount
   /** Sent to the cloud only when it links several users; an older one has just this one. */
   userId: string | undefined
-  /** Set when this user sees no installation of the Orca app. */
+  /** Set when this user sees no installation of the Mio app. */
   installUrl: string | null
 }): React.JSX.Element {
   const t = useTranslate()
@@ -128,10 +128,10 @@ function GitHubLoginRow({
         ) : (
           <p className="truncate text-xs text-muted-foreground">
             {hostName
-              ? t('bots.github.account.linkedOnHost', 'Linked to {{host}}’s Orca account', {
+              ? t('bots.github.account.linkedOnHost', 'Linked to {{host}}’s Mio account', {
                   host: hostName
                 })
-              : t('bots.github.account.linked', 'Linked to this Orca account')}
+              : t('bots.github.account.linked', 'Linked to this Mio account')}
           </p>
         )}
       </div>
@@ -169,7 +169,7 @@ function GitHubLoginRow({
 }
 
 /**
- * Settings › GitHub: the GitHub users a host's Orca account is linked as, each with its default
+ * Settings › GitHub: the GitHub users a host's Mio account is linked as, each with its default
  * agent. `hostName` names a paired server; null is this computer.
  */
 export function GitHubAccountSettings({

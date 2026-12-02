@@ -28,7 +28,7 @@ export function JiraConnectPrompt({
     return (
       <HostUpdateNotice
         variant="screen"
-        feature={t('components.jiraConnectPrompt.needsNewerOrca', 'Jira needs a newer version.')}
+        feature={t('components.jiraConnectPrompt.needsNewerMio', 'Jira needs a newer version.')}
         {...(bottomInset !== undefined ? { bottomInset } : {})}
       />
     )

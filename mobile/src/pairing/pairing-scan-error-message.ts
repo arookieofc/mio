@@ -1,6 +1,6 @@
 import type { Translate } from '../i18n/mobile-i18n'
 
-function isOrcaInstallUrl(data: string): boolean {
+function isMioInstallUrl(data: string): boolean {
   try {
     const url = new URL(data.trim())
     const path = url.pathname.replace(/\/$/, '')
@@ -17,7 +17,7 @@ function isOrcaInstallUrl(data: string): boolean {
       case 'https://testflight.apple.com':
         return path === '/join/YjeGMQBA'
       case 'https://github.com':
-        return /^\/stablyai\/orca\/releases\/download\/mobile-android-v[^/]+\/app-release\.apk$/.test(
+        return /^\/stablyai\/mio\/releases\/download\/mobile-android-v[^/]+\/app-release\.apk$/.test(
           path
         )
       default:
@@ -29,7 +29,7 @@ function isOrcaInstallUrl(data: string): boolean {
 }
 
 export function getPairingScanErrorMessage(data: string, t: Translate): string {
-  return isOrcaInstallUrl(data)
+  return isMioInstallUrl(data)
     ? t(
         'app.pairScan.downloadCodeScanned',
         'That’s the download code. Scan the pairing code in Settings → Mobile on your computer.'

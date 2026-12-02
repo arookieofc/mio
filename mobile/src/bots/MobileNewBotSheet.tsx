@@ -41,7 +41,7 @@ import {
   NewBotPicture,
   NewBotRunsOnRow,
   useNewBotAgentChoices,
-  useOtherOrcaAccount
+  useOtherMioAccount
 } from './MobileNewBotPickers'
 
 type NewBotSheetProps = {
@@ -58,7 +58,7 @@ type NewBotSheetProps = {
   onOpenBot?: (bot: ListedBot, computer: NewBotComputer, homeDraft?: string) => void
   /** The route to a computer's bots.create; null once it can't be reached. */
   clientFor: (computerId: string) => RpcClient | null
-  /** The route to the paired computer that reaches it, whose Orca account a server's is compared with. */
+  /** The route to the paired computer that reaches it, whose Mio account a server's is compared with. */
   pairedClientFor: (computerId: string) => RpcClient | null
   onClose: () => void
   /** The form's drawer finished closing, when a picker hasn't replaced it. */
@@ -137,7 +137,7 @@ function NewBotForm(props: NewBotSheetProps) {
   // kept; until it answers, the kept one shows.
   const kept = picked && (!choices?.length || choices.includes(picked)) ? picked : undefined
   const agent = kept ?? answer?.defaultAgent ?? choices?.[0] ?? 'claude'
-  const otherAccount = useOtherOrcaAccount(
+  const otherAccount = useOtherMioAccount(
     computer?.hostId.startsWith('runtime:') ? client : null,
     computer ? props.pairedClientFor(computer.id) : null
   )

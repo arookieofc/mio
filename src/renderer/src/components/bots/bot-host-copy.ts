@@ -23,7 +23,7 @@ export function hostSetupErrorMessage(
       return hostName
         ? translate(
             'bots.host.errors.signedOut',
-            'Sign {{host}} in to Orca Cloud to connect {{service}}.',
+            'Sign {{host}} in to Mio Cloud to connect {{service}}.',
             {
               host: hostName,
               service
@@ -34,14 +34,14 @@ export function hostSetupErrorMessage(
       return hostName
         ? translate(
             'bots.host.errors.accountChanged',
-            '{{host}}’s Orca sign-in changed. Start again.',
+            '{{host}}’s Mio sign-in changed. Start again.',
             {
               host: hostName
             }
           )
         : translate(
             'bots.host.errors.accountChangedHere',
-            'This computer’s Orca sign-in changed. Start again.'
+            'This computer’s Mio sign-in changed. Start again.'
           )
     case CONNECT_NOT_ROUTED:
       return translate(

@@ -113,6 +113,6 @@ describe('bot failure codes', () => {
       code: 'tidyUpAllSkipped' satisfies BotFailureCode,
       params: { detail: 'line 3 is a decision' }
     })
-    expect(botRunFailure('Something a newer Orca wrote.')).toBeUndefined()
+    expect(botRunFailure('Something a newer Mio wrote.')).toBeUndefined()
   })
 })

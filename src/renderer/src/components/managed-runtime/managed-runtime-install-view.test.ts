@@ -54,7 +54,7 @@ const viewOf = (state: ManagedRuntimeInstallState) =>
   managedRuntimeInstallView({ kind: 'known', state }, 'OpenCode')
 
 describe('managedRuntimeInstallView with a host copy that runs', () => {
-  it('offers no Install while Orca has no copy', () => {
+  it('offers no Install while Mio has no copy', () => {
     const view = viewOf(external(null))
     expect(view.status).not.toBeNull()
     expect(view.action).toBeNull()
@@ -62,7 +62,7 @@ describe('managedRuntimeInstallView with a host copy that runs', () => {
     expect(view.removable).toBe(false)
   })
 
-  it('keeps Remove once Orca has its copy, which the host copy still outranks', () => {
+  it('keeps Remove once Mio has its copy, which the host copy still outranks', () => {
     const view = viewOf(external('1.5.0'))
     expect(view.action).toBeNull()
     expect(view.menuAction).toBeNull()
@@ -75,7 +75,7 @@ describe('managedRuntimeInstallView with a host copy that runs', () => {
     expect(view.spokenStatus).toContain('OpenCode')
   })
 
-  it("hides a failed install of Orca's copy, which wouldn't run anyway", () => {
+  it("hides a failed install of Mio's copy, which wouldn't run anyway", () => {
     const view = viewOf({
       ...external(null),
       operation: {

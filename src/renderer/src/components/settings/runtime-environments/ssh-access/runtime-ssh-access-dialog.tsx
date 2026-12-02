@@ -1,6 +1,6 @@
 import type { PublicKnownRuntimeEnvironment } from '../../../../../../shared/remote-runtime/host-catalog/runtime-environments'
 import type { SshTarget } from '../../../../../../shared/remote-runtime/ssh/ssh-types'
-import type { ManagedOrcadPreloadApi } from '../../../../../../shared/desktop-api/api/runtime/managed-orcad-api'
+import type { ManagedMiodPreloadApi } from '../../../../../../shared/desktop-api/api/runtime/managed-miod-api'
 import { useTranslate } from '@/i18n/use-translate'
 import { Button } from '../../../ui/button'
 import {
@@ -21,7 +21,7 @@ export function RuntimeSshAccessDialog({
   onChanged
 }: {
   open: boolean
-  api: Pick<ManagedOrcadPreloadApi, 'linkSshAccess' | 'unlinkSshAccess'>
+  api: Pick<ManagedMiodPreloadApi, 'linkSshAccess' | 'unlinkSshAccess'>
   environment: PublicKnownRuntimeEnvironment
   targets: SshTarget[]
   onOpenChange: (open: boolean) => void

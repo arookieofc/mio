@@ -22,7 +22,7 @@ import { canRestartSshHostServer, SshHostRestartServerDialog } from './SshHostRe
 import { canRecoverSshHostServer, SshHostRecoverServerDialog } from './SshHostRecoverServerAction'
 import { Button } from '../../../ui/button'
 import { isConnectingSshStatus } from '../../../../ssh/ssh-connection-recoverability'
-import { getManagedOrcadApi } from '../../../../runtime/hosts/installation/managed-orcad-api-availability'
+import { getManagedMiodApi } from '../../../../runtime/hosts/installation/managed-miod-api-availability'
 
 export type SshTargetServerDialog =
   | 'details'
@@ -158,7 +158,7 @@ export function SshTargetServerDialogs({
   onChanged: () => void
 }): React.JSX.Element {
   const t = useTranslate()
-  const api = getManagedOrcadApi()
+  const api = getManagedMiodApi()
   const status = state?.managedServer
   const detail = sshHostServerStatusLine(target, state, t)?.detail
   const openChange =

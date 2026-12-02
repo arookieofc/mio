@@ -123,7 +123,7 @@ export function GoogleDisconnectConfirm(props: {
   client: RpcClient | null
   google: PhoneGoogle
   email: string
-  /** Google also cancels Orca's access. */
+  /** Google also cancels Mio's access. */
   revoke: boolean
   onClose: () => void
   /** Disconnect was confirmed, not cancelled. */

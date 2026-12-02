@@ -116,11 +116,11 @@
         "standardStatus": "标准用户",
         "unknownAdministrator": "无法确定",
         "10aafff216": "打开管理会话",
-        "confirmOrcaAdministratorRestart": "以管理员身份重新启动 Mio？",
+        "confirmMioAdministratorRestart": "以管理员身份重新启动 Mio？",
         "administratorRestartSummary": "本地终端和代理将会关闭。Windows 会请求你批准",
-        "orcaCouldNotRestart": "Mio 无法重新启动",
+        "mioCouldNotRestart": "Mio 无法重新启动",
         "manualAdministratorSteps": "手动步骤",
-        "restartOrca": "重新启动"
+        "restartMio": "重新启动"
       },
       "limit": {
         "label": "运行中终端的最大数量",
@@ -310,15 +310,15 @@
         "remoteUnsupported": "请使用 Mio CLI 在远程主机上管理浏览器身份",
         "loading": "加载中…",
         "resetRequired": "必须先明确重置身份数据，才能更改此设置",
-        "resetRequiredCommand": "请通过命令行重置：orca browser identity set --mode <mode> --reset",
+        "resetRequiredCommand": "请通过命令行重置：mio browser identity set --mode <mode> --reset",
         "optionClean": "清理模式",
-        "optionCleanTooltip": "移除 Orca 和 Electron 标识，使其与导入的 Chrome 会话一致",
+        "optionCleanTooltip": "移除 Mio 和 Electron 标识，使其与导入的 Chrome 会话一致",
         "optionNative": "原生模式",
         "optionNativeTooltip": "对于拒绝清理身份的站点，保留 Electron 的内置身份",
         "restartRequired": "需要重启",
         "unavailable": "浏览器身份不可用",
         "descriptionPageKinds": "为此电脑显示的所有页面选择用户代理，包括 SSH 页面和设为“此设备”的远程页面。更改在重新启动后生效",
-        "serverPagesNote": "“服务器（串流）”页面使用该服务器的设置；请在服务器上运行 orca browser identity set 更改"
+        "serverPagesNote": "“服务器（串流）”页面使用该服务器的设置；请在服务器上运行 mio browser identity set 更改"
       },
       "sitePermissions": {
         "allow": "允许",
@@ -775,7 +775,7 @@
       "title": "项目设置 > {{name}}",
       "example": "示例：在每个仓库中创建一个工作树（仅限此计算机）",
       "useExample": "使用此示例",
-      "description": "创建工作区时在此文件夹中运行的脚本，所有工作区共享此文件夹。本地脚本保存在此计算机上；`orca.yaml` 脚本会与你的团队共享",
+      "description": "创建工作区时在此文件夹中运行的脚本，所有工作区共享此文件夹。本地脚本保存在此计算机上；`mio.yaml` 脚本会与你的团队共享",
       "invalidSetup": "文件存在，但 Mio 找不到有效的设置脚本",
       "supportedKeys": "只定义受支持的键：`scripts` 和 `setup`",
       "supportedArchiveKeys": "只定义受支持的键：`scripts`、`setup` 和 `archive`",
@@ -1265,7 +1265,7 @@
     "uninstall": {
       "groupTitle": "卸载",
       "title": "卸载 Mio",
-      "searchDescription": "移除智能体钩子、orca 命令、orca serve 服务器和 SSH 主机上的钩子",
+      "searchDescription": "移除智能体钩子、mio 命令、mio serve 服务器和 SSH 主机上的钩子",
       "keywords": {
         "uninstall": "卸载",
         "remove": "移除",
@@ -1296,7 +1296,7 @@
       "rows": {
         "hooksIn": "{{targets}}的钩子",
         "cliCommand": "PATH 中的 <cmd>{{name}}</cmd> 命令行工具",
-        "service": "<cmd>orca serve</cmd> 服务器",
+        "service": "<cmd>mio serve</cmd> 服务器",
         "hookScripts": "钩子脚本",
         "terminalDaemon": "终端后台进程"
       },
@@ -1318,7 +1318,7 @@
       "summary": {
         "hooksIn": "{{targets}}的钩子",
         "cliCommand": "<cmd>{{name}}</cmd> 命令行工具",
-        "service": "<cmd>orca serve</cmd> 服务器",
+        "service": "<cmd>mio serve</cmd> 服务器",
         "terminalDaemon": "终端后台进程",
         "hookScripts": "钩子脚本",
         "nothing": "应用之外没有需要移除的内容",
@@ -1371,7 +1371,7 @@
       "signInFailedDetail": "浏览器仍然打开了控制台，请在其中登录后继续"
     },
     "mobile": {
-      "teamDisabledRelay": "你的团队已关闭 Orca Relay，请使用局域网"
+      "teamDisabledRelay": "你的团队已关闭 Mio Relay，请使用局域网"
     },
     "computerUse": {
       "teamDisabled": "你的团队已关闭“计算机控制”"
@@ -1535,7 +1535,7 @@
   "menu": {
     "checkForUpdates": "检查更新...",
     "settings": "设置",
-    "exploreOrca": "探索 Mio",
+    "exploreMio": "探索 Mio",
     "gettingStarted": "Mio 入门",
     "reportCrash": "报告崩溃...",
     "file": "文件",
@@ -1563,7 +1563,7 @@
     "selectAll": "全选"
   },
   "tray": {
-    "openOrca": "打开 Mio",
+    "openMio": "打开 Mio",
     "quit": "退出",
     "minimizeNotice": {
       "body": "Mio 仍在系统托盘中运行"
@@ -1673,7 +1673,7 @@
         "b411ec0069": "连接",
         "2cf9e5a294": "清除已保存的服务器",
         "4a4c017be1": "端点：",
-        "27393856e4": "orca://pair?code=...",
+        "27393856e4": "mio://pair?code=...",
         "7a566540de": "配对 URL 或代码",
         "cb4d287238": "服务器名称",
         "3affe7de3a": "粘贴来自该浏览器可以访问的 Mio 服务器的配对 URL",
@@ -1717,7 +1717,7 @@
         "sessionNoEd25519": "此配对仅在此标签页打开期间有效，因为此浏览器无法创建安全的登录密钥（Ed25519），请使用最新版浏览器以获得此浏览器能记住的配对"
       },
       "runtimeAuth": {
-        "insecureOrigin": "Mio 拒绝从此页面配对：它是另一台机器上的纯 http 页面，因此网络路径上的任何人都可以替换它并取走配对码，请通过 https、本机的 localhost 或 SSH 隧道打开 Web 客户端，如需仍然允许，服务器操作员可以使用 ORCA_ALLOW_INSECURE_WEB_PAIRING=1 重新启动 Mio",
+        "insecureOrigin": "Mio 拒绝从此页面配对：它是另一台机器上的纯 http 页面，因此网络路径上的任何人都可以替换它并取走配对码，请通过 https、本机的 localhost 或 SSH 隧道打开 Web 客户端，如需仍然允许，服务器操作员可以使用 MIO_ALLOW_INSECURE_WEB_PAIRING=1 重新启动 Mio",
         "deviceDowngraded": "此 Mio 服务器不再支持此浏览器的登录密钥（可能已被降级），请更新服务器，或重新配对此浏览器",
         "unauthorized": "未授权，请重新配对此 Web 客户端",
         "unauthorizedLinkUsedOrExpired": "未授权。此配对链接可能已过期或已被使用。请在 Mio 中创建新的配对链接并打开"
@@ -1870,13 +1870,13 @@
         "jira": {
           "856083302c": "Jira 连接已被新的请求取代"
         },
-        "orca": {
+        "mio": {
           "profiles": {
             "612f7f6861": "创建配置文件失败",
             "319d7cf39b": "已创建云配置文件",
             "d6e764e7db": "请重新连接此配置文件",
             "f0c9e11a6d": "创建云配置文件失败",
-            "8b8fa73174": "未配置 Orca Cloud 登录",
+            "8b8fa73174": "未配置 Mio Cloud 登录",
             "33290e88ed": "连接配置文件失败",
             "9fcb07a796": "配置文件已连接",
             "2f6c78a039": "刷新配置文件身份验证失败",
@@ -2471,7 +2471,7 @@
         }
       },
       "claudeAgentRowView": {
-        "subagentNavigationSetup": "请在“设置 → 智能体”中启用 Claude 子智能体导航，然后在 Mio 中启动 Claude 2.1.300+。检查 keybindings.json 是否仍将 Ctrl+Alt+G、H 或 V 绑定到 command:orca-agent-view",
+        "subagentNavigationSetup": "请在“设置 → 智能体”中启用 Claude 子智能体导航，然后在 Mio 中启动 Claude 2.1.300+。检查 keybindings.json 是否仍将 Ctrl+Alt+G、H 或 V 绑定到 command:mio-agent-view",
         "permissionPrompt": "请先回应 Claude 的权限提示，再切换智能体",
         "openParentConversation": "打开父级对话",
         "parentViewFailed": "Claude 无法打开父级对话，请在 Claude 窗格中重试",
@@ -2493,8 +2493,8 @@
           "differentLauncher": "{{path}} 指向其他启动器",
           "launcherMissing": "此 Mio 构建缺少捆绑的 CLI 启动器",
           "noWslDistro": "没有可用的 WSL 发行版",
-          "notOrcaLauncherScript": "{{path}} 已存在，但不是 Mio 启动器脚本",
-          "notOrcaSymlink": "{{path}} 已存在，但不是 Mio 符号链接",
+          "notMioLauncherScript": "{{path}} 已存在，但不是 Mio 启动器脚本",
+          "notMioSymlink": "{{path}} 已存在，但不是 Mio 符号链接",
           "olderLauncher": "{{path}} 包含旧版 Mio 启动器",
           "platformUnsupported": "此平台尚未实现 CLI 注册",
           "readlinkPermissionDenied": "Mio 没有权限检查 {{path}}，请检查该路径及其父目录的权限，然后重试",
@@ -3290,12 +3290,12 @@
         "dccd26d4e4": "选择项目",
         "d6b0a96f32": "添加项目",
         "969a8bff66": "项目",
-        "23bb365554": "orca.yaml",
+        "23bb365554": "mio.yaml",
         "a239038146": "SSH 连接错误",
         "9a70e4859e": "选择是否在创建此工作区前运行设置",
         "803b7fe72f": "正在检查设置配置...",
         "92e34f0311": "本地设置",
-        "326a578923": "orca.yaml + 本地",
+        "326a578923": "mio.yaml + 本地",
         "ac3748dcda": "创建来源",
         "f660aa1454": "连接中",
         "addProjectBeforeWorkspace": "在创建工作区之前添加项目",
@@ -3327,8 +3327,8 @@
         "addHost": "添加主机",
         "addSshHost": "添加 SSH 主机",
         "addSshHostHint": "通过 SSH 连接",
-        "addRemoteOrcaServer": "添加远程 Mio 服务器",
-        "addRemoteOrcaServerHint": "另一台电脑上的 Mio",
+        "addRemoteMioServer": "添加远程 Mio 服务器",
+        "addRemoteMioServerHint": "另一台电脑上的 Mio",
         "hostConnectionFailed": "连接失败",
         "defaultBranchUpdateFailed": "无法更新项目的默认分支，请重试",
         "setLocation": "设置项目位置",
@@ -3527,7 +3527,7 @@
         "updateTitleFailed": "无法更新拉取请求标题",
         "allCommits": "所有提交",
         "annotationDetails": "批注详情",
-        "combinedDiffInOrca": "在 Mio 中查看汇总差异",
+        "combinedDiffInMio": "在 Mio 中查看汇总差异",
         "commentEditorTabs": "评论编辑器",
         "commits": "提交",
         "confirmDisableAutoMerge": "GitHub 将关闭此拉取请求的自动合并。",
@@ -4969,7 +4969,7 @@
             "switchTerminal": "切换终端",
             "openTaskTerminal": "打开任务终端",
             "systemBrowser": "系统浏览器",
-            "orcaBrowser": "Mio 浏览器",
+            "mioBrowser": "Mio 浏览器",
             "terminalLinkSettings": "终端链接设置",
             "copyLink": "复制链接",
             "copied": "已复制",
@@ -6051,7 +6051,7 @@
         "share": {
           "card": {
             "utils": {
-              "19f4b4dc75": "github.com/stablyai/orca",
+              "19f4b4dc75": "github.com/arookieofc/mio",
               "d864fc5f98": "输出",
               "5d66fdd7c2": "输入",
               "7080aeaebb": "推理",
@@ -6318,7 +6318,7 @@
           "connectHost": "请连接 SSH 主机"
         },
         "SkillUpdateRow": {
-          "replaceWithOrca": "替换为 Mio 的副本（保留备份）"
+          "replaceWithMio": "替换为 Mio 的副本（保留备份）"
         },
         "host": {
           "local": "此机器",
@@ -6352,7 +6352,7 @@
         },
         "SkillShareDialog": {
           "reconnect": "请重新登录 Mio 账户后再分享",
-          "unconfigured": "请先连接 Orca Cloud 账户再分享",
+          "unconfigured": "请先连接 Mio Cloud 账户再分享",
           "prepareFailed": "无法准备要分享的技能",
           "publishCancelled": "上传已取消，准备好的副本仍可用于重试",
           "publishFailed": "无法发布此技能，准备好的副本仍可用于重试",
@@ -6433,7 +6433,7 @@
           "0142581727": "正在上传…",
           "bf02d6ed9e": "此版本有哪些更改？",
           "f0c0411549": "发行说明",
-          "c15d90c10b": "需要已连接的 Orca Cloud 账户",
+          "c15d90c10b": "需要已连接的 Mio Cloud 账户",
           "b3b1d4b911": "SHA-256",
           "2dca0b720b": "发布技能新版本",
           "bundleReady": "技能包链接已就绪",
@@ -6602,7 +6602,7 @@
           "installAvailable": "可安装",
           "otherBuild": "由其他版本的 Mio 安装",
           "otherBuildKept": "已保留：由其他版本的 Mio 写入",
-          "differsFromOrca": "此副本与 Mio 的版本不同",
+          "differsFromMio": "此副本与 Mio 的版本不同",
           "replaceMovesFolder": "替换会将整个文件夹（包括所有额外文件）移动到 {{folder}}",
           "replaceMovesFolderOnHost": "替换会将整个文件夹（包括所有额外文件）移动到 {{host}} 上的 {{folder}}",
           "replaceMovesLink": "替换会将此链接移动到 {{folder}}",
@@ -6798,7 +6798,7 @@
           "removeWithChildrenFolder_other": "从 Mio 移除 <target/> 和<descendants>{{count}} 个子工作区</descendants>。磁盘上的项目文件夹不会被删除",
           "removeWithChildrenMixed_other": "从 Mio 移除 <target/> 和<descendants>{{count}} 个子工作区</descendants>。Git 工作树也会从 git 和磁盘中移除；文件夹工作区只会移除 Mio 中的工作区条目",
           "removeWithChildrenGit_other": "从 git 移除 <target/> 和<descendants>{{count}} 个子工作区</descendants>，并删除其工作区文件夹",
-          "removeSingleFolderFromOrca": "将其从 Mio 中移除。磁盘上的文件夹会保留",
+          "removeSingleFolderFromMio": "将其从 Mio 中移除。磁盘上的文件夹会保留",
           "deleteSingleWorktreeAndBranch": "删除工作树和本地更改。如果其分支已合并，也会将其删除"
         },
         "DeleteWorktreeDirtyChangeHint": {
@@ -6840,7 +6840,7 @@
           "8851b77327": "已在本机检查此路径",
           "sshConnectionUnavailable": "未找到 SSH 连接“{{connection}}”或该连接未连接"
         },
-        "OrcaYamlTrustDialog": {
+        "MioYamlTrustDialog": {
           "f3e2b868fb": "运行钩子",
           "43b7bec4cd": "别跑",
           "setupChangedTitle": "{{repo}} 的设置脚本已更改 — 运行新版本？",
@@ -6851,14 +6851,14 @@
           "archiveRunTitle": "运行 {{repo}} 的归档脚本？",
           "issueCommandRunTitle": "运行 {{repo}} 的议题命令？",
           "vmRecipeRunTitle": "运行 {{repo}} 的 VM 配方？",
-          "setupChangedBody": "<code>orca.yaml</code> 自你上次批准后已更改。它会在创建此工作区时运行，请在运行前重新审查",
-          "archiveChangedBody": "<code>orca.yaml</code> 自你上次批准后已更改。它会在移除此工作区时运行，请在运行前重新审查",
-          "issueCommandChangedBody": "<code>orca.yaml</code> 自你上次批准后已更改。它会在启动带有关联议题的此工作区时运行，请在运行前重新审查",
-          "vmRecipeChangedBody": "<code>orca.yaml</code> 自你上次批准后已更改。它会在预配 VM 前运行，请在运行前重新审查",
-          "setupRunBody": "此仓库的 <code>orca.yaml</code> 会在创建此工作区时在你的计算机上运行。仅在信任 <repo/> 时运行",
-          "archiveRunBody": "此仓库的 <code>orca.yaml</code> 会在移除此工作区时在你的计算机上运行。仅在信任 <repo/> 时运行",
-          "issueCommandRunBody": "此仓库的 <code>orca.yaml</code> 会在启动带有关联议题的此工作区时在你的计算机上运行。仅在信任 <repo/> 时运行",
-          "vmRecipeRunBody": "此仓库的 <code>orca.yaml</code> 会在预配 VM 前在你的计算机上运行。仅在信任 <repo/> 时运行",
+          "setupChangedBody": "<code>mio.yaml</code> 自你上次批准后已更改。它会在创建此工作区时运行，请在运行前重新审查",
+          "archiveChangedBody": "<code>mio.yaml</code> 自你上次批准后已更改。它会在移除此工作区时运行，请在运行前重新审查",
+          "issueCommandChangedBody": "<code>mio.yaml</code> 自你上次批准后已更改。它会在启动带有关联议题的此工作区时运行，请在运行前重新审查",
+          "vmRecipeChangedBody": "<code>mio.yaml</code> 自你上次批准后已更改。它会在预配 VM 前运行，请在运行前重新审查",
+          "setupRunBody": "此仓库的 <code>mio.yaml</code> 会在创建此工作区时在你的计算机上运行。仅在信任 <repo/> 时运行",
+          "archiveRunBody": "此仓库的 <code>mio.yaml</code> 会在移除此工作区时在你的计算机上运行。仅在信任 <repo/> 时运行",
+          "issueCommandRunBody": "此仓库的 <code>mio.yaml</code> 会在启动带有关联议题的此工作区时在你的计算机上运行。仅在信任 <repo/> 时运行",
+          "vmRecipeRunBody": "此仓库的 <code>mio.yaml</code> 会在预配 VM 前在你的计算机上运行。仅在信任 <repo/> 时运行",
           "newSetupScript": "新的设置脚本",
           "setupScript": "设置脚本",
           "newArchiveScript": "新的归档脚本",
@@ -6947,7 +6947,7 @@
           "fdbc6cb064": "已检测的安装脚本",
           "822ff300ad": "关闭",
           "5bfd5c8779": "关闭安装脚本",
-          "ignoresSharedSetup": "此仓库会忽略共享的 <yaml>orca.yaml</yaml> 设置脚本。请添加本地命令，或在“设置”中更改来源",
+          "ignoresSharedSetup": "此仓库会忽略共享的 <yaml>mio.yaml</yaml> 设置脚本。请添加本地命令，或在“设置”中更改来源",
           "reviewSetupScript": "查看设置脚本",
           "7275f674cc": "已检测的设置",
           "detectedFromSource": "从 <file>{{source}}</file> 已检测",
@@ -7223,12 +7223,12 @@
           "copyLinkFailure": "复制链接失败",
           "issueLinkLabel": "议题链接",
           "cliHeader": "Mio CLI",
-          "cliCreatedFromAgent": "由代理通过 `orca worktree create` 创建",
-          "cliCreatedFromShell": "通过 `orca worktree create` 创建",
+          "cliCreatedFromAgent": "由代理通过 `mio worktree create` 创建",
+          "cliCreatedFromShell": "通过 `mio worktree create` 创建",
           "cliStartupAgent": "以 {{value0}} 启动",
           "cliCreated": "由 Mio CLI 创建",
           "linkedJira": "已关联 Jira {{value0}}",
-          "openInOrcaBrowser": "在 Mio 浏览器中打开"
+          "openInMioBrowser": "在 Mio 浏览器中打开"
         },
         "WorktreeCardMetadataStatusBadges": {
           "fe188062a1": "状态：开放",
@@ -7822,10 +7822,10 @@
           "port": "端口",
           "identityFile": "身份文件",
           "identityFilePlaceholder": "~/.ssh/id_ed25519(可选)",
-          "nameInOrca": "在 Mio 中的名称",
+          "nameInMio": "在 Mio 中的名称",
           "serverNamePlaceholder": "开发机",
           "accessLink": "访问链接",
-          "pairingCodePlaceholder": "orca://pair?code=...",
+          "pairingCodePlaceholder": "mio://pair?code=...",
           "sshImportAlreadySynced": "~/.ssh/config 已同步",
           "sshImportFailed": "导入 SSH 配置失败",
           "advanced": "高级",
@@ -7848,7 +7848,7 @@
           "sshConfigPickerEmptyHint": "在那里添加 Host 条目，或返回手动填写",
           "sshConfigPickerNoMatchHint": "试试其他筛选，或返回手动输入",
           "sshConfigPickerMoreResults": "仅显示前 {{value0}} 个匹配项，缩小筛选范围以查看更多",
-          "sshConfigPickerInOrca": "已在 Mio 中",
+          "sshConfigPickerInMio": "已在 Mio 中",
           "sshConfigPickerPreviouslyRemoved": "已从 Mio 移除",
           "sshConfigPickerBack": "返回",
           "fillFromSshConfig": "从 ~/.ssh/config 填充…",
@@ -8034,7 +8034,7 @@
           "showError": "无法显示检测到的工作树。请重试"
         },
         "repoHeaderProjectActions": {
-          "hideNonOrcaWorktrees": "隐藏非 Mio 工作树",
+          "hideNonMioWorktrees": "隐藏非 Mio 工作树",
           "showHiddenWorktrees": "显示隐藏的工作树"
         },
         "useWorktreeCardLinkedDetails": {
@@ -8370,7 +8370,7 @@
           "retrySetup": "重试",
           "installing": "正在安装...",
           "hostUnavailable": "Mio 暂时无法在此工作区所在的机器上安装技能",
-          "replaceWithOrcaCopy": "替换为 Mio 版本",
+          "replaceWithMioCopy": "替换为 Mio 版本",
           "copyCommandAria": "复制命令",
           "ed197f59a2": "复制命令",
           "failedToCopyCommand": "复制命令失败",
@@ -9144,14 +9144,13 @@
           "5f539ff331": "配对设备"
         },
         "MobileSettingsPane": {
-          "b5a2ed83ff": "Apple Store",
+          "b5a2ed83ff": "Mio 发布页",
           "e7a3ae8c4e": "移动端",
           "174f4a3c6d": "用手机控制终端和代理",
           "682293cadf": "在左侧边栏顶部显示 Mio 手机端按钮",
           "d4f2b65f30": "在边栏中显示 Mio 手机端 快捷入口",
-          "installIntro": "从上游渠道安装 Orca Mobile，下载方式为",
+          "installIntro": "请前往",
           "installOutro": " 安装 Mio Mobile，然后在下方配对",
-          "androidApkLabel": "Android APK",
           "49089c92b3": "显示 Mio 手机端按钮"
         },
         "NotificationsPane": {
@@ -9188,7 +9187,7 @@
           "05f5c5ab50": "智能体需要输入"
         },
         "OpenAiTranscriptionKeyDialog": {
-          "d246b2bdb3": "本地运行时密钥使用 Electron 加密存储(如果可用)存储在 ~/.orca 中",
+          "d246b2bdb3": "本地运行时密钥使用 Electron 加密存储(如果可用)存储在 ~/.mio 中",
           "c3380e4ca5": "sk-...",
           "2f797018f0": "API 密钥已配置",
           "07ed3e512e": "仅当选择 OpenAI 语音模型时，音频才会发送到 OpenAI",
@@ -9325,10 +9324,10 @@
         },
         "RepositoryHooksSection": {
           "af49e2a19e": "该文件存在，但 Mio 找不到有效的\"scripts\"或\"issueCommand\"定义",
-          "39da2ae12f": "orca.yaml",
-          "bbbd6e0bc4": "命令源 & orca.yaml",
+          "39da2ae12f": "mio.yaml",
+          "bbbd6e0bc4": "命令源 & mio.yaml",
           "c9bc1bfd8f": "高级",
-          "610d90fdbd": "命令源和 orca.yaml 详细信息",
+          "610d90fdbd": "命令源和 mio.yaml 详细信息",
           "4084720f47": "完成 {{artifact_url}}",
           "2cc27dc12b": "关联议题命令的可选每用户覆盖",
           "b91a0f297d": "在归档工作树之前运行的本地和共享脚本",
@@ -9336,7 +9335,7 @@
           "793dcee97d": "何时执行",
           "63e1783173": "当安装脚本可用时选择默认行为",
           "30d555acd2": "创建新工作树后运行的本地和共享脚本",
-          "8567127a40": "创建或归档工作树时运行的脚本，本地脚本存储在本机上，`orca.yaml` 脚本与你的团队共享",
+          "8567127a40": "创建或归档工作树时运行的脚本，本地脚本存储在本机上，`mio.yaml` 脚本与你的团队共享",
           "5d940bde5c": "添加本地脚本",
           "8c2893fae0": "作为单个 shell 脚本运行，保存在本机上",
           "40a446ae16": "- 只为你，在这台机器上",
@@ -9348,7 +9347,7 @@
           "5426ecbdcb": "本地脚本将不会运行",
           "95a0411b3e": "模板",
           "175daba180": "例子",
-          "623e0c9f31": "无法解析 `orca.yaml`",
+          "623e0c9f31": "无法解析 `mio.yaml`",
           "07ba35bc68": "检查 `scripts:` 下的缩进，钩子键应使用两个空格，命令行应使用四个空格",
           "787ca433ef": "仅定义支持的键：`scripts`、`setup`、`archive` 和 `issueCommand`",
           "ecc73d9125": "将你的文件与下面可用的模板进行比较，并在需要时复制该结构",
@@ -9359,15 +9358,15 @@
           "0fa21e19ec": "工作区的名称，通常基于分支名称",
           "54c73d88d0": "正在创建的工作树的路径，安装命令从此目录运行",
           "30952c4aa4": "主工作树的路径，可用于将 .env 等共享文件复制到工作树中",
-          "9b821fa19d": "# e.g. echo \"Cleaning up $ORCA_WORKSPACE_NAME\"",
+          "9b821fa19d": "# e.g. echo \"Cleaning up $MIO_WORKSPACE_NAME\"",
           "6f90ebe3fd": "在归档或删除工作树之前运行",
-          "a3fc966677": "# e.g. pnpm install cp \"$ORCA_ROOT_PATH/.env\" \"$ORCA_WORKTREE_PATH/.env\"",
+          "a3fc966677": "# e.g. pnpm install cp \"$MIO_ROOT_PATH/.env\" \"$MIO_WORKTREE_PATH/.env\"",
           "f0710e1c83": "在新工作树创建后运行，可用于安装依赖、复制 env 文件、执行迁移",
-          "8561b0665f": "首先是 orca.yaml，然后是本地命令",
-          "0e8b2a520d": "忽略 orca.yaml，仅运行本地命令",
+          "8561b0665f": "首先是 mio.yaml，然后是本地命令",
+          "0e8b2a520d": "忽略 mio.yaml，仅运行本地命令",
           "83dc78202a": "仅限本地",
           "29397e8bbc": "仅运行已提交的仓库命令，忽略本地命令",
-          "d88b6ff88f": "仅 Orca.yaml",
+          "d88b6ff88f": "仅 Mio.yaml",
           "99e3264a49": "仅在选择时运行安装程序",
           "15debc1fd9": "默认跳过",
           "022ba10cf2": "自动运行安装程序",
@@ -9379,17 +9378,17 @@
           "d2b3016c20": "共享",
           "4611b78617": "命令源",
           "c5a55a2d2e": "高级",
-          "0ce113fd7b": "保存本地脚本，但脚本源仅设置为 orca.yaml",
-          "7f78e5eea6": "保存本地脚本，Mio 仍在检查 orca.yaml，然后才能建议使用哪个脚本源",
+          "0ce113fd7b": "保存本地脚本，但脚本源仅设置为 mio.yaml",
+          "7f78e5eea6": "保存本地脚本，Mio 仍在检查 mio.yaml，然后才能建议使用哪个脚本源",
           "2b6356e744": "已保存",
           "81057d5f71": "保存中...",
           "da37d6f10e": "复制",
           "3149964b66": "已复制",
           "waitForSetupBeforeAgent": "等待设置完成后再启动代理",
           "issueCommandDescription": "可选覆盖，使用 <artifactUrl>{{artifact_url}}</artifactUrl> 表示关联议题或 PR 的 URL",
-          "issueCommandSharedDefault": "留空则使用 <yaml>orca.yaml</yaml> 中的仓库默认值",
-          "issueCommandOptionalDefault": "留空则使用 <yaml>orca.yaml</yaml> 中的仓库默认值（如果有）",
-          "commandSourceDescription": "当 <yaml>orca.yaml</yaml> 和本地命令同时存在时，选择要运行哪些命令",
+          "issueCommandSharedDefault": "留空则使用 <yaml>mio.yaml</yaml> 中的仓库默认值",
+          "issueCommandOptionalDefault": "留空则使用 <yaml>mio.yaml</yaml> 中的仓库默认值（如果有）",
+          "commandSourceDescription": "当 <yaml>mio.yaml</yaml> 和本地命令同时存在时，选择要运行哪些命令",
           "issueCommandWslStopped": "WSL 发行版 {{distro}} 已停止。请在其中打开终端以查看或编辑此命令",
           "bfdb1266ce": "归档脚本",
           "1c17e751c4": "何时运行安装程序",
@@ -9397,8 +9396,8 @@
           "88c6d1e54a": "命令源",
           "01bdba296f": "工作树挂钩",
           "1ecf0b115a": "设置脚本",
-          "yamlDetected": "已已检测 <yaml>orca.yaml</yaml>",
-          "yamlNotDetected": "未检测到 <yaml>orca.yaml</yaml>",
+          "yamlDetected": "已已检测 <yaml>mio.yaml</yaml>",
+          "yamlNotDetected": "未检测到 <yaml>mio.yaml</yaml>",
           "yamlNotDetectedDescription": "添加一个即可与团队共享脚本",
           "copyTemplate": "复制模板"
         },
@@ -9798,7 +9797,7 @@
           "25b0004fbf": "终端活跃",
           "781cb74d22": "从终端窗口运行",
           "cb02e00202": "终端",
-          "d8c988dab4": "~/.orca/keybindings.json",
+          "d8c988dab4": "~/.mio/keybindings.json",
           "shortcutUnavailable": "此快捷键已不再可用",
           "9a3a3ca03d": "键盘快捷键"
         },
@@ -9898,7 +9897,7 @@
           "removing": "正在移除…",
           "testing": "正在测试…",
           "select": "选择 {{label}}",
-          "orcaServer": "Mio 服务器",
+          "mioServer": "Mio 服务器",
           "moreActions": "{{label}} 的更多操作",
           "testConnection": "测试连接",
           "edit": "编辑…",
@@ -9945,7 +9944,7 @@
           "reconnectOnLaunch": "启动时重新连接",
           "reconnectOnLaunchHelp": "关闭后，Mio 启动时会让此主机及通过它访问的 Mio 服务器保持断开，直到你手动连接",
           "allowRemoteCliControl": "允许此主机控制其工作区中的 Mio 浏览器标签页",
-          "allowRemoteCliControlHelp": "新主机默认开启。此主机上的智能体和 orca 命令可以打开、读取和使用此桌面上的 Mio 浏览器标签页，但仅限此主机的工作区，且仅在主机连接期间。它控制的标签页会显示其名称。此主机上由旧版 Mio 启动的终端也需要开启此项才能运行 orca 编排命令。它无法读取你的文件、剪贴板或 Cookie",
+          "allowRemoteCliControlHelp": "新主机默认开启。此主机上的智能体和 mio 命令可以打开、读取和使用此桌面上的 Mio 浏览器标签页，但仅限此主机的工作区，且仅在主机连接期间。它控制的标签页会显示其名称。此主机上由旧版 Mio 启动的终端也需要开启此项才能运行 mio 编排命令。它无法读取你的文件、剪贴板或 Cookie",
           "addHost": "添加主机",
           "bc9854a353": "我的服务器",
           "8349b7b4fa": "身份文件",
@@ -10285,7 +10284,7 @@
           "d8216eb22e": "这会删除 WSL shell 命令，Mio 本身仍安装在 Windows 上",
           "e49688f67f": "在 WSL 中注册 `{{value0}}`？",
           "61ac55278e": "从 WSL 中删除“{{value0}}”？",
-          "7aa456a460": "在 WSL 内的 ~/.local/bin 中注册 `orca-ide`",
+          "7aa456a460": "在 WSL 内的 ~/.local/bin 中注册 `mio`",
           "0307677bb9": "正在检查 WSL CLI 注册..."
         },
         "accounts": {
@@ -10466,7 +10465,7 @@
             "651f35b2c6": "切换器",
             "e5bc35d59e": "窗户",
             "d18b54ca90": "码头",
-            "1f2880a9d5": "orca",
+            "1f2880a9d5": "mio",
             "2cfb3420c0": "应用程序图标",
             "e80c2af428": "选择 Dock 和窗口切换器中显示的应用程序图标",
             "839fb1e3ed": "工具箱",
@@ -10793,7 +10792,7 @@
               "2fb24d17db": "从 Chrome、Edge 或其他浏览器导入 cookie，以便代理可以重复使用你的登录信息",
               "cee44fb442": "自动化",
               "a57c2172dc": "代理浏览器",
-              "f5b8fdddf5": "orca-cli",
+              "f5b8fdddf5": "mio-cli",
               "e5a784bc54": "安装",
               "9d97446873": "代理",
               "a2d489263e": "技能",
@@ -11495,7 +11494,7 @@
             "94e04427f6": "环境",
             "664f1a8984": "持续集成",
             "5854a5c752": "ci",
-            "69637f4dc4": "orca_telemetry_disabled",
+            "69637f4dc4": "mio_telemetry_disabled",
             "058550f6bc": "不跟踪",
             "83a6cd79b3": "不跟踪",
             "f7a2d9f137": "禁用遥测传输的环境变量",
@@ -11544,13 +11543,13 @@
         },
         "repository": {
           "search": {
-            "bc7e504b8e": ".orca/issue-command",
-            "603c68b68c": "orca.yaml",
+            "bc7e504b8e": ".mio/issue-command",
+            "603c68b68c": "mio.yaml",
             "9dc60d7f6d": "GitHub",
             "ec70364df2": "工作流程",
             "66b584bd6c": "议题命令",
             "2011a6a4f2": "GitHub 议题命令",
-            "d42d1e49c0": "通过 orca.yaml 和可选本地覆盖配置的基于文件的关联议题命令",
+            "d42d1e49c0": "通过 mio.yaml 和可选本地覆盖配置的基于文件的关联议题命令",
             "c5e8bdbcbb": "默认跳过",
             "a69c5cbe90": "默认运行",
             "80c490b012": "问",
@@ -11563,10 +11562,10 @@
             "0432d2fb7c": "当地的",
             "ed269fad69": "命令源",
             "19f58d6d89": "高级",
-            "d141897c90": "命令源和 orca.yaml 详细信息",
+            "d141897c90": "命令源和 mio.yaml 详细信息",
             "cc11699c3d": "高级",
             "bf460fded8": "yaml",
-            "9cad92fe77": "Orca.yaml 挂钩",
+            "9cad92fe77": "Mio.yaml 挂钩",
             "6b80f7d3c8": "本地设置脚本",
             "a1a4c51d58": "归档命令",
             "fbfd2386e8": "归档脚本",
@@ -12307,9 +12306,9 @@
                   "1a9475dace": "了解更多",
                   "19fb419c12": "Gitea 凭据已配置但无法通过身份验证，请检查 token、API 基础 URL 和仓库权限，如果环境变量已更改，请重启 Mio",
                   "60708f23da": "仅在 Mio 无法从 Git 远程地址推导出 API URL 时才需要设置",
-                  "709057ad91": "ORCA_GITEA_API_BASE_URL",
+                  "709057ad91": "MIO_GITEA_API_BASE_URL",
                   "6da9dfa5de": "用于私有仓库",
-                  "6d5c2a3005": "ORCA_GITEA_TOKEN",
+                  "6d5c2a3005": "MIO_GITEA_TOKEN",
                   "fcbe0469fd": "公开仓库会根据 Git 远程地址自动检测，请设置",
                   "0613928cb3": "此运行时暂不支持 Gitea 状态",
                   "05863d2599": "通过 Gitea REST API 获取拉取请求和提交状态",
@@ -12317,11 +12316,11 @@
                   "0b5242f8a2": "{{value0}} · 拉取请求和提交状态",
                   "40f678df73": "Azure DevOps 凭据已配置但无法通过身份验证，请检查 token、API 基础 URL 和仓库权限，如果环境变量已更改，请重启 Mio",
                   "7bd345e3f6": "仅在 Mio 无法从 Git 远程地址推导出 API 基础 URL 时才需要设置",
-                  "186a6689df": "ORCA_AZURE_DEVOPS_API_BASE_URL",
+                  "186a6689df": "MIO_AZURE_DEVOPS_API_BASE_URL",
                   "b8a10b07c1": "，并设置",
-                  "fbfd237f5e": "ORCA_AZURE_DEVOPS_ACCESS_TOKEN",
+                  "fbfd237f5e": "MIO_AZURE_DEVOPS_ACCESS_TOKEN",
                   "087feb92f1": "，或设置",
-                  "48842720d2": "ORCA_AZURE_DEVOPS_TOKEN",
+                  "48842720d2": "MIO_AZURE_DEVOPS_TOKEN",
                   "7bbc9c64f0": "设置",
                   "f3f47dc7de": "此运行时暂不支持 Azure DevOps 状态",
                   "0eb50d5593": "通过 Azure DevOps REST API 令牌获取拉取请求和构建状态",
@@ -12358,7 +12357,7 @@
           "3c4d5e6f7a": "覆盖客户端默认值",
           "4d5e6f7a8b": "继承客户端默认值",
           "5e6f7a8b9c": "重置",
-          "6f7a8b9cad": "使用相对路径(例如 .orca/worktrees)可让每个项目使用各自的位置，使用绝对路径则所有项目共用一个文件夹"
+          "6f7a8b9cad": "使用相对路径(例如 .mio/worktrees)可让每个项目使用各自的位置，使用绝对路径则所有项目共用一个文件夹"
         },
         "ProviderHostScopeControl": {
           "scope_label": "{{value0}}：{{value1}}",
@@ -12447,8 +12446,8 @@
         },
         "PrivacyDiagnosticsRows": {
           "5a7cbe069a": "已设置 DO_NOT_TRACK=1，创建和发送诊断文件已停用",
-          "63d03261d1": "已设置 ORCA_TELEMETRY_DISABLED=1，创建和发送诊断文件已停用",
-          "d37e92a06b": "已设置 ORCA_DIAGNOSTICS_DISABLED=1，应用诊断已关闭",
+          "63d03261d1": "已设置 MIO_TELEMETRY_DISABLED=1，创建和发送诊断文件已停用",
+          "d37e92a06b": "已设置 MIO_DIAGNOSTICS_DISABLED=1，应用诊断已关闭",
           "5ebb31e1fb": "正在 CI 中运行，诊断已关闭",
           "e27c8d45bf": "诊断已被环境变量停用"
         },
@@ -12542,13 +12541,13 @@
           "notificationPlayground": "通知测试面板",
           "notificationPlaygroundDescription": "用于检查提示布局、恢复操作和长文案换行的开发触发器",
           "devOnly": "仅开发",
-          "orcaCloud": "Orca Cloud",
-          "orcaCloudDescription": "开发环境云登录预览(生产隐藏)，配置 ORCA_CLOUD_API_URL 与 ORCA_CLOUD_CLIENT_ID 后可出现在账户切换器",
-          "orcaCloudStatus": "状态",
-          "orcaCloudSignOut": "退出登录",
-          "orcaCloudConnect": "连接配置文件",
-          "orcaCloudRefresh": "刷新状态",
-          "orcaCloudNotConfigured": "设置 ORCA_CLOUD_API_URL 和 ORCA_CLOUD_CLIENT_ID 以在此开发版本中预览 Orca Cloud 登录",
+          "mioCloud": "Mio Cloud",
+          "mioCloudDescription": "开发环境云登录预览(生产隐藏)，配置 MIO_CLOUD_API_URL 与 MIO_CLOUD_CLIENT_ID 后可出现在账户切换器",
+          "mioCloudStatus": "状态",
+          "mioCloudSignOut": "退出登录",
+          "mioCloudConnect": "连接配置文件",
+          "mioCloudRefresh": "刷新状态",
+          "mioCloudNotConfigured": "设置 MIO_CLOUD_API_URL 和 MIO_CLOUD_CLIENT_ID 以在此开发版本中预览 Mio Cloud 登录",
           "deleteAnywayClicked": "已点击“仍然删除”"
         },
         "EphemeralVmRecipeRow": {
@@ -12608,13 +12607,13 @@
           "copy": "复制",
           "copied": "已复制",
           "recipes": "环境模板",
-          "recipesHelp": "orca.yaml 和已启用插件中的配方会显示在这里，可用于启动工作区",
+          "recipesHelp": "mio.yaml 和已启用插件中的配方会显示在这里，可用于启动工作区",
           "checking": "正在检查环境模板...",
           "none": "还没有找到环境模板",
           "cloudVmSkillTitle": "云虚拟机设置技能",
           "cloudVmRefresh": "刷新云虚拟机环境模板",
           "setUpWithAgent": "用智能体设置",
-          "setUpWithAgentHint": "在 {{repo}} 中启动你的默认智能体，它会编辑 orca.yaml，反复运行 doctor 检查直到通过，然后创建 PR",
+          "setUpWithAgentHint": "在 {{repo}} 中启动你的默认智能体，它会编辑 mio.yaml，反复运行 doctor 检查直到通过，然后创建 PR",
           "setUpWithAgentNoRepo": "请先添加项目"
         },
         "ephemeralVmsExperimentalSetting": {
@@ -12658,7 +12657,7 @@
                 "tickets": "工单",
                 "issues": "议题",
                 "skill": "技能",
-                "orcaLinear": "Mio-线性"
+                "mioLinear": "Mio-线性"
               }
             }
           }
@@ -12699,9 +12698,9 @@
           "signIn": "登录以使用 Relay",
           "localDescription": "手机必须连接此 Wi‑Fi 或通过 Tailscale，无需账号",
           "pathGroup": "手机访问此电脑的方式",
-          "anywhereTitle": "Orca Relay",
+          "anywhereTitle": "Mio Relay",
           "anywhereDescription": "手机可通过蜂窝网络或任意 Wi‑Fi 连接，仅 Relay 需要登录",
-          "relayUnavailable": "此版本不支持 Orca Relay，请使用局域网",
+          "relayUnavailable": "此版本不支持 Mio Relay，请使用局域网",
           "signInAgain": "重新登录",
           "localTitle": "局域网",
           "retrying": "正在重试",
@@ -12735,7 +12734,7 @@
         },
         "LinearAgentSkillPane": {
           "title": "Linear",
-          "description": "在 Mio 中浏览 Linear 议题、启动工作区，并用 /orca-linear 更新议题",
+          "description": "在 Mio 中浏览 Linear 议题、启动工作区，并用 /mio-linear 更新议题",
           "skillTitle": "Linear 技能",
           "howToUse": "提示词示例",
           "howToUseDescription": "点击卡片即可复制提示词，安装技能后，请在关联 Linear 的工作区中使用",
@@ -12743,7 +12742,7 @@
           "manageConnectionLink": "集成"
         },
         "MobileRelayBetaNotice": {
-          "notice": "Orca Relay 目前处于测试阶段"
+          "notice": "Mio Relay 目前处于测试阶段"
         },
         "EditorFontFamilySetting": {
           "description": "文件编辑器和差异视图使用的字体，留空则跟随终端字体",
@@ -12795,9 +12794,9 @@
           "failed": "更新失败",
           "legacyHelp": "此服务器无法远程更新，请在服务器主机上更新 Mio",
           "managedOverSshHelp": "此桌面通过 SSH 更新此服务器。请在远程 Mio 服务器中该服务器所在行使用“更新”",
-          "nodeServerHelp": "远程更新已关闭：此服务器运行 Mio 时没有内置更新程序，Mio 的 Node 服务器（orcad）就是这样。请在服务器上安装较新的 Mio 版本，然后重启 orca serve。",
+          "nodeServerHelp": "远程更新已关闭：此服务器运行 Mio 时没有内置更新程序，Mio 的 Node 服务器（miod）就是这样。请在服务器上安装较新的 Mio 版本，然后重启 mio serve。",
           "updaterNotStartedHelp": "远程更新已关闭：此服务器上的 Mio 尚未启动更新程序。请在服务器上重启 Mio 后再检查一次，或直接在服务器上更新。",
-          "headlessServeHelp": "远程更新已关闭：此服务器运行 orca serve 时没有更新监督程序，因此无法自行以新版本重启。请在服务器上更新 Mio，然后重启其服务。",
+          "headlessServeHelp": "远程更新已关闭：此服务器运行 mio serve 时没有更新监督程序，因此无法自行以新版本重启。请在服务器上更新 Mio，然后重启其服务。",
           "systemPackageHelp": "远程更新已关闭：此服务器上的 Mio 是通过系统软件包或其他安装程序安装的，必须由它来更新。请按安装时的方式更新，例如 .deb 或 .rpm 使用 apt 或 dnf。",
           "devBuildHelp": "远程更新已关闭：此服务器运行的是开发版本。请从其源码目录更新。"
         },
@@ -12807,9 +12806,9 @@
         },
         "BrowserLinkRoutingModifierSetting": {
           "titleSystem": "按住 Shift 在系统浏览器中打开",
-          "titleOrca": "按住 Shift 在 Mio 中打开",
+          "titleMio": "按住 Shift 在 Mio 中打开",
           "descriptionSystem": "链接在 Mio 中打开，因此 {{chord}}+点击会将其发送到系统浏览器",
-          "descriptionOrca": "链接在系统浏览器中打开，启用后，{{chord}}+点击会改在 Mio 内置浏览器中打开"
+          "descriptionMio": "链接在系统浏览器中打开，启用后，{{chord}}+点击会改在 Mio 内置浏览器中打开"
         },
         "BrowserLinkRoutingBackgroundSetting": {
           "title": "在后台打开链接",
@@ -12876,9 +12875,9 @@
           "gitTab": "Git URL",
           "localLabel": "插件文件夹路径",
           "localPlaceholder": "插件文件夹路径",
-          "localHelp": "包含 orca-plugin.json 的文件夹",
+          "localHelp": "包含 mio-plugin.json 的文件夹",
           "gitLabel": "仓库 URL",
-          "gitPlaceholder": "https://github.com/acme/orca-notes",
+          "gitPlaceholder": "https://github.com/acme/mio-notes",
           "gitHelp": "粘贴仓库、发行版或标签链接。未指定 #tag 或 #commit 时，Mio 使用最新的版本标签",
           "cancel": "取消",
           "installing": "正在安装…",
@@ -12928,7 +12927,7 @@
           "title": "目录来源",
           "description": "列出插件的 Git 仓库",
           "urlLabel": "Git URL",
-          "urlDescription": "HTTPS 或 SSH，需包含 orca-catalog.json",
+          "urlDescription": "HTTPS 或 SSH，需包含 mio-catalog.json",
           "urlPlaceholder": "https://git.example.com/team/plugins.git",
           "refLabel": "Git 引用",
           "refDescription": "分支、标签或提交",
@@ -13057,19 +13056,19 @@
           "switchBack": "切换回去"
         },
         "pluginError": {
-          "installManifestMissing": "未找到可读的 orca-plugin.json，请选择插件的根文件夹",
-          "installManifestInvalid": "orca-plugin.json 无效，请要求插件作者修复清单",
+          "installManifestMissing": "未找到可读的 mio-plugin.json，请选择插件的根文件夹",
+          "installManifestInvalid": "mio-plugin.json 无效，请要求插件作者修复清单",
           "incompatible": "此插件需要不同版本的 Mio",
           "installUnsafePath": "插件包含不安全的文件路径或符号链接，未安装",
           "installLimit": "插件超过 Mio 的安装大小或文件数量限制",
           "installGit": "无法获取此 Git 版本。请检查 URL、#ref 和访问权限",
-          "invalidManifestMissing": "插件根目录缺少 orca-plugin.json，请添加它，然后刷新插件",
-          "invalidManifest": "orca-plugin.json 无效，请修复它，然后刷新插件",
+          "invalidManifestMissing": "插件根目录缺少 mio-plugin.json，请添加它，然后刷新插件",
+          "invalidManifest": "mio-plugin.json 无效，请修复它，然后刷新插件",
           "installedManifestUnloadable": "此版本无法在当前 Mio 中加载。请更新或重新安装",
           "invalidArtifact": "工作进程或面板文件缺失或不安全。修复后请刷新",
           "consentChanged": "你审查期间此插件发生了变化。请重新审查",
           "installGitMoved": "Mio 检查后仓库发生了变化。请重试",
-          "installReservedIdentity": "此插件使用了为 Orca 官方插件保留的名称，而官方插件只能从 Orca 的目录安装；如果这是你自己的副本或复刻版本，请修改 orca-plugin.json 中的“id”，使其不以“orca-”开头，并将“publisher”设为你自己的名字"
+          "installReservedIdentity": "此插件使用了为 Mio 官方插件保留的名称，而官方插件只能从 Mio 的目录安装；如果这是你自己的副本或复刻版本，请修改 mio-plugin.json 中的“id”，使其不以“mio-”开头，并将“publisher”设为你自己的名字"
         },
         "plugins": {
           "search": {
@@ -13088,7 +13087,7 @@
           "manageKeys": "管理密钥",
           "addAccess": "添加访问权限",
           "setupSkillTitle": "2. 安装代理技能",
-          "setupSkillBody": "让代理使用 /orca-linear 读取、更新、分类议题并附加拉取或合并请求",
+          "setupSkillBody": "让代理使用 /mio-linear 读取、更新、分类议题并附加拉取或合并请求",
           "setupVisibleTitle": "3. 在任务中显示 Linear",
           "setupVisibleBody": "在任务来源选择器和侧边栏快捷键中保留 Linear",
           "setupTitle": "设置清单",
@@ -13099,8 +13098,8 @@
           "notesIntro": "连接 Linear 并安装技能后的一些快速提示",
           "noteLinkedTitle": "从 Linear 议题开始",
           "noteLinkedBody": "从任务创建的工作区会将议题保留为关联上下文，因此议题操作最顺畅",
-          "noteSlashTitle": "提及 /orca-linear",
-          "noteSlashBody": "在聊天中使用 /orca-linear(或用自然语言提出请求)，代理会在该轮加载此技能",
+          "noteSlashTitle": "提及 /mio-linear",
+          "noteSlashBody": "在聊天中使用 /mio-linear(或用自然语言提出请求)，代理会在该轮加载此技能",
           "noteKeysTitle": "密钥按运行环境保存",
           "noteKeysBody": "API 密钥和工作区存储在当前运行环境中",
           "noteVisibilityTitle": "隐藏不等于断开连接",
@@ -13117,7 +13116,7 @@
           "connectedHint": "工作区和密钥存储在当前运行环境中，你可以随时添加更多访问权限",
           "recheck": "重新检查连接",
           "skillTitle": "安装 Linear 代理技能",
-          "skillDescription": "让代理使用 /orca-linear 读取议题、发布更新、更改状态并附加拉取或合并请求",
+          "skillDescription": "让代理使用 /mio-linear 读取议题、发布更新、更改状态并附加拉取或合并请求",
           "skillBlocked": "请先连接 Linear，然后为代理安装技能",
           "skillPanelTitle": "Linear 技能",
           "showDescription": "在任务来源选择器和侧边栏快捷键中显示 Linear"
@@ -13148,7 +13147,7 @@
         "RuntimeHostAccessForm": {
           "namePlaceholder": "Linux 工作站",
           "accessLink": "访问链接",
-          "accessLinkPlaceholder": "orca://pair?code=...",
+          "accessLinkPlaceholder": "mio://pair?code=...",
           "accessLinkHelp": "Mio 会在连接前显示目标，凭据保持隐藏",
           "destination": "链接目标",
           "loopbackTitle": "此链接指向此设备",
@@ -13294,11 +13293,11 @@
           "09f41ce46c": "显示工件按钮",
           "7b2b114099": "打开工件"
         },
-        "orcaAccount": {
+        "mioAccount": {
           "connected": "已连接",
           "reconnectRequired": "会话已过期，请重新登录以使用云功能",
           "unavailable": "此构建不支持 Mio 登录",
-          "signedOut": "登录以启用 Mio 云功能，包括产物和 Orca Relay",
+          "signedOut": "登录以启用 Mio 云功能，包括产物和 Mio Relay",
           "checking": "正在检查账户状态…",
           "account": "Mio 账户",
           "signOut": "退出登录",
@@ -13306,11 +13305,11 @@
           "signIn": "登录 Mio",
           "title": "Mio 账户",
           "description": "即时分享工作，并随时通过 Mio Mobile 访问桌面",
-          "searchDescription": "登录或退出产物和 Orca Relay 使用的账户",
+          "searchDescription": "登录或退出产物和 Mio Relay 使用的账户",
           "benefitsTitle": "账户已包含",
           "artifactsTitle": "产物分享",
           "artifactsDescription": "发布 HTML 和 Markdown 文件，然后在 Mio 中管理所有分享链接",
-          "relayTitle": "Orca Relay",
+          "relayTitle": "Mio Relay",
           "relayDescription": "通过蜂窝网络或任意 Wi-Fi 将 Mio Mobile 连接到此桌面",
           "skillsTitle": "技能分享",
           "skillsDescription": "通过非公开链接分享单个技能或整套技能，并在你使用的任何设备上安装",
@@ -13426,15 +13425,15 @@
               "authModeToken": "访问令牌",
               "authModeBasic": "电子邮件和 API 令牌",
               "disconnect": "断开 Bitbucket 连接",
-              "envManaged": "通过环境变量配置，取消设置 ORCA_BITBUCKET_* 变量以在 Mio 中管理此凭证",
+              "envManaged": "通过环境变量配置，取消设置 MIO_BITBUCKET_* 变量以在 Mio 中管理此凭证",
               "storedAuthFailed": "保存的 Bitbucket 凭据无法进行身份验证，编辑它，或检查令牌是否仍然具有拉取请求访问权限",
-              "storedCredential": "保存在本机上的 Mio 中，ORCA_BITBUCKET_* 环境变量在设置时优先",
-              "notConfigured": "将 Bitbucket Cloud 帐户与 Atlassian API 令牌或访问令牌连接，ORCA_BITBUCKET_* 环境变量也起作用并且优先",
+              "storedCredential": "保存在本机上的 Mio 中，MIO_BITBUCKET_* 环境变量在设置时优先",
+              "notConfigured": "将 Bitbucket Cloud 帐户与 Atlassian API 令牌或访问令牌连接，MIO_BITBUCKET_* 环境变量也起作用并且优先",
               "disconnectFailed": "无法删除保存的 Bitbucket 凭据",
               "statusLoadFailed": "无法检查是否保存了 Bitbucket 凭据",
               "replaceCredentials": "管理凭据",
               "credentialName": "你的 Bitbucket 凭证",
-              "storedCredentialRemote": "保存在所选服务器上的 Mio 中，该服务器上设置了 ORCA_BITBUCKET_* 环境变量时，环境变量优先",
+              "storedCredentialRemote": "保存在所选服务器上的 Mio 中，该服务器上设置了 MIO_BITBUCKET_* 环境变量时，环境变量优先",
               "account_scope_prefix": "账户范围",
               "scopeFollowsWorkspace": "在运行当前打开工作区的主机上检查。在这里保存的凭据会存储在该主机上"
             }
@@ -13583,9 +13582,9 @@
             "confirmForget": "在此桌面上忘记",
             "keepLinked": "保持关联",
             "forgetDescription": "在此处取消关联此服务器，而不联系其主机，如果主机恢复，服务器可能仍在那里运行",
-            "orcaVersion": "此主机上的 Mio：{{version}}",
-            "stopOrcaDescription": "停止 SSH 主机上的 Mio，并将其从此列表中移除",
-            "updateOrcaOnHost": "更新此主机上的 Mio",
+            "mioVersion": "此主机上的 Mio：{{version}}",
+            "stopMioDescription": "停止 SSH 主机上的 Mio，并将其从此列表中移除",
+            "updateMioOnHost": "更新此主机上的 Mio",
             "updateAnyway": "仍然更新",
             "notNow": "暂不",
             "forceUpdate": "此主机上有终端正在运行。更新期间它们会继续运行，Mio 服务器重启后其窗格会重新连接",
@@ -13664,8 +13663,8 @@
             "failed": "Mio 无法在服务器上完成此操作，请重试",
             "defaultServer": "未执行：此服务器是新项目的默认主机，停止前请在“新项目打开位置”中选择其他主机",
             "wslMoveRunning": "未完成：有项目正在移到此服务器上。移动完成后，Mio 会更新它",
-            "stopIncomplete": "未完成：Mio 无法确认当前服务器已退出，因此未开始更新，请先查看主机上 ~/.orca-remote 中服务器安装文件夹内的 orcad.log 再重试",
-            "rollbackStopIncomplete": "未完成：Mio 无法确认当前服务器已退出，因此未回滚，请先查看主机上 ~/.orca-remote 中服务器安装文件夹内的 orcad.log 再重试",
+            "stopIncomplete": "未完成：Mio 无法确认当前服务器已退出，因此未开始更新，请先查看主机上 ~/.mio-remote 中服务器安装文件夹内的 miod.log 再重试",
+            "rollbackStopIncomplete": "未完成：Mio 无法确认当前服务器已退出，因此未回滚，请先查看主机上 ~/.mio-remote 中服务器安装文件夹内的 miod.log 再重试",
             "recoveryRequired": "未完成：中断的更新或停止操作正占用此主机，如果 Mio 提供“恢复”或“取消停止”，请使用后重试",
             "snapshotSpace": "未完成：此主机没有足够空间存放 Mio 在更新前创建的副本，请释放主机空间后重试",
             "policyRefused": "未完成：Mio 不会在此主机上激活此构建版本，请检查主机后重新更新；如果上次运行它的是较新的 Mio 版本，请先更新 Mio",
@@ -13724,7 +13723,7 @@
           "refusedLeaveBehindUnnamed": "此主机的部分已保存内容无法移到其 Mio 服务器。“仍要迁移”会连接此主机，并将这些内容保留在这台电脑上",
           "windowsBuildUnsupported": "此主机运行的 Windows 版本低于 Windows 10 和 Windows Server 2016，无法运行 Mio 的服务器。请使用 Windows 版本较新的主机，或 Linux、macOS 主机",
           "windowsNoExtractor": "此 Windows 主机上既没有 tar.exe 也没有 PowerShell 的 Expand-Archive，Mio 无法在其中解包服务器。请先在主机上安装 Windows PowerShell 5.1，然后重新连接",
-          "runtimeNoexec": "此主机不允许从 ~/.orca-remote 运行程序，Mio 无法在那里启动服务器，这通常意味着主目录以 noexec 方式挂载，请联系主机管理员允许在该目录运行程序，然后重新连接",
+          "runtimeNoexec": "此主机不允许从 ~/.mio-remote 运行程序，Mio 无法在那里启动服务器，这通常意味着主目录以 noexec 方式挂载，请联系主机管理员允许在该目录运行程序，然后重新连接",
           "setupContactLost": "Mio 在设置服务器时与此主机失去联系，主机上的任何内容都未被停止，请重新连接以继续",
           "linkedProjects": "此主机的 Mio 服务器已有 {{paths}}，因此此桌面现在使用服务器的副本，此桌面在那里的标签页和 {{count}} 个自动化未被迁移，它在那里创建的工作树会显示为外部工作树",
           "olderTerminals": "由旧版本 Mio 启动的 {{count}} 个终端仍在此主机上运行，且不会自行停止，请在该版本的 Mio 中关闭它们，或在主机上结束它们，然后重新连接",
@@ -13868,7 +13867,7 @@
           "confirm": "恢复"
         },
         "SshTargetList": {
-          "addedInOrca": "在 Mio 中添加",
+          "addedInMio": "在 Mio 中添加",
           "fromConfig": "来自 ~/.ssh/config",
           "filteredCount": "{{count}} / {{total}}",
           "selectManualGroup": "选择所有在 Mio 中添加的主机",
@@ -14002,7 +14001,7 @@
           "attentionSharedNotCurrent": "需要处理 · 此文件夹使用的共享副本不是 Mio 的副本",
           "resultUpdateSkippedPlaces": "{{result}} · 已跳过 {{places}} 个位置的更新：{{reason}}",
           "resultUpdateSkippedAgent": "{{result}} · 已跳过 {{agent}} 中的更新：{{reason}}",
-          "attentionDiffersFromOrca": "需要处理 · 此副本与 Mio 的版本不同",
+          "attentionDiffersFromMio": "需要处理 · 此副本与 Mio 的版本不同",
           "replaceMovesCopyToBackup": "替换会将当前副本（包括所有额外文件）移动到备份",
           "replaceMovesCopyToFolder": "替换会将当前副本（包括所有额外文件）移动到 {{folder}}",
           "replaceMovesCopyToFolderOnHost": "替换会将当前副本（包括所有额外文件）移动到 {{host}} 上的 {{folder}}"
@@ -14106,8 +14105,8 @@
           "stoppedTitle": "因错误而停止",
           "stoppedBody": "它一直崩溃。重新启动以重试",
           "invalidTitle": "Mio 无法加载此插件",
-          "needsOrcaTitle": "需要 Mio {{value0}} 或更高版本",
-          "needsOrcaBody": "你的 Mio 版本为 {{value0}}",
+          "needsMioTitle": "需要 Mio {{value0}} 或更高版本",
+          "needsMioBody": "你的 Mio 版本为 {{value0}}",
           "back": "插件",
           "info": "信息",
           "version": "版本",
@@ -14159,7 +14158,7 @@
           "viewError": "查看错误",
           "copyId": "复制插件 ID",
           "checkUpdate": "检查更新",
-          "bundledWithOrca": "随 Mio 附带",
+          "bundledWithMio": "随 Mio 附带",
           "installName": "安装 {{value0}}",
           "copied": "已复制插件 ID",
           "copyFailed": "无法复制插件 ID",
@@ -14169,7 +14168,7 @@
           "updateAvailable": "有可用更新 {{value0}}",
           "updateLabel": "将 {{value0}} 更新到 {{value1}}",
           "update": "更新到 {{value0}}",
-          "needsOrca": "需要 Mio {{value0}}",
+          "needsMio": "需要 Mio {{value0}}",
           "rollbackTo": "回滚到 {{value0}}…",
           "copyContentHash": "复制内容哈希",
           "reviewUpdate": "审核更新",
@@ -14208,7 +14207,7 @@
           "close": "关闭",
           "retry": "重试",
           "updated": "已更新",
-          "needsOrca": "需要 Mio {{value0}} 或更高版本",
+          "needsMio": "需要 Mio {{value0}} 或更高版本",
           "current": "已安装",
           "allAccess": "查看全部访问权限",
           "newCommands": "命令",
@@ -16475,8 +16474,8 @@
         "mobile": {
           "platform": {
             "copy": {
-              "downloadApk": "下载 APK",
-              "openAppStore": "打开 App Store"
+              "downloadApk": "Mio 发布页",
+              "openAppStore": "Mio 发布页"
             }
           }
         },
@@ -16526,7 +16525,7 @@
           "title": "自定义网络地址",
           "description": "公布一个手机可访问的地址，例如 Tailscale 主机名、IP 地址或反向代理 URL",
           "label": "地址",
-          "placeholder": "home.example.com:8443 或 https://example.com/orca",
+          "placeholder": "home.example.com:8443 或 https://example.com/mio",
           "hint": "请输入 IPv4/IPv6 地址、主机名或完整的 HTTP(S)/WebSocket URL，端口可选",
           "cancel": "取消",
           "use": "使用地址",
@@ -16554,11 +16553,11 @@
           "blocked-title": "Windows 可能正在阻止 Mio Mobile",
           "blocked-description": "现有的入站阻止规则可能会覆盖配对例外，修复将移除此 Mio 应用的冲突 TCP 规则，然后在专用网络上允许端口 {{port}}",
           "repair": "修复防火墙访问权限",
-          "relay-note": "配对仍可通过 Orca Relay 进行 — 允许后只是额外获得更快的本地连接"
+          "relay-note": "配对仍可通过 Mio Relay 进行 — 允许后只是额外获得更快的本地连接"
         },
         "MobileRelayMintFailureNotice": {
-          "retryingTitle": "正在重试 Orca Relay…",
-          "unavailableTitle": "此桌面不可用 Orca Relay",
+          "retryingTitle": "正在重试 Mio Relay…",
+          "unavailableTitle": "此桌面不可用 Mio Relay",
           "title": "无法创建 Relay 配对码",
           "retryingBody": "正在创建新配对码，远程连接时可能需要一点时间",
           "unavailableBody": "使用 LAN 通过 Tailscale 或同一 Wi‑Fi 配对",
@@ -16568,9 +16567,9 @@
           "retry": "重试 Relay",
           "copyDiagnostics": "复制诊断信息",
           "reconnectTitle": "你的 Mio 账户会话已过期",
-          "reconnectBody": "请重新登录以使用 Orca Relay，或通过 Tailscale 或同一 Wi‑Fi 使用局域网配对",
-          "notEntitledTitle": "此 Mio 账户不包含 Orca Relay",
-          "rateLimitedBody": "Orca Relay 正忙，请等待一分钟再重试，或使用 LAN 通过 Tailscale 或同一 Wi‑Fi 配对"
+          "reconnectBody": "请重新登录以使用 Mio Relay，或通过 Tailscale 或同一 Wi‑Fi 使用局域网配对",
+          "notEntitledTitle": "此 Mio 账户不包含 Mio Relay",
+          "rateLimitedBody": "Mio Relay 正忙，请等待一分钟再重试，或使用 LAN 通过 Tailscale 或同一 Wi‑Fi 配对"
         },
         "relayClockSkewMessage": {
           "message": "你的电脑时钟偏差约 {{seconds}} 秒。请开启自动设置时间，然后重试"
@@ -16849,7 +16848,7 @@
                   "6d2b0a84e1": "此版本不可用",
                   "needsMacAccess": "需要 macOS 访问权限",
                   "notInstalled": "未安装",
-                  "requiresOrcaDesktop": "需要 Mio 桌面应用"
+                  "requiresMioDesktop": "需要 Mio 桌面应用"
                 }
               }
             }
@@ -17018,7 +17017,7 @@
             "4795ac2d4a": "尝试询问：",
             "53905bd076": "开发预览：打开技能设置终端",
             "1da82af45b": "Mio CLI 需要注意",
-            "ce13a742d0": "在 PATH 中注册了 `orca`",
+            "ce13a742d0": "在 PATH 中注册了 `mio`",
             "d1a86c7eb5": "打开“设置”以完成 CLI 设置",
             "cliInstallFailed": "无法安装 Mio CLI",
             "splitPrPrompt": "“将此 PR 拆分到两个<term>工作树</term>，并分别创建 PR”"
@@ -17135,7 +17134,7 @@
           },
           "MobileEmulatorAgentSetupGuideSteps": {
             "21f5687c07": "Mio CLI 技能",
-            "64fb057667": "教授代理此工作区的 orca 模拟器命令"
+            "64fb057667": "教授代理此工作区的 mio 模拟器命令"
           },
           "MobileEmulatorTabIntroCallout": {
             "1924982130": "关闭",
@@ -18541,7 +18540,7 @@
             "zoomIn": "放大",
             "resetZoom": "重置缩放",
             "appearance": "外观",
-            "appearanceMatchOrca": "与 Mio 一致",
+            "appearanceMatchMio": "与 Mio 一致",
             "appearanceLight": "浅色",
             "appearanceDark": "深色",
             "zoomPercent": "缩放 {{value0}}%"
@@ -18866,7 +18865,7 @@
           "deleteAutomationDescription": "删除 <name/> 及其运行历史。不会删除之前运行创建的工作区",
           "deleteExternalAutomationDescription": "从 <host/> 上的 <provider/> 中删除 <name/>",
           "runUsageSummaryTokens_other": "预估 {{cost}} · {{tokens}} token",
-          "setupSkippedChanged": "设置未运行：此次运行分支中的 orca.yaml 设置命令与保存此自动化时批准的命令不同，请重新保存此自动化以审查当前命令"
+          "setupSkippedChanged": "设置未运行：此次运行分支中的 mio.yaml 设置命令与保存此自动化时批准的命令不同，请重新保存此自动化以审查当前命令"
         },
         "CreateFromPicker": {
           "f061f49e3f": "搜索仓库分支...",
@@ -19468,14 +19467,14 @@
         "routing": {
           "preference": {
             "dialog": {
-              "orca": {
+              "mio": {
                 "button": "在 Mio 中打开"
               },
               "system": {
                 "button": "使用系统浏览器"
               },
               "keep": {
-                "orca": {
+                "mio": {
                   "button": "继续使用 Mio"
                 }
               }
@@ -19583,12 +19582,12 @@
           "copy": "复制"
         }
       },
-      "orca": {
+      "mio": {
         "profiles": {
           "signout": {
             "confirm": {
               "title": "退出 Mio？",
-              "description": "重新登录前，产物和 Orca Relay 将不可用，本地项目和工作树不会受到影响",
+              "description": "重新登录前，产物和 Mio Relay 将不可用，本地项目和工作树不会受到影响",
               "cancel": "取消",
               "action": "退出登录"
             }
@@ -19630,7 +19629,7 @@
           "drawHintDismiss": "知道了",
           "drawHintTry": "试一试",
           "errorAttach": "无法附加标注后的截图",
-          "errorCapture": "无法捕获页面进行绘制",
+          "errmiopture": "无法捕获页面进行绘制",
           "errorUnavailable": "此页面无法使用截图标注",
           "fontSize": "字号",
           "hint": "在页面上绘制，然后复制标注以粘贴到你的代理",
@@ -19965,12 +19964,12 @@
       "UnexpectedSignoutCard": {
         "9f2c1a4b7d": "你已退出登录",
         "3e8f5c2a91": "关闭",
-        "7b4d9e1f2a": "以 {{value0}} 重新登录以恢复产物分享、Orca Relay 和技能分享",
-        "5a1c8d3e6f": "重新登录以恢复产物分享、Orca Relay 和技能分享",
+        "7b4d9e1f2a": "以 {{value0}} 重新登录以恢复产物分享、Mio Relay 和技能分享",
+        "5a1c8d3e6f": "重新登录以恢复产物分享、Mio Relay 和技能分享",
         "1f6b2c9d4e": "重新登录后可用",
         "8d2e4f7a1b": "产物分享",
         "2c9a5b6e8d": "发布 HTML 和 Markdown 文件，并在 Mio 中管理所有分享链接",
-        "6e3f1a9c5b": "Orca Relay",
+        "6e3f1a9c5b": "Mio Relay",
         "4b7d2e8f1a": "通过蜂窝网络或任意 Wi-Fi 将 Mio Mobile 连接到此桌面",
         "9a4c6b2d7e": "技能分享",
         "3d8e5f1b9c": "通过非公开链接分享技能，并在你使用的任何计算机上安装",
@@ -20014,7 +20013,7 @@
         "c77189bc0c": "更新筛选器",
         "19af906d12": "保存筛选器"
       },
-      "OrcaSignInProgress": {
+      "MioSignInProgress": {
         "waiting": "正在等待在浏览器中登录",
         "copyLink": "复制登录链接",
         "copied": "已复制登录链接",
@@ -20456,10 +20455,10 @@
       },
       "reasoning": "推理",
       "contextMenu": {
-        "copyOrcaSessionId": "复制 Mio 会话 ID",
-        "orcaSessionIdCopied": "已复制 Mio 会话 ID",
-        "orcaSessionIdCopyFailed": "无法复制 Mio 会话 ID",
-        "orcaSessionIdTooltip": "Mio 为此聊天分配的 ID，独立于智能体 CLI 自身的会话 ID，智能体通过 Mio 用它来相互指代",
+        "copyMioSessionId": "复制 Mio 会话 ID",
+        "mioSessionIdCopied": "已复制 Mio 会话 ID",
+        "mioSessionIdCopyFailed": "无法复制 Mio 会话 ID",
+        "mioSessionIdTooltip": "Mio 为此聊天分配的 ID，独立于智能体 CLI 自身的会话 ID，智能体通过 Mio 用它来相互指代",
         "noSessionContext": "没有可用的聊天上下文"
       },
       "failureWords": {
@@ -20619,10 +20618,10 @@
         "historyUnusable": "无法加载此聊天",
         "historyUnavailable": "Mio 目前无法打开此聊天的历史记录",
         "savedInOtherFolder": "此对话保存在另一个文件夹中",
-        "savedByNewerOrca": "这些聊天由更新版本的 Mio 保存",
-        "updateOrcaToKeepUsing": "请更新 Mio 以继续使用这些聊天",
-        "chatSavedByNewerOrca": "此聊天由更新版本的 Mio 保存",
-        "updateOrcaToOpenChat": "请更新 Mio 以打开它",
+        "savedByNewerMio": "这些聊天由更新版本的 Mio 保存",
+        "updateMioToKeepUsing": "请更新 Mio 以继续使用这些聊天",
+        "chatSavedByNewerMio": "此聊天由更新版本的 Mio 保存",
+        "updateMioToOpenChat": "请更新 Mio 以打开它",
         "unsupported": "运行此聊天的计算机需要更新版本的 Mio，请在该计算机上更新 Mio 后重试",
         "notAvailable": "此聊天中无法使用此功能",
         "cannotRunHere": "Mio 无法在此处以聊天方式运行此代理",
@@ -20991,7 +20990,7 @@
         "questionStepLabel": "{{value0}}，第 {{value1}} 个，共 {{value2}} 个"
       },
       "approval": {
-        "needsNewerOrca": "此请求需要更新版本的 Mio",
+        "needsNewerMio": "此请求需要更新版本的 Mio",
         "title": "允许 {{value0}}？",
         "allow": "允许",
         "deny": "拒绝",
@@ -21098,12 +21097,12 @@
         "stoppedBeforeStart": "已手动停止",
         "dismiss": "关闭",
         "copyError": "复制错误",
-        "orcaStopUpdate": "此回复进行期间，{{machine}} 上的 Mio 为更新而重新启动",
-        "orcaStopQuit": "此回复进行期间，{{machine}} 上的 Mio 已关闭",
-        "orcaStopCrash": "此回复进行期间，{{machine}} 上的 Mio 意外停止",
-        "orcaStopRemote": "此回复进行期间，{{machine}} 上的 Mio 已停止",
-        "orcaStopCanContinue": "你可以在此对话中继续",
-        "orcaStopUnnamedServer": "远程服务器",
+        "mioStopUpdate": "此回复进行期间，{{machine}} 上的 Mio 为更新而重新启动",
+        "mioStopQuit": "此回复进行期间，{{machine}} 上的 Mio 已关闭",
+        "mioStopCrash": "此回复进行期间，{{machine}} 上的 Mio 意外停止",
+        "mioStopRemote": "此回复进行期间，{{machine}} 上的 Mio 已停止",
+        "mioStopCanContinue": "你可以在此对话中继续",
+        "mioStopUnnamedServer": "远程服务器",
         "restartContinued": "重启后 Mio 已让此智能体继续，你自己的提示词没有重新发送",
         "restartContinueRefused": "重启后 Mio 无法继续此聊天，请发送一条消息来继续",
         "restartContinueUnconfirmed": "重启后 Mio 已让此智能体继续，但无法确认它是否已继续，请先查看它的最新回复，再发送下一条消息",
@@ -21759,8 +21758,8 @@
           "disabled": "已禁用",
           "needsAuthAfterSend": "需要登录，发送一条消息即可在这里登录",
           "notStarted": "尚未启动",
-          "orcaRemoved": "已移除：下一条消息时重新启动",
-          "orcaChanged": "已更改：下一条消息时重新启动"
+          "mioRemoved": "已移除：下一条消息时重新启动",
+          "mioChanged": "已更改：下一条消息时重新启动"
         },
         "signIn": {
           "action": "登录",
@@ -22700,10 +22699,10 @@
         "copySessionIdSuccess": "已复制会话 ID",
         "copySessionIdError": "复制会话 ID 失败",
         "copySessionIdUnavailable": "没有可复制的会话 ID",
-        "copyOrcaSessionId": "复制 Mio 会话 ID",
-        "orcaSessionIdTooltip": "Mio 为此智能体分配的 ID，与智能体 CLI 自身的会话 ID 不同，智能体之间通过 Mio 用它来指代彼此",
-        "orcaSessionIdCopied": "已复制 Mio 会话 ID",
-        "orcaSessionIdCopyFailed": "复制 Mio 会话 ID 失败"
+        "copyMioSessionId": "复制 Mio 会话 ID",
+        "mioSessionIdTooltip": "Mio 为此智能体分配的 ID，与智能体 CLI 自身的会话 ID 不同，智能体之间通过 Mio 用它来指代彼此",
+        "mioSessionIdCopied": "已复制 Mio 会话 ID",
+        "mioSessionIdCopyFailed": "复制 Mio 会话 ID 失败"
       },
       "hostFile": {
         "updateHostForOutsideFiles": "更新 {{value0}} 上的 Mio 以打开其工作区之外的文件"
@@ -22759,8 +22758,8 @@
           "lightLooks": "浅色外观",
           "moreThemes": "更多主题",
           "next": "更多外观",
-          "orcaDark": "Mio 深色",
-          "orcaLight": "Mio 浅色",
+          "mioDark": "Mio 深色",
+          "mioLight": "Mio 浅色",
           "pluginsHint": "更多主题以插件形式提供",
           "previous": "上一组外观",
           "showsWhenDark": "系统为深色时显示",
@@ -23154,7 +23153,7 @@
       "RepositoryHooksSection": {
         "folderRunPolicyDescription": "创建新工作区时的默认行为",
         "folderTitle": "工作区钩子",
-        "folderDescription": "创建或移除工作区时在此文件夹中运行的脚本，所有工作区共用此文件夹；本地脚本保存在本机上，`orca.yaml` 脚本与你的团队共享",
+        "folderDescription": "创建或移除工作区时在此文件夹中运行的脚本，所有工作区共用此文件夹；本地脚本保存在本机上，`mio.yaml` 脚本与你的团队共享",
         "folderSetupDescription": "创建新工作区后运行的本地脚本和共享脚本",
         "folderArchiveDescription": "移除工作区前运行的本地脚本和共享脚本",
         "folderSetupFieldDescription": "在新工作区创建后运行，可用于创建子工作树、安装依赖、复制 env 文件",
@@ -23372,7 +23371,7 @@
         "credentials": {
           "dialog": {
             "createToken": "创建令牌",
-            "environmentManagedLine": "已由 ORCA_BITBUCKET_* 环境变量设置。取消设置后才能在此保存",
+            "environmentManagedLine": "已由 MIO_BITBUCKET_* 环境变量设置。取消设置后才能在此保存",
             "accessTokenNeeds": "需要拉取请求的读取权限",
             "atlassianEmail": "Atlassian 邮箱",
             "requiredScopes": "所需范围",
@@ -23427,11 +23426,11 @@
           "retry": "重试"
         }
       },
-      "orcaAccount": {
+      "mioAccount": {
         "server": {
           "sectionDescription": "{{host}} 运行时所用的 Mio 账户，用于其 bots 的 Slack、GitHub、Linear 和 Webhook",
           "unread": "无法读取 {{host}} 的 Mio 账户。请更新或重新连接 {{host}}",
-          "signInThere": "在 {{host}} 上运行 `orca auth login` 以登录"
+          "signInThere": "在 {{host}} 上运行 `mio auth login` 以登录"
         }
       },
       "hostScope": {
@@ -23492,8 +23491,8 @@
         "askRunSetup": "立即运行设置？",
         "askRunDefaultTabs": "立即运行默认标签页命令？",
         "askRunSetupAndDefaultTabs": "立即运行设置及默认标签页命令？",
-        "yamlSource": "orca.yaml",
-        "bothSources": "orca.yaml + 本地",
+        "yamlSource": "mio.yaml",
+        "bothSources": "mio.yaml + 本地",
         "localSource": "本地设置"
       },
       "setupCheckFailed": "无法检查设置脚本配置，请重试"
@@ -23582,7 +23581,7 @@
       "stepCheck": "检查",
       "externalShort": "使用你自己安装的版本",
       "extractingShort": "正在解压…",
-      "installedByOrca": "由 Mio 安装 · {{version}}",
+      "installedByMio": "由 Mio 安装 · {{version}}",
       "updateTo": "更新到 {{version}}",
       "verifyingAgent": "正在验证 {{agent}}…"
     },
@@ -23746,8 +23745,8 @@
       "routing": {
         "preference": {
           "dialog": {
-            "keepInOrcaTitle": "继续在 Mio 中打开终端链接？",
-            "openInOrcaTitle": "在 Mio 中打开终端链接？",
+            "keepInMioTitle": "继续在 Mio 中打开终端链接？",
+            "openInMioTitle": "在 Mio 中打开终端链接？",
             "shortcutSummary": "{{shortcut}}-点击可改用系统浏览器打开一次。可在设置中更改"
           }
         }
@@ -23789,7 +23788,7 @@
     },
     "sidebar": {
       "ForgetSshWorkspaceDialog": {
-        "removeFromOrcaTitle": "要从 Mio 中移除 {{name}}？",
+        "removeFromMioTitle": "要从 Mio 中移除 {{name}}？",
         "ghostHostLine": "{{host}} 已不再是已保存的主机。文件会保留在该主机上",
         "disconnectedHostLine": "{{host}} 未连接。文件会保留在主机上",
         "filesStayLine": "文件会保留在 {{host}} 上",
@@ -24334,7 +24333,7 @@
       "statusDetails": {
         "runningListUnavailable": "Windows 未报告该发行版是否正在运行",
         "guestUnanswered": "发行版正在运行，但未响应 Mio 的检查",
-        "orcadUnanswered": "发行版中的 Mio 服务器未响应",
+        "miodUnanswered": "发行版中的 Mio 服务器未响应",
         "restartGaveUp_other": "尝试 {{count}} 次后仍无法重启 {{distro}} 中的 Mio 服务器",
         "serviceUnconfirmed": "WSL 服务未确认该发行版是否正在运行",
         "peerCheckFailed": "Mio 无法向 WSL 主机询问此电脑上的另一个 Mio 是否仍在使用该主机：{{detail}}",
@@ -24577,7 +24576,7 @@
     },
     "eyebrowNew": "新功能",
     "eyebrowTip": "提示",
-    "orcaCli": {
+    "mioCli": {
       "title": "让智能体通过 Mio CLI 操控 Mio",
       "description": "让智能体协调子工作树，并在工作树之间通信",
       "cta": "安装 CLI 与技能"
@@ -24741,7 +24740,7 @@
     "createReviewFailure": {
       "authRequiredCommand": "{{providerName}} 未通过身份验证。下一步：在此环境中运行 {{command}}",
       "authRequiredVariable": "{{providerName}} 未通过身份验证。下一步：在此环境中设置 {{variable}}",
-      "authRequiredBitbucket": "Bitbucket 未通过身份验证。下一步：在“设置 > 集成”中连接 Bitbucket，或在此环境中设置 ORCA_BITBUCKET_*",
+      "authRequiredBitbucket": "Bitbucket 未通过身份验证。下一步：在“设置 > 集成”中连接 Bitbucket，或在此环境中设置 MIO_BITBUCKET_*",
       "signInHintCommand": "在此环境中运行 {{command}}",
       "signInHintVariable": "在此环境中设置 {{variable}}",
       "signInHintBitbucket": "在“设置 > 集成”中连接 Bitbucket",
@@ -25666,17 +25665,17 @@
   },
   "worktree": {
     "setupTrust": {
-      "createdBranchSkipped": "设置脚本未运行：此工作区分支中的 orca.yaml 配置命令与你批准的命令不同",
+      "createdBranchSkipped": "设置脚本未运行：此工作区分支中的 mio.yaml 配置命令与你批准的命令不同",
       "runFailed": "无法启动设置脚本",
-      "changedAgain": "设置脚本未运行：在你审查之后，此工作区的 orca.yaml 再次发生了更改",
+      "changedAgain": "设置脚本未运行：在你审查之后，此工作区的 mio.yaml 再次发生了更改",
       "hostUnsupported": "已批准，请更新工作区主机上的 Mio，以便为现有工作区运行设置脚本",
       "reviewAction": "审查设置脚本",
       "branchDiffersTitle": "此工作区的分支包含不同的设置命令",
-      "branchDiffersBody": "工作区已创建，但其分支中的 <code>orca.yaml</code> 与你批准的内容不同，因此设置脚本未运行，请仅在信任 <repo/> 时为此工作区运行这些命令",
+      "branchDiffersBody": "工作区已创建，但其分支中的 <code>mio.yaml</code> 与你批准的内容不同，因此设置脚本未运行，请仅在信任 <repo/> 时为此工作区运行这些命令",
       "branchSetupScript": "分支的设置脚本",
       "runOnce": "运行一次",
       "alwaysTrust": "始终信任",
-      "alwaysTrustScope": "选择“始终信任”后，<repo/> 中今后的 <code>orca.yaml</code> 更改将直接运行，不再询问"
+      "alwaysTrustScope": "选择“始终信任”后，<repo/> 中今后的 <code>mio.yaml</code> 更改将直接运行，不再询问"
     },
     "nestedRemoval": {
       "refreshFailed": "无法刷新工作区列表",
@@ -26254,7 +26253,7 @@
       "failed": "无法验证：无法刷新本地终端。正在显示上次观察到的终端",
       "retry": "重试",
       "loading": "正在加载终端…",
-      "noLocalOrcaPtys": "没有本地 Mio PTY",
+      "noLocalMioPtys": "没有本地 Mio PTY",
       "openNamed": "打开 {{terminal}}",
       "endNamed": "结束 {{terminal}}",
       "endShort": "结束",
@@ -26276,7 +26275,7 @@
     "killAllLocal": "结束所有本地会话",
     "killFailed": "无法结束终端。将保留上次观察到的会话",
     "owner": {
-      "orca": "Mio",
+      "mio": "Mio",
       "agents": "智能体",
       "otherTerminals": "其他终端",
       "privateBytes": "Mio 和终端已提交的内存"
@@ -26577,7 +26576,7 @@
       "writerUnavailable": "Mio 无法启动配置文件保存功能。请重新启动 Mio；如果问题仍然存在，请修复或重新安装此版本",
       "publicationUnavailable": "Mio 无法将配置文件状态安全地保存到 {{directory}}",
       "publicationNeedsHardLinks": "此位置必须支持硬链接，且 Mio 需要创建硬链接的权限",
-      "publicationMoveData": "在检查文件夹权限，或将整个 Mio 数据目录移动到支持硬链接的可写本地文件系统（如 APFS、NTFS 或 ext4）之前，请关闭 Mio 和 orcad",
+      "publicationMoveData": "在检查文件夹权限，或将整个 Mio 数据目录移动到支持硬链接的可写本地文件系统（如 APFS、NTFS 或 ext4）之前，请关闭 Mio 和 miod",
       "publicationKeepFiles": "请保留原始目录和所有恢复文件"
     }
   },
@@ -26604,25 +26603,25 @@
       "serverTooOld": "所选 Mio 服务器版本过旧，无法与此客户端兼容。请更新服务器上的 Mio。服务器协议版本为 {{serverProtocol}}，客户端要求的服务器协议版本为 {{requiredProtocol}}"
     },
     "remoteServerPairingErrors": {
-      "invalidPairingCode": "配对码无效。需要 orca://pair?... URL 或原始配对数据",
+      "invalidPairingCode": "配对码无效。需要 mio://pair?... URL 或原始配对数据",
       "selfPairingCode": "这是当前 Mio 的配对码。请改在另一台计算机上生成配对码",
-      "managedDeployment": "Mio 为你在 SSH 主机上运行此服务器；无法在此替换或移除其配对。要停用它，请运行 `orca environment stop --environment <name> --yes`，或前往设置 > SSH 主机上的 Mio；如果主机已不存在，请运行 `orca environment forget --environment <name> --yes`",
+      "managedDeployment": "Mio 为你在 SSH 主机上运行此服务器；无法在此替换或移除其配对。要停用它，请运行 `mio environment stop --environment <name> --yes`，或前往设置 > SSH 主机上的 Mio；如果主机已不存在，请运行 `mio environment forget --environment <name> --yes`",
       "sshAccessChangePending": "此服务器的 SSH 访问更改未完成。替换配对或移除此服务器之前，请在设置 > 远程 Mio 服务器 > 已配对服务器的 SSH 访问下重试或取消更改",
       "sshAccessLinked": "替换配对或移除此服务器之前，请在设置 > 远程 Mio 服务器 > 已配对服务器的 SSH 访问下解除此服务器的 SSH 访问关联",
       "alreadyPairedCloudWorkspace": "此服务器已作为“{{name}}”配对。它属于一个云工作区，该工作区恢复运行时会再次与其配对",
       "alreadyPairedCloudIdentity": "此服务器已作为“{{name}}”配对。云工作区的服务器复用了该服务器的身份，因此未保存",
       "alreadyPairedWslHost": "此服务器已作为“{{name}}”配对。Mio 将其作为 WSL 主机管理，因此无法在此替换其配对",
-      "alreadyPairedManagedDeployment": "此服务器已作为“{{name}}”配对。Mio 为你在 SSH 主机上运行此服务器；无法在此替换或移除其配对。要停用它，请运行 `orca environment stop --environment <name> --yes`，或前往设置 > SSH 主机上的 Mio；如果主机已不存在，请运行 `orca environment forget --environment <name> --yes`",
+      "alreadyPairedManagedDeployment": "此服务器已作为“{{name}}”配对。Mio 为你在 SSH 主机上运行此服务器；无法在此替换或移除其配对。要停用它，请运行 `mio environment stop --environment <name> --yes`，或前往设置 > SSH 主机上的 Mio；如果主机已不存在，请运行 `mio environment forget --environment <name> --yes`",
       "alreadyPairedSshAccessChangePending": "此服务器已作为“{{name}}”配对。此服务器的 SSH 访问更改未完成。替换配对或移除此服务器之前，请在设置 > 远程 Mio 服务器 > 已配对服务器的 SSH 访问下重试或取消更改",
       "alreadyPairedSshAccessLinked": "此服务器已作为“{{name}}”配对。替换配对或移除此服务器之前，请在设置 > 远程 Mio 服务器 > 已配对服务器的 SSH 访问下解除此服务器的 SSH 访问关联",
       "alreadyPairedAddAgain": "此服务器已作为“{{name}}”配对。要更新其连接，请在设置 > 远程 Mio 服务器下重新添加",
       "alreadyPairedUnreadable": "此服务器已作为“{{name}}”配对，但此版本的 Mio 无法读取其已保存的设置",
       "nameTaken": "名为“{{name}}”的服务器已存在",
-      "idNeedsNewerOrca": "具有此 ID 的服务器已存在，其格式需要更新版本的 Mio",
+      "idNeedsNewerMio": "具有此 ID 的服务器已存在，其格式需要更新版本的 Mio",
       "hostSaveFailed": "Mio 已验证主机，但无法保存。请检查本地设置存储并重试",
       "repairSaveFailed": "Mio 已验证服务器，但无法保存新的配对。请检查本地设置存储并重试",
       "repairCloudWorkspace": "此服务器属于一个云工作区，该工作区恢复运行时会再次与其配对",
-      "wslHostDeployment": "Mio 会在 WSL 发行版中为你运行此服务器，无法在这里替换或移除它的配对。请在 Mio 中移除该 WSL 主机，或运行 `orca environment forget --environment <name> --yes` 在不联系其发行版的情况下移除它"
+      "wslHostDeployment": "Mio 会在 WSL 发行版中为你运行此服务器，无法在这里替换或移除它的配对。请在 Mio 中移除该 WSL 主机，或运行 `mio environment forget --environment <name> --yes` 在不联系其发行版的情况下移除它"
     }
   },
   "taskProviders": {
@@ -27027,13 +27026,13 @@
     },
     "setupTrust": {
       "reviewTitle": "要批准此自动化的新设置命令吗？",
-      "reviewBody": "由于分支的 <code>orca.yaml</code> 设置命令已更改，某次运行跳过了设置。批准后，之后的运行将使用这些命令。仅在你信任 <repo/> 时批准",
+      "reviewBody": "由于分支的 <code>mio.yaml</code> 设置命令已更改，某次运行跳过了设置。批准后，之后的运行将使用这些命令。仅在你信任 <repo/> 时批准",
       "approved": "已批准设置。此自动化之后的运行将执行它",
-      "skippedSinceApproved": "由于分支的 orca.yaml 设置命令已更改，此次运行未执行设置。这些命令此后已获批准，之后的运行将执行它们",
-      "skippedReview": "设置未运行：此次运行分支中的 orca.yaml 设置命令与此自动化已批准的命令不同。请审查它们，以便之后的运行执行设置",
+      "skippedSinceApproved": "由于分支的 mio.yaml 设置命令已更改，此次运行未执行设置。这些命令此后已获批准，之后的运行将执行它们",
+      "skippedReview": "设置未运行：此次运行分支中的 mio.yaml 设置命令与此自动化已批准的命令不同。请审查它们，以便之后的运行执行设置",
       "reviewAction": "审查设置脚本",
       "listSkipped": "已跳过设置",
-      "listSkippedTitle": "由于分支的 orca.yaml 设置命令已更改，上次运行跳过了设置。请从操作菜单中审查"
+      "listSkippedTitle": "由于分支的 mio.yaml 设置命令已更改，上次运行跳过了设置。请从操作菜单中审查"
     },
     "botTarget": {
       "chat": "{{name}} 的聊天",
@@ -27044,7 +27043,7 @@
       "resultsToChannelNeedsSlack": "频道（请先连接 Slack）",
       "resultsToThread": "事件所在的话题",
       "resultsToThreadNeedsEvents": "事件所在的话题（需事件触发且每次新建对话）",
-      "resultsToThreadUnsupported": "事件所在的话题（Orca Cloud 尚不支持）",
+      "resultsToThreadUnsupported": "事件所在的话题（Mio Cloud 尚不支持）",
       "resultsToNone": "不发送",
       "channelPlaceholder": "#频道名或 Slack 链接",
       "channelLabel": "频道",
@@ -27114,8 +27113,8 @@
     },
     "wontFire": "无法运行：需要 {{connectors}} 连接器",
     "eventsWontFire": "仅按计划运行：需要 {{connectors}} 连接器",
-    "webhooksOff": "无法运行：Orca Cloud 尚不支持 Webhook",
-    "webhooksOffScheduled": "仅按计划运行：Orca Cloud 尚不支持 Webhook",
+    "webhooksOff": "无法运行：Mio Cloud 尚不支持 Webhook",
+    "webhooksOffScheduled": "仅按计划运行：Mio Cloud 尚不支持 Webhook",
     "openConnectors": "打开连接器",
     "hostUnreachable": "无法连接到 {{host}}，待其恢复后请重试"
   },
@@ -27396,7 +27395,7 @@
       "suspendExitedWithoutCode": "挂起操作已退出，退出码未知",
       "resumeExited": "恢复操作已退出，退出码为 {{exitCode}}",
       "resumeExitedWithoutCode": "恢复操作已退出，退出码未知",
-      "recipeTimedOut": "环境模板的 {{mode}} 步骤未在 {{timeout}} 内完成，Mio 已将其停止，请检查环境模板的输出，如果它需要更长时间，可在 orca.yaml 中调高 timeoutSeconds",
+      "recipeTimedOut": "环境模板的 {{mode}} 步骤未在 {{timeout}} 内完成，Mio 已将其停止，请检查环境模板的输出，如果它需要更长时间，可在 mio.yaml 中调高 timeoutSeconds",
       "provisionInterrupted": "Mio 在创建此虚拟机时停止了，请将其销毁，以释放提供方的所有资源"
     }
   },
@@ -28136,7 +28135,7 @@
         "noAgents": "无代理",
         "noAgentsAvailable": "没有可用的代理",
         "pictureLoading": "正在加载图片…",
-        "updateOrca": "更新 Mio"
+        "updateMio": "更新 Mio"
       },
       "parts": {
         "olderHost": "{{host}} 需要更新 Mio 才能添加技能和计划",
@@ -28166,7 +28165,7 @@
       "wslSetup": {
         "waiting": "正在等待 {{distro}}…",
         "starting": "正在启动 {{distro}}",
-        "installing": "正在 ~/.orca-remote 中安装 Mio 服务器",
+        "installing": "正在 ~/.mio-remote 中安装 Mio 服务器",
         "connecting": "正在连接",
         "findingAgents": "正在 {{distro}} 中查找智能体",
         "installingHint": "首次设置还会下载 Linux 版 Node 运行时",
@@ -29064,9 +29063,9 @@
       "importSetupFile": "导入文件",
       "hostChoice": {
         "description": "选择 {{bot}} 登录你的 Gmail、日历和云端硬盘的方式",
-        "orca": "Mio 托管",
+        "mio": "Mio 托管",
         "soon": "即将推出",
-        "orcaNote": "使用 Google 登录",
+        "mioNote": "使用 Google 登录",
         "self": "自行托管",
         "selfNote": "使用你自己的 Google 应用",
         "continue": "继续"
@@ -29171,7 +29170,7 @@
       "wontStart": "无法启动",
       "finishInBrowser": "在浏览器中完成",
       "cantReach": "无法连接",
-      "signInOrca": "适用于 Claude 和 Codex",
+      "signInMio": "适用于 Claude 和 Codex",
       "finishing": "正在完成登录…",
       "updateHost": "请更新 {{host}} 上的 Mio 以登录应用",
       "updateServer": "请更新服务器上的 Mio 以登录应用",
@@ -29347,8 +29346,8 @@
         "prepareAgain": "在此期间，此 bot 已从另一个窗口分享。请重新打开“分享 bot”",
         "stopped": "此链接已停用。发布即可生成新链接",
         "moved": "此链接已在其他地方更新。请重新打开“分享 bot”查看",
-        "unavailable": "Orca Cloud 暂不支持分享 bot",
-        "avatarRefused": "Orca Cloud 拒绝了 bot 的头像。请换一个头像后重试",
+        "unavailable": "Mio Cloud 暂不支持分享 bot",
+        "avatarRefused": "Mio Cloud 拒绝了 bot 的头像。请换一个头像后重试",
         "tooLarge": "此 bot 太大，无法分享。请去掉部分记忆或技能后重试"
       },
       "duplicateSkill": "同名，位于 {{folder}} · 不会分享"
@@ -29419,7 +29418,7 @@
     },
     "host": {
       "errors": {
-        "signedOut": "要连接 {{service}}，请先让 {{host}} 登录 Orca Cloud",
+        "signedOut": "要连接 {{service}}，请先让 {{host}} 登录 Mio Cloud",
         "accountChanged": "{{host}} 的 Mio 登录已变更。请重新开始",
         "accountChangedHere": "此电脑的 Mio 登录已变更。请重新开始",
         "notRouted": "{{service}} 的页面必须在 Mio 中 {{host}} 的浏览器里打开。请重新连接 {{host}}，然后重新开始"
@@ -29437,7 +29436,7 @@
         "start": "在 {{host}} 上登录",
         "trust": "任何与 {{host}} 配对的人都可以使用其账户的连接器",
         "updateFirst": "请先更新 {{host}} 上的 Mio，然后从这里登录",
-        "unconfigured": "{{host}} 上的 Mio 构建时未包含 Orca Cloud 登录。请在该主机上安装 Mio 正式版后再登录",
+        "unconfigured": "{{host}} 上的 Mio 构建时未包含 Mio Cloud 登录。请在该主机上安装 Mio 正式版后再登录",
         "unread": "无法读取 {{host}} 的 Mio 登录状态",
         "readAgain": "重试"
       },
@@ -29445,7 +29444,7 @@
         "notReachingHost": "Slack、Linear 和 GitHub 无法连接到 {{host}} 上的 bots",
         "notReaching": "Slack、Linear 和 GitHub 无法连接到 {{name}}",
         "updateNeeded": "请更新 {{host}} 上的 Mio，以便从这里设置 {{name}} 的连接器",
-        "unreachable": "{{host}} 无法连接到 Orca Cloud",
+        "unreachable": "{{host}} 无法连接到 Mio Cloud",
         "cantSave": "{{host}} 无法保存 Mio 登录信息：{{reason}}",
         "cantSaveNext": "请在 {{host}} 上解锁或设置钥匙串，并在那里重启 Mio，然后在这里为它登录",
         "lapsed": "{{host}} 上 {{email}} 的 Mio 登录已变更",
@@ -29592,7 +29591,7 @@
       "computerFoot": "它的连接器、工具和文件位于此电脑上",
       "pairedServer": "已配对的服务器 · 运行此 bot 的聊天、工具和自动化",
       "thisComputerDetail": "此电脑",
-      "orcaAccount": "Mio 账户",
+      "mioAccount": "Mio 账户",
       "folder": "文件夹",
       "copyPath": "复制路径",
       "topicFiles": "主题文件",
@@ -29645,20 +29644,20 @@
       "botOff": "未登录 Mio · Slack、事件和分享已关闭",
       "accessRequests": "访问请求需要登录 Mio",
       "signIn": "登录",
-      "slack": "Slack 通过 Orca Cloud 连接。请登录 Mio 以继续",
-      "github": "GitHub 通过 Orca Cloud 连接。请登录 Mio 以继续",
-      "linear": "Linear 通过 Orca Cloud 连接。请登录 Mio 以继续",
+      "slack": "Slack 通过 Mio Cloud 连接。请登录 Mio 以继续",
+      "github": "GitHub 通过 Mio Cloud 连接。请登录 Mio 以继续",
+      "linear": "Linear 通过 Mio Cloud 连接。请登录 Mio 以继续",
       "cancel": "取消",
       "paused": "未登录期间已暂停",
       "needsSignIn": "需要登录",
-      "toldBot": "我现在已登录 Orca Cloud",
+      "toldBot": "我现在已登录 Mio Cloud",
       "signedIn": "已登录 Mio",
       "continue": "继续",
-      "webhooksChat": "Webhook 需要登录 Orca Cloud。你登录后，我就会创建它",
-      "eventsChat": "{{source}} 事件需要登录 Orca Cloud。你登录后，我就会保存这条规则",
-      "webhooksHostChat": "Webhook 需要 {{host}} 登录 Orca Cloud。它登录后，我就会创建它",
-      "eventsHostChat": "{{source}} 事件需要 {{host}} 登录 Orca Cloud。它登录后，我就会保存这条规则",
-      "webhooksNotReaching": "Orca Cloud 无法连接到 {{name}}，因此暂时无法创建 Webhook"
+      "webhooksChat": "Webhook 需要登录 Mio Cloud。你登录后，我就会创建它",
+      "eventsChat": "{{source}} 事件需要登录 Mio Cloud。你登录后，我就会保存这条规则",
+      "webhooksHostChat": "Webhook 需要 {{host}} 登录 Mio Cloud。它登录后，我就会创建它",
+      "eventsHostChat": "{{source}} 事件需要 {{host}} 登录 Mio Cloud。它登录后，我就会保存这条规则",
+      "webhooksNotReaching": "Mio Cloud 无法连接到 {{name}}，因此暂时无法创建 Webhook"
     },
     "newAgentChat": "新的 {{agent}} 聊天",
     "newChatWithAgent": "与 {{name}} 的新聊天 · {{agent}}",
@@ -29968,8 +29967,8 @@
         "off": "GitHub 即将推出",
         "rateLimited": "尝试次数过多。请等待一分钟，然后重试",
         "unavailable": "GitHub 未响应。请重试",
-        "signedOut": "登录 Orca Cloud 以连接 GitHub",
-        "unreachable": "无法连接到 Orca Cloud。请检查网络连接，然后重试",
+        "signedOut": "登录 Mio Cloud 以连接 GitHub",
+        "unreachable": "无法连接到 Mio Cloud。请检查网络连接，然后重试",
         "wrongAccount": "此登录是从另一个 Mio 账户发起的。请从当前账户重新使用 GitHub 登录",
         "alreadyLinked": "此 Mio 账户已关联到另一个 GitHub 用户。请先在“设置 › Bots › GitHub”中取消关联",
         "replaced": "GitHub 连接未完成，可能已被之后发起的 Linear 或 GitHub 连接取代。请重新开始"
@@ -30363,8 +30362,8 @@
         "notAMember": "只有该 Linear 工作区的正式成员才能从中选择人员",
         "rateLimited": "尝试次数过多。请等待一分钟，然后重试",
         "unavailable": "Linear 未响应。请重试",
-        "signedOut": "登录 Orca Cloud 以连接 Linear",
-        "unreachable": "无法连接到 Orca Cloud。请检查网络连接，然后重试",
+        "signedOut": "登录 Mio Cloud 以连接 Linear",
+        "unreachable": "无法连接到 Mio Cloud。请检查网络连接，然后重试",
         "wrongAccount": "此登录是从另一个 Mio 账户发起的。请从当前账户重新连接 Linear",
         "replaced": "Linear 连接未完成，可能已被之后发起的 Linear 或 GitHub 连接取代。请重新开始"
       },
@@ -30521,7 +30520,7 @@
         "step1": "在 Slack 应用设置中找到“Your App Configuration Tokens”，然后选择“Generate Token”",
         "step2": "选择 bot 要加入的工作区",
         "step3": "复制 Refresh Token 并粘贴到下方",
-        "kept": "Orca Cloud 会加密保存此令牌，之后在此工作区添加 bots 只需点击一下",
+        "kept": "Mio Cloud 会加密保存此令牌，之后在此工作区添加 bots 只需点击一下",
         "label": "配置刷新令牌",
         "accessPasted": "这是 Access Token。请复制它旁边的 Refresh Token",
         "openSettings": "打开 Slack 应用设置",
@@ -30535,10 +30534,10 @@
         "reconnectFor": "工作区 {{teamId}}",
         "reconnect": "重新连接",
         "forgotten": "已忘记。已在该工作区的 bots 会留在 Slack 中；新 bots 加入该工作区需要新令牌",
-        "description": "对于 Slack，Orca Cloud 会为每个工作区加密保存一个令牌，用于创建各个 bot 的应用",
+        "description": "对于 Slack，Mio Cloud 会为每个工作区加密保存一个令牌，用于创建各个 bot 的应用",
         "forget": "忘记",
         "title": "Slack 工作区",
-        "descriptionFor": "Orca Cloud 会为 {{account}} 在每个工作区加密保存一个令牌。连接该工作区的 Slack 用户拥有通过该令牌安装的 bots",
+        "descriptionFor": "Mio Cloud 会为 {{account}} 在每个工作区加密保存一个令牌。连接该工作区的 Slack 用户拥有通过该令牌安装的 bots",
         "installedBy": "{{bot}}，由 @{{user}} 安装"
       },
       "errors": {
@@ -30547,11 +30546,11 @@
         "rateLimited": "尝试次数过多。请等待一分钟，然后重试",
         "slackUnavailable": "Slack 未响应。请重试",
         "slackRefused": "Slack 拒绝设置该应用",
-        "unknownBot": "Orca Cloud 尚未识别此 bot。请过一分钟后重试",
+        "unknownBot": "Mio Cloud 尚未识别此 bot。请过一分钟后重试",
         "wrongWorkspace": "此 bot 的 Slack 应用位于另一个工作区。请先将其从 Slack 中移除",
         "notInstalled": "请先将此 bot 添加到 Slack",
-        "signedOut": "登录 Orca Cloud 以连接 Slack",
-        "unreachable": "无法连接到 Orca Cloud。请检查网络连接，然后重试",
+        "signedOut": "登录 Mio Cloud 以连接 Slack",
+        "unreachable": "无法连接到 Mio Cloud。请检查网络连接，然后重试",
         "handOffExpired": "该移交已过期或已被使用。请重试"
       },
       "howToAsk": "在频道中提及 <code>@{{name}}</code>，或给它发私信",
@@ -30570,12 +30569,12 @@
         "anotherWay": "用其他方式设置"
       },
       "postAs": {
-        "orcaUser": "Mio 用户",
+        "mioUser": "Mio 用户",
         "thisComputer": "此电脑",
         "caption": "在此 bot 的 Slack 话题中",
         "approve": "在 Slack 中批准",
         "cancel": "取消",
-        "viaOrca": "{{name}}（通过 Mio）",
+        "viaMio": "{{name}}（通过 Mio）",
         "app": "应用",
         "sample": "那之后就发布吧",
         "line": "你从 Mio 回复 Slack 话题时，会以 <picker>{{name}}</picker> 的身份发布",
@@ -30590,7 +30589,7 @@
         "why": "Slack 已不再接受此工作区保存的令牌",
         "submit": "重新连接",
         "about": "关于 Slack 令牌",
-        "kept": "Orca Cloud 会加密保存新令牌，以后在这里创建 bots 只需点击一下",
+        "kept": "Mio Cloud 会加密保存新令牌，以后在这里创建 bots 只需点击一下",
         "mineMac": "这台 Mac 上的令牌已过期。请粘贴新令牌",
         "mine": "这台电脑上的令牌已过期。请粘贴新令牌",
         "paste": "粘贴新令牌以重新连接",
@@ -30602,8 +30601,8 @@
         "continue": "继续"
       },
       "approve": {
-        "noteUntil": "仅可使用一次，有效期至 {{time}}。请在那里以你自己的身份登录 Slack；Orca Cloud 会把批准结果传回 {{host}}",
-        "note": "仅可使用一次。请在那里以你自己的身份登录 Slack；Orca Cloud 会把批准结果传回 {{host}}",
+        "noteUntil": "仅可使用一次，有效期至 {{time}}。请在那里以你自己的身份登录 Slack；Mio Cloud 会把批准结果传回 {{host}}",
+        "note": "仅可使用一次。请在那里以你自己的身份登录 Slack；Mio Cloud 会把批准结果传回 {{host}}",
         "noteUntilHere": "仅可使用一次，有效期至 {{time}}。请在那里以你自己的身份登录 Slack",
         "noteHere": "仅可使用一次。请在那里以你自己的身份登录 Slack",
         "openOn": "在 {{host}} 上打开 Slack",
@@ -30886,7 +30885,7 @@
   "tauri": {
     "runtimeInit": {
       "description": "Mio 无法启动本地运行时，因此未复用之前的连接。请重试以重新启动。",
-      "hint": "如果仍然失败，运行时日志（orcad-supervisor-stderr.log）中有崩溃详情。",
+      "hint": "如果仍然失败，运行时日志（miod-supervisor-stderr.log）中有崩溃详情。",
       "retry": "重试",
       "title": "本地运行时启动失败"
     }
@@ -30927,7 +30926,7 @@
       "deleteConfirm": "删除",
       "deletePresetDescription": "确定要从列表中移除预设工作流「{{name}}」吗？",
       "deleteTitle": "删除工作流",
-      "deleteYamlDescription": "确定要删除工作流「{{name}}」吗？这将从 .orca/workflows 中移除对应的 YAML 文件。",
+      "deleteYamlDescription": "确定要删除工作流「{{name}}」吗？这将从 .mio/workflows 中移除对应的 YAML 文件。",
       "duplicate": "创建副本",
       "editYaml": "编辑 YAML",
       "open": "打开工作流",

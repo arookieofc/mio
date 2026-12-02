@@ -64,7 +64,7 @@ function pluginAuthorClaim(author: PluginAuthor, t: Translate = translate): stri
   }
 }
 
-export function PluginAuthorCard({
+export function PluginAuthmiord({
   author,
   pluginCount,
   profileUrl

@@ -1,7 +1,7 @@
 // @protected-copy scope=file
 import { getUpdateInstallBlockGuidance } from './update-install-block-guidance'
 import type { UpdateStatus } from '../../../../../shared/updater/update-status-types'
-import type { UpdateErrorCardModel } from './UpdateErrorCardContent'
+import type { UpdateErrmiordModel } from './UpdateErrmiordContent'
 import {
   isWindowsSignatureCheckUnavailableFailure,
   isWindowsSignatureMismatchFailure
@@ -41,7 +41,7 @@ export function buildUpdateCardErrorModel(
     onQuitToInstall: () => void
   },
   t: Translate = translate
-): UpdateErrorCardModel | null {
+): UpdateErrmiordModel | null {
   if (status.state === 'downloaded' && status.installing) {
     return null
   }

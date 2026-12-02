@@ -1,9 +1,9 @@
-// Where the bot runs, read-only: its computer, the Orca account that computer runs as, and its folder.
+// Where the bot runs, read-only: its computer, the Mio account that computer runs as, and its folder.
 import { Copy, Folder, Laptop, Server, UserRound } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { useTranslate } from '@/i18n/use-translate'
-import { useBotHostOrcaAccount, useBotHostOrcaAccountSettled } from '@/lib/bot-host-orca-account'
+import { useBotHostMioAccount, useBotHostMioAccountSettled } from '@/lib/bot-host-mio-account'
 import { useBotHostOffline } from '@/lib/bot-host-views'
 import { useAppStore } from '@/store'
 import type { Bot } from '../../../../../shared/bot-types'
@@ -31,9 +31,9 @@ export function BotComputerPage({
   const t = useTranslate()
   const host = useBotHostLabel(bot.hostId)
   const name = useBotComputerName(bot)
-  const serverAccount = useBotHostOrcaAccount(bot.hostId)
-  const serverAccountSettled = useBotHostOrcaAccountSettled(bot.hostId)
-  const ownAccount = useAppStore((state) => state.orcaProfileAuthStatus)
+  const serverAccount = useBotHostMioAccount(bot.hostId)
+  const serverAccountSettled = useBotHostMioAccountSettled(bot.hostId)
+  const ownAccount = useAppStore((state) => state.mioProfileAuthStatus)
   const offline = useBotHostOffline(bot.hostId)
   // Checking… until the sign-in is read; nothing when it can't be (offline, an older server).
   const accountLine = (): string | undefined => {
@@ -84,7 +84,7 @@ export function BotComputerPage({
       />
       <SettingsInsetRow
         icon={<UserRound />}
-        title={t('bots.settingsView.orcaAccount', 'Orca account')}
+        title={t('bots.settingsView.mioAccount', 'Mio account')}
         detail={accountLine()}
       />
       <SettingsInsetRow

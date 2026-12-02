@@ -109,11 +109,11 @@
         "standardStatus": "標準ユーザー",
         "unknownAdministrator": "判定できません",
         "10aafff216": "セッションの管理を開く",
-        "confirmOrcaAdministratorRestart": "Mio を管理者として再起動しますか?",
+        "confirmMioAdministratorRestart": "Mio を管理者として再起動しますか?",
         "administratorRestartSummary": "ローカルのターミナルと Agent は閉じられます。Windows が承認を求めます。",
-        "orcaCouldNotRestart": "Mio を再起動できませんでした。",
+        "mioCouldNotRestart": "Mio を再起動できませんでした。",
         "manualAdministratorSteps": "手動の手順",
-        "restartOrca": "再起動"
+        "restartMio": "再起動"
       },
       "limit": {
         "label": "実行中のターミナルの上限",
@@ -303,15 +303,15 @@
         "remoteUnsupported": "Mio CLI を使用して、リモートホスト上のブラウザ ID を管理します。",
         "loading": "読み込み中…",
         "resetRequired": "ID データは変更する前に明示的にリセットする必要があります。",
-        "resetRequiredCommand": "コマンドラインからリセットします: orca browser identity set --mode <mode> --reset",
+        "resetRequiredCommand": "コマンドラインからリセットします: mio browser identity set --mode <mode> --reset",
         "optionClean": "クリーン",
-        "optionCleanTooltip": "インポートされた Chrome セッションと一致するように Orca トークンと Electron トークンを削除します。",
+        "optionCleanTooltip": "インポートされた Chrome セッションと一致するように Mio トークンと Electron トークンを削除します。",
         "optionNative": "ネイティブ",
         "optionNativeTooltip": "クリーンアップされた ID を拒否するサイトのために Electron の組み込み ID を保持します。",
         "restartRequired": "再起動が必要です",
         "unavailable": "ブラウザ ID が利用できません。",
         "descriptionPageKinds": "このコンピューターが表示するすべてのページ (SSH ページと「このデバイス」に設定したリモートページを含む) のユーザー Agent を選択します。変更は再起動後に有効になります。",
-        "serverPagesNote": "「サーバー (ストリーミング)」のページはそのサーバーの設定を使います。サーバー側で orca browser identity set を実行して変更してください。"
+        "serverPagesNote": "「サーバー (ストリーミング)」のページはそのサーバーの設定を使います。サーバー側で mio browser identity set を実行して変更してください。"
       },
       "sitePermissions": {
         "allow": "許可する",
@@ -941,7 +941,7 @@
       "title": "プロジェクト設定 > {{name}}",
       "example": "例: 各リポジトリにワークツリーを作成する（このマシンのみ）",
       "useExample": "この例を使用",
-      "description": "ワークスペースの作成時にこのフォルダーで実行されるスクリプトです。すべてのワークスペースがこのフォルダーを共有します。ローカルのスクリプトはこのマシンに保存され、`orca.yaml` のスクリプトはチームと共有されます。",
+      "description": "ワークスペースの作成時にこのフォルダーで実行されるスクリプトです。すべてのワークスペースがこのフォルダーを共有します。ローカルのスクリプトはこのマシンに保存され、`mio.yaml` のスクリプトはチームと共有されます。",
       "supportedArchiveKeys": "サポートされているキーのみを定義してください: `scripts`、`setup`、`archive`。",
       "invalidArchive": "ファイルは存在しますが、Mio は有効なセットアップスクリプトまたはアーカイブスクリプトを見つけられませんでした。"
     },
@@ -1247,7 +1247,7 @@
     "uninstall": {
       "groupTitle": "アンインストール",
       "title": "Mio をアンインストール",
-      "searchDescription": "Agent のフック、orca コマンド、orca serve サーバー、SSH ホスト上のフックを削除します。",
+      "searchDescription": "Agent のフック、mio コマンド、mio serve サーバー、SSH ホスト上のフックを削除します。",
       "keywords": {
         "uninstall": "アンインストール",
         "remove": "削除",
@@ -1278,7 +1278,7 @@
       "rows": {
         "hooksIn": "{{targets}} のフック",
         "cliCommand": "PATH 上の <cmd>{{name}}</cmd> CLI",
-        "service": "<cmd>orca serve</cmd> サーバー",
+        "service": "<cmd>mio serve</cmd> サーバー",
         "hookScripts": "フックスクリプト",
         "terminalDaemon": "ターミナルのバックグラウンドプロセス"
       },
@@ -1300,7 +1300,7 @@
       "summary": {
         "hooksIn": "{{targets}} のフック",
         "cliCommand": "<cmd>{{name}}</cmd> CLI",
-        "service": "<cmd>orca serve</cmd> サーバー",
+        "service": "<cmd>mio serve</cmd> サーバー",
         "terminalDaemon": "ターミナルのバックグラウンドプロセス",
         "hookScripts": "フックスクリプト",
         "nothing": "アプリ以外に削除するものはありません。",
@@ -1362,7 +1362,7 @@
       "signInFailedDetail": "コンソールはブラウザで開きました。続行するには、そこでサインインしてください。"
     },
     "mobile": {
-      "teamDisabledRelay": "Orca Relay はチームによってオフにされています。LAN を使用してください。"
+      "teamDisabledRelay": "Mio Relay はチームによってオフにされています。LAN を使用してください。"
     },
     "computerUse": {
       "teamDisabled": "コンピュータ操作はチームによってオフにされています。"
@@ -1526,7 +1526,7 @@
   "menu": {
     "checkForUpdates": "アップデートを確認…",
     "settings": "設定",
-    "exploreOrca": "Mio を探索",
+    "exploreMio": "Mio を探索",
     "gettingStarted": "Mio を使い始める",
     "reportCrash": "クラッシュを報告…",
     "file": "ファイル",
@@ -1554,7 +1554,7 @@
     "selectAll": "すべて選択"
   },
   "tray": {
-    "openOrca": "Mio を開く",
+    "openMio": "Mio を開く",
     "quit": "終了",
     "minimizeNotice": {
       "body": "Mio はシステムトレイで実行中です"
@@ -1664,7 +1664,7 @@
         "b411ec0069": "接続",
         "2cf9e5a294": "保存済みサーバーをクリア",
         "4a4c017be1": "エンドポイント：",
-        "27393856e4": "orca://pair?code=...",
+        "27393856e4": "mio://pair?code=...",
         "7a566540de": "ペアリング URL またはコード",
         "cb4d287238": "サーバー名",
         "3affe7de3a": "このブラウザが到達できる Mio サーバーからペアリング URL を貼り付けます。",
@@ -1708,7 +1708,7 @@
         "sessionNoEd25519": "このブラウザは安全なサインインキー (Ed25519) を作成できないため、このペアリングはこのタブを開いている間だけ有効です。このブラウザが記憶するペアリングを行うには、最新のブラウザを使用してください。"
       },
       "runtimeAuth": {
-        "insecureOrigin": "Mio はこのページからのペアリングを拒否しました。このページが別のマシン上の平文 http であるため、ネットワーク経路上の誰でも置き換えてペアリングコードを奪う可能性があります。https で、このコンピュータの localhost で、または SSH トンネル経由で Web クライアントを開いてください。それでも許可するには、サーバーの管理者が ORCA_ALLOW_INSECURE_WEB_PAIRING=1 を指定して Mio を再起動できます。",
+        "insecureOrigin": "Mio はこのページからのペアリングを拒否しました。このページが別のマシン上の平文 http であるため、ネットワーク経路上の誰でも置き換えてペアリングコードを奪う可能性があります。https で、このコンピュータの localhost で、または SSH トンネル経由で Web クライアントを開いてください。それでも許可するには、サーバーの管理者が MIO_ALLOW_INSECURE_WEB_PAIRING=1 を指定して Mio を再起動できます。",
         "deviceDowngraded": "この Mio サーバーはこのブラウザのサインインキーをサポートしなくなりました (ダウングレードされた可能性があります)。サーバーを更新するか、このブラウザを再度ペアリングしてください。",
         "unauthorized": "未認証です。この Web クライアントを再度ペアリングしてください。",
         "unauthorizedLinkUsedOrExpired": "未認証です。このペアリングリンクは期限切れか、すでに使用された可能性があります。Mio で新規ペアリングリンクを作成して開いてください。"
@@ -1861,13 +1861,13 @@
         "jira": {
           "856083302c": "Jira 接続は新規リクエストに置き換えられました。"
         },
-        "orca": {
+        "mio": {
           "profiles": {
             "612f7f6861": "プロファイルの作成に失敗しました",
             "319d7cf39b": "クラウドプロファイルが作成されました",
             "d6e764e7db": "このプロファイルを再接続してください",
             "f0c9e11a6d": "クラウドプロファイルの作成に失敗しました",
-            "8b8fa73174": "Orca Cloud へのサインインが設定されていません",
+            "8b8fa73174": "Mio Cloud へのサインインが設定されていません",
             "33290e88ed": "プロファイルの接続に失敗しました",
             "9fcb07a796": "プロファイルが接続されました",
             "2f6c78a039": "プロファイル認証の更新に失敗しました",
@@ -2451,7 +2451,7 @@
         "parentViewFailed": "Claude は親の会話を開けませんでした。Claude ペインでもう一度お試しください。",
         "childViewFailed": "Claude はこの Agent を開けませんでした。Claude ペインでもう一度お試しください。",
         "parentNavigationSetup": "Claude は親の会話を開けませんでした。設定 → Agent でサブ Agent ナビゲーションを有効にしてから、このペインで Claude を再起動してください。",
-        "subagentNavigationSetup": "設定 → Agent で Claude のサブ Agent ナビゲーションを有効にしてから、Mio で Claude 2.1.300 以降を起動してください。keybindings.json で Ctrl+Alt+G、H、または V が引き続き command:orca-agent-view に割り当てられていることを確認してください。",
+        "subagentNavigationSetup": "設定 → Agent で Claude のサブ Agent ナビゲーションを有効にしてから、Mio で Claude 2.1.300 以降を起動してください。keybindings.json で Ctrl+Alt+G、H、または V が引き続き command:mio-agent-view に割り当てられていることを確認してください。",
         "permissionPrompt": "Agent を切り替える前に、Claude の権限確認に応答してください。"
       },
       "dropFailureReason": {
@@ -2487,8 +2487,8 @@
           "differentLauncher": "{{path}} は別のランチャーを指しています。",
           "launcherMissing": "この Mio ビルドには同梱の CLI ランチャーがありません。",
           "noWslDistro": "利用可能な WSL ディストリビューションがありません。",
-          "notOrcaLauncherScript": "{{path}} は存在しますが、Mio のランチャー スクリプトではありません。",
-          "notOrcaSymlink": "{{path}} は存在しますが、Mio のシンボリックリンクではありません。",
+          "notMioLauncherScript": "{{path}} は存在しますが、Mio のランチャー スクリプトではありません。",
+          "notMioSymlink": "{{path}} は存在しますが、Mio のシンボリックリンクではありません。",
           "olderLauncher": "{{path}} には古い Mio ランチャーが含まれています。",
           "platformUnsupported": "このプラットフォームでは CLI の登録が実装されていません。",
           "readlinkPermissionDenied": "Mio には {{path}} を確認する権限がありません。パスとその親ディレクトリの権限を確認してから、もう一度お試しください。",
@@ -3257,12 +3257,12 @@
         "dccd26d4e4": "プロジェクトを選択",
         "d6b0a96f32": "プロジェクトを追加",
         "969a8bff66": "プロジェクト",
-        "23bb365554": "orca.yaml",
+        "23bb365554": "mio.yaml",
         "a239038146": "SSH 接続エラー",
         "9a70e4859e": "このワークスペースを作成する前にセットアップを実行するかどうかを選択します。",
         "803b7fe72f": "セットアップ構成を確認しています…",
         "92e34f0311": "ローカル設定",
-        "326a578923": "orca.yaml + ローカル",
+        "326a578923": "mio.yaml + ローカル",
         "ac3748dcda": "作成元",
         "f660aa1454": "接続中",
         "addProjectBeforeWorkspace": "ワークスペースを作成する前にプロジェクトを追加します。",
@@ -3294,8 +3294,8 @@
         "addHost": "ホストを追加",
         "addSshHost": "SSH ホストを追加",
         "addSshHostHint": "SSH で接続",
-        "addRemoteOrcaServer": "リモート Mio サーバーを追加",
-        "addRemoteOrcaServerHint": "別のコンピュータの Mio",
+        "addRemoteMioServer": "リモート Mio サーバーを追加",
+        "addRemoteMioServerHint": "別のコンピュータの Mio",
         "hostConnectionFailed": "接続に失敗しました",
         "defaultBranchUpdateFailed": "プロジェクトのデフォルトブランチを更新できませんでした。再試行。",
         "setLocation": "プロジェクトの場所を設定する",
@@ -4813,7 +4813,7 @@
             "switchTerminal": "スイッチ端子",
             "openTaskTerminal": "タスクターミナルを開く",
             "systemBrowser": "システムブラウザ",
-            "orcaBrowser": "Mio ブラウザ",
+            "mioBrowser": "Mio ブラウザ",
             "terminalLinkSettings": "ターミナルリンク設定",
             "copyLink": "リンクをコピー",
             "copyFilePath": "ファイルパスをコピー",
@@ -5892,7 +5892,7 @@
         "share": {
           "card": {
             "utils": {
-              "19f4b4dc75": "github.com/stablyai/orca",
+              "19f4b4dc75": "github.com/arookieofc/mio",
               "d864fc5f98": "出力",
               "5d66fdd7c2": "入力",
               "7080aeaebb": "推論",
@@ -6159,7 +6159,7 @@
           "connectHost": "SSH ホストに接続してください"
         },
         "SkillUpdateRow": {
-          "replaceWithOrca": "Mio のコピーに置き換える（バックアップを保持）"
+          "replaceWithMio": "Mio のコピーに置き換える（バックアップを保持）"
         },
         "host": {
           "local": "このマシン",
@@ -6167,7 +6167,7 @@
         },
         "SkillShareDialog": {
           "reconnect": "共有する前に Mio アカウントを再接続してください。",
-          "unconfigured": "共有する前に Orca Cloud アカウントに接続してください。",
+          "unconfigured": "共有する前に Mio Cloud アカウントに接続してください。",
           "prepareFailed": "このスキルを共有用に準備できませんでした。",
           "publishCancelled": "アップロードがキャンセルされました。準備されたコピーは引き続き再試行できます。",
           "publishFailed": "このスキルを公開できませんでした。準備されたコピーは引き続き再試行できます。",
@@ -6248,7 +6248,7 @@
           "0142581727": "アップロード中…",
           "bf02d6ed9e": "このバージョンでは何が変更されましたか?",
           "f0c0411549": "リリースノート",
-          "c15d90c10b": "接続された Orca Cloud アカウントが必要です。",
+          "c15d90c10b": "接続された Mio Cloud アカウントが必要です。",
           "b3b1d4b911": "SHA-256",
           "2dca0b720b": "新規スキルバージョンを公開する",
           "bundleReady": "スキルバンドルリンクの準備ができました",
@@ -6443,7 +6443,7 @@
           "installAvailable": "インストールできます",
           "otherBuild": "別のバージョンの Mio でインストール済み",
           "otherBuildKept": "保持: 別のバージョンの Mio で書き込まれています",
-          "differsFromOrca": "このコピーは Mio のものと異なります",
+          "differsFromMio": "このコピーは Mio のものと異なります",
           "replaceMovesFolder": "置き換えると、追加のファイルを含むフォルダー全体が {{folder}} に移動されます。",
           "replaceMovesFolderOnHost": "置き換えると、追加のファイルを含むフォルダー全体が {{host}} 上の {{folder}} に移動されます。",
           "replaceMovesLink": "置き換えると、このリンクが {{folder}} に移動されます。",
@@ -6639,7 +6639,7 @@
           "removeWithChildrenFolder_other": "Mio から <target/> と<descendants>{{count}} 個の子ワークスペース</descendants>を削除します。ディスク上のプロジェクトフォルダーは削除されません。",
           "removeWithChildrenMixed_other": "Mio から <target/> と<descendants>{{count}} 個の子ワークスペース</descendants>を削除します。Git ワークツリーは git とディスクからも削除されます。フォルダーワークスペースは Mio の登録のみ削除されます。",
           "removeWithChildrenGit_other": "git から <target/> と<descendants>{{count}} 個の子ワークスペース</descendants>を削除し、それらのワークスペースフォルダーも削除します。",
-          "removeSingleFolderFromOrca": "Mio から削除します。ディスク上のフォルダーは保持されます。",
+          "removeSingleFolderFromMio": "Mio から削除します。ディスク上のフォルダーは保持されます。",
           "deleteSingleWorktreeAndBranch": "ワークツリーとローカルの変更を削除します。ブランチはマージ済みの場合に削除します。"
         },
         "DeleteWorktreeDirtyChangeHint": {
@@ -6681,7 +6681,7 @@
           "8851b77327": "このパスはローカルでチェックされました。",
           "sshConnectionUnavailable": "SSH 接続「{{connection}}」が見つからないか、接続されていません"
         },
-        "OrcaYamlTrustDialog": {
+        "MioYamlTrustDialog": {
           "f3e2b868fb": "フックを実行する",
           "43b7bec4cd": "実行しない",
           "setupChangedTitle": "{{repo}} のセットアップスクリプトが変更されました。新しいバージョンを実行しますか？",
@@ -6692,14 +6692,14 @@
           "archiveRunTitle": "{{repo}} のアーカイブスクリプトを実行しますか？",
           "issueCommandRunTitle": "{{repo}} の Issue コマンドを実行しますか？",
           "vmRecipeRunTitle": "{{repo}} の VM レシピを実行しますか？",
-          "setupChangedBody": "<code>orca.yaml</code> は前回の承認後に変更されました。このワークスペースの作成時に実行される前に、再確認してください。",
-          "archiveChangedBody": "<code>orca.yaml</code> は前回の承認後に変更されました。このワークスペースの削除時に実行される前に、再確認してください。",
-          "issueCommandChangedBody": "<code>orca.yaml</code> は前回の承認後に変更されました。リンクされた Issue があるこのワークスペースの起動時に実行される前に、再確認してください。",
-          "vmRecipeChangedBody": "<code>orca.yaml</code> は前回の承認後に変更されました。VM のプロビジョニングに先立って実行される前に、再確認してください。",
-          "setupRunBody": "このリポジトリの <code>orca.yaml</code> は、このワークスペースの作成時にお使いのマシンで実行されます。<repo/> を信頼できる場合のみ実行してください。",
-          "archiveRunBody": "このリポジトリの <code>orca.yaml</code> は、このワークスペースの削除時にお使いのマシンで実行されます。<repo/> を信頼できる場合のみ実行してください。",
-          "issueCommandRunBody": "このリポジトリの <code>orca.yaml</code> は、リンクされた Issue があるこのワークスペースの起動時にお使いのマシンで実行されます。<repo/> を信頼できる場合のみ実行してください。",
-          "vmRecipeRunBody": "このリポジトリの <code>orca.yaml</code> は、VM のプロビジョニング前にお使いのマシンで実行されます。<repo/> を信頼できる場合のみ実行してください。",
+          "setupChangedBody": "<code>mio.yaml</code> は前回の承認後に変更されました。このワークスペースの作成時に実行される前に、再確認してください。",
+          "archiveChangedBody": "<code>mio.yaml</code> は前回の承認後に変更されました。このワークスペースの削除時に実行される前に、再確認してください。",
+          "issueCommandChangedBody": "<code>mio.yaml</code> は前回の承認後に変更されました。リンクされた Issue があるこのワークスペースの起動時に実行される前に、再確認してください。",
+          "vmRecipeChangedBody": "<code>mio.yaml</code> は前回の承認後に変更されました。VM のプロビジョニングに先立って実行される前に、再確認してください。",
+          "setupRunBody": "このリポジトリの <code>mio.yaml</code> は、このワークスペースの作成時にお使いのマシンで実行されます。<repo/> を信頼できる場合のみ実行してください。",
+          "archiveRunBody": "このリポジトリの <code>mio.yaml</code> は、このワークスペースの削除時にお使いのマシンで実行されます。<repo/> を信頼できる場合のみ実行してください。",
+          "issueCommandRunBody": "このリポジトリの <code>mio.yaml</code> は、リンクされた Issue があるこのワークスペースの起動時にお使いのマシンで実行されます。<repo/> を信頼できる場合のみ実行してください。",
+          "vmRecipeRunBody": "このリポジトリの <code>mio.yaml</code> は、VM のプロビジョニング前にお使いのマシンで実行されます。<repo/> を信頼できる場合のみ実行してください。",
           "newSetupScript": "新しいセットアップスクリプト",
           "setupScript": "セットアップスクリプト",
           "newArchiveScript": "新しいアーカイブスクリプト",
@@ -6792,7 +6792,7 @@
           "fdbc6cb064": "検出されたセットアップスクリプト",
           "822ff300ad": "閉じる",
           "5bfd5c8779": "セットアップスクリプトを閉じる",
-          "ignoresSharedSetup": "このリポジトリは共有の <yaml>orca.yaml</yaml> セットアップスクリプトを無視します。ローカルコマンドを追加するか、設定でソースを変更してください。",
+          "ignoresSharedSetup": "このリポジトリは共有の <yaml>mio.yaml</yaml> セットアップスクリプトを無視します。ローカルコマンドを追加するか、設定でソースを変更してください。",
           "reviewSetupScript": "セットアップスクリプトを確認",
           "foundSetupScriptIn": "<file>{{source}}</file> にセットアップスクリプトが見つかりました。",
           "7275f674cc": "検出されたセットアップ",
@@ -7068,12 +7068,12 @@
           "copyLinkFailure": "リンクのコピーに失敗しました",
           "issueLinkLabel": "Issue リンク",
           "cliHeader": "Mio CLI",
-          "cliCreatedFromAgent": "Agent が `orca worktree create` で作成",
-          "cliCreatedFromShell": "`orca worktree create` で作成",
+          "cliCreatedFromAgent": "Agent が `mio worktree create` で作成",
+          "cliCreatedFromShell": "`mio worktree create` で作成",
           "cliStartupAgent": "{{value0}} で開始",
           "cliCreated": "Mio CLI が作成",
           "linkedJira": "リンク済み Jira {{value0}}",
-          "openInOrcaBrowser": "Mio ブラウザで開く"
+          "openInMioBrowser": "Mio ブラウザで開く"
         },
         "WorktreeCardMetadataStatusBadges": {
           "fe188062a1": "状態: オープン",
@@ -7667,10 +7667,10 @@
           "port": "ポート",
           "identityFile": "秘密鍵ファイル",
           "identityFilePlaceholder": "~/.ssh/id_ed25519 (オプション)",
-          "nameInOrca": "Mio での名前",
+          "nameInMio": "Mio での名前",
           "serverNamePlaceholder": "開発環境",
           "accessLink": "アクセスリンク",
-          "pairingCodePlaceholder": "orca://pair?code=...",
+          "pairingCodePlaceholder": "mio://pair?code=...",
           "sshImportAlreadySynced": "~/.ssh/config はすでに同期されています。",
           "sshImportFailed": "SSH 構成のインポートに失敗しました。",
           "advanced": "詳細設定",
@@ -7693,7 +7693,7 @@
           "sshConfigPickerEmptyHint": "そこにホストエントリを追加するか、戻って詳細を手動で入力します。",
           "sshConfigPickerNoMatchHint": "別のフィルターを試すか、戻って手動で入力してください。",
           "sshConfigPickerMoreResults": "最初の {{value0}} 一致を表示します。フィルターを絞り込んでさらに検索します。",
-          "sshConfigPickerInOrca": "Mio で",
+          "sshConfigPickerInMio": "Mio で",
           "sshConfigPickerPreviouslyRemoved": "Mio から削除されました",
           "sshConfigPickerBack": "戻る",
           "fillFromSshConfig": "~/.ssh/config から入力します…",
@@ -7878,7 +7878,7 @@
           "showError": "検出されたワークツリーを表示できませんでした。もう一度お試しください。"
         },
         "repoHeaderProjectActions": {
-          "hideNonOrcaWorktrees": "Mio 以外のワークツリーを非表示にする",
+          "hideNonMioWorktrees": "Mio 以外のワークツリーを非表示にする",
           "showHiddenWorktrees": "非表示のワークツリーを表示する"
         },
         "useWorktreeCardLinkedDetails": {
@@ -8210,7 +8210,7 @@
           "retrySetup": "再試行",
           "installing": "インストール中...",
           "hostUnavailable": "このワークスペースのマシンにはまだスキルをインストールできません。",
-          "replaceWithOrcaCopy": "Mio版に置き換える",
+          "replaceWithMioCopy": "Mio版に置き換える",
           "copyCommandAria": "コマンドをコピー",
           "ed197f59a2": "コマンドをコピー",
           "failedToCopyCommand": "コマンドのコピーに失敗しました。",
@@ -9023,14 +9023,13 @@
           "5f539ff331": "ペアリングされたデバイス"
         },
         "MobileSettingsPane": {
-          "b5a2ed83ff": "アプリストア",
+          "b5a2ed83ff": "Mio のリリース",
           "e7a3ae8c4e": "モバイル",
           "174f4a3c6d": "スマートフォンからターミナルと Agent を操作します。",
           "682293cadf": "左サイドバー上部に Mio Mobile ボタンを表示します。",
           "d4f2b65f30": "サイドバーに Mio Mobile ショートカットを表示します。",
-          "installIntro": "上流の Orca Mobile アプリを次からインストールします。",
+          "installIntro": "Mio Mobile の入手先は",
           "installOutro": "からインストールし、以下でペアリングしてください。",
-          "androidApkLabel": "Android APK",
           "49089c92b3": "Mio Mobile ボタンを表示"
         },
         "NotificationsPane": {
@@ -9067,7 +9066,7 @@
           "05f5c5ab50": "Agent が入力を求めている"
         },
         "OpenAiTranscriptionKeyDialog": {
-          "d246b2bdb3": "ローカルランタイムキーは、利用可能な場合は Electron 暗号化ストレージを使用して ~/.orca に保存されます。",
+          "d246b2bdb3": "ローカルランタイムキーは、利用可能な場合は Electron 暗号化ストレージを使用して ~/.mio に保存されます。",
           "c3380e4ca5": "sk-...",
           "2f797018f0": "APIキーが設定されました",
           "07ed3e512e": "音声は、OpenAI 音声モデルが選択されている場合にのみ OpenAI に送信されます。",
@@ -9204,10 +9203,10 @@
         },
         "RepositoryHooksSection": {
           "af49e2a19e": "ファイルは存在しますが、Mio は有効な `scripts` または `issueCommand` 定義を見つけることができませんでした。",
-          "39da2ae12f": "orca.yaml",
-          "bbbd6e0bc4": "コマンドソースとorca.yaml",
+          "39da2ae12f": "mio.yaml",
+          "bbbd6e0bc4": "コマンドソースとmio.yaml",
           "c9bc1bfd8f": "詳細設定",
-          "610d90fdbd": "コマンドソースと orca.yaml の詳細。",
+          "610d90fdbd": "コマンドソースと mio.yaml の詳細。",
           "4084720f47": "{{artifact_url}} を完了",
           "2cc27dc12b": "リンクされた Issue コマンドのユーザーごとのオプションのオーバーライド。",
           "b91a0f297d": "ワークツリーがアーカイブされる前に実行されるローカルおよび共有スクリプト。",
@@ -9215,7 +9214,7 @@
           "793dcee97d": "いつ実行するか",
           "63e1783173": "セットアップスクリプトが使用可能な場合のデフォルトの動作を選択します。",
           "30d555acd2": "新規ワークツリーの作成後に実行されるローカルおよび共有スクリプト。",
-          "8567127a40": "ワークツリーが作成またはアーカイブされるときに実行されるスクリプト。ローカルスクリプトはこのマシンに保存されます。 「orca.yaml」スクリプトはチームと共有されます。",
+          "8567127a40": "ワークツリーが作成またはアーカイブされるときに実行されるスクリプト。ローカルスクリプトはこのマシンに保存されます。 「mio.yaml」スクリプトはチームと共有されます。",
           "5d940bde5c": "ローカルスクリプトを追加",
           "8c2893fae0": "単一のシェルスクリプトとして実行されます。このマシンに保存されます。",
           "40a446ae16": "- あなただけのために、このマシンで",
@@ -9227,7 +9226,7 @@
           "5426ecbdcb": "ローカルスクリプトは実行されません",
           "95a0411b3e": "テンプレート",
           "175daba180": "例",
-          "623e0c9f31": "`orca.yaml` を解析できませんでした",
+          "623e0c9f31": "`mio.yaml` を解析できませんでした",
           "07ba35bc68": "`scripts:` の下のインデントを確認してください。フックキーは2スペース、コマンド行は4スペースにします。",
           "787ca433ef": "サポートされているキーのみを定義してください: `scripts`、`setup`、`archive`、`issueCommand`。",
           "ecc73d9125": "下の動作するテンプレートと比較し、必要に応じてその形式をコピーしてください。",
@@ -9238,15 +9237,15 @@
           "0fa21e19ec": "ワークスペースの名前。通常はブランチ名に基づきます。",
           "54c73d88d0": "作成されるワークツリーへのパス。セットアップコマンドはこのディレクトリから実行されます。",
           "30952c4aa4": "メインリポジトリチェックアウトへのパス。 .env などの共有ファイルをワークツリーにコピーする場合に便利です。",
-          "9b821fa19d": "# 例: echo \"$ORCA_WORKSPACE_NAME をクリーンアップしています\"",
+          "9b821fa19d": "# 例: echo \"$MIO_WORKSPACE_NAME をクリーンアップしています\"",
           "6f90ebe3fd": "ワークツリーがアーカイブまたは削除される前に実行されます。",
-          "a3fc966677": "# 例: pnpm install cp \"$ORCA_ROOT_PATH/.env\" \"$ORCA_WORKTREE_PATH/.env\"",
+          "a3fc966677": "# 例: pnpm install cp \"$MIO_ROOT_PATH/.env\" \"$MIO_WORKTREE_PATH/.env\"",
           "f0710e1c83": "新規ワークツリーが作成された後に実行されます。 deps をインストールし、env ファイルをコピーし、移行を実行します。",
-          "8561b0665f": "まず orca.yaml、次にローカルのコマンドの順です。",
-          "0e8b2a520d": "orca.yaml を無視します。ローカルコマンドのみを実行します。",
+          "8561b0665f": "まず mio.yaml、次にローカルのコマンドの順です。",
+          "0e8b2a520d": "mio.yaml を無視します。ローカルコマンドのみを実行します。",
           "83dc78202a": "ローカルのみ",
           "29397e8bbc": "コミットされたリポジトリコマンドのみを実行します。ローカルコマンドを無視します。",
-          "d88b6ff88f": "orca.yaml のみ",
+          "d88b6ff88f": "mio.yaml のみ",
           "99e3264a49": "選択した場合のみセットアップを実行します。",
           "15debc1fd9": "デフォルトでスキップ",
           "022ba10cf2": "セットアップを自動的に実行します。",
@@ -9258,17 +9257,17 @@
           "d2b3016c20": "共有",
           "4611b78617": "コマンドソース",
           "c5a55a2d2e": "詳細設定",
-          "0ce113fd7b": "ローカルスクリプトは保存されますが、スクリプトソースは orca.yaml のみに設定されます。",
-          "7f78e5eea6": "ローカルスクリプトが保存されます。 Mio は、使用するスクリプトソースを推奨する前に orca.yaml を引き続きチェックします。",
+          "0ce113fd7b": "ローカルスクリプトは保存されますが、スクリプトソースは mio.yaml のみに設定されます。",
+          "7f78e5eea6": "ローカルスクリプトが保存されます。 Mio は、使用するスクリプトソースを推奨する前に mio.yaml を引き続きチェックします。",
           "2b6356e744": "保存済み",
           "81057d5f71": "保存中…",
           "da37d6f10e": "コピー",
           "3149964b66": "コピーしました",
           "waitForSetupBeforeAgent": "セットアップが完了するまで待ってから Agent を開始してください",
           "issueCommandDescription": "任意の上書きです。リンクされた Issue または PR の URL には <artifactUrl>{{artifact_url}}</artifactUrl> を使用します。",
-          "issueCommandSharedDefault": "空欄のままにすると、<yaml>orca.yaml</yaml> のリポジトリのデフォルトを使用します。",
-          "issueCommandOptionalDefault": "空欄のままにすると、<yaml>orca.yaml</yaml> にリポジトリのデフォルトがあればそれを使用します。",
-          "commandSourceDescription": "<yaml>orca.yaml</yaml> とローカルの両方にコマンドがある場合は、どちらを実行するかを選択します。",
+          "issueCommandSharedDefault": "空欄のままにすると、<yaml>mio.yaml</yaml> のリポジトリのデフォルトを使用します。",
+          "issueCommandOptionalDefault": "空欄のままにすると、<yaml>mio.yaml</yaml> にリポジトリのデフォルトがあればそれを使用します。",
+          "commandSourceDescription": "<yaml>mio.yaml</yaml> とローカルの両方にコマンドがある場合は、どちらを実行するかを選択します。",
           "issueCommandWslStopped": "WSL ディストリビューション {{distro}} は停止しています。このコマンドを表示または編集するには、そこでターミナルを開いてください。",
           "bfdb1266ce": "アーカイブスクリプト",
           "1c17e751c4": "セットアップをいつ実行するか",
@@ -9276,8 +9275,8 @@
           "88c6d1e54a": "コマンドソース",
           "01bdba296f": "ワークツリーフック",
           "1ecf0b115a": "セットアップスクリプト",
-          "yamlDetected": "<yaml>orca.yaml</yaml> を検出しました",
-          "yamlNotDetected": "<yaml>orca.yaml</yaml> は検出されませんでした",
+          "yamlDetected": "<yaml>mio.yaml</yaml> を検出しました",
+          "yamlNotDetected": "<yaml>mio.yaml</yaml> は検出されませんでした",
           "yamlNotDetectedDescription": "追加すると、スクリプトをチームと共有できます。",
           "copyTemplate": "テンプレートをコピー"
         },
@@ -9677,7 +9676,7 @@
           "25b0004fbf": "ターミナルがアクティブです",
           "781cb74d22": "ターミナルペインから実行します。",
           "cb02e00202": "ターミナル",
-          "d8c988dab4": "~/.orca/keybindings.json",
+          "d8c988dab4": "~/.mio/keybindings.json",
           "shortcutUnavailable": "ショートカットは利用できなくなりました。",
           "9a3a3ca03d": "キーボードショートカット"
         },
@@ -9777,7 +9776,7 @@
           "removing": "削除中…",
           "testing": "テスト中…",
           "select": "{{label}} を選択",
-          "orcaServer": "Mio サーバー",
+          "mioServer": "Mio サーバー",
           "moreActions": "{{label}} のその他の操作",
           "testConnection": "接続をテスト",
           "edit": "編集…",
@@ -9822,7 +9821,7 @@
           "reconnectOnLaunch": "起動時に再接続",
           "reconnectOnLaunchHelp": "オフにすると、Mio は起動時にこのホストと、それを経由する Mio サーバーを、接続するまで切断したままにします。",
           "allowRemoteCliControl": "このホストにワークスペース内の Mio ブラウザのタブの操作を許可する",
-          "allowRemoteCliControlHelp": "新しいホストではデフォルトでオンです。このホストの Agent と orca コマンドは、このホストのワークスペース内に限り、接続中のみ、このデスクトップの Mio ブラウザのタブを開いて読み取り、操作できます。操作中のタブにはホスト名が表示されます。このホストで古い Mio が起動したターミナルで orca オーケストレーションコマンドを実行する場合も、この設定をオンにする必要があります。ファイル、クリップボード、Cookie は読み取れません。",
+          "allowRemoteCliControlHelp": "新しいホストではデフォルトでオンです。このホストの Agent と mio コマンドは、このホストのワークスペース内に限り、接続中のみ、このデスクトップの Mio ブラウザのタブを開いて読み取り、操作できます。操作中のタブにはホスト名が表示されます。このホストで古い Mio が起動したターミナルで mio オーケストレーションコマンドを実行する場合も、この設定をオンにする必要があります。ファイル、クリップボード、Cookie は読み取れません。",
           "addHost": "ホストを追加",
           "proxyConnectionReuse": "1 つのプロキシ接続を再利用",
           "proxyConnectionReuseHelp": "低速な ProxyCommand や ProxyJump ホスト経由の接続が速くなります。ssh_config がホスト固有の Match や %h ルールに依存していない場合にのみ有効にしてください。",
@@ -10164,7 +10163,7 @@
           "d8216eb22e": "これにより、WSL シェルコマンドが削除されます。 Mio 自体は Windows にインストールされたままになります。",
           "e49688f67f": "`{{value0}}` を WSL に登録しますか?",
           "61ac55278e": "WSL から {{value0}} を削除しますか?",
-          "7aa456a460": "WSL 内の~/.local/binに「orca-ide」を登録します。",
+          "7aa456a460": "WSL 内の~/.local/binに「mio」を登録します。",
           "0307677bb9": "WSL CLI 登録を確認しています…"
         },
         "accounts": {
@@ -10345,7 +10344,7 @@
             "651f35b2c6": "スイッチャー",
             "e5bc35d59e": "ウィンドウ",
             "d18b54ca90": "ドック",
-            "1f2880a9d5": "orca",
+            "1f2880a9d5": "mio",
             "2cfb3420c0": "アプリアイコン",
             "e80c2af428": "Dock とウィンドウのスイッチャーに表示されるアプリのアイコンを選択します。",
             "839fb1e3ed": "ツールボックス",
@@ -10668,7 +10667,7 @@
               "2fb24d17db": "Chrome、Edge、またはその他のブラウザから Cookie をインポートすると、Agent がログインを再利用できるようになります。",
               "cee44fb442": "オートメーション",
               "a57c2172dc": "Agent ブラウザ",
-              "f5b8fdddf5": "orca-cli",
+              "f5b8fdddf5": "mio-cli",
               "e5a784bc54": "インストール",
               "9d97446873": "Agent",
               "a2d489263e": "スキル",
@@ -11198,8 +11197,8 @@
               "b8ddd13195": "Agent エミュレータ",
               "1ad6fb6230": "デフォルトのデバイス",
               "ac0a985873": "エミュレータスキル",
-              "9353854ff3": "orca emulator",
-              "d4b7833894": "orca cli",
+              "9353854ff3": "mio emulator",
+              "d4b7833894": "mio cli",
               "84e5706975": "serve-sim",
               "7c5a8a2bee": "xcode",
               "bec7231663": "iPad",
@@ -11370,7 +11369,7 @@
             "94e04427f6": "環境",
             "664f1a8984": "継続的インテグレーション",
             "5854a5c752": "ci",
-            "69637f4dc4": "orca_telemetry_disabled",
+            "69637f4dc4": "mio_telemetry_disabled",
             "058550f6bc": "追跡しない",
             "83a6cd79b3": "追跡しない",
             "f7a2d9f137": "テレメトリ送信を無効にする環境変数。",
@@ -11419,13 +11418,13 @@
         },
         "repository": {
           "search": {
-            "bc7e504b8e": ".orca/issue-command",
-            "603c68b68c": "orca.yaml",
+            "bc7e504b8e": ".mio/issue-command",
+            "603c68b68c": "mio.yaml",
             "9dc60d7f6d": "GitHub",
             "ec70364df2": "ワークフロー",
             "66b584bd6c": "コマンドを出す",
             "2011a6a4f2": "github Issue コマンド",
-            "d42d1e49c0": "orca.yaml およびオプションのローカルオーバーライドを介して構成されたファイルベースのリンクされた Issue コマンド。",
+            "d42d1e49c0": "mio.yaml およびオプションのローカルオーバーライドを介して構成されたファイルベースのリンクされた Issue コマンド。",
             "c5e8bdbcbb": "デフォルトでスキップ",
             "a69c5cbe90": "デフォルトで実行される",
             "80c490b012": "聞く",
@@ -11438,10 +11437,10 @@
             "0432d2fb7c": "ローカル",
             "ed269fad69": "コマンドソース",
             "19f58d6d89": "詳細設定",
-            "d141897c90": "コマンドソースと orca.yaml の詳細。",
+            "d141897c90": "コマンドソースと mio.yaml の詳細。",
             "cc11699c3d": "詳細設定",
             "bf460fded8": "yaml",
-            "9cad92fe77": "orca.yaml フック",
+            "9cad92fe77": "mio.yaml フック",
             "6b80f7d3c8": "ローカル設定スクリプト",
             "a1a4c51d58": "アーカイブコマンド",
             "fbfd2386e8": "アーカイブスクリプト",
@@ -11590,7 +11589,7 @@
           "search": {
             "ca6a0c2df7": "ショートカット",
             "4811a8264a": "ターミナルファースト",
-            "afda131738": "orca first",
+            "afda131738": "mio first",
             "0ecfc47434": "競合",
             "0f8cb15582": "Agent",
             "f1adebbe8c": "シェル",
@@ -12143,9 +12142,9 @@
                   "1a9475dace": "詳しく見る",
                   "19fb419c12": "Gitea の認証情報は設定されていますが、認証できませんでした。トークン、API ベース URL、リポジトリの権限を確認し、環境変数を変更した場合は Mio を再起動してください。",
                   "60708f23da": "は、Mio がリモートから API URL を取得できない場合のみ設定します。",
-                  "709057ad91": "ORCA_GITEA_API_BASE_URL",
+                  "709057ad91": "MIO_GITEA_API_BASE_URL",
                   "6da9dfa5de": "（プライベートリポジトリ用）。また、",
-                  "6d5c2a3005": "ORCA_GITEA_TOKEN",
+                  "6d5c2a3005": "MIO_GITEA_TOKEN",
                   "fcbe0469fd": "パブリックリポジトリは git リモートから検出されます。設定:",
                   "0613928cb3": "このランタイムでは、Gitea の状態をまだ取得できません。",
                   "05863d2599": "Gitea REST API 経由の PR とコミットステータス。",
@@ -12153,11 +12152,11 @@
                   "0b5242f8a2": "{{value0}} · PR とコミットステータス",
                   "40f678df73": "Azure DevOps の認証情報は設定されていますが、認証できませんでした。トークン、API ベース URL、リポジトリの権限を確認し、環境変数を変更した場合は Mio を再起動してください。",
                   "7bd345e3f6": "は、Mio が git リモートから API のベース URL を取得できない場合のみ設定します。",
-                  "186a6689df": "ORCA_AZURE_DEVOPS_API_BASE_URL",
+                  "186a6689df": "MIO_AZURE_DEVOPS_API_BASE_URL",
                   "b8a10b07c1": "。設定:",
-                  "fbfd237f5e": "ORCA_AZURE_DEVOPS_ACCESS_TOKEN",
+                  "fbfd237f5e": "MIO_AZURE_DEVOPS_ACCESS_TOKEN",
                   "087feb92f1": "、または",
-                  "48842720d2": "ORCA_AZURE_DEVOPS_TOKEN",
+                  "48842720d2": "MIO_AZURE_DEVOPS_TOKEN",
                   "7bbc9c64f0": "設定:",
                   "f3f47dc7de": "このランタイムでは、Azure DevOps の状態をまだ取得できません。",
                   "0eb50d5593": "Azure DevOps REST API トークン経由の PR とビルドステータス。",
@@ -12194,7 +12193,7 @@
           "3c4d5e6f7a": "クライアントのデフォルトを上書き",
           "4d5e6f7a8b": "クライアントのデフォルトを継承",
           "5e6f7a8b9c": "リセット",
-          "6f7a8b9cad": "相対パス（例: .orca/ワークツリー）を指定するとプロジェクトごとの場所になり、絶対パスを指定すると全プロジェクトで 1 つのフォルダーを共有します。"
+          "6f7a8b9cad": "相対パス（例: .mio/ワークツリー）を指定するとプロジェクトごとの場所になり、絶対パスを指定すると全プロジェクトで 1 つのフォルダーを共有します。"
         },
         "ProviderHostScopeControl": {
           "scope_label": "{{value0}}: {{value1}}",
@@ -12283,8 +12282,8 @@
         },
         "PrivacyDiagnosticsRows": {
           "5a7cbe069a": "DO_NOT_TRACK=1 が設定されています — 診断ファイルの作成と送信は無効です。",
-          "63d03261d1": "ORCA_TELEMETRY_DISABLED=1 が設定されています — 診断ファイルの作成と送信は無効です。",
-          "d37e92a06b": "ORCA_DIAGNOSTICS_DISABLED=1 が設定されています — アプリ診断はオフです。",
+          "63d03261d1": "MIO_TELEMETRY_DISABLED=1 が設定されています — 診断ファイルの作成と送信は無効です。",
+          "d37e92a06b": "MIO_DIAGNOSTICS_DISABLED=1 が設定されています — アプリ診断はオフです。",
           "5ebb31e1fb": "CI で実行中です — 診断はオフです。",
           "e27c8d45bf": "環境変数により診断は無効になっています。"
         },
@@ -12378,13 +12377,13 @@
           "notificationPlayground": "通知プレイグラウンド",
           "notificationPlaygroundDescription": "トーストレイアウト、復元操作、長文コピーの折り返しを確認するための開発専用トリガー。",
           "devOnly": "開発専用",
-          "orcaCloud": "Orca Cloud",
-          "orcaCloudDescription": "ファーストパーティクラウドサインインの開発者限定プレビュー。本番環境では非表示。開発環境では、ORCA_CLOUD_API_URLとORCA_CLOUD_CLIENT_IDを設定するとサイドバーのアカウント切替にも表示されます。",
-          "orcaCloudStatus": "状態",
-          "orcaCloudSignOut": "サインアウト",
-          "orcaCloudConnect": "プロファイルを接続",
-          "orcaCloudRefresh": "ステータスを更新",
-          "orcaCloudNotConfigured": "ORCA_CLOUD_API_URLとORCA_CLOUD_CLIENT_IDを設定して、この開発ビルドで Orca Cloudのサインインをプレビューします。",
+          "mioCloud": "Mio Cloud",
+          "mioCloudDescription": "ファーストパーティクラウドサインインの開発者限定プレビュー。本番環境では非表示。開発環境では、MIO_CLOUD_API_URLとMIO_CLOUD_CLIENT_IDを設定するとサイドバーのアカウント切替にも表示されます。",
+          "mioCloudStatus": "状態",
+          "mioCloudSignOut": "サインアウト",
+          "mioCloudConnect": "プロファイルを接続",
+          "mioCloudRefresh": "ステータスを更新",
+          "mioCloudNotConfigured": "MIO_CLOUD_API_URLとMIO_CLOUD_CLIENT_IDを設定して、この開発ビルドで Mio Cloudのサインインをプレビューします。",
           "deleteAnywayClicked": "とにかく削除をクリックしました"
         },
         "EphemeralVmRecipeRow": {
@@ -12444,13 +12443,13 @@
           "copy": "コピー",
           "copied": "コピーしました",
           "recipes": "レシピ",
-          "recipesHelp": "orca.yaml と有効なプラグインのレシピがここに表示され、ワークスペースを起動できます。",
+          "recipesHelp": "mio.yaml と有効なプラグインのレシピがここに表示され、ワークスペースを起動できます。",
           "checking": "レシピを確認中…",
           "none": "レシピはまだ見つかりません。",
           "cloudVmSkillTitle": "クラウド VM セットアップスキル",
           "cloudVmRefresh": "クラウド VM レシピを更新",
           "setUpWithAgent": "Agent でセットアップ",
-          "setUpWithAgentHint": "{{repo}} でデフォルトの Agent を起動します。Agent が orca.yaml を編集し、doctor が成功するまで実行して、PR を作成します。",
+          "setUpWithAgentHint": "{{repo}} でデフォルトの Agent を起動します。Agent が mio.yaml を編集し、doctor が成功するまで実行して、PR を作成します。",
           "setUpWithAgentNoRepo": "先にプロジェクトを追加してください。"
         },
         "ephemeralVmsExperimentalSetting": {
@@ -12494,7 +12493,7 @@
                 "tickets": "チケット",
                 "issues": "Issue",
                 "skill": "スキル",
-                "orcaLinear": "orca-linear"
+                "mioLinear": "mio-linear"
               }
             }
           }
@@ -12535,9 +12534,9 @@
           "signIn": "Relay にサインイン",
           "localDescription": "スマートフォンがこの Wi‑Fi または Tailscale に接続されている必要があります。アカウントは不要です。",
           "pathGroup": "スマートフォンがこのコンピュータに到達する方法",
-          "anywhereTitle": "Orca Relay",
+          "anywhereTitle": "Mio Relay",
           "anywhereDescription": "スマートフォンはモバイル回線または任意の Wi‑Fi から接続できます。サインインが必要なのは Relay のみです。",
-          "relayUnavailable": "このビルドでは Orca Relay を利用できません。LAN をご利用ください。",
+          "relayUnavailable": "このビルドでは Mio Relay を利用できません。LAN をご利用ください。",
           "signInAgain": "再度サインインしてください",
           "localTitle": "LAN",
           "retrying": "再試行中",
@@ -12571,7 +12570,7 @@
         },
         "LinearAgentSkillPane": {
           "title": "Linear",
-          "description": "Mio で Linear の Issue を参照し、リンク済みワークスペースを開始して、/orca-linear で Agent から更新できます。",
+          "description": "Mio で Linear の Issue を参照し、リンク済みワークスペースを開始して、/mio-linear で Agent から更新できます。",
           "skillTitle": "Linear スキル",
           "howToUse": "プロンプト例",
           "howToUseDescription": "カードをクリックするとプロンプトをコピーできます。スキルのインストール後、Linear にリンクしたワークツリーで使用してください。",
@@ -12579,7 +12578,7 @@
           "manageConnectionLink": "連携"
         },
         "MobileRelayBetaNotice": {
-          "notice": "Orca Relay はベータ版です。"
+          "notice": "Mio Relay はベータ版です。"
         },
         "EditorFontFamilySetting": {
           "description": "ファイルエディターと差分ビューで使用されるフォント。空の場合はターミナルフォントに従います。",
@@ -12631,9 +12630,9 @@
           "failed": "更新に失敗しました",
           "legacyHelp": "このサーバーではリモート更新を利用できません。サーバー上で Mio を更新してください。",
           "managedOverSshHelp": "このサーバーはこのデスクトップから SSH で更新されます。リモート Mio サーバーの行にある「更新」を使ってください。",
-          "nodeServerHelp": "リモート更新はオフです：このサーバーは Mio の Node サーバー（orcad）と同様に、組み込みのアップデーターなしで Mio を実行しています。サーバーに新しい Mio リリースをインストールしてから、orca serve を再起動してください。",
+          "nodeServerHelp": "リモート更新はオフです：このサーバーは Mio の Node サーバー（miod）と同様に、組み込みのアップデーターなしで Mio を実行しています。サーバーに新しい Mio リリースをインストールしてから、mio serve を再起動してください。",
           "updaterNotStartedHelp": "リモート更新はオフです：このサーバーの Mio はアップデーターを起動していません。サーバーで Mio を再起動してもう一度確認するか、サーバー上で更新してください。",
-          "headlessServeHelp": "リモート更新はオフです：このサーバーは更新スーパーバイザーなしで orca serve を実行しているため、新しいバージョンで自動的に再起動できません。サーバーで Mio を更新してから、サービスを再起動してください。",
+          "headlessServeHelp": "リモート更新はオフです：このサーバーは更新スーパーバイザーなしで mio serve を実行しているため、新しいバージョンで自動的に再起動できません。サーバーで Mio を更新してから、サービスを再起動してください。",
           "systemPackageHelp": "リモート更新はオフです：このサーバーの Mio はシステムパッケージまたは別のインストーラーでインストールされており、そちらで更新する必要があります。インストールしたときと同じ方法で更新してください（.deb や .rpm なら apt や dnf など）。",
           "devBuildHelp": "リモート更新はオフです：このサーバーは開発ビルドを実行しています。ソースチェックアウトから更新してください。"
         },
@@ -12643,9 +12642,9 @@
         },
         "BrowserLinkRoutingModifierSetting": {
           "titleSystem": "Shift を押しながらクリックすると Web ブラウザで開きます",
-          "titleOrca": "Shift を押しながらクリックすると Mio で開きます",
+          "titleMio": "Shift を押しながらクリックすると Mio で開きます",
           "descriptionSystem": "リンクは Mio で開きます。{{chord}}+クリックすると、システムのブラウザで開きます。",
-          "descriptionOrca": "リンクはシステムのブラウザで開きます。有効にすると、{{chord}}+クリックで Mio 内蔵のブラウザで開きます。"
+          "descriptionMio": "リンクはシステムのブラウザで開きます。有効にすると、{{chord}}+クリックで Mio 内蔵のブラウザで開きます。"
         },
         "BrowserLinkRoutingBackgroundSetting": {
           "title": "リンクをバックグラウンドで開く",
@@ -12712,9 +12711,9 @@
           "gitTab": "Git URL",
           "localLabel": "プラグインフォルダーパス",
           "localPlaceholder": "プラグインフォルダーのパス",
-          "localHelp": "orca-plugin.json があるフォルダー",
+          "localHelp": "mio-plugin.json があるフォルダー",
           "gitLabel": "リポジトリ URL",
-          "gitPlaceholder": "https://github.com/acme/orca-notes",
+          "gitPlaceholder": "https://github.com/acme/mio-notes",
           "gitHelp": "リポジトリ、リリース、またはタグのリンクを貼り付けてください。#tag や #commit がない場合は最新のバージョンタグを使用します。",
           "cancel": "キャンセル",
           "installing": "インストール中…",
@@ -12764,7 +12763,7 @@
           "title": "カタログのソース",
           "description": "プラグインを掲載する Git リポジトリ",
           "urlLabel": "Git URL",
-          "urlDescription": "HTTPS または SSH (orca-catalog.json を含む)",
+          "urlDescription": "HTTPS または SSH (mio-catalog.json を含む)",
           "urlPlaceholder": "https://git.example.com/team/plugins.git",
           "refLabel": "Git の ref",
           "refDescription": "ブランチ、タグ、またはコミット",
@@ -12893,19 +12892,19 @@
           "switchBack": "元に戻す"
         },
         "pluginError": {
-          "installManifestMissing": "読み取り可能なorca-plugin.jsonが見つかりません。プラグインのルートフォルダーを選択してください。",
-          "installManifestInvalid": "orca-plugin.jsonが無効です。プラグイン作成者にマニフェストの修正を依頼してください。",
+          "installManifestMissing": "読み取り可能なmio-plugin.jsonが見つかりません。プラグインのルートフォルダーを選択してください。",
+          "installManifestInvalid": "mio-plugin.jsonが無効です。プラグイン作成者にマニフェストの修正を依頼してください。",
           "incompatible": "このプラグインには異なる Mio バージョンが必要です。",
           "installUnsafePath": "プラグインに安全でないファイルパスまたはシンボリックリンクが含まれているためインストールされませんでした。",
           "installLimit": "プラグインが Mio のインストールサイズまたはファイル数制限を超過しています。",
           "installGit": "この Git リビジョンを取得できませんでした。URL、#ref、アクセス権を確認してください。",
-          "invalidManifestMissing": "プラグインルートにorca-plugin.jsonがありません。追加してからプラグインを更新してください。",
-          "invalidManifest": "orca-plugin.jsonが無効です。修正してからプラグインを更新してください。",
+          "invalidManifestMissing": "プラグインルートにmio-plugin.jsonがありません。追加してからプラグインを更新してください。",
+          "invalidManifest": "mio-plugin.jsonが無効です。修正してからプラグインを更新してください。",
           "installedManifestUnloadable": "このバージョンはこの Mio では読み込めません。更新するか再インストールしてください。",
           "invalidArtifact": "ワーカーまたはパネルのファイルが見つからないか安全ではありません。修正してから更新してください。",
           "consentChanged": "確認中にこのプラグインが変更されました。もう一度確認してください。",
           "installGitMoved": "Mio が確認した後にリポジトリが変更されました。もう一度お試しください。",
-          "installReservedIdentity": "このプラグインは Orca 公式プラグイン用に予約された名前を使用しています。公式プラグインは Orca のカタログからのみインストールできます。独自のコピーやフォークの場合は、orca-plugin.json の \"id\" を \"orca-\" で始まらないように変更し、\"publisher\" を自分の名前に設定してください。"
+          "installReservedIdentity": "このプラグインは Mio 公式プラグイン用に予約された名前を使用しています。公式プラグインは Mio のカタログからのみインストールできます。独自のコピーやフォークの場合は、mio-plugin.json の \"id\" を \"mio-\" で始まらないように変更し、\"publisher\" を自分の名前に設定してください。"
         },
         "plugins": {
           "search": {
@@ -12924,7 +12923,7 @@
           "manageKeys": "キーを管理",
           "addAccess": "アクセスを追加",
           "setupSkillTitle": "2. Agent スキルをインストール",
-          "setupSkillBody": "Agent が /orca-linear で課題の参照、更新、トリアージ、プル／MR の添付を行えるようにします。",
+          "setupSkillBody": "Agent が /mio-linear で課題の参照、更新、トリアージ、プル／MR の添付を行えるようにします。",
           "setupVisibleTitle": "3. タスクに Linear を表示",
           "setupVisibleBody": "Linear をタスクのソース選択とサイドバーのショートカットに表示します。",
           "setupTitle": "セットアップチェックリスト",
@@ -12935,8 +12934,8 @@
           "notesIntro": "Linear の接続とスキルのインストール後に役立つポイントです。",
           "noteLinkedTitle": "Linear の Issue から開始",
           "noteLinkedBody": "チケット操作は、タスクから作成したワークツリーで最も効果的です。Issue がコンテキストとしてリンクされたままになります。",
-          "noteSlashTitle": "/orca-linear を指定",
-          "noteSlashBody": "チャットで /orca-linear を使うか自然言語で依頼すると、そのターンで Agent がスキルを読み込みます。",
+          "noteSlashTitle": "/mio-linear を指定",
+          "noteSlashBody": "チャットで /mio-linear を使うか自然言語で依頼すると、そのターンで Agent がスキルを読み込みます。",
           "noteKeysTitle": "キーは実行環境ごとに保存",
           "noteKeysBody": "API キーとワークスペースはアクティブな実行環境に保存されます。",
           "noteVisibilityTitle": "非表示にしても接続は維持",
@@ -12953,7 +12952,7 @@
           "connectedHint": "ワークスペースとキーはアクティブな実行環境に保存されます。アクセスはいつでも追加できます。",
           "recheck": "接続を再確認",
           "skillTitle": "Linear Agent スキルをインストール",
-          "skillDescription": "Agent が /orca-linear で課題の参照、更新の投稿、状態変更、プル／MR の添付を行えるようにします。",
+          "skillDescription": "Agent が /mio-linear で課題の参照、更新の投稿、状態変更、プル／MR の添付を行えるようにします。",
           "skillBlocked": "先に Linear に接続してから、Agent 用スキルをインストールしてください。",
           "skillPanelTitle": "Linear スキル",
           "showDescription": "Linear をタスクのソース選択とサイドバーのショートカットに表示します。"
@@ -12984,7 +12983,7 @@
         "RuntimeHostAccessForm": {
           "namePlaceholder": "Linux ワークステーション",
           "accessLink": "アクセスリンク",
-          "accessLinkPlaceholder": "orca://pair?code=...",
+          "accessLinkPlaceholder": "mio://pair?code=...",
           "accessLinkHelp": "Mio は接続前に接続先を表示します。認証情報は非表示のままです。",
           "destination": "リンク先",
           "loopbackTitle": "このリンクはこのデバイス自身を指しています",
@@ -13130,11 +13129,11 @@
           "09f41ce46c": "「成果物を表示」ボタン",
           "7b2b114099": "オープンアーティファクト"
         },
-        "orcaAccount": {
+        "mioAccount": {
           "connected": "接続済み",
           "reconnectRequired": "セッションの有効期限が切れました。クラウド機能を使用するには、再度サインインします。",
           "unavailable": "このビルドでは Mio サインインは利用できません。",
-          "signedOut": "サインインして、Artifacts や Orca Relay などのクラウド機能を使用して Mio を拡張します。",
+          "signedOut": "サインインして、Artifacts や Mio Relay などのクラウド機能を使用して Mio を拡張します。",
           "checking": "アカウントのステータスを確認しています…",
           "account": "Mio アカウント",
           "signOut": "サインアウト",
@@ -13142,7 +13141,7 @@
           "signIn": "Mio にサインインする",
           "title": "Mio アカウント",
           "description": "作業を即座に共有し、どこにいても Mio Mobile からデスクトップにアクセスできます。",
-          "searchDescription": "Artifacts と Orca Relay で使用されるアカウントにサインインまたはサインアウトします。",
+          "searchDescription": "Artifacts と Mio Relay で使用されるアカウントにサインインまたはサインアウトします。",
           "benefitsTitle": "アカウントに含まれています",
           "artifactsTitle": "成果物の共有",
           "artifactsDescription": "HTML ファイルと Markdown ファイルを公開し、Mio からのすべての共有リンクを管理します。",
@@ -13262,10 +13261,10 @@
               "authModeToken": "アクセストークン",
               "authModeBasic": "メールとAPIトークン",
               "disconnect": "Bitbucket の切断",
-              "envManaged": "環境変数を介して設定されます。 Mio でこの認証情報を管理するには、ORCA_BITBUCKET_* 変数の設定を解除します。",
+              "envManaged": "環境変数を介して設定されます。 Mio でこの認証情報を管理するには、MIO_BITBUCKET_* 変数の設定を解除します。",
               "storedAuthFailed": "保存された Bitbucket 認証情報は認証できませんでした。編集するか、トークンにまだ PR へのアクセス権があることを確認してください。",
-              "storedCredential": "このマシンの Mio に保存されます。 ORCA_BITBUCKET_* 環境変数が設定されると優先されます。",
-              "notConfigured": "Bitbucket Cloud アカウントを Atlassian API トークンまたはアクセストークンに接続します。 ORCA_BITBUCKET_* 環境変数も機能し、優先されます。",
+              "storedCredential": "このマシンの Mio に保存されます。 MIO_BITBUCKET_* 環境変数が設定されると優先されます。",
+              "notConfigured": "Bitbucket Cloud アカウントを Atlassian API トークンまたはアクセストークンに接続します。 MIO_BITBUCKET_* 環境変数も機能し、優先されます。",
               "disconnectFailed": "保存された Bitbucket 認証情報を削除できませんでした。",
               "statusLoadFailed": "保存された Bitbucket 認証情報を確認できませんでした。",
               "replaceCredentials": "認証情報を管理",
@@ -13402,9 +13401,9 @@
             "confirmForget": "このデスクトップから登録を解除",
             "keepLinked": "リンクを維持",
             "forgetDescription": "ホストに接続せずに、このサーバーのリンクをここで解除します。ホストが復帰した場合、サーバーはまだそこで動作している可能性があります。",
-            "orcaVersion": "このホストの Mio: {{version}}",
-            "stopOrcaDescription": "SSH ホスト上の Mio を停止し、この一覧から削除します。",
-            "updateOrcaOnHost": "このホストの Mio を更新",
+            "mioVersion": "このホストの Mio: {{version}}",
+            "stopMioDescription": "SSH ホスト上の Mio を停止し、この一覧から削除します。",
+            "updateMioOnHost": "このホストの Mio を更新",
             "updateAnyway": "それでも更新",
             "notNow": "後で",
             "forceUpdate": "このホストでターミナルが実行中です。更新中も実行は続き、Mio のサーバーが再起動するとペインが再接続されます。",
@@ -13483,8 +13482,8 @@
             "failed": "Mio はサーバー上でこれを完了できませんでした。もう一度お試しください。",
             "defaultServer": "実行されませんでした: このサーバーは新しいプロジェクトの既定のホストです。停止する前に「新しいプロジェクトを開く場所」で別のものを選んでください。",
             "wslMoveRunning": "未完了: このサーバーへプロジェクトを移動中です。移動が完了すると Mio が更新します。",
-            "stopIncomplete": "未完了: Mio は現在のサーバーが終了したことを確認できなかったため、更新を開始しませんでした。もう一度試す前に、ホストの ~/.orca-remote 内にあるサーバーのインストールフォルダーで orcad.log を確認してください。",
-            "rollbackStopIncomplete": "未完了: Mio は現在のサーバーが終了したことを確認できなかったため、ロールバックしませんでした。もう一度試す前に、ホストの ~/.orca-remote 内にあるサーバーのインストールフォルダーで orcad.log を確認してください。",
+            "stopIncomplete": "未完了: Mio は現在のサーバーが終了したことを確認できなかったため、更新を開始しませんでした。もう一度試す前に、ホストの ~/.mio-remote 内にあるサーバーのインストールフォルダーで miod.log を確認してください。",
+            "rollbackStopIncomplete": "未完了: Mio は現在のサーバーが終了したことを確認できなかったため、ロールバックしませんでした。もう一度試す前に、ホストの ~/.mio-remote 内にあるサーバーのインストールフォルダーで miod.log を確認してください。",
             "recoveryRequired": "未完了: 中断された更新または停止によって、このホストはロックされています。Mio に「回復」または「停止をキャンセル」が表示されている場合はそれを使ってから、もう一度お試しください。",
             "snapshotSpace": "未完了: このホストには、Mio が更新前に作成するコピーを保存する空き容量がありません。ホストの空き容量を増やしてから、もう一度お試しください。",
             "policyRefused": "未完了: Mio はこのホストでこのビルドを有効化しません。ホストを確認してからもう一度更新するか、より新しい Mio が最後に実行していた場合は先に Mio を更新してください。",
@@ -13543,7 +13542,7 @@
           "refusedLeaveBehind": "このホストの保存済み項目の一部は Mio サーバーに移動できません: {{items}}。「それでも移行」を選ぶとホストに接続し、これらはこのコンピューターに残ります。",
           "refusedLeaveBehindUnnamed": "このホストの保存済み項目の一部は Mio サーバーに移動できません。「それでも移行」を選ぶとホストに接続し、これらはこのコンピューターに残ります。",
           "setupContactLost": "Mio はサーバーのセットアップ中にこのホストとの接続を失いました。ホスト上では何も停止されませんでした。続行するには再度接続してください。",
-          "runtimeNoexec": "このホストでは ~/.orca-remote からのプログラムの実行が許可されていないため、Mio はそこでサーバーを起動できません。これは通常、ホームフォルダーが noexec でマウントされていることを意味します。ホストの管理者にそこでプログラムの実行を許可するよう依頼してから、再度接続してください。",
+          "runtimeNoexec": "このホストでは ~/.mio-remote からのプログラムの実行が許可されていないため、Mio はそこでサーバーを起動できません。これは通常、ホームフォルダーが noexec でマウントされていることを意味します。ホストの管理者にそこでプログラムの実行を許可するよう依頼してから、再度接続してください。",
           "automationsLeftDisabled_one": "このホストの Mio サーバーは {{count}} 件の自動化を引き継ぎましたが、再度オンにできませんでした。自動化でオンにしてください。",
           "automationsLeftDisabled_other": "このホストの Mio サーバーは {{count}} 件の自動化を引き継ぎましたが、再度オンにできませんでした。自動化でオンにしてください。",
           "windowsBuildUnsupported": "このホストは Windows 10 および Windows Server 2016 より古いバージョンの Windows を実行しているため、Mio のサーバーを実行できません。より新しいバージョンの Windows のホスト、または Linux か macOS のホストを使用してください。",
@@ -13701,7 +13700,7 @@
           "confirm": "復元"
         },
         "SshTargetList": {
-          "addedInOrca": "Mio で追加",
+          "addedInMio": "Mio で追加",
           "fromConfig": "~/.ssh/config から",
           "filteredCount": "{{total}} 件中 {{count}} 件",
           "selectManualGroup": "Mio で追加したホストをすべて選択",
@@ -13835,7 +13834,7 @@
           "attentionSharedNotCurrent": "対応が必要です · このフォルダーが使用する共有コピーは Mio のものではありません",
           "resultUpdateSkippedPlaces": "{{result}} · {{places}} か所で更新をスキップ: {{reason}}",
           "resultUpdateSkippedAgent": "{{result}} · {{agent}} で更新をスキップ: {{reason}}",
-          "attentionDiffersFromOrca": "対応が必要です · このコピーは Mio のものと異なります",
+          "attentionDiffersFromMio": "対応が必要です · このコピーは Mio のものと異なります",
           "replaceMovesCopyToBackup": "置き換えると、追加のファイルを含む現在のコピーがバックアップに移動されます。",
           "replaceMovesCopyToFolder": "置き換えると、追加のファイルを含む現在のコピーが {{folder}} に移動されます。",
           "replaceMovesCopyToFolderOnHost": "置き換えると、追加のファイルを含む現在のコピーが {{host}} 上の {{folder}} に移動されます。"
@@ -13911,8 +13910,8 @@
           "stoppedTitle": "エラーのため停止しました",
           "stoppedBody": "クラッシュが続きました。再起動して再試行してください。",
           "invalidTitle": "Mio はこのプラグインを読み込めません",
-          "needsOrcaTitle": "Mio {{value0}} 以降が必要です",
-          "needsOrcaBody": "現在は Mio {{value0}} です。",
+          "needsMioTitle": "Mio {{value0}} 以降が必要です",
+          "needsMioBody": "現在は Mio {{value0}} です。",
           "back": "プラグイン",
           "info": "情報",
           "version": "バージョン",
@@ -13964,7 +13963,7 @@
           "viewError": "エラーを表示",
           "copyId": "プラグイン ID をコピー",
           "checkUpdate": "アップデートを確認",
-          "bundledWithOrca": "Mio に同梱",
+          "bundledWithMio": "Mio に同梱",
           "installName": "{{value0}} をインストール",
           "copied": "プラグイン ID をコピーしました",
           "copyFailed": "プラグイン ID をコピーできませんでした。",
@@ -13974,7 +13973,7 @@
           "updateAvailable": "アップデート {{value0}} あり",
           "updateLabel": "{{value0}} を {{value1}} にアップデート",
           "update": "{{value0}} にアップデート",
-          "needsOrca": "Mio {{value0}} が必要",
+          "needsMio": "Mio {{value0}} が必要",
           "rollbackTo": "{{value0}} に戻す…",
           "copyContentHash": "コンテンツハッシュをコピー",
           "reviewUpdate": "アップデートを確認",
@@ -14013,7 +14012,7 @@
           "close": "閉じる",
           "retry": "再試行",
           "updated": "更新済み",
-          "needsOrca": "Mio {{value0}} 以降が必要です",
+          "needsMio": "Mio {{value0}} 以降が必要です",
           "current": "インストール済み",
           "allAccess": "すべてのアクセスを表示",
           "newCommands": "コマンド",
@@ -16305,8 +16304,8 @@
         "mobile": {
           "platform": {
             "copy": {
-              "downloadApk": "APK をダウンロード",
-              "openAppStore": "App Store を開く"
+              "downloadApk": "Mio のリリース",
+              "openAppStore": "Mio のリリース"
             }
           }
         },
@@ -16356,7 +16355,7 @@
           "title": "カスタムネットワークアドレス",
           "description": "スマートフォンから到達できるアドレスを指定します。たとえば、Tailscale ホスト名、IP アドレス、リバースプロキシ URL です。",
           "label": "アドレス",
-          "placeholder": "home.example.com:8443 または https://example.com/orca",
+          "placeholder": "home.example.com:8443 または https://example.com/mio",
           "hint": "IPv4/IPv6 アドレス、ホスト名、または完全な HTTP(S)/WebSocket URL を入力してください。ポートは省略できます。",
           "cancel": "キャンセル",
           "use": "アドレスを使用",
@@ -16384,11 +16383,11 @@
           "blocked-title": "Windowsが Mio モバイルをブロックしている可能性があります",
           "blocked-description": "既存のインバウンドブロックルールがペアリング例外を上書きする可能性があります。修復はこの Mio アプリの競合するTCPルールを削除し、プライベートネットワーク上のポート{{port}}を許可します。",
           "repair": "ファイアウォールアクセスを修復",
-          "relay-note": "ペアリングは Orca Relay 経由で引き続き機能します。許可すると、より高速なローカル接続が追加されるだけです。"
+          "relay-note": "ペアリングは Mio Relay 経由で引き続き機能します。許可すると、より高速なローカル接続が追加されるだけです。"
         },
         "MobileRelayMintFailureNotice": {
           "retryingTitle": "Mio リレーを再試行しています…",
-          "unavailableTitle": "Orca Relay はこのデスクトップでは使用できません。",
+          "unavailableTitle": "Mio Relay はこのデスクトップでは使用できません。",
           "title": "リレーペアリングコードを作成できませんでした。",
           "retryingBody": "新規ペアリングコードを作成します。リモート接続ではこれに少し時間がかかる場合があります。",
           "unavailableBody": "LAN を使用して、Tailscale または同じ Wi-Fi 経由でペアリングします。",
@@ -16398,9 +16397,9 @@
           "retry": "リトライリレー",
           "copyDiagnostics": "コピー診断",
           "reconnectTitle": "Mio アカウントのセッションが期限切れになりました。",
-          "reconnectBody": "もう一度サインインして Orca Relay を使用するか、LAN を使用して Tailscale または同じ Wi-Fi 経由でペアリングします。",
-          "notEntitledTitle": "Orca Relay はこの Mio アカウントには含まれていません。",
-          "rateLimitedBody": "Orca Relay が混雑しています。1 分待って再試行するか、LAN を使用して Tailscale または同じ Wi‑Fi 経由でペアリングしてください。"
+          "reconnectBody": "もう一度サインインして Mio Relay を使用するか、LAN を使用して Tailscale または同じ Wi-Fi 経由でペアリングします。",
+          "notEntitledTitle": "Mio Relay はこの Mio アカウントには含まれていません。",
+          "rateLimitedBody": "Mio Relay が混雑しています。1 分待って再試行するか、LAN を使用して Tailscale または同じ Wi‑Fi 経由でペアリングしてください。"
         },
         "relayClockSkewMessage": {
           "message": "コンピューターの時計が約 {{seconds}} 秒ずれています。時刻の自動設定をオンにしてから、もう一度お試しください。"
@@ -16679,7 +16678,7 @@
                   "6d2b0a84e1": "このビルドでは利用できません",
                   "needsMacAccess": "macOS のアクセス許可が必要",
                   "notInstalled": "未インストール",
-                  "requiresOrcaDesktop": "Mio Desktop が必要"
+                  "requiresMioDesktop": "Mio Desktop が必要"
                 }
               }
             }
@@ -16848,7 +16847,7 @@
             "4795ac2d4a": "尋ねてみてください:",
             "53905bd076": "開発プレビュー: スキル設定ターミナルを開きます。",
             "1da82af45b": "Mio CLI には注意が必要です",
-            "ce13a742d0": "orcaをPATHに登録しました。",
+            "ce13a742d0": "mioをPATHに登録しました。",
             "d1a86c7eb5": "[設定] を開いて CLI セットアップを完了します。",
             "cliInstallFailed": "Mio CLI をインストールできませんでした。",
             "splitPrPrompt": "「この PR を 2 つの <term>ワークツリー</term>に分割し、それぞれに PR を作成して。」"
@@ -16965,7 +16964,7 @@
           },
           "MobileEmulatorAgentSetupGuideSteps": {
             "21f5687c07": "Mio CLI スキル",
-            "64fb057667": "このワークツリーの orca エミュレータコマンドを Agent に教えます。"
+            "64fb057667": "このワークツリーの mio エミュレータコマンドを Agent に教えます。"
           },
           "MobileEmulatorTabIntroCallout": {
             "1924982130": "閉じる",
@@ -18366,7 +18365,7 @@
             "zoomIn": "拡大",
             "resetZoom": "ズームをリセット",
             "appearance": "外観",
-            "appearanceMatchOrca": "Mio に合わせる",
+            "appearanceMatchMio": "Mio に合わせる",
             "appearanceLight": "ライト",
             "appearanceDark": "ダーク",
             "zoomPercent": "ズーム {{value0}}%"
@@ -18688,7 +18687,7 @@
           "rowActions": "自動化の操作",
           "tableLastRun": "最後の実行",
           "ownerChanged": "この自動化によりホストが変更されました。更新して再試行してください。",
-          "setupSkippedChanged": "セットアップは実行されませんでした: この実行のブランチにある orca.yaml のセットアップコマンドが、オートメーション保存時に承認されたものと異なります。現在のコマンドを確認するには、オートメーションを再度保存してください。",
+          "setupSkippedChanged": "セットアップは実行されませんでした: この実行のブランチにある mio.yaml のセットアップコマンドが、オートメーション保存時に承認されたものと異なります。現在のコマンドを確認するには、オートメーションを再度保存してください。",
           "deleteAutomationDescription": "<name/> とその実行履歴を削除します。過去の実行で作成されたワークスペースは削除されません。",
           "deleteExternalAutomationDescription": "<host/> 上の <provider/> から <name/> を削除します。",
           "runUsageSummaryTokens_other": "推定 {{cost}} · {{tokens}} トークン"
@@ -19293,14 +19292,14 @@
         "routing": {
           "preference": {
             "dialog": {
-              "orca": {
+              "mio": {
                 "button": "Mio で開く"
               },
               "system": {
                 "button": "システムブラウザを使用"
               },
               "keep": {
-                "orca": {
+                "mio": {
                   "button": "Mio のままにする"
                 }
               }
@@ -19408,7 +19407,7 @@
           "copy": "コピー"
         }
       },
-      "orca": {
+      "mio": {
         "profiles": {
           "signout": {
             "confirm": {
@@ -19455,7 +19454,7 @@
           "drawHintDismiss": "了解",
           "drawHintTry": "試してみる",
           "errorAttach": "注釈付きスクリーンショットを添付できませんでした。",
-          "errorCapture": "描画用にページを取得できませんでした。",
+          "errmiopture": "描画用にページを取得できませんでした。",
           "errorUnavailable": "このページではスクリーンショット注釈を利用できません。",
           "fontSize": "文字サイズ",
           "hint": "ページに描き込み、マークアップをコピーして Agent に貼り付けます。",
@@ -19790,8 +19789,8 @@
       "UnexpectedSignoutCard": {
         "9f2c1a4b7d": "サインアウトされました",
         "3e8f5c2a91": "閉じる",
-        "7b4d9e1f2a": "アーティファクトの共有、Orca Relay、およびスキルの共有を復元するには、{{value0}} として再度サインインします。",
-        "5a1c8d3e6f": "再度サインインして、アーティファクトの共有、Orca Relay、およびスキルの共有を復元します。",
+        "7b4d9e1f2a": "アーティファクトの共有、Mio Relay、およびスキルの共有を復元するには、{{value0}} として再度サインインします。",
+        "5a1c8d3e6f": "再度サインインして、アーティファクトの共有、Mio Relay、およびスキルの共有を復元します。",
         "1f6b2c9d4e": "何が戻ってくるか",
         "8d2e4f7a1b": "成果物の共有",
         "2c9a5b6e8d": "HTML ファイルと Markdown ファイルを公開し、Mio からのすべての共有リンクを管理します。",
@@ -19839,7 +19838,7 @@
         "c77189bc0c": "Update filter",
         "19af906d12": "Save filter"
       },
-      "OrcaSignInProgress": {
+      "MioSignInProgress": {
         "waiting": "ブラウザでのサインインを待っています",
         "copyLink": "サインインリンクをコピー",
         "copied": "サインインリンクをコピーしました",
@@ -20315,8 +20314,8 @@
           "lightLooks": "ライトルック",
           "moreThemes": "その他のテーマ",
           "next": "その他のルック",
-          "orcaDark": "Mio ダーク",
-          "orcaLight": "Mio ライト",
+          "mioDark": "Mio ダーク",
+          "mioLight": "Mio ライト",
           "pluginsHint": "その他のテーマはプラグインとして入手できます。",
           "previous": "前のルック",
           "showsWhenDark": "システムがダークのときに表示",
@@ -20399,10 +20398,10 @@
       "reasoning": "推論",
       "contextMenu": {
         "noSessionContext": "利用できるチャットのコンテキストがありません。",
-        "copyOrcaSessionId": "Mio セッション ID をコピー",
-        "orcaSessionIdCopied": "Mio セッション ID をコピーしました",
-        "orcaSessionIdCopyFailed": "Mio セッション ID をコピーできませんでした",
-        "orcaSessionIdTooltip": "このチャットに対する Mio の ID です。Agent CLI 独自のセッション ID とは別のものです。Agent は Mio を通じて互いを指すときにこれを使います。"
+        "copyMioSessionId": "Mio セッション ID をコピー",
+        "mioSessionIdCopied": "Mio セッション ID をコピーしました",
+        "mioSessionIdCopyFailed": "Mio セッション ID をコピーできませんでした",
+        "mioSessionIdTooltip": "このチャットに対する Mio の ID です。Agent CLI 独自のセッション ID とは別のものです。Agent は Mio を通じて互いを指すときにこれを使います。"
       },
       "failureWords": {
         "forkOriginalMissing": "{{agent}} は元のチャットでこの応答を見つけられませんでした。元のチャットを開いて、そこから分岐してください。",
@@ -20560,10 +20559,10 @@
         "historyUnusable": "このチャットを読み込めません。",
         "historyUnavailable": "Mio は現在このチャットの履歴を開けませんでした。",
         "savedInOtherFolder": "この会話は別のフォルダーに保存されています。",
-        "savedByNewerOrca": "チャットは新しいバージョンの Mio で保存されました。",
-        "updateOrcaToKeepUsing": "引き続き使用するには、Mio を更新してください。",
-        "chatSavedByNewerOrca": "このチャットは新しいバージョンの Mio で保存されました。",
-        "updateOrcaToOpenChat": "開くには Mio を更新してください。",
+        "savedByNewerMio": "チャットは新しいバージョンの Mio で保存されました。",
+        "updateMioToKeepUsing": "引き続き使用するには、Mio を更新してください。",
+        "chatSavedByNewerMio": "このチャットは新しいバージョンの Mio で保存されました。",
+        "updateMioToOpenChat": "開くには Mio を更新してください。",
         "unsupported": "このチャットを実行しているコンピューターに新しいバージョンの Mio が必要です。そのコンピューターで Mio を更新してから、もう一度お試しください。",
         "notAvailable": "このチャットでは利用できません。",
         "cannotRunHere": "Mio はここでこの Agent をチャットで実行できません。",
@@ -20935,7 +20934,7 @@
         "questionStepLabel": "{{value0}}、{{value1}} / {{value2}}"
       },
       "approval": {
-        "needsNewerOrca": "このリクエストには新しいバージョンの Mio が必要です。",
+        "needsNewerMio": "このリクエストには新しいバージョンの Mio が必要です。",
         "folderTrust": {
           "title": "このフォルダーを信頼しますか?",
           "hint": "Agent は、このフォルダー内のファイルを読み取り・編集・実行する前に確認を求めます。",
@@ -21038,12 +21037,12 @@
         "stoppedBeforeStart": "手動で停止しました",
         "dismiss": "閉じる",
         "copyError": "エラーをコピー",
-        "orcaStopUpdate": "この応答の途中で、{{machine}} の Mio がアップデートのため再起動しました。",
-        "orcaStopQuit": "この応答の途中で、{{machine}} の Mio が終了しました。",
-        "orcaStopCrash": "この応答の途中で、{{machine}} の Mio が予期せず停止しました。",
-        "orcaStopRemote": "この応答の途中で、{{machine}} の Mio が停止しました。",
-        "orcaStopCanContinue": "この会話で続行できます。",
-        "orcaStopUnnamedServer": "リモートサーバー",
+        "mioStopUpdate": "この応答の途中で、{{machine}} の Mio がアップデートのため再起動しました。",
+        "mioStopQuit": "この応答の途中で、{{machine}} の Mio が終了しました。",
+        "mioStopCrash": "この応答の途中で、{{machine}} の Mio が予期せず停止しました。",
+        "mioStopRemote": "この応答の途中で、{{machine}} の Mio が停止しました。",
+        "mioStopCanContinue": "この会話で続行できます。",
+        "mioStopUnnamedServer": "リモートサーバー",
         "permissionDenied": "{{agent}} が権限を拒否しました。詳細を表示。",
         "safetyReviewApproved": "{{agent}} がこの操作を承認しました。詳細を表示。",
         "safetyReview": "{{agent}} が安全性レビューの警告を報告しました。詳細を表示。",
@@ -22184,8 +22183,8 @@
           "needsAuthAfterSend": "サインインが必要です。メッセージを送信すると、ここでサインインできます。",
           "pending": "接続中…",
           "tools_other": "{{count}} 個のツール",
-          "orcaRemoved": "削除済み: 次のメッセージで再起動します",
-          "orcaChanged": "変更済み: 次のメッセージで再起動します"
+          "mioRemoved": "削除済み: 次のメッセージで再起動します",
+          "mioChanged": "変更済み: 次のメッセージで再起動します"
         },
         "signIn": {
           "external": "開いたページで完了してください",
@@ -22636,10 +22635,10 @@
         "copySessionIdSuccess": "セッション ID をコピーしました",
         "copySessionIdError": "セッション ID のコピーに失敗しました",
         "copySessionIdUnavailable": "コピーできるセッション ID がありません",
-        "copyOrcaSessionId": "Mio セッション ID をコピー",
-        "orcaSessionIdTooltip": "この Agent に対する Mio の ID です。Agent CLI 独自のセッション ID とは別のものです。Agent は Mio を通じて互いを指すときにこれを使います。",
-        "orcaSessionIdCopied": "Mio セッション ID をコピーしました",
-        "orcaSessionIdCopyFailed": "Mio セッション ID をコピーできませんでした"
+        "copyMioSessionId": "Mio セッション ID をコピー",
+        "mioSessionIdTooltip": "この Agent に対する Mio の ID です。Agent CLI 独自のセッション ID とは別のものです。Agent は Mio を通じて互いを指すときにこれを使います。",
+        "mioSessionIdCopied": "Mio セッション ID をコピーしました",
+        "mioSessionIdCopyFailed": "Mio セッション ID をコピーできませんでした"
       },
       "hostFile": {
         "updateHostForOutsideFiles": "ワークスペース外のファイルを開くには、{{value0}} の Mio を更新してください"
@@ -22970,7 +22969,7 @@
       "RepositoryHooksSection": {
         "folderRunPolicyDescription": "新しいワークスペースが作成されたときのデフォルトの動作です。",
         "folderTitle": "ワークスペースフック",
-        "folderDescription": "ワークスペースの作成時または削除時にこのフォルダーで実行されるスクリプトです。すべてのワークスペースがこのフォルダーを共有します。ローカルスクリプトはこのマシンに保存され、`orca.yaml` のスクリプトはチームと共有されます。",
+        "folderDescription": "ワークスペースの作成時または削除時にこのフォルダーで実行されるスクリプトです。すべてのワークスペースがこのフォルダーを共有します。ローカルスクリプトはこのマシンに保存され、`mio.yaml` のスクリプトはチームと共有されます。",
         "folderSetupDescription": "新しいワークスペースの作成後に実行される、ローカルおよび共有のスクリプトです。",
         "folderArchiveDescription": "ワークスペースの削除前に実行される、ローカルおよび共有のスクリプトです。",
         "folderSetupFieldDescription": "新しいワークスペースの作成後に実行されます。子ワークツリーの作成、依存関係のインストール、env ファイルのコピーなどに使います。",
@@ -22980,7 +22979,7 @@
         "credentials": {
           "dialog": {
             "createToken": "作成する",
-            "environmentManagedLine": "ORCA_BITBUCKET_* 環境変数で設定されています。ここで保存するには解除してください。",
+            "environmentManagedLine": "MIO_BITBUCKET_* 環境変数で設定されています。ここで保存するには解除してください。",
             "accessTokenNeeds": "プルリクエストの読み取り権限が必要です。",
             "atlassianEmail": "Atlassian のメールアドレス",
             "requiredScopes": "必要なスコープ",
@@ -23032,11 +23031,11 @@
           "sectionDescription": "{{host}} がその Agent とターミナルについて送信する通知です。"
         }
       },
-      "orcaAccount": {
+      "mioAccount": {
         "server": {
           "sectionDescription": "{{host}} が Bot の Slack、GitHub、Linear、Webhook に使用する Mio アカウントです。",
           "unread": "{{host}} の Mio アカウントを読み取れません。{{host}} を更新するか、再接続してください。",
-          "signInThere": "サインインするには、{{host}} で `orca auth login` を実行してください。"
+          "signInThere": "サインインするには、{{host}} で `mio auth login` を実行してください。"
         }
       },
       "hostScope": {
@@ -23306,8 +23305,8 @@
         "askRunSetup": "今すぐセットアップを実行しますか？",
         "askRunDefaultTabs": "デフォルトタブのコマンドを今すぐ実行しますか？",
         "askRunSetupAndDefaultTabs": "セットアップとデフォルトタブのコマンドを今すぐ実行しますか？",
-        "yamlSource": "orca.yaml",
-        "bothSources": "orca.yaml + ローカル",
+        "yamlSource": "mio.yaml",
+        "bothSources": "mio.yaml + ローカル",
         "localSource": "ローカル設定"
       }
     },
@@ -23383,7 +23382,7 @@
       "stepCheck": "確認",
       "externalShort": "ご自身のコピーを使用しています",
       "extractingShort": "展開しています…",
-      "installedByOrca": "Mio がインストール · {{version}}",
+      "installedByMio": "Mio がインストール · {{version}}",
       "updateTo": "{{version}} に更新",
       "verifyingAgent": "{{agent}} を検証しています…"
     },
@@ -23555,8 +23554,8 @@
       "routing": {
         "preference": {
           "dialog": {
-            "keepInOrcaTitle": "ターミナルのリンクを引き続き Mio で開きますか?",
-            "openInOrcaTitle": "ターミナルのリンクを Mio で開きますか?",
+            "keepInMioTitle": "ターミナルのリンクを引き続き Mio で開きますか?",
+            "openInMioTitle": "ターミナルのリンクを Mio で開きますか?",
             "shortcutSummary": "{{shortcut}}-クリックで一度だけシステムブラウザーで開きます。設定で変更できます。"
           }
         }
@@ -23571,7 +23570,7 @@
     },
     "sidebar": {
       "ForgetSshWorkspaceDialog": {
-        "removeFromOrcaTitle": "{{name}} を Mio から削除しますか?",
+        "removeFromMioTitle": "{{name}} を Mio から削除しますか?",
         "ghostHostLine": "{{host}} は保存済みのホストではなくなりました。ファイルはそのホストに残ります。",
         "disconnectedHostLine": "{{host}} は接続されていません。ファイルはホストに残ります。",
         "filesStayLine": "ファイルは {{host}} に残ります。",
@@ -24138,7 +24137,7 @@
       "statusDetails": {
         "runningListUnavailable": "Windows からディストリビューションの実行状態が報告されませんでした。",
         "guestUnanswered": "ディストリビューションは実行中ですが、Mio の確認に応答しませんでした。",
-        "orcadUnanswered": "ディストリビューション内の Mio サーバーが応答しませんでした。",
+        "miodUnanswered": "ディストリビューション内の Mio サーバーが応答しませんでした。",
         "restartGaveUp_other": "{{count}} 回試行しましたが、{{distro}} 内の Mio サーバーを再起動できませんでした",
         "serviceUnconfirmed": "WSL サービスからディストリビューションが実行中かどうかの確認が得られませんでした。",
         "peerCheckFailed": "Mio は WSL ホストに、このコンピューター上の別の Mio がまだ使用しているかを問い合わせられませんでした: {{detail}}",
@@ -24388,7 +24387,7 @@
     },
     "eyebrowNew": "新機能",
     "eyebrowTip": "ヒント",
-    "orcaCli": {
+    "mioCli": {
       "title": "Mio CLI で Agent に Mio を操作させる",
       "description": "Agent が子ワークツリーを連携させ、ワークツリー間で通信できるようにします。",
       "cta": "CLI とスキルをインストール"
@@ -24552,7 +24551,7 @@
     "createReviewFailure": {
       "authRequiredCommand": "{{providerName}} が認証されていません。次の手順: この環境で {{command}} を実行してください。",
       "authRequiredVariable": "{{providerName}} が認証されていません。次の手順: この環境で {{variable}} を設定してください。",
-      "authRequiredBitbucket": "Bitbucket が認証されていません。次の手順: 設定 > 連携 で Bitbucket を接続するか、この環境で ORCA_BITBUCKET_* を設定してください。",
+      "authRequiredBitbucket": "Bitbucket が認証されていません。次の手順: 設定 > 連携 で Bitbucket を接続するか、この環境で MIO_BITBUCKET_* を設定してください。",
       "signInHintCommand": "この環境で {{command}} を実行してください",
       "signInHintVariable": "この環境で {{variable}} を設定してください",
       "signInHintBitbucket": "設定 > 連携 で Bitbucket を接続してください",
@@ -25451,17 +25450,17 @@
   },
   "worktree": {
     "setupTrust": {
-      "createdBranchSkipped": "セットアップは実行されませんでした。このワークスペースのブランチにある orca.yaml のセットアップコマンドが、承認済みのものと異なります。",
+      "createdBranchSkipped": "セットアップは実行されませんでした。このワークスペースのブランチにある mio.yaml のセットアップコマンドが、承認済みのものと異なります。",
       "runFailed": "セットアップを開始できませんでした。",
-      "changedAgain": "セットアップは実行されませんでした。確認した後に、このワークスペースの orca.yaml が再度変更されています。",
+      "changedAgain": "セットアップは実行されませんでした。確認した後に、このワークスペースの mio.yaml が再度変更されています。",
       "hostUnsupported": "承認しました。既存のワークスペースでセットアップを実行するには、ワークスペースのホストの Mio を更新してください。",
       "reviewAction": "セットアップを確認",
       "branchDiffersTitle": "このワークスペースのブランチには異なるセットアップコマンドがあります",
-      "branchDiffersBody": "ワークスペースは作成されましたが、セットアップは実行されませんでした。ブランチの <code>orca.yaml</code> が承認済みの内容と異なります。<repo/> を信頼できる場合にのみ、このワークスペースでこれらを実行してください。",
+      "branchDiffersBody": "ワークスペースは作成されましたが、セットアップは実行されませんでした。ブランチの <code>mio.yaml</code> が承認済みの内容と異なります。<repo/> を信頼できる場合にのみ、このワークスペースでこれらを実行してください。",
       "branchSetupScript": "ブランチのセットアップスクリプト",
       "runOnce": "1 回だけ実行",
       "alwaysTrust": "常に信頼",
-      "alwaysTrustScope": "「常に信頼」を選ぶと、今後 <repo/> の <code>orca.yaml</code> が変更されても確認せずに実行します。"
+      "alwaysTrustScope": "「常に信頼」を選ぶと、今後 <repo/> の <code>mio.yaml</code> が変更されても確認せずに実行します。"
     },
     "nestedRemoval": {
       "refreshFailed": "ワークスペースリストを更新できませんでした",
@@ -26013,7 +26012,7 @@
       "failed": "検証不可: ローカルターミナルを更新できませんでした。最後に観測されたターミナルを表示しています。",
       "retry": "再試行",
       "loading": "ターミナルを読み込み中…",
-      "noLocalOrcaPtys": "ローカル Mio PTY はありません",
+      "noLocalMioPtys": "ローカル Mio PTY はありません",
       "openNamed": "{{terminal}} を開く",
       "endNamed": "{{terminal}} を終了",
       "endShort": "終了",
@@ -26035,7 +26034,7 @@
     "killAllLocal": "すべてのローカルセッションを終了",
     "killFailed": "ターミナルを終了できませんでした。最後に観測されたセッションを保持しています。",
     "owner": {
-      "orca": "Mio",
+      "mio": "Mio",
       "agents": "Agent",
       "otherTerminals": "その他のターミナル",
       "privateBytes": "Mio、Agent、ターミナルによるコミット済みメモリ"
@@ -26279,7 +26278,7 @@
       "writerUnavailable": "Mio はプロファイルの保存処理を開始できませんでした。Mio を再起動してください。問題が続く場合は、このビルドを修復するか再インストールしてください。",
       "publicationUnavailable": "Mio はプロファイル状態を {{directory}} に安全に保存できませんでした。",
       "publicationNeedsHardLinks": "この場所はハードリンクをサポートしている必要があり、Mio にはその作成権限が必要です。",
-      "publicationMoveData": "フォルダーの権限を確認したり、Mio のデータディレクトリ全体を、APFS、NTFS、ext4 などのハードリンクをサポートする書き込み可能なローカルファイルシステムに移動したりする前に、Mio と orcad を終了してください。",
+      "publicationMoveData": "フォルダーの権限を確認したり、Mio のデータディレクトリ全体を、APFS、NTFS、ext4 などのハードリンクをサポートする書き込み可能なローカルファイルシステムに移動したりする前に、Mio と miod を終了してください。",
       "publicationKeepFiles": "元のディレクトリとすべての復旧用ファイルを保持してください。"
     }
   },
@@ -26406,21 +26405,21 @@
       "serverTooOld": "選択した Mio サーバーは古すぎるため、このクライアントと互換性がありません。サーバーの Mio を更新してください。サーバーのプロトコルは {{serverProtocol}}、クライアントが要求するサーバーのプロトコルは {{requiredProtocol}} です。"
     },
     "remoteServerPairingErrors": {
-      "invalidPairingCode": "ペアリングコードが無効です。orca://pair?... 形式の URL または生のペアリングデータが必要です。",
+      "invalidPairingCode": "ペアリングコードが無効です。mio://pair?... 形式の URL または生のペアリングデータが必要です。",
       "selfPairingCode": "このペアリングコードは、この Mio 自身のものです。もう一方のコンピューターでコードを生成してください。",
-      "managedDeployment": "Mio が SSH ホスト上でこのサーバーを実行しているため、ここではペアリングを置き換えたり解除したりできません。廃止するには `orca environment stop --environment <name> --yes` を実行するか、設定 > SSH ホスト上の Mio を使用してください。ホストが存在しない場合は `orca environment forget --environment <name> --yes` を実行してください。",
+      "managedDeployment": "Mio が SSH ホスト上でこのサーバーを実行しているため、ここではペアリングを置き換えたり解除したりできません。廃止するには `mio environment stop --environment <name> --yes` を実行するか、設定 > SSH ホスト上の Mio を使用してください。ホストが存在しない場合は `mio environment forget --environment <name> --yes` を実行してください。",
       "sshAccessChangePending": "このサーバーの SSH アクセスの変更が完了しませんでした。ペアリングの置き換えやサーバーの削除を行う前に、設定 > リモート Mio サーバー > ペアリング済みサーバーの SSH アクセスで再試行するかキャンセルしてください。",
       "sshAccessLinked": "設定 > リモート Mio サーバー > ペアリング済みサーバーの SSH アクセスでこのサーバーの SSH アクセスのリンクを解除してから、ペアリングを置き換えるかサーバーを削除してください。",
       "alreadyPairedCloudWorkspace": "このサーバーはすでに「{{name}}」としてペアリングされています。クラウドワークスペースに属しており、ワークスペースの再開時に再びペアリングされます。",
       "alreadyPairedCloudIdentity": "このサーバーはすでに「{{name}}」としてペアリングされています。クラウドワークスペースのサーバーがそのサーバーの識別情報を再利用しているため、保存されませんでした。",
       "alreadyPairedWslHost": "このサーバーはすでに「{{name}}」としてペアリングされています。Mio が WSL ホストとして管理しているため、ここではペアリングを置き換えられません。",
-      "alreadyPairedManagedDeployment": "このサーバーはすでに「{{name}}」としてペアリングされています。Mio が SSH ホスト上でこのサーバーを実行しているため、ここではペアリングを置き換えたり解除したりできません。廃止するには `orca environment stop --environment <name> --yes` を実行するか、設定 > SSH ホスト上の Mio を使用してください。ホストが存在しない場合は `orca environment forget --environment <name> --yes` を実行してください。",
+      "alreadyPairedManagedDeployment": "このサーバーはすでに「{{name}}」としてペアリングされています。Mio が SSH ホスト上でこのサーバーを実行しているため、ここではペアリングを置き換えたり解除したりできません。廃止するには `mio environment stop --environment <name> --yes` を実行するか、設定 > SSH ホスト上の Mio を使用してください。ホストが存在しない場合は `mio environment forget --environment <name> --yes` を実行してください。",
       "alreadyPairedSshAccessChangePending": "このサーバーはすでに「{{name}}」としてペアリングされています。このサーバーの SSH アクセスの変更が完了しませんでした。ペアリングの置き換えやサーバーの削除を行う前に、設定 > リモート Mio サーバー > ペアリング済みサーバーの SSH アクセスで再試行するかキャンセルしてください。",
       "alreadyPairedSshAccessLinked": "このサーバーはすでに「{{name}}」としてペアリングされています。設定 > リモート Mio サーバー > ペアリング済みサーバーの SSH アクセスでこのサーバーの SSH アクセスのリンクを解除してから、ペアリングを置き換えるかサーバーを削除してください。",
       "alreadyPairedAddAgain": "このサーバーはすでに「{{name}}」としてペアリングされています。接続情報を更新するには、設定 > リモート Mio サーバーで再度追加してください。",
       "alreadyPairedUnreadable": "このサーバーはすでに「{{name}}」としてペアリングされていますが、このバージョンの Mio では保存済みの設定を読み取れません。",
       "nameTaken": "「{{name}}」という名前のサーバーはすでに存在します。",
-      "idNeedsNewerOrca": "この ID のサーバーは、新しいバージョンの Mio が必要な形式ですでに存在します。",
+      "idNeedsNewerMio": "この ID のサーバーは、新しいバージョンの Mio が必要な形式ですでに存在します。",
       "hostSaveFailed": "Mio はホストを検証しましたが、保存できませんでした。ローカル設定の保存先を確認し、もう一度お試しください。",
       "repairSaveFailed": "Mio はサーバーを検証しましたが、新しいペアリングを保存できませんでした。ローカル設定の保存先を確認し、もう一度お試しください。",
       "repairCloudWorkspace": "このサーバーはクラウドワークスペースに属しており、ワークスペースの再開時に再びペアリングされます。"
@@ -26826,13 +26825,13 @@
     },
     "setupTrust": {
       "reviewTitle": "このオートメーションの新しいセットアップコマンドを承認しますか？",
-      "reviewBody": "ブランチの <code>orca.yaml</code> のセットアップコマンドが変更されたため、実行でセットアップがスキップされました。承認すると、以降の実行でこれらのコマンドが使われます。<repo/> を信頼できる場合のみ承認してください。",
+      "reviewBody": "ブランチの <code>mio.yaml</code> のセットアップコマンドが変更されたため、実行でセットアップがスキップされました。承認すると、以降の実行でこれらのコマンドが使われます。<repo/> を信頼できる場合のみ承認してください。",
       "approved": "セットアップを承認しました。このオートメーションの以降の実行で実行されます。",
-      "skippedSinceApproved": "ブランチの orca.yaml のセットアップコマンドが変更されたため、この実行ではセットアップが実行されませんでした。その後承認されたため、以降の実行では実行されます。",
-      "skippedReview": "セットアップは実行されませんでした。この実行のブランチにある orca.yaml のセットアップコマンドが、このオートメーションで承認済みのものと異なります。以降の実行でセットアップを実行するには、内容を確認してください。",
+      "skippedSinceApproved": "ブランチの mio.yaml のセットアップコマンドが変更されたため、この実行ではセットアップが実行されませんでした。その後承認されたため、以降の実行では実行されます。",
+      "skippedReview": "セットアップは実行されませんでした。この実行のブランチにある mio.yaml のセットアップコマンドが、このオートメーションで承認済みのものと異なります。以降の実行でセットアップを実行するには、内容を確認してください。",
       "reviewAction": "セットアップを確認",
       "listSkipped": "セットアップをスキップ",
-      "listSkippedTitle": "ブランチの orca.yaml のセットアップコマンドが変更されたため、前回の実行でセットアップがスキップされました。アクションメニューから確認してください。"
+      "listSkippedTitle": "ブランチの mio.yaml のセットアップコマンドが変更されたため、前回の実行でセットアップがスキップされました。アクションメニューから確認してください。"
     },
     "botTarget": {
       "chat": "{{name}} のチャット",
@@ -26843,7 +26842,7 @@
       "resultsToChannelNeedsSlack": "チャンネル（先に Slack を接続）",
       "resultsToThread": "イベントのスレッド",
       "resultsToThreadNeedsEvents": "イベントのスレッド（イベント起動かつ毎回新規の会話のみ）",
-      "resultsToThreadUnsupported": "イベントのスレッド（Orca Cloud はまだ対応していません）",
+      "resultsToThreadUnsupported": "イベントのスレッド（Mio Cloud はまだ対応していません）",
       "resultsToNone": "送信しない",
       "channelPlaceholder": "#チャンネルまたは Slack のリンク",
       "channelLabel": "チャンネル",
@@ -26908,8 +26907,8 @@
     },
     "wontFire": "実行されません: {{connectors}} コネクターが必要です",
     "eventsWontFire": "スケジュールでのみ実行されます: {{connectors}} コネクターが必要です",
-    "webhooksOff": "実行されません: Orca Cloud はまだ Webhook に対応していません",
-    "webhooksOffScheduled": "スケジュールでのみ実行されます: Orca Cloud はまだ Webhook に対応していません",
+    "webhooksOff": "実行されません: Mio Cloud はまだ Webhook に対応していません",
+    "webhooksOffScheduled": "スケジュールでのみ実行されます: Mio Cloud はまだ Webhook に対応していません",
     "openConnectors": "コネクターを開く",
     "hostUnreachable": "{{host}} に接続できませんでした。復旧したらもう一度お試しください。"
   },
@@ -27190,7 +27189,7 @@
       "suspendExitedWithoutCode": "一時停止の処理が不明なコードで終了しました。",
       "resumeExited": "再開の処理がコード {{exitCode}} で終了しました。",
       "resumeExitedWithoutCode": "再開の処理が不明なコードで終了しました。",
-      "recipeTimedOut": "レシピの {{mode}} ステップが {{timeout}} 以内に完了しなかったため、Mio が停止しました。レシピの出力を確認するか、さらに時間が必要な場合は orca.yaml の timeoutSeconds を増やしてください。",
+      "recipeTimedOut": "レシピの {{mode}} ステップが {{timeout}} 以内に完了しなかったため、Mio が停止しました。レシピの出力を確認するか、さらに時間が必要な場合は mio.yaml の timeoutSeconds を増やしてください。",
       "provisionInterrupted": "この VM の作成中に Mio が停止しました。プロバイダーのリソースを解放するには、この VM を破棄してください。"
     }
   },
@@ -27624,8 +27623,8 @@
         "notAMember": "Linear ワークスペースからユーザーを選べるのは、そのワークスペースの正式メンバーのみです。",
         "rateLimited": "試行回数が多すぎます。1 分ほど待ってから、もう一度お試しください。",
         "unavailable": "Linear から応答がありませんでした。もう一度お試しください。",
-        "signedOut": "Linear に接続するには、Orca Cloud にサインインしてください。",
-        "unreachable": "Orca Cloud に接続できませんでした。接続を確認して、もう一度お試しください。",
+        "signedOut": "Linear に接続するには、Mio Cloud にサインインしてください。",
+        "unreachable": "Mio Cloud に接続できませんでした。接続を確認して、もう一度お試しください。",
         "wrongAccount": "このサインインは別の Mio アカウントから開始されました。このアカウントからもう一度 Linear に接続してください。",
         "replaced": "Linear の接続が完了しませんでした。その後に開始された Linear または GitHub の接続に置き換えられた可能性があります。もう一度始めてください。"
       },
@@ -27726,8 +27725,8 @@
         "off": "GitHub は近日対応予定です。",
         "rateLimited": "試行回数が多すぎます。1 分ほど待ってから、もう一度お試しください。",
         "unavailable": "GitHub から応答がありませんでした。もう一度お試しください。",
-        "signedOut": "GitHub に接続するには、Orca Cloud にサインインしてください。",
-        "unreachable": "Orca Cloud に接続できませんでした。接続を確認して、もう一度お試しください。",
+        "signedOut": "GitHub に接続するには、Mio Cloud にサインインしてください。",
+        "unreachable": "Mio Cloud に接続できませんでした。接続を確認して、もう一度お試しください。",
         "wrongAccount": "このサインインは別の Mio アカウントから開始されました。このアカウントからもう一度 GitHub でサインインしてください。",
         "alreadyLinked": "この Mio アカウントは別の GitHub ユーザーにリンクされています。先に設定 › Bots › GitHub でリンクを解除してください。",
         "replaced": "GitHub の接続が完了しませんでした。その後に開始された Linear または GitHub の接続に置き換えられた可能性があります。もう一度始めてください。"
@@ -27790,7 +27789,7 @@
       "wontStart": "起動しません",
       "finishInBrowser": "ブラウザで完了",
       "cantReach": "接続できません",
-      "signInOrca": "Claude と Codex で使えます",
+      "signInMio": "Claude と Codex で使えます",
       "finishing": "サインインを完了しています…",
       "updateHost": "アプリにサインインするには {{host}} の Mio を更新してください",
       "updateServer": "アプリにサインインするにはサーバーの Mio を更新してください",
@@ -27929,7 +27928,7 @@
         "noAgents": "Agent なし",
         "noAgentsAvailable": "Agent がいません",
         "pictureLoading": "画像を読み込み中…",
-        "updateOrca": "Mio を更新"
+        "updateMio": "Mio を更新"
       },
       "parts": {
         "olderHost": "スキルとスケジュールを追加するには、{{host}} の Mio の更新が必要です",
@@ -27948,7 +27947,7 @@
       "wslSetup": {
         "waiting": "{{distro}} を待っています…",
         "starting": "{{distro}} を起動中",
-        "installing": "Mio のサーバーを ~/.orca-remote にインストール中",
+        "installing": "Mio のサーバーを ~/.mio-remote にインストール中",
         "connecting": "接続中",
         "findingAgents": "{{distro}} で Agent を探しています",
         "installingHint": "初回は Linux 用の Node ランタイムもダウンロードします。",
@@ -28714,7 +28713,7 @@
         "step1": "Slack アプリの設定で「Your App Configuration Tokens」を探し、「Generate Token」を選択してください。",
         "step2": "ボット用のワークスペースを選択してください。",
         "step3": "Refresh Token をコピーして、下に貼り付けてください。",
-        "kept": "このトークンは Orca Cloud に暗号化して保持されるため、このワークスペースで次に作るボットはワンクリックで設定できます。",
+        "kept": "このトークンは Mio Cloud に暗号化して保持されるため、このワークスペースで次に作るボットはワンクリックで設定できます。",
         "label": "設定用リフレッシュトークン",
         "accessPasted": "それは Access Token です。その隣にある Refresh Token をコピーしてください。",
         "openSettings": "Slack アプリの設定を開く",
@@ -28728,10 +28727,10 @@
         "reconnectFor": "ワークスペース {{teamId}}",
         "reconnect": "再接続",
         "forgotten": "保存済みのトークンを削除しました。このワークスペースの既存のボットは Slack に残ります。このワークスペースにボットを作るには、あらためてトークンが必要です。",
-        "description": "Slack では、Orca Cloud が各ボットのアプリを作成するために、ワークスペースごとに 1 つの暗号化されたトークンを保持します。",
+        "description": "Slack では、Mio Cloud が各ボットのアプリを作成するために、ワークスペースごとに 1 つの暗号化されたトークンを保持します。",
         "forget": "保存済みトークンを削除",
         "title": "Slack ワークスペース",
-        "descriptionFor": "Orca Cloud は {{account}} のために、ワークスペースごとに 1 つの暗号化されたトークンを保持します。接続した Slack ユーザーが、そのトークンでインストールされるボットを所有します。",
+        "descriptionFor": "Mio Cloud は {{account}} のために、ワークスペースごとに 1 つの暗号化されたトークンを保持します。接続した Slack ユーザーが、そのトークンでインストールされるボットを所有します。",
         "installedBy": "{{bot}}、@{{user}} がインストール"
       },
       "errors": {
@@ -28740,11 +28739,11 @@
         "rateLimited": "試行回数が多すぎます。1 分ほど待ってから、もう一度お試しください。",
         "slackUnavailable": "Slack から応答がありませんでした。もう一度お試しください。",
         "slackRefused": "Slack がアプリのセットアップを拒否しました。",
-        "unknownBot": "Orca Cloud はまだこのボットを認識していません。1 分ほどしてから、もう一度お試しください。",
+        "unknownBot": "Mio Cloud はまだこのボットを認識していません。1 分ほどしてから、もう一度お試しください。",
         "wrongWorkspace": "このボットの Slack アプリは別のワークスペースにあります。先に Slack から削除してください。",
         "notInstalled": "先にこのボットを Slack に追加してください。",
-        "signedOut": "Slack に接続するには Orca Cloud にサインインしてください。",
-        "unreachable": "Orca Cloud に接続できませんでした。接続を確認して、もう一度お試しください。",
+        "signedOut": "Slack に接続するには Mio Cloud にサインインしてください。",
+        "unreachable": "Mio Cloud に接続できませんでした。接続を確認して、もう一度お試しください。",
         "handOffExpired": "その引き継ぎは期限切れか、すでに使用されています。もう一度お試しください。"
       },
       "howToAsk": "チャンネルで <code>@{{name}}</code> にメンションするか、ダイレクトメッセージを送ってください。",
@@ -28763,12 +28762,12 @@
         "anotherWay": "別の方法でセットアップ"
       },
       "postAs": {
-        "orcaUser": "Mio ユーザー",
+        "mioUser": "Mio ユーザー",
         "thisComputer": "このコンピュータ",
         "caption": "このボットの Slack スレッドで",
         "approve": "Slack で承認",
         "cancel": "キャンセル",
-        "viaOrca": "{{name}}（Mio 経由）",
+        "viaMio": "{{name}}（Mio 経由）",
         "app": "アプリ",
         "sample": "そのあとでリリースしましょう",
         "line": "Mio から Slack のスレッドに返信すると、<picker>{{name}}</picker> として投稿されます",
@@ -28783,7 +28782,7 @@
         "why": "このワークスペースに保存されたトークンを Slack が受け付けなくなりました。",
         "submit": "再接続",
         "about": "Slack のトークンについて",
-        "kept": "新規トークンは Orca Cloud に暗号化して保持されるため、ここで次に作るボットはワンクリックで設定できます。",
+        "kept": "新規トークンは Mio Cloud に暗号化して保持されるため、ここで次に作るボットはワンクリックで設定できます。",
         "mineMac": "この Mac のトークンの有効期限が切れました。新規トークンを貼り付けてください。",
         "mine": "このコンピュータのトークンの有効期限が切れました。新規トークンを貼り付けてください。",
         "paste": "再接続するには、新規トークンを貼り付けてください。",
@@ -28811,8 +28810,8 @@
         "reconnectFailed": "Mio はまだ {{host}} に接続できません。"
       },
       "approve": {
-        "noteUntil": "{{time}} まで 1 回だけ使用できます。そこで自分のアカウントで Slack にサインインしてください。承認は Orca Cloud が {{host}} に伝えます。",
-        "note": "1 回だけ使用できます。そこで自分のアカウントで Slack にサインインしてください。承認は Orca Cloud が {{host}} に伝えます。",
+        "noteUntil": "{{time}} まで 1 回だけ使用できます。そこで自分のアカウントで Slack にサインインしてください。承認は Mio Cloud が {{host}} に伝えます。",
+        "note": "1 回だけ使用できます。そこで自分のアカウントで Slack にサインインしてください。承認は Mio Cloud が {{host}} に伝えます。",
         "noteUntilHere": "{{time}} まで 1 回だけ使用できます。そこで自分のアカウントで Slack にサインインしてください。",
         "noteHere": "1 回だけ使用できます。そこで自分のアカウントで Slack にサインインしてください。",
         "openOn": "{{host}} で Slack を開く",
@@ -29670,15 +29669,15 @@
         "prepareAgain": "その間に別のウィンドウからこのボットが共有されました。「ボットを共有…」をもう一度開いてください。",
         "stopped": "このリンクは停止されました。公開すると新規リンクが作成されます。",
         "moved": "このリンクは別の場所で更新されました。確認するには「ボットを共有…」をもう一度開いてください。",
-        "unavailable": "Orca Cloud はまだボットの共有に対応していません。",
-        "avatarRefused": "Orca Cloud がボットの画像を受け付けませんでした。別の画像を選んでから、もう一度お試しください。",
+        "unavailable": "Mio Cloud はまだボットの共有に対応していません。",
+        "avatarRefused": "Mio Cloud がボットの画像を受け付けませんでした。別の画像を選んでから、もう一度お試しください。",
         "tooLarge": "このボットは大きすぎて共有できません。メモリーやスキルの一部を除外してから、もう一度お試しください。"
       },
       "duplicateSkill": "同名のスキルが {{folder}} にあります · 共有されません"
     },
     "host": {
       "errors": {
-        "signedOut": "{{service}} を接続するには、{{host}} で Orca Cloud にサインインしてください。",
+        "signedOut": "{{service}} を接続するには、{{host}} で Mio Cloud にサインインしてください。",
         "accountChanged": "{{host}} の Mio のサインインが変わりました。もう一度始めてください。",
         "accountChangedHere": "このコンピュータの Mio のサインインが変わりました。もう一度始めてください。",
         "notRouted": "{{host}} では、{{service}} のページを Mio のブラウザで開く必要があります。{{host}} に再接続してから、もう一度始めてください。"
@@ -29696,7 +29695,7 @@
         "start": "{{host}} でサインイン",
         "trust": "{{host}} とペアリングした人は誰でも、そのアカウントのコネクターを使えます。",
         "updateFirst": "{{host}} の Mio を更新してから、ここからサインインさせてください。",
-        "unconfigured": "{{host}} の Mio は Orca Cloud へのサインイン機能なしでビルドされています。サインインするには、そこに Mio のリリースビルドをインストールしてください。",
+        "unconfigured": "{{host}} の Mio は Mio Cloud へのサインイン機能なしでビルドされています。サインインするには、そこに Mio のリリースビルドをインストールしてください。",
         "unread": "{{host}} の Mio のサインイン情報を読み取れませんでした。",
         "readAgain": "再試行"
       },
@@ -29704,7 +29703,7 @@
         "notReachingHost": "Slack、Linear、GitHub からのメッセージやイベントが {{host}} のボットに届いていません。",
         "notReaching": "Slack、Linear、GitHub からのメッセージやイベントが {{name}} に届いていません。",
         "updateNeeded": "ここから {{name}} のコネクターを設定するには、{{host}} の Mio を更新してください。",
-        "unreachable": "{{host}} は Orca Cloud に接続できません。",
+        "unreachable": "{{host}} は Mio Cloud に接続できません。",
         "cantSave": "{{host}} は Mio のサインインを保存できません：{{reason}}",
         "cantSaveNext": "{{host}} でキーチェーンのロックを解除するか設定し、そこで Mio を再起動してから、ここでサインインさせてください。",
         "lapsed": "{{host}} で、{{email}} による Mio へのサインイン状態が変わりました。",
@@ -29721,20 +29720,20 @@
       "botOff": "Mio からサインアウト中 · Slack、イベント、共有はオフ",
       "accessRequests": "アクセスリクエストには Mio へのサインインが必要です。",
       "signIn": "サインイン",
-      "slack": "Slack は Orca Cloud 経由で接続されます。続行するには Mio にサインインしてください。",
-      "github": "GitHub は Orca Cloud 経由で接続されます。続行するには Mio にサインインしてください。",
-      "linear": "Linear は Orca Cloud 経由で接続されます。続行するには Mio にサインインしてください。",
+      "slack": "Slack は Mio Cloud 経由で接続されます。続行するには Mio にサインインしてください。",
+      "github": "GitHub は Mio Cloud 経由で接続されます。続行するには Mio にサインインしてください。",
+      "linear": "Linear は Mio Cloud 経由で接続されます。続行するには Mio にサインインしてください。",
       "cancel": "キャンセル",
       "paused": "サインアウト中は一時停止",
       "needsSignIn": "サインインが必要",
-      "toldBot": "Orca Cloud にサインインしました。",
+      "toldBot": "Mio Cloud にサインインしました。",
       "signedIn": "Mio にサインイン済み",
       "continue": "続行",
-      "webhooksChat": "Webhook には Orca Cloud へのサインインが必要です。サインインしたら作成します。",
-      "eventsChat": "{{source}} のイベントには Orca Cloud へのサインインが必要です。サインインしたらこのルールを保存します。",
-      "webhooksHostChat": "Webhook には {{host}} の Orca Cloud へのサインインが必要です。サインインしたら作成します。",
-      "eventsHostChat": "{{source}} のイベントには {{host}} の Orca Cloud へのサインインが必要です。サインインしたらこのルールを保存します。",
-      "webhooksNotReaching": "Orca Cloud から {{name}} に接続できないため、まだ Webhook を作成できません。"
+      "webhooksChat": "Webhook には Mio Cloud へのサインインが必要です。サインインしたら作成します。",
+      "eventsChat": "{{source}} のイベントには Mio Cloud へのサインインが必要です。サインインしたらこのルールを保存します。",
+      "webhooksHostChat": "Webhook には {{host}} の Mio Cloud へのサインインが必要です。サインインしたら作成します。",
+      "eventsHostChat": "{{source}} のイベントには {{host}} の Mio Cloud へのサインインが必要です。サインインしたらこのルールを保存します。",
+      "webhooksNotReaching": "Mio Cloud から {{name}} に接続できないため、まだ Webhook を作成できません。"
     },
     "tabs": {
       "homeDetail": "ホーム：ボットのメインチャット。メモリー、オートメーション、他の人からのリクエストはここに届きます。",
@@ -29748,7 +29747,7 @@
       "computerFoot": "コネクター、ツール、ファイルはこのコンピュータにあります。",
       "pairedServer": "ペアリング済みサーバー · このボットのチャット、ツール、オートメーションを実行します",
       "thisComputerDetail": "このコンピュータ",
-      "orcaAccount": "Mio アカウント",
+      "mioAccount": "Mio アカウント",
       "folder": "フォルダー",
       "copyPath": "パスをコピー",
       "topicFiles": "トピックファイル",
@@ -30003,9 +30002,9 @@
       "importSetupFile": "ファイルをインポート",
       "hostChoice": {
         "description": "{{bot}} が Gmail、カレンダー、ドライブにサインインする方法を選択してください。",
-        "orca": "Mio ホスト",
+        "mio": "Mio ホスト",
         "soon": "近日公開",
-        "orcaNote": "Google でサインイン。",
+        "mioNote": "Google でサインイン。",
         "self": "セルフホスト",
         "selfNote": "自分の Google アプリ。",
         "continue": "続行"
@@ -30195,7 +30194,7 @@
   "tauri": {
     "runtimeInit": {
       "description": "Mio could not start its local runtime, so the previous connection was not reused. Retry to start it again.",
-      "hint": "If this keeps failing, the runtime log (orcad-supervisor-stderr.log) has the crash details.",
+      "hint": "If this keeps failing, the runtime log (miod-supervisor-stderr.log) has the crash details.",
       "retry": "Retry",
       "title": "Local runtime failed to start"
     }
@@ -30236,7 +30235,7 @@
       "deleteConfirm": "删除",
       "deletePresetDescription": "确定要从列表中移除预设工作流「{{name}}」吗？",
       "deleteTitle": "删除工作流",
-      "deleteYamlDescription": "确定要删除工作流「{{name}}」吗？这将从 .orca/workflows 中移除对应的 YAML 文件。",
+      "deleteYamlDescription": "确定要删除工作流「{{name}}」吗？这将从 .mio/workflows 中移除对应的 YAML 文件。",
       "duplicate": "创建副本",
       "editYaml": "编辑 YAML",
       "open": "打开工作流",

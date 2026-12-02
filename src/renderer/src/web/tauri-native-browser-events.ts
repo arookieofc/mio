@@ -16,7 +16,7 @@ export type TauriBrowserPageEvent = {
   isMainFrame?: boolean | null
   isInPlace?: boolean | null
   permission?: string | null
-  action?: 'opened-in-orca' | 'opened-external' | 'blocked' | null
+  action?: 'opened-in-mio' | 'opened-external' | 'blocked' | null
   favicons?: string[] | null
   reason?: string | null
   exitCode?: number | null

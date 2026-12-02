@@ -58,7 +58,7 @@ export function replaceWholeWordInString(
   return { text, count }
 }
 
-export async function applyWorkspaceEditInOrca(
+export async function applyWorkspaceEditInMio(
   edit: CodeWorkspaceEdit,
   liveBufferReader?: (fileKey: string) => string | null
 ): Promise<{ filesUpdated: number; editsApplied: number }> {

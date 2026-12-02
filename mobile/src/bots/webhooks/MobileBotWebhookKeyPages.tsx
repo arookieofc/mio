@@ -124,7 +124,7 @@ export function useWaitingWebhookSecret(hooks: readonly PhoneWebhook[]): string 
   )
 }
 
-/** Add or change the signing secret: pick the sender, then paste its secret or have Orca make one. */
+/** Add or change the signing secret: pick the sender, then paste its secret or have Mio make one. */
 export function MobileBotWebhookSecret(props: {
   hook: PhoneWebhook
   busy: boolean

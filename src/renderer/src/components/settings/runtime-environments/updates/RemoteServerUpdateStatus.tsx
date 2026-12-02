@@ -104,11 +104,11 @@ export function getRemoteServerManualUpdateHelp(
   const support = entry.support
   const headless = support?.installMode === 'unsupported-headless-serve'
   if (support?.reason === 'updater-unavailable') {
-    // Mostly orcad, which has no updater; a headless desktop server reports it only before its updater starts.
+    // Mostly miod, which has no updater; a headless desktop server reports it only before its updater starts.
     return headless
       ? t(
           'auto.components.settings.RemoteServerUpdateStatus.nodeServerHelp',
-          'Remote updates are off: this server runs Mio without its built-in updater, as Mio’s Node server (orcad) does. Install the newer Mio release on the server, then restart orca serve.'
+          'Remote updates are off: this server runs Mio without its built-in updater, as Mio’s Node server (miod) does. Install the newer Mio release on the server, then restart mio serve.'
         )
       : t(
           'auto.components.settings.RemoteServerUpdateStatus.updaterNotStartedHelp',
@@ -119,7 +119,7 @@ export function getRemoteServerManualUpdateHelp(
     return headless
       ? t(
           'auto.components.settings.RemoteServerUpdateStatus.headlessServeHelp',
-          'Remote updates are off: this server runs orca serve without an update supervisor, so it cannot restart itself into a new version. Update Mio on the server, then restart its service.'
+          'Remote updates are off: this server runs mio serve without an update supervisor, so it cannot restart itself into a new version. Update Mio on the server, then restart its service.'
         )
       : t(
           'auto.components.settings.RemoteServerUpdateStatus.systemPackageHelp',

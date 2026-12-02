@@ -13,14 +13,14 @@ function judgeStatusFreePane(tail: string[]): ReturnType<typeof judgeIdleAgentTu
 describe('an idle pane whose agent never reported status', () => {
   it.each([
     // oh-my-zsh's update prompt read the "." of ". '<script>'", so zsh ran the 0600 script.
-    'zsh: permission denied: /var/folders/_f/x/T/orca-launch-ee233a6e5ee6de6a.sh',
-    'zsh: permission denied: /Users/me/tmp dir/orca-launch-ee233a6e5ee6de6a.sh',
-    'bash: line 1: /tmp/orca-launch-0123456789abcdef.sh: Permission denied',
-    'dash: 1: /tmp/orca-launch-0123456789abcdef.sh: Permission denied'
+    'zsh: permission denied: /var/folders/_f/x/T/mio-launch-ee233a6e5ee6de6a.sh',
+    'zsh: permission denied: /Users/me/tmp dir/mio-launch-ee233a6e5ee6de6a.sh',
+    'bash: line 1: /tmp/mio-launch-0123456789abcdef.sh: Permission denied',
+    'dash: 1: /tmp/mio-launch-0123456789abcdef.sh: Permission denied'
   ])('fails when the shell refused the staged launch script: %s', (refusal) => {
     expect(
       judgeStatusFreePane([
-        "[oh-my-zsh] Would you like to update? [Y/n] . '/tmp/orca-launch-0123456789abcdef.sh'",
+        "[oh-my-zsh] Would you like to update? [Y/n] . '/tmp/mio-launch-0123456789abcdef.sh'",
         refusal,
         '➜  repo git:(main)'
       ])
@@ -30,8 +30,8 @@ describe('an idle pane whose agent never reported status', () => {
   it('still completes when a command inside the sourced launch script failed', () => {
     expect(
       judgeStatusFreePane([
-        '/tmp/orca-launch-0123abcd.sh: line 2: cd: /gone: No such file or directory',
-        '/tmp/orca-launch-0123abcd.sh:cd:2: no such file or directory: /gone',
+        '/tmp/mio-launch-0123abcd.sh: line 2: cd: /gone: No such file or directory',
+        '/tmp/mio-launch-0123abcd.sh:cd:2: no such file or directory: /gone',
         'cat: /Users/me/.claude/settings.json: Permission denied',
         '$'
       ])

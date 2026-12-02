@@ -30,7 +30,7 @@ function createPage() {
   const webview = createTauriNativeBrowserWebview({
     browserPageId,
     container,
-    partition: 'persist:orca-browser',
+    partition: 'persist:mio-browser',
     visible: false
   })
   return { container, webview }

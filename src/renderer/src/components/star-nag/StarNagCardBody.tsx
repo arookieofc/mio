@@ -88,7 +88,7 @@ export function StarNagCardBody({
     onSetBusy(true)
     let ok = false
     try {
-      ok = await window.api.starNag.starOrca()
+      ok = await window.api.starNag.starMio()
     } catch {
       ok = false
     }

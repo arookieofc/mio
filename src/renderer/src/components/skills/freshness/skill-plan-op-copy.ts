@@ -38,7 +38,7 @@ export function updatedSkillsLabel(
     : updated
 }
 
-/** Translated reason Orca left a location alone; unknown reasons from newer hosts fall back. */
+/** Translated reason Mio left a location alone; unknown reasons from newer hosts fall back. */
 export function leaveReasonText(
   reason: string | null | undefined,
   t: Translate = translate
@@ -48,9 +48,9 @@ export function leaveReasonText(
   }
   switch (reason) {
     case 'edited':
-      // Why neutral: an older Orca release with extra files and a hand edit both land here.
+      // Why neutral: an older Mio release with extra files and a hand edit both land here.
       return t(
-        'auto.components.skills.skillPlanOpCopy.differsFromOrca',
+        'auto.components.skills.skillPlanOpCopy.differsFromMio',
         "This copy differs from Mio's"
       )
     case 'other-build':

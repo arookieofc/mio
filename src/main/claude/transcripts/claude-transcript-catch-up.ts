@@ -61,7 +61,7 @@ export async function catchUpClaudeTranscript(input: {
   sessionId: string
   providerSessionId: string
   leafUuid: string
-  /** No turn end was saved (the first turn never finished in Orca): import after the first prompt. */
+  /** No turn end was saved (the first turn never finished in Mio): import after the first prompt. */
   fromFirstPrompt?: boolean
   claudeConfigDir: string
   cwd: string

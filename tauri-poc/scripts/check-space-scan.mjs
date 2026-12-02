@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url'
 import { assertReadyHidden, connectDevelopmentRenderer } from './hidden-renderer-connection.mjs'
 
 const root = resolve(fileURLToPath(new URL('../..', import.meta.url)))
-const endpoint = process.env.ORCA_TAURI_CDP_ENDPOINT ?? 'http://127.0.0.1:9224'
+const endpoint = process.env.MIO_TAURI_CDP_ENDPOINT ?? 'http://127.0.0.1:9224'
 const connections = new Set()
 // Live Windows proof for the Workspace Space secondary window: async open without
 // wedging Tauri IPC, create-then-reuse, zoom seeding onto the Space page, scratch
@@ -96,7 +96,7 @@ try {
   )
   step(`Space DPR matches main DPR (${mainDpr})`)
 
-  const small = join(tmpdir(), `orca-space-probe-${Date.now().toString(36)}`)
+  const small = join(tmpdir(), `mio-space-probe-${Date.now().toString(36)}`)
   scratchRoots.push(small)
   const expectedSmall = await buildTree(small, 4, 5, 64)
   const first = await invoke(page, 'poc_workspace_space_analyze', { input: scanInput(small) })
@@ -137,7 +137,7 @@ try {
   // a bigger tree when the scan wins the race instead of asserting a tautology.
   let cancelled = null
   for (let round = 0; round < 3 && !cancelled; round++) {
-    const big = join(tmpdir(), `orca-space-probe-big-${Date.now().toString(36)}-${round}`)
+    const big = join(tmpdir(), `mio-space-probe-big-${Date.now().toString(36)}-${round}`)
     scratchRoots.push(big)
     await buildTree(big, 30, 100, 128)
     const pending = invoke(page, 'poc_workspace_space_analyze', { input: scanInput(big) })

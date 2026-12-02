@@ -221,18 +221,18 @@ async function recoverTerminalOrphans(
 }
 
 function normalizeOptions(
-  optionsOrCall: TerminalOrphanRecoveryOptions | TerminalOrphanRecoveryCall | undefined
+  optionsMioll: TerminalOrphanRecoveryOptions | TerminalOrphanRecoveryCall | undefined
 ): TerminalOrphanRecoveryOptions {
-  return typeof optionsOrCall === 'function' ? { call: optionsOrCall } : (optionsOrCall ?? {})
+  return typeof optionsMioll === 'function' ? { call: optionsMioll } : (optionsMioll ?? {})
 }
 
 export function recoverWebSessionTerminalOrphansBeforeApply(
   state: TerminalOrphanRecoveryState,
   frame: RuntimeMobileSessionTabsResult,
   environmentId: string,
-  optionsOrCall?: TerminalOrphanRecoveryOptions | TerminalOrphanRecoveryCall
+  optionsMioll?: TerminalOrphanRecoveryOptions | TerminalOrphanRecoveryCall
 ): Promise<RuntimeMobileSessionTabsResult | null> {
-  const options = normalizeOptions(optionsOrCall)
+  const options = normalizeOptions(optionsMioll)
   // Every delta enters here; recover previously sent proofs per the negotiated ledger contract.
   const snapshot = suppressCancelledStructuredSessionTabs(
     mergeRetainedTerminalRetirementProofs(environmentId, frame),

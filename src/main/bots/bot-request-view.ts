@@ -1,4 +1,4 @@
-// What each side of a bot request reads, worked out from Orca's record of it: who sent it and for whom,
+// What each side of a bot request reads, worked out from Mio's record of it: who sent it and for whom,
 // how to answer and where the answer appears, and what the sender does when an answer comes back.
 import { CONNECTOR_SOURCE_NAMES } from '../../shared/connectors/external-conversation-link'
 import { BOT_QUIET_MARKER } from '../../shared/bot-quiet-result'
@@ -14,7 +14,7 @@ import {
 } from '../../shared/orchestration/mailbox/paired-sender-name'
 import { AUTOMATION_EVENT_SOURCE_NAMES } from '../automations/automation-event-prompt'
 
-/** What Orca keeps beside the mail: never written from the sender's own fields. */
+/** What Mio keeps beside the mail: never written from the sender's own fields. */
 export type BotRequestRecord = {
   group?: BotGroupPeerScope
   fromBotId: string | null
@@ -75,7 +75,7 @@ export function botRequestAnswerRef(record: BotRequestRecord): string | null {
     : null
 }
 
-// A source a paired newer Orca named reads as it sent it.
+// A source a paired newer Mio named reads as it sent it.
 const SOURCE_NAMES: Partial<Record<string, string>> = CONNECTOR_SOURCE_NAMES
 
 export function botRequestAskerLabel(asker: BotRequestAsker): string {
@@ -84,7 +84,7 @@ export function botRequestAskerLabel(asker: BotRequestAsker): string {
   }
   return asker.kind === 'person'
     ? `${asker.name ?? 'someone'} on ${SOURCE_NAMES[asker.source] ?? asker.source}`
-    : 'someone Orca cannot name'
+    : 'someone Mio cannot name'
 }
 
 const askersOf = (record: BotRequestRecord): string =>
@@ -109,7 +109,7 @@ export function botRequestSenderName(
 
 const senderOf = botRequestSenderName
 
-/** 'Slack message from "Carol" in "#orca"', from the host's record of the event; names are quoted
+/** 'Slack message from "Carol" in "#mio"', from the host's record of the event; names are quoted
  *  so one never reads as the view's own words. */
 export function botRequestOriginLabel(origin: AutomationTriggeredBy): string {
   const names: Partial<Record<string, string>> = AUTOMATION_EVENT_SOURCE_NAMES
@@ -122,7 +122,7 @@ export function botRequestOriginLabel(origin: AutomationTriggeredBy): string {
 }
 
 function postCommandOf(link: string): string {
-  const command = slackThreadPostCommand(link, 'orca')
+  const command = slackThreadPostCommand(link, 'mio')
   return command ? ` (${command})` : ''
 }
 
@@ -148,7 +148,7 @@ function originLine(record: BotRequestRecord): Record<string, string> {
   }
 }
 
-/** Asked in a chat read in Orca, not on a connector conversation's turn, so Orca shows the answer
+/** Asked in a chat read in Mio, not on a connector conversation's turn, so Mio shows the answer
  *  there on its own card, whoever asked. A worker's request has no card: its answer goes to the
  *  worker. */
 export function answeredOnCard(
@@ -207,7 +207,7 @@ export function botRequestView(
       next: `Use it in your own work if it bears on it. If it needs nothing from you, stay silent with ${BOT_QUIET_MARKER}.`
     }
   }
-  const reply = (body: string) => `orca orchestration reply --id ${messageId} --body "${body}"`
+  const reply = (body: string) => `mio orchestration reply --id ${messageId} --body "${body}"`
   const kind =
     record.purpose === 'handoff'
       ? 'handoff: the job is yours now'
@@ -219,7 +219,7 @@ export function botRequestView(
       for: askers,
       ...originLine(record),
       kind,
-      answer: `orca slack post ${ref} "<your answer>", then ${reply('Posted in the thread.')}`,
+      answer: `mio slack post ${ref} "<your answer>", then ${reply('Posted in the thread.')}`,
       answerAppears: `the Slack thread where ${askers} asked, as you`,
       ifThePostIsRefused: `${reply('<your answer>')}; ${sender} passes it on`
     }
@@ -319,7 +319,7 @@ export function botRequestUnansweredText(
 ): string {
   const bot = record.toBotName
   const failedTurn = `${bot}'s turn failed${failure ? `: ${failure}` : ' with an error.'}`
-  // Orca continues the turn itself after the reset: redoing it now would do the work twice.
+  // Mio continues the turn itself after the reset: redoing it now would do the work twice.
   if (why === 'failed-continues') {
     return `${failedTurn} Your ${record.purpose} hasn't been handled yet; ${bot} continues on its own when the limit resets, so don't redo it.`
   }

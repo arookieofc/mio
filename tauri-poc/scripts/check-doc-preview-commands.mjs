@@ -15,7 +15,7 @@ import {
 // aborts from an http(s) page, so serving still needs the real guest flow.
 // Refuses visible windows and foreign checkouts like the sibling checks.
 const root = resolve(fileURLToPath(new URL('../..', import.meta.url)))
-const endpoint = process.env.ORCA_TAURI_CDP_ENDPOINT ?? 'http://127.0.0.1:9224'
+const endpoint = process.env.MIO_TAURI_CDP_ENDPOINT ?? 'http://127.0.0.1:9224'
 const connections = new Set()
 let page
 const dir = mkdtempSync(join(root, '.cache', 'doc-preview-probe-'))
@@ -44,7 +44,7 @@ try {
     }
   })
   assert.match(grant.grantId, /^[0-9a-f]{32}$/, `mint grant id: ${JSON.stringify(grant)}`)
-  assert.ok(grant.url.indexOf(`orca-preview://${grant.grantId}/`) === 0, `mint url: ${grant.url}`)
+  assert.ok(grant.url.indexOf(`mio-preview://${grant.grantId}/`) === 0, `mint url: ${grant.url}`)
   assert.equal(
     await invoke('poc_doc_preview_authorize_directory', {
       grantId: grant.grantId,

@@ -115,7 +115,7 @@ export function ForgetSshWorkspaceDialog(): React.JSX.Element | null {
     }
   }
 
-  // Forget only Orca’s records; remote files, worktrees and branches survive.
+  // Forget only Mio’s records; remote files, worktrees and branches survive.
   const handleForget = async (): Promise<void> => {
     if (!isSelectedWorkspaceCurrent()) {
       refuseReplacedSelection()
@@ -149,7 +149,7 @@ export function ForgetSshWorkspaceDialog(): React.JSX.Element | null {
         <DialogHeader>
           <DialogTitle>
             {t(
-              'components.sidebar.ForgetSshWorkspaceDialog.removeFromOrcaTitle',
+              'components.sidebar.ForgetSshWorkspaceDialog.removeFromMioTitle',
               'Remove {{name}} from Mio?',
               { name: displayName }
             )}

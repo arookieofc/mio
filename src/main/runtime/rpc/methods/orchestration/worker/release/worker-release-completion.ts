@@ -5,7 +5,7 @@ import type {
   WorkerTerminalRetainedReason
 } from '../../../../../orchestration/terminal-authority/release/worker-terminal-ownership'
 import {
-  releaseCommitFieldsForCapturedArchive,
+  releaseCommitFieldsFmiopturedArchive,
   releaseCommitFieldsForStoredArchive
 } from '../../../../../orchestration/workers/archives/worker-output-archive'
 import type { WorkerTerminalReleaseRuntime } from '../../../../../orchestration/terminal-authority/release/worker-terminal-release-runtime'
@@ -182,7 +182,7 @@ async function completeWorkerTerminalReleaseOnce(
     if ('receipt' in capture) {
       return capture.receipt
     }
-    const { kind, content, ...fields } = releaseCommitFieldsForCapturedArchive(capture.captured)
+    const { kind, content, ...fields } = releaseCommitFieldsFmiopturedArchive(capture.captured)
     recorded = { kind, content }
     stored = fields
   }

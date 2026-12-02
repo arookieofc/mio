@@ -8,7 +8,7 @@ import type {
 /** Async probing of an AppImage runtime root; same identity checks, no event-loop block. */
 
 export const APPIMAGE_HEADER_LENGTH = 11
-export const ORCA_PACKAGE_MARKER_MAX_BYTES = 1_024
+export const MIO_PACKAGE_MARKER_MAX_BYTES = 1_024
 export const PACKAGE_TYPE_MARKER_MAX_BYTES = 32
 
 export function isAbsolutePath(value: unknown): value is string {
@@ -123,7 +123,7 @@ async function hasAppImagePackageEvidenceAsync(
   const content = await readPayloadMarkerAsync(
     runtimeRoot,
     join(resourcesPath, 'app.asar.unpacked', 'out', 'package.json'),
-    ORCA_PACKAGE_MARKER_MAX_BYTES
+    MIO_PACKAGE_MARKER_MAX_BYTES
   )
   try {
     const marker: unknown = JSON.parse(content ?? '')
@@ -131,7 +131,7 @@ async function hasAppImagePackageEvidenceAsync(
       typeof marker === 'object' &&
       marker !== null &&
       'name' in marker &&
-      marker.name === 'orca-compiled-output' &&
+      marker.name === 'mio-compiled-output' &&
       'type' in marker &&
       marker.type === 'commonjs'
     )

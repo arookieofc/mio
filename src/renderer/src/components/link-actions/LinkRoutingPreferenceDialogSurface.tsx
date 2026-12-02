@@ -14,7 +14,7 @@ import type { LinkRoutingPreferenceDialogOptions } from './link-routing-preferen
 export type LinkRoutingPreferenceDialogRequest = {
   id: number
   options: LinkRoutingPreferenceDialogOptions
-  resolve: (openInOrca: boolean) => void
+  resolve: (openInMio: boolean) => void
 }
 
 export function LinkRoutingPreferenceDialogSurface({
@@ -22,7 +22,7 @@ export function LinkRoutingPreferenceDialogSurface({
   onSettle
 }: {
   activeRequest: LinkRoutingPreferenceDialogRequest | null
-  onSettle: (request: LinkRoutingPreferenceDialogRequest, openInOrca: boolean) => void
+  onSettle: (request: LinkRoutingPreferenceDialogRequest, openInMio: boolean) => void
 }): React.JSX.Element {
   const t = useTranslate()
   const [lastDisplayedRequest, setLastDisplayedRequest] =
@@ -36,9 +36,9 @@ export function LinkRoutingPreferenceDialogSurface({
   const isMac = navigator.userAgent.includes('Mac')
   const systemBrowserShortcut = isMac ? '⇧⌘' : 'Shift+Ctrl'
 
-  const settle = (openInOrca: boolean): void => {
+  const settle = (openInMio: boolean): void => {
     if (activeRequest) {
-      onSettle(activeRequest, openInOrca)
+      onSettle(activeRequest, openInMio)
     }
   }
 
@@ -49,11 +49,11 @@ export function LinkRoutingPreferenceDialogSurface({
           <DialogTitle>
             {openLinksInAppDefault
               ? t(
-                  'components.link.routing.preference.dialog.keepInOrcaTitle',
+                  'components.link.routing.preference.dialog.keepInMioTitle',
                   'Keep terminal links in Mio?'
                 )
               : t(
-                  'components.link.routing.preference.dialog.openInOrcaTitle',
+                  'components.link.routing.preference.dialog.openInMioTitle',
                   'Open terminal links in Mio?'
                 )}
           </DialogTitle>
@@ -74,8 +74,8 @@ export function LinkRoutingPreferenceDialogSurface({
           </Button>
           <Button size="sm" autoFocus onClick={() => settle(true)}>
             {openLinksInAppDefault
-              ? t('auto.components.link.routing.preference.dialog.keep.orca.button', 'Keep Mio')
-              : t('auto.components.link.routing.preference.dialog.orca.button', 'Open in Mio')}
+              ? t('auto.components.link.routing.preference.dialog.keep.mio.button', 'Keep Mio')
+              : t('auto.components.link.routing.preference.dialog.mio.button', 'Open in Mio')}
           </Button>
         </DialogFooter>
       </DialogContent>

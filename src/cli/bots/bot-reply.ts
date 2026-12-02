@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto'
-import { ORCA_SCRUB_SAFE_PANE_ENV } from '../../shared/agent-hook-listener/transport/agent-hook-scrub-safe-env'
+import { MIO_SCRUB_SAFE_PANE_ENV } from '../../shared/agent-hook-listener/transport/agent-hook-scrub-safe-env'
 import { readInjectedAgentSessionId } from '../../shared/agent-session/lifecycle/launch/agent-session-caller-env'
 import { hasHtmlFenceCandidate } from '../../shared/markdown/html-document-fences'
 import {
@@ -56,7 +56,7 @@ type ReplyCaller = { paneKey: string } | { sessionId: string }
 
 function replyCaller(): ReplyCaller {
   // Claude can scrub names containing KEY from its tools' environment; the alias survives.
-  const paneKey = process.env.ORCA_PANE_KEY || process.env[ORCA_SCRUB_SAFE_PANE_ENV]
+  const paneKey = process.env.MIO_PANE_KEY || process.env[MIO_SCRUB_SAFE_PANE_ENV]
   // A native chat's agent has no pane; its session id names the chat.
   const sessionId = readInjectedAgentSessionId()
   if (paneKey) {
@@ -67,7 +67,7 @@ function replyCaller(): ReplyCaller {
   }
   throw new RuntimeClientError(
     'invalid_argument',
-    'Run this from an agent a Slack, GitHub or Linear message woke; this is not an Orca agent pane or chat.'
+    'Run this from an agent a Slack, GitHub or Linear message woke; this is not an Mio agent pane or chat.'
   )
 }
 
@@ -150,7 +150,7 @@ async function stageReplyFiles(
     if (!slot.result.upload) {
       throw new RuntimeClientError(
         'cloud_lacks_direct_files',
-        "Orca Cloud didn't say where to send the file; nothing was posted. Update Orca and try again."
+        "Mio Cloud didn't say where to send the file; nothing was posted. Update Mio and try again."
       )
     }
     await uploadFile(slot.result.upload.url, file)
@@ -249,7 +249,7 @@ export const BOT_REPLY_HANDLERS: Record<string, CommandHandler> = {
     const reply = (pagesAsFiles: boolean) =>
       client.call<ConnectorReply>(
         'connector.reply',
-        // Minted once here, so Orca Cloud posts it once however often the host retries.
+        // Minted once here, so Mio Cloud posts it once however often the host retries.
         {
           ...caller,
           replyId: randomUUID(),

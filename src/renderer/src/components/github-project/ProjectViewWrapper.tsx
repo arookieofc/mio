@@ -62,8 +62,8 @@ export default function ProjectViewWrapper({
         onClose={() => rowActions.setSlugDialog(null)}
       />
       <ProjectMissingRepoDialog
-        missingRepo={rowActions.missingDialogs.repoNotInOrca}
-        onClose={() => rowActions.setRepoNotInOrca(null)}
+        missingRepo={rowActions.missingDialogs.repoNotInMio}
+        onClose={() => rowActions.setRepoNotInMio(null)}
         onAddRepo={addRepo}
       />
     </section>

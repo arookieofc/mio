@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useSyncExternalStore } from 'react'
 import { useTranslate } from '@/i18n/use-translate'
-import { isOrcaWindowForegroundFocused } from '@/attention/orca-window-foreground-focus'
+import { isMioWindowForegroundFocused } from '@/attention/mio-window-foreground-focus'
 import {
   isUnattributedRetryPending,
   readWslProviderUsage,
@@ -128,7 +128,7 @@ export function useWslOwnerUsage(
       return
     }
     lastLocalRef.current = local
-    if (distro && (claudeKey || codexKey) && isOrcaWindowForegroundFocused()) {
+    if (distro && (claudeKey || codexKey) && isMioWindowForegroundFocused()) {
       void requestWslOwnerUsage(distro, selection)
     }
   }, [distro, claudeKey, codexKey, selection, local])
@@ -145,7 +145,7 @@ export function useWslOwnerUsage(
     const delay = Math.max(0, retryAt - Date.now()) + EXPIRY_SLACK_MS
     // Why skip in the background: the focus listener re-reads when the window comes back.
     const reread = (): void => {
-      if (isOrcaWindowForegroundFocused()) {
+      if (isMioWindowForegroundFocused()) {
         void requestWslOwnerUsage(distro, selection)
       }
     }

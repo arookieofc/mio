@@ -1,8 +1,8 @@
 import { join } from 'node:path'
-import { spawnProcess } from '@orca/process-host'
+import { spawnProcess } from '@mio/process-host'
 
 const bridgePath = join(import.meta.dirname, '../../../resources/notebook/kernel-bridge.py')
-import { forceTerminateProcessTree } from '@orca/process-host/process-tree-termination'
+import { forceTerminateProcessTree } from '@mio/process-host/process-tree-termination'
 import { createNdjsonParser } from '../../shared/json-stream/main-process-ndjson-framer'
 import {
   KERNEL_OUTPUT_TYPES,

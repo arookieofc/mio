@@ -84,7 +84,7 @@ const TAURI_MENU_LABEL_BINDINGS: readonly { id: string; i18nKey: string; baseTex
     baseText: 'Check for Updates...'
   },
   { id: 'help-crash-report', i18nKey: 'menu.reportCrash', baseText: 'Report Crash...' },
-  { id: 'help-feature-tour', i18nKey: 'menu.exploreOrca', baseText: 'Explore Mio' },
+  { id: 'help-feature-tour', i18nKey: 'menu.exploreMio', baseText: 'Explore Mio' },
   {
     id: 'help-setup-guide',
     i18nKey: 'menu.gettingStarted',

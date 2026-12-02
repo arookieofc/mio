@@ -39,7 +39,7 @@ const builder: Bot = {
   linear: null,
   github: {},
   google: true,
-  skillProjects: ['orca', 'website'],
+  skillProjects: ['mio', 'website'],
   chatSessionId: null,
   createdAt: 1,
   updatedAt: 1
@@ -53,7 +53,7 @@ const repo = (id: string): Repo => ({
   addedAt: 1
 })
 
-const SOUL = '# Bot builder\n\nBuilds and maintains Orca bots for the team.\n\n- Short answers.\n'
+const SOUL = '# Bot builder\n\nBuilds and maintains Mio bots for the team.\n\n- Short answers.\n'
 const MEMORY =
   '# Memory\n\n- 2026-11-06 Releases go out on Tuesdays\n- 2026-11-01 Times in Eastern\n'
 const TOPICS = ['archive', 'bots', 'cloud', 'deploys', 'people', 'releases', 'slack'].map(
@@ -118,12 +118,12 @@ function stub(bot: Bot = builder): void {
       ...(params.botId
         ? {
             own: {
-              skillsDir: '/Users/owner/.orca/bots/release-notes/skills',
+              skillsDir: '/Users/owner/.mio/bots/release-notes/skills',
               skills: [
                 {
                   name: 'release-notes-style',
                   description: 'House style for release notes',
-                  folder: '/Users/owner/.orca/bots/release-notes/skills/release-notes-style',
+                  folder: '/Users/owner/.mio/bots/release-notes/skills/release-notes-style',
                   loadedBy: ['claude', 'agents']
                 }
               ],
@@ -174,12 +174,12 @@ function View({ host, bot }: { host: BotSettingsHost; bot: Bot }): React.JSX.Ele
 }
 
 const store = {
-  repos: [repo('orca'), repo('website')],
+  repos: [repo('mio'), repo('website')],
   folderWorkspaces: [
     makeFolderWorkspace({
       id: 'fw-builder',
       name: 'Bot builder',
-      folderPath: '/Users/owner/.orca/bots/bot-builder'
+      folderPath: '/Users/owner/.mio/bots/bot-builder'
     })
   ]
 }
@@ -263,7 +263,7 @@ export const skills = at('panel', 'skills')
 export const sharing = at('panel', 'sharing')
 export const sharingNarrow = at('panel', 'sharing', 260)
 
-/** The bot's live link, as Orca Cloud lists it. */
+/** The bot's live link, as Mio Cloud lists it. */
 function sharedLink(): void {
   const runtime = window.api.runtime
   Reflect.set(window.api, 'runtime', {

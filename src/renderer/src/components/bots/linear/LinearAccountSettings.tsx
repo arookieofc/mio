@@ -79,7 +79,7 @@ function DefaultBotPicker({
 }
 
 /**
- * Settings › Bots › Linear: the Linear accounts a host's Orca account is linked as, and each one's
+ * Settings › Bots › Linear: the Linear accounts a host's Mio account is linked as, and each one's
  * default bot. `hostName` names a paired server; null is this computer.
  */
 export function LinearAccountSettings({
@@ -192,7 +192,7 @@ export function LinearAccountSettings({
             )
           : t(
               'bots.linear.account.linkHelp',
-              'To link your Linear account, or move it here from another Orca account, connect Linear from a bot’s Connectors.'
+              'To link your Linear account, or move it here from another Mio account, connect Linear from a bot’s Connectors.'
             )}
       </p>
     </section>

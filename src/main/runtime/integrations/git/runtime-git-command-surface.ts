@@ -1,4 +1,4 @@
-import type { RuntimeGitCommands } from './orca-runtime-git'
+import type { RuntimeGitCommands } from './mio-runtime-git'
 
 type RuntimeGitCommandName =
   | 'getRuntimeGitStatus'

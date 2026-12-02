@@ -31,7 +31,7 @@ export function slackPosterNames(
   t: Translate
 ): Record<SlackPostAs, string> {
   return {
-    person: installed.poster?.name || t('bots.slack.postAs.orcaUser', 'Mio user'),
+    person: installed.poster?.name || t('bots.slack.postAs.mioUser', 'Mio user'),
     computer: installed.computerName || hostName
   }
 }
@@ -158,7 +158,7 @@ export function MobileSlackPostAsPage(props: {
           <ListRow
             key={choice}
             leading={face(choice)}
-            title={t('bots.slack.postAs.viaOrca', '{{name}} (via Mio)', { name: names[choice] })}
+            title={t('bots.slack.postAs.viaMio', '{{name}} (via Mio)', { name: names[choice] })}
             subtitle={t('bots.slack.postAs.sample', 'Ship it after that')}
             selected={choice === (waiting ?? current)}
             disabled={!props.online}

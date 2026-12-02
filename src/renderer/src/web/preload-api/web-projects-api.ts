@@ -2,7 +2,7 @@ import type { PreloadApi } from '../../../../shared/desktop-api/api-types'
 import type { ProjectHostSetup } from '../../../../shared/project/project-types'
 import { callRuntimeResult } from '../runtime/client/web-runtime-calls'
 
-/** Project metadata is persisted by the local orcad runtime in Tauri. */
+/** Project metadata is persisted by the local miod runtime in Tauri. */
 export function createWebProjectsApi(): NonNullable<Partial<PreloadApi>['projects']> {
   return {
     list: async () =>

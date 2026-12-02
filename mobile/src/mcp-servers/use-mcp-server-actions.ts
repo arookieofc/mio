@@ -48,7 +48,7 @@ const AGENT_FILES: Record<McpFileAgent, string> = {
 const isFileAgent = (agent: string): agent is McpFileAgent =>
   MCP_FILE_AGENTS.some((fileAgent) => fileAgent === agent)
 
-// Gemini CLI isn't an agent Orca launches, but its settings can still hold servers.
+// Gemini CLI isn't an agent Mio launches, but its settings can still hold servers.
 const AGENT_NAMES: Partial<Record<string, string>> = { claude: 'Claude Code', gemini: 'Gemini CLI' }
 
 /** An agent as the bots and the mocks name it: "Claude Code", "GitHub Copilot". */
@@ -135,7 +135,7 @@ export function useMcpServerActions(args: {
     [change]
   )
 
-  /** Turns agents on or off; a file-based agent Orca hasn't been let into asks first. */
+  /** Turns agents on or off; a file-based agent Mio hasn't been let into asks first. */
   const setAgents = useCallback(
     (server: PhoneMcpServer, agents: readonly string[], enabled: boolean) => {
       const asking = enabled

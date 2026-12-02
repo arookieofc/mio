@@ -168,9 +168,9 @@
       "openSettings": "開啟設定",
       "pairingFailed": "配對失敗：{{error}}",
       "pasteCodeMessage": "複製電腦上 QR Code 下方顯示的配對碼。",
-      "pasteCodePlaceholder": "orca://pair?code=... 或貼上配對碼",
+      "pasteCodePlaceholder": "mio://pair?code=... 或貼上配對碼",
       "pasteCodeTitle": "貼上配對碼",
-      "runtimeAccessLink": "此連結是給另一個 Mio App 使用的。請在電腦上的「設定」→「行動版」中掃描 QR Code，或在伺服器上執行 orca pair --mobile。"
+      "runtimeAccessLink": "此連結是給另一個 Mio App 使用的。請在電腦上的「設定」→「行動版」中掃描 QR Code，或在伺服器上執行 mio pair --mobile。"
     },
     "terminalSettings": {
       "leaveAppHeading": "離開 App 時",
@@ -468,7 +468,7 @@
       "greenLead": "CI 通過於",
       "at": "提交"
     },
-    "orcaStop": {
+    "mioStop": {
       "canContinue": "你可以在此對話中繼續。",
       "crash": "此回覆進行期間，{{machine}} 上的 Mio 意外停止。",
       "quit": "此回覆進行期間，{{machine}} 上的 Mio 已關閉。",
@@ -1183,8 +1183,8 @@
         "tools_other": "{{count}} 個工具",
         "waitingForSignIn": "正在等待登入…",
         "tools_one": "{{count}} 個工具",
-        "orcaRemoved": "已移除：下一則訊息時重新啟動",
-        "orcaChanged": "已變更：下一則訊息時重新啟動"
+        "mioRemoved": "已移除：下一則訊息時重新啟動",
+        "mioChanged": "已變更：下一則訊息時重新啟動"
       },
       "source": {
         "project": "專案",
@@ -1535,10 +1535,8 @@
       "backToHosts": "返回主機清單",
       "desktopTooOldBody": "此主機上的 Mio 版本過舊，無法搭配目前的 Mio Mobile 使用。請更新此主機上的 Mio，再重新連線。",
       "getVersion": "取得 Mio {{version}}",
-      "mobileTooOldAppStore": "此主機需要較新版本的 Mio Mobile。請從 App Store 更新 Mio Mobile，再重新連線至此主機。",
       "mobileTooOldGooglePlay": "此主機需要較新版本的 Mio Mobile。請從 Google Play 更新 Mio Mobile，再重新連線至此主機。",
       "mobileTooOldGitHubReleases": "此主機需要較新版本的 Mio Mobile。請從 GitHub Releases 更新 Mio Mobile，再重新連線至此主機。",
-      "openAppStore": "開啟 App Store",
       "openGooglePlay": "開啟 Google Play",
       "openGitHubReleases": "開啟 GitHub Releases",
       "refreshRecoveryNote": "如果仍顯示此訊息，請移除此主機並重新配對。",
@@ -1547,7 +1545,6 @@
       "updateDesktopTitle": "更新此主機上的 Mio",
       "updateMobileTitle": "更新 Mio Mobile",
       "updateRecoveryNote": "已經更新了嗎？請返回「主機」並重新整理連線。如果仍顯示此訊息，請移除此主機並重新配對。",
-      "workspaceNeedsUpdateAppStore": "此主機的行動版工作區需要較新版本的 Mio Mobile。請從 App Store 更新 Mio Mobile，再重新連線至此主機。",
       "workspaceNeedsUpdateGooglePlay": "此主機的行動版工作區需要較新版本的 Mio Mobile。請從 Google Play 更新 Mio Mobile，再重新連線至此主機。",
       "workspaceNeedsUpdateGitHubReleases": "此主機的行動版工作區需要較新版本的 Mio Mobile。請從 GitHub Releases 更新 Mio Mobile，再重新連線至此主機。"
     },
@@ -1573,18 +1570,18 @@
       "clearSearch": "清除搜尋"
     },
     "setupHookTrustDrawer": {
-      "description": "此存放庫的 orca.yaml 會在工作區啟動前執行。請僅在信任此存放庫時執行。",
+      "description": "此存放庫的 mio.yaml 會在工作區啟動前執行。請僅在信任此存放庫時執行。",
       "dontRun": "不執行",
       "runArchiveTitle": "要執行 {{repoName}} 的封存指令碼嗎？",
       "archiveScriptChangedTitle": "{{repoName}} 的封存指令碼已變更",
-      "archiveDescription": "此存放庫的 orca.yaml 會在工作區刪除前執行。請僅在信任此存放庫時執行。",
+      "archiveDescription": "此存放庫的 mio.yaml 會在工作區刪除前執行。請僅在信任此存放庫時執行。",
       "archiveScriptLabel": "封存指令碼",
       "newArchiveScriptLabel": "新的封存指令碼",
       "runOnce": "執行一次",
       "alwaysTrust": "一律信任",
-      "alwaysTrustScope": "選擇「一律信任」後，日後 {{repoName}} 中的 orca.yaml 變更都會直接執行，不再詢問。",
+      "alwaysTrustScope": "選擇「一律信任」後，日後 {{repoName}} 中的 mio.yaml 變更都會直接執行，不再詢問。",
       "branchDiffersTitle": "此工作區分支的設定命令不同",
-      "branchDiffersDescription": "工作區已建立，但設定未執行：其分支的 orca.yaml 與你核准的內容不同。請僅在信任此存放庫時，在此工作區中執行。",
+      "branchDiffersDescription": "工作區已建立，但設定未執行：其分支的 mio.yaml 與你核准的內容不同。請僅在信任此存放庫時，在此工作區中執行。",
       "branchSetupLabel": "分支的設定指令碼",
       "newScriptLabel": "新的設定指令碼",
       "runHooks": "執行鉤子",
@@ -2317,7 +2314,7 @@
       "updateStepsServiceManager": "請使用其套件管理員或服務管理員更新。",
       "updateStepsSourceCheckout": "請在其原始碼檢出目錄中更新。",
       "updateStepsServer": "請更新伺服器上的 Mio，然後重新啟動。",
-      "orcaVersion": "Mio 版本",
+      "mioVersion": "Mio 版本",
       "goBack": "返回",
       "name": "名稱",
       "editComputer": "編輯主機",
@@ -2498,7 +2495,7 @@
     },
     "createdSetupReview": {
       "hostUnsupported": "已核准。請更新工作區主機上的 Mio，才能為既有工作區執行設定指令碼。",
-      "changedAgain": "設定指令碼未執行：你審查後，此工作區的 orca.yaml 又有變更。",
+      "changedAgain": "設定指令碼未執行：你審查後，此工作區的 mio.yaml 又有變更。",
       "runFailed": "無法執行設定指令碼。"
     }
   },
@@ -3558,7 +3555,7 @@
       "cannotRunHere": "Mio 無法在此處以聊天方式執行此代理程式。",
       "capacity": "執行此聊天的電腦上的 Mio 已達到請求上限。請在那臺電腦上更新 Mio，然後重試。",
       "chatNotFound": "Mio 找不到此聊天。",
-      "chatSavedByNewerOrca": "此聊天由更新版本的 Mio 儲存。",
+      "chatSavedByNewerMio": "此聊天由更新版本的 Mio 儲存。",
       "clearAfterAnswer": "請先回答代理程式的問題或回應核准要求，然後再執行 /clear。",
       "clearAfterRetry": "請先重試你之前的訊息，然後再執行 /clear。",
       "clearAfterSending": "你之前的訊息仍在傳送中。傳送完成後再執行 /clear。",
@@ -3609,7 +3606,7 @@
       "restartFailed": "代理程式無法重新啟動。",
       "runClearWhenDone": "完成後再執行 /clear。",
       "runCompactWhenDone": "完成後再執行 /compact。",
-      "savedByNewerOrca": "這些聊天由更新版本的 Mio 儲存。",
+      "savedByNewerMio": "這些聊天由更新版本的 Mio 儲存。",
       "sendOutcomeLost": "Mio 無法確認你的訊息已送達代理程式。請檢視聊天，如有需要請重新傳送。",
       "settleEarlierMessage": "請等待之前的訊息送達，或重試該訊息。",
       "shortenMessage": "請縮短或分割內容後再重新傳送。",
@@ -3621,8 +3618,8 @@
       "turnActive": "代理程式仍在回覆。",
       "unreachable": "Mio 無法連線到代理程式。",
       "unsupported": "執行此聊天的電腦需要更新版本的 Mio。請在該電腦上更新 Mio 後重試。",
-      "updateOrcaToKeepUsing": "請更新 Mio 以繼續使用這些聊天。",
-      "updateOrcaToOpenChat": "請更新 Mio 以開啟它。",
+      "updateMioToKeepUsing": "請更新 Mio 以繼續使用這些聊天。",
+      "updateMioToOpenChat": "請更新 Mio 以開啟它。",
       "waitForBackgroundTasks": "請等待背景任務完成。",
       "waitForCommand": "請等待 /compact 或 /clear 完成。",
       "waitForStart": "請等待代理程式完成啟動。",
@@ -3695,7 +3692,7 @@
       "outsideWorkspace": "此檔案位於工作區之外。請在電腦上開啟以檢視。"
     },
     "linkActionSheet": {
-      "openInOrca": "在 Mio 瀏覽器中開啟",
+      "openInMio": "在 Mio 瀏覽器中開啟",
       "openInBrowser": "在系統瀏覽器中開啟",
       "copyLink": "複製連結"
     },
@@ -3747,7 +3744,7 @@
       "default": "預設",
       "workspaceDefault": "工作區預設"
     },
-    "orcaCommands": {
+    "mioCommands": {
       "desktopOnly": "可在桌面版應用程式中使用"
     },
     "tabBar": {
@@ -4826,7 +4823,7 @@
       "projectSubtitle": "GitHub 專案 · {{repository}}{{itemNumber}}",
       "pullRequest": "PR",
       "reopenItem": "重新開啟項目",
-      "repositoryNotInOrca": "存放庫不在 Mio 中",
+      "repositoryNotInMio": "存放庫不在 Mio 中",
       "status": "狀態",
       "type": "類型",
       "workspaceCreationRequirement": "僅能從 GitHub 議題和 PR 建立工作區。"
@@ -5681,7 +5678,7 @@
       "deleteBot": "刪除機器人…",
       "accountChecking": "檢查中…",
       "signedOut": "已登出 Mio",
-      "orcaAccount": "Mio 帳戶",
+      "mioAccount": "Mio 帳戶",
       "folder": "資料夾",
       "copyPath": "複製路徑",
       "pathCopied": "已複製路徑",
@@ -6402,7 +6399,7 @@
     },
     "host": {
       "errors": {
-        "signedOut": "要連線 {{service}}，請先讓 {{host}} 登入 Orca Cloud。",
+        "signedOut": "要連線 {{service}}，請先讓 {{host}} 登入 Mio Cloud。",
         "accountChanged": "{{host}} 的 Mio 登入已變更。請重新開始。",
         "notRouted": "{{service}} 的頁面必須在 Mio 中 {{host}} 的瀏覽器裡開啟。請重新連線 {{host}}，然後重新開始。"
       }
@@ -6414,10 +6411,10 @@
         "rateLimited": "嘗試次數過多。請等待一分鐘，然後重試。",
         "slackUnavailable": "Slack 未回應。請重試。",
         "slackRefused": "Slack 拒絕設定該應用程式。",
-        "unknownBot": "Orca Cloud 尚未識別此機器人。請過一分鐘後重試。",
+        "unknownBot": "Mio Cloud 尚未識別此機器人。請過一分鐘後重試。",
         "wrongWorkspace": "此機器人的 Slack 應用程式位於另一個工作區。請先將其從 Slack 中移除。",
         "notInstalled": "請先將此機器人新增到 Slack。",
-        "unreachable": "無法連線到 Orca Cloud。請檢查網路連線，然後重試。"
+        "unreachable": "無法連線到 Mio Cloud。請檢查網路連線，然後重試。"
       },
       "setup": {
         "checking": "正在檢查 Slack…",
@@ -6464,8 +6461,8 @@
       "postAs": {
         "title": "發布身分",
         "changeOn": "在 {{host}} 上更改",
-        "orcaUser": "Mio 使用者",
-        "viaOrca": "{{name}}（透過 Mio）",
+        "mioUser": "Mio 使用者",
+        "viaMio": "{{name}}（透過 Mio）",
         "sample": "那之後就發布吧",
         "linePlain": "你從 Mio 回覆 Slack 討論串時，會以 {{name}} 的身分發布。",
         "approve": "在 Slack 中核准",
@@ -6480,7 +6477,7 @@
         "label": "設定重新整理權杖",
         "paste": "貼上",
         "accessPasted": "這是 Access Token。請複製它旁邊的 Refresh Token。",
-        "kept": "Orca Cloud 會加密儲存此權杖，之後在此工作區新增機器人只需點選一下。",
+        "kept": "Mio Cloud 會加密儲存此權杖，之後在此工作區新增機器人只需點選一下。",
         "step2Title": "選擇工作區",
         "step3Title": "貼上 Refresh Token"
       },
@@ -6881,8 +6878,8 @@
         "prepareAgain": "在此期間，此機器人已從另一個視窗分享。請重新開啟「分享機器人」。",
         "stopped": "此連結已停用。發布即可產生新連結。",
         "moved": "此連結已在其他地方更新。請重新開啟「分享機器人」檢視。",
-        "unavailable": "Orca Cloud 暫不支援分享機器人。",
-        "avatarRefused": "Orca Cloud 拒絕了此機器人的頭像。請換一張圖片後重試。",
+        "unavailable": "Mio Cloud 暫不支援分享機器人。",
+        "avatarRefused": "Mio Cloud 拒絕了此機器人的頭像。請換一張圖片後重試。",
         "tooLarge": "此機器人太大，無法分享。請去掉部分記憶或技能後重試。"
       },
       "reconnect": "請重新登入 Mio 以分享。",
@@ -7140,8 +7137,8 @@
         "description": "選擇 {{bot}} 登入你的 Gmail、日曆和雲端硬碟的方式。",
         "self": "自行託管",
         "selfNote": "使用你自己的 Google 應用程式。",
-        "orca": "Mio 託管",
-        "orcaNote": "使用 Google 登入。",
+        "mio": "Mio 託管",
+        "mioNote": "使用 Google 登入。",
         "soon": "即將推出"
       },
       "importFromTeam": "匯入團隊提供的設定檔案",
@@ -7296,8 +7293,8 @@
     "signIn": "登入",
     "projectsOnly": "僅限 {{projects}}",
     "moreFor": "{{name}} 的更多操作",
-    "moveToOrca": "移至 Mio",
-    "copyToOrca": "複製到 Mio",
+    "moveToMio": "移至 Mio",
+    "copyToMio": "複製到 Mio",
     "signInAgain": "重新登入",
     "signOut": "登出",
     "workspaces": "工作區",

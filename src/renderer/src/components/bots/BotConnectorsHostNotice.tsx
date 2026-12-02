@@ -10,19 +10,19 @@ import type { BotHostConnectorStatus } from '@/lib/bot-catalog-snapshot'
 import {
   cancelBotHostSignIn,
   startBotHostSignIn,
-  useBotHostOrcaAccount,
-  useBotHostOrcaAccountSettled,
+  useBotHostMioAccount,
+  useBotHostMioAccountSettled,
   useBotHostSignIn,
   type BotHostSignInView
-} from '@/lib/bot-host-orca-account'
+} from '@/lib/bot-host-mio-account'
 import { useBotHostHas, useBotHostVerified } from '@/lib/bot-host-status'
 import { useAppStore } from '@/store'
 import { BOTS_CONNECTORS_RUNTIME_CAPABILITY } from '../../../../shared/bot-runtime-capabilities'
 import { botHasConnector, type Bot } from '../../../../shared/bot-types'
 import { botLinkOwners } from '../../../../shared/bot-link-owners'
-import { orcaCloudNeedsSignIn } from '../../../../shared/bots/host-orca-sign-in'
+import { mioCloudNeedsSignIn } from '../../../../shared/bots/host-mio-sign-in'
 import type { ExecutionHostId } from '../../../../shared/execution-host/execution-host'
-import type { OrcaAccountServerStatus } from '../../../../shared/orca-account-server-sign-in'
+import type { MioAccountServerStatus } from '../../../../shared/mio-account-server-sign-in'
 import { joinSentences } from '../../../../shared/text/sentence-joining'
 import { useBotHostLabel } from './use-bot-host-label'
 import { BotHostSignInBlocked, useBotHostSignInFromHere } from './bot-host-sign-in-from-here'
@@ -39,13 +39,13 @@ export type BotHostNoticeState =
   | { kind: 'update-needed' }
   /** Its link waits on its sign-in, but its account couldn't be read: Try again reads it. */
   | { kind: 'unread' }
-  /** A build without Orca Cloud sign-in, for links that need one. */
+  /** A build without Mio Cloud sign-in, for links that need one. */
   | { kind: 'unconfigured' }
   | null
 
-/** The notice for a server bot, from its host's own account, its connector and its Orca's version. */
+/** The notice for a server bot, from its host's own account, its connector and its Mio's version. */
 export function botHostNoticeState(input: {
-  account: OrcaAccountServerStatus | null
+  account: MioAccountServerStatus | null
   connector: BotHostConnectorStatus | undefined
   /** null until the host's status is verified. */
   hasConnectorSetup: boolean | null
@@ -64,11 +64,11 @@ export function botHostNoticeState(input: {
   }
   if (!account) {
     // Still reading says nothing; a failed read says so only where the link waits on a sign-in.
-    return input.settled && orcaCloudNeedsSignIn(connector) ? { kind: 'unread' } : null
+    return input.settled && mioCloudNeedsSignIn(connector) ? { kind: 'unread' } : null
   }
   if (account.state === 'unconfigured') {
     // Only where a sign-in would matter: the bot has links, or the link itself asks for one.
-    return connector !== 'ok' && (input.linkOwners.length > 0 || orcaCloudNeedsSignIn(connector))
+    return connector !== 'ok' && (input.linkOwners.length > 0 || mioCloudNeedsSignIn(connector))
       ? { kind: 'unconfigured' }
       : null
   }
@@ -141,7 +141,7 @@ function SignInWaiting({
           {firstSignIn
             ? t(
                 'bots.host.signIn.waitingFirst',
-                'Log in with the Orca account {{host}} should use, in Mio’s browser for {{host}}. Check the page shows {{code}}.',
+                'Log in with the Mio account {{host}} should use, in Mio’s browser for {{host}}. Check the page shows {{code}}.',
                 { host, code }
               )
             : t(
@@ -214,15 +214,15 @@ export function useServerNoticeState(
   bot: Bot | null
 ): {
   state: BotHostNoticeState
-  account: OrcaAccountServerStatus | null
+  account: MioAccountServerStatus | null
   connector: BotHostConnectorStatus | undefined
 } {
-  const account = useBotHostOrcaAccount(hostId)
-  const settled = useBotHostOrcaAccountSettled(hostId)
+  const account = useBotHostMioAccount(hostId)
+  const settled = useBotHostMioAccountSettled(hostId)
   const connector = useBotHostConnectorStatus(hostId)
   const hasSetup = useBotHostHas(hostId, BOTS_CONNECTORS_RUNTIME_CAPABILITY)
   const hasConnectorSetup = useBotHostVerified(hostId) ? hasSetup : null
-  const ownCloud = useAppStore((state) => state.orcaProfileAuthStatus?.cloud ?? null)
+  const ownCloud = useAppStore((state) => state.mioProfileAuthStatus?.cloud ?? null)
   const own = ownCloud ? { userId: ownCloud.userId, email: ownCloud.email } : null
   const state = botHostNoticeState({
     account,
@@ -305,12 +305,12 @@ function ServerNotice({
           </>
         )
       case 'unreachable':
-        return line(t('bots.host.notice.unreachable', '{{host}} can’t reach Orca Cloud.', { host }))
+        return line(t('bots.host.notice.unreachable', '{{host}} can’t reach Mio Cloud.', { host }))
       case 'cant-save':
         return (
           <>
             {line(
-              t('bots.host.notice.cantSave', '{{host}} can’t save an Orca sign-in: {{reason}}', {
+              t('bots.host.notice.cantSave', '{{host}} can’t save an Mio sign-in: {{reason}}', {
                 host,
                 reason: state.reason
               })
@@ -329,11 +329,11 @@ function ServerNotice({
           <>
             {line(
               state.email
-                ? t('bots.host.notice.lapsed', '{{host}}’s Orca sign-in for {{email}} changed.', {
+                ? t('bots.host.notice.lapsed', '{{host}}’s Mio sign-in for {{email}} changed.', {
                     host,
                     email: state.email
                   })
-                : t('bots.host.notice.lapsedNoEmail', '{{host}}’s Orca sign-in changed.', {
+                : t('bots.host.notice.lapsedNoEmail', '{{host}}’s Mio sign-in changed.', {
                     host
                   })
             )}
@@ -351,7 +351,7 @@ function ServerNotice({
                       state.linkedTo?.email === null
                         ? t(
                             'bots.host.notice.linksBelongElsewhere',
-                            '{{name}}’s connectors belong to another Orca account.',
+                            '{{name}}’s connectors belong to another Mio account.',
                             { name }
                           )
                         : state.linkedTo?.email

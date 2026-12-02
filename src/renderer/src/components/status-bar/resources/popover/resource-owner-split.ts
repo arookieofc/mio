@@ -8,9 +8,9 @@ import { useAppStore } from '../../../../store/index'
 
 export type ResourceOwnerUsage = { memory: number }
 
-/** Orca's tracked memory by who started it, so no single total reads as Orca's own usage. */
+/** Mio's tracked memory by who started it, so no single total reads as Mio's own usage. */
 export type ResourceOwnerSplit = {
-  orca: ResourceOwnerUsage
+  mio: ResourceOwnerUsage
   agents: ResourceOwnerUsage
   yourProcesses: ResourceOwnerUsage
 }
@@ -38,7 +38,7 @@ export function splitSnapshotByOwner(
       ;(isAgent ? agents : yourProcesses).memory += session.memory
     }
   }
-  return { orca: { memory: snapshot.app.memory }, agents, yourProcesses }
+  return { mio: { memory: snapshot.app.memory }, agents, yourProcesses }
 }
 
 /** Agent processes no listed chat row accounts for, such as a server several chats share. */

@@ -7,7 +7,7 @@ function usageLimitResetClock(resetsAt: number, locale: string): string {
   return mobileUsageLimitClock(resetsAt, Date.now(), locale)
 }
 
-/** The card's headline; the reset time and what Orca will do sit on its status line. */
+/** The card's headline; the reset time and what Mio will do sit on its status line. */
 export function nativeChatUsageLimitText(
   limit: AgentSessionUsageLimit | undefined,
   agentName: string | null | undefined,
@@ -28,7 +28,7 @@ export function nativeChatUsageLimitText(
     : t('chat.usageLimit.reached', '{{agent}} hit its usage limit.', { agent })
 }
 
-/** One status line: when the limit resets, then what Orca will do about it. */
+/** One status line: when the limit resets, then what Mio will do about it. */
 export function nativeChatUsageLimitStatusText(
   status: {
     resetsAt: number | undefined

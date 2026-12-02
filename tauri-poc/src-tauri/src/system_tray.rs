@@ -50,7 +50,7 @@ pub const TRAY_ICON_ID: &str = "main-tray";
 // Windows notification-area glyph: the app icon is larger, so pull this size
 // from the icon resource instead of letting the shell shrink it.
 const TRAY_ICON_PX: u32 = 16;
-// Amber-500, Orca needs-attention color, over a near-white halo ring.
+// Amber-500, Mio needs-attention color, over a near-white halo ring.
 const DOT_R: u8 = 0xf5;
 const DOT_G: u8 = 0x9e;
 const DOT_B: u8 = 0x0b;
@@ -70,7 +70,7 @@ const DEV_BADGE_ROWS: [&str; 5] = [
 const DEV_BADGE_OFFSET_X: u32 = 0;
 #[cfg(any(target_os = "macos", test))]
 const DEV_BADGE_OFFSET_Y: u32 = 3;
-// The orca tail touches the badge V stroke, so clear a margin first.
+// The mio tail touches the badge V stroke, so clear a margin first.
 #[cfg(any(target_os = "macos", test))]
 const DEV_BADGE_CLEAR_MARGIN: u32 = 1;
 
@@ -326,7 +326,7 @@ fn load_base_icon(app: &AppHandle, is_dev: bool) -> Result<BaseIcon, String> {
 
 #[cfg(target_os = "macos")]
 fn template_path(app: &AppHandle) -> Result<std::path::PathBuf, String> {
-    const FILE: &str = "orca-menu-barTemplate.png";
+    const FILE: &str = "mio-menu-barTemplate.png";
     if let Ok(dir) = app.path().resource_dir() {
         let candidate = dir.join("tray").join(FILE);
         if candidate.is_file() {

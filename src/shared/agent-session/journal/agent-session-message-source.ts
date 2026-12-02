@@ -2,7 +2,7 @@
 
 import * as z from 'zod'
 import { normalizeAgentSessionConversationName } from '../conversation-naming/agent-session-conversation-name'
-import { isOrcaSessionId, type OrcaSessionId } from '../identity/orca-session-address'
+import { isMioSessionId, type MioSessionId } from '../identity/mio-session-address'
 import type { OrchestrationPartyIdentity } from '../../orchestration/mailbox/orchestration-party-identity'
 import type { AgentType } from '../../agent-status/contracts/agent-status-types'
 import { AGENT_TYPE_MAX_LENGTH } from '../../agent-status/contracts/agent-status-field-normalization'
@@ -17,9 +17,9 @@ import { lazyZodSchema } from '../../schema/lazy-zod-schema'
 /** Resolve senders through the storing host's orchestration mailbox address (dispatch:<id> for federation), never a pane key. */
 export type AgentMessageSender = Readonly<{
   party: Omit<OrchestrationPartyIdentity, 'paneKey'>
-  /** What Orca called the sender when it wrote, kept for when it is gone; null when it had none. */
+  /** What Mio called the sender when it wrote, kept for when it is gone; null when it had none. */
   name: string | null
-  /** Its agent when Orca wrote, so the card keeps its icon once the agent is gone; absent when unknown. */
+  /** Its agent when Mio wrote, so the card keeps its icon once the agent is gone; absent when unknown. */
   agent?: AgentType
   relation?: 'worker' | 'coordinator' | 'none'
   /** Mail finishing a connector conversation's ask (a report from a worker its turn started, or another
@@ -27,9 +27,9 @@ export type AgentMessageSender = Readonly<{
   toConversation?: true
   /** `name` is the bot whose home the sender's chat is in; it outranks the chat's own live name. */
   bot?: true
-  /** The paired computer the mail came from, by the name it gave; absent for this Orca's own senders. */
+  /** The paired computer the mail came from, by the name it gave; absent for this Mio's own senders. */
   host?: string
-  /** That bot's avatar as its own Orca stores it, for a bot this Orca's catalog doesn't hold. */
+  /** That bot's avatar as its own Mio stores it, for a bot this Mio's catalog doesn't hold. */
   botAvatar?: string
 }>
 
@@ -65,7 +65,7 @@ export type OrchestrationTaskMessage = Readonly<{
   dispatchId: string
 }>
 
-/** What Orca delivers for other agents, one shape per message kind. */
+/** What Mio delivers for other agents, one shape per message kind. */
 export type OrchestrationAgentMessage = OrchestrationMailNotice | OrchestrationTaskMessage
 
 export type AgentMessageSource = Readonly<{
@@ -98,8 +98,8 @@ export function agentMessageSenderName(value: unknown): string | null {
   return normalizeAgentSessionConversationName(value)
 }
 
-const orcaSessionIdSchema = lazyZodSchema(() =>
-  z.custom<OrcaSessionId>((value) => typeof value === 'string' && isOrcaSessionId(value))
+const mioSessionIdSchema = lazyZodSchema(() =>
+  z.custom<MioSessionId>((value) => typeof value === 'string' && isMioSessionId(value))
 )
 
 const contentRangeSchema = lazyZodSchema(() =>
@@ -143,7 +143,7 @@ const senderSchema = lazyZodSchema(() =>
     party: z.object({
       address: z.string().min(1),
       terminalHandle: z.string().nullable(),
-      orcaSessionId: orcaSessionIdSchema.nullable()
+      mioSessionId: mioSessionIdSchema.nullable()
     }),
     // Any bounded string: a kind a newer build knows still draws as its first letter.
     agent: salvagedOptional('agent', z.string().min(1).max(AGENT_TYPE_MAX_LENGTH)),

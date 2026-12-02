@@ -1,6 +1,6 @@
 import { AlertTriangle, ChevronRight } from 'lucide-react'
 import { Trans } from 'react-i18next'
-import type { OrcaHooks } from '../../../../../../shared/workspace-setup/orca-yaml-hook-types'
+import type { MioHooks } from '../../../../../../shared/workspace-setup/mio-yaml-hook-types'
 import { Button } from '../../../ui/button'
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '../../../ui/collapsible'
 import { i18n, translate } from '@/i18n/i18n'
@@ -33,7 +33,7 @@ function getYamlStateCopy(
       return {
         heading: t(
           'auto.components.settings.RepositoryHooksSection.623e0c9f31',
-          '`orca.yaml` could not be parsed'
+          '`mio.yaml` could not be parsed'
         ),
         description: t(
           'auto.components.settings.RepositoryHooksSection.aba825233f',
@@ -44,7 +44,7 @@ function getYamlStateCopy(
       return {
         heading: t(
           'auto.components.settings.RepositoryHooksSection.623e0c9f31',
-          '`orca.yaml` could not be parsed'
+          '`mio.yaml` could not be parsed'
         ),
         description: t(
           'auto.components.settings.RepositoryHooksSection.0cc712b823',
@@ -96,7 +96,7 @@ function ExampleTemplateCard({
       <p className="text-[10px] tracking-[0.18em] text-muted-foreground">
         {t('auto.components.settings.RepositoryHooksSection.175daba180', 'Example')}{' '}
         <code className="rounded bg-muted px-1 py-0.5">
-          {t('auto.components.settings.RepositoryHooksSection.39da2ae12f', 'orca.yaml')}
+          {t('auto.components.settings.RepositoryHooksSection.39da2ae12f', 'mio.yaml')}
         </code>{' '}
         {t('auto.components.settings.RepositoryHooksSection.95a0411b3e', 'template')}
       </p>
@@ -132,7 +132,7 @@ function YamlScriptsDisclosure({
 }: {
   presentation: HookYamlPresentation
   yamlState: 'loaded' | 'missing'
-  yamlHooks: OrcaHooks | null
+  yamlHooks: MioHooks | null
   copiedTemplate: boolean
   onCopyTemplate: () => void
 }): React.JSX.Element {
@@ -155,11 +155,11 @@ function YamlScriptsDisclosure({
                     loaded
                       ? t(
                           'auto.components.settings.RepositoryHooksSection.yamlDetected',
-                          '<yaml>orca.yaml</yaml> detected'
+                          '<yaml>mio.yaml</yaml> detected'
                         )
                       : t(
                           'auto.components.settings.RepositoryHooksSection.yamlNotDetected',
-                          'No <yaml>orca.yaml</yaml> detected'
+                          'No <yaml>mio.yaml</yaml> detected'
                         )
                   }
                   components={YAML_CODE_COMPONENTS}
@@ -204,7 +204,7 @@ export function RepositoryHooksYamlStatus({
   setupOnly?: boolean
   yamlPresentation?: HookYamlPresentation
   yamlState: string
-  yamlHooks: OrcaHooks | null
+  yamlHooks: MioHooks | null
   copiedTemplate: boolean
   onCopyTemplate: () => void
 }): React.JSX.Element {

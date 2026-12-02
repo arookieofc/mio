@@ -12,7 +12,7 @@ import type { ConnectionState } from '../transport/connection/connection-state'
 export type ConnectionDiagnosis = {
   likelyCause: string
   nextStep: string
-  reportability: 'none' | 'orca-relay'
+  reportability: 'none' | 'mio-relay'
 }
 
 type DiagnoseConnectionArgs = {
@@ -96,7 +96,7 @@ function diagnoseFailure(
     return {
       likelyCause: `${path} stopped answering authenticated health checks.`,
       nextStep: 'Mio closed the stale session and started recovery.',
-      reportability: relayLiveness ? 'orca-relay' : 'none'
+      reportability: relayLiveness ? 'mio-relay' : 'none'
     }
   }
 
@@ -105,7 +105,7 @@ function diagnoseFailure(
       likelyCause: 'The active Relay session closed unexpectedly.',
       nextStep: 'Mio started Relay recovery; the event history includes the cell close reason.',
       reportability:
-        failure?.code === 'relay-session-failed' && failure.path === 'relay' ? 'orca-relay' : 'none'
+        failure?.code === 'relay-session-failed' && failure.path === 'relay' ? 'mio-relay' : 'none'
     }
   }
 
@@ -159,7 +159,7 @@ export function getReportableConnectionIncidentId(args: DiagnoseConnectionArgs):
     return null
   }
   return diagnoseFailure(args, selected.entry, diagnosticEvidence(selected.entry)).reportability ===
-    'orca-relay'
+    'mio-relay'
     ? selected.entry.id
     : null
 }
@@ -172,7 +172,7 @@ const RELAY_DIAL_ADVICE: Record<
   'host-offline': {
     likelyCause: (code) =>
       `Relay answered, but the desktop is not connected to it (close code ${code}, host offline).`,
-    nextStep: 'Check the desktop is awake, Mio is running, and it is signed in to Orca Cloud.'
+    nextStep: 'Check the desktop is awake, Mio is running, and it is signed in to Mio Cloud.'
   },
   'credential-refused': {
     likelyCause: (code) => `Relay refused this device’s relay credential (close code ${code}).`,

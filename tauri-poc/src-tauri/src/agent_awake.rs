@@ -1,4 +1,4 @@
-// Host-side keep-awake blocker: orcad computes the {mode, active} verdict and
+// Host-side keep-awake blocker: miod computes the {mode, active} verdict and
 // the renderer forwards it here; the OS assertion lives in this process the
 // way Electron's `powerSaveBlocker` lives in the desktop main process.
 

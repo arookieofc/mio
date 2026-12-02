@@ -172,9 +172,9 @@
       "openSettings": "Abrir Ajustes",
       "pairingFailed": "Error de emparejamiento: {{error}}",
       "pasteCodeMessage": "Copia el código que aparece debajo del QR en tu ordenador.",
-      "pasteCodePlaceholder": "orca://pair?code=... o pega el código",
+      "pasteCodePlaceholder": "mio://pair?code=... o pega el código",
       "pasteCodeTitle": "Pegar código de emparejamiento",
-      "runtimeAccessLink": "Este enlace es para otra app de Mio. Escanea el código en Ajustes → Móvil en tu equipo o ejecuta orca pair --mobile en tu servidor."
+      "runtimeAccessLink": "Este enlace es para otra app de Mio. Escanea el código en Ajustes → Móvil en tu equipo o ejecuta mio pair --mobile en tu servidor."
     },
     "terminalSettings": {
       "leaveAppHeading": "Al salir de la aplicación",
@@ -475,7 +475,7 @@
       "greenLead": "CI en verde en",
       "at": "en"
     },
-    "orcaStop": {
+    "mioStop": {
       "canContinue": "Puedes continuar en esta conversación.",
       "crash": "Mio en {{machine}} se detuvo inesperadamente mientras esta respuesta estaba en curso.",
       "quit": "Mio en {{machine}} se cerró mientras esta respuesta estaba en curso.",
@@ -1138,8 +1138,8 @@
         "tools_one": "{{count}} herramienta",
         "tools_other": "{{count}} herramientas",
         "waitingForSignIn": "Esperando el inicio de sesión…",
-        "orcaRemoved": "Eliminado: se reinicia con el próximo mensaje",
-        "orcaChanged": "Cambiado: se reinicia con el próximo mensaje"
+        "mioRemoved": "Eliminado: se reinicia con el próximo mensaje",
+        "mioChanged": "Cambiado: se reinicia con el próximo mensaje"
       },
       "source": {
         "project": "Proyecto",
@@ -1589,10 +1589,8 @@
       "backToHosts": "Volver a hosts",
       "desktopTooOldBody": "La versión de Mio de este host es demasiado antigua para tu versión actual de Mio Mobile. Actualiza Mio en ese host y vuelve a intentarlo con este host.",
       "getVersion": "Obtener Mio {{version}}",
-      "mobileTooOldAppStore": "Este host necesita una versión más reciente de Mio Mobile. Actualiza Mio Mobile desde la App Store y vuelve a intentarlo con este host.",
       "mobileTooOldGooglePlay": "Este host necesita una versión más reciente de Mio Mobile. Actualiza Mio Mobile desde Google Play y vuelve a intentarlo con este host.",
       "mobileTooOldGitHubReleases": "Este host necesita una versión más reciente de Mio Mobile. Actualiza Mio Mobile desde GitHub Releases y vuelve a intentarlo con este host.",
-      "openAppStore": "Abrir App Store",
       "openGooglePlay": "Abrir Google Play",
       "openGitHubReleases": "Abrir GitHub Releases",
       "refreshRecoveryNote": "Si este mensaje persiste, elimina este host y vuelve a emparejarlo.",
@@ -1601,7 +1599,6 @@
       "updateDesktopTitle": "Actualiza Mio en este host",
       "updateMobileTitle": "Actualiza Mio Mobile",
       "updateRecoveryNote": "¿Ya has actualizado? Vuelve a Hosts y actualiza la conexión. Si este mensaje persiste, elimina este host y vuelve a emparejarlo.",
-      "workspaceNeedsUpdateAppStore": "El espacio de trabajo móvil de este host necesita una versión más reciente de Mio Mobile. Actualiza Mio Mobile desde la App Store y vuelve a intentarlo con este host.",
       "workspaceNeedsUpdateGooglePlay": "El espacio de trabajo móvil de este host necesita una versión más reciente de Mio Mobile. Actualiza Mio Mobile desde Google Play y vuelve a intentarlo con este host.",
       "workspaceNeedsUpdateGitHubReleases": "El espacio de trabajo móvil de este host necesita una versión más reciente de Mio Mobile. Actualiza Mio Mobile desde GitHub Releases y vuelve a intentarlo con este host."
     },
@@ -1627,18 +1624,18 @@
       "clearSearch": "Borrar búsqueda"
     },
     "setupHookTrustDrawer": {
-      "description": "El archivo orca.yaml de este repositorio se ejecuta antes de iniciar el espacio de trabajo. Ejecútalo solo si confías en este repositorio.",
+      "description": "El archivo mio.yaml de este repositorio se ejecuta antes de iniciar el espacio de trabajo. Ejecútalo solo si confías en este repositorio.",
       "dontRun": "No ejecutar",
       "runArchiveTitle": "¿Ejecutar el script de archivado de {{repoName}}?",
       "archiveScriptChangedTitle": "El script de archivado de {{repoName}} ha cambiado",
-      "archiveDescription": "El archivo orca.yaml de este repositorio se ejecuta antes de eliminar el espacio de trabajo. Ejecútalo solo si confías en este repositorio.",
+      "archiveDescription": "El archivo mio.yaml de este repositorio se ejecuta antes de eliminar el espacio de trabajo. Ejecútalo solo si confías en este repositorio.",
       "archiveScriptLabel": "Script de archivado",
       "newArchiveScriptLabel": "Nuevo script de archivado",
       "runOnce": "Ejecutar una vez",
       "alwaysTrust": "Confiar siempre",
-      "alwaysTrustScope": "Con «Confiar siempre», los futuros cambios de orca.yaml en {{repoName}} se ejecutan sin preguntar.",
+      "alwaysTrustScope": "Con «Confiar siempre», los futuros cambios de mio.yaml en {{repoName}} se ejecutan sin preguntar.",
       "branchDiffersTitle": "La rama de este espacio de trabajo tiene otros comandos de configuración",
-      "branchDiffersDescription": "El espacio de trabajo se creó, pero su configuración no se ejecutó: el orca.yaml de su rama difiere del que aprobaste. Ejecútalo en este espacio de trabajo solo si confías en este repositorio.",
+      "branchDiffersDescription": "El espacio de trabajo se creó, pero su configuración no se ejecutó: el mio.yaml de su rama difiere del que aprobaste. Ejecútalo en este espacio de trabajo solo si confías en este repositorio.",
       "branchSetupLabel": "Script de configuración de la rama",
       "newScriptLabel": "Nuevo script de configuración",
       "runHooks": "Ejecutar hooks",
@@ -2392,7 +2389,7 @@
       "updateStepsServiceManager": "Actualízalo con su gestor de paquetes o de servicios.",
       "updateStepsSourceCheckout": "Actualízalo desde el checkout de su código fuente.",
       "updateStepsServer": "Actualiza Mio en el servidor y luego reinícialo.",
-      "orcaVersion": "Versión de Mio",
+      "mioVersion": "Versión de Mio",
       "goBack": "Volver",
       "name": "Nombre",
       "editComputer": "Editar host",
@@ -2575,7 +2572,7 @@
     },
     "createdSetupReview": {
       "hostUnsupported": "Aprobado. Actualiza Mio en el host del espacio de trabajo para ejecutar la configuración en un espacio de trabajo existente.",
-      "changedAgain": "La configuración no se ejecutó: el orca.yaml de este espacio de trabajo volvió a cambiar después de que lo revisaras.",
+      "changedAgain": "La configuración no se ejecutó: el mio.yaml de este espacio de trabajo volvió a cambiar después de que lo revisaras.",
       "runFailed": "No se pudo iniciar la configuración."
     }
   },
@@ -3677,7 +3674,7 @@
       "cannotRunHere": "Mio no puede ejecutar este agente en un chat aquí.",
       "capacity": "Mio en el equipo que ejecuta este chat alcanzó un límite de solicitudes. Actualice Mio en ese equipo y vuelva a intentarlo.",
       "chatNotFound": "Mio no encuentra este chat.",
-      "chatSavedByNewerOrca": "Este chat se guardó con una versión más reciente de Mio.",
+      "chatSavedByNewerMio": "Este chat se guardó con una versión más reciente de Mio.",
       "clearAfterAnswer": "Responda a la pregunta o solicitud de aprobación del agente y luego ejecute /clear.",
       "clearAfterRetry": "Reintente su mensaje anterior y luego ejecute /clear.",
       "clearAfterSending": "Su mensaje anterior todavía se está enviando. Ejecute /clear cuando se haya enviado.",
@@ -3727,7 +3724,7 @@
       "restartFailed": "El agente no pudo reiniciarse.",
       "runClearWhenDone": "Ejecute /clear cuando termine.",
       "runCompactWhenDone": "Ejecute /compact cuando termine.",
-      "savedByNewerOrca": "Los chats se guardaron con una versión más reciente de Mio.",
+      "savedByNewerMio": "Los chats se guardaron con una versión más reciente de Mio.",
       "sendOutcomeLost": "Mio no pudo confirmar que su mensaje llegó al agente. Revise el chat y vuelva a enviarlo si es necesario.",
       "settleEarlierMessage": "Espere a que se entregue su mensaje anterior o vuelva a intentarlo.",
       "shortenMessage": "Acórtalo o divídelo y vuelve a enviarlo.",
@@ -3739,8 +3736,8 @@
       "turnActive": "El agente todavía está respondiendo.",
       "unreachable": "Mio no pudo comunicarse con el agente.",
       "unsupported": "Esto requiere una versión más reciente de Mio en el equipo que ejecuta este chat. Actualice Mio allí y vuelva a intentarlo.",
-      "updateOrcaToKeepUsing": "Actualice Mio para seguir usándolos.",
-      "updateOrcaToOpenChat": "Actualice Mio para abrirlo.",
+      "updateMioToKeepUsing": "Actualice Mio para seguir usándolos.",
+      "updateMioToOpenChat": "Actualice Mio para abrirlo.",
       "waitForBackgroundTasks": "Espere a que terminen las tareas en segundo plano.",
       "waitForCommand": "Espere a que termine el /compact o /clear.",
       "waitForStart": "Espere a que el agente termine de iniciarse.",
@@ -3841,7 +3838,7 @@
       "outsideWorkspace": "Este archivo está fuera del espacio de trabajo. Ábrelo en el escritorio para verlo."
     },
     "linkActionSheet": {
-      "openInOrca": "Abrir en el navegador de Mio",
+      "openInMio": "Abrir en el navegador de Mio",
       "openInBrowser": "Abrir en el navegador del sistema",
       "copyLink": "Copiar enlace"
     },
@@ -3870,7 +3867,7 @@
     "tabMenu": {
       "closeTab": "Cerrar pestaña"
     },
-    "orcaCommands": {
+    "mioCommands": {
       "desktopOnly": "Disponible en la app de escritorio"
     },
     "textSizeSheet": {
@@ -4975,7 +4972,7 @@
       "projectSubtitle": "Proyecto de GitHub · {{repository}}{{itemNumber}}",
       "pullRequest": "Pull request",
       "reopenItem": "Reabrir elemento",
-      "repositoryNotInOrca": "Repositorio no está en Mio",
+      "repositoryNotInMio": "Repositorio no está en Mio",
       "status": "Estado",
       "type": "Tipo",
       "workspaceCreationRequirement": "Solo se pueden crear espacios de trabajo a partir de issues y pull requests de GitHub."
@@ -5836,7 +5833,7 @@
       "deleteBot": "Eliminar bot…",
       "accountChecking": "Comprobando…",
       "signedOut": "Sesión cerrada en Mio",
-      "orcaAccount": "cuenta Mio",
+      "mioAccount": "cuenta Mio",
       "folder": "Carpeta",
       "copyPath": "Copiar ruta",
       "pathCopied": "Ruta copiada",
@@ -6868,8 +6865,8 @@
         "prepareAgain": "Mientras tanto, este bot se compartió desde otra ventana. Vuelve a abrir Compartir bot.",
         "stopped": "Este enlace se detuvo. Publica para crear un enlace nuevo.",
         "moved": "Este enlace se actualizó en otro lugar. Vuelve a abrir Compartir bot para verlo.",
-        "unavailable": "Orca Cloud aún no admite compartir bots.",
-        "avatarRefused": "Orca Cloud rechazó la imagen del bot. Elige otra imagen y vuelve a intentarlo.",
+        "unavailable": "Mio Cloud aún no admite compartir bots.",
+        "avatarRefused": "Mio Cloud rechazó la imagen del bot. Elige otra imagen y vuelve a intentarlo.",
         "tooLarge": "Este bot es demasiado grande para compartirlo. Deja fuera parte de la memoria o de las habilidades y vuelve a intentarlo."
       },
       "reconnect": "Vuelve a iniciar sesión en Mio para compartir.",
@@ -6958,7 +6955,7 @@
     },
     "host": {
       "errors": {
-        "signedOut": "Inicia la sesión de {{host}} en Orca Cloud para conectar {{service}}.",
+        "signedOut": "Inicia la sesión de {{host}} en Mio Cloud para conectar {{service}}.",
         "accountChanged": "El inicio de sesión de Mio en {{host}} cambió. Empieza de nuevo.",
         "notRouted": "La página de {{service}} tiene que abrirse en el navegador de Mio para {{host}}. Vuelve a conectar {{host}} y empieza de nuevo."
       }
@@ -6970,10 +6967,10 @@
         "rateLimited": "Demasiados intentos. Espera un minuto y vuelve a intentarlo.",
         "slackUnavailable": "Slack no respondió. Vuelve a intentarlo.",
         "slackRefused": "Slack se negó a configurar la app.",
-        "unknownBot": "Orca Cloud aún no conoce este bot. Vuelve a intentarlo en un minuto.",
+        "unknownBot": "Mio Cloud aún no conoce este bot. Vuelve a intentarlo en un minuto.",
         "wrongWorkspace": "La app de Slack de este bot está en otro espacio de trabajo. Primero quítala de Slack.",
         "notInstalled": "Primero añade este bot a Slack.",
-        "unreachable": "No se pudo conectar con Orca Cloud. Revisa tu conexión y vuelve a intentarlo."
+        "unreachable": "No se pudo conectar con Mio Cloud. Revisa tu conexión y vuelve a intentarlo."
       },
       "setup": {
         "checking": "Comprobando Slack…",
@@ -7020,8 +7017,8 @@
       "postAs": {
         "title": "Publicar como",
         "changeOn": "Cámbialo en {{host}}",
-        "orcaUser": "Usuario de Mio",
-        "viaOrca": "{{name}} (mediante Mio)",
+        "mioUser": "Usuario de Mio",
+        "viaMio": "{{name}} (mediante Mio)",
         "sample": "Lánzalo después de eso",
         "linePlain": "Cuando respondes a un hilo de Slack desde Mio, se publica como {{name}}.",
         "approve": "Aprobar en Slack",
@@ -7036,7 +7033,7 @@
         "label": "Token de actualización de configuración",
         "paste": "Pegar",
         "accessPasted": "Ese es el Access Token. Copia el Refresh Token, el que está al lado.",
-        "kept": "Orca Cloud guarda este token cifrado, así que tus próximos bots en este espacio de trabajo solo necesitan un clic.",
+        "kept": "Mio Cloud guarda este token cifrado, así que tus próximos bots en este espacio de trabajo solo necesitan un clic.",
         "step2Title": "Elegir el espacio de trabajo",
         "step3Title": "Pegar el Refresh Token"
       },
@@ -7315,8 +7312,8 @@
         "description": "Elige cómo inicia sesión {{bot}} en tu Gmail, Calendar y Drive.",
         "self": "Autohospedado",
         "selfNote": "Tu propia app de Google.",
-        "orca": "Hospedado por Mio",
-        "orcaNote": "Inicia sesión con Google.",
+        "mio": "Hospedado por Mio",
+        "mioNote": "Inicia sesión con Google.",
         "soon": "Próximamente"
       },
       "importFromTeam": "Importar un archivo de configuración de tu equipo",
@@ -7472,8 +7469,8 @@
     "signIn": "Iniciar sesión",
     "projectsOnly": "Solo {{projects}}",
     "moreFor": "Más opciones de {{name}}",
-    "moveToOrca": "Mover a Mio",
-    "copyToOrca": "Copiar a Mio",
+    "moveToMio": "Mover a Mio",
+    "copyToMio": "Copiar a Mio",
     "signInAgain": "Iniciar sesión de nuevo",
     "signOut": "Cerrar sesión",
     "workspaces": "Espacios de trabajo",

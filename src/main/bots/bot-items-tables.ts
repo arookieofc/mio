@@ -21,7 +21,7 @@ export class BotItemsTables {
 
   constructor(
     protected readonly db: SyncDatabase,
-    /** A newer Orca changed this file: reads only. */
+    /** A newer Mio changed this file: reads only. */
     readonly readOnly: boolean
   ) {}
 
@@ -33,7 +33,7 @@ export class BotItemsTables {
     if (this.readOnly) {
       throw new BotItemError(
         'items_read_only',
-        'Items were updated by a newer Orca; update Orca to change them.'
+        'Items were updated by a newer Mio; update Mio to change them.'
       )
     }
     this.db.exec('BEGIN IMMEDIATE')
@@ -160,7 +160,7 @@ export class BotItemsTables {
     if (actor.kind === 'bot' && item.status === 'canceled' && this.canceledByOwner(item.uid)) {
       throw new BotItemError(
         'item_closed',
-        `Your owner canceled item ${item.number}, so ask them on the item (\`orca bot item comment ${item.number} --text "..."\`) before reopening it.`
+        `Your owner canceled item ${item.number}, so ask them on the item (\`mio bot item comment ${item.number} --text "..."\`) before reopening it.`
       )
     }
   }

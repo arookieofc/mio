@@ -7,8 +7,8 @@ import { getIntegrationsPaneSearchEntries } from '@/components/settings/integrat
 import { getLinearAgentSkillPaneSearchEntries } from '@/components/settings/skills/linear/linear-agent-skill-search'
 import { getMcpServersPaneSearchEntries } from '@/components/settings/mcp-servers/mcp-servers-search'
 import { getMobileSettingsPaneSearchEntries } from '@/components/settings/mobile/mobile-settings-search'
-import { getOrcaAccountSettingsSearchEntries } from '@/components/settings/accounts/orca/orca-account-settings-search'
-import { OrcaLogoSettingsIcon } from '@/components/settings/page/orca-logo-settings-icon'
+import { getMioAccountSettingsSearchEntries } from '@/components/settings/accounts/mio/mio-account-settings-search'
+import { MioLogoSettingsIcon } from '@/components/settings/page/mio-logo-settings-icon'
 import { getOrchestrationPaneSearchEntries } from '@/components/settings/orchestration/orchestration-search'
 import { getVoicePaneSearchEntries } from '@/components/settings/voice/voice-pane-search'
 import { getWorkspaceCleanupSettingsSearchEntries } from '@/components/settings/workspace-cleanup/workspace-cleanup-settings-search'
@@ -153,14 +153,14 @@ export function buildSetupSettingsSections(
     ...(showDesktopOnlySettings
       ? [
           {
-            id: 'orca-account',
-            title: t('auto.components.settings.orcaAccount.title', 'Orca Account'),
+            id: 'mio-account',
+            title: t('auto.components.settings.mioAccount.title', 'Mio Account'),
             description: t(
-              'auto.components.settings.orcaAccount.description',
+              'auto.components.settings.mioAccount.description',
               'Share work instantly and reach your desktop from Mio Mobile wherever you are.'
             ),
             icon: CircleUserRound,
-            searchEntries: getOrcaAccountSettingsSearchEntries(),
+            searchEntries: getMioAccountSettingsSearchEntries(),
             group: 'setup'
           }
         ]
@@ -172,7 +172,7 @@ export function buildSetupSettingsSections(
         'auto.hooks.useSettingsNavigationMetadata.5f32ac08f3',
         'Finish the onboarding checklist for core Mio workflows.'
       ),
-      icon: OrcaLogoSettingsIcon,
+      icon: MioLogoSettingsIcon,
       searchEntries: [
         {
           title: t('auto.hooks.useSettingsNavigationMetadata.ded9e9032f', 'Onboarding checklist'),

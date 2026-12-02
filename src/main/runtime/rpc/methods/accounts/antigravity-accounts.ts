@@ -1,7 +1,7 @@
 import { isAbsolute } from 'node:path'
 import { defineMethod, defineStreamingMethod, type RpcContext } from '../../core'
 import { rpcCallerOperationKey } from '../../callers/rpc-caller-identity'
-import type { OrcaRuntimeService } from '../../../orca-runtime'
+import type { MioRuntimeService } from '../../../mio-runtime'
 import {
   AntigravityAccountMutationParams,
   AntigravityAccountSelectParams,
@@ -54,26 +54,26 @@ import {
 import { detectAntigravityChatAuth } from '../../../../antigravity/antigravity-chat-auth-detect'
 import { acpHostBackendInput } from '../../../../acp/launch/acp-launch-command'
 import { ANTIGRAVITY_LAUNCH_SPEC } from '../../../../antigravity/antigravity-acp-launch-spec'
-import { getProfileUserDataPath } from '../../../../orca-profiles/profile-storage-paths'
+import { getProfileUserDataPath } from '../../../../mio-profiles/profile-storage-paths'
 import type { AntigravityChatSignInHost } from '../../../../antigravity/antigravity-chat-sign-in'
 
 const stopLiveChats = () => stopStructuredAgentChats('antigravity', 'Antigravity')
 
 // Running chats hold the old key until they start again; unrelated auth methods keep running.
-const restartLiveKeyChats = (runtime: OrcaRuntimeService): Promise<void> =>
+const restartLiveKeyChats = (runtime: MioRuntimeService): Promise<void> =>
   savedChatAuthUsesGeminiApiKey(runtime.requireStore().getSettings().antigravityChatAuth)
     ? stopLiveChats().catch((error: unknown) =>
         console.warn('[antigravity] chats kept the previous key:', error)
       )
     : Promise.resolve()
 
-const chatLaunchEnv = (runtime: OrcaRuntimeService) => () =>
+const chatLaunchEnv = (runtime: MioRuntimeService) => () =>
   resolveHostStructuredAgentLaunchEnvironment('antigravity', runtime.requireStore().getSettings())
 
-const apiKeyStatus = (runtime: OrcaRuntimeService) =>
+const apiKeyStatus = (runtime: MioRuntimeService) =>
   readAntigravityChatApiKeyStatus(chatLaunchEnv(runtime))
 
-function detectChatAuth(runtime: OrcaRuntimeService) {
+function detectChatAuth(runtime: MioRuntimeService) {
   // One environment read serves the key check and the ADC lookup. It serves the shell capture
   // chats launch from, refreshed in the background at most every 10s; it waits only for the
   // first capture after a start, so a GEMINI_API_KEY exported by the profile is seen.
@@ -90,7 +90,7 @@ function detectChatAuth(runtime: OrcaRuntimeService) {
 }
 
 /** Signs agy in where chats on agy's own home run it, with their environment. */
-const agySignInHost = (runtime: OrcaRuntimeService): AntigravityChatSignInHost => ({
+const agySignInHost = (runtime: MioRuntimeService): AntigravityChatSignInHost => ({
   agy: async () => {
     // A launch restore that began before this sign-in finishes writing before agy's login can.
     await (await getAntigravityAccountService({ runtime: 'host' })).settled()

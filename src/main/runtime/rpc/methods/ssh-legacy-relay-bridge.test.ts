@@ -2,7 +2,7 @@ import '../dispatch/testing/unused-default-rpc-methods.test-fixture'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { RpcDispatcher } from '../dispatcher'
 import type { RpcRequest } from '../core'
-import type { OrcaRuntimeService } from '../../orca-runtime'
+import type { MioRuntimeService } from '../../mio-runtime'
 import { SSH_METHODS } from './ssh/ssh'
 
 const {
@@ -71,7 +71,7 @@ vi.mock('../../../ssh/legacy-relay/bridge/legacy-relay-bridge-registry', () => (
 
 function dispatch(method: string, params?: unknown): Promise<unknown> {
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: Test-only stub; the exercised handlers never read runtime fields.
-  const runtime = { getRuntimeId: () => 'test-runtime' } as unknown as OrcaRuntimeService
+  const runtime = { getRuntimeId: () => 'test-runtime' } as unknown as MioRuntimeService
   const dispatcher = new RpcDispatcher({ runtime, methods: SSH_METHODS })
   return dispatcher.dispatch({
     id: 'req-1',

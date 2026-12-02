@@ -168,9 +168,9 @@
       "openSettings": "Einstellungen öffnen",
       "pairingFailed": "Kopplung fehlgeschlagen: {{error}}",
       "pasteCodeMessage": "Den Code kopieren, der auf dem Computer unter dem QR-Code angezeigt wird.",
-      "pasteCodePlaceholder": "orca://pair?code=... oder den Code einfügen",
+      "pasteCodePlaceholder": "mio://pair?code=... oder den Code einfügen",
       "pasteCodeTitle": "Kopplungscode einfügen",
-      "runtimeAccessLink": "Dieser Link ist für eine andere Mio-App. Den Code auf dem Computer unter Einstellungen → Mobil scannen oder orca pair --mobile auf dem Server ausführen."
+      "runtimeAccessLink": "Dieser Link ist für eine andere Mio-App. Den Code auf dem Computer unter Einstellungen → Mobil scannen oder mio pair --mobile auf dem Server ausführen."
     },
     "terminalSettings": {
       "leaveAppHeading": "Beim Verlassen der App",
@@ -468,7 +468,7 @@
       "greenLead": "CI grün bei",
       "at": "auf"
     },
-    "orcaStop": {
+    "mioStop": {
       "canContinue": "Die Unterhaltung kann fortgesetzt werden.",
       "crash": "Mio auf {{machine}} wurde während dieser Antwort unerwartet beendet.",
       "quit": "Mio auf {{machine}} wurde während dieser Antwort geschlossen.",
@@ -1187,8 +1187,8 @@
         "tools_one": "{{count}} Werkzeug",
         "tools_other": "{{count}} Werkzeuge",
         "waitingForSignIn": "Wartet auf Anmeldung…",
-        "orcaRemoved": "Entfernt: Neustart bei der nächsten Nachricht",
-        "orcaChanged": "Geändert: Neustart bei der nächsten Nachricht"
+        "mioRemoved": "Entfernt: Neustart bei der nächsten Nachricht",
+        "mioChanged": "Geändert: Neustart bei der nächsten Nachricht"
       },
       "source": {
         "project": "Projekt",
@@ -1538,10 +1538,8 @@
       "backToHosts": "Zurück zu Hosts",
       "desktopTooOldBody": "Mio auf diesem Host ist für die aktuelle Version von Mio Mobile zu alt. Mio dort aktualisieren und dann erneut mit diesem Host verbinden.",
       "getVersion": "Mio {{version}} herunterladen",
-      "mobileTooOldAppStore": "Dieser Host benötigt eine neuere Version von Mio Mobile. Mio Mobile über den App Store aktualisieren und dann erneut mit diesem Host verbinden.",
       "mobileTooOldGooglePlay": "Dieser Host benötigt eine neuere Version von Mio Mobile. Mio Mobile über Google Play aktualisieren und dann erneut mit diesem Host verbinden.",
       "mobileTooOldGitHubReleases": "Dieser Host benötigt eine neuere Version von Mio Mobile. Mio Mobile über GitHub Releases aktualisieren und dann erneut mit diesem Host verbinden.",
-      "openAppStore": "App Store öffnen",
       "openGooglePlay": "Google Play öffnen",
       "openGitHubReleases": "GitHub Releases öffnen",
       "refreshRecoveryNote": "Wenn diese Meldung weiterhin erscheint, diesen Host entfernen und erneut koppeln.",
@@ -1550,7 +1548,6 @@
       "updateDesktopTitle": "Mio auf diesem Host aktualisieren",
       "updateMobileTitle": "Mio Mobile aktualisieren",
       "updateRecoveryNote": "Bereits aktualisiert? Zu „Hosts“ zurückkehren und die Verbindung erneuern. Wenn diese Meldung weiterhin erscheint, diesen Host entfernen und erneut koppeln.",
-      "workspaceNeedsUpdateAppStore": "Der mobile Arbeitsbereich dieses Hosts benötigt eine neuere Version von Mio Mobile. Mio Mobile über den App Store aktualisieren und dann erneut mit diesem Host verbinden.",
       "workspaceNeedsUpdateGooglePlay": "Der mobile Arbeitsbereich dieses Hosts benötigt eine neuere Version von Mio Mobile. Mio Mobile über Google Play aktualisieren und dann erneut mit diesem Host verbinden.",
       "workspaceNeedsUpdateGitHubReleases": "Der mobile Arbeitsbereich dieses Hosts benötigt eine neuere Version von Mio Mobile. Mio Mobile über GitHub Releases aktualisieren und dann erneut mit diesem Host verbinden."
     },
@@ -1576,18 +1573,18 @@
       "clearSearch": "Suche leeren"
     },
     "setupHookTrustDrawer": {
-      "description": "Die orca.yaml dieses Repositorys wird vor dem Start des Arbeitsbereichs ausgeführt. Nur ausführen, wenn das Repository vertrauenswürdig ist.",
+      "description": "Die mio.yaml dieses Repositorys wird vor dem Start des Arbeitsbereichs ausgeführt. Nur ausführen, wenn das Repository vertrauenswürdig ist.",
       "dontRun": "Nicht ausführen",
       "runArchiveTitle": "Archivierungsskript aus {{repoName}} ausführen?",
       "archiveScriptChangedTitle": "Archivierungsskript von {{repoName}} geändert",
-      "archiveDescription": "Die orca.yaml dieses Repositorys wird vor dem Löschen des Arbeitsbereichs ausgeführt. Nur ausführen, wenn das Repository vertrauenswürdig ist.",
+      "archiveDescription": "Die mio.yaml dieses Repositorys wird vor dem Löschen des Arbeitsbereichs ausgeführt. Nur ausführen, wenn das Repository vertrauenswürdig ist.",
       "archiveScriptLabel": "Archivierungsskript",
       "newArchiveScriptLabel": "Neues Archivierungsskript",
       "runOnce": "Einmal ausführen",
       "alwaysTrust": "Immer vertrauen",
-      "alwaysTrustScope": "Mit „Immer vertrauen“ werden künftige Änderungen an orca.yaml in {{repoName}} ohne Nachfrage ausgeführt.",
+      "alwaysTrustScope": "Mit „Immer vertrauen“ werden künftige Änderungen an mio.yaml in {{repoName}} ohne Nachfrage ausgeführt.",
       "branchDiffersTitle": "Der Branch dieses Arbeitsbereichs hat andere Einrichtungsbefehle",
-      "branchDiffersDescription": "Der Arbeitsbereich wurde erstellt, aber die Einrichtung wurde nicht ausgeführt: Die orca.yaml seines Branches weicht von der genehmigten Fassung ab. Nur in diesem Arbeitsbereich ausführen, wenn das Repository vertrauenswürdig ist.",
+      "branchDiffersDescription": "Der Arbeitsbereich wurde erstellt, aber die Einrichtung wurde nicht ausgeführt: Die mio.yaml seines Branches weicht von der genehmigten Fassung ab. Nur in diesem Arbeitsbereich ausführen, wenn das Repository vertrauenswürdig ist.",
       "branchSetupLabel": "Einrichtungsskript des Branches",
       "newScriptLabel": "Neues Einrichtungsskript",
       "runHooks": "Hooks ausführen",
@@ -2001,7 +1998,7 @@
       "alreadyActive": "Auf dem Computer oder einem anderen Smartphone wird bereits diktiert. Mio auf dem Computer aktualisieren, um auf mehreren Geräten gleichzeitig zu diktieren.",
       "cloudModelNeedsKey": "OpenAI-Schlüssel erforderlich",
       "deleteFailed": "Modell konnte nicht gelöscht werden",
-      "desktopUpdateRequired": "Die gekoppelte Orca-Desktop-App aktualisieren, um die Spracheingabeeinstellungen auf dem Smartphone zu nutzen.",
+      "desktopUpdateRequired": "Die gekoppelte Mio-Desktop-App aktualisieren, um die Spracheingabeeinstellungen auf dem Smartphone zu nutzen.",
       "downloadFailed": "Download konnte nicht gestartet werden",
       "loadFailed": "Diktatmodelle konnten nicht geladen werden",
       "modelBusy": "Ein anderes Gerät diktiert mit einem anderen Spracherkennungsmodell. Erneut versuchen, sobald es fertig ist.",
@@ -2325,7 +2322,7 @@
       "updateStepsServiceManager": "Über den zugehörigen Paket- oder Dienstmanager aktualisieren.",
       "updateStepsSourceCheckout": "Aus dem zugehörigen Quellcode-Checkout aktualisieren.",
       "updateStepsServer": "Mio auf dem Server aktualisieren und anschließend neu starten.",
-      "orcaVersion": "Mio-Version",
+      "mioVersion": "Mio-Version",
       "goBack": "Zurück navigieren",
       "name": "Name",
       "editComputer": "Host bearbeiten",
@@ -2506,7 +2503,7 @@
     },
     "createdSetupReview": {
       "hostUnsupported": "Genehmigt. Mio auf dem Host des Arbeitsbereichs aktualisieren, um die Einrichtung für einen bestehenden Arbeitsbereich auszuführen.",
-      "changedAgain": "Die Einrichtung wurde nicht ausgeführt: Die orca.yaml dieses Arbeitsbereichs hat sich seit der Prüfung erneut geändert.",
+      "changedAgain": "Die Einrichtung wurde nicht ausgeführt: Die mio.yaml dieses Arbeitsbereichs hat sich seit der Prüfung erneut geändert.",
       "runFailed": "Die Einrichtung konnte nicht gestartet werden."
     }
   },
@@ -3566,7 +3563,7 @@
       "cannotRunHere": "Mio kann diesen Agenten hier nicht in einem Chat ausführen.",
       "capacity": "Mio hat auf dem Computer, auf dem dieser Chat läuft, ein Anfragelimit erreicht. Mio dort aktualisieren und anschließend erneut versuchen.",
       "chatNotFound": "Mio kann diesen Chat nicht finden.",
-      "chatSavedByNewerOrca": "Dieser Chat wurde mit einer neueren Mio-Version gespeichert.",
+      "chatSavedByNewerMio": "Dieser Chat wurde mit einer neueren Mio-Version gespeichert.",
       "clearAfterAnswer": "Die Frage oder Genehmigungsanfrage des Agenten beantworten und anschließend /clear ausführen.",
       "clearAfterRetry": "Die vorherige Nachricht erneut senden und anschließend /clear ausführen.",
       "clearAfterSending": "Die vorherige Nachricht wird noch gesendet. Nach dem Senden /clear ausführen.",
@@ -3617,7 +3614,7 @@
       "restartFailed": "Der Agent konnte nicht neu gestartet werden.",
       "runClearWhenDone": "Nach Abschluss /clear ausführen.",
       "runCompactWhenDone": "Nach Abschluss /compact ausführen.",
-      "savedByNewerOrca": "Die Chats wurden mit einer neueren Mio-Version gespeichert.",
+      "savedByNewerMio": "Die Chats wurden mit einer neueren Mio-Version gespeichert.",
       "sendOutcomeLost": "Mio konnte nicht bestätigen, dass die Nachricht den Agenten erreicht hat. Den Chat prüfen und die Nachricht bei Bedarf erneut senden.",
       "settleEarlierMessage": "Warten, bis die vorherige Nachricht übermittelt wurde, oder sie erneut senden.",
       "shortenMessage": "Die Nachricht kürzen oder aufteilen und anschließend erneut senden.",
@@ -3629,8 +3626,8 @@
       "turnActive": "Der Agent antwortet noch.",
       "unreachable": "Mio konnte den Agenten nicht erreichen.",
       "unsupported": "Hierfür ist eine neuere Mio-Version auf dem Computer erforderlich, auf dem dieser Chat läuft. Mio dort aktualisieren und anschließend erneut versuchen.",
-      "updateOrcaToKeepUsing": "Mio aktualisieren, um sie weiter zu verwenden.",
-      "updateOrcaToOpenChat": "Mio aktualisieren, um ihn zu öffnen.",
+      "updateMioToKeepUsing": "Mio aktualisieren, um sie weiter zu verwenden.",
+      "updateMioToOpenChat": "Mio aktualisieren, um ihn zu öffnen.",
       "waitForBackgroundTasks": "Warten, bis die Hintergrundaufgaben abgeschlossen sind.",
       "waitForCommand": "Warten, bis /compact oder /clear abgeschlossen ist.",
       "waitForStart": "Warten, bis der Agent vollständig gestartet ist.",
@@ -3703,7 +3700,7 @@
       "outsideWorkspace": "Diese Datei liegt außerhalb des Arbeitsbereichs. Zum Anzeigen auf dem Desktop öffnen."
     },
     "linkActionSheet": {
-      "openInOrca": "Im Mio-Browser öffnen",
+      "openInMio": "Im Mio-Browser öffnen",
       "openInBrowser": "Im Systembrowser öffnen",
       "copyLink": "Link kopieren"
     },
@@ -3752,7 +3749,7 @@
       "default": "Standard",
       "workspaceDefault": "Standard des Arbeitsbereichs"
     },
-    "orcaCommands": {
+    "mioCommands": {
       "desktopOnly": "In der Desktop-App verfügbar"
     },
     "tabBar": {
@@ -3884,8 +3881,8 @@
       "loadFailed": "Die gekoppelten Desktops konnten nicht geladen werden.",
       "pairDesktop": "Einen Desktop koppeln und erneut versuchen.",
       "pushServiceFailed": "Die Benachrichtigung konnte nicht über den Push-Dienst von Mio gesendet werden. Erneut versuchen.",
-      "hostClockSkew": "Die Uhr von {{host}} geht um {{seconds}} Sekunden falsch, daher hat Orcas Push-Dienst den Computer abgelehnt. Stelle die Uhr richtig und versuche es erneut.",
-      "hostClockSkewDuration": "Die Uhr von {{host}} geht um {{duration}} falsch, daher hat Orcas Push-Dienst den Computer abgelehnt. Stelle die Uhr richtig und versuche es erneut.",
+      "hostClockSkew": "Die Uhr von {{host}} geht um {{seconds}} Sekunden falsch, daher hat Mios Push-Dienst den Computer abgelehnt. Stelle die Uhr richtig und versuche es erneut.",
+      "hostClockSkewDuration": "Die Uhr von {{host}} geht um {{duration}} falsch, daher hat Mios Push-Dienst den Computer abgelehnt. Stelle die Uhr richtig und versuche es erneut.",
       "rateLimited": "Zu viele Benachrichtigungen. Später erneut versuchen.",
       "sendButton": "Testbenachrichtigung senden",
       "sendFailed": "Die Push-Testbenachrichtigung konnte nicht gesendet werden.",
@@ -4831,7 +4828,7 @@
       "projectSubtitle": "GitHub-Projekt · {{repository}}{{itemNumber}}",
       "pullRequest": "Pull Request",
       "reopenItem": "Eintrag erneut öffnen",
-      "repositoryNotInOrca": "Repository nicht in Mio",
+      "repositoryNotInMio": "Repository nicht in Mio",
       "status": "Status",
       "type": "Typ",
       "workspaceCreationRequirement": "Arbeitsbereiche können nur aus GitHub-Issues und Pull Requests erstellt werden."
@@ -5686,7 +5683,7 @@
       "deleteBot": "Bot löschen…",
       "accountChecking": "Wird geprüft…",
       "signedOut": "Von Mio abgemeldet",
-      "orcaAccount": "Mio-Konto",
+      "mioAccount": "Mio-Konto",
       "folder": "Ordner",
       "copyPath": "Pfad kopieren",
       "pathCopied": "Pfad kopiert",
@@ -6707,8 +6704,8 @@
         "prepareAgain": "Dieser Bot wurde inzwischen in einem anderen Fenster geteilt. Öffne „Bot teilen“ erneut.",
         "stopped": "Dieser Link wurde deaktiviert. Veröffentliche erneut, um einen neuen Link zu erstellen.",
         "moved": "Dieser Link wurde an anderer Stelle aktualisiert. Öffne „Bot teilen“ erneut, um ihn zu sehen.",
-        "unavailable": "Orca Cloud nimmt noch keine geteilten Bots an.",
-        "avatarRefused": "Orca Cloud hat das Bild des Bots abgelehnt. Wähle ein anderes Bild und versuche es erneut.",
+        "unavailable": "Mio Cloud nimmt noch keine geteilten Bots an.",
+        "avatarRefused": "Mio Cloud hat das Bild des Bots abgelehnt. Wähle ein anderes Bild und versuche es erneut.",
         "tooLarge": "Dieser Bot ist zu groß zum Teilen. Lass einen Teil des Gedächtnisses oder einige Skills weg und versuche es erneut."
       },
       "reconnect": "Melde dich erneut bei Mio an, um zu teilen.",
@@ -6797,9 +6794,9 @@
     },
     "host": {
       "errors": {
-        "signedOut": "Melde {{host}} bei Orca Cloud an, um {{service}} zu verbinden.",
+        "signedOut": "Melde {{host}} bei Mio Cloud an, um {{service}} zu verbinden.",
         "accountChanged": "Die Mio-Anmeldung von {{host}} hat sich geändert. Beginne noch einmal.",
-        "notRouted": "Die Seite von {{service}} muss für {{host}} in Orcas Browser geöffnet werden. Verbinde {{host}} neu und beginne dann noch einmal."
+        "notRouted": "Die Seite von {{service}} muss für {{host}} in Mios Browser geöffnet werden. Verbinde {{host}} neu und beginne dann noch einmal."
       }
     },
     "slack": {
@@ -6809,10 +6806,10 @@
         "rateLimited": "Zu viele Versuche. Warte eine Minute und versuche es dann erneut.",
         "slackUnavailable": "Slack hat nicht geantwortet. Versuche es erneut.",
         "slackRefused": "Slack hat die Einrichtung der App abgelehnt.",
-        "unknownBot": "Orca Cloud kennt diesen Bot noch nicht. Versuche es in einer Minute erneut.",
+        "unknownBot": "Mio Cloud kennt diesen Bot noch nicht. Versuche es in einer Minute erneut.",
         "wrongWorkspace": "Die Slack-App dieses Bots ist in einem anderen Workspace. Entferne sie zuerst aus Slack.",
         "notInstalled": "Füge diesen Bot zuerst zu Slack hinzu.",
-        "unreachable": "Orca Cloud konnte nicht erreicht werden. Prüfe deine Verbindung und versuche es erneut."
+        "unreachable": "Mio Cloud konnte nicht erreicht werden. Prüfe deine Verbindung und versuche es erneut."
       },
       "setup": {
         "checking": "Slack wird geprüft…",
@@ -6859,8 +6856,8 @@
       "postAs": {
         "title": "Posten als",
         "changeOn": "Auf {{host}} ändern",
-        "orcaUser": "Mio-Benutzer",
-        "viaOrca": "{{name}} (über Mio)",
+        "mioUser": "Mio-Benutzer",
+        "viaMio": "{{name}} (über Mio)",
         "sample": "Danach ausliefern",
         "linePlain": "Wenn du aus Mio auf einen Slack-Thread antwortest, wird die Antwort als {{name}} gepostet.",
         "approve": "In Slack genehmigen",
@@ -6875,7 +6872,7 @@
         "label": "Konfigurations-Refresh-Token",
         "paste": "Einfügen",
         "accessPasted": "Das ist der Access Token. Kopiere den Refresh Token, der direkt daneben steht.",
-        "kept": "Orca Cloud speichert diesen Token verschlüsselt, sodass deine nächsten Bots in diesem Workspace nur einen Klick brauchen.",
+        "kept": "Mio Cloud speichert diesen Token verschlüsselt, sodass deine nächsten Bots in diesem Workspace nur einen Klick brauchen.",
         "step2Title": "Workspace wählen",
         "step3Title": "Refresh Token einfügen"
       },
@@ -7152,8 +7149,8 @@
         "description": "Wähle, wie {{bot}} sich bei deinem Gmail, Kalender und Drive anmeldet.",
         "self": "Selbst gehostet",
         "selfNote": "Deine eigene Google-App.",
-        "orca": "Von Mio gehostet",
-        "orcaNote": "Mit Google anmelden.",
+        "mio": "Von Mio gehostet",
+        "mioNote": "Mit Google anmelden.",
         "soon": "Bald"
       },
       "importFromTeam": "Einrichtungsdatei von deinem Team importieren",
@@ -7308,8 +7305,8 @@
     "signIn": "Anmelden",
     "projectsOnly": "Nur {{projects}}",
     "moreFor": "Weitere Aktionen für {{name}}",
-    "moveToOrca": "Nach Mio verschieben",
-    "copyToOrca": "Nach Mio kopieren",
+    "moveToMio": "Nach Mio verschieben",
+    "copyToMio": "Nach Mio kopieren",
     "signInAgain": "Erneut anmelden",
     "signOut": "Abmelden",
     "workspaces": "Arbeitsbereiche",

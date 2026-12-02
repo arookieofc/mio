@@ -42,7 +42,7 @@ export function getResourceManagerTooltipLines(
   },
   t: Translate = translate
 ): ResourceManagerTooltipLine[] {
-  // Why: only Orca's own app memory shows while closed; the full per-owner sweep runs only when open.
+  // Why: only Mio's own app memory shows while closed; the full per-owner sweep runs only when open.
   const lines: ResourceManagerTooltipLine[] = [
     {
       id: 'summary',

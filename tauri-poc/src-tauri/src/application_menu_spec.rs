@@ -213,7 +213,7 @@ fn checked(id: &'static str, text: &'static str) -> CustomItem {
     }
 }
 
-/// Full menu bar: Orca, Edit, View, Window, Help on macOS; File distributes
+/// Full menu bar: Mio, Edit, View, Window, Help on macOS; File distributes
 /// the App-menu entries everywhere else, matching Electron.
 pub fn application_menu_bar() -> Vec<MenuSection> {
     application_menu_bar_for(MenuPlatform::current())

@@ -1,6 +1,6 @@
 import type { SetupTrustMismatch } from '../../../../src/shared/worktree/create-types'
 import { readSetupTrustMismatch } from './created-worktree-setup-review'
-import { EMPTY_ORCA_HOOK_CONTENT_HASH } from '../../../../src/shared/hashing/orca-hook-content-hash'
+import { EMPTY_MIO_HOOK_CONTENT_HASH } from '../../../../src/shared/hashing/mio-hook-content-hash'
 import { translate } from '../../i18n/mobile-i18n'
 import type { TuiAgent } from '../../../../src/shared/agent-launch/catalog/tui-agent'
 import type { RpcClient } from '../../transport/rpc/rpc-client-contract'
@@ -175,7 +175,7 @@ async function resolveAgentLaunchRoute(
   if (
     !support ||
     (approvedSetupHash &&
-      approvedSetupHash !== EMPTY_ORCA_HOOK_CONTENT_HASH &&
+      approvedSetupHash !== EMPTY_MIO_HOOK_CONTENT_HASH &&
       !support.reportsSetupTrustMismatch)
   ) {
     return null

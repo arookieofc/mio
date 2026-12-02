@@ -26,7 +26,7 @@ let trayLanguageHookInstalled = false
 
 export function readTauriTrayLabels(): Omit<TauriTrayEnsureArgs, 'isDev' | 'devLabel'> {
   return {
-    openLabel: translate('tray.openOrca', 'Open Mio'),
+    openLabel: translate('tray.openMio', 'Open Mio'),
     settingsLabel: translate('menu.settings', 'Settings'),
     checkUpdatesLabel: translate('menu.checkForUpdates', 'Check for Updates...'),
     quitLabel: translate('tray.quit', 'Quit'),

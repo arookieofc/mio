@@ -1,5 +1,5 @@
 use serde::{Deserialize, Serialize};
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
@@ -16,7 +16,7 @@ const EVENT_REVEAL_WORKTREE: &str = "workspace-space:reveal-worktree";
 const EVENT_WORKTREE_REFRESH_REQUESTED: &str = "workspace-space:worktree-refresh-requested";
 const EVENT_WINDOW_ANALYSIS: &str = "workspace-space:window-analysis";
 const EVENT_SCAN_PROGRESS: &str = "workspace-space:progress";
-const SNAPSHOT_FILE_NAME: &str = "orca-workspace-space-analysis.json";
+const SNAPSHOT_FILE_NAME: &str = "mio-workspace-space-analysis.json";
 const SNAPSHOT_VERSION: u64 = 2;
 const MAX_SCAN_ENTRIES: u64 = 1_000_000;
 const MAX_TOP_LEVEL_ITEMS: usize = 48;
@@ -180,7 +180,7 @@ fn scan_entry(
         ) {
             Ok(child) => children.push(child),
             Err(failure) if failure.error == "Workspace Space scan cancelled." => {
-                return Err(failure)
+                return Err(failure);
             }
             Err(_) => skipped_entry_count += 1,
         }
@@ -335,34 +335,7 @@ fn host_id(repo: &ScanRepo, worktree: &ScanWorktree) -> String {
 }
 
 fn runtime_profile_directory() -> PathBuf {
-    if let Some(path) = std::env::var_os("ORCA_TAURI_RUNTIME_PROFILE")
-        .or_else(|| std::env::var_os("ORCA_USER_DATA"))
-        .or_else(|| std::env::var_os("ORCA_USER_DATA_PATH"))
-    {
-        return PathBuf::from(path);
-    }
-    if cfg!(debug_assertions) {
-        return std::env::var_os("ORCA_DEV_REPO_ROOT")
-            .map(PathBuf::from)
-            .unwrap_or_else(|| PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../.."))
-            .join(".cache/tauri-orcad-profile");
-    }
-    if cfg!(windows) {
-        return std::env::var_os("APPDATA")
-            .map(PathBuf::from)
-            .unwrap_or_else(std::env::temp_dir)
-            .join("ADE");
-    }
-    if cfg!(target_os = "macos") {
-        return std::env::var_os("HOME")
-            .map(|home| PathBuf::from(home).join("Library/Application Support/Orca"))
-            .unwrap_or_else(std::env::temp_dir);
-    }
-    std::env::var_os("XDG_CONFIG_HOME")
-        .map(PathBuf::from)
-        .or_else(|| std::env::var_os("HOME").map(|home| PathBuf::from(home).join(".config")))
-        .unwrap_or_else(std::env::temp_dir)
-        .join("ADE")
+    crate::runtime_process::user_data_dir()
 }
 
 fn snapshot_path() -> PathBuf {
@@ -652,7 +625,7 @@ struct RevealWorktreePayload {
 }
 
 fn is_background_launch() -> bool {
-    std::env::var("ORCA_BACKGROUND_LAUNCH").as_deref() == Ok("1")
+    std::env::var("MIO_BACKGROUND_LAUNCH").as_deref() == Ok("1")
 }
 
 fn require_label(window: &WebviewWindow, expected: &str) -> Result<(), String> {

@@ -1,6 +1,6 @@
 import { redactString } from '../../../../../shared/observability/redactor'
 import { replaceDispatchCapabilities } from '../../terminal-authority/views/worker-terminal-redaction'
-import { ORCA_SESSION_ADDRESS_PREFIX } from '../../../../../shared/agent-session/identity/orca-session-address-prefix'
+import { MIO_SESSION_ADDRESS_PREFIX } from '../../../../../shared/agent-session/identity/mio-session-address-prefix'
 import { describeCoordinatorAnswer, describeHelperHold } from './worker-approval-text'
 import type { WorkerTurnStop, WorkerTurnStopReason } from './worker-turn-stop-report'
 
@@ -87,7 +87,7 @@ function describeUsageLimitNextStep(
 export function describeStop(stop: WorkerTurnStop, context: StopContext): string {
   if (stop.requestError) {
     const { text, detail, kind } = stop.requestError
-    const chat = stop.from.startsWith(ORCA_SESSION_ADDRESS_PREFIX)
+    const chat = stop.from.startsWith(MIO_SESSION_ADDRESS_PREFIX)
     return [
       `Worker ${stop.from} hit an error while running task ${context.task}.`,
       `Error: ${text}`,
@@ -194,7 +194,7 @@ function describeNextStep(
     ]
   }
   if (stop.settled === 'failed') {
-    // A Task Orca put back to ready starts afresh; --retry-of takes only a failed or blocked one.
+    // A Task Mio put back to ready starts afresh; --retry-of takes only a failed or blocked one.
     const start = `orchestration worker-start --task ${taskId}${taskReady ? '' : ` --retry-of ${dispatchId}`}`
     if (stop.reason === 'never-ready') {
       return [
@@ -238,7 +238,7 @@ function describeNextStep(
   }
   if (stop.approval) {
     const { summary, approvalId, allowedActions } = stop.approval
-    const where = stop.from.startsWith(ORCA_SESSION_ADDRESS_PREFIX) ? 'chat' : 'terminal'
+    const where = stop.from.startsWith(MIO_SESSION_ADDRESS_PREFIX) ? 'chat' : 'terminal'
     const shown = allowedActions.map((action) => (action === 'allow' ? 'Allow' : 'Deny')).join('/')
     const given = [
       ...(summary.detail ? [summary.detail] : []),

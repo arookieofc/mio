@@ -1,5 +1,5 @@
 // Connect GitHub as a page inside the bot's settings: the desktop's BotGitHubSetupDialog. The account link
-// returns to 127.0.0.1 on the host, so it opens in Orca's browser there (shown here as that tab) and the
+// returns to 127.0.0.1 on the host, so it opens in Mio's browser there (shown here as that tab) and the
 // phone waits; GitHub's install page works in any browser, so it opens in the phone's, and the host
 // notices the install.
 import { useEffect, useRef, useState, type ReactNode } from 'react'
@@ -97,7 +97,7 @@ export function MobileBotGitHubSetup(props: {
       setDone(true)
     }
   }
-  // The sign-in was for turning the bot on: once it links with Orca installed, it turns on.
+  // The sign-in was for turning the bot on: once it links with Mio installed, it turns on.
   const resumed = useRef(false)
   useEffect(() => {
     if (trip.status === 'linked' && step === 'turn-on' && !resumed.current) {

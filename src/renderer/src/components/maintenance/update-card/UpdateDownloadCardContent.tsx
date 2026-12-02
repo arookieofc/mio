@@ -111,13 +111,13 @@ export function UpdateDownloadingContent({
 export function UpdateReadyToInstallContent({
   version,
   requiredByTeam,
-  requiredByOrca,
+  requiredByMio,
   onRestart,
   onClose
 }: {
   version: string
   requiredByTeam?: boolean
-  requiredByOrca?: boolean
+  requiredByMio?: boolean
   onRestart: () => void
   onClose: () => void
 }): React.JSX.Element {
@@ -141,7 +141,7 @@ export function UpdateReadyToInstallContent({
         )}
       </div>
       <p className="text-sm text-muted-foreground">
-        {requiredByOrca
+        {requiredByMio
           ? t(
               'updates.emergencyRequired.summary',
               'Mio {{version}} is required. Restart to update.',

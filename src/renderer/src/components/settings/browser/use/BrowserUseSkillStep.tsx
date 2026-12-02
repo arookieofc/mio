@@ -1,4 +1,4 @@
-import { ORCA_CLI_SKILL_NAME } from '@/lib/skills/installation/agent-feature-skill-names'
+import { MIO_CLI_SKILL_NAME } from '@/lib/skills/installation/agent-feature-skill-names'
 import { AgentSkillSetupPanel } from '../../../skills/setup/AgentSkillSetupPanel'
 import { StepBadge } from '../../setup-guide/SetupStepBadge'
 import { useTranslate } from '@/i18n/use-translate'
@@ -11,7 +11,7 @@ type Props = {
   skillError: string | null
   disabled?: boolean
   target: BundledSkillTarget | null
-  // COMPAT(wsl-bridge): removed when WSL runs as an orcad host.
+  // COMPAT(wsl-bridge): removed when WSL runs as an miod host.
   terminalRuntime?: LocalAgentRuntime
   onBeforeInstall?: () => void | Promise<void>
   onRecheck: () => void | Promise<unknown>
@@ -40,7 +40,7 @@ export function BrowserUseSkillStep({
         'auto.components.settings.BrowserUseSkillStep.0871b6998d',
         "Enables agents to navigate and verify pages in Mio's browser."
       )}
-      skillNames={[ORCA_CLI_SKILL_NAME]}
+      skillNames={[MIO_CLI_SKILL_NAME]}
       target={target}
       terminalRuntime={terminalRuntime}
       installed={skillDetected}

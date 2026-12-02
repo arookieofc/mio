@@ -92,7 +92,7 @@ export function SkillInstallOutcome({ result }: { result: SkillInstallResult }):
             .filter((item) => item.status === 'failed' || item.status === 'skipped')
             .map((item) => (
               <p key={`${item.provider}:${item.path}`}>
-                {item.provider}: {item.errorCategory || item.status}
+                {item.provider}: {item.errmiotegory || item.status}
               </p>
             ))}
         </div>

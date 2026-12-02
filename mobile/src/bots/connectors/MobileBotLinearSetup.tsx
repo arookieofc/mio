@@ -1,5 +1,5 @@
 // Connect Linear as a page inside the bot's settings: the desktop's BotLinearSetupFlow. Linear's sign-in
-// returns to 127.0.0.1 on the host, so it opens in Orca's browser there (shown here as that tab) and the
+// returns to 127.0.0.1 on the host, so it opens in Mio's browser there (shown here as that tab) and the
 // phone waits; the steps after it (pick, admin install, turn on) are all here.
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { ArrowUpRight } from 'lucide-react-native'
@@ -273,7 +273,7 @@ export function MobileBotLinearSetup(props: {
               now - step.since > STUCK_MS
                 ? t(
                     'bots.linear.connect.stuck',
-                    'Stuck on a Linear page that says “Could not find OAuth client”? Orca’s Linear app isn’t open to this workspace yet. An admin of the workspace that owns the app must make it public.'
+                    'Stuck on a Linear page that says “Could not find OAuth client”? Mio’s Linear app isn’t open to this workspace yet. An admin of the workspace that owns the app must make it public.'
                   )
                 : null
             }

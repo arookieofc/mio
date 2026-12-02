@@ -2,23 +2,23 @@
 // `AgentAwakeService` resolves {mode, active} in-process against its own
 // `powerSaveBlocker`; a client that owns the OS blocker in another process
 // (the Tauri shell) needs the same verdict from the runtime that owns the
-// agent status store, which is why orcad computes it and these methods serve
+// agent status store, which is why miod computes it and these methods serve
 // it.
 
 import { defineMethod, defineStreamingMethod, type RpcContext } from '../core'
 import { bindStructuredAgentSessionStream } from './structured-sessions/subscriptions/structured-agent-session-status-stream'
-import type { OrcadAgentAwakeService } from '../../../orcad/orcad-agent-awake'
+import type { MiodAgentAwakeService } from '../../../miod/miod-agent-awake'
 
-// Why a module setter: RpcContext only carries OrcaRuntimeService, and the
-// awake service is composed in orcad-entry beside the hook server — the same
+// Why a module setter: RpcContext only carries MioRuntimeService, and the
+// awake service is composed in miod-entry beside the hook server — the same
 // boundary pattern as `setPluginServiceForRpc`.
-let agentAwakeServiceForRpc: OrcadAgentAwakeService | null = null
+let agentAwakeServiceForRpc: MiodAgentAwakeService | null = null
 
-export function setAgentAwakeServiceForRpc(service: OrcadAgentAwakeService | null): void {
+export function setAgentAwakeServiceForRpc(service: MiodAgentAwakeService | null): void {
   agentAwakeServiceForRpc = service
 }
 
-function requireAgentAwakeService(): OrcadAgentAwakeService {
+function requireAgentAwakeService(): MiodAgentAwakeService {
   if (!agentAwakeServiceForRpc) {
     throw new Error('agent_awake_unavailable')
   }

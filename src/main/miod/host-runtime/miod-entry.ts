@@ -1,0 +1,27 @@
+import process from 'node:process'
+import { startBackendCore } from '../../backend/core-runtime'
+import { resolveUserDataPath } from './miod-app-paths'
+import { prepareMiodCliLauncher } from '../serve-startup/miod-cli-launcher'
+import { installMiodHostAdapters, runMiodQuitHandlers } from './miod-host-adapters'
+import { prepareMiodSecretStoreAndMigrate } from '../credentials/miod-secret-store-startup'
+import type { MiodHandle, MiodOptions } from '../serve-startup/miod-start-contract'
+import { stampRuntimeSourceEnv } from '../../../shared/remote-runtime/host-catalog/runtime-source-env'
+import { MIO_SERVE_SUPERVISED_ENV } from '../../../shared/remote-runtime/serve-supervisor/serve-supervised-terminal-durability'
+
+/** Resolve after transport readiness publishes the desktop-compatible serve payload. */
+export async function startMiod(options: MiodOptions = {}): Promise<MiodHandle> {
+  installMiodHostAdapters()
+  // Inherited terminal identity must not fence miod’s CLI children to the launching desktop.
+  stampRuntimeSourceEnv(process.env, null)
+  const userDataPath = resolveUserDataPath()
+  // Override inherited data roots so CLI-shared Codex homes resolve on this host.
+  process.env.MIO_USER_DATA_PATH = userDataPath
+  return startBackendCore({
+    userDataPath,
+    supervised: process.env[MIO_SERVE_SUPERVISED_ENV] === '1',
+    options,
+    prepareCliLauncher: prepareMiodCliLauncher,
+    prepareSecrets: prepareMiodSecretStoreAndMigrate,
+    runQuitHandlers: runMiodQuitHandlers
+  })
+}

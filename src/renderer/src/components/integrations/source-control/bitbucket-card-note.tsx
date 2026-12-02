@@ -24,7 +24,7 @@ export function BitbucketCardNote(props: {
       <p className="text-xs text-muted-foreground">
         {t(
           'auto.components.settings.bitbucket.integration.card.envManaged',
-          'Configured via environment variables. Unset the ORCA_BITBUCKET_* variables to manage this credential in Mio.'
+          'Configured via environment variables. Unset the MIO_BITBUCKET_* variables to manage this credential in Mio.'
         )}
       </p>
     )
@@ -50,11 +50,11 @@ export function BitbucketCardNote(props: {
         {props.remoteHost
           ? t(
               'auto.components.settings.bitbucket.integration.card.storedCredentialRemote',
-              'Saved in Mio on the selected server. ORCA_BITBUCKET_* environment variables there take precedence when set.'
+              'Saved in Mio on the selected server. MIO_BITBUCKET_* environment variables there take precedence when set.'
             )
           : t(
               'auto.components.settings.bitbucket.integration.card.storedCredential',
-              'Saved in Mio on this machine. ORCA_BITBUCKET_* environment variables take precedence when set.'
+              'Saved in Mio on this machine. MIO_BITBUCKET_* environment variables take precedence when set.'
             )}
       </p>
     )
@@ -63,7 +63,7 @@ export function BitbucketCardNote(props: {
     <p className="text-xs text-muted-foreground">
       {t(
         'auto.components.settings.bitbucket.integration.card.notConfigured',
-        'Connect a Bitbucket Cloud account with an Atlassian API token or an access token. ORCA_BITBUCKET_* environment variables work too and take precedence.'
+        'Connect a Bitbucket Cloud account with an Atlassian API token or an access token. MIO_BITBUCKET_* environment variables work too and take precedence.'
       )}
     </p>
   )

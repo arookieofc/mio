@@ -14,47 +14,37 @@ const SCRIPT_DIR = import.meta.dirname
 const REPO_ROOT = path.resolve(SCRIPT_DIR, '../../..', '..')
 
 const CANONICAL_GUIDE_NAMES = [
-  'orca-computer-use',
+  'mio-computer-use',
   'jira-tickets',
   'linear-tickets',
-  'orca-cli',
-  'orca-emulator',
-  'orca-emulator-android',
-  'orca-jira',
-  'orca-linear',
-  'orca-per-workspace-env',
-  'orca-plugin-authoring',
+  'mio-cli',
+  'mio-emulator',
+  'mio-emulator-android',
+  'mio-jira',
+  'mio-linear',
+  'mio-per-workspace-env',
+  'mio-plugin-authoring',
   'orchestration'
 ]
 
 // Aliases preserve renamed discovery stubs; append ledger entries, never remove them.
-const GUIDE_ALIASES = {
-  'orca-computer-use': skillRenames['orca-computer-use'],
-  'jira-tickets': [],
-  'linear-tickets': [],
-  'orca-cli': [],
-  'orca-emulator': [],
-  'orca-emulator-android': [],
-  'orca-jira': [],
-  'orca-linear': [],
-  'orca-per-workspace-env': [],
-  'orca-plugin-authoring': [],
-  orchestration: []
-}
+const GUIDE_ALIASES = Object.fromEntries(
+  CANONICAL_GUIDE_NAMES.map((name) => [name, skillRenames[name] ?? []])
+)
 
 // Stubbed topics install thin projections but skills get serves full version-matched guides.
 // Migration is one-way: old fat installs need new stubs to converge, so only add STUB_TOPICS; bodies live in skill-stubs/<topic>.md.
 const STUB_TOPICS = [
-  'orca-computer-use',
+  'mio-computer-use',
   'jira-tickets',
   'linear-tickets',
-  'orca-cli',
-  'orca-emulator',
-  'orca-emulator-android',
-  'orca-jira',
-  'orca-linear',
-  'orca-per-workspace-env',
-  'orca-plugin-authoring',
+  'mio-cli',
+  'mio-emulator',
+  'mio-emulator-android',
+  'mio-jira',
+  'mio-linear',
+  'mio-per-workspace-env',
+  'mio-plugin-authoring',
   'orchestration'
 ]
 

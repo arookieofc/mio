@@ -21,15 +21,15 @@ export type AgentSessionMcpServer = {
   canSignIn: boolean
   canReconnect: boolean
   canToggle: boolean
-  /** A server from the host's own list while its chat is at rest, which Orca checks and (when
+  /** A server from the host's own list while its chat is at rest, which Mio checks and (when
    *  `signsIn`) signs in to itself; `url` is null for a command. Older hosts send none. */
-  orca?: AgentSessionMcpOrcaServer
-  /** An Orca server this running chat got that Orca has since removed or changed: the chat keeps
+  mio?: AgentSessionMcpMioServer
+  /** An Mio server this running chat got that Mio has since removed or changed: the chat keeps
    *  its launch copy until the next message restarts it. Absent from older hosts. */
-  orcaChange?: 'removed' | 'changed'
+  mioChange?: 'removed' | 'changed'
 }
 
-export type AgentSessionMcpOrcaServer = { id: string; url: string | null; signsIn: boolean }
+export type AgentSessionMcpMioServer = { id: string; url: string | null; signsIn: boolean }
 
 export type AgentSessionMcpOperation =
   | { action: 'status' }

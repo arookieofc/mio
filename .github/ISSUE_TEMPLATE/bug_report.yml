@@ -58,7 +58,7 @@ body:
       required: false
 
   - type: input
-    id: orca_version
+    id: mio_version
     attributes:
       label: Mio version
       description: 'macOS: Mio > About Mio. Windows/Linux: Help > About Mio. Mobile: Settings > About.'

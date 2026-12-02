@@ -4,7 +4,7 @@ import type {
   LinuxPackageInstallInstructions,
   LinuxPackageInstallRecovery
 } from '../../../../../shared/updater/update-status-types'
-import { UpdateErrorCardContent } from './UpdateErrorCardContent'
+import { UpdateErrmiordContent } from './UpdateErrmiordContent'
 import { translate } from '@/i18n/i18n'
 import { useTranslate } from '@/i18n/use-translate'
 import { linuxPackageCommandUnavailableText } from '@/app-shell/updates/updater-message-copy'
@@ -177,7 +177,7 @@ export function LinuxPackageInstallRecoveryCard({
     .join(' ')
 
   return (
-    <UpdateErrorCardContent
+    <UpdateErrmiordContent
       title={TITLE}
       summary={SUMMARY}
       explainer={commandUnavailable ? undefined : EXPLAINER}

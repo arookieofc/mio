@@ -168,9 +168,9 @@
       "openSettings": "設定を開く",
       "pairingFailed": "ペアリングに失敗しました：{{error}}",
       "pasteCodeMessage": "コンピュータの QR コードの下に表示されているコードをコピーしてください。",
-      "pasteCodePlaceholder": "orca://pair?code=... またはコードを貼り付け",
+      "pasteCodePlaceholder": "mio://pair?code=... またはコードを貼り付け",
       "pasteCodeTitle": "ペアリングコードを貼り付け",
-      "runtimeAccessLink": "このリンクは別の Mio アプリ用です。コンピュータの「設定」→「モバイル」にあるコードをスキャンするか、サーバーで orca pair --mobile を実行してください。"
+      "runtimeAccessLink": "このリンクは別の Mio アプリ用です。コンピュータの「設定」→「モバイル」にあるコードをスキャンするか、サーバーで mio pair --mobile を実行してください。"
     },
     "terminalSettings": {
       "leaveAppHeading": "アプリを離れたとき",
@@ -468,7 +468,7 @@
       "greenLead": "CI 成功:",
       "at": "コミット"
     },
-    "orcaStop": {
+    "mioStop": {
       "canContinue": "この会話で続行できます。",
       "crash": "この応答の途中で、{{machine}} の Mio が予期せず停止しました。",
       "quit": "この応答の途中で、{{machine}} の Mio が終了しました。",
@@ -1183,8 +1183,8 @@
         "tools_other": "{{count}} 個のツール",
         "waitingForSignIn": "サインイン待ち…",
         "tools_one": "{{count}} 個のツール",
-        "orcaRemoved": "削除済み: 次のメッセージで再起動します",
-        "orcaChanged": "変更済み: 次のメッセージで再起動します"
+        "mioRemoved": "削除済み: 次のメッセージで再起動します",
+        "mioChanged": "変更済み: 次のメッセージで再起動します"
       },
       "source": {
         "project": "プロジェクト",
@@ -1534,10 +1534,8 @@
       "backToHosts": "ホストに戻る",
       "desktopTooOldBody": "このホストの Mio は、現在の Mio Mobile に対応していない古いバージョンです。このホストの Mio を更新して、接続を再試行してください。",
       "getVersion": "Mio {{version}} を入手",
-      "mobileTooOldAppStore": "このホストには、より新しいバージョンの Mio Mobile が必要です。App Store から Mio Mobile を更新して、このホストへの接続を再試行してください。",
       "mobileTooOldGooglePlay": "このホストには、より新しいバージョンの Mio Mobile が必要です。Google Play から Mio Mobile を更新して、このホストへの接続を再試行してください。",
       "mobileTooOldGitHubReleases": "このホストには、より新しいバージョンの Mio Mobile が必要です。GitHub Releases から Mio Mobile を更新して、このホストへの接続を再試行してください。",
-      "openAppStore": "App Store を開く",
       "openGooglePlay": "Google Play を開く",
       "openGitHubReleases": "GitHub Releases を開く",
       "refreshRecoveryNote": "このメッセージが表示され続ける場合は、このホストを削除して、再度ペアリングしてください。",
@@ -1546,7 +1544,6 @@
       "updateDesktopTitle": "このホストの Mio を更新",
       "updateMobileTitle": "Mio Mobile を更新",
       "updateRecoveryNote": "すでに更新済みですか？「ホスト」に戻り、接続を更新してください。このメッセージが表示され続ける場合は、このホストを削除して、再度ペアリングしてください。",
-      "workspaceNeedsUpdateAppStore": "このホストのモバイルワークスペースには、より新しいバージョンの Mio Mobile が必要です。App Store から Mio Mobile を更新して、このホストへの接続を再試行してください。",
       "workspaceNeedsUpdateGooglePlay": "このホストのモバイルワークスペースには、より新しいバージョンの Mio Mobile が必要です。Google Play から Mio Mobile を更新して、このホストへの接続を再試行してください。",
       "workspaceNeedsUpdateGitHubReleases": "このホストのモバイルワークスペースには、より新しいバージョンの Mio Mobile が必要です。GitHub Releases から Mio Mobile を更新して、このホストへの接続を再試行してください。"
     },
@@ -1572,18 +1569,18 @@
       "clearSearch": "検索をクリア"
     },
     "setupHookTrustDrawer": {
-      "description": "このリポジトリの orca.yaml は、ワークスペースの起動前に実行されます。このリポジトリを信頼できる場合にのみ実行してください。",
+      "description": "このリポジトリの mio.yaml は、ワークスペースの起動前に実行されます。このリポジトリを信頼できる場合にのみ実行してください。",
       "dontRun": "実行しない",
       "runArchiveTitle": "{{repoName}} のアーカイブスクリプトを実行しますか？",
       "archiveScriptChangedTitle": "{{repoName}} のアーカイブスクリプトが変更されました",
-      "archiveDescription": "このリポジトリの orca.yaml は、ワークスペースの削除前に実行されます。このリポジトリを信頼できる場合にのみ実行してください。",
+      "archiveDescription": "このリポジトリの mio.yaml は、ワークスペースの削除前に実行されます。このリポジトリを信頼できる場合にのみ実行してください。",
       "archiveScriptLabel": "アーカイブスクリプト",
       "newArchiveScriptLabel": "新規アーカイブスクリプト",
       "runOnce": "今回だけ実行",
       "alwaysTrust": "常に信頼",
-      "alwaysTrustScope": "「常に信頼」を選ぶと、今後 {{repoName}} の orca.yaml が変更されても確認なしで実行します。",
+      "alwaysTrustScope": "「常に信頼」を選ぶと、今後 {{repoName}} の mio.yaml が変更されても確認なしで実行します。",
       "branchDiffersTitle": "このワークスペースのブランチには異なるセットアップコマンドがあります",
-      "branchDiffersDescription": "ワークスペースは作成されましたが、セットアップは実行されませんでした。ブランチの orca.yaml が承認した内容と異なります。このリポジトリを信頼できる場合にのみ、このワークスペースで実行してください。",
+      "branchDiffersDescription": "ワークスペースは作成されましたが、セットアップは実行されませんでした。ブランチの mio.yaml が承認した内容と異なります。このリポジトリを信頼できる場合にのみ、このワークスペースで実行してください。",
       "branchSetupLabel": "ブランチのセットアップスクリプト",
       "newScriptLabel": "新しいセットアップスクリプト",
       "runHooks": "フックを実行する",
@@ -2317,7 +2314,7 @@
       "updateStepsServiceManager": "パッケージマネージャーまたはサービスマネージャーで更新してください。",
       "updateStepsSourceCheckout": "ソースチェックアウトから更新してください。",
       "updateStepsServer": "サーバーで Mio を更新してから、再起動してください。",
-      "orcaVersion": "Mio のバージョン",
+      "mioVersion": "Mio のバージョン",
       "goBack": "戻る",
       "name": "名前",
       "editComputer": "ホストを編集",
@@ -2498,7 +2495,7 @@
     },
     "createdSetupReview": {
       "hostUnsupported": "承認しました。既存のワークスペースでセットアップを実行するには、ワークスペースのホストの Mio を更新してください。",
-      "changedAgain": "セットアップは実行されませんでした。確認した後に、このワークスペースの orca.yaml が再度変更されています。",
+      "changedAgain": "セットアップは実行されませんでした。確認した後に、このワークスペースの mio.yaml が再度変更されています。",
       "runFailed": "セットアップを開始できませんでした。"
     }
   },
@@ -3558,7 +3555,7 @@
       "cannotRunHere": "Mio はここでこの Agent をチャットで実行できません。",
       "capacity": "このチャットを実行しているコンピューターの Mio がリクエストの上限に達しました。そのコンピューターで Mio を更新してから、もう一度お試しください。",
       "chatNotFound": "Mio はこのチャットを見つけられません。",
-      "chatSavedByNewerOrca": "このチャットは新しいバージョンの Mio で保存されました。",
+      "chatSavedByNewerMio": "このチャットは新しいバージョンの Mio で保存されました。",
       "clearAfterAnswer": "Agent の質問または承認依頼に回答してから、/clear を実行してください。",
       "clearAfterRetry": "以前のメッセージを再試行してから、/clear を実行してください。",
       "clearAfterSending": "以前のメッセージはまだ送信中です。送信が終わったら /clear を実行してください。",
@@ -3609,7 +3606,7 @@
       "restartFailed": "Agent を再起動できませんでした。",
       "runClearWhenDone": "終わったら /clear を実行してください。",
       "runCompactWhenDone": "終わったら /compact を実行してください。",
-      "savedByNewerOrca": "チャットは新しいバージョンの Mio で保存されました。",
+      "savedByNewerMio": "チャットは新しいバージョンの Mio で保存されました。",
       "sendOutcomeLost": "Mio はメッセージが Agent に届いたことを確認できませんでした。チャットを確認し、必要であればもう一度送信してください。",
       "settleEarlierMessage": "以前のメッセージが届くまで待つか、再試行してください。",
       "shortenMessage": "短くするか分割してから、もう一度送信してください。",
@@ -3621,8 +3618,8 @@
       "turnActive": "Agent はまだ応答中です。",
       "unreachable": "Mio は Agent に接続できませんでした。",
       "unsupported": "このチャットを実行しているコンピューターに新しいバージョンの Mio が必要です。そのコンピューターで Mio を更新してから、もう一度お試しください。",
-      "updateOrcaToKeepUsing": "引き続き使用するには、Mio を更新してください。",
-      "updateOrcaToOpenChat": "開くには Mio を更新してください。",
+      "updateMioToKeepUsing": "引き続き使用するには、Mio を更新してください。",
+      "updateMioToOpenChat": "開くには Mio を更新してください。",
       "waitForBackgroundTasks": "バックグラウンドタスクが終わるまでお待ちください。",
       "waitForCommand": "/compact または /clear が終わるまでお待ちください。",
       "waitForStart": "Agent の起動が終わるまでお待ちください。",
@@ -3695,7 +3692,7 @@
       "outsideWorkspace": "このファイルはワークスペースの外にあります。表示するにはデスクトップで開いてください。"
     },
     "linkActionSheet": {
-      "openInOrca": "Mio ブラウザで開く",
+      "openInMio": "Mio ブラウザで開く",
       "openInBrowser": "システムブラウザで開く",
       "copyLink": "リンクをコピー"
     },
@@ -3744,7 +3741,7 @@
       "default": "デフォルト",
       "workspaceDefault": "ワークスペースのデフォルト"
     },
-    "orcaCommands": {
+    "mioCommands": {
       "desktopOnly": "デスクトップアプリで利用できます"
     },
     "tabBar": {
@@ -4823,7 +4820,7 @@
       "projectSubtitle": "GitHub プロジェクト · {{repository}}{{itemNumber}}",
       "pullRequest": "PR",
       "reopenItem": "項目を再オープン",
-      "repositoryNotInOrca": "このリポジトリは Mio に登録されていません",
+      "repositoryNotInMio": "このリポジトリは Mio に登録されていません",
       "status": "状態",
       "type": "種類",
       "workspaceCreationRequirement": "ワークスペースは GitHub の Issue と PR からのみ作成できます。"
@@ -5678,7 +5675,7 @@
       "deleteBot": "ボットを削除…",
       "accountChecking": "確認中…",
       "signedOut": "Mio からサインアウトしました",
-      "orcaAccount": "Mio アカウント",
+      "mioAccount": "Mio アカウント",
       "folder": "フォルダー",
       "copyPath": "パスをコピー",
       "pathCopied": "パスをコピーしました",
@@ -6694,8 +6691,8 @@
         "prepareAgain": "その間に別のウィンドウからこのボットが共有されました。「ボットを共有」をもう一度開いてください。",
         "stopped": "このリンクは停止されました。公開すると新規リンクが作成されます。",
         "moved": "このリンクは別の場所で更新されました。確認するには「ボットを共有」をもう一度開いてください。",
-        "unavailable": "Orca Cloud はまだボットの共有に対応していません。",
-        "avatarRefused": "Orca Cloud がボットの画像を受け付けませんでした。別の画像を選んでから、もう一度お試しください。",
+        "unavailable": "Mio Cloud はまだボットの共有に対応していません。",
+        "avatarRefused": "Mio Cloud がボットの画像を受け付けませんでした。別の画像を選んでから、もう一度お試しください。",
         "tooLarge": "このボットは大きすぎて共有できません。メモリーやスキルの一部を除外してから、もう一度お試しください。"
       },
       "reconnect": "共有するには、もう一度 Mio にサインインしてください。",
@@ -6784,7 +6781,7 @@
     },
     "host": {
       "errors": {
-        "signedOut": "{{service}} を接続するには、{{host}} で Orca Cloud にサインインしてください。",
+        "signedOut": "{{service}} を接続するには、{{host}} で Mio Cloud にサインインしてください。",
         "accountChanged": "{{host}} の Mio のサインインが変わりました。もう一度始めてください。",
         "notRouted": "{{host}} では、{{service}} のページを Mio のブラウザで開く必要があります。{{host}} に再接続してから、もう一度始めてください。"
       }
@@ -6796,10 +6793,10 @@
         "rateLimited": "試行回数が多すぎます。1 分ほど待ってから、もう一度お試しください。",
         "slackUnavailable": "Slack から応答がありませんでした。もう一度お試しください。",
         "slackRefused": "Slack がアプリのセットアップを拒否しました。",
-        "unknownBot": "Orca Cloud はまだこのボットを認識していません。1 分ほどしてから、もう一度お試しください。",
+        "unknownBot": "Mio Cloud はまだこのボットを認識していません。1 分ほどしてから、もう一度お試しください。",
         "wrongWorkspace": "このボットの Slack アプリは別のワークスペースにあります。先に Slack から削除してください。",
         "notInstalled": "先にこのボットを Slack に追加してください。",
-        "unreachable": "Orca Cloud に接続できませんでした。接続を確認して、もう一度お試しください。"
+        "unreachable": "Mio Cloud に接続できませんでした。接続を確認して、もう一度お試しください。"
       },
       "setup": {
         "checking": "Slack を確認中…",
@@ -6846,8 +6843,8 @@
       "postAs": {
         "title": "投稿者",
         "changeOn": "{{host}} で変更してください",
-        "orcaUser": "Mio ユーザー",
-        "viaOrca": "{{name}}（Mio 経由）",
+        "mioUser": "Mio ユーザー",
+        "viaMio": "{{name}}（Mio 経由）",
         "sample": "そのあとでリリースしましょう",
         "linePlain": "Mio から Slack スレッドに返信すると、{{name}} として投稿されます。",
         "approve": "Slack で承認",
@@ -6862,7 +6859,7 @@
         "label": "設定用リフレッシュトークン",
         "paste": "貼り付け",
         "accessPasted": "それは Access Token です。その隣にある Refresh Token をコピーしてください。",
-        "kept": "このトークンは Orca Cloud に暗号化して保持されるため、このワークスペースで次に作るボットはワンクリックで設定できます。",
+        "kept": "このトークンは Mio Cloud に暗号化して保持されるため、このワークスペースで次に作るボットはワンクリックで設定できます。",
         "step2Title": "ワークスペースを選択",
         "step3Title": "Refresh Token を貼り付け"
       },
@@ -7137,8 +7134,8 @@
         "description": "{{bot}} が Gmail、カレンダー、ドライブにサインインする方法を選択してください。",
         "self": "セルフホスト",
         "selfNote": "自分の Google アプリ。",
-        "orca": "Mio ホスト",
-        "orcaNote": "Google でサインイン。",
+        "mio": "Mio ホスト",
+        "mioNote": "Google でサインイン。",
         "soon": "近日公開"
       },
       "importFromTeam": "チームのセットアップファイルをインポート",
@@ -7292,8 +7289,8 @@
     "signIn": "サインイン",
     "projectsOnly": "{{projects}} のみ",
     "moreFor": "{{name}} のその他の操作",
-    "moveToOrca": "Mio に移動",
-    "copyToOrca": "Mio にコピー",
+    "moveToMio": "Mio に移動",
+    "copyToMio": "Mio にコピー",
     "signInAgain": "もう一度サインイン",
     "signOut": "サインアウト",
     "workspaces": "ワークスペース",

@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { expect, it } from 'vitest'
-import { OrcaRuntimeService } from '../../orca-runtime'
+import { MioRuntimeService } from '../../mio-runtime'
 import { waitForWorkerAgentReady } from './launched-agent-composer-readiness'
 
 // oxlint-disable-next-line no-control-regex -- OSC title sequences start with ESC and end with BEL or ST.
@@ -17,7 +17,7 @@ const claudeIdleCapture = readFileSync(
 it(
   'accepts a reused Claude composer painted before dispatch under a shell wrapper title',
   async () => {
-    const runtime = new OrcaRuntimeService()
+    const runtime = new MioRuntimeService()
     const ptyId = 'pty-worker'
     const handle = 'term_worker'
     runtime.setPtyController({

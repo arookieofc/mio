@@ -36,7 +36,7 @@ import {
 import { callWebhookHost, newWebhookOperationId, webhookErrorCode } from './webhook-host-client'
 import { copyWebhookSecret } from './webhook-secret-copy'
 
-/** Add signing secret / Change…: pick the sender, then paste its secret or have Orca make one. */
+/** Add signing secret / Change…: pick the sender, then paste its secret or have Mio make one. */
 export function WebhookSecretDialog({
   target,
   summary,

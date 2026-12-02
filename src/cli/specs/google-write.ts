@@ -8,14 +8,14 @@ const ASKED_BY =
   'When someone other than your owner asked, Mio ends the text with "asked by <name> via <you>".'
 const NOTIFY = 'Guests get Google’s normal emails about it; --no-notify skips them.'
 const ONE_OCCURRENCE =
-  'On a repeating event this changes the one occurrence named (refs from `orca calendar list` are occurrences); --series changes all of them.'
+  'On a repeating event this changes the one occurrence named (refs from `mio calendar list` are occurrences); --series changes all of them.'
 
 export const GOOGLE_WRITE_COMMAND_SPECS: CommandSpec[] = [
   {
     path: ['gmail', 'draft'],
     summary: 'Save a mail draft: new, a reply, a forward, or a revision of one',
     usage:
-      'orca gmail draft --to <email> --subject <text> (--body <text> | --body-file <path|->) [--reply-to <gmail:msg:…> [--reply-all]] [--forward <gmail:msg:…>] [--draft <gmail:draft:…>] [--cc <email>] [--bcc <email>] [--attach <path>] [--account <email>] [--json]',
+      'mio gmail draft --to <email> --subject <text> (--body <text> | --body-file <path|->) [--reply-to <gmail:msg:…> [--reply-all]] [--forward <gmail:msg:…>] [--draft <gmail:draft:…>] [--cc <email>] [--bcc <email>] [--attach <path>] [--account <email>] [--json]',
     allowedFlags: [
       ...GLOBAL_FLAGS,
       'to',
@@ -35,46 +35,46 @@ export const GOOGLE_WRITE_COMMAND_SPECS: CommandSpec[] = [
     booleanFlags: ['reply-all'],
     notes: [
       AS_OWNER,
-      'Only saves: nothing is sent until `orca gmail send <draft>`. When the person asked you to send it, send it; otherwise the draft waits for your owner in Gmail.',
+      'Only saves: nothing is sent until `mio gmail send <draft>`. When the person asked you to send it, send it; otherwise the draft waits for your owner in Gmail.',
       'A reply goes to the sender (everyone on it with --reply-all), stays in its thread and keeps the "Re:" subject; --to and --cc add people. --forward includes the message and its attachments.',
       `--draft revises a saved draft after feedback, keeping what you don’t pass; a new --body replaces all its text, a reply’s quote included. --to, --cc and --bcc repeat or take commas. --attach repeats, up to ${Math.floor(GMAIL_DRAFT_ATTACH_MAX_BYTES / 1024)} KB in all: share a Drive link for bigger files.`,
       ASKED_BY
     ],
     examples: [
-      'orca gmail draft --to sam@acme.dev --subject "Q3 plan" --body-file -',
-      'orca gmail draft --reply-to gmail:msg:18c2f0a1b2c3d4e5 --reply-all --body "Thanks, Thursday works."',
-      'orca gmail draft --draft gmail:draft:r-123 --body "Shorter version"'
+      'mio gmail draft --to sam@acme.dev --subject "Q3 plan" --body-file -',
+      'mio gmail draft --reply-to gmail:msg:18c2f0a1b2c3d4e5 --reply-all --body "Thanks, Thursday works."',
+      'mio gmail draft --draft gmail:draft:r-123 --body "Shorter version"'
     ]
   },
   {
     path: ['gmail', 'send'],
     summary: 'Send a saved draft',
-    usage: 'orca gmail send <gmail:draft:…> [--account <email>] [--json]',
+    usage: 'mio gmail send <gmail:draft:…> [--account <email>] [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'ref', 'account'],
     positionalArgs: ['ref'],
     notes: [
       AS_OWNER,
       'Sends from your owner’s address, as written. Send when the person asked you to send ("send it"); an automation drafts for your owner instead, unless its instructions say to send.'
     ],
-    examples: ['orca gmail send gmail:draft:r-123']
+    examples: ['mio gmail send gmail:draft:r-123']
   },
   {
     path: ['gmail', 'archive'],
     summary: 'Archive mail (take it out of the inbox)',
     usage:
-      'orca gmail archive <gmail:thread:…|gmail:msg:…|Gmail link>... [--account <email>] [--json]',
+      'mio gmail archive <gmail:thread:…|gmail:msg:…|Gmail link>... [--account <email>] [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'ref', 'account'],
     positionalArgs: ['ref'],
     variadicPositional: true,
     repeatableFlags: ['ref'],
     notes: [AS_OWNER],
-    examples: ['orca gmail archive gmail:thread:18c2f0a1b2c3d4e5 gmail:thread:18c2f0a1b2c3d4e6']
+    examples: ['mio gmail archive gmail:thread:18c2f0a1b2c3d4e5 gmail:thread:18c2f0a1b2c3d4e6']
   },
   {
     path: ['gmail', 'label'],
     summary: 'Add or take off Gmail labels by name',
     usage:
-      'orca gmail label <gmail:thread:…|gmail:msg:…|Gmail link>... [--add <label>] [--remove <label>] [--account <email>] [--json]',
+      'mio gmail label <gmail:thread:…|gmail:msg:…|Gmail link>... [--add <label>] [--remove <label>] [--account <email>] [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'ref', 'add', 'remove', 'account'],
     positionalArgs: ['ref'],
     variadicPositional: true,
@@ -84,25 +84,25 @@ export const GOOGLE_WRITE_COMMAND_SPECS: CommandSpec[] = [
       AS_OWNER,
       'Labels by name; --add makes a label that doesn’t exist yet. Starred, Important, Unread and Inbox work too.'
     ],
-    examples: ['orca gmail label gmail:thread:18c2f0a1b2c3d4e5 --add Receipts --remove "To do"']
+    examples: ['mio gmail label gmail:thread:18c2f0a1b2c3d4e5 --add Receipts --remove "To do"']
   },
   {
     path: ['gmail', 'mark-read'],
     summary: 'Mark mail as read',
     usage:
-      'orca gmail mark-read <gmail:thread:…|gmail:msg:…|Gmail link>... [--account <email>] [--json]',
+      'mio gmail mark-read <gmail:thread:…|gmail:msg:…|Gmail link>... [--account <email>] [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'ref', 'account'],
     positionalArgs: ['ref'],
     variadicPositional: true,
     repeatableFlags: ['ref'],
     notes: [AS_OWNER],
-    examples: ['orca gmail mark-read gmail:thread:18c2f0a1b2c3d4e5']
+    examples: ['mio gmail mark-read gmail:thread:18c2f0a1b2c3d4e5']
   },
   {
     path: ['calendar', 'create'],
     summary: 'Create a calendar event, optionally with guests and a Meet link',
     usage:
-      'orca calendar create --title <text> --start <time|day> [--end <time|day> | --duration <30m>] [--all-day] [--tz <zone>] [--with <email>] [--where <text>] [--body <text> | --body-file <path|->] [--repeat <RRULE>] [--meet] [--no-notify] [--calendar <id|name>] [--account <email>] [--json]',
+      'mio calendar create --title <text> --start <time|day> [--end <time|day> | --duration <30m>] [--all-day] [--tz <zone>] [--with <email>] [--where <text>] [--body <text> | --body-file <path|->] [--repeat <RRULE>] [--meet] [--no-notify] [--calendar <id|name>] [--account <email>] [--json]',
     allowedFlags: [
       ...GLOBAL_FLAGS,
       'title',
@@ -131,15 +131,15 @@ export const GOOGLE_WRITE_COMMAND_SPECS: CommandSpec[] = [
       ASKED_BY
     ],
     examples: [
-      'orca calendar create --title "Q3 review" --start 2026-11-05T14:00 --duration 45m --with sam@acme.dev --meet',
-      'orca calendar create --title Offsite --start 2026-11-12 --end 2026-11-13 --all-day'
+      'mio calendar create --title "Q3 review" --start 2026-11-05T14:00 --duration 45m --with sam@acme.dev --meet',
+      'mio calendar create --title Offsite --start 2026-11-12 --end 2026-11-13 --all-day'
     ]
   },
   {
     path: ['calendar', 'update'],
     summary: 'Change a calendar event: time, title, place, guests, Meet link',
     usage:
-      'orca calendar update <calendar:…:event:…> [--title <text>] [--start <time|day>] [--end <time|day> | --duration <30m>] [--tz <zone>] [--where <text>] [--body <text> | --body-file <path|->] [--with <email>] [--without <email>] [--meet] [--series] [--no-notify] [--account <email>] [--json]',
+      'mio calendar update <calendar:…:event:…> [--title <text>] [--start <time|day>] [--end <time|day> | --duration <30m>] [--tz <zone>] [--where <text>] [--body <text> | --body-file <path|->] [--with <email>] [--without <email>] [--meet] [--series] [--no-notify] [--account <email>] [--json]',
     allowedFlags: [
       ...GLOBAL_FLAGS,
       'ref',
@@ -169,8 +169,8 @@ export const GOOGLE_WRITE_COMMAND_SPECS: CommandSpec[] = [
       NOTIFY
     ],
     examples: [
-      'orca calendar update calendar:primary:event:7a1b2c_20261105T190000Z --start 2026-11-05T15:00',
-      'orca calendar update calendar:primary:event:7a1b2c --with ana@acme.dev'
+      'mio calendar update calendar:primary:event:7a1b2c_20261105T190000Z --start 2026-11-05T15:00',
+      'mio calendar update calendar:primary:event:7a1b2c --with ana@acme.dev'
     ]
   },
   {
@@ -178,7 +178,7 @@ export const GOOGLE_WRITE_COMMAND_SPECS: CommandSpec[] = [
     aliases: [['calendar', 'rm']],
     summary: 'Cancel a calendar event, or take it off this calendar',
     usage:
-      'orca calendar delete <calendar:…:event:…> [--series] [--no-notify] [--account <email>] [--json]',
+      'mio calendar delete <calendar:…:event:…> [--series] [--no-notify] [--account <email>] [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'ref', 'series', 'no-notify', 'calendar', 'account'],
     positionalArgs: ['ref'],
     booleanFlags: ['series', 'no-notify'],
@@ -188,31 +188,31 @@ export const GOOGLE_WRITE_COMMAND_SPECS: CommandSpec[] = [
       ONE_OCCURRENCE,
       'An event your owner organizes is cancelled for everyone, and guests are told unless --no-notify; one they were invited to only leaves this calendar.'
     ],
-    examples: ['orca calendar delete calendar:primary:event:7a1b2c_20261105T190000Z']
+    examples: ['mio calendar delete calendar:primary:event:7a1b2c_20261105T190000Z']
   },
   {
     path: ['calendar', 'respond'],
     summary: 'Answer an invitation: accept, decline or maybe',
     usage:
-      'orca calendar respond <calendar:…:event:…> accept|decline|maybe [--series] [--account <email>] [--json]',
+      'mio calendar respond <calendar:…:event:…> accept|decline|maybe [--series] [--account <email>] [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'ref', 'answer', 'series', 'calendar', 'account'],
     positionalArgs: ['ref', 'answer'],
     booleanFlags: ['series'],
     notes: [AS_OWNER, ONE_OCCURRENCE],
-    examples: ['orca calendar respond calendar:primary:event:7a1b2c_20261105T190000Z accept']
+    examples: ['mio calendar respond calendar:primary:event:7a1b2c_20261105T190000Z accept']
   },
   {
     path: ['calendar', 'suggest-time'],
     summary: 'Find free times for you and other people',
     usage:
-      'orca calendar suggest-time --with <email> --duration <30m> [--hours 09:00-17:00] [--from <day|time>] [--to <day|time>] [--account <email>] [--json]',
+      'mio calendar suggest-time --with <email> --duration <30m> [--hours 09:00-17:00] [--from <day|time>] [--to <day|time>] [--account <email>] [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'with', 'duration', 'hours', 'from', 'to', 'account'],
     repeatableFlags: ['with'],
     notes: [
       AS_OWNER,
       'Ranked free slots on weekdays between --hours (09:00-17:00 by default) in your owner’s time zone, over the next week unless --from/--to (up to 14 days).',
-      'Takes emails (`orca contacts find <name>` looks them up). A calendar Google won’t show is listed as unknown, never counted as free: say so when you offer times.'
+      'Takes emails (`mio contacts find <name>` looks them up). A calendar Google won’t show is listed as unknown, never counted as free: say so when you offer times.'
     ],
-    examples: ['orca calendar suggest-time --with sam@acme.dev,ana@acme.dev --duration 30m']
+    examples: ['mio calendar suggest-time --with sam@acme.dev,ana@acme.dev --duration 30m']
   }
 ]

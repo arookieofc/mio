@@ -9,7 +9,7 @@ import { assertReadyHidden, connectDevelopmentRenderer } from './hidden-renderer
 // inspection read and the fresh confirm scan must agree on the shell, exactly
 // like Electron's pty:confirmForegroundProcess IPC backing the same panes.
 const root = resolve(fileURLToPath(new URL('../..', import.meta.url)))
-const endpoint = process.env.ORCA_TAURI_CDP_ENDPOINT ?? 'http://127.0.0.1:9224'
+const endpoint = process.env.MIO_TAURI_CDP_ENDPOINT ?? 'http://127.0.0.1:9224'
 const connections = new Set()
 let page
 let terminalId

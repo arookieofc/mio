@@ -5,14 +5,14 @@ import type {
 import {
   agentSessionMcpServerDisplayName,
   agentSessionMcpShownStatus,
-  ORCA_MCP_SOURCE
+  MIO_MCP_SOURCE
 } from '../../../../../shared/agent-session/view/agent-session-mcp-server-presentation'
 import { urlHost } from '@/components/settings/mcp-servers/mcp-server-words'
 import type { Translate } from '@/i18n/use-translate'
 
 export function mcpSourceLabel(source: string, t: Translate): string {
   switch (source) {
-    case 'orca':
+    case 'mio':
       return 'Mio'
     case 'claudeai':
       return 'claude.ai'
@@ -32,18 +32,18 @@ export function mcpSourceLabel(source: string, t: Translate): string {
 }
 
 /** The row's dot already says connected, so a connected server shows its tools. `hostName`: the
- *  chat's host, which a command of Orca's that won't start is missing from. */
+ *  chat's host, which a command of Mio's that won't start is missing from. */
 export function mcpServerStatusLine(
   server: AgentSessionMcpServer,
   t: Translate,
   hostName?: string
 ): string {
-  // The chat keeps its launch copy of a server Orca changed until the next message restarts it.
-  if (server.orcaChange === 'removed') {
-    return t('components.native-chat.mcp.status.orcaRemoved', 'Removed: restarts on next message')
+  // The chat keeps its launch copy of a server Mio changed until the next message restarts it.
+  if (server.mioChange === 'removed') {
+    return t('components.native-chat.mcp.status.mioRemoved', 'Removed: restarts on next message')
   }
-  if (server.orcaChange === 'changed' && server.status !== 'connected') {
-    return t('components.native-chat.mcp.status.orcaChanged', 'Changed: restarts on next message')
+  if (server.mioChange === 'changed' && server.status !== 'connected') {
+    return t('components.native-chat.mcp.status.mioChanged', 'Changed: restarts on next message')
   }
   switch (server.status) {
     case 'connected':
@@ -56,19 +56,19 @@ export function mcpServerStatusLine(
     case 'pending':
       return t('components.native-chat.mcp.status.pending', 'Connecting…')
     case 'needs-auth':
-      // Orca signs in to its own servers, from its MCP servers page.
-      return server.canSignIn || server.source === ORCA_MCP_SOURCE
+      // Mio signs in to its own servers, from its MCP servers page.
+      return server.canSignIn || server.source === MIO_MCP_SOURCE
         ? t('components.native-chat.mcp.status.needsAuth', 'Needs sign-in')
         : t(
             'components.native-chat.mcp.status.needsAuthAfterSend',
             'Needs sign-in. Send a message to sign in here.'
           )
     case 'failed':
-      // Orca's own check found it before the agent started, in the words its settings use.
-      if (server.orca && !server.error) {
-        return server.orca.url !== null
+      // Mio's own check found it before the agent started, in the words its settings use.
+      if (server.mio && !server.error) {
+        return server.mio.url !== null
           ? t('settings.mcpServers.status.unreachable', 'Can’t reach {{host}}', {
-              host: urlHost(server.orca.url)
+              host: urlHost(server.mio.url)
             })
           : hostName
             ? t('settings.mcpServers.status.commandFailed', 'Command not found on {{host}}', {

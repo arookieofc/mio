@@ -78,7 +78,7 @@ export function PRCommitSelector({
       <span className="min-w-0 flex-1">
         <span className="block font-medium">{allCommits}</span>
         <span className="block text-xs text-muted-foreground">
-          {t('auto.components.PullRequestPage.combinedDiffInOrca', 'Combined diff in Mio')}
+          {t('auto.components.PullRequestPage.combinedDiffInMio', 'Combined diff in Mio')}
         </span>
       </span>
       {count !== undefined && (

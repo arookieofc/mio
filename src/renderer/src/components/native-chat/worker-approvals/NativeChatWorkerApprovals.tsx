@@ -31,9 +31,9 @@ import {
 import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 import type { NativeChatTimedRow } from '../conversation/slots/native-chat-timed-rows'
 import {
-  formatOrcaSessionAddress,
-  isOrcaSessionId
-} from '../../../../../shared/agent-session/identity/orca-session-address'
+  formatMioSessionAddress,
+  isMioSessionId
+} from '../../../../../shared/agent-session/identity/mio-session-address'
 import type { WorkerApprovalDecision } from '../../../../../shared/orchestration/approvals/worker-approval-payload'
 
 // The person's own Deny: the worker gets this, word for word where its agent takes a message.
@@ -350,9 +350,9 @@ function useSecondClock(active: boolean): number {
   return now
 }
 
-/** The chat's address its workers report to, when it can coordinate: an Orca session on its host. */
+/** The chat's address its workers report to, when it can coordinate: an Mio session on its host. */
 export function nativeChatWorkerApprovalParty(pane: { sessionId: string }): string | null {
-  return isOrcaSessionId(pane.sessionId) ? formatOrcaSessionAddress(pane.sessionId) : null
+  return isMioSessionId(pane.sessionId) ? formatMioSessionAddress(pane.sessionId) : null
 }
 
 /** A coordinator chat's closed worker prompts, each in its transcript at the time the worker

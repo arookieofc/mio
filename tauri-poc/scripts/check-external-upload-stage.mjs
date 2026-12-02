@@ -12,7 +12,7 @@ import {
 // and a staged slice reads back through the chunk command. Refuses visible
 // windows and foreign checkouts like the sibling checks.
 const root = resolve(fileURLToPath(new URL('../..', import.meta.url)))
-const endpoint = process.env.ORCA_TAURI_CDP_ENDPOINT ?? 'http://127.0.0.1:9224'
+const endpoint = process.env.MIO_TAURI_CDP_ENDPOINT ?? 'http://127.0.0.1:9224'
 const connections = new Set()
 let page
 const dir = mkdtempSync(join(root, '.cache', 'upload-stage-check-'))

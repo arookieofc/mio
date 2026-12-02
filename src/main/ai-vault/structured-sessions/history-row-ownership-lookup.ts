@@ -66,7 +66,7 @@ export function oneRowPerChat<Row>(rows: readonly HistoryRowWithOwner<Row>[]): R
   )
 }
 
-/** Whether a deleted chat held the row's conversation: Orca never lists or resumes it again. */
+/** Whether a deleted chat held the row's conversation: Mio never lists or resumes it again. */
 export function historyRowOfDeletedChat():
   | ((row: { agent: string; sessionId: string }) => boolean)
   | null {

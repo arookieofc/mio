@@ -18,7 +18,7 @@ import type {
 } from '../../../../../shared/desktop-api/api/terminal/pty-management-api'
 
 const POLL_INTERVAL_MS = 60_000
-const DISMISSED_KEY = 'orca.severedTerminalDaemonBanner.dismissed'
+const DISMISSED_KEY = 'mio.severedTerminalDaemonBanner.dismissed'
 
 function incarnationKey(daemon: PtyManagementSeveredDaemon): string {
   return `${daemon.bootId}:${daemon.pid}:${daemon.linuxStartTicks}`

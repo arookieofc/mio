@@ -54,7 +54,7 @@ export default function TauriRuntimeInitFailure({
         <p className="mt-3 text-xs text-muted-foreground">
           {t(
             'tauri.runtimeInit.hint',
-            'If this keeps failing, the runtime log (orcad-supervisor-stderr.log) has the crash details.'
+            'If this keeps failing, the runtime log (miod-supervisor-stderr.log) has the crash details.'
           )}
         </p>
         <Button className="mt-4 w-full" disabled={retrying} onClick={() => void retry()}>

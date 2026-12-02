@@ -1,6 +1,6 @@
 import { useTranslate } from '../../../i18n/use-translate'
 import { useAppStore } from '../../../store/index'
-import { OrcaSignInButton, OrcaSignInWaitNotice } from '../../orca-profiles/OrcaSignInProgress'
+import { MioSignInButton, MioSignInWaitNotice } from '../../mio-profiles/MioSignInProgress'
 
 export function MobileRelaySignInPanel({
   reconnectRequired
@@ -8,7 +8,7 @@ export function MobileRelaySignInPanel({
   reconnectRequired: boolean
 }): React.JSX.Element {
   const t = useTranslate()
-  const browserWaiting = useAppStore((state) => Boolean(state.orcaProfileSignInProgress?.link))
+  const browserWaiting = useAppStore((state) => Boolean(state.mioProfileSignInProgress?.link))
 
   return (
     <div
@@ -23,16 +23,16 @@ export function MobileRelaySignInPanel({
       data-testid="anywhere-sign-in-panel"
     >
       {browserWaiting ? (
-        <OrcaSignInWaitNotice className="min-w-0 flex-1" />
+        <MioSignInWaitNotice className="min-w-0 flex-1" />
       ) : (
         <p className="min-w-0 flex-1 text-xs text-muted-foreground">
           {t(
             'auto.components.settings.MobilePairingConnectionOptions.relaySignInDetail',
-            'Signs this desktop in to Mio and routes the phone through Orca’s servers. LAN does not need an account.'
+            'Signs this desktop in to Mio and routes the phone through Mio’s servers. LAN does not need an account.'
           )}
         </p>
       )}
-      <OrcaSignInButton size="sm" className="shrink-0">
+      <MioSignInButton size="sm" className="shrink-0">
         {reconnectRequired
           ? t(
               'auto.components.settings.MobilePairingConnectionOptions.signInAgain',
@@ -42,7 +42,7 @@ export function MobileRelaySignInPanel({
               'auto.components.settings.MobilePairingConnectionOptions.signIn',
               'Sign in for Relay'
             )}
-      </OrcaSignInButton>
+      </MioSignInButton>
     </div>
   )
 }

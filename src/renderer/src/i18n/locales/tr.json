@@ -168,7 +168,7 @@
       "statusDetails": {
         "runningListUnavailable": "Windows, dağıtımın çalışıp çalışmadığını bildirmedi.",
         "guestUnanswered": "Dağıtım çalışıyor ancak Mio'nın kontrolüne yanıt vermedi.",
-        "orcadUnanswered": "Dağıtım içindeki Mio sunucusu yanıt vermedi.",
+        "miodUnanswered": "Dağıtım içindeki Mio sunucusu yanıt vermedi.",
         "restartGaveUp_one": "{{count}} denemeden sonra {{distro}} içindeki Mio sunucusu yeniden başlatılamadı",
         "restartGaveUp_other": "{{count}} denemeden sonra {{distro}} içindeki Mio sunucusu yeniden başlatılamadı",
         "serviceUnconfirmed": "WSL hizmeti dağıtımın çalışıp çalışmadığını doğrulamadı.",
@@ -773,11 +773,11 @@
         "restartingAdministrator": "Yeniden başlatılıyor…",
         "administratorSearchDescription": "Mio'nın Windows izinlerini görüntüleyin veya yönetici onayıyla yeniden başlatın.",
         "10aafff216": "Oturumları Yönet'i aç",
-        "confirmOrcaAdministratorRestart": "Mio yönetici olarak yeniden başlatılsın mı?",
+        "confirmMioAdministratorRestart": "Mio yönetici olarak yeniden başlatılsın mı?",
         "administratorRestartSummary": "Yerel terminaller ve ajanlar kapanır. Windows onayınızı ister.",
-        "orcaCouldNotRestart": "Mio yeniden başlatılamadı.",
+        "mioCouldNotRestart": "Mio yeniden başlatılamadı.",
         "manualAdministratorSteps": "Elle yapılacak adımlar",
-        "restartOrca": "Yeniden başlat"
+        "restartMio": "Yeniden başlat"
       },
       "limit": {
         "label": "Aynı anda çalışabilecek terminal sayısı",
@@ -967,15 +967,15 @@
         "remoteUnsupported": "Uzak sunucudaki tarayıcı kimliğini Mio CLI ile yönetin.",
         "loading": "Yükleniyor…",
         "resetRequired": "Değiştirilmeden önce kimlik verileri açıkça sıfırlanmalıdır.",
-        "resetRequiredCommand": "Komut satırından sıfırlayın: orca browser identity set --mode <mode> --reset",
+        "resetRequiredCommand": "Komut satırından sıfırlayın: mio browser identity set --mode <mode> --reset",
         "optionClean": "Temizlenmiş",
-        "optionCleanTooltip": "İçe aktarılan Chrome oturumlarıyla eşleşmesi için Orca ve Electron token'larını kaldırır.",
+        "optionCleanTooltip": "İçe aktarılan Chrome oturumlarıyla eşleşmesi için Mio ve Electron token'larını kaldırır.",
         "optionNative": "Yerel",
         "optionNativeTooltip": "Temizlenmiş kimliği reddeden siteler için Electron'un yerleşik kimliğini korur.",
         "restartRequired": "Yeniden başlatma gerekli",
         "unavailable": "Tarayıcı kimliği kullanılamıyor.",
         "descriptionPageKinds": "Bu bilgisayarın gösterdiği her sayfa için user-agent seçin; SSH sayfaları ve Bu cihaz olarak ayarlanmış uzak sayfalar da dahil. Değişiklikler yeniden başlatmadan sonra etkin olur.",
-        "serverPagesNote": "Sunucu (akış) sayfaları o sunucunun kimliğini kullanır; orada orca browser identity set ile değiştirin."
+        "serverPagesNote": "Sunucu (akış) sayfaları o sunucunun kimliğini kullanır; orada mio browser identity set ile değiştirin."
       },
       "sitePermissions": {
         "allow": "İzin ver",
@@ -1859,7 +1859,7 @@
       "title": "Proje Ayarları > {{name}}",
       "example": "Örnek: Her repoda bir worktree oluştur (yalnızca bu bilgisayarda)",
       "useExample": "Bu örneği kullan",
-      "description": "Bir çalışma alanı oluşturulduğunda bu klasörde çalışan betikler. Tüm çalışma alanları aynı klasörü kullanır. Yerel betikler bu bilgisayarda saklanır; `orca.yaml` içindeki betikler ekibinizle paylaşılır.",
+      "description": "Bir çalışma alanı oluşturulduğunda bu klasörde çalışan betikler. Tüm çalışma alanları aynı klasörü kullanır. Yerel betikler bu bilgisayarda saklanır; `mio.yaml` içindeki betikler ekibinizle paylaşılır.",
       "invalidSetup": "Dosya mevcut, ancak Mio geçerli bir kurulum betiği bulamadı.",
       "supportedKeys": "Yalnızca desteklenen anahtarları tanımlayın: `scripts` ve `setup`.",
       "supportedArchiveKeys": "Yalnızca desteklenen anahtarları tanımlayın: `scripts`, `setup` ve `archive`.",
@@ -1868,7 +1868,7 @@
     "uninstall": {
       "groupTitle": "Kaldır",
       "title": "Mio’yı kaldır",
-      "searchDescription": "Ajan kancalarını, orca komutunu, orca serve sunucusunu ve SSH cihazlarındaki kancaları kaldırır.",
+      "searchDescription": "Ajan kancalarını, mio komutunu, mio serve sunucusunu ve SSH cihazlarındaki kancaları kaldırır.",
       "keywords": {
         "uninstall": "kaldırma",
         "remove": "kaldır",
@@ -1899,7 +1899,7 @@
       "rows": {
         "hooksIn": "{{targets}} üzerindeki kancalar",
         "cliCommand": "PATH üzerindeki <cmd>{{name}}</cmd> CLI",
-        "service": "<cmd>orca serve</cmd> sunucusu",
+        "service": "<cmd>mio serve</cmd> sunucusu",
         "hookScripts": "Kanca betikleri",
         "terminalDaemon": "Terminal arka plan işlemi"
       },
@@ -1923,7 +1923,7 @@
       "summary": {
         "hooksIn": "{{targets}} üzerindeki kancalar",
         "cliCommand": "<cmd>{{name}}</cmd> CLI",
-        "service": "<cmd>orca serve</cmd> sunucusu",
+        "service": "<cmd>mio serve</cmd> sunucusu",
         "terminalDaemon": "terminal arka plan işlemi",
         "hookScripts": "kanca betikleri",
         "nothing": "Uygulama dışında kaldırılacak bir şey yok.",
@@ -1971,7 +1971,7 @@
       "signInFailedDetail": "Tarayıcınız konsolu yine de açtı. Devam etmek için orada oturum açın."
     },
     "mobile": {
-      "teamDisabledRelay": "Orca Relay ekibiniz tarafından kapatıldı. LAN kullanın."
+      "teamDisabledRelay": "Mio Relay ekibiniz tarafından kapatıldı. LAN kullanın."
     },
     "computerUse": {
       "teamDisabled": "Computer Use ekibiniz tarafından kapatıldı."
@@ -2201,7 +2201,7 @@
   "menu": {
     "checkForUpdates": "Güncellemeleri Kontrol Et...",
     "settings": "Ayarlar",
-    "exploreOrca": "Mio'yı Keşfet",
+    "exploreMio": "Mio'yı Keşfet",
     "gettingStarted": "Mio ile Başlarken",
     "reportCrash": "Çökme Bildir...",
     "file": "Dosya",
@@ -2229,7 +2229,7 @@
     "selectAll": "Tümünü Seç"
   },
   "tray": {
-    "openOrca": "Mio'yı Aç",
+    "openMio": "Mio'yı Aç",
     "quit": "Çıkış",
     "minimizeNotice": {
       "body": "Mio sistem tepsisinde çalışmaya devam ediyor"
@@ -2340,7 +2340,7 @@
         "b411ec0069": "Bağlan",
         "2cf9e5a294": "Kayıtlı sunucuyu temizle",
         "4a4c017be1": "Uç nokta:",
-        "27393856e4": "orca://pair?code=...",
+        "27393856e4": "mio://pair?code=...",
         "7a566540de": "Eşleştirme URL'si veya kodu",
         "cb4d287238": "Sunucu adı",
         "3affe7de3a": "Bu tarayıcının ulaşabildiği bir Mio sunucusundan eşleştirme URL'si yapıştırın.",
@@ -2384,7 +2384,7 @@
         "sessionNoEd25519": "Bu tarayıcı güvenli oturum açma anahtarları (Ed25519) oluşturamadığından bu eşleştirme yalnızca bu sekme açıkken geçerlidir. Eşleştirmenin hatırlanması için güncel bir tarayıcı kullanın."
       },
       "runtimeAuth": {
-        "insecureOrigin": "Mio bu sayfadan eşleştirmeyi reddetti: sayfa başka bir makinede şifrelenmemiş http kullanıyor, dolayısıyla ağ yolu üzerindeki herhangi biri sayfayı değiştirebilir ve eşleştirme kodunu ele geçirebilir. Web istemcisini https üzerinden, bu bilgisayarda localhost üzerinden veya bir SSH tüneli aracılığıyla açın. Yine de izin vermek için sunucu yöneticisi Mio'yı ORCA_ALLOW_INSECURE_WEB_PAIRING=1 ile yeniden başlatabilir.",
+        "insecureOrigin": "Mio bu sayfadan eşleştirmeyi reddetti: sayfa başka bir makinede şifrelenmemiş http kullanıyor, dolayısıyla ağ yolu üzerindeki herhangi biri sayfayı değiştirebilir ve eşleştirme kodunu ele geçirebilir. Web istemcisini https üzerinden, bu bilgisayarda localhost üzerinden veya bir SSH tüneli aracılığıyla açın. Yine de izin vermek için sunucu yöneticisi Mio'yı MIO_ALLOW_INSECURE_WEB_PAIRING=1 ile yeniden başlatabilir.",
         "deviceDowngraded": "Bu Mio sunucusu artık bu tarayıcının oturum açma anahtarını desteklemiyor (sunucunun sürümü düşürülmüş olabilir). Sunucuyu güncelleyin veya bu tarayıcıyı tekrar eşleştirin.",
         "unauthorized": "Yetkisiz erişim. Bu web istemcisini tekrar eşleştirin.",
         "unauthorizedLinkUsedOrExpired": "Yetkisiz erişim. Bu eşleştirme bağlantısının süresi dolmuş veya bağlantı zaten kullanılmış olabilir. Mio'da yeni bir eşleştirme bağlantısı oluşturup açın."
@@ -2537,13 +2537,13 @@
         "jira": {
           "856083302c": "Jira bağlantısının yerini daha yeni bir istek aldı."
         },
-        "orca": {
+        "mio": {
           "profiles": {
             "612f7f6861": "Profil oluşturulamadı",
             "319d7cf39b": "Bulut profili oluşturuldu",
             "d6e764e7db": "Bu profili yeniden bağla",
             "f0c9e11a6d": "Bulut profili oluşturulamadı",
-            "8b8fa73174": "Orca Cloud oturum açma yapılandırılmamış",
+            "8b8fa73174": "Mio Cloud oturum açma yapılandırılmamış",
             "33290e88ed": "Profil bağlanamadı",
             "9fcb07a796": "Profil bağlandı",
             "2f6c78a039": "Profil kimlik doğrulaması yenilenemedi",
@@ -3132,7 +3132,7 @@
         }
       },
       "claudeAgentRowView": {
-        "subagentNavigationSetup": "Ayarlar → Ajanlar bölümünde Claude alt ajanları arasında gezinmeyi etkinleştirin, ardından Mio'da Claude 2.1.300+ sürümünü başlatın. keybindings.json dosyasında Ctrl+Alt+G, H veya V tuşlarının hâlâ command:orca-agent-view komutuna atandığını kontrol edin.",
+        "subagentNavigationSetup": "Ayarlar → Ajanlar bölümünde Claude alt ajanları arasında gezinmeyi etkinleştirin, ardından Mio'da Claude 2.1.300+ sürümünü başlatın. keybindings.json dosyasında Ctrl+Alt+G, H veya V tuşlarının hâlâ command:mio-agent-view komutuna atandığını kontrol edin.",
         "permissionPrompt": "Ajanlar arasında geçiş yapmadan önce Claude'un izin istemini yanıtlayın.",
         "openParentConversation": "Üst konuşmayı aç",
         "parentViewFailed": "Claude, üst konuşmayı açamadı. Claude bölmesinde yeniden deneyin.",
@@ -3154,8 +3154,8 @@
           "differentLauncher": "{{path}} farklı bir başlatıcıyı gösteriyor.",
           "launcherMissing": "Bu Mio derlemesinde paketlenmiş CLI başlatıcısı eksik.",
           "noWslDistro": "Kullanılabilir WSL dağıtımı yok.",
-          "notOrcaLauncherScript": "{{path}} mevcut ancak bir Mio başlatıcı betiği değil.",
-          "notOrcaSymlink": "{{path}} mevcut ancak bir Mio sembolik bağlantısı değil.",
+          "notMioLauncherScript": "{{path}} mevcut ancak bir Mio başlatıcı betiği değil.",
+          "notMioSymlink": "{{path}} mevcut ancak bir Mio sembolik bağlantısı değil.",
           "olderLauncher": "{{path}} eski bir Mio başlatıcısı içeriyor.",
           "platformUnsupported": "CLI kaydı bu platformda uygulanmamış.",
           "readlinkPermissionDenied": "Mio’nın {{path}} öğesini denetleme izni yok. Yolun ve üst dizininin izinlerini kontrol edip yeniden deneyin.",
@@ -3942,12 +3942,12 @@
         "dccd26d4e4": "Proje seçin",
         "d6b0a96f32": "Proje ekle",
         "969a8bff66": "Proje",
-        "23bb365554": "orca.yaml",
+        "23bb365554": "mio.yaml",
         "a239038146": "SSH bağlantı hatası",
         "9a70e4859e": "Bu çalışma alanını oluşturmadan önce kurulum çalıştırılıp çalıştırılmayacağını seçin.",
         "803b7fe72f": "Kurulum yapılandırması kontrol ediliyor...",
         "92e34f0311": "yerel ayarlar",
-        "326a578923": "orca.yaml + yerel",
+        "326a578923": "mio.yaml + yerel",
         "ac3748dcda": "Şuradan Oluştur",
         "f660aa1454": "Bağlanıyor",
         "runOn": "Şurada çalıştır",
@@ -3982,8 +3982,8 @@
         "addHost": "Sunucu ekle",
         "addSshHost": "SSH sunucusu ekle",
         "addSshHostHint": "SSH ile bağlan",
-        "addRemoteOrcaServer": "Uzak Mio Sunucusu Ekle",
-        "addRemoteOrcaServerHint": "Başka bilgisayardaki Mio",
+        "addRemoteMioServer": "Uzak Mio Sunucusu Ekle",
+        "addRemoteMioServerHint": "Başka bilgisayardaki Mio",
         "hostConnectionFailed": "Bağlantı başarısız oldu",
         "connect": "Bağlan",
         "reconnect": "Yeniden bağlan",
@@ -5367,7 +5367,7 @@
             "switchTerminal": "Terminali değiştir",
             "openTaskTerminal": "Görev terminalini aç",
             "systemBrowser": "Sistem Tarayıcısı",
-            "orcaBrowser": "Mio Tarayıcı",
+            "mioBrowser": "Mio Tarayıcı",
             "terminalLinkSettings": "Terminal bağlantı ayarları",
             "copyLink": "Bağlantıyı kopyala",
             "copied": "Kopyalandı",
@@ -6641,7 +6641,7 @@
         "share": {
           "card": {
             "utils": {
-              "19f4b4dc75": "github.com/stablyai/orca",
+              "19f4b4dc75": "github.com/arookieofc/mio",
               "d864fc5f98": "çıktı",
               "5d66fdd7c2": "girdi",
               "7080aeaebb": "Akıl yürütme",
@@ -6839,7 +6839,7 @@
           "updateAction_one": "{{count}} beceriyi güncelle"
         },
         "SkillUpdateRow": {
-          "replaceWithOrca": "Mio'nın kopyasıyla değiştir (yedek saklanır)"
+          "replaceWithMio": "Mio'nın kopyasıyla değiştir (yedek saklanır)"
         },
         "SkillFreshnessStatusPill": {
           "updateAvailable": "Güncelleme mevcut",
@@ -6854,7 +6854,7 @@
         },
         "SkillShareDialog": {
           "reconnect": "Paylaşmadan önce Mio hesabınıza yeniden bağlanın.",
-          "unconfigured": "Paylaşmadan önce bir Orca Cloud hesabı bağlayın.",
+          "unconfigured": "Paylaşmadan önce bir Mio Cloud hesabı bağlayın.",
           "prepareFailed": "Bu beceri paylaşıma hazırlanamadı.",
           "publishCancelled": "Yükleme iptal edildi. Hazırlanan kopya yeniden denemek için hala kullanılabilir.",
           "publishFailed": "Bu beceri yayımlanamadı. Hazırlanan kopya yeniden denemek için hala kullanılabilir.",
@@ -6935,7 +6935,7 @@
           "0142581727": "Yükleniyor…",
           "bf02d6ed9e": "Bu sürümde ne değişti?",
           "f0c0411549": "Sürüm notları",
-          "c15d90c10b": "Bağlı bir Orca Cloud hesabı gerekiyor.",
+          "c15d90c10b": "Bağlı bir Mio Cloud hesabı gerekiyor.",
           "b3b1d4b911": "SHA-256",
           "2dca0b720b": "Yeni beceri sürümü yayımla",
           "bundleReady": "Beceri paketi bağlantısı hazır",
@@ -7219,7 +7219,7 @@
           "installAvailable": "Yüklenebilir",
           "otherBuild": "Mio'nın başka bir sürümü tarafından yüklendi",
           "otherBuildKept": "Korundu: Mio'nın başka bir sürümü tarafından yazıldı",
-          "differsFromOrca": "Bu kopya Mio'nın kopyasından farklı",
+          "differsFromMio": "Bu kopya Mio'nın kopyasından farklı",
           "replaceMovesFolder": "Değiştirme işlemi, ek dosyalar dahil tüm klasörü {{folder}} konumuna taşır.",
           "replaceMovesFolderOnHost": "Değiştirme işlemi, ek dosyalar dahil tüm klasörü {{host}} üzerindeki {{folder}} konumuna taşır.",
           "replaceMovesLink": "Değiştirme işlemi bu bağlantıyı {{folder}} konumuna taşır.",
@@ -7455,7 +7455,7 @@
           "removeWithChildrenMixed_other": "Mio'dan <target/> ve <descendants>{{count}} alt çalışma alanı</descendants> kaldır. Git worktree'leri git'ten ve diskten de kaldırılacak; klasör çalışma alanlarında yalnızca Mio kaydı kaldırılacak.",
           "removeWithChildrenGit_one": "git'ten <target/> ve <descendants>{{count}} alt çalışma alanı</descendants> kaldır ve ilgili çalışma alanı klasörlerini sil.",
           "removeWithChildrenGit_other": "git'ten <target/> ve <descendants>{{count}} alt çalışma alanı</descendants> kaldır ve ilgili çalışma alanı klasörlerini sil.",
-          "removeSingleFolderFromOrca": "Mio'dan kaldırır. Diskteki klasör korunur.",
+          "removeSingleFolderFromMio": "Mio'dan kaldırır. Diskteki klasör korunur.",
           "deleteSingleWorktreeAndBranch": "Worktree'yi ve yerel değişiklikleri siler. Branch birleştirilmişse onu da siler."
         },
         "DeleteWorktreeDirtyChangeHint": {
@@ -7499,7 +7499,7 @@
           "8851b77327": "Bu yol yerel olarak kontrol edildi.",
           "sshConnectionUnavailable": "\"{{connection}}\" SSH bağlantısı bulunamadı veya bağlı değil"
         },
-        "OrcaYamlTrustDialog": {
+        "MioYamlTrustDialog": {
           "f3e2b868fb": "Hook'ları çalıştır",
           "43b7bec4cd": "Çalıştırma",
           "setupChangedTitle": "{{repo}} için kurulum betiği değişti — yeni sürüm çalıştırılsın mı?",
@@ -7510,14 +7510,14 @@
           "archiveRunTitle": "{{repo}} kaynaklı arşiv betiği çalıştırılsın mı?",
           "issueCommandRunTitle": "{{repo}} kaynaklı sorun komutu çalıştırılsın mı?",
           "vmRecipeRunTitle": "{{repo}} kaynaklı VM tarifi çalıştırılsın mı?",
-          "setupChangedBody": "<code>orca.yaml</code> son onayınızdan bu yana değişti. Bu çalışma alanı oluşturulurken çalıştırılmadan önce yeniden inceleyin.",
-          "archiveChangedBody": "<code>orca.yaml</code> son onayınızdan bu yana değişti. Bu çalışma alanı kaldırılırken çalıştırılmadan önce yeniden inceleyin.",
-          "issueCommandChangedBody": "<code>orca.yaml</code> son onayınızdan bu yana değişti. Bu çalışma alanı bağlantılı bir sorunla başlatılırken çalıştırılmadan önce yeniden inceleyin.",
-          "vmRecipeChangedBody": "<code>orca.yaml</code> son onayınızdan bu yana değişti. VM sağlanmasından önce çalıştırılacağı için çalıştırılmadan önce yeniden inceleyin.",
-          "setupRunBody": "Bu repository'nin <code>orca.yaml</code> dosyası, bu çalışma alanı oluşturulurken makinenizde çalışır. Yalnızca bu repository'ye (<repo/>) güveniyorsanız çalıştırın.",
-          "archiveRunBody": "Bu repository'nin <code>orca.yaml</code> dosyası, bu çalışma alanı kaldırılırken makinenizde çalışır. Yalnızca bu repository'ye (<repo/>) güveniyorsanız çalıştırın.",
-          "issueCommandRunBody": "Bu repository'nin <code>orca.yaml</code> dosyası, bu çalışma alanı bağlantılı bir sorunla başlatılırken makinenizde çalışır. Yalnızca bu repository'ye (<repo/>) güveniyorsanız çalıştırın.",
-          "vmRecipeRunBody": "Bu repository'nin <code>orca.yaml</code> dosyası, VM sağlanmadan önce makinenizde çalışır. Yalnızca bu repository'ye (<repo/>) güveniyorsanız çalıştırın.",
+          "setupChangedBody": "<code>mio.yaml</code> son onayınızdan bu yana değişti. Bu çalışma alanı oluşturulurken çalıştırılmadan önce yeniden inceleyin.",
+          "archiveChangedBody": "<code>mio.yaml</code> son onayınızdan bu yana değişti. Bu çalışma alanı kaldırılırken çalıştırılmadan önce yeniden inceleyin.",
+          "issueCommandChangedBody": "<code>mio.yaml</code> son onayınızdan bu yana değişti. Bu çalışma alanı bağlantılı bir sorunla başlatılırken çalıştırılmadan önce yeniden inceleyin.",
+          "vmRecipeChangedBody": "<code>mio.yaml</code> son onayınızdan bu yana değişti. VM sağlanmasından önce çalıştırılacağı için çalıştırılmadan önce yeniden inceleyin.",
+          "setupRunBody": "Bu repository'nin <code>mio.yaml</code> dosyası, bu çalışma alanı oluşturulurken makinenizde çalışır. Yalnızca bu repository'ye (<repo/>) güveniyorsanız çalıştırın.",
+          "archiveRunBody": "Bu repository'nin <code>mio.yaml</code> dosyası, bu çalışma alanı kaldırılırken makinenizde çalışır. Yalnızca bu repository'ye (<repo/>) güveniyorsanız çalıştırın.",
+          "issueCommandRunBody": "Bu repository'nin <code>mio.yaml</code> dosyası, bu çalışma alanı bağlantılı bir sorunla başlatılırken makinenizde çalışır. Yalnızca bu repository'ye (<repo/>) güveniyorsanız çalıştırın.",
+          "vmRecipeRunBody": "Bu repository'nin <code>mio.yaml</code> dosyası, VM sağlanmadan önce makinenizde çalışır. Yalnızca bu repository'ye (<repo/>) güveniyorsanız çalıştırın.",
           "newSetupScript": "Yeni kurulum betiği",
           "setupScript": "Kurulum betiği",
           "newArchiveScript": "Yeni arşiv betiği",
@@ -7610,7 +7610,7 @@
           "fdbc6cb064": "Algılanan kurulum betiği",
           "822ff300ad": "Kapat",
           "5bfd5c8779": "Kurulum betiklerini kapat",
-          "ignoresSharedSetup": "Bu repo, paylaşılan <yaml>orca.yaml</yaml> kurulum betiklerini yok sayıyor. Yerel bir komut ekleyin veya Ayarlar bölümünde kaynağı değiştirin.",
+          "ignoresSharedSetup": "Bu repo, paylaşılan <yaml>mio.yaml</yaml> kurulum betiklerini yok sayıyor. Yerel bir komut ekleyin veya Ayarlar bölümünde kaynağı değiştirin.",
           "reviewSetupScript": "Kurulum betiğini incele",
           "7275f674cc": "Algılanan kurulum",
           "detectedFromSource": "<file>{{source}}</file> kaynağından algılandı",
@@ -7876,7 +7876,7 @@
           "c7fa72ead0": "Notları düzenle",
           "93cbea12c2": "Notlar",
           "dbe2d18972": "Daha fazla {{value0}} işlemi",
-          "openInOrcaBrowser": "Mio tarayıcısında aç",
+          "openInMioBrowser": "Mio tarayıcısında aç",
           "2c67730e07": "Mio'da aç",
           "807b13b9ec": "Sorunu düzenle",
           "moreIssueActions": "Daha fazla sorun işlemi",
@@ -7897,8 +7897,8 @@
           "automationRunMissing": "Çalıştırma geçmişi artık kullanılamıyor.",
           "automationAvailabilityUnavailable": "Otomasyon kullanılabilirliği kontrol edilemedi.",
           "cliHeader": "Mio CLI",
-          "cliCreatedFromAgent": "`orca worktree create` ile bir ajan tarafından oluşturuldu",
-          "cliCreatedFromShell": "`orca worktree create` ile oluşturuldu",
+          "cliCreatedFromAgent": "`mio worktree create` ile bir ajan tarafından oluşturuldu",
+          "cliCreatedFromShell": "`mio worktree create` ile oluşturuldu",
           "cliStartupAgent": "{{value0}} ile başlatıldı",
           "cliCreated": "Mio CLI tarafından oluşturuldu",
           "linkedJira": "Bağlı Jira {{value0}}"
@@ -8444,10 +8444,10 @@
           "port": "Port",
           "identityFile": "Kimlik dosyası",
           "identityFilePlaceholder": "~/.ssh/id_ed25519 (isteğe bağlı)",
-          "nameInOrca": "Mio'daki adı",
+          "nameInMio": "Mio'daki adı",
           "serverNamePlaceholder": "Geliştirme sunucusu",
           "accessLink": "Erişim bağlantısı",
-          "pairingCodePlaceholder": "orca://pair?code=...",
+          "pairingCodePlaceholder": "mio://pair?code=...",
           "sshImportAlreadySynced": "~/.ssh/config zaten senkronize.",
           "sshImportFailed": "SSH yapılandırması içe aktarılamadı.",
           "sshAlreadyExists": "Bu SSH sunucusu zaten Mio'da.",
@@ -8470,7 +8470,7 @@
           "sshConfigPickerEmptyHint": "Oraya bir Host girişi ekleyin veya geri dönüp ayrıntıları manuel olarak girin.",
           "sshConfigPickerNoMatchHint": "Başka bir filtre deneyin veya geri dönüp manuel olarak girin.",
           "sshConfigPickerMoreResults": "İlk {{value0}} eşleşme gösteriliyor. Daha fazlasını bulmak için filtrenizi daraltın.",
-          "sshConfigPickerInOrca": "Mio'da",
+          "sshConfigPickerInMio": "Mio'da",
           "sshConfigPickerPreviouslyRemoved": "Mio'dan kaldırıldı",
           "sshConfigPickerBack": "Geri",
           "fillFromSshConfig": "~/.ssh/config'den doldur…",
@@ -8684,7 +8684,7 @@
           "showError": "Bulunan worktree'ler gösterilemedi. Tekrar deneyin."
         },
         "repoHeaderProjectActions": {
-          "hideNonOrcaWorktrees": "Mio dışında oluşturulan worktree'leri gizle",
+          "hideNonMioWorktrees": "Mio dışında oluşturulan worktree'leri gizle",
           "showHiddenWorktrees": "Gizli worktree'leri göster"
         },
         "useWorktreeCardLinkedDetails": {
@@ -9041,7 +9041,7 @@
           "retrySetup": "Yeniden dene",
           "installing": "Yükleniyor…",
           "hostUnavailable": "Mio bu çalışma alanının makinesine henüz beceri yükleyemiyor.",
-          "replaceWithOrcaCopy": "Mio sürümüyle değiştir",
+          "replaceWithMioCopy": "Mio sürümüyle değiştir",
           "copyCommandAria": "Komutu kopyala",
           "ed197f59a2": "Komutu kopyala",
           "failedToCopyCommand": "Komut kopyalanamadı.",
@@ -9854,10 +9854,9 @@
           "5f539ff331": "Eşleştirilmiş Cihazlar"
         },
         "MobileSettingsPane": {
-          "b5a2ed83ff": "App Store",
-          "installIntro": "Orijinal Orca Mobile uygulamasını şuradan yükleyin:",
+          "b5a2ed83ff": "Mio sürümleri",
+          "installIntro": "Mio Mobile uygulamasını şuradan yükleyin:",
           "installOutro": " üzerinden yükleyin, ardından aşağıdan eşleştirin.",
-          "androidApkLabel": "Android APK",
           "e7a3ae8c4e": "Mobil",
           "174f4a3c6d": "Terminalleri ve ajanları telefonunuzdan kontrol edin.",
           "682293cadf": "Sol kenar çubuğunun üst kısmında Mio Mobile düğmesini gösterin.",
@@ -9898,7 +9897,7 @@
           "05f5c5ab50": "Ajan yanıt bekliyor"
         },
         "OpenAiTranscriptionKeyDialog": {
-          "d246b2bdb3": "Yerel çalışma zamanı anahtarları, mevcut olduğunda Electron şifreli depolama kullanılarak ~/.orca içinde saklanır.",
+          "d246b2bdb3": "Yerel çalışma zamanı anahtarları, mevcut olduğunda Electron şifreli depolama kullanılarak ~/.mio içinde saklanır.",
           "c3380e4ca5": "sk-...",
           "2f797018f0": "API anahtarı yapılandırıldı",
           "07ed3e512e": "Ses, yalnızca bir OpenAI konuşma modeli seçildiğinde OpenAI'ye gönderilir.",
@@ -10041,10 +10040,10 @@
         },
         "RepositoryHooksSection": {
           "af49e2a19e": "Dosya mevcut, ancak Mio geçerli `scripts` veya `issueCommand` tanımları bulamadı.",
-          "39da2ae12f": "orca.yaml",
-          "bbbd6e0bc4": "Komut kaynağı ve orca.yaml",
+          "39da2ae12f": "mio.yaml",
+          "bbbd6e0bc4": "Komut kaynağı ve mio.yaml",
           "c9bc1bfd8f": "Gelişmiş",
-          "610d90fdbd": "Komut kaynağı ve orca.yaml ayrıntıları.",
+          "610d90fdbd": "Komut kaynağı ve mio.yaml ayrıntıları.",
           "4084720f47": "{{artifact_url}} bağlantısını tamamlayın",
           "2cc27dc12b": "Bağlantılı sorun komutunu kullanıcıya özel olarak değiştirmek için isteğe bağlı ayar.",
           "b91a0f297d": "Bir worktree arşivlenmeden önce çalışan yerel ve paylaşılan betikler.",
@@ -10052,7 +10051,7 @@
           "793dcee97d": "Ne zaman çalıştırılacağı",
           "63e1783173": "Bir kurulum betiği mevcut olduğunda varsayılan davranışı seçin.",
           "30d555acd2": "Yeni bir worktree oluşturulduktan sonra çalışan yerel ve paylaşılan betikler.",
-          "8567127a40": "Worktree'ler oluşturulduğunda veya arşivlendiğinde çalışan betikler. Yerel betikler bu makinede saklanır; `orca.yaml` betikleri ekibinizle paylaşılır.",
+          "8567127a40": "Worktree'ler oluşturulduğunda veya arşivlendiğinde çalışan betikler. Yerel betikler bu makinede saklanır; `mio.yaml` betikleri ekibinizle paylaşılır.",
           "5d940bde5c": "Yerel betik ekle",
           "8c2893fae0": "Tek bir kabuk betiği olarak çalışır. Bu makinede saklanır.",
           "40a446ae16": "- yalnızca sizin için, bu makinede",
@@ -10064,7 +10063,7 @@
           "5426ecbdcb": "Yerel betikler çalıştırılmayacak",
           "95a0411b3e": "şablon",
           "175daba180": "Örnek",
-          "623e0c9f31": "`orca.yaml` ayrıştırılamadı",
+          "623e0c9f31": "`mio.yaml` ayrıştırılamadı",
           "07ba35bc68": "`scripts:` altındaki girintiyi kontrol edin. Hook anahtarları iki boşluk, komut satırları ise dört boşluk kullanmalıdır.",
           "787ca433ef": "Yalnızca desteklenen anahtarları tanımlayın: `scripts`, `setup`, `archive` ve `issueCommand`.",
           "ecc73d9125": "Dosyanızı aşağıdaki çalışan şablonla karşılaştırın ve gerekirse aynı yapıyı kopyalayın.",
@@ -10075,15 +10074,15 @@
           "0fa21e19ec": "Genellikle branch adına dayanan çalışma alanı adı.",
           "54c73d88d0": "Oluşturulan worktree'nin yolu. Kurulum komutları bu dizinden çalıştırılır.",
           "30952c4aa4": "Ana repo checkout'unun yolu. .env gibi paylaşılan dosyaları bir worktree'ye kopyalamak için kullanışlıdır.",
-          "9b821fa19d": "# e.g. echo \"Cleaning up $ORCA_WORKSPACE_NAME\"",
+          "9b821fa19d": "# e.g. echo \"Cleaning up $MIO_WORKSPACE_NAME\"",
           "6f90ebe3fd": "Bir worktree arşivlenmeden veya kaldırılmadan önce çalışır.",
-          "a3fc966677": "# e.g. pnpm install cp \"$ORCA_ROOT_PATH/.env\" \"$ORCA_WORKTREE_PATH/.env\"",
+          "a3fc966677": "# e.g. pnpm install cp \"$MIO_ROOT_PATH/.env\" \"$MIO_WORKTREE_PATH/.env\"",
           "f0710e1c83": "Yeni bir worktree oluşturulduktan sonra çalışır; bağımlılıkları yükler, env dosyalarını kopyalar, migration'ları çalıştırır.",
-          "8561b0665f": "önce orca.yaml, ardından yerel komutlarınız.",
-          "0e8b2a520d": "orca.yaml yok sayılır; yalnızca yerel komutlarınız çalıştırılır.",
+          "8561b0665f": "önce mio.yaml, ardından yerel komutlarınız.",
+          "0e8b2a520d": "mio.yaml yok sayılır; yalnızca yerel komutlarınız çalıştırılır.",
           "83dc78202a": "Yalnızca yerel",
           "29397e8bbc": "Yalnızca repoda commit'lenmiş komutlar çalıştırılır; yerel komutlar yok sayılır.",
-          "d88b6ff88f": "Yalnızca orca.yaml",
+          "d88b6ff88f": "Yalnızca mio.yaml",
           "99e3264a49": "Kurulum yalnızca çalıştırmayı seçtiğinizde başlatılır.",
           "15debc1fd9": "Varsayılan olarak atla",
           "022ba10cf2": "Kurulum otomatik olarak çalıştırılır.",
@@ -10095,17 +10094,17 @@
           "d2b3016c20": "paylaşılan",
           "4611b78617": "komut kaynağı",
           "c5a55a2d2e": "gelişmiş",
-          "0ce113fd7b": "Yerel betikler kaydedildi, ancak Betik Kaynağı yalnızca orca.yaml olarak ayarlandı.",
-          "7f78e5eea6": "Yerel betikler kaydedildi. Mio, hangi betik kaynağının kullanılacağını önerebilmek için hâlâ orca.yaml'ı kontrol ediyor.",
+          "0ce113fd7b": "Yerel betikler kaydedildi, ancak Betik Kaynağı yalnızca mio.yaml olarak ayarlandı.",
+          "7f78e5eea6": "Yerel betikler kaydedildi. Mio, hangi betik kaynağının kullanılacağını önerebilmek için hâlâ mio.yaml'ı kontrol ediyor.",
           "2b6356e744": "Kaydedildi",
           "81057d5f71": "Kaydediliyor...",
           "da37d6f10e": "Kopyala",
           "3149964b66": "Kopyalandı",
           "waitForSetupBeforeAgent": "Ajanı başlatmadan önce kurulumun tamamlanmasını bekle",
           "issueCommandDescription": "İsteğe bağlı geçersiz kılma. Bağlı sorunun veya PR'ın URL'si için <artifactUrl>{{artifact_url}}</artifactUrl> kullanın.",
-          "issueCommandSharedDefault": "<yaml>orca.yaml</yaml> dosyasındaki repo varsayılanını kullanmak için boş bırakın.",
-          "issueCommandOptionalDefault": "Varsa <yaml>orca.yaml</yaml> dosyasındaki repo varsayılanını kullanmak için boş bırakın.",
-          "commandSourceDescription": "Hem <yaml>orca.yaml</yaml> hem de yerel komutlar varsa hangilerinin çalışacağını seçin.",
+          "issueCommandSharedDefault": "<yaml>mio.yaml</yaml> dosyasındaki repo varsayılanını kullanmak için boş bırakın.",
+          "issueCommandOptionalDefault": "Varsa <yaml>mio.yaml</yaml> dosyasındaki repo varsayılanını kullanmak için boş bırakın.",
+          "commandSourceDescription": "Hem <yaml>mio.yaml</yaml> hem de yerel komutlar varsa hangilerinin çalışacağını seçin.",
           "issueCommandWslStopped": "WSL dağıtımı {{distro}} durduruldu. Bu komutu görmek veya düzenlemek için içinde bir terminal açın.",
           "bfdb1266ce": "Arşiv Betiği",
           "1c17e751c4": "Kurulumun Ne Zaman Çalıştırılacağı",
@@ -10113,8 +10112,8 @@
           "88c6d1e54a": "Komut Kaynağı",
           "01bdba296f": "Worktree Hook'ları",
           "1ecf0b115a": "Kurulum Betiği",
-          "yamlDetected": "<yaml>orca.yaml</yaml> bulundu",
-          "yamlNotDetected": "<yaml>orca.yaml</yaml> bulunamadı",
+          "yamlDetected": "<yaml>mio.yaml</yaml> bulundu",
+          "yamlNotDetected": "<yaml>mio.yaml</yaml> bulunamadı",
           "yamlNotDetectedDescription": "Betikleri ekibinizle paylaşmak için bu dosyayı ekleyin.",
           "copyTemplate": "Şablonu kopyala"
         },
@@ -10514,7 +10513,7 @@
           "25b0004fbf": "Terminal etkin",
           "781cb74d22": "Terminal bölmelerinden çalışır.",
           "cb02e00202": "Terminal",
-          "d8c988dab4": "~/.orca/keybindings.json",
+          "d8c988dab4": "~/.mio/keybindings.json",
           "shortcutUnavailable": "Kısayol artık kullanılamıyor.",
           "9a3a3ca03d": "Klavye Kısayolları"
         },
@@ -10614,7 +10613,7 @@
           "removing": "Kaldırılıyor…",
           "testing": "Test ediliyor…",
           "select": "{{label}} öğesini seç",
-          "orcaServer": "Mio sunucusu",
+          "mioServer": "Mio sunucusu",
           "moreActions": "{{label}} için diğer işlemler",
           "testConnection": "Bağlantıyı test et",
           "edit": "Düzenle…",
@@ -10656,7 +10655,7 @@
           "reconnectOnLaunch": "Açılışta yeniden bağlan",
           "reconnectOnLaunchHelp": "Kapalıyken Mio, siz bağlanana kadar bu sunucuya ve onun üzerinden erişilen Mio sunucularına açılışta bağlanmaz.",
           "allowRemoteCliControl": "Bu sunucunun kendi çalışma alanlarındaki Mio tarayıcı sekmelerini kontrol etmesine izin ver",
-          "allowRemoteCliControlHelp": "Yeni sunucular için varsayılan olarak açıktır. Bu sunucudaki ajanlar ve orca komutları, yalnızca bu sunucunun çalışma alanlarında ve yalnızca sunucu bağlıyken bu masaüstündeki Mio tarayıcı sekmelerini açabilir, okuyabilir ve kullanabilir. Kontrol ettiği sekmeler adını gösterir. Bu sunucuda eski bir Mio sürümü tarafından başlatılan terminallerin orca orkestrasyon komutlarını çalıştırması için de bu ayarın açık olması gerekir. Dosyalarınızı, panonuzu veya çerezlerinizi okuyamaz.",
+          "allowRemoteCliControlHelp": "Yeni sunucular için varsayılan olarak açıktır. Bu sunucudaki ajanlar ve mio komutları, yalnızca bu sunucunun çalışma alanlarında ve yalnızca sunucu bağlıyken bu masaüstündeki Mio tarayıcı sekmelerini açabilir, okuyabilir ve kullanabilir. Kontrol ettiği sekmeler adını gösterir. Bu sunucuda eski bir Mio sürümü tarafından başlatılan terminallerin mio orkestrasyon komutlarını çalıştırması için de bu ayarın açık olması gerekir. Dosyalarınızı, panonuzu veya çerezlerinizi okuyamaz.",
           "editTitle": "SSH sunucusunu düzenle",
           "addTitle": "SSH sunucusu ekle",
           "editDescription": "Bu makine için bağlantı bilgilerini güncelleyin. Değişiklikler bir sonraki bağlantıda uygulanır.",
@@ -11005,7 +11004,7 @@
           "d8216eb22e": "Bu, WSL kabuk komutunu kaldırır. Mio'nın kendisi Windows'ta kurulu kalır.",
           "e49688f67f": "`{{value0}}` WSL'e kaydedilsin mi?",
           "61ac55278e": "`{{value0}}` WSL'den kaldırılsın mı?",
-          "7aa456a460": "`orca-ide` komutunu WSL içinde ~/.local/bin altına kaydedin.",
+          "7aa456a460": "`mio` komutunu WSL içinde ~/.local/bin altına kaydedin.",
           "0307677bb9": "WSL CLI kaydı kontrol ediliyor..."
         },
         "accounts": {
@@ -11187,7 +11186,7 @@
             "651f35b2c6": "değiştirici",
             "e5bc35d59e": "pencere",
             "d18b54ca90": "dock",
-            "1f2880a9d5": "orca",
+            "1f2880a9d5": "mio",
             "2cfb3420c0": "uygulama simgesi",
             "e80c2af428": "Dock ve pencere değiştiricide gösterilen uygulama simgesini seçin.",
             "839fb1e3ed": "araç kutusu",
@@ -11509,7 +11508,7 @@
               "2fb24d17db": "Ajanların girişlerinizi yeniden kullanabilmesi için Chrome, Edge veya diğer tarayıcılardan çerezleri içe aktarın.",
               "cee44fb442": "otomasyon",
               "a57c2172dc": "agent-browser",
-              "f5b8fdddf5": "orca-cli",
+              "f5b8fdddf5": "mio-cli",
               "e5a784bc54": "kur",
               "9d97446873": "ajan",
               "a2d489263e": "beceri",
@@ -12039,8 +12038,8 @@
               "b8ddd13195": "ajan emülatörü",
               "1ad6fb6230": "varsayılan cihaz",
               "ac0a985873": "emülatör becerisi",
-              "9353854ff3": "orca emülatörü",
-              "d4b7833894": "orca cli",
+              "9353854ff3": "mio emülatörü",
+              "d4b7833894": "mio cli",
               "84e5706975": "serve-sim",
               "7c5a8a2bee": "xcode",
               "bec7231663": "ipad",
@@ -12211,7 +12210,7 @@
             "94e04427f6": "env",
             "664f1a8984": "sürekli entegrasyon",
             "5854a5c752": "ci",
-            "69637f4dc4": "orca_telemetry_disabled",
+            "69637f4dc4": "mio_telemetry_disabled",
             "058550f6bc": "do_not_track",
             "83a6cd79b3": "izleme reddi",
             "f7a2d9f137": "Telemetri iletimini devre dışı bırakan ortam değişkenleri.",
@@ -12260,13 +12259,13 @@
         },
         "repository": {
           "search": {
-            "bc7e504b8e": ".orca/issue-command",
-            "603c68b68c": "orca.yaml",
+            "bc7e504b8e": ".mio/issue-command",
+            "603c68b68c": "mio.yaml",
             "9dc60d7f6d": "github",
             "ec70364df2": "workflow",
             "66b584bd6c": "issue komutu",
             "2011a6a4f2": "github issue komutu",
-            "d42d1e49c0": "orca.yaml ve isteğe bağlı yerel geçersiz kılma ile yapılandırılan, dosya tabanlı bağlantılı issue komutu.",
+            "d42d1e49c0": "mio.yaml ve isteğe bağlı yerel geçersiz kılma ile yapılandırılan, dosya tabanlı bağlantılı issue komutu.",
             "c5e8bdbcbb": "varsayılan olarak atla",
             "a69c5cbe90": "varsayılan olarak çalıştır",
             "80c490b012": "sor",
@@ -12279,10 +12278,10 @@
             "0432d2fb7c": "yerel",
             "ed269fad69": "komut kaynağı",
             "19f58d6d89": "gelişmiş",
-            "d141897c90": "Komut kaynağı ve orca.yaml ayrıntıları.",
+            "d141897c90": "Komut kaynağı ve mio.yaml ayrıntıları.",
             "cc11699c3d": "Gelişmiş",
             "bf460fded8": "yaml",
-            "9cad92fe77": "orca.yaml hook'ları",
+            "9cad92fe77": "mio.yaml hook'ları",
             "6b80f7d3c8": "yerel ayar betikleri",
             "a1a4c51d58": "arşiv komutu",
             "fbfd2386e8": "arşiv betiği",
@@ -12428,7 +12427,7 @@
             "ca6a0c2df7": "kısayol",
             "groupShortcut": "{{value0}} kısayolu",
             "4811a8264a": "önce terminal",
-            "afda131738": "önce orca",
+            "afda131738": "önce mio",
             "0ecfc47434": "conflict",
             "0f8cb15582": "ajan",
             "f1adebbe8c": "shell",
@@ -12850,7 +12849,7 @@
           "3c4d5e6f7a": "İstemci varsayılanını geçersiz kılar",
           "4d5e6f7a8b": "İstemci varsayılanını devralır",
           "5e6f7a8b9c": "Sıfırla",
-          "6f7a8b9cad": "Proje başına bir konum için göreli bir yol (ör. .orca/worktrees) veya paylaşılan tek bir klasör için mutlak bir yol kullanın."
+          "6f7a8b9cad": "Proje başına bir konum için göreli bir yol (ör. .mio/worktrees) veya paylaşılan tek bir klasör için mutlak bir yol kullanın."
         },
         "agent-awake-copy": {
           "modeTitle": "Bilgisayarı uyanık tut",
@@ -12950,9 +12949,9 @@
                   "1a9475dace": "Daha fazla bilgi",
                   "19fb419c12": "Gitea kimlik bilgileri yapılandırılmış ancak kimlik doğrulanamadı. Belirteci, API temel URL'sini ve repository izinlerini kontrol edin, ardından ortam değişkenleri değiştiyse Mio'yı yeniden başlatın.",
                   "60708f23da": "yalnızca Mio API URL'sini remote adresinden türetemediğinde.",
-                  "709057ad91": "ORCA_GITEA_API_BASE_URL",
+                  "709057ad91": "MIO_GITEA_API_BASE_URL",
                   "6da9dfa5de": "özel repository'ler için ve şunu ayarlayın",
-                  "6d5c2a3005": "ORCA_GITEA_TOKEN",
+                  "6d5c2a3005": "MIO_GITEA_TOKEN",
                   "fcbe0469fd": "Genel repository'ler git remote'larından tespit edilir. Şunu ayarlayın",
                   "0613928cb3": "Gitea durumu bu çalışma zamanında henüz kullanılamıyor.",
                   "05863d2599": "Gitea REST API üzerinden pull request'ler ve commit durumları.",
@@ -12960,11 +12959,11 @@
                   "0b5242f8a2": "{{value0}} · Pull request'ler ve commit durumları",
                   "40f678df73": "Azure DevOps kimlik bilgileri yapılandırılmış ancak kimlik doğrulanamadı. Belirteci, API temel URL'sini ve repository izinlerini kontrol edin, ardından ortam değişkenleri değiştiyse Mio'yı yeniden başlatın.",
                   "7bd345e3f6": "yalnızca Mio API temel URL'sini git remote'undan türetemediğinde.",
-                  "186a6689df": "ORCA_AZURE_DEVOPS_API_BASE_URL",
+                  "186a6689df": "MIO_AZURE_DEVOPS_API_BASE_URL",
                   "b8a10b07c1": ". Şunu ayarlayın",
-                  "fbfd237f5e": "ORCA_AZURE_DEVOPS_ACCESS_TOKEN",
+                  "fbfd237f5e": "MIO_AZURE_DEVOPS_ACCESS_TOKEN",
                   "087feb92f1": ", ya da şunu ayarlayın",
-                  "48842720d2": "ORCA_AZURE_DEVOPS_TOKEN",
+                  "48842720d2": "MIO_AZURE_DEVOPS_TOKEN",
                   "7bbc9c64f0": "Şunu ayarlayın",
                   "f3f47dc7de": "Azure DevOps durumu bu çalışma zamanında henüz kullanılamıyor.",
                   "0eb50d5593": "Azure DevOps REST API belirteçleri üzerinden pull request'ler ve build durumları.",
@@ -13082,8 +13081,8 @@
         },
         "PrivacyDiagnosticsRows": {
           "5a7cbe069a": "DO_NOT_TRACK=1 ayarlı; tanılama dosyaları oluşturma ve gönderme devre dışı.",
-          "63d03261d1": "ORCA_TELEMETRY_DISABLED=1 ayarlı; tanılama dosyaları oluşturma ve gönderme devre dışı.",
-          "d37e92a06b": "ORCA_DIAGNOSTICS_DISABLED=1 ayarlı; uygulama tanılaması kapalı.",
+          "63d03261d1": "MIO_TELEMETRY_DISABLED=1 ayarlı; tanılama dosyaları oluşturma ve gönderme devre dışı.",
+          "d37e92a06b": "MIO_DIAGNOSTICS_DISABLED=1 ayarlı; uygulama tanılaması kapalı.",
           "5ebb31e1fb": "CI'de çalışıyor; tanılama kapalı.",
           "e27c8d45bf": "Tanılama bir ortam değişkeni tarafından devre dışı bırakıldı."
         },
@@ -13177,13 +13176,13 @@
           "notificationPlayground": "Bildirim oyun alanı",
           "notificationPlaygroundDescription": "Toast düzenini, kurtarma eylemlerini ve uzun metin sarmalamasını kontrol etmek için yalnızca geliştirmede kullanılan tetikleyiciler.",
           "devOnly": "Yalnızca geliştirme",
-          "orcaCloud": "Orca Cloud",
-          "orcaCloudDescription": "Birinci taraf bulut girişinin yalnızca geliştirme için önizlemesi. Üretimde gizlidir; geliştirmede ORCA_CLOUD_API_URL ve ORCA_CLOUD_CLIENT_ID ayarlandığında kenar çubuğu hesap değiştiricisinde de görünür.",
-          "orcaCloudStatus": "Durum",
-          "orcaCloudSignOut": "Çıkış yap",
-          "orcaCloudConnect": "Profili bağla",
-          "orcaCloudRefresh": "Durumu yenile",
-          "orcaCloudNotConfigured": "Bu geliştirme sürümünde Orca Cloud girişini önizlemek için ORCA_CLOUD_API_URL ve ORCA_CLOUD_CLIENT_ID ayarlayın.",
+          "mioCloud": "Mio Cloud",
+          "mioCloudDescription": "Birinci taraf bulut girişinin yalnızca geliştirme için önizlemesi. Üretimde gizlidir; geliştirmede MIO_CLOUD_API_URL ve MIO_CLOUD_CLIENT_ID ayarlandığında kenar çubuğu hesap değiştiricisinde de görünür.",
+          "mioCloudStatus": "Durum",
+          "mioCloudSignOut": "Çıkış yap",
+          "mioCloudConnect": "Profili bağla",
+          "mioCloudRefresh": "Durumu yenile",
+          "mioCloudNotConfigured": "Bu geliştirme sürümünde Mio Cloud girişini önizlemek için MIO_CLOUD_API_URL ve MIO_CLOUD_CLIENT_ID ayarlayın.",
           "deleteAnywayClicked": "Yine de Sil'e tıklandı"
         },
         "EphemeralVmRecipeRow": {
@@ -13243,13 +13242,13 @@
           "copy": "Kopyala",
           "copied": "Kopyalandı",
           "recipes": "Tarifler",
-          "recipesHelp": "orca.yaml ve etkin eklentilerden gelen tarifler burada görünür, üzerlerinde bir çalışma alanı başlatmaya hazırdır.",
+          "recipesHelp": "mio.yaml ve etkin eklentilerden gelen tarifler burada görünür, üzerlerinde bir çalışma alanı başlatmaya hazırdır.",
           "checking": "Tarifler kontrol ediliyor...",
           "none": "Henüz tarif bulunamadı.",
           "cloudVmSkillTitle": "Cloud VM kurulum becerisi",
           "cloudVmRefresh": "Cloud VM tariflerini yenile",
           "setUpWithAgent": "Ajanla kur",
-          "setUpWithAgentHint": "Varsayılan ajanınızı {{repo}} içinde başlatır. Ajan orca.yaml dosyasını düzenler, tanılama kontrollerini başarılı olana kadar çalıştırır ve bir PR açar.",
+          "setUpWithAgentHint": "Varsayılan ajanınızı {{repo}} içinde başlatır. Ajan mio.yaml dosyasını düzenler, tanılama kontrollerini başarılı olana kadar çalıştırır ve bir PR açar.",
           "setUpWithAgentNoRepo": "Önce bir proje ekleyin."
         },
         "ephemeralVmsExperimentalSetting": {
@@ -13293,7 +13292,7 @@
                 "tickets": "biletler",
                 "issues": "issue'lar",
                 "skill": "beceri",
-                "orcaLinear": "orca-linear"
+                "mioLinear": "mio-linear"
               }
             }
           }
@@ -13332,9 +13331,9 @@
           "reconnecting": "Yeniden bağlanıyor",
           "unavailable": "Kullanılamıyor",
           "pathGroup": "Telefonun bu bilgisayara ulaşma yolu",
-          "anywhereTitle": "Orca Relay",
+          "anywhereTitle": "Mio Relay",
           "anywhereDescription": "Telefon mobil veri veya herhangi bir Wi-Fi üzerinde olabilir. Yalnızca Relay için oturum açma gerekir.",
-          "relayUnavailable": "Orca Relay bu sürümde kullanılamıyor. LAN kullanın.",
+          "relayUnavailable": "Mio Relay bu sürümde kullanılamıyor. LAN kullanın.",
           "signIn": "Relay için oturum aç",
           "signInAgain": "Tekrar oturum aç",
           "localTitle": "LAN",
@@ -13370,7 +13369,7 @@
         },
         "LinearAgentSkillPane": {
           "title": "Linear",
-          "description": "Linear'ın Mio'daki işleyişi: sorunlara göz atın, bağlantılı çalışma alanları başlatın ve ajanların /orca-linear ile sorunları güncellemesine izin verin.",
+          "description": "Linear'ın Mio'daki işleyişi: sorunlara göz atın, bağlantılı çalışma alanları başlatın ve ajanların /mio-linear ile sorunları güncellemesine izin verin.",
           "skillTitle": "Linear becerisi",
           "howToUse": "Örnek istemler",
           "howToUseDescription": "Bir istemi kopyalamak için karta tıklayın. Beceri yüklendikten sonra bunları Linear'a bağlı bir worktree'de kullanın.",
@@ -13378,7 +13377,7 @@
           "manageConnectionLink": "Entegrasyonlar"
         },
         "MobileRelayBetaNotice": {
-          "notice": "Orca Relay beta aşamasındadır."
+          "notice": "Mio Relay beta aşamasındadır."
         },
         "EditorFontFamilySetting": {
           "description": "Dosya düzenleyicilerinde ve diff görünümlerinde kullanılan yazı tipi. Terminal yazı tipini kullanmak için boş bırakın.",
@@ -13430,9 +13429,9 @@
           "failed": "Güncelleme başarısız oldu",
           "legacyHelp": "Bu sunucu uzaktan güncellenemiyor. Sunucunun ana makinesinde Mio'yı güncelleyin.",
           "managedOverSshHelp": "Bu masaüstü uygulaması bu sunucuyu SSH üzerinden günceller. Uzak Mio sunucuları bölümünde sunucunun satırındaki Güncelle seçeneğini kullanın.",
-          "nodeServerHelp": "Uzaktan güncellemeler kapalı: Bu sunucu Mio'yı, Mio'nın Node sunucusu (orcad) gibi yerleşik güncelleyicisi olmadan çalıştırıyor. Sunucuya yeni Mio sürümünü kurun, ardından orca serve komutunu yeniden başlatın.",
+          "nodeServerHelp": "Uzaktan güncellemeler kapalı: Bu sunucu Mio'yı, Mio'nın Node sunucusu (miod) gibi yerleşik güncelleyicisi olmadan çalıştırıyor. Sunucuya yeni Mio sürümünü kurun, ardından mio serve komutunu yeniden başlatın.",
           "updaterNotStartedHelp": "Uzaktan güncellemeler kapalı: Bu sunucudaki Mio güncelleyicisini başlatmadı. Mio'yı orada yeniden başlatıp tekrar kontrol edin ya da sunucuda güncelleyin.",
-          "headlessServeHelp": "Uzaktan güncellemeler kapalı: Bu sunucu orca serve komutunu bir güncelleme denetleyicisi olmadan çalıştırıyor, bu yüzden kendini yeni bir sürümle yeniden başlatamıyor. Mio'yı sunucuda güncelleyin, ardından hizmetini yeniden başlatın.",
+          "headlessServeHelp": "Uzaktan güncellemeler kapalı: Bu sunucu mio serve komutunu bir güncelleme denetleyicisi olmadan çalıştırıyor, bu yüzden kendini yeni bir sürümle yeniden başlatamıyor. Mio'yı sunucuda güncelleyin, ardından hizmetini yeniden başlatın.",
           "systemPackageHelp": "Uzaktan güncellemeler kapalı: Bu sunucudaki Mio, onu güncellemesi gereken bir sistem paketi veya başka bir yükleyiciyle kuruldu. Kurulduğu şekilde güncelleyin, örneğin .deb veya .rpm için apt ya da dnf ile.",
           "devBuildHelp": "Uzaktan güncellemeler kapalı: Bu sunucu bir geliştirme derlemesi çalıştırıyor. Kaynak kodu kopyasından güncelleyin."
         },
@@ -13442,9 +13441,9 @@
         },
         "BrowserLinkRoutingModifierSetting": {
           "titleSystem": "Web tarayıcınızda açmak için Shift tuşunu basılı tutun",
-          "titleOrca": "Mio'da açmak için Shift tuşunu basılı tutun",
+          "titleMio": "Mio'da açmak için Shift tuşunu basılı tutun",
           "descriptionSystem": "Bağlantılar Mio'da açılır, bu yüzden {{chord}}+tıklama bunun yerine bir tanesini sistem tarayıcınıza gönderir.",
-          "descriptionOrca": "Bağlantılar sistem tarayıcınızda açılır. Etkinleştirildiğinde {{chord}}+tıklama bunun yerine bir tanesini Mio'nın yerleşik tarayıcısında açar."
+          "descriptionMio": "Bağlantılar sistem tarayıcınızda açılır. Etkinleştirildiğinde {{chord}}+tıklama bunun yerine bir tanesini Mio'nın yerleşik tarayıcısında açar."
         },
         "BrowserLinkRoutingBackgroundSetting": {
           "title": "Bağlantıları arka planda aç",
@@ -13524,9 +13523,9 @@
           "gitTab": "Git URL'si",
           "localLabel": "Eklenti klasör yolu",
           "localPlaceholder": "/Users/you/plugins/my-plugin veya C:\\Users\\you\\plugins\\my-plugin",
-          "localHelp": "Bu bilgisayarda orca-plugin.json içeren bir klasörün tam yolu. Yol girildiği gibi kullanılır.",
+          "localHelp": "Bu bilgisayarda mio-plugin.json içeren bir klasörün tam yolu. Yol girildiği gibi kullanılır.",
           "gitLabel": "#ref içeren repository URL'si",
-          "gitPlaceholder": "https://github.com/acme/orca-notes",
+          "gitPlaceholder": "https://github.com/acme/mio-notes",
           "gitHelp": "Bir depo, sürüm veya etiket bağlantısı yapıştırın. #tag veya #commit olmadan Mio en son sürüm etiketini kullanır.",
           "cancel": "İptal",
           "installing": "Yükleniyor…",
@@ -13576,7 +13575,7 @@
           "title": "Marketplace kaynakları",
           "description": "Marketplace'ler sabitlenmiş Git repository'leridir. Mio, özel repository'ler için mevcut sistem Git kimlik bilgilerinizi kullanır.",
           "urlLabel": "Git URL'si",
-          "urlDescription": "orca-marketplace.json içeren bir HTTPS veya SSH repository URL'si kullanın.",
+          "urlDescription": "mio-marketplace.json içeren bir HTTPS veya SSH repository URL'si kullanın.",
           "urlPlaceholder": "https://git.example.com/team/plugins.git",
           "refLabel": "Git ref",
           "refDescription": "Bir branch, tag veya commit seçin. Her getirilen dizin tam bir commit'te kaydedilir.",
@@ -13646,19 +13645,19 @@
           "commandLabel": "{{value0}} · {{value1}} komutu"
         },
         "pluginError": {
-          "installManifestMissing": "Okunabilir bir orca-plugin.json bulunamadı. Eklentinin kök klasörünü seçin.",
-          "installManifestInvalid": "orca-plugin.json geçersiz. Eklenti yazarından manifest'i düzeltmesini isteyin.",
+          "installManifestMissing": "Okunabilir bir mio-plugin.json bulunamadı. Eklentinin kök klasörünü seçin.",
+          "installManifestInvalid": "mio-plugin.json geçersiz. Eklenti yazarından manifest'i düzeltmesini isteyin.",
           "incompatible": "Bu eklenti farklı bir Mio sürümü gerektiriyor.",
           "installUnsafePath": "Eklenti güvenli olmayan bir dosya yolu veya sembolik bağlantı içeriyor ve yüklenmedi.",
           "installLimit": "Eklenti, Mio'nın yükleme boyutu veya dosya sayısı sınırlarını aşıyor.",
           "installGit": "Mio, sabitlenmiş Git revizyonunu getiremedi. URL'yi, #ref'i, erişimi ve sistem Git kurulumunu kontrol edin.",
-          "invalidManifestMissing": "Eklenti kökünde orca-plugin.json eksik. Ekleyip eklentileri yenileyin.",
-          "invalidManifest": "orca-plugin.json geçersiz. Düzeltip eklentileri yenileyin.",
+          "invalidManifestMissing": "Eklenti kökünde mio-plugin.json eksik. Ekleyip eklentileri yenileyin.",
+          "invalidManifest": "mio-plugin.json geçersiz. Düzeltip eklentileri yenileyin.",
           "installedManifestUnloadable": "Bu sürüm bu Mio'da yüklenemiyor. Güncelleyin veya yeniden yükleyin.",
           "invalidArtifact": "Bildirilen bir worker veya panel dosyası eksik ya da güvenli değil. Eklenti dosyalarını düzeltip yenileyin.",
           "consentChanged": "Eklenti, siz incelerken değişti. Bu iletişim kutusunu kapatıp güncellenmiş izinleri inceleyin.",
           "installGitMoved": "Mio denetledikten sonra depo değişti. Yeniden deneyin.",
-          "installReservedIdentity": "Bu eklenti, yalnızca Orca kataloğundan kurulabilen resmî eklentilere ayrılmış bir ad kullanıyor. Kendi kopyanız veya çatalınız için orca-plugin.json dosyasındaki \"id\" değerini \"orca-\" ile başlamayacak şekilde değiştirin ve \"publisher\" alanına kendi adınızı yazın."
+          "installReservedIdentity": "Bu eklenti, yalnızca Mio kataloğundan kurulabilen resmî eklentilere ayrılmış bir ad kullanıyor. Kendi kopyanız veya çatalınız için mio-plugin.json dosyasındaki \"id\" değerini \"mio-\" ile başlamayacak şekilde değiştirin ve \"publisher\" alanına kendi adınızı yazın."
         },
         "plugins": {
           "search": {
@@ -13677,7 +13676,7 @@
           "manageKeys": "Anahtarları yönet",
           "addAccess": "Erişim ekle",
           "setupSkillTitle": "2. Ajan becerisini yükleyin",
-          "setupSkillBody": "Kodlama ajanlarına okuma, güncelleme paylaşma, triyaj yapma ve pull veya merge request ekleme için /orca-linear sağlar.",
+          "setupSkillBody": "Kodlama ajanlarına okuma, güncelleme paylaşma, triyaj yapma ve pull veya merge request ekleme için /mio-linear sağlar.",
           "setupVisibleTitle": "3. Linear'ı Görevler'de gösterin",
           "setupVisibleBody": "Linear'ı Görevler kaynak seçicisinde ve kenar çubuğu kısayollarında tutar.",
           "setupTitle": "Kurulum kontrol listesi",
@@ -13688,8 +13687,8 @@
           "notesIntro": "Linear bağlandıktan ve beceri yüklendikten sonra hızlı hatırlatmalar.",
           "noteLinkedTitle": "Bir Linear sorunundan başlayın",
           "noteLinkedBody": "Bilet işlemleri, sorunun bağlam olarak kalması için Görevler'den oluşturulan bir worktree'de en iyi şekilde çalışır.",
-          "noteSlashTitle": "/orca-linear'ı belirtin",
-          "noteSlashBody": "Sohbette /orca-linear kullanın (veya sade bir dille isteyin); böylece ajan o tur için beceriyi yükler.",
+          "noteSlashTitle": "/mio-linear'ı belirtin",
+          "noteSlashBody": "Sohbette /mio-linear kullanın (veya sade bir dille isteyin); böylece ajan o tur için beceriyi yükler.",
           "noteKeysTitle": "Anahtarlar çalışma zamanını izler",
           "noteKeysBody": "API anahtarları ve çalışma alanları etkin çalışma zamanı için saklanır.",
           "noteVisibilityTitle": "Gizlemek bağlantıyı kesmek değildir",
@@ -13706,7 +13705,7 @@
           "connectedHint": "Çalışma alanları ve anahtarlar etkin çalışma zamanı için saklanır. İstediğiniz zaman daha fazla erişim ekleyebilirsiniz.",
           "recheck": "Bağlantıyı yeniden kontrol et",
           "skillTitle": "Linear ajan becerisini yükle",
-          "skillDescription": "Ajanlara biletleri okuma, güncelleme paylaşma, durum değiştirme ve pull veya merge request ekleme için /orca-linear sağlar.",
+          "skillDescription": "Ajanlara biletleri okuma, güncelleme paylaşma, durum değiştirme ve pull veya merge request ekleme için /mio-linear sağlar.",
           "skillBlocked": "Önce Linear'ı bağlayın, ardından ajanlar için beceriyi yükleyin.",
           "skillPanelTitle": "Linear becerisi",
           "showDescription": "Linear'ı Görevler sayfası kaynak seçicisine ve kenar çubuğu kısayollarına dahil edin."
@@ -13737,7 +13736,7 @@
         "RuntimeHostAccessForm": {
           "namePlaceholder": "Linux iş istasyonu",
           "accessLink": "Erişim bağlantısı",
-          "accessLinkPlaceholder": "orca://pair?code=...",
+          "accessLinkPlaceholder": "mio://pair?code=...",
           "accessLinkHelp": "Mio, bağlanmadan önce hedefi gösterir. Kimlik bilgileri gizli kalır.",
           "destination": "Bağlantı hedefi",
           "loopbackTitle": "Bu bağlantı bu cihaza geri işaret ediyor",
@@ -13861,11 +13860,11 @@
           "09f41ce46c": "Artifact'ler düğmesini göster",
           "7b2b114099": "Artifact'leri aç"
         },
-        "orcaAccount": {
+        "mioAccount": {
           "connected": "Bağlı",
           "reconnectRequired": "Oturumunuzun süresi doldu. Bulut özelliklerini kullanmak için tekrar oturum açın.",
           "unavailable": "Mio oturum açma bu sürümde kullanılamıyor.",
-          "signedOut": "Artifact'ler ve Orca Relay dahil bulut özellikleriyle Mio'yı genişletmek için oturum açın.",
+          "signedOut": "Artifact'ler ve Mio Relay dahil bulut özellikleriyle Mio'yı genişletmek için oturum açın.",
           "checking": "Hesap durumu kontrol ediliyor…",
           "account": "Mio hesabı",
           "signOut": "Oturumu kapat",
@@ -13873,11 +13872,11 @@
           "signIn": "Mio'da oturum aç",
           "title": "Mio Hesabı",
           "description": "Çalışmanızı anında paylaşın ve nerede olursanız olun Mio Mobile'dan masaüstünüze ulaşın.",
-          "searchDescription": "Artifact'ler ve Orca Relay tarafından kullanılan hesapta oturum açın veya kapatın.",
+          "searchDescription": "Artifact'ler ve Mio Relay tarafından kullanılan hesapta oturum açın veya kapatın.",
           "benefitsTitle": "Hesabınıza dahil",
           "artifactsTitle": "Artifact paylaşımı",
           "artifactsDescription": "HTML ve Markdown dosyalarını yayınlayın, ardından paylaşılan her bağlantıyı Mio'dan yönetin.",
-          "relayTitle": "Orca Relay",
+          "relayTitle": "Mio Relay",
           "relayDescription": "Mio Mobile'ı mobil veri veya herhangi bir Wi-Fi üzerinden bu masaüstüne bağlayın.",
           "skillsTitle": "Beceri paylaşımı",
           "skillsDescription": "Tek bir beceriyi veya bir beceri setinin tamamını listelenmeyen bir bağlantı üzerinden paylaşın ve kullandığınız her makineye yükleyin.",
@@ -14016,10 +14015,10 @@
               "authModeToken": "Erişim belirteci",
               "authModeBasic": "E-posta ve API belirteci",
               "disconnect": "Bitbucket bağlantısını kes",
-              "envManaged": "Ortam değişkenleri üzerinden yapılandırıldı. Bu kimlik bilgisini Mio'da yönetmek için ORCA_BITBUCKET_* değişkenlerinin ayarını kaldırın.",
+              "envManaged": "Ortam değişkenleri üzerinden yapılandırıldı. Bu kimlik bilgisini Mio'da yönetmek için MIO_BITBUCKET_* değişkenlerinin ayarını kaldırın.",
               "storedAuthFailed": "Kaydedilen Bitbucket kimlik bilgisi kimlik doğrulaması yapamadı. Düzenleyin veya belirtecin hâlâ pull request erişimine sahip olduğunu kontrol edin.",
-              "storedCredential": "Bu makinede Mio'da kaydedildi. Ayarlandığında ORCA_BITBUCKET_* ortam değişkenleri önceliklidir.",
-              "notConfigured": "Bir Atlassian API belirteci veya erişim belirteciyle bir Bitbucket Cloud hesabı bağlayın. ORCA_BITBUCKET_* ortam değişkenleri de çalışır ve önceliklidir.",
+              "storedCredential": "Bu makinede Mio'da kaydedildi. Ayarlandığında MIO_BITBUCKET_* ortam değişkenleri önceliklidir.",
+              "notConfigured": "Bir Atlassian API belirteci veya erişim belirteciyle bir Bitbucket Cloud hesabı bağlayın. MIO_BITBUCKET_* ortam değişkenleri de çalışır ve önceliklidir.",
               "disconnectFailed": "Kaydedilen Bitbucket kimlik bilgisi kaldırılamadı.",
               "statusLoadFailed": "Kaydedilen bir Bitbucket kimlik bilgisi kontrol edilemedi.",
               "replaceCredentials": "Kimlik bilgilerini yönet",
@@ -14115,9 +14114,9 @@
             "confirmForget": "Bu masaüstünde unut",
             "keepLinked": "Bağlı tut",
             "forgetDescription": "Ana makinesine erişmeden bu sunucunun buradaki bağlantısını kaldırır. Ana makine geri gelirse sunucu orada hâlâ çalışıyor olabilir.",
-            "orcaVersion": "Bu ana makinedeki Mio: {{version}}",
-            "stopOrcaDescription": "SSH sunucusundaki Mio'yı durdurur ve bu listeden kaldırır.",
-            "updateOrcaOnHost": "Bu ana makinedeki Mio'yı güncelle",
+            "mioVersion": "Bu ana makinedeki Mio: {{version}}",
+            "stopMioDescription": "SSH sunucusundaki Mio'yı durdurur ve bu listeden kaldırır.",
+            "updateMioOnHost": "Bu ana makinedeki Mio'yı güncelle",
             "updateAnyway": "Yine de güncelle",
             "notNow": "Şimdi değil",
             "forceUpdate": "Bu sunucuda terminaller çalışıyor. Güncelleme boyunca çalışmaya devam ederler ve Mio sunucusu yeniden başladığında bölmeleri yeniden bağlanır.",
@@ -14196,8 +14195,8 @@
             "failed": "Mio bu işlemi sunucuda tamamlayamadı. Yeniden deneyin.",
             "defaultServer": "Tamamlanamadı: bu sunucu yeni projeler için varsayılan ana makine. Durdurmadan önce Yeni projelerin açılacağı yer bölümünden başka bir ana makine seçin.",
             "wslMoveRunning": "Tamamlanamadı: bu sunucuya bir proje taşınıyor. Taşıma bittiğinde Mio sunucuyu günceller.",
-            "stopIncomplete": "Tamamlanamadı: Mio mevcut sunucunun kapandığını doğrulayamadığı için güncellemeyi başlatmadı. Yeniden denemeden önce ana makinede ~/.orca-remote altındaki sunucu kurulum klasöründe bulunan orcad.log dosyasını kontrol edin.",
-            "rollbackStopIncomplete": "Tamamlanamadı: Mio mevcut sunucunun kapandığını doğrulayamadığı için önceki sürüme dönmedi. Yeniden denemeden önce ana makinede ~/.orca-remote altındaki sunucu kurulum klasöründe bulunan orcad.log dosyasını kontrol edin.",
+            "stopIncomplete": "Tamamlanamadı: Mio mevcut sunucunun kapandığını doğrulayamadığı için güncellemeyi başlatmadı. Yeniden denemeden önce ana makinede ~/.mio-remote altındaki sunucu kurulum klasöründe bulunan miod.log dosyasını kontrol edin.",
+            "rollbackStopIncomplete": "Tamamlanamadı: Mio mevcut sunucunun kapandığını doğrulayamadığı için önceki sürüme dönmedi. Yeniden denemeden önce ana makinede ~/.mio-remote altındaki sunucu kurulum klasöründe bulunan miod.log dosyasını kontrol edin.",
             "recoveryRequired": "Tamamlanamadı: yarıda kesilen bir güncelleme veya durdurma işlemi bu ana makineyi kilitliyor. Mio sunuyorsa Kurtar veya Durdurmayı iptal et seçeneğini kullanın, ardından yeniden deneyin.",
             "snapshotSpace": "Tamamlanamadı: bu ana makinede Mio'nın güncellemeden önce aldığı kopya için yer yok. Ana makinede yer açın, ardından yeniden deneyin.",
             "policyRefused": "Tamamlanamadı: Mio bu derlemeyi bu ana makinede etkinleştirmeyecek. Ana makineyi kontrol edip yeniden güncelleyin ya da onu en son daha yeni bir Mio sürümü çalıştırdıysa önce Mio'yı güncelleyin.",
@@ -14247,7 +14246,7 @@
           "behindNoTemplate": "Bu uygulamanın güncelleyemediği bir Mio sunucusu sürümü çalışıyor; bu derlemede bu ana makine için sunucu bulunmuyor.",
           "behindMigrating": "Mio sunucusu çalışıyor; proje taşıma işlemi tamamlandıktan sonra güncellenecek.",
           "behindCheckFailed": "Mio sunucusu çalışıyor; Mio sunucunun bu uygulamadan eski olup olmadığını denetleyemedi.",
-          "runtimeNoexec": "Bu ana makine ~/.orca-remote dizininden program çalıştırmaya izin vermediği için Mio sunucusunu burada başlatamıyor. Bu genellikle ev klasörünün noexec ile bağlandığı anlamına gelir. Ana makinenin yöneticisinden burada program çalıştırılmasına izin vermesini isteyin, ardından yeniden bağlanın.",
+          "runtimeNoexec": "Bu ana makine ~/.mio-remote dizininden program çalıştırmaya izin vermediği için Mio sunucusunu burada başlatamıyor. Bu genellikle ev klasörünün noexec ile bağlandığı anlamına gelir. Ana makinenin yöneticisinden burada program çalıştırılmasına izin vermesini isteyin, ardından yeniden bağlanın.",
           "setupContactLost": "Mio sunucusunu kurarken bu ana makineyle bağlantısını kaybetti. Ana makinede hiçbir şey durdurulmadı. Devam etmek için yeniden bağlanın.",
           "nodeDownloadBlocked": "Mio sunucusunun ihtiyaç duyduğu Node.js ne bu bilgisayarda ne de bu ana makinede indirilebildi. Bir Node.js yansı adresi kullanın veya her iki makinenin ağ bağlantısını kontrol edin.",
           "nodeDownloadBlockedNoMirror": "Mio sunucusunun ihtiyaç duyduğu Node.js ne bu bilgisayarda ne de bu ana makinede indirilebildi. Her iki makinenin ağ veya proxy ayarlarını kontrol edin, ardından yeniden bağlanın.",
@@ -14464,7 +14463,7 @@
           "confirm": "Geri getir"
         },
         "SshTargetList": {
-          "addedInOrca": "Mio'da eklendi",
+          "addedInMio": "Mio'da eklendi",
           "fromConfig": "~/.ssh/config kaynaklı",
           "filteredCount": "{{total}} öğeden {{count}}",
           "selectManualGroup": "Mio'da eklenen tüm SSH sunucularını seç",
@@ -14599,7 +14598,7 @@
           "attentionSharedNotCurrent": "Dikkat gerekiyor · Bu klasörün kullandığı paylaşılan kopya Mio'ya ait değil",
           "resultUpdateSkippedPlaces": "{{result}} · {{places}} konumda güncelleme atlandı: {{reason}}",
           "resultUpdateSkippedAgent": "{{result}} · {{agent}} için güncelleme atlandı: {{reason}}",
-          "attentionDiffersFromOrca": "Dikkat gerekiyor · Bu kopya Mio'nın kopyasından farklı",
+          "attentionDiffersFromMio": "Dikkat gerekiyor · Bu kopya Mio'nın kopyasından farklı",
           "replaceMovesCopyToBackup": "Değiştirme işlemi, ek dosyalar dahil mevcut kopyayı bir yedeğe taşır.",
           "replaceMovesCopyToFolder": "Değiştirme işlemi, ek dosyalar dahil mevcut kopyayı {{folder}} konumuna taşır.",
           "replaceMovesCopyToFolderOnHost": "Değiştirme işlemi, ek dosyalar dahil mevcut kopyayı {{host}} üzerindeki {{folder}} konumuna taşır."
@@ -14652,7 +14651,7 @@
           "close": "Kapat",
           "retry": "Tekrar dene",
           "updated": "Güncellendi",
-          "needsOrca": "Mio {{value0}} veya üzeri gerekir",
+          "needsMio": "Mio {{value0}} veya üzeri gerekir",
           "current": "Zaten yüklü",
           "newShortcuts": "Klavye kısayolları",
           "newCommands": "Komutlar",
@@ -14740,8 +14739,8 @@
           "stoppedTitle": "Bir hatadan sonra durduruldu",
           "stoppedBody": "Sürekli çöktü. Yeniden denemek için yeniden başlatın.",
           "invalidTitle": "Mio bu eklentiyi yükleyemiyor",
-          "needsOrcaTitle": "Mio {{value0}} veya üzeri gerekir",
-          "needsOrcaBody": "Sizdeki sürüm: Mio {{value0}}.",
+          "needsMioTitle": "Mio {{value0}} veya üzeri gerekir",
+          "needsMioBody": "Sizdeki sürüm: Mio {{value0}}.",
           "newerTitle": "Daha yeni bir sürüm var",
           "newerBody": "Siz buradayken katalog değişti.",
           "showNewer": "Yenisini göster",
@@ -14849,12 +14848,12 @@
           "viewError": "Hatayı görüntüle",
           "copyId": "Eklenti kimliğini kopyala",
           "checkUpdate": "Güncellemeyi denetle",
-          "bundledWithOrca": "Mio ile birlikte gelir",
+          "bundledWithMio": "Mio ile birlikte gelir",
           "installName": "{{value0}} eklentisini yükle",
           "crashedOnce": "Bir kez çöktü",
           "updateLabel": "{{value0}} eklentisini {{value1}} sürümüne güncelle",
           "update": "{{value0}} sürümüne güncelle",
-          "needsOrca": "Mio {{value0}} gerekli",
+          "needsMio": "Mio {{value0}} gerekli",
           "rollbackTo": "{{value0}} sürümüne geri al…",
           "copyContentHash": "İçerik karmasını kopyala",
           "reviewUpdate": "Güncellemeyi incele",
@@ -17156,8 +17155,8 @@
         "mobile": {
           "platform": {
             "copy": {
-              "downloadApk": "APK indir",
-              "openAppStore": "App Store'u aç"
+              "downloadApk": "Mio sürümleri",
+              "openAppStore": "Mio sürümleri"
             }
           }
         },
@@ -17207,7 +17206,7 @@
           "title": "Özel ağ adresi",
           "description": "Telefonunuzun ulaşabileceği bir adres duyurun, örneğin bir Tailscale ana bilgisayar adı, IP adresi veya ters proxy URL'si.",
           "label": "Adres",
-          "placeholder": "home.example.com:8443 or https://example.com/orca",
+          "placeholder": "home.example.com:8443 or https://example.com/mio",
           "hint": "Bir IPv4/IPv6 adresi, ana bilgisayar adı veya tam HTTP(S)/WebSocket URL'si girin. Bağlantı noktaları isteğe bağlıdır.",
           "cancel": "İptal",
           "use": "Adresi kullan",
@@ -17235,11 +17234,11 @@
           "blocked-title": "Windows Mio Mobile'ı engelliyor olabilir",
           "blocked-description": "Var olan bir gelen Engelle kuralı, eşleştirme istisnasını geçersiz kılabilir. Onarım, bu Mio uygulaması için çakışan TCP kurallarını kaldırır ve ardından Özel ağlarda {{port}} bağlantı noktasına izin verir.",
           "repair": "Güvenlik duvarı erişimini onar",
-          "relay-note": "Eşleştirme Orca Relay üzerinden çalışmaya devam eder; bu izin yalnızca daha hızlı bir yerel bağlantı sağlar."
+          "relay-note": "Eşleştirme Mio Relay üzerinden çalışmaya devam eder; bu izin yalnızca daha hızlı bir yerel bağlantı sağlar."
         },
         "MobileRelayMintFailureNotice": {
-          "retryingTitle": "Orca Relay yeniden deneniyor…",
-          "unavailableTitle": "Orca Relay bu masaüstünde kullanılamıyor.",
+          "retryingTitle": "Mio Relay yeniden deneniyor…",
+          "unavailableTitle": "Mio Relay bu masaüstünde kullanılamıyor.",
           "title": "Relay eşleştirme kodu oluşturulamadı.",
           "retryingBody": "Yeni bir eşleştirme kodu oluşturuluyor. Uzak bir bağlantı üzerinden bu biraz zaman alabilir.",
           "unavailableBody": "Tailscale veya aynı Wi-Fi üzerinden eşleştirmek için Yerel Ağı kullanın.",
@@ -17249,9 +17248,9 @@
           "retry": "Relay'i yeniden dene",
           "copyDiagnostics": "Tanılama bilgilerini kopyala",
           "reconnectTitle": "Mio hesap oturumunuzun süresi doldu.",
-          "reconnectBody": "Orca Relay'i kullanmak için tekrar oturum açın veya Tailscale ya da aynı Wi-Fi üzerinden eşleştirmek için Yerel Ağı kullanın.",
-          "notEntitledTitle": "Orca Relay bu Mio hesabına dahil değil.",
-          "rateLimitedBody": "Orca Relay meşgul. Bir dakika bekleyip yeniden deneyin veya Tailscale ya da aynı Wi‑Fi üzerinden eşleştirmek için LAN kullanın."
+          "reconnectBody": "Mio Relay'i kullanmak için tekrar oturum açın veya Tailscale ya da aynı Wi-Fi üzerinden eşleştirmek için Yerel Ağı kullanın.",
+          "notEntitledTitle": "Mio Relay bu Mio hesabına dahil değil.",
+          "rateLimitedBody": "Mio Relay meşgul. Bir dakika bekleyip yeniden deneyin veya Tailscale ya da aynı Wi‑Fi üzerinden eşleştirmek için LAN kullanın."
         },
         "relayClockSkewMessage": {
           "message": "Bilgisayarınızın saati yaklaşık {{seconds}} saniye farklı. Otomatik saat ayarını açıp yeniden deneyin."
@@ -17530,7 +17529,7 @@
                   "6d2b0a84e1": "Bu derlemede kullanılamıyor",
                   "notInstalled": "Yüklü değil",
                   "needsMacAccess": "macOS erişimi gerekiyor",
-                  "requiresOrcaDesktop": "Mio Desktop gerekiyor"
+                  "requiresMioDesktop": "Mio Desktop gerekiyor"
                 }
               }
             }
@@ -17699,7 +17698,7 @@
             "4795ac2d4a": "Şunu sormayı deneyin:",
             "53905bd076": "Geliştirme önizlemesi: beceri kurulum terminali açılıyor.",
             "1da82af45b": "Mio CLI dikkat gerektiriyor",
-            "ce13a742d0": "`orca` PATH'e kaydedildi.",
+            "ce13a742d0": "`mio` PATH'e kaydedildi.",
             "d1a86c7eb5": "CLI kurulumunu tamamlamak için Ayarlar'ı açın.",
             "cliInstallFailed": "Mio CLI kurulamadı.",
             "splitPrPrompt": "“Bu PR'ı iki <term>worktree</term>'ye böl ve her biri için bir PR oluştur.”"
@@ -17816,7 +17815,7 @@
           },
           "MobileEmulatorAgentSetupGuideSteps": {
             "21f5687c07": "Mio CLI becerisi",
-            "64fb057667": "Ajanlara bu worktree için orca emulator komutlarını öğretir."
+            "64fb057667": "Ajanlara bu worktree için mio emulator komutlarını öğretir."
           },
           "MobileEmulatorTabIntroCallout": {
             "1924982130": "Kapat",
@@ -19230,7 +19229,7 @@
             "zoomIn": "Yakınlaştır",
             "resetZoom": "Yakınlaştırmayı sıfırla",
             "appearance": "Görünüm",
-            "appearanceMatchOrca": "Mio ile eşleştir",
+            "appearanceMatchMio": "Mio ile eşleştir",
             "appearanceLight": "Açık",
             "appearanceDark": "Koyu",
             "zoomPercent": "Yakınlaştırma %{{value0}}"
@@ -19534,7 +19533,7 @@
           "deleteExternalAutomationDescription": "<host/> üzerindeki <provider/> içinden <name/> otomasyonunu sil.",
           "runUsageSummaryTokens_other": "Tahmini {{cost}} · {{tokens}} token",
           "runUsageSummaryTokens_one": "Tahmini {{cost}} · {{tokens}} token",
-          "setupSkippedChanged": "Kurulum çalıştırılmadı: Bu çalıştırmanın branch'indeki orca.yaml kurulum komutları, otomasyon kaydedilirken onaylanan komutlardan farklı. Güncel komutları incelemek için otomasyonu yeniden kaydedin."
+          "setupSkippedChanged": "Kurulum çalıştırılmadı: Bu çalıştırmanın branch'indeki mio.yaml kurulum komutları, otomasyon kaydedilirken onaylanan komutlardan farklı. Güncel komutları incelemek için otomasyonu yeniden kaydedin."
         },
         "AutomationsPageSkeleton": {
           "55527b7bcf": "Otomasyonlar yükleniyor"
@@ -20181,11 +20180,11 @@
           "preference": {
             "dialog": {
               "keep": {
-                "orca": {
+                "mio": {
                   "button": "Mio'da kalsın"
                 }
               },
-              "orca": {
+              "mio": {
                 "button": "Mio'da aç"
               },
               "system": {
@@ -20300,12 +20299,12 @@
           "copy": "Kopyala"
         }
       },
-      "orca": {
+      "mio": {
         "profiles": {
           "signout": {
             "confirm": {
               "title": "Mio'dan çıkış yapılsın mı?",
-              "description": "Yeniden oturum açana kadar Artifact'ler ve Orca Relay kullanılamayacak. Yerel projeleriniz ve worktree'leriniz etkilenmeyecek.",
+              "description": "Yeniden oturum açana kadar Artifact'ler ve Mio Relay kullanılamayacak. Yerel projeleriniz ve worktree'leriniz etkilenmeyecek.",
               "cancel": "İptal",
               "action": "Çıkış yap"
             }
@@ -20353,7 +20352,7 @@
           "drawHintDismiss": "Anladım",
           "drawHintTry": "Dene",
           "errorAttach": "İşaretlenmiş ekran görüntüsü eklenemedi.",
-          "errorCapture": "Üzerine çizim yapılacak sayfa yakalanamadı.",
+          "errmiopture": "Üzerine çizim yapılacak sayfa yakalanamadı.",
           "errorUnavailable": "Ekran görüntüsü işaretleme bu sayfada kullanılamıyor.",
           "fontSize": "Yazı tipi boyutu",
           "hint": "Sayfa üzerine çizin, ardından işaretlemeyi kopyalayıp ajanınıza yapıştırın.",
@@ -20668,12 +20667,12 @@
       "UnexpectedSignoutCard": {
         "9f2c1a4b7d": "Oturumunuz kapatıldı",
         "3e8f5c2a91": "Kapat",
-        "7b4d9e1f2a": "Artifact paylaşımını, Orca Relay'i ve beceri paylaşımını geri yüklemek için {{value0}} olarak yeniden oturum açın.",
-        "5a1c8d3e6f": "Artifact paylaşımını, Orca Relay'i ve beceri paylaşımını geri yüklemek için yeniden oturum açın.",
+        "7b4d9e1f2a": "Artifact paylaşımını, Mio Relay'i ve beceri paylaşımını geri yüklemek için {{value0}} olarak yeniden oturum açın.",
+        "5a1c8d3e6f": "Artifact paylaşımını, Mio Relay'i ve beceri paylaşımını geri yüklemek için yeniden oturum açın.",
         "1f6b2c9d4e": "Geri kazandıklarınız",
         "8d2e4f7a1b": "Artifact paylaşımı",
         "2c9a5b6e8d": "HTML ve Markdown dosyalarını yayınlayın ve tüm paylaşılan bağlantıları Mio'dan yönetin.",
-        "6e3f1a9c5b": "Orca Relay",
+        "6e3f1a9c5b": "Mio Relay",
         "4b7d2e8f1a": "Mio Mobile'ı mobil veri veya herhangi bir Wi-Fi üzerinden bu masaüstüne bağlayın.",
         "9a4c6b2d7e": "Beceri paylaşımı",
         "3d8e5f1b9c": "Becerileri listelenmemiş bir bağlantının arkasında paylaşın ve kullandığınız herhangi bir makineye kurun.",
@@ -20717,7 +20716,7 @@
         "c77189bc0c": "Filtreyi güncelle",
         "19af906d12": "Filtreyi kaydet"
       },
-      "OrcaSignInProgress": {
+      "MioSignInProgress": {
         "waiting": "Tarayıcınızda oturum açmanız bekleniyor",
         "copyLink": "Oturum açma bağlantısını kopyala",
         "copied": "Oturum açma bağlantısı kopyalandı",
@@ -21205,8 +21204,8 @@
           "lightLooks": "Açık görünümler",
           "moreThemes": "Daha fazla tema",
           "next": "Daha fazla görünüm",
-          "orcaDark": "Mio Koyu",
-          "orcaLight": "Mio Açık",
+          "mioDark": "Mio Koyu",
+          "mioLight": "Mio Açık",
           "pluginsHint": "Daha fazla tema eklenti olarak sunulur.",
           "previous": "Önceki görünümler",
           "showsWhenDark": "Sisteminiz koyu olduğunda gösterilir",
@@ -21455,10 +21454,10 @@
         "historyUnusable": "Bu sohbet yüklenemiyor.",
         "historyUnavailable": "Mio şu anda bu sohbetin geçmişini açamadı.",
         "savedInOtherFolder": "Bu konuşma başka bir klasöre kaydedildi.",
-        "savedByNewerOrca": "Sohbetler daha yeni bir Mio sürümüyle kaydedildi.",
-        "updateOrcaToKeepUsing": "Kullanmaya devam etmek için Mio'yı güncelleyin.",
-        "chatSavedByNewerOrca": "Bu sohbet daha yeni bir Mio sürümüyle kaydedilmiş.",
-        "updateOrcaToOpenChat": "Açmak için Mio'yı güncelleyin.",
+        "savedByNewerMio": "Sohbetler daha yeni bir Mio sürümüyle kaydedildi.",
+        "updateMioToKeepUsing": "Kullanmaya devam etmek için Mio'yı güncelleyin.",
+        "chatSavedByNewerMio": "Bu sohbet daha yeni bir Mio sürümüyle kaydedilmiş.",
+        "updateMioToOpenChat": "Açmak için Mio'yı güncelleyin.",
         "unsupported": "Bu işlem, sohbetin çalıştığı bilgisayarda daha yeni bir Mio sürümü gerektiriyor. Oradaki Mio'yı güncelleyip tekrar deneyin.",
         "notAvailable": "Bu özellik bu sohbette kullanılamıyor.",
         "cannotRunHere": "Mio bu ajanı burada bir sohbette çalıştıramıyor.",
@@ -21562,12 +21561,12 @@
         "stoppedBeforeStart": "Elle durduruldu",
         "dismiss": "Kapat",
         "copyError": "Hatayı kopyala",
-        "orcaStopUpdate": "Bu yanıt hazırlanırken {{machine}} üzerindeki Mio bir güncelleme için yeniden başlatıldı.",
-        "orcaStopQuit": "Bu yanıt hazırlanırken {{machine}} üzerindeki Mio kapatıldı.",
-        "orcaStopCrash": "Bu yanıt hazırlanırken {{machine}} üzerindeki Mio beklenmedik biçimde durdu.",
-        "orcaStopRemote": "Bu yanıt hazırlanırken {{machine}} üzerindeki Mio durdu.",
-        "orcaStopCanContinue": "Bu konuşmada devam edebilirsiniz.",
-        "orcaStopUnnamedServer": "uzak sunucu",
+        "mioStopUpdate": "Bu yanıt hazırlanırken {{machine}} üzerindeki Mio bir güncelleme için yeniden başlatıldı.",
+        "mioStopQuit": "Bu yanıt hazırlanırken {{machine}} üzerindeki Mio kapatıldı.",
+        "mioStopCrash": "Bu yanıt hazırlanırken {{machine}} üzerindeki Mio beklenmedik biçimde durdu.",
+        "mioStopRemote": "Bu yanıt hazırlanırken {{machine}} üzerindeki Mio durdu.",
+        "mioStopCanContinue": "Bu konuşmada devam edebilirsiniz.",
+        "mioStopUnnamedServer": "uzak sunucu",
         "permissionDenied": "{{agent}} izin vermedi. Ayrıntıları görüntüleyin.",
         "safetyReviewApproved": "{{agent}} bu işleme onay verdi. Ayrıntıları görüntüleyin.",
         "safetyReview": "{{agent}} bir güvenlik incelemesi uyarısı bildirdi. Ayrıntıları görüntüleyin.",
@@ -22017,7 +22016,7 @@
         "cancel": "İptal",
         "reason": "Neden",
         "needsAccess": "Erişim gerekiyor:",
-        "needsNewerOrca": "Bu istek için Mio'nın daha yeni bir sürümü gerekiyor.",
+        "needsNewerMio": "Bu istek için Mio'nın daha yeni bir sürümü gerekiyor.",
         "plan": {
           "file": "Plan dosyası",
           "reviewTitle": "Önerilen planı incele",
@@ -22223,10 +22222,10 @@
         "deferredNote": "İhtiyaç olduğunda yüklenir. Kullanılan toplama dahil değildir."
       },
       "contextMenu": {
-        "copyOrcaSessionId": "Mio Oturum Kimliğini Kopyala",
-        "orcaSessionIdCopied": "Mio oturum kimliği kopyalandı",
-        "orcaSessionIdCopyFailed": "Mio oturum kimliği kopyalanamıyor",
-        "orcaSessionIdTooltip": "Mio'nın bu sohbet için kullandığı kimliktir; ajan CLI'sinin kendi oturum kimliğinden ayrıdır. Ajanlar Mio üzerinden birbirlerine başvurmak için bunu kullanır.",
+        "copyMioSessionId": "Mio Oturum Kimliğini Kopyala",
+        "mioSessionIdCopied": "Mio oturum kimliği kopyalandı",
+        "mioSessionIdCopyFailed": "Mio oturum kimliği kopyalanamıyor",
+        "mioSessionIdTooltip": "Mio'nın bu sohbet için kullandığı kimliktir; ajan CLI'sinin kendi oturum kimliğinden ayrıdır. Ajanlar Mio üzerinden birbirlerine başvurmak için bunu kullanır.",
         "noSessionContext": "Sohbet bağlamı yok."
       },
       "dismissDeliveryNotice": "Kapat",
@@ -23136,8 +23135,8 @@
           "pending": "Bağlanıyor…",
           "tools_one": "{{count}} araç",
           "tools_other": "{{count}} araç",
-          "orcaRemoved": "Kaldırıldı: sonraki mesajda yeniden başlar",
-          "orcaChanged": "Değiştirildi: sonraki mesajda yeniden başlar"
+          "mioRemoved": "Kaldırıldı: sonraki mesajda yeniden başlar",
+          "mioChanged": "Değiştirildi: sonraki mesajda yeniden başlar"
         },
         "signIn": {
           "external": "Açılan sayfada tamamlayın",
@@ -23627,10 +23626,10 @@
         "copySessionIdSuccess": "Oturum Kimliği kopyalandı",
         "copySessionIdError": "Oturum kimliği kopyalanamadı",
         "copySessionIdUnavailable": "Kopyalanacak oturum kimliği yok",
-        "copyOrcaSessionId": "Mio Oturum Kimliğini Kopyala",
-        "orcaSessionIdTooltip": "Mio’nın bu ajana verdiği kimliktir. Ajanın CLI'sindeki oturum kimliğinden ayrıdır. Ajanlar Mio üzerinden birbirlerine başvururken bu kimliği kullanır.",
-        "orcaSessionIdCopied": "Mio oturum kimliği kopyalandı",
-        "orcaSessionIdCopyFailed": "Mio oturum kimliği kopyalanamıyor"
+        "copyMioSessionId": "Mio Oturum Kimliğini Kopyala",
+        "mioSessionIdTooltip": "Mio’nın bu ajana verdiği kimliktir. Ajanın CLI'sindeki oturum kimliğinden ayrıdır. Ajanlar Mio üzerinden birbirlerine başvururken bu kimliği kullanır.",
+        "mioSessionIdCopied": "Mio oturum kimliği kopyalandı",
+        "mioSessionIdCopyFailed": "Mio oturum kimliği kopyalanamıyor"
       },
       "hostFile": {
         "updateHostForOutsideFiles": "Çalışma alanları dışındaki dosyaları açmak için {{value0}} üzerindeki Mio'yı güncelleyin"
@@ -23941,7 +23940,7 @@
         "credentials": {
           "dialog": {
             "createToken": "Oluştur",
-            "environmentManagedLine": "ORCA_BITBUCKET_* ortam değişkenleriyle ayarlandı. Burada kaydetmek için bunları kaldırın.",
+            "environmentManagedLine": "MIO_BITBUCKET_* ortam değişkenleriyle ayarlandı. Burada kaydetmek için bunları kaldırın.",
             "accessTokenNeeds": "Pull request'lere okuma erişimi gerekir.",
             "atlassianEmail": "Atlassian e-postası",
             "requiredScopes": "Gerekli kapsamlar",
@@ -23965,7 +23964,7 @@
       "RepositoryHooksSection": {
         "folderRunPolicyDescription": "Yeni bir çalışma alanı oluşturulduğunda uygulanacak varsayılan davranış.",
         "folderTitle": "Çalışma alanı kancaları",
-        "folderDescription": "Çalışma alanı oluşturulurken veya kaldırılırken bu klasörde çalışan betikler. Tüm çalışma alanları aynı klasörü kullanır. Yerel betikler bu bilgisayarda saklanır; `orca.yaml` içindeki betikler ekibinizle paylaşılır.",
+        "folderDescription": "Çalışma alanı oluşturulurken veya kaldırılırken bu klasörde çalışan betikler. Tüm çalışma alanları aynı klasörü kullanır. Yerel betikler bu bilgisayarda saklanır; `mio.yaml` içindeki betikler ekibinizle paylaşılır.",
         "folderSetupDescription": "Yeni bir çalışma alanı oluşturulduktan sonra çalışan yerel ve paylaşılan betikler.",
         "folderArchiveDescription": "Çalışma alanı kaldırılmadan önce çalışan yerel ve paylaşılan betikler.",
         "folderSetupFieldDescription": "Yeni çalışma alanı oluşturulduktan sonra çalışır. Alt worktree'ler oluşturmak, bağımlılıkları kurmak veya ortam dosyalarını kopyalamak için kullanabilirsiniz.",
@@ -24222,11 +24221,11 @@
           "sectionDescription": "{{host}} üzerindeki ajan ve terminaller için gönderilen uyarılar."
         }
       },
-      "orcaAccount": {
+      "mioAccount": {
         "server": {
           "sectionDescription": "{{host}} üzerindeki botların Slack, GitHub, Linear ve webhook bağlantılarında kullanılan Mio hesabı.",
           "unread": "{{host}} üzerindeki Mio hesabı okunamadı. {{host}} üzerindeki Mio’yı güncelleyin veya bağlantıyı yeniden kurun.",
-          "signInThere": "Oturum açmak için {{host}} üzerinde `orca auth login` komutunu çalıştırın."
+          "signInThere": "Oturum açmak için {{host}} üzerinde `mio auth login` komutunu çalıştırın."
         }
       },
       "hostScope": {
@@ -24282,8 +24281,8 @@
         "askRunSetup": "Kurulum şimdi çalıştırılsın mı?",
         "askRunDefaultTabs": "Varsayılan sekme komutları şimdi çalıştırılsın mı?",
         "askRunSetupAndDefaultTabs": "Kurulum ve varsayılan sekme komutları şimdi çalıştırılsın mı?",
-        "yamlSource": "orca.yaml",
-        "bothSources": "orca.yaml + yerel",
+        "yamlSource": "mio.yaml",
+        "bothSources": "mio.yaml + yerel",
         "localSource": "yerel ayarlar"
       },
       "setupCheckFailed": "Kurulum yapılandırması denetlenemedi. Yeniden deneyin."
@@ -24361,7 +24360,7 @@
       "externalShort": "Kendi kopyanızı kullanır",
       "extractingShort": "Arşivden çıkarılıyor…",
       "verifyingAgent": "{{agent}} doğrulanıyor…",
-      "installedByOrca": "Mio tarafından kuruldu · {{version}}",
+      "installedByMio": "Mio tarafından kuruldu · {{version}}",
       "updateTo": "{{version}} sürümüne güncelle"
     },
     "linearWorkspacePicker": {
@@ -24460,8 +24459,8 @@
       "routing": {
         "preference": {
           "dialog": {
-            "keepInOrcaTitle": "Terminal bağlantıları Mio'da açılmaya devam etsin mi?",
-            "openInOrcaTitle": "Terminal bağlantıları Mio'da açılsın mı?",
+            "keepInMioTitle": "Terminal bağlantıları Mio'da açılmaya devam etsin mi?",
+            "openInMioTitle": "Terminal bağlantıları Mio'da açılsın mı?",
             "shortcutSummary": "{{shortcut}}-tıklama sistem tarayıcınızı bir kez açar. Bunu Ayarlar'dan değiştirebilirsiniz."
           }
         }
@@ -24476,7 +24475,7 @@
     },
     "sidebar": {
       "ForgetSshWorkspaceDialog": {
-        "removeFromOrcaTitle": "{{name}} Mio'dan kaldırılsın mı?",
+        "removeFromMioTitle": "{{name}} Mio'dan kaldırılsın mı?",
         "ghostHostLine": "{{host}} artık kayıtlı bir ana makine değil. Dosyalar orada kalır.",
         "disconnectedHostLine": "{{host}} bağlı değil. Dosyalar ana makinede kalır.",
         "filesStayLine": "Dosyalar {{host}} üzerinde kalır.",
@@ -24763,7 +24762,7 @@
     },
     "eyebrowNew": "Yeni",
     "eyebrowTip": "İpucu",
-    "orcaCli": {
+    "mioCli": {
       "title": "Ajanların Mio CLI ile Mio'yı yönetmesini sağlayın",
       "description": "Ajanların alt worktree'leri koordine etmesini ve worktree'ler arasında iletişim kurmasını sağlayın.",
       "cta": "CLI ve Becerileri Yükle"
@@ -24929,7 +24928,7 @@
     "createReviewFailure": {
       "authRequiredCommand": "{{providerName}} için kimlik doğrulaması yapılmamış. Sonraki adım: bu ortamda {{command}} komutunu çalıştırın.",
       "authRequiredVariable": "{{providerName}} için kimlik doğrulaması yapılmamış. Sonraki adım: bu ortamda {{variable}} değişkenini ayarlayın.",
-      "authRequiredBitbucket": "Bitbucket için kimlik doğrulaması yapılmamış. Sonraki adım: Ayarlar > Entegrasyonlar bölümünden Bitbucket'ı bağlayın veya bu ortamda ORCA_BITBUCKET_* değişkenlerini ayarlayın.",
+      "authRequiredBitbucket": "Bitbucket için kimlik doğrulaması yapılmamış. Sonraki adım: Ayarlar > Entegrasyonlar bölümünden Bitbucket'ı bağlayın veya bu ortamda MIO_BITBUCKET_* değişkenlerini ayarlayın.",
       "signInHintCommand": "Bu ortamda {{command}} komutunu çalıştırın",
       "signInHintVariable": "Bu ortamda {{variable}} değişkenini ayarlayın",
       "signInHintBitbucket": "Ayarlar > Entegrasyonlar bölümünden Bitbucket'ı bağlayın",
@@ -25828,17 +25827,17 @@
     },
     "setupTerminalTitle": "Kurulum",
     "setupTrust": {
-      "createdBranchSkipped": "Kurulum çalışmadı: bu çalışma alanının dalındaki orca.yaml kurulum komutları onayladıklarınızdan farklı.",
+      "createdBranchSkipped": "Kurulum çalışmadı: bu çalışma alanının dalındaki mio.yaml kurulum komutları onayladıklarınızdan farklı.",
       "runFailed": "Kurulum başlatılamadı.",
-      "changedAgain": "Kurulum çalıştırılmadı: Bu çalışma alanının orca.yaml dosyası, siz inceledikten sonra yeniden değişti.",
+      "changedAgain": "Kurulum çalıştırılmadı: Bu çalışma alanının mio.yaml dosyası, siz inceledikten sonra yeniden değişti.",
       "hostUnsupported": "Onaylandı. Mevcut çalışma alanında kurulumu çalıştırmak için alanın bulunduğu bilgisayarda Mio’yı güncelleyin.",
       "reviewAction": "Kurulumu incele",
       "branchDiffersTitle": "Bu çalışma alanının branch'inde farklı kurulum komutları var",
-      "branchDiffersBody": "Çalışma alanı oluşturuldu ancak kurulum çalıştırılmadı: Bu branch'teki <code>orca.yaml</code> onayladığınız dosyadan farklı. Bu komutları yalnızca <repo/> repository'sine güveniyorsanız bu çalışma alanında çalıştırın.",
+      "branchDiffersBody": "Çalışma alanı oluşturuldu ancak kurulum çalıştırılmadı: Bu branch'teki <code>mio.yaml</code> onayladığınız dosyadan farklı. Bu komutları yalnızca <repo/> repository'sine güveniyorsanız bu çalışma alanında çalıştırın.",
       "branchSetupScript": "Branch'in kurulum betiği",
       "runOnce": "Bir kez çalıştır",
       "alwaysTrust": "Her zaman güven",
-      "alwaysTrustScope": "“Her zaman güven” seçilirse <repo/> içindeki <code>orca.yaml</code> dosyasında gelecekte yapılan değişiklikler onay sorulmadan çalıştırılır."
+      "alwaysTrustScope": "“Her zaman güven” seçilirse <repo/> içindeki <code>mio.yaml</code> dosyasında gelecekte yapılan değişiklikler onay sorulmadan çalıştırılır."
     },
     "delete": {
       "loss": {
@@ -26436,7 +26435,7 @@
       "failed": "Doğrulanamıyor: yerel terminaller yenilenemedi. Son gözlemlenen terminaller gösteriliyor.",
       "retry": "Yeniden dene",
       "loading": "Terminaller yükleniyor…",
-      "noLocalOrcaPtys": "Yerel Mio PTY'si yok",
+      "noLocalMioPtys": "Yerel Mio PTY'si yok",
       "openNamed": "{{terminal}} terminalini aç",
       "endNamed": "{{terminal}} terminalini sonlandır",
       "endShort": "Sonlandır",
@@ -26458,7 +26457,7 @@
     "killAllLocal": "Tüm yerel oturumları sonlandır",
     "killFailed": "Terminal sonlandırılamadı. Son gözlemlenen oturumlar korunur.",
     "owner": {
-      "orca": "Mio",
+      "mio": "Mio",
       "agents": "Ajanlar",
       "otherTerminals": "Diğer terminaller",
       "privateBytes": "Mio, ajanlar ve terminaller için ayrılmış bellek"
@@ -26701,7 +26700,7 @@
       "writerUnavailable": "Mio'da profil kaydı başlatılamadı. Mio'yı yeniden başlatın; sorun devam ederse bu derlemeyi onarın veya yeniden yükleyin.",
       "publicationUnavailable": "Profil durumu Mio tarafından {{directory}} konumuna güvenli bir şekilde kaydedilemedi.",
       "publicationNeedsHardLinks": "Bu konum sabit bağlantıları desteklemeli ve Mio'nın bunları oluşturma izni olmalıdır.",
-      "publicationMoveData": "Klasör izinlerini kontrol etmeden veya Mio veri dizininin tamamını APFS, NTFS ya da ext4 gibi sabit bağlantıları destekleyen yazılabilir bir yerel dosya sistemine taşımadan önce Mio ve orcad uygulamalarını kapatın.",
+      "publicationMoveData": "Klasör izinlerini kontrol etmeden veya Mio veri dizininin tamamını APFS, NTFS ya da ext4 gibi sabit bağlantıları destekleyen yazılabilir bir yerel dosya sistemine taşımadan önce Mio ve miod uygulamalarını kapatın.",
       "publicationKeepFiles": "Özgün dizini ve tüm kurtarma dosyalarını saklayın."
     }
   },
@@ -26728,21 +26727,21 @@
       "waking": "Uyandırılıyor"
     },
     "remoteServerPairingErrors": {
-      "invalidPairingCode": "Geçersiz eşleştirme kodu. orca://pair?... biçiminde bir URL veya salt eşleştirme verisi bekleniyor.",
+      "invalidPairingCode": "Geçersiz eşleştirme kodu. mio://pair?... biçiminde bir URL veya salt eşleştirme verisi bekleniyor.",
       "selfPairingCode": "Bu eşleştirme kodu bu Mio örneğinin kendisi içindir. Kodu diğer bilgisayarda oluşturun.",
-      "managedDeployment": "Mio bu sunucuyu sizin için bir SSH sunucusunda çalıştırır; eşleştirmesi burada değiştirilemez veya kaldırılamaz. Hizmetten çıkarmak için `orca environment stop --environment <name> --yes` komutunu çalıştırın ya da Ayarlar > SSH sunucularınızda Mio bölümünü kullanın; SSH sunucusu artık yoksa `orca environment forget --environment <name> --yes` komutunu çalıştırın.",
+      "managedDeployment": "Mio bu sunucuyu sizin için bir SSH sunucusunda çalıştırır; eşleştirmesi burada değiştirilemez veya kaldırılamaz. Hizmetten çıkarmak için `mio environment stop --environment <name> --yes` komutunu çalıştırın ya da Ayarlar > SSH sunucularınızda Mio bölümünü kullanın; SSH sunucusu artık yoksa `mio environment forget --environment <name> --yes` komutunu çalıştırın.",
       "sshAccessChangePending": "Bu sunucunun SSH erişimi değişikliği tamamlanamadı. Eşleştirmesini değiştirmeden veya sunucuyu kaldırmadan önce Ayarlar > Uzak Mio Sunucuları > Eşleştirilmiş sunucular için SSH erişimi bölümünden yeniden deneyin veya iptal edin.",
       "sshAccessLinked": "Eşleştirmesini değiştirmeden veya sunucuyu kaldırmadan önce Ayarlar > Uzak Mio Sunucuları > Eşleştirilmiş sunucular için SSH erişimi bölümünden bu sunucunun SSH erişimi bağlantısını kaldırın.",
       "alreadyPairedCloudWorkspace": "Bu sunucu zaten \"{{name}}\" olarak eşleştirilmiş. Devam ettirildiğinde sunucuyu yeniden eşleştiren bir bulut çalışma alanına ait.",
       "alreadyPairedCloudIdentity": "Bu sunucu zaten \"{{name}}\" olarak eşleştirilmiş. Bulut çalışma alanının sunucusu bu sunucunun kimliğini yeniden kullandığı için kaydedilmedi.",
       "alreadyPairedWslHost": "Bu sunucu zaten \"{{name}}\" olarak eşleştirilmiş. Mio bu sunucuyu bir WSL ana makinesi olarak yönetir; bu nedenle eşleştirmesi burada değiştirilemez.",
-      "alreadyPairedManagedDeployment": "Bu sunucu zaten \"{{name}}\" olarak eşleştirilmiş. Mio bu sunucuyu sizin için bir SSH sunucusunda çalıştırır; eşleştirmesi burada değiştirilemez veya kaldırılamaz. Hizmetten çıkarmak için `orca environment stop --environment <name> --yes` komutunu çalıştırın ya da Ayarlar > SSH sunucularınızda Mio bölümünü kullanın; SSH sunucusu artık yoksa `orca environment forget --environment <name> --yes` komutunu çalıştırın.",
+      "alreadyPairedManagedDeployment": "Bu sunucu zaten \"{{name}}\" olarak eşleştirilmiş. Mio bu sunucuyu sizin için bir SSH sunucusunda çalıştırır; eşleştirmesi burada değiştirilemez veya kaldırılamaz. Hizmetten çıkarmak için `mio environment stop --environment <name> --yes` komutunu çalıştırın ya da Ayarlar > SSH sunucularınızda Mio bölümünü kullanın; SSH sunucusu artık yoksa `mio environment forget --environment <name> --yes` komutunu çalıştırın.",
       "alreadyPairedSshAccessChangePending": "Bu sunucu zaten \"{{name}}\" olarak eşleştirilmiş. Bu sunucunun SSH erişimi değişikliği tamamlanamadı. Eşleştirmesini değiştirmeden veya sunucuyu kaldırmadan önce Ayarlar > Uzak Mio Sunucuları > Eşleştirilmiş sunucular için SSH erişimi bölümünden yeniden deneyin veya iptal edin.",
       "alreadyPairedSshAccessLinked": "Bu sunucu zaten \"{{name}}\" olarak eşleştirilmiş. Eşleştirmesini değiştirmeden veya sunucuyu kaldırmadan önce Ayarlar > Uzak Mio Sunucuları > Eşleştirilmiş sunucular için SSH erişimi bölümünden bu sunucunun SSH erişimi bağlantısını kaldırın.",
       "alreadyPairedAddAgain": "Bu sunucu zaten \"{{name}}\" olarak eşleştirilmiş. Bağlantısını güncellemek için Ayarlar > Uzak Mio Sunucuları bölümünden yeniden ekleyin.",
       "alreadyPairedUnreadable": "Bu sunucu zaten \"{{name}}\" olarak eşleştirilmiş, ancak sunucunun kayıtlı ayarları Mio'nın bu sürümünde okunamıyor.",
       "nameTaken": "\"{{name}}\" adlı bir sunucu zaten var.",
-      "idNeedsNewerOrca": "Bu kimliğe sahip bir sunucu, Mio'nın daha yeni bir sürümünü gerektiren bir biçimde zaten var.",
+      "idNeedsNewerMio": "Bu kimliğe sahip bir sunucu, Mio'nın daha yeni bir sürümünü gerektiren bir biçimde zaten var.",
       "hostSaveFailed": "Mio sunucuyu doğruladı ancak sunucu kaydedilemedi. Yerel ayar depolamasını kontrol edip yeniden deneyin.",
       "repairSaveFailed": "Mio sunucuyu doğruladı ancak yeni eşleştirme kaydedilemedi. Yerel ayar depolamasını kontrol edip yeniden deneyin.",
       "repairCloudWorkspace": "Bu sunucu, devam ettirildiğinde onu yeniden eşleştiren bir bulut çalışma alanına ait."
@@ -27107,13 +27106,13 @@
     },
     "setupTrust": {
       "reviewTitle": "Bu otomasyonun yeni kurulum komutları onaylansın mı?",
-      "reviewBody": "Dalının <code>orca.yaml</code> kurulum komutları değiştiği için bir çalıştırma kurulumu atladı. Onaylarsanız sonraki çalıştırmalar bu komutları kullanır. Yalnızca <repo/> deposuna güveniyorsanız onaylayın.",
+      "reviewBody": "Dalının <code>mio.yaml</code> kurulum komutları değiştiği için bir çalıştırma kurulumu atladı. Onaylarsanız sonraki çalıştırmalar bu komutları kullanır. Yalnızca <repo/> deposuna güveniyorsanız onaylayın.",
       "approved": "Kurulum onaylandı. Bu otomasyonun sonraki çalıştırmaları onu çalıştıracak.",
-      "skippedSinceApproved": "Dalının orca.yaml kurulum komutları değiştiği için bu çalıştırmada kurulum çalışmadı. Komutlar o zamandan beri onaylandı; sonraki çalıştırmalar onları çalıştıracak.",
-      "skippedReview": "Kurulum çalışmadı: bu çalıştırmanın dalındaki orca.yaml kurulum komutları bu otomasyon için onaylananlardan farklı. Sonraki çalıştırmalarda kurulumun çalışması için onları inceleyin.",
+      "skippedSinceApproved": "Dalının mio.yaml kurulum komutları değiştiği için bu çalıştırmada kurulum çalışmadı. Komutlar o zamandan beri onaylandı; sonraki çalıştırmalar onları çalıştıracak.",
+      "skippedReview": "Kurulum çalışmadı: bu çalıştırmanın dalındaki mio.yaml kurulum komutları bu otomasyon için onaylananlardan farklı. Sonraki çalıştırmalarda kurulumun çalışması için onları inceleyin.",
       "reviewAction": "Kurulumu incele",
       "listSkipped": "Kurulum atlandı",
-      "listSkippedTitle": "Dalının orca.yaml kurulum komutları değiştiği için son çalıştırma kurulumu atladı. Eylemler menüsünden inceleyin."
+      "listSkippedTitle": "Dalının mio.yaml kurulum komutları değiştiği için son çalıştırma kurulumu atladı. Eylemler menüsünden inceleyin."
     },
     "botTarget": {
       "hostNeedsUpdate": "Botlarının otomasyon kullanabilmesi için {host} üzerindeki Mio sunucusunu güncelleyin.",
@@ -27125,7 +27124,7 @@
       "resultsToChannelNeedsSlack": "Bir kanal (önce Slack’i bağlayın)",
       "resultsToThread": "Olayın konuşma dizisi",
       "resultsToThreadNeedsEvents": "Olayın gerçekleştiği yazışma (yalnızca olayla tetiklenen yeni sohbetlerde)",
-      "resultsToThreadUnsupported": "Olayın gerçekleştiği yazışma (Orca Cloud henüz desteklemiyor)",
+      "resultsToThreadUnsupported": "Olayın gerçekleştiği yazışma (Mio Cloud henüz desteklemiyor)",
       "resultsToNone": "Hiçbir yere",
       "channelPlaceholder": "#kanal veya Slack bağlantısı",
       "channelLabel": "Kanal",
@@ -27194,8 +27193,8 @@
     },
     "wontFire": "Çalışmayacak: {{connectors}} bağlantısı gerekiyor",
     "eventsWontFire": "Yalnızca zamanlamaya göre çalışır: Olaylar için {{connectors}} bağlantısı gerekiyor",
-    "webhooksOff": "Çalışmayacak: Orca Cloud henüz webhook’ları desteklemiyor",
-    "webhooksOffScheduled": "Yalnızca zamanlamaya göre çalışır: Orca Cloud henüz webhook’ları desteklemiyor",
+    "webhooksOff": "Çalışmayacak: Mio Cloud henüz webhook’ları desteklemiyor",
+    "webhooksOffScheduled": "Yalnızca zamanlamaya göre çalışır: Mio Cloud henüz webhook’ları desteklemiyor",
     "openConnectors": "Bağlayıcıları aç",
     "hostUnreachable": "{{host}} sunucusuna ulaşılamadı. Yeniden bağlandığında tekrar deneyin."
   },
@@ -27476,7 +27475,7 @@
       "suspendExitedWithoutCode": "Askıya alma işlemi sona erdi. Çıkış kodu bilinmiyor.",
       "resumeExited": "Sürdürme işlemi {{exitCode}} çıkış koduyla sona erdi.",
       "resumeExitedWithoutCode": "Sürdürme işlemi sona erdi. Çıkış kodu bilinmiyor.",
-      "recipeTimedOut": "Kurulum tarifinin {{mode}} adımı {{timeout}} içinde tamamlanmadığı için Mio adımı durdurdu. Tarifin çıktısını kontrol edin. Daha fazla süre gerekiyorsa orca.yaml dosyasında timeoutSeconds değerini artırın.",
+      "recipeTimedOut": "Kurulum tarifinin {{mode}} adımı {{timeout}} içinde tamamlanmadığı için Mio adımı durdurdu. Tarifin çıktısını kontrol edin. Daha fazla süre gerekiyorsa mio.yaml dosyasında timeoutSeconds değerini artırın.",
       "provisionInterrupted": "Sanal makine oluşturulurken Mio durdu. Sağlayıcıda ayrılmış olabilecek kaynakları serbest bırakmak için sanal makineyi silin."
     }
   },
@@ -28088,7 +28087,7 @@
         "noAgents": "Ajan yok",
         "noAgentsAvailable": "Kullanılabilir ajan yok",
         "pictureLoading": "Görsel yükleniyor…",
-        "updateOrca": "Mio’yı güncelleyin"
+        "updateMio": "Mio’yı güncelleyin"
       },
       "agentClaude": "Claude Code",
       "hostUnreachable": "{{host}} adresine ulaşılamıyor",
@@ -28153,7 +28152,7 @@
       "wslSetup": {
         "waiting": "{{distro}} bekleniyor…",
         "starting": "{{distro}} başlatılıyor",
-        "installing": "Mio'nın sunucusu ~/.orca-remote konumuna yükleniyor",
+        "installing": "Mio'nın sunucusu ~/.mio-remote konumuna yükleniyor",
         "connecting": "Bağlanıyor",
         "findingAgents": "{{distro}} içinde ajanlar aranıyor",
         "installingHint": "İlk seferde Linux Node çalışma zamanı da indirilir.",
@@ -28851,25 +28850,25 @@
       "deleteDescription": "<name/> ve çalıştırma geçmişini sil."
     },
     "cloudSignIn": {
-      "eventsHostChat": "{{source}} olayları için {{host}} üzerinde Orca Cloud oturumu açılması gerekiyor. Oturum açıldığında bu kuralı kaydedeceğim.",
+      "eventsHostChat": "{{source}} olayları için {{host}} üzerinde Mio Cloud oturumu açılması gerekiyor. Oturum açıldığında bu kuralı kaydedeceğim.",
       "signIn": "Oturum aç",
-      "webhooksHostChat": "Webhook'lar için {{host}} üzerinde Orca Cloud oturumu açılması gerekiyor. Oturum açıldığında onu oluşturacağım.",
-      "webhooksNotReaching": "Orca Cloud {{name}} botuna ulaşamıyor, bu yüzden henüz webhook oluşturamıyor.",
+      "webhooksHostChat": "Webhook'lar için {{host}} üzerinde Mio Cloud oturumu açılması gerekiyor. Oturum açıldığında onu oluşturacağım.",
+      "webhooksNotReaching": "Mio Cloud {{name}} botuna ulaşamıyor, bu yüzden henüz webhook oluşturamıyor.",
       "automationScheduledOnly": "Yalnızca zamanlamasına göre çalışır. Mio oturumu kapalıyken olay tetikleyicileri duraklatılır.",
       "automationPaused": "Mio oturumu kapalıyken duraklatıldı",
       "botOff": "Mio oturumu kapalı · Slack, olaylar ve paylaşım devre dışı",
       "accessRequests": "Erişim istekleri için Mio'da oturum açmanız gerekir.",
-      "slack": "Slack, Orca Cloud üzerinden bağlanır. Devam etmek için Mio'da oturum açın.",
-      "github": "GitHub, Orca Cloud üzerinden bağlanır. Devam etmek için Mio'da oturum açın.",
-      "linear": "Linear, Orca Cloud üzerinden bağlanır. Devam etmek için Mio'da oturum açın.",
+      "slack": "Slack, Mio Cloud üzerinden bağlanır. Devam etmek için Mio'da oturum açın.",
+      "github": "GitHub, Mio Cloud üzerinden bağlanır. Devam etmek için Mio'da oturum açın.",
+      "linear": "Linear, Mio Cloud üzerinden bağlanır. Devam etmek için Mio'da oturum açın.",
       "cancel": "İptal",
       "paused": "Oturum kapalı olduğu için duraklatıldı",
       "needsSignIn": "Oturum açmak gerekiyor",
-      "toldBot": "Artık Orca Cloud'da oturum açtım.",
+      "toldBot": "Artık Mio Cloud'da oturum açtım.",
       "signedIn": "Mio oturumu açık",
       "continue": "Devam et",
-      "webhooksChat": "Webhook oluşturmak için Orca Cloud oturumu gerekir. Oturum açtığınızda oluşturacağım.",
-      "eventsChat": "{{source}} olayları için Orca Cloud oturumu gerekir. Oturum açtığınızda bu kuralı kaydedeceğim."
+      "webhooksChat": "Webhook oluşturmak için Mio Cloud oturumu gerekir. Oturum açtığınızda oluşturacağım.",
+      "eventsChat": "{{source}} olayları için Mio Cloud oturumu gerekir. Oturum açtığınızda bu kuralı kaydedeceğim."
     },
     "errors": {
       "unsavedDrafts": "Klasöründe kaydedilmemiş düzenleyici değişiklikleri var. Bunları kaydedin veya kapatın, ardından silmeyi tekrar deneyin.",
@@ -29086,7 +29085,7 @@
       "botWorkspaceUnavailable": "Bu ajanın çalışma alanı şu anda burada kullanılamıyor, bu yüzden sayfa orada açılamıyor.",
       "signIn": {
         "readAgain": "Tekrar dene",
-        "unconfigured": "{{host}} üzerindeki Mio, Orca Cloud oturum açma desteği olmadan derlenmiş. Oturum açmak için oraya Mio'nın yayın sürümünü yükleyin.",
+        "unconfigured": "{{host}} üzerindeki Mio, Mio Cloud oturum açma desteği olmadan derlenmiş. Oturum açmak için oraya Mio'nın yayın sürümünü yükleyin.",
         "unread": "{{host}} üzerindeki Mio oturumu okunamadı.",
         "updateFirst": "{{host}} üzerindeki Mio'yı güncelleyin, ardından buradan oturum açın.",
         "waitingFirst": "{{host}} için Mio tarayıcısını açın ve {{host}} üzerinde kullanılacak Mio hesabıyla oturum açın. Sayfada {{code}} kodunu gördüğünüzden emin olun.",
@@ -29099,7 +29098,7 @@
         "trust": "{{host}} ile eşleştirilmiş herkes bu sunucudaki hesabın bağlayıcılarını kullanabilir."
       },
       "errors": {
-        "signedOut": "{{service}} bağlantısını kurmak için {{host}} üzerinde Orca Cloud oturumu açın.",
+        "signedOut": "{{service}} bağlantısını kurmak için {{host}} üzerinde Mio Cloud oturumu açın.",
         "accountChanged": "{{host}} üzerindeki Mio oturumu değişti. Baştan başlayın.",
         "accountChangedHere": "Bu bilgisayardaki Mio oturumu değişti. Baştan başlayın.",
         "notRouted": "{{service}} sayfasının {{host}} üzerindeki Mio tarayıcısında açılması gerekiyor. {{host}} bağlantısını yeniden kurup baştan başlayın."
@@ -29110,7 +29109,7 @@
         "notReachingHost": "Slack, Linear ve GitHub, {{host}} üzerindeki botlara ulaşamıyor.",
         "notReaching": "Slack, Linear ve GitHub, {{name}} botuna ulaşamıyor.",
         "updateNeeded": "{{name}} botunun bağlayıcılarını buradan yapılandırmak için {{host}} üzerindeki Mio'yı güncelleyin.",
-        "unreachable": "{{host}}, Orca Cloud'a ulaşamıyor.",
+        "unreachable": "{{host}}, Mio Cloud'a ulaşamıyor.",
         "cantSave": "{{host}}, Mio oturumunu kaydedemiyor: {{reason}}",
         "cantSaveNext": "{{host}} üzerinde anahtar zincirinin kilidini açın veya yeni bir zincir oluşturun. Ardından orada Mio'yı yeniden başlatıp buradan oturum açın.",
         "lapsed": "{{host}} üzerinde {{email}} için açılan Mio oturumu değişti.",
@@ -29203,7 +29202,7 @@
       "computerFoot": "Bağlayıcıları, araçları ve dosyaları bu bilgisayarda bulunur.",
       "pairedServer": "Eşleştirilmiş sunucu · Bu botun sohbetlerini, araçlarını ve otomasyonlarını çalıştırır",
       "thisComputerDetail": "Bu bilgisayar",
-      "orcaAccount": "Mio hesabı",
+      "mioAccount": "Mio hesabı",
       "folder": "Klasör",
       "copyPath": "Yolu kopyala",
       "topicFiles": "Konu dosyaları",
@@ -29368,8 +29367,8 @@
         "prepareAgain": "Bu arada bot başka bir pencereden paylaşıldı. “Botu paylaş”ı yeniden açın.",
         "stopped": "Bu bağlantı devre dışı bırakıldı. Yeni bağlantı oluşturmak için yeniden yayımlayın.",
         "moved": "Bu bağlantı başka bir yerde güncellendi. Güncel hâlini görmek için “Botu paylaş”ı yeniden açın.",
-        "unavailable": "Orca Cloud henüz bot paylaşımlarını kabul etmiyor.",
-        "avatarRefused": "Orca Cloud botun resmini kabul etmedi. Başka bir resim seçip yeniden deneyin.",
+        "unavailable": "Mio Cloud henüz bot paylaşımlarını kabul etmiyor.",
+        "avatarRefused": "Mio Cloud botun resmini kabul etmedi. Başka bir resim seçip yeniden deneyin.",
         "tooLarge": "Bu bot paylaşılamayacak kadar büyük. Bazı bellek dosyalarını veya becerileri paylaşım dışında bırakıp yeniden deneyin."
       }
     },
@@ -29788,9 +29787,9 @@
       "importSetupFile": "Dosyayı içe aktar",
       "hostChoice": {
         "description": "{{bot}} botunun Gmail, Takvim ve Drive hesaplarınıza nasıl giriş yapacağını seçin.",
-        "orca": "Mio’da barındırılıyor",
+        "mio": "Mio’da barındırılıyor",
         "soon": "Yakında",
-        "orcaNote": "Google ile oturum açın.",
+        "mioNote": "Google ile oturum açın.",
         "self": "Kendi sunucunuzda",
         "selfNote": "Kendi Google uygulamanız.",
         "continue": "Devam et"
@@ -29950,7 +29949,7 @@
         "step1": "Slack uygulama ayarlarında “Your App Configuration Tokens” bölümünü bulun ve “Generate Token”ı seçin.",
         "step2": "Botunuz için çalışma alanını seçin.",
         "step3": "Yenileme belirtecini (Refresh Token) kopyalayıp aşağıya yapıştırın.",
-        "kept": "Orca Cloud bu belirteci şifreli olarak saklar. Böylece bu çalışma alanına ekleyeceğiniz diğer botları tek tıklamayla bağlayabilirsiniz.",
+        "kept": "Mio Cloud bu belirteci şifreli olarak saklar. Böylece bu çalışma alanına ekleyeceğiniz diğer botları tek tıklamayla bağlayabilirsiniz.",
         "label": "Yapılandırma yenileme belirteci",
         "accessPasted": "Bu, erişim belirteci (Access Token). Yanındaki yenileme belirtecini (Refresh Token) kopyalayın.",
         "openSettings": "Slack uygulama ayarlarını aç",
@@ -29964,10 +29963,10 @@
         "reconnectFor": "Çalışma alanı {{teamId}}",
         "reconnect": "Yeniden bağlan",
         "forgotten": "Kayıtlı belirteç kaldırıldı. Mevcut botlar Slack’te kalır. Bu çalışma alanına yeni bot eklemek için yeni bir belirteç gerekir.",
-        "description": "Orca Cloud, her botun Slack uygulamasını oluşturabilmek için çalışma alanı başına bir şifreli belirteç saklar.",
+        "description": "Mio Cloud, her botun Slack uygulamasını oluşturabilmek için çalışma alanı başına bir şifreli belirteç saklar.",
         "forget": "Unut",
         "title": "Slack çalışma alanları",
-        "descriptionFor": "Orca Cloud, {{account}} hesabı için her çalışma alanında bir şifreli belirteç saklar. Bu belirteçle kurulan botların sahibi, bağlantıyı kuran Slack kullanıcısıdır.",
+        "descriptionFor": "Mio Cloud, {{account}} hesabı için her çalışma alanında bir şifreli belirteç saklar. Bu belirteçle kurulan botların sahibi, bağlantıyı kuran Slack kullanıcısıdır.",
         "installedBy": "{{bot}} · Kuran: @{{user}}"
       },
       "errors": {
@@ -29976,11 +29975,11 @@
         "rateLimited": "Çok fazla deneme yapıldı. Bir dakika bekleyip yeniden deneyin.",
         "slackUnavailable": "Slack yanıt vermedi. Yeniden deneyin.",
         "slackRefused": "Slack uygulamanın kurulmasına izin vermedi.",
-        "unknownBot": "Bu bot henüz Orca Cloud’da görünmüyor. Bir dakika sonra yeniden deneyin.",
+        "unknownBot": "Bu bot henüz Mio Cloud’da görünmüyor. Bir dakika sonra yeniden deneyin.",
         "wrongWorkspace": "Bu botun Slack uygulaması başka bir çalışma alanında. Önce uygulamayı Slack’ten kaldırın.",
         "notInstalled": "Önce bu botu Slack’e ekleyin.",
-        "signedOut": "Slack’i bağlamak için Orca Cloud’da oturum açın.",
-        "unreachable": "Orca Cloud’a ulaşılamadı. Bağlantınızı kontrol edip yeniden deneyin.",
+        "signedOut": "Slack’i bağlamak için Mio Cloud’da oturum açın.",
+        "unreachable": "Mio Cloud’a ulaşılamadı. Bağlantınızı kontrol edip yeniden deneyin.",
         "handOffExpired": "Bu aktarımın süresi dolmuş veya bağlantı zaten kullanılmış. Yeniden deneyin."
       },
       "howToAsk": "Bir kanalda <code>@{{name}}</code> yazarak bottan bahsedin veya bota doğrudan mesaj gönderin.",
@@ -29999,12 +29998,12 @@
         "anotherWay": "Başka bir yolla kur"
       },
       "postAs": {
-        "orcaUser": "Mio kullanıcısı",
+        "mioUser": "Mio kullanıcısı",
         "thisComputer": "Bu bilgisayar",
         "caption": "Bu botun Slack yazışmalarında",
         "approve": "Slack’te onayla",
         "cancel": "İptal",
-        "viaOrca": "{{name}} (Mio aracılığıyla)",
+        "viaMio": "{{name}} (Mio aracılığıyla)",
         "app": "UYGULAMA",
         "sample": "Ondan sonra yayımla",
         "line": "Mio’dan bir Slack yazışmasına verdiğiniz yanıt <picker>{{name}}</picker> adına gönderilir",
@@ -30019,7 +30018,7 @@
         "why": "Slack artık bu çalışma alanının kayıtlı belirtecini kabul etmiyor.",
         "submit": "Yeniden bağlan",
         "about": "Slack belirteçleri hakkında",
-        "kept": "Orca Cloud yeni belirteci şifreli olarak saklar. Böylece bu çalışma alanına ekleyeceğiniz sonraki botları tek tıklamayla bağlayabilirsiniz.",
+        "kept": "Mio Cloud yeni belirteci şifreli olarak saklar. Böylece bu çalışma alanına ekleyeceğiniz sonraki botları tek tıklamayla bağlayabilirsiniz.",
         "mineMac": "Bu Mac’teki belirtecin süresi doldu. Yeni bir belirteç yapıştırın.",
         "mine": "Bu bilgisayardaki belirtecin süresi doldu. Yeni bir belirteç yapıştırın.",
         "paste": "Yeniden bağlanmak için yeni bir belirteç yapıştırın.",
@@ -30047,8 +30046,8 @@
         "reconnectFailed": "Mio hâlâ {{host}} sunucusuna ulaşamıyor."
       },
       "approve": {
-        "noteUntil": "{{time}} saatine kadar, yalnızca bir kez çalışır. Orada Slack’e kendi hesabınızla giriş yapın; Orca Cloud onayı {{host}} sunucusuna iletir.",
-        "note": "Yalnızca bir kez çalışır. Orada Slack’e kendi hesabınızla giriş yapın; Orca Cloud onayı {{host}} sunucusuna iletir.",
+        "noteUntil": "{{time}} saatine kadar, yalnızca bir kez çalışır. Orada Slack’e kendi hesabınızla giriş yapın; Mio Cloud onayı {{host}} sunucusuna iletir.",
+        "note": "Yalnızca bir kez çalışır. Orada Slack’e kendi hesabınızla giriş yapın; Mio Cloud onayı {{host}} sunucusuna iletir.",
         "noteUntilHere": "{{time}} saatine kadar, yalnızca bir kez çalışır. Orada Slack’e kendi hesabınızla giriş yapın.",
         "noteHere": "Yalnızca bir kez çalışır. Orada Slack’e kendi hesabınızla giriş yapın.",
         "openOn": "Slack’i {{host}} üzerinde aç",
@@ -30245,8 +30244,8 @@
         "notAMember": "Linear çalışma alanından kişi seçebilmek için o alanın tam üyesi olmanız gerekir.",
         "rateLimited": "Çok fazla deneme yapıldı. Bir dakika bekleyip yeniden deneyin.",
         "unavailable": "Linear yanıt vermedi. Yeniden deneyin.",
-        "signedOut": "Linear’ı bağlamak için Orca Cloud’da oturum açın.",
-        "unreachable": "Orca Cloud’a ulaşılamadı. Bağlantınızı kontrol edip yeniden deneyin.",
+        "signedOut": "Linear’ı bağlamak için Mio Cloud’da oturum açın.",
+        "unreachable": "Mio Cloud’a ulaşılamadı. Bağlantınızı kontrol edip yeniden deneyin.",
         "wrongAccount": "Oturum açma işlemi başka bir Mio hesabından başlatılmış. Linear’ı bu hesaptan yeniden bağlayın.",
         "replaced": "Linear bağlantısı tamamlanmadı. Sonradan başlatılan bir Linear veya GitHub bağlantısı bu işlemin yerini almış olabilir. Baştan başlayın."
       },
@@ -30348,8 +30347,8 @@
         "off": "GitHub desteği yakında geliyor.",
         "rateLimited": "Çok fazla deneme yapıldı. Bir dakika bekleyip yeniden deneyin.",
         "unavailable": "GitHub yanıt vermedi. Yeniden deneyin.",
-        "signedOut": "GitHub’ı bağlamak için Orca Cloud’da oturum açın.",
-        "unreachable": "Orca Cloud’a ulaşılamadı. Bağlantınızı kontrol edip yeniden deneyin.",
+        "signedOut": "GitHub’ı bağlamak için Mio Cloud’da oturum açın.",
+        "unreachable": "Mio Cloud’a ulaşılamadı. Bağlantınızı kontrol edip yeniden deneyin.",
         "wrongAccount": "Oturum açma işlemi başka bir Mio hesabından başlatılmış. Bu Mio hesabından GitHub ile yeniden oturum açın.",
         "alreadyLinked": "Bu Mio hesabı başka bir GitHub kullanıcısına bağlı. Önce Ayarlar › Botlar › GitHub bölümünden mevcut bağlantıyı kaldırın.",
         "replaced": "GitHub bağlantısı tamamlanmadı. Sonradan başlatılan bir Linear veya GitHub bağlantısı bu işlemin yerini almış olabilir. Baştan başlayın."
@@ -30645,7 +30644,7 @@
       "wontStart": "Başlamaz",
       "finishInBrowser": "Tarayıcıda tamamla",
       "cantReach": "Ulaşılamıyor",
-      "signInOrca": "Claude ve Codex ile çalışır",
+      "signInMio": "Claude ve Codex ile çalışır",
       "finishing": "Oturum açma tamamlanıyor…",
       "updateHost": "Uygulamalarda oturum açmak için {{host}} üzerindeki Mio'yı güncelleyin",
       "updateServer": "Uygulamalarda oturum açmak için sunucudaki Mio'yı güncelleyin",
@@ -30940,7 +30939,7 @@
   "tauri": {
     "runtimeInit": {
       "description": "Mio could not start its local runtime, so the previous connection was not reused. Retry to start it again.",
-      "hint": "If this keeps failing, the runtime log (orcad-supervisor-stderr.log) has the crash details.",
+      "hint": "If this keeps failing, the runtime log (miod-supervisor-stderr.log) has the crash details.",
       "retry": "Retry",
       "title": "Local runtime failed to start"
     }
@@ -30981,7 +30980,7 @@
       "deleteConfirm": "删除",
       "deletePresetDescription": "确定要从列表中移除预设工作流「{{name}}」吗？",
       "deleteTitle": "删除工作流",
-      "deleteYamlDescription": "确定要删除工作流「{{name}}」吗？这将从 .orca/workflows 中移除对应的 YAML 文件。",
+      "deleteYamlDescription": "确定要删除工作流「{{name}}」吗？这将从 .mio/workflows 中移除对应的 YAML 文件。",
       "duplicate": "创建副本",
       "editYaml": "编辑 YAML",
       "open": "打开工作流",

@@ -71,14 +71,14 @@ function writeNoticeSentences(t: Translate): Record<AgentSessionWriteNoticeSente
       t('session.writeNotice.freeDiskSpace', 'Free up space on that disk, then try again.'),
     savedInOtherFolder: () =>
       t('session.writeNotice.savedInOtherFolder', 'This conversation was saved in another folder.'),
-    savedByNewerOrca: () =>
-      t('session.writeNotice.savedByNewerOrca', 'Chats were saved by a newer Mio.'),
-    updateOrcaToKeepUsing: () =>
-      t('session.writeNotice.updateOrcaToKeepUsing', 'Update Mio to keep using them.'),
-    chatSavedByNewerOrca: () =>
-      t('session.writeNotice.chatSavedByNewerOrca', 'This chat was saved by a newer Mio.'),
-    updateOrcaToOpenChat: () =>
-      t('session.writeNotice.updateOrcaToOpenChat', 'Update Mio to open it.'),
+    savedByNewerMio: () =>
+      t('session.writeNotice.savedByNewerMio', 'Chats were saved by a newer Mio.'),
+    updateMioToKeepUsing: () =>
+      t('session.writeNotice.updateMioToKeepUsing', 'Update Mio to keep using them.'),
+    chatSavedByNewerMio: () =>
+      t('session.writeNotice.chatSavedByNewerMio', 'This chat was saved by a newer Mio.'),
+    updateMioToOpenChat: () =>
+      t('session.writeNotice.updateMioToOpenChat', 'Update Mio to open it.'),
     unsupported: () =>
       t(
         'session.writeNotice.unsupported',

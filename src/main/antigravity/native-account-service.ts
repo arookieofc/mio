@@ -26,12 +26,12 @@ export type AntigravityCredentialBackend = {
   parse?(contents: string): AntigravityNativeCredential
   read(): Promise<AntigravityNativeCredential | null>
   write(contents: string, expected: string | null): Promise<void>
-  /** Only where `read` can raise a keychain dialog (macOS): what Orca can learn without one. */
+  /** Only where `read` can raise a keychain dialog (macOS): what Mio can learn without one. */
   readWithoutPrompt?(): Promise<AntigravityQuietRead>
 }
 
 export type AntigravityLaunchRestore = {
-  /** True while Orca's own agy sign-in may have put a login it hasn't saved yet in the slot. */
+  /** True while Mio's own agy sign-in may have put a login it hasn't saved yet in the slot. */
   signInHoldsLogin: () => boolean
 }
 
@@ -83,7 +83,7 @@ export class AntigravityAccountService {
     return antigravityAccountState(vault, login, Boolean(this.launchRestore))
   }
 
-  /** Reads only Orca's saved accounts, never agy's login, and waits on no other account work. */
+  /** Reads only Mio's saved accounts, never agy's login, and waits on no other account work. */
   async readSelection(): Promise<{ selectedAccountId: string | null; accountIds: string[] }> {
     const vault = await this.store.read()
     return {
@@ -177,7 +177,7 @@ export class AntigravityAccountService {
         throw new Error('Switch agy to another account before removing the one it is signed in to.')
       }
       vault.accounts = vault.accounts.filter((entry) => entry.id !== id)
-      // Only Orca's snapshot goes; agy keeps its own login, so a removed selection must stop gating launches.
+      // Only Mio's snapshot goes; agy keeps its own login, so a removed selection must stop gating launches.
       if (vault.selectedAccountId === id) {
         vault.selectedAccountId = null
       }
@@ -249,7 +249,7 @@ export class AntigravityAccountService {
       // From the write on, what this restore read no longer names agy's login.
       delete seen.login
       await this.switchNative(selected, current)
-      // No vault write: both logins are already saved, and another Orca process selecting meanwhile wins.
+      // No vault write: both logins are already saved, and another Mio process selecting meanwhile wins.
       if ((await this.store.read()).selectedAccountId !== selected.id) {
         throw new Error('Antigravity snapshots changed during selection; refresh before retrying.')
       }

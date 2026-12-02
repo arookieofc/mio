@@ -6,7 +6,7 @@ import {
   KEPT_TRANSCRIPTS_PER_TAB,
   useNativeChatViewMemory
 } from '../../pane/ownership/native-chat-view-memory'
-import { useOrcaWindowForegroundFocused } from '@/attention/use-orca-window-foreground-focused'
+import { useMioWindowForegroundFocused } from '@/attention/use-mio-window-foreground-focused'
 import { compareAgentJournalPositions } from '../../../../../../shared/agent-session/journal/agent-session-journal-position'
 import type { AgentJournalPosition } from '../../../../../../shared/agent-session/journal/agent-session-journal-types'
 import { useAppStore } from '@/store'
@@ -201,7 +201,7 @@ export function useNativeChatNewRowsMarker(
 } {
   // Off tracks nothing, so nothing is ever marked.
   const enabled = useAppStore((state) => nativeChatMarksNewMessages(state.settings))
-  const focused = useOrcaWindowForegroundFocused(enabled && isShowingLatest)
+  const focused = useMioWindowForegroundFocused(enabled && isShowingLatest)
   const watching = !enabled || focused
   const kept = useNativeChatViewMemory<Seen>(
     memoryKey === undefined ? undefined : `new-rows:${memoryKey}`,

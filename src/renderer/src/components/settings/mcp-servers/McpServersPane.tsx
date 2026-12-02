@@ -1,5 +1,5 @@
-// Settings › MCP servers: the picked host's servers by where they come from. Yours (added in Orca),
-// From plugins, and In your agents (set up inside an agent, with Move to Orca).
+// Settings › MCP servers: the picked host's servers by where they come from. Yours (added in Mio),
+// From plugins, and In your agents (set up inside an agent, with Move to Mio).
 import React, { useState } from 'react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'

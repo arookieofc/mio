@@ -1,4 +1,4 @@
-import type { OrcaVmRecipeLifecycleMode } from '../../workspace-setup/orca-yaml-hook-types'
+import type { MioVmRecipeLifecycleMode } from '../../workspace-setup/mio-yaml-hook-types'
 import { formatEphemeralVmRecipeTimeout } from './ephemeral-vm-recipe-timeouts'
 
 // One English table for ephemeral VM failures: main builds the wire/persisted English, the renderer translates by code.
@@ -28,7 +28,7 @@ export const EPHEMERAL_VM_FAILURE_COPY = {
   resumeExited: 'Resume exited with code {{exitCode}}.',
   resumeExitedWithoutCode: 'Resume exited with code unknown.',
   recipeTimedOut:
-    'The recipe {{mode}} step did not finish within {{timeout}}, so Mio stopped it. Check the recipe output, or raise timeoutSeconds in orca.yaml if it needs longer.',
+    'The recipe {{mode}} step did not finish within {{timeout}}, so Mio stopped it. Check the recipe output, or raise timeoutSeconds in mio.yaml if it needs longer.',
   destroyExited: 'Destroy exited with code {{exitCode}}.',
   destroyExitedWithoutCode: 'Destroy exited with code unknown.',
   destroyFailed: 'Destroy failed.',
@@ -46,7 +46,7 @@ type EphemeralVmFailureParams = {
   runtimeId?: string
   ref?: string
   exitCode?: number
-  mode?: OrcaVmRecipeLifecycleMode
+  mode?: MioVmRecipeLifecycleMode
   timeout?: string
   timeoutSeconds?: number
 }
@@ -97,7 +97,7 @@ export function ephemeralVmExitFailure(
 }
 
 export function ephemeralVmTimeoutFailure(
-  mode: OrcaVmRecipeLifecycleMode,
+  mode: MioVmRecipeLifecycleMode,
   timeoutSeconds: number
 ): EphemeralVmFailure {
   return ephemeralVmFailure('recipeTimedOut', {

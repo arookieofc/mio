@@ -2,7 +2,7 @@ import { useState, type ReactNode } from 'react'
 import { View, Text } from 'react-native'
 import { Globe } from 'lucide-react-native'
 import Svg, { Path } from 'react-native-svg'
-import { OrcaLogo } from '../components/icons/OrcaLogo'
+import { MioLogo } from '../components/icons/MioLogo'
 import { LIST_LEADING_INSET, ListRow } from '../components/list/ListGroup'
 import { useMobileTranslation } from '../i18n/use-mobile-translation'
 import { PRODUCT_NAME } from '../../../src/shared/app-lifecycle/identity/product-name'
@@ -53,7 +53,7 @@ export default function AboutScreen({
   return (
     <SettingsScreen title={t('settings.aboutScreen.title', 'About')} onBack={onBack}>
       <View style={styles.brand}>
-        <OrcaLogo size={28} />
+        <MioLogo size={28} />
         <Text style={styles.brandName}>{PRODUCT_NAME}</Text>
         <Text style={styles.brandSub}>
           {t('settings.aboutScreen.tagline', 'Open-source agent IDE for 100x builders')}
@@ -77,7 +77,7 @@ export default function AboutScreen({
           key="social"
           title="@orca_build"
           leading={<XIcon size={18} />}
-          accessibilityLabel={t('settings.aboutScreen.socialProfile', 'Orca on X')}
+          accessibilityLabel={t('settings.aboutScreen.socialProfile', 'Mio on X')}
           onPress={() => openLink('https://x.com/orca_build')}
         />
       </SettingsSection>

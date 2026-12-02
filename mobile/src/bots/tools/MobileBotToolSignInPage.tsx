@@ -1,4 +1,4 @@
-// Signing a tool in from the phone, set up before Orca opens the browser, so the page that won't
+// Signing a tool in from the phone, set up before Mio opens the browser, so the page that won't
 // load at the end isn't a surprise; the address it lands on is pasted back here.
 import { useState, type ReactNode } from 'react'
 import { Text, View } from 'react-native'

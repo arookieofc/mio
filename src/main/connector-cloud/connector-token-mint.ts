@@ -1,13 +1,13 @@
-// Connector tokens for the desktop's signed-in Orca account, fetched the way relay tokens are.
+// Connector tokens for the desktop's signed-in Mio account, fetched the way relay tokens are.
 import { z } from 'zod'
 import { lazyZodSchema } from '../../shared/schema/lazy-zod-schema'
-import type { OrcaCloudAuthConfig } from '../orca-profiles/cloud-auth/profile-cloud-auth-config'
-import type { OrcaCloudSession } from '../orca-profiles/cloud-session/profile-cloud-session-store'
+import type { MioCloudAuthConfig } from '../mio-profiles/cloud-auth/profile-cloud-auth-config'
+import type { MioCloudSession } from '../mio-profiles/cloud-session/profile-cloud-session-store'
 import {
-  readFreshOrcaCloudSession,
+  readFreshMioCloudSession,
   refreshAfterRejectedAccessToken
-} from '../orca-profiles/cloud-session/profile-cloud-session-refresh'
-import { ensureActiveOrcaProfile } from '../orca-profiles/profile-index-store'
+} from '../mio-profiles/cloud-session/profile-cloud-session-refresh'
+import { ensureActiveMioProfile } from '../mio-profiles/profile-index-store'
 import { loadOrCreateHostInstallationId } from '../runtime/hosts/platform-probe/host-descriptor'
 import {
   requestConnector,
@@ -105,21 +105,21 @@ function withServerTime(fetchImpl: typeof globalThis.fetch): {
 
 /** The account the connector serves, read like the relay's: the active profile's cloud user. */
 export function connectorAccount(userDataPath: string): string | null {
-  return ensureActiveOrcaProfile(userDataPath).profile.cloud?.userId ?? null
+  return ensureActiveMioProfile(userDataPath).profile.cloud?.userId ?? null
 }
 
 /** That account's name as people see it, as a mirrored Slack post names its author. */
 export function connectorAccountName(userDataPath: string): string {
-  const cloud = ensureActiveOrcaProfile(userDataPath).profile.cloud
+  const cloud = ensureActiveMioProfile(userDataPath).profile.cloud
   return cloud?.displayName?.trim() || cloud?.email.split('@')[0] || ''
 }
 
 /**
  * Mints only for `account`; after a switch or sign-out the old client gets no token for the new one.
- * No answer from the connector-token route ever clears the Orca session: a refusal comes back as is.
+ * No answer from the connector-token route ever clears the Mio session: a refusal comes back as is.
  */
 export function desktopConnectorTokenMint(
-  authConfig: OrcaCloudAuthConfig,
+  authConfig: MioCloudAuthConfig,
   userDataPath: string,
   account: string,
   fetchImpl: typeof globalThis.fetch = globalThis.fetch
@@ -128,14 +128,14 @@ export function desktopConnectorTokenMint(
     if (connectorAccount(userDataPath) !== account) {
       return SIGNED_OUT
     }
-    const active = ensureActiveOrcaProfile(userDataPath)
+    const active = ensureActiveMioProfile(userDataPath)
     try {
-      // Only a refresh the auth service itself refuses can sign out here, as for any Orca Cloud call.
-      const fresh = await readFreshOrcaCloudSession(authConfig, active, userDataPath)
+      // Only a refresh the auth service itself refuses can sign out here, as for any Mio Cloud call.
+      const fresh = await readFreshMioCloudSession(authConfig, active, userDataPath)
       if (fresh.status !== 'found') {
         return SIGNED_OUT
       }
-      const mint = (session: OrcaCloudSession) =>
+      const mint = (session: MioCloudSession) =>
         mintConnectorToken(authConfig, userDataPath, account, fetchImpl, session)
       let answer = await mint(fresh.session)
       let refreshedNow = false
@@ -174,11 +174,11 @@ function sessionMayLiftRefusal(answer: ConnectorResult<ConnectorToken>): boolean
 }
 
 async function mintConnectorToken(
-  authConfig: OrcaCloudAuthConfig,
+  authConfig: MioCloudAuthConfig,
   userDataPath: string,
   account: string,
   fetchImpl: typeof globalThis.fetch,
-  session: OrcaCloudSession
+  session: MioCloudSession
 ): Promise<ConnectorResult<ConnectorToken>> {
   // The per-install id the host descriptor already keeps; the cloud keys this machine on it.
   const machineId = await loadOrCreateHostInstallationId(userDataPath)

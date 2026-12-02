@@ -1,7 +1,7 @@
 import type { spawn } from 'node:child_process'
 import { randomUUID } from 'node:crypto'
 import { statSync } from 'node:fs'
-import type { OrcaVmRecipe } from '../../workspace-setup/orca-yaml-hook-types'
+import type { MioVmRecipe } from '../../workspace-setup/mio-yaml-hook-types'
 import { parseEphemeralVmRecipeResult, type EphemeralVmRecipeResult } from './ephemeral-vm-recipes'
 import { getEphemeralVmRecipeCheckoutModeFailure } from './ephemeral-vm-recipe-checkout-mode'
 import { pickEphemeralVmFailureCode, type EphemeralVmFailure } from './ephemeral-vm-failure-copy'
@@ -24,11 +24,11 @@ export type EphemeralVmRecipeContext = {
   branch?: string
   ref?: string
   expectedRefHead?: string
-  orcaVersion?: string
+  mioVersion?: string
 }
 
 export type EphemeralVmRecipeStartArgs = {
-  recipe: OrcaVmRecipe
+  recipe: MioVmRecipe
   repoPath: string
   context?: Partial<Omit<EphemeralVmRecipeContext, 'recipeId' | 'repoPath'>>
   env?: NodeJS.ProcessEnv
@@ -64,7 +64,7 @@ export type EphemeralVmRecipeStartResult =
   | EphemeralVmRecipeStartFailure
 
 export type EphemeralVmRecipeCleanupArgs = {
-  recipe: OrcaVmRecipe
+  recipe: MioVmRecipe
   repoPath: string
   context: EphemeralVmRecipeContext
   recipeResult?: EphemeralVmRecipeResult
@@ -255,13 +255,13 @@ export async function runEphemeralVmRecipeResume(
 }
 
 function buildRecipeContext(
-  recipe: OrcaVmRecipe,
+  recipe: MioVmRecipe,
   repoPath: string,
   context: EphemeralVmRecipeStartArgs['context'] = {}
 ): EphemeralVmRecipeContext {
   return {
     ...context,
-    instanceId: context.instanceId ?? `orca-${randomUUID()}`,
+    instanceId: context.instanceId ?? `mio-${randomUUID()}`,
     recipeId: recipe.id,
     repoPath
   }

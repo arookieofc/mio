@@ -26,7 +26,7 @@ import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/h
 import { nativeChatRestartStillStarting } from '@/components/native-chat-recovery/offers/native-chat-restart-runtimes'
 import { showChatOpenUnavailable, type ChatOpenUnavailable } from './chat-open-failure-toast'
 import { openOnPairedServer, pairedServerToAsk } from './paired-server-open'
-import { parseOrcaSessionAddress } from '../../../../../shared/agent-session/identity/orca-session-address'
+import { parseMioSessionAddress } from '../../../../../shared/agent-session/identity/mio-session-address'
 import { cancelPendingBotThreadOpen } from './bot-thread-open-lifecycle'
 
 type StructuredSessionActivationDeps = StructuredSessionOpenAdapterDeps & {
@@ -163,9 +163,9 @@ function openingSessionId(source: StructuredSessionOpenSource): string | undefin
     ? source.structuredSession.sessionId
     : source.kind === 'notification'
       ? source.sessionId
-      : (source.party.orcaSessionId ??
+      : (source.party.mioSessionId ??
         source.fallback?.sessionId ??
-        parseOrcaSessionAddress(source.party.address) ??
+        parseMioSessionAddress(source.party.address) ??
         undefined)
 }
 

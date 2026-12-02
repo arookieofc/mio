@@ -3,13 +3,13 @@ import { SharedToolProcessSession, sharedToolProcessCaller } from './shared-tool
 
 const SEALED = {
   PATH: '/usr/bin',
-  ORCA_AGENT_SESSION_ID: 'chat-a',
-  ORCA_TERMINAL_HANDLE: 'structworker_a',
-  ORCA_BOT_TOOLS_TOKEN: 'bot-a-secret',
-  ORCA_STRUCTURED_SESSION: '1',
-  ORCA_USER_DATA_PATH: '/orca-data',
-  ORCA_CLI_COMMAND: '/orca-data/cli/bin/orca',
-  ORCA_ENVIRONMENT: ''
+  MIO_AGENT_SESSION_ID: 'chat-a',
+  MIO_TERMINAL_HANDLE: 'structworker_a',
+  MIO_BOT_TOOLS_TOKEN: 'bot-a-secret',
+  MIO_STRUCTURED_SESSION: '1',
+  MIO_USER_DATA_PATH: '/mio-data',
+  MIO_CLI_COMMAND: '/mio-data/cli/bin/mio',
+  MIO_ENVIRONMENT: ''
 }
 
 function launched() {
@@ -38,21 +38,21 @@ describe('SharedToolProcessSession', () => {
     const tools = writes[0]
     // The shared process's own copy of any chat's identity is unset, and none reaches it.
     expect(tools).toMatchObject({
-      ORCA_AGENT_SESSION_ID: null,
-      ORCA_TERMINAL_HANDLE: null,
-      ORCA_BOT_TOOLS_TOKEN: null,
-      ORCA_STRUCTURED_SESSION: '1',
-      ORCA_USER_DATA_PATH: '/orca-data',
-      ORCA_CLI_COMMAND: '/orca-data/cli/bin/orca',
-      ORCA_ENVIRONMENT: ''
+      MIO_AGENT_SESSION_ID: null,
+      MIO_TERMINAL_HANDLE: null,
+      MIO_BOT_TOOLS_TOKEN: null,
+      MIO_STRUCTURED_SESSION: '1',
+      MIO_USER_DATA_PATH: '/mio-data',
+      MIO_CLI_COMMAND: '/mio-data/cli/bin/mio',
+      MIO_ENVIRONMENT: ''
     })
     expect(Object.values(tools)).not.toContain('bot-a-secret')
     expect(tools.PATH).toBeUndefined()
-    const token = tools.ORCA_AGENT_SESSION_TOOL_TOKEN!
+    const token = tools.MIO_AGENT_SESSION_TOOL_TOKEN!
     expect(sharedToolProcessCaller(token)).toEqual({
-      ORCA_AGENT_SESSION_ID: 'chat-a',
-      ORCA_TERMINAL_HANDLE: 'structworker_a',
-      ORCA_BOT_TOOLS_TOKEN: 'bot-a-secret'
+      MIO_AGENT_SESSION_ID: 'chat-a',
+      MIO_TERMINAL_HANDLE: 'structworker_a',
+      MIO_BOT_TOOLS_TOKEN: 'bot-a-secret'
     })
     expect(sharedToolProcessCaller(`${token}x`)).toBeNull()
 

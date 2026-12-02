@@ -278,11 +278,11 @@ export function AddHostSubmenuRow({
             <RunTargetRow
               icon={<Cloud className="size-3.5 shrink-0 text-muted-foreground" />}
               label={t(
-                'auto.components.NewWorkspaceComposerCard.addRemoteOrcaServer',
+                'auto.components.NewWorkspaceComposerCard.addRemoteMioServer',
                 'Add Remote Mio Server'
               )}
               detail={t(
-                'auto.components.NewWorkspaceComposerCard.addRemoteOrcaServerHint',
+                'auto.components.NewWorkspaceComposerCard.addRemoteMioServerHint',
                 'Mio on another computer'
               )}
               armed={hoveredKey === 'remote'}

@@ -68,7 +68,7 @@ export const getAdvancedSearchEntry = createLocalizedCatalog(
         title: translate('settings.uninstall.title', 'Uninstall Mio'),
         description: translate(
           'settings.uninstall.searchDescription',
-          'Remove agent hooks, the orca command, the orca serve server and hooks on SSH hosts.'
+          'Remove agent hooks, the mio command, the mio serve server and hooks on SSH hosts.'
         ),
         keywords: [
           ...translateSearchKeyword('settings.uninstall.keywords.uninstall', 'uninstall'),

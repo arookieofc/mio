@@ -1,4 +1,4 @@
-// Orca's own sentences for unreadable or failed agent CLI output; part of TEXT_GENERATION_FAILURE_COPY.
+// Mio's own sentences for unreadable or failed agent CLI output; part of TEXT_GENERATION_FAILURE_COPY.
 export const AGENT_OUTPUT_FAILURE_COPY = {
   openCodeInvalidEvents: 'OpenCode returned invalid JSON events.',
   // Hosts from before Antigravity text generation retired still send these codes.

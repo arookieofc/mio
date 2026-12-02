@@ -1,32 +1,32 @@
 /** Desktop main publishes managed-server actions for runtime RPC; headless hosts without a registry advertise none. */
 import type {
-  OrcadManagedPastLiveTerminals,
-  OrcadManagedCancelStopResult,
-  OrcadManagedDeployResult,
-  OrcadManagedForgetResult,
-  OrcadManagedRecoveryResult,
-  OrcadManagedRollbackResult,
-  OrcadManagedRuntimeStatus,
-  OrcadManagedStopResult
-} from '../../../../shared/remote-runtime/orcad-lifecycle/orcad-managed-runtime'
+  MiodManagedPastLiveTerminals,
+  MiodManagedCancelStopResult,
+  MiodManagedDeployResult,
+  MiodManagedForgetResult,
+  MiodManagedRecoveryResult,
+  MiodManagedRollbackResult,
+  MiodManagedRuntimeStatus,
+  MiodManagedStopResult
+} from '../../../../shared/remote-runtime/miod-lifecycle/miod-managed-runtime'
 
 export type ManagedServerActions = {
-  status: (selector: string) => Promise<OrcadManagedRuntimeStatus>
+  status: (selector: string) => Promise<MiodManagedRuntimeStatus>
   update: (
     selector: string,
     force: boolean,
-    pastLiveTerminals?: OrcadManagedPastLiveTerminals,
-    /** With force, accepts that terminals orcad runs itself end when the census cannot count them. */
+    pastLiveTerminals?: MiodManagedPastLiveTerminals,
+    /** With force, accepts that terminals miod runs itself end when the census cannot count them. */
     endInProcessTerminals?: boolean
-  ) => Promise<OrcadManagedDeployResult>
-  rollback: (selector: string) => Promise<OrcadManagedRollbackResult>
+  ) => Promise<MiodManagedDeployResult>
+  rollback: (selector: string) => Promise<MiodManagedRollbackResult>
   /** `acceptChangedState` restores the snapshot over state a rejected build changed. */
-  recover: (selector: string, acceptChangedState?: boolean) => Promise<OrcadManagedRecoveryResult>
-  stop: (selector: string) => Promise<OrcadManagedStopResult>
-  cancelStop: (selector: string) => Promise<OrcadManagedCancelStopResult>
-  forget: (selector: string) => Promise<OrcadManagedForgetResult>
+  recover: (selector: string, acceptChangedState?: boolean) => Promise<MiodManagedRecoveryResult>
+  stop: (selector: string) => Promise<MiodManagedStopResult>
+  cancelStop: (selector: string) => Promise<MiodManagedCancelStopResult>
+  forget: (selector: string) => Promise<MiodManagedForgetResult>
   /** Forget only while another saved entry still manages the same server. */
-  forgetRedundant: (selector: string) => Promise<OrcadManagedForgetResult>
+  forgetRedundant: (selector: string) => Promise<MiodManagedForgetResult>
 }
 
 let registered: ManagedServerActions | null = null

@@ -65,7 +65,7 @@ function lossDetail(loss: WorkspaceDeleteLoss, t: Translate): string | null {
     : names
 }
 
-/** The delete confirm: a folder row only leaves Orca; a worktree first says what it loses, as desktop does. */
+/** The delete confirm: a folder row only leaves Mio; a worktree first says what it loses, as desktop does. */
 export function WorkspaceDeleteConfirmSheet(props: {
   row: Worktree
   hostId: string

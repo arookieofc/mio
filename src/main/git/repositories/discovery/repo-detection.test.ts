@@ -13,7 +13,7 @@ import { setLocalGitRuntimeRouter } from '../../command-runner/host-routing/loca
 let root: string
 
 beforeEach(() => {
-  root = mkdtempSync(join(tmpdir(), 'orca-dubious-ownership-'))
+  root = mkdtempSync(join(tmpdir(), 'mio-dubious-ownership-'))
   execFileSync('git', ['init', '--quiet'], { cwd: root })
   // Real Git reports dubious ownership without a second OS user.
   vi.stubEnv('GIT_TEST_ASSUME_DIFFERENT_OWNER', '1')
