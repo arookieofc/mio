@@ -24554,6 +24554,10 @@
     }
   },
   "ideFileMove": {
+    "moveOnly": "僅移動",
+    "moveTitle": "移動並更新參照",
+    "moveDescription": "將 {{from}} 移動到 {{to}} 並更新下列參照？",
+    "moveApply": "移動並更新",
     "unavailable": "無法更新參照",
     "only": "僅重新命名",
     "title": "重新命名並更新參照",

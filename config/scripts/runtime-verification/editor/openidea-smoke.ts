@@ -5,11 +5,54 @@ import { setTimeout as delay } from 'node:timers/promises'
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { OpenIdeaDocuments } from '../../../../src/main/editor/openidea/openidea-documents'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { basename, join } from 'node:path'
+import type { WorkspaceEdit } from '../../../../src/main/editor/openidea/openidea-workspace-edit'
 import {
   configuredOpenIdeaServer,
   startOpenIdeaServer
 } from '../../../../src/main/editor/openidea/openidea-server'
+
+async function verifyPythonMoveDrafts(
+  root: string,
+  server: ReturnType<typeof startOpenIdeaServer>,
+  documents: OpenIdeaDocuments
+): Promise<void> {
+  const module = join(root, 'bird.py')
+  const added = join(root, 'added.py')
+  const removed = join(root, 'removed.py')
+  const saved = join(root, 'saved.py')
+  const original = 'flag = True\n'
+  const imported = 'from bird import value\n'
+  await Promise.all([
+    writeFile(module, 'value = 42\n'),
+    writeFile(added, original),
+    writeFile(removed, imported),
+    writeFile(saved, imported)
+  ])
+  for (const [path, text] of [
+    [added, `# 🐋\n${imported}`],
+    [removed, original]
+  ]) {
+    const opened = await documents.run(server, path, { kind: 'open', text })
+    assert.equal(opened.kind, 'opened')
+  }
+  const { edit } = await server.invoke<{ edit: WorkspaceEdit }>('refactor_file_move_edits', {
+    moves: [{ from: module, to: join(root, 'wing.py') }],
+    request: 3
+  })
+  const files = edit.files.flatMap((f) =>
+    f.kind === 'edit' ? [{ ...f, path: basename(f.path) }] : []
+  )
+  assert.deepEqual(files.map((f) => f.path).sort(), ['added.py', 'saved.py'])
+  assert.deepEqual(files.find((f) => f.path === 'added.py')?.edits, [
+    {
+      range: { start: { line: 1, col: 5 }, end: { line: 1, col: 9 } },
+      new_text: 'wing'
+    }
+  ])
+  assert.equal(await readFile(added, 'utf8'), original)
+  assert.equal(await readFile(removed, 'utf8'), imported)
+}
 
 async function verify(): Promise<void> {
   const binary = await configuredOpenIdeaServer()
@@ -224,10 +267,11 @@ async function verify(): Promise<void> {
     )
     assert.equal(await readFile(source, 'utf8'), original)
 
+    await verifyPythonMoveDrafts(root, server, documents)
     await verifyDebugChannel(binary, root, program, python)
     await verifyProjectRuns(binary, root)
     console.log(
-      'Verified project run ownership, idempotent launch, live output, stop and test failure navigation, split-view draft completion, cross-file definition and references, transactional rename and draft recovery, debug ownership, event replay, stepping and evaluation.'
+      'Verified project run ownership, idempotent launch, live output, stop and test failure navigation, split-view draft completion, cross-file definition and references, transactional rename and draft recovery, Python module move previews from unsaved imports, debug ownership, event replay, stepping and evaluation.'
     )
   } finally {
     server.close()

@@ -25302,6 +25302,10 @@
     }
   },
   "ideFileMove": {
+    "moveOnly": "Move only",
+    "moveTitle": "Move and update references",
+    "moveDescription": "Move {{from}} to {{to}} and update these references?",
+    "moveApply": "Move and update",
     "unavailable": "Reference updates unavailable",
     "only": "Rename only",
     "title": "Rename and update references",

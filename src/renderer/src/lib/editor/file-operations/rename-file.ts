@@ -5,10 +5,14 @@ import { commitFileExplorerOp } from '@/components/right-sidebar/file-explorer/m
 import { executeOpenEditorPathMove } from '@/lib/editor/file-operations/execute-open-editor-path-move'
 import {
   captureFileExplorerOperationGuard,
-  getFileExplorerOperationOwner
+  getFileExplorerOperationOwner,
+  type FileExplorerOperationGuard
 } from '@/components/right-sidebar/file-explorer/navigation/file-explorer-operation-owner'
 import type { FileExplorerOperationOwner } from '@/components/right-sidebar/file-explorer/tree/file-explorer-types'
 import { translate } from '@/i18n/i18n'
+import { runKeyedSerializedOperation } from '../../../../../shared/concurrency/keyed-serialized-operations'
+
+const pendingMoves = new Map<string, Promise<void>>()
 
 /** Strip ipcRenderer.invoke’s remote-method wrapper so toasts show the underlying error. */
 export function extractIpcErrorMessage(err: unknown, fallback: string): string {
@@ -31,92 +35,84 @@ type RenameFileArgs = {
   documentScoped?: boolean
 }
 
-/** Share explorer/editor rename transactions, undo/redo and unwrapped IPC errors; the move coordinator owns quiesce/rename/rekey and unchanged names no-op. */
-export async function renameFileOnDisk(args: RenameFileArgs): Promise<void> {
-  const { oldPath, newName, worktreeId, worktreePath, refreshDir } = args
-  const trimmed = newName.trim()
-  if (!trimmed) {
-    return
-  }
-  const existingName = basename(oldPath)
-  if (trimmed === existingName) {
-    return
-  }
-  const parentDir = dirname(oldPath)
-  const newPath = joinPath(parentDir, trimmed)
-  const operationGuard = captureFileExplorerOperationGuard(
-    worktreeId,
-    args.operationOwner ?? getFileExplorerOperationOwner(worktreeId)
-  )
-  const operationRoute = operationGuard.route
-  const fileContext = {
-    target: operationRoute.target,
-    worktreeId,
-    worktreePath,
-    connectionId: operationRoute.connectionId,
-    expectedExecutionHostId: operationRoute.expectedExecutionHostId,
-    expectedSshTargetId: operationRoute.expectedSshTargetId,
-    expectedSshConnectionGeneration: operationRoute.expectedSshConnectionGeneration
-  }
-
-  try {
-    operationGuard.assertCurrent()
-    const refactor =
-      operationRoute.connectionId || args.documentScoped
-        ? null
-        : await (
-            await import('./refactor-file-move')
-          ).prepareFileMove(
-            { target: operationRoute.target, worktreeId, root: worktreePath },
-            oldPath,
-            newPath,
-            args.confirmRefactor,
-            operationGuard.assertCurrent
-          )
-    if (refactor === 'cancelled') {
-      return
+export async function moveFileOnDisk(args: {
+  from: string
+  to: string
+  worktreeId: string
+  worktreePath: string
+  guard: FileExplorerOperationGuard
+  confirmRefactor: ConfirmationDialogContextValue
+  refreshDir?: (dirPath: string) => Promise<void>
+  documentScoped?: boolean
+}): Promise<void> {
+  const { from, to, worktreeId, worktreePath, guard, documentScoped, refreshDir } = args
+  const refresh = async () => {
+    if (refreshDir) {
+      await Promise.all([...new Set([dirname(from), dirname(to)])].map((dir) => refreshDir(dir)))
     }
-    operationGuard.assertCurrent()
-    await executeOpenEditorPathMove({
-      mutation: refactor?.(true),
-      context: fileContext,
-      fromPath: oldPath,
-      toPath: newPath,
-      worktreeId,
-      worktreePath,
-      documentScoped: args.documentScoped
-    })
-    commitFileExplorerOp({
-      undo: async () => {
-        operationGuard.assertCurrent()
-        await executeOpenEditorPathMove({
-          context: fileContext,
-          mutation: refactor?.(false),
-          fromPath: newPath,
-          toPath: oldPath,
-          worktreeId,
-          worktreePath,
-          documentScoped: args.documentScoped
-        })
-        if (refreshDir) {
-          await refreshDir(parentDir)
-        }
-      },
-      redo: async () => {
-        operationGuard.assertCurrent()
-        await executeOpenEditorPathMove({
-          context: fileContext,
-          mutation: refactor?.(true),
-          fromPath: oldPath,
-          toPath: newPath,
-          worktreeId,
-          worktreePath,
-          documentScoped: args.documentScoped
-        })
-        if (refreshDir) {
-          await refreshDir(parentDir)
-        }
+  }
+  // A multi-file drop may rewrite the same importer more than once. Preview each move after the preceding commit.
+  await runKeyedSerializedOperation(
+    pendingMoves,
+    JSON.stringify([worktreeId, guard.route]),
+    async () => {
+      guard.assertCurrent()
+      const { target, connectionId } = guard.route
+      const refactor =
+        connectionId || documentScoped
+          ? null
+          : await (
+              await import('./refactor-file-move')
+            ).prepareFileMove(
+              { target, worktreeId, root: worktreePath },
+              from,
+              to,
+              args.confirmRefactor,
+              guard.assertCurrent
+            )
+      if (refactor === 'cancelled') {
+        return
       }
+      const move = async (forward: boolean) => {
+        guard.assertCurrent()
+        await executeOpenEditorPathMove({
+          context: { ...guard.route, worktreeId, worktreePath },
+          mutation: refactor?.(forward),
+          fromPath: forward ? from : to,
+          toPath: forward ? to : from,
+          worktreeId,
+          worktreePath,
+          documentScoped
+        })
+      }
+      await move(true)
+      const replay = async (forward: boolean) => {
+        await move(forward)
+        await refresh()
+      }
+      commitFileExplorerOp({ undo: () => replay(false), redo: () => replay(true) })
+      await refresh()
+    }
+  )
+}
+
+export async function renameFileOnDisk(args: RenameFileArgs): Promise<void> {
+  const { oldPath, newName, worktreeId, refreshDir } = args
+  const trimmed = newName.trim()
+  const existingName = basename(oldPath)
+  if (!trimmed || trimmed === existingName) {
+    return
+  }
+  const parent = dirname(oldPath)
+  try {
+    await moveFileOnDisk({
+      ...args,
+      from: oldPath,
+      to: joinPath(parent, trimmed),
+      guard: captureFileExplorerOperationGuard(
+        worktreeId,
+        args.operationOwner ?? getFileExplorerOperationOwner(worktreeId)
+      )
     })
   } catch (err) {
     toast.error(
@@ -127,8 +123,6 @@ export async function renameFileOnDisk(args: RenameFileArgs): Promise<void> {
         })
       )
     )
-  }
-  if (refreshDir) {
-    await refreshDir(parentDir)
+    await refreshDir?.(parent)
   }
 }

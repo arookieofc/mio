@@ -1,3 +1,4 @@
+import { dirname } from '@/lib/path'
 import { toLf } from '../../../../../shared/editor/saving/editor-end-of-line'
 import {
   normalizeRuntimePathForComparison as key,
@@ -41,6 +42,7 @@ export async function prepareFileMove(
   if (!from || !to) {
     return null
   }
+  const moving = key(dirname(fromPath)) !== key(dirname(toPath))
   const options = {
     wake: false,
     expectedEnvironmentPairingRevision:
@@ -118,11 +120,15 @@ export async function prepareFileMove(
       !(await confirm({
         title: t('ideFileMove.unavailable', 'Reference updates unavailable'),
         description: result.warnings.join('\n'),
-        confirmLabel: t('ideFileMove.only', 'Rename only')
+        confirmLabel: moving
+          ? t('ideFileMove.moveOnly', 'Move only')
+          : t('ideFileMove.only', 'Rename only')
       }))
     ) {
       return 'cancelled' as const
     }
+    assertOwner()
+    assertDraftsCurrent(workspace, drafts)
     return null
   }
   if (result.kind !== 'preview') {
@@ -144,12 +150,19 @@ export async function prepareFileMove(
     assertDraftsCurrent(workspace, drafts)
     if (
       !(await confirm({
-        title: t('ideFileMove.title', 'Rename and update references'),
-        description: t(
-          'ideFileMove.description',
-          'Rename {{from}} to {{to}} and update these references?',
-          { from, to }
-        ),
+        title: moving
+          ? t('ideFileMove.moveTitle', 'Move and update references')
+          : t('ideFileMove.title', 'Rename and update references'),
+        description: moving
+          ? t(
+              'ideFileMove.moveDescription',
+              'Move {{from}} to {{to}} and update these references?',
+              { from, to }
+            )
+          : t('ideFileMove.description', 'Rename {{from}} to {{to}} and update these references?', {
+              from,
+              to
+            }),
         details: (
           <>
             {result.warnings.map((message) => (
@@ -158,7 +171,9 @@ export async function prepareFileMove(
             <WorkspaceEditFileList files={files} />
           </>
         ),
-        confirmLabel: t('ideFileMove.apply', 'Rename and update')
+        confirmLabel: moving
+          ? t('ideFileMove.moveApply', 'Move and update')
+          : t('ideFileMove.apply', 'Rename and update')
       }))
     ) {
       await discard()

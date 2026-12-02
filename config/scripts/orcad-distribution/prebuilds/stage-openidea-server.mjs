@@ -77,6 +77,7 @@ async function ensureInstalled(triple, filename) {
   if ((await stat(binary, { throwIfNoEntry: false }))?.isFile()) {
     return binary
   }
+  const targetDir = join(process.env.CARGO_TARGET_DIR ?? join(cache, 'target'), OPENIDEA_REVISION)
   const result = runProcessSync({
     program: process.env.CARGO || 'cargo',
     args: [
@@ -97,7 +98,11 @@ async function ensureInstalled(triple, filename) {
     cwd: root,
     env: {
       ...process.env,
-      CARGO_TARGET_DIR: process.env.CARGO_TARGET_DIR ?? join(cache, 'target')
+      // Cargo can reuse same-version workspace crates from an older git checkout.
+      CARGO_TARGET_DIR: targetDir,
+      CARGO_BUILD_BUILD_DIR: process.env.CARGO_BUILD_BUILD_DIR
+        ? join(process.env.CARGO_BUILD_BUILD_DIR, OPENIDEA_REVISION)
+        : targetDir
     },
     stdio: 'inherit',
     timeoutMs: null
