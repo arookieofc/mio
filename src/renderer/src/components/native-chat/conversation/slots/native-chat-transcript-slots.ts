@@ -19,7 +19,6 @@ import { nativeChatMarkdownImageSources } from '../../markdown/native-chat-markd
 import { NATIVE_CHAT_SUBAGENT_HEAD_PX } from '../../viewport/virtualization/native-chat-row-height-estimate'
 import { nativeChatMessageSlotHeight } from './native-chat-message-slot-height'
 import type { NativeChatResolvedPrompt } from '../../../../../../shared/native-chat/input/questions/native-chat-resolution-receipt'
-import type { NativeChatTurnDiff } from '../../../../../../shared/native-chat/tools/native-chat-turn-diffs'
 import type { NativeChatOpenedPullRequest } from '../../../../../../shared/native-chat/tools/native-chat-opened-pull-requests'
 import type { NativeChatSubagentHead } from '../../subagents/native-chat-subagent-scope'
 import { compareNativeChatDisplayMessages as compareMessages } from '../../../../../../shared/native-chat/transcript/messages/native-chat-message-order'
@@ -95,9 +94,8 @@ export type NativeChatMessageSlot = {
   /** Response controls under this row may hang into the gap below it: the row draws nothing after
    *  its message, and what follows opens the next turn (the person's bubble or an agent's card).
    *  Absent when anything else follows (a notice, a task or subagent row, the turn's bar, diff
-   *  rollup or PR card), where the controls keep their own height. */
+   *  entry or PR card), where the controls keep their own height. */
   actionsHang?: boolean
-  turnDiff: NativeChatTurnDiff | undefined
   /** Pull requests this row's turn opened, drawn after it. */
   openedPullRequests?: readonly NativeChatOpenedPullRequest[]
   estimatedHeight: number
@@ -136,7 +134,6 @@ export function buildNativeChatTranscript(
     liveTurnKey,
     receipts,
     turnStatuses,
-    turnDiffs,
     openedPullRequests: openedPullRequestsByTurn,
     expandedTurnKeys,
     isWorking,
@@ -209,7 +206,6 @@ export function buildNativeChatTranscript(
           ? (turnStatuses.active ?? undefined)
           : (turnStatuses.completedByTurn[turnKey] ?? undefined)
     const endsTurn = turnKey !== undefined && lastRowByTurn.get(turnKey) === index
-    const turnDiff = endsTurn ? turnDiffs.get(turnKey) : undefined
     const openedPullRequests = endsTurn ? openedPullRequestsByTurn?.get(turnKey) : undefined
     const folded = foldedRows.has(index)
     // Exclude nondrawing folded rows so virtualized estimates cannot leave empty gaps.
@@ -225,7 +221,7 @@ export function buildNativeChatTranscript(
         message.mergedInto === undefined &&
         (isNativeChatOrcaCard(message) || nativeChatRowRendersContent(message.blocks)) &&
         message.id !== liveReasoningId)
-    if (drawsRow || status || turnDiff || openedPullRequests) {
+    if (drawsRow || status || openedPullRequests) {
       slots.push({
         kind: 'message',
         message,
@@ -243,11 +239,10 @@ export function buildNativeChatTranscript(
         turnFolds: turnKey !== undefined && foldableTurnKeys.has(turnKey),
         ...(turnKey !== undefined && automationTurns.has(turnKey) && { inAutomationTurn: true }),
         ...(turnKey !== undefined && actingTurns.has(turnKey) && { inActingTurn: true }),
-        turnDiff,
         openedPullRequests,
         estimatedHeight: nativeChatMessageSlotHeight(
           message,
-          { receipt, status: status ?? undefined, turnDiff, openedPullRequests, folded },
+          { receipt, status: status ?? undefined, openedPullRequests, folded },
           typography
         )
       })

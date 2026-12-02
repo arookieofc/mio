@@ -127,7 +127,7 @@ export function useSourceControlFileProjection({
   )
   const displaySections = useMemo(
     () =>
-      changeScopeKind === 'commit'
+      changeScopeKind === 'commit' || changeScopeKind === 'chat-session'
         ? EMPTY_DISPLAY_SECTIONS
         : unfilteredDisplaySections
             .map((section) => ({

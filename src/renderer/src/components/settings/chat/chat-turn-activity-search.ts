@@ -18,7 +18,7 @@ export const getChatTurnActivityEntriesByKey = createLocalizedCatalog(
         title: translate('components.settings.nativeChat.turnDiffsTitle', 'Turn diffs'),
         description: translate(
           'components.settings.nativeChat.turnDiffsCopy',
-          'Shows the files each turn changed, with line counts, below the reply.'
+          'Show the files changed in this chat in Source Control.'
         ),
         keywords: [
           ...translateSearchKeyword(

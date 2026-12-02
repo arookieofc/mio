@@ -42,7 +42,6 @@ function noteSlot(index: number): NativeChatMessageSlot {
     folded: false,
     drawsMessage: true,
     turnFolds: false,
-    turnDiff: undefined,
     estimatedHeight: 24
   }
 }

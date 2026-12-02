@@ -1,3 +1,5 @@
+import { ChatSessionChangesSection } from '../source-control/chat-changes/ChatSessionChangesSection'
+import { useWorktreeHasChatTurnDiffs } from '@/store/native-chat/chat-turn-diffs-store'
 import { useAppStoreWithHostStatuses } from '@/store/slices/runtime-status/views/use-runtime-status-view'
 import { selectSidebarChildrenByParentIdentity } from '@/store/slices/worktrees/metadata/cross-store-lineage-parents'
 import { memo, useCallback, useEffect, useMemo, useState } from 'react'
@@ -189,6 +191,8 @@ export default function FolderWorkspaceSourceControlPanel() {
   const t = useTranslate()
   const activeWorkspaceKey = useAppStore((state) => state.activeWorkspaceKey)
   const activeWorktreeId = useAppStore((state) => state.activeWorktreeId)
+  const hasChanges = useWorktreeHasChatTurnDiffs(activeWorktreeId)
+  const [showChanges, setShowChanges] = useState(false)
   const executionHostId = useAppStore((state) => state.activeWorkspaceExecutionHostId)
   const folderWorkspaces = useAppStore(selectFolderWorkspaces)
   const childrenByParentIdentity = useAppStoreWithHostStatuses(
@@ -268,7 +272,24 @@ export default function FolderWorkspaceSourceControlPanel() {
           </TooltipContent>
         </Tooltip>
       </div>
-      {owners.length === 0 ? (
+      {hasChanges && (
+        <Button
+          variant="ghost"
+          aria-pressed={showChanges}
+          onClick={() => setShowChanges(!showChanges)}
+        >
+          {t('components.rightSidebar.chatChanges.scope', 'Chat changes')}
+        </Button>
+      )}
+      {hasChanges && showChanges ? (
+        <div className="min-h-0 overflow-auto scrollbar-sleek">
+          <ChatSessionChangesSection
+            worktreeId={activeWorktreeId}
+            worktreePath={resolution.folderWorkspace?.folderPath ?? null}
+            showInlineFilter
+          />
+        </div>
+      ) : owners.length === 0 ? (
         <FolderWorkspaceEmptyState
           folderWorkspace={resolution.folderWorkspace ?? null}
           showRepoActions={resolution.owners.length === 0}

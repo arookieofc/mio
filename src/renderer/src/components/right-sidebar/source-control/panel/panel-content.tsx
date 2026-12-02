@@ -1,4 +1,4 @@
-import { useRef, type ReactNode } from 'react'
+import { lazy, Suspense, useRef, type ReactNode } from 'react'
 import { useStickyFilterScroll } from './filter-results-scroll'
 import { useGitCommitActionsSupport } from '@/runtime/source-control/git/git-commit-actions-capability'
 import { shouldShowSourceControlCompareUnavailableCard } from './header-toolbar'
@@ -15,6 +15,9 @@ import { CommitScopeFilesStatus } from './commit-scope-files-status'
 import { useSourceControlScope } from './worktree-scope'
 import { cn } from '@/lib/class-names'
 
+const ChatSessionChangesSection = lazy(async () => ({
+  default: (await import('../chat-changes/ChatSessionChangesSection')).ChatSessionChangesSection
+}))
 const NO_COMMENT_COUNTS = new Map<string, number>()
 
 export function SourceControlPanelContent({
@@ -120,6 +123,21 @@ export function SourceControlPanelContent({
     branchSummary?.status === 'ready' &&
     branchEntries.length === 0
 
+  if (scopeKind === 'chat-session') {
+    return (
+      <>
+        {fileListHeader}
+        <Suspense fallback={null}>
+          <ChatSessionChangesSection
+            worktreeId={currentWorktreeId}
+            worktreePath={worktreePath}
+            filterQuery={filterQuery}
+            onFilterQueryChange={model.setFilterQuery}
+          />
+        </Suspense>
+      </>
+    )
+  }
   return (
     <>
       <SourceControlContentStatus

@@ -39,9 +39,7 @@ function activityEdges(slot: NativeChatTranscriptSlot | undefined): NativeChatAc
   return {
     top: edges.top && !(bar && slot.statusAbove),
     // The opened pull request line is drawn last, under the bar and diff.
-    bottom:
-      slot.openedPullRequests !== undefined ||
-      (edges.bottom && !(bar && !slot.statusAbove) && slot.turnDiff === undefined)
+    bottom: slot.openedPullRequests !== undefined || (edges.bottom && !(bar && !slot.statusAbove))
   }
 }
 

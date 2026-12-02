@@ -15267,7 +15267,6 @@
             "2fe2a67580": "Autres actions de note",
             "eae2d051af": "Copier toutes les notes",
             "cc474e0b8c": "Notes",
-            "e131cd7128": "Le contrôle de code source n'est disponible que pour les dépôts Git",
             "c07b236287": "Sélectionnez un espace de travail pour afficher les modifications",
             "a5e5a11090": "Échec de l'abandon global — impossible de sortir les fichiers de l'index avant l'abandon",
             "8a5ba6a988": "Échec du chargement du diff du commit",
@@ -21747,13 +21746,7 @@
         "progress": "{{completed}} sur {{total}} tâches terminées"
       },
       "turnDiff": {
-        "partial": "Différence partielle",
-        "changedFiles_one": "{{count}} fichier modifié",
-        "changedFiles_other": "{{count}} fichiers modifiés",
-        "changedFiles_many": "{{count}} fichiers modifiés",
-        "hide": "Masquer",
-        "hidden": "Orca n’affichera plus les différences des tours",
-        "showMoreFiles": "Afficher {{count}} de plus"
+        "hide": "Masquer"
       },
       "receipt": {
         "unavailable": "Réponse sélectionnée indisponible",

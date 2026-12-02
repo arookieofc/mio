@@ -15289,7 +15289,6 @@
             "2fe2a67580": "更多筆記動作",
             "eae2d051af": "複製所有筆記",
             "cc474e0b8c": "筆記",
-            "e131cd7128": "原始碼控制僅適用於 Git 存放庫",
             "c07b236287": "選擇一個工作區以檢視變更",
             "a5e5a11090": "放棄全部變更失敗 — 無法在放棄前取消暫存檔案",
             "8a5ba6a988": "無法載入提交差異",
@@ -21279,11 +21278,7 @@
         "progress": "已完成 {{completed}}/{{total}} 項任務"
       },
       "turnDiff": {
-        "partial": "部分差異",
-        "changedFiles_other": "{{count}} 個已變更的檔案",
-        "hide": "隱藏",
-        "hidden": "Orca 將不再顯示各回合的差異",
-        "showMoreFiles": "再顯示 {{count}} 個"
+        "hide": "隱藏"
       },
       "receipt": {
         "unavailable": "無法使用選取的答案",

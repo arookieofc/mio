@@ -52,11 +52,8 @@ export function RightSidebarPanelContent({
       <Suspense fallback={effectiveTab === 'bot-chats' ? <BotChatsSkeleton toolbar /> : null}>
         {effectiveTab === 'explorer' && <FileExplorer />}
         {effectiveTab === 'source-control' &&
-          (isFolderWorkspace ? (
-            rightSidebarOpen && <FolderWorkspaceSourceControl />
-          ) : (
-            <SourceControl />
-          ))}
+          rightSidebarOpen &&
+          (isFolderWorkspace ? <FolderWorkspaceSourceControl /> : <SourceControl />)}
         {effectiveTab === 'checks' && <ChecksPanel />}
         {/* SSH forwarding needs raw ports.detect data absent from the workspace-scoped status popover. */}
         {effectiveTab === 'ports' && (

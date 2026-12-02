@@ -136,7 +136,11 @@ export function useSourceControlFileListing({
     })
 
   const visibleBranchRowKeys = useMemo(() => {
-    if (collapsedSections.has('branch') || changeScope.kind === 'commit') {
+    if (
+      collapsedSections.has('branch') ||
+      changeScope.kind === 'commit' ||
+      changeScope.kind === 'chat-session'
+    ) {
       return []
     }
     return sourceControlViewMode === 'tree'

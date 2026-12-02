@@ -34,11 +34,10 @@ function slotDrawsAfterTranscript(slot: NativeChatTranscriptSlot): boolean {
   )
 }
 
-/** Whether the row draws something after its message: a turn bar, a diff rollup or a PR card. */
+/** Whether the row draws something after its message: a turn bar, a diff entry or a PR card. */
 function slotDrawsAfterMessage(slot: NativeChatMessageSlot): boolean {
   return (
     (slot.status !== undefined && slot.statusAbove !== true) ||
-    slot.turnDiff !== undefined ||
     slot.openedPullRequests !== undefined
   )
 }

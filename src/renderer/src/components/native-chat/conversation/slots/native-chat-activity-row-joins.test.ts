@@ -52,7 +52,6 @@ function slotsOf(
     liveTurnKey: undefined,
     receipts: new Map(),
     turnStatuses: { active: null, completedByTurn: {} },
-    turnDiffs: new Map(),
     openedPullRequests,
     expandedTurnKeys: new Set(),
     isWorking: false,
