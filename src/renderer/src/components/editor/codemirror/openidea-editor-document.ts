@@ -219,8 +219,8 @@ export class OpenIdeaEditorDocument {
     return !this.disposed && (!this.currentDoc || this.currentDoc === doc)
   }
 
-  async editTarget(doc: Text, pos: OpenIdeaPosition) {
-    if (!(await this.waitForSemantics(doc, pos))) {
+  async editTarget(doc: Text, pos?: OpenIdeaPosition) {
+    if (pos && !(await this.waitForSemantics(doc, pos))) {
       return null
     }
     const lease = await runKeyedSerializedOperation(this.queue, 'sync', () => this.synchronize(doc))

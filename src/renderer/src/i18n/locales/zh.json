@@ -24712,6 +24712,17 @@
       "cta": "创建 bot"
     }
   },
+  "ideDocument": {
+    "unavailable": "此文件无法使用 IDE 服务。",
+    "format": "格式化文档",
+    "selection": "格式化选区",
+    "imports": "整理导入",
+    "host": "请更新此工作区主机的 IDE 运行时以使用此操作。",
+    "changed": "文档或其主机已更改，请重新执行此操作。",
+    "invalidRange": "服务返回的编辑范围无效。",
+    "outsideSelection": "格式化工具需要更改选区外的文本。可使用“格式化文档”处理整个文件。",
+    "noEdits": "无需更改。"
+  },
   "ideFix": {
     "lineBreak": "换行",
     "deleteText": "删除文本",

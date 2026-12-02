@@ -229,6 +229,28 @@ export function createCodeNavigationExtension(getContext: () => CodeNavigationCo
         }
       },
       {
+        key: 'Alt-Shift-f',
+        run: (view) => {
+          const edit = captureEditorNavigation(view)?.editDocument
+          if (!edit) {
+            return false
+          }
+          edit(view.state.selection.main.empty ? 'formatDocument' : 'formatSelection')
+          return true
+        }
+      },
+      {
+        key: 'Alt-Shift-o',
+        run: (view) => {
+          const edit = captureEditorNavigation(view)?.editDocument
+          if (!edit) {
+            return false
+          }
+          edit('organizeImports')
+          return true
+        }
+      },
+      {
         key: 'Mod-.',
         run: (view) => {
           const { line, column } = posToLineCol(view.state.doc, view.state.selection.main.head)

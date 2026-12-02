@@ -28,7 +28,9 @@ export type EditorQuickFixList = {
   dispose: () => void
 }
 export type EditorQuickFixRequest = { viewId: string; load: () => Promise<EditorQuickFixList> }
+export type EditorDocumentAction = 'formatDocument' | 'formatSelection' | 'organizeImports'
 export type EditorNavigationSource = {
+  editDocument?: (action: EditorDocumentAction) => void
   quickFixes?: (line: number, column: number) => EditorQuickFixRequest
   rename: (line: number, column: number) => Promise<EditorRenameTarget | 'legacy' | null>
   workspace?: EditorSourceWorkspace

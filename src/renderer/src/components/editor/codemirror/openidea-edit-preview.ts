@@ -1,4 +1,8 @@
 import {
+  detectDominantEol,
+  restoreEol
+} from '../../../../../shared/editor/saving/editor-end-of-line'
+import {
   normalizeRuntimePathForComparison,
   resolveRuntimePath
 } from '../../../../../shared/file-access/cross-platform-path'
@@ -128,10 +132,11 @@ export function createEditPreview(
       }
       const updated = new Map<string, string>()
       for (const pin of affected) {
-        updated.set(
-          pin.key,
-          await readEditedDraft(route, handle, preview.ticket, pin.handle, history)
-        )
+        const text = await readEditedDraft(route, handle, preview.ticket, pin.handle, history)
+        const original = pinned.drafts.get(pin.key)
+        if (original) {
+          updated.set(pin.key, restoreEol(text, detectDominantEol(original.text)))
+        }
       }
       updateOpenFiles(workspace, changes, expected, updated)
       const next = new Map(expected)

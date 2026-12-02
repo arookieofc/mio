@@ -1,3 +1,4 @@
+import { createSourceSerializer, synchronizeCodeMirrorContent } from './codemirror-source-text'
 import { debugFileKey } from '@/store/debug/debug-file-owner'
 import React, { useEffect, useRef, useState } from 'react'
 import { Compartment, EditorState, type Extension } from '@codemirror/state'
@@ -88,7 +89,6 @@ export default function OpenIdeaCodeEditor({
   const wrapCompartmentRef = useRef(new Compartment())
   const conflictCompartmentRef = useRef(new Compartment())
   const matchHighlightCompartmentRef = useRef(new Compartment())
-  const suppressExternalSyncRef = useRef(false)
   const [bpPopover, setBpPopover] = useState<BreakpointPopoverRequest | null>(null)
   const [valueInspect, setValueInspect] = useState<
     (DebugValueInspectRequest & { filePath: string }) | null
@@ -166,13 +166,14 @@ export default function OpenIdeaCodeEditor({
       return
     }
 
+    const serialize = createSourceSerializer(propsRef.current.content)
     const saveAndDebugKeymap = createSaveAndDebugKeymap(() => ({
       filePath: propsRef.current.filePath,
       fileKey: propsRef.current.fileKey,
       readOnly: propsRef.current.readOnly,
       onSave: (saved) => {
         notifyLspDidSave(getNavCtx(), saved)
-        propsRef.current.onSave(saved)
+        propsRef.current.onSave(serialize(saved, propsRef.current.content))
       }
     }))
 
@@ -242,8 +243,14 @@ export default function OpenIdeaCodeEditor({
           propsRef.current.isLargeFile ? [] : highlightSelectionMatches()
         ),
         EditorView.updateListener.of((update) => {
-          if (update.docChanged && !suppressExternalSyncRef.current && !propsRef.current.readOnly) {
-            propsRef.current.onContentChange(update.state.doc.toString())
+          if (
+            update.docChanged &&
+            !update.transactions.some((tr) => tr.annotation(externalSyncAnnotation)) &&
+            !propsRef.current.readOnly
+          ) {
+            propsRef.current.onContentChange(
+              serialize(update.state.doc.toString(), propsRef.current.content)
+            )
           }
           if (update.selectionSet && !propsRef.current.passiveMirror) {
             const head = update.state.selection.main.head
@@ -299,27 +306,7 @@ export default function OpenIdeaCodeEditor({
     if (!view) {
       return
     }
-    const currentText = view.state.doc.toString()
-    if (content !== currentText) {
-      const scroller = view.scrollDOM
-      const wasNearBottom =
-        liveTail &&
-        !autoHeight &&
-        scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight <= 48
-      suppressExternalSyncRef.current = true
-      view.dispatch({
-        changes: { from: 0, to: currentText.length, insert: content },
-        annotations: externalSyncAnnotation.of(true)
-      })
-      suppressExternalSyncRef.current = false
-      if (wasNearBottom) {
-        requestAnimationFrame(() => {
-          if (view.dom.isConnected) {
-            view.scrollDOM.scrollTop = view.scrollDOM.scrollHeight
-          }
-        })
-      }
-    }
+    synchronizeCodeMirrorContent(view, content, liveTail && !autoHeight)
   }, [autoHeight, content, liveTail])
 
   useEffect(() => {

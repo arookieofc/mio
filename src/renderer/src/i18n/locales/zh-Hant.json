@@ -24553,6 +24553,17 @@
       "cta": "建立機器人"
     }
   },
+  "ideDocument": {
+    "unavailable": "此檔案無法使用 IDE 服務。",
+    "format": "格式化文件",
+    "selection": "格式化選取範圍",
+    "imports": "整理匯入",
+    "host": "請更新此工作區主機的 IDE 執行階段以使用此操作。",
+    "changed": "文件或其主機已變更，請重新執行此操作。",
+    "invalidRange": "服務傳回的編輯範圍無效。",
+    "outsideSelection": "格式化工具需要變更選取範圍外的文字。可使用「格式化文件」處理整個檔案。",
+    "noEdits": "無需變更。"
+  },
   "ideFix": {
     "lineBreak": "換行",
     "deleteText": "刪除文字",

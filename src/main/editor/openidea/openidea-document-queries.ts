@@ -5,14 +5,26 @@ import type {
   OpenIdeaLocation,
   OpenIdeaOutlineItem,
   OpenIdeaSignatureHelp,
+  OpenIdeaTextEdit,
   OpenIdeaDocumentOperation,
   OpenIdeaDocumentResult
 } from '../../../shared/rpc-contract/editor/openidea-document'
+import { organizeDocumentImports } from './openidea-quick-fixes'
 import type { startOpenIdeaServer } from './openidea-server'
 
 type Query = Extract<
   OpenIdeaDocumentOperation,
-  { kind: 'complete' | 'outline' | 'navigate' | 'hover' | 'signature' | 'diagnostics' }
+  {
+    kind:
+      | 'complete'
+      | 'outline'
+      | 'navigate'
+      | 'hover'
+      | 'signature'
+      | 'diagnostics'
+      | 'format'
+      | 'organizeImports'
+  }
 >
 export async function queryOpenIdeaDocument(
   server: ReturnType<typeof startOpenIdeaServer>,
@@ -23,6 +35,20 @@ export async function queryOpenIdeaDocument(
   request: number
 ): Promise<OpenIdeaDocumentResult> {
   switch (op.kind) {
+    case 'format':
+      return {
+        kind: 'textEdits',
+        edits: await server.invoke<OpenIdeaTextEdit[]>('lsp_format', {
+          doc,
+          range: op.range,
+          options: op.options
+        })
+      }
+    case 'organizeImports':
+      return {
+        kind: 'textEdits',
+        edits: await organizeDocumentImports(server, doc, path, op.version)
+      }
     case 'complete': {
       const list = await server.invoke<{ items: OpenIdeaCompletion[] }>('lsp_completion', {
         doc,

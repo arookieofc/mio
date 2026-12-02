@@ -8,6 +8,7 @@ export const OpenIdeaDocumentParams = lazyZodSchema(() => {
   const version = offset
   const handle = z.uuid()
   const position = z.object({ line: offset, col: offset })
+  const range = z.object({ start: position, end: position })
   const draftPage = { handle, ticket: z.uuid(), draft: z.uuid(), offset }
   return FileOpen.extend({
     operation: z.discriminatedUnion('kind', [
@@ -46,8 +47,16 @@ export const OpenIdeaDocumentParams = lazyZodSchema(() => {
         kind: z.literal('quickFixes'),
         handle,
         version,
-        range: z.object({ start: position, end: position })
+        range
       }),
+      z.object({
+        kind: z.literal('format'),
+        handle,
+        version,
+        range: range.nullable(),
+        options: z.object({ tabSize: z.number().int().min(1).max(256), insertSpaces: z.boolean() })
+      }),
+      z.object({ kind: z.literal('organizeImports'), handle, version }),
       z.object({ kind: z.literal('previewQuickFix'), handle, version, action: z.uuid() }),
       z.object({ kind: z.literal('workspaceEditStatus'), handle, ticket: z.uuid() }),
       z.object({
@@ -116,9 +125,10 @@ export type OpenIdeaNavigationAction = Extract<
   OpenIdeaDocumentOperation,
   { kind: 'navigate' }
 >['action']
+export type OpenIdeaTextEdit = { range: OpenIdeaRange; new_text: string }
 export type OpenIdeaRenameFile = {
   path: string
-  edits: { range: OpenIdeaRange; new_text: string }[]
+  edits: OpenIdeaTextEdit[]
 }
 export type OpenIdeaRenamePreview = {
   kind: 'renamePreview'
@@ -137,6 +147,7 @@ export type OpenIdeaEditStatus = {
 }
 export type OpenIdeaDocumentResult =
   | { kind: 'quickFixes'; actions: OpenIdeaQuickFix[] }
+  | { kind: 'textEdits'; edits: OpenIdeaTextEdit[] }
   | OpenIdeaEditStatus
   | { kind: 'renameRange'; range: OpenIdeaRange | null }
   | OpenIdeaRenamePreview

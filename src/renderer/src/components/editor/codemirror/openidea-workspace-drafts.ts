@@ -1,5 +1,6 @@
 import type { Text } from '@codemirror/state'
 import type { OpenIdeaRenameFile } from '../../../../../shared/rpc-contract/editor/openidea-document'
+import { toLf } from '../../../../../shared/editor/saving/editor-end-of-line'
 import {
   normalizeRuntimePathForComparison,
   resolveRuntimePath
@@ -119,13 +120,13 @@ export async function pinWorkspaceDrafts(
     pins.push({ route: target.route, handle: sourcePin.handle, key: sourceKey })
     for (const [key, draft] of drafts) {
       if (key === sourceKey) {
-        if (draft.text !== source.toString()) {
+        if (toLf(draft.text) !== source.toString()) {
           throw new Error(changed)
         }
         continue
       }
       const route = { ...target.route, relativePath: draft.relativePath }
-      const opened = await send(route, { kind: 'open', text: draft.text })
+      const opened = await send(route, { kind: 'open', text: toLf(draft.text) })
       if (opened.kind !== 'opened') {
         throw new Error(changed)
       }

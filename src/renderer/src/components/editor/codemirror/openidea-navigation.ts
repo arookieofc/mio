@@ -1,3 +1,4 @@
+import { runEditorDocumentAction } from './openidea-document-actions'
 import { loadEditorQuickFixes } from './openidea-quick-fixes'
 import { prepareEditorRename } from './openidea-rename'
 import { Facet } from '@codemirror/state'
@@ -43,6 +44,10 @@ export function captureEditorNavigation(view: EditorView): EditorNavigationSourc
   return {
     workspace,
     viewId: context.viewId,
+    editDocument:
+      workspace && !context.readOnly
+        ? (action) => runEditorDocumentAction(binding.document, view, doc, action)
+        : undefined,
     quickFixes:
       workspace && !context.readOnly
         ? (line, column) => ({

@@ -25301,6 +25301,17 @@
       "itemSafari": "Fix the Safari login bug"
     }
   },
+  "ideDocument": {
+    "unavailable": "The IDE service is unavailable for this file.",
+    "format": "Format Document",
+    "selection": "Format Selection",
+    "imports": "Organize Imports",
+    "host": "Update the IDE runtime on this workspace host to use this action.",
+    "changed": "The document or its host changed. Run the action again.",
+    "invalidRange": "The provider returned an invalid edit range.",
+    "outsideSelection": "The formatter needs to change text outside the selection. Use Format Document to format the whole file.",
+    "noEdits": "No changes needed."
+  },
   "ideFix": {
     "lineBreak": "Line break",
     "deleteText": "Delete text",

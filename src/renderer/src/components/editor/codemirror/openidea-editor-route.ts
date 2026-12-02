@@ -19,6 +19,7 @@ export type OpenIdeaRoute = {
   relativePath: string
   documentProtocol: number
   pairingRevision?: number
+  documentActionsProtocol: number
   quickFixProtocol: number
   renameProtocol: number
   navigationProtocol: number
@@ -26,6 +27,7 @@ export type OpenIdeaRoute = {
 type Capability = {
   configured: boolean
   documentProtocol?: number
+  documentActionsProtocol?: number
   quickFixProtocol?: number
   renameProtocol?: number
   navigationProtocol?: number
@@ -77,6 +79,7 @@ export function createEditorRouteResolver() {
       worktree: toRuntimeWorktreeSelector(ctx.worktreeId),
       relativePath,
       documentProtocol: status.documentProtocol ?? 0,
+      documentActionsProtocol: status.documentActionsProtocol ?? 0,
       quickFixProtocol: status.quickFixProtocol ?? 0,
       renameProtocol: status.renameProtocol ?? 0,
       navigationProtocol: status.navigationProtocol ?? 0
