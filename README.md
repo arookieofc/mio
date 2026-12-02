@@ -1,6 +1,8 @@
 <h1 align="center">
-  <a href="https://orca.dev"><img src="resources/build/icon.png" alt="Orca" width="64" valign="middle" /></a> Orca
+  <a href="https://orca.dev"><img src="resources/build/icon.png" alt="Orca" width="64" valign="middle" /></a> Mio (澪)
 </h1>
+
+Mio is an independent development workbench based on Orca. It runs agent workflows and keeps track of what changed while you were working on another project. Pull requests run the [changed-file checks](.github/workflows/mio-ci.yml).
 
 <p align="center">
   <a href="https://github.com/stablyai/orca"><img src="https://img.shields.io/github/stars/stablyai/orca?style=flat&amp;label=%E2%98%85&amp;color=08C" alt="GitHub stars" /></a>
