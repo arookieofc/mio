@@ -17,6 +17,9 @@ export function ToolDockFrame({
   overlay: boolean
   children: ReactNode
 }) {
+  if (side === 'left' && !open) {
+    return <div ref={dockRef} data-tool-dock={side} hidden />
+  }
   return (
     <div
       ref={dockRef}

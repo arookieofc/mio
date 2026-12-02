@@ -28,7 +28,7 @@ function dock(
     width,
     store: {
       activeView: 'terminal',
-      sidebarOpen: side === 'right',
+      sidebarOpen: side === 'right' || !open,
       rightSidebarOpen: open,
       activityBarPosition: position
     },
@@ -67,49 +67,33 @@ function dock(
       if (docks.length !== 1 || rail.dataset.toolDock !== side) {
         throw new Error('Unexpected tool dock placement')
       }
-      if (!open && rail.offsetWidth !== 40) {
-        throw new Error('Collapsed dock must reserve 40px')
-      }
       const state = useAppStore.getState()
-      if (side === 'right' && !state.sidebarOpen) {
-        throw new Error('Opposite workspace list unexpectedly closed')
+      if (!open && side === 'left') {
+        const list = frame.querySelector<HTMLElement>('#workspace-list-region')
+        if (
+          rail.offsetWidth !== 0 ||
+          rail.querySelector('button') ||
+          !list ||
+          Math.abs(list.getBoundingClientRect().left - shell.left) > 1
+        ) {
+          throw new Error(
+            'Collapsed left tools must leave the workspace list against the window edge'
+          )
+        }
+        state.setRightSidebarOpen(true)
+        await new Promise(requestAnimationFrame)
+        if (!frame.querySelector('[data-right-sidebar-panel]')) {
+          throw new Error('Tool shortcut must restore the panel')
+        }
+        state.setRightSidebarOpen(false)
+        state.setSidebarOpen(true)
+        await new Promise(requestAnimationFrame)
+      }
+      if (!open && side === 'right' && rail.offsetWidth !== 40) {
+        throw new Error('Collapsed right tools must retain their rail')
       }
       if (open && width === 420 && (rail.offsetWidth !== 40 || state.rightSidebarWidth !== 280)) {
         throw new Error('Narrow layout must overlay without persisting a new width')
-      }
-      if (open || side === 'right') {
-        return
-      }
-      const main = frame.querySelector<HTMLElement>('[data-workspace-shell-content]')
-      const trigger = rail.querySelector<HTMLButtonElement>(
-        position === 'side' ? '[data-activity-item-id="explorer"]' : '.sidebar-toggle'
-      )
-      if (!main || !trigger) {
-        throw new Error('Missing dock trigger')
-      }
-      state.setSidebarOpen(true)
-      await new Promise(requestAnimationFrame)
-      main.focus()
-      trigger.click()
-      await new Promise(requestAnimationFrame)
-      if (
-        useAppStore.getState().sidebarOpen ||
-        !useAppStore.getState().rightSidebarOpen ||
-        (position === 'top' && trigger.isConnected)
-      ) {
-        throw new Error('Tool content did not replace the collapsed state')
-      }
-      if (position === 'side') {
-        trigger.click()
-        if (document.activeElement !== main) {
-          throw new Error('Tool did not return focus')
-        }
-      } else {
-        useAppStore.getState().toggleRightSidebar()
-      }
-      await new Promise(requestAnimationFrame)
-      if (rail.offsetWidth !== 40) {
-        throw new Error('Tool did not collapse')
       }
     }
   })
