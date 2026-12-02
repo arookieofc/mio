@@ -1,3 +1,4 @@
+import { createOpenIdeaCompletionSource } from './openidea-completion'
 import type { Extension } from '@codemirror/state'
 import { hoverTooltip, type EditorView } from '@codemirror/view'
 import {
@@ -30,6 +31,7 @@ if (typeof window !== 'undefined') {
 }
 
 export type CodeIntelligenceContext = {
+  worktreeId?: string
   filePath: string
   fileKey: string
   workspaceRoot: string | null
@@ -166,6 +168,7 @@ function mapLspKindToCmType(kind: string): string {
 export function createCodeCompletionSource(
   getContext: () => CodeIntelligenceContext
 ): (context: CompletionContext) => Promise<CompletionResult | null> {
+  const openIdea = createOpenIdeaCompletionSource()
   return async (context) => {
     const word = context.matchBefore(/[\p{L}\p{N}_$]+/u)
     const triggerMatch = context.matchBefore(/[.:/]$/u)
@@ -173,6 +176,13 @@ export function createCodeCompletionSource(
       return null
     }
     const ctx = getContext()
+    const result = await openIdea(ctx, context, word?.from ?? context.pos).catch(() => null)
+    if (context.aborted) {
+      return null
+    }
+    if (result !== 'legacy') {
+      return result ?? completeAnyWord(context)
+    }
     if (isTauriNativeHost()) {
       const { line, column } = posToLineCol(context.state.doc, context.pos)
       const items = await invokeNative<CodeCompletionItem[]>('poc_lsp_completion', {

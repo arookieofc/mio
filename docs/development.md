@@ -55,3 +55,11 @@ pnpm dev:fresh [--keep] [--seed-from[=<profile dir>]]   # temporary profile, rem
 - Renderer misbehaving in dev: set `ORCA_DEV_BUNDLED=0` to turn off bundled dev mode, and report it.
 - Test passes alone but fails after others: add `// @orca-isolated-worker` to the file; `ORCA_VITEST_ISOLATE_EVERY_FILE=1` isolates every file to confirm a leak. Windows always isolates every file, because native addons kept across files corrupt the heap.
 - Slow typechecks: where supported, `pnpm tc` keeps incremental caches in `.cache/typecheck/`; delete it to force a fresh check.
+
+## OpenIDEA language services in development
+
+The Orca source editor can request completions from an OpenIDEA server on the worktree's execution host. The integration currently targets protocol 4 from OpenIDEA commit `39fa47253`. Build that checkout with `cargo build --locked -p ide-host --bin openidea-server`. Set `ORCA_OPENIDEA_SERVER` to the absolute path of the resulting executable in the environment that starts `orcad`, then restart the runtime. A paired host needs its own executable and language tools.
+
+The server reads its own language configuration and trust decisions. `OPENIDEA_SERVER_HOME` selects a separate settings and tools directory. For development with a known project, `OPENIDEA_TRUSTED_ROOT` can name that specific directory. TypeScript completion requires an available TypeScript language server such as vtsls. Direct SSH file connections currently use editor word completion.
+
+To verify the transport with real tools, set `OPENIDEA_SMOKE_PYTHON` to an interpreter containing debugpy and run `node --import tsx config/scripts/runtime-verification/editor/openidea-smoke.ts` from the Orca checkout. The probe creates a temporary TypeScript and Python project, checks an unsaved member completion, and evaluates a variable at a breakpoint. The desktop debug panel still uses the Tauri DAP bridge.
