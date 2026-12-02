@@ -1,6 +1,6 @@
 {
   "fill": {
-    "automatic-gradient": "extended-gray:0.00000,1.00000"
+    "solid": "srgb:0.05882,0.22353,0.25490,1.00000"
   },
   "groups": [
     {
@@ -30,7 +30,7 @@
           "image-name": "logo.svg",
           "name": "logo",
           "position": {
-            "scale": 3,
+            "scale": 1,
             "translation-in-points": [0, 0]
           }
         }

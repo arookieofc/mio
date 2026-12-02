@@ -1,7 +1,7 @@
 export const APP_ICON_OPTIONS = [
-  { id: 'classic', label: 'Classic Orca' },
-  { id: 'watercolor', label: 'Watercolor Orca' },
-  { id: 'blue', label: 'Blue Orca' }
+  { id: 'classic', label: 'Mio' },
+  { id: 'watercolor', label: 'Mio Mist' },
+  { id: 'blue', label: 'Mio Blue' }
 ] as const
 
 export type BuiltInAppIconId = (typeof APP_ICON_OPTIONS)[number]['id']

@@ -32,6 +32,8 @@
   "bundle": {
     "active": true,
     "resources": {
+      "../../LICENSE": "LICENSE.txt",
+      "../../resources/tray": "tray",
       "../resources/orcad": "orcad",
       "../resources/runtimes": "runtimes",
       "../resources/node_modules": "node_modules"
