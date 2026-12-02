@@ -3894,7 +3894,6 @@
   "settings": {
     "aboutScreen": {
       "openLinkFailed": "Impossible d'ouvrir le lien. Réessayez.",
-      "socialProfile": "Mio sur X",
       "sourceCode": "Code source d'Mio",
       "tagline": "IDE open source avec agents pour les développeurs 100x",
       "title": "À propos",

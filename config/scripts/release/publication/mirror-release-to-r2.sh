@@ -27,7 +27,7 @@
 
 set -euo pipefail
 
-REPO="${REPO:-stablyai/orca}"
+REPO="${REPO:-arookieofc/mio}"
 BUCKET="${BUCKET:-mio-downloads}"
 PUBLIC_BASE="${PUBLIC_BASE:-https://downloads.orca.dev}"
 WEBSITE_ASSETS=(mio-macos-arm64.dmg mio-macos-x64.dmg mio-windows-setup.exe mio-linux.AppImage)

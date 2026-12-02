@@ -4142,7 +4142,6 @@
   "settings": {
     "aboutScreen": {
       "openLinkFailed": "无法打开链接。请重试",
-      "socialProfile": "Mio 的 X 主页",
       "sourceCode": "Mio 源代码",
       "tagline": "助力开发者百倍提效的开源智能体 IDE",
       "title": "关于",

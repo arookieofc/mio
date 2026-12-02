@@ -3774,7 +3774,6 @@
   "settings": {
     "aboutScreen": {
       "openLinkFailed": "リンクを開けませんでした。再試行してください。",
-      "socialProfile": "Mio の X アカウント",
       "sourceCode": "Mio のソースコード",
       "tagline": "100 倍の生産性を目指す開発者向けのオープンソース Agent IDE",
       "title": "Mio について",

@@ -13532,7 +13532,6 @@
           "5b120b9634": "Enviar anonimamente",
           "c9e5ea0791": "GitHub:",
           "d46ddd66fc": "O que poderíamos melhorar?",
-          "3460258a54": "Siga no X",
           "26108d3699": "Entre no Discord",
           "d245c4ef6c": "Issues do GitHub",
           "9b33530b3d": "Outras formas de nos contatar",
@@ -13753,8 +13752,7 @@
           "4e8f5710d3": "Não foi possível reiniciar o Mio.",
           "5161eef55d": "Reiniciando o Mio…",
           "f8a2c91d4e": "Marcos",
-          "b7e4d2a19c": "Integração",
-          "c4f8e1b72a": "X"
+          "b7e4d2a19c": "Integração"
         },
         "AddRepoRemoteStep": {
           "6680289908": "/home/user/project",
