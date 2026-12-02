@@ -246,4 +246,36 @@ describe('parseMinidumpCrashSignature', () => {
     expect(signature?.faultingModule).toBe('lib1030.dylib')
     expect(signature?.faultingModuleOffset).toBe('0x24')
   })
+
+  it('keeps Chromium delay-load failure annotations and drops unknown annotations', async () => {
+    const { dump } = buildDump({
+      annotations: {
+        ptype: 'renderer',
+        'DelayLoad-ModuleName': 'USER32.dll',
+        'DelayLoad-LastError': '1114',
+        'DelayLoad-ProcName': 'GetSystemMetrics',
+        'DelayLoad-ProcOrdinal': '42',
+        'command-line': 'Mio.exe --secret-arg=1',
+        'unknown-custom-key': 'user-data'
+      },
+      simpleAnnotations: {
+        'unknown-simple-key': 'should-be-dropped'
+      }
+    })
+
+    const signature = await parseMinidumpCrashSignature(dump)
+
+    expect(signature).not.toBeNull()
+    if (!signature) {
+      return
+    }
+    expect(signature.annotations).toEqual({
+      ptype: 'renderer',
+      'DelayLoad-ModuleName': 'USER32.dll',
+      'DelayLoad-LastError': '1114',
+      'DelayLoad-ProcName': 'GetSystemMetrics',
+      'DelayLoad-ProcOrdinal': '42'
+    })
+    expect(signature.processType).toBe('renderer')
+  })
 })
