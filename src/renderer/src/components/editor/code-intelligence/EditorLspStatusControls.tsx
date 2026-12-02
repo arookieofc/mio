@@ -10,35 +10,29 @@ import {
   ListTree,
   RefreshCw
 } from 'lucide-react'
+import { WorkspaceToolEntry } from '../tools/WorkspaceToolEntry'
+import type { OpenIdeaEditorContext } from '@/lib/editor/file-operations/editor-language-host'
 import { useTranslate } from '@/i18n/use-translate'
 import { Button } from '../../ui/button'
 import { cn } from '@/lib/class-names'
 import { useCodeIntelligenceStore } from '@/store/code-intelligence/use-code-intelligence-store'
-import {
-  normalizeDebugPathKey,
-  resolveWorkspaceRootForFile
-} from '@/store/debug/debug-session-paths'
+import { normalizeDebugPathKey } from '@/store/debug/debug-session-paths'
 
 const EMPTY_DIAGNOSTICS: never[] = []
 
 export function EditorLspStatusControls({
   filePath,
-  relativePath,
-  worktreeId,
+  context,
   language,
   onOpenOutline
 }: {
   filePath: string
-  relativePath: string
-  worktreeId?: string
+  context: OpenIdeaEditorContext
   language: string
   onOpenOutline: () => void
 }): React.JSX.Element {
   const t = useTranslate()
-  const [serversOpen, setServersOpen] = useState(false)
-  const popoverRef = useRef<HTMLDivElement | null>(null)
   const fileKey = normalizeDebugPathKey(filePath)
-  const workspaceRoot = resolveWorkspaceRootForFile(filePath, relativePath, worktreeId)
 
   const canGoBack = useCodeIntelligenceStore((s) => s.canGoBack)
   const canGoForward = useCodeIntelligenceStore((s) => s.canGoForward)
@@ -47,39 +41,8 @@ export function EditorLspStatusControls({
   const diagnostics = useCodeIntelligenceStore(
     (s) => s.diagnosticsByFile[fileKey] ?? EMPTY_DIAGNOSTICS
   )
-  const runtimeStatusByServer = useCodeIntelligenceStore((s) => s.runtimeStatusByServer)
-  const serverStatuses = useCodeIntelligenceStore((s) => s.serverStatuses)
-  const installingServerId = useCodeIntelligenceStore((s) => s.installingServerId)
-  const refreshServerStatuses = useCodeIntelligenceStore((s) => s.refreshServerStatuses)
-  const installServer = useCodeIntelligenceStore((s) => s.installServer)
-
-  useEffect(() => {
-    void refreshServerStatuses(workspaceRoot)
-  }, [refreshServerStatuses, workspaceRoot])
-
-  useEffect(() => {
-    if (!serversOpen) {
-      return
-    }
-    const onPointerDown = (e: PointerEvent): void => {
-      if (e.target instanceof Node && !popoverRef.current?.contains(e.target)) {
-        setServersOpen(false)
-      }
-    }
-    window.addEventListener('pointerdown', onPointerDown, true)
-    return () => window.removeEventListener('pointerdown', onPointerDown, true)
-  }, [serversOpen])
-
   const errors = diagnostics.filter((d) => d.severity === 'error').length
   const warnings = diagnostics.filter((d) => d.severity === 'warning').length
-  const runtimeEntries = Object.values(runtimeStatusByServer)
-  const liveReady = runtimeEntries.find((r) => r.status === 'ready')
-  const liveStarting = runtimeEntries.find((r) => r.status === 'starting')
-  const runningId =
-    liveReady?.serverId ?? serverStatuses.find((s) => s.status === 'running')?.id ?? null
-  const available = runningId !== null || serverStatuses.some((s) => s.status !== 'missing')
-  const busy = installingServerId !== null
-
   return (
     <div className="relative flex items-center gap-1">
       <Button
@@ -140,6 +103,56 @@ export function EditorLspStatusControls({
         </span>
       ) : null}
 
+      <WorkspaceToolEntry context={context} kind="languageServer" language={language}>
+        <NativeLanguageServers workspaceRoot={context.workspaceRoot} language={language} />
+      </WorkspaceToolEntry>
+    </div>
+  )
+}
+
+function NativeLanguageServers({
+  workspaceRoot,
+  language
+}: {
+  workspaceRoot: string | null
+  language: string
+}) {
+  const t = useTranslate()
+  const [serversOpen, setServersOpen] = useState(false)
+  const popoverRef = useRef<HTMLDivElement | null>(null)
+  const runtimeStatusByServer = useCodeIntelligenceStore((s) => s.runtimeStatusByServer)
+  const serverStatuses = useCodeIntelligenceStore((s) => s.serverStatuses)
+  const installingServerId = useCodeIntelligenceStore((s) => s.installingServerId)
+  const refreshServerStatuses = useCodeIntelligenceStore((s) => s.refreshServerStatuses)
+  const installServer = useCodeIntelligenceStore((s) => s.installServer)
+
+  useEffect(() => {
+    void refreshServerStatuses(workspaceRoot)
+  }, [refreshServerStatuses, workspaceRoot])
+
+  useEffect(() => {
+    if (!serversOpen) {
+      return
+    }
+    const onPointerDown = (e: PointerEvent): void => {
+      if (e.target instanceof Node && !popoverRef.current?.contains(e.target)) {
+        setServersOpen(false)
+      }
+    }
+    window.addEventListener('pointerdown', onPointerDown, true)
+    return () => window.removeEventListener('pointerdown', onPointerDown, true)
+  }, [serversOpen])
+
+  const runtimeEntries = Object.values(runtimeStatusByServer)
+  const liveReady = runtimeEntries.find((r) => r.status === 'ready')
+  const liveStarting = runtimeEntries.find((r) => r.status === 'starting')
+  const runningId =
+    liveReady?.serverId ?? serverStatuses.find((s) => s.status === 'running')?.id ?? null
+  const available = runningId !== null || serverStatuses.some((s) => s.status !== 'missing')
+  const busy = installingServerId !== null
+
+  return (
+    <>
       <Button
         type="button"
         size="xs"
@@ -253,6 +266,6 @@ export function EditorLspStatusControls({
           </div>
         </div>
       ) : null}
-    </div>
+    </>
   )
 }

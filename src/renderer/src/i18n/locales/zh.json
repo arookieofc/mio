@@ -24712,6 +24712,31 @@
       "cta": "创建 bot"
     }
   },
+  "ideTools": {
+    "activating": "正在启动语言服务器…",
+    "activationFailed": "工具已安装，语言服务器启动失败",
+    "upgradeHost": "请更新工作区主机上的 Orca，以管理 IDE 工具。",
+    "title": "工作区 IDE 工具",
+    "changed": "工作区连接已变化，请重新打开工具窗口。",
+    "installed": "已安装",
+    "onPath": "系统可用",
+    "custom": "已配置",
+    "missing": "未安装",
+    "installing": "正在安装…",
+    "cancelling": "正在取消…",
+    "cancelled": "已取消",
+    "failed": "安装失败",
+    "refresh": "刷新工具",
+    "loading": "正在工作区主机上查找工具…",
+    "trust": "信任此项目后即可使用其语言服务器和调试器配置。",
+    "servers": "语言服务器",
+    "debuggers": "调试适配器",
+    "search": "查找工具或语言",
+    "cancel": "取消安装",
+    "installNamed": "安装 {{name}}",
+    "install": "安装",
+    "none": "没有匹配的工具。"
+  },
   "projectRun": {
     "trust": "信任此项目",
     "trustDescription": "信任此项目后，其运行配置可以在工作区主机上执行。",

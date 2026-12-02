@@ -25301,6 +25301,31 @@
       "itemSafari": "Fix the Safari login bug"
     }
   },
+  "ideTools": {
+    "activating": "Starting language server…",
+    "activationFailed": "Installed, but the language server could not start",
+    "upgradeHost": "Update the workspace host to manage IDE tools.",
+    "title": "Workspace IDE tools",
+    "changed": "The workspace connection changed. Reopen the tools dialog.",
+    "installed": "Installed",
+    "onPath": "On PATH",
+    "custom": "Configured",
+    "missing": "Missing",
+    "installing": "Installing…",
+    "cancelling": "Cancelling…",
+    "cancelled": "Cancelled",
+    "failed": "Installation failed",
+    "refresh": "Refresh tools",
+    "loading": "Finding tools on the workspace host…",
+    "trust": "Trust this project to use its language and debugger settings.",
+    "servers": "Language servers",
+    "debuggers": "Debug adapters",
+    "search": "Find a tool or language",
+    "cancel": "Cancel installation",
+    "installNamed": "Install {{name}}",
+    "install": "Install",
+    "none": "No matching tools."
+  },
   "projectRun": {
     "trust": "Trust this project",
     "trustDescription": "Trust this project to allow its run configurations to execute on the workspace host.",

@@ -1,4 +1,3 @@
-import { resolveEditorHost } from '@/lib/editor/file-operations/editor-language-host'
 import { navigateToDebugSource } from '@/store/debug/debug-file-owner'
 import { useDebugLaunchPresets } from '../../editor/debug/use-debug-launch-presets'
 import { useMemo, useState } from 'react'
@@ -31,9 +30,12 @@ import {
   useDebugSessionStore
 } from '@/store/debug/use-debug-session-store'
 
+import { WorkspaceToolEntry } from '../../editor/tools/WorkspaceToolEntry'
+
 export default function DebugSidebarPanel(): React.JSX.Element {
   const t = useTranslate()
   const activeWorktreeId = useAppStore((s) => s.activeWorktreeId)
+  const workspaceHost = useAppStore((s) => s.activeWorkspaceExecutionHostId)
   const activeFileId = useAppStore((s) => s.activeFileId)
   const openFiles = useAppStore((s) => s.openFiles)
   const activeFile = openFiles.find((f) => f.id === activeFileId) ?? null
@@ -283,7 +285,7 @@ export default function DebugSidebarPanel(): React.JSX.Element {
         ) : null}
       </div>
 
-      <DebugMissingAdapterBanner />
+      <DebugMissingAdapterBanner context={context} />
 
       {smartStepChoices ? (
         <div className="flex flex-wrap items-center gap-1 border-b border-border/60 px-3 py-1.5">
@@ -376,8 +378,18 @@ export default function DebugSidebarPanel(): React.JSX.Element {
           ) : null}
         </div>
 
-        {context && resolveEditorHost(context)?.kind === 'local' ? (
-          <DebugAdaptersSection cwd={workspaceRoot} />
+        {context || (activeWorktreeId && workspaceHost) ? (
+          <WorkspaceToolEntry
+            context={context}
+            kind="debugger"
+            workspace={
+              activeWorktreeId && workspaceHost
+                ? { worktreeId: activeWorktreeId, hostId: workspaceHost }
+                : undefined
+            }
+          >
+            <DebugAdaptersSection cwd={workspaceRoot} />
+          </WorkspaceToolEntry>
         ) : null}
       </div>
 

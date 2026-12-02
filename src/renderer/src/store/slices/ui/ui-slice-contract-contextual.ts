@@ -48,6 +48,7 @@ export type UISliceContextual = {
     | 'add-repo'
     | 'quick-open'
     | 'project-run'
+    | 'project-tools'
     | 'worktree-palette'
     | 'workspace-cleanup'
     | 'project-added'

@@ -1,6 +1,15 @@
+import { toRuntimeExecutionHostId } from '../../../../shared/execution-host/execution-host'
+import {
+  resolveEditorHost,
+  type OpenIdeaEditorContext
+} from '@/lib/editor/file-operations/editor-language-host'
 import { isSessionFile } from './debug-file-owner'
 import { invokeNative, isTauriNativeHost } from '@/web/tauri-native-host'
-import { invokeDebug, hasDebugTransport } from './debug-runtime-connection'
+import {
+  invokeDebug,
+  hasDebugTransport,
+  type currentDebugConnection
+} from './debug-runtime-connection'
 import type { DebugGet, DebugSet } from './debug-session-lifecycle'
 import { savePersistedBreakpoints } from './debug-session-paths'
 import type {
@@ -46,11 +55,36 @@ export function savePersistedFunctionBreakpoints(list: readonly DebugFunctionBre
   }
 }
 
-export function isMissingAdapterError(adapter: DebugAdapterId, message: string): boolean {
-  if (message.startsWith(`debug adapter \`${adapter}\` not found`)) {
+function isMissingAdapterError(adapter: DebugAdapterId, message: string): boolean {
+  if (message.includes(`debug adapter \`${adapter}\` not found`)) {
     return true
   }
   return adapter === 'debugpy' && message.includes('debugpy is not installed')
+}
+
+export function missingDebugAdapterOffer(
+  config: DebugLaunchConfig,
+  message: string,
+  connection: ReturnType<typeof currentDebugConnection>,
+  context?: OpenIdeaEditorContext
+): DebugMissingAdapterOffer | null {
+  if (!isMissingAdapterError(config.adapter, message)) {
+    return null
+  }
+  const offer = { adapter: config.adapter, message, config, context }
+  if (connection) {
+    const target = connection.target
+    return {
+      ...offer,
+      toolHost: {
+        id: target.kind === 'local' ? 'local' : toRuntimeExecutionHostId(target.environmentId),
+        revision: connection.revision
+      }
+    }
+  }
+  return isTauriNativeHost() && (!context || resolveEditorHost(context)?.kind === 'local')
+    ? offer
+    : null
 }
 
 export type DebugManagementState = {
@@ -209,20 +243,27 @@ export function createDebugManagementActions(
       if (!isTauriNativeHost()) {
         return false
       }
+      const offer = get().missingAdapterOffer
       set({ installingAdapterId: adapter, lastError: null })
       try {
         const updated = await invokeNative<DebugAdapterStatus>('poc_debug_install_adapter', {
           adapter
         })
+        const retry =
+          retryConfig &&
+          offer &&
+          get().missingAdapterOffer === offer &&
+          !offer.toolHost &&
+          (!offer.context || resolveEditorHost(offer.context)?.kind === 'local')
         set((s) => ({
           installingAdapterId: null,
-          missingAdapterOffer: null,
+          missingAdapterOffer: s.missingAdapterOffer === offer ? null : s.missingAdapterOffer,
           adapterStatuses: s.adapterStatuses.some((item) => item.id === updated.id)
             ? s.adapterStatuses.map((item) => (item.id === updated.id ? updated : item))
             : [...s.adapterStatuses, updated]
         }))
-        if (retryConfig) {
-          await get().startSession(retryConfig)
+        if (retry && retryConfig) {
+          await get().startSession(retryConfig, offer?.context)
         }
         return true
       } catch (err) {

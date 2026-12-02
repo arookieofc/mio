@@ -73,14 +73,28 @@ export function createOpenIdeaCompletionSource(document?: OpenIdeaEditorDocument
     const fallback = target.kind === 'local' ? 'legacy' : null
     const line = context.state.doc.lineAt(context.pos)
     const pos = { line: line.number - 1, col: context.pos - line.from }
-    const live =
-      document && route.documentProtocol === 1
-        ? await document.complete(
-            context.state.doc,
-            pos,
-            context.matchBefore(/[.:/]$/u)?.text ?? null
-          )
-        : null
+    const trigger = context.matchBefore(/[.:/]$/u)?.text ?? null
+    const liveDocument = route.documentProtocol === 1 ? document : undefined
+    const doc = context.state.doc
+    let live = await liveDocument?.complete(doc, pos, trigger)
+    if (
+      liveDocument &&
+      !liveDocument.hasLoadedSemantics &&
+      live?.length === 0 &&
+      !context.aborted &&
+      trigger === '.' &&
+      pos.col >= 2 &&
+      /\.[cm]?[jt]sx?$/i.test(ctx.filePath)
+    ) {
+      // During TypeScript startup the receiver's hover reports whether imports are still loading.
+      const receiver = { line: pos.line, col: pos.col - 2 }
+      if (
+        (await liveDocument.waitForSemantics(doc, receiver).catch(() => false)) &&
+        !context.aborted
+      ) {
+        live = await liveDocument.complete(doc, pos, trigger)
+      }
+    }
     const items =
       live ??
       (await callRuntimeRpc<OpenIdeaCompletion[]>(

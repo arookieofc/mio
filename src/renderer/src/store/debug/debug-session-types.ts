@@ -1,3 +1,6 @@
+import type { OpenIdeaEditorContext } from '@/lib/editor/file-operations/editor-language-host'
+import type { ExecutionHostId } from '../../../../shared/execution-host/execution-host'
+
 export type DebugAdapterId =
   | 'debugpy'
   | 'js-debug'
@@ -167,6 +170,8 @@ export type DebugAdapterStatus = {
 }
 
 export type DebugMissingAdapterOffer = {
+  context?: OpenIdeaEditorContext
+  toolHost?: { id: ExecutionHostId; revision?: number }
   adapter: DebugAdapterId
   message: string
   config: DebugLaunchConfig

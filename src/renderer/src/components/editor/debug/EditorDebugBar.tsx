@@ -341,8 +341,7 @@ export function EditorDebugBar({
           {onOpenOutline ? (
             <EditorLspStatusControls
               filePath={filePath}
-              relativePath={relativePath}
-              worktreeId={worktreeId}
+              context={context}
               language={language}
               onOpenOutline={onOpenOutline}
             />
@@ -354,7 +353,7 @@ export function EditorDebugBar({
         </div>
       </div>
 
-      <DebugMissingAdapterBanner />
+      <DebugMissingAdapterBanner context={context} />
 
       {smartStep && !smartStep.inline ? (
         <div className="flex flex-wrap items-center gap-1.5 border-t border-border/60 bg-background/80 px-3 py-1 text-xs">

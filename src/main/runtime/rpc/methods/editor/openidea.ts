@@ -1,3 +1,12 @@
+import {
+  OpenIdeaToolReadParams,
+  OpenIdeaToolInstallParams
+} from '../../../../../shared/rpc-contract/editor/openidea-tools'
+import {
+  readProjectTools,
+  readToolInstall,
+  manageToolInstall
+} from '../../../../editor/openidea/openidea-project-tools'
 import { realpath } from 'node:fs/promises'
 import { canonicalProjectPath } from '../../../../editor/openidea/openidea-project-path'
 import { OPENIDEA_DEBUG_METHODS } from './openidea-debug'
@@ -59,6 +68,7 @@ export const OPENIDEA_METHODS = [
       documentProtocol: 1,
       navigationProtocol: 1,
       renameProtocol: 1,
+      toolsProtocol: 1,
       debugProtocol: 1
     })
   }),
@@ -83,6 +93,35 @@ export const OPENIDEA_METHODS = [
       } finally {
         held.release()
       }
+    }
+  }),
+  defineMethod({
+    name: 'editor.projectTools',
+    permission: 'workspace',
+    params: OpenIdeaToolReadParams,
+    handler: async ({ worktree, handle }, ctx) => {
+      const owner = await resolveOpenIdeaWorkspace(ctx, worktree)
+      if (handle) {
+        return readToolInstall(owner, handle)
+      }
+      const binary = await configuredOpenIdeaServer()
+      if (!binary) {
+        throw new Error('OpenIDEA is unavailable on this workspace host.')
+      }
+      return readProjectTools(binary, owner)
+    }
+  }),
+  defineMethod({
+    name: 'editor.installProjectTool',
+    permission: 'host-admin',
+    params: OpenIdeaToolInstallParams,
+    handler: async ({ worktree, operation }, ctx) => {
+      const owner = await resolveOpenIdeaWorkspace(ctx, worktree)
+      const binary = await configuredOpenIdeaServer()
+      if (!binary) {
+        throw new Error('OpenIDEA is unavailable on this workspace host.')
+      }
+      return manageToolInstall(binary, owner, operation)
     }
   }),
   defineMethod({

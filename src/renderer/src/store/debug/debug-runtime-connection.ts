@@ -40,7 +40,7 @@ class RuntimeDebugConnection {
   private cancelOpening?: () => void
   private attemptId = 0
   private attempts = 0
-  private readonly revision
+  readonly revision
   private readonly worktree
 
   constructor(

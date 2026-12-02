@@ -1,4 +1,3 @@
-import { resolveEditorHost } from '@/lib/editor/file-operations/editor-language-host'
 import { create } from 'zustand'
 import {
   currentDebugConnection,
@@ -18,7 +17,7 @@ import {
 } from './debug-session-lifecycle'
 import {
   createDebugManagementActions,
-  isMissingAdapterError,
+  missingDebugAdapterOffer,
   loadPersistedFunctionBreakpoints,
   syncStoredBreakpointsAndFilters
 } from './debug-session-management'
@@ -260,13 +259,7 @@ export const useDebugSessionStore = create<DebugSessionState>((set, get) => ({
         activeSessionId: null,
         sessionId: null,
         lastError: msg,
-        missingAdapterOffer:
-          !connection &&
-          isTauriNativeHost() &&
-          (!context || resolveEditorHost(context)?.kind === 'local') &&
-          isMissingAdapterError(config.adapter, msg)
-            ? { adapter: config.adapter, message: msg, config }
-            : null,
+        missingAdapterOffer: missingDebugAdapterOffer(config, msg, connection, context),
         consoleLines: [...s.consoleLines, createConsoleEntry('stderr', `${msg}\n`)]
       }))
     } finally {

@@ -66,6 +66,7 @@ desktop.ini
 /.cache/*.mjs
 /.cache/tauri-env.*
 /.cache/orcad-dev/
+/.cache/openidea-build/
 /.cache/tauri-orcad-profile/
 /.cache/tauri-jar-check-latest.json
 /.cache/check-changed.json

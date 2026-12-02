@@ -50,6 +50,7 @@ import {
   SshPassphraseDialog
 } from './root-surfaces/app-root-lazy-named-surfaces'
 
+const ProjectToolsDialog = lazy(() => import('../components/editor/tools/ProjectToolsDialog'))
 const ProjectRunDialog = lazy(() => import('../components/editor/run/ProjectRunDialog'))
 const QuickOpen = lazy(() => import('../components/file-actions/quick-open/QuickOpen'))
 const WorkspaceCleanupDialog = lazy(
@@ -231,6 +232,11 @@ export const AppRootSurfaces = memo(function AppRootSurfaces(props: {
         ) : null}
       </Suspense>
       <Suspense fallback={null}>
+        {activeModal === 'project-tools' && (
+          <ModalBoundary boundaryId="modal.project-tools" resetKey={activeModal}>
+            <ProjectToolsDialog />
+          </ModalBoundary>
+        )}
         {activeModal === 'project-run' && (
           <ModalBoundary boundaryId="modal.project-run" resetKey={activeModal}>
             <ProjectRunDialog />

@@ -185,7 +185,11 @@ export class OpenIdeaEditorDocument {
     return reply?.kind === 'outline' ? reply.items : null
   }
 
-  private async waitForSemantics(doc: Text, pos: OpenIdeaPosition): Promise<boolean> {
+  get hasLoadedSemantics() {
+    return this.semanticReady
+  }
+
+  async waitForSemantics(doc: Text, pos: OpenIdeaPosition): Promise<boolean> {
     if (!this.semanticReady && /\.[cm]?[jt]sx?$/i.test(this.context().filePath)) {
       // vtsls answers syntax requests while the TypeScript project is still loading.
       const deadline = Date.now() + 10_000
