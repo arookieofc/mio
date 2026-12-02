@@ -203,6 +203,7 @@ export function createDebugManagementActions(
     },
 
     removeAllBreakpoints: async () => {
+      await get().syncDataBreakpoints(true)
       const paths = Object.entries(get().breakpointPathsByKey)
       savePersistedBreakpoints({}, {})
       savePersistedFunctionBreakpoints([])

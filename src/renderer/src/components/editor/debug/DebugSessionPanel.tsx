@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Plus, Trash2, X } from 'lucide-react'
+import { DebugDataBreakpointList } from './DebugDataBreakpoints'
 import { DebugVariableTreeRows } from './DebugVariableTree'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
@@ -75,10 +76,13 @@ export function DebugSessionPanel({
           ) : null}
         </div>
         <div className={cn('flex-1 overflow-y-auto scrollbar-sleek p-1', isVertical && 'max-h-36')}>
-          {activeSession?.stop?.reason === 'exception' && (
+          {(activeSession?.stop?.reason === 'exception' ||
+            activeSession?.stop?.reason === 'data breakpoint') && (
             <div role="status" className="min-w-0 px-2 py-1">
               <div className="text-xs font-medium text-foreground">
-                {t('auto.components.editor.debug.pausedOnException', 'Paused on exception')}
+                {activeSession.stop.reason === 'data breakpoint'
+                  ? t('ideDataBreakpoints.stopped', 'Paused on data breakpoint')
+                  : t('auto.components.editor.debug.pausedOnException', 'Paused on exception')}
               </div>
               {activeSession.stop.description && (
                 <div className="whitespace-pre-wrap wrap-anywhere font-mono text-2xs text-muted-foreground">
@@ -147,6 +151,7 @@ export function DebugSessionPanel({
         <div
           className={cn('flex-1 overflow-y-auto scrollbar-sleek py-1', isVertical && 'max-h-48')}
         >
+          <DebugDataBreakpointList session={activeSession} />
           {watches.length > 0 ? (
             <div className="mb-1.5 border-b border-border/40 pb-1">
               <div className="px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">

@@ -1253,6 +1253,8 @@ fn main() {
             debug_dap::poc_debug_set_exception_breakpoints,
             debug_dap::poc_debug_set_function_breakpoints,
             debug_dap::poc_debug_send_input,
+            debug_dap::poc_debug_data_breakpoint_info,
+            debug_dap::poc_debug_set_session_data_breakpoints,
             debug_dap::poc_debug_capabilities,
             debug_dap::poc_debug_attachable_processes,
             debug_dap::poc_debug_stop,

@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import { Ban, Plus, Trash2 } from 'lucide-react'
+import { DebugDataBreakpointList } from './DebugDataBreakpoints'
 import { Button } from '../../ui/button'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '../../ui/dialog'
 import {
@@ -83,6 +84,12 @@ export function DebugBreakpointsDialog({
   const selectedFn =
     resolvedSelection?.kind === 'fn' ? functionBreakpoints[resolvedSelection.index] : undefined
 
+  const sessions = useDebugSessionStore((s) => s.sessionsById)
+  const withDataBreakpoints = Object.values(sessions).filter(
+    (session) => session.dataBreakpoints?.length
+  )
+  const empty =
+    lineRows.length === 0 && functionBreakpoints.length === 0 && withDataBreakpoints.length === 0
   const activeFilters = activeSession?.exceptionFilters ?? []
   const choices = pendingChoices ?? exceptionFilterChoices
 
@@ -130,7 +137,7 @@ export function DebugBreakpointsDialog({
                 type="button"
                 size="icon-xs"
                 variant="ghost"
-                disabled={lineRows.length === 0 && functionBreakpoints.length === 0}
+                disabled={empty}
                 title={t(
                   'auto.components.editor.debug.clearBreakpointsTitle',
                   'Remove All Breakpoints'
@@ -268,7 +275,14 @@ export function DebugBreakpointsDialog({
                 </div>
               ) : null}
 
-              {lineRows.length === 0 && functionBreakpoints.length === 0 ? (
+              {withDataBreakpoints.map((session) => (
+                <DebugDataBreakpointList
+                  key={session.id}
+                  session={session}
+                  showSession={withDataBreakpoints.length > 1 || session.id !== activeSession?.id}
+                />
+              ))}
+              {empty ? (
                 <div className="px-2 py-6 text-center text-[11px] text-muted-foreground">
                   {t(
                     'auto.components.editor.debug.emptyBreakpoints',

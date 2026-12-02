@@ -40,6 +40,7 @@ export type DebugSessionInfo = {
   parent?: number | null
   status: Exclude<DebugSessionStatus, 'idle'>
   supportsProgramInput?: boolean
+  dataBreakpoints?: DebugDataBreakpoint[]
   exceptionFilters?: DebugExceptionFilter[]
   stop?: Extract<DebugEventPayload['event'], { kind: 'stopped' }>
 }
@@ -56,6 +57,16 @@ export type DebugStackFrame = {
   line: number
   column: number
   presentationHint?: string | null
+}
+
+export type DataBreakpointAccess = 'read' | 'write' | 'readWrite'
+export type DebugDataBreakpoint = {
+  dataId: string
+  label: string
+  accessType: DataBreakpointAccess | null
+  muted?: boolean
+  verified: boolean
+  message?: string | null
 }
 
 export type DebugScope = {
@@ -77,6 +88,7 @@ export type DebugCapabilities = {
   stepInTargets: boolean
   functionBreakpoints: boolean
   dataBreakpoints: boolean
+  sessionDataBreakpoints?: boolean
   setValue: boolean
   conditionalBreakpoints: boolean
   hitConditionalBreakpoints: boolean

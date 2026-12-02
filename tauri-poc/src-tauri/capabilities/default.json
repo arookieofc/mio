@@ -122,6 +122,8 @@
     "allow-poc-debug-set-exception-breakpoints",
     "allow-poc-debug-set-function-breakpoints",
     "allow-poc-debug-send-input",
+    "allow-poc-debug-data-breakpoint-info",
+    "allow-poc-debug-set-session-data-breakpoints",
     "allow-poc-debug-capabilities",
     "allow-poc-debug-attachable-processes",
     "allow-poc-debug-stop",

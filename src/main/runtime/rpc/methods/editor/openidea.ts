@@ -76,6 +76,7 @@ export const OPENIDEA_METHODS = [
       fileMoveProtocol: 1,
       toolsProtocol: 1,
       serviceInstallProtocol: 1,
+      dataBreakpointsProtocol: 1,
       debugProtocol: 1
     })
   }),

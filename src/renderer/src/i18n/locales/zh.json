@@ -24729,6 +24729,21 @@
     "description": "在代码旁显示语言服务器推断的类型和参数名称。",
     "keywords": "行内提示 类型 参数 语言服务器"
   },
+  "ideDataBreakpoints": {
+    "changed": "暂停的栈帧已改变，请重新选择变量。",
+    "write": "写入时暂停",
+    "read": "读取时暂停",
+    "readWrite": "读写时暂停",
+    "defaultAccess": "访问时暂停",
+    "unavailable": "无法监视此变量。",
+    "loading": "正在检查支持的访问类型…",
+    "set": "为 {{name}} 设置数据断点",
+    "title": "数据断点",
+    "muted": "已静音",
+    "unverified": "调试适配器尚未验证",
+    "remove": "移除 {{name}} 的数据断点",
+    "stopped": "已在数据断点处暂停"
+  },
   "ideTypes": {
     "title": "类型层级",
     "unavailable": "此工作区主机不支持类型层级。",

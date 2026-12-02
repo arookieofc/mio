@@ -65,6 +65,24 @@ export const OpenIdeaDebugRequest = lazyZodSchema(() => {
       frame.extend({ command: z.enum(['scopes', 'step_in_targets']) }),
       session.extend({ command: z.literal('variables'), reference: id }),
       session.extend({
+        command: z.literal('data_breakpoint_info'),
+        container: id,
+        name: z.string().max(32768),
+        frameId: id.nullish()
+      }),
+      session.extend({
+        command: z.literal('set_session_data_breakpoints'),
+        breakpoints: z
+          .array(
+            z.object({
+              dataId: z.string().min(1).max(32768),
+              accessType: z.enum(['read', 'write', 'readWrite']).nullable(),
+              enabled: z.boolean()
+            })
+          )
+          .max(1024)
+      }),
+      session.extend({
         command: z.literal('evaluate_in'),
         frameId: id.nullish(),
         expression: z.string().max(131072),

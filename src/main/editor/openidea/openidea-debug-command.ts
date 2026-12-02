@@ -72,6 +72,8 @@ export async function runDebugCommand(
         endColumn: oneBased(t.endColumn)
       }))
     }
+    case 'data_breakpoint_info':
+    case 'set_session_data_breakpoints':
     case 'capabilities':
     case 'evaluate_in':
     case 'exception_filters':

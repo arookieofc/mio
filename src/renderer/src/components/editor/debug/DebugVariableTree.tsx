@@ -3,6 +3,7 @@ import { ChevronDown, ChevronRight, Eye, Pencil } from 'lucide-react'
 import { useDebugSessionStore, type DebugVariable } from '@/store/debug/use-debug-session-store'
 import { isImeOwnedKeyboardEvent } from '@/lib/text-input/ime/ime-composition-keyboard-event'
 import { useTranslate } from '@/i18n/use-translate'
+import { VariableDataBreakpointMenu } from './DebugDataBreakpoints'
 
 export function DebugVariableTreeRows({
   variables,
@@ -33,7 +34,8 @@ export function DebugVariableTreeRows({
         const children = canExpand ? variablesByRef[v.variablesReference] : undefined
         const rowKey = `${containerRef}-${v.name}-${v.variablesReference}`
         const isEditing = editingKey === rowKey
-        const watchExpr = v.evaluateName ?? v.name
+        const watchExpr = v.evaluateName || v.name
+        const displayName = v.name || watchExpr || v.typeName
 
         return (
           <div key={rowKey}>
@@ -63,7 +65,7 @@ export function DebugVariableTreeRows({
                 <span className="inline-block w-3 shrink-0" />
               )}
 
-              <span className="text-workflow-progress">{v.name}:</span>
+              <span className="text-workflow-progress">{displayName}:</span>
 
               {isEditing ? (
                 <input
@@ -105,6 +107,11 @@ export function DebugVariableTreeRows({
               )}
 
               <span className="ml-auto flex shrink-0 items-center gap-1">
+                <VariableDataBreakpointMenu
+                  container={containerRef}
+                  name={v.name}
+                  label={watchExpr || displayName || v.value}
+                />
                 {canEditValues && (containerRef > 0 || v.evaluateName) && !isEditing ? (
                   <button
                     type="button"

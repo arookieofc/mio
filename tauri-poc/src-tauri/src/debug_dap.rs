@@ -730,6 +730,36 @@ pub fn poc_debug_send_input(
 }
 
 #[tauri::command]
+pub async fn poc_debug_data_breakpoint_info(
+    state: State<'_, DebugDapState>,
+    session: u64,
+    container: i64,
+    name: String,
+    frame_id: Option<i64>,
+) -> Result<ide_dap::DataBreakpointInfo, String> {
+    map_err(
+        state
+            .manager
+            .data_breakpoint_info(session_id(session)?, container, name, frame_id)
+            .await,
+    )
+}
+
+#[tauri::command]
+pub async fn poc_debug_set_session_data_breakpoints(
+    state: State<'_, DebugDapState>,
+    session: u64,
+    breakpoints: Vec<ide_dap::DataBreakpoint>,
+) -> Result<Vec<ide_dap::BreakpointState>, String> {
+    map_err(
+        state
+            .manager
+            .set_session_data_breakpoints(session_id(session)?, breakpoints)
+            .await,
+    )
+}
+
+#[tauri::command]
 pub fn poc_debug_capabilities(
     state: State<'_, DebugDapState>,
     session: u64,

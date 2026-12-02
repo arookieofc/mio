@@ -6,6 +6,7 @@ import {
 } from './debug-runtime-connection'
 import { isTauriNativeHost, invokeNative } from '@/web/tauri-native-host'
 import { installDebugEventListener } from './debug-event-bridge'
+import { createDebugDataBreakpointActions } from './debug-data-breakpoints'
 import { createDebugEvaluationActions } from './debug-session-evaluation'
 import { createDebugExecutionActions } from './debug-session-execution'
 import {
@@ -22,13 +23,9 @@ import {
   syncStoredBreakpointsAndFilters
 } from './debug-session-management'
 import {
-  inferAdapterForFile,
   loadPersistedBreakpoints,
   loadPersistedWatches,
-  navigateToSourceLocation,
   normalizeDebugPathKey,
-  resolveWorkspaceRoot,
-  resolveWorkspaceRootForFile,
   savePersistedBreakpoints
 } from './debug-session-paths'
 import {
@@ -43,7 +40,7 @@ export {
   normalizeDebugPathKey,
   resolveWorkspaceRoot,
   resolveWorkspaceRootForFile
-}
+} from './debug-session-paths'
 export { selectActiveDebugSession } from './debug-session-lifecycle'
 export type {
   DebugAdapterId,
@@ -127,7 +124,10 @@ export const useDebugSessionStore = create<DebugSessionState>((set, get) => ({
 
   setBreakpointsMuted: async (muted) => {
     set({ breakpointsMuted: muted })
-    await syncStoredBreakpointsAndFilters(get, set, pushFileBreakpoints)
+    await Promise.all([
+      syncStoredBreakpointsAndFilters(get, set, pushFileBreakpoints),
+      get().syncDataBreakpoints()
+    ])
   },
 
   toggleBreakpoint: async (filePath, line1Based, key = normalizeDebugPathKey(filePath)) => {
@@ -307,5 +307,6 @@ export const useDebugSessionStore = create<DebugSessionState>((set, get) => ({
 
   ...createDebugExecutionActions(set, get),
   ...createDebugEvaluationActions(set, get),
+  ...createDebugDataBreakpointActions(set, get),
   ...createDebugManagementActions(set, get)
 }))

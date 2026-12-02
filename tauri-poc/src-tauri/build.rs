@@ -173,6 +173,8 @@ fn main() {
             "poc_debug_set_exception_breakpoints",
             "poc_debug_set_function_breakpoints",
             "poc_debug_send_input",
+            "poc_debug_data_breakpoint_info",
+            "poc_debug_set_session_data_breakpoints",
             "poc_debug_capabilities",
             "poc_debug_attachable_processes",
             "poc_debug_stop",

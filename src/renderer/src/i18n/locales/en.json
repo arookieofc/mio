@@ -25318,6 +25318,21 @@
     "description": "Show inferred types and parameter names from the language server beside your code.",
     "keywords": "inlay hints types parameters language server"
   },
+  "ideDataBreakpoints": {
+    "changed": "The paused frame changed. Select the variable again.",
+    "write": "Break on write",
+    "read": "Break on read",
+    "readWrite": "Break on read or write",
+    "defaultAccess": "Break on access",
+    "unavailable": "This variable cannot be monitored.",
+    "loading": "Checking available access types…",
+    "set": "Set data breakpoint on {{name}}",
+    "title": "Data breakpoints",
+    "muted": "Muted",
+    "unverified": "Unverified by the adapter",
+    "remove": "Remove data breakpoint on {{name}}",
+    "stopped": "Paused on data breakpoint"
+  },
   "ideTypes": {
     "title": "Type Hierarchy",
     "unavailable": "Type hierarchy is unavailable on this workspace host.",

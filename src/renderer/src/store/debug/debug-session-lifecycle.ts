@@ -2,6 +2,7 @@ import { invokeDebug, hasDebugTransport } from './debug-runtime-connection'
 import { isSessionFile, navigateToDebugSource, sessionFileKey } from './debug-file-owner'
 import type { OpenIdeaEditorContext } from '@/lib/editor/file-operations/editor-language-host'
 import type { DebugEventBridgeHandlers } from './debug-event-bridge'
+import type { DebugDataBreakpointActions } from './debug-data-breakpoints'
 import type { DebugManagementState } from './debug-session-management'
 import { normalizeDebugPathKey } from './debug-session-paths'
 import {
@@ -97,7 +98,9 @@ type DebugCoreSessionState = {
   clearConsole: () => void
 }
 
-export type DebugSessionState = DebugCoreSessionState & DebugManagementState
+export type DebugSessionState = DebugCoreSessionState &
+  DebugManagementState &
+  DebugDataBreakpointActions
 
 export function selectActiveDebugSession(state: DebugSessionState) {
   return state.activeSessionId === null ? undefined : state.sessionsById[state.activeSessionId]

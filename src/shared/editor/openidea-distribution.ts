@@ -1,5 +1,5 @@
 /** The headless host, its build cache and deployed runtimes must refer to the same upstream revision. */
-export const OPENIDEA_REVISION = '080e253dc9e5c6fd496ba4fe3a0eded5f82f471e'
+export const OPENIDEA_REVISION = '31a800e55c196f192e093bcc634690ba03137efd'
 
 export const OPENIDEA_PROTOCOL = 4
 

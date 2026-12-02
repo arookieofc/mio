@@ -24570,6 +24570,21 @@
     "description": "在程式碼旁顯示語言伺服器推斷的型別和參數名稱。",
     "keywords": "行內提示 型別 參數 語言伺服器"
   },
+  "ideDataBreakpoints": {
+    "changed": "暫停的堆疊框架已變更，請重新選取變數。",
+    "write": "寫入時暫停",
+    "read": "讀取時暫停",
+    "readWrite": "讀寫時暫停",
+    "defaultAccess": "存取時暫停",
+    "unavailable": "無法監控此變數。",
+    "loading": "正在檢查支援的存取類型…",
+    "set": "為 {{name}} 設定資料中斷點",
+    "title": "資料中斷點",
+    "muted": "已靜音",
+    "unverified": "偵錯配接器尚未驗證",
+    "remove": "移除 {{name}} 的資料中斷點",
+    "stopped": "已在資料中斷點暫停"
+  },
   "ideTypes": {
     "title": "型別階層",
     "unavailable": "此工作區主機不支援型別階層。",

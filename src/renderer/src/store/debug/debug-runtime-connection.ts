@@ -46,6 +46,7 @@ class RuntimeDebugConnection {
   constructor(
     readonly context: OpenIdeaEditorContext,
     readonly target: RuntimeClientTarget,
+    readonly supportsDataBreakpoints: boolean,
     private readonly emit: EventListener,
     private readonly lost: (message: string) => void
   ) {
@@ -215,14 +216,19 @@ export async function connectDebugTransport(
     throw new Error('Cannot resolve the execution host for this debug session')
   }
   if (context?.worktreeId && context.workspaceRoot) {
-    const status = await callRuntimeRpc<{ configured: boolean; debugProtocol?: number }>(
-      target,
-      'editor.openIdeaStatus',
-      {},
-      { wake: true }
-    ).catch(() => null)
+    const status = await callRuntimeRpc<{
+      configured: boolean
+      debugProtocol?: number
+      dataBreakpointsProtocol?: number
+    }>(target, 'editor.openIdeaStatus', {}, { wake: true }).catch(() => null)
     if (status?.configured && status.debugProtocol === 1) {
-      const next = new RuntimeDebugConnection(context, target, onEvent, onLost)
+      const next = new RuntimeDebugConnection(
+        context,
+        target,
+        status.dataBreakpointsProtocol === 1,
+        onEvent,
+        onLost
+      )
       active = next
       try {
         await next.connect()
