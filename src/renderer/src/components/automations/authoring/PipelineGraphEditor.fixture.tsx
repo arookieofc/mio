@@ -6,30 +6,21 @@ export const issueTriage = defineFixture({
   render: () => (
     <PipelineGraphEditor
       initial={{
+        entry: 'code',
+        maxSteps: 12,
         nodes: [
           {
-            id: 'triage',
-            name: 'Triage issue',
-            prompt: 'Read the issue and identify its acceptance criteria.'
+            id: 'code',
+            name: 'Implement',
+            prompt: 'Implement the change and address review feedback.'
           },
-          {
-            id: 'source',
-            name: 'Inspect source',
-            prompt: 'Locate the affected source.',
-            dependsOn: ['triage']
-          },
-          {
-            id: 'history',
-            name: 'Review history',
-            prompt: 'Read prior decisions.',
-            dependsOn: ['triage']
-          },
-          {
-            id: 'report',
-            name: 'Write report',
-            prompt: 'Summarize the findings.',
-            dependsOn: ['source', 'history']
-          }
+          { id: 'review', name: 'Review', prompt: 'Review the change and report findings.' },
+          { id: 'merge', name: 'Merge', prompt: 'Merge the approved change.' }
+        ],
+        edges: [
+          { from: 'code', to: 'review' },
+          { from: 'review', to: 'code', when: 'Changes requested' },
+          { from: 'review', to: 'merge', when: 'Approved' }
         ]
       }}
       onApply={() => {}}

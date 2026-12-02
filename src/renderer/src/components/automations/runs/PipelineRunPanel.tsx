@@ -3,17 +3,18 @@ import { MessagesSquare } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
 import { useTranslate } from '@/i18n/use-translate'
-import { useOrchestrationSessionsWorkers } from '@/lib/orchestration-session-workers'
-import { openOrchestrationWorker } from '@/lib/open-orchestration-worker'
+import {
+  subscribeSessionWorkerNotices,
+  useOrchestrationSessionsWorkers
+} from '@/lib/orchestration-session-workers'
 import { activateAiVaultStructuredSession } from '@/lib/agent-session/open/activate-ai-vault-structured-session'
 import { sendStructuredAgentSessionMessage } from '@/components/native-chat/session/structured/delivery/structured-agent-session-message-sender'
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
-import { sessionWorkerNeverStarted } from '../../../../../shared/orchestration-session-workers'
 import type { AutomationRun } from '../../../../../shared/automations/history/automation-run'
 import type { AutomationAuthorityRef } from '../../../../../shared/automations/ownership/automation-owner-ref'
 import { getAutomationAuthorityTarget } from '../hosts/automation-host-client'
 
-type RunTask = { id: string; task_title: string | null; status: string; deps: string }
+import { PipelineRunTrace, type PipelineRunTasks } from './PipelineRunTrace'
 
 export function PipelineRunPanel({
   run,
@@ -29,21 +30,28 @@ export function PipelineRunPanel({
     visible: true
   })
   const workers = session ? bySession.get(session) : undefined
-  const [tasks, setTasks] = useState<RunTask[]>([])
+  const [snapshot, setSnapshot] = useState<PipelineRunTasks>({ tasks: [] })
   const [error, setError] = useState('')
   const [attempt, setAttempt] = useState(0)
   const [message, setMessage] = useState('')
   const [sending, setSending] = useState(false)
   const [notice, setNotice] = useState('')
+  useEffect(
+    () =>
+      session
+        ? subscribeSessionWorkerNotices(target, session, () => setAttempt((value) => value + 1))
+        : undefined,
+    [session, target]
+  )
   useEffect(() => {
     if (!session) {
       return
     }
     const controller = new AbortController()
-    void callRuntimeRpc<{ tasks: RunTask[] }>(
+    void callRuntimeRpc<PipelineRunTasks>(
       target,
       'orchestration.taskList',
-      { run: run.orchestrationRunId, brief: true },
+      { run: run.orchestrationRunId, brief: true, graph: true },
       {
         signal: controller.signal,
         background: true,
@@ -53,7 +61,7 @@ export function PipelineRunPanel({
     ).then(
       (result) => {
         if (!controller.signal.aborted) {
-          setTasks(result.tasks)
+          setSnapshot(result)
           setError('')
         }
       },
@@ -91,19 +99,9 @@ export function PipelineRunPanel({
       }
     } catch (cause) {
       setNotice(String(cause))
-    } finally {
-      setSending(false)
     }
+    setSending(false)
   }
-  const statusLabels: Record<string, string> = {
-    pending: t('automations.pipeline.pending', 'Waiting for dependencies'),
-    ready: t('automations.pipeline.ready', 'Ready to start'),
-    dispatched: t('automations.pipeline.dispatched', 'Worker dispatched'),
-    blocked: t('automations.pipeline.blocked', 'Blocked'),
-    completed: t('bots.activity.completed', 'Completed'),
-    failed: t('auto.components.automations.automationPageParts.runStatusDispatchFailed', 'Failed')
-  }
-  const names = new Map(tasks.map((task) => [task.id, task.task_title ?? task.id]))
   return (
     <section className="flex flex-col gap-3 rounded-lg border border-border p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -170,38 +168,7 @@ export function PipelineRunPanel({
           {error}
         </p>
       )}
-      <ul className="grid gap-2">
-        {tasks.map((task) => {
-          const worker = workers?.find(
-            (entry) => entry.runId === run.orchestrationRunId && entry.taskId === task.id
-          )
-          const dependencies: string[] = JSON.parse(task.deps)
-          return (
-            <li key={task.id} className="flex flex-wrap items-center gap-3 rounded-md border p-3">
-              <div className="min-w-0 flex-1">
-                <p className="break-words text-sm font-medium">{task.task_title ?? task.id}</p>
-                <p className="text-xs text-muted-foreground">
-                  {statusLabels[task.status] ?? task.status}
-                  {dependencies.length
-                    ? ` · ${t('automations.pipeline.waitsFor', 'Waits for {{nodes}}', {
-                        nodes: dependencies.map((id) => names.get(id) ?? id).join(', ')
-                      })}`
-                    : ''}
-                </p>
-              </div>
-              {worker && !sessionWorkerNeverStarted(worker) && (
-                <Button
-                  size="sm"
-                  variant="outline"
-                  onClick={() => openOrchestrationWorker(worker, target)}
-                >
-                  {t('automations.pipeline.openWorker', 'Open worker')}
-                </Button>
-              )}
-            </li>
-          )
-        })}
-      </ul>
+      <PipelineRunTrace {...snapshot} workers={workers} target={target} />
     </section>
   )
 }

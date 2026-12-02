@@ -23,7 +23,7 @@ export async function assertAutomationFieldsSupported(
     return
   }
   const capabilities = (await client.call<RuntimeStatus>('status.get')).result.capabilities ?? []
-  if (fields.pipeline !== undefined && !capabilities.includes('automations.pipeline.v1')) {
+  if (fields.pipeline !== undefined && !capabilities.includes('automations.pipeline.v2')) {
     throw new RuntimeClientError(
       'incompatible_runtime',
       'Update Orca on the automation host to use pipelines.'

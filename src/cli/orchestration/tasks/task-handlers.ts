@@ -70,6 +70,7 @@ export const ORCHESTRATION_TASK_HANDLERS: Record<string, CommandHandler> = {
       status: getOptionalStringFlag(flags, 'status'),
       ready: flags.has('ready') ? true : undefined,
       brief: brief ? true : undefined,
+      ...(flags.has('graph') ? { graph: true } : {}),
       run,
       callerTerminalHandle
     })
@@ -82,6 +83,10 @@ export const ORCHESTRATION_TASK_HANDLERS: Record<string, CommandHandler> = {
           result: { ...result.result, tasks: abbreviateOrchestrationTasks(result.result.tasks) }
         }
       : result
+    if (flags.has('graph')) {
+      printResult(output, json, (r) => escapeTerminalControlCharacters(JSON.stringify(r, null, 2)))
+      return
+    }
     if (!flags.has('full')) {
       printOrchestrationResult(output, json, TASK_LIST_VIEW)
       return
@@ -109,6 +114,35 @@ export const ORCHESTRATION_TASK_HANDLERS: Record<string, CommandHandler> = {
     })
   },
 
+  'orchestration task-route': async ({ flags, client, cwd, json }) => {
+    if (['next', 'finish', 'hold'].filter((flag) => flags.has(flag)).length !== 1) {
+      throw new RuntimeClientError(
+        'invalid_argument',
+        'Choose --next <node[,node...]>, --finish or --hold <reason>.'
+      )
+    }
+    const route = flags.has('hold')
+      ? { hold: getRequiredStringFlag(flags, 'hold') }
+      : {
+          next: flags.has('finish')
+            ? []
+            : getRequiredStringFlag(flags, 'next')
+                .split(',')
+                .map((id) => id.trim())
+        }
+    const result = await callOrchestrationMutation<TaskReceiptResult & { stopped?: string }>(
+      client,
+      flags,
+      'orchestration.taskUpdate',
+      {
+        id: getRequiredStringFlag(flags, 'id'),
+        callerTerminalHandle: await resolveCoordinatorTerminalHandle(flags, cwd, client),
+        run: getOptionalStringFlag(flags, 'run'),
+        route
+      }
+    )
+    printResult(result, json, (r) => r.stopped ?? `Recorded routing decision for ${r.task.id}.`)
+  },
   'orchestration task-update': async ({ flags, client, cwd, json }) => {
     const hasStatus = flags.has('status')
     const hasNote = flags.has('note') || flags.has('note-file')

@@ -1,3 +1,7 @@
+import {
+  readPipelineExecution,
+  routePipelineVisit
+} from '../../../../orchestration/db/tasks/pipeline-execution'
 import { ORCHESTRATION_REPLY_METHOD } from './reply-method'
 import { defineOrchestrationMethod } from '../access/orchestration-method-access'
 import { inspectedRunAccess, taskCreateAccess, taskUpdateAccess } from '../access/run-access-rules'
@@ -108,17 +112,19 @@ export const ORCHESTRATION_MESSAGE_METHODS = [
       const joined = db.listTasksWithDispatch({
         status: params.status as TaskStatus,
         ready: params.ready,
+        includeSettled: params.graph,
         runId: run.id
       })
       const tasks = joined.map((row) => {
         const { assignee_handle, dispatch_id, ...base } = row
-        if (base.status === 'dispatched') {
+        if (base.status === 'dispatched' || (params.graph && dispatch_id)) {
           return { ...base, assignee_handle, dispatch_id }
         }
         return base
       })
       return {
         runId: run.id,
+        ...(params.graph ? { pipeline: readPipelineExecution(db, run.id) } : {}),
         legacyReadOnly: run.legacy === 1,
         tasks: params.brief ? abbreviateOrchestrationTasks(tasks) : tasks,
         count: tasks.length
@@ -159,6 +165,9 @@ export const ORCHESTRATION_MESSAGE_METHODS = [
         }
         recordMutationReceipt?.(receipt)
         return receipt
+      }
+      if (params.route) {
+        return routePipelineVisit(db, grant.run.id, params.id!, params.route)
       }
       const task = db.updateTaskStatus(params.id!, params.status!, params.result)
       if (!task) {

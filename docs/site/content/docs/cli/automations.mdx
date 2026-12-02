@@ -143,40 +143,75 @@ Use `edit` to change the name, prompt, provider, target, schedule, or enabled st
 
 ## Run a graph of agent tasks
 
-A bot automation can start a dedicated coordinator chat for each run. Save the graph as `triage.json`. A graph accepts up to 32 nodes. Each node has a unique `id`, instructions in `prompt`, an optional display `name`, and optional dependencies in `dependsOn`.
+Each run opens a dedicated bot coordinator chat. Define the workflow as a directed graph with up to 32 nodes. In this example the reviewer can send the work back for another implementation round or approve it for merge.
 
 ```json
 {
+  "entry": "implement",
+  "maxSteps": 16,
   "nodes": [
-    { "id": "triage", "prompt": "Read the issue and identify the requested outcome." },
+    {
+      "id": "implement",
+      "name": "Implement",
+      "prompt": "Implement the requested change or address the latest review."
+    },
     {
       "id": "review",
-      "prompt": "Check the triage findings and summarize next steps.",
-      "dependsOn": ["triage"]
+      "name": "Review",
+      "prompt": "Review the implementation and report approval or requested changes."
+    },
+    {
+      "id": "merge",
+      "name": "Merge",
+      "prompt": "Merge the approved change according to repository policy."
     }
+  ],
+  "edges": [
+    { "from": "implement", "to": "review" },
+    { "from": "review", "to": "implement", "when": "Changes requested" },
+    { "from": "review", "to": "merge", "when": "Approved" }
   ]
 }
 ```
 
-Create the automation on the host that runs the bot. With no schedule or event, it starts on demand.
+Save this as `review.json` and create it on the bot's host. With no trigger it starts on demand.
 
 ```bash
-orca automations create --bot <bot> --name "Issue triage" --prompt "Coordinate issue triage and collect the findings." --pipeline-file ./triage.json --json
+orca automations create --bot <bot> --name "Implement and review" --prompt "Coordinate the change and report the outcome." --pipeline-file ./review.json --json
 orca automations run <automation-id> --json
 orca automations runs --id <automation-id> --json
 ```
 
-To start future runs on GitHub issues, edit the automation with `--on "github.issue_opened in=owner/repo"`. A bot with webhook support can use `--on "webhook.call"`. The existing connector and webhook setup determines which events the host receives. Repeated deliveries of the same event use the same retained run. A different event starts its own graph, even on the same issue.
+Add an event with `orca automations edit <id> --on "github.issue_opened in=owner/repo"`, or use `--on "webhook.call"` on a bot with webhook support. The host needs the corresponding connector or webhook. Each distinct event starts an independent run. Redelivery of the same event uses its retained run. Pipeline targets use `--runs-in new --results-to none`, set automatically on create.
 
-In the automation editor, choose a bot and select **Add workflow nodes** or **Edit workflow**. Select a node to edit its instructions and dependencies. Apply the workflow and save the automation. The editor and CLI update the same graph.
+### Entries, edges and visits
 
-Open **Automations → Runs** and select the run. Its **Run coordinator** panel lists the actual tasks and their status. Send a message from the panel to change the active plan, or choose **Open worker** on a dispatched node to intervene directly. Select **Open coordinator chat** to talk to the coordinator. It starts ready tasks as separate workers and wakes on their reports or questions. Open a worker from the coordinator's worker list to read its transcript or message it directly. The coordinator requests that worker sessions stay open after reporting. To inspect the graph from the coordinator chat, run `orca orchestration task-list --run <orchestrationRunId>`.
+- Each node needs a unique `id` and a worker `prompt`. Its display `name` is optional. Each ordered pair of endpoints can have one edge. Self-loops are supported.
+- Without `entry`, every node with no incoming edge starts. Set `entry` to one node ID or an array of IDs to override this, including for a pure cycle. All nodes must be reachable from an entry.
+- The coordinator reads the worker report and interprets each optional `when` condition as natural language. It selects one or more outgoing targets, ends the branch, or holds it for user input. An edge without a condition is normally followed. Instructions in the coordinator chat can change the choice.
+- Each arrival creates a new visit, including on a back edge. Each visit gets a distinct Task and worker session. Its instructions include the event context and an excerpt of each upstream report. The full reports remain on the Tasks. Multiple chosen targets can run concurrently.
+- A node with `"join": "all"` consumes one arrival from each incoming edge per visit. An incomplete group starts no worker. Entry visits start directly. Existing `nodes[].dependsOn` configurations remain valid and preserve their all-prerequisite joins. To convert them, replace each dependency with an edge from the prerequisite and set `"join": "all"` on nodes with multiple prerequisites. Use one edge format per graph.
+- `maxSteps` bounds total visits across all branches, including entries. The default is 64 and the allowed range is 1–256. A fork that would exceed the limit starts zero new visits. Active workers can settle, then history records the limit as a failed run.
 
-The history row stays `dispatched` after the coordinator's first successful turn while tasks are outstanding. A blocked task can wait for a human decision. When all tasks complete, the row records the task results. A failed task is reported once workers already dispatched have settled. Results remain in the run's chat and history. Pipeline targets use `--runs-in new --results-to none`, chosen automatically on create.
+### Route and intervene
 
-Use `orca automations edit <id> --pipeline-file ./triage.json` to replace the graph for future runs. On an existing single-prompt bot automation, also pass `--runs-in new --results-to none` when changing its current chat or result destination. To return to a single prompt, use `--pipeline-file none` and keep or set a schedule or event.
+In the automation editor, select **Edit workflow** (or **Add workflow nodes**). Select a source node, choose **Connect**, then select the destination on the graph. This also creates back edges and self-loops. Edit the condition below **Outgoing edges**. Set an explicit entry on the node that should start a cycle. Apply and save to affect future runs.
 
-The automation owns the trigger rules and the graph for future runs. Each accepted occurrence gets its own history row and orchestration run ID. Before the coordinator receives its first message, Orca writes the run binding and its tasks in one SQLite transaction. Task dependencies, worker reports, questions, and human decisions use the same orchestration records as manually dispatched work. Editing the automation leaves running graphs intact. After a restart Orca reads the saved coordinator checkpoint and task states to resume watching the run.
+Open **Automations → Runs** and select the run. The graph shows active nodes, and its execution history records parent visits, rounds, routes and worker status. Select a node to filter its visits. **Open worker** opens that visit’s session. **Send to coordinator** and **Open coordinator chat** let you change the active plan. A worker can report a test failure as a finding and the coordinator can choose a repair edge. A worker unable to finish reports failure, which stops the graph after other dispatched workers settle.
+
+From the coordinator chat:
+
+```bash
+orca orchestration task-list --run <run_id> --graph --brief --json
+orca orchestration task-route --run <run_id> --id <completed_task_id> --next implement
+orca orchestration task-route --run <run_id> --id <completed_task_id> --next tests,review
+orca orchestration task-route --run <run_id> --id <completed_task_id> --hold "Which fix should we use?"
+orca orchestration task-route --run <run_id> --id <completed_task_id> --finish
+```
+
+Choose existing outgoing node IDs for `--next`. Resume a held visit with `--next` or `--finish`. Each committed route is final and replaying it is safe. Leaves end automatically. The run stays open while a visit is active, blocked or awaiting a routing decision. When every branch ends, history records its results.
+
+SQLite stores the run's graph snapshot, visits and routing decisions alongside the orchestration Tasks and Dispatches. After a restart, Orca reattaches to dispatched workers and asks the same coordinator to resume any ready visits or outstanding routing decisions. A held visit stays on hold. Runs started on the earlier dependency-only implementation finish against their existing Tasks. Use `orca automations edit <id> --pipeline-file ./review.json` to replace the graph for future runs, or `--pipeline-file none` to clear it. When converting a single-prompt bot automation, also set `--runs-in new --results-to none` if its existing destination differs. Keep a schedule or event when clearing the graph.
 
 ## Run on demand
 

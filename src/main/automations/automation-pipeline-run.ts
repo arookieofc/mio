@@ -1,14 +1,11 @@
 import { captureAutomationRunMessage } from './automation-run-message-capture'
 import { automationRunMemoryLabel } from '../bots/bot-turn-source'
 import { randomUUID } from 'node:crypto'
+import { createOrcaSessionId } from '../../shared/agent-session/identity/orca-session-address'
 import {
-  createOrcaSessionId,
-  type OrcaSessionId
-} from '../../shared/agent-session/identity/orca-session-address'
-import {
-  orderedPipelineNodes,
-  type AutomationPipeline
-} from '../../shared/automations/automation-pipeline'
+  createPipelineTasks,
+  readPipelineExecution
+} from '../runtime/orchestration/db/tasks/pipeline-execution'
 import type { AutomationBotLauncher } from './launch/automation-launch'
 import { createAutomationOutputSnapshotBuffer } from './launch/automation-launch'
 import type { BotAutomationSessions } from './bot-automation-launch'
@@ -19,41 +16,8 @@ import {
   automationRunPrompt
 } from './automation-event-prompt'
 import { automationRunOperationId } from './launch/automation-run-operation'
-import { runLifecycleWriteTransaction } from '../runtime/orchestration/db/lifecycle-write-transaction-runner'
 import type { OrchestrationDb } from '../runtime/orchestration/db/orchestration-db'
 import type { AutomationRunCompletionObservation } from './observation/run-completion-watcher'
-
-export function createPipelineTasks(
-  db: OrchestrationDb,
-  runId: string,
-  sessionId: OrcaSessionId,
-  objective: string,
-  pipeline: AutomationPipeline,
-  eventContext: string
-): void {
-  runLifecycleWriteTransaction(db.db, 'create_pipeline', () => {
-    const existing = db.getRun(runId)
-    if (existing?.coordinator_orca_session_id === sessionId) {
-      return
-    }
-    db.insertRunRow(runId, {
-      objective,
-      coordinatorHandle: null,
-      coordinatorPaneKey: null,
-      coordinatorOrcaSessionId: sessionId
-    })
-    const ids = new Map<string, string>()
-    for (const node of orderedPipelineNodes(pipeline)) {
-      const task = db.createTask({
-        runId,
-        taskTitle: node.name ?? node.id,
-        spec: [node.prompt, eventContext].filter(Boolean).join('\n\n'),
-        deps: node.dependsOn?.map((id) => ids.get(id)!)
-      })
-      ids.set(node.id, task.id)
-    }
-  })
-}
 
 export function pipelineDispatcher(
   sessions: BotAutomationSessions,
@@ -74,9 +38,9 @@ export function pipelineDispatcher(
     ).trimStart()
     const instructions = [
       automation.prompt,
-      `You are the dedicated coordinator of pipeline ${runId}. Its Tasks already exist. The user can talk to you here and to each worker separately.`,
-      `Use the orchestration skill. Read orca orchestration task-list --run ${runId} --ready. Start each ready Task using orca orchestration worker-start --run ${runId} --task <id> --agent ${target.bot.agent} --worktree current --keep-open. Use the workspace the user specifies if different. Give each Task its own session.`,
-      'Pass relevant upstream results to dependent workers. End your turn after dispatch. On worker mail, handle questions and failures, check ready Tasks again, and summarize the outcome here. Honor changes the user gives you in this chat.',
+      `You coordinate workflow ${runId}. Each visit gets a new Task and worker chat. Use the orchestration skill and honor the user's latest instructions in this chat, including requests to pause or redirect. The graph snapshot and all visits are in orca orchestration task-list --run ${runId} --graph --brief --full --json.`,
+      `Start ready visits with orca orchestration worker-start --run ${runId} --task <taskId> --agent ${target.bot.agent} --worktree current --keep-open (use the user's requested workspace). Use these existing Tasks. End your turn after dispatch and resume on worker mail.`,
+      `After a completed visit, read its report and outgoing edges. For matching edges run orca orchestration task-route --run ${runId} --id <completedTaskId> --next <targetNodeId[,targetNodeId...]> once. A back edge starts a fresh round. Use --finish to end that branch early or --hold "<question>" to wait for a user's decision before routing. A leaf ends automatically. Read ready Tasks again after routing. Report a failure or step limit and summarize when finished.`,
       eventContext
     ]
       .filter(Boolean)
@@ -113,7 +77,20 @@ export function pipelineOutcome(
   db: OrchestrationDb,
   runId: string
 ): AutomationRunCompletionObservation | null {
-  const tasks = db.listTasks({ runId })
+  const state = readPipelineExecution(db, runId)
+  const visits = state && new Set(state.visits.map((visit) => visit.taskId))
+  const tasks = db.listTasks({ runId }).filter((task) => !visits || visits.has(task.id))
+  if (state && tasks.length !== state.visits.length) {
+    return {
+      status: 'dispatch_failed',
+      error: 'A workflow visit is missing. Open the coordinator chat to review.'
+    }
+  }
+  if (state?.stopped) {
+    return tasks.some((task) => task.status === 'dispatched')
+      ? null
+      : { status: 'dispatch_failed', error: state.stopped }
+  }
   if (!tasks.length) {
     return { status: 'dispatch_failed', error: 'The pipeline task graph is missing.' }
   }
@@ -127,6 +104,13 @@ export function pipelineOutcome(
     }
   }
   if (!tasks.every((task) => task.status === 'completed')) {
+    return null
+  }
+  if (
+    state?.visits.some(
+      (visit) => !visit.next && state.graph.edges.some((edge) => edge.from === visit.nodeId)
+    )
+  ) {
     return null
   }
   const output = createAutomationOutputSnapshotBuffer()

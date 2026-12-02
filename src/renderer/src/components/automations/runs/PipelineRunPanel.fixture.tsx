@@ -25,10 +25,53 @@ export const reviewing = defineFixture({
       })
       if (request.method === 'orchestration.taskList') {
         return answer({
+          pipeline: {
+            graph: {
+              entry: ['code'],
+              maxSteps: 12,
+              nodes: [
+                {
+                  id: 'code',
+                  name: 'Implement',
+                  prompt: 'Implement the change and address review feedback.'
+                },
+                { id: 'review', name: 'Review', prompt: 'Review the change and report findings.' },
+                { id: 'merge', name: 'Merge', prompt: 'Merge the approved change.' }
+              ],
+              edges: [
+                { from: 'code', to: 'review' },
+                { from: 'review', to: 'code', when: 'Changes requested' },
+                { from: 'review', to: 'merge', when: 'Approved' }
+              ]
+            },
+            visits: [
+              { nodeId: 'code', round: 1, taskId: 'a', parents: [], next: ['review'] },
+              { nodeId: 'review', round: 1, taskId: 'b', parents: ['a'], next: ['code'] },
+              { nodeId: 'code', round: 2, taskId: 'c', parents: ['b'] }
+            ]
+          },
           tasks: [
-            { id: 'a', task_title: 'Read issue', status: 'completed', deps: '[]' },
-            { id: 'b', task_title: 'Review findings', status: 'dispatched', deps: '["a"]' },
-            { id: 'c', task_title: 'Publish summary', status: 'pending', deps: '["b"]' }
+            {
+              id: 'a',
+              task_title: 'Implement · 1',
+              status: 'completed',
+              deps: '[]',
+              dispatch_id: 'dispatch-a'
+            },
+            {
+              id: 'b',
+              task_title: 'Review · 1',
+              status: 'completed',
+              deps: '[]',
+              dispatch_id: 'dispatch-b'
+            },
+            {
+              id: 'c',
+              task_title: 'Implement · 2',
+              status: 'dispatched',
+              deps: '[]',
+              dispatch_id: 'dispatch-c'
+            }
           ]
         })
       }
@@ -39,7 +82,7 @@ export const reviewing = defineFixture({
               dispatchId: 'dispatch-a',
               taskId: 'a',
               runId: run.orchestrationRunId,
-              title: 'Read issue',
+              title: 'Implement',
               state: 'completed',
               host: 'local',
               chatSessionId: 'test-reader',
@@ -49,8 +92,8 @@ export const reviewing = defineFixture({
               dispatchId: 'dispatch-b',
               taskId: 'b',
               runId: run.orchestrationRunId,
-              title: 'Review findings',
-              state: 'working',
+              title: 'Review',
+              state: 'completed',
               host: 'local',
               chatSessionId: 'test-reviewer',
               worktreeId: run.workspaceId

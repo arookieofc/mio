@@ -157,6 +157,16 @@ export function createRuntimeAutomationService(input: {
                     coordinatorTurnCompletedAt: Date.now()
                   })
                 }
+                if (options.retained && run.chatSessionId) {
+                  const { restorePipelineCoordinator } =
+                    await import('./observation/restore-pipeline-coordinator')
+                  await restorePipelineCoordinator(
+                    runtime,
+                    run.orchestrationRunId,
+                    run.chatSessionId,
+                    options.signal
+                  )
+                }
                 return await observePipeline(
                   runtime.getOrchestrationDb(),
                   run.orchestrationRunId,

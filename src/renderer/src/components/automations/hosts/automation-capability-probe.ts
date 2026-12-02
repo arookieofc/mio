@@ -199,7 +199,7 @@ export async function prepareAutomationLaunchSetup<
   if (input.pipeline !== undefined) {
     await assertAuthorityCapability(
       authority,
-      'automations.pipeline.v1',
+      'automations.pipeline.v2',
       translate(
         'automations.pipeline.updateRequired',
         'Update Orca on the destination host to save workflow nodes.'
