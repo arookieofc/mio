@@ -24,6 +24,7 @@ import { useTranslate } from '@/i18n/use-translate'
 import type { GitHubWorkItem } from '../../../../../shared/github/work-items/work-item-types'
 import type { PullRequestPageProps } from '../page-types'
 import { GitHubWorkItemTargetContext } from '@/components/github-item-dialog/load-item-details/github-work-item-target-context'
+import { ReadingTranslationProvider } from '@/components/github/reading-translation/ReadingTranslation'
 import { useGitHubWorkItemDetails } from '@/components/github-item-dialog/load-item-details/use-github-work-item-details'
 import { GHEditSection } from '../edit/section'
 import { PullRequestPageHeader } from './header'
@@ -90,6 +91,7 @@ function PullRequestPageItem({
 
   const {
     targetContext,
+    translationAccountKey,
     tab,
     setTab,
     details,
@@ -355,7 +357,15 @@ function PullRequestPageItem({
 
   return (
     <GitHubWorkItemTargetContext.Provider value={targetContext}>
-      <div className="flex h-full min-h-0 flex-col overflow-hidden bg-background">{content}</div>
+      <ReadingTranslationProvider
+        repository={targetContext?.resource.repository}
+        scopeKey={detailsCacheKey}
+        sourceContext={sourceContext}
+        ownerTarget={targetContext?.target}
+        accountKey={translationAccountKey}
+      >
+        <div className="flex h-full min-h-0 flex-col overflow-hidden bg-background">{content}</div>
+      </ReadingTranslationProvider>
     </GitHubWorkItemTargetContext.Provider>
   )
 }

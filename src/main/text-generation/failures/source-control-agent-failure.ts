@@ -42,8 +42,11 @@ const OPERATIONS_WITHOUT_STDOUT_DETAIL: ReadonlySet<TextGenerationOperation> = n
   'dictation-cleanup'
 ])
 
-/** The agent's answer without CLI framing; dictated text keeps the lines and markers Git text drops. */
+/** The agent's answer without CLI framing; structured output is parsed by the request. */
 export function cleanAgentAnswer(raw: string, operation: TextGenerationOperation): string {
+  if (operation === 'github-reading-translation') {
+    return raw.trim()
+  }
   return cleanGeneratedText(raw, operation === 'dictation-cleanup' ? 'prose' : 'git')
 }
 
@@ -114,6 +117,9 @@ export function emptyResultFailure(
   label: string,
   detail?: string | null
 ): TextGenerationFailureFields {
+  if (operation === 'github-reading-translation') {
+    return { error: 'The translation provider returned an empty response.' }
+  }
   if (
     operation === 'branch-name' ||
     operation === 'conversation-name' ||
@@ -145,6 +151,13 @@ export function finalizeFromAgentOutput(args: {
   outputFormat?: CommitMessagePlan['outputFormat']
 }): InternalTextGenerationResult {
   const { code, stdout, stderr, label } = args
+  if (args.operation === 'github-reading-translation') {
+    // Provider diagnostics can include GitHub text and account details.
+    const rawOutput = cleanAgentAnswer(stdout, args.operation)
+    return code === 0 && rawOutput
+      ? { success: true, rawOutput, agentLabel: label }
+      : { success: false, ...textGenerationFailure('agentReportedError', { label }) }
+  }
   const options = {
     ...args,
     includeStdoutDetail:

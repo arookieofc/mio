@@ -21078,6 +21078,9 @@
         "downloadIncomplete": "Das Server-Update wurde nicht vollständig heruntergeladen.",
         "reconnectTimeout": "Der Server hat sich nicht mit der aktualisierten Version wieder verbunden."
       },
+      "githubReadingTranslation": {
+        "hostUpdateRequired": "Aktualisiere den Orca-Host der GitHub-Quelle, um die Übersetzung beim Lesen zu nutzen."
+      },
       "webRuntimeSession": {
         "remoteHostDisconnected": "Der Arbeitsbereich ist nicht mit einem entfernten Orca-Host verbunden.",
         "splitSourceUnpublished": "Der Bereich wurde nicht geteilt: Sein Terminal wurde auf dem Host noch nicht gestartet.",
@@ -25374,6 +25377,7 @@
   "common": {
     "retry": "Erneut versuchen",
     "cancel": "Abbrechen",
+    "close": "Schließen",
     "delete": "Löschen",
     "new": "Neu",
     "search": "Suchen",
@@ -27031,6 +27035,26 @@
       "sessions_other": "{{count}} Sitzungen",
       "turns_other": "{{count}} Dialogschritte"
     }
+  },
+  "githubReading": {
+    "allow": "Übersetzen",
+    "appLanguage": "App-Sprache ({{language}})",
+    "compare": "Mit dem Original vergleichen",
+    "consentBody": "Den Diskussionstext aus {{repository}} zur Übersetzung an {{provider}} senden. Deine Auswahl gilt für dieses Repository und Modell in der aktuellen Sitzung.",
+    "consentTitle": "Repository-Inhalte übersetzen?",
+    "failed": "Dieser Text konnte nicht übersetzt werden.",
+    "language": "Zielsprache",
+    "modelSetup": "Wähle unter „Einstellungen > Git & Quellcodeverwaltung“ für Commit-Nachrichten ein Claude-Modell aus, um die Übersetzung beim Lesen zu nutzen.",
+    "original": "Original anzeigen",
+    "page": "Diskussion übersetzen",
+    "pageOriginal": "Diskussion im Original anzeigen",
+    "providerError": "Das Übersetzungsmodell konnte nicht geladen werden.",
+    "retry": "Übersetzung erneut versuchen",
+    "translated": "Übersetzung ({{language}})",
+    "translateTo": "Übersetzen ({{language}})",
+    "translating": "Wird übersetzt …",
+    "unavailable": "Übersetzung beim Lesen nicht verfügbar",
+    "unchanged": "Originaltext wird angezeigt"
   },
   "github": {
     "pasteImageFile": "Füge das Bild als Datei ein, um es an GitHub anzuhängen.",

@@ -20826,6 +20826,9 @@
         "downloadIncomplete": "伺服器更新未完成下載。",
         "reconnectTimeout": "伺服器未以更新後的版本重新連線。"
       },
+      "githubReadingTranslation": {
+        "hostUpdateRequired": "請更新此 GitHub 來源的 Orca 主機，以使用閱讀翻譯。"
+      },
       "webRuntimeSession": {
         "remoteHostDisconnected": "工作區未連線到遠端 Orca 主機。",
         "splitSourceUnpublished": "窗格未分割：其終端機尚未在主機上啟動。",
@@ -25023,6 +25026,7 @@
   "common": {
     "retry": "重試",
     "cancel": "取消",
+    "close": "關閉",
     "delete": "刪除",
     "new": "新增",
     "search": "搜尋",
@@ -26503,6 +26507,26 @@
       "sessions_other": "{{count}} 個工作階段",
       "turns_other": "{{count}} 輪"
     }
+  },
+  "githubReading": {
+    "allow": "翻譯",
+    "appLanguage": "應用程式語言（{{language}}）",
+    "compare": "與原文對照",
+    "consentBody": "將 {{repository}} 的討論文字傳送給 {{provider}} 進行翻譯。這項選擇只適用於目前工作階段中的這個存放庫和模型。",
+    "consentTitle": "要翻譯存放庫內容嗎？",
+    "failed": "無法翻譯這段文字。",
+    "language": "翻譯語言",
+    "modelSetup": "若要使用閱讀翻譯，請在「設定 > Git 和原始碼控制」中為提交訊息選擇 Claude 模型。",
+    "original": "顯示原文",
+    "page": "翻譯討論",
+    "pageOriginal": "顯示討論原文",
+    "providerError": "無法載入翻譯模型。",
+    "retry": "重試翻譯",
+    "translated": "{{language}}譯文",
+    "translateTo": "翻譯成{{language}}",
+    "translating": "正在翻譯…",
+    "unavailable": "無法使用閱讀翻譯",
+    "unchanged": "目前顯示原文"
   },
   "github": {
     "pasteImageFile": "請將圖片以檔案形式貼上，才能附加到 GitHub。",

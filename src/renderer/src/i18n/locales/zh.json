@@ -20363,6 +20363,9 @@
         "downloadIncomplete": "服务器更新未完成下载",
         "reconnectTimeout": "服务器未以更新后的版本重新连接"
       },
+      "githubReadingTranslation": {
+        "hostUpdateRequired": "请更新此 GitHub 来源的 Orca 主机以使用阅读翻译。"
+      },
       "webRuntimeSession": {
         "remoteHostDisconnected": "工作区未连接到远程 Orca 主机",
         "splitSourceUnpublished": "窗格未拆分：其终端尚未在主机上启动",
@@ -25148,6 +25151,7 @@
   "common": {
     "retry": "重试",
     "cancel": "取消",
+    "close": "关闭",
     "unassigned": "未分配",
     "copy": "复制",
     "delete": "删除",
@@ -26742,6 +26746,26 @@
       "sessions_other": "{{count}} 个会话",
       "turns_other": "{{count}} 轮"
     }
+  },
+  "githubReading": {
+    "allow": "翻译",
+    "appLanguage": "应用语言（{{language}}）",
+    "compare": "与原文对照",
+    "consentBody": "将 {{repository}} 的讨论文本发送给 {{provider}} 进行翻译。此选择仅在当前会话中对该仓库和模型生效。",
+    "consentTitle": "翻译仓库内容？",
+    "failed": "无法翻译这段文本。",
+    "language": "翻译语言",
+    "modelSetup": "要使用阅读翻译，请在「设置 > Git 和源代码控制」中为提交消息选择 Claude 模型。",
+    "original": "显示原文",
+    "page": "翻译讨论",
+    "pageOriginal": "显示讨论原文",
+    "providerError": "无法加载翻译模型。",
+    "retry": "重试翻译",
+    "translated": "{{language}}译文",
+    "translateTo": "翻译成{{language}}",
+    "translating": "正在翻译…",
+    "unavailable": "无法使用阅读翻译",
+    "unchanged": "已显示原文"
   },
   "github": {
     "pasteImageFile": "请将图片作为文件粘贴，才能将其附加到 GitHub",

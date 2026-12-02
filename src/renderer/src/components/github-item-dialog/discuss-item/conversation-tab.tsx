@@ -1,4 +1,5 @@
 import React, { useCallback, useMemo, useState } from 'react'
+import { ReadingTranslationToolbar } from '@/components/github/reading-translation/ReadingTranslation'
 import { toast } from 'sonner'
 import { cn } from '@/lib/class-names'
 import {
@@ -297,6 +298,7 @@ export function ConversationTab({
       )}
     >
       <div className="flex min-w-0 flex-col gap-4">
+        {detailsLoaded && <ReadingTranslationToolbar />}
         <ConversationTabDescription
           imageUploadAddress={() => {
             const slug = prRepo ?? markdownGitHubRepo

@@ -17,6 +17,7 @@
   "common": {
     "retry": "Tentar novamente",
     "cancel": "Cancelar",
+    "close": "Fechar",
     "delete": "Excluir",
     "new": "Criar",
     "search": "Buscar",
@@ -3174,6 +3175,9 @@
         "updateUnavailable": "O servidor não relatou uma atualização disponível.",
         "downloadIncomplete": "O download da atualização do servidor não foi concluído.",
         "reconnectTimeout": "O servidor não se reconectou na versão atualizada."
+      },
+      "githubReadingTranslation": {
+        "hostUpdateRequired": "Atualize o host do Orca da fonte GitHub para usar a tradução para leitura."
       },
       "webRuntimeSession": {
         "remoteHostDisconnected": "O espaço de trabalho não está conectado a um host Orca remoto.",
@@ -27313,6 +27317,26 @@
       "turns_other": "{{count}} turnos",
       "turns_many": "{{count}} turnos"
     }
+  },
+  "githubReading": {
+    "allow": "Traduzir",
+    "appLanguage": "Idioma do aplicativo ({{language}})",
+    "compare": "Comparar com o original",
+    "consentBody": "Enviar o texto da discussão de {{repository}} para {{provider}} para tradução. Sua escolha vale para este repositório e modelo durante a sessão atual.",
+    "consentTitle": "Traduzir o conteúdo do repositório?",
+    "failed": "Não foi possível traduzir este texto.",
+    "language": "Idioma de destino",
+    "modelSetup": "Para traduzir durante a leitura, escolha um modelo Claude para mensagens de commit em Configurações > Git e Controle de Versão.",
+    "original": "Mostrar original",
+    "page": "Traduzir discussão",
+    "pageOriginal": "Mostrar discussão original",
+    "providerError": "Não foi possível carregar o modelo de tradução.",
+    "retry": "Tentar traduzir novamente",
+    "translated": "Tradução ({{language}})",
+    "translateTo": "Traduzir ({{language}})",
+    "translating": "Traduzindo…",
+    "unavailable": "Tradução para leitura indisponível",
+    "unchanged": "O texto original está sendo exibido"
   },
   "github": {
     "pasteImageFile": "Cole a imagem como arquivo para anexá-la no GitHub.",

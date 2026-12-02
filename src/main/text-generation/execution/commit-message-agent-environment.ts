@@ -92,9 +92,10 @@ function prepareShellConfigDirEnv(
 }
 
 async function resolveHostBaseEnv(
-  resolvers: CommitMessageAgentEnvironmentResolvers | undefined
+  resolvers: CommitMessageAgentEnvironmentResolvers | undefined,
+  target?: CommitMessageAgentRuntimeTarget
 ): Promise<Record<string, string> | undefined> {
-  if (!resolvers?.resolveBaseEnvironment) {
+  if (target?.runtime === 'wsl' || !resolvers?.resolveBaseEnvironment) {
     return undefined
   }
   try {
@@ -105,27 +106,52 @@ async function resolveHostBaseEnv(
   }
 }
 
+export async function prepareClaudeTextGenerationEnvironment(
+  resolvers: CommitMessageAgentEnvironmentResolvers | undefined,
+  target?: CommitMessageAgentRuntimeTarget
+): Promise<NodeJS.ProcessEnv> {
+  const base = (await resolveHostBaseEnv(resolvers, target)) ?? cloneProcessEnv()
+  stripInheritedAgentSessionEnv(base)
+  if (!resolvers?.prepareForClaudeLaunch) {
+    return base
+  }
+  const prepared = await resolvers.prepareForClaudeLaunch(target)
+  return applyClaudeEnvPatch(base, prepared.envPatch)
+}
+
+function preparationFailure(error: unknown): { ok: false; error: string } {
+  console.error('[commit-message] Failed to prepare agent environment:', error)
+  return {
+    ok: false,
+    error: 'Failed to prepare the selected agent account for commit message generation.'
+  }
+}
+
 export async function prepareLocalCommitMessageAgentEnv(
   agentId: string,
   resolvers: CommitMessageAgentEnvironmentResolvers | undefined,
   target?: CommitMessageAgentRuntimeTarget
 ): Promise<{ ok: true; env?: NodeJS.ProcessEnv } | { ok: false; error: string }> {
   // Host agents need shell proxies/tokens; WSL resolves them in the guest.
-  const hostBase = target?.runtime === 'wsl' ? undefined : await resolveHostBaseEnv(resolvers)
+  if (agentId === 'claude') {
+    try {
+      return { ok: true, env: await prepareClaudeTextGenerationEnvironment(resolvers, target) }
+    } catch (error) {
+      return preparationFailure(error)
+    }
+  }
+  const hostBase = await resolveHostBaseEnv(resolvers, target)
   // Shell-config agents short-circuit below; never put a Codex/Claude-style resolver agent on this path.
   const shellConfigEnv =
     target?.runtime === 'wsl' ? null : prepareShellConfigDirEnv(agentId, hostBase)
   if (shellConfigEnv) {
     return shellConfigEnv
   }
-  if (!resolvers && agentId !== 'claude') {
+  if (!resolvers) {
     return { ok: true }
   }
   const base = hostBase ?? cloneProcessEnv()
   stripInheritedAgentSessionEnv(base)
-  if (!resolvers) {
-    return { ok: true, env: base }
-  }
 
   try {
     if (agentId === 'codex' && resolvers.prepareForCodexLaunch) {
@@ -152,19 +178,9 @@ export async function prepareLocalCommitMessageAgentEnv(
           : withoutOrcaCodexHomeOverride(base)
       }
     }
-
-    if (agentId === 'claude' && resolvers.prepareForClaudeLaunch) {
-      const preparation = await resolvers.prepareForClaudeLaunch(target)
-      const env = applyClaudeEnvPatch({ ...base }, preparation.envPatch)
-      return { ok: true, env }
-    }
   } catch (error) {
-    console.error('[commit-message] Failed to prepare agent environment:', error)
-    return {
-      ok: false,
-      error: 'Failed to prepare the selected agent account for commit message generation.'
-    }
+    return preparationFailure(error)
   }
 
-  return hostBase || agentId === 'claude' ? { ok: true, env: base } : { ok: true }
+  return hostBase ? { ok: true, env: base } : { ok: true }
 }

@@ -493,6 +493,7 @@ import {
   UpdatePrState,
   UpdatePrTitle
 } from './github/github-pull-request-update-params'
+import { GitHubReadingTranslationParams } from './github/github-reading-translation-params'
 import {
   RepoIssueCommandRead,
   RepoSelector,
@@ -1704,6 +1705,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'github.countWorkItems': WorkItemsCount,
   'github.createIssue': CreateIssue,
   'github.getNotifications': ListNotifications,
+  'github.getReadingTranslationProvider': null,
   'github.issue': Issue,
   'github.listAssignableUsers': RepoWithGitHubAccountExpectation,
   'github.listBindableAccounts': BindableAccounts,
@@ -1749,6 +1751,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'github.setPRCommentReaction': PRCommentReaction,
   'github.setPRFileViewed': PullRequestFileViewed,
   'github.submitPRReview': SubmitPrReview,
+  'github.translateReadingSegments': GitHubReadingTranslationParams,
   'github.updateIssue': UpdateIssue,
   'github.updatePR': UpdatePr,
   'github.updatePRState': UpdatePrState,
