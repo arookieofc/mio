@@ -10,15 +10,9 @@ import type {
   OpenIdeaCompletion,
   OpenIdeaPosition
 } from '../../../../../shared/rpc-contract/editor/openidea-params'
-import { relativePathInsideRoot } from '../../../../../shared/file-access/cross-platform-path'
-import { useAppStore } from '@/store'
-import {
-  resolveSourceCopy,
-  type WorkspaceResource
-} from '@/lib/workspace/ownership/workspace-copy-owner'
-import { buildWorkspaceFileContextForFile } from '@/runtime/files/workspace-file-host-routing'
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
-import { toRuntimeWorktreeSelector } from '@/runtime/rpc/targets/runtime-worktree-selector'
+import { createEditorRouteResolver, type OpenIdeaEditorContext } from './openidea-editor-route'
+import type { OpenIdeaEditorDocument } from './openidea-editor-document'
 import { lspSnippetToCm, lspSnippetToPlainWithCaret, snippetVariables } from './openidea-snippet'
 
 function offset(doc: Text, pos: OpenIdeaPosition): number {
@@ -64,78 +58,42 @@ function toOption(item: OpenIdeaCompletion, doc: Text, file: string): Completion
   }
 }
 
-export function createOpenIdeaCompletionSource() {
-  let capability: { owner: string; expires: number; ready: Promise<boolean> } | undefined
+export function createOpenIdeaCompletionSource(document?: OpenIdeaEditorDocument) {
+  const resolve = document?.resolve ?? createEditorRouteResolver()
   return async (
-    ctx: {
-      filePath: string
-      workspaceRoot: string | null
-      worktreeId?: string
-      source?: WorkspaceResource
-    },
+    ctx: OpenIdeaEditorContext,
     context: CompletionContext,
     from: number
   ): Promise<CompletionResult | 'legacy' | null> => {
-    if (!ctx.worktreeId || !ctx.workspaceRoot) {
-      return 'legacy'
+    const route = await resolve(ctx, context.state.doc.length)
+    if (!route || route === 'legacy' || context.aborted) {
+      return route === 'legacy' ? route : null
     }
-    if (ctx.source?.externalSshTargetId) {
-      return null
-    }
-    let environmentId = ctx.source?.runtimeEnvironmentId
-    if (ctx.source?.operationProvenance) {
-      const copy = resolveSourceCopy(useAppStore.getState(), ctx.worktreeId, ctx.source)
-      if (copy.kind !== 'resolved' || copy.owner.at !== 'local') {
-        return null
-      }
-      environmentId =
-        copy.owner.endpoint.kind === 'environment' ? copy.owner.endpoint.environmentId : null
-    }
-    const { target, connectionId } = buildWorkspaceFileContextForFile(
-      ctx.worktreeId,
-      ctx.workspaceRoot,
-      ctx.filePath,
-      environmentId
-    )
-    if (connectionId) {
-      return null
-    }
+    const { target, worktree, relativePath } = route
     const fallback = target.kind === 'local' ? 'legacy' : null
-    const relativePath = relativePathInsideRoot(ctx.workspaceRoot, ctx.filePath)
-    if (!relativePath || context.state.doc.length > 1_000_000) {
-      return fallback
-    }
-    const owner = JSON.stringify(target)
-    if (!capability || capability.owner !== owner || capability.expires < Date.now()) {
-      capability = {
-        owner,
-        expires: Date.now() + 60_000,
-        ready: callRuntimeRpc<{ configured: boolean }>(
-          target,
-          'editor.openIdeaStatus',
-          {},
-          { wake: false }
-        ).then(
-          (s) => s.configured,
-          () => false
-        )
-      }
-    }
-    if (!(await capability.ready) || context.aborted) {
-      return fallback
-    }
     const line = context.state.doc.lineAt(context.pos)
-    const items = await callRuntimeRpc<OpenIdeaCompletion[]>(
-      target,
-      'editor.complete',
-      {
-        worktree: toRuntimeWorktreeSelector(ctx.worktreeId),
-        relativePath,
-        text: context.state.doc.toString(),
-        pos: { line: line.number - 1, col: context.pos - line.from }
-      },
-      { wake: false }
-    ).catch(() => null)
+    const pos = { line: line.number - 1, col: context.pos - line.from }
+    const live =
+      document && route.documentProtocol === 1
+        ? await document.complete(
+            context.state.doc,
+            pos,
+            context.matchBefore(/[.:/]$/u)?.text ?? null
+          )
+        : null
+    const items =
+      live ??
+      (await callRuntimeRpc<OpenIdeaCompletion[]>(
+        target,
+        'editor.complete',
+        {
+          worktree,
+          relativePath,
+          text: context.state.doc.toString(),
+          pos
+        },
+        { wake: false }
+      ).catch(() => null))
     if (!items) {
       return fallback
     }

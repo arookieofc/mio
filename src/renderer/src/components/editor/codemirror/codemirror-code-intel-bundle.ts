@@ -10,6 +10,8 @@ import {
   keymap,
   lineNumbers
 } from '@codemirror/view'
+import type { OpenIdeaEditorContext } from './openidea-editor-route'
+import { OpenIdeaEditorDocument } from './openidea-editor-document'
 import { createCodeLspSyncExtension } from './code-lsp-sync'
 import { createCodeNavigationExtension } from './code-navigation-extension'
 import {
@@ -18,10 +20,8 @@ import {
 } from './code-intelligence-extension'
 import { createCodeSignatureHelpExtension } from './code-signature-extension'
 
-export type CodeIntelBundleContext = {
-  filePath: string
+export type CodeIntelBundleContext = OpenIdeaEditorContext & {
   fileKey: string
-  workspaceRoot: string | null
   language: string
   readOnly: boolean
 }
@@ -53,12 +53,13 @@ export function createCodeIntelExtensionBundle(
   if (!interactive) {
     return [autocompletion(), ...baseExtensions]
   }
+  const document = new OpenIdeaEditorDocument(getContext)
   return [
-    createCodeLspSyncExtension(getContext()),
+    createCodeLspSyncExtension(getContext, document),
     createCodeNavigationExtension(getContext),
-    createCodeIntelligenceExtension(getContext),
-    createCodeSignatureHelpExtension(getContext),
-    autocompletion({ override: [createCodeCompletionSource(getContext)] }),
+    createCodeIntelligenceExtension(getContext, document),
+    createCodeSignatureHelpExtension(getContext, document),
+    autocompletion({ override: [createCodeCompletionSource(getContext, document)] }),
     ...baseExtensions
   ]
 }

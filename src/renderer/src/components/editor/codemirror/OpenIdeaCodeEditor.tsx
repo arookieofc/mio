@@ -172,7 +172,7 @@ export default function OpenIdeaCodeEditor({
       fileKey: propsRef.current.fileKey,
       readOnly: propsRef.current.readOnly,
       onSave: (saved) => {
-        notifyLspDidSave(propsRef.current.filePath, saved)
+        notifyLspDidSave(getNavCtx(), saved)
         propsRef.current.onSave(saved)
       }
     }))

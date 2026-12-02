@@ -372,6 +372,7 @@ import {
   ConnectorSlackMirrorStatus,
   ConnectorWakeReplyPlace
 } from './connectors/connector-params'
+import { OpenIdeaDocumentParams } from './editor/openidea-document'
 import { OpenIdeaCompletionParams } from './editor/openidea-params'
 import {
   AttachParams as AttachParamsOfEmulatorParams,
@@ -1582,6 +1583,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'desktopBrowserBridge.resultChunk': DesktopBrowserBridgeResultChunkParams,
   'diagnostics.memory': null,
   'editor.complete': OpenIdeaCompletionParams,
+  'editor.document': OpenIdeaDocumentParams,
   'editor.openIdeaStatus': null,
   'emulator.attach': AttachParamsOfEmulatorParams,
   'emulator.availability': EmulatorAvailabilityParams,

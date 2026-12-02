@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
+import { OpenIdeaDocuments } from '../../../../src/main/editor/openidea/openidea-documents'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import {
@@ -30,30 +31,52 @@ async function verify(): Promise<void> {
     ])
     await server.initialize()
     await server.invoke('open_project', { path: root })
-    const doc = await server.invoke<{ id: number; version: number; text: string }>('doc_open', {
-      path: source
+    const documents = new OpenIdeaDocuments()
+    const draft = 'const label = "🍀中文";\nconst probe = { oldMember: true };\nprobe.'
+    const views = await Promise.all(
+      [0, 1].map(() => documents.run(server, source, { kind: 'open', text: draft }))
+    )
+    const [first, second] = views
+    assert.ok(first.kind === 'opened' && second.kind === 'opened')
+    const start = draft.indexOf('oldMember')
+    const changes = [{ from: start, to: start + 'oldMember'.length, insert: 'unsavedOnly' }]
+    const updated = await documents.run(server, source, {
+      kind: 'edit',
+      handle: first.handle,
+      version: first.version,
+      changes
     })
-    const draft = 'const probe = { unsavedOnly: true };\nprobe.'
-    await server.invoke('doc_edit', {
-      doc: doc.id,
-      baseVersion: doc.version,
-      changes: { changes: [{ from: 0, to: doc.text.length, insert: draft }] }
+    assert.equal(updated.kind, 'updated')
+    const current = draft.replace('oldMember', 'unsavedOnly')
+    const stale = await documents.run(server, source, {
+      kind: 'edit',
+      handle: second.handle,
+      version: second.version,
+      changes
     })
-    const pos = { line: 1, col: 6 }
-    const list = await server.invoke<{ items: { label: string }[] }>('lsp_completion', {
-      doc: doc.id,
+    assert.deepEqual(stale, { kind: 'conflict', version: updated.version, text: current })
+    await documents.run(server, source, { kind: 'close', handle: first.handle })
+    const pos = { line: 2, col: 6 }
+    const list = await documents.run(server, source, {
+      kind: 'complete',
+      handle: second.handle,
+      version: updated.version,
       pos,
-      trigger: '.',
-      request: 1
+      trigger: '.'
     })
     assert.ok(
-      list.items.some((item) => item.label === 'unsavedOnly'),
-      'missing TypeScript draft member'
+      list.kind === 'completion' && list.items.some((item) => item.label === 'unsavedOnly'),
+      'missing draft member after closing first view'
+    )
+    await documents.run(server, source, { kind: 'close', handle: second.handle })
+    assert.deepEqual(
+      await documents.run(server, source, { kind: 'renew', handle: second.handle }),
+      { kind: 'expired' }
     )
     const items = await server.invoke<{ label: string }[]>('lsp_snapshot_completion', {
       path: source,
       pos,
-      text: draft,
+      text: current,
       request: 2
     })
     assert.ok(

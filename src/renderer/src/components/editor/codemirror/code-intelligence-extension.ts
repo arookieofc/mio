@@ -1,3 +1,5 @@
+import { resolveEditorHost, type OpenIdeaEditorContext } from './openidea-editor-route'
+import type { OpenIdeaEditorDocument } from './openidea-editor-document'
 import { createOpenIdeaCompletionSource } from './openidea-completion'
 import type { Extension } from '@codemirror/state'
 import { hoverTooltip, type EditorView } from '@codemirror/view'
@@ -30,11 +32,8 @@ if (typeof window !== 'undefined') {
   })
 }
 
-export type CodeIntelligenceContext = {
-  worktreeId?: string
-  filePath: string
+export type CodeIntelligenceContext = OpenIdeaEditorContext & {
   fileKey: string
-  workspaceRoot: string | null
   language: string
 }
 
@@ -82,7 +81,10 @@ function appendFormattedHoverContent(container: HTMLElement, markdown: string): 
   }
 }
 
-function buildHoverDom(diags: readonly CodeDiagnostic[], hover: CodeHover | null): HTMLElement {
+function buildHoverDom(
+  diags: readonly CodeDiagnostic[],
+  hover: Pick<CodeHover, 'markdown'> | null
+): HTMLElement {
   const root = document.createElement('div')
   root.className = 'cm-lsp-hover'
 
@@ -105,7 +107,8 @@ function buildHoverDom(diags: readonly CodeDiagnostic[], hover: CodeHover | null
 }
 
 export function createCodeIntelligenceExtension(
-  getContext: () => CodeIntelligenceContext
+  getContext: () => CodeIntelligenceContext,
+  ideDocument?: OpenIdeaEditorDocument
 ): Extension {
   return hoverTooltip(
     async (view, pos) => {
@@ -116,21 +119,34 @@ export function createCodeIntelligenceExtension(
         return null
       }
       const ctx = getContext()
-      const fileDiags = useCodeIntelligenceStore.getState().diagnosticsByFile[ctx.fileKey] ?? []
+      const local = isTauriNativeHost() && resolveEditorHost(ctx)?.kind === 'local'
+      const fileDiags =
+        ideDocument?.cachedDiagnostics(view.state.doc) ??
+        (local ? useCodeIntelligenceStore.getState().diagnosticsByFile[ctx.fileKey] : undefined) ??
+        []
       const overlappingDiags = findDiagnosticsAtPos(view, fileDiags, pos)
       const word = wordAtPosition(view.state.doc, pos)
 
-      let hover: CodeHover | null = null
-      if (isTauriNativeHost() && (word || overlappingDiags.length > 0)) {
+      const doc = view.state.doc
+      let hover: Pick<CodeHover, 'markdown'> | null = null
+      if (word || overlappingDiags.length > 0) {
         const { line, column } = posToLineCol(view.state.doc, pos)
-        hover = await invokeNative<CodeHover | null>('poc_lsp_hover', {
-          filePath: ctx.filePath,
-          workspaceRoot: ctx.workspaceRoot,
-          language: ctx.language,
-          line,
-          column,
-          text: view.state.doc.toString()
-        }).catch(() => null)
+        const live = await ideDocument?.hover(doc, { line: line - 1, col: column - 1 })
+        if (live !== undefined) {
+          hover = live ? { markdown: live.contents.value } : null
+        } else if (local) {
+          hover = await invokeNative<CodeHover | null>('poc_lsp_hover', {
+            filePath: ctx.filePath,
+            workspaceRoot: ctx.workspaceRoot,
+            language: ctx.language,
+            line,
+            column,
+            text: view.state.doc.toString()
+          }).catch(() => null)
+        }
+        if (view.state.doc !== doc) {
+          return null
+        }
       }
 
       if (modifierPressed || useDebugSessionStore.getState().status === 'stopped') {
@@ -166,9 +182,10 @@ function mapLspKindToCmType(kind: string): string {
 }
 
 export function createCodeCompletionSource(
-  getContext: () => CodeIntelligenceContext
+  getContext: () => CodeIntelligenceContext,
+  ideDocument?: OpenIdeaEditorDocument
 ): (context: CompletionContext) => Promise<CompletionResult | null> {
-  const openIdea = createOpenIdeaCompletionSource()
+  const openIdea = createOpenIdeaCompletionSource(ideDocument)
   return async (context) => {
     const word = context.matchBefore(/[\p{L}\p{N}_$]+/u)
     const triggerMatch = context.matchBefore(/[.:/]$/u)
