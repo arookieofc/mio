@@ -13,7 +13,6 @@ import {
   type DebugEvalContext,
   type DebugLaunchConfig,
   type DebugScope,
-  type DebugSessionExceptionFilters,
   type DebugSessionInfo,
   type DebugSessionStatus,
   type DebugSmartStepState,
@@ -39,7 +38,7 @@ type DebugCoreSessionState = {
   scopes: DebugScope[]
   variablesByRef: Record<number, DebugVariable[]>
   capabilities: DebugCapabilities | null
-  exceptionFilters: DebugSessionExceptionFilters[]
+  pendingExceptionFilterChoices: Record<string, boolean> | null
   exceptionFilterChoices: Record<string, boolean>
   watches: DebugWatchEntry[]
   supportsProgramInput: boolean
@@ -91,7 +90,7 @@ type DebugCoreSessionState = {
   evaluateIn: (expression: string, context?: DebugEvalContext) => Promise<DebugVariable>
   evaluateExpression: (expression: string) => Promise<void>
   sendProgramInput: (text: string) => Promise<void>
-  toggleExceptionFilter: (filterId: string) => Promise<void>
+  setExceptionFilter: (filterId: string, enabled: boolean) => Promise<void>
   addWatch: (expression: string) => Promise<void>
   removeWatch: (id: string) => void
   refreshWatches: () => Promise<void>
@@ -99,6 +98,10 @@ type DebugCoreSessionState = {
 }
 
 export type DebugSessionState = DebugCoreSessionState & DebugManagementState
+
+export function selectActiveDebugSession(state: DebugSessionState) {
+  return state.activeSessionId === null ? undefined : state.sessionsById[state.activeSessionId]
+}
 
 export type DebugSet = (
   partial: Partial<DebugSessionState> | ((s: DebugSessionState) => Partial<DebugSessionState>)
@@ -183,11 +186,21 @@ export function createDebugSessionEventHandlers(
           [sessionFileKey(path)]: states
         }
       })),
+    onExceptionFilters: (sid, exceptionFilters) =>
+      set((s) => {
+        const session = s.sessionsById[sid]
+        return session
+          ? { sessionsById: { ...s.sessionsById, [sid]: { ...session, exceptionFilters } } }
+          : {}
+      }),
     onContinued: (sid) =>
       set((s) => {
         const existing = s.sessionsById[sid]
         const sessionsById = existing
-          ? { ...s.sessionsById, [sid]: { ...existing, status: 'running' as const } }
+          ? {
+              ...s.sessionsById,
+              [sid]: { ...existing, status: 'running' as const, stop: undefined }
+            }
           : s.sessionsById
         if (sid !== s.activeSessionId) {
           return { sessionsById }
@@ -233,19 +246,19 @@ export function createDebugSessionEventHandlers(
           frames: [],
           scopes: [],
           capabilities: null,
-          exceptionFilters: [],
+          pendingExceptionFilterChoices: null,
           supportsProgramInput: false,
           stoppedLocation: null,
           smartStep: null,
           consoleLines: nextLines
         }
       }),
-    onStopped: async ({ sessionId, threadId, threads, frames, capabilities, exceptionFilters }) => {
+    onStopped: async ({ sessionId, stop, threads, frames, capabilities }) => {
       const top = frames[0]
       set((s) => {
         const existing = s.sessionsById[sessionId]
         const sessionsById = existing
-          ? { ...s.sessionsById, [sessionId]: { ...existing, status: 'stopped' as const } }
+          ? { ...s.sessionsById, [sessionId]: { ...existing, status: 'stopped' as const, stop } }
           : s.sessionsById
         return {
           sessionsById,
@@ -253,13 +266,12 @@ export function createDebugSessionEventHandlers(
           sessionId,
           status: 'stopped',
           threads,
-          activeThreadId: threadId,
+          activeThreadId: stop.threadId,
           activeFrameId: top?.id ?? null,
           frames,
           scopes: [],
           variablesByRef: {},
           capabilities: capabilities ?? s.capabilities,
-          exceptionFilters,
           supportsProgramInput: Boolean(sessionsById[sessionId]?.supportsProgramInput),
           smartStep: null,
           stoppedLocation: top?.path

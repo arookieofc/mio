@@ -76,8 +76,9 @@ export function createDebugExecutionActions(set: DebugSet, get: DebugGet): Debug
         return
       }
       set({ threads, capabilities })
-      if (info.status === 'stopped' && threads[0]) {
-        await get().selectThread(threads[0].id)
+      const thread = threads.find((entry) => entry.id === info.stop?.threadId) ?? threads[0]
+      if (info.status === 'stopped' && thread) {
+        await get().selectThread(thread.id)
       }
     },
 

@@ -168,7 +168,7 @@ export function EditorDebugBar({
   )
 
   return (
-    <div className="flex shrink-0 flex-col border-t border-border bg-card/80">
+    <div className="@container/debug flex shrink-0 flex-col border-t border-border bg-card/80">
       <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-1.5 text-xs">
         <div className="flex flex-wrap items-center gap-2">
           {worktreeId && (

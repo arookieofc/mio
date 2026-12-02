@@ -18043,6 +18043,7 @@
           "modeAttach": "Attach (附加运行中进程)",
           "modeLabel": "模式",
           "modeLaunch": "Launch (启动当前文件)",
+          "pausedOnException": "因异常暂停",
           "noFrames": "无堆栈帧",
           "noScopes": "无作用域",
           "notPaused": "未暂停",

@@ -18964,6 +18964,7 @@
           "modeLabel": "模式",
           "modeLaunch": "Launch (启动当前文件)",
           "muteBreakpointsTitle": "Mute Breakpoints",
+          "pausedOnException": "Paused on exception",
           "noFrames": "No frames",
           "noScopes": "No scopes",
           "notPaused": "Not paused",

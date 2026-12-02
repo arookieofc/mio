@@ -1,6 +1,7 @@
 import { invokeDebug, hasDebugTransport } from './debug-runtime-connection'
 import {
   captureDebugFrame,
+  selectActiveDebugSession,
   type DebugGet,
   type DebugSessionState,
   type DebugSet
@@ -13,7 +14,7 @@ export type DebugEvaluationActions = Pick<
   | 'evaluateIn'
   | 'evaluateExpression'
   | 'sendProgramInput'
-  | 'toggleExceptionFilter'
+  | 'setExceptionFilter'
   | 'addWatch'
   | 'removeWatch'
   | 'refreshWatches'
@@ -90,16 +91,26 @@ export function createDebugEvaluationActions(set: DebugSet, get: DebugGet): Debu
       )
     },
 
-    toggleExceptionFilter: async (filterId) => {
-      const next = {
-        ...get().exceptionFilterChoices,
-        [filterId]: !(get().exceptionFilterChoices[filterId] ?? false)
+    setExceptionFilter: async (filterId, enabled) => {
+      const state = get()
+      const filters = selectActiveDebugSession(state)?.exceptionFilters
+      if (state.pendingExceptionFilterChoices || !filters?.some((f) => f.filter === filterId)) {
+        return
       }
-      set({ exceptionFilterChoices: next })
-      if (hasDebugTransport()) {
-        await invokeDebug('set_exception_breakpoints', { choices: next }).catch((err) =>
-          set({ lastError: err instanceof Error ? err.message : String(err) })
-        )
+      const choices = { ...state.exceptionFilterChoices, [filterId]: enabled }
+      set({ pendingExceptionFilterChoices: choices })
+      try {
+        await invokeDebug('set_exception_breakpoints', { choices })
+        if (get().pendingExceptionFilterChoices === choices) {
+          set({ exceptionFilterChoices: choices, pendingExceptionFilterChoices: null })
+        }
+      } catch (err) {
+        if (get().pendingExceptionFilterChoices === choices) {
+          set({
+            pendingExceptionFilterChoices: null,
+            lastError: err instanceof Error ? err.message : String(err)
+          })
+        }
       }
     },
 

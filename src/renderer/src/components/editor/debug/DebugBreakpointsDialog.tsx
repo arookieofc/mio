@@ -9,7 +9,10 @@ import {
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
 import { isImeOwnedKeyboardEvent } from '@/lib/text-input/ime/ime-composition-keyboard-event'
-import { useDebugSessionStore } from '@/store/debug/use-debug-session-store'
+import {
+  selectActiveDebugSession,
+  useDebugSessionStore
+} from '@/store/debug/use-debug-session-store'
 
 type SelectionKey = { kind: 'line'; fileKey: string; line: number } | { kind: 'fn'; index: number }
 
@@ -25,16 +28,16 @@ export function DebugBreakpointsDialog({
   const breakpointPathsByKey = useDebugSessionStore((s) => s.breakpointPathsByKey)
   const breakpointsMuted = useDebugSessionStore((s) => s.breakpointsMuted)
   const functionBreakpoints = useDebugSessionStore((s) => s.functionBreakpoints)
-  const exceptionFilters = useDebugSessionStore((s) => s.exceptionFilters)
+  const pendingChoices = useDebugSessionStore((s) => s.pendingExceptionFilterChoices)
   const exceptionFilterChoices = useDebugSessionStore((s) => s.exceptionFilterChoices)
-  const activeSessionId = useDebugSessionStore((s) => s.activeSessionId)
+  const activeSession = useDebugSessionStore(selectActiveDebugSession)
 
   const setBreakpointsMuted = useDebugSessionStore((s) => s.setBreakpointsMuted)
   const updateBreakpoint = useDebugSessionStore((s) => s.updateBreakpoint)
   const addFunctionBreakpoint = useDebugSessionStore((s) => s.addFunctionBreakpoint)
   const updateFunctionBreakpoint = useDebugSessionStore((s) => s.updateFunctionBreakpoint)
   const removeAllBreakpoints = useDebugSessionStore((s) => s.removeAllBreakpoints)
-  const toggleExceptionFilter = useDebugSessionStore((s) => s.toggleExceptionFilter)
+  const setExceptionFilter = useDebugSessionStore((s) => s.setExceptionFilter)
 
   const [selected, setSelected] = useState<SelectionKey | null>(null)
   const [fnDraft, setFnDraft] = useState('')
@@ -80,10 +83,8 @@ export function DebugBreakpointsDialog({
   const selectedFn =
     resolvedSelection?.kind === 'fn' ? functionBreakpoints[resolvedSelection.index] : undefined
 
-  const activeFilters =
-    exceptionFilters.find((item) => item.session === activeSessionId)?.filters ??
-    exceptionFilters[0]?.filters ??
-    []
+  const activeFilters = activeSession?.exceptionFilters ?? []
+  const choices = pendingChoices ?? exceptionFilterChoices
 
   const handleAddFunction = (): void => {
     if (!fnDraft.trim()) {
@@ -291,8 +292,11 @@ export function DebugBreakpointsDialog({
                     >
                       <input
                         type="checkbox"
-                        checked={exceptionFilterChoices[f.filter] ?? f.default}
-                        onChange={() => void toggleExceptionFilter(f.filter)}
+                        checked={choices[f.filter] ?? f.default}
+                        disabled={pendingChoices !== null}
+                        onChange={(event) =>
+                          void setExceptionFilter(f.filter, event.currentTarget.checked)
+                        }
                         className="size-3"
                       />
                       <span>{f.label}</span>

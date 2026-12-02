@@ -40,6 +40,8 @@ export type DebugSessionInfo = {
   parent?: number | null
   status: Exclude<DebugSessionStatus, 'idle'>
   supportsProgramInput?: boolean
+  exceptionFilters?: DebugExceptionFilter[]
+  stop?: Extract<DebugEventPayload['event'], { kind: 'stopped' }>
 }
 
 export type DebugThreadInfo = {

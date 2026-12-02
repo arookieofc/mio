@@ -18497,6 +18497,7 @@
           "modeAttach": "Attach（附加執行中處理程序）",
           "modeLabel": "模式",
           "modeLaunch": "Launch（啟動目前檔案）",
+          "pausedOnException": "因例外狀況暫停",
           "noFrames": "無堆疊框架",
           "noScopes": "無範圍",
           "notPaused": "未暫停",

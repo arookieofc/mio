@@ -44,6 +44,7 @@ export {
   resolveWorkspaceRoot,
   resolveWorkspaceRootForFile
 }
+export { selectActiveDebugSession } from './debug-session-lifecycle'
 export type {
   DebugAdapterId,
   DebugAdapterStatus,
@@ -111,7 +112,7 @@ export const useDebugSessionStore = create<DebugSessionState>((set, get) => ({
   scopes: [],
   variablesByRef: {},
   capabilities: null,
-  exceptionFilters: [],
+  pendingExceptionFilterChoices: null,
   exceptionFilterChoices: {},
   watches: persistedWatches,
   supportsProgramInput: false,
@@ -179,7 +180,7 @@ export const useDebugSessionStore = create<DebugSessionState>((set, get) => ({
       scopes: [],
       variablesByRef: {},
       capabilities: null,
-      exceptionFilters: [],
+      pendingExceptionFilterChoices: null,
       supportsProgramInput: false,
       stoppedLocation: null,
       smartStep: null,
@@ -210,6 +211,7 @@ export const useDebugSessionStore = create<DebugSessionState>((set, get) => ({
             sessionId: null,
             sessionsById: {},
             stoppedLocation: null,
+            pendingExceptionFilterChoices: null,
             lastError: message
           })
         }
@@ -256,6 +258,8 @@ export const useDebugSessionStore = create<DebugSessionState>((set, get) => ({
       const msg = err instanceof Error ? err.message : String(err)
       set((s) => ({
         status: 'idle',
+        sessionsById: {},
+        pendingExceptionFilterChoices: null,
         activeSessionId: null,
         sessionId: null,
         lastError: msg,
@@ -285,7 +289,7 @@ export const useDebugSessionStore = create<DebugSessionState>((set, get) => ({
       scopes: [],
       variablesByRef: {},
       capabilities: null,
-      exceptionFilters: [],
+      pendingExceptionFilterChoices: null,
       supportsProgramInput: false,
       stoppedLocation: null,
       smartStep: null
