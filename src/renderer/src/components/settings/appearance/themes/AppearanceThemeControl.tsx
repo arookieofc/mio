@@ -181,10 +181,13 @@ export function AppearanceThemeSlotSelect({
   const value =
     selectedId === MATCH_TERMINAL_APP_THEME ? MATCH_TERMINAL_APP_THEME : (active?.id ?? BUILT_IN)
   const terminal = active
-    ? pluginTerminalThemes.find(
+    ? (pluginTerminalThemes.find(
+        (theme) => theme.id === active.id && (theme.mode === base || theme.mode === 'unknown')
+      ) ??
+      pluginTerminalThemes.find(
         (theme) =>
           theme.pluginKey === active.pluginKey && (theme.mode === base || theme.mode === 'unknown')
-      )
+      ))
     : undefined
   const terminalInUse =
     terminal !== undefined && isPluginTerminalThemeSelected(settings, terminal, base === 'dark')
