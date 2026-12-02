@@ -79,10 +79,10 @@ export function linearWorkspaceLabel(name: string, urlKey: string | undefined): 
 /** Who Orca acts as in Linear, and from where. */
 export function linearActsAs(hostName: string | null): string {
   return hostName
-    ? translate('bots.linear.setup.actsOnHost', 'Orca acts as that Linear user from {{host}}.', {
+    ? translate('bots.linear.setup.actsOnHost', 'Mio acts as that Linear user from {{host}}.', {
         host: hostName
       })
-    : translate('bots.linear.setup.actsAsYou', 'Orca acts as you in Linear from this computer.')
+    : translate('bots.linear.setup.actsAsYou', 'Mio acts as you in Linear from this computer.')
 }
 
 /** What to type on a Linear issue to ask the bot. */

@@ -61,6 +61,7 @@ jobs:
             const WHERE_IS_MOBILE = new Map([
               ["desktop only", false],
               ["desktop + ssh host", false],
+              ["desktop + mio server", false],
               ["desktop + orca server", false],
               ["desktop + wsl", false],
               ["mobile app", true],
@@ -68,6 +69,7 @@ jobs:
               ["other", false],
               ["desktop (this computer)", false],
               ["desktop + ssh", false],
+              ["desktop + mio remote server", false],
               ["desktop + orca remote server", false],
               ["mobile (ios)", true],
               ["mobile (android)", true],

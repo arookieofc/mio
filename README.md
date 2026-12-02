@@ -27,7 +27,7 @@ Mio is an independent development workbench derived from [Orca](https://github.c
   <a href="ROADMAP.md"><strong>Roadmap</strong></a> · <a href="tauri-poc/README.md"><strong>Tauri 2 Architecture</strong></a> · <a href="NIUBASH.md"><strong>Niubash Shell</strong></a>
 </p>
 
-<h3 align="center"><a href="https://orca.dev/download"><ins>Download Orca</ins></a> &nbsp;·&nbsp; <a href="https://orca.dev/bots"><ins>Explore bots →</ins></a></h3>
+<h3 align="center"><a href="https://github.com/arookieofc/mio/releases"><ins>Download Orca</ins></a> &nbsp;·&nbsp; <a href="https://orca.dev/bots"><ins>Explore bots →</ins></a></h3>
 
 <p align="center">
   <img src="docs/assets/readme-hero.jpg" alt="Orca desktop app with a coordinator agent running worker agents in parallel workspaces, and the Orca mobile app in the corner" width="960" />
@@ -48,7 +48,7 @@ Mio is an independent development workbench derived from [Orca](https://github.c
 
 ### Orca Bots
 
-Ask a bot in Slack, Linear, or GitHub to fix a bug, and come back to a tested pull request. It runs on your own Claude Code or Codex. Open its work in Orca to review it or step in.
+Ask a bot in Slack, Linear, or GitHub to fix a bug, and come back to a tested pull request. It runs on your own Claude Code or Codex. Open its work in Mio to review it or step in.
 
 [Overview](https://orca.dev/bots) · [Security](https://orca.dev/docs/bots/security) · [Docs →](https://orca.dev/docs/bots)
 
@@ -90,7 +90,7 @@ Hand a big task to one agent. It splits the work, starts worker agents in their 
 
 ### Run Anywhere
 
-Pair a Remote Orca Server, work on any SSH host, or give a worktree its own cloud VM. Your agents keep running when your laptop sleeps.
+Pair a Remote Mio Server, work on any SSH host, or give a worktree its own cloud VM. Your agents keep running when your laptop sleeps.
 
 [Docs →](https://orca.dev/docs/ways-to-run)
 
@@ -102,9 +102,9 @@ Pair a Remote Orca Server, work on any SSH host, or give a worktree its own clou
 <tr>
 <td width="50%" valign="middle">
 
-### Mobile App
+### Orca Mobile from upstream — iOS, Android
 
-Pair Orca with the mobile app to get pinged when an agent needs you, reply in chat, and keep work moving on any of your machines when you are away from your desk.
+Pair Mio with the mobile app to get pinged when an agent needs you, reply in chat, and keep work moving on any of your machines when you are away from your desk.
 
 [iOS App Store](https://apps.apple.com/us/app/orca-ide/id6766130217) · [Google Play](https://play.google.com/store/apps/details?id=dev.orca.app) · [Android APK](https://orca.dev/download/android) · [Docs →](https://orca.dev/docs/mobile)
 
@@ -160,7 +160,7 @@ Quickly split tasks into isolated environments, so multiple agents can work side
 
 ### Design Mode
 
-Click any element in Orca's browser to copy its HTML, styles, and selector, then paste it into your agent's chat.
+Click any element in Mio's browser to copy its HTML, styles, and selector, then paste it into your agent's chat.
 
 [Docs →](https://orca.dev/docs/browser/design-mode)
 
@@ -186,9 +186,9 @@ See your GitHub and Linear tasks in one place, and start a workspace for each wh
 <tr>
 <td width="50%" valign="middle">
 
-### Orca CLI
+### Mio CLI
 
-Anything you can do in Orca, your agents can do too: create worktrees, start workers, drive the browser and desktop apps, and schedule automations, all from the command line.
+Anything you can do in Mio, your agents can do too: create worktrees, start workers, drive the browser and desktop apps, and schedule automations, all from the command line.
 
 [Docs →](https://orca.dev/docs/cli/overview)
 
@@ -235,17 +235,17 @@ Put agents, terminals, browsers, and diffs side by side in split panes shaped to
 - **[Jump Anywhere](https://orca.dev/docs/model/quick-open)**: one shortcut jumps to any workspace or tab across every repo and host.
 - **[Rich Previews](https://orca.dev/docs/editing/viewers)**: open images, PDFs, and Markdown right in the workspace, next to the agent that made them.
 - **[Mobile Emulator](https://orca.dev/docs/cli/overview#mobile-emulator)**: run an iOS Simulator or Android emulator beside your agent, and let it tap, type, and check its own work.
-- **[Dictation](https://orca.dev/docs/settings#voice)**: press a shortcut and talk. Orca types what you say into the agent's prompt or terminal.
+- **[Dictation](https://orca.dev/docs/settings#voice)**: press a shortcut and talk. Mio types what you say into the agent's prompt or terminal.
 - **[Usage &amp; Accounts](https://orca.dev/docs/agents/usage-tracking)**: see how much of your agent limits you've used and when they reset, and switch accounts without logging out.
 - **[Automations](https://orca.dev/docs/cli/automations)**: schedule prompts to run on any repo: nightly dependency bumps, weekly triage, flaky-test sweeps.
 - **[Computer Use](https://orca.dev/docs/cli/computer-use)**: when there's no CLI or API, agents can see and drive desktop apps and external browsers.
-- **And many, many more**: we ship daily, so this list is perpetually behind. The [changelog](https://github.com/stablyai/orca/releases) is the real feature list.
+- **And many, many more**: we ship daily, so this list is perpetually behind. The [changelog](https://github.com/arookieofc/mio/releases) is the real feature list.
 
 ---
 
 ## Supported Agents
 
-Works with **any CLI agent** — if it runs in a terminal, it runs in Orca.
+Works with **any CLI agent** — if it runs in a terminal, it runs in Mio.
 
 <p>
   <a href="https://docs.anthropic.com/claude/docs/claude-code"><kbd><img src="docs/assets/claude-logo.svg" alt="Claude Code logo" width="16" valign="middle" /> Claude Code</kbd></a> &nbsp;
@@ -291,25 +291,9 @@ Works with **any CLI agent** — if it runs in a terminal, it runs in Orca.
 
 ### Desktop — macOS, Windows, Linux
 
-- **[Download from orca.dev](https://orca.dev/download)**
-- Or grab a build directly: [macOS Apple Silicon](https://github.com/stablyai/orca/releases/latest/download/orca-macos-arm64.dmg) · [macOS Intel](https://github.com/stablyai/orca/releases/latest/download/orca-macos-x64.dmg) · [Windows (.exe)](https://github.com/stablyai/orca/releases/latest/download/orca-windows-setup.exe) · [Linux AppImage](https://github.com/stablyai/orca/releases/latest/download/orca-linux.AppImage) · [All builds](https://github.com/stablyai/orca/releases/latest)
+- **[Download Mio desktop builds](https://github.com/arookieofc/mio/releases)**
 
-_Or via a package manager:_
-
-```bash
-# macOS (Homebrew)
-# Always use the full name; bare `orca` is an unrelated Plotly cask.
-brew install --cask stablyai/orca/orca
-# Upgrade an existing install
-brew upgrade --cask stablyai/orca/orca
-# Release candidates (conflicts with the stable cask; uninstall it first)
-brew install --cask stablyai/orca/orca@rc
-
-# Arch Linux (AUR) — or stably-orca-git to build from source
-yay -S stably-orca-bin
-```
-
-### Mobile App — iOS, Android
+### Orca Mobile from upstream — iOS, Android
 
 Pair with your desktop app to monitor and steer your agents from your phone.
 

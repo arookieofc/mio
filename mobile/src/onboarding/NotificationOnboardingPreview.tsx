@@ -3,6 +3,7 @@ import { Animated, Easing, Text, View } from 'react-native'
 import { OrcaLogo } from '../components/icons/OrcaLogo'
 import type { Translate } from '../i18n/mobile-i18n'
 import { useMobileTranslation } from '../i18n/use-mobile-translation'
+import { PRODUCT_NAME } from '../../../src/shared/app-lifecycle/identity/product-name'
 import { radii, spacing, typography } from '../theme/mobile-theme'
 import { themedStyleSheet, useThemedStyles } from '../theme/themed-styles'
 import { useReducedMotionEnabled } from '../platform/accessibility/use-reduced-motion'
@@ -113,7 +114,7 @@ function SampleBanner({
       </View>
       <View style={styles.cardCopy}>
         <View style={styles.cardMeta}>
-          <Text style={styles.appName}>Orca</Text>
+          <Text style={styles.appName}>{PRODUCT_NAME}</Text>
           <Text style={styles.now}>{t('onboarding.notificationOnboardingPreview.now', 'now')}</Text>
         </View>
         <Text style={styles.cardTitle} numberOfLines={1}>

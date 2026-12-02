@@ -19,7 +19,7 @@
   Lancez Codex, Claude Code, OpenCode ou Pi côte à côte — chacun dans son propre worktree, le tout suivi au même endroit.
 </p>
 
-<h3 align="center"><a href="https://orca.dev/download"><ins>Télécharger Orca</ins></a></h3>
+<h3 align="center"><a href="https://github.com/arookieofc/mio/releases"><ins>Télécharger Mio</ins></a></h3>
 
 <p align="center">
   <img src="../assets/readme-hero.jpg" alt="Application de bureau Orca exécutant des agents dans des worktrees parallèles, avec l'app companion mobile Orca dans le coin" width="960" />
@@ -117,7 +117,7 @@ Faites tourner des agents sur une machine distante costaude, avec édition de fi
 
 ### Annoter les diffs IA
 
-Posez des commentaires sur n'importe quelle ligne de diff et renvoyez-les à l'agent — review, édition et commit sans quitter Orca.
+Posez des commentaires sur n'importe quelle ligne de diff et renvoyez-les à l'agent — review, édition et commit sans quitter Mio.
 
 [Docs →](https://orca.dev/docs/review/annotate-ai-diff)
 
@@ -143,9 +143,9 @@ L'éditeur VS Code avec autosave partout — glissez fichiers ou images directem
 <tr>
 <td width="50%" valign="middle">
 
-### Orca CLI
+### Mio CLI
 
-Les agents pilotent aussi Orca — scriptez n'importe quel workflow avec `orca worktree create`, `snapshot`, `click` et `fill`.
+Les agents pilotent aussi Mio — scriptez n'importe quel workflow avec `orca worktree create`, `snapshot`, `click` et `fill`.
 
 [Docs →](https://orca.dev/docs/cli/overview)
 
@@ -163,13 +163,13 @@ Les agents pilotent aussi Orca — scriptez n'importe quel workflow avec `orca w
 - **[Aperçus riches du repo](https://orca.dev/docs/editing/markdown)** — Prévisualisez Markdown, images, PDF et docs du repo dans le workspace.
 - **[Computer Use](https://orca.dev/docs/cli/computer-use)** — Laissez les agents piloter des apps desktop et l'UI visible quand un workflow demande une vraie interaction.
 - **[Notifications et non-lus](https://orca.dev/docs/notifications)** — Sachez quand un agent termine ou a besoin d'attention, puis marquez des fils comme non lus pour y revenir plus tard.
-- **Et bien plus encore** — on ship tous les jours, donc cette liste est toujours en retard. Le [changelog](https://github.com/stablyai/orca/releases) est la vraie liste des features.
+- **Et bien plus encore** — on ship tous les jours, donc cette liste est toujours en retard. Le [changelog](https://github.com/arookieofc/mio/releases) est la vraie liste des features.
 
 ---
 
 ## Agents pris en charge
 
-Fonctionne avec **n'importe quel agent CLI** — s'il tourne dans un terminal, il tourne dans Orca.
+Fonctionne avec **n'importe quel agent CLI** — s'il tourne dans un terminal, il tourne dans Mio.
 
 <p>
   <a href="https://docs.anthropic.com/claude/docs/claude-code"><kbd><img src="../assets/claude-logo.svg" alt="Logo Claude Code" width="16" valign="middle" /> Claude Code</kbd></a> &nbsp;
@@ -214,23 +214,9 @@ Fonctionne avec **n'importe quel agent CLI** — s'il tourne dans un terminal, i
 
 ### Desktop — macOS, Windows, Linux
 
-- **[Télécharger depuis orca.dev](https://orca.dev/download)**
-- Ou récupérez un build directement : [macOS Apple Silicon](https://github.com/stablyai/orca/releases/latest/download/orca-macos-arm64.dmg) · [macOS Intel](https://github.com/stablyai/orca/releases/latest/download/orca-macos-x64.dmg) · [Windows (.exe)](https://github.com/stablyai/orca/releases/latest/download/orca-windows-setup.exe) · [Linux AppImage](https://github.com/stablyai/orca/releases/latest/download/orca-linux.AppImage) · [Tous les builds](https://github.com/stablyai/orca/releases/latest)
+- **[Télécharger Mio pour ordinateur](https://github.com/arookieofc/mio/releases)**
 
-_Ou via un gestionnaire de paquets :_
-
-```bash
-# macOS (Homebrew)
-# Utilisez toujours le nom complet ; `orca` seul est un cask Plotly sans rapport.
-brew install --cask stablyai/orca/orca
-# Mettre à jour une installation existante
-brew upgrade --cask stablyai/orca/orca
-
-# Arch Linux (AUR) — ou stably-orca-git pour compiler depuis les sources
-yay -S stably-orca-bin
-```
-
-### Companion mobile — iOS, Android
+### Orca Mobile du projet d’origine — iOS, Android
 
 Associez-la à l'app de bureau pour surveiller et piloter vos agents depuis votre téléphone.
 

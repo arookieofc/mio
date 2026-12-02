@@ -14,12 +14,12 @@ export function translateHostAccessLinkError(
     case 'invalid-input':
       return t(
         'auto.lib.remotePairingCopy.invalidInput',
-        'Enter an Orca access link or bare pairing code.'
+        'Enter a Mio access link or bare pairing code.'
       )
     case 'mobile-only':
       return t(
         'auto.lib.remotePairingCopy.mobileOnly',
-        'This link grants mobile-only access. Generate a link for another Orca client.'
+        'This link grants mobile-only access. Generate a link for another Mio client.'
       )
     case 'invalid-destination':
       return t(
@@ -66,7 +66,7 @@ export function translateRemotePairingFailureDescription(
     case 'host-identity-mismatch':
       return t(
         'auto.components.settings.RuntimeHostAccessForm.identityMismatchHelp',
-        'Orca reached {{endpoint}}, but that host does not match this link. Generate a new link on the other host.',
+        'Mio reached {{endpoint}}, but that host does not match this link. Generate a new link on the other host.',
         { endpoint: endpoint ?? 'Orca' }
       )
     case 'access-link-invalid':
@@ -77,7 +77,7 @@ export function translateRemotePairingFailureDescription(
     case 'protocol-incompatible':
       return t(
         'auto.components.settings.RuntimeHostAccessForm.incompatibleHelp',
-        'Update Orca on this device and the other host, then try again.'
+        'Update Mio on this device and the other host, then try again.'
       )
     case 'connection-interrupted':
       return t(
@@ -87,7 +87,7 @@ export function translateRemotePairingFailureDescription(
     case 'environment-save-failed':
       return t(
         'auto.components.settings.RuntimeHostAccessForm.saveFailedHelp',
-        'The host was verified, but Orca could not save it. Check the name and local settings storage, then try again.'
+        'The host was verified, but Mio could not save it. Check the name and local settings storage, then try again.'
       )
     case 'different-server':
       return t(
@@ -97,7 +97,7 @@ export function translateRemotePairingFailureDescription(
     case 'host-unreachable':
       return t(
         'auto.components.settings.RuntimeHostAccessForm.unavailableHelp',
-        'Make sure Orca is running on the other host and that the network or SSH tunnel can reach {{endpoint}}.',
+        'Make sure Mio is running on the other host and that the network or SSH tunnel can reach {{endpoint}}.',
         { endpoint: endpoint ?? 'Orca' }
       )
   }

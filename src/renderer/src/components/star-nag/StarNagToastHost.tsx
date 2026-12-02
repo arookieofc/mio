@@ -2,7 +2,7 @@ import { Suspense, useEffect, useRef } from 'react'
 import { toast } from 'sonner'
 import { lazyWithRetry } from '@/app-shell/startup/lazy-with-retry'
 
-const ORCA_REPO_URL = 'https://github.com/stablyai/orca'
+const ORCA_REPO_URL = 'https://github.com/arookieofc/mio'
 
 const LazyStarNagToast = lazyWithRetry(
   () => import('./StarNagToast').then((module) => ({ default: module.StarNagToast })),

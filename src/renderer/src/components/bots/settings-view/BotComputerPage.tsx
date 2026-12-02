@@ -47,7 +47,7 @@ export function BotComputerPage({
         ? serverAccount.email
         : undefined
       : ownAccount?.cloud?.email
-    return email ?? t('settings.bots.group.signedOut', 'Signed out of Orca')
+    return email ?? t('settings.bots.group.signedOut', 'Signed out of Mio')
   }
   const copyPath = (): void => {
     if (folderPath) {

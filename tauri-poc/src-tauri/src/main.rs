@@ -995,7 +995,7 @@ fn append_menu_entry<'a>(
             if item.id == ids::HELP_ABOUT {
                 return Ok(builder.item(&PredefinedMenuItem::about(
                     app,
-                    Some("About Orca"),
+                    Some("About Mio"),
                     None,
                 )?));
             }
@@ -1339,7 +1339,7 @@ fn main() {
             Ok(())
         })
         .run(tauri::generate_context!())
-        .expect("error while running Orca Tauri PoC");
+        .expect("error while running Mio Tauri PoC");
 }
 
 #[cfg(test)]

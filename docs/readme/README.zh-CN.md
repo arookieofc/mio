@@ -23,7 +23,7 @@
   <a href="../../ROADMAP.md"><strong>项目路线图 (ROADMAP)</strong></a> · <a href="../../tauri-poc/README.md"><strong>Tauri 2 桌面架构</strong></a> · <a href="../../NIUBASH.md"><strong>Niubash Shell</strong></a>
 </p>
 
-<h3 align="center"><a href="https://orca.dev/download"><ins>下载 Orca</ins></a></h3>
+<h3 align="center"><a href="https://github.com/arookieofc/mio/releases"><ins>下载 Mio</ins></a></h3>
 
 <p align="center">
   <img src="../assets/readme-hero.jpg" alt="Orca 桌面应用在并行 worktree 中运行智能体，角落里是 Orca 移动 companion 应用" width="960" />
@@ -128,7 +128,7 @@ Ghostty 级终端，支持 WebGL 渲染、无限分屏，以及重启后依然�
 
 ### 标注 AI Diff
 
-在任意 diff 行上添加评论并发回给智能体 — 评审、编辑、提交，全程无需离开 Orca。
+在任意 diff 行上添加评论并发回给智能体 — 评审、编辑、提交，全程无需离开 Mio。
 
 [文档 →](https://orca.dev/docs/review/annotate-ai-diff)
 
@@ -154,9 +154,9 @@ VS Code 的编辑器，处处自动保存 — 把文件或图片直接拖入智�
 <tr>
 <td width="50%" valign="middle">
 
-### Orca CLI
+### Mio CLI
 
-智能体也能驱动 Orca — 用 `orca worktree create`、`snapshot`、`click` 和 `fill` 把每个工作流脚本化。
+智能体也能驱动 Mio — 用 `orca worktree create`、`snapshot`、`click` 和 `fill` 把每个工作流脚本化。
 
 [文档 →](https://orca.dev/docs/cli/overview)
 
@@ -174,13 +174,13 @@ VS Code 的编辑器，处处自动保存 — 把文件或图片直接拖入智�
 - **[丰富仓库预览](https://orca.dev/docs/editing/markdown)** — 在工作区中预览 Markdown、图片、PDF 和仓库文档。
 - **[Computer Use](https://orca.dev/docs/cli/computer-use)** — 当工作流需要真实交互时，让智能体操作桌面应用和可见 UI。
 - **[通知与未读状态](https://orca.dev/docs/notifications)** — 第一时间知道智能体何时完成或需要关注，并可将会话标记为未读，稍后再回来处理。
-- **还有很多很多** — 我们每天发布新功能，这个列表永远跟不上。[更新日志](https://github.com/stablyai/orca/releases)才是真正的功能列表。
+- **还有很多很多** — 我们每天发布新功能，这个列表永远跟不上。[更新日志](https://github.com/arookieofc/mio/releases)才是真正的功能列表。
 
 ---
 
 ## 支持的智能体
 
-适配**任何 CLI 智能体** — 只要能在终端里运行，就能在 Orca 里运行。
+适配**任何 CLI 智能体** — 只要能在终端里运行，就能在 Mio 里运行。
 
 <p>
   <a href="https://docs.anthropic.com/claude/docs/claude-code"><kbd><img src="../assets/claude-logo.svg" alt="Claude Code logo" width="16" valign="middle" /> Claude Code</kbd></a> &nbsp;
@@ -223,23 +223,9 @@ VS Code 的编辑器，处处自动保存 — 把文件或图片直接拖入智�
 
 ### 桌面端 — macOS、Windows、Linux
 
-- **[从 orca.dev 下载](https://orca.dev/download)**
-- 或直接获取安装包：[macOS Apple Silicon](https://github.com/stablyai/orca/releases/latest/download/orca-macos-arm64.dmg) · [macOS Intel](https://github.com/stablyai/orca/releases/latest/download/orca-macos-x64.dmg) · [Windows (.exe)](https://github.com/stablyai/orca/releases/latest/download/orca-windows-setup.exe) · [Linux AppImage](https://github.com/stablyai/orca/releases/latest/download/orca-linux.AppImage) · [全部构建](https://github.com/stablyai/orca/releases/latest)
+- **[下载 Mio 桌面版](https://github.com/arookieofc/mio/releases)**
 
-_也可以通过包管理器安装：_
-
-```bash
-# macOS (Homebrew)
-# 请始终使用完整名称；单独的 `orca` 是无关的 Plotly cask。
-brew install --cask stablyai/orca/orca
-# 升级已有安装
-brew upgrade --cask stablyai/orca/orca
-
-# Arch Linux (AUR) — or stably-orca-git to build from source
-yay -S stably-orca-bin
-```
-
-### 移动 Companion 应用 — iOS、Android
+### 上游的 Orca Mobile — iOS, Android
 
 与桌面应用配对，用手机监控并指挥你的智能体。
 
@@ -252,7 +238,7 @@ yay -S stably-orca-bin
 
 - **Discord:** 加入 **[Discord](https://discord.gg/fzjDKHxv8Q)** 社区。
 - **Twitter / X:** 关注 **[@orca_build](https://x.com/orca_build)** 获取更新和公告。
-- **微信:** 扫码加入 Orca 社区微信群。
+- **微信:** 扫码加入 Mio 社区微信群。
 
   <img src="../assets/wechat-qr.jpg" alt="Orca 社区微信群二维码" width="160" />
 

@@ -335,7 +335,7 @@ export function PluginAddsSection({
   }
   return (
     <DetailSection
-      title={t('auto.components.settings.PluginDetailSections.adds', 'Adds to Orca')}
+      title={t('auto.components.settings.PluginDetailSections.adds', 'Adds to Mio')}
       count={String(total)}
     >
       {rows.map((row) => (

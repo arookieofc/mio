@@ -135,11 +135,11 @@ impl SystemTrayState {
 
 fn base_tooltip(is_dev: bool, dev_label: Option<&str>) -> String {
     if !is_dev {
-        return "ADE".to_owned();
+        return "Mio".to_owned();
     }
     match dev_label {
-        Some(label) if !label.is_empty() => format!("Orca DEV ({label})"),
-        _ => "Orca DEV".to_owned(),
+        Some(label) if !label.is_empty() => format!("Mio DEV ({label})"),
+        _ => "Mio DEV".to_owned(),
     }
 }
 
@@ -609,9 +609,9 @@ mod tests {
 
     #[test]
     fn tooltips_carry_the_dev_marker() {
-        assert_eq!(base_tooltip(false, None), "ADE");
-        assert_eq!(base_tooltip(true, None), "Orca DEV");
-        assert_eq!(base_tooltip(true, Some("main")), "Orca DEV (main)");
+        assert_eq!(base_tooltip(false, None), "Mio");
+        assert_eq!(base_tooltip(true, None), "Mio DEV");
+        assert_eq!(base_tooltip(true, Some("main")), "Mio DEV (main)");
         let args = TrayEnsureArgs {
             is_dev: true,
             dev_label: Some("main".to_owned()),
@@ -620,13 +620,13 @@ mod tests {
                 settings_label: None,
                 check_updates_label: None,
                 quit_label: "Quit".to_owned(),
-                activity_waiting: "Orca - activity waiting".to_owned(),
+                activity_waiting: "Mio - activity waiting".to_owned(),
                 activity_waiting_suffix: "activity waiting".to_owned(),
             },
         };
         assert_eq!(
             attention_tooltip(&args),
-            "Orca DEV (main) - activity waiting"
+            "Mio DEV (main) - activity waiting"
         );
     }
 

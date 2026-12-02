@@ -19,7 +19,7 @@
   Rode Codex, ClaudeCode, OpenCode ou Pi lado a lado — cada um em seu próprio worktree, acompanhado em um só lugar.
 </p>
 
-<h3 align="center"><a href="https://orca.dev/download"><ins>Baixar o Orca</ins></a></h3>
+<h3 align="center"><a href="https://github.com/arookieofc/mio/releases"><ins>Baixar o Mio</ins></a></h3>
 
 <p align="center">
   <img src="../assets/readme-hero.jpg" alt="App desktop do Orca executando agentes em worktrees paralelos, com o app companion móvel do Orca no canto" width="960" />
@@ -117,7 +117,7 @@ Execute agentes em uma máquina remota potente com edição completa de arquivos
 
 ### Anotar diffs de IA
 
-Deixe comentários em qualquer linha de diff e envie-os de volta ao agente — revise, edite e faça commit sem sair do Orca.
+Deixe comentários em qualquer linha de diff e envie-os de volta ao agente — revise, edite e faça commit sem sair do Mio.
 
 [Docs →](https://orca.dev/docs/review/annotate-ai-diff)
 
@@ -143,9 +143,9 @@ O editor do VS Code com salvamento automático em todos os lugares — arraste a
 <tr>
 <td width="50%" valign="middle">
 
-### Orca CLI
+### Mio CLI
 
-Agentes também controlam o Orca — automatize qualquer fluxo de trabalho com `orca worktree create`, `snapshot`, `click` e `fill`.
+Agentes também controlam o Mio — automatize qualquer fluxo de trabalho com `orca worktree create`, `snapshot`, `click` e `fill`.
 
 [Docs →](https://orca.dev/docs/cli/overview)
 
@@ -163,13 +163,13 @@ Agentes também controlam o Orca — automatize qualquer fluxo de trabalho com `
 - **[Prévias ricas do repositório](https://orca.dev/docs/editing/markdown)** — Pré-visualize Markdown, imagens, PDFs e documentos do repositório no workspace.
 - **[Computer Use](https://orca.dev/docs/cli/computer-use)** — Deixe agentes operarem apps de desktop e UI visível quando um fluxo de trabalho precisa de interação real.
 - **[Notificações e estado de não lido](https://orca.dev/docs/notifications)** — Saiba quando um agente termina ou precisa de atenção, depois marque conversas como não lidas para voltar depois.
-- **E muito, muito mais** — lançamos novidades todos os dias, então esta lista vive atrasada. O [changelog](https://github.com/stablyai/orca/releases) é a lista real de recursos.
+- **E muito, muito mais** — lançamos novidades todos os dias, então esta lista vive atrasada. O [changelog](https://github.com/arookieofc/mio/releases) é a lista real de recursos.
 
 ---
 
 ## Agentes compatíveis
 
-Funciona com **qualquer agente CLI** — se roda em um terminal, roda no Orca.
+Funciona com **qualquer agente CLI** — se roda em um terminal, roda no Mio.
 
 <p>
   <a href="https://docs.anthropic.com/claude/docs/claude-code"><kbd><img src="../assets/claude-logo.svg" alt="Logotipo do Claude Code" width="16" valign="middle" /> Claude Code</kbd></a> &nbsp;
@@ -214,23 +214,9 @@ Funciona com **qualquer agente CLI** — se roda em um terminal, roda no Orca.
 
 ### Desktop — macOS, Windows, Linux
 
-- **[Baixe em orca.dev](https://orca.dev/download)**
-- Ou baixe um build diretamente: [macOS Apple Silicon](https://github.com/stablyai/orca/releases/latest/download/orca-macos-arm64.dmg) · [macOS Intel](https://github.com/stablyai/orca/releases/latest/download/orca-macos-x64.dmg) · [Windows (.exe)](https://github.com/stablyai/orca/releases/latest/download/orca-windows-setup.exe) · [Linux AppImage](https://github.com/stablyai/orca/releases/latest/download/orca-linux.AppImage) · [Todos os builds](https://github.com/stablyai/orca/releases/latest)
+- **[Baixar o Mio para desktop](https://github.com/arookieofc/mio/releases)**
 
-_Ou por um gerenciador de pacotes:_
-
-```bash
-# macOS (Homebrew)
-# Use sempre o nome completo; `orca` sozinho é um cask do Plotly sem relação.
-brew install --cask stablyai/orca/orca
-# Atualizar uma instalação existente
-brew upgrade --cask stablyai/orca/orca
-
-# Arch Linux (AUR) — ou stably-orca-git para compilar a partir do código-fonte
-yay -S stably-orca-bin
-```
-
-### Companion móvel — iOS, Android
+### Orca Mobile do projeto original — iOS, Android
 
 Conecte ao app desktop para monitorar e conduzir seus agentes pelo celular.
 

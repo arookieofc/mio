@@ -5,6 +5,7 @@ import Svg, { Path } from 'react-native-svg'
 import { OrcaLogo } from '../components/icons/OrcaLogo'
 import { LIST_LEADING_INSET, ListRow } from '../components/list/ListGroup'
 import { useMobileTranslation } from '../i18n/use-mobile-translation'
+import { PRODUCT_NAME } from '../../../src/shared/app-lifecycle/identity/product-name'
 import { spacing, typography } from '../theme/mobile-theme'
 import { themedStyleSheet, useThemedStyles } from '../theme/themed-styles'
 import { useMobileColors } from '../theme/use-mobile-color-scheme'
@@ -53,7 +54,7 @@ export default function AboutScreen({
     <SettingsScreen title={t('settings.aboutScreen.title', 'About')} onBack={onBack}>
       <View style={styles.brand}>
         <OrcaLogo size={28} />
-        <Text style={styles.brandName}>Orca</Text>
+        <Text style={styles.brandName}>{PRODUCT_NAME}</Text>
         <Text style={styles.brandSub}>
           {t('settings.aboutScreen.tagline', 'Open-source agent IDE for 100x builders')}
         </Text>
@@ -62,17 +63,15 @@ export default function AboutScreen({
       <SettingsSection first separatorInset={LIST_LEADING_INSET}>
         <ListRow
           key="website"
-          title="orca.dev"
+          title={t('settings.aboutScreen.website', 'Mio releases')}
           leading={<Globe size={18} color={colors.textSecondary} />}
-          accessibilityLabel={t('settings.aboutScreen.website', 'Orca website')}
-          onPress={() => openLink('https://orca.dev')}
+          onPress={() => openLink('https://github.com/arookieofc/mio/releases')}
         />
         <ListRow
           key="source"
-          title="stablyai/orca"
+          title={t('settings.aboutScreen.sourceCode', 'Mio source code')}
           leading={<GithubIcon size={18} />}
-          accessibilityLabel={t('settings.aboutScreen.sourceCode', 'Orca source code')}
-          onPress={() => openLink('https://github.com/stablyai/orca')}
+          onPress={() => openLink('https://github.com/arookieofc/mio')}
         />
         <ListRow
           key="social"

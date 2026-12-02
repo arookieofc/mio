@@ -45,7 +45,7 @@ export default function TauriRuntimeInitFailure({
         <p className="mt-2 text-sm text-muted-foreground">
           {t(
             'tauri.runtimeInit.description',
-            'Orca could not start its local runtime, so the previous connection was not reused. Retry to start it again.'
+            'Mio could not start its local runtime, so the previous connection was not reused. Retry to start it again.'
           )}
         </p>
         <pre className="scrollbar-sleek mt-3 max-h-32 overflow-auto rounded-md bg-muted p-3 text-xs text-muted-foreground">

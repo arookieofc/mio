@@ -84,7 +84,7 @@ export function HostUpdateNotice(props: {
     ...(props.computer ? { computer: true } : {}),
     ...(props.hostName ? { hostName: props.hostName } : {})
   })
-  const title = t('host.updateNotice.title', 'Update Orca on {{host}}', { host: target.name })
+  const title = t('host.updateNotice.title', 'Update Mio on {{host}}', { host: target.name })
   if (props.variant === 'row') {
     return (
       <ListRow
@@ -119,7 +119,7 @@ export function useHostUpdateToast(
   const t = useMobileTranslation()
   const target = useHostUpdateNoticeTarget(hostId)
   return {
-    message: t('host.updateNotice.toast', 'Needs a newer Orca on {{host}}', {
+    message: t('host.updateNotice.toast', 'Needs a newer Mio on {{host}}', {
       host: serverName ?? target.name
     }),
     action: serverName ? null : target.action

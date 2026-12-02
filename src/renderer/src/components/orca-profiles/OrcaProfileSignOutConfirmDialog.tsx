@@ -53,7 +53,7 @@ export function OrcaProfileSignOutConfirmDialog({
       >
         <DialogHeader>
           <DialogTitle>
-            {t('auto.components.orca.profiles.signout.confirm.title', 'Sign out of Orca?')}
+            {t('auto.components.orca.profiles.signout.confirm.title', 'Sign out of Mio?')}
           </DialogTitle>
           <DialogDescription>
             {t(

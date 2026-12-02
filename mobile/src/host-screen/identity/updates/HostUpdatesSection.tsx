@@ -188,7 +188,7 @@ export function HostUpdatesSection(props: {
     // phone, or one whose updater hasn't found the version yet, updates from its own window.
     (props.openUpdate &&
     (!automatic || (!orcaDue && orca.snapshot?.status.state !== 'not-available'))
-      ? t('host.edit.updateStepsDesktop', 'On the computer, open Orca and check for updates.')
+      ? t('host.edit.updateStepsDesktop', 'On the computer, open Mio and check for updates.')
       : null)
   if (listed.length === 0 && !orcaDue) {
     const upToDate = orca.snapshot?.status.state === 'not-available'
@@ -199,7 +199,7 @@ export function HostUpdatesSection(props: {
         >
           <ListRow
             key="version"
-            title={t('host.edit.orcaVersion', 'Orca version')}
+            title={t('host.edit.orcaVersion', 'Mio version')}
             value={installed ?? undefined}
           />
         </SettingsSection>
@@ -243,7 +243,7 @@ export function HostUpdatesSection(props: {
         {installed ? (
           <ListRow
             key="orca"
-            title={t('host.updates.orca', 'Orca')}
+            title={t('host.updates.orca', 'Mio')}
             leading={<OrcaLogo size={13} />}
             subtitle={
               orcaDue

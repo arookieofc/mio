@@ -6,12 +6,12 @@ export const LINEAR_COMMAND_SPECS: CommandSpec[] = [
   ...LINEAR_MCP_COMMAND_SPECS,
   {
     path: ['linear', 'connect'],
-    summary: 'Connect Linear on this Orca host with an API key read from stdin',
+    summary: 'Connect Linear on this Mio host with an API key read from stdin',
     usage: 'orca linear connect [--json] < key-file',
     allowedFlags: [...GLOBAL_FLAGS],
     notes: [
       'Reads the key from stdin so it never lands in shell history or a process list.',
-      'Each Orca host keeps its own Linear connection: with --environment the key is saved on that paired server, not on this machine.'
+      'Each Mio host keeps its own Linear connection: with --environment the key is saved on that paired server, not on this machine.'
     ],
     examples: [
       'printf %s "$LINEAR_API_KEY" | orca linear connect',

@@ -85,10 +85,7 @@ export function SkillInstallDialog({
     const shareId = parseSkillShareId(value)
     if (!shareId) {
       setError(
-        translate(
-          'auto.components.skills.install.enterShareLink',
-          'Enter an Orca skill share link.'
-        )
+        translate('auto.components.skills.install.enterShareLink', 'Enter a Mio skill share link.')
       )
       return
     }
@@ -215,7 +212,7 @@ export function SkillInstallDialog({
       setError(
         t(
           'auto.components.skills.install.requestedVersionVerificationFailed',
-          'Installation failed before Orca could verify the requested version.'
+          'Installation failed before Mio could verify the requested version.'
         )
       )
     } finally {

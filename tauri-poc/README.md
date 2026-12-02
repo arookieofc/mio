@@ -1,6 +1,6 @@
-# Orca Tauri 2 Desktop
+# Mio Tauri 2 Desktop
 
-This folder houses Orca's **Tauri 2** desktop shell (`src-tauri` + launcher scripts). Electron has been completely removed from the repository; Tauri 2 + the bundled Node 24 `orcad` sidecar runtime is now Orca's sole desktop architecture. See [`../ROADMAP.md`](../ROADMAP.md) for completed milestones and remaining platform hardening items.
+This folder houses Mio's **Tauri 2** desktop shell (`src-tauri` + launcher scripts). Electron has been completely removed from the repository; Tauri 2 + the bundled Node 24 `orcad` sidecar runtime is now Mio's sole desktop architecture. See [`../ROADMAP.md`](../ROADMAP.md) for completed milestones and remaining platform hardening items.
 
 ## Run on Windows
 
@@ -236,8 +236,8 @@ first native slice covers the low-risk operations that the renderer already expe
 - runtime-owned plugin discovery, consent, enablement, worker execution, logs, installation,
   removal, and marketplace preview/install/rollback through the same RPC boundary used by
   paired clients.
-- a native tray/menu-bar entry with Open Orca, Settings, and Quit actions; an explicit tray
-  Settings action is queued until the renderer mounts, so it is safe to click while Orca is
+- a native tray/menu-bar entry with Open Mio, Settings, and Quit actions; an explicit tray
+  Settings action is queued until the renderer mounts, so it is safe to click while Mio is
   starting in the background. Windows ensure/attention/rebuild round-trips against the live shell in `tauri-poc/scripts/check-tray.mjs`; menu-item clicks still need a visible run with OS-level input, while the id-to-action routing behind those clicks (`tray_menu_route`) is covered by `system_tray` unit tests.
 - a native File/Edit/View/Help application menu with settings, quit, clipboard actions, reload,
   zoom, fullscreen, worktree palette, Appearance toggles, left/right sidebar, setup-guide,

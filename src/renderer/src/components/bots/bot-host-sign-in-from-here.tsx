@@ -69,7 +69,7 @@ export function BotHostSignInBlocked({
       <p>
         {t(
           'bots.host.signIn.unconfigured',
-          'Orca on {{host}} was built without Orca Cloud sign-in. Install Orca’s release build there to sign it in.',
+          'Mio on {{host}} was built without Orca Cloud sign-in. Install Mio’s release build there to sign it in.',
           { host }
         )}
       </p>
@@ -101,7 +101,7 @@ export function BotHostSignInBlocked({
       <p>
         {t(
           'bots.host.notice.cantSaveNext',
-          'Unlock or set up a keychain on {{host}} and restart Orca there, then sign it in here.',
+          'Unlock or set up a keychain on {{host}} and restart Mio there, then sign it in here.',
           { host }
         )}
       </p>
@@ -113,7 +113,7 @@ export function BotHostSignInBlocked({
 export function signInUpdateFirst(host: string): string {
   return translate(
     'bots.host.signIn.updateFirst',
-    'Update Orca on {{host}}, then sign it in from here.',
+    'Update Mio on {{host}}, then sign it in from here.',
     { host }
   )
 }

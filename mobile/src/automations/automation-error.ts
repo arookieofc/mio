@@ -26,7 +26,7 @@ export function automationHostOutdated(message: string | null, t: Translate): bo
 function automationHostUnavailableMessage(t: Translate): string {
   return t(
     'automations.mobile.hostUnavailable',
-    'Automations are unavailable on this host. Update Orca on that host and reconnect.'
+    'Automations are unavailable on this host. Update Mio on that host and reconnect.'
   )
 }
 

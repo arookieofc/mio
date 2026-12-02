@@ -64,8 +64,8 @@ fn set_os_blocker(active: bool, helper: &Mutex<Option<Child>>) {
             "systemd-inhibit",
             &[
                 "--what=sleep:idle",
-                "--who=Orca",
-                "--why=Orca is keeping the computer awake while agents run",
+                "--who=Mio",
+                "--why=Mio is keeping the computer awake while agents run",
                 "--mode=block",
                 "sleep",
                 "infinity",

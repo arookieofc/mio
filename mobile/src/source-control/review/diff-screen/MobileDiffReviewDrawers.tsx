@@ -152,7 +152,7 @@ function useSendActions(
         disabled: comments.length === 0 || controller.agentLaunchAvailability !== 'available',
         ...(controller.agentLaunchAvailability === 'update-required'
           ? {
-              hint: t('components.diffReviewDrawers.updateRequired', 'Update Orca on this host')
+              hint: t('components.diffReviewDrawers.updateRequired', 'Update Mio on this host')
             }
           : controller.agentLaunchAvailability === 'unverified'
             ? {

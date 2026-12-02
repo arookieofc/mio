@@ -138,7 +138,7 @@ function endLine(entry: HomeBotsUnavailable, t: Translate): string {
   const host = entry.label
   switch (entry.reason) {
     case 'update':
-      return t('bots.list.updateToSee', 'Update Orca on {{host}} to see its bots.', {
+      return t('bots.list.updateToSee', 'Update Mio on {{host}} to see its bots.', {
         host
       })
     case 'off':
@@ -161,17 +161,17 @@ function emptyNotice(
     return one
       ? {
           kind: 'empty',
-          title: t('bots.list.updateOrcaOn', 'Update Orca on {{host}}', {
+          title: t('bots.list.updateOrcaOn', 'Update Mio on {{host}}', {
             host: one.label
           }),
           message: t('home.bots.needsNewerOrca', 'Bots need a newer version.')
         }
       : {
           kind: 'empty',
-          title: t('home.bots.updateManyTitle', 'Update Orca on your computers'),
+          title: t('home.bots.updateManyTitle', 'Update Mio on your computers'),
           message: t(
             'home.bots.updateManyBody',
-            'Their version of Orca can’t show bots on your phone yet.'
+            'Their version of Mio can’t show bots on your phone yet.'
           )
         }
   }
@@ -181,7 +181,7 @@ function emptyNotice(
       title: t('home.bots.offManyTitle', 'Bots are off on your computers'),
       message: t(
         'home.bots.offManyBody',
-        'To turn them on, open Orca on each computer and go to Settings › Bots › Enable bots.'
+        'To turn them on, open Mio on each computer and go to Settings › Bots › Enable bots.'
       )
     }
   }
@@ -192,12 +192,12 @@ function emptyNotice(
     message: one.desktopLabel
       ? t(
           'home.bots.offServerBody',
-          'To turn them on, open Orca on {{desktop}} and go to Settings › Bots › Enable bots on {{host}}.',
+          'To turn them on, open Mio on {{desktop}} and go to Settings › Bots › Enable bots on {{host}}.',
           { desktop: one.desktopLabel, host: one.label }
         )
       : t(
           'home.bots.offOneBody',
-          'To turn them on, open Orca on {{host}} and go to Settings › Bots › Enable bots.',
+          'To turn them on, open Mio on {{host}} and go to Settings › Bots › Enable bots.',
           { host: one.label }
         )
   }

@@ -694,7 +694,7 @@ pub async fn poc_workspace_space_open(app: AppHandle) -> Result<(), String> {
     crate::seed_secondary_window_zoom_level(SPACE_WINDOW_LABEL);
     let visible = !is_background_launch();
     let window = WebviewWindowBuilder::new(&app, SPACE_WINDOW_LABEL, space_url()?)
-        .title("Orca Space")
+        .title("Mio Space")
         .inner_size(1180.0, 820.0)
         .min_inner_size(700.0, 520.0)
         .visible(visible)
@@ -702,7 +702,7 @@ pub async fn poc_workspace_space_open(app: AppHandle) -> Result<(), String> {
             crate::apply_seeded_secondary_window_zoom(window.app_handle(), window.label());
         })
         .build()
-        .map_err(|error| format!("failed to create Orca Space window: {error}"))?;
+        .map_err(|error| format!("failed to create Mio Space window: {error}"))?;
 
     let notified = std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false));
     let app_for_close = app.clone();
@@ -721,7 +721,7 @@ pub fn poc_workspace_space_close(window: WebviewWindow) -> Result<(), String> {
     require_label(&window, SPACE_WINDOW_LABEL)?;
     window
         .close()
-        .map_err(|error| format!("failed to close Orca Space window: {error}"))
+        .map_err(|error| format!("failed to close Mio Space window: {error}"))
 }
 
 #[tauri::command]
@@ -732,7 +732,7 @@ pub fn poc_workspace_space_publish_window_state(
 ) -> Result<(), String> {
     require_label(&window, "main")?;
     app.emit(EVENT_WINDOW_STATE, state)
-        .map_err(|error| format!("failed to publish Orca Space window state: {error}"))
+        .map_err(|error| format!("failed to publish Mio Space window state: {error}"))
 }
 
 #[tauri::command]
@@ -742,7 +742,7 @@ pub fn poc_workspace_space_request_window_state(
 ) -> Result<(), String> {
     require_label(&window, SPACE_WINDOW_LABEL)?;
     app.emit(EVENT_WINDOW_STATE_REQUESTED, ())
-        .map_err(|error| format!("failed to request Orca Space window state: {error}"))
+        .map_err(|error| format!("failed to request Mio Space window state: {error}"))
 }
 
 #[tauri::command]
@@ -763,7 +763,7 @@ pub fn poc_workspace_space_reveal_worktree(
             execution_host_id,
         },
     )
-    .map_err(|error| format!("failed to reveal worktree from Orca Space: {error}"))
+    .map_err(|error| format!("failed to reveal worktree from Mio Space: {error}"))
 }
 
 #[tauri::command]
@@ -787,7 +787,7 @@ pub fn poc_workspace_space_publish_window_analysis(
         return Err("workspace space analysis must be an object".to_string());
     }
     app.emit(EVENT_WINDOW_ANALYSIS, analysis)
-        .map_err(|error| format!("failed to publish Orca Space analysis: {error}"))
+        .map_err(|error| format!("failed to publish Mio Space analysis: {error}"))
 }
 
 #[tauri::command]

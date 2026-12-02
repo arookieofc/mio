@@ -189,7 +189,7 @@ export function serializeWorkflowYaml(
 }
 
 export function buildSampleWorkflowYaml(name: string): string {
-  return `# Orca Workflow YAML 配置 (存放于 .orca/workflows/*.yml)
+  return `# Mio Workflow YAML 配置 (存放于 .orca/workflows/*.yml)
 # kind 可选值: analyze | implement | verify | accept | commit | cli
 # - AI 节点使用 prompt，可选指定 agent / model
 # - cli / verify 节点可使用 run 执行本地命令（不调用大模型）

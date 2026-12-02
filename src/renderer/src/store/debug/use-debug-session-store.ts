@@ -177,7 +177,7 @@ export const useDebugSessionStore = create<DebugSessionState>((set, get) => ({
     if (!isTauriNativeHost()) {
       set({
         panelOpen: true,
-        lastError: 'DAP 调试引擎需要运行在 Orca 桌面客户端（Tauri Host）中。'
+        lastError: 'DAP 调试引擎需要运行在 Mio 桌面客户端（Tauri Host）中。'
       })
       return
     }

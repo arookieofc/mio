@@ -81,7 +81,7 @@ export function NotificationDisplayTest({ onTroubleshoot }: { onTroubleshoot: ()
         liveFallback
           ? t(
               'settings.notificationDisplayTest.liveFallbackScheduled',
-              '{{reason}} Local test scheduled. Check for the notification. Live alerts are available while Orca is running and connected.',
+              '{{reason}} Local test scheduled. Check for the notification. Live alerts are available while Mio is running and connected.',
               { reason }
             )
           : t(
@@ -96,7 +96,7 @@ export function NotificationDisplayTest({ onTroubleshoot }: { onTroubleshoot: ()
         throw new Error(
           t(
             'settings.notificationDisplayTest.disabled',
-            'Notifications are turned off in Orca. Enable notifications and try again.'
+            'Notifications are turned off in Mio. Enable notifications and try again.'
           )
         )
       }

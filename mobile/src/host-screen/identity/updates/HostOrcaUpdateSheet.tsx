@@ -86,7 +86,7 @@ export function HostOrcaUpdateSheet(props: {
     <BottomDrawer visible={props.visible} onClose={props.onClose}>
       <View>
         <SheetHeader
-          title={t('host.updates.updateOrca', 'Update Orca')}
+          title={t('host.updates.updateOrca', 'Update Mio')}
           subtitle={props.hostName}
           leading={{ label: leading, onPress: props.onClose }}
         />
@@ -94,7 +94,7 @@ export function HostOrcaUpdateSheet(props: {
           <View style={styles.centred}>
             <ActivityIndicator size="small" />
             <Text style={styles.centredText}>
-              {t('host.updates.restarting', 'Restarting Orca on {{host}}…', {
+              {t('host.updates.restarting', 'Restarting Mio on {{host}}…', {
                 host: props.hostName
               })}
             </Text>
@@ -140,7 +140,7 @@ export function HostOrcaUpdateSheet(props: {
             <RestartImpactList impact={impact} />
             <View style={styles.footer}>
               <SheetPrimaryButton
-                label={t('host.updates.restartOrca', 'Restart Orca')}
+                label={t('host.updates.restartOrca', 'Restart Mio')}
                 disabled={!props.online || impact?.state === 'loading'}
                 busy={props.update.busy}
                 onPress={props.onRestart}
@@ -219,7 +219,7 @@ function RestartImpactList(props: { impact: HostOrcaRestartImpact | null }) {
       <Text style={styles.note}>
         {t(
           'host.updates.impactUnknown',
-          'Couldn’t check what’s running there. Agents and terminals Orca runs itself will stop.'
+          'Couldn’t check what’s running there. Agents and terminals Mio runs itself will stop.'
         )}
       </Text>
     )

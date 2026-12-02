@@ -141,12 +141,12 @@ function SignInWaiting({
           {firstSignIn
             ? t(
                 'bots.host.signIn.waitingFirst',
-                'Log in with the Orca account {{host}} should use, in Orca’s browser for {{host}}. Check the page shows {{code}}.',
+                'Log in with the Orca account {{host}} should use, in Mio’s browser for {{host}}. Check the page shows {{code}}.',
                 { host, code }
               )
             : t(
                 'bots.host.signIn.waiting',
-                'Approve in Orca’s browser for {{host}}. Check the page shows {{code}}.',
+                'Approve in Mio’s browser for {{host}}. Check the page shows {{code}}.',
                 { host, code }
               )}
         </span>
@@ -290,7 +290,7 @@ function ServerNotice({
           <p>
             {t(
               'bots.host.notice.updateNeeded',
-              'Update Orca on {{host}} to set up {{name}}’s connectors from here.',
+              'Update Mio on {{host}} to set up {{name}}’s connectors from here.',
               { host, name }
             )}
           </p>
@@ -318,7 +318,7 @@ function ServerNotice({
             <p>
               {t(
                 'bots.host.notice.cantSaveNext',
-                'Unlock or set up a keychain on {{host}} and restart Orca there, then sign it in here.',
+                'Unlock or set up a keychain on {{host}} and restart Mio there, then sign it in here.',
                 { host }
               )}
             </p>
@@ -347,7 +347,7 @@ function ServerNotice({
               ? line(
                   joinSentences(
                     [
-                      t('bots.host.notice.signedOut', '{{host}} is signed out of Orca.', { host }),
+                      t('bots.host.notice.signedOut', '{{host}} is signed out of Mio.', { host }),
                       state.linkedTo?.email === null
                         ? t(
                             'bots.host.notice.linksBelongElsewhere',
@@ -367,7 +367,7 @@ function ServerNotice({
               : line(
                   t(
                     'bots.host.notice.signedOutFirst',
-                    '{{host}} is signed out of Orca, so {{name}} can’t use Slack, Linear or GitHub yet.',
+                    '{{host}} is signed out of Mio, so {{name}} can’t use Slack, Linear or GitHub yet.',
                     { host, name }
                   )
                 )}

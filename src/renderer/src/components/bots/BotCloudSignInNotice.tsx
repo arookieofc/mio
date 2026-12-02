@@ -52,7 +52,7 @@ export function BotCloudSignInNotice({
       <OrcaCloudSignInLine
         link
         className="px-2 py-1.5"
-        text={t('bots.cloudSignIn.botOff', 'Signed out of Orca · Slack, events, sharing off')}
+        text={t('bots.cloudSignIn.botOff', 'Signed out of Mio · Slack, events, sharing off')}
         onSignedIn={resume}
       />
     )

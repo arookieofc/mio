@@ -111,7 +111,7 @@ impl OrcadRuntime {
             }
             if Instant::now() >= deadline {
                 return Err(
-                    "The local runtime is still saving state. Wait and retry restarting Orca."
+                    "The local runtime is still saving state. Wait and retry restarting Mio."
                         .into(),
                 );
             }

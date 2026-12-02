@@ -19,7 +19,7 @@
   Codex, Claude Code, OpenCode veya Pi'yi yan yana çalıştırın - her biri kendi worktree'sinde, hepsi tek yerden takip edilir.
 </p>
 
-<h3 align="center"><a href="https://orca.dev/download"><ins>Orca'yı indirin</ins></a></h3>
+<h3 align="center"><a href="https://github.com/arookieofc/mio/releases"><ins>Mio'yı indirin</ins></a></h3>
 
 <p align="center">
   <img src="../assets/readme-hero.jpg" alt="Paralel worktree'lerde ajan çalıştıran Orca masaüstü uygulaması, köşede Orca mobil yardımcı uygulaması" width="960" />
@@ -117,7 +117,7 @@ Ajanları güçlü bir uzak makinede çalıştırın; dosya düzenleme, git ve t
 
 ### Yapay Zekâ Diff'lerine Not Düşün
 
-Herhangi bir diff satırına yorum bırakın ve ajana geri gönderin - Orca'dan çıkmadan inceleyin, düzenleyin ve commit edin.
+Herhangi bir diff satırına yorum bırakın ve ajana geri gönderin - Mio'dan çıkmadan inceleyin, düzenleyin ve commit edin.
 
 [Dokümanlar →](https://orca.dev/docs/review/annotate-ai-diff)
 
@@ -143,9 +143,9 @@ Her yerde otomatik kaydeden VS Code editörü - dosyaları veya görselleri doğ
 <tr>
 <td width="50%" valign="middle">
 
-### Orca CLI
+### Mio CLI
 
-Orca'yı ajanlar da kullanır - her akışı `orca worktree create`, `snapshot`, `click` ve `fill` ile script'leyin.
+Mio'yı ajanlar da kullanır - her akışı `orca worktree create`, `snapshot`, `click` ve `fill` ile script'leyin.
 
 [Dokümanlar →](https://orca.dev/docs/cli/overview)
 
@@ -163,13 +163,13 @@ Orca'yı ajanlar da kullanır - her akışı `orca worktree create`, `snapshot`,
 - **[Zengin repo önizlemeleri](https://orca.dev/docs/editing/markdown)** - Çalışma alanında Markdown, görsel, PDF ve repo dokümanlarını önizleyin.
 - **[Bilgisayar Kullanımı](https://orca.dev/docs/cli/computer-use)** - Bir akış gerçek etkileşim gerektirdiğinde ajanların masaüstü uygulamalarını ve görünür arayüzü kullanmasına izin verin.
 - **[Bildirimler ve okunmadı durumu](https://orca.dev/docs/notifications)** - Bir ajan bittiğinde ya da ilginizi istediğinde haberiniz olsun; sonra dönmek için konuşmaları okunmadı olarak işaretleyin.
-- **Ve çok daha fazlası** - her gün sürüm çıkarıyoruz, bu liste sürekli geride kalıyor. Asıl özellik listesi [changelog](https://github.com/stablyai/orca/releases).
+- **Ve çok daha fazlası** - her gün sürüm çıkarıyoruz, bu liste sürekli geride kalıyor. Asıl özellik listesi [changelog](https://github.com/arookieofc/mio/releases).
 
 ---
 
 ## Desteklenen Ajanlar
 
-**Herhangi bir CLI ajanıyla** çalışır - terminalde çalışan her şey Orca'da da çalışır.
+**Herhangi bir CLI ajanıyla** çalışır - terminalde çalışan her şey Mio'da da çalışır.
 
 <p>
   <a href="https://docs.anthropic.com/claude/docs/claude-code"><kbd><img src="../assets/claude-logo.svg" alt="Claude Code logosu" width="16" valign="middle" /> Claude Code</kbd></a> &nbsp;
@@ -215,20 +215,9 @@ Orca'yı ajanlar da kullanır - her akışı `orca worktree create`, `snapshot`,
 
 ### Masaüstü - macOS, Windows, Linux
 
-- **[orca.dev üzerinden indirin](https://orca.dev/download)**
-- Ya da derlemeyi doğrudan alın: [macOS Apple Silicon](https://github.com/stablyai/orca/releases/latest/download/orca-macos-arm64.dmg) · [macOS Intel](https://github.com/stablyai/orca/releases/latest/download/orca-macos-x64.dmg) · [Windows (.exe)](https://github.com/stablyai/orca/releases/latest/download/orca-windows-setup.exe) · [Linux AppImage](https://github.com/stablyai/orca/releases/latest/download/orca-linux.AppImage) · [Tüm derlemeler](https://github.com/stablyai/orca/releases/latest)
+- **[Mio masaüstü sürümünü indirin](https://github.com/arookieofc/mio/releases)**
 
-_Ya da bir paket yöneticisiyle:_
-
-```bash
-# macOS (Homebrew)
-brew install --cask stablyai/orca/orca
-
-# Arch Linux (AUR) - kaynaktan derlemek için stably-orca-git
-yay -S stably-orca-bin
-```
-
-### Mobil Yardımcı - iOS, Android
+### Orijinal projeden Orca Mobile — iOS, Android
 
 Ajanlarınızı telefonunuzdan izlemek ve yönlendirmek için masaüstü uygulamanızla eşleştirin.
 

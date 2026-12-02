@@ -247,7 +247,7 @@ function useServerAccountLine(computer: BotSettingsComputer): string | null {
     return account.email ?? null
   }
   return account.state === 'signed-out'
-    ? t('settings.bots.group.signedOut', 'Signed out of Orca')
+    ? t('settings.bots.group.signedOut', 'Signed out of Mio')
     : t('settings.bots.group.signInChanged', 'Orca sign-in changed')
 }
 
@@ -261,7 +261,7 @@ function ServerGroup({ computer }: { computer: BotSettingsComputer }): React.JSX
         title={host}
         detail={t(
           'settings.bots.group.updateNeeded',
-          'Update Orca on {{host}} to manage its bots here',
+          'Update Mio on {{host}} to manage its bots here',
           {
             host
           }

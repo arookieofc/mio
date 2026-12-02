@@ -154,7 +154,7 @@ export class OrcadManagedTunnelManager {
       connection,
       forwards: this.forwards,
       localPort: 0,
-      label: 'Orca on this host',
+      label: 'Mio on this host',
       remotePort,
       rereadRemotePort: checks.rereadRemotePort,
       verify: checks.verify,
@@ -289,7 +289,7 @@ export class OrcadManagedTunnelManager {
       connection,
       forwards: this.forwards,
       localPort: deployment.localPort,
-      label: `Orca on ${environment.name}`,
+      label: `Mio on ${environment.name}`,
       ...checks,
       stillCurrent: async () => {
         const owned = await stillOwned()

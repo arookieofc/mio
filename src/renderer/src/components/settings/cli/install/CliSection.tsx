@@ -177,10 +177,7 @@ export function CliSection({
                   : showDiagnostics
                     ? formatCliUserFacingDetail(status?.detail) ||
                       getInstallDescription(currentPlatform)
-                    : t(
-                        'settings.general.cli.description',
-                        'Orca’s own terminals already have it.'
-                      )}
+                    : t('settings.general.cli.description', 'Mio’s own terminals already have it.')}
               </p>
             </div>
             <div className="flex items-center gap-2">
@@ -298,10 +295,10 @@ export function CliSection({
           <div id={GENERAL_SETTING_ANCHORS.cliSkill}>
             <AgentSkillSetupPanel
               variant="row"
-              title={t('settings.general.cli.skillTitle', 'Orca skill for agents')}
+              title={t('settings.general.cli.skillTitle', 'Mio skill for agents')}
               description={t(
                 'auto.components.settings.CliSection.e8012c03a1',
-                'Enables agents to use Orca workspace, terminal, and progress commands.'
+                'Enables agents to use Mio workspace, terminal, and progress commands.'
               )}
               skillNames={[ORCA_CLI_SKILL_NAME]}
               target={skillRuntime.bundledSkillTarget}

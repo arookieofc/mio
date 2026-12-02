@@ -88,7 +88,7 @@ export function botCreateErrorMessage(
     refusedForOlderHostPurposeLimit(error.code, error.message, purpose)
     ? translate(
         'bots.errors.purposeTooLongForHost',
-        "Orca on {{host}} takes up to 200 characters for what it's for. Shorten it, or update Orca on {{host}}.",
+        "Mio on {{host}} takes up to 200 characters for what it's for. Shorten it, or update Mio on {{host}}.",
         { host }
       )
     : botErrorMessage(error)
@@ -99,7 +99,7 @@ export function botGroupRenameErrorMessage(error: unknown): string {
   return error instanceof RuntimeRpcCallError && error.code === 'method_not_found' && error.target
     ? translate(
         'bots.groups.renameThreadNeedsHostUpdate',
-        'Update Orca on {{host}} to rename threads.',
+        'Update Mio on {{host}} to rename threads.',
         { host: structuredAgentSessionTargetPlace(useAppStore.getState(), error.target, translate) }
       )
     : botErrorMessage(error)

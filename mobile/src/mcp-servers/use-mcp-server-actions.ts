@@ -155,12 +155,12 @@ export function useMcpServerActions(args: {
         message: one
           ? t(
               'mcpServers.agentFileMessage',
-              'Orca will keep your MCP servers in {{agent}}’s settings file ({{file}}). Your own entries stay as they are.',
+              'Mio will keep your MCP servers in {{agent}}’s settings file ({{file}}). Your own entries stay as they are.',
               { agent: names[0], file: AGENT_FILES[asking[0]] }
             )
           : t(
               'mcpServers.agentFilesMessage',
-              'Orca will keep your MCP servers in their settings files. Your own entries stay as they are.'
+              'Mio will keep your MCP servers in their settings files. Your own entries stay as they are.'
             ),
         confirmLabel: t('mcpServers.allow', 'Allow'),
         onConfirm: () =>
@@ -258,10 +258,10 @@ export function useMcpServerActions(args: {
   const move = useCallback(
     (entry: PhoneDiscoveredMcpServer) =>
       setConfirm({
-        title: t('mcpServers.moveTitle', 'Move {{name}} to Orca?', { name: entry.name }),
+        title: t('mcpServers.moveTitle', 'Move {{name}} to Mio?', { name: entry.name }),
         message: t(
           'mcpServers.moveMessage',
-          'Orca removes it from {{agents}} settings and keeps a backup.',
+          'Mio removes it from {{agents}} settings and keeps a backup.',
           {
             agents: new Intl.ListFormat(getUiIntlLocale(), { type: 'conjunction' }).format(
               mcpMoveRemovesFrom(entry).map(mcpAgentName)

@@ -150,7 +150,7 @@ function formatAttachmentPreviewError(message: string, t: Translate): string {
     case 'This host cannot open text attachments yet. Update Orca on that host, then retry.':
       return t(
         'chat.textAttachmentPreview.hostUpdate',
-        'This host cannot open text attachments yet. Update Orca on that host, then retry.'
+        'This host cannot open text attachments yet. Update Mio on that host, then retry.'
       )
     case 'This file is too large to copy. Save it instead.':
       return t(

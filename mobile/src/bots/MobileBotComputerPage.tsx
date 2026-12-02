@@ -56,7 +56,7 @@ export function MobileBotComputerPage(props: {
         : account.state === 'signed-in'
           ? account.email
           : account.state === 'signed-out'
-            ? t('bots.settings.signedOut', 'Signed out of Orca')
+            ? t('bots.settings.signedOut', 'Signed out of Mio')
             : t('bots.settings.signInChanged', 'Orca sign-in changed')
   const icon = (Icon: typeof Laptop) => <Icon size={18} color={colors.textSecondary} />
   return (

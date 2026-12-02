@@ -76,7 +76,7 @@ export function BrowserUserAgentSetting(): React.JSX.Element {
       <span className="text-xs text-muted-foreground">
         {t(
           'settings.browser.userAgent.remoteUnsupported',
-          'Manage browser identity on the remote host with the Orca CLI.'
+          'Manage browser identity on the remote host with the Mio CLI.'
         )}
       </span>
     )

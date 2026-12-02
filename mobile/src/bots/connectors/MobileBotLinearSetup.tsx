@@ -231,7 +231,7 @@ export function MobileBotLinearSetup(props: {
               footer={
                 step.error
                   ? undefined
-                  : t('bots.connect.opensOnHost', 'Opens in Orca’s browser on {{host}}.', {
+                  : t('bots.connect.opensOnHost', 'Opens in Mio’s browser on {{host}}.', {
                       host: hostName
                     })
               }
@@ -309,7 +309,7 @@ export function MobileBotLinearSetup(props: {
             first
             footer={t(
               'bots.linear.setup.install',
-              'Orca is not installed in {{workspace}} yet. A Linear admin installs it once for everyone.',
+              'Mio is not installed in {{workspace}} yet. A Linear admin installs it once for everyone.',
               { workspace: linearWorkspaceLabel(step.workspace.name, step.workspace.urlKey) }
             )}
           >
