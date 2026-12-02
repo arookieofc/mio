@@ -1,43 +1,71 @@
-const HUNK_HEADER_RE = /^@@ -\d+(?:,\d+)? \+(\d+)(?:,(\d+))? @@/
+const HUNK_HEADER_RE = /^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@/
 
-export function getPRReviewCommentLineNumbersFromPatch(patch: string | undefined): number[] {
-  if (!patch) {
-    return []
+type HunkRange = { nextLine: number; lastLine: number }
+
+function parseHunkRange(start: string, count = '1'): HunkRange | undefined {
+  const nextLine = Number(start)
+  const lastLine = nextLine + (Number(count) - 1)
+  if (nextLine > 0 && lastLine >= nextLine && Number.isSafeInteger(lastLine)) {
+    return { nextLine, lastLine }
   }
+  return undefined
+}
 
-  const lineNumbers: number[] = []
-  let nextModifiedLine: number | null = null
+function advanceHunkRange(
+  range: HunkRange | undefined,
+  lineNumbers: number[],
+  isMarked: boolean
+): void {
+  if (!range || range.nextLine > range.lastLine) {
+    return
+  }
+  if (isMarked) {
+    lineNumbers.push(range.nextLine)
+  }
+  range.nextLine++
+}
 
-  for (const line of patch.split('\n')) {
+export function getPRReviewCommentLineNumbersBySideFromPatch(patch: string | undefined): {
+  left: number[]
+  right: number[]
+} {
+  const left: number[] = []
+  const right: number[] = []
+  let oldRange: HunkRange | undefined
+  let newRange: HunkRange | undefined
+
+  for (const line of patch?.split(/\r?\n/) ?? []) {
     const hunk = HUNK_HEADER_RE.exec(line)
     if (hunk) {
-      const start = Number(hunk[1])
-      const count = hunk[2] === undefined ? 1 : Number(hunk[2])
-      nextModifiedLine = Number.isInteger(start) && count > 0 ? start : null
+      const [, oldStart, oldCount, newStart, newCount] = hunk
+      oldRange = parseHunkRange(oldStart, oldCount)
+      newRange = parseHunkRange(newStart, newCount)
       continue
     }
 
-    if (nextModifiedLine === null || line.startsWith('\\')) {
+    const marker = line[0]
+    if (marker === '\\') {
+      continue
+    }
+    const isMarked = marker !== undefined
+    if (isMarked && marker !== ' ' && marker !== '-' && marker !== '+') {
+      oldRange = undefined
+      newRange = undefined
       continue
     }
 
-    // Per-file headers precede the hunk; +++ inside a hunk is added content.
-    if (line.startsWith('+')) {
-      lineNumbers.push(nextModifiedLine)
-      nextModifiedLine++
-      continue
+    // Prefixless blank context advances offsets without adding a review target.
+    if (marker !== '+') {
+      advanceHunkRange(oldRange, left, isMarked)
     }
-
-    if (line.startsWith(' ')) {
-      lineNumbers.push(nextModifiedLine)
-      nextModifiedLine++
-      continue
-    }
-
-    if (!line.startsWith('-')) {
-      nextModifiedLine++
+    if (marker !== '-') {
+      advanceHunkRange(newRange, right, isMarked)
     }
   }
 
-  return lineNumbers
+  return { left, right }
+}
+
+export function getPRReviewCommentLineNumbersFromPatch(patch: string | undefined): number[] {
+  return getPRReviewCommentLineNumbersBySideFromPatch(patch).right
 }

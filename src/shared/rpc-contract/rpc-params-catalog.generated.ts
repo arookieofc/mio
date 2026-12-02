@@ -439,6 +439,11 @@ import { BindableAccounts, ValidateAccountBinding } from './github/github-accoun
 import { UploadGitHubAttachment } from './github/github-attachment-params'
 import { CreateIssue, Issue, IssueComment, UpdateIssue } from './github/github-issue-params'
 import {
+  ListNotifications,
+  MarkAllNotificationsRead,
+  NotificationThread
+} from './github/github-notification-params'
+import {
   GetPipelineConfig,
   ReadPipelineAgentResult,
   RunPipelineCheckGate,
@@ -468,6 +473,7 @@ import {
   PullRequest,
   PullRequestCheckDetails,
   PullRequestChecks,
+  PullRequestCommitFiles,
   PullRequestFileContents,
   PullRequestFileViewed,
   RerunPullRequestChecks,
@@ -482,6 +488,7 @@ import {
   RemovePrReviewers,
   RequestPrReviewers,
   SetPrAutoMerge,
+  SubmitPrReview,
   UpdatePr,
   UpdatePrState,
   UpdatePrTitle
@@ -1696,18 +1703,23 @@ export const RPC_PARAMS_BY_METHOD = {
   'github.addPRReviewCommentReply': PRReviewCommentReply,
   'github.countWorkItems': WorkItemsCount,
   'github.createIssue': CreateIssue,
+  'github.getNotifications': ListNotifications,
   'github.issue': Issue,
   'github.listAssignableUsers': RepoWithGitHubAccountExpectation,
   'github.listBindableAccounts': BindableAccounts,
   'github.listIssues': IssuesList,
   'github.listLabels': RepoWithGitHubAccountExpectation,
   'github.listWorkItems': WorkItemsList,
+  'github.markAllNotificationsRead': MarkAllNotificationsRead,
+  'github.markNotificationDone': NotificationThread,
+  'github.markNotificationRead': NotificationThread,
   'github.markPRDraft': MarkPrDraft,
   'github.markPRReadyForReview': MarkPrReadyForReview,
   'github.mergePR': MergePr,
   'github.prCheckDetails': PullRequestCheckDetails,
   'github.prChecks': PullRequestChecks,
   'github.prComments': PullRequest,
+  'github.prCommitFiles': PullRequestCommitFiles,
   'github.prFileContents': PullRequestFileContents,
   'github.prForBranch': PrForBranch,
   'github.project.addIssueCommentBySlug': SlugIssueComment,
@@ -1736,6 +1748,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'github.setPRAutoMerge': SetPrAutoMerge,
   'github.setPRCommentReaction': PRCommentReaction,
   'github.setPRFileViewed': PullRequestFileViewed,
+  'github.submitPRReview': SubmitPrReview,
   'github.updateIssue': UpdateIssue,
   'github.updatePR': UpdatePr,
   'github.updatePRState': UpdatePrState,

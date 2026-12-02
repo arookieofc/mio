@@ -13,6 +13,9 @@ import {
 } from '@/lib/source-control/review/comments/comment-body-submit-state'
 import { toast } from 'sonner'
 import { installOpenDraftAddReviewNoteGuard } from '../editor/commands/editor-shortcuts'
+import { cn } from '@/lib/class-names'
+
+type SubmitAction = 'single' | 'stage'
 
 export type DiffCommentDraftCardProps = {
   lineNumber: number
@@ -25,6 +28,8 @@ export type DiffCommentDraftCardProps = {
   onBodyChange?: (body: string) => void
   onCancel: () => void
   onSubmit: (body: string) => Promise<boolean>
+  onStage?: (body: string) => Promise<boolean>
+  hasPendingReview?: boolean
   onContentResize?: () => void
 }
 
@@ -44,6 +49,8 @@ export function DiffCommentDraftCard({
   submittingLabel,
   onCancel,
   onSubmit,
+  onStage,
+  hasPendingReview,
   onContentResize,
   initialBody = '',
   onBodyChange
@@ -51,7 +58,8 @@ export function DiffCommentDraftCard({
   const t = useTranslate()
   const [body, setBody] = useState(initialBody)
   const bodyRef = useRef(body)
-  const [submitting, setSubmitting] = useState(false)
+  const [submitting, setSubmitting] = useState<SubmitAction | null>(null)
+  const submittingRef = useRef(false)
   const imagePending = useGitHubImagePending()
   const mountedRef = useMountedRef()
   const textareaRef = useRef<HTMLTextAreaElement | null>(null)
@@ -68,7 +76,7 @@ export function DiffCommentDraftCard({
       enabled: !!imageUploadAddress && !submitting
     }
   )
-  const cardRef = useRef<HTMLDivElement | null>(null)
+  const cardRef = useRef<HTMLFormElement | null>(null)
   const onContentResizeRef = useRef(onContentResize)
 
   useEffect(() => {
@@ -90,6 +98,9 @@ export function DiffCommentDraftCard({
       : t('auto.components.diff.comments.DiffCommentPopover.e05063cfc1', 'Line {{value0}}', {
           value0: lineNumber
         })
+  const primaryLabel = onStage
+    ? t('auto.components.diff.comments.DiffCommentDraftCard.addSingleComment', 'Add single comment')
+    : (submitLabel ?? t('auto.components.diff.comments.DiffCommentPopover.5fa4bfebaa', 'Add note'))
 
   const { attachDrop } = images
   const hasImageUpload = !!imageUploadAddress
@@ -160,8 +171,9 @@ export function DiffCommentDraftCard({
     return () => document.removeEventListener('mousedown', onDocumentMouseDown)
   }, [onCancel])
 
-  const handleSubmit = async (): Promise<void> => {
-    if (submitting || imagePending.pendingRef.current) {
+  const handleSubmit = async (action: SubmitAction): Promise<void> => {
+    const submit = action === 'stage' ? onStage : onSubmit
+    if (!submit || submittingRef.current || imagePending.pendingRef.current) {
       return
     }
     const bodyState = getCommentBodySubmitState(body)
@@ -178,19 +190,21 @@ export function DiffCommentDraftCard({
       return
     }
     // Park focus before disabling the button; the zone restores Monaco focus only while its card owns focus.
+    submittingRef.current = true
     textareaRef.current?.focus()
-    setSubmitting(true)
+    setSubmitting(action)
+    let saved = false
     try {
-      const result = await onSubmit(bodyState.body)
-      if (result === false && mountedRef.current) {
-        setSubmitting(false)
-      }
+      saved = await submit(bodyState.body)
     } catch (err) {
       console.error('Failed to submit diff comment draft:', err)
       // A rejected save never reaches the caller's own failure toast, so report it here.
       toast.error(t('auto.components.editor.diffCommentSaveFailed', 'Failed to save comment'))
+    }
+    if (!saved) {
+      submittingRef.current = false
       if (mountedRef.current) {
-        setSubmitting(false)
+        setSubmitting(null)
       }
     }
   }
@@ -215,18 +229,28 @@ export function DiffCommentDraftCard({
       if (submitting) {
         return
       }
-      void handleSubmit()
+      void handleSubmit('single')
     }
   }
 
   const canSubmit = !imagePending.pending && !submitting && hasBoundedCommentBodyText(body)
 
   return (
-    <div
+    <form
       ref={cardRef}
       className="orca-diff-comment-popover orca-diff-comment-draft-card"
-      role="region"
       aria-labelledby={labelId}
+      onSubmit={(event) => {
+        event.preventDefault()
+        void handleSubmit('single')
+      }}
+      onKeyDown={(event) => {
+        if (event.key === 'Escape' && !event.nativeEvent.isComposing && !submitting) {
+          event.preventDefault()
+          event.stopPropagation()
+          onCancel()
+        }
+      }}
       onMouseDown={(ev) => ev.stopPropagation()}
       onClick={(ev) => ev.stopPropagation()}
     >
@@ -238,6 +262,7 @@ export function DiffCommentDraftCard({
         {/* Textarea */}
         <ImeTextarea
           ref={focusTextareaRef}
+          aria-labelledby={labelId}
           className="orca-diff-comment-popover-textarea"
           placeholder={
             placeholder ??
@@ -257,29 +282,52 @@ export function DiffCommentDraftCard({
         />
 
         {/* Footer */}
-        <div className="orca-diff-comment-popover-footer">
-          <Button type="button" variant="ghost" size="sm" onClick={onCancel} disabled={submitting}>
+        <div className={cn('orca-diff-comment-popover-footer', onStage && 'flex-wrap')}>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            onClick={onCancel}
+            disabled={!!submitting}
+          >
             {t('auto.components.diff.comments.DiffCommentPopover.2b3ce6d394', 'Cancel')}
           </Button>
+          {onStage && (
+            <Button
+              type="button"
+              variant="secondary"
+              size="sm"
+              className="h-auto min-h-8 max-w-full whitespace-normal"
+              onClick={() => void handleSubmit('stage')}
+              disabled={!canSubmit}
+            >
+              {hasPendingReview
+                ? t(
+                    'auto.components.diff.comments.DiffCommentDraftCard.addToPendingReview',
+                    'Add to pending review'
+                  )
+                : t(
+                    'auto.components.diff.comments.DiffCommentDraftCard.startReview',
+                    'Start a review'
+                  )}
+            </Button>
+          )}
           <Button
             type="button"
             size="sm"
-            aria-label={
-              submitLabel ??
-              t('auto.components.diff.comments.DiffCommentPopover.5fa4bfebaa', 'Add note')
-            }
-            onClick={() => void handleSubmit()}
+            className={onStage ? 'h-auto min-h-8 max-w-full whitespace-normal' : undefined}
+            aria-label={primaryLabel}
+            onClick={() => void handleSubmit('single')}
             disabled={!canSubmit}
           >
-            {submitting
+            {submitting === 'single'
               ? (submittingLabel ??
                 t('auto.components.diff.comments.DiffCommentPopover.5e9b3d0c2e', 'Adding...'))
-              : (submitLabel ??
-                t('auto.components.diff.comments.DiffCommentPopover.5fa4bfebaa', 'Add note'))}
-            {!submitting && <CornerDownLeft className="ml-1 size-3 opacity-70" />}
+              : primaryLabel}
+            {submitting !== 'single' && <CornerDownLeft className="ml-1 size-3 opacity-70" />}
           </Button>
         </div>
       </div>
-    </div>
+    </form>
   )
 }

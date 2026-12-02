@@ -1,5 +1,5 @@
 import React from 'react'
-import { ChevronDown, LoaderCircle, RefreshCw, Wrench } from 'lucide-react'
+import { ChevronDown, RefreshCw, Wrench } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import {
@@ -10,7 +10,7 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { cn } from '@/lib/class-names'
 import { PRChecksSummaryLineLoading } from '@/components/github/pr-check-tab-loading'
-import { SpinnerFrame } from '@/components/ui/LoadingSpinner'
+import { LoadingSpinner, SpinnerFrame } from '@/components/ui/LoadingSpinner'
 import { translate } from '@/i18n/i18n'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
 
@@ -51,19 +51,23 @@ export function buildChecksToolbar(
   secondaryActions: React.JSX.Element | null
   actions: React.JSX.Element
 } {
+  const rerunDisabled = !canUseChecksRepoContext || rerunning || listLength === 0
   const refreshAction = (
     <Tooltip>
       <TooltipTrigger asChild>
         <Button
           type="button"
           variant="ghost"
-          size="icon-xs"
-          className="size-7 shrink-0"
+          size="icon-toolbar"
           disabled={!canUseChecksRepoContext || refreshing}
           onClick={onRefresh}
           aria-label={t('auto.components.PullRequestPage.5d0f42766d', 'Refresh checks')}
+          aria-busy={refreshing}
         >
-          <RefreshCw className={cn('size-3.5', refreshing && 'animate-spin')} />
+          <RefreshCw
+            aria-hidden="true"
+            className={cn('size-3.5', refreshing && 'motion-safe:animate-spin')}
+          />
         </Button>
       </TooltipTrigger>
       <TooltipContent side="bottom" sideOffset={6}>
@@ -78,15 +82,15 @@ export function buildChecksToolbar(
           <Button
             type="button"
             variant="outline"
-            size="xs"
-            className="h-7 gap-1 px-2 text-[11px]"
+            size="toolbar"
             disabled={!canFixBrokenChecks || fixingChecks}
+            aria-busy={fixingChecks}
             onClick={onFix}
           >
             {fixingChecks ? (
-              <LoaderCircle className="size-3 animate-spin" />
+              <LoadingSpinner className="size-3" />
             ) : (
-              <Wrench className="size-3" />
+              <Wrench aria-hidden="true" className="size-3" />
             )}
             {variant === 'compact'
               ? t('auto.components.PullRequestPage.c808db1dd1', 'Fix checks')
@@ -108,40 +112,41 @@ export function buildChecksToolbar(
           <Button
             type="button"
             variant="outline"
-            size="xs"
-            className="h-7 gap-1 px-2 text-[11px]"
-            disabled={!canUseChecksRepoContext || rerunning || listLength === 0}
+            size="toolbar"
+            disabled={rerunDisabled}
+            aria-label={t('checks.rerunChecks', 'Rerun checks')}
+            aria-busy={rerunning}
           >
             {rerunning ? (
-              <LoaderCircle className="size-3 animate-spin" />
+              <LoadingSpinner className="size-3" />
             ) : (
-              <RefreshCw className="size-3" />
+              <RefreshCw aria-hidden="true" className="size-3" />
             )}
             {t('auto.components.PullRequestPage.522d9353e1', 'Rerun')}
-            <ChevronDown className="size-3 opacity-60" />
+            <ChevronDown aria-hidden="true" className="size-3 opacity-60" />
           </Button>
         </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" className="w-44">
+        <DropdownMenuContent align="end" className="min-w-44">
           <DropdownMenuItem
-            disabled={failedChecksCount === 0 || rerunning}
+            disabled={rerunDisabled || failedChecksCount === 0}
             onSelect={() => onRerun(true)}
           >
-            <RefreshCw className="size-4" />
+            <RefreshCw aria-hidden="true" className="size-4" />
             {t('checks.rerunUnsuccessful', 'Rerun unsuccessful')}
           </DropdownMenuItem>
-          <DropdownMenuItem disabled={rerunning} onSelect={() => onRerun(false)}>
-            <RefreshCw className="size-4" />
+          <DropdownMenuItem disabled={rerunDisabled} onSelect={() => onRerun(false)}>
+            <RefreshCw aria-hidden="true" className="size-4" />
             {t('auto.components.PullRequestPage.54cddd1858', 'Rerun all checks')}
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
     ) : null
+  const secondaryRerunAction = variant === 'page' ? rerunAction : null
   const secondaryActions =
-    variant === 'compact' && !fixBrokenChecksAction ? null : fixBrokenChecksAction ||
-      rerunAction ? (
+    fixBrokenChecksAction || secondaryRerunAction ? (
       <div className="flex min-w-0 flex-wrap items-center justify-end gap-1.5">
         {fixBrokenChecksAction}
-        {variant === 'page' ? rerunAction : null}
+        {secondaryRerunAction}
       </div>
     ) : null
   const actions = (
@@ -169,7 +174,7 @@ export function ChecksCompactHeader({
   SummaryIcon: React.ComponentType<{ className?: string }>
   summaryColor: string
   summaryLabel: string
-  counts: { pending: number; failing: number }
+  counts: { pending: number; failing: number; needsAction?: number }
   showSummary?: boolean
   /** Cold read: hold the summary line's slot with a bar so the header keeps its loaded height. */
   summaryLoading?: boolean
@@ -179,37 +184,36 @@ export function ChecksCompactHeader({
   secondaryActions: React.JSX.Element | null
 }): React.JSX.Element {
   const t = useTranslate()
+  const summaryPending = counts.pending > 0 && counts.failing === 0 && !counts.needsAction
   return (
     <div className="border-b border-border/50 px-3 py-2">
       <div className="flex min-w-0 items-start gap-2">
         <div className="flex min-w-0 flex-1 items-start gap-2">
-          {counts.pending > 0 && counts.failing === 0 ? (
+          {summaryPending ? (
             <SpinnerFrame className="mt-0.5">
               <SummaryIcon className={cn('block size-3.5', summaryColor)} />
             </SpinnerFrame>
           ) : (
-            <SummaryIcon className={cn('mt-0.5 size-3.5 shrink-0', summaryColor)} />
+            <span aria-hidden="true" className="mt-0.5 shrink-0">
+              <SummaryIcon className={cn('block size-3.5', summaryColor)} />
+            </span>
           )}
           <div className="min-w-0 flex-1">
             <div className="text-[13px] font-medium leading-5 text-foreground">
               {t('auto.components.PullRequestPage.94d95cf1f7', 'Checks')}
             </div>
-            {listLength > 0 || showSummary ? (
-              <div className="truncate text-[11px] leading-4 text-muted-foreground">
-                {summaryLabel}
-              </div>
-            ) : summaryLoading ? (
-              <PRChecksSummaryLineLoading />
-            ) : null}
+            <div role="status" className="wrap-anywhere text-2xs leading-4 text-muted-foreground">
+              {listLength > 0 || showSummary ? (
+                summaryLabel
+              ) : summaryLoading ? (
+                <PRChecksSummaryLineLoading />
+              ) : null}
+            </div>
           </div>
         </div>
         <div className="flex shrink-0 items-center gap-1">
           {refreshAction}
-          {(listLength > 0 || summaryLoading) && (
-            <div className="[&_button]:h-7 [&_button]:px-2 [&_button]:text-[11px]">
-              {rerunAction}
-            </div>
-          )}
+          {(listLength > 0 || summaryLoading) && rerunAction}
         </div>
       </div>
       {secondaryActions ? (

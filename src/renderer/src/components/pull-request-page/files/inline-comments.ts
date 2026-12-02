@@ -2,9 +2,10 @@ import type { DecoratedDiffComment } from '@/components/diff-comments/decorated-
 import { formatRelativeTime } from '@/components/github/work-item-state-presentation'
 import type { PRComment } from '../../../../../shared/github/comments/comment-types'
 import { getPRInlineCommentPlacement } from '../../../../../shared/github/comments/pr-inline-comment-placement'
+import type { PendingPRReviewComment } from '../reviews/pending-review'
 
 export function buildInlineReviewComments(
-  comments: PRComment[],
+  comments: readonly PRComment[],
   repoId: string,
   prNumber: number,
   intlLocale?: string
@@ -25,7 +26,7 @@ export function buildInlineReviewComments(
         lineNumber: placement.line,
         body: comment.body,
         createdAt: Number.isFinite(createdAtMs) ? createdAtMs : Date.now(),
-        side: 'modified',
+        side: comment.diffSide === 'LEFT' ? 'original' : 'modified',
         author: comment.author,
         authorAvatarUrl: comment.authorAvatarUrl,
         createdAtLabel: formatRelativeTime(comment.createdAt, intlLocale),
@@ -35,4 +36,25 @@ export function buildInlineReviewComments(
       }
     ]
   })
+}
+
+export function buildPendingInlineReviewComments(
+  comments: readonly PendingPRReviewComment[],
+  repoId: string,
+  prNumber: number
+): DecoratedDiffComment[] {
+  return comments.map((comment) => ({
+    id: `github-pr-pending-comment:${comment.id}`,
+    worktreeId: `github-pr:${repoId}:${prNumber}`,
+    filePath: comment.path,
+    source: 'diff',
+    startLine: comment.startLine,
+    lineNumber: comment.line,
+    body: comment.body,
+    createdAt: 0,
+    side: comment.side === 'LEFT' ? 'original' : 'modified',
+    status: 'pending',
+    canDelete: false,
+    canEdit: false
+  }))
 }

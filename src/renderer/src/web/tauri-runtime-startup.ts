@@ -16,6 +16,10 @@ import {
 const RUNTIME_PAIRING_RETRY_DELAYS_MS = [500, 1500]
 let nativeRuntimeEnvironmentId: string | undefined
 
+export function getTauriRuntimeEnvironmentId(): string | undefined {
+  return nativeRuntimeEnvironmentId
+}
+
 export function isTauriWorkflowCommandHost(environmentId: string | undefined): boolean {
   return (
     isTauriNativeHost() &&

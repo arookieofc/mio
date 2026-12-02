@@ -5,6 +5,7 @@ import GitHubItemDialog from '@/components/github-item-dialog/open-dialog/github
 import { useTranslate } from '@/i18n/use-translate'
 import ProjectViewWrapper from '@/components/github-project/ProjectViewWrapper'
 import { TaskPageGitHubList } from './github/listing/List'
+import { TaskPageGitHubNotificationInbox } from './github/notifications/Inbox'
 import { TaskPageGitLabTodoList } from './gitlab/TodoList'
 import { TaskPageGitLabItemList } from './gitlab/ItemList'
 import { TaskPageJiraContent } from './jira/Content'
@@ -37,7 +38,11 @@ export function TaskPageContent({
         repoPath={dialogRepoPath}
         repoId={dialogWorkItem.repoId}
         sourceContext={dialogSourceContext}
-        backLabel={t('auto.components.TaskPage.backToPullRequests', 'Pull requests')}
+        backLabel={
+          githubMode === 'notifications'
+            ? t('auto.components.TaskPage.githubNotifications', 'Notifications')
+            : t('auto.components.TaskPage.backToPullRequests', 'Pull requests')
+        }
         onUse={(item) => {
           setDialogWorkItem(null)
           handleUseWorkItem(item)
@@ -52,7 +57,11 @@ export function TaskPageContent({
         repoPath={dialogRepoPath}
         repoId={dialogWorkItem.repoId}
         sourceContext={dialogSourceContext}
-        backLabel={t('auto.components.TaskPage.backToGitHubList', 'GitHub list')}
+        backLabel={
+          githubMode === 'notifications'
+            ? t('auto.components.TaskPage.githubNotifications', 'Notifications')
+            : t('auto.components.TaskPage.backToGitHubList', 'GitHub list')
+        }
         onUse={(item) => {
           setDialogWorkItem(null)
           handleUseWorkItem(item)
@@ -68,6 +77,8 @@ export function TaskPageContent({
         sourceHostId={accountBackedTaskSourceHostId}
       />
     </div>
+  ) : taskSource === 'github' && githubMode === 'notifications' ? (
+    <TaskPageGitHubNotificationInbox model={model} />
   ) : taskSource === 'github' ? (
     // Join the table shell to the filter chrome without a doubled seam.
     <TaskPageGitHubList model={model} />

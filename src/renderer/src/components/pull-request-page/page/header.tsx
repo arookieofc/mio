@@ -1,7 +1,5 @@
 import React from 'react'
 import {
-  ArrowLeft,
-  ArrowRight,
   Check,
   ChevronDown,
   ChevronLeft,
@@ -10,6 +8,9 @@ import {
   FolderKanban,
   Plus
 } from 'lucide-react'
+import { Trans } from 'react-i18next'
+import { CopyTextButton } from '@/components/clipboard/CopyTextButton'
+import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { ButtonGroup } from '@/components/ui/button-group'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
@@ -23,10 +24,18 @@ import { GitHubUserAvatar } from '@/components/github/github-user-avatar'
 import { parseGitHubItemRepository as parseOwnerRepoFromItemUrl } from '../../../../../shared/github/work-items/work-item-target'
 import { formatRelativeTime, getStateLabel } from '@/components/github/work-item-state-presentation'
 import { cn } from '@/lib/class-names'
+import { i18n } from '@/i18n/i18n'
 import { useIntlLocale, useTranslate } from '@/i18n/use-translate'
 import type { GitHubWorkItem } from '../../../../../shared/github/work-items/work-item-types'
-import { getSolidStateTone } from '../presentation/state-badge'
+import { getTaskPageGitHubPRIconTone } from '@/components/task-page/github/listing/task-page-github-work-item-status'
 import { openAppHttpLink } from '@/lib/browser/navigation/app-http-link-open'
+import type { TaskSourceContext } from '../../../../../shared/work-items/task-source-context'
+import type { GitHubRepositoryIdentity as GitHubOwnerRepo } from '../../../../../shared/github/repositories/repository-identity'
+import type { GitHubWorkItemProjectOrigin } from '@/components/github/github-work-item-identity'
+import { PullRequestTitleEditor } from './title-editor'
+
+const branchClassName =
+  'inline-block min-w-0 max-w-full wrap-anywhere rounded-md bg-muted px-1.5 py-0.5 align-middle font-mono text-xs text-foreground'
 
 export function PullRequestPageHeader({
   workItem,
@@ -41,7 +50,14 @@ export function PullRequestPageHeader({
   localState,
   Icon,
   onOpenOrUsePR,
-  onUseWorkItem
+  onUseWorkItem,
+  repoPath,
+  repoId,
+  sourceContext,
+  projectOrigin,
+  prRepo,
+  canEditTitle,
+  onMutated
 }: {
   workItem: GitHubWorkItem
   displayWorkItem: GitHubWorkItem | null
@@ -56,205 +72,226 @@ export function PullRequestPageHeader({
   Icon: React.ComponentType<{ className?: string }>
   onOpenOrUsePR: () => void
   onUseWorkItem: () => void
+  repoPath: string | null
+  repoId: string | null
+  sourceContext?: TaskSourceContext | null
+  projectOrigin?: GitHubWorkItemProjectOrigin
+  prRepo: GitHubOwnerRepo | null
+  canEditTitle: boolean
+  onMutated: () => void
 }): React.JSX.Element {
   const t = useTranslate()
   const intlLocale = useIntlLocale()
   const ownerRepo = parseOwnerRepoFromItemUrl(workItem.url)
-  const headBranch = workItem.branchName
-  const baseBranch = workItem.baseRefName
+  const headBranch = displayWorkItem?.branchName || workItem.branchName
+  const baseBranch = displayWorkItem?.baseRefName || workItem.baseRefName
+  const authorLogin = displayWorkItem?.author ?? workItem.author
   const stateBadgeItem = { ...workItem, state: localState }
-  const stateBadgeTone = getSolidStateTone(stateBadgeItem)
-  const stateBadgeLabel = getStateLabel(stateBadgeItem, t)
+  const copyLinkLabel = t('auto.components.PullRequestPage.347034903a', 'Copy GitHub link')
+  const author = (
+    <span className="font-semibold text-foreground">
+      {authorLogin ?? t('auto.components.PullRequestPage.77d9388fb0', 'unknown')}
+    </span>
+  )
 
   return (
-    <>
-      <div className="flex-none border-b border-border/60 bg-muted/30 px-6 py-2.5">
-        <div className="flex items-center gap-2 text-[13px] text-muted-foreground">
+    <header className="@container/pr-header shrink-0">
+      <div className="border-b border-border/60 bg-muted/30 px-4 py-2 @sm/pr-header:px-6">
+        <div className="flex min-w-0 items-center gap-1.5 text-sm text-muted-foreground">
           <Button
             type="button"
-            variant="ghost"
-            size="sm"
+            variant="ghost-muted"
+            size="toolbar"
             onClick={onClose}
-            className="-ml-2 h-7 gap-1 px-2 text-muted-foreground hover:text-foreground"
+            className="-ml-2 min-w-0 max-w-full shrink"
             aria-label={backLabel}
           >
-            <ChevronLeft className="size-4" />
-            {backLabel}
+            <ChevronLeft aria-hidden />
+            <span className="truncate">{backLabel}</span>
           </Button>
-          <span className="text-muted-foreground/40">·</span>
           {ownerRepo ? (
-            <>
-              <span className="truncate">
-                <span className="text-muted-foreground">{ownerRepo.owner}</span>
-                <span className="mx-1 text-muted-foreground/40">/</span>
+            <span className="flex min-w-0 items-center gap-1.5">
+              <span aria-hidden>·</span>
+              <span className="wrap-anywhere">
+                {ownerRepo.owner}
+                <span className="mx-0.5">/</span>
                 <span className="font-medium text-foreground">{ownerRepo.repo}</span>
               </span>
-              <span className="text-muted-foreground/40">·</span>
-            </>
+            </span>
           ) : null}
-          <span className="font-mono text-muted-foreground">#{workItem.number}</span>
-          <div className="ml-auto flex items-center gap-1">
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Button
-                  ref={setLinkCopyButtonRef}
-                  type="button"
-                  variant="ghost"
-                  size="icon-sm"
-                  onClick={onCopyLink}
-                  aria-label={t('auto.components.PullRequestPage.347034903a', 'Copy GitHub link')}
-                >
-                  {linkCopied ? (
-                    <Check className="size-4 text-emerald-500" />
-                  ) : (
-                    <Copy className="size-4" />
-                  )}
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent side="bottom" sideOffset={6}>
-                {linkCopied
-                  ? t('auto.components.PullRequestPage.3b6886b2ee', 'Copied')
-                  : t('auto.components.PullRequestPage.347034903a', 'Copy GitHub link')}
-              </TooltipContent>
-            </Tooltip>
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Button
-                  variant="ghost"
-                  size="icon-sm"
-                  onClick={(event) => openAppHttpLink(workItem.url, { event })}
-                  aria-label={t('auto.components.PullRequestPage.8ecda455a0', 'Open on GitHub')}
-                >
-                  <ExternalLink className="size-4" />
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent side="bottom" sideOffset={6}>
-                {t('auto.components.PullRequestPage.8ecda455a0', 'Open on GitHub')}
-              </TooltipContent>
-            </Tooltip>
-          </div>
         </div>
       </div>
 
-      <div className="flex-none border-b border-border/60 px-6 py-5">
-        {/* Why: a floor rather than min-w-0 — otherwise the title shrinks away and the actions never wrap. */}
-        <div className="flex flex-wrap items-start gap-4">
-          <h1 className="min-w-40 flex-1 text-[26px] font-medium leading-snug text-foreground">
-            <span className="break-words">{workItem.title}</span>
-            <span className="ml-2 align-baseline text-[20px] font-normal text-muted-foreground/70">
-              #{workItem.number}
+      <div className="border-b border-border/60 px-4 py-4 @sm/pr-header:px-6">
+        <PullRequestTitleEditor
+          itemId={workItem.id}
+          number={workItem.number}
+          title={displayWorkItem?.title ?? workItem.title}
+          canEdit={canEditTitle}
+          repoPath={repoPath}
+          repoId={repoId}
+          sourceContext={sourceContext}
+          projectOrigin={projectOrigin}
+          prRepo={prRepo}
+          onMutated={onMutated}
+        >
+          <Button
+            type="button"
+            variant="outline"
+            size="toolbar"
+            className="h-auto min-h-7 min-w-0 shrink whitespace-normal"
+            onClick={(event) => openAppHttpLink(workItem.url, { event })}
+          >
+            {t('auto.components.PullRequestPage.8ecda455a0', 'Open on GitHub')}
+            <ExternalLink className="size-3.5" aria-hidden />
+          </Button>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button
+                ref={setLinkCopyButtonRef}
+                type="button"
+                variant="ghost-muted"
+                size="icon-toolbar"
+                onClick={onCopyLink}
+                aria-label={copyLinkLabel}
+              >
+                {linkCopied ? (
+                  <Check className="text-status-success" aria-hidden />
+                ) : (
+                  <Copy aria-hidden />
+                )}
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent side="top" sideOffset={4}>
+              {linkCopied
+                ? t('auto.components.PullRequestPage.3b6886b2ee', 'Copied')
+                : copyLinkLabel}
+            </TooltipContent>
+          </Tooltip>
+        </PullRequestTitleEditor>
+
+        <div className="mt-3 flex min-w-0 flex-wrap items-start gap-x-2 gap-y-1 text-sm text-muted-foreground">
+          <Badge variant="outline" className="min-h-6">
+            <Icon className={cn('size-3.5', getTaskPageGitHubPRIconTone(stateBadgeItem))} />
+            {getStateLabel(stateBadgeItem, t)}
+          </Badge>
+          <div className="min-w-0 flex-[1_1_14rem] wrap-anywhere leading-6">
+            {authorLogin ? (
+              <GitHubUserAvatar
+                login={authorLogin}
+                avatarUrl={displayWorkItem?.authorAvatarUrl ?? workItem.authorAvatarUrl}
+                className="me-1.5 inline-flex size-4 align-middle"
+              />
+            ) : null}
+            {workItem.type === 'pr' ? (
+              <Trans
+                i18n={i18n}
+                defaults={
+                  localState === 'merged'
+                    ? t(
+                        'auto.components.PullRequestPage.mergeCompleted',
+                        'Changes by <author/> were merged into <base/> from <head/>'
+                      )
+                    : t(
+                        'auto.components.PullRequestPage.mergeProposed',
+                        '<author/> wants to merge into <base/> from <head/>'
+                      )
+                }
+                components={{
+                  author,
+                  base: baseBranch ? (
+                    <code className={branchClassName}>{baseBranch}</code>
+                  ) : (
+                    <span>{t('auto.components.PullRequestPage.c44b70352b', 'base branch')}</span>
+                  ),
+                  head: headBranch ? (
+                    <span className="inline-flex min-w-0 max-w-full items-center gap-1 align-middle">
+                      <code className={branchClassName}>{headBranch}</code>
+                      <CopyTextButton
+                        text={headBranch}
+                        label={t(
+                          'auto.components.PullRequestPage.copyHeadBranch',
+                          'Copy head branch name'
+                        )}
+                      />
+                    </span>
+                  ) : (
+                    <span>{t('auto.components.PullRequestPage.00b7b82329', 'head branch')}</span>
+                  )
+                }}
+              />
+            ) : (
+              author
+            )}
+          </div>
+        </div>
+
+        <div className="mt-2 flex min-w-0 flex-wrap items-center gap-x-4 gap-y-1.5">
+          <div className="flex min-w-0 flex-[1_1_12rem] flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
+            <span>
+              {t('auto.components.PullRequestPage.updatedRelativeTime', 'updated {{time}}', {
+                time: formatRelativeTime(
+                  displayWorkItem?.updatedAt ?? workItem.updatedAt,
+                  intlLocale
+                )
+              })}
             </span>
-          </h1>
-          <div className="flex min-w-0 items-center gap-2">
-            <DropdownMenu modal={false}>
-              <ButtonGroup className="max-w-full min-w-0 items-center">
-                {/* Why: on its own line a long label is still wider than a narrow page, and nowrap would clip the chevron. */}
-                <Button
-                  type="button"
-                  onClick={onOpenOrUsePR}
-                  className="h-auto min-w-[180px] max-w-full shrink justify-center whitespace-normal"
-                  aria-label={
-                    hasAttachedWorkspace
-                      ? t(
-                          'auto.components.PullRequestPage.a459866967',
-                          'Resume workspace attached to PR'
-                        )
-                      : t('auto.components.PullRequestPage.25690a3855', 'Start workspace from PR')
-                  }
-                >
-                  {hasAttachedWorkspace
-                    ? t('auto.components.PullRequestPage.c9e7094a7b', 'Resume workspace')
-                    : t('auto.components.PullRequestPage.71a3c0f9d2', 'Start workspace')}
-                  <ArrowRight className="size-4" />
-                </Button>
+            {attachedWorkspaceLabel ? (
+              <span className="inline-flex min-w-0 items-center gap-1.5">
+                <FolderKanban className="size-3.5 shrink-0" aria-hidden />
+                <span className="min-w-0 wrap-anywhere">{attachedWorkspaceLabel}</span>
+              </span>
+            ) : null}
+          </div>
+          <DropdownMenu modal={false}>
+            <ButtonGroup className="min-w-0 max-w-full">
+              <Button
+                type="button"
+                variant="outline"
+                size="toolbar"
+                onClick={onOpenOrUsePR}
+                className="h-auto min-h-7 min-w-0 shrink whitespace-normal"
+                aria-label={
+                  hasAttachedWorkspace
+                    ? t(
+                        'auto.components.PullRequestPage.a459866967',
+                        'Resume workspace attached to PR'
+                      )
+                    : t('auto.components.PullRequestPage.25690a3855', 'Start workspace from PR')
+                }
+              >
+                {hasAttachedWorkspace
+                  ? t('auto.components.PullRequestPage.c9e7094a7b', 'Resume workspace')
+                  : t('auto.components.PullRequestPage.71a3c0f9d2', 'Start workspace')}
+              </Button>
+              {hasAttachedWorkspace ? (
                 <DropdownMenuTrigger asChild>
                   <Button
                     type="button"
-                    size="icon"
+                    variant="outline"
+                    size="icon-toolbar"
+                    className="h-auto min-h-7"
                     aria-label={t(
                       'auto.components.PullRequestPage.57c13a5aa4',
                       'More PR workspace actions'
                     )}
                   >
-                    <ChevronDown className="size-4" />
+                    <ChevronDown className="size-3.5" aria-hidden />
                   </Button>
                 </DropdownMenuTrigger>
-              </ButtonGroup>
+              ) : null}
+            </ButtonGroup>
+            {hasAttachedWorkspace ? (
               <DropdownMenuContent align="end">
-                {hasAttachedWorkspace ? (
-                  <DropdownMenuItem onSelect={onUseWorkItem}>
-                    <Plus className="size-4" />
-                    {t('auto.components.PullRequestPage.1a2570e18e', 'Start new workspace')}
-                  </DropdownMenuItem>
-                ) : null}
-                <DropdownMenuItem onSelect={() => openAppHttpLink(workItem.url)}>
-                  <ExternalLink className="size-4" />
-                  {t('auto.components.PullRequestPage.8ecda455a0', 'Open on GitHub')}
+                <DropdownMenuItem onSelect={onUseWorkItem}>
+                  <Plus aria-hidden />
+                  {t('auto.components.PullRequestPage.1a2570e18e', 'Start new workspace')}
                 </DropdownMenuItem>
               </DropdownMenuContent>
-            </DropdownMenu>
-          </div>
-        </div>
-        <div className="mt-4 flex flex-wrap items-center gap-x-2.5 gap-y-2 text-[13px] text-muted-foreground">
-          <span
-            className={cn(
-              'inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[12px] font-medium',
-              stateBadgeTone
-            )}
-          >
-            <Icon className="size-3.5" />
-            {stateBadgeLabel}
-          </span>
-          <span className="flex min-w-0 items-center gap-1.5">
-            {workItem.author ? (
-              <GitHubUserAvatar
-                login={workItem.author}
-                avatarUrl={displayWorkItem?.authorAvatarUrl ?? workItem.authorAvatarUrl}
-                className="size-5"
-              />
             ) : null}
-            <span className="font-semibold text-foreground">
-              {workItem.author ?? t('auto.components.PullRequestPage.77d9388fb0', 'unknown')}
-            </span>
-          </span>
-          <span className="flex flex-wrap items-center gap-1.5">
-            {baseBranch ? (
-              <span className="rounded-md border border-border bg-muted/40 px-1.5 py-0.5 font-mono text-[12px] text-foreground">
-                {baseBranch}
-              </span>
-            ) : (
-              <span className="italic">
-                {t('auto.components.PullRequestPage.c44b70352b', 'base branch')}
-              </span>
-            )}
-            <ArrowLeft className="size-3.5 shrink-0 text-muted-foreground/70" />
-            {headBranch ? (
-              <span className="rounded-md border border-border bg-muted/40 px-1.5 py-0.5 font-mono text-[12px] text-foreground">
-                {headBranch}
-              </span>
-            ) : (
-              <span className="italic">
-                {t('auto.components.PullRequestPage.00b7b82329', 'head branch')}
-              </span>
-            )}
-          </span>
-          <span className="text-muted-foreground/40">·</span>
-          <span className="text-muted-foreground/80">
-            {t('auto.components.PullRequestPage.dd5d9a4f17', 'updated {{value0}}', {
-              value0: formatRelativeTime(workItem.updatedAt, intlLocale)
-            })}
-          </span>
-          {attachedWorkspaceLabel ? (
-            <>
-              <span className="text-muted-foreground/40">·</span>
-              <span className="inline-flex min-w-0 items-center gap-1.5">
-                <FolderKanban className="size-3.5 shrink-0" />
-                <span className="truncate">{attachedWorkspaceLabel}</span>
-              </span>
-            </>
-          ) : null}
+          </DropdownMenu>
         </div>
       </div>
-    </>
+    </header>
   )
 }

@@ -7,6 +7,7 @@ import { getPRCheckDetails } from '../../../github/client/check/get-pr-check-det
 import { getPRChecks } from '../../../github/client/check/get-pr-checks'
 import { getPRComments } from '../../../github/client/fetch/get-pr-comments'
 import { getPRFileContents } from '../../../github/pull-requests/files/pull-request-file-contents'
+import { getPRCommitFiles } from '../../../github/pull-requests/files/pull-request-commit-files'
 import { getRepoRoutingConnectionId } from '../../../../shared/execution-host/execution-host'
 import type { GitHubPRRefreshReason } from '../../../../shared/github/pull-requests/refresh/pull-request-refresh-types'
 
@@ -96,6 +97,25 @@ export class RuntimeGitHubReviewQueryCommands {
       getRepoRoutingConnectionId(repo),
       ...this.deps.getLocalGitArgs(repo)
     )
+  }
+
+  async getRepoPRCommitFiles(
+    repoSelector: string,
+    prRepo: GitHubOwnerRepo & { host: string },
+    prNumber: number,
+    commitOid: string,
+    signal?: AbortSignal
+  ): Promise<Awaited<ReturnType<typeof getPRCommitFiles>>> {
+    const repo = await this.deps.resolveRepo(repoSelector)
+    return getPRCommitFiles({
+      repoPath: repo.path,
+      connectionId: getRepoRoutingConnectionId(repo),
+      localGitOptions: this.deps.getLocalGitArgs(repo)[0],
+      prRepo,
+      prNumber,
+      commitOid,
+      signal
+    })
   }
 
   async getRepoPRFileContents(

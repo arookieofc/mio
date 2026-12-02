@@ -1,11 +1,12 @@
-import type { GitHubImageIntake } from '@/components/github/use-github-image-uploads'
 import {
   diffCommentOwnerKey,
   type DiffCommentOwner
 } from '@/store/slices/diff-comments/diff-comment-owner'
 import { useCallback, useEffect, useMemo, useRef } from 'react'
-import type { editor as monacoEditor } from 'monaco-editor'
 import { createRoot, type Root } from 'react-dom/client'
+import type { editor as monacoEditor } from 'monaco-editor'
+import type { DiffComment } from '../../../../shared/file-review/diff-comment-types'
+import { installOriginalDiffCommentGutter } from './diff-comment-original-gutter'
 import { getCommentBodyLayoutLineCount } from '@/lib/source-control/review/comments/comment-body-line-count'
 import { useTranslate } from '@/i18n/use-translate'
 import { useAppStore } from '@/store'
@@ -25,45 +26,34 @@ import {
   type ZoneEntry
 } from './diff-comment-view-zone-entry'
 import type { DiffCommentLineRange, DiffCommentLineTarget } from './diff-comment-line-range'
-import { useDiffCommentDraftZone, type DiffCommentDraft } from './diff-comment-draft-zone'
+import {
+  useDiffCommentDraftZone,
+  type UseDiffCommentDraftZoneArgs
+} from './diff-comment-draft-zone'
 
-export type { DiffCommentDraft }
+export type { DiffCommentDraft } from './diff-comment-draft-zone'
 
-type DecoratorArgs = {
-  captureCreateComment?: boolean
+type DecoratorArgs = UseDiffCommentDraftZoneArgs & {
   commentOwner?: DiffCommentOwner | null
-  editor: monacoEditor.ICodeEditor | null
-  // Monaco destroys model-scoped view zones on model swap, so rebuild even though the editor object is stable.
-  monacoModelIdentity?: string
   filePath: string
   worktreeId: string
   comments: readonly DecoratedDiffComment[]
   commentableLineNumbers?: readonly number[]
+  originalDiffEditor?: monacoEditor.IDiffEditor
   addButtonLabel?: string
   pendingCommentTarget?: DiffCommentLineTarget | null
   // Markdown editors already bind this chord through their input bindings.
   addNoteShortcutEnabled?: boolean
-  onCreateComment?: (args: {
-    lineNumber: number
-    startLine?: number
-    body: string
-  }) => Promise<boolean>
-  imageUploadAddress?: GitHubImageIntake['address']
-  draftPlaceholder?: string
-  draftSubmitLabel?: string
-  canOpenDraft?: boolean
-  onAddCommentClick?: (args: { lineNumber: number; startLine?: number; top: number }) => void
   onDeleteComment: (commentId: string) => void
   // Present only on surfaces that allow editing (local diffs); PR review notes are remote and can't be edited here.
   onUpdateComment?: (commentId: string, body: string) => Promise<boolean>
-  formatCommentPrompt?: (comment: DecoratedDiffComment) => string
+  formatCommentPrompt?: (comment: DiffComment) => string
   // Pending scroll-to-note id from the sidebar; decorator reveals the line and acks so the same id can be re-requested later.
   pendingScrollCommentId?: string | null
   onPendingScrollConsumed?: () => void
 }
 
 export function useDiffCommentDecorator({
-  captureCreateComment = false,
   commentOwner = null,
   editor,
   monacoModelIdentity,
@@ -71,20 +61,17 @@ export function useDiffCommentDecorator({
   worktreeId,
   comments,
   commentableLineNumbers,
+  originalDiffEditor,
+  getViewZoneLine,
   addButtonLabel,
   pendingCommentTarget = null,
   addNoteShortcutEnabled = false,
-  onCreateComment,
-  imageUploadAddress,
-  draftPlaceholder,
-  draftSubmitLabel,
-  canOpenDraft,
-  onAddCommentClick,
   onDeleteComment,
   onUpdateComment,
   formatCommentPrompt,
   pendingScrollCommentId,
-  onPendingScrollConsumed
+  onPendingScrollConsumed,
+  ...draftOptions
 }: DecoratorArgs): void {
   const t = useTranslate()
   const resolvedAddButtonLabel =
@@ -119,15 +106,10 @@ export function useDiffCommentDecorator({
   onPendingScrollConsumedRef.current = onPendingScrollConsumed
 
   const { onAddCommentClickRef, isDraftOpen } = useDiffCommentDraftZone({
-    imageUploadAddress,
-    captureCreateComment,
+    ...draftOptions,
     editor,
     monacoModelIdentity,
-    onCreateComment,
-    draftPlaceholder,
-    draftSubmitLabel,
-    canOpenDraft,
-    onAddCommentClick
+    getViewZoneLine
   })
 
   const cancelScrollToZoneFrame = useCallback((): void => {
@@ -149,34 +131,52 @@ export function useDiffCommentDecorator({
     [commentableLineKey]
   )
 
+  // In unified view, LEFT cards use the modified pane with a separately mapped view-zone anchor.
+  const displaySide = originalDiffEditor ? 'original' : 'modified'
+  const relevant = useMemo(
+    () =>
+      comments.filter(
+        (c) => c.filePath === filePath && c.worktreeId === worktreeId && c.side === displaySide
+      ),
+    [comments, displaySide, filePath, worktreeId]
+  )
+
   // Overlay labels and line sets require rebuilds independently of the zone lifecycle below.
   useEffect(() => {
-    if (!editor) {
+    const editorDomNode = editor?.getDomNode()
+    if (!editor || !editorDomNode) {
       return
     }
 
-    const editorDomNode = editor.getDomNode()
-    if (!editorDomNode) {
-      return
-    }
-
-    const overlay = installDiffCommentAddButtonOverlay({
-      editor,
-      editorDomNode,
-      addButtonLabel: resolvedAddButtonLabel,
-      commentableLineSet,
-      hoverLineRef,
-      onAddCommentClickRef
-    })
+    const overlay = originalDiffEditor
+      ? installOriginalDiffCommentGutter({
+          diffEditor: originalDiffEditor,
+          addButtonLabel: resolvedAddButtonLabel,
+          commentableLineNumbers: commentableLineSet ? [...commentableLineSet] : undefined,
+          onAddCommentClick: (target, anchorEditor) => {
+            if (editor === anchorEditor) {
+              onAddCommentClickRef.current(target)
+            }
+          }
+        })
+      : installDiffCommentAddButtonOverlay({
+          editor,
+          editorDomNode,
+          addButtonLabel: resolvedAddButtonLabel,
+          commentableLineSet,
+          hoverLineRef,
+          onAddCommentClickRef
+        })
     overlayRef.current = overlay
-    overlay.setPendingRange(pendingCommentRangeRef.current)
+    overlay?.setPendingRange(pendingCommentRangeRef.current)
     return () => {
       overlayRef.current = null
-      overlay.dispose()
+      overlay?.dispose()
     }
   }, [
     resolvedAddButtonLabel,
     commentableLineSet,
+    originalDiffEditor,
     editor,
     monacoModelIdentity,
     onAddCommentClickRef
@@ -192,7 +192,7 @@ export function useDiffCommentDecorator({
     setPendingCommentRange(range)
   }, [pendingLineNumber, pendingStartLine, setPendingCommentRange])
 
-  const hasDraftComposer = onCreateComment !== undefined
+  const hasDraftComposer = draftOptions.onCreateComment !== undefined
   useEffect(() => {
     if (!editor || !addNoteShortcutEnabled) {
       return
@@ -269,7 +269,6 @@ export function useDiffCommentDecorator({
       return
     }
 
-    const relevant = comments.filter((c) => c.filePath === filePath && c.worktreeId === worktreeId)
     const relevantMap = new Map(relevant.map((c) => [c.id, c] as const))
 
     const zones = zonesRef.current
@@ -335,7 +334,17 @@ export function useDiffCommentDecorator({
       }
 
       for (const c of relevant) {
-        if (zones.has(c.id)) {
+        const afterLineNumber = getViewZoneLine ? getViewZoneLine(c.lineNumber) : c.lineNumber
+        const existing = zones.get(c.id)
+        if (
+          existing &&
+          afterLineNumber !== undefined &&
+          existing.delegate.afterLineNumber !== afterLineNumber
+        ) {
+          existing.delegate.afterLineNumber = afterLineNumber
+          accessor.layoutZone(existing.zoneId)
+        }
+        if (existing || afterLineNumber === undefined) {
           continue
         }
         const dom = document.createElement('div')
@@ -352,7 +361,7 @@ export function useDiffCommentDecorator({
         // Let card DOM receive mouse events instead of routing them to Monaco.
         const commentId = c.id
         const delegate: monacoEditor.IViewZone = {
-          afterLineNumber: c.lineNumber,
+          afterLineNumber,
           heightInPx,
           domNode: dom,
           suppressMouseDown: false,
@@ -410,10 +419,11 @@ export function useDiffCommentDecorator({
     clearDeliveredDiffComments,
     commentOwner,
     ownerKey,
-    comments,
+    relevant,
     editor,
     filePath,
     formatCommentPrompt,
+    getViewZoneLine,
     monacoModelIdentity,
     worktreeId
   ])
@@ -429,10 +439,7 @@ export function useDiffCommentDecorator({
       pendingScrollRef.current = null
       return
     }
-    const target = comments.find(
-      (c) =>
-        c.id === pendingScrollCommentId && c.filePath === filePath && c.worktreeId === worktreeId
-    )
+    const target = relevant.some((c) => c.id === pendingScrollCommentId)
     if (!target) {
       // Drop foreign requests so late layout cannot acknowledge another surface’s note.
       cancelScrollToZoneFrame()
@@ -444,13 +451,5 @@ export function useDiffCommentDecorator({
     if (entry?.laidOut) {
       scrollToZoneRef.current?.(pendingScrollCommentId)
     }
-  }, [
-    cancelScrollToZoneFrame,
-    editor,
-    comments,
-    pendingScrollCommentId,
-    filePath,
-    monacoModelIdentity,
-    worktreeId
-  ])
+  }, [cancelScrollToZoneFrame, editor, relevant, pendingScrollCommentId, monacoModelIdentity])
 }

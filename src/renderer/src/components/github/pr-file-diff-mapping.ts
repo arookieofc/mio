@@ -5,6 +5,7 @@ import {
   type LargeDiffRenderLimit
 } from '../../../../shared/source-control/diff/large-diff-render-limit'
 import type { TaskSourceContext } from '../../../../shared/work-items/task-source-context'
+import type { GitHubWorkItemDetails } from '../../../../shared/github/work-items/work-item-types'
 import type {
   GitBranchChangeEntry,
   GitDiffResult
@@ -114,9 +115,14 @@ export type PRFilesCombinedDiffViewerProps = {
   prNumber: number
   prRepo?: GitHubOwnerRepo | null
   prUrl: string
+  reviewScopeKey?: string
+  commits?: GitHubWorkItemDetails['commits']
+  commitCount?: number
   headSha: string | undefined
   baseSha: string | undefined
   pendingViewedPaths: ReadonlySet<string>
   onCommentAdded: (comment: PRComment) => void
   onViewedChange: (path: string, viewed: boolean) => Promise<boolean>
+  /** Enables the toolbar's Submit review action. */
+  onReviewSubmitted?: () => void
 }

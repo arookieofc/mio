@@ -27,6 +27,7 @@ import { GitHubWorkItemTargetContext } from '@/components/github-item-dialog/loa
 import { useGitHubWorkItemDetails } from '@/components/github-item-dialog/load-item-details/use-github-work-item-details'
 import { GHEditSection } from '../edit/section'
 import { PullRequestPageHeader } from './header'
+import { resolvePullRequestRepo } from '@/components/github/github-work-item-identity'
 import { PullRequestPageTabs } from './tabs-shell'
 
 export default function PullRequestPage(props: PullRequestPageProps): React.JSX.Element {
@@ -289,9 +290,16 @@ function PullRequestPageItem({
         Icon={Icon}
         onOpenOrUsePR={handleOpenOrUsePR}
         onUseWorkItem={handleUseWorkItem}
+        repoPath={repoPath}
+        repoId={effectiveRepoId}
+        sourceContext={sourceContext}
+        projectOrigin={projectOrigin}
+        prRepo={resolvePullRequestRepo(workItem, projectOrigin)}
+        canEditTitle={workItem.type === 'pr' && (canUseDetailsRepoContext || !!projectOrigin)}
+        onMutated={invalidateCurrentDetailsCache}
       />
 
-      {(canUseDetailsRepoContext || projectOrigin) && (
+      {workItem.type === 'issue' && (canUseDetailsRepoContext || projectOrigin) && (
         <GHEditSection
           item={displayWorkItem ?? workItem}
           repoPath={repoPath}

@@ -1,5 +1,6 @@
 import type { AppState } from '@/store/types'
 import type { DiffCommentOwner } from '@/store/slices/diff-comments/diff-comment-owner'
+import type { DiffSectionItemProps } from './diff-section-item-props'
 import type { DiffSection } from './diff-section-types'
 import { toast } from 'sonner'
 import { translate } from '@/i18n/i18n'
@@ -21,14 +22,7 @@ export async function submitDiffSectionComment({
   owner: DiffCommentOwner | null
   addDiffComment: AppState['addDiffComment']
   body: string
-  onAddLineComment?: (
-    section: DiffSection,
-    args: {
-      lineNumber: number
-      startLine?: number
-      body: string
-    }
-  ) => Promise<boolean>
+  onAddLineComment?: DiffSectionItemProps['onAddLineComment']
   target: DiffSectionCommentTarget
   section: DiffSection
   worktreeId?: string
@@ -37,7 +31,8 @@ export async function submitDiffSectionComment({
     return onAddLineComment(section, {
       lineNumber: target.lineNumber,
       startLine: target.startLine,
-      body
+      body,
+      side: 'RIGHT'
     })
   }
   if (!worktreeId || !owner) {

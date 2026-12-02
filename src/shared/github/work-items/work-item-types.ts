@@ -16,6 +16,8 @@ import type {
   GitHubRepositoryIdentity
 } from '../repositories/repository-identity'
 
+export type GitHubPullRequestTab = 'conversation' | 'commits' | 'checks' | 'files'
+
 export type GitHubWorkItem = {
   id: string
   type: 'issue' | 'pr'
@@ -62,13 +64,21 @@ export type GitHubWorkItem = {
   repoHostId?: ExecutionHostId
 }
 
+export type GitHubPRCommit = {
+  oid: string
+  headline: string
+  author: string | null
+  authoredAt: string
+  url: string
+}
+
 export type GitHubWorkItemDetails = {
   // Main lacks Orca Repo.id; renderer stamps it when storing details.
   item: Omit<GitHubWorkItem, 'repoId'>
   body: string
   bodyImageUrls?: Record<string, string>
   comments: PRComment[]
-  /** Issue-only provider activity such as assignment, references, project moves, and state changes. */
+  /** Provider activity such as assignment, references, project moves, review lifecycle, and state changes. */
   timelineItems?: GitHubIssueTimelineItem[]
   /** Only set for PRs. Head/base SHAs used by the Files tab to fetch per-file content. */
   headSha?: string
@@ -76,6 +86,10 @@ export type GitHubWorkItemDetails = {
   /** GraphQL node ID required by GitHub's file-viewed mutations. Only set for PRs. */
   pullRequestId?: string
   checks?: PRCheckDetail[]
+  /** Absent on unavailable or legacy PR details. An empty array confirms zero commits. */
+  commits?: GitHubPRCommit[]
+  /** Total PR commits. A value greater than commits.length indicates a partial list. */
+  commitCount?: number
   files?: GitHubPRFile[]
   /** Only set for PRs. True when the file fetch failed (rate limit, auth,
    *  unresolved remote) rather than the PR genuinely having no changed files. */

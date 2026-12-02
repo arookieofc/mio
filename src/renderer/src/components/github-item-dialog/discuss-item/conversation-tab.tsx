@@ -8,6 +8,7 @@ import {
 } from '../../../../../shared/source-control/review-comments/pr-comment-audience'
 import { usePRBotAuthorOverrides } from '@/lib/source-control/review/pr-bot-author-overrides'
 import { groupPRComments } from '../../../../../shared/source-control/review-comments/pr-comment-groups'
+import { getPRConversationEntries } from '../../../../../shared/source-control/review-comments/pr-conversation-entries'
 import {
   getCommentReplyTargetCandidates,
   resolveCommentReplyTarget
@@ -129,6 +130,10 @@ export function ConversationTab({
   const issueConversationEntries = useMemo(
     () => getIssueConversationEntries(comments, resolvedTimelineItems),
     [comments, resolvedTimelineItems]
+  )
+  const prConversationEntries = useMemo(
+    () => getPRConversationEntries(visibleCommentGroups, resolvedTimelineItems),
+    [visibleCommentGroups, resolvedTimelineItems]
   )
   const replyTargetComments = getCommentReplyTargetCandidates(item.type, comments, visibleComments)
   const resolvedReplyingTo = resolveCommentReplyTarget(replyingTo, replyTargetComments)
@@ -337,9 +342,9 @@ export function ConversationTab({
             commentFilter={commentFilter}
             commentCounts={commentCounts}
             visibleComments={visibleComments}
-            visibleCommentGroups={visibleCommentGroups}
             resolvedTimelineItemsLength={resolvedTimelineItems.length}
             issueConversationEntries={issueConversationEntries}
+            prConversationEntries={prConversationEntries}
             commentCardProps={commentCardProps}
             onCommentFilterChange={setCommentFilter}
           />

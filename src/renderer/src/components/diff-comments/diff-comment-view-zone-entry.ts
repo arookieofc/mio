@@ -1,5 +1,11 @@
 import type { editor as monacoEditor } from 'monaco-editor'
-import type { Root } from 'react-dom/client'
+import { createRoot, type Root } from 'react-dom/client'
+import type { DiffCommentLineTarget } from './diff-comment-line-range'
+import { installDiffCommentZoneMouseDownStopper } from './diff-comment-zone-mouse-events'
+import { createHostedDiffDraftSurface } from './hosted-diff-draft-surface'
+
+export type DiffCommentSubmission = DiffCommentLineTarget & { body: string }
+export type SubmitDiffComment = (args: DiffCommentSubmission) => boolean | Promise<boolean>
 
 export type ZoneEntry = {
   zoneId: string
@@ -20,13 +26,9 @@ export type DraftZoneEntry = {
   marginDomNode: HTMLElement
   delegate: monacoEditor.IViewZone
   root: Root
-  draft: { lineNumber: number; startLine?: number }
+  draft: DiffCommentLineTarget
   body: string
-  createComment: (args: {
-    lineNumber: number
-    startLine?: number
-    body: string
-  }) => Promise<boolean>
+  createComment: SubmitDiffComment
   // A save is in flight: the body must not be carried to another card, or the note could post twice.
   submitting: boolean
   disposeMouseDownStopper: () => void
@@ -36,7 +38,70 @@ export type DraftZoneEntry = {
 export const ZONE_CHROME_PX = 68
 export const ZONE_LINE_PX = 20
 export const ZONE_MIN_PX = 88
-export const DRAFT_ZONE_DEFAULT_HEIGHT = 152
+const DRAFT_ZONE_DEFAULT_HEIGHT = 152
+
+export function addDiffCommentDraftZone({
+  editor,
+  accessor,
+  afterLineNumber,
+  draft,
+  body,
+  createComment
+}: {
+  editor: monacoEditor.ICodeEditor
+  accessor: monacoEditor.IViewZoneChangeAccessor
+  afterLineNumber: number
+  draft: DiffCommentLineTarget
+  body: string
+  createComment: SubmitDiffComment
+}): DraftZoneEntry {
+  const domNode = document.createElement('div')
+  domNode.className = 'orca-diff-comment-inline'
+  const hosted = createHostedDiffDraftSurface(editor, domNode)
+  const cardHost = hosted?.surface ?? domNode
+  const marginDomNode = document.createElement('div')
+  marginDomNode.className = 'orca-diff-comment-draft-margin'
+  const disposeDomMouseDownStopper = installDiffCommentZoneMouseDownStopper(domNode)
+  const disposeMarginMouseDownStopper = installDiffCommentZoneMouseDownStopper(marginDomNode)
+  const root = createRoot(cardHost)
+  let didFocus = false
+  const delegate: monacoEditor.IViewZone = {
+    afterLineNumber,
+    heightInPx: DRAFT_ZONE_DEFAULT_HEIGHT,
+    domNode,
+    marginDomNode,
+    suppressMouseDown: false,
+    onDomNodeTop: () => {
+      hosted?.scheduleLayout()
+      if (didFocus) {
+        return
+      }
+      const textarea = cardHost.querySelector<HTMLTextAreaElement>('textarea')
+      if (textarea) {
+        didFocus = true
+        textarea.focus()
+      }
+    }
+  }
+  const zoneId = accessor.addZone(delegate)
+  return {
+    editor,
+    zoneId,
+    domNode: cardHost,
+    marginDomNode,
+    delegate,
+    root,
+    draft,
+    body,
+    createComment,
+    submitting: false,
+    disposeMouseDownStopper: () => {
+      hosted?.dispose()
+      disposeDomMouseDownStopper()
+      disposeMarginMouseDownStopper()
+    }
+  }
+}
 
 export type ResizableZoneEntry = {
   zoneId: string

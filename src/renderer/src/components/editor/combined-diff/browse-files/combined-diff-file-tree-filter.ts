@@ -49,11 +49,13 @@ function getEntrySearchText(entry: CombinedDiffFileTreeEntry): string {
 export function getCombinedDiffFileTreeEntriesMatchingStaticFilters({
   entries,
   query,
-  excludedExtensions
+  excludedExtensions,
+  matchPathsOnly = false
 }: {
   entries: readonly CombinedDiffFileTreeEntry[]
   query: string
   excludedExtensions: ReadonlySet<string>
+  matchPathsOnly?: boolean
 }): readonly CombinedDiffFileTreeEntry[] {
   if (isCombinedDiffFileTreeQueryTooLarge(query)) {
     return []
@@ -66,7 +68,16 @@ export function getCombinedDiffFileTreeEntriesMatchingStaticFilters({
     if (excludedExtensions.size > 0 && excludedExtensions.has(getEntryExtension(entry))) {
       return false
     }
-    return normalizedQuery.length === 0 || getEntrySearchText(entry).includes(normalizedQuery)
+    if (normalizedQuery.length === 0) {
+      return true
+    }
+    if (matchPathsOnly) {
+      return (
+        entry.path.toLowerCase().includes(normalizedQuery) ||
+        entry.oldPath?.toLowerCase().includes(normalizedQuery) === true
+      )
+    }
+    return getEntrySearchText(entry).includes(normalizedQuery)
   })
 }
 

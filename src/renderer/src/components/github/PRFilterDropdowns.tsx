@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react'
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { X } from 'lucide-react'
 import { RailPageFilterButton } from '@/components/rail-page/RailPageToolbar'
 import {
@@ -11,23 +11,28 @@ import {
   useRepoLabelsBySlug,
   useRepoAssigneesBySlug
 } from '@/lib/work-items/github/useGitHubSlugMetadata'
-import type { PickerOption } from '@/components/github/PRFilterPickers'
+import {
+  focusPickerSearch,
+  handlePickerDrillInKeyDown,
+  type PickerOption
+} from '@/components/github/PRFilterPickers'
 import { filterAuthorsValue, filterLabelsValue } from '@/components/github/pr-filter-value-summary'
 import {
+  buildSectionRows,
   filterDraftLabel,
   filterStateLabel,
-  SectionDetail,
   SectionMenu,
+  SectionPicker,
   type PRFilterChange,
   type SectionKey
 } from '@/components/github/PRFilterSections'
 import { PRFilterValueMenu } from '@/components/github/PRFilterValueMenu'
+import { PRFilterDirectMenus } from '@/components/github/PRFilterDirectMenus'
 import type { GitHubAssignableUser } from '../../../../shared/github/pull-requests/pull-request-types'
 import type { GitHubRepositoryIdentity as GitHubOwnerRepo } from '../../../../shared/github/repositories/repository-identity'
 import type { RuntimeClientTarget } from '../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 import type { TaskViewPresetId } from '../../../../shared/ui-chrome/ui-chrome-types'
 import type { ParsedTaskQuery } from '../../../../shared/work-items/task-query'
-import { translate } from '@/i18n/i18n'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
 
 type Props = {
@@ -47,9 +52,7 @@ type Props = {
 
 export type { PRFilterChange } from '@/components/github/PRFilterSections'
 
-function currentUserLabel(t: Translate = translate): string {
-  return t('auto.components.github.PRFilterDropdowns.currentUser', 'Current user')
-}
+type FilterMenu = 'filters' | SectionKey
 
 function userOptions(users: GitHubAssignableUser[]): PickerOption[] {
   return users.map((u) => ({ key: u.login, primary: u.login, secondary: u.name ?? undefined }))
@@ -66,7 +69,7 @@ function ActivePill({
 }): React.JSX.Element {
   const t = useTranslate()
   return (
-    <span className="inline-flex h-6 items-center gap-1 rounded-full border border-border/60 bg-muted/50 pl-2 pr-1 text-[11px] text-foreground">
+    <span className="inline-flex h-6 items-center gap-1 rounded-full border border-border/60 bg-muted/50 pl-2 pr-1 text-2xs text-foreground">
       <span className="text-muted-foreground">{label}:</span>
       <span className="max-w-[160px] truncate font-medium">{value}</span>
       <button
@@ -85,31 +88,6 @@ function ActivePill({
   )
 }
 
-const DRILL_IN_FOCUSABLE_SELECTOR =
-  'button:not(:disabled), input:not(:disabled), [tabindex]:not([tabindex="-1"])'
-
-function cycleDrillInFocus(container: HTMLElement | null, reverse: boolean): void {
-  if (!container) {
-    return
-  }
-  const focusables = Array.from(
-    container.querySelectorAll<HTMLElement>(DRILL_IN_FOCUSABLE_SELECTOR)
-  ).filter((el) => el.offsetParent !== null)
-  if (focusables.length === 0) {
-    return
-  }
-  const activeIndex = focusables.findIndex(
-    (el) => el === document.activeElement || el.contains(document.activeElement)
-  )
-  const nextIndex =
-    activeIndex === -1
-      ? reverse
-        ? focusables.length - 1
-        : 0
-      : (activeIndex + (reverse ? -1 : 1) + focusables.length) % focusables.length
-  focusables[nextIndex]?.focus()
-}
-
 export default function PRFilterDropdowns({
   parsed,
   defaultFilters,
@@ -122,55 +100,62 @@ export default function PRFilterDropdowns({
   onChange,
   onSetDefaultPreset
 }: Props): React.JSX.Element {
-  const [openSection, setOpenSection] = useState<SectionKey | null>(null)
-  const [popoverOpen, setPopoverOpen] = useState(false)
+  const t = useTranslate()
+  const [openMenu, setOpenMenu] = useState<FilterMenu | null>(null)
+  const [drillIn, setDrillIn] = useState<{ section: SectionKey; open: boolean } | null>(null)
+  const popoverOpen = openMenu === 'filters'
+  const openSection = popoverOpen && drillIn?.open ? drillIn.section : null
+  const focusSection = drillIn?.open === false ? drillIn.section : null
+  const filtersTriggerRef = useRef<HTMLButtonElement>(null)
   const drillInRef = useRef<HTMLDivElement>(null)
   // Each author pick reloads the list, so keep the authors visible at open as candidates.
   const [authorLoginsAtOpen, setAuthorLoginsAtOpen] = useState<string[]>([])
 
   useEffect(() => {
-    if (kind !== 'prs' || !popoverOpen || openSection === null) {
+    if (openSection === null) {
       return
     }
     const frame = requestAnimationFrame(() => {
-      drillInRef.current
-        ?.querySelector<HTMLInputElement>('[cmdk-input]:not(:disabled)')
-        ?.focus({ preventScroll: true })
+      focusPickerSearch(drillInRef.current)
     })
     return () => cancelAnimationFrame(frame)
-  }, [kind, popoverOpen, openSection])
+  }, [openSection])
+
   const owner = primarySlug?.owner ?? null
   const repo = primarySlug?.repo ?? null
-  const hasPrimarySlug = popoverOpen && owner !== null && repo !== null
+  const loadLabels = popoverOpen || openMenu === 'label'
+  const loadUsers = popoverOpen || openMenu === 'assignee' || openMenu === 'reviewer'
+  const hasLabelMetadata = loadLabels && primarySlug !== null
+  const hasUserMetadata = loadUsers && primarySlug !== null
   const labelsState = useRepoLabelsBySlug(
-    popoverOpen ? owner : null,
-    popoverOpen ? repo : null,
+    loadLabels ? owner : null,
+    loadLabels ? repo : null,
     ownerTarget,
     primarySlug?.host
   )
   const assigneesState = useRepoAssigneesBySlug(
-    popoverOpen ? owner : null,
-    popoverOpen ? repo : null,
+    loadUsers ? owner : null,
+    loadUsers ? repo : null,
     undefined,
     ownerTarget,
     primarySlug?.host
   )
 
+  const meLabel = t('auto.components.github.PRFilterDropdowns.currentUser', 'Current user')
   // Offer @me because GitHub resolves it server-side to the authenticated user.
-  const userOpts = useMemo<PickerOption[]>(() => {
-    const meOption: PickerOption = {
-      key: '@me',
-      primary: '@me',
-      secondary: currentUserLabel()
-    }
-    return [meOption, ...userOptions(hasPrimarySlug ? assigneesState.data : [])]
-  }, [assigneesState.data, hasPrimarySlug])
+  const userOpts = useMemo<PickerOption[]>(
+    () => [
+      { key: '@me', primary: '@me', secondary: meLabel },
+      ...userOptions(hasUserMetadata ? assigneesState.data : [])
+    ],
+    [assigneesState.data, hasUserMetadata, meLabel]
+  )
   const authorOpts = useMemo<PickerOption[]>(() => {
     const options = new Map<string, PickerOption>()
     options.set('@me', {
       key: '@me',
       primary: '@me',
-      secondary: currentUserLabel()
+      secondary: meLabel
     })
     // Use visible authors because assignable-user metadata excludes outside contributors.
     for (const login of [...authorLoginsAtOpen, ...authorLogins]) {
@@ -182,39 +167,40 @@ export default function PRFilterDropdowns({
       options.set(lower, { ...(options.get(lower) ?? { primary: author }), key: author })
     }
     return [...options.values()]
-  }, [authorLoginsAtOpen, authorLogins, parsed.authors])
+  }, [authorLoginsAtOpen, authorLogins, meLabel, parsed.authors])
   const labelOpts = useMemo<PickerOption[]>(
-    () => (hasPrimarySlug ? labelsState.data.map((name) => ({ key: name, primary: name })) : []),
-    [hasPrimarySlug, labelsState.data]
+    () =>
+      Array.from(
+        new Set([...(hasLabelMetadata ? labelsState.data : []), ...parsed.labels]),
+        (name) => ({ key: name, primary: name })
+      ),
+    [hasLabelMetadata, labelsState.data, parsed.labels]
   )
 
-  const reviewerActive = parsed.reviewRequested ?? parsed.reviewedBy ?? null
-  const reviewerKind: 'requested' | 'reviewed-by' = parsed.reviewedBy ? 'reviewed-by' : 'requested'
-  const [reviewerModeOverride, setReviewerModeOverride] = useState<
-    'requested' | 'reviewed-by' | null
-  >(null)
-  const reviewerMode = reviewerModeOverride ?? reviewerKind
-
-  const handleSelect = (change: PRFilterChange): void => {
-    onChange(change)
-    setOpenSection(null)
+  const reviewer = getReviewer(parsed)
+  const reviewerActive = reviewer?.login ?? null
+  const reviewerKind = reviewer?.kind ?? 'requested'
+  const handleBack = (): void => {
+    setDrillIn((current) => current && { ...current, open: false })
   }
 
-  const handleOpenChange = (next: boolean): void => {
-    setPopoverOpen(next)
-    if (next) {
-      setAuthorLoginsAtOpen(authorLogins)
-    } else {
-      setOpenSection(null)
-    }
-  }
+  const handleOpenChange = useCallback(
+    (menu: FilterMenu, next: boolean): void => {
+      if (next) {
+        if (menu === 'filters' || menu === 'author') {
+          setAuthorLoginsAtOpen(authorLogins)
+        }
+        setDrillIn(null)
+        setOpenMenu(menu)
+      } else {
+        setOpenMenu((current) => (current === menu ? null : current))
+      }
+    },
+    [authorLogins]
+  )
 
-  const handlePickSection = (s: SectionKey): void => {
-    // Reset reviewer mode to the parsed query on each menu visit.
-    if (s === 'reviewer') {
-      setReviewerModeOverride(null)
-    }
-    setOpenSection(s)
+  const handlePickSection = (section: SectionKey): void => {
+    setDrillIn({ section, open: true })
   }
 
   const clearAll =
@@ -228,80 +214,77 @@ export default function PRFilterDropdowns({
             state: defaultFilters.state ?? 'all',
             draft: defaultFilters.draft
           })
-          setReviewerModeOverride(null)
-          setPopoverOpen(false)
+          handleOpenChange('filters', false)
         }
       : null
 
+  const pickerProps = {
+    parsed,
+    authorOpts,
+    userOpts,
+    labelOpts,
+    labelsLoading: hasLabelMetadata && labelsState.loading,
+    labelsError: hasLabelMetadata ? labelsState.error : null,
+    usersLoading: hasUserMetadata && assigneesState.loading,
+    usersError: hasUserMetadata ? assigneesState.error : null
+  }
   const sectionDetail =
     openSection !== null ? (
-      <SectionDetail
-        section={openSection}
-        parsed={parsed}
-        authorOpts={authorOpts}
-        userOpts={userOpts}
-        labelOpts={labelOpts}
-        labelsLoading={hasPrimarySlug && labelsState.loading}
-        labelsError={hasPrimarySlug ? labelsState.error : null}
-        usersLoading={hasPrimarySlug && assigneesState.loading}
-        usersError={hasPrimarySlug ? assigneesState.error : null}
-        reviewerMode={reviewerMode}
-        setReviewerMode={setReviewerModeOverride}
-        onBack={() => setOpenSection(null)}
-        onSelect={handleSelect}
-      />
+      <div ref={drillInRef} onKeyDown={kind === 'prs' ? handlePickerDrillInKeyDown : undefined}>
+        <SectionPicker
+          {...pickerProps}
+          section={openSection}
+          onBack={handleBack}
+          onSelect={(change) => {
+            onChange(change)
+            handleBack()
+          }}
+        />
+      </div>
     ) : null
 
   if (kind === 'prs') {
     return (
-      <DropdownMenu open={popoverOpen} onOpenChange={handleOpenChange}>
-        <DropdownMenuTrigger asChild>
-          <RailPageFilterButton activeCount={activeCount} />
-        </DropdownMenuTrigger>
-        <DropdownMenuContent
-          align="end"
-          density="comfortable"
-          variant={openSection ? 'picker' : 'default'}
-          className="w-[300px] max-w-(--radix-dropdown-menu-content-available-width)"
-        >
-          {openSection === null ? (
-            <PRFilterValueMenu
-              parsed={parsed}
-              reviewerActive={reviewerActive}
-              reviewerKind={reviewerKind}
-              onChange={onChange}
-              onPick={handlePickSection}
-              onClearAll={clearAll}
-              onSetDefaultPreset={onSetDefaultPreset}
-            />
-          ) : (
-            <div
-              ref={drillInRef}
-              onKeyDown={(event) => {
-                if (event.key === 'Escape') {
-                  return
-                }
-                if (event.key === 'Tab') {
-                  // Radix DropdownMenu calls preventDefault() on Tab; manage drill-in focus order directly.
-                  event.preventDefault()
-                  event.stopPropagation()
-                  cycleDrillInFocus(drillInRef.current, event.shiftKey)
-                  return
-                }
-                // Keep Command search typing and arrow navigation out of Radix menu typeahead.
-                event.stopPropagation()
-              }}
-            >
-              {sectionDetail}
-            </div>
-          )}
-        </DropdownMenuContent>
-      </DropdownMenu>
+      <>
+        <PRFilterDirectMenus
+          rows={buildSectionRows(parsed, kind, reviewerActive, reviewerKind, t)}
+          openSection={openMenu === 'filters' ? null : openMenu}
+          hasRepository={primarySlug !== null}
+          filtersTriggerRef={filtersTriggerRef}
+          pickerProps={pickerProps}
+          onOpenChange={handleOpenChange}
+          onChange={onChange}
+        />
+        <DropdownMenu open={popoverOpen} onOpenChange={(next) => handleOpenChange('filters', next)}>
+          <DropdownMenuTrigger asChild>
+            <RailPageFilterButton ref={filtersTriggerRef} activeCount={activeCount} />
+          </DropdownMenuTrigger>
+          <DropdownMenuContent
+            align="end"
+            density="comfortable"
+            variant={openSection ? 'picker' : 'default'}
+            className="w-[300px] max-w-(--radix-dropdown-menu-content-available-width)"
+          >
+            {sectionDetail ?? (
+              <PRFilterValueMenu
+                parsed={parsed}
+                reviewerActive={reviewerActive}
+                reviewerKind={reviewerKind}
+                focusSection={focusSection}
+                onChange={onChange}
+                onPick={handlePickSection}
+                onClearAll={clearAll}
+                onSetDefaultPreset={onSetDefaultPreset}
+              />
+            )}
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </>
     )
   }
 
   return (
-    <Popover open={popoverOpen} onOpenChange={handleOpenChange}>
+    <Popover open={popoverOpen} onOpenChange={(next) => handleOpenChange('filters', next)}>
       <PopoverTrigger asChild>
         <RailPageFilterButton activeCount={activeCount} />
       </PopoverTrigger>
@@ -314,6 +297,7 @@ export default function PRFilterDropdowns({
               kind={kind}
               reviewerActive={reviewerActive}
               reviewerKind={reviewerKind}
+              focusSection={focusSection}
               onPick={handlePickSection}
               onClearAll={clearAll}
             />

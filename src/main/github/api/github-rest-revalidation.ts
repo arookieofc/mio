@@ -17,7 +17,7 @@ const representations = new BoundedMap<string, Representation>({
 })
 const latestReads = new Map<string, object>()
 
-function parseResponse(stdout: string): { status: number; etag?: string; body: string } | null {
+export function parseGitHubRestResponse(stdout: string) {
   const separator = /\r?\n\r?\n/.exec(stdout)
   const status = /^HTTP\/\d+(?:\.\d+)? (\d{3})(?:[^\r\n]*)\r?\n/.exec(stdout)
   if (!separator || !status) {
@@ -27,6 +27,7 @@ function parseResponse(stdout: string): { status: number; etag?: string; body: s
   const etag = /^etag:[ \t]*([^\r\n]+)/im.exec(headers)?.[1].trim()
   return {
     status: Number(status[1]),
+    hasNextPage: /^link:[ \t]*[^\r\n]*;\s*rel="next"/im.test(headers),
     etag,
     body: stdout.slice(separator.index + separator[0].length)
   }
@@ -57,12 +58,12 @@ export async function revalidateGitHubRestJson(
       stdout = (await ghExecFileAsync(args, execution)).stdout
     } catch (error) {
       const failed = extractExecError(error).stdout
-      if (!failed || parseResponse(failed)?.status !== 304) {
+      if (!failed || parseGitHubRestResponse(failed)?.status !== 304) {
         throw error
       }
       stdout = failed
     }
-    const response = parseResponse(stdout)
+    const response = parseGitHubRestResponse(stdout)
     if (!response) {
       throw new Error('GitHub REST response is missing HTTP headers')
     }

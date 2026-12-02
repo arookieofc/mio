@@ -14,6 +14,7 @@ import { translate } from '@/i18n/i18n'
 import { useTranslate } from '@/i18n/use-translate'
 import type { MentionOption } from '../page-types'
 import { MentionTextarea } from '../mentions/textarea'
+import { CommentMarkdownTabs } from './composer'
 
 export function CommentReplyForm({
   className,
@@ -33,9 +34,13 @@ export function CommentReplyForm({
   const t = useTranslate()
   const images = useGitHubImagePending()
   const [body, setBody] = useState('')
+  const [activeTab, setActiveTab] = useState('write')
   const [submitting, setSubmitting] = useState(false)
   const textareaRef = useRef<HTMLTextAreaElement>(null)
   const mountedRef = useMountedRef()
+  const attachmentTarget = imageUploadAddress?.target
+  const githubRepo =
+    attachmentTarget?.kind === 'repo' ? attachmentTarget.ownerRepo : attachmentTarget
 
   useEffect(() => {
     textareaRef.current?.focus()
@@ -63,6 +68,7 @@ export function CommentReplyForm({
       }
       if (ok) {
         setBody('')
+        setActiveTab('write')
       }
     } catch (error) {
       if (mountedRef.current) {
@@ -82,31 +88,38 @@ export function CommentReplyForm({
 
   return (
     <div className={cn('rounded-md border border-border/50 bg-background/60 p-2', className)}>
-      <MentionTextarea
-        imageUpload={{
-          address: imageUploadAddress,
-          onPending: images.onPending,
-          enabled: !submitting
-        }}
-        textareaRef={textareaRef}
-        value={body}
-        onValueChange={setBody}
-        onKeyDown={(e) => {
-          if (e.key === 'Escape') {
-            e.preventDefault()
-            onCancel()
-            return
-          }
-          if (isScreenSubmitShortcut(e)) {
-            e.preventDefault()
-            void submit()
-          }
-        }}
-        placeholder={placeholder}
-        rows={3}
-        mentionOptions={mentionOptions}
-        className="scrollbar-sleek min-h-20 w-full resize-y rounded-md border border-input bg-transparent px-3 py-2 text-[13px] placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
-      />
+      <CommentMarkdownTabs
+        body={body}
+        githubRepo={githubRepo}
+        activeTab={activeTab}
+        onTabChange={setActiveTab}
+      >
+        <MentionTextarea
+          imageUpload={{
+            address: imageUploadAddress,
+            onPending: images.onPending,
+            enabled: !submitting
+          }}
+          textareaRef={textareaRef}
+          value={body}
+          onValueChange={setBody}
+          onKeyDown={(e) => {
+            if (e.key === 'Escape') {
+              e.preventDefault()
+              onCancel()
+              return
+            }
+            if (isScreenSubmitShortcut(e)) {
+              e.preventDefault()
+              void submit()
+            }
+          }}
+          placeholder={placeholder}
+          rows={3}
+          mentionOptions={mentionOptions}
+          className="scrollbar-sleek min-h-20 w-full resize-y rounded-md border border-input bg-transparent px-3 py-2 text-[13px] placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+        />
+      </CommentMarkdownTabs>
       <div className="mt-2 flex justify-end gap-2">
         <Button variant="ghost" size="sm" onClick={onCancel}>
           {t('auto.components.PullRequestPage.6591b1fa82', 'Cancel')}

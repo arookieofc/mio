@@ -18,6 +18,7 @@ type Props = {
   body: string
   sentAt?: number
   author?: string
+  status?: 'pending'
   createdAtLabel?: string
   url?: string
   onDelete?: () => void
@@ -43,6 +44,7 @@ export function DiffCommentCard({
   body,
   sentAt,
   author,
+  status,
   createdAtLabel,
   url,
   onDelete,
@@ -141,7 +143,9 @@ export function DiffCommentCard({
   const lineLabel =
     label === undefined ? getDiffCommentLineMetaLabel({ lineNumber, startLine }, t) : label
   const metaText = [
-    author || t('auto.components.diff.comments.DiffCommentCard.noteAuthorFallback', 'Note'),
+    status === 'pending'
+      ? t('auto.components.PullRequestPage.reviewerStatusPending', 'Pending')
+      : author || t('auto.components.diff.comments.DiffCommentCard.noteAuthorFallback', 'Note'),
     lineLabel,
     createdAtLabel ||
       (sentAt ? t('auto.components.diff.comments.DiffCommentCard.sentMeta', 'sent') : null)

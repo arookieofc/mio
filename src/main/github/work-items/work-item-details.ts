@@ -7,8 +7,7 @@ import { normalizePRCheckHeadSha } from '../../../shared/github/checks/pr-check-
 
 import type { GitHubWorkItemDetails } from '../../../shared/github/work-items/work-item-types'
 import type { IssueSourcePreference } from '../../../shared/repository/repo-types'
-import { getPRChecksObservation } from '../client/check/get-pr-checks'
-import type { PRChecksObservation } from '../client/check/pr-checks-last-outcome'
+import { getPRChecksForDetails } from './work-item-pr-checks'
 import { ownerRepoFromPullRequestUrl } from '../client/github-exec-scope'
 import { getPRComments } from '../client/fetch/get-pr-comments'
 import {
@@ -24,6 +23,7 @@ import {
   getIssueBodyAndComments,
   getIssueDetailsViaGraphQL
 } from '../issues/issue-work-item-details'
+import { getPRTimelineItems } from '../pull-requests/pull-request-timeline'
 import {
   getPRFiles,
   getPRMetadata,
@@ -47,34 +47,6 @@ async function withWorkItemDetailsPermit<T>(operation: () => Promise<T>): Promis
     return await operation()
   } finally {
     release()
-  }
-}
-
-async function getPRChecksForDetails(
-  repoPath: string,
-  prNumber: number,
-  headSha: string | undefined,
-  repository: GitHubApiRepository | null,
-  canonical: boolean,
-  connectionId?: string | null,
-  localGitOptions: LocalGitExecOptions = {}
-): Promise<PRChecksObservation> {
-  if (!repository) {
-    return { checks: [] }
-  }
-  try {
-    return await getPRChecksObservation(
-      repoPath,
-      prNumber,
-      headSha,
-      repository,
-      { noCache: true, userRefresh: canonical },
-      connectionId,
-      ...localGitOptionArgs(localGitOptions)
-    )
-  } catch (error) {
-    console.warn('getWorkItemDetails PR checks failed:', error)
-    return { checks: [] }
   }
 }
 
@@ -223,7 +195,7 @@ export async function getWorkItemDetails(
       const detailContext = withWorkItemDetailsPermit(() =>
         getPRDetailContext(repoPath, item.number, resolvedRepository, connectionId, localGitOptions)
       )
-      const [{ viewedStates, participants }, metadata, files, comments] = await Promise.all([
+      const [context, metadata, files, comments, prTimelineItems] = await Promise.all([
         detailContext,
         detailContext.then(
           ({ metadata }) =>
@@ -252,9 +224,18 @@ export async function getWorkItemDetails(
               connectionId,
               ...localGitOptionArgs(localGitOptions)
             )
-          : Promise.resolve([])
+          : Promise.resolve([]),
+        getPRTimelineItems(
+          repoPath,
+          item.number,
+          resolvedRepository,
+          connectionId,
+          localGitOptions,
+          canonical
+        )
       ])
 
+      const { viewedStates, participants, commits, commitCount } = context
       const headSha = metadata.headSha ?? item.headSha
       const [mentionParticipants, { checks, summary }] = await Promise.all([
         withWorkItemDetailsPermit(() =>
@@ -301,9 +282,11 @@ export async function getWorkItemDetails(
         baseSha: metadata.baseSha,
         pullRequestId: viewedStates?.pullRequestId,
         checks,
+        ...(commits !== undefined ? { commits, commitCount } : {}),
         files: files === null ? undefined : mergePRFileViewedStates(files, viewedStates),
         filesUnavailable: files === null,
-        participants: mentionParticipants
+        participants: mentionParticipants,
+        timelineItems: prTimelineItems
       }
     },
     expectedGhAccount

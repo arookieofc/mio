@@ -148,6 +148,8 @@
       "TaskPage": {
         "changedFileCount_one": "{{count}} file",
         "changedFileCount_other": "{{count}} files",
+        "githubRowComments_one": "{{count}} comment",
+        "githubRowComments_other": "{{count}} comments",
         "labelCount_one": "{{count}} label",
         "labelCount_other": "{{count}} labels",
         "memberCount_one": "{{count}} member",
@@ -397,12 +399,6 @@
           "authorCount_other": "{{count}} authors",
           "labelCount_one": "{{count}} label",
           "labelCount_other": "{{count}} labels"
-        },
-        "project": {
-          "ProjectPicker": {
-            "b787682111": "Browse all",
-            "ba0ab9a117": "Browse all (loading…)"
-          }
         }
       },
       "hostPicker": {
@@ -3579,7 +3575,6 @@
   },
   "menu": {
     "appearance": "Appearance",
-    "edit": "Edit",
     "exit": "Exit",
     "exploreOrca": "Explore Orca",
     "file": "File",
@@ -3660,6 +3655,10 @@
     "error": {
       "tooLargeCount_one": "This view has {{count}} item — too large to render in Orca. Narrow the view's filter on GitHub.",
       "tooLargeCount_other": "This view has {{count}} items — too large to render in Orca. Narrow the view's filter on GitHub."
+    },
+    "toolbar": {
+      "visibleItems_one": "{{count}} item",
+      "visibleItems_other": "{{count}} items"
     }
   },
   "resourceManager": {

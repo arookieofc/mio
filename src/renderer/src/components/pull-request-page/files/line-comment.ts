@@ -3,7 +3,10 @@ import { addPRReviewCommentForRepo } from '@/components/github/github-work-item-
 import { translate } from '@/i18n/i18n'
 import type { DiffSection } from '@/components/editor/diff/sections/diff-section-types'
 import type { GitHubRepositoryIdentity as GitHubOwnerRepo } from '../../../../../shared/github/repositories/repository-identity'
-import type { PRComment } from '../../../../../shared/github/comments/comment-types'
+import type {
+  GitHubPRReviewCommentInput,
+  PRComment
+} from '../../../../../shared/github/comments/comment-types'
 import type { TaskSourceContext } from '../../../../../shared/work-items/task-source-context'
 import { codeHostErrorText } from '@/lib/source-control/remote/code-host-error-copy'
 
@@ -12,6 +15,7 @@ export async function addPullRequestLineComment(args: {
   section: DiffSection
   lineNumber: number
   startLine?: number
+  side?: GitHubPRReviewCommentInput['side']
   body: string
   repoPath: string
   repoId: string
@@ -41,6 +45,7 @@ export async function addPullRequestLineComment(args: {
       path: args.section.path,
       line: args.lineNumber,
       startLine: args.startLine,
+      side: args.side,
       body: args.body
     })
   } catch (error) {

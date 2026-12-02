@@ -1,12 +1,14 @@
 import React, { useCallback, useMemo, useState } from 'react'
-import { ArrowDown, ArrowUp, ArrowUpDown, Columns3 } from 'lucide-react'
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
-import { cn } from '@/lib/class-names'
-import ColumnResizeHandle from './ColumnResizeHandle'
-import ProjectGroupHeader from '../ProjectGroupHeader'
-import ProjectRow from './ProjectRow'
+import { flushSync } from 'react-dom'
+import { VirtualizedList } from '@/components/ui/virtualized-list'
+import { isEditableTarget } from '@/lib/text-input/focus/editable-target'
+import ProjectRow, { ProjectGroupRow, ProjectHeaderRow, type ProjectTableSort } from './ProjectRow'
 import { ProjectItemsEmptyState } from '../view/ProjectViewStates'
-import { groupRows, sortRows } from '../../../../../shared/github/projects/project-group-sort'
+import {
+  groupRows,
+  sortRows,
+  type ProjectGroup
+} from '../../../../../shared/github/projects/project-group-sort'
 import { getAvailableColumns, loadHiddenColumns, saveHiddenColumns } from './columns'
 import {
   ACTION_COLUMN_WIDTH,
@@ -20,29 +22,52 @@ import type {
   GitHubProjectField,
   GitHubProjectFieldMutationValue,
   GitHubProjectRow,
-  GitHubProjectSortDirection,
   GitHubProjectTable
 } from '../../../../../shared/github/projects/project-types'
 import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
-import { useTranslate } from '@/i18n/use-translate'
 
-type SortOverride = { fieldId: string; direction: GitHubProjectSortDirection }
+type ProjectTableEntry = { key: string; rowIndex: number } & (
+  | { kind: 'group'; group: ProjectGroup; expanded: boolean }
+  | { kind: 'item'; row: GitHubProjectRow }
+)
 
-const PROJECT_FROZEN_COLUMN_HEADER_SURFACE_CLASS =
-  '[background:color-mix(in_srgb,var(--background)_95%,var(--muted))]'
+const PROJECT_ARROW_STEPS: Partial<Record<string, readonly [number, number]>> = {
+  ArrowUp: [-1, 0],
+  ArrowDown: [1, 0],
+  ArrowLeft: [0, -1],
+  ArrowRight: [0, 1]
+}
 
-function buildProjectGridTemplate(
+function buildProjectGridLayout(
   fields: GitHubProjectField[],
   widths: Readonly<Record<string, number>>
-): string {
-  // Frozen columns need deterministic pixel widths for the second column’s sticky offset.
-  const cols = fields.map((field, index) =>
-    index < 2
-      ? `${resolveWidth(field, widths)}px`
-      : `minmax(${MIN_COLUMN_WIDTH}px, ${resolveWidth(field, widths)}fr)`
-  )
-  cols.push(`${ACTION_COLUMN_WIDTH}px`)
-  return cols.join(' ')
+): { gridTemplate: string; frozenOffset: string } {
+  // Reserve room for scrolling fields even when the table is in a narrow split.
+  const frozen = fields
+    .slice(0, 2)
+    .map((field, index) => `min(${resolveWidth(field, widths)}px, ${index === 0 ? 45 : 25}cqw)`)
+  const rest = fields
+    .slice(2)
+    .map((field) => `minmax(${MIN_COLUMN_WIDTH}px, ${resolveWidth(field, widths)}fr)`)
+  return {
+    gridTemplate: [...frozen, ...rest, `${ACTION_COLUMN_WIDTH}px`].join(' '),
+    frozenOffset: `calc(${[...frozen, `var(--spacing) * ${3 * (frozen.length + 1)}`].join(' + ')})`
+  }
+}
+
+function getProjectGridCell(grid: HTMLDivElement, target: EventTarget): HTMLElement | null {
+  return target instanceof Element && grid.contains(target)
+    ? target.closest<HTMLElement>('[data-project-column]')
+    : null
+}
+
+function focusProjectGridCell(cell: HTMLElement): void {
+  cell.focus({ preventScroll: true })
+  cell.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+}
+
+function canOpenProjectRow(row: GitHubProjectRow): boolean {
+  return row.itemType === 'ISSUE' || row.itemType === 'PULL_REQUEST'
 }
 
 type Props = {
@@ -73,8 +98,10 @@ export default function ProjectViewList({
   sourceTarget
 }: Props): React.JSX.Element {
   const [collapsed, setCollapsed] = useState<ReadonlySet<string>>(() => new Set())
+  const [scrollElement, setScrollElement] = useState<HTMLDivElement | null>(null)
+  const [focusedRowKey, setFocusedRowKey] = useState<string>()
   // Keep header sorting local; null restores the view’s saved GitHub sort order.
-  const [sortOverride, setSortOverride] = useState<SortOverride | null>(null)
+  const [sortOverride, setSortOverride] = useState<ProjectTableSort | null>(null)
 
   // Include the project id so colliding view ids cannot share hidden-column preferences.
   const scopeKey = `${table.project.id}:${table.selectedView.id}`
@@ -89,7 +116,7 @@ export default function ProjectViewList({
   >({})
   const hidden = hiddenByScope[scopeKey] ?? persistedHidden
   const fields = useMemo(
-    () => availableFields.filter((f) => !hidden.has(f.id)),
+    () => availableFields.filter((field) => field.dataType === 'TITLE' || !hidden.has(field.id)),
     [availableFields, hidden]
   )
 
@@ -115,7 +142,15 @@ export default function ProjectViewList({
     [persistedWidths, scopeKey]
   )
 
-  const gridTemplate = useMemo(() => buildProjectGridTemplate(fields, widths), [fields, widths])
+  const { gridTemplate, frozenOffset } = useMemo(
+    () => buildProjectGridLayout(fields, widths),
+    [fields, widths]
+  )
+  const gridStyle: React.CSSProperties &
+    Record<'--project-scroll-left' | '--project-frozen-width', string> = {
+    '--project-scroll-left': '0px',
+    '--project-frozen-width': frozenOffset
+  }
 
   const handleListScroll = useCallback((event: React.UIEvent<HTMLDivElement>): void => {
     // Update the frozen-column offset without rerendering every project row on scroll.
@@ -160,6 +195,40 @@ export default function ProjectViewList({
     const sorted = sortRows(effectiveTable, effectiveTable.rows)
     return groupRows(effectiveTable, sorted)
   }, [effectiveTable])
+  const groupField = table.selectedView.groupByFields[0]
+  const entries = useMemo(() => {
+    const result: ProjectTableEntry[] = []
+    for (const group of groups) {
+      const expanded = !collapsed.has(group.key)
+      if (groupField) {
+        result.push({
+          key: `group:${group.key}`,
+          rowIndex: result.length + 2,
+          kind: 'group',
+          group,
+          expanded
+        })
+      }
+      if (expanded) {
+        for (const row of group.rows) {
+          result.push({ key: `item:${row.id}`, rowIndex: result.length + 2, kind: 'item', row })
+        }
+      }
+    }
+    return result
+  }, [collapsed, groupField, groups])
+
+  const toggleGroup = (key: string): void => {
+    setCollapsed((prev) => {
+      const next = new Set(prev)
+      if (next.has(key)) {
+        next.delete(key)
+      } else {
+        next.add(key)
+      }
+      return next
+    })
+  }
 
   const handleSortClick = (fieldId: string): void => {
     setSortOverride((prev) => {
@@ -177,20 +246,112 @@ export default function ProjectViewList({
     return <ProjectItemsEmptyState filter={table.selectedView.filter} />
   }
 
-  const activeSort: SortOverride | null = sortOverride
-    ? sortOverride
-    : effectiveTable.selectedView.sortByFields[0]
-      ? {
-          fieldId: effectiveTable.selectedView.sortByFields[0].field.id,
-          direction: effectiveTable.selectedView.sortByFields[0].direction
+  const primarySort = effectiveTable.selectedView.sortByFields[0]
+  const activeSort = primarySort
+    ? { fieldId: primarySort.field.id, direction: primarySort.direction }
+    : null
+
+  const handleGridKeyDown = (event: React.KeyboardEvent<HTMLDivElement>): void => {
+    const grid = event.currentTarget
+    const cell = getProjectGridCell(grid, event.target)
+    const rowElement = cell?.closest('[aria-rowindex]')
+    if (!cell || !rowElement || event.nativeEvent.isComposing) {
+      return
+    }
+    if (isEditableTarget(event.target)) {
+      if (event.defaultPrevented && (event.key === 'Enter' || event.key === 'Escape')) {
+        requestAnimationFrame(() => {
+          // Inline editors can remove or blur the active input when they close.
+          if (cell.isConnected && document.activeElement === document.body) {
+            cell.focus({ preventScroll: true })
+          }
+        })
+      }
+      return
+    }
+    if (
+      event.defaultPrevented ||
+      event.altKey ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.shiftKey
+    ) {
+      return
+    }
+
+    const rowIndex = Number(rowElement.getAttribute('aria-rowindex'))
+    const columnIndex = Number(cell.dataset.projectColumn)
+    const entry = entries[rowIndex - 2]
+    const step = PROJECT_ARROW_STEPS[event.key]
+    if (step) {
+      event.preventDefault()
+      const nextRow = rowIndex + step[0]
+      const nextEntry = entries[nextRow - 2]
+      const nextColumn = nextEntry?.kind === 'group' ? 0 : columnIndex + step[1]
+      if (
+        nextRow < 1 ||
+        nextRow > entries.length + 1 ||
+        nextColumn < 0 ||
+        nextColumn > fields.length
+      ) {
+        return
+      }
+      const selector = `[aria-rowindex="${nextRow}"] [data-project-column="${nextColumn}"]`
+      if (nextEntry && !grid.querySelector(selector)) {
+        // Pin a windowed row before moving DOM focus into it.
+        flushSync(() => setFocusedRowKey(nextEntry.key))
+      }
+      const destination = grid.querySelector<HTMLElement>(selector)
+      if (destination) {
+        focusProjectGridCell(destination)
+      }
+      return
+    }
+    if (
+      event.key === ' ' &&
+      columnIndex < fields.length &&
+      entry?.kind === 'item' &&
+      onOpenDialog &&
+      canOpenProjectRow(entry.row)
+    ) {
+      event.preventDefault()
+      if (!event.repeat) {
+        onOpenDialog(entry.row)
+      }
+      return
+    }
+    if ((event.key === 'Enter' || event.key === ' ') && event.target === cell) {
+      const control = cell.querySelector<HTMLElement>(
+        'button:not(:disabled), input:not(:disabled), a[href]'
+      )
+      if (control) {
+        event.preventDefault()
+        control.focus({ preventScroll: true })
+        if (!(control instanceof HTMLInputElement)) {
+          control.click()
         }
-      : null
+      }
+    }
+  }
 
   return (
     <div
-      className="flex min-h-0 min-w-0 flex-1 flex-col overflow-auto scrollbar-sleek"
-      style={{ '--project-scroll-left': '0px' } as React.CSSProperties}
+      ref={setScrollElement}
+      role="grid"
+      aria-label={`${table.project.title} · ${table.selectedView.name}`}
+      aria-rowcount={entries.length + 1}
+      aria-colcount={fields.length + 1}
+      className="@container flex min-h-0 min-w-0 flex-1 flex-col overflow-auto scrollbar-sleek scroll-pt-10"
+      style={gridStyle}
       onScroll={handleListScroll}
+      onKeyDown={handleGridKeyDown}
+      onFocus={(event) => {
+        const cell = getProjectGridCell(event.currentTarget, event.target)
+        const rowIndex = cell?.closest('[aria-rowindex]')?.getAttribute('aria-rowindex')
+        if (rowIndex) {
+          setFocusedRowKey(entries[Number(rowIndex) - 2]?.key)
+        }
+      }}
     >
       <ProjectHeaderRow
         fields={fields}
@@ -203,183 +364,53 @@ export default function ProjectViewList({
         gridTemplate={gridTemplate}
         onResizeColumn={setColumnPair}
       />
-      {groups.map((g) => {
-        const expanded = !collapsed.has(g.key)
-        return (
-          <div key={g.key}>
-            {table.selectedView.groupByFields[0] ? (
-              <ProjectGroupHeader
-                group={g}
-                groupFieldName={table.selectedView.groupByFields[0].name}
-                expanded={expanded}
-                onToggle={() => {
-                  setCollapsed((prev) => {
-                    const next = new Set(prev)
-                    if (next.has(g.key)) {
-                      next.delete(g.key)
-                    } else {
-                      next.add(g.key)
-                    }
-                    return next
-                  })
-                }}
-              />
-            ) : null}
-            {expanded
-              ? g.rows.map((row) => (
-                  <ProjectRow
-                    key={row.id}
-                    row={row}
-                    fields={fields}
-                    gridTemplate={gridTemplate}
-                    widths={widths}
-                    onResizeColumn={setColumnPair}
-                    editable
-                    onOpenDialog={() => onOpenDialog?.(row)}
-                    onEditField={(fieldId, value) => onEditField?.(row, fieldId, value)}
-                    onEditAssignees={(add, remove) => onEditAssignees?.(row, add, remove)}
-                    onEditLabels={(add, remove) => onEditLabels?.(row, add, remove)}
-                    onEditIssueType={(issueType) => onEditIssueType?.(row, issueType)}
-                    onStartWork={() => onStartWork?.(row)}
-                    onOpenInBrowser={() => onOpenInBrowser?.(row)}
-                    sourceHost={table.project.host}
-                    sourceTarget={sourceTarget}
-                  />
-                ))
-              : null}
-          </div>
-        )
-      })}
-    </div>
-  )
-}
-
-function ProjectHeaderRow({
-  fields,
-  availableFields,
-  hidden,
-  onToggleColumn,
-  activeSort,
-  onSortClick,
-  widths,
-  gridTemplate,
-  onResizeColumn
-}: {
-  fields: GitHubProjectField[]
-  availableFields: GitHubProjectField[]
-  hidden: ReadonlySet<string>
-  onToggleColumn: (fieldId: string) => void
-  activeSort: SortOverride | null
-  onSortClick: (fieldId: string) => void
-  widths: Readonly<Record<string, number>>
-  gridTemplate: string
-  onResizeColumn: (fieldId: string, width: number, nextFieldId: string, nextWidth: number) => void
-}): React.JSX.Element {
-  const t = useTranslate()
-  return (
-    <div
-      className="sticky top-0 z-10 grid items-center gap-3 border-b border-border/60 bg-background/95 px-3 py-2 text-[11px] font-medium uppercase tracking-wide text-muted-foreground backdrop-blur"
-      style={{ gridTemplateColumns: gridTemplate }}
-    >
-      {fields.map((f, idx) => {
-        const isActive = activeSort?.fieldId === f.id
-        const Icon = isActive ? (activeSort.direction === 'ASC' ? ArrowUp : ArrowDown) : ArrowUpDown
-        // Resize only between fields; the trailing fixed action column cannot supply width.
-        const next = fields[idx + 1]
-        const frozen = idx < 2
-        return (
-          <div
-            key={f.id}
-            className={cn(
-              'flex min-w-0 items-center',
-              !frozen && 'relative',
-              frozen &&
-                cn(
-                  'relative z-20 backdrop-blur before:absolute before:-left-3 before:top-0 before:bottom-0 before:w-3 before:bg-inherit',
-                  PROJECT_FROZEN_COLUMN_HEADER_SURFACE_CLASS
-                ),
-              idx === 1 && 'border-r border-border/50'
-            )}
-            style={
-              frozen ? { transform: 'translateX(var(--project-scroll-left, 0px))' } : undefined
-            }
-          >
-            <button
-              type="button"
-              onClick={() => onSortClick(f.id)}
-              className={cn(
-                'group flex min-w-0 flex-1 items-center gap-1 truncate text-left uppercase tracking-wide hover:text-foreground',
-                isActive && 'text-foreground'
-              )}
-              aria-label={t(
-                'auto.components.github.project.ProjectViewList.eddfc7a794',
-                'Sort by {{value0}}',
-                { value0: f.name }
-              )}
-            >
-              <span className="truncate">{f.name}</span>
-              <Icon
-                className={cn(
-                  'size-3 shrink-0 transition-opacity',
-                  isActive ? 'opacity-100' : 'opacity-0 group-hover:opacity-60'
-                )}
-              />
-            </button>
-            {next ? (
-              <ColumnResizeHandle
-                fieldId={f.id}
-                nextFieldId={next.id}
-                currentWidth={resolveWidth(f, widths)}
-                nextWidth={resolveWidth(next, widths)}
-                onResize={onResizeColumn}
-              />
-            ) : null}
-          </div>
-        )
-      })}
-      <div className="flex items-center justify-end">
-        <Popover>
-          <PopoverTrigger asChild>
-            <button
-              type="button"
-              aria-label={t(
-                'auto.components.github.project.ProjectViewList.f949f5b2b7',
-                'Configure columns'
-              )}
-              className="rounded p-1 text-muted-foreground hover:bg-muted hover:text-foreground"
-            >
-              <Columns3 className="size-3.5" />
-            </button>
-          </PopoverTrigger>
-          <PopoverContent align="end" className="w-56 p-1">
-            <div className="px-2 py-1 text-[10px] uppercase tracking-wide text-muted-foreground">
-              {t('auto.components.github.project.ProjectViewList.989f81dc2a', 'Columns')}
-            </div>
-            {availableFields.map((f) => {
-              // Keep TITLE visible because it supplies the row’s identity and open action.
-              const locked = f.dataType === 'TITLE'
-              const visible = !hidden.has(f.id)
+      <div role="rowgroup" className="shrink-0">
+        <VirtualizedList
+          rows={entries}
+          getRowKey={(entry) => entry.key}
+          scrollElement={scrollElement}
+          estimateRowHeightPx={40}
+          activeRowKey={focusedRowKey}
+          renderRow={(entry) => {
+            if (entry.kind === 'group') {
               return (
-                <label
-                  key={f.id}
-                  className={cn(
-                    'flex w-full cursor-pointer items-center gap-2 rounded px-2 py-1 text-xs hover:bg-muted/50',
-                    locked && 'cursor-not-allowed opacity-60'
-                  )}
-                >
-                  <input
-                    type="checkbox"
-                    checked={visible}
-                    disabled={locked}
-                    onChange={() => onToggleColumn(f.id)}
-                    className="size-3.5"
-                  />
-                  <span className="truncate">{f.name}</span>
-                </label>
+                <ProjectGroupRow
+                  key={entry.key}
+                  rowIndex={entry.rowIndex}
+                  columnCount={fields.length + 1}
+                  group={entry.group}
+                  groupFieldName={groupField?.name ?? ''}
+                  expanded={entry.expanded}
+                  onToggle={() => toggleGroup(entry.group.key)}
+                />
               )
-            })}
-          </PopoverContent>
-        </Popover>
+            }
+            const { row } = entry
+            return (
+              <ProjectRow
+                key={entry.key}
+                row={row}
+                rowIndex={entry.rowIndex}
+                fields={fields}
+                gridTemplate={gridTemplate}
+                widths={widths}
+                onResizeColumn={setColumnPair}
+                editable
+                onOpenDialog={
+                  onOpenDialog && canOpenProjectRow(row) ? () => onOpenDialog(row) : undefined
+                }
+                onEditField={(fieldId, value) => onEditField?.(row, fieldId, value)}
+                onEditAssignees={(add, remove) => onEditAssignees?.(row, add, remove)}
+                onEditLabels={(add, remove) => onEditLabels?.(row, add, remove)}
+                onEditIssueType={(issueType) => onEditIssueType?.(row, issueType)}
+                onStartWork={onStartWork ? () => onStartWork(row) : undefined}
+                onOpenInBrowser={onOpenInBrowser ? () => onOpenInBrowser(row) : undefined}
+                sourceHost={table.project.host}
+                sourceTarget={sourceTarget}
+              />
+            )
+          }}
+        />
       </div>
     </div>
   )

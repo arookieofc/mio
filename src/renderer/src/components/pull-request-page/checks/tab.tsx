@@ -172,7 +172,7 @@ export function ChecksTab({
   // Why: parses a fresh host object per call, so memoize to keep the check action callbacks stable.
   const runtimeHost = useMemo(() => getGitHubSourceRuntimeHost(sourceContext), [sourceContext])
   const canUseChecksRepoContext = canUseGitHubRepoContext(repoPath, sourceContext)
-  const sorted = sortChecksBySeverity(list)
+  const sorted = useMemo(() => sortChecksBySeverity(list), [list])
   const failedChecks = getBrokenChecks(list)
   const counts = getCheckCounts(list)
   const overallCounts = getOverallCheckCounts(list, checkOwner)
@@ -349,13 +349,13 @@ export function ChecksTab({
     />
   )
 
-  const renderCheckRow = (check: PRCheckDetail): React.JSX.Element => {
+  const renderCompactCheckRow = (check: PRCheckDetail): React.JSX.Element => {
     const key = getCheckDetailsKey(check)
     return (
       <CheckRow
         key={key}
         check={check}
-        variant={variant}
+        variant="compact"
         expanded={expandedCheckKey === key}
         detailsState={detailsByCheckKey[key]}
         onToggle={handleToggleCheckDetails}
@@ -378,7 +378,10 @@ export function ChecksTab({
       summaryPending={overallCounts.pending > 0 && overallCounts.failing === 0}
       owner={checkOwner}
       sorted={sorted}
-      renderCheckRow={renderCheckRow}
+      renderCompactCheckRow={renderCompactCheckRow}
+      detailsContextKey={checkDetailsContextKey}
+      detailsByCheckKey={detailsByCheckKey}
+      requestCheckDetails={requestCheckDetails}
       fixChecksAgentDialog={fixChecksAgentDialog}
     />
   )

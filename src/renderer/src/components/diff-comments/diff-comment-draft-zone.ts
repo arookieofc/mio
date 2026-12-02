@@ -1,34 +1,34 @@
 import type { GitHubImageIntake } from '@/components/github/use-github-image-uploads'
 import { useCallback, useEffect, useRef } from 'react'
 import type { editor as monacoEditor } from 'monaco-editor'
-import { createRoot } from 'react-dom/client'
-import { installDiffCommentZoneMouseDownStopper } from './diff-comment-zone-mouse-events'
 import { renderDiffCommentDraftCard } from './diff-comment-zone-card'
+import type { DiffCommentLineTarget } from './diff-comment-line-range'
 import {
+  addDiffCommentDraftZone,
   resizeDiffCommentZone,
   snapshotDiffCommentDraft,
   type CarriedDiffCommentDraft,
   type OpenDiffCommentDraft,
   type RestoreDiffCommentDraft,
-  DRAFT_ZONE_DEFAULT_HEIGHT,
-  type DraftZoneEntry
+  type DraftZoneEntry,
+  type SubmitDiffComment
 } from './diff-comment-view-zone-entry'
 
-export type DiffCommentDraft = {
-  lineNumber: number
-  startLine?: number
+export type DiffCommentDraft = DiffCommentLineTarget
+
+export type DiffCommentReviewAction = {
+  onStage: SubmitDiffComment
+  hasPendingReview?: boolean
 }
 
 export type UseDiffCommentDraftZoneArgs = {
   editor: monacoEditor.ICodeEditor | null
   monacoModelIdentity?: string
+  getViewZoneLine?: (lineNumber: number) => number | undefined
   canOpenDraft?: boolean
   captureCreateComment?: boolean
-  onCreateComment?: (args: {
-    lineNumber: number
-    startLine?: number
-    body: string
-  }) => Promise<boolean>
+  onCreateComment?: SubmitDiffComment
+  reviewAction?: DiffCommentReviewAction
   imageUploadAddress?: GitHubImageIntake['address']
   draftPlaceholder?: string
   draftSubmitLabel?: string
@@ -46,9 +46,11 @@ export type DiffCommentDraftZoneHandle = {
 export function useDiffCommentDraftZone({
   editor,
   monacoModelIdentity,
+  getViewZoneLine,
   canOpenDraft = true,
   captureCreateComment = false,
   onCreateComment,
+  reviewAction,
   imageUploadAddress,
   draftPlaceholder,
   draftSubmitLabel,
@@ -66,6 +68,10 @@ export function useDiffCommentDraftZone({
   // A save settling after unmount must not restore an undisposable retry card.
   const unmountedRef = useRef(false)
   const onCreateCommentRef = useRef(onCreateComment)
+  const onStage = reviewAction?.onStage
+  const onStageRef = useRef(onStage)
+  const canStage = onStage !== undefined
+  const hasPendingReview = reviewAction?.hasPendingReview
   const onLegacyAddCommentClickRef = useRef(onAddCommentClick)
 
   useEffect(() => {
@@ -77,8 +83,9 @@ export function useDiffCommentDraftZone({
 
   useEffect(() => {
     onCreateCommentRef.current = onCreateComment
+    onStageRef.current = onStage
     onLegacyAddCommentClickRef.current = onAddCommentClick
-  }, [onAddCommentClick, onCreateComment])
+  }, [onAddCommentClick, onCreateComment, onStage])
 
   const isDraftOpen = useCallback((): boolean => draftZoneRef.current !== null, [])
 
@@ -121,119 +128,92 @@ export function useDiffCommentDraftZone({
     pendingDraftRef.current = { draft, body, createComment }
   }, [])
 
+  const renderDraft = useCallback(
+    (entry: DraftZoneEntry): void => {
+      const { draft, editor } = entry
+      const submit = async (body: string, handler?: SubmitDiffComment): Promise<boolean> => {
+        if (!handler || entry.submitting || draftZoneRef.current !== entry) {
+          return false
+        }
+        entry.submitting = true
+        let succeeded = false
+        try {
+          const result = await handler({ ...draft, body })
+          succeeded = result !== false
+          return result
+        } finally {
+          entry.submitting = false
+          const isActive = draftZoneRef.current === entry
+          if (succeeded && isActive) {
+            // Restore Monaco focus only if this card still owns it when the save settles.
+            disposeDraftZone(entry.domNode.contains(document.activeElement))
+          } else if (!succeeded && !isActive) {
+            restoreFailedSubmit(draft, body, entry.createComment)
+          }
+        }
+      }
+
+      renderDiffCommentDraftCard(entry.root, draft, {
+        imageUploadAddress,
+        placeholder: draftPlaceholder,
+        submitLabel: draftSubmitLabel,
+        hasPendingReview,
+        initialBody: entry.body,
+        onBodyChange: (body) => {
+          if (draftZoneRef.current === entry) {
+            entry.body = body
+          }
+        },
+        resizeZone: () => {
+          if (draftZoneRef.current === entry) {
+            resizeDiffCommentZone(editor, entry)
+          }
+        },
+        onCancel: () => disposeDraftZone(true),
+        onSubmit: (body) =>
+          submit(body, captureCreateComment ? entry.createComment : onCreateCommentRef.current),
+        onStage: canStage ? (body) => submit(body, onStageRef.current) : undefined
+      })
+    },
+    [
+      canStage,
+      captureCreateComment,
+      disposeDraftZone,
+      draftPlaceholder,
+      draftSubmitLabel,
+      hasPendingReview,
+      imageUploadAddress,
+      restoreFailedSubmit
+    ]
+  )
+
   const openDraft = useCallback<OpenDiffCommentDraft>(
     (draft, initialBody = '', capturedCreateComment = onCreateCommentRef.current) => {
       if (!editor || !editor.getModel() || !capturedCreateComment || !canOpenDraft) {
         return false
       }
+      const afterLineNumber = getViewZoneLine ? getViewZoneLine(draft.lineNumber) : draft.lineNumber
+      if (afterLineNumber === undefined) {
+        return false
+      }
 
       disposeDraftZone()
       editor.changeViewZones((accessor) => {
-        const dom = document.createElement('div')
-        dom.className = 'orca-diff-comment-inline'
-        const marginDom = document.createElement('div')
-        marginDom.className = 'orca-diff-comment-draft-margin'
-        const disposeDomMouseDownStopper = installDiffCommentZoneMouseDownStopper(dom)
-        const disposeMarginMouseDownStopper = installDiffCommentZoneMouseDownStopper(marginDom)
-        const root = createRoot(dom)
-        let didFocus = false
-        const delegate: monacoEditor.IViewZone = {
-          afterLineNumber: draft.lineNumber,
-          heightInPx: DRAFT_ZONE_DEFAULT_HEIGHT,
-          domNode: dom,
-          marginDomNode: marginDom,
-          suppressMouseDown: false,
-          onDomNodeTop: () => {
-            if (didFocus) {
-              return
-            }
-            const textarea = dom.querySelector<HTMLTextAreaElement>('textarea')
-            if (!textarea) {
-              return
-            }
-            didFocus = true
-            textarea.focus()
-          }
-        }
-        const zoneId = accessor.addZone(delegate)
-        const entry: DraftZoneEntry = {
+        const entry = addDiffCommentDraftZone({
           editor,
-          zoneId,
-          domNode: dom,
-          marginDomNode: marginDom,
-          delegate,
-          root,
+          accessor,
+          afterLineNumber,
           draft,
           body: initialBody,
-          createComment: capturedCreateComment,
-          submitting: false,
-          disposeMouseDownStopper: () => {
-            disposeDomMouseDownStopper()
-            disposeMarginMouseDownStopper()
-          }
-        }
-        draftZoneRef.current = entry
-
-        renderDiffCommentDraftCard(root, draft, {
-          imageUploadAddress,
-          placeholder: draftPlaceholder,
-          submitLabel: draftSubmitLabel,
-          initialBody,
-          onBodyChange: (body) => {
-            if (draftZoneRef.current === entry) {
-              entry.body = body
-            }
-          },
-          resizeZone: () => {
-            if (draftZoneRef.current === entry) {
-              resizeDiffCommentZone(editor, entry)
-            }
-          },
-          onCancel: () => disposeDraftZone(true),
-          onSubmit: async (body) => {
-            const createComment = captureCreateComment
-              ? entry.createComment
-              : onCreateCommentRef.current
-            if (!createComment) {
-              return false
-            }
-            entry.submitting = true
-            let succeeded = false
-            try {
-              const result = await createComment({
-                lineNumber: draft.lineNumber,
-                startLine: draft.startLine,
-                body
-              })
-              succeeded = result !== false
-              return result
-            } finally {
-              entry.submitting = false
-              if (succeeded) {
-                if (draftZoneRef.current === entry) {
-                  // Restore Monaco focus only if this card still owns it when the save settles.
-                  disposeDraftZone(entry.domNode.contains(document.activeElement))
-                }
-              } else if (draftZoneRef.current !== entry) {
-                restoreFailedSubmit(draft, body, entry.createComment)
-              }
-            }
-          }
+          createComment: capturedCreateComment
         })
+        draftZoneRef.current = entry
+        renderDraft(entry)
       })
       // The re-anchor frame drops its draft only after a card actually mounts.
       return draftZoneRef.current !== null
     },
-    [
-      canOpenDraft,
-      captureCreateComment,
-      disposeDraftZone,
-      imageUploadAddress,
-      draftPlaceholder,
-      draftSubmitLabel,
-      editor,
-      restoreFailedSubmit
-    ]
+    [canOpenDraft, disposeDraftZone, editor, getViewZoneLine, renderDraft]
   )
 
   useEffect(() => {
@@ -314,7 +294,7 @@ export function useDiffCommentDraftZone({
     }
     scheduleReanchor()
     return cancelReanchorFrame
-  }, [cancelReanchorFrame, canOpenDraft, editor, scheduleReanchor])
+  }, [cancelReanchorFrame, canOpenDraft, editor, getViewZoneLine, scheduleReanchor])
 
   useEffect(() => {
     if (!editor) {
@@ -330,6 +310,12 @@ export function useDiffCommentDraftZone({
       disposeDraftZone(false)
     }
   }, [cancelReanchorFrame, disposeDraftZone, editor])
+
+  useEffect(() => {
+    if (draftZoneRef.current) {
+      renderDraft(draftZoneRef.current)
+    }
+  }, [renderDraft])
 
   return { disposeDraftZone, isDraftOpen, onAddCommentClickRef }
 }

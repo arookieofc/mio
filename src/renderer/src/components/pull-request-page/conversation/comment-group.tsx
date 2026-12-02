@@ -70,56 +70,66 @@ export function ConversationCommentGroup({
     onToggleReply,
     onSubmitReply
   }
-  const cards =
-    group.kind === 'thread'
-      ? [
-          <ConversationCommentCard key={group.root.id} comment={group.root} {...cardProps} />,
-          ...group.replies.map((reply) => (
-            <ConversationCommentCard key={reply.id} comment={reply} isReply {...cardProps} />
-          ))
-        ]
-      : [<ConversationCommentCard key={group.comment.id} comment={group.comment} {...cardProps} />]
+  const groupId = getPRCommentGroupId(group)
+  const root = getPRCommentGroupRoot(group)
+  const cards = (
+    <>
+      <ConversationCommentCard key={root.id} comment={root} {...cardProps} />
+      {group.kind === 'thread' && group.replies.length > 0 && (
+        <div className="ms-2 flex min-w-0 flex-col gap-2 border-s border-border ps-3">
+          {group.replies.map((reply) => (
+            <ConversationCommentCard key={reply.id} comment={reply} {...cardProps} />
+          ))}
+        </div>
+      )}
+    </>
+  )
 
   if (!isResolvedPRCommentGroup(group)) {
     return (
-      <div key={getPRCommentGroupId(group)} className="flex min-w-0 flex-col gap-3">
+      <div key={groupId} className="flex min-w-0 flex-col gap-2">
         {cards}
       </div>
     )
   }
 
-  const root = getPRCommentGroupRoot(group)
   const count = getPRCommentGroupCount(group)
   return (
-    <Accordion key={getPRCommentGroupId(group)} type="single" collapsible>
-      <AccordionItem
-        value={getPRCommentGroupId(group)}
-        className="rounded-lg border border-border/40 bg-card"
-      >
-        <AccordionTrigger className="px-3 py-2 text-[13px] text-muted-foreground hover:bg-accent/30">
-          <span className="min-w-0 truncate">
-            {group.kind === 'thread'
-              ? t(
-                  'auto.components.PullRequestPage.resolvedThreadBy',
-                  'Resolved thread by {{author}}',
-                  {
-                    author: root.author
-                  }
-                )
-              : t(
-                  'auto.components.PullRequestPage.resolvedCommentBy',
-                  'Resolved comment by {{author}}',
-                  {
-                    author: root.author
-                  }
-                )}
-            {count > 1 ? ` (${count})` : ''}
-          </span>
-        </AccordionTrigger>
-        <AccordionContent className="flex min-w-0 flex-col gap-3 px-3 pb-3 pt-0">
-          {cards}
-        </AccordionContent>
-      </AccordionItem>
-    </Accordion>
+    <div
+      key={groupId}
+      className="min-w-0 rounded-xl border border-border bg-card text-card-foreground"
+    >
+      <Accordion type="single" collapsible>
+        <AccordionItem value={groupId}>
+          <div className="rounded-t-xl bg-muted/60 px-3 hover:bg-accent has-data-[state=closed]:rounded-b-xl">
+            <AccordionTrigger className="min-h-11 min-w-0 cursor-pointer justify-start [&>svg]:order-first [&>svg]:-rotate-90 [&[data-state=open]>svg]:rotate-0">
+              <span className="min-w-0 wrap-anywhere">
+                {group.kind === 'thread'
+                  ? t(
+                      'auto.components.PullRequestPage.resolvedThreadBy',
+                      'Resolved thread by {{author}}',
+                      {
+                        author: root.author
+                      }
+                    )
+                  : t(
+                      'auto.components.PullRequestPage.resolvedCommentBy',
+                      'Resolved comment by {{author}}',
+                      {
+                        author: root.author
+                      }
+                    )}
+                {count > 1 ? ` (${count})` : ''}
+              </span>
+            </AccordionTrigger>
+          </div>
+          <AccordionContent>
+            <div className="flex min-w-0 flex-col gap-2 border-t border-border px-3 pt-3">
+              {cards}
+            </div>
+          </AccordionContent>
+        </AccordionItem>
+      </Accordion>
+    </div>
   )
 }

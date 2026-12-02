@@ -92,6 +92,7 @@ export const PRReviewComment = lazyZodSchema(() =>
     path: requiredString('File path required'),
     line: z.number().int().positive(),
     startLine: z.number().int().positive().optional(),
+    side: z.enum(['LEFT', 'RIGHT']).optional(),
     body: requiredString('Comment body required')
   })
 )
@@ -105,5 +106,26 @@ export const PRReviewCommentReply = lazyZodSchema(() =>
     path: OptionalString,
     line: z.number().int().positive().optional(),
     prRepo: SlugRepo.nullable().optional()
+  })
+)
+
+export const SubmitPrReview = lazyZodSchema(() =>
+  RepoSelector.extend({
+    prNumber: z.number().int().positive(),
+    prRepo: SlugRepo.nullable().optional(),
+    event: z.enum(['APPROVE', 'REQUEST_CHANGES', 'COMMENT']),
+    body: z.string().optional(),
+    commitId: requiredString('Missing PR head SHA').optional(),
+    comments: z
+      .array(
+        z.object({
+          path: requiredString('File path required'),
+          line: z.number().int().positive(),
+          side: z.enum(['LEFT', 'RIGHT']),
+          startLine: z.number().int().positive().optional(),
+          body: requiredString('Comment body required')
+        })
+      )
+      .optional()
   })
 )
