@@ -40,13 +40,14 @@ export function WorkspaceToolEntry({
         : null
     : workspace?.hostId
   const tree = context ? context.worktreeId : workspace?.worktreeId
-  const [legacy, setLegacy] = useState<string | null>(null)
+  const [legacy, setLegacy] = useState<{ tree: string; installable: boolean } | null>(null)
+  const toolsOpen = useAppStore((s) => s.activeModal === 'project-tools')
   useEffect(() => {
     if (hostId !== 'local' || !tree || !isTauriNativeHost()) {
       return
     }
     let current = true
-    void callRuntimeRpc<{ configured: boolean }>(
+    void callRuntimeRpc<{ configured: boolean; serviceInstallProtocol?: number }>(
       { kind: 'local' },
       'editor.openIdeaStatus',
       {},
@@ -54,52 +55,59 @@ export function WorkspaceToolEntry({
     )
       .then((status) => {
         if (current) {
-          setLegacy(status.configured ? null : tree)
+          setLegacy(
+            status.configured ? null : { tree, installable: Boolean(status.serviceInstallProtocol) }
+          )
         }
       })
       .catch(() => {})
     return () => {
       current = false
     }
-  }, [hostId, tree])
+  }, [hostId, tree, toolsOpen])
+  const localFallback = hostId === 'local' && tree && legacy?.tree === tree
   if (
     isTauriNativeHost() &&
-    ((!tree && (!context || hostId === 'local')) || (hostId === 'local' && legacy === tree))
+    ((!tree && (!context || hostId === 'local')) || (localFallback && !legacy?.installable))
   ) {
     return <>{children}</>
   }
   const available = Boolean(
     tree && hostId && (hostId === 'local' || parseExecutionHostId(hostId)?.kind === 'runtime')
   )
-  const label =
-    kind === 'debugger'
+  const label = localFallback
+    ? t('ideTools.installService', 'Install IDE service')
+    : kind === 'debugger'
       ? t('ideTools.debuggers', 'Debug adapters')
       : t('ideTools.servers', 'Language servers')
   return (
-    <Button
-      type="button"
-      size="xs"
-      variant="ghost"
-      disabled={!available}
-      onClick={() => {
-        if (!available || !tree || !hostId) {
-          return
-        }
-        const parsed = parseExecutionHostId(hostId)
-        useAppStore.getState().openModal('project-tools', {
-          worktreeId: tree,
-          hostId,
-          toolKind: kind,
-          language,
-          pairingRevision:
-            parsed?.kind === 'runtime'
-              ? getRuntimeEnvironmentRevision(parsed.environmentId)
-              : undefined
-        })
-      }}
-    >
-      {kind === 'debugger' ? <Wrench /> : <Cpu />}
-      {label}
-    </Button>
+    <>
+      {localFallback && children}
+      <Button
+        type="button"
+        size="xs"
+        variant="ghost"
+        disabled={!available}
+        onClick={() => {
+          if (!available || !tree || !hostId) {
+            return
+          }
+          const parsed = parseExecutionHostId(hostId)
+          useAppStore.getState().openModal('project-tools', {
+            worktreeId: tree,
+            hostId,
+            toolKind: kind,
+            language,
+            pairingRevision:
+              parsed?.kind === 'runtime'
+                ? getRuntimeEnvironmentRevision(parsed.environmentId)
+                : undefined
+          })
+        }}
+      >
+        {kind === 'debugger' ? <Wrench /> : <Cpu />}
+        {label}
+      </Button>
+    </>
   )
 }

@@ -33,6 +33,11 @@ type Capability = {
   navigationProtocol?: number
 }
 
+let serviceRevision = 0
+export function refreshOpenIdeaRoutes() {
+  serviceRevision++
+}
+
 export function createEditorRouteResolver() {
   let capability: { owner: string; expires: number; ready: Promise<Capability | null> } | undefined
   return async (
@@ -55,7 +60,7 @@ export function createEditorRouteResolver() {
       target.kind === 'environment'
         ? getRuntimeEnvironmentRevision(target.environmentId)
         : undefined
-    const owner = JSON.stringify([target, pairingRevision])
+    const owner = JSON.stringify([target, pairingRevision, serviceRevision])
     if (!capability || capability.owner !== owner || capability.expires < Date.now()) {
       capability = {
         owner,

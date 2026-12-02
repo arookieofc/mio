@@ -14,7 +14,7 @@ import {
   StreamMessageWriter
 } from 'vscode-jsonrpc/node'
 
-let lastExecutable: { path: string; check: Promise<string | undefined> } | undefined
+let lastExecutable: { key: string; check: Promise<string | undefined> } | undefined
 
 async function executable(path: string): Promise<string | undefined> {
   try {
@@ -28,23 +28,49 @@ async function executable(path: string): Promise<string | undefined> {
   }
 }
 
-export async function configuredOpenIdeaServer(): Promise<string | undefined> {
-  // Only the host's explicit override or its installed runtime can supply executable code.
-  const override = process.env.ORCA_OPENIDEA_SERVER
-  let path = override
-  if (!path && hasAppEnvironment() && getAppEnvironment().isPackaged()) {
-    path = join(
-      getAppEnvironment().getAppPath(),
-      openIdeaServerArtifact(process.platform === 'win32')
-    )
-  }
-  if (!path || !isAbsolute(path)) {
+export function installedOpenIdeaPath(): string | undefined {
+  if (process.env.ORCA_OPENIDEA_SERVER || !hasAppEnvironment()) {
     return undefined
   }
-  if (lastExecutable?.path !== path) {
-    lastExecutable = { path, check: executable(path) }
+  return join(
+    getAppEnvironment().getPath('userData'),
+    openIdeaServerArtifact(process.platform === 'win32')
+  )
+}
+
+export function refreshOpenIdeaExecutable(): void {
+  lastExecutable = undefined
+}
+
+export async function configuredOpenIdeaServer(): Promise<string | undefined> {
+  const override = process.env.ORCA_OPENIDEA_SERVER
+  const profile = installedOpenIdeaPath()
+  const bundle =
+    !override && hasAppEnvironment() && getAppEnvironment().isPackaged()
+      ? join(getAppEnvironment().getAppPath(), openIdeaServerArtifact(process.platform === 'win32'))
+      : undefined
+  const paths = [override, bundle, profile].filter((path): path is string =>
+    Boolean(path && isAbsolute(path))
+  )
+  const key = paths.join('\0')
+  if (lastExecutable?.key !== key) {
+    const find = async () => {
+      for (const path of paths) {
+        if (await executable(path)) {
+          return path
+        }
+      }
+      return undefined
+    }
+    lastExecutable = { key, check: find() }
   }
-  return lastExecutable.check
+  const cached = lastExecutable
+  const path = await cached.check
+  // Another orcad sharing this profile can finish an installation between requests.
+  if (!path && lastExecutable === cached) {
+    lastExecutable = undefined
+  }
+  return path
 }
 
 export function startOpenIdeaServer(binary: string) {

@@ -14,6 +14,11 @@ export const OpenIdeaToolInstallParams = lazyZodSchema(() =>
         name: z.string().min(1).max(256),
         expectedRoot: z.string().min(1)
       }),
+      z.object({
+        kind: z.literal('installService'),
+        handle: z.uuid(),
+        expectedRoot: z.string().min(1)
+      }),
       z.object({ kind: z.literal('cancel'), handle: z.uuid() })
     ])
   })
@@ -45,5 +50,6 @@ export type ToolInstall = {
   fraction: number | null
 }
 export type ProjectToolCatalog =
+  | { kind: 'service'; root: string; canInstall: boolean; latest: ToolInstall | null }
   | { kind: 'restricted'; root: string }
   | { kind: 'catalog'; root: string; tools: ProjectTool[]; latest: ToolInstall | null }

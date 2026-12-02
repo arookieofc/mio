@@ -25338,6 +25338,9 @@
     "reload": "Refresh quick fixes"
   },
   "ideTools": {
+    "buildService": "Build the IDE service on this host with Git, Rust 1.96 or later, Cargo and a native build toolchain. You can close this dialog during the build.",
+    "serviceOverride": "Check the IDE executable configured on this host in ORCA_OPENIDEA_SERVER.",
+    "installService": "Install IDE service",
     "activating": "Starting language server…",
     "activationFailed": "Installed, but the language server could not start",
     "upgradeHost": "Update the workspace host to manage IDE tools.",

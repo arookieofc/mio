@@ -17,12 +17,12 @@ import { runProcessSync } from '@orca/process-host'
 import {
   OPENIDEA_PROTOCOL,
   OPENIDEA_REVISION,
-  openIdeaServerArtifact
+  openIdeaServerArtifact,
+  openIdeaCargoInstallArgs
 } from '../../../../src/shared/editor/openidea-distribution.ts'
 import { currentTarget } from './server-build-target.mjs'
 
 const root = resolve(import.meta.dirname, '../../../..')
-const repository = 'https://github.com/arookieofc/openidea.git'
 const rustTargets = {
   'win32-x64': 'x86_64-pc-windows-msvc',
   'win32-arm64': 'aarch64-pc-windows-msvc',
@@ -80,21 +80,7 @@ async function ensureInstalled(triple, filename) {
   const targetDir = join(process.env.CARGO_TARGET_DIR ?? join(cache, 'target'), OPENIDEA_REVISION)
   const result = runProcessSync({
     program: process.env.CARGO || 'cargo',
-    args: [
-      'install',
-      '--locked',
-      '--git',
-      repository,
-      '--rev',
-      OPENIDEA_REVISION,
-      '--target',
-      triple,
-      '--bin',
-      'openidea-server',
-      '--root',
-      install,
-      'ide-host'
-    ],
+    args: openIdeaCargoInstallArgs(install, triple),
     cwd: root,
     env: {
       ...process.env,

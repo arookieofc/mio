@@ -74,6 +74,7 @@ export const OPENIDEA_METHODS = [
       documentActionsProtocol: 1,
       fileMoveProtocol: 1,
       toolsProtocol: 1,
+      serviceInstallProtocol: 1,
       debugProtocol: 1
     })
   }),
@@ -126,9 +127,6 @@ export const OPENIDEA_METHODS = [
         return readToolInstall(owner, handle)
       }
       const binary = await configuredOpenIdeaServer()
-      if (!binary) {
-        throw new Error('OpenIDEA is unavailable on this workspace host.')
-      }
       return readProjectTools(binary, owner)
     }
   }),
@@ -139,9 +137,6 @@ export const OPENIDEA_METHODS = [
     handler: async ({ worktree, operation }, ctx) => {
       const owner = await resolveOpenIdeaWorkspace(ctx, worktree)
       const binary = await configuredOpenIdeaServer()
-      if (!binary) {
-        throw new Error('OpenIDEA is unavailable on this workspace host.')
-      }
       return manageToolInstall(binary, owner, operation)
     }
   }),

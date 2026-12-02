@@ -1,3 +1,5 @@
+import { ProjectToolInstallProgress } from './ProjectToolInstallProgress'
+import { refreshOpenIdeaRoutes } from '../codemirror/openidea-editor-route'
 import { ProjectToolList } from './ProjectToolList'
 import { useEffect, useState } from 'react'
 import { RefreshCw } from 'lucide-react'
@@ -115,8 +117,11 @@ function ToolCatalog({
         if (!current) {
           return
         }
+        if (result.kind !== 'service') {
+          refreshOpenIdeaRoutes()
+        }
         setCatalog(result)
-        if (result.kind === 'catalog' && result.latest) {
+        if (result.kind !== 'restricted' && result.latest) {
           const latest = result.latest
           setHandle((previous) => previous || latest.handle)
         }
@@ -154,6 +159,9 @@ function ToolCatalog({
           setJob(next)
           timer = setTimeout(() => void read(), 600)
         } else {
+          if (next.state === 'installed') {
+            refreshOpenIdeaRoutes()
+          }
           const updated = await client.request<ProjectToolCatalog>('editor.projectTools', {})
           if (current) {
             setCatalog(updated)
@@ -172,8 +180,8 @@ function ToolCatalog({
       clearTimeout(timer)
     }
   }, [client, handle, attempt])
-  async function install(tool: ProjectTool) {
-    if (catalog?.kind !== 'catalog' || busy) {
+  async function install(tool?: ProjectTool) {
+    if (!catalog || catalog.kind === 'restricted' || busy) {
       return
     }
     setBusy(true)
@@ -181,7 +189,9 @@ function ToolCatalog({
     const id = createNonSecureContextUuid()
     try {
       const next = await client.request<ToolInstall>('editor.installProjectTool', {
-        operation: { kind: 'install', handle: id, name: tool.name, expectedRoot: catalog.root }
+        operation: tool
+          ? { kind: 'install', handle: id, name: tool.name, expectedRoot: catalog.root }
+          : { kind: 'installService', handle: id, expectedRoot: catalog.root }
       })
       setJob(next)
       setHandle(next.handle)
@@ -252,6 +262,31 @@ function ToolCatalog({
           {t('ideTools.loading', 'Finding tools on the workspace host…')}
         </p>
       )}
+      {job && <ProjectToolInstallProgress job={job} busy={busy} cancel={cancel} />}
+      {catalog?.kind === 'service' && (
+        <>
+          <p className="text-sm">
+            {catalog.canInstall
+              ? t(
+                  'ideTools.buildService',
+                  'Build the IDE service on this host with Git, Rust 1.96 or later, Cargo and a native build toolchain. You can close this dialog during the build.'
+                )
+              : t(
+                  'ideTools.serviceOverride',
+                  'Check the IDE executable configured on this host in ORCA_OPENIDEA_SERVER.'
+                )}
+          </p>
+          {catalog.canInstall && (
+            <Button
+              size="sm"
+              disabled={busy || job?.state === 'installing' || job?.state === 'cancelling'}
+              onClick={() => void install()}
+            >
+              {t('ideTools.installService', 'Install IDE service')}
+            </Button>
+          )}
+        </>
+      )}
       {catalog?.kind === 'restricted' && (
         <>
           <p className="text-sm">
@@ -271,7 +306,6 @@ function ToolCatalog({
           job={job}
           busy={busy}
           install={install}
-          cancel={cancel}
         />
       )}
     </div>

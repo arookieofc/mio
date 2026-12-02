@@ -5,6 +5,8 @@ import type {
   ToolInstall,
   ToolInstallOperation
 } from '../../../shared/rpc-contract/editor/openidea-tools'
+import { installOpenIdeaService } from './openidea-service-install'
+import { installedOpenIdeaPath } from './openidea-server'
 import { acquireOpenIdeaProject } from './openidea-project'
 
 type Owner = { caller: string; root: string; worktreeId: string }
@@ -68,7 +70,8 @@ class Installation {
   constructor(
     readonly owner: Owner,
     handle: string,
-    name: string
+    name: string,
+    readonly service: boolean
   ) {
     this.snapshot = { handle, name, state: 'installing', message: '', fraction: null }
   }
@@ -81,8 +84,22 @@ class Installation {
     )
   }
 
-  async run(binary: string) {
+  async run(binary: string | undefined) {
+    const build = new AbortController()
     try {
+      if (this.service) {
+        if (!binary) {
+          this.cancelRequest = async () => build.abort()
+          await installOpenIdeaService(build.signal, (line) => {
+            this.snapshot.message = line
+          })
+        }
+        this.snapshot.state = 'installed'
+        return
+      }
+      if (!binary) {
+        throw new Error('The workspace IDE service is unavailable.')
+      }
       const held = await acquireOpenIdeaProject(binary, this.owner.root, this.owner.caller)
       try {
         const server = held.server
@@ -153,11 +170,12 @@ class Installation {
       this.snapshot.state =
         this.snapshot.state === 'activating'
           ? 'activationFailed'
-          : error.cancelled
+          : build.signal.aborted || error.cancelled
             ? 'cancelled'
             : 'failed'
       this.snapshot.message = error.message.slice(-2048)
     } finally {
+      this.cancelRequest = undefined
       active = undefined
       setTimeout(() => installs.delete(this.snapshot.handle), 15 * 60_000).unref()
     }
@@ -191,7 +209,20 @@ export function readToolInstall(owner: Owner, handle: string): ToolInstall {
   return { ...install.snapshot }
 }
 
-export async function readProjectTools(binary: string, owner: Owner): Promise<ProjectToolCatalog> {
+export async function readProjectTools(
+  binary: string | undefined,
+  owner: Owner
+): Promise<ProjectToolCatalog> {
+  const job = Array.from(installs.values()).findLast((job) => job.ownedBy(owner))
+  const latest = job ? { ...job.snapshot } : null
+  if (!binary) {
+    return {
+      kind: 'service',
+      root: owner.root,
+      canInstall: Boolean(installedOpenIdeaPath()),
+      latest
+    }
+  }
   const held = await acquireOpenIdeaProject(binary, owner.root, owner.caller)
   try {
     const status = await held.server.invoke<{ trusted: boolean }>('project_trust_status', {
@@ -201,33 +232,41 @@ export async function readProjectTools(binary: string, owner: Owner): Promise<Pr
       return { kind: 'restricted', root: owner.root }
     }
     const tools = await listTools(held.server)
-    const latest = Array.from(installs.values()).findLast((job) => job.ownedBy(owner))
     return {
       kind: 'catalog',
       root: owner.root,
       tools,
-      latest: latest ? { ...latest.snapshot } : null
+      latest
     }
   } finally {
     held.release()
   }
 }
 
-export async function manageToolInstall(binary: string, owner: Owner, op: ToolInstallOperation) {
-  if (op.kind === 'install' && op.expectedRoot !== owner.root) {
+export async function manageToolInstall(
+  binary: string | undefined,
+  owner: Owner,
+  op: ToolInstallOperation
+) {
+  if (op.kind !== 'cancel' && op.expectedRoot !== owner.root) {
     throw new Error('The workspace path changed. Refresh the tool list.')
   }
+  const name = op.kind === 'install' ? op.name : 'OpenIDEA'
   let job = installs.get(op.handle)
-  if (!job && op.kind === 'install') {
+  if (!job && op.kind !== 'cancel') {
     if (active) {
       throw new Error('Another tool installation is in progress on this host.')
     }
-    job = new Installation(owner, op.handle, op.name)
+    job = new Installation(owner, op.handle, name, op.kind === 'installService')
     active = job
     installs.set(op.handle, job)
     void job.run(binary)
   }
-  if (!job?.ownedBy(owner) || (op.kind === 'install' && job.snapshot.name !== op.name)) {
+  if (
+    !job?.ownedBy(owner) ||
+    (op.kind !== 'cancel' &&
+      (job.snapshot.name !== name || job.service !== (op.kind === 'installService')))
+  ) {
     throw new Error('Tool installation is unavailable in this workspace.')
   }
   if (op.kind === 'cancel') {
