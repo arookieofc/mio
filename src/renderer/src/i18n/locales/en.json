@@ -25301,6 +25301,13 @@
       "itemSafari": "Fix the Safari login bug"
     }
   },
+  "ideFileMove": {
+    "unavailable": "Reference updates unavailable",
+    "only": "Rename only",
+    "title": "Rename and update references",
+    "description": "Rename {{from}} to {{to}} and update these references?",
+    "apply": "Rename and update"
+  },
   "ideDocument": {
     "unavailable": "The IDE service is unavailable for this file.",
     "format": "Format Document",

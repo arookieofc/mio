@@ -18,7 +18,7 @@ export type EditorEditTarget = NonNullable<
 type Draft = { relativePath: string; text: string }
 export const changed = 'A workspace draft changed. Refresh the edit preview.'
 
-function captureDrafts(workspace: EditorSourceWorkspace) {
+export function captureDrafts(workspace: EditorSourceWorkspace) {
   const state = useAppStore.getState()
   const drafts = new Map<string, Draft>()
   for (const file of openEditorFilesOnHost(

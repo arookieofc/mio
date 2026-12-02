@@ -374,6 +374,7 @@ import {
 } from './connectors/connector-params'
 import { OpenIdeaDebugConnect, OpenIdeaDebugRequest } from './editor/openidea-debug'
 import { OpenIdeaDocumentParams } from './editor/openidea-document'
+import { OpenIdeaFileMoveParams } from './editor/openidea-file-move'
 import { OpenIdeaCompletionParams, OpenIdeaSymbolSearchParams } from './editor/openidea-params'
 import { OpenIdeaRunParams, OpenIdeaTrustRunProject } from './editor/openidea-run'
 import { OpenIdeaToolInstallParams, OpenIdeaToolReadParams } from './editor/openidea-tools'
@@ -1595,6 +1596,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'editor.projectRun': OpenIdeaRunParams,
   'editor.projectSymbols': OpenIdeaSymbolSearchParams,
   'editor.projectTools': OpenIdeaToolReadParams,
+  'editor.refactorFileMove': OpenIdeaFileMoveParams,
   'editor.trustRunProject': OpenIdeaTrustRunProject,
   'emulator.attach': AttachParamsOfEmulatorParams,
   'emulator.availability': EmulatorAvailabilityParams,

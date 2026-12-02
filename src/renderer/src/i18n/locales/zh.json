@@ -24712,6 +24712,13 @@
       "cta": "创建 bot"
     }
   },
+  "ideFileMove": {
+    "unavailable": "无法更新引用",
+    "only": "仅重命名",
+    "title": "重命名并更新引用",
+    "description": "将 {{from}} 重命名为 {{to}} 并更新以下引用？",
+    "apply": "重命名并更新"
+  },
   "ideDocument": {
     "unavailable": "此文件无法使用 IDE 服务。",
     "format": "格式化文档",

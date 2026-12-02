@@ -1,3 +1,4 @@
+import type { ConfirmationDialogContextValue } from '@/components/dismiss/confirmation/confirmation-dialog-context'
 import { toast } from 'sonner'
 import { basename, dirname, joinPath } from '@/lib/path'
 import { commitFileExplorerOp } from '@/components/right-sidebar/file-explorer/mutations/fileExplorerUndoRedo'
@@ -23,6 +24,7 @@ type RenameFileArgs = {
   newName: string
   worktreeId: string
   worktreePath: string
+  confirmRefactor: ConfirmationDialogContextValue
   operationOwner?: FileExplorerOperationOwner
   refreshDir?: (dirPath: string) => Promise<void>
   /** The file is an open user-named document, so the rename (and its Undo) may go anywhere. */
@@ -59,7 +61,24 @@ export async function renameFileOnDisk(args: RenameFileArgs): Promise<void> {
 
   try {
     operationGuard.assertCurrent()
+    const refactor =
+      operationRoute.connectionId || args.documentScoped
+        ? null
+        : await (
+            await import('./refactor-file-move')
+          ).prepareFileMove(
+            { target: operationRoute.target, worktreeId, root: worktreePath },
+            oldPath,
+            newPath,
+            args.confirmRefactor,
+            operationGuard.assertCurrent
+          )
+    if (refactor === 'cancelled') {
+      return
+    }
+    operationGuard.assertCurrent()
     await executeOpenEditorPathMove({
+      mutation: refactor?.(true),
       context: fileContext,
       fromPath: oldPath,
       toPath: newPath,
@@ -72,6 +91,7 @@ export async function renameFileOnDisk(args: RenameFileArgs): Promise<void> {
         operationGuard.assertCurrent()
         await executeOpenEditorPathMove({
           context: fileContext,
+          mutation: refactor?.(false),
           fromPath: newPath,
           toPath: oldPath,
           worktreeId,
@@ -86,6 +106,7 @@ export async function renameFileOnDisk(args: RenameFileArgs): Promise<void> {
         operationGuard.assertCurrent()
         await executeOpenEditorPathMove({
           context: fileContext,
+          mutation: refactor?.(true),
           fromPath: oldPath,
           toPath: newPath,
           worktreeId,

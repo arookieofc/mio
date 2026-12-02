@@ -1,3 +1,4 @@
+import { useConfirmationDialog } from '@/components/dismiss/confirmation/confirmation-dialog-context'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type React from 'react'
 import { toast } from 'sonner'
@@ -49,6 +50,7 @@ export function useFileExplorerInlineInput({
   scrollRef,
   refreshDir
 }: UseFileExplorerInlineInputParams): UseFileExplorerInlineInputResult {
+  const confirmRefactor = useConfirmationDialog()
   const toggleDir = useAppStore((s) => s.toggleDir)
   const openFile = useAppStore((s) => s.openFile)
   const [inlineInput, setInlineInput] = useState<InlineInput | null>(null)
@@ -127,6 +129,7 @@ export function useFileExplorerInlineInput({
       const run = async (): Promise<void> => {
         if (inlineInput.type === 'rename' && inlineInput.existingPath) {
           await renameFileOnDisk({
+            confirmRefactor,
             oldPath: inlineInput.existingPath,
             newName: name,
             worktreeId: activeWorktreeId,
@@ -250,7 +253,15 @@ export function useFileExplorerInlineInput({
       setInlineInput(null)
       scheduleScrollFocus()
     },
-    [inlineInput, activeWorktreeId, worktreePath, refreshDir, openFile, scheduleScrollFocus]
+    [
+      inlineInput,
+      activeWorktreeId,
+      worktreePath,
+      refreshDir,
+      openFile,
+      scheduleScrollFocus,
+      confirmRefactor
+    ]
   )
 
   return {

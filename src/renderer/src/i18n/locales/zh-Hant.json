@@ -24553,6 +24553,13 @@
       "cta": "建立機器人"
     }
   },
+  "ideFileMove": {
+    "unavailable": "無法更新參照",
+    "only": "僅重新命名",
+    "title": "重新命名並更新參照",
+    "description": "將 {{from}} 重新命名為 {{to}} 並更新下列參照？",
+    "apply": "重新命名並更新"
+  },
   "ideDocument": {
     "unavailable": "此檔案無法使用 IDE 服務。",
     "format": "格式化文件",

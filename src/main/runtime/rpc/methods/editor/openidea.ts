@@ -1,3 +1,5 @@
+import { OpenIdeaFileMoveParams } from '../../../../../shared/rpc-contract/editor/openidea-file-move'
+import { runFileMove } from '../../../../editor/openidea/openidea-file-move'
 import {
   OpenIdeaToolReadParams,
   OpenIdeaToolInstallParams
@@ -70,9 +72,26 @@ export const OPENIDEA_METHODS = [
       renameProtocol: 1,
       quickFixProtocol: 1,
       documentActionsProtocol: 1,
+      fileMoveProtocol: 1,
       toolsProtocol: 1,
       debugProtocol: 1
     })
+  }),
+  defineMethod({
+    name: 'editor.refactorFileMove',
+    permission: 'workspace',
+    params: OpenIdeaFileMoveParams,
+    handler: async ({ worktree, expectedRoot, operation }, ctx) => {
+      const owner = await resolveOpenIdeaWorkspace(ctx, worktree)
+      if (owner.root !== (await realpath(expectedRoot))) {
+        throw new Error('The workspace directory changed.')
+      }
+      const binary = await configuredOpenIdeaServer()
+      if (!binary) {
+        throw new Error('The workspace IDE service is unavailable.')
+      }
+      return runFileMove(binary, owner, operation)
+    }
   }),
   defineMethod({
     name: 'editor.trustRunProject',

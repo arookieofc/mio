@@ -7,26 +7,13 @@ import type { EditorDocumentAction } from '@/store/code-intelligence/code-intell
 import { useCodeIntelligenceStore } from '@/store/code-intelligence/use-code-intelligence-store'
 import { toLf } from '../../../../../shared/editor/saving/editor-end-of-line'
 import type { OpenIdeaPosition } from '../../../../../shared/rpc-contract/editor/openidea-params'
+import { documentTextChanges } from './openidea-text-edits'
 import { sendOpenIdeaDocument } from './openidea-document-rpc'
 import type { OpenIdeaEditorDocument } from './openidea-editor-document'
 
 function position(doc: Text, offset: number): OpenIdeaPosition {
   const line = doc.lineAt(offset)
   return { line: line.number - 1, col: offset - line.from }
-}
-
-function editOffset(doc: Text, pos: OpenIdeaPosition): number {
-  if (
-    !Number.isInteger(pos.line) ||
-    pos.line < 0 ||
-    pos.line >= doc.lines ||
-    !Number.isInteger(pos.col) ||
-    pos.col < 0 ||
-    pos.col > doc.line(pos.line + 1).length
-  ) {
-    throw new Error(t('ideDocument.invalidRange', 'The provider returned an invalid edit range.'))
-  }
-  return doc.line(pos.line + 1).from + pos.col
 }
 
 async function applyAction(
@@ -92,18 +79,8 @@ async function applyAction(
       t('ideDocument.changed', 'The document or its host changed. Run the action again.')
     )
   }
-  let lastEnd = 0
-  const changes = result.edits
-    .map((edit) => ({
-      from: editOffset(doc, edit.range.start),
-      to: editOffset(doc, edit.range.end),
-      insert: edit.new_text
-    }))
-    .sort((a, b) => a.from - b.from || a.to - b.to)
+  const changes = documentTextChanges(doc, result.edits)
   for (const { from, to } of changes) {
-    if (from < lastEnd || to < from) {
-      throw new Error(t('ideDocument.invalidRange', 'The provider returned an invalid edit range.'))
-    }
     if (scoped && (from < selection.from || to > selection.to)) {
       throw new Error(
         t(
@@ -112,7 +89,6 @@ async function applyAction(
         )
       )
     }
-    lastEnd = to
   }
   const edits = changes.filter(({ from, to, insert }) => doc.sliceString(from, to) !== toLf(insert))
   if (edits.length) {
