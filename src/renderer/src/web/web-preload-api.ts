@@ -55,6 +55,7 @@ import { createWebStarNagApi } from './preload-api/app/web-star-nag-api'
 import { createWebTelemetryApi } from './preload-api/diagnostics/web-telemetry-api'
 import { createPtyApi, createSshApi } from './preload-api/host-capabilities/web-terminal-api'
 import { createWebUiApi } from './preload-api/preferences/web-ui-api'
+import { createTauriNativeUpdaterApi } from './tauri-native-updater-api'
 import { createUpdaterApi } from './preload-api/app/web-updater-api'
 import { createWebWorkspacePortsApi } from './preload-api/host-capabilities/web-workspace-ports-api'
 import { createWebLinkPreviewApi } from './preload-api/browser/web-link-preview-api'
@@ -159,7 +160,7 @@ function createWebPreloadApi(): Omit<Partial<PreloadApi>, 'settings' | 'plugins'
     },
     developerPermissions: createDeveloperPermissionsApi(),
     computerUsePermissions: createComputerUsePermissionsApi(),
-    updater: createUpdaterApi(),
+    updater: createTauriNativeUpdaterApi() ?? createUpdaterApi(),
     shell: createShellApi(),
     skills: createSkillsApi(),
     pty: createPtyApi(),

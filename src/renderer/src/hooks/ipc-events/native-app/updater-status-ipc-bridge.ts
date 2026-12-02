@@ -1,3 +1,4 @@
+import { scheduleTauriUpdateChecks } from '../../../web/tauri-native-updater-api'
 import { toast } from 'sonner'
 import type { UpdateStatus } from '../../../../../shared/updater/update-status-types'
 import { translate } from '@/i18n/i18n'
@@ -39,7 +40,7 @@ export function registerUpdaterStatusIpcBridge(unsubs: (() => void)[]): void {
   // Current behavior intentionally permits the initial snapshot to overwrite an earlier push.
   window.api.updater.getStatus().then(applyUpdaterStatus)
 
-  unsubs.push(window.api.updater.onStatus(applyUpdaterStatus))
+  unsubs.push(window.api.updater.onStatus(applyUpdaterStatus), scheduleTauriUpdateChecks())
   unsubs.push(
     window.api.updater.onClearDismissal(() => {
       useAppStore.getState().clearDismissedUpdateVersion()

@@ -265,8 +265,10 @@ first native slice covers the low-risk operations that the renderer already expe
   Proven live by `tauri-poc/scripts/check-window-state.mjs` (exact restore, off-screen
   fallback, maximized restore, and file/live agreement).
 - a signed updater bridge for version/status checks, download progress, and quit-and-install;
-  release endpoints and the public key are intentionally supplied per build through
-  `ORCA_TAURI_UPDATER_ENDPOINTS` and `ORCA_TAURI_UPDATER_PUBLIC_KEY`.
+  Mio embeds its GitHub Releases endpoint and public key in `src-tauri/tauri.conf.json`.
+  The **Mio desktop release** workflow signs each platform with the GitHub Actions secret
+  `TAURI_SIGNING_PRIVATE_KEY` and prepares a draft containing the installers and `latest.json`.
+  Publishing the draft makes that version available to installed clients.
 - host-owned SSH target storage, `~/.ssh/config` import and picker resolution, direct ssh2
   connect/disconnect, remote directory browsing, and direct port forwards through the runtime
   RPC boundary, including persistence across reconnects and app restarts. Password/passphrase

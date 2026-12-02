@@ -71,7 +71,7 @@ mod system_fonts;
 mod workflow_command;
 // mod system_tray;
 // mod terminal_desync;
-// mod updater;
+mod updater;
 mod window_state;
 // mod windows_admin;
 // mod workspace_space;
@@ -298,7 +298,18 @@ fn current_platform() -> &'static str {
 }
 
 #[tauri::command]
-fn poc_app_identity() -> NativeAppIdentity {
+fn poc_app_identity(app: AppHandle) -> NativeAppIdentity {
+    if !cfg!(debug_assertions) {
+        return NativeAppIdentity {
+            name: app.package_info().name.clone(),
+            is_dev: false,
+            dev_label: None,
+            dev_branch: None,
+            dev_worktree_name: None,
+            dev_repo_root: None,
+            dock_badge_label: None,
+        };
+    }
     let repo_root = std::env::var("ORCA_DEV_REPO_ROOT").ok().or_else(|| {
         std::env::current_dir()
             .ok()
@@ -309,8 +320,8 @@ fn poc_app_identity() -> NativeAppIdentity {
     NativeAppIdentity {
         name: branch
             .as_ref()
-            .map(|branch| format!("Orca: {branch}"))
-            .unwrap_or_else(|| "Orca Dev".to_string()),
+            .map(|branch| format!("Mio: {branch}"))
+            .unwrap_or_else(|| "Mio Dev".to_string()),
         is_dev: true,
         dev_label: branch.clone().or_else(|| worktree_name.clone()),
         dev_branch: branch,
@@ -1011,6 +1022,8 @@ fn main() {
     tauri::Builder::default()
         .plugin(tauri_plugin_clipboard_manager::init())
         .plugin(tauri_plugin_dialog::init())
+        .plugin(tauri_plugin_updater::Builder::new().build())
+        .manage(updater::UpdaterState::default())
         .plugin(
             tauri_plugin_opener::Builder::new()
                 .open_js_links_on_click(false)
@@ -1261,15 +1274,14 @@ fn main() {
             code_lsp::poc_lsp_apply_workspace_edit,
             code_lsp::poc_lsp_server_statuses,
             code_lsp::poc_lsp_install_server,
-            // Updater and Workspace Space window removed.
-            // updater::poc_updater_get_version,
-            // updater::poc_updater_get_status,
-            // updater::poc_updater_check,
-            // updater::poc_updater_list_builds,
-            // updater::poc_updater_download,
-            // updater::poc_updater_quit_and_install,
-            // updater::poc_updater_dismiss_nudge,
-            // updater::poc_updater_dismiss_available_update,
+            updater::poc_updater_get_version,
+            updater::poc_updater_get_status,
+            updater::poc_updater_check,
+            updater::poc_updater_list_builds,
+            updater::poc_updater_download,
+            updater::poc_updater_quit_and_install,
+            updater::poc_updater_dismiss_nudge,
+            updater::poc_updater_dismiss_available_update,
             // workspace_space::poc_workspace_space_open,
             // workspace_space::poc_workspace_space_close,
             // workspace_space::poc_workspace_space_publish_window_state,

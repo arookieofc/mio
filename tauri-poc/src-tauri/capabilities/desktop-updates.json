@@ -1,0 +1,15 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "desktop-updates",
+  "windows": ["main"],
+  "permissions": [
+    "allow-poc-updater-check",
+    "allow-poc-updater-dismiss-available-update",
+    "allow-poc-updater-dismiss-nudge",
+    "allow-poc-updater-download",
+    "allow-poc-updater-get-status",
+    "allow-poc-updater-get-version",
+    "allow-poc-updater-list-builds",
+    "allow-poc-updater-quit-and-install"
+  ]
+}
