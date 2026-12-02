@@ -1,3 +1,4 @@
+import { ProjectServiceInstall } from './ProjectServiceInstall'
 import { ProjectToolInstallProgress } from './ProjectToolInstallProgress'
 import { refreshOpenIdeaRoutes } from '../codemirror/openidea-editor-route'
 import { ProjectToolList } from './ProjectToolList'
@@ -24,7 +25,8 @@ import { createNonSecureContextUuid } from '../../../../../shared/identifiers/no
 import type {
   ProjectToolCatalog,
   ProjectTool,
-  ToolInstall
+  ToolInstall,
+  ServiceInstallMethod
 } from '../../../../../shared/rpc-contract/editor/openidea-tools'
 
 type Client = NonNullable<ReturnType<typeof editorWorkspaceClient>>
@@ -180,7 +182,7 @@ function ToolCatalog({
       clearTimeout(timer)
     }
   }, [client, handle, attempt])
-  async function install(tool?: ProjectTool) {
+  async function install(tool?: ProjectTool, method?: ServiceInstallMethod) {
     if (!catalog || catalog.kind === 'restricted' || busy) {
       return
     }
@@ -191,7 +193,7 @@ function ToolCatalog({
       const next = await client.request<ToolInstall>('editor.installProjectTool', {
         operation: tool
           ? { kind: 'install', handle: id, name: tool.name, expectedRoot: catalog.root }
-          : { kind: 'installService', handle: id, expectedRoot: catalog.root }
+          : { kind: 'installService', handle: id, expectedRoot: catalog.root, method }
       })
       setJob(next)
       setHandle(next.handle)
@@ -264,28 +266,11 @@ function ToolCatalog({
       )}
       {job && <ProjectToolInstallProgress job={job} busy={busy} cancel={cancel} />}
       {catalog?.kind === 'service' && (
-        <>
-          <p className="text-sm">
-            {catalog.canInstall
-              ? t(
-                  'ideTools.buildService',
-                  'Build the IDE service on this host with Git, Rust 1.96 or later, Cargo and a native build toolchain. You can close this dialog during the build.'
-                )
-              : t(
-                  'ideTools.serviceOverride',
-                  'Check the IDE executable configured on this host in ORCA_OPENIDEA_SERVER.'
-                )}
-          </p>
-          {catalog.canInstall && (
-            <Button
-              size="sm"
-              disabled={busy || job?.state === 'installing' || job?.state === 'cancelling'}
-              onClick={() => void install()}
-            >
-              {t('ideTools.installService', 'Install IDE service')}
-            </Button>
-          )}
-        </>
+        <ProjectServiceInstall
+          catalog={catalog}
+          disabled={busy || job?.state === 'installing' || job?.state === 'cancelling'}
+          install={(method) => void install(undefined, method)}
+        />
       )}
       {catalog?.kind === 'restricted' && (
         <>

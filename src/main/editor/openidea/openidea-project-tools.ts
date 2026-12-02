@@ -3,8 +3,10 @@ import type {
   ProjectTool,
   ProjectToolCatalog,
   ToolInstall,
+  ServiceInstallMethod,
   ToolInstallOperation
 } from '../../../shared/rpc-contract/editor/openidea-tools'
+import { openIdeaPrebuildSource } from './openidea-service-prebuild'
 import { installOpenIdeaService } from './openidea-service-install'
 import { installedOpenIdeaPath } from './openidea-server'
 import { acquireOpenIdeaProject } from './openidea-project'
@@ -71,7 +73,7 @@ class Installation {
     readonly owner: Owner,
     handle: string,
     name: string,
-    readonly service: boolean
+    readonly service: ServiceInstallMethod | null
   ) {
     this.snapshot = { handle, name, state: 'installing', message: '', fraction: null }
   }
@@ -90,7 +92,7 @@ class Installation {
       if (this.service) {
         if (!binary) {
           this.cancelRequest = async () => build.abort()
-          await installOpenIdeaService(build.signal, (line) => {
+          await installOpenIdeaService(this.service, build.signal, (line) => {
             this.snapshot.message = line
           })
         }
@@ -220,6 +222,7 @@ export async function readProjectTools(
       kind: 'service',
       root: owner.root,
       canInstall: Boolean(installedOpenIdeaPath()),
+      prebuild: openIdeaPrebuildSource(),
       latest
     }
   }
@@ -252,20 +255,20 @@ export async function manageToolInstall(
     throw new Error('The workspace path changed. Refresh the tool list.')
   }
   const name = op.kind === 'install' ? op.name : 'OpenIDEA'
+  const service = op.kind === 'installService' ? (op.method ?? 'source') : null
   let job = installs.get(op.handle)
   if (!job && op.kind !== 'cancel') {
     if (active) {
       throw new Error('Another tool installation is in progress on this host.')
     }
-    job = new Installation(owner, op.handle, name, op.kind === 'installService')
+    job = new Installation(owner, op.handle, name, service)
     active = job
     installs.set(op.handle, job)
     void job.run(binary)
   }
   if (
     !job?.ownedBy(owner) ||
-    (op.kind !== 'cancel' &&
-      (job.snapshot.name !== name || job.service !== (op.kind === 'installService')))
+    (op.kind !== 'cancel' && (job.snapshot.name !== name || job.service !== service))
   ) {
     throw new Error('Tool installation is unavailable in this workspace.')
   }

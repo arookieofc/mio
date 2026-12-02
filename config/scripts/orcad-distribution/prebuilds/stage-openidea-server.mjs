@@ -34,7 +34,7 @@ const rustTargets = {
   'linux-arm64-musl': 'aarch64-unknown-linux-musl'
 }
 
-async function sha256(path) {
+export async function openIdeaFileSha256(path) {
   const hash = createHash('sha256')
   for await (const chunk of createReadStream(path)) {
     hash.update(chunk)
@@ -52,7 +52,7 @@ async function stageFile(source, destination, executable) {
   if (
     exists?.size === (await stat(source)).size &&
     (!executable || (exists.mode & 0o111) === 0o111) &&
-    (await sha256(source)) === (await sha256(destination))
+    (await openIdeaFileSha256(source)) === (await openIdeaFileSha256(destination))
   ) {
     return
   }
@@ -70,17 +70,46 @@ async function stageFile(source, destination, executable) {
   }
 }
 
-async function ensureInstalled(triple, filename) {
+export function openIdeaBuildInstall(target) {
+  const triple = rustTargets[target]
+  if (!triple) {
+    throw new Error(`Unknown OpenIDEA server target: ${target}`)
+  }
+  return join(root, '.cache', 'openidea-build', OPENIDEA_REVISION, triple)
+}
+
+async function ensureInstalled(target, filename, linuxRelease) {
   const cache = join(root, '.cache', 'openidea-build')
-  const install = join(cache, OPENIDEA_REVISION, triple)
+  const triple = rustTargets[target]
+  const install = linuxRelease
+    ? join(openIdeaBuildInstall(target), 'glibc-2.31')
+    : openIdeaBuildInstall(target)
   const binary = join(install, 'bin', filename)
   if ((await stat(binary, { throwIfNoEntry: false }))?.isFile()) {
     return binary
   }
   const targetDir = join(process.env.CARGO_TARGET_DIR ?? join(cache, 'target'), OPENIDEA_REVISION)
+  let args = openIdeaCargoInstallArgs(install, triple)
+  let program = process.env.CARGO || 'cargo'
+  if (linuxRelease) {
+    await mkdir(install, { recursive: true })
+    program = 'docker'
+    args = [
+      'run',
+      '--rm',
+      '-v',
+      `${install}:/install`,
+      'rust:1.96-bullseye@sha256:21d112adb6ab370d39eef8f861f10b42342419b9569e7a05dac15e19eb65a3b4',
+      'sh',
+      '-ec',
+      'apt-get update -qq && apt-get install -y --no-install-recommends cmake clang libclang-dev && exec cargo "$@"',
+      'cargo',
+      ...openIdeaCargoInstallArgs('/install', triple)
+    ]
+  }
   const result = runProcessSync({
-    program: process.env.CARGO || 'cargo',
-    args: openIdeaCargoInstallArgs(install, triple),
+    program,
+    args,
     cwd: root,
     env: {
       ...process.env,
@@ -99,14 +128,14 @@ async function ensureInstalled(triple, filename) {
   return binary
 }
 
-export async function stageOpenIdeaServer(slotRoot, target) {
+export async function stageOpenIdeaServer(slotRoot, target, { linuxRelease = false } = {}) {
   const triple = rustTargets[target]
   if (!triple) {
     throw new Error(`Unknown OpenIDEA server target: ${target}`)
   }
   const windows = target.startsWith('win32-')
   const destination = join(slotRoot, openIdeaServerArtifact(windows))
-  const source = await ensureInstalled(triple, basename(destination))
+  const source = await ensureInstalled(target, basename(destination), linuxRelease)
   if (target === currentTarget()) {
     const probe = runProcessSync({ program: source, args: ['--version'] })
     if (probe.code !== 0 || !probe.stdout.trim().endsWith(` (protocol ${OPENIDEA_PROTOCOL})`)) {

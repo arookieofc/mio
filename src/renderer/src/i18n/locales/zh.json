@@ -24749,6 +24749,9 @@
     "reload": "刷新修复建议"
   },
   "ideTools": {
+    "prebuildLocal": "使用主机管理员预置的软件包安装 IDE 服务。",
+    "prebuildRelease": "从 Mio 发布版本下载适用于这台主机的 IDE 服务。",
+    "buildFromSource": "从源码构建",
     "buildService": "在这台主机上使用 Git、Rust 1.96 或更高版本、Cargo 和原生编译工具链构建 IDE 服务。构建期间可以关闭此对话框。",
     "serviceOverride": "请检查此主机上 ORCA_OPENIDEA_SERVER 指定的 IDE 可执行文件。",
     "installService": "安装 IDE 服务",

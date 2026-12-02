@@ -24590,6 +24590,9 @@
     "reload": "重新整理修正建議"
   },
   "ideTools": {
+    "prebuildLocal": "使用主機管理員預先放置的套件安裝 IDE 服務。",
+    "prebuildRelease": "從 Mio 發行版本下載適用於這台主機的 IDE 服務。",
+    "buildFromSource": "從原始碼建置",
     "buildService": "在這台主機上使用 Git、Rust 1.96 或更新版本、Cargo 和原生編譯工具鏈建置 IDE 服務。建置期間可關閉此對話框。",
     "serviceOverride": "請檢查此主機上 ORCA_OPENIDEA_SERVER 指定的 IDE 執行檔。",
     "installService": "安裝 IDE 服務",
