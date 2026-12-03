@@ -36,6 +36,9 @@
     "noLogExcerpt": "No hay ningún extracto del registro disponible.",
     "refreshingDetails": "Actualizando los detalles de la comprobación…"
   },
+  "projectProblems": {
+    "buildCount": "Problemas de compilación: {{count}}"
+  },
   "settings": {
     "chat": {
       "permissionsAgentsLink": "Configuración → Agentes",

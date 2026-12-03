@@ -2,6 +2,7 @@ import type { RunConfig } from './openidea-run-configs'
 import type { startOpenIdeaServer } from './openidea-server'
 
 type Server = ReturnType<typeof startOpenIdeaServer>
+export type RunOutput = (text: string, kind: 'stdout' | 'stderr' | 'system') => void
 type Exit = { type: string; run: number; code: number | null }
 
 export class OpenIdeaRunProcess {
@@ -10,8 +11,11 @@ export class OpenIdeaRunProcess {
   private stopping = false
   constructor(private readonly server: Server) {}
 
-  async start(config: RunConfig, output: (text: string) => void, running: () => void) {
-    const channel = this.server.outputChannel<{ text: string }>(({ text }) => output(text))
+  async start(config: RunConfig, output: RunOutput, running: () => void) {
+    const channel = this.server.outputChannel<{
+      text: string
+      kind: 'stdout' | 'stderr' | 'system'
+    }>(({ text, kind }) => output(text, kind))
     this.request = channel.id
     const end = Promise.withResolvers<{ id: number; code: number | null }>()
     const early = new Map<number, number | null>()

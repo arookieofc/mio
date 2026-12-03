@@ -10,8 +10,10 @@ import type {
 import { acquireOpenIdeaProject } from './openidea-project'
 import { readRunReports, runTestSource } from './openidea-run-reports'
 import { loadRunConfigs, type RunConfig } from './openidea-run-configs'
-import { OpenIdeaRunProcess } from './openidea-run-process'
-import { executeTaskPlan, readWorkspaceTasks, type TaskPlan } from './openidea-task-plan'
+import { OpenIdeaRunProcess, type RunOutput } from './openidea-run-process'
+import { TaskProblems } from './openidea-task-problems'
+import { runTaskGraph } from './openidea-run-task-graph'
+import { readWorkspaceTasks, type TaskPlan } from './openidea-task-plan'
 
 export type RunOwner = { caller: string; root: string; worktreeId: string }
 type Start = Extract<OpenIdeaRunOperation, { kind: 'start' }>
@@ -21,6 +23,11 @@ const OUTPUT_LIMIT = 64 * 1024
 export class ProjectRun {
   name: string
   state: ProjectRunSummary['state'] = 'starting'
+  readonly problems = new TaskProblems()
+  private watcherReady = false
+  get debugReady() {
+    return this.state === 'running' && this.watcherReady
+  }
   private output = ''
   private outputLength = 0
   private stopping = false
@@ -43,7 +50,16 @@ export class ProjectRun {
     this.cwd = owner.root
   }
   get revision() {
-    return [this.state, this.outputLength, this.tests.length, this.error].join(':').slice(0, 100)
+    return [
+      this.state,
+      this.outputLength,
+      this.problems.items.size,
+      this.debugReady,
+      this.tests.length,
+      this.error
+    ]
+      .join(':')
+      .slice(0, 100)
   }
   summary(): ProjectRunSummary {
     return {
@@ -59,6 +75,8 @@ export class ProjectRun {
       revision: this.revision,
       output: this.output,
       outputEnd: this.outputLength,
+      debugReady: this.debugReady,
+      taskProblemCount: this.problems.count,
       omitted: this.omitted,
       exitCode: this.exitCode,
       error: this.error,
@@ -94,12 +112,12 @@ export class ProjectRun {
       throw new Error('Task stopped')
     }
   }
-  private async execute(held: Project, config: RunConfig) {
+  private async execute(held: Project, config: RunConfig, output: RunOutput = this.append) {
     this.check()
     const process = new OpenIdeaRunProcess(held.server)
     this.processes.add(process)
     try {
-      return await process.start(config, this.append, () => {
+      return await process.start(config, output, () => {
         if (!this.stopping) {
           this.state = 'running'
         }
@@ -108,35 +126,26 @@ export class ProjectRun {
       this.processes.delete(process)
     }
   }
-  private async runTasks(held: Project, plan: TaskPlan) {
-    const children = new Set<Promise<void>>()
-    const run = async (name: string, config: RunConfig) => {
-      this.append(`[${name}]\n`)
-      const { code } = await this.execute(held, config)
-      if (code !== 0 && !this.failedDependency && !this.stopping) {
+  private runTasks(held: Project, plan: TaskPlan, debug: boolean) {
+    this.problems.begin([...plan.steps.values()].some((step) => step.matchers?.length))
+    return runTaskGraph(plan, debug, this.problems, {
+      execute: (config, output) => this.execute(held, config, output),
+      append: this.append,
+      check: this.check,
+      exit: (code) => {
         this.exitCode = code
-        throw new Error(`Task "${name}" exited with ${code ?? 'a signal'}`)
+      },
+      ready: () => {
+        this.watcherReady = true
+      },
+      stop: async () => {
+        this.failedDependency = true
+        await Promise.allSettled([...this.processes].map((child) => child.stop()))
       }
-    }
-    try {
-      await executeTaskPlan(
-        plan,
-        (step, config) => {
-          const child = run(step.name, config)
-          children.add(child)
-          return child
-        },
-        this.check
-      )
-      this.exitCode = this.stopping ? null : 0
-    } catch (error) {
-      this.failedDependency = true
-      await Promise.allSettled([...this.processes].map((child) => child.stop()))
-      await Promise.allSettled(children)
-      throw error
-    }
+    })
   }
   async launch(binary: string, prepared?: TaskPlan) {
+    const debug = Boolean(prepared)
     let held: Project | undefined
     try {
       held = await acquireOpenIdeaProject(binary, this.owner.root, this.owner.caller)
@@ -160,7 +169,7 @@ export class ProjectRun {
             : undefined
           prepared = await tasks.plan(label, file)
         }
-        await this.runTasks(held, prepared)
+        await this.runTasks(held, prepared, debug)
       } else {
         const item = (await loadRunConfigs(held.server)).find(
           ({ summary }) =>

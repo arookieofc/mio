@@ -36,7 +36,11 @@ export const OpenIdeaDebugRequest = lazyZodSchema(() => {
     handle: z.uuid(),
     operation: z.discriminatedUnion('command', [
       z.object({ command: z.literal('start'), config }),
-      z.object({ command: z.literal('prepare_tasks'), tasks: workspaceTasks }),
+      z.object({
+        command: z.literal('prepare_tasks'),
+        tasks: workspaceTasks,
+        watchReadiness: z.literal(true).optional()
+      }),
       z.object({ command: z.literal('release') }),
       z.object({
         command: z.literal('set_breakpoints'),

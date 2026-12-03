@@ -21,11 +21,13 @@ export function workspaceEditorActions(t: Translate) {
 export function openWorkspaceEditorDialog(
   modal: 'project-run' | 'project-problems',
   worktreeId: string,
-  hostId: ExecutionHostId
+  hostId: ExecutionHostId,
+  taskRun?: string
 ) {
   const host = parseExecutionHostId(hostId)
   useAppStore.getState().openModal(modal, {
     worktreeId,
+    taskRun,
     hostId,
     pairingRevision:
       host?.kind === 'runtime' ? getRuntimeEnvironmentRevision(host.environmentId) : undefined

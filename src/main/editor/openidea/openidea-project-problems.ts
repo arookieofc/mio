@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto'
-import { relative, sep } from 'node:path'
+import { taskProblemPage, taskProblemSource } from './openidea-project-run'
+import { problemSource } from './openidea-task-problems'
 import type { OpenIdeaDiagnostic } from '../../../shared/rpc-contract/editor/openidea-document'
 import {
   PROBLEMS_PAGE_SIZE,
@@ -11,7 +12,6 @@ import {
 } from '../../../shared/rpc-contract/editor/openidea-problems'
 import { relativePathInsideRoot } from '../../../shared/file-access/cross-platform-path'
 import { acquireOpenIdeaProject } from './openidea-project'
-import { canonicalProjectPath } from './openidea-project-path'
 import { openIdeaErrorDetails } from './openidea-server'
 
 type Owner = { caller: string; worktreeId: string; root: string }
@@ -59,19 +59,7 @@ class ProjectInspection {
   }
 
   async source(index: number) {
-    const item = this.items[index]
-    if (!item) {
-      return null
-    }
-    const root = this.owner.root
-    const file = await canonicalProjectPath(root, item.relativePath).catch(() => null)
-    return file
-      ? {
-          relativePath: relative(root, file).split(sep).join('/'),
-          line: item.line,
-          column: item.column
-        }
-      : null
+    return problemSource(this.owner.root, this.items[index])
   }
 
   async cancel() {
@@ -202,6 +190,9 @@ export async function inspectProjectProblems(
   owner: Owner,
   op: ProblemsOperation
 ): Promise<ProblemsResult> {
+  if (op.kind === 'taskSource') {
+    return { kind: 'source', location: await taskProblemSource(owner, op.handle, op.index) }
+  }
   const key = JSON.stringify([owner.caller, owner.worktreeId, owner.root])
   let scan = inspections.get(key)
   if (op.kind === 'start' && !scan?.active && (scan?.handle ?? null) === op.previous) {
@@ -237,6 +228,7 @@ export async function inspectProjectProblems(
   }
   return {
     kind: 'page',
+    ...(op.kind === 'read' && op.tasks ? { tasks: taskProblemPage(owner, op.tasks) } : {}),
     page:
       scan?.page(
         op.kind === 'read' ? op.offset : 0,

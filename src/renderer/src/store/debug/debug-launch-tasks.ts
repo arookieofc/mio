@@ -17,7 +17,10 @@ async function prepareDebugLaunchTasks(
   if (!connection) {
     throw new Error('Workspace debug tasks require an OpenIDEA execution host')
   }
-  const handle = await connection.call<string | null>('prepare_tasks', { tasks: hooks })
+  const handle = await connection.call<string | null>('prepare_tasks', {
+    tasks: hooks,
+    watchReadiness: true
+  })
   if (!handle) {
     return
   }
@@ -45,6 +48,9 @@ async function prepareDebugLaunchTasks(
         log(added)
       }
       consumed = end
+      if (run.debugReady) {
+        return
+      }
       if (['finished', 'stopped', 'error'].includes(run.state)) {
         if (run.state === 'finished' && run.exitCode === 0) {
           return

@@ -56,6 +56,8 @@ export type ProjectRunSnapshot = ProjectRunSummary & {
   exitCode: number | null
   error: string
   output: string
+  debugReady?: boolean
+  taskProblemCount?: number
   outputEnd?: number
   omitted: boolean
   tests: ProjectTestCase[]

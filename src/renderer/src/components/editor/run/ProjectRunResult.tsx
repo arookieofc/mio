@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react'
+import { openWorkspaceEditorDialog } from '../workspace-editor-actions'
+import { parseExecutionHostId } from '../../../../../shared/execution-host/execution-host'
 import { Square } from 'lucide-react'
 import { uiNumberFormat } from '@/i18n/ui-intl-formatters'
 import { useIntlLocale, useTranslate } from '@/i18n/use-translate'
@@ -129,6 +131,30 @@ export function ProjectRunResult({ handle, client }: { handle: string; client: P
               </Button>
             )}
           </div>
+          {Boolean(run.taskProblemCount) && (
+            <Button
+              size="xs"
+              variant="outline"
+              className="self-start"
+              onClick={() => {
+                client.assertCurrent()
+                const hostId = useAppStore.getState().modalData.hostId
+                const host = typeof hostId === 'string' ? parseExecutionHostId(hostId) : null
+                if (host) {
+                  openWorkspaceEditorDialog(
+                    'project-problems',
+                    client.workspace.worktreeId,
+                    host.id,
+                    handle
+                  )
+                }
+              }}
+            >
+              {t('projectProblems.buildCount', 'Build problems: {{count}}', {
+                count: run.taskProblemCount ?? 0
+              })}
+            </Button>
+          )}
           {run.error && (
             <p role="alert" className="text-sm text-destructive">
               {run.error}

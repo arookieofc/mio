@@ -1,3 +1,4 @@
+import { typescriptTaskCommand } from './openidea-typescript-task'
 import { stat } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { quotePowerShellLiteral } from '../../../shared/shell/launch/powershell-native-argument'
@@ -59,7 +60,16 @@ export async function taskProcessConfig(
   }
   let args = rawArgs.map(expand)
   let command: string
-  if (kind === 'npm') {
+  if (kind === 'typescript') {
+    const invocation = await typescriptTaskCommand(
+      root,
+      expand(task.tsconfig ?? 'tsconfig.json'),
+      task.option,
+      args
+    )
+    command = invocation.command
+    args = invocation.args
+  } else if (kind === 'npm') {
     command = 'npm'
     args = ['run', expand(task.script), ...(args.length ? ['--', ...args] : [])]
   } else if (kind === 'process') {

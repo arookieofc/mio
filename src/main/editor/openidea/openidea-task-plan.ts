@@ -1,3 +1,6 @@
+import { stat } from 'node:fs/promises'
+import { join } from 'node:path'
+import { typescriptTaskLabel } from './openidea-typescript-task'
 import { createHash } from 'node:crypto'
 import type { ProjectRunConfig } from '../../../shared/rpc-contract/editor/openidea-run'
 import { asRecord } from '../../../shared/workspace-setup/setup-script-import-parsers'
@@ -5,7 +8,12 @@ import { hostConfiguration, readWorkspaceConfiguration } from './openidea-worksp
 import { taskProcessConfig } from './openidea-task-command'
 import type { RunConfig } from './openidea-run-configs'
 
+import { compileProblemMatchers, type TaskMatcher } from './openidea-problem-matcher'
+
 export type TaskStep = {
+  background?: boolean
+  matchers?: TaskMatcher[]
+  warnings?: string[]
   name: string
   dependencies: string[]
   sequence: boolean
@@ -26,6 +34,7 @@ export async function readWorkspaceTasks(root: string) {
     const task = hostConfiguration(record)
     const label =
       task.label ??
+      typescriptTaskLabel(task) ??
       (task.type === 'npm' && typeof task.script === 'string' ? `npm: ${task.script}` : undefined)
     if (typeof label !== 'string' || !label.trim()) {
       continue
@@ -34,6 +43,24 @@ export async function readWorkspaceTasks(root: string) {
     const group = asRecord(task.group)
     if (group?.kind === 'build' && group.isDefault === true) {
       defaultBuilds.push(label)
+    }
+  }
+  if ((await stat(join(root, 'tsconfig.json')).catch(() => null))?.isFile()) {
+    for (const option of [undefined, 'watch']) {
+      const task = { type: 'typescript', tsconfig: 'tsconfig.json', option }
+      const label = typescriptTaskLabel(task)
+      if (
+        label &&
+        !entries.has(label) &&
+        ![...entries.values()].some(
+          (entry) =>
+            entry?.type === 'typescript' &&
+            entry.tsconfig === task.tsconfig &&
+            entry.option === option
+        )
+      ) {
+        entries.set(label, task)
+      }
     }
   }
   const revision = createHash('sha256').update(JSON.stringify(defaults)).digest('hex')
@@ -70,9 +97,7 @@ export async function readWorkspaceTasks(root: string) {
           `${task === null ? 'Duplicate task label' : 'Unknown workspace task'}: ${name}`
         )
       }
-      if (task.isBackground ?? defaults.isBackground) {
-        throw new Error(`Background task readiness is unsupported: ${name}`)
-      }
+
       const depends = task.dependsOn
       const dependencies = typeof depends === 'string' ? [depends] : (depends ?? [])
       if (
@@ -88,7 +113,16 @@ export async function readWorkspaceTasks(root: string) {
       ) {
         throw new Error(`Unknown task dependency order: ${name}`)
       }
-      const step: TaskStep = { name, dependencies, sequence: task.dependsOrder === 'sequence' }
+      const step: TaskStep = {
+        name,
+        dependencies,
+        sequence: task.dependsOrder === 'sequence',
+        background: Boolean(
+          task.isBackground ??
+          defaults.isBackground ??
+          (task.type === 'typescript' && task.option === 'watch')
+        )
+      }
       steps.set(name, step)
       visiting.add(name)
       for (const dependency of dependencies) {
@@ -100,11 +134,31 @@ export async function readWorkspaceTasks(root: string) {
     for (const [name, step] of steps) {
       const task = entries.get(name)!
       if (step.dependencies.length && !task.command && !task.type && !defaults.command) {
+        step.background = false
         continue
       }
       configs.push(
         taskProcessConfig(root, file, name, defaults, task).then((config) => {
           step.config = config
+          const { matchers, warnings } = compileProblemMatchers(
+            task.problemMatcher ??
+              defaults.problemMatcher ??
+              (task.type === 'typescript'
+                ? task.option === 'watch'
+                  ? '$tsc-watch'
+                  : '$tsc'
+                : undefined),
+            root,
+            config.cwd ?? root,
+            file
+          )
+          if (step.background && (!matchers.some((m) => m.watch) || warnings.length)) {
+            throw new Error(
+              `Background task readiness requires a supported watching problem matcher: ${name}. ${warnings.join(' ')}`
+            )
+          }
+          step.matchers = matchers
+          step.warnings = warnings
         })
       )
     }

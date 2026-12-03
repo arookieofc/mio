@@ -36,6 +36,9 @@
     "noLogExcerpt": "利用できるログの抜粋はありません。",
     "refreshingDetails": "チェックの詳細を更新中…"
   },
+  "projectProblems": {
+    "buildCount": "ビルドの問題: {{count}}"
+  },
   "settings": {
     "chat": {
       "launch": {

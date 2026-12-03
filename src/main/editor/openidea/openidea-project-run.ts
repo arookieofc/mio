@@ -1,3 +1,9 @@
+import {
+  PROBLEMS_PAGE_SIZE,
+  type TaskProblemPage,
+  type WorkspaceProblem
+} from '../../../shared/rpc-contract/editor/openidea-problems'
+import { problemSource } from './openidea-task-problems'
 import { randomUUID } from 'node:crypto'
 import type {
   OpenIdeaRunOperation,
@@ -12,6 +18,48 @@ import { readWorkspaceTasks, type TaskPlan } from './openidea-task-plan'
 const runs = new Map<string, ProjectRun>()
 const sameOwner = (a: RunOwner, b: RunOwner) =>
   a.caller === b.caller && a.root === b.root && a.worktreeId === b.worktreeId
+
+export function taskProblemPage(
+  owner: RunOwner,
+  query: { handle?: string; offset: number; severity?: WorkspaceProblem['severity'] }
+): TaskProblemPage {
+  const page: TaskProblemPage = { total: 0, stored: 0, matching: 0, active: false, items: [] }
+  const seen = new Set<string>()
+  for (const run of Array.from(runs.values()).toReversed()) {
+    if (
+      !sameOwner(owner, run.owner) ||
+      (query.handle && query.handle !== run.start.handle) ||
+      seen.has(run.start.configId)
+    ) {
+      continue
+    }
+    if (run.state === 'starting' && run.start.configId.startsWith('vscode-task:')) {
+      page.active = true
+    }
+    if (!run.problems.hasMatchers) {
+      continue
+    }
+    seen.add(run.start.configId)
+    page.active ||= ['starting', 'running', 'stopping'].includes(run.state)
+    page.total += run.problems.count
+    page.stored += run.problems.items.size
+    for (const item of run.problems.items.values()) {
+      if (query.severity && item.severity !== query.severity) {
+        continue
+      }
+      if (page.matching++ >= query.offset && page.items.length < PROBLEMS_PAGE_SIZE) {
+        page.items.push({ ...item, runHandle: run.start.handle, task: run.name })
+      }
+    }
+  }
+  return page
+}
+export async function taskProblemSource(owner: RunOwner, handle: string, index: number) {
+  const run = runs.get(handle)
+  return run && sameOwner(owner, run.owner)
+    ? problemSource(owner.root, run.problems.items.get(index))
+    : null
+}
 
 function registerRun(binary: string, run: ProjectRun, plan?: TaskPlan) {
   const { owner } = run

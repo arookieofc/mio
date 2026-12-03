@@ -24829,8 +24829,9 @@
     "none": "没有匹配的工具。"
   },
   "projectProblems": {
+    "buildCount": "构建问题：{{count}}",
     "title": "工作区问题",
-    "description": "使用工作区主机上的语言服务器检查项目文件。",
+    "description": "查看构建问题，并使用工作区主机上的语言服务器检查文件。",
     "unavailable": "请连接工作区主机后重新打开此面板。",
     "noSource": "该文件已不在工作区中。",
     "cancel": "取消检查",

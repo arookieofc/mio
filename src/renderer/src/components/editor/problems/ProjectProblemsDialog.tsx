@@ -1,3 +1,4 @@
+import { ProblemList } from './ProblemList'
 import { useEffect, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import {
@@ -20,6 +21,7 @@ import {
   type ExecutionHostId
 } from '../../../../../shared/execution-host/execution-host'
 import type {
+  TaskProblemPage,
   ProblemsPage,
   ProblemsOperation,
   ProblemsResult,
@@ -49,13 +51,14 @@ export default function ProjectProblemsDialog() {
           <DialogDescription>
             {t(
               'projectProblems.description',
-              'Inspect project files with the language servers on this workspace host.'
+              'Review build problems and inspect files with the language servers on this workspace host.'
             )}
           </DialogDescription>
         </DialogHeader>
         {host && typeof data.worktreeId === 'string' && (
           <WorkspaceProblems
             key={JSON.stringify([data.worktreeId, host.id, data.pairingRevision])}
+            taskRun={typeof data.taskRun === 'string' ? data.taskRun : undefined}
             hostId={host.id}
             worktreeId={data.worktreeId}
           />
@@ -71,8 +74,13 @@ function call(client: Client, operation: ProblemsOperation) {
 }
 const message = (error: unknown) => (error instanceof Error ? error.message : String(error))
 
-async function openProblemSource(client: Client, handle: string, index: number) {
-  const reply = await call(client, { kind: 'source', handle, index })
+async function openProblemSource(
+  client: Client,
+  handle: string,
+  index: number,
+  kind: 'source' | 'taskSource' = 'source'
+) {
+  const reply = await call(client, { kind, handle, index })
   if (reply.kind !== 'source' || !reply.location) {
     return false
   }
@@ -88,14 +96,19 @@ async function openProblemSource(client: Client, handle: string, index: number) 
 }
 
 function WorkspaceProblems({
+  taskRun,
   hostId,
   worktreeId
 }: {
+  taskRun?: string
   hostId: ExecutionHostId
   worktreeId: string
 }) {
   const t = useTranslate()
   const [client] = useState(() => editorWorkspaceClient(worktreeId, hostId, 'project-problems'))
+  const [tasks, setTasks] = useState<TaskProblemPage>()
+  const [taskOffset, setTaskOffset] = useState(0)
+  const [taskSeverity, setTaskSeverity] = useState<WorkspaceProblem['severity']>()
   const [offset, setOffset] = useState(0)
   const [severity, setSeverity] = useState<WorkspaceProblem['severity']>()
   const [page, setPage] = useState<ProblemsPage | null>()
@@ -111,15 +124,28 @@ function WorkspaceProblems({
     let timer: ReturnType<typeof setTimeout>
     async function read() {
       try {
-        const reply = await call(current, { kind: 'read', offset, severity })
+        const reply = await call(current, {
+          kind: 'read',
+          offset,
+          severity,
+          tasks: { offset: taskOffset, severity: taskSeverity, handle: taskRun }
+        })
         if (!active || reply.kind !== 'page') {
           return
         }
         setPage(reply.page)
+        setTasks(reply.tasks)
+        if (taskOffset && taskOffset >= (reply.tasks?.matching ?? 0)) {
+          setTaskOffset(0)
+        }
         if (offset && offset >= (reply.page?.matching ?? 0)) {
           setOffset(0)
         }
-        if (reply.page?.state === 'running' || reply.page?.state === 'cancelling') {
+        if (
+          reply.tasks?.active ||
+          reply.page?.state === 'running' ||
+          reply.page?.state === 'cancelling'
+        ) {
           timer = setTimeout(() => void read(), 700)
         }
       } catch (reason) {
@@ -133,7 +159,7 @@ function WorkspaceProblems({
       active = false
       clearTimeout(timer)
     }
-  }, [client, offset, severity, revision])
+  }, [client, offset, severity, revision, taskRun, taskOffset, taskSeverity])
 
   if (!client) {
     return (
@@ -142,15 +168,24 @@ function WorkspaceProblems({
       </p>
     )
   }
-  async function act(action: 'start' | 'cancel' | 'trust' | number) {
+  async function act(action: 'start' | 'cancel' | 'trust' | { index: number; runHandle?: string }) {
     if (!client || busy) {
       return
     }
     setBusy(true)
     setError('')
     try {
-      if (typeof action === 'number' && page) {
-        if (!(await openProblemSource(client, page.handle, action))) {
+      if (typeof action === 'object') {
+        const handle = action.runHandle ?? page?.handle
+        if (
+          !handle ||
+          !(await openProblemSource(
+            client,
+            handle,
+            action.index,
+            action.runHandle ? 'taskSource' : 'source'
+          ))
+        ) {
           setError(
             t('projectProblems.noSource', 'This file is no longer available in the workspace.')
           )
@@ -219,6 +254,35 @@ function WorkspaceProblems({
           <code>{page.restrictedRoot}</code>
         </p>
       )}
+      {tasks && (tasks.total > 0 || taskRun || tasks.active) && (
+        <section className="flex min-w-0 flex-col gap-2 border-t border-border pt-3">
+          <p role="status" className="text-sm">
+            {t('projectProblems.buildCount', 'Build problems: {{count}}', { count: tasks.total })}
+          </p>
+          {tasks.stored < tasks.total && (
+            <p className="text-xs text-muted-foreground">
+              {t('projectProblems.limit', 'Available results: {{stored}} of {{total}}', {
+                stored: tasks.stored,
+                total: tasks.total
+              })}
+            </p>
+          )}
+          {tasks.stored > 0 && (
+            <ProblemList
+              page={tasks}
+              offset={taskOffset}
+              setOffset={setTaskOffset}
+              severity={taskSeverity}
+              setSeverity={(value) => {
+                setTaskSeverity(value)
+                setTaskOffset(0)
+              }}
+              busy={busy}
+              open={(item) => void act(item)}
+            />
+          )}
+        </section>
+      )}
       {page && !page.restrictedRoot && (
         <ProblemResults
           page={page}
@@ -230,7 +294,7 @@ function WorkspaceProblems({
             setSeverity(value)
             setOffset(0)
           }}
-          open={(index) => void act(index)}
+          open={(index) => void act({ index })}
         />
       )}
     </div>

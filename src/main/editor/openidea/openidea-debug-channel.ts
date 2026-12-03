@@ -156,7 +156,7 @@ export class OpenIdeaDebugChannel {
     }
     const request =
       op.command === 'prepare_tasks'
-        ? this.tasks.prepare(this.held.server, op.tasks)
+        ? this.tasks.prepare(this.held.server, op.tasks, op.watchReadiness === true)
         : op.command === 'start'
           ? this.start(op)
           : runDebugCommand(this.held.server, this.owner.root, op)

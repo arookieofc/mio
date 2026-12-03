@@ -24670,8 +24670,9 @@
     "none": "沒有相符的工具。"
   },
   "projectProblems": {
+    "buildCount": "建置問題：{{count}}",
     "title": "工作區問題",
-    "description": "使用工作區主機上的語言伺服器檢查專案檔案。",
+    "description": "查看建置問題，並使用工作區主機上的語言伺服器檢查檔案。",
     "unavailable": "請連線至工作區主機後重新開啟此面板。",
     "noSource": "此檔案已不在工作區中。",
     "cancel": "取消檢查",

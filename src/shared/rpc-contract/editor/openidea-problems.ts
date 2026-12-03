@@ -12,7 +12,14 @@ export const OpenIdeaProblemsParams = lazyZodSchema(() => {
       z.object({
         kind: z.literal('read'),
         offset: index,
-        severity: z.enum(PROBLEM_SEVERITIES).optional()
+        severity: z.enum(PROBLEM_SEVERITIES).optional(),
+        tasks: z
+          .object({
+            offset: index,
+            severity: z.enum(PROBLEM_SEVERITIES).optional(),
+            handle: z.uuid().optional()
+          })
+          .optional()
       }),
       z.object({
         kind: z.literal('start'),
@@ -23,7 +30,8 @@ export const OpenIdeaProblemsParams = lazyZodSchema(() => {
           .optional()
       }),
       z.object({ kind: z.literal('cancel'), handle: z.uuid() }),
-      z.object({ kind: z.literal('source'), handle: z.uuid(), index })
+      z.object({ kind: z.literal('source'), handle: z.uuid(), index }),
+      z.object({ kind: z.literal('taskSource'), handle: z.uuid(), index })
     ])
   })
 })
@@ -51,6 +59,13 @@ export type ProblemsPage = {
   matching: number
   items: WorkspaceProblem[]
 }
+export type TaskProblemPage = {
+  stored: number
+  total: number
+  matching: number
+  active: boolean
+  items: (WorkspaceProblem & { runHandle: string; task: string })[]
+}
 export type ProblemsResult =
-  | { kind: 'page'; page: ProblemsPage | null }
+  | { kind: 'page'; page: ProblemsPage | null; tasks?: TaskProblemPage }
   | { kind: 'source'; location: ProblemLocation | null }

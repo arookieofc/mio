@@ -25418,6 +25418,7 @@
     "none": "No matching tools."
   },
   "projectProblems": {
+    "buildCount": "Build problems: {{count}}",
     "error": "Error",
     "warning": "Warning",
     "info": "Information",
@@ -25437,7 +25438,7 @@
     "previous": "Previous page",
     "next": "Next page",
     "title": "Workspace problems",
-    "description": "Inspect project files with the language servers on this workspace host.",
+    "description": "Review build problems and inspect files with the language servers on this workspace host.",
     "unavailable": "Connect to the workspace host and reopen this dialog.",
     "noSource": "This file is no longer available in the workspace.",
     "cancel": "Cancel inspection",
