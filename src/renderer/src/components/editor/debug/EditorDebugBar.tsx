@@ -124,15 +124,11 @@ export function EditorDebugBar({
     }
     const parsedArgs = argsText.trim().split(/\s+/).filter(Boolean)
     if (preset) {
-      void startSession(
-        {
-          ...preset,
-          args: parsedArgs.length ? parsedArgs : preset.args,
-          cwd: cwdOverride.trim() || preset.cwd || workspaceRoot || undefined,
-          extraJson: extraJson.trim() || preset.extraJson
-        },
-        context
-      )
+      void presets.startPreset(preset, {
+        ...(parsedArgs.length ? { args: parsedArgs } : {}),
+        ...(cwdOverride.trim() ? { cwd: cwdOverride.trim() } : {}),
+        ...(extraJson.trim() ? { extraJson: extraJson.trim() } : {})
+      })
       return
     }
     const parentDir = filePath.replace(/[\\/][^\\/]+$/, '')

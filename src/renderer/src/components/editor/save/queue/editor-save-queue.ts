@@ -87,6 +87,10 @@ export function createEditorSaveQueue(store: AppStoreApi): EditorSaveQueue {
       return 'failed'
     }
 
+    if (trigger === 'before-run' && liveFile.externalMutation) {
+      return 'blocked-stale'
+    }
+
     if (liveFile.pendingOwnerMigration === true) {
       if (trigger === 'autosave') {
         return 'failed'
@@ -205,7 +209,10 @@ export function createEditorSaveQueue(store: AppStoreApi): EditorSaveQueue {
     if (!writeResult.ok) {
       clearSelfWrite(liveFile.filePath, liveFile.runtimeEnvironmentId)
       // Explicit saves request conversion rather than suspending autosave.
-      if (writeResult.diskConflict === 'not-utf8' && trigger === 'user') {
+      if (
+        writeResult.diskConflict === 'not-utf8' &&
+        (trigger === 'user' || trigger === 'before-run')
+      ) {
         return 'not-utf8'
       }
       const current = store.getState()

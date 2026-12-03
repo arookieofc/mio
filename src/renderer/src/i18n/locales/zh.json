@@ -24724,6 +24724,16 @@
     "description": "将 {{from}} 重命名为 {{to}} 并更新以下引用？",
     "apply": "重命名并更新"
   },
+  "saveBeforeRun": {
+    "debugWorkspaceChanged": "调试工作区已变化。请重新选择调试配置。",
+    "debugPresetChanged": "所选调试配置已变化。请重新选择调试配置。",
+    "pending": "请先完成编辑器中待处理的修改，然后重试。",
+    "conflict": "请在运行前解决 {{file}} 的编辑冲突。",
+    "changed": "保存过程中工作区发生了变化。请检查修改后重试。",
+    "title": "运行前保存",
+    "description": "开始运行、测试或启动调试前，保存此工作区内已编辑的文件。",
+    "keywords": "保存 运行 测试 调试 构建 F5"
+  },
   "ideHints": {
     "title": "行内提示",
     "description": "在代码旁显示语言服务器推断的类型和参数名称。",

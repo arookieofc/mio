@@ -1,3 +1,4 @@
+import { useTranslate } from '@/i18n/use-translate'
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import {
   resolveEditorHost,
@@ -19,6 +20,7 @@ export const MANUAL_LAUNCH_PRESET = '__manual__'
 type Presets = DebugDiscoveredLaunchConfig[]
 
 export function useDebugLaunchPresets(context: OpenIdeaEditorContext | undefined) {
+  const t = useTranslate()
   const target = context && resolveEditorHost(context)
   const local = target?.kind === 'local'
   const environmentId = target?.kind === 'environment' ? target.environmentId : undefined
@@ -29,6 +31,7 @@ export function useDebugLaunchPresets(context: OpenIdeaEditorContext | undefined
   const root = context?.workspaceRoot
   const worktreeId = context?.worktreeId
   const workspace = JSON.stringify([local, environmentId, revision, worktreeId ?? root ?? file])
+  const startSession = useDebugSessionStore((s) => s.startSession)
   const selectedId = useDebugSessionStore((s) => s.selectedLaunchPresets[workspace])
   const selection = (configs: Presets) =>
     selectedId === MANUAL_LAUNCH_PRESET
@@ -36,7 +39,11 @@ export function useDebugLaunchPresets(context: OpenIdeaEditorContext | undefined
       : (configs.find((c) => c.id === selectedId) ?? configs[0] ?? null)
   const key = JSON.stringify([local, environmentId, revision, worktreeId, root, file])
   const [result, setResult] = useState<{ key: string; configs: Presets }>()
-  const request = useRef<{ key: string; ready: Promise<Presets> } | null>(null)
+  const request = useRef<{
+    key: string
+    ready: Promise<Presets>
+    discover: () => Promise<Presets>
+  } | null>(null)
   useEffect(() => {
     const abort = new AbortController()
     async function discover(): Promise<Presets> {
@@ -87,7 +94,7 @@ export function useDebugLaunchPresets(context: OpenIdeaEditorContext | undefined
         : []
     }
     const ready = discover()
-    request.current = { key, ready }
+    request.current = { key, ready, discover }
     void ready.then((configs) => {
       if (!abort.signal.aborted) {
         setResult({ key, configs })
@@ -104,6 +111,53 @@ export function useDebugLaunchPresets(context: OpenIdeaEditorContext | undefined
     selected: selection(configs),
     select: (id: string) => useDebugSessionStore.getState().selectLaunchPreset(workspace, id),
     loading: result?.key !== key,
+    startPreset(
+      preset: DebugDiscoveredLaunchConfig,
+      overrides: Partial<Pick<DebugDiscoveredLaunchConfig, 'args' | 'cwd' | 'extraJson'>> = {}
+    ) {
+      const configure = (selected: DebugDiscoveredLaunchConfig) => ({
+        ...selected,
+        cwd: selected.cwd || root || undefined,
+        ...overrides
+      })
+      const pending = request.current
+      return startSession(configure(preset), context, async () => {
+        if (!pending || request.current !== pending) {
+          throw new Error(
+            t(
+              'saveBeforeRun.debugWorkspaceChanged',
+              'The debug workspace changed. Select a configuration again.'
+            )
+          )
+        }
+        const refreshed = await pending.discover()
+        if (
+          request.current !== pending ||
+          (environmentId && getRuntimeEnvironmentRevision(environmentId) !== revision)
+        ) {
+          throw new Error(
+            t(
+              'saveBeforeRun.debugWorkspaceChanged',
+              'The debug workspace changed. Select a configuration again.'
+            )
+          )
+        }
+        pending.ready = Promise.resolve(refreshed)
+        setResult({ key, configs: refreshed })
+        const current = refreshed.find(
+          (config) => config.id === preset.id && config.request === preset.request
+        )
+        if (!current) {
+          throw new Error(
+            t(
+              'saveBeforeRun.debugPresetChanged',
+              'The selected debug configuration changed. Select a configuration again.'
+            )
+          )
+        }
+        return configure(current)
+      })
+    },
     async forLaunch() {
       const pending = request.current
       if (!pending || pending.key !== key) {

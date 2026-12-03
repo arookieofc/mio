@@ -145,6 +145,12 @@ export type DebugDiscoveredLaunchConfig = WorkspaceDebugPreset
 
 export type DebugLaunchConfig = Omit<WorkspaceDebugPreset, 'id' | 'source'>
 
+export type StartDebugSession = (
+  config: DebugLaunchConfig,
+  context?: OpenIdeaEditorContext,
+  reloadPreset?: () => Promise<DebugLaunchConfig>
+) => Promise<void>
+
 export type DebugAdapterStatus = {
   id: DebugAdapterId
   displayName: string

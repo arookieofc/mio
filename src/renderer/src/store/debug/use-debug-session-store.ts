@@ -1,4 +1,4 @@
-import { startConfiguredDebugger } from './debug-launch-tasks'
+import { debugLaunchSave, startConfiguredDebugger } from './debug-launch-tasks'
 import { create } from 'zustand'
 import { currentDebugConnection, connectDebugTransport } from './debug-runtime-connection'
 import { isTauriNativeHost, invokeNative } from '@/web/tauri-native-host'
@@ -136,7 +136,7 @@ export const useDebugSessionStore = create<DebugSessionState>((set, get) => ({
     void pushFileBreakpoints(filePath, next, set, get().breakpointsMuted, key)
   },
 
-  startSession: async (config, context) => {
+  startSession: async (config, context, reloadPreset) => {
     if (launchInFlight) {
       const previous = launchGeneration
       if (get().status !== 'idle') {
@@ -146,7 +146,7 @@ export const useDebugSessionStore = create<DebugSessionState>((set, get) => ({
       if (previous !== launchGeneration || get().status !== 'idle') {
         return
       }
-      return get().startSession(config, context)
+      return get().startSession(config, context, reloadPreset)
     }
     const settled = Promise.withResolvers<void>()
     launchInFlight = settled.promise
@@ -171,8 +171,10 @@ export const useDebugSessionStore = create<DebugSessionState>((set, get) => ({
       panelOpen: true,
       consoleLines: [createConsoleEntry('system', `Starting ${config.adapter}: ${config.name}\n`)]
     })
+    let launchConfig = config
     let connection: ReturnType<typeof currentDebugConnection>
     try {
+      const save = debugLaunchSave(config, context, isCurrent)
       connection = await connectDebugTransport(
         context,
         (payload) => {
@@ -211,7 +213,17 @@ export const useDebugSessionStore = create<DebugSessionState>((set, get) => ({
       if (!isCurrent()) {
         return
       }
-      const sid = await startConfiguredDebugger(config, connection, (output) =>
+      if (save) {
+        const assertSaved = await save()
+        if (isCurrent() && reloadPreset) {
+          launchConfig = await reloadPreset()
+          assertSaved?.()
+        }
+        if (!isCurrent()) {
+          return
+        }
+      }
+      const sid = await startConfiguredDebugger(launchConfig, connection, (output) =>
         receive({ session: 0, event: { kind: 'output', category: 'console', output } })
       )
       if (!isCurrent()) {
@@ -226,8 +238,8 @@ export const useDebugSessionStore = create<DebugSessionState>((set, get) => ({
         }
         const info: DebugSessionInfo = s.sessionsById[sid] ?? {
           id: sid,
-          name: config.name,
-          adapter: config.adapter,
+          name: launchConfig.name,
+          adapter: launchConfig.adapter,
           parent: null,
           status: s.status === 'stopped' ? 'stopped' : 'running'
         }
@@ -252,7 +264,7 @@ export const useDebugSessionStore = create<DebugSessionState>((set, get) => ({
         activeSessionId: null,
         sessionId: null,
         lastError: msg,
-        missingAdapterOffer: missingDebugAdapterOffer(config, msg, connection, context),
+        missingAdapterOffer: missingDebugAdapterOffer(launchConfig, msg, connection, context),
         consoleLines: [...s.consoleLines, createConsoleEntry('stderr', `${msg}\n`)]
       }))
     } finally {

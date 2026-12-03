@@ -1,9 +1,59 @@
+import { translate } from '@/i18n/i18n'
+import { saveWorkspaceBeforeRun } from '@/components/editor/run/save-workspace-before-run'
+import { editorSourceWorkspace } from '@/lib/editor/file-operations/editor-source-location'
+import type { OpenIdeaEditorContext } from '@/lib/editor/file-operations/editor-language-host'
+import { getRuntimeEnvironmentRevision } from '@/runtime/rpc/environment-revisions/runtime-environment-revision'
+import { toRuntimeExecutionHostId } from '../../../../shared/execution-host/execution-host'
+import { normalizeRuntimePathForComparison } from '../../../../shared/file-access/cross-platform-path'
+import { useAppStore } from '@/store'
 import { invokeNative } from '@/web/tauri-native-host'
 import type { OpenIdeaRunResult } from '../../../../shared/rpc-contract/editor/openidea-run'
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
 import { toRuntimeWorktreeSelector } from '@/runtime/rpc/targets/runtime-worktree-selector'
 import { currentDebugConnection } from './debug-runtime-connection'
 import type { DebugLaunchConfig } from './debug-session-types'
+
+export function debugLaunchSave(
+  config: DebugLaunchConfig,
+  context: OpenIdeaEditorContext | undefined,
+  isCurrent: () => boolean
+) {
+  if (
+    !context ||
+    config.request === 'attach' ||
+    !useAppStore.getState().settings?.editorSaveBeforeRun
+  ) {
+    return
+  }
+  const workspace = editorSourceWorkspace(context)
+  if (!workspace) {
+    return
+  }
+  const { target, worktreeId, root } = workspace
+  const host =
+    target.kind === 'environment' ? toRuntimeExecutionHostId(target.environmentId) : 'local'
+  const revision =
+    target.kind === 'environment' ? getRuntimeEnvironmentRevision(target.environmentId) : undefined
+  return () =>
+    saveWorkspaceBeforeRun(workspace, () => {
+      const path = useAppStore.getState().getKnownWorktreeById(worktreeId, host)?.path
+      if (
+        !isCurrent() ||
+        !path ||
+        normalizeRuntimePathForComparison(path) !== normalizeRuntimePathForComparison(root) ||
+        (target.kind === 'environment' &&
+          revision !== getRuntimeEnvironmentRevision(target.environmentId)) ||
+        JSON.stringify(editorSourceWorkspace(context)?.target) !== JSON.stringify(target)
+      ) {
+        throw new Error(
+          translate(
+            'saveBeforeRun.debugWorkspaceChanged',
+            'The debug workspace changed. Select a configuration again.'
+          )
+        )
+      }
+    })
+}
 
 async function prepareDebugLaunchTasks(
   config: DebugLaunchConfig,

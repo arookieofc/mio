@@ -25313,6 +25313,16 @@
     "description": "Rename {{from}} to {{to}} and update these references?",
     "apply": "Rename and update"
   },
+  "saveBeforeRun": {
+    "debugWorkspaceChanged": "The debug workspace changed. Select a configuration again.",
+    "debugPresetChanged": "The selected debug configuration changed. Select a configuration again.",
+    "pending": "Finish the pending editor changes and try again.",
+    "conflict": "Resolve the conflicting edits to {{file}} before running.",
+    "changed": "The workspace changed while saving. Review your edits and try again.",
+    "title": "Save before running",
+    "description": "Save edited files in this workspace before starting a run, test, or debug launch.",
+    "keywords": "save run test debug build F5"
+  },
   "ideHints": {
     "title": "Inlay hints",
     "description": "Show inferred types and parameter names from the language server beside your code.",

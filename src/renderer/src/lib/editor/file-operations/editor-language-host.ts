@@ -52,11 +52,13 @@ export function resolveEditorHost(ctx: OpenIdeaEditorContext): RuntimeClientTarg
 export function openEditorFilesOnHost(
   target: RuntimeClientTarget,
   root: string | null,
-  worktreeId?: string
+  worktreeId?: string,
+  includeUnstagedDiffs = false
 ) {
   return useAppStore.getState().openFiles.filter((file) => {
     if (
-      file.mode !== 'edit' ||
+      (file.mode !== 'edit' &&
+        !(includeUnstagedDiffs && file.mode === 'diff' && file.diffSource === 'unstaged')) ||
       file.isUntitled ||
       (worktreeId && file.worktreeId !== worktreeId) ||
       (root && !relativePathInsideRoot(root, file.filePath))

@@ -1,6 +1,5 @@
 import { invokeDebug, hasDebugTransport } from './debug-runtime-connection'
 import { isSessionFile, sessionFileKey } from './debug-file-owner'
-import type { OpenIdeaEditorContext } from '@/lib/editor/file-operations/editor-language-host'
 import type { DebugEventBridgeHandlers } from './debug-event-bridge'
 import type { DebugDataBreakpointActions } from './debug-data-breakpoints'
 import type { DebugManagementState } from './debug-session-management'
@@ -12,7 +11,7 @@ import {
   type DebugCapabilities,
   type DebugConsoleEntry,
   type DebugEvalContext,
-  type DebugLaunchConfig,
+  type StartDebugSession,
   type DebugScope,
   type DebugSessionInfo,
   type DebugSessionStatus,
@@ -61,7 +60,7 @@ type DebugCoreSessionState = {
   ) => Promise<void>
   removeBreakpoint: (filePath: string, line1Based: number, key?: string) => Promise<void>
   remapFileBreakpoints: (filePath: string, next: DebugBreakpoint[], key?: string) => void
-  startSession: (config: DebugLaunchConfig, context?: OpenIdeaEditorContext) => Promise<void>
+  startSession: StartDebugSession
   stopSession: () => Promise<void>
   selectSession: (sessionId: number) => Promise<void>
   selectThread: (threadId: number) => Promise<void>

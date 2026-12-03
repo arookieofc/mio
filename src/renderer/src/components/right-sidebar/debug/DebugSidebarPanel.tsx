@@ -105,7 +105,7 @@ export default function DebugSidebarPanel(): React.JSX.Element {
       return
     }
     if (preset) {
-      void startSession({ ...preset, cwd: preset.cwd || workspaceRoot || undefined }, context)
+      void presets.startPreset(preset)
       return
     }
     if (!activeFile) {

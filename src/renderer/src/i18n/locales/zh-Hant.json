@@ -24565,6 +24565,16 @@
     "description": "將 {{from}} 重新命名為 {{to}} 並更新下列參照？",
     "apply": "重新命名並更新"
   },
+  "saveBeforeRun": {
+    "debugWorkspaceChanged": "偵錯工作區已變更。請重新選擇偵錯設定。",
+    "debugPresetChanged": "所選偵錯設定已變更。請重新選擇偵錯設定。",
+    "pending": "請先完成編輯器中待處理的修改，然後重試。",
+    "conflict": "請在執行前解決 {{file}} 的編輯衝突。",
+    "changed": "儲存過程中工作區發生了變化。請檢查修改後再試一次。",
+    "title": "執行前儲存",
+    "description": "開始執行、測試或啟動偵錯前，儲存此工作區內已編輯的檔案。",
+    "keywords": "儲存 執行 測試 偵錯 建置 F5"
+  },
   "ideHints": {
     "title": "行內提示",
     "description": "在程式碼旁顯示語言伺服器推斷的型別和參數名稱。",

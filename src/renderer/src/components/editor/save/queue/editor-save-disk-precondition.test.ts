@@ -115,6 +115,21 @@ describe('editor saves guarded by the disk precondition', () => {
     }
   })
 
+  it('keeps the draft when a file disappears before the launch save reaches disk', async () => {
+    const disk = stubGuardedDisk({})
+    const store = createEditorStore()
+    openFile(store, { baseline: 'original', draft: 'my edit' })
+    const cleanup = attachEditorAutosaveController(store)
+    try {
+      await expect(requestEditorFileSave({ fileId: PATH, beforeRun: true })).rejects.toThrow()
+      expect(disk.files.has(PATH)).toBe(false)
+      expect(store.getState().editorDrafts[PATH]).toBe('my edit')
+      expect(store.getState().openFiles[0]?.externalMutation).toBe('deleted')
+    } finally {
+      cleanup()
+    }
+  })
+
   it('does not let autosave recreate a file deleted behind the editor', async () => {
     const disk = stubGuardedDisk({})
     const store = createEditorStore()

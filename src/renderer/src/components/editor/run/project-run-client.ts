@@ -1,3 +1,4 @@
+import { saveWorkspaceBeforeRun } from './save-workspace-before-run'
 import { useAppStore } from '@/store'
 import { getOpenFileExecutionHostId } from '@/lib/workspace/ownership/unified-tab-host-ownership'
 import type { ExecutionHostId } from '../../../../../shared/execution-host/execution-host'
@@ -14,7 +15,10 @@ export function projectRunClient(worktreeId: string, hostId: ExecutionHostId) {
   }
   return {
     ...client,
-    call: (operation: OpenIdeaRunOperation) => {
+    call: async (operation: OpenIdeaRunOperation) => {
+      if (operation.kind === 'start') {
+        await saveWorkspaceBeforeRun(client.workspace, client.assertCurrent)
+      }
       if (operation.kind === 'start' && operation.configId.startsWith('vscode-task:')) {
         const { openFiles, activeFileId } = useAppStore.getState()
         const file = openFiles.find(

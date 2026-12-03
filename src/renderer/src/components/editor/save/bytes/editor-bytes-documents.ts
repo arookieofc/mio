@@ -249,7 +249,10 @@ export async function saveEditorBytesDraft(
       editorTabFileAccess(getState(), file),
       trigger === 'overwrite'
         ? {}
-        : { expectedSha256: document.savedSha256, allowMissing: trigger !== 'autosave' },
+        : {
+            expectedSha256: document.savedSha256,
+            allowMissing: trigger !== 'autosave' && trigger !== 'before-run'
+          },
       () => {
         assertWriterCurrent?.()
         if (discarded()) {
