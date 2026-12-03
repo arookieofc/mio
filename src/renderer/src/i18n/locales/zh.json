@@ -24890,6 +24890,12 @@
     "next": "下一页"
   },
   "projectRun": {
+    "sourceTest": {
+      "runNamed": "运行测试 {{name}}",
+      "updateHost": "更新工作区运行时后即可从源码运行测试。",
+      "notStarted": "所选测试未启动。",
+      "starting": "正在启动测试…"
+    },
     "trust": "信任此项目",
     "trustDescription": "信任此项目后，其运行配置可以在工作区主机上执行。",
     "title": "运行与测试",

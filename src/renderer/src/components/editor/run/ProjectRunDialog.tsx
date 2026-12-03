@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Play, RefreshCw } from 'lucide-react'
 import { useAppStore } from '@/store'
 import { Button } from '@/components/ui/button'
@@ -22,8 +22,13 @@ import {
   type ExecutionHostId
 } from '../../../../../shared/execution-host/execution-host'
 import { createNonSecureContextUuid } from '../../../../../shared/identifiers/non-secure-context-uuid'
-import type { OpenIdeaRunResult } from '../../../../../shared/rpc-contract/editor/openidea-run'
+import {
+  OpenIdeaSourceTest,
+  type OpenIdeaRunResult
+} from '../../../../../shared/rpc-contract/editor/openidea-run'
 import { projectRunClient, type ProjectRunClient } from './project-run-client'
+import { SourceTestRunControls, type SourceTestLaunch } from './SourceTestRunControls'
+import { RunTrustPrompt } from './RunTrustPrompt'
 import { ProjectRunResult } from './ProjectRunResult'
 
 export default function ProjectRunDialog() {
@@ -31,6 +36,12 @@ export default function ProjectRunDialog() {
   const close = useAppStore((s) => s.closeModal)
   const data = useAppStore((s) => s.modalData)
   const host = typeof data.hostId === 'string' ? parseExecutionHostId(data.hostId) : null
+  const sourceTest = useMemo(() => {
+    const parsed = OpenIdeaSourceTest.safeParse(data.sourceTest)
+    return parsed.success && typeof data.sourceTestHandle === 'string'
+      ? { test: parsed.data, handle: data.sourceTestHandle }
+      : undefined
+  }, [data.sourceTest, data.sourceTestHandle])
   return (
     <Dialog
       open
@@ -49,9 +60,10 @@ export default function ProjectRunDialog() {
         </DialogHeader>
         {host && typeof data.worktreeId === 'string' && (
           <RunWorkspace
-            key={JSON.stringify([host.id, data.worktreeId])}
+            key={JSON.stringify([host.id, data.worktreeId, sourceTest?.handle])}
             host={host.id}
             worktreeId={data.worktreeId}
+            sourceTest={sourceTest}
           />
         )}
       </DialogContent>
@@ -59,12 +71,25 @@ export default function ProjectRunDialog() {
   )
 }
 
-function RunWorkspace({ host, worktreeId }: { host: ExecutionHostId; worktreeId: string }) {
+function RunWorkspace({
+  host,
+  worktreeId,
+  sourceTest
+}: {
+  host: ExecutionHostId
+  worktreeId: string
+  sourceTest?: SourceTestLaunch
+}) {
   const t = useTranslate()
   const [client] = useState(() => projectRunClient(worktreeId, host))
-  return client ? (
-    <RunControls client={client} />
-  ) : (
+  if (client) {
+    return sourceTest ? (
+      <SourceTestRunControls client={client} launch={sourceTest} />
+    ) : (
+      <RunControls client={client} />
+    )
+  }
+  return (
     <p role="alert" className="text-sm text-muted-foreground">
       {t(
         'projectRun.hostUnavailable',
@@ -156,35 +181,16 @@ function RunControls({ client }: { client: ProjectRunClient }) {
   }
   if (restricted) {
     return (
-      <div className="flex min-w-0 flex-col gap-2">
-        <p className="text-sm">
-          {t(
-            'projectRun.trustDescription',
-            'Trust this project to allow its run configurations to execute on the workspace host.'
-          )}
-        </p>
-        <code className="break-all text-xs">{restricted}</code>
-        {error && (
-          <p role="alert" className="text-sm text-destructive">
-            {error}
-          </p>
-        )}
-        <div className="flex gap-2">
-          <Button size="sm" disabled={busy} onClick={() => void trust()}>
-            {t('projectRun.trust', 'Trust this project')}
-          </Button>
-          <Button
-            size="sm"
-            variant="outline"
-            onClick={() => {
-              setError('')
-              refresh((v) => v + 1)
-            }}
-          >
-            {t('projectRun.refresh', 'Refresh configurations')}
-          </Button>
-        </div>
-      </div>
+      <RunTrustPrompt
+        root={restricted}
+        busy={busy}
+        error={error}
+        onTrust={() => void trust()}
+        onRefresh={() => {
+          setError('')
+          refresh((value) => value + 1)
+        }}
+      />
     )
   }
   return (

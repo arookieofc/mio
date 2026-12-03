@@ -27,6 +27,7 @@ import {
   snapshotCodeMirrorViewState
 } from './codemirror-view-state'
 import { externalSyncAnnotation, type BreakpointPopoverRequest } from './breakpoint-gutter'
+import { sourceTestGutter } from './source-test-gutter'
 import { createCodeIntelExtensionBundle } from './codemirror-code-intel-bundle'
 import { notifyLspDidSave } from './code-lsp-sync'
 import { runCodeEditorClipboardCommand, triggerCodeAction } from './code-navigation-actions'
@@ -204,6 +205,7 @@ export default function OpenIdeaCodeEditor({
     const state = createCodeMirrorEditorState(historyOwner, {
       doc: propsRef.current.content,
       extensions: [
+        interactive && navigationWorkspace ? sourceTestGutter(filePath, navigationWorkspace) : [],
         ...debugExtensions,
         ...codeIntelExtensions,
         saveAndDebugKeymap,

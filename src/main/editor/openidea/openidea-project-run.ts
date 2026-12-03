@@ -4,7 +4,7 @@ import {
   type WorkspaceProblem
 } from '../../../shared/rpc-contract/editor/openidea-problems'
 import { problemSource } from './openidea-task-problems'
-import { randomUUID } from 'node:crypto'
+import { createHash, randomUUID } from 'node:crypto'
 import type {
   OpenIdeaRunOperation,
   OpenIdeaRunResult,
@@ -118,6 +118,7 @@ export async function runProjectOperation(
       const configs = await loadRunConfigs(held.server)
       return {
         kind: 'catalog',
+        sourceTestProtocol: 1,
         configs: [
           ...configs.map(({ summary }) => summary),
           ...(await readWorkspaceTasks(owner.root)).summaries
@@ -131,19 +132,21 @@ export async function runProjectOperation(
       held.release()
     }
   }
-  let run = runs.get(op.handle)
-  if (op.kind === 'start' && !run) {
-    run = new ProjectRun(owner, op)
-    registerRun(binary, run)
+  if (op.kind === 'startTest') {
+    const revision = createHash('sha256').update(JSON.stringify(op.test)).digest('hex')
+    return startProjectRun(binary, owner, {
+      kind: 'start',
+      handle: op.handle,
+      configId: `source-test:${revision}`,
+      revision,
+      sourceTest: op.test
+    })
   }
-  if (
-    !run ||
-    !sameOwner(run.owner, owner) ||
-    (op.kind === 'start' &&
-      (run.start.revision !== op.revision ||
-        run.start.configId !== op.configId ||
-        run.start.activeFile !== op.activeFile))
-  ) {
+  if (op.kind === 'start') {
+    return startProjectRun(binary, owner, op)
+  }
+  const run = runs.get(op.handle)
+  if (!run || !sameOwner(run.owner, owner)) {
     throw new Error('Project run is unavailable in this workspace')
   }
   if (op.kind === 'source') {
@@ -156,4 +159,27 @@ export async function runProjectOperation(
     return { kind: 'unchanged' }
   }
   return { kind: 'run', run: run.snapshot(op.kind === 'read' ? op.offset : 0) }
+}
+
+function startProjectRun(
+  binary: string,
+  owner: RunOwner,
+  start: ProjectRun['start']
+): OpenIdeaRunResult {
+  const existing = runs.get(start.handle)
+  if (existing) {
+    if (
+      !sameOwner(existing.owner, owner) ||
+      existing.start.revision !== start.revision ||
+      existing.start.configId !== start.configId ||
+      existing.start.activeFile !== start.activeFile ||
+      Boolean(existing.start.sourceTest) !== Boolean(start.sourceTest)
+    ) {
+      throw new Error('Project run is unavailable in this workspace')
+    }
+    return { kind: 'run', run: existing.snapshot(0) }
+  }
+  const run = new ProjectRun(owner, start, start.sourceTest?.name)
+  registerRun(binary, run)
+  return { kind: 'run', run: run.snapshot(0) }
 }

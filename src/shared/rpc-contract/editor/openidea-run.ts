@@ -3,6 +3,15 @@ import { z } from 'zod'
 import { lazyZodSchema } from '../../schema/lazy-zod-schema'
 import { WorktreeSelector } from '../filesystem/files-target-params'
 
+export const OpenIdeaSourceTest = lazyZodSchema(() =>
+  z.object({
+    relativePath: z.string().min(1).max(32768),
+    line: z.number().int().positive().max(1_000_000),
+    name: z.string().min(1).max(512)
+  })
+)
+export type OpenIdeaSourceTest = z.infer<typeof OpenIdeaSourceTest>
+
 export const OpenIdeaRunParams = lazyZodSchema(() => {
   const handle = z.uuid()
   return WorktreeSelector.extend({
@@ -20,6 +29,7 @@ export const OpenIdeaRunParams = lazyZodSchema(() => {
         activeFile: z.string().min(1).max(32768).optional(),
         revision: z.string().length(64)
       }),
+      z.object({ kind: z.literal('startTest'), handle, test: OpenIdeaSourceTest }),
       z.object({
         kind: z.literal('read'),
         handle,
@@ -67,7 +77,12 @@ export type ProjectRunSnapshot = ProjectRunSummary & {
 }
 export type OpenIdeaRunResult =
   | { kind: 'restricted'; root: string }
-  | { kind: 'catalog'; configs: ProjectRunConfig[]; runs: ProjectRunSummary[] }
+  | {
+      kind: 'catalog'
+      configs: ProjectRunConfig[]
+      runs: ProjectRunSummary[]
+      sourceTestProtocol?: 1
+    }
   | { kind: 'debugPresets'; presets: WorkspaceDebugPreset[] }
   | { kind: 'unchanged' }
   | { kind: 'run'; run: ProjectRunSnapshot }
