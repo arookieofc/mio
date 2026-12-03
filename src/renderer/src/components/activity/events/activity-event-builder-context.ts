@@ -202,7 +202,7 @@ export function patchActivityTabIndexes(
 
 export function resolveActivityExecutionHostId(
   context: ActivityTabContext,
-  entry: AgentStatusEntry,
+  entry: AgentStatusEntry | undefined,
   terminalPtyId: string | null | undefined,
   tabHostIndex: ActivityTabHostIndex
 ): ExecutionHostId | undefined {
@@ -215,7 +215,7 @@ export function resolveActivityExecutionHostId(
   if (runtimeEnvironmentId) {
     return toRuntimeExecutionHostId(runtimeEnvironmentId)
   }
-  if (entry.connectionId !== undefined) {
+  if (entry?.connectionId !== undefined) {
     return getConnectionExecutionHostId(entry.connectionId)
   }
   const connectionId = parseAppSshPtyId(terminalPtyId ?? '')?.connectionId

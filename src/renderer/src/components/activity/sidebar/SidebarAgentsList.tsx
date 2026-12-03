@@ -1,9 +1,13 @@
-import React, { useCallback, useRef } from 'react'
+import React, { useCallback, useMemo, useRef } from 'react'
 import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 import { SidebarActivityBadge } from './sidebar-activity-badge'
 import { activityThreadStatusId } from '@/components/activity/threads/activity-thread-presentation'
 import { Input } from '@/components/ui/input'
+import { buildProjectSessionGroups } from '@/components/sidebar/project-sessions/project-session-groups'
+import { sessionTabKey } from '@/components/sidebar/project-sessions/project-session-tabs'
+import { ProjectSessionHeader } from '@/components/sidebar/project-sessions/ProjectSessionHeader'
+import type { ActivityThreadGroup, AgentPaneThread } from '../threads/activity-thread-types'
 import { useAppStore } from '@/store'
 import { useTranslate } from '@/i18n/use-translate'
 import { hasActivityThreadWorkspace } from '@/components/activity/thread-list/activity-thread-actions'
@@ -13,6 +17,7 @@ import { useAgentPaneThreads } from '@/components/activity/threads/use-agent-pan
 import { getFocusedAgentPaneKeyForWorktree } from '@/components/sidebar/workspace-card/activity/focused-agent-row-highlight'
 import '@/components/activity/thread-list/activity-thread-controls'
 import { ActivityThreadOptionsMenu } from '@/components/activity/thread-list/activity-thread-options-menu'
+import { chatPaneKey } from '../../../../../shared/agent-session/view/structured-agent-session-projection'
 import type {
   ActivityGroupBy,
   ThreadReadFilter
@@ -26,6 +31,8 @@ import {
 /** Select threads by revealing their existing panes; threads whose panes are gone remain listed but inert. */
 export type SidebarAgentsListProps = {
   active?: boolean
+  projectSessions?: boolean
+  onOpenSession?: () => void
   readFilter: ThreadReadFilter
   setReadFilter: (filter: ThreadReadFilter) => void
   groupBy: ActivityGroupBy
@@ -44,16 +51,28 @@ export default function SidebarAgentsList({
 }: SidebarAgentsListProps): React.JSX.Element | null {
   useTranslation()
   const showChildAgents = useAppStore((s) => s.agentsShowChildAgents)
-  const selectedPaneKey = useAppStore((s) =>
-    active && s.activeWorktreeId ? getFocusedAgentPaneKeyForWorktree(s, s.activeWorktreeId) : null
-  )
+  const selectedPaneKey = useAppStore((s) => {
+    if (!active || !s.activeWorktreeId) {
+      return null
+    }
+    const focused = getFocusedAgentPaneKeyForWorktree(s, s.activeWorktreeId)
+    if (focused || !listProps.projectSessions) {
+      return focused
+    }
+    const tab = s.getActiveTab(s.activeWorktreeId)
+    if (tab?.contentType === 'agent-session') {
+      return chatPaneKey(tab.entityId)
+    }
+    return s.activeTabType === 'terminal' && s.activeTabId ? sessionTabKey(s.activeTabId) : null
+  })
 
   const threads = useAgentPaneThreads({
     query: listProps.query,
     readFilter: listProps.readFilter,
     groupBy: listProps.groupBy,
     selectedPaneKey,
-    showChildAgents,
+    showChildAgents: !listProps.projectSessions && showChildAgents,
+    projectSessions: listProps.projectSessions,
     badgeOnly: !active
   })
   const { visibleThreads } = threads
@@ -95,6 +114,8 @@ function SidebarAgentsListBody({
   setQuery,
   optionsTarget,
   scrollTopRef,
+  projectSessions = false,
+  onOpenSession,
   threads
 }: Omit<SidebarAgentsListProps, 'active' | 'badgeTarget'> & {
   threads: ReturnType<typeof useAgentPaneThreads>
@@ -149,6 +170,36 @@ function SidebarAgentsListBody({
     unacknowledgeAgents: storeData.unacknowledgeAgents
   })
 
+  const projectGroups = useMemo(
+    () => (projectSessions ? buildProjectSessionGroups(storeData, visibleThreads, query) : []),
+    [projectSessions, storeData, visibleThreads, query]
+  )
+  const projectGroupsByKey = useMemo(
+    () => new Map(projectGroups.map((group) => [group.key, group])),
+    [projectGroups]
+  )
+  const renderProjectHeader = useCallback(
+    (group: ActivityThreadGroup, collapsed: boolean, onToggle: () => void) => {
+      const project = projectGroupsByKey.get(group.key)
+      return project ? (
+        <ProjectSessionHeader
+          group={project}
+          collapsed={collapsed}
+          onToggle={onToggle}
+          onOpenSession={onOpenSession}
+        />
+      ) : null
+    },
+    [projectGroupsByKey, onOpenSession]
+  )
+  const openThread = useCallback(
+    (thread: AgentPaneThread) => {
+      selectThread(thread)
+      onOpenSession?.()
+    },
+    [selectThread, onOpenSession]
+  )
+
   const worktreesByRepo = selectWorktreesByRepo(storeData)
   const detectedWorktreesByRepo = selectDetectedWorktreesByRepo(storeData)
   const folderWorkspaces = selectFolderWorkspaces(storeData)
@@ -173,7 +224,7 @@ function SidebarAgentsListBody({
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      {showSearch ? (
+      {showSearch || projectSessions ? (
         <div className="shrink-0 border-b border-border px-2 py-1.5">
           <Input
             ref={activityFilterInputRef}
@@ -181,7 +232,11 @@ function SidebarAgentsListBody({
             onChange={(event) => setQuery(event.target.value)}
             onKeyDown={(event) => {
               if (event.key === 'Escape') {
-                handleShowSearchChange(false)
+                if (projectSessions) {
+                  setQuery('')
+                } else {
+                  handleShowSearchChange(false)
+                }
               }
             }}
             placeholder={t(
@@ -209,10 +264,25 @@ function SidebarAgentsListBody({
         onMarkAllThreadsRead={markAllThreadsRead}
         hasCompletedThreads={hasCompletedThreads}
         onClearCompleted={handleClearCompleted}
-        visibleThreadGroups={visibleThreadGroups}
-        visibleThreadCount={visibleThreads.length}
+        visibleThreadGroups={projectSessions ? projectGroups : visibleThreadGroups}
+        visibleThreadCount={
+          projectSessions
+            ? projectGroups.reduce((count, group) => count + group.threads.length, 0)
+            : visibleThreads.length
+        }
+        renderGroupHeader={projectSessions ? renderProjectHeader : undefined}
+        emptyMessage={
+          projectSessions
+            ? query.trim()
+              ? t(
+                  'auto.components.new.workspace.ProjectCombobox.empty',
+                  'No projects match your search.'
+                )
+              : t('auto.components.new.workspace.ProjectCombobox.noProjects', 'No projects yet.')
+            : undefined
+        }
         selectedPaneKey={effectiveSelectedPaneKey}
-        onSelectThread={selectThread}
+        onSelectThread={openThread}
         onJumpToWorkspace={jumpToWorkspace}
         onMarkThreadRead={markThreadRead}
         onMarkThreadUnread={markThreadUnread}

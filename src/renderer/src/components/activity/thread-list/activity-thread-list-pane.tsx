@@ -14,7 +14,10 @@ import {
   getActiveStickyHeaderIndexForScroll,
   getPreviousStickyHeaderIndex
 } from '../../sidebar/worktree-list/viewport/virtual-rows'
-import { ActivityThreadVirtualRow } from './activity-thread-virtual-row'
+import {
+  ActivityThreadVirtualRow,
+  type ActivityGroupHeaderRenderer
+} from './activity-thread-virtual-row'
 import { ActivityThreadListResizeHandle } from './activity-thread-list-resize-handle'
 import {
   buildActivityVirtualItems,
@@ -77,6 +80,8 @@ export function ActivityThreadListPane({
   showInlineActions = true,
   collapsedGroupKeys,
   onToggleGroupCollapse,
+  renderGroupHeader,
+  emptyMessage,
   scrollTopRef
 }: {
   threadListRef?: React.RefObject<HTMLDivElement | null>
@@ -115,6 +120,8 @@ export function ActivityThreadListPane({
   showInlineActions?: boolean
   collapsedGroupKeys?: ReadonlySet<string>
   onToggleGroupCollapse?: (groupKey: string) => void
+  renderGroupHeader?: ActivityGroupHeaderRenderer
+  emptyMessage?: string
   /** Optional view-local scroll memory; updated without triggering React renders. */
   scrollTopRef?: React.MutableRefObject<number>
 }): React.JSX.Element {
@@ -181,7 +188,9 @@ export function ActivityThreadListPane({
     onSelectThread
   })
   const canMarkThreadUnread = useCallback(
-    (thread: AgentPaneThread) => allowMarkUnreadWhenSelected || thread.paneKey !== selectedPaneKey,
+    (thread: AgentPaneThread) =>
+      !thread.isUnreportedSession &&
+      (allowMarkUnreadWhenSelected || thread.paneKey !== selectedPaneKey),
     [allowMarkUnreadWhenSelected, selectedPaneKey]
   )
   const selectedItemIndex = useMemo(
@@ -197,21 +206,21 @@ export function ActivityThreadListPane({
     },
     [virtualItems]
   )
+  const estimateSize = (index: number): number =>
+    renderGroupHeader && virtualItems[index]?.type === 'thread'
+      ? 30
+      : estimateActivityVirtualItemSize(virtualItems[index], compactMode)
   const virtualizer = useVirtualizer({
     count: virtualItems.length,
     getScrollElement: () => scrollContainerRef.current,
-    estimateSize: (index) => estimateActivityVirtualItemSize(virtualItems[index], compactMode),
+    estimateSize,
     getItemKey,
     measureElement: (element, entry, instance) => {
       const measured = measureVirtualElementSize(element, entry, instance)
       if (measured > 0) {
         return measured
       }
-      const index = Number.parseInt(element.getAttribute('data-index') ?? '', 10)
-      return estimateActivityVirtualItemSize(
-        Number.isNaN(index) ? undefined : virtualItems[index],
-        compactMode
-      )
+      return estimateSize(Number.parseInt(element.getAttribute('data-index') ?? '', 10))
     },
     rangeExtractor: useCallback(
       (range: Range) => {
@@ -381,17 +390,19 @@ export function ActivityThreadListPane({
                     compactMode={compactMode}
                     showJumpAction={showJumpAction}
                     groupBy={groupBy}
+                    renderGroupHeader={renderGroupHeader}
                   />
                 </div>
               )
             })}
           </div>
-          {visibleThreadCount === 0 ? (
+          {visibleThreadCount === 0 && virtualItems.length === 0 ? (
             <div className="px-3 py-8 text-center text-xs text-muted-foreground">
-              {t(
-                'auto.components.activity.ActivityPrototypePage.7cd632006b',
-                'No agent activity matches these filters.'
-              )}
+              {emptyMessage ??
+                t(
+                  'auto.components.activity.ActivityPrototypePage.7cd632006b',
+                  'No agent activity matches these filters.'
+                )}
             </div>
           ) : null}
         </div>

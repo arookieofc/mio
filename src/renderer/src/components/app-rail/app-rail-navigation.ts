@@ -81,7 +81,7 @@ export function returnToTerminalView(store: RailNavigationStore): void {
 export function isWorkspacesRailItemActive(
   state: Pick<UISlice, 'activeView' | 'sidebarBody'>
 ): boolean {
-  return state.activeView === 'terminal' && (state.sidebarBody ?? 'workspaces') === 'workspaces'
+  return state.activeView === 'terminal' && state.sidebarBody !== 'agents'
 }
 
 /** Re-clicking an active Workspaces toggles the list; from anywhere else it returns to the list and never collapses it. */
@@ -92,7 +92,9 @@ export function activateWorkspacesRailItem(store: RailNavigationStore): void {
     return
   }
   returnToTerminalView(store)
-  getState().setSidebarBody('workspaces')
+  if (getState().sidebarBody === 'agents') {
+    getState().setSidebarBody('sessions')
+  }
   if (!getState().sidebarOpen) {
     getState().setSidebarOpen(true)
   }

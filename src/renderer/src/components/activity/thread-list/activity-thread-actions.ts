@@ -16,7 +16,7 @@ import type { AppState } from '@/store/types'
 import type { AgentPaneThread } from '../threads/activity-thread-types'
 
 // Use the scope filter’s focused-host fallback; local would misroute hostless runtime-owned workspaces.
-function getActivityThreadExecutionHostId(
+export function getActivityThreadExecutionHostId(
   thread: AgentPaneThread,
   defaultHostId: ExecutionHostId
 ): ExecutionHostId {
@@ -68,14 +68,16 @@ export function createActivityThreadActions({
 } {
   const markThreadsRead = (threads: readonly AgentPaneThread[]): void => {
     acknowledgeAgents(
-      threads.map((thread) => thread.paneKey),
+      threads.filter((thread) => !thread.isUnreportedSession).map((thread) => thread.paneKey),
       undefined,
       'explicit'
     )
   }
 
   const markThreadsUnread = (threads: readonly AgentPaneThread[]): void => {
-    unacknowledgeAgents(threads.map((thread) => thread.paneKey))
+    unacknowledgeAgents(
+      threads.filter((thread) => !thread.isUnreportedSession).map((thread) => thread.paneKey)
+    )
   }
 
   const markThreadRead = (thread: AgentPaneThread): void => markThreadsRead([thread])
