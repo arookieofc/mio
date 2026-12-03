@@ -16,8 +16,9 @@ export function projectRunClient(worktreeId: string, hostId: ExecutionHostId) {
   return {
     ...client,
     call: async (operation: OpenIdeaRunOperation) => {
-      if (operation.kind === 'start') {
-        await saveWorkspaceBeforeRun(client.workspace, client.assertCurrent)
+      if (operation.kind === 'start' || operation.kind === 'startTest') {
+        const assertSaved = await saveWorkspaceBeforeRun(client.workspace, client.assertCurrent)
+        assertSaved?.()
       }
       if (operation.kind === 'start' && operation.configId.startsWith('vscode-task:')) {
         const { openFiles, activeFileId } = useAppStore.getState()

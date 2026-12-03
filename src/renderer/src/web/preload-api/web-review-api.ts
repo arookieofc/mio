@@ -1,14 +1,17 @@
 import type { PreloadApi } from '../../../../shared/desktop-api/api-types'
-import { createFallbackProxy } from './web-fallback-api'
+import { createFallbackProxy, getFallbackResult } from './web-fallback-api'
 import { callRuntimeResult } from '../runtime/client/web-runtime-calls'
 import { mapRepoPathArg } from '@/runtime/source-control/forge/runtime-repo-selector-params'
 import { repoHooksCheckWakeParams } from '../../../../shared/workspace-setup/hooks/repo-hooks-check-wake'
 
 export function createRuntimeNamespaceApi(prefix: string): never {
   return createFallbackProxy([prefix], (path, args) => {
-    const method = `${prefix}.${path.at(-1) ?? ''}`
-    return callRuntimeResult(method, mapRuntimeNamespaceArg(prefix, args[0]))
-  }) as never
+    const name = path.at(-1) ?? ''
+    if (name.startsWith('on')) {
+      return getFallbackResult(path, args)
+    }
+    return callRuntimeResult(`${prefix}.${name}`, mapRuntimeNamespaceArg(prefix, args[0]))
+  })
 }
 
 export function createHooksApi(): NonNullable<Partial<PreloadApi>['hooks']> {

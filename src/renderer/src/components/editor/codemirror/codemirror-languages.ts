@@ -8,6 +8,19 @@ import { css } from '@codemirror/lang-css'
 import { markdown } from '@codemirror/lang-markdown'
 import { yaml } from '@codemirror/lang-yaml'
 import { java } from '@codemirror/lang-java'
+import { go } from '@codemirror/lang-go'
+import { cpp } from '@codemirror/lang-cpp'
+import { StreamLanguage } from '@codemirror/language'
+import { csharp } from '@codemirror/legacy-modes/mode/clike'
+import { shell } from '@codemirror/legacy-modes/mode/shell'
+import { toml } from '@codemirror/legacy-modes/mode/toml'
+
+const csharpLanguage = StreamLanguage.define(csharp)
+const shellLanguage = StreamLanguage.define(shell)
+const tomlLanguage = StreamLanguage.define(toml)
+const cppExtensions = new Set(['c', 'h', 'cc', 'cpp', 'cxx', 'c++', 'hh', 'hpp', 'hxx', 'inl'])
+const shellExtensions = new Set(['sh', 'bash', 'zsh', 'ksh'])
+const shellDotfiles = new Set(['.bashrc', '.bash_profile', '.zshrc', '.zprofile', '.profile'])
 
 export const LARGE_FILE_HIGHLIGHT_LIMIT = 500_000
 
@@ -21,7 +34,8 @@ export function resolveCodeMirrorLanguage(
   }
 
   const normalized = language.trim().toLowerCase()
-  const ext = filePath.split('.').pop()?.toLowerCase() ?? ''
+  const fileName = filePath.split(/[\\/]/).at(-1)?.toLowerCase() ?? ''
+  const ext = fileName.split('.').at(-1) ?? ''
   const key = normalized || ext
 
   if (key === 'typescript' || key === 'ts' || ext === 'ts' || ext === 'mts' || ext === 'cts') {
@@ -74,6 +88,26 @@ export function resolveCodeMirrorLanguage(
   }
   if (key === 'java' || ext === 'java') {
     return java()
+  }
+  if (key === 'go' || ext === 'go') {
+    return go()
+  }
+  if (key === 'csharp' || key === 'c#' || key === 'cs' || ext === 'cs' || ext === 'csx') {
+    return csharpLanguage
+  }
+  if (cppExtensions.has(key) || cppExtensions.has(ext)) {
+    return cpp()
+  }
+  if (
+    key === 'shellscript' ||
+    shellExtensions.has(key) ||
+    shellExtensions.has(ext) ||
+    shellDotfiles.has(fileName)
+  ) {
+    return shellLanguage
+  }
+  if (key === 'toml' || ext === 'toml' || fileName === 'cargo.lock' || fileName === 'pipfile') {
+    return tomlLanguage
   }
   return []
 }

@@ -7,6 +7,9 @@ import {
   type ExecutionHostId
 } from '../../../../shared/execution-host/execution-host'
 
+import type { OpenIdeaSourceTest } from '../../../../shared/rpc-contract/editor/openidea-run'
+import { createNonSecureContextUuid } from '../../../../shared/identifiers/non-secure-context-uuid'
+
 export function workspaceEditorActions(t: Translate) {
   return [
     { modal: 'project-run', label: t('projectRun.title', 'Run and Test'), icon: Play },
@@ -22,14 +25,24 @@ export function openWorkspaceEditorDialog(
   modal: 'project-run' | 'project-problems',
   worktreeId: string,
   hostId: ExecutionHostId,
-  taskRun?: string
+  taskRun?: string,
+  sourceTest?: OpenIdeaSourceTest
 ) {
   const host = parseExecutionHostId(hostId)
   useAppStore.getState().openModal(modal, {
     worktreeId,
     taskRun,
     hostId,
+    ...(sourceTest ? { sourceTest, sourceTestHandle: createNonSecureContextUuid() } : {}),
     pairingRevision:
       host?.kind === 'runtime' ? getRuntimeEnvironmentRevision(host.environmentId) : undefined
   })
+}
+
+export function openSourceTestRun(
+  worktreeId: string,
+  hostId: ExecutionHostId,
+  test: OpenIdeaSourceTest
+): void {
+  openWorkspaceEditorDialog('project-run', worktreeId, hostId, undefined, test)
 }

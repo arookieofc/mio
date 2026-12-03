@@ -24704,6 +24704,12 @@
     "next": "下一頁"
   },
   "projectRun": {
+    "sourceTest": {
+      "runNamed": "執行測試 {{name}}",
+      "updateHost": "更新工作區執行環境後即可從原始碼執行測試。",
+      "notStarted": "選取的測試尚未啟動。",
+      "starting": "正在啟動測試…"
+    },
     "trust": "信任此專案",
     "trustDescription": "信任此專案後，其執行組態可以在工作區主機上執行。",
     "title": "執行與測試",

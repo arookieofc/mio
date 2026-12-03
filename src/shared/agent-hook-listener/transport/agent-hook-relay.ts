@@ -2,14 +2,13 @@ import type { AgentProcessPresence } from '../../agent-status/process/agent-proc
 import type { ClaudeSettledRequest } from '../claude-settled-permission-requests'
 // Relay normalizes; main revalidates at the SSH trust boundary and routes. Wire connectionId stays null until ingestRemote stamps mux identity. CLI version/env survive forwarding; remote marks location, not build type. Keep wire envelopes separate from renderer IPC/install contracts without Electron dependencies.
 
-import { createHash } from 'node:crypto'
-
 import type { AgentSubagentSnapshot } from '../../agent-status/contracts/agent-status-subagent-snapshot'
 import type {
   ParsedAgentStatusPayload,
   TurnEndDisposition
 } from '../../agent-status/contracts/agent-status-types'
 import type { AgentProviderSessionMetadata } from '../../agent-session/lifecycle/agent-session-resume'
+import { sha256 } from '../../hashing/sha256'
 
 // The relay must retain the URL-derived source discriminator for CLI attribution.
 const AGENT_HOOK_SOURCES = [
@@ -139,7 +138,11 @@ function subagentRosterDigest(subagents: readonly AgentSubagentSnapshot[]): stri
     model ?? null,
     description ?? null
   ])
-  return createHash('sha256').update(JSON.stringify(stableRoster)).digest('base64url')
+  const digest = sha256(new TextEncoder().encode(JSON.stringify(stableRoster)))
+  return btoa(String.fromCharCode(...digest))
+    .replace(/\+/g, '-')
+    .replace(/\//g, '_')
+    .replace(/=+$/, '')
 }
 
 /** Carries the dropped roster identity without carrying its full rows. */

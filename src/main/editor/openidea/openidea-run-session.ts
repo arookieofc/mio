@@ -3,6 +3,7 @@ import { resolve } from 'node:path'
 import { stripAnsiEscapeSequences } from '../../../shared/terminal/protocol/escape/ansi-escape-sequences'
 import type {
   OpenIdeaRunOperation,
+  OpenIdeaSourceTest,
   ProjectRunSnapshot,
   ProjectRunSummary,
   ProjectTestCase
@@ -10,13 +11,16 @@ import type {
 import { acquireOpenIdeaProject } from './openidea-project'
 import { readRunReports, runTestSource } from './openidea-run-reports'
 import { loadRunConfigs, type RunConfig } from './openidea-run-configs'
+import { loadSourceTestConfig } from './openidea-source-test-config'
 import { OpenIdeaRunProcess, type RunOutput } from './openidea-run-process'
 import { TaskProblems } from './openidea-task-problems'
 import { runTaskGraph } from './openidea-run-task-graph'
 import { readWorkspaceTasks, type TaskPlan } from './openidea-task-plan'
 
 export type RunOwner = { caller: string; root: string; worktreeId: string }
-type Start = Extract<OpenIdeaRunOperation, { kind: 'start' }>
+type Start = Extract<OpenIdeaRunOperation, { kind: 'start' }> & {
+  sourceTest?: OpenIdeaSourceTest
+}
 type Project = Awaited<ReturnType<typeof acquireOpenIdeaProject>>
 const OUTPUT_LIMIT = 64 * 1024
 
@@ -144,6 +148,31 @@ export class ProjectRun {
       }
     })
   }
+  private async resolveConfig(held: Project): Promise<RunConfig> {
+    if (this.start.sourceTest) {
+      const trust = await held.server.invoke<{ trusted: boolean }>('project_trust_status', {
+        path: this.owner.root
+      })
+      if (!trust.trusted) {
+        throw new Error('Trust this workspace to run tests')
+      }
+      return loadSourceTestConfig(
+        held.server,
+        this.owner.root,
+        this.start.sourceTest,
+        this.start.configId
+      )
+    }
+    const item = (await loadRunConfigs(held.server)).find(
+      ({ summary }) =>
+        summary.id === this.start.configId && summary.revision === this.start.revision
+    )
+    if (!item) {
+      throw new Error('Run configuration changed. Refresh the configuration list.')
+    }
+    return item.config
+  }
+
   async launch(binary: string, prepared?: TaskPlan) {
     const debug = Boolean(prepared)
     let held: Project | undefined
@@ -171,19 +200,13 @@ export class ProjectRun {
         }
         await this.runTasks(held, prepared, debug)
       } else {
-        const item = (await loadRunConfigs(held.server)).find(
-          ({ summary }) =>
-            summary.id === this.start.configId && summary.revision === this.start.revision
-        )
-        if (!item) {
-          throw new Error('Run configuration changed. Refresh the configuration list.')
-        }
-        this.name = item.summary.name
-        this.cwd = resolve(this.owner.root, item.config.cwd ?? '.')
-        const { id, code } = await this.execute(held, item.config)
+        const config = await this.resolveConfig(held)
+        this.name = config.name
+        this.cwd = resolve(this.owner.root, config.cwd ?? '.')
+        const { id, code } = await this.execute(held, config)
         this.exitCode = code
         this.state = 'collecting'
-        if (item.summary.isTest) {
+        if (config.isTest) {
           this.tests = await readRunReports(held.server, id, this.sinceMs)
           this.failures = this.tests.filter((t) => t.status === 'failed').length
         }

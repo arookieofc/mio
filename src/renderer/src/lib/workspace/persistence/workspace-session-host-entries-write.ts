@@ -75,7 +75,7 @@ export function patchHostSlice(
   relays?: DesktopRelayWrite['hosts'][number]
 ): Promise<CarriedRelayStatus | void> {
   const target = hostId === LOCAL_EXECUTION_HOST_ID ? undefined : hostId
-  if (!acknowledged || !api.patchEntries) {
+  if (!acknowledged || !('patchEntries' in api) || !api.patchEntries) {
     return api.patch(slice, target)
   }
   const { patch, acknowledge } = acknowledged.diff(hostId, slice)

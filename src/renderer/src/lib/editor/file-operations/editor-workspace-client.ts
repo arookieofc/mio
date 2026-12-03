@@ -32,12 +32,14 @@ export function editorWorkspaceClient(
   ) {
     return null
   }
+  const sourceTestHandle = modal === 'project-run' ? state.modalData.sourceTestHandle : undefined
   const assertCurrent = () => {
     const current = useAppStore.getState()
     if (
       current.activeModal !== modal ||
       current.modalData.worktreeId !== worktreeId ||
       current.modalData.hostId !== hostId ||
+      (modal === 'project-run' && current.modalData.sourceTestHandle !== sourceTestHandle) ||
       current.getKnownWorktreeById(worktreeId, hostId)?.path !== root ||
       JSON.stringify(getFileExplorerOperationOwnerFromState(current, worktreeId, hostId)) !==
         JSON.stringify(owner) ||

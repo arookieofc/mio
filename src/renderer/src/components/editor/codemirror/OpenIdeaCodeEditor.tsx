@@ -20,11 +20,14 @@ import { LARGE_FILE_HIGHLIGHT_LIMIT, resolveCodeMirrorLanguage } from './codemir
 import { createOpenIdeaTheme } from './codemirror-theme'
 import {
   computeRevealSelectionRange,
+  createCodeMirrorEditorState,
   installCodeMirrorScrollTracking,
   restoreCodeMirrorViewState,
+  retainCodeMirrorHistory,
   snapshotCodeMirrorViewState
 } from './codemirror-view-state'
 import { externalSyncAnnotation, type BreakpointPopoverRequest } from './breakpoint-gutter'
+import { sourceTestGutter } from './source-test-gutter'
 import { createCodeIntelExtensionBundle } from './codemirror-code-intel-bundle'
 import { notifyLspDidSave } from './code-lsp-sync'
 import { runCodeEditorClipboardCommand, triggerCodeAction } from './code-navigation-actions'
@@ -115,7 +118,7 @@ export default function OpenIdeaCodeEditor({
   const resumeProgramTitle = t('auto.components.editor.debug.resumeProgramTitle', 'Resume Program')
 
   // Why: the mount effect reads latest snapshots through propsRef so filePath/fileKey/viewStateKey stay sole deps.
-  const propsRef = useRef({
+  const editorSnapshot = {
     fileId,
     filePath,
     fileKey,
@@ -138,32 +141,10 @@ export default function OpenIdeaCodeEditor({
     resumeProgramTitle,
     onContentChange,
     onSave
-  })
+  }
+  const propsRef = useRef(editorSnapshot)
   useEffect(() => {
-    propsRef.current = {
-      fileId,
-      filePath,
-      fileKey,
-      workspaceRoot,
-      worktreeId,
-      noteSource,
-      content,
-      language,
-      typography,
-      isDark,
-      editorWordWrap,
-      conflictDecorationsEnabled,
-      isLargeFile,
-      autoHeight,
-      readOnly,
-      passiveMirror,
-      liveTail,
-      revealLine,
-      runToCursorTitle,
-      resumeProgramTitle,
-      onContentChange,
-      onSave
-    }
+    propsRef.current = editorSnapshot
   })
 
   useEffect(() => {
@@ -200,7 +181,8 @@ export default function OpenIdeaCodeEditor({
       readOnly: propsRef.current.readOnly
     })
 
-    const navigationWorkspace = editorSourceWorkspace(getNavCtx())
+    const context = getNavCtx()
+    const navigationWorkspace = editorSourceWorkspace(context)
     const interactive = !propsRef.current.passiveMirror && !propsRef.current.autoHeight
     const debugExtensions: Extension[] = interactive
       ? createCodeMirrorDebugExtensions({
@@ -216,9 +198,14 @@ export default function OpenIdeaCodeEditor({
     const codeIntelExtensions = createCodeIntelExtensionBundle(interactive, getNavCtx)
 
     const mountContentLen = propsRef.current.isLargeFile ? LARGE_FILE_HIGHLIGHT_LIMIT + 1 : 0
-    const state = EditorState.create({
+    const historyOwner =
+      interactive && !context.readOnly && !propsRef.current.liveTail
+        ? { fileId: context.fileId, fileKey, viewStateKey }
+        : null
+    const state = createCodeMirrorEditorState(historyOwner, {
       doc: propsRef.current.content,
       extensions: [
+        interactive && navigationWorkspace ? sourceTestGutter(filePath, navigationWorkspace) : [],
         ...debugExtensions,
         ...codeIntelExtensions,
         saveAndDebugKeymap,
@@ -301,6 +288,21 @@ export default function OpenIdeaCodeEditor({
       }
       stopScrollTracking()
       snapshotCodeMirrorViewState(view, viewStateKey)
+      if (
+        historyOwner &&
+        !view.state.readOnly &&
+        useAppStore
+          .getState()
+          .openFiles.some(
+            (file) =>
+              file.id === historyOwner.fileId &&
+              file.mode === 'edit' &&
+              file.filePath === context.filePath &&
+              !file.readOnly
+          )
+      ) {
+        retainCodeMirrorHistory(view.state, historyOwner)
+      }
       viewRef.current = null
       view.destroy()
     }

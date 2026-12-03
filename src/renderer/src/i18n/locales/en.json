@@ -25478,6 +25478,12 @@
     "trust": "Trust this directory to run its language servers."
   },
   "projectRun": {
+    "sourceTest": {
+      "runNamed": "Run test {{name}}",
+      "updateHost": "Update the workspace runtime to run tests from source.",
+      "notStarted": "The selected test did not start.",
+      "starting": "Starting test…"
+    },
     "trust": "Trust this project",
     "trustDescription": "Trust this project to allow its run configurations to execute on the workspace host.",
     "title": "Run and Test",

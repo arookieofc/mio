@@ -6,6 +6,7 @@ export type RunConfig = {
   id: string
   name: string
   isTest: boolean
+  args: string[]
   cwd?: string | null
 } & Record<string, unknown>
 export async function loadRunConfigs(server: ReturnType<typeof startOpenIdeaServer>) {
