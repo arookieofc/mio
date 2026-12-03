@@ -279,7 +279,16 @@ export class OpenIdeaDocuments {
         )
         return op.kind === 'applyRename' ? { kind: 'renameApplied' } : edit.status()
       }
-      default:
+      case 'callHierarchy':
+      case 'typeHierarchy':
+      case 'inlayHints':
+      case 'outline':
+      case 'navigate':
+      case 'hover':
+      case 'signature':
+      case 'diagnostics':
+      case 'format':
+      case 'organizeImports':
         return queryOpenIdeaDocument(server, doc, path, snapshot.text, op, this.nextRequest++)
     }
   }

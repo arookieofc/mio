@@ -10,7 +10,8 @@ export const DEFAULT_LAZY_RPC_METHOD_GROUPS: readonly LazyRpcMethodGroup[] = [
   ...LAZY_INTEGRATION_RPC_METHOD_GROUPS,
   prefixRpcMethodGroup(
     ['editor.'],
-    async () => (await import('./editor/openidea')).OPENIDEA_METHODS
+    async () => (await import('./editor/openidea')).OPENIDEA_METHODS,
+    { streamingNames: ['editor.debugConnect'] }
   ),
   prefixRpcMethodGroup(['ssh.'], async () => (await import('./ssh/ssh')).SSH_METHODS),
   prefixRpcMethodGroup(['plugins.'], async () => {
