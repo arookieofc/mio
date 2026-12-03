@@ -1,6 +1,6 @@
 import { createSourceSerializer, synchronizeCodeMirrorContent } from './codemirror-source-text'
 import { debugFileKey } from '@/store/debug/debug-file-owner'
-import React, { useEffect, useRef, useState } from 'react'
+import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { Compartment, EditorState, type Extension } from '@codemirror/state'
 import { EditorView } from '@codemirror/view'
 import { highlightSelectionMatches } from '@codemirror/search'
@@ -36,6 +36,7 @@ import {
 import type { DebugValueInspectRequest } from './debug-inline-values'
 import { CodeIntelligenceOverlays } from '../code-intelligence/CodeIntelligenceOverlays'
 import { EditorDebugBar } from '../debug/EditorDebugBar'
+import { EditorDebugFooter } from '../debug/EditorDebugFooter'
 
 type OpenIdeaCodeEditorProps = {
   fileId: string
@@ -105,7 +106,11 @@ export default function OpenIdeaCodeEditor({
   )
   const isLargeFile = content.length > LARGE_FILE_HIGHLIGHT_LIMIT
   const workspaceRoot = resolveWorkspaceRootForFile(filePath, relativePath, worktreeId)
-  const fileKey = debugFileKey({ filePath, worktreeId, workspaceRoot, source: noteSource })
+  const debugContext = useMemo(
+    () => ({ filePath, worktreeId, workspaceRoot, source: noteSource }),
+    [filePath, worktreeId, workspaceRoot, noteSource]
+  )
+  const fileKey = debugFileKey(debugContext)
   const runToCursorTitle = t('auto.components.editor.debug.runToCursorTitle', 'Run to Cursor')
   const resumeProgramTitle = t('auto.components.editor.debug.resumeProgramTitle', 'Resume Program')
 
@@ -379,6 +384,14 @@ export default function OpenIdeaCodeEditor({
 
   return (
     <div className="flex h-full min-h-0 flex-col bg-background">
+      {showDebugBar ? (
+        <EditorDebugBar
+          context={debugContext}
+          relativePath={relativePath}
+          launchRef={launchDebugRef}
+          onSmartStepInto={() => triggerSmartStepFromEditorView(viewRef.current, fileKey)}
+        />
+      ) : null}
       <div ref={containerRef} className="min-h-0 flex-1 overflow-hidden" />
       <CodeIntelligenceOverlays
         viewId={viewStateKey}
@@ -391,12 +404,8 @@ export default function OpenIdeaCodeEditor({
         onRunContextCommand={runContextCommand}
       />
       {showDebugBar ? (
-        <EditorDebugBar
-          launchRef={launchDebugRef}
-          filePath={filePath}
-          relativePath={relativePath}
-          source={noteSource}
-          worktreeId={worktreeId}
+        <EditorDebugFooter
+          context={debugContext}
           language={language}
           onOpenOutline={() => {
             const view = viewRef.current
@@ -404,7 +413,6 @@ export default function OpenIdeaCodeEditor({
               triggerCodeAction(view, { filePath, workspaceRoot, language, readOnly }, 'outline')
             }
           }}
-          onSmartStepInto={() => triggerSmartStepFromEditorView(viewRef.current, fileKey)}
         />
       ) : null}
     </div>
