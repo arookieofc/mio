@@ -3,7 +3,10 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { setAppEnvironment } from '../../../shared/app-lifecycle/app-environment'
-import { tokenizeStartupCommand } from '../../../shared/agent-launch/startup/tui-agent-startup-shell'
+import {
+  resolveStartupShell,
+  tokenizeStartupCommand
+} from '../../../shared/agent-launch/startup/tui-agent-startup-shell'
 import { changeBotToolEntries } from '../../bots/bot-tools-file'
 import type { TuiAgent } from '../../../shared/agent-launch/catalog/tui-agent'
 import { ClaudeAgentTeamsService } from '../../runtime/terminal/agent-teams/claude-agent-teams-service'
@@ -21,6 +24,19 @@ const TOKEN = 'relay-token-4f1c'
 const SECRET = 'postgres://app:hunter2@db/prod'
 const relay = { grant: async () => ({ origin: 'http://127.0.0.1:4100', token: TOKEN }) }
 let launcher = ''
+
+function mcpConfigPath(command: string | undefined): string {
+  const parsed = tokenizeStartupCommand(command ?? '', resolveStartupShell(process.platform))
+  const path = parsed.ok
+    ? parsed.tokens
+        .find((token) => token.startsWith('--mcp-config='))
+        ?.slice('--mcp-config='.length)
+    : undefined
+  if (!path) {
+    throw new Error('Expected an MCP config path')
+  }
+  return path
+}
 
 beforeEach(() => {
   const userData = tempDir('mcp-terminal-user-data-')
@@ -204,7 +220,7 @@ describe('the host list in an agent terminal', () => {
     const input = launch('claude', 'claude --foo')
     const { command } = await withTerminalMcpServers(input, { relay, hostFolder })
 
-    const file = /--mcp-config=([^' ]+)/.exec(command ?? '')?.[1]
+    const file = mcpConfigPath(command)
     expect(file).toBeDefined()
     expect(command).not.toContain(TOKEN)
     expect(command).not.toContain('hunter2')
@@ -265,7 +281,7 @@ describe('the host list in an agent terminal', () => {
     ])
     const input = launch('claude', 'claude')
     const { command } = await withTerminalMcpServers(input, { relay, hostFolder: folder })
-    const file = /--mcp-config=([^' ]+)/.exec(command ?? '')?.[1]
+    const file = mcpConfigPath(command)
     const config = readFileSync(file!, 'utf8')
     expect(JSON.parse(config).mcpServers).toEqual({
       pg: {

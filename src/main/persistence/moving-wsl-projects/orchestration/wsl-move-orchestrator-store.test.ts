@@ -61,7 +61,7 @@ describe('WSL move orchestrator sidecar', () => {
     orchestrator?.dispose()
     orchestrator = undefined
     vi.restoreAllMocks()
-    rmSync(userDataPath, { recursive: true, force: true })
+    rmSync(userDataPath, { recursive: true, force: true, maxRetries: 3 })
   })
 
   it('moves nothing on its own while the sidecar is unreadable, then merges it once read', async () => {
