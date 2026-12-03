@@ -1,3 +1,5 @@
+import { OpenIdeaProblemsParams } from '../../../../../shared/rpc-contract/editor/openidea-problems'
+import { inspectProjectProblems } from '../../../../editor/openidea/openidea-project-problems'
 import { OpenIdeaFileMoveParams } from '../../../../../shared/rpc-contract/editor/openidea-file-move'
 import { runFileMove } from '../../../../editor/openidea/openidea-file-move'
 import {
@@ -140,6 +142,19 @@ export const OPENIDEA_METHODS = [
       const owner = await resolveOpenIdeaWorkspace(ctx, worktree)
       const binary = await configuredOpenIdeaServer()
       return manageToolInstall(binary, owner, operation)
+    }
+  }),
+  defineMethod({
+    name: 'editor.projectProblems',
+    permission: 'workspace',
+    params: OpenIdeaProblemsParams,
+    handler: async ({ worktree, operation }, ctx) => {
+      const owner = await resolveOpenIdeaWorkspace(ctx, worktree)
+      const binary = await configuredOpenIdeaServer()
+      if (!binary) {
+        throw new Error('Configure the IDE service on this workspace host to inspect code.')
+      }
+      return inspectProjectProblems(binary, owner, operation)
     }
   }),
   defineMethod({

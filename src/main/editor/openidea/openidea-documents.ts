@@ -76,6 +76,24 @@ export class OpenIdeaDocuments {
     )
   }
 
+  async retainInspectionDraft(server: Server, workspace: string, handle: string, version: number) {
+    const lease = this.leases.get(handle)
+    if (!lease || lease.workspace !== workspace) {
+      throw new Error('The inspection draft expired.')
+    }
+    return runKeyedSerializedOperation(this.queues, lease.path, async () => {
+      if (this.leases.get(handle) !== lease) {
+        throw new Error('The inspection draft expired.')
+      }
+      const snapshot = await server.invoke<DocumentSnapshot>('doc_open', { path: lease.path })
+      if (snapshot.id !== lease.doc || snapshot.version !== version) {
+        await server.invoke('doc_close', { doc: snapshot.id })
+        throw new Error('A draft changed. Inspect the workspace again.')
+      }
+      return snapshot.id
+    })
+  }
+
   private async execute(
     server: Server,
     path: string,

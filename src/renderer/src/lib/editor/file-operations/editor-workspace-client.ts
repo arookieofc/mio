@@ -12,7 +12,7 @@ import type { EditorSourceWorkspace } from '@/lib/editor/file-operations/editor-
 export function editorWorkspaceClient(
   worktreeId: string,
   hostId: ExecutionHostId,
-  modal: 'project-run' | 'project-tools'
+  modal: 'project-run' | 'project-tools' | 'project-problems'
 ) {
   const state = useAppStore.getState()
   const owner = getFileExplorerOperationOwnerFromState(state, worktreeId, hostId)
@@ -26,7 +26,7 @@ export function editorWorkspaceClient(
   const revision =
     target.kind === 'environment' ? getRuntimeEnvironmentRevision(target.environmentId) : undefined
   if (
-    modal === 'project-tools' &&
+    modal !== 'project-run' &&
     target.kind === 'environment' &&
     state.modalData.pairingRevision !== revision
   ) {
@@ -60,6 +60,7 @@ export function editorWorkspaceClient(
   }
   return {
     workspace,
+    pairingRevision: revision,
     assertCurrent,
     request,
     trust: (expectedRoot: string) => request('editor.trustRunProject', { expectedRoot })

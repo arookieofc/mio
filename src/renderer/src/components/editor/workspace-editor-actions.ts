@@ -1,0 +1,33 @@
+import { ListChecks, Play } from 'lucide-react'
+import type { Translate } from '@/i18n/use-translate'
+import { useAppStore } from '@/store'
+import { getRuntimeEnvironmentRevision } from '@/runtime/rpc/environment-revisions/runtime-environment-revision'
+import {
+  parseExecutionHostId,
+  type ExecutionHostId
+} from '../../../../shared/execution-host/execution-host'
+
+export function workspaceEditorActions(t: Translate) {
+  return [
+    { modal: 'project-run', label: t('projectRun.title', 'Run and Test'), icon: Play },
+    {
+      modal: 'project-problems',
+      label: t('projectProblems.title', 'Workspace problems'),
+      icon: ListChecks
+    }
+  ] as const
+}
+
+export function openWorkspaceEditorDialog(
+  modal: 'project-run' | 'project-problems',
+  worktreeId: string,
+  hostId: ExecutionHostId
+) {
+  const host = parseExecutionHostId(hostId)
+  useAppStore.getState().openModal(modal, {
+    worktreeId,
+    hostId,
+    pairingRevision:
+      host?.kind === 'runtime' ? getRuntimeEnvironmentRevision(host.environmentId) : undefined
+  })
+}

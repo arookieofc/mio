@@ -5,7 +5,10 @@ import type {
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
 import type { OpenIdeaRoute } from './openidea-editor-route'
 
-export function sendOpenIdeaDocument(route: OpenIdeaRoute, operation: OpenIdeaDocumentOperation) {
+export function sendOpenIdeaDocument(
+  route: Pick<OpenIdeaRoute, 'target' | 'worktree' | 'relativePath' | 'pairingRevision'>,
+  operation: OpenIdeaDocumentOperation
+) {
   return callRuntimeRpc<OpenIdeaDocumentResult>(
     route.target,
     'editor.document',

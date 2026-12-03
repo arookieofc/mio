@@ -1,7 +1,7 @@
 import type { OpenIdeaEditorContext } from '@/lib/editor/file-operations/editor-language-host'
 import { resolveEditorHost } from '@/lib/editor/file-operations/editor-language-host'
 import { toRuntimeExecutionHostId } from '../../../../../shared/execution-host/execution-host'
-import { openProjectRuns } from '../run/open-project-runs'
+import { openWorkspaceEditorDialog, workspaceEditorActions } from '../workspace-editor-actions'
 import { debugFileKey } from '@/store/debug/debug-file-owner'
 import { useDebugLaunchPresets } from './use-debug-launch-presets'
 import { useMemo, useState } from 'react'
@@ -102,6 +102,13 @@ export function EditorDebugBar({
     () => ({ worktreeId, workspaceRoot, filePath, source }),
     [worktreeId, workspaceRoot, filePath, source]
   )
+  const target = resolveEditorHost(context)
+  const editorHost =
+    target?.kind === 'environment'
+      ? toRuntimeExecutionHostId(target.environmentId)
+      : target?.kind === 'local'
+        ? 'local'
+        : null
   const discoveredConfigs = useDebugLaunchPresets(context)
   const isActive = status === 'starting' || status === 'running' || status === 'stopped'
   const isStopped = status === 'stopped'
@@ -171,28 +178,22 @@ export function EditorDebugBar({
     <div className="@container/debug flex shrink-0 flex-col border-t border-border bg-card/80">
       <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-1.5 text-xs">
         <div className="flex flex-wrap items-center gap-2">
-          {worktreeId && (
-            <Button
-              type="button"
-              size="xs"
-              variant="outline"
-              onClick={() => {
-                const host = resolveEditorHost(context)
-                if (host) {
-                  openProjectRuns(
-                    worktreeId,
-                    host.kind === 'environment'
-                      ? toRuntimeExecutionHostId(host.environmentId)
-                      : 'local'
-                  )
+          {worktreeId &&
+            workspaceEditorActions(t).map(({ modal, icon: Icon, label }) => (
+              <Button
+                key={modal}
+                type="button"
+                size="xs"
+                variant="outline"
+                disabled={!editorHost}
+                onClick={() =>
+                  editorHost && openWorkspaceEditorDialog(modal, worktreeId, editorHost)
                 }
-              }}
-              disabled={!resolveEditorHost(context)}
-            >
-              <Play aria-hidden="true" />
-              {t('projectRun.title', 'Run and Test')}
-            </Button>
-          )}
+              >
+                <Icon aria-hidden="true" />
+                {label}
+              </Button>
+            ))}
           <Bug className="size-3.5 text-primary" />
 
           {discoveredConfigs.length > 0 ? (

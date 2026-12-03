@@ -376,6 +376,7 @@ import { OpenIdeaDebugConnect, OpenIdeaDebugRequest } from './editor/openidea-de
 import { OpenIdeaDocumentParams } from './editor/openidea-document'
 import { OpenIdeaFileMoveParams } from './editor/openidea-file-move'
 import { OpenIdeaCompletionParams, OpenIdeaSymbolSearchParams } from './editor/openidea-params'
+import { OpenIdeaProblemsParams } from './editor/openidea-problems'
 import { OpenIdeaRunParams, OpenIdeaTrustRunProject } from './editor/openidea-run'
 import { OpenIdeaToolInstallParams, OpenIdeaToolReadParams } from './editor/openidea-tools'
 import {
@@ -1593,6 +1594,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'editor.document': OpenIdeaDocumentParams,
   'editor.installProjectTool': OpenIdeaToolInstallParams,
   'editor.openIdeaStatus': null,
+  'editor.projectProblems': OpenIdeaProblemsParams,
   'editor.projectRun': OpenIdeaRunParams,
   'editor.projectSymbols': OpenIdeaSymbolSearchParams,
   'editor.projectTools': OpenIdeaToolReadParams,
