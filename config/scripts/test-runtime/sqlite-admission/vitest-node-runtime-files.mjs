@@ -2,6 +2,13 @@ import { findSqliteRuntimeTests } from './vitest-sqlite-runtime-scan.mjs'
 
 // SQLite publication, native bindings, worker IPC, socket liveness, and V8 retention use Node.
 const NODE_RUNTIME_INCLUDE = [
+  // The hook fixture launches process.execPath to exercise Node's stdin and HTTP behavior.
+  'src/main/antigravity/windows-hook-json-post.test.ts',
+  // The MCP integration tests exercise Node's stdio backpressure and process lifetime.
+  'src/main/mcp-servers/shared-process/child-stdio-mcp-transport.test.ts',
+  'src/main/mcp-servers/shared-process/shared-mcp-processes.test.ts',
+  // Windows directory deletion exercises libuv's native watcher.
+  'src/main/runtime/files/watch/windows-file-watch.win32.test.ts',
   // Exercises a real peer reset through Node's native Socket.setTypeOfService.
   // The Node host closes only its own copy of a shared socket; Bun's destroy shuts it down.
   'config/scripts/ci/workflow-contracts/cloud-security-history-workflow.test.mjs',

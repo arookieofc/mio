@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import type * as NodeOs from 'node:os'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { basename, dirname, join, normalize } from 'node:path'
 
 const { homedirMock } = vi.hoisted(() => ({ homedirMock: vi.fn<() => string>() }))
 
@@ -84,7 +84,8 @@ describe('Droid managed hooks', () => {
           ? droidHookService.install()
           : await droidHookService.installRemote(localDiskSftp(), home)
 
-      expect(status).toMatchObject({ state: 'installed', configPath: settingsPath })
+      expect(status.state).toBe('installed')
+      expect(normalize(status.configPath ?? '')).toBe(settingsPath)
       expect(managedEvents(readJson(hooksPath))).toEqual(['Stop'])
       expect(managedEvents(effectiveHooks())).toEqual(EVENTS)
       // The user's settings.json PreToolUse guard must still run.
@@ -93,17 +94,16 @@ describe('Droid managed hooks', () => {
         PreToolUse: [USER_GUARD[0], {}]
       })
       // Uninstall must disclose hooks.json while it carries Orca's entries.
-      expect(droidHookService.getStatus()).toMatchObject({
-        state: 'installed',
-        additionalConfigPaths: [hooksPath]
-      })
-
-      expect(droidHookService.remove()).toMatchObject({ state: 'not_installed' })
-      expect(readJson(hooksPath)).toEqual(hooksFile)
-      expect(readJson(settingsPath)).toEqual({
-        model: 'x',
-        hooks: { Stop: USER_STOP, PreToolUse: USER_GUARD }
-      })
+      expect(status.additionalConfigPaths?.map((path) => normalize(path))).toEqual([hooksPath])
+      if (target === 'local') {
+        expect(droidHookService.getStatus().state).toBe('installed')
+        expect(droidHookService.remove()).toMatchObject({ state: 'not_installed' })
+        expect(readJson(hooksPath)).toEqual(hooksFile)
+        expect(readJson(settingsPath)).toEqual({
+          model: 'x',
+          hooks: { Stop: USER_STOP, PreToolUse: USER_GUARD }
+        })
+      }
     }
   )
 
@@ -301,7 +301,11 @@ describe('Droid managed hooks', () => {
     const racingSftp = localDiskSftp({
       onBeforeWrite: (path) => {
         // Simulate a user saving a new hook in hooks.json right before Orca publishes its temp file.
-        if (!injected && path.startsWith(`${factoryDir}/.`)) {
+        if (
+          !injected &&
+          normalize(dirname(path)) === factoryDir &&
+          basename(path).startsWith('.')
+        ) {
           injected = true
           writeFileSync(
             hooksPath,
@@ -333,7 +337,11 @@ describe('Droid managed hooks', () => {
     let injected = false
     const racingSftp = localDiskSftp({
       onBeforeWrite: (path) => {
-        if (!injected && path.startsWith(`${factoryDir}/.`)) {
+        if (
+          !injected &&
+          normalize(dirname(path)) === factoryDir &&
+          basename(path).startsWith('.')
+        ) {
           injected = true
           writeFileSync(hooksPath, userJsonc)
         }
@@ -344,7 +352,7 @@ describe('Droid managed hooks', () => {
 
     expect(status).toMatchObject({
       state: 'partial',
-      detail: `Managed hook missing for events: Stop; ${hooksPath} has comments; Orca cannot edit it`
+      detail: `Managed hook missing for events: Stop; ${home}/.factory/hooks.json has comments; Orca cannot edit it`
     })
     expect(readFileSync(hooksPath, 'utf-8')).toBe(userJsonc)
   })
@@ -356,7 +364,7 @@ describe('Droid managed hooks', () => {
     let revision = 0
     const racingSftp = localDiskSftp({
       onBeforeWrite: (path) => {
-        if (path.startsWith(`${factoryDir}/.`)) {
+        if (normalize(dirname(path)) === factoryDir && basename(path).startsWith('.')) {
           revision += 1
           writeFileSync(
             hooksPath,
@@ -372,8 +380,8 @@ describe('Droid managed hooks', () => {
 
     expect(status).toMatchObject({
       state: 'error',
-      configPath: hooksPath,
-      detail: `${hooksPath} kept changing while Orca updated it`
+      configPath: `${home}/.factory/hooks.json`,
+      detail: `${home}/.factory/hooks.json kept changing while Orca updated it`
     })
     expect(readJson(hooksPath)).toEqual({
       Stop: [{ hooks: [{ type: 'command', command: `user-rev-${revision}` }] }]

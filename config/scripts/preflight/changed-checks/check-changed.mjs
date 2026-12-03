@@ -19,18 +19,27 @@ import {
   selectImportingTests
 } from './check-changed-direct-tests.mjs'
 import { planChangedChecks } from './check-changed-selection.mjs'
+import { chunkForCommandLine, fitsCommandLine } from './changed-check-path-arguments.mjs'
 import { resolveOxcCliInvocation } from '../../tool-invocation/oxc-cli-invocation.mjs'
 import { resolvePnpmCliInvocation } from '../../tool-invocation/pnpm-cli-invocation.mjs'
 
-const OUTPUT_TAIL_LINES = 200
+const OUTPUT_TAIL_LINES = 600
 const HEARTBEAT_MS = 60_000
 const DEFAULT_STEP_TIMEOUT_MINUTES = 30
-// Windows caps a command line near 32K characters; past this, lint the whole tree instead.
-const MAX_PATH_ARGUMENT_CHARS = 24_000
 // Concurrent agents each run this gate; automatic Vitest sizing per run overloaded shared hosts.
 const DEFAULT_VITEST_MAX_WORKERS = '2'
 const LINTABLE = /\.[cm]?[jt]sx?$/
 const ANTI_SLOP_ROOTS = ['src/', 'config/', 'tests/', 'mobile/']
+const UNIT_TEST_PATHS = [
+  '*.test.ts',
+  '*.test.tsx',
+  '*.test.mts',
+  '*.test.cts',
+  '*.test.js',
+  '*.test.mjs',
+  '*.test.cjs',
+  '*.test.jsx'
+]
 
 function parseArgs(argv) {
   const options = {
@@ -111,59 +120,37 @@ function tail(text) {
   ].join('\n')
 }
 
-function fitsCommandLine(files) {
-  return files.reduce((total, file) => total + file.length + 1, 0) <= MAX_PATH_ARGUMENT_CHARS
-}
-
-function chunkForCommandLine(files) {
-  const chunks = [[]]
-  let length = 0
-  for (const file of files) {
-    if (length + file.length + 1 > MAX_PATH_ARGUMENT_CHARS && chunks.at(-1).length > 0) {
-      chunks.push([])
-      length = 0
-    }
-    chunks.at(-1).push(file)
-    length += file.length + 1
-  }
-  return chunks
-}
-
 // Changed tests plus tests that import a changed module; transitive fan-out stays with CI.
-function selectDirectTests(root, related) {
-  const direct = new Set(related.filter(isUnitTestFile))
-  const sources = related.filter((file) => !isUnitTestFile(file))
-  if (sources.length === 0) {
-    return [...direct]
+function findImportingTestCandidates(root, pattern) {
+  if (!fitsCommandLine([pattern])) {
+    return git(root, ['ls-files', '-z', '--', ...UNIT_TEST_PATHS])
+      .split('\0')
+      .filter(Boolean)
   }
   const grep = spawnSync(
     'git',
-    [
-      'grep',
-      '-l',
-      '-z',
-      '-E',
-      '-e',
-      importerPattern(sources),
-      '--',
-      '*.test.ts',
-      '*.test.tsx',
-      '*.test.mts',
-      '*.test.cts',
-      '*.test.js',
-      '*.test.mjs',
-      '*.test.cjs',
-      '*.test.jsx'
-    ],
+    ['grep', '-l', '-z', '-E', '-e', pattern, '--', ...UNIT_TEST_PATHS],
     { cwd: root, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 }
   )
   // Why: status 1 means no match; anything else is a grep failure, so fall back to the import graph.
   if (grep.status !== 0 && grep.status !== 1) {
     return null
   }
-  const candidates = (grep.stdout ?? '')
-    .split('\0')
-    .filter(Boolean)
+  return (grep.stdout ?? '').split('\0').filter(Boolean)
+}
+
+function selectDirectTests(root, related) {
+  const direct = new Set(related.filter(isUnitTestFile))
+  const sources = related.filter((file) => !isUnitTestFile(file))
+  if (sources.length === 0) {
+    return [...direct]
+  }
+  const paths = findImportingTestCandidates(root, importerPattern(sources))
+  if (paths === null) {
+    return null
+  }
+  const candidates = paths
+    .filter((file) => existsSync(path.join(root, file)))
     .map((file) => [file, readFileSync(path.join(root, file), 'utf8')])
   for (const file of selectImportingTests(sources, candidates)) {
     direct.add(file)

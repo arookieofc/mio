@@ -140,10 +140,6 @@ export const DEFAULT_LAZY_RPC_METHOD_GROUPS: readonly LazyRpcMethodGroup[] = [
     async () => (await import('./source-control/github/github')).GITHUB_METHODS
   ),
   prefixRpcMethodGroup(
-    ['pipeline.'],
-    async () => (await import('./pipeline-config')).PIPELINE_CONFIG_METHODS
-  ),
-  prefixRpcMethodGroup(
     ['stats.'],
     async () => (await import('./host-management/stats')).STATS_METHODS
   ),

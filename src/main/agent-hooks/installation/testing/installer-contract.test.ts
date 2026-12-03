@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { resolveGitBashPath } from '../../../pty/shell-startup/git-bash'
 import {
   existsSync,
   lstatSync,
@@ -186,14 +187,11 @@ describe('wrapWindowsHookCommand', () => {
 })
 
 describe('wrapRuntimeHomeHookCommand', () => {
-  const shell =
-    process.platform === 'win32'
-      ? join(process.env.ProgramFiles ?? 'C:\\Program Files', 'Git', 'bin', 'bash.exe')
-      : '/bin/sh'
+  const shell = process.platform === 'win32' ? resolveGitBashPath() : '/bin/sh'
 
   // Grok rejects unresolved bare variables even in untaken branches.
 
-  it('executes the destination HOME script for the current runtime', () => {
+  it.skipIf(shell === null)('executes the destination HOME script for the current runtime', () => {
     const sourceHome = join(tmpDir, 'source profile')
     const destinationHome = join(tmpDir, "destination $HOME ' & profile")
     const sourceScriptDir = join(sourceHome, '.orca', 'agent-hooks')
@@ -217,7 +215,7 @@ describe('wrapRuntimeHomeHookCommand', () => {
     chmodSync(join(destinationScriptDir, 'claude-hook.sh'), 0o755)
 
     const result = runProcessSync({
-      program: shell,
+      program: shell ?? '/bin/sh',
       args: ['-c', wrapRuntimeHomeHookCommand('claude-hook')],
       env: {
         ...paneEnv,
@@ -231,9 +229,9 @@ describe('wrapRuntimeHomeHookCommand', () => {
     expect(result.code, result.stderr.toString()).toBe(7)
   })
 
-  it('emits neutral JSON when a lifecycle script is missing', () => {
+  it.skipIf(shell === null)('emits neutral JSON when a lifecycle script is missing', () => {
     const result = runProcessSync({
-      program: shell,
+      program: shell ?? '/bin/sh',
       args: [
         '-c',
         wrapRuntimeHomeHookCommand('missing-orca-hook', { neutralJsonWhenMissing: true })

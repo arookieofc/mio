@@ -106,7 +106,7 @@ it("gives a Google method agy's login file and every other method none", async (
   mkdirSync(join(user, '.gemini', 'antigravity-cli'), { recursive: true })
   writeFileSync(login, '{"refresh_token":"r"}')
   const copy = join(home, 'antigravity-acp', 'antigravity-oauth-token')
-  const env = { GEMINI_HOME: home, HOME: user, GEMINI_API_KEY: 'k' }
+  const env = { GEMINI_HOME: home, HOME: user, USERPROFILE: user, GEMINI_API_KEY: 'k' }
   const enterprise = parsed({ method: 'oauth-business', gcpProject: 'p', gcpLocation: 'l' })
   await antigravityAgyOrcaAccount.prepare!(env, enterprise)
   expect(readFileSync(copy, 'utf8')).toBe('{"refresh_token":"r"}')
@@ -125,7 +125,7 @@ it("brings the user's ~/.gemini rules and skills to agy's layout in the home", a
     mkdirSync(join(user, '.gemini', ...skills, 'mine'), { recursive: true })
   }
   writeFileSync(join(user, '.gemini', 'GEMINI.md'), 'be brief')
-  const env = { GEMINI_HOME: home, HOME: user, GEMINI_API_KEY: 'k' }
+  const env = { GEMINI_HOME: home, HOME: user, USERPROFILE: user, GEMINI_API_KEY: 'k' }
   await antigravityAgyOrcaAccount.prepare!(env, { method: 'gemini-api-key' })
   expect(readFileSync(join(home, 'GEMINI.md'), 'utf8')).toBe('be brief')
   expect(realpathSync(join(home, 'config', 'skills'))).toBe(

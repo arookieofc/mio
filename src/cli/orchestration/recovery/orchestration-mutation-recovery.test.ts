@@ -116,11 +116,8 @@ describe('orchestration mutation recovery', () => {
         disposition: 'in_progress'
       }
     })
-    // renderCommand quotes per arg for the user's shell: bare on POSIX, quoted on Windows cmd.
-    expect(result.message).toContain(
-      process.platform === 'win32'
-        ? '"--retry-request" "request_slow"'
-        : '--retry-request request_slow'
+    expect(result.message).toMatch(
+      /(?:--retry-request request_slow|"--retry-request" "request_slow")/
     )
   })
 

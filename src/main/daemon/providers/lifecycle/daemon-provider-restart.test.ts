@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
+import { restartDaemon } from './daemon-provider-restart'
 import {
   describeTerminalExitCause,
   resolveUnreportedExitCause,
@@ -37,7 +38,6 @@ vi.mock('../../launch/daemon-protocol-cleanup', () => ({
 
 describe('daemon restart', () => {
   it('ends its sessions as host loss, not as a stop that was never confirmed', async () => {
-    const { restartDaemon } = await import('./daemon-provider-restart')
     await expect(restartDaemon()).rejects.toThrow('stop after fan-out')
     expect(exits).toHaveLength(1)
     // As the runtime reads it: a missing cause falls back to the bare code.

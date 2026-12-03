@@ -36,8 +36,15 @@ describe.skipIf(process.platform === 'win32')('serve-sim kill contract', () => {
     const stateRoot = mkdtempSync(join(tmpdir(), 'orca-serve-sim-kill-'))
     tempDirs.push(stateRoot)
     mkdirSync(join(stateRoot, 'serve-sim'))
+    // The patched CLI checks process identity before acting on a recorded PID.
+    const entry = join(stateRoot, 'serve-sim.js')
+    writeFileSync(entry, 'setInterval(() => {}, 60_000)')
     const [helperA, helperB] = [DEVICE_A, DEVICE_B].map((device) => {
-      const helper = spawn('sleep', ['600'], { stdio: 'ignore' })
+      const helper = spawn(
+        process.execPath,
+        [entry, device, '--port', '0', '--host', '127.0.0.1', '--exit-on-simulator-shutdown'],
+        { stdio: 'ignore' }
+      )
       helpers.push(helper)
       // Port 0 keeps serve-sim's port-holder sweep from touching real listeners.
       writeFileSync(

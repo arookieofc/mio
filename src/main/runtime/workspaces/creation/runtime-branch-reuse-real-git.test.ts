@@ -180,9 +180,7 @@ describe('explicit branch reuse with real Git', () => {
     }
     await git(f.repoPath, 'worktree', 'add', busy, alias)
     expect(await git(busy, 'symbolic-ref', 'HEAD')).toBe(`refs/heads/${alias}`)
-    // Git for Windows lists worktree paths with forward slashes.
-    const listedBusy = process.platform === 'win32' ? busy.replaceAll('\\', '/') : busy
-    await expect(f.create()).rejects.toThrow(`already checked out at "${listedBusy}"`)
+    await expect(f.create()).rejects.toThrow(`already checked out at "${busy}"`)
     expect(
       (await git(f.repoPath, 'worktree', 'list', '--porcelain')).match(/^worktree /gm)
     ).toHaveLength(2)

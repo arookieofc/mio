@@ -123,7 +123,7 @@ export function externalChromiumCommandArguments(
     case 'browserCaptureStop':
       return ['network', 'har', 'stop']
     case 'browserExec': {
-      const args = splitAgentBrowserCommandLine(text('command'))
+      const args = splitAgentBrowserCommandLine(text('command'), 'argv')
       assertAgentBrowserPassthroughStaysOnPage(args)
       return args
     }

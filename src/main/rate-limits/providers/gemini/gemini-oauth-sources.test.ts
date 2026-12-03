@@ -1,3 +1,4 @@
+// @orca-isolated-worker: the credential module captures the mocked home directory at import.
 import {
   chmodSync,
   mkdirSync,

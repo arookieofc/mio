@@ -93,6 +93,9 @@ export abstract class RuntimePtyExitWorkerObservation extends RuntimePtyExitSurf
     tabId: string,
     leafIds: readonly string[]
   ): void {
+    if (leafIds.length === 0) {
+      return
+    }
     const layouts = this.getWorkspaceSessionForWorktree(worktreeId)?.terminalLayoutsByTabId ?? {}
     const remaining = new Set(
       Object.values(layouts).flatMap((layout) => collectLeafIds(layout?.root))
