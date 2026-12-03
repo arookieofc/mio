@@ -5,6 +5,7 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import CommentMarkdown from '@/components/comment-markdown/CommentMarkdown'
+import { ReadingTranslationBody } from '@/components/github/reading-translation/ReadingTranslation'
 import { formatRelativeTime } from '@/components/github/work-item-state-presentation'
 import { CommentCodeContext } from '@/components/github/CommentCodeContext'
 import { CommentReactions } from '@/components/github/CommentReactions'
@@ -185,12 +186,17 @@ export function ConversationCommentCard({
         baseSha={baseSha}
         loadPRFileContents={loadPRFileContents}
       />
-      <CommentMarkdown
-        content={comment.body}
-        bodyImageUrls={comment.bodyImageUrls}
-        variant="document"
-        githubRepo={markdownGitHubRepo}
-        className="[&_a]:[word-break:normal]"
+      <ReadingTranslationBody
+        source={comment.body}
+        render={(markdown) => (
+          <CommentMarkdown
+            content={markdown}
+            bodyImageUrls={comment.bodyImageUrls}
+            variant="document"
+            githubRepo={markdownGitHubRepo}
+            className="[&_a]:[word-break:normal]"
+          />
+        )}
       />
       <CommentReactions reactions={comment.reactions} />
       {isReplying && (

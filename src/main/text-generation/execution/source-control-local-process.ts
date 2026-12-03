@@ -1,3 +1,4 @@
+import { StringDecoder } from 'node:string_decoder'
 import { generationArgumentText } from '../../../shared/source-control/ai/generation/generation-argument'
 import { textGenerationFailure } from '../../../shared/text-generation/text-generation-failure-copy'
 import { killSourceControlAgentProcess } from './source-control-agent-termination'
@@ -104,6 +105,7 @@ export function runLocalSourceControlPlan(
     const stop = new AbortController()
     const timeoutMs = input.timeoutMs ?? SOURCE_CONTROL_GENERATION_TIMEOUT_MS
     const deadline = Date.now() + timeoutMs
+    const stdoutDecoder = new StringDecoder('utf8')
     let stdout = ''
     let stderr = ''
     let stdoutBytes = 0
@@ -171,7 +173,7 @@ export function runLocalSourceControlPlan(
         startTermination()
         return
       }
-      stdout += chunk.toString('utf-8')
+      stdout += stdoutDecoder.write(chunk)
     }
     const onStderrData = (chunk: Buffer): void => {
       if (settled) {
@@ -228,7 +230,7 @@ export function runLocalSourceControlPlan(
       finalize(
         finalizeFromAgentOutput({
           code,
-          stdout,
+          stdout: stdout + stdoutDecoder.end(),
           stderr,
           label: plan.label,
           outputFormat: plan.outputFormat,

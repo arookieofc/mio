@@ -20370,6 +20370,9 @@
         "downloadIncomplete": "서버 업데이트 다운로드가 완료되지 않았습니다.",
         "reconnectTimeout": "서버가 업데이트된 버전으로 다시 연결되지 않았습니다."
       },
+      "githubReadingTranslation": {
+        "hostUpdateRequired": "읽기 번역을 사용하려면 GitHub 소스의 Orca 호스트를 업데이트하세요."
+      },
       "webRuntimeSession": {
         "remoteHostDisconnected": "워크스페이스가 원격 Mio 호스트에 연결되어 있지 않습니다.",
         "splitSourceUnpublished": "창을 분할하지 못했습니다: 호스트에서 터미널이 아직 시작되지 않았습니다.",
@@ -25256,6 +25259,7 @@
   "common": {
     "retry": "다시 시도",
     "cancel": "취소",
+    "close": "닫기",
     "delete": "삭제",
     "new": "새로 만들기",
     "search": "검색",
@@ -26808,6 +26812,26 @@
       "sessions_other": "세션 {{count}}개",
       "turns_other": "{{count}}턴"
     }
+  },
+  "githubReading": {
+    "allow": "번역",
+    "appLanguage": "앱 언어({{language}})",
+    "compare": "원문과 비교",
+    "consentBody": "{{repository}}의 토론 텍스트를 번역하기 위해 {{provider}}에 전송합니다. 이 선택은 현재 세션에서 이 저장소와 모델에 적용됩니다.",
+    "consentTitle": "저장소 콘텐츠를 번역할까요?",
+    "failed": "이 텍스트를 번역할 수 없습니다.",
+    "language": "번역 대상 언어",
+    "modelSetup": "읽기 번역을 사용하려면 설정 > Git 및 소스 제어에서 커밋 메시지에 사용할 Claude 모델을 선택하세요.",
+    "original": "원문 보기",
+    "page": "토론 번역",
+    "pageOriginal": "토론 원문 보기",
+    "providerError": "번역 모델을 불러올 수 없습니다.",
+    "retry": "번역 다시 시도",
+    "translated": "{{language}} 번역",
+    "translateTo": "{{language}}(으)로 번역",
+    "translating": "번역 중…",
+    "unavailable": "읽기 번역을 사용할 수 없습니다",
+    "unchanged": "원문 표시 중"
   },
   "github": {
     "pasteImageFile": "이미지를 파일로 붙여넣어 GitHub에 첨부하세요.",

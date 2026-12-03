@@ -6,6 +6,7 @@ import { GitHubUserAvatar } from '@/components/github/github-user-avatar'
 import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import CommentMarkdown from '@/components/comment-markdown/CommentMarkdown'
+import { ReadingTranslationBody } from '@/components/github/reading-translation/ReadingTranslation'
 import { isScreenSubmitShortcut } from '@/lib/keyboard/screen-submit-shortcut'
 import { formatRelativeTime } from '@/components/github/work-item-state-presentation'
 import { useIntlLocale, useTranslate } from '@/i18n/use-translate'
@@ -167,12 +168,17 @@ export function ConversationDescription({
           )}
         </span>
       ) : body.trim() ? (
-        <CommentMarkdown
-          content={body}
-          bodyImageUrls={bodyImageUrls}
-          variant="document"
-          githubRepo={markdownGitHubRepo}
-          className="[&_a]:[word-break:normal]"
+        <ReadingTranslationBody
+          source={body}
+          render={(markdown) => (
+            <CommentMarkdown
+              content={markdown}
+              bodyImageUrls={bodyImageUrls}
+              variant="document"
+              githubRepo={markdownGitHubRepo}
+              className="[&_a]:[word-break:normal]"
+            />
+          )}
         />
       ) : (
         <span className="italic text-muted-foreground">

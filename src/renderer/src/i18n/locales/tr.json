@@ -21077,6 +21077,9 @@
         "downloadIncomplete": "Sunucu güncellemesinin indirilmesi tamamlanmadı.",
         "reconnectTimeout": "Sunucu, güncellenmiş sürümde yeniden bağlanmadı."
       },
+      "githubReadingTranslation": {
+        "hostUpdateRequired": "Okuma çevirisini kullanmak için GitHub kaynağının Orca ana makinesini güncelle."
+      },
       "webRuntimeSession": {
         "remoteHostDisconnected": "Çalışma alanı uzak bir Mio sunucusuna bağlı değil.",
         "splitSourceUnpublished": "Bölme bölünemedi: terminali henüz sunucuda başlatılmadı.",
@@ -25368,6 +25371,7 @@
   "common": {
     "retry": "Yeniden dene",
     "cancel": "İptal",
+    "close": "Kapat",
     "delete": "Sil",
     "new": "Yeni",
     "search": "Ara",
@@ -26859,6 +26863,26 @@
       "sessions_other": "{{count}} oturum",
       "turns_other": "{{count}} tur"
     }
+  },
+  "githubReading": {
+    "allow": "Çevir",
+    "appLanguage": "Uygulama dili ({{language}})",
+    "compare": "Özgün metinle karşılaştır",
+    "consentBody": "{{repository}} deposundaki tartışma metnini çeviri için {{provider}} sağlayıcısına gönder. Seçimin bu oturumda bu depo ve model için geçerlidir.",
+    "consentTitle": "Depo içeriği çevrilsin mi?",
+    "failed": "Bu metin çevrilemedi.",
+    "language": "Hedef dil",
+    "modelSetup": "Okuma çevirisini kullanmak için Ayarlar > Git ve Kaynak Kontrolü bölümünde commit mesajları için bir Claude modeli seç.",
+    "original": "Özgün metni göster",
+    "page": "Tartışmayı çevir",
+    "pageOriginal": "Tartışmanın özgün metnini göster",
+    "providerError": "Çeviri modeli yüklenemedi.",
+    "retry": "Çeviriyi yeniden dene",
+    "translated": "Çeviri ({{language}})",
+    "translateTo": "Çevir ({{language}})",
+    "translating": "Çevriliyor…",
+    "unavailable": "Okuma çevirisi kullanılamıyor",
+    "unchanged": "Özgün metin gösteriliyor"
   },
   "github": {
     "pasteImageFile": "GitHub’a eklemek için görseli dosya olarak yapıştırın.",

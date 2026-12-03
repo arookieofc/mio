@@ -5,6 +5,23 @@ import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import CommentMarkdown from '@/components/comment-markdown/CommentMarkdown'
+import {
+  ReadingTranslationBody,
+  ReadingTranslationProvider,
+  ReadingTranslationToolbar
+} from '@/components/github/reading-translation/ReadingTranslation'
+import {
+  LOCAL_EXECUTION_HOST_ID,
+  toRuntimeExecutionHostId
+} from '../../../../../shared/execution-host/execution-host'
+import {
+  getTaskSourceCacheScope,
+  normalizeTaskSourceContext
+} from '../../../../../shared/work-items/task-source-context'
+import {
+  githubWorkItemTargetKey,
+  matchesGitHubWorkItemTarget
+} from '../../../../../shared/github/work-items/work-item-target'
 import { useAppStore } from '@/store'
 import { useGitHubTaskProjectTable } from '@/lib/work-items/github/useGitHubTaskItems'
 import { gitHubSlugApiForTarget } from '@/runtime/repository-github/github-slug-owner-api'
@@ -144,6 +161,24 @@ export function SlugDialogBody({
 
   const labels = row?.content.labels.map((l) => l.name) ?? []
   const assignees = row?.content.assignees.map((u) => u.login) ?? []
+  const repository = { owner, repo, host }
+  const itemTarget = { repository, number, type }
+  const translationSourceContext = normalizeTaskSourceContext({
+    provider: 'github',
+    projectId: projectOrigin.projectId,
+    hostId:
+      sourceTarget.kind === 'environment'
+        ? toRuntimeExecutionHostId(sourceTarget.environmentId)
+        : LOCAL_EXECUTION_HOST_ID,
+    providerIdentity: { provider: 'github', ...repository }
+  })
+  const translationScopeKey =
+    translationSourceContext && matchesGitHubWorkItemTarget(details?.item, itemTarget)
+      ? JSON.stringify([
+          getTaskSourceCacheScope(translationSourceContext),
+          githubWorkItemTargetKey(itemTarget)
+        ])
+      : null
 
   return (
     <div className="flex h-full min-h-0 flex-col">
@@ -273,89 +308,104 @@ export function SlugDialogBody({
         ) : error ? (
           <div className="text-sm text-destructive">{error}</div>
         ) : details ? (
-          <div className="flex flex-col gap-4">
-            <section>
-              {editingBody ? (
-                <div className="flex flex-col gap-2">
-                  <textarea
-                    autoFocus
-                    value={bodyDraft}
-                    onChange={(e) => setBodyDraft(e.target.value)}
-                    className="min-h-[140px] w-full rounded border border-border/50 bg-background p-2 text-sm"
-                  />
-                  <div className="flex gap-2">
-                    <Button size="sm" onClick={() => void commitBody()}>
-                      {t(
-                        'auto.components.github.project.slug.dialog.SlugDialogBody.e64f6c3eff',
-                        'Save'
-                      )}
-                    </Button>
-                    <Button size="sm" variant="ghost" onClick={() => setEditingBody(false)}>
-                      {t(
-                        'auto.components.github.project.slug.dialog.SlugDialogBody.a91735d19f',
-                        'Cancel'
-                      )}
-                    </Button>
+          <ReadingTranslationProvider
+            repository={repository}
+            scopeKey={translationScopeKey}
+            sourceContext={translationSourceContext}
+            ownerTarget={sourceTarget}
+          >
+            <div className="flex flex-col gap-4">
+              <ReadingTranslationToolbar />
+              <section>
+                {editingBody ? (
+                  <div className="flex flex-col gap-2">
+                    <textarea
+                      autoFocus
+                      value={bodyDraft}
+                      onChange={(e) => setBodyDraft(e.target.value)}
+                      className="min-h-[140px] w-full rounded border border-border/50 bg-background p-2 text-sm"
+                    />
+                    <div className="flex gap-2">
+                      <Button size="sm" onClick={() => void commitBody()}>
+                        {t(
+                          'auto.components.github.project.slug.dialog.SlugDialogBody.e64f6c3eff',
+                          'Save'
+                        )}
+                      </Button>
+                      <Button size="sm" variant="ghost" onClick={() => setEditingBody(false)}>
+                        {t(
+                          'auto.components.github.project.slug.dialog.SlugDialogBody.a91735d19f',
+                          'Cancel'
+                        )}
+                      </Button>
+                    </div>
                   </div>
-                </div>
-              ) : body ? (
-                <button
-                  type="button"
-                  disabled={!row}
-                  className="block w-full text-left disabled:cursor-not-allowed"
-                  onClick={() => {
-                    setBodyDraft(body)
-                    setEditingBody(true)
-                  }}
-                >
-                  <CommentMarkdown
-                    content={body}
-                    bodyImageUrls={details?.bodyImageUrls}
-                    variant="document"
+                ) : body ? (
+                  <ReadingTranslationBody
+                    source={body}
+                    render={(markdown) => (
+                      <button
+                        type="button"
+                        disabled={!row}
+                        className="block w-full text-left disabled:cursor-not-allowed"
+                        onClick={() => {
+                          setBodyDraft(body)
+                          setEditingBody(true)
+                        }}
+                      >
+                        <CommentMarkdown
+                          content={markdown}
+                          bodyImageUrls={details?.bodyImageUrls}
+                          variant="document"
+                        />
+                      </button>
+                    )}
                   />
-                </button>
-              ) : (
-                <button
-                  type="button"
-                  disabled={!row}
-                  className="text-xs italic text-muted-foreground hover:underline disabled:cursor-not-allowed disabled:no-underline"
-                  onClick={() => {
-                    setBodyDraft('')
-                    setEditingBody(true)
-                  }}
-                >
-                  {t(
-                    'auto.components.github.project.slug.dialog.SlugDialogBody.41169e41fb',
-                    'Add a description…'
-                  )}
-                </button>
-              )}
-            </section>
-            <section className="flex flex-col gap-3">
-              <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                {t(
-                  'auto.components.github.project.slug.dialog.SlugDialogBody.598ad6a517',
-                  'Comments'
+                ) : (
+                  <button
+                    type="button"
+                    disabled={!row}
+                    className="text-xs italic text-muted-foreground hover:underline disabled:cursor-not-allowed disabled:no-underline"
+                    onClick={() => {
+                      setBodyDraft('')
+                      setEditingBody(true)
+                    }}
+                  >
+                    {t(
+                      'auto.components.github.project.slug.dialog.SlugDialogBody.41169e41fb',
+                      'Add a description…'
+                    )}
+                  </button>
                 )}
-              </h3>
-              <CommentsList
-                owner={owner}
-                repo={repo}
-                host={host}
-                comments={details.comments}
-                sourceTarget={sourceTarget}
-                onChange={(next) => setDetails((d) => (d ? { ...d, comments: next } : d))}
-              />
-              <NewCommentForm
-                owner={owner}
-                repo={repo}
-                host={host}
-                number={number}
-                sourceTarget={sourceTarget}
-                onAdded={(c) => setDetails((d) => (d ? { ...d, comments: [...d.comments, c] } : d))}
-              />
-            </section>
-          </div>
+              </section>
+              <section className="flex flex-col gap-3">
+                <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                  {t(
+                    'auto.components.github.project.slug.dialog.SlugDialogBody.598ad6a517',
+                    'Comments'
+                  )}
+                </h3>
+                <CommentsList
+                  owner={owner}
+                  repo={repo}
+                  host={host}
+                  comments={details.comments}
+                  sourceTarget={sourceTarget}
+                  onChange={(next) => setDetails((d) => (d ? { ...d, comments: next } : d))}
+                />
+                <NewCommentForm
+                  owner={owner}
+                  repo={repo}
+                  host={host}
+                  number={number}
+                  sourceTarget={sourceTarget}
+                  onAdded={(c) =>
+                    setDetails((d) => (d ? { ...d, comments: [...d.comments, c] } : d))
+                  }
+                />
+              </section>
+            </div>
+          </ReadingTranslationProvider>
         ) : null}
       </div>
     </div>
