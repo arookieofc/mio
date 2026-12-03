@@ -16,6 +16,11 @@ export const OpenIdeaDebugRequest = lazyZodSchema(() => {
   const path = z.string().min(1).max(32768)
   const condition = z.string().max(32768).nullish()
   const breakpoint = z.object({ enabled: z.boolean(), condition, hitCondition: condition })
+  const workspaceTasks = z.object({
+    activeFile: path,
+    before: z.string().min(1).max(4096).optional(),
+    after: z.string().min(1).max(4096).optional()
+  })
   const config = z.object({
     name: z.string().max(1024),
     adapter: z.enum(['debugpy', 'js-debug', 'codelldb', 'delve', 'lldb-dap', 'netcoredbg', 'rdbg']),
@@ -24,12 +29,14 @@ export const OpenIdeaDebugRequest = lazyZodSchema(() => {
     args: z.array(z.string().max(32768)).max(1024),
     cwd: path.nullish(),
     env: z.record(z.string().max(256), z.string().max(32768)),
-    extraJson: z.string().max(131072).nullish()
+    extraJson: z.string().max(131072).nullish(),
+    workspaceTasks: workspaceTasks.optional()
   })
   return WorktreeSelector.extend({
     handle: z.uuid(),
     operation: z.discriminatedUnion('command', [
       z.object({ command: z.literal('start'), config }),
+      z.object({ command: z.literal('prepare_tasks'), tasks: workspaceTasks }),
       z.object({ command: z.literal('release') }),
       z.object({
         command: z.literal('set_breakpoints'),

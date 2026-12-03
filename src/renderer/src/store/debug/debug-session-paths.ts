@@ -1,3 +1,4 @@
+import type { DebugGet, DebugSet } from './debug-session-lifecycle'
 import { useAppStore } from '@/store/index'
 import { findWorktreeById } from '@/store/github/refresh/worktree-refresh'
 import { selectFolderWorkspaces } from '@/store/workspaces/catalog/workspace-record-fields'
@@ -210,4 +211,21 @@ export function savePersistedWatches(watches: readonly DebugWatchEntry[]): void 
   } catch {
     // Ignore storage unavailability in test environments.
   }
+}
+
+export function persistFileBreakpoints(
+  filePath: string,
+  next: DebugBreakpoint[],
+  get: DebugGet,
+  set: DebugSet,
+  key: string
+): void {
+  const nextByFile = { ...get().breakpointsByFile, [key]: next }
+  const nextPaths = { ...get().breakpointPathsByKey, [key]: filePath }
+  if (next.length === 0) {
+    delete nextByFile[key]
+    delete nextPaths[key]
+  }
+  savePersistedBreakpoints(nextByFile, nextPaths)
+  set({ breakpointsByFile: nextByFile, breakpointPathsByKey: nextPaths })
 }

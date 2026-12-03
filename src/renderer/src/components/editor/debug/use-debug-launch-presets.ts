@@ -78,7 +78,7 @@ export function useDebugLaunchPresets(context: OpenIdeaEditorContext | undefined
         'editor.projectRun',
         {
           worktree: toRuntimeWorktreeSelector(worktreeId),
-          operation: { kind: 'debugPresets', activeFile: file }
+          operation: { kind: 'debugPresets', activeFile: file, taskProtocol: 1 }
         },
         options
       ).catch(() => null)

@@ -17,21 +17,25 @@ function oneBased(n: number | null | undefined) {
   return n == null ? n : n + 1
 }
 
+export async function startDebugAdapter(
+  server: Server,
+  root: string,
+  config: Extract<OpenIdeaDebugOperation, { command: 'start' }>['config']
+) {
+  const program = config.program
+    ? await canonicalProjectPath(root, config.program, config.adapter === 'delve')
+    : null
+  const cwd = config.cwd ? await canonicalProjectPath(root, config.cwd, true) : root
+  return server.invoke<number>('debug_start', { config: { ...config, program, cwd } })
+}
+
 export async function runDebugCommand(
   server: Server,
   root: string,
-  op: Exclude<OpenIdeaDebugOperation, { command: 'release' }>
+  op: Exclude<OpenIdeaDebugOperation, { command: 'release' | 'prepare_tasks' | 'start' }>
 ) {
   const { command, ...args } = op
   switch (op.command) {
-    case 'start': {
-      const config = op.config
-      const program = config.program
-        ? await canonicalProjectPath(root, config.program, config.adapter === 'delve')
-        : null
-      const cwd = config.cwd ? await canonicalProjectPath(root, config.cwd, true) : root
-      return server.invoke<number>('debug_start', { config: { ...config, program, cwd } })
-    }
     case 'breakpoint_states':
     case 'set_breakpoints':
     case 'set_function_breakpoints': {

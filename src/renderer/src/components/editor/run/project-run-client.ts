@@ -1,3 +1,5 @@
+import { useAppStore } from '@/store'
+import { getOpenFileExecutionHostId } from '@/lib/workspace/ownership/unified-tab-host-ownership'
 import type { ExecutionHostId } from '../../../../../shared/execution-host/execution-host'
 import type {
   OpenIdeaRunOperation,
@@ -12,8 +14,21 @@ export function projectRunClient(worktreeId: string, hostId: ExecutionHostId) {
   }
   return {
     ...client,
-    call: (operation: OpenIdeaRunOperation) =>
-      client.request<OpenIdeaRunResult>('editor.projectRun', { operation })
+    call: (operation: OpenIdeaRunOperation) => {
+      if (operation.kind === 'start' && operation.configId.startsWith('vscode-task:')) {
+        const { openFiles, activeFileId } = useAppStore.getState()
+        const file = openFiles.find(
+          (f) =>
+            f.id === activeFileId &&
+            f.worktreeId === worktreeId &&
+            getOpenFileExecutionHostId(f) === hostId
+        )
+        return client.request<OpenIdeaRunResult>('editor.projectRun', {
+          operation: { ...operation, activeFile: file?.filePath }
+        })
+      }
+      return client.request<OpenIdeaRunResult>('editor.projectRun', { operation })
+    }
   }
 }
 export type ProjectRunClient = NonNullable<ReturnType<typeof projectRunClient>>

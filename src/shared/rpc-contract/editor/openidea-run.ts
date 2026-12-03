@@ -8,11 +8,16 @@ export const OpenIdeaRunParams = lazyZodSchema(() => {
   return WorktreeSelector.extend({
     operation: z.discriminatedUnion('kind', [
       z.object({ kind: z.literal('catalog') }),
-      z.object({ kind: z.literal('debugPresets'), activeFile: z.string().min(1).max(32768) }),
+      z.object({
+        kind: z.literal('debugPresets'),
+        activeFile: z.string().min(1).max(32768),
+        taskProtocol: z.literal(1).optional()
+      }),
       z.object({
         kind: z.literal('start'),
         handle,
         configId: z.string().min(1).max(4096),
+        activeFile: z.string().min(1).max(32768).optional(),
         revision: z.string().length(64)
       }),
       z.object({
@@ -51,6 +56,7 @@ export type ProjectRunSnapshot = ProjectRunSummary & {
   exitCode: number | null
   error: string
   output: string
+  outputEnd?: number
   omitted: boolean
   tests: ProjectTestCase[]
   total: number

@@ -17,6 +17,7 @@ import { invokeNative, isTauriNativeHost } from '@/web/tauri-native-host'
 export type DebugCommand = OpenIdeaDebugOperation['command']
 type EventListener = (payload: OpenIdeaDebugEvent) => void
 let active: RuntimeDebugConnection | undefined
+let releasing: Promise<unknown> | undefined
 export function currentDebugConnection() {
   return active
 }
@@ -201,6 +202,7 @@ class RuntimeDebugConnection {
       return
     }
     const release = this.handle ? this.call('release', {}).catch(() => {}) : undefined
+    releasing = release
     this.end()
     await release
   }
@@ -211,6 +213,7 @@ export async function connectDebugTransport(
   onEvent: EventListener,
   onLost: (message: string) => void
 ) {
+  await releasing
   const target = context ? resolveEditorHost(context) : { kind: 'local' as const }
   if (!target) {
     throw new Error('Cannot resolve the execution host for this debug session')

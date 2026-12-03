@@ -1,9 +1,6 @@
+import { startConfiguredDebugger } from './debug-launch-tasks'
 import { create } from 'zustand'
-import {
-  currentDebugConnection,
-  connectDebugTransport,
-  invokeDebug
-} from './debug-runtime-connection'
+import { currentDebugConnection, connectDebugTransport } from './debug-runtime-connection'
 import { isTauriNativeHost, invokeNative } from '@/web/tauri-native-host'
 import { installDebugEventListener } from './debug-event-bridge'
 import { createDebugDataBreakpointActions } from './debug-data-breakpoints'
@@ -13,9 +10,7 @@ import {
   createDebugSessionEventHandlers,
   clearDebugFrameValues,
   pushFileBreakpoints,
-  type DebugGet,
-  type DebugSessionState,
-  type DebugSet
+  type DebugSessionState
 } from './debug-session-lifecycle'
 import {
   createDebugManagementActions,
@@ -24,16 +19,12 @@ import {
   syncStoredBreakpointsAndFilters
 } from './debug-session-management'
 import {
+  persistFileBreakpoints,
   loadPersistedBreakpoints,
   loadPersistedWatches,
-  normalizeDebugPathKey,
-  savePersistedBreakpoints
+  normalizeDebugPathKey
 } from './debug-session-paths'
-import {
-  createConsoleEntry,
-  type DebugBreakpoint,
-  type DebugSessionInfo
-} from './debug-session-types'
+import { createConsoleEntry, type DebugSessionInfo } from './debug-session-types'
 
 export {
   inferAdapterForFile,
@@ -69,24 +60,7 @@ export type {
 const persistedBreakpoints = loadPersistedBreakpoints()
 
 let launchGeneration = 0
-let launchInFlight = false
-
-function persistFileBreakpoints(
-  filePath: string,
-  next: DebugBreakpoint[],
-  get: DebugGet,
-  set: DebugSet,
-  key: string
-): void {
-  const nextByFile = { ...get().breakpointsByFile, [key]: next }
-  const nextPaths = { ...get().breakpointPathsByKey, [key]: filePath }
-  if (next.length === 0) {
-    delete nextByFile[key]
-    delete nextPaths[key]
-  }
-  savePersistedBreakpoints(nextByFile, nextPaths)
-  set({ breakpointsByFile: nextByFile, breakpointPathsByKey: nextPaths })
-}
+let launchInFlight: Promise<void> | undefined
 
 export const useDebugSessionStore = create<DebugSessionState>((set, get) => ({
   selectedLaunchPresets: {},
@@ -164,9 +138,18 @@ export const useDebugSessionStore = create<DebugSessionState>((set, get) => ({
 
   startSession: async (config, context) => {
     if (launchInFlight) {
-      return
+      const previous = launchGeneration
+      if (get().status !== 'idle') {
+        return
+      }
+      await launchInFlight
+      if (previous !== launchGeneration || get().status !== 'idle') {
+        return
+      }
+      return get().startSession(config, context)
     }
-    launchInFlight = true
+    const settled = Promise.withResolvers<void>()
+    launchInFlight = settled.promise
     if (get().activeSessionId !== null || currentDebugConnection()) {
       await get().stopSession()
     }
@@ -228,7 +211,9 @@ export const useDebugSessionStore = create<DebugSessionState>((set, get) => ({
       if (!isCurrent()) {
         return
       }
-      const sid = await invokeDebug<number>('start', { config })
+      const sid = await startConfiguredDebugger(config, connection, (output) =>
+        receive({ session: 0, event: { kind: 'output', category: 'console', output } })
+      )
       if (!isCurrent()) {
         if (!connection && isTauriNativeHost()) {
           await invokeNative('poc_debug_stop', { session: sid }).catch(() => {})
@@ -256,7 +241,7 @@ export const useDebugSessionStore = create<DebugSessionState>((set, get) => ({
       })
     } catch (err) {
       await connection?.release()
-      if (!isCurrent()) {
+      if (!isCurrent() || get().status === 'terminated') {
         return
       }
       const msg = err instanceof Error ? err.message : String(err)
@@ -271,7 +256,8 @@ export const useDebugSessionStore = create<DebugSessionState>((set, get) => ({
         consoleLines: [...s.consoleLines, createConsoleEntry('stderr', `${msg}\n`)]
       }))
     } finally {
-      launchInFlight = false
+      launchInFlight = undefined
+      settled.resolve()
     }
   },
 

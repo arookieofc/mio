@@ -5,7 +5,8 @@ import {
   type OpenIdeaDebugOperation
 } from '../../../shared/rpc-contract/editor/openidea-debug'
 import { acquireOpenIdeaProject } from './openidea-project'
-import { runDebugCommand } from './openidea-debug-command'
+import { DebugWorkspaceTasks } from './openidea-debug-tasks'
+import { runDebugCommand, startDebugAdapter } from './openidea-debug-command'
 
 type Project = Awaited<ReturnType<typeof acquireOpenIdeaProject>>
 type DebugOwner = { caller: string; worktreeId: string; root: string }
@@ -24,11 +25,14 @@ export class OpenIdeaDebugChannel {
   private closing?: Promise<void>
   private sequence = 0
   private launched = false
+  private readonly tasks: DebugWorkspaceTasks
 
   private constructor(
     private readonly held: Project,
-    private readonly owner: DebugOwner
+    private readonly owner: DebugOwner,
+    binary: string
   ) {
+    this.tasks = new DebugWorkspaceTasks(binary, owner)
     this.events = held.server.onEvent<{ type: string; session?: number; event?: unknown }>(
       ({ event }) => {
         if (event.type !== 'debug') {
@@ -37,6 +41,9 @@ export class OpenIdeaDebugChannel {
         const data = OpenIdeaDebugEventSchema.safeParse(event)
         if (!data.success) {
           return
+        }
+        if (data.data.event.kind === 'terminated' || data.data.event.kind === 'exited') {
+          this.tasks.exited(data.data.session)
         }
         const frame = { kind: 'event' as const, sequence: ++this.sequence, payload: data.data }
         if (frame.payload.event.kind === 'output' && frame.payload.event.output.length > 65536) {
@@ -81,7 +88,7 @@ export class OpenIdeaDebugChannel {
       held.release()
       throw new Error('A debugger is already connected to this project')
     }
-    const channel = new OpenIdeaDebugChannel(held, owner)
+    const channel = new OpenIdeaDebugChannel(held, owner, binary)
     channels.set(channel.handle, channel)
     projectChannels.set(held.server, channel)
     try {
@@ -138,19 +145,35 @@ export class OpenIdeaDebugChannel {
     if (this.closing || !this.listener) {
       throw new Error('Debug stream is disconnected')
     }
+    if (op.command === 'prepare_tasks' && this.launched) {
+      throw new Error('Debug session already started')
+    }
     if (op.command === 'start') {
       if (this.launched) {
         throw new Error('This debugger already launched a session')
       }
       this.launched = true
     }
-    const request = runDebugCommand(this.held.server, this.owner.root, op)
+    const request =
+      op.command === 'prepare_tasks'
+        ? this.tasks.prepare(this.held.server, op.tasks)
+        : op.command === 'start'
+          ? this.start(op)
+          : runDebugCommand(this.held.server, this.owner.root, op)
     this.pending.add(request)
     try {
       return await request
     } finally {
       this.pending.delete(request)
     }
+  }
+
+  private async start(op: Extract<OpenIdeaDebugOperation, { command: 'start' }>) {
+    const { workspaceTasks, ...config } = op.config
+    await this.tasks.check(workspaceTasks)
+    const id = await startDebugAdapter(this.held.server, this.owner.root, config)
+    this.tasks.started(id)
+    return id
   }
 
   close(message = 'Debug session closed'): Promise<void> {
@@ -165,6 +188,7 @@ export class OpenIdeaDebugChannel {
       } catch {
         // The transport may have closed before its cleanup reached the channel.
       } finally {
+        await this.tasks.stopPreparing()?.catch(() => {})
         await Promise.allSettled(this.pending)
         const server = this.held.server
         try {
@@ -177,9 +201,13 @@ export class OpenIdeaDebugChannel {
         } catch {
           server.close()
         } finally {
-          channels.delete(this.handle)
-          projectChannels.delete(server)
-          this.held.release()
+          try {
+            this.tasks.finish()
+          } finally {
+            channels.delete(this.handle)
+            projectChannels.delete(server)
+            this.held.release()
+          }
         }
       }
     })
