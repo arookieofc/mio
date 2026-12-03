@@ -10,7 +10,7 @@ import type {
   StructuredMailboxPointerHost,
   StructuredMailOwner
 } from '../runtime/orchestration/mailbox/structured-pointer/structured-mailbox-pointer-host-contract'
-import type { OrcaRuntimeService } from '../runtime/orca-runtime'
+import type { MioRuntimeService } from '../runtime/mio-runtime'
 import { isBotGroupMemberSession } from '../../shared/bots/bot-group'
 import { folderWorkspaceKey } from '../../shared/workspace/identity/workspace-scope'
 import { BotGroupStore } from './bot-group-store'
@@ -49,17 +49,17 @@ import { botGroupRoomChat } from './bot-group-automation-run'
 import { nameBotGroupMemberChats } from './bot-group-member-chat-names'
 import type { BotChatLookup } from '../runtime/integrations/automations/runtime-automation-target'
 
-const runtimes = new WeakMap<OrcaRuntimeService, BotGroupRuntime>()
+const runtimes = new WeakMap<MioRuntimeService, BotGroupRuntime>()
 /** `homeChat`, also finding the group rooms a bot is a member of, where its automations may run. */
 export function withGroupRoomChats(
-  runtime: OrcaRuntimeService,
+  runtime: MioRuntimeService,
   homeChat: BotChatLookup
 ): BotChatLookup {
   return async (bot, id) =>
     botGroupRoomChat(runtimeBotGroups(runtime), bot, id) ?? homeChat(bot, id)
 }
 
-export function runtimeBotGroups(runtime: OrcaRuntimeService): BotGroupRuntime {
+export function runtimeBotGroups(runtime: MioRuntimeService): BotGroupRuntime {
   let groups = runtimes.get(runtime)
   if (!groups) {
     groups = new BotGroupRuntime(runtime)
@@ -69,7 +69,7 @@ export function runtimeBotGroups(runtime: OrcaRuntimeService): BotGroupRuntime {
 }
 
 /** The room a group member session talks in; null for any other session. */
-export function botGroupRoomOfSession(runtime: OrcaRuntimeService, sessionId: string) {
+export function botGroupRoomOfSession(runtime: MioRuntimeService, sessionId: string) {
   return isBotGroupMemberSession(sessionId)
     ? runtimeBotGroups(runtime).store.memberOf(sessionId)
     : null
@@ -77,7 +77,7 @@ export function botGroupRoomOfSession(runtime: OrcaRuntimeService, sessionId: st
 
 /** A member's turn ended, so its reply is in the room: the group's home reads unread until seen.
  *  Where the host owns unread it skips a room on screen; elsewhere the open room clears it. */
-export function markBotGroupRoomUnread(runtime: OrcaRuntimeService, sessionId: string): void {
+export function markBotGroupRoomUnread(runtime: MioRuntimeService, sessionId: string): void {
   const group = botGroupRoomOfSession(runtime, sessionId)?.group
   if (!group) {
     return
@@ -96,7 +96,7 @@ export function markBotGroupRoomUnread(runtime: OrcaRuntimeService, sessionId: s
  *  restart left between reservation and native admission. */
 /** Bot rules for a chat's mail: group rules for group members, and a paused bot's chats hold
  *  theirs; other sessions pass through. */
-export function botMailOwner(runtime: OrcaRuntimeService): StructuredMailOwner {
+export function botMailOwner(runtime: MioRuntimeService): StructuredMailOwner {
   return {
     mailHeld: (sessionId) => pausedBotChatHoldsMail(runtime, sessionId),
     beforeSend: (input) =>
@@ -109,7 +109,7 @@ export function botMailOwner(runtime: OrcaRuntimeService): StructuredMailOwner {
 }
 
 export function assertBotGroupQueuedMessageAllowed(
-  runtime: OrcaRuntimeService,
+  runtime: MioRuntimeService,
   sessionId: string,
   messageId: string
 ): void {
@@ -119,7 +119,7 @@ export function assertBotGroupQueuedMessageAllowed(
 }
 
 export function isBotGroupHomeFolderWorkspace(
-  runtime: Partial<Pick<OrcaRuntimeService, 'getExistingOrchestrationDb'>>,
+  runtime: Partial<Pick<MioRuntimeService, 'getExistingOrchestrationDb'>>,
   folderWorkspaceId: string
 ): boolean {
   const orchestration = runtime.getExistingOrchestrationDb?.()
@@ -132,7 +132,7 @@ export function isBotGroupHomeFolderWorkspace(
 }
 
 export function assertNotBotGroupHomeFolderWorkspace(
-  runtime: Partial<Pick<OrcaRuntimeService, 'getExistingOrchestrationDb'>>,
+  runtime: Partial<Pick<MioRuntimeService, 'getExistingOrchestrationDb'>>,
   folderWorkspaceId: string
 ): void {
   if (isBotGroupHomeFolderWorkspace(runtime, folderWorkspaceId)) {
@@ -142,7 +142,7 @@ export function assertNotBotGroupHomeFolderWorkspace(
   }
 }
 
-export function startBotGroupsSoon(runtime: OrcaRuntimeService, isCurrent: () => boolean): void {
+export function startBotGroupsSoon(runtime: MioRuntimeService, isCurrent: () => boolean): void {
   setTimeout(() => {
     // A database closed before this ran (shutdown, tests) has nothing left to start.
     const warn = (error: unknown) => console.warn('[bot-groups] start was cut short', error)
@@ -177,7 +177,7 @@ export class BotGroupRuntime {
     { state: 'checking' | 'answered' | 'open'; at: number }
   >()
 
-  constructor(readonly runtime: OrcaRuntimeService) {
+  constructor(readonly runtime: MioRuntimeService) {
     this.store = new BotGroupStore(runtime.getOrchestrationDb().db)
   }
 

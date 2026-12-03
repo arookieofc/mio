@@ -34,12 +34,13 @@ export function autosaveSubscriberInputsEqual(
   )
 }
 
-/** Pick one dirty writable view per record for restart saves; read-only/preview siblings must not refuse the record’s save. */
-export function restartSaveTargets(
-  state: Pick<AppState, 'openFiles'> & EditorBufferViewIndex
+/** Pick one dirty writable view per record for a save; read-only/preview siblings must not refuse the record’s save. */
+export function dirtyEditorSaveTargets(
+  state: Pick<AppState, 'openFiles'> & EditorBufferViewIndex,
+  files = state.openFiles
 ): OpenFile[] {
   const targets = new Map<string, OpenFile>()
-  for (const file of state.openFiles) {
+  for (const file of files) {
     if (!file.isDirty) {
       continue
     }

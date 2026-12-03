@@ -1,11 +1,8 @@
-export type DebugAdapterId =
-  | 'debugpy'
-  | 'js-debug'
-  | 'codelldb'
-  | 'delve'
-  | 'lldb-dap'
-  | 'netcoredbg'
-  | 'rdbg'
+import type { WorkspaceDebugPreset } from '../../../../shared/rpc-contract/editor/openidea-debug'
+import type { OpenIdeaEditorContext } from '@/lib/editor/file-operations/editor-language-host'
+import type { ExecutionHostId } from '../../../../shared/execution-host/execution-host'
+
+export type DebugAdapterId = WorkspaceDebugPreset['adapter']
 
 export type DebugBreakpoint = {
   line: number
@@ -37,6 +34,9 @@ export type DebugSessionInfo = {
   parent?: number | null
   status: Exclude<DebugSessionStatus, 'idle'>
   supportsProgramInput?: boolean
+  dataBreakpoints?: DebugDataBreakpoint[]
+  exceptionFilters?: DebugExceptionFilter[]
+  stop?: Extract<DebugEventPayload['event'], { kind: 'stopped' }>
 }
 
 export type DebugThreadInfo = {
@@ -51,6 +51,16 @@ export type DebugStackFrame = {
   line: number
   column: number
   presentationHint?: string | null
+}
+
+export type DataBreakpointAccess = 'read' | 'write' | 'readWrite'
+export type DebugDataBreakpoint = {
+  dataId: string
+  label: string
+  accessType: DataBreakpointAccess | null
+  muted?: boolean
+  verified: boolean
+  message?: string | null
 }
 
 export type DebugScope = {
@@ -72,6 +82,7 @@ export type DebugCapabilities = {
   stepInTargets: boolean
   functionBreakpoints: boolean
   dataBreakpoints: boolean
+  sessionDataBreakpoints?: boolean
   setValue: boolean
   conditionalBreakpoints: boolean
   hitConditionalBreakpoints: boolean
@@ -130,29 +141,15 @@ export type DebugWatchEntry = {
   error?: string
 }
 
-export type DebugDiscoveredLaunchConfig = {
-  id: string
-  name: string
-  source: string
-  adapter: DebugAdapterId
-  request: 'launch' | 'attach'
-  program?: string | null
-  args: string[]
-  cwd?: string | null
-  env: Record<string, string>
-  extraJson?: string | null
-}
+export type DebugDiscoveredLaunchConfig = WorkspaceDebugPreset
 
-export type DebugLaunchConfig = {
-  name: string
-  adapter: DebugAdapterId
-  request: 'launch' | 'attach'
-  program?: string | null
-  args: string[]
-  cwd?: string | null
-  env: Record<string, string>
-  extraJson?: string | null
-}
+export type DebugLaunchConfig = Omit<WorkspaceDebugPreset, 'id' | 'source'>
+
+export type StartDebugSession = (
+  config: DebugLaunchConfig,
+  context?: OpenIdeaEditorContext,
+  reloadPreset?: () => Promise<DebugLaunchConfig>
+) => Promise<void>
 
 export type DebugAdapterStatus = {
   id: DebugAdapterId
@@ -167,6 +164,8 @@ export type DebugAdapterStatus = {
 }
 
 export type DebugMissingAdapterOffer = {
+  context?: OpenIdeaEditorContext
+  toolHost?: { id: ExecutionHostId; revision?: number }
   adapter: DebugAdapterId
   message: string
   config: DebugLaunchConfig

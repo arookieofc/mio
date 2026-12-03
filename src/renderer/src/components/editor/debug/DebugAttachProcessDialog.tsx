@@ -1,3 +1,9 @@
+import {
+  resolveEditorHost,
+  type OpenIdeaEditorContext
+} from '@/lib/editor/file-operations/editor-language-host'
+import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
+import { toRuntimeWorktreeSelector } from '@/runtime/rpc/targets/runtime-worktree-selector'
 import { useEffect, useMemo, useState } from 'react'
 import { RefreshCw } from 'lucide-react'
 import { Button } from '../../ui/button'
@@ -16,9 +22,11 @@ import { useDebugSessionStore } from '@/store/debug/use-debug-session-store'
 
 function AttachProcessBody({
   workspaceRoot,
+  context,
   onClose
 }: {
   workspaceRoot?: string | null
+  context?: OpenIdeaEditorContext
   onClose: () => void
 }): React.JSX.Element {
   const t = useTranslate()
@@ -31,12 +39,19 @@ function AttachProcessBody({
 
   useEffect(() => {
     let cancelled = false
-    if (!isTauriNativeHost()) {
-      return () => {
-        cancelled = true
+    const load = async () => {
+      const target = context ? resolveEditorHost(context) : { kind: 'local' as const }
+      if (target?.kind === 'local' && isTauriNativeHost()) {
+        return invokeNative<DebugAttachableProcess[]>('poc_debug_attachable_processes')
       }
+      if (!target || !context?.worktreeId) {
+        return []
+      }
+      return callRuntimeRpc<DebugAttachableProcess[]>(target, 'editor.debugProcesses', {
+        worktree: toRuntimeWorktreeSelector(context.worktreeId)
+      })
     }
-    void invokeNative<DebugAttachableProcess[]>('poc_debug_attachable_processes')
+    void load()
       .then((list) => {
         if (!cancelled) {
           setProcesses(list)
@@ -52,7 +67,7 @@ function AttachProcessBody({
     return () => {
       cancelled = true
     }
-  }, [refreshSeq])
+  }, [refreshSeq, context])
 
   const rows = useMemo(() => buildAttachRows(processes ?? [], filter), [processes, filter])
   const firstItemIndex = rows.findIndex((row) => row.kind === 'process')
@@ -60,7 +75,7 @@ function AttachProcessBody({
 
   const attachToProcess = (proc: DebugAttachableProcess): void => {
     onClose()
-    void startSession(buildAttachLaunchConfig(proc, workspaceRoot))
+    void startSession(buildAttachLaunchConfig(proc, workspaceRoot), context)
   }
 
   const moveSelection = (delta: 1 | -1): void => {
@@ -123,11 +138,7 @@ function AttachProcessBody({
       </div>
 
       <div className="max-h-80 overflow-y-auto scrollbar-sleek rounded border border-border/70 bg-background/60 p-1">
-        {!isTauriNativeHost() ? (
-          <div className="px-3 py-6 text-center text-xs text-muted-foreground">
-            {t('auto.components.editor.debug.emptyProcesses', 'No attachable processes found.')}
-          </div>
-        ) : processes === null ? (
+        {processes === null ? (
           <div className="px-3 py-6 text-center text-xs text-muted-foreground">
             {t('auto.components.editor.debug.loadingProcesses', 'Scanning processes...')}
           </div>
@@ -182,11 +193,13 @@ function AttachProcessBody({
 export function DebugAttachProcessDialog({
   open,
   onOpenChange,
-  workspaceRoot
+  workspaceRoot,
+  context
 }: {
   open: boolean
   onOpenChange: (open: boolean) => void
   workspaceRoot?: string | null
+  context?: OpenIdeaEditorContext
 }): React.JSX.Element {
   const t = useTranslate()
   return (
@@ -198,7 +211,11 @@ export function DebugAttachProcessDialog({
           </DialogTitle>
         </DialogHeader>
         {open ? (
-          <AttachProcessBody workspaceRoot={workspaceRoot} onClose={() => onOpenChange(false)} />
+          <AttachProcessBody
+            context={context}
+            workspaceRoot={workspaceRoot}
+            onClose={() => onOpenChange(false)}
+          />
         ) : null}
       </DialogContent>
     </Dialog>

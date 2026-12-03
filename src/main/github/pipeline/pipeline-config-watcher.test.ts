@@ -12,14 +12,14 @@ describe('pipeline-config-watcher', () => {
   it('extracts the workspace root from pipeline config paths', () => {
     // Why hardcoded spellings: join() is platform-dependent, and Windows-looking
     // paths must keep win32 separators on every host.
-    expect(pipelineConfigRootForPath('C:\\work\\demo\\.orca\\pipeline.json')).toBe('C:\\work\\demo')
-    expect(pipelineConfigRootForPath('/home/demo/.orca/pipeline.json')).toBe('/home/demo')
+    expect(pipelineConfigRootForPath('C:\\work\\demo\\.mio\\pipeline.json')).toBe('C:\\work\\demo')
+    expect(pipelineConfigRootForPath('/home/demo/.mio/pipeline.json')).toBe('/home/demo')
   })
 
   it('ignores unrelated paths', () => {
-    expect(pipelineConfigRootForPath('/home/demo/.orca/other.json')).toBe(null)
+    expect(pipelineConfigRootForPath('/home/demo/.mio/other.json')).toBe(null)
     expect(pipelineConfigRootForPath('/home/demo/pipeline.json')).toBe(null)
-    expect(pipelineConfigRootForPath('/home/demo/.orca/nested/pipeline.json')).toBe(null)
+    expect(pipelineConfigRootForPath('/home/demo/.mio/nested/pipeline.json')).toBe(null)
   })
 
   it('invalidates a cached root so the next load re-reads', async () => {

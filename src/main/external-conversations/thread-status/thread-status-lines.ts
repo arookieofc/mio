@@ -1,5 +1,5 @@
 // The visible lines a sent connector call put in a conversation, read from its request: a bot's
-// answer, reply or post there, or one of Orca's own status lines. Nothing counts unless it was taken.
+// answer, reply or post there, or one of Mio's own status lines. Nothing counts unless it was taken.
 import { CONNECTOR_ACTIONS_PATH } from '../../../shared/connector-action-contract'
 import { CONNECTOR_PATHS } from '../../../shared/connectors/connector-cloud-contract'
 import {
@@ -8,7 +8,7 @@ import {
 } from '../../../shared/connectors/external-conversation-link'
 import { connectorActionIntoThread } from '../../connector-cloud/connector-action-into-thread'
 
-/** Orca's own status lines carry reply ids with this prefix. */
+/** Mio's own status lines carry reply ids with this prefix. */
 export const THREAD_STATUS_REPLY_PREFIX = 'status-'
 
 export type ThreadConversation = { source: ConnectorSource; externalId: string }
@@ -89,7 +89,7 @@ function eventNotes(events: readonly unknown[]): ThreadLineNotes {
       }
       if (event.answered === true) {
         notes.prompts.push({ conversation, promptId, open: false })
-      } else if (event.prompt.raisedBy !== 'orca') {
+      } else if (event.prompt.raisedBy !== 'mio') {
         notes.prompts.push({ conversation, promptId, open: true })
         notes.lines.push({ conversation, kind: 'bot' })
       }

@@ -1,4 +1,10 @@
-import { useEffect, useState } from 'react'
+import type { OpenIdeaEditorContext } from '@/lib/editor/file-operations/editor-language-host'
+import { resolveEditorHost } from '@/lib/editor/file-operations/editor-language-host'
+import { toRuntimeExecutionHostId } from '../../../../../shared/execution-host/execution-host'
+import { openWorkspaceEditorDialog, workspaceEditorActions } from '../workspace-editor-actions'
+import { debugFileKey } from '@/store/debug/debug-file-owner'
+import { MANUAL_LAUNCH_PRESET, useDebugLaunchPresets } from './use-debug-launch-presets'
+import { useImperativeHandle, useMemo, useState, type Ref } from 'react'
 import { Ban, Bug, ChevronDown, ChevronUp, CircleDot, Play, Plug } from 'lucide-react'
 import { Button } from '../../ui/button'
 import { EditorLspStatusControls } from '../code-intelligence/EditorLspStatusControls'
@@ -12,7 +18,6 @@ import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
 import {
   inferAdapterForFile,
-  normalizeDebugPathKey,
   resolveWorkspaceRootForFile,
   useDebugSessionStore,
   type DebugAdapterId
@@ -29,24 +34,25 @@ const ADAPTER_IDS: readonly DebugAdapterId[] = [
   'rdbg'
 ]
 
-const MANUAL_OPTION_VALUE = '__manual__'
-
 export function EditorDebugBar({
   filePath,
   relativePath,
+  source,
   worktreeId,
   language = '',
+  launchRef,
   onOpenOutline,
   onSmartStepInto
 }: {
   filePath: string
   relativePath: string
+  source?: OpenIdeaEditorContext['source']
   worktreeId?: string
   language?: string
+  launchRef: Ref<() => void>
   onOpenOutline?: () => void
   onSmartStepInto?: () => void
 }): React.JSX.Element {
-  const [selectedConfigId, setSelectedConfigId] = useState<string | null>(null)
   const [manualAdapter, setManualAdapter] = useState<DebugAdapterId | null>(null)
   const [requestMode, setRequestMode] = useState<'launch' | 'attach'>('launch')
   const [argsText, setArgsText] = useState('')
@@ -72,12 +78,11 @@ export function EditorDebugBar({
   const capabilities = useDebugSessionStore((s) => s.capabilities)
   const smartStep = useDebugSessionStore((s) => s.smartStep)
   const breakpointsMuted = useDebugSessionStore((s) => s.breakpointsMuted)
-  const discoveredConfigs = useDebugSessionStore((s) => s.discoveredConfigs)
   const lastError = useDebugSessionStore((s) => s.lastError)
   const panelOpen = useDebugSessionStore((s) => s.panelOpen)
-  const bpCount = useDebugSessionStore(
-    (s) => s.breakpointsByFile[normalizeDebugPathKey(filePath)]?.length ?? 0
-  )
+  const workspaceRoot = resolveWorkspaceRootForFile(filePath, relativePath, worktreeId)
+  const fileKey = debugFileKey({ worktreeId, workspaceRoot, filePath, source })
+  const bpCount = useDebugSessionStore((s) => s.breakpointsByFile[fileKey]?.length ?? 0)
 
   const setPanelOpen = useDebugSessionStore((s) => s.setPanelOpen)
   const setBreakpointsMuted = useDebugSessionStore((s) => s.setBreakpointsMuted)
@@ -92,58 +97,57 @@ export function EditorDebugBar({
   const startSmartStepInto = useDebugSessionStore((s) => s.startSmartStepInto)
   const chooseSmartStepTarget = useDebugSessionStore((s) => s.chooseSmartStepTarget)
   const cancelSmartStep = useDebugSessionStore((s) => s.cancelSmartStep)
-  const refreshDiscoveredConfigs = useDebugSessionStore((s) => s.refreshDiscoveredConfigs)
-
-  const workspaceRoot = resolveWorkspaceRootForFile(filePath, relativePath, worktreeId)
-
-  useEffect(() => {
-    void refreshDiscoveredConfigs(workspaceRoot, filePath)
-  }, [filePath, refreshDiscoveredConfigs, workspaceRoot])
-
+  const context = useMemo(
+    () => ({ worktreeId, workspaceRoot, filePath, source }),
+    [worktreeId, workspaceRoot, filePath, source]
+  )
+  const target = resolveEditorHost(context)
+  const editorHost =
+    target?.kind === 'environment'
+      ? toRuntimeExecutionHostId(target.environmentId)
+      : target?.kind === 'local'
+        ? 'local'
+        : null
+  const presets = useDebugLaunchPresets(context)
+  const discoveredConfigs = presets.configs
   const isActive = status === 'starting' || status === 'running' || status === 'stopped'
   const isStopped = status === 'stopped'
   const sessionsList = Object.values(sessionsById)
   const activeAdapter = manualAdapter ?? inferAdapterForFile(filePath)
-  const matchedPreset =
-    selectedConfigId === MANUAL_OPTION_VALUE
-      ? null
-      : (discoveredConfigs.find((c) => c.id === selectedConfigId) ?? discoveredConfigs[0] ?? null)
-  const selectorValue = matchedPreset ? matchedPreset.id : MANUAL_OPTION_VALUE
+  const matchedPreset = presets.selected
+  const selectorValue = matchedPreset?.id ?? MANUAL_LAUNCH_PRESET
 
-  const handleLaunch = (): void => {
-    if (matchedPreset) {
-      const parsedExtraArgs = argsText
-        .trim()
-        .split(/\s+/)
-        .filter((part) => part.length > 0)
-      void startSession({
-        name: matchedPreset.name,
-        adapter: matchedPreset.adapter,
-        request: matchedPreset.request,
-        program: matchedPreset.program,
-        args: parsedExtraArgs.length > 0 ? parsedExtraArgs : matchedPreset.args,
-        cwd: cwdOverride.trim() || matchedPreset.cwd || workspaceRoot || undefined,
-        env: matchedPreset.env,
-        extraJson: extraJson.trim() || matchedPreset.extraJson
+  const handleLaunch = async (): Promise<void> => {
+    const preset = await presets.forLaunch()
+    if (preset === undefined) {
+      return
+    }
+    const parsedArgs = argsText.trim().split(/\s+/).filter(Boolean)
+    if (preset) {
+      void presets.startPreset(preset, {
+        ...(parsedArgs.length ? { args: parsedArgs } : {}),
+        ...(cwdOverride.trim() ? { cwd: cwdOverride.trim() } : {}),
+        ...(extraJson.trim() ? { extraJson: extraJson.trim() } : {})
       })
       return
     }
     const parentDir = filePath.replace(/[\\/][^\\/]+$/, '')
-    const parsedArgs = argsText
-      .trim()
-      .split(/\s+/)
-      .filter((part) => part.length > 0)
-    void startSession({
-      name: relativePath || filePath,
-      adapter: activeAdapter,
-      request: requestMode,
-      program: requestMode === 'launch' ? filePath : undefined,
-      args: parsedArgs,
-      cwd: cwdOverride.trim() || workspaceRoot || parentDir || undefined,
-      env: {},
-      extraJson: extraJson.trim() || undefined
-    })
+    void startSession(
+      {
+        name: relativePath || filePath,
+        adapter: activeAdapter,
+        request: requestMode,
+        program: requestMode === 'launch' ? filePath : undefined,
+        args: parsedArgs,
+        cwd: cwdOverride.trim() || workspaceRoot || parentDir || undefined,
+        env: {},
+        extraJson: extraJson.trim() || undefined
+      },
+      context
+    )
   }
+
+  useImperativeHandle(launchRef, () => handleLaunch)
 
   // Step-in targets are debugger-provided (a handful), not an unbounded host list.
   const renderSmartStepTarget = (target: DebugStepInTarget): React.JSX.Element => (
@@ -159,9 +163,25 @@ export function EditorDebugBar({
   )
 
   return (
-    <div className="flex shrink-0 flex-col border-t border-border bg-card/80">
+    <div className="@container/debug flex shrink-0 flex-col border-t border-border bg-card/80">
       <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-1.5 text-xs">
         <div className="flex flex-wrap items-center gap-2">
+          {worktreeId &&
+            workspaceEditorActions(t).map(({ modal, icon: Icon, label }) => (
+              <Button
+                key={modal}
+                type="button"
+                size="xs"
+                variant="outline"
+                disabled={!editorHost}
+                onClick={() =>
+                  editorHost && openWorkspaceEditorDialog(modal, worktreeId, editorHost)
+                }
+              >
+                <Icon aria-hidden="true" />
+                {label}
+              </Button>
+            ))}
           <Bug className="size-3.5 text-primary" />
 
           {discoveredConfigs.length > 0 ? (
@@ -169,7 +189,7 @@ export function EditorDebugBar({
               aria-label={t('auto.components.editor.debug.launchPresetLabel', 'Launch Config')}
               disabled={isActive}
               value={selectorValue}
-              onChange={(e) => setSelectedConfigId(e.target.value)}
+              onChange={(e) => presets.select(e.target.value)}
               className="h-6 max-w-52 rounded border border-border/70 bg-background px-1.5 text-[11px] text-foreground outline-none focus:border-primary disabled:opacity-50"
             >
               {discoveredConfigs.map((cfg) => (
@@ -177,7 +197,7 @@ export function EditorDebugBar({
                   [{cfg.source}] {cfg.name}
                 </option>
               ))}
-              <option value={MANUAL_OPTION_VALUE}>
+              <option value={MANUAL_LAUNCH_PRESET}>
                 {t('auto.components.editor.debug.manualConfigOption', 'Custom Adapter...')}
               </option>
             </select>
@@ -206,7 +226,13 @@ export function EditorDebugBar({
 
           {!isActive ? (
             <>
-              <Button type="button" size="xs" variant="outline" onClick={handleLaunch}>
+              <Button
+                type="button"
+                size="xs"
+                variant="outline"
+                disabled={presets.loading}
+                onClick={handleLaunch}
+              >
                 <Play className="size-3 text-status-success" />
                 {matchedPreset
                   ? matchedPreset.request === 'attach'
@@ -310,8 +336,7 @@ export function EditorDebugBar({
           {onOpenOutline ? (
             <EditorLspStatusControls
               filePath={filePath}
-              relativePath={relativePath}
-              worktreeId={worktreeId}
+              context={context}
               language={language}
               onOpenOutline={onOpenOutline}
             />
@@ -323,7 +348,7 @@ export function EditorDebugBar({
         </div>
       </div>
 
-      <DebugMissingAdapterBanner />
+      <DebugMissingAdapterBanner context={context} />
 
       {smartStep && !smartStep.inline ? (
         <div className="flex flex-wrap items-center gap-1.5 border-t border-border/60 bg-background/80 px-3 py-1 text-xs">
@@ -343,6 +368,7 @@ export function EditorDebugBar({
         open={attachOpen}
         onOpenChange={setAttachOpen}
         workspaceRoot={workspaceRoot}
+        context={context}
       />
       <DebugBreakpointsDialog open={breakpointsOpen} onOpenChange={setBreakpointsOpen} />
     </div>

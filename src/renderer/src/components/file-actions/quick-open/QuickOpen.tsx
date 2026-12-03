@@ -1,7 +1,10 @@
 import { useQuickOpenInteraction } from './use-quick-open-interaction'
-import React, { useCallback, useDeferredValue, useEffect, useMemo, useState } from 'react'
+import React, { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
 import { useAppStore } from '@/store'
 import { useActiveWorktree } from '@/store/workspaces/selection/use-selected-worktree'
+import { QuickOpenSymbols } from './QuickOpenSymbols'
+import { Toggle } from '@/components/ui/toggle'
+import type { OpenIdeaProjectSymbol } from '../../../../../shared/rpc-contract/editor/openidea-params'
 import { FileTypeIcon } from '@/components/icons/FileTypeIcon'
 import {
   CommandDialog,
@@ -65,6 +68,8 @@ function QuickOpenContent({ visible }: { visible: boolean }): React.JSX.Element 
   const activeWorktree = useActiveWorktree()
 
   const [query, setQuery] = useState('')
+  const [symbolMode, setSymbolMode] = useState(false)
+  const inputRef = useRef<HTMLInputElement>(null)
   const deferredQuery = useDeferredValue(query)
   const parsedTarget = useMemo(() => parseQuickOpenQueryTarget(deferredQuery), [deferredQuery])
   const absoluteQuery = isQuickOpenAbsolutePath(parsedTarget.pathQuery)
@@ -74,7 +79,7 @@ function QuickOpenContent({ visible }: { visible: boolean }): React.JSX.Element 
   const worktreePath = activeWorktree?.path ?? null
   const history = useQuickOpenHistory(activeWorktreeId, worktreePath)
   const { files, loading, loadError, truncated, recentError } = useRuntimeFileListForWorktree({
-    enabled: visible && !absoluteQuery,
+    enabled: visible && !symbolMode && !absoluteQuery,
     worktreeId: activeWorktreeId,
     query: parsedTarget.pathQuery,
     recentPaths: history
@@ -87,7 +92,8 @@ function QuickOpenContent({ visible }: { visible: boolean }): React.JSX.Element 
   const [previousVisible, setPreviousVisible] = useState(visible)
   if (visible !== previousVisible) {
     setPreviousVisible(visible)
-    if (visible && query !== '') {
+    if (visible) {
+      setSymbolMode(false)
       setQuery('')
     }
   }
@@ -105,7 +111,11 @@ function QuickOpenContent({ visible }: { visible: boolean }): React.JSX.Element 
   }, [absoluteQuery, parsedTarget.pathQuery, effectiveTarget.pathQuery, files, history])
 
   const handleSelect = useCallback(
-    async (selectedPath: string) => {
+    async (
+      selectedPath: string,
+      symbol?: OpenIdeaProjectSymbol,
+      assertSymbolCurrent?: () => void
+    ) => {
       if (!activeWorktreeId || !worktreePath || opening) {
         return
       }
@@ -116,9 +126,15 @@ function QuickOpenContent({ visible }: { visible: boolean }): React.JSX.Element 
           selectedPath,
           activeWorktreeId,
           worktreePath,
-          effectiveTarget,
-          deferredQuery,
-          interaction.assertCurrent
+          symbol
+            ? { pathQuery: selectedPath, line: symbol.line, column: symbol.column }
+            : effectiveTarget,
+          symbol ? undefined : deferredQuery,
+          () => {
+            interaction.assertCurrent()
+            assertSymbolCurrent?.()
+          },
+          symbol ? 'workspace' : 'user-path'
         )
         interaction.assertCurrent()
         skipReturnFocus()
@@ -167,19 +183,57 @@ function QuickOpenContent({ visible }: { visible: boolean }): React.JSX.Element 
       open={visible}
       onOpenChange={handleOpenChange}
       shouldFilter={false}
-      commandProps={{
-        value: filtered.some((item) => item.path === selectedPath)
-          ? selectedPath
-          : (filtered[0]?.path ?? ''),
-        onValueChange: setSelectedPath
-      }}
+      commandProps={
+        symbolMode
+          ? undefined
+          : {
+              value: filtered.some((item) => item.path === selectedPath)
+                ? selectedPath
+                : (filtered[0]?.path ?? ''),
+              onValueChange: setSelectedPath
+            }
+      }
       onOpenAutoFocus={handleOpenAutoFocus}
       onCloseAutoFocus={handleCloseAutoFocus}
-      title={t('auto.components.QuickOpen.ec31e058f7', 'Go to file')}
-      description={t('auto.components.QuickOpen.9e97f08d0f', 'Search for a file to open')}
+      title={
+        symbolMode
+          ? t('quickOpen.goToSymbol', 'Go to workspace symbol')
+          : t('auto.components.QuickOpen.ec31e058f7', 'Go to file')
+      }
+      description={
+        symbolMode
+          ? t('quickOpen.typeSymbol', 'Type a symbol name to search this workspace.')
+          : t('auto.components.QuickOpen.9e97f08d0f', 'Search for a file to open')
+      }
     >
       <CommandInput
-        placeholder={t('auto.components.QuickOpen.1cb6ef47b7', 'Go to file...')}
+        ref={inputRef}
+        placeholder={
+          symbolMode
+            ? t('quickOpen.goToSymbol', 'Go to workspace symbol')
+            : t('auto.components.QuickOpen.1cb6ef47b7', 'Go to file...')
+        }
+        trailing={
+          <Toggle
+            size="sm"
+            pressed={symbolMode}
+            disabled={!activeWorktreeId || !worktreePath}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.stopPropagation()
+              }
+            }}
+            onPressedChange={(pressed) => {
+              invalidate()
+              setSelectedPath('')
+              setOpenError(null)
+              setSymbolMode(pressed)
+              inputRef.current?.focus()
+            }}
+          >
+            {t('quickOpen.symbols', 'Symbols')}
+          </Toggle>
+        }
         value={query}
         onValueChange={(value) => {
           invalidate()
@@ -190,7 +244,7 @@ function QuickOpenContent({ visible }: { visible: boolean }): React.JSX.Element 
         className="!h-9 !py-2"
       />
       <CommandList className="p-2">
-        {recentError ? (
+        {!symbolMode && recentError ? (
           <div role="status" className="px-3 py-2 text-xs text-muted-foreground">
             {recentError}
           </div>
@@ -200,7 +254,21 @@ function QuickOpenContent({ visible }: { visible: boolean }): React.JSX.Element 
             {openError}
           </div>
         ) : null}
-        {loading && !absoluteQuery ? (
+        {symbolMode ? (
+          visible &&
+          activeWorktreeId &&
+          worktreePath && (
+            <QuickOpenSymbols
+              query={query}
+              worktreeId={activeWorktreeId}
+              root={worktreePath}
+              opening={opening}
+              onSelect={(symbol, assertCurrent) =>
+                void handleSelect(symbol.relativePath, symbol, assertCurrent)
+              }
+            />
+          )
+        ) : loading && !absoluteQuery ? (
           <div className="py-6 text-center text-sm text-muted-foreground">
             {t('auto.components.QuickOpen.722a21e1a8', 'Loading files...')}
           </div>
@@ -258,7 +326,7 @@ function QuickOpenContent({ visible }: { visible: boolean }): React.JSX.Element 
             )
           })
         )}
-        {truncated && !loading && !loadError ? (
+        {!symbolMode && truncated && !loading && !loadError ? (
           <div className="px-3 py-2 text-center text-xs text-muted-foreground">
             {t(
               'quickOpen.moreMatchesAvailable',
@@ -279,7 +347,7 @@ function QuickOpenContent({ visible }: { visible: boolean }): React.JSX.Element 
       </div>
       {/* Announce result count changes to assistive technology. */}
       <div aria-live="polite" className="sr-only">
-        {deferredQuery.trim()
+        {!symbolMode && deferredQuery.trim()
           ? t('auto.components.QuickOpen.filesFound', '{{count}} files found', {
               count: filtered.length,
               defaultValue_one: '{{count}} file found'

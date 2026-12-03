@@ -24,8 +24,8 @@ export function createCodeMirrorDebugExtensions(params: {
   return [
     createDebugGutterExtension(params.filePath, params.fileKey, params.onOpenBreakpointPopover),
     createDebugInlineValuesExtension(params.fileKey, params.onInspectValue),
-    createDebugValueHoverExtension(params.onInspectValue),
-    createDebugQuickEvaluateExtension(params.onInspectValue),
+    createDebugValueHoverExtension(params.filePath, params.fileKey, params.onInspectValue),
+    createDebugQuickEvaluateExtension(params.filePath, params.fileKey, params.onInspectValue),
     createDebugRunToCursorExtension(params.filePath, params.fileKey, {
       runToCursor: params.runToCursor,
       resume: params.resume
@@ -38,6 +38,7 @@ export type SaveAndDebugContext = {
   filePath: string
   fileKey: string
   readOnly: boolean
+  launchDebug: (() => void) | null
   onSave: (content: string) => void
 }
 
@@ -78,14 +79,33 @@ export function createSaveAndDebugKeymap(getContext: () => SaveAndDebugContext):
           void dbg.resume()
           return true
         }
-        return false
+        const launch = getContext().launchDebug
+        if (!launch) {
+          return false
+        }
+        if (dbg.status === 'idle' || dbg.status === 'terminated') {
+          launch()
+        }
+        return true
+      }
+    },
+    {
+      key: 'F9',
+      run: (view) => {
+        const ctx = getContext()
+        if (!ctx.launchDebug) {
+          return false
+        }
+        const line = view.state.doc.lineAt(view.state.selection.main.head).number
+        void useDebugSessionStore.getState().toggleBreakpoint(ctx.filePath, line, ctx.fileKey)
+        return true
       }
     },
     {
       key: 'Shift-F5',
       run: () => {
         const dbg = useDebugSessionStore.getState()
-        if (dbg.sessionId !== null) {
+        if (dbg.sessionId !== null || dbg.status === 'starting') {
           void dbg.stopSession()
           return true
         }
@@ -145,7 +165,7 @@ export function createSaveAndDebugKeymap(getContext: () => SaveAndDebugContext):
         }
         const ctx = getContext()
         const line1Based = view.state.doc.lineAt(view.state.selection.main.head).number
-        void dbg.runToCursor(ctx.filePath, line1Based, false)
+        void dbg.runToCursor(ctx.filePath, line1Based, false, ctx.fileKey)
         return true
       }
     }

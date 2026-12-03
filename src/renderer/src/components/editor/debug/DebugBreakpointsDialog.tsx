@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import { Ban, Plus, Trash2 } from 'lucide-react'
+import { DebugDataBreakpointList } from './DebugDataBreakpoints'
 import { Button } from '../../ui/button'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '../../ui/dialog'
 import {
@@ -9,7 +10,10 @@ import {
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
 import { isImeOwnedKeyboardEvent } from '@/lib/text-input/ime/ime-composition-keyboard-event'
-import { useDebugSessionStore } from '@/store/debug/use-debug-session-store'
+import {
+  selectActiveDebugSession,
+  useDebugSessionStore
+} from '@/store/debug/use-debug-session-store'
 
 type SelectionKey = { kind: 'line'; fileKey: string; line: number } | { kind: 'fn'; index: number }
 
@@ -25,16 +29,16 @@ export function DebugBreakpointsDialog({
   const breakpointPathsByKey = useDebugSessionStore((s) => s.breakpointPathsByKey)
   const breakpointsMuted = useDebugSessionStore((s) => s.breakpointsMuted)
   const functionBreakpoints = useDebugSessionStore((s) => s.functionBreakpoints)
-  const exceptionFilters = useDebugSessionStore((s) => s.exceptionFilters)
+  const pendingChoices = useDebugSessionStore((s) => s.pendingExceptionFilterChoices)
   const exceptionFilterChoices = useDebugSessionStore((s) => s.exceptionFilterChoices)
-  const activeSessionId = useDebugSessionStore((s) => s.activeSessionId)
+  const activeSession = useDebugSessionStore(selectActiveDebugSession)
 
   const setBreakpointsMuted = useDebugSessionStore((s) => s.setBreakpointsMuted)
   const updateBreakpoint = useDebugSessionStore((s) => s.updateBreakpoint)
   const addFunctionBreakpoint = useDebugSessionStore((s) => s.addFunctionBreakpoint)
   const updateFunctionBreakpoint = useDebugSessionStore((s) => s.updateFunctionBreakpoint)
   const removeAllBreakpoints = useDebugSessionStore((s) => s.removeAllBreakpoints)
-  const toggleExceptionFilter = useDebugSessionStore((s) => s.toggleExceptionFilter)
+  const setExceptionFilter = useDebugSessionStore((s) => s.setExceptionFilter)
 
   const [selected, setSelected] = useState<SelectionKey | null>(null)
   const [fnDraft, setFnDraft] = useState('')
@@ -80,10 +84,14 @@ export function DebugBreakpointsDialog({
   const selectedFn =
     resolvedSelection?.kind === 'fn' ? functionBreakpoints[resolvedSelection.index] : undefined
 
-  const activeFilters =
-    exceptionFilters.find((item) => item.session === activeSessionId)?.filters ??
-    exceptionFilters[0]?.filters ??
-    []
+  const sessions = useDebugSessionStore((s) => s.sessionsById)
+  const withDataBreakpoints = Object.values(sessions).filter(
+    (session) => session.dataBreakpoints?.length
+  )
+  const empty =
+    lineRows.length === 0 && functionBreakpoints.length === 0 && withDataBreakpoints.length === 0
+  const activeFilters = activeSession?.exceptionFilters ?? []
+  const choices = pendingChoices ?? exceptionFilterChoices
 
   const handleAddFunction = (): void => {
     if (!fnDraft.trim()) {
@@ -129,7 +137,7 @@ export function DebugBreakpointsDialog({
                 type="button"
                 size="icon-xs"
                 variant="ghost"
-                disabled={lineRows.length === 0 && functionBreakpoints.length === 0}
+                disabled={empty}
                 title={t(
                   'auto.components.editor.debug.clearBreakpointsTitle',
                   'Remove All Breakpoints'
@@ -200,9 +208,14 @@ export function DebugBreakpointsDialog({
                           checked={row.bp.enabled}
                           onChange={(e) => {
                             e.stopPropagation()
-                            void updateBreakpoint(row.filePath, row.bp.line, {
-                              enabled: e.target.checked
-                            })
+                            void updateBreakpoint(
+                              row.filePath,
+                              row.bp.line,
+                              {
+                                enabled: e.target.checked
+                              },
+                              row.fileKey
+                            )
                           }}
                           className="size-3 shrink-0"
                         />
@@ -262,7 +275,14 @@ export function DebugBreakpointsDialog({
                 </div>
               ) : null}
 
-              {lineRows.length === 0 && functionBreakpoints.length === 0 ? (
+              {withDataBreakpoints.map((session) => (
+                <DebugDataBreakpointList
+                  key={session.id}
+                  session={session}
+                  showSession={withDataBreakpoints.length > 1 || session.id !== activeSession?.id}
+                />
+              ))}
+              {empty ? (
                 <div className="px-2 py-6 text-center text-[11px] text-muted-foreground">
                   {t(
                     'auto.components.editor.debug.emptyBreakpoints',
@@ -286,8 +306,11 @@ export function DebugBreakpointsDialog({
                     >
                       <input
                         type="checkbox"
-                        checked={exceptionFilterChoices[f.filter] ?? f.default}
-                        onChange={() => void toggleExceptionFilter(f.filter)}
+                        checked={choices[f.filter] ?? f.default}
+                        disabled={pendingChoices !== null}
+                        onChange={(event) =>
+                          void setExceptionFilter(f.filter, event.currentTarget.checked)
+                        }
                         className="size-3"
                       />
                       <span>{f.label}</span>
@@ -303,6 +326,7 @@ export function DebugBreakpointsDialog({
               <LineBreakpointDetailEditor
                 key={`${selectedLine.fileKey}:${selectedLine.bp.line}`}
                 filePath={selectedLine.filePath}
+                fileKey={selectedLine.fileKey}
                 bp={selectedLine.bp}
                 onCloseDialog={() => onOpenChange(false)}
               />

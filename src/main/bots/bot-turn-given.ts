@@ -1,4 +1,4 @@
-// What a bot chat's agent was given, as far as Orca knows: per session, in memory.
+// What a bot chat's agent was given, as far as Mio knows: per session, in memory.
 import type { BotMemoryTopics } from './bot-turn-memory-update'
 import { botMemoryKnown, botTurnFingerprint as fingerprint } from './bot-turn-memory-update'
 import type { BotTurnSkills } from './bot-turn-linked-skills'
@@ -31,8 +31,8 @@ export type BotTurnGiven = BotTurnSkills & {
   receiptAtStart: BotTurnMemorySnapshot | null
   /** The journal read through at the last turn end; null before the first. */
   scannedThrough: number | null
-  /** Orca's Tools and Rules: the host's now, and what the agent holds. */
-  orcaRules: BotTurnRules
+  /** Mio's Tools and Rules: the host's now, and what the agent holds. */
+  mioRules: BotTurnRules
 }
 
 /** What a launch gave its agent: the files when `delivered`, and nothing yet of memory/ or turns. */
@@ -43,7 +43,7 @@ export function launchedBotTurnGiven(launch: {
   delivered: boolean
   memoryRecord: number
   skillProjects: string | null
-  orcaRules: BotLaunchedRules
+  mioRules: BotLaunchedRules
 }): BotTurnGiven {
   const { files, delivered } = launch
   return {
@@ -62,6 +62,6 @@ export function launchedBotTurnGiven(launch: {
     skillsNow: null,
     skills: fingerprint(null),
     skillProjects: launch.skillProjects,
-    orcaRules: botLaunchedTurnRules(launch.orcaRules)
+    mioRules: botLaunchedTurnRules(launch.mioRules)
   }
 }

@@ -1,4 +1,4 @@
-// Gmail reads for `orca gmail search|read`: threads found with Gmail's own search syntax, and a
+// Gmail reads for `mio gmail search|read`: threads found with Gmail's own search syntax, and a
 // thread or message as text, paged by character offset across its bodies. Mail is someone else's
 // words; the CLI shows it fenced as content.
 import { z } from 'zod'
@@ -196,7 +196,7 @@ export async function downloadGmailAttachment(
   const match = /^gmail:att:([A-Za-z0-9]+):([0-9.]+)$/.exec(ref.trim())
   if (!match?.[1] || !match[2]) {
     throw new GoogleToolError(
-      'Name an attachment as `orca gmail read` lists it: gmail:att:<message>:<part>.'
+      'Name an attachment as `mio gmail read` lists it: gmail:att:<message>:<part>.'
     )
   }
   const [, messageId, partId] = match
@@ -212,7 +212,7 @@ export async function downloadGmailAttachment(
   }
   if ((part.size ?? 0) > TOOL_DOWNLOAD_MAX_BYTES) {
     throw new GoogleToolError(
-      `${part.name} is larger than ${formatMegabytes(TOOL_DOWNLOAD_MAX_BYTES)}, more than Orca hands an agent at once; open it in Gmail.`
+      `${part.name} is larger than ${formatMegabytes(TOOL_DOWNLOAD_MAX_BYTES)}, more than Mio hands an agent at once; open it in Gmail.`
     )
   }
   const data = body.attachmentId

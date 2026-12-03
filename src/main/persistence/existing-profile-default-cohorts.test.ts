@@ -12,17 +12,17 @@ import {
   writeDataFile,
   writePersistedStateJson
 } from './persistence-test-harness'
-import { profileStateDatabaseFile } from '../../shared/orca-profiles/profile-state-storage-paths'
+import { profileStateDatabaseFile } from '../../shared/mio-profiles/profile-state-storage-paths'
 import {
   updateAgentHookSettingsFromProfileState,
   updateAgentHookSettingsInProfileState
 } from './profile-state/offline-access/profile-state-offline-settings'
-import { initializeNewOrcaProfileState } from '../orca-profiles/storage/new-profile-state'
-import { getOrcaProfileDataFile } from '../orca-profiles/profile-storage-paths'
+import { initializeNewMioProfileState } from '../mio-profiles/storage/new-profile-state'
+import { getMioProfileDataFile } from '../mio-profiles/profile-storage-paths'
 
 describe('existing-profile default cohorts', () => {
   beforeEach(() => {
-    testState.dir = mkdtempSync(join(tmpdir(), 'orca-default-cohorts-'))
+    testState.dir = mkdtempSync(join(tmpdir(), 'mio-default-cohorts-'))
   })
 
   afterEach(async () => {
@@ -117,9 +117,9 @@ describe('existing-profile default cohorts', () => {
   })
 
   it('starts New messages off for profiles created before their first load', async () => {
-    initializeNewOrcaProfileState('created', undefined, testState.dir)
+    initializeNewMioProfileState('created', undefined, testState.dir)
     expect(
-      readPersistedState(getOrcaProfileDataFile('created', testState.dir), 'created').settings
+      readPersistedState(getMioProfileDataFile('created', testState.dir), 'created').settings
         .nativeChatMarkNewMessages
     ).toBe(false)
 

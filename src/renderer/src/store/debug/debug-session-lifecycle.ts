@@ -1,18 +1,18 @@
-import { invokeNative, isTauriNativeHost } from '@/web/tauri-native-host'
+import { invokeDebug, hasDebugTransport } from './debug-runtime-connection'
+import { isSessionFile, sessionFileKey } from './debug-file-owner'
 import type { DebugEventBridgeHandlers } from './debug-event-bridge'
+import type { DebugDataBreakpointActions } from './debug-data-breakpoints'
 import type { DebugManagementState } from './debug-session-management'
-import { navigateToSourceLocation, normalizeDebugPathKey } from './debug-session-paths'
+import { normalizeDebugPathKey } from './debug-session-paths'
 import {
   createConsoleEntry,
   type DebugBreakpoint,
   type DebugBreakpointState,
   type DebugCapabilities,
   type DebugConsoleEntry,
-  type DebugDiscoveredLaunchConfig,
   type DebugEvalContext,
-  type DebugLaunchConfig,
+  type StartDebugSession,
   type DebugScope,
-  type DebugSessionExceptionFilters,
   type DebugSessionInfo,
   type DebugSessionStatus,
   type DebugSmartStepState,
@@ -23,6 +23,8 @@ import {
 } from './debug-session-types'
 
 type DebugCoreSessionState = {
+  selectedLaunchPresets: Record<string, string>
+  selectLaunchPreset: (workspace: string, id: string) => void
   breakpointsByFile: Record<string, DebugBreakpoint[]>
   breakpointPathsByKey: Record<string, string>
   breakpointStatesByFile: Record<string, DebugBreakpointState[]>
@@ -38,10 +40,9 @@ type DebugCoreSessionState = {
   scopes: DebugScope[]
   variablesByRef: Record<number, DebugVariable[]>
   capabilities: DebugCapabilities | null
-  exceptionFilters: DebugSessionExceptionFilters[]
+  pendingExceptionFilterChoices: Record<string, boolean> | null
   exceptionFilterChoices: Record<string, boolean>
   watches: DebugWatchEntry[]
-  discoveredConfigs: DebugDiscoveredLaunchConfig[]
   supportsProgramInput: boolean
   stoppedLocation: { fileKey: string; filePath: string; line: number } | null
   smartStep: DebugSmartStepState | null
@@ -50,15 +51,16 @@ type DebugCoreSessionState = {
   panelOpen: boolean
   setPanelOpen: (open: boolean) => void
   setBreakpointsMuted: (muted: boolean) => Promise<void>
-  toggleBreakpoint: (filePath: string, line1Based: number) => Promise<void>
+  toggleBreakpoint: (filePath: string, line1Based: number, key?: string) => Promise<void>
   updateBreakpoint: (
     filePath: string,
     line1Based: number,
-    patch: Partial<Omit<DebugBreakpoint, 'line'>>
+    patch: Partial<Omit<DebugBreakpoint, 'line'>>,
+    key?: string
   ) => Promise<void>
-  removeBreakpoint: (filePath: string, line1Based: number) => Promise<void>
-  remapFileBreakpoints: (filePath: string, next: DebugBreakpoint[]) => void
-  startSession: (config: DebugLaunchConfig) => Promise<void>
+  removeBreakpoint: (filePath: string, line1Based: number, key?: string) => Promise<void>
+  remapFileBreakpoints: (filePath: string, next: DebugBreakpoint[], key?: string) => void
+  startSession: StartDebugSession
   stopSession: () => Promise<void>
   selectSession: (sessionId: number) => Promise<void>
   selectThread: (threadId: number) => Promise<void>
@@ -67,7 +69,12 @@ type DebugCoreSessionState = {
   stepOver: () => Promise<void>
   stepInto: () => Promise<void>
   stepOut: () => Promise<void>
-  runToCursor: (filePath: string, line1Based: number, force?: boolean) => Promise<void>
+  runToCursor: (
+    filePath: string,
+    line1Based: number,
+    force?: boolean,
+    key?: string
+  ) => Promise<void>
   startSmartStepInto: (
     lineContext?: { fileKey: string; line: number; text: string } | null
   ) => Promise<void>
@@ -85,37 +92,60 @@ type DebugCoreSessionState = {
   evaluateIn: (expression: string, context?: DebugEvalContext) => Promise<DebugVariable>
   evaluateExpression: (expression: string) => Promise<void>
   sendProgramInput: (text: string) => Promise<void>
-  toggleExceptionFilter: (filterId: string) => Promise<void>
+  setExceptionFilter: (filterId: string, enabled: boolean) => Promise<void>
   addWatch: (expression: string) => Promise<void>
   removeWatch: (id: string) => void
   refreshWatches: () => Promise<void>
-  refreshDiscoveredConfigs: (
-    workspaceRoot?: string | null,
-    activeFile?: string | null
-  ) => Promise<void>
   clearConsole: () => void
 }
 
-export type DebugSessionState = DebugCoreSessionState & DebugManagementState
+export type DebugSessionState = DebugCoreSessionState &
+  DebugManagementState &
+  DebugDataBreakpointActions
+
+export function selectActiveDebugSession(state: DebugSessionState) {
+  return state.activeSessionId === null ? undefined : state.sessionsById[state.activeSessionId]
+}
 
 export type DebugSet = (
   partial: Partial<DebugSessionState> | ((s: DebugSessionState) => Partial<DebugSessionState>)
 ) => void
 export type DebugGet = () => DebugSessionState
 
+export function clearDebugFrameValues(watches: DebugWatchEntry[]) {
+  return {
+    scopes: [],
+    variablesByRef: {},
+    watches: watches.map(({ id, expression }) => ({ id, expression }))
+  }
+}
+
+export function captureDebugFrame(get: DebugGet): () => boolean {
+  const { activeSessionId, activeFrameId, frames, status } = get()
+  return () => {
+    const state = get()
+    return (
+      state.activeSessionId === activeSessionId &&
+      state.activeFrameId === activeFrameId &&
+      state.frames === frames &&
+      state.status === status
+    )
+  }
+}
+
 export async function pushFileBreakpoints(
   filePath: string,
   next: DebugBreakpoint[],
   set: DebugSet,
-  muted = false
+  muted = false,
+  key = normalizeDebugPathKey(filePath)
 ): Promise<void> {
-  if (!isTauriNativeHost()) {
+  if (!hasDebugTransport() || !isSessionFile(filePath, key)) {
     return
   }
-  const key = normalizeDebugPathKey(filePath)
   const payload = muted ? next.map((bp) => ({ ...bp, enabled: false })) : next
   try {
-    const states = await invokeNative<DebugBreakpointState[]>('poc_debug_set_breakpoints', {
+    const states = await invokeDebug<DebugBreakpointState[]>('set_breakpoints', {
       path: filePath,
       breakpoints: payload
     })
@@ -165,19 +195,37 @@ export function createDebugSessionEventHandlers(
       set((s) => ({
         breakpointStatesByFile: {
           ...s.breakpointStatesByFile,
-          [normalizeDebugPathKey(path)]: states
+          [sessionFileKey(path)]: states
         }
       })),
+    onExceptionFilters: (sid, exceptionFilters) =>
+      set((s) => {
+        const session = s.sessionsById[sid]
+        return session
+          ? { sessionsById: { ...s.sessionsById, [sid]: { ...session, exceptionFilters } } }
+          : {}
+      }),
     onContinued: (sid) =>
       set((s) => {
         const existing = s.sessionsById[sid]
         const sessionsById = existing
-          ? { ...s.sessionsById, [sid]: { ...existing, status: 'running' as const } }
+          ? {
+              ...s.sessionsById,
+              [sid]: { ...existing, status: 'running' as const, stop: undefined }
+            }
           : s.sessionsById
         if (sid !== s.activeSessionId) {
           return { sessionsById }
         }
-        return { sessionsById, status: 'running', stoppedLocation: null, smartStep: null }
+        return {
+          sessionsById,
+          status: 'running',
+          frames: [],
+          activeFrameId: null,
+          stoppedLocation: null,
+          smartStep: null,
+          ...clearDebugFrameValues(s.watches)
+        }
       }),
     onThreadChanged: (sid, threads) => {
       if (sid === get().activeSessionId) {
@@ -216,21 +264,21 @@ export function createDebugSessionEventHandlers(
           activeThreadId: null,
           activeFrameId: null,
           frames: [],
-          scopes: [],
+          ...clearDebugFrameValues(s.watches),
           capabilities: null,
-          exceptionFilters: [],
+          pendingExceptionFilterChoices: null,
           supportsProgramInput: false,
           stoppedLocation: null,
           smartStep: null,
           consoleLines: nextLines
         }
       }),
-    onStopped: async ({ sessionId, threadId, threads, frames, capabilities, exceptionFilters }) => {
+    onStopped: async ({ sessionId, stop, threads, frames, capabilities }) => {
       const top = frames[0]
       set((s) => {
         const existing = s.sessionsById[sessionId]
         const sessionsById = existing
-          ? { ...s.sessionsById, [sessionId]: { ...existing, status: 'stopped' as const } }
+          ? { ...s.sessionsById, [sessionId]: { ...existing, status: 'stopped' as const, stop } }
           : s.sessionsById
         return {
           sessionsById,
@@ -238,23 +286,18 @@ export function createDebugSessionEventHandlers(
           sessionId,
           status: 'stopped',
           threads,
-          activeThreadId: threadId,
+          activeThreadId: stop.threadId,
           activeFrameId: top?.id ?? null,
           frames,
+          ...clearDebugFrameValues(s.watches),
           capabilities: capabilities ?? s.capabilities,
-          exceptionFilters,
           supportsProgramInput: Boolean(sessionsById[sessionId]?.supportsProgramInput),
           smartStep: null,
-          stoppedLocation: top?.path
-            ? { fileKey: normalizeDebugPathKey(top.path), filePath: top.path, line: top.line }
-            : null
+          stoppedLocation: null
         }
       })
       if (top) {
-        if (top.path) {
-          navigateToSourceLocation(top.path, top.line, top.column)
-        }
-        await get().selectFrame(top.id, false)
+        await get().selectFrame(top.id)
       }
     },
     onError: (lastError) => set({ lastError })

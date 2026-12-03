@@ -120,6 +120,8 @@ pub struct DebugCapabilities {
     pub step_in_targets: bool,
     pub function_breakpoints: bool,
     pub data_breakpoints: bool,
+    #[serde(default)]
+    pub session_data_breakpoints: bool,
     /// `setVariable` or `setExpression`.
     pub set_value: bool,
     pub conditional_breakpoints: bool,
@@ -562,6 +564,7 @@ pub(crate) fn capabilities_from(caps: &Value) -> DebugCapabilities {
         step_in_targets: has("supportsStepInTargetsRequest"),
         function_breakpoints: has("supportsFunctionBreakpoints"),
         data_breakpoints: has("supportsDataBreakpoints"),
+        session_data_breakpoints: has("supportsDataBreakpoints"),
         set_value: has("supportsSetVariable") || has("supportsSetExpression"),
         conditional_breakpoints: has("supportsConditionalBreakpoints"),
         hit_conditional_breakpoints: has("supportsHitConditionalBreakpoints"),
@@ -1090,12 +1093,16 @@ impl DebugManager {
         {
             tracing::debug!("setFunctionBreakpoints failed: {e}");
         }
-        let data = self.data_breakpoints.lock().clone();
-        if !data.is_empty()
-            && s.supports("supportsDataBreakpoints")
-            && let Err(e) = s.send_data_breakpoints(&data).await
         {
-            tracing::debug!("setDataBreakpoints failed: {e}");
+            let scoped = s.data_override.lock().await;
+            let data = self.data_breakpoints.lock().clone();
+            if scoped.is_none()
+                && !data.is_empty()
+                && s.supports("supportsDataBreakpoints")
+                && let Err(e) = s.send_data_breakpoints(&data).await
+            {
+                tracing::debug!("setDataBreakpoints failed: {e}");
+            }
         }
         let has_filters = s.caps.lock().get("exceptionBreakpointFilters").and_then(Value::as_array).is_some();
         if has_filters {
@@ -1581,9 +1588,12 @@ impl DebugManager {
             session.send_function_breakpoints(&[]).await?;
             session.pending_restore.lock().functions = true;
         }
-        if !self.data_breakpoints.lock().is_empty() && session.supports("supportsDataBreakpoints") {
-            session.send_data_breakpoints(&[]).await?;
-            session.pending_restore.lock().data = true;
+        if session.supports("supportsDataBreakpoints") {
+            let scoped = session.data_override.lock().await;
+            if scoped.as_ref().map_or_else(|| !self.data_breakpoints.lock().is_empty(), |list| !list.is_empty()) {
+                session.send_data_breakpoints(&[]).await?;
+                session.pending_restore.lock().data = true;
+            }
         }
         Ok(())
     }
@@ -1606,8 +1616,9 @@ impl DebugManager {
             }
         }
         if pending.data {
+            let scoped = session.data_override.lock().await;
             let data = self.data_breakpoints.lock().clone();
-            if let Err(e) = session.send_data_breakpoints(&data).await {
+            if let Err(e) = session.send_data_breakpoints(scoped.as_deref().unwrap_or(&data)).await {
                 tracing::debug!("restoring data breakpoints failed: {e}");
             }
         }
@@ -1708,6 +1719,10 @@ impl DebugManager {
             if !s.configured.load(Ordering::Acquire) || s.conn.is_closed() || !s.supports("supportsDataBreakpoints") {
                 continue;
             }
+            let scoped = s.data_override.lock().await;
+            if scoped.is_some() {
+                continue;
+            }
             match s.send_data_breakpoints(&list).await {
                 Ok(states) => {
                     result.get_or_insert(states);
@@ -1716,6 +1731,26 @@ impl DebugManager {
             }
         }
         Ok(result.unwrap_or_else(|| unverified(list.iter().map(|b| b.enabled))))
+    }
+
+    /// Override the owner's field watchpoints for this session. Adapter data ids can name process-local addresses.
+    pub async fn set_session_data_breakpoints(
+        &self,
+        id: DebugSessionId,
+        list: Vec<DataBreakpoint>,
+    ) -> IdeResult<Vec<BreakpointState>> {
+        let session = self.session(id)?;
+        if !session.supports("supportsDataBreakpoints") {
+            return Err(IdeError::unavailable("the debug adapter does not support data breakpoints"));
+        }
+        let mut scoped = session.data_override.lock().await;
+        let states = if session.pending_restore.lock().data {
+            unverified(list.iter().map(|bp| bp.enabled))
+        } else {
+            session.send_data_breakpoints(&list).await?
+        };
+        *scoped = Some(list);
+        Ok(states)
     }
 
     /// Whether (and how) `name` in the variables container `container` can be watched.

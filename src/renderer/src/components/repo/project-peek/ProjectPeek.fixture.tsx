@@ -14,9 +14,9 @@ const avatar = {
 } as const
 
 const githubRepo: Repo = {
-  id: 'orca',
-  path: '/Users/nwparker/orca/workspaces/orca/sidebar-squashed',
-  displayName: 'orca',
+  id: 'mio',
+  path: '/Users/nwparker/mio/workspaces/mio/sidebar-squashed',
+  displayName: 'mio',
   badgeColor: '#8b5cf6',
   repoIcon: avatar,
   addedAt: 1,
@@ -73,7 +73,7 @@ const folderRepo: Repo = {
 
 const longRepo: Repo = {
   id: 'long',
-  path: '/Users/nwparker/orca/workspaces/orca-internal/customer-onboarding-flow-redesign-with-billing-migration',
+  path: '/Users/nwparker/mio/workspaces/mio-internal/customer-onboarding-flow-redesign-with-billing-migration',
   displayName: 'customer-onboarding-flow-redesign-with-billing-migration',
   badgeColor: '#0ea5e9',
   repoIcon: { type: 'lucide', name: 'Rocket' },
@@ -87,9 +87,9 @@ const longRepo: Repo = {
 }
 
 const lettersRepo: Repo = {
-  id: 'orca-internal',
-  path: '/Users/nwparker/code/orca-internal',
-  displayName: 'orca-internal',
+  id: 'mio-internal',
+  path: '/Users/nwparker/code/mio-internal',
+  displayName: 'mio-internal',
   badgeColor: '#737373',
   repoIcon: { type: 'letters', text: 'OI' },
   addedAt: 6
@@ -97,7 +97,7 @@ const lettersRepo: Repo = {
 
 const uploadRepo: Repo = {
   ...githubRepo,
-  id: 'orca-upload',
+  id: 'mio-upload',
   repoIcon: {
     type: 'image',
     src: 'https://github.com/github.png?size=64',
@@ -107,7 +107,7 @@ const uploadRepo: Repo = {
 }
 
 /** No icon chosen, but a picked color, so Reset is available. */
-const noneRepo: Repo = { ...githubRepo, id: 'orca-none', repoIcon: null }
+const noneRepo: Repo = { ...githubRepo, id: 'mio-none', repoIcon: null }
 
 const REPOS = [
   githubRepo,
@@ -254,7 +254,7 @@ export const lettersEdit = defineFixture({
 
 const faviconRepo: Repo = {
   ...githubRepo,
-  id: 'orca-site',
+  id: 'mio-site',
   repoIcon: {
     type: 'image',
     src: 'https://www.google.com/s2/favicons?domain=linear.app&sz=64',
@@ -411,7 +411,7 @@ export const slowHostUpload = defineFixture({
     // Slow enough to press Reset or Undo before it resolves.
     window.api.gh.repoSlug = async () => {
       await new Promise((resolve) => setTimeout(resolve, 1000))
-      return { owner: 'stablyai', repo: 'orca' }
+      return { owner: 'stablyai', repo: 'mio' }
     }
     window.api.gh.repoUpstream = async () => null
   },

@@ -1,6 +1,6 @@
-import { OrcaRuntimeWithApplyLayout } from './terminal-layout-application'
+import { MioRuntimeWithApplyLayout } from './terminal-layout-application'
 
-export abstract class OrcaRuntimeWithHandleMobileSubscribe extends OrcaRuntimeWithApplyLayout {
+export abstract class MioRuntimeWithHandleMobileSubscribe extends MioRuntimeWithApplyLayout {
   protected abstract handleMobileSubscribeInternal(
     ptyId: string,
     clientId: string,

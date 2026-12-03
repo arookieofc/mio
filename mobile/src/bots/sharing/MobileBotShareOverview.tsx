@@ -33,7 +33,7 @@ import { themedStyleSheet, useThemedStyles } from '../../theme/themed-styles'
 import { useMobileColors } from '../../theme/use-mobile-color-scheme'
 import { MobileBotTextButton } from '../MobileBotTextButton'
 import { botShareCheckSummary, botShareLines } from './bot-share-copy'
-import type { useHostOrcaSignIn } from './use-host-orca-sign-in'
+import type { useHostMioSignIn } from './use-host-mio-sign-in'
 import type { PhoneShareLinkState } from './use-phone-bot-share-link'
 import { uniqueEvents, type ShareContext, type ShareList } from './mobile-share-pages'
 
@@ -264,7 +264,7 @@ export function ShareFoot(props: {
   upToDate: boolean | null
   ready: boolean
   building: boolean
-  signIn: ReturnType<typeof useHostOrcaSignIn>
+  signIn: ReturnType<typeof useHostMioSignIn>
   hostName: string
   onPublish: () => void
   onReload: () => void
@@ -291,7 +291,7 @@ export function ShareFoot(props: {
             <ListRow
               leading={<LoadingSpinner size={18} color={colors.textSecondary} />}
               title={t('bots.share.waitingSignIn', 'Waiting for sign-in in your browser')}
-              subtitle={t('bots.share.signInFor', 'Signs {{host}} in to Orca.', {
+              subtitle={t('bots.share.signInFor', 'Signs {{host}} in to Mio.', {
                 host: props.hostName
               })}
               accessory={
@@ -305,8 +305,8 @@ export function ShareFoot(props: {
         ) : (
           <Text style={[styles.hint, signIn.view.phase === 'failed' && styles.secret]}>
             {signIn.view.phase === 'failed'
-              ? signIn.view.error || t('bots.share.signIn', 'Sign in to Orca to share.')
-              : t('bots.share.signIn', 'Sign in to Orca to share.')}
+              ? signIn.view.error || t('bots.share.signIn', 'Sign in to Mio to share.')
+              : t('bots.share.signIn', 'Sign in to Mio to share.')}
           </Text>
         )}
         {waiting ? null : (

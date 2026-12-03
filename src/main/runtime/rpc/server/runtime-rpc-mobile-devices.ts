@@ -2,7 +2,7 @@ import type {
   RelayDeviceBinding,
   RelayRevokeOutboxItem
 } from '../../mobile-cloud-relay/pairing/relay-revoke-outbox'
-import type { DeviceEntry, DeviceOrcaAccount, PairedDeviceTypist } from './pairing/device-entry'
+import type { DeviceEntry, DeviceMioAccount, PairedDeviceTypist } from './pairing/device-entry'
 import type { DeviceSelfRpcContext } from '../core'
 import { pairedDeviceTypistOf } from './pairing/paired-device-typist'
 import type {
@@ -86,7 +86,7 @@ export class RuntimeRpcMobileDevices extends RuntimeRpcRequestAdmission {
       }
       this.runtime.forgetClientNavigationState(deviceId)
       if (device.scope === 'runtime') {
-        // Asks this Orca's agents sent that computer under this pairing will not be answered.
+        // Asks this Mio's agents sent that computer under this pairing will not be answered.
         settleRemovedPairedClient(this.runtime, device)
       }
       this.mobileSocketWiring?.terminateDeviceConnections(deviceId)
@@ -97,7 +97,7 @@ export class RuntimeRpcMobileDevices extends RuntimeRpcRequestAdmission {
   /** Who typed a paired device's message; see `pairedDeviceTypistOf`. */
   pairedDeviceTypist(
     deviceId: string,
-    connectionClaim?: DeviceOrcaAccount | null
+    connectionClaim?: DeviceMioAccount | null
   ): PairedDeviceTypist | null {
     const registry = this.deviceRegistry
     return registry
@@ -114,10 +114,10 @@ export class RuntimeRpcMobileDevices extends RuntimeRpcRequestAdmission {
   protected desktopAccountSelf(
     device: Pick<DeviceEntry, 'deviceId' | 'scope'>,
     connectionId: string
-  ): Pick<DeviceSelfRpcContext, 'declareOrcaAccount' | 'orcaAccount' | 'clientInstanceId'> {
+  ): Pick<DeviceSelfRpcContext, 'declareMioAccount' | 'mioAccount' | 'clientInstanceId'> {
     return {
-      declareOrcaAccount: (account, clientInstanceId) => {
-        this.deviceRegistry?.setOrcaAccount(device.deviceId, account)
+      declareMioAccount: (account, clientInstanceId) => {
+        this.deviceRegistry?.setMioAccount(device.deviceId, account)
         if (device.scope === 'runtime') {
           this.declaredDesktopClients.declareAccount(connectionId, {
             deviceId: device.deviceId,
@@ -126,7 +126,7 @@ export class RuntimeRpcMobileDevices extends RuntimeRpcRequestAdmission {
           })
         }
       },
-      orcaAccount: () => this.declaredDesktopClients.accountOf(connectionId),
+      mioAccount: () => this.declaredDesktopClients.accountOf(connectionId),
       clientInstanceId: () => this.declaredDesktopClients.instanceOf(connectionId)
     }
   }

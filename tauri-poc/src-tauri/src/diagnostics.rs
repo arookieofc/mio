@@ -1,5 +1,5 @@
 #![allow(dead_code)]
-use base64::{engine::general_purpose::URL_SAFE_NO_PAD, Engine as _};
+use base64::{Engine as _, engine::general_purpose::URL_SAFE_NO_PAD};
 use serde::Serialize;
 use serde_json::{Map, Value};
 use std::collections::HashMap;
@@ -20,7 +20,7 @@ const PREVIEW_TTL_MS: u128 = 15 * 60 * 1000;
 const TOKEN_REQUEST_TIMEOUT_SECONDS: u64 = 10;
 const UPLOAD_TIMEOUT_SECONDS: u64 = 30;
 const MAX_RESPONSE_BYTES: usize = 1024 * 1024;
-const TOKEN_ENDPOINT_ENV: &str = "ORCA_TAURI_DIAGNOSTICS_TOKEN_ENDPOINT";
+const TOKEN_ENDPOINT_ENV: &str = "MIO_TAURI_DIAGNOSTICS_TOKEN_ENDPOINT";
 
 #[derive(Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -74,11 +74,11 @@ fn env_on(name: &str) -> bool {
 }
 
 fn diagnostics_enabled() -> bool {
-    !env_on("ORCA_DIAGNOSTICS_DISABLED") && !in_ci()
+    !env_on("MIO_DIAGNOSTICS_DISABLED") && !in_ci()
 }
 
 pub fn diagnostics_bundle_enabled() -> bool {
-    diagnostics_enabled() && !env_on("DO_NOT_TRACK") && !env_on("ORCA_TELEMETRY_DISABLED")
+    diagnostics_enabled() && !env_on("DO_NOT_TRACK") && !env_on("MIO_TELEMETRY_DISABLED")
 }
 
 fn in_ci() -> bool {
@@ -97,21 +97,7 @@ fn in_ci() -> bool {
 }
 
 fn user_data_dir() -> PathBuf {
-    let home = std::env::var_os("USERPROFILE")
-        .or_else(|| std::env::var_os("HOME"))
-        .map(PathBuf::from)
-        .unwrap_or_else(std::env::temp_dir);
-    match std::env::consts::OS {
-        "windows" => std::env::var_os("APPDATA")
-            .map(PathBuf::from)
-            .unwrap_or(home)
-            .join("ADE"),
-        "macos" => home
-            .join("Library")
-            .join("Application Support")
-            .join("ADE"),
-        _ => home.join(".config").join("ADE"),
-    }
+    crate::runtime_process::user_data_dir()
 }
 
 fn logs_dir() -> PathBuf {
@@ -260,7 +246,7 @@ pub fn collect_diagnostic_bundle(
         "platform": std::env::consts::OS,
         "arch": std::env::consts::ARCH,
         "os_release": std::env::var("OS").unwrap_or_default(),
-        "orca_channel": std::env::var("ORCA_CHANNEL").unwrap_or_else(|_| "dev".to_string()),
+        "mio_channel": std::env::var("MIO_CHANNEL").unwrap_or_else(|_| "dev".to_string()),
         "collected_at": format!("{}", now_ms()),
         "schema_version": 1,
     });
@@ -465,7 +451,7 @@ pub fn poc_diagnostics_collect_bundle(
     let bundle = collect_diagnostic_bundle(&app, lookback_minutes.unwrap_or(30))?;
     let id = bundle.bundle_submission_id.clone();
     let payload = bundle.payload;
-    let preview_dir = std::env::temp_dir().join("orca-diagnostic-bundle-previews");
+    let preview_dir = std::env::temp_dir().join("mio-diagnostic-bundle-previews");
     fs::create_dir_all(&preview_dir).map_err(|error| error.to_string())?;
     let preview_file_path = preview_dir.join(format!("{id}.ndjson"));
     fs::write(&preview_file_path, payload.as_bytes()).map_err(|error| error.to_string())?;
@@ -585,21 +571,27 @@ mod tests {
     #[test]
     fn pins_upload_destination_to_the_token_endpoint() {
         let endpoint = Url::parse("https://diagnostics.example.test/diagnostics/token").unwrap();
-        assert!(validate_upload_url(
-            "https://diagnostics.example.test/diagnostics/upload",
-            &endpoint
-        )
-        .is_ok());
-        assert!(validate_upload_url(
-            "https://attacker.example.test/diagnostics/upload",
-            &endpoint
-        )
-        .is_err());
-        assert!(validate_upload_url(
-            "http://diagnostics.example.test/diagnostics/upload",
-            &endpoint
-        )
-        .is_err());
+        assert!(
+            validate_upload_url(
+                "https://diagnostics.example.test/diagnostics/upload",
+                &endpoint
+            )
+            .is_ok()
+        );
+        assert!(
+            validate_upload_url(
+                "https://attacker.example.test/diagnostics/upload",
+                &endpoint
+            )
+            .is_err()
+        );
+        assert!(
+            validate_upload_url(
+                "http://diagnostics.example.test/diagnostics/upload",
+                &endpoint
+            )
+            .is_err()
+        );
     }
 }
 

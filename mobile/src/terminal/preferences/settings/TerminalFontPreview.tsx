@@ -30,7 +30,7 @@ export function TerminalFontPreview({ textScale, fontStyle, columnsWidth, height
   )
   const apply = () =>
     webViewRef.current?.injectJavaScript(
-      `window.__orcaPreview && window.__orcaPreview(${lookJson});true;`
+      `window.__mioPreview && window.__mioPreview(${lookJson});true;`
     )
   useEffect(apply, [lookJson])
 

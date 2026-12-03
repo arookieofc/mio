@@ -202,6 +202,7 @@ export function NativeChatSubagentTranscripts({
                   expandSignal={props.expandSignal}
                   structuredAttachments={props.structuredAttachments}
                   runtimeContext={props.runtimeContext}
+                  turnDiffTabId={props.turnDiffSource?.tabId}
                 />
               </NativeChatWaitingAgentMailRowsContext>
             </NativeChatInSubagentSheet>

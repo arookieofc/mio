@@ -26,7 +26,7 @@ import {
   reusablePairingOffer,
   withoutExpiredUnboundOffers
 } from './pairing-offer-expiry'
-import { sameOrcaAccount } from './paired-device-typist'
+import { sameMioAccount } from './paired-device-typist'
 import {
   mobilePairingConnectionModeOf,
   findPrincipalDevice,
@@ -34,7 +34,7 @@ import {
   type AuthenticatedPrincipalBinding,
   lookupDeviceKeyRow,
   type DeviceEntry,
-  type DeviceOrcaAccount,
+  type DeviceMioAccount,
   type DeviceKeyLookup,
   type PendingOfferOptions,
   type TokenDeviceEntry
@@ -197,18 +197,18 @@ export class DeviceRegistry extends DeviceRegistrySightings {
     )
   }
 
-  /** A paired desktop's claimed Orca account; null forgets it (signed out). */
-  setOrcaAccount(deviceId: string, account: DeviceOrcaAccount | null): boolean {
+  /** A paired desktop's claimed Mio account; null forgets it (signed out). */
+  setMioAccount(deviceId: string, account: DeviceMioAccount | null): boolean {
     const current = this.getDevice(deviceId)
     if (current?.scope !== 'runtime') {
       return false
     }
-    if (sameOrcaAccount(current.orcaAccount, account)) {
+    if (sameMioAccount(current.mioAccount, account)) {
       return true
     }
     return this.replaceRow(deviceId, (device) => {
-      const { orcaAccount: _dropped, ...rest } = device
-      return account ? { ...rest, orcaAccount: account } : rest
+      const { mioAccount: _dropped, ...rest } = device
+      return account ? { ...rest, mioAccount: account } : rest
     })
   }
 

@@ -39,7 +39,7 @@ export const STRUCTURED_AGENT_SESSION_AGENTS_METHODS = [
           agent: definition.agent,
           capabilities: {
             ...definition.capabilities,
-            // Orca lists the servers of an agent with no `/mcp` of its own.
+            // Mio lists the servers of an agent with no `/mcp` of its own.
             ...(isMcpServersFeatureEnabled() ? { mcpServers: true } : {})
           },
           ...(definition.managedRuntime?.() ? { managedRuntime: true as const } : {})

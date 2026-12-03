@@ -1,15 +1,15 @@
 import { z } from 'zod'
 import { lazyZodSchema } from '../../../../../shared/schema/lazy-zod-schema'
-import type { OrcaRuntimeService } from '../../../orca-runtime'
+import type { MioRuntimeService } from '../../../mio-runtime'
 import { projectWorkerListFleet } from './worker/fleet/worker-list-projection'
 import type { OrchestrationDb } from '../../../orchestration/db/orchestration-db'
 
 // Only an empty check sees the whole mailbox, so only it says to stop.
-const AWAIT_WAKE = "Orca wakes you when workers report; end your turn when you're done."
+const AWAIT_WAKE = "Mio wakes you when workers report; end your turn when you're done."
 const FINISH_MAILBOX = 'Finish the rest of your mail.'
 const MORE_MAIL = 'More mail is waiting: run check again.'
 const AWAIT_WORKER_REPORTS =
-  'Orca wakes you when a worker reports. Once every worker you need is started, end your turn. Do not poll.'
+  'Mio wakes you when a worker reports. Once every worker you need is started, end your turn. Do not poll.'
 export const WORKER_DONE_RECORDED_NEXT = 'Recorded. End your turn.'
 
 const ReadyWorkerStart = lazyZodSchema(() =>
@@ -51,7 +51,7 @@ export function withWorkerStartNext(
 }
 
 export async function withRunCheckNext(
-  runtime: OrcaRuntimeService,
+  runtime: MioRuntimeService,
   result: unknown
 ): Promise<unknown> {
   // A batch is capped, so a take that leaves unread mail behind is the one case that needs another check.
@@ -75,7 +75,7 @@ export function withAnswerNext<T extends object>(receipt: T): T & { next: string
 }
 
 /** A worker still runs and worker-list owes no action: each running worker's stop or exit sends mail. */
-async function awaitsWorkerReports(runtime: OrcaRuntimeService, runId: string): Promise<boolean> {
+async function awaitsWorkerReports(runtime: MioRuntimeService, runId: string): Promise<boolean> {
   const db = runtime.getOrchestrationDb()
   const workers: Awaited<ReturnType<typeof projectWorkerListFleet>>['workers'] = []
   // Settled history projects to no action, so a long Run's past workers are never projected here.

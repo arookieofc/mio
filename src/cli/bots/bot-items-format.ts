@@ -1,4 +1,4 @@
-// `orca bot item`: one short line per write, one row per item, and an item with its activity.
+// `mio bot item`: one short line per write, one row per item, and an item with its activity.
 import { formatLocalTime } from '../output/local-time'
 import {
   botItemCommentImages,
@@ -173,7 +173,7 @@ function shownLinkLines(links: readonly BotItemLinkView[]): string[] {
 }
 
 function eventLine(event: BotItemEvent): string {
-  const who = event.actor.kind === 'bot' ? '' : event.actor.kind === 'owner' ? 'Owner: ' : 'Orca: '
+  const who = event.actor.kind === 'bot' ? '' : event.actor.kind === 'owner' ? 'Owner: ' : 'Mio: '
   const data = event.data
   const words = (() => {
     switch (event.kind) {

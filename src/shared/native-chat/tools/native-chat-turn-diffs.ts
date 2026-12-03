@@ -125,6 +125,26 @@ export function nativeChatTurnDiffs(
 
 export const NATIVE_CHAT_TURN_DIFF_FILE_LIMIT = 20
 
+export type NativeChatTurnDiffSummary = {
+  fileCount: number
+  added: number
+  removed: number
+  truncated: boolean
+}
+
+function sameSections(
+  left: readonly string[] | undefined,
+  right: readonly string[] | undefined
+): boolean {
+  return (
+    left === right ||
+    (!!left &&
+      !!right &&
+      left.length === right.length &&
+      left.every((section, index) => section === right[index]))
+  )
+}
+
 /** Compare recorded inputs so unrelated streaming turns do not repaint existing outcome cards. */
 export function sameNativeChatTurnDiff(
   left: NativeChatTurnDiff | undefined,
@@ -153,10 +173,131 @@ export function sameNativeChatTurnDiff(
               edit.result === candidate.result &&
               edit.fileIndex === candidate.fileIndex &&
               edit.target.messageId === candidate.target.messageId &&
-              edit.target.editKey === candidate.target.editKey
+              edit.target.editKey === candidate.target.editKey &&
+              sameSections(edit.target.subagentSections, candidate.target.subagentSections)
             )
           })
         )
       }))
   )
+}
+
+type CachedTurnDiffEntry = {
+  messages: readonly NativeChatMessage[]
+  partial: boolean
+  sections: readonly (readonly string[] | undefined)[]
+  diff: NativeChatTurnDiff | undefined
+}
+
+export type NativeChatTurnDiffIncrementalCache = {
+  entries: Map<string, CachedTurnDiffEntry>
+  diffs: ReadonlyMap<string, NativeChatTurnDiff>
+}
+
+function sameTurnInputs(
+  cached: CachedTurnDiffEntry,
+  messages: readonly NativeChatMessage[],
+  partial: boolean,
+  sections: readonly (readonly string[] | undefined)[]
+): boolean {
+  if (cached.partial !== partial || cached.messages.length !== messages.length) {
+    return false
+  }
+  for (let index = 0; index < messages.length; index += 1) {
+    if (
+      cached.messages[index] !== messages[index] ||
+      !sameSections(cached.sections[index], sections[index])
+    ) {
+      return false
+    }
+  }
+  return true
+}
+
+function sameDiffMap(
+  left: ReadonlyMap<string, NativeChatTurnDiff>,
+  right: ReadonlyMap<string, NativeChatTurnDiff>
+): boolean {
+  if (left === right) {
+    return true
+  }
+  if (left.size !== right.size) {
+    return false
+  }
+  const leftIter = left.entries()
+  const rightIter = right.entries()
+  for (const [leftKey, leftDiff] of leftIter) {
+    const rightNext = rightIter.next()
+    if (rightNext.done || rightNext.value[0] !== leftKey || rightNext.value[1] !== leftDiff) {
+      return false
+    }
+  }
+  return true
+}
+
+/** Reuse unchanged turns and keep identical references when edits are unchanged across live steps. */
+export function computeIncrementalNativeChatTurnDiffs(
+  previous: NativeChatTurnDiffIncrementalCache | null,
+  messages: readonly NativeChatMessage[],
+  turnKeys: readonly (string | undefined)[],
+  subagentSectionsOf?: ReadonlyMap<string, readonly string[]>,
+  partialTurnKey?: string
+): { cache: NativeChatTurnDiffIncrementalCache; diffs: ReadonlyMap<string, NativeChatTurnDiff> } {
+  const bucketed = new Map<
+    string,
+    { messages: NativeChatMessage[]; sections: (readonly string[] | undefined)[] }
+  >()
+  for (let index = 0; index < messages.length; index += 1) {
+    const turnKey = turnKeys[index]
+    if (!turnKey) {
+      continue
+    }
+    const message = messages[index]!
+    let bucket = bucketed.get(turnKey)
+    if (!bucket) {
+      bucket = { messages: [], sections: [] }
+      bucketed.set(turnKey, bucket)
+    }
+    bucket.messages.push(message)
+    bucket.sections.push(subagentSectionsOf?.get(message.id))
+  }
+
+  const nextEntries = new Map<string, CachedTurnDiffEntry>()
+  const nextDiffsMap = new Map<string, NativeChatTurnDiff>()
+
+  for (const [turnKey, bucket] of bucketed) {
+    const partial = turnKey === partialTurnKey
+    const cached = previous?.entries.get(turnKey)
+    let diff: NativeChatTurnDiff | undefined
+    if (cached && sameTurnInputs(cached, bucket.messages, partial, bucket.sections)) {
+      diff = cached.diff
+    } else {
+      const computed = nativeChatTurnDiffs(
+        bucket.messages,
+        bucket.messages.map(() => turnKey),
+        subagentSectionsOf,
+        partialTurnKey
+      ).get(turnKey)
+      diff =
+        cached?.diff && computed && sameNativeChatTurnDiff(cached.diff, computed)
+          ? cached.diff
+          : computed
+    }
+    nextEntries.set(turnKey, {
+      messages: bucket.messages,
+      partial,
+      sections: bucket.sections,
+      diff
+    })
+    if (diff) {
+      nextDiffsMap.set(turnKey, diff)
+    }
+  }
+
+  const diffs =
+    previous && sameDiffMap(previous.diffs, nextDiffsMap) ? previous.diffs : nextDiffsMap
+  return {
+    cache: { entries: nextEntries, diffs },
+    diffs
+  }
 }

@@ -1,19 +1,15 @@
 import { useCallback } from 'react'
 import { toast } from 'sonner'
 import { basename, dirname, joinPath } from '@/lib/path'
-import { executeOpenEditorPathMove } from '@/lib/editor/file-operations/execute-open-editor-path-move'
-import { commitFileExplorerOp } from './fileExplorerUndoRedo'
+import { extractIpcErrorMessage, moveFileOnDisk } from '@/lib/editor/file-operations/rename-file'
+import { useConfirmationDialog } from '@/components/dismiss/confirmation/confirmation-dialog-context'
+import {
+  isPathInsideOrEqual,
+  normalizeRuntimePathForComparison
+} from '../../../../../../shared/file-access/cross-platform-path'
 import type { FileExplorerOperationOwner } from '../tree/file-explorer-types'
 import { captureFileExplorerOperationGuard } from '../navigation/file-explorer-operation-owner'
 import { translate } from '@/i18n/i18n'
-
-function extractIpcErrorMessage(err: unknown, fallback: string): string {
-  if (!(err instanceof Error)) {
-    return fallback
-  }
-  const match = err.message.match(/Error invoking remote method '[^']*': (?:Error: )?(.+)/)
-  return match ? match[1] : err.message
-}
 
 type UseFileExplorerMoveDropParams = {
   worktreePath: string | null
@@ -30,6 +26,7 @@ export function useFileExplorerMoveDrop({
   getOperationOwnerForPath,
   setDropTargetDir
 }: UseFileExplorerMoveDropParams): (sourcePath: string, destDir: string) => void {
+  const confirmRefactor = useConfirmationDialog()
   return useCallback(
     (sourcePath: string, destDir: string) => {
       if (!worktreePath || !activeWorktreeId) {
@@ -40,64 +37,28 @@ export function useFileExplorerMoveDrop({
 
       setDropTargetDir(null)
 
-      if (sourceDir === destDir) {
-        return
-      }
       if (
-        destDir === sourcePath ||
-        destDir.startsWith(`${sourcePath}/`) ||
-        destDir.startsWith(`${sourcePath}\\`)
+        normalizeRuntimePathForComparison(sourceDir) ===
+          normalizeRuntimePathForComparison(destDir) ||
+        isPathInsideOrEqual(sourcePath, destDir)
       ) {
         return
       }
 
-      const newPath = joinPath(destDir, fileName)
-      const operationOwner = getOperationOwnerForPath(sourcePath)
-
       const run = async (): Promise<void> => {
         try {
-          const operationGuard = captureFileExplorerOperationGuard(activeWorktreeId, operationOwner)
-          const operationRoute = operationGuard.route
-          const fileContext = {
-            target: operationRoute.target,
+          const guard = captureFileExplorerOperationGuard(
+            activeWorktreeId,
+            getOperationOwnerForPath(sourcePath)
+          )
+          await moveFileOnDisk({
+            from: sourcePath,
+            to: joinPath(destDir, fileName),
             worktreeId: activeWorktreeId,
             worktreePath,
-            connectionId: operationRoute.connectionId,
-            expectedExecutionHostId: operationRoute.expectedExecutionHostId,
-            expectedSshTargetId: operationRoute.expectedSshTargetId,
-            expectedSshConnectionGeneration: operationRoute.expectedSshConnectionGeneration
-          }
-          operationGuard.assertCurrent()
-          await executeOpenEditorPathMove({
-            context: fileContext,
-            fromPath: sourcePath,
-            toPath: newPath,
-            worktreeId: activeWorktreeId,
-            worktreePath
-          })
-          commitFileExplorerOp({
-            undo: async () => {
-              operationGuard.assertCurrent()
-              await executeOpenEditorPathMove({
-                context: fileContext,
-                fromPath: newPath,
-                toPath: sourcePath,
-                worktreeId: activeWorktreeId,
-                worktreePath
-              })
-              await Promise.all([refreshDir(destDir), refreshDir(sourceDir)])
-            },
-            redo: async () => {
-              operationGuard.assertCurrent()
-              await executeOpenEditorPathMove({
-                context: fileContext,
-                fromPath: sourcePath,
-                toPath: newPath,
-                worktreeId: activeWorktreeId,
-                worktreePath
-              })
-              await Promise.all([refreshDir(sourceDir), refreshDir(destDir)])
-            }
+            guard,
+            confirmRefactor,
+            refreshDir
           })
         } catch (err) {
           toast.error(
@@ -108,12 +69,17 @@ export function useFileExplorerMoveDrop({
               })
             )
           )
-          return
         }
-        await Promise.all([refreshDir(sourceDir), refreshDir(destDir)])
       }
       void run()
     },
-    [worktreePath, activeWorktreeId, refreshDir, getOperationOwnerForPath, setDropTargetDir]
+    [
+      worktreePath,
+      activeWorktreeId,
+      refreshDir,
+      getOperationOwnerForPath,
+      setDropTargetDir,
+      confirmRefactor
+    ]
   )
 }

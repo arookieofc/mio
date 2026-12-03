@@ -31,43 +31,43 @@ export function renderMobileTasksProjectMissingRepoDrawer(model: ConnectionPrese
     t,
     copiedLinkKey,
     copyTextToClipboard,
-    projectRepoNotInOrca,
-    setProjectRepoNotInOrca,
+    projectRepoNotInMio,
+    setProjectRepoNotInMio,
     taskUiReady
   } = model
   return (
     <BottomDrawer
-      visible={taskUiReady && projectRepoNotInOrca != null}
+      visible={taskUiReady && projectRepoNotInMio != null}
       onClose={() => {
-        setProjectRepoNotInOrca(null)
+        setProjectRepoNotInMio(null)
       }}
       // Layer above the project detail rendered later in the shared host.
       zIndex={TASK_SECONDARY_DRAWER_Z_INDEX}
     >
-      {projectRepoNotInOrca ? (
+      {projectRepoNotInMio ? (
         <View>
           <View style={styles.sheetHeader}>
             <Text style={styles.sheetTitle}>
-              {t('tasks.projectDetailDrawer.repositoryNotInOrca', 'Repository not in Orca')}
+              {t('tasks.projectDetailDrawer.repositoryNotInMio', 'Repository not in Mio')}
             </Text>
             <Text style={styles.sheetSubtitle}>
               {t(
                 'tasks.projectDetailDrawer.addRepositoryFromDesktop',
-                '{{repository}} is not added to Orca. Add this repository from the desktop app, then refresh mobile Tasks.',
-                { repository: `${projectRepoNotInOrca.owner}/${projectRepoNotInOrca.repo}` }
+                '{{repository}} is not added to Mio. Add this repository from the desktop app, then refresh mobile Tasks.',
+                { repository: `${projectRepoNotInMio.owner}/${projectRepoNotInMio.repo}` }
               )}
             </Text>
           </View>
 
           <ListGroup separatorInset={LIST_LEADING_INSET}>
-            {projectRepoNotInOrca.url ? (
+            {projectRepoNotInMio.url ? (
               <ListRow
                 key="open"
                 title={t('tasks.projectDetailDrawer.openInGitHub', 'Open in GitHub')}
                 leading={<ExternalLink size={16} color={colors.textPrimary} />}
                 onPress={() => {
-                  if (projectRepoNotInOrca.url) {
-                    void openExternalLink(projectRepoNotInOrca.url)
+                  if (projectRepoNotInMio.url) {
+                    void openExternalLink(projectRepoNotInMio.url)
                   }
                 }}
               />
@@ -76,15 +76,15 @@ export function renderMobileTasksProjectMissingRepoDrawer(model: ConnectionPrese
               key="copy"
               title={
                 copiedLinkKey ===
-                `project-repo:${projectRepoNotInOrca.owner}/${projectRepoNotInOrca.repo}`
+                `project-repo:${projectRepoNotInMio.owner}/${projectRepoNotInMio.repo}`
                   ? t('common.copied', 'Copied')
                   : t('tasks.projectDetailDrawer.copyRepository', 'Copy repository')
               }
               leading={<Copy size={16} color={colors.textPrimary} />}
               onPress={() =>
                 void copyTextToClipboard(
-                  `project-repo:${projectRepoNotInOrca.owner}/${projectRepoNotInOrca.repo}`,
-                  `${projectRepoNotInOrca.owner}/${projectRepoNotInOrca.repo}`
+                  `project-repo:${projectRepoNotInMio.owner}/${projectRepoNotInMio.repo}`,
+                  `${projectRepoNotInMio.owner}/${projectRepoNotInMio.repo}`
                 )
               }
             />
@@ -353,7 +353,7 @@ export function renderMobileTasksProjectDetailDrawer(model: ConnectionPresentati
                     ? undefined
                     : t(
                         'tasks.projectDetailDrawer.mergeRepositoryRequirement',
-                        'Merge requires this repository in Orca.'
+                        'Merge requires this repository in Mio.'
                       )
                 }
                 leading={<GitBranch size={16} color={colors.textPrimary} />}

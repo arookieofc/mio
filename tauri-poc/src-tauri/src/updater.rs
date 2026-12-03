@@ -4,7 +4,8 @@ use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
 use tauri::{AppHandle, Emitter, Manager, State};
 use tauri_plugin_updater::UpdaterExt;
-use url::Url;
+
+const RELEASE_REPOSITORY: &str = "arookieofc/mio";
 
 const GITHUB_RELEASES_PER_PAGE: u32 = 100;
 const GITHUB_API_TIMEOUT_SECS: u64 = 8;
@@ -31,6 +32,8 @@ pub enum NativeUpdaterStatus {
     },
     #[serde(rename = "not-available")]
     NotAvailable {
+        #[serde(rename = "delayedUpdate", skip_serializing_if = "Option::is_none")]
+        delayed_update: Option<DelayedUpdate>,
         #[serde(rename = "userInitiated")]
         user_initiated: bool,
     },
@@ -40,6 +43,15 @@ pub enum NativeUpdaterStatus {
     Downloaded { version: String },
     #[serde(rename = "error")]
     Error { message: String },
+}
+
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct DelayedUpdate {
+    version: String,
+    released_at: i64,
+    available_at: i64,
+    delay_days: u32,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -61,6 +73,7 @@ pub struct NativeChangelogRelease {
 #[serde(rename_all = "camelCase")]
 pub struct UpdaterCheckArgs {
     pub user_initiated: Option<bool>,
+    pub delay_days: Option<u32>,
     pub include_prerelease: Option<bool>,
     pub include_perf_prerelease: Option<bool>,
     pub channel: Option<String>,
@@ -111,6 +124,7 @@ struct GitHubAsset {
 }
 
 pub struct UpdaterState {
+    operation: tokio::sync::Mutex<()>,
     pending_update: Mutex<Option<tauri_plugin_updater::Update>>,
     pending_bytes: Mutex<Option<Vec<u8>>>,
     status: Mutex<NativeUpdaterStatus>,
@@ -121,6 +135,7 @@ pub struct UpdaterState {
 impl Default for UpdaterState {
     fn default() -> Self {
         Self {
+            operation: tokio::sync::Mutex::new(()),
             pending_update: Mutex::new(None),
             pending_bytes: Mutex::new(None),
             status: Mutex::new(NativeUpdaterStatus::Idle),
@@ -218,27 +233,6 @@ impl ReleaseBuildListCache {
         }
         result
     }
-}
-
-fn configured_update_source() -> Result<(Vec<Url>, String), String> {
-    let endpoints = std::env::var("ORCA_TAURI_UPDATER_ENDPOINTS")
-        .map_err(|_| "Tauri updater is not configured for this build.".to_string())?
-        .split(',')
-        .map(str::trim)
-        .filter(|value| !value.is_empty())
-        .map(|value| {
-            Url::parse(value).map_err(|error| format!("Invalid updater endpoint: {error}"))
-        })
-        .collect::<Result<Vec<_>, _>>()?;
-    if endpoints.is_empty() {
-        return Err("Tauri updater has no configured endpoints.".to_string());
-    }
-    let public_key = std::env::var("ORCA_TAURI_UPDATER_PUBLIC_KEY")
-        .map_err(|_| "Tauri updater public key is not configured for this build.".to_string())?;
-    if public_key.trim().is_empty() {
-        return Err("Tauri updater public key is empty.".to_string());
-    }
-    Ok((endpoints, public_key))
 }
 
 fn publish_status(app: &AppHandle, state: &UpdaterState, status: NativeUpdaterStatus) {
@@ -489,7 +483,7 @@ async fn check_github_channel_build(
                 version: build.version.clone(),
                 changelog: Some(NativeChangelog {
                     release: NativeChangelogRelease {
-                        title: format!("Orca {}", build.version),
+                        title: format!("Mio {}", build.version),
                         description: build.name.clone().unwrap_or_default(),
                         release_notes_url: build.release_url.clone(),
                     },
@@ -510,7 +504,10 @@ async fn check_github_channel_build(
                 publish_status(&app, state, status.clone());
                 return Err(message);
             }
-            let status = NativeUpdaterStatus::NotAvailable { user_initiated };
+            let status = NativeUpdaterStatus::NotAvailable {
+                user_initiated,
+                delayed_update: None,
+            };
             publish_status(&app, state, status.clone());
             Ok(status)
         }
@@ -523,8 +520,23 @@ pub async fn poc_updater_check(
     state: State<'_, UpdaterState>,
     args: Option<UpdaterCheckArgs>,
 ) -> Result<NativeUpdaterStatus, String> {
+    let _operation = state.operation.lock().await;
     let args = args.unwrap_or_default();
     let user_initiated = args.user_initiated.unwrap_or(true);
+    if !user_initiated
+        && (state
+            .pending_bytes
+            .lock()
+            .map_err(|e| e.to_string())?
+            .is_some()
+            || state
+                .pending_channel_build
+                .lock()
+                .map_err(|e| e.to_string())?
+                .is_some())
+    {
+        return Ok(NativeUpdaterStatus::Idle);
+    }
     if let Some(kind) = channel_check_kind(&args) {
         return check_github_channel_build(
             app,
@@ -542,32 +554,64 @@ pub async fn poc_updater_check(
         &state,
         NativeUpdaterStatus::Checking { user_initiated },
     );
-    let (endpoints, public_key) = match configured_update_source() {
-        Ok(source) => source,
-        Err(error) => {
-            let status = NativeUpdaterStatus::Error {
-                message: error.clone(),
-            };
-            publish_status(&app, &state, status.clone());
-            return Err(error);
+    *state.pending_update.lock().map_err(|e| e.to_string())? = None;
+    *state.pending_bytes.lock().map_err(|e| e.to_string())? = None;
+    let result = async {
+        app.updater_builder()
+            .timeout(std::time::Duration::from_secs(20))
+            .build()?
+            .check()
+            .await
+    }
+    .await;
+    let result = match result {
+        Err(tauri_plugin_updater::Error::ReleaseNotFound) if no_published_release().await => {
+            Ok(None)
         }
+        other => other,
     };
-    let updater = app
-        .updater_builder()
-        .endpoints(endpoints)
-        .map_err(|error| error.to_string())?
-        .pubkey(public_key)
-        .build()
-        .map_err(|error| error.to_string())?;
-    match updater.check().await {
+    match result {
         Ok(Some(update)) => {
+            let delay_days = args.delay_days.unwrap_or(0).min(90);
+            if delay_days > 0 {
+                let Some(date) = update.date else {
+                    let message =
+                        "The update manifest is missing its publication date.".to_string();
+                    publish_status(
+                        &app,
+                        &state,
+                        NativeUpdaterStatus::Error {
+                            message: message.clone(),
+                        },
+                    );
+                    return Err(message);
+                };
+                let released_at = date.unix_timestamp() * 1000;
+                let available_at = released_at + i64::from(delay_days) * 86_400_000;
+                if available_at > updater_now_ms() as i64 {
+                    let status = NativeUpdaterStatus::NotAvailable {
+                        user_initiated,
+                        delayed_update: Some(DelayedUpdate {
+                            version: update.version,
+                            released_at,
+                            available_at,
+                            delay_days,
+                        }),
+                    };
+                    publish_status(&app, &state, status.clone());
+                    return Ok(status);
+                }
+            }
             let status = NativeUpdaterStatus::Available {
                 version: update.version.clone(),
                 changelog: update.body.clone().map(|description| NativeChangelog {
                     release: NativeChangelogRelease {
-                        title: format!("Orca {}", update.version),
+                        title: format!("Mio {}", update.version),
                         description,
-                        release_notes_url: update.download_url.to_string(),
+                        release_notes_url: format!(
+                            "https://github.com/{RELEASE_REPOSITORY}/releases/tag/v{}",
+                            update.version
+                        ),
                     },
                     releases_behind: None,
                 }),
@@ -582,7 +626,10 @@ pub async fn poc_updater_check(
             Ok(status)
         }
         Ok(None) => {
-            let status = NativeUpdaterStatus::NotAvailable { user_initiated };
+            let status = NativeUpdaterStatus::NotAvailable {
+                user_initiated,
+                delayed_update: None,
+            };
             publish_status(&app, &state, status.clone());
             Ok(status)
         }
@@ -626,32 +673,39 @@ pub async fn poc_updater_list_builds(
     })
 }
 
+async fn no_published_release() -> bool {
+    let Ok(client) = reqwest::Client::builder()
+        .timeout(std::time::Duration::from_secs(GITHUB_API_TIMEOUT_SECS))
+        .user_agent("Mio updater")
+        .build()
+    else {
+        return false;
+    };
+    client
+        .get(format!(
+            "https://api.github.com/repos/{RELEASE_REPOSITORY}/releases/latest"
+        ))
+        .send()
+        .await
+        .is_ok_and(|response| response.status() == reqwest::StatusCode::NOT_FOUND)
+}
+
 async fn list_github_builds(channel: &str) -> Result<Vec<NativeReleaseBuild>, String> {
     let repository = match channel {
-        "stable" | "rc" => "stablyai/orca",
-        "hourly" => "stablyai/orca-hourly",
-        "daily" => "stablyai/orca-daily",
-        "adhoc" => "stablyai/orca-adhoc",
+        "stable" | "rc" | "hourly" | "daily" | "adhoc" => RELEASE_REPOSITORY,
         _ => return Err(format!("Unknown release channel \"{channel}\".")),
     };
     let client = reqwest::Client::builder()
         .timeout(std::time::Duration::from_secs(GITHUB_API_TIMEOUT_SECS))
-        .user_agent("Orca Tauri updater")
+        .user_agent("Mio updater")
         .build()
         .map_err(|error| format!("Could not initialize the release client: {error}"))?;
     let url = format!(
         "https://api.github.com/repos/{repository}/releases?per_page={GITHUB_RELEASES_PER_PAGE}"
     );
-    let mut request = client
+    let response = client
         .get(url)
-        .header("Accept", "application/vnd.github+json");
-    if let Some(token) = std::env::var("GH_TOKEN")
-        .ok()
-        .or_else(|| std::env::var("GITHUB_TOKEN").ok())
-    {
-        request = request.bearer_auth(token);
-    }
-    let response = request
+        .header("Accept", "application/vnd.github+json")
         .send()
         .await
         .map_err(|error| format!("Could not list {channel} builds: {error}"))?;
@@ -757,29 +811,14 @@ fn is_supported_release_version(version: &str) -> bool {
 }
 
 fn has_installable_asset(assets: &[String]) -> bool {
-    if cfg!(target_os = "windows") {
-        assets
-            .iter()
-            .any(|asset| asset.eq_ignore_ascii_case("latest.yml"))
-    } else if cfg!(target_os = "macos") {
-        assets
-            .iter()
-            .any(|asset| asset.to_ascii_lowercase().ends_with(".dmg"))
-    } else if cfg!(target_os = "linux") {
-        assets.iter().any(|asset| {
-            asset.eq_ignore_ascii_case("latest-linux.yml")
-                || asset.eq_ignore_ascii_case("latest-linux-arm64.yml")
-        })
-    } else {
-        true
-    }
+    assets.iter().any(|name| name == "latest.json") && find_installer_asset(assets).is_some()
 }
 
 fn find_installer_asset(assets: &[String]) -> Option<&str> {
     if cfg!(target_os = "windows") {
         assets
             .iter()
-            .find(|asset| asset.to_ascii_lowercase().ends_with("windows-setup.exe"))
+            .find(|asset| asset.to_ascii_lowercase().ends_with("-setup.exe"))
             .map(String::as_str)
     } else if cfg!(target_os = "macos") {
         assets
@@ -799,10 +838,10 @@ fn find_installer_asset(assets: &[String]) -> Option<&str> {
 #[cfg(test)]
 mod tests {
     use super::{
-        channel_check_kind, compare_release_versions, has_installable_asset,
-        is_perf_prerelease_version, is_supported_release_version, release_channel_for_version,
-        resolve_channel_build, should_abandon_channel_card, ChannelCheckKind, NativeReleaseBuild,
-        NativeUpdaterStatus, ReleaseBuildListCache, UpdaterCheckArgs, RELEASE_BUILD_CACHE_TTL_MS,
+        channel_check_kind, compare_release_versions, is_perf_prerelease_version,
+        is_supported_release_version, release_channel_for_version, resolve_channel_build,
+        should_abandon_channel_card, ChannelCheckKind, NativeReleaseBuild, NativeUpdaterStatus,
+        ReleaseBuildListCache, UpdaterCheckArgs, RELEASE_BUILD_CACHE_TTL_MS, RELEASE_REPOSITORY,
     };
     use std::cmp::Ordering;
     use std::sync::atomic::{AtomicU64, AtomicUsize, Ordering as AtomicOrdering};
@@ -815,7 +854,7 @@ mod tests {
             channel: "rc".to_string(),
             name: None,
             published_at: None,
-            release_url: format!("https://github.com/stablyai/orca/releases/tag/{tag}"),
+            release_url: format!("https://github.com/{RELEASE_REPOSITORY}/releases/tag/{tag}"),
             installer_url: None,
         }
     }
@@ -839,6 +878,7 @@ mod tests {
     ) -> UpdaterCheckArgs {
         UpdaterCheckArgs {
             user_initiated: Some(true),
+            delay_days: None,
             include_prerelease: Some(include_prerelease),
             include_perf_prerelease: Some(include_perf_prerelease),
             channel: channel.map(str::to_string),
@@ -986,20 +1026,6 @@ mod tests {
             resolve_channel_build("1.4.230-rc.2.perf", ChannelCheckKind::Perf, "", &builds)
                 .is_none()
         );
-    }
-
-    #[test]
-    fn requires_the_platform_manifest_before_listing_a_build() {
-        if cfg!(target_os = "windows") {
-            assert!(has_installable_asset(&["latest.yml".to_string()]));
-            assert!(!has_installable_asset(&[
-                "Orca-windows-setup.exe".to_string()
-            ]));
-        } else if cfg!(target_os = "macos") {
-            assert!(has_installable_asset(&["Orca.dmg".to_string()]));
-        } else if cfg!(target_os = "linux") {
-            assert!(has_installable_asset(&["latest-linux.yml".to_string()]));
-        }
     }
 
     fn available_status() -> NativeUpdaterStatus {
@@ -1226,8 +1252,10 @@ mod tests {
 #[tauri::command]
 pub async fn poc_updater_download(
     app: AppHandle,
+    expected_version: Option<String>,
     state: State<'_, UpdaterState>,
 ) -> Result<NativeUpdaterStatus, String> {
+    let _operation = state.operation.lock().await;
     let update = state
         .pending_update
         .lock()
@@ -1248,6 +1276,12 @@ pub async fn poc_updater_download(
             }
             "No update is available to download.".to_string()
         })?;
+    if expected_version
+        .as_ref()
+        .is_some_and(|v| v != &update.version)
+    {
+        return Err("The selected update changed.".to_string());
+    }
     let version = update.version.clone();
     let progress_version = version.clone();
     let app_for_progress = app.clone();
@@ -1273,7 +1307,17 @@ pub async fn poc_updater_download(
             || {},
         )
         .await
-        .map_err(|error| error.to_string())?;
+        .map_err(|error| {
+            let message = error.to_string();
+            publish_status(
+                &app,
+                &state,
+                NativeUpdaterStatus::Error {
+                    message: message.clone(),
+                },
+            );
+            message
+        })?;
     if let Ok(mut pending_bytes) = state.pending_bytes.lock() {
         *pending_bytes = Some(bytes);
     }
@@ -1283,25 +1327,33 @@ pub async fn poc_updater_download(
 }
 
 #[tauri::command]
-pub fn poc_updater_quit_and_install(
+pub async fn poc_updater_quit_and_install(
     app: AppHandle,
+    expected_version: Option<String>,
     state: State<'_, UpdaterState>,
 ) -> Result<(), String> {
+    let _operation = state.operation.lock().await;
     let update = state
         .pending_update
         .lock()
         .map_err(|_| "Updater state is unavailable.".to_string())?
         .clone()
         .ok_or_else(|| "No update is available to install.".to_string())?;
+    if expected_version
+        .as_ref()
+        .is_some_and(|v| v != &update.version)
+    {
+        return Err("The selected update changed.".to_string());
+    }
     let bytes = state
         .pending_bytes
         .lock()
-        .map_err(|_| "Updater state is unavailable.".to_string())?
-        .take()
+        .map_err(|_| "Updater state is unavailable.".to_string())?;
+    let bytes = bytes
+        .as_ref()
         .ok_or_else(|| "Download the update before installing it.".to_string())?;
     update.install(bytes).map_err(|error| error.to_string())?;
-    app.exit(0);
-    Ok(())
+    app.restart()
 }
 
 /// Whether dismissing the update card abandons native state.

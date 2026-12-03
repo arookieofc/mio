@@ -1,8 +1,14 @@
+import { openEditorFilesOnHost } from '@/lib/editor/file-operations/editor-language-host'
 import { useAppStore } from '@/store/index'
 import { invokeNative, isTauriNativeHost } from '@/web/tauri-native-host'
 import { normalizeDebugPathKey } from '../debug/debug-session-paths'
 import type {
   CodeDiagnostic,
+  EditorNavigationSource,
+  EditorHierarchyRequest,
+  EditorQuickFixRequest,
+  EditorRenameTarget,
+  SourcePosition,
   CodeGotoKind,
   CodeLocation,
   CodeNavigationResult,
@@ -12,9 +18,10 @@ import type {
   LspRuntimeStatusEvent,
   LspServerStatus
 } from './code-intelligence-types'
-import { applyWorkspaceEditInOrca, replaceWholeWordInString } from './code-workspace-edit'
+import { applyWorkspaceEditInMio, replaceWholeWordInString } from './code-workspace-edit'
 
 export type CodeChooserState = {
+  viewId?: string
   title: string
   symbol: string
   items: CodeLocation[]
@@ -23,13 +30,18 @@ export type CodeChooserState = {
 }
 
 export type CodeOutlineState = {
+  viewId?: string
+  workspace?: SourcePosition['workspace']
   filePath: string
   language: string
   symbols: CodeOutlineResult['symbols']
-  source: 'lsp' | 'fallback'
+  source: CodeOutlineResult['source']
 }
 
 export type CodeRenameRequest = {
+  worktreeId?: string
+  viewId?: string
+  target?: EditorRenameTarget
   filePath: string
   workspaceRoot: string | null
   language: string
@@ -48,6 +60,7 @@ export type CodeStatusHint = {
 }
 
 export type CodeContextMenuRequest = {
+  navigation?: EditorNavigationSource
   filePath: string
   workspaceRoot: string | null
   language: string
@@ -62,6 +75,7 @@ export type CodeContextMenuRequest = {
 }
 
 export type CodeNavActionParams = {
+  navigation?: EditorNavigationSource
   filePath: string
   workspaceRoot: string | null
   language: string
@@ -82,14 +96,18 @@ export type CodeIntelligenceState = {
   chooser: CodeChooserState | null
   outline: CodeOutlineState | null
   renameRequest: CodeRenameRequest | null
+  hierarchyRequest: EditorHierarchyRequest | null
+  quickFixRequest: EditorQuickFixRequest | null
   contextMenu: CodeContextMenuRequest | null
   statusHint: CodeStatusHint | null
 
-  recordCursorPlace: (filePath: string, line: number, column: number) => void
-  jumpToLocation: (
-    target: { filePath: string; line: number; column?: number },
-    origin?: { filePath: string; line: number; column: number }
+  recordCursorPlace: (
+    filePath: string,
+    line: number,
+    column: number,
+    workspace?: SourcePosition['workspace']
   ) => void
+  jumpToLocation: (target: SourcePosition, origin?: SourcePosition & { column: number }) => void
   navigateBack: () => boolean
   navigateForward: () => boolean
   closeChooser: () => void
@@ -102,6 +120,7 @@ export type CodeIntelligenceState = {
   runGoto: (params: CodeNavActionParams & { kind: CodeGotoKind }) => Promise<void>
   runFindReferences: (params: CodeNavActionParams) => Promise<void>
   openOutline: (params: {
+    navigation?: EditorNavigationSource
     filePath: string
     workspaceRoot: string | null
     language: string
@@ -143,22 +162,35 @@ export function isSelfDeclarationTarget(
   )
 }
 
-export async function executeLspGoto(
-  params: CodeNavActionParams & { kind: CodeGotoKind }
-): Promise<CodeLocation[] | null> {
+export async function executeCodeNavigation(
+  params: CodeNavActionParams,
+  action: CodeGotoKind | 'references'
+): Promise<CodeNavigationResult | null> {
+  if (params.navigation) {
+    const result = await params.navigation.lookup(action, params.line, params.column)
+    if (result !== 'legacy') {
+      return result
+    }
+    if (!params.navigation.local) {
+      return null
+    }
+  }
   if (!isTauriNativeHost()) {
     return null
   }
-  const result = await invokeNative<CodeNavigationResult>('poc_lsp_definition', {
-    filePath: params.filePath,
-    workspaceRoot: params.workspaceRoot,
-    language: params.language,
-    line: params.line,
-    column: params.column,
-    kind: params.kind,
-    text: params.text
-  })
-  return dedupeCodeLocations(result.locations)
+  const result = await invokeNative<CodeNavigationResult>(
+    action === 'references' ? 'poc_lsp_references' : 'poc_lsp_definition',
+    {
+      filePath: params.filePath,
+      workspaceRoot: params.workspaceRoot,
+      language: params.language,
+      line: params.line,
+      column: params.column,
+      text: params.text,
+      ...(action === 'references' ? { includeDeclaration: true } : { kind: action })
+    }
+  )
+  return result
 }
 
 export async function executeLspPrepareRename(
@@ -183,33 +215,35 @@ export async function executeCodeRenameCommit(
   readLiveBuffer: (key: string) => string | null
 ): Promise<string | null> {
   if (req.lspAvailable && isTauriNativeHost()) {
-    try {
-      const edit = await invokeNative<CodeWorkspaceEdit | null>('poc_lsp_rename', {
-        filePath: req.filePath,
-        workspaceRoot: req.workspaceRoot,
-        language: req.language,
-        line: req.line,
-        column: req.column,
-        newName: trimmedName,
-        text: req.text
-      })
-      if (edit && edit.files.length > 0) {
-        const stats = await applyWorkspaceEditInOrca(edit, readLiveBuffer)
-        return `Renamed '${req.currentName}' -> '${trimmedName}' (${stats.editsApplied} edits across ${stats.filesUpdated} files)`
-      }
-    } catch {
-      // Fall back to safe single-file identifier replacement when LSP rename fails.
+    const edit = await invokeNative<CodeWorkspaceEdit | null>('poc_lsp_rename', {
+      filePath: req.filePath,
+      workspaceRoot: req.workspaceRoot,
+      language: req.language,
+      line: req.line,
+      column: req.column,
+      newName: trimmedName,
+      text: req.text
+    })
+    if (!edit?.files.length) {
+      throw new Error('No symbol edits were found.')
     }
+    const stats = await applyWorkspaceEditInMio(edit, req, readLiveBuffer)
+    return `Renamed '${req.currentName}' -> '${trimmedName}' (${stats.editsApplied} edits across ${stats.filesUpdated} files)`
   }
   const key = normalizeDebugPathKey(req.filePath)
   const appState = useAppStore.getState()
-  const openTab = appState.openFiles.find(
-    (f) => f.mode === 'edit' && !f.readOnly && normalizeDebugPathKey(f.filePath) === key
+  const openTab = openEditorFilesOnHost({ kind: 'local' }, req.workspaceRoot, req.worktreeId).find(
+    (f) =>
+      !f.readOnly &&
+      !f.externalMutation &&
+      !f.pendingOwnerMigration &&
+      !f.csvPreviewOnly &&
+      normalizeDebugPathKey(f.filePath) === key
   )
   if (!openTab) {
     return null
   }
-  const currentText = readLiveBuffer(key) ?? appState.editorDrafts[openTab.id] ?? req.text
+  const currentText = readLiveBuffer(openTab.id) ?? appState.editorDrafts[openTab.id] ?? req.text
   const { text, count } = replaceWholeWordInString(currentText, req.currentName, trimmedName)
   if (count > 0 && text !== currentText) {
     appState.setEditorDraft(openTab.id, text)

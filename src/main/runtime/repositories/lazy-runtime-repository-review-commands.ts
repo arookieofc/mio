@@ -1,5 +1,5 @@
 import type { Repo } from '../../../shared/repository/repo-types'
-import type { OrcaHooks } from '../../../shared/workspace-setup/orca-yaml-hook-types'
+import type { MioHooks } from '../../../shared/workspace-setup/mio-yaml-hook-types'
 import type { WorkspaceHookOwner } from '../../../shared/workspace-setup/hooks/workspace-hook-owner'
 import type { SetupHooksCreateSource } from '../../../shared/worktree/setup-hooks-create-source'
 import type { RuntimeHostedReviewCommands } from '../integrations/reviews/runtime-hosted-review-commands'
@@ -147,7 +147,7 @@ type LazyRepositoryHooksCommandsDeps<TRepo extends WorkspaceHookOwner> = {
   readCreateSourceHooks: (
     repo: TRepo,
     source: SetupHooksCreateSource
-  ) => Promise<{ hooks: OrcaHooks | null } | undefined>
+  ) => Promise<{ hooks: MioHooks | null } | undefined>
 }
 
 export class LazyRuntimeRepositoryHooksCommands<

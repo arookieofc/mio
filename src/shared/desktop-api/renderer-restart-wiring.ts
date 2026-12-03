@@ -1,13 +1,13 @@
-import { ORCA_RENDERER_UNLOAD_PREVENTED_EVENT } from '../app-lifecycle/shutdown/renderer-shutdown-events'
+import { MIO_RENDERER_UNLOAD_PREVENTED_EVENT } from '../app-lifecycle/shutdown/renderer-shutdown-events'
 import {
   prepareRendererForAppRestart,
   type UpdaterQuitAbortRelay
 } from '../app-lifecycle/shutdown/renderer-restart-preparation'
 import {
-  ORCA_APP_RESTART_ABORTED_EVENT,
-  ORCA_APP_RESTART_STARTED_EVENT,
-  ORCA_UPDATER_QUIT_AND_INSTALL_ABORTED_EVENT,
-  ORCA_UPDATER_QUIT_AND_INSTALL_STARTED_EVENT
+  MIO_APP_RESTART_ABORTED_EVENT,
+  MIO_APP_RESTART_STARTED_EVENT,
+  MIO_UPDATER_QUIT_AND_INSTALL_ABORTED_EVENT,
+  MIO_UPDATER_QUIT_AND_INSTALL_STARTED_EVENT
 } from '../updater/updater-renderer-events'
 
 type AppRestartState = { committed: boolean; pending: boolean }
@@ -37,8 +37,8 @@ export async function prepareAndInvokeUpdaterInstall(
   awaitCheckpoint: () => Promise<void>
 ): Promise<void> {
   await prepareRendererForAppRestart(eventTarget, {
-    startedEventName: ORCA_UPDATER_QUIT_AND_INSTALL_STARTED_EVENT,
-    abortedEventName: ORCA_UPDATER_QUIT_AND_INSTALL_ABORTED_EVENT,
+    startedEventName: MIO_UPDATER_QUIT_AND_INSTALL_STARTED_EVENT,
+    abortedEventName: MIO_UPDATER_QUIT_AND_INSTALL_ABORTED_EVENT,
     awaitCheckpoint
   })
   relay.markPrepared()
@@ -65,8 +65,8 @@ export async function prepareAndInvokeAppRestart<T>(
   try {
     if (!state.committed) {
       await prepareRendererForAppRestart(eventTarget, {
-        startedEventName: ORCA_APP_RESTART_STARTED_EVENT,
-        abortedEventName: ORCA_APP_RESTART_ABORTED_EVENT,
+        startedEventName: MIO_APP_RESTART_STARTED_EVENT,
+        abortedEventName: MIO_APP_RESTART_ABORTED_EVENT,
         awaitCheckpoint,
         isCanceled
       })
@@ -74,13 +74,13 @@ export async function prepareAndInvokeAppRestart<T>(
     try {
       const result = await invoke()
       if (!state.committed && !willRestart(result)) {
-        eventTarget.dispatchEvent(new Event(ORCA_APP_RESTART_ABORTED_EVENT))
+        eventTarget.dispatchEvent(new Event(MIO_APP_RESTART_ABORTED_EVENT))
       }
       return result
     } catch (error) {
       // A failed profile move can require recovery after its writer has already closed.
       if (!state.committed) {
-        eventTarget.dispatchEvent(new Event(ORCA_APP_RESTART_ABORTED_EVENT))
+        eventTarget.dispatchEvent(new Event(MIO_APP_RESTART_ABORTED_EVENT))
       }
       throw error
     }
@@ -93,6 +93,6 @@ export function dispatchRendererUnloadPrevented(eventTarget: EventTarget): void 
   if (isRendererRestartCommitted(eventTarget)) {
     return
   }
-  eventTarget.dispatchEvent(new Event(ORCA_RENDERER_UNLOAD_PREVENTED_EVENT))
-  eventTarget.dispatchEvent(new Event(ORCA_APP_RESTART_ABORTED_EVENT))
+  eventTarget.dispatchEvent(new Event(MIO_RENDERER_UNLOAD_PREVENTED_EVENT))
+  eventTarget.dispatchEvent(new Event(MIO_APP_RESTART_ABORTED_EVENT))
 }

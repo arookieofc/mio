@@ -1,4 +1,4 @@
-import { withOrcaClaudeChatEntrypoint } from '../../../../shared/agent-launch/startup/claude-chat-entrypoint'
+import { withMioClaudeChatEntrypoint } from '../../../../shared/agent-launch/startup/claude-chat-entrypoint'
 import { waitForPromiseWithSignal } from '../../../../shared/concurrency/abort-signal-reason'
 import {
   assertStructuredAgentResolutionCurrent,
@@ -35,13 +35,13 @@ export type ClaudeEnvDeps = {
   }) => StructuredAgentCommand
   /** Refresh once after command lookup misses; absent disables retry. */
   refreshEnvironmentAfterMiss?: (askedAt: number) => Promise<void>
-  /** Cwd used to resolve relative PATH entries; defaults to Orca's cwd. */
+  /** Cwd used to resolve relative PATH entries; defaults to Mio's cwd. */
   resolveWorkingDirectory?: () => Promise<string> | string
   resolveEnv?: () =>
     | Promise<Record<string, string> | undefined>
     | Record<string, string>
     | undefined
-  /** Inherited environment before auth policy; defaults to Orca's process environment. */
+  /** Inherited environment before auth policy; defaults to Mio's process environment. */
   resolveInheritedEnv?: () => Promise<Record<string, string>>
 }
 
@@ -107,7 +107,7 @@ export function claudeChildEnv(
 
 // Version probes need the launch runtime and PATH, without auth credentials.
 export function claudeProbeEnv(sources: ClaudeChildEnvSources): Record<string, string> {
-  return withOrcaClaudeChatEntrypoint(
+  return withMioClaudeChatEntrypoint(
     applyClaudeEnvPatch(
       claudeChildEnv(sources),
       {},

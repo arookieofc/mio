@@ -14,9 +14,9 @@ import * as Notifications from 'expo-notifications'
 import { startMobileAppearance } from '../src/theme/mobile-appearance'
 import { themedStyleSheet, useThemedStyles } from '../src/theme/themed-styles'
 import { useMobileColorScheme, useMobileColors } from '../src/theme/use-mobile-color-scheme'
-import { OrcaLogo } from '../src/components/icons/OrcaLogo'
+import { MioLogo } from '../src/components/icons/MioLogo'
 import { RpcClientProvider } from '../src/transport/connection/client-context'
-import { OrcaQueryProvider } from '../src/query/orca-query-provider'
+import { MioQueryProvider } from '../src/query/mio-query-provider'
 import { getNotificationNavigationTarget } from '../src/notifications/navigation/notification-routing'
 import { useOpenNotificationRoute } from '../src/notifications/navigation/use-open-notification-route'
 import {
@@ -50,7 +50,7 @@ const appearanceReady = startMobileAppearance()
 // Likewise the UI language: the saved choice and its catalog load under the splash.
 const languageReady = startMobileUiLanguage()
 
-// Create orca-desktop channel at boot: background FCM can arrive before socket subscription, and Android drops unknown-channel pushes.
+// Create mio-desktop channel at boot: background FCM can arrive before socket subscription, and Android drops unknown-channel pushes.
 void ensureDesktopNotificationChannel().catch(() => {})
 // Channel names show in Android settings; rename them in the active language.
 subscribeMobileUiLanguage(() => {
@@ -195,7 +195,7 @@ export default function RootLayout() {
 
   return (
     <RpcClientProvider>
-      <OrcaQueryProvider>
+      <MioQueryProvider>
         <View style={styles.root} onLayout={onNavigatorLayout}>
           <StatusBar style={colorScheme === 'dark' ? 'light' : 'dark'} />
           <SideRailProvider>
@@ -214,7 +214,7 @@ export default function RootLayout() {
                   name="index"
                   options={{
                     headerShown: false,
-                    headerTitle: () => <OrcaLogo size={22} />
+                    headerTitle: () => <MioLogo size={22} />
                   }}
                 />
                 <Stack.Screen name="pair-scan" options={{ headerShown: false }} />
@@ -255,7 +255,7 @@ export default function RootLayout() {
           </SideRailProvider>
           {isRetiredGithubAndroidApp ? <AppMoveScreen /> : null}
         </View>
-      </OrcaQueryProvider>
+      </MioQueryProvider>
     </RpcClientProvider>
   )
 }

@@ -1,4 +1,6 @@
+import { WorkspaceEditFileList } from './WorkspaceEditFileList'
 import { useEffect, useRef, useState } from 'react'
+import type { EditorRenamePreview } from '@/store/code-intelligence/code-intelligence-types'
 import { Pencil, X } from 'lucide-react'
 import { useTranslate } from '@/i18n/use-translate'
 import { Button } from '../../ui/button'
@@ -16,13 +18,25 @@ export function CodeRenamePopover({
 }): React.JSX.Element {
   const t = useTranslate()
   const [value, setValue] = useState(request.currentName)
+  const [preview, setPreview] = useState<EditorRenamePreview | null>(null)
+  const [applied, setApplied] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  const active = useRef(false)
+  const inflight = useRef(false)
+  const retained = useRef<EditorRenamePreview | null>(null)
   const panelRef = useRef<HTMLDivElement | null>(null)
   const inputRef = useRef<HTMLInputElement | null>(null)
   const commitRename = useCodeIntelligenceStore((s) => s.commitRename)
 
   useEffect(() => {
+    active.current = true
     inputRef.current?.focus()
     inputRef.current?.select()
+    return () => {
+      active.current = false
+      retained.current?.dispose()
+    }
   }, [])
 
   useEffect(() => {
@@ -35,13 +49,68 @@ export function CodeRenamePopover({
     return () => window.removeEventListener('pointerdown', onPointerDown, true)
   }, [onClose])
 
+  async function submit(): Promise<void> {
+    const name = value.trim()
+    if (!name || name === request.currentName || inflight.current) {
+      return
+    }
+    if (!request.target) {
+      await commitRename(name)
+      return
+    }
+    inflight.current = true
+    setBusy(true)
+    setError('')
+    try {
+      if (applied && preview?.undo) {
+        await preview.undo()
+        if (active.current) {
+          onClose()
+        }
+      } else if (preview) {
+        await preview.apply()
+        if (active.current) {
+          if (preview.canUndo) {
+            setApplied(true)
+          } else {
+            onClose()
+          }
+        }
+      } else {
+        const result = await request.target.preview(name)
+        if (active.current) {
+          retained.current = result
+          setPreview(result)
+        } else {
+          result.dispose()
+        }
+      }
+    } catch (reason) {
+      if (active.current) {
+        if (!applied && !preview?.awaitingReceipt) {
+          retained.current?.dispose()
+          retained.current = null
+          setPreview(null)
+        }
+        setError(reason instanceof Error ? reason.message : String(reason))
+      }
+    }
+    inflight.current = false
+    if (active.current) {
+      setBusy(false)
+    }
+  }
+
   const left = Math.max(
     12,
     Math.min(request.anchor.x, (typeof window !== 'undefined' ? window.innerWidth : 1200) - 340)
   )
   const top = Math.max(
     12,
-    Math.min(request.anchor.y, (typeof window !== 'undefined' ? window.innerHeight : 800) - 120)
+    Math.min(
+      request.anchor.y,
+      (typeof window !== 'undefined' ? window.innerHeight : 800) - (preview ? 340 : 120)
+    )
   )
 
   return (
@@ -83,20 +152,42 @@ export function CodeRenamePopover({
         className="flex items-center gap-1.5"
         onSubmit={(e) => {
           e.preventDefault()
-          void commitRename(value)
+          void submit()
         }}
       >
         <input
           ref={inputRef}
           type="text"
           value={value}
-          onChange={(e) => setValue(e.target.value)}
+          disabled={applied || busy || preview?.awaitingReceipt}
+          onChange={(e) => {
+            retained.current?.dispose()
+            retained.current = null
+            setPreview(null)
+            setError('')
+            setValue(e.target.value)
+          }}
           className="h-7 min-w-0 flex-1 rounded border border-border bg-background px-2 font-mono text-xs text-foreground outline-none focus:border-primary"
         />
-        <Button type="submit" size="xs" variant="default">
-          {t('auto.components.editor.codeIntelligence.applyAction', 'Apply')}
+        <Button
+          type="submit"
+          size="xs"
+          variant="default"
+          disabled={busy || !value.trim() || value.trim() === request.currentName}
+        >
+          {applied
+            ? t('ideFix.undo', 'Undo workspace edit')
+            : request.target && !preview
+              ? t('auto.components.editor.codeIntelligence.previewRename', 'Preview')
+              : t('auto.components.editor.codeIntelligence.applyAction', 'Apply')}
         </Button>
       </form>
+      {error && (
+        <p role="alert" className="text-xs text-destructive">
+          {error}
+        </p>
+      )}
+      {preview && <WorkspaceEditFileList files={preview.files} />}
     </div>
   )
 }

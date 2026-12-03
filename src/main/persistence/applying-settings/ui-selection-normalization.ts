@@ -1,5 +1,5 @@
-import type { PersistedState } from '../../../shared/orca-profiles/persisted-state-types'
-import { getDefaultUIState } from '../../../shared/orca-profiles/constants'
+import type { PersistedState } from '../../../shared/mio-profiles/persisted-state-types'
+import { getDefaultUIState } from '../../../shared/mio-profiles/constants'
 import { isPluginPanelTabKey } from '../../../shared/plugins/manifest/plugin-manifest'
 
 export function normalizeGroupBy(groupBy: unknown): PersistedState['ui']['groupBy'] {

@@ -50,6 +50,11 @@ import {
   SshPassphraseDialog
 } from './root-surfaces/app-root-lazy-named-surfaces'
 
+const editorDialogs = new Map([
+  ['project-tools', lazy(() => import('../components/editor/tools/ProjectToolsDialog'))],
+  ['project-run', lazy(() => import('../components/editor/run/ProjectRunDialog'))],
+  ['project-problems', lazy(() => import('../components/editor/problems/ProjectProblemsDialog'))]
+])
 const QuickOpen = lazy(() => import('../components/file-actions/quick-open/QuickOpen'))
 const WorkspaceCleanupDialog = lazy(
   () => import('../components/workspace-cleanup/WorkspaceCleanupDialog')
@@ -109,6 +114,7 @@ export const AppRootSurfaces = memo(function AppRootSurfaces(props: {
   useLocalAgentCliUpdateCheck()
   const activeView = useAppStore((s) => s.activeView)
   const activeModal = useAppStore((s) => s.activeModal)
+  const EditorDialog = editorDialogs.get(activeModal ?? '')
   // Subscribe only to consumed settings so unrelated preferences cannot rerender every overlay.
   const voiceEnabled = useAppStore(selectAppRootSurfaceVoiceEnabled)
   const petEnabled = useAppStore(selectAppRootSurfacePetEnabled)
@@ -230,6 +236,11 @@ export const AppRootSurfaces = memo(function AppRootSurfaces(props: {
         ) : null}
       </Suspense>
       <Suspense fallback={null}>
+        {EditorDialog && (
+          <ModalBoundary boundaryId={`modal.${activeModal}`} resetKey={activeModal}>
+            <EditorDialog />
+          </ModalBoundary>
+        )}
         {mountedLazyModalIds.has('quick-open') ? (
           <ModalBoundary boundaryId="modal.quick-open" resetKey={activeModal === 'quick-open'}>
             <QuickOpen />

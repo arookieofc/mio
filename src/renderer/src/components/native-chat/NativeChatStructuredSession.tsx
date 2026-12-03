@@ -7,6 +7,7 @@ import { NativeChatUsageLimitActionsProvider } from './usage/NativeChatUsageLimi
 import { useNativeChatHandOff } from './pane/actions/use-native-chat-hand-off'
 import { useNativeChatStructuredPaneNotices } from '@/components/native-chat/messages/notices/use-native-chat-structured-pane-notices'
 import { useRef, useState } from 'react'
+import { useChatDiffSource } from './tools/diffs/use-chat-diff-source'
 import { useStructuredChatLiveSession } from './session/structured/use-structured-chat-live-session'
 import { NativeChatStructuredPromptCard } from './prompts/NativeChatStructuredPromptCard'
 import { NativeChatComposer } from './composer/NativeChatComposer'
@@ -186,19 +187,10 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
   const installLayout = viewState.kind === 'empty' ? 'hero' : 'strip'
   const install = useNativeChatInstallSlot(props, agentLabel, installLayout)
   const canMention = composerShown && install.unavailableHint === undefined
-  const crew = useNativeChatCrewSource({
-    target: props.target,
-    sessionId: props.sessionId,
-    isVisible: props.isVisible,
-    composerRef,
-    canMention
-  })
+  const crew = useNativeChatCrewSource({ ...props, composerRef, canMention })
   const cancelPrompt = () => cancelStructuredPrompt(controller, prompt)
   const surface = useNativeChatSurface({
-    tabId: props.tabId,
-    sessionId: props.sessionId,
-    isVisible: props.isVisible,
-    isFocusedGroup: props.isFocusedGroup,
+    ...props,
     composerRef,
     questionAnswerInputRef,
     transcriptRef: submits.messageListRef,
@@ -257,6 +249,15 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
   const { colorScheme } = surface.appearance
   const paneHeader = nativeChatPaneHeader(props, ownerWorktreeId, colorScheme, handOff)
   const findBar = <NativeChatSurfaceFindBar surface={surface} isVisible={props.isVisible} />
+  const turnDiffSource = useChatDiffSource(
+    props.tabId,
+    props.sessionId,
+    fileLinkContext,
+    ownerWorktreeId,
+    `${controller.epoch}:${controller.contextClear.clears}`,
+    props.isVisible && props.isFocusedGroup,
+    viewState.kind === 'empty'
+  )
   return (
     <NativeChatAntigravityAuthProvider target={install.antigravityAuth}>
       <NativeChatSlackMirrorContext.Provider value={slackMirror}>
@@ -323,6 +324,7 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
                                   runtimeContext={imageRuntimeContext}
                                   deliveryNotices={deliveryNotices}
                                   {...{ turnBot, botHome: bot.kickoff, timedRows }}
+                                  turnDiffSource={turnDiffSource}
                                   workerChip={<NativeChatWorkerChipSlot />}
                                 />
                               )}

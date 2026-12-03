@@ -67,7 +67,7 @@ const CURSOR_THINKING: CatalogOption = {
   apply: { composedIntoModel: true }
 }
 
-function parseCursorCatalogModels(stdout: string): CatalogModel[] {
+function parseCursmiotalogModels(stdout: string): CatalogModel[] {
   return parseCursorModels(stdout).map(({ id, label, isDefault }) => ({
     id,
     label,
@@ -128,5 +128,5 @@ export const CURSOR_SESSION_OPTION_CATALOG: AgentSessionOptionCatalog = {
         : ''
     return `${modelId}${thinking}${effort}${fast}`
   },
-  listModels: { command: 'cursor-agent models', parse: parseCursorCatalogModels }
+  listModels: { command: 'cursor-agent models', parse: parseCursmiotalogModels }
 }

@@ -16,6 +16,8 @@ import { useTranslate } from '@/i18n/use-translate'
 import { RichMarkdownSpellcheckSetting } from './RichMarkdownSpellcheckSetting'
 import { MarkdownDefaultViewSetting } from './MarkdownDefaultViewSetting'
 import { DiffShowWhitespaceSetting } from './DiffShowWhitespaceSetting'
+import { EditorSaveBeforeRunSetting } from './EditorSaveBeforeRunSetting'
+import { EditorInlayHintsSetting } from './EditorInlayHintsSetting'
 import { EditorWordWrapSetting } from './EditorWordWrapSetting'
 import { EditorFontFamilySetting } from './EditorFontFamilySetting'
 import { EditorFormatOnSaveSetting } from './EditorFormatOnSaveSetting'
@@ -106,7 +108,7 @@ export function GeneralEditorSettingsSection({
           )}
           description={t(
             'auto.components.settings.GeneralEditorSettingsSection.1bec6d8318',
-            'How long Orca waits after your last edit before saving automatically.'
+            'How long Mio waits after your last edit before saving automatically.'
           )}
           keywords={['autosave', 'delay', 'milliseconds']}
           className="flex items-center justify-between gap-4 py-3"
@@ -121,7 +123,7 @@ export function GeneralEditorSettingsSection({
             <p className="text-xs text-muted-foreground">
               {t(
                 'auto.components.settings.GeneralEditorSettingsSection.8112cd6dcf',
-                'How long Orca waits after your last edit before saving automatically. First launch defaults to'
+                'How long Mio waits after your last edit before saving automatically. First launch defaults to'
               )}{' '}
               {DEFAULT_EDITOR_AUTO_SAVE_DELAY_MS}{' '}
               {t('auto.components.settings.GeneralEditorSettingsSection.fc5c5306ff', 'ms.')}
@@ -152,6 +154,7 @@ export function GeneralEditorSettingsSection({
             </span>
           </div>
         </SearchableSetting>
+        <EditorSaveBeforeRunSetting settings={settings} updateSettings={updateSettings} />
       </SettingsGroup>
       <SettingsGroup title={t('settings.general.editorGroups.editor', 'Editor')}>
         <EditorFontFamilySetting
@@ -161,6 +164,7 @@ export function GeneralEditorSettingsSection({
           onRequestFontSuggestions={onRequestFontSuggestions}
         />
         <EditorTypographySettings settings={settings} updateSettings={updateSettings} />
+        <EditorInlayHintsSetting settings={settings} updateSettings={updateSettings} />
         <EditorWordWrapSetting settings={settings} updateSettings={updateSettings} />
         <SearchableSetting
           id={GENERAL_SETTING_ANCHORS.minimap}

@@ -104,10 +104,7 @@ export function WorktreeCardRuntimeHostMark({
                 'Project on {{hostName}}',
                 { hostName: hostLabel }
               )
-            : t(
-                'auto.components.sidebar.WorktreeCard.runtimeHostProject',
-                'Project on Orca server'
-              )}
+            : t('auto.components.sidebar.WorktreeCard.runtimeHostProject', 'Project on Mio server')}
       </TooltipContent>
     </Tooltip>
   )

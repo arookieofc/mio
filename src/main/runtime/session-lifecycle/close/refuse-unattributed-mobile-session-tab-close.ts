@@ -1,7 +1,7 @@
-import { OrcaRuntimeWithMcpStaleTerminals } from '../projection/mcp-stale-terminal-restart'
+import { MioRuntimeWithMcpStaleTerminals } from '../projection/mcp-stale-terminal-restart'
 import type { RuntimeMobileSessionTabCloseResult } from '../../../../shared/remote-runtime/session-graph/runtime-session-contracts'
 
-export abstract class OrcaRuntimeWithRefuseUnattributedMobileSessionTabClose extends OrcaRuntimeWithMcpStaleTerminals {
+export abstract class MioRuntimeWithRefuseUnattributedMobileSessionTabClose extends MioRuntimeWithMcpStaleTerminals {
   async refuseUnattributedMobileSessionTabClose(
     worktreeSelector: string,
     tabId: string

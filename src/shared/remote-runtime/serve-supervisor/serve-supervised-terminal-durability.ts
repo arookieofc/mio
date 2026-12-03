@@ -1,5 +1,5 @@
-/** Set by `orca serve` on its orcad child: '1' when a service manager supervises it, '' otherwise. */
-export const ORCA_SERVE_SUPERVISED_ENV = 'ORCA_SERVE_SUPERVISED'
+/** Set by `mio serve` on its miod child: '1' when a service manager supervises it, '' otherwise. */
+export const MIO_SERVE_SUPERVISED_ENV = 'MIO_SERVE_SUPERVISED'
 
-/** EX_TEMPFAIL: a supervised orcad had no terminal daemon, so its terminals would die on restart. */
-export const ORCAD_EXIT_TERMINALS_NOT_DURABLE = 75
+/** EX_TEMPFAIL: a supervised miod had no terminal daemon, so its terminals would die on restart. */
+export const MIOD_EXIT_TERMINALS_NOT_DURABLE = 75

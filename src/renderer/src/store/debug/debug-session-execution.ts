@@ -1,6 +1,13 @@
-import { invokeNative, isTauriNativeHost } from '@/web/tauri-native-host'
-import type { DebugGet, DebugSessionState, DebugSet } from './debug-session-lifecycle'
-import { navigateToSourceLocation, normalizeDebugPathKey } from './debug-session-paths'
+import { invokeDebug, hasDebugTransport, type DebugCommand } from './debug-runtime-connection'
+import {
+  captureDebugFrame,
+  clearDebugFrameValues,
+  type DebugGet,
+  type DebugSessionState,
+  type DebugSet
+} from './debug-session-lifecycle'
+import { navigateToDebugSource, sessionFileKey, isSessionFile } from './debug-file-owner'
+import { normalizeDebugPathKey } from './debug-session-paths'
 import { createDebugSmartStepActions } from './debug-session-smart-step'
 import type {
   DebugCapabilities,
@@ -10,12 +17,12 @@ import type {
   DebugVariable
 } from './debug-session-types'
 
-async function runThreadStep(command: string, get: DebugGet, set: DebugSet): Promise<void> {
+async function runThreadStep(command: DebugCommand, get: DebugGet, set: DebugSet): Promise<void> {
   const { activeSessionId, activeThreadId } = get()
   if (activeSessionId === null) {
     return
   }
-  await invokeNative(command, {
+  await invokeDebug(command, {
     session: activeSessionId,
     threadId: activeThreadId ?? 1
   }).catch((err) => set({ lastError: err instanceof Error ? err.message : String(err) }))
@@ -53,80 +60,102 @@ export function createDebugExecutionActions(set: DebugSet, get: DebugGet): Debug
         status: info.status,
         supportsProgramInput: Boolean(info.supportsProgramInput),
         frames: [],
-        scopes: [],
+        ...clearDebugFrameValues(get().watches),
+        activeThreadId: null,
+        capabilities: null,
         activeFrameId: null,
         stoppedLocation: null,
         smartStep: null
       })
-      if (!isTauriNativeHost()) {
+      if (!hasDebugTransport()) {
         return
       }
+      const current = captureDebugFrame(get)
       const [threads, capabilities] = await Promise.all([
-        invokeNative<DebugThreadInfo[]>('poc_debug_threads', { session: sessionId }).catch(
-          () => []
-        ),
-        invokeNative<DebugCapabilities>('poc_debug_capabilities', { session: sessionId }).catch(
-          () => null
-        )
+        invokeDebug<DebugThreadInfo[]>('threads', { session: sessionId }).catch(() => []),
+        invokeDebug<DebugCapabilities>('capabilities', { session: sessionId }).catch(() => null)
       ])
+      if (!current()) {
+        return
+      }
       set({ threads, capabilities })
-      if (info.status === 'stopped' && threads[0]) {
-        await get().selectThread(threads[0].id)
+      const thread = threads.find((entry) => entry.id === info.stop?.threadId) ?? threads[0]
+      if (info.status === 'stopped' && thread) {
+        await get().selectThread(thread.id)
       }
     },
 
     selectThread: async (threadId) => {
       const sid = get().activeSessionId
-      set({ activeThreadId: threadId, smartStep: null })
-      if (sid === null || !isTauriNativeHost()) {
+      if (sid === null || get().status !== 'stopped' || !hasDebugTransport()) {
+        set({ activeThreadId: threadId, smartStep: null })
         return
       }
+      set({
+        activeThreadId: threadId,
+        activeFrameId: null,
+        frames: [],
+        stoppedLocation: null,
+        smartStep: null,
+        ...clearDebugFrameValues(get().watches)
+      })
+      const current = captureDebugFrame(get)
       try {
-        const frames = await invokeNative<DebugStackFrame[]>('poc_debug_stack_trace', {
+        const frames = await invokeDebug<DebugStackFrame[]>('stack_trace', {
           session: sid,
           threadId
         })
+        if (!current() || get().activeThreadId !== threadId) {
+          return
+        }
         const top = frames[0]
         set({
           frames,
-          activeFrameId: top?.id ?? null,
-          stoppedLocation: top?.path
-            ? { fileKey: normalizeDebugPathKey(top.path), filePath: top.path, line: top.line }
-            : null
+          activeFrameId: top?.id ?? null
         })
         if (top) {
           await get().selectFrame(top.id, true)
         }
       } catch (err) {
-        set({ lastError: err instanceof Error ? err.message : String(err) })
+        if (current()) {
+          set({ lastError: err instanceof Error ? err.message : String(err) })
+        }
       }
     },
 
     resume: async () => {
       set({ status: 'running', stoppedLocation: null, smartStep: null })
-      await runThreadStep('poc_debug_resume', get, set)
+      await runThreadStep('resume', get, set)
     },
-    pause: () => runThreadStep('poc_debug_pause', get, set),
+    pause: () => runThreadStep('pause', get, set),
     stepOver: () => {
       set({ smartStep: null })
-      return runThreadStep('poc_debug_step_over', get, set)
+      return runThreadStep('step_over', get, set)
     },
     stepInto: () => {
       set({ smartStep: null })
-      return runThreadStep('poc_debug_step_into', get, set)
+      return runThreadStep('step_into', get, set)
     },
     stepOut: () => {
       set({ smartStep: null })
-      return runThreadStep('poc_debug_step_out', get, set)
+      return runThreadStep('step_out', get, set)
     },
 
-    runToCursor: async (filePath, line1Based, force = false) => {
+    runToCursor: async (
+      filePath,
+      line1Based,
+      force = false,
+      key = normalizeDebugPathKey(filePath)
+    ) => {
+      if (!isSessionFile(filePath, key)) {
+        return
+      }
       const { activeSessionId, activeThreadId } = get()
-      if (activeSessionId === null || !isTauriNativeHost()) {
+      if (activeSessionId === null || !hasDebugTransport()) {
         return
       }
       set({ status: 'running', stoppedLocation: null, smartStep: null })
-      await invokeNative('poc_debug_run_to', {
+      await invokeDebug('run_to', {
         session: activeSessionId,
         threadId: activeThreadId ?? 1,
         path: filePath,
@@ -138,38 +167,43 @@ export function createDebugExecutionActions(set: DebugSet, get: DebugGet): Debug
     ...createDebugSmartStepActions(set, get),
 
     selectFrame: async (frameId, navigate = true) => {
-      const { activeSessionId, frames } = get()
-      set({ activeFrameId: frameId })
-      if (navigate) {
-        const target = frames.find((f) => f.id === frameId)
-        if (target?.path) {
-          set({
-            stoppedLocation: {
-              fileKey: normalizeDebugPathKey(target.path),
-              filePath: target.path,
-              line: target.line
-            }
-          })
-          navigateToSourceLocation(target.path, target.line, target.column)
-        }
-      }
-      if (activeSessionId === null) {
+      const { activeSessionId, activeFrameId, frames, status, watches } = get()
+      const target = frames.find((frame) => frame.id === frameId)
+      if (!target || activeSessionId === null || status !== 'stopped') {
         return
       }
+      set({
+        activeFrameId: frameId,
+        ...(frameId !== activeFrameId ? clearDebugFrameValues(watches) : {}),
+        stoppedLocation: target.path
+          ? { fileKey: sessionFileKey(target.path), filePath: target.path, line: target.line }
+          : null
+      })
+      if (navigate && target.path) {
+        navigateToDebugSource(target.path, target.line, target.column)
+      }
+      const current = captureDebugFrame(get)
       try {
-        const scopes = await invokeNative<DebugScope[]>('poc_debug_scopes', {
+        const scopes = await invokeDebug<DebugScope[]>('scopes', {
           session: activeSessionId,
           frameId
         })
+        if (!current()) {
+          return
+        }
         set({ scopes })
         const nonExpensive = scopes.filter((s) => !s.expensive).slice(0, 3)
         const expandList = nonExpensive.length > 0 ? nonExpensive : scopes.slice(0, 1)
         await Promise.all(
           expandList.map((scope) => get().expandVariables(scope.variablesReference))
         )
-        void get().refreshWatches()
+        if (current()) {
+          void get().refreshWatches()
+        }
       } catch (err) {
-        set({ lastError: err instanceof Error ? err.message : String(err) })
+        if (current()) {
+          set({ lastError: err instanceof Error ? err.message : String(err) })
+        }
       }
     },
 
@@ -178,24 +212,31 @@ export function createDebugExecutionActions(set: DebugSet, get: DebugGet): Debug
       if (activeSessionId === null || reference <= 0) {
         return
       }
+      const current = captureDebugFrame(get)
       try {
-        const vars = await invokeNative<DebugVariable[]>('poc_debug_variables', {
+        const vars = await invokeDebug<DebugVariable[]>('variables', {
           session: activeSessionId,
           reference
         })
+        if (!current()) {
+          return
+        }
         set((s) => ({ variablesByRef: { ...s.variablesByRef, [reference]: vars } }))
       } catch (err) {
-        set({ lastError: err instanceof Error ? err.message : String(err) })
+        if (current()) {
+          set({ lastError: err instanceof Error ? err.message : String(err) })
+        }
       }
     },
 
     setVariable: async (container, name, value, evaluateName = null) => {
       const { activeSessionId, activeFrameId } = get()
-      if (activeSessionId === null || !isTauriNativeHost()) {
+      if (activeSessionId === null || !hasDebugTransport()) {
         return
       }
+      const current = captureDebugFrame(get)
       try {
-        const updated = await invokeNative<DebugVariable>('poc_debug_set_variable', {
+        const updated = await invokeDebug<DebugVariable>('set_variable', {
           session: activeSessionId,
           container,
           name,
@@ -203,6 +244,9 @@ export function createDebugExecutionActions(set: DebugSet, get: DebugGet): Debug
           frameId: activeFrameId,
           value
         })
+        if (!current()) {
+          return
+        }
         set((s) => {
           const list = s.variablesByRef[container]
           if (!list) {
@@ -217,7 +261,9 @@ export function createDebugExecutionActions(set: DebugSet, get: DebugGet): Debug
         })
         void get().refreshWatches()
       } catch (err) {
-        set({ lastError: err instanceof Error ? err.message : String(err) })
+        if (current()) {
+          set({ lastError: err instanceof Error ? err.message : String(err) })
+        }
       }
     }
   }

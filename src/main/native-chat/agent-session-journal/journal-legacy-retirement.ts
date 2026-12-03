@@ -1,9 +1,9 @@
 import { JournalLegacyIneligibleError } from './journal-legacy-retention-error'
-import { ownsOrcadProfileDirectory } from '../../orcad/instance-lock/orcad-instance-lock-hold'
+import { ownsMiodProfileDirectory } from '../../miod/instance-lock/miod-instance-lock-hold'
 import {
   journalDatabasePath,
   journalDomainDatabasePath,
-  journalRunningOrcaVersion
+  journalRunningMioVersion
 } from './database/journal-host-database'
 import {
   legacyDestinationIdentity,
@@ -44,10 +44,10 @@ import {
 
 /**
  * Deletes the original journal once this store provably holds all of it, read from content: on a
- * later Orca version than the one that copied the profile, after the older-Orca reconcile absorbed
+ * later Mio version than the one that copied the profile, after the older-Mio reconcile absorbed
  * the original as it is now, with every chat held here (converted, or deleted here) and its
  * uploads claimed. Where a chat's record or waiting text differ on the two sides, the original's
- * version is kept here verbatim first. Tabs an older Orca opened or closed are not adopted by
+ * version is kept here verbatim first. Tabs an older Mio opened or closed are not adopted by
  * design. Every failed check keeps the file and retries later.
  */
 export class JournalLegacyRetirement {
@@ -80,11 +80,11 @@ export class JournalLegacyRetirement {
     conversions: Pick<JournalSqlConversions, 'ensure'>,
     boundary: () => Promise<boolean>,
     private readonly report: (error: unknown) => void,
-    private readonly ownsProfile = () => ownsOrcadProfileDirectory(directory),
+    private readonly ownsProfile = () => ownsMiodProfileDirectory(directory),
     private readonly lock = acquireJournalLegacyFileLock,
     rest: (started: number) => Promise<void> = async () => {},
     private readonly eligibility = createJournalLegacyFileEligibility(),
-    private readonly version = journalRunningOrcaVersion(),
+    private readonly version = journalRunningMioVersion(),
     private readonly deletes = LEGACY_JOURNAL_RETIREMENT_DELETES
   ) {
     this.filename = journalDatabasePath(directory)
@@ -150,7 +150,7 @@ export class JournalLegacyRetirement {
     if ((!present || this.version !== null) && !this.ownsProfile()) {
       return this.launchReport.defer('not_owner', this.deletes)
     }
-    // No other Orca runs this profile while we hold its lock, so an absent original stays absent.
+    // No other Mio runs this profile while we hold its lock, so an absent original stays absent.
     if (!present) {
       const { reported, retirement } = await readRetirementState(this.writer)
       this.reporter.saved(reported)

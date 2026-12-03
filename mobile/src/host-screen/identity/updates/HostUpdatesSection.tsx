@@ -13,11 +13,11 @@ import {
   type AgentCliUpdateHostRow
 } from '../../../../../src/shared/agent-launch/installation/agent-cli-update-runs'
 import { REMOTE_SERVER_UPDATE_MOBILE_CAPABILITY } from '../../../../../src/shared/remote-runtime/host-catalog/remote-server-update'
-import { canUpdateOrcaFromPhone } from '../../../host-descriptors/host-orca-update-support'
+import { canUpdateMioFromPhone } from '../../../host-descriptors/host-mio-update-support'
 import { useRpcClientContext } from '../../../transport/connection/client-context'
 import { useHostProtocolGates } from '../../../components/host-connection/host-protocol-gates-context'
 import { LIST_LEADING_INSET, ListRow } from '../../../components/list/ListGroup'
-import { OrcaLogo } from '../../../components/icons/OrcaLogo'
+import { MioLogo } from '../../../components/icons/MioLogo'
 import { MobileBotTextButton } from '../../../bots/MobileBotTextButton'
 import { hostManualUpdateSteps } from '../../../host-descriptors/host-manual-update-steps'
 import { useMobileTranslation } from '../../../i18n/use-mobile-translation'
@@ -30,16 +30,16 @@ import {
   HostAgentCliUpdateFailureSheet,
   type HostAgentCliUpdateFailure
 } from './HostAgentCliUpdateFailureSheet'
-import { HostOrcaUpdateSheet } from './HostOrcaUpdateSheet'
-import { offeredOrcaVersion } from './host-orca-update-snapshot'
+import { HostMioUpdateSheet } from './HostMioUpdateSheet'
+import { offeredMioVersion } from './host-mio-update-snapshot'
 import {
-  downloadHostOrcaUpdate,
-  readHostOrcaUpdate,
-  refreshHostOrcaRestartImpact,
-  restartHostOrcaUpdate,
-  settleHostOrcaUpdate,
-  useHostOrcaUpdate
-} from './host-orca-update'
+  downloadHostMioUpdate,
+  readHostMioUpdate,
+  refreshHostMioRestartImpact,
+  restartHostMioUpdate,
+  settleHostMioUpdate,
+  useHostMioUpdate
+} from './host-mio-update'
 import {
   checkHostAgentCliUpdates,
   forgetDoneHostAgentCliUpdates,
@@ -50,8 +50,8 @@ import {
 type ListedCli = { row: AgentCliUpdateHostRow; updatedTo: string | undefined }
 
 /**
- * The computer's Orca version and, when the computer lets a phone update them, its agent CLIs that
- * have a newer release. With nothing to update it is the plain "Orca version" row.
+ * The computer's Mio version and, when the computer lets a phone update them, its agent CLIs that
+ * have a newer release. With nothing to update it is the plain "Mio version" row.
  */
 export function HostUpdatesSection(props: {
   hostId: string
@@ -59,7 +59,7 @@ export function HostUpdatesSection(props: {
   client: RpcClient | null
   online: boolean
   showToast: (message: string) => void
-  /** Arrived from a "needs a newer Orca" notice: open the update, or say how to update. */
+  /** Arrived from a "needs a newer Mio" notice: open the update, or say how to update. */
   openUpdate?: boolean
 }) {
   const t = useMobileTranslation()
@@ -72,8 +72,8 @@ export function HostUpdatesSection(props: {
   const state = useHostAgentCliUpdates(hostId)
   const [failureAgent, setFailureAgent] = useState<AgentCliUpdateAgent | null>(null)
   const connections = useRpcClientContext()
-  const orcaUpdates = hostCapabilities.includes(REMOTE_SERVER_UPDATE_MOBILE_CAPABILITY)
-  const orca = useHostOrcaUpdate(hostId)
+  const mioUpdates = hostCapabilities.includes(REMOTE_SERVER_UPDATE_MOBILE_CAPABILITY)
+  const mio = useHostMioUpdate(hostId)
   const [sheetOpen, setSheetOpen] = useState(false)
 
   useEffect(() => {
@@ -86,17 +86,17 @@ export function HostUpdatesSection(props: {
         void checkHostAgentCliUpdates(hostId, client)
       }
       // Reads the computer's own updater only: a check there would also start one on its screen.
-      if (orcaUpdates && online && client) {
-        void readHostOrcaUpdate(client, hostId)
+      if (mioUpdates && online && client) {
+        void readHostMioUpdate(client, hostId)
       }
-    }, [cliUpdates, orcaUpdates, online, client, hostId])
+    }, [cliUpdates, mioUpdates, online, client, hostId])
   )
-  const updatedTo = orca.entry?.phase === 'updated' ? orca.entry.currentVersion : null
+  const updatedTo = mio.entry?.phase === 'updated' ? mio.entry.currentVersion : null
   const { showToast } = props
   useEffect(() => {
     if (updatedTo && !sheetOpen) {
       showToast(t('host.updates.updatedTo', 'Updated to {{version}}', { version: updatedTo }))
-      settleHostOrcaUpdate(hostId)
+      settleHostMioUpdate(hostId)
     }
   }, [updatedTo, sheetOpen, hostId, showToast, t])
 
@@ -140,40 +140,40 @@ export function HostUpdatesSection(props: {
         }
       : null
 
-  const installed = orca.snapshot?.appVersion ?? desktopAppVersion
-  const offered = offeredOrcaVersion(orca.snapshot)
+  const installed = mio.snapshot?.appVersion ?? desktopAppVersion
+  const offered = offeredMioVersion(mio.snapshot)
   // A sheet already under way keeps its row, even once the computer stops offering the version.
-  const latest = orca.entry && orca.entry.phase !== 'updated' ? orca.entry.targetVersion : offered
-  const support = orca.snapshot?.support ?? hostUpdateSupport
-  const automatic = canUpdateOrcaFromPhone(hostCapabilities, support)
-  const orcaDue = latest !== null && latest !== installed
+  const latest = mio.entry && mio.entry.phase !== 'updated' ? mio.entry.targetVersion : offered
+  const support = mio.snapshot?.support ?? hostUpdateSupport
+  const automatic = canUpdateMioFromPhone(hostCapabilities, support)
+  const mioDue = latest !== null && latest !== installed
   // A finished update is settled by the toast that says so, once the sheet is closed.
   const closeSheet = () => setSheetOpen(false)
   const sheet = (
-    <HostOrcaUpdateSheet
+    <HostMioUpdateSheet
       visible={sheetOpen}
       hostName={props.hostName}
-      update={orca}
+      update={mio}
       online={online}
       onClose={closeSheet}
-      onDownload={() => void downloadHostOrcaUpdate(connections, hostId, props.hostName)}
-      onRestart={() => void restartHostOrcaUpdate(connections, hostId)}
+      onDownload={() => void downloadHostMioUpdate(connections, hostId, props.hostName)}
+      onRestart={() => void restartHostMioUpdate(connections, hostId)}
     />
   )
   const openSheet = () => {
     setSheetOpen(true)
     // The confirm names what's running now, not when the download finished.
-    if (orca.entry?.phase === 'downloaded') {
-      void refreshHostOrcaRestartImpact(connections, hostId)
-    } else if (!orca.entry && orca.snapshot?.status.state === 'downloaded') {
+    if (mio.entry?.phase === 'downloaded') {
+      void refreshHostMioRestartImpact(connections, hostId)
+    } else if (!mio.entry && mio.snapshot?.status.state === 'downloaded') {
       // Already downloaded on the computer: straight to who restarts.
-      void downloadHostOrcaUpdate(connections, hostId, props.hostName)
+      void downloadHostMioUpdate(connections, hostId, props.hostName)
     }
   }
 
   const openedFromNotice = useRef(false)
   useEffect(() => {
-    if (props.openUpdate && automatic && orcaDue && !openedFromNotice.current) {
+    if (props.openUpdate && automatic && mioDue && !openedFromNotice.current) {
       openedFromNotice.current = true
       openSheet()
     }
@@ -186,12 +186,11 @@ export function HostUpdatesSection(props: {
     hostManualUpdateSteps(hostUpdateSupport, hostCapabilities, t) ??
     // Arrived to update with nothing the phone can install: a desktop too old to take it from a
     // phone, or one whose updater hasn't found the version yet, updates from its own window.
-    (props.openUpdate &&
-    (!automatic || (!orcaDue && orca.snapshot?.status.state !== 'not-available'))
-      ? t('host.edit.updateStepsDesktop', 'On the computer, open Orca and check for updates.')
+    (props.openUpdate && (!automatic || (!mioDue && mio.snapshot?.status.state !== 'not-available'))
+      ? t('host.edit.updateStepsDesktop', 'On the computer, open Mio and check for updates.')
       : null)
-  if (listed.length === 0 && !orcaDue) {
-    const upToDate = orca.snapshot?.status.state === 'not-available'
+  if (listed.length === 0 && !mioDue) {
+    const upToDate = mio.snapshot?.status.state === 'not-available'
     return (
       <>
         <SettingsSection
@@ -199,7 +198,7 @@ export function HostUpdatesSection(props: {
         >
           <ListRow
             key="version"
-            title={t('host.edit.orcaVersion', 'Orca version')}
+            title={t('host.edit.mioVersion', 'Mio version')}
             value={installed ?? undefined}
           />
         </SettingsSection>
@@ -242,18 +241,18 @@ export function HostUpdatesSection(props: {
       >
         {installed ? (
           <ListRow
-            key="orca"
-            title={t('host.updates.orca', 'Orca')}
-            leading={<OrcaLogo size={13} />}
+            key="mio"
+            title={t('host.updates.mio', 'Mio')}
+            leading={<MioLogo size={13} />}
             subtitle={
-              orcaDue
+              mioDue
                 ? t('host.updates.versions', '{{installed}} → {{latest}}', {
                     installed,
                     latest
                   })
                 : installed
             }
-            {...(orcaDue && automatic
+            {...(mioDue && automatic
               ? {
                   value: t('host.updates.update', 'Update'),
                   valueColor: colors.accentBlue,

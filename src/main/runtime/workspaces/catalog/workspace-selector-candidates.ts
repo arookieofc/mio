@@ -16,7 +16,7 @@ import { storedNameMatcher } from '../../../../shared/text/typed-name-normalizat
 export const WORKSPACE_SELECTOR_NOT_FOUND = 'selector_not_found'
 
 /** A selector's match: a repo-backed row, or a folder workspace with its derived host (null when underivable). */
-export type WorkspaceSelectorCandidate =
+export type WorkspaceSelectmiondidate =
   | { kind: 'worktree'; worktree: ResolvedWorktree }
   | { kind: 'folder'; folder: FolderWorkspace; hostId: ExecutionHostId | null }
 
@@ -122,7 +122,7 @@ export function deriveFolderWorkspaceHost(
 export function folderCandidate(
   catalog: FolderCatalog,
   folder: FolderWorkspace
-): Extract<WorkspaceSelectorCandidate, { kind: 'folder' }> {
+): Extract<WorkspaceSelectmiondidate, { kind: 'folder' }> {
   const host = deriveFolderWorkspaceHost(catalog, folder)
   return {
     kind: 'folder',
@@ -172,10 +172,10 @@ export function assertUniqueFolderWorkspaceId(
     path: folder.folderPath,
     selector: null
   }))
-  const repair = `Remove one of these folder workspaces in the Orca app and add its folder again so it gets its own id.`
+  const repair = `Remove one of these folder workspaces in the Mio app and add its folder again so it gets its own id.`
   throw new WorkspaceSelectorAmbiguousError(
     [
-      `Folder workspace id "${folderId}" belongs to ${rows.length} folder workspaces in this Orca, so no selector can name one of them:`,
+      `Folder workspace id "${folderId}" belongs to ${rows.length} folder workspaces in this Mio, so no selector can name one of them:`,
       ...choiceLines(candidates),
       `${outcome} ${repair}`
     ].join('\n'),
@@ -184,8 +184,8 @@ export function assertUniqueFolderWorkspaceId(
 }
 
 function choiceOf(
-  candidate: WorkspaceSelectorCandidate,
-  candidates: readonly WorkspaceSelectorCandidate[],
+  candidate: WorkspaceSelectmiondidate,
+  candidates: readonly WorkspaceSelectmiondidate[],
   catalog: FolderCatalog
 ): WorkspaceSelectorChoice {
   if (candidate.kind === 'folder') {
@@ -217,9 +217,9 @@ function choiceOf(
 /** One match wins; several refuse with each choice's kind, host, path and selector. */
 export function selectWorkspaceCandidate(
   selector: string,
-  candidates: readonly WorkspaceSelectorCandidate[],
+  candidates: readonly WorkspaceSelectmiondidate[],
   catalog: FolderCatalog
-): WorkspaceSelectorCandidate {
+): WorkspaceSelectmiondidate {
   if (candidates.length === 0) {
     throw new Error(WORKSPACE_SELECTOR_NOT_FOUND)
   }
@@ -239,7 +239,7 @@ export function selectWorkspaceCandidate(
     {
       selector,
       candidates: choices,
-      nextSteps: ['Run `orca worktree ps --json` to compare the choices.']
+      nextSteps: ['Run `mio worktree ps --json` to compare the choices.']
     }
   )
 }

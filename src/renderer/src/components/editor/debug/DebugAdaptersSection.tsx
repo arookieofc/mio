@@ -5,14 +5,42 @@ import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
 import { useDebugSessionStore } from '@/store/debug/use-debug-session-store'
 
-export function DebugMissingAdapterBanner(): React.JSX.Element | null {
+import {
+  resolveEditorHost,
+  type OpenIdeaEditorContext
+} from '@/lib/editor/file-operations/editor-language-host'
+import { useAppStore } from '@/store'
+import { getRuntimeEnvironmentRevision } from '@/runtime/rpc/environment-revisions/runtime-environment-revision'
+import { toRuntimeExecutionHostId } from '../../../../../shared/execution-host/execution-host'
+
+export function DebugMissingAdapterBanner({
+  context
+}: {
+  context?: OpenIdeaEditorContext
+}): React.JSX.Element | null {
   const t = useTranslate()
   const offer = useDebugSessionStore((s) => s.missingAdapterOffer)
   const installingAdapterId = useDebugSessionStore((s) => s.installingAdapterId)
   const installAdapter = useDebugSessionStore((s) => s.installAdapter)
   const dismiss = useDebugSessionStore((s) => s.dismissMissingAdapterOffer)
 
-  if (!offer) {
+  const target = context ? resolveEditorHost(context) : { kind: 'local' as const }
+  const hostId =
+    target?.kind === 'environment'
+      ? toRuntimeExecutionHostId(target.environmentId)
+      : target?.kind === 'local'
+        ? 'local'
+        : null
+  if (
+    !offer ||
+    (offer.toolHost && !context?.worktreeId) ||
+    offer.context?.filePath !== context?.filePath ||
+    offer.context?.worktreeId !== context?.worktreeId ||
+    offer.context?.workspaceRoot !== context?.workspaceRoot ||
+    (offer.toolHost?.id ?? 'local') !== hostId ||
+    (target?.kind === 'environment' &&
+      offer.toolHost?.revision !== getRuntimeEnvironmentRevision(target.environmentId))
+  ) {
     return null
   }
 
@@ -32,18 +60,40 @@ export function DebugMissingAdapterBanner(): React.JSX.Element | null {
         </span>
       </div>
       <div className="flex shrink-0 items-center gap-1.5">
-        <Button
-          type="button"
-          size="xs"
-          variant="outline"
-          disabled={busy}
-          onClick={() => void installAdapter(offer.adapter, offer.config)}
-        >
-          <Download className="size-3" />
-          {installingThis
-            ? t('auto.components.editor.debug.installingLabel', 'Installing...')
-            : t('auto.components.editor.debug.installAndRetryAction', 'Install & Retry')}
-        </Button>
+        {offer.toolHost ? (
+          <Button
+            type="button"
+            size="xs"
+            variant="outline"
+            onClick={() => {
+              if (!offer.toolHost || !context?.worktreeId) {
+                return
+              }
+              useAppStore.getState().openModal('project-tools', {
+                worktreeId: context.worktreeId,
+                hostId: offer.toolHost.id,
+                pairingRevision: offer.toolHost.revision,
+                toolKind: 'debugger',
+                toolName: offer.adapter
+              })
+            }}
+          >
+            {t('ideTools.debuggers', 'Debug adapters')}
+          </Button>
+        ) : (
+          <Button
+            type="button"
+            size="xs"
+            variant="outline"
+            disabled={busy}
+            onClick={() => void installAdapter(offer.adapter, offer.config)}
+          >
+            <Download className="size-3" />
+            {installingThis
+              ? t('auto.components.editor.debug.installingLabel', 'Installing...')
+              : t('auto.components.editor.debug.installAndRetryAction', 'Install & Retry')}
+          </Button>
+        )}
         <Button
           type="button"
           size="icon-xs"

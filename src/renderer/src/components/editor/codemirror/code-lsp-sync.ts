@@ -1,3 +1,6 @@
+import { resolveEditorHost, type OpenIdeaEditorContext } from './openidea-editor-route'
+import type { OpenIdeaEditorDocument } from './openidea-editor-document'
+import type { Text } from '@codemirror/state'
 import type { Extension } from '@codemirror/state'
 import { ViewPlugin, type EditorView } from '@codemirror/view'
 import { setDiagnostics, type Diagnostic as LintDiagnostic } from '@codemirror/lint'
@@ -49,92 +52,123 @@ function toLintDiagnostics(view: EditorView, items: readonly CodeDiagnostic[]): 
   })
 }
 
-export function notifyLspDidSave(filePath: string, text: string): void {
-  if (!isTauriNativeHost()) {
+export function notifyLspDidSave(ctx: OpenIdeaEditorContext, text: string): void {
+  if (!isTauriNativeHost() || resolveEditorHost(ctx)?.kind !== 'local') {
     return
   }
-  void invokeNative('poc_lsp_did_save', { filePath, text }).catch(() => {})
+  void invokeNative('poc_lsp_did_save', { filePath: ctx.filePath, text }).catch(() => {})
 }
 
-export type CodeLspSyncParams = {
-  filePath: string
+export type CodeLspSyncParams = OpenIdeaEditorContext & {
+  fileId: string
   fileKey: string
-  workspaceRoot: string | null
   language: string
 }
 
-export function createCodeLspSyncExtension(params: CodeLspSyncParams): Extension {
+export function createCodeLspSyncExtension(
+  getParams: () => CodeLspSyncParams,
+  document: OpenIdeaEditorDocument
+): Extension {
   installCodeLspEventListeners()
 
   return ViewPlugin.define((view: EditorView) => {
-    const { filePath, fileKey, workspaceRoot, language } = params
-    const unregisterBuffer = registerLiveCodeBufferReader(fileKey, () => view.state.doc.toString())
+    const { filePath, fileKey, fileId, workspaceRoot, language } = getParams()
+    const unregisterBuffer =
+      resolveEditorHost(getParams())?.kind === 'local'
+        ? registerLiveCodeBufferReader(fileId, () => view.state.doc.toString())
+        : undefined
     let timer: ReturnType<typeof setTimeout> | null = null
     let disposed = false
+    let liveDiagnosticsDoc: Text | undefined
 
-    if (isTauriNativeHost()) {
-      void invokeNative('poc_lsp_did_open', {
-        filePath,
-        workspaceRoot,
-        language,
-        text: view.state.doc.toString()
-      }).catch(() => {})
+    let nativeOpen = false
+    const closeNative = (): void => {
+      if (!nativeOpen) {
+        return
+      }
+      nativeOpen = false
+      void invokeNative('poc_lsp_did_close', { filePath }).catch(() => {})
     }
 
-    const pushCurrentDiagnostics = (items: readonly CodeDiagnostic[]): void => {
+    const pushCurrentDiagnostics = (
+      items: readonly CodeDiagnostic[],
+      doc = view.state.doc
+    ): void => {
       if (disposed || !view.dom.isConnected) {
         return
       }
       const lintDiags = toLintDiagnostics(view, items)
       requestAnimationFrame(() => {
-        if (!disposed && view.dom.isConnected) {
+        if (!disposed && view.dom.isConnected && doc === view.state.doc) {
           view.dispatch(setDiagnostics(view.state, lintDiags))
         }
       })
     }
 
-    const initial = useCodeIntelligenceStore.getState().diagnosticsByFile[fileKey]
-    if (initial && initial.length > 0) {
-      pushCurrentDiagnostics(initial)
+    const refreshDiagnostics = async (): Promise<void> => {
+      const doc = view.state.doc
+      const items = await document.diagnostics(doc)
+      if (disposed || doc !== view.state.doc) {
+        return
+      }
+      if (items) {
+        closeNative()
+        liveDiagnosticsDoc = doc
+        pushCurrentDiagnostics(items, doc)
+        return
+      }
+      liveDiagnosticsDoc = undefined
+      if (!isTauriNativeHost() || resolveEditorHost(getParams())?.kind !== 'local') {
+        closeNative()
+        return
+      }
+      const command = nativeOpen ? 'poc_lsp_did_change' : 'poc_lsp_did_open'
+      if (!nativeOpen) {
+        nativeOpen = true
+        pushCurrentDiagnostics(useCodeIntelligenceStore.getState().diagnosticsByFile[fileKey] ?? [])
+      }
+      void invokeNative(command, { filePath, workspaceRoot, language, text: doc.toString() }).catch(
+        () => {}
+      )
     }
+    void refreshDiagnostics()
 
     const unsubDiagnostics = useCodeIntelligenceStore.subscribe((state, prev) => {
-      if (state.diagnosticsByFile[fileKey] !== prev.diagnosticsByFile[fileKey]) {
+      if (
+        nativeOpen &&
+        liveDiagnosticsDoc !== view.state.doc &&
+        state.diagnosticsByFile[fileKey] !== prev.diagnosticsByFile[fileKey]
+      ) {
         pushCurrentDiagnostics(state.diagnosticsByFile[fileKey] ?? [])
       }
     })
 
     return {
       update(update) {
-        if (!update.docChanged || !isTauriNativeHost()) {
+        if (!update.docChanged) {
           return
         }
+        document.record(update.startState.doc, update.state.doc, update.changes)
         if (timer !== null) {
           clearTimeout(timer)
         }
         timer = setTimeout(() => {
           timer = null
-          if (!disposed && view.dom.isConnected) {
-            void invokeNative('poc_lsp_did_change', {
-              filePath,
-              workspaceRoot,
-              language,
-              text: view.state.doc.toString()
-            }).catch(() => {})
+          if (!disposed) {
+            void refreshDiagnostics()
           }
         }, DID_CHANGE_DEBOUNCE_MS)
       },
       destroy() {
         disposed = true
+        document.close()
         if (timer !== null) {
           clearTimeout(timer)
           timer = null
         }
-        unregisterBuffer()
+        unregisterBuffer?.()
         unsubDiagnostics()
-        if (isTauriNativeHost()) {
-          void invokeNative('poc_lsp_did_close', { filePath }).catch(() => {})
-        }
+        closeNative()
       }
     }
   })

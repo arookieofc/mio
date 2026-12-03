@@ -21,15 +21,15 @@ if (process.platform !== 'darwin') {
   process.exit(0)
 }
 
-if (process.env.ORCA_REUSE_MACOS_NATIVE_HELPERS === '1') {
+if (process.env.MIO_REUSE_MACOS_NATIVE_HELPERS === '1') {
   const repoRoot = path.resolve(import.meta.dirname, '../../../..')
   const cachedOutputs = [
-    'native/computer-use-macos/.build/release/orca-computer-use-macos',
-    'native/computer-use-macos/.build/release/Orca Computer Use.app/Contents/MacOS/orca-computer-use-macos',
-    'native/keyboard-layout-macos/.build/release/orca-keyboard-layout',
-    'native/notification-status-macos/.build/release/orca-notification-status',
-    'native/process-footprint-macos/.build/release/orca-process-footprint',
-    'native/socket-owner-macos/.build/release/orca-socket-owner'
+    'native/computer-use-macos/.build/release/mio-computer-use-macos',
+    'native/computer-use-macos/.build/release/Mio Computer Use.app/Contents/MacOS/mio-computer-use-macos',
+    'native/keyboard-layout-macos/.build/release/mio-keyboard-layout',
+    'native/notification-status-macos/.build/release/mio-notification-status',
+    'native/process-footprint-macos/.build/release/mio-process-footprint',
+    'native/socket-owner-macos/.build/release/mio-socket-owner'
   ]
   if (cachedOutputs.every((rel) => existsSync(path.join(repoRoot, rel)))) {
     console.log('[native-build] reusing cached macOS native helpers')

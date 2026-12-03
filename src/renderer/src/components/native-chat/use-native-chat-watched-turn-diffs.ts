@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { installWindowVisibilityInterval } from '@/lib/window-activity/window-visibility-interval'
 import {
-  ORCA_WORKTREE_FILE_CHANGE_EVENT,
+  MIO_WORKTREE_FILE_CHANGE_EVENT,
   type WorktreeFileChangeEventDetail
 } from '@/runtime/files/watching/worktree-file-change-event'
 import { normalizeRuntimePathForComparison } from '../../../../shared/file-access/cross-platform-path'
@@ -185,8 +185,8 @@ export function useNativeChatWatchedTurnDiffs({
       }
       return 'update'
     }
-    window.addEventListener(ORCA_WORKTREE_FILE_CHANGE_EVENT, handle)
-    return () => window.removeEventListener(ORCA_WORKTREE_FILE_CHANGE_EVENT, handle)
+    window.addEventListener(MIO_WORKTREE_FILE_CHANGE_EVENT, handle)
+    return () => window.removeEventListener(MIO_WORKTREE_FILE_CHANGE_EVENT, handle)
   }, [enabled, worktreePath, normalizedWorktreePath, runtimeEnvironmentId, liveTurnKey])
 
   const isWorkingRef = useRef(isWorking)

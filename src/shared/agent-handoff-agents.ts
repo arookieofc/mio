@@ -1,4 +1,4 @@
-// Agents whose transcripts Orca can decode into provider-neutral handoff text.
+// Agents whose transcripts Mio can decode into provider-neutral handoff text.
 // Shared so main (parsers) and renderer (continuation flow) agree on the set.
 export const HANDOFF_AGENTS = ['claude', 'codex', 'pi'] as const
 

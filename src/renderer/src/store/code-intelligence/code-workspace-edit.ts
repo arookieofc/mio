@@ -1,3 +1,5 @@
+import { relativePathInsideRoot } from '../../../../shared/file-access/cross-platform-path'
+import { openEditorFilesOnHost } from '@/lib/editor/file-operations/editor-language-host'
 import { useAppStore } from '@/store/index'
 import { isTauriNativeHost, invokeNative } from '@/web/tauri-native-host'
 import { normalizeDebugPathKey } from '../debug/debug-session-paths'
@@ -58,16 +60,31 @@ export function replaceWholeWordInString(
   return { text, count }
 }
 
-export async function applyWorkspaceEditInOrca(
+export async function applyWorkspaceEditInMio(
   edit: CodeWorkspaceEdit,
-  liveBufferReader?: (fileKey: string) => string | null
+  scope: { workspaceRoot: string | null; worktreeId?: string },
+  liveBufferReader?: (fileId: string) => string | null
 ): Promise<{ filesUpdated: number; editsApplied: number }> {
   const state = useAppStore.getState()
   const openByKey = new Map(
-    state.openFiles
-      .filter((f) => f.mode === 'edit' && !f.readOnly)
-      .map((f) => [normalizeDebugPathKey(f.filePath), f])
+    openEditorFilesOnHost({ kind: 'local' }, scope.workspaceRoot, scope.worktreeId).map((f) => [
+      normalizeDebugPathKey(f.filePath),
+      f
+    ])
   )
+
+  for (const { filePath } of edit.files) {
+    if (scope.workspaceRoot && !relativePathInsideRoot(scope.workspaceRoot, filePath)) {
+      throw new Error('Rename target is outside the workspace')
+    }
+    const tab = openByKey.get(normalizeDebugPathKey(filePath))
+    if (
+      tab &&
+      (tab.readOnly || tab.csvPreviewOnly || tab.pendingOwnerMigration || tab.externalMutation)
+    ) {
+      throw new Error(`Resolve the read-only or changed file before renaming: ${tab.relativePath}`)
+    }
+  }
 
   const closedFiles: CodeFileEdits[] = []
   let filesUpdated = 0
@@ -80,7 +97,7 @@ export async function applyWorkspaceEditInOrca(
       closedFiles.push(fileEdits)
       continue
     }
-    let baseText = state.editorDrafts[openTab.id] ?? liveBufferReader?.(key) ?? null
+    let baseText = state.editorDrafts[openTab.id] ?? liveBufferReader?.(openTab.id) ?? null
     if (baseText === null && isTauriNativeHost()) {
       const read = await invokeNative<{ content: string; isBinary?: boolean }>('poc_read_file', {
         filePath: openTab.filePath

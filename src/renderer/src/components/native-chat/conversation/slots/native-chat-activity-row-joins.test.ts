@@ -25,7 +25,7 @@ const update = (id: string): NativeChatMessage =>
       kind: 'agent',
       senders: [
         {
-          party: { address: `term_${id}`, terminalHandle: `term_${id}`, orcaSessionId: null },
+          party: { address: `term_${id}`, terminalHandle: `term_${id}`, mioSessionId: null },
           name: 'Reviewer',
           relation: 'worker'
         }
@@ -52,7 +52,6 @@ function slotsOf(
     liveTurnKey: undefined,
     receipts: new Map(),
     turnStatuses: { active: null, completedByTurn: {} },
-    turnDiffs: new Map(),
     openedPullRequests,
     expandedTurnKeys: new Set(),
     isWorking: false,

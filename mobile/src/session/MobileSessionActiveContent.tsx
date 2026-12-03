@@ -25,7 +25,7 @@ import { stylesSheet } from './mobile-session-styles'
 import { renderAnimatedToast } from '../components/feedback/TransientToast'
 import type { MobileSessionController } from './use-mobile-session-controller'
 import { useMobileSessionContentKeyboardLift } from '../terminal/session/input-controls/use-mobile-session-keyboard-lift'
-import { useOpenUrlInOrca } from '../browser/tab-navigation/use-open-url-in-orca'
+import { useOpenUrlInMio } from '../browser/tab-navigation/use-open-url-in-mio'
 import { useMobileTerminalLinkOpen } from '../terminal/session/links/use-mobile-terminal-link-open'
 import { useWorkspaceExecutionHost } from '../navigation/workspace-execution-host'
 import { useOpenHostAccounts } from '../accounts/use-open-mobile-accounts'
@@ -124,8 +124,8 @@ export function MobileSessionActiveContent({
   } = controller
   const { keyboardLift, activeTerminalKeyboardLift, toastAnimatedStyle } =
     useMobileSessionContentKeyboardLift(controller)
-  const openUrlInOrca = useOpenUrlInOrca(controller)
-  const terminalLinks = useMobileTerminalLinkOpen(controller, openUrlInOrca)
+  const openUrlInMio = useOpenUrlInMio(controller)
+  const terminalLinks = useMobileTerminalLinkOpen(controller, openUrlInMio)
   const hostProfile = useHostProfile(hostId)
   const hostTitle = useHostDisplay(hostProfile).title
   const nativeChatHostOutage = useMobileSessionNativeChatHostOutage(controller, hostTitle, t)
@@ -368,7 +368,7 @@ export function MobileSessionActiveContent({
                     keyboardInset={keyboardLift}
                     // A workspace routed to another server stops with that server, whose name the phone lacks.
                     hostName={executionHost === undefined && hostProfile ? hostTitle : null}
-                    onOpenUrlInOrca={openUrlInOrca}
+                    onOpenUrlInMio={openUrlInMio}
                     linkOpenMode={controller.linkOpenMode}
                     hostOutage={nativeChatHostOutage}
                     onRunInTerminal={nativeChatTerminalRunner(controller)}

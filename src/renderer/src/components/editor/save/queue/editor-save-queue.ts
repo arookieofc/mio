@@ -7,7 +7,7 @@ import {
 import type { OpenFile } from '@/store/slices/editor/types/open-file'
 import {
   isAutosaveSuspendedForFile,
-  ORCA_EDITOR_FILE_SAVED_EVENT,
+  MIO_EDITOR_FILE_SAVED_EVENT,
   type EditorFileSavedDetail
 } from '../../autosave/editor-autosave'
 import {
@@ -85,6 +85,10 @@ export function createEditorSaveQueue(store: AppStoreApi): EditorSaveQueue {
     // Read-only artifact tabs must never write agent-owned files.
     if (liveFile.readOnly === true) {
       return 'failed'
+    }
+
+    if (trigger === 'before-run' && liveFile.externalMutation) {
+      return 'blocked-stale'
     }
 
     if (liveFile.pendingOwnerMigration === true) {
@@ -205,7 +209,10 @@ export function createEditorSaveQueue(store: AppStoreApi): EditorSaveQueue {
     if (!writeResult.ok) {
       clearSelfWrite(liveFile.filePath, liveFile.runtimeEnvironmentId)
       // Explicit saves request conversion rather than suspending autosave.
-      if (writeResult.diskConflict === 'not-utf8' && trigger === 'user') {
+      if (
+        writeResult.diskConflict === 'not-utf8' &&
+        (trigger === 'user' || trigger === 'before-run')
+      ) {
         return 'not-utf8'
       }
       const current = store.getState()
@@ -233,7 +240,7 @@ export function createEditorSaveQueue(store: AppStoreApi): EditorSaveQueue {
       return 'written'
     }
     window.dispatchEvent(
-      new CustomEvent<EditorFileSavedDetail>(ORCA_EDITOR_FILE_SAVED_EVENT, {
+      new CustomEvent<EditorFileSavedDetail>(MIO_EDITOR_FILE_SAVED_EVENT, {
         detail: {
           fileId: settledViewIds.includes(fileId) ? fileId : settledViewIds[0],
           content: contentToSave,

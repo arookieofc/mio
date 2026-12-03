@@ -7,7 +7,7 @@ import {
   agentMcpConfigEntry,
   agentMcpConfigEntryDisabled,
   agentMcpServerMergeKey,
-  isOrcaOwnedAgentMcpServer,
+  isMioOwnedAgentMcpServer,
   type AgentMcpConfigEntry
 } from '../../../shared/mcp/agent-mcp-config-entry'
 import type { BotToolServer } from '../../../shared/bot-tools'
@@ -32,7 +32,7 @@ export type AgentMcpConfigSource = AgentMcpConfigLocation & {
 
 export type AgentMcpConfigServer = AgentMcpConfigEntry & { source: AgentMcpConfigSource }
 
-/** A name an agent's file holds, whether or not Orca can read its entry. */
+/** A name an agent's file holds, whether or not Mio can read its entry. */
 export type AgentMcpConfigName = {
   name: string
   scope: AgentMcpConfigLocation['scope']
@@ -83,12 +83,12 @@ export function valueAtKeyPath(root: unknown, path: readonly string[]): unknown 
   return value
 }
 
-/** Every server in one file's text that Orca can carry; null when the file doesn't parse. */
+/** Every server in one file's text that Mio can carry; null when the file doesn't parse. */
 export function agentMcpConfigServersIn(
   location: AgentMcpConfigLocation,
   text: string,
   skipProject: (projectPath: string) => boolean = () => false,
-  withOrcaOwned = false
+  withMioOwned = false
 ): AgentMcpConfigServer[] | null {
   const parsed = parseAgentMcpConfigText(text, location.format)
   if (!parsed) {
@@ -98,7 +98,7 @@ export function agentMcpConfigServersIn(
     location,
     parsed,
     agentMcpServerBlocks(location, parsed, skipProject),
-    withOrcaOwned
+    withMioOwned
   )
 }
 
@@ -106,14 +106,14 @@ function serversInBlocks(
   location: AgentMcpConfigLocation,
   parsed: Record<string, unknown>,
   blocks: readonly AgentMcpServerBlock[],
-  withOrcaOwned: boolean
+  withMioOwned: boolean
 ): AgentMcpConfigServer[] {
   return blocks.flatMap((block) =>
     Object.entries(record(valueAtKeyPath(parsed, block.path)) ?? {}).flatMap(([name, raw]) => {
       const entry = agentMcpConfigEntry(name, raw, block.dialect)
       if (
         !entry ||
-        (!withOrcaOwned && isOrcaOwnedAgentMcpServer(entry.server)) ||
+        (!withMioOwned && isMioOwnedAgentMcpServer(entry.server)) ||
         block.restrictedNames?.has(name)
       ) {
         return []
@@ -131,7 +131,7 @@ function serversInBlocks(
 
 async function readLocationText(location: AgentMcpConfigLocation): Promise<string | null> {
   try {
-    // Through the publisher's reader: a config Orca holds aside is waited for or put back.
+    // Through the publisher's reader: a config Mio holds aside is waited for or put back.
     return await readAgentConfigText(location.path)
   } catch (error) {
     console.warn(`[mcp-servers] Couldn't read ${location.path}:`, error)
@@ -145,13 +145,13 @@ const warnUnparsed = (location: AgentMcpConfigLocation): void =>
 async function readLocation(
   location: AgentMcpConfigLocation,
   skipProject?: (projectPath: string) => boolean,
-  withOrcaOwned?: boolean
+  withMioOwned?: boolean
 ): Promise<AgentMcpConfigServer[]> {
   const text = await readLocationText(location)
   if (text === null) {
     return []
   }
-  const servers = agentMcpConfigServersIn(location, text, skipProject, withOrcaOwned)
+  const servers = agentMcpConfigServersIn(location, text, skipProject, withMioOwned)
   if (!servers) {
     warnUnparsed(location)
   }
@@ -171,7 +171,7 @@ export async function readAgentProjectMcpServers(
 
 /**
  * The servers one agent loads from its own config: its user files, and with `projectPath` that
- * repo's files too. Orca's own bridge entries are left out unless `withOrcaOwned`.
+ * repo's files too. Mio's own bridge entries are left out unless `withMioOwned`.
  */
 export async function readAgentMcpServers(
   agent: McpConfigAgent,
@@ -179,20 +179,20 @@ export async function readAgentMcpServers(
   options: {
     projectPath?: string
     skipProject?: (projectPath: string) => boolean
-    withOrcaOwned?: boolean
+    withMioOwned?: boolean
   } = {}
 ): Promise<AgentMcpConfigServer[]> {
   const locations = await agentMcpConfigLocations(agent, context, options.projectPath)
   const read = await Promise.all(
-    locations.map((location) => readLocation(location, options.skipProject, options.withOrcaOwned))
+    locations.map((location) => readLocation(location, options.skipProject, options.withMioOwned))
   )
   return read.flat()
 }
 
 /**
- * Every server name one agent's config holds, whether or not Orca could carry the entry (a name the
- * agent already uses is taken even when its entry has fields Orca can't read), and the servers it
- * can carry with Orca's own bridge entries, from one read of each file.
+ * Every server name one agent's config holds, whether or not Mio could carry the entry (a name the
+ * agent already uses is taken even when its entry has fields Mio can't read), and the servers it
+ * can carry with Mio's own bridge entries, from one read of each file.
  */
 export async function readAgentMcpServerNames(
   agent: McpConfigAgent,
@@ -254,7 +254,7 @@ const discoveryKey = (mergeKey: string): string =>
 
 /**
  * "In your agents": every agent's user-level servers (Claude's per-project ones included), one row
- * per name and URL or command. The first agent in Orca's order names the row's config.
+ * per name and URL or command. The first agent in Mio's order names the row's config.
  */
 export async function discoverAgentMcpServers(
   context: AgentMcpConfigContext,

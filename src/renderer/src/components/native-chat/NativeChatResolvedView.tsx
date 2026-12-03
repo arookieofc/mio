@@ -4,6 +4,7 @@ import { NativeChatCrewFrame } from '../orchestration-crew/NativeChatCrewPanel'
 import { TerminalChatCrewPanel } from '../orchestration-crew/TerminalChatCrewPanel'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useAppStore } from '../../store/index'
+import { useChatDiffSource } from './tools/diffs/use-chat-diff-source'
 import { useNativeChatLaunchDraftSignal } from './drafts/use-native-chat-launch-draft-adoption'
 import { useNativeChatRetainedSession } from './session/terminal/read/use-native-chat-retained-session'
 import { selectNativeChatViewState } from './session/status/native-chat-view-state'
@@ -244,6 +245,15 @@ export function NativeChatResolvedView({
   })
   const turnTiming = useNativeChatTerminalTurnTiming(paneKey, session.messages, turnActive)
   useRecheckNativeChatFileLinksWhenTurnEnds(turnActive)
+  const turnDiffSource = useChatDiffSource(
+    terminalTabId,
+    sessionId,
+    fileLinkContext,
+    null,
+    paneKey,
+    isVisible && isFocusedGroup,
+    viewState.kind === 'empty'
+  )
 
   const stopAgent = useCallback(() => {
     setWorkingInterrupted(true)
@@ -312,6 +322,7 @@ export function NativeChatResolvedView({
               awaitingInput={awaitingInput}
               deliveryNotices={deliveryNotices}
               runtimeContext={imageRuntimeContext}
+              turnDiffSource={turnDiffSource}
             />
           )}
         </NativeChatCrewFrame>

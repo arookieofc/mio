@@ -1,10 +1,12 @@
+import { stageOpenIdeaServer } from '../../config/scripts/miod-distribution/prebuilds/stage-openidea-server.mjs'
+import { readFile } from 'node:fs/promises'
 import { build } from 'esbuild'
 import { copyFileSync, cpSync, existsSync, mkdirSync, rmSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { join, resolve } from 'node:path'
 
 const root = resolve(import.meta.dirname, '../..')
-const output = join(root, 'out', 'orcad', 'tauri-runtime-supervisor.mjs')
+const output = join(root, 'out', 'miod', 'tauri-runtime-supervisor.mjs')
 const resourceRoot = join(root, 'tauri-poc', 'resources')
 
 await build({
@@ -24,7 +26,7 @@ await build({
   logLevel: 'error'
 })
 
-for (const name of ['orcad', 'runtimes']) {
+for (const name of ['miod', 'runtimes']) {
   const source = join(root, 'out', name)
   const destination = join(resourceRoot, name)
   rmSync(destination, { recursive: true, force: true })
@@ -32,18 +34,22 @@ for (const name of ['orcad', 'runtimes']) {
   cpSync(source, destination, { recursive: true })
 }
 
-// Why fail loudly here: the packaged admin probe and orcad CLI slot both run
-// `orcad/bin/orca.exe` from the resources bundle, and a bundle without it would
+const miodSlot = join(resourceRoot, 'miod')
+const target = (await readFile(join(miodSlot, '.server-target'), 'utf8')).trim()
+await stageOpenIdeaServer(miodSlot, target)
+
+// Why fail loudly here: the packaged admin probe and miod CLI slot both run
+// `miod/bin/mio.exe` from the resources bundle, and a bundle without it would
 // only surface as Admin-unknown plus dead CLI registration on the installed app.
 if (process.platform === 'win32') {
-  const launcher = join(resourceRoot, 'orcad', 'bin', 'orca.exe')
+  const launcher = join(resourceRoot, 'miod', 'bin', 'mio.exe')
   if (!existsSync(launcher)) {
     throw new Error(`Packaged Tauri runtime is missing the Windows CLI launcher: ${launcher}`)
   }
 }
 
 // Why fail loudly here: the packaged elevation flow spawns
-// `orcad/bin/orca-administrator-restart.exe` beside the CLI launcher, and a
+// `miod/bin/mio-administrator-restart.exe` beside the CLI launcher, and a
 // bundle without it would only surface as a dead restart-as-administrator
 // action on the installed app.
 if (process.platform === 'win32') {
@@ -52,7 +58,7 @@ if (process.platform === 'win32') {
     '.build',
     'windows-cli-launcher',
     process.arch,
-    'orca-administrator-restart.exe'
+    'mio-administrator-restart.exe'
   )
   if (!existsSync(restartHelperSource)) {
     throw new Error(
@@ -61,7 +67,7 @@ if (process.platform === 'win32') {
   }
   copyFileSync(
     restartHelperSource,
-    join(resourceRoot, 'orcad', 'bin', 'orca-administrator-restart.exe')
+    join(resourceRoot, 'miod', 'bin', 'mio-administrator-restart.exe')
   )
 }
 

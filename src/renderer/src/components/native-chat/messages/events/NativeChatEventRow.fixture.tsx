@@ -48,7 +48,7 @@ function started(turn: string, dispatchId: string): [NativeChatMessage, string] 
       dispatchId,
       task: `${worker}\n\nCheck whether the finding reproduces on the release build.`,
       worker: {
-        party: { address, terminalHandle: address, orcaSessionId: null },
+        party: { address, terminalHandle: address, mioSessionId: null },
         name: worker
       }
     }
@@ -176,7 +176,6 @@ function ActivityRows(): React.JSX.Element {
     liveTurnKey: undefined,
     receipts: new Map(),
     turnStatuses: { active: null, completedByTurn: {} },
-    turnDiffs: new Map(),
     expandedTurnKeys: new Set(),
     isWorking: false,
     lifecycleWorking: false

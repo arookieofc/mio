@@ -9,6 +9,7 @@ import {
   Scissors,
   ClipboardPaste
 } from 'lucide-react'
+import { DocumentActionMenuItems } from './DocumentActionMenuItems'
 import { useTranslate } from '@/i18n/use-translate'
 import {
   useCodeIntelligenceStore,
@@ -79,6 +80,7 @@ export function CodeEditorContextMenu({
   }, [onClose])
 
   const navPayload = {
+    navigation: menu.navigation,
     filePath: menu.filePath,
     workspaceRoot: menu.workspaceRoot,
     language: menu.language,
@@ -169,6 +171,7 @@ export function CodeEditorContextMenu({
         </span>
       </button>
 
+      <DocumentActionMenuItems menu={menu} onClose={onClose} />
       <button
         type="button"
         role="menuitem"
@@ -192,6 +195,7 @@ export function CodeEditorContextMenu({
         onClick={() => {
           onClose()
           void openOutline({
+            navigation: menu.navigation,
             filePath: menu.filePath,
             workspaceRoot: menu.workspaceRoot,
             language: menu.language,

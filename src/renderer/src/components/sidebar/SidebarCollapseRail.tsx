@@ -25,7 +25,7 @@ const SidebarCollapseRail = React.memo(function SidebarCollapseRail({
 }: SidebarCollapseRailProps): React.JSX.Element {
   const t = useTranslate()
   // Why: this memo boundary needs its own language subscription, while
-  // translate() preserves Orca's pseudo-localization behavior.
+  // translate() preserves Mio's pseudo-localization behavior.
   useTranslation()
   const keybindings = useAppStore((s) => s.keybindings)
   // Why primary: Toggle Sidebar binds one default (Mod+B); when the user

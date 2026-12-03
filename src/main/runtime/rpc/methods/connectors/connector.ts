@@ -11,7 +11,7 @@ import {
   CONNECTOR_REPLY_HTML_PAGE_AS_FILE
 } from '../../../../../shared/rpc-contract/connectors/connector-params'
 import type { ExternalConversationSeam } from '../../../../external-conversations/external-conversation-seam'
-import type { OrcaRuntimeService } from '../../../orca-runtime'
+import type { MioRuntimeService } from '../../../mio-runtime'
 import { defineMethod } from '../../core'
 import { readBotTurnOrigin } from '../orchestration/messaging/bot-turn-origin'
 import { wakeReplyPlace } from '../../../../bots/bot-wake-reply-place'
@@ -27,7 +27,7 @@ import type { ConnectorCloudFeature } from '../../../../../shared/connector-clou
 import { botOfSession } from '../../../../bots/bot-session-tabs'
 
 export function requireSeam(
-  runtime: Pick<OrcaRuntimeService, 'getExternalConversationSeam'>
+  runtime: Pick<MioRuntimeService, 'getExternalConversationSeam'>
 ): ExternalConversationSeam {
   const seam = runtime.getExternalConversationSeam()
   if (!seam) {
@@ -37,7 +37,7 @@ export function requireSeam(
 }
 
 export const CONNECTOR_METHODS = [
-  // `orca bot reply`: the calling pane names its cloud conversation and turn; Orca Cloud posts it.
+  // `mio bot reply`: the calling pane names its cloud conversation and turn; Mio Cloud posts it.
   defineMethod({
     name: 'connector.reply',
     permission: 'workspace',
@@ -69,7 +69,7 @@ export const CONNECTOR_METHODS = [
           ? await botTurnFor(context.runtime, params.sessionId, {
               verifiedSessionId: sessionCallerOf(context.orchestrationCaller)?.sessionId
             })
-          : // A terminal pane's reply names no chat whose turn Orca can read.
+          : // A terminal pane's reply names no chat whose turn Mio can read.
             'someone_else'
       const cloud = context.runtime.getConnectorCloud()
       // Slack shows a whole page as an .html file; a caller that asked resends it with the page attached.
@@ -121,7 +121,7 @@ export const CONNECTOR_METHODS = [
       return { ...sent.value, place: target.place }
     }
   }),
-  // `orca orchestration worker-start`: the thread a later turn of its own may tell, if it wants to.
+  // `mio orchestration worker-start`: the thread a later turn of its own may tell, if it wants to.
   defineMethod({
     name: 'connector.wakeReplyPlace',
     permission: 'workspace',

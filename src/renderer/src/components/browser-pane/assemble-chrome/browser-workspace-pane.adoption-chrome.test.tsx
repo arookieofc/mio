@@ -272,7 +272,7 @@ function renderWorkspacePane(): void {
 }
 
 function addressBar(): HTMLInputElement {
-  return document.querySelector('[data-orca-browser-address-bar]') as HTMLInputElement
+  return document.querySelector('[data-mio-browser-address-bar]') as HTMLInputElement
 }
 
 /** Type into the bar the way a user does: focus first (which opens the dropdown), then keys. */

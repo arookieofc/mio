@@ -1,4 +1,4 @@
-import { ORCA_BROWSER_PARTITION } from '../../../../shared/browser/browser-session-partition'
+import { MIO_BROWSER_PARTITION } from '../../../../shared/browser/browser-session-partition'
 import type { GoogleCookieClearResult } from '../../../../shared/browser/cookies/browser-google-cookie-clear'
 import type {
   BrowserDetectedInfo,
@@ -9,7 +9,7 @@ import type {
   BrowserCookieImportResult,
   BrowserSessionProfile
 } from '../../../../shared/browser/workspaces/browser-workspace-types'
-import { DEFAULT_LOCAL_ORCA_PROFILE_ID } from '../../../../shared/orca-profiles/orca-profiles'
+import { DEFAULT_LOCAL_MIO_PROFILE_ID } from '../../../../shared/mio-profiles/mio-profiles'
 import { BrowserError } from '../../../browser/browser-error'
 import type { BrowserGuestWebContents } from '../../../browser/guest-lifecycle/browser-guest-surface-types'
 import type { RuntimeDesktopWindow } from '../../construction/runtime-desktop-surface'
@@ -75,7 +75,7 @@ export type RuntimeBrowserDesktopAdapter = {
   getWorktreeIdForTab(browserPageId: string): string | null | undefined
   getSessionProfileIdForTab(browserPageId: string): string | null | undefined
   closePopupPage(browserPageId: string): Promise<boolean>
-  holdPaintForCapture(webContentsId: number): () => void
+  holdPaintFmiopture(webContentsId: number): () => void
   proceedCertificate(
     browserPageId: string,
     challengeId: string
@@ -114,9 +114,9 @@ export type RuntimeBrowserDesktopAdapter = {
 }
 
 const DEFAULT_PROFILE: BrowserSessionProfile = {
-  id: DEFAULT_LOCAL_ORCA_PROFILE_ID,
+  id: DEFAULT_LOCAL_MIO_PROFILE_ID,
   scope: 'default',
-  partition: ORCA_BROWSER_PARTITION,
+  partition: MIO_BROWSER_PARTITION,
   label: 'Default',
   source: null
 }
@@ -125,7 +125,7 @@ const inertBrowserDesktopAdapter: RuntimeBrowserDesktopAdapter = {
   getWorktreeIdForTab: () => null,
   getSessionProfileIdForTab: () => null,
   closePopupPage: async () => false,
-  holdPaintForCapture: () => () => {},
+  holdPaintFmiopture: () => () => {},
   proceedCertificate: async () => ({ ok: false, reason: 'missing' }),
   getDefaultProfile: () => DEFAULT_PROFILE,
   getProfile: (profileId) => (profileId === DEFAULT_PROFILE.id ? DEFAULT_PROFILE : undefined),
@@ -162,7 +162,7 @@ const inertBrowserDesktopAdapter: RuntimeBrowserDesktopAdapter = {
   }
 }
 
-const SLOT = Symbol.for('orca.runtime.browserDesktopAdapter')
+const SLOT = Symbol.for('mio.runtime.browserDesktopAdapter')
 type SlotHost = { [SLOT]?: RuntimeBrowserDesktopAdapter | null }
 
 export function setRuntimeBrowserDesktopAdapter(

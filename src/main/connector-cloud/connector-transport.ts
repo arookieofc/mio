@@ -4,7 +4,7 @@ import {
   type ConnectorRequest,
   type ConnectorResult
 } from './connector-cloud-request'
-import { noteSentConnectorCall, type SentConnectorCall } from './connector-sent-calls'
+import { noteSentConnectmioll, type SentConnectmioll } from './connector-sent-calls'
 
 // Renew early so a token cannot lapse between the check and the request.
 const TOKEN_RENEWAL_MARGIN_MS = 60_000
@@ -16,7 +16,7 @@ export type ConnectorToken = {
   wakeToken?: { token: string; expiresAt: number } | undefined
 }
 
-/** Asks Orca's auth service for a short-lived connector token as this machine's signed-in account. */
+/** Asks Mio's auth service for a short-lived connector token as this machine's signed-in account. */
 /** A wake token; `none` when the auth service issues none, `failed` when no mint succeeded just now. */
 export type ConnectorWakeTokenResult = { token: string } | 'none' | 'failed'
 
@@ -26,7 +26,7 @@ export type ConnectorTokenMint = () => Promise<ConnectorResult<ConnectorToken>>
  * Watches one call for diagnostics: the call's own lifetime (it can wait on a token mint or renewal
  * between requests) and each HTTP request it actually sends. Changes nothing about the call.
  */
-export type ConnectorCallObserver = {
+export type ConnectmiollObserver = {
   callStarted(): void
   callSettled(): void
   /** `renewal`: the second request, after a 401 and a fresh token. */
@@ -36,8 +36,8 @@ export type ConnectorCallObserver = {
   noRequest(reason: 'token'): void
 }
 
-export type ConnectorCallOptions = Pick<ConnectorRequest, 'method' | 'timeoutMs' | 'signal'> & {
-  requests?: ConnectorCallObserver | undefined
+export type ConnectmiollOptions = Pick<ConnectorRequest, 'method' | 'timeoutMs' | 'signal'> & {
+  requests?: ConnectmiollObserver | undefined
 }
 
 /** Calls to the connector with a connector token, the way the relay is reached with relay tokens. */
@@ -51,7 +51,7 @@ export class ConnectorAccountTransport {
     private readonly fetchImpl: typeof globalThis.fetch = globalThis.fetch,
     private readonly now: () => number = Date.now,
     /** Told each call's request and answer once it settles; it can't change or fail the call. */
-    private readonly observe: SentConnectorCall = noteSentConnectorCall
+    private readonly observe: SentConnectmioll = noteSentConnectmioll
   ) {}
 
   /** An authorized call; a 401 mints one new token and tries once more. */
@@ -59,7 +59,7 @@ export class ConnectorAccountTransport {
     path: string,
     body: unknown,
     schema: TSchema,
-    options: ConnectorCallOptions = {}
+    options: ConnectmiollOptions = {}
   ): Promise<ConnectorResult<z.infer<TSchema>>> {
     const result = await this.authorizedCall(path, body, schema, options)
     try {
@@ -74,7 +74,7 @@ export class ConnectorAccountTransport {
     path: string,
     body: unknown,
     schema: TSchema,
-    options: ConnectorCallOptions
+    options: ConnectmiollOptions
   ): Promise<ConnectorResult<z.infer<TSchema>>> {
     const { requests } = options
     requests?.callStarted()
@@ -108,7 +108,7 @@ export class ConnectorAccountTransport {
     path: string,
     body: unknown,
     schema: TSchema,
-    { requests, ...options }: ConnectorCallOptions,
+    { requests, ...options }: ConnectmiollOptions,
     renewal: boolean
   ): Promise<ConnectorResult<z.infer<TSchema>>> {
     const url = `${this.origin}${path}`

@@ -16,7 +16,7 @@ import { assertReadyHidden, connectDevelopmentRenderer } from './hidden-renderer
 // closing auto-revokes the grant. Refuses visible windows and foreign
 // checkouts like the sibling checks.
 const root = resolve(fileURLToPath(new URL('../..', import.meta.url)))
-const endpoint = process.env.ORCA_TAURI_CDP_ENDPOINT ?? 'http://127.0.0.1:9224'
+const endpoint = process.env.MIO_TAURI_CDP_ENDPOINT ?? 'http://127.0.0.1:9224'
 const HOST = '127.0.0.1'
 const PORT = 19241
 const STAMP = Date.now().toString(36)
@@ -123,7 +123,7 @@ try {
   await invoke(page, 'poc_browser_create', {
     args: {
       browserPageId: BASE_PAGE_ID,
-      partition: 'orca-doc-preview',
+      partition: 'mio-doc-preview',
       bounds: { x: 0, y: 0, width: 800, height: 600 },
       visible: false
     }
@@ -150,7 +150,7 @@ try {
   await invoke(page, 'poc_browser_create', {
     args: {
       browserPageId: PAGE_ID,
-      partition: 'orca-doc-preview',
+      partition: 'mio-doc-preview',
       bounds: { x: 0, y: 0, width: 800, height: 600 },
       visible: false
     }
@@ -216,7 +216,7 @@ try {
   const bridged = await childEvaluate(
     page,
     PAGE_ID,
-    'window.__orcaDocPreviewLinkBridge === true',
+    'window.__mioDocPreviewLinkBridge === true',
     true
   )
   assert.equal(bridged, true, 'guest link bridge never installed')
@@ -242,7 +242,7 @@ try {
   step('external link intercepted')
   const hrefAfter = await childEvaluate(page, PAGE_ID, 'location.href', true)
   assert.ok(
-    hrefAfter.includes('orca-preview.') && !hrefAfter.includes('orca-internal'),
+    hrefAfter.includes('mio-preview.') && !hrefAfter.includes('mio-internal'),
     `guest left the grant page: ${String(hrefAfter).slice(0, 120)}`
   )
   step('guest stayed on the grant page')
@@ -315,7 +315,7 @@ try {
         (event) =>
           event?.browserPageId === wanted &&
           event?.eventType === 'did-fail-load' &&
-          !String(event?.url ?? '').includes('orca-internal')
+          !String(event?.url ?? '').includes('mio-internal')
       ),
     PAGE_ID
   )

@@ -1,5 +1,10 @@
-import { invokeNative, isTauriNativeHost } from '@/web/tauri-native-host'
-import type { DebugGet, DebugSessionState, DebugSet } from './debug-session-lifecycle'
+import { invokeDebug, hasDebugTransport } from './debug-runtime-connection'
+import {
+  captureDebugFrame,
+  type DebugGet,
+  type DebugSessionState,
+  type DebugSet
+} from './debug-session-lifecycle'
 import type { DebugStepInTarget } from './debug-session-types'
 import { locateStepTargets, targetsOnLine } from './debug-smart-step-match'
 
@@ -23,7 +28,7 @@ export function createDebugSmartStepActions(set: DebugSet, get: DebugGet): Debug
         activeSessionId === null ||
         activeFrameId === null ||
         status !== 'stopped' ||
-        !isTauriNativeHost()
+        !hasDebugTransport()
       ) {
         return
       }
@@ -31,11 +36,15 @@ export function createDebugSmartStepActions(set: DebugSet, get: DebugGet): Debug
         await get().stepInto()
         return
       }
+      const current = captureDebugFrame(get)
       try {
-        const raw = await invokeNative<DebugStepInTarget[]>('poc_debug_step_in_targets', {
+        const raw = await invokeDebug<DebugStepInTarget[]>('step_in_targets', {
           session: activeSessionId,
           frameId: activeFrameId
         })
+        if (!current()) {
+          return
+        }
         const matchesLine =
           lineContext != null &&
           stoppedLocation != null &&
@@ -49,7 +58,7 @@ export function createDebugSmartStepActions(set: DebugSet, get: DebugGet): Debug
         const threadId = activeThreadId ?? 1
         if (targets.length === 1 && targets[0]) {
           set({ status: 'running', stoppedLocation: null, smartStep: null })
-          await invokeNative('poc_debug_step_in_target', {
+          await invokeDebug('step_in_target', {
             session: activeSessionId,
             threadId,
             targetId: targets[0].id
@@ -105,11 +114,11 @@ export function createDebugSmartStepActions(set: DebugSet, get: DebugGet): Debug
         targetId ??
         (current.inline ? current.inline.ranges[current.inline.index]?.id : current.targets[0]?.id)
       set({ smartStep: null })
-      if (resolved == null || !isTauriNativeHost()) {
+      if (resolved == null || !hasDebugTransport()) {
         return
       }
       set({ status: 'running', stoppedLocation: null })
-      await invokeNative('poc_debug_step_in_target', {
+      await invokeDebug('step_in_target', {
         session: current.sessionId,
         threadId: current.threadId,
         targetId: resolved

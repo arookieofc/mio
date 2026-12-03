@@ -3,13 +3,13 @@
 import { BotOfferAnswerParams } from '../../../../shared/bots/bot-offer-answers'
 import { runtimeBotChats } from '../../../bots/bot-chat-session'
 import { botOfSession } from '../../../bots/bot-session-tabs'
-import type { OrcaRuntimeService } from '../../orca-runtime'
+import type { MioRuntimeService } from '../../mio-runtime'
 import { defineMethod, InvalidArgumentError } from '../core'
 import { ownerOnly } from './bots-caller-gates'
 
 /** Sends `line` as a card answer into `sessionId`, which must be one of the bot's chats, or into its Chat. */
 export async function tellBotCardAnswer(
-  runtime: OrcaRuntimeService,
+  runtime: MioRuntimeService,
   botId: string,
   sessionId: string | undefined,
   line: string
@@ -33,7 +33,7 @@ export const BOT_OFFER_ANSWER_METHOD = defineMethod({
   permission: 'workspace',
   params: BotOfferAnswerParams,
   handler: async ({ botId, sessionId, text }, context) => {
-    ownerOnly(context, 'Only your owner answers offer cards, in Orca.')
+    ownerOnly(context, 'Only your owner answers offer cards, in Mio.')
     context.runtime.bots.assertEnabled()
     return tellBotCardAnswer(context.runtime, botId, sessionId, text)
   }

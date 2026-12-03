@@ -1,4 +1,9 @@
 import {
+  detectDominantEol,
+  toLf,
+  restoreEol
+} from '../../../../../../shared/editor/saving/editor-end-of-line'
+import {
   applyPatches,
   cleanupEfficiency,
   cleanupSemantic,
@@ -105,24 +110,6 @@ export function reconcileSerializedMarkdown({
 
 function stripTrailingNewlines(lfText: string): string {
   return lfText.replace(/\n+$/, '')
-}
-
-function detectDominantEol(text: string): '\n' | '\r\n' {
-  if (!text.includes('\r')) {
-    return '\n'
-  }
-  const totalLf = (text.match(/\n/g) ?? []).length
-  const crlf = (text.match(/\r\n/g) ?? []).length
-  const lfOnly = totalLf - crlf
-  return crlf > 0 && crlf >= lfOnly ? '\r\n' : '\n'
-}
-
-function toLf(text: string): string {
-  return text.replace(/\r\n/g, '\n')
-}
-
-function restoreEol(lfText: string, eol: '\n' | '\r\n'): string {
-  return eol === '\r\n' ? lfText.replace(/\n/g, '\r\n') : lfText
 }
 
 function normalizeForSafety(text: string): string {

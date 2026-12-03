@@ -1,3 +1,4 @@
+import { useWorktreeHasChatTurnDiffs } from '@/store/native-chat/chat-turn-diffs-store'
 import { useMemo } from 'react'
 import { Bug } from 'lucide-react'
 import { useAppStore } from '@/store'
@@ -61,6 +62,7 @@ export function useRightSidebarActivityItems({
     activeWorktreeId ? (s.getKnownWorktreeById(activeWorktreeId) ?? null) : null
   )
   const activeRepo = useRepoById(activeWorktree?.repoId ?? null)
+  const hasChatChanges = useWorktreeHasChatTurnDiffs(activeWorktreeId)
   const activeWorkspaceScope = parseWorkspaceKey(activeWorktreeId ?? '')
   const isFolderWorkspace = activeWorkspaceScope?.type === 'folder'
   const isFolder = isFolderWorkspace || (activeRepo ? isFolderRepo(activeRepo) : false)
@@ -71,7 +73,7 @@ export function useRightSidebarActivityItems({
   const groupMembers = useBotGroupMembers(group)
   const now = useBotNow(bot)
   const { needs } = now
-  // A bot's first tab is Home: its badge counts Orca's asks and items in Needs you. A group's counts
+  // A bot's first tab is Home: its badge counts Mio's asks and items in Needs you. A group's counts
   // its members' as their own tabs do, published by its open panel.
   const botNeedsYou = useBotNeedsYouCount(bot, now)
   const groupNeedsYou = usePublishedBotsNeedsYou(groupMembers)
@@ -166,6 +168,7 @@ export function useRightSidebarActivityItems({
           hasRemoteHost,
           isBot,
           isGroupHome,
+          hasChatChanges,
           hasChatWorkers
         }),
         (item) => activityItemStatus(item, checksStatus)
@@ -178,6 +181,7 @@ export function useRightSidebarActivityItems({
       isBot,
       isGroupHome,
       hasChatWorkers,
+      hasChatChanges,
       checksStatus
     ]
   )

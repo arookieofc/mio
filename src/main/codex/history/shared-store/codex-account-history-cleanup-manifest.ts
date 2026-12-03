@@ -10,11 +10,11 @@ import { MANIFEST_VERSION, isCurrentManifest } from './codex-account-history-cle
 import { readEntries, regularFiles } from './codex-account-history-folder-listing'
 
 /** In each account home: the old data sharing left behind, kept until a later release deletes it. */
-export const HISTORY_CLEANUP_MANIFEST = '.orca-history-cleanup.json'
+export const HISTORY_CLEANUP_MANIFEST = '.mio-history-cleanup.json'
 /** One form of a rollout whose other form the store holds, kept out so it holds one. */
-export const SET_ASIDE_ROLLOUTS_DIR = '.orca-set-aside-rollouts'
+export const SET_ASIDE_ROLLOUTS_DIR = '.mio-set-aside-rollouts'
 /** The account's own databases from before sharing stopped; kept, never read again. */
-export const PRE_SHARE_DATABASES_DIR = '.orca-pre-share-db'
+export const PRE_SHARE_DATABASES_DIR = '.mio-pre-share-db'
 export const CODEX_DATABASE_FILE = /\.sqlite(?:-wal|-shm)?$/
 
 /** `path` is relative to its home with `/` separators. */
@@ -41,7 +41,7 @@ export type LeftBehindRollout = FileFacts & {
 export type CodexHistoryCleanupManifest = {
   version: typeof MANIFEST_VERSION
   storeHome: string
-  /** The first and latest fully shared pass (about one per Orca run) since sharing was off. */
+  /** The first and latest fully shared pass (about one per Mio run) since sharing was off. */
   firstSharedAt: string | null
   lastSharedAt: string | null
   sharedPasses: number

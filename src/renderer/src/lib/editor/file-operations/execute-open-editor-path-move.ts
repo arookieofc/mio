@@ -17,7 +17,7 @@ import {
 } from '@/lib/editor/file-operations/open-editor-move-owner'
 import { documentFolderAccess } from '@/lib/files/access/local-file-access'
 import { contentRekeyOutcome } from '@/runtime/workspace-layout/intents/layout-owner-content-rekeys'
-import { ORCA_LAYOUT_OWNER_IS_MAIN } from '../../../../../shared/workspace-layout/layout-owner-switch'
+import { MIO_LAYOUT_OWNER_IS_MAIN } from '../../../../../shared/workspace-layout/layout-owner-switch'
 
 let moveOperationCounter = 0
 
@@ -30,8 +30,16 @@ export async function executeOpenEditorPathMove(args: {
   worktreePath: string
   /** The moved file is a user-named document: main allows any destination, and the move back. */
   documentScoped?: boolean
+  mutation?: { forward: () => Promise<void>; rollback: () => Promise<void> }
 }): Promise<void> {
   const { context, fromPath, toPath, worktreeId, worktreePath } = args
+  const rename = (from: string, to: string) =>
+    renameRuntimePath(
+      context,
+      from,
+      to,
+      args.documentScoped ? documentFolderAccess(from) : undefined
+    )
   const operationId = `editor-move-${(moveOperationCounter += 1)}`
 
   // Scope by host: identical absolute paths on other SSH/runtime/local hosts name untouched files.
@@ -63,19 +71,27 @@ export async function executeOpenEditorPathMove(args: {
   }
 
   // Wait for autosaves so a trailing write cannot recreate the old path after rename.
-  await Promise.all(affected.map((f) => requestEditorSaveQuiesce({ fileId: f.id })))
-
-  try {
-    await renameRuntimePath(
-      context,
-      fromPath,
-      toPath,
-      args.documentScoped ? documentFolderAccess(fromPath) : undefined
-    )
-  } catch (err) {
-    for (const subOperationId of ownerSubOps) {
-      settleEditorPathMove(subOperationId)
+  const releases: (() => void)[] = []
+  const finish = (): void => {
+    for (const release of releases) {
+      release()
     }
+    for (const id of ownerSubOps) {
+      settleEditorPathMove(id)
+    }
+  }
+  try {
+    for (const file of affected) {
+      releases.push(
+        await requestEditorSaveQuiesce({
+          fileId: file.id,
+          discard: args.mutation ? true : undefined
+        })
+      )
+    }
+    await (args.mutation?.forward() ?? rename(fromPath, toPath))
+  } catch (err) {
+    finish()
     throw err
   }
 
@@ -94,7 +110,7 @@ export async function executeOpenEditorPathMove(args: {
       moveOperationId: operationId
     })
     if (
-      ORCA_LAYOUT_OWNER_IS_MAIN &&
+      MIO_LAYOUT_OWNER_IS_MAIN &&
       rekeyResult.ok &&
       !(await contentRekeyOutcome(affected.map((file) => file.id)))
     ) {
@@ -104,12 +120,7 @@ export async function executeOpenEditorPathMove(args: {
       // Undo disk rename if editor rekey fails, or the open source session would point to a vanished path.
       let rollbackError: unknown
       try {
-        await renameRuntimePath(
-          context,
-          toPath,
-          fromPath,
-          args.documentScoped ? documentFolderAccess(toPath) : undefined
-        )
+        await (args.mutation?.rollback() ?? rename(toPath, fromPath))
       } catch (err) {
         rollbackError = err
       }
@@ -128,9 +139,7 @@ export async function executeOpenEditorPathMove(args: {
       notifyHostOfMirroredEditorClose(mirrorState, file.worktreeId, file.id)
     }
   } finally {
-    for (const subOperationId of ownerSubOps) {
-      settleEditorPathMove(subOperationId)
-    }
+    finish()
   }
 
   // Verify gated destinations proactively so dropped/coalesced watcher events cannot leave autosave blocked.

@@ -1,3 +1,4 @@
+import { OPENIDEA_METHODS } from './editor/openidea'
 import { EAGER_CORE_RPC_METHODS, EAGER_SERVICE_RPC_METHODS } from './eager-rpc-method-registry'
 import { BOT_RPC_METHODS } from './bot-rpc-methods'
 import { CONNECTOR_METHODS } from './connectors/connector'
@@ -57,10 +58,10 @@ import { USAGE_ANALYTICS_METHODS } from './host-management/usage-analytics'
 import { ACCOUNT_METHODS } from './accounts/accounts'
 import { CODEX_CONFIG_SYNC_METHODS } from './accounts/codex-config-sync-methods'
 import { ANTIGRAVITY_ACCOUNT_METHODS } from './accounts/antigravity-accounts'
-import { ORCA_ACCOUNT_METHODS } from './orca-account'
+import { MIO_ACCOUNT_METHODS } from './mio-account'
 import { USAGE_CREDENTIAL_METHODS } from './accounts/usage-credentials'
 import { GITHUB_METHODS } from './source-control/github/github'
-import { ORCAD_MIGRATION_METHODS } from './orcad/orcad-migration'
+import { MIOD_MIGRATION_METHODS } from './miod/miod-migration'
 import { WORKSPACE_CLEANUP_RUNNER_METHODS } from './workspaces/workspace-cleanup-runner-methods'
 import { WORKTREE_ARCHIVE_METHODS } from './workspaces/worktree-archive-methods'
 import { AGENT_CONVERSATION_METHODS } from './agent-conversations/agent-conversation-methods'
@@ -70,7 +71,7 @@ import { GIT_METHODS } from './source-control/git/git'
 import { PIPELINE_CONFIG_METHODS } from './pipeline-config'
 import { CLIPBOARD_METHODS } from './clipboard/clipboard'
 import { CLI_METHODS } from './cli'
-import { ORCAD_TERMINAL_CENSUS_METHODS } from './orcad/orcad-terminal-census'
+import { MIOD_TERMINAL_CENSUS_METHODS } from './miod/miod-terminal-census'
 import { SESSION_TERMINAL_SCROLLBACK_METHODS } from './terminal/session-terminal-scrollback'
 import { WORKTREE_AUTO_NAME_METHODS } from './workspaces/worktree-auto-name-methods'
 import { TERMINAL_ORPHAN_METHODS } from './terminal/terminal-orphan'
@@ -88,8 +89,8 @@ import { NATIVE_CHAT_METHODS } from './native-chat/native-chat'
 // Keep registration order and the full RPC/security surface visible in one manifest.
 const CORE_RPC_METHODS = [
   ...EAGER_CORE_RPC_METHODS,
-  ...ORCAD_TERMINAL_CENSUS_METHODS,
-  ...ORCAD_MIGRATION_METHODS,
+  ...MIOD_TERMINAL_CENSUS_METHODS,
+  ...MIOD_MIGRATION_METHODS,
   ...SESSION_TERMINAL_SCROLLBACK_METHODS,
   ...AI_VAULT_METHODS,
   ...ARTIFACT_METHODS,
@@ -115,6 +116,7 @@ const CORE_RPC_METHODS = [
 
 const SERVICE_RPC_METHODS = [
   ...EAGER_SERVICE_RPC_METHODS,
+  ...OPENIDEA_METHODS,
   ...TERMINAL_ORPHAN_METHODS,
   ...BROWSER_CORE_METHODS,
   ...BROWSER_IDENTITY_METHODS,
@@ -133,7 +135,7 @@ const SERVICE_RPC_METHODS = [
   ...ACCOUNT_METHODS,
   ...CODEX_CONFIG_SYNC_METHODS,
   ...ANTIGRAVITY_ACCOUNT_METHODS,
-  ...ORCA_ACCOUNT_METHODS,
+  ...MIO_ACCOUNT_METHODS,
   ...GOOGLE_METHODS,
   ...GOOGLE_READ_METHODS,
   ...GOOGLE_FILES_METHODS,

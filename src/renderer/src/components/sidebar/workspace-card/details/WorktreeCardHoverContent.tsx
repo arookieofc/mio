@@ -68,10 +68,10 @@ export function WorktreeCardHoverContent({
   onWorkspaceTitleEditingChange,
   onEditIssue,
   onEditComment,
-  onOpenGitHubIssueInOrca,
+  onOpenGitHubIssueInMio,
   onOpenIssueInBrowser,
-  onOpenLinearIssueInOrca,
-  onOpenReviewInOrca,
+  onOpenLinearIssueInMio,
+  onOpenReviewInMio,
   onUnlinkReview,
   onOpenAutomation,
   onOpenAutomationRun,
@@ -95,9 +95,9 @@ export function WorktreeCardHoverContent({
 
   const taskActions = getWorktreeCardTaskActions(closeHover, {
     onEditIssue,
-    onOpenGitHubIssueInOrca,
+    onOpenGitHubIssueInMio,
     onOpenIssueInBrowser,
-    onOpenLinearIssueInOrca
+    onOpenLinearIssueInMio
   })
 
   return (
@@ -140,7 +140,7 @@ export function WorktreeCardHoverContent({
                 onManageLinks={onManageLinks ? dismissAndRun(onManageLinks) : undefined}
                 reviewMenuOpen={reviewMenuOpen}
                 onReviewMenuOpenChange={handleReviewMenuOpenChange}
-                onOpenReviewInOrca={onOpenReviewInOrca}
+                onOpenReviewInMio={onOpenReviewInMio}
                 onOpenLink={onOpenLink}
                 onUnlinkReview={onUnlinkReview}
                 closeHover={closeHover}
@@ -173,7 +173,7 @@ export function WorktreeCardHoverContent({
                 item={item}
                 review={live}
                 onOpenChange={handleReviewMenuOpenChange}
-                onOpenInOrca={onOpenReviewInOrca}
+                onOpenInMio={onOpenReviewInMio}
                 onUnlink={onUnlinkReview}
                 closeHover={closeHover}
               />

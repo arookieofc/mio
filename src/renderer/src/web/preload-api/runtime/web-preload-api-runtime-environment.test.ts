@@ -30,7 +30,7 @@ describe('web runtime environment identity', () => {
 
     await expect(
       globals.window.api.runtimeEnvironments.resolve({ selector: 'web-server-a' })
-    ).rejects.toThrow('Unknown Orca runtime environment: web-server-a')
+    ).rejects.toThrow('Unknown Mio runtime environment: web-server-a')
   })
 
   it('keeps the current host when verification rejects an incompatible replacement', async () => {
@@ -50,7 +50,7 @@ describe('web runtime environment identity', () => {
     }))
     const globals = installBrowserGlobals('Linux')
     writeStoredRuntimeEnvironment(globals.storage, 'web-server-a')
-    const previousStored = globals.storage.getItem('orca.web.runtimeEnvironment.v1')
+    const previousStored = globals.storage.getItem('mio.web.runtimeEnvironment.v1')
     const { installWebPreloadApi } = await import('../../web-preload-api')
     installWebPreloadApi()
 
@@ -60,7 +60,7 @@ describe('web runtime environment identity', () => {
         pairingCode: encodePairingCode()
       })
     ).resolves.toMatchObject({ ok: false, kind: 'protocol-incompatible' })
-    expect(globals.storage.getItem('orca.web.runtimeEnvironment.v1')).toBe(previousStored)
+    expect(globals.storage.getItem('mio.web.runtimeEnvironment.v1')).toBe(previousStored)
     await expect(globals.window.api.runtimeEnvironments.list()).resolves.toMatchObject([
       { id: 'web-server-a' }
     ])

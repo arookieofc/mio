@@ -20,7 +20,13 @@ import { grantRestoredHostFile } from '../../file-ownership/restored-host-file-g
 import { captureRuntimeEnvironmentRequestRevision } from '@/runtime/rpc/environment-revisions/runtime-environment-revision'
 
 /** Only overwrite grants disk-conflict consent; convert grants non-UTF-8 conversion consent. Other explicit saves remain guarded. */
-export type EditorSaveTrigger = 'autosave' | 'user' | 'convert' | 'restart' | 'overwrite'
+export type EditorSaveTrigger =
+  | 'autosave'
+  | 'user'
+  | 'convert'
+  | 'restart'
+  | 'before-run'
+  | 'overwrite'
 
 /** Only written counts as saved; refusals return a reason and write errors reject. */
 export type EditorSaveResult = 'written' | 'blocked-stale' | 'not-utf8' | 'failed'
@@ -115,7 +121,7 @@ export function editorSavePrecondition(
   return {
     kind: 'guarded',
     signature: baseline,
-    allowMissing: trigger !== 'autosave',
+    allowMissing: trigger !== 'autosave' && trigger !== 'before-run',
     // Only confirmed conversion may replace bytes that failed UTF-8 decoding.
     requireLosslessUtf8: trigger !== 'convert'
   }

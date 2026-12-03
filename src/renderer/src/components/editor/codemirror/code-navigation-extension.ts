@@ -1,3 +1,4 @@
+import { captureEditorNavigation } from './openidea-navigation'
 import { EditorSelection, Prec, StateEffect, StateField, type Extension } from '@codemirror/state'
 import { Decoration, EditorView, ViewPlugin, keymap, type DecorationSet } from '@codemirror/view'
 import { useCodeIntelligenceStore } from '@/store/code-intelligence/use-code-intelligence-store'
@@ -5,6 +6,7 @@ import {
   isPrimaryNavModifier,
   posToLineCol,
   stringLiteralAtPosition,
+  showHierarchyAtCursor,
   triggerCodeAction,
   wordAtPosition,
   type CodeNavigationContext
@@ -147,6 +149,7 @@ function createCtrlHoverAndClickPlugin(getContext: () => CodeNavigationContext):
         const { line, column } = posToLineCol(view.state.doc, clickedPos)
         const word = wordAtPosition(view.state.doc, clickedPos)?.text ?? ''
         useCodeIntelligenceStore.getState().openContextMenu({
+          navigation: captureEditorNavigation(view),
           filePath: ctx.filePath,
           workspaceRoot: ctx.workspaceRoot,
           language: ctx.language,
@@ -223,6 +226,42 @@ export function createCodeNavigationExtension(getContext: () => CodeNavigationCo
         key: 'Mod-Shift-o',
         run: (view) => {
           triggerCodeAction(view, getContext(), 'outline')
+          return true
+        }
+      },
+      { key: 'Alt-Shift-h', run: (view) => showHierarchyAtCursor(view, 'call') },
+      { key: 'Alt-Shift-t', run: (view) => showHierarchyAtCursor(view, 'type') },
+      {
+        key: 'Alt-Shift-f',
+        run: (view) => {
+          const edit = captureEditorNavigation(view)?.editDocument
+          if (!edit) {
+            return false
+          }
+          edit(view.state.selection.main.empty ? 'formatDocument' : 'formatSelection')
+          return true
+        }
+      },
+      {
+        key: 'Alt-Shift-o',
+        run: (view) => {
+          const edit = captureEditorNavigation(view)?.editDocument
+          if (!edit) {
+            return false
+          }
+          edit('organizeImports')
+          return true
+        }
+      },
+      {
+        key: 'Mod-.',
+        run: (view) => {
+          const { line, column } = posToLineCol(view.state.doc, view.state.selection.main.head)
+          const req = captureEditorNavigation(view)?.quickFixes?.(line, column)
+          if (!req) {
+            return false
+          }
+          useCodeIntelligenceStore.setState({ quickFixRequest: req })
           return true
         }
       },

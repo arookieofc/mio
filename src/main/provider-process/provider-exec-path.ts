@@ -17,11 +17,11 @@ export function resolveProviderExecPath(platform: NodeJS.Platform = process.plat
       app.getAppPath(),
       'native/provider-exec/.build',
       `${platform}-${process.arch}`,
-      'orca-provider-exec'
+      'mio-provider-exec'
     )
   }
   const resourcesRoot = packagedResourcesRoot(app.getAppPath())
   return platform === 'darwin'
-    ? join(resourcesRoot, '..', 'MacOS', 'orca-provider-exec')
-    : join(resourcesRoot, 'bin', 'orca-provider-exec')
+    ? join(resourcesRoot, '..', 'MacOS', 'mio-provider-exec')
+    : join(resourcesRoot, 'bin', 'mio-provider-exec')
 }
