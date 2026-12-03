@@ -1,5 +1,5 @@
-// Chat naming on agy runs each time on a home of its own, never agy's ~/.gemini or Orca's chat home,
-// so its session lands in no history anyone reads; Orca removes the home once agy exits.
+// Chat naming on agy runs each time on a home of its own, never agy's ~/.gemini or Mio's chat home,
+// so its session lands in no history anyone reads; Mio removes the home once agy exits.
 
 import { stat } from 'node:fs/promises'
 import type { AcpLaunchSpec, AcpTextTaskHome } from '../acp/launch/acp-launch-contract'
@@ -9,30 +9,30 @@ import { agyCredentialPresence } from './agy-credential-presence'
 import { antigravityKeyringFallbackMarker } from './native-credential-backend'
 import { agySignsInWithPersonalGoogle, isAntigravityHostAccountHome } from './antigravity-host-acp'
 import {
-  agyOrcaHomeArgs,
+  agyMioHomeArgs,
   antigravityAgyNamingAccount,
-  antigravityOrcaHomeFolder
-} from './antigravity-agy-orca-home'
-import { isAgySignInSelector } from './antigravity-agy-orca-home-environment'
+  antigravityMioHomeFolder
+} from './antigravity-agy-mio-home'
+import { isAgySignInSelector } from './antigravity-agy-mio-home-environment'
 import { antigravityUserHome } from './antigravity-chat-user-skills'
 
-/** A naming run for a chat on agy's own home or one Orca owns, signed in as that chat is. */
+/** A naming run for a chat on agy's own home or one Mio owns, signed in as that chat is. */
 export function antigravityChatNamingHome(
-  orcaHomeSpec: AcpLaunchSpec,
+  mioHomeSpec: AcpLaunchSpec,
   chatHome: AgentSessionAccountHome,
   folder: string
 ): AcpTextTaskHome | null {
   const onAgyHome = isAntigravityHostAccountHome(chatHome)
-  if (!onAgyHome && !antigravityOrcaHomeFolder(chatHome)) {
+  if (!onAgyHome && !antigravityMioHomeFolder(chatHome)) {
     return null
   }
   const home = { variable: 'GEMINI_HOME', path: folder }
   return {
     home,
     spec: {
-      ...orcaHomeSpec,
+      ...mioHomeSpec,
       account: antigravityAgyNamingAccount(folder),
-      args: (options) => [...orcaHomeSpec.args(options), ...agyOrcaHomeArgs(home)]
+      args: (options) => [...mioHomeSpec.args(options), ...agyMioHomeArgs(home)]
     },
     admits: (launch) => admitsAntigravityNaming(onAgyHome, launch)
   }

@@ -1,6 +1,6 @@
-# Orca Tauri 2 Desktop
+# Mio Tauri 2 Desktop
 
-This folder houses Orca's **Tauri 2** desktop shell (`src-tauri` + launcher scripts). Electron has been completely removed from the repository; Tauri 2 + the bundled Node 24 `orcad` sidecar runtime is now Orca's sole desktop architecture. See [`../ROADMAP.md`](../ROADMAP.md) for completed milestones and remaining platform hardening items.
+This folder houses Mio's **Tauri 2** desktop shell (`src-tauri` + launcher scripts). Electron has been completely removed from the repository; Tauri 2 + the bundled Node 24 `miod` sidecar runtime is now Mio's sole desktop architecture. See [`../ROADMAP.md`](../ROADMAP.md) for completed milestones and remaining platform hardening items.
 
 ## Run on Windows
 
@@ -16,13 +16,13 @@ The explicit Tauri alias `pnpm run dev:tauri` runs the same flow. Build release 
 pnpm run build:tauri
 ```
 
-The command rebuilds the development `orcad` bundle before starting Tauri, so a fresh checkout does
+The command rebuilds the development `miod` bundle before starting Tauri, so a fresh checkout does
 not require a hidden prerequisite. To iterate on the Rust shell without rebuilding the Node bundle,
 run `node tauri-poc/scripts/run-dev.mjs` after the bundle has been built once.
 
 It starts Vite alongside the Rust shell, launches the native window with
-`ORCA_BACKGROUND_LAUNCH=1` by default, and supplies the current Node executable automatically.
-Set `ORCA_BACKGROUND_LAUNCH=0` only when you explicitly want an interactive development window.
+`MIO_BACKGROUND_LAUNCH=1` by default, and supplies the current Node executable automatically.
+Set `MIO_BACKGROUND_LAUNCH=0` only when you explicitly want an interactive development window.
 The development server uses a strict port so a stale or unrelated Vite process cannot make Tauri
 silently load the wrong renderer.
 
@@ -32,11 +32,11 @@ daemon. In development the launcher handles the restart exit code and keeps Vite
 builds use Tauri's exit/restart lifecycle so the single-instance lock is released before relaunch.
 
 To verify that lifecycle on Windows without showing a window, start the development app with
-`ORCA_BACKGROUND_LAUNCH=1` and `WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS=--remote-debugging-port=9224`,
+`MIO_BACKGROUND_LAUNCH=1` and `WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS=--remote-debugging-port=9224`,
 then run in another terminal:
 
 ```powershell
-$env:ORCA_BACKGROUND_LAUNCH="1"
+$env:MIO_BACKGROUND_LAUNCH="1"
 node tauri-poc/scripts/check-restart.mjs
 ```
 
@@ -46,25 +46,25 @@ Screenshots are saved in `.cache/tauri-restart-check`. This is a startup/restart
 proof of full terminal/session restoration or cross-platform parity.
 
 Administrator elevation stays a native action too: `poc_restart_as_administrator`
-reuses the bundled `orca-administrator-restart.exe` helper (staged beside the
+reuses the bundled `mio-administrator-restart.exe` helper (staged beside the
 CLI launcher by `prepare-release-runtime.mjs`) and reports the same
 installed-app error in development that Electron throws outside the installed
 Windows app. Verify without triggering UAC via:
 
 ```powershell
-$env:ORCA_BACKGROUND_LAUNCH="1"
+$env:MIO_BACKGROUND_LAUNCH="1"
 node tauri-poc/scripts/check-restart-as-administrator.mjs
 ```
 
 The elevated instance carries the marker back: on boot the renderer
 takes it once via `poc_take_elevation_restart_request`, and when the
 new token is actually elevated it restarts the owned persistent daemon
-through orcad (`terminalDaemon.restart`) before App mounts, so local
+through miod (`terminalDaemon.restart`) before App mounts, so local
 terminals run under the new token. Verify the take-once latch without
 elevation via:
 
 ```powershell
-$env:ORCA_BACKGROUND_LAUNCH="1"
+$env:MIO_BACKGROUND_LAUNCH="1"
 node tauri-poc/scripts/check-elevation-restart.mjs
 ```
 
@@ -75,7 +75,7 @@ spawning PowerShell, and the renderer merges it over the web empty-list
 fallback. Verify against the hidden development app via:
 
 ```powershell
-$env:ORCA_BACKGROUND_LAUNCH="1"
+$env:MIO_BACKGROUND_LAUNCH="1"
 node tauri-poc/scripts/check-system-fonts.mjs
 ```
 
@@ -91,7 +91,7 @@ through the authorized-external staging channel (`poc_stage_external_paths`
   development app via:
 
 ```powershell
-$env:ORCA_BACKGROUND_LAUNCH="1"
+$env:MIO_BACKGROUND_LAUNCH="1"
 node tauri-poc/scripts/check-ghostty-import.mjs
 node tauri-poc/scripts/check-warp-theme-import.mjs
 ```
@@ -99,7 +99,7 @@ node tauri-poc/scripts/check-warp-theme-import.mjs
 The same hidden development app can verify real terminal directory changes:
 
 ```powershell
-$env:ORCA_BACKGROUND_LAUNCH="1"
+$env:MIO_BACKGROUND_LAUNCH="1"
 node tauri-poc/scripts/check-terminal-cwd.mjs
 ```
 
@@ -122,27 +122,27 @@ pnpm exec vite --config vite.web.config.ts --host 127.0.0.1 --port 5174 --strict
 In a second terminal:
 
 ```powershell
-$env:ORCA_DEV_REPO_ROOT=(Get-Location).Path
-$env:ORCA_BACKGROUND_LAUNCH="1"
+$env:MIO_DEV_REPO_ROOT=(Get-Location).Path
+$env:MIO_BACKGROUND_LAUNCH="1"
 cargo run --manifest-path tauri-poc/src-tauri/Cargo.toml
 ```
 
-The Tauri process starts the development `orcad` bundle, imports its runtime-scoped pairing offer
+The Tauri process starts the development `miod` bundle, imports its runtime-scoped pairing offer
 before mounting the renderer, and asks the existing launcher IPC contract to stop it on exit. The
-development runtime is deliberately built into `.cache/orcad-dev`; it is not a release artifact.
+development runtime is deliberately built into `.cache/miod-dev`; it is not a release artifact.
 
-For a packaged build, `beforeBuildCommand` also builds `orcad`, stages the bundled Node runtime and
+For a packaged build, `beforeBuildCommand` also builds `miod`, stages the bundled Node runtime and
 the supervisor into `tauri-poc/resources`, and then builds the Tauri bundle. The staged
-`orcad` slot includes the Windows CLI launcher (`bin/orca.exe`, the same slot command
+`miod` slot includes the Windows CLI launcher (`bin/mio.exe`, the same slot command
 Electron ships), which the packaged admin probe runs from the resources bundle;
 `prepare-release-runtime.mjs` fails the build instead of shipping a bundle without it. That path requires the
 same patched `node-pty` native toolchain as the Electron release build; it must not silently fall
 back to an upstream `node-pty` binary.
 
-Packaged Tauri uses the same default runtime profile as Electron (`%APPDATA%/Orca` on Windows,
-`~/Library/Application Support/Orca` on macOS, and `$XDG_CONFIG_HOME/Orca` or `~/.config/Orca` on
-Linux). Set `ORCA_TAURI_RUNTIME_PROFILE` for an isolated test profile. The development default
-remains `.cache/tauri-orcad-profile` so it cannot lock or mutate a running Electron profile.
+Packaged Tauri uses the same default runtime profile as Electron (`%APPDATA%/Mio` on Windows,
+`~/Library/Application Support/Mio` on macOS, and `$XDG_CONFIG_HOME/Mio` or `~/.config/Mio` on
+Linux). Set `MIO_TAURI_RUNTIME_PROFILE` for an isolated test profile. The development default
+remains `.cache/tauri-miod-profile` so it cannot lock or mutate a running Electron profile.
 
 ## Native capability slice
 
@@ -153,10 +153,10 @@ first native slice covers the low-risk operations that the renderer already expe
 - Windows clipboard images and Explorer-style file paths, including bounded PNG conversion,
   runtime/structured-chat image attachment staging, and workspace-root authorization;
   restored native-chat composer pastes re-verify against the same
-  `ORCA_USER_DATA/native-chat-pastes` folder the paired runtime writes to —
+  `MIO_USER_DATA/native-chat-pastes` folder the paired runtime writes to —
   `poc_clipboard_restore_native_chat_pastes` mirrors Electron's realpath
   containment check (named and real folder, symlinks resolved, 256-entry cap)
-  so a draft only reattaches files still inside Orca's own paste folder;
+  so a draft only reattaches files still inside Mio's own paste folder;
 - native file and directory pickers for attachments, images, audio and folders;
 - opening approved external URL schemes, opening a local path, and revealing a path in the file manager (owner-enforced like main: local paths resolve as themselves, WSL hosts through their `\\wsl.localhost` spelling, every other owner refused with the same reason vocabulary; the legacy open call reveals like Electron instead of launching);
 - local path existence checks (shared 128-entry batch cap) and non-overwriting file copies (claimed atomically like COPYFILE_EXCL, half-written retries cleaned up); malformed or disallowed open URLs and file URIs stay silent like Electron main instead of throwing.
@@ -178,10 +178,10 @@ first native slice covers the low-risk operations that the renderer already expe
 - native save dialogs for one-shot downloads and streamed file downloads, with atomic temporary
   files and overwrite rollback.
 - single-instance enforcement: a second launch reuses the existing Tauri process instead of
-  starting another `orcad` owner, and forwards skill-share links plus supported local documents
+  starting another `miod` owner, and forwards skill-share links plus supported local documents
   to the existing renderer window. Proven live by `tauri-poc/scripts/check-second-instance.mjs`.
 - Windows administrator status through the same bundled launcher probe Electron
-  main runs (orca.exe --orca-administrator-status, 3s budget, true/false/null
+  main runs (mio.exe --mio-administrator-status, 3s budget, true/false/null
   vocabulary), so Settings shows the identical elevation row. Proven live by
   auri-poc/scripts/check-admin-status.mjs.
 - Feature-wall tour art through the same asset shapes Electron serves: the
@@ -189,9 +189,9 @@ first native slice covers the low-risk operations that the renderer already expe
   file:// URL when packaged. Proven live by
   auri-poc/scripts/check-feature-wall-assets.mjs.
 - floating terminal cwd, floating markdown directory, picker trust and markdown
-  resolution through the owned orcad runtime (`host.floating.*`), reusing the same
+  resolution through the owned miod runtime (`host.floating.*`), reusing the same
   headless-safe resolvers Electron main calls. Native dialogs stay in the renderer
-  (Tauri dialog plugin) while trust and document resolution run in orcad. The two
+  (Tauri dialog plugin) while trust and document resolution run in miod. The two
   reads are proven live by
   tauri-poc/scripts/check-floating-workspace.mjs.
 - native desktop notifications through Tauri's notification plugin; the existing renderer
@@ -215,7 +215,7 @@ first native slice covers the low-risk operations that the renderer already expe
   (`tauri-poc/scripts/check-shell-availability.mjs` proves a live
   gitBash/pwsh/wsl + distro list against the hidden development app).
 - native user-keybindings file parity: `window.api.keybindings` resolves
-  `~/.orca/keybindings.json` through dedicated Rust read/write commands
+  `~/.mio/keybindings.json` through dedicated Rust read/write commands
   (`poc_read_keybindings_file` / `poc_write_keybindings_file`, atomic
   temp-then-rename like `writeJsonDocument`) instead of the browser
   localStorage fallback, so Settings edits and the file format match
@@ -236,8 +236,8 @@ first native slice covers the low-risk operations that the renderer already expe
 - runtime-owned plugin discovery, consent, enablement, worker execution, logs, installation,
   removal, and marketplace preview/install/rollback through the same RPC boundary used by
   paired clients.
-- a native tray/menu-bar entry with Open Orca, Settings, and Quit actions; an explicit tray
-  Settings action is queued until the renderer mounts, so it is safe to click while Orca is
+- a native tray/menu-bar entry with Open Mio, Settings, and Quit actions; an explicit tray
+  Settings action is queued until the renderer mounts, so it is safe to click while Mio is
   starting in the background. Windows ensure/attention/rebuild round-trips against the live shell in `tauri-poc/scripts/check-tray.mjs`; menu-item clicks still need a visible run with OS-level input, while the id-to-action routing behind those clicks (`tray_menu_route`) is covered by `system_tray` unit tests.
 - a native File/Edit/View/Help application menu with settings, quit, clipboard actions, reload,
   zoom, fullscreen, worktree palette, Appearance toggles, left/right sidebar, setup-guide,
@@ -273,23 +273,23 @@ first native slice covers the low-risk operations that the renderer already expe
   connect/disconnect, remote directory browsing, and direct port forwards through the runtime
   RPC boundary, including persistence across reconnects and app restarts. Password/passphrase
   prompts are bridged through runtime client events. Connection-state fan-out is live too:
-  `window.api.ssh.onStateChanged` forwards orcad `sshStateChanged`, proven with a refused-loopback
+  `window.api.ssh.onStateChanged` forwards miod `sshStateChanged`, proven with a refused-loopback
   connect in `tauri-poc/scripts/check-ssh-direct.mjs` (which also pins the shared failure contract:
-  connect rejects like Electron main and no state is retained). `ssh.testConnection` now probes through orcad (borrowed transport, suppressed fan-out),
+  connect rejects like Electron main and no state is retained). `ssh.testConnection` now probes through miod (borrowed transport, suppressed fan-out),
   proven live by the refused-loopback run in `check-ssh-direct.mjs` which reports the real
   `ECONNREFUSED` instead of the retired stub.
   Password-authenticated direct transport is proven live by `tauri-poc/scripts/check-ssh-transport.mjs` (loopback ssh2 target, bridged password prompt, `testConnection` success with a connected state); its full-`connect` attempt pins the shared dev boundary of reporting `artifacts_unavailable` with no retained state, identical to Electron. Still stubbed on the web client:
-  `needsPassphrasePrompt`. `ssh.needsPassphrasePrompt` now answers from orcad with the
+  `needsPassphrasePrompt`. `ssh.needsPassphrasePrompt` now answers from miod with the
   desktop rule (a declined credential reprompts; otherwise prompt only when the last
   connect needed a passphrase and no live connection caches it), proven live by
   `tauri-poc/scripts/check-ssh-needs-passphrase.mjs` (fresh loopback target answers a
-  real boolean false, and an empty targetId is rejected by the orcad schema while the
+  real boolean false, and an empty targetId is rejected by the miod schema while the
   retired stub ignored its args). `listDetectedPorts`/`onDetectedPortsChanged` stay
   stubbed on the web client, matching Electron's direct path where the handler serves
   an empty list and nothing ever emits the event (detected ports only arrive over the
   managed-server relay); the managed-server relay ladder still
   remains on the Electron path.
-  The legacy relay bridge now runs on orcad too: the bridge host is installed in the Tauri
+  The legacy relay bridge now runs on miod too: the bridge host is installed in the Tauri
   runtime (leases, connection, client events and telemetry mirror the Electron wiring), its
   seven pane channels are `ssh.*LegacyRelayBridgedPane*` RPC methods, pane lifecycle travels
   over four new runtime client events, and the managed-server decision keeps a `bridged`
@@ -299,7 +299,7 @@ first native slice covers the low-risk operations that the renderer already expe
   end to end still needs a host that runs one, which no probe machine here provides.
 - WSL distro hosts when the existing internal WSL gate is enabled: distro discovery, add/remove,
   connect/reconnect, visible-work liveness, account environment propagation, status snapshots and
-  status events all run inside `orcad` through the same runtime RPC boundary. The Tauri client keeps
+  status events all run inside `miod` through the same runtime RPC boundary. The Tauri client keeps
   the Electron gate and disabled-build behavior instead of booting WSL in the background.
 - Claude and Codex account add, re-authenticate, cancel, and sign-in-link flows through a narrowly
   negotiated Tauri desktop capability; ordinary browser clients remain read-only for credentials.
@@ -357,7 +357,7 @@ first native slice covers the low-risk operations that the renderer already expe
 - viewport geometry parity on Windows: the spawn size reaches ConPTY (the shell reports it),
   a viewport claim drives ConPTY to the new size, and a bare resize stays observe-only per the
   multiplex ownership contract — the same rule Electron's remote panes follow through the shared
-  orcad host — while `getSize` bookkeeping tracks every step. Covered live by
+  miod host — while `getSize` bookkeeping tracks every step. Covered live by
   `tauri-poc/scripts/check-terminal-viewport.mjs`.
 - terminal stop, interrupt, buffer-clear and input-mode-reset requests routed to the pane's encoded
   environment owner, even after the user selects a different runtime connection.
@@ -402,18 +402,18 @@ first native slice covers the low-risk operations that the renderer already expe
 
 The adapter is in `src/renderer/src/web/tauri-native-bridge.ts`. It is deliberately layered over
 the existing web API: a normal browser keeps browser fallbacks, while the Tauri desktop shell
-wires operations backed by Rust commands, Tauri plugins, and `orcad` RPC methods.
+wires operations backed by Rust commands, Tauri plugins, and `miod` RPC methods.
 
 ## Scope
 
-Validated on the Tauri 2 + `orcad` runtime (with Electron removed):
+Validated on the Tauri 2 + `miod` runtime (with Electron removed):
 
 - Tauri can host the existing Web renderer without forking the UI.
 - A Rust command can be called by the WebView and return host metadata.
-- Tauri owns development `orcad` startup, readiness, pairing, and graceful owner shutdown.
+- Tauri owns development `miod` startup, readiness, pairing, and graceful owner shutdown.
 - The renderer can create, restore, interact with, and close runtime-backed terminal panes through
   the same `window.api.pty` contract used by the Electron renderer.
-- The packaged resource layout is wired for `orcad`, its supervisor, and the pinned Node runtime;
+- The packaged resource layout is wired for `miod`, its supervisor, and the pinned Node runtime;
   release packaging still depends on the native prebuild toolchain being available.
 - The existing Web pairing flow remains the boundary for runtime access.
 - The paired renderer reaches its landing screen with `window.api` installed and the Tauri window
@@ -424,10 +424,10 @@ Validated on the Tauri 2 + `orcad` runtime (with Electron removed):
   re-dispatched window event (`tauri-poc/scripts/check-guest-shortcut.mjs`).
 - Local diagnostics status, bounded NDJSON bundle collection, redacted preview files, preview
   opening, preview disposal, upload, and remote deletion are now owned by Tauri Rust commands.
-  Upload/delete are enabled only when `ORCA_TAURI_DIAGNOSTICS_TOKEN_ENDPOINT` is configured; the
+  Upload/delete are enabled only when `MIO_TAURI_DIAGNOSTICS_TOKEN_ENDPOINT` is configured; the
   renderer never supplies an endpoint or payload.
 - Crash report submission is also native. Development builds may point it at a test service with
-  `ORCA_TAURI_FEEDBACK_ENDPOINT`; release builds require an HTTPS endpoint.
+  `MIO_TAURI_FEEDBACK_ENDPOINT`; release builds require an HTTPS endpoint.
 
 ## Remaining Platform Hardening & Known Limits
 
@@ -476,7 +476,7 @@ Validated on the Tauri 2 + `orcad` runtime (with Electron removed):
   report plus captured renderer signature read back, guest closed and seed dismissed).
 - Remaining Electron PTY parity (Windows-native terminal capabilities), plus the SSH managed-server/relay
   ladder's end-to-end serving proof against a host that still runs relay-era terminals (the
-  decision, the bridge host, and the `bridged` connect behavior already run on orcad).
+  decision, the bridge host, and the `bridged` connect behavior already run on miod).
   Tauri now exposes renderer-side PTY
   delivery diagnostics; it intentionally does not claim Electron's main-process hidden-delivery
   counters because Tauri does not have that delivery gate.
@@ -563,7 +563,7 @@ Validated on the Tauri 2 + `orcad` runtime (with Electron removed):
   Electron's `webFrame.getZoomFactor()`, proven live by `tauri-poc/scripts/check-window-zoom.mjs`.
   `performNativePaste`/`performNativeSelectionAction` resolve through
   `document.execCommand` in the main renderer — the app-menu paste path already
-  owns Orca-aware targets before it falls back, so the native call only needs
+  owns Mio-aware targets before it falls back, so the native call only needs
   the focused editable to accept the paste (WebView2 has no
   `pasteAndMatchStyle`, so both modes land on plain paste). The
   focus-mirror methods (`setMarkdownEditorFocused`, `setTerminalInputFocused`,
@@ -588,8 +588,8 @@ Validated on the Tauri 2 + `orcad` runtime (with Electron removed):
   restores decorations at startup, matching Electron's 1x-zoom layout. Zoom-level
   repositioning still needs a Tauri runtime setter that does not exist yet, and mac
   visual verification is still pending.
-- Keep-awake-while-agents-run is wired end to end and live-verified on Windows: orcad
-  `OrcadAgentAwakeService` owns the verdict (reuses `AgentAwakeStatusLease`,
+- Keep-awake-while-agents-run is wired end to end and live-verified on Windows: miod
+  `MiodAgentAwakeService` owns the verdict (reuses `AgentAwakeStatusLease`,
   the agent hook-server status stream, and `onSettingsChanged` through
   `normalizeComputerAwakeMode`), publishes it over RPC
   (`agentAwake.getStatus` / `agentAwake.subscribeStatus`), and the renderer
@@ -600,7 +600,7 @@ Validated on the Tauri 2 + `orcad` runtime (with Electron removed):
   window destroy) and re-emits `agentAwake:changed` for the
   `CaffeinateStatusSegment`. Settings (`computerAwakeMode`,
   `keepComputerAwakeWhileAgentsRun`) flow from the renderer through
-  `RuntimeClientSettings` into the orcad profile store. Windows proof: `tauri-poc/scripts/check-keep-awake.mjs`
+  `RuntimeClientSettings` into the miod profile store. Windows proof: `tauri-poc/scripts/check-keep-awake.mjs`
   drives the hidden development app through the Rust command, `window.api.agentAwake.getStatus()`,
   `agentAwake:changed` delivery, and release reset, while the Rust test in `agent_awake.rs`
   executes the `SetThreadExecutionState` call both ways (observing the held OS request needs

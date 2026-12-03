@@ -1,16 +1,16 @@
 import type {
-  OrcadManagedCancelStopResult,
-  OrcadManagedDeployResult,
-  OrcadManagedForgetResult,
-  OrcadManagedRecoveryResult,
-  OrcadManagedRollbackResult,
-  OrcadManagedRuntimeStatus,
-  OrcadManagedStopResult
-} from '../../shared/remote-runtime/orcad-lifecycle/orcad-managed-runtime'
+  MiodManagedCancelStopResult,
+  MiodManagedDeployResult,
+  MiodManagedForgetResult,
+  MiodManagedRecoveryResult,
+  MiodManagedRollbackResult,
+  MiodManagedRuntimeStatus,
+  MiodManagedStopResult
+} from '../../shared/remote-runtime/miod-lifecycle/miod-managed-runtime'
 import {
-  ORCAD_RECOVERY_CHANGED_STATE_CODE,
-  isOrcadUncountedTerminalsDeferral
-} from '../../shared/remote-runtime/orcad-lifecycle/orcad-managed-runtime'
+  MIOD_RECOVERY_CHANGED_STATE_CODE,
+  isMiodUncountedTerminalsDeferral
+} from '../../shared/remote-runtime/miod-lifecycle/miod-managed-runtime'
 import { MANAGED_SERVER_RUNTIME_CAPABILITY } from '../../shared/remote-runtime/protocol/host-runtime-capabilities'
 import type { RuntimeStatus } from '../../shared/remote-runtime/session-graph/runtime-session-contracts'
 import type { CommandHandler, HandlerContext } from '../dispatch/dispatch'
@@ -22,7 +22,7 @@ import { formatManagedServerStatus } from './managed-server-format'
 import { reportAfterClosedConnection } from './managed-server-reconnect'
 
 const UNSUPPORTED_MESSAGE =
-  'This Orca runtime cannot manage servers over SSH. Run this on the computer whose Orca desktop app deployed the server, after updating Orca there.'
+  'This Mio runtime cannot manage servers over SSH. Run this on the computer whose Mio desktop app deployed the server, after updating Mio there.'
 
 // Windows promotion and readiness waits can take ten minutes; allow headroom on slow hosts.
 export const MANAGED_SERVER_ACTION_TIMEOUT_MS = 20 * 60_000
@@ -56,7 +56,7 @@ async function callManagedServer<TResult>(
     if (!readOnly && error instanceof RuntimeClientError && error.code === 'runtime_timeout') {
       throw new RuntimeClientError(
         'managed_server_in_progress',
-        'Stopped waiting, but the desktop may still be running this action. Check `orca environment status` before retrying.'
+        'Stopped waiting, but the desktop may still be running this action. Check `mio environment status` before retrying.'
       )
     }
     throw error
@@ -96,7 +96,7 @@ function report<TResult extends Outcome, TSettled extends TResult['outcome']>(
 ): void {
   const result = response.result
   if (!isSettled(result, settled)) {
-    const reason = result.reason ?? `The managed Orca server action was ${result.outcome}.`
+    const reason = result.reason ?? `The managed Mio server action was ${result.outcome}.`
     const step = nextStep?.(result)
     throw new RuntimeClientError(
       `managed_server_${result.outcome}`,
@@ -116,7 +116,7 @@ function isSettled<TResult extends Outcome, TSettled extends TResult['outcome']>
 
 export const MANAGED_SERVER_HANDLERS: Record<string, CommandHandler> = {
   'environment status': async (context) => {
-    const response = await callManagedServer<OrcadManagedRuntimeStatus>(
+    const response = await callManagedServer<MiodManagedRuntimeStatus>(
       context,
       'managedServer.status',
       selectorOf(context)
@@ -125,14 +125,14 @@ export const MANAGED_SERVER_HANDLERS: Record<string, CommandHandler> = {
   },
   'environment update': async (context) => {
     const force = context.flags.get('force') === true
-    // Like the desktop's confirm: force alone never ends terminals orcad runs itself when they cannot be counted.
+    // Like the desktop's confirm: force alone never ends terminals miod runs itself when they cannot be counted.
     const endInProcessTerminals = force && context.flags.get('yes') === true
     const params = {
       ...selectorOf(context),
       force,
       ...(endInProcessTerminals ? { endInProcessTerminals } : {})
     }
-    const response = await callExpectingRestart<OrcadManagedDeployResult>(
+    const response = await callExpectingRestart<MiodManagedDeployResult>(
       context,
       'managedServer.update',
       params
@@ -152,13 +152,13 @@ export const MANAGED_SERVER_HANDLERS: Record<string, CommandHandler> = {
         !endInProcessTerminals &&
         result.outcome === 'deferred' &&
         result.forceable === true &&
-        isOrcadUncountedTerminalsDeferral(result.code)
+        isMiodUncountedTerminalsDeferral(result.code)
           ? 'To update anyway, re-run with --force --yes: it goes ahead only if no terminal daemon is running, and terminals the server runs itself end.'
           : null
     )
   },
   'environment rollback': async (context) => {
-    const response = await callExpectingRestart<OrcadManagedRollbackResult>(
+    const response = await callExpectingRestart<MiodManagedRollbackResult>(
       context,
       'managedServer.rollback',
       selectorOf(context)
@@ -182,7 +182,7 @@ export const MANAGED_SERVER_HANDLERS: Record<string, CommandHandler> = {
         `Restoring ${params.selector}'s prelaunch snapshot discards what the rejected build changed. Re-run with --yes to confirm.`
       )
     }
-    const response = await callManagedServer<OrcadManagedRecoveryResult>(
+    const response = await callManagedServer<MiodManagedRecoveryResult>(
       context,
       'managedServer.recover',
       acceptChangedState ? { ...params, acceptChangedState } : params
@@ -196,7 +196,7 @@ export const MANAGED_SERVER_HANDLERS: Record<string, CommandHandler> = {
           ? `Recovered ${result.environment.name} (${result.resolution}); active version ${result.activeVersion ?? 'none'}.`
           : 'Nothing to recover.',
       (result) =>
-        !acceptChangedState && 'code' in result && result.code === ORCAD_RECOVERY_CHANGED_STATE_CODE
+        !acceptChangedState && 'code' in result && result.code === MIOD_RECOVERY_CHANGED_STATE_CODE
           ? 'To restore it from the CLI, re-run with --accept-changed-state --yes.'
           : null
     )
@@ -209,7 +209,7 @@ export const MANAGED_SERVER_HANDLERS: Record<string, CommandHandler> = {
         `Stopping ${params.selector} ends its terminals and unlinks it from this machine. Re-run with --yes to confirm.`
       )
     }
-    const response = await callManagedServer<OrcadManagedStopResult>(
+    const response = await callManagedServer<MiodManagedStopResult>(
       context,
       'managedServer.stop',
       params
@@ -230,19 +230,19 @@ export const MANAGED_SERVER_HANDLERS: Record<string, CommandHandler> = {
         `Forgetting ${params.selector} unlinks it from this machine without stopping it on its host. Re-run with --yes to confirm.`
       )
     }
-    const response = await callManagedServer<OrcadManagedForgetResult>(
+    const response = await callManagedServer<MiodManagedForgetResult>(
       context,
       'managedServer.forget',
       params
     )
     report(response, context.json, ['forgotten'], (result) =>
       result.sshTargetId
-        ? `Unlinked ${params.selector} from this machine and disconnected its SSH host. The host was not contacted, so orcad may still be running there; connect the host to set its server up again.`
-        : `Removed the WSL host ${params.selector} from this machine. Its distro was not contacted, so orcad may still be running there; add the distro again to set its server up again.`
+        ? `Unlinked ${params.selector} from this machine and disconnected its SSH host. The host was not contacted, so miod may still be running there; connect the host to set its server up again.`
+        : `Removed the WSL host ${params.selector} from this machine. Its distro was not contacted, so miod may still be running there; add the distro again to set its server up again.`
     )
   },
   'environment cancel-stop': async (context) => {
-    const response = await callManagedServer<OrcadManagedCancelStopResult>(
+    const response = await callManagedServer<MiodManagedCancelStopResult>(
       context,
       'managedServer.cancelStop',
       selectorOf(context)
@@ -252,7 +252,7 @@ export const MANAGED_SERVER_HANDLERS: Record<string, CommandHandler> = {
         case 'canceled':
           return `Stop withdrawn; the server keeps serving ${result.activeVersion}.`
         case 'already-stopped':
-          return 'orcad had already exited. Run `orca environment stop --yes` to unlink it.'
+          return 'miod had already exited. Run `mio environment stop --yes` to unlink it.'
         case 'none':
           return 'No stop is pending.'
       }

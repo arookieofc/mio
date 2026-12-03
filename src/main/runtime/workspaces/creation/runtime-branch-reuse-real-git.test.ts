@@ -35,7 +35,7 @@ async function fixture(
   remote = 'origin',
   prefix: { branchPrefix: string; branchPrefixCustom?: string } = { branchPrefix: '' }
 ) {
-  const root = await realpath(await mkdtemp(join(tmpdir(), 'orca-branch-reuse-')))
+  const root = await realpath(await mkdtemp(join(tmpdir(), 'mio-branch-reuse-')))
   roots.push(root)
   await git(root, 'init', '--quiet', 'repo')
   const repoPath = join(root, 'repo')
@@ -180,9 +180,7 @@ describe('explicit branch reuse with real Git', () => {
     }
     await git(f.repoPath, 'worktree', 'add', busy, alias)
     expect(await git(busy, 'symbolic-ref', 'HEAD')).toBe(`refs/heads/${alias}`)
-    // Git for Windows lists worktree paths with forward slashes.
-    const listedBusy = process.platform === 'win32' ? busy.replaceAll('\\', '/') : busy
-    await expect(f.create()).rejects.toThrow(`already checked out at "${listedBusy}"`)
+    await expect(f.create()).rejects.toThrow(`already checked out at "${busy}"`)
     expect(
       (await git(f.repoPath, 'worktree', 'list', '--porcelain')).match(/^worktree /gm)
     ).toHaveLength(2)

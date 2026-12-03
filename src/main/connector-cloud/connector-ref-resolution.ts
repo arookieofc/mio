@@ -29,7 +29,7 @@ function notFound(source: string, input: string): ConnectorRefNotFoundError {
   const repo = source === 'github' ? GITHUB_REPO.exec(input.trim())?.[1] : undefined
   return new ConnectorRefNotFoundError(
     repo
-      ? `${repo} isn't among the repositories the Orca GitHub app can reach; add it with \`orca bot connectors --offer github\`.`
+      ? `${repo} isn't among the repositories the Mio GitHub app can reach; add it with \`mio bot connectors --offer github\`.`
       : `Nothing the bot reaches in ${source} matches "${input}". Pass a link, an id or a ref.`
   )
 }
@@ -60,7 +60,7 @@ export function connectorRefResolver(
   return async (botId, source, role, input) => {
     if (!takesWorkspaces && isConnectorWorkspaceRef(input)) {
       throw new Error(
-        `This computer's Orca Cloud can't listen in a whole workspace yet; name a channel, repo or team instead of "${input}".`
+        `This computer's Mio Cloud can't listen in a whole workspace yet; name a channel, repo or team instead of "${input}".`
       )
     }
     const answer = await postConnectorAction(
@@ -70,7 +70,7 @@ export function connectorRefResolver(
     )
     if (!answer.ok) {
       throw new Error(
-        `Orca Cloud couldn't look up "${input}" (${answer.error ?? 'no answer'}). Try again in a moment.`
+        `Mio Cloud couldn't look up "${input}" (${answer.error ?? 'no answer'}). Try again in a moment.`
       )
     }
     if (!answer.value.ok) {
@@ -98,7 +98,7 @@ export function connectorRefResolver(
   }
 }
 
-// The name a ref's own find gives it ("#orca", "owner/name#12"); the ref itself when it can't say.
+// The name a ref's own find gives it ("#mio", "owner/name#12"); the ref itself when it can't say.
 async function refLabel(
   transport: ConnectorTransport,
   signal: AbortSignal,

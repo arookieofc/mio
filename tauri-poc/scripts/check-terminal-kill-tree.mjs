@@ -12,7 +12,7 @@ import { assertReadyHidden, connectDevelopmentRenderer } from './hidden-renderer
 // and foreign checkouts, and force-stops the marker when the assertion fails
 // so a red run leaves no litter behind.
 const root = resolve(fileURLToPath(new URL('../..', import.meta.url)))
-const endpoint = process.env.ORCA_TAURI_CDP_ENDPOINT ?? 'http://127.0.0.1:9224'
+const endpoint = process.env.MIO_TAURI_CDP_ENDPOINT ?? 'http://127.0.0.1:9224'
 const connections = new Set()
 const token = randomUUID().slice(0, 8)
 let page

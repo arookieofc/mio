@@ -1,7 +1,7 @@
-import type { OrcaRuntimeService } from '../../../orca-runtime'
+import type { MioRuntimeService } from '../../../mio-runtime'
 
 type RegistrationRuntime = Pick<
-  OrcaRuntimeService,
+  MioRuntimeService,
   | 'registerOwnedSubscriptionCleanup'
   | 'subscribeToPtyExit'
   | 'handleMobileSubscribe'

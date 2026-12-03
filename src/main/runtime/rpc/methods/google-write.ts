@@ -20,7 +20,7 @@ import {
   GmailSendParams
 } from '../../../../shared/rpc-contract/google-write-params'
 import { defineMethod } from '../core'
-import { attributedGoogleText, googleApiForCaller } from '../google-caller-api'
+import { attributedGoogleText, googleApiFmioller } from '../google-caller-api'
 
 export const GOOGLE_WRITE_METHODS = [
   defineMethod({
@@ -28,7 +28,7 @@ export const GOOGLE_WRITE_METHODS = [
     permission: 'workspace',
     params: GmailDraftParams,
     handler: async (params, context) => {
-      const api = await googleApiForCaller(params, context, [params.replyTo, params.forward])
+      const api = await googleApiFmioller(params, context, [params.replyTo, params.forward])
       const body = await attributedGoogleText(params.body, params, context)
       return saveGmailDraft(api, { ...params, ...(body === undefined ? {} : { body }) })
     }
@@ -38,21 +38,21 @@ export const GOOGLE_WRITE_METHODS = [
     permission: 'workspace',
     params: GmailSendParams,
     handler: async (params, context) =>
-      sendGmailDraft(await googleApiForCaller(params, context), params.ref)
+      sendGmailDraft(await googleApiFmioller(params, context), params.ref)
   }),
   defineMethod({
     name: 'google.gmail.modify',
     permission: 'workspace',
     params: GmailModifyParams,
     handler: async (params, context) =>
-      modifyGmail(await googleApiForCaller(params, context, params.refs), params)
+      modifyGmail(await googleApiFmioller(params, context, params.refs), params)
   }),
   defineMethod({
     name: 'google.calendar.create',
     permission: 'workspace',
     params: CalendarCreateParams,
     handler: async (params, context) => {
-      const api = await googleApiForCaller(params, context)
+      const api = await googleApiFmioller(params, context)
       const body = await attributedGoogleText(params.body, params, context)
       return createCalendarEvent(api, {
         ...params,
@@ -66,21 +66,21 @@ export const GOOGLE_WRITE_METHODS = [
     permission: 'workspace',
     params: CalendarUpdateParams,
     handler: async (params, context) =>
-      updateCalendarEvent(await googleApiForCaller(params, context), { ...params, now: Date.now() })
+      updateCalendarEvent(await googleApiFmioller(params, context), { ...params, now: Date.now() })
   }),
   defineMethod({
     name: 'google.calendar.delete',
     permission: 'workspace',
     params: CalendarDeleteParams,
     handler: async (params, context) =>
-      deleteCalendarEvent(await googleApiForCaller(params, context), { ...params, now: Date.now() })
+      deleteCalendarEvent(await googleApiFmioller(params, context), { ...params, now: Date.now() })
   }),
   defineMethod({
     name: 'google.calendar.respond',
     permission: 'workspace',
     params: CalendarRespondParams,
     handler: async (params, context) =>
-      respondToCalendarEvent(await googleApiForCaller(params, context), {
+      respondToCalendarEvent(await googleApiFmioller(params, context), {
         ...params,
         now: Date.now()
       })
@@ -90,6 +90,6 @@ export const GOOGLE_WRITE_METHODS = [
     permission: 'workspace',
     params: CalendarSuggestTimeParams,
     handler: async (params, context) =>
-      suggestCalendarTime(await googleApiForCaller(params, context), { ...params, now: Date.now() })
+      suggestCalendarTime(await googleApiFmioller(params, context), { ...params, now: Date.now() })
   })
 ] as const

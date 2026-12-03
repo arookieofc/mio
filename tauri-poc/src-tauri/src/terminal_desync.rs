@@ -6,7 +6,7 @@
 //! drops bad characters, while this rejects the payload instead of
 //! persisting a partially decoded image.
 
-use base64::{engine::general_purpose::STANDARD, Engine as _};
+use base64::{Engine as _, engine::general_purpose::STANDARD};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use std::fs;
@@ -54,23 +54,23 @@ fn valid_phase(value: &str) -> bool {
     value == "corrupt" || value == "healed"
 }
 
-// Same profile home the owned orcad runtime uses: dev writes under the
-// repo cache so the real %APPDATA%/Orca profile is never touched, while
-// packaged builds share Electron's userData directory. ORCA_USER_DATA is
-// only set on the orcad child, so the app process repeats the lookup
+// Same profile home the owned miod runtime uses: dev writes under the
+// repo cache so the real %APPDATA%/Mio profile is never touched, while
+// packaged builds share Electron's userData directory. MIO_USER_DATA is
+// only set on the miod child, so the app process repeats the lookup
 // instead of reusing the runtime helper.
 fn evidence_base_dir() -> PathBuf {
-    if let Some(path) = std::env::var_os("ORCA_TAURI_RUNTIME_PROFILE")
-        .or_else(|| std::env::var_os("ORCA_USER_DATA"))
-        .or_else(|| std::env::var_os("ORCA_USER_DATA_PATH"))
+    if let Some(path) = std::env::var_os("MIO_TAURI_RUNTIME_PROFILE")
+        .or_else(|| std::env::var_os("MIO_USER_DATA"))
+        .or_else(|| std::env::var_os("MIO_USER_DATA_PATH"))
     {
         return PathBuf::from(path);
     }
     if cfg!(debug_assertions) {
-        return std::env::var_os("ORCA_DEV_REPO_ROOT")
+        return std::env::var_os("MIO_DEV_REPO_ROOT")
             .map(PathBuf::from)
             .unwrap_or_else(|| PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../.."))
-            .join(".cache/tauri-orcad-profile");
+            .join(".cache/tauri-miod-profile");
     }
     if cfg!(windows) {
         return std::env::var_os("APPDATA")
@@ -80,7 +80,7 @@ fn evidence_base_dir() -> PathBuf {
     }
     if cfg!(target_os = "macos") {
         return std::env::var_os("HOME")
-            .map(|home| PathBuf::from(home).join("Library/Application Support/Orca"))
+            .map(|home| PathBuf::from(home).join("Library/Application Support/Mio"))
             .unwrap_or_else(std::env::temp_dir);
     }
     std::env::var_os("XDG_CONFIG_HOME")

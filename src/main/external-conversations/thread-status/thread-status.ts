@@ -1,4 +1,4 @@
-// Orca's own status lines in a Slack bot thread (or DM) whose workers run on after the turn that
+// Mio's own status lines in a Slack bot thread (or DM) whose workers run on after the turn that
 // started them: posted as new replies when the thread hears nothing for a while, never waking the
 // bot. Kept on the thread's link, so a restart neither repeats nor forgets one.
 import { cloudConversation } from '../../../shared/connectors/connector-cloud-contract'

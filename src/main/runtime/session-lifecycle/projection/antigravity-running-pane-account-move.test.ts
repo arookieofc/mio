@@ -2,9 +2,9 @@ import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, expect, it, vi } from 'vitest'
-import { OrcaRuntimeService } from '../../orca-runtime'
+import { MioRuntimeService } from '../../mio-runtime'
 import { AGY_HOST_SELECTION } from '../../../antigravity/agy-account-selection'
-import { getDefaultWorkspaceSession } from '../../../../shared/orca-profiles/constants'
+import { getDefaultWorkspaceSession } from '../../../../shared/mio-profiles/constants'
 import { HEADLESS_RUNTIME_WINDOW_ID } from '../../../../shared/remote-runtime/session-graph/runtime-session-contracts'
 import type { WorkspaceSessionState } from '../../../../shared/workspace-session/workspace-session-state-types'
 import type { GlobalSettings } from '../../../../shared/settings/global-settings-types'
@@ -30,7 +30,7 @@ function selectHostAccount(accountId: string): void {
   AGY_HOST_SELECTION.note({ selectedAccountId: accountId, accounts: [] })
 }
 
-/** One local terminal running agy in conversation `conv` (or one Orca doesn't know, with null);
+/** One local terminal running agy in conversation `conv` (or one Mio doesn't know, with null);
  *  `events` records stops and relaunches. */
 async function runtimeWithAgyTerminal(
   options: {
@@ -41,7 +41,7 @@ async function runtimeWithAgyTerminal(
   } = {}
 ) {
   const conversation = options.conversation === undefined ? 'conv' : options.conversation
-  folder = mkdtempSync(join(tmpdir(), 'orca-agy-switch-'))
+  folder = mkdtempSync(join(tmpdir(), 'mio-agy-switch-'))
   const session: WorkspaceSessionState = {
     ...getDefaultWorkspaceSession(),
     tabsByWorktree: {
@@ -94,7 +94,7 @@ async function runtimeWithAgyTerminal(
         : {})
     })
   )
-  const runtime = new OrcaRuntimeService(store)
+  const runtime = new MioRuntimeService(store)
   const events: string[] = []
   runtime.setPtyController({
     write: () => true,
@@ -126,7 +126,7 @@ async function runtimeWithAgyTerminal(
     options.isWsl
   )
   if (!conversation) {
-    // An agy Orca launched, before any hook named its conversation.
+    // An agy Mio launched, before any hook named its conversation.
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the PTY record map is the runtime's own; only its launch agent is set.
     const records = runtime as unknown as { ptysById: Map<string, { launchAgent: string }> }
     records.ptysById.get(AGY)!.launchAgent = 'antigravity'
@@ -239,7 +239,7 @@ it('hands a CLI switch on a desktop host to its window, which restarts its own t
 
 /** What a switch made in the window lists for it: the host's agy terminals off the new account. */
 async function listedForWindow(
-  runtime: OrcaRuntimeService,
+  runtime: MioRuntimeService,
   from: string,
   to: string
 ): Promise<unknown> {
@@ -292,7 +292,7 @@ it('restarts agy with no known conversation by starting a new one, and says so',
     runningSessions: { restarting: 1, notMoved: 0, fresh: 1 }
   })
   await vi.waitFor(() => expect(events).toHaveLength(3))
-  // A new agy, launched as Orca launches one by default.
+  // A new agy, launched as Mio launches one by default.
   expect(events).toEqual([
     `stop ${AGY}`,
     `exited ${AGY}`,

@@ -16,13 +16,13 @@
     "allowImportingTsExtensions": false,
     "baseUrl": ".",
     "paths": {
-      "@orca-cloud/relay-contract": [
+      "@mio-cloud/relay-contract": [
         "../../packages/relay-contract/src/index.ts"
       ],
-      "@orca-cloud/relay-contract/*": [
+      "@mio-cloud/relay-contract/*": [
         "../../packages/relay-contract/src/*.ts"
       ],
-      "@orca-cloud/postgres-schema": [
+      "@mio-cloud/postgres-schema": [
         "../../packages/postgres-schema/src/index.ts"
       ]
     }

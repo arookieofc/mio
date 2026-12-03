@@ -77,7 +77,7 @@ mod window_state;
 // mod workspace_space;
 
 use application_menu_spec::{application_menu_bar, ids, MenuEntry, MenuPlatform};
-use runtime_process::OrcadRuntime;
+use runtime_process::MiodRuntime;
 use second_instance::{
     resolve_opened_documents, OpenedDocument, SecondInstancePayload, SecondInstanceState,
 };
@@ -310,13 +310,13 @@ fn poc_app_identity(app: AppHandle) -> NativeAppIdentity {
             dock_badge_label: None,
         };
     }
-    let repo_root = std::env::var("ORCA_DEV_REPO_ROOT").ok().or_else(|| {
+    let repo_root = std::env::var("MIO_DEV_REPO_ROOT").ok().or_else(|| {
         std::env::current_dir()
             .ok()
             .map(|path| path.to_string_lossy().into_owned())
     });
-    let branch = std::env::var("ORCA_DEV_BRANCH").ok();
-    let worktree_name = std::env::var("ORCA_DEV_WORKTREE_NAME").ok();
+    let branch = std::env::var("MIO_DEV_BRANCH").ok();
+    let worktree_name = std::env::var("MIO_DEV_WORKTREE_NAME").ok();
     NativeAppIdentity {
         name: branch
             .as_ref()
@@ -578,7 +578,7 @@ fn apply_background_launch_visibility(app: &AppHandle) -> tauri::Result<()> {
         return Ok(());
     };
 
-    if std::env::var("ORCA_BACKGROUND_LAUNCH").as_deref() == Ok("1") {
+    if std::env::var("MIO_BACKGROUND_LAUNCH").as_deref() == Ok("1") {
         window.hide()?;
     }
 
@@ -680,7 +680,7 @@ fn poc_reveal_window(app: AppHandle) {
 }
 
 #[tauri::command]
-fn poc_relaunch(_app: AppHandle, runtime: State<Arc<OrcadRuntime>>) {
+fn poc_relaunch(_app: AppHandle, runtime: State<Arc<MiodRuntime>>) {
     // Why: relaunch must not orphan the owned Node runtime, so it waits for
     // the graceful shutdown first. Exiting with the restart code (instead of
     // an in-place restart) lets the development supervisor rebuild before
@@ -741,7 +741,7 @@ fn handle_second_instance_launch(app: &AppHandle, argv: &[String], cwd: &str) {
             pending.mark();
         }
     }
-    if std::env::var("ORCA_BACKGROUND_LAUNCH").as_deref() != Ok("1") {
+    if std::env::var("MIO_BACKGROUND_LAUNCH").as_deref() != Ok("1") {
         if let Some(window) = app.get_webview_window("main") {
             let _ = window.unminimize();
             let _ = window.show();
@@ -832,28 +832,28 @@ fn handle_menu_event(app: &AppHandle, event: &tauri::menu::MenuEvent) {
         if let Some(pending) = app.try_state::<PendingOpenSettingsState>() {
             pending.mark();
         }
-        emit_menu_event(app, "orca:tauri-ui:openSettings", ());
+        emit_menu_event(app, "mio:tauri-ui:openSettings", ());
     } else if id == ids::FILE_QUIT {
-        if let Some(runtime) = app.try_state::<Arc<OrcadRuntime>>() {
+        if let Some(runtime) = app.try_state::<Arc<MiodRuntime>>() {
             runtime.close_owner();
         }
         app.exit(0);
     } else if id == ids::EDIT_PASTE {
         if !route_browser_guest_edit(app, "paste") {
-            emit_menu_event(app, "orca:tauri-ui:appMenuPaste", ());
+            emit_menu_event(app, "mio:tauri-ui:appMenuPaste", ());
         }
     } else if id == ids::EDIT_SELECT_ALL {
         if !route_browser_guest_edit(app, "selectAll") {
-            emit_menu_event(app, "orca:tauri-ui:appMenuSelectionAction", "select-all");
+            emit_menu_event(app, "mio:tauri-ui:appMenuSelectionAction", "select-all");
         }
     } else if id == ids::EDIT_COPY {
         if !route_browser_guest_edit(app, "copy") {
-            emit_menu_event(app, "orca:tauri-ui:appMenuSelectionAction", "copy");
+            emit_menu_event(app, "mio:tauri-ui:appMenuSelectionAction", "copy");
         }
     } else if id == ids::EDIT_UNDO {
-        emit_menu_event(app, "orca:tauri-ui:appMenuEditAction", "undo");
+        emit_menu_event(app, "mio:tauri-ui:appMenuEditAction", "undo");
     } else if id == ids::EDIT_REDO {
-        emit_menu_event(app, "orca:tauri-ui:appMenuEditAction", "redo");
+        emit_menu_event(app, "mio:tauri-ui:appMenuEditAction", "redo");
     } else if id == ids::VIEW_RELOAD {
         if let Some(window) = app.get_webview_window("main") {
             let _ = window.eval("window.location.reload();");
@@ -879,25 +879,25 @@ fn handle_menu_event(app: &AppHandle, event: &tauri::menu::MenuEvent) {
     } else if id == ids::VIEW_ZOOM_RESET {
         route_menu_zoom(app, "reset");
     } else if id == ids::VIEW_TOGGLE_LEFT_SIDEBAR {
-        emit_menu_event(app, "orca:tauri-ui:toggleLeftSidebar", ());
+        emit_menu_event(app, "mio:tauri-ui:toggleLeftSidebar", ());
     } else if id == ids::VIEW_TOGGLE_RIGHT_SIDEBAR {
-        emit_menu_event(app, "orca:tauri-ui:toggleRightSidebar", ());
+        emit_menu_event(app, "mio:tauri-ui:toggleRightSidebar", ());
     } else if id == ids::VIEW_TOGGLE_WORKTREE_PALETTE {
-        emit_menu_event(app, "orca:tauri-ui:toggleWorktreePalette", ());
+        emit_menu_event(app, "mio:tauri-ui:toggleWorktreePalette", ());
     } else if id == ids::VIEW_TOGGLE_STATUS_BAR {
-        emit_menu_event(app, "orca:tauri-ui:toggleStatusBar", ());
+        emit_menu_event(app, "mio:tauri-ui:toggleStatusBar", ());
     } else if id == ids::VIEW_APPEARANCE_TASKS {
-        emit_menu_event(app, "orca:tauri-ui:toggleAppearance", "showTasksButton");
+        emit_menu_event(app, "mio:tauri-ui:toggleAppearance", "showTasksButton");
     } else if id == ids::VIEW_APPEARANCE_AUTOMATIONS {
         emit_menu_event(
             app,
-            "orca:tauri-ui:toggleAppearance",
+            "mio:tauri-ui:toggleAppearance",
             "showAutomationsButton",
         );
     } else if id == ids::VIEW_APPEARANCE_MOBILE {
-        emit_menu_event(app, "orca:tauri-ui:toggleAppearance", "showMobileButton");
+        emit_menu_event(app, "mio:tauri-ui:toggleAppearance", "showMobileButton");
     } else if id == ids::VIEW_APPEARANCE_TITLEBAR {
-        emit_menu_event(app, "orca:tauri-ui:toggleAppearance", "showTitlebarAppName");
+        emit_menu_event(app, "mio:tauri-ui:toggleAppearance", "showTitlebarAppName");
     } else if id == ids::VIEW_TOGGLE_FULLSCREEN {
         if let Some(window) = app.get_webview_window("main") {
             if let Ok(fullscreen) = window.is_fullscreen() {
@@ -922,15 +922,15 @@ fn handle_menu_event(app: &AppHandle, event: &tauri::menu::MenuEvent) {
             }
         }
     } else if id == ids::HELP_CRASH_REPORT {
-        emit_menu_event_focused(app, "orca:tauri-ui:openCrashReport", ());
+        emit_menu_event_focused(app, "mio:tauri-ui:openCrashReport", ());
     } else if id == ids::HELP_FEATURE_TOUR {
-        emit_menu_event_focused(app, "orca:tauri-ui:openFeatureTour", ());
+        emit_menu_event_focused(app, "mio:tauri-ui:openFeatureTour", ());
     } else if id == ids::HELP_SETUP_GUIDE {
-        emit_menu_event_focused(app, "orca:tauri-ui:openSetupGuide", ());
+        emit_menu_event_focused(app, "mio:tauri-ui:openSetupGuide", ());
     } else if id == ids::HELP_CHECK_FOR_UPDATES {
         emit_menu_event_focused(
             app,
-            "orca:tauri-ui:checkForUpdates",
+            "mio:tauri-ui:checkForUpdates",
             check_for_updates_menu_options(),
         );
     }
@@ -995,7 +995,7 @@ fn append_menu_entry<'a>(
             if item.id == ids::HELP_ABOUT {
                 return Ok(builder.item(&PredefinedMenuItem::about(
                     app,
-                    Some("About Orca"),
+                    Some("About Mio"),
                     None,
                 )?));
             }
@@ -1053,7 +1053,7 @@ fn main() {
                 {
                     sessions.cancel_all();
                 }
-                if let Some(runtime) = window.app_handle().try_state::<Arc<OrcadRuntime>>() {
+                if let Some(runtime) = window.app_handle().try_state::<Arc<MiodRuntime>>() {
                     runtime.close_owner();
                 }
             }
@@ -1315,7 +1315,7 @@ fn main() {
             app.manage(debug_dap::DebugDapState::new(app.handle().clone()));
             app.manage(code_lsp::CodeLspState::new(app.handle().clone()));
             let resource_root = app.path().resource_dir().ok();
-            app.manage(Arc::new(OrcadRuntime::new(resource_root)));
+            app.manage(Arc::new(MiodRuntime::new(resource_root)));
 
             let window = app
                 .get_webview_window("main")
@@ -1331,7 +1331,7 @@ fn main() {
             // Why: Electron creates hidden and reveals after applying saved bounds,
             // so restore before the first show and keep background runs hidden.
             window_state::restore_main_window(&window);
-            if std::env::var("ORCA_BACKGROUND_LAUNCH").as_deref() != Ok("1") {
+            if std::env::var("MIO_BACKGROUND_LAUNCH").as_deref() != Ok("1") {
                 let _ = window.show();
             }
             install_application_menu(app.handle())?;
@@ -1339,7 +1339,7 @@ fn main() {
             Ok(())
         })
         .run(tauri::generate_context!())
-        .expect("error while running Orca Tauri PoC");
+        .expect("error while running Mio Tauri PoC");
 }
 
 #[cfg(test)]
@@ -1434,7 +1434,7 @@ mod tests {
     #[test]
     fn shell_copy_claims_destination_atomically() {
         let dir =
-            std::env::temp_dir().join(format!("orca-tauri-shell-copy-{}", std::process::id()));
+            std::env::temp_dir().join(format!("mio-tauri-shell-copy-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).expect("scratch dir");
         let src = dir.join("src.txt");
@@ -1479,7 +1479,7 @@ mod tests {
             poc_paths_exist(oversized).expect_err("oversized batch must be refused"),
             "Invalid path existence batch"
         );
-        let verdicts = poc_paths_exist(vec!["C:\\definitely-missing-orca-probe".to_string()])
+        let verdicts = poc_paths_exist(vec!["C:\\definitely-missing-mio-probe".to_string()])
             .expect("small batch answers");
         assert_eq!(verdicts, vec![false]);
     }
@@ -1487,7 +1487,7 @@ mod tests {
     #[test]
     fn shell_repo_icon_pins_extension_and_size_like_main() {
         let dir =
-            std::env::temp_dir().join(format!("orca-tauri-icon-probe-{}", std::process::id()));
+            std::env::temp_dir().join(format!("mio-tauri-icon-probe-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).expect("scratch dir");
         let refused = poc_read_file_data_url(dir.join("icon.jpg").to_string_lossy().into_owned())
@@ -1512,7 +1512,7 @@ mod tests {
 
     #[test]
     fn shell_repo_icon_directory_surfaces_os_error_like_main() {
-        let dir = std::env::temp_dir().join(format!("orca-tauri-icon-dir-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mio-tauri-icon-dir-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         let picked = dir.join("picked.png");
         std::fs::create_dir_all(&picked).expect("scratch picked dir");

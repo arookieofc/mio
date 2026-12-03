@@ -11,7 +11,7 @@ import type { AntigravityChatSignInControls } from '../../../provider-accounts/u
 export type AntigravityAccountAction = 'List' | 'ReadCurrent' | 'AddCurrent' | 'Select' | 'Remove'
 
 /** agy's Google logins, which agy in the terminal and Google-account chats share: the current
- *  login, then saved accounts. With `signIn`, signing in and adding an account run in Orca. */
+ *  login, then saved accounts. With `signIn`, signing in and adding an account run in Mio. */
 export function AntigravityAgyAccountRows({
   state,
   error,
@@ -25,13 +25,13 @@ export function AntigravityAgyAccountRows({
   busy: boolean
   windowsHost: boolean
   run: (action: AntigravityAccountAction, accountId?: string) => void
-  /** This host's in-app agy sign-in; absent where Orca can't run it (a WSL distro). */
+  /** This host's in-app agy sign-in; absent where Mio can't run it (a WSL distro). */
   signIn?: AntigravityChatSignInControls
 }): React.JSX.Element {
   const t = useTranslate()
   const signingIn = signIn?.ownFlow === true
   const signInAlert = signIn?.alert ? <ActionError message={signIn.alert} /> : null
-  // Until Orca reads agy's login it can't tell which account holds it, so nothing changed yet.
+  // Until Mio reads agy's login it can't tell which account holds it, so nothing changed yet.
   const unread = state?.currentAccount?.unread === true
   const changed = Boolean(
     !unread && state?.selectedAccountId && state.activeAccountId !== state.selectedAccountId

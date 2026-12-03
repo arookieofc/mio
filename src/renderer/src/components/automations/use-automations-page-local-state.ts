@@ -4,7 +4,7 @@ import type {
   ExternalAutomationJob,
   ExternalAutomationManager
 } from '../../../../shared/automations/external/external-automation'
-import type { OrcaHooks } from '../../../../shared/workspace-setup/orca-yaml-hook-types'
+import type { MioHooks } from '../../../../shared/workspace-setup/mio-yaml-hook-types'
 import { useContextualTour } from '@/components/contextual-tours/use-contextual-tour'
 import { useAppStore } from '@/store/index'
 import type { AutomationDraft } from './authoring/AutomationEditorDialog'
@@ -129,10 +129,10 @@ export function useAutomationsPageLocalState(store: AutomationsPageStoreState) {
   const setupDecisionDefaultSignatureRef = useRef<string | null>(null)
   const setupDecisionTouchedRef = useRef(false)
   const automationHookCheckPromisesRef = useRef<
-    Map<string, Promise<{ hooks: OrcaHooks | null; ok: boolean }>>
+    Map<string, Promise<{ hooks: MioHooks | null; ok: boolean }>>
   >(new Map())
   const [automationYamlHooksByRepoKey, setAutomationYamlHooksByRepoKey] = useState<
-    Record<string, OrcaHooks | null>
+    Record<string, MioHooks | null>
   >({})
   const [draft, setDraft] = useState<AutomationDraft>({
     name: '',

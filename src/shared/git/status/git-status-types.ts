@@ -55,7 +55,7 @@ export type ContinueRebaseResult = {
   hasStagedChanges?: boolean
   // Branch the rebase updates (head-name); null when detached.
   branch?: string | null
-  // Set when this Continue finished a rebase Orca started over an integrated upstream tip.
+  // Set when this Continue finished a rebase Mio started over an integrated upstream tip.
   integratedUpstreamOid?: string
 }
 export type GitSubmoduleStatus = {
@@ -146,4 +146,4 @@ export type GitBranchChangeStatus = 'modified' | 'added' | 'deleted' | 'renamed'
 export type GitAbortOperationRequest = { expectedRunIdentity?: string }
 
 /** Prefix of the error an abort throws when the paused run changed after it was confirmed. */
-export const OPERATION_RUN_CHANGED_ERROR = 'ORCA_OPERATION_RUN_CHANGED'
+export const OPERATION_RUN_CHANGED_ERROR = 'MIO_OPERATION_RUN_CHANGED'

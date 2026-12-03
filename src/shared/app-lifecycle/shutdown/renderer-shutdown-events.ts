@@ -1,14 +1,14 @@
-export const ORCA_RENDERER_UNLOAD_PREVENTED_EVENT = 'orca:renderer-unload-prevented'
-export const ORCA_RENDERER_SHUTDOWN_CHECKPOINT_FAILED_EVENT =
-  'orca:renderer-shutdown-checkpoint-failed'
-export const ORCA_RENDERER_SHUTDOWN_CHECKPOINT_ABORTED_EVENT =
-  'orca:renderer-shutdown-checkpoint-aborted'
+export const MIO_RENDERER_UNLOAD_PREVENTED_EVENT = 'mio:renderer-unload-prevented'
+export const MIO_RENDERER_SHUTDOWN_CHECKPOINT_FAILED_EVENT =
+  'mio:renderer-shutdown-checkpoint-failed'
+export const MIO_RENDERER_SHUTDOWN_CHECKPOINT_ABORTED_EVENT =
+  'mio:renderer-shutdown-checkpoint-aborted'
 /** Main-initiated reloads have no renderer caller to report a failed checkpoint. */
-export const ORCA_NATIVE_UNLOAD_FAILED_EVENT = 'orca:native-unload-failed'
+export const MIO_NATIVE_UNLOAD_FAILED_EVENT = 'mio:native-unload-failed'
 
 // DOM attributes carry failure details across renderer/preload worlds; event JS payloads cannot cross.
-export const ORCA_SHUTDOWN_CHECKPOINT_FAILURE_REASON_ATTRIBUTE =
-  'data-orca-shutdown-checkpoint-failure'
+export const MIO_SHUTDOWN_CHECKPOINT_FAILURE_REASON_ATTRIBUTE =
+  'data-mio-shutdown-checkpoint-failure'
 
 export function formatShutdownCheckpointFailureReason(error: unknown): string {
   try {
@@ -22,7 +22,7 @@ export function formatShutdownCheckpointFailureReason(error: unknown): string {
 export function publishShutdownCheckpointFailureReason(reason: string): void {
   try {
     globalThis.document?.documentElement?.setAttribute(
-      ORCA_SHUTDOWN_CHECKPOINT_FAILURE_REASON_ATTRIBUTE,
+      MIO_SHUTDOWN_CHECKPOINT_FAILURE_REASON_ATTRIBUTE,
       reason
     )
   } catch {
@@ -33,7 +33,7 @@ export function publishShutdownCheckpointFailureReason(reason: string): void {
 export function clearShutdownCheckpointFailureReason(): void {
   try {
     globalThis.document?.documentElement?.removeAttribute(
-      ORCA_SHUTDOWN_CHECKPOINT_FAILURE_REASON_ATTRIBUTE
+      MIO_SHUTDOWN_CHECKPOINT_FAILURE_REASON_ATTRIBUTE
     )
   } catch {
     // Best-effort diagnostics only.
@@ -44,9 +44,9 @@ export function clearShutdownCheckpointFailureReason(): void {
 export function consumeShutdownCheckpointFailureReason(): string | null {
   try {
     const root = globalThis.document?.documentElement
-    const reason = root?.getAttribute(ORCA_SHUTDOWN_CHECKPOINT_FAILURE_REASON_ATTRIBUTE)
+    const reason = root?.getAttribute(MIO_SHUTDOWN_CHECKPOINT_FAILURE_REASON_ATTRIBUTE)
     if (reason) {
-      root?.removeAttribute(ORCA_SHUTDOWN_CHECKPOINT_FAILURE_REASON_ATTRIBUTE)
+      root?.removeAttribute(MIO_SHUTDOWN_CHECKPOINT_FAILURE_REASON_ATTRIBUTE)
     }
     return reason || null
   } catch {

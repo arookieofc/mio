@@ -12,7 +12,7 @@ import {
   agentSessionMcpShownStatus,
   agentSessionMcpServerDisplayName,
   groupAgentSessionMcpServers,
-  ORCA_MCP_SOURCE
+  MIO_MCP_SOURCE
 } from '../../../../../src/shared/agent-session/view/agent-session-mcp-server-presentation'
 import { MobileSwitch } from '../../../components/controls/MobileSwitch'
 import { TextField } from '../../../components/composer-input/TextField'
@@ -47,8 +47,8 @@ export type MobileNativeChatMcpPanelProps = AgentSessionMcpPanelState & {
   onManage?: (() => void) | null
   /** The chat's agent, as the header names it. */
   agentLabel: string
-  /** Opens Orca's own sign-in to a server it signs in to itself. */
-  signInWithOrca?: (server: AgentSessionMcpServer) => void
+  /** Opens Mio's own sign-in to a server it signs in to itself. */
+  signInWithMio?: (server: AgentSessionMcpServer) => void
   /** The server list's cap, so the tray and composer stay on screen above the keyboard. */
   listMaxHeight: number
 }
@@ -147,7 +147,7 @@ function McpServerList(props: MobileNativeChatMcpPanelProps & { t: Translate }) 
   const styles = useThemedStyles(stylesSheet)
   const { servers, t } = props
   const groups = groupAgentSessionMcpServers(servers)
-  const withOrca = groups.some((group) => group.source === ORCA_MCP_SOURCE)
+  const withMio = groups.some((group) => group.source === MIO_MCP_SOURCE)
   return (
     <ScrollView
       style={[styles.list, { maxHeight: props.listMaxHeight }]}
@@ -157,8 +157,8 @@ function McpServerList(props: MobileNativeChatMcpPanelProps & { t: Translate }) 
     >
       {groups.map((group) => (
         <View key={group.source ?? ''}>
-          {/* Servers the agent reports no source for are its own; under Orca's, say whose. */}
-          {group.source === null && !withOrca ? null : (
+          {/* Servers the agent reports no source for are its own; under Mio's, say whose. */}
+          {group.source === null && !withMio ? null : (
             <Text style={[trayStripStyles.groupLabel, styles.groupLabel]}>
               {group.source === null ? props.agentLabel : mobileMcpSourceLabel(group.source, t)}
             </Text>
@@ -177,7 +177,7 @@ function McpHostUpdateNotice({ t }: { t: Translate }) {
   const target = useHostUpdateNoticeTarget()
   return (
     <Notice
-      text={t('chat.mcp.needsNewerOrca', 'Update Orca on {{host}} to manage MCP servers here.', {
+      text={t('chat.mcp.needsNewerMio', 'Update Mio on {{host}} to manage MCP servers here.', {
         host: target.name
       })}
       action={
@@ -208,16 +208,16 @@ function McpServerRow({
   dismissSignIn,
   openUrl,
   result,
-  signInWithOrca,
+  signInWithMio,
   t
 }: MobileNativeChatMcpPanelProps & { server: AgentSessionMcpServer; t: Translate }) {
   const styles = useThemedStyles(stylesSheet)
   const mine = pending !== null && pending.server === server.name ? pending : null
   const signingIn = signIn?.server === server.name ? signIn : null
   const busy = pending !== null
-  const withOrca = server.orca?.signsIn ? signInWithOrca : undefined
+  const withMio = server.mio?.signsIn ? signInWithMio : undefined
   const action =
-    signingIn === null && (server.canSignIn || withOrca) && server.status === 'needs-auth'
+    signingIn === null && (server.canSignIn || withMio) && server.status === 'needs-auth'
       ? ({ action: 'signIn', server: server.name } as const)
       : server.canReconnect && agentSessionMcpShownStatus(server) === 'failed'
         ? ({ action: 'reconnect', server: server.name } as const)
@@ -295,11 +295,11 @@ function McpServerRow({
                 busy={mine?.action === action.action}
                 disabled={busy}
                 onPress={() =>
-                  withOrca && action.action === 'signIn' ? withOrca(server) : run(action)
+                  withMio && action.action === 'signIn' ? withMio(server) : run(action)
                 }
               />
             ) : null}
-            {server.canToggle && server.orcaChange !== 'removed' ? (
+            {server.canToggle && server.mioChange !== 'removed' ? (
               <MobileSwitch
                 value={enabled}
                 disabled={busy}

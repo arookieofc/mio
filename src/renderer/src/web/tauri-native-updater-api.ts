@@ -44,7 +44,7 @@ type NativeChangelog = {
 
 type NativeUpdaterApi = NonNullable<Partial<PreloadApi>['updater']>
 
-const EVENT_CHECK_FOR_UPDATES_REQUESTED = 'orca:tauri-ui:checkForUpdates'
+const EVENT_CHECK_FOR_UPDATES_REQUESTED = 'mio:tauri-ui:checkForUpdates'
 
 /** Adapts Tauri's signed updater commands to the shared renderer updater contract. */
 export function createTauriNativeUpdaterApi(): NativeUpdaterApi | undefined {

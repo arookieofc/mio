@@ -15,8 +15,8 @@ import {
 } from '../external-conversations/external-conversation-links'
 import { readWorkspaceReviewPR } from '../../shared/sidebar-list/feed-facts/workspace-review-facts'
 import type { RuntimeStore } from '../runtime/construction/runtime-store-contract'
-import { getProfileUserDataPath } from '../orca-profiles/profile-storage-paths'
-import type { OrcaRuntimeService } from '../runtime/orca-runtime'
+import { getProfileUserDataPath } from '../mio-profiles/profile-storage-paths'
+import type { MioRuntimeService } from '../runtime/mio-runtime'
 import type { OrchestrationDb } from '../runtime/orchestration/db/orchestration-db'
 import {
   BotWorkRecord,
@@ -37,7 +37,7 @@ import { getRemoteDispatch } from '../runtime/orchestration/db/remote-owned/remo
 type TurnMessage = Pick<AgentJournalMessageItem, 'origin'>
 
 export type BotWorkRuntime = Pick<
-  OrcaRuntimeService,
+  MioRuntimeService,
   | 'getOrchestrationDb'
   | 'resolveOrchestrationWorkerServer'
   | 'callOrchestrationWorkerServer'
@@ -135,7 +135,7 @@ async function readLocalWorkspace(
 
 /** The bot conversation a session's turn came from. A bot's Chat is its owner's too, so there only
  *  a connector's message names one; its link then names the conversation that wrote last. A thread's
- *  chat keeps its thread for an owner's message typed in Orca, which is marked asked in the app. */
+ *  chat keeps its thread for an owner's message typed in Mio, which is marked asked in the app. */
 async function readTurnAddress(
   runtime: BotWorkRuntime,
   sessionId: string,

@@ -21,7 +21,7 @@ import { readJournalSqlProjection } from './journal-sql-read-transaction'
 import type { JournalSqlScope } from './journal-sql-scope'
 import { readJournalSqlInput } from './journal-sql-input-reads'
 import { JournalSqlStatusContext } from './journal-sql-status-context'
-import { readJournalSqlUsageLimitCut, readJournalSqlOrcaStopCut } from './journal-sql-status-cuts'
+import { readJournalSqlUsageLimitCut, readJournalSqlMioStopCut } from './journal-sql-status-cuts'
 import { readJournalSqlStatusState } from './journal-sql-status-state'
 import { readJournalSqlStatusIndicators } from './journal-sql-status-indicators'
 import { readJournalSqlQueue } from './journal-sql-queue-read'
@@ -154,11 +154,11 @@ function read(
       }
     }
     case 'usage-limit-cut':
-    case 'orca-stop-cut': {
+    case 'mio-stop-cut': {
       const state = new JournalSqlStatusContext(scope)
       return operation.kind === 'usage-limit-cut'
         ? { kind: 'usage-limit-cut', cut: readJournalSqlUsageLimitCut(state) }
-        : { kind: 'orca-stop-cut', cut: readJournalSqlOrcaStopCut(state) }
+        : { kind: 'mio-stop-cut', cut: readJournalSqlMioStopCut(state) }
     }
     case 'input-read':
       return { kind: 'input-read', result: readJournalSqlInput(scope, operation.operation) }

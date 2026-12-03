@@ -16,17 +16,17 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   compileWindowsRustExecutable({
     repoRoot,
     crateRoot,
-    binName: 'orca-agent-hook',
+    binName: 'mio-agent-hook',
     label: 'Windows agent hook',
     fingerprintInputs: [
       iconPath,
       join(repoRoot, 'config/scripts/native-build/windows/build-windows-agent-hook.mjs')
     ],
     arch: readArg('--arch') ?? process.arch,
-    outputPath: readArg('--output') ?? join(crateRoot, '.build', 'orca-agent-hook.exe'),
+    outputPath: readArg('--output') ?? join(crateRoot, '.build', 'mio-agent-hook.exe'),
     buildEnv: (version) => ({
-      ORCA_HOOK_BUILD_VERSION: version,
-      ORCA_HOOK_BUILD_ICON: iconPath
+      MIO_HOOK_BUILD_VERSION: version,
+      MIO_HOOK_BUILD_ICON: iconPath
     })
   })
 }

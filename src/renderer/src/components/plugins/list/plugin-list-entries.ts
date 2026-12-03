@@ -3,7 +3,7 @@ import type {
   PluginMarketplaceHostListing,
   PluginMarketplaceHostSourceState
 } from '../../../../../shared/desktop-api/api/plugins/plugin-host-api'
-import { satisfiesOrcaEngineRange } from '../../../../../shared/plugins/manifest/plugin-manifest'
+import { satisfiesMioEngineRange } from '../../../../../shared/plugins/manifest/plugin-manifest'
 import {
   pluginCatalogReleaseTypes,
   type PluginCatalogType
@@ -31,9 +31,9 @@ export type PluginListEntry = {
   categories: readonly string[]
   /** What the catalog says this release contributes; empty when unknown. */
   types: readonly PluginCatalogType[]
-  /** Oldest Orca the catalog release supports, e.g. "1.6.0". */
-  minimumOrca: string | null
-  /** A newer catalog version than the installed one that this Orca can run, if any. */
+  /** Oldest Mio the catalog release supports, e.g. "1.6.0". */
+  minimumMio: string | null
+  /** A newer catalog version than the installed one that this Mio can run, if any. */
   updateVersion: string | null
   /** Catalog release to reinstall over an installed copy that can't load: same version, other bytes. */
   reinstallVersion?: string | null
@@ -113,27 +113,27 @@ function catalogVersion(listing: PluginMarketplaceHostListing): string | null {
   return listing.version ?? listing.release?.version ?? null
 }
 
-/** The minimum Orca a release needs when this Orca is older; null when it runs or either is unknown. */
-export function needsNewerOrca(
-  minimumOrca: string | null | undefined,
-  orcaVersion: string | null
+/** The minimum Mio a release needs when this Mio is older; null when it runs or either is unknown. */
+export function needsNewerMio(
+  minimumMio: string | null | undefined,
+  mioVersion: string | null
 ): string | null {
-  return minimumOrca && orcaVersion && !satisfiesOrcaEngineRange(orcaVersion, `>=${minimumOrca}`)
-    ? minimumOrca
+  return minimumMio && mioVersion && !satisfiesMioEngineRange(mioVersion, `>=${minimumMio}`)
+    ? minimumMio
     : null
 }
 
 function newerCatalogVersion(
   plugin: PluginHostListEntry,
   listing: PluginMarketplaceHostListing | null,
-  orcaVersion: string | null
+  mioVersion: string | null
 ): string | null {
   const version = listing ? catalogVersion(listing) : null
   if (!version || plugin.source?.kind !== 'marketplace') {
     return null
   }
-  // Why: an update this Orca can't run isn't one to offer; Orca itself needs updating first.
-  if (needsNewerOrca(listing?.release?.minimumOrca, orcaVersion)) {
+  // Why: an update this Mio can't run isn't one to offer; Mio itself needs updating first.
+  if (needsNewerMio(listing?.release?.minimumMio, mioVersion)) {
     return null
   }
   return compareAppVersions(version, plugin.version) > 0 ? version : null
@@ -142,14 +142,14 @@ function newerCatalogVersion(
 function reinstallCatalogVersion(
   plugin: PluginHostListEntry,
   listing: PluginMarketplaceHostListing | null,
-  orcaVersion: string | null
+  mioVersion: string | null
 ): string | null {
   const release = listing?.release
   if (plugin.status !== 'invalid' || plugin.source?.kind !== 'marketplace' || !release) {
     return null
   }
   // Why bytes, not version: reinstalling the same bytes would fail the same way.
-  return needsNewerOrca(release.minimumOrca, orcaVersion) ||
+  return needsNewerMio(release.minimumMio, mioVersion) ||
     release.contentHash === plugin.source.contentHash
     ? null
     : release.version
@@ -160,15 +160,15 @@ export function pluginListEntryFromInstalled(
   listing: PluginMarketplaceHostListing | null = null,
   {
     catalogIds = [],
-    orcaVersion = null,
+    mioVersion = null,
     autoUpdates = null
   }: {
     catalogIds?: readonly string[]
-    orcaVersion?: string | null
+    mioVersion?: string | null
     autoUpdates?: PluginAutoUpdateState | null
   } = {}
 ): PluginListEntry {
-  const updateVersion = newerCatalogVersion(plugin, listing, orcaVersion)
+  const updateVersion = newerCatalogVersion(plugin, listing, mioVersion)
   return {
     pluginKey: plugin.pluginKey,
     name: sanitizePluginDisplayText(plugin.name) || pluginDisplayNameFromKey(plugin.pluginKey),
@@ -178,9 +178,9 @@ export function pluginListEntryFromInstalled(
     official: plugin.official,
     categories: listing?.categories ?? [],
     types: listing?.release ? pluginCatalogReleaseTypes(listing.release) : (plugin.types ?? []),
-    minimumOrca: listing?.release?.minimumOrca ?? null,
+    minimumMio: listing?.release?.minimumMio ?? null,
     updateVersion,
-    reinstallVersion: updateVersion ? null : reinstallCatalogVersion(plugin, listing, orcaVersion),
+    reinstallVersion: updateVersion ? null : reinstallCatalogVersion(plugin, listing, mioVersion),
     catalogIds,
     updatable: plugin.source?.kind === 'marketplace' && listing !== null,
     autoUpdate: entryAutoUpdate(plugin, updateVersion, autoUpdates),
@@ -210,7 +210,7 @@ export function pluginListEntryFromListing(
     official: listing.official,
     categories: listing.categories,
     types: listing.release ? pluginCatalogReleaseTypes(listing.release) : [],
-    minimumOrca: listing.release?.minimumOrca ?? null,
+    minimumMio: listing.release?.minimumMio ?? null,
     updateVersion: null,
     catalogIds,
     updatable: false,
@@ -264,11 +264,11 @@ export function buildPluginListEntries(
   listings: readonly PluginMarketplaceHostListing[],
   {
     sources = [],
-    orcaVersion = null,
+    mioVersion = null,
     autoUpdates = null
   }: {
     sources?: readonly PluginMarketplaceHostSourceState[]
-    orcaVersion?: string | null
+    mioVersion?: string | null
     autoUpdates?: PluginAutoUpdateState | null
   } = {},
   t?: Translate
@@ -291,7 +291,7 @@ export function buildPluginListEntries(
         )
         const entry = pluginListEntryFromInstalled(plugin, listing, {
           catalogIds: catalogIdsOf(plugin.pluginKey),
-          orcaVersion,
+          mioVersion,
           autoUpdates
         })
         const own = ownCatalog && plugin.source?.marketplace ? listing : null

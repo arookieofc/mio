@@ -19,7 +19,7 @@ import type { BotHandedAgentObservation } from '../../shared/bots/bot-activity-h
 import type { ExternalConversationLink } from '../../shared/connectors/external-conversation-link'
 import { folderWorkspaceKey } from '../../shared/workspace/identity/workspace-scope'
 import { latestLiveAgentStatusRowsByPaneKey } from '../../shared/agent-status/live-agent-status-rows'
-import type { OrcaRuntimeService } from '../runtime/orca-runtime'
+import type { MioRuntimeService } from '../runtime/mio-runtime'
 import type { BotUpNext } from '../../shared/bots/bot-look-around'
 import { lookAroundUpNext } from './bot-look-around-state'
 import { lookAroundDueAt, lookAroundNextAt } from './bot-look-around-schedule'
@@ -29,7 +29,7 @@ import type { BotActivityRead } from '../../shared/bots/bot-activity-schema'
 import { chatPaneKey } from '../../shared/agent-session/view/structured-agent-session-projection'
 
 /** The chats and panes whose Dispatches are the bot's workers. */
-export type BotWorkerCreators = { orcaSessionIds: string[]; paneKeys: string[] }
+export type BotWorkerCreators = { mioSessionIds: string[]; paneKeys: string[] }
 
 export type BotActivityHost = {
   bots: () => readonly Bot[]
@@ -207,7 +207,7 @@ export async function readBotActivity(
     ...links.map((link) => link.sessionId)
   ]
   const creators: BotWorkerCreators = {
-    orcaSessionIds: [...new Set(chatSessionIds)],
+    mioSessionIds: [...new Set(chatSessionIds)],
     paneKeys: [
       ...new Set([
         ...chatSessionIds.map(chatPaneKey),
@@ -236,7 +236,7 @@ export async function readBotActivity(
   return { ...activity, readAt, ...(upNext ? { upNext } : {}) }
 }
 
-export function runtimeBotActivityHost(runtime: OrcaRuntimeService): BotActivityHost {
+export function runtimeBotActivityHost(runtime: MioRuntimeService): BotActivityHost {
   return {
     bots: () => runtime.bots.list(),
     externalConversations: (folderWorkspaceId) =>
@@ -292,7 +292,7 @@ export function runtimeBotActivityHost(runtime: OrcaRuntimeService): BotActivity
           ? [
               {
                 worker,
-                creatorSessionId: dispatch.creatorOrcaSessionId,
+                creatorSessionId: dispatch.creatorMioSessionId,
                 creatorPaneKey: dispatch.creatorPaneKey
               }
             ]
@@ -306,7 +306,7 @@ const sharedActivityBuilds = createSharedBotBuilds<BotActivityRead>()
 
 /** Callers share builds, so more open clients do not multiply the work. */
 export function readSharedBotActivity(
-  runtime: OrcaRuntimeService,
+  runtime: MioRuntimeService,
   botId: string,
   host: BotActivityHost = runtimeBotActivityHost(runtime)
 ): Promise<BotActivityRead> {

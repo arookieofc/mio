@@ -20,7 +20,7 @@ import { writeLocalTextFileWithDiskPrecondition } from './local-disk-write-preco
 it.skipIf(process.platform === 'win32')(
   'recreates a deleted binary target where the kernel resolves the link, keeping the link',
   async () => {
-    const dir = await mkdtemp(join(tmpdir(), 'orca-binary-save-'))
+    const dir = await mkdtemp(join(tmpdir(), 'mio-binary-save-'))
     try {
       await mkdir(join(dir, 'real', 'deep'), { recursive: true })
       await mkdir(join(dir, 'proj'))
@@ -61,7 +61,7 @@ it
   .each(['gone/../target.bin', '../missing-dir/target.bin', 'target.bin/', 'foo/.'])(
   'saves at the path of a dangling %s link the kernel cannot write through',
   async (linkTarget) => {
-    const dir = await mkdtemp(join(tmpdir(), 'orca-binary-save-'))
+    const dir = await mkdtemp(join(tmpdir(), 'mio-binary-save-'))
     try {
       await mkdir(join(dir, 'proj'))
       const link = join(dir, 'proj', 'edit.bin')

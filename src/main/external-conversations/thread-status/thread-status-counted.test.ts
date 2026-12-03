@@ -71,7 +71,7 @@ describe('ThreadStatus saved lines', () => {
     expect(run.sent[1]?.replyId).toBe(statusReplyId(THREAD, START, 2))
   })
 
-  it('counts a saved line read back after a restart or from an older Orca', async () => {
+  it('counts a saved line read back after a restart or from an older Mio', async () => {
     // The cloud takes the line, but the app quits before its answer comes back.
     const store = botHome()
     const before = harness(store, {
@@ -97,7 +97,7 @@ describe('ThreadStatus saved lines', () => {
     expect(after.lines()).toEqual(['03:50 Still working on this (1 h 41 min).'])
     await closeTestStores()
 
-    // A line an older Orca saved and may have sent; nothing on it says whether it went.
+    // A line an older Mio saved and may have sent; nothing on it says whether it went.
     const older = botHome()
     writeLinkFact(older, THREAD, {
       threadStatus: {

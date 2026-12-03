@@ -55,12 +55,12 @@ export function useMobileTasksRuntimeHydration(model: ClientSettingsActionsModel
     setLinearWorkspaces,
     setMergeMethodProjectRow,
     setMergeMethodTaskItem,
-    setOrcaYamlTrustPrompt,
+    setMioYamlTrustPrompt,
     setPendingGitHubProjectViewSelection,
     setPendingHostedMerge,
     setPendingHostedStateChange,
     setPendingProjectGitHubMerge,
-    setProjectRepoNotInOrca,
+    setProjectRepoNotInMio,
     setProjectRowDetail,
     setProjectRowItem,
     setProvider,
@@ -77,7 +77,7 @@ export function useMobileTasksRuntimeHydration(model: ClientSettingsActionsModel
     setShowFilterSheet,
     setTaskStateHydrated,
     setTasksSupportState,
-    setTrustedOrcaHooks,
+    setTrustedMioHooks,
     setVisibleProviders,
     taskResumeRef,
     visibleProviders
@@ -164,7 +164,7 @@ export function useMobileTasksRuntimeHydration(model: ClientSettingsActionsModel
     // A read from this document: Tasks acts on it (launch settings, hook trust, resume writes).
     function applyHydration(hydration: TaskHydration): void {
       setRuntimeTaskSettings(hydration.settings)
-      setTrustedOrcaHooks(hydration.ui?.trustedOrcaHooks ?? {})
+      setTrustedMioHooks(hydration.ui?.trustedMioHooks ?? {})
       taskResumeRef.current = hydration.ui?.taskResumeState ?? {}
       applyView(hydration)
       setTaskStateHydrated(true)
@@ -173,8 +173,8 @@ export function useMobileTasksRuntimeHydration(model: ClientSettingsActionsModel
     if (!client || connState !== 'connected') {
       taskResumeRef.current = {}
       setRuntimeTaskSettings({})
-      setTrustedOrcaHooks({})
-      setOrcaYamlTrustPrompt(null)
+      setTrustedMioHooks({})
+      setMioYamlTrustPrompt(null)
       setGithubProjectHiddenFieldIdsByView({})
       setTaskStateHydrated(false)
       setTasksSupportState({ kind: 'unknown', client: null })
@@ -183,7 +183,7 @@ export function useMobileTasksRuntimeHydration(model: ClientSettingsActionsModel
       setShowGitHubProjectPicker(false)
       setShowGitHubProjectViewPicker(false)
       setPendingGitHubProjectViewSelection(null)
-      setProjectRepoNotInOrca(null)
+      setProjectRepoNotInMio(null)
       setDetailPayload(null)
       setProjectRowDetail(null)
       setShowCreateTargetPicker(false)
@@ -205,7 +205,7 @@ export function useMobileTasksRuntimeHydration(model: ClientSettingsActionsModel
     setShowGitHubProjectPicker(false)
     setShowGitHubProjectViewPicker(false)
     setPendingGitHubProjectViewSelection(null)
-    setProjectRepoNotInOrca(null)
+    setProjectRepoNotInMio(null)
     setDetailPayload(null)
     setProjectRowDetail(null)
     setShowCreateTargetPicker(false)
@@ -256,7 +256,7 @@ export function useMobileTasksRuntimeHydration(model: ClientSettingsActionsModel
         setPendingGitHubProjectViewSelection(null)
         setActionItem(null)
         setProjectRowItem(null)
-        setProjectRepoNotInOrca(null)
+        setProjectRepoNotInMio(null)
         setDetailPayload(null)
         setProjectRowDetail(null)
         setShowCreateTask(false)

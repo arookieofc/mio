@@ -106,7 +106,7 @@ function Inbox({ model }: Props): React.JSX.Element {
     setFilters(next)
   }
 
-  const openInOrca = useCallback(
+  const openInMio = useCallback(
     async (notification: GitHubNotification): Promise<boolean> => {
       const { subject, repository } = notification
       const type = subject.type === 'PullRequest' ? 'pr' : subject.type === 'Issue' ? 'issue' : null
@@ -153,7 +153,7 @@ function Inbox({ model }: Props): React.JSX.Element {
       const modifiers = event
         ? { metaKey: event.metaKey, ctrlKey: event.ctrlKey, shiftKey: event.shiftKey }
         : undefined
-      void openInOrca(notification)
+      void openInMio(notification)
         .then((opened) => {
           if (!opened) {
             openAppHttpLink(notification.subject.htmlUrl, { event: modifiers })
@@ -164,7 +164,7 @@ function Inbox({ model }: Props): React.JSX.Element {
           openingIdRef.current = null
         })
     },
-    [markRead, openInOrca]
+    [markRead, openInMio]
   )
 
   const handleOpenExternal = useCallback(

@@ -1,4 +1,4 @@
-//! Debug adapter status probing and auto-installation into Orca's managed
+//! Debug adapter status probing and auto-installation into Mio's managed
 //! `<local_data_dir>/debug-tools` directory.
 
 use ide_dap::adapter::{self, DEBUGPY_TOOL};
@@ -431,7 +431,7 @@ async fn extract_archive(archive: &Path, dest: &Path) -> Result<(), String> {
 async fn install_github_release(tools_root: &Path, adapter_id: &str) -> Result<(), String> {
     let (repo, patterns, targets, command) = github_release_patterns(adapter_id)?;
     let client = reqwest::Client::builder()
-        .user_agent("Orca-Debugger")
+        .user_agent("Mio-Debugger")
         .build()
         .map_err(|e| format!("failed to create HTTP client: {e}"))?;
 

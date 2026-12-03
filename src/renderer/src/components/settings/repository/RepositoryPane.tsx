@@ -1,8 +1,8 @@
 import { useCallback, useRef, useState } from 'react'
 import type {
-  OrcaHooks,
+  MioHooks,
   RepoHookSettings
-} from '../../../../../shared/workspace-setup/orca-yaml-hook-types'
+} from '../../../../../shared/workspace-setup/mio-yaml-hook-types'
 import type {
   Project,
   ProjectHostSetup,
@@ -56,7 +56,7 @@ const EMPTY_REMOVAL_SETUPS: ProjectHostSetup[] = []
 
 type RepositoryPaneProps = {
   repo: Repo
-  yamlHooks: OrcaHooks | null
+  yamlHooks: MioHooks | null
   hasHooksFile: boolean
   hooksInspectionReady: boolean
   mayNeedUpdate: boolean
@@ -71,7 +71,7 @@ type RepositoryPaneProps = {
   settingsSelectionKey?: string
   settingsEntryRepoIds?: ReadonlySet<string>
   removalScope?: SettingsProjectRemovalScope
-  /** Every checkout the remove action takes out of Orca. */
+  /** Every checkout the remove action takes out of Mio. */
   removalSetups?: readonly ProjectHostSetup[]
   isLocalWindowsProject?: boolean
   wslAvailable?: boolean
@@ -166,7 +166,7 @@ export function RepositoryPane({
   }
 
   const handleCopyTemplate = async () => {
-    // Make missing-orca.yaml migration a one-click copy of the expected shared-template shape.
+    // Make missing-mio.yaml migration a one-click copy of the expected shared-template shape.
     await window.api.ui.writeClipboardText(`scripts:
   setup: |
     pnpm worktree:setup

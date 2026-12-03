@@ -1,4 +1,5 @@
-import { mkdtempSync, rmSync } from 'node:fs'
+import { mkdtempSync } from 'node:fs'
+import { rm } from 'node:fs/promises'
 import { request, type IncomingMessage } from 'node:http'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -41,18 +42,18 @@ beforeEach(() => {
   installFakeSealingStore()
   relay = new BotToolRelay((url, init) => fetch(url, init))
 })
-afterEach(() => {
+afterEach(async () => {
   _resetSecretStoreForTests()
   relay.close()
   closeUpstreams()
   useBotToolCredentialsRoot(null)
   for (const dir of dirs.splice(0)) {
-    rmSync(dir, { recursive: true, force: true })
+    await rm(dir, { recursive: true, force: true, maxRetries: 5 })
   }
   vi.restoreAllMocks()
 })
 
-describe("Orca's tool relay", () => {
+describe("Mio's tool relay", () => {
   it("passes every other header both ways, the saved ones win, and the agent's token stays behind", async () => {
     const tool = await upstream((_seen, res) => {
       res.writeHead(200, {
@@ -161,7 +162,7 @@ describe("Orca's tool relay", () => {
     expect(tool.seen).toHaveLength(0)
   })
 
-  it('refuses a token from before Orca restarted', async () => {
+  it('refuses a token from before Mio restarted', async () => {
     const tool = await upstream((_seen, res) => res.end('{}'))
     const bot = await botWith(tool.url)
     relay.close()

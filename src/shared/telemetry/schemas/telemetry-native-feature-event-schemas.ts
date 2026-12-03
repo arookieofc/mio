@@ -67,27 +67,27 @@ export const telemetryOptedOutSchema = lazyZodSchema(() =>
   z.object({ via: optInViaSchema }).strict()
 )
 
-export const orcaCliFeatureTipSourceSchema = lazyZodSchema(() => z.enum(['app_open', 'manual']))
-export const orcaCliFeatureTipShownSchema = lazyZodSchema(() =>
+export const mioCliFeatureTipSourceSchema = lazyZodSchema(() => z.enum(['app_open', 'manual']))
+export const mioCliFeatureTipShownSchema = lazyZodSchema(() =>
   z
     .object({
-      source: orcaCliFeatureTipSourceSchema,
+      source: mioCliFeatureTipSourceSchema,
       nth_repo_added: nthRepoAddedSchema
     })
     .strict()
 )
-export const orcaCliFeatureTipSetupClickedSchema = lazyZodSchema(() =>
+export const mioCliFeatureTipSetupClickedSchema = lazyZodSchema(() =>
   z
     .object({
-      source: orcaCliFeatureTipSourceSchema,
+      source: mioCliFeatureTipSourceSchema,
       nth_repo_added: nthRepoAddedSchema
     })
     .strict()
 )
-export const orcaCliFeatureTipSetupResultSchema = lazyZodSchema(() =>
+export const mioCliFeatureTipSetupResultSchema = lazyZodSchema(() =>
   z
     .object({
-      source: orcaCliFeatureTipSourceSchema,
+      source: mioCliFeatureTipSourceSchema,
       result: z.enum(['installed', 'needs_attention', 'dev_preview', 'failed']),
       nth_repo_added: nthRepoAddedSchema
     })
@@ -97,7 +97,7 @@ export const orcaCliFeatureTipSetupResultSchema = lazyZodSchema(() =>
 export const cmdJPaletteFeatureTipShownSchema = lazyZodSchema(() =>
   z
     .object({
-      source: orcaCliFeatureTipSourceSchema,
+      source: mioCliFeatureTipSourceSchema,
       nth_repo_added: nthRepoAddedSchema
     })
     .strict()
@@ -105,7 +105,7 @@ export const cmdJPaletteFeatureTipShownSchema = lazyZodSchema(() =>
 export const cmdJPaletteFeatureTipAcknowledgedSchema = lazyZodSchema(() =>
   z
     .object({
-      source: orcaCliFeatureTipSourceSchema,
+      source: mioCliFeatureTipSourceSchema,
       nth_repo_added: nthRepoAddedSchema
     })
     .strict()

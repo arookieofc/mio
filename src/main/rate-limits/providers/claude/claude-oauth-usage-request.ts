@@ -85,7 +85,7 @@ function usageRequestInit(
 }
 
 type ClaudeUsageAccount = {
-  /** The account's Claude folder, whose settings.json proxy Claude uses over the one Orca launches it with. */
+  /** The account's Claude folder, whose settings.json proxy Claude uses over the one Mio launches it with. */
   configDir: string
   networkProxySettings?: NetworkProxySettings
 }

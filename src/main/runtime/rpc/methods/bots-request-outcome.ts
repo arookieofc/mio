@@ -1,7 +1,7 @@
-// How a bot request a card in the owner's chat names has ended, and its answer, from Orca's record.
+// How a bot request a card in the owner's chat names has ended, and its answer, from Mio's record.
 import { BotRequestOutcomeParams } from '../../../../shared/rpc-contract/bots-look-around-params'
 import type { BotRequestCardReading } from '../../../../shared/bots/bot-request-card'
-import { parseOrcaSessionAddress } from '../../../../shared/agent-session/identity/orca-session-address'
+import { parseMioSessionAddress } from '../../../../shared/agent-session/identity/mio-session-address'
 import { defineMethod, InvalidArgumentError } from '../core'
 import { isBotAnswerTo } from './orchestration/messaging/bot-request-outcome'
 import { readClientAskOutcome } from './orchestration/messaging/client-ask-card'
@@ -18,7 +18,7 @@ export const BOT_REQUEST_OUTCOME_METHOD = defineMethod({
     }
     // People's paired windows and phones read it as they read that chat; an agent over a device's pairing does not.
     if (context.caller?.kind === 'paired-device' && context.caller.agent) {
-      throw new InvalidArgumentError('Bot requests are read in Orca.')
+      throw new InvalidArgumentError('Bot requests are read in Mio.')
     }
     const request = db.getBotRequest(messageId) ? db.getMessageById(messageId) : undefined
     if (!request) {
@@ -33,7 +33,7 @@ export const BOT_REQUEST_OUTCOME_METHOD = defineMethod({
       answer: answer?.body ?? null,
       mailIds: replies.map((reply) => reply.id),
       // A request is mailed to the chat it runs in: the bot's Chat, a named one, or one made for it.
-      chatId: parseOrcaSessionAddress(request.to_handle)
+      chatId: parseMioSessionAddress(request.to_handle)
     }
   }
 })

@@ -331,7 +331,7 @@
   {
     "filePath": "src/renderer/src/components/workbench/HarnessPolicyPopover.tsx",
     "kind": "jsx-text",
-    "text": ".orca/harness.yml",
+    "text": ".mio/harness.yml",
     "dynamic": false,
     "count": 1
   },
@@ -380,7 +380,7 @@
   {
     "filePath": "src/renderer/src/components/workbench/WorkflowYamlGuidePopover.tsx",
     "kind": "jsx-text",
-    "text": ".orca/workflows/*.yml",
+    "text": ".mio/workflows/*.yml",
     "dynamic": false,
     "count": 1
   },
@@ -495,7 +495,7 @@
   },
   {
     "filePath": "src/shared/bots/bot-connectors-view.ts",
-    "reason": "CLI and agent text for orca bot connectors."
+    "reason": "CLI and agent text for mio bot connectors."
   },
   {
     "filePath": "src/shared/bots/bot-create-offer-view.ts",

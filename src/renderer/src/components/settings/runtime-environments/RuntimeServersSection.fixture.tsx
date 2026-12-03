@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import type { PublicKnownRuntimeEnvironment } from '../../../../../shared/remote-runtime/host-catalog/runtime-environments'
-import { ORCAD_NOT_WSL_HOST_LAUNCH_DEFERRAL_CODE } from '../../../../../shared/remote-runtime/wsl-hosts/wsl-host-types'
+import { MIOD_NOT_WSL_HOST_LAUNCH_DEFERRAL_CODE } from '../../../../../shared/remote-runtime/wsl-hosts/wsl-host-types'
 import type { RemoteServerUpdateEntry } from '../../../../../shared/remote-runtime/host-updates/remote-server-update-coordinator'
 import { defineFixture } from '../../../component-fixtures/component-fixture'
 import { SettingsSection } from '../section-layout/SettingsSection'
@@ -141,8 +141,8 @@ function Section({
     <SettingsSection
       id="servers"
       forceVisible
-      title="Remote Orca servers"
-      description={web ? 'Connect to a saved Orca server.' : 'Work on another machine from here.'}
+      title="Remote Mio servers"
+      description={web ? 'Connect to a saved Mio server.' : 'Work on another machine from here.'}
       headerAction={<RuntimeServersHeaderActions />}
       fullWidthDescriptionOnNarrow
     >
@@ -291,7 +291,7 @@ export const minimumChippedRows = chippedRows(276)
 function chippedRows(width: number): ReturnType<typeof defineFixture> {
   const wslHost: PublicKnownRuntimeEnvironment = {
     ...environment('ubuntu', 'Ubuntu', 'ws://192.0.2.16:6768'),
-    orcadDeployment: { kind: 'wsl', distro: 'Ubuntu', localPort: 6768, remotePort: 6768 }
+    miodDeployment: { kind: 'wsl', distro: 'Ubuntu', localPort: 6768, remotePort: 6768 }
   }
   return defineFixture({
     width,
@@ -305,7 +305,7 @@ function chippedRows(width: number): ReturnType<typeof defineFixture> {
           detail: null,
           deferredUpdate: {
             candidateVersion: '1.9.0',
-            code: ORCAD_NOT_WSL_HOST_LAUNCH_DEFERRAL_CODE,
+            code: MIOD_NOT_WSL_HOST_LAUNCH_DEFERRAL_CODE,
             reason: 'Started outside WSL host mode.',
             forceable: false
           }

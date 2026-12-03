@@ -9,7 +9,7 @@ import { RuntimeRpcCallError } from '../../rpc/calls/runtime-rpc-result'
 import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 import { translate } from '@/i18n/i18n'
 
-// Mirrors OrcaRuntime.getAccountsSnapshot() / the accounts.subscribe payload.
+// Mirrors MioRuntime.getAccountsSnapshot() / the accounts.subscribe payload.
 export type ProviderAccountsSnapshot = {
   claude: ClaudeRateLimitAccountsState
   codex: CodexRateLimitAccountsState
@@ -269,7 +269,7 @@ export function renameUnsupportedOnOldHost(error: unknown, hostLabel: string): u
     ? new Error(
         translate(
           'accounts.rename.unsupportedHost',
-          'Update Orca on {{host}} to change this setting there.',
+          'Update Mio on {{host}} to change this setting there.',
           { host: hostLabel }
         )
       )

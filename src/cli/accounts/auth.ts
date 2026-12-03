@@ -3,25 +3,25 @@ import { printResult } from '../output/command-result-output'
 import { RuntimeClientError } from '../runtime/connection/types'
 import { rejectRemoteSelectionFlags } from '../dispatch/remote-selection-flag-rejection'
 import {
-  ORCA_ACCOUNT_APPROVE_IN_BROWSER_RUNTIME_CAPABILITY,
-  ORCA_ACCOUNT_SERVER_SIGN_IN_RUNTIME_CAPABILITY
-} from '../../shared/orca-account-runtime-capabilities'
+  MIO_ACCOUNT_APPROVE_IN_BROWSER_RUNTIME_CAPABILITY,
+  MIO_ACCOUNT_SERVER_SIGN_IN_RUNTIME_CAPABILITY
+} from '../../shared/mio-account-runtime-capabilities'
 import {
-  isOrcaAccountApprovalPrompt,
-  type OrcaAccountServerStatus,
-  type OrcaAccountSignInStatus
-} from '../../shared/orca-account-server-sign-in'
+  isMioAccountApprovalPrompt,
+  type MioAccountServerStatus,
+  type MioAccountSignInStatus
+} from '../../shared/mio-account-server-sign-in'
 import { type AuthInterruptSource, processInterrupts } from './auth-interrupts'
 import { assertHostCapability, driveHostSignIn } from './host-sign-in-driver'
 
 function assertHostSupportsSignIn(
   ctx: HandlerContext,
-  capability: string = ORCA_ACCOUNT_SERVER_SIGN_IN_RUNTIME_CAPABILITY
+  capability: string = MIO_ACCOUNT_SERVER_SIGN_IN_RUNTIME_CAPABILITY
 ): Promise<void> {
   return assertHostCapability(
     ctx,
     capability,
-    'The running Orca on this host is too old to sign in from the terminal. Update Orca on this host and try again.'
+    'The running Mio on this host is too old to sign in from the terminal. Update Mio on this host and try again.'
   )
 }
 
@@ -32,22 +32,22 @@ function rejectRemoteFlags(ctx: HandlerContext, command: string): void {
   )
 }
 
-function describeStorageWarning(status: OrcaAccountServerStatus): string | null {
+function describeStorageWarning(status: MioAccountServerStatus): string | null {
   return status.storage.kind === 'host-key' ? `Note: ${status.storage.warning}` : null
 }
 
-function formatStatus(status: OrcaAccountServerStatus): string {
+function formatStatus(status: MioAccountServerStatus): string {
   const lines: string[] = []
   if (status.state === 'signed-in') {
     const org = status.orgName ? ` · ${status.orgName}` : ''
     lines.push(`Signed in as ${status.email ?? 'unknown'}${org}`)
     if (status.lastConfirmedAt) {
       lines.push(
-        `Last confirmed by Orca Cloud: ${new Date(status.lastConfirmedAt).toLocaleString()}`
+        `Last confirmed by Mio Cloud: ${new Date(status.lastConfirmedAt).toLocaleString()}`
       )
     }
   } else if (status.state === 'unconfigured') {
-    lines.push('Orca account sign-in is not configured for this build.')
+    lines.push('Mio account sign-in is not configured for this build.')
   } else {
     lines.push(
       status.state === 'reconnect-required' ? 'Signed out: sign in again.' : 'Not signed in.'
@@ -60,13 +60,13 @@ function formatStatus(status: OrcaAccountServerStatus): string {
   if (warning) {
     lines.push(warning)
   } else if (status.storage.kind === 'refused') {
-    lines.push(`Orca can't save a sign-in on this host: ${status.storage.reason}`)
+    lines.push(`Mio can't save a sign-in on this host: ${status.storage.reason}`)
   }
   return lines.join('\n')
 }
 
 /** Picks an org by id or exact name, case-insensitively. */
-function findOrg(status: OrcaAccountServerStatus, wanted: string): string {
+function findOrg(status: MioAccountServerStatus, wanted: string): string {
   const needle = wanted.trim().toLowerCase()
   const match = status.organizations?.find(
     (org) => org.orgId.toLowerCase() === needle || org.name.toLowerCase() === needle
@@ -85,32 +85,32 @@ export async function runAuthLogin(
   ctx: HandlerContext,
   interrupts: AuthInterruptSource = processInterrupts
 ): Promise<void> {
-  rejectRemoteFlags(ctx, 'orca auth login')
+  rejectRemoteFlags(ctx, 'mio auth login')
   const orgFlag = ctx.flags.get('org')
   if (orgFlag === true) {
     throw new RuntimeClientError('invalid_argument', 'Missing a value for --org.')
   }
   // Hosts from before approve-in-browser would show a paste prompt this command no longer reads.
-  await assertHostSupportsSignIn(ctx, ORCA_ACCOUNT_APPROVE_IN_BROWSER_RUNTIME_CAPABILITY)
-  const started = await ctx.client.call<OrcaAccountSignInStatus>('orcaAccount.signIn.start', {
+  await assertHostSupportsSignIn(ctx, MIO_ACCOUNT_APPROVE_IN_BROWSER_RUNTIME_CAPABILITY)
+  const started = await ctx.client.call<MioAccountSignInStatus>('mioAccount.signIn.start', {
     switchAccount: ctx.flags.get('switch') === true,
     approveInBrowser: true
   })
   const done = await driveHostSignIn(ctx, {
     flow: started.result,
-    methods: { wait: 'orcaAccount.signIn.wait', cancel: 'orcaAccount.signIn.cancel' },
+    methods: { wait: 'mioAccount.signIn.wait', cancel: 'mioAccount.signIn.cancel' },
     interrupts,
-    accepts: (waiting) => isOrcaAccountApprovalPrompt(waiting.prompt),
+    accepts: (waiting) => isMioAccountApprovalPrompt(waiting.prompt),
     onWaiting: async (waiting) => {
       const prompt = waiting.prompt
-      if (!isOrcaAccountApprovalPrompt(prompt)) {
+      if (!isMioAccountApprovalPrompt(prompt)) {
         return
       }
-      const before = (await ctx.client.call<OrcaAccountServerStatus>('orcaAccount.status')).result
+      const before = (await ctx.client.call<MioAccountServerStatus>('mioAccount.status')).result
       const warning = describeStorageWarning(before)
       process.stderr.write(
         [
-          `Sign in Orca on ${prompt.machineLabel}:`,
+          `Sign in Mio on ${prompt.machineLabel}:`,
           '',
           `  ${prompt.verificationUrl}`,
           '',
@@ -124,9 +124,9 @@ export async function runAuthLogin(
     },
     interrupted: {
       finished:
-        'Interrupted, but the sign-in had already finished: this host is signed in. Run `orca auth logout` to undo it.',
+        'Interrupted, but the sign-in had already finished: this host is signed in. Run `mio auth logout` to undo it.',
       unconfirmed:
-        "Interrupted, and the host didn't confirm the sign-in stopped. Run `orca auth status` to check."
+        "Interrupted, and the host didn't confirm the sign-in stopped. Run `mio auth status` to check."
     }
   })
   if (done.phase === 'waiting' || done.phase === 'starting') {
@@ -141,7 +141,7 @@ export async function runAuthLogin(
   let account = done.account
   if (typeof orgFlag === 'string') {
     account = (
-      await ctx.client.call<OrcaAccountServerStatus>('orcaAccount.selectOrg', {
+      await ctx.client.call<MioAccountServerStatus>('mioAccount.selectOrg', {
         orgId: findOrg(account, orgFlag)
       })
     ).result
@@ -150,7 +150,7 @@ export async function runAuthLogin(
     const lines = [formatStatus(status)]
     if (typeof orgFlag !== 'string' && (status.organizations?.length ?? 0) > 1) {
       lines.push(
-        `This account belongs to ${status.organizations?.length} organizations. Pick one with \`orca auth login --switch --org <name>\`.`
+        `This account belongs to ${status.organizations?.length} organizations. Pick one with \`mio auth login --switch --org <name>\`.`
       )
     }
     return lines.join('\n')
@@ -160,18 +160,18 @@ export async function runAuthLogin(
 export const AUTH_HANDLERS: Record<string, CommandHandler> = {
   'auth login': (ctx) => runAuthLogin(ctx),
   'auth status': async (ctx) => {
-    rejectRemoteFlags(ctx, 'orca auth status')
+    rejectRemoteFlags(ctx, 'mio auth status')
     await assertHostSupportsSignIn(ctx)
-    const status = await ctx.client.call<OrcaAccountServerStatus>('orcaAccount.status')
+    const status = await ctx.client.call<MioAccountServerStatus>('mioAccount.status')
     printResult(status, ctx.json, formatStatus)
     if (status.result.state !== 'signed-in') {
       process.exitCode = 1
     }
   },
   'auth logout': async (ctx) => {
-    rejectRemoteFlags(ctx, 'orca auth logout')
+    rejectRemoteFlags(ctx, 'mio auth logout')
     await assertHostSupportsSignIn(ctx)
-    const status = await ctx.client.call<OrcaAccountServerStatus>('orcaAccount.signOut')
+    const status = await ctx.client.call<MioAccountServerStatus>('mioAccount.signOut')
     printResult(status, ctx.json, formatStatus)
   }
 }

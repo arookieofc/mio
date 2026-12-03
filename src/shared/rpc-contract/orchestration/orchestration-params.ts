@@ -47,7 +47,7 @@ export const CheckParams = lazyZodSchema(() =>
       ack: OptionalString,
       compatibilityAck: OptionalString,
       compatibilityQuestionAck: OptionalString,
-      compatibilityCliCommand: z.enum(['orca', 'orca-ide', 'orca-dev']).optional(),
+      compatibilityCliCommand: z.enum(['mio', 'mio', 'mio-dev']).optional(),
       run: OptionalString,
       wait: OptionalBoolean,
       timeoutMs: OptionalFiniteNumber
@@ -84,7 +84,7 @@ export const InboxParams = lazyZodSchema(() =>
     limit: OptionalFiniteNumber,
     // Filter inbox by handle to agree with check --all.
     terminal: OptionalString,
-    // Only this Run's mail; a paired Orca's inbox is always narrowed to its Run.
+    // Only this Run's mail; a paired Mio's inbox is always narrowed to its Run.
     run: OptionalString
   })
 )
@@ -128,7 +128,7 @@ export const DispatchParams = lazyZodSchema(() =>
   })
 )
 
-/** An Orca agent session id; the answer is its conversation's Orca session ID. */
+/** An Mio agent session id; the answer is its conversation's Mio session ID. */
 export const SessionAddressParams = lazyZodSchema(() =>
   z.object({
     sessionId: requiredString('Missing sessionId')
@@ -171,8 +171,8 @@ export const AskParams = lazyZodSchema(() =>
       wait: OptionalBoolean,
       from: OptionalString,
       run: OptionalString,
-      compatibilityCliCommand: z.enum(['orca', 'orca-ide', 'orca-dev']).optional(),
-      compatibilityWindowsCommand: z.enum(['orca', 'orca-ide']).optional()
+      compatibilityCliCommand: z.enum(['mio', 'mio', 'mio-dev']).optional(),
+      compatibilityWindowsCommand: z.enum(['mio', 'mio']).optional()
     })
     .superRefine((params, ctx) => {
       if ((params.question ? 1 : 0) + (params.resume ? 1 : 0) !== 1) {

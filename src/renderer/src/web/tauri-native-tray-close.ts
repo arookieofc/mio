@@ -26,8 +26,8 @@ export async function notifyMinimizedToTrayOnce(): Promise<void> {
   }
   await invokePlugin('notification', 'notify', {
     options: {
-      title: translate('tray.minimizeNotice.title', 'Orca'),
-      body: translate('tray.minimizeNotice.body', 'Orca is still running in the system tray')
+      title: translate('tray.minimizeNotice.title', 'Mio'),
+      body: translate('tray.minimizeNotice.body', 'Mio is still running in the system tray')
     }
   }).catch(() => {})
   await window.api.ui.set({ trayMinimizeNoticeShown: true }).catch(() => {})

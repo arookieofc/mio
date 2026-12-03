@@ -2,7 +2,7 @@ import { Suspense, useEffect, useRef } from 'react'
 import { toast } from 'sonner'
 import { lazyWithRetry } from '@/app-shell/startup/lazy-with-retry'
 
-const ORCA_REPO_URL = 'https://github.com/stablyai/orca'
+const MIO_REPO_URL = 'https://github.com/arookieofc/mio'
 
 const LazyStarNagToast = lazyWithRetry(
   () => import('./StarNagToast').then((module) => ({ default: module.StarNagToast })),
@@ -41,7 +41,7 @@ export function StarNagToastHost(): null {
             <LazyStarNagToast
               id={toastId}
               mode={payload.mode === 'web' ? 'web' : 'gh'}
-              openRepoUrl={() => window.api.shell.openUrl(ORCA_REPO_URL)}
+              openRepoUrl={() => window.api.shell.openUrl(MIO_REPO_URL)}
               markResolved={markResolved}
               setDismissSuppressed={setDismissSuppressed}
             />

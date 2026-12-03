@@ -208,12 +208,12 @@ function DiscoveredRow(props: {
               onClose={() => setOpen(false)}
               groups={[
                 [
-                  // Orca's list reaches none of its agents: Move would take nothing out.
+                  // Mio's list reaches none of its agents: Move would take nothing out.
                   ...(mcpMoveRemovesFrom(entry).length > 0
                     ? [
                         {
                           id: 'move',
-                          label: t('mcpServers.moveToOrca', 'Move to Orca'),
+                          label: t('mcpServers.moveToMio', 'Move to Mio'),
                           icon: ArrowDownToLine,
                           closeBeforePress: true,
                           onPress: props.onMove
@@ -222,7 +222,7 @@ function DiscoveredRow(props: {
                     : []),
                   {
                     id: 'copy',
-                    label: t('mcpServers.copyToOrca', 'Copy to Orca'),
+                    label: t('mcpServers.copyToMio', 'Copy to Mio'),
                     icon: Copy,
                     closeBeforePress: true,
                     onPress: props.onCopy

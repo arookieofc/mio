@@ -22,9 +22,9 @@ describe('tauri render desync evidence', () => {
 
   it('routes the evidence args through the native command like Electron main', async () => {
     const result = {
-      directory: 'C:/profiles/Orca/terminal-render-desync-evidence/cap-1',
-      pngPath: 'C:/profiles/Orca/terminal-render-desync-evidence/cap-1/corrupt.png',
-      metadataPath: 'C:/profiles/Orca/terminal-render-desync-evidence/cap-1/corrupt.json'
+      directory: 'C:/profiles/Mio/terminal-render-desync-evidence/cap-1',
+      pngPath: 'C:/profiles/Mio/terminal-render-desync-evidence/cap-1/corrupt.png',
+      metadataPath: 'C:/profiles/Mio/terminal-render-desync-evidence/cap-1/corrupt.json'
     }
     const host = installTauriHost(() => result)
     const args = {
