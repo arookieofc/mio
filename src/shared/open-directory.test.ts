@@ -103,7 +103,9 @@ const ALLOWED = new Set([
   'src/shared/copy-path.ts',
   'src/main/managed-server/host-state/orcad-windows-host-state-ops.ts',
   'src/main/daemon/permissions/daemon-folder-access-probe.ts',
-  'src/main/codex/history/shared-store/codex-thread-lock-probe-scripts.ts'
+  'src/main/codex/history/shared-store/codex-thread-lock-probe-scripts.ts',
+  // This is the remote SFTP operation.
+  'src/main/ssh/ssh-remote-folder-download.ts'
 ])
 
 function sourceFiles(dir: string): string[] {
