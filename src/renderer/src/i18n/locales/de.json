@@ -15449,7 +15449,6 @@
             "2fe2a67580": "Weitere Notizaktionen",
             "eae2d051af": "Alle Notizen kopieren",
             "cc474e0b8c": "Notizen",
-            "e131cd7128": "Die Quellcodeverwaltung ist nur für Git-Repositorys verfügbar",
             "c07b236287": "Einen Arbeitsbereich auswählen, um Änderungen anzuzeigen",
             "a5e5a11090": "Verwerfen aller Änderungen fehlgeschlagen — die Vormerkung der Dateien konnte vor dem Verwerfen nicht aufgehoben werden",
             "8a5ba6a988": "Commit-Diff konnte nicht geladen werden",
@@ -21529,12 +21528,7 @@
         "progress": "{{completed}} von {{total}} Aufgaben abgeschlossen"
       },
       "turnDiff": {
-        "partial": "Teilweiser Diff",
-        "changedFiles_one": "{{count}} geänderte Datei",
-        "changedFiles_other": "{{count}} geänderte Dateien",
-        "hide": "Ausblenden",
-        "hidden": "Mio zeigt keine Durchgangsänderungen mehr an",
-        "showMoreFiles": "{{count}} weitere anzeigen"
+        "hide": "Ausblenden"
       },
       "receipt": {
         "unavailable": "Ausgewählte Antwort nicht verfügbar",

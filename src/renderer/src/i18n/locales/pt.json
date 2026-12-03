@@ -11497,7 +11497,6 @@
             "2fe2a67580": "Mais ações de nota",
             "eae2d051af": "Copiar todas as notas",
             "cc474e0b8c": "Notas",
-            "e131cd7128": "O Controle de Versão está disponível somente para repositórios Git",
             "c07b236287": "Selecione um espaço de trabalho para ver as alterações",
             "a5e5a11090": "Falha ao descartar tudo — não foi possível remover os arquivos do stage antes de descartar",
             "8a5ba6a988": "Falha ao carregar o diff do commit",
@@ -22328,13 +22327,7 @@
         "progress": "Tarefas concluídas: {{completed}} de {{total}}"
       },
       "turnDiff": {
-        "partial": "Diff parcial",
-        "changedFiles_one": "{{count}} arquivo alterado",
-        "changedFiles_other": "{{count}} arquivos alterados",
-        "changedFiles_many": "{{count}} arquivos alterados",
-        "hide": "Ocultar",
-        "hidden": "O Mio não mostrará mais as diferenças dos turnos",
-        "showMoreFiles": "Mostrar mais {{count}}"
+        "hide": "Ocultar"
       },
       "receipt": {
         "unavailable": "Resposta selecionada indisponível",

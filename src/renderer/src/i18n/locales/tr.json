@@ -15449,7 +15449,6 @@
             "2fe2a67580": "Diğer not işlemleri",
             "eae2d051af": "Tüm notları kopyala",
             "cc474e0b8c": "Notlar",
-            "e131cd7128": "Kaynak Kontrolü yalnızca Git repository'leri için kullanılabilir",
             "c07b236287": "Değişiklikleri görüntülemek için bir çalışma alanı seçin",
             "a5e5a11090": "Tüm değişiklikler geri alınamadı — geri alma işleminden önce dosyalar stage'den çıkarılamadı",
             "8a5ba6a988": "Commit diff'i yüklenemedi",
@@ -21529,12 +21528,7 @@
         "progress": "{{total}} görevden {{completed}} tanesi tamamlandı"
       },
       "turnDiff": {
-        "partial": "Kısmi diff",
-        "changedFiles_other": "Değiştirilen {{count}} dosya",
-        "changedFiles_one": "Değiştirilen {{count}} dosya",
-        "hide": "Gizle",
-        "hidden": "Mio artık tur farklarını göstermeyecek",
-        "showMoreFiles": "{{count}} tane daha göster"
+        "hide": "Gizle"
       },
       "receipt": {
         "unavailable": "Seçilen yanıt kullanılamıyor",

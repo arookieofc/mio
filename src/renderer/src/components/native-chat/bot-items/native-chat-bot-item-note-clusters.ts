@@ -29,7 +29,7 @@ function quietNote(slot: NativeChatTranscriptSlot): slot is NativeChatMessageSlo
 }
 
 function endsCluster(slot: NativeChatMessageSlot): boolean {
-  return slot.turnDiff !== undefined || slot.openedPullRequests !== undefined
+  return slot.openedPullRequests !== undefined
 }
 
 function clusterSlot(
@@ -44,7 +44,6 @@ function clusterSlot(
     ...head,
     itemNotes: members.map((member): NativeChatMessage => member.message),
     trailingRun: members.some((member) => member.trailingRun),
-    turnDiff: last.turnDiff,
     openedPullRequests: last.openedPullRequests,
     estimatedHeight: members.reduce((sum, member) => sum + member.estimatedHeight, gaps)
   }

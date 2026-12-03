@@ -100,7 +100,6 @@ const slots = buildNativeChatTranscriptSlots({
     active: null,
     completedByTurn: { ask: { startedAt: start, thinking: false, workedSeconds: 141 } }
   },
-  turnDiffs: new Map(),
   expandedTurnKeys: new Set(),
   isWorking: false,
   lifecycleWorking: false

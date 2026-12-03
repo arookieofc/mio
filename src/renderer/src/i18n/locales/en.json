@@ -15662,7 +15662,6 @@
             "2fe2a67580": "More note actions",
             "eae2d051af": "Copy all notes",
             "cc474e0b8c": "Notes",
-            "e131cd7128": "Source Control is only available for Git repositories",
             "c07b236287": "Select a workspace to view changes",
             "a5e5a11090": "Discard all failed — unable to unstage files before discard",
             "8a5ba6a988": "Failed to load commit diff",
@@ -21929,12 +21928,7 @@
         "progress": "{{completed}} of {{total}} tasks completed"
       },
       "turnDiff": {
-        "partial": "Partial diff",
-        "changedFiles_one": "{{count}} changed file",
-        "changedFiles_other": "{{count}} changed files",
-        "showMoreFiles": "Show {{count}} more",
-        "hide": "Hide",
-        "hidden": "Mio won't show turn diffs anymore"
+        "hide": "Hide"
       },
       "receipt": {
         "unavailable": "Selected answer unavailable",
@@ -24132,7 +24126,7 @@
         "ciResultLinesSearchPr": "PR",
         "turnActivityTitle": "Turn activity",
         "turnDiffsTitle": "Turn diffs",
-        "turnDiffsCopy": "Shows the files each turn changed, with line counts, below the reply.",
+        "turnDiffsCopy": "Show the files changed in this chat in Source Control.",
         "turnDiffsSearchChangedFiles": "changed files",
         "turnDiffsSearchEdits": "edits",
         "promptSuggestionsTitle": "Suggested prompts",
@@ -25019,6 +25013,33 @@
         "sendNotesToAgent_other": "Send {{count}} notes to an agent",
         "sentNotesStillListed": "Notes sent, but they're still in the list.",
         "removeSentNotes": "Remove"
+      }
+    },
+    "rightSidebar": {
+      "chatChanges": {
+        "previousEdit": "Previous edit",
+        "nextEdit": "Next edit",
+        "editAdded": "Added",
+        "editDeleted": "Deleted",
+        "editRenamed": "Renamed",
+        "editModified": "Edited",
+        "copiedDiff": "Copied",
+        "revealInChat": "Reveal in chat",
+        "openFile": "Open file",
+        "noInlinePatch": "No inline patch preview",
+        "turnNumber": "Turn {{number}}",
+        "untitledChat": "Chat session",
+        "modeTurn": "Turn",
+        "modeByTurn": "By turn",
+        "modeSession": "Session",
+        "viewModeLabel": "Chat changes view",
+        "noChatSession": "Open a chat tab to see files it changed.",
+        "noChangesYet": "No file changes in this chat yet.",
+        "previousTurn": "Previous turn",
+        "nextTurn": "Next turn",
+        "noMatchingFiles": "No matching files.",
+        "noChangesInTurn": "No file changes in this turn.",
+        "scope": "Chat changes"
       }
     }
   },

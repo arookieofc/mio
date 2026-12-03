@@ -28,6 +28,7 @@ export type ActiveGitStatusPollingArgs = {
   rightSidebarExplorerView?: RightSidebarExplorerView
   openFiles?: OpenFile[]
   userAgent?: string
+  sourceControlShowingChatSession?: boolean
 }
 
 export function hasInteractiveActiveGitStatusConsumer(args: ActiveGitStatusPollingArgs): boolean {
@@ -36,7 +37,7 @@ export function hasInteractiveActiveGitStatusConsumer(args: ActiveGitStatusPolli
   }
   return (
     (args.rightSidebarOpen &&
-      (args.rightSidebarTab === 'source-control' ||
+      ((args.rightSidebarTab === 'source-control' && !args.sourceControlShowingChatSession) ||
         (args.rightSidebarTab === 'explorer' && args.rightSidebarExplorerView !== 'search') ||
         args.rightSidebarTab === 'checks')) ||
     (args.openFiles ?? []).some((file) => file.worktreeId === args.activeWorktreeId)

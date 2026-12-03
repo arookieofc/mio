@@ -14969,7 +14969,6 @@
             "2fe2a67580": "Más acciones de notas",
             "eae2d051af": "Copiar todas las notas",
             "cc474e0b8c": "Notas",
-            "e131cd7128": "Control de código fuente sólo está disponible para repositorios Git",
             "c07b236287": "Seleccione un espacio de trabajo para ver los cambios",
             "a5e5a11090": "Descartar todo falló: no se pueden eliminar los archivos antes de descartarlos",
             "8a5ba6a988": "No se pudo cargar la diferencia de commit",
@@ -21671,13 +21670,7 @@
         "progress": "{{completed}} de {{total}} tareas completadas"
       },
       "turnDiff": {
-        "partial": "Diff parcial",
-        "changedFiles_one": "{{count}} archivo modificado",
-        "changedFiles_other": "{{count}} archivos modificados",
-        "changedFiles_many": "{{count}} archivos modificados",
-        "hide": "Ocultar",
-        "hidden": "Mio ya no mostrará las diferencias de los turnos",
-        "showMoreFiles": "Mostrar {{count}} más"
+        "hide": "Ocultar"
       },
       "notices": {
         "contextCleared": "Contexto borrado",
