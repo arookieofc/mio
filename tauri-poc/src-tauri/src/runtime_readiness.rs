@@ -22,7 +22,7 @@ struct Pairing {
 
 fn pairing_url(line: &[u8]) -> Option<String> {
     let ready: Readiness = serde_json::from_slice(line).ok()?;
-    if ready.kind != "orca_server_ready"
+    if ready.kind != "mio_server_ready"
         || ready.schema_version != 1
         || !ready.pairing.available
         || ready.pairing.scope.as_deref() != Some("runtime")
@@ -32,7 +32,7 @@ fn pairing_url(line: &[u8]) -> Option<String> {
     ready
         .pairing
         .url
-        .filter(|url| url.starts_with("orca://pair?code="))
+        .filter(|url| url.starts_with("mio://pair?code="))
 }
 
 pub fn drain_readiness(output: impl Read, sender: Sender<Result<String, String>>) {
@@ -86,7 +86,7 @@ mod tests {
 
     fn offer(scope: &str) -> String {
         format!(
-            r#"{{"type":"orca_server_ready","schemaVersion":1,"pairing":{{"available":true,"scope":"{scope}","url":"orca://pair?code=test"}}}}"#
+            r#"{{"type":"mio_server_ready","schemaVersion":1,"pairing":{{"available":true,"scope":"{scope}","url":"mio://pair?code=test"}}}}"#
         )
     }
 
@@ -94,7 +94,7 @@ mod tests {
     fn accepts_only_runtime_readiness() {
         assert_eq!(
             pairing_url(offer("runtime").as_bytes()).as_deref(),
-            Some("orca://pair?code=test")
+            Some("mio://pair?code=test")
         );
         assert!(pairing_url(offer("mobile").as_bytes()).is_none());
         assert!(pairing_url(
@@ -112,7 +112,7 @@ mod tests {
         drain_readiness(output.as_bytes(), send);
         assert_eq!(
             receive.into_iter().collect::<Vec<_>>(),
-            vec![Ok("orca://pair?code=test".into())]
+            vec![Ok("mio://pair?code=test".into())]
         );
     }
 

@@ -2,7 +2,7 @@ import {
   renameStructuredSessionTab,
   type SessionTabProps
 } from '../chat/structured-session-tab-rename'
-import { OrcaRuntimeWithHeadlessPaneMoveToNewTab } from './headless-pane-move-to-new-tab'
+import { MioRuntimeWithHeadlessPaneMoveToNewTab } from './headless-pane-move-to-new-tab'
 import { botHomePinRefusal, botHomeSessionId } from '../chat/bot-home-snapshot'
 import type { WorkspaceSessionState } from '../../../../shared/workspace-session/workspace-session-state-types'
 import type { RuntimeMobileSessionTabsSnapshot } from '../../../../shared/remote-runtime/session-graph/runtime-session-contracts'
@@ -11,7 +11,7 @@ import type {
   TerminalLayoutSnapshot,
   TerminalPaneLayoutNode
 } from '../../../../shared/workspace-layout/terminal-tab-types'
-import { ORCA_LAYOUT_OWNER_IS_MAIN } from '../../../../shared/workspace-layout/layout-owner-switch'
+import { MIO_LAYOUT_OWNER_IS_MAIN } from '../../../../shared/workspace-layout/layout-owner-switch'
 import { cloneTerminalLayoutSnapshot } from '../../terminal/surface/mobile-session-layout-projection'
 import {
   sameStringRecord,
@@ -39,7 +39,7 @@ function paneLayoutEditIsNoOp(
   )
 }
 
-export abstract class RuntimeHeadlessTabProperties extends OrcaRuntimeWithHeadlessPaneMoveToNewTab {
+export abstract class RuntimeHeadlessTabProperties extends MioRuntimeWithHeadlessPaneMoveToNewTab {
   // Remote tab color/pin need persistence and live publication or the next snapshot reverts them.
   async setMobileSessionTabProps(
     worktreeSelector: string,
@@ -54,7 +54,7 @@ export abstract class RuntimeHeadlessTabProperties extends OrcaRuntimeWithHeadle
     const hostTabId = snapshot
       ? (this.resolveMobileSessionHostTabId(snapshot, args.tabId) ?? args.tabId)
       : args.tabId
-    // Every client, CLI and older Orca reaches this; Home stays pinned and side chats never pin.
+    // Every client, CLI and older Mio reaches this; Home stays pinned and side chats never pin.
     const pinRefusal = botHomePinRefusal(
       snapshot,
       botHomeSessionId(this.store, worktreeId),
@@ -64,7 +64,7 @@ export abstract class RuntimeHeadlessTabProperties extends OrcaRuntimeWithHeadle
     if (pinRefusal) {
       throw Object.assign(new Error(pinRefusal), { code: 'capability_unsupported' })
     }
-    if (ORCA_LAYOUT_OWNER_IS_MAIN && (await this.setMainTabProps(worktreeId, hostTabId, args))) {
+    if (MIO_LAYOUT_OWNER_IS_MAIN && (await this.setMainTabProps(worktreeId, hostTabId, args))) {
       return { updated: true }
     }
     const authoritativeWindow = this.hasAuthoritativeWindow()

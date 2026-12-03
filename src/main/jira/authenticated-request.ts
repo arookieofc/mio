@@ -12,7 +12,7 @@ import {
 } from '../../shared/network/fetch-response-body'
 
 // Electron's Chrome UA triggers Atlassian XSRF rejection on token-authenticated writes; no-check does not bypass it.
-const JIRA_API_USER_AGENT = 'Orca'
+const JIRA_API_USER_AGENT = 'Mio'
 
 export type JiraClientForSite = {
   site: JiraSite
@@ -42,7 +42,7 @@ export function authHeader(email: string, apiToken: string, _authType?: JiraAuth
   return `Basic ${Buffer.from(`${email}:${apiToken}`).toString('base64')}`
 }
 
-function describeErrorCause(error: unknown): string | undefined {
+function describeErrmiouse(error: unknown): string | undefined {
   if (!error || typeof error !== 'object' || !('cause' in error)) {
     return undefined
   }
@@ -81,9 +81,9 @@ export async function jiraFetch(url: string, init: RequestInit): Promise<Respons
           'jira.transportErrorMessage',
           error instanceof Error ? error.message : String(error)
         )
-        const cause = describeErrorCause(error)
+        const cause = describeErrmiouse(error)
         if (cause) {
-          span.setAttribute('jira.transportErrorCause', cause)
+          span.setAttribute('jira.transportErrmiouse', cause)
         }
         throw error
       }

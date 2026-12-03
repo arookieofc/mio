@@ -1,4 +1,4 @@
-import type { OrcaRuntimeService } from '../../../../orca-runtime'
+import type { MioRuntimeService } from '../../../../mio-runtime'
 import type { OrchestrationDb } from '../../../../orchestration/db/orchestration-db'
 import { structuredMailboxCustody } from '../../../../orchestration/mailbox/routing/structured-session-mail-target'
 import { readStructuredMailAdmitFacts } from '../../../../orchestration/mailbox/structured-pointer/structured-mailbox-pointer-host'
@@ -11,8 +11,8 @@ import type { SendRecipientWarning } from './recipient-routing'
 /** The receipt line for mail the delivery gate would hold right now; null when it would deliver.
  *  Never throws: the mail is already stored, so a failed read must not fail the send. */
 export async function sendDeliveryHoldWarning(
-  runtime: Pick<OrcaRuntimeService, 'readTerminalMailHold' | 'getTerminalOrchestrationCliTarget'> &
-    Partial<Pick<OrcaRuntimeService, 'readSleepingMailHold'>>,
+  runtime: Pick<MioRuntimeService, 'readTerminalMailHold' | 'getTerminalOrchestrationCliTarget'> &
+    Partial<Pick<MioRuntimeService, 'readSleepingMailHold'>>,
   db: OrchestrationDb,
   recipient: string
 ): Promise<SendRecipientWarning | null> {
@@ -25,8 +25,8 @@ export async function sendDeliveryHoldWarning(
 }
 
 async function readDeliveryHoldWarning(
-  runtime: Pick<OrcaRuntimeService, 'readTerminalMailHold' | 'getTerminalOrchestrationCliTarget'> &
-    Partial<Pick<OrcaRuntimeService, 'readSleepingMailHold'>>,
+  runtime: Pick<MioRuntimeService, 'readTerminalMailHold' | 'getTerminalOrchestrationCliTarget'> &
+    Partial<Pick<MioRuntimeService, 'readSleepingMailHold'>>,
   db: OrchestrationDb,
   recipient: string
 ): Promise<SendRecipientWarning | null> {
@@ -67,8 +67,8 @@ async function readDeliveryHoldWarning(
  *  a waiting `check --wait` took is read by that call, so no hold applies to it. */
 export async function withDeliveryHoldWarning<T>(
   sent: T,
-  runtime: Pick<OrcaRuntimeService, 'readTerminalMailHold' | 'getTerminalOrchestrationCliTarget'> &
-    Partial<Pick<OrcaRuntimeService, 'readSleepingMailHold'>>,
+  runtime: Pick<MioRuntimeService, 'readTerminalMailHold' | 'getTerminalOrchestrationCliTarget'> &
+    Partial<Pick<MioRuntimeService, 'readSleepingMailHold'>>,
   db: OrchestrationDb,
   recipient: string,
   takenByWaiter: boolean
@@ -98,7 +98,7 @@ function isLifecycleRejection(sent: unknown): boolean {
   )
 }
 
-/** A paired server's worker: this Orca sees only that the relay took the mail. */
+/** A paired server's worker: this Mio sees only that the relay took the mail. */
 export function relayedDeliveryUnknownWarning(recipient: string): SendRecipientWarning {
   return {
     code: 'recipient_delivery_unknown',

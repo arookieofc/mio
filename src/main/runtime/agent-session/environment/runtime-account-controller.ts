@@ -73,7 +73,7 @@ export class RuntimeAccountController {
     this.hostAccounts.setHostLaunchEnv(launchEnv)
   }
 
-  /** orcad's store: starts from the last pushed env, so launches before a reconnect keep it. */
+  /** miod's store: starts from the last pushed env, so launches before a reconnect keep it. */
   restoreHostLaunchEnv(
     saved: HostAccountLaunchEnv | null,
     persist: (launchEnv: HostAccountLaunchEnv) => void,

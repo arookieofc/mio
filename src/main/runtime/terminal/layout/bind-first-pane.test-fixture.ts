@@ -1,5 +1,5 @@
 // L80: emulate the PTY host's binding commit before registration in layout-owner builds; switch-off writes nothing.
-import { ORCA_LAYOUT_OWNER_IS_MAIN } from '../../../../shared/workspace-layout/layout-owner-switch'
+import { MIO_LAYOUT_OWNER_IS_MAIN } from '../../../../shared/workspace-layout/layout-owner-switch'
 import type { RuntimePtyController } from '../lifecycle/runtime-pty-controller-contract'
 import type { WorkspaceSessionState } from '../../../../shared/workspace-session/workspace-session-state-types'
 import { getConnectionExecutionHostId } from '../../../../shared/execution-host/execution-host'
@@ -7,7 +7,7 @@ import { getPtyExecutionHost } from '../../../../shared/terminal/pty/lifecycle/t
 import { asProfileSessionStore, storeOf } from './profile-session-store.test-fixture'
 import { reusedTerminalIdUnbinding } from '../../../persistence/loading-store/terminal-bindings/reused-terminal-id-unbind'
 import { layoutContainsLeafId } from '../../../../shared/workspace-layout/terminal-topology/terminal-pane-tree'
-import type { OrcaRuntimeService } from '../../orca-runtime'
+import type { MioRuntimeService } from '../../mio-runtime'
 
 export type BoundPane = {
   worktreeId: string
@@ -82,12 +82,8 @@ export function withBoundPane(
 }
 
 /** Bind before registration, creating an in-memory session when absent; no-op with the switch off. */
-export function bindPaneFirst(
-  runtime: OrcaRuntimeService,
-  pane: BoundPane,
-  hostId = 'local'
-): void {
-  if (!ORCA_LAYOUT_OWNER_IS_MAIN) {
+export function bindPaneFirst(runtime: MioRuntimeService, pane: BoundPane, hostId = 'local'): void {
+  if (!MIO_LAYOUT_OWNER_IS_MAIN) {
     return
   }
   const store = storeOf(runtime)
@@ -100,12 +96,12 @@ export function bindPaneFirst(
 }
 
 export function movePaneFirst(
-  runtime: OrcaRuntimeService,
+  runtime: MioRuntimeService,
   fromTabId: string,
   pane: BoundPane,
   hostId = 'local'
 ): void {
-  if (!ORCA_LAYOUT_OWNER_IS_MAIN) {
+  if (!MIO_LAYOUT_OWNER_IS_MAIN) {
     return
   }
   const store = storeOf(runtime)
@@ -131,7 +127,7 @@ export function movePaneFirst(
 }
 
 export function registerBoundPty(
-  runtime: OrcaRuntimeService,
+  runtime: MioRuntimeService,
   ptyId: string,
   worktreeId: string,
   connectionId: string | null,
@@ -156,7 +152,7 @@ export function registerLivePty(
   connectionId: string | null,
   binding: { tabId: string; leafId: string } & Record<string, unknown>
 ): void {
-  if (ORCA_LAYOUT_OWNER_IS_MAIN) {
+  if (MIO_LAYOUT_OWNER_IS_MAIN) {
     registerBoundPty(runtime, ptyId, worktreeId, connectionId, binding)
   }
 }
@@ -165,7 +161,7 @@ export function committingSpawn<
   Args extends { worktreeId?: string; tabId?: string; leafId?: string },
   Result extends { id: string }
 >(
-  runtime: OrcaRuntimeService,
+  runtime: MioRuntimeService,
   spawn: (args: Args) => Promise<Result>,
   hostId = 'local'
 ): (args: Args) => Promise<Result> {
@@ -188,11 +184,7 @@ export function committingSpawn<
 }
 
 /** Bind the pre-spawn pane, refusing one closed since; emulate it for stores without pane writes. */
-function commitIntoWrittenPane(
-  runtime: OrcaRuntimeService,
-  args: SpawnArgs,
-  result: unknown
-): void {
+function commitIntoWrittenPane(runtime: MioRuntimeService, args: SpawnArgs, result: unknown): void {
   const ptyId = result && typeof result === 'object' && 'id' in result ? result.id : null
   const store = storeOf(runtime)
   if (
@@ -223,7 +215,7 @@ function commitIntoWrittenPane(
 type SpawnArgs = Parameters<NonNullable<RuntimePtyController['spawn']>>[0]
 
 type PtyControllerRuntimePrototype = {
-  setPtyController: (this: OrcaRuntimeService, controller: RuntimePtyController | null) => void
+  setPtyController: (this: MioRuntimeService, controller: RuntimePtyController | null) => void
 }
 
 const uncommittedControllers = new WeakSet<RuntimePtyController>()
@@ -275,10 +267,10 @@ export function commitFakeSpawnsInRuntimeTests(prototype: PtyControllerRuntimePr
 /** Inventory loss without an exit disconnects and retains recoverable panes.
  * Switch-off builds retain their existing code-0 exit behavior. */
 export async function dropFromHostInventory(
-  runtime: OrcaRuntimeService,
+  runtime: MioRuntimeService,
   ptyId: string
 ): Promise<void> {
-  if (!ORCA_LAYOUT_OWNER_IS_MAIN) {
+  if (!MIO_LAYOUT_OWNER_IS_MAIN) {
     runtime.onPtyExit(ptyId, 0)
     return
   }

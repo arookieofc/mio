@@ -40,7 +40,7 @@ export const ORCHESTRATION_WORKER_OBSERVATION_HANDLERS: Record<string, CommandHa
           `Progress: ${value.dispatch.progressNote}${value.dispatch.progressUpdatedAt ? ` (at ${value.dispatch.progressUpdatedAt})` : ''}`
         )
       }
-      // This Orca's record of a worker on a server that did not answer.
+      // This Mio's record of a worker on a server that did not answer.
       if (value.server) {
         lines.push(
           `Server: ${value.server.name} (record as of ${value.server.asOf})`,

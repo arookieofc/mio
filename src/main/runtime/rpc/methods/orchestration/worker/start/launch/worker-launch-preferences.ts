@@ -5,7 +5,7 @@ import { ORCHESTRATION_WORKER_LAUNCH_PREFERENCES_RUNTIME_CAPABILITY } from '../.
 import type { TuiAgent } from '../../../../../../../../shared/agent-launch/catalog/tui-agent'
 import { isTuiAgent } from '../../../../../../../../shared/agent-launch/catalog/tui-agent-config'
 import { lazyZodSchema } from '../../../../../../../../shared/schema/lazy-zod-schema'
-import type { OrcaRuntimeService } from '../../../../../../orca-runtime'
+import type { MioRuntimeService } from '../../../../../../mio-runtime'
 import type { AgentMessageSender } from '../../../../../../../../shared/agent-session/journal/agent-session-message-source'
 import { OrchestrationError } from '../../../../../../orchestration/orchestration-error'
 
@@ -51,7 +51,7 @@ export function structuredWorkerLaunchReceipt(
 /** A reuse start launches nothing; the agent already running there is its effective agent, so
  *  mail from a start that never binds still names it. */
 export function reusedWorkerLaunchReceipt(
-  runtime: Pick<OrcaRuntimeService, 'orchestrationSenderNames'>,
+  runtime: Pick<MioRuntimeService, 'orchestrationSenderNames'>,
   receipt: OrchestrationWorkerLaunchReceipt,
   party: AgentMessageSender['party']
 ): OrchestrationWorkerLaunchReceipt {

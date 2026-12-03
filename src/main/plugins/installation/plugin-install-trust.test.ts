@@ -20,14 +20,14 @@ async function tempRoot(prefix: string): Promise<string> {
 
 async function writePlugin(root: string, publisher: string, id: string): Promise<void> {
   await writeFile(
-    join(root, 'orca-plugin.json'),
+    join(root, 'mio-plugin.json'),
     JSON.stringify({
       manifestVersion: 1,
       id,
       publisher,
       name: 'Plugin',
       version: '1.0.0',
-      engines: { orca: '>=1.0.0' },
+      engines: { mio: '>=1.0.0' },
       pluginApi: 1,
       capabilities: []
     })
@@ -46,18 +46,18 @@ describe('plugin install trust', () => {
     plugin: { url: plugin, ref: 'main' }
   })
   const refused = (key: string): string =>
-    `${key} uses a name reserved for official Orca plugins; Orca installs it only from its official catalog`
+    `${key} uses a name reserved for official Mio plugins; Mio installs it only from its official catalog`
 
   it.each<[string, PluginInstallSource, boolean]>([
     [
-      'stablyai.orca-secrets',
+      'stablyai.mio-secrets',
       marketplace(official, 'git@github.com:stablyai/orca-secrets.git'),
       true
     ],
     ['openai.tools', marketplace(official, 'https://github.com/stablyai/tools.git'), true],
-    ['stablyai.orca-secrets', marketplace(official, 'https://github.com/attacker/x.git'), false],
+    ['stablyai.mio-secrets', marketplace(official, 'https://github.com/attacker/x.git'), false],
     [
-      'stablyai.orca-secrets',
+      'stablyai.mio-secrets',
       marketplace(
         'https://github.com/acme/plugins.git',
         'https://github.com/stablyai/orca-secrets.git'
@@ -70,7 +70,7 @@ describe('plugin install trust', () => {
       false
     ],
     [
-      'orca-team.tools',
+      'mio-team.tools',
       marketplace('https://gitlab.com/acme/plugins.git', 'https://gitlab.com/acme/t.git'),
       false
     ],
@@ -81,42 +81,42 @@ describe('plugin install trust', () => {
   })
 
   it('rejects locally installed reserved identities before publication', async () => {
-    const sourcePath = await tempRoot('orca-reserved-plugin-')
-    const pluginsDir = await tempRoot('orca-plugin-installs-')
-    await writePlugin(sourcePath, 'stablyai', 'orca-skills')
+    const sourcePath = await tempRoot('mio-reserved-plugin-')
+    const pluginsDir = await tempRoot('mio-plugin-installs-')
+    await writePlugin(sourcePath, 'stablyai', 'mio-skills')
 
     await expect(
       installPluginFromLocalPath({ pluginsDir, sourcePath, hostVersion: '1.4.0' })
     ).resolves.toEqual({
       ok: false,
-      error: refused('stablyai.orca-skills')
+      error: refused('stablyai.mio-skills')
     })
     await expect(readPluginLockfile(pluginsDir)).resolves.toEqual({ version: 1, plugins: {} })
   })
 
   it('allows the app-bundled path only for the complete official identity', async () => {
-    const sourcePath = await tempRoot('orca-bundled-plugin-')
-    const pluginsDir = await tempRoot('orca-plugin-installs-')
-    await writePlugin(sourcePath, 'stablyai', 'orca-skills')
+    const sourcePath = await tempRoot('mio-bundled-plugin-')
+    const pluginsDir = await tempRoot('mio-plugin-installs-')
+    await writePlugin(sourcePath, 'stablyai', 'mio-skills')
 
     const result = await installBundledPlugin({
       pluginsDir,
       sourcePath,
       hostVersion: '1.4.0',
-      expectedPluginKey: 'stablyai.orca-skills'
+      expectedPluginKey: 'stablyai.mio-skills'
     })
 
-    expect(result).toMatchObject({ ok: true, pluginKey: 'stablyai.orca-skills' })
+    expect(result).toMatchObject({ ok: true, pluginKey: 'stablyai.mio-skills' })
     const lock = await readPluginLockfile(pluginsDir)
-    expect(lock.plugins['stablyai.orca-skills']?.source).toEqual({
+    expect(lock.plugins['stablyai.mio-skills']?.source).toEqual({
       kind: 'bundled',
-      bundleId: 'stablyai.orca-skills'
+      bundleId: 'stablyai.mio-skills'
     })
   })
 
   it('blocks a killed plugin even when the caller bypasses marketplace UI', async () => {
-    const sourcePath = await tempRoot('orca-killed-plugin-')
-    const pluginsDir = await tempRoot('orca-plugin-installs-')
+    const sourcePath = await tempRoot('mio-killed-plugin-')
+    const pluginsDir = await tempRoot('mio-plugin-installs-')
     await writePlugin(sourcePath, 'community', 'unsafe')
 
     await expect(
@@ -129,7 +129,7 @@ describe('plugin install trust', () => {
       })
     ).resolves.toEqual({
       ok: false,
-      error: "plugin is blocked by Orca's safety list: Security incident"
+      error: "plugin is blocked by Mio's safety list: Security incident"
     })
   })
 })

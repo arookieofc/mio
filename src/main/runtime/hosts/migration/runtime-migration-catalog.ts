@@ -1,61 +1,61 @@
 import type {
-  OrcadMigrationCatalogAbortResult,
-  OrcadMigrationCatalogReference,
-  OrcadMigrationCatalogReferenceAbortResult,
-  OrcadMigrationCatalogState,
-  OrcadMigrationManifest
-} from '../../../../shared/orcad-migration/orcad-migration-manifest'
+  MiodMigrationCatalogAbortResult,
+  MiodMigrationCatalogReference,
+  MiodMigrationCatalogReferenceAbortResult,
+  MiodMigrationCatalogState,
+  MiodMigrationManifest
+} from '../../../../shared/miod-migration/miod-migration-manifest'
 import type {
-  OrcadMigrationSnapshotChunkRequest,
-  OrcadMigrationSnapshotChunkResult
-} from '../../../../shared/orcad-migration/orcad-migration-scrollback'
+  MiodMigrationSnapshotChunkRequest,
+  MiodMigrationSnapshotChunkResult
+} from '../../../../shared/miod-migration/miod-migration-scrollback'
 import type {
-  OrcadMigrationBlobChunkRequest,
-  OrcadMigrationBlobChunkResult,
-  OrcadMigrationBlobDescriptor
-} from '../../../../shared/orcad-migration/orcad-migration-blob-transfer'
+  MiodMigrationBlobChunkRequest,
+  MiodMigrationBlobChunkResult,
+  MiodMigrationBlobDescriptor
+} from '../../../../shared/miod-migration/miod-migration-blob-transfer'
 import {
-  abortStagedOrcadMigrationCatalogByReferenceDurably,
-  abortStagedOrcadMigrationCatalogDurably,
-  commitStagedOrcadMigrationCatalogDurably,
-  getOrcadMigrationCatalogState,
-  stageOrcadMigrationCatalogDurably
-} from './orcad-migration-catalog-import'
-import { OrcaRuntimeWithResolveExitWaiters } from '../../terminal/wait/terminal-wait-settlements'
+  abortStagedMiodMigrationCatalogByReferenceDurably,
+  abortStagedMiodMigrationCatalogDurably,
+  commitStagedMiodMigrationCatalogDurably,
+  getMiodMigrationCatalogState,
+  stageMiodMigrationCatalogDurably
+} from './miod-migration-catalog-import'
+import { MioRuntimeWithResolveExitWaiters } from '../../terminal/wait/terminal-wait-settlements'
 import type { RuntimeStore } from '../../construction/runtime-store-contract'
 
 type MigrationStoreKey =
-  | 'stageOrcadMigrationCatalog'
-  | 'commitStagedOrcadMigrationCatalog'
-  | 'stageOrcadMigrationSnapshotChunk'
-  | 'stageOrcadMigrationBlobChunk'
-  | 'abortStagedOrcadMigrationCatalog'
-  | 'abortStagedOrcadMigrationCatalogByReference'
-  | 'getOrcadMigrationCatalogState'
+  | 'stageMiodMigrationCatalog'
+  | 'commitStagedMiodMigrationCatalog'
+  | 'stageMiodMigrationSnapshotChunk'
+  | 'stageMiodMigrationBlobChunk'
+  | 'abortStagedMiodMigrationCatalog'
+  | 'abortStagedMiodMigrationCatalogByReference'
+  | 'getMiodMigrationCatalogState'
   | 'flushPendingOrThrowAsync'
 
-export abstract class OrcaRuntimeWithMigrationCatalog extends OrcaRuntimeWithResolveExitWaiters {
-  async stageOrcadMigrationCatalog(
-    manifest: OrcadMigrationManifest,
+export abstract class MioRuntimeWithMigrationCatalog extends MioRuntimeWithResolveExitWaiters {
+  async stageMiodMigrationCatalog(
+    manifest: MiodMigrationManifest,
     options: { signal?: AbortSignal } = {}
-  ): Promise<OrcadMigrationCatalogState> {
-    return stageOrcadMigrationCatalogDurably({
-      store: this.requireMigrationStore('stageOrcadMigrationCatalog', 'flushPendingOrThrowAsync'),
+  ): Promise<MiodMigrationCatalogState> {
+    return stageMiodMigrationCatalogDurably({
+      store: this.requireMigrationStore('stageMiodMigrationCatalog', 'flushPendingOrThrowAsync'),
       manifest,
       signal: options.signal
     })
   }
 
-  async commitStagedOrcadMigrationCatalog(
-    manifest: OrcadMigrationManifest,
+  async commitStagedMiodMigrationCatalog(
+    manifest: MiodMigrationManifest,
     options: {
       signal?: AbortSignal
-      expectedBlobs?: readonly OrcadMigrationBlobDescriptor[]
+      expectedBlobs?: readonly MiodMigrationBlobDescriptor[]
     } = {}
-  ): Promise<OrcadMigrationCatalogState> {
-    return commitStagedOrcadMigrationCatalogDurably({
+  ): Promise<MiodMigrationCatalogState> {
+    return commitStagedMiodMigrationCatalogDurably({
       store: this.requireMigrationStore(
-        'commitStagedOrcadMigrationCatalog',
+        'commitStagedMiodMigrationCatalog',
         'flushPendingOrThrowAsync'
       ),
       manifest,
@@ -69,30 +69,30 @@ export abstract class OrcaRuntimeWithMigrationCatalog extends OrcaRuntimeWithRes
     })
   }
 
-  stageOrcadMigrationSnapshotChunk(
-    request: OrcadMigrationSnapshotChunkRequest
-  ): OrcadMigrationSnapshotChunkResult {
+  stageMiodMigrationSnapshotChunk(
+    request: MiodMigrationSnapshotChunkRequest
+  ): MiodMigrationSnapshotChunkResult {
     // SAFETY: The virtual Store may differ from the checked Store; preserve its native failure.
-    return this.requireMigrationStore('stageOrcadMigrationSnapshotChunk')
-      .stageOrcadMigrationSnapshotChunk!(request)
+    return this.requireMigrationStore('stageMiodMigrationSnapshotChunk')
+      .stageMiodMigrationSnapshotChunk!(request)
   }
 
-  stageOrcadMigrationBlobChunk(
-    request: OrcadMigrationBlobChunkRequest
-  ): OrcadMigrationBlobChunkResult {
+  stageMiodMigrationBlobChunk(
+    request: MiodMigrationBlobChunkRequest
+  ): MiodMigrationBlobChunkResult {
     // SAFETY: The virtual Store may differ from the checked Store; preserve its native failure.
-    return this.requireMigrationStore('stageOrcadMigrationBlobChunk').stageOrcadMigrationBlobChunk!(
+    return this.requireMigrationStore('stageMiodMigrationBlobChunk').stageMiodMigrationBlobChunk!(
       request
     )
   }
 
-  async abortStagedOrcadMigrationCatalog(
-    manifest: OrcadMigrationManifest,
+  async abortStagedMiodMigrationCatalog(
+    manifest: MiodMigrationManifest,
     options: { signal?: AbortSignal } = {}
-  ): Promise<OrcadMigrationCatalogAbortResult> {
-    return abortStagedOrcadMigrationCatalogDurably({
+  ): Promise<MiodMigrationCatalogAbortResult> {
+    return abortStagedMiodMigrationCatalogDurably({
       store: this.requireMigrationStore(
-        'abortStagedOrcadMigrationCatalog',
+        'abortStagedMiodMigrationCatalog',
         'flushPendingOrThrowAsync'
       ),
       manifest,
@@ -100,13 +100,13 @@ export abstract class OrcaRuntimeWithMigrationCatalog extends OrcaRuntimeWithRes
     })
   }
 
-  async abortStagedOrcadMigrationCatalogByReference(
-    reference: OrcadMigrationCatalogReference,
+  async abortStagedMiodMigrationCatalogByReference(
+    reference: MiodMigrationCatalogReference,
     options: { signal?: AbortSignal } = {}
-  ): Promise<OrcadMigrationCatalogReferenceAbortResult> {
-    return abortStagedOrcadMigrationCatalogByReferenceDurably({
+  ): Promise<MiodMigrationCatalogReferenceAbortResult> {
+    return abortStagedMiodMigrationCatalogByReferenceDurably({
       store: this.requireMigrationStore(
-        'abortStagedOrcadMigrationCatalogByReference',
+        'abortStagedMiodMigrationCatalogByReference',
         'flushPendingOrThrowAsync'
       ),
       reference,
@@ -114,21 +114,21 @@ export abstract class OrcaRuntimeWithMigrationCatalog extends OrcaRuntimeWithRes
     })
   }
 
-  getOrcadMigrationCatalogState(manifest: OrcadMigrationManifest): OrcadMigrationCatalogState {
-    return getOrcadMigrationCatalogState({
-      store: this.requireMigrationStore('getOrcadMigrationCatalogState'),
+  getMiodMigrationCatalogState(manifest: MiodMigrationManifest): MiodMigrationCatalogState {
+    return getMiodMigrationCatalogState({
+      store: this.requireMigrationStore('getMiodMigrationCatalogState'),
       manifest,
       worktreeHasLiveShells: this.migrationWorktreeHasLiveShells
     })
   }
 
   /** Install deferred migrated history after host-shell discovery; unanswered inventory retries on the next catalog query. */
-  async installPendingOrcadMigrationShellHistory(): Promise<void> {
+  async installPendingMiodMigrationShellHistory(): Promise<void> {
     const store = this.store
     // Every daemon start calls this; no pending blobs must cost no inventory.
     if (
-      !store?.installPendingOrcadMigrationReceivedBlobs ||
-      !store.hasPendingOrcadMigrationShellHistory?.()
+      !store?.installPendingMiodMigrationReceivedBlobs ||
+      !store.hasPendingMiodMigrationShellHistory?.()
     ) {
       return
     }
@@ -139,26 +139,26 @@ export abstract class OrcaRuntimeWithMigrationCatalog extends OrcaRuntimeWithRes
         ...(await this.getResolvedWorktreeMap()).values()
       ]))
     ) {
-      console.warn('[orcad-migration] shell history waits: the terminal inventory did not answer')
+      console.warn('[miod-migration] shell history waits: the terminal inventory did not answer')
       return
     }
-    store.installPendingOrcadMigrationReceivedBlobs({
+    store.installPendingMiodMigrationReceivedBlobs({
       worktreeHasLiveShells: this.migrationWorktreeHasLiveShells
     })
   }
 
   override onPtyExit(
-    ...args: Parameters<OrcaRuntimeWithResolveExitWaiters['onPtyExit']>
-  ): ReturnType<OrcaRuntimeWithResolveExitWaiters['onPtyExit']> {
+    ...args: Parameters<MioRuntimeWithResolveExitWaiters['onPtyExit']>
+  ): ReturnType<MioRuntimeWithResolveExitWaiters['onPtyExit']> {
     const worktreeId = this.ptysById.get(args[0])?.worktreeId
     const result = super.onPtyExit(...args)
     if (worktreeId) {
       try {
-        this.store?.installDeferredOrcadMigrationShellHistory?.(worktreeId, {
+        this.store?.installDeferredMiodMigrationShellHistory?.(worktreeId, {
           worktreeHasLiveShells: this.migrationWorktreeHasLiveShells
         })
       } catch (error) {
-        console.error('[orcad-migration] installing deferred shell history failed:', error)
+        console.error('[miod-migration] installing deferred shell history failed:', error)
       }
     }
     return result

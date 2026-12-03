@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url'
 import { assertReadyHidden, connectDevelopmentRenderer } from './hidden-renderer-connection.mjs'
 
 const root = resolve(fileURLToPath(new URL('../..', import.meta.url)))
-const endpoint = process.env.ORCA_TAURI_CDP_ENDPOINT ?? 'http://127.0.0.1:9224'
+const endpoint = process.env.MIO_TAURI_CDP_ENDPOINT ?? 'http://127.0.0.1:9224'
 const connections = new Set()
 const token = randomUUID()
 const windows = process.platform === 'win32'
@@ -60,8 +60,8 @@ try {
   const first = await spawn(directory)
   await send(
     windows
-      ? `$global:OrcaRestoreToken='${token}'; $global:OrcaRestorePid=$PID; Write-Output ('restore-' + $global:OrcaRestoreToken + '-before')`
-      : `ORCA_RESTORE_TOKEN='${token}'; ORCA_RESTORE_PID=$$; printf 'restore-%s-before\n' "$ORCA_RESTORE_TOKEN"`
+      ? `$global:MioRestoreToken='${token}'; $global:MioRestorePid=$PID; Write-Output ('restore-' + $global:MioRestoreToken + '-before')`
+      : `MIO_RESTORE_TOKEN='${token}'; MIO_RESTORE_PID=$$; printf 'restore-%s-before\n' "$MIO_RESTORE_TOKEN"`
   )
   await readOutput(`restore-${token}-before`)
   const evidence = { before: first, phases: [], verifiedAt: null }
@@ -87,8 +87,8 @@ try {
     await readOutput(`restore-${token}-before`)
     await send(
       windows
-        ? `if ($PID -eq $global:OrcaRestorePid) { Write-Output ('restore-' + $global:OrcaRestoreToken + '-${action}') }`
-        : `if [ "$$" = "$ORCA_RESTORE_PID" ]; then printf 'restore-%s-${action}\n' "$ORCA_RESTORE_TOKEN"; fi`
+        ? `if ($PID -eq $global:MioRestorePid) { Write-Output ('restore-' + $global:MioRestoreToken + '-${action}') }`
+        : `if [ "$$" = "$MIO_RESTORE_PID" ]; then printf 'restore-%s-${action}\n' "$MIO_RESTORE_TOKEN"; fi`
     )
     await readOutput(`restore-${token}-${action}`)
     assert.deepEqual(await page.evaluate((id) => window.api.pty.getSize(id), terminalId), {

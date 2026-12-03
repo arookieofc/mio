@@ -10,7 +10,7 @@ import { installPluginOpenedTerminalPruning } from '../workers/host-api/plugin-o
 import { installPluginAutomationOwnershipEnd } from '../contributions/plugin-automation-ownership'
 import { installPluginMcpServerSync } from '../contributions/plugin-mcp-server-sync'
 import { installPluginResidentWorkerWarmer } from '../workers/worker-admission/plugin-resident-worker'
-import type { OrcaRuntimeService } from '../../runtime/orca-runtime'
+import type { MioRuntimeService } from '../../runtime/mio-runtime'
 import { pluginRuntimeRpc } from './plugin-runtime-rpc'
 import type { DispatcherOptions } from '../../runtime/rpc/dispatcher'
 import { DEFAULT_RPC_DISPATCH_CONFIG } from '../../runtime/rpc/methods/eager-rpc-method-registry'
@@ -90,10 +90,10 @@ export function pluginRuntimeDelegate(
   }
 }
 
-/** Binds the plugin host to main's runtime: its delegate, and the hooks Orca's own code runs. */
+/** Binds the plugin host to main's runtime: its delegate, and the hooks Mio's own code runs. */
 export function bindPluginRuntime(
   service: PluginService,
-  runtime: OrcaRuntimeService,
+  runtime: MioRuntimeService,
   hookServer: { getStatusSnapshot(): readonly PluginAgentStatusRow[] },
   methodsOrConfig:
     | DispatcherOptions['methods']

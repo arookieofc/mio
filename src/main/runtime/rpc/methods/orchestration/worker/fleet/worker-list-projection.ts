@@ -9,7 +9,7 @@ import {
   type WorkerTerminalListState
 } from '../../../../../orchestration/terminal-authority/release/worker-terminal-ownership'
 import type { OrchestrationDb } from '../../../../../orchestration/db/orchestration-db'
-import type { OrcaRuntimeService } from '../../../../../orca-runtime'
+import type { MioRuntimeService } from '../../../../../mio-runtime'
 import {
   createSessionWorkerLivenessReader,
   withSleptAgentWorkers
@@ -107,7 +107,7 @@ export function projectWorkerFleet(args: {
 
 /** worker-list's projection of these rows; includeRemote layers on execution-host verdicts. */
 export async function projectWorkerListFleet(
-  runtime: OrcaRuntimeService,
+  runtime: MioRuntimeService,
   rows: ReturnType<OrchestrationDb['listWorkerTerminalResources']>,
   options: { limit: number; completeProjection?: boolean; includeRemote?: boolean }
 ) {

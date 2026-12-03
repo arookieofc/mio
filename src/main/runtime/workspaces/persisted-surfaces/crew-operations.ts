@@ -8,14 +8,14 @@ import { getPublishedHostDescriptor } from '../../hosts/platform-probe/host-desc
 import { existsSync } from 'node:fs'
 import type { OrchestrationDb } from '../../orchestration/db/orchestration-db'
 import { CrewChanges } from '../../orchestration/crew/crew-changes'
-import { OrcaRuntimeWithWebhookOperations } from './webhook-operations'
+import { MioRuntimeWithWebhookOperations } from './webhook-operations'
 import { subscribeWorkerApprovals } from '../../orchestration/crew/worker-approval-stream'
 import { readCrewApprovals } from '../../orchestration/crew/crew-query'
 import {
-  formatOrcaSessionAddress,
-  isOrcaSessionId,
-  parseOrcaSessionAddress
-} from '../../../../shared/agent-session/identity/orca-session-address'
+  formatMioSessionAddress,
+  isMioSessionId,
+  parseMioSessionAddress
+} from '../../../../shared/agent-session/identity/mio-session-address'
 import type { OrchestrationWorkerApprovalsFrame } from '../../../../shared/orchestration/orchestration-crew'
 import { getStructuredAgentSessionHost } from '../../../native-chat/agent-session-wire/host/structured-agent-session-registry'
 import {
@@ -23,7 +23,7 @@ import {
   workerDockSourceSessions
 } from '../../orchestration/dock/worker-dock-source'
 
-export abstract class OrcaRuntimeWithCrewOperations extends OrcaRuntimeWithWebhookOperations {
+export abstract class MioRuntimeWithCrewOperations extends MioRuntimeWithWebhookOperations {
   abstract readonly agentTransitions: Pick<AgentTransitionDetector, 'subscribe'>
 
   private unwatchCrewDb: (() => void) | undefined
@@ -108,18 +108,18 @@ export abstract class OrcaRuntimeWithCrewOperations extends OrcaRuntimeWithWebho
     party: string,
     emit: (frame: OrchestrationWorkerApprovalsFrame) => void
   ): () => void {
-    const parsed = parseOrcaSessionAddress(party)
+    const parsed = parseMioSessionAddress(party)
     return subscribeWorkerApprovals(
       {
         mailboxes: () => {
           const db = this._orchestrationDb
           // Workers address a cleared chat (a bot's Home Chat) at its /clear root.
-          const orcaSessionId = parsed && workerDockSourceOfSession(parsed)
-          return db && orcaSessionId && isOrcaSessionId(orcaSessionId)
+          const mioSessionId = parsed && workerDockSourceOfSession(parsed)
+          return db && mioSessionId && isMioSessionId(mioSessionId)
             ? [
-                ...new Set([party, formatOrcaSessionAddress(orcaSessionId)]),
+                ...new Set([party, formatMioSessionAddress(mioSessionId)]),
                 ...db
-                  .runsBoundToCoordinator({ orcaSessionId, paneKey: null, terminalHandle: null })
+                  .runsBoundToCoordinator({ mioSessionId, paneKey: null, terminalHandle: null })
                   .map((run) => `run:${run.id}`)
               ]
             : []

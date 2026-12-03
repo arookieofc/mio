@@ -8,7 +8,7 @@ import {
   readAgentMcpServerNames,
   type AgentMcpConfigName
 } from './agent-configs/agent-mcp-config-read'
-import { isOrcaOwnedAgentMcpServer } from '../../shared/mcp/agent-mcp-config-entry'
+import { isMioOwnedAgentMcpServer } from '../../shared/mcp/agent-mcp-config-entry'
 import { mcpHostServerNameOfEntry } from './agent-files/mcp-agent-file-entry'
 import { MCP_CONFIG_AGENTS, type McpConfigAgent } from './agent-configs/agent-mcp-config-locations'
 
@@ -21,12 +21,12 @@ const configAgentOf = (agent: string): McpConfigAgent | null =>
 export type AgentOwnMcpConfig = {
   /** Names the agent's files hold here, readable entries or not; a name may repeat. */
   names: string[]
-  /** Host-list servers Orca's own bridge entries in its files already serve. */
+  /** Host-list servers Mio's own bridge entries in its files already serve. */
   bridged: string[]
-  /** Each entry here, Orca's own bridges among them (`orcaOwned`). */
+  /** Each entry here, Mio's own bridges among them (`mioOwned`). */
   entries: AgentMcpConfigName[]
-  /** Names of Orca's own bridge entries here. */
-  orcaOwned: ReadonlySet<string>
+  /** Names of Mio's own bridge entries here. */
+  mioOwned: ReadonlySet<string>
   /** Names switched off in this folder whatever file defines them. */
   folderDisabled: ReadonlySet<string>
 }
@@ -35,7 +35,7 @@ const NO_CONFIG: AgentOwnMcpConfig = {
   names: [],
   bridged: [],
   entries: [],
-  orcaOwned: new Set(),
+  mioOwned: new Set(),
   folderDisabled: new Set()
 }
 
@@ -61,8 +61,8 @@ export async function agentOwnMcpConfig(
   const context = { homeDir: homedir(), env, platform: process.platform }
   const inFolder = ({ projectPath }: { projectPath?: string }): boolean =>
     !projectPath || (cwd !== null && resolve(projectPath) === resolve(cwd))
-  // Every name the agent's files hold is taken, even one whose entry Orca can't read: Codex would
-  // merge a same-named server into it. The agent loads Orca's own bridge entries too: one this Orca
+  // Every name the agent's files hold is taken, even one whose entry Mio can't read: Codex would
+  // merge a same-named server into it. The agent loads Mio's own bridge entries too: one this Mio
   // keeps for a server (Grok's, Cursor's and Droid's files) already serves it, so the session isn't
   // given it a second time.
   // Claude's user file holds a block per folder it ever opened; only this one's is read.
@@ -72,12 +72,12 @@ export async function agentOwnMcpConfig(
   })
   const userDataPath = hasAppEnvironment() ? getAppEnvironment().getPath('userData') : null
   const bridged: string[] = []
-  const orcaOwned = new Set<string>()
+  const mioOwned = new Set<string>()
   for (const { configName, server, source } of servers) {
-    if (!inFolder(source) || !isOrcaOwnedAgentMcpServer(server)) {
+    if (!inFolder(source) || !isMioOwnedAgentMcpServer(server)) {
       continue
     }
-    orcaOwned.add(configName)
+    mioOwned.add(configName)
     const hostName =
       userDataPath && !('url' in server)
         ? mcpHostServerNameOfEntry(configName, server.env, userDataPath)
@@ -91,7 +91,7 @@ export async function agentOwnMcpConfig(
     names: entries.map(({ name }) => name),
     bridged,
     entries,
-    orcaOwned,
+    mioOwned,
     folderDisabled
   }
 }

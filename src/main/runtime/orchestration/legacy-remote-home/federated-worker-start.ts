@@ -259,7 +259,7 @@ export async function startFederatedWorker(args: FederatedWorkerStartRequest): P
               dispatchId: started.dispatch.id,
               cli: params.from
                 ? runtime.getTerminalOrchestrationCliTarget(params.from).cliCommand
-                : 'orca'
+                : 'mio'
             }
       )
     } else if (remote.state === 'outcome_unknown') {

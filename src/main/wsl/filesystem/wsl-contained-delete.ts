@@ -1,7 +1,7 @@
 import { posix } from 'node:path'
 import type { WslUncPathInfo as WslPathInfo } from '../../../shared/file-access/wsl-paths'
 
-const REJECTION_PREFIX = 'ORCA_WSL_DELETE_REJECT:'
+const REJECTION_PREFIX = 'MIO_WSL_DELETE_REJECT:'
 
 export type WslDeleteRejection = 'path-outside-known-roots' | 'unexpected-target-kind'
 
@@ -100,7 +100,7 @@ export function containedDeleteCommand(
     'sh',
     '-c',
     WSL_CONTAINED_DELETE_SCRIPT,
-    'orca-wsl-delete',
+    'mio-wsl-delete',
     recursive ? 'directory' : 'regular file',
     String(rootParts.length),
     ...rootParts,

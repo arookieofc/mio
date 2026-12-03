@@ -18,8 +18,8 @@ const unansweredModes = new WeakSet<object>()
 // Kept agents that refused a mode write: their mode changes only by a restart from then on.
 const refusedModes = new WeakSet<object>()
 
-/** The choice the agent runs under now: Orca's own for requests it answers, else the agent's
- *  reported session mode; null when that mode is none of Orca's. */
+/** The choice the agent runs under now: Mio's own for requests it answers, else the agent's
+ *  reported session mode; null when that mode is none of Mio's. */
 export function acpRunningPermission(
   session: Pick<LivePermissionSession, 'spec' | 'options' | 'permissionModes' | 'permission'>
 ): AgentChatPermissionChoice | null {
@@ -68,7 +68,7 @@ export function applyAcpLivePermissionMode(
   bound: Pick<AcpOptionWriteBound, 'timeoutMs'>
 ): Promise<void> {
   if (!session.spec.permissionModeConfig) {
-    // Orca answers this agent's permission requests, reading the mode at each request.
+    // Mio answers this agent's permission requests, reading the mode at each request.
     if (!session.launchArgsGrantFullAccess) {
       session.permission = mode
       session.options.applied.set('permissionMode', mode === 'full-access' ? 'full-access' : 'ask')

@@ -5,8 +5,8 @@
 <p align="center">
   <a href="https://github.com/arookieofc/mio"><img src="https://img.shields.io/github/stars/arookieofc/mio?style=flat&amp;label=%E2%98%85&amp;color=08C" alt="GitHub Star 数" /></a>
   <img src="https://img.shields.io/badge/license-MIT-08C?style=flat" alt="许可证: MIT" />
-  <a href="https://discord.gg/fzjDKHxv8Q"><img src="https://img.shields.io/badge/Discord-5865F2?logo=discord&logoColor=white" alt="加入 Orca Discord" /></a>
-  <a href="https://x.com/orca_build"><img src="https://img.shields.io/badge/X-000000?logo=x&logoColor=white" alt="在 X 上关注 Orca" /></a>
+  <a href="https://discord.gg/fzjDKHxv8Q"><img src="https://img.shields.io/badge/Discord-5865F2?logo=discord&logoColor=white" alt="加入 Mio Discord" /></a>
+  <a href="https://x.com/orca_build"><img src="https://img.shields.io/badge/X-000000?logo=x&logoColor=white" alt="在 X 上关注 Mio" /></a>
   <img src="https://img.shields.io/badge/macOS%20%7C%20Windows%20%7C%20Linux-4493F8?style=flat-square" alt="支持的平台：macOS、Windows 和 Linux" />
 </p>
 
@@ -16,22 +16,22 @@
 
 <p align="center">
   <strong>面向 100x 构建者的 AI 编排器。</strong><br/>
-  并排运行 Codex、Claude Code、OpenCode 或 Pi — 每个都在自己的 worktree 中运行。桌面端现已彻底移除 Electron，全面基于 <strong>Tauri 2 + <code>orcad</code></strong> 运行，集成对话、终端、Diff 审阅、内置浏览器与 CLI。
+  并排运行 Codex、Claude Code、OpenCode 或 Pi — 每个都在自己的 worktree 中运行。桌面端现已彻底移除 Electron，全面基于 <strong>Tauri 2 + <code>miod</code></strong> 运行，集成对话、终端、Diff 审阅、内置浏览器与 CLI。
 </p>
 
 <p align="center">
   <a href="../../ROADMAP.md"><strong>项目路线图 (ROADMAP)</strong></a> · <a href="../../tauri-poc/README.md"><strong>Tauri 2 桌面架构</strong></a> · <a href="../../NIUBASH.md"><strong>Niubash Shell</strong></a>
 </p>
 
-<h3 align="center"><a href="https://orca.dev/download"><ins>下载 Orca</ins></a></h3>
+<h3 align="center"><a href="https://github.com/arookieofc/mio/releases"><ins>下载 Mio</ins></a></h3>
 
 <p align="center">
-  <img src="../assets/readme-hero.jpg" alt="Orca 桌面应用在并行 worktree 中运行智能体，角落里是 Orca 移动 companion 应用" width="960" />
+  <img src="../assets/readme-hero.jpg" alt="Mio 桌面应用在并行 worktree 中运行智能体，角落里是 Mio 移动 companion 应用" width="960" />
 </p>
 
 ## 本分支核心特性（Tauri 2 + 分布式编排）
 
-- **[Tauri 2 + `orcad` 原生桌面架构](../../tauri-poc/README.md)**：已彻底移除 Electron 主进程、Preload 与构建依赖；桌面端由 Rust + Tauri 2 驱动，配合内置 Node 24 `orcad` 运行时，并将本地文件 I/O、目录搜索与 Git 检视下沉至 Rust。
+- **[Tauri 2 + `miod` 原生桌面架构](../../tauri-poc/README.md)**：已彻底移除 Electron 主进程、Preload 与构建依赖；桌面端由 Rust + Tauri 2 驱动，配合内置 Node 24 `miod` 运行时，并将本地文件 I/O、目录搜索与 Git 检视下沉至 Rust。
 - **OpenIDEA 调试、代码导航与 Pipeline 看板**：集成 DAP 调试器、LSP 代码导航、GitHub/Pipeline 实时看板与 JetBrains 风格文件树体验。
 - **[Niubash 原生 Shell 支持](../../NIUBASH.md)**：在 Windows 与类 Unix 环境下原生支持 `niu` / `niu.exe`。
 - **[完整路线图](../../ROADMAP.md)**：查看已完成迁移里程碑、macOS/Linux 实机打磨事项及后续分布式编排规划。
@@ -42,15 +42,15 @@
 <tr>
 <td width="50%" valign="middle">
 
-### 移动 Companion 应用
+### Mio 移动端（iOS、Android）
 
 用手机监控并指挥你的智能体 — 智能体完成时收到通知，随时随地发送后续指令。
 
-[iOS App Store](https://apps.apple.com/us/app/orca-ide/id6766130217) · [Android APK](https://orca.dev/download/android) · [文档 →](https://orca.dev/docs/mobile)
+[Mio Releases](https://github.com/arookieofc/mio/releases) · [Mio Mobile](../site/content/docs/mobile.mdx)
 
 </td>
 <td width="50%">
-  <a href="https://orca.dev/docs/mobile"><picture><source srcset="../assets/feature-wall/mobile-companion-app-showcase.gif" type="image/gif"><img src="../assets/feature-wall/mobile-companion-app-showcase.jpg" alt="Orca 桌面端与移动 companion 应用" width="100%" /></picture></a>
+  <a href="https://orca.dev/docs/mobile"><picture><source srcset="../assets/feature-wall/mobile-companion-app-showcase.gif" type="image/gif"><img src="../assets/feature-wall/mobile-companion-app-showcase.jpg" alt="Mio 桌面端与移动 companion 应用" width="100%" /></picture></a>
 </td>
 </tr>
 <tr>
@@ -92,7 +92,7 @@ Ghostty 级终端，支持 WebGL 渲染、无限分屏，以及重启后依然�
 
 </td>
 <td width="50%">
-  <a href="https://orca.dev/docs/browser/design-mode"><picture><source srcset="../site/public/docs/orca-design-mode.gif" type="image/gif"><img src="../../resources/onboarding/feature-wall/tile-05.poster.jpg" alt="内置浏览器与设计模式" width="100%" /></picture></a>
+  <a href="https://orca.dev/docs/browser/design-mode"><picture><source srcset="../site/public/docs/mio-design-mode.gif" type="image/gif"><img src="../../resources/onboarding/feature-wall/tile-05.poster.jpg" alt="内置浏览器与设计模式" width="100%" /></picture></a>
 </td>
 </tr>
 <tr>
@@ -106,7 +106,7 @@ Ghostty 级终端，支持 WebGL 渲染、无限分屏，以及重启后依然�
 
 </td>
 <td width="50%">
-  <a href="https://orca.dev/docs/review/linear"><picture><source srcset="../../resources/onboarding/feature-wall/tile-03.webp" type="image/webp"><img src="../../resources/onboarding/feature-wall/tile-03.poster.jpg" alt="Orca 中的 GitHub 与 Linear 任务工作流" width="100%" /></picture></a>
+  <a href="https://orca.dev/docs/review/linear"><picture><source srcset="../../resources/onboarding/feature-wall/tile-03.webp" type="image/webp"><img src="../../resources/onboarding/feature-wall/tile-03.poster.jpg" alt="Mio 中的 GitHub 与 Linear 任务工作流" width="100%" /></picture></a>
 </td>
 </tr>
 <tr>
@@ -128,7 +128,7 @@ Ghostty 级终端，支持 WebGL 渲染、无限分屏，以及重启后依然�
 
 ### 标注 AI Diff
 
-在任意 diff 行上添加评论并发回给智能体 — 评审、编辑、提交，全程无需离开 Orca。
+在任意 diff 行上添加评论并发回给智能体 — 评审、编辑、提交，全程无需离开 Mio。
 
 [文档 →](https://orca.dev/docs/review/annotate-ai-diff)
 
@@ -154,15 +154,15 @@ VS Code 的编辑器，处处自动保存 — 把文件或图片直接拖入智�
 <tr>
 <td width="50%" valign="middle">
 
-### Orca CLI
+### Mio CLI
 
-智能体也能驱动 Orca — 用 `orca worktree create`、`snapshot`、`click` 和 `fill` 把每个工作流脚本化。
+智能体也能驱动 Mio — 用 `mio worktree create`、`snapshot`、`click` 和 `fill` 把每个工作流脚本化。
 
 [文档 →](https://orca.dev/docs/cli/overview)
 
 </td>
 <td width="50%">
-  <a href="https://orca.dev/docs/cli/overview"><picture><source srcset="../../resources/onboarding/feature-wall/tile-09.webp" type="image/webp"><img src="../../resources/onboarding/feature-wall/tile-09.poster.jpg" alt="从 CLI 脚本化 Orca" width="100%" /></picture></a>
+  <a href="https://orca.dev/docs/cli/overview"><picture><source srcset="../../resources/onboarding/feature-wall/tile-09.webp" type="image/webp"><img src="../../resources/onboarding/feature-wall/tile-09.poster.jpg" alt="从 CLI 脚本化 Mio" width="100%" /></picture></a>
 </td>
 </tr>
 </table>
@@ -174,13 +174,13 @@ VS Code 的编辑器，处处自动保存 — 把文件或图片直接拖入智�
 - **[丰富仓库预览](https://orca.dev/docs/editing/markdown)** — 在工作区中预览 Markdown、图片、PDF 和仓库文档。
 - **[Computer Use](https://orca.dev/docs/cli/computer-use)** — 当工作流需要真实交互时，让智能体操作桌面应用和可见 UI。
 - **[通知与未读状态](https://orca.dev/docs/notifications)** — 第一时间知道智能体何时完成或需要关注，并可将会话标记为未读，稍后再回来处理。
-- **还有很多很多** — 我们每天发布新功能，这个列表永远跟不上。[更新日志](https://github.com/stablyai/orca/releases)才是真正的功能列表。
+- **还有很多很多** — 我们每天发布新功能，这个列表永远跟不上。[更新日志](https://github.com/arookieofc/mio/releases)才是真正的功能列表。
 
 ---
 
 ## 支持的智能体
 
-适配**任何 CLI 智能体** — 只要能在终端里运行，就能在 Orca 里运行。
+适配**任何 CLI 智能体** — 只要能在终端里运行，就能在 Mio 里运行。
 
 <p>
   <a href="https://docs.anthropic.com/claude/docs/claude-code"><kbd><img src="../assets/claude-logo.svg" alt="Claude Code logo" width="16" valign="middle" /> Claude Code</kbd></a> &nbsp;
@@ -223,28 +223,13 @@ VS Code 的编辑器，处处自动保存 — 把文件或图片直接拖入智�
 
 ### 桌面端 — macOS、Windows、Linux
 
-- **[从 orca.dev 下载](https://orca.dev/download)**
-- 或直接获取安装包：[macOS Apple Silicon](https://github.com/stablyai/orca/releases/latest/download/orca-macos-arm64.dmg) · [macOS Intel](https://github.com/stablyai/orca/releases/latest/download/orca-macos-x64.dmg) · [Windows (.exe)](https://github.com/stablyai/orca/releases/latest/download/orca-windows-setup.exe) · [Linux AppImage](https://github.com/stablyai/orca/releases/latest/download/orca-linux.AppImage) · [全部构建](https://github.com/stablyai/orca/releases/latest)
+- **[下载 Mio 桌面版](https://github.com/arookieofc/mio/releases)**
 
-_也可以通过包管理器安装：_
+### Mio 移动端（iOS、Android）
 
-```bash
-# macOS (Homebrew)
-# 请始终使用完整名称；单独的 `orca` 是无关的 Plotly cask。
-brew install --cask stablyai/orca/orca
-# 升级已有安装
-brew upgrade --cask stablyai/orca/orca
+Mio 移动端可以连接 Mio 桌面端和远程主机。可从此仓库构建移动端，或在 Mio Releases 查看已发布的版本。
 
-# Arch Linux (AUR) — or stably-orca-git to build from source
-yay -S stably-orca-bin
-```
-
-### 移动 Companion 应用 — iOS、Android
-
-与桌面应用配对，用手机监控并指挥你的智能体。
-
-- **iOS:** [从 App Store 下载](https://apps.apple.com/us/app/orca-ide/id6766130217)
-- **Android:** [下载 APK](https://orca.dev/download/android)
+[Mio Releases](https://github.com/arookieofc/mio/releases) · [Mio Mobile](../site/content/docs/mobile.mdx)
 
 ---
 
@@ -252,12 +237,12 @@ yay -S stably-orca-bin
 
 - **Discord:** 加入 **[Discord](https://discord.gg/fzjDKHxv8Q)** 社区。
 - **Twitter / X:** 关注 **[@orca_build](https://x.com/orca_build)** 获取更新和公告。
-- **微信:** 扫码加入 Orca 社区微信群。
+- **微信:** 扫码加入 Mio 社区微信群。
 
-  <img src="../assets/wechat-qr.jpg" alt="Orca 社区微信群二维码" width="160" />
+  <img src="../assets/wechat-qr.jpg" alt="Mio 社区微信群二维码" width="160" />
 
 - **反馈与想法:** 我们发布很快。缺少什么功能？[提交功能请求](https://github.com/arookieofc/mio/issues)。
-- **隐私:** 查看[隐私与遥测文档](https://orca.dev/docs/telemetry)，了解 Orca 收集哪些匿名使用数据以及如何退出。
+- **隐私:** 查看[隐私与遥测文档](https://orca.dev/docs/telemetry)，了解 Mio 收集哪些匿名使用数据以及如何退出。
 - **支持我们:** 给这个仓库点 [Star](https://github.com/arookieofc/mio)，关注我们的日常发布。
 
 ---
@@ -269,7 +254,7 @@ yay -S stably-orca-bin
 ```bash
 pnpm install
 pnpm -C mobile install --frozen-lockfile
-pnpm dev                                                # 启动 Tauri 2 + orcad 开发环境
+pnpm dev                                                # 启动 Tauri 2 + miod 开发环境
 pnpm run build:tauri                                    # 构建桌面安装包（Windows MSI / NSIS 等）
 cargo test --manifest-path tauri-poc/src-tauri/Cargo.toml
 ```

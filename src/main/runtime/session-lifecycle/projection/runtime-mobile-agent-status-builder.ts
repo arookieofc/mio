@@ -59,12 +59,12 @@ export function buildRuntimeMobileAgentStatus(
   const providerSession = hookRow.providerSession
     ? {
         providerSession: hookRow.providerSession,
-        ...(hookRow.orcaSessionId !== undefined ? { orcaSessionId: hookRow.orcaSessionId } : {})
+        ...(hookRow.mioSessionId !== undefined ? { mioSessionId: hookRow.mioSessionId } : {})
       }
     : retained?.providerSession
       ? {
           providerSession: retained.providerSession,
-          ...(retained.orcaSessionId !== undefined ? { orcaSessionId: retained.orcaSessionId } : {})
+          ...(retained.mioSessionId !== undefined ? { mioSessionId: retained.mioSessionId } : {})
         }
       : {}
   const leaf = host.getLeaf(tab)

@@ -4,8 +4,8 @@ import { selectFolderWorkspaces } from '@/store/workspaces/catalog/workspace-rec
 import { parseWorkspaceKey } from '../../../../shared/workspace/identity/workspace-scope'
 import type { DebugAdapterId, DebugBreakpoint, DebugWatchEntry } from './debug-session-types'
 
-const BREAKPOINTS_STORAGE_KEY = 'orca.debug.breakpoints.v1'
-const WATCHES_STORAGE_KEY = 'orca.debug.watches.v1'
+const BREAKPOINTS_STORAGE_KEY = 'mio.debug.breakpoints.v1'
+const WATCHES_STORAGE_KEY = 'mio.debug.watches.v1'
 
 type PersistedBreakpointEntry = {
   path: string

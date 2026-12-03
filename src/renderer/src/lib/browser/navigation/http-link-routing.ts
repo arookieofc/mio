@@ -155,7 +155,7 @@ export async function openSystemHttpLinkReportingOutcome(url: string): Promise<b
   }
 }
 
-export type HttpLinkDestination = 'orca-browser' | 'system-browser' | 'none'
+export type HttpLinkDestination = 'mio-browser' | 'system-browser' | 'none'
 
 // Route only external http(s); file/markdown targets stay with resolveMarkdownLinkTarget. Modifier-held resolves the user’s Shift choice; forceSystemBrowser is unconditional.
 export function openHttpLink(url: string, opts: OpenHttpLinkOptions = {}): HttpLinkDestination {
@@ -191,23 +191,23 @@ function executeHttpLink(
     : !remoteRuntimeActive
   const openLinksInApp = state?.settings?.openLinksInApp === true
   // A client fallback tab browses from this desktop, so it cannot reach the owner's loopback either.
-  const prefersOrca =
+  const prefersMio =
     openLinksInApp ||
     (!opts.allowClientBrowserFallback &&
       isRemoteLoopbackHttpLink(url, effectiveSourceOwner, worktreeId))
   const modifier = resolveModifierRouting(
     Boolean(opts.modifierHeld),
-    prefersOrca,
+    prefersMio,
     state?.settings?.openLinksInAppModifierInverts === true
   )
-  const wantsOrca =
+  const wantsMio =
     !forceSystemBrowser &&
     !modifier.wantsSystemBrowser &&
     Boolean(worktreeId) &&
-    (forceInApp || prefersOrca || modifier.wantsOrca)
+    (forceInApp || prefersMio || modifier.wantsMio)
 
   if (
-    wantsOrca &&
+    wantsMio &&
     allowRemoteInApp &&
     worktreeId &&
     (effectiveSourceOwner?.kind === 'runtime' ||
@@ -228,7 +228,7 @@ function executeHttpLink(
         ...fields,
         linkContext: { linkIntent: null, ...opts.linkContext, canReveal: reveal.canReveal },
         ...(opts.allowClientBrowserFallback ? { allowClientBrowserFallback: true } : {}),
-        // Why: only links that already open in Orca may use a "This device" SSH host's desktop tab.
+        // Why: only links that already open in Mio may use a "This device" SSH host's desktop tab.
         ...(openLinksInApp ? { allowSshDeviceBrowser: true } : {}),
         ...(effectiveSourceOwner?.kind === 'runtime'
           ? { expectedRuntimeEnvironmentId: effectiveSourceOwner.runtimeEnvironmentId }
@@ -242,12 +242,12 @@ function executeHttpLink(
         opts.onBrowserOpenComplete ? isHttpLinkBackgroundOpen(state) : false,
         opts.onBrowserOpenComplete
       )
-      return 'orca-browser'
+      return 'mio-browser'
     }
     return 'none'
   }
 
-  if (wantsOrca && sourceIsLocal && worktreeId && state) {
+  if (wantsMio && sourceIsLocal && worktreeId && state) {
     const getState = () => storeAccessor?.() ?? state
     const reveal = captureBrowserLinkReveal(getState, storeSubscriber, opts.linkContext?.canReveal)
     const openLocal = (chosenUrl: string): void => {
@@ -286,7 +286,7 @@ function executeHttpLink(
     } else {
       openLocal(url)
     }
-    return 'orca-browser'
+    return 'mio-browser'
   }
 
   const localhostRoute = state ? localhostLabelRouteForHttpLink(url, state, sourceOwner) : null

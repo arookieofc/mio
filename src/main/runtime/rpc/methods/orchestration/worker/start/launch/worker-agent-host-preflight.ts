@@ -1,7 +1,7 @@
 import type { TuiAgent } from '../../../../../../../../shared/agent-launch/catalog/tui-agent'
 import { isTuiAgent } from '../../../../../../../../shared/agent-launch/catalog/tui-agent-config'
 import type { AgentLaunchModeReceipt as WorkerStartModeReceipt } from '../../../../../../../../shared/agent-launch/contracts/agent-launch-intent'
-import type { OrcaRuntimeService } from '../../../../../../orca-runtime'
+import type { MioRuntimeService } from '../../../../../../mio-runtime'
 import { OrchestrationError } from '../../../../../../orchestration/orchestration-error'
 import {
   THIS_COMPUTER,
@@ -11,7 +11,7 @@ import { resolveWorkerStartModeOnHost } from '../../../structured-workers/orches
 
 export const WORKER_AGENT_UNAVAILABLE = 'worker_agent_unavailable'
 
-/** A paired server's not-installed refusal, naming the server as this Orca calls it. */
+/** A paired server's not-installed refusal, naming the server as this Mio calls it. */
 export function nameRefusingComputer(error: unknown, computer: string): unknown {
   const data =
     error instanceof OrchestrationError &&
@@ -31,7 +31,7 @@ export function nameRefusingComputer(error: unknown, computer: string): unknown 
 }
 
 type PreflightRuntime = Pick<
-  OrcaRuntimeService,
+  MioRuntimeService,
   'getStructuredAgentSessionCreateSupport' | 'detectProjectLaunchContext'
 >
 
@@ -62,7 +62,7 @@ export async function preflightWorkerAgentOnHost(args: {
 /** Every worker start's installed-agent check, before any workspace, terminal or Dispatch exists. An
  *  unreadable host (an unserved SSH target, a folder without one repo) is left to the launch. */
 export async function refuseUninstalledWorkerAgent(
-  runtime: Pick<OrcaRuntimeService, 'detectProjectLaunchContext'>,
+  runtime: Pick<MioRuntimeService, 'detectProjectLaunchContext'>,
   target: { agent: TuiAgent | undefined; repoSelector: string | undefined; terminal?: string }
 ): Promise<void> {
   const { agent, repoSelector } = target

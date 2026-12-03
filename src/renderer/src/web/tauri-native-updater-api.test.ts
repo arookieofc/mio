@@ -24,7 +24,7 @@ describe('tauri native updater menu check', () => {
     const api = createTauriNativeUpdaterApi()
     expect(api).toBeDefined()
 
-    listeners.get('orca:tauri-ui:checkForUpdates')?.({ payload: undefined })
+    listeners.get('mio:tauri-ui:checkForUpdates')?.({ payload: undefined })
     await Promise.resolve()
     await Promise.resolve()
 
@@ -59,7 +59,7 @@ describe('tauri native updater menu check', () => {
     const api = createTauriNativeUpdaterApi()
     expect(api).toBeDefined()
 
-    listeners.get('orca:tauri-ui:checkForUpdates')?.({
+    listeners.get('mio:tauri-ui:checkForUpdates')?.({
       payload: { includePrerelease: true, includePerfPrerelease: false, localBuild: false }
     })
     await Promise.resolve()

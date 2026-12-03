@@ -2,11 +2,15 @@
 
 export type WebviewDragPassthroughSurface = (passthrough: boolean) => void
 
-const passthroughTokens = new Set<symbol>()
+const passthroughTokens = new Map<symbol, 'gesture' | 'native'>()
 const passthroughSurfaces = new Set<WebviewDragPassthroughSurface>()
 
 export function isWebviewDragPassthroughActive(): boolean {
   return passthroughTokens.size > 0
+}
+
+export function isWebviewGesturePassthroughActive(): boolean {
+  return [...passthroughTokens.values()].includes('gesture')
 }
 
 export function registerWebviewDragPassthroughSurface(
@@ -27,10 +31,10 @@ function notifyWebviewDragPassthroughSurfaces(): void {
   }
 }
 
-export function acquireWebviewsDragPassthrough(): () => void {
+export function acquireWebviewsDragPassthrough(kind: 'gesture' | 'native' = 'gesture'): () => void {
   const token = Symbol('webview-drag-passthrough')
   let released = false
-  passthroughTokens.add(token)
+  passthroughTokens.set(token, kind)
   notifyWebviewDragPassthroughSurfaces()
 
   return () => {

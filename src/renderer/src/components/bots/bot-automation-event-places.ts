@@ -37,7 +37,7 @@ function unnamedPlaces(source: Rule['source'], count: number): string {
   }
 }
 
-/** Names first; the rest counted ("#orca and 1 more"), or wholly in words when none is named. */
+/** Names first; the rest counted ("#mio and 1 more"), or wholly in words when none is named. */
 function listed(names: string[], unnamed: number, unnamedWords: string): string {
   if (names.length === 0) {
     return unnamedWords
@@ -67,7 +67,7 @@ function eitherOf(names: string[], unnamed: number, unnamedWords: string): strin
       })
 }
 
-/** "in #orca", "in stablyai/orca", or "in a Slack channel" for a rule saved before names. */
+/** "in #mio", "in stablyai/orca", or "in a Slack channel" for a rule saved before names. */
 export function placesPhrase(rule: Rule): string | null {
   if (!rule.in?.length) {
     return null
@@ -79,7 +79,7 @@ export function placesPhrase(rule: Rule): string | null {
   })
 }
 
-/** "in a thread in #orca" for a Slack thread; "on ENG-42" or "on stablyai/orca#12" otherwise. */
+/** "in a thread in #mio" for a Slack thread; "on ENG-42" or "on stablyai/orca#12" otherwise. */
 export function subjectPhrase(rule: Rule): string | null {
   if (!rule.subject) {
     return null

@@ -17,8 +17,8 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     env:
-      ORCA_CODE_QUALITY_BASE: ${{ github.event.pull_request.base.sha }}
-      ORCA_BACKGROUND_LAUNCH: '1'
+      MIO_CODE_QUALITY_BASE: ${{ github.event.pull_request.base.sha }}
+      MIO_BACKGROUND_LAUNCH: '1'
     steps:
       - uses: actions/checkout@v6
         with:
@@ -34,7 +34,7 @@ jobs:
         id: scope
         shell: bash
         run: |
-          git diff --name-only --no-renames "$ORCA_CODE_QUALITY_BASE" HEAD |
+          git diff --name-only --no-renames "$MIO_CODE_QUALITY_BASE" HEAD |
             node config/scripts/workflow/source-routing/pr-code-change-scope.mjs >> "$GITHUB_OUTPUT"
 
       - uses: ./.github/actions/install-mobile-dependencies

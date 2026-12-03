@@ -31,7 +31,7 @@ import { BOT_CHATS_METHODS, botChatsSummary, readBotChats } from './bots-chats'
 import { BOT_CHAT_TREE_METHODS } from './bots-chat-tree'
 import { BOT_MEMORY_METHODS } from './bots-memory'
 import { BOT_KICKOFF_METHODS } from './bots-kickoff'
-import { namedOrCallerBot } from './bots-caller-bot'
+import { namedMiollerBot } from './bots-caller-bot'
 import { releaseDeletedBotLinks } from './bots-home-release'
 import { dropUnreadBotRequests } from './orchestration/messaging/bot-request-outcome'
 import { releaseHeldBotMail } from '../../../bots/bot-paused-mail'
@@ -42,7 +42,7 @@ import { botHomeFolder } from '../../../bots/bot-home'
 import { listedBotsFacts } from './bots-list-facts'
 import { normalizeBotSidebarView } from '../../../../shared/bots/bot-sidebar-view'
 import { OWNER_ACTS_FOR } from '../../../../shared/bots/bot-acts-for'
-import { orcaSignInServer } from '../../../bots/orca-sign-in-server'
+import { mioSignInServer } from '../../../bots/mio-sign-in-server'
 import { refuseUnsavedFolderDrafts } from '../../repositories/folder-workspace-deletion'
 
 async function updateBot(params: BotUpdateParams, context: RpcContext) {
@@ -51,7 +51,7 @@ async function updateBot(params: BotUpdateParams, context: RpcContext) {
   }
   const { members, addMembers: added, permissionMode } = params.updates
   if (members !== undefined || added !== undefined || permissionMode !== undefined) {
-    ownerOnly(context, 'Only your owner changes your Who can ask or permissions, in Orca.')
+    ownerOnly(context, 'Only your owner changes your Who can ask or permissions, in Mio.')
   }
   const bot = await context.runtime.bots.update(params.botId, params.updates)
   if (params.updates.skillProjects !== undefined) {
@@ -87,11 +87,11 @@ async function updateBot(params: BotUpdateParams, context: RpcContext) {
   return { bot }
 }
 
-/** New Home Chat: from Orca, a script, or the bot's own Home Chat, whatever started its turn. */
+/** New Home Chat: from Mio, a script, or the bot's own Home Chat, whatever started its turn. */
 async function newHomeChat(params: BotChatResetParams, context: RpcContext) {
   const { runtime } = context
   runtime.bots.assertEnabled()
-  const { bot, caller, callerBot } = namedOrCallerBot(params, context)
+  const { bot, caller, callerBot } = namedMiollerBot(params, context)
   // Another chat ending this one's Home Chat would cut off a conversation it isn't part of.
   if (caller && callerBot && (callerBot.id !== bot.id || caller !== bot.chatSessionId)) {
     throw new InvalidArgumentError('Only the bot’s own Home Chat can start a new Home Chat.')
@@ -107,21 +107,21 @@ export const BOT_METHODS = [
     name: 'bots.list',
     permission: 'workspace',
     params: null,
-    // webhooks: whether this host's Orca Cloud takes them, so a bot can be offered webhook.call;
+    // webhooks: whether this host's Mio Cloud takes them, so a bot can be offered webhook.call;
     // threadReplies: whether it binds an event's run to its thread, for --results-to thread.
     // githubEvents2: whether it sends GitHub's newer events and label=, for trigger-options.
     // githubWorkflows: whether it sends github.workflow_finished, for trigger-options.
     // githubCiFinished: whether it sends github.ci_finished, for trigger-options and watch-pr.
     // waits: each bot's waits still waiting, for its row; needsYou: its unstale Needs you items, for phones.
-    // connectorNeedsSignIn: Orca Cloud refused this host's sign-in, so nothing reaches its bots.
+    // connectorNeedsSignIn: Mio Cloud refused this host's sign-in, so nothing reaches its bots.
     // connectorStatus: signed out, needs sign-in (the app is signed in but the connector refuses it),
-    // can't reach Orca Cloud, refused (connectorMessage says why), or ok; absent without Orca Cloud.
+    // can't reach Mio Cloud, refused (connectorMessage says why), or ok; absent without Mio Cloud.
     // signInServer: this host's name when it is a headless server, whose signed-out copy names it;
     // null with a window (an older host omits it, so the CLI can't tell which).
     handler: async (_params, { runtime }) => {
       const webhooks = runtime.getWebhooks()
       const listing = runtime.bots.listing()
-      const signInServer = orcaSignInServer(runtime)
+      const signInServer = mioSignInServer(runtime)
       return {
         ...listing,
         // The host's Bot options, so a phone lists its bots as this sidebar does.
@@ -175,7 +175,7 @@ export const BOT_METHODS = [
         })
       )
       const listed = paired ? withPairedBotRosters(own, await paired) : { bots: own }
-      // Computers paired to this one, connected now, and the bots each lets this Orca's agents ask:
+      // Computers paired to this one, connected now, and the bots each lets this Mio's agents ask:
       // only for this host's own callers, so a paired computer reading it never lists itself.
       const clients = paired ? connectedClientRosters(runtime) : []
       return clients.length > 0 ? { ...listed, clients } : listed

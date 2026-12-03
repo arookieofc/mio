@@ -1,6 +1,6 @@
-// `orca mcp connect <id> --agent <agent>`: the entry Orca keeps in Grok's, Cursor's and Droid's own
-// MCP file. It asks the Orca its entry pins (ORCA_USER_DATA_PATH) which server that is for this
-// session and bridges the agent's stdio to it. It never opens Orca, and never writes to stdout
+// `mio mcp connect <id> --agent <agent>`: the entry Mio keeps in Grok's, Cursor's and Droid's own
+// MCP file. It asks the Mio its entry pins (MIO_USER_DATA_PATH) which server that is for this
+// session and bridges the agent's stdio to it. It never opens Mio, and never writes to stdout
 // anything but the protocol: a failure is one line on stderr.
 import type { McpServerConnection } from '../../shared/mcp-servers/mcp-servers'
 import {
@@ -13,7 +13,7 @@ import type { RuntimeClient } from '../runtime/client'
 import { RuntimeRpcFailureError } from '../runtime/connection/types'
 import { isLaunchedByAnotherRuntime } from '../runtime/connection/runtime-source-fence'
 import { mcpCallerWorkspace } from './mcp-caller-workspace'
-import { readOrcaCliVersion } from '../cli-version'
+import { readMioCliVersion } from '../cli-version'
 import { bridgeMcpServer } from '../../main/mcp-servers/agent-files/mcp-connect-bridge'
 
 /** The host's answer; any refusal (switch off, a Look around, an older host) is a server with no tools. */
@@ -27,8 +27,8 @@ async function readConnection(
   }
 ): Promise<McpServerConnection> {
   if (isLaunchedByAnotherRuntime(process.env, client.userDataPath)) {
-    // Another Orca's session (its pane, chat or bot) also loads this Orca's entries from the shared
-    // file; its workspace and caller ids mean nothing here, so it gets that Orca's servers only.
+    // Another Mio's session (its pane, chat or bot) also loads this Mio's entries from the shared
+    // file; its workspace and caller ids mean nothing here, so it gets that Mio's servers only.
     return { on: false }
   }
   const botToken = readInjectedBotToken()
@@ -66,12 +66,12 @@ const connect: CommandHandler = async ({ flags, client, cwd }) => {
   try {
     process.exitCode = await bridgeMcpServer(
       () => readConnection(client, { id, agent, cwd, given }),
-      readOrcaCliVersion() ?? '0.0.0'
+      readMioCliVersion() ?? '0.0.0'
     )
   } catch (error) {
-    // Orca isn't running (or can't be reached): the agent shows this server as failed to start.
+    // Mio isn't running (or can't be reached): the agent shows this server as failed to start.
     const reason = error instanceof Error ? error.message : String(error)
-    process.stderr.write(`orca mcp connect: ${reason}\n`)
+    process.stderr.write(`mio mcp connect: ${reason}\n`)
     process.exitCode = 1
   }
 }

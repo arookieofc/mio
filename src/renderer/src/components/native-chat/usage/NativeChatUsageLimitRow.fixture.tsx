@@ -5,9 +5,9 @@ import type { NativeChatTextBlock } from '../../../../../shared/native-chat/nati
 import type { AgentSessionUsageLimitWindow } from '../../../../../shared/agent-session/failures/agent-session-usage-limit'
 import { ProviderAccountChatButton } from '@/components/status-bar/accounts/ProviderAccountChatButton'
 import {
-  NativeChatOrcaStopContext,
-  type NativeChatOrcaStopView
-} from '../messages/notices/native-chat-orca-stop-context'
+  NativeChatMioStopContext,
+  type NativeChatMioStopView
+} from '../messages/notices/native-chat-mio-stop-context'
 import { NativeChatNoticeRow } from '../messages/notices/NativeChatNoticeRow'
 import { UsageLimitActionsContext, type UsageLimitActions } from './NativeChatUsageLimitActions'
 import type { NativeChatUsageLimitAutoContinueState } from './native-chat-usage-limit-auto-continue-setting'
@@ -22,7 +22,7 @@ type State = {
   window?: AgentSessionUsageLimitWindow
   /** Minutes until the provider's reset; undefined for an unknown reset. */
   resetIn?: number
-  /** Minutes until Orca's own continue, when it differs from the reset. */
+  /** Minutes until Mio's own continue, when it differs from the reset. */
   autoIn?: number
   auto?: 'off' | 'scheduled' | 'cancelled'
   account?: 'switch' | 'loading'
@@ -91,7 +91,7 @@ function UsageLimitPanes({
   widths: readonly number[]
 }): ReactNode {
   const [now] = useState(Date.now)
-  const view = useMemo<NativeChatOrcaStopView>(
+  const view = useMemo<NativeChatMioStopView>(
     () => ({
       hostLabel: null,
       remoteHost: false,
@@ -128,7 +128,7 @@ function UsageLimitPanes({
     [state]
   )
   return (
-    <NativeChatOrcaStopContext.Provider value={view}>
+    <NativeChatMioStopContext.Provider value={view}>
       <UsageLimitActionsContext.Provider value={actions}>
         <div className="native-chat-appearance flex flex-col gap-4 p-3">
           {widths.map((width) => (
@@ -143,7 +143,7 @@ function UsageLimitPanes({
           ))}
         </div>
       </UsageLimitActionsContext.Provider>
-    </NativeChatOrcaStopContext.Provider>
+    </NativeChatMioStopContext.Provider>
   )
 }
 

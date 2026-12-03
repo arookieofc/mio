@@ -60,7 +60,7 @@ async function mint(key: KeyLike, relayHostId: string, issuer = ISSUER): Promise
     .setProtectedHeader({ alg: 'ES256', kid: 'mvp' })
     .setSubject(USER)
     .setIssuer(issuer)
-    .setAudience('orca-relay')
+    .setAudience('mio-relay')
     .setIssuedAt()
     .setExpirationTime('5m')
     .sign(key)

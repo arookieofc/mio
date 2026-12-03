@@ -1,4 +1,4 @@
-import type { OrcaRuntimeService } from '../../runtime/orca-runtime'
+import type { MioRuntimeService } from '../../runtime/mio-runtime'
 import type { RuntimeStore } from '../../runtime/construction/runtime-store-contract'
 import {
   queueWorkspaceArchive,
@@ -31,7 +31,7 @@ function selectorFor(workspace: WorkspaceCleanupWorkspace): string {
 
 /** The evaluator's verdict plus the checks only a live host can make; any doubt keeps the workspace. */
 async function decideWorkspaceCleanup(
-  runtime: OrcaRuntimeService,
+  runtime: MioRuntimeService,
   workspace: WorkspaceCleanupWorkspace,
   now: number
 ): Promise<WorkspaceCleanupEvaluation> {
@@ -44,7 +44,7 @@ async function decideWorkspaceCleanup(
   }
   const { reason } = evaluation
   // An unattended run never runs repo scripts nobody approved, and never skips the teardown they do.
-  // The checkout's own orca.yaml can add one the repo root lacks.
+  // The checkout's own mio.yaml can add one the repo root lacks.
   if (
     getEffectiveHooks(workspace.repo)?.scripts.archive ||
     getEffectiveHooks(workspace.repo, workspace.ref.path)?.scripts.archive
@@ -70,7 +70,7 @@ async function decideWorkspaceCleanup(
 
 /** Every workspace's verdict, in order; a folder workspace's worktrees go together or not at all. */
 export async function decideWorkspaceCleanups(
-  runtime: OrcaRuntimeService,
+  runtime: MioRuntimeService,
   workspaces: readonly WorkspaceCleanupWorkspace[],
   now: number,
   options?: { readPairedFolderChildren?: () => Promise<PairedFolderChildren> }
@@ -123,7 +123,7 @@ export type CleanupRemovalTarget<TRef> = {
 }
 
 async function deleteCheckedWorkspace(
-  runtime: OrcaRuntimeService,
+  runtime: MioRuntimeService,
   workspace: WorkspaceCleanupWorkspace,
   recheck: Extract<WorkspaceCleanupEvaluation, { action: 'delete' | 'archive' }>,
   signal?: AbortSignal
@@ -167,7 +167,7 @@ type FolderRecheckResult =
 /** Re-checks independent workspaces one at a time and each local folder group once (with a fresh
  * paired-server read), while strictly preserving the caller's deepest-path-first removal order. */
 export async function removeWorkspacesForCleanup<TRef>(args: {
-  runtime: OrcaRuntimeService
+  runtime: MioRuntimeService
   store: RuntimeStore
   globalRules: () => WorkspaceCleanupRules
   removals: readonly CleanupRemovalTarget<TRef>[]

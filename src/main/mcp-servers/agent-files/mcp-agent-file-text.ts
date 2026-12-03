@@ -1,11 +1,11 @@
-// Orca's entries in an agent's own MCP file, edited as text so every other byte stays as written.
-// Grok's TOML holds them in one marker block per Orca; Cursor's and Droid's JSON can't carry a marker,
-// so an entry there is Orca's only while it still holds exactly what Orca wrote (the ledger's copy).
+// Mio's entries in an agent's own MCP file, edited as text so every other byte stays as written.
+// Grok's TOML holds them in one marker block per Mio; Cursor's and Droid's JSON can't carry a marker,
+// so an entry there is Mio's only while it still holds exactly what Mio wrote (the ledger's copy).
 import { isDeepStrictEqual } from 'node:util'
 import type { McpFileAgent } from '../../../shared/mcp-servers/mcp-servers'
 import {
   agentMcpConfigEntry,
-  isOrcaOwnedAgentMcpServer
+  isMioOwnedAgentMcpServer
 } from '../../../shared/mcp/agent-mcp-config-entry'
 import {
   findManagedTomlBlocks,
@@ -58,8 +58,8 @@ export function mcpAgentFileServerNames(edit: McpAgentFileEdit, text: string): S
   )
 }
 
-/** The file's names that hold another Orca's bridge entry (one pinned to another data folder). */
-export function otherOrcasServerNames(
+/** The file's names that hold another Mio's bridge entry (one pinned to another data folder). */
+export function otherMiosServerNames(
   edit: McpAgentFileEdit,
   text: string,
   userDataPath: string
@@ -75,9 +75,9 @@ export function otherOrcasServerNames(
       const entry = agentMcpConfigEntry(name, raw, dialect)
       const server = entry?.server
       return server &&
-        isOrcaOwnedAgentMcpServer(server) &&
+        isMioOwnedAgentMcpServer(server) &&
         !('url' in server) &&
-        server.env?.ORCA_USER_DATA_PATH !== userDataPath
+        server.env?.MIO_USER_DATA_PATH !== userDataPath
         ? [name]
         : []
     })
@@ -85,11 +85,11 @@ export function otherOrcasServerNames(
 }
 
 /**
- * `text` without this Orca's entries: its marker block in TOML; in JSON each entry that still holds
- * what the ledger says Orca wrote (`owned`) or what it would write now (`recognized`), then the
- * servers' table when Orca added it (`addedTable`) and nothing else, not even a comment, is left in it.
+ * `text` without this Mio's entries: its marker block in TOML; in JSON each entry that still holds
+ * what the ledger says Mio wrote (`owned`) or what it would write now (`recognized`), then the
+ * servers' table when Mio added it (`addedTable`) and nothing else, not even a comment, is left in it.
  */
-export function withoutOrcaEntries(
+export function withoutMioEntries(
   edit: McpAgentFileEdit,
   text: string,
   owned: Readonly<Record<string, unknown>>,
@@ -135,7 +135,7 @@ function tomlTable(name: string, entry: McpAgentFileEntry, eol: string): string 
  * `base` (null: no file) with `entries` added, by name; entry names are TOML bare keys. Null when the
  * JSON has no object to add them to.
  */
-export function withOrcaEntries(
+export function withMioEntries(
   edit: McpAgentFileEdit,
   base: string | null,
   entries: ReadonlyMap<string, McpAgentFileEntry>
@@ -162,7 +162,7 @@ export function withOrcaEntries(
     : insertJsonProperties(base, [], [[key, Object.fromEntries(values)]])
 }
 
-/** Whether the file already has a servers' table (Orca's TOML block never adds one). */
+/** Whether the file already has a servers' table (Mio's TOML block never adds one). */
 export function hasMcpServersTable(edit: McpAgentFileEdit, text: string): boolean {
   const parsed = parseAgentMcpConfigText(text, edit.format)
   return (
@@ -170,7 +170,7 @@ export function hasMcpServersTable(edit: McpAgentFileEdit, text: string): boolea
   )
 }
 
-/** Nothing of the user's is in it, not even a comment: the file Orca made can go. */
+/** Nothing of the user's is in it, not even a comment: the file Mio made can go. */
 export function isEmptyMcpAgentFile(edit: McpAgentFileEdit, text: string): boolean {
   return edit.format === 'toml' ? text.trim() === '' : /^\s*\{\s*\}\s*$/.test(text)
 }

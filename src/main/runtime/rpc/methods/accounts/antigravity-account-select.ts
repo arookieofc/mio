@@ -1,5 +1,5 @@
 import type { z } from 'zod'
-import type { OrcaRuntimeService } from '../../../orca-runtime'
+import type { MioRuntimeService } from '../../../mio-runtime'
 import type { AntigravityAccountSelectParams } from '../../../../../shared/rpc-contract/accounts/antigravity-accounts-params'
 import type { AntigravityAccountSelectResult } from '../../../../../shared/agent-accounts/antigravity/antigravity-account-types'
 import { getAntigravityAccountService } from '../../../../antigravity/native-account-host'
@@ -19,7 +19,7 @@ export async function selectAntigravityAccount(
     runningSessions,
     answersAsk
   }: z.infer<typeof AntigravityAccountSelectParams>,
-  runtime: OrcaRuntimeService
+  runtime: MioRuntimeService
 ): Promise<AntigravityAccountSelectResult> {
   const service = await getAntigravityAccountService(target)
   if (answersAsk) {

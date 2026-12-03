@@ -6,7 +6,7 @@ import { createHash } from 'node:crypto'
 import { homedir } from 'node:os'
 import { isAbsolute, resolve as resolvePath } from 'node:path'
 import type { IncomingMessage, ServerResponse } from 'node:http'
-import { dropInheritedOrcaIdentityEnv } from '../../ipc/pty/host-env/inherited-orca-identity-env'
+import { dropInheritedMioIdentityEnv } from '../../ipc/pty/host-env/inherited-mio-identity-env'
 import { resolveCommandOnLocalPath } from '../../ipc/command-path/command-path-resolver'
 import {
   hostShellEnvironment,
@@ -84,7 +84,7 @@ async function prepareLaunch(server: McpCommandServer): Promise<SharedMcpLaunch>
     policy: { inheritAll: true, names: [] }
   })
   // It serves every session, so it carries none's identity.
-  dropInheritedOrcaIdentityEnv(env)
+  dropInheritedMioIdentityEnv(env)
   // Case-insensitive on Windows, so the server's `Path` replaces the shell's `PATH`.
   const withServer = overlayEnvironmentVariables(env, server.env ?? {}, process.platform)
   const cwd = homedir()
@@ -220,7 +220,7 @@ export class SharedMcpProcesses {
     }
   }
 
-  /** Orca is quitting: every child is killed now. */
+  /** Mio is quitting: every child is killed now. */
   close(): void {
     for (const process of this.running.values()) {
       process.stop(true)

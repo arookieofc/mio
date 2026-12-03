@@ -64,8 +64,8 @@ export function useNewBotAgentChoices(client: RpcClient | null): NewBotAgentChoi
   return answer && answer.client === client ? answer.choices : null
 }
 
-/** A server signed in to another Orca account than the paired computer's: that account's email. */
-export function useOtherOrcaAccount(
+/** A server signed in to another Mio account than the paired computer's: that account's email. */
+export function useOtherMioAccount(
   server: RpcClient | null,
   paired: RpcClient | null
 ): string | null {
@@ -149,7 +149,7 @@ export function newBotComputerNote(
   return facts.otherAccount
     ? t(
         'bots.new.otherAccount',
-        '{{host}} uses its own Orca account ({{email}}). Its bots post and connect as that account.',
+        '{{host}} uses its own Mio account ({{email}}). Its bots post and connect as that account.',
         { host: facts.host, email: facts.otherAccount }
       )
     : null

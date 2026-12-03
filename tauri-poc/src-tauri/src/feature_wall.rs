@@ -51,7 +51,7 @@ fn file_asset_base_url(dir: &Path) -> Option<String> {
 /// and no repo root means the historical `/` fallback instead of a dangling
 /// URL the renderer would resolve against the app origin.
 fn asset_base_url(app: &AppHandle) -> String {
-    if let Ok(repo_root) = std::env::var("ORCA_DEV_REPO_ROOT") {
+    if let Ok(repo_root) = std::env::var("MIO_DEV_REPO_ROOT") {
         let dir = dev_asset_dir(&repo_root);
         if dir.is_dir() {
             let origin =

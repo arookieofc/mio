@@ -5,7 +5,7 @@ import { appendPaneTerminalError, clearPaneTerminalError } from './terminal-erro
 import { stripSshReconnectOwnedErrorLines } from './terminal-error-display'
 import type { TerminalPaneFoundation } from '../controller/use-terminal-pane-foundation'
 
-export function useTerminalPaneErrorCallbacks({
+export function useTerminalPaneErrmiollbacks({
   managerRef,
   paneTransportsRef,
   setSessionStateSaveFailureMessage,

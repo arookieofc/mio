@@ -8,7 +8,7 @@ import { assertReadyHidden, connectDevelopmentRenderer } from './hidden-renderer
 
 // Live Windows proof for Shift-held chords: Shift-held chords cross the bridge with the shift flag intact, so typing a capital between two Shift taps resets the shared double-tap detector instead of phantom-triggering it, while plain typing still lands in the guest unsuppressed. Refuses visible windows and foreign checkouts like the sibling checks.
 const root = resolve(fileURLToPath(new URL('../..', import.meta.url)))
-const endpoint = process.env.ORCA_TAURI_CDP_ENDPOINT ?? 'http://127.0.0.1:9224'
+const endpoint = process.env.MIO_TAURI_CDP_ENDPOINT ?? 'http://127.0.0.1:9224'
 const HOST = '127.0.0.1'
 const PORT = 19236
 const PAGE_ID = `e2e-guest-shift-chord-${Date.now().toString(36)}`
@@ -151,7 +151,7 @@ try {
 
   let installed = false
   for (let attempt = 0; attempt < 100; attempt++) {
-    installed = await childEvaluate(page, 'window.__orcaGuestShortcutInstalled === true')
+    installed = await childEvaluate(page, 'window.__mioGuestShortcutInstalled === true')
     if (installed) {
       break
     }

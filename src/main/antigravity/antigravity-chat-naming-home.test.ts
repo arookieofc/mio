@@ -27,8 +27,8 @@ async function nameChat(
   heldFolder?: string
 ) {
   vi.mocked(agyCredentialPresence).mockResolvedValue(presence)
-  const dataDirectory = await mkdtemp(join(tmpdir(), 'orca-agy-naming-data-'))
-  const user = await mkdtemp(join(tmpdir(), 'orca-agy-naming-user-'))
+  const dataDirectory = await mkdtemp(join(tmpdir(), 'mio-agy-naming-data-'))
+  const user = await mkdtemp(join(tmpdir(), 'mio-agy-naming-user-'))
   folders.push(dataDirectory, user)
   if (agySettings) {
     await mkdir(join(user, '.gemini', 'antigravity-cli'), { recursive: true })
@@ -139,12 +139,12 @@ describe('Antigravity chat naming', () => {
   )
 
   it('sweeps only run homes, and never through a link', async () => {
-    const data = await mkdtemp(join(tmpdir(), 'orca-agy-naming-data-'))
-    const outside = await mkdtemp(join(tmpdir(), 'orca-agy-naming-outside-'))
+    const data = await mkdtemp(join(tmpdir(), 'mio-agy-naming-data-'))
+    const outside = await mkdtemp(join(tmpdir(), 'mio-agy-naming-outside-'))
     folders.push(data, outside)
     const run = (n: number): string => `run-0f0e0d0c-0b0a-4909-8807-06050403020${n}`
     await mkdir(join(outside, run(1)))
-    await writeFile(join(outside, 'keep'), 'not Orca’s')
+    await writeFile(join(outside, 'keep'), 'not Mio’s')
     const root = join(data, 'acp-text-task-homes', 'antigravity')
     await mkdir(join(data, 'acp-text-task-homes'))
     await symlink(outside, root, 'junction')
