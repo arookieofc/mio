@@ -59,7 +59,7 @@ describe('tauri native notifications', () => {
 
     actionListeners[0]?.({
       actionId: 'tap',
-      notification: { extra: { orcaNotificationId: 'terminal:1' } }
+      notification: { extra: { mioNotificationId: 'terminal:1' } }
     })
     await Promise.resolve()
     await Promise.resolve()

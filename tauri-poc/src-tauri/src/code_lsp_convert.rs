@@ -1,4 +1,4 @@
-//! Shared code-intelligence DTOs and LSP JSON <-> 1-based Orca coordinate converters.
+//! Shared code-intelligence DTOs and LSP JSON <-> 1-based Mio coordinate converters.
 
 use crate::code_lsp_uri::{normalize_path_key, uri_to_path};
 use serde::{Deserialize, Serialize};

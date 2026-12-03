@@ -4,11 +4,11 @@ import { fileURLToPath } from 'node:url'
 import { assertReadyHidden, connectDevelopmentRenderer } from './hidden-renderer-connection.mjs'
 
 // Live Windows proof for keybindings file parity: the renderer keybindings
-// surface must resolve `~/.orca/keybindings.json` through the Rust file IO
+// surface must resolve `~/.mio/keybindings.json` through the Rust file IO
 // commands like Electron's KeybindingService, not the browser localStorage
 // fallback path.
 const root = resolve(fileURLToPath(new URL('../..', import.meta.url)))
-const endpoint = process.env.ORCA_TAURI_CDP_ENDPOINT ?? 'http://127.0.0.1:9224'
+const endpoint = process.env.MIO_TAURI_CDP_ENDPOINT ?? 'http://127.0.0.1:9224'
 const connections = new Set()
 let page
 try {
@@ -17,8 +17,8 @@ try {
   const snapshot = await page.evaluate(() => window.api.keybindings.get())
   assert.ok(snapshot && typeof snapshot === 'object', 'keybindings.get must return a snapshot')
   assert.ok(
-    snapshot.path.endsWith('.orca\\keybindings.json') ||
-      snapshot.path.endsWith('.orca/keybindings.json'),
+    snapshot.path.endsWith('.mio\\keybindings.json') ||
+      snapshot.path.endsWith('.mio/keybindings.json'),
     `snapshot.path must point at the user keybindings file, got ${snapshot.path}`
   )
   assert.notStrictEqual(

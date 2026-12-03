@@ -86,7 +86,7 @@ function gitShow(root, spec) {
 }
 
 function resolveMergeBase(root, requested) {
-  for (const candidate of [requested, process.env.ORCA_CODE_QUALITY_BASE, 'origin/main', 'main']) {
+  for (const candidate of [requested, process.env.MIO_CODE_QUALITY_BASE, 'origin/main', 'main']) {
     if (!candidate) {
       continue
     }
@@ -158,7 +158,7 @@ function selectDirectTests(root, related) {
   return [...direct]
 }
 
-// Why before importing @orca/process-host: its dist is what this builds, and a cache hit skips both.
+// Why before importing @mio/process-host: its dist is what this builds, and a cache hit skips both.
 function buildWorkspacePackages(root, env) {
   const pnpm = resolvePnpmCliInvocation()
   const result = spawnSync(pnpm.command, [...pnpm.prefixArgs, 'run', 'build:packages'], {
@@ -365,7 +365,7 @@ export async function main(root, argv) {
   }
   const setting = spawnSync(
     'git',
-    ['config', '--local', '--bool', '--get', 'orca.serializeChangedChecks'],
+    ['config', '--local', '--bool', '--get', 'mio.serializeChangedChecks'],
     {
       cwd: root,
       encoding: 'utf8'
@@ -375,7 +375,7 @@ export async function main(root, argv) {
     return runChangedChecks(root, options)
   }
   if (setting.status !== 0) {
-    throw new Error(setting.stderr || 'Could not read Orca check settings')
+    throw new Error(setting.stderr || 'Could not read Mio check settings')
   }
   const { acquireChangedCheckSlot } = await import('./check-changed-slot.mjs')
   const release = await acquireChangedCheckSlot()
@@ -431,9 +431,9 @@ async function runChangedChecks(root, options, signal) {
   })
   const env = {
     ...process.env,
-    ORCA_BACKGROUND_LAUNCH: '1',
+    MIO_BACKGROUND_LAUNCH: '1',
     // Why: spawned gates that read the base themselves (flaky-test ratchet) must use --base too.
-    ORCA_CODE_QUALITY_BASE: mergeBase,
+    MIO_CODE_QUALITY_BASE: mergeBase,
     ...(process.stdout.isTTY ? { FORCE_COLOR: '1' } : {})
   }
   if (process.stdout.isTTY) {
@@ -465,7 +465,7 @@ async function runChangedChecks(root, options, signal) {
       buildWorkspacePackages(root, env)
     }
   }
-  const { runProcess, runProcessSync } = admittedHost ?? (await import('@orca/process-host'))
+  const { runProcess, runProcessSync } = admittedHost ?? (await import('@mio/process-host'))
   const { resolvePinnedBunExecutable } =
     await import('../../tool-invocation/pinned-bun-executable.mjs')
   const bun = () => resolvePinnedBunExecutable(root, runProcessSync) ?? 'bun'

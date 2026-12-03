@@ -44,7 +44,7 @@ describe('WSL move orchestrator sidecar', () => {
       load: store.load,
       save: store.save,
       listKnownDistros: async () => installed,
-      // A runtime's own distro holds no Orca projects; one distro already finished its move.
+      // A runtime's own distro holds no Mio projects; one distro already finished its move.
       isDistroInUse: vi.fn((distro: string) => distro !== 'runtime-distro'),
       finishedMove: (distro) => (distro === 'Ubuntu-Moved' ? { migrationId: 'm0' } : null)
     })
@@ -61,7 +61,7 @@ describe('WSL move orchestrator sidecar', () => {
     orchestrator?.dispose()
     orchestrator = undefined
     vi.restoreAllMocks()
-    rmSync(userDataPath, { recursive: true, force: true, maxRetries: 3 })
+    rmSync(userDataPath, { recursive: true, force: true })
   })
 
   it('moves nothing on its own while the sidecar is unreadable, then merges it once read', async () => {

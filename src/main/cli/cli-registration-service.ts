@@ -85,7 +85,7 @@ async function hydrateLocalShellPathForCli(force = false): Promise<void> {
   if (process.platform === 'win32') {
     return
   }
-  // Why: CLI registration must match `which orca` in the user's terminal, not the sparse PATH
+  // Why: CLI registration must match `which mio` in the user's terminal, not the sparse PATH
   // a GUI-launched host inherited from launchd.
   const hydration = await hydrateShellPath(force ? { force: true } : undefined)
   if (hydration.ok) {

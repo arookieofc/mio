@@ -23,7 +23,7 @@ const MAX_NOTES_LENGTH: usize = 8_000;
 const FEEDBACK_TIMEOUT_SECONDS: u64 = 60;
 const MAX_RESPONSE_BYTES: usize = 1024 * 1024;
 const DEFAULT_FEEDBACK_ENDPOINT: &str = "https://www.onorca.dev/v1/feedback";
-const FEEDBACK_ENDPOINT_ENV: &str = "ORCA_TAURI_FEEDBACK_ENDPOINT";
+const FEEDBACK_ENDPOINT_ENV: &str = "MIO_TAURI_FEEDBACK_ENDPOINT";
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -469,7 +469,7 @@ async fn post_feedback(
     let builder = if let Some(bundle) = bundle {
         let file = reqwest::multipart::Part::bytes(bundle.payload.as_bytes().to_vec())
             .file_name(format!(
-                "orca-diagnostics-{}.ndjson",
+                "mio-diagnostics-{}.ndjson",
                 bundle.bundle_submission_id
             ))
             .mime_str("application/x-ndjson")
@@ -1112,14 +1112,14 @@ pub(crate) fn record_guest_renderer_crash(
     let stored = match store_report(app, &state, report) {
         Ok(stored) => stored,
         Err(error) => {
-            eprintln!("orca guest crash report unavailable: {error}");
+            eprintln!("mio guest crash report unavailable: {error}");
             return;
         }
     };
     if let Err(error) =
         capture_minidump_for_report(app, &state, &stored.id, now_ms(), Some("renderer"), None)
     {
-        eprintln!("orca guest minidump capture failed: {error}");
+        eprintln!("mio guest minidump capture failed: {error}");
     }
 }
 
@@ -1413,7 +1413,7 @@ mod tests {
             let lowercase_request = request.to_ascii_lowercase();
             assert!(lowercase_request.contains("content-type: multipart/form-data; boundary="));
             assert!(request.contains("name=\"diagnosticBundleFile\""));
-            assert!(request.contains("orca-diagnostics-bundle-123.ndjson"));
+            assert!(request.contains("mio-diagnostics-bundle-123.ndjson"));
             assert!(request.contains("{\"span\":1}"));
             assert!(request.contains("name=\"diagnosticBundleSubmissionId\""));
         });
@@ -1499,7 +1499,7 @@ mod tests {
 
     #[test]
     fn native_panic_storage_truncates_and_caps_reports() {
-        let dir = std::env::temp_dir().join(format!("orca-tauri-panic-{}", now_ms()));
+        let dir = std::env::temp_dir().join(format!("mio-tauri-panic-{}", now_ms()));
         std::fs::create_dir_all(&dir).unwrap();
         let path = dir.join("crash-reports.json");
         let metadata = test_metadata();
@@ -1529,7 +1529,7 @@ mod tests {
 
     #[test]
     fn panic_hook_persists_report_for_next_launch() {
-        let dir = std::env::temp_dir().join(format!("orca-tauri-panic-hook-{}", now_ms()));
+        let dir = std::env::temp_dir().join(format!("mio-tauri-panic-hook-{}", now_ms()));
         std::fs::create_dir_all(&dir).unwrap();
         let path = dir.join("crash-reports.json");
         let previous = std::panic::take_hook();

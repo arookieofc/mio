@@ -1,9 +1,9 @@
 {
-  "title": "The Orca Model",
+  "title": "The Mio Model",
   "defaultOpen": true,
   "pages": [
     "worktrees",
-    "orca-yaml",
+    "mio-yaml",
     "tabs-panes-splits",
     "agents-sessions",
     "session-restore",

@@ -1,7 +1,7 @@
 import { create } from 'zustand'
 import type { ExecutionHostId } from '../../../../shared/execution-host/execution-host'
 
-const HIDDEN_PRESETS_STORAGE_KEY = 'orca.workbench.hiddenPresets.v1'
+const HIDDEN_PRESETS_STORAGE_KEY = 'mio.workbench.hiddenPresets.v1'
 
 function loadHiddenPresetIds(): string[] {
   try {

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect } from 'react'
 import {
-  ORCA_BROWSER_FOCUS_REQUEST_EVENT,
+  MIO_BROWSER_FOCUS_REQUEST_EVENT,
   queueBrowserFocusRequest
 } from '@/components/browser-pane/host-guest/input/browser-focus'
 import { captureCmdJActiveGroupSnapshot } from '@/components/cmd-j/quick-action-context'
@@ -98,7 +98,7 @@ export function useWorktreeJumpPaletteSelectionLifecycle({
       previousBrowserFocusTargetRef.current =
         activeTabType === 'browser' &&
         document.activeElement instanceof HTMLElement &&
-        document.activeElement.closest('[data-orca-browser-address-bar="true"]')
+        document.activeElement.closest('[data-mio-browser-address-bar="true"]')
           ? 'address-bar'
           : 'webview'
       previousFocusElementRef.current =
@@ -235,7 +235,7 @@ export function useWorktreeJumpPaletteSelectionLifecycle({
   const requestBrowserFocus = useCallback(
     (detail: { pageId: string; target: 'webview' | 'address-bar' }) => {
       queueBrowserFocusRequest(detail)
-      window.dispatchEvent(new CustomEvent(ORCA_BROWSER_FOCUS_REQUEST_EVENT, { detail }))
+      window.dispatchEvent(new CustomEvent(MIO_BROWSER_FOCUS_REQUEST_EVENT, { detail }))
     },
     []
   )

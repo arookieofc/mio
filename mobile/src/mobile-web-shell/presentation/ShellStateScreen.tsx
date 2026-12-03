@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { Platform, Pressable, Text, View } from 'react-native'
-import { currentWebViewProvider } from '../../../modules/orca-mobile-web-shell/src/index'
+import { currentWebViewProvider } from '../../../modules/mio-mobile-web-shell/src/index'
 import { ProtocolBlockScreen } from '../../components/host-connection/ProtocolBlockScreen'
 import { radii, spacing, typography } from '../../theme/mobile-theme'
 import { themedStyleSheet, useThemedStyles } from '../../theme/themed-styles'
@@ -78,7 +78,7 @@ function Failed({
         {webViewTooOld
           ? t(
               'webShell.shellStateScreen.isolationUnavailableAndroid',
-              'Orca needs Android System WebView or Chrome 101 or newer. Update it from the Play Store, or pick a newer one in Developer options > WebView implementation.'
+              'Mio needs Android System WebView or Chrome 101 or newer. Update it from the Play Store, or pick a newer one in Developer options > WebView implementation.'
             )
           : failureMessage(state.reason, t)}
       </Text>

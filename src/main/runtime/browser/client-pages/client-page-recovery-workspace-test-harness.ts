@@ -1,8 +1,8 @@
 import type { RuntimeMobileSessionTabsResult } from '../../../../shared/remote-runtime/session-graph/runtime-session-contracts'
-import { OrcaRuntimeService } from '../../orca-runtime'
+import { MioRuntimeService } from '../../mio-runtime'
 import type { ResolvedWorktree } from '../../workspaces/catalog/runtime-worktree-path-identity'
 
-export class RecoveryWorkspaceRuntime extends OrcaRuntimeService {
+export class RecoveryWorkspaceRuntime extends MioRuntimeService {
   beforeRecoveryWorkspace?: () => Promise<void> | undefined
   protected override async resolveWorkspaceSelector(selector: string): Promise<ResolvedWorktree> {
     if (selector !== 'id:repo-1::/tmp/worktree-a') {

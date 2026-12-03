@@ -1,4 +1,4 @@
-import { ORCAD_TERMINAL_CENSUS_METHOD } from '../../../../shared/remote-runtime/orcad-lifecycle/orcad-terminal-census'
+import { MIOD_TERMINAL_CENSUS_METHOD } from '../../../../shared/remote-runtime/miod-lifecycle/miod-terminal-census'
 import { AUTO_NAME_RPC_METHODS } from '../../../../shared/worktree/branch-auto-rename-attempt'
 import { AGENT_SESSION_AGENTS_METHOD } from '../../../../shared/agent-session/agent-discovery/agent-session-registered-agents'
 import { AGENT_SESSION_AVAILABILITY_METHOD } from '../../../../shared/agent-session/agent-discovery/agent-session-agent-availability'
@@ -131,9 +131,9 @@ export const DEFAULT_LAZY_RPC_METHOD_GROUPS: readonly LazyRpcMethodGroup[] = [
     { streamingNames: ['accounts.subscribe', 'accounts.antigravityChatSignInSubscribe'] }
   ),
   prefixRpcMethodGroup(
-    ['orcaAccount.'],
-    async () => (await import('./orca-account')).ORCA_ACCOUNT_METHODS,
-    { streamingNames: ['orcaAccount.subscribe'] }
+    ['mioAccount.'],
+    async () => (await import('./mio-account')).MIO_ACCOUNT_METHODS,
+    { streamingNames: ['mioAccount.subscribe'] }
   ),
   prefixRpcMethodGroup(
     ['github.'],
@@ -168,8 +168,8 @@ export const DEFAULT_LAZY_RPC_METHOD_GROUPS: readonly LazyRpcMethodGroup[] = [
     { exactNames: ['worktree.archive', 'worktree.restore'] }
   ),
   prefixRpcMethodGroup(
-    ['orcad.migration.'],
-    async () => (await import('./orcad/orcad-migration')).ORCAD_MIGRATION_METHODS
+    ['miod.migration.'],
+    async () => (await import('./miod/miod-migration')).MIOD_MIGRATION_METHODS
   ),
   prefixRpcMethodGroup(['files.'], async () => (await import('./files/files')).FILE_METHODS, {
     streamingNames: ['files.watch']
@@ -214,8 +214,8 @@ export const DEFAULT_LAZY_RPC_METHOD_GROUPS: readonly LazyRpcMethodGroup[] = [
   ),
   prefixRpcMethodGroup(
     [],
-    async () => (await import('./orcad/orcad-terminal-census')).ORCAD_TERMINAL_CENSUS_METHODS,
-    { exactNames: [ORCAD_TERMINAL_CENSUS_METHOD] }
+    async () => (await import('./miod/miod-terminal-census')).MIOD_TERMINAL_CENSUS_METHODS,
+    { exactNames: [MIOD_TERMINAL_CENSUS_METHOD] }
   ),
   prefixRpcMethodGroup(
     [],

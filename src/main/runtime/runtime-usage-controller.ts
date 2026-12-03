@@ -4,7 +4,7 @@ import type { MuseUsageStore } from '../muse-usage/store'
 import type { OpenCodeUsageStore } from '../opencode-usage/store'
 
 export type RuntimeUsageProvider = 'claude' | 'codex' | 'opencode' | 'muse'
-export type RuntimeUsageScope = 'orca' | 'all'
+export type RuntimeUsageScope = 'mio' | 'all'
 export type RuntimeUsageRange = '7d' | '30d' | '90d' | 'all'
 export type RuntimeUsageBreakdownKind = 'model' | 'project'
 

@@ -22,7 +22,7 @@ export type BrowserWebviewMemoryProfile = {
   registeredBrowserGuestCount: number
 }
 
-const DRAG_LISTENER_KEY = '__orcaBrowserPaneDragListeners'
+const DRAG_LISTENER_KEY = '__mioBrowserPaneDragListeners'
 let dragListenersAttached = false
 // Retained client-page hosts are not registry webviews but still need native drags to pass through them.
 let dragListenerRetainers = 0

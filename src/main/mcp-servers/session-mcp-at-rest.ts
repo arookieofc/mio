@@ -1,13 +1,13 @@
 // The `/mcp` tray's rows for a chat whose agent can't list its servers: before its first message,
-// or an agent with no `/mcp` of its own. Orca knows what its next launch gets from the host list,
+// or an agent with no `/mcp` of its own. Mio knows what its next launch gets from the host list,
 // and the agent's own servers from its config files.
 import type {
-  AgentSessionMcpOrcaServer,
+  AgentSessionMcpMioServer,
   AgentSessionMcpResult,
   AgentSessionMcpServer,
   AgentSessionMcpServerStatus
 } from '../../shared/agent-session/options/protocol/agent-session-mcp'
-import { ORCA_MCP_SOURCE } from '../../shared/agent-session/view/agent-session-mcp-server-presentation'
+import { MIO_MCP_SOURCE } from '../../shared/agent-session/view/agent-session-mcp-server-presentation'
 import { mcpServerWorkspaceKeyOf } from '../../shared/mcp-servers/mcp-servers'
 import { acpLaunchSpecFor } from '../acp/launch/acp-launch-registry'
 import { botOwnTools } from '../bots/bot-tools-file'
@@ -36,8 +36,8 @@ export type KnownMcpLaunch = {
 type RowStatus = 'not-started' | 'unreported'
 
 /**
- * The agent's answer with the rows Orca knows. An agent at rest answers `not-running` (Claude) or
- * lists only its own (Codex); one with no `/mcp` of its own lists nothing, so Orca lists what it
+ * The agent's answer with the rows Mio knows. An agent at rest answers `not-running` (Claude) or
+ * lists only its own (Codex); one with no `/mcp` of its own lists nothing, so Mio lists what it
  * launched with, none reported. Call only with the host's MCP servers switch on.
  */
 export async function withKnownSessionMcpServers(
@@ -46,12 +46,12 @@ export async function withKnownSessionMcpServers(
 ): Promise<AgentSessionMcpResult> {
   try {
     if (answer.status === 'ok') {
-      // An agent at rest lists its own config, never Orca's servers its launch would add.
+      // An agent at rest lists its own config, never Mio's servers its launch would add.
       if (launch.running) {
         return answer
       }
       const taken = new Set(answer.servers.map(({ name }) => name))
-      return { ...answer, servers: [...answer.servers, ...(await orcaRows(launch, taken))] }
+      return { ...answer, servers: [...answer.servers, ...(await mioRows(launch, taken))] }
     }
     const listsNothing = answer.status === 'unsupported' && !launch.manages
     if (answer.status !== 'not-running' && !listsNothing) {
@@ -75,11 +75,11 @@ async function knownRows(
       ? { ...process.env, ...claudeConfigDirEnvPatch(launch.accountHome) }
       : process.env
   const config = await agentOwnMcpConfig(launch.agent, env, await launch.cwd())
-  const orca = await orcaRows(launch, new Set(config.names), new Set(config.bridged), status)
-  // One row per file entry, Orca's own bridges left out (they show under Orca).
+  const mio = await mioRows(launch, new Set(config.names), new Set(config.bridged), status)
+  // One row per file entry, Mio's own bridges left out (they show under Mio).
   const own = new Map<string, AgentSessionMcpServer>()
   for (const entry of config.entries) {
-    if (!config.orcaOwned.has(entry.name)) {
+    if (!config.mioOwned.has(entry.name)) {
       const disabled = entry.disabled || config.folderDisabled.has(entry.name)
       own.set(
         `${entry.scope}\0${entry.projectPath ?? ''}\0${entry.name}`,
@@ -87,15 +87,15 @@ async function knownRows(
       )
     }
   }
-  return [...orca, ...own.values()]
+  return [...mio, ...own.values()]
 }
 
 /**
  * The host list's servers the chat gets: those `taken` by the agent's own names are skipped, as
- * delivery skips them, and those `bridged` reach it through Orca's entries in its own files. A
+ * delivery skips them, and those `bridged` reach it through Mio's entries in its own files. A
  * running agent has what its launch delivered.
  */
-async function orcaRows(
+async function mioRows(
   launch: KnownMcpLaunch,
   taken: ReadonlySet<string>,
   bridged: ReadonlySet<string> = new Set(),
@@ -127,11 +127,11 @@ async function orcaRows(
       folder
     ).map(({ name, signIn }) => [name, signIn])
   )
-  // At rest the client checks these and signs in to them through Orca, by id.
+  // At rest the client checks these and signs in to them through Mio, by id.
   const atRest = new Map(
     launch.running
       ? []
-      : entries.flatMap(({ id, server }): [string, AgentSessionMcpOrcaServer][] =>
+      : entries.flatMap(({ id, server }): [string, AgentSessionMcpMioServer][] =>
           id
             ? [
                 [
@@ -148,10 +148,10 @@ async function orcaRows(
   )
   return names.map((name) => {
     const signIn = signIns.get(name)
-    const orca = atRest.get(name)
+    const mio = atRest.get(name)
     return {
-      ...row(name, ORCA_MCP_SOURCE, signIn && signIn.state !== 'signed-in' ? 'needs-auth' : status),
-      ...(orca ? { orca } : {})
+      ...row(name, MIO_MCP_SOURCE, signIn && signIn.state !== 'signed-in' ? 'needs-auth' : status),
+      ...(mio ? { mio } : {})
     }
   })
 }

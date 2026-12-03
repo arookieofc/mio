@@ -5,11 +5,11 @@ import type {
   OrchestrationFleetWorker
 } from '../../../../../../shared/orchestration/fleet/orchestration-fleet-projection'
 import { isStructuredWorkerHandle } from '../../../../../../shared/orchestration/workers/structured-worker-handle'
-import type { OrcaRuntimeService } from '../../../../orca-runtime'
+import type { MioRuntimeService } from '../../../../mio-runtime'
 
 /** The terminal reads that tell a missing terminal from an unconfirmed one; a reader without them never says missing. */
 export type TerminalPresenceReads = Pick<
-  OrcaRuntimeService,
+  MioRuntimeService,
   | 'refreshAuthoritativeTerminalInventory'
   | 'getTerminalHandleForPaneKey'
   | 'resolveTerminalHandleByProcessIncarnation'

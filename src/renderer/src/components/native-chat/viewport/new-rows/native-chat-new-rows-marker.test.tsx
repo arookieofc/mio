@@ -13,8 +13,8 @@ import {
 import { useNativeChatNewRowsMarker } from './native-chat-new-rows-marker'
 
 // The window holds focus, so a shown transcript is being watched.
-vi.mock('@/attention/use-orca-window-foreground-focused', () => ({
-  useOrcaWindowForegroundFocused: () => true
+vi.mock('@/attention/use-mio-window-foreground-focused', () => ({
+  useMioWindowForegroundFocused: () => true
 }))
 
 const TAB = { tabId: 'tab-1', worktreeId: 'wt-1' }

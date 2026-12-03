@@ -1,5 +1,5 @@
-import { ORCA_CLOUD_TEAM_POLICY_FLAGS } from '../../shared/orca-profiles/orca-cloud-team-policy'
-import { isTeamFeatureBlocked } from '../orca-profiles/cloud-auth/active-team-capabilities'
+import { MIO_CLOUD_TEAM_POLICY_FLAGS } from '../../shared/mio-profiles/mio-cloud-team-policy'
+import { isTeamFeatureBlocked } from '../mio-profiles/cloud-auth/active-team-capabilities'
 import {
   isAgentRpcCaller,
   type RpcCallerIdentity
@@ -78,7 +78,7 @@ const HUMAN_VIEWER_BROWSER_RPC_METHODS = new Set<string>([
 ])
 
 export function isTeamBrowserUseBlocked(): boolean {
-  return isTeamFeatureBlocked(ORCA_CLOUD_TEAM_POLICY_FLAGS.browserUse)
+  return isTeamFeatureBlocked(MIO_CLOUD_TEAM_POLICY_FLAGS.browserUse)
 }
 
 export function assertTeamAllowsBrowserUse(): void {

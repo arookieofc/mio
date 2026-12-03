@@ -4,14 +4,14 @@ import { join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { assertReadyHidden, connectDevelopmentRenderer } from './hidden-renderer-connection.mjs'
 
-// Live Windows proof that the legacy relay bridge answers from orcad: with no bridge running,
+// Live Windows proof that the legacy relay bridge answers from miod: with no bridge running,
 // the pane list is empty and attaching an unknown pane reports not-bridged (the same answers
-// Electron gives when nothing is bridged), while an empty pty id is rejected by the orcad
+// Electron gives when nothing is bridged), while an empty pty id is rejected by the miod
 // schema. Serving a real relay-era terminal needs a host that still runs one, which this
 // machine cannot provide, so the probe pins the wiring — not the serving. Refuses visible
 // windows and foreign checkouts.
 const root = resolve(fileURLToPath(new URL('../..', import.meta.url)))
-const endpoint = process.env.ORCA_TAURI_CDP_ENDPOINT ?? 'http://127.0.0.1:9224'
+const endpoint = process.env.MIO_TAURI_CDP_ENDPOINT ?? 'http://127.0.0.1:9224'
 const connections = new Set()
 let page
 
@@ -53,7 +53,7 @@ try {
     join(root, '.cache', 'tauri-ssh-legacy-relay-bridge-check-latest.json'),
     JSON.stringify(evidence, null, 2)
   )
-  console.log('Legacy relay bridge answers from orcad (no bridges; attach is not-bridged).')
+  console.log('Legacy relay bridge answers from miod (no bridges; attach is not-bridged).')
 } finally {
   await Promise.all([...connections].map((browser) => browser.close().catch(() => {})))
 }

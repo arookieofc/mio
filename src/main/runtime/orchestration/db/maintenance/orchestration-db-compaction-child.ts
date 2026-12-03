@@ -1,6 +1,6 @@
 import type { ChildProcess } from 'node:child_process'
 import { watch, type FSWatcher } from 'node:fs'
-import { spawnProcess } from '@orca/process-host'
+import { spawnProcess } from '@mio/process-host'
 import { compactionChildSource } from './orchestration-db-compaction-child-source'
 
 export type CompactionChild = Pick<ChildProcess, 'kill'>
@@ -25,7 +25,7 @@ export function runCompactionChild(job: {
       env: {
         ...process.env,
         ELECTRON_RUN_AS_NODE: '1',
-        ORCA_ORCHESTRATION_COMPACTION: JSON.stringify({
+        MIO_ORCHESTRATION_COMPACTION: JSON.stringify({
           filename: job.filename,
           target: job.target,
           truncate: job.truncate === true,

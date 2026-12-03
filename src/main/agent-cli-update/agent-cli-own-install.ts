@@ -1,4 +1,4 @@
-// The user's own agent CLI on this host, as a new chat finds it; never Orca's copy.
+// The user's own agent CLI on this host, as a new chat finds it; never Mio's copy.
 
 import { realpath } from 'node:fs/promises'
 import { homedir } from 'node:os'
@@ -12,7 +12,7 @@ import {
   resolveHostStructuredAgentLaunchEnvironment,
   type LaunchEnvironmentSettings
 } from '../runtime/agent-session/launch/structured-agent-launch-support'
-import { getProfileUserDataPath } from '../orca-profiles/profile-storage-paths'
+import { getProfileUserDataPath } from '../mio-profiles/profile-storage-paths'
 import { acpLaunchSpecFor } from '../acp/launch/acp-launch-registry'
 
 export type AgentCliUpdateSettings = LaunchEnvironmentSettings &
@@ -60,7 +60,7 @@ export async function findOwnAgentCli(
     return null
   }
   const realPath = await realpath(program).catch(() => null)
-  // Orca's own copies live in its data folder and update without asking.
+  // Mio's own copies live in its data folder and update without asking.
   if (
     !realPath ||
     isPathInsideOrEqual(join(getProfileUserDataPath(), 'agent-runtimes'), realPath)

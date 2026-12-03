@@ -21,7 +21,7 @@ describe('tauri floating workspace', () => {
     vi.resetModules()
   })
 
-  it('routes floating reads through orcad like Electron main', async () => {
+  it('routes floating reads through miod like Electron main', async () => {
     installTauriHost(() => null)
     callRuntimeResult.mockImplementation((method: string) => {
       if (method === 'host.floating.getTerminalCwd') {
@@ -60,7 +60,7 @@ describe('tauri floating workspace', () => {
     })
   })
 
-  it('resolves the picked markdown file through orcad', async () => {
+  it('resolves the picked markdown file through miod', async () => {
     installTauriHost(() => '/home/kaylee/floating-workspace/note.md')
     const document = {
       filePath: '/home/kaylee/floating-workspace/note.md',

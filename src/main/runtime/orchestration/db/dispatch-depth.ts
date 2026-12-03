@@ -2,7 +2,7 @@ import { createDispatchCreatorEvaluation } from './dispatch-creator-evaluation'
 import { requireOrchestrationAdmission } from '../addressing/orchestration-admission'
 
 import type { OrchestrationDb } from './orchestration-db'
-import type { OrcaSessionId } from '../../../../shared/agent-session/identity/orca-session-address'
+import type { MioSessionId } from '../../../../shared/agent-session/identity/mio-session-address'
 import type { DispatchContextRow, RemoteDispatchAttachmentRow } from './orchestration-records'
 import { potentiallyLiveRemoteAttachmentSql } from './federation/remote-attachment-liveness'
 import {
@@ -21,25 +21,25 @@ export type DispatchCreator =
       paneKey?: string
       /** Remote attachment matching requires the exact incarnation; local rows do not. */
       processIncarnation?: string
-      /** A structured worker's bare Orca session id, recorded beside its handle. */
-      orcaSessionId?: OrcaSessionId | null
+      /** A structured worker's bare Mio session id, recorded beside its handle. */
+      mioSessionId?: MioSessionId | null
       turnSource?: DispatchCreatorTurnSource
     }
-  /** A structured session with no terminal handle, identified by its Orca session id alone. */
-  | { kind: 'session'; orcaSessionId: OrcaSessionId; turnSource?: DispatchCreatorTurnSource }
+  /** A structured session with no terminal handle, identified by its Mio session id alone. */
+  | { kind: 'session'; mioSessionId: MioSessionId; turnSource?: DispatchCreatorTurnSource }
 
 /** Creator identity to persist on a new row, so depth can later tell delegation from bookkeeping. */
 export function recordedCreatorIdentity(creator: DispatchCreator): {
   creatorHandle: string | null
   creatorPaneKey: string | null
-  creatorOrcaSessionId: OrcaSessionId | null
+  creatorMioSessionId: MioSessionId | null
   creatorTurnSource: DispatchCreatorTurnSource | null
 } {
   if (creator.kind === 'system') {
     return {
       creatorHandle: null,
       creatorPaneKey: null,
-      creatorOrcaSessionId: null,
+      creatorMioSessionId: null,
       creatorTurnSource: null
     }
   }
@@ -48,14 +48,14 @@ export function recordedCreatorIdentity(creator: DispatchCreator): {
     return {
       creatorHandle: null,
       creatorPaneKey: null,
-      creatorOrcaSessionId: creator.orcaSessionId,
+      creatorMioSessionId: creator.mioSessionId,
       creatorTurnSource
     }
   }
   return {
     creatorHandle: creator.handle,
     creatorPaneKey: creator.paneKey ?? null,
-    creatorOrcaSessionId: creator.orcaSessionId ?? null,
+    creatorMioSessionId: creator.mioSessionId ?? null,
     creatorTurnSource
   }
 }
@@ -71,10 +71,10 @@ function findActiveDispatchForCreator(
   const row = this.db
     .prepare(
       `SELECT ${DISPATCH_CONTEXT_COLUMN_LIST} FROM dispatch_contexts
-       WHERE assignee_orca_session_id = ? AND status IN ('pending', 'dispatched')
+       WHERE assignee_mio_session_id = ? AND status IN ('pending', 'dispatched')
        ORDER BY rowid DESC LIMIT 1`
     )
-    .get(creator.orcaSessionId)
+    .get(creator.mioSessionId)
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: The schema-pinned complete Dispatch projection returns one Dispatch row or undefined; the adapter exposes unknown.
   return row as DispatchContextRow | undefined
 }

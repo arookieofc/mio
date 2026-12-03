@@ -96,9 +96,9 @@ export const botsListRead = bindDeferredRpcOperation(
           needsYou: z.unknown().optional(),
           // When those counts next change (an item goes stale or a snoozed one comes back).
           needsYouStaleInMs: z.number().optional().catch(undefined),
-          // The host's Orca Cloud link; absent from an older host, and a newer value reads as absent.
+          // The host's Mio Cloud link; absent from an older host, and a newer value reads as absent.
           connectorStatus: z.enum(CONNECTOR_CLOUD_STATUSES).optional().catch(undefined),
-          // Whether its Orca Cloud answers an event in its own thread; older hosts don't say.
+          // Whether its Mio Cloud answers an event in its own thread; older hosts don't say.
           threadReplies: z.boolean().optional().catch(undefined)
         })
         // Off, the host's own sidebar lists its bot homes as ordinary folders, so the phone does too.
@@ -235,7 +235,7 @@ const botRowLinkSchema = z.looseObject({
   paneKey: z.string(),
   title: z.string().optional(),
   place: z.string().optional(),
-  lastTurn: z.enum(['conversation', 'orca']).optional()
+  lastTurn: z.enum(['conversation', 'mio']).optional()
 })
 
 /** Each folder's thread links, for its bot row's line: which panes are its threads, and where. */

@@ -1,16 +1,16 @@
-// One command server Orca runs once on the host for every agent session that uses it. Orca is the
+// One command server Mio runs once on the host for every agent session that uses it. Mio is the
 // child's only MCP client; each agent's MCP session over the relay gets its own server end that
 // answers initialize from the child's own and passes every other request and notification through.
 import { once } from 'node:events'
 import { randomUUID } from 'node:crypto'
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import type { ChildProcessWithoutNullStreams } from 'node:child_process'
-import { spawnProcess } from '@orca/process-host'
-import type { PipedProcessSpec } from '@orca/process-host/process-spec'
+import { spawnProcess } from '@mio/process-host'
+import type { PipedProcessSpec } from '@mio/process-host/process-spec'
 import {
   forceTerminateProcessTree,
   signalProcessTree
-} from '@orca/process-host/process-tree-termination'
+} from '@mio/process-host/process-tree-termination'
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js'
 import {
   isInitializeRequest,
@@ -72,7 +72,7 @@ export class SharedMcpProcess {
   /** Settles once the child answered initialize; rejects when it couldn't start. */
   readonly ready: Promise<void>
   private readonly client = new McpPeer()
-  /** The child's answer to Orca's initialize, which every agent session is introduced with. */
+  /** The child's answer to Mio's initialize, which every agent session is introduced with. */
   private child: InitializeResult | null = null
   private readonly sessions = new Map<string, AgentSession>()
   private readonly subscriptions = new SharedMcpResourceSubscriptions((id) => this.sessions.has(id))
@@ -158,7 +158,7 @@ export class SharedMcpProcess {
     }
   }
 
-  /** Ends every agent's session and the child; `now` kills it at once (Orca is quitting). */
+  /** Ends every agent's session and the child; `now` kills it at once (Mio is quitting). */
   stop(now = false): void {
     if (this.stopped) {
       if (now && this.process) {
@@ -244,7 +244,7 @@ export class SharedMcpProcess {
     body: unknown
   ): Promise<void> {
     if (cut(res)) {
-      // Its agent hung up, or its token was revoked, before Orca got to it.
+      // Its agent hung up, or its token was revoked, before Mio got to it.
       this.expireWhenIdle(session)
       return
     }
@@ -292,7 +292,7 @@ export class SharedMcpProcess {
     return reply.finally(() => extra.signal.removeEventListener('abort', cancelled))
   }
 
-  /** An agent's request, sent on to the child as Orca's own; its progress and cancel go along. */
+  /** An agent's request, sent on to the child as Mio's own; its progress and cancel go along. */
   private send(
     { method, params }: JSONRPCRequest,
     extra: RequestHandlerExtra<Request, Notification>

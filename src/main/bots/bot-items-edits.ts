@@ -197,7 +197,7 @@ export function assertBotItemVersion(
   if (expectedVersion !== undefined && item.version !== expectedVersion) {
     throw new BotItemError(
       'item_changed',
-      `Item ${item.number} changed since you looked. Read it with \`orca bot item show ${item.number}\` and decide whether your update still applies.`
+      `Item ${item.number} changed since you looked. Read it with \`mio bot item show ${item.number}\` and decide whether your update still applies.`
     )
   }
 }
@@ -225,7 +225,7 @@ export function assertBotItemSetInput(changes: BotItemSetInput): void {
   if (changes.comment !== undefined && changes.status === undefined) {
     throw new BotItemError(
       'invalid_argument',
-      '--comment goes with --status; otherwise use `orca bot item comment`.'
+      '--comment goes with --status; otherwise use `mio bot item comment`.'
     )
   }
   if (changes.title !== undefined && !changes.title.trim()) {

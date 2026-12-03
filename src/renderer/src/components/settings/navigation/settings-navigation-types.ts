@@ -54,7 +54,7 @@ const SETTINGS_NAV_TARGETS = [
   'shared-links',
   'automations',
   'bots',
-  'orca-account',
+  'mio-account',
   'linear',
   'setup-guide',
   'servers',
@@ -65,7 +65,7 @@ const SETTINGS_NAV_TARGETS = [
 
 const SETTINGS_NAV_INTENTS = [
   'add-quick-command',
-  'add-remote-orca-server',
+  'add-remote-mio-server',
   'add-ssh-host',
   'native-accounts',
   // Closes Settings when the target pane is already showing.

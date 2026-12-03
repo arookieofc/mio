@@ -14,11 +14,11 @@ import type { ConnectorWakeSocketFactory } from './connector-wake-socket'
 
 export type ConnectorRuntimeKind = 'desktop' | 'serve'
 
-/** What the connector needs from this Orca. */
+/** What the connector needs from this Mio. */
 export type ConnectorMachine = {
-  /** The desktop app, or a server: Electron `orca serve` or orcad. */
+  /** The desktop app, or a server: Electron `mio serve` or miod. */
   runtime: ConnectorRuntimeKind
-  orcaVersion: string
+  mioVersion: string
   /** Read per hello: the computer's display name (Settings, else macOS ComputerName), never the raw hostname. */
   hostName: () => string
   seam: () => ExternalConversationSeam | null

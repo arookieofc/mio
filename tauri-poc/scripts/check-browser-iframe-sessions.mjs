@@ -12,7 +12,7 @@ import { assertReadyHidden, connectDevelopmentRenderer } from './hidden-renderer
 // Refuses visible windows and other checkouts like the sibling checks.
 
 const root = resolve(fileURLToPath(new URL('../..', import.meta.url)))
-const endpoint = process.env.ORCA_TAURI_CDP_ENDPOINT ?? 'http://127.0.0.1:9224'
+const endpoint = process.env.MIO_TAURI_CDP_ENDPOINT ?? 'http://127.0.0.1:9224'
 const PARENT_HOST = '127.0.0.1'
 const PARENT_PORT = 19223
 const FRAME_HOST = '127.0.0.2'

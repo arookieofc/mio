@@ -1,12 +1,12 @@
-# Orca Roadmap（Tauri 2 + 分布式编排分支）
+# Mio Roadmap（Tauri 2 + 分布式编排分支）
 
-本文档记录 Orca（当前仓库分支：`fix/unit-gate-remote-ci`）在**彻底移除 Electron、全面切换至 Tauri 2 + `orcad` 运行时**后的当前架构状态、已完成里程碑以及后续演进计划。更多背景参见 [README.md](README.md)、[中文说明](docs/readme/README.zh-CN.md) 与 [Tauri 2 桌面端实现说明](tauri-poc/README.md)。
+本文档记录 Mio（当前仓库分支：`fix/unit-gate-remote-ci`）在**彻底移除 Electron、全面切换至 Tauri 2 + `miod` 运行时**后的当前架构状态、已完成里程碑以及后续演进计划。更多背景参见 [README.md](README.md)、[中文说明](docs/readme/README.zh-CN.md) 与 [Tauri 2 桌面端实现说明](tauri-poc/README.md)。
 
 ---
 
 ## 当前架构状态
 
-- **桌面端唯一运行时**：Orca 桌面端已完全运行在 **Tauri 2**（Rust 原生壳 + Windows WebView2 / macOS WKWebView / Linux WebKitGTK）与 **`orcad`**（Node 24 运行时）之上。
+- **桌面端唯一运行时**：Mio 桌面端已完全运行在 **Tauri 2**（Rust 原生壳 + Windows WebView2 / macOS WKWebView / Linux WebKitGTK）与 **`miod`**（Node 24 运行时）之上。
 - **零 Electron 依赖**：`src/main/index.ts`、`src/preload/`、`electron-vite`、`electron-builder` 及旧 Electron E2E/CI 工作流已全部移除；`check:runtime-electron-ratchet` 保持 **0 `electron` 引用**，`pnpm-lock.yaml` 与 `package.json` 不再包含任何 `electron` 运行依赖。
 - **跨平台构建链路**：`pnpm dev` / `pnpm run dev:tauri` 启动 Tauri 2 开发壳，`pnpm run build:tauri` 生成桌面安装包（Windows `x64` MSI 与 NSIS `.exe` 已完整构建验证）。
 
@@ -16,14 +16,14 @@
 
 ### 1. Tauri 2 桌面端完全替代 Electron
 
-- 移除全部 Electron 主进程入口、Preload 桥接层、构建插件与 E2E 测试夹具，迁移桌面契约至 `src/shared/desktop-api/`，渲染层统一通过 `window.api` 与 Tauri 原生桥及 `orcad` RPC 通信。
-- 完成 `orcad` 独立打包、桌面端单实例接管、进程守护、平滑重启以及 Windows MSI / NSIS 安装包构建（`pnpm run build:tauri`）。
+- 移除全部 Electron 主进程入口、Preload 桥接层、构建插件与 E2E 测试夹具，迁移桌面契约至 `src/shared/desktop-api/`，渲染层统一通过 `window.api` 与 Tauri 原生桥及 `miod` RPC 通信。
+- 完成 `miod` 独立打包、桌面端单实例接管、进程守护、平滑重启以及 Windows MSI / NSIS 安装包构建（`pnpm run build:tauri`）。
 - 通过全仓质量与安全门禁：34,263 个文件格式化检查（`oxfmt`）、33,074 个文件 `oxlint` 零错误、`check:code-quality:changed` 零新增问题、全仓 24 项 ratchet（含 `runtime-electron`、`main-sync-fs`、`main-blocking-helper`、`legacy-relay-fence`、`path-literal` 等）、5 项本地化门禁、`153` 条 `reliability-gates`、`tc:cli`/`tc:web`/`tc:node` 全量类型检查，以及 `194` 项 Rust 单元测试。
 
 ### 2. Rust 原生能力与性能下沉
 
 - **本地工作区能力下沉**：将本地文件 I/O、目录枚举与文件内容检索（`filesystem_io.rs`、`filesystem_search.rs`）以及本地 Git 状态/Diff 检视（`git_inspection.rs`）下沉至 Rust 原生层。
-- **原生桌面交互 Parity**：系统托盘（Tray）、File/Edit/View/Window/Help 本地化菜单与动态快捷键提示、窗口几何与最大化状态持久化、Keep-Awake 防休眠、Windows 提权重启（`orca-administrator-restart.exe`）、Crashpad Minidump + `ProcessFailed` 崩溃捕获报告。
+- **原生桌面交互 Parity**：系统托盘（Tray）、File/Edit/View/Window/Help 本地化菜单与动态快捷键提示、窗口几何与最大化状态持久化、Keep-Awake 防休眠、Windows 提权重启（`mio-administrator-restart.exe`）、Crashpad Minidump + `ProcessFailed` 崩溃捕获报告。
 - **嵌入式浏览器与安全文档预览**：基于 Tauri 子 WebView（Windows WebView2）实现导航/缩放/查找/下载兜底、本地证书异常放行、`grant-scoped` 本地文档预览（下载拦截 + 外链确认）以及快捷键跨 WebView 路由。
 
 ### 3. OpenIDEA 编辑器增强与本地终端扩展
@@ -38,7 +38,7 @@
 1. **macOS 与 Linux Tauri 2 实机验收与签名发布**
    - 补齐 macOS `NSPasteboard` 文件剪贴板读写、菜单修饰键（Shift/Option/Ctrl 点击检查更新）Cocoa 绑定、`caffeinate` 实机测试及缩放比例下交通灯位置自适应与视觉验收。
    - 补齐 Linux `systemd-inhibit`、系统托盘图标事件及包格式更新失败恢复流程的实机验证。
-   - 对接生产环境签名证书与 `.github/workflows/tauri-release.yml` 自动更新端点配置（`ORCA_TAURI_UPDATER_ENDPOINTS` / `ORCA_TAURI_UPDATER_PUBLIC_KEY`）。
+   - 对接生产环境签名证书与 `.github/workflows/tauri-release.yml` 自动更新端点配置（`MIO_TAURI_UPDATER_ENDPOINTS` / `MIO_TAURI_UPDATER_PUBLIC_KEY`）。
 2. **接入外部 `arookieofcMQ` 控制面**
    - 从内置 `LocalMockRelayBroker` 平滑切换至独立公网 `arookieofcMQ` 持久化队列服务，完成跨公网租约过期自愈与 Artifact 上传下载闭环验收。
 3. **浏览器子视图跨分区 Cookie 隔离增强**

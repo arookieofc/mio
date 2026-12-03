@@ -1,5 +1,5 @@
-import { runProcess } from '@orca/process-host'
-import { windowsPowerShellPath } from '@orca/process-host/windows-system-binary'
+import { runProcess } from '@mio/process-host'
+import { windowsPowerShellPath } from '@mio/process-host/windows-system-binary'
 
 const UNPROTECT_SCRIPT = [
   'try { Add-Type -AssemblyName System.Security.Cryptography.ProtectedData -ErrorAction Stop }',

@@ -78,10 +78,7 @@ async function buildWorktreeSnapshot(
     return {
       kind: 'unavailable',
       hostUpdate: true,
-      message: translate(
-        'session.diffReviewLoaders.needsNewerOrca',
-        'Review needs a newer version.'
-      )
+      message: translate('session.diffReviewLoaders.needsNewerMio', 'Review needs a newer version.')
     }
   }
   const worktreeReply = await worktreeShow

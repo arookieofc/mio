@@ -7,7 +7,7 @@ import {
   type RuntimeDesktopWindow
 } from '../../construction/runtime-desktop-surface'
 
-/** Asks the renderer, which owns Orca's tab model, to close one browser page. */
+/** Asks the renderer, which owns Mio's tab model, to close one browser page. */
 export async function closeBrowserTabInRenderer(
   win: RuntimeDesktopWindow,
   tabId: string | null,

@@ -6,8 +6,8 @@ import { AutomationsSettingsPane } from '../automations/AutomationsSettingsPane'
 import { GeneralPane } from '../general/GeneralPane'
 import { IntegrationsPane } from '../integrations/IntegrationsPane'
 import { MobileSettingsPane } from '../mobile/MobileSettingsPane'
-import { OrcaAccountSettingsPane } from '../accounts/orca/OrcaAccountSettingsPane'
-import { ServerOrcaAccountPane } from '../accounts/orca/ServerOrcaAccountPane'
+import { MioAccountSettingsPane } from '../accounts/mio/MioAccountSettingsPane'
+import { ServerMioAccountPane } from '../accounts/mio/ServerMioAccountPane'
 import { SettingsHostScopeUnavailableNotice } from '../host-scope/SettingsHostScopePicker'
 import { SettingsSetupGuidePane } from '../setup-guide/SettingsSetupGuidePane'
 import { ShareSkillsSettingsPane } from '../skills/sharing/ShareSkillsSettingsPane'
@@ -19,7 +19,7 @@ import { SettingsGroup } from '../section-layout/SettingsGroup'
 import { WorkspaceCleanupSettingsPane } from '../workspace-cleanup/WorkspaceCleanupSettingsPane'
 import { runtimeTargetEnvironmentId } from '@/runtime/rpc/targets/runtime-client-target'
 
-export function renderOrcaAccountSettingsSection(
+export function renderMioAccountSettingsSection(
   context: SettingsRenderContext,
   t: Translate = translate
 ): React.JSX.Element | null {
@@ -27,30 +27,30 @@ export function renderOrcaAccountSettingsSection(
   const serverName = getSettingsHostServerName(model, t)
   return model.showDesktopOnlySettings ? (
     <SettingsSection
-      id="orca-account"
-      title={t('auto.components.settings.orcaAccount.title', 'Orca Account')}
+      id="mio-account"
+      title={t('auto.components.settings.mioAccount.title', 'Mio Account')}
       description={
         serverName === null
           ? t(
-              'auto.components.settings.orcaAccount.description',
-              'Share work instantly and reach your desktop from Orca Mobile wherever you are.'
+              'auto.components.settings.mioAccount.description',
+              'Share work instantly and reach your desktop from Mio Mobile wherever you are.'
             )
           : t(
-              'components.settings.orcaAccount.server.sectionDescription',
-              'The Orca account {{host}} runs as, for its bots’ Slack, GitHub, Linear and webhooks.',
+              'components.settings.mioAccount.server.sectionDescription',
+              'The Mio account {{host}} runs as, for its bots’ Slack, GitHub, Linear and webhooks.',
               { host: serverName }
             )
       }
-      searchEntries={navigation.getSectionSearchEntries('orca-account')}
+      searchEntries={navigation.getSectionSearchEntries('mio-account')}
     >
-      {!view.isSectionMounted('orca-account') ? null : !model.settingsHostScope.available ? (
+      {!view.isSectionMounted('mio-account') ? null : !model.settingsHostScope.available ? (
         <SettingsHostScopeUnavailableNotice />
       ) : (
         <SettingsGroup bodyClassName="py-4">
           {model.settingsHostScope.target.kind === 'environment' ? (
-            <ServerOrcaAccountPane environmentId={model.settingsHostScope.target.environmentId} />
+            <ServerMioAccountPane environmentId={model.settingsHostScope.target.environmentId} />
           ) : (
-            <OrcaAccountSettingsPane />
+            <MioAccountSettingsPane />
           )}
         </SettingsGroup>
       )}
@@ -69,7 +69,7 @@ export function renderSetupGuideSettingsSection(
       title={t('auto.components.settings.Settings.6d119427ef', 'Onboarding checklist')}
       description={t(
         'auto.components.settings.Settings.6855b0f77d',
-        'Finish the core workflows that make Orca useful for parallel agent work.'
+        'Finish the core workflows that make Mio useful for parallel agent work.'
       )}
       searchEntries={navigation.getSectionSearchEntries('setup-guide')}
       bodyClassName="overflow-hidden"
@@ -264,7 +264,7 @@ export function renderSessionHistorySettingsSection(
       title={t('sessionHistory.settings.title', 'Agent Session Search')}
       description={t(
         'sessionHistory.settings.description',
-        'Search everything your agents have said and done, on this computer and on any paired Orca server.'
+        'Search everything your agents have said and done, on this computer and on any paired Mio server.'
       )}
       searchEntries={navigation.getSectionSearchEntries('session-history')}
     >
@@ -290,7 +290,7 @@ export function renderWorkspaceCleanupSettingsSection(
       title={t('components.settings.workspaceCleanup.title', 'Workspace Cleanup')}
       description={t(
         'components.settings.workspaceCleanup.description',
-        "Remove workspaces you're done with. Before removing anything, Orca checks again for unsaved work."
+        "Remove workspaces you're done with. Before removing anything, Mio checks again for unsaved work."
       )}
       searchEntries={navigation.getSectionSearchEntries('workspace-cleanup')}
     >

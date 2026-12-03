@@ -1,5 +1,5 @@
 import { resolve } from 'node:path'
-import { ORCAD_LOCAL_SERVE_SELECTION_ENTRY } from '../../src/shared/remote-runtime/serve-supervisor/orcad-local-serve-selection'
+import { MIOD_LOCAL_SERVE_SELECTION_ENTRY } from '../../src/shared/remote-runtime/serve-supervisor/miod-local-serve-selection'
 import { CLI_MAIN_ENTRY_NAMES } from './cli-main-entry-names'
 
 /** Main-build Rollup inputs: output file name (without .js) to its source entry. */
@@ -83,10 +83,8 @@ export const MAIN_BUILD_ENTRY_POINTS: Record<string, string> = {
   'parcel-watcher-process-entry': resolve(
     'src/main/ipc/filesystem/watcher-process/parcel-watcher-process-entry.ts'
   ),
-  // Why: `orca serve` runs it under ELECTRON_RUN_AS_NODE so the CLI never bundles orcad prep.
-  [ORCAD_LOCAL_SERVE_SELECTION_ENTRY]: resolve(
-    'src/main/orcad/orcad-local-serve-selection-entry.ts'
-  ),
+  // Why: `mio serve` runs it under ELECTRON_RUN_AS_NODE so the CLI never bundles miod prep.
+  [MIOD_LOCAL_SERVE_SELECTION_ENTRY]: resolve('src/main/miod/miod-local-serve-selection-entry.ts'),
   ...Object.fromEntries(
     CLI_MAIN_ENTRY_NAMES.map((module) => [module, resolve(`src/main/${module}.ts`)])
   )

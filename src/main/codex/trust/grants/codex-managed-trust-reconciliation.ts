@@ -58,8 +58,8 @@ function addLedgerRecognizedHashes(
   }
 }
 
-/** Read Codex's recorded hashes only for matching Orca hook signatures. */
-export function readLedgerOrcaHashes(
+/** Read Codex's recorded hashes only for matching Mio hook signatures. */
+export function readLedgerMioHashes(
   runtimeHomePath: string,
   command: string,
   timeoutSec: number

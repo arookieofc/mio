@@ -499,7 +499,7 @@ mod tests {
 
     #[test]
     fn detects_project_root_with_markers() {
-        let dir = std::env::temp_dir().join(format!("orca-lsp-root-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mio-lsp-root-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         let nested = dir.join("packages").join("app").join("src");
         std::fs::create_dir_all(&nested).unwrap();

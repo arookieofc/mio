@@ -35,7 +35,7 @@ beforeEach(() => {
 afterEach(() => cleanup())
 
 describe('useAppMenuEditActions', () => {
-  it('falls back to native edit when no Orca surface claims the action', () => {
+  it('falls back to native edit when no Mio surface claims the action', () => {
     render(<Harness />)
 
     act(() => listener?.('undo'))
