@@ -41,13 +41,16 @@ import { isWebClientLocation } from '@/app-shell/platform/web-client-location'
 /** Icon-only app navigation below the left titlebar; one tab stop, arrow keys move within it. */
 export function AppRail({
   listVisible,
+  compact = false,
   style
 }: {
+  compact?: boolean
   listVisible: boolean
   style?: React.CSSProperties
 }): React.JSX.Element {
   const t = useTranslate()
-  const workspacesActive = useAppStore(isWorkspacesRailItemActive)
+  const workspacePageActive = useAppStore(isWorkspacesRailItemActive)
+  const workspacesActive = workspacePageActive && (!compact || listVisible)
   const settingsActive = useAppStore((s) => s.activeView === 'settings')
   const shownDestinationsKey = useAppStore(selectShownRailDestinationsKey)
   const currentDestination = useAppStore(selectCurrentRailDestination)
@@ -97,7 +100,7 @@ export function AppRail({
   )
   // Hidden destinations are left out before partitioning; hidden is never folded.
   const shownDestinations = shownRailDestinationsFromKey(shownDestinationsKey)
-  const partition = partitionAppRail(shownDestinations.length, capacity)
+  const partition = partitionAppRail(shownDestinations.length, compact ? 3 : capacity)
   const railDestinations = shownDestinations.slice(0, partition.shownDestinations)
   const foldedDestinations = shownDestinations.slice(partition.shownDestinations)
   const destinationActive = (id: AppRailDestinationId): boolean => id === currentDestination

@@ -18,7 +18,7 @@ import {
 } from '@/store/slices/ui/workspace-navigation-history'
 import { useShortcutLabel } from '../../lib/keyboard/useShortcutLabel'
 import { useAppStore } from '../../store/index'
-import { showWorkspaceListThen } from '../../components/app-rail/app-rail-navigation'
+import { togglePrimarySidebar } from '../../components/app-rail/app-rail-navigation'
 import { selectAppRailVisible } from '../../components/app-rail/app-rail-layout'
 import { hasCustomTitleBar, hasMacTrafficLights } from './app-window-chrome'
 import type { AppChromeLayout } from './use-app-chrome-layout'
@@ -101,7 +101,6 @@ export function TitlebarLeftControls({ layout }: { layout: AppChromeLayout }): R
     activeView,
     rightSidebarOpen
   } = layout
-  const toggleSidebar = useAppStore((s) => s.toggleSidebar)
   const updateSettings = useAppStore((s) => s.updateSettings)
   const canGoBackWorktree = useAppStore(canGoBackWorktreeHistory)
   const canGoForwardWorktree = useAppStore(canGoForwardWorktreeHistory)
@@ -200,11 +199,7 @@ export function TitlebarLeftControls({ layout }: { layout: AppChromeLayout }): R
               <button
                 ref={sidebarToggleRef}
                 className="sidebar-toggle"
-                onClick={() => {
-                  if (!showWorkspaceListThen(useAppStore)) {
-                    toggleSidebar()
-                  }
-                }}
+                onClick={togglePrimarySidebar}
                 {...keepPaneFocusPressProps}
                 aria-label={t('auto.App.e4b9e7dff7', 'Toggle sidebar')}
               >
@@ -220,7 +215,9 @@ export function TitlebarLeftControls({ layout }: { layout: AppChromeLayout }): R
         )}
       </div>
       {layout.showRightSidebarControls ? <SidebarLayoutToggle /> : null}
-      {layout.showRightSidebarControls && !rightSidebarOpen ? <RightSidebarToggle /> : null}
+      {layout.showRightSidebarControls && !layout.toolsOnLeft && !rightSidebarOpen ? (
+        <RightSidebarToggle />
+      ) : null}
       {/* Why: Back/Forward span worktree + page history, so show the cluster wherever the shortcut is live (hidden in Settings/non-stack views). */}
       {shouldShowWorktreeHistoryControls(activeView) && (
         // Collapsed headers shrink-wrap, so ml-auto alone cannot leave a history-button gutter.

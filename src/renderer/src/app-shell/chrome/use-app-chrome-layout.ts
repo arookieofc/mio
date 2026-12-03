@@ -5,11 +5,13 @@ import { canShowRightSidebarForView } from '@/components/right-sidebar/visibilit
 import { resolveLeftSidebarStyleVariables } from '@/app-shell/appearance/left-sidebar-appearance'
 import { resolveLeftTitlebarChromeLayout } from '@/app-shell/chrome/titlebar-left-chrome'
 import { selectWorktreeCreationSurfaceShown } from '@/lib/workspace/creation/worktree-creation-surface'
+import { resolveWorkspaceMode } from '../workspace-mode'
 import { useAppStore } from '../../store/index'
 import { FLOATING_TERMINAL_WORKTREE_ID } from '../../../../shared/workspace/identity/floating-workspace-id'
 import { selectActiveTerminalChromeState } from './active-terminal-chrome-selector'
 import {
   APP_RAIL_WIDTH,
+  selectWorkspaceListOpen,
   selectAppRailVisible,
   selectRailPageHidesWorkspaceList
 } from '../../components/app-rail/app-rail-layout'
@@ -27,12 +29,14 @@ export function useAppChromeLayout() {
   const sidebarWidth = useAppStore((s) => s.sidebarWidth)
   // With the rail on, a rail page fills the width: the list collapses for layout only and the saved state is kept.
   const listHiddenByRailPage = useAppStore(selectRailPageHidesWorkspaceList)
-  const sidebarOpen = savedSidebarOpen && !listHiddenByRailPage
+  const sidebarOpen = useAppStore(selectWorkspaceListOpen)
   const rightSidebarOpen = useAppStore((s) => s.rightSidebarOpen)
   const rightSidebarTab = useAppStore((s) => s.rightSidebarTab)
   const rightSidebarExplorerView = useAppStore((s) => s.rightSidebarExplorerView)
   const isFullScreen = useAppStore((s) => s.isFullScreen)
   const settings = useAppStore((s) => s.settings)
+  const toolsOnLeft =
+    resolveWorkspaceMode(settings) === 'code' && canShowRightSidebarForView(activeView)
   const appRailVisible = useAppStore(selectAppRailVisible)
   const activePendingCreationId = useAppStore((s) => s.activePendingCreationId)
   // Booleans only: App owns this hook, and raw active ids would re-render the whole app on every workspace switch.
@@ -124,9 +128,11 @@ export function useAppChromeLayout() {
     activeTabCanExpand,
     appRailVisible,
     // Tab strips start right of the rail, so they only reserve the header's overhang past it.
-    collapsedSidebarHeaderWidth: appRailVisible
-      ? Math.max(0, collapsedSidebarHeaderWidth - APP_RAIL_WIDTH)
-      : collapsedSidebarHeaderWidth,
+    toolsOnLeft,
+    collapsedSidebarHeaderWidth:
+      appRailVisible || toolsOnLeft
+        ? Math.max(0, collapsedSidebarHeaderWidth - APP_RAIL_WIDTH)
+        : collapsedSidebarHeaderWidth,
     creationLayoutActive,
     hasActiveWorktree,
     isFullScreen,

@@ -15,6 +15,11 @@
     "terminalPromptFailed": "Mio 已为 {{value0}} 打开终端，但无法传递你的提示。请在该终端中发送提示"
   },
   "app": {
+    "sidebarLayout": {
+      "toggleTools": "切换工作区工具栏",
+      "switchToWork": "切换到工作模式（左侧会话，中间聊天）",
+      "switchToCode": "切换到编码模式（左侧文件，右侧聊天）"
+    },
     "saving": {
       "delayedTitle": "配置存储操作耗时比平时更长",
       "delayedDescription": "在此操作完成前，后续保存可能会延迟"
@@ -15356,6 +15361,7 @@
             "0314901467": "源代码控制",
             "8bc2bbc3a0": "资源管理器",
             "9fffaf17c1": "切换右侧边栏 ({{value0}})",
+            "debugPanelTitle": "运行与调试",
             "aiVaultSessionHistory": "代理",
             "folderWorkspaces": "已附加的工作树",
             "parentPrChecks": "PR 检查",

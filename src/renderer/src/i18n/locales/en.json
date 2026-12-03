@@ -335,6 +335,7 @@
       "webDescription": "Retry the web client or reconnect to the paired runtime."
     },
     "sidebarLayout": {
+      "toggleTools": "Toggle workspace tools",
       "switchToWork": "Switch to Work mode (sessions left, chat center)",
       "switchToCode": "Switch to Code mode (Explorer left, chat right)"
     }

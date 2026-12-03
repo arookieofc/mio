@@ -1,3 +1,4 @@
+import { listOwnsDock } from '@/store/slices/right-sidebar/tool-dock-state'
 import type { GlobalSettings } from '../../../../shared/settings/global-settings-types'
 import type { UISlice } from '@/store/slices/ui/ui-slice-contract'
 
@@ -7,7 +8,9 @@ export const APP_RAIL_WIDTH = 40
 /** The workspace list column; rail items that fill it point here with aria-controls. */
 export const WORKSPACE_LIST_REGION_ID = 'workspace-list-region'
 
-type AppRailSettingsState = { settings: Pick<GlobalSettings, 'experimentalAppRail'> | null }
+type AppRailSettingsState = {
+  settings: Pick<GlobalSettings, 'experimentalAppRail'> | null
+}
 
 export function selectAppRailVisible(state: AppRailSettingsState): boolean {
   return state.settings?.experimentalAppRail === true
@@ -42,7 +45,7 @@ export function selectRailPageHidesWorkspaceList(state: AppRailPageState): boole
  * page, so leaving the page restores exactly what the user chose.
  */
 export function selectWorkspaceListOpen(
-  state: AppRailPageState & Pick<UISlice, 'sidebarOpen'>
+  state: AppRailPageState & Parameters<typeof listOwnsDock>[0]
 ): boolean {
-  return state.sidebarOpen && !selectRailPageHidesWorkspaceList(state)
+  return listOwnsDock(state) && !selectRailPageHidesWorkspaceList(state)
 }

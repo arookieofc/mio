@@ -1,3 +1,6 @@
+import { resolveWorkspaceMode } from '@/app-shell/workspace-mode'
+import { canShowRightSidebarForView } from '../right-sidebar/visibility/right-sidebar-visibility'
+import { listOwnsDock } from '@/store/slices/right-sidebar/tool-dock-state'
 import type { UISlice } from '@/store/slices/ui/ui-slice-contract'
 import type { AppState } from '@/store/types'
 import { useAppStore } from '@/store/index'
@@ -118,6 +121,23 @@ export function showWorkspaceListThen(store: RailNavigationStore, action?: () =>
 /** A rail page is hiding the (still mounted) workspace list: the list's own shortcuts must not act on hidden rows. */
 export function listHiddenByRailPage(): boolean {
   return selectRailPageHidesWorkspaceList(useAppStore.getState())
+}
+
+/** The primary sidebar shortcut follows the panel currently docked on the left. */
+export function togglePrimarySidebar(): void {
+  if (showWorkspaceListThen(useAppStore)) {
+    return
+  }
+  const state = useAppStore.getState()
+  if (
+    canShowRightSidebarForView(state.activeView) &&
+    resolveWorkspaceMode(state.settings) === 'code' &&
+    !listOwnsDock(state)
+  ) {
+    state.toggleRightSidebar()
+  } else {
+    state.toggleSidebar()
+  }
 }
 
 /** Every rail exit from Settings goes through Settings' discard check; Cancel leaves everything as it was. */

@@ -6,7 +6,7 @@ import { subscribeToUnpairedDeviceAuthNotification } from '../../components/mobi
 import { translate } from '@/i18n/i18n'
 import { toast } from 'sonner'
 import { useAppStore } from '../../store/index'
-import { showWorkspaceListThen } from '../../components/app-rail/app-rail-navigation'
+import { togglePrimarySidebar } from '../../components/app-rail/app-rail-navigation'
 import { openPluginInstallLink } from '../../store/plugins/navigation/plugin-preview-request'
 
 function getShortcutPlatform(): NodeJS.Platform {
@@ -159,11 +159,7 @@ export function registerSettingsAndSidebarIpcBridge(unsubs: (() => void)[]): voi
 
   unsubs.push(
     window.api.ui.onToggleLeftSidebar(() => {
-      runBuiltInOrReplacement('sidebar.left.toggle', () => {
-        if (!showWorkspaceListThen(useAppStore)) {
-          useAppStore.getState().toggleSidebar()
-        }
-      })
+      runBuiltInOrReplacement('sidebar.left.toggle', togglePrimarySidebar)
     })
   )
 

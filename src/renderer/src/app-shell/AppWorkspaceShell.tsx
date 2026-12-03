@@ -1,4 +1,4 @@
-import { memo, Suspense, useCallback, useRef } from 'react'
+import { memo, Suspense, useCallback, useRef, useState } from 'react'
 import { lazyWithRetry as lazy } from '@/app-shell/startup/lazy-with-retry'
 import { useTranslate } from '@/i18n/use-translate'
 import { useAppStore } from '@/store/index'
@@ -194,6 +194,25 @@ export function AppWorkspaceShell(props: {
     [setOpenWithFocus]
   )
 
+  const [activityRail, setActivityRail] = useState<HTMLDivElement | null>(null)
+  const tools = layout.showRightSidebarControls ? (
+    <RecoverableRenderErrorBoundary
+      boundaryId="right-sidebar"
+      surface="right-sidebar"
+      resetKey={
+        layout.rightSidebarTab === 'explorer'
+          ? `${layout.rightSidebarTab}:${layout.rightSidebarExplorerView}`
+          : layout.rightSidebarTab
+      }
+      title={t('auto.App.ed6b168d00', 'The right sidebar hit an error.')}
+      description={t(
+        'auto.App.8d1e160ed1',
+        'Retry the sidebar or switch tabs to reload this surface.'
+      )}
+    >
+      <RightSidebar onLeft={layout.toolsOnLeft} activityRail={activityRail} />
+    </RecoverableRenderErrorBoundary>
+  ) : null
   return (
     // Avoid active-worktree reset keys that remount whole surfaces during wake.
     <RecoverableRenderErrorBoundary
@@ -238,8 +257,11 @@ export function AppWorkspaceShell(props: {
             <AppShellLeftColumn
               layout={layout}
               titlebarLeftControls={titlebarLeftControls}
+              tools={layout.toolsOnLeft ? tools : null}
+              activityRailRef={layout.toolsOnLeft ? setActivityRail : undefined}
               rail={
                 <AppRail
+                  compact={layout.toolsOnLeft}
                   listVisible={layout.showSidebar && layout.sidebarOpen}
                   style={layout.leftSidebarStyle}
                 />
@@ -247,7 +269,7 @@ export function AppWorkspaceShell(props: {
               list={<WorktreeSidebar layout={layout} scrollRefs={sidebarScrollRefs} />}
             />
             <div
-              className="flex flex-col flex-1 min-w-0 min-h-0 overflow-hidden"
+              className={`flex flex-col flex-1 min-w-0 min-h-0 overflow-hidden ${layout.toolsOnLeft && layout.rightSidebarOpen ? 'min-[580px]:[--collapsed-sidebar-header-width:0px]' : ''}`}
               data-workspace-shell-content=""
             >
               {/* Every page sits under the top bar; window controls and board sheets rely on it. */}
@@ -256,7 +278,7 @@ export function AppWorkspaceShell(props: {
               ) : null}
               <div className="relative flex flex-1 min-w-0 min-h-0 overflow-hidden">
                 {/* Match the open sidebar header’s alignment to prevent toggle jitter. */}
-                {showsFloatingRightSidebarToggle(layout) && (
+                {!layout.toolsOnLeft && showsFloatingRightSidebarToggle(layout) && (
                   <div
                     className="absolute top-0 z-10 flex h-(--app-header-height) items-center"
                     style={
@@ -319,24 +341,7 @@ export function AppWorkspaceShell(props: {
           </div>
         </div>
         {/* Retain the shell for stable layout while heavy panels disconnect; tasks can unmount it. */}
-        {layout.showRightSidebarControls ? (
-          <RecoverableRenderErrorBoundary
-            boundaryId="right-sidebar"
-            surface="right-sidebar"
-            resetKey={
-              layout.rightSidebarTab === 'explorer'
-                ? `${layout.rightSidebarTab}:${layout.rightSidebarExplorerView}`
-                : layout.rightSidebarTab
-            }
-            title={t('auto.App.ed6b168d00', 'The right sidebar hit an error.')}
-            description={t(
-              'auto.App.8d1e160ed1',
-              'Retry the sidebar or switch tabs to reload this surface.'
-            )}
-          >
-            <RightSidebar />
-          </RecoverableRenderErrorBoundary>
-        ) : null}
+        {!layout.toolsOnLeft && tools}
       </div>
     </RecoverableRenderErrorBoundary>
   )

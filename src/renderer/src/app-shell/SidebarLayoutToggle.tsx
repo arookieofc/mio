@@ -1,3 +1,4 @@
+import { keepPaneFocusPressProps } from '@/lib/overlay-interaction/focus-keeping-press'
 import { ArrowLeftRight } from 'lucide-react'
 import { useTranslate } from '@/i18n/use-translate'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
@@ -34,6 +35,7 @@ export function SidebarLayoutToggle(): React.JSX.Element {
           className="sidebar-toggle"
           aria-label={label}
           aria-pressed={isCode}
+          {...keepPaneFocusPressProps}
           onClick={() => {
             const nextMode = isCode ? 'work' : 'code'
             const next = workspaceModeLayoutBundle(nextMode)

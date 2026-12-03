@@ -1,3 +1,4 @@
+import { toolPanelVisibility } from './tool-dock-state'
 import type { EditorGet, EditorSet } from '../editor/types/editor-set-get'
 import type {
   ActiveRightSidebarTab,
@@ -44,7 +45,7 @@ export type RightSidebarState = {
   setActivityBarPosition: (position: ActivityBarPosition) => void
 }
 
-export function createRightSidebarState(set: EditorSet, _get: EditorGet): RightSidebarState {
+export function createRightSidebarState(set: EditorSet, get: EditorGet): RightSidebarState {
   return {
     rightSidebarOpen: false,
     rightSidebarWidth: 280,
@@ -63,8 +64,8 @@ export function createRightSidebarState(set: EditorSet, _get: EditorGet): RightS
     setActivityBarOrder: (activityBarOrder) => set({ activityBarOrder }),
     setActivityBarBotOrder: (activityBarBotOrder) => set({ activityBarBotOrder }),
     setActivityBarHidden: (activityBarHidden) => set({ activityBarHidden }),
-    toggleRightSidebar: () => set((s) => ({ rightSidebarOpen: !s.rightSidebarOpen })),
-    setRightSidebarOpen: (open) => set({ rightSidebarOpen: open }),
+    toggleRightSidebar: () => get().setRightSidebarOpen(!get().rightSidebarOpen),
+    setRightSidebarOpen: (open) => set((s) => toolPanelVisibility(s, open)),
     setRightSidebarWidth: (width) => set({ rightSidebarWidth: width }),
     setRightSidebarTab: (tab, options) =>
       set((s) => ({
@@ -88,7 +89,7 @@ export function createRightSidebarState(set: EditorSet, _get: EditorGet): RightS
       })),
     showRightSidebarFiles: () =>
       set((s) => ({
-        rightSidebarOpen: true,
+        ...toolPanelVisibility(s, true),
         rightSidebarTab: 'explorer',
         rightSidebarExplorerView: 'files',
         rightSidebarRouteRequestId: s.rightSidebarRouteRequestId + 1,
@@ -104,7 +105,7 @@ export function createRightSidebarState(set: EditorSet, _get: EditorGet): RightS
     showRightSidebarSearch: (payload) =>
       set((s) => {
         const next = {
-          rightSidebarOpen: true,
+          ...toolPanelVisibility(s, true),
           rightSidebarTab: 'explorer' as const,
           rightSidebarExplorerView: 'search' as const,
           rightSidebarRouteRequestId: s.rightSidebarRouteRequestId + 1,
@@ -153,7 +154,7 @@ export function createRightSidebarState(set: EditorSet, _get: EditorGet): RightS
     // Settings sends the user here; the panel owns scope, so this asks rather than writes.
     showAiVaultSearch: () =>
       set((s) => ({
-        rightSidebarOpen: true,
+        ...toolPanelVisibility(s, true),
         rightSidebarTab: 'vault' as const,
         rightSidebarRouteRequestId: s.rightSidebarRouteRequestId + 1,
         aiVaultSearchFocusRequested: true

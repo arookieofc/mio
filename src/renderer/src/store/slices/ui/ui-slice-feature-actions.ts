@@ -1,3 +1,4 @@
+import { workspaceListVisibility } from '../right-sidebar/tool-dock-state'
 import type { UISlice, UISliceGet, UISliceSet } from './ui-slice-contract'
 import {
   mergeFeatureInteractionState,
@@ -76,7 +77,7 @@ export function createUiFeatureActions(set: UISliceSet, get: UISliceGet): Partia
           // Why: split can fire from keyboard/menu with the sidebar closed, but the next tour target lives in the sidebar.
           return {
             featureInteractions: next,
-            sidebarOpen: true,
+            ...workspaceListVisibility(s, true),
             activeContextualTourStepIndex: getContextualTourStepIndex(
               'workspace-agent-sessions',
               'agent-sessions-parallel'
@@ -84,7 +85,7 @@ export function createUiFeatureActions(set: UISliceSet, get: UISliceGet): Partia
           }
         }
         if (tourProgression === 'reveal-sidebar') {
-          return { featureInteractions: next, sidebarOpen: true }
+          return { featureInteractions: next, ...workspaceListVisibility(s, true) }
         }
         if (tourProgression === 'advance-to-next-step') {
           return {

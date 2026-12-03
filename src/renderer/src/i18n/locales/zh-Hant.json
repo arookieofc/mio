@@ -296,6 +296,11 @@
     }
   },
   "app": {
+    "sidebarLayout": {
+      "toggleTools": "切換工作區工具列",
+      "switchToWork": "切換到工作模式（左側工作階段，中央聊天）",
+      "switchToCode": "切換到編碼模式（左側檔案，右側聊天）"
+    },
     "saving": {
       "delayedTitle": "設定檔儲存操作耗時比平時更長",
       "delayedDescription": "在此操作完成前，後續儲存可能會延遲。"
@@ -15842,6 +15847,7 @@
             "0314901467": "原始碼控制",
             "8bc2bbc3a0": "檔案總管",
             "9fffaf17c1": "切換右側邊欄 ({{value0}})",
+            "debugPanelTitle": "執行與偵錯",
             "aiVaultSessionHistory": "代理程式",
             "folderWorkspaces": "已附加的工作樹",
             "parentPrChecks": "PR 檢查",
