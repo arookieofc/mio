@@ -288,3 +288,23 @@ describe('ssh config IdentityFile', () => {
     ])
   })
 })
+
+describe('ssh config boolean flag spellings', () => {
+  it('reads true as yes for IdentitiesOnly, GSSAPIAuthentication and ProxyUseFdpass', () => {
+    const [host] = parseSshConfig(
+      [
+        'Host box',
+        '  HostName 1.2.3.4',
+        '  IdentitiesOnly true',
+        '  GSSAPIAuthentication TRUE',
+        '  ProxyUseFdpass True'
+      ].join('\n')
+    )
+
+    expect(host).toMatchObject({
+      identitiesOnly: true,
+      gssapiAuthentication: true,
+      proxyUseFdpass: true
+    })
+  })
+})
