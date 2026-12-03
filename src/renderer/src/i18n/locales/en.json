@@ -25449,6 +25449,15 @@
     "install": "Install",
     "none": "No matching tools."
   },
+  "workspacePanel": {
+    "terminal": "Terminal",
+    "problems": "Problems",
+    "output": "Task output",
+    "collapse": "Collapse panel",
+    "terminalFailed": "Could not open the workspace terminal.",
+    "terminalStarting": "Opening terminal…",
+    "newTerminal": "New terminal"
+  },
   "projectProblems": {
     "buildCount": "Build problems: {{count}}",
     "error": "Error",

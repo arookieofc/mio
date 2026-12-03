@@ -2,6 +2,8 @@ import type { OpenIdeaEditorContext } from '@/lib/editor/file-operations/editor-
 import { resolveEditorHost } from '@/lib/editor/file-operations/editor-language-host'
 import { toRuntimeExecutionHostId } from '../../../../../shared/execution-host/execution-host'
 import { openWorkspaceEditorDialog, workspaceEditorActions } from '../workspace-editor-actions'
+import { canShowWorkspacePanel } from '../workspace-panel/workspace-panel-state'
+import { useAppStore } from '@/store'
 import { debugFileKey } from '@/store/debug/debug-file-owner'
 import { MANUAL_LAUNCH_PRESET, useDebugLaunchPresets } from './use-debug-launch-presets'
 import { useImperativeHandle, useState, type Ref } from 'react'
@@ -91,6 +93,9 @@ export function EditorDebugBar({
       : target?.kind === 'local'
         ? 'local'
         : null
+  const hasBottomPanel = useAppStore((s) =>
+    Boolean(worktreeId && editorHost && canShowWorkspacePanel(worktreeId, editorHost, s))
+  )
   const presets = useDebugLaunchPresets(context)
   const discoveredConfigs = presets.configs
   const isActive = status === 'starting' || status === 'running' || status === 'stopped'
@@ -148,9 +153,9 @@ export function EditorDebugBar({
   return (
     <div className="flex shrink-0 flex-col border-b border-border bg-card/80">
       <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-1.5 text-xs">
-        <div className="flex flex-wrap items-center gap-2">
-          {worktreeId &&
-            workspaceEditorActions(t).map(({ modal, icon: Icon, label }) => (
+        {worktreeId && !hasBottomPanel && (
+          <div className="flex flex-wrap items-center gap-2">
+            {workspaceEditorActions(t).map(({ modal, icon: Icon, label }) => (
               <Button
                 key={modal}
                 type="button"
@@ -165,7 +170,8 @@ export function EditorDebugBar({
                 {label}
               </Button>
             ))}
-        </div>
+          </div>
+        )}
         <div className="flex min-w-0 flex-wrap items-center gap-2">
           <Bug className="size-3.5 text-primary" />
 

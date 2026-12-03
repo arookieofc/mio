@@ -1,3 +1,7 @@
+import {
+  isWorkspacePanelCurrent,
+  type WorkspacePanelRequest
+} from '@/components/editor/workspace-panel/workspace-panel-state'
 import { toRuntimeWorktreeSelector } from '@/runtime/rpc/targets/runtime-worktree-selector'
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
 import { getRuntimeEnvironmentRevision } from '@/runtime/rpc/environment-revisions/runtime-environment-revision'
@@ -12,7 +16,8 @@ import type { EditorSourceWorkspace } from '@/lib/editor/file-operations/editor-
 export function editorWorkspaceClient(
   worktreeId: string,
   hostId: ExecutionHostId,
-  modal: 'project-run' | 'project-tools' | 'project-problems'
+  modal: 'project-run' | 'project-tools' | 'project-problems',
+  panel?: WorkspacePanelRequest
 ) {
   const state = useAppStore.getState()
   const owner = getFileExplorerOperationOwnerFromState(state, worktreeId, hostId)
@@ -26,18 +31,24 @@ export function editorWorkspaceClient(
   const revision =
     target.kind === 'environment' ? getRuntimeEnvironmentRevision(target.environmentId) : undefined
   if (
-    modal !== 'project-run' &&
+    (panel || modal !== 'project-run') &&
     target.kind === 'environment' &&
-    state.modalData.pairingRevision !== revision
+    (panel ? panel.pairingRevision : state.modalData.pairingRevision) !== revision
   ) {
     return null
   }
   const assertCurrent = () => {
     const current = useAppStore.getState()
+    const surfaceCurrent = panel
+      ? panel.view === modal &&
+        panel.worktreeId === worktreeId &&
+        panel.hostId === hostId &&
+        isWorkspacePanelCurrent(panel)
+      : current.activeModal === modal &&
+        current.modalData.worktreeId === worktreeId &&
+        current.modalData.hostId === hostId
     if (
-      current.activeModal !== modal ||
-      current.modalData.worktreeId !== worktreeId ||
-      current.modalData.hostId !== hostId ||
+      !surfaceCurrent ||
       current.getKnownWorktreeById(worktreeId, hostId)?.path !== root ||
       JSON.stringify(getFileExplorerOperationOwnerFromState(current, worktreeId, hostId)) !==
         JSON.stringify(owner) ||
@@ -60,6 +71,12 @@ export function editorWorkspaceClient(
   }
   return {
     workspace,
+    hostId,
+    finishNavigation: () => {
+      if (!panel && useAppStore.getState().activeModal === modal) {
+        useAppStore.getState().closeModal()
+      }
+    },
     pairingRevision: revision,
     assertCurrent,
     request,

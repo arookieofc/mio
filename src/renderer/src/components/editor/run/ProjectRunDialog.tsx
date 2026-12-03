@@ -1,6 +1,8 @@
+import type { WorkspacePanelRequest } from '../workspace-panel/workspace-panel-state'
 import { useEffect, useRef, useState } from 'react'
 import { Play, RefreshCw } from 'lucide-react'
 import { useAppStore } from '@/store'
+import { SecuritySurface } from '@/components/ui/security-surface'
 import { Button } from '@/components/ui/button'
 import {
   Select,
@@ -40,7 +42,7 @@ export default function ProjectRunDialog() {
         }
       }}
     >
-      <DialogContent size="list" showCloseButton phoneSheet scrollable>
+      <DialogContent surface="security" size="list" showCloseButton phoneSheet scrollable>
         <DialogHeader>
           <DialogTitle>{t('projectRun.title', 'Run and Test')}</DialogTitle>
           <DialogDescription>
@@ -59,9 +61,17 @@ export default function ProjectRunDialog() {
   )
 }
 
-function RunWorkspace({ host, worktreeId }: { host: ExecutionHostId; worktreeId: string }) {
+export function RunWorkspace({
+  host,
+  worktreeId,
+  panel
+}: {
+  host: ExecutionHostId
+  worktreeId: string
+  panel?: WorkspacePanelRequest
+}) {
   const t = useTranslate()
-  const [client] = useState(() => projectRunClient(worktreeId, host))
+  const [client] = useState(() => projectRunClient(worktreeId, host, panel))
   return client ? (
     <RunControls client={client} />
   ) : (
@@ -156,35 +166,37 @@ function RunControls({ client }: { client: ProjectRunClient }) {
   }
   if (restricted) {
     return (
-      <div className="flex min-w-0 flex-col gap-2">
-        <p className="text-sm">
-          {t(
-            'projectRun.trustDescription',
-            'Trust this project to allow its run configurations to execute on the workspace host.'
-          )}
-        </p>
-        <code className="break-all text-xs">{restricted}</code>
-        {error && (
-          <p role="alert" className="text-sm text-destructive">
-            {error}
+      <SecuritySurface>
+        <div className="flex min-w-0 flex-col gap-2">
+          <p className="text-sm">
+            {t(
+              'projectRun.trustDescription',
+              'Trust this project to allow its run configurations to execute on the workspace host.'
+            )}
           </p>
-        )}
-        <div className="flex gap-2">
-          <Button size="sm" disabled={busy} onClick={() => void trust()}>
-            {t('projectRun.trust', 'Trust this project')}
-          </Button>
-          <Button
-            size="sm"
-            variant="outline"
-            onClick={() => {
-              setError('')
-              refresh((v) => v + 1)
-            }}
-          >
-            {t('projectRun.refresh', 'Refresh configurations')}
-          </Button>
+          <code className="break-all text-xs">{restricted}</code>
+          {error && (
+            <p role="alert" className="text-sm text-destructive">
+              {error}
+            </p>
+          )}
+          <div className="flex gap-2">
+            <Button size="sm" disabled={busy} onClick={() => void trust()}>
+              {t('projectRun.trust', 'Trust this project')}
+            </Button>
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => {
+                setError('')
+                refresh((v) => v + 1)
+              }}
+            >
+              {t('projectRun.refresh', 'Refresh configurations')}
+            </Button>
+          </div>
         </div>
-      </div>
+      </SecuritySurface>
     )
   }
   return (

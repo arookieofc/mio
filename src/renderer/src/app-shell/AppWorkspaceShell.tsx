@@ -26,6 +26,9 @@ import type { FloatingWorkspacePanelState } from '../components/floating-termina
 // Skips the shell render each workspace switch causes; its props only change on toggle.
 const MemoFloatingTerminalToggleButton = memo(FloatingTerminalToggleButton)
 
+const WorkspaceBottomPanel = lazy(
+  () => import('../components/editor/workspace-panel/WorkspaceBottomPanel')
+)
 const Landing = lazy(() => import('../components/onboarding/landing/Landing'))
 const WorktreeCreationPanel = lazy(
   () => import('../components/worktree-creation/WorktreeCreationPanel')
@@ -337,6 +340,11 @@ export function AppWorkspaceShell(props: {
                   />
                 ) : null}
               </div>
+              {layout.toolsOnLeft && layout.workspaceChromeActive && (
+                <Suspense fallback={null}>
+                  <WorkspaceBottomPanel />
+                </Suspense>
+              )}
             </div>
           </div>
         </div>
