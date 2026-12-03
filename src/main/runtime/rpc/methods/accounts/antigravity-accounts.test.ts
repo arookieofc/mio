@@ -83,124 +83,151 @@ it("selecting a WSL distro's account reads its agy login only as the switch need
   expect(vi.mocked(wsl.backend.read).mock.calls.length).toBe(2)
 })
 
-it('a switch lists again a catalog under a launch HOME sharing the login, not one with its own file', async () => {
-  const host = await accounts()
-  agy.set('host', host.service)
-  const shellHome = agentModelCatalogFingerprint({
-    agent: 'antigravity',
-    accountHome: antigravityHostAccountHome('/Users/shell-home'),
-    wslDistro: null
-  })
-  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: select reads only the settings from the runtime's store and hands it the switch.
-  const runtime = {
-    requireStore: () => ({ getSettings: () => ({}) }),
-    onAntigravityAccountSwitched: async () => ({})
-  } as unknown as RpcContext['runtime']
-  if ('stream' in select) {
-    throw new Error('select streams')
+// Windows agy stores credentials in a file per HOME.
+it.skipIf(process.platform === 'win32')(
+  'a switch lists again a catalog under a launch HOME sharing the login, not one with its own file',
+  async () => {
+    const host = await accounts()
+    agy.set('host', host.service)
+    const shellHome = agentModelCatalogFingerprint({
+      agent: 'antigravity',
+      accountHome: antigravityHostAccountHome('/Users/shell-home'),
+      wslDistro: null
+    })
+    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: select reads only the settings from the runtime's store and hands it the switch.
+    const runtime = {
+      requireStore: () => ({ getSettings: () => ({}) }),
+      onAntigravityAccountSwitched: async () => ({})
+    } as unknown as RpcContext['runtime']
+    if ('stream' in select) {
+      throw new Error('select streams')
+    }
+    saveCatalog(shellHome)
+    login.shared = false
+    await select.handler(
+      { target: { runtime: 'host' }, accountId: host.b },
+      { ...context, runtime }
+    )
+    expect(store.shouldRefresh(shellHome)).toBe(false)
+    login.shared = true
+    await select.handler(
+      { target: { runtime: 'host' }, accountId: host.a },
+      { ...context, runtime }
+    )
+    expect(store.shouldRefresh(shellHome)).toBe(true)
   }
-  saveCatalog(shellHome)
-  login.shared = false
-  await select.handler({ target: { runtime: 'host' }, accountId: host.b }, { ...context, runtime })
-  expect(store.shouldRefresh(shellHome)).toBe(false)
-  login.shared = true
-  await select.handler({ target: { runtime: 'host' }, accountId: host.a }, { ...context, runtime })
-  expect(store.shouldRefresh(shellHome)).toBe(true)
-})
+)
 
-it('a switch never waits for the launch environment, and still lists its HOME again once known', async () => {
-  const host = await accounts()
-  agy.set('host', host.service)
-  const shellHome = agentModelCatalogFingerprint({
-    agent: 'antigravity',
-    accountHome: antigravityHostAccountHome('/Users/shell-home'),
-    wslDistro: null
-  })
-  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: select reads only the settings from the runtime's store and hands it the switch.
-  const runtime = {
-    requireStore: () => ({ getSettings: () => ({}) }),
-    onAntigravityAccountSwitched: async () => ({})
-  } as unknown as RpcContext['runtime']
-  if ('stream' in select) {
-    throw new Error('select streams')
+it.skipIf(process.platform === 'win32')(
+  'a switch never waits for the launch environment, and still lists its HOME again once known',
+  async () => {
+    const host = await accounts()
+    agy.set('host', host.service)
+    const shellHome = agentModelCatalogFingerprint({
+      agent: 'antigravity',
+      accountHome: antigravityHostAccountHome('/Users/shell-home'),
+      wslDistro: null
+    })
+    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: select reads only the settings from the runtime's store and hands it the switch.
+    const runtime = {
+      requireStore: () => ({ getSettings: () => ({}) }),
+      onAntigravityAccountSwitched: async () => ({})
+    } as unknown as RpcContext['runtime']
+    if ('stream' in select) {
+      throw new Error('select streams')
+    }
+    saveCatalog(shellHome)
+    vi.mocked(host.backend.read).mockClear()
+    const held = Promise.withResolvers<NodeJS.ProcessEnv>()
+    login.env = held.promise
+    const selecting = select.handler(
+      { target: { runtime: 'host' }, accountId: host.b },
+      { ...context, runtime }
+    )
+    // Switched, reading agy's login only as the switch itself does.
+    await vi.waitFor(() => expect(host.getNative()).toBe(credential('b')))
+    expect(vi.mocked(host.backend.read).mock.calls.length).toBe(2)
+    expect(store.shouldRefresh(shellHome)).toBe(false)
+    held.resolve({ HOME: '/Users/shell-home' })
+    await selecting
+    expect(store.shouldRefresh(shellHome)).toBe(true)
   }
-  saveCatalog(shellHome)
-  vi.mocked(host.backend.read).mockClear()
-  const held = Promise.withResolvers<NodeJS.ProcessEnv>()
-  login.env = held.promise
-  const selecting = select.handler(
-    { target: { runtime: 'host' }, accountId: host.b },
-    { ...context, runtime }
-  )
-  // Switched, reading agy's login only as the switch itself does.
-  await vi.waitFor(() => expect(host.getNative()).toBe(credential('b')))
-  expect(vi.mocked(host.backend.read).mock.calls.length).toBe(2)
-  expect(store.shouldRefresh(shellHome)).toBe(false)
-  held.resolve({ HOME: '/Users/shell-home' })
-  await selecting
-  expect(store.shouldRefresh(shellHome)).toBe(true)
-})
+)
 
-it('a switch leaves a launch HOME with its own credential file alone, its listing still running', async () => {
-  const host = await accounts()
-  agy.set('host', host.service)
-  const fileHome = agentModelCatalogFingerprint({
-    agent: 'antigravity',
-    accountHome: antigravityHostAccountHome('/Users/file-home'),
-    wslDistro: null
-  })
-  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: select reads only the settings from the runtime's store and hands it the switch.
-  const runtime = {
-    requireStore: () => ({ getSettings: () => ({}) }),
-    onAntigravityAccountSwitched: async () => ({})
-  } as unknown as RpcContext['runtime']
-  if ('stream' in select) {
-    throw new Error('select streams')
+it.skipIf(process.platform === 'win32')(
+  'a switch leaves a launch HOME with its own credential file alone, its listing still running',
+  async () => {
+    const host = await accounts()
+    agy.set('host', host.service)
+    const fileHome = agentModelCatalogFingerprint({
+      agent: 'antigravity',
+      accountHome: antigravityHostAccountHome('/Users/file-home'),
+      wslDistro: null
+    })
+    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: select reads only the settings from the runtime's store and hands it the switch.
+    const runtime = {
+      requireStore: () => ({ getSettings: () => ({}) }),
+      onAntigravityAccountSwitched: async () => ({})
+    } as unknown as RpcContext['runtime']
+    if ('stream' in select) {
+      throw new Error('select streams')
+    }
+    saveCatalog(fileHome)
+    store.relistScope(fileHome)
+    void store.refresh(fileHome, 'antigravity', () => new Promise(() => {}))
+    login.shared = true
+    login.env = Promise.resolve({ HOME: '/Users/file-home', SSH_TTY: '/dev/ttys001' })
+    await select.handler(
+      { target: { runtime: 'host' }, accountId: host.b },
+      { ...context, runtime }
+    )
+    expect(store.isListing(fileHome)).toBe(true)
+    expect(store.get(fileHome)?.seen?.models.map((model) => model.id)).toEqual([
+      'gemini-4-neon-high'
+    ])
   }
-  saveCatalog(fileHome)
-  store.relistScope(fileHome)
-  void store.refresh(fileHome, 'antigravity', () => new Promise(() => {}))
-  login.shared = true
-  login.env = Promise.resolve({ HOME: '/Users/file-home', SSH_TTY: '/dev/ttys001' })
-  await select.handler({ target: { runtime: 'host' }, accountId: host.b }, { ...context, runtime })
-  expect(store.isListing(fileHome)).toBe(true)
-  expect(store.get(fileHome)?.seen?.models.map((model) => model.id)).toEqual(['gemini-4-neon-high'])
-})
+)
 
-it("a Refresh started after a switch lists the new account, even as the launch HOME's check lands", async () => {
-  const host = await accounts()
-  agy.set('host', host.service)
-  const shellHome = agentModelCatalogFingerprint({
-    agent: 'antigravity',
-    accountHome: antigravityHostAccountHome('/Users/shell-home'),
-    wslDistro: null
-  })
-  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: select reads only the settings from the runtime's store and hands it the switch.
-  const runtime = {
-    requireStore: () => ({ getSettings: () => ({}) }),
-    onAntigravityAccountSwitched: async () => ({})
-  } as unknown as RpcContext['runtime']
-  if ('stream' in select) {
-    throw new Error('select streams')
+it.skipIf(process.platform === 'win32')(
+  "a Refresh started after a switch lists the new account, even as the launch HOME's check lands",
+  async () => {
+    const host = await accounts()
+    agy.set('host', host.service)
+    const shellHome = agentModelCatalogFingerprint({
+      agent: 'antigravity',
+      accountHome: antigravityHostAccountHome('/Users/shell-home'),
+      wslDistro: null
+    })
+    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: select reads only the settings from the runtime's store and hands it the switch.
+    const runtime = {
+      requireStore: () => ({ getSettings: () => ({}) }),
+      onAntigravityAccountSwitched: async () => ({})
+    } as unknown as RpcContext['runtime']
+    if ('stream' in select) {
+      throw new Error('select streams')
+    }
+    saveCatalog(shellHome)
+    login.env = Promise.resolve({ HOME: '/Users/shell-home' })
+    const check = Promise.withResolvers<boolean>()
+    login.launchStore = check.promise
+    await select.handler(
+      { target: { runtime: 'host' }, accountId: host.b },
+      { ...context, runtime }
+    )
+    const b = parseAgyModelListing('gemini-5-b-high\tGemini 5 B (high)')
+    const listed = Promise.withResolvers<{ models: typeof b; origin: 'probe' }>()
+    let probes = 0
+    store.relistScope(shellHome)
+    const refresh = store.refresh(shellHome, 'antigravity', () => {
+      probes += 1
+      return listed.promise
+    })
+    check.resolve(false)
+    await vi.waitFor(() => expect(store.get(shellHome)?.seen).toBeUndefined())
+    listed.resolve({ models: b, origin: 'probe' })
+    await refresh
+    login.launchStore = undefined
+    expect(store.get(shellHome)?.models.map((model) => model.id)).toEqual(['gemini-5-b-high'])
+    expect(probes).toBe(1)
   }
-  saveCatalog(shellHome)
-  login.env = Promise.resolve({ HOME: '/Users/shell-home' })
-  const check = Promise.withResolvers<boolean>()
-  login.launchStore = check.promise
-  await select.handler({ target: { runtime: 'host' }, accountId: host.b }, { ...context, runtime })
-  const b = parseAgyModelListing('gemini-5-b-high\tGemini 5 B (high)')
-  const listed = Promise.withResolvers<{ models: typeof b; origin: 'probe' }>()
-  let probes = 0
-  store.relistScope(shellHome)
-  const refresh = store.refresh(shellHome, 'antigravity', () => {
-    probes += 1
-    return listed.promise
-  })
-  check.resolve(false)
-  await vi.waitFor(() => expect(store.get(shellHome)?.seen).toBeUndefined())
-  listed.resolve({ models: b, origin: 'probe' })
-  await refresh
-  login.launchStore = undefined
-  expect(store.get(shellHome)?.models.map((model) => model.id)).toEqual(['gemini-5-b-high'])
-  expect(probes).toBe(1)
-})
+)

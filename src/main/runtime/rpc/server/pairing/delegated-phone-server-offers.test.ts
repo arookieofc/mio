@@ -6,6 +6,7 @@ import { join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { decodePairingOffer } from '../../../../../shared/remote-runtime/pairing/pairing'
 import { MioRuntimeService } from '../../../mio-runtime'
+import { OrchestrationDb } from '../../../orchestration/db/orchestration-db'
 import { MioRuntimeRpcServer } from '../runtime-rpc'
 import { createDelegatedPhoneServerOffer } from './delegated-phone-server-offers'
 
@@ -24,8 +25,11 @@ describe('a relayed phone minting its own server pairing', () => {
     vi.setSystemTime(NOW)
     const userDataPath = mkdtempSync(join(tmpdir(), 'mio-delegated-phone-offer-'))
     // Unpinned and loopback, as the desktop app's own server is until LAN pairing widens it.
+    const db = new OrchestrationDb(':memory:')
+    const runtime = new MioRuntimeService()
+    runtime.setOrchestrationDb(db)
     const server = new MioRuntimeRpcServer({
-      runtime: new MioRuntimeService(),
+      runtime,
       userDataPath,
       enableWebSocket: true,
       wsPort: 0
@@ -107,6 +111,7 @@ describe('a relayed phone minting its own server pairing', () => {
       expect(registry.listDevices().filter((device) => device.scope === 'mobile')).toEqual([])
     } finally {
       await server.stop()
+      db.close()
       rmSync(userDataPath, { recursive: true, force: true })
     }
   })

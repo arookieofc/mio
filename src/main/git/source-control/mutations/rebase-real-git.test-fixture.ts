@@ -11,7 +11,7 @@ export function createConflictingRebaseRepo(tempPaths: string[]) {
     execFileSync('git', args, {
       cwd: repoPath,
       encoding: 'utf8',
-      env: { ...process.env, GIT_EDITOR: 'true', GIT_CONFIG_NOSYSTEM: '1', HOME: repoPath },
+      env: { ...process.env, GIT_EDITOR: ':', GIT_CONFIG_NOSYSTEM: '1', HOME: repoPath },
       stdio: ['ignore', 'pipe', 'pipe']
     })
   const write = (file: string, text: string) => writeFileSync(join(repoPath, file), text)

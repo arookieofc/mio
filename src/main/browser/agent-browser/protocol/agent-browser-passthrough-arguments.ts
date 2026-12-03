@@ -1,9 +1,13 @@
 import { BrowserError } from '../../browser-error'
 
-/** Splits a command line the way agent-browser splits each `batch` command (backslash escapes, quotes). */
-export function splitAgentBrowserCommandLine(input: string): string[] {
+/** Agent-browser's batch parser drops empty quoted words; direct argv preserves them. */
+export function splitAgentBrowserCommandLine(
+  input: string,
+  mode: 'batch' | 'argv' = 'batch'
+): string[] {
   const args: string[] = []
   let value = ''
+  let quoted = false
   let quote: '"' | "'" | null = null
   let escaped = false
   for (const char of input.trim()) {
@@ -20,11 +24,13 @@ export function splitAgentBrowserCommandLine(input: string): string[] {
       }
     } else if (char === '"' || char === "'") {
       quote = char
+      quoted = true
     } else if (/\s/.test(char)) {
-      if (value) {
+      if (value || (quoted && mode === 'argv')) {
         args.push(value)
-        value = ''
       }
+      value = ''
+      quoted = false
     } else {
       value += char
     }
@@ -33,7 +39,7 @@ export function splitAgentBrowserCommandLine(input: string): string[] {
   if (quote) {
     throw new BrowserError('invalid_argument', 'Browser command has an unclosed quote.')
   }
-  if (value) {
+  if (value || (quoted && mode === 'argv')) {
     args.push(value)
   }
   return args
@@ -153,6 +159,9 @@ export function assertAgentBrowserPassthroughStaysOnPage(args: readonly string[]
     }
   }
   const [command, subcommand] = args
+  if (command === '') {
+    refuse('an empty command', 'Give a browser command as the first word.')
+  }
   if (!command) {
     return
   }

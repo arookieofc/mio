@@ -1,7 +1,7 @@
 import { execFileSync } from 'node:child_process'
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { join, normalize } from 'node:path'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import {
   inspectFolderToGitConversion,
@@ -65,7 +65,7 @@ it('keeps the .git marker fallback while the WSL-hosts Git router is installed',
     isRepo: true,
     ownershipError: undefined
   })
-  expect(await inspectFolderToGitConversion(root)).toEqual({
-    conversion: { updates: { folderUpgradeGitRootPath: root }, rootSpellingMatches: true }
-  })
+  const { conversion } = await inspectFolderToGitConversion(root)
+  expect(normalize(conversion?.updates.folderUpgradeGitRootPath ?? '')).toBe(normalize(root))
+  expect(conversion?.rootSpellingMatches).toBe(true)
 })

@@ -49,7 +49,7 @@ describe('Mio rebase provenance for hiding Pull afterwards', () => {
       execFileSync('git', args, {
         cwd: repoPath,
         encoding: 'utf8',
-        env: { ...process.env, GIT_EDITOR: 'true' },
+        env: { ...process.env, GIT_EDITOR: ':' },
         stdio: ['ignore', 'pipe', 'pipe']
       })
     const write = (file: string, text: string) => writeFileSync(join(repoPath, file), text)

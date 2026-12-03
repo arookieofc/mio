@@ -1,4 +1,4 @@
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
 import { createServer, type Server } from 'node:http'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -8,6 +8,7 @@ import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/
 import { CallToolResultSchema, EmptyResultSchema } from '@modelcontextprotocol/sdk/types.js'
 import type { McpCommandServer } from '../mcp-shared-process-servers'
 import { SharedMcpProcesses } from './shared-mcp-processes'
+import { removeTempDirs } from '../../../shared/testing/remove-temp-dirs.test-support'
 
 // A stdio MCP server whose one tool names the process that answered and its MARK env; it logs the
 // resource subscriptions it's asked for.
@@ -85,7 +86,7 @@ describe('SharedMcpProcesses', () => {
     processes.close()
     http.closeAllConnections()
     await new Promise((resolve) => http.close(resolve))
-    rmSync(dir, { recursive: true, force: true })
+    await removeTempDirs([dir])
   })
 
   async function connect(): Promise<{ client: Client; transport: StreamableHTTPClientTransport }> {

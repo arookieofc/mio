@@ -83,7 +83,7 @@ async function continueRebaseUnlocked(
     return { outcome: 'not_rebasing' }
   }
   // Why: picks open the commit-message editor and Mio has no TTY; this keeps Git's prepared message.
-  const env: NodeJS.ProcessEnv = { ...process.env, GIT_EDITOR: 'true' }
+  const env: NodeJS.ProcessEnv = { ...process.env, GIT_EDITOR: ':' }
   if (process.platform === 'win32') {
     addWslEnvKeys(env, ['GIT_EDITOR'])
   }

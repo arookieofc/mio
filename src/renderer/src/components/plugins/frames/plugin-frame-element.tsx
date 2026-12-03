@@ -86,8 +86,8 @@ export function PluginFrameView({
   onLoad,
   hidden = false
 }: PluginFrameViewProps): React.JSX.Element {
-  // Why: a frame takes the pointer stream from Mio's document, so a tab dragged over it could not drop here.
-  const dragPassthrough = useWebviewDragPassthroughActive(!hidden)
+  // Renderer gestures need the pointer stream; native file drops belong to the plugin.
+  const dragPassthrough = useWebviewDragPassthroughActive(!hidden, { includeNative: false })
   const dragStyle: React.CSSProperties | undefined = dragPassthrough
     ? { pointerEvents: 'none' }
     : undefined

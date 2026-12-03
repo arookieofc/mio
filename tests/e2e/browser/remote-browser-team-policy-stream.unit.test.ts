@@ -209,7 +209,7 @@ async function waitForStreamDispatch<T>(dispatch: Promise<T>, operation: string)
 }
 
 /** The viewer's two host seams, carried over the real dispatcher with one transport's identity. */
-function connectViewer(host: Host, transport: Transport) {
+function connectViewer(host: Host, transport: Transport, remotePageId?: string) {
   const failures: Failure[] = []
   const order = { readyBeforeSubscribeReturned: false }
   let requests = 0
@@ -255,7 +255,11 @@ function connectViewer(host: Host, transport: Transport) {
     returned = true
     return { unsubscribe: () => controller.abort() }
   }
-  const harness = createHarness({ callRpc, subscribeScreencast })
+  const harness = createHarness({
+    callRpc,
+    subscribeScreencast,
+    storedHandle: remotePageId ? { environmentId: 'env-1', remotePageId } : undefined
+  })
   return { harness, failures, order }
 }
 
@@ -326,8 +330,7 @@ describe('stream viewer with team Browser Use off', () => {
   ])('streams a saved tab on the %s', async (_name, transport) => {
     setTeamBrowserUse(false)
     const host = createHost()
-    const viewer = connectViewer(host, transport)
-    viewer.harness.seedStoredHandle({ environmentId: 'env-1', remotePageId: SAVED_PAGE })
+    const viewer = connectViewer(host, transport, SAVED_PAGE)
     await openViewer(viewer)
     expect(viewer.harness.storedHandle).toEqual({
       environmentId: 'env-1',
@@ -356,8 +359,7 @@ describe('stream viewer with team Browser Use off', () => {
     expect(fresh.reached).toEqual({ tabShow: 0, tabCreate: 0, screencast: 0 })
 
     const saved = createHost()
-    const savedViewer = connectViewer(saved, transport)
-    savedViewer.harness.seedStoredHandle({ environmentId: 'env-1', remotePageId: SAVED_PAGE })
+    const savedViewer = connectViewer(saved, transport, SAVED_PAGE)
     await openViewer(savedViewer, () =>
       expect(savedViewer.harness.currentStatusKind).toBe('stopped')
     )
@@ -400,8 +402,7 @@ describe('stream viewer with team Browser Use off', () => {
   it('closes a saved tab whose page the host no longer has, without making a new one', async () => {
     setTeamBrowserUse(false)
     const host = createHost()
-    const viewer = connectViewer(host, PAIRED_DESKTOP)
-    viewer.harness.seedStoredHandle({ environmentId: 'env-1', remotePageId: 'host-gone-page' })
+    const viewer = connectViewer(host, PAIRED_DESKTOP, 'host-gone-page')
     await openViewer(viewer, () => expect(viewer.harness.closedPages).toContain('host-gone-page'))
     expect(viewer.failures).toContainEqual({
       method: 'browser.tabShow',
@@ -418,8 +419,7 @@ describe('stream viewer with team Browser Use off', () => {
     const host = createHost({
       tabShowError: new BrowserError('browser_navigation_failed', 'The page could not load.')
     })
-    const viewer = connectViewer(host, PAIRED_DESKTOP)
-    viewer.harness.seedStoredHandle({ environmentId: 'env-1', remotePageId: SAVED_PAGE })
+    const viewer = connectViewer(host, PAIRED_DESKTOP, SAVED_PAGE)
     await openViewer(viewer, () => expect(viewer.harness.currentStatusKind).toBe('stopped'))
     expect(viewer.failures).toContainEqual({
       method: 'browser.tabShow',

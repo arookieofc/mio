@@ -1,4 +1,5 @@
 import type { SleptMailboxWake } from './slept-mailbox-wake'
+import type { OrchestrationDb } from '../../db/orchestration-db'
 import { mailWakeObligation, type SleptMailRecord } from './mail-wake-obligation'
 import { TUI_AGENT_DISPLAY_NAMES } from '../../../../../shared/agent-launch/catalog/tui-agent-display-names'
 import type { MailboxDeliveryHold } from '../delivery-hold/mailbox-delivery-hold'
@@ -19,6 +20,7 @@ export abstract class RuntimeMailWakeAdmission extends MioRuntimeWithPruneMobile
   protected abstract readonly sleptMailboxWake: SleptMailboxWake
   protected abstract watchSleepingMail(): void
   protected abstract owesAnySleepingMail(): boolean
+  protected abstract publishSleepingMail(scope: { mailboxes: Iterable<string> }): void
   protected abstract getPtyRecordForPaneKey(paneKey: string): RuntimePtyWorktreeRecord | null
   /** A pane woken for something other than mail; its custody is not this mail's to settle. */
   protected holdsSleptPaneWake(_paneKey: string): boolean {
@@ -131,6 +133,11 @@ export abstract class RuntimeMailWakeAdmission extends MioRuntimeWithPruneMobile
         return
       }
     }
+  }
+
+  protected bindSleepingMailReads(db: OrchestrationDb): void {
+    db.mailReadWanted = () => this._orchestrationDb === db && this.sleptMailboxWake.hasTrackedMail
+    db.mailReadListener = (mailboxes) => this.publishSleepingMail({ mailboxes })
   }
 
   private publishedHeldVersion = -1
