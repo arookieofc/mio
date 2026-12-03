@@ -4,9 +4,15 @@ import { clearActivityThread, isClearableActivityThread } from './activity-clear
 import { ActivityStatusGroupHeader } from './activity-thread-controls'
 import { ActivityThreadContextMenu } from './activity-thread-context-menu'
 import { ActivityThreadRow } from './activity-thread-row'
-import type { AgentPaneThread } from '../threads/activity-thread-types'
+import type { ActivityThreadGroup, AgentPaneThread } from '../threads/activity-thread-types'
 import type { ActivityVirtualItemDescriptor } from './activity-thread-virtual-items'
 import type { ActivityGroupBy } from '../../../../../shared/agent-status/presentation/agents-view-thread-filters'
+
+export type ActivityGroupHeaderRenderer = (
+  group: ActivityThreadGroup,
+  collapsed: boolean,
+  onToggle: () => void
+) => React.ReactNode
 
 type ContextMenuProps = Parameters<typeof ActivityThreadContextMenu>[0]
 
@@ -28,7 +34,8 @@ export function ActivityThreadVirtualRow({
   canMarkThreadUnread,
   compactMode,
   showJumpAction,
-  groupBy
+  groupBy,
+  renderGroupHeader
 }: {
   item: ActivityVirtualItemDescriptor
   collapsed: boolean
@@ -48,9 +55,13 @@ export function ActivityThreadVirtualRow({
   compactMode: boolean
   showJumpAction: boolean
   groupBy: ActivityGroupBy
+  renderGroupHeader?: ActivityGroupHeaderRenderer
 }): React.JSX.Element {
   const t = useTranslate()
   if (item.type === 'header') {
+    if (renderGroupHeader) {
+      return <>{renderGroupHeader(item.group, collapsed, () => onToggleGroup(item.group.key))}</>
+    }
     return (
       <div
         role="group"
@@ -101,6 +112,7 @@ export function ActivityThreadVirtualRow({
             disableMarkUnread={!canMarkThreadUnread(item.thread)}
             showJumpAction={showJumpAction}
             groupBy={groupBy}
+            compactSessionRow={renderGroupHeader !== undefined}
             previewSuppressed={menuOpen}
           />
         </div>

@@ -1,5 +1,6 @@
 import { useCallback, useDeferredValue, useMemo, useSyncExternalStore } from 'react'
 import { useAppStore } from '@/store'
+import { includeUnreportedSessionTabs } from '@/components/sidebar/project-sessions/project-session-tabs'
 import { useAppStoreWithHostStatuses } from '@/store/slices/runtime-status/views/use-runtime-status-view'
 import { isRunningActivityState } from '../events/activity-event-state'
 import {
@@ -57,6 +58,7 @@ export function useAgentPaneThreads(args: {
   groupBy: ActivityGroupBy
   selectedPaneKey: string | null
   showChildAgents?: boolean
+  projectSessions?: boolean
   /** Prepare only live badge rows, omitting list groups and bulk-action sets. */
   badgeOnly?: boolean
 }): {
@@ -76,6 +78,7 @@ export function useAgentPaneThreads(args: {
     groupBy,
     selectedPaneKey,
     showChildAgents = false,
+    projectSessions = false,
     badgeOnly = false
   } = args
   const agentsVisibleHostIds = useAppStore((s) => s.agentsVisibleHostIds)
@@ -99,7 +102,18 @@ export function useAgentPaneThreads(args: {
         : EMPTY_PAIRED_DEVICE_IDS_BY_ENVIRONMENT,
     [runtimeEnvironments, pairedHostStatuses]
   )
-  const { storeData: unscopedStoreData, allThreads } = useAllAgentPaneThreads({ badgeOnly })
+  const {
+    storeData: unscopedStoreData,
+    allThreads: activityThreads,
+    chatNames
+  } = useAllAgentPaneThreads({ badgeOnly })
+  const allThreads = useMemo(
+    () =>
+      projectSessions
+        ? includeUnreportedSessionTabs(unscopedStoreData, activityThreads, chatNames)
+        : activityThreads,
+    [projectSessions, unscopedStoreData, activityThreads, chatNames]
+  )
   const defaultHostId = useAgentPaneThreadsDefaultHostId()
   const storeData = useMemo(
     () => ({ ...unscopedStoreData, defaultHostId }),
@@ -112,34 +126,36 @@ export function useAgentPaneThreads(args: {
 
   // Why scope runs before the per-view filters: host/project/origin scope must stay separate
   // from unread/search narrowing.
-  const { threads: scopeVisibleThreads } = useMemo(
-    () =>
-      filterThreadsByActivityScope({
-        threads: allThreads,
-        scope: {
-          visibleHostIds: agentsVisibleHostIds,
-          filterRepoIds: resolveActivityScopeRepoIds(agentsFilterRepoIds, storeData.repoMap),
-          defaultHostId: storeData.defaultHostId,
-          hideWorkspacesFromOtherDevices,
-          pairedDeviceIdsByEnvironment,
-          hideAutomationGeneratedWorkspaces,
-          hideCliCreatedWorkspaces
-        },
-        exemptPaneKey: effectiveSelectedPaneKey
-      }),
-    [
-      allThreads,
-      agentsVisibleHostIds,
-      agentsFilterRepoIds,
-      storeData.repoMap,
-      storeData.defaultHostId,
-      hideWorkspacesFromOtherDevices,
-      pairedDeviceIdsByEnvironment,
-      hideAutomationGeneratedWorkspaces,
-      hideCliCreatedWorkspaces,
-      effectiveSelectedPaneKey
-    ]
-  )
+  const scopeVisibleThreads = useMemo(() => {
+    if (projectSessions) {
+      return allThreads
+    }
+    return filterThreadsByActivityScope({
+      threads: allThreads,
+      scope: {
+        visibleHostIds: agentsVisibleHostIds,
+        filterRepoIds: resolveActivityScopeRepoIds(agentsFilterRepoIds, storeData.repoMap),
+        defaultHostId: storeData.defaultHostId,
+        hideWorkspacesFromOtherDevices,
+        pairedDeviceIdsByEnvironment,
+        hideAutomationGeneratedWorkspaces,
+        hideCliCreatedWorkspaces
+      },
+      exemptPaneKey: effectiveSelectedPaneKey
+    }).threads
+  }, [
+    projectSessions,
+    allThreads,
+    agentsVisibleHostIds,
+    agentsFilterRepoIds,
+    storeData.repoMap,
+    storeData.defaultHostId,
+    hideWorkspacesFromOtherDevices,
+    pairedDeviceIdsByEnvironment,
+    hideAutomationGeneratedWorkspaces,
+    hideCliCreatedWorkspaces,
+    effectiveSelectedPaneKey
+  ])
 
   // Classify children over all threads so scoped-out parents do not orphan workers; skip when children are shown.
   const hiddenChildAgentPaneKeys = useMemo(
@@ -200,8 +216,11 @@ export function useAgentPaneThreads(args: {
   )
 
   const visibleThreadGroups = useMemo(
-    () => (badgeOnly ? EMPTY_GROUPS : buildActivityThreadGroups(visibleThreads, groupBy)),
-    [visibleThreads, groupBy, badgeOnly]
+    () =>
+      badgeOnly || projectSessions
+        ? EMPTY_GROUPS
+        : buildActivityThreadGroups(visibleThreads, groupBy),
+    [visibleThreads, groupBy, badgeOnly, projectSessions]
   )
 
   return {

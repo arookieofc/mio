@@ -1,5 +1,5 @@
 import React, { useCallback, useRef } from 'react'
-import { FolderPlus, Plus } from 'lucide-react'
+import { FolderPlus, ListTree, Plus } from 'lucide-react'
 import { useAppStore } from '@/store'
 import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
@@ -93,12 +93,17 @@ function NewWorkspaceButton({
 export function SidebarHeaderActions({
   onWorkspaceBoardMenuOpenChange,
   agentsViewActive = false,
+  sessionsViewActive = false,
   activityOptionsTarget
 }: {
   onWorkspaceBoardMenuOpenChange: (open: boolean) => void
   agentsViewActive?: boolean
+  sessionsViewActive?: boolean
   activityOptionsTarget?: React.Ref<HTMLDivElement>
 }): React.JSX.Element {
+  const t = useTranslate()
+  const setSidebarBody = useAppStore((s) => s.setSidebarBody)
+  const worktreesLabel = t('auto.components.sidebar.WorktreeList.bfbedc547b', 'Worktrees')
   const openMenusRef = useRef({ options: false, addProject: false })
   const updateMenuOpen = useCallback(
     (menu: 'options' | 'addProject', open: boolean) => {
@@ -113,18 +118,37 @@ export function SidebarHeaderActions({
   return (
     <div className="flex shrink-0 items-center gap-1" data-sidebar-header-actions="">
       <div ref={activityOptionsTarget} className="flex size-6 shrink-0 items-center">
-        {agentsViewActive ? null : (
+        {agentsViewActive || sessionsViewActive ? null : (
           <SidebarWorkspaceOptionsMenu
             preserveWorkspaceBoardOpen
             onMenuOpenChange={(open) => updateMenuOpen('options', open)}
           />
         )}
       </div>
+      {agentsViewActive ? null : (
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <Button
+              type="button"
+              variant="muted-field-icon"
+              size="icon-xs"
+              aria-label={worktreesLabel}
+              aria-pressed={!sessionsViewActive}
+              onClick={() => setSidebarBody(sessionsViewActive ? 'workspaces' : 'sessions')}
+            >
+              <ListTree className="size-3.5" />
+            </Button>
+          </TooltipTrigger>
+          <TooltipContent side="bottom" sideOffset={6}>
+            {worktreesLabel}
+          </TooltipContent>
+        </Tooltip>
+      )}
       <AddProjectButton
         preserveWorkspaceBoardOpen
         onMenuOpenChange={(open) => updateMenuOpen('addProject', open)}
       />
-      <NewWorkspaceButton preserveWorkspaceBoardOpen />
+      {sessionsViewActive ? null : <NewWorkspaceButton preserveWorkspaceBoardOpen />}
     </div>
   )
 }
