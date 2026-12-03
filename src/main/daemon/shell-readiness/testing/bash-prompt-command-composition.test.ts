@@ -28,7 +28,8 @@ function runInteractiveBash(
   bash = 'bash'
 ): string {
   const rcfile = join(tempHome, 'rcfile')
-  writeFileSync(join(tempHome, '.bash_profile'), profile)
+  // A scalar assignment leaves later entries of the distro's PROMPT_COMMAND array intact.
+  writeFileSync(join(tempHome, '.bash_profile'), `unset PROMPT_COMMAND\n${profile}`)
   writeFileSync(rcfile, rcfileContent)
   // Why interactive bash startups stall past 5s on a loaded gate; the composition is what's asserted, not the speed.
   const spawnTimeoutMs = 30_000
