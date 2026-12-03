@@ -4,21 +4,18 @@ import { toRuntimeExecutionHostId } from '../../../../../shared/execution-host/e
 import { openWorkspaceEditorDialog, workspaceEditorActions } from '../workspace-editor-actions'
 import { debugFileKey } from '@/store/debug/debug-file-owner'
 import { MANUAL_LAUNCH_PRESET, useDebugLaunchPresets } from './use-debug-launch-presets'
-import { useImperativeHandle, useMemo, useState, type Ref } from 'react'
-import { Ban, Bug, ChevronDown, ChevronUp, CircleDot, Play, Plug } from 'lucide-react'
+import { useImperativeHandle, useState, type Ref } from 'react'
+import { Ban, Bug, CircleDot, Play, Plug } from 'lucide-react'
 import { Button } from '../../ui/button'
-import { EditorLspStatusControls } from '../code-intelligence/EditorLspStatusControls'
 import { DebugActiveControls } from './DebugActiveControls'
 import { DebugMissingAdapterBanner } from './DebugAdaptersSection'
 import { DebugAttachProcessDialog } from './DebugAttachProcessDialog'
 import { DebugBreakpointsDialog } from './DebugBreakpointsDialog'
 import { DebugLaunchConfigPopover } from './DebugLaunchConfigPopover'
-import { DebugSessionPanel } from './DebugSessionPanel'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
 import {
   inferAdapterForFile,
-  resolveWorkspaceRootForFile,
   useDebugSessionStore,
   type DebugAdapterId
 } from '@/store/debug/use-debug-session-store'
@@ -35,24 +32,17 @@ const ADAPTER_IDS: readonly DebugAdapterId[] = [
 ]
 
 export function EditorDebugBar({
-  filePath,
+  context,
   relativePath,
-  source,
-  worktreeId,
-  language = '',
   launchRef,
-  onOpenOutline,
   onSmartStepInto
 }: {
-  filePath: string
+  context: OpenIdeaEditorContext
   relativePath: string
-  source?: OpenIdeaEditorContext['source']
-  worktreeId?: string
-  language?: string
   launchRef: Ref<() => void>
-  onOpenOutline?: () => void
   onSmartStepInto?: () => void
 }): React.JSX.Element {
+  const { filePath, worktreeId, workspaceRoot } = context
   const [manualAdapter, setManualAdapter] = useState<DebugAdapterId | null>(null)
   const [requestMode, setRequestMode] = useState<'launch' | 'attach'>('launch')
   const [argsText, setArgsText] = useState('')
@@ -79,12 +69,9 @@ export function EditorDebugBar({
   const smartStep = useDebugSessionStore((s) => s.smartStep)
   const breakpointsMuted = useDebugSessionStore((s) => s.breakpointsMuted)
   const lastError = useDebugSessionStore((s) => s.lastError)
-  const panelOpen = useDebugSessionStore((s) => s.panelOpen)
-  const workspaceRoot = resolveWorkspaceRootForFile(filePath, relativePath, worktreeId)
-  const fileKey = debugFileKey({ worktreeId, workspaceRoot, filePath, source })
+  const fileKey = debugFileKey(context)
   const bpCount = useDebugSessionStore((s) => s.breakpointsByFile[fileKey]?.length ?? 0)
 
-  const setPanelOpen = useDebugSessionStore((s) => s.setPanelOpen)
   const setBreakpointsMuted = useDebugSessionStore((s) => s.setBreakpointsMuted)
   const startSession = useDebugSessionStore((s) => s.startSession)
   const stopSession = useDebugSessionStore((s) => s.stopSession)
@@ -97,10 +84,6 @@ export function EditorDebugBar({
   const startSmartStepInto = useDebugSessionStore((s) => s.startSmartStepInto)
   const chooseSmartStepTarget = useDebugSessionStore((s) => s.chooseSmartStepTarget)
   const cancelSmartStep = useDebugSessionStore((s) => s.cancelSmartStep)
-  const context = useMemo(
-    () => ({ worktreeId, workspaceRoot, filePath, source }),
-    [worktreeId, workspaceRoot, filePath, source]
-  )
   const target = resolveEditorHost(context)
   const editorHost =
     target?.kind === 'environment'
@@ -163,7 +146,7 @@ export function EditorDebugBar({
   )
 
   return (
-    <div className="@container/debug flex shrink-0 flex-col border-t border-border bg-card/80">
+    <div className="flex shrink-0 flex-col border-b border-border bg-card/80">
       <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-1.5 text-xs">
         <div className="flex flex-wrap items-center gap-2">
           {worktreeId &&
@@ -182,6 +165,8 @@ export function EditorDebugBar({
                 {label}
               </Button>
             ))}
+        </div>
+        <div className="flex min-w-0 flex-wrap items-center gap-2">
           <Bug className="size-3.5 text-primary" />
 
           {discoveredConfigs.length > 0 ? (
@@ -327,25 +312,11 @@ export function EditorDebugBar({
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
-          {lastError ? (
-            <span className="max-w-xs truncate text-[11px] text-destructive" title={lastError}>
-              {lastError}
-            </span>
-          ) : null}
-          {onOpenOutline ? (
-            <EditorLspStatusControls
-              filePath={filePath}
-              context={context}
-              language={language}
-              onOpenOutline={onOpenOutline}
-            />
-          ) : null}
-          <Button type="button" size="xs" variant="ghost" onClick={() => setPanelOpen(!panelOpen)}>
-            {panelOpen ? <ChevronDown className="size-3.5" /> : <ChevronUp className="size-3.5" />}
-            {t('auto.components.editor.debug.panelToggle', 'Debug Panel')}
-          </Button>
-        </div>
+        {lastError ? (
+          <span className="max-w-xs truncate text-[11px] text-destructive" title={lastError}>
+            {lastError}
+          </span>
+        ) : null}
       </div>
 
       <DebugMissingAdapterBanner context={context} />
@@ -361,8 +332,6 @@ export function EditorDebugBar({
           </Button>
         </div>
       ) : null}
-
-      {panelOpen ? <DebugSessionPanel /> : null}
 
       <DebugAttachProcessDialog
         open={attachOpen}
