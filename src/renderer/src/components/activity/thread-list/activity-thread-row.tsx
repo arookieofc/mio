@@ -75,7 +75,8 @@ export const ActivityThreadRow = React.memo(function ActivityThreadRow({
   disableMarkUnread = false,
   showJumpAction = true,
   previewSuppressed = false,
-  groupBy = 'none'
+  groupBy = 'none',
+  compactSessionRow
 }: {
   thread: AgentPaneThread
   selected: boolean
@@ -92,6 +93,7 @@ export const ActivityThreadRow = React.memo(function ActivityThreadRow({
   showJumpAction?: boolean
   previewSuppressed?: boolean
   groupBy?: ActivityGroupBy
+  compactSessionRow?: boolean
 }): React.JSX.Element {
   const t = useTranslate()
   useUiLanguageRevision()
@@ -100,6 +102,38 @@ export const ActivityThreadRow = React.memo(function ActivityThreadRow({
   const { showProject, showWorkspace } = activityThreadRowIdentity(thread, groupBy)
   const showMarkdownStatus = statusKind === 'message'
   const agentLabel = formatAgentTypeLabel(thread.agentType)
+
+  if (compactSessionRow) {
+    return (
+      <ActivityThreadHoverCard
+        thread={thread}
+        onJumpToWorkspace={onJump}
+        canJumpToWorkspace={canJump}
+        suppressed={previewSuppressed}
+      >
+        <div
+          role="listitem"
+          data-current={selected ? 'true' : undefined}
+          data-worktree-card-surface="true"
+          data-worktree-card-active={selected ? 'primary' : undefined}
+          data-worktree-card-selected={multiSelected || undefined}
+          className="min-w-0 rounded-md worktree-sidebar-card-hover"
+        >
+          <button
+            type="button"
+            aria-current={selected ? 'true' : undefined}
+            onClick={(event) => onSelect(thread, event)}
+            className="flex h-7 w-full min-w-0 cursor-pointer items-center gap-1.5 rounded-md px-1.5 text-left text-xs outline-none focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-ring"
+          >
+            <ThreadAgentStateIndicator thread={thread} />
+            <span className={cn('min-w-0 truncate', thread.unread && 'font-semibold')}>
+              {taskTitle}
+            </span>
+          </button>
+        </div>
+      </ActivityThreadHoverCard>
+    )
+  }
 
   return (
     <ActivityThreadHoverCard

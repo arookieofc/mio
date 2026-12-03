@@ -2,13 +2,13 @@ import { useEffect, useRef } from 'react'
 import { useAppStore } from '@/store/index'
 import { SCROLL_TO_CURRENT_WORKSPACE_REVEAL_REQUEST_EVENT } from '@/lib/workspace/navigation/scroll-to-current-workspace-status'
 
-/** Capture reveal requests while Agents hides the list; switch to Spaces and replay after the listener mounts. */
-export function useWorkspaceRevealBodyRedirect(agentsBodyShowing: boolean): void {
+/** Switch to Worktrees for an explicit reveal and replay after its listener mounts. */
+export function useWorkspaceRevealBodyRedirect(worktreeListHidden: boolean): void {
   const pendingDetailRef = useRef<{ detail: unknown } | null>(null)
   const setSidebarBody = useAppStore((s) => s.setSidebarBody)
 
   useEffect(() => {
-    if (!agentsBodyShowing) {
+    if (!worktreeListHidden) {
       return
     }
     const onRequest = (event: Event): void => {
@@ -19,10 +19,10 @@ export function useWorkspaceRevealBodyRedirect(agentsBodyShowing: boolean): void
     return () => {
       window.removeEventListener(SCROLL_TO_CURRENT_WORKSPACE_REVEAL_REQUEST_EVENT, onRequest)
     }
-  }, [agentsBodyShowing, setSidebarBody])
+  }, [worktreeListHidden, setSidebarBody])
 
   useEffect(() => {
-    if (agentsBodyShowing) {
+    if (worktreeListHidden) {
       return
     }
     const pending = pendingDetailRef.current
@@ -34,5 +34,5 @@ export function useWorkspaceRevealBodyRedirect(agentsBodyShowing: boolean): void
     window.dispatchEvent(
       new CustomEvent(SCROLL_TO_CURRENT_WORKSPACE_REVEAL_REQUEST_EVENT, { detail: pending.detail })
     )
-  }, [agentsBodyShowing])
+  }, [worktreeListHidden])
 }

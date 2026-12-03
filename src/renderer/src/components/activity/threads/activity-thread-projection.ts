@@ -34,6 +34,7 @@ export type ActivityThreadMode = 'all' | 'live'
 export type ActivityThreadSnapshot = {
   storeData: AllAgentPaneThreadsStoreData
   allThreads: AgentPaneThread[]
+  chatNames: StructuredChatTabNames
 }
 
 /** What a build reads; its identity changes only when one of these does, so React compares it cheaply. */
@@ -68,7 +69,6 @@ function createThreadProjection(): ThreadProjection {
   }
 }
 
-// One owner per window: Activity, the sidebar and the phone publisher read the same build.
 const listeners: Record<ActivityThreadMode, Set<() => void>> = { all: new Set(), live: new Set() }
 const threadProjections: Record<ActivityThreadMode, ThreadProjection> = {
   all: createThreadProjection(),
@@ -305,12 +305,12 @@ export function readActivityThreadSnapshot(
 ): ActivityThreadSnapshot {
   let current = snapshots[mode]
   if (!current || !sameBuildInputs(current.inputs, inputs)) {
-    const allThreads = projectThreads(inputs, mode)
-    const snapshot =
-      current?.snapshot.storeData === inputs.storeData && current.snapshot.allThreads === allThreads
-        ? current.snapshot
-        : { storeData: inputs.storeData, allThreads }
-    current = { inputs, snapshot }
+    const { storeData, chatNames } = inputs
+    const next = { storeData, allThreads: projectThreads(inputs, mode), chatNames }
+    current = {
+      inputs,
+      snapshot: current && shallow(current.snapshot, next) ? current.snapshot : next
+    }
     snapshots[mode] = current
   }
   return current.snapshot

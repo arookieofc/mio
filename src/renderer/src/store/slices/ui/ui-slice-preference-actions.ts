@@ -49,7 +49,7 @@ import { toggleCollapsedGroupSet } from './collapsed-group-toggle'
 export function createUiPreferenceActions(set: UISliceSet, get: UISliceGet): Partial<UISlice> {
   return {
     gitGraphFiltersByWorktree: {},
-    sidebarBody: 'workspaces',
+    sidebarBody: 'sessions',
     setSidebarBody: (body) => set({ sidebarBody: body }),
 
     groupBy: 'repo',

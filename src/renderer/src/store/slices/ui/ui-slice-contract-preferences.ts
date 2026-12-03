@@ -33,7 +33,7 @@ import type { BotChatFold } from '../../../../../shared/bots/bot-chat-tree'
 export type UISlicePreferences = {
   gitGraphFiltersByWorktree?: PersistedUIState['gitGraphFiltersByWorktree']
   /** Which list the sidebar body shows. Navigator-only; does not change the active view. */
-  sidebarBody: 'workspaces' | 'agents'
+  sidebarBody: 'sessions' | 'workspaces' | 'agents'
   setSidebarBody: (body: UISlicePreferences['sidebarBody']) => void
   groupBy: 'none' | 'workspace-status' | 'repo' | 'pr-status'
   setGroupBy: (g: UISlicePreferences['groupBy']) => void

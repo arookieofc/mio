@@ -40,11 +40,12 @@ const SidebarHeader = React.memo(function SidebarHeader({
   const t = useTranslate()
   // Subscribe this memoized header to locale changes before using translate().
   useTranslation()
-  const sidebarBody = useAppStore((s) => s.sidebarBody ?? 'workspaces')
+  const sidebarBody = useAppStore((s) => s.sidebarBody ?? 'sessions')
   const groupBy = useAppStore((s) => s.groupBy)
   const setSidebarBody = useAppStore((s) => s.setSidebarBody)
   const updateSettings = useAppStore((s) => s.updateSettings)
   const agentsViewActive = sidebarBody === 'agents'
+  const sessionsViewActive = sidebarBody === 'sessions'
   const activityBadgeId = useId()
   const agentsSidebarIntroShown = useAppStore((s) => s.settings?.agentsSidebarIntroShown === true)
   const migratedFromExperimental = useAppStore(
@@ -62,10 +63,10 @@ const SidebarHeader = React.memo(function SidebarHeader({
     (s) => collapsible && s.collapsedGroups.has(PROJECTS_SECTION_GROUP_KEY)
   )
   const toggleCollapsedGroup = useAppStore((s) => s.toggleCollapsedGroup)
-  const sidebarTitle =
-    groupBy === 'repo'
-      ? t('dashboard.sidebar.projects', 'Projects')
-      : t('dashboard.sidebar.workspaces', 'Workspaces')
+  const showProjects = sessionsViewActive || groupBy === 'repo'
+  const sidebarTitle = showProjects
+    ? t('dashboard.sidebar.projects', 'Projects')
+    : t('dashboard.sidebar.workspaces', 'Workspaces')
   const activityLabel = t(
     agentsViewActive ? 'dashboard.sidebar.closeActivity' : 'dashboard.sidebar.openActivity',
     agentsViewActive ? 'Turn off activity view' : 'View activity'
@@ -86,7 +87,7 @@ const SidebarHeader = React.memo(function SidebarHeader({
   return (
     <SidebarSectionHeader
       title={sidebarTitle}
-      sectionId={groupBy === 'repo' ? 'projects' : 'workspaces'}
+      sectionId={showProjects ? 'projects' : 'workspaces'}
       reorderable={collapsible}
       fold={fold}
       tourTarget={groupBy === 'repo' ? 'projects-collapse-all' : undefined}
@@ -124,7 +125,7 @@ const SidebarHeader = React.memo(function SidebarHeader({
                       aria-label={activityLabel}
                       aria-pressed={agentsViewActive}
                       aria-describedby={activityBadgeId}
-                      onClick={() => setSidebarBody?.(agentsViewActive ? 'workspaces' : 'agents')}
+                      onClick={() => setSidebarBody?.(agentsViewActive ? 'sessions' : 'agents')}
                     >
                       <span className="relative h-5 w-6 shrink-0">
                         <Bell className="absolute left-0 top-1 size-3" />
@@ -155,6 +156,7 @@ const SidebarHeader = React.memo(function SidebarHeader({
           <SidebarHeaderActions
             onWorkspaceBoardMenuOpenChange={onWorkspaceBoardMenuOpenChange}
             agentsViewActive={agentsViewActive}
+            sessionsViewActive={sessionsViewActive}
             activityOptionsTarget={activityOptionsTarget}
           />
         </>
