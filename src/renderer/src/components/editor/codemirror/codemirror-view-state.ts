@@ -1,6 +1,12 @@
-import type { Text } from '@codemirror/state'
+import { EditorState, Text, type EditorStateConfig } from '@codemirror/state'
+import { historyField, redoDepth, undoDepth } from '@codemirror/commands'
 import type { EditorView } from '@codemirror/view'
-import { scrollTopCache, setWithLRU } from '../model-lifetime/retention/editor-view-state-cache'
+import {
+  codeMirrorHistoryCache,
+  scrollTopCache,
+  setWithLRU,
+  type CodeMirrorHistoryOwner
+} from '../model-lifetime/retention/editor-view-state-cache'
 
 type SavedCodeMirrorSelection = {
   anchor: number
@@ -8,6 +14,46 @@ type SavedCodeMirrorSelection = {
 }
 
 const codemirrorSelectionCache = new Map<string, SavedCodeMirrorSelection>()
+
+function historyCacheKey(owner: CodeMirrorHistoryOwner): string {
+  return JSON.stringify([owner.fileId, owner.fileKey, owner.viewStateKey])
+}
+
+export function retainCodeMirrorHistory(state: EditorState, owner: CodeMirrorHistoryOwner): void {
+  const history = state.field(historyField, false)
+  if (!history || (!undoDepth(state) && !redoDepth(state) && state.selection.ranges.length === 1)) {
+    return
+  }
+  setWithLRU(codeMirrorHistoryCache, historyCacheKey(owner), {
+    owner,
+    doc: state.doc,
+    selection: state.selection,
+    history
+  })
+}
+
+export function createCodeMirrorEditorState(
+  owner: CodeMirrorHistoryOwner | null,
+  config: EditorStateConfig & { doc: string }
+): EditorState {
+  const key = owner ? historyCacheKey(owner) : null
+  const saved = key ? codeMirrorHistoryCache.get(key) : undefined
+  if (!key || !saved) {
+    return EditorState.create(config)
+  }
+  codeMirrorHistoryCache.delete(key)
+  const doc = Text.of(config.doc.split(/\r\n?|\n/))
+  // A background save or external edit may make old change offsets unsafe.
+  if (!saved.doc.eq(doc)) {
+    return EditorState.create({ ...config, doc })
+  }
+  return EditorState.create({
+    ...config,
+    doc,
+    selection: saved.selection,
+    extensions: [config.extensions ?? [], historyField.init(() => saved.history)]
+  })
+}
 
 /** Listen to CodeMirror scroll changes with a 150ms trailing debounce to persist resting scrollTop. */
 export function installCodeMirrorScrollTracking(
@@ -51,7 +97,7 @@ export function restoreCodeMirrorViewState(
   restoreScroll: boolean
 ): void {
   const savedSel = codemirrorSelectionCache.get(viewStateKey)
-  if (savedSel) {
+  if (savedSel && view.state.selection.ranges.length === 1) {
     const maxOffset = view.state.doc.length
     view.dispatch({
       selection: {

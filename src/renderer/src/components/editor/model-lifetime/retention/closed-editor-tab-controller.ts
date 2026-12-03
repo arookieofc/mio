@@ -1,3 +1,4 @@
+import { discardCodeMirrorHistory } from './editor-view-state-cache'
 import { disposeGitGraphHistory } from '../../git-graph/git-graph-tab-controllers'
 import { dropRenamedBufferLineEnding } from '../identity/editor-model-rename-handoff'
 import type { StoreApi } from 'zustand'
@@ -261,6 +262,9 @@ export function attachClosedEditorTabCleanup(
           mode: file.mode,
           filePath: file.filePath,
           modelOwnerKey: priorOwnerOf(file)
+        }
+        if (file.mode === 'edit') {
+          discardCodeMirrorHistory(file.id)
         }
         if (file.mode === 'git-graph') {
           disposeGitGraphHistory(file.id)

@@ -1,10 +1,11 @@
-import type { Extension } from '@codemirror/state'
+import { EditorState, type Extension } from '@codemirror/state'
 import { autocompletion, closeBrackets, closeBracketsKeymap } from '@codemirror/autocomplete'
 import { defaultKeymap, history, historyKeymap, indentWithTab } from '@codemirror/commands'
 import { bracketMatching, foldGutter, foldKeymap, indentOnInput } from '@codemirror/language'
 import { search, searchKeymap } from '@codemirror/search'
 import {
   drawSelection,
+  EditorView,
   highlightActiveLine,
   highlightActiveLineGutter,
   keymap,
@@ -59,6 +60,11 @@ export function createCodeIntelExtensionBundle(
   }
   const document = new OpenIdeaEditorDocument(getContext)
   return [
+    EditorState.allowMultipleSelections.of(true),
+    // Ctrl/Cmd-click is reserved for navigating to definitions.
+    EditorView.clickAddsSelectionRange.of(
+      (event) => event.altKey && !event.ctrlKey && !event.metaKey
+    ),
     navigationDocument.of({ document, context: getContext }),
     createCodeLspSyncExtension(getContext, document),
     openIdeaInlayHints(document),

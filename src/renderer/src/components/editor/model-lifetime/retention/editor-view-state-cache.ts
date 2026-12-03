@@ -1,6 +1,7 @@
 import type { editor, ISelection } from 'monaco-editor'
+import type { EditorSelection, Text } from '@codemirror/state'
 
-// Twenty entries covers typical recent files; eviction only loses scroll position, not correctness.
+// Twenty entries covers typical recent files while bounding retained editor state.
 const CACHE_MAX_ENTRIES = 20
 
 /** Bound module-scoped maps with insertion-order LRU, evicting one oldest entry after each set. Consumers may supply their own limit. */
@@ -26,6 +27,26 @@ export const scrollTopCache = new Map<string, number>()
 
 // Keep cursor/selection changes outside Zustand for the same no-rerender reason.
 export const editorSelectionCache = new Map<string, readonly ISelection[]>()
+
+export type CodeMirrorHistoryOwner = { fileId: string; fileKey: string; viewStateKey: string }
+
+export const codeMirrorHistoryCache = new Map<
+  string,
+  {
+    owner: CodeMirrorHistoryOwner
+    doc: Text
+    selection: EditorSelection
+    history: unknown
+  }
+>()
+
+export function discardCodeMirrorHistory(fileId: string): void {
+  for (const [key, snapshot] of codeMirrorHistoryCache) {
+    if (snapshot.owner.fileId === fileId) {
+      codeMirrorHistoryCache.delete(key)
+    }
+  }
+}
 
 // Store pdf.js user-space locations; pixel offsets drift when pane width/zoom rebuilds page layout.
 export type PdfViewPosition = { pageNumber: number; top: number; left: number }
