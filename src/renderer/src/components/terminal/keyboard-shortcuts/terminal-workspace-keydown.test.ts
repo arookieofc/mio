@@ -25,7 +25,7 @@ function controller(): TerminalActivationController {
   return {
     activeWorktreeId: MAIN_WORKTREE_ID,
     terminalShortcutPolicy: 'orca-first'
-  } as TerminalActivationController
+  } as unknown as TerminalActivationController
 }
 
 describe('tab.reopenClosed workspace target', () => {
