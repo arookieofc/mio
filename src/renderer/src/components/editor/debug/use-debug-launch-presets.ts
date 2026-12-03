@@ -1,42 +1,119 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import {
   resolveEditorHost,
   type OpenIdeaEditorContext
 } from '@/lib/editor/file-operations/editor-language-host'
+import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
+import { toRuntimeWorktreeSelector } from '@/runtime/rpc/targets/runtime-worktree-selector'
+import {
+  getRuntimeEnvironmentRevision,
+  onRuntimeEnvironmentRevisionsPublished
+} from '@/runtime/rpc/environment-revisions/runtime-environment-revision'
+import type { OpenIdeaRunResult } from '../../../../../shared/rpc-contract/editor/openidea-run'
 import type { DebugDiscoveredLaunchConfig } from '@/store/debug/debug-session-types'
 import { invokeNative, isTauriNativeHost } from '@/web/tauri-native-host'
 
-export function useDebugLaunchPresets(
-  context: OpenIdeaEditorContext | undefined
-): DebugDiscoveredLaunchConfig[] {
-  const local = Boolean(
-    context && resolveEditorHost(context)?.kind === 'local' && isTauriNativeHost()
+import { useDebugSessionStore } from '@/store/debug/use-debug-session-store'
+
+export const MANUAL_LAUNCH_PRESET = '__manual__'
+type Presets = DebugDiscoveredLaunchConfig[]
+
+export function useDebugLaunchPresets(context: OpenIdeaEditorContext | undefined) {
+  const target = context && resolveEditorHost(context)
+  const local = target?.kind === 'local'
+  const environmentId = target?.kind === 'environment' ? target.environmentId : undefined
+  const revision = useSyncExternalStore(onRuntimeEnvironmentRevisionsPublished, () =>
+    environmentId ? getRuntimeEnvironmentRevision(environmentId) : undefined
   )
   const file = context?.filePath
   const root = context?.workspaceRoot
-  const [result, setResult] = useState<{
-    file: string
-    root?: string | null
-    configs: DebugDiscoveredLaunchConfig[]
-  }>()
+  const worktreeId = context?.worktreeId
+  const workspace = JSON.stringify([local, environmentId, revision, worktreeId ?? root ?? file])
+  const selectedId = useDebugSessionStore((s) => s.selectedLaunchPresets[workspace])
+  const selection = (configs: Presets) =>
+    selectedId === MANUAL_LAUNCH_PRESET
+      ? null
+      : (configs.find((c) => c.id === selectedId) ?? configs[0] ?? null)
+  const key = JSON.stringify([local, environmentId, revision, worktreeId, root, file])
+  const [result, setResult] = useState<{ key: string; configs: Presets }>()
+  const request = useRef<{ key: string; ready: Promise<Presets> } | null>(null)
   useEffect(() => {
-    if (!local || !file) {
-      return
-    }
-    let current = true
-    void invokeNative<DebugDiscoveredLaunchConfig[]>('poc_debug_discover_launch_configs', {
-      workspaceRoot: root,
-      activeFile: file
-    })
-      .then((configs) => {
-        if (current) {
-          setResult({ file, root, configs })
+    const abort = new AbortController()
+    async function discover(): Promise<Presets> {
+      if (!file || (!local && !environmentId)) {
+        return []
+      }
+      const native = () =>
+        local && isTauriNativeHost()
+          ? invokeNative<Presets>('poc_debug_discover_launch_configs', {
+              workspaceRoot: root,
+              activeFile: file
+            }).catch(() => [])
+          : Promise.resolve<Presets>([])
+      if (!worktreeId || !root) {
+        return native()
+      }
+      const target = environmentId
+        ? { kind: 'environment' as const, environmentId }
+        : { kind: 'local' as const }
+      const options = {
+        background: true,
+        wake: false,
+        signal: abort.signal,
+        expectedEnvironmentPairingRevision: revision
+      }
+      if (local && isTauriNativeHost()) {
+        const status = await callRuntimeRpc<{ configured: boolean; debugPresetsProtocol?: number }>(
+          target,
+          'editor.openIdeaStatus',
+          {},
+          options
+        ).catch(() => null)
+        if (!status?.configured || status.debugPresetsProtocol !== 1) {
+          return native()
         }
-      })
-      .catch(() => {})
-    return () => {
-      current = false
+      }
+      const reply = await callRuntimeRpc<OpenIdeaRunResult>(
+        target,
+        'editor.projectRun',
+        {
+          worktree: toRuntimeWorktreeSelector(worktreeId),
+          operation: { kind: 'debugPresets', activeFile: file }
+        },
+        options
+      ).catch(() => null)
+      return reply?.kind === 'debugPresets'
+        ? [...reply.presets, ...(await native()).filter((p) => p.source !== 'launch.json')]
+        : []
     }
-  }, [file, root, local])
-  return local && result && result.file === file && result.root === root ? result.configs : []
+    const ready = discover()
+    request.current = { key, ready }
+    void ready.then((configs) => {
+      if (!abort.signal.aborted) {
+        setResult({ key, configs })
+      }
+    })
+    return () => {
+      request.current = null
+      abort.abort()
+    }
+  }, [key, file, root, worktreeId, local, environmentId, revision])
+  const configs = result?.key === key ? result.configs : []
+  return {
+    configs,
+    selected: selection(configs),
+    select: (id: string) => useDebugSessionStore.getState().selectLaunchPreset(workspace, id),
+    loading: result?.key !== key,
+    async forLaunch() {
+      const pending = request.current
+      if (!pending || pending.key !== key) {
+        return undefined
+      }
+      const presets = await pending.ready
+      return request.current === pending &&
+        (!environmentId || getRuntimeEnvironmentRevision(environmentId) === revision)
+        ? selection(presets)
+        : undefined
+    }
+  }
 }

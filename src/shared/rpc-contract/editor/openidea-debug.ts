@@ -102,6 +102,14 @@ export const OpenIdeaDebugRequest = lazyZodSchema(() => {
 })
 
 export type OpenIdeaDebugOperation = z.infer<typeof OpenIdeaDebugRequest>['operation']
+export type WorkspaceDebugPreset = Extract<
+  OpenIdeaDebugOperation,
+  { command: 'start' }
+>['config'] & {
+  id: string
+  source: string
+}
+
 export const OpenIdeaDebugEventSchema = lazyZodSchema(() => {
   const threadId = z.number().int()
   const name = z.string()

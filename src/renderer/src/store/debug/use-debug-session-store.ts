@@ -11,6 +11,7 @@ import { createDebugEvaluationActions } from './debug-session-evaluation'
 import { createDebugExecutionActions } from './debug-session-execution'
 import {
   createDebugSessionEventHandlers,
+  clearDebugFrameValues,
   pushFileBreakpoints,
   type DebugGet,
   type DebugSessionState,
@@ -66,8 +67,6 @@ export type {
 } from './debug-session-types'
 
 const persistedBreakpoints = loadPersistedBreakpoints()
-const persistedWatches = loadPersistedWatches()
-const persistedFunctionBreakpoints = loadPersistedFunctionBreakpoints()
 
 let launchGeneration = 0
 let launchInFlight = false
@@ -90,11 +89,14 @@ function persistFileBreakpoints(
 }
 
 export const useDebugSessionStore = create<DebugSessionState>((set, get) => ({
+  selectedLaunchPresets: {},
+  selectLaunchPreset: (workspace, id) =>
+    set((s) => ({ selectedLaunchPresets: { ...s.selectedLaunchPresets, [workspace]: id } })),
   breakpointsByFile: persistedBreakpoints.byKey,
   breakpointPathsByKey: persistedBreakpoints.pathsByKey,
   breakpointStatesByFile: {},
   breakpointsMuted: false,
-  functionBreakpoints: persistedFunctionBreakpoints,
+  functionBreakpoints: loadPersistedFunctionBreakpoints(),
   adapterStatuses: [],
   installingAdapterId: null,
   missingAdapterOffer: null,
@@ -111,7 +113,7 @@ export const useDebugSessionStore = create<DebugSessionState>((set, get) => ({
   capabilities: null,
   pendingExceptionFilterChoices: null,
   exceptionFilterChoices: {},
-  watches: persistedWatches,
+  watches: loadPersistedWatches(),
   supportsProgramInput: false,
   stoppedLocation: null,
   smartStep: null,
@@ -177,8 +179,7 @@ export const useDebugSessionStore = create<DebugSessionState>((set, get) => ({
       missingAdapterOffer: null,
       threads: [],
       frames: [],
-      scopes: [],
-      variablesByRef: {},
+      ...clearDebugFrameValues(get().watches),
       capabilities: null,
       pendingExceptionFilterChoices: null,
       supportsProgramInput: false,
@@ -212,6 +213,9 @@ export const useDebugSessionStore = create<DebugSessionState>((set, get) => ({
             sessionsById: {},
             stoppedLocation: null,
             pendingExceptionFilterChoices: null,
+            frames: [],
+            activeFrameId: null,
+            ...clearDebugFrameValues(get().watches),
             lastError: message
           })
         }
@@ -286,8 +290,7 @@ export const useDebugSessionStore = create<DebugSessionState>((set, get) => ({
       activeThreadId: null,
       activeFrameId: null,
       frames: [],
-      scopes: [],
-      variablesByRef: {},
+      ...clearDebugFrameValues(get().watches),
       capabilities: null,
       pendingExceptionFilterChoices: null,
       supportsProgramInput: false,

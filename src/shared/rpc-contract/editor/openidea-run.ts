@@ -1,3 +1,4 @@
+import type { WorkspaceDebugPreset } from './openidea-debug'
 import { z } from 'zod'
 import { lazyZodSchema } from '../../schema/lazy-zod-schema'
 import { WorktreeSelector } from '../filesystem/files-target-params'
@@ -7,6 +8,7 @@ export const OpenIdeaRunParams = lazyZodSchema(() => {
   return WorktreeSelector.extend({
     operation: z.discriminatedUnion('kind', [
       z.object({ kind: z.literal('catalog') }),
+      z.object({ kind: z.literal('debugPresets'), activeFile: z.string().min(1).max(32768) }),
       z.object({
         kind: z.literal('start'),
         handle,
@@ -58,6 +60,7 @@ export type ProjectRunSnapshot = ProjectRunSummary & {
 export type OpenIdeaRunResult =
   | { kind: 'restricted'; root: string }
   | { kind: 'catalog'; configs: ProjectRunConfig[]; runs: ProjectRunSummary[] }
+  | { kind: 'debugPresets'; presets: WorkspaceDebugPreset[] }
   | { kind: 'unchanged' }
   | { kind: 'run'; run: ProjectRunSnapshot }
   | { kind: 'source'; location: { relativePath: string; line: number; column: number } | null }

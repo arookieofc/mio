@@ -26,7 +26,9 @@ export async function runDebugCommand(
   switch (op.command) {
     case 'start': {
       const config = op.config
-      const program = config.program ? await canonicalProjectPath(root, config.program) : null
+      const program = config.program
+        ? await canonicalProjectPath(root, config.program, config.adapter === 'delve')
+        : null
       const cwd = config.cwd ? await canonicalProjectPath(root, config.cwd, true) : root
       return server.invoke<number>('debug_start', { config: { ...config, program, cwd } })
     }

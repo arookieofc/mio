@@ -8,6 +8,7 @@ import type {
   ProjectTestCase
 } from '../../../shared/rpc-contract/editor/openidea-run'
 import { acquireOpenIdeaProject } from './openidea-project'
+import { readWorkspaceDebugPresets } from './openidea-debug-presets'
 import { loadRunConfigs } from './openidea-run-configs'
 import { readRunReports, runTestSource } from './openidea-run-reports'
 
@@ -229,7 +230,7 @@ export async function runProjectOperation(
   owner: Owner,
   op: OpenIdeaRunOperation
 ): Promise<OpenIdeaRunResult> {
-  if (op.kind === 'catalog') {
+  if (op.kind === 'catalog' || op.kind === 'debugPresets') {
     const held = await acquireOpenIdeaProject(binary, owner.root, owner.caller)
     try {
       const trust = await held.server.invoke<{ trusted: boolean }>('project_trust_status', {
@@ -237,6 +238,12 @@ export async function runProjectOperation(
       })
       if (!trust.trusted) {
         return { kind: 'restricted', root: owner.root }
+      }
+      if (op.kind === 'debugPresets') {
+        return {
+          kind: 'debugPresets',
+          presets: await readWorkspaceDebugPresets(owner.root, op.activeFile)
+        }
       }
       const configs = await loadRunConfigs(held.server)
       return {

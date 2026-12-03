@@ -82,6 +82,7 @@ export default function OpenIdeaCodeEditor({
   autoHeight = false
 }: OpenIdeaCodeEditorProps): React.JSX.Element {
   const containerRef = useRef<HTMLDivElement | null>(null)
+  const launchDebugRef = useRef<(() => void) | null>(null)
   const viewRef = useRef<EditorView | null>(null)
   const languageCompartmentRef = useRef(new Compartment())
   const themeCompartmentRef = useRef(new Compartment())
@@ -171,6 +172,7 @@ export default function OpenIdeaCodeEditor({
       filePath: propsRef.current.filePath,
       fileKey: propsRef.current.fileKey,
       readOnly: propsRef.current.readOnly,
+      launchDebug: launchDebugRef.current,
       onSave: (saved) => {
         notifyLspDidSave(getNavCtx(), saved)
         propsRef.current.onSave(serialize(saved, propsRef.current.content))
@@ -390,6 +392,7 @@ export default function OpenIdeaCodeEditor({
       />
       {showDebugBar ? (
         <EditorDebugBar
+          launchRef={launchDebugRef}
           filePath={filePath}
           relativePath={relativePath}
           source={noteSource}

@@ -3,8 +3,8 @@ import { resolveEditorHost } from '@/lib/editor/file-operations/editor-language-
 import { toRuntimeExecutionHostId } from '../../../../../shared/execution-host/execution-host'
 import { openWorkspaceEditorDialog, workspaceEditorActions } from '../workspace-editor-actions'
 import { debugFileKey } from '@/store/debug/debug-file-owner'
-import { useDebugLaunchPresets } from './use-debug-launch-presets'
-import { useMemo, useState } from 'react'
+import { MANUAL_LAUNCH_PRESET, useDebugLaunchPresets } from './use-debug-launch-presets'
+import { useImperativeHandle, useMemo, useState, type Ref } from 'react'
 import { Ban, Bug, ChevronDown, ChevronUp, CircleDot, Play, Plug } from 'lucide-react'
 import { Button } from '../../ui/button'
 import { EditorLspStatusControls } from '../code-intelligence/EditorLspStatusControls'
@@ -34,14 +34,13 @@ const ADAPTER_IDS: readonly DebugAdapterId[] = [
   'rdbg'
 ]
 
-const MANUAL_OPTION_VALUE = '__manual__'
-
 export function EditorDebugBar({
   filePath,
   relativePath,
   source,
   worktreeId,
   language = '',
+  launchRef,
   onOpenOutline,
   onSmartStepInto
 }: {
@@ -50,10 +49,10 @@ export function EditorDebugBar({
   source?: OpenIdeaEditorContext['source']
   worktreeId?: string
   language?: string
+  launchRef: Ref<() => void>
   onOpenOutline?: () => void
   onSmartStepInto?: () => void
 }): React.JSX.Element {
-  const [selectedConfigId, setSelectedConfigId] = useState<string | null>(null)
   const [manualAdapter, setManualAdapter] = useState<DebugAdapterId | null>(null)
   const [requestMode, setRequestMode] = useState<'launch' | 'attach'>('launch')
   const [argsText, setArgsText] = useState('')
@@ -109,43 +108,34 @@ export function EditorDebugBar({
       : target?.kind === 'local'
         ? 'local'
         : null
-  const discoveredConfigs = useDebugLaunchPresets(context)
+  const presets = useDebugLaunchPresets(context)
+  const discoveredConfigs = presets.configs
   const isActive = status === 'starting' || status === 'running' || status === 'stopped'
   const isStopped = status === 'stopped'
   const sessionsList = Object.values(sessionsById)
   const activeAdapter = manualAdapter ?? inferAdapterForFile(filePath)
-  const matchedPreset =
-    selectedConfigId === MANUAL_OPTION_VALUE
-      ? null
-      : (discoveredConfigs.find((c) => c.id === selectedConfigId) ?? discoveredConfigs[0] ?? null)
-  const selectorValue = matchedPreset ? matchedPreset.id : MANUAL_OPTION_VALUE
+  const matchedPreset = presets.selected
+  const selectorValue = matchedPreset?.id ?? MANUAL_LAUNCH_PRESET
 
-  const handleLaunch = (): void => {
-    if (matchedPreset) {
-      const parsedExtraArgs = argsText
-        .trim()
-        .split(/\s+/)
-        .filter((part) => part.length > 0)
+  const handleLaunch = async (): Promise<void> => {
+    const preset = await presets.forLaunch()
+    if (preset === undefined) {
+      return
+    }
+    const parsedArgs = argsText.trim().split(/\s+/).filter(Boolean)
+    if (preset) {
       void startSession(
         {
-          name: matchedPreset.name,
-          adapter: matchedPreset.adapter,
-          request: matchedPreset.request,
-          program: matchedPreset.program,
-          args: parsedExtraArgs.length > 0 ? parsedExtraArgs : matchedPreset.args,
-          cwd: cwdOverride.trim() || matchedPreset.cwd || workspaceRoot || undefined,
-          env: matchedPreset.env,
-          extraJson: extraJson.trim() || matchedPreset.extraJson
+          ...preset,
+          args: parsedArgs.length ? parsedArgs : preset.args,
+          cwd: cwdOverride.trim() || preset.cwd || workspaceRoot || undefined,
+          extraJson: extraJson.trim() || preset.extraJson
         },
         context
       )
       return
     }
     const parentDir = filePath.replace(/[\\/][^\\/]+$/, '')
-    const parsedArgs = argsText
-      .trim()
-      .split(/\s+/)
-      .filter((part) => part.length > 0)
     void startSession(
       {
         name: relativePath || filePath,
@@ -160,6 +150,8 @@ export function EditorDebugBar({
       context
     )
   }
+
+  useImperativeHandle(launchRef, () => handleLaunch)
 
   // Step-in targets are debugger-provided (a handful), not an unbounded host list.
   const renderSmartStepTarget = (target: DebugStepInTarget): React.JSX.Element => (
@@ -201,7 +193,7 @@ export function EditorDebugBar({
               aria-label={t('auto.components.editor.debug.launchPresetLabel', 'Launch Config')}
               disabled={isActive}
               value={selectorValue}
-              onChange={(e) => setSelectedConfigId(e.target.value)}
+              onChange={(e) => presets.select(e.target.value)}
               className="h-6 max-w-52 rounded border border-border/70 bg-background px-1.5 text-[11px] text-foreground outline-none focus:border-primary disabled:opacity-50"
             >
               {discoveredConfigs.map((cfg) => (
@@ -209,7 +201,7 @@ export function EditorDebugBar({
                   [{cfg.source}] {cfg.name}
                 </option>
               ))}
-              <option value={MANUAL_OPTION_VALUE}>
+              <option value={MANUAL_LAUNCH_PRESET}>
                 {t('auto.components.editor.debug.manualConfigOption', 'Custom Adapter...')}
               </option>
             </select>
@@ -238,7 +230,13 @@ export function EditorDebugBar({
 
           {!isActive ? (
             <>
-              <Button type="button" size="xs" variant="outline" onClick={handleLaunch}>
+              <Button
+                type="button"
+                size="xs"
+                variant="outline"
+                disabled={presets.loading}
+                onClick={handleLaunch}
+              >
                 <Play className="size-3 text-status-success" />
                 {matchedPreset
                   ? matchedPreset.request === 'attach'

@@ -1,14 +1,8 @@
+import type { WorkspaceDebugPreset } from '../../../../shared/rpc-contract/editor/openidea-debug'
 import type { OpenIdeaEditorContext } from '@/lib/editor/file-operations/editor-language-host'
 import type { ExecutionHostId } from '../../../../shared/execution-host/execution-host'
 
-export type DebugAdapterId =
-  | 'debugpy'
-  | 'js-debug'
-  | 'codelldb'
-  | 'delve'
-  | 'lldb-dap'
-  | 'netcoredbg'
-  | 'rdbg'
+export type DebugAdapterId = WorkspaceDebugPreset['adapter']
 
 export type DebugBreakpoint = {
   line: number
@@ -147,29 +141,9 @@ export type DebugWatchEntry = {
   error?: string
 }
 
-export type DebugDiscoveredLaunchConfig = {
-  id: string
-  name: string
-  source: string
-  adapter: DebugAdapterId
-  request: 'launch' | 'attach'
-  program?: string | null
-  args: string[]
-  cwd?: string | null
-  env: Record<string, string>
-  extraJson?: string | null
-}
+export type DebugDiscoveredLaunchConfig = WorkspaceDebugPreset
 
-export type DebugLaunchConfig = {
-  name: string
-  adapter: DebugAdapterId
-  request: 'launch' | 'attach'
-  program?: string | null
-  args: string[]
-  cwd?: string | null
-  env: Record<string, string>
-  extraJson?: string | null
-}
+export type DebugLaunchConfig = Omit<WorkspaceDebugPreset, 'id' | 'source'>
 
 export type DebugAdapterStatus = {
   id: DebugAdapterId

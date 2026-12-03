@@ -1,5 +1,5 @@
 import { invokeDebug, hasDebugTransport } from './debug-runtime-connection'
-import { isSessionFile, navigateToDebugSource, sessionFileKey } from './debug-file-owner'
+import { isSessionFile, sessionFileKey } from './debug-file-owner'
 import type { OpenIdeaEditorContext } from '@/lib/editor/file-operations/editor-language-host'
 import type { DebugEventBridgeHandlers } from './debug-event-bridge'
 import type { DebugDataBreakpointActions } from './debug-data-breakpoints'
@@ -24,6 +24,8 @@ import {
 } from './debug-session-types'
 
 type DebugCoreSessionState = {
+  selectedLaunchPresets: Record<string, string>
+  selectLaunchPreset: (workspace: string, id: string) => void
   breakpointsByFile: Record<string, DebugBreakpoint[]>
   breakpointPathsByKey: Record<string, string>
   breakpointStatesByFile: Record<string, DebugBreakpointState[]>
@@ -110,6 +112,14 @@ export type DebugSet = (
   partial: Partial<DebugSessionState> | ((s: DebugSessionState) => Partial<DebugSessionState>)
 ) => void
 export type DebugGet = () => DebugSessionState
+
+export function clearDebugFrameValues(watches: DebugWatchEntry[]) {
+  return {
+    scopes: [],
+    variablesByRef: {},
+    watches: watches.map(({ id, expression }) => ({ id, expression }))
+  }
+}
 
 export function captureDebugFrame(get: DebugGet): () => boolean {
   const { activeSessionId, activeFrameId, frames, status } = get()
@@ -208,7 +218,15 @@ export function createDebugSessionEventHandlers(
         if (sid !== s.activeSessionId) {
           return { sessionsById }
         }
-        return { sessionsById, status: 'running', stoppedLocation: null, smartStep: null }
+        return {
+          sessionsById,
+          status: 'running',
+          frames: [],
+          activeFrameId: null,
+          stoppedLocation: null,
+          smartStep: null,
+          ...clearDebugFrameValues(s.watches)
+        }
       }),
     onThreadChanged: (sid, threads) => {
       if (sid === get().activeSessionId) {
@@ -247,7 +265,7 @@ export function createDebugSessionEventHandlers(
           activeThreadId: null,
           activeFrameId: null,
           frames: [],
-          scopes: [],
+          ...clearDebugFrameValues(s.watches),
           capabilities: null,
           pendingExceptionFilterChoices: null,
           supportsProgramInput: false,
@@ -272,21 +290,15 @@ export function createDebugSessionEventHandlers(
           activeThreadId: stop.threadId,
           activeFrameId: top?.id ?? null,
           frames,
-          scopes: [],
-          variablesByRef: {},
+          ...clearDebugFrameValues(s.watches),
           capabilities: capabilities ?? s.capabilities,
           supportsProgramInput: Boolean(sessionsById[sessionId]?.supportsProgramInput),
           smartStep: null,
-          stoppedLocation: top?.path
-            ? { fileKey: sessionFileKey(top.path), filePath: top.path, line: top.line }
-            : null
+          stoppedLocation: null
         }
       })
       if (top) {
-        if (top.path) {
-          navigateToDebugSource(top.path, top.line, top.column)
-        }
-        await get().selectFrame(top.id, false)
+        await get().selectFrame(top.id)
       }
     },
     onError: (lastError) => set({ lastError })

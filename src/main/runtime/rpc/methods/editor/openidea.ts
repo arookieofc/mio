@@ -79,6 +79,7 @@ export const OPENIDEA_METHODS = [
       toolsProtocol: 1,
       serviceInstallProtocol: 1,
       dataBreakpointsProtocol: 1,
+      debugPresetsProtocol: 1,
       debugProtocol: 1
     })
   }),

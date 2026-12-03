@@ -1,6 +1,7 @@
 import { invokeDebug, hasDebugTransport, type DebugCommand } from './debug-runtime-connection'
 import {
   captureDebugFrame,
+  clearDebugFrameValues,
   type DebugGet,
   type DebugSessionState,
   type DebugSet
@@ -59,7 +60,9 @@ export function createDebugExecutionActions(set: DebugSet, get: DebugGet): Debug
         status: info.status,
         supportsProgramInput: Boolean(info.supportsProgramInput),
         frames: [],
-        scopes: [],
+        ...clearDebugFrameValues(get().watches),
+        activeThreadId: null,
+        capabilities: null,
         activeFrameId: null,
         stoppedLocation: null,
         smartStep: null
@@ -84,10 +87,18 @@ export function createDebugExecutionActions(set: DebugSet, get: DebugGet): Debug
 
     selectThread: async (threadId) => {
       const sid = get().activeSessionId
-      set({ activeThreadId: threadId, smartStep: null })
-      if (sid === null || !hasDebugTransport()) {
+      if (sid === null || get().status !== 'stopped' || !hasDebugTransport()) {
+        set({ activeThreadId: threadId, smartStep: null })
         return
       }
+      set({
+        activeThreadId: threadId,
+        activeFrameId: null,
+        frames: [],
+        stoppedLocation: null,
+        smartStep: null,
+        ...clearDebugFrameValues(get().watches)
+      })
       const current = captureDebugFrame(get)
       try {
         const frames = await invokeDebug<DebugStackFrame[]>('stack_trace', {
@@ -100,16 +111,15 @@ export function createDebugExecutionActions(set: DebugSet, get: DebugGet): Debug
         const top = frames[0]
         set({
           frames,
-          activeFrameId: top?.id ?? null,
-          stoppedLocation: top?.path
-            ? { fileKey: sessionFileKey(top.path), filePath: top.path, line: top.line }
-            : null
+          activeFrameId: top?.id ?? null
         })
         if (top) {
           await get().selectFrame(top.id, true)
         }
       } catch (err) {
-        set({ lastError: err instanceof Error ? err.message : String(err) })
+        if (current()) {
+          set({ lastError: err instanceof Error ? err.message : String(err) })
+        }
       }
     },
 
@@ -157,23 +167,20 @@ export function createDebugExecutionActions(set: DebugSet, get: DebugGet): Debug
     ...createDebugSmartStepActions(set, get),
 
     selectFrame: async (frameId, navigate = true) => {
-      const { activeSessionId, frames } = get()
-      set({ activeFrameId: frameId })
-      if (navigate) {
-        const target = frames.find((f) => f.id === frameId)
-        if (target?.path) {
-          set({
-            stoppedLocation: {
-              fileKey: sessionFileKey(target.path),
-              filePath: target.path,
-              line: target.line
-            }
-          })
-          navigateToDebugSource(target.path, target.line, target.column)
-        }
-      }
-      if (activeSessionId === null) {
+      const { activeSessionId, activeFrameId, frames, status, watches } = get()
+      const target = frames.find((frame) => frame.id === frameId)
+      if (!target || activeSessionId === null || status !== 'stopped') {
         return
+      }
+      set({
+        activeFrameId: frameId,
+        ...(frameId !== activeFrameId ? clearDebugFrameValues(watches) : {}),
+        stoppedLocation: target.path
+          ? { fileKey: sessionFileKey(target.path), filePath: target.path, line: target.line }
+          : null
+      })
+      if (navigate && target.path) {
+        navigateToDebugSource(target.path, target.line, target.column)
       }
       const current = captureDebugFrame(get)
       try {
@@ -194,7 +201,9 @@ export function createDebugExecutionActions(set: DebugSet, get: DebugGet): Debug
           void get().refreshWatches()
         }
       } catch (err) {
-        set({ lastError: err instanceof Error ? err.message : String(err) })
+        if (current()) {
+          set({ lastError: err instanceof Error ? err.message : String(err) })
+        }
       }
     },
 
@@ -214,7 +223,9 @@ export function createDebugExecutionActions(set: DebugSet, get: DebugGet): Debug
         }
         set((s) => ({ variablesByRef: { ...s.variablesByRef, [reference]: vars } }))
       } catch (err) {
-        set({ lastError: err instanceof Error ? err.message : String(err) })
+        if (current()) {
+          set({ lastError: err instanceof Error ? err.message : String(err) })
+        }
       }
     },
 
@@ -250,7 +261,9 @@ export function createDebugExecutionActions(set: DebugSet, get: DebugGet): Debug
         })
         void get().refreshWatches()
       } catch (err) {
-        set({ lastError: err instanceof Error ? err.message : String(err) })
+        if (current()) {
+          set({ lastError: err instanceof Error ? err.message : String(err) })
+        }
       }
     }
   }
