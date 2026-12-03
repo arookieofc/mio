@@ -2,16 +2,16 @@ import {
   PLUGIN_DECLARATIVE_EDIT_PROP,
   pluginDeclarativeValueControl
 } from '../plugin-declarative-message-names'
-import { Fragment, isMioElement, type MioComponent } from './declarative-elements'
+import { Fragment, isOrcaElement, type OrcaComponent } from './declarative-elements'
 
-export type MioWireNode = {
+export type OrcaWireNode = {
   type: string
   key: string
   props: Record<string, unknown>
-  children: (MioWireNode | string)[]
+  children: (OrcaWireNode | string)[]
 }
-export type MioCallback = (...args: unknown[]) => unknown
-export type MioEvaluation = { tree: MioWireNode | null; callbacks: Map<string, MioCallback> }
+export type OrcaCallback = (...args: unknown[]) => unknown
+export type OrcaEvaluation = { tree: OrcaWireNode | null; callbacks: Map<string, OrcaCallback> }
 
 // Why: a clean error beats a guest stack overflow from a self-rendering component.
 const MAX_EVALUATION_DEPTH = 512
@@ -24,7 +24,7 @@ const IGNORED_PROPS: ReadonlySet<string> = new Set([
   PLUGIN_DECLARATIVE_EDIT_PROP
 ])
 
-function isCallback(value: unknown): value is MioCallback {
+function isCallback(value: unknown): value is OrcaCallback {
   return typeof value === 'function'
 }
 
@@ -87,7 +87,7 @@ function withoutUndefined(value: unknown): unknown {
   return copy
 }
 
-function assertUniqueKeys(children: (MioWireNode | string)[], parent: string): void {
+function assertUniqueKeys(children: (OrcaWireNode | string)[], parent: string): void {
   const seen = new Set<string>()
   for (const child of children) {
     if (typeof child !== 'string') {
@@ -116,12 +116,12 @@ function hashId(text: string): string {
  * counting null/false gaps), and every function prop an id derived from the node's key path and the
  * prop name, so the same control keeps the same id across renders.
  */
-export function evaluateMioTree(
-  component: MioComponent,
+export function evaluateOrcaTree(
+  component: OrcaComponent,
   /** Newest edit id processed per value control's onChange callback. */
   editsSeen: ReadonlyMap<string, number> = new Map()
-): MioEvaluation {
-  const callbacks = new Map<string, MioCallback>()
+): OrcaEvaluation {
+  const callbacks = new Map<string, OrcaCallback>()
 
   function callbackId(path: string, prop: string): string {
     const base = hashId(`${path}|${prop}`)
@@ -138,9 +138,11 @@ export function evaluateMioTree(
     key: string,
     parentPath: string,
     depth: number
-  ): MioWireNode {
+  ): OrcaWireNode {
     if (!/^[A-Z]/.test(type)) {
-      throw new TypeError(`<${type.slice(0, 64)}> is not an Mio component; panels never render DOM`)
+      throw new TypeError(
+        `<${type.slice(0, 64)}> is not an Orca component; panels never render DOM`
+      )
     }
     const path = `${parentPath}/${key}`
     const wireProps: Record<string, unknown> = {}
@@ -164,7 +166,7 @@ export function evaluateMioTree(
       wireProps[PLUGIN_DECLARATIVE_EDIT_PROP] =
         typeof id === 'string' ? (editsSeen.get(id) ?? 0) : 0
     }
-    const children: (MioWireNode | string)[] = []
+    const children: (OrcaWireNode | string)[] = []
     const list = Array.isArray(props.children) ? props.children : [props.children]
     list.forEach((child, index) => emit(child, `#${index}`, '', children, path, depth + 1))
     assertUniqueKeys(children, `<${type}>`)
@@ -176,7 +178,7 @@ export function evaluateMioTree(
     value: unknown,
     slot: string,
     scope: string,
-    out: (MioWireNode | string)[],
+    out: (OrcaWireNode | string)[],
     parentPath: string,
     depth: number
   ): void {
@@ -196,7 +198,7 @@ export function evaluateMioTree(
       )
       return
     }
-    if (!isMioElement(value)) {
+    if (!isOrcaElement(value)) {
       throw new TypeError(`a ${describe(value)} is not a valid child; render a component or text`)
     }
     const { type, props } = value
@@ -209,11 +211,11 @@ export function evaluateMioTree(
     } else if (typeof type === 'string') {
       out.push(hostNode(type, props, key, parentPath, depth))
     } else {
-      throw new TypeError('invalid element type; import components from "mio"')
+      throw new TypeError('invalid element type; import components from "orca"')
     }
   }
 
-  const root: (MioWireNode | string)[] = []
+  const root: (OrcaWireNode | string)[] = []
   emit(component({}), '#0', '', root, '', 0)
   const nodes = root.map((child, index) =>
     typeof child === 'string'

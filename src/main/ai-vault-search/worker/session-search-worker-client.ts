@@ -18,7 +18,7 @@ export function sessionSearchWorkerFactory() {
     throw new Error(`Session search worker entry not found: ${path}`)
   }
   return spawnWorkerThread(path, {
-    name: 'mio-session-search',
+    name: 'orca-session-search',
     resourceLimits: { maxOldGenerationSizeMb: 256 }
   })
 }

@@ -12,7 +12,7 @@ type RelationMutationResponse = {
 }
 
 const CREATE_RELATION_MUTATION = `
-  mutation MioLinearCreateIssueRelation($input: IssueRelationCreateInput!) {
+  mutation OrcaLinearCreateIssueRelation($input: IssueRelationCreateInput!) {
     issueRelationCreate(input: $input) {
       success
       issueRelation {
@@ -26,7 +26,7 @@ const CREATE_RELATION_MUTATION = `
 `
 
 const DELETE_RELATION_MUTATION = `
-  mutation MioLinearDeleteIssueRelation($id: String!) {
+  mutation OrcaLinearDeleteIssueRelation($id: String!) {
     issueRelationDelete(id: $id) { success }
   }
 `

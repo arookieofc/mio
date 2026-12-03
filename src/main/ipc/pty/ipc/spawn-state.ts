@@ -95,7 +95,7 @@ export type PtyIpcSpawnState = {
   spawnOptions: PtySpawnOptions
   combinedEnvToDelete: string[] | undefined
   skipCodexHomeEnv: boolean
-  stripInheritedMioCodexHome: boolean
+  stripInheritedOrcaCodexHome: boolean
   codexResumeHomeSelected: boolean
   provisionalPtySize: PtySpawnSizeSeed | undefined
   initiallyHidden: boolean
@@ -172,7 +172,7 @@ export function createPtyIpcSpawnState(
     spawnOptions: { cols: args.cols, rows: args.rows },
     combinedEnvToDelete: undefined,
     skipCodexHomeEnv: false,
-    stripInheritedMioCodexHome: false,
+    stripInheritedOrcaCodexHome: false,
     codexResumeHomeSelected: false,
     provisionalPtySize: undefined,
     initiallyHidden: false,

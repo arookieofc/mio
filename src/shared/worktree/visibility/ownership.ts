@@ -20,16 +20,16 @@ import {
 import { isLegacyRepoForExternalWorktreeVisibility } from './external-worktree-visibility'
 import { shouldShowWorktree } from './worktree-visibility-resolution'
 import type { GlobalSettings } from '../../settings/global-settings-types'
-import type { MioWorkspaceLayout } from '../paths/mio-workspace-layout'
+import type { OrcaWorkspaceLayout } from '../paths/orca-workspace-layout'
 import type { Repo } from '../../repository/repo-types'
 import type { WorktreeMeta } from '../meta-types'
 import type { DetectedWorktree, Worktree, WorktreeOwnership } from '../types'
 
-export function buildKnownMioWorkspaceLayouts(
+export function buildKnownOrcaWorkspaceLayouts(
   settings: Pick<GlobalSettings, 'workspaceDir' | 'nestWorkspaces' | 'workspaceDirHistory'>,
   repo?: Pick<Repo, 'path' | 'connectionId' | 'worktreeBasePath'>
-): MioWorkspaceLayout[] {
-  const layouts: MioWorkspaceLayout[] = []
+): OrcaWorkspaceLayout[] {
+  const layouts: OrcaWorkspaceLayout[] = []
   for (const basePath of resolveConfiguredWorktreeBasePaths(repo)) {
     layouts.push({ path: basePath, nestWorkspaces: settings.nestWorkspaces })
   }
@@ -66,8 +66,8 @@ export function buildKnownMioWorkspaceLayouts(
 }
 
 function appendWorkspaceLayouts(
-  target: MioWorkspaceLayout[],
-  source: readonly MioWorkspaceLayout[]
+  target: OrcaWorkspaceLayout[],
+  source: readonly OrcaWorkspaceLayout[]
 ): void {
   // Persisted workspace history can exceed the argument limit of push(...source).
   for (const layout of source) {
@@ -85,7 +85,7 @@ function shouldIncludeWorkspaceLayout(
 function buildWslWorkspaceLayouts(
   repoPath: string,
   settings: Pick<GlobalSettings, 'nestWorkspaces' | 'workspaceDirHistory'>
-): MioWorkspaceLayout[] {
+): OrcaWorkspaceLayout[] {
   const parsed = parseWslUncPath(repoPath)
   if (!parsed) {
     return []
@@ -95,7 +95,7 @@ function buildWslWorkspaceLayouts(
   if (!linuxHome) {
     return []
   }
-  const root = `//wsl.localhost/${parsed.distro}${linuxHome}/mio/workspaces`
+  const root = `//wsl.localhost/${parsed.distro}${linuxHome}/orca/workspaces`
   const historicalModes = (settings.workspaceDirHistory ?? []).map(
     (layout) => layout.nestWorkspaces
   )
@@ -108,13 +108,13 @@ export function classifyWorktreeOwnership(args: {
   worktree: Pick<Worktree, 'path' | 'isMainWorktree'>
   meta?: WorktreeMeta
   settings: Pick<GlobalSettings, 'workspaceDir' | 'nestWorkspaces' | 'workspaceDirHistory'>
-  knownMioLayouts: MioWorkspaceLayout[]
+  knownOrcaLayouts: OrcaWorkspaceLayout[]
   agentScratchWorktreePathMatcher?: AgentScratchWorktreePathMatcher
   worktreeVisibilitySourceMatcher?: WorktreeVisibilitySourceMatcher
   visibilitySource?: ReturnType<WorktreeVisibilitySourceMatcher>
 }): WorktreeOwnership {
-  if (hasStrongMioMetadata(args.meta)) {
-    return 'mio-managed'
+  if (hasStrongOrcaMetadata(args.meta)) {
+    return 'orca-managed'
   }
 
   const visibilitySource =
@@ -140,12 +140,12 @@ export function classifyWorktreeOwnership(args: {
     }
   }
 
-  if (isUnderFlatOrUntrustedMioRoot(args.worktree.path, args.knownMioLayouts)) {
+  if (isUnderFlatOrUntrustedOrcaRoot(args.worktree.path, args.knownOrcaLayouts)) {
     return 'unknown-legacy'
   }
 
-  if (canClassifyAsExternal(args.worktree.path, args.knownMioLayouts)) {
-    // An Mio-shaped path alone cannot prove creation; users can git worktree add there.
+  if (canClassifyAsExternal(args.worktree.path, args.knownOrcaLayouts)) {
+    // An Orca-shaped path alone cannot prove creation; users can git worktree add there.
     return 'external'
   }
 
@@ -160,7 +160,7 @@ export function toDetectedWorktree(args: {
     GlobalSettings,
     'workspaceDir' | 'nestWorkspaces' | 'workspaceDirHistory' | 'worktreeVisibilityDefaults'
   >
-  knownMioLayouts: MioWorkspaceLayout[]
+  knownOrcaLayouts: OrcaWorkspaceLayout[]
   isLegacyRepoForVisibility?: boolean
   agentScratchWorktreePathMatcher?: AgentScratchWorktreePathMatcher
   worktreeVisibilitySourceMatcher?: WorktreeVisibilitySourceMatcher
@@ -178,7 +178,7 @@ export function toDetectedWorktree(args: {
     worktree: args.worktree,
     meta: args.meta,
     settings: args.settings,
-    knownMioLayouts: args.knownMioLayouts,
+    knownOrcaLayouts: args.knownOrcaLayouts,
     agentScratchWorktreePathMatcher: args.agentScratchWorktreePathMatcher,
     visibilitySource
   })
@@ -213,7 +213,7 @@ export function applyMetadataFallbackVisibility(detected: DetectedWorktree): Det
   return {
     ...detected,
     visible: true,
-    ownership: detected.ownership === 'mio-managed' ? 'mio-managed' : 'unknown-legacy'
+    ownership: detected.ownership === 'orca-managed' ? 'orca-managed' : 'unknown-legacy'
   }
 }
 
@@ -223,10 +223,10 @@ export function areRuntimePathsEqual(leftPath: string, rightPath: string): boole
   )
 }
 
-function hasStrongMioMetadata(meta: WorktreeMeta | undefined): boolean {
+function hasStrongOrcaMetadata(meta: WorktreeMeta | undefined): boolean {
   return Boolean(
-    meta?.mioCreatedAt ||
-    meta?.mioCreationWorkspaceLayout ||
+    meta?.orcaCreatedAt ||
+    meta?.orcaCreationWorkspaceLayout ||
     meta?.createdAt ||
     meta?.createdWithAgent ||
     meta?.pushTarget ||
@@ -236,11 +236,11 @@ function hasStrongMioMetadata(meta: WorktreeMeta | undefined): boolean {
   )
 }
 
-function isUnderFlatOrUntrustedMioRoot(
+function isUnderFlatOrUntrustedOrcaRoot(
   worktreePath: string,
-  knownMioLayouts: MioWorkspaceLayout[]
+  knownOrcaLayouts: OrcaWorkspaceLayout[]
 ): boolean {
-  for (const layout of knownMioLayouts) {
+  for (const layout of knownOrcaLayouts) {
     const relative = relativePathInsideRoot(layout.path, worktreePath)
     if (relative === null) {
       continue
@@ -254,12 +254,12 @@ function isUnderFlatOrUntrustedMioRoot(
 
 function canClassifyAsExternal(
   worktreePath: string,
-  knownMioLayouts: MioWorkspaceLayout[]
+  knownOrcaLayouts: OrcaWorkspaceLayout[]
 ): boolean {
-  if (knownMioLayouts.length === 0) {
+  if (knownOrcaLayouts.length === 0) {
     return false
   }
-  for (const layout of knownMioLayouts) {
+  for (const layout of knownOrcaLayouts) {
     const relative = relativePathInsideRoot(layout.path, worktreePath)
     if (relative === null) {
       continue

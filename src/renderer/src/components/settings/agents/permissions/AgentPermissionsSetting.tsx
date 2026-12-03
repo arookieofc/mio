@@ -97,7 +97,10 @@ export function AgentPermissionsSetting(props: AgentPermissionsSettingProps): Re
         </p>
         {!autoSupported ? (
           <p className="text-xs text-muted-foreground">
-            {t('settings.agents.autoUnsupported', 'Approve for me needs a newer Mio on this host.')}
+            {t(
+              'settings.agents.autoUnsupported',
+              'Approve for me needs a newer Orca on this host.'
+            )}
           </p>
         ) : null}
       </div>

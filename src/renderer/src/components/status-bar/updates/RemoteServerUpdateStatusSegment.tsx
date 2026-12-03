@@ -32,7 +32,7 @@ export function RemoteServerUpdateStatusSegment(): React.JSX.Element | null {
         ),
         tooltip: t(
           'auto.components.status.bar.RemoteServerUpdateStatusSegment.updatingTooltip',
-          'Remote Mio Server updates are in progress'
+          'Remote Orca Server updates are in progress'
         )
       }
     : failed > 0
@@ -45,7 +45,7 @@ export function RemoteServerUpdateStatusSegment(): React.JSX.Element | null {
           ),
           tooltip: t(
             'auto.components.status.bar.RemoteServerUpdateStatusSegment.failedTooltip',
-            'Open Remote Mio Server updates to review and retry'
+            'Open Remote Orca Server updates to review and retry'
           )
         }
       : {
@@ -57,7 +57,7 @@ export function RemoteServerUpdateStatusSegment(): React.JSX.Element | null {
           ),
           tooltip: t(
             'auto.components.status.bar.RemoteServerUpdateStatusSegment.updatedTooltip',
-            'Remote Mio Server updates completed'
+            'Remote Orca Server updates completed'
           )
         }
 

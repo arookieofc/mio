@@ -1,9 +1,9 @@
-import { MioRuntimeWithMarkPtyLivenessUnverifiable } from './terminal-input-floor'
+import { OrcaRuntimeWithMarkPtyLivenessUnverifiable } from './terminal-input-floor'
 import type { ApplyLayoutResult } from './terminal-layout-state'
 import type { RuntimeTerminalDriverState } from '../../../../shared/remote-runtime/session-graph/runtime-session-contracts'
 import { clampTerminalViewport } from '../../../../shared/terminal/viewport/terminal-viewport'
 
-export abstract class MioRuntimeWithMobileTookFloor extends MioRuntimeWithMarkPtyLivenessUnverifiable {
+export abstract class OrcaRuntimeWithMobileTookFloor extends OrcaRuntimeWithMarkPtyLivenessUnverifiable {
   abstract applyMobileDisplayMode(ptyId: string): Promise<boolean>
   abstract setMobileDisplayMode(ptyId: string, mode: 'auto' | 'desktop'): void
 

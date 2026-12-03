@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import type { WindowsJobObjectApi } from './windows-job-object'
 import { createProcessTableSnapshotReader } from '../../shared/process-observation/tables/process-table-snapshot-reader'
-import { MIOD_WINDOWS_PROCESS_TREE_FILENAME } from '../../shared/remote-runtime/miod-distribution/miod-artifacts'
+import { ORCAD_WINDOWS_PROCESS_TREE_FILENAME } from '../../shared/remote-runtime/orcad-distribution/orcad-artifacts'
 import { reportWindowsCommandLineRecoveryHealth } from './windows-command-line-recovery-health'
 import { readWindowsProcessRowsWithCim } from './windows-process-table-cim-scan'
 import { WindowsProcessTableTimeoutError } from './windows-process-table-timeout-error'
@@ -68,8 +68,8 @@ type WindowsProcessTreeAddon = {
 /** Raw addon flags; Memory stays off. CreationTime in this enum requests it but only supportedProcessDataFlags proves binary support. */
 const PROCESS_DATA_FLAG = { None: 0, Memory: 1, CommandLine: 2, CreationTime: 4 } as const
 
-/** Staged beside the miod bundle by miod-windows-process-tree.mjs. */
-const RELAY_ADDON_FILENAME = `./${MIOD_WINDOWS_PROCESS_TREE_FILENAME}`
+/** Staged beside the orcad bundle by orcad-windows-process-tree.mjs. */
+const RELAY_ADDON_FILENAME = `./${ORCAD_WINDOWS_PROCESS_TREE_FILENAME}`
 
 /** The import whose absence tells the patched binary from the published prebuilt. */
 const FLAGGED_ADDON_IMPORT = 'ReadProcessMemory'
@@ -117,15 +117,8 @@ function loadWindowsProcessTree(): WindowsProcessTreeModule | null {
     return cachedModule
   }
   try {
-    const installed = requireNative('@vscode/windows-process-tree') as WindowsProcessTreeModule
-    if (
-      typeof installed.getProcessCreationTime === 'function' &&
-      ((installed.supportedProcessDataFlags ?? 0) & PROCESS_DATA_FLAG.CreationTime) !== 0
-    ) {
-      cachedModule = installed
-      return cachedModule
-    }
-    // A published prebuilt found above the bundle must not shadow its patched sidecar.
+    cachedModule = requireNative('@vscode/windows-process-tree') as WindowsProcessTreeModule
+    return cachedModule
   } catch {
     // Relays lack the npm package; try their staged addon.
   }

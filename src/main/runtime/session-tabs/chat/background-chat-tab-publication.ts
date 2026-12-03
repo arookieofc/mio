@@ -1,9 +1,9 @@
-import type { MioRuntimeService } from '../../mio-runtime'
+import type { OrcaRuntimeService } from '../../orca-runtime'
 import type { StructuredAgentSessionHost } from '../../../native-chat/agent-session-wire/host/structured-agent-session-host'
 
 /** Reveals a chat session and publishes its tab without taking focus. */
 export async function publishChatTabInBackground(
-  runtime: Pick<MioRuntimeService, 'publishStructuredAgentSessionTab'>,
+  runtime: Pick<OrcaRuntimeService, 'publishStructuredAgentSessionTab'>,
   host: Pick<StructuredAgentSessionHost, 'revealSession'>,
   sessionId: string
 ): Promise<void> {

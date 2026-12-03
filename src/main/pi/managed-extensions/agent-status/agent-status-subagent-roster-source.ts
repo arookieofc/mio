@@ -8,7 +8,7 @@ import {
   AGENT_TYPE_MAX_LENGTH
 } from '../../../../shared/agent-status/contracts/agent-status-field-normalization'
 
-export const PI_NATIVE_CHAT_SUBAGENTS_STATUS_KEY = 'mio-subagents'
+export const PI_NATIVE_CHAT_SUBAGENTS_STATUS_KEY = 'orca-subagents'
 
 // Build retried/coalesced posts from the roster live at delivery.
 export function getPiSubagentSnapshotSourceLines(): string[] {
@@ -58,7 +58,7 @@ export function getPiSubagentSnapshotSourceLines(): string[] {
     "let nativeChatRosterText = ''",
     'let nativeChatPublishQueued = false',
     'function captureNativeChatUi(ctx): void {',
-    '  if (process.env.MIO_STRUCTURED_SESSION && !isOmpRuntime()) nativeChatUi = ctx?.ui ?? null',
+    '  if (process.env.ORCA_STRUCTURED_SESSION && !isOmpRuntime()) nativeChatUi = ctx?.ui ?? null',
     '}',
     // An exited runner leaves as unknown; its own later completion refines that ending.
     'function nativeChatRosterChanged(): void {',
@@ -83,14 +83,14 @@ export function getPiSubagentSnapshotSourceLines(): string[] {
 // Pi replaces registrations/buses and reloads modules; globalThis retains run state. OMP/Prime retain their bus.
 export function getPiSubagentRosterSetupSourceLines(kind: PiAgentKind): string[] {
   return [
-    '  const piEventBus = (pi as { events?: { __mioPiSubagents?: SubagentRoster; __mioPiSubagentsHeard?: boolean; __mioPiRunnerExitsHeard?: boolean; on?: (name: string, handler: (event: unknown) => void) => void } }).events',
+    '  const piEventBus = (pi as { events?: { __orcaPiSubagents?: SubagentRoster; __orcaPiSubagentsHeard?: boolean; __orcaPiRunnerExitsHeard?: boolean; on?: (name: string, handler: (event: unknown) => void) => void } }).events',
     kind === 'pi'
-      ? '  const runStateHome: { __mioPiSubagents?: SubagentRoster } | undefined = isOmpRuntime() ? piEventBus : (globalThis as { __mioPiSubagents?: SubagentRoster })'
-      : '  const runStateHome: { __mioPiSubagents?: SubagentRoster } | undefined = piEventBus',
+      ? '  const runStateHome: { __orcaPiSubagents?: SubagentRoster } | undefined = isOmpRuntime() ? piEventBus : (globalThis as { __orcaPiSubagents?: SubagentRoster })'
+      : '  const runStateHome: { __orcaPiSubagents?: SubagentRoster } | undefined = piEventBus',
     // Adopt older in-process rosters with their existing subscriptions.
-    '  const busRoster = piEventBus?.__mioPiSubagents',
-    '  const lifecycleState: SubagentRoster = busRoster ?? runStateHome?.__mioPiSubagents ?? { active: new Set<string>(), waiting: false }',
-    '  if (runStateHome) runStateHome.__mioPiSubagents = lifecycleState',
+    '  const busRoster = piEventBus?.__orcaPiSubagents',
+    '  const lifecycleState: SubagentRoster = busRoster ?? runStateHome?.__orcaPiSubagents ?? { active: new Set<string>(), waiting: false }',
+    '  if (runStateHome) runStateHome.__orcaPiSubagents = lifecycleState',
     // Reload upgrades rosters created by older in-process builds.
     '  const subagentDetails = (lifecycleState.details ??= new Map<string, SubagentDetail>())',
     // A sibling may start the next run before this run settles; completion needs a per-run counter.
@@ -112,14 +112,14 @@ export function getPiSubagentRosterSetupSourceLines(kind: PiAgentKind): string[]
     '    nativeChatRosterChanged()',
     '  }',
     // Replaced Pi registrations lose their subscriptions; subscribe once per bus.
-    '  if (ownsPaneRoster && piEventBus?.on && !piEventBus.__mioPiSubagentsHeard && !busRoster?.listener) {',
-    '    piEventBus.__mioPiSubagentsHeard = true',
+    '  if (ownsPaneRoster && piEventBus?.on && !piEventBus.__orcaPiSubagentsHeard && !busRoster?.listener) {',
+    '    piEventBus.__orcaPiSubagentsHeard = true',
     "    piEventBus.on('task:subagent:lifecycle', (event: unknown) => lifecycleState.onEvent?.(event))",
     "    piEventBus.on('subagent:async-started', (event: unknown) => lifecycleState.onEvent?.(event, 'started'))",
     "    piEventBus.on('subagent:async-complete', (event: unknown) => lifecycleState.onEvent?.(event, 'completed'))",
     '  }',
-    '  if (ownsPaneRoster && piEventBus?.on && !piEventBus.__mioPiRunnerExitsHeard && !busRoster?.runnerExitListener) {',
-    '    piEventBus.__mioPiRunnerExitsHeard = true',
+    '  if (ownsPaneRoster && piEventBus?.on && !piEventBus.__orcaPiRunnerExitsHeard && !busRoster?.runnerExitListener) {',
+    '    piEventBus.__orcaPiRunnerExitsHeard = true',
     "    piEventBus.on('subagent:process-terminal', (event: unknown) => lifecycleState.onRunnerExit?.(event))",
     '  }'
   ]

@@ -1,6 +1,6 @@
-//! OpenIDEA `ide-dap` adapter for Mio's Tauri host.
+//! OpenIDEA `ide-dap` adapter for Orca's Tauri host.
 //!
-//! Coordinates crossing the IPC boundary with Mio's frontend are 1-based to
+//! Coordinates crossing the IPC boundary with Orca's frontend are 1-based to
 //! match CodeMirror `Text.line(n)` and existing `debug-session-types.ts`.
 //! `ide-dap` uses 0-based lines and columns internally, so every boundary helper
 //! converts explicitly.

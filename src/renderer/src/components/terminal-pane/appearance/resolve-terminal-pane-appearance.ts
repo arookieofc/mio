@@ -40,9 +40,9 @@ export function resolveTerminalPaneAppearance({
     display: terminalContentVisible ? 'flex' : 'none',
     overflow: 'hidden',
     ...hiddenStartupStyle,
-    ['--mio-terminal-divider-color' as string]:
+    ['--orca-terminal-divider-color' as string]:
       effectiveAppearance?.dividerColor ?? DEFAULT_TERMINAL_DIVIDER_DARK,
-    ['--mio-terminal-divider-color-strong' as string]: normalizeColor(
+    ['--orca-terminal-divider-color-strong' as string]: normalizeColor(
       effectiveAppearance?.dividerColor,
       DEFAULT_TERMINAL_DIVIDER_DARK
     )

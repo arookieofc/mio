@@ -16,13 +16,13 @@ import {
 } from '../../../../../../native-chat/agent-session-wire/host/testing/structured-agent-session-host-test-data.test-fixture'
 import { setStructuredAgentSessionHost } from '../../../../../../native-chat/agent-session-wire/host/structured-agent-session-registry'
 import { readTestHostJournal } from '../../../../../../native-chat/agent-session-journal/journal-observation.test-support'
-import { testMioSessionId } from '../../../../../../../shared/agent-session/identity/mio-session-address-test-fixture'
+import { testOrcaSessionId } from '../../../../../../../shared/agent-session/identity/orca-session-address-test-fixture'
 import type { OrchestrationSessionCaller } from '../../../../../orchestration/addressing/orchestration-caller-identity'
 import { AGENT_JOURNAL_THREAD_SCOPE } from '../../../../../../../shared/agent-session/journal/agent-session-journal-types'
 import { agentJournalSubmissionKey } from '../../../../../../../shared/agent-session/journal/agent-session-journal-item-key'
 
-const COORD = testMioSessionId('bot-group-member-lead')
-const WORKER = testMioSessionId('engineer-home')
+const COORD = testOrcaSessionId('bot-group-member-lead')
+const WORKER = testOrcaSessionId('engineer-home')
 const OTHER = 'bot-group-member-other'
 const QUESTION = 'Should pretty output use four spaces?'
 const h = createOrchestrationRpcHarness()
@@ -38,8 +38,8 @@ afterEach(async () => {
 
 const caller = (sessionId: typeof COORD): OrchestrationSessionCaller => ({
   sessionId,
-  mioSessionId: sessionId,
-  address: `mio_session_id:${sessionId}`,
+  orcaSessionId: sessionId,
+  address: `orca_session_id:${sessionId}`,
   terminalHandle: null,
   paneKey: null,
   workspaceId: HOST_TEST_LOCATION.workspaceId
@@ -132,7 +132,7 @@ it('delivers a reused chat question only to the group member that assigned it', 
     objective: 'Pretty output',
     coordinatorHandle: null,
     coordinatorPaneKey: null,
-    coordinatorMioSessionId: COORD
+    coordinatorOrcaSessionId: COORD
   })
   const task = db.createTask({ spec: 'Implement pretty output', runId: run.id })
   const questions = () =>
@@ -153,7 +153,7 @@ it('delivers a reused chat question only to the group member that assigned it', 
       run: run.id,
       task: task.id,
       from: coordinator.address,
-      terminal: `mio_session_id:${WORKER}`,
+      terminal: `orca_session_id:${WORKER}`,
       keepOpen: true
     },
     { ...ctx, orchestrationCaller: coordinator }
@@ -161,7 +161,7 @@ it('delivers a reused chat question only to the group member that assigned it', 
   expect(result).toMatchObject({ state: 'ready' })
   await h.call(
     'orchestration.ask',
-    { from: `mio_session_id:${WORKER}`, question: QUESTION, wait: false },
+    { from: `orca_session_id:${WORKER}`, question: QUESTION, wait: false },
     { ...ctx, orchestrationCaller: caller(WORKER) }
   )
   expect(

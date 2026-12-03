@@ -4,13 +4,13 @@
 // bot's notes in one turn, with only tool work between them, fold into the first (its row stays put
 // while a live turn adds to it, and shows the latest note's time).
 import type { NativeChatMessage } from '../native-chat/native-chat-types'
-import { isNativeChatMioCard } from '../native-chat/native-chat-mio-card'
+import { isNativeChatOrcaCard } from '../native-chat/native-chat-orca-card'
 import { nativeChatRowRendersContent } from '../native-chat/transcript/row-content/native-chat-row-content'
 import { nativeChatRowRendersProse } from '../native-chat/transcript/folding/native-chat-trailing-run'
 import { BOT_ITEM_MAIL_SENDER } from './bot-item-mail-sender'
 import type { BotItemNoteItem, BotItemNoteView } from './bot-item-note'
 
-/** Item mail ids: only Mio's item code mints one, as no send, ask or reply takes a caller's message id. */
+/** Item mail ids: only Orca's item code mints one, as no send, ask or reply takes a caller's message id. */
 export const BOT_ITEM_MAIL_ID_PREFIX = 'msg_item_'
 
 export function isBotItemMail(message: NativeChatMessage): boolean {
@@ -33,7 +33,7 @@ function ownerMoveOf(message: NativeChatMessage): string | null {
 export function rowDrawsNothing(message: NativeChatMessage): boolean {
   return (
     isBotItemMail(message) ||
-    (!isNativeChatMioCard(message) && !nativeChatRowRendersContent(message.blocks))
+    (!isNativeChatOrcaCard(message) && !nativeChatRowRendersContent(message.blocks))
   )
 }
 
@@ -184,7 +184,7 @@ function foldOwnerMoves(messages: readonly NativeChatMessage[], out: NativeChatM
 /** Tool calls and reasoning between two notes keep them one row; prose, a person or another card don't. */
 function breaksRun(message: NativeChatMessage): boolean {
   return (
-    message.role === 'user' || isNativeChatMioCard(message) || nativeChatRowRendersProse(message)
+    message.role === 'user' || isNativeChatOrcaCard(message) || nativeChatRowRendersProse(message)
   )
 }
 

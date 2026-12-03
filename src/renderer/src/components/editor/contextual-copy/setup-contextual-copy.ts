@@ -53,7 +53,7 @@ export function setupContextualCopy({
   const copyHintWidget: editor.IContentWidget = {
     allowEditorOverflow: true,
     suppressMouseDown: true,
-    getId: () => `mio.copy-context-hint.${filePath}`,
+    getId: () => `orca.copy-context-hint.${filePath}`,
     getDomNode: () => copyHintNode,
     getPosition: () => copyHintWidgetPosition
   }

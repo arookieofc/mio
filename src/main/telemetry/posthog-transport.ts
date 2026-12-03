@@ -22,11 +22,11 @@ export function buildCommonProps(
     os_release: osRelease(),
     install_id: installId,
     session_id: sid,
-    mio_channel: channel
+    orca_channel: channel
   }
 }
 
-export function waitFmioptureEnqueue(
+export function waitForCaptureEnqueue(
   client: PostHogSdk.PostHog,
   event: EventName,
   uuid: string

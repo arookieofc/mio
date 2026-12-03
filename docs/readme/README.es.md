@@ -5,8 +5,8 @@
 <p align="center">
   <a href="https://github.com/arookieofc/mio"><img src="https://img.shields.io/github/stars/arookieofc/mio?style=flat&amp;label=%E2%98%85&amp;color=08C" alt="Estrellas en GitHub" /></a>
   <img src="https://img.shields.io/badge/license-MIT-08C?style=flat" alt="Licencia: MIT" />
-  <a href="https://discord.gg/fzjDKHxv8Q"><img src="https://img.shields.io/badge/Discord-5865F2?logo=discord&logoColor=white" alt="Únete al Discord de Mio" /></a>
-  <a href="https://x.com/orca_build"><img src="https://img.shields.io/badge/X-000000?logo=x&logoColor=white" alt="Sigue a Mio en X" /></a>
+  <a href="https://discord.gg/fzjDKHxv8Q"><img src="https://img.shields.io/badge/Discord-5865F2?logo=discord&logoColor=white" alt="Únete al Discord de Orca" /></a>
+  <a href="https://x.com/orca_build"><img src="https://img.shields.io/badge/X-000000?logo=x&logoColor=white" alt="Sigue a Orca en X" /></a>
   <img src="https://img.shields.io/badge/macOS%20%7C%20Windows%20%7C%20Linux-4493F8?style=flat-square" alt="Plataformas compatibles: macOS, Windows y Linux" />
 </p>
 
@@ -19,10 +19,10 @@
   Ejecuta Codex, Claude Code, OpenCode u Pi en paralelo — cada uno en su propio worktree, supervisados desde un solo lugar.
 </p>
 
-<h3 align="center"><a href="https://github.com/arookieofc/mio/releases"><ins>Descargar Mio</ins></a></h3>
+<h3 align="center"><a href="https://orca.dev/download"><ins>Descargar Orca</ins></a></h3>
 
 <p align="center">
-  <img src="../assets/readme-hero.jpg" alt="La app de escritorio de Mio ejecutando agentes en worktrees paralelos, con la app companion móvil de Mio en la esquina" width="960" />
+  <img src="../assets/readme-hero.jpg" alt="La app de escritorio de Orca ejecutando agentes en worktrees paralelos, con la app companion móvil de Orca en la esquina" width="960" />
 </p>
 
 ## Características
@@ -31,15 +31,15 @@
 <tr>
 <td width="50%" valign="middle">
 
-### Mio Mobile — iOS, Android
+### App companion móvil
 
 Supervisa y dirige a tus agentes desde el teléfono — recibe una notificación cuando un agente termine y envía instrucciones de seguimiento desde cualquier lugar.
 
-[Mio Releases](https://github.com/arookieofc/mio/releases) · [Mio Mobile](../site/content/docs/mobile.mdx)
+[App Store de iOS](https://apps.apple.com/us/app/orca-ide/id6766130217) · [Google Play](https://play.google.com/store/apps/details?id=dev.orca.app) · [APK para Android](https://orca.dev/download/android) · [Docs →](https://orca.dev/docs/mobile)
 
 </td>
 <td width="50%">
-  <a href="https://orca.dev/docs/mobile"><picture><source srcset="../assets/feature-wall/mobile-companion-app-showcase.gif" type="image/gif"><img src="../assets/feature-wall/mobile-companion-app-showcase.jpg" alt="Mio de escritorio con la app companion móvil" width="100%" /></picture></a>
+  <a href="https://orca.dev/docs/mobile"><picture><source srcset="../assets/feature-wall/mobile-companion-app-showcase.gif" type="image/gif"><img src="../assets/feature-wall/mobile-companion-app-showcase.jpg" alt="Orca de escritorio con la app companion móvil" width="100%" /></picture></a>
 </td>
 </tr>
 <tr>
@@ -81,7 +81,7 @@ Haz clic en cualquier elemento de UI en una ventana real de Chromium para enviar
 
 </td>
 <td width="50%">
-  <a href="https://orca.dev/docs/browser/design-mode"><picture><source srcset="../site/public/docs/mio-design-mode.gif" type="image/gif"><img src="../../resources/onboarding/feature-wall/tile-05.poster.jpg" alt="Navegador integrado y modo diseño" width="100%" /></picture></a>
+  <a href="https://orca.dev/docs/browser/design-mode"><picture><source srcset="../site/public/docs/orca-design-mode.gif" type="image/gif"><img src="../../resources/onboarding/feature-wall/tile-05.poster.jpg" alt="Navegador integrado y modo diseño" width="100%" /></picture></a>
 </td>
 </tr>
 <tr>
@@ -95,7 +95,7 @@ Explora PRs, issues y tableros de proyecto dentro de la app — abre un worktree
 
 </td>
 <td width="50%">
-  <a href="https://orca.dev/docs/review/linear"><picture><source srcset="../../resources/onboarding/feature-wall/tile-03.webp" type="image/webp"><img src="../../resources/onboarding/feature-wall/tile-03.poster.jpg" alt="Flujos de trabajo de GitHub y Linear en Mio" width="100%" /></picture></a>
+  <a href="https://orca.dev/docs/review/linear"><picture><source srcset="../../resources/onboarding/feature-wall/tile-03.webp" type="image/webp"><img src="../../resources/onboarding/feature-wall/tile-03.poster.jpg" alt="Flujos de trabajo de GitHub y Linear en Orca" width="100%" /></picture></a>
 </td>
 </tr>
 <tr>
@@ -117,7 +117,7 @@ Ejecuta agentes en una máquina remota potente con edición completa de archivos
 
 ### Anotar diffs de IA
 
-Deja comentarios en cualquier línea de un diff y envíalos de vuelta al agente — revisa, edita y haz commit sin salir de Mio.
+Deja comentarios en cualquier línea de un diff y envíalos de vuelta al agente — revisa, edita y haz commit sin salir de Orca.
 
 [Docs →](https://orca.dev/docs/review/annotate-ai-diff)
 
@@ -143,15 +143,15 @@ El editor de VS Code con autoguardado en todas partes — arrastra archivos o im
 <tr>
 <td width="50%" valign="middle">
 
-### Mio CLI
+### Orca CLI
 
-Los agentes también manejan Mio — automatiza cualquier flujo de trabajo con `mio worktree create`, `snapshot`, `click` y `fill`.
+Los agentes también manejan Orca — automatiza cualquier flujo de trabajo con `orca worktree create`, `snapshot`, `click` y `fill`.
 
 [Docs →](https://orca.dev/docs/cli/overview)
 
 </td>
 <td width="50%">
-  <a href="https://orca.dev/docs/cli/overview"><picture><source srcset="../../resources/onboarding/feature-wall/tile-09.webp" type="image/webp"><img src="../../resources/onboarding/feature-wall/tile-09.poster.jpg" alt="Automatiza Mio desde la CLI" width="100%" /></picture></a>
+  <a href="https://orca.dev/docs/cli/overview"><picture><source srcset="../../resources/onboarding/feature-wall/tile-09.webp" type="image/webp"><img src="../../resources/onboarding/feature-wall/tile-09.poster.jpg" alt="Automatiza Orca desde la CLI" width="100%" /></picture></a>
 </td>
 </tr>
 </table>
@@ -163,13 +163,13 @@ Los agentes también manejan Mio — automatiza cualquier flujo de trabajo con `
 - **[Previews ricos del repo](https://orca.dev/docs/editing/markdown)** — Previsualiza Markdown, imágenes, PDFs y documentos del repo en el workspace.
 - **[Computer Use](https://orca.dev/docs/cli/computer-use)** — Deja que los agentes manejen apps de escritorio y UI visible cuando un flujo de trabajo necesita interacción real.
 - **[Notificaciones y estado de no leído](https://orca.dev/docs/notifications)** — Entérate cuando un agente termine o necesite tu atención, y marca hilos como no leídos para retomarlos después.
-- **Y muchas, muchas más** — lanzamos a diario, así que esta lista siempre va atrasada. El [changelog](https://github.com/arookieofc/mio/releases) es la verdadera lista de funciones.
+- **Y muchas, muchas más** — lanzamos a diario, así que esta lista siempre va atrasada. El [changelog](https://github.com/stablyai/orca/releases) es la verdadera lista de funciones.
 
 ---
 
 ## Agentes compatibles
 
-Funciona con **cualquier agente CLI** — si corre en una terminal, corre en Mio.
+Funciona con **cualquier agente CLI** — si corre en una terminal, corre en Orca.
 
 <p>
   <a href="https://docs.anthropic.com/claude/docs/claude-code"><kbd><img src="../assets/claude-logo.svg" alt="Claude Code logo" width="16" valign="middle" /> Claude Code</kbd></a> &nbsp;
@@ -212,13 +212,28 @@ Funciona con **cualquier agente CLI** — si corre en una terminal, corre en Mio
 
 ### Escritorio — macOS, Windows, Linux
 
-- **[Descargar Mio para escritorio](https://github.com/arookieofc/mio/releases)**
+- **[Descarga desde orca.dev](https://orca.dev/download)**
+- O descarga un build directamente: [macOS Apple Silicon](https://github.com/stablyai/orca/releases/latest/download/orca-macos-arm64.dmg) · [macOS Intel](https://github.com/stablyai/orca/releases/latest/download/orca-macos-x64.dmg) · [Windows (.exe)](https://github.com/stablyai/orca/releases/latest/download/orca-windows-setup.exe) · [Linux AppImage](https://github.com/stablyai/orca/releases/latest/download/orca-linux.AppImage) · [Todos los builds](https://github.com/stablyai/orca/releases/latest)
 
-### Mio Mobile — iOS, Android
+_O mediante un gestor de paquetes:_
 
-Mio Mobile se conecta a Mio en el escritorio y a hosts remotos. Puedes compilar la aplicación desde este repositorio o consultar las versiones publicadas en Mio Releases.
+```bash
+# macOS (Homebrew)
+# Usa siempre el nombre completo; `orca` a secas es un cask de Plotly no relacionado.
+brew install --cask stablyai/orca/orca
+# Actualizar una instalación existente
+brew upgrade --cask stablyai/orca/orca
 
-[Mio Releases](https://github.com/arookieofc/mio/releases) · [Mio Mobile](../site/content/docs/mobile.mdx)
+# Arch Linux (AUR) — or stably-orca-git to build from source
+yay -S stably-orca-bin
+```
+
+### App companion móvil — iOS, Android
+
+Vincúlala con tu app de escritorio para supervisar y dirigir a tus agentes desde el teléfono.
+
+- **iOS:** [Descargar desde App Store](https://apps.apple.com/us/app/orca-ide/id6766130217)
+- **Android:** [Google Play](https://play.google.com/store/apps/details?id=dev.orca.app) · [Descargar el APK](https://orca.dev/download/android)
 
 ---
 
@@ -227,14 +242,14 @@ Mio Mobile se conecta a Mio en el escritorio y a hosts remotos. Puedes compilar 
 - **Discord:** Únete a la comunidad en **[Discord](https://discord.gg/fzjDKHxv8Q)**.
 - **Twitter / X:** Sigue a **[@orca_build](https://x.com/orca_build)** para novedades y anuncios.
 - **Feedback e ideas:** Lanzamos rápido. ¿Te falta algo? [Pide una nueva feature](https://github.com/arookieofc/mio/issues).
-- **Privacidad:** Consulta la [documentación de privacidad y telemetría](https://orca.dev/docs/telemetry) para saber qué datos anónimos de uso recopila Mio y cómo desactivar su envío.
+- **Privacidad:** Consulta la [documentación de privacidad y telemetría](https://orca.dev/docs/telemetry) para saber qué datos anónimos de uso recopila Orca y cómo desactivar su envío.
 - **Muéstranos tu apoyo:** Dale una [estrella](https://github.com/arookieofc/mio) a este repo para seguir nuestros lanzamientos diarios.
 
 ---
 
 ## Desarrollo
 
-¿Quieres contribuir o ejecutar Mio localmente? Consulta nuestra guía [CONTRIBUTING.md](../../.github/CONTRIBUTING.md).
+¿Quieres contribuir o ejecutar Orca localmente? Consulta nuestra guía [CONTRIBUTING.md](../../.github/CONTRIBUTING.md).
 
 <a href="https://github.com/arookieofc/mio/graphs/contributors">Contribuidores de Mio</a>
 

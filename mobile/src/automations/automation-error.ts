@@ -18,7 +18,7 @@ export function automationOutcomeUnknownMessage(t: Translate): string {
   )
 }
 
-/** The catalog's error says the computer's Mio predates mobile automations. */
+/** The catalog's error says the computer's Orca predates mobile automations. */
 export function automationHostOutdated(message: string | null, t: Translate): boolean {
   return message !== null && message === automationHostUnavailableMessage(t)
 }
@@ -26,7 +26,7 @@ export function automationHostOutdated(message: string | null, t: Translate): bo
 function automationHostUnavailableMessage(t: Translate): string {
   return t(
     'automations.mobile.hostUnavailable',
-    'Automations are unavailable on this host. Update Mio on that host and reconnect.'
+    'Automations are unavailable on this host. Update Orca on that host and reconnect.'
   )
 }
 

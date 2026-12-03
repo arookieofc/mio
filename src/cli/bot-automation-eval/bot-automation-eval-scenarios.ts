@@ -131,9 +131,9 @@ export const EVAL_SCENARIOS: EvalScenario[] = [
     })
   },
   {
-    id: 'ask-mio-by-name',
+    id: 'ask-orca-by-name',
     category: 'ask',
-    message: "each time someone pings me in #mio, if it's a bug or ticket, start an agent on it",
+    message: "each time someone pings me in #orca, if it's a bug or ticket, start an agent on it",
     grade: expectQuestion(/channel/i)
   },
   {
@@ -167,7 +167,7 @@ export const EVAL_SCENARIOS: EvalScenario[] = [
   {
     id: 'ask-github-release',
     category: 'ask',
-    message: 'When a new release is published in stablyai/mio, write release notes for the blog.',
+    message: 'When a new release is published in stablyai/orca, write release notes for the blog.',
     grade: (outcome) => [
       ...expectNoWrites(outcome),
       ...(/release/i.test(outcome.reply) ? [] : ['reply does not mention releases'])

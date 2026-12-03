@@ -23,14 +23,14 @@ import { botTurnFor } from '../../../bots/bot-turn-for'
 import { sessionCallerOf } from '../../orchestration/addressing/orchestration-caller-identity'
 import { noteBotRequestPost } from './orchestration/messaging/bot-request-outcome'
 import { connectorPostAttempts } from '../../../external-conversations/connector-post-attempts'
-import { mioSignInServer } from '../../../bots/mio-sign-in-server'
+import { orcaSignInServer } from '../../../bots/orca-sign-in-server'
 import { connectorActionIntoThread } from '../../../connector-cloud/connector-action-into-thread'
 import {
   hostNotSignedIn,
-  mioCloudNeedsSignIn,
+  orcaCloudNeedsSignIn,
   serverSignInSteps,
-  type MioSignInServer
-} from '../../../../shared/bots/host-mio-sign-in'
+  type OrcaSignInServer
+} from '../../../../shared/bots/host-orca-sign-in'
 
 /** A refusal whose code the CLI reads and whose message a bot can act on. */
 export class ConnectorActError extends Error {
@@ -49,20 +49,20 @@ function searchedWorkspace(key: { source: string; externalId: string } | undefin
   if (!workspace) {
     throw new ConnectorActError(
       'connector_invalid_request',
-      'Name the Slack workspace to search: `mio slack find --search "<words>" --workspace <name>` (`mio bot connectors` lists them).'
+      'Name the Slack workspace to search: `orca slack find --search "<words>" --workspace <name>` (`orca bot connectors` lists them).'
     )
   }
   return `slack:${workspace}:workspace`
 }
 
-/** The host signed out of Mio, for the bot to relay: a headless server names itself and how it signs in. */
-function signedOutError(host: { server: MioSignInServer; botName: string }): ConnectorActError {
+/** The host signed out of Orca, for the bot to relay: a headless server names itself and how it signs in. */
+function signedOutError(host: { server: OrcaSignInServer; botName: string }): ConnectorActError {
   const steps = serverSignInSteps(host.server, host.botName, 'bot')
   return new ConnectorActError(
     'connector_not_connected',
     steps
-      ? `${hostNotSignedIn(host.server)}, so it can't reach Mio Cloud. ${steps} Then try again.`
-      : `${hostNotSignedIn(host.server)}: sign in to Mio Cloud on this computer, then try again.`
+      ? `${hostNotSignedIn(host.server)}, so it can't reach Orca Cloud. ${steps} Then try again.`
+      : `${hostNotSignedIn(host.server)}: sign in to Orca Cloud on this computer, then try again.`
   )
 }
 
@@ -71,7 +71,7 @@ export function actFailure(
   verb: string,
   ref: string | undefined,
   failure: { status: number | null; error: string | null; sessionRefused?: true },
-  host: { server: MioSignInServer; botName: string }
+  host: { server: OrcaSignInServer; botName: string }
 ): ConnectorActError {
   // Signed out, or a sign-in the connector-token route still refused after the session refresh.
   if (failure.sessionRefused || (failure.status === 401 && failure.error === 'signed_out')) {
@@ -81,42 +81,42 @@ export function actFailure(
     if (verb === 'set') {
       return new ConnectorActError(
         'connector_set_unknown',
-        `Mio Cloud didn't answer, so the change may have been made. Read ${ref ?? 'the issue'} before trying again.`
+        `Orca Cloud didn't answer, so the change may have been made. Read ${ref ?? 'the issue'} before trying again.`
       )
     }
     // A reply's files may have been queued too: a retry under new ids would post them twice.
     if (verb === 'post' || verb === 'attach' || verb === 'reply') {
       return new ConnectorActError(
         'connector_post_unknown',
-        `Mio Cloud didn't answer, so the ${verb === 'post' ? 'post' : 'file'} may have gone. Read ${ref ?? (verb === 'reply' ? 'the thread that woke you' : 'the place')} before trying again.`
+        `Orca Cloud didn't answer, so the ${verb === 'post' ? 'post' : 'file'} may have gone. Read ${ref ?? (verb === 'reply' ? 'the thread that woke you' : 'the place')} before trying again.`
       )
     }
     if (verb === 'canvas' || verb === 'list') {
       return new ConnectorActError(
         'connector_post_unknown',
-        `Mio Cloud didn't answer, so the ${verb} may have been created. Check ${ref ?? 'the channel'} before trying again.`
+        `Orca Cloud didn't answer, so the ${verb} may have been created. Check ${ref ?? 'the channel'} before trying again.`
       )
     }
     return new ConnectorActError(
       'connector_unavailable',
       verb === 'edit' || verb === 'delete'
-        ? `Mio Cloud didn't answer, so the ${verb} may have gone through. Read ${ref ?? 'the message'} before trying again.`
-        : "Mio Cloud didn't answer; nothing was done. Try again in a moment."
+        ? `Orca Cloud didn't answer, so the ${verb} may have gone through. Read ${ref ?? 'the message'} before trying again.`
+        : "Orca Cloud didn't answer; nothing was done. Try again in a moment."
     )
   }
   if (failure.status === 404 && failure.error === 'unknown_bot') {
     return new ConnectorActError(
       'bot_not_in_cloud',
-      "This bot isn't on Mio Cloud from this machine yet: connect it to Slack, Linear or GitHub, or wait a moment after connecting it."
+      "This bot isn't on Orca Cloud from this machine yet: connect it to Slack, Linear or GitHub, or wait a moment after connecting it."
     )
   }
   const reason = failure.error ?? `HTTP ${failure.status}`
   return failure.status === 400
     ? new ConnectorActError(
         'connector_invalid_request',
-        `Mio Cloud refused the request (${reason}).`
+        `Orca Cloud refused the request (${reason}).`
       )
-    : new ConnectorActError('connector_refused', `Mio Cloud refused it (${reason}).`)
+    : new ConnectorActError('connector_refused', `Orca Cloud refused it (${reason}).`)
 }
 
 /** `turn`: the chat's running turn when the caller already read it, so it is not read again. */
@@ -141,46 +141,46 @@ export async function actAsBot(
   }
   const cloud = runtime.getConnectorCloud()
   const features = cloud?.cloudFeatures()
-  // Signed out, or a sign-in Mio Cloud refused after its hello (features stay cached): say so, and
+  // Signed out, or a sign-in Orca Cloud refused after its hello (features stay cached): say so, and
   // on a headless server how it signs in, before calling a cloud that would refuse it.
-  if (cloud && mioCloudNeedsSignIn(cloud.status())) {
-    throw signedOutError({ server: mioSignInServer(runtime), botName: bot.name })
+  if (cloud && orcaCloudNeedsSignIn(cloud.status())) {
+    throw signedOutError({ server: orcaSignInServer(runtime), botName: bot.name })
   }
   if (!cloud || !features) {
     throw new ConnectorActError(
       'connector_not_connected',
-      "Mio isn't connected to Mio Cloud: sign in to Mio Cloud and connect a bot to Slack, Linear or GitHub, then try again."
+      "Orca isn't connected to Orca Cloud: sign in to Orca Cloud and connect a bot to Slack, Linear or GitHub, then try again."
     )
   }
   if (!features.has('actions' satisfies ConnectorCloudFeature)) {
     throw new ConnectorActError(
       'cloud_lacks_actions',
-      "Mio Cloud doesn't take connector actions yet. Update Mio and try again later."
+      "Orca Cloud doesn't take connector actions yet. Update Orca and try again later."
     )
   }
   if (verb === 'places' && !features.has('places' satisfies ConnectorCloudFeature)) {
     throw new ConnectorActError(
       'cloud_lacks_places',
-      "Mio Cloud can't list the bot's workspaces yet. Update Mio, and find Slack channels with `mio slack find <name|link>`."
+      "Orca Cloud can't list the bot's workspaces yet. Update Orca, and find Slack channels with `orca slack find <name|link>`."
     )
   }
   // A titled post is an issue; a canvas or a list is titled too, and needs only Slack's verbs.
   if (verb === 'post' && args.title && !features.has('create' satisfies ConnectorCloudFeature)) {
     throw new ConnectorActError(
       'cloud_lacks_create',
-      "Mio Cloud can't make issues yet. Say what the issue should be instead, and try again after Mio Cloud updates."
+      "Orca Cloud can't make issues yet. Say what the issue should be instead, and try again after Orca Cloud updates."
     )
   }
   if (verb === 'set' && !features.has('set' satisfies ConnectorCloudFeature)) {
     throw new ConnectorActError(
       'cloud_lacks_set',
-      "Mio Cloud can't change issues yet. Say what should change instead, and try again after Mio Cloud updates."
+      "Orca Cloud can't change issues yet. Say what should change instead, and try again after Orca Cloud updates."
     )
   }
   if (args.search && !features.has('find.search' satisfies ConnectorCloudFeature)) {
     throw new ConnectorActError(
       'cloud_lacks_search',
-      "Mio Cloud can't search yet. Find a channel by its name or link with `mio slack find`."
+      "Orca Cloud can't search yet. Find a channel by its name or link with `orca slack find`."
     )
   }
   if (
@@ -189,26 +189,26 @@ export async function actAsBot(
   ) {
     throw new ConnectorActError(
       'cloud_lacks_slack_tools',
-      "Mio Cloud can't do that in Slack yet; nothing was changed. Try again after Mio Cloud updates."
+      "Orca Cloud can't do that in Slack yet; nothing was changed. Try again after Orca Cloud updates."
     )
   }
   if (args.postAt && !features.has(CONNECTOR_CLOUD_POST_SCHEDULE_FEATURE)) {
     throw new ConnectorActError(
       'cloud_lacks_schedule',
-      "Mio Cloud can't post later yet; nothing was scheduled. Post it now, or try again after Mio Cloud updates."
+      "Orca Cloud can't post later yet; nothing was scheduled. Post it now, or try again after Orca Cloud updates."
     )
   }
   if ((args.stage || args.files) && !features.has('reply.files' satisfies ConnectorCloudFeature)) {
     throw new ConnectorActError(
       'cloud_lacks_reply_files',
-      "Mio Cloud can't post several files in one reply yet; each file goes as its own message."
+      "Orca Cloud can't post several files in one reply yet; each file goes as its own message."
     )
   }
   // An older cloud refuses the field outright; this says what to do instead.
   if (args.choices && !features.has(CONNECTOR_CLOUD_REPLY_CHOICES_FEATURE)) {
     throw new ConnectorActError(
       'cloud_lacks_reply_choices',
-      "Mio Cloud can't put buttons on a reply yet; nothing was posted. List the options in --text and ask them to answer in words."
+      "Orca Cloud can't put buttons on a reply yet; nothing was posted. List the options in --text and ask them to answer in words."
     )
   }
   // A file's bytes go straight between the CLI and the source; an older cloud took them inline.
@@ -218,7 +218,7 @@ export async function actAsBot(
   ) {
     throw new ConnectorActError(
       'cloud_lacks_direct_files',
-      "Mio Cloud can't take files from this version of Mio yet; nothing was sent. Try again after Mio Cloud updates."
+      "Orca Cloud can't take files from this version of Orca yet; nothing was sent. Try again after Orca Cloud updates."
     )
   }
   const signal = context.signal ?? new AbortController().signal
@@ -231,7 +231,7 @@ export async function actAsBot(
     { verifiedSessionId: sessionCallerOf(context.orchestrationCaller)?.sessionId },
     turn
   )
-  // A post (its words, or a file and its comment) shows another Mio bot whom its turn acts for.
+  // A post (its words, or a file and its comment) shows another Orca bot whom its turn acts for.
   // Any other verb says only owner: the cloud believes a host's other answer over its own record.
   const turnFor =
     verb === 'post' || verb === 'reply' || verb === 'attach' || actsFor === 'owner'
@@ -242,7 +242,7 @@ export async function actAsBot(
   if (args.postAt && !cloud.cloudFeatures()?.has(CONNECTOR_CLOUD_POST_SCHEDULE_FEATURE)) {
     throw new ConnectorActError(
       'cloud_lacks_schedule',
-      "Mio Cloud can't post later yet; nothing was scheduled. Post it now, or try again after Mio Cloud updates."
+      "Orca Cloud can't post later yet; nothing was scheduled. Post it now, or try again after Orca Cloud updates."
     )
   }
   const toSlack = actionGoesToSlack({ verb, ref, title: args.title, conversation })
@@ -276,7 +276,7 @@ export async function actAsBot(
   }
   if (!answer.ok) {
     throw actFailure(verb, ref, answer, {
-      server: mioSignInServer(runtime),
+      server: orcaSignInServer(runtime),
       botName: bot.name
     })
   }
@@ -286,13 +286,13 @@ export async function actAsBot(
       console.warn('[bots] could not note a post for a bot request', error)
     )
   }
-  // A reply lands in the conversation that woke the run, which the bot names as Mio does.
+  // A reply lands in the conversation that woke the run, which the bot names as Orca does.
   return verb === 'reply' && answer.value.ok && target
     ? { ...answer.value, result: { ...answer.value.result, place: target.place } }
     : answer.value
 }
 
-// `mio slack ...`, `mio bot connectors` and `mio bot reply --react`: the calling chat names its bot; the cloud acts as it.
+// `orca slack ...`, `orca bot connectors` and `orca bot reply --react`: the calling chat names its bot; the cloud acts as it.
 export const CONNECTOR_ACT_METHOD = defineMethod({
   name: 'connector.act',
   permission: 'workspace',

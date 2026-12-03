@@ -138,14 +138,14 @@ export function windowSpawnRequest(c: WindowLaunchCase): Record<string, unknown>
     cwd,
     env: {
       ...request.agentEnv,
-      MIO_WORKSPACE_ID: worktreeId,
+      ORCA_WORKSPACE_ID: worktreeId,
       ...(workspace.kind === 'folder'
-        ? { MIO_PROJECT_GROUP_ID: 'pg-1', MIO_WORKSPACE_ROOT: workspace.path }
+        ? { ORCA_PROJECT_GROUP_ID: 'pg-1', ORCA_WORKSPACE_ROOT: workspace.path }
         : {}),
-      MIO_PANE_KEY: `${LAUNCH_TAB_ID}:${LAUNCH_LEAF_ID}`,
-      MIO_TAB_ID: LAUNCH_TAB_ID,
-      MIO_WORKTREE_ID: worktreeId,
-      MIO_AGENT_LAUNCH_TOKEN: LAUNCH_TOKEN
+      ORCA_PANE_KEY: `${LAUNCH_TAB_ID}:${LAUNCH_LEAF_ID}`,
+      ORCA_TAB_ID: LAUNCH_TAB_ID,
+      ORCA_WORKTREE_ID: worktreeId,
+      ORCA_AGENT_LAUNCH_TOKEN: LAUNCH_TOKEN
     },
     command: request.command,
     launchConfig: {
@@ -178,14 +178,14 @@ export function windowSpawnRequest(c: WindowLaunchCase): Record<string, unknown>
 
 // The pane identity keys the plan names; agent hook and CLI keys vary by host and are not launch facts.
 export const IDENTITY_ENV_KEYS = [
-  'MIO_WORKSPACE_ID',
-  'MIO_PROJECT_GROUP_ID',
-  'MIO_WORKSPACE_ROOT',
-  'MIO_PANE_KEY',
-  'MIO_TAB_ID',
-  'MIO_WORKTREE_ID',
-  'MIO_AGENT_LAUNCH_TOKEN',
-  'MIO_TERMINAL_HANDLE'
+  'ORCA_WORKSPACE_ID',
+  'ORCA_PROJECT_GROUP_ID',
+  'ORCA_WORKSPACE_ROOT',
+  'ORCA_PANE_KEY',
+  'ORCA_TAB_ID',
+  'ORCA_WORKTREE_ID',
+  'ORCA_AGENT_LAUNCH_TOKEN',
+  'ORCA_TERMINAL_HANDLE'
 ] as const
 
 /** What main hands the provider for a window-lane pty:spawn request (rows 2, 5 and 6). */
@@ -195,7 +195,7 @@ export function expectedWindowProvider(
   agentEnv: Record<string, string>
 ): Record<string, unknown> {
   // main adds the terminal handle to the pane's env.
-  const env = { ...(typeof request.env === 'object' ? request.env : {}), MIO_TERMINAL_HANDLE: '' }
+  const env = { ...(typeof request.env === 'object' ? request.env : {}), ORCA_TERMINAL_HANDLE: '' }
   return {
     command: provider.command ?? request.command,
     // main normalizes the cwd to forward slashes (resolveRuntimePath).
@@ -209,6 +209,6 @@ export function expectedWindowProvider(
     ...(request.startupCommandDelivery
       ? { startupCommandDelivery: request.startupCommandDelivery }
       : {}),
-    mioEnv: IDENTITY_ENV_KEYS.filter((key) => key in env)
+    orcaEnv: IDENTITY_ENV_KEYS.filter((key) => key in env)
   }
 }

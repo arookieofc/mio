@@ -53,9 +53,9 @@ export function buildRemoteSettingsSections(
       : []),
     {
       id: 'servers',
-      title: t('auto.hooks.useSettingsNavigationMetadata.de0c2907a1', 'Remote Mio Servers'),
+      title: t('auto.hooks.useSettingsNavigationMetadata.de0c2907a1', 'Remote Orca Servers'),
       description: isWebClient
-        ? t('auto.components.settings.Settings.7686cb5c36', 'Connect to a saved Mio server.')
+        ? t('auto.components.settings.Settings.7686cb5c36', 'Connect to a saved Orca server.')
         : t(
             'auto.components.settings.Settings.remoteServersDescription',
             'Work on another machine from here.'
@@ -141,7 +141,7 @@ export function buildRemoteSettingsSections(
             title: t('auto.hooks.useSettingsNavigationMetadata.pluginsTitle', 'Plugins'),
             description: t(
               'auto.hooks.useSettingsNavigationMetadata.pluginsDescription',
-              'Install and manage Mio plugins (Alpha).'
+              'Install and manage Orca plugins (Alpha).'
             ),
             icon: Blocks,
             searchEntries: getPluginsPaneSearchEntries(),

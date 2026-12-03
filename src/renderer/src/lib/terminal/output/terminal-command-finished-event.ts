@@ -1,4 +1,4 @@
-export const MIO_TERMINAL_COMMAND_FINISHED_EVENT = 'mio:terminal-command-finished'
+export const ORCA_TERMINAL_COMMAND_FINISHED_EVENT = 'orca:terminal-command-finished'
 
 export type TerminalCommandFinishedEventDetail = {
   worktreeId: string
@@ -17,7 +17,7 @@ export function dispatchTerminalCommandFinishedEvent(
   }
 
   window.dispatchEvent(
-    new CustomEvent<TerminalCommandFinishedEventDetail>(MIO_TERMINAL_COMMAND_FINISHED_EVENT, {
+    new CustomEvent<TerminalCommandFinishedEventDetail>(ORCA_TERMINAL_COMMAND_FINISHED_EVENT, {
       detail: { worktreeId, exitCode }
     })
   )

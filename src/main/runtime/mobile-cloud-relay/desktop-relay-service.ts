@@ -1,6 +1,6 @@
-import type { MioCloudAuthConfig } from '../../mio-profiles/cloud-auth/profile-cloud-auth-config'
+import type { OrcaCloudAuthConfig } from '../../orca-profiles/cloud-auth/profile-cloud-auth-config'
 import type { MobilePairingConnectionContext } from '../rpc/server/runtime-rpc-pairing-types'
-import type { MioRuntimeRpcServer } from '../rpc/server/runtime-rpc'
+import type { OrcaRuntimeRpcServer } from '../rpc/server/runtime-rpc'
 import type {
   DeviceCredentialInstalled,
   PairingGetEndpointsParams,
@@ -26,10 +26,10 @@ import { RelayDemandLedger } from './demand/relay-demand-ledger'
 import { createRelayRegionPreferenceReader } from './region-selection/relay-region-preference-reader'
 
 type DesktopRelayServiceOptions = {
-  authConfig: MioCloudAuthConfig
+  authConfig: OrcaCloudAuthConfig
   userDataPath: string
   appVersion: string
-  runtimeRpc: MioRuntimeRpcServer
+  runtimeRpc: OrcaRuntimeRpcServer
   onStatus: MobileRelayStatusPublisher
 }
 
@@ -42,7 +42,7 @@ const PHONE_REQUEST_READINESS_WAIT_MS = 10_000
 export class DesktopRelayService {
   private readonly coordinator: RelayAuthCoordinator
   private readonly revokeOutbox: RelayRevokeOutbox
-  private readonly runtimeRpc: MioRuntimeRpcServer
+  private readonly runtimeRpc: OrcaRuntimeRpcServer
   private readonly demandLedger: RelayDemandLedger
   private demandExpiryTimer: ReturnType<typeof setTimeout> | null = null
   private livenessTimer: ReturnType<typeof setInterval> | null = null

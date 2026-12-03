@@ -37,7 +37,7 @@ export type DriveDownload = { file: DriveFileSummary; name: string; data: string
 export type DriveWriteView = {
   account: string
   file: DriveFileSummary
-  /** Mio's words for what happened, e.g. "Moved"; names come separately, as Google has them. */
+  /** Orca's words for what happened, e.g. "Moved"; names come separately, as Google has them. */
   done: string
   folder?: { id: string; name: string }
 }
@@ -64,7 +64,7 @@ export type DocsReadView = {
   comments: DocsComment[]
   /** How many open comments the doc has, shown or not. */
   openComments: number
-  /** Set when Mio stopped paging the comment list (a long one, or on a later page), so openComments is a lower bound. */
+  /** Set when Orca stopped paging the comment list (a long one, or on a later page), so openComments is a lower bound. */
   moreComments?: boolean
 }
 

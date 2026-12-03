@@ -55,7 +55,7 @@ export type JournalAcpHistoryItems = {
   consumed: number
 }
 
-/** The kinds ACP catch-up reads; every kind but Mio cards. */
+/** The kinds ACP catch-up reads; every kind but Orca cards. */
 const KINDS = `('message','tool-call','diff','approval','question','status','turn')`
 
 /** Turns scanned per page; each answers a few short strings. */
@@ -125,7 +125,7 @@ export function readJournalDomainAcpHistory(
     turns.push({ itemId, userItemId })
     if (
       !userItemId ||
-      parseAgentJournalItemKey(userItemId)?.provider !== 'mio' ||
+      parseAgentJournalItemKey(userItemId)?.provider !== 'orca' ||
       identity.recordId !== `turn-lifecycle:${String(row.turn_id)}`
     ) {
       continue

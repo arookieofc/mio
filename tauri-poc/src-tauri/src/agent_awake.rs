@@ -1,4 +1,4 @@
-// Host-side keep-awake blocker: miod computes the {mode, active} verdict and
+// Host-side keep-awake blocker: orcad computes the {mode, active} verdict and
 // the renderer forwards it here; the OS assertion lives in this process the
 // way Electron's `powerSaveBlocker` lives in the desktop main process.
 
@@ -64,8 +64,8 @@ fn set_os_blocker(active: bool, helper: &Mutex<Option<Child>>) {
             "systemd-inhibit",
             &[
                 "--what=sleep:idle",
-                "--who=Mio",
-                "--why=Mio is keeping the computer awake while agents run",
+                "--who=Orca",
+                "--why=Orca is keeping the computer awake while agents run",
                 "--mode=block",
                 "sleep",
                 "infinity",

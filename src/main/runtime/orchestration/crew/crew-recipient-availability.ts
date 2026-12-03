@@ -40,7 +40,11 @@ export function crewRecipientAvailability(
     return {
       ...party,
       terminalHandle,
-      paneKey: party.mioSessionId ? null : terminalHandle ? terminal.livePane(terminalHandle) : null
+      paneKey: party.orcaSessionId
+        ? null
+        : terminalHandle
+          ? terminal.livePane(terminalHandle)
+          : null
     }
   }
   const keys = new Map(candidates.map((candidate) => [candidate, keyFor(candidate.party)]))
@@ -52,12 +56,12 @@ export function crewRecipientAvailability(
   const caller = inputs.prepare(
     publicFirst
       .map((candidate) => keys.get(candidate)!)
-      .filter((key) => key.mioSessionId || key.terminalHandle),
+      .filter((key) => key.orcaSessionId || key.terminalHandle),
     {
       address: self.address,
-      terminalHandle: self.terminalHandle ?? (self.mioSessionId ? null : self.address),
-      mioSessionId: self.mioSessionId,
-      paneKey: self.mioSessionId
+      terminalHandle: self.terminalHandle ?? (self.orcaSessionId ? null : self.address),
+      orcaSessionId: self.orcaSessionId,
+      paneKey: self.orcaSessionId
         ? null
         : (deps.callerPaneForHandle ?? deps.paneForHandle)(self.terminalHandle ?? self.address)
     }
@@ -74,16 +78,16 @@ export function crewRecipientAvailability(
   const qualify = inputs.qualification(
     caller,
     () => {
-      if (!caller.terminalHandle && caller.mioSessionId) {
-        return { kind: 'session', mioSessionId: caller.mioSessionId }
+      if (!caller.terminalHandle && caller.orcaSessionId) {
+        return { kind: 'session', orcaSessionId: caller.orcaSessionId }
       }
       const projection = (deps.openIdentityRead?.() ?? deps).callerProjection
       if (!projection || !caller.terminalHandle) {
         throw new Error('Crew attested caller is unavailable')
       }
       const captured = projection(caller.terminalHandle)
-      return captured.kind === 'terminal' && caller.mioSessionId
-        ? { ...captured, mioSessionId: caller.mioSessionId }
+      return captured.kind === 'terminal' && caller.orcaSessionId
+        ? { ...captured, orcaSessionId: caller.orcaSessionId }
         : captured
     },
     () => {
@@ -115,7 +119,7 @@ export function crewRecipientAvailability(
       }
     }
     const key = keys.get(candidate)!
-    if ((key.mioSessionId || key.terminalHandle) && admitted(candidate.party.address)) {
+    if ((key.orcaSessionId || key.terminalHandle) && admitted(candidate.party.address)) {
       publicCandidates.push(candidate)
     }
   }
@@ -132,7 +136,7 @@ export function crewRecipientAvailability(
         const supported = available(keys.get(candidate)!)
         if (supported === undefined) {
           // A recorded worker with no current identity is an authoritative refusal.
-          const id = candidate.party.mioSessionId
+          const id = candidate.party.orcaSessionId
           if (id && inputs.identityCovered(id) && !inputs.keyFor(id)) {
             continue
           }

@@ -1,8 +1,8 @@
-// Whether a paired computer's bot may take its Slack app from this desktop's own Mio account: the
+// Whether a paired computer's bot may take its Slack app from this desktop's own Orca account: the
 // account signed in here, and the workspaces its token is offered for.
 import { isPairedWebClientWindow } from '@/app-shell/chrome/desktop-window-chrome'
 import { useHostBots } from '@/lib/bot-catalog'
-import { useBotHostMioAccount } from '@/lib/bot-host-mio-account'
+import { useBotHostOrcaAccount } from '@/lib/bot-host-orca-account'
 import { useAppStore } from '@/store'
 import { botSlackApps, type Bot } from '../../../../../shared/bot-types'
 import { LOCAL_EXECUTION_HOST_ID } from '../../../../../shared/execution-host/execution-host'
@@ -27,20 +27,20 @@ export function slackHandOffTeams(
 }
 
 /**
- * Offered only on a paired computer whose own Mio account has no token for the workspace (its
+ * Offered only on a paired computer whose own Orca account has no token for the workspace (its
  * token form shows), signed in to an account other than this desktop's, while this desktop is
  * signed in. Null otherwise: today's dialog, unchanged.
  */
 export function useSlackHandOffOffer(bot: Bot, step: BotSlackSetupStep): SlackHandOffOffer | null {
   const paired = bot.hostId !== LOCAL_EXECUTION_HOST_ID
   const localBots = useHostBots(LOCAL_EXECUTION_HOST_ID)
-  const hostAccount = useBotHostMioAccount(bot.hostId)
+  const hostAccount = useBotHostOrcaAccount(bot.hostId)
   const own = useAppStore((state) =>
-    state.mioProfileAuthStatus?.state === 'connected'
-      ? (state.mioProfileAuthStatus.cloud?.email ?? null)
+    state.orcaProfileAuthStatus?.state === 'connected'
+      ? (state.orcaProfileAuthStatus.cloud?.email ?? null)
       : null
   )
-  // Only Mio's own desktop window spends this account's token; a paired web client has no redeem.
+  // Only Orca's own desktop window spends this account's token; a paired web client has no redeem.
   if (!paired || isPairedWebClientWindow() || step.kind !== 'token' || step.mine || !own) {
     return null
   }

@@ -66,7 +66,7 @@ export async function syncDelegatedPhoneGrants(
   if (!result.success) {
     throw new RemoteRuntimeClientError(
       'invalid_runtime_response',
-      'Remote Mio runtime returned an invalid delegated device sync.'
+      'Remote Orca runtime returned an invalid delegated device sync.'
     )
   }
   return {

@@ -1,4 +1,4 @@
 provider: github
 owner: stablyai
-repo: mio
-updaterCacheDirName: mio-updater
+repo: orca
+updaterCacheDirName: orca-updater

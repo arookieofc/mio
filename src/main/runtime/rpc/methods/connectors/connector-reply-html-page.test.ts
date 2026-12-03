@@ -3,7 +3,7 @@ import type { ConnectorCloudFeature } from '../../../../../shared/connector-clou
 import * as htmlFences from '../../../../../shared/markdown/html-document-fences'
 import type { StructuredAgentSessionHost } from '../../../../native-chat/agent-session-wire/host/structured-agent-session-host'
 import { setStructuredAgentSessionHost } from '../../../../native-chat/agent-session-wire/host/structured-agent-session-registry'
-import type { MioRuntimeService } from '../../../mio-runtime'
+import type { OrcaRuntimeService } from '../../../orca-runtime'
 import { RpcDispatcher } from '../../dispatcher'
 import { CONNECTOR_METHODS } from './connector'
 
@@ -69,7 +69,7 @@ it.each([20, 200])(
     }
     const dispatcher = new RpcDispatcher({
       // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: provides the connector route's conversation and cloud seams.
-      runtime: runtime as unknown as MioRuntimeService,
+      runtime: runtime as unknown as OrcaRuntimeService,
       methods: CONNECTOR_METHODS
     })
     const reply = (replyId: string, params: { text: string; pagesAsFiles?: true }) =>

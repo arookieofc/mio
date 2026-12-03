@@ -254,7 +254,7 @@ export function AddProjectHostSubmenu({
                     <span className="text-[11px] text-muted-foreground">
                       {t(
                         'auto.components.sidebar.AddRepoHostSelector.addRemoteServerDetail',
-                        'Mio on another computer, no SSH needed.'
+                        'Orca on another computer, no SSH needed.'
                       )}
                     </span>
                   </span>
@@ -276,7 +276,7 @@ export function AddProjectHostSubmenu({
                       <span className="text-[11px] text-muted-foreground">
                         {t(
                           'auto.components.sidebar.AddRepoHostSelector.addWslHostDetail',
-                          'Run a Mio server inside a WSL 2 distro. Experimental.'
+                          'Run an Orca server inside a WSL 2 distro. Experimental.'
                         )}
                       </span>
                     </span>

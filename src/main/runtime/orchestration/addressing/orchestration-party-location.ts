@@ -1,5 +1,5 @@
 import type { OrchestrationPartyLocationResult } from '../../../../shared/orchestration/orchestration-caller-status'
-import type { MioSessionId } from '../../../../shared/agent-session/identity/mio-session-address'
+import type { OrcaSessionId } from '../../../../shared/agent-session/identity/orca-session-address'
 import type { OrchestrationDb } from '../db/orchestration-db'
 import { resolveOrchestrationParty } from './orchestration-party'
 import { getRemoteDispatch } from '../db/remote-owned/remote-dispatch-records'
@@ -37,8 +37,8 @@ export function locateOrchestrationParty(
     }
     throw error
   }
-  if (party.mioSessionId) {
-    return locateSession(party.mioSessionId, deps.records)
+  if (party.orcaSessionId) {
+    return locateSession(party.orcaSessionId, deps.records)
   }
   return party.terminalHandle
     ? locateTerminal(party.terminalHandle, deps, messageIds)
@@ -71,8 +71,8 @@ function locateDispatchAssignee(
   deps: PartyLocationDeps
 ): OrchestrationPartyLocationResult {
   const dispatch = deps.db?.getDispatchContextById(dispatchId)
-  if (dispatch?.assignee_mio_session_id) {
-    return locateSession(dispatch.assignee_mio_session_id, deps.records)
+  if (dispatch?.assignee_orca_session_id) {
+    return locateSession(dispatch.assignee_orca_session_id, deps.records)
   }
   const remote = dispatch ? undefined : deps.db?.getRemoteDispatchAttachment(dispatchId)
   const paneKey = dispatch?.assignee_pane_key ?? remote?.pane_key
@@ -107,7 +107,7 @@ function startingWorkerHandle(dispatchId: string, db: OrchestrationDb | null): s
 }
 
 function locateSession(
-  mioSessionId: MioSessionId,
+  orcaSessionId: OrcaSessionId,
   records: AgentSessionRecordReader | null
 ): OrchestrationPartyLocationResult {
   if (!records) {
@@ -115,13 +115,13 @@ function locateSession(
   }
   let record
   try {
-    if (records.isSessionUnreadable?.(mioSessionId)) {
+    if (records.isSessionUnreadable?.(orcaSessionId)) {
       return { location: null }
     }
-    if (!records.getRecord(mioSessionId)) {
+    if (!records.getRecord(orcaSessionId)) {
       return { location: null, lost: 'chat' }
     }
-    record = lineageLiveSession(records, mioSessionId)
+    record = lineageLiveSession(records, orcaSessionId)
   } catch {
     return { location: null }
   }

@@ -26,7 +26,7 @@ import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/h
 import { nativeChatRestartStillStarting } from '@/components/native-chat-recovery/offers/native-chat-restart-runtimes'
 import { showChatOpenUnavailable, type ChatOpenUnavailable } from './chat-open-failure-toast'
 import { openOnPairedServer, pairedServerToAsk } from './paired-server-open'
-import { parseMioSessionAddress } from '../../../../../shared/agent-session/identity/mio-session-address'
+import { parseOrcaSessionAddress } from '../../../../../shared/agent-session/identity/orca-session-address'
 import { cancelPendingBotThreadOpen } from './bot-thread-open-lifecycle'
 
 type StructuredSessionActivationDeps = StructuredSessionOpenAdapterDeps & {
@@ -52,18 +52,18 @@ export const structuredSessionOpenFeedbackText = {
   hostCannotOpen: () =>
     translate(
       'auto.lib.activateAiVaultStructuredSession.hostCannotOpen',
-      "This chat can't be reopened until Mio is updated."
+      "This chat can't be reopened until Orca is updated."
     ),
   notLocated: (agent?: string) =>
     agent
       ? translate(
           'auto.lib.activateAiVaultStructuredSession.notLocatedNamed',
-          "Mio can't find where {{agent}} is running, so it can't open it.",
+          "Orca can't find where {{agent}} is running, so it can't open it.",
           { agent }
         )
       : translate(
           'auto.lib.activateAiVaultStructuredSession.notLocated',
-          "Mio can't find where this agent is running, so it can't open it."
+          "Orca can't find where this agent is running, so it can't open it."
         )
 }
 
@@ -163,9 +163,9 @@ function openingSessionId(source: StructuredSessionOpenSource): string | undefin
     ? source.structuredSession.sessionId
     : source.kind === 'notification'
       ? source.sessionId
-      : (source.party.mioSessionId ??
+      : (source.party.orcaSessionId ??
         source.fallback?.sessionId ??
-        parseMioSessionAddress(source.party.address) ??
+        parseOrcaSessionAddress(source.party.address) ??
         undefined)
 }
 
@@ -253,7 +253,7 @@ function presentDesktopStructuredSession(
           : result.failure.workspaceKind === 'project'
             ? translate(
                 'auto.lib.activateAiVaultStructuredSession.projectRemoved',
-                'The project was removed from Mio.'
+                'The project was removed from Orca.'
               )
             : translate(
                 'auto.lib.activateAiVaultStructuredSession.worktreeDeleted',

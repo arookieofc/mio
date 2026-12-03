@@ -58,7 +58,7 @@ export class AcpAgentTurns {
       : { running: this.tools.running(open), ids: () => this.tools.runningIds(open) }
   }
 
-  /** A normal end with calls still running means the agent backgrounded them; after Mio's own
+  /** A normal end with calls still running means the agent backgrounded them; after Orca's own
    *  cancel they were stopped, not backgrounded. */
   background(turn: string, ending: AcpTurnEnding, thread: string): ProviderTimelineEvent[] {
     if (

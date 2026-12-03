@@ -7,11 +7,11 @@ import {
 
 import type { RuntimeConstructionBindings as HostBindings } from './runtime-construction-dependencies'
 
-import { MioRuntimeWithTerminalDrivers } from '../terminal/driver/terminal-driver-resources'
+import { OrcaRuntimeWithTerminalDrivers } from '../terminal/driver/terminal-driver-resources'
 
 import type { AgentStatusIpcPayload } from '../../../shared/agent-status/contracts/agent-status-ipc-payload'
 
-export abstract class RuntimeAgentStatusSources extends MioRuntimeWithTerminalDrivers {
+export abstract class RuntimeAgentStatusSources extends OrcaRuntimeWithTerminalDrivers {
   protected getPaneAgentIdentityFn: HostBindings['getPaneAgentIdentity'] | null = null
 
   readPaneAgentIdentity(

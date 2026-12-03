@@ -1,11 +1,11 @@
 import * as pdfjsLib from 'pdfjs-dist'
 import { buildPdfJsDocumentOptions } from './pdf-js-document-options'
-import { createMioMediaRangeTransport } from './pdf-mio-media-range-transport'
+import { createOrcaMediaRangeTransport } from './pdf-orca-media-range-transport'
 import { translate } from '@/i18n/i18n'
 
 type PdfLoadingTask = ReturnType<typeof pdfjsLib.getDocument>
 
-/** Bytes (raw or base64), or an mio-media URL (with its size) pdf.js reads by range. */
+/** Bytes (raw or base64), or an orca-media URL (with its size) pdf.js reads by range. */
 export type PdfDocumentSource =
   | { bytes: Uint8Array }
   | { base64: string }
@@ -75,11 +75,11 @@ export function createPdfDocumentLoader({
         'url' in source
           ? source.length
             ? {
-                range: createMioMediaRangeTransport(source.url, source.length, (error) =>
+                range: createOrcaMediaRangeTransport(source.url, source.length, (error) =>
                   failRange(error)
                 )
               }
-            : // mio-media refuses fetch, so a URL is only readable through its sized range transport.
+            : // orca-media refuses fetch, so a URL is only readable through its sized range transport.
               pdfLoadFailedMessage()
           : 'bytes' in source
             ? // pdf.js transfers the buffer to its worker; the caller keeps its own copy.

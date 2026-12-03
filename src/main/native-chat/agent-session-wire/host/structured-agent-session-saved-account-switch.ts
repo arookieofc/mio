@@ -6,9 +6,9 @@
 import type { StructuredAgentSessionHost } from './structured-agent-session-host'
 import { releaseIdleChatsOnOtherAccount } from './structured-agent-session-account-switch'
 import {
-  removeStructuredAgentSessionMioNote,
-  writeStructuredAgentSessionMioNote
-} from '../structured-agent-session-mio-note'
+  removeStructuredAgentSessionOrcaNote,
+  writeStructuredAgentSessionOrcaNote
+} from '../structured-agent-session-orca-note'
 import {
   boundPayload,
   PROVIDER_FRAME_PAYLOAD_LIMITS
@@ -35,7 +35,7 @@ export function agentAccountSwitchRow(
     tone: 'notice',
     presentation: AGENT_SESSION_TURN_NOTICE_PRESENTATION,
     providerFrame: {
-      provider: 'mio',
+      provider: 'orca',
       kind: AGENT_ACCOUNT_SWITCH_FRAME_KIND,
       payload: boundPayload(JSON.stringify(notice), PROVIDER_FRAME_PAYLOAD_LIMITS)
     }
@@ -78,7 +78,7 @@ export async function moveChatsToSelectedAccount(
       if (from === to) {
         if (notes.get(sessionId) === id) {
           notes.delete(sessionId)
-          await removeStructuredAgentSessionMioNote(host, sessionId, id).catch(warn)
+          await removeStructuredAgentSessionOrcaNote(host, sessionId, id).catch(warn)
         }
         return
       }
@@ -87,7 +87,7 @@ export async function moveChatsToSelectedAccount(
         from: selection.email(from) ?? 'the previous account',
         to: selection.email(to) ?? 'the selected account'
       }
-      await writeStructuredAgentSessionMioNote(
+      await writeStructuredAgentSessionOrcaNote(
         host,
         sessionId,
         id,
@@ -106,7 +106,7 @@ export async function noteChatNotMovedToAccount(
     return
   }
   const fence = host.deps.store.getRecord(chat.sessionId)?.lease.runtimeFence ?? 0
-  await writeStructuredAgentSessionMioNote(
+  await writeStructuredAgentSessionOrcaNote(
     host,
     chat.sessionId,
     `account-not-moved:${fence}`,

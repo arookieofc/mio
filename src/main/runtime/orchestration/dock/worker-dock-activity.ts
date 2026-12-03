@@ -1,4 +1,4 @@
-import type { MioRuntimeService } from '../../mio-runtime'
+import type { OrcaRuntimeService } from '../../orca-runtime'
 import type { OrchestrationDb } from '../db/orchestration-db'
 import { workerDockSession } from './worker-dock-source'
 import {
@@ -51,7 +51,7 @@ export function workerDockActivityRevision(db: OrchestrationDb): number {
 }
 
 type ActivityRuntime = Pick<
-  MioRuntimeService,
+  OrcaRuntimeService,
   | 'readAgentStatusOfPanes'
   | 'readObservedAgentStatusPaneIdentityFn'
   | 'getAgentStatusTerminalHandleForPaneKey'
@@ -89,7 +89,7 @@ function paneSignature(rows: readonly AgentStatusIpcPayload[], now: number): str
 export function workerDockActivitySource(
   db: OrchestrationDb,
   party: string,
-  runtime: ActivityRuntime & Pick<MioRuntimeService, 'subscribeAgentStatusRowChanges'>
+  runtime: ActivityRuntime & Pick<OrcaRuntimeService, 'subscribeAgentStatusRowChanges'>
 ): { refresh: () => number | null; subscribe: (wake: () => void) => () => void } {
   const panes = new Set<string>()
   const seen = new Map<string, string>()
@@ -213,7 +213,7 @@ export function refreshWorkerDockActivity(
         expiresAt = Math.min(expiresAt ?? deadline, deadline)
       }
     }
-    // A session the host proved exited (e.g. Mio quit mid-turn) stopped; it is not unavailable.
+    // A session the host proved exited (e.g. Orca quit mid-turn) stopped; it is not unavailable.
     const state = !fresh
       ? session?.status === 'exited'
         ? 'unexpected'

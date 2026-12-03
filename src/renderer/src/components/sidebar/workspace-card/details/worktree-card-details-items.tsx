@@ -107,16 +107,16 @@ export function WorktreeCardMetaDetailsHover({
       hoverControl={card.detailsHoverControl}
       onEditIssue={affiliateListMode ? undefined : card.handleEditIssue}
       onEditComment={affiliateListMode ? undefined : card.handleEditComment}
-      onOpenGitHubIssueInMio={
+      onOpenGitHubIssueInOrca={
         metaIssue && 'url' in metaIssue && metaIssue.url
-          ? card.handleOpenGitHubIssueInMio
+          ? card.handleOpenGitHubIssueInOrca
           : undefined
       }
       onOpenIssueInBrowser={
         metaIssue && 'url' in metaIssue && metaIssue.url ? card.handleOpenIssueInBrowser : undefined
       }
-      onOpenLinearIssueInMio={card.linearIssue?.url ? card.handleOpenLinearIssueInMio : undefined}
-      onOpenReviewInMio={repo ? card.handleOpenReviewInMio : undefined}
+      onOpenLinearIssueInOrca={card.linearIssue?.url ? card.handleOpenLinearIssueInOrca : undefined}
+      onOpenReviewInOrca={repo ? card.handleOpenReviewInOrca : undefined}
       onOpenReviewInBrowser={metaReview?.url ? card.handleOpenReviewInBrowser : undefined}
       onOpenAutomation={affiliateListMode ? undefined : card.handleOpenAutomation}
       onOpenAutomationRun={affiliateListMode ? undefined : card.handleOpenAutomationRun}
@@ -198,9 +198,9 @@ export function WorktreeCardIdentityHover({
       onRenameWorkspaceTitle={affiliateListMode ? undefined : card.handleRenameTitle}
       onEditIssue={affiliateListMode ? undefined : card.handleEditIssue}
       onEditComment={affiliateListMode ? undefined : card.handleEditComment}
-      onOpenGitHubIssueInMio={
+      onOpenGitHubIssueInOrca={
         hoverIssue && 'url' in hoverIssue && hoverIssue.url
-          ? card.handleOpenGitHubIssueInMio
+          ? card.handleOpenGitHubIssueInOrca
           : undefined
       }
       onOpenIssueInBrowser={
@@ -208,8 +208,8 @@ export function WorktreeCardIdentityHover({
           ? card.handleOpenIssueInBrowser
           : undefined
       }
-      onOpenLinearIssueInMio={card.linearIssue?.url ? card.handleOpenLinearIssueInMio : undefined}
-      onOpenReviewInMio={repo ? card.handleOpenReviewInMio : undefined}
+      onOpenLinearIssueInOrca={card.linearIssue?.url ? card.handleOpenLinearIssueInOrca : undefined}
+      onOpenReviewInOrca={repo ? card.handleOpenReviewInOrca : undefined}
       onOpenReviewInBrowser={hoverReview?.url ? card.handleOpenReviewInBrowser : undefined}
       onOpenAutomation={affiliateListMode ? undefined : card.handleOpenAutomation}
       onOpenAutomationRun={affiliateListMode ? undefined : card.handleOpenAutomationRun}

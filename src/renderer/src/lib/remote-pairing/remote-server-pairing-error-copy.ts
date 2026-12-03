@@ -114,10 +114,10 @@ const COPY: Record<RemoteServerPairingFailureCode, (name: string | null) => stri
             name
           }
         ),
-  idNeedsNewerMio: () =>
+  idNeedsNewerOrca: () =>
     translate(
-      'runtime.remoteServerPairingErrors.idNeedsNewerMio',
-      REMOTE_SERVER_PAIRING_FAILURE_COPY.idNeedsNewerMio
+      'runtime.remoteServerPairingErrors.idNeedsNewerOrca',
+      REMOTE_SERVER_PAIRING_FAILURE_COPY.idNeedsNewerOrca
     ),
   hostSaveFailed: () =>
     translate(

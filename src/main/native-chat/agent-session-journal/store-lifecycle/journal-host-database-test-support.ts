@@ -130,10 +130,10 @@ export function seedLegacyTestJournal(
   })
 }
 
-export const SAVED_BY_NEWER_MIO = {
+export const SAVED_BY_NEWER_ORCA = {
   refusal: {
     code: 'agent_session_journal_unreadable',
-    details: { reason: 'journalWrittenByNewerMio' }
+    details: { reason: 'journalWrittenByNewerOrca' }
   }
 }
 

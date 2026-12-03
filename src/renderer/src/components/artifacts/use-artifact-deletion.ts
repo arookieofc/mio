@@ -127,7 +127,7 @@ export function useArtifactDeletion({
       return
     }
     const requestedAccountIsCurrent = (): boolean =>
-      artifactAccountIdentity(useAppStore.getState().mioProfileAuthStatus) === requestedIdentity
+      artifactAccountIdentity(useAppStore.getState().orcaProfileAuthStatus) === requestedIdentity
     if (!requestedAccountIsCurrent()) {
       return
     }

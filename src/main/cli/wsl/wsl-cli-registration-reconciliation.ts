@@ -50,8 +50,8 @@ type WslCliRegistrationReconciliationOptions = {
   createInstaller?: (distro: string) => ManagedWslCliInstaller
   getHostLauncherTarget?: () => Promise<string | null>
   registry?: WslCliRegistrationRegistry
-  /** Distros Mio deployed a WSL host into; only those may be inspected for an unrecorded registration. */
-  listMioHostDistros?: () => string[]
+  /** Distros Orca deployed a WSL host into; only those may be inspected for an unrecorded registration. */
+  listOrcaHostDistros?: () => string[]
   listRunningDistros?: () => Promise<string[]>
   /** Settled read taken right before each repair spawns. */
   isDistroRunning?: (distro: string) => Promise<boolean>
@@ -117,7 +117,7 @@ export async function reconcileManagedWslCliRegistrations(
     : null
   const appVersion = options.appVersion ?? ''
   const inspectableDistros = await (
-    options.listMioHostDistros ?? (async () => await mioHostDistros(options.userDataPath))
+    options.listOrcaHostDistros ?? (async () => await orcaHostDistros(options.userDataPath))
   )()
   const candidates = await registry.getCandidates(availableDistros, {
     currentTarget,
@@ -217,7 +217,7 @@ export async function reconcileManagedWslCliRegistrations(
   return [...results, ...deferred]
 }
 
-async function mioHostDistros(userDataPath: string): Promise<string[]> {
+async function orcaHostDistros(userDataPath: string): Promise<string[]> {
   try {
     return (await readWslHostDeployments(userDataPath)).deployments.map((record) => record.distro)
   } catch {

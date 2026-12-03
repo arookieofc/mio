@@ -12,7 +12,7 @@ import { assertReadyHidden, connectDevelopmentRenderer } from './hidden-renderer
 // not exercised here. Refuses visible windows and foreign checkouts, and
 // leaves attention off when done.
 const root = resolve(fileURLToPath(new URL('../..', import.meta.url)))
-const endpoint = process.env.MIO_TAURI_CDP_ENDPOINT ?? 'http://127.0.0.1:9224'
+const endpoint = process.env.ORCA_TAURI_CDP_ENDPOINT ?? 'http://127.0.0.1:9224'
 const connections = new Set()
 let page
 
@@ -30,11 +30,11 @@ try {
   const args = {
     isDev: identity.isDev ?? false,
     devLabel: identity.devLabel ?? null,
-    openLabel: 'Open Mio',
+    openLabel: 'Open Orca',
     settingsLabel: null,
     checkUpdatesLabel: null,
     quitLabel: 'Quit',
-    activityWaiting: 'Mio - activity waiting',
+    activityWaiting: 'Orca - activity waiting',
     activityWaitingSuffix: 'activity waiting'
   }
   const ensured = await invoke('poc_tray_ensure', { args })

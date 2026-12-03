@@ -13,7 +13,7 @@ export type LegacyJournalRetirementEvent = z.infer<typeof legacyJournalRetiremen
 
 /**
  * Where the process running the cleanup reports an outcome. The desktop's main process registers
- * it; a host without one (headless miod) reports to its log only.
+ * it; a host without one (headless orcad) reports to its log only.
  */
 type Host = {
   report: (event: LegacyJournalRetirementEvent) => Promise<unknown>
@@ -266,7 +266,7 @@ export class LegacyJournalRetirementReporter {
 /**
  * What a failed attempt reports, by kind only: an error's text can name paths or chats. A refusal
  * reports at once; anything else is tried again, and a check still waiting to settle (a compare,
- * an older Mio's writes) reads as pending.
+ * an older Orca's writes) reads as pending.
  */
 export function legacyProofFailureOutcome(
   error: unknown,

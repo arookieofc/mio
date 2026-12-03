@@ -93,12 +93,12 @@ export function WorktreeCardTaskActions({
 }): React.JSX.Element | null {
   const t = useTranslate()
   const github = item.provider === 'github'
-  const openInMio = !isCardTask
+  const openInOrca = !isCardTask
     ? undefined
     : github
-      ? actions.onOpenGitHubIssueInMio
+      ? actions.onOpenGitHubIssueInOrca
       : item.provider === 'linear'
-        ? actions.onOpenLinearIssueInMio
+        ? actions.onOpenLinearIssueInOrca
         : undefined
   const onEdit = isCardTask && github ? actions.onEditIssue : undefined
   const { onCopyLink, onOpenIssueInBrowser } = actions
@@ -117,16 +117,16 @@ export function WorktreeCardTaskActions({
       }
       onOpenChange={onOpenChange}
     >
-      {url && openInMio ? (
-        <DropdownMenuItem onClick={openInMio}>
+      {url && openInOrca ? (
+        <DropdownMenuItem onClick={openInOrca}>
           <MonitorUp className="size-3.5" />
-          {t('auto.components.sidebar.WorktreeCardMeta.2c67730e07', 'Open in Mio')}
+          {t('auto.components.sidebar.WorktreeCardMeta.2c67730e07', 'Open in Orca')}
         </DropdownMenuItem>
       ) : null}
       {url && onOpenIssueInBrowser ? (
         <DropdownMenuItem onClick={() => onOpenIssueInBrowser(url)}>
           <Globe className="size-3.5" />
-          {t('auto.components.sidebar.WorktreeCardMeta.openInMioBrowser', 'Open in Mio browser')}
+          {t('auto.components.sidebar.WorktreeCardMeta.openInOrcaBrowser', 'Open in Orca browser')}
         </DropdownMenuItem>
       ) : null}
       {onEdit ? (

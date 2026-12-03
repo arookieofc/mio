@@ -38,16 +38,16 @@ export const wslMoveDistroOfPath = wslHostMovableDistroOfPath
 
 /** The added WSL host of a distro, matched as WSL matches names: case-insensitively. */
 export function findWslHostForDistro(
-  environments: readonly Pick<PublicKnownRuntimeEnvironment, 'name' | 'miodDeployment'>[],
+  environments: readonly Pick<PublicKnownRuntimeEnvironment, 'name' | 'orcadDeployment'>[],
   distro: string
 ): { distro: string; name: string } | null {
   const wanted = distro.toLowerCase()
   for (const environment of environments) {
     if (
       isWslHostRuntimeEnvironment(environment) &&
-      environment.miodDeployment.distro.toLowerCase() === wanted
+      environment.orcadDeployment.distro.toLowerCase() === wanted
     ) {
-      return { distro: environment.miodDeployment.distro, name: environment.name }
+      return { distro: environment.orcadDeployment.distro, name: environment.name }
     }
   }
   return null

@@ -1,11 +1,11 @@
-import { quoteWindowsCmdArgument } from '@mio/process-host/windows-command-line'
+import { quoteWindowsCmdArgument } from '@orca/process-host/windows-command-line'
 import type { AgentStartupShell } from '../../shared/agent-launch/startup/tui-agent-startup-shell'
 import { quotePowerShellLiteral } from '../../shared/shell/launch/powershell-native-argument'
 import { quotePosixShell } from '../../shared/shell/launch/shell-argument-quoting'
 import { resolveWindowsShellStartupFamily } from '../../shared/shell/launch/windows-terminal-shell'
 
 function resolveWindowsCliShell(env: NodeJS.ProcessEnv): AgentStartupShell {
-  const configured = env.MIO_TERMINAL_WINDOWS_SHELL ?? env.MIO_WINDOWS_SHELL
+  const configured = env.ORCA_TERMINAL_WINDOWS_SHELL ?? env.ORCA_WINDOWS_SHELL
   if (configured?.trim()) {
     return resolveWindowsShellStartupFamily(configured)
   }

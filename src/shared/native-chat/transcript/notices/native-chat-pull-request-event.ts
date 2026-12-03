@@ -38,7 +38,7 @@ export function pullRequestEventClientMessageId(event: PullRequestEventIdentity)
 
 export function parsePullRequestEventItemId(itemId: string): PullRequestEventIdentity | null {
   const identity = parseAgentJournalItemKey(itemId)
-  if (identity?.provider !== 'mio') {
+  if (identity?.provider !== 'orca') {
     return null
   }
   const match = ID_PATTERN.exec(identity.clientMessageId)

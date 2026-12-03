@@ -185,9 +185,9 @@ function ActivityThreadHoverCardContent({
 
   const taskActions = getWorktreeCardTaskActions(detailsHoverControl.closeHover, {
     onEditIssue: foundation.handleEditIssue,
-    onOpenGitHubIssueInMio: secondary.handleOpenGitHubIssueInMio,
+    onOpenGitHubIssueInOrca: secondary.handleOpenGitHubIssueInOrca,
     onOpenIssueInBrowser: secondary.handleOpenIssueInBrowser,
-    onOpenLinearIssueInMio: secondary.handleOpenLinearIssueInMio
+    onOpenLinearIssueInOrca: secondary.handleOpenLinearIssueInOrca
   })
 
   const dismissAndRun = useCallback(
@@ -224,7 +224,7 @@ function ActivityThreadHoverCardContent({
           onManageLinks={dismissAndRun(foundation.handleManageLinks)}
           reviewMenuOpen={detailsHoverControl.reviewMenuOpen}
           onReviewMenuOpenChange={detailsHoverControl.handleReviewMenuOpenChange}
-          onOpenReviewInMio={secondary.handleOpenReviewInMio}
+          onOpenReviewInOrca={secondary.handleOpenReviewInOrca}
           onOpenLink={onOpenLink}
           onUnlinkReview={secondary.canUnlinkReview ? secondary.handleUnlinkReview : undefined}
           closeHover={detailsHoverControl.closeHover}

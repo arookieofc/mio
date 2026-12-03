@@ -7,42 +7,42 @@ export const JIRA_COMMAND_SPECS: CommandSpec[] = [
   {
     path: ['jira', 'connection'],
     summary: 'List saved Jira site connections',
-    usage: 'mio jira connection [--json]',
+    usage: 'orca jira connection [--json]',
     allowedFlags: [...GLOBAL_FLAGS],
     notes: ['Reports saved connections, not verified Jira access or agent MCP authentication.']
   },
   {
     path: ['jira', 'issue'],
     summary: 'Read a Jira issue',
-    usage: 'mio jira issue <key> [--site <id>] [--json]',
+    usage: 'orca jira issue <key> [--site <id>] [--json]',
     allowedFlags: [...SITE_FLAGS, 'key'],
     positionalArgs: ['key'],
-    examples: ['mio jira issue ENG-123', 'mio jira issue ENG-123 --json']
+    examples: ['orca jira issue ENG-123', 'orca jira issue ENG-123 --json']
   },
   {
     path: ['jira', 'list'],
     summary: 'List Jira issues for task triage',
     usage:
-      'mio jira list [--filter assigned|reported|all|done] [--limit <n>] [--site <id>] [--json]',
+      'orca jira list [--filter assigned|reported|all|done] [--limit <n>] [--site <id>] [--json]',
     allowedFlags: [...SITE_FLAGS, 'filter', 'limit'],
-    examples: ['mio jira list --filter assigned --limit 10 --json']
+    examples: ['orca jira list --filter assigned --limit 10 --json']
   },
   {
     path: ['jira', 'search'],
     summary: 'Search Jira issues with JQL',
-    usage: 'mio jira search <jql> [--limit <n>] [--site <id>] [--json]',
+    usage: 'orca jira search <jql> [--limit <n>] [--site <id>] [--json]',
     allowedFlags: [...SITE_FLAGS, 'limit', 'jql'],
     positionalArgs: ['jql'],
     examples: [
-      'mio jira search "project = ENG AND status = \'In Progress\'"',
-      'mio jira search "assignee = currentUser() AND updated >= -1d" --json'
+      'orca jira search "project = ENG AND status = \'In Progress\'"',
+      'orca jira search "assignee = currentUser() AND updated >= -1d" --json'
     ]
   },
   {
     path: ['jira', 'create'],
     summary: 'Create a Jira issue',
     usage:
-      'mio jira create --project <idOrKey> --type <issueTypeId> --title <text> [--body <text> | --body-file <path|->] [--fields-json <json>] [--user-field <key>...] [--site <id>] [--json]',
+      'orca jira create --project <idOrKey> --type <issueTypeId> --title <text> [--body <text> | --body-file <path|->] [--fields-json <json>] [--user-field <key>...] [--site <id>] [--json]',
     allowedFlags: [
       ...SITE_FLAGS,
       'project',
@@ -54,129 +54,129 @@ export const JIRA_COMMAND_SPECS: CommandSpec[] = [
       'user-field'
     ],
     repeatableFlags: ['user-field'],
-    examples: ['mio jira create --project ENG --type 10001 --title "Fix login redirect" --json']
+    examples: ['orca jira create --project ENG --type 10001 --title "Fix login redirect" --json']
   },
   {
     path: ['jira', 'project', 'list'],
     summary: 'List Jira projects',
-    usage: 'mio jira project list [--site <id>] [--json]',
+    usage: 'orca jira project list [--site <id>] [--json]',
     allowedFlags: SITE_FLAGS,
-    examples: ['mio jira project list --json']
+    examples: ['orca jira project list --json']
   },
   {
     path: ['jira', 'project', 'types'],
     summary: 'List Jira issue types for a project',
-    usage: 'mio jira project types --project <idOrKey> [--site <id>] [--json]',
+    usage: 'orca jira project types --project <idOrKey> [--site <id>] [--json]',
     allowedFlags: [...SITE_FLAGS, 'project'],
-    examples: ['mio jira project types --project ENG --json']
+    examples: ['orca jira project types --project ENG --json']
   },
   {
     path: ['jira', 'project', 'fields'],
     summary: 'List create fields for a Jira project and issue type',
-    usage: 'mio jira project fields --project <idOrKey> --type <id> [--site <id>] [--json]',
+    usage: 'orca jira project fields --project <idOrKey> --type <id> [--site <id>] [--json]',
     allowedFlags: [...SITE_FLAGS, 'project', 'type'],
-    examples: ['mio jira project fields --project ENG --type 10001 --json']
+    examples: ['orca jira project fields --project ENG --type 10001 --json']
   },
   {
     path: ['jira', 'comment', 'list'],
     summary: 'List comments on a Jira issue',
-    usage: 'mio jira comment list <key> [--site <id>] [--json]',
+    usage: 'orca jira comment list <key> [--site <id>] [--json]',
     allowedFlags: [...SITE_FLAGS, 'key'],
     positionalArgs: ['key'],
-    examples: ['mio jira comment list ENG-123 --json']
+    examples: ['orca jira comment list ENG-123 --json']
   },
   {
     path: ['jira', 'comment', 'add'],
     summary: 'Comment on a Jira issue',
     usage:
-      'mio jira comment add <key> (--body <text> | --body-file <path|->) [--site <id>] [--json]',
+      'orca jira comment add <key> (--body <text> | --body-file <path|->) [--site <id>] [--json]',
     allowedFlags: [...SITE_FLAGS, 'key', 'body', 'body-file'],
     positionalArgs: ['key'],
-    examples: ['mio jira comment add ENG-123 --body "Fix is on staging"']
+    examples: ['orca jira comment add ENG-123 --body "Fix is on staging"']
   },
   {
     path: ['jira', 'status', 'list'],
     summary: 'List available transitions for a Jira issue',
-    usage: 'mio jira status list <key> [--site <id>] [--json]',
+    usage: 'orca jira status list <key> [--site <id>] [--json]',
     allowedFlags: [...SITE_FLAGS, 'key'],
     positionalArgs: ['key'],
-    examples: ['mio jira status list ENG-123 --json']
+    examples: ['orca jira status list ENG-123 --json']
   },
   {
     path: ['jira', 'status', 'set'],
     summary: 'Transition a Jira issue',
     usage:
-      'mio jira status set <key> (--to <name> | --to-id <transitionId>) [--site <id>] [--json]',
+      'orca jira status set <key> (--to <name> | --to-id <transitionId>) [--site <id>] [--json]',
     allowedFlags: [...SITE_FLAGS, 'key', 'to', 'to-id'],
     positionalArgs: ['key'],
     examples: [
-      'mio jira status set ENG-123 --to "In Review"',
-      'mio jira status set ENG-123 --to-id 31 --json'
+      'orca jira status set ENG-123 --to "In Review"',
+      'orca jira status set ENG-123 --to-id 31 --json'
     ]
   },
   {
     path: ['jira', 'assignee', 'list'],
     summary: 'List assignable users for a Jira issue',
-    usage: 'mio jira assignee list <key> [--query <text>] [--site <id>] [--json]',
+    usage: 'orca jira assignee list <key> [--query <text>] [--site <id>] [--json]',
     allowedFlags: [...SITE_FLAGS, 'key', 'query'],
     positionalArgs: ['key'],
-    examples: ['mio jira assignee list ENG-123 --query alex --json']
+    examples: ['orca jira assignee list ENG-123 --query alex --json']
   },
   {
     path: ['jira', 'assignee', 'set'],
     summary: 'Assign a Jira issue',
-    usage: 'mio jira assignee set <key> --to-id <accountId> [--site <id>] [--json]',
+    usage: 'orca jira assignee set <key> --to-id <accountId> [--site <id>] [--json]',
     allowedFlags: [...SITE_FLAGS, 'key', 'to-id'],
     positionalArgs: ['key'],
-    examples: ['mio jira assignee set ENG-123 --to-id 5b10a2844c20165700ede21g --json']
+    examples: ['orca jira assignee set ENG-123 --to-id 5b10a2844c20165700ede21g --json']
   },
   {
     path: ['jira', 'assignee', 'clear'],
     summary: 'Clear a Jira issue assignee',
-    usage: 'mio jira assignee clear <key> [--site <id>] [--json]',
+    usage: 'orca jira assignee clear <key> [--site <id>] [--json]',
     allowedFlags: [...SITE_FLAGS, 'key'],
     positionalArgs: ['key'],
-    examples: ['mio jira assignee clear ENG-123 --json']
+    examples: ['orca jira assignee clear ENG-123 --json']
   },
   {
     path: ['jira', 'priority', 'list'],
     summary: 'List Jira priorities',
-    usage: 'mio jira priority list [--site <id>] [--json]',
+    usage: 'orca jira priority list [--site <id>] [--json]',
     allowedFlags: SITE_FLAGS,
-    examples: ['mio jira priority list --json']
+    examples: ['orca jira priority list --json']
   },
   {
     path: ['jira', 'priority', 'set'],
     summary: 'Set a Jira issue priority',
-    usage: 'mio jira priority set <key> --to-id <priorityId> [--site <id>] [--json]',
+    usage: 'orca jira priority set <key> --to-id <priorityId> [--site <id>] [--json]',
     allowedFlags: [...SITE_FLAGS, 'key', 'to-id'],
     positionalArgs: ['key'],
-    examples: ['mio jira priority set ENG-123 --to-id 2 --json']
+    examples: ['orca jira priority set ENG-123 --to-id 2 --json']
   },
   {
     path: ['jira', 'priority', 'clear'],
     summary: 'Clear a Jira issue priority',
-    usage: 'mio jira priority clear <key> [--site <id>] [--json]',
+    usage: 'orca jira priority clear <key> [--site <id>] [--json]',
     allowedFlags: [...SITE_FLAGS, 'key'],
     positionalArgs: ['key'],
-    examples: ['mio jira priority clear ENG-123 --json']
+    examples: ['orca jira priority clear ENG-123 --json']
   },
   {
     path: ['jira', 'label', 'set'],
     summary: 'Replace the labels on a Jira issue',
-    usage: 'mio jira label set <key> --label <name> [--label <name>...] [--site <id>] [--json]',
+    usage: 'orca jira label set <key> --label <name> [--label <name>...] [--site <id>] [--json]',
     allowedFlags: [...SITE_FLAGS, 'key', 'label'],
     positionalArgs: ['key'],
     repeatableFlags: ['label'],
-    examples: ['mio jira label set ENG-123 --label backend --label p1 --json']
+    examples: ['orca jira label set ENG-123 --label backend --label p1 --json']
   },
   ...(['add', 'rm'] as const).map((verb) => ({
     path: ['jira', 'label', verb],
     summary: verb === 'add' ? 'Add labels to a Jira issue' : 'Remove labels from a Jira issue',
-    usage: `mio jira label ${verb} <key> --label <name>... [--site <id>] [--json]`,
+    usage: `orca jira label ${verb} <key> --label <name>... [--site <id>] [--json]`,
     allowedFlags: [...SITE_FLAGS, 'key', 'label'],
     positionalArgs: ['key'],
     repeatableFlags: ['label'],
-    examples: [`mio jira label ${verb} ENG-123 --label backend --json`]
+    examples: [`orca jira label ${verb} ENG-123 --label backend --json`]
   }))
 ]

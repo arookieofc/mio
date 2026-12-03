@@ -1,4 +1,4 @@
-import { isMioWindowForegroundFocused } from '@/attention/mio-window-foreground-focus'
+import { isOrcaWindowForegroundFocused } from '@/attention/orca-window-foreground-focus'
 
 export type WindowVisibilityIntervalTimer = ReturnType<typeof setInterval>
 export type WindowVisibilityJitterTimer = ReturnType<typeof setTimeout>
@@ -16,7 +16,7 @@ export function isWindowVisible(): boolean {
 }
 
 export function windowPollSlowdown(): number {
-  return isMioWindowForegroundFocused() ? 1 : UNFOCUSED_POLL_SLOWDOWN
+  return isOrcaWindowForegroundFocused() ? 1 : UNFOCUSED_POLL_SLOWDOWN
 }
 
 export function installWindowVisibilityInterval(args: {

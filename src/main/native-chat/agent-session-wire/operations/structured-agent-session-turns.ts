@@ -27,7 +27,7 @@ import type { JournalOperationReceipt } from '../../agent-session-journal/writin
 import type { StructuredAgentSessionAdapter } from '../providers/structured-agent-session-adapter'
 import {
   classifyJournalOpenFailure,
-  isJournalWrittenByNewerMio,
+  isJournalWrittenByNewerOrca,
   journalOpenRefusal
 } from '../../agent-session-journal/replay/journal-open-failure'
 import type { StructuredAgentSessionLogger } from '../host/structured-agent-session-logger'
@@ -115,7 +115,7 @@ export function agentSessionAdmissionWriteRefusal(
   if (
     isAgentSessionRefusalError(error) ||
     classifyJournalOpenFailure(error) === 'journalCorrupt' ||
-    isJournalWrittenByNewerMio(error)
+    isJournalWrittenByNewerOrca(error)
   ) {
     return { ok: false, refusal: journalOpenRefusal(error) }
   }

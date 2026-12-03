@@ -17,11 +17,11 @@ export function formatProjectPresenceProfileNames(profileNames: readonly string[
 
 export async function warnIfProjectKnownInAnotherProfile(
   repo: Repo,
-  activeMioProfileId: string | null
+  activeOrcaProfileId: string | null
 ): Promise<void> {
-  const findProjectProfiles = window.api.mioProfiles?.findProjectProfiles
+  const findProjectProfiles = window.api.orcaProfiles?.findProjectProfiles
   // Why: without an active profile ID the scan can't exclude the current profile and would false-positive on the just-added project.
-  if (!findProjectProfiles || !activeMioProfileId) {
+  if (!findProjectProfiles || !activeOrcaProfileId) {
     return
   }
   try {
@@ -29,7 +29,7 @@ export async function warnIfProjectKnownInAnotherProfile(
       path: repo.path,
       connectionId: repo.connectionId ?? null,
       executionHostId: getRepoExecutionHostId(repo),
-      excludeProfileId: activeMioProfileId
+      excludeProfileId: activeOrcaProfileId
     })
     const description = formatProjectPresenceProfileNames(
       result.projects.map((project) => project.profileName)

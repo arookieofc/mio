@@ -45,7 +45,7 @@ import {
   resolveHiddenProbeCwd
 } from '../../../lib/hidden-probe-cwd'
 import { quotePosixShell } from '../../../../shared/shell/launch/shell-argument-quoting'
-import { windowsSystem32Binary } from '@mio/process-host/windows-system-binary'
+import { windowsSystem32Binary } from '@orca/process-host/windows-system-binary'
 import { resolveWslInteropSpawnCwd } from '../../../wsl/execution/wsl-interop-spawn-directory'
 import { blockedWslDistroForPath } from '../../../wsl/filesystem/wsl-unc-access-gate'
 import {
@@ -260,7 +260,7 @@ async function readCodexRateLimits(
     }
     return codexUnavailable(
       hasCodexStateDbBackfillRecoveryGivenUp(options.codexHomePath)
-        ? `Codex could not rebuild its session index in ${options.codexHomePath}; restart Mio to retry (a codex wrapper that sets CODEX_HOME can cause this)`
+        ? `Codex could not rebuild its session index in ${options.codexHomePath}; restart Orca to retry (a codex wrapper that sets CODEX_HOME can cause this)`
         : 'Codex is rebuilding its session index; usage will refresh when recovery finishes',
       'error'
     )

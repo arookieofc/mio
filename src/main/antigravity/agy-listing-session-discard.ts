@@ -2,13 +2,13 @@ import { basename, join } from 'node:path'
 import { rm, stat } from 'node:fs/promises'
 import { ANTIGRAVITY_ACP_HOME } from '../../shared/agent-session/lifecycle/provider-handles/antigravity-session-origin'
 import type { AcpListingSession } from '../acp/discovery/acp-model-discovery-policy'
-import { ANTIGRAVITY_AGY_CHAT_HOME_FOLDER } from './antigravity-agy-mio-home'
+import { ANTIGRAVITY_AGY_CHAT_HOME_FOLDER } from './antigravity-agy-orca-home'
 import { ANTIGRAVITY_CHAT_HOME_FOLDER } from './antigravity-chat-home'
 
 const SESSION_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 const CONVERSATION_FILES = ['.db', '.db-wal', '.db-shm', '.db-journal']
 
-/** Where agy keeps sessions for each home a listing runs in: agy's own, Mio's, or the retired
+/** Where agy keeps sessions for each home a listing runs in: agy's own, Orca's, or the retired
  *  server's, whose old chats agy runs in place. */
 const APP_DATA_FOLDERS: Record<string, string> = {
   '.gemini': 'antigravity-cli',

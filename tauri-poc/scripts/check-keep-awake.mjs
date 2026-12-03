@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url'
 import { assertReadyHidden, connectDevelopmentRenderer } from './hidden-renderer-connection.mjs'
 
 // Live Windows proof for keep-awake parity: drive the Tauri Rust blocker with
-// the exact payload the miod-verdict bridge forwards, then verify the Rust
+// the exact payload the orcad-verdict bridge forwards, then verify the Rust
 // state round-trips through both surfaces (direct command + window.api),
 // the agentAwake:changed event reaches the renderer, and release resets the
 // state. The unsafe SetThreadExecutionState call itself is covered by the
@@ -14,7 +14,7 @@ import { assertReadyHidden, connectDevelopmentRenderer } from './hidden-renderer
 // Refuses visible windows and foreign checkouts, and always releases the
 // blocker before exiting.
 const root = resolve(fileURLToPath(new URL('../..', import.meta.url)))
-const endpoint = process.env.MIO_TAURI_CDP_ENDPOINT ?? 'http://127.0.0.1:9224'
+const endpoint = process.env.ORCA_TAURI_CDP_ENDPOINT ?? 'http://127.0.0.1:9224'
 const connections = new Set()
 let page
 

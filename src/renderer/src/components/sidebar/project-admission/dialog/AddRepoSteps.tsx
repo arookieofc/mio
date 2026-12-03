@@ -137,7 +137,7 @@ export function useRemoteRepo(
           })
 
           if (alreadyPresent) {
-            useAppStore.getState().clearMioHookTrustForRepo(repo.id)
+            useAppStore.getState().clearOrcaHookTrustForRepo(repo.id)
           }
 
           if (!mountedRef.current || gen !== remoteGenRef.current) {

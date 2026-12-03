@@ -8,7 +8,7 @@ export function rejectedReportInTurn(
   turnStartedAt: number | undefined
 ): boolean {
   const dispatch = db.getDispatchContextById(dispatchId)
-  // The worker's own handle sent it, as when Mio restarted under its report; another terminal's says nothing.
+  // The worker's own handle sent it, as when Orca restarted under its report; another terminal's says nothing.
   if (!dispatch?.assignee_handle || turnStartedAt === undefined) {
     return false
   }
@@ -18,7 +18,7 @@ export function rejectedReportInTurn(
         WHERE run_id = ? AND from_handle = ? AND type = 'worker_done'
           AND json_valid(payload)
           AND json_extract(payload, '$.dispatchId') = ?
-          AND json_type(payload, '$._mioLifecycleRejection.code') IS 'text'
+          AND json_type(payload, '$._orcaLifecycleRejection.code') IS 'text'
           AND created_at >= datetime(?, 'unixepoch')
         LIMIT 1`
     )

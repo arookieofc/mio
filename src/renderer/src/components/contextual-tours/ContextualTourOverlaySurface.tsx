@@ -70,21 +70,21 @@ function disposeContextualTourGlobalKeyGuard(): void {
     return
   }
   const guardedWindow = window as Window & {
-    __mioContextualTourGlobalKeyGuardInstalled?: boolean
+    __orcaContextualTourGlobalKeyGuardInstalled?: boolean
   }
-  if (!guardedWindow.__mioContextualTourGlobalKeyGuardInstalled) {
+  if (!guardedWindow.__orcaContextualTourGlobalKeyGuardInstalled) {
     return
   }
   removeAppKeyListener('keydown', handleContextualTourGlobalKeyDown)
-  delete guardedWindow.__mioContextualTourGlobalKeyGuardInstalled
+  delete guardedWindow.__orcaContextualTourGlobalKeyGuardInstalled
 }
 
 if (typeof window !== 'undefined') {
   const guardedWindow = window as Window & {
-    __mioContextualTourGlobalKeyGuardInstalled?: boolean
+    __orcaContextualTourGlobalKeyGuardInstalled?: boolean
   }
-  if (!guardedWindow.__mioContextualTourGlobalKeyGuardInstalled) {
-    guardedWindow.__mioContextualTourGlobalKeyGuardInstalled = true
+  if (!guardedWindow.__orcaContextualTourGlobalKeyGuardInstalled) {
+    guardedWindow.__orcaContextualTourGlobalKeyGuardInstalled = true
     addAppKeyListener('keydown', handleContextualTourGlobalKeyDown)
   }
 }
@@ -95,7 +95,7 @@ if (import.meta !== undefined && import.meta.hot) {
 }
 
 const PANEL_BASE_CLASSES =
-  'mio-contextual-tour-panel rounded-lg border border-border text-popover-foreground backdrop-blur-[2px]'
+  'orca-contextual-tour-panel rounded-lg border border-border text-popover-foreground backdrop-blur-[2px]'
 
 const PANEL_ANIMATION_CLASSES = 'animate-in fade-in-0 zoom-in-95 duration-200 ease-out'
 
@@ -285,7 +285,7 @@ export function ContextualTourOverlaySurface({
       {showTargetRings ? (
         <div
           aria-hidden="true"
-          className="mio-contextual-tour-target-rings fixed z-[75]"
+          className="orca-contextual-tour-target-rings fixed z-[75]"
           data-contextual-tour-target-rings=""
           style={targetRingStyle}
         />

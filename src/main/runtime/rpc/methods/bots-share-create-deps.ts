@@ -2,9 +2,9 @@
 // the owner opened, and the normal automation create for each schedule, turned off.
 import { botsRootFolder, localBotHomeFilesystem } from '../../../bots/bot-home'
 import type { BotShareCreateDeps } from '../../../bots/sharing/bot-share-create'
-import type { MioRuntimeService } from '../../mio-runtime'
+import type { OrcaRuntimeService } from '../../orca-runtime'
 
-export function botShareCreateDeps(runtime: MioRuntimeService): BotShareCreateDeps {
+export function botShareCreateDeps(runtime: OrcaRuntimeService): BotShareCreateDeps {
   return {
     bots: runtime.bots,
     filesystem: localBotHomeFilesystem,

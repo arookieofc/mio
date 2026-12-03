@@ -18,7 +18,7 @@ export type SttWorkerParentPort = {
   onMessage(listener: (message: unknown, ports: readonly SpeechWorkerAudioPort[]) => void): void
 }
 
-/** Electron's utility process (desktop) or a forked child (miod). */
+/** Electron's utility process (desktop) or a forked child (orcad). */
 export function connectSttWorkerParentPort(): SttWorkerParentPort {
   // Read dynamically so Node-only builds never require Electron's Process.parentPort augmentation.
   const utilityPort = (process as NodeJS.Process & { parentPort?: UtilityParentPort }).parentPort

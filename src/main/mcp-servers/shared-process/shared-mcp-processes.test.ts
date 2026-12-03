@@ -1,4 +1,4 @@
-import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { createServer, type Server } from 'node:http'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -8,7 +8,6 @@ import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/
 import { CallToolResultSchema, EmptyResultSchema } from '@modelcontextprotocol/sdk/types.js'
 import type { McpCommandServer } from '../mcp-shared-process-servers'
 import { SharedMcpProcesses } from './shared-mcp-processes'
-import { removeTempDirs } from '../../../shared/testing/remove-temp-dirs.test-support'
 
 // A stdio MCP server whose one tool names the process that answered and its MARK env; it logs the
 // resource subscriptions it's asked for.
@@ -49,7 +48,7 @@ describe('SharedMcpProcesses', () => {
     writeFileSync(join(dir, 'server.cjs'), SERVER)
     const args = [join(dir, 'server.cjs'), join(dir, 'pids')]
     stored = { name: 'pid', command: 'node', args, env: { MARK: 'one' } }
-    vi.stubEnv('MIO_MCP_SERVERS', '1')
+    vi.stubEnv('ORCA_MCP_SERVERS', '1')
     spawned = 0
     started = Promise.resolve()
     processes = new SharedMcpProcesses({
@@ -86,7 +85,7 @@ describe('SharedMcpProcesses', () => {
     processes.close()
     http.closeAllConnections()
     await new Promise((resolve) => http.close(resolve))
-    await removeTempDirs([dir])
+    rmSync(dir, { recursive: true, force: true })
   })
 
   async function connect(): Promise<{ client: Client; transport: StreamableHTTPClientTransport }> {
@@ -214,7 +213,7 @@ describe('SharedMcpProcesses', () => {
   })
 
   it('starts nothing while the MCP servers switch is off', async () => {
-    vi.stubEnv('MIO_MCP_SERVERS', '')
+    vi.stubEnv('ORCA_MCP_SERVERS', '')
     await expect(connect()).rejects.toThrow()
     expect(spawned).toBe(0)
   })

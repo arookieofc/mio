@@ -1,6 +1,6 @@
 import { rendererStatusReplica } from '../../session-graph/renderer-status-replica'
 import { selectFreshAgentRowForMobileTab } from '../../workspaces/process-listing/runtime-hook-agent-row-selection'
-import { MioRuntimeWithSavedConversationTitlePublication } from '../../session-tabs/chat/saved-conversation-title-publication'
+import { OrcaRuntimeWithSavedConversationTitlePublication } from '../../session-tabs/chat/saved-conversation-title-publication'
 import type { TabGroupLayoutNode } from '../../../../shared/workspace-layout/tab-groups/tab-types'
 import type {
   RuntimeMobileSessionSnapshotTab,
@@ -38,7 +38,7 @@ import {
   notifyHostMobileTerminalThemeSnapshots
 } from './host-mobile-terminal-theme'
 
-export abstract class MioRuntimeWithPruneMobileSessionTabGroupLayout extends MioRuntimeWithSavedConversationTitlePublication {
+export abstract class OrcaRuntimeWithPruneMobileSessionTabGroupLayout extends OrcaRuntimeWithSavedConversationTitlePublication {
   private readonly hostMobileTerminalTheme = hostMobileTerminalTheme(this.store, () =>
     notifyHostMobileTerminalThemeSnapshots(
       this.mobileSessionTabListeners.size > 0,

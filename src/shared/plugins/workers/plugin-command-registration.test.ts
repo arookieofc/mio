@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { mountWorker } from '../declarative/testing/testing-worker'
 import { createMockHost } from '../declarative/testing/testing-host'
-import type { PluginWorkerMioApi } from './plugin-worker-mio-api'
+import type { PluginWorkerOrcaApi } from './plugin-worker-orca-api'
 
 describe('commands.register', () => {
   it('lets only the current registration dispose a re-registered command', async () => {
@@ -10,9 +10,9 @@ describe('commands.register', () => {
     let current: { dispose(): void } | undefined
     const mounted = await mountWorker(
       {
-        default(mio: PluginWorkerMioApi) {
-          stale = mio.commands.register('ping', handler)
-          current = mio.commands.register('ping', handler)
+        default(orca: PluginWorkerOrcaApi) {
+          stale = orca.commands.register('ping', handler)
+          current = orca.commands.register('ping', handler)
         }
       },
       { host: createMockHost({}, []), events: [], commands: ['ping'], hooks: [] }

@@ -103,7 +103,7 @@ export function botRosterFields(
   }
 }
 
-/** Where a bot's connectors are linked, by the names Mio keeps for them. */
+/** Where a bot's connectors are linked, by the names Orca keeps for them. */
 export function botLinkedPlaces(
   bot: Pick<Bot, 'slack' | 'slackApps' | 'linear' | 'linearWorkspaces' | 'github'>
 ): string[] {
@@ -124,7 +124,7 @@ function chatsLine(entry: BotRosterEntry): string | null {
   if (chats.count === 0) {
     return '  Chats: none yet'
   }
-  const list = entry.self ? 'mio bot chats' : `mio bot chats --bot ${JSON.stringify(entry.name)}`
+  const list = entry.self ? 'orca bot chats' : `orca bot chats --bot ${JSON.stringify(entry.name)}`
   const others = chats.count - (chats.home ? 1 : 0)
   const current = chats.current
   const where = entry.self
@@ -152,14 +152,14 @@ export function formatBotRosterEntry(entry: BotRosterEntry): string {
 }
 
 export const BOT_ROSTER_COMMANDS = [
-  'Hand work to a bot (it takes over; its answer appears in its own Chat): mio orchestration send --to bot:<name> --type handoff --subject "<the task>" --body "<what bounds it; what a good result is>"',
-  'Ask a bot for input (its answer comes back to you as mail and wakes you; you finish the job): mio orchestration send --to bot:<name> --type question --subject "<the question>"',
-  'Tell a bot something without giving it a job (nothing comes back): mio orchestration send --to bot:<name> --type status --subject "<the news>" --body "<what it means for its work>"',
+  'Hand work to a bot (it takes over; its answer appears in its own Chat): orca orchestration send --to bot:<name> --type handoff --subject "<the task>" --body "<what bounds it; what a good result is>"',
+  'Ask a bot for input (its answer comes back to you as mail and wakes you; you finish the job): orca orchestration send --to bot:<name> --type question --subject "<the question>"',
+  'Tell a bot something without giving it a job (nothing comes back): orca orchestration send --to bot:<name> --type status --subject "<the news>" --body "<what it means for its work>"',
   'A bot on another computer: put its `--on <server>` before `--to`, as its "On:" line shows.'
 ].join('\n')
 
-/** A computer paired to this Mio and connected now, as a server's `bot list` names it: what
- *  `--on-client` takes (its installation id), and its bots its owner always lets this Mio's agents
+/** A computer paired to this Orca and connected now, as a server's `bot list` names it: what
+ *  `--on-client` takes (its installation id), and its bots its owner always lets this Orca's agents
  *  ask; `moreBots` when it allows more than it named. Its other bots stay private to it. */
 export type BotRosterClient = {
   name: string
@@ -169,7 +169,7 @@ export type BotRosterClient = {
 }
 
 /** A connected paired computer's lines in a server's `bot list`: how to ask the bots it lets this
- *  Mio ask, and how its owner makes another one askable. Its name and its bots' names are its own
+ *  Orca ask, and how its owner makes another one askable. Its name and its bots' names are its own
  *  words, quoted as data. */
 export function formatPairedClient(client: BotRosterClient): string {
   const on = `--on-client ${botServerArgument({ name: client.name, on: client.onClient })}`
@@ -182,7 +182,7 @@ export function formatPairedClient(client: BotRosterClient): string {
     client.bots.length > 0
       ? `  Bots it lets you ask${more}: ${listed}`
       : `  No bots listed${more}.`,
-    `  Ask: mio orchestration send ${on} --to bot:<id> --type question|handoff --subject … --body-file …`,
+    `  Ask: orca orchestration send ${on} --to bot:<id> --type question|handoff --subject … --body-file …`,
     '  Other bots there may decline; ask your owner to @-mention one in your chat from that computer.'
   ].join('\n')
 }

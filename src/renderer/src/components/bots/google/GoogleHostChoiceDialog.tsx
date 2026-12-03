@@ -55,7 +55,7 @@ function HostOption({
   )
 }
 
-/** Before Google setup starts in chat: Mio hosted is on its way, so for now the owner makes their own app. */
+/** Before Google setup starts in chat: Orca hosted is on its way, so for now the owner makes their own app. */
 export function GoogleHostChoiceDialog({
   bot,
   open,
@@ -92,11 +92,11 @@ export function GoogleHostChoiceDialog({
         </DialogHeader>
         <RadioGroup value="self">
           <HostOption
-            value="mio"
+            value="orca"
             disabled
-            title={t('bots.google.hostChoice.mio', 'Mio hosted')}
+            title={t('bots.google.hostChoice.orca', 'Orca hosted')}
             badge={<Badge variant="comingSoon">{t('bots.google.hostChoice.soon', 'Soon')}</Badge>}
-            note={t('bots.google.hostChoice.mioNote', 'Sign in with Google.')}
+            note={t('bots.google.hostChoice.orcaNote', 'Sign in with Google.')}
           />
           <HostOption
             value="self"

@@ -12,9 +12,9 @@ import type {
 
 /** Keep runtime SSH access free of Electron imports from ipc/ssh.ts. Resolve callbacks on each call because handler registration may replace the manager. */
 
-/** miod has no SSH stack yet still advertises ssh.target-management.v1 (D3), so clients show this. */
+/** orcad has no SSH stack yet still advertises ssh.target-management.v1 (D3), so clients show this. */
 export const SSH_TARGET_MANAGEMENT_UNSERVED_MESSAGE =
-  "This Mio server runs without the desktop app, so it can't manage SSH hosts yet."
+  "This Orca server runs without the desktop app, so it can't manage SSH hosts yet."
 
 export class SshTargetManagementUnservedError extends Error {
   constructor() {

@@ -1,4 +1,4 @@
-// `mio worktree ps` as text: per workspace, what an agent reading it needs to tell what the work is
+// `orca worktree ps` as text: per workspace, what an agent reading it needs to tell what the work is
 // and where it stands: its name, project, owner bot, PR and issue, and each agent's last exchange.
 import type {
   RuntimeWorktreeAgentRow,
@@ -92,7 +92,7 @@ function linkLine(row: RuntimeWorktreePsSummary): string | null {
 }
 
 function agentLines(agent: RuntimeWorktreePsSummary['agents'][number], now: number): string[] {
-  // A live terminal Mio has no handle for (a row restored after a restart) can't be messaged yet.
+  // A live terminal Orca has no handle for (a row restored after a restart) can't be messaged yet.
   const state =
     !agent.address && agent.hasLivePty
       ? 'open, no handle yet'

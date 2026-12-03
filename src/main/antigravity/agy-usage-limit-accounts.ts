@@ -13,7 +13,7 @@ export const AGY_USAGE_LIMIT_ACCOUNTS = {
       return undefined
     }
     if (AGY_HOST_SELECTION.current() === null) {
-      // Nothing read the saved accounts since Mio started; the next sweep pass has them.
+      // Nothing read the saved accounts since Orca started; the next sweep pass has them.
       void AGY_HOST_SELECTION.atLaunch()
     }
     // None while a launch is known to fail to move there: releasing would hit the same limit.

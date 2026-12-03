@@ -1,8 +1,8 @@
 import { useCallback, useEffect } from 'react'
 import { usePluginViewCaptureStore } from '@/store/plugins/capture/plugin-view-capture'
 
-/** What `mio plugin shot --editor` waits on, per open file: the frame's load and its document. */
-export type PluginEditmioptureStatus = {
+/** What `orca plugin shot --editor` waits on, per open file: the frame's load and its document. */
+export type PluginEditorCaptureStatus = {
   frame: 'loading' | 'ready' | 'error' | 'unresponsive'
   /** The isolated guest's URL, so main captures that guest; null for an in-page frame. */
   guestUrl: string | null
@@ -12,10 +12,10 @@ export type PluginEditmioptureStatus = {
   subscribed: boolean
 }
 
-const statuses = new Map<string, PluginEditmioptureStatus>()
+const statuses = new Map<string, PluginEditorCaptureStatus>()
 const listeners = new Set<() => void>()
 
-function update(fileId: string, patch: Partial<PluginEditmioptureStatus>): void {
+function update(fileId: string, patch: Partial<PluginEditorCaptureStatus>): void {
   const current = statuses.get(fileId) ?? {
     frame: 'loading',
     guestUrl: null,
@@ -27,19 +27,19 @@ function update(fileId: string, patch: Partial<PluginEditmioptureStatus>): void 
   listeners.forEach((listener) => listener())
 }
 
-export function pluginEditmioptureStatus(fileId: string): PluginEditmioptureStatus | null {
+export function pluginEditorCaptureStatus(fileId: string): PluginEditorCaptureStatus | null {
   return statuses.get(fileId) ?? null
 }
 
-export function subscribePluginEditmiopture(listener: () => void): () => void {
+export function subscribePluginEditorCapture(listener: () => void): () => void {
   listeners.add(listener)
   return () => listeners.delete(listener)
 }
 
 /** Reports one editor frame's state while it is mounted; returns the host's progress callback. */
-export function usePluginEditmioptureReport(
+export function usePluginEditorCaptureReport(
   fileId: string | undefined,
-  frame: PluginEditmioptureStatus['frame'],
+  frame: PluginEditorCaptureStatus['frame'],
   guestUrl: string | null,
   frameKey: string | null
 ): (step: 'delivered' | 'subscribed') => void {
@@ -69,7 +69,7 @@ export function usePluginEditmioptureReport(
 
 /** What a running `plugin shot --editor` asks of this file's frame: a fresh load (so the errors it
  *  reports are this load's) and, with --width/--height, its size for the capture only. */
-export function usePluginEditmioptureView(fileId: string | undefined): {
+export function usePluginEditorCaptureView(fileId: string | undefined): {
   captureLoad: number
   captureSize: { width: number; height: number } | null
 } {

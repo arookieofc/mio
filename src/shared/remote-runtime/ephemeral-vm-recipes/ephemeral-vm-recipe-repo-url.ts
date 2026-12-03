@@ -1,8 +1,8 @@
 import { stripCredentialsFromMessage } from '../../git/remotes/git-remote-error'
-import type { MioVmRecipe } from '../../workspace-setup/mio-yaml-hook-types'
+import type { OrcaVmRecipe } from '../../workspace-setup/orca-yaml-hook-types'
 
 export function getProvisionedRootRecipeRepoUrl(
-  checkoutMode: MioVmRecipe['checkoutMode'],
+  checkoutMode: OrcaVmRecipe['checkoutMode'],
   remoteUrl: string | undefined
 ): string | undefined {
   if (checkoutMode !== 'provisioned-root' || !remoteUrl) {

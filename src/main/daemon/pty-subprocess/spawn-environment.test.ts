@@ -23,20 +23,20 @@ it('drops the inherited Chromium crashpad pipe but keeps an explicit one (#19792
 
 it.skipIf(process.platform !== 'win32')(
   'exports the pane handle from a daemon PowerShell PTY (#49580)',
-  async () => {
+  () => {
     const opts = {
       sessionId: 'pane',
       cols: 80,
       rows: 24,
       cwd: 'C:\\work',
       shellOverride: 'powershell.exe',
-      env: { MIO_TERMINAL_HANDLE: 'term_daemon', MIO_RUNTIME_SOURCE_ID: 'install-1' }
+      env: { ORCA_TERMINAL_HANDLE: 'term_daemon', ORCA_RUNTIME_SOURCE_ID: 'install-1' }
     }
     const env = createDaemonPtyEnvironment(opts)
-    await createPtyShellLaunchPlan(opts, env)
+    createPtyShellLaunchPlan(opts, env)
 
     expect(env.WSLENV?.split(':')).toEqual(
-      expect.arrayContaining(['MIO_TERMINAL_HANDLE/u', 'MIO_RUNTIME_SOURCE_ID/u'])
+      expect.arrayContaining(['ORCA_TERMINAL_HANDLE/u', 'ORCA_RUNTIME_SOURCE_ID/u'])
     )
   }
 )

@@ -1,6 +1,6 @@
 import { translate } from '@/i18n/i18n'
 
-export function shouldOpenWorkspacePortInMioBrowser(
+export function shouldOpenWorkspacePortInOrcaBrowser(
   settings: { openLinksInApp?: boolean } | null | undefined
 ): boolean {
   return settings?.openLinksInApp === true
@@ -27,7 +27,7 @@ export function getPortOpenBrowserTooltipLabel(openLabel: string, isMac?: boolea
 
 type PortOpenClickEvent = Pick<MouseEvent, 'metaKey' | 'ctrlKey' | 'shiftKey'>
 
-export function resolvePortOpenInMioBrowser({
+export function resolvePortOpenInOrcaBrowser({
   settings,
   event,
   isMac
@@ -40,5 +40,5 @@ export function resolvePortOpenInMioBrowser({
   if (event?.shiftKey && (isMac ? event.metaKey : event.ctrlKey)) {
     return false
   }
-  return shouldOpenWorkspacePortInMioBrowser(settings)
+  return shouldOpenWorkspacePortInOrcaBrowser(settings)
 }

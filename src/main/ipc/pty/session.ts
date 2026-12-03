@@ -2,7 +2,7 @@ import type {
   RuntimeDesktopWebContents,
   RuntimeDesktopWindow
 } from '../../runtime/construction/runtime-desktop-surface'
-import type { MioRuntimeService } from '../../runtime/mio-runtime'
+import type { OrcaRuntimeService } from '../../runtime/orca-runtime'
 import type { Store } from '../../persistence/loading-store/store'
 import type { GlobalSettings } from '../../../shared/settings/global-settings-types'
 import type { IPtyProvider } from '../../providers/pty/provider-contract'
@@ -74,7 +74,7 @@ export type PtyRendererDelivery = Pick<
 
 export type PtyIpcSession = {
   mainWindow?: PtyRendererDelivery
-  runtime?: MioRuntimeService
+  runtime?: OrcaRuntimeService
   store?: Store
   getSettings?: () => GlobalSettings
   options?: PtyIpcSessionOptions
@@ -183,7 +183,7 @@ const unsetSessionFn = (): never => {
 
 export function createPtyIpcSession(args: {
   mainWindow?: PtyRendererDelivery
-  runtime?: MioRuntimeService
+  runtime?: OrcaRuntimeService
   store?: Store
   getSettings?: () => GlobalSettings
   options?: PtyIpcSessionOptions

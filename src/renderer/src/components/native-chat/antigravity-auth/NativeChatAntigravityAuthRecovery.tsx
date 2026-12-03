@@ -21,7 +21,7 @@ import {
 // The row already says these in its own words.
 const ROW_SAYS_IT: ReadonlySet<AntigravityAuthFailureReason> = new Set(['signedOut', 'usageLimit'])
 
-/** A transcript notice's offer: Mio's own stop rows never offer one. */
+/** A transcript notice's offer: Orca's own stop rows never offer one. */
 export function NativeChatNoticeAuthRecovery({
   block,
   agentName
@@ -29,7 +29,7 @@ export function NativeChatNoticeAuthRecovery({
   block: NativeChatTextBlock
   agentName: string | undefined
 }): React.JSX.Element | null {
-  if (block.mioStop !== undefined) {
+  if (block.orcaStop !== undefined) {
     return null
   }
   const failure = readWholeAgentSessionFailureFact(block.failure)

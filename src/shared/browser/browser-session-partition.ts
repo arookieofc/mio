@@ -1,1 +1,1 @@
-export const MIO_BROWSER_PARTITION = 'persist:mio-browser'
+export const ORCA_BROWSER_PARTITION = 'persist:orca-browser'

@@ -76,8 +76,8 @@ export function activateLocalPtySession(args: {
     ptyAgentSessionIds.add(id)
   }
   ptyShellPath.set(id, plan.shellPath)
-  if (env.MIO_TERMINAL_HANDLE) {
-    ptyTerminalHandle.set(id, env.MIO_TERMINAL_HANDLE)
+  if (env.ORCA_TERMINAL_HANDLE) {
+    ptyTerminalHandle.set(id, env.ORCA_TERMINAL_HANDLE)
   }
   if (spawn.worktreeId) {
     ptyWorktreeId.set(id, spawn.worktreeId)
@@ -219,7 +219,7 @@ export function activateLocalPtySession(args: {
     staging = stageStartupCommand({
       command: spawn.command,
       shellPath: plan.shellPath,
-      mioBuiltLine: spawn.launchAgent !== undefined
+      orcaBuiltLine: spawn.launchAgent !== undefined
     })
     const notice = startupStagingFailureNotice(staging)
     if (notice) {

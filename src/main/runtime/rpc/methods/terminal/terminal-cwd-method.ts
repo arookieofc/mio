@@ -1,9 +1,9 @@
-import type { MioRuntimeService } from '../../../mio-runtime'
+import type { OrcaRuntimeService } from '../../../orca-runtime'
 import { TerminalHandle } from '../../../../../shared/rpc-contract/terminal/terminal-unary-params'
 import { defineMethod } from '../../core'
 
 type TerminalCwdHost = Pick<
-  MioRuntimeService,
+  OrcaRuntimeService,
   'resolveLiveLeafForHandle' | 'getPtyExecutionHostMetadata' | 'resolveTerminalCwd'
 >
 

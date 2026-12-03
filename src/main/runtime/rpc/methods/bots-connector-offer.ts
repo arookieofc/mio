@@ -1,4 +1,4 @@
-// `mio bot connectors --offer`: a bot that needs Slack, Linear, GitHub or Google asks Mio to put a
+// `orca bot connectors --offer`: a bot that needs Slack, Linear, GitHub or Google asks Orca to put a
 // Connect card in its chat, instead of telling its owner where to click.
 import { noWindowAnswersGoogleCards } from '../../../google/google-card-reach'
 import { randomUUID } from 'node:crypto'
@@ -16,9 +16,9 @@ import { botOfSession } from '../../../bots/bot-session-tabs'
 import { LOOK_AROUND_REFUSAL } from '../../../bots/bot-look-around-policy'
 import { refuseBotGroupRoomCard } from '../../../bots/bot-group-session-access'
 import { getStructuredAgentSessionHost } from '../../../native-chat/agent-session-wire/host/structured-agent-session-registry'
-import type { MioRuntimeService } from '../../mio-runtime'
+import type { OrcaRuntimeService } from '../../orca-runtime'
 import { defineMethod, InvalidArgumentError } from '../core'
-import { mioSignInServer } from '../../../bots/mio-sign-in-server'
+import { orcaSignInServer } from '../../../bots/orca-sign-in-server'
 import {
   connectorOfferThreadNote,
   type ConnectorOfferCardKind
@@ -29,7 +29,7 @@ import { CONNECTOR_OFFER_NO_DIRECTIONS } from '../../../../shared/bots/connector
 
 /** The bot whose own chat on this host asks; never one a paired device or a Look around names. */
 function offeringBot(
-  runtime: MioRuntimeService,
+  runtime: OrcaRuntimeService,
   callerSessionId: string,
   pairedDeviceId: string | undefined
 ): Bot {
@@ -49,19 +49,19 @@ export async function postConnectorOffer(
   callerSessionId: string,
   bot: Pick<Bot, 'name'>,
   offer: ConnectorOffer,
-  runtime: Pick<MioRuntimeService, 'servesWithoutWindow'>
+  runtime: Pick<OrcaRuntimeService, 'servesWithoutWindow'>
 ): Promise<boolean> {
   refuseBotGroupRoomCard(callerSessionId)
   const host = getStructuredAgentSessionHost()
   // Null for a session this host doesn't run.
   const destination = await host?.captureAgentStartDestination(callerSessionId)
   if (!host || !destination) {
-    throw new InvalidArgumentError('Run this from your chat in Mio.')
+    throw new InvalidArgumentError('Run this from your chat in Orca.')
   }
   return host.appendAgentStart(
     destination,
     {
-      body: connectorOfferBody(offer, bot.name, mioSignInServer(runtime)),
+      body: connectorOfferBody(offer, bot.name, orcaSignInServer(runtime)),
       messageId: `connector-offer:${randomUUID()}`
     },
     Date.now()
@@ -69,15 +69,15 @@ export async function postConnectorOffer(
 }
 
 export const CONNECTOR_OFFER_NOT_SHOWN =
-  'No card was shown: this chat changed while Mio was adding it. Run the same command again.'
+  'No card was shown: this chat changed while Orca was adding it. Run the same command again.'
 
 /**
  * Posts the card and answers for it: when its chat answers a Slack, Linear or GitHub thread, the
- * answer says the card is only in Mio and gives the line that sends the owner to it.
+ * answer says the card is only in Orca and gives the line that sends the owner to it.
  */
-export async function offerConnectmiord(
+export async function offerConnectorCard(
   runtime: Pick<
-    MioRuntimeService,
+    OrcaRuntimeService,
     | 'servesWithoutWindow'
     | 'requireStore'
     | 'getExternalConversationSeam'
@@ -104,10 +104,10 @@ export async function offerConnectmiord(
   }
 }
 
-/** The bot's thread this turn answers, as its workers' reports go there; null for a turn in Mio. */
+/** The bot's thread this turn answers, as its workers' reports go there; null for a turn in Orca. */
 function answeredThread(
   runtime: Pick<
-    MioRuntimeService,
+    OrcaRuntimeService,
     'requireStore' | 'getExternalConversationSeam' | 'ensureStructuredAgentSessionHost'
   >,
   sessionId: string,
@@ -140,11 +140,11 @@ export const BOT_CONNECTOR_OFFER_METHOD = defineMethod({
       bot,
       source,
       runtime.getConnectorCloud()?.status(),
-      mioSignInServer(runtime)
+      orcaSignInServer(runtime)
     )
     if (signIn) {
       if (signIn.offered) {
-        const card = await offerConnectmiord(
+        const card = await offerConnectorCard(
           runtime,
           callerSessionId,
           bot,
@@ -173,7 +173,7 @@ export const BOT_CONNECTOR_OFFER_METHOD = defineMethod({
     }
     const { addAccess, ...reply } = answer
     if (reply.offered) {
-      const card = await offerConnectmiord(
+      const card = await offerConnectorCard(
         runtime,
         callerSessionId,
         bot,

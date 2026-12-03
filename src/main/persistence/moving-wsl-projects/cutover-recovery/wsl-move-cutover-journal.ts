@@ -5,12 +5,12 @@ import {
   parseWslMoveCutover,
   type WslMoveCutover
 } from '../../../../shared/wsl-move/wsl-move-cutover'
-import { isRecord } from '../../../../shared/miod-migration/miod-migration-manifest-fields'
-import { assertMiodMigrationManifestDigest } from '../../../miod/migration/miod-migration-manifest-digest'
+import { isRecord } from '../../../../shared/orcad-migration/orcad-migration-manifest-fields'
+import { assertOrcadMigrationManifestDigest } from '../../../orcad/migration/orcad-migration-manifest-digest'
 import {
   createMigrationJournalDirectory,
   orderMigrationJournalChain
-} from '../../migrating-miod-catalog/cutover-journals/migration-journal-directory'
+} from '../../migrating-orcad-catalog/cutover-journals/migration-journal-directory'
 import { assertWslMoveManifestFits } from '../manifest-scope/wsl-move-manifest-budget'
 import {
   isWslMoveDesktopRewriteRegistryComplete,
@@ -33,7 +33,7 @@ export function onWslMoveJournalChange(listener: (userDataPath: string) => void)
 }
 
 const journals = createMigrationJournalDirectory({
-  directoryName: 'miod-migration-cutovers-wsl',
+  directoryName: 'orcad-migration-cutovers-wsl',
   // Journals embed catalog/session manifests; blobs use a separate channel.
   maxFileBytes: 16 * 1024 * 1024,
   parse: parseVerifiedWslMoveCutover,
@@ -64,7 +64,7 @@ export function scanWslMoveCutovers(userDataPath: string): readonly Readonly<Wsl
 function parseVerifiedWslMoveCutover(value: unknown): WslMoveCutover {
   const cutover = parseWslMoveCutover(value)
   // Verify raw fields: parsing drops fields signed by newer builds.
-  assertMiodMigrationManifestDigest(isRecord(value) ? value.manifest : undefined)
+  assertOrcadMigrationManifestDigest(isRecord(value) ? value.manifest : undefined)
   return cutover
 }
 

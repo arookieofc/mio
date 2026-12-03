@@ -1,5 +1,5 @@
 import { AsyncLocalStorage } from 'node:async_hooks'
-import { isMioSessionId } from '../../../../shared/agent-session/identity/mio-session-address'
+import { isOrcaSessionId } from '../../../../shared/agent-session/identity/orca-session-address'
 import type { RpcCallerIdentity } from './rpc-caller-identity'
 
 type ActiveRpcCall = {
@@ -20,7 +20,7 @@ export function runWithActiveRpcCaller<T>(
 ): T {
   // Only this host's CLI can name a chat here; as in the handoff card, other callers act for a person.
   const agentSessionId =
-    caller?.kind === 'local-cli' && claimedAgentSessionId && isMioSessionId(claimedAgentSessionId)
+    caller?.kind === 'local-cli' && claimedAgentSessionId && isOrcaSessionId(claimedAgentSessionId)
       ? claimedAgentSessionId
       : undefined
   return activeCall.run(

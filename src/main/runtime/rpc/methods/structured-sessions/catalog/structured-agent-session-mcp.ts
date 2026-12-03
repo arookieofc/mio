@@ -5,9 +5,9 @@ import {
 import { agentSessionAccountHomePath } from '../../../../../../shared/agent-session/lifecycle/accounts/agent-session-account-home'
 import { defineMethod } from '../../../core'
 import {
-  refuseRemovedMioReconnect,
-  withMioMcpChanges,
-  withMioMcpSource
+  refuseRemovedOrcaReconnect,
+  withOrcaMcpChanges,
+  withOrcaMcpSource
 } from '../../../../../mcp-servers/session-host-mcp-delivery'
 import { withKnownSessionMcpServers } from '../../../../../mcp-servers/session-mcp-at-rest'
 import { isMcpServersFeatureEnabled } from '../../../../../mcp-servers/mcp-servers-feature'
@@ -25,7 +25,7 @@ export const STRUCTURED_AGENT_SESSION_MCP_METHODS = [
       const host = await requireInstalledStructuredHost(ctx, sessionId)
       const saved = host.deps.store.getRecord(sessionId)
       const manage = saved && host.deps.agents.registration(saved.provider)?.adapter.manageMcp
-      // With MCP servers on, Mio lists what it knows of a chat's servers where its agent can't; a
+      // With MCP servers on, Orca lists what it knows of a chat's servers where its agent can't; a
       // bot's chat gets its own tools too, which only its launch reads.
       const knows =
         isMcpServersFeatureEnabled() &&
@@ -34,12 +34,12 @@ export const STRUCTURED_AGENT_SESSION_MCP_METHODS = [
       if (!saved || (!manage && !knows)) {
         return { status: 'unsupported' }
       }
-      // Read before the agent answers: one that starts meanwhile lists Mio's servers itself.
+      // Read before the agent answers: one that starts meanwhile lists Orca's servers itself.
       const running = host.agentRunning(sessionId)
       // An agent at rest is managed on the account its next turn launches on, as /usage reads it.
       const accountHome = await host.deps.launchAccountHome?.(saved).catch(() => null)
       const record = accountHome ? { ...saved, accountHome } : saved
-      // Only a running chat keeps servers Mio changed since its launch (a bot's too, when it takes
+      // Only a running chat keeps servers Orca changed since its launch (a bot's too, when it takes
       // the host's list); one at rest reads the list.
       const changes =
         running && isMcpServersFeatureEnabled()
@@ -47,13 +47,13 @@ export const STRUCTURED_AGENT_SESSION_MCP_METHODS = [
           : undefined
       const refused =
         operation.action === 'reconnect' && changes
-          ? refuseRemovedMioReconnect(sessionId, operation.server, changes)
+          ? refuseRemovedOrcaReconnect(sessionId, operation.server, changes)
           : null
       const answer: AgentSessionMcpResult = refused
         ? refused
         : manage
           ? await manage(record, operation).then(
-              (result) => withMioMcpSource(sessionId, result),
+              (result) => withOrcaMcpSource(sessionId, result),
               (error: unknown) => ({
                 status: 'failed',
                 message: agentSessionMcpFailureMessage(error)
@@ -61,7 +61,7 @@ export const STRUCTURED_AGENT_SESSION_MCP_METHODS = [
             )
           : { status: 'unsupported' }
       if (!knows) {
-        return withMioMcpChanges(answer, changes)
+        return withOrcaMcpChanges(answer, changes)
       }
       const known = await withKnownSessionMcpServers(answer, {
         sessionId,
@@ -75,7 +75,7 @@ export const STRUCTURED_AGENT_SESSION_MCP_METHODS = [
         running,
         manages: manage !== undefined
       })
-      return withMioMcpChanges(known, changes)
+      return withOrcaMcpChanges(known, changes)
     }
   })
 ]

@@ -17,10 +17,10 @@ export const MAIN_WORKER_HEAP_LIMIT_MB = 512
 
 /** Owners of unflushed durable writes: losing one mid-session would drop writes silently. */
 const UNCAPPED_MAIN_ROLES: ReadonlySet<WorkerThreadRole> = new Set([
-  'mio-bots-db',
-  'mio-journal-sql-writer',
-  'mio-profile-state-backup',
-  'mio-profile-state-writer'
+  'orca-bots-db',
+  'orca-journal-sql-writer',
+  'orca-profile-state-backup',
+  'orca-profile-state-writer'
 ])
 
 /** Every worker shares the host process's cage, so cap all but the durable writers. */

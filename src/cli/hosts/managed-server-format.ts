@@ -1,18 +1,18 @@
-import type { MiodManagedRuntimeStatus } from '../../shared/remote-runtime/miod-lifecycle/miod-managed-runtime'
+import type { OrcadManagedRuntimeStatus } from '../../shared/remote-runtime/orcad-lifecycle/orcad-managed-runtime'
 
 function count(value: number | null): string {
   return value === null ? 'unverifiable' : String(value)
 }
 
-export function formatManagedServerStatus(status: MiodManagedRuntimeStatus): string {
+export function formatManagedServerStatus(status: OrcadManagedRuntimeStatus): string {
   const lines = [
-    `Active version: ${status.activeVersion ?? 'none'}${status.activeAppVersion ? ` (Mio ${status.activeAppVersion})` : ''}`,
+    `Active version: ${status.activeVersion ?? 'none'}${status.activeAppVersion ? ` (Orca ${status.activeAppVersion})` : ''}`,
     `Previous version: ${status.previousVersion ?? 'none'}${status.rollbackAvailable ? ' (rollback available)' : ''}`,
     `Live terminals: ${count(status.terminals.liveSessions)}`
   ]
   if (status.recovery) {
     lines.push(
-      `Interrupted ${status.recovery.operation} of ${status.recovery.version} (${status.recovery.phase}); run \`mio environment recover\`.`
+      `Interrupted ${status.recovery.operation} of ${status.recovery.version} (${status.recovery.phase}); run \`orca environment recover\`.`
     )
   }
   if (status.migration) {
@@ -25,7 +25,7 @@ export function formatManagedServerStatus(status: MiodManagedRuntimeStatus): str
   }
   if (status.availableUpdate) {
     lines.push(
-      `Update available: ${status.availableUpdate}; run \`mio environment update --environment ${status.environmentId}\`.`
+      `Update available: ${status.availableUpdate}; run \`orca environment update --environment ${status.environmentId}\`.`
     )
   }
   return lines.join('\n')

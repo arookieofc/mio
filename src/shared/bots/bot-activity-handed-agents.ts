@@ -52,8 +52,8 @@ export function handedAgentRows(agents: readonly BotHandedAgentObservation[]): B
   })
 }
 
-/** Mio writes these prompts itself (mail, restart notes), so they never name the agent's work. */
-function isMioWrittenPrompt(prompt: string): boolean {
+/** Orca writes these prompts itself (mail, restart notes), so they never name the agent's work. */
+function isOrcaWrittenPrompt(prompt: string): boolean {
   return (
     prompt.startsWith('──── From: ') ||
     prompt.startsWith(AGENT_SESSION_RESTART_CONTINUATION_MESSAGE) ||
@@ -69,7 +69,7 @@ function handedAgentTitle(agent: BotHandedAgentObservation): string {
     agent.taskTitle ||
     agent.title ||
     question ||
-    (prompt && !isMioWrittenPrompt(prompt) ? prompt : '') ||
+    (prompt && !isOrcaWrittenPrompt(prompt) ? prompt : '') ||
     worktreeFolderName(agent.worktreeId)
   )
 }

@@ -102,7 +102,7 @@ export function ProjectedAgentMenuItems({
             {needsServerUpdate
               ? t(
                   'auto.components.tab.bar.QuickLaunchButton.terminalListNeedsServerUpdate',
-                  'Update Mio on this server to list terminal agents'
+                  'Update Orca on this server to list terminal agents'
                 )
               : detectionFailed
                 ? t(

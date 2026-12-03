@@ -32,7 +32,7 @@ export function acpBackgroundTaskChildWork(
   event: ProviderTimelineEvent,
   observedAt: number,
   stoppable: boolean,
-  /** Tasks Mio inferred and cannot stop must not hold the session busy. */
+  /** Tasks Orca inferred and cannot stop must not hold the session busy. */
   inferred: (taskId: string) => boolean = () => false
 ): AgentChildWorkEvidence[] {
   return backgroundTaskBlocks(event).flatMap((block): AgentChildWorkEvidence[] => {

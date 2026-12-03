@@ -1,4 +1,4 @@
-import type { MioRuntimeService } from '../../../../../mio-runtime'
+import type { OrcaRuntimeService } from '../../../../../orca-runtime'
 import type { OrchestrationDb } from '../../../../../orchestration/db/orchestration-db'
 import { isEquivalentPaneKey } from '../../../../../orchestration/db/pane-key-match'
 import {
@@ -9,7 +9,7 @@ import {
 } from '../../../../../orchestration/db/worker-terminal/worker-bound-terminals'
 
 type BoundTerminalCloseRuntime = Pick<
-  MioRuntimeService,
+  OrcaRuntimeService,
   'getTerminalPaneKey' | 'getTerminalHandleForPaneKey' | 'closeTerminal' | 'isSetupTerminalRunning'
 >
 
@@ -75,7 +75,7 @@ async function closeBound(
   })
 }
 
-// Handles are reminted when Mio restarts, so a recorded one that no longer resolves is found by its
+// Handles are reminted when Orca restarts, so a recorded one that no longer resolves is found by its
 // pane. Either way the handle must still name the bound pane, or it is someone else's terminal now.
 function liveHandle(
   runtime: BoundTerminalCloseRuntime,

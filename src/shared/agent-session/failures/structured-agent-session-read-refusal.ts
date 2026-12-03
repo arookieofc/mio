@@ -32,7 +32,7 @@ export function isFinalAgentSessionReadRefusal(
   return (
     refusal?.code === 'agent_session_journal_unreadable' &&
     (refusal.details?.reason === 'journalCorrupt' ||
-      refusal.details?.reason === 'journalWrittenByNewerMio')
+      refusal.details?.reason === 'journalWrittenByNewerOrca')
   )
 }
 

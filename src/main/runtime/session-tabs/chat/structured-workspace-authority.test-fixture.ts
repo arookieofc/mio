@@ -1,6 +1,6 @@
-import type { MioRuntimeService } from '../../mio-runtime'
+import type { OrcaRuntimeService } from '../../orca-runtime'
 
-export const availableRevealWorkspace: MioRuntimeService['prepareStructuredAgentSessionRevealWorkspace'] =
+export const availableRevealWorkspace: OrcaRuntimeService['prepareStructuredAgentSessionRevealWorkspace'] =
   async () => ({
     current: () => true,
     check: () => {},

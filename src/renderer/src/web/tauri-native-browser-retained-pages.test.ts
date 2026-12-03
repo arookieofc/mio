@@ -118,7 +118,7 @@ describe('Tauri retained browser pages', () => {
   })
 
   it('installs a native factory even though the Tauri renderer uses the web entry', async () => {
-    vi.stubGlobal('__MIO_WEB_CLIENT__', true)
+    vi.stubGlobal('__ORCA_WEB_CLIENT__', true)
     const callbacks: RequestCallback[] = []
     const unsubscribe = vi.fn()
     const installation = installBrowserClientPageRenderer({

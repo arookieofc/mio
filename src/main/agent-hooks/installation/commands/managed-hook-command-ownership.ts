@@ -1,5 +1,5 @@
 import { WINDOWS_NATIVE_HOOK_EXECUTABLE_NAME } from './windows-native-hook-executable'
-import { isMioPosixCondition, unquoteSinglePosixToken } from './posix-condition-clauses'
+import { isOrcaPosixCondition, unquoteSinglePosixToken } from './posix-condition-clauses'
 import { HOOK_PARENT_CAPTURE } from '../scripts/hook-process-capture'
 import {
   POSIX_HOOK_STDIN_BACKGROUND_DRAIN_COMMAND,
@@ -13,7 +13,7 @@ const DIRECT_POSIX_SHELL_PREFIX = /^(?:\/bin\/sh|sh|bash)[ \t]+/
 const SIMPLE_ENV_ASSIGNMENT =
   /^[A-Za-z_][A-Za-z0-9_]*=(?:'[^']*'(?:\\''[^']*')*|"[^"\r\n`$]*"|[^\s;&|<>\r\n`"'$]+)[ \t]+/
 const POWERSHELL_ENCODED_COMMAND =
-  /^(?:if\s+defined\s+MIO_PANE_KEY\s+)?(?:"(?:[^"\r\n]*[\\/])?(?:powershell|pwsh)(?:\.exe)?"|'(?:[^'\r\n]*[\\/])?(?:powershell|pwsh)(?:\.exe)?'|(?:[^\s;&|<>\r\n"']*[\\/])?(?:powershell|pwsh)(?:\.exe)?)(?:\s+-[A-Za-z]+(?:\s+[A-Za-z]+)?)*\s+-EncodedCommand\s+([A-Za-z0-9+/=]+)$/i
+  /^(?:if\s+defined\s+ORCA_PANE_KEY\s+)?(?:"(?:[^"\r\n]*[\\/])?(?:powershell|pwsh)(?:\.exe)?"|'(?:[^'\r\n]*[\\/])?(?:powershell|pwsh)(?:\.exe)?'|(?:[^\s;&|<>\r\n"']*[\\/])?(?:powershell|pwsh)(?:\.exe)?)(?:\s+-[A-Za-z]+(?:\s+[A-Za-z]+)?)*\s+-EncodedCommand\s+([A-Za-z0-9+/=]+)$/i
 const POWERSHELL_PROGRESS_PREFIX = /^\$ProgressPreference\s*=\s*'SilentlyContinue';\s*/i
 const POWERSHELL_POLICY_PREFIX =
   /^(?:try\s*\{\s*Set-ExecutionPolicy\s+-Scope\s+Process\s+-ExecutionPolicy\s+Bypass\s+-Force\s+-ErrorAction\s+SilentlyContinue\s*\}\s*catch\s*\{\s*\};\s*|\$env:PSExecutionPolicyPreference\s*=\s*'Bypass';\s*)/i
@@ -27,11 +27,11 @@ const POWERSHELL_ENV_ASSIGNMENT = /^\$env:[A-Za-z_][A-Za-z0-9_]*\s*=\s*'(?:[^']|
 const POWERSHELL_TEST_PATH_BRANCH =
   /^if\s*\(\s*Test-Path\s+-LiteralPath\s+'((?:[^']|'')+)'\s+-PathType\s+Leaf\s*\)\s*\{\s*&\s*'((?:[^']|'')+)';\s*exit\s+\$LASTEXITCODE\s*\}(.*)$/i
 const POWERSHELL_RUNTIME_HOME_BRANCH =
-  /^\$homePath\s*=\s*\$env:HOME\s+-replace\s+'\^\/\(\[A-Za-z\]\)\/',\s*'\$1:\/';\s*\$scriptPath\s*=\s*Join-Path\s+\$homePath\s+'\.mio\\agent-hooks\\([^'\\]+)';\s*if\s*\(\s*Test-Path\s+-LiteralPath\s+\$scriptPath\s+-PathType\s+Leaf\s*\)\s*\{\s*&\s*\$scriptPath;\s*exit\s+\$LASTEXITCODE\s*\}(.*)$/i
+  /^\$homePath\s*=\s*\$env:HOME\s+-replace\s+'\^\/\(\[A-Za-z\]\)\/',\s*'\$1:\/';\s*\$scriptPath\s*=\s*Join-Path\s+\$homePath\s+'\.orca\\agent-hooks\\([^'\\]+)';\s*if\s*\(\s*Test-Path\s+-LiteralPath\s+\$scriptPath\s+-PathType\s+Leaf\s*\)\s*\{\s*&\s*\$scriptPath;\s*exit\s+\$LASTEXITCODE\s*\}(.*)$/i
 const POSIX_WRAPPER_LEADING_PREFIXES = [
-  /^:\s+mio-agent-hook-form=\d+;\s*/,
+  /^:\s+orca-agent-hook-form=\d+;\s*/,
   new RegExp(`^${escapeRegExp(HOOK_PARENT_CAPTURE)}`),
-  /^\[ -n "\$\{MIO_PANE_KEY-[^"\r\n]*" \]\s*\|\|\s*exit 0;\s*/
+  /^\[ -n "\$\{ORCA_PANE_KEY-[^"\r\n]*" \]\s*\|\|\s*exit 0;\s*/
 ]
 
 export const NATIVE_EXE_SUFFIX = new RegExp(
@@ -101,7 +101,7 @@ function isManagedNativeExecutableCommand(command: string, agentName: string): b
   return args.length === 1 || (args.length === 2 && /^[A-Za-z0-9_.-]+$/.test(args[1]))
 }
 
-function isMioPowerShellTail(tail: string): boolean {
+function isOrcaPowerShellTail(tail: string): boolean {
   let rest = tail.trim()
   if (rest.startsWith(';')) {
     rest = rest.slice(1).trimStart()
@@ -150,7 +150,7 @@ function isManagedPowerShellEncodedCommand(
     return (
       isManagedScriptPathValue(firstPath, scriptNames) &&
       isManagedScriptPathValue(secondPath, scriptNames) &&
-      isMioPowerShellTail(literalMatch[3])
+      isOrcaPowerShellTail(literalMatch[3])
     )
   }
 
@@ -158,11 +158,11 @@ function isManagedPowerShellEncodedCommand(
   return (
     runtimeHomeMatch !== null &&
     scriptNames.has(runtimeHomeMatch[1]) &&
-    isMioPowerShellTail(runtimeHomeMatch[2])
+    isOrcaPowerShellTail(runtimeHomeMatch[2])
   )
 }
 
-function isMioPosixFallback(fallback: string): boolean {
+function isOrcaPosixFallback(fallback: string): boolean {
   let rest = fallback.trim()
   rest = rest.replace(/^printf[ \t]+'%s\\n'[ \t]+'[^']*'(?:\\''[^']*')*;\s*/, '')
   rest = rest.replace(/^printf[ \t]+'\{\}\\n';\s*/, '')
@@ -185,28 +185,28 @@ function isMioPosixFallback(fallback: string): boolean {
   )
 }
 
-function isMioRuntimeHomeFallback(fallback: string): boolean {
+function isOrcaRuntimeHomeFallback(fallback: string): boolean {
   const match = fallback
     .trim()
     .match(
       /^case\s+"\$\{OSTYPE-\}"\s+in\s+msys\*\|cygwin\*\|win32\*\)\s+([\s\S]+?)\s+;;\s+\*\)\s+([\s\S]+?)\s+;;\s+esac$/
     )
-  return match !== null && isMioPosixFallback(match[1]) && isMioPosixFallback(match[2])
+  return match !== null && isOrcaPosixFallback(match[1]) && isOrcaPosixFallback(match[2])
 }
 
-function isMioRuntimeHomeWindowsBranch(branch: string, scriptNames: ReadonlySet<string>): boolean {
+function isOrcaRuntimeHomeWindowsBranch(branch: string, scriptNames: ReadonlySet<string>): boolean {
   const outer = branch
     .trim()
     .match(
-      /^if\s+\[\s+-f\s+("\$\{HOME-\}\/\.mio\/agent-hooks\/[^"]+")\s+\];\s+then\s+case\s+"\$\{HOME-\}"\s+in\s+[\s\S]+?\)\s+if\s+\[\s+-f\s+"\$\{SYSTEMROOT-\}\/System32\/WindowsPowerShell\/v1\.0\/powershell\.exe"\s+\];\s+then\s+([\s\S]+?);\s+else\s+([\s\S]+?);\s+fi\s+;;\s+\*\)\s+("\$\{HOME-\}\/\.mio\/agent-hooks\/[^"]+")\s+;;\s+esac;\s+else\s+([\s\S]+?);\s+fi$/
+      /^if\s+\[\s+-f\s+("\$\{HOME-\}\/\.orca\/agent-hooks\/[^"]+")\s+\];\s+then\s+case\s+"\$\{HOME-\}"\s+in\s+[\s\S]+?\)\s+if\s+\[\s+-f\s+"\$\{SYSTEMROOT-\}\/System32\/WindowsPowerShell\/v1\.0\/powershell\.exe"\s+\];\s+then\s+([\s\S]+?);\s+else\s+([\s\S]+?);\s+fi\s+;;\s+\*\)\s+("\$\{HOME-\}\/\.orca\/agent-hooks\/[^"]+")\s+;;\s+esac;\s+else\s+([\s\S]+?);\s+fi$/
     )
   return (
     outer !== null &&
     isManagedScriptPath(outer[1], scriptNames) &&
     isManagedPowerShellEncodedCommand(outer[2], scriptNames) &&
-    isMioPosixFallback(outer[3]) &&
+    isOrcaPosixFallback(outer[3]) &&
     isManagedScriptPath(outer[4], scriptNames) &&
-    isMioPosixFallback(outer[5])
+    isOrcaPosixFallback(outer[5])
   )
 }
 
@@ -220,7 +220,7 @@ function isManagedPosixIfWrapper(command: string, scriptNames: ReadonlySet<strin
   let hasManagedBranch = false
   while (rest.length > 0) {
     if (!isFirst && rest.startsWith('; else ')) {
-      return hasManagedBranch && isMioPosixFallback(rest.slice('; else '.length))
+      return hasManagedBranch && isOrcaPosixFallback(rest.slice('; else '.length))
     }
     if (!isFirst) {
       if (!rest.startsWith('; elif ')) {
@@ -241,7 +241,7 @@ function isManagedPosixIfWrapper(command: string, scriptNames: ReadonlySet<strin
       nextElif !== -1 && (nextElse === -1 || nextElif < nextElse) ? nextElif : nextElse
     const body = nextIdx === -1 ? afterThen : afterThen.slice(0, nextIdx)
     if (
-      !isMioPosixCondition(condition, (path) => isManagedScriptPath(path, scriptNames)) ||
+      !isOrcaPosixCondition(condition, (path) => isManagedScriptPath(path, scriptNames)) ||
       !isManagedDirectShellCommand(body, scriptNames)
     ) {
       return false
@@ -270,8 +270,8 @@ function isManagedPosixWrapperCommand(command: string, scriptNames: ReadonlySet<
   )
   if (runtimeHomeMatch) {
     return (
-      isMioRuntimeHomeFallback(runtimeHomeMatch[1]) &&
-      isMioRuntimeHomeWindowsBranch(runtimeHomeMatch[2], scriptNames) &&
+      isOrcaRuntimeHomeFallback(runtimeHomeMatch[1]) &&
+      isOrcaRuntimeHomeWindowsBranch(runtimeHomeMatch[2], scriptNames) &&
       isManagedPosixIfWrapper(runtimeHomeMatch[3], scriptNames)
     )
   }
@@ -289,7 +289,7 @@ function isManagedWindowsCmdCommand(command: string, scriptNames: ReadonlySet<st
   return directMatch !== null && isManagedScriptPathValue(directMatch[1], scriptNames)
 }
 
-/** True only when Mio owns the entire command string, never for composite user commands. */
+/** True only when Orca owns the entire command string, never for composite user commands. */
 export function isOwnedManagedHookCommand(
   command: string,
   scriptNames: ReadonlySet<string>,

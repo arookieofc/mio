@@ -10,9 +10,9 @@ import {
   usageLimitStopWithdrawal
 } from '../../../shared/native-chat/transcript/continuation/native-chat-usage-limit-cut'
 import {
-  mioStopCauseOfRow,
-  type NativeChatMioStopCut
-} from '../../../shared/native-chat/transcript/continuation/native-chat-mio-stop-cut'
+  orcaStopCauseOfRow,
+  type NativeChatOrcaStopCut
+} from '../../../shared/native-chat/transcript/continuation/native-chat-orca-stop-cut'
 import type { UsageLimitContinueIdentity } from '../../../shared/agent-session/lifecycle/stopping/agent-session-usage-limit-continue'
 import { agentJournalSubmissionReturnedToCard } from '../../../shared/agent-session/requests/agent-session-queued-submission'
 import type { JournalSqlStatusContext } from './journal-sql-status-context'
@@ -237,10 +237,10 @@ export function readJournalSqlUsageLimitStopWithdrawal(
   return usageLimitStopWithdrawal(readJournalSqlUsageLimitCut(state))
 }
 
-export function readJournalSqlMioStopCut(
+export function readJournalSqlOrcaStopCut(
   state: JournalSqlStatusContext,
   floor = 0
-): NativeChatMioStopCut | null {
+): NativeChatOrcaStopCut | null {
   const latest = latestCutTurn(state, floor)
   if (!latest || latest.verdict !== 'interruption') {
     return null
@@ -251,7 +251,7 @@ export function readJournalSqlMioStopCut(
     floor
   })) {
     const displayed = state.displayed(item.itemId)
-    const cause = displayed && mioStopCauseOfRow(displayed)
+    const cause = displayed && orcaStopCauseOfRow(displayed)
     if (cause) {
       return { turnItemId: latest.item.itemId, cause }
     }

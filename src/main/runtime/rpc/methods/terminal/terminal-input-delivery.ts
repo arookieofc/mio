@@ -6,7 +6,7 @@ import {
 import type { RpcCallerIdentity } from '../../callers/rpc-caller-identity'
 import { InvalidArgumentError } from '../../core'
 import type { RuntimeTerminalSend } from '../../../../../shared/terminal/runtime/runtime-terminal-send-contract'
-import type { MioRuntimeService } from '../../../mio-runtime'
+import type { OrcaRuntimeService } from '../../../orca-runtime'
 import type { RuntimeTerminalDriverState } from '../../../../../shared/remote-runtime/session-graph/runtime-session-contracts'
 import {
   TERMINAL_INPUT_MAX_BYTES,
@@ -29,14 +29,14 @@ export function terminalInputSourceForClient(
     return 'programmatic'
   }
   // Paired CLI versions already declare this source; authentication and floor remain unchanged.
-  if (caller?.kind === 'paired-device' && client.type === 'desktop' && client.id === 'mio-cli') {
+  if (caller?.kind === 'paired-device' && client.type === 'desktop' && client.id === 'orca-cli') {
     return 'programmatic'
   }
   return 'desktop'
 }
 
 export function isTerminalInputLockedForClient(
-  runtime: MioRuntimeService,
+  runtime: OrcaRuntimeService,
   ptyId: string,
   client: TerminalViewportClient | undefined
 ): boolean {
@@ -74,7 +74,7 @@ function isTerminalStreamInputRejection(error: unknown): boolean {
 }
 
 export async function sendTerminalStreamInput(
-  runtime: MioRuntimeService,
+  runtime: OrcaRuntimeService,
   args: {
     terminal: string
     text: string
@@ -132,7 +132,7 @@ function streamInputOutcome(result: RuntimeTerminalSend): TerminalStreamInputOut
 }
 
 export type MobileInputFloorClaimHolder = {
-  current: ReturnType<MioRuntimeService['beginMobileInputFloor']>
+  current: ReturnType<OrcaRuntimeService['beginMobileInputFloor']>
 }
 
 export async function commitMobileInputFloorClaim(
@@ -174,7 +174,7 @@ export function isTerminalSendGuardNotWritable(error: unknown): boolean {
 }
 
 export function assertTerminalSendExactPtyBinding(
-  runtime: MioRuntimeService,
+  runtime: OrcaRuntimeService,
   handle: string,
   expectedPtyId: string | undefined
 ): void {

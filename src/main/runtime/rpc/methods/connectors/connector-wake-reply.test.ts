@@ -1,5 +1,5 @@
 // A turn that starts on its own posts nothing to its thread or DM, so the bot posts itself: a worker
-// start names the place only when Mio proves the start came from it, in a chat of that place's own.
+// start names the place only when Orca proves the start came from it, in a chat of that place's own.
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 const { origin } = vi.hoisted(() => ({ origin: vi.fn() }))
@@ -35,10 +35,10 @@ const runtime = {
 const context = (sessionId: string) => ({
   runtime,
   orchestrationCaller: {
-    address: `mio_session_id:${sessionId}`,
+    address: `orca_session_id:${sessionId}`,
     terminalHandle: null,
     paneKey: null,
-    mioSessionId: sessionId,
+    orcaSessionId: sessionId,
     sessionId,
     workspaceId: 'w'
   }
@@ -70,7 +70,7 @@ describe('a turn that started on its own can tell the thread its work came from'
     origin.mockResolvedValue({ source: 'slack', placeId: 'C1' })
   })
 
-  it('names the thread only when Mio proves the start came from it', async () => {
+  it('names the thread only when Orca proves the start came from it', async () => {
     target = chatOn(THREAD)
     expect(await placeFor(CHAT)).toEqual({ place: `the thread ${THREAD}` })
     // A turn that started on its own reads its opener as the last message's: no mark, no place.

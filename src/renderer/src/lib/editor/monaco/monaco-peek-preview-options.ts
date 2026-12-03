@@ -17,7 +17,7 @@ type ReferenceWidgetInstance = {
 
 type ReferenceWidgetConstructor = {
   prototype: ReferenceWidgetInstance & {
-    __mioPeekPreviewOptionsInstalled?: true
+    __orcaPeekPreviewOptionsInstalled?: true
   }
 }
 
@@ -30,7 +30,7 @@ export function installMonacoPeekReferencesPreviewOptions(
   referenceWidget: ReferenceWidgetConstructor = MonacoReferenceWidget as unknown as ReferenceWidgetConstructor
 ): void {
   const prototype = referenceWidget.prototype
-  if (prototype.__mioPeekPreviewOptionsInstalled) {
+  if (prototype.__orcaPeekPreviewOptionsInstalled) {
     return
   }
 
@@ -61,5 +61,5 @@ export function installMonacoPeekReferencesPreviewOptions(
     }
   }
 
-  prototype.__mioPeekPreviewOptionsInstalled = true
+  prototype.__orcaPeekPreviewOptionsInstalled = true
 }

@@ -59,7 +59,7 @@ export const ConnectorWakeReplyPlace = lazyZodSchema(() =>
   })
 )
 
-/** `mio bot reply --react`: an emoji on the message that woke the calling bot's run. */
+/** `orca bot reply --react`: an emoji on the message that woke the calling bot's run. */
 export const ConnectorReact = lazyZodSchema(() =>
   z.object({
     sessionId: z.string().min(1, 'Missing session id'),
@@ -75,12 +75,12 @@ export const ConnectorLeaveThread = lazyZodSchema(() =>
 
 const createMirrorChat = () => ({ sessionId: z.string().min(1, 'Missing session id') })
 
-/** A bot's Slack thread chat: post the owner's next messages there too, or keep them in Mio. */
+/** A bot's Slack thread chat: post the owner's next messages there too, or keep them in Orca. */
 export const ConnectorSlackMirrorSet = lazyZodSchema(() =>
   z.object({ ...createMirrorChat(), on: z.boolean() })
 )
 
-/** One Mio-typed message's post to the thread: Retry, Dismiss or Delete from Slack. */
+/** One Orca-typed message's post to the thread: Retry, Dismiss or Delete from Slack. */
 export const ConnectorSlackMirrorPost = lazyZodSchema(() =>
   z.object({
     ...createMirrorChat(),

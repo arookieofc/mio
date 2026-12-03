@@ -79,7 +79,7 @@ export async function initializeTauriRuntime(): Promise<void> {
     }
     // Import before mounting: never reconnect to a stale port/key from the previous launch.
     const environment = createStoredWebRuntimeEnvironment({
-      name: 'Mio Local',
+      name: 'Orca Local',
       offer,
       previousEnvironment: readStoredWebRuntimeEnvironment()
     })

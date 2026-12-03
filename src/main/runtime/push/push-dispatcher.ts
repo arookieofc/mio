@@ -182,7 +182,7 @@ export class PushDispatcher {
           notificationEpoch: target.notificationEpoch,
           source: 'agent-task-complete',
           agentState: null,
-          title: 'Mio',
+          title: 'Orca',
           body: '',
           sound: false
         }

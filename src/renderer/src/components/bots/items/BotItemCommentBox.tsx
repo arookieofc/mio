@@ -196,7 +196,7 @@ function BotItemCommentField({
     setDraft,
     setCaret,
     setActiveSuggestion,
-    handleDraftMioretChange: picker.handleDraftMioretChange,
+    handleDraftOrCaretChange: picker.handleDraftOrCaretChange,
     flushDraftAppends,
     flushPendingAttachments: attachments.flushPendingAttachments
   })

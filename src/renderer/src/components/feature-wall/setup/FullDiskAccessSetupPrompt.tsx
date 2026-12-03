@@ -124,7 +124,7 @@ function useFullDiskAccessStatus(): FullDiskAccessStatusState & { refresh: () =>
     if (!isMac) {
       return
     }
-    // Refresh on focus because users grant permission outside Mio.
+    // Refresh on focus because users grant permission outside Orca.
     window.addEventListener('focus', refreshIfLive)
     return () => {
       window.removeEventListener('focus', refreshIfLive)

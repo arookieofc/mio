@@ -2,7 +2,7 @@ import {
   isDurableMutation,
   isTerminalPromptMutation
 } from '../../../../../shared/orchestration/orchestration-rpc-contract'
-import type { MioRuntimeService } from '../../../mio-runtime'
+import type { OrcaRuntimeService } from '../../../orca-runtime'
 import type { OrchestrationEntryCaller } from '../../../orchestration/addressing/orchestration-caller-identity'
 import { OrchestrationError } from '../../../orchestration/orchestration-error'
 import {
@@ -54,7 +54,7 @@ type InFlightMutation = {
 export class OrchestrationMutationExecutor {
   private readonly inFlight = new Map<string, InFlightMutation>()
 
-  constructor(private readonly runtime: MioRuntimeService) {}
+  constructor(private readonly runtime: OrcaRuntimeService) {}
 
   async run(
     request: RpcRequest,
@@ -228,7 +228,7 @@ export class OrchestrationMutationExecutor {
             ? {
                 requestId,
                 dispatchId: recovery.dispatchId,
-                recoveryCommand: `mio orchestration worker-show --dispatch ${recovery.dispatchId} --json`
+                recoveryCommand: `orca orchestration worker-show --dispatch ${recovery.dispatchId} --json`
               }
             : { requestId }
         )
@@ -292,10 +292,10 @@ export class OrchestrationMutationExecutor {
   }
 }
 
-const executorsByRuntime = new WeakMap<MioRuntimeService, OrchestrationMutationExecutor>()
+const executorsByRuntime = new WeakMap<OrcaRuntimeService, OrchestrationMutationExecutor>()
 
 export function getOrchestrationMutationExecutor(
-  runtime: MioRuntimeService
+  runtime: OrcaRuntimeService
 ): OrchestrationMutationExecutor {
   const existing = executorsByRuntime.get(runtime)
   if (existing) {

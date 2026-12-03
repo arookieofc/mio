@@ -5,9 +5,9 @@ import type { BotToolProblem } from '../../../../../src/shared/bot-tools'
 import { createAgentSessionMcpPanelHook } from '../../../../../src/shared/agent-session/view/use-agent-session-mcp-panel'
 import {
   newMcpProblemsRequestId,
-  MIO_MCP_SOURCE,
-  uncheckedMioMcpServerIds,
-  withMioMcpProblems
+  ORCA_MCP_SOURCE,
+  uncheckedOrcaMcpServerIds,
+  withOrcaMcpProblems
 } from '../../../../../src/shared/agent-session/view/agent-session-mcp-server-presentation'
 import {
   MobileMcpSignInSheet,
@@ -30,10 +30,10 @@ const useAgentSessionMcpPanel = createAgentSessionMcpPanelHook({
   useState
 })
 
-// Of the chat's visible height, which shrinks while the keyboard is up; Mio's group above the
+// Of the chat's visible height, which shrinks while the keyboard is up; Orca's group above the
 // agent's own gets more of it.
 const LIST_SHARE = 0.4
-const LIST_SHARE_WITH_MIO = 0.5
+const LIST_SHARE_WITH_ORCA = 0.5
 // The host's check starts every server in its list; Settings waits as long.
 const PROBLEMS_TIMEOUT_MS = 120_000
 const NO_PROBLEMS: Readonly<Record<string, BotToolProblem>> = {}
@@ -48,17 +48,17 @@ export function MobileNativeChatMcpTray({
 }
 
 /**
- * The problems of an at-rest chat's Mio servers (`ids`, a comma-joined key; none when empty) by
+ * The problems of an at-rest chat's Orca servers (`ids`, a comma-joined key; none when empty) by
  * server id, from the check its MCP servers page runs over just those; one run per tray opening,
  * ended when the tray closes or the agent starts.
  */
-function useMioMcpProblems(
-  mio: MobileStructuredMcpPanel['mio'],
+function useOrcaMcpProblems(
+  orca: MobileStructuredMcpPanel['orca'],
   ids: string
 ): Readonly<Record<string, BotToolProblem>> {
   const [problems, setProblems] = useState(NO_PROBLEMS)
-  const client = mio?.client
-  const agent = mio?.agent
+  const client = orca?.client
+  const agent = orca?.agent
   useEffect(() => {
     if (!client || !ids) {
       return undefined
@@ -93,22 +93,22 @@ function McpTrayContent({ panel }: { panel: MobileStructuredMcpPanel }) {
   const state = useAgentSessionMcpPanel(panel.request, openExternalLink, panel.refreshKey, {
     reconnectFeedback: panel.manage !== null
   })
-  // Before the agent starts, Mio checks its own servers and signs in to them itself.
-  const problems = useMioMcpProblems(
-    panel.mio,
-    panel.mio ? uncheckedMioMcpServerIds(state.servers) : ''
+  // Before the agent starts, Orca checks its own servers and signs in to them itself.
+  const problems = useOrcaMcpProblems(
+    panel.orca,
+    panel.orca ? uncheckedOrcaMcpServerIds(state.servers) : ''
   )
   const servers = useMemo(
-    () => withMioMcpProblems(state.servers, problems, panel.mio?.agent ?? ''),
-    [panel.mio?.agent, state.servers, problems]
+    () => withOrcaMcpProblems(state.servers, problems, panel.orca?.agent ?? ''),
+    [panel.orca?.agent, state.servers, problems]
   )
   const [signingIn, setSigningIn] = useState<McpSignInTarget | null>(null)
   // Only the sign-in sheet names the host.
-  const hostName = useMcpHostName(signingIn ? (panel.mio?.hostId ?? '') : '')
+  const hostName = useMcpHostName(signingIn ? (panel.orca?.hostId ?? '') : '')
   const readAgain = state.retry
-  const signInWithMio = useCallback((server: AgentSessionMcpServer) => {
-    if (server.mio?.url) {
-      setSigningIn({ id: server.mio.id, name: server.name, detail: server.mio.url })
+  const signInWithOrca = useCallback((server: AgentSessionMcpServer) => {
+    if (server.orca?.url) {
+      setSigningIn({ id: server.orca.id, name: server.name, detail: server.orca.url })
     }
   }, [])
   const window = useWindowDimensions()
@@ -119,7 +119,7 @@ function McpTrayContent({ panel }: { panel: MobileStructuredMcpPanel }) {
       <MobileNativeChatMcpPanel
         {...state}
         servers={servers}
-        {...(panel.mio ? { signInWithMio } : {})}
+        {...(panel.orca ? { signInWithOrca } : {})}
         run={(operation) => void state.run(operation)}
         retry={() => void state.retry()}
         openUrl={openExternalLink}
@@ -128,16 +128,16 @@ function McpTrayContent({ panel }: { panel: MobileStructuredMcpPanel }) {
         agentLabel={panel.agentLabel}
         listMaxHeight={Math.round(
           visibleHeight *
-            (servers.some((server) => server.source === MIO_MCP_SOURCE)
-              ? LIST_SHARE_WITH_MIO
+            (servers.some((server) => server.source === ORCA_MCP_SOURCE)
+              ? LIST_SHARE_WITH_ORCA
               : LIST_SHARE)
         )}
       />
       <MobileMcpSignInSheet
-        client={panel.mio?.client ?? null}
+        client={panel.orca?.client ?? null}
         server={signingIn}
         hostName={hostName}
-        online={panel.mio?.online ?? false}
+        online={panel.orca?.online ?? false}
         onClose={() => setSigningIn(null)}
         onSignedIn={() => {
           setSigningIn(null)

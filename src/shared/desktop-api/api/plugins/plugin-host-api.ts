@@ -85,7 +85,7 @@ export type PluginMarketplaceHostSourceState = {
 
 export type PluginMarketplaceHostListing = {
   marketplaceSourceId: string
-  /** The Git URL Mio reads the catalog from, never the catalog's own claim. */
+  /** The Git URL Orca reads the catalog from, never the catalog's own claim. */
   marketplaceUrl?: string
   marketplaceName: string
   marketplaceOwner: string
@@ -219,7 +219,7 @@ export type PluginsApi = {
     waitForRefresh?: true
   }) => Promise<PluginMarketplaceHostListing[]>
   /** A catalog plugin that opens this file type, from cached catalogs only; never installs. */
-  /** `editor` for a file Mio already opens as text: only custom editors are suggested. */
+  /** `editor` for a file Orca already opens as text: only custom editors are suggested. */
   suggestForFileType: (
     fileType: string,
     purpose?: 'open' | 'editor'
@@ -257,7 +257,7 @@ export type PluginsApi = {
   refresh: () => Promise<PluginHostListEntry[]>
   onChanged: (callback: (event: PluginChangeEvent) => void) => () => void
   takeRequiredPluginFailures?: () => Promise<{ pluginKeys: readonly string[]; notify: boolean }>
-  /** `mio plugin open` / `shot`: main asks this window to show a plugin view. Desktop only. */
+  /** `orca plugin open` / `shot`: main asks this window to show a plugin view. Desktop only. */
   onViewRequest?: (callback: (request: PluginViewRequest) => void) => () => void
   answerViewRequest?: (reply: PluginViewReply) => void
   /** What automatic updates last did. Older hosts reject the call; treat that as nothing. */

@@ -5,13 +5,13 @@ import type {
   RuntimeTerminalSend
 } from '../../../../shared/terminal/runtime/runtime-terminal-send-contract'
 import type { AgentTransitionDetector } from '../../../agent-hooks/observations/agent-transition-detector'
-import { MioRuntimeWithWriteTerminalAgentPrompt } from './terminal-agent-prompt'
+import { OrcaRuntimeWithWriteTerminalAgentPrompt } from './terminal-agent-prompt'
 import {
   AgentPromptPermissionReturnedError,
   waitWhileAgentPromptBlocked
 } from './agent-prompt-permission-hold'
 
-export abstract class MioRuntimeWithSubmitTerminalAgentPrompt extends MioRuntimeWithWriteTerminalAgentPrompt {
+export abstract class OrcaRuntimeWithSubmitTerminalAgentPrompt extends OrcaRuntimeWithWriteTerminalAgentPrompt {
   abstract readonly agentTransitions: Pick<AgentTransitionDetector, 'subscribe'>
 
   /** Every prompt write judges a restored permission wait on the screen as it is now (#35962). */

@@ -1,5 +1,5 @@
-import { dropInheritedNiceBoost } from '@mio/process-host/native-process-spawn'
-import { assertWslDistroAllowed } from '@mio/process-host/wsl-distro-allowlist'
+import { dropInheritedNiceBoost } from '@orca/process-host/native-process-spawn'
+import { assertWslDistroAllowed } from '@orca/process-host/wsl-distro-allowlist'
 import {
   spawnShellWithFallback,
   type ShellSpawnParams,

@@ -16,7 +16,7 @@ function fixture() {
   const owner = new EventEmitter()
   let spec
   superviseRuntime({
-    entry: '/runtime/miod.js',
+    entry: '/runtime/orcad.js',
     input,
     owner,
     spawn: (value) => {
@@ -30,11 +30,11 @@ function fixture() {
 test('starts Node with the existing IPC ownership contract, not Electron', () => {
   const f = fixture()
   assert.equal(f.spec.program, process.execPath)
-  assert.equal(f.spec.env.MIO_BUNDLED_LAUNCHER_CHANNEL, '1')
+  assert.equal(f.spec.env.ORCA_BUNDLED_LAUNCHER_CHANNEL, '1')
   assert.equal(f.spec.detached, true)
   assert.equal(f.spec.stdio[3], 'ipc')
   assert.deepEqual(f.spec.args, [
-    '/runtime/miod.js',
+    '/runtime/orcad.js',
     '--bind',
     '127.0.0.1',
     '--port',

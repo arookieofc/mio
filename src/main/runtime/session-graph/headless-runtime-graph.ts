@@ -1,9 +1,9 @@
 import { HEADLESS_RUNTIME_WINDOW_ID } from '../../../shared/remote-runtime/session-graph/runtime-session-contracts'
-import type { MioRuntimeService } from '../mio-runtime'
+import type { OrcaRuntimeService } from '../orca-runtime'
 
 /** Publish readiness without a renderer so status and session-tab inventory do not wait forever. */
 export function publishHeadlessRuntimeGraph(
-  runtime: Pick<MioRuntimeService, 'syncWindowGraph'>
+  runtime: Pick<OrcaRuntimeService, 'syncWindowGraph'>
 ): void {
   runtime.syncWindowGraph(
     HEADLESS_RUNTIME_WINDOW_ID,

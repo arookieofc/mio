@@ -1,9 +1,9 @@
-// Tauri `agentAwake` surface: the local miod serves `agentAwake.*` over
+// Tauri `agentAwake` surface: the local orcad serves `agentAwake.*` over
 // runtime RPC (it owns the agent status store and host settings for the
 // machine the shell runs on), the renderer forwards each verdict into Rust,
 // and Rust holds the OS sleep assertion in the shell process — the same role
 // Electron's `powerSaveBlocker` plays in the desktop main process. Tauri pairs
-// only its own local miod, so `subscribe`'s active environment is always the
+// only its own local orcad, so `subscribe`'s active environment is always the
 // host whose agents this machine's blocker must track.
 
 import type { PreloadApi } from '../../../shared/desktop-api/api-types'
@@ -30,7 +30,7 @@ function startAwakeVerdictBridge(): void {
           if (!response.ok || typeof response.result !== 'object' || response.result === null) {
             return
           }
-          // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: miod emits the shared ComputerAwakeStatus shape; the object/null check above rules out non-status frames.
+          // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: orcad emits the shared ComputerAwakeStatus shape; the object/null check above rules out non-status frames.
           const status = response.result as ComputerAwakeStatus
           void invokeNative('poc_agent_awake_set_active', {
             mode: status.mode,
@@ -39,7 +39,7 @@ function startAwakeVerdictBridge(): void {
         }
       )
     } catch {
-      // An older miod without the methods leaves the blocker off — matching
+      // An older orcad without the methods leaves the blocker off — matching
       // the web client's `active: false` fallback.
     }
   })()

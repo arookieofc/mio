@@ -26,8 +26,8 @@ async function acquireRun(input: {
   permissionMode?: 'full-access'
 }) {
   const spec = input.spec ?? KILO_LAUNCH_SPEC
-  const dataDirectory = await mkdtemp(join(tmpdir(), 'mio-tool-free-data-'))
-  const botFolder = await mkdtemp(join(tmpdir(), 'mio-tool-free-bot-'))
+  const dataDirectory = await mkdtemp(join(tmpdir(), 'orca-tool-free-data-'))
+  const botFolder = await mkdtemp(join(tmpdir(), 'orca-tool-free-bot-'))
   const runFolder = await mkdtemp(join(dataDirectory, 'run-'))
   folders.push(dataDirectory, botFolder)
   const settled: unknown[] = []
@@ -180,7 +180,7 @@ describe('a tool-free ACP run', () => {
     expect(settled).toEqual([
       {
         clientMessageId: 'tidy-1',
-        providerIdentity: { provider: 'mio', clientMessageId: 'tidy-1' }
+        providerIdentity: { provider: 'orca', clientMessageId: 'tidy-1' }
       }
     ])
     expect(session.journalClosed).not.toBeNull()

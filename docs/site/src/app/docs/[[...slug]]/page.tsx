@@ -6,7 +6,7 @@ import { findNeighbour } from 'fumadocs-core/page-tree'
 import { Prose } from '@/components/docs/prose'
 import { source } from '@/lib/source'
 
-const siteUrl = process.env.DOCS_SITE_URL
+const siteUrl = 'https://orca.dev'
 
 export function generateStaticParams() {
   return source.generateParams()
@@ -25,29 +25,29 @@ export async function generateMetadata({
   const { title, description, keywords } = page.data
   const ogImagePath = slug && slug.length > 0 ? `/docs/og/${slug.join('/')}` : '/docs/og'
   return {
-    title: `${title} — Mio Docs`,
-    description: description ?? `${title} — Mio documentation.`,
+    title: `${title} — Orca Docs`,
+    description: description ?? `${title} — Orca documentation.`,
     keywords,
-    ...(siteUrl ? { alternates: { canonical: page.url } } : {}),
+    alternates: { canonical: `${siteUrl}${page.url}` },
     openGraph: {
       type: 'article',
-      title: `${title} — Mio Docs`,
-      description: description ?? `${title} — Mio documentation.`,
-      ...(siteUrl ? { url: page.url } : {}),
-      siteName: 'Mio',
+      title: `${title} — Orca Docs`,
+      description: description ?? `${title} — Orca documentation.`,
+      url: `${siteUrl}${page.url}`,
+      siteName: 'Orca',
       images: [
         {
           url: ogImagePath,
           width: 1200,
           height: 630,
-          alt: `${title} — Mio Docs`
+          alt: `${title} — Orca Docs`
         }
       ]
     },
     twitter: {
       card: 'summary_large_image',
-      title: `${title} — Mio Docs`,
-      description: description ?? `${title} — Mio documentation.`,
+      title: `${title} — Orca Docs`,
+      description: description ?? `${title} — Orca documentation.`,
       images: [ogImagePath]
     }
   }

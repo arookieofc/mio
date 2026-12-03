@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto'
-import { MioRuntimeWithAdmitWindowPublisher } from './session-window-publisher'
+import { OrcaRuntimeWithAdmitWindowPublisher } from './session-window-publisher'
 import {
   isTerminalLeafId,
   makePaneKey,
@@ -15,7 +15,7 @@ import type {
 } from '../terminal/records/runtime-terminal-state-records'
 
 /** An Agent-slept pane keeps its handle while it has no process, so its resume answers to the same name. */
-export abstract class MioRuntimeWithSleptLeafHandles extends MioRuntimeWithAdmitWindowPublisher {
+export abstract class OrcaRuntimeWithSleptLeafHandles extends OrcaRuntimeWithAdmitWindowPublisher {
   protected abstract sleepingMailRecord(paneKey: string): SleepingAgentSessionRecord | null
   protected abstract watchSleepingMail(): void
   protected abstract continueHandleLineCursors(handle: string, ptyId: string): void

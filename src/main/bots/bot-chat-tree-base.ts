@@ -12,11 +12,11 @@ import type { BotChatOrigin, BotChatTreeChat } from '../../shared/bots/bot-chat-
 import { HOME_CHAT_TITLE } from '../../shared/bots/bot-chat-tree-model'
 import type { ExternalConversationLink } from '../../shared/connectors/external-conversation-link'
 import {
-  isMioSessionId,
-  type MioSessionId
-} from '../../shared/agent-session/identity/mio-session-address'
+  isOrcaSessionId,
+  type OrcaSessionId
+} from '../../shared/agent-session/identity/orca-session-address'
 import { folderWorkspaceKey } from '../../shared/workspace/identity/workspace-scope'
-import { createCanonicalMioSessionResolver } from '../runtime/orchestration/addressing/session-lineage/canonical-mio-session-id'
+import { createCanonicalOrcaSessionResolver } from '../runtime/orchestration/addressing/session-lineage/canonical-orca-session-id'
 import {
   resolveLineageRunningSession,
   type AgentSessionRecordReader,
@@ -171,7 +171,7 @@ function botChatBaseChatOfRow(
   const root = store.getRecord(row.id)
   const reach = {
     running: () => running,
-    addressable: (id: MioSessionId) => Boolean(addressableSessionParty(id, parties))
+    addressable: (id: OrcaSessionId) => Boolean(addressableSessionParty(id, parties))
   }
   const closed = root ? structuredSessionMailReachWith(reach, store, root).kind === 'ended' : false
   const origin = row.home ? { origin: 'home' as const } : build.originBySessionId.get(row.id)
@@ -203,10 +203,10 @@ export function buildBotChatBase(
   inputs: BotChatInputs,
   records: readonly AgentSessionConversationView[]
 ): BotChatBaseBuild {
-  const root = store ? createCanonicalMioSessionResolver(store) : (id: string) => id
-  const rootOf = (id: string): string => (isMioSessionId(id) ? root(id) : id)
+  const root = store ? createCanonicalOrcaSessionResolver(store) : (id: string) => id
+  const rootOf = (id: string): string => (isOrcaSessionId(id) ? root(id) : id)
   const homeRoot =
-    inputs.bot.chatSessionId && isMioSessionId(inputs.bot.chatSessionId)
+    inputs.bot.chatSessionId && isOrcaSessionId(inputs.bot.chatSessionId)
       ? root(inputs.bot.chatSessionId)
       : null
   const originBySessionId = new Map<
@@ -248,7 +248,7 @@ export function buildBotChatBase(
     const parties = readSessionParties(
       ctx.db,
       rows.flatMap(({ row, running }) =>
-        running.kind === 'here' && isMioSessionId(running.sessionId) ? [row.id] : []
+        running.kind === 'here' && isOrcaSessionId(running.sessionId) ? [row.id] : []
       )
     )
     for (const { record, row, running } of rows) {
@@ -296,7 +296,7 @@ export function buildBotChatBase(
         : null
   }
   const placement = new BotDispatchPlacement(chatOfSession, chatOfPaneKey, {
-    mioSessionIds: sessionIds,
+    orcaSessionIds: sessionIds,
     paneKeys: [
       ...sessionByPaneKey.keys(),
       ...inputs.runs.flatMap((run) => (run.terminalPaneKey ? [run.terminalPaneKey] : []))

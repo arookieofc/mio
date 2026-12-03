@@ -12,15 +12,15 @@ const FRAME_STYLE = `body {
         margin: 0;
         padding: 12px;
         font: 13px system-ui, sans-serif;
-        color: var(--mio-foreground);
-        background: var(--mio-background);
+        color: var(--orca-foreground);
+        background: var(--orca-background);
       }`
 
 export function panel(input: PluginTemplateInput): PluginTemplate {
   return {
     description: 'Right-sidebar panel in a sandboxed frame (needs --approve to load)',
     files: {
-      'mio-plugin.json': manifest(input, 'A sidebar panel.', {
+      'orca-plugin.json': manifest(input, 'A sidebar panel.', {
         execution: 'sandboxed-ui',
         pluginApi: 1,
         contributes: {
@@ -42,12 +42,12 @@ export function panel(input: PluginTemplateInput): PluginTemplate {
     <script>
       const label = document.getElementById('workspace')
       async function refresh() {
-        if (!mio.host.has('workspace.readContext')) {
-          label.textContent = 'This Mio cannot read workspace context.'
+        if (!orca.host.has('workspace.readContext')) {
+          label.textContent = 'This Orca cannot read workspace context.'
           return
         }
         try {
-          const context = await mio.host.call('workspace.readContext', {})
+          const context = await orca.host.call('workspace.readContext', {})
           label.textContent = JSON.stringify(context, null, 2)
         } catch (error) {
           label.textContent = error.code + ': ' + error.message
@@ -60,7 +60,7 @@ export function panel(input: PluginTemplateInput): PluginTemplate {
 `,
       'README.md': readme(
         input,
-        'A right-sidebar panel. It runs in a sandboxed frame and calls host methods its `capabilities` allow through `window.mio`. Loading it needs approval: `mio plugin dev watch .` prints the exact access and the `--approve` fingerprint.'
+        'A right-sidebar panel. It runs in a sandboxed frame and calls host methods its `capabilities` allow through `window.orca`. Loading it needs approval: `orca plugin dev watch .` prints the exact access and the `--approve` fingerprint.'
       ),
       ...COMMON_FILES
     }

@@ -26,7 +26,7 @@ export type Answer =
 /** Each test gets its own store folder. */
 export function setUpThreadStatusDirs(): void {
   beforeEach(() => {
-    testState.dir = mkdtempSync(join(tmpdir(), 'mio-thread-status-'))
+    testState.dir = mkdtempSync(join(tmpdir(), 'orca-thread-status-'))
   })
   afterEach(async () => {
     await closeTestStores()
@@ -74,7 +74,7 @@ export const view = (extra: Partial<ConversationWorkerView> = {}): ConversationW
   ...extra
 })
 
-/** Mio's status lines over a fake clock and cloud; every reply the cloud takes is observed, as
+/** Orca's status lines over a fake clock and cloud; every reply the cloud takes is observed, as
  *  the transport observes it. */
 export function harness(
   store: ReturnType<typeof createStore>,

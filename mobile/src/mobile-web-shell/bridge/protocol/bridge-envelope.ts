@@ -8,7 +8,7 @@ import { RpcEnvelopeFieldsSchema } from '../../../transport/rpc/rpc-envelope-fie
 import { isRpcResponse } from '../../../transport/rpc/rpc-response-shape'
 import type { RpcResponse } from '../../../transport/rpc/rpc-wire-types'
 import { BridgeConnectionSnapshotSchema } from './bridge-connection-snapshot'
-import { BridgeErrmioptureSchema } from './bridge-error-capture'
+import { BridgeErrorCaptureSchema } from './bridge-error-capture'
 import { BridgeInitRouteSchema } from './bridge-init-route'
 import { BridgePageRouteGrantsSchema } from './bridge-page-route-grants'
 import { BridgeSafeAreaInsetsSchema } from '../page-geometry/bridge-safe-area-insets'
@@ -256,7 +256,7 @@ const BridgeHostMessageSchema = z.union([
     v: versionSchema,
     type: z.literal('error'),
     id: idSchema,
-    error: BridgeErrmioptureSchema
+    error: BridgeErrorCaptureSchema
   }),
   z.object({
     v: versionSchema,

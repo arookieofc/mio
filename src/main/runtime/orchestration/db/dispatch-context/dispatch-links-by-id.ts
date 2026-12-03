@@ -8,7 +8,7 @@ import type { CreatedDispatch } from './dispatch-context-store'
 /** A Dispatch with who created it and who runs it, so a worker's own workers trace back to its creator. */
 export type DispatchCreatorLink = CreatedDispatch & {
   status: DispatchContextRow['status']
-  assigneeMioSessionId: string | null
+  assigneeOrcaSessionId: string | null
   assigneePaneKey: string | null
   worktreeId: string | null
   /** Epoch ms it settled, else when it was created. */
@@ -20,14 +20,14 @@ export type DispatchCreatorLink = CreatedDispatch & {
   lastFailure: string | null
   /** Its Task's title, else display name; null for neither. */
   title: string | null
-  /** The paired server that runs it as its own (worker-start --on); null for this Mio's. */
+  /** The paired server that runs it as its own (worker-start --on); null for this Orca's. */
   serverEnvironmentId: string | null
-  /** The agent the server named for it; null for this Mio's, whose worker record names it. */
+  /** The agent the server named for it; null for this Orca's, whose worker record names it. */
   serverAgent: string | null
 }
 
-export const DISPATCH_LINK_COLUMNS = `d.id, d.status, d.last_failure, d.creator_mio_session_id, d.creator_pane_key,
-  d.assignee_mio_session_id, d.assignee_pane_key, COALESCE(w.worktree_id, r.worktree_id) AS worktree_id,
+export const DISPATCH_LINK_COLUMNS = `d.id, d.status, d.last_failure, d.creator_orca_session_id, d.creator_pane_key,
+  d.assignee_orca_session_id, d.assignee_pane_key, COALESCE(w.worktree_id, r.worktree_id) AS worktree_id,
   COALESCE(d.completed_at, d.created_at) AS at, d.completed_at,
   COALESCE(t.task_title, t.display_name) AS title,
   NULL AS server_environment_id, NULL AS server_agent`
@@ -50,8 +50,8 @@ export const REMOTE_DISPATCH_LINK_COLUMNS = `rd.dispatch_id AS id,
     WHEN rd.worker_state IN ('stopped', 'abandoned') THEN rd.worker_state
     WHEN ${REMOTE_ACTIVE} AND rl.state = 'closed' THEN 'server_unlinked'
     ELSE rd.last_failure END AS last_failure,
-  rd.creator_mio_session_id, rd.creator_pane_key,
-  NULL AS assignee_mio_session_id, NULL AS assignee_pane_key, rd.worktree_id,
+  rd.creator_orca_session_id, rd.creator_pane_key,
+  NULL AS assignee_orca_session_id, NULL AS assignee_pane_key, rd.worktree_id,
   CASE WHEN ${REMOTE_LIVE} THEN rd.created_at ELSE rd.updated_at END AS at,
   CASE WHEN ${REMOTE_LIVE} THEN NULL ELSE rd.updated_at END AS completed_at,
   COALESCE(t.task_title, t.display_name) AS title,
@@ -75,12 +75,12 @@ export function dispatchLinkRows(rows: unknown[]): DispatchCreatorLink[] {
             id: row.id,
             // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the column's CHECK constraint limits it to DispatchContextRow's statuses.
             status: ('status' in row ? row.status : 'pending') as DispatchContextRow['status'],
-            creatorMioSessionId: textOrNull(
-              'creator_mio_session_id' in row ? row.creator_mio_session_id : null
+            creatorOrcaSessionId: textOrNull(
+              'creator_orca_session_id' in row ? row.creator_orca_session_id : null
             ),
             creatorPaneKey: textOrNull('creator_pane_key' in row ? row.creator_pane_key : null),
-            assigneeMioSessionId: textOrNull(
-              'assignee_mio_session_id' in row ? row.assignee_mio_session_id : null
+            assigneeOrcaSessionId: textOrNull(
+              'assignee_orca_session_id' in row ? row.assignee_orca_session_id : null
             ),
             assigneePaneKey: textOrNull('assignee_pane_key' in row ? row.assignee_pane_key : null),
             worktreeId: textOrNull('worktree_id' in row ? row.worktree_id : null),

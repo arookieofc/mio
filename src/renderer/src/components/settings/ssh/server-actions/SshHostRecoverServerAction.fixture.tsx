@@ -1,10 +1,10 @@
 import { defineFixture } from '../../../../component-fixtures/component-fixture'
-import type { MiodManagedStaleLockReclaimResult } from '../../../../../../shared/remote-runtime/miod-lifecycle/miod-managed-runtime'
+import type { OrcadManagedStaleLockReclaimResult } from '../../../../../../shared/remote-runtime/orcad-lifecycle/orcad-managed-runtime'
 import type { SshManagedServerStatus } from '../../../../../../shared/remote-runtime/ssh/ssh-types'
 import { SshHostRecoverServerDialog } from './SshHostRecoverServerAction'
 
 const DETAIL =
-  'miod holds the data root. If it is not running anywhere, run `/opt/bun /slot/miod.js --reclaim-stale-lock --data-root /home/dev/.mio` on the machine it ran on.'
+  'orcad holds the data root. If it is not running anywhere, run `/opt/bun /slot/orcad.js --reclaim-stale-lock --data-root /home/dev/.orca` on the machine it ran on.'
 
 const status: SshManagedServerStatus = {
   kind: 'managed',
@@ -12,10 +12,10 @@ const status: SshManagedServerStatus = {
   serving: { state: 'unverifiable', detail: DETAIL }
 }
 
-const eligible: MiodManagedStaleLockReclaimResult = {
+const eligible: OrcadManagedStaleLockReclaimResult = {
   status: 'eligible',
   message: 'The lock was written before this host last restarted.',
-  lockPath: '/home/dev/.mio/miod.lock',
+  lockPath: '/home/dev/.orca/orcad.lock',
   evidence: {
     pid: 4182,
     host: 'devbox-2',
@@ -42,14 +42,14 @@ async function confirmAndClear(): Promise<void> {
 }
 
 function dialogFixture(
-  reclaim: (args: { yes: boolean }) => Promise<MiodManagedStaleLockReclaimResult>,
+  reclaim: (args: { yes: boolean }) => Promise<OrcadManagedStaleLockReclaimResult>,
   interact?: () => Promise<void>
 ) {
   return defineFixture({
     width: 640,
     setup: () => {
       Object.assign(window.api.runtimeEnvironments, {
-        managedMiod: { reclaimStaleLock: reclaim }
+        managedOrcad: { reclaimStaleLock: reclaim }
       })
     },
     render: () => (

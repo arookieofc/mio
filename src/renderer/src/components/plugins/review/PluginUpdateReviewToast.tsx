@@ -12,10 +12,10 @@ import { PluginRowArt } from '../list/PluginRowArt'
 import {
   installUpdates,
   loadUpdate,
-  requiredNewerMio,
+  requiredNewerOrca,
   type LoadedUpdate
 } from '../state/plugin-update-approval'
-import { useMioVersion } from '../state/use-plugin-page-navigation'
+import { useOrcaVersion } from '../state/use-plugin-page-navigation'
 import { PluginUpdatePublisher, PluginUpdateVersions } from './PluginUpdateIdentity'
 import { PluginUpdateAdditionList } from './PluginUpdateReview'
 import { pluginUpdateAdditions } from './plugin-update-additions'
@@ -121,7 +121,7 @@ function ToastPlugin({
         <p className="text-xs text-muted-foreground">
           {t(
             'auto.components.settings.PluginUpdateReviewToast.uncompared',
-            'Mio couldn’t compare it with the version you approved.'
+            'Orca couldn’t compare it with the version you approved.'
           )}
         </p>
       )}
@@ -148,7 +148,7 @@ export function PluginUpdateReviewToast({
   onResize: () => void
 }): React.JSX.Element {
   const t = useTranslate()
-  const mioVersion = useMioVersion()
+  const orcaVersion = useOrcaVersion()
   const loaded = useLoadedNotices(notices)
   const [busy, setBusy] = useState(false)
   const [failure, setFailure] = useState<string | null>(null)
@@ -187,7 +187,7 @@ export function PluginUpdateReviewToast({
         loaded.installed!.has(pluginKey) &&
         preview.accessGrowth !== undefined &&
         !preview.blockedByKillList &&
-        !requiredNewerMio(preview, mioVersion)
+        !requiredNewerOrca(preview, orcaVersion)
       )
     })
   const update = async (): Promise<void> => {

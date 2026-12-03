@@ -4,10 +4,10 @@ members = [".", "crates/ide-core", "crates/ide-jsonrpc", "crates/ide-dap"]
 default-members = ["."]
 
 [package]
-name = "mio"
+name = "ade"
 version = "1.4.214"
-description = "Mio desktop shell"
-authors = ["Mio contributors"]
+description = "ADE desktop shell"
+authors = ["stablyai"]
 edition = "2021"
 publish = false
 
@@ -69,7 +69,6 @@ gix = { version = "0.89", default-features = false, features = [
   "parallel"
 ] }
 notify = "8"
-tauri-plugin-updater = "2.14.1"
 
 [target.'cfg(windows)'.dependencies]
 clipboard-win = "5.4.1"

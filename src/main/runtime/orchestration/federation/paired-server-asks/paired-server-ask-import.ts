@@ -2,7 +2,7 @@
 // one write, so a slow admission never holds the pull: an ask its people allowed is admitted after
 // the acknowledgment, one they introduced waits for a person, anything else is declined.
 import { z } from 'zod'
-import type { MioRuntimeService } from '../../../mio-runtime'
+import type { OrcaRuntimeService } from '../../../orca-runtime'
 import { isGeneratedId } from '../../db/generated-id'
 import type { OrchestrationDb } from '../../db/orchestration-db'
 import {
@@ -59,7 +59,7 @@ function isDeclined(db: OrchestrationDb, conversationId: string, messageId: stri
 /** Its asker hears "Declined" with no reason: by the reply route, so a question settles by its id.
  *  The notice's id follows the ask's, so a replayed import queues no second one. */
 export function declinePairedServerAsk(
-  runtime: Pick<MioRuntimeService, 'readMachineName'>,
+  runtime: Pick<OrcaRuntimeService, 'readMachineName'>,
   db: OrchestrationDb,
   ask: { conversationId: string; messageId: string; to: string; subject: string }
 ): void {
@@ -82,7 +82,7 @@ export function declinePairedServerAsk(
 
 /** A held ask is declined once: its row goes, and its asker is told, even when it can't be read. */
 export function declineHeldPairedServerAsk(
-  runtime: Pick<MioRuntimeService, 'readMachineName' | 'getOrchestrationDb'>,
+  runtime: Pick<OrcaRuntimeService, 'readMachineName' | 'getOrchestrationDb'>,
   row: PairedServerAskRow
 ): void {
   const db = runtime.getOrchestrationDb()
@@ -162,7 +162,7 @@ function openReversedConversation(
 }
 
 function decideAsk(
-  runtime: MioRuntimeService,
+  runtime: OrcaRuntimeService,
   db: OrchestrationDb,
   asks: PairedServerAsks,
   item: PulledItem,
@@ -200,7 +200,7 @@ function decideAsk(
 
 /** Imports one item; a replay changes nothing. Returns whether a card now waits for a person. */
 export async function importPairedServerItem(
-  runtime: MioRuntimeService,
+  runtime: OrcaRuntimeService,
   db: OrchestrationDb,
   asks: PairedServerAsks,
   item: PulledItem

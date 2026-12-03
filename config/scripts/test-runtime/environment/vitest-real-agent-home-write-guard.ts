@@ -9,24 +9,32 @@ import { afterAll, afterEach } from 'vitest'
 
 type GuardState = { roots: string[]; violations: string[] }
 
-const AGENT_HOME_ENTRIES = ['.codex', '.claude', '.mio', '.cursor', '.copilot', '.gemini', '.qoder']
+const AGENT_HOME_ENTRIES = [
+  '.codex',
+  '.claude',
+  '.orca',
+  '.cursor',
+  '.copilot',
+  '.gemini',
+  '.qoder'
+]
 // Guard Claude file/temp prefixes beside .claude directory, not only inside it.
 const AGENT_HOME_FILE_PREFIXES = ['.claude.json']
-// Capture live Mio/agent roots from terminal env before clearing inherited values.
+// Capture live Orca/agent roots from terminal env before clearing inherited values.
 const INHERITED_STATE_ENV = [
-  'MIO_USER_DATA_PATH',
+  'ORCA_USER_DATA_PATH',
   'CODEX_HOME',
-  'MIO_CODEX_HOME',
+  'ORCA_CODEX_HOME',
   'CLAUDE_CONFIG_DIR'
 ]
-// Why: an Mio terminal points this at the live app's CLI, which a test's child shell would run.
-const INHERITED_LIVE_CLI_ENV = ['MIO_CODEX_LAUNCH_PREFLIGHT']
+// Why: an Orca terminal points this at the live app's CLI, which a test's child shell would run.
+const INHERITED_LIVE_CLI_ENV = ['ORCA_CODEX_LAUNCH_PREFLIGHT']
 // Real-agent opt-in suites intentionally use their own home and explicit switch.
 const REAL_AGENT_SUITE_SWITCHES = [
-  'MIO_REAL_CLAUDE_SUPERVISED_STOP',
-  'MIO_CODEX_CONTRACT_BINARY',
-  'MIO_CODEX_TRUST_CONTRACT_BINARY',
-  'MIO_REPRO_CODEX_BINARY'
+  'ORCA_REAL_CLAUDE_SUPERVISED_STOP',
+  'ORCA_CODEX_CONTRACT_BINARY',
+  'ORCA_CODEX_TRUST_CONTRACT_BINARY',
+  'ORCA_REPRO_CODEX_BINARY'
 ]
 const realAgentSuiteOptedIn = () => REAL_AGENT_SUITE_SWITCHES.some((name) => process.env[name])
 const foldCase = process.platform === 'darwin' || process.platform === 'win32'
@@ -58,13 +66,13 @@ function realHomes(): string[] {
   return homes.filter((home): home is string => Boolean(home))
 }
 
-/** Folder roots end in a separator so `~/.mio` never covers `~/.mio-relay`; file prefixes do not. */
+/** Folder roots end in a separator so `~/.orca` never covers `~/.orca-relay`; file prefixes do not. */
 function protectedRoots(): string[] {
   const folders = realHomes().flatMap((home) => [
     ...AGENT_HOME_ENTRIES.map((entry) => join(home, entry)),
-    join(home, 'Library', 'Application Support', 'mio'),
-    join(home, '.config', 'mio'),
-    join(home, 'AppData', 'Roaming', 'mio')
+    join(home, 'Library', 'Application Support', 'orca'),
+    join(home, '.config', 'orca'),
+    join(home, 'AppData', 'Roaming', 'orca')
   ])
   for (const name of INHERITED_STATE_ENV) {
     const value = process.env[name]
@@ -92,7 +100,7 @@ function targetPath(target: unknown): string | null {
 }
 
 function realClaudeTranscriptWriteOptedIn(path: string): boolean {
-  if (process.env.MIO_REAL_CLAUDE_CLI_TEST !== '1') {
+  if (process.env.ORCA_REAL_CLAUDE_CLI_TEST !== '1') {
     return false
   }
   const homes = [
@@ -197,16 +205,16 @@ function install(): GuardState {
 
 declare global {
   // Wrap once per process; per-file wrapping stacks duplicate guards.
-  var mioRealAgentHomeWriteGuard: GuardState | undefined
+  var orcaRealAgentHomeWriteGuard: GuardState | undefined
 }
-const state = (globalThis.mioRealAgentHomeWriteGuard ??= install())
+const state = (globalThis.orcaRealAgentHomeWriteGuard ??= install())
 // Clear inherited paths only after capturing guarded roots; suites can supply test-local values.
 export function clearInheritedAgentStateEnv(): void {
   const inheritedEnvToUnset = realAgentSuiteOptedIn()
     ? []
     : [...INHERITED_STATE_ENV, ...INHERITED_LIVE_CLI_ENV]
   for (const name of inheritedEnvToUnset) {
-    if (name === 'CLAUDE_CONFIG_DIR' && process.env.MIO_REAL_CLAUDE_CLI_TEST === '1') {
+    if (name === 'CLAUDE_CONFIG_DIR' && process.env.ORCA_REAL_CLAUDE_CLI_TEST === '1') {
       continue
     }
     delete process.env[name]

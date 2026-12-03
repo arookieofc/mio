@@ -151,7 +151,7 @@ export function useWorkflowCatalog({
       }
       const slug = createNew ? `workflow-${Date.now().toString().slice(-4)}` : selectedPreset.id
       const fileName = `${slug}.yml`
-      const relPath = `.mio/workflows/${fileName}`
+      const relPath = `.orca/workflows/${fileName}`
       const filePath = `${rootPath.replace(/[\\/]+$/, '')}/${relPath}`
       const yamlContent = createNew
         ? buildSampleWorkflowYaml(`Custom Workflow (${slug})`)

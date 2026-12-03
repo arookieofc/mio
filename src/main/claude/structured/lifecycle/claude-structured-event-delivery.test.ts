@@ -26,7 +26,7 @@ it('settles a follow-up cancelled by the automatic dead-login Stop as not run', 
     session,
     event: {
       type: 'message',
-      sessionId: 'mio-1',
+      sessionId: 'orca-1',
       observedAt: 1_000,
       message: {
         type: 'system',
@@ -44,7 +44,7 @@ it('settles a follow-up cancelled by the automatic dead-login Stop as not run', 
   expect(interrupt).toHaveBeenCalledWith(expect.objectContaining({ cancelQueued: true }))
   expect(onDispatchSettledLate).toHaveBeenCalledWith(
     expect.objectContaining({
-      sessionId: 'mio-1',
+      sessionId: 'orca-1',
       clientMessageId: 'client-b',
       state: 'rejected',
       unrun: true

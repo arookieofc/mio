@@ -35,7 +35,7 @@ describe('ThreadStatus', () => {
       `08:09 ${THREAD_STATUS_STOP_LINE}`
     ])
     expect(run.fact()).toEqual({ seq: 5, day: '2026-11-26', dayCount: 5 })
-    // Each line went as Mio's own, on no one's behalf, under its saved id and time.
+    // Each line went as Orca's own, on no one's behalf, under its saved id and time.
     expect(run.sent[0]).toMatchObject({
       conversation: THREAD,
       replyId: statusReplyId(THREAD, START, 1),
@@ -295,7 +295,7 @@ describe('ThreadStatus', () => {
   it('keeps the backoff through turn ends that put nothing in the thread', async () => {
     const run = harness(botHome())
     await run.turnEnded()
-    // Worker reports wake the bot every 20 minutes, and it answers each in Mio only.
+    // Worker reports wake the bot every 20 minutes, and it answers each in Orca only.
     for (let minute = 20; minute <= 6 * 60; minute += 20) {
       await run.advance(20 * MIN)
       await run.turnEnded()

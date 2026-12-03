@@ -63,19 +63,22 @@ export async function verifyPreloadSource(source) {
     contextCodeGeneration: { strings: false, wasm: false }
   })
   const api = exposed.get('api')
-  if (typeof api?.app?.getIdentity !== 'function' || typeof api?.mioProfiles?.list !== 'function') {
+  if (
+    typeof api?.app?.getIdentity !== 'function' ||
+    typeof api?.orcaProfiles?.list !== 'function'
+  ) {
     throw new Error('Sandbox preload did not publish executable app/profile APIs')
   }
   for (const [call, channel] of [
     [() => api.app.getIdentity(), 'app:getIdentity'],
-    [() => api.mioProfiles.list(), 'mioProfiles:list']
+    [() => api.orcaProfiles.list(), 'orcaProfiles:list']
   ]) {
     const result = await call()
     if (result?.channel !== channel) {
       throw new Error(`Sandbox API did not return the ${String(channel)} bridge result`)
     }
   }
-  if (JSON.stringify(calls) !== JSON.stringify([['app:getIdentity'], ['mioProfiles:list']])) {
+  if (JSON.stringify(calls) !== JSON.stringify([['app:getIdentity'], ['orcaProfiles:list']])) {
     throw new Error('Sandbox API invocation changed IPC channels or arguments')
   }
   return { imports }

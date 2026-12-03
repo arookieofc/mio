@@ -17,7 +17,7 @@ const bashMinor = hasBash
 const LEGACY_GATE = 'BASH_VERSINFO[0] > 5 || (BASH_VERSINFO[0] == 5 && BASH_VERSINFO[1] >= 1)'
 const bashPreservesOddTerminalBackslash = bashMajor > 4 || (bashMajor === 4 && bashMinor >= 4)
 const START_BEFORE_PROMPT = new RegExp(
-  `${String.fromCharCode(27)}]133;A${String.fromCharCode(7)}(?:(?!MIO_PS1> )[\\s\\S])*${String.fromCharCode(27)}]133;C`
+  `${String.fromCharCode(27)}]133;A${String.fromCharCode(7)}(?:(?!ORCA_PS1> )[\\s\\S])*${String.fromCharCode(27)}]133;C`
 )
 
 function runInteractiveBash(
@@ -38,7 +38,7 @@ function runInteractiveBash(
     {
       input,
       encoding: 'utf8',
-      env: { ...process.env, HOME: tempHome, MIO_SHELL_FEATURES: 'ready', TERM: 'xterm' },
+      env: { ...process.env, HOME: tempHome, ORCA_SHELL_FEATURES: 'ready', TERM: 'xterm' },
       timeout: spawnTimeoutMs
     }
   )
@@ -124,7 +124,7 @@ PROMPT_COMMAND=(__status_a __status_b)
     expectLifecycle(output)
   })
 
-  itWithBash('keeps a scalar ending in an odd backslash isolated from Mio hooks', () => {
+  itWithBash('keeps a scalar ending in an odd backslash isolated from Orca hooks', () => {
     const profile = String.raw`PROMPT_COMMAND='printf "PROMPT_BACKSLASH:<%s>\n" safe \'
 `
     const output = runInteractiveBash(profile, tempHome)
@@ -133,7 +133,7 @@ PROMPT_COMMAND=(__status_a __status_b)
     expect(output.split('PROMPT_BACKSLASH:<\\>')).toHaveLength(
       bashPreservesOddTerminalBackslash ? 4 : 1
     )
-    expect(output).not.toContain('PROMPT_BACKSLASH:<__mio_')
+    expect(output).not.toContain('PROMPT_BACKSLASH:<__orca_')
     expectLifecycle(output)
   })
 
@@ -166,9 +166,9 @@ PROMPT_COMMAND='printf "PROMPT_REMATCH:<%s>\\n" "\${BASH_REMATCH[1]-unset}"'
     const output = runInteractiveBash(profile, tempHome)
 
     expect(output.split('PROMPT_DEBUG:<printf "PROMPT_HOOK\\n">')).toHaveLength(4)
-    expect(output).not.toContain('PROMPT_DEBUG:<(( __mio_exit_code == 0 ))>')
-    expect(output).not.toContain('PROMPT_DEBUG:<__mio_restore_prompt_status')
-    expect(output).not.toContain('PROMPT_DEBUG:<eval "$__mio_prompt_part">')
+    expect(output).not.toContain('PROMPT_DEBUG:<(( __orca_exit_code == 0 ))>')
+    expect(output).not.toContain('PROMPT_DEBUG:<__orca_restore_prompt_status')
+    expect(output).not.toContain('PROMPT_DEBUG:<eval "$__orca_prompt_part">')
     expectLifecycle(output)
   })
 
@@ -194,9 +194,9 @@ PROMPT_COMMAND='printf "PROMPT_REMATCH:<%s>\\n" "\${BASH_REMATCH[1]-unset}"'
       '\x1b]133;A\x07',
       '\x1b]133;C\x07'
     ])
-    expect(output).not.toContain('PROMPT_DEBUG:<__mio_prompt_status=')
-    expect(output).not.toContain('PROMPT_DEBUG:<__mio_prompt_had_functrace="">')
-    expect(output).not.toContain('PROMPT_DEBUG:<__mio_outer_debug_trap_spec=')
+    expect(output).not.toContain('PROMPT_DEBUG:<__orca_prompt_status=')
+    expect(output).not.toContain('PROMPT_DEBUG:<__orca_prompt_had_functrace="">')
+    expect(output).not.toContain('PROMPT_DEBUG:<__orca_outer_debug_trap_spec=')
   })
 
   itWithBash('forwards a DEBUG trap replaced after startup', () => {
@@ -229,12 +229,12 @@ PROMPT_COMMAND='printf "PROMPT_REMATCH:<%s>\\n" "\${BASH_REMATCH[1]-unset}"'
     ['daemon', getDaemonBashShellReadyRcfileContent],
     ['local PTY', getBashShellReadyRcfileContent]
   ])('starts each command once, after its prompt, under functrace (%s)', (_name, getRcfile) => {
-    // Why: functrace runs DEBUG in Mio's trap helpers and in prompt $(...) subshells.
-    const profile = ['set -T', "PS0='$(:)'", "PS1='$(:)MIO_PS1> '"].join('\n')
+    // Why: functrace runs DEBUG in Orca's trap helpers and in prompt $(...) subshells.
+    const profile = ['set -T', "PS0='$(:)'", "PS1='$(:)ORCA_PS1> '"].join('\n')
     const input = "trap ':' DEBUG\nfalse\nexit 0\n"
     const output = runInteractiveBash(profile, tempHome, input, getRcfile())
 
-    expect(output).toContain('MIO_PS1> ')
+    expect(output).toContain('ORCA_PS1> ')
     expect(output).not.toMatch(START_BEFORE_PROMPT)
     expectLifecycle(output)
   })
@@ -251,9 +251,9 @@ PROMPT_COMMAND='printf "PROMPT_REMATCH:<%s>\\n" "\${BASH_REMATCH[1]-unset}"'
     expectLifecycle(output)
   })
 
-  itWithBash('does not recurse when a user trap installs Mio preexec', () => {
+  itWithBash('does not recurse when a user trap installs Orca preexec', () => {
     const profile = [
-      `trap 'trap '\\''__mio_osc133_preexec'\\'' DEBUG 2>/dev/null; printf "PRIVATE_TRAP\\n"' DEBUG`,
+      `trap 'trap '\\''__orca_osc133_preexec'\\'' DEBUG 2>/dev/null; printf "PRIVATE_TRAP\\n"' DEBUG`,
       'PROMPT_COMMAND=\'printf "HOOK_PRIVATE\\n"\''
     ].join('\n')
     const output = runInteractiveBash(profile, tempHome)
@@ -270,10 +270,14 @@ PROMPT_COMMAND='printf "PROMPT_REMATCH:<%s>\\n" "\${BASH_REMATCH[1]-unset}"'
       '__bp_arm() { __bp_armed=1; }',
       'PROMPT_COMMAND=__bp_arm'
     ].join('\n')
-    const output = runInteractiveBash(profile, tempHome, 'echo __mio_osc133_probe\nfalse\nexit 0\n')
+    const output = runInteractiveBash(
+      profile,
+      tempHome,
+      'echo __orca_osc133_probe\nfalse\nexit 0\n'
+    )
     const commands = [...output.matchAll(/PROMPT_PREEXEC:<([^>]+)>/g)].map((match) => match[1])
 
-    expect(commands).toEqual(['echo __mio_osc133_probe', 'false', 'exit 0'])
+    expect(commands).toEqual(['echo __orca_osc133_probe', 'false', 'exit 0'])
     expectLifecycle(output)
   })
 
@@ -325,7 +329,7 @@ PROMPT_COMMAND='printf "PROMPT_REMATCH:<%s>\\n" "\${BASH_REMATCH[1]-unset}"'
     }
   )
 
-  // Why: under function tracing Mio's chained DEBUG trap would fire preexec during prompt hooks.
+  // Why: under function tracing Orca's chained DEBUG trap would fire preexec during prompt hooks.
   itWithBash.each(['__bp_enable_subshells=1', 'set -o functrace', 'shopt -s extdebug'])(
     'leaves the bash-preexec install to the first prompt after `%s`',
     (tracing) => {
@@ -368,23 +372,23 @@ PROMPT_COMMAND='printf "PROMPT_REMATCH:<%s>\\n" "\${BASH_REMATCH[1]-unset}"'
       expect(rcfile).toContain(LEGACY_GATE)
       const legacyRcfile = rcfile.replaceAll(LEGACY_GATE, '0')
       const output = runInteractiveBash(
-        "PS1='MIO_PS1> '",
+        "PS1='ORCA_PS1> '",
         tempHome,
         `${trapChange}\ntrue\nexit 0\n`,
         legacyRcfile,
         bash
       )
 
-      expect(output).toContain('MIO_PS1> ')
+      expect(output).toContain('ORCA_PS1> ')
       expect(output).not.toMatch(START_BEFORE_PROMPT)
       expectLifecycle(output, 0)
     }
   )
 
   itWithBash.each([
-    ['status capture', '__mio_prompt_status=$?'],
-    ['trap capture', '__mio_outer_debug_trap_spec="$(trap -p DEBUG)"'],
-    ['trap re-arm', 'trap "__mio_osc133_preexec" DEBUG']
+    ['status capture', '__orca_prompt_status=$?'],
+    ['trap capture', '__orca_outer_debug_trap_spec="$(trap -p DEBUG)"'],
+    ['trap re-arm', 'trap "__orca_osc133_preexec" DEBUG']
   ])('does not suppress lifecycle for an exact foreground %s', (_name, command) => {
     const output = runInteractiveBash('', tempHome, `${command}\nfalse\nexit 0\n`)
 

@@ -1,6 +1,6 @@
 import type { RuntimePtyWorktreeRecord } from '../../../terminal/records/runtime-terminal-state-records'
 import { isStructuredWorkerHandle } from '../../../../../shared/orchestration/workers/structured-worker-handle'
-import { parseMioSessionAddress } from '../../../../../shared/agent-session/identity/mio-session-address'
+import { parseOrcaSessionAddress } from '../../../../../shared/agent-session/identity/orca-session-address'
 import type { ProjectExecutionRuntimeResolution } from '../../../../../shared/execution-host/project-execution-runtime'
 import { isWslUncPath } from '../../../../../shared/file-access/wsl-paths'
 import { splitWorktreeIdForFilesystem } from '../../../../../shared/worktree/id'
@@ -9,16 +9,16 @@ import {
   hasAppEnvironment
 } from '../../../../../shared/app-lifecycle/app-environment'
 
-export type OrchestrationCliCommand = 'mio' | 'mio-dev' | 'mio'
+export type OrchestrationCliCommand = 'orca' | 'orca-dev' | 'orca-ide'
 
-/** Dev builds run the CLI as `mio-dev`; a packaged app, or a process with no app, must not advertise it. */
+/** Dev builds run the CLI as `orca-dev`; a packaged app, or a process with no app, must not advertise it. */
 export function runtimeOrchestrationCliCommand(): OrchestrationCliCommand | undefined {
-  return hasAppEnvironment() && !getAppEnvironment().isPackaged() ? 'mio-dev' : undefined
+  return hasAppEnvironment() && !getAppEnvironment().isPackaged() ? 'orca-dev' : undefined
 }
 
 /** What a local, non-WSL terminal is told to run; a structured session is always one. */
 export function localOrchestrationCliCommand(): OrchestrationCliCommand {
-  return runtimeOrchestrationCliCommand() ?? 'mio'
+  return runtimeOrchestrationCliCommand() ?? 'orca'
 }
 
 export function resolveTerminalOrchestrationCliCommand(args: {
@@ -30,21 +30,21 @@ export function resolveTerminalOrchestrationCliCommand(args: {
   runtimeCliCommand?: OrchestrationCliCommand
 }): OrchestrationCliCommand {
   if (args.connectionId) {
-    return 'mio'
+    return 'orca'
   }
   if (args.runtimeCliCommand) {
     return args.runtimeCliCommand
   }
   if (args.isWsl !== null && args.isWsl !== undefined) {
-    return args.isWsl ? 'mio' : 'mio'
+    return args.isWsl ? 'orca-ide' : 'orca'
   }
   const projectRuntime = args.getProjectRuntime?.()
   if (projectRuntime?.status === 'resolved' && projectRuntime.runtime.kind === 'wsl') {
-    return 'mio'
+    return 'orca-ide'
   }
 
   const worktreePath = splitWorktreeIdForFilesystem(args.worktreeId)?.worktreePath
-  return worktreePath && isWslUncPath(worktreePath) ? 'mio' : 'mio'
+  return worktreePath && isWslUncPath(worktreePath) ? 'orca-ide' : 'orca'
 }
 
 export type OrchestrationCliTarget = {
@@ -53,7 +53,7 @@ export type OrchestrationCliTarget = {
 }
 
 const UNRESOLVED_TERMINAL_CLI_TARGET: OrchestrationCliTarget = {
-  cliCommand: 'mio',
+  cliCommand: 'orca',
   runsOnNativeWindows: false
 }
 
@@ -68,7 +68,7 @@ export function resolveRuntimeTerminalOrchestrationCliTarget(
   }
 ): OrchestrationCliTarget {
   // A structured session runs in this process: it is told what the structured mail lane types.
-  if (isStructuredWorkerHandle(handle) || parseMioSessionAddress(handle)) {
+  if (isStructuredWorkerHandle(handle) || parseOrcaSessionAddress(handle)) {
     return {
       cliCommand: localOrchestrationCliCommand(),
       runsOnNativeWindows: process.platform === 'win32'
@@ -96,11 +96,12 @@ export function resolveRuntimeTerminalOrchestrationCliTarget(
   })
   return {
     cliCommand,
-    // Native means this host, not SSH or WSL; dev builds name every pane mio-dev, so WSL is resolved without it.
+    // Native means this host, not SSH or WSL; dev builds name every pane orca-dev, so WSL is resolved without it.
     runsOnNativeWindows:
       process.platform === 'win32' &&
       !pty.connectionId &&
-      (cliCommand === 'mio-dev' ? resolveTerminalOrchestrationCliCommand(terminal) : cliCommand) ===
-        'mio'
+      (cliCommand === 'orca-dev'
+        ? resolveTerminalOrchestrationCliCommand(terminal)
+        : cliCommand) === 'orca'
   }
 }

@@ -23,7 +23,7 @@ import {
   GoogleSignInWaitParams,
   GoogleStatusParams
 } from '../../../../shared/rpc-contract/google-params'
-import type { MioRuntimeService } from '../../mio-runtime'
+import type { OrcaRuntimeService } from '../../orca-runtime'
 import type { Bot } from '../../../../shared/bot-types'
 import { BotFailureError } from '../../../../shared/bots/bot-failure-copy'
 import { defineMethod, InvalidArgumentError, type RpcContext } from '../core'
@@ -41,7 +41,7 @@ import { tellBotCardAnswer } from './bots-offer-answer'
 async function google(): Promise<GoogleConnect> {
   const installed = await resolveGoogleConnect()
   if (!installed) {
-    throw new Error('Google is not available on this computer. Update Mio on it.')
+    throw new Error('Google is not available on this computer. Update Orca on it.')
   }
   return installed
 }
@@ -61,7 +61,7 @@ function refuseFromBot(botToken: string | undefined, context: RpcContext): void 
 }
 
 async function statusView(
-  runtime: MioRuntimeService,
+  runtime: OrcaRuntimeService,
   connect: GoogleConnect
 ): Promise<Omit<GoogleStatusView, 'accounts'>> {
   return {
@@ -285,7 +285,7 @@ export const GOOGLE_METHODS = [
     params: GoogleBotConnectedParams,
     handler: async ({ botToken, botId, account, sessionId }, ctx) => {
       refuseFromBot(botToken, ctx)
-      // The card runs in the owner's Mio; an agent's CLI never answers for it.
+      // The card runs in the owner's Orca; an agent's CLI never answers for it.
       if (isAgentRpcCaller(ctx.caller)) {
         throw new InvalidArgumentError(GOOGLE_OWNER_ONLY)
       }

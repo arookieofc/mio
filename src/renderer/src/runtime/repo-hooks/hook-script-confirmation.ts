@@ -2,13 +2,13 @@ import type { AppState } from '@/store/types'
 import type { ExecutionHostId } from '../../../../shared/execution-host/execution-host'
 import {
   canUseRepoWideTrust,
-  isMioHookContentApproved,
-  isMioHookRepoIdOnSeveralHosts,
-  isMioHookRepoTrusted,
-  type MioHookTrustKind
-} from '../../../../shared/workspace-setup/hooks/mio-hook-trust-entries'
+  isOrcaHookContentApproved,
+  isOrcaHookRepoIdOnSeveralHosts,
+  isOrcaHookRepoTrusted,
+  type OrcaHookTrustKind
+} from '../../../../shared/workspace-setup/hooks/orca-hook-trust-entries'
 import { MODAL_DISMISSED_KEY } from '@/store/slices/ui/modal-slot-dismissal'
-import { hashMioHookScript } from './mio-hook-trust'
+import { hashOrcaHookScript } from './orca-hook-trust'
 import { findHookRepo } from './hook-owner-resolution'
 
 export type HookTrustContext = 'workspace' | 'vm' | 'automation'
@@ -19,7 +19,7 @@ export function usesVersionedHookTrust(
   repoId: string,
   context: HookTrustContext
 ): boolean {
-  return context === 'vm' || isMioHookRepoIdOnSeveralHosts(state.repos, repoId)
+  return context === 'vm' || isOrcaHookRepoIdOnSeveralHosts(state.repos, repoId)
 }
 
 export function isDesktopHookRepoTrusted(
@@ -28,8 +28,8 @@ export function isDesktopHookRepoTrusted(
   context: HookTrustContext
 ): boolean {
   return context === 'vm'
-    ? canUseRepoWideTrust(state.trustedMioHooks, state.repos, repoId)
-    : isMioHookRepoTrusted(state.trustedMioHooks, state.repos, repoId)
+    ? canUseRepoWideTrust(state.trustedOrcaHooks, state.repos, repoId)
+    : isOrcaHookRepoTrusted(state.trustedOrcaHooks, state.repos, repoId)
 }
 
 const NEVER_CANCEL_TRUST_CHECK = (): boolean => false
@@ -43,7 +43,7 @@ export const RUN_ANY: HookTrustApproval = { decision: 'run' }
 export async function confirmScriptContent(
   state: AppState,
   repoId: string,
-  scriptKind: MioHookTrustKind,
+  scriptKind: OrcaHookTrustKind,
   scriptContent: string,
   hostId?: ExecutionHostId,
   isCancelled: () => boolean = NEVER_CANCEL_TRUST_CHECK,
@@ -59,16 +59,16 @@ export async function confirmScriptContent(
   }
 
   const versionOnly = usesVersionedHookTrust(state, repoId, context)
-  const contentHash = await hashMioHookScript(scriptContent)
+  const contentHash = await hashOrcaHookScript(scriptContent)
   if (isCancelled() || signal?.aborted) {
     return SKIP
   }
   const approved: HookTrustApproval = { decision: 'run', approvedContentHash: contentHash }
-  const existingHash = state.trustedMioHooks[repoId]?.[scriptKind]?.contentHash
+  const existingHash = state.trustedOrcaHooks[repoId]?.[scriptKind]?.contentHash
   if (
     !scriptContent ||
     (versionOnly &&
-      isMioHookContentApproved(state.trustedMioHooks, repoId, scriptKind, contentHash))
+      isOrcaHookContentApproved(state.trustedOrcaHooks, repoId, scriptKind, contentHash))
   ) {
     return approved
   }
@@ -96,7 +96,7 @@ export async function confirmScriptContent(
       state.closeModal()
     }
     signal?.addEventListener('abort', cancel, { once: true })
-    state.openModal('confirm-mio-yaml-hooks', {
+    state.openModal('confirm-orca-yaml-hooks', {
       repoId,
       repoName,
       scriptKind,
@@ -104,7 +104,7 @@ export async function confirmScriptContent(
       contentHash,
       previouslyApproved,
       versionOnly,
-      repoWideTrust: !isMioHookRepoIdOnSeveralHosts(state.repos, repoId),
+      repoWideTrust: !isOrcaHookRepoIdOnSeveralHosts(state.repos, repoId),
       automation: context === 'automation',
       ...(skippedSetupReview ? { skippedSetupReview } : {}),
       onResolve: settle,

@@ -13,7 +13,7 @@ import { useTranslate } from '@/i18n/use-translate'
 import { SettingsGroup } from '../section-layout/SettingsGroup'
 import { matchesSettingsSearch } from '../search/settings-search'
 import { useAppStore } from '../../../store/index'
-import { MioUninstallSection } from './uninstall/MioUninstallSection'
+import { OrcaUninstallSection } from './uninstall/OrcaUninstallSection'
 
 type AdvancedPaneProps = {
   settings: GlobalSettings
@@ -110,7 +110,7 @@ export function AdvancedPane({ settings, updateSettings }: AdvancedPaneProps): R
                 <p className="text-xs text-muted-foreground">
                   {t(
                     'auto.components.settings.AdvancedPane.87a2cb2ac8',
-                    'Mio applies this networking mode at startup.'
+                    'Orca applies this networking mode at startup.'
                   )}
                 </p>
               </div>
@@ -153,7 +153,7 @@ export function AdvancedPane({ settings, updateSettings }: AdvancedPaneProps): R
             : 'hidden'
         }
       >
-        <MioUninstallSection />
+        <OrcaUninstallSection />
       </SettingsGroup>
     </div>
   )

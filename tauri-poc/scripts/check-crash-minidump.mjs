@@ -11,7 +11,7 @@ import { assertReadyHidden, connectDevelopmentRenderer } from './hidden-renderer
 // second capture, then dismiss the seed and delete the temp dir.
 // Refuses visible windows and leaves no report or temp dir behind.
 const root = resolve(fileURLToPath(new URL('../..', import.meta.url)))
-const endpoint = process.env.MIO_TAURI_CDP_ENDPOINT ?? 'http://127.0.0.1:9224'
+const endpoint = process.env.ORCA_TAURI_CDP_ENDPOINT ?? 'http://127.0.0.1:9224'
 const connections = new Set()
 let page
 
@@ -21,7 +21,7 @@ const invoke = (command, args) =>
     args
   })
 
-const realDump = String.raw`C:\Users\hzz\AppData\Local\com.arookieofc.mio.tauri-poc\EBWebView\Crashpad\reports\ebe38ddb-e449-4b0f-b1a4-493e11c982b8.dmp`
+const realDump = String.raw`C:\Users\hzz\AppData\Local\com.stablyai.orca.tauri-poc\EBWebView\Crashpad\reports\ebe38ddb-e449-4b0f-b1a4-493e11c982b8.dmp`
 
 let tmp = null
 let seedId = null

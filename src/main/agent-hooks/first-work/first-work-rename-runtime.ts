@@ -11,7 +11,7 @@ import { moveWorktree } from '../../git/worktrees/movement/worktree-move'
 import { isWslMoveFolderWorkspaceBlocked } from '../../persistence/moving-wsl-projects/orchestration/wsl-move-background-backoff'
 import type { Store } from '../../persistence/loading-store/store'
 import type { RuntimeStore } from '../../runtime/construction/runtime-store-contract'
-import type { MioRuntimeService } from '../../runtime/mio-runtime'
+import type { OrcaRuntimeService } from '../../runtime/orca-runtime'
 import { resolveWorktreeMetaOwner } from '../../persistence/host-qualified-worktree-meta'
 import { hostWorktreeTarget } from '../../../shared/worktree/host-qualified-identity'
 
@@ -32,7 +32,7 @@ export function firstWorkRenameDeps(
       Pick<Store, 'migrateWorktreeIdentity' | 'getWorktreeIdForTab' | 'getWorktreeMetaForHost'>
     >,
   runtime: Pick<
-    MioRuntimeService,
+    OrcaRuntimeService,
     | 'getCommitMessageAgentEnvironmentResolvers'
     | 'notifyFolderWorkspaceChanged'
     | 'notifyBranchRenamed'
@@ -61,8 +61,8 @@ export function firstWorkRenameDeps(
         ? [
             worktreeId,
             meta.createdAt ?? '',
-            meta.mioCreatedAt ?? '',
-            meta.mioCreationSource ?? ''
+            meta.orcaCreatedAt ?? '',
+            meta.orcaCreationSource ?? ''
           ].join('\u0000')
         : null
     },
@@ -94,11 +94,11 @@ export function firstWorkRenameDeps(
             true
         : store.getWorktreeMeta(worktreeId)?.pendingFirstAgentMessageRename === true
     },
-    canRenameMioCreatedBranch: (worktreeId) => {
+    canRenameOrcaCreatedBranch: (worktreeId) => {
       const meta = localMeta(worktreeId)
-      // A creature-like name alone cannot prove Mio owns the branch.
+      // A creature-like name alone cannot prove Orca owns the branch.
       return (
-        !!meta?.mioCreationSource &&
+        !!meta?.orcaCreationSource &&
         meta.preserveBranchOnDelete !== true &&
         meta.branchNameIsUserChosen !== true
       )
@@ -234,7 +234,7 @@ export function firstWorkDismissDeps(
 export function firstWorkRetryDeps(
   store: Parameters<typeof firstWorkRenameDeps>[0],
   runtime: Parameters<typeof firstWorkRenameDeps>[1] &
-    Pick<MioRuntimeService, 'listWorkspaceStructuredSessions' | 'openAgentSessionRecordStore'>
+    Pick<OrcaRuntimeService, 'listWorkspaceStructuredSessions' | 'openAgentSessionRecordStore'>
 ): FirstWorkRetryDeps {
   const localMeta = (worktreeId: string) =>
     store.getWorktreeMetaForHost?.(worktreeId, LOCAL_EXECUTION_HOST_ID) ??
@@ -247,7 +247,7 @@ export function firstWorkRetryDeps(
         return store.getFolderWorkspace!(scope.folderWorkspaceId)?.createdAt
       }
       const meta = localMeta(worktreeId)
-      return meta?.createdAt ?? meta?.mioCreatedAt
+      return meta?.createdAt ?? meta?.orcaCreatedAt
     },
     getBaseRef: (worktreeId) => localMeta(worktreeId)?.baseRef,
     nativeReads: (worktreeId) => ({

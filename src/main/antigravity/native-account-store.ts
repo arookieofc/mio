@@ -10,7 +10,7 @@ import { readPrivateWindowsCredentialFile } from '../../shared/secure-storage/wi
 export type StoredAntigravityAccount = AntigravityAccountSummary & {
   credentials: string
 }
-/** agy's login as Mio last read it, keyed by the fingerprint its keychain item had then, so a
+/** agy's login as Orca last read it, keyed by the fingerprint its keychain item had then, so a
  *  later listing can name it without reading the secret, which may raise a keychain dialog. */
 export type VerifiedAntigravityLogin = {
   fingerprint: string
@@ -22,7 +22,7 @@ export type VerifiedAntigravityLogin = {
 export type AntigravityAccountVault = {
   accounts: StoredAntigravityAccount[]
   selectedAccountId: string | null
-  /** Older builds drop it when they write the vault; Mio then reads the login again on request. */
+  /** Older builds drop it when they write the vault; Orca then reads the login again on request. */
   verifiedLogin?: VerifiedAntigravityLogin
 }
 export type AntigravityAccountStore = {

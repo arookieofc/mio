@@ -61,7 +61,7 @@ export class JournalSqlOwner {
     )
   ) {
     this.worker = spawnWorkerThread(workerPath, {
-      name: 'mio-journal-sql-writer',
+      name: 'orca-journal-sql-writer',
       workerData: { filename, stateDirectory },
       execArgv: []
     })

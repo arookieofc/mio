@@ -1,6 +1,6 @@
-// `send --on <server> --to bot:<name> --item <n> --file`: each file is copied to the paired Mio's
+// `send --on <server> --to bot:<name> --item <n> --file`: each file is copied to the paired Orca's
 // attachment store first, with the upload calls a desktop uses to paste into a server's chat; the mail
-// then names the stored paths, and that Mio admits them into the item's chat.
+// then names the stored paths, and that Orca admits them into the item's chat.
 import { readFile, stat } from 'node:fs/promises'
 import { basename } from 'node:path'
 import { z } from 'zod'
@@ -17,7 +17,7 @@ import { parseBotAddress } from '../../../../../../shared/bot-roster'
 import { uploadPeerMailBuffer } from './peer-mail-attachment-buffer'
 import type { OrchestrationWorkerServer } from '../../../../orchestration/federation/environment-transport'
 import { OrchestrationError } from '../../../../orchestration/orchestration-error'
-import type { MioRuntimeService } from '../../../../mio-runtime'
+import type { OrcaRuntimeService } from '../../../../orca-runtime'
 
 const CALL_TIMEOUT_MS = 30_000
 const MB = 1024 * 1024
@@ -31,9 +31,9 @@ function refused(message: string): OrchestrationError {
   })
 }
 
-/** The paired Mio's store paths for `files`, in order; undefined when there are none. */
+/** The paired Orca's store paths for `files`, in order; undefined when there are none. */
 export async function uploadPeerMailFiles(
-  runtime: Pick<MioRuntimeService, 'callOrchestrationWorkerServer'>,
+  runtime: Pick<OrcaRuntimeService, 'callOrchestrationWorkerServer'>,
   server: OrchestrationWorkerServer,
   params: { to?: string; item?: string; files?: string[] }
 ): Promise<string[] | undefined> {
@@ -45,7 +45,7 @@ export async function uploadPeerMailFiles(
     throw refused("--file goes with --to bot:<name> --item <n>: the files go to that item's chat.")
   }
   // The limits a local `send --item --file` has, checked before anything is uploaded.
-  // The paired Mio classifies by the name it stores, so classify by that name too.
+  // The paired Orca classifies by the name it stores, so classify by that name too.
   const isImage = files.map((path) =>
     isAgentInlineImagePath(sanitizeAgentSessionAttachmentName(basename(path)))
   )

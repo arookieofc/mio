@@ -6,21 +6,21 @@ import { adoptSessionToolCaller } from './session-tool-caller'
 
 // A shared tool process keeps the identity of whichever chat started it.
 const inherited = () => ({
-  MIO_AGENT_SESSION_TOOL_TOKEN: 'token-b',
-  MIO_AGENT_SESSION_ID: 'chat-a',
-  MIO_TERMINAL_HANDLE: 'term_a',
-  MIO_BOT_TOOLS_TOKEN: 'bot-a-secret'
+  ORCA_AGENT_SESSION_TOOL_TOKEN: 'token-b',
+  ORCA_AGENT_SESSION_ID: 'chat-a',
+  ORCA_TERMINAL_HANDLE: 'term_a',
+  ORCA_BOT_TOOLS_TOKEN: 'bot-a-secret'
 })
 
 describe('adoptSessionToolCaller', () => {
   it("takes the host's identity for the token, never the inherited one", async () => {
     const env: NodeJS.ProcessEnv = inherited()
     await adoptSessionToolCaller(env, async (token) =>
-      token === 'token-b' ? { env: { MIO_AGENT_SESSION_ID: 'chat-b' } } : { env: null }
+      token === 'token-b' ? { env: { ORCA_AGENT_SESSION_ID: 'chat-b' } } : { env: null }
     )
     expect(env).toEqual({
-      MIO_AGENT_SESSION_TOOL_TOKEN: 'token-b',
-      MIO_AGENT_SESSION_ID: 'chat-b'
+      ORCA_AGENT_SESSION_TOOL_TOKEN: 'token-b',
+      ORCA_AGENT_SESSION_ID: 'chat-b'
     })
   })
 
@@ -33,16 +33,19 @@ describe('adoptSessionToolCaller', () => {
     ]) {
       const env: NodeJS.ProcessEnv = inherited()
       await expect(adoptSessionToolCaller(env, answer)).rejects.toThrow(/ran nothing/)
-      expect(env).toEqual({ MIO_AGENT_SESSION_TOOL_TOKEN: 'token-b' })
+      expect(env).toEqual({ ORCA_AGENT_SESSION_TOOL_TOKEN: 'token-b' })
     }
   })
 
   it("refuses a bot's tool whose token never arrived, and only a bot's", async () => {
-    const home = await mkdtemp(join(tmpdir(), 'mio-tool-caller-'))
+    const home = await mkdtemp(join(tmpdir(), 'orca-tool-caller-'))
     try {
-      await mkdir(join(home, 'mio-sessions'))
-      await writeFile(join(home, 'mio-sessions', 'local-bot.json'), JSON.stringify({ mioBot: '1' }))
-      await writeFile(join(home, 'mio-sessions', 'local-chat.json'), JSON.stringify({}))
+      await mkdir(join(home, 'orca-sessions'))
+      await writeFile(
+        join(home, 'orca-sessions', 'local-bot.json'),
+        JSON.stringify({ orcaBot: '1' })
+      )
+      await writeFile(join(home, 'orca-sessions', 'local-chat.json'), JSON.stringify({}))
       const noTrade = async () => {
         throw new Error('no token to trade')
       }

@@ -10,7 +10,7 @@ import type {
 } from '../../terminal/diagnostics/terminal-render-desync-evidence'
 import type { MacCapturedDigitRowChord } from '../../keybindings/macos-symbolic-hotkeys'
 import type { MarkdownDocument } from '../../file-listing/file-document'
-import type { PersistedUIState } from '../../mio-profiles/persisted-ui-state-types'
+import type { PersistedUIState } from '../../orca-profiles/persisted-ui-state-types'
 import type { FloatingTerminalCwdRequest } from '../../ui-chrome/ui-chrome-types'
 import type { WorkspaceSessionState } from '../../workspace-session/workspace-session-state-types'
 import type { KeyboardLayoutSnapshot } from '../../keybindings/keyboard-layout-snapshot'
@@ -62,7 +62,7 @@ export type AppApi = {
   recoverLegacyWorkerTerminalsForRendererStartup: (options?: {
     afterReconnect?: boolean
   }) => Promise<void>
-  /** Enabled only by MIO_STARTUP_DIAGNOSTICS. */
+  /** Enabled only by ORCA_STARTUP_DIAGNOSTICS. */
   startupDiagnostic: (event: string, details?: Record<string, unknown>) => Promise<void>
   /** macOS input mode or non-IME layout ID; null off macOS or if the defaults read fails. */
   getKeyboardInputSourceId: () => Promise<string | null>

@@ -18,7 +18,7 @@ import {
 import { cleanupUnusedWorktreePushTargetRemote } from '../../../ipc/worktrees/worktree-remote'
 import {
   assertWorktreeDoesNotContainRegisteredWorktree,
-  canCleanupUnregisteredMioWorktreeDirectory,
+  canCleanupUnregisteredOrcaWorktreeDirectory,
   isDangerousWorktreeRemovalPath,
   ORPHANED_WORKTREE_DIRECTORY_MESSAGE,
   UNREGISTERED_MISSING_WORKTREE_MESSAGE
@@ -49,7 +49,7 @@ export async function removeRuntimeUnregisteredWorktree(args: {
   const { repo, target, registeredWorktrees, removedMeta, route } = args
   const removalHome = resolveWorktreeRemovalHome(route)
   let orphanGuard: ProvenOrphanCheckoutGuard | null = null
-  if (canCleanupUnregisteredMioWorktreeDirectory({ meta: removedMeta })) {
+  if (canCleanupUnregisteredOrcaWorktreeDirectory({ meta: removedMeta })) {
     if (!isDangerousWorktreeRemovalPath(target.path, repo.path, removalHome)) {
       orphanGuard = await proveOrphanedCheckoutGuard(target.path, args.localOptions, () =>
         provesLocalOrphanedWorktree(target.path, repo.path, args.localOptions, removalHome)

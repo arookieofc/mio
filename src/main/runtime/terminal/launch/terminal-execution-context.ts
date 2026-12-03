@@ -1,6 +1,6 @@
-import { MioRuntimeWithRegisterPty } from '../lifecycle/pty-registration'
+import { OrcaRuntimeWithRegisterPty } from '../lifecycle/pty-registration'
 
-export abstract class MioRuntimeWithPreparePtyExecutionContext extends MioRuntimeWithRegisterPty {
+export abstract class OrcaRuntimeWithPreparePtyExecutionContext extends OrcaRuntimeWithRegisterPty {
   protected abstract disposeHeadlessTerminal(ptyId: string): void
 
   protected abstract replaceHeadlessTerminalAfterExecutionContextChange(ptyId: string): void

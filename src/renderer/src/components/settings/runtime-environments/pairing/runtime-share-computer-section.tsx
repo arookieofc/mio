@@ -108,7 +108,7 @@ export function RuntimeShareComputerSection(): React.JSX.Element {
                 (activeLinkCount === 0
                   ? t(
                       'auto.components.settings.serverList.shareRowHint',
-                      'Let another Mio connect here.'
+                      'Let another Orca connect here.'
                     )
                   : null)}
             </div>

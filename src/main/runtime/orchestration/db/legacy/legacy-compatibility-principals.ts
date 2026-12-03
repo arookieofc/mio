@@ -92,7 +92,7 @@ export function commitLegacyCompatibilityPrincipal(
     }
     if (
       params.role === 'coordinator' &&
-      !this.resolveLegacyCoordinatmiondidate({
+      !this.resolveLegacyCoordinatorCandidate({
         runId: params.runId,
         terminalHandle: params.terminalHandle,
         paneKey: params.paneKey

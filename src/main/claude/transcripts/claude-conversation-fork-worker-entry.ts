@@ -16,7 +16,7 @@ import {
 } from './claude-conversation-fork-boundary'
 import { installWorkerSendLedger } from '../../worker-threads/worker-send-ledger'
 
-installWorkerSendLedger('mio-claude-rewind-transcript')
+installWorkerSendLedger('orca-claude-rewind-transcript')
 
 export type ClaudeConversationForkWork = {
   sourcePath: string

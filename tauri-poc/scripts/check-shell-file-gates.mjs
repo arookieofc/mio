@@ -10,10 +10,10 @@ import { assertReadyHidden, connectDevelopmentRenderer } from './hidden-renderer
 // and camelCase wire shapes resolve, and refusal reasons match Electron main.
 // Nothing here opens OS UI: every probe only stats, reads, or validates.
 const root = resolve(fileURLToPath(new URL('../..', import.meta.url)))
-const endpoint = process.env.MIO_TAURI_CDP_ENDPOINT ?? 'http://127.0.0.1:9224'
+const endpoint = process.env.ORCA_TAURI_CDP_ENDPOINT ?? 'http://127.0.0.1:9224'
 const connections = new Set()
 let page
-const scratch = mkdtempSync(join(tmpdir(), 'mio-tauri-file-gates-'))
+const scratch = mkdtempSync(join(tmpdir(), 'orca-tauri-file-gates-'))
 const invoke = (command, args) =>
   page.evaluate(({ command, args }) => window.__TAURI_INTERNALS__.invoke(command, args), {
     command,

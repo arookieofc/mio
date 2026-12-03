@@ -281,7 +281,7 @@ it('keeps the agent when the journal moves under its work read, without holding 
     if (request.operation.kind === 'child-work' && moving > 0) {
       moving -= 1
       await journal.appendItem(
-        { provider: 'mio', clientMessageId: `streamed-${moving}` },
+        { provider: 'orca', clientMessageId: `streamed-${moving}` },
         {
           kind: 'status',
           ...agentSessionFailureWords(agentSessionFailureFact('providerRetrying'), {

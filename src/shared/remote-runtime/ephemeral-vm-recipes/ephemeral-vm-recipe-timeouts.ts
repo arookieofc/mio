@@ -1,10 +1,10 @@
 import type {
-  MioVmRecipe,
-  MioVmRecipeLifecycleMode,
-  MioVmRecipeTimeoutSeconds
-} from '../../workspace-setup/mio-yaml-hook-types'
+  OrcaVmRecipe,
+  OrcaVmRecipeLifecycleMode,
+  OrcaVmRecipeTimeoutSeconds
+} from '../../workspace-setup/orca-yaml-hook-types'
 
-const LIFECYCLE_MODES: readonly MioVmRecipeLifecycleMode[] = [
+const LIFECYCLE_MODES: readonly OrcaVmRecipeLifecycleMode[] = [
   'create',
   'suspend',
   'resume',
@@ -18,18 +18,18 @@ const LIFECYCLE_MODES: readonly MioVmRecipeLifecycleMode[] = [
 export const MAX_EPHEMERAL_VM_RECIPE_TIMEOUT_SECONDS = 24 * 60 * 60
 
 export function getEphemeralVmRecipeTimeoutSeconds(
-  recipe: Pick<MioVmRecipe, 'timeoutSeconds'>,
-  mode: MioVmRecipeLifecycleMode
+  recipe: Pick<OrcaVmRecipe, 'timeoutSeconds'>,
+  mode: OrcaVmRecipeLifecycleMode
 ): number | undefined {
   return recipe.timeoutSeconds?.[mode]
 }
 
 /** Runtime records keep a recipe snapshot under a strict schema that current and older builds
  * share, so the snapshot never carries timeoutSeconds or passEnv; lifecycle calls re-read them
- * from the repo's mio.yaml instead (see getRuntimeRecipeContext). */
+ * from the repo's orca.yaml instead (see getRuntimeRecipeContext). */
 export function toEphemeralVmRuntimeRecipeSnapshot(
-  recipe: MioVmRecipe
-): Omit<MioVmRecipe, 'timeoutSeconds' | 'passEnv'> {
+  recipe: OrcaVmRecipe
+): Omit<OrcaVmRecipe, 'timeoutSeconds' | 'passEnv'> {
   const { timeoutSeconds: _timeoutSeconds, passEnv: _passEnv, ...snapshot } = recipe
   return snapshot
 }
@@ -48,7 +48,7 @@ export function formatEphemeralVmRecipeTimeout(seconds: number): string {
 }
 
 export type EphemeralVmRecipeTimeoutParse =
-  | { ok: true; timeoutSeconds?: MioVmRecipeTimeoutSeconds }
+  | { ok: true; timeoutSeconds?: OrcaVmRecipeTimeoutSeconds }
   | { ok: false; message: string }
 
 /** Accepts one number for every mode, or a map keyed by create/suspend/resume/destroy. */
@@ -73,7 +73,7 @@ export function parseEphemeralVmRecipeTimeoutSeconds(
       message: 'timeoutSeconds must be a number or a map of create/suspend/resume/destroy.'
     }
   }
-  const timeoutSeconds: MioVmRecipeTimeoutSeconds = {}
+  const timeoutSeconds: OrcaVmRecipeTimeoutSeconds = {}
   for (const [key, seconds] of Object.entries(value)) {
     if (!isLifecycleMode(key)) {
       return {
@@ -89,7 +89,7 @@ export function parseEphemeralVmRecipeTimeoutSeconds(
   return Object.keys(timeoutSeconds).length > 0 ? { ok: true, timeoutSeconds } : { ok: true }
 }
 
-function isLifecycleMode(value: string): value is MioVmRecipeLifecycleMode {
+function isLifecycleMode(value: string): value is OrcaVmRecipeLifecycleMode {
   return LIFECYCLE_MODES.some((mode) => mode === value)
 }
 

@@ -16,7 +16,7 @@ import {
   createElectronHomeIsolation,
   assertElectronResolvedIsolatedHome
 } from '../../../../tests/e2e/desktop/electron-fixtures/electron-home-isolation'
-import { getMioElectronLaunchArgs } from '../../../../tests/e2e/desktop/electron-fixtures/electron-launch-args'
+import { getOrcaElectronLaunchArgs } from '../../../../tests/e2e/desktop/electron-fixtures/electron-launch-args'
 import { retryTransientMainEvaluate } from '../../../../tests/e2e/desktop/electron-fixtures/electron-main-evaluate-retry'
 import { closeElectronAppForE2E } from '../../../../tests/e2e/desktop/electron-fixtures/electron-process-shutdown'
 import { getE2ECompletedOnboardingProfile } from '../../../../tests/e2e/desktop/electron-fixtures/e2e-completed-onboarding-profile'
@@ -154,7 +154,7 @@ export async function launchArm(
   stubCommand: string
 ): Promise<Launch> {
   mkdirSync(userDataDir, { recursive: true })
-  const profile = path.join(userDataDir, 'mio-data.json')
+  const profile = path.join(userDataDir, 'orca-data.json')
   if (!existsSync(profile)) {
     writeFileSync(profile, `${JSON.stringify(getE2ECompletedOnboardingProfile(), null, 2)}\n`)
   }
@@ -169,13 +169,13 @@ export async function launchArm(
   const launchedAtEpochMs = Date.now()
   const app = await electron.launch({
     executablePath: arm.electronPath,
-    args: getMioElectronLaunchArgs(path.join(arm.root, 'out', 'main', 'index.js'), false),
+    args: getOrcaElectronLaunchArgs(path.join(arm.root, 'out', 'main', 'index.js'), false),
     env: {
       ...isolation.env,
       NODE_ENV: 'development',
-      MIO_E2E_HEADLESS: '1',
-      MIO_BACKGROUND_LAUNCH: '1',
-      MIO_EVENT_LOOP_DELAY_PROBE: '1'
+      ORCA_E2E_HEADLESS: '1',
+      ORCA_BACKGROUND_LAUNCH: '1',
+      ORCA_EVENT_LOOP_DELAY_PROBE: '1'
     }
   })
   const pid = app.process().pid

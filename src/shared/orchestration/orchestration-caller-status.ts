@@ -1,7 +1,7 @@
-/** Host-resolved Mio session identity comes from the injected environment, never flags. Terminal agents lack it;
- * mio status --json publishes it as caller. */
+/** Host-resolved Orca session identity comes from the injected environment, never flags. Terminal agents lack it;
+ * orca status --json publishes it as caller. */
 export type OrchestrationCallerSession = {
-  mioSessionId: string
+  orcaSessionId: string
   live: boolean
 }
 
@@ -14,15 +14,15 @@ export type OrchestrationCallerRefusal = {
 /** Absent for non-session callers, unreachable runtimes or hosts predating orchestration.callerShow. */
 export type CliStatusCaller = OrchestrationCallerSession | OrchestrationCallerRefusal
 
-/** `null`: the caller is not an Mio session. */
+/** `null`: the caller is not an Orca session. */
 export type OrchestrationCallerShowResult = {
   caller: OrchestrationCallerSession | null
-  /** True when this Mio verified the calling terminal agent's launch. Absent from older Mios. */
+  /** True when this Orca verified the calling terminal agent's launch. Absent from older Orcas. */
   terminal?: boolean
 }
 
-/** `orchestration.sessionAddress`: a session's Mio session ID, its `/clear` root's. */
-export type OrchestrationSessionAddressResult = { mioSessionId: string }
+/** `orchestration.sessionAddress`: a session's Orca session ID, its `/clear` root's. */
+export type OrchestrationSessionAddressResult = { orcaSessionId: string }
 
 /** Where a party is now: a chat at its `/clear` lineage's live session, or a terminal. */
 export type OrchestrationPartyLocation =

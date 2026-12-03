@@ -7,7 +7,7 @@ import type {
 } from '../terminal-authority/release/worker-terminal-ownership'
 import {
   captureWorkerOutputReference,
-  releaseCommitFieldsFmiopturedArchive,
+  releaseCommitFieldsForCapturedArchive,
   releaseCommitFieldsForStoredArchive,
   summarizeWorkerOutputArchive
 } from '../workers/archives/worker-output-archive'
@@ -160,7 +160,7 @@ async function completeRemoteAttachmentRelease(
   try {
     const archive = storedArchive
       ? releaseCommitFieldsForStoredArchive(storedArchive)
-      : releaseCommitFieldsFmiopturedArchive(
+      : releaseCommitFieldsForCapturedArchive(
           captureWorkerOutputReference({
             runtime,
             terminalHandle: observation.terminal.handle,

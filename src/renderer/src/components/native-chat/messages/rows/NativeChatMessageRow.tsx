@@ -9,7 +9,7 @@ import type {
   NativeChatMessage,
   NativeChatToolCallBlock
 } from '../../../../../../shared/native-chat/native-chat-types'
-import { isNativeChatMioCard } from '../../../../../../shared/native-chat/native-chat-mio-card'
+import { isNativeChatOrcaCard } from '../../../../../../shared/native-chat/native-chat-orca-card'
 import { nativeChatBotMessageCardOf } from '../../../../../../shared/native-chat/bot-cards/native-chat-bot-card-kind'
 import { nativeChatMessageBotCard } from '../../native-chat-bot-cards'
 import { deriveNativeChatRowContent } from '../../../../../../shared/native-chat/transcript/row-content/native-chat-row-content'
@@ -152,7 +152,7 @@ function MessageRowContent(props: MessageRowProps): React.JSX.Element | null {
   const { scrollToTop, returnToView } = useNativeChatRowNavigation(rowRef, onScrollMessageToTop)
 
   // Return after all hooks to preserve hook order when content disappears.
-  if (run === undefined && !rowHasContent(content) && !isNativeChatMioCard(message)) {
+  if (run === undefined && !rowHasContent(content) && !isNativeChatOrcaCard(message)) {
     return null
   }
 
@@ -252,11 +252,11 @@ function MessageRowContent(props: MessageRowProps): React.JSX.Element | null {
   }
 
   // The card the person answered shows the receipt; the turn that tells the bot draws nothing.
-  if (message.mioNotice === 'card-answer') {
+  if (message.orcaNotice === 'card-answer') {
     return <div ref={rowRef} data-native-chat-message-id={message.id} />
   }
 
-  if (message.mioNotice === 'bot-created') {
+  if (message.orcaNotice === 'bot-created') {
     return (
       <div ref={rowRef} data-native-chat-message-id={message.id}>
         <NativeChatBotCreatedRow messageId={message.id} timestamp={message.timestamp} />
@@ -264,7 +264,7 @@ function MessageRowContent(props: MessageRowProps): React.JSX.Element | null {
     )
   }
 
-  if (message.mioNotice === 'took-over') {
+  if (message.orcaNotice === 'took-over') {
     const goal = message.tookOver?.goal
     const divider = (
       <NativeChatTookOverRow tookOver={message.tookOver} timestamp={message.timestamp} />

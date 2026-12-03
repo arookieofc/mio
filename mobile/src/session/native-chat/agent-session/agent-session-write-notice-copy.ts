@@ -33,17 +33,17 @@ function writeNoticeSentences(t: Translate): Record<AgentSessionWriteNoticeSente
     capacity: () =>
       t(
         'session.writeNotice.capacity',
-        'Mio on the computer running this chat has hit a request limit. Update Mio there, then try again.'
+        'Orca on the computer running this chat has hit a request limit. Update Orca there, then try again.'
       ),
     outcomeUnknown: () =>
       t(
         'session.writeNotice.outcomeUnknown',
-        "Mio couldn't confirm what happened. Check the chat."
+        "Orca couldn't confirm what happened. Check the chat."
       ),
     sendOutcomeLost: () =>
       t(
         'session.writeNotice.sendOutcomeLost',
-        "Mio couldn't confirm your message reached the agent. Check the chat, then send it again if needed."
+        "Orca couldn't confirm your message reached the agent. Check the chat, then send it again if needed."
       ),
     continuationSuperseded: () =>
       t(
@@ -58,12 +58,12 @@ function writeNoticeSentences(t: Translate): Record<AgentSessionWriteNoticeSente
     cancelNotSaved: () =>
       t('session.writeNotice.cancelNotSaved', "Couldn't cancel this question or approval."),
     historyUnreadable: () =>
-      t('session.writeNotice.historyUnreadable', "Mio couldn't read this chat's saved history."),
+      t('session.writeNotice.historyUnreadable', "Orca couldn't read this chat's saved history."),
     historyUnusable: () => t('session.writeNotice.historyUnusable', 'Unable to load this chat.'),
     historyUnavailable: () =>
       t(
         'session.writeNotice.historyUnavailable',
-        "Mio couldn't open this chat's history right now."
+        "Orca couldn't open this chat's history right now."
       ),
     diskFull: () =>
       t('session.writeNotice.diskFull', 'The disk on the computer running this chat is full.'),
@@ -71,25 +71,25 @@ function writeNoticeSentences(t: Translate): Record<AgentSessionWriteNoticeSente
       t('session.writeNotice.freeDiskSpace', 'Free up space on that disk, then try again.'),
     savedInOtherFolder: () =>
       t('session.writeNotice.savedInOtherFolder', 'This conversation was saved in another folder.'),
-    savedByNewerMio: () =>
-      t('session.writeNotice.savedByNewerMio', 'Chats were saved by a newer Mio.'),
-    updateMioToKeepUsing: () =>
-      t('session.writeNotice.updateMioToKeepUsing', 'Update Mio to keep using them.'),
-    chatSavedByNewerMio: () =>
-      t('session.writeNotice.chatSavedByNewerMio', 'This chat was saved by a newer Mio.'),
-    updateMioToOpenChat: () =>
-      t('session.writeNotice.updateMioToOpenChat', 'Update Mio to open it.'),
+    savedByNewerOrca: () =>
+      t('session.writeNotice.savedByNewerOrca', 'Chats were saved by a newer Orca.'),
+    updateOrcaToKeepUsing: () =>
+      t('session.writeNotice.updateOrcaToKeepUsing', 'Update Orca to keep using them.'),
+    chatSavedByNewerOrca: () =>
+      t('session.writeNotice.chatSavedByNewerOrca', 'This chat was saved by a newer Orca.'),
+    updateOrcaToOpenChat: () =>
+      t('session.writeNotice.updateOrcaToOpenChat', 'Update Orca to open it.'),
     unsupported: () =>
       t(
         'session.writeNotice.unsupported',
-        'This needs a newer Mio on the computer running this chat. Update Mio there, then try again.'
+        'This needs a newer Orca on the computer running this chat. Update Orca there, then try again.'
       ),
     notAvailable: () => t('session.writeNotice.notAvailable', "This isn't available in this chat."),
     cannotRunHere: () =>
-      t('session.writeNotice.cannotRunHere', "Mio can't run this agent in a chat here."),
-    unreachable: () => t('session.writeNotice.unreachable', "Mio couldn't reach the agent."),
+      t('session.writeNotice.cannotRunHere', "Orca can't run this agent in a chat here."),
+    unreachable: () => t('session.writeNotice.unreachable', "Orca couldn't reach the agent."),
     recordFailed: () =>
-      t('session.writeNotice.recordFailed', "Mio couldn't save this to the chat's history."),
+      t('session.writeNotice.recordFailed', "Orca couldn't save this to the chat's history."),
     attachmentExpired: () => t('session.writeNotice.attachmentExpired', 'This attachment expired.'),
     reattachFile: () => t('session.writeNotice.reattachFile', 'Remove it and attach it again.'),
     reattachFiles: () =>
@@ -197,17 +197,17 @@ function writeNoticeSentences(t: Translate): Record<AgentSessionWriteNoticeSente
     hostReconciling: () =>
       t(
         'session.writeNotice.hostReconciling',
-        'Mio is still checking on this chat after restarting.'
+        'Orca is still checking on this chat after restarting.'
       ),
     waitMoment: () => t('session.writeNotice.waitMoment', 'Wait a moment.'),
     recordUnreadable: () =>
-      t('session.writeNotice.recordUnreadable', "Mio couldn't read this chat's saved state."),
+      t('session.writeNotice.recordUnreadable', "Orca couldn't read this chat's saved state."),
     mailOwnerUnconfirmed: () =>
       t(
         'session.writeNotice.mailOwnerUnconfirmed',
-        "Mio couldn't confirm this message is still meant for this chat."
+        "Orca couldn't confirm this message is still meant for this chat."
       ),
-    chatNotFound: () => t('session.writeNotice.chatNotFound', "Mio can't find this chat."),
+    chatNotFound: () => t('session.writeNotice.chatNotFound', "Orca can't find this chat."),
     startNewChat: () => t('session.writeNotice.startNewChat', 'Start a new chat to continue.'),
     tryAgain: () => t('session.writeNotice.tryAgain', 'Try again.')
   }

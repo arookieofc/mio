@@ -2,7 +2,7 @@ import { afterEach, expect, it, vi } from 'vitest'
 import { activeProviderContext } from '../../../../../shared/agent-session/conversation-context/agent-session-provider-context'
 import { agentSessionFailureFact } from '../../../../../shared/agent-session/failures/agent-session-failure'
 import { agentSessionFailureWords } from '../../../../../shared/agent-session/failures/agent-session-failure-words'
-import { testMioSessionId } from '../../../../../shared/agent-session/identity/mio-session-address-test-fixture'
+import { testOrcaSessionId } from '../../../../../shared/agent-session/identity/orca-session-address-test-fixture'
 import { OPENCODE_ACP_DIALECT } from '../../../../acp/acp-dialects/opencode-dialect'
 import { AcpStructuredLane } from '../../../../acp/journal/acp-structured-lane'
 import { deferred } from '../../../../acp/process/testing/acp-scripted-agent.test-support'
@@ -34,7 +34,7 @@ import {
 } from './chat-worker-provider-death'
 import { observeChatWorkerWorking } from './chat-worker-turn-stops'
 
-const SESSION = testMioSessionId('7e3b9d15-2c4a-4f86-a0b1-5c9e2d7f3b64')
+const SESSION = testOrcaSessionId('7e3b9d15-2c4a-4f86-a0b1-5c9e2d7f3b64')
 const HANDLE = mintStructuredWorkerHandle()
 const RUNTIME = 'runtime-under-test'
 let db: OrchestrationDb | undefined
@@ -327,28 +327,28 @@ it('wakes on a proven exit when the journal detail read fails and leaves an expl
   expect(await worker.readReports()).toHaveLength(1)
 })
 
-it('escalates a usage limit once while Mio keeps continuing the worker, and again once it stops', async () => {
+it('escalates a usage limit once while Orca keeps continuing the worker, and again once it stops', async () => {
   const autoContinue = { enabled: true }
   const worker = await startWorker({ autoContinue })
   const resetsAt = new Date(NOW + 60_000).toISOString()
   await worker.finishAtUsageLimit()
   expect(await worker.readReports()).toMatchObject([
-    { failureKind: 'usageLimitReached', resetsAt, continuesAt: resetsAt, mioContinues: true }
+    { failureKind: 'usageLimitReached', resetsAt, continuesAt: resetsAt, orcaContinues: true }
   ])
 
-  // The continued turn meets the same limit while Mio still continues it: no second escalation.
+  // The continued turn meets the same limit while Orca still continues it: no second escalation.
   observeChatWorkerWorking(SESSION, worker.deps)
   await worker.finishAtUsageLimit('continued')
   expect(await worker.readReports()).toHaveLength(1)
 
-  // Mio no longer continues it: the next limit escalates once more, with the reset.
+  // Orca no longer continues it: the next limit escalates once more, with the reset.
   autoContinue.enabled = false
   observeChatWorkerWorking(SESSION, worker.deps)
   await worker.finishAtUsageLimit('stopped')
   const reports = await worker.readReports()
   expect(reports).toHaveLength(2)
   expect(reports[1]).toMatchObject({ failureKind: 'usageLimitReached', resetsAt })
-  expect(reports[1]).not.toHaveProperty('mioContinues')
+  expect(reports[1]).not.toHaveProperty('orcaContinues')
 })
 
 it('fails the Dispatch and tells the coordinator once when a person closes a running chat worker', async () => {
@@ -375,11 +375,11 @@ async function leaveStopUnproven(
 
 it.each([
   [
-    'an Mio eviction',
+    'an Orca eviction',
     (worker: Awaited<ReturnType<typeof startWorker>>) => worker.current.host.close(SESSION, 'evict')
   ],
   [
-    'an Mio eviction that joins a workspace sleep stop',
+    'an Orca eviction that joins a workspace sleep stop',
     async (worker: Awaited<ReturnType<typeof startWorker>>) => {
       // Sleep's stop is left unproven, so the eviction joins its 'user-close' on the live provider.
       await leaveStopUnproven(worker, () =>
@@ -405,7 +405,7 @@ it.each([
     }
   ],
   [
-    'quitting Mio',
+    'quitting Orca',
     (worker: Awaited<ReturnType<typeof startWorker>>) =>
       worker.current.host.flushAllStreamedEvents({ trigger: 'quit' })
   ]

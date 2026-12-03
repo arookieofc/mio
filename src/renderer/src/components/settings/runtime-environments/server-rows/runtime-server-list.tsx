@@ -1,10 +1,10 @@
 import { Link2, Server } from 'lucide-react'
 import type { ComponentProps } from 'react'
 import {
-  getMiodSshDeployment,
+  getOrcadSshDeployment,
   type PublicKnownRuntimeEnvironment
 } from '../../../../../../shared/remote-runtime/host-catalog/runtime-environments'
-import type { ManagedMiodPreloadApi } from '../../../../../../shared/desktop-api/api/runtime/managed-miod-api'
+import type { ManagedOrcadPreloadApi } from '../../../../../../shared/desktop-api/api/runtime/managed-orcad-api'
 import type { RemoteServerUpdateEntry } from '../../../../../../shared/remote-runtime/host-updates/remote-server-update-coordinator'
 import type { UpdateCheckOptions } from '../../../../../../shared/updater/update-status-types'
 import { useTranslate } from '@/i18n/use-translate'
@@ -25,7 +25,7 @@ function ManagedRuntimeServerRow({
   onChanged,
   ...props
 }: Omit<RowProps, 'managed'> & {
-  api: ManagedMiodPreloadApi
+  api: ManagedOrcadPreloadApi
   onChanged: () => void
 }): React.JSX.Element {
   const lifecycle = useManagedServerLifecycle({ api, environment: props.environment, onChanged })
@@ -104,7 +104,7 @@ export function RuntimeServerList({
     )
   }
 
-  const firstManagedId = environments.find((environment) => getMiodSshDeployment(environment))?.id
+  const firstManagedId = environments.find((environment) => getOrcadSshDeployment(environment))?.id
   return (
     <div
       data-settings-section={firstManagedId ? undefined : 'managed-servers'}
@@ -136,7 +136,7 @@ export function RuntimeServerList({
           rechecking
         }
         const row =
-          api && getMiodSshDeployment(environment) ? (
+          api && getOrcadSshDeployment(environment) ? (
             <ManagedRuntimeServerRow {...rowProps} api={api} onChanged={onChanged} />
           ) : (
             <RuntimeServerRow {...rowProps} onChanged={onChanged} />

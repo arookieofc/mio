@@ -24,7 +24,7 @@ import type {
   SshConnectionStatus
 } from '../../../shared/remote-runtime/ssh/ssh-types'
 import {
-  getMioControlSocketPath,
+  getOrcaControlSocketPath,
   isOpenSshConfigBackedTarget,
   type SystemSshBuildArgsOptions
 } from '../system-transport/system-ssh-args'
@@ -103,8 +103,8 @@ export class SshConnection {
     generation: number
     sources: Promise<HostKeyTrustSources>
   } | null = null
-  /** Generation whose ssh2 attempt found an Mio-stored key for this endpoint. */
-  private mioStorePinnedGeneration: number | null = null
+  /** Generation whose ssh2 attempt found an Orca-stored key for this endpoint. */
+  private orcaStorePinnedGeneration: number | null = null
   private systemSshControlMasterDisabledForSession = false
   private systemSshGssapiOnlyForSession = false
   private systemSshLoopbackRoute: SystemSshLoopbackRoute | null = null
@@ -180,7 +180,7 @@ export class SshConnection {
       return true
     }
     return (
-      getMioControlSocketPath(this.target, {
+      getOrcaControlSocketPath(this.target, {
         ...this.getSystemSshBuildArgsOptions()
       }) !== null
     )
@@ -524,7 +524,7 @@ export class SshConnection {
       connect: (config) => this.doSsh2Connect(config, connectGeneration),
       respawnProxy: (config, proxy) => this.respawnProxy(config, proxy, connectGeneration),
       killProxyIfCurrent: () => this.killProxyIfCurrent(connectGeneration),
-      isPinnedByMioHostKeyStore: () => this.mioStorePinnedGeneration === connectGeneration,
+      isPinnedByOrcaHostKeyStore: () => this.orcaStorePinnedGeneration === connectGeneration,
       probeSystemSsh: (resolved, gssapiOnly) =>
         this.doSystemSshProbeWithControlMasterRetry(connectGeneration, resolved, gssapiOnly),
       resetSystemTransportIfCurrent: () => this.resetSystemTransportIfCurrent(connectGeneration),
@@ -571,7 +571,7 @@ export class SshConnection {
     // Probe before platform detection: raw echo works in POSIX, cmd and PowerShell; /bin/sh wrapping does not.
     const channel = spawnTrackedSystemSshChannel(
       this.sessionChannelHost(),
-      'echo MIO-SYSTEM-SSH-OK',
+      'echo ORCA-SYSTEM-SSH-OK',
       {
         wrapCommand: false,
         closeStdin: true
@@ -609,7 +609,7 @@ export class SshConnection {
     this.systemSshResolvedConfig = cloneResolvedConfig(resolved)
     this.systemSshControlMasterDisabledForSession = false
     this.systemSshGssapiOnlyForSession = gssapiOnly
-    const controlPath = getMioControlSocketPath(this.target, {
+    const controlPath = getOrcaControlSocketPath(this.target, {
       resolvedConfig: this.systemSshResolvedConfig,
       gssapiOnly: this.systemSshGssapiOnlyForSession
     })
@@ -758,8 +758,8 @@ export class SshConnection {
         this.hostKeyFingerprint = fingerprint
       }
     })
-    if (verdict.pinnedByMioStore && isCurrentAttempt()) {
-      this.mioStorePinnedGeneration = connectGeneration
+    if (verdict.pinnedByOrcaStore && isCurrentAttempt()) {
+      this.orcaStorePinnedGeneration = connectGeneration
     }
     return runSsh2Handshake(config, {
       label: this.target.label,

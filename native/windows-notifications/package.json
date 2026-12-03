@@ -1,8 +1,8 @@
 {
-  "name": "@mio/windows-notifications",
+  "name": "@orca/windows-notifications",
   "version": "1.0.0",
   "private": true,
-  "description": "Read-only Windows notification suppression state for Mio",
+  "description": "Read-only Windows notification suppression state for Orca",
   "license": "MIT",
   "files": [
     "index.js",

@@ -15,7 +15,7 @@ import {
   PluginShotReplayParams
 } from '../../../../../shared/rpc-contract/plugins/plugins-params'
 
-// Desktop only: a headless `mio serve` has no window to show or capture a plugin in.
+// Desktop only: a headless `orca serve` has no window to show or capture a plugin in.
 let pluginViewForRpc: PluginViewDesktopSurface | null = null
 
 export function setPluginViewForRpc(view: PluginViewDesktopSurface | null): void {
@@ -25,7 +25,7 @@ export function setPluginViewForRpc(view: PluginViewDesktopSurface | null): void
 // Async so a host that finds its view late can still answer these calls.
 async function requirePluginView(): Promise<PluginViewDesktopSurface> {
   if (!pluginViewForRpc) {
-    throw new Error('Showing plugin panels is only available in the Mio desktop app')
+    throw new Error('Showing plugin panels is only available in the Orca desktop app')
   }
   return pluginViewForRpc
 }

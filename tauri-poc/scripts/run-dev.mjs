@@ -1,11 +1,11 @@
-import { spawnProcess } from '@mio/process-host'
+import { spawnProcess } from '@orca/process-host'
 import { existsSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { setTimeout as delay } from 'node:timers/promises'
 import { superviseDevelopmentApp } from './dev-app-supervisor.mjs'
 
 const root = resolve(import.meta.dirname, '../..')
-const runtimeEntry = resolve(root, '.cache/miod-dev/miod-server.js')
+const runtimeEntry = resolve(root, '.cache/orcad-dev/orcad-server.js')
 if (!existsSync(runtimeEntry)) {
   console.error('Tauri development runtime is not built.')
   console.error('Run: node tauri-poc/scripts/build-runtime.mjs')
@@ -17,18 +17,18 @@ const manifest = resolve(root, 'tauri-poc/src-tauri/Cargo.toml')
 const viteEntry = resolve(root, 'node_modules/vite/bin/vite.js')
 const cargo = process.env.CARGO ?? 'cargo'
 const inheritedEnv = { ...process.env }
-if (!inheritedEnv.MIO_TAURI_RUNTIME_PROFILE) {
-  delete inheritedEnv.MIO_USER_DATA_PATH
-  delete inheritedEnv.MIO_USER_DATA
+if (!inheritedEnv.ORCA_TAURI_RUNTIME_PROFILE) {
+  delete inheritedEnv.ORCA_USER_DATA_PATH
+  delete inheritedEnv.ORCA_USER_DATA
 }
 const environment = {
   ...inheritedEnv,
-  MIO_BACKGROUND_LAUNCH: inheritedEnv.MIO_BACKGROUND_LAUNCH ?? '0',
-  MIO_DEV_REPO_ROOT: root,
-  MIO_TAURI_DEV_SUPERVISED: '1',
-  MIO_TAURI_NODE: process.execPath,
-  MIO_TAURI_RUNTIME_PROFILE:
-    inheritedEnv.MIO_TAURI_RUNTIME_PROFILE ?? resolve(root, '.cache/tauri-miod-profile')
+  ORCA_BACKGROUND_LAUNCH: inheritedEnv.ORCA_BACKGROUND_LAUNCH ?? '0',
+  ORCA_DEV_REPO_ROOT: root,
+  ORCA_TAURI_DEV_SUPERVISED: '1',
+  ORCA_TAURI_NODE: process.execPath,
+  ORCA_TAURI_RUNTIME_PROFILE:
+    inheritedEnv.ORCA_TAURI_RUNTIME_PROFILE ?? resolve(root, '.cache/tauri-orcad-profile')
 }
 
 const vite = spawnProcess({

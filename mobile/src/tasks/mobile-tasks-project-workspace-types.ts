@@ -1,4 +1,4 @@
-import type { MioHookTrustPrompt } from '../components/hook-trust/MioHookTrustDrawer'
+import type { OrcaHookTrustPrompt } from '../components/hook-trust/OrcaHookTrustDrawer'
 import type {
   GitHubWorkItem,
   GitLabWorkItem,
@@ -119,8 +119,8 @@ export type WorkspaceCreateArgs = {
 
 export type HostedStartPoint = { baseBranch: string; pushTarget?: GitPushTarget }
 
-export type MioYamlTrustPrompt = WorkspaceCreateArgs &
-  MioHookTrustPrompt & {
+export type OrcaYamlTrustPrompt = WorkspaceCreateArgs &
+  OrcaHookTrustPrompt & {
     /** The workspace exists; only its skipped setup is under review. Opening it ends the review. */
     created?: { worktreeId: string; open: (notice?: string) => void }
     /** An approval is saving or running; the drawer stays busy and ignores other choices. */
@@ -147,7 +147,7 @@ export function workspaceAgentIconId(agent: WorkspaceAgentChoice): string {
   return agent === 'blank' ? '__blank__' : agent
 }
 
-export type ProjectRepoNotInMioPrompt = {
+export type ProjectRepoNotInOrcaPrompt = {
   owner: string
   repo: string
   url: string | null

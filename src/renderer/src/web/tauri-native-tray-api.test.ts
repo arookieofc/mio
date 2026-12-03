@@ -36,6 +36,25 @@ describe('tauri native tray api', () => {
     resetTauriTrayAttentionForTest()
   })
 
+  it('creates the tray with translated labels and dev identity on Windows', async () => {
+    stubPlatform('Windows NT 10.0; Win64; x64')
+    stubWindowApi()
+    const { ensureTauriSystemTray } = await import('./tauri-native-tray-api')
+    await expect(ensureTauriSystemTray()).resolves.toBe(true)
+    expect(native.invoke).toHaveBeenCalledWith('poc_tray_ensure', {
+      args: {
+        isDev: true,
+        devLabel: 'main',
+        openLabel: 'Open Orca',
+        settingsLabel: null,
+        checkUpdatesLabel: null,
+        quitLabel: 'Quit',
+        activityWaiting: 'Orca - activity waiting',
+        activityWaitingSuffix: 'activity waiting'
+      }
+    })
+  })
+
   it('carries the app-menu entries on macOS', async () => {
     stubPlatform('Macintosh; Intel Mac OS X 10_15_7')
     stubWindowApi()
@@ -75,6 +94,10 @@ describe('tauri native tray api', () => {
     stubWindowApi()
     const { rebuildTauriSystemTray, setTauriTrayVisible } = await import('./tauri-native-tray-api')
     await rebuildTauriSystemTray()
+    expect(native.invoke).toHaveBeenCalledWith(
+      'poc_tray_rebuild',
+      expect.objectContaining({ args: expect.objectContaining({ openLabel: 'Open Orca' }) })
+    )
     native.invoke.mockClear()
     await setTauriTrayVisible(false)
     expect(native.invoke).toHaveBeenCalledWith('poc_tray_set_visible', {

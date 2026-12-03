@@ -1,4 +1,4 @@
-// What `mio mcp connect` bridges an agent to, decided on the host for the session that started it.
+// What `orca mcp connect` bridges an agent to, decided on the host for the session that started it.
 // Only this host's own agents ask (the bridge always runs beside them), and never a Look around or a
 // bot that hasn't opted in to the host list: those sessions get no host servers at launch either.
 import type { McpServerConnection } from '../../shared/mcp-servers/mcp-servers'
@@ -38,7 +38,7 @@ type CallerRuntime = {
   lookAround: Pick<BotLookAroundStore, 'botOfLook' | 'botOfTidyUp'>
 }
 
-const notFmioller = (message: string): McpServersError =>
+const notForCaller = (message: string): McpServersError =>
   new McpServersError('mcp_server_not_for_caller', message)
 
 /** Where the caller's session may take servers from: one workspace, or any (a bot that opted in). */
@@ -47,7 +47,7 @@ function callerWorkspace(
   caller: McpConnectCaller
 ): { key: string | null } | 'any' {
   if (caller.pairedDeviceId !== undefined) {
-    throw notFmioller('Only agents on this host connect to its MCP servers.')
+    throw notForCaller('Only agents on this host connect to its MCP servers.')
   }
   const session = caller.callerSessionId
   if (
@@ -55,11 +55,11 @@ function callerWorkspace(
     (runtime.lookAround.botOfLook(session) !== null ||
       runtime.lookAround.botOfTidyUp(session) !== null)
   ) {
-    throw notFmioller('A read-only session gets no MCP servers.')
+    throw notForCaller('A read-only session gets no MCP servers.')
   }
   const byToken = botOfToken(runtime, caller.botToken, undefined)
   if (byToken.kind === 'ended') {
-    throw notFmioller('This bot run’s Mio token has ended.')
+    throw notForCaller('This bot run’s Orca token has ended.')
   }
   // An agent that starts its MCP servers with a bare environment drops the token and session id;
   // its working folder still names the bot's home.
@@ -72,7 +72,7 @@ function callerWorkspace(
           : null))
   if (bot) {
     if (!bot.hostMcpServers) {
-      throw notFmioller(`${bot.name} doesn’t use this host’s MCP servers.`)
+      throw notForCaller(`${bot.name} doesn’t use this host’s MCP servers.`)
     }
     // A bot's home isn't one of the user's workspaces: it takes every server on for its agent.
     return 'any'
@@ -115,7 +115,7 @@ export async function mcpServerConnection(
     }
   }
   if (!('url' in server)) {
-    // A command Mio runs once for every agent is reached through the relay, as chats reach it.
+    // A command Orca runs once for every agent is reached through the relay, as chats reach it.
     return (await sharedMcpProcessServer(caller.id, folder))?.name === server.name
       ? viaRelay((origin) => relayProcessUrl(origin, caller.id))
       : { on: true, command: server.command, args: server.args, env: server.env ?? {} }

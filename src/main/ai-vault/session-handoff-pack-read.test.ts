@@ -13,7 +13,7 @@ afterEach(async () => {
 })
 
 async function writeCodexRollout(): Promise<string> {
-  const root = await mkdtemp(join(tmpdir(), 'mio-handoff-read-'))
+  const root = await mkdtemp(join(tmpdir(), 'orca-handoff-read-'))
   tempRoots.push(root)
   const sessionPath = join(root, 'sessions', '2026', '10', '18', 'rollout-handoff.jsonl')
   await mkdir(dirname(sessionPath), { recursive: true })
@@ -68,7 +68,7 @@ describe('readAiVaultHandoffPack', () => {
 
   it('resolves null for a missing transcript', async () => {
     await expect(
-      readAiVaultHandoffPack({ agent: 'codex', filePath: join(tmpdir(), 'mio-no-handoff.jsonl') })
+      readAiVaultHandoffPack({ agent: 'codex', filePath: join(tmpdir(), 'orca-no-handoff.jsonl') })
     ).resolves.toEqual({ text: null })
   })
 

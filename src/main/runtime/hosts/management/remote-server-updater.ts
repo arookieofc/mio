@@ -17,7 +17,7 @@ type RemoteServerUpdaterAdapter = {
 }
 
 const unavailableSnapshot = (runtimeId: string): RemoteServerUpdaterSnapshot => ({
-  appVersion: process.env.MIO_APP_VERSION ?? '0.0.0-dev',
+  appVersion: process.env.ORCA_APP_VERSION ?? '0.0.0-dev',
   runtimeId,
   support: {
     installMode: 'unsupported-headless-serve',
@@ -46,7 +46,7 @@ export function configureRemoteServerUpdater(next: RemoteServerUpdaterAdapter): 
   configured = true
 }
 
-// Why: miod never wires an updater, so it must not advertise updater.remote-control.v1.
+// Why: orcad never wires an updater, so it must not advertise updater.remote-control.v1.
 export function isRemoteServerUpdaterConfigured(): boolean {
   return configured
 }

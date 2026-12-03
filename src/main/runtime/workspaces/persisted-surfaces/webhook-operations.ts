@@ -1,14 +1,14 @@
 import type { RuntimeAutomationController } from '../../integrations/automations/runtime-automation-controller'
 import type { WebhookHostService } from '../../../webhooks/webhook-host-service'
-import { MioRuntimeWithOrchestrationDatabaseBinding } from './orchestration-database-binding'
-import { mioSignInServer } from '../../../bots/mio-sign-in-server'
+import { OrcaRuntimeWithOrchestrationDatabaseBinding } from './orchestration-database-binding'
+import { orcaSignInServer } from '../../../bots/orca-sign-in-server'
 
-export abstract class MioRuntimeWithWebhookOperations extends MioRuntimeWithOrchestrationDatabaseBinding {
+export abstract class OrcaRuntimeWithWebhookOperations extends OrcaRuntimeWithOrchestrationDatabaseBinding {
   private webhooks: WebhookHostService | null = null
-  /** A serve or miod host (session-window-graph.ts), whose signed-out copy names it. */
+  /** A serve or orcad host (session-window-graph.ts), whose signed-out copy names it. */
   abstract servesWithoutWindow: () => boolean
 
-  /** This host's webhooks; null in `mio serve` and in builds without cloud auth. */
+  /** This host's webhooks; null in `orca serve` and in builds without cloud auth. */
   getWebhooks(): WebhookHostService | null {
     return this.webhooks
   }
@@ -17,7 +17,7 @@ export abstract class MioRuntimeWithWebhookOperations extends MioRuntimeWithOrch
     this.webhooks = webhooks
     this.automation.webhooks.set(webhooks)
     // A headless server's signed-out save refusal names it and how it signs in.
-    this.automation.webhooks.signInServer = () => mioSignInServer(this)
+    this.automation.webhooks.signInServer = () => orcaSignInServer(this)
   }
 
   /** A connector event for a bot automation; null once the automation no longer takes it. */

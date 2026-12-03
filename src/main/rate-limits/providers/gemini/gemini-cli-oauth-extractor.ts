@@ -1,5 +1,5 @@
 import { access, readdir, readFile, realpath } from 'node:fs/promises'
-import { runProcess } from '@mio/process-host'
+import { runProcess } from '@orca/process-host'
 import { homedir } from 'node:os'
 import path from 'node:path'
 

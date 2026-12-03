@@ -8,8 +8,8 @@ import { assertReadyHidden, connectDevelopmentRenderer } from './hidden-renderer
 // persist PNG + metadata sidecars under the app-owned profile like Electron
 // main writes under userData, instead of the web reject fallback.
 const root = resolve(fileURLToPath(new URL('../..', import.meta.url)))
-const endpoint = process.env.MIO_TAURI_CDP_ENDPOINT ?? 'http://127.0.0.1:9224'
-const captureId = 'miod-tauri-desync-probe'
+const endpoint = process.env.ORCA_TAURI_CDP_ENDPOINT ?? 'http://127.0.0.1:9224'
+const captureId = 'orcad-tauri-desync-probe'
 const connections = new Set()
 let page
 try {

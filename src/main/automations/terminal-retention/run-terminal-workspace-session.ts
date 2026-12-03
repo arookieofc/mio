@@ -1,8 +1,8 @@
 import type { AutomationRun } from '../../../shared/automations/history/automation-run'
 import { parsePaneKey } from '../../../shared/workspace-layout/stable-pane-id'
-import type { MioRuntimeService } from '../../runtime/mio-runtime'
+import type { OrcaRuntimeService } from '../../runtime/orca-runtime'
 
-type WorkspaceSessionReader = Pick<MioRuntimeService, 'getWorkspaceSessionForWorktree'>
+type WorkspaceSessionReader = Pick<OrcaRuntimeService, 'getWorkspaceSessionForWorktree'>
 
 /** A desktop visit stamps the shown tab's focus; main-created run tabs start unstamped. */
 export function runTabWasFocused(runtime: WorkspaceSessionReader, run: AutomationRun): boolean {

@@ -1,7 +1,7 @@
 import { execFileSync } from 'node:child_process'
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join, normalize } from 'node:path'
+import { join } from 'node:path'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import {
   inspectFolderToGitConversion,
@@ -13,7 +13,7 @@ import { setLocalGitRuntimeRouter } from '../../command-runner/host-routing/loca
 let root: string
 
 beforeEach(() => {
-  root = mkdtempSync(join(tmpdir(), 'mio-dubious-ownership-'))
+  root = mkdtempSync(join(tmpdir(), 'orca-dubious-ownership-'))
   execFileSync('git', ['init', '--quiet'], { cwd: root })
   // Real Git reports dubious ownership without a second OS user.
   vi.stubEnv('GIT_TEST_ASSUME_DIFFERENT_OWNER', '1')
@@ -65,7 +65,7 @@ it('keeps the .git marker fallback while the WSL-hosts Git router is installed',
     isRepo: true,
     ownershipError: undefined
   })
-  const { conversion } = await inspectFolderToGitConversion(root)
-  expect(normalize(conversion?.updates.folderUpgradeGitRootPath ?? '')).toBe(normalize(root))
-  expect(conversion?.rootSpellingMatches).toBe(true)
+  expect(await inspectFolderToGitConversion(root)).toEqual({
+    conversion: { updates: { folderUpgradeGitRootPath: root }, rootSpellingMatches: true }
+  })
 })

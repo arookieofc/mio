@@ -8,7 +8,7 @@ export function createHostedDiffDraftSurface(codeEditor: editor.ICodeEditor, zon
   }
 
   const surface = document.createElement('div')
-  surface.className = 'mio-diff-comment-inline absolute z-10'
+  surface.className = 'orca-diff-comment-inline absolute z-10'
   section.appendChild(surface)
   let frame: number | undefined
 

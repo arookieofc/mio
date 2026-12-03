@@ -1,10 +1,10 @@
 /** Telling a bot request's sender how it ended: the outcome and its notice commit together, by the
- *  route the request came on, and only to a sender Mio can verify. */
+ *  route the request came on, and only to a sender Orca can verify. */
 
 import type { MessageRow } from '../../../../orchestration/db/orchestration-records'
 import type { OrchestrationDb } from '../../../../orchestration/db/orchestration-db'
 import type { BotRequestOutcome } from '../../../../orchestration/db/bot-requests/bot-request-outcomes'
-import type { MioRuntimeService } from '../../../../mio-runtime'
+import type { OrcaRuntimeService } from '../../../../orca-runtime'
 import { botRequestUnansweredText } from '../../../../../bots/bot-request-view'
 import { OrchestrationError } from '../../../../orchestration/orchestration-error'
 import { awaitsAnswer } from '../../../../../bots/bot-request-policy'
@@ -22,18 +22,18 @@ import {
   readAgentSessionRecordStore,
   resolveLineageRunningSession
 } from '../../../../orchestration/addressing/session-lineage/structured-session-lineage'
-import { MIO_SESSION_ADDRESS_PREFIX } from '../../../../../../shared/agent-session/identity/mio-session-address-prefix'
+import { ORCA_SESSION_ADDRESS_PREFIX } from '../../../../../../shared/agent-session/identity/orca-session-address-prefix'
 import {
-  isMioSessionId,
-  parseMioSessionAddress
-} from '../../../../../../shared/agent-session/identity/mio-session-address'
-import { lookupMioAgentSession } from '../../../../orchestration/mailbox/routing/structured-session-mail-address'
+  isOrcaSessionId,
+  parseOrcaSessionAddress
+} from '../../../../../../shared/agent-session/identity/orca-session-address'
+import { lookupOrcaAgentSession } from '../../../../orchestration/mailbox/routing/structured-session-mail-address'
 import { runLifecycleWriteTransaction } from '../../../../orchestration/db/lifecycle-write-transaction-runner'
 import { replySubject } from '../../../../../../shared/orchestration/mailbox/reply-subject'
 
 // Session senders resolve against the session records, which a restart leaves uninstalled until asked.
 export async function ensureSenderRecords(
-  runtime: MioRuntimeService,
+  runtime: OrcaRuntimeService,
   requests: readonly (MessageRow | null | undefined)[]
 ): Promise<void> {
   if (requests.some((request) => request && mayNameSession(request.from_handle))) {
@@ -44,7 +44,7 @@ export async function ensureSenderRecords(
 /** False leaves the request as it was: its sender cannot be verified yet, so a later end retries.
  *  `settled` runs in the same write as the outcome whenever the request is settled here. */
 export function tellSender(
-  runtime: MioRuntimeService,
+  runtime: OrcaRuntimeService,
   db: OrchestrationDb,
   request: MessageRow,
   outcome: BotRequestOutcome,
@@ -89,7 +89,7 @@ export function tellSender(
 
 /** A request from a paired computer is told over the conversation it came on, from the bot's own address. */
 function tellPeerSender(
-  runtime: MioRuntimeService,
+  runtime: OrcaRuntimeService,
   db: OrchestrationDb,
   request: MessageRow,
   outcome: BotRequestOutcome,
@@ -131,7 +131,7 @@ function tellPeerSender(
 // 'unverified': the session records are not installed, or its /clear lineage can't be read yet,
 // which proves neither.
 function reachableSender(
-  runtime: MioRuntimeService,
+  runtime: OrcaRuntimeService,
   db: OrchestrationDb,
   request: MessageRow
 ): ReturnType<typeof resolveReplyRecipient> | 'gone' | 'unverified' {
@@ -157,9 +157,9 @@ function reachableSender(
 
 /** A known session whose /clear successor has no readable record yet: not proof that it ended. */
 function senderLineageUnproven(from: string): boolean {
-  const sessionId = from.startsWith(MIO_SESSION_ADDRESS_PREFIX)
-    ? parseMioSessionAddress(from)
-    : isMioSessionId(from)
+  const sessionId = from.startsWith(ORCA_SESSION_ADDRESS_PREFIX)
+    ? parseOrcaSessionAddress(from)
+    : isOrcaSessionId(from)
       ? from
       : null
   const store = sessionId ? readAgentSessionRecordStore() : null
@@ -167,12 +167,12 @@ function senderLineageUnproven(from: string): boolean {
     return false
   }
   try {
-    const found = lookupMioAgentSession(store, sessionId)
+    const found = lookupOrcaAgentSession(store, sessionId)
     const known =
       found.kind === 'found'
         ? found.record.sessionId
         : found.kind === 'provider-id'
-          ? found.mioSessionId
+          ? found.orcaSessionId
           : null
     return known !== null && resolveLineageRunningSession(store, known).kind === 'unverifiable'
   } catch {

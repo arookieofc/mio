@@ -133,7 +133,7 @@
           "title": "Test notification"
         },
         "trigger": {
-          "channelId": "mio-desktop"
+          "channelId": "orca-desktop"
         }
       }
     },

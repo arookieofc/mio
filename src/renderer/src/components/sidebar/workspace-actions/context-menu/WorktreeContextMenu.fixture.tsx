@@ -6,19 +6,19 @@ import type { ProjectGroup } from '../../../../../../shared/project/groups/proje
 import WorktreeContextMenu from './WorktreeContextMenu'
 
 const repo: Repo = {
-  id: 'mio',
-  path: '/preview/mio',
-  displayName: 'mio',
+  id: 'orca',
+  path: '/preview/orca',
+  displayName: 'orca',
   badgeColor: '',
   addedAt: 1
 }
 
 const worktree: Worktree = {
-  id: 'mio::/preview/mio/release',
+  id: 'orca::/preview/orca/release',
   repoId: repo.id,
   hostId: 'local',
   instanceId: 'release-instance',
-  path: '/preview/mio/release',
+  path: '/preview/orca/release',
   displayName: 'Prepare the release',
   branch: 'release',
   head: 'abc123',
@@ -37,9 +37,9 @@ const worktree: Worktree = {
 
 const childWorktree: Worktree = {
   ...worktree,
-  id: 'mio::/preview/mio/release-notes',
+  id: 'orca::/preview/orca/release-notes',
   instanceId: 'release-notes-instance',
-  path: '/preview/mio/release-notes',
+  path: '/preview/orca/release-notes',
   displayName: 'Write release notes',
   branch: 'release-notes'
 }

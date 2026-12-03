@@ -1,4 +1,4 @@
-import type { MioRuntimeService } from '../../../../../../mio-runtime'
+import type { OrcaRuntimeService } from '../../../../../../orca-runtime'
 import { OrchestrationError } from '../../../../../../orchestration/orchestration-error'
 import { refuseUnmatchedWorkerSelector } from '../worker-start-selector-refusal'
 import { isPeerCaller } from '../../../../../../orchestration/addressing/orchestration-caller-identity'
@@ -8,8 +8,8 @@ import type {
   OrchestrationPartyIdentity as OrchestrationParty
 } from '../../../../../../../../shared/orchestration/mailbox/orchestration-party-identity'
 import type { OrchestrationDb } from '../../../../../../orchestration/db/orchestration-db'
-import type { MioSessionId } from '../../../../../../../../shared/agent-session/identity/mio-session-address'
-import { formatMioSessionAddress } from '../../../../../../../../shared/agent-session/identity/mio-session-address'
+import type { OrcaSessionId } from '../../../../../../../../shared/agent-session/identity/orca-session-address'
+import { formatOrcaSessionAddress } from '../../../../../../../../shared/agent-session/identity/orca-session-address'
 import {
   admitChatAssignee,
   chatAssigneeOf,
@@ -18,7 +18,7 @@ import {
 
 /** Before any effects, refuse coordinator self-assignment, foreign-workspace panes and terminals without agents. */
 export async function assertExplicitWorkerTerminalUsable(args: {
-  runtime: MioRuntimeService
+  runtime: OrcaRuntimeService
   terminal: string
   from: string
   coordinator: OrchestrationCallerIdentity | null
@@ -32,7 +32,7 @@ export async function assertExplicitWorkerTerminalUsable(args: {
   const targetPane = runtime.getTerminalPaneKey(terminal)
   const callerPane = coordinator?.paneKey ?? runtime.getTerminalPaneKey(from)
   // Structured coordinators may have no showable terminal; compare their handle/pane identity, or session address for handle-less callers.
-  // A paired Mio's coordinator has no terminal here either; its address is its handle.
+  // A paired Orca's coordinator has no terminal here either; its address is its handle.
   const coordinatorHandle =
     coordinator?.terminalHandle === null || isPeerCaller(coordinator)
       ? coordinator.address
@@ -68,7 +68,7 @@ export async function assertExplicitWorkerTerminalUsable(args: {
 
 /** `--terminal` without `--worktree` starts where that terminal or chat already is, not in the caller's workspace. */
 export async function explicitWorkerWorkspace(
-  runtime: Pick<MioRuntimeService, 'showTerminal' | 'ensureStructuredAgentSessionHost'>,
+  runtime: Pick<OrcaRuntimeService, 'showTerminal' | 'ensureStructuredAgentSessionHost'>,
   db: OrchestrationDb,
   terminal: OrchestrationParty | '' | undefined
 ): Promise<string> {
@@ -86,9 +86,9 @@ export async function explicitWorkerWorkspace(
   return workspaceId ? `id:${workspaceId}` : 'current'
 }
 
-/** A `--terminal` party: a terminal pane, or a chat named by its Mio session ID. */
+/** A `--terminal` party: a terminal pane, or a chat named by its Orca session ID. */
 export async function assertExplicitWorkerUsable(args: {
-  runtime: MioRuntimeService
+  runtime: OrcaRuntimeService
   db: OrchestrationDb
   terminal: OrchestrationParty
   from: string
@@ -101,24 +101,24 @@ export async function assertExplicitWorkerUsable(args: {
     : assertExplicitWorkerTerminalUsable({ ...args, terminal: args.terminal.address }))
 }
 
-/** The same refusals for a chat named by its Mio session ID: itself, unreachable, another worktree. */
+/** The same refusals for a chat named by its Orca session ID: itself, unreachable, another worktree. */
 async function assertExplicitWorkerChatUsable(args: {
-  runtime: Pick<MioRuntimeService, 'ensureStructuredAgentSessionHost'>
+  runtime: Pick<OrcaRuntimeService, 'ensureStructuredAgentSessionHost'>
   db: OrchestrationDb
-  chat: MioSessionId
+  chat: OrcaSessionId
   coordinator: OrchestrationCallerIdentity | null
   resolvedWorktreeId: string | undefined
 }): Promise<void> {
   refuseChatSelfAssignment({
     sessionId: args.chat,
-    coordinatorSessionId: args.coordinator?.mioSessionId,
+    coordinatorSessionId: args.coordinator?.orcaSessionId,
     remedy: 'Pass --terminal for a different agent, or omit it so worker-start creates one.'
   })
   const session = await admitChatAssignee(args.runtime, args.chat, args.db)
   if (session.location.workspaceId !== args.resolvedWorktreeId) {
     throw new OrchestrationError(
       'terminal_worktree_mismatch',
-      `${formatMioSessionAddress(args.chat)} does not belong to worktree ${args.resolvedWorktreeId}.`
+      `${formatOrcaSessionAddress(args.chat)} does not belong to worktree ${args.resolvedWorktreeId}.`
     )
   }
 }

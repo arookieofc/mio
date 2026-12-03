@@ -51,10 +51,10 @@ import {
   slackReconnectTitle
 } from './SlackReconnectStep'
 import {
-  MioCloudSignInDialogBody,
-  MioCloudSignInGate,
-  mioCloudSignInReason
-} from '../mio-cloud-sign-in'
+  OrcaCloudSignInDialogBody,
+  OrcaCloudSignInGate,
+  orcaCloudSignInReason
+} from '../orca-cloud-sign-in'
 
 const SLACK = { id: 'slack', Icon: SlackIcon } as const
 
@@ -79,7 +79,7 @@ function BotSlackSetupFlow({
   const offer = useSlackHandOffOffer(bot, step)
   const outage = useResumeWhenHostReturns(step, useBotHostOutage(bot.hostId), retry)
   const problem = slackSetupProblem(step, outage)
-  // Back from Slack's page in Mio's browser once the install ends, or needs the owner. Stepping aside
+  // Back from Slack's page in Orca's browser once the install ends, or needs the owner. Stepping aside
   // mounts this flow anew, which checks again before it waits again: that is not an end.
   const settled =
     step.kind === 'installed' ||
@@ -94,7 +94,7 @@ function BotSlackSetupFlow({
       comeBack()
     }
   }, [away, settled, comeBack])
-  const ownEmail = useAppStore((state) => state.mioProfileAuthStatus?.cloud?.email ?? null)
+  const ownEmail = useAppStore((state) => state.orcaProfileAuthStatus?.cloud?.email ?? null)
   const [checkedSlack, setCheckedSlack] = useState(false)
   // The token form instead of this computer's offered sign-in: chosen, or already in use when the
   // offer arrives, so a late offer never takes away a token being typed (it shows above the form).
@@ -105,9 +105,9 @@ function BotSlackSetupFlow({
   // step signs in that server instead.
   if (step.kind === 'failed' && signedOutHere(step, hostName)) {
     return (
-      <MioCloudSignInDialogBody
+      <OrcaCloudSignInDialogBody
         title={title}
-        reason={mioCloudSignInReason('slack')}
+        reason={orcaCloudSignInReason('slack')}
         onCancel={onClose}
         onSignedIn={retry}
       />
@@ -289,7 +289,7 @@ function BotSlackSetupFlow({
             <p className="text-sm">
               {t(
                 'bots.slack.setup.uncertain',
-                'Slack may have created an app named {{name}} that Mio cannot use. Delete it in Slack app settings if it is there, then set up again.',
+                'Slack may have created an app named {{name}} that Orca cannot use. Delete it in Slack app settings if it is there, then set up again.',
                 { name: bot.name }
               )}
             </p>
@@ -328,7 +328,7 @@ function BotSlackSetupFlow({
               <BotSlackPostAs bot={bot} slack={installedState} setupState={step.setupState} />
             ) : null}
             <DialogFooter>
-              <SlackOpenAppButton bot={bot} slack={installedState} onOpenedInMio={onClose} />
+              <SlackOpenAppButton bot={bot} slack={installedState} onOpenedInOrca={onClose} />
               <Button autoFocus onClick={onClose}>
                 {t('bots.slack.setup.done', 'Done')}
               </Button>
@@ -393,7 +393,7 @@ export function BotSlackSetupDialog({
     teamId === undefined && botSlackApps(bot).length > 0
       ? t('bots.slack.setup.connectAnother', 'Connect another Slack workspace')
       : t('bots.slack.setup.connect', 'Connect Slack')
-  // Away while Slack's page is in Mio's browser; the flow says when to come back.
+  // Away while Slack's page is in Orca's browser; the flow says when to come back.
   const aside = useSetupStepAside()
   return (
     <ConnectorSetupDialog
@@ -405,14 +405,14 @@ export function BotSlackSetupDialog({
       botName={bot.name}
       waiting
     >
-      <MioCloudSignInGate
+      <OrcaCloudSignInGate
         hostId={bot.hostId}
         title={title}
-        reason={mioCloudSignInReason('slack')}
+        reason={orcaCloudSignInReason('slack')}
         onCancel={close}
       >
         <BotSlackSetupFlow bot={bot} teamId={teamId} title={title} onClose={close} aside={aside} />
-      </MioCloudSignInGate>
+      </OrcaCloudSignInGate>
     </ConnectorSetupDialog>
   )
 }

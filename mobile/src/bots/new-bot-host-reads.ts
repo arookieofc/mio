@@ -1,4 +1,4 @@
-// What New bot asks the chosen computer: its agent choices, and its Mio account.
+// What New bot asks the chosen computer: its agent choices, and its Orca account.
 import * as z from 'zod'
 import { BOT_AGENTS, BOT_NEW_AGENT_PRIORITY, type BotAgent } from '../../../src/shared/bot-types'
 import type { RpcClient } from '../transport/rpc/rpc-client-contract'
@@ -48,25 +48,25 @@ export async function readBotAgentChoices(client: RpcClient): Promise<BotAgent[]
   return (await readNewBotAgentChoices(client)).agents
 }
 
-const mioAccountStatusRead = bindDeferredRpcOperation(
+const orcaAccountStatusRead = bindDeferredRpcOperation(
   defineRpcOperation({
-    name: 'mio-account.status',
-    method: 'mioAccount.status',
+    name: 'orca-account.status',
+    method: 'orcaAccount.status',
     acceptance: 'require-result-or-throw-message',
     barrier: 'after-caller-barrier',
     read: rpcResultVariant(
-      'mio-account-status',
+      'orca-account-status',
       z.looseObject({ state: z.string(), email: z.string().optional() })
     )
   })
 )
 
-/** The host's Mio sign-in, as its status says it; null when it can't say (an older host, a failed read). */
-export async function readMioAccount(
+/** The host's Orca sign-in, as its status says it; null when it can't say (an older host, a failed read). */
+export async function readOrcaAccount(
   client: RpcClient
 ): Promise<{ state: string; email?: string } | null> {
   try {
-    return mioAccountStatusRead.interpret(await mioAccountStatusRead.request(client))
+    return orcaAccountStatusRead.interpret(await orcaAccountStatusRead.request(client))
   } catch {
     return null
   }
@@ -74,6 +74,6 @@ export async function readMioAccount(
 
 /** The account a host is signed in to, or null when it isn't (or can't say). */
 export async function readSignedInEmail(client: RpcClient): Promise<string | null> {
-  const account = await readMioAccount(client)
+  const account = await readOrcaAccount(client)
   return account?.state === 'signed-in' && account.email ? account.email : null
 }

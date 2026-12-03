@@ -118,7 +118,7 @@ function labelSourceSelector(
   dispatchId: string | undefined
 ): (state: AppState) => LabelSource {
   const identity = party ? { party, name: null } : undefined
-  const { address, mioSessionId } = party ?? {}
+  const { address, orcaSessionId } = party ?? {}
   let previous: LabelSource = { host: null, worktreeId: null }
   return (state) => {
     const owner = agentMessageSenderOwner(state, chatWorktreeId, target)
@@ -128,11 +128,11 @@ function labelSourceSelector(
         : undefined
     const legacyTab =
       owner &&
-      mioSessionId &&
+      orcaSessionId &&
       address !== undefined &&
       !address.startsWith('dispatch:') &&
       !hasAgentSenderPublication(state, owner)
-        ? findAgentMessageSenderChatTab(state, mioSessionId, owner)
+        ? findAgentMessageSenderChatTab(state, orcaSessionId, owner)
         : undefined
     const sessionId = association?.sessionId ?? legacyTab?.entityId
     const next = {
@@ -159,7 +159,7 @@ function useAgentMessageSenderChat(
   target?: RuntimeClientTarget,
   dispatchId?: string
 ): LabelSource {
-  const { address, mioSessionId, terminalHandle } = sender?.party ?? {}
+  const { address, orcaSessionId, terminalHandle } = sender?.party ?? {}
   const stableTarget = useStableSenderTarget(target)
   const select = useMemo(
     () =>
@@ -167,7 +167,7 @@ function useAgentMessageSenderChat(
         address !== undefined
           ? {
               address,
-              mioSessionId: mioSessionId ?? null,
+              orcaSessionId: orcaSessionId ?? null,
               terminalHandle: terminalHandle ?? null
             }
           : undefined,
@@ -175,7 +175,7 @@ function useAgentMessageSenderChat(
         stableTarget,
         dispatchId
       ),
-    [address, mioSessionId, terminalHandle, chatWorktreeId, stableTarget, dispatchId]
+    [address, orcaSessionId, terminalHandle, chatWorktreeId, stableTarget, dispatchId]
   )
   return useLeasedSenderSelector(NO_ROWS, select)
 }

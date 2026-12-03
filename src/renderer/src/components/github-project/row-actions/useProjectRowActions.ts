@@ -44,7 +44,7 @@ export function useProjectRowActions({
   const [slugDialog, setSlugDialog] = useState<{ origin: GitHubItemDialogProjectOrigin } | null>(
     null
   )
-  const [repoNotInMio, setRepoNotInMio] = useState<{
+  const [repoNotInOrca, setRepoNotInOrca] = useState<{
     owner: string
     repo: string
     host?: string
@@ -68,15 +68,15 @@ export function useProjectRowActions({
   const missingDialogs = resolveMissingRepoProjectDialogState({
     slugIndexReady,
     slugDialog,
-    repoNotInMio,
+    repoNotInOrca,
     lookupSlug,
     selectedRepoIds
   })
   if (missingDialogs.slugDialog !== slugDialog) {
     setSlugDialog(missingDialogs.slugDialog)
   }
-  if (missingDialogs.repoNotInMio !== repoNotInMio) {
-    setRepoNotInMio(missingDialogs.repoNotInMio)
+  if (missingDialogs.repoNotInOrca !== repoNotInOrca) {
+    setRepoNotInOrca(missingDialogs.repoNotInOrca)
   }
 
   const buildOrigin = useCallback(
@@ -195,7 +195,7 @@ export function useProjectRowActions({
         return
       }
       if (resolution.status === 'no_global_match') {
-        setRepoNotInMio({
+        setRepoNotInOrca({
           owner: origin.owner,
           repo: origin.repo,
           host: origin.host,
@@ -232,7 +232,7 @@ export function useProjectRowActions({
     missingDialogs,
     setDialogRepoItem,
     setSlugDialog,
-    setRepoNotInMio,
+    setRepoNotInOrca,
     openDialog,
     startWork,
     ...rowMutations

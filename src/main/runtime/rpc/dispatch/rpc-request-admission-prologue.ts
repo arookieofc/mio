@@ -7,14 +7,14 @@ import type {
   RpcStreamingMethod
 } from '../core'
 import { errorResponse } from '../responses/rpc-response'
-import type { MioRuntimeService } from '../../mio-runtime'
+import type { OrcaRuntimeService } from '../../orca-runtime'
 import { orchestrationMigrationFence } from '../orchestration/compatibility/orchestration-contract-fence'
 import { runtimeSourceFence } from './runtime-source-admission'
 import type { RpcDispatchStreamingOptions } from './dispatcher-stream-options'
 import { mapDispatcherError } from '../responses/dispatcher-error-response'
 import { parseRpcRequestParams } from './dispatcher-request-parsing'
 import {
-  denyRpcMethodFmioller,
+  denyRpcMethodForCaller,
   OWNER_RPC_CALLER_SCOPE,
   type RpcCallerScope
 } from '../callers/rpc-caller-scope'
@@ -27,7 +27,7 @@ import { admitOrchestrationPeerCall } from '../orchestration/callers/orchestrati
 import { waitForRestoredWorkerCallerIdentity } from '../orchestration/callers/worker-caller-identity-restore-wait'
 
 type RpcRequestAdmissionDeps = {
-  runtime: MioRuntimeService
+  runtime: OrcaRuntimeService
   registry: RpcRegistry
   meta: RpcEnvelopeMeta
   pinnedCallerScope?: RpcCallerScope
@@ -43,7 +43,7 @@ export function admitRpcRequest<M extends RpcMethod | RpcStreamingMethod>(
   const reject = (rejected: RpcResponse) => ({ rejected })
   const method = registry.get(rawRequest.method)
   const callerScope = pinnedCallerScope ?? options?.callerScope ?? OWNER_RPC_CALLER_SCOPE
-  const denial = denyRpcMethodFmioller(callerScope, rawRequest.method, method?.permission)
+  const denial = denyRpcMethodForCaller(callerScope, rawRequest.method, method?.permission)
   if (denial) {
     return reject(errorResponse(rawRequest.id, meta, 'forbidden', denial))
   }

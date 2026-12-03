@@ -1,52 +1,52 @@
 import type { BackendCoreHost } from './core-runtime'
-import type { MiodHandle } from '../miod/serve-startup/miod-start-contract'
+import type { OrcadHandle } from '../orcad/serve-startup/orcad-start-contract'
 import type { BackendCoreProfileShutdown } from './core-profile-shutdown'
 import { prepareBackendDaemon } from './core-daemon-startup'
 import { prepareWorktreeRemovalsForStore } from '../workspaces/removal/worktree-removal-records-load'
 import { worktreeRemovalLifetime } from '../workspaces/removal/worktree-removal-lifetime'
 import { getAppEnvironment } from '../../shared/app-lifecycle/app-environment'
 import {
-  describeMiodBindExposure,
-  resolveMiodBindHost
-} from '../../shared/remote-runtime/miod-lifecycle/miod-bind-address'
+  describeOrcadBindExposure,
+  resolveOrcadBindHost
+} from '../../shared/remote-runtime/orcad-lifecycle/orcad-bind-address'
 import {
-  startMiodAgentSessionRecordStoreOpen,
-  stopMiodStructuredAgentSessions
-} from '../miod/host-lifecycle/miod-lifecycle'
+  startOrcadAgentSessionRecordStoreOpen,
+  stopOrcadStructuredAgentSessions
+} from '../orcad/host-lifecycle/orcad-lifecycle'
 import type { BackendServiceCleanup } from './service-composition'
-import { bindMiodStopTerminalAdmission } from '../miod/host-lifecycle/managed-stop/miod-stop-terminal-admission'
-import { beginMiodIdleExit } from '../miod/host-lifecycle/idle-exit/miod-managed-idle-exit-host'
+import { bindOrcadStopTerminalAdmission } from '../orcad/host-lifecycle/managed-stop/orcad-stop-terminal-admission'
+import { beginOrcadIdleExit } from '../orcad/host-lifecycle/idle-exit/orcad-managed-idle-exit-host'
 import {
-  miodSchedulersKeepHostBusy,
-  startMiodSchedulers
-} from '../miod/host-runtime/miod-schedulers'
+  orcadSchedulersKeepHostBusy,
+  startOrcadSchedulers
+} from '../orcad/host-runtime/orcad-schedulers'
 import {
   changedAiVaultSearchSettings,
   type AiVaultSearchSettings
 } from '../../shared/ai-vault/search/ai-vault-search-settings'
-import { adoptWslHostLoginEnvironmentLogged } from '../miod/host-runtime/miod-wsl-host-login-environment'
-import { createMiodStartupTiming } from '../miod/diagnostics/miod-startup-timing'
-import { restoreMiodTerminalAuthority } from '../miod/host-runtime/miod-restored-terminal-authority'
-import { installMiodFeatureReadiness } from '../runtime/rpc/startup/miod-readiness'
+import { adoptWslHostLoginEnvironmentLogged } from '../orcad/host-runtime/orcad-wsl-host-login-environment'
+import { createOrcadStartupTiming } from '../orcad/diagnostics/orcad-startup-timing'
+import { restoreOrcadTerminalAuthority } from '../orcad/host-runtime/orcad-restored-terminal-authority'
+import { installOrcadFeatureReadiness } from '../runtime/rpc/startup/orcad-readiness'
 import { isAgentStatusHooksEnabled } from '../../shared/agent-hook-listener/configuration/agent-status-hooks-setting'
-import { installMiodConnectorHost } from '../miod/miod-mio-account'
+import { installOrcadConnectorHost } from '../orcad/orcad-orca-account'
 import {
-  attachMiodRuntimeServices,
-  publishMiodRuntimeGraph,
-  registerMiodRuntimeShutdownSteps,
-  repairMiodDuplicatePtyPanes,
-  startMiodHostSearchAndModels,
-  startMiodManagedRuntimeReleases
-} from '../miod/host-runtime/miod-runtime-attachments'
+  attachOrcadRuntimeServices,
+  publishOrcadRuntimeGraph,
+  registerOrcadRuntimeShutdownSteps,
+  repairOrcadDuplicatePtyPanes,
+  startOrcadHostSearchAndModels,
+  startOrcadManagedRuntimeReleases
+} from '../orcad/host-runtime/orcad-runtime-attachments'
 
 export async function activateBackendRuntime(
   host: BackendCoreHost,
   registerCleanup: (cleanup: BackendServiceCleanup) => void,
   profileShutdown: BackendCoreProfileShutdown,
   setObservabilityCleanup: (close: () => Promise<void>) => void
-): Promise<Pick<MiodHandle, 'readiness'>> {
+): Promise<Pick<OrcadHandle, 'readiness'>> {
   const { options } = host
-  const { time: timed, report: reportStartupTiming } = createMiodStartupTiming()
+  const { time: timed, report: reportStartupTiming } = createOrcadStartupTiming()
   // Overlap login-shell probing with imports and store startup.
   const loginEnvironment = adoptWslHostLoginEnvironmentLogged()
   const { ready: daemonStartup } = await prepareBackendDaemon(
@@ -54,29 +54,29 @@ export async function activateBackendRuntime(
     timed,
     registerCleanup
   )
-  const { MioRuntimeService } = await import('../runtime/mio-runtime')
-  const { createMiodRuntimeRpcServer } = await import('../miod/host-runtime/miod-runtime-rpc')
+  const { OrcaRuntimeService } = await import('../runtime/orca-runtime')
+  const { createOrcadRuntimeRpcServer } = await import('../orcad/host-runtime/orcad-runtime-rpc')
   const { registerHeadlessPtyRuntime } = await import('../ipc/pty/register-headless-runtime')
   const { getLocalPtyProvider } = await import('../ipc/pty/provider/registry')
-  const { installMiodObservability } = await import('../miod/diagnostics/miod-observability')
-  setObservabilityCleanup(installMiodObservability())
+  const { installOrcadObservability } = await import('../orcad/diagnostics/orcad-observability')
+  setObservabilityCleanup(installOrcadObservability())
   const { ServeReadinessPublisher } = await import('../server/serve-readiness')
   const { servePublishMode } = await import('../server/serve-pairing-readiness')
-  const { buildMiodServeReadiness } = await import('../miod/serve-startup/miod-serve-readiness')
-  const { createMiodProfileStateStartup } =
-    await import('../miod/profile-state/miod-profile-state-startup')
+  const { buildOrcadServeReadiness } = await import('../orcad/serve-startup/orcad-serve-readiness')
+  const { createOrcadProfileStateStartup } =
+    await import('../orcad/profile-state/orcad-profile-state-startup')
   const { daemonOwnsFreshPersistentPtys } =
     await import('../daemon/providers/lifecycle/daemon-provider-state')
   const { resolveDaemonSessionScrollbackRows } =
     await import('../daemon/sessions/daemon-session-scrollback-window')
-  const { collectMiodHealth } = await import('../miod/diagnostics/miod-health')
+  const { collectOrcadHealth } = await import('../orcad/diagnostics/orcad-health')
   const { agentHookServer } = await import('../agent-hooks/server/agent-hook-server')
   await import('../agent-hooks/installation/managed-agent-hook-controls')
   const { agentHookRuntimeDeps } = await import('../agent-hooks/runtime/agent-hook-runtime-deps')
   const { installHookStatusSessionTabsRepublish } =
     await import('../agent-hooks/runtime/hook-status-session-tabs-republish')
-  const { startMiodAgentHookServer, startMiodManagedAgentHooks, stopMiodAgentListeners } =
-    await import('../miod/host-runtime/miod-managed-agent-hooks')
+  const { startOrcadAgentHookServer, startOrcadManagedAgentHooks, stopOrcadAgentListeners } =
+    await import('../orcad/host-runtime/orcad-managed-agent-hooks')
   const { AgentStatusObservedPaneIdentities, AgentStatusObservedPaneIdentityCapture } =
     await import('../runtime/terminal/identity/agent-status-observed-pane-identity')
 
@@ -87,32 +87,32 @@ export async function activateBackendRuntime(
   let uninstallObservedStatusIdentity = (): void => {}
   // Cleanups run in reverse: RPC, then recovery and watchers, then the final flush; the daemon
   // disconnect, registered above, runs last.
-  registerCleanup(() => stopMiodAgentListeners(agentHookServer))
+  registerCleanup(() => stopOrcadAgentListeners(agentHookServer))
   registerCleanup(() => uninstallHookStatusRepublish())
   registerCleanup(() => uninstallObservedStatusIdentity())
   registerCleanup(profileShutdown.finalize)
-  registerCleanup(stopMiodStructuredAgentSessions)
+  registerCleanup(stopOrcadStructuredAgentSessions)
   registerCleanup(() => disposeWatcherProcessAndWait())
-  const { startMiodDesktopPushService } = await import('../miod/host-runtime/miod-desktop-push')
+  const { startOrcadDesktopPushService } = await import('../orcad/host-runtime/orcad-desktop-push')
 
   const runtimeUserDataPath = getAppEnvironment().getPath('userData')
   const { startEventLoopDelayProbe } = await import('../diagnostics/event-loop-delay-probe')
-  startEventLoopDelayProbe('miod', runtimeUserDataPath)
+  startEventLoopDelayProbe('orcad', runtimeUserDataPath)
   await timed('cli-launcher', () => host.prepareCliLauncher()).catch((error: unknown) => {
-    console.warn('[miod] Could not prepare the profile CLI launcher', error)
+    console.warn('[orcad] Could not prepare the profile CLI launcher', error)
   })
-  const idleExitStartup = beginMiodIdleExit(runtimeUserDataPath)
-  const { applyMiodSessionScannerIdleTimeout } =
-    await import('../miod/host-runtime/miod-session-scanner-idle')
-  await applyMiodSessionScannerIdleTimeout()
+  const idleExitStartup = beginOrcadIdleExit(runtimeUserDataPath)
+  const { applyOrcadSessionScannerIdleTimeout } =
+    await import('../orcad/host-runtime/orcad-session-scanner-idle')
+  await applyOrcadSessionScannerIdleTimeout()
   // Initialize sealing before Store load unseals protected settings.
   await timed('secret-store', () => host.prepareSecrets(runtimeUserDataPath))
   const { store: profileStore, authority: profileStateAuthority } = await timed('profile', () =>
-    createMiodProfileStateStartup(runtimeUserDataPath)
+    createOrcadProfileStateStartup(runtimeUserDataPath)
   )
   profileShutdown.store = profileStore
-  const { installMiodUsageService } = await import('../miod/host-runtime/miod-usage-service')
-  const usageClients = installMiodUsageService(profileStore, runtimeUserDataPath, registerCleanup)
+  const { installOrcadUsageService } = await import('../orcad/host-runtime/orcad-usage-service')
+  const usageClients = installOrcadUsageService(profileStore, runtimeUserDataPath, registerCleanup)
   registerCleanup(() => worktreeRemovalLifetime.close())
   await timed('worktree-removals', () => prepareWorktreeRemovalsForStore(profileStore))
   const observedPaneIdentities = new AgentStatusObservedPaneIdentities()
@@ -121,9 +121,9 @@ export async function activateBackendRuntime(
     observedStatusCapture.observe(enriched)
   )
   // Subscribe before hooks start so early turns are counted.
-  const { startMiodStats } = await import('../miod/host-runtime/miod-stats')
-  const stats = startMiodStats(runtimeUserDataPath, agentHookServer, registerCleanup)
-  await startMiodAgentHookServer(agentHookServer, {
+  const { startOrcadStats } = await import('../orcad/host-runtime/orcad-stats')
+  const stats = startOrcadStats(runtimeUserDataPath, agentHookServer, registerCleanup)
+  await startOrcadAgentHookServer(agentHookServer, {
     env: 'production',
     userDataPath: runtimeUserDataPath,
     statusHooksEnabled: isAgentStatusHooksEnabled(profileStore.getSettings())
@@ -131,27 +131,32 @@ export async function activateBackendRuntime(
 
   // Reconcile, daemon and runtime all consume this environment.
   await timed('login-env-wait', () => loginEnvironment)
-  const managedAgentHooks = startMiodManagedAgentHooks(
+  const managedAgentHooks = startOrcadManagedAgentHooks(
     profileStore,
     (enabled) => agentHookServer.setStatusHooksEnabled(enabled),
     registerCleanup
   )
 
   // Boots the chat writer during the daemon wait, after login env; restoration consumes this attempt.
-  const chatJournal = await startMiodAgentSessionRecordStoreOpen(profileStore)
+  const chatJournal = await startOrcadAgentSessionRecordStoreOpen(profileStore)
 
   // Install the daemon provider before PTY handlers can route their first call.
   await daemonStartup
 
   // Runtime constructor callbacks use this index only after it is installed.
   let sessionSearch: { apply(settings: AiVaultSearchSettings): void; dispose(): void } | null = null
-  const { miodCodexAccountHomes } = await import('../miod/account-launch/miod-codex-account-homes')
-  const codexAccountHomes = miodCodexAccountHomes(() => profileStore.getSettings(), registerCleanup)
+  const { orcadCodexAccountHomes } =
+    await import('../orcad/account-launch/orcad-codex-account-homes')
+  const codexAccountHomes = orcadCodexAccountHomes(
+    () => profileStore.getSettings(),
+    registerCleanup
+  )
 
   // Gates open where each phase finishes today; RPC starts after all of them.
-  const featureReadiness = installMiodFeatureReadiness()
-  const { createMiodAccountServices } = await import('../miod/account-launch/miod-account-services')
-  const accountLaunch = createMiodAccountServices({
+  const featureReadiness = installOrcadFeatureReadiness()
+  const { createOrcadAccountServices } =
+    await import('../orcad/account-launch/orcad-account-services')
+  const accountLaunch = createOrcadAccountServices({
     store: profileStore,
     setClaudeStatusLineListener: (listener) =>
       agentHookServer.setClaudeStatusLineListener(listener),
@@ -160,10 +165,10 @@ export async function activateBackendRuntime(
   })
   const { loadAgentSessionClaimSigner } =
     await import('../runtime/agent-session/ownership/agent-session-claim-identity')
-  const { createMiodPairedEnvironmentOptions } =
-    await import('../miod/host-runtime/miod-paired-environment-options')
-  const pairedEnvironments = createMiodPairedEnvironmentOptions()
-  const runtime = new MioRuntimeService(profileStore, stats, {
+  const { createOrcadPairedEnvironmentOptions } =
+    await import('../orcad/host-runtime/orcad-paired-environment-options')
+  const pairedEnvironments = createOrcadPairedEnvironmentOptions()
+  const runtime = new OrcaRuntimeService(profileStore, stats, {
     legacyStructuredSessionTabIds: chatJournal.open.legacySessionTabIds,
     // Persistent signatures let restarted runtimes adopt PTYs owned before restart.
     agentSessionClaimSigner: loadAgentSessionClaimSigner(runtimeUserDataPath, runtimeUserDataPath),
@@ -196,20 +201,20 @@ export async function activateBackendRuntime(
   profileShutdown.paneGrids = runtime
   profileShutdown.paintLedger = runtime
   runtime.beginStructuredAgentSessionStartupOpen(chatJournal.maintenanceAfter, chatJournal.open)
-  const relay = await attachMiodRuntimeServices({
+  const relay = await attachOrcadRuntimeServices({
     runtime,
     store: profileStore,
     registerCleanup,
     attachAccounts: () => accountLaunch?.attachToRuntime(runtime)
   })
   // Restore prior desktop-pushed account selection before automations or CLI launches.
-  const { restoreMiodHostAccountLaunchEnv } =
-    await import('../miod/account-launch/miod-host-account-launch-env-store')
-  restoreMiodHostAccountLaunchEnv(runtime, runtimeUserDataPath)
+  const { restoreOrcadHostAccountLaunchEnv } =
+    await import('../orcad/account-launch/orcad-host-account-launch-env-store')
+  restoreOrcadHostAccountLaunchEnv(runtime, runtimeUserDataPath)
   featureReadiness.open('accounts')
-  sessionSearch = await startMiodHostSearchAndModels(profileStore, runtimeUserDataPath)
+  sessionSearch = await startOrcadHostSearchAndModels(profileStore, runtimeUserDataPath)
   featureReadiness.open('sessionSearch')
-  await repairMiodDuplicatePtyPanes(profileStore, runtime)
+  await repairOrcadDuplicatePtyPanes(profileStore, runtime)
 
   // Status changes must republish session.tabs to paired clients.
   uninstallHookStatusRepublish = installHookStatusSessionTabsRepublish(
@@ -234,41 +239,41 @@ export async function activateBackendRuntime(
   // Recover browser/orchestration authority before clients attach to the runtime graph.
   runtime.rehydrateClientHostedBrowserPages()
 
-  await restoreMiodTerminalAuthority(runtime, timed, featureReadiness)
+  await restoreOrcadTerminalAuthority(runtime, timed, featureReadiness)
   runtime.agentTransitions.seedRestoredRows()
   void runtime.sidebarFacts?.reconcileSortStampTiers(getLocalPtyProvider())
 
-  registerMiodRuntimeShutdownSteps(runtime, registerCleanup)
+  registerOrcadRuntimeShutdownSteps(runtime, registerCleanup)
 
   // Recovery establishes terminal/dispatch identities before fencing observations.
   observedStatusCapture.attach(runtime)
   agentHookServer.setCliWriterExecutionMatcher(observedPaneIdentities, runtime)
   agentHookServer.setClaudePermissionHolds(runtime.terminalWorkerApprovals)
-  await publishMiodRuntimeGraph(runtime)
+  await publishOrcadRuntimeGraph(runtime)
 
-  const connector = await installMiodConnectorHost(runtime, profileStore, registerCleanup)
+  const connector = await installOrcadConnectorHost(runtime, profileStore, registerCleanup)
 
-  const bindHost = resolveMiodBindHost(options.bind)
-  bindMiodStopTerminalAdmission(runtime.terminalUpdateAdmission)
-  const rpc = createMiodRuntimeRpcServer(runtime, runtimeUserDataPath, options, bindHost)
+  const bindHost = resolveOrcadBindHost(options.bind)
+  bindOrcadStopTerminalAdmission(runtime.terminalUpdateAdmission)
+  const rpc = createOrcadRuntimeRpcServer(runtime, runtimeUserDataPath, options, bindHost)
   pairedEnvironments.bindRpc(rpc)
   runtime.setAgentSenderPeerKey(() => rpc.getE2EEPublicKey())
   // Stop RPC before cleanup can tear down writers and runtime state.
   registerCleanup(() => rpc.stop())
   await timed('rpc', () => rpc.start())
   worktreeRemovalLifetime.resume(() => runtime.finishInterruptedWorktreeRemovals())
-  startMiodSchedulers(runtime, profileStore, usageClients, registerCleanup)
+  startOrcadSchedulers(runtime, profileStore, usageClients, registerCleanup)
   connector.connect()
   relay.start(rpc)
-  startMiodDesktopPushService(runtime, rpc)
-  console.error(`[miod] ${describeMiodBindExposure(bindHost)}`)
+  startOrcadDesktopPushService(runtime, rpc)
+  console.error(`[orcad] ${describeOrcadBindExposure(bindHost)}`)
 
-  const readiness = await buildMiodServeReadiness({
+  const readiness = await buildOrcadServeReadiness({
     options,
     runtimeId: runtime.getRuntimeId(),
     rpc,
     collectHealth: () =>
-      collectMiodHealth(
+      collectOrcadHealth(
         getAppEnvironment().getVersion(),
         profileStateAuthority,
         idleExitStartup.previousIdleStop
@@ -278,15 +283,15 @@ export async function activateBackendRuntime(
   await new ServeReadinessPublisher().publish(readiness, servePublishMode(options))
   // Background chat-journal maintenance, CI-line watches and runtime release reclaim start once this host is serving.
   chatJournal.serving(runtime)
-  await startMiodManagedRuntimeReleases(runtime)
+  await startOrcadManagedRuntimeReleases(runtime)
   reportStartupTiming()
   managedAgentHooks.readinessPublished()
 
   await idleExitStartup.start({
     rpc,
     agentStates: () => agentHookServer.getStatusSnapshot(),
-    hasStagedMigration: () => profileStore.hasStagedMiodMigrationCatalog(),
-    automationsBusy: () => miodSchedulersKeepHostBusy(runtime, profileStore),
+    hasStagedMigration: () => profileStore.hasStagedOrcadMigrationCatalog(),
+    automationsBusy: () => orcadSchedulersKeepHostBusy(runtime, profileStore),
     emulatorsBusy: async () =>
       (await runtime.getEmulatorBridge()?.hasLiveManagedSessions()) ?? false,
     registerCleanup

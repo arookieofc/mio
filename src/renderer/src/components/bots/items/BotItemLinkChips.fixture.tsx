@@ -156,7 +156,7 @@ export const activeTwinOnOtherHost = defineFixture({
         id: fixtureCos.folderWorkspaceId,
         projectGroupId: 'bots',
         name: fixtureCos.name,
-        folderPath: '/home/fixture/.mio/bots/cos',
+        folderPath: '/home/fixture/.orca/bots/cos',
         executionHostId: 'runtime:studio'
       })
     ],

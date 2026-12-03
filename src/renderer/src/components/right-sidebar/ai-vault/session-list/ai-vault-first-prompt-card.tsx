@@ -16,11 +16,11 @@ function canLoadFullFirstPrompt(
   session: Pick<AiVaultSession, 'executionHostId' | 'filePath'>
 ): boolean {
   type WebClientGlobal = typeof globalThis & {
-    __MIO_WEB_CLIENT__?: boolean
+    __ORCA_WEB_CLIENT__?: boolean
   }
   const nativeGlobal: WebClientGlobal = globalThis
   const runtimeSession =
-    nativeGlobal.__MIO_WEB_CLIENT__ === true && session.executionHostId.startsWith('runtime:')
+    nativeGlobal.__ORCA_WEB_CLIENT__ === true && session.executionHostId.startsWith('runtime:')
   return (
     (session.executionHostId === LOCAL_EXECUTION_HOST_ID || runtimeSession) &&
     Boolean(session.filePath.trim()) &&

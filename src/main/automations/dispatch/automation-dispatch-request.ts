@@ -29,7 +29,10 @@ import {
   automationRunFailure,
   type AutomationRunFailure
 } from '../../../shared/automations/history/automation-run-failure-copy'
-import { isMiodFencedAutomation, MIOD_FENCED_AUTOMATION } from '../ownership/miod-fenced-automation'
+import {
+  isOrcadFencedAutomation,
+  ORCAD_FENCED_AUTOMATION
+} from '../ownership/orcad-fenced-automation'
 import { AutomationDispatchCancelledError } from './automation-dispatch-cancelled-error'
 import { isTuiAgent } from '../../../shared/agent-launch/catalog/tui-agent-config'
 
@@ -85,7 +88,9 @@ export async function requestAutomationDispatch(
   const expectedDestination = expectedTarget.ok ? destination(expectedTarget) : undefined
   const readRun = (): AutomationRun => {
     if (!ctx.isActive()) {
-      throw new AutomationDispatchCancelledError('Mio stopped before this automation could launch.')
+      throw new AutomationDispatchCancelledError(
+        'Orca stopped before this automation could launch.'
+      )
     }
     const current = ctx.store.listAutomationRuns(automation.id).find((entry) => entry.id === run.id)
     if (!current || !ctx.store.listAutomations().some((entry) => entry.id === automation.id)) {
@@ -94,8 +99,8 @@ export async function requestAutomationDispatch(
       )
     }
     // A refusal row would change the fenced export; restart strands the run instead.
-    if (isMiodFencedAutomation(ctx.store, automation)) {
-      throw new AutomationDispatchCancelledError(MIOD_FENCED_AUTOMATION)
+    if (isOrcadFencedAutomation(ctx.store, automation)) {
+      throw new AutomationDispatchCancelledError(ORCAD_FENCED_AUTOMATION)
     }
     return current
   }

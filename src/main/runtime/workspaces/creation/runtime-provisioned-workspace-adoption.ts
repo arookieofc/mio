@@ -5,9 +5,9 @@ import {
   type RuntimeProvisionedRootRequest
 } from './runtime-provisioned-root-adoption'
 import type { CreateWorktreeResult } from '../../../../shared/worktree/create-types'
-import { MioRuntimeWithCreateManagedWorktree } from './workspace-creation'
+import { OrcaRuntimeWithCreateManagedWorktree } from './workspace-creation'
 
-export abstract class RuntimeProvisionedWorkspaceAdoption extends MioRuntimeWithCreateManagedWorktree {
+export abstract class RuntimeProvisionedWorkspaceAdoption extends OrcaRuntimeWithCreateManagedWorktree {
   async adoptManagedProvisionedRoot(
     repoSelector: string,
     request: RuntimeProvisionedRootRequest

@@ -2,7 +2,7 @@ import React, { useId, useMemo, useRef, useState } from 'react'
 import { Settings } from 'lucide-react'
 import { useAppStore } from '@/store/index'
 import { cn } from '@/lib/class-names'
-import type { MioProfileCloudSummary } from '../../../../shared/mio-profiles/mio-profiles'
+import type { OrcaProfileCloudSummary } from '../../../../shared/orca-profiles/orca-profiles'
 import { useTranslate } from '@/i18n/use-translate'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { DropdownMenu, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
@@ -24,19 +24,19 @@ const LazyAppRailAccountMenuContent = lazyWithRetry(
   { reloadKey: 'app-rail-account-menu-content' }
 )
 
-const LazyMioProfileSignOutConfirmDialog = lazyWithRetry(
+const LazyOrcaProfileSignOutConfirmDialog = lazyWithRetry(
   () =>
-    import('@/components/mio-profiles/MioProfileSignOutConfirmDialog').then((module) => ({
-      default: module.MioProfileSignOutConfirmDialog
+    import('@/components/orca-profiles/OrcaProfileSignOutConfirmDialog').then((module) => ({
+      default: module.OrcaProfileSignOutConfirmDialog
     })),
-  { reloadKey: 'mio-profile-sign-out-confirm-dialog' }
+  { reloadKey: 'orca-profile-sign-out-confirm-dialog' }
 )
 
 export type AppRailAccount = { name: string; email: string | undefined; initial: string }
 
 /** How the signed-in account reads on the rail: its name (else email, else `fallbackName`) and that name's initial. */
 export function appRailAccount(
-  cloud: MioProfileCloudSummary | undefined,
+  cloud: OrcaProfileCloudSummary | undefined,
   fallbackName: string
 ): AppRailAccount {
   const email = cloud?.email.trim() || undefined
@@ -67,10 +67,10 @@ export function AppRailAccountMenu({
   tabStop: boolean
 }): React.JSX.Element {
   const t = useTranslate()
-  const signedIn = useAppStore((s) => s.mioProfileAuthStatus?.state === 'connected')
+  const signedIn = useAppStore((s) => s.orcaProfileAuthStatus?.state === 'connected')
   // A stable store reference, so the rail re-renders only when the auth status changes.
-  const cloud = useAppStore((s) => s.mioProfileAuthStatus?.cloud)
-  const fallbackName = t('auto.components.settings.mioAccount.account', 'Mio account')
+  const cloud = useAppStore((s) => s.orcaProfileAuthStatus?.cloud)
+  const fallbackName = t('auto.components.settings.orcaAccount.account', 'Orca account')
   const account = useMemo(
     () => (signedIn ? appRailAccount(cloud, fallbackName) : null),
     [signedIn, cloud, fallbackName]
@@ -97,7 +97,7 @@ export function AppRailAccountMenu({
       return
     }
     setSigningOut(true)
-    const result = await useAppStore.getState().signOutCurrentMioProfile()
+    const result = await useAppStore.getState().signOutCurrentOrcaProfile()
     setSigningOut(false)
     if (result) {
       setSignOutOpen(false)
@@ -188,7 +188,7 @@ export function AppRailAccountMenu({
       ) : null}
       {hasOpenedSignOut ? (
         <React.Suspense fallback={null}>
-          <LazyMioProfileSignOutConfirmDialog
+          <LazyOrcaProfileSignOutConfirmDialog
             open={signOutOpen}
             onOpenChange={setSignOutOpen}
             onConfirm={() => void confirmSignOut()}

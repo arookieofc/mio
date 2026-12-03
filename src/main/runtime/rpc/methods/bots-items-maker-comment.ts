@@ -31,12 +31,12 @@ export async function commentAsMaker(
     // Never another chat: the comment is about this one's work.
     throw new BotItemError(
       'item_closed',
-      `The chat item ${item.number} is in was closed, so nothing was sent. Ask ${target?.name ?? 'its bot'} with \`mio orchestration send --to bot:<name>\` instead.`
+      `The chat item ${item.number} is in was closed, so nothing was sent. Ask ${target?.name ?? 'its bot'} with \`orca orchestration send --to bot:<name>\` instead.`
     )
   }
   const sent = await sendItemRequest(context, {
     type: 'status',
-    to: `mio_session_id:${chat.sessionId}`,
+    to: `orca_session_id:${chat.sessionId}`,
     messageId: `msg_item_${randomUUID().replaceAll('-', '')}`,
     ...botItemMakerCommentMail(item, writer.bot.name, text, images)
   })

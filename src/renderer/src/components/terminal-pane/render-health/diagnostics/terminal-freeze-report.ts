@@ -41,12 +41,12 @@ export async function buildTerminalFreezeReport(): Promise<TerminalFreezeReport>
 }
 
 type TerminalFreezeReportWindow = Window & {
-  __mioTerminalFreezeReport?: () => Promise<TerminalFreezeReport>
+  __orcaTerminalFreezeReport?: () => Promise<TerminalFreezeReport>
 }
 
 export function installTerminalFreezeReport(): void {
   if (typeof window === 'undefined') {
     return
   }
-  ;(window as TerminalFreezeReportWindow).__mioTerminalFreezeReport = buildTerminalFreezeReport
+  ;(window as TerminalFreezeReportWindow).__orcaTerminalFreezeReport = buildTerminalFreezeReport
 }

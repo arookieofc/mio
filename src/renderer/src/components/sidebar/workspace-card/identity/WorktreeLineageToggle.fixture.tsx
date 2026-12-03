@@ -11,8 +11,8 @@ import { chatPaneKey } from '../../../../../../shared/agent-session/view/structu
 
 const repo: Repo = {
   id: 'lineage-preview',
-  path: '/preview/mio',
-  displayName: 'mio',
+  path: '/preview/orca',
+  displayName: 'orca',
   badgeColor: '',
   addedAt: 1
 }
@@ -21,7 +21,7 @@ function worktree(id: string, displayName: string): Worktree {
     id,
     displayName,
     repoId: repo.id,
-    path: `/preview/mio/${id}`,
+    path: `/preview/orca/${id}`,
     branch: id,
     head: 'abc123',
     isBare: false,

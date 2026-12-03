@@ -26,7 +26,7 @@ export const WINDOWS_PROCESS_TREE_REQUIRED = [
 export const WINDOWS_REGISTRY_REQUIRED = [
   'package.json',
   'index.js',
-  'build/Release/mio_windows_registry.node'
+  'build/Release/orca_windows_registry.node'
 ] as const
 
 export type CopyOp = {
@@ -51,11 +51,11 @@ export type DaemonHostSources = {
 }
 
 export function daemonHostProcessPackageDir(sources: DaemonHostSources): string {
-  return join(sources.resourcesPath, 'node_modules', '@mio', 'process-host')
+  return join(sources.resourcesPath, 'node_modules', '@orca', 'process-host')
 }
 
 export function daemonHostWindowsRegistryDir(sources: DaemonHostSources): string {
-  return join(sources.resourcesPath, 'node_modules', '@mio', 'windows-registry')
+  return join(sources.resourcesPath, 'node_modules', '@orca', 'windows-registry')
 }
 
 function daemonHostNodePtyDir(sources: DaemonHostSources): string {

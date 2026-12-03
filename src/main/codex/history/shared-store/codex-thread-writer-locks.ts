@@ -3,8 +3,8 @@ import { access, mkdir, readdir } from 'node:fs/promises'
 import { join } from 'node:path'
 import { createInterface } from 'node:readline'
 import type { ChildProcessWithoutNullStreams } from 'node:child_process'
-import { spawnProcess } from '@mio/process-host'
-import { windowsPowerShellPath } from '@mio/process-host/windows-system-binary'
+import { spawnProcess } from '@orca/process-host'
+import { windowsPowerShellPath } from '@orca/process-host/windows-system-binary'
 import { isDefinitiveAbsence } from '../../../../shared/errors/definitive-filesystem-absence'
 import { DirectoryLinkError, lstatIfPresent } from '../../../filesystem/merged-directory-link'
 import {
@@ -51,7 +51,7 @@ async function startProbe(
   hold: boolean,
   threadIds: readonly string[] = []
 ): Promise<LockHold | null> {
-  const env = { ...process.env, MIO_CODEX_THREAD_IDS: threadIds.join(',').toLowerCase() }
+  const env = { ...process.env, ORCA_CODEX_THREAD_IDS: threadIds.join(',').toLowerCase() }
   if (process.platform === 'win32') {
     return runProbe(
       {
@@ -59,8 +59,8 @@ async function startProbe(
         args: ['-NoLogo', '-NoProfile', '-NonInteractive', '-Command', POWERSHELL_PROBE],
         env: {
           ...env,
-          MIO_CODEX_THREAD_LOCKS: dirs.join('|'),
-          MIO_CODEX_HOLD: hold ? '1' : '0'
+          ORCA_CODEX_THREAD_LOCKS: dirs.join('|'),
+          ORCA_CODEX_HOLD: hold ? '1' : '0'
         }
       },
       hold

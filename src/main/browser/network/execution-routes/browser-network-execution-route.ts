@@ -46,7 +46,7 @@ const nativeDialer: BrowserNetworkTunnelDialer = {
   openTransport: openConnectedSocket
 }
 
-// Paired clients choose these destinations, so the host refuses metadata and its own Mio listeners.
+// Paired clients choose these destinations, so the host refuses metadata and its own Orca listeners.
 const guardedNativeDialer: BrowserNetworkTunnelDialer = {
   connect: (target) =>
     connect({

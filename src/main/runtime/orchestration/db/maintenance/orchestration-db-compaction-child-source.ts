@@ -51,7 +51,7 @@ if (!target) {
 // main thread stays free to stop it at the budget, or once the app is gone, killed or not.
 export const compactionChildSource = `
 const { Worker } = require('node:worker_threads');
-const { filename, target, truncate, budgetMs } = JSON.parse(process.env.MIO_ORCHESTRATION_COMPACTION);
+const { filename, target, truncate, budgetMs } = JSON.parse(process.env.ORCA_ORCHESTRATION_COMPACTION);
 const stop = () => process.kill(process.pid, 'SIGKILL');
 setTimeout(stop, budgetMs);
 // The app never writes stdin; its end closes when the app exits.

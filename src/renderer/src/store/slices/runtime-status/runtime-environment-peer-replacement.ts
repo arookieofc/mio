@@ -1,11 +1,11 @@
 import {
-  getMiodSshDeployment,
+  getOrcadSshDeployment,
   type PublicKnownRuntimeEnvironment
 } from '../../../../../shared/remote-runtime/host-catalog/runtime-environments'
 
 type CatalogEnvironment = Pick<
   PublicKnownRuntimeEnvironment,
-  'id' | 'createdAt' | 'pairingRevision' | 'miodDeployment' | 'hostKeyFingerprint'
+  'id' | 'createdAt' | 'pairingRevision' | 'orcadDeployment' | 'hostKeyFingerprint'
 >
 
 /** Ids whose pairing rotated since the previous catalog. */
@@ -30,12 +30,12 @@ function sameRegistration(
   after: CatalogEnvironment | undefined
 ): boolean {
   // Hand-paired replacement requires both saved keys; without them identity cannot be proven.
-  if (before && after && !before.miodDeployment && !after.miodDeployment) {
+  if (before && after && !before.orcadDeployment && !after.orcadDeployment) {
     return Boolean(before.hostKeyFingerprint && after.hostKeyFingerprint)
   }
   // Why SSH only: a WSL deployment takes the stricter re-pair path until its host identity lands.
-  const left = before && getMiodSshDeployment(before)
-  const right = after && getMiodSshDeployment(after)
+  const left = before && getOrcadSshDeployment(before)
+  const right = after && getOrcadSshDeployment(after)
   return Boolean(
     left &&
     right &&

@@ -135,11 +135,11 @@ function DialogHeadline({
         {unsupported === 'connect-host'
           ? t(
               'auto.components.skills.SkillFreshnessUpdateDialog.connectHost',
-              'Connect to this SSH host to check its Mio skills.'
+              'Connect to this SSH host to check its Orca skills.'
             )
           : t(
               'auto.components.skills.SkillFreshnessUpdateDialog.updateServer',
-              'Update Mio on the server to update its Mio skills.'
+              'Update Orca on the server to update its Orca skills.'
             )}
       </p>
     )

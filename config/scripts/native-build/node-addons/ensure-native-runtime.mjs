@@ -12,7 +12,7 @@ import {
   stageWindowsProcessTreeNodeAddonApiHeaders,
   windowsProcessTreeAddonPath
 } from '../windows/windows-process-tree-gyp-rebuild.mjs'
-import { runProcessSync } from '@mio/process-host'
+import { runProcessSync } from '@orca/process-host'
 import { describeProcessFailure } from '../../tool-invocation/process-failure-message.mjs'
 import { ensureUnpackagedProviderExec } from '../posix/unpackaged-provider-exec.mjs'
 import {
@@ -190,17 +190,17 @@ function loadNativeModule(moduleName) {
     }
     return
   }
-  if (moduleName === '@mio/windows-notifications') {
+  if (moduleName === '@orca/windows-notifications') {
     require(moduleName).getFocusAssistState()
     return
   }
-  if (moduleName === '@mio/windows-registry') {
+  if (moduleName === '@orca/windows-registry') {
     const registry = require(moduleName)
     // Why: the package defers loading its .node addon until the first registry call.
     registry.getRegistryKey(registry.HK.CU, 'Environment')
     return
   }
-  if (moduleName === '@mio/windows-security') {
+  if (moduleName === '@orca/windows-security') {
     const security = require(moduleName)
     // currentUserSid loads the addon; a stale build that still loads lacks the newest export.
     if (!security.currentUserSid() || !security.hasNativeExport('tcpClientOwnerAsync')) {
@@ -228,7 +228,7 @@ function loadNodePtyNativeModule() {
   assertNodePtyJobOwnership({ nativeName, native, addonPath })
   if (requiresPatchedNodePtySourceBuild() && !isSourceBuildDir(native?.dir)) {
     throw new Error(
-      `node-pty resolved to ${native.dir}; expected build/Release so Mio's node-pty patch is active`
+      `node-pty resolved to ${native.dir}; expected build/Release so Orca's node-pty patch is active`
     )
   }
 }
@@ -251,7 +251,7 @@ function getPatchedNodePtyRebuildReason() {
     return null
   }
 
-  // Loadable upstream prebuilds lack Mio patches; require source-built build/Release artifacts on both platforms.
+  // Loadable upstream prebuilds lack Orca patches; require source-built build/Release artifacts on both platforms.
   const nodePtyDir = resolve(projectDir, 'node_modules', 'node-pty')
   const artifactPaths = nodePtyBuildArtifactPaths(nodePtyDir)
   const missingArtifact = artifactPaths.find((artifactPath) => !existsSync(artifactPath))

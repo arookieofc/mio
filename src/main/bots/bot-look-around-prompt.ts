@@ -3,7 +3,7 @@ import { BOT_QUIET_MARKER } from '../../shared/bot-quiet-result'
 import { SUGGESTION_LIMITS } from '../../shared/bots/bot-look-around'
 import { fenceQuotedText } from '../../shared/quoted-text-fence'
 import { BOT_ACTIVE_WORK, type BotIdleItem } from './bot-active-work'
-import { BOT_MIO_CLI } from './bot-preamble'
+import { BOT_ORCA_CLI } from './bot-preamble'
 import type { lookHistory } from './bot-look-around-state'
 
 const DEFAULT_FOCUS =
@@ -34,7 +34,7 @@ export function lookAroundPrompt(input: {
   focus: string
   history: ReturnType<typeof lookHistory>
 }): string {
-  const cli = BOT_MIO_CLI
+  const cli = BOT_ORCA_CLI
   return [
     `${LOOK_AROUND_PROMPT_OPENING} and suggest up to ${SUGGESTION_LIMITS.perRun} next steps for their Suggestions list.`,
     '',

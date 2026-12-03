@@ -1,1 +1,1 @@
-export const GIT_GRAPH_REFRESH_EVENT = 'mio:git-graph-refresh'
+export const GIT_GRAPH_REFRESH_EVENT = 'orca:git-graph-refresh'

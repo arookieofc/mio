@@ -1,4 +1,4 @@
-import type { MioRuntimeService } from '../../../mio-runtime'
+import type { OrcaRuntimeService } from '../../../orca-runtime'
 import type { OrchestrationCompatibilityCallerAuthority } from '../../../orchestration/terminal-authority/orchestration-compatibility-authority'
 import type { OrchestrationDb } from '../../../orchestration/db/orchestration-db'
 import type { LegacyCompatibilityPrincipalRow } from '../../../orchestration/db/orchestration-records'
@@ -14,7 +14,7 @@ import {
 } from './orchestration-legacy-process-identity'
 
 export class LegacyCoordinatorAuthority {
-  constructor(private readonly runtime: MioRuntimeService) {}
+  constructor(private readonly runtime: OrcaRuntimeService) {}
 
   resolve(
     request: RpcRequest,
@@ -30,7 +30,7 @@ export class LegacyCoordinatorAuthority {
     if (requestedRun !== adoption.adopted_run_id) {
       return undefined
     }
-    const candidate = db.resolveLegacyCoordinatmiondidate({
+    const candidate = db.resolveLegacyCoordinatorCandidate({
       runId: adoption.adopted_run_id,
       terminalHandle: request.orchestrationCompatibilityEvidence?.terminalHandle,
       paneKey: request.orchestrationCompatibilityEvidence?.paneKey

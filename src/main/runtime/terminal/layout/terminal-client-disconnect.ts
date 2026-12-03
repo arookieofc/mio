@@ -1,8 +1,8 @@
-import { MioRuntimeWithHasRecentTerminalOutputPath } from '../output/terminal-output-path'
+import { OrcaRuntimeWithHasRecentTerminalOutputPath } from '../output/terminal-output-path'
 import type { RuntimeTerminalDriverState } from '../../../../shared/remote-runtime/session-graph/runtime-session-contracts'
 import type { RuntimeFileCommandSurface } from '../../construction/runtime-file-command-surface'
 
-export abstract class MioRuntimeWithOnClientDisconnected extends MioRuntimeWithHasRecentTerminalOutputPath {
+export abstract class OrcaRuntimeWithOnClientDisconnected extends OrcaRuntimeWithHasRecentTerminalOutputPath {
   abstract getMobileDisplayMode(ptyId: string): 'auto' | 'desktop'
   protected abstract pickMostRecentActor(
     inner: Map<string, { clientId: string; lastActedAt: number }>

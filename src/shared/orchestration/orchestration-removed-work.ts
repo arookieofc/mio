@@ -42,14 +42,14 @@ export const REMOVED_WORK_LINEAGE_FIELDS = {
     creatorDispatchId: text,
     creatorHandle: text,
     creatorPaneKey: text,
-    creatorMioSessionId: text,
+    creatorOrcaSessionId: text,
     assigneeHandle: text,
     assigneePaneKey: text,
-    assigneeMioSessionId: text,
+    assigneeOrcaSessionId: text,
     hostScope: text,
     depth: int,
     status: text,
-    // Null when no exit was ever recorded; an exit Mio could not certify is saved as 'unknown'.
+    // Null when no exit was ever recorded; an exit Orca could not certify is saved as 'unknown'.
     terminationReason: text,
     createdAt: text
   },

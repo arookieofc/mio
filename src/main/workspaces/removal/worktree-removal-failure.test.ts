@@ -5,11 +5,11 @@ import { describeRemovalFailure } from '../../filesystem/host-tree-removal-failu
 import { failureLeftByGit } from './worktree-removal-failure'
 
 const hostPlatform = Object.getOwnPropertyDescriptor(process, 'platform')
-const worktreePath = join(tmpdir(), 'mio-missing-worktree-removal-failure')
+const worktreePath = join(tmpdir(), 'orca-missing-worktree-removal-failure')
 const record = {
   worktreeId: 'repo::wt',
   repoId: 'repo',
-  repoPath: join(tmpdir(), 'mio-missing-repo'),
+  repoPath: join(tmpdir(), 'orca-missing-repo'),
   worktreePath,
   branch: 'feature',
   head: '',

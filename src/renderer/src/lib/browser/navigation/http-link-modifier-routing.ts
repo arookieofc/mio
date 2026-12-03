@@ -3,12 +3,12 @@ export function resolveModifierRouting(
   modifierHeld: boolean,
   openLinksInApp: boolean,
   modifierInverts: boolean
-): { wantsMio: boolean; wantsSystemBrowser: boolean } {
+): { wantsOrca: boolean; wantsSystemBrowser: boolean } {
   if (!modifierHeld) {
-    return { wantsMio: false, wantsSystemBrowser: false }
+    return { wantsOrca: false, wantsSystemBrowser: false }
   }
   if (!modifierInverts) {
-    return { wantsMio: false, wantsSystemBrowser: true }
+    return { wantsOrca: false, wantsSystemBrowser: true }
   }
-  return { wantsMio: !openLinksInApp, wantsSystemBrowser: openLinksInApp }
+  return { wantsOrca: !openLinksInApp, wantsSystemBrowser: openLinksInApp }
 }

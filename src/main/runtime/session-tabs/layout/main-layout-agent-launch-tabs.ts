@@ -1,5 +1,5 @@
 // Main-owned early launch tabs are written before launch and withdrawn through main close; paired-runtime workspaces retain window relay.
-import { MioRuntimeWithCloseStructuredAgentSessionTab } from '../chat/structured-session-tab-close'
+import { OrcaRuntimeWithCloseStructuredAgentSessionTab } from '../chat/structured-session-tab-close'
 import type {
   AgentLaunchTabPublished,
   AgentLaunchTabPublishRequest
@@ -7,7 +7,7 @@ import type {
 import type { AgentLaunchPlacementReceipt } from '../../../../shared/agent-launch/contracts/agent-launch-intent'
 import type { AgentLaunchPaneAddress } from '../../../../shared/agent-launch/contracts/agent-launch-pane-verdict'
 import { parseExecutionHostId } from '../../../../shared/execution-host/execution-host'
-import { MIO_LAYOUT_OWNER_IS_MAIN } from '../../../../shared/workspace-layout/layout-owner-switch'
+import { ORCA_LAYOUT_OWNER_IS_MAIN } from '../../../../shared/workspace-layout/layout-owner-switch'
 import type { RuntimePtyWorktreeRecord } from '../../terminal/records/runtime-terminal-state-records'
 import type { TerminalIdentityReadContext } from '../../terminal/query/terminal-identity-read-context'
 
@@ -23,7 +23,7 @@ function placementFallback(
   return asked?.afterTabId !== undefined && !anchored ? 'active-group' : undefined
 }
 
-export abstract class MioRuntimeWithMainLayoutAgentLaunchTabs extends MioRuntimeWithCloseStructuredAgentSessionTab {
+export abstract class OrcaRuntimeWithMainLayoutAgentLaunchTabs extends OrcaRuntimeWithCloseStructuredAgentSessionTab {
   protected abstract getPtyRecordForPaneKey(
     paneKey: string,
     context?: TerminalIdentityReadContext
@@ -33,7 +33,7 @@ export abstract class MioRuntimeWithMainLayoutAgentLaunchTabs extends MioRuntime
   hasLiveTerminalForPaneKey(paneKey: string, context?: TerminalIdentityReadContext): boolean {
     const pty = this.getPtyRecordForPaneKey(paneKey, context)
     // Main's bound terminal may survive listing gaps; only certified exit frees its pane.
-    return MIO_LAYOUT_OWNER_IS_MAIN
+    return ORCA_LAYOUT_OWNER_IS_MAIN
       ? !!pty && this.getPtyLivenessVerdict(pty.ptyId)?.status !== 'exited'
       : pty?.connected === true
   }

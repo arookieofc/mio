@@ -1,11 +1,11 @@
-import { resolveMiodBindHost } from '../../../shared/remote-runtime/miod-lifecycle/miod-bind-address'
+import { resolveOrcadBindHost } from '../../../shared/remote-runtime/orcad-lifecycle/orcad-bind-address'
 import { getPresentStringFlag } from '../../arguments/flags'
 import { RuntimeClientError } from '../connection/types'
 
 /** Convert a CLI bind value into the normalized literal address used by serve. */
 export function resolveServeBindValue(raw: string): string {
   try {
-    return resolveMiodBindHost(raw)
+    return resolveOrcadBindHost(raw)
   } catch (error) {
     throw new RuntimeClientError(
       'invalid_argument',

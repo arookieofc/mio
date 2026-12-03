@@ -1,6 +1,6 @@
 // Closing the Chat a bot's `/new` or agent change replaces. Once it is proven stopped it will never
 // read for its Runs again, so they stop naming it and a later worker ask there is told at once.
-import type { MioRuntimeService } from '../runtime/mio-runtime'
+import type { OrcaRuntimeService } from '../runtime/orca-runtime'
 import {
   closeStructuredAgentSessionChild,
   type StructuredAgentSessionCloseOutcome
@@ -10,11 +10,11 @@ import { retireChatRuns } from '../runtime/orchestration/db/runs/retired-coordin
 type Closed = Pick<StructuredAgentSessionCloseOutcome, 'stopped' | 'reason'>
 
 export async function closeReplacedBotChat(
-  runtime: MioRuntimeService,
+  runtime: OrcaRuntimeService,
   sessionId: string,
   close: (
     sessionId: string,
-    options: { runtime: MioRuntimeService }
+    options: { runtime: OrcaRuntimeService }
   ) => Promise<Closed> = closeStructuredAgentSessionChild
 ): Promise<Closed> {
   const closed = await close(sessionId, { runtime })
@@ -26,7 +26,7 @@ export async function closeReplacedBotChat(
 
 /** `/new` and an agent change alike: nothing reads the replaced Chat's unread mail again. */
 export async function dropReplacedChatMail(
-  runtime: MioRuntimeService,
+  runtime: OrcaRuntimeService,
   botId: string,
   replaced: string | null
 ): Promise<void> {

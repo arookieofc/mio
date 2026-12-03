@@ -1,16 +1,15 @@
 import type { SleptMailboxWake } from './slept-mailbox-wake'
-import type { OrchestrationDb } from '../../db/orchestration-db'
 import { mailWakeObligation, type SleptMailRecord } from './mail-wake-obligation'
 import { TUI_AGENT_DISPLAY_NAMES } from '../../../../../shared/agent-launch/catalog/tui-agent-display-names'
 import type { MailboxDeliveryHold } from '../delivery-hold/mailbox-delivery-hold'
-import { MioRuntimeWithPruneMobileSessionTabGroupLayout } from '../../../session-lifecycle/projection/prune-mobile-session-tab-group-layout'
+import { OrcaRuntimeWithPruneMobileSessionTabGroupLayout } from '../../../session-lifecycle/projection/prune-mobile-session-tab-group-layout'
 import type { RuntimePtyWorktreeRecord } from '../../../terminal/records/runtime-terminal-state-records'
 import type { MailWakeInvocations } from './mail-wake-invocations'
 import type { MailWakeAttempts } from './mail-wake-attempts'
 import type { SleepingMailRecordIndex } from './sleeping-mail-record-index'
 import { normalizeExecutionHostId } from '../../../../../shared/execution-host/execution-host'
 
-export abstract class RuntimeMailWakeAdmission extends MioRuntimeWithPruneMobileSessionTabGroupLayout {
+export abstract class RuntimeMailWakeAdmission extends OrcaRuntimeWithPruneMobileSessionTabGroupLayout {
   protected abstract readonly mailWakeInvocations: MailWakeInvocations
   protected abstract readonly mailWakeAttempts: MailWakeAttempts
   protected abstract settleMailWakeAttempt(record: SleptMailRecord): void
@@ -20,7 +19,6 @@ export abstract class RuntimeMailWakeAdmission extends MioRuntimeWithPruneMobile
   protected abstract readonly sleptMailboxWake: SleptMailboxWake
   protected abstract watchSleepingMail(): void
   protected abstract owesAnySleepingMail(): boolean
-  protected abstract publishSleepingMail(scope: { mailboxes: Iterable<string> }): void
   protected abstract getPtyRecordForPaneKey(paneKey: string): RuntimePtyWorktreeRecord | null
   /** A pane woken for something other than mail; its custody is not this mail's to settle. */
   protected holdsSleptPaneWake(_paneKey: string): boolean {
@@ -133,11 +131,6 @@ export abstract class RuntimeMailWakeAdmission extends MioRuntimeWithPruneMobile
         return
       }
     }
-  }
-
-  protected bindSleepingMailReads(db: OrchestrationDb): void {
-    db.mailReadWanted = () => this._orchestrationDb === db && this.sleptMailboxWake.hasTrackedMail
-    db.mailReadListener = (mailboxes) => this.publishSleepingMail({ mailboxes })
   }
 
   private publishedHeldVersion = -1

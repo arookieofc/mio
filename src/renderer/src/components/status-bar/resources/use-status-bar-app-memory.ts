@@ -10,7 +10,7 @@ function usableBytes(total: number | null): number | null {
   return typeof total === 'number' && Number.isFinite(total) && total > 0 ? total : null
 }
 
-/** Mio app memory for the status bar. The timer exists only while this window is focused,
+/** Orca app memory for the status bar. The timer exists only while this window is focused,
  *  shown and not minimized (as main reports it); disabled, nothing subscribes or polls. */
 export function useStatusBarAppMemory(enabled: boolean): number | null {
   const active = useWindowActive(enabled)

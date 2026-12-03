@@ -1,10 +1,10 @@
 import type { RuntimeMobileSessionTabsResult } from '../../../../shared/remote-runtime/session-graph/runtime-session-contracts'
-import type { MioRuntimeService } from '../../mio-runtime'
+import type { OrcaRuntimeService } from '../../orca-runtime'
 import { RpcDispatcher } from '../../rpc/dispatcher'
 import { SESSION_TAB_METHODS } from '../../rpc/methods/session-tabs/session-tabs'
 
 export function openRecoveryTabsStream(
-  runtime: MioRuntimeService,
+  runtime: OrcaRuntimeService,
   id: string,
   worktree?: string,
   deviceId = 'device-a',
@@ -48,7 +48,7 @@ export function openRecoveryTabsStream(
   return { frames, errors, initial: initial.promise, completion, stop: () => stopped.abort() }
 }
 
-export async function publishRecoveryTabsGraph(runtime: MioRuntimeService): Promise<void> {
+export async function publishRecoveryTabsGraph(runtime: OrcaRuntimeService): Promise<void> {
   runtime.attachWindow(1)
   await runtime.syncWindowGraph(1, {
     tabs: [],

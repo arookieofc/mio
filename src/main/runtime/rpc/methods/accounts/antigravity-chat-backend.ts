@@ -8,13 +8,13 @@ import {
   isAntigravityHostAccountHome,
   readyAntigravityHostAcpVersion
 } from '../../../../antigravity/antigravity-host-acp'
-import { isAntigravityAgyMioAccountHome } from '../../../../antigravity/antigravity-agy-mio-home'
+import { isAntigravityAgyOrcaAccountHome } from '../../../../antigravity/antigravity-agy-orca-home'
 import { getStructuredAgentSessionHost } from '../../../../native-chat/agent-session-wire/host/structured-agent-session-registry'
 import { resolveHostStructuredAgentLaunchEnvironment } from '../../../agent-session/launch/structured-agent-launch-support'
 import { acpHostBackendInput } from '../../../../acp/launch/acp-launch-command'
 import { ANTIGRAVITY_LAUNCH_SPEC } from '../../../../antigravity/antigravity-acp-launch-spec'
-import { getProfileUserDataPath } from '../../../../mio-profiles/profile-storage-paths'
-import type { MioRuntimeService } from '../../../mio-runtime'
+import { getProfileUserDataPath } from '../../../../orca-profiles/profile-storage-paths'
+import type { OrcaRuntimeService } from '../../../orca-runtime'
 import {
   antigravityAgySignIn,
   savedChatAuthIsPersonal,
@@ -27,7 +27,7 @@ const CHAT_BACKEND_WAIT_MS = 1_500
 const LAUNCH_HOME_WAIT_MS = 1_000
 
 /** The agy new chats on this host would run, found where launches look; bare when absent. */
-async function hostAgyInput(runtime: MioRuntimeService) {
+async function hostAgyInput(runtime: OrcaRuntimeService) {
   const settings = runtime.requireStore().getSettings()
   const env = await resolveHostStructuredAgentLaunchEnvironment('antigravity', settings)
   // Someone is looking (a chat or Settings), so agy may be started once to answer.
@@ -38,31 +38,31 @@ async function hostAgyInput(runtime: MioRuntimeService) {
 
 /** Where new chats on this host run, and agy's own sign-in for those on its home. */
 async function hostChatRoute(
-  runtime: MioRuntimeService,
+  runtime: OrcaRuntimeService,
   input?: Awaited<ReturnType<typeof hostAgyInput>>
 ) {
   const settings = runtime.requireStore().getSettings()
-  const mioHome = !savedChatAuthIsPersonal(settings.antigravityChatAuth)
-  // Enterprise runs on Mio's home but with agy's login, so its sign-in is read too.
-  if (mioHome && !savedChatAuthUsesAgyLogin(settings.antigravityChatAuth)) {
-    return { agy: false as const, mioHome }
+  const orcaHome = !savedChatAuthIsPersonal(settings.antigravityChatAuth)
+  // Enterprise runs on Orca's home but with agy's login, so its sign-in is read too.
+  if (orcaHome && !savedChatAuthUsesAgyLogin(settings.antigravityChatAuth)) {
+    return { agy: false as const, orcaHome }
   }
   const agy = input === undefined ? await hostAgyInput(runtime) : input
-  return { agy: agy ? await antigravityAgySignIn(agy) : ('unknown' as const), mioHome }
+  return { agy: agy ? await antigravityAgySignIn(agy) : ('unknown' as const), orcaHome }
 }
 
 /** Asks agy's sign-in for Google-account chats without waiting, so every surface that subscribes
  *  to it (a chat, Settings) gets an answer, not only the one that asked first. */
-export function readAgySignInInBackground(runtime: MioRuntimeService): void {
+export function readAgySignInInBackground(runtime: OrcaRuntimeService): void {
   void hostChatRoute(runtime).catch((error: unknown) =>
     console.warn("[antigravity] agy's sign-in couldn't be read:", error)
   )
 }
 
 /** The HOME new host agy chats launch with, when it shares the login an account switch changes;
- *  a login shell or the agent's settings can set one other than Mio's own. Unknown after
+ *  a login shell or the agent's settings can set one other than Orca's own. Unknown after
  *  LAUNCH_HOME_WAIT_MS, or when unreadable. */
-export function sharedAgyLaunchHome(runtime: MioRuntimeService): Promise<string | undefined> {
+export function sharedAgyLaunchHome(runtime: OrcaRuntimeService): Promise<string | undefined> {
   const read = async (): Promise<string | undefined> => {
     // agy's login is in the system keyring, which every HOME shares, unless it keeps a file per HOME.
     if (process.platform === 'win32' || (await antigravityUsesFileStoreAsync(process.env))) {
@@ -70,7 +70,7 @@ export function sharedAgyLaunchHome(runtime: MioRuntimeService): Promise<string 
     }
     const settings = runtime.requireStore().getSettings()
     const env = await resolveHostStructuredAgentLaunchEnvironment('antigravity', settings)
-    // The launch environment can keep a file per HOME even where Mio's own uses the keyring.
+    // The launch environment can keep a file per HOME even where Orca's own uses the keyring.
     return (await antigravityUsesFileStoreAsync(env)) ? undefined : (env.HOME ?? env.USERPROFILE)
   }
   return withTimeout(
@@ -82,7 +82,7 @@ export function sharedAgyLaunchHome(runtime: MioRuntimeService): Promise<string 
 
 /** Adds whether new chats on this host run on agy, and so on the account these rows switch. */
 export async function withAntigravityChatBackend(
-  runtime: MioRuntimeService,
+  runtime: OrcaRuntimeService,
   target: AntigravityAccountTarget,
   state: AntigravityAccountState
 ): Promise<AntigravityAccountState> {
@@ -101,7 +101,7 @@ export async function withAntigravityChatBackend(
   const route = await withTimeout(
     hostChatRoute(runtime, input ?? undefined).catch(() => ({
       agy: 'unknown' as const,
-      mioHome: false
+      orcaHome: false
     })),
     CHAT_BACKEND_WAIT_MS,
     null
@@ -109,14 +109,14 @@ export async function withAntigravityChatBackend(
   if (route === null) {
     return { ...state, ...installed }
   }
-  const agy = route.mioHome ? false : route.agy
+  const agy = route.orcaHome ? false : route.agy
   const version = agy === 'signedIn' ? readyAntigravityHostAcpVersion() : null
   return {
     ...state,
     ...installed,
     chatUsesAgy: agy === 'signedIn',
     chatAgySignedOut: agy === 'signedOut',
-    ...(route.mioHome ? { chatKeyOnAgy: true } : {}),
+    ...(route.orcaHome ? { chatKeyOnAgy: true } : {}),
     ...(version ? { chatAgyVersion: version } : {})
   }
 }
@@ -136,8 +136,8 @@ export function restartIdleAgyChats(target: AntigravityAccountTarget): void {
   for (const id of host.loadedSessionIds()) {
     const home =
       host.sessionAgent(id) === 'antigravity' ? host.childAccountHome(id, true) : undefined
-    // Mio's homes use agy's Google login too (Enterprise, the retired server's chats).
-    if (home && (isAntigravityHostAccountHome(home) || isAntigravityAgyMioAccountHome(home))) {
+    // Orca's homes use agy's Google login too (Enterprise, the retired server's chats).
+    if (home && (isAntigravityHostAccountHome(home) || isAntigravityAgyOrcaAccountHome(home))) {
       void host.releaseIdleSession(id, true).catch((error: unknown) => {
         console.warn('[antigravity] an idle chat kept the previous account:', error)
       })

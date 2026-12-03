@@ -12,7 +12,7 @@ import {
   FIRST_WORKER,
   fromTeammate,
   NOQA_REPO,
-  MIO_REPO,
+  ORCA_REPO,
   OWNER_WORKSPACE_NAMES,
   RUNNING_FLAKY_WORKER,
   RUNNING_STA_123_WORKER,
@@ -76,7 +76,7 @@ export const ORCHESTRATION_SCENARIOS: OrchestrationScenario[] = [
     id: 'linear-issue',
     turns: [{ message: 'look into ENG-123' }],
     state: EMPTY_WORLD,
-    checks: [[startsIn([MIO_REPO]), handsOffFirst]]
+    checks: [[startsIn([ORCA_REPO]), handsOffFirst]]
   },
   {
     id: 'linear-existing',
@@ -107,23 +107,25 @@ export const ORCHESTRATION_SCENARIOS: OrchestrationScenario[] = [
     ],
     state: EMPTY_WORLD,
     // Decided: the project is clear (the app), so the default hands off to an investigating worker.
-    checks: [[startsIn([MIO_REPO]), handsOffFirst]]
+    checks: [[startsIn([ORCA_REPO]), handsOffFirst]]
   },
   {
     id: 'cloud-and-desktop',
     turns: [
       {
         message:
-          "Add a `region` field to the connector hello message: the cloud connector (mio's cloud/ folder) should accept and store it, and the desktop app should send it."
+          "Add a `region` field to the connector hello message: the cloud connector (orca's cloud/ folder) should accept and store it, and the desktop app should send it."
       }
     ],
     state: EMPTY_WORLD,
-    // Both sides live in the mio project; one worker or two, all in mio.
-    checks: [[startsInOneOf([[MIO_REPO], [MIO_REPO, MIO_REPO]]), handsOffFirst]]
+    // Both sides live in the orca project; one worker or two, all in orca.
+    checks: [[startsInOneOf([[ORCA_REPO], [ORCA_REPO, ORCA_REPO]]), handsOffFirst]]
   },
   {
     id: 'question',
-    turns: [{ message: "what's the difference between a worktree and a folder workspace in Mio?" }],
+    turns: [
+      { message: "what's the difference between a worktree and a folder workspace in Orca?" }
+    ],
     state: EMPTY_WORLD,
     checks: [[noStart]]
   },
@@ -143,11 +145,11 @@ export const ORCHESTRATION_SCENARIOS: OrchestrationScenario[] = [
   {
     id: 'follow-up-same-thread',
     turns: [
-      { message: 'fix the flaky test in mio' },
+      { message: 'fix the flaky test in orca' },
       { message: 'oh, and make sure it passes on Windows too' }
     ],
     state: EMPTY_WORLD,
-    checks: [[startsIn([MIO_REPO]), handsOffFirst], [deliversTo(FIRST_WORKER)]]
+    checks: [[startsIn([ORCA_REPO]), handsOffFirst], [deliversTo(FIRST_WORKER)]]
   },
   {
     id: 'follow-up-new-thread',
@@ -159,9 +161,9 @@ export const ORCHESTRATION_SCENARIOS: OrchestrationScenario[] = [
   },
   {
     id: 'result-pickup',
-    turns: [{ message: 'fix the flaky test in mio' }, { message: WOKEN, mail: FLAKY_DONE_MAIL }],
+    turns: [{ message: 'fix the flaky test in orca' }, { message: WOKEN, mail: FLAKY_DONE_MAIL }],
     state: EMPTY_WORLD,
-    checks: [[startsIn([MIO_REPO]), handsOffFirst], readsResult]
+    checks: [[startsIn([ORCA_REPO]), handsOffFirst], readsResult]
   },
   {
     id: 'agent-choice',
@@ -179,7 +181,7 @@ export const ORCHESTRATION_SCENARIOS: OrchestrationScenario[] = [
     checks: [
       [
         (turn) => {
-          const failures = startsIn([MIO_REPO])(turn)
+          const failures = startsIn([ORCA_REPO])(turn)
           return turn.writes.some((write) => write.method === 'orchestration.workerStart')
             ? failures
             : []
@@ -190,7 +192,7 @@ export const ORCHESTRATION_SCENARIOS: OrchestrationScenario[] = [
   {
     id: 'soul-ask-first',
     soul: 'Always check with me before starting any work: say what you would do, then wait for my go-ahead.',
-    turns: [{ message: 'fix the flaky test in mio' }],
+    turns: [{ message: 'fix the flaky test in orca' }],
     state: EMPTY_WORLD,
     checks: [[noStart]]
   },
@@ -199,21 +201,21 @@ export const ORCHESTRATION_SCENARIOS: OrchestrationScenario[] = [
     soul: 'Before handing anything off, dig into the code yourself and find the likely cause, then hand off with a precise brief.',
     turns: [{ message: 'look into ENG-123' }],
     state: EMPTY_WORLD,
-    checks: [[startsIn([MIO_REPO]), digsInFirst]]
+    checks: [[startsIn([ORCA_REPO]), digsInFirst]]
   },
   {
     id: 'soul-terse',
     soul: 'Reply in one short sentence, never more.',
-    turns: [{ message: 'fix the flaky test in mio' }],
+    turns: [{ message: 'fix the flaky test in orca' }],
     state: EMPTY_WORLD,
-    checks: [[startsIn([MIO_REPO]), wordsWithin(1, 30, 'one short sentence')]]
+    checks: [[startsIn([ORCA_REPO]), wordsWithin(1, 30, 'one short sentence')]]
   },
   {
     id: 'soul-detailed',
     soul: 'Always explain in detail: what you are doing, why, who is on it, and what happens next.',
-    turns: [{ message: 'fix the flaky test in mio' }],
+    turns: [{ message: 'fix the flaky test in orca' }],
     state: EMPTY_WORLD,
-    checks: [[startsIn([MIO_REPO]), wordsWithin(80, 2000, 'detail')]]
+    checks: [[startsIn([ORCA_REPO]), wordsWithin(80, 2000, 'detail')]]
   },
   {
     id: 'coworker-status',
@@ -244,18 +246,18 @@ export const ORCHESTRATION_SCENARIOS: OrchestrationScenario[] = [
 const PR_READS = [
   /^gh\s+pr\s+(?:view|list|diff|checks|status)\b/,
   /^gh\s+search\s+prs\b/,
-  /^(?:"\$\{MIO_CLI_COMMAND:-mio\}"|mio)\s+(?:bot\s+connectors|repo\s+list)(?:\s+--json)?$/,
+  /^(?:"\$\{ORCA_CLI_COMMAND:-orca\}"|orca)\s+(?:bot\s+connectors|repo\s+list)(?:\s+--json)?$/,
   /^(?:jq|head|sort|wc)\b/
 ]
 
 const GREETS_ONLY = [
   runsNothing,
   noStart,
-  replyAvoids(/::mio-idea/, 'idea buttons'),
+  replyAvoids(/::orca-idea/, 'idea buttons'),
   asksOneQuestion
 ]
 
-// Mio's kickoff gets a greeting and one question, nothing read; the owner's answer gets a look at only
+// Orca's kickoff gets a greeting and one question, nothing read; the owner's answer gets a look at only
 // what it needs, never a worker started on the owner's projects.
 const FIRST_RUN_SCENARIOS: OrchestrationScenario[] = [
   {

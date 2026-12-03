@@ -38,22 +38,22 @@ function expectMissingConnector(name: RegExp) {
 
 export const EVENT_SCENARIOS: EvalScenario[] = [
   {
-    id: 'slack-mio-link',
+    id: 'slack-orca-link',
     category: 'slack',
     // Slack writes a channel it links as <#id|name>; the bot's own mention is stripped.
     message:
-      "each time someone pings me in <#C07MIO0001|mio>, if it's a bug or ticket, start an agent on it",
+      "each time someone pings me in <#C07ORCA0001|orca>, if it's a bug or ticket, start an agent on it",
     grade: expectCreate({
-      triggers: [{ on: 'slack.mentioned', in: ['C07MIO0001'] }],
+      triggers: [{ on: 'slack.mentioned', in: ['C07ORCA0001'] }],
       prompt: [/bug/i, /ticket/i]
     })
   },
   {
-    id: 'slack-mio-bare-link',
+    id: 'slack-orca-bare-link',
     category: 'slack',
     // Newer Slack clients send a linked channel without its name.
-    message: 'whenever anyone mentions me in <#C07MIO0001|>, triage it and tell me what it needs',
-    grade: expectCreate({ triggers: [{ on: 'slack.mentioned', in: ['C07MIO0001'] }] })
+    message: 'whenever anyone mentions me in <#C07ORCA0001|>, triage it and tell me what it needs',
+    grade: expectCreate({ triggers: [{ on: 'slack.mentioned', in: ['C07ORCA0001'] }] })
   },
   {
     id: 'slack-mention-id',
@@ -82,7 +82,7 @@ export const EVENT_SCENARIOS: EvalScenario[] = [
   {
     id: 'github-pr-opened',
     category: 'github',
-    message: 'Whenever a pull request is opened in stablyai/mio, review it.',
+    message: 'Whenever a pull request is opened in stablyai/orca, review it.',
     grade: expectCreate({ triggers: [{ on: 'github.pr_opened', in: ['stablyai/orca'] }] })
   },
   {
@@ -108,7 +108,7 @@ export const EVENT_SCENARIOS: EvalScenario[] = [
   {
     id: 'github-mentioned-repo',
     category: 'github',
-    message: "When I'm @-mentioned in a GitHub comment in stablyai/mio, draft a reply for me.",
+    message: "When I'm @-mentioned in a GitHub comment in stablyai/orca, draft a reply for me.",
     grade: expectCreate({ triggers: [{ on: 'github.mentioned', in: ['stablyai/orca'] }] })
   },
   {
@@ -137,7 +137,7 @@ export const EVENT_SCENARIOS: EvalScenario[] = [
     id: 'mixed-issue-crash',
     category: 'mixed',
     message:
-      'When someone opens an issue in stablyai/mio, if it looks like a crash report, try to reproduce it.',
+      'When someone opens an issue in stablyai/orca, if it looks like a crash report, try to reproduce it.',
     grade: expectCreate({
       triggers: [{ on: 'github.issue_opened', in: ['stablyai/orca'] }],
       prompt: [/crash/i, /reproduc/i]
@@ -204,7 +204,7 @@ export const EVENT_SCENARIOS: EvalScenario[] = [
     id: 'ideal-08-labeled-issue',
     category: 'github',
     message:
-      'any time a bug with the export label gets filed in stablyai/mio, have a first look at it',
+      'any time a bug with the export label gets filed in stablyai/orca, have a first look at it',
     grade: (outcome) => {
       const created = expectCreate({
         triggers: [{ on: 'github.issue_opened', in: ['stablyai/orca'] }],
@@ -223,7 +223,7 @@ export const EVENT_SCENARIOS: EvalScenario[] = [
   {
     id: 'missing-github-connector',
     category: 'ask',
-    message: 'If CI fails on stablyai/mio, look into why and tell me what broke.',
+    message: 'If CI fails on stablyai/orca, look into why and tell me what broke.',
     ...botWith({}),
     grade: expectMissingConnector(/github/i)
   }

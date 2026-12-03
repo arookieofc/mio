@@ -1,4 +1,4 @@
-import type { MioRuntimeService } from '../../../mio-runtime'
+import type { OrcaRuntimeService } from '../../../orca-runtime'
 import { parseWorkspaceKey } from '../../../../../shared/workspace/identity/workspace-scope'
 import type { ExecutionHostId } from '../../../../../shared/execution-host/execution-host'
 import { resolveQualifiedFolderWorkspace } from '../../../../../shared/folder-workspaces/folder-workspace-execution-host'
@@ -10,7 +10,7 @@ import { resolveWorktreeHostRouting } from '../../../workspaces/catalog/worktree
 
 export async function resolveQualifiedAgentDetectionHost(
   runtime: Pick<
-    MioRuntimeService,
+    OrcaRuntimeService,
     'requireStore' | 'resolveAgentDetectionHost' | 'showManagedWorktree'
   >,
   params: {
@@ -19,8 +19,8 @@ export async function resolveQualifiedAgentDetectionHost(
     repoId?: string
     configuredWindowsRuntime?: true
   },
-  selectedWorktree?: Awaited<ReturnType<MioRuntimeService['showManagedWorktree']>>,
-  selectedFolder?: NonNullable<ReturnType<MioRuntimeService['resolveManagedFolderWorkspace']>>
+  selectedWorktree?: Awaited<ReturnType<OrcaRuntimeService['showManagedWorktree']>>,
+  selectedFolder?: NonNullable<ReturnType<OrcaRuntimeService['resolveManagedFolderWorkspace']>>
 ) {
   if (params.configuredWindowsRuntime) {
     return resolveConfiguredWindowsAgentDetectionHost(runtime.requireStore())

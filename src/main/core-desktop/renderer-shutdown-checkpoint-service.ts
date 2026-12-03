@@ -5,14 +5,14 @@ import {
 } from '../../shared/execution-host/execution-host'
 import type { SleepingAgentSessionRecord } from '../../shared/agent-session/lifecycle/agent-session-resume'
 import { applyCommandToSession } from '../persistence/terminal-topology/pane-admission/terminal-pane-admission'
-import type { PersistedUIState } from '../../shared/mio-profiles/persisted-ui-state-types'
+import type { PersistedUIState } from '../../shared/orca-profiles/persisted-ui-state-types'
 import type { WorkspaceSessionState } from '../../shared/workspace-session/workspace-session-state-types'
 import type { Store } from '../persistence/loading-store/store'
-import { isFrozenMiodSourceSessionPartition } from '../persistence/migrating-miod-catalog/source/catalog/miod-source-visibility'
+import { isFrozenOrcadSourceSessionPartition } from '../persistence/migrating-orcad-catalog/source/catalog/orcad-source-visibility'
 import { isWslMoveWindowWriteHeld } from '../persistence/moving-wsl-projects/quiescence/wsl-move-window-write-hold'
 import { windowViewSaveForMain, type ReconnectFactsFor } from '../persistence/window-save-view'
 import { reportWindowSaveDrift } from '../persistence/window-save-divergence'
-import { MIO_LAYOUT_OWNER_IS_MAIN } from '../../shared/workspace-layout/layout-owner-switch'
+import { ORCA_LAYOUT_OWNER_IS_MAIN } from '../../shared/workspace-layout/layout-owner-switch'
 import { formatShutdownCheckpointFailureReason } from '../../shared/app-lifecycle/shutdown/renderer-shutdown-events'
 import type { DesktopRelayWrite } from '../../shared/workspace-session/desktop-relay-write'
 import { windowSaveKeepingRelayOwnership } from '../persistence/window-save-relay-ownership'
@@ -158,9 +158,9 @@ export function createRendererShutdownCheckpointService(
         // A window a WSL move rewrote under is stale; main reloads it and keeps what is on disk.
         const sessions = isWslMoveWindowWriteHeld() ? [] : sessionsWithDesktopRelays(store, capture)
         for (const { state, hostId } of sessions) {
-          if (!isFrozenMiodSourceSessionPartition(store, hostId)) {
+          if (!isFrozenOrcadSourceSessionPartition(store, hostId)) {
             store.stageWorkspaceSessionBeforeUnload(
-              MIO_LAYOUT_OWNER_IS_MAIN
+              ORCA_LAYOUT_OWNER_IS_MAIN
                 ? stagedSessionForMain(
                     store,
                     state,

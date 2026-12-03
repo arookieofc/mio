@@ -128,7 +128,7 @@ function LinkName({ link }: { link: BotItemNoteLineLink }): React.JSX.Element {
       party: {
         address: worker.address,
         terminalHandle: worker.address.startsWith('term_') ? worker.address : null,
-        mioSessionId: null
+        orcaSessionId: null
       },
       name: link.name
     }

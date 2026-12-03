@@ -14,7 +14,7 @@ type SlugProjectDialogState = {
   }
 }
 
-type RepoNotInMioDialogState = {
+type RepoNotInOrcaDialogState = {
   owner: string
   repo: string
   host?: string
@@ -55,20 +55,20 @@ export function resolveRepoBackedProjectDialogState<T extends RepoBackedProjectD
 
 export function resolveMissingRepoProjectDialogState<
   TSlugDialog extends SlugProjectDialogState,
-  TRepoNotInMio extends RepoNotInMioDialogState
+  TRepoNotInOrca extends RepoNotInOrcaDialogState
 >(args: {
   slugIndexReady: boolean
   slugDialog: TSlugDialog | null
-  repoNotInMio: TRepoNotInMio | null
+  repoNotInOrca: TRepoNotInOrca | null
   lookupSlug: LookupSlug
   selectedRepoIds: ReadonlySet<string>
 }): {
   slugDialog: TSlugDialog | null
-  repoNotInMio: TRepoNotInMio | null
+  repoNotInOrca: TRepoNotInOrca | null
 } {
-  const { lookupSlug, repoNotInMio, selectedRepoIds, slugDialog, slugIndexReady } = args
+  const { lookupSlug, repoNotInOrca, selectedRepoIds, slugDialog, slugIndexReady } = args
   if (!slugIndexReady) {
-    return { slugDialog: null, repoNotInMio: null }
+    return { slugDialog: null, repoNotInOrca: null }
   }
   return {
     slugDialog:
@@ -82,16 +82,16 @@ export function resolveMissingRepoProjectDialogState<
       })
         ? null
         : slugDialog,
-    repoNotInMio:
-      repoNotInMio &&
+    repoNotInOrca:
+      repoNotInOrca &&
       shouldCloseFallbackDialog({
         lookupSlug,
         selectedRepoIds,
-        owner: repoNotInMio.owner,
-        repo: repoNotInMio.repo,
-        host: repoNotInMio.host
+        owner: repoNotInOrca.owner,
+        repo: repoNotInOrca.repo,
+        host: repoNotInOrca.host
       })
         ? null
-        : repoNotInMio
+        : repoNotInOrca
   }
 }

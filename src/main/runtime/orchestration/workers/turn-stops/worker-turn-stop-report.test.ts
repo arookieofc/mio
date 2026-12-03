@@ -1,8 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import {
-  createMioSessionId,
-  formatMioSessionAddress
-} from '../../../../../shared/agent-session/identity/mio-session-address'
+  createOrcaSessionId,
+  formatOrcaSessionAddress
+} from '../../../../../shared/agent-session/identity/orca-session-address'
 import type { AgentSessionExecutionLocation } from '../../../../../shared/agent-session/lifecycle/agent-session-record'
 import { LOCAL_EXECUTION_HOST_ID } from '../../../../../shared/execution-host/execution-host'
 import { OrchestrationDb } from '../../db/orchestration-db'
@@ -14,10 +14,10 @@ import { chatWorkerTurnStopReporter, observeChatWorkerWorking } from './chat-wor
 import { observeWorker } from './worker-presence-report'
 import { approvalReportId, reportWorkerApprovalClosed } from './worker-turn-stop-report'
 
-const WORKER_SESSION = createMioSessionId(() => '11111111-1111-4111-8111-111111111111')
-const COORDINATOR_SESSION = createMioSessionId(() => '22222222-2222-4222-8222-222222222222')
-const WORKER_ADDRESS = formatMioSessionAddress(WORKER_SESSION)
-const COORDINATOR_ADDRESS = formatMioSessionAddress(COORDINATOR_SESSION)
+const WORKER_SESSION = createOrcaSessionId(() => '11111111-1111-4111-8111-111111111111')
+const COORDINATOR_SESSION = createOrcaSessionId(() => '22222222-2222-4222-8222-222222222222')
+const WORKER_ADDRESS = formatOrcaSessionAddress(WORKER_SESSION)
+const COORDINATOR_ADDRESS = formatOrcaSessionAddress(COORDINATOR_SESSION)
 const SESSION_SCOPE: AgentSessionExecutionLocation = {
   executionHostId: LOCAL_EXECUTION_HOST_ID,
   wslDistro: null,
@@ -41,7 +41,7 @@ describe('post-reply idle-stop dedupe for open chat workers', () => {
       objective: 'open chat worker follow-ups',
       coordinatorHandle: COORDINATOR_ADDRESS,
       coordinatorPaneKey: null,
-      coordinatorMioSessionId: COORDINATOR_SESSION
+      coordinatorOrcaSessionId: COORDINATOR_SESSION
     })
     runId = run.id
     taskId = db.createTask({ spec: 'investigate and stay open for follow-ups', runId }).id
@@ -50,7 +50,7 @@ describe('post-reply idle-stop dedupe for open chat workers', () => {
       assigneeHandle: WORKER_ADDRESS,
       creator: {
         kind: 'session',
-        mioSessionId: COORDINATOR_SESSION
+        orcaSessionId: COORDINATOR_SESSION
       },
       maxDepth: Number.MAX_SAFE_INTEGER
     }).id
@@ -155,7 +155,7 @@ describe('post-reply idle-stop dedupe for open chat workers', () => {
     completeTurn(reporter, 'turn-user')
     expect(stopEscalations()).toEqual([])
 
-    // Second coordinator message answered via threaded reply (mio orchestration reply / --thread-id).
+    // Second coordinator message answered via threaded reply (orca orchestration reply / --thread-id).
     const followUp = sendCoordinatorMail('step 2')
     db.insertMessage({
       from: `dispatch:${dispatchId}`,
@@ -317,13 +317,13 @@ describe('post-reply idle-stop dedupe for open chat workers', () => {
 
     // On a fresh open Dispatch with no consumed mail, a cancelled turn at .900s that sent a status
     // must not suppress the next silent turn in the exact same second (.950s).
-    const secondSession = createMioSessionId(() => '33333333-3333-4333-8333-333333333333')
-    const secondWorkerAddress = formatMioSessionAddress(secondSession)
+    const secondSession = createOrcaSessionId(() => '33333333-3333-4333-8333-333333333333')
+    const secondWorkerAddress = formatOrcaSessionAddress(secondSession)
     const secondTaskId = db.createTask({ spec: 'same-second sequence watermark', runId }).id
     const secondDispatchId = db.createDispatchContext({
       taskId: secondTaskId,
       assigneeHandle: secondWorkerAddress,
-      creator: { kind: 'session', mioSessionId: COORDINATOR_SESSION },
+      creator: { kind: 'session', orcaSessionId: COORDINATOR_SESSION },
       maxDepth: Number.MAX_SAFE_INTEGER
     }).id
     clock = Date.UTC(2026, 10, 25, 18, 0, 0, 100)
@@ -578,7 +578,7 @@ describe('post-reply idle-stop dedupe for open chat workers', () => {
       objective: 'another run',
       coordinatorHandle: coordinator.handle ?? null,
       coordinatorPaneKey: null,
-      coordinatorMioSessionId: coordinator.session ?? null
+      coordinatorOrcaSessionId: coordinator.session ?? null
     }).id
   }
 
@@ -603,7 +603,7 @@ describe('post-reply idle-stop dedupe for open chat workers', () => {
   it('does not count a reply to a Run handed off from this coordinator to another', () => {
     const reporter = createReporter()
     const handedOff = otherRun({
-      session: createMioSessionId(() => '44444444-4444-4444-8444-444444444444')
+      session: createOrcaSessionId(() => '44444444-4444-4444-8444-444444444444')
     })
     db.db
       .prepare('INSERT INTO run_coordinator_handles (run_id, terminal_handle) VALUES (?, ?)')
@@ -622,7 +622,7 @@ describe('post-reply idle-stop dedupe for open chat workers', () => {
     db.createDispatchContext({
       taskId: db.createTask({ spec: 'lead work', runId }).id,
       assigneeHandle: 'term_lead',
-      creator: { kind: 'session', mioSessionId: COORDINATOR_SESSION },
+      creator: { kind: 'session', orcaSessionId: COORDINATOR_SESSION },
       maxDepth: Number.MAX_SAFE_INTEGER
     })
     const leadRun = otherRun({ handle: 'term_lead' })

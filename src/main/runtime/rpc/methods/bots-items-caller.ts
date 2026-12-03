@@ -1,16 +1,16 @@
 // Who is calling `bots.items.*`: only a bot's own chat on this host writes, and the author is always
 // that bot. Look around and Tidy-up runs resolve to their bot too, so they may read but never write.
 import type { Bot } from '../../../../shared/bot-types'
-import { isMioSessionId } from '../../../../shared/agent-session/identity/mio-session-address'
+import { isOrcaSessionId } from '../../../../shared/agent-session/identity/orca-session-address'
 import { isBotBackgroundRun } from '../../../bots/bot-background-run-records'
 import { botOfCaller } from '../../../bots/bot-of-caller'
 import { botOfSession } from '../../../bots/bot-session-tabs'
 import { BotItemError } from '../../../bots/bot-item-error'
 import type { BotItemBotActor } from '../../../bots/bot-items-input'
 import type { BotItemSource } from '../../../bots/bot-items-schema'
-import { createCanonicalMioSessionResolver } from '../../orchestration/addressing/session-lineage/canonical-mio-session-id'
+import { createCanonicalOrcaSessionResolver } from '../../orchestration/addressing/session-lineage/canonical-orca-session-id'
 import { readAgentSessionRecordStore } from '../../orchestration/addressing/session-lineage/structured-session-lineage'
-import type { MioRuntimeService } from '../../mio-runtime'
+import type { OrcaRuntimeService } from '../../orca-runtime'
 import { InvalidArgumentError, type RpcContext } from '../core'
 import { isBotOwnChat } from '../../../bots/bot-own-chat'
 
@@ -23,12 +23,12 @@ export type BotItemWriter = {
 }
 
 type CallerRuntime = Pick<
-  MioRuntimeService,
+  OrcaRuntimeService,
   'bots' | 'lookAround' | 'botItems' | 'getOrchestrationDb'
 >
 
 const ONLY_BOT_CHATS =
-  "Only a bot writes items, from one of its own chats. Run this from the bot's chat; your owner changes items in Mio."
+  "Only a bot writes items, from one of its own chats. Run this from the bot's chat; your owner changes items in Orca."
 const BACKGROUND_READ_ONLY =
   'Look around and Tidy-up runs read items but never change them. Suggest the change instead.'
 
@@ -80,11 +80,11 @@ export function itemsWriter(
     throw new BotItemError('invalid_argument', BACKGROUND_READ_ONLY)
   }
   const bot = botOfSession(runtime.bots, sessionId)
-  if (!bot || !store || !record || !isMioSessionId(sessionId)) {
+  if (!bot || !store || !record || !isOrcaSessionId(sessionId)) {
     throw new BotItemError('invalid_argument', ONLY_BOT_CHATS)
   }
-  const rootOf = createCanonicalMioSessionResolver(store)
-  const root = (id: string) => (isMioSessionId(id) ? rootOf(id) : id)
+  const rootOf = createCanonicalOrcaSessionResolver(store)
+  const root = (id: string) => (isOrcaSessionId(id) ? rootOf(id) : id)
   if (!isBotOwnChat(record, runtime.getOrchestrationDb(), store)) {
     throw new BotItemError('invalid_argument', ONLY_BOT_CHATS)
   }

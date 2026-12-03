@@ -3,15 +3,15 @@ import { fixture } from './crew-read-model.test-fixture'
 import { subscribeCrew } from './crew-stream'
 import { agentSessionRecordFixture } from '../../../native-chat/testing/agent-session-record-test-fixture'
 import { agentSessionConversationView } from '../../../../shared/agent-session/lifecycle/leases/agent-session-conversation-view'
-import { testMioSessionId } from '../../../../shared/agent-session/identity/mio-session-address-test-fixture'
-import { formatMioSessionAddress } from '../../../../shared/agent-session/identity/mio-session-address'
+import { testOrcaSessionId } from '../../../../shared/agent-session/identity/orca-session-address-test-fixture'
+import { formatOrcaSessionAddress } from '../../../../shared/agent-session/identity/orca-session-address'
 import type { MountedCrewProducerModule } from '../../../../shared/orchestration/orchestration-crew-mounted.test-fixture'
 
 export const createMountedCrewProducer: MountedCrewProducerModule['createMountedCrewProducer'] =
   () => {
     const f = fixture()
-    const sessionId = testMioSessionId('aaaaaaaa-1111-4111-8111-aaaaaaaaaaaa')
-    const address = formatMioSessionAddress(sessionId)
+    const sessionId = testOrcaSessionId('aaaaaaaa-1111-4111-8111-aaaaaaaaaaaa')
+    const address = formatOrcaSessionAddress(sessionId)
     const record = agentSessionConversationView(agentSessionRecordFixture({ sessionId }))
     f.deps.records = {
       listRecords: () => [record],
@@ -30,14 +30,14 @@ export const createMountedCrewProducer: MountedCrewProducerModule['createMounted
             objective: 'Remembered owner',
             coordinatorHandle: null,
             coordinatorPaneKey: null,
-            coordinatorMioSessionId: sessionId
+            coordinatorOrcaSessionId: sessionId
           })
         }
         f.db.unbindOtherRunsForCoordinator(
           {
             terminalHandle: null,
             paneKey: null,
-            mioSessionId: sessionId
+            orcaSessionId: sessionId
           },
           f.run.id
         )

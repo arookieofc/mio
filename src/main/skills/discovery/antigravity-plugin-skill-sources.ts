@@ -1,6 +1,6 @@
 import { readdir, stat } from 'node:fs/promises'
 import { join } from 'node:path'
-import { lastAntigravityChatRunsInMioHome } from '../../antigravity/antigravity-chat-route'
+import { lastAntigravityChatRunsInOrcaHome } from '../../antigravity/antigravity-chat-route'
 import { mapWithConcurrency } from '../../../shared/concurrency/map-with-concurrency'
 import {
   asRecord,
@@ -73,7 +73,7 @@ export async function discoverAntigravityPluginSkillSources(args: {
   homeDir: string
   signal?: AbortSignal
 }): Promise<SkillScanRoot[]> {
-  if (lastAntigravityChatRunsInMioHome()) {
+  if (lastAntigravityChatRunsInOrcaHome()) {
     return []
   }
   const configRoot = join(args.homeDir, '.gemini', 'config')

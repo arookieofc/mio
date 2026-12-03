@@ -1,4 +1,4 @@
-/** Only miod-local CLI browser calls forward to desktops; paired clients must never bounce back. */
+/** Only orcad-local CLI browser calls forward to desktops; paired clients must never bounce back. */
 import { stat } from 'node:fs/promises'
 import path from 'node:path'
 import { BrowserError } from '../../browser/browser-error'
@@ -70,14 +70,14 @@ export async function routeDesktopBrowserBridgeRpc(options: {
   if (forwardedMethod === 'browser.tabCreate' && params.placement !== undefined) {
     throw new BrowserError(
       'invalid_argument',
-      'tab create --headless is not available while an Mio desktop shares its browser with this host; browser commands go to that desktop. Drop --headless.'
+      'tab create --headless is not available while an Orca desktop shares its browser with this host; browser commands go to that desktop. Drop --headless.'
     )
   }
   if (method === 'browser.openUrl') {
     assertClientOpenableUrl(String(params.url))
   }
   let workspaceId: string | undefined
-  // Only miod can resolve its host's path/branch/active selectors.
+  // Only orcad can resolve its host's path/branch/active selectors.
   if (typeof params.worktree === 'string' && params.worktree.length > 0) {
     workspaceId = (await options.resolveWorkspace(params.worktree)).id
     params.worktree = `id:${workspaceId}`
@@ -89,7 +89,7 @@ export async function routeDesktopBrowserBridgeRpc(options: {
   if (params.expectUrl !== undefined && !options.registry.newestAttachmentEnforcesExpectUrl()) {
     throw new BrowserError(
       BROWSER_EXPECT_URL_UNSUPPORTED_CODE,
-      'The Mio desktop sharing its browser cannot check --expect-url. Update Mio on that desktop or drop the flag.'
+      'The Orca desktop sharing its browser cannot check --expect-url. Update Orca on that desktop or drop the flag.'
     )
   }
   // Refused, not dropped: an older desktop would open the tab behind the visible one.
@@ -100,13 +100,13 @@ export async function routeDesktopBrowserBridgeRpc(options: {
   ) {
     throw new BrowserError(
       DESKTOP_BROWSER_BRIDGE_NOT_FORWARDED_CODE,
-      'The Mio desktop sharing its browser is too old to bring a new tab to the front. Update Mio on that desktop or drop --focus.'
+      'The Orca desktop sharing its browser is too old to bring a new tab to the front. Update Orca on that desktop or drop --focus.'
     )
   }
   if (!options.registry.newestAttachmentServes(forwardedMethod)) {
     throw new BrowserError(
       DESKTOP_BROWSER_BRIDGE_NOT_FORWARDED_CODE,
-      `The Mio desktop sharing its browser is too old to run ${method} for this host. Update Mio on that desktop.`
+      `The Orca desktop sharing its browser is too old to run ${method} for this host. Update Orca on that desktop.`
     )
   }
   const result = await options.registry.forward(
@@ -121,7 +121,7 @@ export async function routeDesktopBrowserBridgeRpc(options: {
   return { handled: true, result }
 }
 
-// The desktop never sees a path on this host: it reads named files from miod and streams downloads back.
+// The desktop never sees a path on this host: it reads named files from orcad and streams downloads back.
 async function hostFileTransfer(
   method: string,
   params: Record<string, unknown>
@@ -186,22 +186,22 @@ function notForwardedReason(method: string): string {
     return "An SSH host can't read the desktop clipboard."
   }
   if (method === 'browser.clipboardWrite') {
-    return "An SSH host can't use the desktop clipboard. Use mio type or mio fill instead."
+    return "An SSH host can't use the desktop clipboard. Use orca type or orca fill instead."
   }
   if (method === 'browser.exec') {
-    return "An SSH host can't run raw agent-browser commands on the desktop. Use the named mio browser commands instead."
+    return "An SSH host can't run raw agent-browser commands on the desktop. Use the named orca browser commands instead."
   }
   if (method === 'browser.certificate.proceed') {
     return 'Only someone at the desktop can accept a certificate warning in its browser.'
   }
   if (method.startsWith('browser.identity.')) {
-    return 'Browser identity is a setting of the Mio desktop that shares its browser with this host. Change it there in Settings › Browser.'
+    return 'Browser identity is a setting of the Orca desktop that shares its browser with this host. Change it there in Settings › Browser.'
   }
   if (/^browser\.(profile|tabProfile|tabSetProfile)/.test(method)) {
-    return 'Browser profiles belong to the Mio desktop that shares its browser with this host. Pick or change them there.'
+    return 'Browser profiles belong to the Orca desktop that shares its browser with this host. Pick or change them there.'
   }
   if (method.startsWith('browser.extension')) {
-    return 'Browser extensions belong to the Mio desktop that shares its browser with this host. Manage them there.'
+    return 'Browser extensions belong to the Orca desktop that shares its browser with this host. Manage them there.'
   }
   return `${method} is not available from an SSH host.`
 }

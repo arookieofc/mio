@@ -148,7 +148,7 @@ export function createWebAutomationsApi(): NonNullable<PreloadApi['automations']
   }
 }
 
-/** WSL host management is routed through the local miod runtime in Tauri. */
+/** WSL host management is routed through the local orcad runtime in Tauri. */
 export function createWebWslHostsApi(): WslHostsPreloadApi {
   return {
     getCapability: () =>

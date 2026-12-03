@@ -41,7 +41,7 @@ afterEach(() => {
   }
 })
 
-function makeHome(prefix = 'mio-ssh-config-'): string {
+function makeHome(prefix = 'orca-ssh-config-'): string {
   const home = mkdtempSync(join(tmpdir(), prefix))
   tempDirs.push(home)
   homedirMock.mockReturnValue(home)
@@ -133,12 +133,12 @@ Host 'quoted-key' team#1 # comment
 
   it('supports relative includes, ${VAR}, and local % tokens', () => {
     const home = makeHome()
-    process.env.MIO_SSH_INCLUDE = 'from-env.conf'
+    process.env.ORCA_SSH_INCLUDE = 'from-env.conf'
     writeFile(
       home,
       '.ssh/config',
       [
-        'Include relative.conf ${MIO_SSH_INCLUDE}',
+        'Include relative.conf ${ORCA_SSH_INCLUDE}',
         'Include %d/.ssh/from-home.conf',
         'Include %u/%i.conf',
         'Include %%literal.conf'

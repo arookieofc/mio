@@ -104,7 +104,7 @@ export function BrowserToolbarZoomRow({
   )
 }
 
-const MATCH_MIO_VALUE = 'mio'
+const MATCH_ORCA_VALUE = 'orca'
 
 export function BrowserToolbarAppearanceSub({
   browserPageId,
@@ -125,13 +125,16 @@ export function BrowserToolbarAppearanceSub({
       <DropdownMenuPortal>
         <DropdownMenuSubContent data-browser-page-menu-id={browserPageId}>
           <DropdownMenuRadioGroup
-            value={display?.colorScheme ?? MATCH_MIO_VALUE}
+            value={display?.colorScheme ?? MATCH_ORCA_VALUE}
             onValueChange={(value) =>
               onSetColorScheme(isBrowserSiteColorScheme(value) ? value : null)
             }
           >
-            <DropdownMenuRadioItem value={MATCH_MIO_VALUE}>
-              {t('auto.components.browser.pane.BrowserToolbarMenu.appearanceMatchMio', 'Match Mio')}
+            <DropdownMenuRadioItem value={MATCH_ORCA_VALUE}>
+              {t(
+                'auto.components.browser.pane.BrowserToolbarMenu.appearanceMatchOrca',
+                'Match Orca'
+              )}
             </DropdownMenuRadioItem>
             <DropdownMenuSeparator />
             <DropdownMenuRadioItem value="light">

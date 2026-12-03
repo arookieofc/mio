@@ -1,8 +1,8 @@
-import type { MioRuntimeService } from '../../../mio-runtime'
+import type { OrcaRuntimeService } from '../../../orca-runtime'
 import type { TerminalViewportClient } from './terminal-stream-types'
 
 export async function updateViewportForClient(
-  runtime: MioRuntimeService,
+  runtime: OrcaRuntimeService,
   ptyId: string,
   subscriptionKey: string,
   client: TerminalViewportClient,

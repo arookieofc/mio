@@ -66,7 +66,7 @@ export const PLUGIN_WORKSPACE_ACTION_HANDLERS = {
   'workspace.open': bind(api['workspace.open'], async ({ workspaceId }, ctx) => {
     const scope = parseWorkspaceKey(workspaceId)
     if (scope?.type === 'folder') {
-      // The runtime activates Git worktrees only; Mio's window shows a folder workspace.
+      // The runtime activates Git worktrees only; Orca's window shows a folder workspace.
       ctx.scope.assertActive()
       await renderer(ctx.services).openFolderWorkspace(scope.folderWorkspaceId)
       return { opened: true as const }
@@ -102,7 +102,7 @@ export const PLUGIN_WORKSPACE_ACTION_HANDLERS = {
     if (renamed === undefined) {
       throw new PluginHostCallError('action_failed', 'no workspace has this id')
     }
-    // Mio keeps the old name while the workspace is moving to or from WSL.
+    // Orca keeps the old name while the workspace is moving to or from WSL.
     if (renamed !== trimmed) {
       throw new PluginHostCallError('conflict', 'the workspace cannot be renamed right now')
     }
@@ -182,7 +182,7 @@ export const PLUGIN_WORKSPACE_ACTION_HANDLERS = {
   'commands.run': bind(api['commands.run'], async ({ action }, { pluginId, services, scope }) => {
     scope.assertActive()
     claimPluginReplacedActionRun(pluginId, action)
-    // Always Mio's own action, never a plugin command that replaces it: a replacement that
+    // Always Orca's own action, never a plugin command that replaces it: a replacement that
     // calls commands.run for the original would otherwise call itself.
     await renderer(services).runAction(action)
     return { ran: true as const }

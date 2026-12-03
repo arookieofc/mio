@@ -11,7 +11,7 @@ import { assertReadyHidden, connectDevelopmentRenderer } from './hidden-renderer
 // bookkeeping (getSize) must agree. Refuses visible windows and foreign
 // checkouts, and kills only its own pane.
 const root = resolve(fileURLToPath(new URL('../..', import.meta.url)))
-const endpoint = process.env.MIO_TAURI_CDP_ENDPOINT ?? 'http://127.0.0.1:9224'
+const endpoint = process.env.ORCA_TAURI_CDP_ENDPOINT ?? 'http://127.0.0.1:9224'
 const connections = new Set()
 let page
 let id
@@ -71,7 +71,7 @@ try {
     const initialReported = await page.evaluate((pid) => window.api.pty.getSize(pid), id)
     assert.deepEqual(initialReported, { cols: 80, rows: 24 }, 'getSize disagrees at spawn.')
     // Why: a bare resize frame is observe-only in the multiplex contract (same as
-    // Electron's remote panes through the shared miod host); only a claim makes
+    // Electron's remote panes through the shared orcad host); only a claim makes
     // this stream authoritative and drives ConPTY, which is what visible panes do.
     await page.evaluate((pid) => window.api.pty.resize(pid, 100, 30), id)
     const observed = await readRawUiSize('observed', 80, 24)

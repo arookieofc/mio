@@ -13,7 +13,7 @@ import {
   scanWorkspacePortsForTarget,
   workspacePortRuntimeTargetKey
 } from '@/lib/workspace-ports/workspace-port-actions'
-import { resolvePortOpenInMioBrowser } from '@/lib/workspace-ports/workspace-port-browser-open'
+import { resolvePortOpenInOrcaBrowser } from '@/lib/workspace-ports/workspace-port-browser-open'
 import { resolveLocalhostLabelRouteForPort } from '@/lib/workspace-ports/workspace-port-localhost-label-selector'
 import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
@@ -220,7 +220,7 @@ export function LocalWorkspacePortsPanel({
         runtimeTarget,
         createBrowserTab,
         setRemoteBrowserPageHandle,
-        openInMioBrowser: resolvePortOpenInMioBrowser({
+        openInOrcaBrowser: resolvePortOpenInOrcaBrowser({
           settings,
           event,
           isMac: navigator.userAgent.includes('Mac')

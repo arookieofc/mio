@@ -19,8 +19,8 @@ export function nativeChatRowEndsInOwnBubbleMeta(message: NativeChatMessage): bo
   ) {
     return false
   }
-  // Of the Mio notices, only a takeover with a goal goes on to draw the bubble.
-  if (message.mioNotice && !(message.mioNotice === 'took-over' && message.tookOver?.goal)) {
+  // Of the Orca notices, only a takeover with a goal goes on to draw the bubble.
+  if (message.orcaNotice && !(message.orcaNotice === 'took-over' && message.tookOver?.goal)) {
     return false
   }
   const blocks = nativeChatMessageRowBlocks(message)

@@ -42,6 +42,6 @@ jobs:
       - run: pnpm tc:web -- --compiler=native
       - run: pnpm run build:web
       - run: pnpm run build:mobile-web
-      - run: pnpm run build:miod
+      - run: pnpm run build:orcad
       - run: cargo test --manifest-path tauri-poc/src-tauri/Cargo.toml
       - run: cargo check --manifest-path tauri-poc/src-tauri/Cargo.toml

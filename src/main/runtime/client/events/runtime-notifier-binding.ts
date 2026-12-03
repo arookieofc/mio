@@ -1,7 +1,7 @@
 import type { RuntimeNotifier } from './runtime-notifier-contract'
-import { MioRuntimeWithPtyController } from '../../terminal/lifecycle/mio-runtime-pty-controller'
+import { OrcaRuntimeWithPtyController } from '../../terminal/lifecycle/orca-runtime-pty-controller'
 
-export abstract class RuntimeNotifierBinding extends MioRuntimeWithPtyController {
+export abstract class RuntimeNotifierBinding extends OrcaRuntimeWithPtyController {
   setNotifier(notifier: RuntimeNotifier | null): void {
     this.notifier = notifier
     if (notifier) {

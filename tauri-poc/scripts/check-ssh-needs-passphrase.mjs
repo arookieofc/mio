@@ -4,14 +4,14 @@ import { join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { assertReadyHidden, connectDevelopmentRenderer } from './hidden-renderer-connection.mjs'
 
-// Live Windows proof that ssh.needsPassphrasePrompt answers from miod instead
+// Live Windows proof that ssh.needsPassphrasePrompt answers from orcad instead
 // of the retired web-client stub (`() => Promise.resolve(false)`). A fresh
 // loopback target reports a real boolean false, while an empty targetId is
-// rejected by the miod SshTarget schema — the stub ignored its args and would
+// rejected by the orcad SshTarget schema — the stub ignored its args and would
 // have resolved false for both. Refuses visible windows and foreign checkouts,
 // and always removes the probe target.
 const root = resolve(fileURLToPath(new URL('../..', import.meta.url)))
-const endpoint = process.env.MIO_TAURI_CDP_ENDPOINT ?? 'http://127.0.0.1:9224'
+const endpoint = process.env.ORCA_TAURI_CDP_ENDPOINT ?? 'http://127.0.0.1:9224'
 const connections = new Set()
 let page
 let targetId
@@ -23,7 +23,7 @@ try {
   assert.equal(hasApi, true, 'The Tauri renderer has no window.api.ssh.needsPassphrasePrompt.')
   const added = await page.evaluate(() =>
     window.api.ssh.addTarget({
-      target: { label: 'tauri-probe-passphrase', host: '127.0.0.1', port: 9, username: 'mioprobe' }
+      target: { label: 'tauri-probe-passphrase', host: '127.0.0.1', port: 9, username: 'orcaprobe' }
     })
   )
   targetId = added?.target?.id ?? added?.id
@@ -48,7 +48,7 @@ try {
     join(root, '.cache', 'tauri-ssh-needs-passphrase-check-latest.json'),
     JSON.stringify(evidence, null, 2)
   )
-  console.log(`ssh.needsPassphrasePrompt answers from miod (fresh target: ${needsPrompt}).`)
+  console.log(`ssh.needsPassphrasePrompt answers from orcad (fresh target: ${needsPrompt}).`)
 } finally {
   try {
     if (targetId) {

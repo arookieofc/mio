@@ -8,14 +8,14 @@ import { build } from 'esbuild'
 
 const repo = resolve(fileURLToPath(new URL('../../../..', import.meta.url)))
 const docker =
-  process.env.MIO_DOCKER ??
+  process.env.ORCA_DOCKER ??
   (existsSync('/Applications/Docker.app/Contents/Resources/bin/docker')
     ? '/Applications/Docker.app/Contents/Resources/bin/docker'
     : 'docker')
 const dockerDirectory = dirname(docker)
 const dockerEnv = {
   ...process.env,
-  MIO_BACKGROUND_LAUNCH: '1',
+  ORCA_BACKGROUND_LAUNCH: '1',
   ...(dockerDirectory !== '.'
     ? { PATH: `${dockerDirectory}${delimiter}${process.env.PATH ?? ''}` }
     : {})
@@ -26,12 +26,12 @@ if (args.length !== 2 || args[0] !== '--baseline' || !args[1] || args[1].startsW
 }
 const baselineRef = args[1]
 const dockerDir = join(repo, 'config/docker/daemon-scope-lifetime')
-const temp = mkdtempSync(join(tmpdir(), 'mio-daemon-scope-lifetime-'))
+const temp = mkdtempSync(join(tmpdir(), 'orca-daemon-scope-lifetime-'))
 const suffix = `${process.pid}-${Date.now()}`
-const image = `mio-daemon-scope-lifetime:${suffix}`
-const container = `mio-daemon-scope-lifetime-${suffix}`
+const image = `orca-daemon-scope-lifetime:${suffix}`
+const container = `orca-daemon-scope-lifetime-${suffix}`
 const platform =
-  process.env.MIO_DOCKER_PLATFORM ?? (process.arch === 'arm64' ? 'linux/arm64' : 'linux/amd64')
+  process.env.ORCA_DOCKER_PLATFORM ?? (process.arch === 'arm64' ? 'linux/arm64' : 'linux/amd64')
 
 function runDocker(command, allowFailure = false) {
   const result = spawnSync(docker, command, {
@@ -122,7 +122,8 @@ async function bundle(mode) {
 
 // Cover OOMPolicy rejected by systemd 249, Debian-backported 252 support and native 253+ (Debian 13 uses 257).
 const baseImages = (
-  process.env.MIO_DAEMON_SCOPE_BASE_IMAGES ?? 'ubuntu:22.04,debian:bookworm-slim,debian:trixie-slim'
+  process.env.ORCA_DAEMON_SCOPE_BASE_IMAGES ??
+  'ubuntu:22.04,debian:bookworm-slim,debian:trixie-slim'
 ).split(',')
 
 function runCases(baseImage) {
@@ -154,7 +155,7 @@ function runCases(baseImage) {
     '-v',
     '/sys/fs/cgroup:/sys/fs/cgroup:rw',
     '-e',
-    'MIO_BACKGROUND_LAUNCH=1',
+    'ORCA_BACKGROUND_LAUNCH=1',
     image
   ])
   runDocker(['cp', `${temp}/.`, `${container}:/opt/daemon-scope-lifetime/`])
@@ -165,7 +166,7 @@ function runCases(baseImage) {
     '-c',
     [
       'systemctl start systemd-logind.service',
-      'loginctl enable-linger mio-repro',
+      'loginctl enable-linger orca-repro',
       'systemctl start user@1100.service',
       'test -S /run/user/1100/bus'
     ].join(' && ')
@@ -180,11 +181,11 @@ function runCases(baseImage) {
         '240s',
         'runuser',
         '-u',
-        'mio-repro',
+        'orca-repro',
         '--',
         'env',
         'XDG_RUNTIME_DIR=/run/user/1100',
-        'MIO_BACKGROUND_LAUNCH=1',
+        'ORCA_BACKGROUND_LAUNCH=1',
         'node',
         '/opt/daemon-scope-lifetime/run-cases.cjs',
         `/opt/daemon-scope-lifetime/${mode}.cjs`,

@@ -3,7 +3,7 @@ import { translate } from '@/i18n/i18n'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
 import { Button } from '../../ui/button'
 import { StatusWord } from '../list/PluginStatusWord'
-import { needsNewerMio, type PluginListEntry } from '../list/plugin-list-entries'
+import { needsNewerOrca, type PluginListEntry } from '../list/plugin-list-entries'
 import { installedPluginControls, type InstalledRowHandlers } from '../list/PluginManagerRows'
 import type { PluginInstallPhase } from '../state/use-plugin-install-action'
 import { usePluginInUse } from '../state/use-plugin-in-use'
@@ -30,7 +30,7 @@ function installsInOneClick(entry: PluginListEntry): boolean {
 export function PluginCardAction({
   entry,
   phase,
-  mioVersion,
+  orcaVersion,
   onInstall,
   onOpen,
   installedHandlers,
@@ -40,7 +40,7 @@ export function PluginCardAction({
   entry: PluginListEntry
   refreshing?: boolean
   phase: PluginInstallPhase | null
-  mioVersion: string | null
+  orcaVersion: string | null
   onInstall: () => void
   onOpen: () => void
   installedHandlers: InstalledRowHandlers
@@ -85,12 +85,12 @@ export function PluginCardAction({
   if (entry.listing?.blockedByKillList) {
     return <StatusWord kind="blocked" />
   }
-  const needsMio = needsNewerMio(entry.minimumMio, mioVersion)
-  if (needsMio) {
+  const needsOrca = needsNewerOrca(entry.minimumOrca, orcaVersion)
+  if (needsOrca) {
     return (
       <span className="text-xs whitespace-nowrap text-status-warning-text">
-        {t('auto.components.settings.PluginManagerRows.needsMio', 'Needs Mio {{value0}}', {
-          value0: needsMio
+        {t('auto.components.settings.PluginManagerRows.needsOrca', 'Needs Orca {{value0}}', {
+          value0: needsOrca
         })}
       </span>
     )

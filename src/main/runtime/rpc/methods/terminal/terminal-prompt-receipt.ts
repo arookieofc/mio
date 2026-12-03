@@ -1,5 +1,5 @@
 import type { RuntimeTerminalSend } from '../../../../../shared/terminal/runtime/runtime-terminal-send-contract'
-import type { MioRuntimeService } from '../../../mio-runtime'
+import type { OrcaRuntimeService } from '../../../orca-runtime'
 
 const TERMINAL_PROMPT_REPLAY_REPLACEMENT_ERRORS = new Set([
   'terminal_handle_stale',
@@ -9,7 +9,7 @@ const TERMINAL_PROMPT_REPLAY_REPLACEMENT_ERRORS = new Set([
 ])
 
 export async function observeReplayedTerminalPrompt(
-  runtime: MioRuntimeService,
+  runtime: OrcaRuntimeService,
   handle: string,
   replayedMutationReceipt: unknown,
   waitSubmitMs: number | undefined,
@@ -44,7 +44,7 @@ export async function observeReplayedTerminalPrompt(
 }
 
 export function ensureUnsupportedTerminalPromptReceipt(
-  runtime: MioRuntimeService,
+  runtime: OrcaRuntimeService,
   handle: string,
   requestId: string,
   send: RuntimeTerminalSend

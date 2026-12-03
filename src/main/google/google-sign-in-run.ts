@@ -16,8 +16,8 @@ import type { CallerOwnedSignInChannel } from '../runtime/caller-owned-sign-in-c
 import {
   serveHeldLoopbackCallback,
   type HeldLoopbackReturn
-} from '../mio-profiles/cloud-auth/loopback-callback'
-import { createMioCloudPkceSecrets } from '../mio-profiles/cloud-auth/profile-cloud-pkce'
+} from '../orca-profiles/cloud-auth/loopback-callback'
+import { createOrcaCloudPkceSecrets } from '../orca-profiles/cloud-auth/profile-cloud-pkce'
 import { checkGoogleClientKey } from './google-client-check'
 import { exchangeFailureCategory, signInFailure } from './google-sign-in-failures'
 import { checkGoogleServices } from './google-readiness'
@@ -47,13 +47,13 @@ import {
 export const GOOGLE_SIGN_IN_TTL_MS = 5 * 60_000
 
 export const NO_GOOGLE_CLIENT =
-  'Add your team’s Google client first, in Mio, from its Desktop app client file.'
+  'Add your team’s Google client first, in Orca, from its Desktop app client file.'
 
 export type GoogleSignInDeps = {
   http: GoogleHttp
   now: () => number
   client: () => GoogleClientConfig | null | Promise<GoogleClientConfig | null>
-  /** Absent on a host with no browser of its own (mio serve). */
+  /** Absent on a host with no browser of its own (orca serve). */
   openBrowser?: (url: string) => Promise<void>
 }
 
@@ -138,7 +138,7 @@ export async function runGoogleSignIn(
     throw new Error(NO_GOOGLE_CLIENT)
   }
   channel.signal.throwIfAborted()
-  const { codeVerifier, codeChallenge, state } = createMioCloudPkceSecrets()
+  const { codeVerifier, codeChallenge, state } = createOrcaCloudPkceSecrets()
   const expiresAt = deps.now() + GOOGLE_SIGN_IN_TTL_MS
   const expected: { current: GoogleSignInExpectation | null } = { current: null }
 
@@ -189,8 +189,8 @@ export async function runGoogleSignIn(
         errors: {
           timeout: GOOGLE_SIGN_IN_EXPIRED,
           cancelled: 'The Google sign-in was cancelled.',
-          unavailable: "Mio couldn't open a local port for Google to return to.",
-          failed: 'The Google sign-in failed. Start again in Mio.'
+          unavailable: "Orca couldn't open a local port for Google to return to.",
+          failed: 'The Google sign-in failed. Start again in Orca.'
         },
         // Probes and stale tabs leave the sign-in waiting; only this state's return counts.
         read: (url) => {
@@ -198,7 +198,7 @@ export async function runGoogleSignIn(
           if (!current || !isGoogleReturnFor(url, state)) {
             return {
               kind: 'stray',
-              message: 'This sign-in isn’t for this Mio. Return to Mio and try again.'
+              message: 'This sign-in isn’t for this Orca. Return to Orca and try again.'
             }
           }
           try {

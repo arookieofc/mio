@@ -1,4 +1,4 @@
-import type { MioRuntimeService } from '../../mio-runtime'
+import type { OrcaRuntimeService } from '../../orca-runtime'
 import type { OrchestrationEntryCaller } from '../addressing/orchestration-caller-identity'
 import { OrchestrationError } from '../orchestration-error'
 import { readCallerStoreInstallationId } from '../../hosts/platform-probe/host-descriptor'
@@ -16,7 +16,7 @@ import { resolveDispatchCallerWorktreeId } from '../../rpc/methods/orchestration
  */
 export async function resolveFederatedChildParent(args: {
   runtime: Pick<
-    MioRuntimeService,
+    OrcaRuntimeService,
     | 'showTerminal'
     | 'getOrchestrationDispatchAuthority'
     | 'showManagedWorktree'
@@ -65,7 +65,7 @@ export async function resolveFederatedChildParent(args: {
     return { warning: `Not nested under ${name}: ${why}, so the worktree was created top-level.` }
   }
   if (!supportsCrossStoreLineage(args.serverCapabilities)) {
-    return notNested(`${args.serverName} needs an Mio update to nest across machines`)
+    return notNested(`${args.serverName} needs an Orca update to nest across machines`)
   }
   const resolved = await runtime.resolveCallerParentForAnotherStore(
     { envParentWorkspace: `id:${callerId}` },

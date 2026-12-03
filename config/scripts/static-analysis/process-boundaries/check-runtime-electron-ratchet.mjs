@@ -13,10 +13,10 @@ import { createWorkspaceSourceResolver } from '../../workspace/source-exports/wo
 const ROOT = path.join(import.meta.dirname, '../../..', '..')
 
 const ENTRY_POINTS = [
-  path.join(ROOT, 'src', 'main', 'runtime', 'mio-runtime.ts'),
+  path.join(ROOT, 'src', 'main', 'runtime', 'orca-runtime.ts'),
   path.join(ROOT, 'src', 'main', 'runtime', 'rpc', 'server', 'runtime-rpc.ts'),
-  // miod imports ipc/pty directly; checking only runtime entries once missed regressions in its larger graph.
-  path.join(ROOT, 'src', 'main', 'miod', 'main.ts'),
+  // orcad imports ipc/pty directly; checking only runtime entries once missed regressions in its larger graph.
+  path.join(ROOT, 'src', 'main', 'orcad', 'main.ts'),
   // Why the CLI: it runs under ELECTRON_RUN_AS_NODE, and its tsconfig follows imports into src/main.
   path.join(ROOT, 'src', 'cli', 'index.ts')
 ]
@@ -100,7 +100,7 @@ export async function collectElectronImporters(entryPoints, { plugins = [] } = {
   const workspaceSources = {
     name: 'runtime-workspace-sources',
     setup(pluginBuild) {
-      pluginBuild.onResolve({ filter: /^@mio\// }, ({ path: specifier }) => {
+      pluginBuild.onResolve({ filter: /^@orca\// }, ({ path: specifier }) => {
         const source = workspace.resolve(specifier)
         return source ? { path: source.path } : undefined
       })

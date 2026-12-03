@@ -3,7 +3,7 @@ import { z } from 'zod'
 import { OptionalFiniteNumber } from './rpc-param-primitives'
 
 export const UsageProvider = lazyZodSchema(() => z.enum(['claude', 'codex', 'opencode', 'muse']))
-export const UsageScope = lazyZodSchema(() => z.enum(['mio', 'all']))
+export const UsageScope = lazyZodSchema(() => z.enum(['orca', 'all']))
 export const UsageRange = lazyZodSchema(() => z.enum(['7d', '30d', '90d', 'all']))
 export const UsageBreakdownKind = lazyZodSchema(() => z.enum(['model', 'project']))
 

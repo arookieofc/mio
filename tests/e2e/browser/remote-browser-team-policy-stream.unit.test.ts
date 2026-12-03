@@ -33,14 +33,14 @@ import { BROWSER_CORE_METHODS } from '../../../src/main/runtime/rpc/methods/brow
 import { BROWSER_SCREENCAST_METHODS } from '../../../src/main/runtime/rpc/methods/browser/browser-screencast'
 import { STATUS_METHODS } from '../../../src/main/runtime/rpc/methods/host-management/status'
 import { LOCAL_CLI_RPC_CALLER } from '../../../src/main/runtime/rpc/callers/rpc-caller-identity'
-import type { MioRuntimeService } from '../../../src/main/runtime/mio-runtime'
+import type { OrcaRuntimeService } from '../../../src/main/runtime/orca-runtime'
 import { BrowserError } from '../../../src/main/browser/browser-error'
 import {
   initializeActiveTeamProfile,
   observeActiveTeamSession
-} from '../../../src/main/mio-profiles/cloud-auth/active-team-capabilities'
-import { createDefaultLocalMioProfile } from '../../../src/shared/mio-profiles/mio-profiles'
-import { MIO_CLOUD_TEAM_POLICY_FLAGS } from '../../../src/shared/mio-profiles/mio-cloud-team-policy'
+} from '../../../src/main/orca-profiles/cloud-auth/active-team-capabilities'
+import { createDefaultLocalOrcaProfile } from '../../../src/shared/orca-profiles/orca-profiles'
+import { ORCA_CLOUD_TEAM_POLICY_FLAGS } from '../../../src/shared/orca-profiles/orca-cloud-team-policy'
 import { CLI_AGENT_CALLER_CLIENT_CAPABILITY } from '../../../src/shared/remote-runtime/cli-agent-caller-capability'
 import { ELECTRON_REMOTE_RUNTIME_CLIENT_CAPABILITIES } from '../../../src/shared/remote-runtime/protocol/electron-remote-runtime-client-capabilities'
 import { WEB_RUNTIME_CLIENT_CAPABILITIES } from '../../../src/shared/remote-runtime/protocol/web-runtime-client-capabilities'
@@ -82,11 +82,11 @@ const AGENT_ON_PAIRING: Transport = {
   ]
 }
 const LOCAL_CLI: Transport = { caller: LOCAL_CLI_RPC_CALLER }
-// No declared client and no device: the runtime socket's default, the local mio CLI.
+// No declared client and no device: the runtime socket's default, the local orca CLI.
 const UNDECLARED_LOCAL: Transport = {}
 const SAVED_PAGE = 'host-saved-page'
 
-const TEAM_ROOT = '/mio-browser-stream-policy-test'
+const TEAM_ROOT = '/orca-browser-stream-policy-test'
 function setTeamBrowserUse(allowed: boolean | undefined): void {
   const cloud = {
     userId: 'user_fixture',
@@ -96,7 +96,7 @@ function setTeamBrowserUse(allowed: boolean | undefined): void {
     activeOrgId: 'org_fixture'
   }
   const finish = initializeActiveTeamProfile(TEAM_ROOT, {
-    ...createDefaultLocalMioProfile(1),
+    ...createDefaultLocalOrcaProfile(1),
     cloud
   })
   finish({
@@ -107,7 +107,7 @@ function setTeamBrowserUse(allowed: boolean | undefined): void {
     capabilities: {
       flags: {
         team_settings: true,
-        ...(allowed === undefined ? {} : { [MIO_CLOUD_TEAM_POLICY_FLAGS.browserUse]: allowed })
+        ...(allowed === undefined ? {} : { [ORCA_CLOUD_TEAM_POLICY_FLAGS.browserUse]: allowed })
       },
       teamPolicy: { orgIds: ['org_fixture'] },
       refreshedAt: 1
@@ -184,7 +184,7 @@ function createHost(options: { advertiseScreencast?: boolean; tabShowError?: Err
   const viewerMethods = new Set(['browser.tabShow', 'browser.tabCreate', 'browser.tabClose'])
   const dispatcher = new RpcDispatcher({
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the status, tab and screencast handlers read only the runtime members above.
-    runtime: runtime as unknown as MioRuntimeService,
+    runtime: runtime as unknown as OrcaRuntimeService,
     methods: [
       ...STATUS_METHODS,
       ...BROWSER_CORE_METHODS.filter((method) => viewerMethods.has(method.name)),
@@ -209,7 +209,7 @@ async function waitForStreamDispatch<T>(dispatch: Promise<T>, operation: string)
 }
 
 /** The viewer's two host seams, carried over the real dispatcher with one transport's identity. */
-function connectViewer(host: Host, transport: Transport, remotePageId?: string) {
+function connectViewer(host: Host, transport: Transport) {
   const failures: Failure[] = []
   const order = { readyBeforeSubscribeReturned: false }
   let requests = 0
@@ -255,11 +255,7 @@ function connectViewer(host: Host, transport: Transport, remotePageId?: string) 
     returned = true
     return { unsubscribe: () => controller.abort() }
   }
-  const harness = createHarness({
-    callRpc,
-    subscribeScreencast,
-    storedHandle: remotePageId ? { environmentId: 'env-1', remotePageId } : undefined
-  })
+  const harness = createHarness({ callRpc, subscribeScreencast })
   return { harness, failures, order }
 }
 
@@ -297,7 +293,7 @@ afterEach(async () => {
   } catch (error) {
     errors.push(error)
   } finally {
-    const profile = createDefaultLocalMioProfile(1)
+    const profile = createDefaultLocalOrcaProfile(1)
     initializeActiveTeamProfile(TEAM_ROOT, profile)(undefined)
     observeActiveTeamSession(TEAM_ROOT, profile.id, undefined)
   }
@@ -330,7 +326,8 @@ describe('stream viewer with team Browser Use off', () => {
   ])('streams a saved tab on the %s', async (_name, transport) => {
     setTeamBrowserUse(false)
     const host = createHost()
-    const viewer = connectViewer(host, transport, SAVED_PAGE)
+    const viewer = connectViewer(host, transport)
+    viewer.harness.seedStoredHandle({ environmentId: 'env-1', remotePageId: SAVED_PAGE })
     await openViewer(viewer)
     expect(viewer.harness.storedHandle).toEqual({
       environmentId: 'env-1',
@@ -359,7 +356,8 @@ describe('stream viewer with team Browser Use off', () => {
     expect(fresh.reached).toEqual({ tabShow: 0, tabCreate: 0, screencast: 0 })
 
     const saved = createHost()
-    const savedViewer = connectViewer(saved, transport, SAVED_PAGE)
+    const savedViewer = connectViewer(saved, transport)
+    savedViewer.harness.seedStoredHandle({ environmentId: 'env-1', remotePageId: SAVED_PAGE })
     await openViewer(savedViewer, () =>
       expect(savedViewer.harness.currentStatusKind).toBe('stopped')
     )
@@ -402,7 +400,8 @@ describe('stream viewer with team Browser Use off', () => {
   it('closes a saved tab whose page the host no longer has, without making a new one', async () => {
     setTeamBrowserUse(false)
     const host = createHost()
-    const viewer = connectViewer(host, PAIRED_DESKTOP, 'host-gone-page')
+    const viewer = connectViewer(host, PAIRED_DESKTOP)
+    viewer.harness.seedStoredHandle({ environmentId: 'env-1', remotePageId: 'host-gone-page' })
     await openViewer(viewer, () => expect(viewer.harness.closedPages).toContain('host-gone-page'))
     expect(viewer.failures).toContainEqual({
       method: 'browser.tabShow',
@@ -419,7 +418,8 @@ describe('stream viewer with team Browser Use off', () => {
     const host = createHost({
       tabShowError: new BrowserError('browser_navigation_failed', 'The page could not load.')
     })
-    const viewer = connectViewer(host, PAIRED_DESKTOP, SAVED_PAGE)
+    const viewer = connectViewer(host, PAIRED_DESKTOP)
+    viewer.harness.seedStoredHandle({ environmentId: 'env-1', remotePageId: SAVED_PAGE })
     await openViewer(viewer, () => expect(viewer.harness.currentStatusKind).toBe('stopped'))
     expect(viewer.failures).toContainEqual({
       method: 'browser.tabShow',

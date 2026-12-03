@@ -1,10 +1,10 @@
 import { defineMethod, type RpcContext } from '../../core'
 import { ACCOUNT_SUBSCRIPTION_METHOD } from './account-subscription-method'
 import { ACCOUNT_RENAME_METHODS } from './account-rename-methods'
-import type { MiodFeature } from '../../startup/miod-readiness'
+import type { OrcadFeature } from '../../startup/orcad-readiness'
 import { rpcCallerOperationKey } from '../../callers/rpc-caller-identity'
 import { HostAccountSignInFlows } from '../../../agent-session/environment/host-account-sign-in-flows'
-import type { MioRuntimeService } from '../../../mio-runtime'
+import type { OrcaRuntimeService } from '../../../orca-runtime'
 import {
   AddDataAccountParams,
   SelectDataAccountParams,
@@ -31,8 +31,8 @@ import { withTimeout } from '../../../../../shared/concurrency/promise-timeout-f
 // Why 10s: well under the CLI's 60s request timeout even when several Codex homes probe slowly.
 const STALE_USAGE_WAIT_MS = 10_000
 
-const hostSignIns = new WeakMap<MioRuntimeService, HostAccountSignInFlows>()
-function hostSignInFlows(runtime: MioRuntimeService): HostAccountSignInFlows {
+const hostSignIns = new WeakMap<OrcaRuntimeService, HostAccountSignInFlows>()
+function hostSignInFlows(runtime: OrcaRuntimeService): HostAccountSignInFlows {
   let flows = hostSignIns.get(runtime)
   if (!flows) {
     flows = new HostAccountSignInFlows((provider, channel, accountId) =>
@@ -59,7 +59,7 @@ const ACCOUNT_METHOD_DEFINITIONS = [
     params: HostAccountLaunchEnvParams,
     handler: async (params, { runtime, clientKind }) => {
       if (clientKind === 'mobile') {
-        throw new Error('Only the Mio desktop that owns this host can set its accounts.')
+        throw new Error('Only the Orca desktop that owns this host can set its accounts.')
       }
       runtime.setHostAccountLaunchEnv(params)
       return {}
@@ -72,7 +72,7 @@ const ACCOUNT_METHOD_DEFINITIONS = [
     params: BeginClaudeSignInParams,
     handler: async (params, { runtime, clientKind }) => {
       if (clientKind !== undefined) {
-        throw new Error('Sign in on the Mio execution host.')
+        throw new Error('Sign in on the Orca execution host.')
       }
       return runtime.beginClaudeSignIn(params)
     }
@@ -83,7 +83,7 @@ const ACCOUNT_METHOD_DEFINITIONS = [
     params: FinishClaudeSignInParams,
     handler: async (params, { runtime, clientKind }) => {
       if (clientKind !== undefined) {
-        throw new Error('Sign in on the Mio execution host.')
+        throw new Error('Sign in on the Orca execution host.')
       }
       return runtime.finishClaudeSignIn(params)
     }
@@ -94,7 +94,7 @@ const ACCOUNT_METHOD_DEFINITIONS = [
     params: FinishClaudeSignInParams,
     handler: async (params, { runtime, clientKind }) => {
       if (clientKind !== undefined) {
-        throw new Error('Sign in on the Mio execution host.')
+        throw new Error('Sign in on the Orca execution host.')
       }
       await runtime.cancelClaudeSignIn(params)
       return {}
@@ -112,7 +112,7 @@ const ACCOUNT_METHOD_DEFINITIONS = [
     params: AddDataAccountParams,
     handler: async (params, { runtime, clientKind }) => {
       if (clientKind !== undefined) {
-        throw new Error('Adding accounts is only available on the Mio host runtime.')
+        throw new Error('Adding accounts is only available on the Orca host runtime.')
       }
       return runtime.addDataAccountFromHome(params.provider, params.sourceDataHome, params.label)
     }
@@ -197,7 +197,7 @@ const ACCOUNT_METHOD_DEFINITIONS = [
     params: AddClaudeFromConfigDirParams,
     handler: async () => {
       throw new Error(
-        'Update the Mio CLI to add accounts. Importing Claude logins is no longer supported.'
+        'Update the Orca CLI to add accounts. Importing Claude logins is no longer supported.'
       )
     }
   }),
@@ -207,7 +207,7 @@ const ACCOUNT_METHOD_DEFINITIONS = [
     params: AddCodexFromHomeParams,
     handler: async (params, { runtime, clientKind }) => {
       if (clientKind !== undefined) {
-        throw new Error('Adding Codex accounts is only available on the Mio host runtime.')
+        throw new Error('Adding Codex accounts is only available on the Orca host runtime.')
       }
       return runtime.addCodexAccountFromHome(params.sourceHome, {
         runtime: params.runtime,
@@ -265,5 +265,5 @@ const ACCOUNT_SERVICE_FREE_METHODS: ReadonlySet<string> = new Set([
 export const ACCOUNT_METHODS = ACCOUNT_METHOD_DEFINITIONS.map((method) =>
   ACCOUNT_SERVICE_FREE_METHODS.has(method.name)
     ? method
-    : { ...method, requires: ['accounts'] satisfies MiodFeature[] }
+    : { ...method, requires: ['accounts'] satisfies OrcadFeature[] }
 )

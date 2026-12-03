@@ -57,8 +57,8 @@ describe('sweepDeletedWorkspaceChatHistory with Codex rollouts', () => {
   it.skipIf(process.platform === 'win32')(
     'deletes every name a rollout has across Codex homes unless any copy ran elsewhere',
     async () => {
-      root = mkdtempSync(join(tmpdir(), 'mio-codex-history-'))
-      vi.stubEnv('MIO_USER_DATA_PATH', join(root, 'user-data'))
+      root = mkdtempSync(join(tmpdir(), 'orca-codex-history-'))
+      vi.stubEnv('ORCA_USER_DATA_PATH', join(root, 'user-data'))
       const appWorkspaces = join(root, 'workspaces', 'app')
       mkdirSync(join(appWorkspaces, 'live'), { recursive: true })
       mkdirSync(join(root, 'repos', 'app'), { recursive: true })
@@ -80,18 +80,21 @@ describe('sweepDeletedWorkspaceChatHistory with Codex rollouts', () => {
       const sharedArchived = write(join(account, 'archived_sessions', NAME('1')), rollout(gone))
       symlinkSync(join(root, 'missing'), join(managed, ...DATED, `${NAME('1')}.zst`))
       const marker = write(
-        join(managed, '.mio-session-copies', '2026', '11', '01', `${NAME('1')}.json`),
+        join(managed, '.orca-session-copies', '2026', '11', '01', `${NAME('1')}.json`),
         '{}'
       )
       // A legacy copy's own bytes, set aside when its name was pointed at the source, past a gap
       // an interrupted cleanup left at .1.
       const aside = write(
-        join(managed, ...DATED, `${NAME('1')}.mio-legacy-copy.2`),
+        join(managed, ...DATED, `${NAME('1')}.orca-legacy-copy.2`),
         rollout(gone, [gone])
       )
       // What a swap leaves beside it: the empty probe, and an earlier attempt's unused reservation.
-      const asideProbe = write(join(managed, ...DATED, `${NAME('1')}.mio-legacy-copy.probe`), '')
-      const unusedReservation = write(join(managed, ...DATED, `${NAME('1')}.mio-legacy-copy.3`), '')
+      const asideProbe = write(join(managed, ...DATED, `${NAME('1')}.orca-legacy-copy.probe`), '')
+      const unusedReservation = write(
+        join(managed, ...DATED, `${NAME('1')}.orca-legacy-copy.3`),
+        ''
+      )
 
       // Codex compressed the account's copy, breaking the link, and that copy was resumed in `live`.
       const resumed = write(join(system, ...DATED, NAME('2')), rollout(gone, [gone]))
@@ -100,7 +103,7 @@ describe('sweepDeletedWorkspaceChatHistory with Codex rollouts', () => {
         zstdCompressSync(rollout(gone, [gone, live]))
       )
 
-      // Archived by Codex before it ever ran a turn, and hardlinked into a backup Mio doesn't know.
+      // Archived by Codex before it ever ran a turn, and hardlinked into a backup Orca doesn't know.
       const packedOnly = write(
         join(system, ...DATED, `${NAME('3')}.zst`),
         zstdCompressSync(rollout(gone))
@@ -218,8 +221,8 @@ describe('sweepDeletedWorkspaceChatHistory with Codex rollouts', () => {
 
 describe('deleteCodexRolloutsPermanently with forked chats', () => {
   it('keeps a rollout while a surviving fork reads its history, and deletes it after its forks', async () => {
-    root = mkdtempSync(join(tmpdir(), 'mio-codex-history-'))
-    vi.stubEnv('MIO_USER_DATA_PATH', join(root, 'user-data'))
+    root = mkdtempSync(join(tmpdir(), 'orca-codex-history-'))
+    vi.stubEnv('ORCA_USER_DATA_PATH', join(root, 'user-data'))
     const home = join(root, 'codex')
     mkdirSync(join(home, 'thread-writer-locks'), { recursive: true })
     const fork = (cwd: string, parentId: string): string =>
@@ -280,8 +283,8 @@ describe('deleteCodexRolloutsPermanently with forked chats', () => {
 
 describe('deleteCodexRolloutsPermanently with a fork archived during the sweep', () => {
   it('keeps the parent of a fork created and archived between two deletions', async () => {
-    root = mkdtempSync(join(tmpdir(), 'mio-codex-history-'))
-    vi.stubEnv('MIO_USER_DATA_PATH', join(root, 'user-data'))
+    root = mkdtempSync(join(tmpdir(), 'orca-codex-history-'))
+    vi.stubEnv('ORCA_USER_DATA_PATH', join(root, 'user-data'))
     const home = join(root, 'codex')
     mkdirSync(join(home, 'thread-writer-locks'), { recursive: true })
     mkdirSync(join(home, 'archived_sessions'), { recursive: true })
@@ -335,8 +338,8 @@ describe('deleteCodexRolloutsPermanently with a fork restored during the sweep',
   it.each(restores)(
     'keeps the parent when its deleted fork comes back (%o)',
     async ({ mode, packed }) => {
-      root = mkdtempSync(join(tmpdir(), 'mio-codex-history-'))
-      vi.stubEnv('MIO_USER_DATA_PATH', join(root, 'user-data'))
+      root = mkdtempSync(join(tmpdir(), 'orca-codex-history-'))
+      vi.stubEnv('ORCA_USER_DATA_PATH', join(root, 'user-data'))
       const home = join(root, 'codex')
       mkdirSync(join(home, 'thread-writer-locks'), { recursive: true })
       vi.useFakeTimers({ toFake: ['Date'] })
@@ -380,8 +383,8 @@ describe('deleteCodexRolloutsPermanently with a fork restored during the sweep',
 
 describe('deleteCodexRolloutsPermanently across many Codex homes', () => {
   it('deletes an unreferenced rollout when more homes have archives than one sweep re-lists', async () => {
-    root = mkdtempSync(join(tmpdir(), 'mio-codex-history-'))
-    vi.stubEnv('MIO_USER_DATA_PATH', join(root, 'user-data'))
+    root = mkdtempSync(join(tmpdir(), 'orca-codex-history-'))
+    vi.stubEnv('ORCA_USER_DATA_PATH', join(root, 'user-data'))
     const homes = Array.from({ length: 30 }, (_, index) => join(root, `home-${index}`))
     for (const home of homes) {
       mkdirSync(join(home, 'thread-writer-locks'), { recursive: true })

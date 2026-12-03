@@ -15,7 +15,7 @@ import { registerLaunchRecipe } from './launch-recipe-registration'
 import { wasAgentLaunchPaneClosedByUser } from '@/lib/agent-session/launch/pane/agent-launch-pane-closes'
 import { revealWorkspaceSurface } from '@/lib/workspace/activation/workspace-surface-reveal'
 import { useAppStore } from '../../../store/index'
-import { MIO_LAYOUT_OWNER_IS_MAIN } from '../../../../../shared/workspace-layout/layout-owner-switch'
+import { ORCA_LAYOUT_OWNER_IS_MAIN } from '../../../../../shared/workspace-layout/layout-owner-switch'
 import {
   activateExistingLeafInLayout,
   addSplitLeafToLayout,
@@ -100,7 +100,7 @@ export function registerTerminalPresentationIpcBridge(unsubs: (() => void)[]): v
           let reusedTab = existingTab ?? splitTargetTab
           // Reuse main’s frame-drawn tab even if stale records make legacy ownership ambiguous.
           const frameDrawnTab =
-            MIO_LAYOUT_OWNER_IS_MAIN && !reusedTab && tabId !== undefined
+            ORCA_LAYOUT_OWNER_IS_MAIN && !reusedTab && tabId !== undefined
               ? worktreeTabs.find((candidate) => candidate.id === tabId)
               : undefined
           if (frameDrawnTab) {
@@ -128,7 +128,7 @@ export function registerTerminalPresentationIpcBridge(unsubs: (() => void)[]): v
                   ...(cwd ? { startupCwd: cwd } : {}),
                   // Why: CLI-spawned PTYs bake the pane key into env; adopt the same tab id so hook-event attribution keeps working.
                   ...(tabId !== undefined ? { id: tabId } : {}),
-                  ...(MIO_LAYOUT_OWNER_IS_MAIN && leafId ? { initialLeafId: leafId } : {})
+                  ...(ORCA_LAYOUT_OWNER_IS_MAIN && leafId ? { initialLeafId: leafId } : {})
                 })
               : store.createTab(
                   worktreeId,
@@ -227,7 +227,7 @@ export function registerTerminalPresentationIpcBridge(unsubs: (() => void)[]): v
                 dispatchTerminalPaneSplitRequest(detail)
               }
             } else {
-              const paneTitle = MIO_LAYOUT_OWNER_IS_MAIN ? undefined : title
+              const paneTitle = ORCA_LAYOUT_OWNER_IS_MAIN ? undefined : title
               // Why: CLI/runtime PTYs emit hook events before the tab mounts, so the leaf must exist in layout for paneKey validation.
               const existingLayout = reusedTab
                 ? activateExistingLeafInLayout(

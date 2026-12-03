@@ -1,6 +1,6 @@
 import { getPtyIpc } from '../pty-host-bindings'
 import type { Store } from '../../../persistence/loading-store/store'
-import type { MioRuntimeService } from '../../../runtime/mio-runtime'
+import type { OrcaRuntimeService } from '../../../runtime/orca-runtime'
 import { rekeyMovedPaneOwners } from '../../../runtime/terminal/identity/moved-pane-owner-rekey'
 import { commitRelayedPaneMove } from '../../../window/renderer-relays/terminal-pane-move-commit-fence'
 import {
@@ -13,7 +13,7 @@ import {
 export async function commitLeafMoveAndRekey(
   deps: {
     store?: { moveTerminalLeafToNewTab?: Store['moveTerminalLeafToNewTab'] }
-    runtime?: MioRuntimeService
+    runtime?: OrcaRuntimeService
   },
   request: TerminalLeafMoveRequest
 ): Promise<TerminalLeafMoveResult> {
@@ -29,7 +29,7 @@ export async function commitLeafMoveAndRekey(
 
 export function installPtyLeafMoveIpcHandler(deps: {
   store?: Store
-  runtime?: MioRuntimeService
+  runtime?: OrcaRuntimeService
 }): void {
   getPtyIpc().handle('pty:moveLeafToNewTab', async (event, args: unknown) => {
     if (!isTerminalLeafMoveRequest(args)) {

@@ -42,7 +42,7 @@ export function withBotLine(fact: ThreadStatusFact & { armed: Armed }, at: numbe
   return { ...fact, armed: { ...fact.armed, lastLineAt: at, lastBotAt: at, dueStep: 0 as const } }
 }
 
-/** Mio's pending line posted: counted for the day, and the next one waits longer. */
+/** Orca's pending line posted: counted for the day, and the next one waits longer. */
 export function withHostLine(fact: ThreadStatusFact & { armed: Armed }, at: number) {
   const counted = { ...fact, day: utcDay(at), dayCount: linesToday(fact, at) + 1 }
   const dueStep = nextDueStep(fact.armed.dueStep)
@@ -56,13 +56,13 @@ export function nextDueStep(step: Armed['dueStep']): Armed['dueStep'] {
 }
 
 /** A saved line decided too long ago, or no later than a bot line the thread saw since: never
- *  posted. Mio's own line before it was the one it followed, so only a bot's can overtake it. */
+ *  posted. Orca's own line before it was the one it followed, so only a bot's can overtake it. */
 export function stalePending(fact: ThreadStatusFact, now: number, maxMs: number): boolean {
   const { pending, armed } = fact
   return !!pending && (now - pending.at > maxMs || (armed?.lastBotAt ?? 0) >= pending.at)
 }
 
-/** A saved line dropped without being told it posted. One that may have posted counts as Mio's
+/** A saved line dropped without being told it posted. One that may have posted counts as Orca's
  *  line as of now, after any send of it could have landed, whatever bot lines came meanwhile: the
  *  next line keeps the backoff, none under a new id follows it too soon, and a stop line ends the
  *  run. */

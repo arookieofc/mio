@@ -2,8 +2,8 @@ import { appendFileSync } from 'node:fs'
 import { pathToFileURL } from 'node:url'
 
 const MAX_BODY_LENGTH = 65_536
-const LOC_START = '<!-- mio-pr-loc -->'
-const LOC_END = '<!-- /mio-pr-loc -->'
+const LOC_START = '<!-- orca-pr-loc -->'
+const LOC_END = '<!-- /orca-pr-loc -->'
 
 function inlineCodeIndex(line) {
   const runs = []

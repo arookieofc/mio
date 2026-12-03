@@ -16,9 +16,9 @@ import {
   writeRuntimeEnvironmentSidecarEntry
 } from './runtime-environment-sidecar'
 import {
-  addManagedMiodEnvironment,
-  removeManagedMiodEnvironment
-} from './runtime-environment-managed-miod-operations'
+  addManagedOrcadEnvironment,
+  removeManagedOrcadEnvironment
+} from './runtime-environment-managed-orcad-operations'
 import { readPersistedEnvironmentStore } from './runtime-environment-store-file'
 
 const pairing = {
@@ -37,7 +37,7 @@ function readJson(path: string): { environments?: unknown[]; entries?: Record<st
 describe('runtime environment store with records this build cannot read', () => {
   let userDataPath: string
   beforeEach(() => {
-    userDataPath = mkdtempSync(join(tmpdir(), 'mio-environment-unreadable-'))
+    userDataPath = mkdtempSync(join(tmpdir(), 'orca-environment-unreadable-'))
     vi.spyOn(console, 'warn').mockImplementation(() => {})
   })
   afterEach(async () => {
@@ -123,7 +123,7 @@ describe('runtime environment store with records this build cannot read', () => 
       userDataPath,
       readPersistedEnvironmentStore(userDataPath).environments,
       alpha,
-      { miodMigratedAt: new Date(0).toISOString() }
+      { orcadMigratedAt: new Date(0).toISOString() }
     )
 
     expect(readJson(getRuntimeEnvironmentSidecarPath(userDataPath)).entries?.future).toEqual(
@@ -138,11 +138,11 @@ describe('runtime environment store with records this build cannot read', () => 
     }
 
     function setup() {
-      const pinned = addManagedMiodEnvironment(userDataPath, {
+      const pinned = addManagedOrcadEnvironment(userDataPath, {
         id: 'pinned',
         name: 'Pinned',
         pairingCode: encodePairingOffer({ ...pairing, endpoint: 'ws://127.0.0.1:41000/runtime' }),
-        miodDeployment: tunnel,
+        orcadDeployment: tunnel,
         now: 100
       })
       const other = add('Other')
@@ -159,8 +159,8 @@ describe('runtime environment store with records this build cannot read', () => 
       const { pinned, other, sidecarPath } = setup()
       const storeBefore = readFileSync(getEnvironmentStorePath(userDataPath), 'utf8')
 
-      expect(() => removeManagedMiodEnvironment(userDataPath, pinned.id)).toThrow(
-        'newer version of Mio'
+      expect(() => removeManagedOrcadEnvironment(userDataPath, pinned.id)).toThrow(
+        'newer version of Orca'
       )
       expect(readFileSync(getEnvironmentStorePath(userDataPath), 'utf8')).toBe(storeBefore)
       expect(() =>
@@ -170,7 +170,7 @@ describe('runtime environment store with records this build cannot read', () => 
           pinned,
           null
         )
-      ).toThrow('newer version of Mio')
+      ).toThrow('newer version of Orca')
 
       removeEnvironment(userDataPath, other.id)
       expect(readJson(sidecarPath).entries?.pinned).toEqual(unreadableEntry)

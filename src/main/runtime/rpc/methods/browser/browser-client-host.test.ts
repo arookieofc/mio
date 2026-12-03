@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest'
 import '../../../../../shared/remote-runtime/protocol/protocol-version'
 import { BROWSER_CLIENT_HOST_RUNTIME_CAPABILITY } from '../../../../../shared/browser/runtime/browser-runtime-capabilities'
 import { getBrowserHostLeaseRegistry } from '../../../browser-host/leases/browser-host-lease-registry-instance'
-import type { MioRuntimeService } from '../../../mio-runtime'
+import type { OrcaRuntimeService } from '../../../orca-runtime'
 import { RpcDispatcher } from '../../dispatcher'
 import { BROWSER_CLIENT_HOST_METHODS } from './browser-client-host'
 
@@ -29,7 +29,7 @@ function request(
   }
 }
 
-function runtime(cleanups = new Map<string, () => void>()): MioRuntimeService {
+function runtime(cleanups = new Map<string, () => void>()): OrcaRuntimeService {
   return {
     getRuntimeId: () => 'runtime-a',
     getStartedAt: () => 1,
@@ -38,7 +38,7 @@ function runtime(cleanups = new Map<string, () => void>()): MioRuntimeService {
     markClientHostedPagesReconciled: () => {},
     notifyMobileSessionTabsChanged: () => {},
     registerSubscriptionCleanup: (id: string, cleanup: () => void) => cleanups.set(id, cleanup)
-  } as unknown as MioRuntimeService
+  } as unknown as OrcaRuntimeService
 }
 
 describe('browser.clientHost.attach RPC', () => {

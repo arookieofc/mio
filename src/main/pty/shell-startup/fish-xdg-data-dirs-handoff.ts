@@ -5,8 +5,8 @@ import { getFishClaudeShellFunction } from '../../../shared/shell/launch/agents/
 import { MANAGED_DATA_ACCOUNT_FISH_RESTORE } from '../../../shared/shell/launch/agents/managed-data-account-shell'
 import type { ShellWrapperFile } from './shell-wrapper-file-writer'
 
-/** Exactly what Mio prepended, so the snippet can remove that and nothing else. */
-export const FISH_XDG_DATA_DIRS_PREFIX_ENV = 'MIO_FISH_XDG_DATA_DIRS_PREFIX'
+/** Exactly what Orca prepended, so the snippet can remove that and nothing else. */
+export const FISH_XDG_DATA_DIRS_PREFIX_ENV = 'ORCA_FISH_XDG_DATA_DIRS_PREFIX'
 
 // XDG defaults also apply when fish 4.7+ sees an unset or empty XDG_DATA_DIRS.
 const XDG_DATA_DIRS_DEFAULT = '/usr/local/share:/usr/share'
@@ -16,7 +16,7 @@ export function getFishXdgDataDir(wrapperRoot: string): string {
 }
 
 export function getFishVendorConfSnippetPath(wrapperRoot: string): string {
-  return `${getFishXdgDataDir(wrapperRoot)}/fish/vendor_conf.d/mio-shell-integration.fish`
+  return `${getFishXdgDataDir(wrapperRoot)}/fish/vendor_conf.d/orca-shell-integration.fish`
 }
 
 // No-config flags prevent vendor_conf.d from restoring the handoff environment.
@@ -47,9 +47,9 @@ export function getFishXdgDataDirsLaunchEnv(
 // Scope temporary variables to the function; only the restored env and hooks should survive.
 // Wait for fish_prompt so user-defined functions and PATH changes take precedence.
 export function getFishVendorConfSnippet(): string {
-  return `# Mio-generated. Loaded only because Mio put this directory on
+  return `# Orca-generated. Loaded only because Orca put this directory on
 # XDG_DATA_DIRS for one fish launch; the first thing it does is take it off.
-function __mio_fish_xdg_handoff
+function __orca_fish_xdg_handoff
     set -q ${FISH_XDG_DATA_DIRS_PREFIX_ENV}; or return 0
     set -l prefix "$${FISH_XDG_DATA_DIRS_PREFIX_ENV}"
     set -e -g ${FISH_XDG_DATA_DIRS_PREFIX_ENV}
@@ -64,14 +64,14 @@ function __mio_fish_xdg_handoff
 
     status is-interactive; or return 0
 ${FISH_CWD_REPORT_BLOCK}
-    function __mio_define_codex --on-event fish_prompt
-        functions -e __mio_define_codex
+    function __orca_define_codex --on-event fish_prompt
+        functions -e __orca_define_codex
 ${MANAGED_DATA_ACCOUNT_FISH_RESTORE}
 ${getFishCodexShellLaunchPreflight()}${getFishClaudeShellFunction()}
     end
 end
-__mio_fish_xdg_handoff
-functions -e __mio_fish_xdg_handoff
+__orca_fish_xdg_handoff
+functions -e __orca_fish_xdg_handoff
 `
 }
 

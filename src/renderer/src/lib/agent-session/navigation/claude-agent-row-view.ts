@@ -128,7 +128,7 @@ export async function viewClaudeAgentFromRow(agent: DashboardAgentRow): Promise<
           terminal: terminal.handle,
           sessionId,
           ...(!parentDestination ? { agentId } : {}),
-          client: { id: 'mio-desktop', type: 'desktop' }
+          client: { id: 'orca-desktop', type: 'desktop' }
         },
         { timeoutMs: 8000, ...options }
       )
@@ -162,7 +162,7 @@ export async function viewClaudeAgentFromRow(agent: DashboardAgentRow): Promise<
             )
           : translate(
               'auto.lib.claudeAgentRowView.subagentNavigationSetup',
-              'Enable Claude subagent navigation in Settings → Agents, then launch Claude 2.1.300+ in Mio. Check that keybindings.json still binds Ctrl+Alt+G, H, or V to command:mio-agent-view.'
+              'Enable Claude subagent navigation in Settings → Agents, then launch Claude 2.1.300+ in Orca. Check that keybindings.json still binds Ctrl+Alt+G, H, or V to command:orca-agent-view.'
             )
       )
     } else {

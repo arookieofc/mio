@@ -39,7 +39,7 @@ function isLegacyDesktopSpeechSetupReply(reply: RpcResponse): boolean {
 function speechlessServerMessage(t: Translate): string {
   return t(
     'dictation.setup.serverUpdateRequired',
-    'Update Mio on this server to use voice dictation.'
+    'Update Orca on this server to use voice dictation.'
   )
 }
 
@@ -135,7 +135,7 @@ export async function fetchDictationSetup(
     throw new Error(
       translate(
         'dictation.setup.desktopUpdateRequired',
-        'Update the paired desktop Mio app to use mobile voice settings.'
+        'Update the paired desktop Orca app to use mobile voice settings.'
       )
     )
   }

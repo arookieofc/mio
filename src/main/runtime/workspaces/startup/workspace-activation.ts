@@ -1,4 +1,4 @@
-import { MioRuntimeWithForegroundInspection } from './workspace-foreground-inspection'
+import { OrcaRuntimeWithForegroundInspection } from './workspace-foreground-inspection'
 import {
   type RuntimeNavigationTarget,
   navigationTargetsClients,
@@ -41,7 +41,7 @@ import {
   type FreshComposerPtyHost
 } from '../../terminal/wait/launch-composer-watch'
 
-export abstract class MioRuntimeWithActivateManagedWorktree extends MioRuntimeWithForegroundInspection {
+export abstract class OrcaRuntimeWithActivateManagedWorktree extends OrcaRuntimeWithForegroundInspection {
   protected abstract toAgentSessionOptions(
     preferences: AgentLaunchPreferences | undefined
   ): Record<string, string> | undefined

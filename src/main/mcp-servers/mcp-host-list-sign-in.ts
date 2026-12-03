@@ -1,4 +1,4 @@
-// Mio's own sign-in to a server in the host's list: which one it has, signing out of it, and
+// Orca's own sign-in to a server in the host's list: which one it has, signing out of it, and
 // telling clients when one changes outside an mcpServers.* call.
 import { resolve } from 'node:path'
 import type { McpServer } from '../../shared/mcp-servers/mcp-servers'
@@ -22,10 +22,10 @@ import { McpServersError } from './mcp-servers-error'
 import { isMcpServersFeatureEnabled } from './mcp-servers-feature'
 
 export const noSignIn = (): McpServersError =>
-  new McpServersError('mcp_server_no_sign_in', 'Mio doesn’t sign in to this server.')
+  new McpServersError('mcp_server_no_sign_in', 'Orca doesn’t sign in to this server.')
 
 /**
- * The server's sign-in, when Mio signs in to it. `starting`: a new sign-in starts on it, so a saved
+ * The server's sign-in, when Orca signs in to it. `starting`: a new sign-in starts on it, so a saved
  * entry that doesn't open here (a reset keychain) is replaced with a signed-out sign-in, but only
  * when the address asks for one: a key server keeps its entry for Edit. Throws
  * `BotToolSignInError` when the address can't be signed in to.
@@ -62,7 +62,7 @@ export async function mcpServerSignInKey(
   return replaced ? key : null
 }
 
-/** Signs Mio out of the server: its tokens are revoked, and its row reads signed out, ready to sign in again. */
+/** Signs Orca out of the server: its tokens are revoked, and its row reads signed out, ready to sign in again. */
 export async function signOutMcpServer(
   id: string,
   folder = mcpHostListFolder()

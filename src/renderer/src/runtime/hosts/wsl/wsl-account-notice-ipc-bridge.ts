@@ -1,8 +1,8 @@
 import { toast } from 'sonner'
 import { translate } from '@/i18n/i18n'
-import type { WslMiodAccountNotAppliedEvent } from '../../../../../shared/remote-runtime/wsl-hosts/wsl-miod-account-notice'
+import type { WslOrcadAccountNotAppliedEvent } from '../../../../../shared/remote-runtime/wsl-hosts/wsl-orcad-account-notice'
 
-export function showWslAccountNotAppliedNotice({ distro }: WslMiodAccountNotAppliedEvent): void {
+export function showWslAccountNotAppliedNotice({ distro }: WslOrcadAccountNotAppliedEvent): void {
   toast.info(
     translate(
       'accounts.wslAccountNotApplied.title',
@@ -14,7 +14,7 @@ export function showWslAccountNotAppliedNotice({ distro }: WslMiodAccountNotAppl
       id: `wsl-account-not-applied:${distro.toLowerCase()}`,
       description: translate(
         'accounts.wslAccountNotApplied.description',
-        "Agents there use the distro's default Claude and Codex accounts until Mio in WSL is updated."
+        "Agents there use the distro's default Claude and Codex accounts until Orca in WSL is updated."
       )
     }
   )

@@ -48,7 +48,7 @@ export function NativeChatMcpServerRow({
   server,
   runtime,
   hostName,
-  signInWithMio,
+  signInWithOrca,
   signIn,
   pending,
   busy,
@@ -62,8 +62,8 @@ export function NativeChatMcpServerRow({
   /** Where the agent runs: only an agent on this computer receives the browser's sign-in callback. */
   runtime: 'local' | 'remote'
   hostName?: string
-  /** Mio signs in to this server itself, in its own sign-in dialog. */
-  signInWithMio?: () => void
+  /** Orca signs in to this server itself, in its own sign-in dialog. */
+  signInWithOrca?: () => void
   /** This row's sign-in in progress. */
   signIn: AgentSessionMcpSignIn | null
   /** This row's action in flight. */
@@ -117,12 +117,12 @@ export function NativeChatMcpServerRow({
       )}
       {cancel}
     </>
-  ) : (server.canSignIn || signInWithMio) && server.status === 'needs-auth' ? (
+  ) : (server.canSignIn || signInWithOrca) && server.status === 'needs-auth' ? (
     <Button
       type="button"
       size="xs"
       disabled={busy}
-      onClick={signInWithMio ?? (() => run({ action: 'signIn', server: name }))}
+      onClick={signInWithOrca ?? (() => run({ action: 'signIn', server: name }))}
     >
       <PendingLabel pending={pending?.action === 'signIn'}>
         {t('components.native-chat.mcp.signIn.action', 'Sign in')}
@@ -171,7 +171,7 @@ export function NativeChatMcpServerRow({
           {statusLine}
         </span>
         {actions}
-        {server.canToggle && !signIn && server.mioChange !== 'removed' ? (
+        {server.canToggle && !signIn && server.orcaChange !== 'removed' ? (
           <Switch
             size="compact"
             checked={enabled}

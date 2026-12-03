@@ -51,8 +51,8 @@ function textItemLine(line: string): Message | null {
 
 const itemId = ({ params }: Message): string => String(params.itemId ?? params.item?.id)
 
-/** Mio's own line (never Codex's): the continuation row of an item that ended goes. */
-export const CODEX_RELAY_CONTINUATION_RETIRED = 'mio/relayContinuationRetired'
+/** Orca's own line (never Codex's): the continuation row of an item that ended goes. */
+export const CODEX_RELAY_CONTINUATION_RETIRED = 'orca/relayContinuationRetired'
 const continuationId = (tag: string, id: string): string => `${tag}:${id}`
 
 /** The item a continuation row continues (`relay:<relay>:<seq>:<item id>`), or null for any other id. */

@@ -5,7 +5,7 @@ import type { NativeChatOpenedPullRequest } from '../../../../../../shared/nativ
 const pullRequest: NativeChatOpenedPullRequest = {
   provider: 'github',
   url: 'https://github.com/stablyai/orca/pull/3',
-  slug: { owner: 'stablyai', repo: 'mio' },
+  slug: { owner: 'stablyai', repo: 'orca' },
   number: 3
 }
 

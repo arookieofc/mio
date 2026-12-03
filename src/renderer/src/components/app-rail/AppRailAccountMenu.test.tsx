@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import type { MioProfileCloudSummary } from '../../../../shared/mio-profiles/mio-profiles'
+import type { OrcaProfileCloudSummary } from '../../../../shared/orca-profiles/orca-profiles'
 import { appRailAccount } from './AppRailAccountMenu'
 
-const CLOUD: MioProfileCloudSummary = {
+const CLOUD: OrcaProfileCloudSummary = {
   cloudProfileId: 'c1',
   userId: 'u1',
   email: 'alex@example.com',
@@ -12,18 +12,18 @@ const CLOUD: MioProfileCloudSummary = {
 
 describe('appRailAccount', () => {
   it('prefers the display name, then the email, then the fallback', () => {
-    expect(appRailAccount(CLOUD, 'Mio account')).toEqual({
+    expect(appRailAccount(CLOUD, 'Orca account')).toEqual({
       name: 'Alex Chen',
       email: 'alex@example.com',
       initial: 'A'
     })
-    expect(appRailAccount({ ...CLOUD, displayName: '  ' }, 'Mio account').name).toBe(
+    expect(appRailAccount({ ...CLOUD, displayName: '  ' }, 'Orca account').name).toBe(
       'alex@example.com'
     )
-    expect(appRailAccount(undefined, 'Mio account')).toEqual({
-      name: 'Mio account',
+    expect(appRailAccount(undefined, 'Orca account')).toEqual({
+      name: 'Orca account',
       email: undefined,
-      initial: 'M'
+      initial: 'O'
     })
   })
 })

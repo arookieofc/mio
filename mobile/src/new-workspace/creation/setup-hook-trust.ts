@@ -1,16 +1,16 @@
-import type { PersistedTrustedMioHooks } from '../../../../src/shared/workspace-setup/mio-yaml-hook-types'
+import type { PersistedTrustedOrcaHooks } from '../../../../src/shared/workspace-setup/orca-yaml-hook-types'
 import {
-  isMioHookContentApproved,
-  isMioHookRepoIdOnSeveralHosts,
-  isMioHookRepoTrusted,
-  type MioHookTrustKind,
-  withMioHookRepoAlwaysTrusted,
-  withMioHookScriptConfirmed
-} from '../../../../src/shared/workspace-setup/hooks/mio-hook-trust-entries'
-import { EMPTY_MIO_HOOK_CONTENT_HASH } from '../../../../src/shared/hashing/mio-hook-content-hash'
+  isOrcaHookContentApproved,
+  isOrcaHookRepoIdOnSeveralHosts,
+  isOrcaHookRepoTrusted,
+  type OrcaHookTrustKind,
+  withOrcaHookRepoAlwaysTrusted,
+  withOrcaHookScriptConfirmed
+} from '../../../../src/shared/workspace-setup/hooks/orca-hook-trust-entries'
+import { EMPTY_ORCA_HOOK_CONTENT_HASH } from '../../../../src/shared/hashing/orca-hook-content-hash'
 import type { SetupHooksCreateSource } from '../../../../src/shared/worktree/setup-hooks-create-source'
 import type { RpcClient } from '../../transport/rpc/rpc-client-contract'
-import type { MioHookTrustPrompt } from '../../components/hook-trust/MioHookTrustDrawer'
+import type { OrcaHookTrustPrompt } from '../../components/hook-trust/OrcaHookTrustDrawer'
 import { taskUiStateWrite } from '../../tasks/screen-state/mobile-task-runtime-operations'
 import { repoSetupHooksRead } from './mobile-workspace-source-operations'
 
@@ -20,30 +20,30 @@ export type SetupHookTrust = {
 }
 
 /** Same-id repos on several hosts keep per-version approvals; an unknown repo list can't rule that out. */
-export function usesVersionedMioHookTrust(
+export function usesVersionedOrcaHookTrust(
   repos: readonly { id: string }[] | null,
   repoId: string
 ): boolean {
-  return !repos || isMioHookRepoIdOnSeveralHosts(repos, repoId)
+  return !repos || isOrcaHookRepoIdOnSeveralHosts(repos, repoId)
 }
 
-export function isMioHookTrusted(
-  trust: PersistedTrustedMioHooks,
+export function isOrcaHookTrusted(
+  trust: PersistedTrustedOrcaHooks,
   repos: readonly { id: string }[] | null,
   repoId: string,
-  kind: MioHookTrustKind,
+  kind: OrcaHookTrustKind,
   contentHash: string
 ): boolean {
   return (
-    (repos !== null && isMioHookRepoTrusted(trust, repos, repoId)) ||
-    isMioHookContentApproved(trust, repoId, kind, contentHash)
+    (repos !== null && isOrcaHookRepoTrusted(trust, repos, repoId)) ||
+    isOrcaHookContentApproved(trust, repoId, kind, contentHash)
   )
 }
 
-export function wasMioHookPreviouslyApproved(
-  trust: PersistedTrustedMioHooks,
+export function wasOrcaHookPreviouslyApproved(
+  trust: PersistedTrustedOrcaHooks,
   repoId: string,
-  kind: MioHookTrustKind
+  kind: OrcaHookTrustKind
 ): boolean {
   return Boolean(trust[repoId]?.[kind]?.contentHash)
 }
@@ -71,13 +71,13 @@ export type CreateSetupApproval = { approvedSetupHash?: string }
 /** Approves a create's setup without asking, or returns a prompt with the setup of the ref it checks out. */
 export async function resolveCreateSetupApproval(args: {
   client: RpcClient
-  trust: PersistedTrustedMioHooks
+  trust: PersistedTrustedOrcaHooks
   repos: readonly { id: string }[]
   repo: { id: string; displayName: string }
   createSource: SetupHooksCreateSource
-}): Promise<{ approved: CreateSetupApproval } | { ask: MioHookTrustPrompt }> {
+}): Promise<{ approved: CreateSetupApproval } | { ask: OrcaHookTrustPrompt }> {
   const repoId = args.repo.id
-  if (isMioHookRepoTrusted(args.trust, args.repos, repoId)) {
+  if (isOrcaHookRepoTrusted(args.trust, args.repos, repoId)) {
     return { approved: {} }
   }
   // Older hosts ignore createSource and report the project checkout's setup.
@@ -93,10 +93,10 @@ export async function resolveCreateSetupApproval(args: {
     // Hosts that didn't read hooks here (SSH, another host's folder) omit setupConfig and can't recover it.
     return {
       approved:
-        reply.setupConfig === undefined ? {} : { approvedSetupHash: EMPTY_MIO_HOOK_CONTENT_HASH }
+        reply.setupConfig === undefined ? {} : { approvedSetupHash: EMPTY_ORCA_HOOK_CONTENT_HASH }
     }
   }
-  if (isMioHookContentApproved(args.trust, repoId, 'setup', setupTrust.contentHash)) {
+  if (isOrcaHookContentApproved(args.trust, repoId, 'setup', setupTrust.contentHash)) {
     return { approved: { approvedSetupHash: setupTrust.contentHash } }
   }
   return {
@@ -106,8 +106,8 @@ export async function resolveCreateSetupApproval(args: {
       repoName: args.repo.displayName,
       scriptContent: setupTrust.scriptContent,
       contentHash: setupTrust.contentHash,
-      previouslyApproved: wasMioHookPreviouslyApproved(args.trust, repoId, 'setup'),
-      versionOnly: usesVersionedMioHookTrust(args.repos, repoId)
+      previouslyApproved: wasOrcaHookPreviouslyApproved(args.trust, repoId, 'setup'),
+      versionOnly: usesVersionedOrcaHookTrust(args.repos, repoId)
     }
   }
 }
@@ -115,17 +115,17 @@ export async function resolveCreateSetupApproval(args: {
 /** Repo trust runs any content; otherwise the host runs only the shown content. */
 export function approvedCreateSetup(
   repos: readonly { id: string }[] | null,
-  prompt: Pick<MioHookTrustPrompt, 'repoId' | 'contentHash'>,
+  prompt: Pick<OrcaHookTrustPrompt, 'repoId' | 'contentHash'>,
   alwaysTrust: boolean
 ): CreateSetupApproval {
-  return alwaysTrust && !usesVersionedMioHookTrust(repos, prompt.repoId)
+  return alwaysTrust && !usesVersionedOrcaHookTrust(repos, prompt.repoId)
     ? {}
     : { approvedSetupHash: prompt.contentHash }
 }
 
 type HookTrustApproval = {
   client: RpcClient
-  trust: PersistedTrustedMioHooks
+  trust: PersistedTrustedOrcaHooks
   repos: readonly { id: string }[] | null
   repoId: string
   contentHash: string
@@ -133,16 +133,16 @@ type HookTrustApproval = {
 }
 
 /** Run once stores nothing and Always trust stores repo trust; same-id repos also keep this version. */
-export async function persistMioHookTrustApproval(
-  args: HookTrustApproval & { kind: MioHookTrustKind }
-): Promise<PersistedTrustedMioHooks> {
-  const confirmed = usesVersionedMioHookTrust(args.repos, args.repoId)
-    ? withMioHookScriptConfirmed(args.trust, args.repoId, args.kind, args.contentHash)
+export async function persistOrcaHookTrustApproval(
+  args: HookTrustApproval & { kind: OrcaHookTrustKind }
+): Promise<PersistedTrustedOrcaHooks> {
+  const confirmed = usesVersionedOrcaHookTrust(args.repos, args.repoId)
+    ? withOrcaHookScriptConfirmed(args.trust, args.repoId, args.kind, args.contentHash)
     : args.trust
-  const next = args.alwaysTrust ? withMioHookRepoAlwaysTrusted(confirmed, args.repoId) : confirmed
+  const next = args.alwaysTrust ? withOrcaHookRepoAlwaysTrusted(confirmed, args.repoId) : confirmed
   if (next !== args.trust) {
     taskUiStateWrite.interpret(
-      await taskUiStateWrite.request(args.client, { trustedMioHooks: next })
+      await taskUiStateWrite.request(args.client, { trustedOrcaHooks: next })
     )
   }
   return next
@@ -150,8 +150,8 @@ export async function persistMioHookTrustApproval(
 
 export function persistSetupHookTrustApproval(
   args: HookTrustApproval
-): Promise<PersistedTrustedMioHooks> {
-  return persistMioHookTrustApproval({ ...args, kind: 'setup' })
+): Promise<PersistedTrustedOrcaHooks> {
+  return persistOrcaHookTrustApproval({ ...args, kind: 'setup' })
 }
 
 // Hooks may omit setupTrust; validate the pair here while preserving other host fields.
@@ -166,7 +166,7 @@ export function normalizeSetupHookTrust(
   return { ...setupTrust, contentHash, scriptContent }
 }
 
-// New hosts send setupConfig (mio.yaml setup plus defaultTabs commands); older ones only the effective setup script.
+// New hosts send setupConfig (orca.yaml setup plus defaultTabs commands); older ones only the effective setup script.
 export function readRepoHooksSetupCommand(reply: {
   hooks?: { scripts?: { setup?: string } } | null
   setupConfig?: { command: string } | null

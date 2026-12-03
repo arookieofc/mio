@@ -65,7 +65,7 @@ export function SidebarWorkflowNavButton(): React.JSX.Element {
     }
     const slug = `workflow-${Date.now().toString().slice(-4)}`
     const fileName = `${slug}.yml`
-    const relPath = `.mio/workflows/${fileName}`
+    const relPath = `.orca/workflows/${fileName}`
     const filePath = `${rootPath.replace(/[\\/]+$/, '')}/${relPath}`
     const yamlContent = buildSampleWorkflowYaml(`Custom Workflow (${slug})`)
     await window.api.fs.writeFile({ filePath, content: yamlContent, connectionId })

@@ -52,7 +52,7 @@ import { getHostedReviewForBranch } from '../../source-control/hosted-review'
 import type { ForgeProviderId } from '../../source-control/forge-provider'
 import { validateGitPushTarget } from '../../git/remotes/push-target-validation'
 import { gitExecFileAsync } from '../../git/command-runner/git-exec-file'
-import type { MioRuntimeService } from '../../runtime/mio-runtime'
+import type { OrcaRuntimeService } from '../../runtime/orca-runtime'
 import type {
   RemoteFetchResult,
   RemoteTrackingBase
@@ -392,7 +392,7 @@ export function recordWorkspaceLineageForCreatedWorktree(
 
 /** Same refusal as the RPC create, before any checkout exists: a well-formed ref from another store. */
 async function assertCreatableCrossStoreParent(
-  runtime: MioRuntimeService,
+  runtime: OrcaRuntimeService,
   parent: NonNullable<CreateWorktreeArgs['crossStoreParent']>
 ): Promise<void> {
   // IPC args are unchecked.
@@ -403,7 +403,7 @@ async function assertCreatableCrossStoreParent(
 }
 
 async function spawnLocalStartupAndSetupTerminals(args: {
-  runtime: MioRuntimeService
+  runtime: OrcaRuntimeService
   worktree: Worktree
   startup: CreateWorktreeArgs['startup']
   setup: CreateWorktreeResult['setup']
@@ -820,7 +820,7 @@ async function adoptExistingForkRemoteForBranch(
     )
   }
   const restored = await restoreUpstreamAfterMaterialize(execGit, repoPath, target)
-  // Persist inherited Mio ownership for orphan cleanup; derive repo ID because IPC and runtime callers supply different context.
+  // Persist inherited Orca ownership for orphan cleanup; derive repo ID because IPC and runtime callers supply different context.
   const ownerRepoId = repoId ?? (worktree ? getRepoIdFromWorktreeId(worktree.id) : undefined)
   const owned =
     store !== undefined &&
@@ -999,7 +999,7 @@ export function createLocalWorktree(
   repo: Repo,
   store: Store,
   mainWindow: RuntimeDesktopWindow,
-  runtime: MioRuntimeService,
+  runtime: OrcaRuntimeService,
   timing: WorktreeCreateTimingRecorder = createWorktreeCreateTimingRecorder(),
   onWorkspaceCreated?: (worktreeId: string) => void
 ): Promise<CreateWorktreeResult> {
@@ -1035,7 +1035,7 @@ async function performLocalWorktreeCreate(
   mainWindow: RuntimeDesktopWindow,
   rearm: PreparationRearmHolder,
   timing: WorktreeCreateTimingRecorder,
-  runtime: MioRuntimeService,
+  runtime: OrcaRuntimeService,
   pathClaim: WorktreeCreatePathClaim,
   onWorkspaceCreated?: (worktreeId: string) => void
 ): Promise<CreateWorktreeResult> {
@@ -1707,10 +1707,10 @@ async function performLocalWorktreeCreate(
     lastActivityAt: now,
     // createdAt protects the new worktree from ambient PTY bumps for CREATE_GRACE_MS.
     createdAt: now,
-    mioCreatedAt: now,
-    mioCreationSource: 'desktop',
+    orcaCreatedAt: now,
+    orcaCreationSource: 'desktop',
     creatorProvenance: { kind: 'host' },
-    mioCreationWorkspaceLayout: getWorktreeCreationLayout(repo, settings),
+    orcaCreationWorkspaceLayout: getWorktreeCreationLayout(repo, settings),
     ...(args.automationProvenance ? { automationProvenance: args.automationProvenance } : {}),
     ...(args.cliProvenance ? { cliProvenance: args.cliProvenance } : {}),
     baseRef: metadataBaseRef,

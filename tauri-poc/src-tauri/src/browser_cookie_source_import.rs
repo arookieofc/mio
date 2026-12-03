@@ -210,7 +210,7 @@ fn snapshot_database(path: &Path) -> Result<PathBuf, String> {
         .duration_since(UNIX_EPOCH)
         .map(|value| value.as_nanos())
         .unwrap_or_default();
-    let directory = std::env::temp_dir().join(format!("mio-cookie-source-{stamp}"));
+    let directory = std::env::temp_dir().join(format!("orca-cookie-source-{stamp}"));
     fs::create_dir_all(&directory)
         .map_err(|_| "Could not create a temporary cookie snapshot.".to_owned())?;
     let snapshot = directory.join("Cookies");
@@ -543,7 +543,7 @@ fn create_hidden_import_webview(
         .get_window("main")
         .ok_or_else(|| "main window is unavailable".to_owned())?;
     let label = format!(
-        "mio-browser-source-import-{}",
+        "orca-browser-source-import-{}",
         NEXT_ID.fetch_add(1, Ordering::Relaxed)
     );
     let mut builder = WebviewBuilder::new(

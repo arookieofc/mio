@@ -1,4 +1,4 @@
-import type { MioHooks } from '../../../workspace-setup/mio-yaml-hook-types'
+import type { OrcaHooks } from '../../../workspace-setup/orca-yaml-hook-types'
 import type { PublicKnownRuntimeEnvironment } from '../../../remote-runtime/host-catalog/runtime-environments'
 import type { EphemeralVmRecipeDoctorResult } from '../../../remote-runtime/ephemeral-vm-recipes/ephemeral-vm-recipes'
 import type { EphemeralVmRecipeResultWarning } from '../../../remote-runtime/ephemeral-vm-recipes/ephemeral-vm-recipe-diagnostics'
@@ -14,8 +14,8 @@ export type EphemeralVmApi = {
   listRecipes: (args: { repoId: string }) => Promise<{
     status: 'ok' | 'error'
     repoPath: string | null
-    recipes: MioHooks['environmentRecipes']
-    diagnostics: NonNullable<MioHooks['environmentRecipeDiagnostics']>
+    recipes: OrcaHooks['environmentRecipes']
+    diagnostics: NonNullable<OrcaHooks['environmentRecipeDiagnostics']>
     message?: string
     messageCode?: string
     messageParams?: Record<string, string | number>
@@ -25,11 +25,11 @@ export type EphemeralVmApi = {
       repoId: string
       repoName: string
       repoPath: string
-      recipes: NonNullable<MioHooks['environmentRecipes']>
-      diagnostics: NonNullable<MioHooks['environmentRecipeDiagnostics']>
+      recipes: NonNullable<OrcaHooks['environmentRecipes']>
+      diagnostics: NonNullable<OrcaHooks['environmentRecipeDiagnostics']>
     }[]
   >
-  /** Credential-like variable names (never values) recipe scripts would inherit from Mio. */
+  /** Credential-like variable names (never values) recipe scripts would inherit from Orca. */
   listCredentialEnvNames: () => Promise<string[]>
   doctor: (args: { repoId: string; recipeId: string }) => Promise<EphemeralVmRecipeDoctorResult>
   provision: (args: {
@@ -44,7 +44,7 @@ export type EphemeralVmApi = {
   }) => Promise<
     | {
         ok: true
-        connectionType: 'mio-server'
+        connectionType: 'orca-server'
         runtime: EphemeralVmProvisionedRuntimeRecord
         environment: PublicKnownRuntimeEnvironment
         stderr: string
@@ -55,7 +55,7 @@ export type EphemeralVmApi = {
         connectionType: 'ssh'
         runtime: EphemeralVmProvisionedRuntimeRecord
         sshTargetId: string
-        /** The managed Mio server the host runs; its workspace lives there. */
+        /** The managed Orca server the host runs; its workspace lives there. */
         environmentId?: string
         expectedRefHead?: string
         stderr: string

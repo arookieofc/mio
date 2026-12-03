@@ -75,7 +75,7 @@ export function SourceControlEntryContextMenu({
     void window.api.ui.writeClipboardText(relativePath)
   }, [relativePath])
 
-  const handleRevealInMioExplorer = useCallback(() => {
+  const handleRevealInOrcaExplorer = useCallback(() => {
     if (!absolutePath) {
       return
     }
@@ -138,7 +138,7 @@ export function SourceControlEntryContextMenu({
           {revealBlocked ? <LocalOnlyMenuHint /> : null}
         </ContextMenuItem>
         <ContextMenuSeparator />
-        <ContextMenuItem onSelect={handleRevealInMioExplorer} disabled={!absolutePath}>
+        <ContextMenuItem onSelect={handleRevealInOrcaExplorer} disabled={!absolutePath}>
           <FolderOpen className="size-3.5" />
           {t('auto.components.right.sidebar.SourceControl.cc05b2d088', 'Open in File Explorer')}
         </ContextMenuItem>

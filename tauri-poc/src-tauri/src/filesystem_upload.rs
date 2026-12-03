@@ -472,7 +472,7 @@ mod tests {
 
     fn temporary_directory() -> PathBuf {
         std::env::temp_dir().join(format!(
-            "mio-tauri-upload-{}-{}",
+            "orca-tauri-upload-{}-{}",
             std::process::id(),
             SystemTime::now()
                 .duration_since(UNIX_EPOCH)

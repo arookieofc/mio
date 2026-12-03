@@ -28,7 +28,7 @@ export type RuntimeAgentRowSnapshot = {
   updatedAt: number
   evidenceObservedAt?: number
   providerSession?: AgentProviderSessionMetadata
-  mioSessionId?: string | null
+  orcaSessionId?: string | null
   programStatus?: ProgramStatusFacet
 }
 
@@ -195,7 +195,7 @@ export function selectFreshAgentRowForMobileTab(args: {
     ...pickHostTurnEnd(match),
     updatedAt: match.receivedAt,
     ...(match.providerSession ? { providerSession: match.providerSession } : {}),
-    ...(match.mioSessionId !== undefined ? { mioSessionId: match.mioSessionId } : {}),
+    ...(match.orcaSessionId !== undefined ? { orcaSessionId: match.orcaSessionId } : {}),
     ...(match.programStatus ? { programStatus: match.programStatus } : {}),
     ...(match.evidenceObservedAt !== undefined
       ? { evidenceObservedAt: match.evidenceObservedAt }

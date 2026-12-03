@@ -1,4 +1,4 @@
-// "Open in Mio" and "Review in Mio" across this computer and every paired server, as the phone resolves them.
+// "Open in Orca" and "Review in Orca" across this computer and every paired server, as the phone resolves them.
 import { toast } from 'sonner'
 import { translate } from '@/i18n/i18n'
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
@@ -222,7 +222,7 @@ async function resolveBotLinkHome(
       return
     case 'update-needed':
       toast.info(
-        translate('bots.deepLink.updateNeeded', 'Update Mio on {{hosts}} to open this bot here.', {
+        translate('bots.deepLink.updateNeeded', 'Update Orca on {{hosts}} to open this bot here.', {
           hosts: hostNames(resolution.hostIds)
         })
       )
@@ -235,7 +235,7 @@ async function resolveBotLinkHome(
   }
 }
 
-/** The owner's "Review in Mio": each connected computer in turn, until the one with the request's bot takes it. */
+/** The owner's "Review in Orca": each connected computer in turn, until the one with the request's bot takes it. */
 export async function openAccessRequestLink(token: string): Promise<void> {
   const outcome = await redeemOnFirstHost(readLiveBotHostIds(), (hostId) =>
     callRuntimeRpc<BotAccessRedeemOutcome>(botHostTarget(hostId), 'bots.access.redeem', {

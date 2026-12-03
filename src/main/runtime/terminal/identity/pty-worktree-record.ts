@@ -15,7 +15,7 @@ import { maxTimestamp } from '../../workspaces/process-listing/runtime-worktree-
 import type { RuntimeSyncedLeaf } from '../../../../shared/remote-runtime/session-graph/runtime-session-contracts'
 import { isTerminalLeafId, makePaneKey } from '../../../../shared/workspace-layout/stable-pane-id'
 import { inferWorktreeIdFromPtyId } from '../../workspaces/catalog/runtime-worktree-path-identity'
-import { MIO_LAYOUT_OWNER_IS_MAIN } from '../../../../shared/workspace-layout/layout-owner-switch'
+import { ORCA_LAYOUT_OWNER_IS_MAIN } from '../../../../shared/workspace-layout/layout-owner-switch'
 import {
   mainDecidesLeafLiveness,
   mainPaneRecordFacts,
@@ -28,7 +28,7 @@ import {
 } from '../surface/pty-recorded-surface-topology'
 import { followExportedPaneKeys } from './exported-pane-key-follow'
 
-export abstract class MioRuntimeWithRecordPtyWorktree extends RuntimeWorkspaceRepoScanRefresh {
+export abstract class OrcaRuntimeWithRecordPtyWorktree extends RuntimeWorkspaceRepoScanRefresh {
   /** Switch-on, a pane main owns is no proof its terminal runs: its record decides (L80). */
   protected mainDecidesLiveness(worktreeId: string): boolean {
     return mainDecidesLeafLiveness(this, worktreeId)
@@ -39,7 +39,7 @@ export abstract class MioRuntimeWithRecordPtyWorktree extends RuntimeWorkspaceRe
     const prior = mainPaneRecordFacts(pty)
     this.terminalIdentity.setPtyConnected(pty, connected)
     pty.disconnectedAt = connected ? null : (pty.disconnectedAt ?? Date.now())
-    if (MIO_LAYOUT_OWNER_IS_MAIN) {
+    if (ORCA_LAYOUT_OWNER_IS_MAIN) {
       noteMainPaneRecordChange(this, prior, pty)
     }
   }
@@ -80,8 +80,8 @@ export abstract class MioRuntimeWithRecordPtyWorktree extends RuntimeWorkspaceRe
     > = {}
   ): RuntimePtyWorktreeRecord {
     // Switch point: main's layout is the one answer to a terminal's pane, so no claim is copied.
-    const prior = MIO_LAYOUT_OWNER_IS_MAIN ? mainPaneRecordFacts(this.ptysById.get(ptyId)) : null
-    if (MIO_LAYOUT_OWNER_IS_MAIN) {
+    const prior = ORCA_LAYOUT_OWNER_IS_MAIN ? mainPaneRecordFacts(this.ptysById.get(ptyId)) : null
+    if (ORCA_LAYOUT_OWNER_IS_MAIN) {
       state = withoutPaneClaim(state)
     }
     let pty = this.ptysById.get(ptyId)
@@ -107,7 +107,7 @@ export abstract class MioRuntimeWithRecordPtyWorktree extends RuntimeWorkspaceRe
         runtimeSessionOwned: state.runtimeSessionOwned ?? false,
         isWsl: state.isWsl ?? null,
         wslDistro,
-        ...(MIO_LAYOUT_OWNER_IS_MAIN
+        ...(ORCA_LAYOUT_OWNER_IS_MAIN
           ? {}
           : {
               tabId: state.tabId ?? null,
@@ -183,7 +183,7 @@ export abstract class MioRuntimeWithRecordPtyWorktree extends RuntimeWorkspaceRe
     }
     // A reused id's new process must not settle exit waits with the old process's code.
     if (
-      MIO_LAYOUT_OWNER_IS_MAIN &&
+      ORCA_LAYOUT_OWNER_IS_MAIN &&
       state.incarnationId &&
       state.incarnationId !== pty.incarnationId
     ) {

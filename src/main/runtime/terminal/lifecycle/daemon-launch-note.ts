@@ -18,10 +18,10 @@ import {
   retireLaunch,
   type LaunchEvidence
 } from '../launch/launch-evidence'
-import { MioRuntimeWithInvalidateAllHandlesForPty } from './pty-handle-invalidation'
+import { OrcaRuntimeWithInvalidateAllHandlesForPty } from './pty-handle-invalidation'
 
 /** Main's admitted launch, kept in the daemon so a reattach after a main restart can re-arm it. */
-export abstract class MioRuntimeWithDaemonLaunchNote extends MioRuntimeWithInvalidateAllHandlesForPty {
+export abstract class OrcaRuntimeWithDaemonLaunchNote extends OrcaRuntimeWithInvalidateAllHandlesForPty {
   abstract readLaunchedAgentForeground(
     ptyId: string,
     agent: TuiAgent

@@ -15,7 +15,7 @@ export function formatTerminalSessionCount(count: number | null, t: Translate = 
 function appMemoryText(memory: string, t: Translate): string {
   return t(
     'auto.components.status.bar.resource.manager.terminal.copy.appMemory',
-    'Mio app memory: {{memory}}',
+    'Orca app memory: {{memory}}',
     { memory }
   )
 }
@@ -42,7 +42,7 @@ export function getResourceManagerTooltipLines(
   },
   t: Translate = translate
 ): ResourceManagerTooltipLine[] {
-  // Why: only Mio's own app memory shows while closed; the full per-owner sweep runs only when open.
+  // Why: only Orca's own app memory shows while closed; the full per-owner sweep runs only when open.
   const lines: ResourceManagerTooltipLine[] = [
     {
       id: 'summary',
@@ -96,7 +96,7 @@ export function getResourceManagerAriaLabel(
       ? formatTerminalSessionCount(args.sessionCount, t)
       : t(
           'auto.components.status.bar.resource.manager.terminal.copy.appMemoryAndSessions',
-          'Mio app memory {{memory}} (Mio’s own processes, not terminals or agent CLIs), {{sessions}}',
+          'Orca app memory {{memory}} (Orca’s own processes, not terminals or agent CLIs), {{sessions}}',
           {
             memory: args.appMemoryLabel,
             sessions: formatTerminalSessionCount(args.sessionCount, t)

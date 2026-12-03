@@ -23,13 +23,13 @@ const getFeatureTipCopyById = createLocalizedCatalog(
       ),
       ctaLabel: translate('featureTips.sessionSearch.cta', 'Enable session search')
     },
-    'mio-cli': {
-      title: translate('featureTips.mioCli.title', 'Let agents drive Mio with the Mio CLI'),
+    'orca-cli': {
+      title: translate('featureTips.orcaCli.title', 'Let agents drive Orca with the Orca CLI'),
       description: translate(
-        'featureTips.mioCli.description',
+        'featureTips.orcaCli.description',
         'Enable agents to coordinate child worktrees and communicate between worktrees.'
       ),
-      ctaLabel: translate('featureTips.mioCli.cta', 'Install CLI & Skills')
+      ctaLabel: translate('featureTips.orcaCli.cta', 'Install CLI & Skills')
     },
     'cmd-j-palette': {
       // The dialog replaces <shortcut> with the live key binding.

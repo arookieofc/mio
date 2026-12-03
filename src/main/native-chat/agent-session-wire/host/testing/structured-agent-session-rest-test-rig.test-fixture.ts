@@ -141,7 +141,7 @@ export async function createRestTestRig(
 ): Promise<RestTestRig> {
   resetHostTestOperationIds()
   ordinal = 0
-  const root = await mkdtemp(join(tmpdir(), 'mio-rest-'))
+  const root = await mkdtemp(join(tmpdir(), 'orca-rest-'))
   const clock = { now: HOST_TEST_NOW }
   const statusEvents: AgentSessionStatusEvent[] = []
   const sink: RestTestRig['sink'] = {

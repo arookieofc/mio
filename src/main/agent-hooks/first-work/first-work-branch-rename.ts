@@ -74,8 +74,8 @@ export type FirstWorkBranchRenameDeps = FirstWorkAttemptDeps & {
   getFolderWorkspacePath?: (worktreeId: string) => string | undefined
   isFolderWorkspaceWslMoveBlocked?: (worktreeId: string) => boolean
   isPendingFirstAgentMessageRename?: (worktreeId: string) => boolean
-  /** Require Mio creation provenance before renaming a branch. */
-  canRenameMioCreatedBranch: (worktreeId: string) => boolean
+  /** Require Orca creation provenance before renaming a branch. */
+  canRenameOrcaCreatedBranch: (worktreeId: string) => boolean
   setDisplayName: (worktreeId: string, displayName: string) => void
   /** Best-effort local folder alignment after the branch rename. */
   renameWorktreeFolder?: (worktreeId: string, newLeaf: string) => Promise<boolean>
@@ -183,7 +183,7 @@ async function runAutoRename(
   if (!currentBranch) {
     return defer('interrupted', 'no checked-out branch')
   }
-  if (!deps.canRenameMioCreatedBranch(worktreeId)) {
+  if (!deps.canRenameOrcaCreatedBranch(worktreeId)) {
     return stop('name-chosen', 'worktree is not eligible for auto-rename', true)
   }
   const leaf = currentBranch.slice(currentBranch.lastIndexOf('/') + 1)

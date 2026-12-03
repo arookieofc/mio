@@ -1,12 +1,12 @@
-import type { MioRuntimeWithBindPtyIncarnationHandle as BindPtyIncarnationHandleMethods } from '../../terminal/identity/terminal-handle-bindings'
-import { MioRuntimeWithTouchMobileSessionTabsForWorktree } from '../restoration/mobile-session-membership'
+import type { OrcaRuntimeWithBindPtyIncarnationHandle as BindPtyIncarnationHandleMethods } from '../../terminal/identity/terminal-handle-bindings'
+import { OrcaRuntimeWithTouchMobileSessionTabsForWorktree } from '../restoration/mobile-session-membership'
 import type { RetiredTerminalSurface } from '../../terminal/surface/mobile-session-terminal-retirement'
 import type { RuntimeMobileSessionRetiredTerminalSurface } from '../../../../shared/remote-runtime/session-graph/runtime-session-contracts'
 import {
   LOCAL_EXECUTION_HOST_ID,
   parseExecutionHostId
 } from '../../../../shared/execution-host/execution-host'
-import { MIO_LAYOUT_OWNER_IS_MAIN } from '../../../../shared/workspace-layout/layout-owner-switch'
+import { ORCA_LAYOUT_OWNER_IS_MAIN } from '../../../../shared/workspace-layout/layout-owner-switch'
 import { keepsExitedPane } from '../../terminal/lifecycle/exited-split-pane-layout-close'
 import type { ExitedSplitPaneFacts } from '../../terminal/lifecycle/exited-split-pane-rule'
 import {
@@ -18,7 +18,7 @@ import { retireTerminalSurfacesFromSnapshot } from '../../terminal/surface/mobil
 import { attachRetirementProofsToSnapshot } from '../../terminal/surface/mobile-session-terminal-retirement-proof'
 import { getRepoIdFromWorktreeId } from '../../../../shared/worktree/id'
 
-export abstract class MioRuntimeWithPersistTerminalSurfaceRetirements extends MioRuntimeWithTouchMobileSessionTabsForWorktree {
+export abstract class OrcaRuntimeWithPersistTerminalSurfaceRetirements extends OrcaRuntimeWithTouchMobileSessionTabsForWorktree {
   protected abstract findHandleForPtyRecord(
     ...args: Parameters<BindPtyIncarnationHandleMethods['findHandleForPtyRecord']>
   ): ReturnType<BindPtyIncarnationHandleMethods['findHandleForPtyRecord']>
@@ -46,7 +46,7 @@ export abstract class MioRuntimeWithPersistTerminalSurfaceRetirements extends Mi
       }
       // Main retains exited panes matching window retention rules; retire all others normally.
       if (
-        MIO_LAYOUT_OWNER_IS_MAIN &&
+        ORCA_LAYOUT_OWNER_IS_MAIN &&
         exit &&
         parseExecutionHostId(hostId)?.kind !== 'runtime' &&
         keepsExitedPane(current, surface, exit)

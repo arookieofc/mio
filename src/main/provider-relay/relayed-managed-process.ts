@@ -12,10 +12,10 @@ const RELAY_CLOSE_WAIT_MS = 15_000
 
 const RELAY_FAILURE_WORDS: Record<ProviderRelayFailure, string> = {
   'line-too-large':
-    'The agent sent a message too large to relay (over 256 MiB), so Mio stopped it.',
-  'line-unreadable': "Mio couldn't read the agent's output, so it stopped the agent.",
-  'line-undeliverable': "Mio couldn't keep the agent's output, so it stopped the agent.",
-  'spool-unreadable': "Mio lost the agent's saved output, so it stopped the agent."
+    'The agent sent a message too large to relay (over 256 MiB), so Orca stopped it.',
+  'line-unreadable': "Orca couldn't read the agent's output, so it stopped the agent.",
+  'line-undeliverable': "Orca couldn't keep the agent's output, so it stopped the agent.",
+  'spool-unreadable': "Orca lost the agent's saved output, so it stopped the agent."
 }
 
 /** Visible words for why the terminal host ended a chat's agent itself; null for an ordinary exit. */

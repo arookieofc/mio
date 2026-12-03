@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto'
 import { mkdtemp, readFile, rm, stat } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join, sep } from 'node:path'
-import { runProcess } from '@mio/process-host'
+import { runProcess } from '@orca/process-host'
 import { parseGitRepositoryIdentity } from '../../../shared/plugins/catalog/plugin-marketplace'
 import {
   pluginCatalogReleaseEntry,
@@ -36,7 +36,7 @@ export type PluginCatalogReleaseReport = {
   sourcePath?: string
   /** Why there is no entry, or that uncommitted changes are left out of it. */
   note?: string
-  /** The `origin` owner Mio lists the plugin under differs from the declared publisher. */
+  /** The `origin` owner Orca lists the plugin under differs from the declared publisher. */
   ownerWarning?: string
 }
 
@@ -83,7 +83,7 @@ async function committedReleaseEntry(
   commit: string,
   sourcePath: string | undefined
 ): Promise<{ entry: PluginCatalogRelease } | { note: string }> {
-  const tree = await mkdtemp(join(tmpdir(), 'mio-plugin-release-'))
+  const tree = await mkdtemp(join(tmpdir(), 'orca-plugin-release-'))
   try {
     try {
       await materializePluginGitTree({
@@ -164,7 +164,7 @@ async function committedReleaseEntry(
   }
 }
 
-// Why a warning: Mio derives the publisher from the owner; older Mio refuses a declared one that differs.
+// Why a warning: Orca derives the publisher from the owner; older Orca refuses a declared one that differs.
 async function publisherOwnerWarning(pluginDir: string): Promise<string | undefined> {
   const remote = await gitText(pluginDir, ['remote', 'get-url', 'origin']).catch(() => '')
   const owner = parseGitRepositoryIdentity(remote)?.owner?.toLowerCase()
@@ -176,7 +176,7 @@ async function publisherOwnerWarning(pluginDir: string): Promise<string | undefi
       ? manifest.publisher
       : undefined
   return owner && typeof publisher === 'string' && owner !== publisher.toLowerCase()
-    ? `Mio lists this plugin under the repository owner "${owner}", and older Mio refuses it because publisher is "${publisher}"; remove publisher or set it to "${owner}"`
+    ? `Orca lists this plugin under the repository owner "${owner}", and older Orca refuses it because publisher is "${publisher}"; remove publisher or set it to "${owner}"`
     : undefined
 }
 

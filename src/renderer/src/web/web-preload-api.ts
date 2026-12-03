@@ -37,7 +37,7 @@ import { createWebMobileApi } from './preload-api/host-capabilities/web-mobile-a
 import { createWebNativeChatApi } from './preload-api/agents/web-native-chat-api'
 import { createNotificationsApi } from './preload-api/app/web-notifications-api'
 import { createWebOnboardingApi } from './preload-api/app/web-onboarding-api'
-import { createWebMioProfilesApi } from './preload-api/app/web-mio-profiles-api'
+import { createWebOrcaProfilesApi } from './preload-api/app/web-orca-profiles-api'
 import { createWebPlatformApi } from './preload-api/host-capabilities/web-platform-api'
 import { createWebPluginsApi } from './preload-api/host-capabilities/web-plugins-api'
 import { createRateLimitsApi } from './preload-api/agents/web-rate-limits-api'
@@ -55,7 +55,6 @@ import { createWebStarNagApi } from './preload-api/app/web-star-nag-api'
 import { createWebTelemetryApi } from './preload-api/diagnostics/web-telemetry-api'
 import { createPtyApi, createSshApi } from './preload-api/host-capabilities/web-terminal-api'
 import { createWebUiApi } from './preload-api/preferences/web-ui-api'
-import { createTauriNativeUpdaterApi } from './tauri-native-updater-api'
 import { createUpdaterApi } from './preload-api/app/web-updater-api'
 import { createWebWorkspacePortsApi } from './preload-api/host-capabilities/web-workspace-ports-api'
 import { createWebLinkPreviewApi } from './preload-api/browser/web-link-preview-api'
@@ -66,8 +65,8 @@ import { createTauriNativePreloadApi } from './tauri-native-bridge'
 
 export function installWebPreloadApi(): void {
   webRuntimeState.activeEnvironment = readStoredWebRuntimeEnvironment()
-  const webWindow = window as unknown as { __MIO_WEB_CLIENT__?: boolean }
-  webWindow.__MIO_WEB_CLIENT__ = true
+  const webWindow = window as unknown as { __ORCA_WEB_CLIENT__?: boolean }
+  webWindow.__ORCA_WEB_CLIENT__ = true
   window.api = withFallback(createWebPreloadApi(), []) as PreloadApi
 }
 
@@ -87,7 +86,7 @@ function createWebPreloadApi(): Omit<Partial<PreloadApi>, 'settings' | 'plugins'
     ...createWebPlatformApi(),
     ...createWebWorkspacePortsApi(),
     linkPreview: createWebLinkPreviewApi(),
-    ...createWebMioProfilesApi(),
+    ...createWebOrcaProfilesApi(),
     ...createWebE2EApi(),
     ...createWebSettingsApi(),
     keybindings: createWebKeybindingsApi(),
@@ -160,7 +159,7 @@ function createWebPreloadApi(): Omit<Partial<PreloadApi>, 'settings' | 'plugins'
     },
     developerPermissions: createDeveloperPermissionsApi(),
     computerUsePermissions: createComputerUsePermissionsApi(),
-    updater: createTauriNativeUpdaterApi() ?? createUpdaterApi(),
+    updater: createUpdaterApi(),
     shell: createShellApi(),
     skills: createSkillsApi(),
     pty: createPtyApi(),

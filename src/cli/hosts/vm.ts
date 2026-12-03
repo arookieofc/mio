@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import type { CommandHandler } from '../dispatch/dispatch'
 import { RuntimeClientError } from '../runtime/connection/types'
-import { parseMioYaml } from '../../shared/workspace-setup/mio-yaml'
+import { parseOrcaYaml } from '../../shared/workspace-setup/orca-yaml'
 import {
   getEphemeralVmRecipeResultProjectRoot,
   type EphemeralVmRecipeDoctorCheck,
@@ -16,7 +16,7 @@ import {
   runEphemeralVmRecipeCleanup,
   runEphemeralVmRecipeStart
 } from '../../shared/remote-runtime/ephemeral-vm-recipes/ephemeral-vm-recipe-runner'
-import type { MioVmRecipe } from '../../shared/workspace-setup/mio-yaml-hook-types'
+import type { OrcaVmRecipe } from '../../shared/workspace-setup/orca-yaml-hook-types'
 
 export const VM_HANDLERS: Record<string, CommandHandler> = {
   'vm recipe doctor': async ({ flags, cwd, json }) => {
@@ -41,7 +41,7 @@ export const VM_HANDLERS: Record<string, CommandHandler> = {
 }
 
 function doctorRecipe(repoPath: string, recipeId: string): DoctorResult {
-  const yamlPath = join(repoPath, 'mio.yaml')
+  const yamlPath = join(repoPath, 'orca.yaml')
   if (!existsSync(yamlPath)) {
     return {
       recipeId,
@@ -49,21 +49,21 @@ function doctorRecipe(repoPath: string, recipeId: string): DoctorResult {
       ok: false,
       checks: [
         {
-          id: 'mio_yaml.exists',
+          id: 'orca_yaml.exists',
           status: 'fail',
-          message: `No mio.yaml found at ${yamlPath}`,
-          remediation: 'Add environmentRecipes to the repo mio.yaml.'
+          message: `No orca.yaml found at ${yamlPath}`,
+          remediation: 'Add environmentRecipes to the repo orca.yaml.'
         }
       ]
     }
   }
 
-  const hooks = parseMioYaml(readTextFile(yamlPath))
+  const hooks = parseOrcaYaml(readTextFile(yamlPath))
   const parseCheck: EphemeralVmRecipeDoctorCheck = {
-    id: 'mio_yaml.parse',
+    id: 'orca_yaml.parse',
     status: hooks ? 'pass' : 'fail',
-    message: hooks ? 'mio.yaml parsed successfully.' : 'mio.yaml has no supported Mio config.',
-    ...(hooks ? {} : { remediation: 'Add an environmentRecipes entry to mio.yaml.' })
+    message: hooks ? 'orca.yaml parsed successfully.' : 'orca.yaml has no supported Orca config.',
+    ...(hooks ? {} : { remediation: 'Add an environmentRecipes entry to orca.yaml.' })
   }
   const result = doctorEphemeralVmRecipe({
     repoPath,
@@ -250,8 +250,8 @@ function buildProvisionFailureRemediation(stderr: string, stdout: string): strin
     : 'Check recipe stderr and ensure stdout contains the VM recipe result JSON.'
 }
 
-function loadRecipe(repoPath: string, recipeId: string): MioVmRecipe | null {
-  const hooks = parseMioYaml(readTextFile(join(repoPath, 'mio.yaml')))
+function loadRecipe(repoPath: string, recipeId: string): OrcaVmRecipe | null {
+  const hooks = parseOrcaYaml(readTextFile(join(repoPath, 'orca.yaml')))
   return hooks?.environmentRecipes?.find((entry) => entry.id === recipeId) ?? null
 }
 

@@ -18,7 +18,7 @@ import { grantClaudeFolderTrust, grantClaudeWorkspaceTrust } from './claude-fold
 let root: string
 
 beforeEach(() => {
-  root = realpathSync(mkdtempSync(join(tmpdir(), 'mio-claude-trust-')))
+  root = realpathSync(mkdtempSync(join(tmpdir(), 'orca-claude-trust-')))
 })
 
 afterEach(() => {

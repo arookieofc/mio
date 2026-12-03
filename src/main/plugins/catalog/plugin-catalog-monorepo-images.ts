@@ -35,7 +35,7 @@ export async function fillMonorepoReleaseImages(
   ) {
     return { entry, readBlob }
   }
-  const manifestBytes = await readBlob(`${prefix}/mio-plugin.json`, MANIFEST_MAX_BYTES).catch(
+  const manifestBytes = await readBlob(`${prefix}/orca-plugin.json`, MANIFEST_MAX_BYTES).catch(
     () => null
   )
   const manifest = manifestBytes ? parseManifest(manifestBytes, memo?.manifests) : null

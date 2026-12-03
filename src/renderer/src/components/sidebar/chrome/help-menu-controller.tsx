@@ -59,23 +59,23 @@ export function useHelpMenuController(
   // Retain the mounted dialog through its closing animation.
   const [feedbackDialogMounted, setFeedbackDialogMounted] = useState(false)
   const t = useTranslate()
-  const [isRestartingMio, setIsRestartingMio] = useState(false)
+  const [isRestartingOrca, setIsRestartingOrca] = useState(false)
   const lastShowOnboardingAtRef = React.useRef(0)
   const mountedRef = useMountedRef()
 
   // Owned here, not by the menu items: selecting Restart closes the menu and unmounts the items,
-  // so a failure handled there would never clear isRestartingMio or show the error.
-  const handleRestartMio = (): void => {
-    if (isRestartingMio) {
+  // so a failure handled there would never clear isRestartingOrca or show the error.
+  const handleRestartOrca = (): void => {
+    if (isRestartingOrca) {
       return
     }
-    setIsRestartingMio(true)
-    toast.info(t('auto.components.sidebar.SidebarSettingsHelpMenu.5161eef55d', 'Restarting Mio…'))
+    setIsRestartingOrca(true)
+    toast.info(t('auto.components.sidebar.SidebarSettingsHelpMenu.5161eef55d', 'Restarting Orca…'))
     void window.api.app.restart().catch((error) => {
       if (mountedRef.current) {
-        setIsRestartingMio(false)
+        setIsRestartingOrca(false)
         toast.error(
-          t('auto.components.sidebar.SidebarSettingsHelpMenu.4e8f5710d3', "Couldn't restart Mio."),
+          t('auto.components.sidebar.SidebarSettingsHelpMenu.4e8f5710d3', "Couldn't restart Orca."),
           { description: error instanceof Error ? error.message : undefined }
         )
       }
@@ -100,8 +100,8 @@ export function useHelpMenuController(
         <LazyHelpMenuItems
           milestones={milestones}
           dividers={dividers}
-          isRestartingMio={isRestartingMio}
-          onRestartMio={handleRestartMio}
+          isRestartingOrca={isRestartingOrca}
+          onRestartOrca={handleRestartOrca}
           onOpenFeedback={handleOpenFeedback}
           lastShowOnboardingAtRef={lastShowOnboardingAtRef}
         />

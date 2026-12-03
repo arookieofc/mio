@@ -5,7 +5,7 @@ import type {
   UpdateStatus
 } from '../../../../../shared/updater/update-status-types'
 import { getReleaseNotesUrlForVersion } from '../../../../../shared/updater/release-channel'
-import { UpdateErrmiordContent, type UpdateErrmiordModel } from './UpdateErrmiordContent'
+import { UpdateErrorCardContent, type UpdateErrorCardModel } from './UpdateErrorCardContent'
 import { LinuxPackageInstallRecoveryCard } from './LinuxPackageInstallRecoveryCard'
 import { useTranslate } from '@/i18n/use-translate'
 import { UpdateCheckFeedback } from './UpdateCheckFeedback'
@@ -19,7 +19,7 @@ import { RequiredUpdateRestartContent } from './RequiredUpdateRestartContent'
 export function UpdateCardStateContent({
   status,
   changelog,
-  errmiord,
+  errorCard,
   linuxPackageRecovery,
   isLocalBuild,
   hasStartedDownload,
@@ -35,7 +35,7 @@ export function UpdateCardStateContent({
 }: {
   status: UpdateStatus
   changelog: ChangelogData | null
-  errmiord: UpdateErrmiordModel | null
+  errorCard: UpdateErrorCardModel | null
   linuxPackageRecovery: {
     recovery: LinuxPackageInstallRecovery
     diagnostic: string
@@ -70,7 +70,7 @@ export function UpdateCardStateContent({
           unsupported
             ? t(
                 'macosUpdateRequirement.settingsStatus',
-                'Mio {{version}} requires macOS {{macos}} or later. This is the latest version for this Mac.',
+                'Orca {{version}} requires macOS {{macos}} or later. This is the latest version for this Mac.',
                 { version: unsupported.version, macos: unsupported.minimumMacosVersion }
               )
             : t('auto.components.UpdateCard.ea2a41adbe', "You're on the latest version.")
@@ -93,8 +93,8 @@ export function UpdateCardStateContent({
       />
     )
   }
-  if (errmiord) {
-    return <UpdateErrmiordContent {...errmiord} onClose={onCollapse} />
+  if (errorCard) {
+    return <UpdateErrorCardContent {...errorCard} onClose={onCollapse} />
   }
   if (status.state === 'downloaded') {
     if (status.installing) {
@@ -109,7 +109,7 @@ export function UpdateCardStateContent({
           <p className="text-sm text-muted-foreground">
             {t(
               'updates.installBlock.preparingSummary',
-              'Checking running Mio instances before restarting.'
+              'Checking running Orca instances before restarting.'
             )}
           </p>
         </div>
@@ -120,7 +120,7 @@ export function UpdateCardStateContent({
         <RequiredUpdateRestartContent
           version={status.version}
           restart={status.teamRestart}
-          requiredByMio={status.requiredByMio}
+          requiredByOrca={status.requiredByOrca}
           onRestart={onInstallRetry}
         />
       )
@@ -133,7 +133,7 @@ export function UpdateCardStateContent({
       <UpdateReadyToInstallContent
         version={status.version}
         requiredByTeam={status.requiredByTeam}
-        requiredByMio={status.requiredByMio}
+        requiredByOrca={status.requiredByOrca}
         onRestart={onInstallRetry}
         onClose={onCollapse}
       />

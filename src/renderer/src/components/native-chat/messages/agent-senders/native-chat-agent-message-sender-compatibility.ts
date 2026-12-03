@@ -11,7 +11,7 @@ export function locateLegacyAgentMessageSender(
   sender: AgentMessageSender,
   owner: string
 ): SenderLocation | undefined {
-  const { address, mioSessionId: sessionId, terminalHandle: handle } = sender.party
+  const { address, orcaSessionId: sessionId, terminalHandle: handle } = sender.party
   if (!address || address.startsWith('dispatch:')) {
     return undefined
   }

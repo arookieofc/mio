@@ -1,5 +1,5 @@
 import type { PreloadApi } from '../../../../../shared/desktop-api/api-types'
-import { getDefaultWorkspaceSession } from '../../../../../shared/mio-profiles/constants'
+import { getDefaultWorkspaceSession } from '../../../../../shared/orca-profiles/constants'
 import {
   LOCAL_EXECUTION_HOST_ID,
   normalizeExecutionHostId,

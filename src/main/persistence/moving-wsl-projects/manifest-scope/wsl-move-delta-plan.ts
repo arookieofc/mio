@@ -6,12 +6,12 @@
  *
  * A project an earlier move took and an older build has since changed is listed, not taken: the
  * host already holds it under the same ids and refuses a second copy, so the change stays in the
- * retained row (as SSH's delta does; see `planMiodDeltaMove`). The same goes for a project the
+ * retained row (as SSH's delta does; see `planOrcadDeltaMove`). The same goes for a project the
  * host still holds after its move was dropped from the journal.
  */
 import type { FolderWorkspace } from '../../../../shared/folder-workspaces/folder-workspace-types'
-import type { MiodMigrationManifest } from '../../../../shared/miod-migration/miod-migration-manifest'
-import { isMiodMigrationLocalWslSource } from '../../../../shared/miod-migration/miod-migration-source-kind'
+import type { OrcadMigrationManifest } from '../../../../shared/orcad-migration/orcad-migration-manifest'
+import { isOrcadMigrationLocalWslSource } from '../../../../shared/orcad-migration/orcad-migration-source-kind'
 import type { ProjectGroup } from '../../../../shared/project/groups/project-group-types'
 import type { Repo } from '../../../../shared/repository/repo-types'
 import {
@@ -233,7 +233,7 @@ const sameIds = (left: readonly string[], right: readonly string[]): boolean =>
 export function journalWslMove(args: {
   userDataPath: string
   plan: WslMovePlan
-  manifest: MiodMigrationManifest
+  manifest: OrcadMigrationManifest
   destinationName: string
   /** Carried disabled; the host turns them back on after commit. */
   automationsToReenable?: readonly string[]
@@ -243,7 +243,7 @@ export function journalWslMove(args: {
   const { source, destinationEnvironmentId } = manifest
   if (
     !destinationEnvironmentId ||
-    !isMiodMigrationLocalWslSource(source) ||
+    !isOrcadMigrationLocalWslSource(source) ||
     wslMoveJournalKey(source.distro) !== plan.journalKey ||
     source.generation !== plan.generation ||
     !sameIds(source.scopeRepoIds, plan.repoIds) ||

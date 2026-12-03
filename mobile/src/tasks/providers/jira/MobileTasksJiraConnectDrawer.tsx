@@ -66,7 +66,7 @@ function MobileTasksJiraConnectDrawer({ model }: { model: ConnectionPresentation
         err instanceof JiraConnectRefusedError
           ? t(
               'tasks.jiraConnect.serverNeedsUpdate',
-              'This server needs a Mio update first. Connect Jira in Mio desktop instead.'
+              'This server needs an Orca update first. Connect Jira in Orca desktop instead.'
             )
           : err instanceof Error && err.message
             ? err.message

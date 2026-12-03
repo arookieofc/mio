@@ -4,9 +4,9 @@ import {
   listConfirmedRunningWslDistros,
   noteWslDistroMayHaveStopped
 } from './wsl-background-distro-gate'
-import { WslDistroNotRunningError } from '../miod/wsl-miod-connection-errors'
+import { WslDistroNotRunningError } from '../orcad/wsl-orcad-connection-errors'
 import { spawnDetachedHolder } from './wsl-distro-holder-command'
-import { knownWslHostLinuxUser } from '../miod/wsl-miod-host-user'
+import { knownWslHostLinuxUser } from '../orcad/wsl-orcad-host-user'
 import {
   listWslDistroHolderRecordDistros,
   readWslDistroHolderRecord,
@@ -136,7 +136,7 @@ export function createWslDistroHolder(dependencies: WslDistroHolderDependencies)
         child.once('spawn', resolve)
         child.once('error', reject)
       })
-      // Unref so the surviving holder cannot keep Mio alive.
+      // Unref so the surviving holder cannot keep Orca alive.
       child.unref()
       const pid = child.pid
       if (pid === undefined) {

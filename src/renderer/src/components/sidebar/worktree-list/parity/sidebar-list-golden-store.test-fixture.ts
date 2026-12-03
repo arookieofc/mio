@@ -1,4 +1,4 @@
-import { getDefaultSettings } from '../../../../../../shared/mio-profiles/constants'
+import { getDefaultSettings } from '../../../../../../shared/orca-profiles/constants'
 import type { Project, ProjectHostSetup } from '../../../../../../shared/project/project-types'
 import type { Repo } from '../../../../../../shared/repository/repo-types'
 import type { DetectedWorktree, Worktree } from '../../../../../../shared/worktree/types'
@@ -16,36 +16,36 @@ import {
   wt
 } from './sidebar-list-golden-factories.test-fixture'
 
-const mio = repo('mio', 'mio', { projectGroupId: 'pg-work' })
-const mioSsh = repo('mio-ssh', 'mio', { connectionId: 'gpu-vm' })
+const orca = repo('orca', 'orca', { projectGroupId: 'pg-work' })
+const orcaSsh = repo('orca-ssh', 'orca', { connectionId: 'gpu-vm' })
 const api = repo('api', 'api', { executionHostId: 'runtime:env-1' })
 const lab = repo('lab', 'lab', { projectGroupId: 'pg-nested' })
 const shared = repo('shared', 'shared')
 const empty = repo('empty', 'empty')
 const ext = repo('ext', 'ext', { externalWorktreeVisibility: 'hide', addedAt: GOLDEN_NOW })
 
-const oMain = mainWt(mio, { sortOrder: 10, lastActivityAt: GOLDEN_NOW - 9_000_000 })
-const oA = wt(mio, 'feat-a', {
+const oMain = mainWt(orca, { sortOrder: 10, lastActivityAt: GOLDEN_NOW - 9_000_000 })
+const oA = wt(orca, 'feat-a', {
   isPinned: true,
   sortOrder: 50,
   lastActivityAt: GOLDEN_NOW - 1_000,
   linkedPR: 11
 })
-const oB = wt(mio, 'feat-b', {
+const oB = wt(orca, 'feat-b', {
   sortOrder: 40,
   workspaceStatus: 'in-review',
   lastActivityAt: GOLDEN_NOW - 5_000
 })
-const oC = wt(mio, 'feat-c', { sortOrder: 30, isPinned: true, manualOrder: 3 })
-const oD = wt(mio, 'Zeta', {
+const oC = wt(orca, 'feat-c', { sortOrder: 30, isPinned: true, manualOrder: 3 })
+const oD = wt(orca, 'Zeta', {
   sortOrder: 20,
   manualOrder: 9,
   createdAt: GOLDEN_NOW - 1_000,
   workspaceStatus: 'completed'
 })
-const oArchived = wt(mio, 'archived', { isArchived: true, sortOrder: 99 })
-const osMain = mainWt(mioSsh, { sortOrder: 5 })
-const osX = wt(mioSsh, 'remote-x', { isPinned: true, sortOrder: 45, hostId: 'ssh:gpu-vm' })
+const oArchived = wt(orca, 'archived', { isArchived: true, sortOrder: 99 })
+const osMain = mainWt(orcaSsh, { sortOrder: 5 })
+const osX = wt(orcaSsh, 'remote-x', { isPinned: true, sortOrder: 45, hostId: 'ssh:gpu-vm' })
 const aMain = mainWt(api, { sortOrder: 4, hostId: 'runtime:env-1' })
 const aY = wt(api, 'api-y', {
   sortOrder: 35,
@@ -60,8 +60,8 @@ const sSsh: Worktree = { ...sLocal, hostId: 'ssh:gpu-vm', isPinned: true, sortOr
 const eMain = mainWt(ext, { sortOrder: 2 })
 
 export const GOLDEN_WORKTREE_IDS = {
-  mioFeatA: oA.id,
-  mioFeatD: oD.id
+  orcaFeatA: oA.id,
+  orcaFeatD: oD.id
 }
 
 const detectedHidden: DetectedWorktree = {
@@ -93,10 +93,10 @@ const pendingCreation: PendingWorktreeCreation = {
 
 const projects: Project[] = [
   {
-    id: 'p-mio',
-    displayName: 'mio',
+    id: 'p-orca',
+    displayName: 'orca',
     badgeColor: '#737373',
-    sourceRepoIds: [mio.id, mioSsh.id],
+    sourceRepoIds: [orca.id, orcaSsh.id],
     createdAt: 1,
     updatedAt: 1
   }
@@ -105,7 +105,7 @@ const projects: Project[] = [
 function setup(repoValue: Repo, hostId: ProjectHostSetup['hostId']): ProjectHostSetup {
   return {
     id: repoValue.id,
-    projectId: 'p-mio',
+    projectId: 'p-orca',
     hostId,
     repoId: repoValue.id,
     path: repoValue.path,
@@ -129,8 +129,8 @@ export function buildGoldenStoreState(
   overrides: Partial<AppState> = {}
 ): Partial<AppState> {
   const worktreesByRepo: AppState['worktreesByRepo'] = {
-    [mio.id]: [oMain, oA, oB, oC, oD, oArchived],
-    [mioSsh.id]: [osMain, osX],
+    [orca.id]: [oMain, oA, oB, oC, oD, oArchived],
+    [orcaSsh.id]: [osMain, osX],
     [api.id]: [aMain, aY],
     [lab.id]: [lMain, lMr],
     [shared.id]: [sLocal, sSsh],
@@ -142,16 +142,16 @@ export function buildGoldenStoreState(
     showPinnedWorktreesInGroups: view.pinnedInGroups
   }
   return {
-    repos: [mio, mioSsh, api, lab, shared, empty, ext],
+    repos: [orca, orcaSsh, api, lab, shared, empty, ext],
     worktreesByRepo,
     worktreeLineageById: {
       [oB.id]: lineage(oB, oA),
       [oC.id]: lineage(oC, oB),
-      // Cross-project lineage: a lab workspace spawned from mio's feat-a.
+      // Cross-project lineage: a lab workspace spawned from orca's feat-a.
       [lMr.id]: lineage(lMr, oA)
     },
     projects,
-    projectHostSetups: [setup(mio, 'local'), setup(mioSsh, 'ssh:gpu-vm')],
+    projectHostSetups: [setup(orca, 'local'), setup(orcaSsh, 'ssh:gpu-vm')],
     projectGroups: [
       group('pg-work', 'Work', { tabOrder: 0 }),
       group('pg-nested', 'Nested', { parentGroupId: 'pg-work', tabOrder: 0 }),
@@ -173,10 +173,10 @@ export function buildGoldenStoreState(
       folder('fw-remote', 'pg-remote-folders', { connectionId: 'gpu-vm', sortOrder: 1 })
     ],
     prCache: {
-      [`${mio.id}::feat-a`]: prEntry(11, 'open'),
-      [`${mio.id}::feat-b`]: prEntry(12, 'merged'),
-      [`${mio.id}::Zeta`]: prEntry(13, 'closed'),
-      [`ssh:gpu-vm::${mioSsh.id}::remote-x`]: prEntry(21, 'draft'),
+      [`${orca.id}::feat-a`]: prEntry(11, 'open'),
+      [`${orca.id}::feat-b`]: prEntry(12, 'merged'),
+      [`${orca.id}::Zeta`]: prEntry(13, 'closed'),
+      [`ssh:gpu-vm::${orcaSsh.id}::remote-x`]: prEntry(21, 'draft'),
       [`runtime:env-1::${api.id}::api-y`]: prEntry(31, 'open')
     },
     detectedWorktreesByRepo: {
@@ -228,8 +228,8 @@ export function goldenLiveTerminalState(): Partial<AppState> {
 export function goldenInboxState(): Partial<AppState> {
   return {
     repos: [
-      mio,
-      mioSsh,
+      orca,
+      orcaSsh,
       api,
       lab,
       shared,

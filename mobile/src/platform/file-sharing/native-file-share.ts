@@ -1,4 +1,4 @@
-import { shareFile } from '../../../modules/mio-mobile-web-shell/src/index'
+import { shareFile } from '../../../modules/orca-mobile-web-shell/src/index'
 import { fileShareParamsSchema } from '../../mobile-web-shell/bridge/native-capabilities/bridge-native-verbs'
 import type { RpcClient } from '../../transport/rpc/rpc-client-contract'
 import {
@@ -15,7 +15,7 @@ export function createNativeFileSharer(
   isFocused: () => boolean
 ) {
   const handoff = createNativeHostFileHandoff({
-    folder: 'mio-file-share',
+    folder: 'orca-file-share',
     noun: 'file',
     outdatedHostCode: 'native_file_host_outdated',
     allowEmpty: true,

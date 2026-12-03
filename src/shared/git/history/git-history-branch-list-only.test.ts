@@ -3,7 +3,11 @@ import { loadGitHistoryFromExecutor } from './git-history-execution'
 import { createRealGitHistoryFixture } from './git-history-real-git.test-fixture'
 
 it('lists the commits ahead of the base without push status, statistics or range counts', async () => {
-  const { root: directory, git, cleanup } = await createRealGitHistoryFixture('mio-branch-history-')
+  const {
+    root: directory,
+    git,
+    cleanup
+  } = await createRealGitHistoryFixture('orca-branch-history-')
   const commands: string[][] = []
 
   try {

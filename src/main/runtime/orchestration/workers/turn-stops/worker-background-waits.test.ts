@@ -12,9 +12,9 @@ import { WorkerBackgroundWaits } from './worker-background-waits'
 import { BACKGROUND_WAKE_SENDER } from '../../../../../shared/orchestration/mailbox/background-wake-sender'
 import { observeWorker, reconsiderWorkerRest } from './worker-presence-report'
 import {
-  formatMioSessionAddress,
-  isMioSessionId
-} from '../../../../../shared/agent-session/identity/mio-session-address'
+  formatOrcaSessionAddress,
+  isOrcaSessionId
+} from '../../../../../shared/agent-session/identity/orca-session-address'
 import {
   chatPaneKey,
   structuredAgentSessionTabId
@@ -89,8 +89,8 @@ describe('a worker waiting on its own background task', () => {
     vi.useRealTimers()
   })
 
-  // One Mio process: a restart is a new one over the same database.
-  function startMio(incarnation = 'incarnation_1'): WorkerBackgroundWaits {
+  // One Orca process: a restart is a new one over the same database.
+  function startOrca(incarnation = 'incarnation_1'): WorkerBackgroundWaits {
     return new WorkerBackgroundWaits({
       getDb: () => db,
       isWaitingForMail: () => false,
@@ -132,9 +132,9 @@ describe('a worker waiting on its own background task', () => {
   }
 
   it('records passive background-wait presence and view activity without waking the coordinator while the child task runs', () => {
-    const mio = startMio()
+    const orca = startOrca()
     row = heldRow(TURN_END)
-    mio.observe({ kind: 'observed', paneKey: PANE, workspace: null, phase: 'working', at: 0 })
+    orca.observe({ kind: 'observed', paneKey: PANE, workspace: null, phase: 'working', at: 0 })
 
     const initialPresence = readWorkerPresence(db, dispatchId)
     expect(initialPresence).toMatchObject({
@@ -174,7 +174,7 @@ describe('a worker waiting on its own background task', () => {
     advanceTo(TURN_END + 20 * MINUTE)
     expect(escalations()).toEqual([])
 
-    const restarted = startMio('incarnation_after_restart')
+    const restarted = startOrca('incarnation_after_restart')
     restarted.observe({
       kind: 'seeded',
       paneKey: PANE,
@@ -237,7 +237,7 @@ describe('a worker waiting on its own background task', () => {
 
   it('clears the recorded wait across a restart when the row already moved to a new turn', () => {
     row = heldRow(TURN_END)
-    startMio().observe({
+    startOrca().observe({
       kind: 'observed',
       paneKey: PANE,
       workspace: null,
@@ -246,15 +246,15 @@ describe('a worker waiting on its own background task', () => {
     })
     row = leadWorkingRow(TURN_END + 10 * MINUTE)
     advanceTo(TURN_END + 90 * MINUTE)
-    startMio('incarnation_after_restart').arm(db, dispatchId)
+    startOrca('incarnation_after_restart').arm(db, dispatchId)
     expect(readWorkerPresence(db, dispatchId)?.report).toBeNull()
     expect(escalations()).toEqual([])
   })
 
   it('escalates immediately when the worker process exits during a background wait', () => {
-    const mio = startMio()
+    const orca = startOrca()
     row = heldRow(TURN_END)
-    mio.observe({ kind: 'observed', paneKey: PANE, workspace: null, phase: 'working', at: 0 })
+    orca.observe({ kind: 'observed', paneKey: PANE, workspace: null, phase: 'working', at: 0 })
     expect(escalations()).toEqual([])
 
     observeWorker(
@@ -277,9 +277,9 @@ describe('a worker waiting on its own background task', () => {
       escalations()
         .filter((m) => m.subject === 'Worker stopped on an error without reporting')
         .map((m) => m.body)
-    const mio = startMio()
+    const orca = startOrca()
     row = heldRow(TURN_END)
-    mio.observe({ kind: 'observed', paneKey: PANE, workspace: null, phase: 'working', at: 0 })
+    orca.observe({ kind: 'observed', paneKey: PANE, workspace: null, phase: 'working', at: 0 })
     const failedAt = TURN_END + 10 * MINUTE
     // The task's notification woke the lead and its request failed; another task keeps the pane working.
     row = {
@@ -287,14 +287,14 @@ describe('a worker waiting on its own background task', () => {
       lastAssistantMessage: 'API Error: 503 All accounts are temporarily unavailable.',
       mainAgent: { state: 'done', outcome: 'failure', stateStartedAt: failedAt }
     }
-    mio.observe({ kind: 'observed', paneKey: PANE, workspace: null, phase: 'working', at: 1 })
+    orca.observe({ kind: 'observed', paneKey: PANE, workspace: null, phase: 'working', at: 1 })
     expect(errors()).toHaveLength(1)
     expect(errors()[0]).toContain(`Worker ${HANDLE} ended its turn on an error without sending`)
     expect(errors()[0]).toContain('API Error: 503')
 
-    mio.observe({ kind: 'observed', paneKey: PANE, workspace: null, phase: 'working', at: 2 })
+    orca.observe({ kind: 'observed', paneKey: PANE, workspace: null, phase: 'working', at: 2 })
     // A restart remints the process id and its sweep reads the same restored row.
-    const restarted = startMio('incarnation_after_restart')
+    const restarted = startOrca('incarnation_after_restart')
     restarted.observe({
       kind: 'seeded',
       paneKey: PANE,
@@ -346,12 +346,12 @@ describe('a worker waiting on its own background task', () => {
     let chatDispatch: string
 
     beforeEach(() => {
-      if (!isMioSessionId(SESSION)) {
-        throw new Error('test session id must be an Mio session id')
+      if (!isOrcaSessionId(SESSION)) {
+        throw new Error('test session id must be an Orca session id')
       }
       chatDispatch = db.createDispatchContext({
         taskId: db.createTask({ spec: 'watch CI', runId }).id,
-        assigneeHandle: formatMioSessionAddress(SESSION),
+        assigneeHandle: formatOrcaSessionAddress(SESSION),
         creator: { kind: 'system' },
         maxDepth: Number.MAX_SAFE_INTEGER
       }).id
@@ -376,9 +376,9 @@ describe('a worker waiting on its own background task', () => {
 
     /** The wait is seen, then its tasks end with the chat idle on `ended`. */
     function endWait(agentType: string, ended = chatRow('done', agentType)): void {
-      const mio = startMio()
+      const orca = startOrca()
       row = chatRow('working', agentType)
-      mio.observe({
+      orca.observe({
         kind: 'observed',
         paneKey: CHAT_PANE,
         workspace: null,
@@ -387,7 +387,7 @@ describe('a worker waiting on its own background task', () => {
       })
       row = ended
       const workspace = { worktreeId: 'repo::/w', sshHostId: null }
-      mio.observe({
+      orca.observe({
         kind: 'moved',
         paneKey: CHAT_PANE,
         workspace,
@@ -396,7 +396,7 @@ describe('a worker waiting on its own background task', () => {
         at: 1,
         transition: null
       })
-      mio.observe({ kind: 'observed', paneKey: CHAT_PANE, workspace: null, phase: 'done', at: 2 })
+      orca.observe({ kind: 'observed', paneKey: CHAT_PANE, workspace: null, phase: 'done', at: 2 })
     }
 
     const workerMail = () =>
@@ -419,13 +419,13 @@ describe('a worker waiting on its own background task', () => {
 
     it('adds nothing when mail already waiting will wake the worker', () => {
       db.insertMessage({
-        from: 'mio-bg-wake',
+        from: 'orca-bg-wake',
         to: `dispatch:${chatDispatch}`,
         subject: 'WAKE',
         runId
       })
       endWait('codex')
-      expect(workerMail().map((m) => m.from)).toEqual(['mio-bg-wake'])
+      expect(workerMail().map((m) => m.from)).toEqual(['orca-bg-wake'])
     })
 
     it('does not wake a worker whose background task a person stopped', () => {

@@ -3,7 +3,7 @@ import { selectWorktreesByRepo } from '@/store/workspaces/catalog/workspace-reco
 import { useEffect } from 'react'
 import { isWindowVisible } from '@/lib/window-activity/window-visibility-interval'
 import {
-  MIO_TERMINAL_COMMAND_FINISHED_EVENT,
+  ORCA_TERMINAL_COMMAND_FINISHED_EVENT,
   type TerminalCommandFinishedEventDetail
 } from '@/lib/terminal/output/terminal-command-finished-event'
 import type { GitStatusMetadataChangedEvent } from '../../../../../../shared/worktree/types'
@@ -73,12 +73,12 @@ function subscribeSignals(): () => void {
     window.api?.worktrees?.onChanged?.(repoSignal),
     window.api?.worktrees?.onGitStatusMetadataChanged?.(metadataSignal)
   ]
-  window.addEventListener(MIO_TERMINAL_COMMAND_FINISHED_EVENT, commandSignal)
+  window.addEventListener(ORCA_TERMINAL_COMMAND_FINISHED_EVENT, commandSignal)
   return () => {
     for (const unsub of unsubs) {
       unsub?.()
     }
-    window.removeEventListener(MIO_TERMINAL_COMMAND_FINISHED_EVENT, commandSignal)
+    window.removeEventListener(ORCA_TERMINAL_COMMAND_FINISHED_EVENT, commandSignal)
   }
 }
 export function useGitStatusPushSignalRefresh({

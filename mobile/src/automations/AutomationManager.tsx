@@ -1,5 +1,5 @@
 import { useAutomationSetupConsent } from './use-automation-setup-consent'
-import { MioHookTrustDrawer } from '../components/hook-trust/MioHookTrustDrawer'
+import { OrcaHookTrustDrawer } from '../components/hook-trust/OrcaHookTrustDrawer'
 import { useAutomationRuns, type AutomationRunScope } from './use-automation-runs'
 import { useState, type ReactNode } from 'react'
 import { useAutomationCreateAttempt } from './use-automation-create-attempt'
@@ -398,7 +398,7 @@ export function AutomationManager(props: {
           closeOn(saved)
         }}
       >
-        <MioHookTrustDrawer {...setupConsent.drawer} />
+        <OrcaHookTrustDrawer {...setupConsent.drawer} />
       </AutomationEditorSheet>
     </>
   )

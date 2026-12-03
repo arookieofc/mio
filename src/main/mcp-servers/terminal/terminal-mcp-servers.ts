@@ -1,11 +1,11 @@
 // The servers a terminal pane of an agent gets from the host list, shaped for its CLI before relay
-// addresses are filled in: saved env behind `mio mcp exec` on this host, and in WSL everything that
-// needs Mio behind the guest's `mio`.
+// addresses are filled in: saved env behind `orca mcp exec` on this host, and in WSL everything that
+// needs Orca behind the guest's `orca`.
 import { access } from 'node:fs/promises'
 import type { BotToolServer } from '../../../shared/bot-tools'
 import { mcpServerWorkspaceKeyOf } from '../../../shared/mcp-servers/mcp-servers'
 import { getAppEnvironment, hasAppEnvironment } from '../../../shared/app-lifecycle/app-environment'
-import { thisAppMioCliLauncher } from '../../cli/launchers/this-app-mio-cli-launcher'
+import { thisAppOrcaCliLauncher } from '../../cli/launchers/this-app-orca-cli-launcher'
 import { cmdShimArgument } from '../../bots/bot-tools-claude'
 import {
   mcpServerEntriesForLaunch,
@@ -16,18 +16,18 @@ import { mcpHostListFolder } from '../mcp-host-list-folder'
 import {
   settleWslMountRoot,
   wslConnectServer,
-  wslGuestMioLauncher,
+  wslGuestOrcaLauncher,
   wslSavedEnvServer
 } from './terminal-mcp-wsl-servers'
 
-/** The `mio` launcher this host's terminals run, and the user data it names its Mio by; null when
+/** The `orca` launcher this host's terminals run, and the user data it names its Orca by; null when
  *  this host has none to run (a dev serve never installs one). */
-async function mioCliLauncher(): Promise<{ launcher: string; userDataPath: string } | null> {
+async function orcaCliLauncher(): Promise<{ launcher: string; userDataPath: string } | null> {
   if (!hasAppEnvironment()) {
     return null
   }
   const userDataPath = getAppEnvironment().getPath('userData')
-  const launcher = thisAppMioCliLauncher(userDataPath)
+  const launcher = thisAppOrcaCliLauncher(userDataPath)
   const found = launcher
     ? await access(launcher).then(
         () => true,
@@ -38,11 +38,11 @@ async function mioCliLauncher(): Promise<{ launcher: string; userDataPath: strin
 }
 
 /**
- * A command server with saved env as `mio mcp exec <id>`: the CLI fetches the env from the running
- * Mio and execs the real command, so no saved value sits in the agent's config, argv or env.
- * `MIO_USER_DATA_PATH` is named outright since agents start servers with a trimmed environment.
+ * A command server with saved env as `orca mcp exec <id>`: the CLI fetches the env from the running
+ * Orca and execs the real command, so no saved value sits in the agent's config, argv or env.
+ * `ORCA_USER_DATA_PATH` is named outright since agents start servers with a trimmed environment.
  */
-function throughMioExec(
+function throughOrcaExec(
   entry: McpLaunchEntry,
   launch: { agent: string; workspaceId: string | null },
   cli: { launcher: string; userDataPath: string } | null
@@ -68,16 +68,16 @@ function throughMioExec(
     name: server.name,
     command: viaCmd ? 'cmd' : cli.launcher,
     args: viaCmd ? ['/c', cli.launcher, ...args.map(cmdShimArgument)] : args,
-    env: { MIO_USER_DATA_PATH: cli.userDataPath }
+    env: { ORCA_USER_DATA_PATH: cli.userDataPath }
   }
 }
 
 export type WslLaunch = { distro: string | null } | null
 
 /**
- * The servers a pane of `agent` gets, shaped for a terminal. A command server Mio runs once for
+ * The servers a pane of `agent` gets, shaped for a terminal. A command server Orca runs once for
  * every session stays as it is here: SessionMcpTools points the agent at it through the relay. In
- * WSL, every server that needs Mio goes through the guest's `mio` (terminal-mcp-wsl-servers.ts).
+ * WSL, every server that needs Orca goes through the guest's `orca` (terminal-mcp-wsl-servers.ts).
  */
 export async function terminalServers(
   agent: string,
@@ -103,14 +103,14 @@ export async function terminalServers(
     !('url' in server) && !shared(server) && Object.keys(server.env ?? {}).length > 0
   const relayed = (server: BotToolServer): boolean =>
     'url' in server ? server.credential !== undefined : shared(server)
-  const needsMio = entries.some(({ server }) => savedEnv(server) || (wsl && relayed(server)))
-  const cli = wsl || !needsMio ? null : await mioCliLauncher()
+  const needsOrca = entries.some(({ server }) => savedEnv(server) || (wsl && relayed(server)))
+  const cli = wsl || !needsOrca ? null : await orcaCliLauncher()
   if (wsl && entries.length > 0) {
     // Guest paths (the launcher's here, the launch files' later) follow where this distro mounts
     // Windows drives, which it reports once per start.
     await settleWslMountRoot(wsl.distro)
   }
-  const guest = wsl && needsMio ? wslGuestMioLauncher(wsl.distro) : null
+  const guest = wsl && needsOrca ? wslGuestOrcaLauncher(wsl.distro) : null
   const wslLaunch = { agent, workspaceId, launcher: guest }
   const bridged: BotToolServer[] = []
   const servers = entries.flatMap((entry) => {
@@ -118,7 +118,7 @@ export async function terminalServers(
     const shaped = !wsl
       ? shared(server)
         ? server
-        : throughMioExec(entry, { agent, workspaceId }, cli)
+        : throughOrcaExec(entry, { agent, workspaceId }, cli)
       : relayed(server)
         ? wslConnectServer(entry, wslLaunch)
         : savedEnv(server)
@@ -129,6 +129,6 @@ export async function terminalServers(
     }
     return shaped ? [shaped] : []
   })
-  // In WSL a shared server is already an `mio mcp connect` entry, not a relay address.
+  // In WSL a shared server is already an `orca mcp connect` entry, not a relay address.
   return { folder, servers, sharedProcesses: wsl ? new Map() : sharedProcesses, bridged }
 }

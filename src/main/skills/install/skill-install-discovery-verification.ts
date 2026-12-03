@@ -144,7 +144,7 @@ export async function verifySkillInstallDiscovery(input: {
     return {
       ...input.result,
       status: 'failed',
-      errmiotegory: 'skill-discovery-verification-failed',
+      errorCategory: 'skill-discovery-verification-failed',
       failure: {
         category: 'provider-placement',
         code: 'skill-discovery-verification-failed',
@@ -163,7 +163,7 @@ export async function verifySkillInstallDiscovery(input: {
     return {
       ...placement,
       status: 'failed' as const,
-      errmiotegory: 'skill-discovery-placement-missing',
+      errorCategory: 'skill-discovery-placement-missing',
       failure: {
         category: 'provider-placement' as const,
         code: 'skill-discovery-placement-missing',
@@ -177,7 +177,7 @@ export async function verifySkillInstallDiscovery(input: {
       ...input.result,
       status: 'failed',
       placements,
-      errmiotegory: 'skill-discovery-canonical-missing',
+      errorCategory: 'skill-discovery-canonical-missing',
       failure: {
         category: 'provider-placement',
         code: 'skill-discovery-canonical-missing',

@@ -16,7 +16,7 @@ type Attach = { pageId: string; page: Page; url: string; token: string; admitted
 const attachments = new Map<string, Attach>()
 export const guestLoads = new WeakMap<BrowserGuestWebContents, Promise<void>>()
 let generation = 0
-const MARKER = 'data:text/html,mio-browser-attach-'
+const MARKER = 'data:text/html,orca-browser-attach-'
 let admittedAttach: Attach | null = null
 
 export function prepareBrowserPageAttach(

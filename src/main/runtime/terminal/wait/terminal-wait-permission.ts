@@ -1,4 +1,4 @@
-import { MioRuntimeWithAgentPromptRequestCorrelation } from '../input/mio-runtime-agent-prompt-request-correlation'
+import { OrcaRuntimeWithAgentPromptRequestCorrelation } from '../input/orca-runtime-agent-prompt-request-correlation'
 import type { RuntimeTerminalAgentStatusSnapshot } from '../query/runtime-terminal-agent-status-query'
 import type { AgentStatus } from '../../../../shared/agent-status/title/agent-title-core'
 import type { RuntimeTerminalWaitBlockedReason } from '../../../../shared/terminal/runtime/runtime-terminal-contracts'
@@ -31,14 +31,14 @@ import {
 import { selectFreshExplicitAgentStatusRow } from '../../workspaces/process-listing/runtime-hook-agent-row-selection'
 import { isClaudeDialogHoldingPane } from './claude-open-dialog-hold'
 
-import type { MioRuntimeWithStopExactTerminalsForWorktree } from '../stop/worktree-terminal-stop-targets'
+import type { OrcaRuntimeWithStopExactTerminalsForWorktree } from '../stop/worktree-terminal-stop-targets'
 
 export type TerminalWaitPermissionInputs = ReturnType<
-  MioRuntimeWithResolveAuthoritativeTerminalWaitPermission['getTerminalWaitPermissionInputs']
+  OrcaRuntimeWithResolveAuthoritativeTerminalWaitPermission['getTerminalWaitPermissionInputs']
 >
 
 export type TerminalWaitStatusEvidence = Parameters<
-  MioRuntimeWithResolveAuthoritativeTerminalWaitPermission['resolveAuthoritativeTerminalWaitPermission']
+  OrcaRuntimeWithResolveAuthoritativeTerminalWaitPermission['resolveAuthoritativeTerminalWaitPermission']
 >[1]
 
 export type TerminalInteractiveWaitEvidence = {
@@ -48,12 +48,12 @@ export type TerminalInteractiveWaitEvidence = {
   unconfirmed: boolean
 }
 
-export abstract class MioRuntimeWithResolveAuthoritativeTerminalWaitPermission extends MioRuntimeWithAgentPromptRequestCorrelation {
+export abstract class OrcaRuntimeWithResolveAuthoritativeTerminalWaitPermission extends OrcaRuntimeWithAgentPromptRequestCorrelation {
   protected abstract getExistingTerminalHandlesForPtyId(
     ...args: Parameters<
-      MioRuntimeWithStopExactTerminalsForWorktree['getExistingTerminalHandlesForPtyId']
+      OrcaRuntimeWithStopExactTerminalsForWorktree['getExistingTerminalHandlesForPtyId']
     >
-  ): ReturnType<MioRuntimeWithStopExactTerminalsForWorktree['getExistingTerminalHandlesForPtyId']>
+  ): ReturnType<OrcaRuntimeWithStopExactTerminalsForWorktree['getExistingTerminalHandlesForPtyId']>
 
   readOpenCodeStartupPromptOwner(ptyId: string, incarnationId: string, launchToken: string) {
     const pty = this.ptysById.get(ptyId)

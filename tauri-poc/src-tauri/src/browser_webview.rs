@@ -27,7 +27,7 @@ const EVENT_GUEST_SHORTCUT: &str = "browser:guest-shortcut";
 const EVENT_GUEST_CTRL_TAB_COMMIT: &str = "browser:guest-ctrl-tab-commit";
 const EVENT_GUEST_WHEEL_ZOOM: &str = "browser:guest-wheel-zoom";
 const EVENT_BROWSER_HANDLED_SHORTCUTS: &str = "browser:handled-shortcuts";
-const GUEST_SHORTCUT_MESSAGE_TAG: &str = "mio-guest-shortcut";
+const GUEST_SHORTCUT_MESSAGE_TAG: &str = "orca-guest-shortcut";
 const EVENT_CERTIFICATE_FAILURE: &str = "browser:certificate-failure-changed";
 const CERTIFICATE_CHALLENGE_TTL_MS: u64 = 5 * 60 * 1000;
 const MAX_PENDING_CERTIFICATE_CHALLENGES: usize = 32;
@@ -367,7 +367,7 @@ fn label_for_page(browser_page_id: &str) -> String {
     let mut hasher = std::collections::hash_map::DefaultHasher::new();
     browser_page_id.hash(&mut hasher);
     format!(
-        "mio-browser-{browser_page_id_hash:016x}",
+        "orca-browser-{browser_page_id_hash:016x}",
         browser_page_id_hash = hasher.finish()
     )
 }
@@ -416,7 +416,7 @@ fn push_handled_shortcuts_to_guest(app: &AppHandle, webview: &tauri::Webview) {
     let chords = read_handled_shortcuts(&app.state::<BrowserWebviewState>());
     if let Ok(chords_json) = serde_json::to_string(&chords) {
         let _ = webview.eval(format!(
-            "window.__mioGuestReplaceHandledChords && window.__mioGuestReplaceHandledChords({chords_json});",
+            "window.__orcaGuestReplaceHandledChords && window.__orcaGuestReplaceHandledChords({chords_json});",
         ));
     }
 }
@@ -894,7 +894,7 @@ fn install_guest_shortcut_forwarding(
                             .and_then(|value| value.as_bool())
                             .unwrap_or(false)
                     };
-                    // Why: agent-injected keys must not run Mio shortcuts or grab
+                    // Why: agent-injected keys must not run Orca shortcuts or grab
                     // actions; the page keeps them, the app never sees them.
                     if is_agent_injected_input(
                         &app_for_event.state::<BrowserWebviewState>(),
@@ -1436,7 +1436,7 @@ fn install_lifecycle_hooks(webview: &tauri::Webview<tauri::Wry>, app: &AppHandle
                     }
                     let parsed: serde_json::Value =
                         serde_json::from_str(&take_pwstr(raw)).unwrap_or(serde_json::Value::Null);
-                    if parsed.get("tag").and_then(|tag| tag.as_str()) != Some("mio-download-blob") {
+                    if parsed.get("tag").and_then(|tag| tag.as_str()) != Some("orca-download-blob") {
                         return Ok(());
                     }
                     let download_id = parsed
@@ -1651,7 +1651,7 @@ fn context_menu_value<'a>(url: &'a Url, key: &str) -> Option<String> {
 }
 
 fn emit_context_menu_from_navigation(app: &AppHandle, browser_page_id: &str, url: &Url) -> bool {
-    if url.scheme() != "mio-internal" || url.host_str() != Some("context-menu") {
+    if url.scheme() != "orca-internal" || url.host_str() != Some("context-menu") {
         return false;
     }
     let parse_number = |key: &str| context_menu_value(url, key)?.parse::<f64>().ok();
@@ -1700,7 +1700,7 @@ fn emit_context_menu_dismissed_from_navigation(
     browser_page_id: &str,
     url: &Url,
 ) -> bool {
-    if url.scheme() != "mio-internal" || url.host_str() != Some("context-menu-dismiss") {
+    if url.scheme() != "orca-internal" || url.host_str() != Some("context-menu-dismiss") {
         return false;
     }
     let _ = app.emit(
@@ -1716,7 +1716,7 @@ fn emit_annotation_viewport_from_navigation(
     browser_page_id: &str,
     url: &Url,
 ) -> bool {
-    if url.scheme() != "mio-internal" || url.host_str() != Some("annotation-viewport") {
+    if url.scheme() != "orca-internal" || url.host_str() != Some("annotation-viewport") {
         return false;
     }
     let Some(token) = context_menu_value(url, "token") else {
@@ -1750,10 +1750,10 @@ fn emit_annotation_viewport_from_navigation(
 fn browser_guest_shortcut_script() -> &'static str {
     r#"
 (() => {
-  if (window.__mioGuestShortcutInstalled) {
+  if (window.__orcaGuestShortcutInstalled) {
     return;
   }
-  window.__mioGuestShortcutInstalled = true;
+  window.__orcaGuestShortcutInstalled = true;
   const handledChords = new Set();
   const modifierPrefix = (event) =>
     (event.ctrlKey === true ? '1' : '0') +
@@ -1787,7 +1787,7 @@ fn browser_guest_shortcut_script() -> &'static str {
   };
   // Why: remote guests hold no invoke grant and can miss broadcast events,
   // so Rust pushes the set per page load through this setter.
-  window.__mioGuestReplaceHandledChords = replaceHandledChords;
+  window.__orcaGuestReplaceHandledChords = replaceHandledChords;
   try {
     const internals = window.__TAURI_INTERNALS__;
     if (internals && typeof internals.invoke === 'function') {
@@ -1855,7 +1855,7 @@ fn browser_guest_shortcut_script() -> &'static str {
       if (switcherArmed) {
         switcherArmed = false;
         try {
-          postMessage(JSON.stringify({ tag: 'mio-guest-shortcut', type: 'ctrl-tab-commit' }));
+          postMessage(JSON.stringify({ tag: 'orca-guest-shortcut', type: 'ctrl-tab-commit' }));
         } catch {
           // Best effort: a missed commit only strands until Escape or blur.
         }
@@ -1888,7 +1888,7 @@ fn browser_guest_shortcut_script() -> &'static str {
     try {
       postMessage(
         JSON.stringify({
-          tag: 'mio-guest-shortcut',
+          tag: 'orca-guest-shortcut',
           type,
           key: event.key || '',
           code: event.code || '',
@@ -1937,7 +1937,7 @@ fn browser_guest_shortcut_script() -> &'static str {
       try {
         target.postMessage(
           JSON.stringify({
-            tag: 'mio-guest-shortcut',
+            tag: 'orca-guest-shortcut',
             type: 'wheel-zoom',
             direction: event.deltaY < 0 ? 'in' : 'out',
           }),
@@ -1961,7 +1961,7 @@ fn browser_guest_shortcut_script() -> &'static str {
     try {
       target.postMessage(
         JSON.stringify({
-          tag: 'mio-guest-shortcut',
+          tag: 'orca-guest-shortcut',
           type: focused ? 'focus' : 'blur',
         }),
       );
@@ -1990,7 +1990,7 @@ fn browser_context_menu_script() -> &'static str {
       canGoForward: 'false'
     });
     try {
-      location.href = `mio-internal://${kind}?${query.toString()}`;
+      location.href = `orca-internal://${kind}?${query.toString()}`;
     } catch {
       // The native navigation guard is best effort during page teardown.
     }
@@ -2018,7 +2018,7 @@ fn browser_context_menu_script() -> &'static str {
       signal('context-menu-dismiss');
     }
   }, true);
-  const annotationPrefix = '__mio_annotation_viewport__:';
+  const annotationPrefix = '__orca_annotation_viewport__:';
   const originalDebug = console.debug.bind(console);
   console.debug = (...args) => {
     try {
@@ -2029,7 +2029,7 @@ fn browser_context_menu_script() -> &'static str {
           const token = value.slice(annotationPrefix.length, separator);
           const message = value.slice(separator + 1);
           const query = new URLSearchParams({ token, message });
-          location.href = `mio-internal://annotation-viewport?${query.toString()}`;
+          location.href = `orca-internal://annotation-viewport?${query.toString()}`;
         }
       }
     } catch {
@@ -2075,7 +2075,7 @@ fn safe_download_filename(url: &Url) -> String {
 pub(crate) fn browser_download_directory(app: &AppHandle) -> PathBuf {
     app.path()
         .download_dir()
-        .unwrap_or_else(|_| std::env::temp_dir().join("mio-downloads"))
+        .unwrap_or_else(|_| std::env::temp_dir().join("orca-downloads"))
 }
 
 fn reserve_download_path(app: &AppHandle, filename: &str) -> Result<PathBuf, String> {
@@ -2211,7 +2211,7 @@ fn fallback_staging_path(download_id: &str) -> Option<PathBuf> {
     }
     Some(
         std::env::temp_dir()
-            .join("mio-browser-downloads")
+            .join("orca-browser-downloads")
             .join(format!("{download_id}.part")),
     )
 }
@@ -2356,7 +2356,7 @@ fn attachment_fetch_script(page_id: &str, download_id: &str, url: &str) -> Strin
         r#"(async () => {{
   const request = {{ pageId: {page}, downloadId: {id}, url: {target} }};
   const post = (payload) => window.chrome.webview.postMessage(JSON.stringify(Object.assign(
-    {{ tag: 'mio-download-blob' }},
+    {{ tag: 'orca-download-blob' }},
     payload,
   )));
   const send = (index, contentBase64, done, error) => post(Object.assign(
@@ -2799,7 +2799,7 @@ pub async fn poc_browser_create(
     let page_id_for_permission = page_id.clone();
     let app_for_download = app.clone();
     let page_id_for_download = page_id.clone();
-    let partition = args.partition.as_deref().unwrap_or("mio-browser-default");
+    let partition = args.partition.as_deref().unwrap_or("orca-browser-default");
     let mut builder = WebviewBuilder::new(label.clone(), WebviewUrl::External(initial_url));
     if let Some(user_agent) = browser_user_agent(app.state::<BrowserIdentityState>().inner()) {
         builder = builder.user_agent(&user_agent);
@@ -3161,7 +3161,7 @@ pub async fn poc_browser_create(
         .map_err(|error| error.to_string())?;
     install_certificate_handler(&child, &app, &page_id)?;
     if let Err(error) = install_guest_shortcut_forwarding(&child, &app, &page_id) {
-        eprintln!("mio browser guest-shortcut forwarding unavailable: {error}");
+        eprintln!("orca browser guest-shortcut forwarding unavailable: {error}");
     }
     clear_remembered_certificate_bypasses(&child)?;
     install_lifecycle_hooks(&child, &app, &page_id);
@@ -3615,7 +3615,7 @@ fn is_agent_injected_input(state: &BrowserWebviewState, browser_page_id: &str) -
         .unwrap_or(false)
 }
 
-// Why: agent-driven guest keys must not run Mio shortcuts (Electron
+// Why: agent-driven guest keys must not run Orca shortcuts (Electron
 // withAgentInputInjection parity). Depth-nested like the Electron side.
 #[allow(dead_code)]
 #[tauri::command]
@@ -3843,14 +3843,14 @@ fn grab_selection_error(reason: impl Into<String>) -> serde_json::Value {
 
 fn grab_script_result(value: serde_json::Value) -> serde_json::Value {
     if value
-        .get("__mioCancelled")
+        .get("__orcaCancelled")
         .and_then(serde_json::Value::as_bool)
         == Some(true)
     {
         return serde_json::json!({ "kind": "cancelled", "reason": "user" });
     }
     if value
-        .get("__mioContextMenu")
+        .get("__orcaContextMenu")
         .and_then(serde_json::Value::as_bool)
         == Some(true)
     {
@@ -4146,7 +4146,7 @@ mod tests {
     fn labels_are_stable_and_safe_for_tauri_webviews() {
         let first = label_for_page("page/with spaces");
         assert_eq!(first, label_for_page("page/with spaces"));
-        assert!(first.starts_with("mio-browser-"));
+        assert!(first.starts_with("orca-browser-"));
         assert!(first
             .chars()
             .all(|character| character.is_ascii_alphanumeric() || character == '-'));
@@ -4188,14 +4188,14 @@ mod tests {
     #[test]
     fn partition_identifiers_are_stable_and_16_bytes() {
         assert_eq!(
-            store_identifier("persist:mio"),
-            store_identifier("persist:mio")
+            store_identifier("persist:orca"),
+            store_identifier("persist:orca")
         );
         assert_ne!(
-            store_identifier("persist:mio"),
+            store_identifier("persist:orca"),
             store_identifier("persist:other")
         );
-        assert_eq!(store_identifier("persist:mio").len(), 16);
+        assert_eq!(store_identifier("persist:orca").len(), 16);
     }
 
     #[test]
@@ -4256,7 +4256,7 @@ mod tests {
     #[test]
     fn guest_shortcut_script_only_forwards_shortcut_grade_keys() {
         let script = browser_guest_shortcut_script();
-        assert!(script.contains("mio-guest-shortcut"));
+        assert!(script.contains("orca-guest-shortcut"));
         assert!(script.contains("chrome.webview"));
         assert!(script.contains("postMessage"));
         assert!(script.contains("keydown"));
@@ -4274,7 +4274,7 @@ mod tests {
         // Auto-repeat falls through to the guest so held keys still re-fire
         // in-page (Electron before-input-event parity).
         assert!(script.contains("event.repeat !== true"));
-        assert!(script.contains("__mioGuestReplaceHandledChords"));
+        assert!(script.contains("__orcaGuestReplaceHandledChords"));
         assert!(script.contains("ctrl-tab-commit"));
         assert!(script.contains("isModifierKey"));
         assert!(script.contains("event.shiftKey"));

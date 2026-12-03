@@ -93,7 +93,7 @@ async function removeInstalledEndpoint(
 
   const displacedPath = join(
     dirname(endpointPath),
-    `.mio-preserved-installed-${process.pid}-${randomUUID()}`
+    `.orca-preserved-installed-${process.pid}-${randomUUID()}`
   )
   try {
     await rename(endpointPath, displacedPath)

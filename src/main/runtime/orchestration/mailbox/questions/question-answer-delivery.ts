@@ -1,4 +1,4 @@
-import type { MioRuntimeService } from '../../../mio-runtime'
+import type { OrcaRuntimeService } from '../../../orca-runtime'
 import { OrchestrationError } from '../../orchestration-error'
 
 type QuestionState = {
@@ -22,7 +22,7 @@ function questionAnswerWaitHandle(question: { dispatch_id: string; message_id: s
 
 /** A waiting ask takes its own answer; otherwise the answer is Dispatch mail that wakes the worker. */
 export function deliverQuestionAnswer(
-  runtime: Pick<MioRuntimeService, 'notifyMessageWaiters' | 'notifyMessageArrived'>,
+  runtime: Pick<OrcaRuntimeService, 'notifyMessageWaiters' | 'notifyMessageArrived'>,
   question: { message_id: string; dispatch_id: string }
 ): void {
   if (!runtime.notifyMessageWaiters(questionAnswerWaitHandle(question))) {
@@ -30,7 +30,7 @@ export function deliverQuestionAnswer(
   }
 }
 
-const ASKED_QUESTION_NEXT = 'End your turn; Mio wakes you with the answer.'
+const ASKED_QUESTION_NEXT = 'End your turn; Orca wakes you with the answer.'
 
 /** The question is recorded and stays pending; its answer arrives as Dispatch mail. */
 export function askedQuestionReceipt(
@@ -53,7 +53,10 @@ export function askedQuestionReceipt(
 
 /** The older waiting form of ask, kept for callers that still wait (older CLIs, --wait, --resume). */
 export async function waitForQuestionAnswer(args: {
-  runtime: Pick<MioRuntimeService, 'waitForMessage' | 'getOrchestrationDb' | 'notifyMessageArrived'>
+  runtime: Pick<
+    OrcaRuntimeService,
+    'waitForMessage' | 'getOrchestrationDb' | 'notifyMessageArrived'
+  >
   questionId: string
   readQuestion: () => QuestionState | undefined
   closedMessage: string
@@ -100,7 +103,7 @@ export async function waitForQuestionAnswer(args: {
       if (current.answer_message_id) {
         args.runtime
           .getOrchestrationDb()
-          .markAsReadAndDelivered([current.answer_message_id], { kind: 'mio' })
+          .markAsReadAndDelivered([current.answer_message_id], { kind: 'orca' })
       }
       return {
         answer: current.answer_body,
@@ -117,7 +120,7 @@ export async function waitForQuestionAnswer(args: {
     // for a late answer.
     const notice = current.told ? unreadNotice(args.runtime, current) : undefined
     if (current.told && notice) {
-      args.runtime.getOrchestrationDb().markAsReadAndDelivered([notice.id], { kind: 'mio' })
+      args.runtime.getOrchestrationDb().markAsReadAndDelivered([notice.id], { kind: 'orca' })
       return {
         ...unanswered,
         notice: notice.body,
@@ -140,7 +143,7 @@ export async function waitForQuestionAnswer(args: {
 
 /** The unread notice telling this question's worker it went unanswered. */
 function unreadNotice(
-  runtime: Pick<MioRuntimeService, 'getOrchestrationDb'>,
+  runtime: Pick<OrcaRuntimeService, 'getOrchestrationDb'>,
   question: QuestionState
 ): { id: string; body: string } | undefined {
   const row = runtime

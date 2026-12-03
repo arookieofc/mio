@@ -1,6 +1,6 @@
 export function installPersistenceCallProbe() {
-  const store = globalThis.__mioLiveStoreProbeTarget
-  if (!store || globalThis.__mioPersistenceCallProbe) {
+  const store = globalThis.__orcaLiveStoreProbeTarget
+  if (!store || globalThis.__orcaPersistenceCallProbe) {
     throw new Error('Missing verified live store, or probe already active')
   }
   const contextSymbol = Object.getOwnPropertySymbols(store).find(
@@ -72,13 +72,13 @@ export function installPersistenceCallProbe() {
       layoutExists: !!session.terminalLayoutsByTabId?.[args.tabId]?.root
     }
   })
-  globalThis.__mioPersistenceCallProbe = {
+  globalThis.__orcaPersistenceCallProbe = {
     stop() {
       for (const restore of cleanup.toReversed()) {
         restore()
       }
-      delete globalThis.__mioPersistenceCallProbe
-      delete globalThis.__mioLiveStoreProbeTarget
+      delete globalThis.__orcaPersistenceCallProbe
+      delete globalThis.__orcaLiveStoreProbeTarget
       return { events }
     }
   }

@@ -9,10 +9,10 @@ import { createIndexedDbNativeChatComposerDraftStorage } from './native-chat-com
 
 export type NativeChatComposerDraftImage = {
   id: string
-  /** Empty for an image Mio could not keep. */
+  /** Empty for an image Orca could not keep. */
   path: string
   connectionId?: string
-  /** Set on an image Mio could not keep: the file name the user must attach again. */
+  /** Set on an image Orca could not keep: the file name the user must attach again. */
   unavailableName?: string
 }
 
@@ -161,7 +161,7 @@ export function parseStoredNativeChatComposerDraft(
           /^[0-9a-f-]{36}$/.test(id) &&
           typeof path === 'string' &&
           path !== '' &&
-          text.includes(`[Pasted text](mio-paste:${id})`)
+          text.includes(`[Pasted text](orca-paste:${id})`)
             ? [[id, path]]
             : []
         )
@@ -178,7 +178,7 @@ export function parseStoredNativeChatComposerDraft(
   }
 }
 
-const LEGACY_LOCAL_STORAGE_PREFIX = 'mio:nativeChatComposerDraft:v1:'
+const LEGACY_LOCAL_STORAGE_PREFIX = 'orca:nativeChatComposerDraft:v1:'
 
 /** Remove unreleased legacy localStorage drafts. */
 export function removeLegacyLocalStorageNativeChatComposerDrafts(): void {

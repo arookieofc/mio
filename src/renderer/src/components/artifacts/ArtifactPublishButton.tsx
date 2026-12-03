@@ -7,12 +7,12 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
 import { useAppStore } from '@/store/index'
-import { useMioTeamFeatureBlocked } from '@/lib/mio-team-policy'
-import { MIO_CLOUD_TEAM_POLICY_FLAGS } from '../../../../shared/mio-profiles/mio-cloud-team-policy'
+import { useOrcaTeamFeatureBlocked } from '@/lib/orca-team-policy'
+import { ORCA_CLOUD_TEAM_POLICY_FLAGS } from '../../../../shared/orca-profiles/orca-cloud-team-policy'
 import { ArtifactPublishedLinkPanel } from './ArtifactPublishedLinkPanel'
 import { getPublishedArtifactLink } from './artifact-published-link-client'
 import { publishArtifactFromSurface } from './artifact-publish-flow'
-import { MioSignInButton, MioSignInWaitNotice } from '../mio-profiles/MioSignInProgress'
+import { OrcaSignInButton, OrcaSignInWaitNotice } from '../orca-profiles/OrcaSignInProgress'
 
 type PublishedLinkLookup = {
   key: string
@@ -56,12 +56,12 @@ export function ArtifactPublishButton({
   const lookupSequence = useRef(0)
   const popoverContentRef = useRef<HTMLDivElement>(null)
   const dismissedByExternalFocusRef = useRef(false)
-  const authStatus = useAppStore((state) => state.mioProfileAuthStatus)
+  const authStatus = useAppStore((state) => state.orcaProfileAuthStatus)
   const openSettingsPage = useAppStore((state) => state.openSettingsPage)
   const openSettingsTarget = useAppStore((state) => state.openSettingsTarget)
   const settings = useAppStore((state) => state.settings)
   const signedIn = authStatus?.state === 'connected'
-  const teamBlocked = useMioTeamFeatureBlocked(MIO_CLOUD_TEAM_POLICY_FLAGS.artifactSharing)
+  const teamBlocked = useOrcaTeamFeatureBlocked(ORCA_CLOUD_TEAM_POLICY_FLAGS.artifactSharing)
   const sharingEnabled = !teamBlocked && settings?.artifactSharingEnabled === true
   const accountKey =
     authStatus?.state === 'connected'
@@ -232,7 +232,10 @@ export function ArtifactPublishButton({
             <div className="flex items-center justify-between gap-3">
               <div className="min-w-0 space-y-0.5">
                 <p className="text-xs font-medium">
-                  {t('auto.components.artifacts.ArtifactPublishButton.accountTitle', 'Mio account')}
+                  {t(
+                    'auto.components.artifacts.ArtifactPublishButton.accountTitle',
+                    'Orca account'
+                  )}
                 </p>
                 <p className="text-[11px] leading-4 text-muted-foreground">
                   {t(
@@ -241,7 +244,7 @@ export function ArtifactPublishButton({
                   )}
                 </p>
               </div>
-              <MioSignInButton
+              <OrcaSignInButton
                 variant="outline"
                 size="xs"
                 disabled={authStatus?.configured !== true}
@@ -252,10 +255,10 @@ export function ArtifactPublishButton({
                       'Sign in again'
                     )
                   : t('auto.components.artifacts.ArtifactPublishButton.signIn', 'Sign in')}
-              </MioSignInButton>
+              </OrcaSignInButton>
             </div>
           ) : null}
-          {!signedIn ? <MioSignInWaitNotice /> : null}
+          {!signedIn ? <OrcaSignInWaitNotice /> : null}
 
           {!sharingEnabled ? (
             <div className={cn('space-y-2', !signedIn && 'border-t border-border/60 pt-3')}>

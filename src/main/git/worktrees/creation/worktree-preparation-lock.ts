@@ -77,7 +77,7 @@ async function readPreparationLockPath(
   )
 }
 
-const CHECKOUT_IDENTITY_FILE = 'mio-checkout-identity'
+const CHECKOUT_IDENTITY_FILE = 'orca-checkout-identity'
 
 type CheckoutIdentity = { dev: bigint; ino: bigint; birthtimeNs: bigint }
 

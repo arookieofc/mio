@@ -9,7 +9,7 @@ import { botItemsStoreFile } from './bot-items-input'
 const state = vi.hoisted(() => ({ directory: '/profile' }))
 const directories: string[] = []
 
-vi.mock('../mio-profiles/profile-storage-paths', () => ({
+vi.mock('../orca-profiles/profile-storage-paths', () => ({
   getProfileUserDataPath: () => state.directory
 }))
 
@@ -38,7 +38,7 @@ afterEach(async () => {
 
 it('keeps item-mail attachment retention unknown only while an existing store cannot read', async () => {
   const read = vi.fn<() => Promise<string[]>>()
-  state.directory = await mkdtemp(join(tmpdir(), 'mio-item-retention-'))
+  state.directory = await mkdtemp(join(tmpdir(), 'orca-item-retention-'))
   directories.push(state.directory)
   const remote = { owedCommentAttachmentUploads: read }
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the retention path reads only this method of the store.

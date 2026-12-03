@@ -207,7 +207,7 @@ export function createCodexHistoryImportPlan(input: {
         }
         compacted = true
         chosenIdentity = {
-          provider: 'mio',
+          provider: 'orca',
           clientMessageId: `codex-compaction:${codexCompactionKey(input.threadId, turn.id)}`
         }
         saved = journal.item(agentJournalItemKey(chosenIdentity))

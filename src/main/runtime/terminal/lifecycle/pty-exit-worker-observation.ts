@@ -93,9 +93,6 @@ export abstract class RuntimePtyExitWorkerObservation extends RuntimePtyExitSurf
     tabId: string,
     leafIds: readonly string[]
   ): void {
-    if (leafIds.length === 0) {
-      return
-    }
     const layouts = this.getWorkspaceSessionForWorktree(worktreeId)?.terminalLayoutsByTabId ?? {}
     const remaining = new Set(
       Object.values(layouts).flatMap((layout) => collectLeafIds(layout?.root))
@@ -120,7 +117,7 @@ export abstract class RuntimePtyExitWorkerObservation extends RuntimePtyExitSurf
     const errorContext = describeTerminalExitCause(cause)
     // A person closing the pane leaves the task unowned; any other end is the agent's exit.
     const gone = isDeliberateTerminalExit(cause)
-      ? { reason: 'lost' as const, cause: 'it was closed in Mio', lastOutput }
+      ? { reason: 'lost' as const, cause: 'it was closed in Orca', lastOutput }
       : { reason: 'exited' as const, cause: errorContext, lastOutput }
     const settledLocally = observeTerminalWorkerExit(
       db,

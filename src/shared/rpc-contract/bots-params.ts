@@ -63,7 +63,7 @@ export const BotChatsSeen = lazyZodSchema(() =>
 /** The bot's Chat: open it (created on first use), or reset it to a new conversation. */
 export const BotChat = lazyZodSchema(() => z.object({ botId: requiredString('Missing bot id') }))
 
-/** New Home Chat. `mio bot new-chat` from a bot's own chat names it by that chat instead. */
+/** New Home Chat. `orca bot new-chat` from a bot's own chat names it by that chat instead. */
 export const BotChatReset = lazyZodSchema(() =>
   z.object({
     botId: OptionalString,
@@ -118,7 +118,7 @@ export const BotSessionStart = lazyZodSchema(() =>
   BotChat.extend({ agent: z.enum(BOT_AGENTS).optional() })
 )
 
-/** The owner handed the bot a workspace, already moved under its home: Mio tells the bot in its Home
+/** The owner handed the bot a workspace, already moved under its home: Orca tells the bot in its Home
  *  (a bot just made for it) or in a new chat. */
 export const BotTakeOverParams = lazyZodSchema(() =>
   BotChat.extend({

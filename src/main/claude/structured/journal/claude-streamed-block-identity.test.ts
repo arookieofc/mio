@@ -70,7 +70,7 @@ it('keeps a gateway reply on one row when a blank text block streams first', () 
     stream({ type: 'content_block_stop', index: 2 }),
     stream({ type: 'message_stop' })
   ]) {
-    journal.handle({ type: 'message', sessionId: 'mio', observedAt: 1_000, message })
+    journal.handle({ type: 'message', sessionId: 'orca', observedAt: 1_000, message })
   }
   const replies = [...rows].filter(([, body]) => body.role === 'assistant')
   expect(replies).toEqual([

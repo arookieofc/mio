@@ -1,15 +1,15 @@
 import { hostAtom, hydrateAtoms } from './declarative-atoms'
 import { readHostMessage, readStoredValues } from './declarative-host-messages'
-import type { MioPanelContext } from './declarative-runtime-types'
+import type { OrcaPanelContext } from './declarative-runtime-types'
 
 /**
- * The `setup(ctx)` context, and hydration: panel id, visibility and persisted atoms from Mio.
- * `onRetain` runs when Mio asks for keyed memory atoms, to hand them to a dev hot reload.
+ * The `setup(ctx)` context, and hydration: panel id, visibility and persisted atoms from Orca.
+ * `onRetain` runs when Orca asks for keyed memory atoms, to hand them to a dev hot reload.
  */
 export function createPanelContext(onRetain?: () => void) {
   const visibility = hostAtom(true)
   const lifetime = new AbortController()
-  const context: MioPanelContext = {
+  const context: OrcaPanelContext = {
     subscriptions: [],
     signal: lifetime.signal,
     visible: visibility.atom,

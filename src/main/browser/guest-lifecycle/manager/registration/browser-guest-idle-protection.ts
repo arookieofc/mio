@@ -7,7 +7,7 @@ import type {
 
 type IdleProtection = { audibleChangedAt: number | null; backgroundActivity: boolean }
 const idleProtection = new WeakMap<BrowserGuestWebContents, IdleProtection>()
-// Mio's page visibility, not the native window's: a page shown in a minimized window stays visible.
+// Orca's page visibility, not the native window's: a page shown in a minimized window stays visible.
 const semanticVisibility = new WeakMap<BrowserGuestWebContents, boolean>()
 const notificationGrants = new WeakMap<BrowserGuestSession, (pageUrl: string) => boolean>()
 const RECENT_AUDIO_MS = 60_000
@@ -65,7 +65,7 @@ export function readBrowserGuestIdleProtection(
   if (owner.backgroundActivity) {
     return result('background-activity')
   }
-  // Partitions without Mio's permission handler deny notifications.
+  // Partitions without Orca's permission handler deny notifications.
   if (notificationGrants.get(guest.session)?.(url)) {
     return result('notifications')
   }

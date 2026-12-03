@@ -93,7 +93,7 @@ pub fn poc_start_downloaded_folder(
         std::process::id(),
         NEXT_TRANSFER_ID.fetch_add(1, Ordering::Relaxed)
     );
-    let temp_path = parent.join(format!(".{}.mio-folder-download", transfer_id));
+    let temp_path = parent.join(format!(".{}.orca-folder-download", transfer_id));
     if fs::symlink_metadata(&temp_path).is_ok() {
         return Err("Could not reserve a temporary folder download path.".to_string());
     }
@@ -387,7 +387,7 @@ fn create_transfer_file(destination: &Path) -> Result<(PathBuf, File, bool), Str
     for _ in 0..32 {
         let id = NEXT_TRANSFER_ID.fetch_add(1, Ordering::Relaxed);
         let temp_path = destination.with_file_name(format!(
-            ".{}.mio-download-{id}",
+            ".{}.orca-download-{id}",
             destination
                 .file_name()
                 .map(|name| name.to_string_lossy())
@@ -419,7 +419,7 @@ fn promote_download(
     }
 
     let backup_path = destination.with_file_name(format!(
-        ".{}.mio-download-backup-{}",
+        ".{}.orca-download-backup-{}",
         destination
             .file_name()
             .map(|name| name.to_string_lossy())

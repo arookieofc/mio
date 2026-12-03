@@ -4,7 +4,7 @@ import type { RuntimeTerminalCreate } from '../../../../../../../../shared/termi
 import type { AgentLaunchPreferences } from '../../../../../../../../shared/agent-session/lifecycle/operations/agent-session-host-authority'
 import type { TuiAgent } from '../../../../../../../../shared/agent-launch/catalog/tui-agent'
 import { suggestCreatureNameForPaths } from '../../../../../../../../shared/worktree/naming/worktree-name-suggestion'
-import type { MioRuntimeService } from '../../../../../../mio-runtime'
+import type { OrcaRuntimeService } from '../../../../../../orca-runtime'
 import type { OrchestrationDb } from '../../../../../../orchestration/db/orchestration-db'
 import { resolveUnattendedSetupDecision } from '../../../../../../../workspace-hooks/effective-hook-config'
 import { OrchestrationError } from '../../../../../../orchestration/orchestration-error'
@@ -28,7 +28,7 @@ export type WorkerWorktreeCreationTarget = {
 }
 
 export async function resolveWorkerWorktreeCreationTarget(args: {
-  runtime: Pick<MioRuntimeService, 'showManagedWorktree'>
+  runtime: Pick<OrcaRuntimeService, 'showManagedWorktree'>
   requestedWorktree: string
   repo: string | undefined
   callerWorktreeId: string
@@ -71,7 +71,7 @@ export async function resolveWorkerWorktreeCreationTarget(args: {
       if (error instanceof Error && error.message === 'selector_not_found') {
         throw new OrchestrationError(
           'invalid_argument',
-          `The dispatching terminal's workspace could not be resolved to a git worktree Mio manages, which --worktree ${requestedWorktree} needs; run from one, or pass --worktree new-top-level --repo <selector>.`
+          `The dispatching terminal's workspace could not be resolved to a git worktree Orca manages, which --worktree ${requestedWorktree} needs; run from one, or pass --worktree new-top-level --repo <selector>.`
         )
       }
       throw error
@@ -117,7 +117,7 @@ export async function resolveWorkerWorktreeName(
 }
 
 export async function createWorkerWorktree(args: {
-  runtime: MioRuntimeService
+  runtime: OrcaRuntimeService
   db: OrchestrationDb
   dispatchId: string
   requestedWorktree: string
@@ -140,7 +140,7 @@ export async function createWorkerWorktree(args: {
   launchPreferences?: AgentLaunchPreferences
   effects: WorkerEffect[]
 }): Promise<{
-  worktree: Awaited<ReturnType<MioRuntimeService['showManagedWorktree']>>
+  worktree: Awaited<ReturnType<OrcaRuntimeService['showManagedWorktree']>>
   terminalHandle: string | undefined
   terminalCreation?: RuntimeTerminalCreate
   setupReceipt: WorkerSetupReceipt
@@ -260,7 +260,7 @@ export async function createWorkerWorktree(args: {
     terminalId: setupTerminalHandle ?? setupTerminal?.id
   })
   return {
-    worktree: created.worktree as Awaited<ReturnType<MioRuntimeService['showManagedWorktree']>>,
+    worktree: created.worktree as Awaited<ReturnType<OrcaRuntimeService['showManagedWorktree']>>,
     terminalHandle,
     terminalCreation,
     setupReceipt

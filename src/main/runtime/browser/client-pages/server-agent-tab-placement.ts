@@ -1,5 +1,5 @@
 import { normalizeBrowserNavigationUrl } from '../../../../shared/browser/navigation/browser-url'
-import { MIO_BROWSER_BLANK_URL } from '../../../../shared/browser/browser-blank-page'
+import { ORCA_BROWSER_BLANK_URL } from '../../../../shared/browser/browser-blank-page'
 import {
   assertClientOpenableUrl,
   canPlacePairedPage,
@@ -39,7 +39,7 @@ export function opensOnPairedDesktop(
 // Match what the desktop opens, so `localhost:3000` counts as the web URL it becomes there.
 function isDesktopOpenableUrl(url: string | undefined): boolean {
   const normalized = url === undefined ? null : normalizeBrowserNavigationUrl(url)
-  if (url === undefined || normalized === MIO_BROWSER_BLANK_URL) {
+  if (url === undefined || normalized === ORCA_BROWSER_BLANK_URL) {
     return true
   }
   try {

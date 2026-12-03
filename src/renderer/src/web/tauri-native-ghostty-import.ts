@@ -1,7 +1,7 @@
 // Ghostty config import preview, renderer-side for Tauri.
 //
 // Electron main reads %APPDATA%\ghostty\* and maps the parsed keys through
-// mapGhosttyToMio. Tauri keeps the same parse/map pair but reads the config
+// mapGhosttyToOrca. Tauri keeps the same parse/map pair but reads the config
 // files through the authorized-external staging channel instead of a direct
 // fs handle, since the renderer has no ambient fs. Theme references resolve
 // the same way: Windows has no named Ghostty theme dirs, so only absolute
@@ -12,7 +12,7 @@ import type { GlobalSettings } from '../../../shared/settings/global-settings-ty
 
 type GhosttyImportPreview = Awaited<ReturnType<SettingsApi['previewGhosttyImport']>>
 import { parseGhosttyConfig } from '../../../main/ghostty/parser'
-import { mapGhosttyToMio } from '../../../main/ghostty/mapper'
+import { mapGhosttyToOrca } from '../../../main/ghostty/mapper'
 import { readStagedFileText, stagePath } from './tauri-native-staged-read'
 
 const MAX_CONFIG_BYTES = 1_000_000
@@ -131,7 +131,7 @@ export async function previewTauriGhosttyImport(): Promise<GhosttyImportPreview>
   }
 
   const themeUnsupportedKeys = await applyThemeReference(parsed)
-  const { diff: rawDiff, unsupportedKeys: mappedUnsupportedKeys } = mapGhosttyToMio(parsed, false)
+  const { diff: rawDiff, unsupportedKeys: mappedUnsupportedKeys } = mapGhosttyToOrca(parsed, false)
   const unsupportedKeys = [...mappedUnsupportedKeys, ...themeUnsupportedKeys]
 
   const currentSettings = currentTerminalDiffBase()

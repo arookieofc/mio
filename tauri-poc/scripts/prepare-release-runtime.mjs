@@ -4,7 +4,7 @@ import { createRequire } from 'node:module'
 import { join, resolve } from 'node:path'
 
 const root = resolve(import.meta.dirname, '../..')
-const output = join(root, 'out', 'miod', 'tauri-runtime-supervisor.mjs')
+const output = join(root, 'out', 'orcad', 'tauri-runtime-supervisor.mjs')
 const resourceRoot = join(root, 'tauri-poc', 'resources')
 
 await build({
@@ -24,7 +24,7 @@ await build({
   logLevel: 'error'
 })
 
-for (const name of ['miod', 'runtimes']) {
+for (const name of ['orcad', 'runtimes']) {
   const source = join(root, 'out', name)
   const destination = join(resourceRoot, name)
   rmSync(destination, { recursive: true, force: true })
@@ -32,18 +32,18 @@ for (const name of ['miod', 'runtimes']) {
   cpSync(source, destination, { recursive: true })
 }
 
-// Why fail loudly here: the packaged admin probe and miod CLI slot both run
-// `miod/bin/mio.exe` from the resources bundle, and a bundle without it would
+// Why fail loudly here: the packaged admin probe and orcad CLI slot both run
+// `orcad/bin/orca.exe` from the resources bundle, and a bundle without it would
 // only surface as Admin-unknown plus dead CLI registration on the installed app.
 if (process.platform === 'win32') {
-  const launcher = join(resourceRoot, 'miod', 'bin', 'mio.exe')
+  const launcher = join(resourceRoot, 'orcad', 'bin', 'orca.exe')
   if (!existsSync(launcher)) {
     throw new Error(`Packaged Tauri runtime is missing the Windows CLI launcher: ${launcher}`)
   }
 }
 
 // Why fail loudly here: the packaged elevation flow spawns
-// `miod/bin/mio-administrator-restart.exe` beside the CLI launcher, and a
+// `orcad/bin/orca-administrator-restart.exe` beside the CLI launcher, and a
 // bundle without it would only surface as a dead restart-as-administrator
 // action on the installed app.
 if (process.platform === 'win32') {
@@ -52,7 +52,7 @@ if (process.platform === 'win32') {
     '.build',
     'windows-cli-launcher',
     process.arch,
-    'mio-administrator-restart.exe'
+    'orca-administrator-restart.exe'
   )
   if (!existsSync(restartHelperSource)) {
     throw new Error(
@@ -61,7 +61,7 @@ if (process.platform === 'win32') {
   }
   copyFileSync(
     restartHelperSource,
-    join(resourceRoot, 'miod', 'bin', 'mio-administrator-restart.exe')
+    join(resourceRoot, 'orcad', 'bin', 'orca-administrator-restart.exe')
   )
 }
 

@@ -1,6 +1,6 @@
 // `send --to bot:<name> --item <n> --file`: files sent with mail about an item, admitted into that
 // item's chat as its comments' are. Images go with the mail as the chat's image blocks; other files
-// join the body as `@path`. A paired Mio's files arrive already uploaded to this store.
+// join the body as `@path`. A paired Orca's files arrive already uploaded to this store.
 import { isAgentInlineImagePath } from '../../../../../../shared/native-chat/input/composer/agent-inline-image-types'
 import { formatNativeChatFileReference } from '../../../../../../shared/native-chat/input/composer/agent-image-paste'
 import { parseBotAddress, botOfAddress } from '../../../../../../shared/bot-roster'
@@ -11,7 +11,7 @@ import {
   getAgentSessionAttachmentStore
 } from '../../../../../native-chat/agent-session-attachments/agent-session-attachment-store-registry'
 import { OrchestrationError } from '../../../../orchestration/orchestration-error'
-import type { MioRuntimeService } from '../../../../mio-runtime'
+import type { OrcaRuntimeService } from '../../../../orca-runtime'
 import { resolveItem } from '../../bots-items-write-support'
 import { botChatTakingMail } from '../../bots-chats'
 
@@ -23,7 +23,7 @@ type ItemMail = {
 }
 
 export async function withItemMailFiles<T extends ItemMail>(
-  runtime: MioRuntimeService,
+  runtime: OrcaRuntimeService,
   mail: T
 ): Promise<T> {
   const local = mail.params.files ?? []

@@ -1,7 +1,7 @@
 import { buildRuntimeClientBrowserTabs } from './build-runtime-client-browser-tabs'
 import { getBrowserHostLeaseRegistry } from '../../browser-host/leases/browser-host-lease-registry-instance'
-import type { MioRuntimeWithStoredMobileSnapshotHasStalePreservedTab as BrowserOwnership } from '../../session-tabs/restoration/mobile-session-publication-preservation'
-import { MioRuntimeWithPersistTerminalSurfaceRetirements } from '../../session-tabs/terminal-retirement/terminal-surface-retirements'
+import type { OrcaRuntimeWithStoredMobileSnapshotHasStalePreservedTab as BrowserOwnership } from '../../session-tabs/restoration/mobile-session-publication-preservation'
+import { OrcaRuntimeWithPersistTerminalSurfaceRetirements } from '../../session-tabs/terminal-retirement/terminal-surface-retirements'
 import type {
   RuntimeMobileSessionBrowserTab,
   RuntimeMobileSessionTerminalTab
@@ -32,20 +32,10 @@ import { captureAcknowledgedTerminalTabRetirement } from '../../terminal/surface
 import { closeLeafOrTab } from '../../../persistence/terminal-topology/terminal-topology-commit'
 import { markAgentLaunchesClosedByUser } from '../../../agent-launch/agent-launch-pane-attachment'
 
-export abstract class MioRuntimeWithBuildHeadlessMobileSessionBrowserTabs extends MioRuntimeWithPersistTerminalSurfaceRetirements {
+export abstract class OrcaRuntimeWithBuildHeadlessMobileSessionBrowserTabs extends OrcaRuntimeWithPersistTerminalSurfaceRetirements {
   protected abstract getRendererOwnedBrowserPageIds(
     ...args: Parameters<BrowserOwnership['getRendererOwnedBrowserPageIds']>
   ): ReturnType<BrowserOwnership['getRendererOwnedBrowserPageIds']>
-  protected abstract terminalCloseLeafIds(
-    worktreeId: string,
-    target: TerminalSurfaceCloseTarget
-  ): string[]
-  protected abstract retireClosedCoordinatorPanes(
-    worktreeId: string,
-    tabId: string,
-    leafIds: readonly string[]
-  ): void
-
   // Offscreen browser pages live outside renderer graphs; expose session rows or snapshots prune them and close fails with tab_not_found.
   protected buildHeadlessMobileSessionBrowserTabs(
     worktreeId: string
@@ -139,7 +129,6 @@ export abstract class MioRuntimeWithBuildHeadlessMobileSessionBrowserTabs extend
       target.kind === 'tab' && !options.closedByLayoutOwner
         ? this.captureTerminalTabRetirement(worktreeId, target.tabId)
         : null
-    const closedLeafIds = this.terminalCloseLeafIds(worktreeId, target)
     let ptyIdsToKill: string[] = []
     let refusal: Error | undefined
     const hostIds = () => this.getWorkspaceSessionHostIdsForTab(worktreeId, target.tabId)
@@ -172,7 +161,6 @@ export abstract class MioRuntimeWithBuildHeadlessMobileSessionBrowserTabs extend
     if (refusal) {
       throw refusal
     }
-    this.retireClosedCoordinatorPanes(worktreeId, target.tabId, closedLeafIds)
     return ptyIdsToKill
   }
 

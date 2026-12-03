@@ -1,6 +1,6 @@
 import { prepareStructuredWorkspaceAuthority } from './structured-workspace-authority'
 import type { AgentSessionExecutionLocation } from '../../../../shared/agent-session/lifecycle/agent-session-record'
-import { MioRuntimeWithStructuredSessionAccountHome } from './structured-session-account-home'
+import { OrcaRuntimeWithStructuredSessionAccountHome } from './structured-session-account-home'
 import {
   isNativeLocalLocation,
   LOCAL_EXECUTION_HOST_ID,
@@ -17,20 +17,20 @@ import { parseWorkspaceKey } from '../../../../shared/workspace/identity/workspa
 import { composeWorktreeId, splitWorktreeIdForFilesystem } from '../../../../shared/worktree/id'
 import { resolveWorktreeHostRouting } from '../../workspaces/catalog/worktree-launch-host-repo'
 import type { RuntimeWorkspaceFileTargets } from '../../workspaces/workspace-file-session-targets'
-import type { MioRuntimeWithTransitionGraphReloadToTerminalState } from '../../session-graph/session-graph-authority'
+import type { OrcaRuntimeWithTransitionGraphReloadToTerminalState } from '../../session-graph/session-graph-authority'
 import type { RuntimeWorkspaceCatalog } from '../../workspaces/catalog/workspace-catalog'
 import type { RuntimeWorkspaceSelectors } from '../../workspaces/workspace-selectors'
 import type { Repo } from '../../../../shared/repository/repo-types'
 import { getStructuredAgentSessionHost } from '../../../native-chat/agent-session-wire/host/structured-agent-session-registry'
 import type { NotificationAttentionAcknowledgement } from '../../../../shared/notifications/notification-settings-types'
 
-export abstract class StructuredSessionWorkspaceScope extends MioRuntimeWithStructuredSessionAccountHome {
+export abstract class StructuredSessionWorkspaceScope extends OrcaRuntimeWithStructuredSessionAccountHome {
   protected abstract resolveFolderWorkspaceSelector(
     ...args: Parameters<
-      MioRuntimeWithTransitionGraphReloadToTerminalState['resolveFolderWorkspaceSelector']
+      OrcaRuntimeWithTransitionGraphReloadToTerminalState['resolveFolderWorkspaceSelector']
     >
   ): ReturnType<
-    MioRuntimeWithTransitionGraphReloadToTerminalState['resolveFolderWorkspaceSelector']
+    OrcaRuntimeWithTransitionGraphReloadToTerminalState['resolveFolderWorkspaceSelector']
   >
 
   protected abstract buildResolvedWorktreeFromId(
@@ -82,7 +82,7 @@ export abstract class StructuredSessionWorkspaceScope extends MioRuntimeWithStru
     }
     const folderScope = parseWorkspaceKey(target.worktree.id)
     // The floating workspace is a plain directory with no repo git options, which is exactly what
-    // `folder` denotes here — it describes how Mio manages the place, not whether git is in it.
+    // `folder` denotes here — it describes how Orca manages the place, not whether git is in it.
     const folderWorkspace =
       folderScope?.type === 'folder' || isFloatingWorkspaceId(target.worktree.id)
     return this.structuredAgentSessionLocationOf({

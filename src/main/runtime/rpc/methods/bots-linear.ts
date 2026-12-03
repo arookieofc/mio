@@ -1,4 +1,4 @@
-// `bots.linear.*`: the host account's Linear links, as this host's own Mio account.
+// `bots.linear.*`: the host account's Linear links, as this host's own Orca account.
 import {
   BotLinearDefaultBot,
   BotLinearMembers,

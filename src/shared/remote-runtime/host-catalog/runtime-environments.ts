@@ -8,9 +8,9 @@ import type { WslHostServerStop } from '../wsl-hosts/wsl-host-types'
 import {
   KnownRuntimeEnvironmentSchema,
   type KnownRuntimeEnvironment,
-  type MiodDeploymentLink,
-  type MiodSshDeploymentLink,
-  type MiodWslDeploymentLink,
+  type OrcadDeploymentLink,
+  type OrcadSshDeploymentLink,
+  type OrcadWslDeploymentLink,
   type PublicRuntimeAccessEndpoint,
   type RuntimeEnvironmentSource,
   type RuntimeSshTunnelLink
@@ -21,8 +21,8 @@ export {
   PublicRuntimeAccessEndpointSchema,
   RuntimeEnvironmentSourceSchema,
   RuntimeSshTunnelLinkSchema,
-  MiodSshDeploymentLinkSchema,
-  MiodDeploymentLinkSchema,
+  OrcadSshDeploymentLinkSchema,
+  OrcadDeploymentLinkSchema,
   RuntimeSshAccessLinkSchema,
   RuntimeSshAccessOperationSchema,
   PersistedRuntimeEnvironmentSchema,
@@ -32,19 +32,19 @@ export {
   type PublicRuntimeAccessEndpoint,
   type RuntimeEnvironmentSource,
   type RuntimeSshTunnelLink,
-  type MiodSshDeploymentLink,
-  type MiodDeploymentLink,
+  type OrcadSshDeploymentLink,
+  type OrcadDeploymentLink,
   type RuntimeSshAccessOperation,
   type PersistedRuntimeEnvironment,
   type KnownRuntimeEnvironment,
   type RuntimeEnvironmentStore
 } from './runtime-environment-schemas'
 
-/** The managed deployment Mio owns over SSH; undefined for none or a WSL one. */
-export function getMiodSshDeployment(environment: {
-  miodDeployment?: MiodDeploymentLink | null
-}): MiodSshDeploymentLink | undefined {
-  const deployment = environment.miodDeployment
+/** The managed deployment Orca owns over SSH; undefined for none or a WSL one. */
+export function getOrcadSshDeployment(environment: {
+  orcadDeployment?: OrcadDeploymentLink | null
+}): OrcadSshDeploymentLink | undefined {
+  const deployment = environment.orcadDeployment
   return deployment && deployment.kind !== 'wsl' ? deployment : undefined
 }
 
@@ -118,20 +118,20 @@ export function isUserManagedRuntimeEnvironment(
   return !isEphemeralVmRuntimeEnvironment(environment)
 }
 
-/** Only the user re-pairs these, with an access link; Mio pairs managed and cloud servers itself. */
+/** Only the user re-pairs these, with an access link; Orca pairs managed and cloud servers itself. */
 export function isRepairableWithAccessLink(
-  environment: Pick<PublicKnownRuntimeEnvironment, 'source' | 'miodDeployment'>
+  environment: Pick<PublicKnownRuntimeEnvironment, 'source' | 'orcadDeployment'>
 ): boolean {
-  return !environment.miodDeployment && isUserManagedRuntimeEnvironment(environment)
+  return !environment.orcadDeployment && isUserManagedRuntimeEnvironment(environment)
 }
 
-/** Who pairs a server that refused this desktop: the user with a link, Mio over SSH, or Mio on Connect. */
+/** Who pairs a server that refused this desktop: the user with a link, Orca over SSH, or Orca on Connect. */
 export type RuntimePairingRepairRoute = 'access-link' | 'ssh' | 'connect'
 
 export function runtimePairingRepairRoute(
-  environment: Pick<PublicKnownRuntimeEnvironment, 'source' | 'miodDeployment'>
+  environment: Pick<PublicKnownRuntimeEnvironment, 'source' | 'orcadDeployment'>
 ): RuntimePairingRepairRoute {
-  if (getMiodSshDeployment(environment)) {
+  if (getOrcadSshDeployment(environment)) {
     return 'ssh'
   }
   return isRepairableWithAccessLink(environment) ? 'access-link' : 'connect'
@@ -139,9 +139,9 @@ export function runtimePairingRepairRoute(
 
 /** A WSL distro added as a host; keyed by its deployment record's kind, never by its name. */
 export function isWslHostRuntimeEnvironment<
-  T extends { miodDeployment?: MiodDeploymentLink | null }
->(environment: T): environment is T & { miodDeployment: MiodWslDeploymentLink } {
-  return environment.miodDeployment?.kind === 'wsl'
+  T extends { orcadDeployment?: OrcadDeploymentLink | null }
+>(environment: T): environment is T & { orcadDeployment: OrcadWslDeploymentLink } {
+  return environment.orcadDeployment?.kind === 'wsl'
 }
 
 /**
@@ -149,7 +149,7 @@ export function isWslHostRuntimeEnvironment<
  * neither a recipe VM nor a WSL host, which each have their own place.
  */
 export function isListedRemoteServer(
-  environment: Pick<PublicKnownRuntimeEnvironment, 'source' | 'miodDeployment'>
+  environment: Pick<PublicKnownRuntimeEnvironment, 'source' | 'orcadDeployment'>
 ): boolean {
   return isUserManagedRuntimeEnvironment(environment) && !isWslHostRuntimeEnvironment(environment)
 }
@@ -192,9 +192,9 @@ export function getPreferredPairingOffer(environment: PreferredEndpointSource): 
   }
 }
 
-/** The SSH tunnel a server is reached through; only miodDeployment also grants lifecycle ownership. */
+/** The SSH tunnel a server is reached through; only orcadDeployment also grants lifecycle ownership. */
 export function getRuntimeSshAccess(
-  environment: Pick<KnownRuntimeEnvironment, 'miodDeployment' | 'sshAccess'>
+  environment: Pick<KnownRuntimeEnvironment, 'orcadDeployment' | 'sshAccess'>
 ): RuntimeSshTunnelLink | undefined {
-  return getMiodSshDeployment(environment) ?? environment.sshAccess
+  return getOrcadSshDeployment(environment) ?? environment.sshAccess
 }

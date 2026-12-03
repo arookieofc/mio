@@ -3,8 +3,8 @@ import { monogramFontScale, monogramWidthEm, suggestRepoMonogram } from './repo-
 
 describe('suggestRepoMonogram', () => {
   it('abbreviates names the way people do', () => {
-    expect(suggestRepoMonogram('mio')).toBe('MI')
-    expect(suggestRepoMonogram('mio-internal')).toBe('MI')
+    expect(suggestRepoMonogram('orca')).toBe('OR')
+    expect(suggestRepoMonogram('orca-internal')).toBe('OI')
     expect(suggestRepoMonogram('myApp')).toBe('MA')
     expect(suggestRepoMonogram('terraform_modules')).toBe('TM')
     expect(suggestRepoMonogram('customer-onboarding-flow')).toBe('CO')
@@ -19,9 +19,9 @@ describe('suggestRepoMonogram', () => {
   })
 
   it('steps to another abbreviation when one is taken', () => {
-    expect(suggestRepoMonogram('mio', ['MI'])).toBe('MO')
-    expect(suggestRepoMonogram('mio-internal', ['MI'])).toBe('MO')
-    expect(suggestRepoMonogram('mio', ['mi', 'MO'])).toBe('M')
+    expect(suggestRepoMonogram('orca', ['OR'])).toBe('OC')
+    expect(suggestRepoMonogram('orca-internal', ['OI'])).toBe('OR')
+    expect(suggestRepoMonogram('orca', ['or', 'OC'])).toBe('OA')
   })
 
   it('keeps non-Latin names', () => {

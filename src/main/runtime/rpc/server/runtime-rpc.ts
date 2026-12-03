@@ -1,11 +1,11 @@
 // Why: the single security boundary for the bundled CLI — auth-token enforcement, metadata publication, transport orchestration.
 import { RuntimeRpcMobilePairing } from './runtime-rpc-mobile-pairing'
 import { publishHostDescriptor } from '../../hosts/platform-probe/host-descriptor'
-import type { MioRuntimeRpcServerOptions } from './runtime-rpc-pairing-types'
+import type { OrcaRuntimeRpcServerOptions } from './runtime-rpc-pairing-types'
 import {
-  MIOD_IDLE_STOP_CLOSE_CODE,
-  MIOD_IDLE_STOP_CLOSE_REASON
-} from '../../../../shared/remote-runtime/miod-lifecycle/miod-idle-stop-signal'
+  ORCAD_IDLE_STOP_CLOSE_CODE,
+  ORCAD_IDLE_STOP_CLOSE_REASON
+} from '../../../../shared/remote-runtime/orcad-lifecycle/orcad-idle-stop-signal'
 
 export type RuntimeRpcClientActivity = {
   openConnections: number
@@ -13,8 +13,8 @@ export type RuntimeRpcClientActivity = {
   lastRequestAt: number
 }
 
-export class MioRuntimeRpcServer extends RuntimeRpcMobilePairing {
-  constructor(options: MioRuntimeRpcServerOptions) {
+export class OrcaRuntimeRpcServer extends RuntimeRpcMobilePairing {
+  constructor(options: OrcaRuntimeRpcServerOptions) {
     super(options)
   }
 
@@ -38,8 +38,8 @@ export class MioRuntimeRpcServer extends RuntimeRpcMobilePairing {
     this.idleStopFenced = true
     const clean = this.clientRequestsInFlight === 0
     this.mobileSocketWiring?.closeAllConnections(
-      clean ? MIOD_IDLE_STOP_CLOSE_CODE : 1012,
-      clean ? MIOD_IDLE_STOP_CLOSE_REASON : 'miod stopping'
+      clean ? ORCAD_IDLE_STOP_CLOSE_CODE : 1012,
+      clean ? ORCAD_IDLE_STOP_CLOSE_REASON : 'orcad stopping'
     )
   }
 

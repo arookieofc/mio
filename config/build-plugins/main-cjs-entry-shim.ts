@@ -1,5 +1,5 @@
 import type { Plugin } from 'vite'
-import { createInheritedMioIdentityDropBanner } from './inherited-mio-identity-banner'
+import { createInheritedOrcaIdentityDropBanner } from './inherited-orca-identity-banner'
 
 const MAIN_RUNTIME_FILE_NAME = 'main-runtime.js'
 const MAIN_RUNTIME_MAP_FILE_NAME = `${MAIN_RUNTIME_FILE_NAME}.map`
@@ -14,7 +14,7 @@ const MAIN_RUNTIME_MAP_FILE_NAME = `${MAIN_RUNTIME_FILE_NAME}.map`
  */
 export function createMainCjsEntryShimPlugin(): Plugin {
   return {
-    name: 'mio-main-cjs-entry-shim',
+    name: 'orca-main-cjs-entry-shim',
     generateBundle(_options, bundle) {
       const entry = bundle['index.js']
       if (!entry || entry.type !== 'chunk') {
@@ -34,7 +34,7 @@ export function createMainCjsEntryShimPlugin(): Plugin {
         })
         delete bundle['index.js.map']
       }
-      entry.code = `${createInheritedMioIdentityDropBanner()}module.exports = require('./${MAIN_RUNTIME_FILE_NAME}')\n`
+      entry.code = `${createInheritedOrcaIdentityDropBanner()}module.exports = require('./${MAIN_RUNTIME_FILE_NAME}')\n`
     }
   }
 }

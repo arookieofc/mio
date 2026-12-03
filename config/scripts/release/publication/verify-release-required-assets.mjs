@@ -11,22 +11,22 @@ export function getRequiredReleaseAssetNames(tag) {
     'latest-linux-arm64.yml',
     'latest-mac.yml',
     'latest.yml',
-    'mio-linux.AppImage',
-    'mio-linux-arm64.AppImage',
-    `mio_${version}_amd64.deb`,
-    `mio_${version}_arm64.deb`,
-    `mio-${version}.x86_64.rpm`,
-    `mio-${version}.aarch64.rpm`,
-    'mio-windows-setup.exe',
-    'mio-windows-setup.exe.blockmap',
-    `Mio-${version}-mac.zip`,
-    `Mio-${version}-mac.zip.blockmap`,
-    `Mio-${version}-arm64-mac.zip`,
-    `Mio-${version}-arm64-mac.zip.blockmap`,
-    'mio-macos-x64.dmg',
-    'mio-macos-x64.dmg.blockmap',
-    'mio-macos-arm64.dmg',
-    'mio-macos-arm64.dmg.blockmap'
+    'orca-linux.AppImage',
+    'orca-linux-arm64.AppImage',
+    `orca-ide_${version}_amd64.deb`,
+    `orca-ide_${version}_arm64.deb`,
+    `orca-ide-${version}.x86_64.rpm`,
+    `orca-ide-${version}.aarch64.rpm`,
+    'orca-windows-setup.exe',
+    'orca-windows-setup.exe.blockmap',
+    `Orca-${version}-mac.zip`,
+    `Orca-${version}-mac.zip.blockmap`,
+    `Orca-${version}-arm64-mac.zip`,
+    `Orca-${version}-arm64-mac.zip.blockmap`,
+    'orca-macos-x64.dmg',
+    'orca-macos-x64.dmg.blockmap',
+    'orca-macos-arm64.dmg',
+    'orca-macos-arm64.dmg.blockmap'
   ]
 }
 
@@ -156,7 +156,7 @@ async function main() {
   if (!token) {
     throw new Error('GH_TOKEN or GITHUB_TOKEN must be set')
   }
-  const repo = process.env.GITHUB_REPOSITORY || 'arookieofc/mio'
+  const repo = process.env.GITHUB_REPOSITORY || 'stablyai/orca'
   const result = await verifyRequiredReleaseAssets({ repo, tag, token })
   console.log(`Verified ${result.checked.length} required release assets for ${repo}@${tag}`)
 }

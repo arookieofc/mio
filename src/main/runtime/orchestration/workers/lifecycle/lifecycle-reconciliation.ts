@@ -93,7 +93,7 @@ function parseObjectPayload(msg: MessageRow, onInvalidJson: () => void): Record<
 function getPersistedLifecycleRejection(
   payload: Record<string, unknown>
 ): LifecycleRejectionResult | undefined {
-  const rejection = payload._mioLifecycleRejection
+  const rejection = payload._orcaLifecycleRejection
   if (
     !rejection ||
     typeof rejection !== 'object' ||

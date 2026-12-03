@@ -30,12 +30,12 @@ import {
 export type RebaseAutoStashSetting = boolean | 'unsupported' | null
 
 /**
- * Mio's own rebase of this branch integrated this upstream tip, so the remote only holds old
+ * Orca's own rebase of this branch integrated this upstream tip, so the remote only holds old
  * copies. done: just finished; active: a diverged reading has matched it. Mismatches retire it.
  * behind is pinned at the first match: the old copies never change count at the same upstream tip,
- * so a different count means the local history was reset or rewritten outside Mio.
+ * so a different count means the local history was reset or rewritten outside Orca.
  */
-export type MioRebaseMarker = {
+export type OrcaRebaseMarker = {
   branch: string
   upstreamOid: string
   state: 'done' | 'active'
@@ -71,8 +71,8 @@ export type WorktreeOperationRecord = {
   rebaseAutoStash: RebaseAutoStashSetting
   rebaseStop: RebaseStopReading | null
   rebaseStopInspectFailure: RebaseStopInspectFailure | null
-  // Mio started this rebase; once done it hides Pull/Sync/Fast-forward, never enables a force path.
-  mioRebase: MioRebaseMarker | null
+  // Orca started this rebase; once done it hides Pull/Sync/Fast-forward, never enables a force path.
+  orcaRebase: OrcaRebaseMarker | null
   remoteActionError: SourceControlActionError | null
   remoteActionSequence: number
   generateInFlight: boolean
@@ -118,7 +118,7 @@ function createRecord(draftKey: string): WorktreeOperationRecord {
     rebaseAutoStash: null,
     rebaseStop: null,
     rebaseStopInspectFailure: null,
-    mioRebase: null,
+    orcaRebase: null,
     remoteActionError: null,
     remoteActionSequence: 0,
     generateInFlight: false,

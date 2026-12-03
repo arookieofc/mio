@@ -19,7 +19,7 @@ function entry(
   return {
     ...pluginListEntryFromListing({
       marketplaceSourceId: official ? 'official' : 'community',
-      marketplaceName: official ? 'Mio Official Plugins' : 'Mio Community Plugins',
+      marketplaceName: official ? 'Orca Official Plugins' : 'Orca Community Plugins',
       marketplaceOwner: 'stablyai',
       marketplaceCommit: 'c'.repeat(40),
       pluginKey,
@@ -40,26 +40,26 @@ const addedHoursAgo = (hours: number): string =>
 
 const entries = [
   entry(
-    'stablyai.mio-ayu-theme',
-    'Ayu for Mio',
+    'stablyai.orca-ayu-theme',
+    'Ayu for Orca',
     'Simple, bright and elegant: Ayu Light, Mirage and Dark app themes with matching code and terminal colors.',
     ['themes']
   ),
   entry(
-    'stablyai.mio-catppuccin-theme',
-    'Catppuccin for Mio',
-    'Soothing pastel app themes for Mio: Mocha for dark mode and Latte for light mode.',
+    'stablyai.orca-catppuccin-theme',
+    'Catppuccin for Orca',
+    'Soothing pastel app themes for Orca: Mocha for dark mode and Latte for light mode.',
     ['themes']
   ),
   entry(
-    'stablyai.mio-excalidraw',
+    'stablyai.orca-excalidraw',
     'Excalidraw',
-    'Draw and edit .excalidraw diagrams, and .excalidraw.svg and .excalidraw.png images, right in Mio.',
+    'Draw and edit .excalidraw diagrams, and .excalidraw.svg and .excalidraw.png images, right in Orca.',
     ['editors']
   ),
   entry(
-    'stablyai.mio-material-icons',
-    'Material Icon Theme for Mio',
+    'stablyai.orca-material-icons',
+    'Material Icon Theme for Orca',
     'Colorful Material file icons for about 470 file types and names, with a variant for light themes.',
     ['icons']
   ),
@@ -86,21 +86,21 @@ const entries = [
   entry(
     'hilbana.hilbana',
     'Hilbana',
-    'Your Hilbana issues inside Mio: list, filters, search, detail, state changes and comments.',
+    'Your Hilbana issues inside Orca: list, filters, search, detail, state changes and comments.',
     ['panels'],
     { addedAt: addedHoursAgo(2.5) }
   ),
   entry(
     'ebbop.italiano',
     'Italiano',
-    'Traduzione italiana dell’interfaccia di Mio.',
+    'Traduzione italiana dell’interfaccia di Orca.',
     ['language-packs'],
     { addedAt: addedHoursAgo(30) }
   ),
   entry(
     'gongxliang.claude-paper',
     'Claude Paper',
-    'Warm paper light and charcoal dark for Mio: chat, code, diffs and terminal.',
+    'Warm paper light and charcoal dark for Orca: chat, code, diffs and terminal.',
     ['themes'],
     { addedAt: addedHoursAgo(80) }
   ),
@@ -128,7 +128,7 @@ const entries = [
   entry(
     'kodama.deutsch',
     'Deutsch',
-    'Deutsche Übersetzung der Mio-Oberfläche.',
+    'Deutsche Übersetzung der Orca-Oberfläche.',
     ['language-packs'],
     { addedAt: addedHoursAgo(24 * 17) }
   ),
@@ -156,17 +156,17 @@ const handlers: CatalogCardHandlers = {
     onRemoveRequest: () => undefined
   },
   busyPluginKeys: new Set(),
-  mioVersion: '1.4.256',
+  orcaVersion: '1.4.256',
   refreshing: false
 }
 
 function setup(): void {
   usePluginInstallCountsStore.setState({
     counts: {
-      'stablyai.mio-ayu-theme': 2467,
-      'stablyai.mio-catppuccin-theme': 2134,
-      'stablyai.mio-excalidraw': 2384,
-      'stablyai.mio-material-icons': 1576,
+      'stablyai.orca-ayu-theme': 2467,
+      'stablyai.orca-catppuccin-theme': 2134,
+      'stablyai.orca-excalidraw': 2384,
+      'stablyai.orca-material-icons': 1576,
       'thailoc-dev.dev-toolbox': 422
     }
   })
@@ -175,7 +175,7 @@ function setup(): void {
 function render(): React.JSX.Element {
   return (
     <div className="@container/plugin-catalog space-y-8 p-6">
-      <PluginCatalogHighlights entries={entries} mioVersion="1.4.256" cardHandlers={handlers} />
+      <PluginCatalogHighlights entries={entries} orcaVersion="1.4.256" cardHandlers={handlers} />
     </div>
   )
 }
@@ -200,17 +200,21 @@ const fiveNew = (() => {
 /** Highlights over the catalog groups, as the plugins page lays them out. */
 function renderPage(pageEntries: readonly PluginListEntry[]): () => React.JSX.Element {
   const groups = [
-    { id: 'official', title: 'Mio Official Plugins', detail: 'verified · stablyai' },
+    { id: 'official', title: 'Orca Official Plugins', detail: 'verified · stablyai' },
     {
       id: 'community',
-      title: 'Mio Community Plugins',
+      title: 'Orca Community Plugins',
       // Why unverified with the URL: community sources are not official, so the app names the repo.
       detail: 'unverified · https://github.com/stablyai/orca-community-plugins.git'
     }
   ]
   return () => (
     <div className="@container/plugin-catalog space-y-8 p-6">
-      <PluginCatalogHighlights entries={pageEntries} mioVersion="1.4.256" cardHandlers={handlers} />
+      <PluginCatalogHighlights
+        entries={pageEntries}
+        orcaVersion="1.4.256"
+        cardHandlers={handlers}
+      />
       {groups.map((group) => (
         <PluginListGroup key={group.id} layout="grid" title={group.title} detail={group.detail}>
           {pageEntries

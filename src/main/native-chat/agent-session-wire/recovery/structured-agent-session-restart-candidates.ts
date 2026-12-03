@@ -35,7 +35,7 @@ export function createStructuredAgentSessionRestartCandidateReader(deps: {
   adapter: StructuredAgentSessionAdapter
   agents: Pick<StructuredAgentRegistry, 'definition'>
   movedOn: (marker: AgentSessionResumeMarker) => Promise<boolean>
-  savedByNewerMio: (sessionId: string) => boolean
+  savedByNewerOrca: (sessionId: string) => boolean
 }): StructuredAgentSessionRestartCandidateReader {
   return async (markers, leaseState) =>
     structuredAgentSessionResumableSet({
@@ -44,7 +44,7 @@ export function createStructuredAgentSessionRestartCandidateReader(deps: {
       getRecord: deps.getRecord,
       supportsRecord: (record) => hostCanStartRecord(deps, record),
       movedOn: deps.movedOn,
-      savedByNewerMio: deps.savedByNewerMio,
+      savedByNewerOrca: deps.savedByNewerOrca,
       latestPrompt: (sessionId) => {
         const session = deps.sessions.get(sessionId)
         return session
@@ -102,18 +102,18 @@ export function createStructuredAgentSessionRestartCandidateReaders(
     derive: createStructuredAgentSessionRestartCandidateReader(deps),
     deriveAtSend: createStructuredAgentSessionRestartCandidateReader({
       ...deps,
-      savedByNewerMio: () => false
+      savedByNewerOrca: () => false
     })
   }
 }
 
 /** Transient newer-chat flags, re-derived by reveal; listing must never spend their offers. */
-export function createNewerMioChats(databaseIsNewer: () => boolean) {
+export function createNewerOrcaChats(databaseIsNewer: () => boolean) {
   const chats = new Set<string>()
   return {
     has: (sessionId: string): boolean => databaseIsNewer() || chats.has(sessionId),
     note: (sessionId: string, revealed: { openRefusal?: AgentSessionWireRefusal } | null): void => {
-      if (revealed?.openRefusal?.details?.reason === 'journalWrittenByNewerMio') {
+      if (revealed?.openRefusal?.details?.reason === 'journalWrittenByNewerOrca') {
         chats.add(sessionId)
       } else {
         chats.delete(sessionId)

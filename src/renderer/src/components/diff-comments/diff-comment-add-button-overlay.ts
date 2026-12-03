@@ -29,7 +29,7 @@ type AddButtonOverlayArgs = {
   onAddCommentClickRef: RefObject<(args: DiffCommentGutterTarget) => void>
 }
 
-const DRAGGING_CLASS = 'mio-diff-comment-range-dragging'
+const DRAGGING_CLASS = 'orca-diff-comment-range-dragging'
 
 export type DiffCommentAddButtonOverlayHandle = {
   dispose: () => void
@@ -49,7 +49,7 @@ export function installDiffCommentAddButtonOverlay({
 }: AddButtonOverlayArgs): DiffCommentAddButtonOverlayHandle {
   const plus = document.createElement('button')
   plus.type = 'button'
-  plus.className = 'mio-diff-comment-add-btn'
+  plus.className = 'orca-diff-comment-add-btn'
   plus.dataset.diffCommentSide = side
   plus.title = addButtonLabel
   plus.setAttribute('aria-label', addButtonLabel)
@@ -102,7 +102,7 @@ export function installDiffCommentAddButtonOverlay({
         return null
       }
       const button =
-        event.target instanceof Element ? event.target.closest('.mio-diff-comment-add-btn') : null
+        event.target instanceof Element ? event.target.closest('.orca-diff-comment-add-btn') : null
       if (button && button !== plus) {
         return null
       }

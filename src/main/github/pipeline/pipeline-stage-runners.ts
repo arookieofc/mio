@@ -1,4 +1,4 @@
-import { runProcess } from '@mio/process-host'
+import { runProcess } from '@orca/process-host'
 
 export type PipelineCheckGateResult = {
   passed: boolean

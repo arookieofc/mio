@@ -10,15 +10,15 @@ import {
 import { getAppEnvironment } from '../../../shared/app-lifecycle/app-environment'
 import { dirname, isAbsolute, join, resolve } from 'node:path'
 import {
-  getMioManagedCodexHomePath,
-  getMioUserDataPath
+  getOrcaManagedCodexHomePath,
+  getOrcaUserDataPath
 } from '../../codex/configuration/homes/codex-home-paths'
 import type { CodexMirroredHomeStatus } from './runtime-home-service-types'
 import { CodexRuntimeHomeState } from './runtime-home-service-state'
 
 export abstract class CodexRuntimeHomePaths extends CodexRuntimeHomeState {
   protected getRuntimeHomePath(): string {
-    return getMioManagedCodexHomePath()
+    return getOrcaManagedCodexHomePath()
   }
 
   /** Resolve config-mirror status without side effects; a ready null path means no mirror runs. */
@@ -37,7 +37,7 @@ export abstract class CodexRuntimeHomePaths extends CodexRuntimeHomeState {
     }
     return {
       kind: 'ready',
-      homePath: join(getMioUserDataPath(), 'codex-runtime-home', 'home')
+      homePath: join(getOrcaUserDataPath(), 'codex-runtime-home', 'home')
     }
   }
 

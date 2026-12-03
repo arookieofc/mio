@@ -1,10 +1,10 @@
-// Signs agy itself in from Mio: `agy acp --login` on this host prints Google's link, which only the
+// Signs agy itself in from Orca: `agy acp --login` on this host prints Google's link, which only the
 // starting client sees, and reads back the code that client pastes. One flow per host. Its login is
 // agy's own, the one terminal agy and every Antigravity chat use.
 
 import { randomUUID } from 'node:crypto'
 import type { ChildProcessWithoutNullStreams } from 'node:child_process'
-import { spawnProcess } from '@mio/process-host'
+import { spawnProcess } from '@orca/process-host'
 import type * as accountTypes from '../../shared/agent-accounts/antigravity/antigravity-account-types'
 import { antigravityChatSignIn } from './antigravity-chat-account'
 import { agyLoginFailure } from './antigravity-sign-in-failure'
@@ -37,7 +37,7 @@ export type AntigravityChatSignInHost = {
 
 let active: Flow | null = null
 
-/** While a sign-in runs, agy's slot may hold a login Mio hasn't saved yet. */
+/** While a sign-in runs, agy's slot may hold a login Orca hasn't saved yet. */
 export function antigravitySignInHoldsNativeLogin(): boolean {
   return active !== null
 }

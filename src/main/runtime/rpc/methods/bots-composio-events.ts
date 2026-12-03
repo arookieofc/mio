@@ -10,7 +10,7 @@ import { composioUserOfBot } from '../../../../shared/composio/composio-apps'
 import { automationWebhookTrigger } from '../../../../shared/automation-event-triggers'
 import type { Automation } from '../../../../shared/automations/automation-definition'
 import type { WebhookWhere } from '../../../../shared/connector-webhook-contract'
-import type { MioRuntimeService } from '../../mio-runtime'
+import type { OrcaRuntimeService } from '../../orca-runtime'
 import { defineMethod, InvalidArgumentError } from '../core'
 import { composio, instanceOf, setupBot, webhooksOf } from './bots-composio'
 import { ownerOnly } from './bots-caller-gates'
@@ -30,7 +30,7 @@ export const BOT_COMPOSIO_EVENTS_METHODS = [
       const automation = webhooksOf(context.runtime).automationOf(params.hookId)
       if (automation.bot?.botId !== bot.id) {
         throw new InvalidArgumentError(
-          'That webhook isn’t one of yours. `mio webhooks list` lists them.'
+          'That webhook isn’t one of yours. `orca webhooks list` lists them.'
         )
       }
       const type = await bots.withKey((api) => api.triggerType(params.trigger))
@@ -61,7 +61,7 @@ export const BOT_COMPOSIO_EVENTS_METHODS = [
     permission: 'workspace',
     params: ComposioEventsSetUp,
     handler: async ({ botId, hookId, trigger, config, replace, byHand }, context) => {
-      ownerOnly(context, 'Only your owner answers setup cards, in Mio.')
+      ownerOnly(context, 'Only your owner answers setup cards, in Orca.')
       composio(context, botId)
       const { bots, events, setup } = instanceOf(context.runtime)
       const settings = parseConfig(config) ?? {}
@@ -84,7 +84,7 @@ export const BOT_COMPOSIO_EVENTS_METHODS = [
     permission: 'workspace',
     params: ComposioEventsByHand,
     handler: async ({ botId, hookId }, context) => {
-      ownerOnly(context, 'Only your owner answers setup cards, in Mio.')
+      ownerOnly(context, 'Only your owner answers setup cards, in Orca.')
       composio(context, botId)
       const { events, setup } = instanceOf(context.runtime)
       const ingress = await events.byHand(botId, hookId)
@@ -96,12 +96,12 @@ export const BOT_COMPOSIO_EVENTS_METHODS = [
 ]
 
 /**
- * Mio's own filter on the hook: only the bot's Composio user's events start it, whatever the
+ * Orca's own filter on the hook: only the bot's Composio user's events start it, whatever the
  * bot's --on said, since every bot's events in the project reach one address. The clause added,
  * or undefined when it was there.
  */
 export async function keepToBotsOwnEvents(
-  runtime: MioRuntimeService,
+  runtime: OrcaRuntimeService,
   automation: Automation,
   botId: string
 ): Promise<string | undefined> {

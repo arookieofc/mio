@@ -1,4 +1,4 @@
-// Whether one bot (or anything acting for one) may mail another: the rules Mio applies at the
+// Whether one bot (or anything acting for one) may mail another: the rules Orca applies at the
 // receiving bot, whatever address named it. Each refusal is one sentence that says what to do instead.
 // Whom the request is for travels with it as information and never refuses it: every bot runs as the owner.
 import type { Bot } from '../../shared/bot-types'
@@ -9,7 +9,7 @@ import type { CachedPairedBotRoster } from './paired-bot-rosters'
 export const BOT_REQUEST_PURPOSES = ['status', 'handoff', 'question'] as const
 export type BotRequestPurpose = (typeof BOT_REQUEST_PURPOSES)[number]
 
-/** Status informs: nothing comes back, so Mio never waits on it or tells its sender how it ended. */
+/** Status informs: nothing comes back, so Orca never waits on it or tells its sender how it ended. */
 export function awaitsAnswer(purpose: BotRequestPurpose): boolean {
   return purpose !== 'status'
 }
@@ -114,7 +114,7 @@ export function botRequestRefusal(check: BotRequestCheck): BotRequestRefusal | n
       : {
           code: 'bot_self',
           message:
-            'You are already in that chat; nothing was sent. Do the work here, or send it to another of your chats with --chat <id> (`mio bot chats` lists them) or --chat new.'
+            'You are already in that chat; nothing was sent. Do the work here, or send it to another of your chats with --chat <id> (`orca bot chats` lists them) or --chat new.'
         }
   }
   if (target.paused) {

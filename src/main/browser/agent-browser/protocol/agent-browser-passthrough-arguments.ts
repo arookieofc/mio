@@ -1,13 +1,9 @@
 import { BrowserError } from '../../browser-error'
 
-/** Agent-browser's batch parser drops empty quoted words; direct argv preserves them. */
-export function splitAgentBrowserCommandLine(
-  input: string,
-  mode: 'batch' | 'argv' = 'batch'
-): string[] {
+/** Splits a command line the way agent-browser splits each `batch` command (backslash escapes, quotes). */
+export function splitAgentBrowserCommandLine(input: string): string[] {
   const args: string[] = []
   let value = ''
-  let quoted = false
   let quote: '"' | "'" | null = null
   let escaped = false
   for (const char of input.trim()) {
@@ -24,13 +20,11 @@ export function splitAgentBrowserCommandLine(
       }
     } else if (char === '"' || char === "'") {
       quote = char
-      quoted = true
     } else if (/\s/.test(char)) {
-      if (value || (quoted && mode === 'argv')) {
+      if (value) {
         args.push(value)
+        value = ''
       }
-      value = ''
-      quoted = false
     } else {
       value += char
     }
@@ -39,14 +33,14 @@ export function splitAgentBrowserCommandLine(
   if (quote) {
     throw new BrowserError('invalid_argument', 'Browser command has an unclosed quote.')
   }
-  if (value || (quoted && mode === 'argv')) {
+  if (value) {
     args.push(value)
   }
   return args
 }
 
 // agent-browser's global options (0.39 through 0.43). It reads them anywhere in argv, even after
-// a command, and they choose the browser, session and launch, which Mio owns.
+// a command, and they choose the browser, session and launch, which Orca owns.
 const GLOBAL_OPTIONS = new Set([
   '--action-policy',
   '--allow-file-access',
@@ -118,10 +112,10 @@ const GLOBAL_OPTIONS = new Set([
 
 const TAB_HINT = 'Use the typed tab commands (tab list, tab create, tab switch, tab close).'
 const VIEWPORT_HINT = 'Use the typed viewport or set device command.'
-const NOT_THE_PAGE = 'It acts outside the selected Mio page.'
+const NOT_THE_PAGE = 'It acts outside the selected Orca page.'
 
-// Commands that leave Mio's page: connect/tab/window/close retarget or create targets behind
-// Mio's tab model; inspect opens the system browser; stream serves an unguarded command relay;
+// Commands that leave Orca's page: connect/tab/window/close retarget or create targets behind
+// Orca's tab model; inspect opens the system browser; stream serves an unguarded command relay;
 // auth types agent-browser's saved logins into any URL; the rest act on the machine.
 const REFUSED_COMMANDS = new Map<string, string>([
   ['connect', NOT_THE_PAGE],
@@ -150,18 +144,15 @@ function refuse(what: string, hint: string): never {
   throw new BrowserError('invalid_argument', `exec does not run ${what}. ${hint}`)
 }
 
-/** Refuses raw agent-browser lines that would move the helper off Mio's selected page. */
+/** Refuses raw agent-browser lines that would move the helper off Orca's selected page. */
 export function assertAgentBrowserPassthroughStaysOnPage(args: readonly string[]): void {
   for (const arg of args) {
     const option = arg.split('=')[0]
     if (GLOBAL_OPTIONS.has(option)) {
-      refuse(`agent-browser's global option ${option}`, 'Mio sets global options itself.')
+      refuse(`agent-browser's global option ${option}`, 'Orca sets global options itself.')
     }
   }
   const [command, subcommand] = args
-  if (command === '') {
-    refuse('an empty command', 'Give a browser command as the first word.')
-  }
   if (!command) {
     return
   }

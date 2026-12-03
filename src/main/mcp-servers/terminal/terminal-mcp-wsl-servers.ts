@@ -1,9 +1,9 @@
 // The host list's servers for an agent in a WSL distro. The guest can't reach Windows loopback, and
-// its `mio` is a bridge to the Windows CLI, so a server that needs Mio goes through that CLI:
-// - one through the relay (saved headers, Mio's sign-in, or a shared process) runs as
-//   `mio mcp connect`, which bridges its stdio to the relay on Windows;
+// its `orca` is a bridge to the Windows CLI, so a server that needs Orca goes through that CLI:
+// - one through the relay (saved headers, Orca's sign-in, or a shared process) runs as
+//   `orca mcp connect`, which bridges its stdio to the relay on Windows;
 // - a command server with saved env runs in the guest, under a wrapper that reads the env from
-//   `mio mcp env` over a pipe and execs the command, so no value sits on argv or in history.
+//   `orca mcp env` over a pipe and execs the command, so no value sits on argv or in history.
 import type { BotToolServer } from '../../../shared/bot-tools'
 import { mcpEnvWrapperCommand } from '../../../shared/mcp-servers/mcp-env-pairs'
 import { getAppEnvironment, hasAppEnvironment } from '../../../shared/app-lifecycle/app-environment'
@@ -14,7 +14,7 @@ import { settleWslAutomountRoot } from '../../wsl/filesystem/wsl-automount-root'
 import { wslGuestDrivePath } from './terminal-mcp-launch-files'
 
 /** Each data folder's managed WSL launcher (a Windows path), resolved once per run: its files are
- *  named by their content, so they don't move while Mio runs. */
+ *  named by their content, so they don't move while Orca runs. */
 const launchers = new Map<string, string | null>()
 
 function managedWslLauncher(): string | null {
@@ -45,8 +45,8 @@ export async function settleWslMountRoot(distro: string | null): Promise<void> {
   })
 }
 
-/** The guest path of this Mio's `mio` launcher for `distro`; null when it has none there. */
-export function wslGuestMioLauncher(distro: string | null): string | null {
+/** The guest path of this Orca's `orca` launcher for `distro`; null when it has none there. */
+export function wslGuestOrcaLauncher(distro: string | null): string | null {
   const launcher = managedWslLauncher()
   return launcher ? wslGuestDrivePath(distro, launcher) : null
 }
@@ -54,11 +54,11 @@ export function wslGuestMioLauncher(distro: string | null): string | null {
 export type WslServerLaunch = {
   agent: string
   workspaceId: string | null
-  /** The guest launcher (`wslGuestMioLauncher`); null leaves out every server that needs Mio. */
+  /** The guest launcher (`wslGuestOrcaLauncher`); null leaves out every server that needs Orca. */
   launcher: string | null
 }
 
-/** `mio mcp connect <id>` in the guest, naming the launch's workspace outright as the env wrapper
+/** `orca mcp connect <id>` in the guest, naming the launch's workspace outright as the env wrapper
  *  does, so both resolve it the same way (mcp-caller-workspace.ts). */
 export function wslConnectServer(
   entry: McpLaunchEntry,
@@ -82,10 +82,10 @@ export function wslConnectServer(
 }
 
 /** What an agent that starts its servers with a trimmed environment must pass on for the guest's
- *  `mio` to reach Windows: the interop socket, and the distro its bridge names. */
+ *  `orca` to reach Windows: the interop socket, and the distro its bridge names. */
 export const WSL_INTEROP_ENV = ['WSL_INTEROP', 'WSL_DISTRO_NAME'] as const
 
-/** The command server in the guest, its saved env read from this Mio by the wrapper. */
+/** The command server in the guest, its saved env read from this Orca by the wrapper. */
 export function wslSavedEnvServer(
   entry: McpLaunchEntry,
   launch: WslServerLaunch

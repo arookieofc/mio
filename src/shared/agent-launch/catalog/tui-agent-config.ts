@@ -1,5 +1,8 @@
 import type { TuiAgent } from './tui-agent'
-import { getMioCliCommandNameForPlatform } from '../../cli/mio-cli-command-name'
+import {
+  getOrcaCliCommandNameForPlatform,
+  skipsLinuxOrcaCliRename
+} from '../../cli/orca-cli-command-name'
 import type { TuiAgentConfig, TuiAgentConfigSource } from './tui-agent-config-types'
 
 function resolveTuiAgentConfig(source: TuiAgentConfigSource): TuiAgentConfig {
@@ -27,17 +30,17 @@ const TUI_AGENT_CONFIG_SOURCE: Record<TuiAgent, TuiAgentConfigSource> = {
     ctrlEnterEncoding: 'csi-u'
   },
   'claude-agent-teams': {
-    // This launch mode uses Mio’s CLI wrapper rather than a separate agent binary.
-    detectCmd: 'mio',
-    detectCmdAliases: ['mio-dev', 'mio'],
-    // Mio’s always-present shim alone must not report installed Agent Teams without Claude.
+    // This launch mode uses Orca’s CLI wrapper rather than a separate agent binary.
+    detectCmd: 'orca',
+    detectCmdAliases: ['orca-dev', 'orca-ide'],
+    // Orca’s always-present shim alone must not report installed Agent Teams without Claude.
     detectRequiredCommands: ['claude'],
     // Windows/WSL use Claude’s in-process fallback, not this native-pane/tmux wrapper.
     detectUnsupportedRuntimes: ['win32', 'wsl'],
-    launchCmd: 'mio claude-teams',
+    launchCmd: 'orca claude-teams',
     launchCmdByPlatform: {
-      linux: `${getMioCliCommandNameForPlatform('linux')} claude-teams`,
-      win32: `${getMioCliCommandNameForPlatform('win32')} claude-teams`
+      linux: `${getOrcaCliCommandNameForPlatform('linux')} claude-teams`,
+      win32: `${getOrcaCliCommandNameForPlatform('win32')} claude-teams`
     },
     expectedProcess: 'claude',
     promptInjectionMode: 'stdin-after-start',
@@ -128,14 +131,14 @@ const TUI_AGENT_CONFIG_SOURCE: Record<TuiAgent, TuiAgentConfigSource> = {
     detectCmd: 'pi',
     promptInjectionMode: 'argv',
     // Pi has no prefill flag; the managed extension seeds env to avoid its long startup paste race.
-    draftPromptEnvVar: 'MIO_PI_PREFILL',
+    draftPromptEnvVar: 'ORCA_PI_PREFILL',
     // Why: Pi decodes CSI-u; Esc+CR submits after tool subprocesses reset live KKP state (#9703).
     windowsShiftEnterEncoding: 'csi-u'
   },
   omp: {
     detectCmd: 'omp',
     promptInjectionMode: 'argv',
-    draftPromptEnvVar: 'MIO_OMP_PREFILL',
+    draftPromptEnvVar: 'ORCA_OMP_PREFILL',
     // OMP embeds Pi’s CSI-u reader; preserve newline encoding after live Kitty state resets.
     windowsShiftEnterEncoding: 'csi-u'
   },
@@ -347,7 +350,11 @@ export function getTuiAgentDetectCommands(config: TuiAgentConfig): string[] {
 
 export function getTuiAgentLaunchCommand(
   config: TuiAgentConfig,
-  platform: NodeJS.Platform
+  platform: NodeJS.Platform,
+  opts?: { isRemote?: boolean }
 ): string {
+  if (platform === 'linux' && skipsLinuxOrcaCliRename(opts?.isRemote)) {
+    return config.launchCmd
+  }
   return config.launchCmdByPlatform?.[platform] ?? config.launchCmd
 }

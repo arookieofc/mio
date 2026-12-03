@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import type { MioRuntimeService } from '../../runtime/mio-runtime'
+import type { OrcaRuntimeService } from '../../runtime/orca-runtime'
 import type { RuntimeStore } from '../../runtime/construction/runtime-store-contract'
 import type { RuntimeWorktreePsSummary } from '../../../shared/worktree/catalog/runtime-worktree-contracts'
 import { buildFolderMembership } from './workspace-cleanup-folder-membership'
@@ -23,13 +23,13 @@ function createStubStore(): RuntimeStore {
   return raw as unknown as RuntimeStore
 }
 
-function createStubRuntime(): MioRuntimeService {
+function createStubRuntime(): OrcaRuntimeService {
   const raw = {
     getLocalProvider: () => ({ listProcesses: async () => [] }),
     listTerminals: async () => ({ terminals: [], truncated: false })
   }
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: Minimal test double implementing only the terminal methods read by decideWorkspaceCleanups.
-  return raw as unknown as MioRuntimeService
+  return raw as unknown as OrcaRuntimeService
 }
 
 function summary(worktreeId: string, folderId: string): RuntimeWorktreePsSummary {

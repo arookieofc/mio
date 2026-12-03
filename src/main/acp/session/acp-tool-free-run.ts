@@ -100,7 +100,7 @@ export function stopAtToolWork(
   if (!launch.toolFree) {
     return
   }
-  const reason = `Mio stopped ${acpAgentName(launch.spec.agent)}: it tried to use a tool in a run that needs none`
+  const reason = `Orca stopped ${acpAgentName(launch.spec.agent)}: it tried to use a tool in a run that needs none`
   connection.subscribe((event) => {
     if (isAcpToolWork(event.kind === 'known' ? event.notification.update : event.raw.update)) {
       stop(reason)

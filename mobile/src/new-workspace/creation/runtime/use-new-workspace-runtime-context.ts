@@ -1,6 +1,6 @@
 import { optionalSettingsRead } from '../../../settings/mobile-settings-read-operations'
 import { useCallback, useEffect, useState } from 'react'
-import type { PersistedTrustedMioHooks } from '../../../../../src/shared/workspace-setup/mio-yaml-hook-types'
+import type { PersistedTrustedOrcaHooks } from '../../../../../src/shared/workspace-setup/orca-yaml-hook-types'
 import type { RpcAcceptedResult } from '../../../transport/rpc/rpc-accepted-result'
 import type { RpcClient } from '../../../transport/rpc/rpc-client-contract'
 import type { RpcResponse } from '../../../transport/rpc/rpc-wire-types'
@@ -40,7 +40,7 @@ function settledValue(
 type OwnedRuntimeContext = {
   owner: { hostId: string | undefined; serverId: string | undefined }
   runtimeSettings: NewWorktreeRuntimeSettings | null
-  trustedMioHooks: PersistedTrustedMioHooks
+  trustedOrcaHooks: PersistedTrustedOrcaHooks
   availableProviders: TaskProvider[]
 }
 
@@ -52,8 +52,8 @@ export function useNewWorkspaceRuntimeContext(
 ): {
   runtimeSettings: NewWorktreeRuntimeSettings | null
   setRuntimeSettings: (settings: NewWorktreeRuntimeSettings) => void
-  trustedMioHooks: PersistedTrustedMioHooks
-  setTrustedMioHooks: (trust: PersistedTrustedMioHooks) => void
+  trustedOrcaHooks: PersistedTrustedOrcaHooks
+  setTrustedOrcaHooks: (trust: PersistedTrustedOrcaHooks) => void
   availableProviders: TaskProvider[]
   jiraConnection: MobileJiraConnection
 } {
@@ -62,7 +62,7 @@ export function useNewWorkspaceRuntimeContext(
   const [context, setContext] = useState<OwnedRuntimeContext>(() => ({
     owner: { hostId, serverId },
     runtimeSettings: null,
-    trustedMioHooks: {},
+    trustedOrcaHooks: {},
     availableProviders: []
   }))
   const { owner } = context
@@ -71,12 +71,12 @@ export function useNewWorkspaceRuntimeContext(
     setContext({
       owner: { hostId, serverId },
       runtimeSettings: null,
-      trustedMioHooks: {},
+      trustedOrcaHooks: {},
       availableProviders: []
     })
   }
   const runtimeSettings = matchesOwner ? context.runtimeSettings : null
-  const trustedMioHooks = matchesOwner ? context.trustedMioHooks : {}
+  const trustedOrcaHooks = matchesOwner ? context.trustedOrcaHooks : {}
   const availableProviders = matchesOwner ? context.availableProviders : []
   const publish = useCallback(
     (patch: Partial<Omit<OwnedRuntimeContext, 'owner'>>) => {
@@ -88,8 +88,8 @@ export function useNewWorkspaceRuntimeContext(
     (settings: NewWorktreeRuntimeSettings) => publish({ runtimeSettings: settings }),
     [publish]
   )
-  const setTrustedMioHooks = useCallback(
-    (trust: PersistedTrustedMioHooks) => publish({ trustedMioHooks: trust }),
+  const setTrustedOrcaHooks = useCallback(
+    (trust: PersistedTrustedOrcaHooks) => publish({ trustedOrcaHooks: trust }),
     [publish]
   )
   // Tasks can offer Jira setup; the composer requires a connected site.
@@ -131,7 +131,7 @@ export function useNewWorkspaceRuntimeContext(
       if (uiRes.status === 'fulfilled') {
         const ui = newWorkspaceUiStateRead.interpret(uiRes.value)
         if (ui.accepted) {
-          setTrustedMioHooks(ui.value?.trustedMioHooks ?? {})
+          setTrustedOrcaHooks(ui.value?.trustedOrcaHooks ?? {})
         }
       }
 
@@ -163,13 +163,13 @@ export function useNewWorkspaceRuntimeContext(
     return () => {
       stale = true
     }
-  }, [visible, client, hostId, publish, setRuntimeSettings, setTrustedMioHooks])
+  }, [visible, client, hostId, publish, setRuntimeSettings, setTrustedOrcaHooks])
 
   return {
     runtimeSettings,
     setRuntimeSettings,
-    trustedMioHooks,
-    setTrustedMioHooks,
+    trustedOrcaHooks,
+    setTrustedOrcaHooks,
     availableProviders,
     jiraConnection
   }

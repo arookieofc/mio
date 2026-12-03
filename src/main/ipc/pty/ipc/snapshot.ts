@@ -1,5 +1,5 @@
 import { getPtyIpc } from '../pty-host-bindings'
-import type { MioRuntimeService } from '../../../runtime/mio-runtime'
+import type { OrcaRuntimeService } from '../../../runtime/orca-runtime'
 import { tryGetProviderForPty } from '../provider/registry'
 import { providerSnapshotRequiredPtys } from '../delivery/visibility-state'
 import type { PtyPendingDataDrainQueue } from '../delivery/pty-pending-data-drain-queue'
@@ -18,7 +18,7 @@ function normalizeSnapshotScrollbackRows(value: unknown): number | undefined {
 }
 
 export function installPtySnapshotIpcHandlers(deps: {
-  runtime?: MioRuntimeService
+  runtime?: OrcaRuntimeService
   pendingData: PtyPendingDataDrainQueue
 }): void {
   const ipcMain = getPtyIpc()

@@ -1,8 +1,8 @@
 {
-  "name": "@mio/docs",
+  "name": "@orca/docs",
   "version": "0.1.0",
   "private": true,
-  "description": "Mio product documentation",
+  "description": "Open-source Orca product documentation site (https://orca.dev/docs)",
   "scripts": {
     "dev": "next dev --port 3004",
     "build": "next build",

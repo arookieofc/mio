@@ -1,12 +1,15 @@
-export function resolveOrchestrationCliExecutable(env: NodeJS.ProcessEnv = process.env): string {
-  const configured = env.MIO_CLI_COMMAND?.trim()
+export function resolveOrchestrationCliExecutable(
+  env: NodeJS.ProcessEnv = process.env,
+  platform: NodeJS.Platform = process.platform
+): string {
+  const configured = env.ORCA_CLI_COMMAND?.trim()
   if (configured) {
     return configured
   }
-  if (env.MIO_DEV_REPO_ROOT) {
-    return 'mio-dev'
+  if (env.ORCA_DEV_REPO_ROOT) {
+    return 'orca-dev'
   }
-  return 'mio'
+  return platform === 'linux' ? 'orca-ide' : 'orca'
 }
 
 export function buildOrchestrationRecoveryCommand(

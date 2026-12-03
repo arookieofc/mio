@@ -10,7 +10,7 @@ import { assertReadyHidden, connectDevelopmentRenderer } from './hidden-renderer
 // holds — all without opening any OS surface. Positive opens stay covered by
 // unit tests, since revealing or launching would pop OS UI.
 const root = resolve(fileURLToPath(new URL('../..', import.meta.url)))
-const endpoint = process.env.MIO_TAURI_CDP_ENDPOINT ?? 'http://127.0.0.1:9224'
+const endpoint = process.env.ORCA_TAURI_CDP_ENDPOINT ?? 'http://127.0.0.1:9224'
 const connections = new Set()
 let page
 const call = (method, ...args) =>
@@ -18,7 +18,7 @@ const call = (method, ...args) =>
 try {
   page = await connectDevelopmentRenderer(endpoint, connections)
   await assertReadyHidden(page, root)
-  const missing = 'C:\\mio-shell-ownership-probe-missing\\a.txt'
+  const missing = 'C:\\orca-shell-ownership-probe-missing\\a.txt'
   const notFound = await call('openInFileManager', missing, 'local')
   assert.deepEqual(notFound, { ok: false, reason: 'not-found' })
   const notAbsolute = await call('openInFileManager', 'relative\\a.txt', 'local')

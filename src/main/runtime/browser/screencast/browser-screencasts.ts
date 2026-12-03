@@ -104,7 +104,7 @@ export class RuntimeBrowserScreencasts {
         format: params.format,
         ...budget,
         ...viewport,
-        holdPaint: () => desktop.holdPaintFmiopture(guest.id),
+        holdPaint: () => desktop.holdPaintForCapture(guest.id),
         onFrame: (bytes) => {
           const ghosts: string[] = []
           for (const [subscriptionId, subscriber] of pendingRecord.subscribers) {

@@ -10,7 +10,7 @@ import { assertReadyHidden, connectDevelopmentRenderer } from './hidden-renderer
 // process.kill(pid, 'SIGINT') on Windows is TerminateProcess, exit 1), while clear/reset
 // leave a pane usable. Refuses visible windows and foreign checkouts.
 const root = resolve(fileURLToPath(new URL('../..', import.meta.url)))
-const endpoint = process.env.MIO_TAURI_CDP_ENDPOINT ?? 'http://127.0.0.1:9224'
+const endpoint = process.env.ORCA_TAURI_CDP_ENDPOINT ?? 'http://127.0.0.1:9224'
 const connections = new Set()
 const token = randomUUID().slice(0, 8)
 let page

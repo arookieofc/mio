@@ -1,4 +1,4 @@
-/** Pairing offers requested by this host's owner: the desktop's Settings and `mio pair` mint the same offers. */
+/** Pairing offers requested by this host's owner: the desktop's Settings and `orca pair` mint the same offers. */
 import type { MobilePairingConnectionMode } from '../../../../../shared/remote-runtime/pairing/mobile-pairing-connection-mode'
 import type { MobileRelayMintFailure } from '../../../../../shared/remote-runtime/relay/mobile-relay-mint-failure'
 import type {
@@ -46,7 +46,7 @@ const NO_PAIRING_ADDRESS_GUIDANCE =
   'No reachable network address is available for pairing. Connect to Wi‑Fi or Tailscale, or pick an address manually.'
 
 const LOOPBACK_PINNED_GUIDANCE =
-  'This Mio listens only on loopback, so nothing can dial it directly. Give an address that forwards to it, such as a tunnel or SSH port-forward.'
+  'This Orca listens only on loopback, so nothing can dial it directly. Give an address that forwards to it, such as a tunnel or SSH port-forward.'
 
 function isLoopbackPinned(server: PairingOfferServer): boolean {
   return pinnedListenerAddress(server.getNetworkExposureBindHost()) === null
@@ -62,7 +62,7 @@ function noPairingAddress(
   return pairingUnavailable(
     'invalid_advertised_endpoint',
     scope === 'mobile'
-      ? `${LOOPBACK_PINNED_GUIDANCE} Or pair the phone through Mio Relay.`
+      ? `${LOOPBACK_PINNED_GUIDANCE} Or pair the phone through Orca Relay.`
       : LOOPBACK_PINNED_GUIDANCE
   )
 }
@@ -91,7 +91,7 @@ export async function requestMobilePairingOffer(
     address?: string
     connectionMode?: MobilePairingConnectionMode
     rotate?: boolean
-    // Unset leaves the offer without an expiry, as headless serve/miod mint today.
+    // Unset leaves the offer without an expiry, as headless serve/orcad mint today.
     offerTtlMs?: number
     createdByDeviceId?: string
   },
@@ -173,15 +173,15 @@ function ownerRelayGuidance(
     return null
   }
   if (failure.code === 'relay_signed_out') {
-    return 'Mio Relay needs this host signed in to Mio. Run `mio auth login` here, then retry.'
+    return 'Orca Relay needs this host signed in to Orca. Run `orca auth login` here, then retry.'
   }
   if (failure.code === 'relay_not_entitled') {
-    return 'Mio Relay isn’t included with the Mio account this host is signed in to.'
+    return 'Orca Relay isn’t included with the Orca account this host is signed in to.'
   }
   if (failure.stage === 'provider_missing') {
-    return 'Mio Relay isn’t running on this host yet. Retry in a moment; `mio auth status` shows whether this host is signed in.'
+    return 'Orca Relay isn’t running on this host yet. Retry in a moment; `orca auth status` shows whether this host is signed in.'
   }
-  return loopbackPinned ? 'Mio Relay could not create a pairing invite. Retry.' : null
+  return loopbackPinned ? 'Orca Relay could not create a pairing invite. Retry.' : null
 }
 
 export async function createOwnerPairingOffer(

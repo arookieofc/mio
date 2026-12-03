@@ -5,7 +5,7 @@
 import type { AgentLaunchResult as AgentLaunchPublishedSurface } from '../../../../../shared/agent-launch/contracts/agent-launch-intent'
 
 import { parsePaneKey } from '../../../../../shared/workspace-layout/stable-pane-id'
-import type { MioRuntimeService } from '../../../mio-runtime'
+import type { OrcaRuntimeService } from '../../../orca-runtime'
 import type { RpcContext } from '../../core'
 import { clientRendersStructuredAgent } from '../structured-sessions/structured-agent-session-policy'
 import type { AgentLaunchParams } from '../../../../../shared/rpc-contract/agent-launch/agent-launch-params'
@@ -17,8 +17,8 @@ export function agentLaunchCallerNavigationId(context: Pick<RpcContext, 'caller'
 }
 
 /** Bookkeeping, never a gate: the agent already runs, so a failure here only leaves the view as it was. */
-async function selectAgentLaunchTabFmioller(
-  runtime: Pick<MioRuntimeService, 'selectCreatedMobileSessionTabForClient'>,
+async function selectAgentLaunchTabForCaller(
+  runtime: Pick<OrcaRuntimeService, 'selectCreatedMobileSessionTabForClient'>,
   surface: AgentLaunchPublishedSurface,
   clientNavigationId: string
 ): Promise<void> {
@@ -57,7 +57,7 @@ export async function selectLaunchedTab(
 ): Promise<void> {
   if (callerNavigationId !== null) {
     if (presentation !== 'background') {
-      await selectAgentLaunchTabFmioller(context.runtime, surface, callerNavigationId)
+      await selectAgentLaunchTabForCaller(context.runtime, surface, callerNavigationId)
     }
     return
   }

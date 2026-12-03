@@ -58,13 +58,7 @@ export function rpcError(code: string, message: string): Error {
   return Object.assign(new Error(message), { code })
 }
 
-export function createHarness(
-  options: {
-    callRpc?: RemoteBrowserRpcCall
-    subscribeScreencast?: RemoteBrowserScreencastSubscribe
-    storedHandle?: RemoteBrowserPageHandle
-  } = {}
-) {
+export function createHarness() {
   const identity = {
     mounted: true,
     active: true,
@@ -81,7 +75,7 @@ export function createHarness(
   const dialogAsks: DialogAsk[] = []
 
   let capabilities: string[] = ['browser.screencast.v1']
-  let storedHandle = options.storedHandle ?? null
+  let storedHandle: RemoteBrowserPageHandle | null = null
   let viewportSize: RemoteBrowserViewportSize | null = { width: 800, height: 600 }
   let statusGate: Gate | null = null
   let viewportGate: Gate | null = null
@@ -193,8 +187,8 @@ export function createHarness(
       getEnvironmentId: () => identity.environmentId,
       browserPageExists: () => identity.pageExists
     },
-    callRpc: options.callRpc ?? callRpc,
-    subscribeScreencast: options.subscribeScreencast ?? subscribeScreencast,
+    callRpc,
+    subscribeScreencast,
     getWorktreeSelector: () => 'worktree:wt-1',
     readCurrentObservation: () => [],
     getCurrentUrl: () => 'https://example.test/',
@@ -235,9 +229,6 @@ export function createHarness(
     rpcLog,
     dialogAsks,
     rpcParams: (method: string): unknown => rpcParams.get(method),
-    get storedHandle(): RemoteBrowserPageHandle | null {
-      return storedHandle
-    },
     get subscribeAttempts(): number {
       return subscribeAttempts
     },

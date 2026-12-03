@@ -1,8 +1,8 @@
 import { expect, it, vi } from 'vitest'
 import { OrchestrationDb } from '../../db/orchestration-db'
-import { MioRuntimeService } from '../../../mio-runtime'
+import { OrcaRuntimeService } from '../../../orca-runtime'
 import { partialRuntimeStore } from '../../../construction/test-context/runtime-store-partial-fixture'
-import { getDefaultWorkspaceSession } from '../../../../../shared/mio-profiles/constants'
+import { getDefaultWorkspaceSession } from '../../../../../shared/orca-profiles/constants'
 import type { RuntimeNotifier } from '../../../client/events/runtime-notifier-contract'
 import type { SleepingAgentSessionRecord } from '../../../../../shared/agent-session/lifecycle/agent-session-resume'
 import type { RuntimeResolvedWorktreeCache } from '../../../workspaces/catalog/runtime-resolved-worktree-cache'
@@ -31,7 +31,7 @@ it.each([100, 1_000])(
       ...getDefaultWorkspaceSession(),
       sleepingAgentSessionsByPaneKey: { [paneKey]: record }
     }
-    const runtime = new MioRuntimeService(
+    const runtime = new OrcaRuntimeService(
       partialRuntimeStore({
         getWorkspaceSession: () => session,
         getWorkspaceSessionHostIds: () => ['local']

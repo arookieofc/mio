@@ -13,7 +13,7 @@ it('links literal inline-code paths with an unmatched closing parenthesis when h
   expect(tree.children).toEqual([
     {
       type: 'link',
-      url: '#mio-native-chat-file=src%2Ffoo)bar.ts',
+      url: '#orca-native-chat-file=src%2Ffoo)bar.ts',
       data: { nativeChatDetectedPath: true },
       children: [{ type: 'inlineCode', value: 'src/foo)bar.ts' }]
     },

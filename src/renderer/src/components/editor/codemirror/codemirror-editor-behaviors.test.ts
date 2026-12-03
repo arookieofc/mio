@@ -43,13 +43,13 @@ describe('buildConflictLineClasses', () => {
     ].join('\n')
 
     expect(buildConflictLineClasses(sample)).toEqual([
-      { line: 2, className: 'cm-mio-conflict-marker' },
-      { line: 3, className: 'cm-mio-conflict-current' },
-      { line: 4, className: 'cm-mio-conflict-marker' },
-      { line: 5, className: 'cm-mio-conflict-base' },
-      { line: 6, className: 'cm-mio-conflict-marker' },
-      { line: 7, className: 'cm-mio-conflict-incoming' },
-      { line: 8, className: 'cm-mio-conflict-marker' }
+      { line: 2, className: 'cm-orca-conflict-marker' },
+      { line: 3, className: 'cm-orca-conflict-current' },
+      { line: 4, className: 'cm-orca-conflict-marker' },
+      { line: 5, className: 'cm-orca-conflict-base' },
+      { line: 6, className: 'cm-orca-conflict-marker' },
+      { line: 7, className: 'cm-orca-conflict-incoming' },
+      { line: 8, className: 'cm-orca-conflict-marker' }
     ])
     expect(buildConflictLineClasses('plain clean file\nsecond line')).toEqual([])
   })

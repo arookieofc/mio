@@ -17,7 +17,7 @@ import { assertReadyHidden, connectDevelopmentRenderer } from './hidden-renderer
 // back to the renderer event. Refuses visible windows and foreign checkouts
 // like the sibling checks.
 const root = resolve(fileURLToPath(new URL('../..', import.meta.url)))
-const endpoint = process.env.MIO_TAURI_CDP_ENDPOINT ?? 'http://127.0.0.1:9224'
+const endpoint = process.env.ORCA_TAURI_CDP_ENDPOINT ?? 'http://127.0.0.1:9224'
 const HOST = '127.0.0.1'
 const PORT = 19236
 const PAGE_ID = `e2e-guest-edit-${Date.now().toString(36)}`
@@ -97,7 +97,7 @@ try {
 
   let installed = false
   for (let attempt = 0; attempt < 100; attempt++) {
-    installed = await childEvaluate(page, 'window.__mioGuestShortcutInstalled === true')
+    installed = await childEvaluate(page, 'window.__orcaGuestShortcutInstalled === true')
     if (installed) {
       break
     }

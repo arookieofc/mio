@@ -1,12 +1,12 @@
 import { ArrowRight, BookOpen } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { useMioProfileAuthStatusRefresh } from '@/components/mio-profiles/use-mio-profile-auth-status-refresh'
+import { useOrcaProfileAuthStatusRefresh } from '@/components/orca-profiles/use-orca-profile-auth-status-refresh'
 import { useTranslate } from '@/i18n/use-translate'
 import { isWebClientLocation } from '@/app-shell/platform/web-client-location'
 import { useAppStore } from '@/store/index'
 import { SettingsSwitchRow } from '../../form-controls/SettingsFormControls'
 import { SettingsGroup } from '../../section-layout/SettingsGroup'
-import { MioSignInButton, MioSignInWaitNotice } from '../../../mio-profiles/MioSignInProgress'
+import { OrcaSignInButton, OrcaSignInWaitNotice } from '../../../orca-profiles/OrcaSignInProgress'
 
 type HowToStep = { key: string; title: string; description: string }
 
@@ -16,12 +16,12 @@ export function ShareSkillsSettingsPane(): React.JSX.Element {
   const openSkillsSharedLinks = useAppStore((state) => state.openSkillsSharedLinks)
   const settings = useAppStore((state) => state.settings)
   const updateSettings = useAppStore((state) => state.updateSettings)
-  const authStatus = useAppStore((state) => state.mioProfileAuthStatus)
+  const authStatus = useAppStore((state) => state.orcaProfileAuthStatus)
   const signedIn = authStatus?.state === 'connected'
   const isWebClient = isWebClientLocation()
   const agentSharingEnabled = settings?.agentSkillSharingEnabled === true
 
-  useMioProfileAuthStatusRefresh()
+  useOrcaProfileAuthStatusRefresh()
 
   const steps: HowToStep[] = [
     {
@@ -64,13 +64,13 @@ export function ShareSkillsSettingsPane(): React.JSX.Element {
         title={t('auto.components.settings.shareSkills.linkTitle', 'Unlisted skill links')}
         description={t(
           'auto.components.settings.shareSkills.linkDescription',
-          'Shared bundles are not searchable or listed in Mio. The link is the credential, so send it only to people you trust.'
+          'Shared bundles are not searchable or listed in Orca. The link is the credential, so send it only to people you trust.'
         )}
       >
         <SettingsSwitchRow
           label={t(
             'auto.components.settings.shareSkills.allowAgentPublishing',
-            'Allow agents and the Mio CLI to publish skill links'
+            'Allow agents and the Orca CLI to publish skill links'
           )}
           description={
             isWebClient
@@ -110,22 +110,22 @@ export function ShareSkillsSettingsPane(): React.JSX.Element {
                 {isWebClient
                   ? t(
                       'auto.components.settings.shareSkills.signInWebDescription',
-                      'Publishing and link management are available in the Mio desktop app.'
+                      'Publishing and link management are available in the Orca desktop app.'
                     )
                   : t(
                       'auto.components.settings.shareSkills.signInDescription',
-                      'Use your Mio account to publish bundles and manage their links. Recipients do not need an account.'
+                      'Use your Orca account to publish bundles and manage their links. Recipients do not need an account.'
                     )}
               </p>
             </div>
             {!isWebClient ? (
-              <MioSignInButton size="sm" disabled={authStatus?.configured !== true}>
+              <OrcaSignInButton size="sm" disabled={authStatus?.configured !== true}>
                 {authStatus?.state === 'reconnect-required'
                   ? t('auto.components.settings.shareSkills.signInAgain', 'Sign in again')
-                  : t('auto.components.settings.shareSkills.signIn', 'Sign in to Mio')}
-              </MioSignInButton>
+                  : t('auto.components.settings.shareSkills.signIn', 'Sign in to Orca')}
+              </OrcaSignInButton>
             ) : null}
-            {!isWebClient ? <MioSignInWaitNotice className="basis-full" /> : null}
+            {!isWebClient ? <OrcaSignInWaitNotice className="basis-full" /> : null}
           </section>
         ) : null}
 

@@ -5,17 +5,17 @@ import type { Worktree } from '../../../../shared/worktree/types'
 import { AgentSessionContinuationDialog } from './AgentSessionContinuationDialog'
 
 const repo: Repo = {
-  id: 'mio',
-  path: '/Users/me/mio',
-  displayName: 'mio',
+  id: 'orca',
+  path: '/Users/me/orca',
+  displayName: 'orca',
   badgeColor: '',
   addedAt: 1
 }
 
 const worktree: Worktree = {
-  id: 'mio::/Users/me/mio/workspaces/fix-login',
+  id: 'orca::/Users/me/orca/workspaces/fix-login',
   repoId: repo.id,
-  path: '/Users/me/mio/workspaces/fix-login',
+  path: '/Users/me/orca/workspaces/fix-login',
   displayName: 'fix-login',
   branch: 'fix-login',
   head: 'abc123',

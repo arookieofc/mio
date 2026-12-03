@@ -68,7 +68,7 @@ export function aiVaultResumeMountAdapters(
               ...(name === 'bare'
                 ? {}
                 : {
-                    env: { MIO_RESUME: '1' },
+                    env: { ORCA_RESUME: '1' },
                     envToDelete: ['CODEX_HOME'],
                     launchAgent: 'codex',
                     clientMutationId: 'resume-mutation-1'

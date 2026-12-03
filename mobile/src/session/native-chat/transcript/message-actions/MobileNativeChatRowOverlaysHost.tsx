@@ -25,7 +25,7 @@ import { MobileNativeChatRewindDialog } from './MobileNativeChatRewindDialog'
 export function MobileNativeChatRowOverlaysHost({
   conversation,
   imageSource,
-  onOpenUrlInMio,
+  onOpenUrlInOrca,
   linkOpenMode,
   rewind,
   children
@@ -33,7 +33,7 @@ export function MobileNativeChatRowOverlaysHost({
   conversation: MobileNativeChatConversation
   imageSource?: MobileNativeChatImageSource
   /** Absent where the host can't open a browser tab for this chat. */
-  onOpenUrlInMio?: (url: string) => void
+  onOpenUrlInOrca?: (url: string) => void
   linkOpenMode: MobileLinkOpenMode
   /** The chat's "Rewind to here"; absent where it can't rewind. */
   rewind?: AgentSessionRewindSurface
@@ -59,14 +59,16 @@ export function MobileNativeChatRowOverlaysHost({
     [setShown, openRewind, imageSource]
   )
   // Why a ref: every markdown block reads openLink, so a reconnect must not change its identity.
-  const linkRouteRef = useRef({ linkOpenMode, onOpenUrlInMio })
+  const linkRouteRef = useRef({ linkOpenMode, onOpenUrlInOrca })
   useLayoutEffect(() => {
-    linkRouteRef.current = { linkOpenMode, onOpenUrlInMio }
-  }, [linkOpenMode, onOpenUrlInMio])
+    linkRouteRef.current = { linkOpenMode, onOpenUrlInOrca }
+  }, [linkOpenMode, onOpenUrlInOrca])
   const openLink = useCallback(
     (url: string) => {
       const route = linkRouteRef.current
-      openMobileWebLink(url, route.linkOpenMode, route.onOpenUrlInMio, (link) => setShown({ link }))
+      openMobileWebLink(url, route.linkOpenMode, route.onOpenUrlInOrca, (link) =>
+        setShown({ link })
+      )
     },
     [setShown]
   )
@@ -78,9 +80,9 @@ export function MobileNativeChatRowOverlaysHost({
     ) : shown?.actionsFor ? (
       <MobileNativeChatMessageActionsSheet message={shown.actionsFor} onClose={close} />
     ) : shown?.link ? (
-      <MobileLinkActionSheet url={shown.link} onClose={close} openInMio={onOpenUrlInMio} />
+      <MobileLinkActionSheet url={shown.link} onClose={close} openInOrca={onOpenUrlInOrca} />
     ) : null
-  }, [shown, setShown, onOpenUrlInMio])
+  }, [shown, setShown, onOpenUrlInOrca])
   return (
     <MobileNativeChatRowOverlaysContext.Provider value={overlays}>
       <MarkdownLinkHandlerContext.Provider value={openLink}>

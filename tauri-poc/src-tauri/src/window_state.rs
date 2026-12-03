@@ -475,14 +475,14 @@ mod tests {
 
     #[test]
     fn missing_state_file_restores_nothing() {
-        let path = std::env::temp_dir().join("mio-tauri-poc-window-state-missing.json");
+        let path = std::env::temp_dir().join("orca-tauri-poc-window-state-missing.json");
         let _ = std::fs::remove_file(&path);
         assert_eq!(load_window_state(&path), PersistedWindowState::default());
     }
 
     #[test]
     fn corrupt_state_file_restores_nothing() {
-        let dir = std::env::temp_dir().join("mio-tauri-poc-window-state-corrupt");
+        let dir = std::env::temp_dir().join("orca-tauri-poc-window-state-corrupt");
         let path = dir.join("window-state.json");
         let _ = std::fs::create_dir_all(&dir);
         let _ = std::fs::write(&path, "{not json");
@@ -492,7 +492,7 @@ mod tests {
 
     #[test]
     fn state_round_trips_through_the_file() {
-        let dir = std::env::temp_dir().join("mio-tauri-poc-window-state-roundtrip");
+        let dir = std::env::temp_dir().join("orca-tauri-poc-window-state-roundtrip");
         let path = dir.join("window-state.json");
         let next = PersistedWindowState {
             bounds: Some(WindowBounds {

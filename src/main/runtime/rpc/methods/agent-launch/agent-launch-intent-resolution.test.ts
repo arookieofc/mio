@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import type { AgentLaunchParams } from '../../../../../shared/rpc-contract/agent-launch/agent-launch-params'
-import type { MioRuntimeService } from '../../../mio-runtime'
+import type { OrcaRuntimeService } from '../../../orca-runtime'
 import { resolveUnlaunchedIntent } from './agent-launch-intent-resolution'
 
 function resolveWithDisabled(disabledTuiAgents: string[], params: Partial<AgentLaunchParams>) {
@@ -11,7 +11,7 @@ function resolveWithDisabled(disabledTuiAgents: string[], params: Partial<AgentL
   const runtime = {
     requireStore: () => ({ getSettings: () => ({ disabledTuiAgents }) }),
     showTerminalWorkspaceLaunchScope
-  } as unknown as MioRuntimeService
+  } as unknown as OrcaRuntimeService
   const resolved = resolveUnlaunchedIntent(
     { agent: 'opencode', target: { kind: 'existing', worktree: 'id:wt' }, ...params },
     runtime,

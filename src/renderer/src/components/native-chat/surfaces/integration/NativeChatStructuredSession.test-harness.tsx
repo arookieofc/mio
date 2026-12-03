@@ -59,7 +59,7 @@ export function seededEntry(
 
 export function seedOutbox(sessionId: string, entries: unknown[]): void {
   localStorage.setItem(
-    `mio:desktopStructuredAgentSessionOutbox:v1:${encodeURIComponent(sessionId)}`,
+    `orca:desktopStructuredAgentSessionOutbox:v1:${encodeURIComponent(sessionId)}`,
     JSON.stringify(entries)
   )
 }

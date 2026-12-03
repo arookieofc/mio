@@ -33,7 +33,7 @@ const GIT_UNKNOWN = { clean: null, upstreamAhead: null, upstreamBehind: null, ch
 
 // "unlisted" is deliberately absent: a repo the renderer has not loaded falls back to the default color.
 const REPOS: Record<string, Pick<Repo, 'badgeColor' | 'repoIcon'>> = {
-  mio: { badgeColor: REPO_COLORS[0] },
+  orca: { badgeColor: REPO_COLORS[0] },
   halibut: { badgeColor: REPO_COLORS[2] },
   'sf-flyover': { badgeColor: REPO_COLORS[4] },
   notes: { badgeColor: REPO_COLORS[6] }
@@ -155,7 +155,7 @@ const SINGLE_HOST: Scenario[] = [
     status: 'In progress'
   },
   {
-    candidate: ws('main', 'mio', {
+    candidate: ws('main', 'orca', {
       blockers: ['main-worktree', 'active-workspace', 'running-terminal'],
       git: GIT_UNKNOWN,
       localContext: { ...NO_CONTEXT, terminalTabCount: 2 }
@@ -168,23 +168,23 @@ const SINGLE_HOST: Scenario[] = [
 /** Same names across machines: the host label appears and tells them apart. */
 const MULTI_HOST: Scenario[] = [
   {
-    candidate: ws('main', 'mio', { blockers: ['main-worktree'] }),
+    candidate: ws('main', 'orca', { blockers: ['main-worktree'] }),
     activity: '2h ago',
     size: '4.8 GB'
   },
   {
-    candidate: ws('main', 'mio', { executionHostId: DEVBOX, blockers: ['main-worktree'] }),
+    candidate: ws('main', 'orca', { executionHostId: DEVBOX, blockers: ['main-worktree'] }),
     activity: '3d ago',
     size: '5.1 GB'
   },
   {
-    candidate: ws('fix-login', 'mio', { executionHostId: DEVBOX }),
+    candidate: ws('fix-login', 'orca', { executionHostId: DEVBOX }),
     activity: '40d ago',
     size: '88 MB',
     review: { hasReview: true, label: 'PR #812', state: 'merged', provider: 'github' }
   },
   {
-    candidate: ws('fix-login', 'mio', { executionHostId: CLOUD }),
+    candidate: ws('fix-login', 'orca', { executionHostId: CLOUD }),
     activity: '12d ago'
   },
   {
@@ -200,8 +200,8 @@ const MULTI_HOST: Scenario[] = [
 
 /** Transient and failure states during or after deletion. */
 const STATES: Scenario[] = [
-  { candidate: ws('old-ui', 'mio'), activity: '30d ago', deletionPhase: 'deleting' },
-  { candidate: ws('old-api', 'mio'), activity: '31d ago', deletionPhase: 'queued' },
+  { candidate: ws('old-ui', 'orca'), activity: '30d ago', deletionPhase: 'deleting' },
+  { candidate: ws('old-api', 'orca'), activity: '31d ago', deletionPhase: 'queued' },
   {
     candidate: ws('flaky', 'halibut', { git: GIT_UNKNOWN }),
     activity: '9d ago',
@@ -212,9 +212,9 @@ const STATES: Scenario[] = [
     activity: '9d ago',
     failure: { message: 'Workspace is locked by another process.' }
   },
-  { candidate: ws('checking', 'mio', { git: GIT_UNKNOWN }), activity: '2d ago' },
+  { candidate: ws('checking', 'orca', { git: GIT_UNKNOWN }), activity: '2d ago' },
   {
-    candidate: ws('mystery', 'mio', {
+    candidate: ws('mystery', 'orca', {
       executionHostId: undefined,
       blockers: ['git-status-error'],
       git: GIT_UNKNOWN
@@ -226,13 +226,13 @@ const STATES: Scenario[] = [
 /** Git, review, project, and naming variety. */
 const VARIETY: Scenario[] = [
   {
-    candidate: ws('feature/payments-v2', 'mio'),
+    candidate: ws('feature/payments-v2', 'orca'),
     activity: '5d ago',
     size: '120 MB',
     review: { hasReview: true, label: 'PR #904', state: 'open', provider: 'github' }
   },
   {
-    candidate: ws('draft-experiment', 'mio', { git: { ...GIT_CLEAN, clean: false } }),
+    candidate: ws('draft-experiment', 'orca', { git: { ...GIT_CLEAN, clean: false } }),
     activity: '7d ago',
     size: '64 MB',
     review: { hasReview: true, label: 'PR #911', state: 'draft', provider: 'github' }
@@ -264,8 +264,8 @@ const VARIETY: Scenario[] = [
 ]
 
 const OVERFLOW_ROW: Scenario = {
-  candidate: ws('main', 'mio', {
-    worktreeId: 'mio::/repo/main#overflow',
+  candidate: ws('main', 'orca', {
+    worktreeId: 'orca::/repo/main#overflow',
     blockers: ['main-worktree', 'pinned', 'active-workspace', 'running-terminal', 'live-agent'],
     git: GIT_UNKNOWN,
     localContext: {

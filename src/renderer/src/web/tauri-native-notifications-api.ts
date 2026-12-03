@@ -50,7 +50,7 @@ export function createTauriNativeNotificationsApi(): PreloadApi['notifications']
       if (!isSupported) {
         return { delivered: false, reason: 'not-supported' }
       }
-      const title = args.repoLabel ?? args.worktreeLabel ?? 'Mio'
+      const title = args.repoLabel ?? args.worktreeLabel ?? 'Orca'
       const body = buildNotificationBody(args)
       try {
         if (Notification.permission === 'default') {
@@ -79,7 +79,7 @@ export function createTauriNativeNotificationsApi(): PreloadApi['notifications']
             ...(numericId === undefined ? {} : { id: numericId }),
             title,
             body,
-            ...(args.notificationId ? { extra: { mioNotificationId: args.notificationId } } : {})
+            ...(args.notificationId ? { extra: { orcaNotificationId: args.notificationId } } : {})
           }
         })
         // A bell the user cannot see yet keeps the tray dot until focus returns.
@@ -168,10 +168,10 @@ function installNotificationActionListener(): void {
       return
     }
     const extra = action.notification?.extra
-    if (typeof extra !== 'object' || extra === null || !('mioNotificationId' in extra)) {
+    if (typeof extra !== 'object' || extra === null || !('orcaNotificationId' in extra)) {
       return
     }
-    const notificationId = extra.mioNotificationId
+    const notificationId = extra.orcaNotificationId
     if (typeof notificationId !== 'string') {
       return
     }
@@ -270,7 +270,7 @@ function pathToFileUrl(path: string): string {
 
 function readConfiguredNotificationSoundPath(): string | null {
   try {
-    const raw = window.localStorage.getItem('mio-settings')
+    const raw = window.localStorage.getItem('orca-settings')
     if (!raw) {
       return null
     }

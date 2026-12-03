@@ -126,12 +126,12 @@ describe('renderAgentHandoffPrompt', () => {
 describe('buildAgentHandoffPack', () => {
   it('returns null for a missing transcript', async () => {
     await expect(
-      buildAgentHandoffPack('codex', join(tmpdir(), 'mio-no-such-handoff.jsonl'))
+      buildAgentHandoffPack('codex', join(tmpdir(), 'orca-no-such-handoff.jsonl'))
     ).resolves.toBeNull()
   })
 
   it('decodes a codex rollout into a summary pack', async () => {
-    const root = await mkdtemp(join(tmpdir(), 'mio-handoff-codex-'))
+    const root = await mkdtemp(join(tmpdir(), 'orca-handoff-codex-'))
     tempRoots.push(root)
     const sessionPath = join(root, 'sessions', '2026', '10', '18', 'rollout-handoff.jsonl')
     await mkdir(dirname(sessionPath), { recursive: true })

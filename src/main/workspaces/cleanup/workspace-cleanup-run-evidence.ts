@@ -1,5 +1,5 @@
 import type { RuntimeStore } from '../../runtime/construction/runtime-store-contract'
-import type { MioRuntimeService } from '../../runtime/mio-runtime'
+import type { OrcaRuntimeService } from '../../runtime/orca-runtime'
 import { worktreeIdentityKey } from '../../../shared/worktree/id'
 import {
   buildFolderMembership,
@@ -61,7 +61,7 @@ export type WorkspaceCleanupWorkspace = {
   readPairedFolderChildren: () => Promise<PairedFolderChildren>
 }
 
-/** Repos whose checkouts this process owns; a host served by its own miod is that server's to clean. */
+/** Repos whose checkouts this process owns; a host served by its own orcad is that server's to clean. */
 export function listWorkspaceCleanupOwnedRepos(store: RuntimeStore): Map<string, Repo> {
   const repos = new Map<string, Repo>()
   for (const repo of runtimeVisibleRepos(store)) {
@@ -128,7 +128,7 @@ function inputWithoutGit(summary: RuntimeWorktreePsSummary): WorkspaceCleanupEva
 }
 
 /** Every connected window, this host's own included, reports its unsaved buffers; the session adds drafts no window holds open. Keyed by identity so path spellings match. */
-function dirtyEditorWorktreeIds(store: RuntimeStore, runtime: MioRuntimeService): Set<string> {
+function dirtyEditorWorktreeIds(store: RuntimeStore, runtime: OrcaRuntimeService): Set<string> {
   const session = store.getWorkspaceSession?.(LOCAL_EXECUTION_HOST_ID)
   const ids = new Set([...listClientUnsavedEditorWorktreeIds(runtime)].map(worktreeIdentityKey))
   for (const [worktreeId, files] of Object.entries(session?.openFilesByWorktree ?? {})) {
@@ -141,7 +141,7 @@ function dirtyEditorWorktreeIds(store: RuntimeStore, runtime: MioRuntimeService)
 
 async function scanTargets(
   store: RuntimeStore,
-  runtime: MioRuntimeService,
+  runtime: OrcaRuntimeService,
   worktreeIds: string[],
   signal: AbortSignal | undefined
 ): Promise<Map<string, WorkspaceCleanupCandidate>> {
@@ -193,7 +193,7 @@ function withHostBlockers(
  * re-check, to that workspace and its folder siblings as listed now when `withFolderSiblings` is set. */
 export async function collectWorkspaceCleanupWorkspaces(args: {
   store: RuntimeStore
-  runtime: MioRuntimeService
+  runtime: OrcaRuntimeService
   globalRules: WorkspaceCleanupRules
   now: number
   worktreeId?: string

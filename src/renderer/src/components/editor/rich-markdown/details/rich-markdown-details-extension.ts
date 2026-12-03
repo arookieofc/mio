@@ -203,7 +203,7 @@ export function exitEmptyDetailsBody(editor: Editor): boolean {
   return true
 }
 
-const MioDetails = Details.extend({
+const OrcaDetails = Details.extend({
   // Handle summary Enter before StarterKit splits paragraphs so titles lead into the toggle body.
   priority: 1000,
 
@@ -212,10 +212,10 @@ const MioDetails = Details.extend({
       ...this.parent?.(),
       variant: {
         default: null,
-        parseHTML: (element) => parseToggleHeadingVariant(element.getAttribute('data-mio-toggle')),
+        parseHTML: (element) => parseToggleHeadingVariant(element.getAttribute('data-orca-toggle')),
         renderHTML: ({ variant }) => {
           const parsed = parseToggleHeadingVariant(variant)
-          return parsed ? { 'data-mio-toggle': parsed } : {}
+          return parsed ? { 'data-orca-toggle': parsed } : {}
         }
       }
     }
@@ -295,7 +295,7 @@ const MioDetails = Details.extend({
   }
 })
 
-const MioDetailsSummary = DetailsSummary.extend({
+const OrcaDetailsSummary = DetailsSummary.extend({
   markdownTokenizer: guardMarkdownDirectiveTokenizer(
     DetailsSummary.config.markdownTokenizer,
     'detailsSummary'
@@ -304,7 +304,7 @@ const MioDetailsSummary = DetailsSummary.extend({
   content: 'inline*'
 })
 
-const MioDetailsContent = DetailsContent.extend({
+const OrcaDetailsContent = DetailsContent.extend({
   markdownTokenizer: guardMarkdownDirectiveTokenizer(
     DetailsContent.config.markdownTokenizer,
     'detailsContent'
@@ -327,15 +327,15 @@ const MioDetailsContent = DetailsContent.extend({
   }
 })
 
-export function createMioDetailsExtensions(): AnyExtension[] {
+export function createOrcaDetailsExtensions(): AnyExtension[] {
   return [
-    MioDetails.configure({
+    OrcaDetails.configure({
       persist: true,
       HTMLAttributes: {
-        class: 'mio-details'
+        class: 'orca-details'
       }
     }),
-    MioDetailsSummary,
-    MioDetailsContent
+    OrcaDetailsSummary,
+    OrcaDetailsContent
   ]
 }

@@ -1,8 +1,8 @@
-import { atom, derived, read, set, update } from 'mio'
+import { atom, derived, read, set, update } from 'orca'
 
 export type Todo = { id: number; title: string; done: boolean }
 
-// Keyed and persisted: the list survives closing the panel and restarting Mio.
+// Keyed and persisted: the list survives closing the panel and restarting Orca.
 export const todos = atom<Todo[]>(
   'todos',
   [

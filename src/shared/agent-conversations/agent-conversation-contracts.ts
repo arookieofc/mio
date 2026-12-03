@@ -3,11 +3,11 @@ import type { RuntimeListingHostScope } from '../execution-host/runtime-listing-
 
 export type AgentConversationKind = 'chat' | 'terminal'
 
-/** One open agent, chat or terminal, as `mio agent list` shows it. */
+/** One open agent, chat or terminal, as `orca agent list` shows it. */
 export type AgentConversationRow = {
-  /** The conversation's Mio session ID (a chat's /clear root); null for a terminal agent the
+  /** The conversation's Orca session ID (a chat's /clear root); null for a terminal agent the
    *  host has not named yet, which no command can address by ID. */
-  mioSessionId: string | null
+  orcaSessionId: string | null
   kind: AgentConversationKind
   agent: string | null
   state: AgentStatusState
@@ -30,7 +30,7 @@ export type AgentListResult = {
 }
 
 export type AgentShowResult = {
-  mioSessionId: string
+  orcaSessionId: string
   kind: AgentConversationKind
   /** Open places, each with the same title and last reply as its `list` row. */
   places: AgentConversationRow[]
@@ -49,7 +49,7 @@ type AgentReadEntryBody =
   | { kind: 'error'; text: string }
 
 export type AgentReadResult = {
-  mioSessionId: string
+  orcaSessionId: string
   kind: AgentConversationKind
   agent: string | null
   /** `chat`: the chat's own history; `transcript`: the terminal agent's transcript file. */
@@ -57,7 +57,7 @@ export type AgentReadResult = {
   /** The latest turn as this read's own history records it: `working`, an unfinished turn;
    *  `done`, an ended turn whose reply is in `entries`. Absent means unknown, never done. Live
    *  `agent list`/`show` may differ. A terminal agent that exited mid-turn may keep reading
-   *  `working`; check `mio agent show`. */
+   *  `working`; check `orca agent show`. */
   state?: AgentStatusState
   entries: AgentReadEntry[]
   /** Conversation content was omitted or an entry was shortened. */
@@ -67,7 +67,7 @@ export type AgentReadResult = {
 export const AGENT_READ_DEFAULT_LIMIT = 20
 export const AGENT_READ_MAX_LIMIT = 100
 
-/** Codes `mio agent` refusals carry in `--json`; the message says what to do. */
+/** Codes `orca agent` refusals carry in `--json`; the message says what to do. */
 export const AGENT_CONVERSATION_REFUSAL_CODES = {
   unknown: 'agent_unknown',
   providerId: 'agent_provider_id',

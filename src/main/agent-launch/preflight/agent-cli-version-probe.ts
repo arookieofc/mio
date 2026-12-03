@@ -7,10 +7,10 @@ import {
   compareAppVersions,
   parseCliVersion
 } from '../../../shared/app-lifecycle/identity/app-version'
-import { runProcess } from '@mio/process-host'
+import { runProcess } from '@orca/process-host'
 import { agentCliMinimumVersion } from './agent-cli-minimum-version'
 import { isPermissionError } from '../../filesystem/permission-errors'
-import type { ProcessSpec } from '@mio/process-host/process-spec'
+import type { ProcessSpec } from '@orca/process-host/process-spec'
 
 function warnRefused(program: string, why: string, output = ''): void {
   const said = output.trim().replace(/\s+/g, ' ').slice(0, 200)

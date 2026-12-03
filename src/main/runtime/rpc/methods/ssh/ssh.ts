@@ -7,7 +7,7 @@ import {
   listRegisteredSshTargets,
   SshTargetManagementUnservedError
 } from '../../../../ssh/targets/ssh-target-registry'
-import { isManagedMiodSshTarget } from '../../../../ssh/targets/ssh-target-runtime-ownership'
+import { isManagedOrcadSshTarget } from '../../../../ssh/targets/ssh-target-runtime-ownership'
 import { browseSshDirectory } from '../../../../ssh/filesystem/ssh-remote-directory-browse'
 import { defineMethod } from '../../core'
 import {
@@ -48,7 +48,7 @@ function toSshTargetSummary(
     connected: state?.status === 'connected',
     ...(state?.status === undefined ? {} : { connectionStatus: state.status }),
     ...(remotePlatform === undefined ? {} : { remotePlatform }),
-    ...(isManagedMiodSshTarget(target) ? { managedServer: true as const } : {})
+    ...(isManagedOrcadSshTarget(target) ? { managedServer: true as const } : {})
   }
 }
 
@@ -89,7 +89,7 @@ function toSshEditableTarget(target: SshTargetRecord): SshEditableTarget {
     allowRemoteCliControl: isRemoteCliControlAllowed(target),
     ...toSshTargetSummary(target),
     ...(target.source === undefined ? {} : { source: target.source }),
-    ...(isManagedMiodSshTarget(target) ? { managedServer: true as const } : {})
+    ...(isManagedOrcadSshTarget(target) ? { managedServer: true as const } : {})
   }
 }
 
@@ -185,7 +185,7 @@ export const SSH_METHODS = [
       return { removed: true }
     }
   }),
-  // Relay-era panes an older Mio still runs stay drivable for paired clients.
+  // Relay-era panes an older Orca still runs stay drivable for paired clients.
   ...SSH_LEGACY_RELAY_BRIDGE_METHODS,
   defineMethod({
     name: 'ssh.browseDir',

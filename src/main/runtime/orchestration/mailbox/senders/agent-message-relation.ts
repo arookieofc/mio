@@ -2,15 +2,15 @@ import type { AgentMessageSender } from '../../../../../shared/agent-session/jou
 import { readWorkerTerminalHostScope } from '../../../../../shared/orchestration/workers/worker-terminal-host-scope'
 import type { OrchestrationDb } from '../../db/orchestration-db'
 import type { DispatchContextRow } from '../../db/orchestration-records'
-import { canonicalMioSessionId } from '../../addressing/session-lineage/canonical-mio-session-id'
+import { canonicalOrcaSessionId } from '../../addressing/session-lineage/canonical-orca-session-id'
 import { resolveOrchestrationParty } from '../../addressing/orchestration-party'
 import { runCoordinatorKey } from '../../addressing/orchestration-caller-identity'
 
-type Party = Pick<AgentMessageSender['party'], 'terminalHandle' | 'mioSessionId'>
+type Party = Pick<AgentMessageSender['party'], 'terminalHandle' | 'orcaSessionId'>
 
 function sameParty(a: Party, b: Party): boolean {
-  if (a.mioSessionId && b.mioSessionId) {
-    return canonicalMioSessionId(a.mioSessionId) === canonicalMioSessionId(b.mioSessionId)
+  if (a.orcaSessionId && b.orcaSessionId) {
+    return canonicalOrcaSessionId(a.orcaSessionId) === canonicalOrcaSessionId(b.orcaSessionId)
   }
   return Boolean(a.terminalHandle && a.terminalHandle === b.terminalHandle)
 }
@@ -28,11 +28,11 @@ export type Lineage = {
 
 const UNKNOWN: Lineage = { relation: undefined }
 
-// What Mio mails as a local worker's dispatch that is that worker's result: its failed start, its
+// What Orca mails as a local worker's dispatch that is that worker's result: its failed start, its
 // loss, mail it never got. Its questions and setup status are not (they stay where they were asked).
 const LOCAL_DISPATCH_RESULTS: ReadonlySet<string> = new Set(['escalation', 'worker_done'])
 
-/** A federated worker mails as its dispatch, and so does Mio for a local one: 'worker' only when
+/** A federated worker mails as its dispatch, and so does Orca for a local one: 'worker' only when
  *  that dispatch, in the Run, was created by the recipient, and for a local one only its results;
  *  anything else is unknown. */
 function dispatchWorkerLineage(
@@ -50,7 +50,7 @@ function dispatchWorkerLineage(
   const creator = known && dispatch.run_id === runId ? dispatch : null
   return creator &&
     sameParty(
-      { terminalHandle: creator.creator_handle, mioSessionId: creator.creator_mio_session_id },
+      { terminalHandle: creator.creator_handle, orcaSessionId: creator.creator_orca_session_id },
       recipient
     )
     ? { relation: 'worker', workerDispatch: creator }
@@ -74,7 +74,7 @@ export function agentMessageRelation(args: RelationArgs): AgentMessageSender['re
 }
 
 /** A worker's mail reports to where the turn that started it came from: a turn its coordinator's
- *  connector conversation woke sends it back there; any other stays in Mio. */
+ *  connector conversation woke sends it back there; any other stays in Orca. */
 export function reportsToConversation(lineage: Lineage): boolean {
   return (
     lineage.relation === 'worker' && lineage.workerDispatch?.creator_turn_source === 'connector'
@@ -104,7 +104,7 @@ export function agentMessageLineage(args: RelationArgs): Lineage {
         ? [db.getDispatchContextById(id)]
         : db.getActiveDispatchMailboxOwners(
             party.terminalHandle ??
-              (party.mioSessionId ? `mio_session_id:${party.mioSessionId}` : '')
+              (party.orcaSessionId ? `orca_session_id:${party.orcaSessionId}` : '')
           )
       const matches = candidates.filter((row): row is DispatchContextRow =>
         Boolean(
@@ -113,7 +113,7 @@ export function agentMessageLineage(args: RelationArgs): Lineage {
           localDispatch(row) &&
           sameParty(party, {
             terminalHandle: row.assignee_handle,
-            mioSessionId: row.assignee_mio_session_id
+            orcaSessionId: row.assignee_orca_session_id
           })
         )
       )
@@ -123,10 +123,10 @@ export function agentMessageLineage(args: RelationArgs): Lineage {
       if (!dispatch) {
         return undefined
       }
-      if (dispatch.creator_handle || dispatch.creator_mio_session_id) {
+      if (dispatch.creator_handle || dispatch.creator_orca_session_id) {
         return {
           terminalHandle: dispatch.creator_handle,
-          mioSessionId: dispatch.creator_mio_session_id
+          orcaSessionId: dispatch.creator_orca_session_id
         }
       }
       if (dispatch.creator_dispatch_id) {
@@ -134,7 +134,7 @@ export function agentMessageLineage(args: RelationArgs): Lineage {
         return creator && creator.run_id === runId && localDispatch(creator)
           ? {
               terminalHandle: creator.assignee_handle,
-              mioSessionId: creator.assignee_mio_session_id
+              orcaSessionId: creator.assignee_orca_session_id
             }
           : undefined
       }

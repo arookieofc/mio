@@ -1,6 +1,6 @@
 import type { Translate } from '../i18n/mobile-i18n'
 
-function isMioInstallUrl(data: string): boolean {
+function isOrcaInstallUrl(data: string): boolean {
   try {
     const url = new URL(data.trim())
     const path = url.pathname.replace(/\/$/, '')
@@ -17,7 +17,7 @@ function isMioInstallUrl(data: string): boolean {
       case 'https://testflight.apple.com':
         return path === '/join/YjeGMQBA'
       case 'https://github.com':
-        return /^\/stablyai\/mio\/releases\/download\/mobile-android-v[^/]+\/app-release\.apk$/.test(
+        return /^\/stablyai\/orca\/releases\/download\/mobile-android-v[^/]+\/app-release\.apk$/.test(
           path
         )
       default:
@@ -29,10 +29,10 @@ function isMioInstallUrl(data: string): boolean {
 }
 
 export function getPairingScanErrorMessage(data: string, t: Translate): string {
-  return isMioInstallUrl(data)
+  return isOrcaInstallUrl(data)
     ? t(
         'app.pairScan.downloadCodeScanned',
         'That’s the download code. Scan the pairing code in Settings → Mobile on your computer.'
       )
-    : t('app.pairScan.invalidQrCode', 'Not a valid Mio QR code')
+    : t('app.pairScan.invalidQrCode', 'Not a valid Orca QR code')
 }

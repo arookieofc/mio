@@ -1,11 +1,11 @@
 #!/usr/bin/env node
 // Model idle output backlog, sequential return/open and reconnect storms on large paired remotes.
-// restart-proxy uses mio open plus status/list storm; it does not kill desktop.
-// Run: MIO_FREEZE_ENV=paired-remote MIO_FREEZE_SCENARIO=idle-backlog-open node config/scripts/diagnostics/remote-freeze/live-remote-realistic-freeze-repro.mjs
+// restart-proxy uses orca open plus status/list storm; it does not kill desktop.
+// Run: ORCA_FREEZE_ENV=paired-remote ORCA_FREEZE_SCENARIO=idle-backlog-open node config/scripts/diagnostics/remote-freeze/live-remote-realistic-freeze-repro.mjs
 import { spawnSync } from 'node:child_process'
 import { copyFileSync, mkdirSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
-import { createMioRpc } from './live-remote-freeze-rpc.mjs'
+import { createOrcaRpc } from './live-remote-freeze-rpc.mjs'
 import { startStatusWatchdog } from './live-remote-status-watchdog.mjs'
 import { BoundedLiveFreezeHistory } from './live-freeze-bounded-history.mjs'
 import {
@@ -25,41 +25,41 @@ import {
 
 const root = path.resolve(import.meta.dirname, '../../../..')
 const reportDir = path.join(root, 'test-results', 'freeze-repro')
-const envName = process.env.MIO_FREEZE_ENV || 'paired-remote'
-const scenario = process.env.MIO_FREEZE_SCENARIO || 'idle-backlog-open'
-const createCount = Math.max(0, readFreezeNumberEnv('MIO_FREEZE_CREATE', 0))
-const openCount = Math.max(2, readFreezeNumberEnv('MIO_FREEZE_OPEN_COUNT', 20))
-const idleMs = Math.max(0, readFreezeNumberEnv('MIO_FREEZE_IDLE_MS', 45_000))
-const paceMs = Math.max(0, readFreezeNumberEnv('MIO_FREEZE_PACE_MS', 250))
-const paceJitterMs = Math.max(0, readFreezeNumberEnv('MIO_FREEZE_PACE_JITTER_MS', 150))
-const createWorktreeSpan = Math.max(1, readFreezeNumberEnv('MIO_FREEZE_CREATE_WT_SPAN', 12))
-const softMs = readFreezeNumberEnv('MIO_FREEZE_SOFT_MS', DEFAULT_SOFT_MS)
-const hardMs = readFreezeNumberEnv('MIO_FREEZE_HARD_MS', DEFAULT_HARD_MS)
+const envName = process.env.ORCA_FREEZE_ENV || 'paired-remote'
+const scenario = process.env.ORCA_FREEZE_SCENARIO || 'idle-backlog-open'
+const createCount = Math.max(0, readFreezeNumberEnv('ORCA_FREEZE_CREATE', 0))
+const openCount = Math.max(2, readFreezeNumberEnv('ORCA_FREEZE_OPEN_COUNT', 20))
+const idleMs = Math.max(0, readFreezeNumberEnv('ORCA_FREEZE_IDLE_MS', 45_000))
+const paceMs = Math.max(0, readFreezeNumberEnv('ORCA_FREEZE_PACE_MS', 250))
+const paceJitterMs = Math.max(0, readFreezeNumberEnv('ORCA_FREEZE_PACE_JITTER_MS', 150))
+const createWorktreeSpan = Math.max(1, readFreezeNumberEnv('ORCA_FREEZE_CREATE_WT_SPAN', 12))
+const softMs = readFreezeNumberEnv('ORCA_FREEZE_SOFT_MS', DEFAULT_SOFT_MS)
+const hardMs = readFreezeNumberEnv('ORCA_FREEZE_HARD_MS', DEFAULT_HARD_MS)
 /** Concurrent opens during lockup-storm (wake refresh overlaps fan-out). */
-const stormParallel = Math.max(1, readFreezeNumberEnv('MIO_FREEZE_STORM_PARALLEL', 16))
+const stormParallel = Math.max(1, readFreezeNumberEnv('ORCA_FREEZE_STORM_PARALLEL', 16))
 /** Kill a switch if it exceeds this — counts toward permanent lockup. */
-const opTimeoutMs = Math.max(10_000, readFreezeNumberEnv('MIO_FREEZE_OP_TIMEOUT_MS', 60_000))
-const permanentTimeoutMs = Math.max(15_000, readFreezeNumberEnv('MIO_FREEZE_PERMANENT_MS', 60_000))
+const opTimeoutMs = Math.max(10_000, readFreezeNumberEnv('ORCA_FREEZE_OP_TIMEOUT_MS', 60_000))
+const permanentTimeoutMs = Math.max(15_000, readFreezeNumberEnv('ORCA_FREEZE_PERMANENT_MS', 60_000))
 const foreverWindowMs = Math.max(
   10_000,
-  readFreezeNumberEnv('MIO_FREEZE_FOREVER_WINDOW_MS', DEFAULT_FOREVER_WINDOW_MS)
+  readFreezeNumberEnv('ORCA_FREEZE_FOREVER_WINDOW_MS', DEFAULT_FOREVER_WINDOW_MS)
 )
 const statusSlowMs = Math.max(
   5_000,
-  readFreezeNumberEnv('MIO_FREEZE_STATUS_SLOW_MS', DEFAULT_STATUS_SLOW_MS)
+  readFreezeNumberEnv('ORCA_FREEZE_STATUS_SLOW_MS', DEFAULT_STATUS_SLOW_MS)
 )
 const watchdogIntervalMs = Math.max(
   500,
-  readFreezeNumberEnv('MIO_FREEZE_WATCHDOG_INTERVAL_MS', 1500)
+  readFreezeNumberEnv('ORCA_FREEZE_WATCHDOG_INTERVAL_MS', 1500)
 )
-const scratchDir = process.env.MIO_FREEZE_SCRATCH || ''
+const scratchDir = process.env.ORCA_FREEZE_SCRATCH || ''
 
 function sleep(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms))
 }
 
-const rpc = createMioRpc({ envName })
-const { mioJsonSync, mioJsonAsync, runReconnectRefreshStorm, runRestartProxy } = rpc
+const rpc = createOrcaRpc({ envName })
+const { orcaJsonSync, orcaJsonAsync, runReconnectRefreshStorm, runRestartProxy } = rpc
 
 async function mapPool(items, concurrency, worker) {
   const results = Array.from({ length: items.length })
@@ -83,17 +83,17 @@ function floodCommand(marker) {
   return `node -e ${JSON.stringify(script)} ${JSON.stringify(marker)}`
 }
 
-function sampleMioIfPossible() {
+function sampleOrcaIfPossible() {
   if (process.platform !== 'darwin') {
     return null
   }
   try {
-    const status = mioJsonSync(['status'], { local: true }).result
+    const status = orcaJsonSync(['status'], { local: true }).result
     const pid = status?.app?.pid
     if (!pid) {
       return null
     }
-    const out = path.join(reportDir, `mio-sample-realistic-${Date.now()}.txt`)
+    const out = path.join(reportDir, `orca-sample-realistic-${Date.now()}.txt`)
     const sampled = spawnSync('sample', [String(pid), '5', '-file', out], {
       timeout: 20_000,
       stdio: 'ignore'
@@ -105,7 +105,7 @@ function sampleMioIfPossible() {
 }
 
 function listLiveTerminalHandles() {
-  const listed = mioJsonSync(['terminal', 'list'])
+  const listed = orcaJsonSync(['terminal', 'list'])
   const terms = listed.result?.terminals || []
   return terms
     .filter((t) => typeof t.handle === 'string' && t.handle.startsWith('term_'))
@@ -120,7 +120,7 @@ function listLiveTerminalHandles() {
 async function main() {
   if (!REALISTIC_SCENARIOS.includes(scenario)) {
     throw new Error(
-      `Unknown MIO_FREEZE_SCENARIO=${scenario}. Expected one of: ${REALISTIC_SCENARIOS.join(', ')}`
+      `Unknown ORCA_FREEZE_SCENARIO=${scenario}. Expected one of: ${REALISTIC_SCENARIOS.join(', ')}`
     )
   }
 
@@ -133,14 +133,14 @@ async function main() {
     `[realistic-freeze] scenario=${scenario} env=${envName} create=${createCount} idleMs=${idleMs} openCount=${openCount} paceMs=${paceMs}`
   )
 
-  const local = mioJsonSync(['status'], { local: true })
-  const remote = mioJsonSync(['status'])
+  const local = orcaJsonSync(['status'], { local: true })
+  const remote = orcaJsonSync(['status'])
   notes.push(
     `local version=${local.result?.runtime?.appVersion} pid=${local.result?.app?.pid}`,
     `remote version=${remote.result?.runtime?.appVersion} state=${remote.result?.runtime?.state}`
   )
 
-  const worktrees = mioJsonSync(['worktree', 'list']).result
+  const worktrees = orcaJsonSync(['worktree', 'list']).result
   const wtList = worktrees?.worktrees || worktrees?.items || worktrees || []
   if (!Array.isArray(wtList) || wtList.length === 0) {
     throw new Error(`No worktrees on environment ${envName}`)
@@ -162,7 +162,7 @@ async function main() {
         }
         const marker = `REALISTIC_${Date.now()}_${i}`
         try {
-          const createdTerm = await mioJsonAsync(
+          const createdTerm = await orcaJsonAsync(
             [
               'terminal',
               'create',
@@ -216,7 +216,7 @@ async function main() {
 
   try {
     const parkHandle = openList[0]
-    const parked = await mioJsonAsync(['terminal', 'switch', '--terminal', parkHandle], {
+    const parked = await orcaJsonAsync(['terminal', 'switch', '--terminal', parkHandle], {
       timeoutMs: 60_000
     })
     notes.push(`park switch ms=${parked.elapsedMs.toFixed(0)} handle=${parkHandle}`)
@@ -246,7 +246,7 @@ async function main() {
       maxJobMs: storm.maxJobMs
     })
   } else if (scenario === 'restart-proxy') {
-    console.log('[realistic-freeze] restart proxy: mio open + refresh storm (no process kill)')
+    console.log('[realistic-freeze] restart proxy: orca open + refresh storm (no process kill)')
     const restart = await runRestartProxy(notes)
     reconnectRefreshMs = Math.max(restart.wallMs, restart.storm.wallMs, restart.storm.maxJobMs)
     phases.push({
@@ -283,7 +283,7 @@ async function main() {
         batch.map(async (handle, batchIndex) => {
           const index = offset + batchIndex
           try {
-            const sw = await mioJsonAsync(['terminal', 'switch', '--terminal', handle], {
+            const sw = await orcaJsonAsync(['terminal', 'switch', '--terminal', handle], {
               timeoutMs: opTimeoutMs
             })
             return { handle, index, ms: sw.elapsedMs, ok: true, timedOut: false }
@@ -373,7 +373,7 @@ async function main() {
     for (let i = 0; i < openList.length; i += 1) {
       const handle = openList[i]
       try {
-        const sw = await mioJsonAsync(['terminal', 'switch', '--terminal', handle], {
+        const sw = await orcaJsonAsync(['terminal', 'switch', '--terminal', handle], {
           timeoutMs: opTimeoutMs
         })
         openOk += 1
@@ -447,7 +447,7 @@ async function main() {
   let statusHangMs = 0
   const statusStarted = performance.now()
   try {
-    const statusProbe = await mioJsonAsync(['status'], {
+    const statusProbe = await orcaJsonAsync(['status'], {
       local: true,
       timeoutMs: permanentTimeoutMs
     })
@@ -462,7 +462,7 @@ async function main() {
 
   let memoryProbeMs = null
   try {
-    const mem = await mioJsonAsync(['diagnostics', 'memory'], {
+    const mem = await orcaJsonAsync(['diagnostics', 'memory'], {
       local: true,
       timeoutMs: permanentTimeoutMs
     })
@@ -509,7 +509,7 @@ async function main() {
 
   let samplePath = null
   if (signals.softFreeze || signals.hardFreeze || fullApp.foreverUiLockupObserved) {
-    samplePath = sampleMioIfPossible()
+    samplePath = sampleOrcaIfPossible()
     if (samplePath) {
       notes.push(`sample=${samplePath}`)
     } else {

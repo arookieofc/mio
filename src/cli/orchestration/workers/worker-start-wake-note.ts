@@ -8,7 +8,7 @@ type WakeReplyPlace = { place: string | null }
 
 const WAKE_NOTE_TIMEOUT_MS = 5_000
 
-/** Null outside a bot chat, from a host that predates it, or when Mio can't prove the place. */
+/** Null outside a bot chat, from a host that predates it, or when Orca can't prove the place. */
 export async function readWorkerStartWakeNote(client: RuntimeClient): Promise<string | null> {
   const sessionId = readInjectedAgentSessionId()
   if (!sessionId) {
@@ -27,5 +27,5 @@ export async function readWorkerStartWakeNote(client: RuntimeClient): Promise<st
 }
 
 export function formatWorkerStartWakeNote(place: string, cli = orchestrationCliName()): string {
-  return `[Mio: this start came from ${place}. A turn that starts on its own when this command finishes in the background stays in Mio; ${cli} bot reply --text "..." posts there.]`
+  return `[Orca: this start came from ${place}. A turn that starts on its own when this command finishes in the background stays in Orca; ${cli} bot reply --text "..." posts there.]`
 }

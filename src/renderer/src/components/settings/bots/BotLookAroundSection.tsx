@@ -200,7 +200,7 @@ export function BotLookAroundSection({
                 <br />
                 {t(
                   'settings.bots.lookAround.whileRunning',
-                  'Mio must be running on this computer.',
+                  'Orca must be running on this computer.',
                   { name: bot.name }
                 )}
               </>

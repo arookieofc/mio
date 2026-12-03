@@ -3,10 +3,10 @@ import {
   getPRAutoRefreshCadence,
   setPRAutoRefreshCadence
 } from '../../../../shared/source-control/hosted-review/review-refresh-policy'
-import { retimePRRefreshesFmiodence } from './pr-refresh-coordinator'
+import { retimePRRefreshesForCadence } from './pr-refresh-coordinator'
 
 /** Apply this host's PR auto-refresh setting to every main-process poller, now and on change.
- *  Runs for desktop and headless `mio serve` alike, so an operator can cap a shared box. */
+ *  Runs for desktop and headless `orca serve` alike, so an operator can cap a shared box. */
 export function syncPRAutoRefreshCadence(
   store: Pick<RuntimeStore, 'getSettings' | 'onSettingsChanged'> | null
 ): void {
@@ -21,7 +21,7 @@ export function syncPRAutoRefreshCadence(
     const before = getPRAutoRefreshCadence()
     setPRAutoRefreshCadence(settings.prAutoRefresh)
     if (getPRAutoRefreshCadence() !== before) {
-      retimePRRefreshesFmiodence()
+      retimePRRefreshesForCadence()
     }
   })
 }

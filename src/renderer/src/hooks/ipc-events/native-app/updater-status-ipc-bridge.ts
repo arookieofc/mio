@@ -1,4 +1,3 @@
-import { scheduleTauriUpdateChecks } from '../../../web/tauri-native-updater-api'
 import { toast } from 'sonner'
 import type { UpdateStatus } from '../../../../../shared/updater/update-status-types'
 import { translate } from '@/i18n/i18n'
@@ -12,7 +11,7 @@ function applyUpdaterStatus(status: UpdateStatus): void {
   if (status.automaticDownload && status.state === 'downloading') {
     if (!previous.automaticDownload || previous.state !== 'downloading') {
       toast.info(
-        translate('updates.automatic.downloading', 'Downloading Mio {{version}}…', {
+        translate('updates.automatic.downloading', 'Downloading Orca {{version}}…', {
           version: status.version
         }),
         { id: AUTOMATIC_UPDATE_TOAST_ID }
@@ -21,12 +20,12 @@ function applyUpdaterStatus(status: UpdateStatus): void {
   } else if (status.automaticDownload && status.state === 'downloaded' && status.installing) {
     if (!previous.automaticDownload || previous.state !== 'downloaded' || !previous.installing) {
       toast.loading(
-        translate('updates.automatic.installing', 'Installing Mio {{version}}…', {
+        translate('updates.automatic.installing', 'Installing Orca {{version}}…', {
           version: status.version
         }),
         {
           id: AUTOMATIC_UPDATE_TOAST_ID,
-          description: translate('updates.automatic.restarting', 'Mio will restart automatically.')
+          description: translate('updates.automatic.restarting', 'Orca will restart automatically.')
         }
       )
     }
@@ -40,7 +39,7 @@ export function registerUpdaterStatusIpcBridge(unsubs: (() => void)[]): void {
   // Current behavior intentionally permits the initial snapshot to overwrite an earlier push.
   window.api.updater.getStatus().then(applyUpdaterStatus)
 
-  unsubs.push(window.api.updater.onStatus(applyUpdaterStatus), scheduleTauriUpdateChecks())
+  unsubs.push(window.api.updater.onStatus(applyUpdaterStatus))
   unsubs.push(
     window.api.updater.onClearDismissal(() => {
       useAppStore.getState().clearDismissedUpdateVersion()

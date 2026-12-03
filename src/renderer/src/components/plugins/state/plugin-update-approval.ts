@@ -2,7 +2,7 @@
 import { toast } from 'sonner'
 import type { PluginMarketplaceHostInstallPreview } from '../../../../../shared/desktop-api/api/plugins/plugin-host-api'
 import {
-  satisfiesMioEngineRange,
+  satisfiesOrcaEngineRange,
   type PluginManifest
 } from '../../../../../shared/plugins/manifest/plugin-manifest'
 import { translate } from '@/i18n/i18n'
@@ -27,13 +27,13 @@ export async function loadUpdate(pluginKey: string): Promise<LoadedUpdate> {
   return { preview, installedManifest }
 }
 
-/** The update's minimum Mio when this Mio can't run it; null when it can or either is unknown. */
-export function requiredNewerMio(
+/** The update's minimum Orca when this Orca can't run it; null when it can or either is unknown. */
+export function requiredNewerOrca(
   preview: PluginMarketplaceHostInstallPreview,
-  mioVersion: string | null | undefined
+  orcaVersion: string | null | undefined
 ): string | null {
-  const range = preview.manifest.engines?.mio
-  if (!range || !mioVersion || satisfiesMioEngineRange(mioVersion, range)) {
+  const range = preview.manifest.engines?.orca
+  if (!range || !orcaVersion || satisfiesOrcaEngineRange(orcaVersion, range)) {
     return null
   }
   return range.replace(/^>=/, '')

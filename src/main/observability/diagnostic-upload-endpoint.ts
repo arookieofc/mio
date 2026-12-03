@@ -1,17 +1,18 @@
 export function resolveDiagnosticBuildTokenEndpoint(): string | null {
   const endpoint =
-    typeof MIO_DIAGNOSTICS_TOKEN_URL !== 'undefined'
-      ? MIO_DIAGNOSTICS_TOKEN_URL
-      : ((globalThis as { MIO_DIAGNOSTICS_TOKEN_URL?: string | null }).MIO_DIAGNOSTICS_TOKEN_URL ??
-        null)
+    typeof ORCA_DIAGNOSTICS_TOKEN_URL !== 'undefined'
+      ? ORCA_DIAGNOSTICS_TOKEN_URL
+      : ((globalThis as { ORCA_DIAGNOSTICS_TOKEN_URL?: string | null })
+          .ORCA_DIAGNOSTICS_TOKEN_URL ?? null)
   return typeof endpoint === 'string' && endpoint.length > 0 ? endpoint : null
 }
 
 export function resolveDiagnosticBuildIdentity(): 'stable' | 'rc' | null {
   const ident =
-    typeof MIO_BUILD_IDENTITY !== 'undefined'
-      ? MIO_BUILD_IDENTITY
-      : ((globalThis as { MIO_BUILD_IDENTITY?: 'stable' | 'rc' | null }).MIO_BUILD_IDENTITY ?? null)
+    typeof ORCA_BUILD_IDENTITY !== 'undefined'
+      ? ORCA_BUILD_IDENTITY
+      : ((globalThis as { ORCA_BUILD_IDENTITY?: 'stable' | 'rc' | null }).ORCA_BUILD_IDENTITY ??
+        null)
   return ident === 'stable' || ident === 'rc' ? ident : null
 }
 
@@ -21,14 +22,14 @@ export function resolveDiagnosticTokenEndpoint(): string | null {
   if (resolveDiagnosticBuildIdentity()) {
     return buildEndpoint
   }
-  const fromEnv = process.env.MIO_DIAGNOSTICS_TOKEN_URL
+  const fromEnv = process.env.ORCA_DIAGNOSTICS_TOKEN_URL
   if (fromEnv && fromEnv.length > 0) {
     return fromEnv
   }
   return buildEndpoint
 }
 
-export function resolveDiagnosticMioChannel(): 'stable' | 'rc' | 'dev' {
+export function resolveDiagnosticOrcaChannel(): 'stable' | 'rc' | 'dev' {
   const ident = resolveDiagnosticBuildIdentity()
   if (ident === 'stable' || ident === 'rc') {
     return ident

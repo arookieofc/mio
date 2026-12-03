@@ -1,30 +1,30 @@
 // Every Antigravity chat runs `agy acp`: on agy's own home and login for a Google account, or on a
-// home Mio owns (`--gemini-dir`) for any other method, and for chats Mio's retired server started.
+// home Orca owns (`--gemini-dir`) for any other method, and for chats Orca's retired server started.
 
 import { join } from 'node:path'
 import { homedir } from 'node:os'
 import type { AcpLaunchSpec } from '../acp/launch/acp-launch-contract'
 import type { AcpSessionModelDiscovery } from '../acp/discovery/acp-model-discovery-policy'
 import {
-  antigravityAgyMioHomeRevision,
+  antigravityAgyOrcaHomeRevision,
   antigravityChatRunsOnAgyHome,
-  onAntigravityAgyMioHomeChanged,
+  onAntigravityAgyOrcaHomeChanged,
   savedChatAuthUsesAgyLogin
 } from './antigravity-chat-route'
 import { windowsLocalAppDataBinDirectories } from '../acp/launch/acp-windows-install-directories'
 import {
   ANTIGRAVITY_ACP_DIALECT,
-  ANTIGRAVITY_AGY_MIO_HOME_DIALECT
+  ANTIGRAVITY_AGY_ORCA_HOME_DIALECT
 } from '../acp/acp-dialects/antigravity-dialect'
 import type { AgentSessionAccountHome } from '../../shared/agent-session/lifecycle/accounts/agent-session-account-home'
 import {
-  agyMioHomeArgs,
-  antigravityAgyMioAccount,
-  antigravityAgyMioAccountHome,
-  antigravityLegacyMioAccount,
-  antigravityMioHomeFolder,
+  agyOrcaHomeArgs,
+  antigravityAgyOrcaAccount,
+  antigravityAgyOrcaAccountHome,
+  antigravityLegacyOrcaAccount,
+  antigravityOrcaHomeFolder,
   ANTIGRAVITY_AGY_CHAT_HOME_FOLDER
-} from './antigravity-agy-mio-home'
+} from './antigravity-agy-orca-home'
 import {
   resumeInvocationFromOptions,
   type StructuredAgentSessionHistory
@@ -32,7 +32,7 @@ import {
 import { ANTIGRAVITY_TRANSCRIPT_IMPORT } from './antigravity-transcript-import'
 import { agentSessionSetupFor } from '../../shared/agent-session/lifecycle/launch/agent-session-setup-commands'
 import { deliverAntigravityInstructions } from '../acp/launch/acp-instructions'
-import { scrubAgyMioHomeEnvironment } from './antigravity-agy-mio-home-environment'
+import { scrubAgyOrcaHomeEnvironment } from './antigravity-agy-orca-home-environment'
 import { ANTIGRAVITY_LAUNCH_GATE } from './antigravity-chat-account'
 import { AGY_HOST_SELECTION } from './agy-account-selection'
 import { restoreSelectedAntigravityAccount } from './native-account-launch'
@@ -91,7 +91,7 @@ const AGY_SESSION_MODEL_DISCOVERY: AcpSessionModelDiscovery = {
   listsCommandsInChatFolder: true
 }
 
-// agy on its own home uses agy's own sign-in and history; Mio neither signs it in nor out there.
+// agy on its own home uses agy's own sign-in and history; Orca neither signs it in nor out there.
 const ANTIGRAVITY_AGY_LAUNCH_SPEC = {
   agent: 'antigravity',
   command: 'agy',
@@ -138,8 +138,8 @@ const ANTIGRAVITY_AGY_LAUNCH_SPEC = {
   // `session/load` replays the whole conversation, which the chat already holds.
   resumePreference: 'resume',
   launchGate: ANTIGRAVITY_LAUNCH_GATE,
-  // Saved accounts swap agy's one login, which Mio's homes share too, so the home can't tell them
-  // apart; an Mio home on a key or gcloud runs on no saved account.
+  // Saved accounts swap agy's one login, which Orca's homes share too, so the home can't tell them
+  // apart; an Orca home on a key or gcloud runs on no saved account.
   launchAccount: {
     atLaunch: AGY_HOST_SELECTION.atLaunch,
     current: AGY_HOST_SELECTION.current,
@@ -151,50 +151,50 @@ const ANTIGRAVITY_AGY_LAUNCH_SPEC = {
   keepsEverySession: true
 } satisfies AcpLaunchSpec
 
-// agy on a home Mio owns: the saved method's settings.json and credential, apart from agy's own
+// agy on a home Orca owns: the saved method's settings.json and credential, apart from agy's own
 // settings. agy's Google login still serves it (shared keyring, or a copy of its login file).
-const ANTIGRAVITY_AGY_MIO_HOME_LAUNCH_SPEC: AcpLaunchSpec = {
+const ANTIGRAVITY_AGY_ORCA_HOME_LAUNCH_SPEC: AcpLaunchSpec = {
   ...ANTIGRAVITY_AGY_LAUNCH_SPEC,
   readsAntigravityChatAuth: true,
-  scrubEnvironment: scrubAgyMioHomeEnvironment,
-  dialect: ANTIGRAVITY_AGY_MIO_HOME_DIALECT,
-  account: antigravityAgyMioAccount
+  scrubEnvironment: scrubAgyOrcaHomeEnvironment,
+  dialect: ANTIGRAVITY_AGY_ORCA_HOME_DIALECT,
+  account: antigravityAgyOrcaAccount
 }
 
-/** The Mio-home spec for one home: agy is pointed at it on every launch. */
-function agyMioHomeSpec(home: AgentSessionAccountHome): AcpLaunchSpec | null {
-  const folder = antigravityMioHomeFolder(home)
+/** The Orca-home spec for one home: agy is pointed at it on every launch. */
+function agyOrcaHomeSpec(home: AgentSessionAccountHome): AcpLaunchSpec | null {
+  const folder = antigravityOrcaHomeFolder(home)
   if (!folder) {
     return null
   }
   return {
-    ...ANTIGRAVITY_AGY_MIO_HOME_LAUNCH_SPEC,
+    ...ANTIGRAVITY_AGY_ORCA_HOME_LAUNCH_SPEC,
     account:
       folder === ANTIGRAVITY_AGY_CHAT_HOME_FOLDER
-        ? antigravityAgyMioAccount
-        : antigravityLegacyMioAccount,
-    args: (options) => [...ANTIGRAVITY_AGY_LAUNCH_SPEC.args(options), ...agyMioHomeArgs(home)]
+        ? antigravityAgyOrcaAccount
+        : antigravityLegacyOrcaAccount,
+    args: (options) => [...ANTIGRAVITY_AGY_LAUNCH_SPEC.args(options), ...agyOrcaHomeArgs(home)]
   }
 }
 
 export const ANTIGRAVITY_LAUNCH_SPEC = {
   ...ANTIGRAVITY_AGY_LAUNCH_SPEC,
   textTaskHome: (chatHome, folder) =>
-    antigravityChatNamingHome(ANTIGRAVITY_AGY_MIO_HOME_LAUNCH_SPEC, chatHome, folder),
+    antigravityChatNamingHome(ANTIGRAVITY_AGY_ORCA_HOME_LAUNCH_SPEC, chatHome, folder),
   hostBackend: {
     spec: ANTIGRAVITY_AGY_LAUNCH_SPEC,
-    pins: (home) => isAntigravityHostAccountHome(home) || antigravityMioHomeFolder(home) !== null,
+    pins: (home) => isAntigravityHostAccountHome(home) || antigravityOrcaHomeFolder(home) !== null,
     ownLogin: isAntigravityHostAccountHome,
     followsSelectionBeforeFirstTurn: true,
-    specFor: agyMioHomeSpec,
-    otherSpecs: [ANTIGRAVITY_AGY_MIO_HOME_LAUNCH_SPEC],
+    specFor: agyOrcaHomeSpec,
+    otherSpecs: [ANTIGRAVITY_AGY_ORCA_HOME_LAUNCH_SPEC],
     // The saved method alone picks the home, so nothing here waits on agy.
     select: async (input) =>
       antigravityChatRunsOnAgyHome(input.settings.antigravityChatAuth)
         ? antigravityHostAccountHome(input.homePath)
-        : antigravityAgyMioAccountHome(input.stateDirectory),
+        : antigravityAgyOrcaAccountHome(input.stateDirectory),
     // A key coming or going decides whether key chats and their listings run.
-    selectionRevision: antigravityAgyMioHomeRevision,
-    onSelectionChanged: onAntigravityAgyMioHomeChanged
+    selectionRevision: antigravityAgyOrcaHomeRevision,
+    onSelectionChanged: onAntigravityAgyOrcaHomeChanged
   }
 } satisfies AcpLaunchSpec

@@ -2,9 +2,9 @@
 // and its Needs you items that aren't stale, for its row and a phone's Items count (when they were
 // counted and when the next goes stale, so a window orders this against an items notice's counts).
 import { listBotWaits } from '../../../../shared/bots/bot-list-waits'
-import type { MioRuntimeService } from '../../mio-runtime'
+import type { OrcaRuntimeService } from '../../orca-runtime'
 
-export async function listedBotsFacts(runtime: MioRuntimeService) {
+export async function listedBotsFacts(runtime: OrcaRuntimeService) {
   const needsYou = await runtime.botItems.needsYouCounts(Date.now())
   return {
     // A failed count says nothing, so a window keeps the counts it has.

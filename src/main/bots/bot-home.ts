@@ -90,27 +90,27 @@ export type BotsRootPaths = {
   xdgDataHome?: string
 }
 
-// A shared-home SSH server's per-machine data root, `~/.mio-<machine key prefix>`.
-const MACHINE_DATA_ROOT = /^\.mio-[a-f0-9]{8}$/u
+// A shared-home SSH server's per-machine data root, `~/.orca-<machine key prefix>`.
+const MACHINE_DATA_ROOT = /^\.orca-[a-f0-9]{8}$/u
 
-/** The hidden Bots project group's folder: `~/.mio/bots` for every profile a real setup runs on
- *  (desktop, shared dev, miod's defaults, shared-home servers), `<userData>/bots` for any other
+/** The hidden Bots project group's folder: `~/.orca/bots` for every profile a real setup runs on
+ *  (desktop, shared dev, orcad's defaults, shared-home servers), `<userData>/bots` for any other
  *  data folder, so isolated runs never write into the real setup. */
 export function botsRootFolder(paths: BotsRootPaths = currentBotsRootPaths()): string {
   // Case-folded: app.setName can recase a default profile's path on case-insensitive disks.
   const comparable = (path: string) => normalizeRuntimePathForComparison(path).toLowerCase()
   const userData = comparable(paths.userData)
   const standardProfiles = [
-    join(paths.appData, 'mio'),
-    join(paths.appData, 'mio-dev'),
-    join(paths.home, '.mio'),
-    ...(paths.xdgDataHome ? [join(paths.xdgDataHome, 'Mio')] : [])
+    join(paths.appData, 'orca'),
+    join(paths.appData, 'orca-dev'),
+    join(paths.home, '.orca'),
+    ...(paths.xdgDataHome ? [join(paths.xdgDataHome, 'Orca')] : [])
   ].map(comparable)
   const machineDataRoot =
     comparable(dirname(paths.userData)) === comparable(paths.home) &&
     MACHINE_DATA_ROOT.test(basename(userData))
   return standardProfiles.includes(userData) || machineDataRoot
-    ? join(paths.home, '.mio', 'bots')
+    ? join(paths.home, '.orca', 'bots')
     : join(paths.userData, 'bots')
 }
 
@@ -146,7 +146,7 @@ export function botHomeFolder(
 
 type BotHomeFile = { path: string; text: string }
 
-/** Mio owns these and rewrites them whenever they differ. */
+/** Orca owns these and rewrites them whenever they differ. */
 export function generatedBotHomeFiles(bot: Bot): BotHomeFile[] {
   const clearedLook = bot.avatarRevision ? null : undefined
   return [
@@ -155,13 +155,13 @@ export function generatedBotHomeFiles(bot: Bot): BotHomeFile[] {
       text: [
         `# ${bot.name}`,
         '',
-        `You are ${bot.name}, a bot that runs in Mio. This folder is your home.`,
+        `You are ${bot.name}, a bot that runs in Orca. This folder is your home.`,
         '',
         '- SOUL.md says who you are and how you work. Change it only when your owner asks.',
         '- MEMORY.md is your memory: one line per fact, details in memory/<topic>.md.',
-        '- Keep it current: date new lines, never store secrets. Remove or replace a line with `mio bot memory forget --fact "<its words>"`; a line taken out any other way is put back.',
+        '- Keep it current: date new lines, never store secrets. Remove or replace a line with `orca bot memory forget --fact "<its words>"`; a line taken out any other way is put back.',
         '',
-        'Mio writes this file, CLAUDE.md and bot.json; edits to them are replaced.',
+        'Orca writes this file, CLAUDE.md and bot.json; edits to them are replaced.',
         ''
       ].join('\n')
     },

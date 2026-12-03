@@ -8,9 +8,9 @@ import { committedHandBackTypes, type MailHandBack } from './messages/helper-mai
 import { existsSync } from 'node:fs'
 import { structuredMailboxCustody } from '../mailbox/routing/structured-session-mail-target'
 import { closeOrphanedTerminalApprovals } from '../workers/approvals/terminal-approval-orphans'
-import { MioRuntimeWithAutomationApiOperations } from '../../workspaces/persisted-surfaces/automation-api-operations'
+import { OrcaRuntimeWithAutomationApiOperations } from '../../workspaces/persisted-surfaces/automation-api-operations'
 
-export abstract class RuntimeOrchestrationDatabaseAccess extends MioRuntimeWithAutomationApiOperations {
+export abstract class RuntimeOrchestrationDatabaseAccess extends OrcaRuntimeWithAutomationApiOperations {
   private orchestrationDbMaintenance: OrchestrationDbMaintenance | undefined
 
   abstract ensureOrchestrationFederationRelay(
@@ -19,7 +19,6 @@ export abstract class RuntimeOrchestrationDatabaseAccess extends MioRuntimeWithA
   ): void
 
   protected abstract scheduleRestoredMessageRepoints(): void
-  protected abstract bindSleepingMailReads(db: OrchestrationDb): void
 
   abstract hasLiveTerminalForPaneKey(paneKey: string): boolean
 
@@ -41,7 +40,11 @@ export abstract class RuntimeOrchestrationDatabaseAccess extends MioRuntimeWithA
         }
       )
       this.orchestrationDbMaintenance.start()
-      this.bindOrchestrationDatabase(db)
+      this.bindMailHandBack(this._orchestrationDb)
+      this.bindCrewChanges(this._orchestrationDb)
+      this.ensureOrchestrationFederationRelay()
+      this.scheduleRestoredMessageRepoints()
+      this.bindWorkerTerminalAutoRelease(this._orchestrationDb)
       // Recover deadlines armed before a restart.
       getWorkerTerminalAutoReleaseScheduler(this).rearm()
       this.continueRestoredWorkerMail(this._orchestrationDb)
@@ -64,13 +67,8 @@ export abstract class RuntimeOrchestrationDatabaseAccess extends MioRuntimeWithA
     this.orchestrationFederation.resetForDatabaseChange()
     this.mailPointerRepointScheduler.clear()
     this._orchestrationDb = db
-    this.bindOrchestrationDatabase(db)
-  }
-
-  private bindOrchestrationDatabase(db: OrchestrationDb): void {
     this.bindMailHandBack(db)
     this.bindCrewChanges(db)
-    this.bindSleepingMailReads(db)
     this.ensureOrchestrationFederationRelay()
     this.scheduleRestoredMessageRepoints()
     this.bindWorkerTerminalAutoRelease(db)

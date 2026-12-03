@@ -1,8 +1,8 @@
 import { recognizeAgentLaunchCommand } from '../../../../shared/agent-launch/startup/agent-command-line-intent'
-import type { MiodFeature } from './miod-readiness'
+import type { OrcadFeature } from './orcad-readiness'
 
-const ACCOUNTS: readonly MiodFeature[] = ['accounts']
-const NONE: readonly MiodFeature[] = []
+const ACCOUNTS: readonly OrcadFeature[] = ['accounts']
+const NONE: readonly OrcadFeature[] = []
 
 type TerminalCreateLaunchFields = {
   command?: string
@@ -19,7 +19,7 @@ type TerminalCreateLaunchFields = {
  */
 export function terminalCreateFeatureRequirement(
   params: TerminalCreateLaunchFields
-): readonly MiodFeature[] {
+): readonly OrcadFeature[] {
   const agentLaunch =
     params.agent !== undefined ||
     params.launchAgent !== undefined ||
@@ -33,13 +33,13 @@ export function terminalCreateFeatureRequirement(
 /** Reusing a live terminal starts no process, so it needs no account home. */
 export function agentLaunchFeatureRequirement(params: {
   reuseTerminal?: unknown
-}): readonly MiodFeature[] {
+}): readonly OrcadFeature[] {
   return params.reuseTerminal ? NONE : ACCOUNTS
 }
 
 /** Only an explicit ensure may start an agent; attaching to an existing session is restore latency. */
 export function ensureAgentSessionFeatureRequirement(params: {
   kind?: unknown
-}): readonly MiodFeature[] {
+}): readonly OrcadFeature[] {
   return params.kind === 'explicit' ? ACCOUNTS : NONE
 }

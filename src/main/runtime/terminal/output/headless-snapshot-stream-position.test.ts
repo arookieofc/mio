@@ -1,12 +1,12 @@
 import { assert, expect, it } from 'vitest'
-import { MioRuntimeService } from '../../mio-runtime'
+import { OrcaRuntimeService } from '../../orca-runtime'
 import { HeadlessEmulator } from '../../../daemon/emulation/headless-emulator'
 
 const grid = { cols: 80, rows: 24 }
 const partial = 'prompt\r\n> \x1b[?'
 
 function createRuntime() {
-  const runtime = new MioRuntimeService()
+  const runtime = new OrcaRuntimeService()
   runtime.setPtyController({
     write: () => true,
     kill: () => true,

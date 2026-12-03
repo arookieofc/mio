@@ -9,7 +9,7 @@ import { nativeSkillInstallFilesystem } from '../filesystem/skill-install-filesy
 const temporaryDirectories: string[] = []
 
 async function temporaryDirectory(): Promise<string> {
-  const directory = await mkdtemp(join(tmpdir(), 'mio-skill-install-test-'))
+  const directory = await mkdtemp(join(tmpdir(), 'orca-skill-install-test-'))
   temporaryDirectories.push(directory)
   return directory
 }
@@ -179,7 +179,7 @@ describe('skill install transaction', () => {
     const busyFilesystem = {
       ...nativeSkillInstallFilesystem,
       rename: async (source: string, target: string): Promise<void> => {
-        if (target.includes('.mio-backup-')) {
+        if (target.includes('.orca-backup-')) {
           throw Object.assign(new Error('locked by scanner'), { code: 'EBUSY' })
         }
         await nativeSkillInstallFilesystem.rename(source, target)
@@ -192,7 +192,7 @@ describe('skill install transaction', () => {
 
     expect(result).toMatchObject({
       status: 'failed',
-      errmiotegory: 'skill-install-filesystem-failed',
+      errorCategory: 'skill-install-filesystem-failed',
       failure: { category: 'filesystem', retryable: true }
     })
     expect(await readFile(join(root, 'skills', 'test-skill', 'SKILL.md'), 'utf8')).toContain(
@@ -213,7 +213,7 @@ describe('skill install transaction', () => {
     expect(await readFile(join(root, 'skills', 'test-skill', 'SKILL.md'), 'utf8')).toContain(
       '# Concurrent'
     )
-    expect((await readdir(join(root, 'skills'))).filter((name) => name.includes('.mio-'))).toEqual(
+    expect((await readdir(join(root, 'skills'))).filter((name) => name.includes('.orca-'))).toEqual(
       []
     )
     expect(await readdir(join(root, 'state', 'receipts'))).toHaveLength(1)
@@ -228,7 +228,7 @@ describe('skill install transaction', () => {
       ...nativeSkillInstallFilesystem,
       rename: async (source: string, target: string): Promise<void> => {
         await nativeSkillInstallFilesystem.rename(source, target)
-        if (!injected && target.includes('.mio-staging-')) {
+        if (!injected && target.includes('.orca-staging-')) {
           injected = true
           await mkdir(canonicalPath)
           await writeFile(join(canonicalPath, 'SKILL.md'), 'local content')
@@ -242,10 +242,10 @@ describe('skill install transaction', () => {
 
     expect(result).toMatchObject({
       status: 'conflict',
-      errmiotegory: 'skill-install-conflict-stale-preview'
+      errorCategory: 'skill-install-conflict-stale-preview'
     })
     expect(await readFile(join(canonicalPath, 'SKILL.md'), 'utf8')).toBe('local content')
-    expect((await readdir(join(root, 'skills'))).filter((name) => name.includes('.mio-'))).toEqual(
+    expect((await readdir(join(root, 'skills'))).filter((name) => name.includes('.orca-'))).toEqual(
       []
     )
   })
@@ -260,7 +260,7 @@ describe('skill install transaction', () => {
       ...nativeSkillInstallFilesystem,
       rename: async (source: string, target: string): Promise<void> => {
         await nativeSkillInstallFilesystem.rename(source, target)
-        if (target.includes('.mio-backup-')) {
+        if (target.includes('.orca-backup-')) {
           controller.abort()
         }
       }
@@ -289,7 +289,7 @@ describe('skill install transaction', () => {
       ...nativeSkillInstallFilesystem,
       rename: async (source: string, target: string): Promise<void> => {
         await nativeSkillInstallFilesystem.rename(source, target)
-        if (target.includes('.mio-staging-')) {
+        if (target.includes('.orca-staging-')) {
           controller.abort()
         }
       }
@@ -306,7 +306,7 @@ describe('skill install transaction', () => {
     await expect(lstat(join(root, 'skills', 'test-skill'))).rejects.toMatchObject({
       code: 'ENOENT'
     })
-    expect((await readdir(join(root, 'skills'))).filter((name) => name.includes('.mio-'))).toEqual(
+    expect((await readdir(join(root, 'skills'))).filter((name) => name.includes('.orca-'))).toEqual(
       []
     )
   })

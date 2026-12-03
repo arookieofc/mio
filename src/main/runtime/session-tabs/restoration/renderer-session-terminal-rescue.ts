@@ -1,11 +1,11 @@
-import type { MioRuntimeWithWaitForLeafPtyId as WaitForLeafPtyIdMethods } from '../../terminal/view/renderer-terminal-snapshot'
-import { MioRuntimeWithWaitForMobileTerminalSurface } from '../../terminal/view/mobile-terminal-surface'
+import type { OrcaRuntimeWithWaitForLeafPtyId as WaitForLeafPtyIdMethods } from '../../terminal/view/renderer-terminal-snapshot'
+import { OrcaRuntimeWithWaitForMobileTerminalSurface } from '../../terminal/view/mobile-terminal-surface'
 import { parsePaneKey } from '../../../../shared/workspace-layout/stable-pane-id'
 import type { RuntimePtyWorktreeRecord } from '../../terminal/records/runtime-terminal-state-records'
 import type { RuntimeMobileSessionCreateTerminalResult } from '../../../../shared/remote-runtime/session-graph/runtime-session-contracts'
 import { worktreeIdsEqual } from '../../../../shared/worktree/id'
 
-export abstract class MioRuntimeWithRestoreLivePairedRendererSessionOwnedMobileTerminals extends MioRuntimeWithWaitForMobileTerminalSurface {
+export abstract class OrcaRuntimeWithRestoreLivePairedRendererSessionOwnedMobileTerminals extends OrcaRuntimeWithWaitForMobileTerminalSurface {
   protected abstract resolveHandleForTab(
     ...args: Parameters<WaitForLeafPtyIdMethods['resolveHandleForTab']>
   ): ReturnType<WaitForLeafPtyIdMethods['resolveHandleForTab']>

@@ -90,7 +90,7 @@ export function MarkupOverlay({
   return (
     <div
       ref={editor.rootRef}
-      data-mio-markup-overlay
+      data-orca-markup-overlay
       className="absolute inset-0 z-20 overflow-hidden"
     >
       <img

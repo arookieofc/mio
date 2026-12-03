@@ -19,9 +19,9 @@ import {
 import type { MobilePairedServerAsks } from './use-mobile-paired-server-asks'
 import type { WorkerApprovalDecision } from '../../../../../../src/shared/orchestration/approvals/worker-approval-payload'
 import {
-  formatMioSessionAddress,
-  isMioSessionId
-} from '../../../../../../src/shared/agent-session/identity/mio-session-address'
+  formatOrcaSessionAddress,
+  isOrcaSessionId
+} from '../../../../../../src/shared/agent-session/identity/orca-session-address'
 
 export type MobileWorkerApproval = OrchestrationWorkerApprovalEntry
 
@@ -82,7 +82,7 @@ export function useMobileWorkerApprovals({
     useOptionalHostProtocolGates()?.hostCapabilities.includes(
       ORCHESTRATION_PAIRED_WORKER_APPROVALS_RUNTIME_CAPABILITY
     ) === true
-  const party = sessionId && isMioSessionId(sessionId) ? formatMioSessionAddress(sessionId) : null
+  const party = sessionId && isOrcaSessionId(sessionId) ? formatOrcaSessionAddress(sessionId) : null
   const [received, setReceived] = useState<readonly MobileWorkerApproval[]>(NONE)
   // Kept through a reconnect, so the transcript's lines don't blink; only this party's show.
   const [receipts, setReceipts] = useState<{
@@ -129,7 +129,7 @@ export function useMobileWorkerApprovals({
       } else if (frame.type === 'approval') {
         pending?.push(frame.entry)
       } else if (frame.type === 'complete' && pending) {
-        // A prompt Mio can't answer would hold the card and hide the ones behind it.
+        // A prompt Orca can't answer would hold the card and hide the ones behind it.
         const next = pending.filter(
           ({ approval }) => approval.state === 'open' && approval.allowedActions.length > 0
         )

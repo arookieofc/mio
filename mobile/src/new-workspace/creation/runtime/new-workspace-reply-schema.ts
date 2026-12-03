@@ -1,5 +1,5 @@
 import * as z from 'zod'
-import type { SetupRunPolicy } from '../../../../../src/shared/workspace-setup/mio-yaml-hook-types'
+import type { SetupRunPolicy } from '../../../../../src/shared/workspace-setup/orca-yaml-hook-types'
 import {
   hostUnionArms,
   salvagedOptional,
@@ -15,7 +15,7 @@ export const SETUP_RUN_POLICIES = hostUnionArms<SetupRunPolicy>({
   'skip-by-default': true
 })
 
-// Require nullable source because SetupHookDetails reads it without guard; host explicitly sends null for absent mio.yaml.
+// Require nullable source because SetupHookDetails reads it without guard; host explicitly sends null for absent orca.yaml.
 // Keep hooks nullable for binary/unparsable YAML. Salvage unknown policy to existing run-by-default fallback; host union arms stay type-pinned.
 // setupTrust is optional+nullable because real components-setup-ask normal reply carries null; do not count it as dropped member.
 export const newWorkspaceRepoHooksSchema = z.looseObject({
@@ -43,17 +43,17 @@ export const newWorkspaceRepoHooksSchema = z.looseObject({
 })
 
 // Salvage malformed approvals per repo, failing closed without rejecting whole reply; pass unknown entries through because ui.set writes blob back.
-const trustedMioHookApprovalSchema = z.looseObject({
+const trustedOrcaHookApprovalSchema = z.looseObject({
   contentHash: z.string(),
   approvedAt: z.number()
 })
 
-const trustedMioHookRepoSchema = z.looseObject({
+const trustedOrcaHookRepoSchema = z.looseObject({
   all: salvagedOptional('all', z.looseObject({ approvedAt: z.number() })),
-  setup: salvagedOptional('setup', trustedMioHookApprovalSchema),
-  archive: salvagedOptional('archive', trustedMioHookApprovalSchema),
-  issueCommand: salvagedOptional('issueCommand', trustedMioHookApprovalSchema),
-  vmRecipe: salvagedOptional('vmRecipe', trustedMioHookApprovalSchema)
+  setup: salvagedOptional('setup', trustedOrcaHookApprovalSchema),
+  archive: salvagedOptional('archive', trustedOrcaHookApprovalSchema),
+  issueCommand: salvagedOptional('issueCommand', trustedOrcaHookApprovalSchema),
+  vmRecipe: salvagedOptional('vmRecipe', trustedOrcaHookApprovalSchema)
 })
 
 // Total ui.get reader preserves optional trust default for every shape: unawaited caller has no catch, so throwing would also skip available-provider setup.
@@ -64,9 +64,9 @@ export const newWorkspaceUiTrustSchema = z
       'ui',
       z
         .looseObject({
-          trustedMioHooks: salvagedOptional(
-            'trustedMioHooks',
-            salvagingRecord(z.string(), trustedMioHookRepoSchema)
+          trustedOrcaHooks: salvagedOptional(
+            'trustedOrcaHooks',
+            salvagingRecord(z.string(), trustedOrcaHookRepoSchema)
           )
         })
         .nullable()

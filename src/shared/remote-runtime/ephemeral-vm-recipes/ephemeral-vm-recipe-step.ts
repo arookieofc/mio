@@ -1,7 +1,7 @@
 import type {
-  MioVmRecipe,
-  MioVmRecipeLifecycleMode
-} from '../../workspace-setup/mio-yaml-hook-types'
+  OrcaVmRecipe,
+  OrcaVmRecipeLifecycleMode
+} from '../../workspace-setup/orca-yaml-hook-types'
 import type {
   EphemeralVmRecipeContext,
   EphemeralVmRecipeStartArgs
@@ -30,7 +30,7 @@ type RecipeStepArgs = Pick<
 
 export function runRecipeStep(
   args: RecipeStepArgs,
-  mode: MioVmRecipeLifecycleMode,
+  mode: OrcaVmRecipeLifecycleMode,
   command: string,
   context: EphemeralVmRecipeContext,
   stdin?: string
@@ -55,7 +55,7 @@ export function runRecipeStep(
 }
 
 export function getRecipeStepFailure(
-  recipe: MioVmRecipe,
+  recipe: OrcaVmRecipe,
   mode: 'create' | 'suspend' | 'resume',
   result: ProcessRunResult
 ): EphemeralVmFailure | null {

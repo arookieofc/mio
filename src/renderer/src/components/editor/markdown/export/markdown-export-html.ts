@@ -28,7 +28,7 @@ export function buildMarkdownExportHtml(args: BuildMarkdownExportHtmlArgs): stri
 <style>${EXPORT_CSS}</style>
 </head>
 <body>
-<div class="mio-export-root">
+<div class="orca-export-root">
 ${args.renderedHtml}
 </div>
 </body>

@@ -16,12 +16,12 @@ import {
 } from '../../shared/bots/bot-acts-for'
 import { originOf, requestsOriginPlace } from './bot-request-origin-place'
 import { carriedAskersOf, stampedPerson } from './bot-stamped-askers'
-import { personSendsOf, typedInMioByOwner, typedOnAnotherDevice } from './bot-typed-in-mio'
+import { personSendsOf, typedInOrcaByOwner, typedOnAnotherDevice } from './bot-typed-in-orca'
 import { isRootTurnRecord, isRootUserMessage, turnMessages } from './bot-turn-messages'
 import { requestTextOf } from './bot-request-text'
 import { requestTurnAskedBy } from './bot-request-askers-of'
 
-/** The conversation a request came in, as Mio Cloud names it. */
+/** The conversation a request came in, as Orca Cloud names it. */
 export type BotRequestConversation = { source: ConnectorSource; externalId: string }
 
 /** Where the turn's message was asked: an issue key, owner/repo#N or Slack channel id, with a link
@@ -42,7 +42,7 @@ export type BotActingTurn = {
   /** The message this turn answers: the person's, or the bot request it was woken by. */
   rootItemId: string | null
   askers: BotRequestAsker[]
-  /** Who asked this turn: its stamped people, or the owner for a message typed in Mio. Labels and
+  /** Who asked this turn: its stamped people, or the owner for a message typed in Orca. Labels and
    *  answer routes read this; every check reads askers. */
   askedBy: BotRequestAsker[]
   /** The text of the person's message, for the record. */
@@ -56,7 +56,7 @@ export type BotActingTurn = {
   /** The owner typed every message this turn took at the host's own window: it acts for the owner,
    *  whomever its conversation acts for. */
   typedByOwner?: true
-  /** A paired device Mio can't place as the owner typed a message this turn took: it never acts
+  /** A paired device Orca can't place as the owner typed a message this turn took: it never acts
    *  for the owner, though its conversation does (Home Chat, a chat the owner started). */
   typedByAnother?: true
   /** Who did the event behind the automation prompt that opened the turn, for the record only. */
@@ -70,11 +70,11 @@ export type BotActingTurn = {
 }
 
 export type BotActingTurnLookups = {
-  /** Whether a message is a bot request Mio admitted. */
+  /** Whether a message is a bot request Orca admitted. */
   isBotRequest: (messageId: string) => boolean
-  /** Whom an admitted bot request acts for, from Mio's record of it; null when unreadable. */
+  /** Whom an admitted bot request acts for, from Orca's record of it; null when unreadable. */
   botRequestActsFor: (messageId: string) => BotRequestActsFor | null
-  /** Whom the conversation acts for, as Mio recorded it when the conversation started. */
+  /** Whom the conversation acts for, as Orca recorded it when the conversation started. */
   conversationActsFor: readonly BotRequestAsker[]
   /** The thread, issue or pull request an automation run's event happened on: the run the prompt
    *  records, when it records one. */
@@ -83,7 +83,7 @@ export type BotActingTurnLookups = {
   conversationWorkspaceId: string | null
 }
 
-/** The people Mio recorded on a bot request: whom the chain acts for, who asked at its start, and
+/** The people Orca recorded on a bot request: whom the chain acts for, who asked at its start, and
  *  the event that started the chain when one did. */
 export type BotRequestActsFor = {
   askers: BotRequestAsker[]
@@ -133,7 +133,7 @@ function readItem(body: AgentJournalItemBody, lookups: BotActingTurnLookups): It
   const wokenAt = body.memorySource
     ? (lookups.automationPlace?.(body.automationRun) ?? null)
     : undefined
-  // A person's connector message whose asker didn't parse is someone Mio can't name, never the owner;
+  // A person's connector message whose asker didn't parse is someone Orca can't name, never the owner;
   // an event no one asked through acts for its conversation, like an automation's prompt.
   if (body.origin === 'connector' && !body.memorySource) {
     return { kind: 'asker', asker: { kind: 'unknown' }, ...(wokenAt ? { wokenAt } : {}) }
@@ -142,7 +142,7 @@ function readItem(body: AgentJournalItemBody, lookups: BotActingTurnLookups): It
     kind: 'conversation',
     ...(wokenAt !== undefined ? { wokenAt } : {}),
     ...(body.memorySource && body.triggeredBy ? { triggeredBy: body.triggeredBy } : {}),
-    // Only Mio writes a run's record on a message; no client can send one.
+    // Only Orca writes a run's record on a message; no client can send one.
     ...(body.automationRun ? { run: true as const } : {})
   }
 }
@@ -163,9 +163,9 @@ function stampedAsker(
 }
 
 /**
- * Whom a conversation Mio has no record for acts for, read from its first message: the person the
+ * Whom a conversation Orca has no record for acts for, read from its first message: the person the
  * cloud stamped, the people a bot request was for, or the owner for the owner's own message, an event
- * no one asked through and an automation's prompt (from automations made before Mio recorded who made
+ * no one asked through and an automation's prompt (from automations made before Orca recorded who made
  * them). Null before any message.
  */
 export function firstMessageActsFor(
@@ -256,7 +256,7 @@ export function readBotActingTurnWithin(
     )
     const first = readings.find((entry) => entry.reading.kind === 'request')
     if (first) {
-      // The people each request was for, from Mio's records, never the sending bot's text; with the
+      // The people each request was for, from Orca's records, never the sending bot's text; with the
       // conversation's and anyone stamped in the same turn, so a mixed turn is held to the least trusted.
       const records = requestIds.map((messageId) => lookups.botRequestActsFor(messageId))
       const origin = records.find((record) => record?.origin)?.origin
@@ -313,8 +313,8 @@ export function readBotActingTurnWithin(
         (entry) => entry.reading.kind === 'conversation' && entry.reading.run
       )
       // Only the newest turn: one a worker's report reads back to is not the turn now running.
-      const typedByOwner = index === 0 && window.every((item) => typedInMioByOwner(item, sends))
-      // A paired device Mio can't place as the owner asked as someone it can't name.
+      const typedByOwner = index === 0 && window.every((item) => typedInOrcaByOwner(item, sends))
+      // A paired device Orca can't place as the owner asked as someone it can't name.
       const askedBy = openers.flatMap((entry): readonly BotRequestAsker[] =>
         entry.reading.kind === 'asker'
           ? [entry.reading.asker]
@@ -367,7 +367,7 @@ export function readBotActingTurnWithin(
 }
 
 /** Whether the turn acts for the owner: the owner typed it at the host's window, or everyone it acts
- *  for is the owner and no paired device Mio can't place as the owner typed in it. Every Slack
+ *  for is the owner and no paired device Orca can't place as the owner typed in it. Every Slack
  *  action's turnFor and the "asked by" line on owner writes read this. */
 export function turnActsForOwner(
   turn: Pick<BotActingTurn, 'askers' | 'typedByOwner' | 'typedByAnother'>

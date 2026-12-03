@@ -95,7 +95,7 @@ export function mobileSettingsMenuGroups({
         label: t('settings.menuScreen.support', 'Support'),
         icon: LifeBuoy,
         external: true,
-        onPress: () => openExternal('https://github.com/arookieofc/mio/issues')
+        onPress: () => openExternal('https://github.com/stablyai/orca/issues')
       }
     ]
   ]

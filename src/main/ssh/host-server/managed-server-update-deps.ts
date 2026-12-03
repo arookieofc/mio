@@ -1,18 +1,18 @@
 import { getAppEnvironment } from '../../../shared/app-lifecycle/app-environment'
 import type { ManagedServerUpdateDeps } from './managed-server-update-check'
-import { autoUpdateManagedMiodEnvironment } from '../../managed-server/lifecycle/miod-managed-auto-update'
-import { requireManagedMiodTargetStore } from '../../managed-server/lifecycle/miod-managed-runtime-context'
+import { autoUpdateManagedOrcadEnvironment } from '../../managed-server/lifecycle/orcad-managed-auto-update'
+import { requireManagedOrcadTargetStore } from '../../managed-server/lifecycle/orcad-managed-runtime-context'
 import {
-  miodUpdateFailedThisLaunch,
-  recordMiodUpdateFailedThisLaunch
-} from '../../managed-server/lifecycle/miod-managed-update-failure-memory'
+  orcadUpdateFailedThisLaunch,
+  recordOrcadUpdateFailedThisLaunch
+} from '../../managed-server/lifecycle/orcad-managed-update-failure-memory'
 
 export function managedServerUpdateDeps(userDataPath: string): ManagedServerUpdateDeps {
-  const registry = requireManagedMiodTargetStore()
+  const registry = requireManagedOrcadTargetStore()
   const appVersion = getAppEnvironment().getVersion()
   return {
     autoUpdate: async (environmentId, options) =>
-      await autoUpdateManagedMiodEnvironment(userDataPath, {
+      await autoUpdateManagedOrcadEnvironment(userDataPath, {
         environmentId,
         appVersion,
         ...options
@@ -23,11 +23,11 @@ export function managedServerUpdateDeps(userDataPath: string): ManagedServerUpda
       return failure?.appVersion === appVersion ? failure.reason : null
     },
     // Only attempted failures suppress retry; keep launch-only state out of peer-published SshTarget.
-    failedThisLaunch: (target) => miodUpdateFailedThisLaunch({ kind: 'ssh', id: target.id }),
+    failedThisLaunch: (target) => orcadUpdateFailedThisLaunch({ kind: 'ssh', id: target.id }),
     recordUpdateFailure: (target, reason) => {
-      recordMiodUpdateFailedThisLaunch(
+      recordOrcadUpdateFailedThisLaunch(
         { kind: 'ssh', id: target.id },
-        { code: 'miod_update_failed', reason }
+        { code: 'orcad_update_failed', reason }
       )
       registry.updateTarget(target.id, { managedServerUpdateFailure: { reason, appVersion } })
     },

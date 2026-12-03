@@ -9,11 +9,11 @@ export function pipelineConfigRootForPath(eventPath: string): string | null {
   if (pathApi.basename(normalized) !== 'pipeline.json') {
     return null
   }
-  const mioDir = pathApi.dirname(normalized)
-  if (pathApi.basename(mioDir) !== '.mio') {
+  const orcaDir = pathApi.dirname(normalized)
+  if (pathApi.basename(orcaDir) !== '.orca') {
     return null
   }
-  return pathApi.dirname(mioDir)
+  return pathApi.dirname(orcaDir)
 }
 
 let watching = false

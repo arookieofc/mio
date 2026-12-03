@@ -73,6 +73,12 @@ describe('notifyMinimizedToTrayOnce', () => {
   it('notifies once and persists the flag', async () => {
     ui.get.mockResolvedValue({})
     await notifyMinimizedToTrayOnce()
+    expect(native.plugin).toHaveBeenCalledWith('notification', 'notify', {
+      options: {
+        title: 'Orca',
+        body: 'Orca is still running in the system tray'
+      }
+    })
     expect(ui.set).toHaveBeenCalledWith({ trayMinimizeNoticeShown: true })
   })
 })

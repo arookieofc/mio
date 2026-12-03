@@ -23,7 +23,7 @@ export type RemoteDispatchRow = {
   task_settled_here: number
   created_at: string
   updated_at: string
-  creator_mio_session_id: string | null
+  creator_orca_session_id: string | null
   creator_pane_key: string | null
   worktree_id: string | null
 }
@@ -140,7 +140,7 @@ export function recordRemoteDispatchReport(
 }
 
 /**
- * One stop intent from this Mio: owed until the server's ordinary stop proves the worker and its
+ * One stop intent from this Orca: owed until the server's ordinary stop proves the worker and its
  * helpers stopped, even for a worker already finished, whose helpers may still run. A retry of an
  * intent keeps the count it was first given, so the server replays that stop instead of a new one.
  */

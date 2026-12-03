@@ -1,11 +1,12 @@
 const MAX_EVIDENCE_FIELD_LENGTH = 4_096
 
-export const ORCHESTRATION_COMPATIBILITY_HOST_KIND_ENV = 'MIO_ORCHESTRATION_COMPATIBILITY_HOST_KIND'
-export const ORCHESTRATION_COMPATIBILITY_HOST_ID_ENV = 'MIO_ORCHESTRATION_COMPATIBILITY_HOST_ID'
+export const ORCHESTRATION_COMPATIBILITY_HOST_KIND_ENV =
+  'ORCA_ORCHESTRATION_COMPATIBILITY_HOST_KIND'
+export const ORCHESTRATION_COMPATIBILITY_HOST_ID_ENV = 'ORCA_ORCHESTRATION_COMPATIBILITY_HOST_ID'
 export const ORCHESTRATION_COMPATIBILITY_HOST_INCARNATION_ENV =
-  'MIO_ORCHESTRATION_COMPATIBILITY_HOST_INCARNATION'
+  'ORCA_ORCHESTRATION_COMPATIBILITY_HOST_INCARNATION'
 export const ORCHESTRATION_COMPATIBILITY_ATTACHMENT_ENV =
-  'MIO_ORCHESTRATION_COMPATIBILITY_ATTACHMENT'
+  'ORCA_ORCHESTRATION_COMPATIBILITY_ATTACHMENT'
 
 export type OrchestrationCompatibilityHostStamp =
   | {
@@ -25,7 +26,7 @@ export type OrchestrationCompatibilityEvidence = {
   paneKey?: string
   launchToken?: string
   host?: OrchestrationCompatibilityHostStamp
-  /** Injected Mio session identity is authoritative when present; dispatch resolves it and validates any declared handle against it. */
+  /** Injected Orca session identity is authoritative when present; dispatch resolves it and validates any declared handle against it. */
   agentSessionId?: string
 }
 
@@ -35,7 +36,7 @@ const SECRET_KEYS = new Set([
   'attachmentId',
   'compatibilityEvidence',
   'orchestrationCompatibilityEvidence',
-  'MIO_AGENT_LAUNCH_TOKEN',
+  'ORCA_AGENT_LAUNCH_TOKEN',
   ORCHESTRATION_COMPATIBILITY_HOST_INCARNATION_ENV,
   ORCHESTRATION_COMPATIBILITY_ATTACHMENT_ENV
 ])
@@ -48,9 +49,9 @@ function boundedValue(value: string | undefined): string | undefined {
 export function readOrchestrationCompatibilityEvidence(
   env: Readonly<Record<string, string | undefined>>
 ): OrchestrationCompatibilityEvidence | undefined {
-  const terminalHandle = boundedValue(env.MIO_TERMINAL_HANDLE)
-  const paneKey = boundedValue(env.MIO_PANE_KEY)
-  const launchToken = boundedValue(env.MIO_AGENT_LAUNCH_TOKEN)
+  const terminalHandle = boundedValue(env.ORCA_TERMINAL_HANDLE)
+  const paneKey = boundedValue(env.ORCA_PANE_KEY)
+  const launchToken = boundedValue(env.ORCA_AGENT_LAUNCH_TOKEN)
   const host = readHostStamp(env)
   if (!terminalHandle && !paneKey && !launchToken && !host) {
     return undefined

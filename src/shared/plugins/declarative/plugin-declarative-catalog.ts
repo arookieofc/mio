@@ -174,7 +174,7 @@ const emptyStateProps = lazyZodSchema(() =>
 const linkProps = lazyZodSchema(() =>
   z
     .object({
-      // Why no `javascript:`/`file:`: the host opens it in the OS browser, never in Mio.
+      // Why no `javascript:`/`file:`: the host opens it in the OS browser, never in Orca.
       href: z
         .string()
         .max(2048)
@@ -253,7 +253,7 @@ export type PluginDeclarativeProps<T extends PluginDeclarativeComponentName> = z
 >
 export type PluginDeclarativeTone = (typeof PLUGIN_DECLARATIVE_TONES)[number]
 
-/** A component this Mio does not know (a newer catalog, or a typo): drawn as a neutral placeholder. */
+/** A component this Orca does not know (a newer catalog, or a typo): drawn as a neutral placeholder. */
 export type PluginDeclarativeUnsupportedNode = {
   type: 'Unsupported'
   key?: string

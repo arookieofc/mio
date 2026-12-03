@@ -1,7 +1,7 @@
-import { MIO_ISSUE_FIELDS, MIO_PROJECT_FIELDS } from '../projects/linear-project-graphql'
+import { ORCA_ISSUE_FIELDS, ORCA_PROJECT_FIELDS } from '../projects/linear-project-graphql'
 
 export const CUSTOM_VIEWS_QUERY = `
-  query MioLinearCustomViews(
+  query OrcaLinearCustomViews(
     $first: Int,
     $filter: CustomViewFilter,
     $orderBy: PaginationOrderBy
@@ -42,7 +42,7 @@ export const CUSTOM_VIEWS_QUERY = `
 `
 
 export const CUSTOM_VIEW_QUERY = `
-  query MioLinearCustomView($id: String!) {
+  query OrcaLinearCustomView($id: String!) {
     customView(id: $id) {
       id
       name
@@ -74,7 +74,7 @@ export const CUSTOM_VIEW_QUERY = `
 `
 
 export const CUSTOM_VIEW_ISSUES_QUERY = `
-  query MioLinearCustomViewIssues(
+  query OrcaLinearCustomViewIssues(
     $id: String!,
     $first: Int,
     $after: String,
@@ -85,7 +85,7 @@ export const CUSTOM_VIEW_ISSUES_QUERY = `
       modelName
       issues(first: $first, after: $after, orderBy: $orderBy) {
         nodes {
-          ${MIO_ISSUE_FIELDS}
+          ${ORCA_ISSUE_FIELDS}
         }
         pageInfo {
           hasNextPage
@@ -97,13 +97,13 @@ export const CUSTOM_VIEW_ISSUES_QUERY = `
 `
 
 export const CUSTOM_VIEW_PROJECTS_QUERY = `
-  query MioLinearCustomViewProjects($id: String!, $first: Int, $orderBy: PaginationOrderBy) {
+  query OrcaLinearCustomViewProjects($id: String!, $first: Int, $orderBy: PaginationOrderBy) {
     customView(id: $id) {
       id
       modelName
       projects(first: $first, orderBy: $orderBy) {
         nodes {
-          ${MIO_PROJECT_FIELDS}
+          ${ORCA_PROJECT_FIELDS}
         }
         pageInfo {
           hasNextPage
