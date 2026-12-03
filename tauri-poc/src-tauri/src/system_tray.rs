@@ -50,7 +50,7 @@ pub const TRAY_ICON_ID: &str = "main-tray";
 // Windows notification-area glyph: the app icon is larger, so pull this size
 // from the icon resource instead of letting the shell shrink it.
 const TRAY_ICON_PX: u32 = 16;
-// Amber-500, Orca needs-attention color, over a near-white halo ring.
+// Amber-500, Mio needs-attention color, over a near-white halo ring.
 const DOT_R: u8 = 0xf5;
 const DOT_G: u8 = 0x9e;
 const DOT_B: u8 = 0x0b;
@@ -70,7 +70,7 @@ const DEV_BADGE_ROWS: [&str; 5] = [
 const DEV_BADGE_OFFSET_X: u32 = 0;
 #[cfg(any(target_os = "macos", test))]
 const DEV_BADGE_OFFSET_Y: u32 = 3;
-// The orca tail touches the badge V stroke, so clear a margin first.
+// The mio tail touches the badge V stroke, so clear a margin first.
 #[cfg(any(target_os = "macos", test))]
 const DEV_BADGE_CLEAR_MARGIN: u32 = 1;
 
@@ -135,11 +135,11 @@ impl SystemTrayState {
 
 fn base_tooltip(is_dev: bool, dev_label: Option<&str>) -> String {
     if !is_dev {
-        return "ADE".to_owned();
+        return "Mio".to_owned();
     }
     match dev_label {
-        Some(label) if !label.is_empty() => format!("Orca DEV ({label})"),
-        _ => "Orca DEV".to_owned(),
+        Some(label) if !label.is_empty() => format!("Mio DEV ({label})"),
+        _ => "Mio DEV".to_owned(),
     }
 }
 
@@ -326,7 +326,7 @@ fn load_base_icon(app: &AppHandle, is_dev: bool) -> Result<BaseIcon, String> {
 
 #[cfg(target_os = "macos")]
 fn template_path(app: &AppHandle) -> Result<std::path::PathBuf, String> {
-    const FILE: &str = "orca-menu-barTemplate.png";
+    const FILE: &str = "mio-menu-barTemplate.png";
     if let Ok(dir) = app.path().resource_dir() {
         let candidate = dir.join("tray").join(FILE);
         if candidate.is_file() {
@@ -609,9 +609,9 @@ mod tests {
 
     #[test]
     fn tooltips_carry_the_dev_marker() {
-        assert_eq!(base_tooltip(false, None), "ADE");
-        assert_eq!(base_tooltip(true, None), "Orca DEV");
-        assert_eq!(base_tooltip(true, Some("main")), "Orca DEV (main)");
+        assert_eq!(base_tooltip(false, None), "Mio");
+        assert_eq!(base_tooltip(true, None), "Mio DEV");
+        assert_eq!(base_tooltip(true, Some("main")), "Mio DEV (main)");
         let args = TrayEnsureArgs {
             is_dev: true,
             dev_label: Some("main".to_owned()),
@@ -620,13 +620,13 @@ mod tests {
                 settings_label: None,
                 check_updates_label: None,
                 quit_label: "Quit".to_owned(),
-                activity_waiting: "Orca - activity waiting".to_owned(),
+                activity_waiting: "Mio - activity waiting".to_owned(),
                 activity_waiting_suffix: "activity waiting".to_owned(),
             },
         };
         assert_eq!(
             attention_tooltip(&args),
-            "Orca DEV (main) - activity waiting"
+            "Mio DEV (main) - activity waiting"
         );
     }
 

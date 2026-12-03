@@ -1,4 +1,4 @@
-// How `orca drive|docs|sheets` print their answers: Orca's own lines plain, every file name and
+// How `mio drive|docs|sheets` print their answers: Mio's own lines plain, every file name and
 // every text someone else wrote fenced as content, and the whole answer capped.
 import type {
   DocsComment,
@@ -40,8 +40,8 @@ function fileLine(file: DriveFileSummary): string {
   ].join(' · ')
 }
 
-/** Orca's line for a file: only what Orca made (its id, kind, link), never its name. */
-const orcaFileLine = (file: DriveFileSummary) =>
+/** Mio's line for a file: only what Mio made (its id, kind, link), never its name. */
+const mioFileLine = (file: DriveFileSummary) =>
   [file.id, kind(file.mimeType), ...(file.link ? [file.link] : [])].join(' · ')
 
 /** Names as Google has them, fenced: a file name or title is anyone's text. */
@@ -54,7 +54,7 @@ export function formatDriveList(view: DriveListView, more: string): string {
   return [
     capToolOutput(
       [
-        `${view.files.length} file${view.files.length === 1 ? '' : 's'}${view.folder ? ` in folder ${view.folder.id}` : ''} for ${view.account}; \`orca drive read <id>\` opens one.`,
+        `${view.files.length} file${view.files.length === 1 ? '' : 's'}${view.folder ? ` in folder ${view.folder.id}` : ''} for ${view.account}; \`mio drive read <id>\` opens one.`,
         untrustedContent('files as Drive lists them', view.files.map(fileLine).join('\n'))
       ].join('\n'),
       'Pass --limit for fewer.'
@@ -64,7 +64,7 @@ export function formatDriveList(view: DriveListView, more: string): string {
 }
 
 const partLine = (part: { from: number; to: number; of: number } | undefined) =>
-  part ? [`[Orca: characters ${part.from}–${part.to} of ${part.of}]`] : []
+  part ? [`[Mio: characters ${part.from}–${part.to} of ${part.of}]`] : []
 
 export function formatDriveRead(view: DriveReadView): string {
   const about = [
@@ -75,21 +75,21 @@ export function formatDriveRead(view: DriveReadView): string {
   return [
     capToolOutput(
       [
-        `${orcaFileLine(view.file)} (${view.source})`,
+        `${mioFileLine(view.file)} (${view.source})`,
         untrustedContent('the file', [...about, '', view.text || '(no text)'].join('\n'))
       ].join('\n'),
       'Read on with --offset.'
     ),
     ...partLine(view.part),
     ...(view.nextOffset !== undefined
-      ? [`More: orca drive read ${view.file.id} --offset ${view.nextOffset}`]
+      ? [`More: mio drive read ${view.file.id} --offset ${view.nextOffset}`]
       : [])
   ].join('\n')
 }
 
 export function formatDriveWrite(view: DriveWriteView): string {
   return [
-    `${view.done}${view.folder ? ` into folder ${view.folder.id}` : ''}: ${orcaFileLine(view.file)}`,
+    `${view.done}${view.folder ? ` into folder ${view.folder.id}` : ''}: ${mioFileLine(view.file)}`,
     names([`Name: ${view.file.name}`, ...(view.folder ? [`Folder: ${view.folder.name}`] : [])])
   ].join('\n')
 }
@@ -114,12 +114,12 @@ export function formatDocsRead(view: DocsReadView): string {
     view.part && view.part.from > 0
       ? []
       : view.openComments === 0 && !view.moreComments
-        ? ['[Orca: no open comments]']
+        ? ['[Mio: no open comments]']
         : [
-            `[Orca: ${view.openComments}${atLeast} open comment${view.openComments === 1 && !atLeast ? '' : 's'}]`,
+            `[Mio: ${view.openComments}${atLeast} open comment${view.openComments === 1 && !atLeast ? '' : 's'}]`,
             ...view.comments.map(commentBlock),
             ...(hidden > 0
-              ? [`[Orca: ${hidden}${atLeast} more not shown; they are in the doc]`]
+              ? [`[Mio: ${hidden}${atLeast} more not shown; they are in the doc]`]
               : [])
           ]
   return [
@@ -131,15 +131,15 @@ export function formatDocsRead(view: DocsReadView): string {
           [`Title: ${view.title}`, '', view.text || '(empty)'].join('\n')
         ),
         view.suggestions
-          ? `[Orca: ${view.suggestions} pending suggestion${view.suggestions === 1 ? '' : 's'}, shown as [+added+] and [-removed-]]`
-          : '[Orca: no pending suggestions]',
+          ? `[Mio: ${view.suggestions} pending suggestion${view.suggestions === 1 ? '' : 's'}, shown as [+added+] and [-removed-]]`
+          : '[Mio: no pending suggestions]',
         ...commentLines
       ].join('\n'),
       'Read on with --offset.'
     ),
     ...partLine(view.part),
     ...(view.nextOffset !== undefined
-      ? [`More: orca docs read ${view.id} --offset ${view.nextOffset}`]
+      ? [`More: mio docs read ${view.id} --offset ${view.nextOffset}`]
       : [])
   ].join('\n')
 }
@@ -175,7 +175,7 @@ export function formatSheetsRead(view: SheetsReadView): string {
     ),
     ...(view.nextRange
       ? [
-          `More rows: orca sheets read ${view.id}${tab ? ` --tab ${JSON.stringify(inlineUntrusted(tab, 100))}` : ''} --range ${view.nextRange}`
+          `More rows: mio sheets read ${view.id}${tab ? ` --tab ${JSON.stringify(inlineUntrusted(tab, 100))}` : ''} --range ${view.nextRange}`
         ]
       : [])
   ].join('\n')

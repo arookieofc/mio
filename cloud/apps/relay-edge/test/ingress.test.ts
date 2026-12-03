@@ -53,7 +53,7 @@ function harness(extra: Partial<Env> = {}) {
     EDGE_BACKEND: 'spike',
     SPIKE_DEBUG: '1',
     RELAY_JWKS: '{"keys":[]}',
-    RELAY_JWT_AUDIENCE: 'orca-relay',
+    RELAY_JWT_AUDIENCE: 'mio-relay',
     PING_INTERVAL_MS: '30000',
     SILENCE_TIMEOUT_MS: '75000',
     ORPHAN_GRACE_MS: '30000',

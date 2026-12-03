@@ -15,7 +15,7 @@ import { isEditorReloadInFlight, watchExplicitReloads } from './editor-reload-in
 import { isLocalFileWatchPaused, useLocalFileWatchPaused } from './editor-watch-pause-store'
 import { normalizeRuntimePathForComparison } from '../../../../../../shared/file-access/cross-platform-path'
 
-export const ORCA_EDITOR_REQUEST_RELOAD_FROM_DISK_EVENT = 'orca:editor-request-reload-from-disk'
+export const MIO_EDITOR_REQUEST_RELOAD_FROM_DISK_EVENT = 'mio:editor-request-reload-from-disk'
 
 export type EditorRequestReloadFromDiskDetail = { fileId: string; claim: () => void }
 
@@ -53,7 +53,7 @@ function isReloadRequestDetail(value: unknown): value is EditorRequestReloadFrom
 export function requestEditorReloadFromDisk(fileId: string): void {
   let claimed = false
   window.dispatchEvent(
-    new CustomEvent<EditorRequestReloadFromDiskDetail>(ORCA_EDITOR_REQUEST_RELOAD_FROM_DISK_EVENT, {
+    new CustomEvent<EditorRequestReloadFromDiskDetail>(MIO_EDITOR_REQUEST_RELOAD_FROM_DISK_EVENT, {
       detail: {
         fileId,
         claim: () => {
@@ -117,8 +117,8 @@ export function useEditorPanelReloadFromDisk({
       detail.claim()
       reloadFromDisk()
     }
-    window.addEventListener(ORCA_EDITOR_REQUEST_RELOAD_FROM_DISK_EVENT, handler)
-    return () => window.removeEventListener(ORCA_EDITOR_REQUEST_RELOAD_FROM_DISK_EVENT, handler)
+    window.addEventListener(MIO_EDITOR_REQUEST_RELOAD_FROM_DISK_EVENT, handler)
+    return () => window.removeEventListener(MIO_EDITOR_REQUEST_RELOAD_FROM_DISK_EVENT, handler)
   }, [activeFileId, eligible, isVisible, reloadFromDisk])
 
   const paused = useEditorFileWatchPaused(eligible ? activeFile : null)

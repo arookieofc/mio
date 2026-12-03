@@ -6,10 +6,10 @@ import {
 } from './kimi-hook-config-toml'
 
 const COMMAND =
-  "if [ -x '/home/u/.orca/agent-hooks/kimi-hook.sh' ]; then /bin/sh '/home/u/.orca/agent-hooks/kimi-hook.sh'; fi"
+  "if [ -x '/home/u/.mio/agent-hooks/kimi-hook.sh' ]; then /bin/sh '/home/u/.mio/agent-hooks/kimi-hook.sh'; fi"
 const isManaged = (command: string | undefined): boolean =>
   typeof command === 'string' && command.includes('agent-hooks/kimi-hook.sh')
-const START_MARKER = '# >>> orca-managed-kimi-hooks (managed by Orca; do not edit) >>>'
+const START_MARKER = '# >>> mio-managed-kimi-hooks (managed by Mio; do not edit) >>>'
 
 function install(configText: string): string {
   const next = applyManagedKimiHooks(configText, COMMAND, isManaged)
@@ -21,7 +21,7 @@ function install(configText: string): string {
 
 /** Drops only the `# <<< ... <<<` line, the hand-edit that orphans the block. */
 function deleteEndMarker(text: string): string {
-  return text.replace(/\r?\n# <<< orca-managed-kimi-hooks <<<(?=\r?\n|$)/, '')
+  return text.replace(/\r?\n# <<< mio-managed-kimi-hooks <<<(?=\r?\n|$)/, '')
 }
 
 // #18861: an orphaned start marker used to make every following byte "managed".

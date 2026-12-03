@@ -6,7 +6,7 @@ import {
   type PipelineConfig
 } from '../../../shared/github/issue-flow/pipeline-config'
 
-export const PIPELINE_CONFIG_RELATIVE_PATH = join('.orca', 'pipeline.json')
+export const PIPELINE_CONFIG_RELATIVE_PATH = join('.mio', 'pipeline.json')
 
 export type PipelineConfigSource = 'file' | 'default'
 

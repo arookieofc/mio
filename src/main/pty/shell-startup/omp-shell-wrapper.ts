@@ -1,4 +1,4 @@
-// Typed OMP needs Orca's status extension explicitly; preserve PI_CODING_AGENT_DIR as the user's mutable auth/config/session home.
+// Typed OMP needs Mio's status extension explicitly; preserve PI_CODING_AGENT_DIR as the user's mutable auth/config/session home.
 
 const OMP_SUBCOMMANDS = [
   '__complete',
@@ -37,103 +37,103 @@ const OMP_SUBCOMMANDS = [
 
 export function getPosixOmpShellWrapper(): string {
   const subcommands = OMP_SUBCOMMANDS.map((value) => `'${value}'`).join('|')
-  return `# Why: OMP does not auto-load Orca's managed status extension; wrap only
+  return `# Why: OMP does not auto-load Mio's managed status extension; wrap only
 # interactive launch invocations so subcommands such as \`omp config\` keep
 # their normal argv shape.
-__orca_omp_should_skip_extension() {
+__mio_omp_should_skip_extension() {
   case "\${1:-}" in
     'help'|'--help'|'-h'|'--version'|'-v') return 0 ;;
     ${subcommands}) return 0 ;;
   esac
   return 1
 }
-__orca_omp_cwd_is_usable() {
-  local __orca_physical_cwd
+__mio_omp_cwd_is_usable() {
+  local __mio_physical_cwd
   [[ -x . ]] || return 1
   if [[ -n "\${PWD:-}" && -d "\${PWD:-}" ]]; then
     [[ "\${PWD}" -ef . ]]
   else
     # Why compare the path: shell builtins can print a cached path for a deleted cwd.
-    __orca_physical_cwd="$(builtin pwd -P 2>/dev/null)" || return 1
-    [[ -d "$__orca_physical_cwd" && "$__orca_physical_cwd" -ef . ]]
+    __mio_physical_cwd="$(builtin pwd -P 2>/dev/null)" || return 1
+    [[ -d "$__mio_physical_cwd" && "$__mio_physical_cwd" -ef . ]]
   fi
 }
-__orca_omp_invoke() {
-  local __orca_use_extension="$1"
+__mio_omp_invoke() {
+  local __mio_use_extension="$1"
   shift
-  if [[ $__orca_use_extension -eq 1 && -n "\${ORCA_OMP_STATUS_EXTENSION:-}" && -f "\${ORCA_OMP_STATUS_EXTENSION}" ]]; then
+  if [[ $__mio_use_extension -eq 1 && -n "\${MIO_OMP_STATUS_EXTENSION:-}" && -f "\${MIO_OMP_STATUS_EXTENSION}" ]]; then
     if [[ "\${1:-}" == "launch" ]]; then
       shift
-      command omp launch --extension "\${ORCA_OMP_STATUS_EXTENSION}" "$@"
+      command omp launch --extension "\${MIO_OMP_STATUS_EXTENSION}" "$@"
     else
-      command omp --extension "\${ORCA_OMP_STATUS_EXTENSION}" "$@"
+      command omp --extension "\${MIO_OMP_STATUS_EXTENSION}" "$@"
     fi
   else
     command omp "$@"
   fi
 }
-__orca_omp() {
-  local __orca_use_extension=1
-  __orca_omp_should_skip_extension "\${1:-}" && __orca_use_extension=0
-  if ! __orca_omp_cwd_is_usable; then
-    local __orca_logical_cwd="\${PWD:-\${ORCA_WORKTREE_PATH:-\${ORCA_ROOT_PATH:-}}}"
+__mio_omp() {
+  local __mio_use_extension=1
+  __mio_omp_should_skip_extension "\${1:-}" && __mio_use_extension=0
+  if ! __mio_omp_cwd_is_usable; then
+    local __mio_logical_cwd="\${PWD:-\${MIO_WORKTREE_PATH:-\${MIO_ROOT_PATH:-}}}"
     # Why: a restored shell can retain the deleted directory inode after its path is recreated.
     (
-      if [[ -z "$__orca_logical_cwd" ]]; then
-        printf 'Orca: OMP cannot start because no terminal working directory is available. Open a new terminal in an existing directory.\\n' >&2
+      if [[ -z "$__mio_logical_cwd" ]]; then
+        printf 'Mio: OMP cannot start because no terminal working directory is available. Open a new terminal in an existing directory.\\n' >&2
         return 1
       fi
-      if ! builtin cd -P -- "$__orca_logical_cwd" 2>/dev/null; then
-        printf 'Orca: OMP cannot access the terminal working directory "%s". Open a new terminal in an existing directory.\\n' "$__orca_logical_cwd" >&2
+      if ! builtin cd -P -- "$__mio_logical_cwd" 2>/dev/null; then
+        printf 'Mio: OMP cannot access the terminal working directory "%s". Open a new terminal in an existing directory.\\n' "$__mio_logical_cwd" >&2
         return 1
       fi
-      __orca_omp_invoke "$__orca_use_extension" "$@"
+      __mio_omp_invoke "$__mio_use_extension" "$@"
     )
   else
-    __orca_omp_invoke "$__orca_use_extension" "$@"
+    __mio_omp_invoke "$__mio_use_extension" "$@"
   fi
 }
-if [[ -n "\${ORCA_OMP_STATUS_EXTENSION:-}" ]]; then
+if [[ -n "\${MIO_OMP_STATUS_EXTENSION:-}" ]]; then
   # Why the function reserved word: it suppresses alias expansion of the name, which
   # an \`alias omp\` otherwise rewrites at parse time, aborting the rest of the file.
-  function omp { __orca_omp "$@"; }
+  function omp { __mio_omp "$@"; }
 fi
 `
 }
 
 export function getPowerShellOmpShellWrapper(): string {
   const subcommands = OMP_SUBCOMMANDS.map((value) => `'${value}'`).join(', ')
-  return `# Why: OMP does not auto-load Orca's managed status extension; wrap only
+  return `# Why: OMP does not auto-load Mio's managed status extension; wrap only
 # interactive launch invocations so subcommands such as \`omp config\` keep
 # their normal argv shape.
-function Global:__OrcaOmpShouldSkipExtension {
+function Global:__MioOmpShouldSkipExtension {
     param([string]$Name)
     $skip = @("help", "--help", "-h", "--version", "-v") + @(${subcommands})
     return $skip -contains $Name
 }
-if ($env:ORCA_OMP_STATUS_EXTENSION) {
+if ($env:MIO_OMP_STATUS_EXTENSION) {
     function Global:omp {
-        $orcaUseExtension = -not (__OrcaOmpShouldSkipExtension -Name ([string]($args[0])))
-        $orcaStatus = 0
-        $orcaCommand = Get-Command omp -CommandType Application,ExternalScript -ErrorAction SilentlyContinue | Select-Object -First 1
-        if (-not $orcaCommand) {
+        $mioUseExtension = -not (__MioOmpShouldSkipExtension -Name ([string]($args[0])))
+        $mioStatus = 0
+        $mioCommand = Get-Command omp -CommandType Application,ExternalScript -ErrorAction SilentlyContinue | Select-Object -First 1
+        if (-not $mioCommand) {
             Write-Error "omp executable not found"
-            $orcaStatus = 127
-        } elseif ($orcaUseExtension -and $env:ORCA_OMP_STATUS_EXTENSION -and
-            (Test-Path -LiteralPath $env:ORCA_OMP_STATUS_EXTENSION)) {
+            $mioStatus = 127
+        } elseif ($mioUseExtension -and $env:MIO_OMP_STATUS_EXTENSION -and
+            (Test-Path -LiteralPath $env:MIO_OMP_STATUS_EXTENSION)) {
             if ($args.Count -gt 0 -and $args[0] -eq "launch") {
-                $orcaLaunchArgs = @($args | Select-Object -Skip 1)
-                & $orcaCommand.Source launch --extension $env:ORCA_OMP_STATUS_EXTENSION @orcaLaunchArgs
+                $mioLaunchArgs = @($args | Select-Object -Skip 1)
+                & $mioCommand.Source launch --extension $env:MIO_OMP_STATUS_EXTENSION @mioLaunchArgs
             } else {
-                & $orcaCommand.Source --extension $env:ORCA_OMP_STATUS_EXTENSION @args
+                & $mioCommand.Source --extension $env:MIO_OMP_STATUS_EXTENSION @args
             }
-            $orcaStatus = $LASTEXITCODE
+            $mioStatus = $LASTEXITCODE
         } else {
-            & $orcaCommand.Source @args
-            $orcaStatus = $LASTEXITCODE
+            & $mioCommand.Source @args
+            $mioStatus = $LASTEXITCODE
         }
 
-        $global:LASTEXITCODE = $orcaStatus
+        $global:LASTEXITCODE = $mioStatus
     }
 }
 `

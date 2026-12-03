@@ -1,4 +1,4 @@
-// A bot's sessions are native chats in its home folder; its Chat is the one ongoing one, shared by the owner in Orca and by its direct messages.
+// A bot's sessions are native chats in its home folder; its Chat is the one ongoing one, shared by the owner in Mio and by its direct messages.
 import { OWNER_ACTS_FOR, type AutomationTriggeredBy } from '../../shared/bots/bot-acts-for'
 import type { BotConversationActsFor } from '../runtime/orchestration/db/bot-requests/bot-conversation-acts-for-store'
 import { randomUUID } from 'node:crypto'
@@ -17,7 +17,7 @@ import { nameNewHome, type BotHomeHost } from './bot-home-chat-name'
 export { BOT_CREATED_KICKOFF } from '../../shared/bot-created-kickoff'
 import type { StructuredAgentSessionHost } from '../native-chat/agent-session-wire/host/structured-agent-session-host'
 import { getStructuredAgentSessionHost } from '../native-chat/agent-session-wire/host/structured-agent-session-registry'
-import type { OrcaRuntimeService } from '../runtime/orca-runtime'
+import type { MioRuntimeService } from '../runtime/mio-runtime'
 import {
   sendAgentTurn,
   type StructuredAgentTurnHost,
@@ -59,7 +59,7 @@ export type BotChatDependencies = {
   dropUnreadMail: (bot: Bot, replacedSessionId: string | null) => Promise<void>
 }
 
-/** What Orca writes on an automation run's message: where what the bot learns came from, who did
+/** What Mio writes on an automation run's message: where what the bot learns came from, who did
  *  the event, and the run itself for the chat's row. */
 export type BotRunFields = {
   memorySource?: string
@@ -86,7 +86,7 @@ export function botMessageBody(
   }
 }
 
-/** Who a bot chat's message is from: absent, a person; else another agent, or one of Orca's own turns. */
+/** Who a bot chat's message is from: absent, a person; else another agent, or one of Mio's own turns. */
 export type BotChatSender =
   | AgentMessageSource
   | 'bot-created'
@@ -209,9 +209,9 @@ export function botChatSessions(deps: BotChatDependencies) {
   }
 
   /** Held through admission, so a reset cannot retire the Chat between choosing and sending. Queues
-   *  behind a running turn. `from` is absent for a person; `bot-created` is Orca's own first turn;
+   *  behind a running turn. `from` is absent for a person; `bot-created` is Mio's own first turn;
    *  `card-answer` is an owner's click on a card, which the chat draws as nothing; `took-over` is
-   *  Orca's turn handing the bot a workspace.
+   *  Mio's turn handing the bot a workspace.
    *  Returns the Chat it went to, and the fingerprint of the body it sent, which a queued card keeps
    *  until it is edited. */
   const send = (
@@ -246,7 +246,7 @@ export function botWorkspaceSelector(bot: Pick<Bot, 'folderWorkspaceId'>): strin
 
 /** Installs the native-chat host on first use. */
 export async function requireStructuredHost(
-  runtime: OrcaRuntimeService
+  runtime: MioRuntimeService
 ): Promise<StructuredAgentSessionHost> {
   await runtime.ensureStructuredAgentSessionHost()
   const installed = getStructuredAgentSessionHost()
@@ -261,7 +261,7 @@ export async function requireStructuredHost(
  *  under the caller's id so its turn can be found. A `background` one (a thread's or a run's) gets no
  *  tab; it waits in the bot's Activity. */
 export async function startBotSession(
-  runtime: OrcaRuntimeService,
+  runtime: MioRuntimeService,
   bot: Bot,
   input: {
     sessionId?: string
@@ -338,7 +338,7 @@ export async function startBotSession(
 
 /** Stops a bot's conversation and removes its tab; its history stays. */
 export function closeBotSession(
-  runtime: OrcaRuntimeService,
+  runtime: MioRuntimeService,
   sessionId: string
 ): ReturnType<typeof closeStructuredAgentSessionChild> {
   return closeStructuredAgentSessionChild(sessionId, { runtime })
@@ -350,7 +350,7 @@ export function botOnAgent(bot: Bot, agent: BotAgent | undefined): Bot {
   return agent && agent !== bot.agent ? botOnSetup(bot, { agent }) : bot
 }
 
-export function runtimeBotChats(runtime: OrcaRuntimeService) {
+export function runtimeBotChats(runtime: MioRuntimeService) {
   return botChatSessions({
     bots: runtime.bots,
     host: () => requireStructuredHost(runtime),

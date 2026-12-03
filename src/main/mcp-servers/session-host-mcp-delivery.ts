@@ -1,8 +1,8 @@
 // The host list's servers each chat actually got, after its agent's own same-named servers won, so
-// its `/mcp` tray can show them as Orca's and an edit to one it didn't get never restarts it.
+// its `/mcp` tray can show them as Mio's and an edit to one it didn't get never restarts it.
 import type { AgentSessionMcpResult } from '../../shared/agent-session/options/protocol/agent-session-mcp'
 import { BoundedMap } from '../../shared/collections/bounded-map'
-import { ORCA_MCP_SOURCE } from '../../shared/agent-session/view/agent-session-mcp-server-presentation'
+import { MIO_MCP_SOURCE } from '../../shared/agent-session/view/agent-session-mcp-server-presentation'
 import type { SessionMcpTools } from './session-mcp-tools'
 import { agentOwnMcpServerNames } from './agent-own-mcp-server-names'
 import { SIGN_IN_NEEDED } from '../bots/tool-relay/bot-tool-relay-sign-in-answer'
@@ -51,15 +51,15 @@ export async function deliverHostMcpServers(
   const { tools: kept, skipped } = tools.beside(await ownNames())
   if (skipped.length > 0) {
     console.warn(
-      `[mcp-servers] ${agent}'s own settings already have ${skipped.join(', ')}; this session uses those instead of Orca's`
+      `[mcp-servers] ${agent}'s own settings already have ${skipped.join(', ')}; this session uses those instead of Mio's`
     )
   }
   delivered.set(sessionId, kept.hostNames)
   return kept
 }
 
-/** The agent's answer with the servers this session got from the host's list under Orca's group. */
-export function withOrcaMcpSource(
+/** The agent's answer with the servers this session got from the host's list under Mio's group. */
+export function withMioMcpSource(
   sessionId: string,
   result: AgentSessionMcpResult
 ): AgentSessionMcpResult {
@@ -73,22 +73,22 @@ export function withOrcaMcpSource(
       if (!names.has(server.name)) {
         return server
       }
-      // Agents report the relay's "sign in" answer as a failed connect; Orca signs in, not the agent.
+      // Agents report the relay's "sign in" answer as a failed connect; Mio signs in, not the agent.
       return server.status === 'failed' && server.error?.includes(SIGN_IN_NEEDED)
         ? {
             ...server,
             status: 'needs-auth',
             error: null,
             canSignIn: false,
-            source: ORCA_MCP_SOURCE
+            source: MIO_MCP_SOURCE
           }
-        : { ...server, source: ORCA_MCP_SOURCE }
+        : { ...server, source: MIO_MCP_SOURCE }
     })
   }
 }
 
-/** Orca's rows, the agent's or the ones Orca lists for it, marked when Orca removed or changed them since launch. */
-export function withOrcaMcpChanges(
+/** Mio's rows, the agent's or the ones Mio lists for it, marked when Mio removed or changed them since launch. */
+export function withMioMcpChanges(
   result: AgentSessionMcpResult,
   changes: ReadonlyMap<string, 'removed' | 'changed'> | undefined
 ): AgentSessionMcpResult {
@@ -98,14 +98,14 @@ export function withOrcaMcpChanges(
   return {
     ...result,
     servers: result.servers.map((server) => {
-      const change = server.source === ORCA_MCP_SOURCE ? changes.get(server.name) : undefined
-      return change ? { ...server, orcaChange: change } : server
+      const change = server.source === MIO_MCP_SOURCE ? changes.get(server.name) : undefined
+      return change ? { ...server, mioChange: change } : server
     })
   }
 }
 
-/** A reconnect to an Orca server the list no longer has would only fail again: say why instead. */
-export function refuseRemovedOrcaReconnect(
+/** A reconnect to an Mio server the list no longer has would only fail again: say why instead. */
+export function refuseRemovedMioReconnect(
   sessionId: string,
   server: string,
   changes: ReadonlyMap<string, 'removed' | 'changed'>
@@ -113,7 +113,7 @@ export function refuseRemovedOrcaReconnect(
   return changes.get(server) === 'removed' && delivered.peek(sessionId)?.has(server)
     ? {
         status: 'failed',
-        message: 'Orca removed this server. Your next message restarts the chat without it.'
+        message: 'Mio removed this server. Your next message restarts the chat without it.'
       }
     : null
 }

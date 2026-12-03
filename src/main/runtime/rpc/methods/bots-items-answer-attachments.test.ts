@@ -40,7 +40,7 @@ const AGENT = { kind: 'bot', botId: 'repair-bot', chatId: ORIGINAL } as const
 const NOW = 1_800_000_000_000
 
 it('claims an item answer for the chat it actually mails and replays the same answer after restart', async () => {
-  const dir = await mkdtemp(join(tmpdir(), 'orca-item-answer-'))
+  const dir = await mkdtemp(join(tmpdir(), 'mio-item-answer-'))
   const itemDb = join(dir, 'items.sqlite')
   let items = BotItemsStore.open(itemDb)
   const journal = openTestJournalHostDatabase(dir)
@@ -251,7 +251,7 @@ it('claims an item answer for the chat it actually mails and replays the same an
     await reset
     expect(await sendBotItemMail(context.runtime, owed!)).toBe(true)
     const sent = mail.getMessageById(botItemMailId(owed!.id))!
-    expect(sent.to_handle).toBe(`orca_session_id:${HOME}`)
+    expect(sent.to_handle).toBe(`mio_session_id:${HOME}`)
     expect(JSON.parse(sent.payload!)).toMatchObject({ images: [path] })
     expect(await readFile(path, 'utf8')).toBe('test')
     expect(
@@ -307,7 +307,7 @@ it('claims an item answer for the chat it actually mails and replays the same an
     const [nextMail] = items.owedMail(0).mails
     expect(await sendBotItemMail(context.runtime, nextMail!)).toBe(true)
     expect(mail.getMessageById(botItemMailId(nextMail!.id))?.to_handle).toBe(
-      `orca_session_id:${HOME}`
+      `mio_session_id:${HOME}`
     )
     // Delivery to the chat admission just claimed for doesn't claim the same uploads again.
     expect(claimedFor).toEqual([HOME])
@@ -328,9 +328,7 @@ it('claims an item answer for the chat it actually mails and replays the same an
     expect(await sendBotItemMail(context.runtime, legacy!)).toBe(true)
     const delivered = mail.getMessageById(botItemMailId(legacy!.id))!
     expect(JSON.parse(delivered.payload!)).toMatchObject({ images: [surviving] })
-    expect(delivered.body).toContain(
-      'Use [Orca: image expired]. [Image #1] is the rejected design.'
-    )
+    expect(delivered.body).toContain('Use [Mio: image expired]. [Image #1] is the rejected design.')
     expect(delivered.body).toContain('attachments expired before delivery')
     expect(
       journal.db

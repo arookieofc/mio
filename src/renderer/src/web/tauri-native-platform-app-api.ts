@@ -209,7 +209,7 @@ export function createTauriNativeAppApi(): Partial<AppApi> {
     // Rust answers the same /@fs dev and file:// packaged shapes as
     // Electron, so the web / fallback only applies off the Tauri host.
     getFeatureWallAssetBaseUrl: () => invokeNative<string>('poc_get_feature_wall_asset_base_url'),
-    // Why orcad: floating cwd, markdown directory and trust live in the owned runtime like
+    // Why miod: floating cwd, markdown directory and trust live in the owned runtime like
     // Electron main, so the web empty-string/null fallbacks only apply off the Tauri host.
     getFloatingTerminalCwd: (args) =>
       callRuntimeResult<string>('host.floating.getTerminalCwd', args ?? {}),
@@ -263,7 +263,7 @@ export function createTauriNativeAppApi(): Partial<AppApi> {
         'poc_write_terminal_render_desync_evidence',
         { args }
       ),
-    // Tauri owns a local orcad runtime through the same RPC boundary as a
+    // Tauri owns a local miod runtime through the same RPC boundary as a
     // paired desktop. Query its durable inventory so existing Codex/Claude
     // chats are restored even when the new-chat preference is disabled.
     holdsStructuredAgentSessions: holdsTauriStructuredAgentSessions,

@@ -1,11 +1,11 @@
 {
-  "name": "orca-agent-plugins",
-  "owner": { "name": "Orca" },
-  "description": "Repository-local plugins for coding agents working in Orca",
+  "name": "mio-agent-plugins",
+  "owner": { "name": "Mio" },
+  "description": "Repository-local plugins for coding agents working in Mio",
   "plugins": [
     {
-      "name": "orca-typescript",
-      "source": "./orca-typescript",
+      "name": "mio-typescript",
+      "source": "./mio-typescript",
       "description": "TypeScript 7 diagnostics and code navigation from the repo's own compiler"
     }
   ]

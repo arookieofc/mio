@@ -184,34 +184,34 @@ function mount(state: BrowserGuestMetadata) {
 describe('mounted browser metadata application', () => {
   it('keeps an untitled document identifiable through title, Stop and retained replay', () => {
     const view = mount(
-      nativeState({ url: 'https://kagi.com/search?token=test-only&q=orca', title: 'Results' })
+      nativeState({ url: 'https://kagi.com/search?token=test-only&q=mio', title: 'Results' })
     )
     acceptBrowserGuestMetadata(
       nativeState({
         revision: 2,
         kind: 'title',
-        url: 'https://kagi.com/search?token=test-only&q=orca',
+        url: 'https://kagi.com/search?token=test-only&q=mio',
         title: '',
         loading: true
       })
     )
-    expect(view.page().title).toBe('https://kagi.com/search?q=orca')
+    expect(view.page().title).toBe('https://kagi.com/search?q=mio')
     expect(view.history).toHaveBeenLastCalledWith(
-      'https://kagi.com/search?q=orca',
-      'https://kagi.com/search?q=orca',
+      'https://kagi.com/search?q=mio',
+      'https://kagi.com/search?q=mio',
       null
     )
     acceptBrowserGuestMetadata(
       nativeState({
         revision: 3,
         kind: 'stop',
-        url: 'https://kagi.com/search?token=test-only&q=orca',
+        url: 'https://kagi.com/search?token=test-only&q=mio',
         title: ''
       })
     )
-    expect(view.page().title).toBe('https://kagi.com/search?q=orca')
+    expect(view.page().title).toBe('https://kagi.com/search?q=mio')
     expect(useAppStore.getState().browserTabsByWorktree['worktree-a'][0].title).toBe(
-      'https://kagi.com/search?q=orca'
+      'https://kagi.com/search?q=mio'
     )
     view.dispose()
     const dispose = bindBrowserPageWebviewListeners({
@@ -224,6 +224,6 @@ describe('mounted browser metadata application', () => {
       args: view.args
     })
     disposers.push(dispose)
-    expect(view.page().title).toBe('https://kagi.com/search?q=orca')
+    expect(view.page().title).toBe('https://kagi.com/search?q=mio')
   })
 })

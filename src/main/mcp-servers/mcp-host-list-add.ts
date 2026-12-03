@@ -7,7 +7,7 @@ import { changeHostEntries, nameTaken, storedViews, type HostEntry } from './mcp
 import { mcpHostListFolder } from './mcp-host-list-folder'
 
 /**
- * Adds each of `given` in one write, as a server Orca signs in to when its address asks for a
+ * Adds each of `given` in one write, as a server Mio signs in to when its address asks for a
  * sign-in. A name from a paste that's taken gets a free one (`linear-2`); a name the user gave is
  * refused instead. Sorted in turn: one whose address can't be used leaves the ones before it added.
  */

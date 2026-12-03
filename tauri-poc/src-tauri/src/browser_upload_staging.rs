@@ -74,7 +74,7 @@ fn validated_filename(filename: &str) -> Result<String, String> {
 
 fn staging_directory(upload_id: &str) -> PathBuf {
     std::env::temp_dir()
-        .join("orca-browser-uploads")
+        .join("mio-browser-uploads")
         .join(upload_id)
 }
 

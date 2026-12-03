@@ -14,7 +14,7 @@ import { randomUUID } from 'node:crypto'
 import { withSelectedTabs } from './headless-tab-group-selection'
 import type { TabGroupLayoutNode } from '../../../../shared/workspace-layout/tab-groups/tab-types'
 import type { RuntimeMobileSessionTabOrder } from './mobile-session-tab-order'
-import type { OrcaRuntimeWithPruneMobileSessionTabGroupLayout } from '../../session-lifecycle/projection/prune-mobile-session-tab-group-layout'
+import type { MioRuntimeWithPruneMobileSessionTabGroupLayout } from '../../session-lifecycle/projection/prune-mobile-session-tab-group-layout'
 
 export abstract class RuntimeHeadlessTabGroups extends RuntimeHeadlessTabProperties {
   protected abstract resolveMobileSessionHostTabId(
@@ -26,10 +26,8 @@ export abstract class RuntimeHeadlessTabGroups extends RuntimeHeadlessTabPropert
   ): ReturnType<RuntimeMobileSessionTabOrder['normalizeMobileSessionTabOrder']>
 
   protected abstract toMobileSessionTabsResult(
-    ...args: Parameters<
-      OrcaRuntimeWithPruneMobileSessionTabGroupLayout['toMobileSessionTabsResult']
-    >
-  ): ReturnType<OrcaRuntimeWithPruneMobileSessionTabGroupLayout['toMobileSessionTabsResult']>
+    ...args: Parameters<MioRuntimeWithPruneMobileSessionTabGroupLayout['toMobileSessionTabsResult']>
+  ): ReturnType<MioRuntimeWithPruneMobileSessionTabGroupLayout['toMobileSessionTabsResult']>
 
   protected moveHeadlessMobileSessionTab(
     worktreeId: string,

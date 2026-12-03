@@ -1,7 +1,7 @@
 import type { BrowserWebviewElement } from '../../../../../shared/desktop-api/browser-webview-element'
 import { issueBrowserGuestNavigation } from '../host-guest/metadata/browser-guest-metadata-cache'
 import type { BrowserPage as BrowserPageState } from '../../../../../shared/browser/workspaces/browser-workspace-types'
-import '../../../../../shared/orca-profiles/constants'
+import '../../../../../shared/mio-profiles/constants'
 import {
   normalizeBrowserNavigationUrl,
   normalizeExternalBrowserUrl,

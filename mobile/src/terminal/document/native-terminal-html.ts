@@ -18,14 +18,14 @@ export function xtermWebViewSource(start: {
   shown: boolean
 }) {
   const startValues =
-    `window.__orcaTerminalTextScale = ${JSON.stringify(start.textScale)};\n` +
-    `window.__orcaTerminalFontStyle = ${JSON.stringify(start.fontStyle)};\n` +
-    `window.__orcaTerminalShown = ${JSON.stringify(start.shown)};\n`
+    `window.__mioTerminalTextScale = ${JSON.stringify(start.textScale)};\n` +
+    `window.__mioTerminalFontStyle = ${JSON.stringify(start.fontStyle)};\n` +
+    `window.__mioTerminalShown = ${JSON.stringify(start.shown)};\n`
   const fontCss = terminalBundledFontCss(start.fontStyle.font)
   const shell = fontCss
     ? TERMINAL_HTML_DOCUMENT_SHELL.replace(
         '</head>',
-        () => `<style data-orca-terminal-font="${start.fontStyle.font}">${fontCss}</style>\n</head>`
+        () => `<style data-mio-terminal-font="${start.fontStyle.font}">${fontCss}</style>\n</head>`
       )
     : TERMINAL_HTML_DOCUMENT_SHELL
   return {

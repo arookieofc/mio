@@ -15,7 +15,7 @@ export type PendingPRReview = {
   clearSubmitted: (ids: readonly string[]) => void
 }
 
-const STORAGE_PREFIX = 'orca:pending-pr-review:v1:'
+const STORAGE_PREFIX = 'mio:pending-pr-review:v1:'
 const EMPTY_COMMENTS: readonly PendingPRReviewComment[] = []
 const commentsByScope = new Map<string, readonly PendingPRReviewComment[]>()
 const listeners = new Set<() => void>()

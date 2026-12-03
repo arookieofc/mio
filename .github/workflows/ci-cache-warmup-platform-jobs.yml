@@ -20,7 +20,7 @@ jobs:
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 10
     env:
-      ORCA_BACKGROUND_LAUNCH: '1'
+      MIO_BACKGROUND_LAUNCH: '1'
     steps:
       - uses: actions/checkout@v6
         with:
@@ -43,7 +43,7 @@ jobs:
     runs-on: macos-15
     timeout-minutes: 15
     env:
-      ORCA_BACKGROUND_LAUNCH: '1'
+      MIO_BACKGROUND_LAUNCH: '1'
     steps:
       - uses: actions/checkout@v6
         with:
@@ -67,7 +67,7 @@ jobs:
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
     env:
-      ORCA_BACKGROUND_LAUNCH: '1'
+      MIO_BACKGROUND_LAUNCH: '1'
     steps:
       - uses: actions/checkout@v6
         with:
@@ -126,26 +126,26 @@ jobs:
         uses: ./.github/actions/prepare-windows-agent-hook
 
       - name: Warm the Windows server prebuild
-        id: orcad-prebuild
+        id: miod-prebuild
         if: matrix.os != 'windows-2025'
-        uses: ./.github/actions/prepare-orcad-prebuilds
+        uses: ./.github/actions/prepare-miod-prebuilds
         with:
           resolve-windows-cache: 'true'
           restore-windows-cache: 'true'
       # Same check a consumer runs before trusting a restored slot.
       - name: Validate the Windows server prebuild before saving
-        id: orcad-prebuild-validate
+        id: miod-prebuild-validate
         if: >-
           github.event_name != 'pull_request' && matrix.os != 'windows-2025' &&
-          steps.orcad-prebuild.outputs.cache-hit != 'true' && steps.orcad-prebuild.outputs.cache-key != ''
-        run: node config/scripts/orcad-distribution/prebuilds/orcad-windows-prebuild-cache.mjs --validate
+          steps.miod-prebuild.outputs.cache-hit != 'true' && steps.miod-prebuild.outputs.cache-key != ''
+        run: node config/scripts/miod-distribution/prebuilds/miod-windows-prebuild-cache.mjs --validate
       - name: Save the Windows server prebuild
-        if: steps.orcad-prebuild-validate.outcome == 'success'
+        if: steps.miod-prebuild-validate.outcome == 'success'
         continue-on-error: true
         uses: actions/cache/save@v5
         with:
-          path: ${{ steps.orcad-prebuild.outputs.cache-path }}
-          key: ${{ steps.orcad-prebuild.outputs.cache-key }}
+          path: ${{ steps.miod-prebuild.outputs.cache-path }}
+          key: ${{ steps.miod-prebuild.outputs.cache-key }}
 
   # Mobile verify restores this bundle on pull requests without saving.
   warm-mobile-bundle:
@@ -197,7 +197,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     env:
-      ORCA_BACKGROUND_LAUNCH: '1'
+      MIO_BACKGROUND_LAUNCH: '1'
     steps:
       - uses: actions/checkout@v6
         with:

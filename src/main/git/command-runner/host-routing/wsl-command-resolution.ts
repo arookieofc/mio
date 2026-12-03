@@ -1,5 +1,5 @@
-import { assertWslDistroAllowed } from '@orca/process-host/wsl-distro-allowlist'
-import { windowsSystem32Binary } from '@orca/process-host/windows-system-binary'
+import { assertWslDistroAllowed } from '@mio/process-host/wsl-distro-allowlist'
+import { windowsSystem32Binary } from '@mio/process-host/windows-system-binary'
 import { getDefaultWslDistro, listWslDistrosAsync } from '../../../wsl/discovery/distro-catalog'
 import { parseWslPath } from '../../../wsl/filesystem/unc-path-access'
 import type { WslUncPathInfo as WslPathInfo } from '../../../../shared/file-access/wsl-paths'
@@ -226,7 +226,7 @@ export function resolveCommand(
     {
       binary: wslExe,
       args: buildWslExecArgs(wsl.distro, ['bash', '-c', shellCmd]),
-      // Use a stable Win32 spawn cwd; inheriting Orca's deletable UNC cwd can break CreateProcessW.
+      // Use a stable Win32 spawn cwd; inheriting Mio's deletable UNC cwd can break CreateProcessW.
       cwd: resolveWslInteropSpawnCwd(),
       wsl,
       wslMode: 'non-login-shell'
@@ -270,7 +270,7 @@ export function withWslPreparation(
       '/bin/sh',
       '-c',
       preparation.script,
-      'orca-generation',
+      'mio-generation',
       ...preparation.args,
       ...command.args.slice(execIndex + 1)
     ]

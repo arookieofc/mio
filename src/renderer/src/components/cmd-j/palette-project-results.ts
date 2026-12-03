@@ -153,7 +153,7 @@ export function hasCmdJProjectSearchCandidates(
   )
 }
 
-function projectRankingForCandidate(
+function projectRankingFmiondidate(
   query: string,
   queryTokens: readonly string[],
   candidate: CmdJProjectSearchResult
@@ -227,7 +227,7 @@ export function searchCmdJProjectResults(
     },
     t
   )
-    .map((candidate) => projectRankingForCandidate(normalizedQuery, queryTokens, candidate))
+    .map((candidate) => projectRankingFmiondidate(normalizedQuery, queryTokens, candidate))
     .filter((entry): entry is RankedProjectResult => entry !== null)
     .sort(compareProjectRanked)
     .map((entry) => ({ ...entry.result, qualityClass: projectRuleQualityClass(entry.rule) }))

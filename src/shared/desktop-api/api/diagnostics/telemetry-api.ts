@@ -16,8 +16,8 @@ export type DiagnosticsStatusPayload = {
   readonly traceFamilySize: number
   readonly disabledReason?:
     | 'do_not_track'
-    | 'orca_telemetry_disabled'
-    | 'orca_diagnostics_disabled'
+    | 'mio_telemetry_disabled'
+    | 'mio_diagnostics_disabled'
     | 'ci'
 }
 export type DiagnosticsBundlePayload = {
@@ -35,7 +35,7 @@ export type DiagnosticsUploadPayload =
 
 export type MemoryApi = {
   getSnapshot: (admission?: ResourceViewAdmission) => Promise<MemorySnapshot>
-  /** Bytes held by Orca's own app processes; null where there is no local app (web client). */
+  /** Bytes held by Mio's own app processes; null where there is no local app (web client). */
   getAppMemoryTotal: () => Promise<number | null>
   readPerfNoticeSignals: () => Promise<PerfNoticeSignals | null>
   countHiddenBrowserPages: (hiddenForMs: number) => Promise<number>

@@ -1,5 +1,5 @@
 /** Mail that reaches a bot from outside it: by `bot:<name|id>`, its session's address, or the Run its
- * chat coordinates. Orca resolves the receiving bot first, then reads who the sending turn is for from
+ * chat coordinates. Mio resolves the receiving bot first, then reads who the sending turn is for from
  * its own record, never the model's. */
 
 import type { AutomationRunMessage } from '../../../../../../shared/automations/automation-run-message'
@@ -34,16 +34,16 @@ import {
 import { isBotGroupMemberSession } from '../../../../../../shared/bots/bot-group'
 import type { OrchestrationDb } from '../../../../orchestration/db/orchestration-db'
 import { OrchestrationError } from '../../../../orchestration/orchestration-error'
-import { currentRunCoordinatorOrcaSessionId } from '../../../../orchestration/db/runs/run-coordinator-orca-session'
+import { currentRunCoordinatorMioSessionId } from '../../../../orchestration/db/runs/run-coordinator-mio-session'
 import { readAgentSessionRecordStore } from '../../../../orchestration/addressing/session-lineage/structured-session-lineage'
-import type { OrcaRuntimeService } from '../../../../orca-runtime'
+import type { MioRuntimeService } from '../../../../mio-runtime'
 import { mayNameSession, readSessionRecipient } from './session-recipient'
 import type { OrchestrationPartyIdentity as OrchestrationCallerIdentity } from '../../../../../../shared/orchestration/mailbox/orchestration-party-identity'
 import {
-  isOrcaSessionId,
-  type OrcaSessionId
-} from '../../../../../../shared/agent-session/identity/orca-session-address'
-import { canonicalOrcaSessionId } from '../../../../orchestration/addressing/session-lineage/canonical-orca-session-id'
+  isMioSessionId,
+  type MioSessionId
+} from '../../../../../../shared/agent-session/identity/mio-session-address'
+import { canonicalMioSessionId } from '../../../../orchestration/addressing/session-lineage/canonical-mio-session-id'
 import { chatPaneKey } from '../../../../../../shared/agent-session/view/structured-agent-session-projection'
 
 /** `chat` is the chat an address names; null when the bot is named, which reaches its Home Chat.
@@ -51,14 +51,14 @@ import { chatPaneKey } from '../../../../../../shared/agent-session/view/structu
 export type ReceivingBot = {
   bot: Bot
   via: 'alias' | 'address'
-  chat: OrcaSessionId | null
+  chat: MioSessionId | null
   newChat?: boolean
 }
 
 /** Whether mail to `receiving` lands in a chat other than the sending one: a new chat always does, and
  *  the bot's name lands in its Home Chat (made on first use). The /clear root names each chat. */
 export function toOtherChat(receiving: ReceivingBot, senderSessionId: string | null): boolean {
-  if (!senderSessionId || !isOrcaSessionId(senderSessionId)) {
+  if (!senderSessionId || !isMioSessionId(senderSessionId)) {
     return false
   }
   if (receiving.newChat) {
@@ -66,10 +66,10 @@ export function toOtherChat(receiving: ReceivingBot, senderSessionId: string | n
   }
   const home = receiving.via === 'alias' ? receiving.bot.chatSessionId : null
   const chat = receiving.chat ?? home
-  if (!chat || !isOrcaSessionId(chat)) {
+  if (!chat || !isMioSessionId(chat)) {
     return receiving.via === 'alias'
   }
-  return canonicalOrcaSessionId(chat) !== canonicalOrcaSessionId(senderSessionId)
+  return canonicalMioSessionId(chat) !== canonicalMioSessionId(senderSessionId)
 }
 
 export function refuse(refusal: BotRequestRefusal): never {
@@ -84,7 +84,7 @@ type AddressReach =
 /** What an address may reach, decided without waiting: a bot by name (an unknown name is refused), a
  *  Run a bot's chat coordinates, or a session to look up. A Run's own workers mail it as ever. */
 export function botAddressReach(
-  runtime: OrcaRuntimeService,
+  runtime: MioRuntimeService,
   db: OrchestrationDb,
   to: string,
   sender: OrchestrationCallerIdentity,
@@ -108,9 +108,9 @@ export function botAddressReach(
     const member =
       db.getActiveDispatchForIdentity(sender.address, sender.paneKey ?? undefined)?.run_id === runId
     const run = member ? undefined : db.getRun(runId)
-    const coordinator = run ? currentRunCoordinatorOrcaSessionId(run) : null
+    const coordinator = run ? currentRunCoordinatorMioSessionId(run) : null
     const bot = coordinator ? botOfSession(runtime.bots, coordinator) : null
-    const chat = coordinator && isOrcaSessionId(coordinator) ? coordinator : null
+    const chat = coordinator && isMioSessionId(coordinator) ? coordinator : null
     return bot ? { kind: 'bot', receiving: { bot, via: 'address', chat } } : { kind: 'none' }
   }
   return mayNameSession(to) ? { kind: 'session' } : { kind: 'none' }
@@ -118,7 +118,7 @@ export function botAddressReach(
 
 /** The bot an address reaches, or null when it reaches no bot. */
 export async function receivingBot(
-  runtime: OrcaRuntimeService,
+  runtime: MioRuntimeService,
   reach: AddressReach,
   to: string
 ): Promise<ReceivingBot | null> {
@@ -175,9 +175,9 @@ export function creatorSession(
     dispatch = creator
   }
   return {
-    sessionId: dispatch.creator_orca_session_id,
+    sessionId: dispatch.creator_mio_session_id,
     dispatchId,
-    terminalCreated: dispatch.creator_orca_session_id === null && dispatch.creator_handle !== null
+    terminalCreated: dispatch.creator_mio_session_id === null && dispatch.creator_handle !== null
   }
 }
 
@@ -194,7 +194,7 @@ export type ActingMail = {
 
 /** Who the sender acts for; null for a bot's own worker mailing its own chat, which is ordinary mail. */
 export async function readActingSender(
-  runtime: OrcaRuntimeService,
+  runtime: MioRuntimeService,
   db: OrchestrationDb,
   callerSessionId: string | undefined,
   { sender, carriedAskers }: ActingMail,
@@ -206,7 +206,7 @@ export async function readActingSender(
 }
 
 async function readOwnActingSender(
-  runtime: OrcaRuntimeService,
+  runtime: MioRuntimeService,
   db: OrchestrationDb,
   callerSessionId: string | undefined,
   sender: OrchestrationCallerIdentity,
@@ -239,7 +239,7 @@ async function readOwnActingSender(
         worker: creator.dispatchId
       }
     }
-    // The owner's own orchestration; a worker whose starter Orca can't name is no one's.
+    // The owner's own orchestration; a worker whose starter Mio can't name is no one's.
     const known = creator.sessionId !== null || creator.terminalCreated
     return {
       sessionId: null,
@@ -275,7 +275,7 @@ async function readOwnActingSender(
 /** What a bot's chat is doing now: who its running turn is for, and the conversation it answers.
  *  With `opening`, the turn that message is about to open, read from it alone, not the journal. */
 export async function readBotTurn(
-  runtime: OrcaRuntimeService,
+  runtime: MioRuntimeService,
   db: OrchestrationDb,
   sessionId: string,
   opening?: AgentJournalMessageItem
@@ -290,10 +290,10 @@ export async function readBotTurn(
   const conversation = key ? { source: key.source, externalId: key.externalId } : null
   const workspaceId = conversation ? workspaceOf(conversation.externalId) : null
   const host = await requireStructuredHost(runtime)
-  const root = isOrcaSessionId(sessionId) ? canonicalOrcaSessionId(sessionId) : sessionId
+  const root = isMioSessionId(sessionId) ? canonicalMioSessionId(sessionId) : sessionId
   let recorded = readBotConversationActsFor(runtime, root)
   if (!recorded) {
-    // Conversations from before Orca recorded this, and ones a person opened: their first message
+    // Conversations from before Mio recorded this, and ones a person opened: their first message
     // says, and is kept as the record.
     const first = await readFirstMessageActsFor(db, host.journalReads(root), workspaceId)
     if (first) {

@@ -99,7 +99,7 @@ describe('rich markdown dom context menu gate', () => {
   })
 
   it('turns on for the paired web client', () => {
-    Object.defineProperty(window, '__ORCA_WEB_CLIENT__', {
+    Object.defineProperty(window, '__MIO_WEB_CLIENT__', {
       configurable: true,
       value: true
     })
@@ -107,7 +107,7 @@ describe('rich markdown dom context menu gate', () => {
       expect(shouldUseRichMarkdownDomContextMenu()).toBe(true)
     } finally {
       // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the test stages and removes a web-client marker that the DOM type omits.
-      delete (window as unknown as Record<string, unknown>).__ORCA_WEB_CLIENT__
+      delete (window as unknown as Record<string, unknown>).__MIO_WEB_CLIENT__
     }
   })
 })

@@ -877,7 +877,7 @@ mod tests {
 
     #[test]
     fn resolves_import_specifier_and_imported_symbol() {
-        let dir = std::env::temp_dir().join(format!("orca-nav-fb-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mio-nav-fb-{}", std::process::id()));
         let _ = fs::remove_dir_all(&dir);
         let src_dir = dir.join("src");
         fs::create_dir_all(&src_dir).unwrap();

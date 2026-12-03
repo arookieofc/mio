@@ -5,7 +5,7 @@ import { cn } from '@/lib/class-names'
 import { Button } from '../ui/button'
 import { Card } from '../ui/card'
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '../ui/collapsible'
-import { OrcaSignInButton, OrcaSignInWaitNotice } from '../orca-profiles/OrcaSignInProgress'
+import { MioSignInButton, MioSignInWaitNotice } from '../mio-profiles/MioSignInProgress'
 
 function FeatureRow({
   icon: Icon,
@@ -70,12 +70,12 @@ export function UnexpectedSignoutCardBody({
             {email
               ? t(
                   'auto.components.UnexpectedSignoutCard.7b4d9e1f2a',
-                  'Sign in again as {{value0}} to restore Artifact sharing, Orca Relay, and skill sharing.',
+                  'Sign in again as {{value0}} to restore Artifact sharing, Mio Relay, and skill sharing.',
                   { value0: email }
                 )
               : t(
                   'auto.components.UnexpectedSignoutCard.5a1c8d3e6f',
-                  'Sign in again to restore Artifact sharing, Orca Relay, and skill sharing.'
+                  'Sign in again to restore Artifact sharing, Mio Relay, and skill sharing.'
                 )}
           </p>
 
@@ -99,15 +99,15 @@ export function UnexpectedSignoutCardBody({
                 title={t('auto.components.UnexpectedSignoutCard.8d2e4f7a1b', 'Artifact sharing')}
                 description={t(
                   'auto.components.UnexpectedSignoutCard.2c9a5b6e8d',
-                  'Publish HTML and Markdown files and manage every shared link from Orca.'
+                  'Publish HTML and Markdown files and manage every shared link from Mio.'
                 )}
               />
               <FeatureRow
                 icon={Smartphone}
-                title={t('auto.components.UnexpectedSignoutCard.6e3f1a9c5b', 'Orca Relay')}
+                title={t('auto.components.UnexpectedSignoutCard.6e3f1a9c5b', 'Mio Relay')}
                 description={t(
                   'auto.components.UnexpectedSignoutCard.4b7d2e8f1a',
-                  'Connect Orca Mobile to this desktop across cellular or any Wi-Fi.'
+                  'Connect Mio Mobile to this desktop across cellular or any Wi-Fi.'
                 )}
               />
               <FeatureRow
@@ -122,11 +122,11 @@ export function UnexpectedSignoutCardBody({
           </Collapsible>
 
           <div className="mt-0.5 flex gap-2">
-            <OrcaSignInButton variant="default" size="sm" className="flex-1" disabled={!canConnect}>
-              {t('auto.components.UnexpectedSignoutCard.c5b3e8a17d', 'Sign in to Orca')}
-            </OrcaSignInButton>
+            <MioSignInButton variant="default" size="sm" className="flex-1" disabled={!canConnect}>
+              {t('auto.components.UnexpectedSignoutCard.c5b3e8a17d', 'Sign in to Mio')}
+            </MioSignInButton>
           </div>
-          <OrcaSignInWaitNotice />
+          <MioSignInWaitNotice />
         </div>
       </Card>
     </div>

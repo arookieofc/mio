@@ -28,7 +28,7 @@ import { buildWorkspaceTerminalLayoutPlan } from './workspace-terminal-layout-pl
 import { addHydratedSshWorktreePlaceholders } from './workspace-terminal-ssh-placeholders'
 import { retainUnverifiedPtyLossTabIds } from '../pty/terminal-unverified-pty-loss'
 import { restoreActiveTabIdByWorktree } from './workspace-terminal-active-tabs'
-import { retainPairedTerminalTabCloseIntentsForCatalog } from '../../../runtime/web-session-tabs-sync/closing/paired-terminal-tab-close-intents'
+import { retainPairedTerminalTabCloseIntentsFmiotalog } from '../../../runtime/web-session-tabs-sync/closing/paired-terminal-tab-close-intents'
 
 export function createWorkspaceTerminalHydrationActions(
   set: TerminalStoreSet,
@@ -179,7 +179,7 @@ export function createWorkspaceTerminalHydrationActions(
           closedTerminalTabTombstonesByTabId:
             session.closedTerminalTabTombstonesByTabId ?? s.closedTerminalTabTombstonesByTabId,
           // Pull merges omit intents; only startup replaces them wholesale before snapshots can hide tabs. Filter against any catalog already loaded to discard servers removed while closed.
-          pairedTerminalTabCloseIntentsByEnvironment: retainPairedTerminalTabCloseIntentsForCatalog(
+          pairedTerminalTabCloseIntentsByEnvironment: retainPairedTerminalTabCloseIntentsFmiotalog(
             session.pairedTerminalTabCloseIntentsByEnvironment ??
               s.pairedTerminalTabCloseIntentsByEnvironment,
             {

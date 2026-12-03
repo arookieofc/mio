@@ -58,14 +58,14 @@ function defineIdentityFilteredAgent() {
     sign(
       pubKey: ParsedKey | Buffer | string,
       data: Buffer,
-      optionsOrCallback?: SigningRequestOptions | SignCallback,
+      optionsMiollback?: SigningRequestOptions | SignCallback,
       callback?: SignCallback
     ): void {
-      if (typeof optionsOrCallback === 'function') {
-        this.agent.sign(pubKey, data, optionsOrCallback)
+      if (typeof optionsMiollback === 'function') {
+        this.agent.sign(pubKey, data, optionsMiollback)
         return
       }
-      this.agent.sign(pubKey, data, optionsOrCallback ?? {}, callback)
+      this.agent.sign(pubKey, data, optionsMiollback ?? {}, callback)
     }
   }
 }

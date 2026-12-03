@@ -30,7 +30,7 @@ jobs:
           app-id: 2590194
           private-key: ${{ secrets.BUFO_BOT_PRIVATE_KEY }}
           owner: stablyai
-          repositories: orca
+          repositories: mio
           permission-contents: write
           permission-pull-requests: write
 

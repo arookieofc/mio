@@ -18,14 +18,12 @@ function hostWithSelections() {
     storeMobileSessionSnapshot(worktreeId: string, snapshot: RuntimeMobileSessionTabsSnapshot) {
       runtime.mobileSessionTabsByWorktree.set(worktreeId, snapshot)
       return snapshot
-    },
-    reopenClosedMobileSessionTab: (worktreeId: string, tabId: string) =>
-      selections.reopenForAllClients(worktreeId, tabId)
+    }
   }
-  const publishChat = () =>
+  const publishChat = (tabId?: string) =>
     projectStructuredSessionTab(
       runtime,
-      { workspaceId: WORKTREE, sessionId: SESSION_ID, agent: 'claude', activate: false },
+      { workspaceId: WORKTREE, sessionId: SESSION_ID, agent: 'claude', activate: false, tabId },
       () => {}
     )
   const frame = (): RuntimeMobileSessionTabsResult => {
@@ -49,8 +47,9 @@ describe('closed chat tabs across clients', () => {
     // The host drops the row and later reopens the same chat while the phone is away.
     const open = host.frame()
     host.runtime.storeMobileSessionSnapshot(WORKTREE, { ...open, tabs: [], tabGroups: [] })
-    host.publishChat()
+    const reopenedId = 'agent-chat-tab-v1-12345678-1234-4234-8234-123456789abc'
+    host.publishChat(reopenedId)
 
-    expect(host.shown('phone')).toEqual([CHAT_ID])
+    expect(host.shown('phone')).toEqual([reopenedId])
   })
 })

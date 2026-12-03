@@ -263,7 +263,7 @@ export function SidebarWorkflowList(): React.JSX.Element {
         ? `workflow-${Date.now().toString().slice(-4)}`
         : `${preset.id}-${Date.now().toString().slice(-4)}`
       const fileName = `${slug}.yml`
-      const filePath = `${rootPath.replace(/[\\/]+$/, '')}/.orca/workflows/${fileName}`
+      const filePath = `${rootPath.replace(/[\\/]+$/, '')}/.mio/workflows/${fileName}`
       const content = serializeWorkflowYaml(
         nextName,
         resolvePresetDescription(preset, t),
@@ -297,7 +297,7 @@ export function SidebarWorkflowList(): React.JSX.Element {
         description: preset.filePath
           ? t(
               'workbench.workflowMenu.deleteYamlDescription',
-              '确定要删除工作流「{{name}}」吗？这将从 .orca/workflows 中移除对应的 YAML 文件。',
+              '确定要删除工作流「{{name}}」吗？这将从 .mio/workflows 中移除对应的 YAML 文件。',
               { name: label }
             )
           : t(

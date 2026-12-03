@@ -100,7 +100,7 @@ export function HarnessPolicyPopover({
             {hasRepo ? (
               <Button type="button" size="xs" variant="ghost" onClick={onEditYaml}>
                 <FileCode2 className="size-3.5" />
-                .orca/harness.yml
+                .mio/harness.yml
               </Button>
             ) : null}
           </div>

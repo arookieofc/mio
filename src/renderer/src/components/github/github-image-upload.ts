@@ -27,7 +27,7 @@ export function captureGitHubImageUpload(
       ? readStoredWebRuntimeEnvironment()
       : null
   if (isWebClientLocation() && address.runtime.kind === 'local' && !webEnvironment) {
-    throw new Error('Pair this web client with an Orca server first.')
+    throw new Error('Pair this web client with a Mio server first.')
   }
   const runtime = webEnvironment
     ? { kind: 'environment' as const, environmentId: webEnvironment.id }
@@ -48,9 +48,7 @@ export function captureGitHubImageUpload(
     assertGitHubImage(file.type, file.size)
     supported ??= call<RuntimeStatus>('status.get', undefined, signal).then((status) => {
       if (!status.capabilities?.includes(GITHUB_IMAGE_ATTACHMENT_CAPABILITY)) {
-        throw new Error(
-          'This Orca server cannot upload images yet. Update it, or use an image URL.'
-        )
+        throw new Error('This Mio server cannot upload images yet. Update it, or use an image URL.')
       }
     })
     await supported

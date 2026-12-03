@@ -50,7 +50,7 @@ function rowText(value: unknown, maxLength: number): string | undefined {
   return collapsed.length > 0 && collapsed.length <= maxLength ? collapsed : undefined
 }
 
-function descriptorCatalog(value: unknown): {
+function descriptmiotalog(value: unknown): {
   names: string[]
   details: Map<string, CommandDetail>
 } {
@@ -191,7 +191,7 @@ export class ClaudeSlashCommandCatalog {
   }
 
   private applyDescriptors(commands: unknown): string[] {
-    const catalog = descriptorCatalog(commands)
+    const catalog = descriptmiotalog(commands)
     this.hasDescriptors = true
     this.details = catalog.details
     this.descriptorNames = new Set(catalog.names)

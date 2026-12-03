@@ -10,23 +10,23 @@ import {
   parseDaemonProtocolFacts
 } from '../schema-facts/daemon-protocol-facts.mjs'
 
-/** Files that decide which runtime executable launches orcad or the terminal daemon. */
+/** Files that decide which runtime executable launches miod or the terminal daemon. */
 export const RUNTIME_LAUNCHER_PATHS = [
-  // orcad handoff to its bundled runtime, and the pinned runtimes it can hand off to.
-  'src/main/orcad/runtime-launch/orcad-bundled-runtime.ts',
-  'src/main/orcad/launcher.ts',
-  'config/scripts/orcad-distribution/server-bundle/orcad-entry-build.mjs',
+  // miod handoff to its bundled runtime, and the pinned runtimes it can hand off to.
+  'src/main/miod/runtime-launch/miod-bundled-runtime.ts',
+  'src/main/miod/launcher.ts',
+  'config/scripts/miod-distribution/server-bundle/miod-entry-build.mjs',
   'src/shared/node-runtime/node-runtime-pin.ts',
   'src/main/node-runtime/pinned-runtime-materializer.ts',
   'src/main/node-runtime/runtime-archive-download.ts',
-  'src/main/managed-server/install/orcad-remote-node-runtime.ts',
-  // orcad slot layout: which runtime file a packaged slot carries.
-  'src/shared/remote-runtime/orcad-distribution/orcad-artifacts.ts',
-  'config/scripts/orcad-distribution/server-bundle/build-orcad.mjs',
-  'config/scripts/orcad-distribution/prebuilds/build-orcad-node.mjs',
-  'config/scripts/orcad-distribution/template/build-orcad-template.mjs',
+  'src/main/managed-server/install/miod-remote-node-runtime.ts',
+  // miod slot layout: which runtime file a packaged slot carries.
+  'src/shared/remote-runtime/miod-distribution/miod-artifacts.ts',
+  'config/scripts/miod-distribution/server-bundle/build-miod.mjs',
+  'config/scripts/miod-distribution/prebuilds/build-miod-node.mjs',
+  'config/scripts/miod-distribution/template/build-miod-template.mjs',
   // Remote slot runtime selection.
-  'src/main/managed-server/install/orcad-remote-runtime.ts',
+  'src/main/managed-server/install/miod-remote-runtime.ts',
   // Terminal daemon host launch: which executable the daemon child is forked from.
   'src/main/daemon/launch/daemon-launched-child.ts',
   'src/main/daemon/launch/daemon-launched-child-spawn.ts',
@@ -35,7 +35,7 @@ export const RUNTIME_LAUNCHER_PATHS = [
   'src/main/daemon/executable-host/windows/daemon-host-manifest.ts'
 ]
 
-export const RUNTIME_PROTOCOL_OVERRIDE_ENV = 'ORCA_ALLOW_RUNTIME_LAUNCHER_PROTOCOL_BUMP'
+export const RUNTIME_PROTOCOL_OVERRIDE_ENV = 'MIO_ALLOW_RUNTIME_LAUNCHER_PROTOCOL_BUMP'
 export const RUNTIME_PROTOCOL_OVERRIDE_LABEL = 'allow-runtime-launcher-protocol-bump'
 
 function git(repoRoot, args) {
