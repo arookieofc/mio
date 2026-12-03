@@ -1,4 +1,5 @@
 import { githubCommentImageUploadAddress } from '@/components/github/github-comment-image-upload-address'
+import { ReadingTranslationToolbar } from '@/components/github/reading-translation/ReadingTranslation'
 import { getGitHubMutationTarget } from '@/components/github/github-work-item-mutation-target'
 import { taskSourceRuntimeTarget } from '@/lib/work-items/task-source-runtime-target'
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
@@ -260,6 +261,7 @@ export function ConversationTab({
         )}
       >
         <div className="flex min-w-0 flex-col gap-4">
+          {detailsLoaded && <ReadingTranslationToolbar />}
           <ConversationDescription
             imageUploadAddress={() => {
               const slug = isPullRequest ? (prRepo ?? bodySlug) : markdownGitHubRepo

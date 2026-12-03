@@ -3,6 +3,7 @@ import { ExternalLink, MessageSquarePlus } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import CommentMarkdown from '@/components/comment-markdown/CommentMarkdown'
+import { ReadingTranslationBody } from '@/components/github/reading-translation/ReadingTranslation'
 import { cn } from '@/lib/class-names'
 import {
   PR_COMMENT_OPEN_AUTHOR_CLASS,
@@ -147,12 +148,17 @@ export function renderCommentCard(
           baseSha={ctx.baseSha}
           loadPRFileContents={loadPRFileContents}
         />
-        <CommentMarkdown
-          content={comment.body}
-          bodyImageUrls={comment.bodyImageUrls}
-          variant="document"
-          githubRepo={ctx.markdownGitHubRepo}
-          className="min-w-0 max-w-full overflow-hidden break-words text-[13px] leading-relaxed [&_a]:break-all [&_code]:break-words [&_pre]:max-w-full"
+        <ReadingTranslationBody
+          source={comment.body}
+          render={(markdown) => (
+            <CommentMarkdown
+              content={markdown}
+              bodyImageUrls={comment.bodyImageUrls}
+              variant="document"
+              githubRepo={ctx.markdownGitHubRepo}
+              className="min-w-0 max-w-full overflow-hidden break-words text-[13px] leading-relaxed [&_a]:break-all [&_code]:break-words [&_pre]:max-w-full"
+            />
+          )}
         />
         <CommentReactions reactions={comment.reactions} />
         {ctx.resolvedReplyingTo === comment.id && (

@@ -1,4 +1,5 @@
 import { useGitHubItemTargetIdentity } from './github-work-item-target-context'
+import { isWebClientLocation } from '@/app-shell/platform/web-client-location'
 import { toast } from 'sonner'
 import { translate } from '@/i18n/i18n'
 import { runtimeEnvironmentSupportsCapability } from '@/runtime/rpc/compatibility/runtime-capability-proof'
@@ -225,10 +226,22 @@ export function useGitHubTaskRefresh({
     }
   }, [target, detailsCacheKey, mounted, binding, cache])
 
+  const expectedGhAccount = target ? target.expectedGhAccount : identity.expectedGhAccount
+  const repository = identity.resource?.repository
+  // Older runtimes can omit the account expectation. Desktop IPC always enforces it.
+  const translationAccountKey =
+    repository &&
+    identity.operationTarget.kind === 'local' &&
+    !isWebClientLocation() &&
+    expectedGhAccount?.host === (repository.host?.trim().toLowerCase() || 'github.com')
+      ? expectedGhAccount.user
+      : null
+
   return {
     binding,
     ...identity,
-    expectedGhAccount: target ? target.expectedGhAccount : identity.expectedGhAccount,
+    expectedGhAccount,
+    translationAccountKey,
     refreshTask,
     refreshing,
     acceptedRefresh,

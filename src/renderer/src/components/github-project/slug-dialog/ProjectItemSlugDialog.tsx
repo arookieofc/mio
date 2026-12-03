@@ -44,6 +44,11 @@ export default function ProjectItemSlugDialog({
         </VisuallyHidden.Root>
         {projectOrigin ? (
           <SlugDialogBody
+            key={JSON.stringify([
+              sourceTarget,
+              projectOrigin.cacheKey,
+              projectOrigin.projectItemId
+            ])}
             projectOrigin={projectOrigin}
             sourceTarget={sourceTarget}
             onClose={onClose}

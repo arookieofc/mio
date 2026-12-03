@@ -1,5 +1,6 @@
 import { getTaskSourceCacheScope } from '../../../../../shared/work-items/task-source-context'
 import { GitHubWorkItemTargetContext } from '../load-item-details/github-work-item-target-context'
+import { ReadingTranslationProvider } from '@/components/github/reading-translation/ReadingTranslation'
 import React, { useCallback, useEffect, useEffectEvent, useMemo, useState } from 'react'
 import { toast } from 'sonner'
 import { useAllWorktrees } from '@/store/slices/worktrees/listing/use-worktree-catalog'
@@ -96,6 +97,7 @@ function GitHubItemDialogItem({
 
   const {
     targetContext,
+    translationAccountKey,
     refreshTask,
     refreshing,
     acceptedRefresh,
@@ -294,7 +296,15 @@ function GitHubItemDialogItem({
       className="flex h-full min-h-0 flex-col overflow-hidden rounded-md border border-border/50 bg-background shadow-sm"
     >
       <GitHubWorkItemTargetContext.Provider value={targetContext}>
-        {content}
+        <ReadingTranslationProvider
+          repository={targetContext?.resource.repository}
+          scopeKey={detailsCacheKey}
+          sourceContext={sourceContext}
+          ownerTarget={targetContext?.target}
+          accountKey={translationAccountKey}
+        >
+          {content}
+        </ReadingTranslationProvider>
       </GitHubWorkItemTargetContext.Provider>
     </div>
   )

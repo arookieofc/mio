@@ -20989,6 +20989,9 @@
         "downloadIncomplete": "La mise à jour du serveur n'a pas fini de se télécharger.",
         "reconnectTimeout": "Le serveur ne s'est pas reconnecté avec la version mise à jour."
       },
+      "githubReadingTranslation": {
+        "hostUpdateRequired": "Mettez à jour l’hôte Orca de la source GitHub pour utiliser la traduction à la lecture."
+      },
       "webRuntimeSession": {
         "remoteHostDisconnected": "L'espace de travail n'est pas connecté à un hôte Mio distant.",
         "splitSourceUnpublished": "Le volet n'a pas été divisé : son terminal n'a pas encore démarré sur l'hôte.",
@@ -25717,6 +25720,7 @@
   "common": {
     "retry": "Réessayer",
     "cancel": "Annuler",
+    "close": "Fermer",
     "delete": "Supprimer",
     "new": "Créer",
     "search": "Rechercher",
@@ -27296,6 +27300,26 @@
       "turns_other": "{{count}} tours",
       "turns_many": "{{count}} tours"
     }
+  },
+  "githubReading": {
+    "allow": "Traduire",
+    "appLanguage": "Langue de l’application ({{language}})",
+    "compare": "Comparer avec l’original",
+    "consentBody": "Envoyer le texte de la discussion de {{repository}} à {{provider}} pour le traduire. Votre choix s’applique à ce dépôt et à ce modèle pour la session en cours.",
+    "consentTitle": "Traduire le contenu du dépôt ?",
+    "failed": "Impossible de traduire ce texte.",
+    "language": "Langue cible",
+    "modelSetup": "Pour traduire les discussions, choisissez un modèle Claude pour les messages de commit dans Paramètres > Git & gestion de code source.",
+    "original": "Afficher l’original",
+    "page": "Traduire la discussion",
+    "pageOriginal": "Afficher la discussion originale",
+    "providerError": "Impossible de charger le modèle de traduction.",
+    "retry": "Réessayer la traduction",
+    "translated": "Traduction ({{language}})",
+    "translateTo": "Traduire ({{language}})",
+    "translating": "Traduction en cours…",
+    "unavailable": "Traduction à la lecture indisponible",
+    "unchanged": "Texte original affiché"
   },
   "github": {
     "pasteImageFile": "Collez l'image en tant que fichier pour la joindre sur GitHub.",

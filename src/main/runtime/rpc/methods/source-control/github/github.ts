@@ -4,6 +4,7 @@ import { GITHUB_NOTIFICATION_METHODS } from './github-notification-methods'
 import { GITHUB_PROJECT_METHODS } from './github-project-methods'
 import { GITHUB_PULL_REQUEST_METHODS } from './github-pull-request-methods'
 import { GITHUB_PULL_REQUEST_UPDATE_METHODS } from './github-pull-request-update-methods'
+import { GITHUB_READING_TRANSLATION_METHODS } from './github-reading-translation-methods'
 import { GITHUB_REPO_WORK_ITEM_METHODS } from './github-repo-work-item-methods'
 
 export const GITHUB_METHODS = [
@@ -13,5 +14,6 @@ export const GITHUB_METHODS = [
   ...GITHUB_PULL_REQUEST_METHODS,
   ...GITHUB_PULL_REQUEST_UPDATE_METHODS,
   ...GITHUB_PROJECT_METHODS,
-  ...GITHUB_NOTIFICATION_METHODS
+  ...GITHUB_NOTIFICATION_METHODS,
+  ...GITHUB_READING_TRANSLATION_METHODS
 ]

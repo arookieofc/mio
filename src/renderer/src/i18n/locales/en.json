@@ -21473,6 +21473,9 @@
         "downloadIncomplete": "The server update did not finish downloading.",
         "reconnectTimeout": "The server did not reconnect on the updated version."
       },
+      "githubReadingTranslation": {
+        "hostUpdateRequired": "Update the Orca host for this GitHub source to use reading translation."
+      },
       "webRuntimeSession": {
         "remoteHostDisconnected": "The workspace is not connected to a remote Mio host.",
         "splitSourceUnpublished": "The pane didn’t split: its terminal hasn’t started on the host yet.",
@@ -26001,6 +26004,7 @@
   "common": {
     "retry": "Retry",
     "cancel": "Cancel",
+    "close": "Close",
     "unassigned": "Unassigned",
     "copy": "Copy",
     "delete": "Delete",
@@ -27761,6 +27765,26 @@
       "sessions_other": "{{count}} sessions",
       "turns_other": "{{count}} turns"
     }
+  },
+  "githubReading": {
+    "allow": "Translate",
+    "appLanguage": "App language ({{language}})",
+    "compare": "Compare with original",
+    "consentBody": "Send discussion text from {{repository}} to {{provider}} for translation. Your choice applies to this repository and model for this session.",
+    "consentTitle": "Translate repository content?",
+    "failed": "Could not translate this text.",
+    "language": "Translation language",
+    "modelSetup": "For reading translation, choose a Claude model for commit messages in Settings > Git & Source Control.",
+    "original": "Show original",
+    "page": "Translate discussion",
+    "pageOriginal": "Show original discussion",
+    "providerError": "Could not load the translation model.",
+    "retry": "Retry translation",
+    "translated": "{{language}} translation",
+    "translateTo": "Translate to {{language}}",
+    "translating": "Translating…",
+    "unavailable": "Reading translation unavailable",
+    "unchanged": "Original text shown"
   },
   "github": {
     "pasteImageFile": "Paste the image as a file to attach it to GitHub.",

@@ -4,6 +4,7 @@ import { Send } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import CommentMarkdown from '@/components/comment-markdown/CommentMarkdown'
+import { ReadingTranslationBody } from '@/components/github/reading-translation/ReadingTranslation'
 import { gitHubSlugApiForTarget } from '@/runtime/repository-github/github-slug-owner-api'
 import {
   getCommentBodySubmitState,
@@ -136,7 +137,10 @@ function CommentRow({
           </div>
         </div>
       ) : (
-        <CommentMarkdown content={comment.body} />
+        <ReadingTranslationBody
+          source={comment.body}
+          render={(markdown) => <CommentMarkdown content={markdown} />}
+        />
       )}
     </div>
   )
