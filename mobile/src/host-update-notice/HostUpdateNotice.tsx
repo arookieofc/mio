@@ -10,20 +10,20 @@ import { useOptionalHostProtocolGates } from '../components/host-connection/host
 import { ListRow } from '../components/list/ListGroup'
 import { useHostProfile } from '../host-catalog/use-host-profile'
 import { useHostDisplay } from '../host-descriptors/use-host-display'
-import { canUpdateOrcaFromPhone } from '../host-descriptors/host-orca-update-support'
+import { canUpdateMioFromPhone } from '../host-descriptors/host-mio-update-support'
 import { useMobileTranslation } from '../i18n/use-mobile-translation'
 import { useMobileColors } from '../theme/use-mobile-color-scheme'
 import { WorkspaceServerContext } from '../worktree/execution-hosts/workspace-server-context'
 
 export type HostUpdateNoticeTarget = {
-  /** "Update Orca on <name>": the computer, or the server a workspace runs on. */
+  /** "Update Mio on <name>": the computer, or the server a workspace runs on. */
   name: string
   /** Opens the update sheet, or Edit computer's steps; null for a server the computer updates. */
   action: { label: string; onPress: () => void } | null
 }
 
 /**
- * Who a "needs a newer Orca" refusal names and what its one action does. Inside a server
+ * Who a "needs a newer Mio" refusal names and what its one action does. Inside a server
  * workspace it names that server, which its computer updates, so there is no phone action.
  */
 export function useHostUpdateNoticeTarget(
@@ -45,11 +45,11 @@ export function useHostUpdateNoticeTarget(
   // Inside a server workspace the route's gates are the server's; the computer's own are kept aside.
   const computerGates = server ? (server.desktopGates ?? null) : gates
   const phoneUpdates = computerGates
-    ? canUpdateOrcaFromPhone(computerGates.hostCapabilities, computerGates.hostUpdateSupport)
+    ? canUpdateMioFromPhone(computerGates.hostCapabilities, computerGates.hostUpdateSupport)
     : false
   const open = useCallback(() => {
     // Edit computer opens the sheet only when the computer takes the update from a phone.
-    router.push(`/h/${encodeURIComponent(hostId)}/edit?update=orca`)
+    router.push(`/h/${encodeURIComponent(hostId)}/edit?update=mio`)
   }, [router, hostId])
   if (onServer) {
     return { name: server.name ?? computerName, action: null }
@@ -65,7 +65,7 @@ export function useHostUpdateNoticeTarget(
   }
 }
 
-/** The one notice for a feature this computer's Orca is too old for: a whole screen, or a row. */
+/** The one notice for a feature this computer's Mio is too old for: a whole screen, or a row. */
 export function HostUpdateNotice(props: {
   /** Defaults to the computer the route is under. */
   hostId?: string
@@ -84,7 +84,7 @@ export function HostUpdateNotice(props: {
     ...(props.computer ? { computer: true } : {}),
     ...(props.hostName ? { hostName: props.hostName } : {})
   })
-  const title = t('host.updateNotice.title', 'Update Orca on {{host}}', { host: target.name })
+  const title = t('host.updateNotice.title', 'Update Mio on {{host}}', { host: target.name })
   if (props.variant === 'row') {
     return (
       <ListRow
@@ -119,7 +119,7 @@ export function useHostUpdateToast(
   const t = useMobileTranslation()
   const target = useHostUpdateNoticeTarget(hostId)
   return {
-    message: t('host.updateNotice.toast', 'Needs a newer Orca on {{host}}', {
+    message: t('host.updateNotice.toast', 'Needs a newer Mio on {{host}}', {
       host: serverName ?? target.name
     }),
     action: serverName ? null : target.action

@@ -103,7 +103,7 @@ export class PluginMarketplaceInstaller {
     if (incompatible) {
       throw new Error(incompatible)
     }
-    const stagingDirectory = await mkdtemp(join(tmpdir(), 'orca-plugin-marketplace-preview-'))
+    const stagingDirectory = await mkdtemp(join(tmpdir(), 'mio-plugin-marketplace-preview-'))
     try {
       const resolvedCommit = await checkoutPluginGitSource({
         url: listing.source.url,
@@ -175,7 +175,7 @@ export class PluginMarketplaceInstaller {
         ok: false,
         error: listing.blockedByKillList?.team
           ? blockedReason
-          : `plugin is blocked by Orca's safety list: ${blockedReason}`
+          : `plugin is blocked by Mio's safety list: ${blockedReason}`
       }
     }
     const incompatible = this.releaseCompatibilityError(listing)

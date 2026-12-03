@@ -68,7 +68,7 @@ export function SkillBundleInstallOutcome({
             {retrySkills.map((skill) => (
               <p key={skill.skillId} className="text-xs">
                 {skill.name}
-                {skill.errorCategory ? ` · ${skill.errorCategory}` : ''}
+                {skill.errmiotegory ? ` · ${skill.errmiotegory}` : ''}
               </p>
             ))}
           </section>
@@ -85,7 +85,7 @@ export function SkillBundleInstallOutcome({
               {skills.map((skill) => (
                 <p key={skill.skillId} className="text-xs">
                   {skill.name}
-                  {skill.errorCategory ? ` · ${skill.errorCategory}` : ''}
+                  {skill.errmiotegory ? ` · ${skill.errmiotegory}` : ''}
                 </p>
               ))}
             </section>

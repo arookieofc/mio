@@ -1,6 +1,6 @@
 import { AGENT_PROMPT_EFFECT_TIMEOUT_MS } from '../../../../../../../../shared/orchestration/orchestration-timing-budgets'
 import type { RuntimeTerminalPromptDelivery } from '../../../../../../../../shared/terminal/runtime/runtime-terminal-send-contract'
-import type { OrcaRuntimeService } from '../../../../../../orca-runtime'
+import type { MioRuntimeService } from '../../../../../../mio-runtime'
 
 /** Observed/permission prove live input handling; unsupported keeps accepted-write evidence.
  * Unobserved means supported observation timed out after write: unverifiable, never dead, and no safe blind resend. */
@@ -33,7 +33,7 @@ function classifyPromptDelivery(prompt: RuntimeTerminalPromptDelivery): WorkerTu
 
 /** Reuse terminal.send's lifecycle/hook observer, never output bytes; client grace already includes AGENT_PROMPT_EFFECT_TIMEOUT_MS. */
 export async function observeWorkerTurnStart(args: {
-  runtime: OrcaRuntimeService
+  runtime: MioRuntimeService
   terminalHandle: string
   prompt: RuntimeTerminalPromptDelivery | undefined
   timeoutMs?: number
@@ -49,8 +49,8 @@ export async function observeWorkerTurnStart(args: {
       prompt: args.prompt,
       reason:
         submit.withheldFor === 'terminal-input'
-          ? "Orca typed the brief but did not press Enter: someone typed into the worker's terminal after the paste. Check its prompt holds only the brief, then submit it."
-          : `Orca typed the brief but did not press Enter: the screen showed a dialog (${submit.withheldFor}). Answer it in the worker's terminal, then submit the brief.`
+          ? "Mio typed the brief but did not press Enter: someone typed into the worker's terminal after the paste. Check its prompt holds only the brief, then submit it."
+          : `Mio typed the brief but did not press Enter: the screen showed a dialog (${submit.withheldFor}). Answer it in the worker's terminal, then submit the brief.`
     }
   }
   const verdict = classifyPromptDelivery(args.prompt)

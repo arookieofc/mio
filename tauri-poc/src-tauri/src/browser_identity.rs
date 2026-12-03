@@ -381,7 +381,7 @@ mod tests {
             .duration_since(UNIX_EPOCH)
             .expect("system clock")
             .as_nanos();
-        std::env::temp_dir().join(format!("orca-tauri-browser-identity-{suffix}.json"))
+        std::env::temp_dir().join(format!("mio-tauri-browser-identity-{suffix}.json"))
     }
 
     #[test]

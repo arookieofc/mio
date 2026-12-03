@@ -27,13 +27,13 @@ export const MobileDeviceIdParams = lazyZodSchema(() =>
   })
 )
 
-export const OrcaProfileSelectOrgParams = lazyZodSchema(() =>
+export const MioProfileSelectOrgParams = lazyZodSchema(() =>
   z.object({
     orgId: z.string().trim().min(1)
   })
 )
 
-export const OrcaProfileCreateCloudLinkedParams = lazyZodSchema(() =>
+export const MioProfileCreateCloudLinkedParams = lazyZodSchema(() =>
   z
     .object({
       orgId: z.string().trim().min(1).optional(),

@@ -10,10 +10,10 @@ import { assertReadyHidden, connectDevelopmentRenderer } from './hidden-renderer
 // via getState, and an sshStateChanged event reaches the renderer through the
 // newly wired onStateChanged fan-out. testConnection stays a web-client stub
 // (known gap) so the probe only records its shape. A refused TCP handshake
-// exercises the full renderer -> orcad -> ssh2 stack without credentials.
+// exercises the full renderer -> miod -> ssh2 stack without credentials.
 // Refuses visible windows and foreign checkouts, and always removes the probe.
 const root = resolve(fileURLToPath(new URL('../..', import.meta.url)))
-const endpoint = process.env.ORCA_TAURI_CDP_ENDPOINT ?? 'http://127.0.0.1:9224'
+const endpoint = process.env.MIO_TAURI_CDP_ENDPOINT ?? 'http://127.0.0.1:9224'
 const connections = new Set()
 let page
 let targetId
@@ -39,7 +39,7 @@ try {
   assert.equal(hasApi, true, 'The Tauri renderer has no window.api.ssh.')
   const added = await page.evaluate(() =>
     window.api.ssh.addTarget({
-      target: { label: 'tauri-probe-loopback', host: '127.0.0.1', port: 9, username: 'orcaprobe' }
+      target: { label: 'tauri-probe-loopback', host: '127.0.0.1', port: 9, username: 'mioprobe' }
     })
   )
   targetId = added?.target?.id ?? added?.id
@@ -95,7 +95,7 @@ try {
   )
   assert.ok(
     !/unavailable in the web client|在网络客户端中不可用/i.test(tested.error ?? ''),
-    'ssh.testConnection answered from the retired web-client stub instead of orcad.'
+    'ssh.testConnection answered from the retired web-client stub instead of miod.'
   )
   await page.evaluate(() => window.__sshProbeUnsubscribe?.())
   await page.evaluate((id) => window.api.ssh.disconnect({ targetId: id }), targetId)

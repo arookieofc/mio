@@ -1,5 +1,5 @@
 // Main-owned starts retain a failed pane with its reason, even when failure preceded layout persistence.
-import { ORCA_LAYOUT_OWNER_IS_MAIN } from '../../../../shared/workspace-layout/layout-owner-switch'
+import { MIO_LAYOUT_OWNER_IS_MAIN } from '../../../../shared/workspace-layout/layout-owner-switch'
 import { isHibernationDoneRecord } from '../../../../shared/agent-session/lifecycle/resume/hibernation-done-record'
 import { isRemoteRuntimePtyId } from '../../../../shared/remote-runtime/remote-runtime-pty-id'
 import type { LayoutApplyReply } from '../../../../shared/workspace-layout/workspace-layout-command-types'
@@ -19,7 +19,7 @@ import {
   stopReplacedTerminals
 } from '../recovery/layout-command-pane-starts'
 import { allocateTerminalPaneIdentity } from '../identity/runtime-terminal-pane-identity'
-import { OrcaRuntimeWithCreateTerminal } from './terminal-create'
+import { MioRuntimeWithCreateTerminal } from './terminal-create'
 import { mainOwnsTabLayout } from './main-owned-tab-layout'
 import { PaneOwnerContentionError } from '../../../ipc/pty/pane/pane-spawn-operation'
 import type { TerminalWorkspaceCreationEvidence } from './terminal-workspace-scope'
@@ -43,18 +43,18 @@ export async function startKeepingFailedPane<T>(
   }
 }
 
-export abstract class OrcaRuntimeWithFailedStartPanes extends OrcaRuntimeWithCreateTerminal {
+export abstract class MioRuntimeWithFailedStartPanes extends MioRuntimeWithCreateTerminal {
   /** `ref` is the terminal whose title changed or the pane key whose start facts did. */
   protected abstract markPaneLiveTitlesDirty(ref: string): void
   abstract applyLayoutCommand(command: WindowLayoutCommand): Promise<LayoutApplyReply>
 
   /** Switch point: main's starts into panes it already holds, published until each binds. */
-  protected readonly paneStartStatuses = ORCA_LAYOUT_OWNER_IS_MAIN
+  protected readonly paneStartStatuses = MIO_LAYOUT_OWNER_IS_MAIN
     ? new PaneStartStatuses((paneKey) => this.markPaneLiveTitlesDirty(paneKey))
     : null
 
   /** Switch point: whether main's start of a pane resumed its agent, published while it stays bound. */
-  protected readonly paneResumeOutcomes = ORCA_LAYOUT_OWNER_IS_MAIN
+  protected readonly paneResumeOutcomes = MIO_LAYOUT_OWNER_IS_MAIN
     ? new PaneResumeOutcomes((paneKey) => this.markPaneLiveTitlesDirty(paneKey))
     : null
 
@@ -63,7 +63,7 @@ export abstract class OrcaRuntimeWithFailedStartPanes extends OrcaRuntimeWithCre
    * statuses in and its effects out. Undefined for any other command, and with the switch off.
    */
   protected layoutCommandRun(command: WindowLayoutCommand): LayoutCommandRunOptions | undefined {
-    if (!ORCA_LAYOUT_OWNER_IS_MAIN || command.type === 'renameTabs' || !startsPanes(command)) {
+    if (!MIO_LAYOUT_OWNER_IS_MAIN || command.type === 'renameTabs' || !startsPanes(command)) {
       return undefined
     }
     const { workspace } = command
@@ -140,11 +140,7 @@ export abstract class OrcaRuntimeWithFailedStartPanes extends OrcaRuntimeWithCre
     ...evidence: TerminalWorkspaceCreationEvidence
   ): Promise<RuntimeTerminalCreate> {
     // Keep main-owned failed panes visible regardless of which start step failed.
-    if (
-      ORCA_LAYOUT_OWNER_IS_MAIN &&
-      opts.keepPaneOnStartFailure &&
-      worktreeSelector !== undefined
-    ) {
+    if (MIO_LAYOUT_OWNER_IS_MAIN && opts.keepPaneOnStartFailure && worktreeSelector !== undefined) {
       return startKeepingFailedPane(
         opts,
         (pane) =>
@@ -164,7 +160,7 @@ export abstract class OrcaRuntimeWithFailedStartPanes extends OrcaRuntimeWithCre
     opts: Omit<TerminalCreateOptions, 'tabId' | 'leafId' | 'presentation'>
   ): Promise<RuntimeTerminalCreate> {
     if (
-      !ORCA_LAYOUT_OWNER_IS_MAIN ||
+      !MIO_LAYOUT_OWNER_IS_MAIN ||
       !mainOwnsTabLayout(this.getWorkspaceSessionHostIdsForTab(worktreeId, pane.tabId))
     ) {
       return Promise.reject(new Error('host_not_owned'))

@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { useAppStore } from '@/store'
 import { useTranslate } from '@/i18n/use-translate'
-import { useOrcaTeamFeatureBlocked } from '@/lib/orca-team-policy'
-import { ORCA_CLOUD_TEAM_POLICY_FLAGS } from '../../../../shared/orca-profiles/orca-cloud-team-policy'
+import { useMioTeamFeatureBlocked } from '@/lib/mio-team-policy'
+import { MIO_CLOUD_TEAM_POLICY_FLAGS } from '../../../../shared/mio-profiles/mio-cloud-team-policy'
 import { ArtifactCollection } from './ArtifactCollection'
 import { RailPage } from '@/components/rail-page/RailPage'
 import { RailPageHeader, RailPageRefreshButton } from '@/components/rail-page/RailPageHeader'
@@ -19,21 +19,21 @@ import { useArtifactDeletion } from './use-artifact-deletion'
 export default function ArtifactsPage(): React.JSX.Element {
   const t = useTranslate()
   const closePage = useAppStore((state) => state.closeArtifactsPage)
-  const authStatus = useAppStore((state) => state.orcaProfileAuthStatus)
-  const refreshAuth = useAppStore((state) => state.refreshCurrentOrcaProfileAuth)
+  const authStatus = useAppStore((state) => state.mioProfileAuthStatus)
+  const refreshAuth = useAppStore((state) => state.refreshCurrentMioProfileAuth)
   const openSettingsPage = useAppStore((state) => state.openSettingsPage)
   const openSettingsTarget = useAppStore((state) => state.openSettingsTarget)
   const settings = useAppStore((state) => state.settings)
   // Claim publishing is blocked only after settings load; sharing requires explicit capability opt-in.
-  const publishingBlockedByTeam = useOrcaTeamFeatureBlocked(
-    ORCA_CLOUD_TEAM_POLICY_FLAGS.artifactSharing
+  const publishingBlockedByTeam = useMioTeamFeatureBlocked(
+    MIO_CLOUD_TEAM_POLICY_FLAGS.artifactSharing
   )
   const publishingBlocked = settings ? settings.artifactSharingEnabled !== true : false
   const [selectedSlug, setSelectedSlug] = useState<string | null>(null)
   const signedIn = authStatus?.state === 'connected'
   const needsReconnect = authStatus?.state === 'reconnect-required'
   const openAccountSettings = (): void => {
-    openSettingsTarget({ pane: 'orca-account', repoId: null })
+    openSettingsTarget({ pane: 'mio-account', repoId: null })
     openSettingsPage()
   }
   const {

@@ -35,7 +35,7 @@ export type TauriBrowserHostClient = {
 }
 
 const hosts = new Map<string, HostRecord>()
-const HOST_CLIENT_ID_KEY = 'orca:tauri-browser-host-client-id'
+const HOST_CLIENT_ID_KEY = 'mio:tauri-browser-host-client-id'
 let memoryHostClientId: string | null = null
 
 export function getTauriBrowserHostClientId(): string {

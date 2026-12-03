@@ -1,4 +1,4 @@
-// The computers New bot can make a bot on, why the others can't yet, and whose Orca account each runs under.
+// The computers New bot can make a bot on, why the others can't yet, and whose Mio account each runs under.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { translate } from '@/i18n/i18n'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
@@ -19,7 +19,7 @@ import {
 } from '../../../../shared/execution-host/execution-host'
 import { buildExecutionHostRegistry } from '../../../../shared/execution-host/execution-host-registry'
 import { getHostDisplayLabelOverrides } from '../../../../shared/execution-host/host-setting-overrides'
-import type { OrcaAccountServerStatus } from '../../../../shared/orca-account-server-sign-in'
+import type { MioAccountServerStatus } from '../../../../shared/mio-account-server-sign-in'
 import { lastVerifiedRuntimeStatus } from '../../../../shared/remote-runtime/host-status/runtime-host-status'
 import { useBotWslSetup, type BotWslSetup } from './use-bot-wsl-setup'
 import { useBotWslWakes } from './use-bot-wsl-wakes'
@@ -37,7 +37,7 @@ export type BotCreateHost = {
   platform?: NodeJS.Platform | null
   /** The host keeps paths the Windows way; absent for this app's own, which knows its own. */
   windows?: boolean
-  /** A WSL host main reports `idle` (its server exited with nothing using it, which includes Orca's
+  /** A WSL host main reports `idle` (its server exited with nothing using it, which includes Mio's
    *  idle stop): unreachable now, but picking it wakes it, so it can be picked. */
   sleeping?: boolean
   /** A sleeping host this dialog is waking: picked, but no bot can be made until it answers. */
@@ -122,13 +122,13 @@ export function botCreateHostBlockedHint(
   }
   if (host.blocked === 'no-bots') {
     return updatable
-      ? t('bots.new.hostUpdate', 'Update Orca on {{host}}', { host: host.label })
-      : t('bots.new.hostNoBots', 'Orca on {{host}} can’t run bots yet', { host: host.label })
+      ? t('bots.new.hostUpdate', 'Update Mio on {{host}}', { host: host.label })
+      : t('bots.new.hostNoBots', 'Mio on {{host}} can’t run bots yet', { host: host.label })
   }
   if (host.blocked === 'needs-server') {
     return t(
       'bots.new.hostNeedsServerHint',
-      'Set up an Orca server on {{host}} in Settings → Remote Orca Servers to run bots.',
+      'Set up a Mio server on {{host}} in Settings → Remote Mio Servers to run bots.',
       {
         host: host.label
       }
@@ -139,7 +139,7 @@ export function botCreateHostBlockedHint(
 
 const NO_ACCOUNTS: ReadonlyMap<string, string | null> = new Map()
 
-/** Each paired server's Orca account by environment id, read once per open; null when signed out or it can't say. */
+/** Each paired server's Mio account by environment id, read once per open; null when signed out or it can't say. */
 function useServerAccounts(
   environmentIds: readonly string[],
   open: boolean
@@ -162,7 +162,7 @@ function useServerAccounts(
       }
       asked.current.add(environmentId)
       const target = botHostTarget(toRuntimeExecutionHostId(environmentId))
-      void callRuntimeRpc<OrcaAccountServerStatus>(target, 'orcaAccount.status')
+      void callRuntimeRpc<MioAccountServerStatus>(target, 'mioAccount.status')
         .then(
           (status) => (status.state === 'signed-in' ? (status.email ?? null) : null),
           // An older server can't say; nothing is shown rather than a guess.
@@ -182,7 +182,7 @@ export type BotCreateHostChoice = {
   hosts: readonly BotCreateHost[]
   host: BotCreateHost
   setHostId: (hostId: ExecutionHostId) => void
-  /** The server's own Orca account, shown when it differs from this app's: the bot runs as it. */
+  /** The server's own Mio account, shown when it differs from this app's: the bot runs as it. */
   otherAccount: string | null
   /** `otherAccount` for each listed host whose account was read. */
   otherAccountOf: (hostId: ExecutionHostId) => string | null
@@ -221,9 +221,7 @@ export function useBotCreateHost(
   const wslHostStatuses = useAppStore((s) => s.wslHostStatuses)
   const settings = useAppStore((s) => s.settings?.hostSettingOverrides)
   const ownEmail = useAppStore((s) =>
-    s.orcaProfileAuthStatus?.state === 'connected'
-      ? s.orcaProfileAuthStatus.cloud?.email
-      : undefined
+    s.mioProfileAuthStatus?.state === 'connected' ? s.mioProfileAuthStatus.cloud?.email : undefined
   )
   const onlyKey = only?.join('\n')
   const t = useTranslate()

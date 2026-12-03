@@ -7,7 +7,7 @@ import { assertReadyHidden, connectDevelopmentRenderer } from './hidden-renderer
 // permission query and a labeled notify/remove_active round-trip must resolve
 // instead of rejecting with plugin-not-registered. Refuses visible windows.
 const root = resolve(fileURLToPath(new URL('../..', import.meta.url)))
-const endpoint = process.env.ORCA_TAURI_CDP_ENDPOINT ?? 'http://127.0.0.1:9224'
+const endpoint = process.env.MIO_TAURI_CDP_ENDPOINT ?? 'http://127.0.0.1:9224'
 const connections = new Set()
 let page
 
@@ -24,7 +24,7 @@ try {
   console.log(`PERMISSION ${JSON.stringify(granted)}`)
   const probeId = 424242
   await invoke('plugin:notification|notify', {
-    options: { id: probeId, title: 'Orca POC probe', body: 'notification registration check' }
+    options: { id: probeId, title: 'Mio POC probe', body: 'notification registration check' }
   })
   await invoke('plugin:notification|remove_active', { notifications: [{ id: probeId }] })
   await assertReadyHidden(page, root)

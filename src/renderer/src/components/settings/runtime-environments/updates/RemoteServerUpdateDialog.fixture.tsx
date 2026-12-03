@@ -20,7 +20,7 @@ function manual(name: string, support: RemoteServerUpdateSupport | null): Remote
 }
 
 const entries = [
-  manual('linux-orcad', {
+  manual('linux-miod', {
     installMode: 'unsupported-headless-serve',
     automatic: false,
     reason: 'updater-unavailable'

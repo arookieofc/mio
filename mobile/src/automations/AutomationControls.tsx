@@ -50,7 +50,7 @@ export function AutomationCatalogNotes(props: {
         <ListGroup>
           <HostUpdateNotice
             variant="row"
-            feature={t('automations.mobile.needsNewerOrca', 'Needed to run automations here')}
+            feature={t('automations.mobile.needsNewerMio', 'Needed to run automations here')}
           />
         </ListGroup>
       ) : props.failedLoad ? (

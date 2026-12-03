@@ -1,4 +1,4 @@
-/** Stores mail to a bot with Orca's record of the request beside it, after the checks pass. */
+/** Stores mail to a bot with Mio's record of the request beside it, after the checks pass. */
 
 import { isBotGroupMemberSession } from '../../../../../../shared/bots/bot-group'
 import { runtimeBotGroups } from '../../../../../bots/bot-group-runtime'
@@ -27,7 +27,7 @@ import type { OrchestrationPartyIdentity as OrchestrationCallerIdentity } from '
 import { OrchestrationError } from '../../../../orchestration/orchestration-error'
 import type { RunRow } from '../../../../orchestration/db/orchestration-records'
 import type { RpcContext } from '../../../core'
-import type { OrcaRuntimeService } from '../../../../orca-runtime'
+import type { MioRuntimeService } from '../../../../mio-runtime'
 import type { SendParams } from './send-params'
 import {
   botAddressReach,
@@ -54,7 +54,7 @@ type SendParamsInput = Pick<
 
 /** Whether an address could reach a bot; decided without waiting, so other mail is stored as before. */
 export function mayReachBot(
-  runtime: OrcaRuntimeService,
+  runtime: MioRuntimeService,
   to: string,
   sender: OrchestrationCallerIdentity
 ): boolean {
@@ -112,7 +112,7 @@ export async function sendToBot(
 }
 
 type SendBotRequestArgs = {
-  runtime: OrcaRuntimeService
+  runtime: MioRuntimeService
   db: OrchestrationDb
   params: SendParamsInput
   from: string
@@ -123,7 +123,7 @@ type SendBotRequestArgs = {
   senderPaneKey: string | undefined
   recordMutationReceipt: ((receipt: unknown) => void) | undefined
   messageId?: string
-  /** Who sent it as the card shows them, for a sender this Orca has no record of (another computer's). */
+  /** Who sent it as the card shows them, for a sender this Mio has no record of (another computer's). */
   senderSnapshot?: string
   /** Its sender is an agent on a computer paired with this one, either side of the pairing. */
   pairedSender?: PairedSender
@@ -238,7 +238,7 @@ async function admitBotRequestMail(
   if (blocked) {
     return blockedReceipt(blocked).receipt
   }
-  // The whole payload is Orca's, so the receiving bot never reads the sender's own fields as these.
+  // The whole payload is Mio's, so the receiving bot never reads the sender's own fields as these.
   const payload = botRequestPayload(record, messageId, args.images)
   const request = {
     ...key,
@@ -274,7 +274,7 @@ async function admitBotRequestMail(
       priority: params.priority,
       threadId: params.threadId,
       payload,
-      orcaAuthored: 'bot-request' as const,
+      mioAuthored: 'bot-request' as const,
       senderPaneKey: args.senderPaneKey,
       runId: recipient.runId,
       answerSenderSnapshot: args.senderSnapshot

@@ -6,7 +6,7 @@ import { claudeCompactionIdentity } from '../structured/journal/claude-journal-c
 import { createClaudeTranscriptImportPlan } from './claude-transcript-import-plan'
 import { createClaudeTranscriptItemReader } from './claude-transcript-item-reader'
 
-const SESSION = 'orca-chat'
+const SESSION = 'mio-chat'
 const PROVIDER = '2abbdce5-4589-40ed-b849-0cec8fcfda83'
 const at = (second: number) => `2026-11-25T10:00:${String(second).padStart(2, '0')}.000Z`
 
@@ -131,7 +131,7 @@ describe('Claude compaction rows on transcript catch-up', () => {
     expect(unseen.compactions.map((row) => agentJournalItemKey(row.identity))).toEqual([liveKey])
   })
 
-  it('leaves boundaries Orca already showed, or could have, to the live writer', async () => {
+  it('leaves boundaries Mio already showed, or could have, to the live writer', async () => {
     // Older builds saved /compact under the command's own key and no automatic row at all.
     const savedTurn = await catchUp(
       [prompt('u1', null, 1), boundary('b1', 'u1', 2)],
@@ -158,7 +158,7 @@ describe('Claude compaction rows on transcript catch-up', () => {
     )
     expect(beforeSaved.keys).not.toContain(liveKey)
 
-    // Orca's /compact wrote its own row live, which catch-up cannot see before the command row.
+    // Mio's /compact wrote its own row live, which catch-up cannot see before the command row.
     const manual = await catchUp([prompt('u1', null, 1), ...manualCompact('u1')], [])
     expect(manual.compactions).toEqual([])
   })

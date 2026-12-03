@@ -10,8 +10,8 @@ import {
   type HarnessRuleMode
 } from '../../../../shared/harness/harness-policy'
 
-const LOCAL_STORAGE_KEY = 'orca.workbench.harnessPolicy.v1'
-export const HARNESS_POLICY_REL_PATH = '.orca/harness.yml'
+const LOCAL_STORAGE_KEY = 'mio.workbench.harnessPolicy.v1'
+export const HARNESS_POLICY_REL_PATH = '.mio/harness.yml'
 
 function normalizeMode(raw: unknown, fallback: HarnessRuleMode): HarnessRuleMode {
   return raw === 'block' || raw === 'warn' || raw === 'off' ? raw : fallback

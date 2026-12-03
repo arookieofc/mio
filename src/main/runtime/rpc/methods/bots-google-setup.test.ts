@@ -87,7 +87,7 @@ vi.mock('../../../bots/bot-chat-session', () => ({
   })
 }))
 vi.mock('./bots-connector-offer', () => ({
-  offerConnectorCard: async (...args: [unknown, unknown, unknown, unknown, string]) => {
+  offerConnectmiord: async (...args: [unknown, unknown, unknown, unknown, string]) => {
     state.offers += 1
     return {
       shown: state.shown,
@@ -117,7 +117,7 @@ const context = {
 let dir: string
 let runs: GoogleSetupRuns
 beforeEach(() => {
-  dir = mkdtempSync(join(tmpdir(), 'orca-google-setup-start-'))
+  dir = mkdtempSync(join(tmpdir(), 'mio-google-setup-start-'))
   runs = new GoogleSetupRuns(() => join(dir, 'runs.json'))
   state.runs = runs
   state.offers = 0
@@ -181,7 +181,7 @@ describe('bots.googleSetup.write start with an app already here', () => {
   })
 })
 
-describe('bots.googleSetup.start from Orca with newApp', () => {
+describe('bots.googleSetup.start from Mio with newApp', () => {
   it('starts a new-app run in the bot chat, and the old key is not its key', async () => {
     const { run } = await start.handler({ botId: BOT.id, from: 'settings', newApp: true }, context)
     expect(run).toMatchObject({ state: 'running', mode: 'unchosen', newApp: true })
@@ -189,7 +189,7 @@ describe('bots.googleSetup.start from Orca with newApp', () => {
       kind: 'no-key'
     })
     expect(state.lines).toEqual([
-      'Setup of a new Google app started by your owner (from settings). Run `orca bot google-setup show` and carry on from there.'
+      'Setup of a new Google app started by your owner (from settings). Run `mio bot google-setup show` and carry on from there.'
     ])
   })
 
@@ -402,7 +402,7 @@ describe('a step handed to the owner that they finished outside its card', () =>
     expect(runs.get(BOT.id)?.steps.connect).toBeUndefined()
   })
 
-  it("takes the bot's done and a late Done card answer once Orca finished the run", async () => {
+  it("takes the bot's done and a late Done card answer once Mio finished the run", async () => {
     saveStuckRun()
     state.accounts = [account('ready')]
     await read.handler({ botId: BOT.id }, context)

@@ -1,7 +1,7 @@
 import { getClaudeAgentViewService } from '../../../claude/agent-view/agent-view-service'
 import { inheritOmpLaunchEnvironment } from '../host-env/omp-launch-environment'
 import { getAppEnvironment } from '../../../../shared/app-lifecycle/app-environment'
-import type { OrcaRuntimeService } from '../../../runtime/orca-runtime'
+import type { MioRuntimeService } from '../../../runtime/mio-runtime'
 import type { GlobalSettings } from '../../../../shared/settings/global-settings-types'
 import { isAgentStatusHooksEnabled } from '../../../../shared/agent-hook-listener/configuration/agent-status-hooks-setting'
 import { isPwshAvailableAsync } from '../../../pty/shell-startup/pwsh'
@@ -9,9 +9,9 @@ import { LocalPtyProvider } from '../../../providers/local-pty/local-pty-provide
 import type { LocalPtyProviderOptions } from '../../../providers/local-pty/local-pty-provider-types'
 import { runAsWslLaunchUserAct } from '../../../wsl/discovery/wsl-background-exec-gate'
 import {
-  addOrcaWslInteropEnv,
+  addMioWslInteropEnv,
   stampWslOrchestrationCompatibilityHost
-} from '../../../pty/shell-startup/wsl-orca-env'
+} from '../../../pty/shell-startup/wsl-mio-env'
 import type { CodexAccountSelectionTarget } from '../../../../shared/agent-accounts/codex/codex-selection-lane'
 import { buildPtyHostEnv } from '../host-env/assembly'
 import { detectBareShellPluginAgentsOnPath } from '../../../agent-hooks/installation/bare-shell-plugin-agent-presence'
@@ -19,19 +19,19 @@ import { stampRuntimeSourceEnv } from '../../../../shared/remote-runtime/host-ca
 import { getRuntimeSourceStamp } from '../../../runtime/hosts/platform-probe/host-descriptor'
 import {
   getCompatibleSelectedCodexHomePath,
-  shouldStripInheritedOrcaCodexHome
+  shouldStripInheritedMioCodexHome
 } from '../host-env/codex-home'
 import type { GetSelectedCodexHomePath } from '../host-env/types'
 import { isCurrentPtyExit, ptyOwnership } from './ownership-state'
 import { localProvider } from './registry'
 import { clearProviderPtyState } from './state-cleanup'
 import { visibleRendererPtys } from '../delivery/visibility-state'
-import { ORCA_LAYOUT_OWNER_IS_MAIN } from '../../../../shared/workspace-layout/layout-owner-switch'
+import { MIO_LAYOUT_OWNER_IS_MAIN } from '../../../../shared/workspace-layout/layout-owner-switch'
 import { awaitExplicitAgentPluginGuestReadiness } from '../../../agent-hooks/wsl-relay/wsl-agent-plugin-readiness'
 import { prepareAntigravityAccountForLaunch } from '../../../antigravity/native-account-launch'
 
 export function configureLocalPtyProvider(args: {
-  runtime?: OrcaRuntimeService
+  runtime?: MioRuntimeService
   getSettings?: () => GlobalSettings
   getSelectedCodexHomePath?: GetSelectedCodexHomePath
   trustedTerminalHandleEnv: Set<string>
@@ -96,7 +96,7 @@ export function configureLocalPtyProvider(args: {
       userDataPath: getAppEnvironment().getPath('userData'),
       selectedCodexHomePath,
       skipCodexHomeEnv,
-      stripInheritedOrcaCodexHome: shouldStripInheritedOrcaCodexHome({
+      stripInheritedMioCodexHome: shouldStripInheritedMioCodexHome({
         target: codexSelectionTarget,
         selectedCodexHomePath,
         skipCodexHomeEnv,
@@ -115,16 +115,16 @@ export function configureLocalPtyProvider(args: {
       routeBrowserOpensToClient: runtime?.shouldRelayTerminalBrowserOpens?.()
     })
     // Supply terminal identity at process start so agents can address orchestration without another RPC.
-    const requestedHandle = baseEnv.ORCA_TERMINAL_HANDLE
+    const requestedHandle = baseEnv.MIO_TERMINAL_HANDLE
     const preAllocatedHandle =
       requestedHandle && trustedTerminalHandleEnv.has(requestedHandle)
         ? requestedHandle
         : runtime?.preAllocateHandleForPty(id)
     if (requestedHandle && requestedHandle !== preAllocatedHandle) {
-      delete env.ORCA_TERMINAL_HANDLE
+      delete env.MIO_TERMINAL_HANDLE
     }
     if (preAllocatedHandle) {
-      env.ORCA_TERMINAL_HANDLE = preAllocatedHandle
+      env.MIO_TERMINAL_HANDLE = preAllocatedHandle
     }
     stampWslOrchestrationCompatibilityHost(
       env,
@@ -136,7 +136,7 @@ export function configureLocalPtyProvider(args: {
       getRuntimeSourceStamp(runtime, getAppEnvironment().getPath('userData'))
     )
     if (ctx?.isWsl === true) {
-      addOrcaWslInteropEnv(env)
+      addMioWslInteropEnv(env)
     }
     return env
   }
@@ -162,7 +162,7 @@ export function configureLocalPtyProvider(args: {
       if (!isCurrentPtyExit({ id, incarnationId })) {
         return
       }
-      const viewShown = ORCA_LAYOUT_OWNER_IS_MAIN && visibleRendererPtys.has(id)
+      const viewShown = MIO_LAYOUT_OWNER_IS_MAIN && visibleRendererPtys.has(id)
       clearProviderPtyState(id, { exitProven: true })
       ptyOwnership.delete(id)
       runtime?.onPtyExit(id, code, incarnationId, {

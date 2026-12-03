@@ -1,4 +1,4 @@
-// This host's link to the Orca Cloud connector, as whichever Orca account it is signed in to.
+// This host's link to the Mio Cloud connector, as whichever Mio account it is signed in to.
 import { connectorAccountName } from './connector-token-mint'
 import type { z } from 'zod'
 import type { ConnectorCloudStatus } from '../../shared/bots/connector-cloud-status'
@@ -8,7 +8,7 @@ import {
   type ConnectorResult
 } from './connector-cloud-request'
 import { ConnectorPollClient } from './connector-poll-client'
-import { ConnectorAccountTransport, type ConnectorCallOptions } from './connector-transport'
+import { ConnectorAccountTransport, type ConnectmiollOptions } from './connector-transport'
 import { ConnectorTurnEvents } from './connector-turn-events'
 import { ConnectorReach } from './connector-reach'
 import { connectorRefResolver, type ConnectorRefResolver } from './connector-ref-resolution'
@@ -48,7 +48,7 @@ export class ConnectorCloud {
     this.lastAccount = options.account()
   }
 
-  /** The signed-in Orca account the connector acts as, or null. */
+  /** The signed-in Mio account the connector acts as, or null. */
   signedInAccount(): string | null {
     return this.activeAccount()
   }
@@ -73,7 +73,7 @@ export class ConnectorCloud {
   /** The poll answered (after its own outage or not), or a sign-in: a bot picture owed may go again. */
   readonly onBack: ConnectorReach['onBack'] = (listener) => this.reach.onBack(listener)
 
-  /** From now on, hold the poll whenever an Orca account is signed in and the machine wants the connection. */
+  /** From now on, hold the poll whenever an Mio account is signed in and the machine wants the connection. */
   connect(): void {
     if (this.connected) {
       return
@@ -121,7 +121,7 @@ export class ConnectorCloud {
     this.options.onStatusChanged?.()
   }
 
-  /** Whether the cloud stopped the connection until this computer signs in to Orca again. */
+  /** Whether the cloud stopped the connection until this computer signs in to Mio again. */
   needsSignIn(): boolean {
     return connectorStopNeedsSignIn(this.clientStop)
   }
@@ -158,7 +158,7 @@ export class ConnectorCloud {
   }
 
   /**
-   * Signed out (or refused until it signs in again), a running poll that can't reach Orca Cloud, one
+   * Signed out (or refused until it signs in again), a running poll that can't reach Mio Cloud, one
    * the cloud refuses with a reason for the owner, or fine.
    */
   status(): ConnectorCloudStatus {
@@ -209,7 +209,7 @@ export class ConnectorCloud {
     path: string,
     body: unknown,
     schema: TSchema,
-    options?: ConnectorCallOptions
+    options?: ConnectmiollOptions
   ): Promise<ConnectorResult<z.infer<TSchema>>> {
     const account = this.activeAccount()
     return account ? await this.transportFor(account).call(path, body, schema, options) : SIGNED_OUT
@@ -307,8 +307,8 @@ export class ConnectorCloud {
     return this.client?.cloudFeatures ?? null
   }
 
-  /** The signed-in Orca account's name, as a mirrored Slack post names its author. */
-  orcaAccountName(): string {
+  /** The signed-in Mio account's name, as a mirrored Slack post names its author. */
+  mioAccountName(): string {
     return connectorAccountName(this.options.userDataPath)
   }
 
@@ -340,14 +340,14 @@ export class ConnectorCloud {
     return this.events?.turnEndPending(conversation, turnId) ?? false
   }
 
-  /** Null while no client runs: signed out, no bot the cloud can reach, or Orca quitting. */
+  /** Null while no client runs: signed out, no bot the cloud can reach, or Mio quitting. */
   reply(
     ...args: Parameters<ConnectorPollClient['reply']>
   ): ReturnType<ConnectorPollClient['reply']> | null {
     return this.client?.reply(...args) ?? null
   }
 
-  /** Null while no client runs: signed out, no bot the cloud can reach, or Orca quitting. */
+  /** Null while no client runs: signed out, no bot the cloud can reach, or Mio quitting. */
   postAsBot(
     ...args: Parameters<ConnectorPollClient['postAsBot']>
   ): ReturnType<ConnectorPollClient['postAsBot']> | null {

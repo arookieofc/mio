@@ -1,4 +1,4 @@
-/** Admit, refuse duplicate orcad ownership, connect (possibly booting), then persist the environment and WSL record. */
+/** Admit, refuse duplicate miod ownership, connect (possibly booting), then persist the environment and WSL record. */
 import { errorMessage } from '../../../shared/errors/error-message'
 import { addWslHostEnvironment } from '../../../shared/remote-runtime/host-store/runtime-environment-wsl-host-store'
 import {
@@ -16,9 +16,9 @@ import {
 } from './wsl-host-add-admission'
 import { abandonWslHostAdd, connectForWslHostAdd } from './wsl-host-first-connect'
 import type { WslHostConnector, WslHostServiceDependencies } from './wsl-host-connector-contract'
-import { wslHostSshManagedRefusal } from './wsl-host-ssh-orcad-conflict'
-import type { WslOrcadConnection } from '../orcad/wsl-orcad-connection-types'
-import { defaultWslOrcadEnvironmentId } from '../orcad/wsl-orcad-deploy'
+import { wslHostSshManagedRefusal } from './wsl-host-ssh-miod-conflict'
+import type { WslMiodConnection } from '../miod/wsl-miod-connection-types'
+import { defaultWslMiodEnvironmentId } from '../miod/wsl-miod-deploy'
 
 /** What registration reads from and reports to the service that owns the hosts. */
 export type WslHostRegistrationContext = {
@@ -33,7 +33,7 @@ export type WslHostRegistrationContext = {
   recordForEnvironment: (
     environmentId: string
   ) => WslHostDeploymentRecord | null | Promise<WslHostDeploymentRecord | null>
-  setReady: (record: WslHostDeploymentRecord, connection: WslOrcadConnection) => void
+  setReady: (record: WslHostDeploymentRecord, connection: WslMiodConnection) => void
 }
 
 export async function registerWslHost(
@@ -65,12 +65,12 @@ export async function registerWslHost(
   const { distro } = admission
   const userDataPath = context.deps.userDataPath()
   const sharing = await wslHostSshManagedRefusal(distro.name, userDataPath, (name) =>
-    context.wsl().readOrcadPublicKey(name)
+    context.wsl().readMiodPublicKey(name)
   )
   if (sharing) {
     return sharing
   }
-  const environmentId = defaultWslOrcadEnvironmentId(distro.name)
+  const environmentId = defaultWslMiodEnvironmentId(distro.name)
   const connected = await connectForWslHostAdd(context.wsl(), distro.name, () =>
     generation === context.disableGeneration()
       ? wslHostNewWorkRefusal(context.deps)
@@ -107,7 +107,7 @@ export async function registerWslHost(
 }
 
 /** The account the Add's server runs as, pinned so a later default-user change keeps it (#49180). */
-function pinnedUser(connection: WslOrcadConnection): { linuxUser?: string } {
+function pinnedUser(connection: WslMiodConnection): { linuxUser?: string } {
   const linuxUser = pinnableWslLinuxUser(connection.linuxUser)
   return linuxUser ? { linuxUser } : {}
 }

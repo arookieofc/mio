@@ -42,7 +42,7 @@ describe('Codex quota poll home for a WSL account (E9)', () => {
 
   it('skips a home that lives in a distro other than the one it read as running', async () => {
     // The gated default runs, but the account's home is in a stopped distro.
-    const h = harness(['Ubuntu'], () => homeIn('orca-w'))
+    const h = harness(['Ubuntu'], () => homeIn('mio-w'))
 
     const resolution = await resolveCodexRateLimitHomeUnlessStopped(
       h.source,

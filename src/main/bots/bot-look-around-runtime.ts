@@ -5,7 +5,7 @@ import {
 } from '../providers/accounts/selected-saved-account'
 import { folderWorkspaceKey } from '../../shared/workspace/identity/workspace-scope'
 import type { AutomationService } from '../automations/automation-service'
-import type { OrcaRuntimeService } from '../runtime/orca-runtime'
+import type { MioRuntimeService } from '../runtime/mio-runtime'
 import { botTurns, runtimeBotAutomationSessions } from './bot-automation-sessions'
 import { systemBackgroundRunPower } from './bot-background-run-power'
 import { requireStructuredHost } from './bot-chat-session'
@@ -25,7 +25,7 @@ const runners = new WeakMap<object, BotLookAroundRunner>()
 const continuedLookWatches = new WeakSet<object>()
 
 export function isRegisteredLookOpening(
-  runtime: OrcaRuntimeService,
+  runtime: MioRuntimeService,
   botId: string,
   sessionId: string,
   clientMessageId: string
@@ -33,7 +33,7 @@ export function isRegisteredLookOpening(
   return runners.get(runtime)?.ownsOpening(botId, sessionId, clientMessageId) ?? false
 }
 
-export function runtimeLookAroundRunner(runtime: OrcaRuntimeService): BotLookAroundRunner {
+export function runtimeLookAroundRunner(runtime: MioRuntimeService): BotLookAroundRunner {
   watchContinuedLooksOnce(runtime)
   const existing = runners.get(runtime)
   if (existing) {
@@ -86,7 +86,7 @@ export function runtimeLookAroundRunner(runtime: OrcaRuntimeService): BotLookAro
 
 /** A look its usage limit stopped finishes in the turn that continues it, whoever sends it.
  *  Watched once per runtime; a host that couldn't start yet is tried again on the next call. */
-function watchContinuedLooksOnce(runtime: OrcaRuntimeService): void {
+function watchContinuedLooksOnce(runtime: MioRuntimeService): void {
   if (continuedLookWatches.has(runtime)) {
     return
   }
@@ -103,7 +103,7 @@ function watchContinuedLooksOnce(runtime: OrcaRuntimeService): void {
  *  while it runs. */
 export function bindLookAroundToAutomations(
   service: Pick<AutomationService, 'onTick'>,
-  runtime: OrcaRuntimeService
+  runtime: MioRuntimeService
 ): void {
   // A new saved account lifts a look's wait for the limit another account hit: look now.
   onSavedAccountSelected(() => {

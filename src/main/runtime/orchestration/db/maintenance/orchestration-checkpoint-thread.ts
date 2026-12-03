@@ -189,7 +189,7 @@ export function checkpointOffMainThread(orchestrationDb: OrchestrationDb): () =>
     let spawned: ReturnType<typeof spawnWorkerThread>
     try {
       spawned = spawnWorkerThread(checkpointWorkerSource, {
-        name: 'orca-orchestration-checkpoint',
+        name: 'mio-orchestration-checkpoint',
         eval: true,
         workerData: {
           filename,

@@ -6,7 +6,7 @@ import type {
 } from '../../../jira/jira-saved-filters'
 import type { BrowserTabCreateRequest } from '../../../browser/workspaces/browser-tab-create-request'
 import type { MarkdownDocument } from '../../../file-listing/file-document'
-import type { PersistedUIState } from '../../../orca-profiles/persisted-ui-state-types'
+import type { PersistedUIState } from '../../../mio-profiles/persisted-ui-state-types'
 import type { RuntimeNavigationTarget } from '../../../remote-runtime/session-graph/runtime-navigation'
 import type {
   ProjectMovePauseRequest,
@@ -60,7 +60,7 @@ export type UiCommandEventApi = UiTerminalSessionCommandEventApi & {
   quitAfterStoppingAllSessions?: () => Promise<boolean>
   onOpenSkillShare: (callback: (shareId: string) => void) => () => void
   consumePendingSkillShare: () => Promise<string | null>
-  /** Raw `orca://plugins/...` link; the renderer validates it. */
+  /** Raw `mio://plugins/...` link; the renderer validates it. */
   onOpenPluginInstallLink: (callback: (link: string) => void) => () => void
   consumePendingPluginInstallLink: () => Promise<string | null>
   /** OS "Open With" Markdown/CSV/TSV documents; the local IPC name is retained. */

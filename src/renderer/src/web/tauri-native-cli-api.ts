@@ -4,7 +4,7 @@ import { callRuntimeResult } from './runtime/client/web-runtime-calls'
 
 type CliApi = NonNullable<Partial<PreloadApi>['cli']>
 
-/** Routes CLI registration through the paired local orcad instead of the browser fallback. */
+/** Routes CLI registration through the paired local miod instead of the browser fallback. */
 export function createTauriNativeCliApi(): CliApi {
   return {
     getInstallStatus: () => callRuntimeResult<CliInstallStatus>('cli.getInstallStatus'),

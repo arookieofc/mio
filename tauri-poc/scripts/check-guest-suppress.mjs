@@ -8,7 +8,7 @@ import { assertReadyHidden, connectDevelopmentRenderer } from './hidden-renderer
 
 // Live Windows proof for guest suppression of handled chords: the main renderer publishes the live keybinding-registry chord set, Rust pushes it into every guest page load and re-pushes it into all live guests whenever the set changes, and the guest init script preventDefaults handled chords. Live registry updates reach the sitting page without reload, and unhandled chords are left alone. Refuses visible windows and foreign checkouts like the sibling checks.
 const root = resolve(fileURLToPath(new URL('../..', import.meta.url)))
-const endpoint = process.env.ORCA_TAURI_CDP_ENDPOINT ?? 'http://127.0.0.1:9224'
+const endpoint = process.env.MIO_TAURI_CDP_ENDPOINT ?? 'http://127.0.0.1:9224'
 const HOST = '127.0.0.1'
 const PORT = 19232
 const PAGE_ID = `e2e-guest-suppress-${Date.now().toString(36)}`
@@ -91,7 +91,7 @@ try {
 
   let installed = false
   for (let attempt = 0; attempt < 100; attempt++) {
-    installed = await childEvaluate(page, 'window.__orcaGuestShortcutInstalled === true')
+    installed = await childEvaluate(page, 'window.__mioGuestShortcutInstalled === true')
     if (installed) {
       break
     }

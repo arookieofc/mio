@@ -16,7 +16,7 @@ function match(query: string, paths: { secondary: string[]; container: string[] 
     containerSecondaryTexts: paths.container,
     worktreeName: 'Notification revamp',
     branch: 'demo/notification-revamp',
-    repoName: 'acme/orca'
+    repoName: 'acme/mio'
   })
   return matchPaletteTabDocument(document, prepared)
 }

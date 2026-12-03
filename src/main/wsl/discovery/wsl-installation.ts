@@ -1,7 +1,7 @@
-import { runProcess } from '@orca/process-host'
-import { latchWslNotInstalled } from '@orca/process-host/wsl-not-installed-latch'
-import type { ProcessResult, ProcessSpec } from '@orca/process-host/process-spec'
-import { windowsSystem32Binary } from '@orca/process-host/windows-system-binary'
+import { runProcess } from '@mio/process-host'
+import { latchWslNotInstalled } from '@mio/process-host/wsl-not-installed-latch'
+import type { ProcessResult, ProcessSpec } from '@mio/process-host/process-spec'
+import { windowsSystem32Binary } from '@mio/process-host/windows-system-binary'
 import { resolveWslInteropSpawnCwd } from '../execution/wsl-interop-spawn-directory'
 import { loadWindowsNativeRegistry } from '../../windows/windows-native-registry'
 
@@ -79,7 +79,7 @@ function rememberInstallation(found: WslInstallation): WslInstallation {
   } else {
     unknownUntilMs = Date.now() + UNKNOWN_INSTALLATION_TTL_MS
   }
-  // Confirmed absence lasts for the session: installing WSL while Orca runs needs a restart.
+  // Confirmed absence lasts for the session: installing WSL while Mio runs needs a restart.
   if (found === 'absent') {
     latchWslNotInstalled()
   }

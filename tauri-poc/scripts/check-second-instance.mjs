@@ -7,7 +7,7 @@ import { setTimeout as delay } from 'node:timers/promises'
 import { fileURLToPath } from 'node:url'
 import { assertReadyHidden, connectDevelopmentRenderer } from './hidden-renderer-connection.mjs'
 const root = resolve(fileURLToPath(new URL('../..', import.meta.url)))
-const endpoint = process.env.ORCA_TAURI_CDP_ENDPOINT ?? 'http://127.0.0.1:9224'
+const endpoint = process.env.MIO_TAURI_CDP_ENDPOINT ?? 'http://127.0.0.1:9224'
 const connections = new Set()
 // Live Windows proof for single-instance enforcement: a second OS launch exits
 // fast, its argv reaches the running app as a second-instance payload, opened
@@ -26,7 +26,7 @@ const invoke = (page, cmd, payload) =>
     [cmd, payload]
   )
 let page
-const scratch = mkdtempSync(join(tmpdir(), 'orca-second-instance-'))
+const scratch = mkdtempSync(join(tmpdir(), 'mio-second-instance-'))
 try {
   page = await connectDevelopmentRenderer(endpoint, connections)
   await assertReadyHidden(page, root)
@@ -47,12 +47,12 @@ try {
     })
   })
   step('listeners installed')
-  const exe = join(root, 'tauri-poc', 'src-tauri', 'target', 'debug', 'orca-tauri-poc.exe')
-  const link = 'orca://skills/share/probe-7'
+  const exe = join(root, 'tauri-poc', 'src-tauri', 'target', 'debug', 'mio-tauri-poc.exe')
+  const link = 'mio://skills/share/probe-7'
   const child = spawn(exe, [doc, link, '--open-settings'], {
     cwd: scratch,
     windowsHide: true,
-    env: { ...process.env, ORCA_BACKGROUND_LAUNCH: '1' }
+    env: { ...process.env, MIO_BACKGROUND_LAUNCH: '1' }
   })
   const exited = await new Promise((res) => {
     const timer = setTimeout(() => res('timeout'), 60000)

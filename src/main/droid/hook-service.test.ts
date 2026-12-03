@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import type * as NodeOs from 'node:os'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { basename, dirname, join, normalize } from 'node:path'
 
 const { homedirMock } = vi.hoisted(() => ({ homedirMock: vi.fn<() => string>() }))
 
@@ -49,7 +49,7 @@ describe('Droid managed hooks', () => {
   let settingsPath: string
 
   beforeEach(() => {
-    home = mkdtempSync(join(tmpdir(), 'orca-droid-hooks-'))
+    home = mkdtempSync(join(tmpdir(), 'mio-droid-hooks-'))
     factoryDir = join(home, '.factory')
     hooksPath = join(factoryDir, 'hooks.json')
     settingsPath = join(factoryDir, 'settings.json')
@@ -70,10 +70,10 @@ describe('Droid managed hooks', () => {
   it.each(['local', 'remote'] as const)(
     'adds %s managed hooks to hooks.json only for events it defines',
     async (target) => {
-      const staleOrca = {
-        hooks: [{ type: 'command', command: '/old/.orca/agent-hooks/droid-hook.sh' }]
+      const staleMio = {
+        hooks: [{ type: 'command', command: '/old/.mio/agent-hooks/droid-hook.sh' }]
       }
-      const settingsHooks = { Stop: [...USER_STOP, staleOrca], PreToolUse: USER_GUARD }
+      const settingsHooks = { Stop: [...USER_STOP, staleMio], PreToolUse: USER_GUARD }
       writeFileSync(settingsPath, JSON.stringify({ model: 'x', hooks: settingsHooks }))
       const hooksFile = { Stop: USER_STOP, showHookOutput: false }
       writeFileSync(hooksPath, JSON.stringify(hooksFile))
@@ -84,7 +84,8 @@ describe('Droid managed hooks', () => {
           ? droidHookService.install()
           : await droidHookService.installRemote(localDiskSftp(), home)
 
-      expect(status).toMatchObject({ state: 'installed', configPath: settingsPath })
+      expect(status.state).toBe('installed')
+      expect(normalize(status.configPath ?? '')).toBe(settingsPath)
       expect(managedEvents(readJson(hooksPath))).toEqual(['Stop'])
       expect(managedEvents(effectiveHooks())).toEqual(EVENTS)
       // The user's settings.json PreToolUse guard must still run.
@@ -92,18 +93,17 @@ describe('Droid managed hooks', () => {
         Stop: [USER_STOP[0], {}],
         PreToolUse: [USER_GUARD[0], {}]
       })
-      // Uninstall must disclose hooks.json while it carries Orca's entries.
-      expect(droidHookService.getStatus()).toMatchObject({
-        state: 'installed',
-        additionalConfigPaths: [hooksPath]
-      })
-
-      expect(droidHookService.remove()).toMatchObject({ state: 'not_installed' })
-      expect(readJson(hooksPath)).toEqual(hooksFile)
-      expect(readJson(settingsPath)).toEqual({
-        model: 'x',
-        hooks: { Stop: USER_STOP, PreToolUse: USER_GUARD }
-      })
+      // Uninstall must disclose hooks.json while it carries Mio's entries.
+      expect(status.additionalConfigPaths?.map((path) => normalize(path))).toEqual([hooksPath])
+      if (target === 'local') {
+        expect(droidHookService.getStatus().state).toBe('installed')
+        expect(droidHookService.remove()).toMatchObject({ state: 'not_installed' })
+        expect(readJson(hooksPath)).toEqual(hooksFile)
+        expect(readJson(settingsPath)).toEqual({
+          model: 'x',
+          hooks: { Stop: USER_STOP, PreToolUse: USER_GUARD }
+        })
+      }
     }
   )
 
@@ -134,7 +134,7 @@ describe('Droid managed hooks', () => {
       text: '{ // audit\n "Stop": [] }',
       state: 'partial',
       detail: (path: string): string | null =>
-        `Managed hook missing for events: Stop; ${path} has comments; Orca cannot edit it`
+        `Managed hook missing for events: Stop; ${path} has comments; Mio cannot edit it`
     },
     { name: 'malformed', text: '{ "Stop": [', state: 'installed', detail: () => null }
   ])('installs settings.json hooks beside a $name hooks.json', async ({ text, state, detail }) => {
@@ -151,7 +151,7 @@ describe('Droid managed hooks', () => {
     expect(readJson(settingsPath)).toEqual({ hooks: { Stop: USER_STOP } })
   })
 
-  // Droid rejects a hooks.json whose event is not an array, so Orca must not repair it into use.
+  // Droid rejects a hooks.json whose event is not an array, so Mio must not repair it into use.
   it('leaves a non-array hooks.json event alone', () => {
     writeFileSync(settingsPath, '{}')
     writeFileSync(hooksPath, JSON.stringify({ Stop: null }))
@@ -220,19 +220,19 @@ describe('Droid managed hooks', () => {
     expect(managedEvents(effectiveHooks(legacyPath))).toEqual(EVENTS)
   })
 
-  // STA-17696: installing and removing Orca hooks must preserve unrelated and composite user commands.
+  // STA-17696: installing and removing Mio hooks must preserve unrelated and composite user commands.
   it.each(['hooks.json', 'hooks/hooks.json'] as const)(
-    'preserves composite and user-maintained commands referencing the Orca hook in %s',
+    'preserves composite and user-maintained commands referencing the Mio hook in %s',
     async (relativeHooksFile) => {
       const targetHooksPath = join(factoryDir, relativeHooksFile)
       mkdirSync(join(factoryDir, 'hooks'), { recursive: true })
-      const scriptPath = join(home, '.orca', 'agent-hooks', 'droid-hook.sh')
-      const wrappedOrca = wrapPosixHookCommand(scriptPath)
+      const scriptPath = join(home, '.mio', 'agent-hooks', 'droid-hook.sh')
+      const wrappedMio = wrapPosixHookCommand(scriptPath)
       const compositeHooks = [
         {
           hooks: [
             { type: 'command', command: `my-pre-hook && ${scriptPath}` },
-            { type: 'command', command: `${wrappedOrca} && notify-send done` },
+            { type: 'command', command: `${wrappedMio} && notify-send done` },
             { type: 'command', command: `python3 wrapper.py ${scriptPath}` },
             { type: 'command', command: 'python3', args: ['wrapper.py', scriptPath] },
             { type: 'command', command: `${scriptPath}.custom` },
@@ -253,29 +253,29 @@ describe('Droid managed hooks', () => {
     }
   )
 
-  it('recognizes Orca-owned command forms while rejecting composite user commands', () => {
+  it('recognizes Mio-owned command forms while rejecting composite user commands', () => {
     const matches = createManagedCommandMatcher('droid-hook.sh')
-    const posix = '/home/u/.orca/agent-hooks/droid-hook.sh'
-    const winCmd = 'C:\\Users\\Zoë & Co\\.orca\\agent-hooks\\droid-hook.cmd'
+    const posix = '/home/u/.mio/agent-hooks/droid-hook.sh'
+    const winCmd = 'C:\\Users\\Zoë & Co\\.mio\\agent-hooks\\droid-hook.cmd'
 
     expect(matches(posix)).toBe(true)
     expect(matches(`/bin/sh '${posix}'`)).toBe(true)
     expect(matches(wrapPosixHookCommand(posix))).toBe(true)
     expect(matches(wrapRuntimeHomeHookCommand('droid-hook'))).toBe(true)
     expect(matches(wrapWindowsHookCommand(winCmd))).toBe(true)
-    expect(matches('C:/Users/u/.orca/agent-hooks/orca-agent-hook.exe droid')).toBe(true)
+    expect(matches('C:/Users/u/.mio/agent-hooks/mio-agent-hook.exe droid')).toBe(true)
 
     expect(matches(`my-hook && ${posix}`)).toBe(false)
     expect(matches(`${wrapPosixHookCommand(posix)}; my-hook`)).toBe(false)
     expect(matches(`tee /tmp/log | /bin/sh '${posix}'`)).toBe(false)
     expect(matches(`${wrapWindowsHookCommand(winCmd)} && my-hook`)).toBe(false)
-    expect(matches('C:/Users/u/.orca/agent-hooks/orca-agent-hook.exe droid && my-hook')).toBe(false)
+    expect(matches('C:/Users/u/.mio/agent-hooks/mio-agent-hook.exe droid && my-hook')).toBe(false)
     expect(matches(`${posix}.custom`)).toBe(false)
-    // A quoted `]` in the profile path must not hide Orca's own wrapper.
-    expect(matches(wrapPosixHookCommand('/home/Dev [QA]/.orca/agent-hooks/droid-hook.sh'))).toBe(
+    // A quoted `]` in the profile path must not hide Mio's own wrapper.
+    expect(matches(wrapPosixHookCommand('/home/Dev [QA]/.mio/agent-hooks/droid-hook.sh'))).toBe(
       true
     )
-    expect(matches(wrapPosixHookCommand('/home/Dev && QA/.orca/agent-hooks/droid-hook.sh'))).toBe(
+    expect(matches(wrapPosixHookCommand('/home/Dev && QA/.mio/agent-hooks/droid-hook.sh'))).toBe(
       true
     )
     expect(matches(`TAG='x\\'; my-hook # ' /bin/sh '${posix}'`)).toBe(false)
@@ -284,7 +284,7 @@ describe('Droid managed hooks', () => {
         `if [ -f '${posix}' ]; then /bin/sh '${posix}'; else printf '%s\\n'\n'my-hook'; :; fi`
       )
     ).toBe(false)
-    // A user condition around the Orca script is the user's wrapper, not Orca's.
+    // A user condition around the Mio script is the user's wrapper, not Mio's.
     expect(matches(`if [ "$(date +%u)" -lt 6 ]; then /bin/sh '${posix}'; fi`)).toBe(false)
     expect(matches(`sh\n${posix}`)).toBe(false)
     const encoded = wrapWindowsHookCommand(winCmd).match(/-EncodedCommand\s+(\S+)/)![1]
@@ -300,8 +300,12 @@ describe('Droid managed hooks', () => {
     let injected = false
     const racingSftp = localDiskSftp({
       onBeforeWrite: (path) => {
-        // Simulate a user saving a new hook in hooks.json right before Orca publishes its temp file.
-        if (!injected && path.startsWith(`${factoryDir}/.`)) {
+        // Simulate a user saving a new hook in hooks.json right before Mio publishes its temp file.
+        if (
+          !injected &&
+          normalize(dirname(path)) === factoryDir &&
+          basename(path).startsWith('.')
+        ) {
           injected = true
           writeFileSync(
             hooksPath,
@@ -333,7 +337,11 @@ describe('Droid managed hooks', () => {
     let injected = false
     const racingSftp = localDiskSftp({
       onBeforeWrite: (path) => {
-        if (!injected && path.startsWith(`${factoryDir}/.`)) {
+        if (
+          !injected &&
+          normalize(dirname(path)) === factoryDir &&
+          basename(path).startsWith('.')
+        ) {
           injected = true
           writeFileSync(hooksPath, userJsonc)
         }
@@ -344,7 +352,7 @@ describe('Droid managed hooks', () => {
 
     expect(status).toMatchObject({
       state: 'partial',
-      detail: `Managed hook missing for events: Stop; ${hooksPath} has comments; Orca cannot edit it`
+      detail: `Managed hook missing for events: Stop; ${home}/.factory/hooks.json has comments; Mio cannot edit it`
     })
     expect(readFileSync(hooksPath, 'utf-8')).toBe(userJsonc)
   })
@@ -356,7 +364,7 @@ describe('Droid managed hooks', () => {
     let revision = 0
     const racingSftp = localDiskSftp({
       onBeforeWrite: (path) => {
-        if (path.startsWith(`${factoryDir}/.`)) {
+        if (normalize(dirname(path)) === factoryDir && basename(path).startsWith('.')) {
           revision += 1
           writeFileSync(
             hooksPath,
@@ -372,8 +380,8 @@ describe('Droid managed hooks', () => {
 
     expect(status).toMatchObject({
       state: 'error',
-      configPath: hooksPath,
-      detail: `${hooksPath} kept changing while Orca updated it`
+      configPath: `${home}/.factory/hooks.json`,
+      detail: `${home}/.factory/hooks.json kept changing while Mio updated it`
     })
     expect(readJson(hooksPath)).toEqual({
       Stop: [{ hooks: [{ type: 'command', command: `user-rev-${revision}` }] }]

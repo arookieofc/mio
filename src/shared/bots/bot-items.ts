@@ -30,7 +30,7 @@ export function isOpenBotItemStatus(status: BotItemStatus): boolean {
 }
 
 /** Refused writes, by code: an item that isn't there, a closed item's fields, a field write from a bot
- *  that doesn't own it, a file a newer Orca changed, and a snooze from a view the bot has since changed. */
+ *  that doesn't own it, a file a newer Mio changed, and a snooze from a view the bot has since changed. */
 export const BOT_ITEM_ERROR_CODES = [
   'not_found',
   'item_closed',
@@ -164,7 +164,7 @@ export function botItemLinksOnePerChain(links: readonly BotItemLinkView[]): BotI
 export type BotItemActor =
   | { kind: 'bot'; botId: string; chatId: string }
   | { kind: 'owner'; device?: string }
-  | { kind: 'orca'; why: string }
+  | { kind: 'mio'; why: string }
 
 export const BOT_ITEM_EVENT_KINDS = [
   'made',

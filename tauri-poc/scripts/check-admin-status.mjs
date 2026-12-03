@@ -7,21 +7,21 @@ import { assertReadyHidden, connectDevelopmentRenderer } from './hidden-renderer
 
 // Live Windows proof for administrator-status parity: the renderer answer
 // must equal a direct probe of the same bundled launcher Electron main
-// runs (`orca.exe --orca-administrator-status`, 3s budget, trimmed
+// runs (`mio.exe --mio-administrator-status`, 3s budget, trimmed
 // true/false stdout). A missing launcher means null on both shells.
 const root = resolve(fileURLToPath(new URL('../..', import.meta.url)))
-const endpoint = process.env.ORCA_TAURI_CDP_ENDPOINT ?? 'http://127.0.0.1:9224'
+const endpoint = process.env.MIO_TAURI_CDP_ENDPOINT ?? 'http://127.0.0.1:9224'
 const connections = new Set()
 let page
 function directProbe() {
   if (process.platform !== 'win32') {
     return null
   }
-  const launcher = join(root, 'native', 'windows-cli-launcher', '.build', 'orca.exe')
+  const launcher = join(root, 'native', 'windows-cli-launcher', '.build', 'mio.exe')
   if (!existsSync(launcher)) {
     return null
   }
-  const probe = spawnSync(launcher, ['--orca-administrator-status'], {
+  const probe = spawnSync(launcher, ['--mio-administrator-status'], {
     timeout: 3000,
     encoding: 'utf8',
     maxBuffer: 64,

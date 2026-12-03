@@ -3,7 +3,7 @@
 // The agent or an editor can save at any moment, so the file is taken aside before its last check and
 // the edit goes in only where no newer save took the name: a save that lands meanwhile is kept.
 // (atomic-file-publication's guarded write is synchronous and repairs folder ACLs, which suits
-// Orca's own folders, not the user's home.)
+// Mio's own folders, not the user's home.)
 import { createHash, randomUUID } from 'node:crypto'
 import {
   chmod,
@@ -54,8 +54,8 @@ async function publishedPath(path: string): Promise<string> {
   }
 }
 
-/** Where a config waits while its edit is published; only Orca writes this name. */
-const heldPathOf = (target: string): string => `${target}.orca-publishing`
+/** Where a config waits while its edit is published; only Mio writes this name. */
+const heldPathOf = (target: string): string => `${target}.mio-publishing`
 
 /** Moves `source` over the rolling `.bak`, never through a symlinked one. */
 async function replaceBackup(source: string, backup: string): Promise<void> {
@@ -83,7 +83,7 @@ async function assertHardLinks(target: string): Promise<void> {
     await link(target, probe)
   } catch (error) {
     if (isHardLinkUnsupported(error)) {
-      throw Object.assign(new Error(`Orca can't edit ${target} safely on this drive`), {
+      throw Object.assign(new Error(`Mio can't edit ${target} safely on this drive`), {
         code: errnoCodeOrUnknown(error)
       })
     }
@@ -102,7 +102,7 @@ const oneAtATime = <T>(target: string, run: () => Promise<T>): Promise<T> =>
 export async function readAgentConfigText(path: string): Promise<string | null> {
   const target = await publishedPath(path)
   return oneAtATime(target, async () => {
-    // Orca quit while publishing an edit: the config goes back before anyone reads it.
+    // Mio quit while publishing an edit: the config goes back before anyone reads it.
     if (await lstatIfPresent(heldPathOf(target))) {
       await restoreHeldAgentConfig(heldPathOf(target), target)
     }
@@ -185,7 +185,7 @@ export async function writeAgentConfigIfUnchanged(
 }
 
 export type AgentConfigRemoval = {
-  /** Where this Orca holds the file while comparing it; two Orcas never share one. */
+  /** Where this Mio holds the file while comparing it; two Mios never share one. */
   held: string
   /** The emptied text, which needs no write; on a drive without hard links (where a held file
    *  can't go back safely) any other text is refused like every edit there. */
@@ -246,7 +246,7 @@ export async function removeAgentConfigIfUnchanged(
 
 /**
  * Puts a file a stopped removal left held back at `path`, never over a newer save there; that one
- * stays and the held bytes are kept beside it as `<path>.orca-kept-<content hash>`, as the guarded
+ * stays and the held bytes are kept beside it as `<path>.mio-kept-<content hash>`, as the guarded
  * sync helpers keep theirs. Throws, leaving it held for the next try, when neither name is free.
  */
 export async function restoreHeldAgentConfig(held: string, path: string): Promise<void> {
@@ -259,7 +259,7 @@ export async function restoreHeldAgentConfig(held: string, path: string): Promis
     }
     throw error
   }
-  const kept = `${path}.orca-kept-${createHash('sha256').update(bytes).digest('hex').slice(0, 16)}`
+  const kept = `${path}.mio-kept-${createHash('sha256').update(bytes).digest('hex').slice(0, 16)}`
   for (const target of [path, kept]) {
     const there = await readFile(target).catch(() => null)
     if (there?.equals(bytes) || (there === null && (await linkWithoutReplacing(held, target)))) {

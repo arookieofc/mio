@@ -7,7 +7,7 @@ afterEach(() => {
 })
 
 it('keeps task details in full text output and briefs only the spec', async () => {
-  const client = new RuntimeClient('/tmp/orca-unused', 1_000, null, null)
+  const client = new RuntimeClient('/tmp/mio-unused', 1_000, null, null)
   vi.spyOn(client, 'call').mockResolvedValue({
     id: 'req_tasks',
     ok: true,

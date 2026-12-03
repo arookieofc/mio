@@ -5,7 +5,7 @@ import {
   type CrewRecipientRun,
   type DispatchInput
 } from './crew-recipient-owner-queries'
-import type { OrcaSessionId } from '../../../../shared/agent-session/identity/orca-session-address'
+import type { MioSessionId } from '../../../../shared/agent-session/identity/mio-session-address'
 import { parsePaneKey } from '../../../../shared/workspace-layout/stable-pane-id'
 import type { OrchestrationDb } from '../db/orchestration-db'
 import {
@@ -26,7 +26,7 @@ import {
   createCrewRecipientWorkerFacts,
   type CrewRecipientKey as Key
 } from './crew-recipient-worker-facts'
-export type Recipient = OrcaSessionId | Key
+export type Recipient = MioSessionId | Key
 export type CrewRecipientTerminal = {
   livePane: (handle: string) => string | null
   process: (handle: string) => string | null
@@ -37,7 +37,7 @@ const sourceKey = (key: Key) => key.sourceKey ?? key.address
 export function createCrewRecipientInputs(
   db: OrchestrationDb,
   records: AgentSessionRecordReader | null,
-  canonical: (id: OrcaSessionId) => OrcaSessionId,
+  canonical: (id: MioSessionId) => MioSessionId,
   legacyOwner: () => ReturnType<OrchestrationDb['getLegacyAdoptedRunMailboxOwner']>
 ) {
   const query = crewRecipientOwnerQueries(db)
@@ -75,7 +75,7 @@ export function createCrewRecipientInputs(
     }
     const requested = missing.map((key) => ({
       key: sourceKey(key),
-      session: key.orcaSessionId,
+      session: key.mioSessionId,
       suffix: key.paneKey === null ? null : paneKeyMatchSuffix(key.paneKey)
     }))
     const rows = query.currentRuns(requested)
@@ -92,25 +92,20 @@ export function createCrewRecipientInputs(
   const keyForInput = (input: Recipient) =>
     typeof input === 'string'
       ? keyFor(input)
-      : input.orcaSessionId
-        ? keyFor(input.orcaSessionId)
+      : input.mioSessionId
+        ? keyFor(input.mioSessionId)
         : input
-  const paneFor = (key: Key) => (key.orcaSessionId ? livePane(key) : (key.paneKey ?? undefined))
+  const paneFor = (key: Key) => (key.mioSessionId ? livePane(key) : (key.paneKey ?? undefined))
   const prepare = (ids: Recipient[], viewer?: Key) => {
     const sessions = ids.flatMap((input) =>
-      typeof input === 'string' ? [input] : input.orcaSessionId ? [input.orcaSessionId] : []
+      typeof input === 'string' ? [input] : input.mioSessionId ? [input.mioSessionId] : []
     )
-    prepareIdentities(viewer?.orcaSessionId ? [...sessions, viewer.orcaSessionId] : sessions)
-    const actual = viewer?.orcaSessionId ? keyFor(viewer.orcaSessionId) : viewer
+    prepareIdentities(viewer?.mioSessionId ? [...sessions, viewer.mioSessionId] : sessions)
+    const actual = viewer?.mioSessionId ? keyFor(viewer.mioSessionId) : viewer
     const caller = actual
       ? {
           ...actual,
-          sourceKey: JSON.stringify([
-            'caller',
-            actual.address,
-            actual.paneKey,
-            actual.orcaSessionId
-          ])
+          sourceKey: JSON.stringify(['caller', actual.address, actual.paneKey, actual.mioSessionId])
         }
       : undefined
     const selected = ids.flatMap((id) => {
@@ -184,7 +179,7 @@ export function createCrewRecipientInputs(
     }
     return { kind: 'ready', id: run?.id } as const
   }
-  const fallback = (id: OrcaSessionId): boolean | undefined => {
+  const fallback = (id: MioSessionId): boolean | undefined => {
     if (!records) {
       return undefined
     }
@@ -223,7 +218,7 @@ export function createCrewRecipientInputs(
         return [...ids].sort()
       },
       fallback: () => {
-        const reachable = key.orcaSessionId ? fallback(key.orcaSessionId) : Boolean(key.paneKey)
+        const reachable = key.mioSessionId ? fallback(key.mioSessionId) : Boolean(key.paneKey)
         if (reachable === undefined) {
           throw new Error('Crew recipient source is unavailable')
         }

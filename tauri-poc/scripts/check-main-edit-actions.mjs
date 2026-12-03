@@ -14,7 +14,7 @@ import { assertReadyHidden, connectDevelopmentRenderer } from './hidden-renderer
 // the React root is borrowed and removed, so no workspace state is touched.
 // Refuses visible windows and foreign checkouts like the sibling checks.
 const root = resolve(fileURLToPath(new URL('../..', import.meta.url)))
-const endpoint = process.env.ORCA_TAURI_CDP_ENDPOINT ?? 'http://127.0.0.1:9224'
+const endpoint = process.env.MIO_TAURI_CDP_ENDPOINT ?? 'http://127.0.0.1:9224'
 const connections = new Set()
 
 function step(message) {
@@ -68,12 +68,12 @@ try {
   assert.equal(await inputValue(page), 'hello', 'Native redo did not restore the focused editable.')
   step('native redo restored the scratch input')
 
-  // Full menu path: Rust emits orca:tauri-ui:appMenuEditAction on the custom
+  // Full menu path: Rust emits mio:tauri-ui:appMenuEditAction on the custom
   // undo/redo click; the shared hook routes it to the same native edit.
   await nativeEdit(page, 'undo')
   const emitted = await page.evaluate(async () => {
     try {
-      await window.__TAURI__.event.emit('orca:tauri-ui:appMenuEditAction', 'redo')
+      await window.__TAURI__.event.emit('mio:tauri-ui:appMenuEditAction', 'redo')
       return 'sent'
     } catch {
       return 'blocked'
