@@ -77,12 +77,12 @@ export async function abortRebase(
   request: GitAbortOperationRequest = {}
 ): Promise<void> {
   const lifetime = trackGitOperationWriters(options, true)
-  // Queued Abort runs once in this worktree after any Orca operation already holding the lane.
+  // Queued Abort runs once in this worktree after any Mio operation already holding the lane.
   await runWithGitWorktreeOperationLock(
     worktreePath,
     options.signal,
     async () => {
-      // Checked inside the lane, so no Orca operation can start a new run between check and abort.
+      // Checked inside the lane, so no Mio operation can start a new run between check and abort.
       await assertOperationRunIdentity(worktreePath, 'rebase', request.expectedRunIdentity, options)
       return runWithGitReadCacheInvalidation(() =>
         gitExecFileAsync(['rebase', '--abort'], {

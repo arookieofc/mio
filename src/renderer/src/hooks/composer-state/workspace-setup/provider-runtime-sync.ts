@@ -23,8 +23,8 @@ export type ComposerProviderRuntimeSyncInput = Pick<
 import { useEffect, useCallback, useRef } from 'react'
 import type {
   SetupAgentStartupPolicy,
-  OrcaHooks
-} from '../../../../../shared/workspace-setup/orca-yaml-hook-types'
+  MioHooks
+} from '../../../../../shared/workspace-setup/mio-yaml-hook-types'
 import { useAppStore } from '@/store/index'
 import { isGitRepoKind } from '../../../../../shared/repository/repo-kind'
 import { toast } from 'sonner'
@@ -218,7 +218,7 @@ export function useComposerProviderRuntimeSync(input: ComposerProviderRuntimeSyn
   )
 
   const commitHookCheckIfCurrent = useCallback(
-    (targetContextKey: string, hooks: OrcaHooks | null): boolean => {
+    (targetContextKey: string, hooks: MioHooks | null): boolean => {
       if (selectedRepoHookContextKey !== targetContextKey) {
         return false
       }

@@ -7,10 +7,10 @@ import type { BotRosterEntry } from '../../../../shared/bot-roster'
 import { botOfHomeWorkspace } from '../../../../shared/bots/bot-homes'
 import { BotChats, BotChatsSeen } from '../../../../shared/rpc-contract/bots-params'
 import {
-  formatOrcaSessionAddress,
-  isOrcaSessionId
-} from '../../../../shared/agent-session/identity/orca-session-address'
-import { createCanonicalOrcaSessionResolver } from '../../orchestration/addressing/session-lineage/canonical-orca-session-id'
+  formatMioSessionAddress,
+  isMioSessionId
+} from '../../../../shared/agent-session/identity/mio-session-address'
+import { createCanonicalMioSessionResolver } from '../../orchestration/addressing/session-lineage/canonical-mio-session-id'
 import type { OrchestrationDb } from '../../orchestration/db/orchestration-db'
 import {
   clearedInto,
@@ -23,9 +23,9 @@ import {
   type StructuredSessionReachContext
 } from '../../orchestration/mailbox/routing/structured-session-mail-address'
 import { refuseUndeliverableSessionRecipientWith } from './orchestration/messaging/session-recipient'
-import { namedOrCallerBot } from './bots-caller-bot'
+import { namedMiollerBot } from './bots-caller-bot'
 import { defineMethod } from '../core'
-import type { OrcaRuntimeService } from '../../orca-runtime'
+import type { MioRuntimeService } from '../../mio-runtime'
 import {
   isBotBackgroundRun,
   type BotBackgroundRuns
@@ -37,7 +37,7 @@ const BOT_CHATS_METHOD = defineMethod({
   params: BotChats,
   handler: async (params, context) => {
     const { runtime } = context
-    const { bot, caller } = namedOrCallerBot(params, context)
+    const { bot, caller } = namedMiollerBot(params, context)
     // With the bot named, the claim only marks which row is the asking chat, so a paired client's counts.
     const asking = caller ?? (params.botId ? params.callerSessionId : undefined)
     return {
@@ -71,7 +71,7 @@ export const BOT_CHATS_METHODS = [BOT_CHATS_METHOD, BOT_CHATS_UNSEEN_METHOD, BOT
 /** A bot's chats on this host; with `all`, its closed ones (earlier Home Chats) too. */
 export async function readBotChats(
   runtime: Pick<
-    OrcaRuntimeService,
+    MioRuntimeService,
     'ensureStructuredAgentSessionHost' | 'getOrchestrationDb' | 'lookAround'
   >,
   bot: Pick<Bot, 'folderWorkspaceId' | 'chatSessionId'>,
@@ -90,11 +90,11 @@ export async function readBotChats(
   return all ? rows : rows.filter((row) => !row.closed)
 }
 
-/** One of a bot's chats that takes mail, by the id `orca bot chats` prints, with the session running
+/** One of a bot's chats that takes mail, by the id `mio bot chats` prints, with the session running
  *  it now (a /clear moves it on); null when the bot has no such chat or it was closed. */
 export async function botChatTakingMail(
   runtime: Pick<
-    OrcaRuntimeService,
+    MioRuntimeService,
     'ensureStructuredAgentSessionHost' | 'getOrchestrationDb' | 'lookAround'
   >,
   bot: Pick<Bot, 'folderWorkspaceId' | 'chatSessionId'>,
@@ -106,13 +106,13 @@ export async function botChatTakingMail(
 
 /** Recheck the named chat after an awaited attachment claim, before committing its mail. */
 export function botChatTakingMailNow(
-  runtime: Pick<OrcaRuntimeService, 'getOrchestrationDb' | 'lookAround'>,
+  runtime: Pick<MioRuntimeService, 'getOrchestrationDb' | 'lookAround'>,
   bot: Pick<Bot, 'folderWorkspaceId'>,
   id: string
 ): { title: string | null; sessionId: string } | null {
   const store = readAgentSessionRecordStore()
   const record = store?.getRecord(id)
-  if (!store || !record || !isOrcaSessionId(id)) {
+  if (!store || !record || !isMioSessionId(id)) {
     return null
   }
   const reach = structuredSessionMailReach(store, record, runtime.getOrchestrationDb())
@@ -120,9 +120,9 @@ export function botChatTakingMailNow(
     return null
   }
   const live = reach.session
-  const root = createCanonicalOrcaSessionResolver(store)
+  const root = createCanonicalMioSessionResolver(store)
   if (
-    !isOrcaSessionId(live.sessionId) ||
+    !isMioSessionId(live.sessionId) ||
     root(live.sessionId) !== id ||
     !botOfHomeWorkspace([bot], live.location.workspaceId) ||
     isBotBackgroundRun(runtime.lookAround, live)
@@ -155,13 +155,13 @@ export function botChatRecordEmpty(record: AgentSessionConversationView): boolea
 }
 
 /** A record's row as the bot's chat list shows it, listed by its lineage's root; null for a record
- *  that is not an Orca chat or was cleared into a successor. Whether it takes mail is the caller's. */
+ *  that is not an Mio chat or was cleared into a successor. Whether it takes mail is the caller's. */
 export function botChatRecordRow(
   record: AgentSessionConversationView,
   rootOf: (id: string) => string,
   homeRoot: string | null
 ): Omit<BotChatRow, 'self' | 'closed'> | null {
-  if (!isOrcaSessionId(record.sessionId) || clearedInto(record) !== null) {
+  if (!isMioSessionId(record.sessionId) || clearedInto(record) !== null) {
     return null
   }
   const id = rootOf(record.sessionId)
@@ -206,8 +206,8 @@ export function listBotChatsWith(
   backgroundRuns: BotBackgroundRuns
 ): BotChatRow[] {
   // A /clear keeps the conversation's address at its root, so each lineage is listed once, by that.
-  const root = createCanonicalOrcaSessionResolver(store)
-  const rootOf = (id: string | null) => (id && isOrcaSessionId(id) ? root(id) : null)
+  const root = createCanonicalMioSessionResolver(store)
+  const rootOf = (id: string | null) => (id && isMioSessionId(id) ? root(id) : null)
   const home = rootOf(bot.chatSessionId)
   const self = rootOf(callerSessionId)
   const rootOfChat = (id: string) => rootOf(id) ?? id
@@ -219,12 +219,12 @@ export function listBotChatsWith(
         !isBotBackgroundRun(backgroundRuns, record)
           ? botChatRecordRow(record, rootOfChat, home)
           : null
-      if (!row || !isOrcaSessionId(record.sessionId)) {
+      if (!row || !isMioSessionId(record.sessionId)) {
         return []
       }
       const recipient = {
         sessionId: record.sessionId,
-        address: formatOrcaSessionAddress(record.sessionId)
+        address: formatMioSessionAddress(record.sessionId)
       }
       // The delivery check itself, so a picker lists exactly the chats mail would reach.
       const refusal = refuseUndeliverableSessionRecipientWith(context, recipient, store)

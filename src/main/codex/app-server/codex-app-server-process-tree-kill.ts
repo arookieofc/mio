@@ -1,9 +1,9 @@
-import { spawnProcess } from '@orca/process-host'
-import { windowsSystem32Binary } from '@orca/process-host/windows-system-binary'
+import { spawnProcess } from '@mio/process-host'
+import { windowsSystem32Binary } from '@mio/process-host/windows-system-binary'
 import type { ChildProcess } from 'node:child_process'
-import type { ProcessSpec } from '@orca/process-host/process-spec'
-import { admitProcessTreeKill } from '@orca/process-host/process-tree-kill-gate'
-import { childProcessHasExited } from '@orca/process-host/process-tree-termination'
+import type { ProcessSpec } from '@mio/process-host/process-spec'
+import { admitProcessTreeKill } from '@mio/process-host/process-tree-kill-gate'
+import { childProcessHasExited } from '@mio/process-host/process-tree-termination'
 
 /** Spawn seam for tests; production always goes through the hardened spawnProcess wrapper. */
 export type CodexAppServerSpawn = (

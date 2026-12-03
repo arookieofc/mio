@@ -167,17 +167,17 @@ const CONFLICT_AND_SELECTION_RULES = {
     backgroundColor: 'color-mix(in srgb, var(--primary) 16%, transparent)',
     borderRadius: '2px'
   },
-  '.cm-orca-conflict-marker': {
+  '.cm-mio-conflict-marker': {
     backgroundColor: 'color-mix(in srgb, var(--status-warning) 22%, transparent)',
     fontWeight: '600'
   },
-  '.cm-orca-conflict-current': {
+  '.cm-mio-conflict-current': {
     backgroundColor: 'color-mix(in srgb, var(--status-success) 14%, transparent)'
   },
-  '.cm-orca-conflict-base': {
+  '.cm-mio-conflict-base': {
     backgroundColor: 'color-mix(in srgb, var(--muted-foreground) 14%, transparent)'
   },
-  '.cm-orca-conflict-incoming': {
+  '.cm-mio-conflict-incoming': {
     backgroundColor: 'color-mix(in srgb, var(--workflow-progress) 14%, transparent)'
   }
 }

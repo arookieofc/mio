@@ -13,7 +13,7 @@ const STACK_LIMIT = 3
 const memberName = (member: BotMember): string => member.name || member.id
 
 /** An open connector's small caption label, e.g. HOW TO ASK, with an optional count and action. */
-export function BotConnectorCaption(props: {
+export function BotConnectmioption(props: {
   title: string
   count?: number
   action?: React.ReactNode
@@ -41,7 +41,7 @@ export function BotConnectorSection(props: {
 }): React.JSX.Element {
   const paged = useBotConnectorPaged()
   const caption = props.title ? (
-    <BotConnectorCaption title={props.title} count={props.count} action={props.action} />
+    <BotConnectmioption title={props.title} count={props.count} action={props.action} />
   ) : null
   if (!paged) {
     return (

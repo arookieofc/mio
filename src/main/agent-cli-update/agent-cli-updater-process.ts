@@ -1,6 +1,6 @@
 // Runs an agent CLI's own updater, stopping one that hangs without cutting off one that is slow.
 
-import { runProcess, spawnProcess } from '@orca/process-host'
+import { runProcess, spawnProcess } from '@mio/process-host'
 
 // One waiting on a prompt goes quiet; npm can also stay quiet while it installs, so this is generous.
 export const UPDATER_IDLE_MS = 3 * 60_000
@@ -11,7 +11,7 @@ const AFTER_EXIT_MS = 5_000
 const OUTPUT_BYTES = 64 * 1024
 
 export type UpdaterRun = Awaited<ReturnType<typeof runProcess>> & {
-  /** Why Orca stopped it, in the words the failure dialog shows; null when it ended on its own. */
+  /** Why Mio stopped it, in the words the failure dialog shows; null when it ended on its own. */
   stoppedBecause: string | null
 }
 

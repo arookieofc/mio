@@ -1,12 +1,12 @@
-import type { PersistedTrustedOrcaHooks } from '../../../../src/shared/workspace-setup/orca-yaml-hook-types'
+import type { PersistedTrustedMioHooks } from '../../../../src/shared/workspace-setup/mio-yaml-hook-types'
 import { projectGroupIdFromRepoId } from '../../../../src/shared/folder-workspaces/folder-workspace-worktree'
 import { projectGroupHookTrustKey } from '../../../../src/shared/workspace-setup/hooks/workspace-hook-owner'
-import type { OrcaHookTrustPrompt } from '../../components/hook-trust/OrcaHookTrustDrawer'
+import type { MioHookTrustPrompt } from '../../components/hook-trust/MioHookTrustDrawer'
 import { newWorkspaceUiStateRead } from '../../new-workspace/creation/runtime/new-workspace-operations'
 import {
-  isOrcaHookTrusted,
-  usesVersionedOrcaHookTrust,
-  wasOrcaHookPreviouslyApproved
+  isMioHookTrusted,
+  usesVersionedMioHookTrust,
+  wasMioHookPreviouslyApproved
 } from '../../new-workspace/creation/setup-hook-trust'
 import type { Worktree } from '../../worktree/workspace-list/workspace-list-types'
 import { worktreeArchiveHookTrustRead } from '../host-screen-operations'
@@ -16,8 +16,8 @@ type ArchiveHookDecision =
   | { kind: 'run' | 'skip' }
   | {
       kind: 'ask'
-      prompt: OrcaHookTrustPrompt
-      trust: PersistedTrustedOrcaHooks
+      prompt: MioHookTrustPrompt
+      trust: PersistedTrustedMioHooks
       repos: readonly { id: string }[] | null
     }
 
@@ -53,10 +53,10 @@ export async function decideArchiveHookRun(
     if (!ui.accepted) {
       return { kind: 'skip' }
     }
-    const trust = ui.value?.trustedOrcaHooks ?? {}
+    const trust = ui.value?.trustedMioHooks ?? {}
     if (
       archiveTrust.contentHash === args.approvedArchiveHash ||
-      isOrcaHookTrusted(trust, args.repos, trustRepoId, 'archive', archiveTrust.contentHash)
+      isMioHookTrusted(trust, args.repos, trustRepoId, 'archive', archiveTrust.contentHash)
     ) {
       return { kind: 'run' }
     }
@@ -70,8 +70,8 @@ export async function decideArchiveHookRun(
         repoName: args.item.repo,
         scriptContent: archiveTrust.scriptContent,
         contentHash: archiveTrust.contentHash,
-        previouslyApproved: wasOrcaHookPreviouslyApproved(trust, trustRepoId, 'archive'),
-        versionOnly: usesVersionedOrcaHookTrust(args.repos, trustRepoId)
+        previouslyApproved: wasMioHookPreviouslyApproved(trust, trustRepoId, 'archive'),
+        versionOnly: usesVersionedMioHookTrust(args.repos, trustRepoId)
       }
     }
   } catch {

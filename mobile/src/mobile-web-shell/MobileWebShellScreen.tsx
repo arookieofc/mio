@@ -2,8 +2,8 @@ import { useEffect, useState } from 'react'
 import { Alert, Linking, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useNavigation, useNavigationContainerRef, useRouter } from 'expo-router'
-import { OrcaMobileWebShellView } from '../../modules/orca-mobile-web-shell/src/index'
-import { parseMobileWebShellLoadState } from '../../modules/orca-mobile-web-shell/src/load-state'
+import { MioMobileWebShellView } from '../../modules/mio-mobile-web-shell/src/index'
+import { parseMobileWebShellLoadState } from '../../modules/mio-mobile-web-shell/src/load-state'
 import { HostRouteNoticeBanner } from '../components/host-connection/HostRouteNoticeBanner'
 import { themedStyleSheet, useThemedStyles } from '../theme/themed-styles'
 import { useMobileTranslation, useMobileUiLocale } from '../i18n/use-mobile-translation'
@@ -393,7 +393,7 @@ export function MobileWebShellScreen({
           onDismiss={() => setNoticeDismissedFor(state.sessionId)}
         />
       )}
-      <OrcaMobileWebShellView
+      <MioMobileWebShellView
         key={state.sessionId}
         ref={bridge.viewRef}
         // Overlays cannot cover the screen beneath; hide their opaque WebView until first paint.

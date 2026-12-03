@@ -56,7 +56,7 @@ const chats: AgentStatusEntry[] = owners.map((owner) => ({
   lastAssistantMessage: 'I removed nothing: none of the 31 qa-*-qg worktrees are stale.'
 }))
 
-/** Its Look around run stopped on the usage limit: the same mark whether Orca continues it or not. */
+/** Its Look around run stopped on the usage limit: the same mark whether Mio continues it or not. */
 export const usageLimitRows = defineFixture({
   width: 640,
   store: {

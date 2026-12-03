@@ -1,8 +1,8 @@
 // Where a bot's running turn's work started, read as cheaply as an optional answer allows: the newest
-// turn by index alone and Orca's request records by id, so a person's thread or a handed-over
+// turn by index alone and Mio's request records by id, so a person's thread or a handed-over
 // request's place. Nothing reads the chat's history, its automation runs or its earlier record; an
 // automation's prompt names no place here (its record can't say which thread its results answer).
-import type { OrcaRuntimeService } from '../../../../orca-runtime'
+import type { MioRuntimeService } from '../../../../mio-runtime'
 import type { OrchestrationDb } from '../../../../orchestration/db/orchestration-db'
 import type { BotWakingPlace } from '../../../../../bots/bot-request-asker'
 import { readNewestBotActingTurn } from '../../../../../bots/bot-acting-turn-read'
@@ -14,7 +14,7 @@ import { workspaceOf } from './bot-recipient'
 /** The thread, issue or pull request the running turn's work started in; null when none, or when
  *  only reading the whole chat could tell (thrown as `JournalWindowNotIndexed`). */
 export async function readBotTurnOrigin(
-  runtime: OrcaRuntimeService,
+  runtime: MioRuntimeService,
   db: OrchestrationDb,
   sessionId: string
 ): Promise<BotWakingPlace | null> {

@@ -103,11 +103,11 @@ function isolatedEnv(runDir, userDataDir) {
   ]) {
     fs.mkdirSync(path.join(home, dir), { recursive: true })
   }
-  // Drop the launching Orca's own values so the copy never attaches to it.
+  // Drop the launching Mio's own values so the copy never attaches to it.
   const env = Object.fromEntries(
     Object.entries(process.env).filter(
       ([key]) =>
-        !key.startsWith('ORCA_') &&
+        !key.startsWith('MIO_') &&
         ![
           'ELECTRON_RUN_AS_NODE',
           'NODE_OPTIONS',
@@ -125,13 +125,13 @@ function isolatedEnv(runDir, userDataDir) {
   return {
     ...env,
     ...(virtualDisplay
-      ? { DISPLAY: virtualDisplay.display, ORCA_E2E_HEADFUL: '1' }
-      : { ORCA_E2E_HEADLESS: '1' }),
+      ? { DISPLAY: virtualDisplay.display, MIO_E2E_HEADFUL: '1' }
+      : { MIO_E2E_HEADLESS: '1' }),
     NODE_ENV: 'development',
-    ORCA_BACKGROUND_LAUNCH: '1',
-    ORCA_E2E_USER_DATA_DIR: userDataDir,
-    ORCA_E2E_HOME_DIR: home,
-    ORCA_DISABLE_MACOS_LOGIN_SHELL: '1',
+    MIO_BACKGROUND_LAUNCH: '1',
+    MIO_E2E_USER_DATA_DIR: userDataDir,
+    MIO_E2E_HOME_DIR: home,
+    MIO_DISABLE_MACOS_LOGIN_SHELL: '1',
     HOME: home,
     USERPROFILE: home,
     TMPDIR: tmp,

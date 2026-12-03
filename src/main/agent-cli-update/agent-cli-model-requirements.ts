@@ -1,4 +1,4 @@
-// The CLI version each model on Orca's list needs, read from Orca's repo at most hourly.
+// The CLI version each model on Mio's list needs, read from Mio's repo at most hourly.
 
 import { z } from 'zod'
 import { lazyZodSchema } from '../../shared/schema/lazy-zod-schema'

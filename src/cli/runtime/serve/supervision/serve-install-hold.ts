@@ -16,11 +16,10 @@ export const SERVE_INSTALL_HOLD_REASON_TEXT: Record<
   Extract<ServeInstallEvidence, { kind: 'hold' }>['reason'],
   string
 > = {
-  'bundle-missing': 'the Orca executable is missing, likely mid-install',
-  'installer-running': "macOS's updater (ShipIt) is replacing this Orca app",
-  'installer-unknown':
-    "could not check whether macOS's updater (ShipIt) is replacing this Orca app",
-  'install-park': 'the Orca desktop app paused this server to install an update'
+  'bundle-missing': 'the Mio executable is missing, likely mid-install',
+  'installer-running': "macOS's updater (ShipIt) is replacing this Mio app",
+  'installer-unknown': "could not check whether macOS's updater (ShipIt) is replacing this Mio app",
+  'install-park': 'the Mio desktop app paused this server to install an update'
 }
 
 type ListProcesses = () => Promise<string | null>

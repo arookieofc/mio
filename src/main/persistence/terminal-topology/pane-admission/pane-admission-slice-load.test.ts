@@ -1,7 +1,7 @@
 // A sliced pane admission must write exactly what the whole-partition load wrote, or the stored layout drifts.
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { getDefaultWorkspaceSession } from '../../../../shared/orca-profiles/constants'
+import { getDefaultWorkspaceSession } from '../../../../shared/mio-profiles/constants'
 import { LOCAL_EXECUTION_HOST_ID } from '../../../../shared/execution-host/execution-host'
 import {
   loadWorkspaceLayoutWithoutReport,
@@ -36,7 +36,7 @@ vi.mock('node:crypto', async (importOriginal) => ({
 }))
 
 vi.mock('../../../../shared/workspace-layout/layout-owner-switch', () => ({
-  get ORCA_LAYOUT_OWNER_IS_MAIN() {
+  get MIO_LAYOUT_OWNER_IS_MAIN() {
     return mode.main
   }
 }))

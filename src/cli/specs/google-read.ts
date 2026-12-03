@@ -10,7 +10,7 @@ export const GOOGLE_READ_COMMAND_SPECS: CommandSpec[] = [
   {
     path: ['gmail', 'search'],
     summary: 'Find mail threads with Gmail search',
-    usage: 'orca gmail search <query> [--limit <n>] [--page <token>] [--account <email>] [--json]',
+    usage: 'mio gmail search <query> [--limit <n>] [--page <token>] [--account <email>] [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'query', 'limit', 'page', 'account'],
     positionalArgs: ['query'],
     notes: [
@@ -19,16 +19,13 @@ export const GOOGLE_READ_COMMAND_SPECS: CommandSpec[] = [
       'Lists 20 threads (--limit up to 50) with sender, subject, date and a snippet; the last line gives the next page.',
       CONTENT
     ],
-    examples: [
-      'orca gmail search "from:sam newer_than:7d"',
-      'orca gmail search "is:unread in:inbox"'
-    ]
+    examples: ['mio gmail search "from:sam newer_than:7d"', 'mio gmail search "is:unread in:inbox"']
   },
   {
     path: ['gmail', 'read'],
     summary: 'Read a mail thread or message as text, or save an attachment',
     usage:
-      'orca gmail read <gmail:thread:…|gmail:msg:…|Gmail link> [--offset <n>] [--account <email>] [--json]  |  orca gmail read --download <gmail:att:…> [--out <path>]',
+      'mio gmail read <gmail:thread:…|gmail:msg:…|Gmail link> [--offset <n>] [--account <email>] [--json]  |  mio gmail read --download <gmail:att:…> [--out <path>]',
     allowedFlags: [...GLOBAL_FLAGS, 'ref', 'offset', 'download', 'out', 'account'],
     positionalArgs: ['ref'],
     notes: [
@@ -39,15 +36,15 @@ export const GOOGLE_READ_COMMAND_SPECS: CommandSpec[] = [
       CONTENT
     ],
     examples: [
-      'orca gmail read gmail:thread:18c2f0a1b2c3d4e5',
-      'orca gmail read --download gmail:att:18c2f0a1b2c3d4e5:2'
+      'mio gmail read gmail:thread:18c2f0a1b2c3d4e5',
+      'mio gmail read --download gmail:att:18c2f0a1b2c3d4e5:2'
     ]
   },
   {
     path: ['calendar', 'list'],
     summary: 'List calendar events (today and tomorrow by default), or your calendars',
     usage:
-      'orca calendar list [--from <day|time>] [--to <day|time>] [--calendar <id|name>] [--page <token>] [--account <email>] [--json]  |  orca calendar list --calendars',
+      'mio calendar list [--from <day|time>] [--to <day|time>] [--calendar <id|name>] [--page <token>] [--account <email>] [--json]  |  mio calendar list --calendars',
     allowedFlags: [...GLOBAL_FLAGS, 'from', 'to', 'calendar', 'calendars', 'page', 'account'],
     notes: [
       AS_OWNER,
@@ -57,9 +54,9 @@ export const GOOGLE_READ_COMMAND_SPECS: CommandSpec[] = [
       CONTENT
     ],
     examples: [
-      'orca calendar list',
-      'orca calendar list --from 2026-11-09 --to 2026-11-13',
-      'orca calendar list --calendars'
+      'mio calendar list',
+      'mio calendar list --from 2026-11-09 --to 2026-11-13',
+      'mio calendar list --calendars'
     ]
   },
   {
@@ -67,22 +64,22 @@ export const GOOGLE_READ_COMMAND_SPECS: CommandSpec[] = [
     aliases: [['calendar', 'show']],
     summary: 'Show one calendar event in full: people and replies, description, Meet link',
     usage:
-      'orca calendar get <calendar:…:event:…> [--calendar <id|name>] [--account <email>] [--json]',
+      'mio calendar get <calendar:…:event:…> [--calendar <id|name>] [--account <email>] [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'ref', 'calendar', 'account'],
     positionalArgs: ['ref'],
     notes: [AS_OWNER, CONTENT],
-    examples: ['orca calendar get calendar:primary:event:7a1b2c3d4e']
+    examples: ['mio calendar get calendar:primary:event:7a1b2c3d4e']
   },
   {
     path: ['contacts', 'find'],
     summary: 'Look a person’s email up by name',
-    usage: 'orca contacts find <name> [--account <email>] [--json]',
+    usage: 'mio contacts find <name> [--account <email>] [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'query', 'account'],
     positionalArgs: ['query'],
     notes: [
       AS_OWNER,
       'Searches the account’s contacts, people it has emailed, and the company directory, and prints their emails. Several matches: ask which one rather than picking.'
     ],
-    examples: ['orca contacts find "Sam Lee"']
+    examples: ['mio contacts find "Sam Lee"']
   }
 ]

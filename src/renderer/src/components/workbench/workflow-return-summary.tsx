@@ -1,7 +1,7 @@
 import { useLayoutEffect, useState } from 'react'
 import { ArrowRight, GitCommitHorizontal } from 'lucide-react'
-import { useOrcaWindowForegroundFocused } from '@/attention/use-orca-window-foreground-focused'
-import { isOrcaWindowForegroundFocused } from '@/attention/orca-window-foreground-focus'
+import { useMioWindowForegroundFocused } from '@/attention/use-mio-window-foreground-focused'
+import { isMioWindowForegroundFocused } from '@/attention/mio-window-foreground-focus'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
 import type { NodeRunLog, WorkflowRunRecord, WorkflowRunStore } from './workflow-run-store'
 
@@ -139,7 +139,7 @@ type VisitProps = { store: WorkflowRunStore; run: WorkflowRunRecord }
 function VisibleVisit({ store, run }: VisitProps) {
   const [visit] = useState(() => ({ before: store.getState().lastSeen, returned: run }))
   useLayoutEffect(() => {
-    if (isOrcaWindowForegroundFocused()) {
+    if (isMioWindowForegroundFocused()) {
       store.setState({ lastSeen: run })
     }
   }, [run, store])
@@ -147,6 +147,6 @@ function VisibleVisit({ store, run }: VisitProps) {
 }
 
 export function WorkflowReturnSummary(props: VisitProps) {
-  const focused = useOrcaWindowForegroundFocused(true)
+  const focused = useMioWindowForegroundFocused(true)
   return focused ? <VisibleVisit {...props} /> : null
 }

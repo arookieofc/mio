@@ -163,8 +163,8 @@ export function createInlineOriginalDiffCommentGutter(
       return
     }
     bands = [
-      addRangeBand(block.content, 'orca-diff-comment-range-highlight', top, bottom),
-      addRangeBand(block.margin, 'orca-diff-comment-range-margin', top, bottom)
+      addRangeBand(block.content, 'mio-diff-comment-range-highlight', top, bottom),
+      addRangeBand(block.margin, 'mio-diff-comment-range-margin', top, bottom)
     ]
   }
 

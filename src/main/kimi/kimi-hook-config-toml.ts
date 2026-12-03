@@ -1,4 +1,4 @@
-// Preserve user TOML while managing marker blocks and positively recognized Orca hook tables.
+// Preserve user TOML while managing marker blocks and positively recognized Mio hook tables.
 
 import { MANAGED_HOOK_TIMEOUT_SECONDS } from '../agent-hooks/installation/configuration/hook-config-schema'
 import { isLoadableToml } from '../agent-hooks/installation/configuration/loadable-toml'
@@ -24,8 +24,8 @@ export const KIMI_HOOK_EVENTS = [
 ] as const
 
 const MARKERS: ManagedTomlMarkers = {
-  startMarker: '# >>> orca-managed-kimi-hooks (managed by Orca; do not edit) >>>',
-  endMarker: '# <<< orca-managed-kimi-hooks <<<'
+  startMarker: '# >>> mio-managed-kimi-hooks (managed by Mio; do not edit) >>>',
+  endMarker: '# <<< mio-managed-kimi-hooks <<<'
 }
 const HOOK_TABLE_HEADER = '[[hooks]]'
 
@@ -145,8 +145,8 @@ function detectEol(configText: string): string {
 }
 
 /**
- * Text to write, or null to leave the file alone. installed is false when Orca's [[hooks]] would make
- * Kimi reject the file (e.g. beside an inline `hooks = [...]`); the text then only drops Orca's own regions.
+ * Text to write, or null to leave the file alone. installed is false when Mio's [[hooks]] would make
+ * Kimi reject the file (e.g. beside an inline `hooks = [...]`); the text then only drops Mio's own regions.
  */
 export function applyManagedKimiHooks(
   configText: string,

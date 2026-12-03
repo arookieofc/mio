@@ -16,10 +16,10 @@ import {
 // Electron emits. Refuses visible windows and foreign checkouts like the
 // sibling checks.
 const root = resolve(fileURLToPath(new URL('../..', import.meta.url)))
-const endpoint = process.env.ORCA_TAURI_CDP_ENDPOINT ?? 'http://127.0.0.1:9224'
+const endpoint = process.env.MIO_TAURI_CDP_ENDPOINT ?? 'http://127.0.0.1:9224'
 const HOST = '127.0.0.1'
 const PORT = 19261
-const SIZE = Number(process.env.ORCA_DL_FALLBACK_BYTES ?? 3 * 1024 * 1024)
+const SIZE = Number(process.env.MIO_DL_FALLBACK_BYTES ?? 3 * 1024 * 1024)
 const STAMP = Date.now().toString(36)
 const PAGE_ID = `e2e-dl-fallback-${STAMP}`
 const connections = new Set()

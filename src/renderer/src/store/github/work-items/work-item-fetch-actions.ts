@@ -170,7 +170,7 @@ export const createWorkItemFetchActions = (
         if (!get().githubSourceCollections.accept(attempt, envelope, query, true)) {
           return undefined
         }
-        // Why: stamp repoId at the fetch boundary so downstream consumers can rely on it — main doesn't know Orca's Repo.id.
+        // Why: stamp repoId at the fetch boundary so downstream consumers can rely on it — main doesn't know Mio's Repo.id.
         const repoHostId = getGitHubWorkItemRowHostId(
           requestState,
           repoId,
@@ -200,7 +200,7 @@ export const createWorkItemFetchActions = (
             issuesError
           )
         }
-        const errorForCache: WorkItemsCacheError | undefined =
+        const errorFmioche: WorkItemsCacheError | undefined =
           issuesError && envelope.sources.issues
             ? { ...issuesError, source: envelope.sources.issues }
             : undefined
@@ -215,7 +215,7 @@ export const createWorkItemFetchActions = (
           )
           const nextFellBack = envelope.issueSourceFellBack ? true : undefined
           const sourcesUnchanged = structuralValuesEqual(previousEntry?.sources, envelope.sources)
-          const errorUnchanged = structuralValuesEqual(previousEntry?.error, errorForCache)
+          const errorUnchanged = structuralValuesEqual(previousEntry?.error, errorFmioche)
           const fellBackUnchanged = previousEntry?.issueSourceFellBack === nextFellBack
           if (
             previousEntry &&
@@ -240,10 +240,10 @@ export const createWorkItemFetchActions = (
                 sourcesUnchanged && previousSources !== undefined
                   ? previousSources
                   : envelope.sources,
-              ...(errorForCache
+              ...(errorFmioche
                 ? {
                     error:
-                      errorUnchanged && previousError !== undefined ? previousError : errorForCache
+                      errorUnchanged && previousError !== undefined ? previousError : errorFmioche
                   }
                 : {}),
               ...(nextFellBack ? { issueSourceFellBack: true } : {})

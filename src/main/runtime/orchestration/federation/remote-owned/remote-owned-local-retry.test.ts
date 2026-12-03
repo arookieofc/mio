@@ -4,7 +4,7 @@ import {
   ORCHESTRATION_REMOTE_OWNED_WORKERS_RUNTIME_CAPABILITY
 } from '../../../../../shared/orchestration/orchestration-runtime-capabilities'
 import { WorkerStartParams } from '../../../../../shared/rpc-contract/orchestration/orchestration-worker-start-params'
-import { peerCoordinatorCaller } from '../../addressing/orchestration-caller-identity'
+import { peerCoordinatmioller } from '../../addressing/orchestration-caller-identity'
 import { startWorker } from '../../../rpc/methods/orchestration/worker/worker-start-method'
 import {
   createWorkerReleaseFixture,
@@ -59,7 +59,7 @@ async function withPairedServer(test: (paired: PairedServer) => Promise<void>): 
           refuseNext = false
           throw new OrchestrationError('invalid_argument', 'Refused.', { effectsApplied: false })
         }
-        const caller = peerCoordinatorCaller(
+        const caller = peerCoordinatmioller(
           server.db.admitPeerRun({
             peerFingerprint: 'fp_home',
             peerRun: meta!.orchestrationPeerRun!

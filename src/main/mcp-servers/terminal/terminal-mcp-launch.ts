@@ -64,7 +64,7 @@ type Deps = {
 
 type OfferedTools = { tools: SessionMcpTools; bridged: readonly BotToolServer[] }
 
-/** Of what the pane runs: its servers as delivered, and the definitions behind its `orca mcp exec`
+/** Of what the pane runs: its servers as delivered, and the definitions behind its `mio mcp exec`
  *  bridges, whose command or saved env can change while the bridge entry stays the same. */
 function fingerprintOf({ tools, bridged }: OfferedTools): string {
   return createHash('sha256')
@@ -106,7 +106,7 @@ export async function currentTerminalMcpFingerprints<Pane extends FingerprintedP
     return answers
   }
   const hostFolder = deps.hostFolder ?? mcpHostListFolder()
-  // Fresh for each count: an edit made outside Orca moves no epoch, and a restart stops agents on it.
+  // Fresh for each count: an edit made outside Mio moves no epoch, and a restart stops agents on it.
   const snapshot = !isMcpServersFeatureEnabled()
     ? null
     : await readBotToolsSnapshot(hostFolder).catch(() => null)
@@ -215,7 +215,7 @@ export async function withTerminalMcpServers(
   ])
   if (skipped.length > 0) {
     console.warn(
-      `[mcp-servers] ${adapter.agent}'s own settings already have ${skipped.join(', ')}; this terminal uses those instead of Orca's`
+      `[mcp-servers] ${adapter.agent}'s own settings already have ${skipped.join(', ')}; this terminal uses those instead of Mio's`
     )
   }
   if (tools.servers.length === 0) {
@@ -235,7 +235,7 @@ export async function withTerminalMcpServers(
           ? {
               wsl: {
                 ...input.wsl,
-                // In WSL each rewritten server runs the guest's `orca`, which needs interop.
+                // In WSL each rewritten server runs the guest's `mio`, which needs interop.
                 interop: new Set(
                   offered.bridged
                     .map((server) => server.name)
@@ -262,7 +262,7 @@ export async function withTerminalMcpServers(
   )
   if (!delivery.delivered) {
     console.warn(
-      `[mcp-servers] ${adapter.agent}'s terminal starts without Orca's servers: ${delivery.reason}`
+      `[mcp-servers] ${adapter.agent}'s terminal starts without Mio's servers: ${delivery.reason}`
     )
     return { command: input.command, pane: pane(null) }
   }
@@ -282,7 +282,7 @@ export async function withTerminalMcpServers(
 
 /**
  * What the relay needs in the CLI's env: loopback past any proxy (both spellings, the user's own
- * entries kept), and the token for a CLI that reads it from `ORCA_MCP_TOKEN`.
+ * entries kept), and the token for a CLI that reads it from `MIO_MCP_TOKEN`.
  */
 function relayEnv(
   env: Readonly<Record<string, string>>,

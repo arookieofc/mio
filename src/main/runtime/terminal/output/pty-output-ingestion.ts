@@ -5,7 +5,7 @@ import type {
   RuntimePtyTitleTrackerEntry
 } from '../records/runtime-terminal-state-records'
 import type { RuntimeSyncedLeaf } from '../../../../shared/remote-runtime/session-graph/runtime-session-contracts'
-import { OrcaRuntimeWithPreparePtyExecutionContext } from '../launch/terminal-execution-context'
+import { MioRuntimeWithPreparePtyExecutionContext } from '../launch/terminal-execution-context'
 import { advertisedUrlWatcher } from '../../../ports/advertised-url-watcher'
 import { appendNormalizedToTailBuffer } from './tail/terminal-tail-buffer'
 import { normalizeTerminalChunk } from './terminal-ansi-normalization'
@@ -23,7 +23,7 @@ import {
 import { extractOscTitleScanTail } from '../../../../shared/agent-status/title/osc-title-scan-tail'
 import { recordPtyExplicitAgentStatus } from './pty-explicit-agent-status'
 
-export abstract class OrcaRuntimeWithOnPtyData extends OrcaRuntimeWithPreparePtyExecutionContext {
+export abstract class MioRuntimeWithOnPtyData extends MioRuntimeWithPreparePtyExecutionContext {
   protected abstract recordOsc7MetadataForPty(
     ptyId: string,
     data: string

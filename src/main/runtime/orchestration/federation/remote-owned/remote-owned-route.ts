@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto'
-import type { OrcaRuntimeService } from '../../../orca-runtime'
+import type { MioRuntimeService } from '../../../mio-runtime'
 import type { RpcContext, RpcMethod, RpcRequest } from '../../../rpc/core'
 import {
   checkDeclaredOrchestrationAccess,
@@ -7,7 +7,7 @@ import {
 } from '../../../rpc/methods/orchestration/access/orchestration-method-access'
 import { emptyWorkerListPage } from '../../../rpc/methods/orchestration/worker/worker-list-method'
 import { ORCHESTRATION_FLEET_PAGE_MAX } from '../../../../../shared/orchestration/fleet/orchestration-fleet-projection'
-import { ORCA_SESSION_ADDRESS_PREFIX } from '../../../../../shared/agent-session/identity/orca-session-address-prefix'
+import { MIO_SESSION_ADDRESS_PREFIX } from '../../../../../shared/agent-session/identity/mio-session-address-prefix'
 import { WorkerStartParams } from '../../../../../shared/rpc-contract/orchestration/orchestration-worker-start-params'
 import { isOrchestrationMutation } from '../../../../../shared/orchestration/orchestration-rpc-contract'
 import type { OrchestrationDb } from '../../db/orchestration-db'
@@ -52,13 +52,13 @@ const SERVER_CALLS: ReadonlySet<string> = new Set([
 type Values = Record<string, unknown>
 
 /**
- * Before this Orca's receipts: a command about a worker a paired server owns runs there, by that
+ * Before this Mio's receipts: a command about a worker a paired server owns runs there, by that
  * server's ordinary handler, as its Run's coordinator. The worker is found from the subjects the
  * method declares; the caller passes the method's one access check here first, as it would for a
- * worker of its own. A paired Orca's calls always run here: pairing is one-way.
+ * worker of its own. A paired Mio's calls always run here: pairing is one-way.
  */
 export async function routeRemoteOwnedCall(
-  runtime: OrcaRuntimeService,
+  runtime: MioRuntimeService,
   method: RpcMethod,
   request: RpcRequest,
   params: unknown,
@@ -70,7 +70,7 @@ export async function routeRemoteOwnedCall(
   }
   const values: Values = params && typeof params === 'object' ? { ...params } : {}
   const db = runtime.getOrchestrationDb()
-  // A start goes to a server only by --on; a remote Dispatch it names (--retry-of) stays this Orca's claim to check.
+  // A start goes to a server only by --on; a remote Dispatch it names (--retry-of) stays this Mio's claim to check.
   const subject =
     request.method === 'orchestration.workerStart' ? undefined : remoteSubject(db, access, values)
   if (!subject) {
@@ -82,7 +82,7 @@ export async function routeRemoteOwnedCall(
   refuseReplayOnly(request)
   const record = subject.dispatchId ? getRemoteDispatch(db, subject.dispatchId) : undefined
   if (request.method === 'orchestration.workerShow' && record) {
-    // A status read is this Orca's record, never a call there: instant whatever the server is doing.
+    // A status read is this Mio's record, never a call there: instant whatever the server is doing.
     return { handled: true, result: await remoteWorkerShow(runtime, record) }
   }
   const forward = remoteForwardKey(
@@ -115,7 +115,7 @@ export async function routeRemoteOwnedCall(
   }
   const result = await forwardToLink(runtime, subject, request.method, access, values, forward)
   if (request.method === 'orchestration.reply' && subject.questionId) {
-    // The answer never runs this Orca's reply, so its question's ending is recorded here.
+    // The answer never runs this Mio's reply, so its question's ending is recorded here.
     recordRemoteAskAnswered(db, subject.questionId)
   }
   return { handled: true, result }
@@ -123,7 +123,7 @@ export async function routeRemoteOwnedCall(
 
 /** `--on <server>`: a start, a list, or a receipt lookup there; send and reply --on to anything else stay peer mail. */
 async function routeServerCall(
-  runtime: OrcaRuntimeService,
+  runtime: MioRuntimeService,
   request: RpcRequest,
   access: OrchestrationMethodAccessDeclaration,
   values: Values,
@@ -222,7 +222,7 @@ async function routeServerCall(
 
 type RemoteSubject = { link: RemoteRunLinkRow; dispatchId?: string; questionId?: string }
 
-/** The worker or question a call names, when a paired server owns it. Tasks stay in this Orca's graph. */
+/** The worker or question a call names, when a paired server owns it. Tasks stay in this Mio's graph. */
 function remoteSubject(
   db: OrchestrationDb,
   access: OrchestrationMethodAccessDeclaration,
@@ -247,7 +247,7 @@ function remoteSubject(
   return undefined
 }
 
-/** This Orca's caller, Run and server fields mean nothing there: the server names the caller itself. */
+/** This Mio's caller, Run and server fields mean nothing there: the server names the caller itself. */
 function paramsForServer(access: OrchestrationMethodAccessDeclaration, values: Values): Values {
   const local = new Set<string>(
     [
@@ -263,7 +263,7 @@ function paramsForServer(access: OrchestrationMethodAccessDeclaration, values: V
 }
 
 async function forwardToLink(
-  runtime: OrcaRuntimeService,
+  runtime: MioRuntimeService,
   subject: RemoteSubject,
   method: string,
   access: OrchestrationMethodAccessDeclaration,
@@ -309,7 +309,7 @@ function seedNamedDispatches(db: OrchestrationDb, subject: RemoteSubject, answer
   })
 }
 
-/** A retry of a start this Orca already took on today's path stays there, whatever the server runs now. */
+/** A retry of a start this Mio already took on today's path stays there, whatever the server runs now. */
 function holdsLocalReceipt(
   db: OrchestrationDb,
   ctx: RpcContext,
@@ -321,7 +321,7 @@ function holdsLocalReceipt(
 }
 
 function isSessionAddress(value: unknown): boolean {
-  return typeof value === 'string' && value.startsWith(ORCA_SESSION_ADDRESS_PREFIX)
+  return typeof value === 'string' && value.startsWith(MIO_SESSION_ADDRESS_PREFIX)
 }
 
 function stringField(values: Values, field: string): string | undefined {

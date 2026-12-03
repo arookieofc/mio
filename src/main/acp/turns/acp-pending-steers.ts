@@ -81,7 +81,7 @@ export class AcpPendingSteers {
     if (this.unsettled.delete(clientMessageId)) {
       this.deps.settle({
         clientMessageId,
-        providerIdentity: { provider: 'orca', clientMessageId },
+        providerIdentity: { provider: 'mio', clientMessageId },
         ...(turn ? { answeredInTurn: { turn, via: 'steer' } } : {})
       })
     }

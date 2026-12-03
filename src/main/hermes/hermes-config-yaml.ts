@@ -93,18 +93,18 @@ function updatePassthrough(
     : { ...config, terminal: { ...terminal, client_env_passthrough: next } }
 }
 
-function addOrcaPassthrough(config: HermesConfig): HermesConfig {
+function addMioPassthrough(config: HermesConfig): HermesConfig {
   return updatePassthrough(config, (names) => [
     ...names,
     ...HERMES_CLIENT_ENV_PASSTHROUGH.filter((name) => !names.includes(name))
   ])
 }
 
-export function installOrcaStatusConfig(config: HermesConfig): HermesConfig {
-  return addOrcaPassthrough(enablePlugin(config))
+export function installMioStatusConfig(config: HermesConfig): HermesConfig {
+  return addMioPassthrough(enablePlugin(config))
 }
 
-export function removeOrcaStatusConfig(config: HermesConfig): HermesConfig {
+export function removeMioStatusConfig(config: HermesConfig): HermesConfig {
   return updatePassthrough(disablePlugin(config), (names) =>
     names.filter((name) => !HERMES_CLIENT_ENV_PASSTHROUGH.includes(name))
   )
@@ -135,12 +135,12 @@ function updateWithPluginFallback(
   return next.content === null ? updateConfigContent(content, pluginOnly) : next
 }
 
-export function installOrcaStatusContent(content: string | null) {
-  return updateWithPluginFallback(content, installOrcaStatusConfig, enablePlugin)
+export function installMioStatusContent(content: string | null) {
+  return updateWithPluginFallback(content, installMioStatusConfig, enablePlugin)
 }
 
-export function removeOrcaStatusContent(content: string | null) {
-  return updateWithPluginFallback(content, removeOrcaStatusConfig, disablePlugin)
+export function removeMioStatusContent(content: string | null) {
+  return updateWithPluginFallback(content, removeMioStatusConfig, disablePlugin)
 }
 
 export function getConfigEnablement(config: HermesConfig): {
@@ -166,8 +166,8 @@ export function getConfigEnablement(config: HermesConfig): {
   }
 }
 
-/** A named profile's passthrough, refreshed only while the user keeps orca-status enabled there; null skips the profile. */
-export function refreshProfileOrcaStatusContent(content: string | null): {
+/** A named profile's passthrough, refreshed only while the user keeps mio-status enabled there; null skips the profile. */
+export function refreshProfileMioStatusContent(content: string | null): {
   content: string | null
 } {
   const parsed = parseHermesConfig(content)
@@ -175,5 +175,5 @@ export function refreshProfileOrcaStatusContent(content: string | null): {
     return { content: null }
   }
   const { enabled, disabled } = getConfigEnablement(parsed.config)
-  return enabled && !disabled ? updateConfigContent(content, addOrcaPassthrough) : { content: null }
+  return enabled && !disabled ? updateConfigContent(content, addMioPassthrough) : { content: null }
 }

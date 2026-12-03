@@ -1,6 +1,6 @@
 //! Native LSP lifecycle, document sync, requests, and workspace edit application.
 //!
-//! Coordinates crossing the IPC boundary with Orca's renderer are 1-based
+//! Coordinates crossing the IPC boundary with Mio's renderer are 1-based
 //! (`line`, `column` in UTF-16 code units) to match CodeMirror `doc.line(n)`.
 //! LSP wire JSON uses 0-based coordinates, converted at this boundary.
 

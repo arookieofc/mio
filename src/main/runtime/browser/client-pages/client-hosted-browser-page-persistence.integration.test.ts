@@ -5,18 +5,18 @@ import type { RuntimeBrowserClientPlacement } from '../../../../shared/browser/c
 import { createProfile } from './client-hosted-browser-persistence-test-harness'
 import { getBrowserHostLeaseRegistry } from '../../browser-host/leases/browser-host-lease-registry-instance'
 import { isRestoredClientHostedBrowserPlacement } from './client-hosted-browser-page-persistence'
-import { OrcaRuntimeService } from '../../orca-runtime'
+import { MioRuntimeService } from '../../mio-runtime'
 import { getRuntimeBrowserPageRegistry } from './runtime-browser-page-registry'
 
 const WT = 'repo-1::/tmp/worktree-a'
 
-function startRuntime(profile: ReturnType<typeof createProfile>): OrcaRuntimeService {
-  const runtime = new OrcaRuntimeService(profile.store, undefined, {})
+function startRuntime(profile: ReturnType<typeof createProfile>): MioRuntimeService {
+  const runtime = new MioRuntimeService(profile.store, undefined, {})
   runtime.rehydrateClientHostedBrowserPages()
   return runtime
 }
 
-function placeAndPublish(runtime: OrcaRuntimeService, browserPageId: string): void {
+function placeAndPublish(runtime: MioRuntimeService, browserPageId: string): void {
   const placement = getBrowserHostLeaseRegistry(runtime).placeClientPage(browserPageId, 'host-a')
   if (placement.kind !== 'client') {
     throw new Error('expected client placement')
@@ -35,7 +35,7 @@ function placeAndPublish(runtime: OrcaRuntimeService, browserPageId: string): vo
   })
 }
 
-function attachHost(runtime: OrcaRuntimeService) {
+function attachHost(runtime: MioRuntimeService) {
   return getBrowserHostLeaseRegistry(runtime).attach({
     browserHostClientId: 'host-a',
     connectionId: 'connection-host-a',

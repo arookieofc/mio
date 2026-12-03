@@ -1,4 +1,4 @@
-// Orca's own copies of agent CLIs, for hosts without the user's own; the user's install always wins.
+// Mio's own copies of agent CLIs, for hosts without the user's own; the user's install always wins.
 
 import { delimiter, dirname } from 'node:path'
 import type { ManagedAgentCli } from '../node-runtime/managed-runtime-release'
@@ -117,18 +117,18 @@ export function launchReleasesPending(): Promise<void> | null {
   return launchReleasesRecorded ? null : launchReleases.promise
 }
 
-/** Orca's copy of `agent` for a launch when the user has none; null without one. */
+/** Mio's copy of `agent` for a launch when the user has none; null without one. */
 export function managedAgentCommandFor(agent: string): string | null {
   return isManagedAgentCli(agent) ? managedAgentCommand(agent) : null
 }
 
-/** Orca's installed copy of `agent`, read without counting as use. */
+/** Mio's installed copy of `agent`, read without counting as use. */
 export function installedManagedAgentCommand(agent: ManagedAgentCliId): string | null {
   const folder = installedFolders.get(agent)
   return folder ? MANAGED_AGENT_CLIS[agent].executable(folder) : null
 }
 
-/** Orca's installed copy of `agent` on this host, used only when the user has none of their own. */
+/** Mio's installed copy of `agent` on this host, used only when the user has none of their own. */
 export function managedAgentCommand(agent: ManagedAgentCliId): string | null {
   const folder = installedFolders.get(agent)
   if (!folder) {
@@ -140,17 +140,17 @@ export function managedAgentCommand(agent: ManagedAgentCliId): string | null {
 
 let managedUseListener: ((agent: ManagedAgentCliId) => void) | null = null
 
-/** Told each time a launch resolves to Orca's copy, so updates follow real use instead of a timer. */
+/** Told each time a launch resolves to Mio's copy, so updates follow real use instead of a timer. */
 export function onManagedAgentUse(listener: (agent: ManagedAgentCliId) => void): void {
   managedUseListener = listener
 }
 
-/** Last on PATH, so sign-in commands and CLI tabs reach Orca's copies and never shadow the user's own. */
+/** Last on PATH, so sign-in commands and CLI tabs reach Mio's copies and never shadow the user's own. */
 export function appendManagedAgentDirsToChildPath(
   env: Record<string, string>,
   platform: NodeJS.Platform = process.platform
 ): void {
-  delete env.ORCA_MANAGED_AGENT_PATH
+  delete env.MIO_MANAGED_AGENT_PATH
   // Opening a terminal isn't use of an agent, so this reads the folders without the use hook.
   const folders = MANAGED_AGENT_CLI_IDS.flatMap((agent) => {
     const folder = installedFolders.get(agent)
@@ -167,5 +167,5 @@ export function appendManagedAgentDirsToChildPath(
     env[key] = [...entries, ...missing].join(separator)
   }
   // Startup files re-add them after a login profile rebuilds PATH.
-  env.ORCA_MANAGED_AGENT_PATH = folders.join(separator)
+  env.MIO_MANAGED_AGENT_PATH = folders.join(separator)
 }

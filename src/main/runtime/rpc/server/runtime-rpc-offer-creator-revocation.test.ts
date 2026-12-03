@@ -1,20 +1,20 @@
-// A paired client with a terminal can run `orca pair`; revoking that client must take the link it minted.
+// A paired client with a terminal can run `mio pair`; revoking that client must take the link it minted.
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { parsePairingCode } from '../../../../shared/remote-runtime/pairing/pairing'
-import { OrcaRuntimeService } from '../../orca-runtime'
+import { MioRuntimeService } from '../../mio-runtime'
 import { OrchestrationDb } from '../../orchestration/db/orchestration-db'
-import { OrcaRuntimeRpcServer } from './runtime-rpc'
+import { MioRuntimeRpcServer } from './runtime-rpc'
 
 describe('revoking a paired client', () => {
   it('revokes the links minted from its terminal, used or not, and keeps the owner’s', async () => {
-    const userDataPath = mkdtempSync(join(tmpdir(), 'orca-offer-creator-revoke-'))
+    const userDataPath = mkdtempSync(join(tmpdir(), 'mio-offer-creator-revoke-'))
     const db = new OrchestrationDb(':memory:')
-    const runtime = new OrcaRuntimeService()
+    const runtime = new MioRuntimeService()
     runtime.setOrchestrationDb(db)
-    const server = new OrcaRuntimeRpcServer({
+    const server = new MioRuntimeRpcServer({
       runtime,
       userDataPath,
       enableWebSocket: true,
