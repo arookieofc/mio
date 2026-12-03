@@ -1,5 +1,5 @@
 export type StatusBarMemorySettings = {
-  /** Live Orca app memory beside the Resource Manager icon; off stops its sampling. */
+  /** Live Mio app memory beside the Resource Manager icon; off stops its sampling. */
   showStatusBarMemory?: boolean
 }
 

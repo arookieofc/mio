@@ -1,10 +1,10 @@
 // The card a send to an agent on a paired computer leaves in the asking chat: the same bot-request
-// card bot-to-bot requests leave, naming that computer, its outcome read from this Orca's own record.
+// card bot-to-bot requests leave, naming that computer, its outcome read from this Mio's own record.
 import { writeInChat } from '../../../../../bots/bot-chat-status-line'
 import { isBotRequestPurpose } from '../../../../../bots/bot-request-policy'
 import { isBotAnswer } from '../../../../../bots/bot-group-remote-answers'
 import { parseBotAddress } from '../../../../../../shared/bot-roster'
-import { parseOrcaSessionAddress } from '../../../../../../shared/agent-session/identity/orca-session-address'
+import { parseMioSessionAddress } from '../../../../../../shared/agent-session/identity/mio-session-address'
 import {
   botRequestCardBody,
   type BotRequestCard,
@@ -24,7 +24,7 @@ export function clientAskCard(args: {
   write: (fields: Pick<BotRequestCard, 'messageId' | 'refusal'>) => void
   refused: (error: unknown) => void
 } {
-  const sessionId = parseOrcaSessionAddress(args.asker)
+  const sessionId = parseMioSessionAddress(args.asker)
   const name = parseBotAddress(args.to)
   const write = (fields: Pick<BotRequestCard, 'messageId' | 'refusal'>): void => {
     if (!sessionId || !name || !isBotRequestPurpose(args.type) || args.type === 'status') {

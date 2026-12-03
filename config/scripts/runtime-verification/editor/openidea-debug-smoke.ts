@@ -43,7 +43,7 @@ export async function verifyDebugChannel(
       const session = await channel.run({
         command: 'start',
         config: {
-          name: 'Orca smoke',
+          name: 'Mio smoke',
           adapter: 'debugpy',
           request: 'launch',
           program,

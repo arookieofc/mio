@@ -4,19 +4,19 @@ import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { discoverSkills } from './skill-native-discovery'
 
-const route = vi.hoisted(() => ({ runsInOrcaHome: false }))
+const route = vi.hoisted(() => ({ runsInMioHome: false }))
 vi.mock('../../antigravity/antigravity-chat-route', () => ({
-  lastAntigravityChatRunsInOrcaHome: () => route.runsInOrcaHome
+  lastAntigravityChatRunsInMioHome: () => route.runsInMioHome
 }))
 
 let directory: string
 
 beforeEach(async () => {
-  directory = await mkdtemp(join(tmpdir(), 'orca-antigravity-plugins-'))
+  directory = await mkdtemp(join(tmpdir(), 'mio-antigravity-plugins-'))
 })
 
 afterEach(async () => {
-  route.runsInOrcaHome = false
+  route.runsInMioHome = false
   await rm(directory, { recursive: true, force: true })
 })
 
@@ -137,10 +137,10 @@ describe('Antigravity plugin skill discovery', () => {
     ).toEqual(['valid-skill'])
   })
 
-  // Orca's server and agy on Orca's home get skill folders linked in, not `~/.gemini`'s plugins.
-  it('lists none while chats run in a home Orca owns', async () => {
+  // Mio's server and agy on Mio's home get skill folders linked in, not `~/.gemini`'s plugins.
+  it('lists none while chats run in a home Mio owns', async () => {
     await writePlugin('on', ['plugin.json'])
-    route.runsInOrcaHome = true
+    route.runsInMioHome = true
 
     const result = await discoverWorkspaceSkills()
 

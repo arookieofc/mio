@@ -1,15 +1,15 @@
 import { errorMessage } from '../../../shared/errors/error-message'
 import { RemoteRuntimeClientError } from '../../../shared/remote-runtime/remote-runtime-client-error'
-import { OrcadHostUnsupportedError } from '../../orcad/diagnostics/orcad-host-unavailable'
+import { MiodHostUnsupportedError } from '../../miod/diagnostics/miod-host-unavailable'
 import {
   WslDistroNotRunningError,
-  WslOrcadLaunchDeferredError
-} from '../orcad/wsl-orcad-connection-errors'
+  WslMiodLaunchDeferredError
+} from '../miod/wsl-miod-connection-errors'
 import {
-  OrcadManagedIdentityError,
-  OrcadManagedPairingRejectedError
-} from '../../managed-server/lifecycle/orcad-managed-tunnel-identity'
-import { OrcadManagedPairingRepairFailedError } from '../../managed-server/lifecycle/orcad-managed-pairing-repair-failure'
+  MiodManagedIdentityError,
+  MiodManagedPairingRejectedError
+} from '../../managed-server/lifecycle/miod-managed-tunnel-identity'
+import { MiodManagedPairingRepairFailedError } from '../../managed-server/lifecycle/miod-managed-pairing-repair-failure'
 
 /**
  * Liveness keeps reconnecting a running host whose connect failed, so a call that met the failure
@@ -18,14 +18,14 @@ import { OrcadManagedPairingRepairFailedError } from '../../managed-server/lifec
  */
 export function retryableConnectFailure(distro: string, error: unknown): unknown {
   if (
-    error instanceof WslOrcadLaunchDeferredError ||
-    error instanceof OrcadHostUnsupportedError ||
+    error instanceof WslMiodLaunchDeferredError ||
+    error instanceof MiodHostUnsupportedError ||
     error instanceof WslDistroNotRunningError ||
     // A foreign or unpaired server, or a failed re-pair, needs the user (as on the SSH tunnel path);
     // retrying would run a full deploy per pane until the deadline.
-    error instanceof OrcadManagedIdentityError ||
-    error instanceof OrcadManagedPairingRejectedError ||
-    error instanceof OrcadManagedPairingRepairFailedError
+    error instanceof MiodManagedIdentityError ||
+    error instanceof MiodManagedPairingRejectedError ||
+    error instanceof MiodManagedPairingRepairFailedError
   ) {
     return error
   }
@@ -41,7 +41,7 @@ function notReachableYet(distro: string, reason: string): RemoteRuntimeClientErr
   return new RemoteRuntimeClientError(
     'remote_runtime_unavailable',
     // Why this wording: subscriptions cross IPC as a message, and renderers match this phrase.
-    `Could not connect to the remote Orca runtime in ${distro} yet: ${reason}`
+    `Could not connect to the remote Mio runtime in ${distro} yet: ${reason}`
   )
 }
 

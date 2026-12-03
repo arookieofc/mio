@@ -5,7 +5,7 @@ import { expect, it } from 'vitest'
 import { executeTaskPlan, readWorkspaceTasks } from './openidea-task-plan'
 
 it('executes a shared build prerequisite once and blocks its dependants on failure', async () => {
-  const root = await realpath(await mkdtemp(join(tmpdir(), 'orca-build-')))
+  const root = await realpath(await mkdtemp(join(tmpdir(), 'mio-build-')))
   try {
     await mkdir(join(root, '.vscode'))
     const tasks = [

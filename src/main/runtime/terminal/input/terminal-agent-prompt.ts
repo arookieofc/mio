@@ -30,13 +30,13 @@ import {
   resolveAgentPromptEffectTimeoutMs,
   verifyAgentPromptSubmission
 } from './agent-prompt-submission-verification'
-import { OrcaRuntimeWithAgentPromptWriteGuards } from './terminal-agent-prompt-guards'
-import type { OrcaRuntimeWithCreateAgentPromptRenderGate } from './terminal-agent-prompt-render'
+import { MioRuntimeWithAgentPromptWriteGuards } from './terminal-agent-prompt-guards'
+import type { MioRuntimeWithCreateAgentPromptRenderGate } from './terminal-agent-prompt-render'
 
-export abstract class OrcaRuntimeWithWriteTerminalAgentPrompt extends OrcaRuntimeWithAgentPromptWriteGuards {
+export abstract class MioRuntimeWithWriteTerminalAgentPrompt extends MioRuntimeWithAgentPromptWriteGuards {
   protected abstract createAgentPromptRenderGate(
-    ...args: Parameters<OrcaRuntimeWithCreateAgentPromptRenderGate['createAgentPromptRenderGate']>
-  ): ReturnType<OrcaRuntimeWithCreateAgentPromptRenderGate['createAgentPromptRenderGate']>
+    ...args: Parameters<MioRuntimeWithCreateAgentPromptRenderGate['createAgentPromptRenderGate']>
+  ): ReturnType<MioRuntimeWithCreateAgentPromptRenderGate['createAgentPromptRenderGate']>
 
   protected async writeTerminalAgentPrompt(
     handle: string,

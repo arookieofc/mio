@@ -8,7 +8,7 @@ export function useMobileTerminalLinkOpen(
     MobileSessionController,
     'activeHandleRef' | 'linkOpenMode' | 'activeSessionTab'
   >,
-  openInOrca: ((url: string) => void) | undefined
+  openInMio: ((url: string) => void) | undefined
 ) {
   const { activeHandleRef, linkOpenMode } = controller
   const tabId = controller.activeSessionTab?.id
@@ -22,17 +22,13 @@ export function useMobileTerminalLinkOpen(
       if (handle !== activeHandleRef.current) {
         return
       }
-      openMobileWebLink(url, linkOpenMode, openInOrca, (link) => setAsked({ url: link, tabId }))
+      openMobileWebLink(url, linkOpenMode, openInMio, (link) => setAsked({ url: link, tabId }))
     },
-    [activeHandleRef, linkOpenMode, openInOrca, tabId]
+    [activeHandleRef, linkOpenMode, openInMio, tabId]
   )
   const terminalLinkSheet =
     asked && asked.tabId === tabId ? (
-      <MobileLinkActionSheet
-        url={asked.url}
-        openInOrca={openInOrca}
-        onClose={() => setAsked(null)}
-      />
+      <MobileLinkActionSheet url={asked.url} openInMio={openInMio} onClose={() => setAsked(null)} />
     ) : null
   return { handleTerminalOpenUrl, terminalLinkSheet }
 }

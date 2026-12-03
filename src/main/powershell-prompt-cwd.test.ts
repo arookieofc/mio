@@ -1,4 +1,4 @@
-import { runProcess } from '@orca/process-host'
+import { runProcess } from '@mio/process-host'
 import { mkdirSync, mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -22,7 +22,7 @@ afterEach(() => {
 
 describe.skipIf(process.platform !== 'win32')('PowerShell live prompt directory', () => {
   it('publishes changed directories, escapes paths, and preserves failure status', async () => {
-    const root = mkdtempSync(join(tmpdir(), 'orca-prompt-cwd-'))
+    const root = mkdtempSync(join(tmpdir(), 'mio-prompt-cwd-'))
     directories.push(root)
     const nested = join(root, "space #中文%'quote")
     mkdirSync(nested)

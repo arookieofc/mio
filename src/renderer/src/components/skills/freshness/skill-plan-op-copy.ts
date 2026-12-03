@@ -38,7 +38,7 @@ export function updatedSkillsLabel(
     : updated
 }
 
-/** Translated reason Orca left a location alone; unknown reasons from newer hosts fall back. */
+/** Translated reason Mio left a location alone; unknown reasons from newer hosts fall back. */
 export function leaveReasonText(
   reason: string | null | undefined,
   t: Translate = translate
@@ -48,31 +48,31 @@ export function leaveReasonText(
   }
   switch (reason) {
     case 'edited':
-      // Why neutral: an older Orca release with extra files and a hand edit both land here.
+      // Why neutral: an older Mio release with extra files and a hand edit both land here.
       return t(
-        'auto.components.skills.skillPlanOpCopy.differsFromOrca',
-        "This copy differs from Orca's"
+        'auto.components.skills.skillPlanOpCopy.differsFromMio',
+        "This copy differs from Mio's"
       )
     case 'other-build':
       return t(
         'auto.components.skills.skillPlanOpCopy.otherBuild',
-        'Installed by another Orca version'
+        'Installed by another Mio version'
       )
     case 'other':
       return t('auto.components.skills.skillPlanOpCopy.other', 'A different skill uses this name')
     case 'unwritable':
       return t(
         'auto.components.skills.skillPlanOpCopy.unwritable',
-        "Orca can't write to this folder"
+        "Mio can't write to this folder"
       )
     case 'unreadable':
-      return t('auto.components.skills.skillPlanOpCopy.unreadable', "Orca can't read every file")
+      return t('auto.components.skills.skillPlanOpCopy.unreadable', "Mio can't read every file")
     case 'busy':
       return t('auto.components.skills.skillPlanOpCopy.busy', 'Another install is still running')
     case 'shared-not-current':
       return t(
         'auto.components.skills.skillPlanOpCopy.sharedNotCurrent',
-        "The shared copy isn't Orca's"
+        "The shared copy isn't Mio's"
       )
   }
 }
@@ -102,7 +102,7 @@ export function locationStateText(location: BundledSkillLocation): string {
       location.reason === 'other-build'
         ? translate(
             'auto.components.skills.skillPlanOpCopy.otherBuildKept',
-            'Kept: written by another Orca version'
+            'Kept: written by another Mio version'
           )
         : translate(
             'auto.components.skills.skillPlanOpCopy.updateSkipped',

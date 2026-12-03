@@ -1,4 +1,4 @@
-import { runProcess } from '@orca/process-host'
+import { runProcess } from '@mio/process-host'
 import { access, mkdir, mkdtemp, rename, rm } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { getAppEnvironment } from '../../../shared/app-lifecycle/app-environment'
@@ -94,7 +94,7 @@ export async function installOpenIdeaService(
   const binary = installedOpenIdeaPath()
   if (!binary) {
     throw new Error(
-      'The host has an explicit IDE service path. Check ORCA_OPENIDEA_SERVER on that host.'
+      'The host has an explicit IDE service path. Check MIO_OPENIDEA_SERVER on that host.'
     )
   }
   const signal = AbortSignal.any([cancel, hostShutdownSignal()])

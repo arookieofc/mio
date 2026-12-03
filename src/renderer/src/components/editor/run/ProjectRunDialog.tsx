@@ -68,7 +68,7 @@ function RunWorkspace({ host, worktreeId }: { host: ExecutionHostId; worktreeId:
     <p role="alert" className="text-sm text-muted-foreground">
       {t(
         'projectRun.hostUnavailable',
-        'Connect an Orca runtime on this workspace host to run configurations.'
+        'Connect a Mio runtime on this workspace host to run configurations.'
       )}
     </p>
   )

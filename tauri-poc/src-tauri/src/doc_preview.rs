@@ -8,8 +8,8 @@ use std::sync::Mutex;
 use std::time::{Duration, Instant};
 use tauri::{AppHandle, Emitter, Manager, State, Url};
 
-const PREVIEW_SCHEME: &str = "orca-preview";
-const INTERNAL_SCHEME: &str = "orca-internal";
+const PREVIEW_SCHEME: &str = "mio-preview";
+const INTERNAL_SCHEME: &str = "mio-internal";
 const MAX_TEXT_BYTES: u64 = 10 * 1024 * 1024;
 const MAX_BINARY_BYTES: u64 = 50 * 1024 * 1024;
 const UNSERVABLE_ASSET_MESSAGE: &str = "This workspace cannot send this file type to a preview.";
@@ -322,7 +322,7 @@ fn is_authorized(grant: &DocPreviewGrant, target: &Path) -> bool {
 
 fn is_preview_url(url: &Url) -> bool {
     url.scheme() == PREVIEW_SCHEME
-        || (url.scheme() == "https" && url.host_str() == Some("orca-preview.localhost"))
+        || (url.scheme() == "https" && url.host_str() == Some("mio-preview.localhost"))
 }
 
 fn decode_segment(value: &str) -> Option<String> {
@@ -1017,11 +1017,11 @@ pub fn guest_script(grant_id: &str) -> String {
         r#"(() => {{
   const grantId = {grant_id};
   const signal = (url) => {{
-    try {{ location.href = 'orca-internal://doc-preview-external-link?grantId=' + encodeURIComponent(grantId) + '&url=' + encodeURIComponent(url); }} catch {{}}
+    try {{ location.href = 'mio-internal://doc-preview-external-link?grantId=' + encodeURIComponent(grantId) + '&url=' + encodeURIComponent(url); }} catch {{}}
   }};
-  if (globalThis.__orcaDocPreviewLinkBridge) return;
-  globalThis.__orcaDocPreviewLinkBridge = true;
-  const isPreviewAlias = (url) => url.protocol === 'http:' && typeof url.host === 'string' && url.host.indexOf('orca-preview.') === 0;
+  if (globalThis.__mioDocPreviewLinkBridge) return;
+  globalThis.__mioDocPreviewLinkBridge = true;
+  const isPreviewAlias = (url) => url.protocol === 'http:' && typeof url.host === 'string' && url.host.indexOf('mio-preview.') === 0;
   const scrollToFragment = (fragment) => {{
     let target = document.getElementById(fragment);
     if (!target) {{
@@ -1060,10 +1060,10 @@ pub fn guest_script(grant_id: &str) -> String {
     }}
     let url;
     try {{ url = new URL(href); }} catch {{ return; }}
-    if (url.protocol === 'orca-preview:') {{
+    if (url.protocol === 'mio-preview:') {{
       event.preventDefault();
       event.stopPropagation();
-      try {{ location.href = 'http://orca-preview.' + url.href.slice('orca-preview://'.length); }} catch {{}}
+      try {{ location.href = 'http://mio-preview.' + url.href.slice('mio-preview://'.length); }} catch {{}}
       return;
     }}
     if (isPreviewAlias(url)) {{
@@ -1072,7 +1072,7 @@ pub fn guest_script(grant_id: &str) -> String {
       if (download) {{
         event.preventDefault();
         event.stopPropagation();
-        try {{ location.href = 'orca-internal://doc-preview-download-blocked?grantId=' + encodeURIComponent(grantId); }} catch {{}}
+        try {{ location.href = 'mio-internal://doc-preview-download-blocked?grantId=' + encodeURIComponent(grantId); }} catch {{}}
       }}
       return;
     }}
@@ -1108,7 +1108,7 @@ mod tests {
         let navigable = preview_navigable_url(&raw);
         assert_eq!(
             navigable,
-            "http://orca-preview.0123456789abcdef0123456789abcdef/a%20b/index%2Ehtml"
+            "http://mio-preview.0123456789abcdef0123456789abcdef/a%20b/index%2Ehtml"
         );
         let reverted = revert_preview_workaround(&tauri::Url::parse(&navigable).unwrap()).unwrap();
         let (candidate, relative) = parse_preview_url(&reverted).unwrap();
@@ -1123,11 +1123,11 @@ mod tests {
                 .is_none()
         );
         assert!(revert_preview_workaround(
-            &tauri::Url::parse("http://orca-preview.a.b/x").unwrap()
+            &tauri::Url::parse("http://mio-preview.a.b/x").unwrap()
         )
         .is_none());
         assert!(revert_preview_workaround(
-            &tauri::Url::parse("http://orca-preview.a:8080/x").unwrap()
+            &tauri::Url::parse("http://mio-preview.a:8080/x").unwrap()
         )
         .is_none());
     }
@@ -1137,7 +1137,7 @@ mod tests {
         let url = build_preview_url("0123456789abcdef0123456789abcdef", "a b/index.html");
         assert_eq!(
             url,
-            "orca-preview://0123456789abcdef0123456789abcdef/a%20b/index%2Ehtml"
+            "mio-preview://0123456789abcdef0123456789abcdef/a%20b/index%2Ehtml"
         );
         assert!(safe_relative_path("assets/logo.png").is_some());
         assert!(safe_relative_path("../secret.txt").is_none());
@@ -1278,12 +1278,12 @@ mod tests {
     fn guest_link_bridge_keeps_fragments_and_siblings_in_page() {
         let script = guest_script("0123456789abcdef0123456789abcdef");
         for marker in [
-            "__orcaDocPreviewLinkBridge",
+            "__mioDocPreviewLinkBridge",
             "isTrusted",
             "composedPath",
             "scrollIntoView",
             "auxclick",
-            "orca-preview.",
+            "mio-preview.",
             "doc-preview-external-link",
             "doc-preview-external-link",
             "doc-preview-download-blocked",

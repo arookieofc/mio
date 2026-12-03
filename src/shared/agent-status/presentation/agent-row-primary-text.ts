@@ -1,41 +1,41 @@
 import type { AgentStatusEntry } from '../contracts/agent-status-types'
 import { getRuntimePathBasename } from '../../file-access/cross-platform-path'
 import {
-  findOrcaDispatchPreambleStart,
-  findOrcaDispatchTaskMarkerIndex,
-  ORCA_DISPATCH_STATUS_TASK_MARKER
-} from '../../orchestration/workers/orca-dispatch-status-prompt'
+  findMioDispatchPreambleStart,
+  findMioDispatchTaskMarkerIndex,
+  MIO_DISPATCH_STATUS_TASK_MARKER
+} from '../../orchestration/workers/mio-dispatch-status-prompt'
 
-const ORCA_DISPATCH_TASK_MARKER = ORCA_DISPATCH_STATUS_TASK_MARKER
-const ORCA_DISPATCH_TASK_ID_MARKER = 'Your task ID is:'
+const MIO_DISPATCH_TASK_MARKER = MIO_DISPATCH_STATUS_TASK_MARKER
+const MIO_DISPATCH_TASK_ID_MARKER = 'Your task ID is:'
 // Match the generated-title scan budget; previews need only the first nonempty task line.
-const ORCA_DISPATCH_TASK_PREVIEW_SCAN_LIMIT = 512
-const ORCA_DISPATCH_TASK_ID_SCAN_LIMIT = 1024
+const MIO_DISPATCH_TASK_PREVIEW_SCAN_LIMIT = 512
+const MIO_DISPATCH_TASK_ID_SCAN_LIMIT = 1024
 // Bound searches past multi-KB CLI preambles so malformed large prompts cannot force a full scan.
-const ORCA_DISPATCH_TASK_MARKER_SCAN_LIMIT = 32_768
+const MIO_DISPATCH_TASK_MARKER_SCAN_LIMIT = 32_768
 // Pi and OMP put CLI-attached files first, as `<file name="/abs/path">…</file>`, before the typed words.
 const ATTACHED_FILE_LEAD = /^<file name="([^"]+)/
 const ATTACHED_FILE_CLOSER = '</file>'
 // Openers people don't type: a keyed object, an array of objects or strings, an XML or HTML document.
 const PASTED_DATA_LEAD = /^(?:\{\s*"[^"]*"\s*:|\[\s*\{\s*"|\[\s*"[^"]*"\s*,|<\?xml\s|<!doctype\s)/i
 
-/** True when the live prompt is still an Orca dispatch turn (not sticky metadata alone). */
-export function isOrcaDispatchPrompt(prompt: string): boolean {
-  return findOrcaDispatchPreambleStart(prompt) !== -1
+/** True when the live prompt is still an Mio dispatch turn (not sticky metadata alone). */
+export function isMioDispatchPrompt(prompt: string): boolean {
+  return findMioDispatchPreambleStart(prompt) !== -1
 }
 
 /** Only matching live dispatch task IDs may use sticky labels; missing IDs in truncated status prompts still trust labels. */
 export function orchestrationLabelsMatchLiveDispatch(
   entry: Pick<AgentStatusEntry, 'orchestration' | 'prompt'>
 ): boolean {
-  if (!isOrcaDispatchPrompt(entry.prompt)) {
+  if (!isMioDispatchPrompt(entry.prompt)) {
     return false
   }
   const orchestrationTaskId = entry.orchestration?.taskId?.trim()
   if (!orchestrationTaskId) {
     return false
   }
-  const liveTaskId = getOrcaDispatchTaskId(entry.prompt)
+  const liveTaskId = getMioDispatchTaskId(entry.prompt)
   if (!liveTaskId) {
     return true
   }
@@ -50,11 +50,11 @@ export function getAgentRowPrimaryText(
     return (
       entry.orchestration?.displayName?.trim() ||
       entry.orchestration?.taskTitle?.trim() ||
-      getOrcaDispatchTaskPreview(entry.prompt)
+      getMioDispatchTaskPreview(entry.prompt)
     )
   }
-  if (isOrcaDispatchPrompt(entry.prompt)) {
-    return getOrcaDispatchTaskPreview(entry.prompt)
+  if (isMioDispatchPrompt(entry.prompt)) {
+    return getMioDispatchTaskPreview(entry.prompt)
   }
   return getAgentPromptLabel(entry.prompt)
 }
@@ -75,46 +75,46 @@ export function getAgentRowGeneratedTitleText(
   entry: Pick<AgentStatusEntry, 'orchestration' | 'prompt'>
 ): string {
   // Sticky dispatch labels must not rename later work.
-  if (isOrcaDispatchPrompt(entry.prompt)) {
+  if (isMioDispatchPrompt(entry.prompt)) {
     return getAgentRowPrimaryText(entry)
   }
   return entry.prompt
 }
 
-export function getOrcaDispatchTaskId(prompt: string): string | null {
-  const start = findOrcaDispatchPreambleStart(prompt)
+export function getMioDispatchTaskId(prompt: string): string | null {
+  const start = findMioDispatchPreambleStart(prompt)
   if (start === -1) {
     return null
   }
-  const scan = prompt.slice(start, start + ORCA_DISPATCH_TASK_ID_SCAN_LIMIT)
-  const markerIndex = scan.indexOf(ORCA_DISPATCH_TASK_ID_MARKER)
+  const scan = prompt.slice(start, start + MIO_DISPATCH_TASK_ID_SCAN_LIMIT)
+  const markerIndex = scan.indexOf(MIO_DISPATCH_TASK_ID_MARKER)
   if (markerIndex === -1) {
     return null
   }
   // Status normalization folds newlines to spaces; delimit task IDs on any whitespace.
-  const afterMarker = scan.slice(markerIndex + ORCA_DISPATCH_TASK_ID_MARKER.length).trimStart()
+  const afterMarker = scan.slice(markerIndex + MIO_DISPATCH_TASK_ID_MARKER.length).trimStart()
   const idEnd = afterMarker.search(/\s/)
   const idLine = idEnd === -1 ? afterMarker : afterMarker.slice(0, idEnd)
   return idLine || null
 }
 
-function getOrcaDispatchTaskPreview(prompt: string): string {
+function getMioDispatchTaskPreview(prompt: string): string {
   // Render only bounded marker/preview windows; accept both raw multiline preambles and normalized 200-char single-line task bodies.
-  const start = findOrcaDispatchPreambleStart(prompt)
+  const start = findMioDispatchPreambleStart(prompt)
   if (start === -1) {
     return ''
   }
   const scan = prompt.slice(
     start,
-    start + ORCA_DISPATCH_TASK_MARKER_SCAN_LIMIT + ORCA_DISPATCH_TASK_PREVIEW_SCAN_LIMIT
+    start + MIO_DISPATCH_TASK_MARKER_SCAN_LIMIT + MIO_DISPATCH_TASK_PREVIEW_SCAN_LIMIT
   )
   // Share standalone-marker rules so base-drift subjects cannot impersonate the real task separator.
-  const taskMarkerIndex = findOrcaDispatchTaskMarkerIndex(scan)
+  const taskMarkerIndex = findMioDispatchTaskMarkerIndex(scan)
   if (taskMarkerIndex === -1) {
     return ''
   }
-  const taskBodyStart = taskMarkerIndex + ORCA_DISPATCH_TASK_MARKER.length
-  const taskBody = scan.slice(taskBodyStart, taskBodyStart + ORCA_DISPATCH_TASK_PREVIEW_SCAN_LIMIT)
+  const taskBodyStart = taskMarkerIndex + MIO_DISPATCH_TASK_MARKER.length
+  const taskBody = scan.slice(taskBodyStart, taskBodyStart + MIO_DISPATCH_TASK_PREVIEW_SCAN_LIMIT)
   for (const line of taskBody.split(/\r?\n/)) {
     const preview = line.trim().replace(/\s+/g, ' ')
     if (preview) {

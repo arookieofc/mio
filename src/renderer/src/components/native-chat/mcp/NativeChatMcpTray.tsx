@@ -19,9 +19,9 @@ import {
 } from '../../../../../shared/agent-session/view/use-agent-session-mcp-panel'
 import {
   groupAgentSessionMcpServers,
-  uncheckedOrcaMcpServerIds,
-  ORCA_MCP_SOURCE,
-  withOrcaMcpProblems
+  uncheckedMioMcpServerIds,
+  MIO_MCP_SOURCE,
+  withMioMcpProblems
 } from '../../../../../shared/agent-session/view/agent-session-mcp-server-presentation'
 import { MCP_SERVERS_RUNTIME_CAPABILITY } from '../../../../../shared/mcp-servers/mcp-servers'
 import { useStructuredAgentSessionHostCapability } from '@/runtime/native-chat/host-capabilities/structured-agent-session-host-capability'
@@ -36,7 +36,7 @@ import { useStructuredAgentSessionHostExecutionPhase } from '../session/status/s
 import { mcpSourceLabel, mcpTraySummary } from './native-chat-mcp-server-text'
 import { NativeChatMcpServerRow, type McpServerAction } from './NativeChatMcpServerRow'
 import { useDeferredPending } from './use-deferred-pending'
-import { useOrcaMcpProblems } from './use-orca-mcp-problems'
+import { useMioMcpProblems } from './use-mio-mcp-problems'
 
 const useAgentSessionMcpPanel = createAgentSessionMcpPanelHook({
   useCallback,
@@ -87,21 +87,21 @@ export function NativeChatMcpTray({
     setRetrying(true)
     void readAgain().finally(() => setRetrying(false))
   }, [readAgain])
-  // Before the agent starts, Orca checks its own servers and signs in to them itself.
-  const problems = useOrcaMcpProblems(
+  // Before the agent starts, Mio checks its own servers and signs in to them itself.
+  const problems = useMioMcpProblems(
     target,
     agent,
-    managed ? uncheckedOrcaMcpServerIds(panel.servers) : ''
+    managed ? uncheckedMioMcpServerIds(panel.servers) : ''
   )
   const servers = useMemo(
-    () => withOrcaMcpProblems(panel.servers, problems, agent),
+    () => withMioMcpProblems(panel.servers, problems, agent),
     [agent, panel.servers, problems]
   )
   const hostName = useSettingsHostLabel(target)
   const [signingIn, setSigningIn] = useState<McpSignInServer | null>(null)
-  const signInWithOrca = useCallback((server: AgentSessionMcpServer) => {
-    if (server.orca?.url) {
-      setSigningIn({ id: server.orca.id, name: server.name, detail: server.orca.url })
+  const signInWithMio = useCallback((server: AgentSessionMcpServer) => {
+    if (server.mio?.url) {
+      setSigningIn({ id: server.mio.id, name: server.name, detail: server.mio.url })
     }
   }, [])
   return (
@@ -109,7 +109,7 @@ export function NativeChatMcpTray({
       <NativeChatMcpTrayView
         state={servers === panel.servers ? panel : { ...panel, servers }}
         hostName={hostName}
-        signInWithOrca={signInWithOrca}
+        signInWithMio={signInWithMio}
         agentLabel={agentLabel}
         runtime={target.kind === 'local' ? 'local' : 'remote'}
         run={(operation) => void panel.run(operation)}
@@ -139,8 +139,8 @@ type McpTrayViewProps = {
   runtime: 'local' | 'remote'
   /** The chat's host, as a command that won't start names it. */
   hostName?: string
-  /** Opens Orca's own sign-in to a server it signs in to itself. */
-  signInWithOrca?: (server: AgentSessionMcpServer) => void
+  /** Opens Mio's own sign-in to a server it signs in to itself. */
+  signInWithMio?: (server: AgentSessionMcpServer) => void
   run: (operation: McpServerAction) => void
   retry: () => void
   retrying: boolean
@@ -251,7 +251,7 @@ function McpTrayStatus({ state }: McpTrayViewProps): React.JSX.Element | null {
       : state.result.status === 'unsupported'
         ? t(
             'components.native-chat.mcp.unsupported',
-            'Update Orca on this chat’s host to manage them here'
+            'Update Mio on this chat’s host to manage them here'
           )
         : state.result.status === 'failed'
           ? (state.result.message ?? t('components.native-chat.mcp.readFailed', 'Couldn’t load'))
@@ -283,7 +283,7 @@ function McpTrayList({
   agentLabel,
   runtime,
   hostName,
-  signInWithOrca,
+  signInWithMio,
   run,
   dismissSignIn,
   openUrl
@@ -291,8 +291,8 @@ function McpTrayList({
   const t = useTranslate()
   const pending = state.pending
   const groups = groupAgentSessionMcpServers(state.servers)
-  // Orca's group sits above the agent's own, so the list grows to keep them in view.
-  const tall = groups.some((group) => group.source === ORCA_MCP_SOURCE)
+  // Mio's group sits above the agent's own, so the list grows to keep them in view.
+  const tall = groups.some((group) => group.source === MIO_MCP_SOURCE)
   return (
     <div
       className={cn(
@@ -301,7 +301,7 @@ function McpTrayList({
       )}
     >
       {groups.map((group) => {
-        // Servers the agent reports no source for are its own; under Orca's, say whose.
+        // Servers the agent reports no source for are its own; under Mio's, say whose.
         const label =
           group.source !== null ? mcpSourceLabel(group.source, t) : tall ? agentLabel : undefined
         return (
@@ -318,8 +318,8 @@ function McpTrayList({
                   server={server}
                   runtime={runtime}
                   hostName={hostName}
-                  {...(signInWithOrca && server.orca?.signsIn
-                    ? { signInWithOrca: () => signInWithOrca(server) }
+                  {...(signInWithMio && server.mio?.signsIn
+                    ? { signInWithMio: () => signInWithMio(server) }
                     : {})}
                   signIn={state.signIn?.server === server.name ? state.signIn : null}
                   pending={pending?.server === server.name ? pending : null}

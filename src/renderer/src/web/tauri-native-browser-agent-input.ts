@@ -1,6 +1,6 @@
 import { invokeNative, isTauriNativeHost } from './tauri-native-host'
 
-// Why: agent-driven guest keys must not run Orca shortcuts or grab actions
+// Why: agent-driven guest keys must not run Mio shortcuts or grab actions
 // (Electron withAgentInputInjection parity). Rust drops bridged keys while
 // the page is marked; the page itself still receives them.
 export async function withTauriAgentBrowserInput<T>(

@@ -5,7 +5,7 @@ import { expect, it } from 'vitest'
 import { readWorkspaceDebugPresets } from './openidea-debug-presets'
 
 it('keeps the debug entry point, nested adapter paths and argv on the workspace host', async () => {
-  const root = await realpath(await mkdtemp(join(tmpdir(), 'orca-launch-')))
+  const root = await realpath(await mkdtemp(join(tmpdir(), 'mio-launch-')))
   try {
     await mkdir(join(root, '.vscode'))
     const file = join(root, 'two words.py')
@@ -42,7 +42,7 @@ it('keeps the debug entry point, nested adapter paths and argv on the workspace 
 })
 
 it('refuses a launch configuration redirected outside the workspace', async () => {
-  const dir = await realpath(await mkdtemp(join(tmpdir(), 'orca-launch-boundary-')))
+  const dir = await realpath(await mkdtemp(join(tmpdir(), 'mio-launch-boundary-')))
   try {
     const root = join(dir, 'project')
     await mkdir(root)

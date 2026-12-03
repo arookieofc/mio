@@ -182,7 +182,7 @@ function startsOrIsStartedBy(query: string, keyword: string): boolean {
   return keyword.startsWith(query) || query.startsWith(keyword)
 }
 
-function rankingForCandidate(
+function rankingFmiondidate(
   query: string,
   queryTokens: readonly string[],
   candidate: CmdJMiddleResult,
@@ -280,7 +280,7 @@ export function rankCmdJMiddleResults({
 
   return [...settings, ...actions]
     .map((candidate) =>
-      rankingForCandidate(
+      rankingFmiondidate(
         normalizedQuery,
         queryTokens,
         candidate,

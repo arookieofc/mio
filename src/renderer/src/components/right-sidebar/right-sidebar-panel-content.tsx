@@ -46,17 +46,14 @@ export function RightSidebarPanelContent({
       className="flex min-h-0 flex-1 flex-col overflow-hidden"
       // Bot panel rows open their hover cards outside this rect's left edge, covering nothing in it.
       data-right-sidebar-panel=""
-      // `orca plugin shot` captures exactly this rect.
+      // `mio plugin shot` captures exactly this rect.
       data-plugin-panel-surface={isPluginPanelTabKey(effectiveTab) ? effectiveTab : undefined}
     >
       <Suspense fallback={effectiveTab === 'bot-chats' ? <BotChatsSkeleton toolbar /> : null}>
         {effectiveTab === 'explorer' && <FileExplorer />}
         {effectiveTab === 'source-control' &&
-          (isFolderWorkspace ? (
-            rightSidebarOpen && <FolderWorkspaceSourceControl />
-          ) : (
-            <SourceControl />
-          ))}
+          rightSidebarOpen &&
+          (isFolderWorkspace ? <FolderWorkspaceSourceControl /> : <SourceControl />)}
         {effectiveTab === 'checks' && <ChecksPanel />}
         {/* SSH forwarding needs raw ports.detect data absent from the workspace-scoped status popover. */}
         {effectiveTab === 'ports' && (

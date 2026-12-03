@@ -11,13 +11,13 @@ const view = {
   comments: [{ author: 'Reviewer', text: 'Check the total', replies: [] }]
 }
 
-it('marks a comment count Orca stopped paging as a lower bound', () => {
+it('marks a comment count Mio stopped paging as a lower bound', () => {
   expect(formatDocsRead({ ...view, openComments: 1, moreComments: true })).toContain(
-    '[Orca: 1+ open comments]'
+    '[Mio: 1+ open comments]'
   )
   const capped = formatDocsRead({ ...view, openComments: 3, moreComments: true })
-  expect(capped).toContain('[Orca: 2+ more not shown; they are in the doc]')
+  expect(capped).toContain('[Mio: 2+ more not shown; they are in the doc]')
   const empty = formatDocsRead({ ...view, comments: [], openComments: 0, moreComments: true })
-  expect(empty).toContain('[Orca: 0+ open comments]')
+  expect(empty).toContain('[Mio: 0+ open comments]')
   expect(empty).not.toContain('more not shown')
 })

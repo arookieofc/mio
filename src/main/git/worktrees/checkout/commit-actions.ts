@@ -106,7 +106,7 @@ async function finishEmptyCommitAction(
   await runWithGitReadCacheInvalidation(() =>
     gitExecFileAsync([operation, '--skip'], {
       ...execution,
-      env: { ...process.env, GIT_EDITOR: 'true' }
+      env: { ...process.env, GIT_EDITOR: ':' }
     })
   )
   return {
@@ -226,7 +226,7 @@ export async function recoverSequencer(
     return runWithGitReadCacheInvalidation(() =>
       gitExecFileAsync([operation, `--${action}`], {
         ...execution,
-        ...(action === 'continue' ? { env: { ...process.env, GIT_EDITOR: 'true' } } : {})
+        ...(action === 'continue' ? { env: { ...process.env, GIT_EDITOR: ':' } } : {})
       })
     )
       .then(() => undefined)

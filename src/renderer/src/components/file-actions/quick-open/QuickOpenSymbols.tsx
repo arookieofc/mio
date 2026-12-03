@@ -39,7 +39,7 @@ export function QuickOpenSymbols(props: Props) {
   ) {
     message = t(
       'quickOpen.symbolsSshUnavailable',
-      'Symbol search requires an Orca runtime on the SSH host.'
+      'Symbol search requires a Mio runtime on the SSH host.'
     )
   } else if (!query) {
     message = t('quickOpen.typeSymbol', 'Type a symbol name to search this workspace.')

@@ -317,7 +317,7 @@ fn start_watch(
     let subscription_id = args.subscription_id;
     let thread_path = path;
     let thread = thread::Builder::new()
-        .name("orca-local-log-tail".to_string())
+        .name("mio-local-log-tail".to_string())
         .spawn(move || {
             let mut previous = inspect_watch_file(&thread_path);
             while !thread_stop.load(Ordering::SeqCst) {
@@ -414,7 +414,7 @@ mod tests {
     #[test]
     fn reads_ranges_and_resets_after_replacement() {
         let directory = tempfile::tempdir().expect("temp directory");
-        let path = directory.path().join("orca.log");
+        let path = directory.path().join("mio.log");
         fs::write(&path, "first\n").expect("initial log");
         let initial = read_tail_range(&path, 0, None).expect("initial read");
         assert!(!initial.reset);

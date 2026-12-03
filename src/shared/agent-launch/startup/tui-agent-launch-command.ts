@@ -27,7 +27,7 @@ import {
 } from './agent-startup-update-prompt'
 
 // Why not win32: Codex there reads console input records and needs its burst for pastes (windowsInputRecordPasteNewline).
-// Elsewhere Orca's terminals bracket every paste, so the burst can only misread relayed typing (#34496).
+// Elsewhere Mio's terminals bracket every paste, so the burst can only misread relayed typing (#34496).
 function agentTerminalInputArgs(
   agent: TuiAgent,
   platform: NodeJS.Platform | null
@@ -89,11 +89,7 @@ export function resolveAgentLaunchCommand(args: {
   agentHostPlatform?: NodeJS.Platform | null
 }): ResolvedAgentLaunchCommand {
   const override = args.cmdOverrides[args.agent]
-  const command =
-    override ||
-    getTuiAgentLaunchCommand(TUI_AGENT_CONFIG[args.agent], args.platform, {
-      isRemote: args.isRemote
-    })
+  const command = override || getTuiAgentLaunchCommand(TUI_AGENT_CONFIG[args.agent], args.platform)
   const suppressionArgs = args.suppressStartupUpdatePrompt
     ? (STARTUP_UPDATE_PROMPT_SUPPRESSION_ARGS[args.agent] ?? [])
     : []

@@ -10,7 +10,7 @@ import { assertReadyHidden, connectDevelopmentRenderer } from './hidden-renderer
 // like Electron's shell.trashItem path. Refuses visible windows and foreign
 // checkouts, and cleans up its scratch directory when done.
 const root = resolve(fileURLToPath(new URL('../..', import.meta.url)))
-const endpoint = process.env.ORCA_TAURI_CDP_ENDPOINT ?? 'http://127.0.0.1:9224'
+const endpoint = process.env.MIO_TAURI_CDP_ENDPOINT ?? 'http://127.0.0.1:9224'
 const connections = new Set()
 let page
 

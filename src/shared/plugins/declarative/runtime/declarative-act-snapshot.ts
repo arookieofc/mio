@@ -1,17 +1,17 @@
 import { PLUGIN_DECLARATIVE_MESSAGES } from '../plugin-declarative-message-names'
 import { captureAtomValues } from './declarative-atoms'
 import { readHostMessage } from './declarative-host-messages'
-import type { OrcaBridge, OrcaDisposable } from './declarative-runtime-types'
+import type { MioBridge, MioDisposable } from './declarative-runtime-types'
 
 /**
- * `orca plugin shot --act` changes the live panel; Orca asks this guest to remember its atoms
+ * `mio plugin shot --act` changes the live panel; Mio asks this guest to remember its atoms
  * before acting (`ui.snapshot`) and to put them back after the capture (`ui.restore`). Only this
  * guest's atoms: what handlers did elsewhere (worker requests, storage writes) stays.
  */
 export function actSnapshotSubscriptions(
-  on: NonNullable<OrcaBridge['on']>,
+  on: NonNullable<MioBridge['on']>,
   document: string
-): OrcaDisposable[] {
+): MioDisposable[] {
   let restore: (() => void) | null = null
   const ours = (payload: unknown): boolean => readHostMessage(payload).document === document
   return [

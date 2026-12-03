@@ -14,10 +14,10 @@ export type ConflictLineClassEntry = {
 }
 
 const LINE_DECORATIONS: Record<string, Decoration> = {
-  'cm-orca-conflict-marker': Decoration.line({ class: 'cm-orca-conflict-marker' }),
-  'cm-orca-conflict-current': Decoration.line({ class: 'cm-orca-conflict-current' }),
-  'cm-orca-conflict-base': Decoration.line({ class: 'cm-orca-conflict-base' }),
-  'cm-orca-conflict-incoming': Decoration.line({ class: 'cm-orca-conflict-incoming' })
+  'cm-mio-conflict-marker': Decoration.line({ class: 'cm-mio-conflict-marker' }),
+  'cm-mio-conflict-current': Decoration.line({ class: 'cm-mio-conflict-current' }),
+  'cm-mio-conflict-base': Decoration.line({ class: 'cm-mio-conflict-base' }),
+  'cm-mio-conflict-incoming': Decoration.line({ class: 'cm-mio-conflict-incoming' })
 }
 
 function pushRange(
@@ -36,15 +36,15 @@ export function buildConflictLineClasses(content: string): ConflictLineClassEntr
   const entries: ConflictLineClassEntry[] = []
   for (const block of findGitConflictBlocks(content)) {
     const currentEnd = (block.baseLine ?? block.separatorLine) - 1
-    entries.push({ line: block.startLine, className: 'cm-orca-conflict-marker' })
-    pushRange(entries, block.startLine + 1, currentEnd, 'cm-orca-conflict-current')
+    entries.push({ line: block.startLine, className: 'cm-mio-conflict-marker' })
+    pushRange(entries, block.startLine + 1, currentEnd, 'cm-mio-conflict-current')
     if (block.baseLine !== undefined) {
-      entries.push({ line: block.baseLine, className: 'cm-orca-conflict-marker' })
-      pushRange(entries, block.baseLine + 1, block.separatorLine - 1, 'cm-orca-conflict-base')
+      entries.push({ line: block.baseLine, className: 'cm-mio-conflict-marker' })
+      pushRange(entries, block.baseLine + 1, block.separatorLine - 1, 'cm-mio-conflict-base')
     }
-    entries.push({ line: block.separatorLine, className: 'cm-orca-conflict-marker' })
-    pushRange(entries, block.separatorLine + 1, block.endLine - 1, 'cm-orca-conflict-incoming')
-    entries.push({ line: block.endLine, className: 'cm-orca-conflict-marker' })
+    entries.push({ line: block.separatorLine, className: 'cm-mio-conflict-marker' })
+    pushRange(entries, block.separatorLine + 1, block.endLine - 1, 'cm-mio-conflict-incoming')
+    entries.push({ line: block.endLine, className: 'cm-mio-conflict-marker' })
   }
   return entries.sort((a, b) => a.line - b.line)
 }

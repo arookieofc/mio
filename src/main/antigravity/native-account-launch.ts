@@ -31,7 +31,7 @@ export async function prepareAntigravityAccountForLaunch(args: {
     delete env[key]
   }
   // Any host terminal may run agy later, typed in its shell: a switch reads who its login is.
-  const paneKey = args.env?.ORCA_PANE_KEY
+  const paneKey = args.env?.MIO_PANE_KEY
   if (paneKey && !args.connectionId && !args.isWsl) {
     noteAgyTerminalAuthority(paneKey, env, args.envToDelete)
   }
@@ -106,7 +106,7 @@ async function windowsLaunchLogin(selected: string): Promise<AgyPreparedLogin> {
     selected,
     holder,
     holder === null
-      ? "Orca couldn't read agy's login."
+      ? "Mio couldn't read agy's login."
       : 'agy is signed in to another account. Select the account again under Settings → Accounts.'
   )
 }
@@ -143,7 +143,7 @@ export async function restoreSelectedAntigravityAccount(
   return login
 }
 
-// The last agy Orca started on a previous account may have written its login back as it ran.
+// The last agy Mio started on a previous account may have written its login back as it ran.
 AGY_HOST_SELECTION.onOldLoginsGone(() => {
   void prepareAntigravityAccountForLaunch({
     launchAgent: 'antigravity',

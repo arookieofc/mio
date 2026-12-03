@@ -18,7 +18,7 @@ import type {
   LspRuntimeStatusEvent,
   LspServerStatus
 } from './code-intelligence-types'
-import { applyWorkspaceEditInOrca, replaceWholeWordInString } from './code-workspace-edit'
+import { applyWorkspaceEditInMio, replaceWholeWordInString } from './code-workspace-edit'
 
 export type CodeChooserState = {
   viewId?: string
@@ -227,7 +227,7 @@ export async function executeCodeRenameCommit(
     if (!edit?.files.length) {
       throw new Error('No symbol edits were found.')
     }
-    const stats = await applyWorkspaceEditInOrca(edit, req, readLiveBuffer)
+    const stats = await applyWorkspaceEditInMio(edit, req, readLiveBuffer)
     return `Renamed '${req.currentName}' -> '${trimmedName}' (${stats.editsApplied} edits across ${stats.filesUpdated} files)`
   }
   const key = normalizeDebugPathKey(req.filePath)

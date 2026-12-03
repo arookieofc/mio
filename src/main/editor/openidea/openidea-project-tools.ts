@@ -200,7 +200,7 @@ class Installation {
 }
 
 const installs = new Map<string, Installation>()
-// Project servers on one orcad share OpenIDEA's installed tools and package manager directories.
+// Project servers on one miod share OpenIDEA's installed tools and package manager directories.
 let active: Installation | undefined
 
 export function readToolInstall(owner: Owner, handle: string): ToolInstall {

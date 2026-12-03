@@ -75,7 +75,7 @@ export const repoAddedSchema = lazyZodSchema(() =>
     .strict()
 )
 
-export const appStarredOrcaSchema = lazyZodSchema(() =>
+export const appStarredMioSchema = lazyZodSchema(() =>
   z
     .object({
       source: appStarSourceSchema,

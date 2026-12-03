@@ -13,7 +13,7 @@ import {
   detectNativeHostAbi,
   isBelowGlibcFloor,
   nativeSlotName
-} from '../../orcad/native-runtime/native-host-abi'
+} from '../../miod/native-runtime/native-host-abi'
 import releaseIndex from './openidea-release-assets.json'
 
 const release: { version: string; assets: Record<string, string> } = releaseIndex
@@ -37,7 +37,7 @@ export function openIdeaPrebuildSource(): 'local' | 'release' | undefined {
   if (!name) {
     return undefined
   }
-  if (process.env.ORCA_OPENIDEA_PREBUILDS) {
+  if (process.env.MIO_OPENIDEA_PREBUILDS) {
     return 'local'
   }
   return release.assets[name] ? 'release' : undefined
@@ -56,9 +56,9 @@ export async function stageOpenIdeaPrebuild(
   const archive = join(dirname(install), name)
   const label = 'OpenIDEA'
   if (source === 'local') {
-    const root = process.env.ORCA_OPENIDEA_PREBUILDS
+    const root = process.env.MIO_OPENIDEA_PREBUILDS
     if (!root || !isAbsolute(root)) {
-      throw new Error('ORCA_OPENIDEA_PREBUILDS must be an absolute directory on the host.')
+      throw new Error('MIO_OPENIDEA_PREBUILDS must be an absolute directory on the host.')
     }
     const file = join(root, name)
     const { buffer } = await readNodeFileWithinLimit(`${file}.sha256`, 128, {

@@ -20,7 +20,7 @@ export function ProjectServiceInstall({
       <p className="text-sm">
         {t(
           'ideTools.serviceOverride',
-          'Check the IDE executable configured on this host in ORCA_OPENIDEA_SERVER.'
+          'Check the IDE executable configured on this host in MIO_OPENIDEA_SERVER.'
         )}
       </p>
     )

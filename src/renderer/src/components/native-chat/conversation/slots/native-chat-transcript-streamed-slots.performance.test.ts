@@ -35,7 +35,6 @@ function inputFor(rows: readonly NativeChatMessage[]) {
     liveTurnKey: `turn-${Math.floor((rows.length - 1) / 2)}`,
     receipts: new Map(),
     turnStatuses: { active: null, completedByTurn: {} },
-    turnDiffs: new Map(),
     expandedTurnKeys: new Set<string>(),
     isWorking: true,
     lifecycleWorking: true

@@ -7,7 +7,7 @@ import {
   OPENIDEA_PROTOCOL,
   openIdeaServerArtifact
 } from '../../../shared/editor/openidea-distribution'
-import { spawnProcess } from '@orca/process-host'
+import { spawnProcess } from '@mio/process-host'
 import {
   createMessageConnection,
   StreamMessageReader,
@@ -29,7 +29,7 @@ async function executable(path: string): Promise<string | undefined> {
 }
 
 export function installedOpenIdeaPath(): string | undefined {
-  if (process.env.ORCA_OPENIDEA_SERVER || !hasAppEnvironment()) {
+  if (process.env.MIO_OPENIDEA_SERVER || !hasAppEnvironment()) {
     return undefined
   }
   return join(
@@ -43,7 +43,7 @@ export function refreshOpenIdeaExecutable(): void {
 }
 
 export async function configuredOpenIdeaServer(): Promise<string | undefined> {
-  const override = process.env.ORCA_OPENIDEA_SERVER
+  const override = process.env.MIO_OPENIDEA_SERVER
   const profile = installedOpenIdeaPath()
   const bundle =
     !override && hasAppEnvironment() && getAppEnvironment().isPackaged()
@@ -66,7 +66,7 @@ export async function configuredOpenIdeaServer(): Promise<string | undefined> {
   }
   const cached = lastExecutable
   const path = await cached.check
-  // Another orcad sharing this profile can finish an installation between requests.
+  // Another miod sharing this profile can finish an installation between requests.
   if (!path && lastExecutable === cached) {
     lastExecutable = undefined
   }

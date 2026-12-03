@@ -38,7 +38,7 @@ cat <<EOF
 Create a GitHub App (one time — the key never expires)
 ──────────────────────────────────────────────────────
   1. Open:  https://github.com/organizations/stablyai/settings/apps/new
-  2. Name ..................  orca-hourly-release
+  2. Name ..................  mio-hourly-release
      Homepage URL ..........  https://github.com/$HOURLY_REPO
      Webhook ...............  UNCHECK "Active"
   3. Repository permissions  ->  Contents: Read and write

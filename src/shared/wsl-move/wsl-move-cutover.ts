@@ -1,19 +1,19 @@
 /** Keep local WSL move journals outside the profile store so SSH-only builds never read them (mover design §4.4). */
 import { z } from 'zod'
 import { lazyZodSchema } from '../schema/lazy-zod-schema'
-import { parseOrcadMigrationManifest } from '../orcad-migration/orcad-migration-manifest-validation'
+import { parseMiodMigrationManifest } from '../miod-migration/miod-migration-manifest-validation'
 import type {
-  OrcadMigrationLocalWslManifestSource,
-  OrcadMigrationManifest
-} from '../orcad-migration/orcad-migration-manifest'
-import { isOrcadMigrationLocalWslSource } from '../orcad-migration/orcad-migration-source-kind'
+  MiodMigrationLocalWslManifestSource,
+  MiodMigrationManifest
+} from '../miod-migration/miod-migration-manifest'
+import { isMiodMigrationLocalWslSource } from '../miod-migration/miod-migration-source-kind'
 import { WslMoveBrowserCookieCopySchema } from './wsl-move-browser-cookie-copy'
 import { WslMappedDrivesSchema } from './wsl-mapped-drive-paths'
 import {
-  MAX_ORCAD_MIGRATION_TERMINAL_RESTORE_HINTS,
-  isOrcadMigrationTerminalRestoreHintCwd,
-  isOrcadMigrationTerminalRestoreHintPaneKey
-} from '../orcad-migration/orcad-migration-terminal-restore-hints'
+  MAX_MIOD_MIGRATION_TERMINAL_RESTORE_HINTS,
+  isMiodMigrationTerminalRestoreHintCwd,
+  isMiodMigrationTerminalRestoreHintPaneKey
+} from '../miod-migration/miod-migration-terminal-restore-hints'
 
 export const WSL_MOVE_CUTOVER_VERSION = 1
 /**
@@ -67,11 +67,11 @@ const WslMoveCutoverSchema = lazyZodSchema(() =>
     terminalRestoreHints: z
       .array(
         z.object({
-          paneKey: z.string().refine(isOrcadMigrationTerminalRestoreHintPaneKey),
-          cwd: z.string().refine(isOrcadMigrationTerminalRestoreHintCwd)
+          paneKey: z.string().refine(isMiodMigrationTerminalRestoreHintPaneKey),
+          cwd: z.string().refine(isMiodMigrationTerminalRestoreHintCwd)
         })
       )
-      .max(MAX_ORCAD_MIGRATION_TERMINAL_RESTORE_HINTS)
+      .max(MAX_MIOD_MIGRATION_TERMINAL_RESTORE_HINTS)
       .optional()
       .catch(undefined),
     // Automations the manifest carries disabled (the wire only takes disabled ones) that were on
@@ -108,7 +108,7 @@ const WslMoveCutoverSchema = lazyZodSchema(() =>
 )
 
 export type WslMoveCutover = Omit<z.infer<typeof WslMoveCutoverSchema>, 'manifest'> & {
-  manifest: OrcadMigrationManifest & { source: OrcadMigrationLocalWslManifestSource }
+  manifest: MiodMigrationManifest & { source: MiodMigrationLocalWslManifestSource }
 }
 
 /** One in-flight move per distro; WSL resolves distro names case-insensitively. */
@@ -130,10 +130,10 @@ export function parseWslMoveCutover(value: unknown): WslMoveCutover {
   if (record.version !== wslMoveCutoverVersionFor(record.mappedDrives)) {
     throw new Error('wsl_move_cutover_version_mismatch')
   }
-  const manifest = parseOrcadMigrationManifest(record.manifest)
+  const manifest = parseMiodMigrationManifest(record.manifest)
   const { source } = manifest
   if (
-    !isOrcadMigrationLocalWslSource(source) ||
+    !isMiodMigrationLocalWslSource(source) ||
     manifest.migrationId !== record.migrationId ||
     manifest.manifestSha256 !== record.manifestSha256 ||
     manifest.destinationEnvironmentId !== record.destinationEnvironmentId ||

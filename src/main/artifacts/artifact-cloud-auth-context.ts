@@ -1,10 +1,10 @@
 import { createHash } from 'node:crypto'
-import { ensureActiveOrcaProfile } from '../orca-profiles/profile-index-store'
-import type { ActiveOrcaProfileState } from '../orca-profiles/profile-index-store'
+import { ensureActiveMioProfile } from '../mio-profiles/profile-index-store'
+import type { ActiveMioProfileState } from '../mio-profiles/profile-index-store'
 import {
   readCloudSession,
   takeCloudSessionTicket
-} from '../orca-profiles/cloud-session/profile-cloud-session-owner'
+} from '../mio-profiles/cloud-session/profile-cloud-session-owner'
 import {
   type ArtifactShareScope,
   captureArtifactShareLifecycle,
@@ -52,7 +52,7 @@ function tokenFingerprint(token: string): string {
 }
 
 function authContext(
-  active: ActiveOrcaProfileState,
+  active: ActiveMioProfileState,
   scope: ArtifactShareScope,
   userDataPath: string,
   allowance: ArtifactRateLimitAllowance,
@@ -62,7 +62,7 @@ function authContext(
   // Sign-in and sign-out advance this before any network wait; token rotation does not.
   const sessionGeneration = takeCloudSessionTicket(active.profile.id, userDataPath).generation
   const assertCurrent = (): void => {
-    const current = ensureActiveOrcaProfile(userDataPath)
+    const current = ensureActiveMioProfile(userDataPath)
     const cloudCurrent =
       !expectedCloud ||
       (current.profile.cloud?.userId === expectedCloud.userId &&
@@ -73,7 +73,7 @@ function authContext(
       !cloudCurrent ||
       !isArtifactShareLifecycleCurrent(active.profile.id, userDataPath, lifecycleGeneration)
     ) {
-      throw new Error('The signed-in Orca account changed while the artifact request was running.')
+      throw new Error('The signed-in Mio account changed while the artifact request was running.')
     }
   }
   // Sign-out fences the session generation before awaiting remote logout, and a revoked
@@ -89,9 +89,7 @@ function authContext(
     assertCanSend: () => {
       assertCurrent()
       if (sessionEnded()) {
-        throw new Error(
-          'The signed-in Orca account changed while the artifact request was running.'
-        )
+        throw new Error('The signed-in Mio account changed while the artifact request was running.')
       }
     },
     rateLimitReplay: {
@@ -100,7 +98,7 @@ function authContext(
         assertCurrent()
         if (sessionEnded()) {
           throw new Error(
-            'Signed out of Orca while waiting to retry the artifact request. Sign in and try again.'
+            'Signed out of Mio while waiting to retry the artifact request. Sign in and try again.'
           )
         }
       }
@@ -109,13 +107,13 @@ function authContext(
 }
 
 export function storedSessionAuthContext(
-  active: ActiveOrcaProfileState,
+  active: ActiveMioProfileState,
   apiOrigin: string,
   userDataPath: string,
   allowance: ArtifactRateLimitAllowance
 ): ArtifactAuthContext {
   if (!active.profile.cloud) {
-    throw new Error('The active Orca profile is not linked to a cloud account.')
+    throw new Error('The active Mio profile is not linked to a cloud account.')
   }
   return authContext(
     active,
@@ -136,7 +134,7 @@ export function storedSessionAuthContext(
 }
 
 export function explicitTokenAuthContext(
-  active: ActiveOrcaProfileState,
+  active: ActiveMioProfileState,
   apiOrigin: string,
   token: string,
   userDataPath: string,

@@ -18,16 +18,16 @@ const NO_QUIET: QuietTurns = { rows: new Set(), turns: new Set() }
 function nativeChatQuietTurns(
   input: Pick<
     NativeChatTranscriptSlotsInput,
-    'turnKeys' | 'turnDiffs' | 'openedPullRequests' | 'turnStatuses' | 'leavingTurnKeys'
+    'turnKeys' | 'openedPullRequests' | 'turnStatuses' | 'leavingTurnKeys'
   >,
   rows: readonly NativeChatMessage[]
 ): { quiet: QuietTurns; leaving: QuietTurns } {
-  const { turnKeys, turnDiffs, openedPullRequests, turnStatuses, leavingTurnKeys } = input
+  const { turnKeys, openedPullRequests, turnStatuses, leavingTurnKeys } = input
   const all = quietTurns(
     rows,
     turnKeys,
     turnStatuses.completedByTurn,
-    (key) => turnDiffs.has(key) || openedPullRequests?.has(key) === true
+    (key) => openedPullRequests?.has(key) === true
   )
   if (!leavingTurnKeys?.size) {
     return { quiet: all, leaving: NO_QUIET }
@@ -48,7 +48,7 @@ export function nativeChatShownRows(
   settledTurnKeys: ReadonlySet<string>,
   imageSources: NativeChatMarkdownImageSources
 ): { quiet: QuietTurns; leaving: QuietTurns; messages: readonly NativeChatMessage[] } {
-  const { turnKeys, turnDiffs, openedPullRequests, workers = [] } = input
+  const { turnKeys, openedPullRequests, workers = [] } = input
   const rows = nativeChatGeneratedImageAnswers(
     foldBotItemNotes(input.messages, turnKeys),
     turnKeys,
@@ -60,7 +60,7 @@ export function nativeChatShownRows(
     turnKeys,
     workers,
     quiet,
-    turnEndsDrawing: (key) => turnDiffs.has(key) || openedPullRequests?.has(key) === true
+    turnEndsDrawing: (key) => openedPullRequests?.has(key) === true
   })
   return { quiet, leaving, messages }
 }
@@ -72,7 +72,7 @@ export function nativeChatBotIntroTurn(
   messages: readonly NativeChatMessage[]
 ): string | undefined {
   const { turnKeys, turnStatuses } = input
-  const kickoff = messages.findIndex((message) => message.orcaNotice === 'bot-created')
+  const kickoff = messages.findIndex((message) => message.mioNotice === 'bot-created')
   const key = kickoff === -1 ? undefined : turnKeys[kickoff]
   if (key === undefined) {
     return undefined
@@ -91,6 +91,6 @@ export function nativeChatSlotLeavesWhole(slot: NativeChatTranscriptSlot): boole
   return (
     slot.kind === 'message' &&
     (slot.leaving === 'row' ||
-      (slot.leaving === 'bar' && !slot.drawsMessage && !slot.turnDiff && !slot.openedPullRequests))
+      (slot.leaving === 'bar' && !slot.drawsMessage && !slot.openedPullRequests))
   )
 }

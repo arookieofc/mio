@@ -34,6 +34,7 @@ export function useSourceControlPanelState() {
     owner: JSON.stringify([activeRepoTarget, activeConnectionId, activeWorktreeInstanceId]),
     updateSettings: storeActions.updateSettings
   })
+  const isGitBranchVisible = isBranchVisible && viewState.changeScope.kind !== 'chat-session'
   const operationState = useSourceControlWorktreeOperationState({
     activeWorktreeId,
     activeWorktreeInstanceId,
@@ -42,7 +43,7 @@ export function useSourceControlPanelState() {
   useSourceControlBranchLineTotalGate({
     activeWorktreeId,
     branchSummary,
-    isBranchVisible,
+    isBranchVisible: isGitBranchVisible,
     isFolder
   })
   const statusRefresh = useSourceControlStatusRefresh({
@@ -62,7 +63,8 @@ export function useSourceControlPanelState() {
     ...notes,
     ...viewState,
     ...operationState,
-    ...statusRefresh
+    ...statusRefresh,
+    isGitBranchVisible
   }
 }
 

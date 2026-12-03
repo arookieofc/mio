@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from 'react'
 import {
   isWebviewDragPassthroughActive,
+  isWebviewGesturePassthroughActive,
   registerWebviewDragPassthroughSurface
 } from './webview-drag-passthrough'
 
@@ -9,12 +10,17 @@ function subscribe(onStoreChange: () => void): () => void {
 }
 
 /** Guest focus blurs the embedder and aborts renderer drags; panes use this state to defer guest effects. */
-export function useWebviewDragPassthroughActive(enabled = true): boolean {
-  // Inactive panes have nothing to defer, so they skip the per-drag re-render.
+export function useWebviewDragPassthroughActive(
+  enabled = true,
+  { includeNative = true }: { includeNative?: boolean } = {}
+): boolean {
+  const readActive = includeNative
+    ? isWebviewDragPassthroughActive
+    : isWebviewGesturePassthroughActive
   return useSyncExternalStore(
     enabled ? subscribe : subscribeNever,
-    enabled ? isWebviewDragPassthroughActive : readInactive,
-    () => false
+    enabled ? readActive : readInactive,
+    readInactive
   )
 }
 

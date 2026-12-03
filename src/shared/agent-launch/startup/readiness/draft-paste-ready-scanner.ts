@@ -48,7 +48,7 @@ type AnchorScanState = MarkerAnchorVariant & {
   carryChars: number
   sawMarkerAnchor: boolean
   postAnchorRecent: string
-  anchorCarry: string
+  anchmiorry: string
 }
 
 type DraftPasteReadySignalSpec = {
@@ -200,15 +200,15 @@ function createSingleSignalScanner(readySignal: SingleSignal): {
           carryChars: Math.max(variant.enter.length, variant.exit.length) - 1,
           sawMarkerAnchor: false,
           postAnchorRecent: '',
-          anchorCarry: ''
+          anchmiorry: ''
         }))
 
   /** Track one variant's anchor in stream order so markers count only while it holds; exit revokes and re-entry re-arms. */
   const scanAnchorVariant = (state: AnchorScanState, data: string): boolean => {
     // Carry only split-anchor bytes so prior output cannot create a second enter/leave transition.
-    const carriedLength = state.anchorCarry.length
-    const window = state.anchorCarry + data
-    state.anchorCarry = window.slice(-state.carryChars)
+    const carriedLength = state.anchmiorry.length
+    const window = state.anchmiorry + data
+    state.anchmiorry = window.slice(-state.carryChars)
     let cursor = 0
     // A hit still reads the chunk's later exits, so a vetoed ready cannot outlive its takeover.
     let fired = false

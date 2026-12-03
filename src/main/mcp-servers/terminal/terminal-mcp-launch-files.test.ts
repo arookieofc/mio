@@ -4,11 +4,8 @@ import { wslGuestDrivePath } from './terminal-mcp-launch-files'
 describe('a Windows path as a WSL guest opens it', () => {
   it('goes through the drive mount, lowercase letter, forward slashes, spaces kept', () => {
     expect(
-      wslGuestDrivePath(
-        null,
-        'C:\\Users\\Ada B\\AppData\\Roaming\\orca\\wsl-managed-cli\\ab12\\orca-ide'
-      )
-    ).toBe('/mnt/c/Users/Ada B/AppData/Roaming/orca/wsl-managed-cli/ab12/orca-ide')
+      wslGuestDrivePath(null, 'C:\\Users\\Ada B\\AppData\\Roaming\\mio\\wsl-managed-cli\\ab12\\mio')
+    ).toBe('/mnt/c/Users/Ada B/AppData/Roaming/mio/wsl-managed-cli/ab12/mio')
     expect(wslGuestDrivePath('Ubuntu', 'D:/data/claude-1.json')).toBe('/mnt/d/data/claude-1.json')
   })
 

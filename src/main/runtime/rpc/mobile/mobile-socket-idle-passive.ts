@@ -2,9 +2,9 @@ import type { AuthenticatedMobileSocket } from './mobile-socket-wiring'
 import {
   IDLE_PASSIVE_CLIENT_CAPABILITY,
   IDLE_PASSIVE_CONTROL_CLIENT_CAPABILITY
-} from '../../../../shared/remote-runtime/protocol/orcad-runtime-capabilities'
-import { ORCAD_DECLARE_CLIENT_METHOD } from '../../../../shared/remote-runtime/orcad-lifecycle/orcad-peer-desktops-contract'
-import { DECLARE_ORCA_ACCOUNT_METHOD } from '../../../../shared/remote-runtime/pairing/paired-desktop-account-contract'
+} from '../../../../shared/remote-runtime/protocol/miod-runtime-capabilities'
+import { MIOD_DECLARE_CLIENT_METHOD } from '../../../../shared/remote-runtime/miod-lifecycle/miod-peer-desktops-contract'
+import { DECLARE_MIO_ACCOUNT_METHOD } from '../../../../shared/remote-runtime/pairing/paired-desktop-account-contract'
 
 type CapabilityHolder = Pick<AuthenticatedMobileSocket, 'clientCapabilities'>
 
@@ -37,8 +37,8 @@ export function countIdleBlockingConnections<Socket>(
 // declarations, and its 30 s presence report.
 const DESKTOP_BOOKKEEPING_METHODS: ReadonlySet<string> = new Set([
   'status.get',
-  ORCAD_DECLARE_CLIENT_METHOD,
-  DECLARE_ORCA_ACCOUNT_METHOD,
+  MIOD_DECLARE_CLIENT_METHOD,
+  DECLARE_MIO_ACCOUNT_METHOD,
   'notifications.reportDesktopPresence'
 ])
 // Exempt messages are small; a bigger one is treated as use rather than parsed twice.

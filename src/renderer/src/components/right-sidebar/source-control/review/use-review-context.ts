@@ -24,7 +24,7 @@ export function useSourceControlReviewContext(panelState: SourceControlPanelStat
     hostedReviewCacheKey,
     hostedReviewEntry,
     hostedReviewEntryData,
-    isBranchVisible,
+    isGitBranchVisible,
     isFolder,
     operationStore,
     remoteStatus,
@@ -57,7 +57,7 @@ export function useSourceControlReviewContext(panelState: SourceControlPanelStat
     activeRepoWorktreeBaseRef: activeRepo?.worktreeBaseRef,
     activeWorktreeBaseRef: activeWorktree?.baseRef,
     hostedReview,
-    isBranchVisible,
+    isBranchVisible: isGitBranchVisible,
     isFolder,
     remoteStatus,
     settings
@@ -70,7 +70,7 @@ export function useSourceControlReviewContext(panelState: SourceControlPanelStat
     compareBaseRef,
     isFolder,
     branchName,
-    isBranchVisible,
+    isBranchVisible: isGitBranchVisible,
     activeGitStatusHead,
     remoteStatus
   })
@@ -110,7 +110,7 @@ export function useSourceControlReviewContext(panelState: SourceControlPanelStat
     hostedReviewCreation,
     hostedReviewCreationProviderHintRef,
     hostedReviewCreationRequestState: hostedReviewState.hostedReviewCreationRequestState,
-    isBranchVisible,
+    isBranchVisible: isGitBranchVisible,
     isFolder,
     linkedAzureDevOpsPR,
     linkedBitbucketPR,
@@ -123,7 +123,7 @@ export function useSourceControlReviewContext(panelState: SourceControlPanelStat
     activeWorktreeId,
     ensureHostedReviewPushTarget,
     hasResolvableReviewPushTargetLink,
-    isBranchVisible,
+    isBranchVisible: isGitBranchVisible,
     isFolder
   })
   const suppressedGitHubPRState = resolveSourceControlSuppressedGitHubPRState({

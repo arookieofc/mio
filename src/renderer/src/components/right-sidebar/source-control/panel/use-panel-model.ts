@@ -11,7 +11,7 @@ import { useSourceControlCreatePrIntentFlows } from '../review/use-create-pr-int
 import { useSourceControlReviewFlows } from '../review/use-review-flows'
 import { useSourceControlUpstreamStatusFetch } from '../sync/use-upstream-status-fetch'
 import { useRebaseAutoStashProbe } from '../sync/use-rebase-auto-stash-probe'
-import { useOrcaRebaseMarker } from '../sync/use-orca-rebase-marker'
+import { useMioRebaseMarker } from '../sync/use-mio-rebase-marker'
 import { resolveSourceControlRebaseModel } from './base-rebase-state'
 import { useSourceControlPanelFoundation } from './use-panel-foundation'
 import { useChangeScopeSync } from './use-change-scope-sync'
@@ -51,7 +51,8 @@ export function useSourceControlPanelModel() {
     inFlightRemoteOpKind,
     isRemoteOperationInAnotherWorktree,
     isAbortingOperation,
-    isBranchVisible,
+    isBranchVisible: _isBranchVisible,
+    isGitBranchVisible,
     isCommitting,
     isCreatePrIntentInFlight,
     isCreatingPr,
@@ -76,10 +77,10 @@ export function useSourceControlPanelModel() {
     unresolvedConflicts,
     worktreePath
   } = foundation
-  const suppressPullAfterRebase = useOrcaRebaseMarker({
+  const suppressPullAfterRebase = useMioRebaseMarker({
     branchName,
     operationStore: foundation.operationStore,
-    orcaRebase: foundation.orcaRebase,
+    mioRebase: foundation.mioRebase,
     remoteStatus
   })
   const {
@@ -182,7 +183,7 @@ export function useSourceControlPanelModel() {
     activeWorktree,
     activeWorktreeId,
     fetchUpstreamStatus,
-    isBranchVisible,
+    isBranchVisible: isGitBranchVisible,
     isFolder,
     worktreePath
   })

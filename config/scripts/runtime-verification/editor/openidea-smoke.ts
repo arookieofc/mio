@@ -59,15 +59,15 @@ async function verify(): Promise<void> {
   const python = process.env.OPENIDEA_SMOKE_PYTHON
   if (!binary || !python) {
     throw new Error(
-      'Set ORCA_OPENIDEA_SERVER and OPENIDEA_SMOKE_PYTHON to the server and a Python interpreter with debugpy.'
+      'Set MIO_OPENIDEA_SERVER and OPENIDEA_SMOKE_PYTHON to the server and a Python interpreter with debugpy.'
     )
   }
-  const root = await mkdtemp(join(tmpdir(), 'orca ide smoke '))
+  const root = await mkdtemp(join(tmpdir(), 'mio ide smoke '))
   const source = join(root, 'main.ts')
   const program = join(root, 'example.py')
   const original = 'export const example = 1\n'
   process.env.OPENIDEA_TRUSTED_ROOT = root
-  process.env.ORCA_BACKGROUND_LAUNCH = '1'
+  process.env.MIO_BACKGROUND_LAUNCH = '1'
   const server = startOpenIdeaServer(binary)
   try {
     await Promise.all([

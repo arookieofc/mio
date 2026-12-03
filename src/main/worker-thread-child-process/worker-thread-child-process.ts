@@ -1,5 +1,5 @@
 import type { Worker } from 'node:worker_threads'
-import { assertWslNotLatchedAbsent } from '@orca/process-host/wsl-not-installed-latch'
+import { assertWslNotLatchedAbsent } from '@mio/process-host/wsl-not-installed-latch'
 import { spawnWorkerThread } from '../worker-threads/worker-thread-spawn'
 import { LazyWorkerThreadHost } from '../worker-threads/lazy-worker-thread-host'
 import type { WorkerThreadFactory } from '../worker-threads/worker-thread-transport'
@@ -29,7 +29,7 @@ export const IDLE_TEARDOWN_MS = 45_000
 const WORKER_ENTRY_FILENAME = 'worker-thread-child-process-entry.js'
 
 /** Error code for a child whose worker died: its pipes closed with the worker, but no close event will arrive. */
-export const WORKER_CHILD_ABANDONED_CODE = 'ERR_ORCA_WORKER_CHILD_ABANDONED'
+export const WORKER_CHILD_ABANDONED_CODE = 'ERR_MIO_WORKER_CHILD_ABANDONED'
 
 export function isAbandonedWorkerChildError(error: unknown): boolean {
   return typeof error === 'object' && error !== null && 'code' in error
@@ -265,13 +265,13 @@ function defaultWorkerFactory(): Worker {
     WORKER_ENTRY_FILENAME
   )
   // A missing entry surfaces as the worker's own error before it answers, which retires the host (failedToStart).
-  return spawnWorkerThread(workerPath, { name: 'orca-child-process-spawner' })
+  return spawnWorkerThread(workerPath, { name: 'mio-child-process-spawner' })
 }
 
 let sharedHost: WorkerThreadChildProcessHost | null = null
 const shared = (): WorkerThreadChildProcessHost =>
   (sharedHost ??= new WorkerThreadChildProcessHost(defaultWorkerFactory))
-const workerDisabled = (): boolean => process.env.ORCA_CHILD_PROCESS_WORKER_DISABLED === '1'
+const workerDisabled = (): boolean => process.env.MIO_CHILD_PROCESS_WORKER_DISABLED === '1'
 
 export function spawnProcessOnWorkerThread(spec: WorkerThreadChildSpec): WorkerThreadChildProcess {
   // The worker has its own module state, so only main knows WSL was proven absent.

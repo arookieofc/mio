@@ -6,8 +6,8 @@ import {
 import { useEffect, useLayoutEffect, type MutableRefObject, type RefObject } from 'react'
 import { useAppStore } from '@/store/index'
 import { normalizeBrowserNavigationUrl } from '../../../../../shared/browser/navigation/browser-url'
-import '../../../../../shared/orca-profiles/constants'
-import { ORCA_BROWSER_BLANK_URL } from '../../../../../shared/browser/browser-blank-page'
+import '../../../../../shared/mio-profiles/constants'
+import { MIO_BROWSER_BLANK_URL } from '../../../../../shared/browser/browser-blank-page'
 import { normalizeBrowserGuestSrc } from '../../../../../shared/browser/extensions/browser-extension-url'
 import {
   applyBrowserPageViewportLayout,
@@ -65,7 +65,7 @@ export function useBrowserPageWebviewUrlSync({
 
   useEffect(() => {
     const webview = webviewRef.current
-    if (!webview || webview.dataset.orcaAttachPending) {
+    if (!webview || webview.dataset.mioAttachPending) {
       return
     }
     const page = useAppStore
@@ -95,7 +95,7 @@ export function useBrowserPageWebviewUrlSync({
       issueBrowserGuestNavigation(webview, () => {
         webview.src = normalizedUrl
       })
-      if (normalizedUrl !== ORCA_BROWSER_BLANK_URL) {
+      if (normalizedUrl !== MIO_BROWSER_BLANK_URL) {
         keepAddressBarFocusRef.current = false
         if (document.activeElement === addressBarInputRef.current) {
           focusWebviewNow()

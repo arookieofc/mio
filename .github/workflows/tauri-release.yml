@@ -35,7 +35,7 @@ jobs:
         with:
           node-version: '24'
       - name: Package pinned IDE service for workspace hosts
-        run: node config/scripts/orcad-distribution/prebuilds/package-openidea-release.mjs pack out/openidea-release --linux-release
+        run: node config/scripts/miod-distribution/prebuilds/package-openidea-release.mjs pack out/openidea-release --linux-release
       - uses: actions/upload-artifact@v4
         with:
           name: ide-${{ matrix.platform }}
@@ -68,7 +68,7 @@ jobs:
           path: out/openidea-release
           merge-multiple: true
       - name: Pin IDE downloads and reuse this platform's executable
-        run: node config/scripts/orcad-distribution/prebuilds/package-openidea-release.mjs prepare-desktop out/openidea-release
+        run: node config/scripts/miod-distribution/prebuilds/package-openidea-release.mjs prepare-desktop out/openidea-release
       - uses: ./.github/actions/install-mobile-dependencies
       - if: runner.os == 'Windows'
         uses: ./.github/actions/prepare-windows-cli-launcher

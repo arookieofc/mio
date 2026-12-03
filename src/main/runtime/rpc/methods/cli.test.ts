@@ -16,15 +16,15 @@ vi.mock('../../../cli/cli-registration-service', () => mocks)
 
 const status: CliInstallStatus = {
   platform: 'win32',
-  commandName: 'orca',
-  commandPath: 'C:\\Users\\me\\AppData\\Local\\Orca\\orca.exe',
-  pathDirectory: 'C:\\Users\\me\\AppData\\Local\\Orca',
+  commandName: 'mio',
+  commandPath: 'C:\\Users\\me\\AppData\\Local\\Mio\\mio.exe',
+  pathDirectory: 'C:\\Users\\me\\AppData\\Local\\Mio',
   pathConfigured: true,
-  launcherPath: 'C:\\Program Files\\Orca\\resources\\bin\\orca.exe',
+  launcherPath: 'C:\\Program Files\\Mio\\resources\\bin\\mio.exe',
   installMethod: 'wrapper',
   supported: true,
   state: 'installed',
-  currentTarget: 'C:\\Program Files\\Orca\\resources\\bin\\orca.exe',
+  currentTarget: 'C:\\Program Files\\Mio\\resources\\bin\\mio.exe',
   unsupportedReason: null,
   detail: 'Registered.'
 }

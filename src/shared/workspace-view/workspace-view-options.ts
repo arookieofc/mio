@@ -1,4 +1,4 @@
-import type { PersistedUIState } from '../orca-profiles/persisted-ui-state-types'
+import type { PersistedUIState } from '../mio-profiles/persisted-ui-state-types'
 import type {
   AgentActivityDisplayMode,
   ProjectOrderBy,
@@ -75,7 +75,7 @@ export const WORKSPACE_CARD_DISPLAY_CHOICES = [
   { id: 'jira-issue', label: 'Jira issues' },
   { id: 'comment', label: 'Notes' },
   { id: 'automation', label: 'Automation' },
-  { id: 'cli', label: 'Orca CLI' },
+  { id: 'cli', label: 'Mio CLI' },
   { id: 'ports', label: 'Ports' },
   { id: 'inline-agents', label: 'Agent statuses' },
   { id: 'host', label: 'Host' },

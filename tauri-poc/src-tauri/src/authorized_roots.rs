@@ -12,12 +12,12 @@ pub(crate) fn canonicalize_existing(path: &Path) -> Result<PathBuf, String> {
 
 pub(crate) fn configured_authorized_roots() -> Vec<PathBuf> {
     let mut roots = Vec::new();
-    if let Ok(repo_root) = std::env::var("ORCA_DEV_REPO_ROOT") {
+    if let Ok(repo_root) = std::env::var("MIO_DEV_REPO_ROOT") {
         if let Ok(root) = canonicalize_existing(Path::new(&repo_root)) {
             roots.push(root);
         }
     }
-    if let Ok(configured) = std::env::var("ORCA_TAURI_ALLOWED_ROOTS") {
+    if let Ok(configured) = std::env::var("MIO_TAURI_ALLOWED_ROOTS") {
         for root in configured.split(if cfg!(windows) { ';' } else { ':' }) {
             if let Ok(root) = canonicalize_existing(Path::new(root)) {
                 if !roots.contains(&root) {

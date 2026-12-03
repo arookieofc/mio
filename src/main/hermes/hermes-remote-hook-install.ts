@@ -6,7 +6,7 @@ import {
   readTextFileRemote,
   writeTextFileRemoteAtomic
 } from '../agent-hooks/installation/remote/hook-text-files-remote'
-import { installOrcaStatusContent, refreshProfileOrcaStatusContent } from './hermes-config-yaml'
+import { installMioStatusContent, refreshProfileMioStatusContent } from './hermes-config-yaml'
 import { UNMANAGED_HERMES_PLUGIN_DETAIL } from './hermes-home-filesystem'
 import {
   HERMES_PLUGIN_MARKER,
@@ -53,13 +53,13 @@ async function writeRemotePluginFiles(
     computedFrom: existing.manifest
   })
   if (!manifestWritten) {
-    throw new Error(`${manifestPath} changed while Orca updated it`)
+    throw new Error(`${manifestPath} changed while Mio updated it`)
   }
   const initWritten = await writeTextFileRemoteAtomic(sftp, initPath, getPluginInitSource(), {
     computedFrom: existing.init
   })
   if (!initWritten) {
-    throw new Error(`${initPath} changed while Orca updated it`)
+    throw new Error(`${initPath} changed while Mio updated it`)
   }
 }
 
@@ -88,7 +88,7 @@ async function updateRemoteConfigAtomic(
       return { ok: true }
     }
     if (attempt === 2) {
-      throw new Error(`${configPath} kept changing while Orca updated it`)
+      throw new Error(`${configPath} kept changing while Mio updated it`)
     }
   }
 }
@@ -111,10 +111,10 @@ async function installRemoteManagedProfiles(sftp: SFTPWrapper, profilesDir: stri
       }
       const configPath = `${home}/config.yaml`
       const existing = await readTextFileRemote(sftp, configPath)
-      const next = refreshProfileOrcaStatusContent(existing)
+      const next = refreshProfileMioStatusContent(existing)
       if (next.content !== null) {
         await writeRemotePluginFiles(sftp, pluginDir, existingPlugin)
-        await updateRemoteConfigAtomic(sftp, configPath, refreshProfileOrcaStatusContent, {
+        await updateRemoteConfigAtomic(sftp, configPath, refreshProfileMioStatusContent, {
           existing,
           next
         })
@@ -147,7 +147,7 @@ export async function installHermesHooksRemote(
       }
     }
     const existing = await readTextFileRemote(sftp, remoteConfigPath)
-    const next = installOrcaStatusContent(existing)
+    const next = installMioStatusContent(existing)
     if (next.content === null) {
       return {
         agent: 'hermes',
@@ -162,7 +162,7 @@ export async function installHermesHooksRemote(
     const updated = await updateRemoteConfigAtomic(
       sftp,
       remoteConfigPath,
-      installOrcaStatusContent,
+      installMioStatusContent,
       { existing, next }
     )
     if (!updated.ok) {

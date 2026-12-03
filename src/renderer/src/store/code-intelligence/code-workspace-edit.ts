@@ -60,7 +60,7 @@ export function replaceWholeWordInString(
   return { text, count }
 }
 
-export async function applyWorkspaceEditInOrca(
+export async function applyWorkspaceEditInMio(
   edit: CodeWorkspaceEdit,
   scope: { workspaceRoot: string | null; worktreeId?: string },
   liveBufferReader?: (fileId: string) => string | null

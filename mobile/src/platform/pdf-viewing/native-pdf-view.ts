@@ -1,4 +1,4 @@
-import { presentPdf } from '../../../modules/orca-mobile-web-shell/src/index'
+import { presentPdf } from '../../../modules/mio-mobile-web-shell/src/index'
 import { pdfViewParamsSchema } from '../../mobile-web-shell/bridge/native-capabilities/bridge-native-verbs'
 import type { RpcClient } from '../../transport/rpc/rpc-client-contract'
 import {
@@ -11,7 +11,7 @@ export function createNativePdfViewer(
   isFocused: () => boolean
 ) {
   const handoff = createNativeHostFileHandoff({
-    folder: 'orca-pdf',
+    folder: 'mio-pdf',
     noun: 'PDF',
     outdatedHostCode: 'native_pdf_host_outdated',
     allowEmpty: false,

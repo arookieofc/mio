@@ -36,15 +36,15 @@ function defineSignObservingAgent() {
     sign(
       pubKey: AgentPublicKey,
       data: Buffer,
-      optionsOrCallback?: SigningRequestOptions | SignCallback,
+      optionsMiollback?: SigningRequestOptions | SignCallback,
       callback?: SignCallback
     ): void {
       this.onSign()
-      if (typeof optionsOrCallback === 'function') {
-        this.agent.sign(pubKey, data, optionsOrCallback)
+      if (typeof optionsMiollback === 'function') {
+        this.agent.sign(pubKey, data, optionsMiollback)
         return
       }
-      this.agent.sign(pubKey, data, optionsOrCallback ?? {}, callback)
+      this.agent.sign(pubKey, data, optionsMiollback ?? {}, callback)
     }
   }
 }

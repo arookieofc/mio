@@ -53,7 +53,7 @@ export class DebugWorkspaceTasks {
       }
       const plan = await tasks.plan(label, file)
       if (!watchReadiness && [...plan.steps.values()].some((step) => step.background)) {
-        throw new Error('Update the Orca client to launch a background debug task')
+        throw new Error('Update the Mio client to launch a background debug task')
       }
       return () => startDebugTask(this.binary, this.owner, tasks.summary(plan.root), plan)
     }

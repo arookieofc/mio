@@ -1,8 +1,6 @@
 import Link from 'next/link'
 import Image from 'next/image'
 
-const currentYear = new Date().getFullYear()
-
 export function DocsFooter() {
   return (
     <footer className="border-t border-border bg-background pb-8 pt-12">
@@ -42,7 +40,7 @@ export function DocsFooter() {
               </li>
               <li>
                 <a
-                  href="https://orca.dev"
+                  href="https://github.com/arookieofc/mio"
                   className="rounded-md px-1 py-0.5 transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
                 >
                   Home
@@ -50,7 +48,7 @@ export function DocsFooter() {
               </li>
               <li>
                 <a
-                  href="https://github.com/stablyai/orca"
+                  href="https://github.com/arookieofc/mio"
                   className="rounded-md px-1 py-0.5 transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
                 >
                   GitHub
@@ -80,19 +78,26 @@ export function DocsFooter() {
 
         <div className="flex flex-col items-center justify-between gap-4 border-t border-border pt-6 font-mono text-sm text-muted-foreground md:flex-row">
           <p>
-            © {currentYear} Lovecast Inc. ·{' '}
+            Derived from{' '}
             <a
-              href="https://github.com/stablyai/orca/blob/main/LICENSE"
+              href="https://github.com/stablyai/orca"
+              className="rounded-sm underline decoration-border underline-offset-4 transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
+            >
+              Orca
+            </a>{' '}
+            © 2026 Lovecast Inc. ·{' '}
+            <Link
+              href="/docs/LICENSE.txt"
               className="rounded-sm underline decoration-border underline-offset-4 transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
             >
               MIT licensed
-            </a>
+            </Link>
           </p>
           <a
-            href="https://github.com/stablyai/orca/tree/main/docs/site"
+            href="https://github.com/arookieofc/mio/tree/main/docs/site"
             className="rounded-sm text-xs underline decoration-border underline-offset-4 transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
           >
-            Docs source: docs/site in stablyai/orca
+            Docs source on GitHub
           </a>
         </div>
       </div>

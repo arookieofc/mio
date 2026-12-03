@@ -37,6 +37,7 @@ native/windows-security/build/
 native/windows-security/bin/
 .build/windows-security/
 .build/windows-cli-launcher/
+.build/windows-process-tree/
 
 .pnpm-store/
 package-lock.json
@@ -65,9 +66,9 @@ desktop.ini
 /.cache/vite.lock/
 /.cache/*.mjs
 /.cache/tauri-env.*
-/.cache/orcad-dev/
+/.cache/miod-dev/
 /.cache/openidea-build/
-/.cache/tauri-orcad-profile/
+/.cache/tauri-miod-profile/
 /.cache/tauri-jar-check-latest.json
 /.cache/check-changed.json
 /.cache/fixtures/

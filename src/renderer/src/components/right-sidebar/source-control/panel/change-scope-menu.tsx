@@ -177,6 +177,8 @@ export function SourceControlChangeScopeMenuContent({
         onValueChange={(value) => {
           if (value === 'all') {
             onScopeChange(ALL_CHANGES_SCOPE)
+          } else if (value === 'chat-session') {
+            onScopeChange({ kind: 'chat-session' })
           } else if (value === 'uncommitted') {
             onScopeChange({ kind: 'uncommitted' })
           } else {
@@ -187,6 +189,12 @@ export function SourceControlChangeScopeMenuContent({
           }
         }}
       >
+        <DropdownMenuRadioItem
+          data-testid="source-control-chat-session-option"
+          value="chat-session"
+        >
+          {t('components.rightSidebar.chatChanges.scope', 'Chat changes')}
+        </DropdownMenuRadioItem>
         <DropdownMenuRadioItem value="all" className="items-start">
           <ScopeItemText
             title={t('auto.components.right.sidebar.SourceControl.scopeAllChanges', 'All changes')}

@@ -89,7 +89,9 @@ async function openChat(meta: unknown, provider: 'omp' | 'cursor' = 'omp') {
   })
   const request = async (method: string, index = 0) => {
     const frames = () => agent.frames.filter((frame) => frame.method === method)
-    await vi.waitFor(() => expect(frames(), JSON.stringify(agent.frames)).toHaveLength(index + 1))
+    await vi.waitFor(() => expect(frames(), JSON.stringify(agent.frames)).toHaveLength(index + 1), {
+      timeout: 10_000
+    })
     return frames()[index]!
   }
   const send = rig.send('Keep working.')

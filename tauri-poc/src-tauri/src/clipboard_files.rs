@@ -533,7 +533,7 @@ mod tests {
 
     fn temp_sandbox() -> PathBuf {
         std::env::temp_dir().join(format!(
-            "orca-tauri-clipboard-{}-{}",
+            "mio-tauri-clipboard-{}-{}",
             std::process::id(),
             SystemTime::now()
                 .duration_since(UNIX_EPOCH)
@@ -652,7 +652,7 @@ mod tests {
     #[test]
     fn refuses_device_namespace_before_touching_the_filesystem() {
         assert_eq!(
-            authorize_clipboard_write_path("\\\\.\\C:\\orca-tauri-missing-device-path", &[]),
+            authorize_clipboard_write_path("\\\\.\\C:\\mio-tauri-missing-device-path", &[]),
             Err("access-denied")
         );
     }
@@ -667,7 +667,7 @@ mod tests {
 
         fn temp_folder() -> PathBuf {
             std::env::temp_dir().join(format!(
-                "orca-tauri-pastes-{}-{}",
+                "mio-tauri-pastes-{}-{}",
                 std::process::id(),
                 SystemTime::now()
                     .duration_since(UNIX_EPOCH)
@@ -685,7 +685,7 @@ mod tests {
         fn keeps_a_file_inside_the_real_folder() {
             let folder = temp_folder();
             let real = real_dir(&folder);
-            let file = folder.join("orca-paste-1.png");
+            let file = folder.join("mio-paste-1.png");
             write(&file, b"png").expect("paste file");
             let result =
                 restore_native_chat_paste(Some(&(folder.clone(), real)), &file.to_string_lossy());
@@ -726,7 +726,7 @@ mod tests {
         fn refuses_a_missing_file_inside_the_folder() {
             let folder = temp_folder();
             let real = real_dir(&folder);
-            let missing = folder.join("orca-paste-gone.png");
+            let missing = folder.join("mio-paste-gone.png");
             let result = restore_native_chat_paste(
                 Some(&(folder.clone(), real)),
                 &missing.to_string_lossy(),
@@ -786,25 +786,25 @@ mod tests {
 
         #[test]
         fn kde_desktops_pick_uri_list_and_gnome_picks_copied_files() {
-            let (mime, payload) = linux_clipboard_file_spec("KDE", "file:///home/orca/notes.txt");
+            let (mime, payload) = linux_clipboard_file_spec("KDE", "file:///home/mio/notes.txt");
             assert_eq!(mime, "text/uri-list");
-            assert_eq!(payload, "file:///home/orca/notes.txt\r\n");
+            assert_eq!(payload, "file:///home/mio/notes.txt\r\n");
 
-            let (mime, payload) = linux_clipboard_file_spec("GNOME", "file:///home/orca/notes.txt");
+            let (mime, payload) = linux_clipboard_file_spec("GNOME", "file:///home/mio/notes.txt");
             assert_eq!(mime, "x-special/gnome-copied-files");
-            assert_eq!(payload, "copy\nfile:///home/orca/notes.txt");
+            assert_eq!(payload, "copy\nfile:///home/mio/notes.txt");
 
-            let (mime, payload) = linux_clipboard_file_spec("sway", "file:///home/orca/notes.txt");
+            let (mime, payload) = linux_clipboard_file_spec("sway", "file:///home/mio/notes.txt");
             assert_eq!(mime, "x-special/gnome-copied-files");
-            assert_eq!(payload, "copy\nfile:///home/orca/notes.txt");
+            assert_eq!(payload, "copy\nfile:///home/mio/notes.txt");
         }
 
         #[test]
         fn file_url_encodes_spaces_and_unicode_and_keeps_slashes() {
-            let url = file_url_for_path(&PathBuf::from("/home/orca/notes file 测试.txt"));
+            let url = file_url_for_path(&PathBuf::from("/home/mio/notes file 测试.txt"));
             assert_eq!(
                 url,
-                "file:///home/orca/notes%20file%20%E6%B5%8B%E8%AF%95.txt"
+                "file:///home/mio/notes%20file%20%E6%B5%8B%E8%AF%95.txt"
             );
         }
 
@@ -855,9 +855,9 @@ mod tests {
         fn percent_decode_round_trips_unicode_and_space() {
             assert_eq!(
                 percent_decode_file_url_path(
-                    "file:///home/orca/notes%20file%20%E6%B5%8B%E8%AF%95.txt"
+                    "file:///home/mio/notes%20file%20%E6%B5%8B%E8%AF%95.txt"
                 ),
-                "/home/orca/notes file 测试.txt"
+                "/home/mio/notes file 测试.txt"
             );
         }
     }

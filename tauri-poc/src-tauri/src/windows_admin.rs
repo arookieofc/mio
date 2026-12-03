@@ -1,6 +1,6 @@
 //! Windows administrator (elevation) status, mirroring Electron main.
 //!
-//! Electron probes the bundled `orca.exe --orca-administrator-status`
+//! Electron probes the bundled `mio.exe --mio-administrator-status`
 //! launcher with a 3s timeout and reports its trimmed stdout with a
 //! true/false/null vocabulary. This command runs the same binary with the
 //! same budget and vocabulary so the renderer cannot tell the shells apart.
@@ -12,7 +12,7 @@ use std::sync::{Arc, LazyLock, Mutex};
 use std::time::Duration;
 use tauri::{AppHandle, Manager, State};
 
-use crate::runtime_process::OrcadRuntime;
+use crate::runtime_process::MiodRuntime;
 
 /// Same 3s probe budget Electron main allows the launcher.
 const PROBE_TIMEOUT: Duration = Duration::from_secs(3);
@@ -31,29 +31,29 @@ fn parse_administrator_status(output: &str) -> Option<bool> {
 }
 
 /// Dev path of the probe launcher under a repo root: the same
-/// `native/windows-cli-launcher/.build/orca.exe` Electron dev resolves.
+/// `native/windows-cli-launcher/.build/mio.exe` Electron dev resolves.
 fn dev_launcher_path(repo_root: &str) -> PathBuf {
     PathBuf::from(repo_root)
         .join("native")
         .join("windows-cli-launcher")
         .join(".build")
-        .join("orca.exe")
+        .join("mio.exe")
 }
 
 /// Locate the probe launcher the way Electron main does: dev reads the
-/// freshly built `.build` output, packaged reads `orcad/bin/orca.exe` from the
-/// resources bundle (the `orcad` resource mapping stages the whole slot there).
+/// freshly built `.build` output, packaged reads `miod/bin/mio.exe` from the
+/// resources bundle (the `miod` resource mapping stages the whole slot there).
 /// A missing file means null instead of a spawn error.
 
 /// Packaged path of the probe launcher inside the resources bundle.
 fn packaged_launcher_path(resource_dir: &Path) -> PathBuf {
-    resource_dir.join("orcad").join("bin").join("orca.exe")
+    resource_dir.join("miod").join("bin").join("mio.exe")
 }
 fn launcher_path(app: &AppHandle) -> Option<PathBuf> {
     if std::env::consts::OS != "windows" {
         return None;
     }
-    if let Ok(repo_root) = std::env::var("ORCA_DEV_REPO_ROOT") {
+    if let Ok(repo_root) = std::env::var("MIO_DEV_REPO_ROOT") {
         let dev = dev_launcher_path(&repo_root);
         if dev.is_file() {
             return Some(dev);
@@ -78,7 +78,7 @@ fn launcher_command(launcher: &PathBuf) -> std::process::Command {
     const CREATE_NO_WINDOW: u32 = 0x0800_0000;
     let mut command = std::process::Command::new(launcher);
     command
-        .arg("--orca-administrator-status")
+        .arg("--mio-administrator-status")
         .stdout(std::process::Stdio::piped())
         .stderr(std::process::Stdio::null())
         .creation_flags(CREATE_NO_WINDOW);
@@ -145,11 +145,11 @@ pub(crate) fn poc_get_windows_administrator_status(app: AppHandle) -> Option<boo
 // Marker the elevated instance receives so it can restart local terminals
 // under the new token; consumed on startup like Electron consumes it.
 pub(crate) const RESTART_LOCAL_TERMINALS_ARG: &str =
-    "--orca-restart-local-terminals-as-administrator";
-const RESTART_REQUEST_ARG: &str = "--orca-restart-as-administrator";
-const RESTART_HELPER_FILENAME: &str = "orca-administrator-restart.exe";
+    "--mio-restart-local-terminals-as-administrator";
+const RESTART_REQUEST_ARG: &str = "--mio-restart-as-administrator";
+const RESTART_HELPER_FILENAME: &str = "mio-administrator-restart.exe";
 /// Dev path of the elevation helper under a repo root: the same `.build`
-/// output `build-windows-cli-launcher.mjs` produces next to `orca.exe`.
+/// output `build-windows-cli-launcher.mjs` produces next to `mio.exe`.
 fn dev_restart_helper_path(repo_root: &str) -> PathBuf {
     PathBuf::from(repo_root)
         .join("native")
@@ -157,12 +157,12 @@ fn dev_restart_helper_path(repo_root: &str) -> PathBuf {
         .join(".build")
         .join(RESTART_HELPER_FILENAME)
 }
-/// Packaged path of the elevation helper: staged beside `orca.exe` by
+/// Packaged path of the elevation helper: staged beside `mio.exe` by
 /// `prepare-release-runtime.mjs`, the Tauri equivalent of Electron's
-/// `bin/orca-administrator-restart.exe` extra resource.
+/// `bin/mio-administrator-restart.exe` extra resource.
 fn packaged_restart_helper_path(resource_dir: &Path) -> PathBuf {
     resource_dir
-        .join("orcad")
+        .join("miod")
         .join("bin")
         .join(RESTART_HELPER_FILENAME)
 }
@@ -170,7 +170,7 @@ fn restart_helper_path(app: &AppHandle) -> Option<PathBuf> {
     if std::env::consts::OS != "windows" {
         return None;
     }
-    if let Ok(repo_root) = std::env::var("ORCA_DEV_REPO_ROOT") {
+    if let Ok(repo_root) = std::env::var("MIO_DEV_REPO_ROOT") {
         let dev = dev_restart_helper_path(&repo_root);
         if dev.is_file() {
             return Some(dev);
@@ -270,7 +270,7 @@ fn spawn_elevated_restart(
 #[tauri::command]
 pub(crate) fn poc_restart_as_administrator(
     app: AppHandle,
-    runtime: State<Arc<OrcadRuntime>>,
+    runtime: State<Arc<MiodRuntime>>,
 ) -> Result<(), String> {
     if std::env::consts::OS != "windows" || cfg!(debug_assertions) {
         return Err("Administrator restart requires the installed Windows app.".to_string());
@@ -300,7 +300,7 @@ fn has_elevation_restart_marker(mut args: impl Iterator<Item = String>) -> bool 
 }
 /// Take the elevation restart request once per process. The renderer calls
 /// this on boot, then checks elevation itself and restarts the owned daemon
-/// through orcad when the new token is actually elevated.
+/// through miod when the new token is actually elevated.
 pub(crate) fn take_elevation_restart_request() -> bool {
     if ELEVATION_RESTART_TAKEN.swap(true, Ordering::SeqCst) {
         return false;
@@ -356,17 +356,17 @@ mod tests {
         let launcher = dev_launcher_path("C:\\repo");
         assert_eq!(
             launcher,
-            std::path::PathBuf::from("C:\\repo\\native\\windows-cli-launcher\\.build\\orca.exe")
+            std::path::PathBuf::from("C:\\repo\\native\\windows-cli-launcher\\.build\\mio.exe")
         );
     }
 
     #[cfg(windows)]
     #[test]
-    fn packaged_launcher_lives_under_the_orcad_resource() {
+    fn packaged_launcher_lives_under_the_miod_resource() {
         let dir = std::path::Path::new("C:\\bundle\\resources");
         assert_eq!(
             packaged_launcher_path(dir),
-            std::path::PathBuf::from("C:\\bundle\\resources\\orcad\\bin\\orca.exe")
+            std::path::PathBuf::from("C:\\bundle\\resources\\miod\\bin\\mio.exe")
         );
     }
 
@@ -394,8 +394,8 @@ mod tests {
     #[test]
     fn quotes_plain_arguments_with_wrapping_quotes() {
         assert_eq!(
-            quote_windows_argument("C:\\tools\\orca.exe"),
-            "\"C:\\tools\\orca.exe\""
+            quote_windows_argument("C:\\tools\\mio.exe"),
+            "\"C:\\tools\\mio.exe\""
         );
         assert_eq!(quote_windows_argument("--flag"), "\"--flag\"");
     }
@@ -412,15 +412,15 @@ mod tests {
         ]);
         assert_eq!(
             ordinary,
-            "\"--foo bar\" \"--orca-restart-local-terminals-as-administrator\""
+            "\"--foo bar\" \"--mio-restart-local-terminals-as-administrator\""
         );
         assert!(elevated.starts_with(&ordinary));
-        assert!(elevated.ends_with("\"--orca-restart-local-terminals-as-administrator\""));
+        assert!(elevated.ends_with("\"--mio-restart-local-terminals-as-administrator\""));
         let (empty_elevated, empty_ordinary) = restart_parameter_blobs(&[]);
         assert_eq!(empty_ordinary, "");
         assert_eq!(
             empty_elevated,
-            "\"--orca-restart-local-terminals-as-administrator\""
+            "\"--mio-restart-local-terminals-as-administrator\""
         );
     }
     #[cfg(windows)]
@@ -430,7 +430,7 @@ mod tests {
         assert_eq!(
             helper,
             std::path::PathBuf::from(
-                "C:\\repo\\native\\windows-cli-launcher\\.build\\orca-administrator-restart.exe"
+                "C:\\repo\\native\\windows-cli-launcher\\.build\\mio-administrator-restart.exe"
             )
         );
     }
@@ -441,7 +441,7 @@ mod tests {
         assert_eq!(
             packaged_restart_helper_path(dir),
             std::path::PathBuf::from(
-                "C:\\bundle\\resources\\orcad\\bin\\orca-administrator-restart.exe"
+                "C:\\bundle\\resources\\miod\\bin\\mio-administrator-restart.exe"
             )
         );
     }

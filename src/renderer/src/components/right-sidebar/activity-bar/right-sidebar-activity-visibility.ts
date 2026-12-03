@@ -10,6 +10,7 @@ type RightSidebarActivityVisibilityState = {
   /** The workspace is a bot group's home: members' workers attach to each bot's own home, so its folder panels are always empty. */
   isGroupHome?: boolean
   /** The focused native chat has started orchestration workers, which the Activity panel lists. */
+  hasChatChanges?: boolean
   hasChatWorkers?: boolean
 }
 
@@ -21,6 +22,7 @@ export function getVisibleRightSidebarActivityItems(
     hasRemoteHost,
     isBot,
     isGroupHome = false,
+    hasChatChanges = false,
     hasChatWorkers = false
   }: RightSidebarActivityVisibilityState
 ): ActivityBarItem[] {
@@ -42,7 +44,9 @@ export function getVisibleRightSidebarActivityItems(
         ? hasChatWorkers
         : (!item.gitOnly ||
             !isFolder ||
-            (isFolderWorkspace && !isGroupHome && item.id === 'source-control')) &&
+            ((isFolderWorkspace || hasChatChanges) &&
+              !isGroupHome &&
+              item.id === 'source-control')) &&
           (!item.folderOnly || (isFolderWorkspace && !isGroupHome)) &&
           (!item.remoteHostOnly || hasRemoteHost))
   )

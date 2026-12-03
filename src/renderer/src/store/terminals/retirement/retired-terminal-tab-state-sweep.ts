@@ -6,6 +6,10 @@ import { forgetAgentStartupDeliveriesForTabs } from '@/lib/agent-session/launch/
 // Use store-free registry to avoid a slice-evaluation cycle through terminal-parked-tab-watchers.
 import { retireParkedTerminalTab } from '@/components/terminal-pane/parking/output-watchers/terminal-parked-watcher-registry'
 import { forgetNativeChatPromptDismissalsForTab } from '@/components/native-chat/prompts/native-chat-prompt-dismissals'
+import {
+  clearChatTurnDiffsForTab,
+  clearChatTurnDiffsForTabs
+} from '@/store/native-chat/chat-turn-diffs-store'
 import { retireAgentPaneAuthorityAliasesByOwnerTab } from '../../slices/agent-status/pane-authority/agent-pane-authority'
 import '../../slices/agent-status/agent-status'
 import {
@@ -38,6 +42,7 @@ export function sweepRetiredTerminalTabState(
   forgetNativeChatPromptDismissalsForTab(tabId)
   forgetForegroundTerminalTabs([tabId])
   forgetAgentStartupDeliveriesForTabs([tabId])
+  clearChatTurnDiffsForTab(tabId)
 }
 
 /** Build a sweep patch from state already excluding retired tabs; module registries are also mutated. */
@@ -92,6 +97,7 @@ export function buildRetiredTerminalTabStateSweepPatch(
   if (!opts?.paneKeys) {
     forgetForegroundTerminalTabs(tabIds)
     forgetAgentStartupDeliveriesForTabs(tabIds)
+    clearChatTurnDiffsForTabs(tabIds)
   }
   const changed: Record<string, unknown> = {}
   for (const key of Object.keys(swept) as (keyof RetiredTerminalTabSweepState)[]) {

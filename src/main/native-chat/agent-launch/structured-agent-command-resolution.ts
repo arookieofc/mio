@@ -95,7 +95,7 @@ export function resolveStructuredAgentCommand(
     // WSL PATH may contain drive-mounted Windows shims after native entries.
     const command = stock.command ?? agent
     const resolved = resolveGuestNativeProgram(command, options, stock.resolve)
-    // The user's own install wins; Orca's copy serves hosts that have none.
+    // The user's own install wins; Mio's copy serves hosts that have none.
     const managed =
       resolved === null || !isAbsolute(resolved) ? managedAgentCommandFor(agent) : null
     if (managed) {
@@ -122,7 +122,7 @@ export function resolveStructuredAgentCommand(
     throw plan
       ? withProviderDiagnostic(
           refusal,
-          providerDiagnostic(`'${plan.program}' isn't a program Orca can find`, 'person')
+          providerDiagnostic(`'${plan.program}' isn't a program Mio can find`, 'person')
         )
       : refusal
   }

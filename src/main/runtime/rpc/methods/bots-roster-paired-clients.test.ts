@@ -1,12 +1,12 @@
 import { describe, expect, it, vi } from 'vitest'
-import { OrcaRuntimeService } from '../../orca-runtime'
+import { MioRuntimeService } from '../../mio-runtime'
 import { clientAskPullStarted } from '../../orchestration/federation/client-asks/client-ask-listeners'
 import { RpcDispatcher } from '../dispatcher'
 import { BOT_METHODS } from './bots'
 
 describe("bots.roster's paired computers", () => {
-  it("gives them to this Orca's own callers and never to a paired caller", async () => {
-    const runtime = new OrcaRuntimeService(null)
+  it("gives them to this Mio's own callers and never to a paired caller", async () => {
+    const runtime = new MioRuntimeService(null)
     vi.spyOn(runtime.bots, 'roster').mockResolvedValue([])
     vi.spyOn(runtime, 'listOrchestrationWorkerServers').mockResolvedValue([])
     clientAskPullStarted(
@@ -37,7 +37,7 @@ describe("bots.roster's paired computers", () => {
         { name: "Alice's Mac", onClient: 'install_a', bots: [{ id: 'docs', name: 'Docs' }] }
       ]
     })
-    // A paired computer reading this Orca's roster gets only its bots, never itself back.
+    // A paired computer reading this Mio's roster gets only its bots, never itself back.
     expect(
       await roster({
         authenticatedCallerFingerprint: 'fp_a',

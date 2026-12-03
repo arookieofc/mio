@@ -18,7 +18,7 @@ import type {
   BotMemoryHistoryView
 } from '../../../../shared/bots/bot-memory-history'
 import { botHomeFolder } from '../../../bots/bot-home'
-import { namedOrCallerBot } from './bots-caller-bot'
+import { namedMiollerBot } from './bots-caller-bot'
 import { readBotChats } from './bots-chats'
 import { defineMethod, InvalidArgumentError } from '../core'
 
@@ -51,7 +51,7 @@ export const BOT_MEMORY_METHODS = [
     params: BotMemoryForget,
     handler: async (params, context) => {
       context.runtime.bots.assertEnabled()
-      const { bot, caller } = namedOrCallerBot(params, context)
+      const { bot, caller } = namedMiollerBot(params, context)
       return {
         forgot: await context.runtime.bots.memory.forget(
           bot.id,
@@ -68,7 +68,7 @@ export const BOT_MEMORY_METHODS = [
     params: BotMemoryEdit,
     handler: async (params, context) => {
       context.runtime.bots.assertEnabled()
-      const { bot } = namedOrCallerBot(params, context)
+      const { bot } = namedMiollerBot(params, context)
       await context.runtime.bots.memory.change(
         bot.id,
         botHomeFolder(bot),
@@ -99,7 +99,7 @@ export const BOT_MEMORY_METHODS = [
     handler: async (params, context) => {
       const { runtime } = context
       runtime.bots.assertEnabled()
-      const { bot } = namedOrCallerBot(params, context)
+      const { bot } = namedMiollerBot(params, context)
       const listed = runtime.bots.memory.history(bot.id)
       let view = historyViews.get(listed)
       if (!view) {
@@ -115,7 +115,7 @@ export const BOT_MEMORY_METHODS = [
     params: BotMemoryUndo,
     handler: async (params, context) => {
       context.runtime.bots.assertEnabled()
-      const { bot } = namedOrCallerBot(params, context)
+      const { bot } = namedMiollerBot(params, context)
       return {
         undone: await context.runtime.bots.memory.undo(bot.id, botHomeFolder(bot), params.id)
       }

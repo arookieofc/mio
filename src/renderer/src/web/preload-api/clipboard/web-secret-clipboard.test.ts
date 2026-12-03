@@ -21,10 +21,10 @@ describe('writeWebSecretClipboardText', () => {
   it('never promises a clear, but clears an unchanged secret after a minute when it can', async () => {
     vi.useFakeTimers()
     const clipboard = stubClipboard()
-    await expect(writeWebSecretClipboardText('orcawh_secret')).resolves.toEqual({
+    await expect(writeWebSecretClipboardText('miowh_secret')).resolves.toEqual({
       clearsLater: false
     })
-    expect(clipboard.read()).toBe('orcawh_secret')
+    expect(clipboard.read()).toBe('miowh_secret')
     await vi.advanceTimersByTimeAsync(60_000)
     expect(clipboard.read()).toBe('')
   })
@@ -32,7 +32,7 @@ describe('writeWebSecretClipboardText', () => {
   it('leaves a later copy alone', async () => {
     vi.useFakeTimers()
     const clipboard = stubClipboard()
-    await writeWebSecretClipboardText('orcawh_secret')
+    await writeWebSecretClipboardText('miowh_secret')
     await navigator.clipboard.writeText('something else')
     await vi.advanceTimersByTimeAsync(60_000)
     expect(clipboard.read()).toBe('something else')
@@ -42,7 +42,7 @@ describe('writeWebSecretClipboardText', () => {
     vi.useFakeTimers()
     const writeText = vi.fn(async () => {})
     vi.stubGlobal('navigator', { clipboard: { writeText } })
-    await writeWebSecretClipboardText('orcawh_secret')
+    await writeWebSecretClipboardText('miowh_secret')
     await vi.advanceTimersByTimeAsync(60_000)
     expect(writeText).toHaveBeenCalledTimes(1)
   })

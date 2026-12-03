@@ -37,13 +37,12 @@ function workRunSlot(
   typography: NativeChatRowTypography | undefined
 ): NativeChatMessageSlot {
   const head = members[0]!
-  // A turn's bar sits on its first row and its rollup on its last, so the run takes each from there.
-  const { turnDiff, openedPullRequests } = members.at(-1)!
+  // A turn's bar sits on its first row and its diff entry on its last, so the run takes each from there.
+  const { openedPullRequests } = members.at(-1)!
   return {
     ...head,
     workRun: members.map((member) => member.message),
     trailingRun: members.some((member) => member.trailingRun),
-    turnDiff,
     openedPullRequests,
     estimatedHeight: estimateNativeChatRowHeight(
       nativeChatWorkRunContentMetrics(
@@ -53,8 +52,6 @@ function workRunSlot(
       {
         hasReceipt: false,
         hasStatus: head.status !== undefined,
-        hasTurnDiff: turnDiff !== undefined,
-        turnDiffFileCount: turnDiff?.files.length,
         hasOpenedPullRequests: (openedPullRequests?.length ?? 0) > 0
       },
       typography

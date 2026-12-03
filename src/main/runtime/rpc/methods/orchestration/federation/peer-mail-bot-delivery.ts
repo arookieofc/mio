@@ -1,6 +1,6 @@
 import type { z } from 'zod'
 import type { PeerMailDeliverParams } from '../../../../../../shared/rpc-contract/orchestration/orchestration-peer-mail-params'
-import type { OrcaRuntimeService } from '../../../../orca-runtime'
+import type { MioRuntimeService } from '../../../../mio-runtime'
 import { OrchestrationError } from '../../../../orchestration/orchestration-error'
 import { routeBotMail } from '../messaging/bot-chat-address'
 import { botAddressReach } from '../messaging/bot-recipient'
@@ -8,18 +8,18 @@ import { pairedLabelComputer } from '../../../../../../shared/orchestration/mail
 import { readPeerMailAskers } from './peer-mail-askers'
 import { agentMessageSenderName } from '../../../../../../shared/agent-session/journal/agent-session-message-source'
 
-// Deliveries being admitted on this Orca, by message id.
+// Deliveries being admitted on this Mio, by message id.
 const admitting = new Set<string>()
 
-/** Peer mail that reaches a bot is admitted as this Orca's own bot mail is, for the owner and whoever
+/** Peer mail that reaches a bot is admitted as this Mio's own bot mail is, for the owner and whoever
  *  else the sending turn acts for: a paired computer has full access here. `{ to }` is mail for an
  *  agent that is no bot, stored as peer mail. */
 export async function deliverPeerMailToBot(
-  runtime: OrcaRuntimeService,
+  runtime: MioRuntimeService,
   params: z.infer<typeof PeerMailDeliverParams>,
   peerFingerprint: string,
   senderSnapshot: string | undefined,
-  /** Mail a server this Orca dials queued for it: its conversation names that server, and
+  /** Mail a server this Mio dials queued for it: its conversation names that server, and
    *  `alsoOnAdmitted` commits with the request's admission. */
   pulled?: { environmentId: string; serverName: string; alsoOnAdmitted: () => void }
 ): Promise<'delivered' | { to: string; body?: string }> {
@@ -29,7 +29,7 @@ export async function deliverPeerMailToBot(
     address: params.senderLabel,
     terminalHandle: null,
     paneKey: null,
-    orcaSessionId: null
+    mioSessionId: null
   }
   const named = params.chat !== undefined || params.item !== undefined
   // A reply carries no type and is stored as a local reply is, never as a new request.
@@ -88,7 +88,7 @@ export async function deliverPeerMailToBot(
         senderSnapshot,
         carriedAskers: readPeerMailAskers(params.askers ?? []),
         // Who it is from, either side of the pairing: a server this computer pulls from by this
-        // computer's catalog name for it, a client by its Orca's name for itself. It grants nothing here.
+        // computer's catalog name for it, a client by its Mio's name for itself. It grants nothing here.
         pairedSender: {
           computer: pulled
             ? pulled.serverName
