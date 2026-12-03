@@ -241,28 +241,21 @@ describe('executeManifest mixed revisions', () => {
   it('rejects a fresh copy when a code file it already copied changes mid-copy', async () => {
     const codeDir = join(tempDir, 'code')
     mkdirSync(codeDir)
-    for (const name of ['a.js', 'b.js', 'c.js']) {
-      writeFileSync(join(codeDir, name), `revision-a ${name}`)
-    }
-    let calls = 0
+    const source = join(codeDir, 'a.js')
+    const staging = join(tempDir, 'mixed')
+    const staged = join(staging, 'code', 'a.js')
+    writeFileSync(source, 'revision-a')
     const isCode = (rel: string): boolean => {
-      calls += 1
-      // Calls 1-3 come from listing and 4-6 from copying; the copy of the third file starts only after another finished.
-      if (calls === 6) {
-        writeFileSync(join(codeDir, 'a.js'), 'revision-b, a longer a.js')
-        writeFileSync(join(codeDir, 'b.js'), 'revision-b, a longer b.js')
+      // Directory verification runs after the staged file has been written.
+      if (rel === 'code' && existsSync(staged)) {
+        writeFileSync(source, 'revision-b with different bytes')
       }
       return rel.startsWith('code/')
     }
     await expect(
-      executeManifest(
-        [{ sourcePath: codeDir, destRel: 'code', kind: 'dir' }],
-        join(tempDir, 'mixed'),
-        {
-          isCode
-        }
-      )
+      executeManifest([{ sourcePath: codeDir, destRel: 'code', kind: 'dir' }], staging, { isCode })
     ).rejects.toThrow('code changed while copying')
+    expect(readFileSync(staged, 'utf8')).toBe('revision-a')
   })
 })
 
