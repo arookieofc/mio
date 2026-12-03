@@ -15,6 +15,12 @@
     "terminalPromptFailed": "Mio 已为 {{value0}} 打开终端，但无法传递你的提示。请在该终端中发送提示"
   },
   "app": {
+    "sidebarLayout": {
+      "switchToWork": "切换到 Work 模式（左侧会话，中间聊天）",
+      "switchToCode": "切换到 Code 模式（左侧文件树，右侧聊天）",
+      "toggleTools": "切换工具侧栏",
+      "toggleToolsWithShortcut": "切换工具侧栏（{{value0}}）"
+    },
     "saving": {
       "delayedTitle": "配置存储操作耗时比平时更长",
       "delayedDescription": "在此操作完成前，后续保存可能会延迟"

@@ -12,7 +12,8 @@ export const RIGHT_SIDEBAR_GUTTER_TARGET_PX = 10
 
 type GutterResize = {
   startResize: (event: React.MouseEvent) => void
-  /** The sidebar's outer box; its left edge is the seam's outer edge. */
+  side: 'left' | 'right'
+  /** The sidebar's outer box; its edge toward the editor is the resize seam. */
   containerRef: RefObject<HTMLElement | null>
   handleRef: RefObject<HTMLElement | null>
   /** The scroller whose strip is hovered, so a stale scroller never clears a newer one's tint. */
@@ -48,7 +49,7 @@ function setStripHover(gutter: GutterResize, element: HTMLElement, on: boolean):
   gutter.handleRef.current?.toggleAttribute('data-gutter-hover', on)
 }
 
-/** Lets a scroller's own left padding start the sidebar resize, so wheel and touch scrolling stay
+/** Lets a scroller's own padding at the seam start the sidebar resize, so wheel and touch scrolling stay
  *  native. Spread the result on the scroller; its `ref` also fills `scrollRef`. */
 export function useRightSidebarGutterResize<T extends HTMLElement>(
   scrollRef: RefObject<T | null>
@@ -82,8 +83,13 @@ export function useRightSidebarGutterResize<T extends HTMLElement>(
     if (event.target !== event.currentTarget) {
       return false
     }
-    const seam = gutter.containerRef.current?.getBoundingClientRect().left
-    return seam !== undefined && event.clientX < seam + RIGHT_SIDEBAR_GUTTER_TARGET_PX
+    const bounds = gutter.containerRef.current?.getBoundingClientRect()
+    if (!bounds) {
+      return false
+    }
+    const distance =
+      gutter.side === 'left' ? bounds.right - event.clientX : event.clientX - bounds.left
+    return distance < RIGHT_SIDEBAR_GUTTER_TARGET_PX
   }
   const setHover = (element: T, on: boolean): void => {
     if ((hotRef.current === element) === on) {

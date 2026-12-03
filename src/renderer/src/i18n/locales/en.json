@@ -336,7 +336,9 @@
     },
     "sidebarLayout": {
       "switchToWork": "Switch to Work mode (sessions left, chat center)",
-      "switchToCode": "Switch to Code mode (Explorer left, chat right)"
+      "switchToCode": "Switch to Code mode (Explorer left, chat right)",
+      "toggleTools": "Toggle tools sidebar",
+      "toggleToolsWithShortcut": "Toggle tools sidebar ({{value0}})"
     }
   },
   "browser": {
