@@ -78,7 +78,7 @@ export async function readCodexHistoryJournalView(
         { kinds: ['message', 'tool-call', 'diff', 'approval', 'question', 'status', 'turn'] },
         (itemId, _sequence, body, attribution, item) => {
           const identity = parseAgentJournalItemKey(itemId)
-          if (identity?.provider === 'mio' && body.kind === 'message') {
+          if (identity?.provider === 'orca' && body.kind === 'message') {
             positions.set(itemId, agentJournalItemPosition(item))
           }
           if (!isRootAgentJournalItem(attribution)) {
@@ -92,7 +92,7 @@ export async function readCodexHistoryJournalView(
           ) {
             hasLegacy = true
           }
-          if (identity?.provider === 'mio' && body.kind === 'message' && body.role === 'user') {
+          if (identity?.provider === 'orca' && body.kind === 'message' && body.role === 'user') {
             nativePromptKeys.add(itemId)
           }
           const turnId = codexTurnIdOfRow(itemId, body, threadId)
@@ -177,7 +177,7 @@ function codexTurnIdOfRow(
   if (!turn) {
     return null
   }
-  // Command rows use Mio turn IDs; their provider turn ID is stored separately.
+  // Command rows use Orca turn IDs; their provider turn ID is stored separately.
   if (body?.kind === 'turn' && body.providerTurnId) {
     return body.providerTurnId
   }

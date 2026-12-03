@@ -4,7 +4,7 @@ import { pluginInstallTrustee } from './plugin-repository-link'
 const MIRROR_URL = 'https://github.com/stablyai/orca-community-mirror.git'
 
 describe('pluginInstallTrustee', () => {
-  it('names the publisher of a community plugin mirrored in Mio’s organization (#50922)', () => {
+  it('names the publisher of a community plugin mirrored in Orca’s organization (#50922)', () => {
     expect(
       pluginInstallTrustee({
         url: MIRROR_URL,
@@ -14,12 +14,12 @@ describe('pluginInstallTrustee', () => {
     ).toBe('harsh97')
   })
 
-  it('names the repository owner for an Mio repository listed by any other catalog', () => {
+  it('names the repository owner for an Orca repository listed by any other catalog', () => {
     expect(
       pluginInstallTrustee({
         url: MIRROR_URL,
         publisher: 'harsh97',
-        catalogUrl: 'https://github.com/mallory/mio-catalog.git'
+        catalogUrl: 'https://github.com/mallory/orca-catalog.git'
       })
     ).toBe('stablyai')
   })

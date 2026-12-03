@@ -178,7 +178,7 @@ export function createHostPRCache(deps: {
         }
       } catch (error) {
         // The caller's own read must go on with whatever the cache holds.
-        console.warn('[miod] PR cache backfill failed', error)
+        console.warn('[orcad] PR cache backfill failed', error)
       }
     }
   }
@@ -198,7 +198,7 @@ function waitBounded(run: Promise<void>, signal: AbortSignal | undefined): Promi
   })
 }
 
-/** miod only: served PR reads and on-demand backfill fill the cache no renderer writes here. */
+/** orcad only: served PR reads and on-demand backfill fill the cache no renderer writes here. */
 export function installHostPRCache(
   store: HostPRCacheStore,
   runtime: {

@@ -53,7 +53,7 @@ function ExternalLinkLine({
   return (
     <Tooltip>
       <TooltipTrigger asChild>
-        {/* Reads as a plain link; it opens in the system browser rather than navigating Mio. */}
+        {/* Reads as a plain link; it opens in the system browser rather than navigating Orca. */}
         <a
           href={url}
           onClick={(event) => {

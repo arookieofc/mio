@@ -11,16 +11,16 @@ import type {
   WslHostAddProgress,
   WslHostStatus
 } from '../../../shared/remote-runtime/wsl-hosts/wsl-host-types'
-import type { WslMiodConnection } from '../miod/wsl-miod-connection-types'
-import type { WslMiodConnectionStatus } from '../miod/wsl-miod-connection-status'
-import type { WslLivenessUnverifiableReason } from '../miod/wsl-miod-liveness-verdict'
-import { pinWslHostLinuxUsers } from '../miod/wsl-miod-host-user'
+import type { WslOrcadConnection } from '../orcad/wsl-orcad-connection-types'
+import type { WslOrcadConnectionStatus } from '../orcad/wsl-orcad-connection-status'
+import type { WslLivenessUnverifiableReason } from '../orcad/wsl-orcad-liveness-verdict'
+import { pinWslHostLinuxUsers } from '../orcad/wsl-orcad-host-user'
 
 /** Saves an explicit re-pair or a moved bridge; true when the pairing changed. */
 export async function persistWslHostConnection(
   userDataPath: string,
   record: WslHostDeploymentRecord,
-  connection: WslMiodConnection
+  connection: WslOrcadConnection
 ): Promise<boolean> {
   try {
     return (
@@ -41,7 +41,7 @@ export async function persistWslHostConnection(
 export async function saveWslHostConnection(
   deps: { userDataPath: () => string; pairingChanged: (environmentId: string) => void },
   record: WslHostDeploymentRecord | null,
-  connections: { get(distro: string): WslMiodConnection | null } | null
+  connections: { get(distro: string): WslOrcadConnection | null } | null
 ): Promise<void> {
   const connection = record ? connections?.get(record.distro) : null
   if (
@@ -55,8 +55,8 @@ export async function saveWslHostConnection(
 
 export function toWslHostStatus(
   record: WslHostDeploymentRecord,
-  status: WslMiodConnectionStatus,
-  connection: WslMiodConnection | null = null
+  status: WslOrcadConnectionStatus,
+  connection: WslOrcadConnection | null = null
 ): WslHostStatus {
   return {
     environmentId: record.environmentId,
@@ -76,8 +76,8 @@ export function toWslHostStatus(
 
 /** A ready host pinned to an account that is no longer the distro's default says so (#49180). */
 function runsAsOtherUserDetail(
-  status: WslMiodConnectionStatus,
-  connection: WslMiodConnection | null
+  status: WslOrcadConnectionStatus,
+  connection: WslOrcadConnection | null
 ): WslHostStatusDetail | null {
   const user = connection?.linuxUser
   const defaultUser = connection?.defaultLinuxUser
@@ -91,7 +91,7 @@ function runsAsOtherUserDetail(
 const UNVERIFIABLE_DETAIL_CODES: Record<WslLivenessUnverifiableReason, WslHostStatusDetailCode> = {
   'running-list-unavailable': 'runningListUnavailable',
   'guest-unanswered': 'guestUnanswered',
-  'miod-unanswered': 'miodUnanswered'
+  'orcad-unanswered': 'orcadUnanswered'
 }
 
 type WslHostStatusDetail = Pick<WslHostStatus, 'detail' | 'detailCode' | 'detailParams'>
@@ -110,7 +110,7 @@ function codedDetail(
 
 function wslHostStatusDetail(
   record: WslHostDeploymentRecord,
-  status: WslMiodConnectionStatus
+  status: WslOrcadConnectionStatus
 ): WslHostStatusDetail {
   if (status.state === 'unverifiable') {
     const { text, code } = wslHostStatusDetailText(UNVERIFIABLE_DETAIL_CODES[status.reason])
@@ -130,7 +130,7 @@ function wslHostStatusDetail(
 /** Only a connecting change names what an Add waits for; null for every other state. */
 export function wslHostAddProgress(
   distro: string,
-  status: WslMiodConnectionStatus
+  status: WslOrcadConnectionStatus
 ): WslHostAddProgress | null {
   if (status.state !== 'connecting') {
     return null

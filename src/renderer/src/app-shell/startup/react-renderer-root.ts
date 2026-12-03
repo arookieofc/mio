@@ -1,20 +1,20 @@
 import { createRoot, type Root } from 'react-dom/client'
 
 type RendererRootHotData = {
-  mioRendererRoot?: Root
+  orcaRendererRoot?: Root
 }
 
 export function getOrCreateRendererRoot(
   container: HTMLElement,
   hotData?: RendererRootHotData
 ): Root {
-  const existingRoot = hotData?.mioRendererRoot
+  const existingRoot = hotData?.orcaRendererRoot
   if (existingRoot) {
     return existingRoot
   }
   const root = createRoot(container)
   if (hotData) {
-    hotData.mioRendererRoot = root
+    hotData.orcaRendererRoot = root
   }
   return root
 }

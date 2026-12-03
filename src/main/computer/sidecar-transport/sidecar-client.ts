@@ -20,7 +20,7 @@ import { getForkedChildEntryPath } from '../../worker-threads/forked-child-entry
 import { getAppEnvironment, hasAppEnvironment } from '../../../shared/app-lifecycle/app-environment'
 import { COMPUTER_SIDECAR_DEV_BUILD_ENV } from './computer-sidecar-dev-build-env'
 
-// Bundled beside miod.js on servers and under out/main on desktop.
+// Bundled beside orcad.js on servers and under out/main on desktop.
 export const COMPUTER_SIDECAR_ENTRY_FILENAME = 'computer-sidecar.js'
 
 type ComputerSidecarMethod =
@@ -115,7 +115,7 @@ function getComputerSidecar(): ComputerSidecarProcess {
 }
 
 export function computerSidecarMissingMessage(entryPath: string): string {
-  return `Computer use isn't available on this host: its Mio install has no computer-use sidecar (${entryPath}). On an Mio server installed before computer use shipped with it, update or reprovision the server.`
+  return `Computer use isn't available on this host: its Orca install has no computer-use sidecar (${entryPath}). On an Orca server installed before computer use shipped with it, update or reprovision the server.`
 }
 
 class ComputerSidecarProcess {
@@ -222,7 +222,7 @@ class ComputerSidecarProcess {
       env: {
         ...process.env,
         ELECTRON_RUN_AS_NODE: '1',
-        MIO_COMPUTER_SIDECAR: '1',
+        ORCA_COMPUTER_SIDECAR: '1',
         [COMPUTER_SIDECAR_DEV_BUILD_ENV]:
           hasAppEnvironment() && !getAppEnvironment().isPackaged() ? '1' : '0'
       },

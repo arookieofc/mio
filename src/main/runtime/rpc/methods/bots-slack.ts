@@ -1,4 +1,4 @@
-// `bots.slack.*`: a bot's Slack app and the account's Slack config grants, as this host's own Mio
+// `bots.slack.*`: a bot's Slack app and the account's Slack config grants, as this host's own Orca
 // account, for whichever of its clients asks (its own window, a paired desktop or the web client).
 import {
   BOT_SLACK_DESKTOP_ERRORS,
@@ -18,7 +18,7 @@ import {
 } from '../../../connector-cloud/bots-cloud-client'
 import { botSlackApps, type Bot, type BotSlackApp } from '../../../../shared/bot-types'
 import { CONNECT_ACCOUNT_CHANGED } from '../../../connector-cloud/connector-connect'
-import type { MioRuntimeService } from '../../mio-runtime'
+import type { OrcaRuntimeService } from '../../orca-runtime'
 import { defineMethod, type RpcContext } from '../core'
 
 /** The bot's Slack workspaces after one is set up (added, or its app replaced) or removed. */
@@ -36,7 +36,7 @@ export function nextSlackApps(
     : [...apps, set]
 }
 
-/** Runs `run` with this host's cloud client, as the host's own Mio account. */
+/** Runs `run` with this host's cloud client, as the host's own Orca account. */
 export function withHostCloudClient<T>(
   context: RpcContext,
   run: (client: BotsCloudClient) => Promise<BotSlackResult<T>>
@@ -46,7 +46,7 @@ export function withHostCloudClient<T>(
 
 // The cloud's answer stands even if the local record cannot follow it (e.g. the bot was just deleted).
 async function recordSlack(
-  runtime: Pick<MioRuntimeService, 'bots'>,
+  runtime: Pick<OrcaRuntimeService, 'bots'>,
   botId: string,
   change: Parameters<typeof nextSlackApps>[1]
 ): Promise<void> {
@@ -105,7 +105,7 @@ export const BOT_SLACK_METHODS = [
       return cloud ? cloud.withConnection(setUp) : setUp()
     }
   }),
-  // Another signed-in Mio account (a paired desktop's own) creates the app with its grant; the code
+  // Another signed-in Orca account (a paired desktop's own) creates the app with its grant; the code
   // is spent only by that desktop's own cloud session, never through any runtime's RPC.
   defineMethod({
     name: 'bots.slack.handOff',

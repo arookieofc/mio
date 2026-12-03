@@ -6,12 +6,12 @@ import { performance } from 'node:perf_hooks'
 import { fileURLToPath } from 'node:url'
 
 const REPO_ROOT = fileURLToPath(new URL('../../../..', import.meta.url))
-const ITERATIONS = Number(process.env.MIO_DIFF_BLOB_BENCH_ITERATIONS ?? '10')
-const WARMUP = Number(process.env.MIO_DIFF_BLOB_BENCH_WARMUP ?? '3')
+const ITERATIONS = Number(process.env.ORCA_DIFF_BLOB_BENCH_ITERATIONS ?? '10')
+const WARMUP = Number(process.env.ORCA_DIFF_BLOB_BENCH_WARMUP ?? '3')
 
 for (const [name, value] of [
-  ['MIO_DIFF_BLOB_BENCH_ITERATIONS', ITERATIONS],
-  ['MIO_DIFF_BLOB_BENCH_WARMUP', WARMUP]
+  ['ORCA_DIFF_BLOB_BENCH_ITERATIONS', ITERATIONS],
+  ['ORCA_DIFF_BLOB_BENCH_WARMUP', WARMUP]
 ]) {
   if (!Number.isSafeInteger(value) || value <= 0) {
     throw new Error(`${name} must be a positive integer, received ${value}`)

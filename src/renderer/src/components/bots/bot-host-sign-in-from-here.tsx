@@ -4,13 +4,13 @@ import { Button } from '@/components/ui/button'
 import { translate } from '@/i18n/i18n'
 import { useTranslate } from '@/i18n/use-translate'
 import {
-  refreshBotHostMioAccount,
-  useBotHostMioAccount,
-  useBotHostMioAccountSettled
-} from '@/lib/bot-host-mio-account'
+  refreshBotHostOrcaAccount,
+  useBotHostOrcaAccount,
+  useBotHostOrcaAccountSettled
+} from '@/lib/bot-host-orca-account'
 import { useBotHostHas, useBotHostVerified } from '@/lib/bot-host-status'
 import type { ExecutionHostId } from '../../../../shared/execution-host/execution-host'
-import { MIO_ACCOUNT_APPROVE_IN_BROWSER_RUNTIME_CAPABILITY } from '../../../../shared/mio-account-runtime-capabilities'
+import { ORCA_ACCOUNT_APPROVE_IN_BROWSER_RUNTIME_CAPABILITY } from '../../../../shared/orca-account-runtime-capabilities'
 
 /**
  * Whether Sign in on <server> can start here: 'start' only for a verified server that takes an
@@ -27,9 +27,9 @@ export type BotHostSignInFromHere =
 
 export function useBotHostSignInFromHere(hostId: ExecutionHostId): BotHostSignInFromHere {
   const verified = useBotHostVerified(hostId)
-  const approves = useBotHostHas(hostId, MIO_ACCOUNT_APPROVE_IN_BROWSER_RUNTIME_CAPABILITY)
-  const account = useBotHostMioAccount(hostId)
-  const settled = useBotHostMioAccountSettled(hostId)
+  const approves = useBotHostHas(hostId, ORCA_ACCOUNT_APPROVE_IN_BROWSER_RUNTIME_CAPABILITY)
+  const account = useBotHostOrcaAccount(hostId)
+  const settled = useBotHostOrcaAccountSettled(hostId)
   if (!verified) {
     return null
   }
@@ -69,7 +69,7 @@ export function BotHostSignInBlocked({
       <p>
         {t(
           'bots.host.signIn.unconfigured',
-          'Mio on {{host}} was built without Mio Cloud sign-in. Install Mio’s release build there to sign it in.',
+          'Orca on {{host}} was built without Orca Cloud sign-in. Install Orca’s release build there to sign it in.',
           { host }
         )}
       </p>
@@ -78,12 +78,12 @@ export function BotHostSignInBlocked({
   if (why === 'unread') {
     return (
       <div className="flex flex-col gap-1">
-        <p>{t('bots.host.signIn.unread', 'Couldn’t read {{host}}’s Mio sign-in.', { host })}</p>
+        <p>{t('bots.host.signIn.unread', 'Couldn’t read {{host}}’s Orca sign-in.', { host })}</p>
         <Button
           variant="outline"
           size="xs"
           className="self-start"
-          onClick={() => void refreshBotHostMioAccount(hostId)}
+          onClick={() => void refreshBotHostOrcaAccount(hostId)}
         >
           {t('bots.host.signIn.readAgain', 'Try again')}
         </Button>
@@ -93,7 +93,7 @@ export function BotHostSignInBlocked({
   return (
     <>
       <p>
-        {t('bots.host.notice.cantSave', '{{host}} can’t save an Mio sign-in: {{reason}}', {
+        {t('bots.host.notice.cantSave', '{{host}} can’t save an Orca sign-in: {{reason}}', {
           host,
           reason: why.cantSave
         })}
@@ -101,7 +101,7 @@ export function BotHostSignInBlocked({
       <p>
         {t(
           'bots.host.notice.cantSaveNext',
-          'Unlock or set up a keychain on {{host}} and restart Mio there, then sign it in here.',
+          'Unlock or set up a keychain on {{host}} and restart Orca there, then sign it in here.',
           { host }
         )}
       </p>
@@ -113,7 +113,7 @@ export function BotHostSignInBlocked({
 export function signInUpdateFirst(host: string): string {
   return translate(
     'bots.host.signIn.updateFirst',
-    'Update Mio on {{host}}, then sign it in from here.',
+    'Update Orca on {{host}}, then sign it in from here.',
     { host }
   )
 }

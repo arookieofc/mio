@@ -1,14 +1,14 @@
-import { persistedEntry, type MioAtom, type MioPersistedEntry } from './declarative-atoms'
+import { persistedEntry, type OrcaAtom, type OrcaPersistedEntry } from './declarative-atoms'
 import { assertPlainJson } from './declarative-evaluate'
 
 const PERSIST_DEBOUNCE_MS = 400
 
 /** Collects persisted atoms that changed and posts them in one batch, a moment later. */
 export function createPersistQueue(options: {
-  post: (entries: MioPersistedEntry[]) => void
+  post: (entries: OrcaPersistedEntry[]) => void
   report: (error: unknown) => void
-}): { add: (atom: MioAtom<unknown>) => void; flush: () => void } {
-  const pending = new Set<MioAtom<unknown>>()
+}): { add: (atom: OrcaAtom<unknown>) => void; flush: () => void } {
+  const pending = new Set<OrcaAtom<unknown>>()
   let timer: ReturnType<typeof setTimeout> | null = null
 
   function flush(): void {
@@ -16,7 +16,7 @@ export function createPersistQueue(options: {
       clearTimeout(timer)
       timer = null
     }
-    const entries: MioPersistedEntry[] = []
+    const entries: OrcaPersistedEntry[] = []
     for (const target of pending) {
       const entry = persistedEntry(target)
       if (!entry) {

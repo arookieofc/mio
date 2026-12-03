@@ -1,8 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { MemoryStorage } from './testing/web-preload-api-test-harness'
 import {
-  MIO_APP_RESTART_ABORTED_EVENT,
-  MIO_APP_RESTART_STARTED_EVENT
+  ORCA_APP_RESTART_ABORTED_EVENT,
+  ORCA_APP_RESTART_STARTED_EVENT
 } from '../../../shared/updater/updater-renderer-events'
 
 const native = vi.hoisted(() => ({ invoke: vi.fn() }))
@@ -17,8 +17,8 @@ async function restartFixture() {
   const reload = vi.fn()
   const started = vi.fn()
   const aborted = vi.fn()
-  events.addEventListener(MIO_APP_RESTART_STARTED_EVENT, started)
-  events.addEventListener(MIO_APP_RESTART_ABORTED_EVENT, aborted)
+  events.addEventListener(ORCA_APP_RESTART_STARTED_EVENT, started)
+  events.addEventListener(ORCA_APP_RESTART_ABORTED_EVENT, aborted)
   vi.stubGlobal(
     'window',
     Object.assign(events, {

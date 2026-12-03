@@ -8,7 +8,7 @@ import { typography } from '../../../theme/mobile-theme'
 import { serifFontFamily } from '../../../theme/mobile-serif-font'
 import { CHAT_PROSE_SCALE } from '../transcript/messages/mobile-native-chat-message-styles'
 
-export const NATIVE_CHAT_TEXT_KEY = 'mio:nativeChatText'
+export const NATIVE_CHAT_TEXT_KEY = 'orca:nativeChatText'
 // Builds from the serif-default change honor a saved `font: 'system'` only with this mark, so saves keep it.
 const SETTINGS_VERSION = 2
 // The font the reader picked, or null while the chat follows the default. Saves write `font` only when one

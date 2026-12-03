@@ -1,6 +1,6 @@
 // A bot commenting, closing and linking its own items (comments go on closed items too, and from the
 // bot that made one with `--for`; the rest only on open ones), any agent linking its own work to any
-// open item, and Mio linking a worker started for an item.
+// open item, and Orca linking a worker started for an item.
 import {
   isOpenBotItemStatus,
   type BotItemActor,
@@ -22,7 +22,7 @@ import {
 import { eventRecordOf } from './bot-items-rows'
 import type { BotItemRecord } from './bot-items-schema'
 
-/** Mio's own wait: every worker on the item stopped on its agent's usage limit. */
+/** Orca's own wait: every worker on the item stopped on its agent's usage limit. */
 export const BOT_ITEM_USAGE_LIMIT_WAIT = 'usage-limit'
 
 export class BotItemsWrites extends BotItemsEdits {
@@ -122,7 +122,7 @@ export class BotItemsWrites extends BotItemsEdits {
   /** A worker started for an item (`worker-start --item`): linked once, and when the item's own agent
    *  started it, Planned, Waiting or Needs you with no open question moves to In progress; anyone else's never moves it. A
    *  closed item takes no link (a retry keeps its first start's item). `starter`: the starting agent and chat, whose write it is, as
-   *  `item link` would be; Mio's own catch-up when that chat is unknown. */
+   *  `item link` would be; Orca's own catch-up when that chat is unknown. */
   linkStartedWorker(
     uid: string,
     dispatchId: string,
@@ -140,7 +140,7 @@ export class BotItemsWrites extends BotItemsEdits {
       }
       const { botId, chatId } = starter
       const actor: BotItemActor =
-        botId && chatId ? { kind: 'bot', botId, chatId } : { kind: 'mio', why: 'worker-start' }
+        botId && chatId ? { kind: 'bot', botId, chatId } : { kind: 'orca', why: 'worker-start' }
       const mail = mailsItemChat(item, actor)
       const links = { links: [`dispatch:${dispatchId}`] }
       let eventId = this.appendEvent(uid, 'linked', actor, links, mail, now)
@@ -158,12 +158,12 @@ export class BotItemsWrites extends BotItemsEdits {
     })
   }
 
-  /** Mio's usage-limit wait: `text` (when it resets) moves an In progress item to Waiting; null moves
-   *  one Mio set Waiting this way back to In progress. Anyone else's status is left alone. */
+  /** Orca's usage-limit wait: `text` (when it resets) moves an In progress item to Waiting; null moves
+   *  one Orca set Waiting this way back to In progress. Anyone else's status is left alone. */
   usageLimitWait(uid: string, text: string | null, now = Date.now()): number | null {
     return this.transaction(() => {
       const item = this.get(uid)
-      const actor: BotItemActor = { kind: 'mio', why: BOT_ITEM_USAGE_LIMIT_WAIT }
+      const actor: BotItemActor = { kind: 'orca', why: BOT_ITEM_USAGE_LIMIT_WAIT }
       if (item?.status === 'working' && text !== null) {
         return this.moveToWait(item, text, actor, false, now)
       }
@@ -172,7 +172,7 @@ export class BotItemsWrites extends BotItemsEdits {
       }
       const row = this.db.prepare('SELECT * FROM item_events WHERE id = ?').get(item.waitEvent)
       const by = row === undefined ? null : eventRecordOf(row).actor
-      if (by?.kind !== 'mio' || by.why !== BOT_ITEM_USAGE_LIMIT_WAIT) {
+      if (by?.kind !== 'orca' || by.why !== BOT_ITEM_USAGE_LIMIT_WAIT) {
         return null
       }
       if (text !== null) {
@@ -182,12 +182,12 @@ export class BotItemsWrites extends BotItemsEdits {
     })
   }
 
-  /** Items Mio set Waiting for a usage limit, linked to a worker or not. */
+  /** Items Orca set Waiting for a usage limit, linked to a worker or not. */
   usageLimitWaitUids(): string[] {
     return this.db
       .prepare(
         `SELECT items.uid FROM items JOIN item_events ON item_events.id = items.wait_event
-         WHERE items.status = 'waiting' AND json_extract(item_events.actor, '$.kind') = 'mio'
+         WHERE items.status = 'waiting' AND json_extract(item_events.actor, '$.kind') = 'orca'
            AND json_extract(item_events.actor, '$.why') = ?`
       )
       .all(BOT_ITEM_USAGE_LIMIT_WAIT)
@@ -200,13 +200,20 @@ export class BotItemsWrites extends BotItemsEdits {
     return this.appendEvent(item.uid, 'status', actor, moved, mail, now)
   }
 
-  /** Mio's own line on an item, such as why a worker started for it had to start in a terminal.
+  /** Orca's own line on an item, such as why a worker started for it had to start in a terminal.
    *  It mails no chat: the starter already read the same reason in its receipt. */
-  mioComment(uid: string, text: string, why: string, now = Date.now()): BotItemWriteOutcome {
+  orcaComment(uid: string, text: string, why: string, now = Date.now()): BotItemWriteOutcome {
     assertBotItemText('text', text)
     return this.transaction(() => {
       this.requireItem(uid)
-      const eventId = this.appendEvent(uid, 'commented', { kind: 'mio', why }, { text }, false, now)
+      const eventId = this.appendEvent(
+        uid,
+        'commented',
+        { kind: 'orca', why },
+        { text },
+        false,
+        now
+      )
       return { uid, eventId }
     })
   }

@@ -1,14 +1,14 @@
-/** WSL hosts whose miod said it stopped idle (#46567): held down until a user's wake. */
+/** WSL hosts whose orcad said it stopped idle (#46567): held down until a user's wake. */
 import { clearRuntimeEnvironmentContactLoss } from '../../ipc/runtime-environments/status/runtime-environment-contact-loss'
-import type { WslMiodConnectionStatus } from '../miod/wsl-miod-connection-status'
-import type { WslMiodConnection } from '../miod/wsl-miod-connection-types'
-import { defaultWslMiodEnvironmentId } from '../miod/wsl-miod-environment-id'
+import type { WslOrcadConnectionStatus } from '../orcad/wsl-orcad-connection-status'
+import type { WslOrcadConnection } from '../orcad/wsl-orcad-connection-types'
+import { defaultWslOrcadEnvironmentId } from '../orcad/wsl-orcad-environment-id'
 
-// miod's shutdown deadline is 15 s; a wake waits this long at most for the old process to go.
-const OLD_MIOD_EXIT_WAIT_MS = 16_000
+// orcad's shutdown deadline is 15 s; a wake waits this long at most for the old process to go.
+const OLD_ORCAD_EXIT_WAIT_MS = 16_000
 
 type IdleStop = {
-  /** Resolves once liveness saw the stopped miod exit, so a wake cannot reach the dying one. */
+  /** Resolves once liveness saw the stopped orcad exit, so a wake cannot reach the dying one. */
   exited: PromiseWithResolvers<void>
   /** The one wake in flight, which every later user call joins. */
   waking: Promise<void> | null
@@ -45,15 +45,15 @@ function clearWslHostIdleStop(environmentId: string): void {
 }
 
 /** Every connect to an idle-stopped host (a wake, Start, a due automation) first lets the old
- *  miod finish exiting, or it would reach the fenced one. */
-export async function waitForIdleStoppedMiodExit(environmentId: string): Promise<void> {
+ *  orcad finish exiting, or it would reach the fenced one. */
+export async function waitForIdleStoppedOrcadExit(environmentId: string): Promise<void> {
   const stop = idleStopped.get(environmentId)
   if (!stop) {
     return
   }
   let timer: ReturnType<typeof setTimeout> | undefined
   const waited = new Promise<void>((resolve) => {
-    timer = setTimeout(resolve, OLD_MIOD_EXIT_WAIT_MS)
+    timer = setTimeout(resolve, OLD_ORCAD_EXIT_WAIT_MS)
   })
   await Promise.race([stop.exited.promise, waited])
   clearTimeout(timer)
@@ -81,13 +81,13 @@ export function pendingWslHostWake(environmentId: string): Promise<void> | null 
   return idleStopped.get(environmentId)?.waking ?? null
 }
 
-/** Liveness reports: ready ends the hold; idle (or the distro stopping) means the old miod left. */
+/** Liveness reports: ready ends the hold; idle (or the distro stopping) means the old orcad left. */
 export function withWslHostIdleStop(
   distro: string,
-  connection: WslMiodConnection | null,
-  status: WslMiodConnectionStatus
-): WslMiodConnectionStatus {
-  const environmentId = connection?.environmentId ?? defaultWslMiodEnvironmentId(distro)
+  connection: WslOrcadConnection | null,
+  status: WslOrcadConnectionStatus
+): WslOrcadConnectionStatus {
+  const environmentId = connection?.environmentId ?? defaultWslOrcadEnvironmentId(distro)
   const stop = idleStopped.get(environmentId)
   if (status.state === 'ready') {
     clearWslHostIdleStop(environmentId)

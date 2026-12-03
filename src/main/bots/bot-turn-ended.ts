@@ -1,4 +1,4 @@
-import type { MioRuntimeService } from '../runtime/mio-runtime'
+import type { OrcaRuntimeService } from '../runtime/orca-runtime'
 import { botGroupRoomOfSession, markBotGroupRoomUnread } from './bot-group-runtime'
 import type { BotGroupRoomOfSession } from '../runtime/agent-session/lifecycle/structured-agent-session-mobile-attention'
 import type { BotRecentChatsSection } from './bot-recent-chats'
@@ -29,7 +29,7 @@ import { createBotIdleItemChatRouter } from './bot-idle-item-chat'
 
 /** A bot session's turn ended: settle the request it answered, and raise its group room. */
 export function botTurnEnded(
-  runtime: MioRuntimeService,
+  runtime: OrcaRuntimeService,
   sessionId: string,
   turnId: string,
   ended?: TurnEndedVerdict
@@ -65,7 +65,7 @@ export type BotSessionHooks = {
 
 /** The turn's live-work slot; a slow or failed read keeps what the chat last got (undefined). */
 function activeWorkSlot(
-  runtime: MioRuntimeService,
+  runtime: OrcaRuntimeService,
   botId: string
 ): Promise<BotActiveWorkSection | undefined> {
   return withTimeout<BotActiveWorkSection | undefined>(
@@ -77,7 +77,7 @@ function activeWorkSlot(
   )
 }
 
-export function botSessionHooks(runtime: MioRuntimeService): BotSessionHooks {
+export function botSessionHooks(runtime: OrcaRuntimeService): BotSessionHooks {
   const isOwnerChat = createBotOwnerChatCheck({
     getOrchestrationDb: () => runtime.getOrchestrationDb(),
     listAutomationRuns: () => runtime.listAutomationRuns(),

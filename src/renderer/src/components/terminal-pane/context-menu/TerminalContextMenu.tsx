@@ -41,7 +41,7 @@ import type { TerminalQuickCommandMenuHost } from '@/lib/terminal/quick-commands
 import { TerminalQuickCommandsSubmenu } from '../quick-commands/TerminalQuickCommandsSubmenu'
 import { AddToChatSubmenu } from '../../native-chat/selection-quotes/AddToChatMenu'
 import type { TerminalPaneAgentIdCopy } from './terminal-pane-context-menu-types'
-import { CopyMioIdMenuItem } from '../../native-chat/pane/actions/NativeChatCopyMioSessionIdMenuItem'
+import { CopyOrcaIdMenuItem } from '../../native-chat/pane/actions/NativeChatCopyOrcaSessionIdMenuItem'
 
 type TerminalContextMenuProps = {
   open: boolean
@@ -88,7 +88,7 @@ type TerminalContextMenuProps = {
   onCopyPaneId: () => void
   canCopyAgentSessionId: boolean
   onCopyAgentSessionId: () => void
-  /** Copies `mio_session_id:<id>` from the pane's host; absent where the menu has no agent. */
+  /** Copies `orca_session_id:<id>` from the pane's host; absent where the menu has no agent. */
   agentIdCopy?: TerminalPaneAgentIdCopy
   onRestoreTerminalFocus: () => void
 }
@@ -329,25 +329,25 @@ function TerminalContextMenuItems({
         </DropdownMenuItem>
       ) : null}
       {agentIdCopy ? (
-        <CopyMioIdMenuItem
-          resolveMioSessionId={agentIdCopy.resolve}
+        <CopyOrcaIdMenuItem
+          resolveOrcaSessionId={agentIdCopy.resolve}
           onSettled={agentIdCopy.focusPane}
           copy={{
             label: t(
-              'components.terminalPane.TerminalContextMenu.copyMioSessionId',
-              'Copy Mio Session ID'
+              'components.terminalPane.TerminalContextMenu.copyOrcaSessionId',
+              'Copy Orca Session ID'
             ),
             tooltip: t(
-              'components.terminalPane.TerminalContextMenu.mioSessionIdTooltip',
-              "Mio's ID for this agent, separate from the agent CLI's own session ID. Agents use it to refer to each other through Mio."
+              'components.terminalPane.TerminalContextMenu.orcaSessionIdTooltip',
+              "Orca's ID for this agent, separate from the agent CLI's own session ID. Agents use it to refer to each other through Orca."
             ),
             copied: t(
-              'components.terminalPane.TerminalContextMenu.mioSessionIdCopied',
-              'Mio session ID copied'
+              'components.terminalPane.TerminalContextMenu.orcaSessionIdCopied',
+              'Orca session ID copied'
             ),
             failed: t(
-              'components.terminalPane.TerminalContextMenu.mioSessionIdCopyFailed',
-              'Unable to copy Mio session ID'
+              'components.terminalPane.TerminalContextMenu.orcaSessionIdCopyFailed',
+              'Unable to copy Orca session ID'
             )
           }}
         />

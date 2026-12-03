@@ -3,12 +3,12 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { StructuredAgentSessionHost } from '../../../../native-chat/agent-session-wire/host/structured-agent-session-host'
-import { testMioSessionId } from '../../../../../shared/agent-session/identity/mio-session-address-test-fixture'
-import { formatMioSessionAddress } from '../../../../../shared/agent-session/identity/mio-session-address'
+import { testOrcaSessionId } from '../../../../../shared/agent-session/identity/orca-session-address-test-fixture'
+import { formatOrcaSessionAddress } from '../../../../../shared/agent-session/identity/orca-session-address'
 import { dispatchReportMailbox } from '../../../orchestration/workers/reports/dispatch-report-mailbox'
 import { OrchestrationDb } from '../../../orchestration/db/orchestration-db'
 import { observeWorkerWorking } from '../../../orchestration/workers/turn-stops/worker-working-observation'
-import { MioRuntimeService } from '../../../mio-runtime'
+import { OrcaRuntimeService } from '../../../orca-runtime'
 import {
   mintStructuredWorkerHandle,
   mintStructuredWorkerPaneKey,
@@ -64,9 +64,9 @@ const worktree = {
 }
 
 const paneKey = mintStructuredWorkerPaneKey(SESSION_Y)
-const SUCCESSOR = testMioSessionId('8c673b73-db35-4202-a1b7-9d9dacfd17fb')
-const NATIVE_SESSION = testMioSessionId('2df381c4-5547-40d1-832e-f1ba372df683')
-const NATIVE_ADDRESS = formatMioSessionAddress(NATIVE_SESSION)
+const SUCCESSOR = testOrcaSessionId('8c673b73-db35-4202-a1b7-9d9dacfd17fb')
+const NATIVE_SESSION = testOrcaSessionId('2df381c4-5547-40d1-832e-f1ba372df683')
+const NATIVE_ADDRESS = formatOrcaSessionAddress(NATIVE_SESSION)
 const processIncarnation = structuredWorkerProcessIncarnation(SESSION_Y)
 const hostScope = JSON.stringify({ kind: 'local', hostId: 'local' })
 
@@ -106,7 +106,7 @@ describe('follow-up custody for retained worker chats', () => {
     const { dispatch } = h.db.createStartingWorkerDispatch({
       taskSpec: 'Earlier work',
       taskRunId: runId,
-      creator: { kind: 'session', mioSessionId: SESSION_X },
+      creator: { kind: 'session', orcaSessionId: SESSION_X },
       maxDepth: 3,
       startOptions: { agent: 'claude' },
       runtimeEpoch: h.runtime.getRuntimeId()
@@ -306,8 +306,8 @@ describe('follow-up custody for retained worker chats', () => {
     expect(h.records.get(SESSION_Y)?.permissionMode).toBe('full-access')
     expect(h.db.getDispatchContextById(newOwner)).toMatchObject({
       assignee_handle: handle,
-      assignee_mio_session_id: SESSION_Y,
-      creator_mio_session_id: SESSION_X
+      assignee_orca_session_id: SESSION_Y,
+      creator_orca_session_id: SESSION_X
     })
   })
 
@@ -334,7 +334,7 @@ describe('follow-up custody for retained worker chats', () => {
     expect(h.db.getDispatchContextById(successor)).toMatchObject({
       status: 'dispatched',
       assignee_handle: NATIVE_ADDRESS,
-      assignee_mio_session_id: NATIVE_SESSION,
+      assignee_orca_session_id: NATIVE_SESSION,
       follow_up_of_dispatch_id: dispatchId
     })
     expect(h.db.getTask(String(continued.taskId))).toMatchObject({ status: 'dispatched' })
@@ -411,7 +411,7 @@ describe('follow-up custody for retained worker chats', () => {
       change: 'closed',
       error: (dispatchId: string) => ({
         code: 'runtime_error',
-        message: expect.stringContaining(`Dispatch ${dispatchId} has no worker Mio started`)
+        message: expect.stringContaining(`Dispatch ${dispatchId} has no worker Orca started`)
       }),
       apply: () => visible.delete(NATIVE_SESSION)
     }
@@ -616,7 +616,7 @@ describe('follow-up custody for retained worker chats', () => {
     const { dispatch } = h.db.createStartingWorkerDispatch({
       taskSpec: 'Competing explicit start',
       taskRunId: runId,
-      creator: { kind: 'session', mioSessionId: SESSION_X },
+      creator: { kind: 'session', orcaSessionId: SESSION_X },
       maxDepth: 3,
       startOptions: { terminal: handle },
       runtimeEpoch: h.runtime.getRuntimeId()
@@ -639,7 +639,7 @@ describe('follow-up custody for retained worker chats', () => {
       const { dispatch, task } = h.db.createStartingWorkerDispatch({
         taskSpec: 'Interrupted continuation',
         taskRunId: runId,
-        creator: { kind: 'session', mioSessionId: SESSION_X },
+        creator: { kind: 'session', orcaSessionId: SESSION_X },
         maxDepth: 3,
         startOptions: {},
         runtimeEpoch: 'previous-runtime',
@@ -685,7 +685,7 @@ describe('follow-up custody for retained worker chats', () => {
       const { dispatch, task } = h.db.createStartingWorkerDispatch({
         taskSpec: 'Work from an older runtime',
         taskRunId: runId,
-        creator: { kind: 'session', mioSessionId: SESSION_X },
+        creator: { kind: 'session', orcaSessionId: SESSION_X },
         maxDepth: 3,
         startOptions: {},
         runtimeEpoch: 'legacy-runtime'
@@ -705,7 +705,7 @@ describe('follow-up custody for retained worker chats', () => {
       if (state === 'start_unknown') {
         h.db.markWorkerStartUnknown(dispatch.id, 'authority_attached', 'Interrupted legacy start')
       }
-      const directory = mkdtempSync(join(tmpdir(), 'mio-legacy-worker-'))
+      const directory = mkdtempSync(join(tmpdir(), 'orca-legacy-worker-'))
       try {
         const path = join(directory, 'orchestration.db')
         await h.db.db.backup(path)
@@ -715,7 +715,7 @@ describe('follow-up custody for retained worker chats', () => {
             state,
             stage: 'authority_attached'
           })
-          const runtime = new MioRuntimeService()
+          const runtime = new OrcaRuntimeService()
           runtime.setOrchestrationDb(db)
           await runtime.reportUnconfirmedWorkerStart(dispatch.id)
           await runtime.reportUnconfirmedWorkerStart(dispatch.id)

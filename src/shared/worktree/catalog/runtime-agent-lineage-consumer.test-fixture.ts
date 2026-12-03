@@ -1,12 +1,12 @@
 import type { AgentStatusOrchestrationContext } from '../../agent-status/contracts/agent-status-types'
-import type { MioSessionId } from '../../agent-session/identity/mio-session-address'
+import type { OrcaSessionId } from '../../agent-session/identity/orca-session-address'
 import type { RuntimeRpcResponse } from '../../remote-runtime/rpc/runtime-rpc-envelope'
 import type { RuntimeWorktreePsSummary } from './runtime-worktree-contracts'
 
 // Keep desktop-only imports in the native fixture; its export checks this consumer contract.
 export type RuntimeAgentLineageTestModule = {
-  LINEAGE_PARENT: MioSessionId
-  LINEAGE_CHILD: MioSessionId
+  LINEAGE_PARENT: OrcaSessionId
+  LINEAGE_CHILD: OrcaSessionId
   canonicalChatRow(id: string): string
   publicLineageFixture(worktreeId?: string): {
     db: {

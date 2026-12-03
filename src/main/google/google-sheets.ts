@@ -1,4 +1,4 @@
-// `mio sheets create|read|write|append|upsert`: cells by tab and A1 range. Values go in the way a
+// `orca sheets create|read|write|append|upsert`: cells by tab and A1 range. Values go in the way a
 // person typing them would (numbers and dates understood), but text that would start a formula is
 // kept as text unless formulas were asked for.
 import { z } from 'zod'
@@ -13,7 +13,7 @@ import { GoogleToolError, parseGoogleJson, type GoogleApi } from './google-api-c
 import { requireDriveId } from './google-drive-files'
 
 const SHEETS = 'https://sheets.googleapis.com/v4/spreadsheets'
-// Room under the output cap for Mio's own lines around the table.
+// Room under the output cap for Orca's own lines around the table.
 const READ_BUDGET_CHARS = TOOL_OUTPUT_MAX_CHARS - 2_000
 
 export type Cell = string | number | boolean | null
@@ -155,7 +155,7 @@ export async function readSheet(
   }
 }
 
-/** Every tab as a table, for `mio drive read` of a spreadsheet. */
+/** Every tab as a table, for `orca drive read` of a spreadsheet. */
 export async function readAllTabs(
   api: GoogleApi,
   ref: string

@@ -93,8 +93,8 @@ export function prepareComputerCliJsonResult<TResult>(
 }
 
 const COMPUTER_SCREENSHOT_TEMP_DIR = {
-  envVar: 'MIO_COMPUTER_SCREENSHOT_TMPDIR',
-  dirName: 'mio-computer-use'
+  envVar: 'ORCA_COMPUTER_SCREENSHOT_TMPDIR',
+  dirName: 'orca-computer-use'
 }
 
 export function formatListApps(result: ComputerListAppsResult): string {
@@ -170,7 +170,7 @@ function formatComputerFollowUpCommand(
   target: ComputerActionFollowUpTarget
 ): string {
   const args = [
-    'mio',
+    'orca',
     'computer',
     'get-app-state',
     '--app',

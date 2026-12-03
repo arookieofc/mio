@@ -8,10 +8,10 @@ import {
 } from '../../../../../../shared/agent-session/view/structured-agent-session-message-projection'
 import { createStructuredAgentSessionMessageProjection } from '../../../../../../shared/agent-session/view/structured-agent-session-message-stream'
 import { createStructuredQuestionProjection } from '../../../../../../shared/native-chat/transcript/messages/structured-agent-question-projection'
-import { projectStructuredMioCardItem } from '../../../../../../shared/structured-automation-saved-projection'
+import { projectStructuredOrcaCardItem } from '../../../../../../shared/structured-automation-saved-projection'
 
 export const desktopStructuredTranscript = createStructuredQuestionProjection(
-  projectStructuredMioCardItem
+  projectStructuredOrcaCardItem
 )
 
 /** Keep host-recorded rejections in place as not sent unless a queue card owns them. */

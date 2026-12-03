@@ -9,8 +9,8 @@ import {
   omitPairingLocalUiFields,
   type PairedUiState
 } from '../../../../../shared/remote-runtime/pairing/pairing-local-ui-fields'
-import type { PersistedUIState } from '../../../../../shared/mio-profiles/persisted-ui-state-types'
-import { isWorkspaceHostScope } from '../../../../../shared/miod-migration/miod-migration-client-state-value-validation'
+import type { PersistedUIState } from '../../../../../shared/orca-profiles/persisted-ui-state-types'
+import { isWorkspaceHostScope } from '../../../../../shared/orcad-migration/orcad-migration-client-state-value-validation'
 import { defineMethod, type RpcContext } from '../../core'
 import { keepSessionPicksOnBot } from '../../../../bots/bot-session-option-picks'
 import { assertTeamAllowsBots, botsBlockedByTeam } from '../../../../bots/bot-team-policy'
@@ -35,7 +35,7 @@ import {
   projectTerminalQuickCommandsForClient
 } from '../terminal/terminal-quick-command-client-capabilities'
 
-function uiFmioller(
+function uiForCaller(
   state: PersistedUIState,
   context: Pick<RpcContext, 'clientKind' | 'pairedDeviceParentId'>
 ): PairedUiState & Pick<PersistedUIState, 'hideWorkspacesFromOtherDevices'> {
@@ -175,7 +175,7 @@ export const CLIENT_UI_METHODS = [
     name: 'ui.get',
     permission: 'workspace',
     params: null,
-    handler: (_params, context) => ({ ui: uiFmioller(context.runtime.getUIState(), context) })
+    handler: (_params, context) => ({ ui: uiForCaller(context.runtime.getUIState(), context) })
   }),
   defineMethod({
     name: 'ui.set',
@@ -195,7 +195,7 @@ export const CLIENT_UI_METHODS = [
         ...(isWorkspaceHostScope(workspaceHostScope) ? { workspaceHostScope } : {}),
         ...ownPhoneFilter
       } as Partial<PersistedUIState>
-      return { ui: uiFmioller(context.runtime.updateUIState(updates), context) }
+      return { ui: uiForCaller(context.runtime.updateUIState(updates), context) }
     }
   }),
   defineMethod({
@@ -210,7 +210,7 @@ export const CLIENT_UI_METHODS = [
         delete next[worktreeId]
       }
       return {
-        ui: uiFmioller(
+        ui: uiForCaller(
           context.runtime.updateUIState({ notificationsMutedByWorktree: next }),
           context
         )
@@ -222,7 +222,7 @@ export const CLIENT_UI_METHODS = [
     permission: 'workspace',
     params: FeatureInteractionIdParam,
     handler: (params, context) => ({
-      ui: uiFmioller(context.runtime.recordFeatureInteraction(params), context)
+      ui: uiForCaller(context.runtime.recordFeatureInteraction(params), context)
     })
   })
 ]

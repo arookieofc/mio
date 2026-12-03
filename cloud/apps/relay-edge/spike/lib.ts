@@ -67,7 +67,7 @@ async function mintJwt(keys: SpikeKeys, relayHostId: string, userId: string): Pr
   return new SignJWT({ purpose: 'host-control', prof: `prof-${userId}`, relayHostId })
     .setProtectedHeader({ alg: 'ES256', kid: 'spike' })
     .setSubject(userId)
-    .setAudience('mio-relay')
+    .setAudience('orca-relay')
     .setIssuedAt()
     .setExpirationTime('10m')
     .sign(key)

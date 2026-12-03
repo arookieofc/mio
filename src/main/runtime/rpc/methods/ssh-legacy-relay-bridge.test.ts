@@ -1,12 +1,12 @@
 import '../dispatch/testing/unused-default-rpc-methods.test-fixture'
 import { describe, expect, it } from 'vitest'
 import { SSH_METHODS } from './ssh/ssh'
-import type { MioRuntimeService } from '../../mio-runtime'
+import type { OrcaRuntimeService } from '../../orca-runtime'
 import { RpcDispatcher } from '../dispatcher'
 
 function dispatcher(): RpcDispatcher {
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: rejected requests only need the runtime id for the error envelope.
-  const runtime = { getRuntimeId: () => 'test-runtime' } as unknown as MioRuntimeService
+  const runtime = { getRuntimeId: () => 'test-runtime' } as unknown as OrcaRuntimeService
   return new RpcDispatcher({ runtime, methods: SSH_METHODS })
 }
 

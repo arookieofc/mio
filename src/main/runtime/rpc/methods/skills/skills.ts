@@ -33,7 +33,7 @@ import {
   type ResolvedSkillDiscoveryTarget
 } from '../../../../skills/discovery/skill-discovery-target'
 import { SKILL_INSTALL_RESULT_V2_CAPABILITY } from '../../../../../shared/skills/capabilities/skill-install-capability'
-import type { MioRuntimeService } from '../../../mio-runtime'
+import type { OrcaRuntimeService } from '../../../orca-runtime'
 import { parseExecutionHostId } from '../../../../../shared/execution-host/execution-host'
 import {
   AGENT_SKILL_SHARING_UNSUPPORTED_ENVIRONMENT_CODE,
@@ -51,7 +51,7 @@ import { runAsWslUserAct, wslDistroForPath } from '../../../../wsl/filesystem/ws
 // Use the same target resolution for discovery and delete-plan roots, including WSL.
 export function resolveDiscoveryTarget(
   params: z.infer<typeof SkillDiscoveryTargetSchema>,
-  runtime: Pick<MioRuntimeService, 'resolveProjectRuntimeForWorktree'>,
+  runtime: Pick<OrcaRuntimeService, 'resolveProjectRuntimeForWorktree'>,
   options: { refuseStoppedWslDistro?: boolean } = {}
 ) {
   const target = params.projectRuntime
@@ -66,7 +66,7 @@ export function resolveDiscoveryTarget(
 // A caller naming only the workspace gets its folder from the host, which refuses SSH workspaces like desktop.
 async function withWorkspaceCwd(
   params: z.infer<typeof SkillsDiscoverParams>,
-  runtime: Pick<MioRuntimeService, 'resolveRuntimeFileTarget'>
+  runtime: Pick<OrcaRuntimeService, 'resolveRuntimeFileTarget'>
 ): Promise<z.infer<typeof SkillsDiscoverParams>> {
   if (params.cwd?.trim() || !params.worktreeId) {
     return params
@@ -89,7 +89,7 @@ function withBotLinkedSkills(
 }
 
 function skillDeleteDependencies(
-  runtime: Pick<MioRuntimeService, 'listRepos' | 'resolveSkillDiscoveryProviderRoots'>
+  runtime: Pick<OrcaRuntimeService, 'listRepos' | 'resolveSkillDiscoveryProviderRoots'>
 ): SkillDeleteRequestDependencies {
   return {
     repos: () => runtime.listRepos(),
@@ -140,21 +140,21 @@ export const SKILL_METHODS = [
         skillDeleteDependencies(runtime)
       )
   }),
-  // The host plans Mio's skills on its own disk; a paired client never sends a WSL target.
+  // The host plans Orca's skills on its own disk; a paired client never sends a WSL target.
   defineMethod({
-    name: 'skills.planBundledMio',
+    name: 'skills.planBundledOrca',
     permission: 'workspace',
     params: BundledSkillPlanRequestSchema,
     handler: (params, { runtime }) => runtime.planLocalBundledSkills(params)
   }),
   defineMethod({
-    name: 'skills.executeBundledMio',
+    name: 'skills.executeBundledOrca',
     permission: 'skills-admin',
     params: BundledSkillExecuteRequestSchema,
     handler: (params, { runtime }) => runtime.executeLocalBundledSkills(params)
   }),
   defineMethod({
-    name: 'skills.autoUpdateBundledMio',
+    name: 'skills.autoUpdateBundledOrca',
     permission: 'skills-admin',
     params: BundledSkillAutoUpdateRequestSchema,
     handler: (params, { runtime }) => runtime.autoUpdateLocalBundledSkills(params)
@@ -168,14 +168,14 @@ export const SKILL_METHODS = [
       if (clientKind !== undefined) {
         throw new AgentSkillSharingError(
           AGENT_SKILL_SHARING_UNSUPPORTED_ENVIRONMENT_CODE,
-          'Publishing skills through a paired client is not supported. Run the command from Mio on the machine that stores the skills.'
+          'Publishing skills through a paired client is not supported. Run the command from Orca on the machine that stores the skills.'
         )
       }
       const resolvedTarget = await resolveDiscoveryTarget(params.target ?? {}, runtime)
       if (resolvedTarget.kind !== 'native-host') {
         throw new AgentSkillSharingError(
           AGENT_SKILL_SHARING_UNSUPPORTED_ENVIRONMENT_CODE,
-          'Publishing skills from a forwarded WSL session is not supported yet. Run the command from Mio on the machine that stores the skills.'
+          'Publishing skills from a forwarded WSL session is not supported yet. Run the command from Orca on the machine that stores the skills.'
         )
       }
       // Sharing named skills is a user act: it may start the workspace's distro.
@@ -223,7 +223,7 @@ export const SKILL_METHODS = [
         return {
           ...result,
           status: 'failed' as const,
-          errmiotegory: result.failure?.code ?? 'skill-install-cancelled',
+          errorCategory: result.failure?.code ?? 'skill-install-cancelled',
           failure: undefined
         }
       }

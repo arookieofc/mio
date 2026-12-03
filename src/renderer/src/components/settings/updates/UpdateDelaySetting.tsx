@@ -16,7 +16,7 @@ import { uiNumberFormat } from '@/i18n/ui-intl-formatters'
 import { openAppHttpLinkFromAnchor } from '@/lib/browser/navigation/app-http-link-open'
 import type { DelayedUpdate, UpdateStatus } from '../../../../../shared/updater/update-status-types'
 import { getReleaseNotesUrlForVersion } from '../../../../../shared/updater/release-channel'
-import { getMioCloudTeamCapabilities } from '../../../../../shared/mio-profiles/mio-cloud-team-policy'
+import { getOrcaCloudTeamCapabilities } from '../../../../../shared/orca-profiles/orca-cloud-team-policy'
 import {
   isDelayedUpdatePending,
   normalizeUpdateDelayDays,
@@ -62,7 +62,7 @@ export function UpdateDelaySetting(): React.JSX.Element {
   const intlLocale = useIntlLocale()
   const delayDays = useAppStore((s) => normalizeUpdateDelayDays(s.settings?.updateDelayDays))
   const teamDelayDays = useAppStore(
-    (s) => getMioCloudTeamCapabilities(s.mioProfileAuthStatus)?.teamPolicy?.updateDelayDays
+    (s) => getOrcaCloudTeamCapabilities(s.orcaProfileAuthStatus)?.teamPolicy?.updateDelayDays
   )
   const updateSettings = useAppStore((s) => s.updateSettings)
   const updateStatus = useAppStore((s) => s.updateStatus)
@@ -213,10 +213,10 @@ export function DelayedUpdatePanel({
         <div className="space-y-0.5">
           <p className="text-xs font-medium text-foreground">
             {cleared
-              ? t('settings.updateDelay.clearedTitle', 'Mio {{version}} is ready', {
+              ? t('settings.updateDelay.clearedTitle', 'Orca {{version}} is ready', {
                   version: delayedUpdate.version
                 })
-              : t('settings.updateDelay.heldTitle', 'Mio {{version}} is on hold', {
+              : t('settings.updateDelay.heldTitle', 'Orca {{version}} is on hold', {
                   version: delayedUpdate.version
                 })}
           </p>
@@ -232,7 +232,7 @@ export function DelayedUpdatePanel({
             className="h-1"
             aria-label={t(
               'settings.updateDelay.progress',
-              'Time until Mio {{version}} is available',
+              'Time until Orca {{version}} is available',
               { version: delayedUpdate.version }
             )}
           />

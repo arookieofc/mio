@@ -40,12 +40,12 @@ function refuse(code: string, message: string, nextSteps: string[] = []): Runtim
   return new RuntimeClientError(code, message, nextSteps.length > 0 ? { nextSteps } : undefined)
 }
 
-/** Why local only: the scenario runs the plugin's code here, then Mio on this machine draws it. */
+/** Why local only: the scenario runs the plugin's code here, then Orca on this machine draws it. */
 function requireLocal(ctx: HandlerContext): void {
-  if (process.env.MIO_CLI_CWD || ctx.client.isRemote) {
+  if (process.env.ORCA_CLI_CWD || ctx.client.isRemote) {
     throw refuse(
       'invalid_environment',
-      "shot --scenario runs the plugin's code on this machine and shows it in the Mio on this machine, so it does not reach another host. Run it where Mio and the plugin folder are, without --environment."
+      "shot --scenario runs the plugin's code on this machine and shows it in the Orca on this machine, so it does not reach another host. Run it where Orca and the plugin folder are, without --environment."
     )
   }
 }
@@ -53,17 +53,17 @@ function requireLocal(ctx: HandlerContext): void {
 async function readManifest(dir: string): Promise<PluginManifest> {
   let raw: unknown
   try {
-    raw = JSON.parse(await readFile(join(dir, 'mio-plugin.json'), 'utf8'))
+    raw = JSON.parse(await readFile(join(dir, 'orca-plugin.json'), 'utf8'))
   } catch (error) {
     throw refuse(
       'invalid_argument',
-      `${dir} has no readable mio-plugin.json: ${error instanceof Error ? error.message : String(error)}`
+      `${dir} has no readable orca-plugin.json: ${error instanceof Error ? error.message : String(error)}`
     )
   }
   const parsed = parsePluginManifest(raw)
   if (!parsed.ok) {
     throw refuse('plugin_invalid', `${dir}: ${parsed.error}`, [
-      `\`mio plugin validate ${dir}\` lists every problem.`
+      `\`orca plugin validate ${dir}\` lists every problem.`
     ])
   }
   return parsed.manifest
@@ -94,15 +94,15 @@ async function resolveFolder(
   const plugins = await callPlugins<PluginHostListEntry[]>(ctx, 'plugins.list')
   const entry = plugins.find((plugin) => plugin.pluginKey === target)
   if (!entry) {
-    throw refuse('plugin_not_found', `Mio has no plugin ${target}.`, [
-      'Pass the plugin folder instead: `mio plugin shot <dir> --scenario <name>`.'
+    throw refuse('plugin_not_found', `Orca has no plugin ${target}.`, [
+      'Pass the plugin folder instead: `orca plugin shot <dir> --scenario <name>`.'
     ])
   }
   if (!entry.isDev) {
     throw refuse(
       'invalid_argument',
       `${target} is installed, not a development folder; --scenario renders a plugin's own source folder.`,
-      ['Pass the plugin folder: `mio plugin shot <dir> --scenario <name>`.']
+      ['Pass the plugin folder: `orca plugin shot <dir> --scenario <name>`.']
     )
   }
   const enclosing = enclosingPluginFolder(ctx.cwd)
@@ -110,8 +110,8 @@ async function resolveFolder(
   if (!enclosing || !manifest || folderKey(manifest) !== target) {
     throw refuse(
       'invalid_argument',
-      `Run this inside ${target}'s folder, or pass the folder; Mio does not share where a development folder is.`,
-      [`mio plugin shot <dir> --scenario <name>`]
+      `Run this inside ${target}'s folder, or pass the folder; Orca does not share where a development folder is.`,
+      [`orca plugin shot <dir> --scenario <name>`]
     )
   }
   return { dir: enclosing, manifest, pluginKey: target }
@@ -150,9 +150,9 @@ export function pluginScenarioFileStem(scenario: string): string {
 }
 
 /**
- * `mio plugin shot --scenario`: renders the panel in the named `.check.ts` scenario on this
- * machine (as `mio plugin check` does, against a stand-in host and the plugin's worker mounted
- * here), then has Mio draw that tree apart from the plugin and capture it.
+ * `orca plugin shot --scenario`: renders the panel in the named `.check.ts` scenario on this
+ * machine (as `orca plugin check` does, against a stand-in host and the plugin's worker mounted
+ * here), then has Orca draw that tree apart from the plugin and capture it.
  */
 export async function takePluginScenarioShot(
   ctx: HandlerContext,
@@ -208,14 +208,14 @@ export async function takePluginScenarioShot(
   if (reply.replay !== true) {
     throw refuse(
       'runtime_unsupported',
-      'This Mio does not draw shot --scenario previews; update Mio, then run it again.'
+      'This Orca does not draw shot --scenario previews; update Orca, then run it again.'
     )
   }
   const path =
     request.out ??
     join(
       dir,
-      '.mio',
+      '.orca',
       'shots',
       `${pluginKey}-${panel.id}.${pluginScenarioFileStem(request.scenario)}.png`
     )

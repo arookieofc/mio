@@ -7,13 +7,13 @@ import { classifyNativeCompatChanges } from './node-server-native-compat-scope.m
 
 const ROOT = resolve(import.meta.dirname, '../../../..')
 const BUILD_SCRIPTS = [
-  'config/scripts/miod-distribution/prebuilds/build-miod-node.mjs',
-  'config/scripts/miod-distribution/prebuilds/server-build-target.mjs',
-  'config/scripts/miod-distribution/prebuilds/pinned-node-downloads.mjs',
-  'config/scripts/miod-distribution/server-bundle/build-miod.mjs',
-  'config/scripts/miod-distribution/prebuilds/build-miod-prebuilds.mjs',
-  'config/scripts/miod-distribution/prebuilds/miod-windows-prebuild-cache.mjs',
-  'config/scripts/miod-distribution/prebuilds/miod-prebuild-smoke-child.cjs',
+  'config/scripts/orcad-distribution/prebuilds/build-orcad-node.mjs',
+  'config/scripts/orcad-distribution/prebuilds/server-build-target.mjs',
+  'config/scripts/orcad-distribution/prebuilds/pinned-node-downloads.mjs',
+  'config/scripts/orcad-distribution/server-bundle/build-orcad.mjs',
+  'config/scripts/orcad-distribution/prebuilds/build-orcad-prebuilds.mjs',
+  'config/scripts/orcad-distribution/prebuilds/orcad-windows-prebuild-cache.mjs',
+  'config/scripts/orcad-distribution/prebuilds/orcad-prebuild-smoke-child.cjs',
   'config/scripts/native-build/windows/build-windows-process-tree-addon.mjs',
   'config/scripts/native-build/windows/build-windows-cli-launcher.mjs',
   'config/scripts/native-build/windows/build-windows-security-addon.mjs',
@@ -51,11 +51,11 @@ const ALWAYS_PREFIXES = [
   '.github/actions/restore-pnpm-verification/',
   '.github/actions/prepare-headless-compiler/',
   '.github/actions/prepare-native-runtime/',
-  '.github/actions/prepare-miod-prebuilds/',
+  '.github/actions/prepare-orcad-prebuilds/',
   // These areas also contain worker paths and fixtures opened without an import.
   'src/main/persistence/',
   'src/main/sqlite/',
-  'src/main/miod/',
+  'src/main/orcad/',
   'src/main/runtime/',
   'src/main/claude/',
   'src/main/daemon/pty-subprocess/conpty-startup-input-reader.ts',
@@ -92,11 +92,11 @@ export function discoverNodeServerTests(root = ROOT) {
 export async function collectNodeServerInputs({ root = ROOT, entryPoints } = {}) {
   const [
     { build },
-    { externalNativeAddons, MIOD_CHILD_ENTRY_POINTS, MIOD_LAUNCHER_ENTRY_POINT },
+    { externalNativeAddons, ORCAD_CHILD_ENTRY_POINTS, ORCAD_LAUNCHER_ENTRY_POINT },
     { createWorkspaceSourceResolver }
   ] = await Promise.all([
     import('esbuild'),
-    import('../../miod-distribution/server-bundle/miod-entry-build.mjs'),
+    import('../../orcad-distribution/server-bundle/orcad-entry-build.mjs'),
     import('../../workspace/source-exports/workspace-source-exports.mjs')
   ])
   const workspace = createWorkspaceSourceResolver(root)
@@ -114,11 +114,11 @@ export async function collectNodeServerInputs({ root = ROOT, entryPoints } = {})
       })
     }
   }
-  // General src/main/ bundle/boot regressions are covered by pr.yml's miod terminal smoke;
+  // General src/main/ bundle/boot regressions are covered by pr.yml's orcad terminal smoke;
   // trace the launcher, child workers, build scripts, and node-server test suites here.
   const entries = entryPoints ?? [
-    MIOD_LAUNCHER_ENTRY_POINT,
-    ...Object.values(MIOD_CHILD_ENTRY_POINTS),
+    ORCAD_LAUNCHER_ENTRY_POINT,
+    ...Object.values(ORCAD_CHILD_ENTRY_POINTS),
     ...BUILD_SCRIPTS,
     ...discoverNodeServerTests(root)
   ]
@@ -184,7 +184,7 @@ export async function classifyNodeServerChanges(
     (file) =>
       ALWAYS_FILES.has(file) ||
       (ALWAYS_PREFIXES.some((prefix) => file.startsWith(prefix)) && !isSourceUnitTest(file)) ||
-      /^config\/scripts\/(?:release\/workflow-contracts\/|miod-distribution\/qualification\/)?(?:miod-distribution\/prebuilds\/|miod-distribution\/template\/|miod-distribution\/server-bundle\/|miod-distribution\/qualification\/)?(?:test-runtime\/environment\/)?[^/]*miod[^/]*$/.test(
+      /^config\/scripts\/(?:release\/workflow-contracts\/|orcad-distribution\/qualification\/)?(?:orcad-distribution\/prebuilds\/|orcad-distribution\/template\/|orcad-distribution\/server-bundle\/|orcad-distribution\/qualification\/)?(?:test-runtime\/environment\/)?[^/]*orcad[^/]*$/.test(
         file
       ) ||
       selectors.some((selector) => file.includes(selector))

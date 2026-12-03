@@ -27,7 +27,7 @@ import {
   botItemMailWithoutExpiredImages
 } from '../../../bots/bot-items-mail-text'
 import type { BotItemMail } from '../../../bots/bot-items-schema'
-import type { MioRuntimeService } from '../../mio-runtime'
+import type { OrcaRuntimeService } from '../../orca-runtime'
 
 /** A message id from the first item event it carries. */
 export function botItemMailId(eventId: number): string {
@@ -37,7 +37,7 @@ export function botItemMailId(eventId: number): string {
 /** Who a mailed change's note names: the owner, the bot's chat that made it ('other-chat' once
  *  that chat is gone), or another agent. */
 function noteBy(
-  runtime: MioRuntimeService,
+  runtime: OrcaRuntimeService,
   bot: Bot,
   actor: BotItemActor | undefined
 ): BotItemNoteBy {
@@ -122,7 +122,7 @@ function leadActor(botId: string, changes: BotItemMail['changes']): BotItemActor
 
 /** Handles one owed item write: mails and wakes the chat unless every change is this bot's own sibling-chat echo, and appends the passive chat note. */
 export async function sendBotItemMail(
-  runtime: MioRuntimeService,
+  runtime: OrcaRuntimeService,
   owed: BotItemMail
 ): Promise<boolean> {
   const db = runtime.getOrchestrationDb()
@@ -196,7 +196,7 @@ export async function sendBotItemMail(
       // checks it is that chat (conversation-ask-answer.ts).
       ...(asker ? { askedInConversation: asker } : {})
     })
-    const to = `mio_session_id:${sessionId}`
+    const to = `orca_session_id:${sessionId}`
     db.insertMessage({
       id,
       from: BOT_ITEM_MAIL_SENDER,
@@ -204,10 +204,10 @@ export async function sendBotItemMail(
       type: 'status',
       subject: mail.subject,
       body: expired.size
-        ? `${delivered.body}\n\n[Mio: Some of the owner's attachments expired before delivery.]`
+        ? `${delivered.body}\n\n[Orca: Some of the owner's attachments expired before delivery.]`
         : delivered.body,
       payload,
-      mioAuthored: 'item-mail'
+      orcaAuthored: 'item-mail'
     })
     runtime.notifyMessageArrived(to, 'status')
   }

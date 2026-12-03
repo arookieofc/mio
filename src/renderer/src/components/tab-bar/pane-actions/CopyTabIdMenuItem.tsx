@@ -15,7 +15,7 @@ export function CopyTabIdMenuItem({
   const Item = menuKind === 'context' ? ContextMenuItem : DropdownMenuItem
   const copyTabId = async (): Promise<void> => {
     try {
-      await window.api.ui.writeClipboardText(`mioTabId: ${unifiedTabId}`)
+      await window.api.ui.writeClipboardText(`orcaTabId: ${unifiedTabId}`)
       toast.success(t('components.tab.bar.CopyTabIdMenuItem.copied', 'Tab ID copied'))
     } catch {
       toast.error(t('components.tab.bar.CopyTabIdMenuItem.failed', 'Could not copy tab ID'))

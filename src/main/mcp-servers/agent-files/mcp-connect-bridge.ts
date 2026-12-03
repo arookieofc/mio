@@ -1,5 +1,5 @@
-// `mio mcp connect`'s stdio side: the agent starts it as an MCP server and it becomes the host's
-// server (its HTTP address, through Mio's relay when Mio holds the sign-in, or its command). A
+// `orca mcp connect`'s stdio side: the agent starts it as an MCP server and it becomes the host's
+// server (its HTTP address, through Orca's relay when Orca holds the sign-in, or its command). A
 // server that's off for the session answers as one with no tools and stays up, so the agent never
 // shows it failing. Each message is forwarded as it arrives: the agent's stdio may cross WSL interop.
 import type { McpServerConnection } from '../../../shared/mcp-servers/mcp-servers'
@@ -9,7 +9,7 @@ import {
 } from '@modelcontextprotocol/sdk/client/streamableHttp.js'
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
 import type { JSONRPCMessage } from '@modelcontextprotocol/sdk/types.js'
-import { spawnProcess } from '@mio/process-host'
+import { spawnProcess } from '@orca/process-host'
 import { errnoCodeOrUnknown } from '../../../shared/errors/errno-code'
 import { answerWithNoTools } from './mcp-no-tools-server'
 
@@ -18,7 +18,7 @@ type HttpConnection = Extract<McpServerConnection, { url: string }>
 
 /** A replayed handshake that gets no answer fails the message instead of holding every later one. */
 const HANDSHAKE_TIMEOUT_MS = 30_000
-const RECONNECT_ID = 'mio-reconnect-'
+const RECONNECT_ID = 'orca-reconnect-'
 
 const stdinEnded = (): Promise<void> =>
   new Promise((resolve) => {
@@ -67,7 +67,7 @@ async function runCommand(
   return await new Promise<number>((resolve) => {
     child.once('error', (error) => {
       process.stderr.write(
-        `mio mcp connect: couldn't start ${connection.command}: ${error.message}\n`
+        `orca mcp connect: couldn't start ${connection.command}: ${error.message}\n`
       )
       resolve(1)
     })
@@ -76,7 +76,7 @@ async function runCommand(
 }
 
 /**
- * The server never ran the message: nothing listened (Mio restarted, so its relay moved), or it
+ * The server never ran the message: nothing listened (Orca restarted, so its relay moved), or it
  * refused the token or session before running anything.
  */
 function neverReachedServer(error: unknown): boolean {
@@ -98,7 +98,7 @@ const isInitialized = (message: JSONRPCMessage): boolean =>
   'method' in message && !('id' in message) && message.method === 'notifications/initialized'
 
 /**
- * stdio to a Streamable HTTP server. When a send fails (Mio restarted, so its relay moved and its
+ * stdio to a Streamable HTTP server. When a send fails (Orca restarted, so its relay moved and its
  * token changed, or the server dropped the session), it asks the host again, replays the agent's
  * handshake on a fresh session and sends the message once more.
  */
@@ -248,7 +248,7 @@ class HttpBridge {
     const answered = new Promise<JSONRPCMessage>((resolve, reject) => {
       this.replies.set(id, resolve)
       timer = setTimeout(
-        () => reject(new Error('The server didn’t answer after Mio restarted.')),
+        () => reject(new Error('The server didn’t answer after Orca restarted.')),
         HANDSHAKE_TIMEOUT_MS
       )
     })

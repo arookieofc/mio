@@ -1,9 +1,9 @@
 import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 import type { BrowserPageLoadingOwner } from '@/lib/browser/browser-page-loading-ownership'
 import type { BrowserPageStateWriter } from '../describe-page/browser-page-types'
-import '../../../../../shared/mio-profiles/constants'
-import { MIO_BROWSER_BLANK_URL } from '../../../../../shared/browser/browser-blank-page'
-import { MIO_LAYOUT_OWNER_IS_MAIN } from '../../../../../shared/workspace-layout/layout-owner-switch'
+import '../../../../../shared/orca-profiles/constants'
+import { ORCA_BROWSER_BLANK_URL } from '../../../../../shared/browser/browser-blank-page'
+import { ORCA_LAYOUT_OWNER_IS_MAIN } from '../../../../../shared/workspace-layout/layout-owner-switch'
 import type { BrowserTabInfo } from '../../../../../shared/browser/runtime/runtime-browser-contracts'
 import { isRemoteBrowserPageMissingError } from './remote-browser-stream-errors'
 import type {
@@ -190,7 +190,7 @@ export class RemoteBrowserPageSession {
     const existingHandle = this.deps.readStoredHandle()
     if (existingHandle?.environmentId !== token.environmentId) {
       // Switch point: a frame-drawn host tab has no handle, but its row id is the host's page id.
-      if (MIO_LAYOUT_OWNER_IS_MAIN) {
+      if (ORCA_LAYOUT_OWNER_IS_MAIN) {
         const adopted = await this.adoptHostPage(token)
         if (adopted !== undefined) {
           return adopted
@@ -285,7 +285,7 @@ export class RemoteBrowserPageSession {
     const worktree = this.deps.getWorktreeSelector()
     const currentUrl = this.deps.getCurrentUrl()
     const initialUrl =
-      currentUrl === MIO_BROWSER_BLANK_URL ? 'about:blank' : currentUrl || 'about:blank'
+      currentUrl === ORCA_BROWSER_BLANK_URL ? 'about:blank' : currentUrl || 'about:blank'
     const created = await this.deps.callRpc<{ browserPageId: string }>(
       target,
       'browser.tabCreate',

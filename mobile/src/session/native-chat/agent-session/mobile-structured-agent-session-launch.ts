@@ -30,7 +30,7 @@ import {
   structuredAgentSupportProbe
 } from './mobile-structured-create-operations'
 import { randomV4Uuid } from '../../../platform/random-v4-uuid'
-import { createMioSessionId } from '../../../../../src/shared/agent-session/identity/mio-session-address'
+import { createOrcaSessionId } from '../../../../../src/shared/agent-session/identity/orca-session-address'
 import { rememberMobileCreatedStructuredSession } from './mobile-created-structured-sessions'
 
 // Partial: the reply is read before it is checked.
@@ -79,7 +79,7 @@ function createParamsFor(
   tabPlacement: StructuredAgentSessionCreateParams['tabPlacement']
 ): StructuredAgentSessionCreateParams {
   return structuredAgentSessionCreateParams({
-    sessionId: createMioSessionId(randomV4Uuid),
+    sessionId: createOrcaSessionId(randomV4Uuid),
     worktree,
     agent,
     ...source,

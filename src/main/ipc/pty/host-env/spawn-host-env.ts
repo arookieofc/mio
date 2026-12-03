@@ -14,9 +14,9 @@ import type { CodexSessionResumePreparation } from '../../../codex/history/resum
 import type { CodexAccountSelectionTarget } from '../../../../shared/agent-accounts/codex/codex-selection-lane'
 import { isSafePtySessionId } from '../../../daemon/sessions/pty-session-id'
 import type { IPtyProvider } from '../../../providers/pty/provider-contract'
-import { stampWslOrchestrationCompatibilityHost } from '../../../pty/shell-startup/wsl-mio-env'
+import { stampWslOrchestrationCompatibilityHost } from '../../../pty/shell-startup/wsl-orca-env'
 import { getRuntimeSourceStamp } from '../../../runtime/hosts/platform-probe/host-descriptor'
-import type { MioRuntimeService } from '../../../runtime/mio-runtime'
+import type { OrcaRuntimeService } from '../../../runtime/orca-runtime'
 import { buildPtyHostEnv } from './assembly'
 import { detectBareShellPluginAgentsOnPath } from '../../../agent-hooks/installation/bare-shell-plugin-agent-presence'
 import { blockedWslDistroForPath } from '../../../wsl/filesystem/wsl-unc-access-gate'
@@ -26,7 +26,7 @@ import {
   getCompatibleSelectedCodexHomePath,
   resolveCodexHomeAfterManagedAuthReadiness,
   shouldSkipCodexHomeEnvForWindowsShell,
-  shouldStripInheritedMioCodexHome
+  shouldStripInheritedOrcaCodexHome
 } from './codex-home'
 import type {
   CodexResumeLaunch,
@@ -64,14 +64,14 @@ export type PtySpawnHostEnv = {
   selectedCodexHomePath: string | null
   codexResumeHomeSelected: boolean
   skipCodexHomeEnv: boolean
-  stripInheritedMioCodexHome: boolean
+  stripInheritedOrcaCodexHome: boolean
 }
 
 type PtySpawnHostEnvArgs = {
   launchAgent: TuiAgent | undefined
   command: string | undefined
   resumeProviderSession: AgentProviderSessionMetadata | undefined
-  /** The lane's spawn env before Mio's host env. */
+  /** The lane's spawn env before Orca's host env. */
   env: Record<string, string> | undefined
   cwd: string | undefined
   shellOverride: string | undefined
@@ -94,7 +94,7 @@ type PtySpawnHostEnvArgs = {
   requestedAgentTeamsPath: string | undefined
   provider: IPtyProvider
   deps: PtySpawnCodexResumeDeps & {
-    runtime?: MioRuntimeService
+    runtime?: OrcaRuntimeService
     getSettings?: () => GlobalSettings | undefined
     getSelectedCodexHomePath?: GetSelectedCodexHomePath
   }
@@ -194,9 +194,9 @@ async function resolvePtySpawnHostEnvForAct(args: PtySpawnHostEnvArgs): Promise<
       codexResumeHome && codexHomePathsEqual(selectedCodexHomePath, codexResumeHome.codexHomePath)
     ),
     skipCodexHomeEnv,
-    stripInheritedMioCodexHome:
+    stripInheritedOrcaCodexHome:
       args.isDaemonHostSpawn &&
-      shouldStripInheritedMioCodexHome({
+      shouldStripInheritedOrcaCodexHome({
         target,
         selectedCodexHomePath,
         skipCodexHomeEnv,
@@ -252,7 +252,7 @@ async function resolvePtySpawnHostEnvForAct(args: PtySpawnHostEnvArgs): Promise<
       userDataPath: getAppEnvironment().getPath('userData'),
       selectedCodexHomePath,
       skipCodexHomeEnv,
-      stripInheritedMioCodexHome: hostEnv.stripInheritedMioCodexHome,
+      stripInheritedOrcaCodexHome: hostEnv.stripInheritedOrcaCodexHome,
       launchCommand,
       launchAgent: isTuiAgent(args.launchAgent) ? args.launchAgent : undefined,
       shellPath: args.shellOverride,

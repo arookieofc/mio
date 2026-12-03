@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useAppStore } from '@/store'
-import { useMioTeamFeatureBlocked } from '@/lib/mio-team-policy'
-import { MIO_CLOUD_TEAM_POLICY_FLAGS } from '../../../../shared/mio-profiles/mio-cloud-team-policy'
+import { useOrcaTeamFeatureBlocked } from '@/lib/orca-team-policy'
+import { ORCA_CLOUD_TEAM_POLICY_FLAGS } from '../../../../shared/orca-profiles/orca-cloud-team-policy'
 import {
   resolveMobilePairingConnectionMode,
   type MobilePairingConnectionMode
@@ -13,8 +13,8 @@ export function useMobilePairingConnectionMode(): [
   React.Dispatch<React.SetStateAction<MobilePairingConnectionMode>>
 ] {
   const savedConnectionMode = useAppStore((s) => s.settings?.mobilePairingConnectionMode)
-  const signedIn = useAppStore((s) => s.mioProfileAuthStatus?.state === 'connected')
-  const relayBlocked = useMioTeamFeatureBlocked(MIO_CLOUD_TEAM_POLICY_FLAGS.mobileRelay)
+  const signedIn = useAppStore((s) => s.orcaProfileAuthStatus?.state === 'connected')
+  const relayBlocked = useOrcaTeamFeatureBlocked(ORCA_CLOUD_TEAM_POLICY_FLAGS.mobileRelay)
   const [connectionMode, setConnectionMode] = useState<MobilePairingConnectionMode>(() =>
     resolveMobilePairingConnectionMode(savedConnectionMode, { signedIn })
   )

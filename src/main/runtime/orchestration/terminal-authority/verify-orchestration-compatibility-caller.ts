@@ -1,4 +1,4 @@
-import { MioRuntimeWithSerializeHeadlessTerminalBuffer } from '../../terminal/output/headless-buffer-snapshot'
+import { OrcaRuntimeWithSerializeHeadlessTerminalBuffer } from '../../terminal/output/headless-buffer-snapshot'
 import type {
   OrchestrationCompatibilityEvidence,
   OrchestrationCompatibilityHostStamp
@@ -12,7 +12,7 @@ import { createHash } from 'node:crypto'
 import type { RuntimePtyWorktreeRecord } from '../../terminal/records/runtime-terminal-state-records'
 import { parsePaneKey } from '../../../../shared/workspace-layout/stable-pane-id'
 
-export abstract class MioRuntimeWithVerifyOrchestrationCompatibilityCaller extends MioRuntimeWithSerializeHeadlessTerminalBuffer {
+export abstract class OrcaRuntimeWithVerifyOrchestrationCompatibilityCaller extends OrcaRuntimeWithSerializeHeadlessTerminalBuffer {
   abstract getOrchestrationDispatchAuthority(
     handle: string
   ): OrchestrationCompatibilityTerminalAuthority | null

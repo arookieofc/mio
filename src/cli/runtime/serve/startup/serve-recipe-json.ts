@@ -47,7 +47,7 @@ export function waitForRecipeJson(child: ChildProcess): Promise<number> {
         writeIgnoredRecipeStdout()
         return
       }
-      if (getEphemeralVmRecipeResultConnection(parsed.result).type !== 'mio-server') {
+      if (getEphemeralVmRecipeResultConnection(parsed.result).type !== 'orca-server') {
         writeIgnoredRecipeStdout()
         return
       }
@@ -85,8 +85,8 @@ export function waitForRecipeJson(child: ChildProcess): Promise<number> {
         new RuntimeClientError(
           'runtime_serve_failed',
           typeof code === 'number'
-            ? `Mio serve exited before printing valid recipe JSON with code ${code}.`
-            : `Mio serve exited before printing valid recipe JSON via ${signal}.`
+            ? `Orca serve exited before printing valid recipe JSON with code ${code}.`
+            : `Orca serve exited before printing valid recipe JSON via ${signal}.`
         )
       )
     }

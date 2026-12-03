@@ -39,7 +39,7 @@ let data: string
 let root: string
 
 beforeEach(async () => {
-  data = await mkdtemp(join(tmpdir(), 'mio-runtime-autoupdate-'))
+  data = await mkdtemp(join(tmpdir(), 'orca-runtime-autoupdate-'))
   root = join(data, 'agent-runtimes', 'server')
 })
 
@@ -48,7 +48,7 @@ afterEach(async () => {
   await rm(data, { recursive: true, force: true })
 })
 
-/** An Mio-published release, as an earlier build's Install left it. */
+/** An Orca-published release, as an earlier build's Install left it. */
 async function seedRelease({ pin, bytes }: { pin: ManagedRuntimePin; bytes: Buffer }) {
   const folder = join(root, pin.version)
   await mkdir(folder, { recursive: true })
@@ -133,7 +133,7 @@ async function runningId(subject: ManagedRuntimeInstallation): Promise<string> {
   return operation?.id ?? ''
 }
 
-it('updates an older Mio install to the pinned release without a click', async () => {
+it('updates an older Orca install to the pinned release without a click', async () => {
   await seedRelease(OLD)
   const fetcher = serve()
   const subject = installation(fetcher)
@@ -145,7 +145,7 @@ it('updates an older Mio install to the pinned release without a click', async (
   expect(fetcher).toHaveBeenCalledTimes(1)
 })
 
-it('keeps the release running chats use until Mio next starts', async () => {
+it('keeps the release running chats use until Orca next starts', async () => {
   await seedRelease(OLD)
   const subject = installation(serve())
   await subject.updateIfBehind()
@@ -240,7 +240,7 @@ it('honors the kill switch', async () => {
   expect(launches()).toMatchObject({ version: '1.5.0' })
 })
 
-it('installs nothing where Mio has no release', async () => {
+it('installs nothing where Orca has no release', async () => {
   const fetcher = serve()
   await installation(fetcher).updateIfBehind()
   expect(fetcher).not.toHaveBeenCalled()
@@ -289,7 +289,7 @@ it('keeps its backoff across host restarts, so a failing update is not fetched o
   const first = installation(fetcher)
   await first.updateIfBehind()
   expect((await settled(first)).operation?.phase).toBe('failed')
-  // miod idle-exits and a client reconnects: each start is a new installation.
+  // orcad idle-exits and a client reconnects: each start is a new installation.
   for (let start = 0; start < 3; start += 1) {
     vi.setSystemTime(Date.now() + 10 * 60_000)
     await installation(fetcher).updateIfBehind()
@@ -308,7 +308,7 @@ it('keeps its backoff across host restarts, so a failing update is not fetched o
   expect(await readdir(join(data, 'agent-runtimes'))).toContain('.server-auto-update.json')
 })
 
-it('remembers a Cancel across restarts until Mio pins another release', async () => {
+it('remembers a Cancel across restarts until Orca pins another release', async () => {
   vi.useFakeTimers({ toFake: ['Date'] })
   await seedRelease(OLD)
   const held = heldServe()
@@ -402,7 +402,7 @@ it("leaves a user's Update alone when the kill switch is turned off", async () =
 describe('the managed CLI, which follows its latest release', () => {
   const cli = () => runtime({ updatesToPin: undefined, refreshPin: async () => undefined })
 
-  it('asks the release server nothing while Mio has no copy installed', async () => {
+  it('asks the release server nothing while Orca has no copy installed', async () => {
     const refreshPin = vi.fn(async () => undefined)
     const subject = installation(serve(), {
       runtime: runtime({ updatesToPin: undefined, refreshPin, pin: () => null })
@@ -413,7 +413,7 @@ describe('the managed CLI, which follows its latest release', () => {
     expect(state).toMatchObject({ available: true, version: null, installedVersion: null })
   })
 
-  it('looks up the latest release once Mio has a copy installed', async () => {
+  it('looks up the latest release once Orca has a copy installed', async () => {
     await seedRelease(OLD)
     const refreshPin = vi.fn(async () => undefined)
     const subject = installation(serve(), {
@@ -479,7 +479,7 @@ describe('limits on automatic attempts', () => {
     vi.useFakeTimers({ toFake: ['Date'] })
     await seedRelease(OLD)
     const fetcher = refuse()
-    // An miod that restarts every hour, each start running its check.
+    // An orcad that restarts every hour, each start running its check.
     for (let hour = 0; hour < 30 * 24; hour += 1) {
       const host = installation(fetcher)
       await host.updateIfBehind()

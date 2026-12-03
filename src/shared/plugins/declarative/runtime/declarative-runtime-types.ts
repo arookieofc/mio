@@ -1,33 +1,33 @@
 import type { PLUGIN_DECLARATIVE_MESSAGES } from '../plugin-declarative-message-names'
-import type { MioAtom } from './declarative-atoms'
-import type { MioComponent } from './declarative-elements'
+import type { OrcaAtom } from './declarative-atoms'
+import type { OrcaComponent } from './declarative-elements'
 
-export type MioDisposable = { dispose(): void }
-/** The guest's `window.mio` (frame preload and shell), or a fake in tests. */
-export type MioBridge = {
+export type OrcaDisposable = { dispose(): void }
+/** The guest's `window.orca` (frame preload and shell), or a fake in tests. */
+export type OrcaBridge = {
   api?: { major: number; minor: number }
   locale?: string
   host?: {
     call(method: string, params?: unknown, options?: unknown): Promise<unknown>
     has?(method: string): boolean
   }
-  on?(event: string, handler: (payload: unknown) => void): MioDisposable
+  on?(event: string, handler: (payload: unknown) => void): OrcaDisposable
   /** The frame shell's plugin data facades (plugin-panel-shell-facades.ts). */
   plugin?: {
     request(name: string, input?: unknown, options?: unknown): Promise<unknown>
-    on(event: string, handler: (payload: unknown) => void): MioDisposable
+    on(event: string, handler: (payload: unknown) => void): OrcaDisposable
   }
   storage?: {
     get(key: string): Promise<unknown>
     set(key: string, value: unknown): Promise<void>
     delete(key: string): Promise<void>
     keys(): Promise<string[]>
-    onDidChange(handler: (change: { key: string }) => void): MioDisposable
+    onDidChange(handler: (change: { key: string }) => void): OrcaDisposable
   }
   settings?: {
     get(key?: string): Promise<unknown>
     set(key: string, value: unknown): Promise<void>
-    onDidChange(handler: (change: { key: string }) => void): MioDisposable
+    onDidChange(handler: (change: { key: string }) => void): OrcaDisposable
   }
   secrets?: {
     get(key: string): Promise<string | null>
@@ -35,8 +35,8 @@ export type MioBridge = {
     delete(key: string): Promise<void>
   }
 }
-export type MioColorScheme = 'light' | 'dark'
-export type MioTheme = { colorScheme: MioColorScheme }
+export type OrcaColorScheme = 'light' | 'dark'
+export type OrcaTheme = { colorScheme: OrcaColorScheme }
 type PostedEvent = (typeof PLUGIN_DECLARATIVE_MESSAGES)[
   | 'render'
   | 'error'
@@ -44,35 +44,35 @@ type PostedEvent = (typeof PLUGIN_DECLARATIVE_MESSAGES)[
   | 'persist'
   | 'retain']
 
-export type MioPanelContext = {
+export type OrcaPanelContext = {
   /** Disposed when the panel closes or reloads. */
-  subscriptions: MioDisposable[]
+  subscriptions: OrcaDisposable[]
   /** Aborts when the panel closes or reloads. */
   signal: AbortSignal
   /** True while the person can see the panel. */
-  visible: MioAtom<boolean>
+  visible: OrcaAtom<boolean>
   panel: { id: string }
 }
-export type MioPanelModule = { default?: unknown; setup?: unknown }
+export type OrcaPanelModule = { default?: unknown; setup?: unknown }
 
-export type MioRuntimeOptions = {
+export type OrcaRuntimeOptions = {
   /** Sends one guest → host `evt`; the frame transport wraps it in the protocol envelope. */
   post(event: PostedEvent, payload: unknown): void
-  bridge?: MioBridge | null
+  bridge?: OrcaBridge | null
   /** Overrides render scheduling (tests); by default renders are throttled per frame. */
   schedule?: (flush: () => void, delayMs: number) => void
   now?: () => number
-  colorScheme?: MioColorScheme
+  colorScheme?: OrcaColorScheme
   /** Ask the host for persisted state and context, and render only once it answers. */
   awaitHydration?: boolean
 }
 
-export type MioDeclarativeRuntime = {
+export type OrcaDeclarativeRuntime = {
   /** Unique per guest document; every message names it. */
   readonly document: string
   /** Hydrates, runs `setup`, then mounts the default export. */
-  boot(module: MioPanelModule): Promise<void>
-  mount(component: MioComponent): void
+  boot(module: OrcaPanelModule): Promise<void>
+  mount(component: OrcaComponent): void
   unmount(): void
   mounted(): boolean
   /** Handles a host `ui.event`; false unless its callback is in the tree it names. */
@@ -87,7 +87,7 @@ export type MioDeclarativeRuntime = {
   rerender(): void
   /** Logs `error` and posts it as `ui.error`, located at its first plugin stack frame. */
   report(error: unknown): void
-  readonly themeAtom: MioAtom<MioTheme>
-  readonly bridge: MioBridge | null
+  readonly themeAtom: OrcaAtom<OrcaTheme>
+  readonly bridge: OrcaBridge | null
   dispose(): void
 }

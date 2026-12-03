@@ -1,5 +1,5 @@
 #!/bin/bash
-# Remove only our install-owned symlink; preserve any unrelated /usr/bin/mio.
+# Remove only our install-owned symlink; preserve any unrelated /usr/bin/orca-ide.
 set -e
 
 # RPM passes an instance count; dpkg passes the package lifecycle action.
@@ -8,12 +8,12 @@ case "${1-}" in
   *) exit 0 ;;
 esac
 
-link="/usr/bin/mio"
+link="/usr/bin/orca-ide"
 
 if [ -L "$link" ]; then
   target="$(readlink "$link" || true)"
   case "$target" in
-    /opt/Mio/*|/opt/mio/*)
+    /opt/Orca/*|/opt/orca-ide/*|/opt/orca/*)
       rm -f "$link"
       ;;
   esac

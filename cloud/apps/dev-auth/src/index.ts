@@ -3,13 +3,13 @@ import { generateKeyPair, exportJWK, SignJWT } from 'jose'
 import { Hono } from 'hono'
 import { z } from 'zod'
 
-// Dev-only relay-token issuer: signs ES256 JWTs that the local @mio-cloud/relay
+// Dev-only relay-token issuer: signs ES256 JWTs that the local @orca-cloud/relay
 // verifies via this service's /.well-known/jwks.json. Stands in for the closed-source
-// login backend when MIO_CLOUD_DEV_AUTH=1 lets the desktop mint its own access tokens.
+// login backend when ORCA_CLOUD_DEV_AUTH=1 lets the desktop mint its own access tokens.
 
 const PORT = Number(process.env.PORT ?? 8787)
-const ISSUER = process.env.MIO_DEV_AUTH_ISSUER ?? `http://localhost:${PORT}`
-const TOKEN_TTL_SECONDS = Number(process.env.MIO_DEV_AUTH_TOKEN_TTL_SECONDS ?? 24 * 60 * 60)
+const ISSUER = process.env.ORCA_DEV_AUTH_ISSUER ?? `http://localhost:${PORT}`
+const TOKEN_TTL_SECONDS = Number(process.env.ORCA_DEV_AUTH_TOKEN_TTL_SECONDS ?? 24 * 60 * 60)
 
 const RelayTokenRequestSchema = z
   .object({
@@ -45,7 +45,7 @@ app.post('/v1/desktop/auth/relay-token', async (context) => {
   })
     .setProtectedHeader({ alg: 'ES256', kid })
     .setIssuer(ISSUER)
-    .setAudience('mio-relay')
+    .setAudience('orca-relay')
     .setSubject('dev-user')
     .setIssuedAt()
     .setExpirationTime(Math.floor(expiresAt / 1000))

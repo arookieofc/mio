@@ -4,7 +4,7 @@ import { retainViteCache } from '../scripts/worktree-storage/vite-cache-activity
 
 export function createViteCacheRetentionPlugin(cacheRoot = resolve('.cache/vite')): Plugin {
   return {
-    name: 'mio-vite-cache-retention',
+    name: 'orca-vite-cache-retention',
     apply: 'serve',
     async configureServer(server) {
       const release = await retainViteCache(cacheRoot)

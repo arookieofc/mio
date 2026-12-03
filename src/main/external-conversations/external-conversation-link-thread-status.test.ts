@@ -20,7 +20,7 @@ const fact: ThreadStatusFact = {
 }
 
 beforeEach(() => {
-  testState.dir = mkdtempSync(join(tmpdir(), 'mio-thread-status-fact-'))
+  testState.dir = mkdtempSync(join(tmpdir(), 'orca-thread-status-fact-'))
 })
 
 afterEach(async () => {

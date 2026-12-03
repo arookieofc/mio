@@ -42,7 +42,7 @@ function dispatchPrelaunchedSession(worktreeId: string, info: EmulatorStreamInfo
   }
   window.setTimeout(() => {
     window.dispatchEvent(
-      new CustomEvent('mio:emulator-auto-attach', {
+      new CustomEvent('orca:emulator-auto-attach', {
         detail: { worktreeId, info }
       })
     )

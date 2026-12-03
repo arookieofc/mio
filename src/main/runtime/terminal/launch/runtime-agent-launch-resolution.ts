@@ -77,7 +77,9 @@ export function resolveBareAgentLaunchCommand(args: {
       continue
     }
     const override = cmdOverrides[agent]?.trim()
-    const defaultLaunchCommand = getTuiAgentLaunchCommand(TUI_AGENT_CONFIG[agent], args.platform)
+    const defaultLaunchCommand = getTuiAgentLaunchCommand(TUI_AGENT_CONFIG[agent], args.platform, {
+      isRemote: args.isRemote
+    })
     const launchCommands = override ? [defaultLaunchCommand, override] : [defaultLaunchCommand]
     if (
       launchCommands.some((candidate) => command === normalizeAgentLaunchCommandForMatch(candidate))

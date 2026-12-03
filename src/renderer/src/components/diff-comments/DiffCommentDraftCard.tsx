@@ -238,7 +238,7 @@ export function DiffCommentDraftCard({
   return (
     <form
       ref={cardRef}
-      className="mio-diff-comment-popover mio-diff-comment-draft-card"
+      className="orca-diff-comment-popover orca-diff-comment-draft-card"
       aria-labelledby={labelId}
       onSubmit={(event) => {
         event.preventDefault()
@@ -254,8 +254,8 @@ export function DiffCommentDraftCard({
       onMouseDown={(ev) => ev.stopPropagation()}
       onClick={(ev) => ev.stopPropagation()}
     >
-      <div className="mio-diff-comment-content-col gap-2">
-        <div id={labelId} className="mio-diff-comment-popover-label">
+      <div className="orca-diff-comment-content-col gap-2">
+        <div id={labelId} className="orca-diff-comment-popover-label">
           {headerLabel}
         </div>
 
@@ -263,7 +263,7 @@ export function DiffCommentDraftCard({
         <ImeTextarea
           ref={focusTextareaRef}
           aria-labelledby={labelId}
-          className="mio-diff-comment-popover-textarea"
+          className="orca-diff-comment-popover-textarea"
           placeholder={
             placeholder ??
             t('auto.components.diff.comments.DiffCommentPopover.f6c449191e', 'Add note for the AI')
@@ -282,7 +282,7 @@ export function DiffCommentDraftCard({
         />
 
         {/* Footer */}
-        <div className={cn('mio-diff-comment-popover-footer', onStage && 'flex-wrap')}>
+        <div className={cn('orca-diff-comment-popover-footer', onStage && 'flex-wrap')}>
           <Button
             type="button"
             variant="ghost"

@@ -26,8 +26,8 @@ export function getTraceFilePath(): string {
   return join(getLogsDirectory(), 'main.trace.ndjson')
 }
 
-export function getMiodTraceFilePath(): string {
-  return join(getLogsDirectory(), 'miod.trace.ndjson')
+export function getOrcadTraceFilePath(): string {
+  return join(getLogsDirectory(), 'orcad.trace.ndjson')
 }
 
 export function getDaemonLogFilePath(): string {

@@ -3,13 +3,13 @@ import type { ReactNode } from 'react'
 import { RootProvider } from 'fumadocs-ui/provider/next'
 import './globals.css'
 
-const siteUrl = process.env.DOCS_SITE_URL
+const siteUrl = 'https://orca.dev'
 
 export const metadata: Metadata = {
-  title: 'Mio Docs',
-  description: 'Product documentation for Mio — the worktree IDE for AI coding agents.',
-  ...(siteUrl ? { metadataBase: new URL(siteUrl) } : {}),
-  applicationName: 'Mio Docs',
+  title: 'Orca Docs',
+  description: 'Product documentation for Orca — the worktree IDE for AI coding agents.',
+  metadataBase: new URL(siteUrl),
+  applicationName: 'Orca Docs',
   icons: {
     icon: '/docs/favicon.ico',
     shortcut: '/docs/favicon.ico'
@@ -17,21 +17,23 @@ export const metadata: Metadata = {
   openGraph: {
     type: 'website',
     locale: 'en_US',
-    ...(siteUrl ? { url: `${siteUrl}/docs` } : {}),
-    siteName: 'Mio',
-    title: 'Mio Docs',
-    description: 'Product documentation for Mio — the worktree IDE for AI coding agents.'
+    url: `${siteUrl}/docs`,
+    siteName: 'Orca',
+    title: 'Orca Docs',
+    description: 'Product documentation for Orca — the worktree IDE for AI coding agents.'
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Mio Docs',
-    description: 'Product documentation for Mio — the worktree IDE for AI coding agents.'
+    title: 'Orca Docs',
+    description: 'Product documentation for Orca — the worktree IDE for AI coding agents.'
   },
   robots: {
     index: true,
     follow: true
   },
-  ...(siteUrl ? { alternates: { canonical: '/docs' } } : {})
+  alternates: {
+    canonical: `${siteUrl}/docs`
+  }
 }
 
 export default function RootLayout({

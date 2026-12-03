@@ -4,9 +4,9 @@ import { InMemoryClipboardMetadataManager } from 'monaco-editor/esm/vs/editor/br
 import { toast } from 'sonner'
 import { translate } from '@/i18n/i18n'
 import {
-  MIO_CONTEXT_MENU_PASTE_NAME,
-  MIO_CONTEXT_MENU_PASTE_PRIORITY,
-  runMioContextMenuPaste
+  ORCA_CONTEXT_MENU_PASTE_NAME,
+  ORCA_CONTEXT_MENU_PASTE_PRIORITY,
+  runOrcaContextMenuPaste
 } from './monaco-context-menu-paste'
 
 let installed = false
@@ -20,19 +20,25 @@ export function installMonacoContextMenuPaste(monaco: typeof Monaco): void {
   installed = true
 
   // Priority beats Monaco’s 10000; a truthy Promise stops MultiCommand, while false yields read-only/unfocused cases to the default.
-  PasteAction.addImplementation(MIO_CONTEXT_MENU_PASTE_PRIORITY, MIO_CONTEXT_MENU_PASTE_NAME, () =>
-    runMioContextMenuPaste({
-      getFocusedEditor: () =>
-        monaco.editor.getEditors().find((candidate) => candidate.hasTextFocus()) ?? null,
-      readClipboardText: (options) => window.api.ui.readClipboardText(options),
-      getClipboardMetadata: (text) => InMemoryClipboardMetadataManager.INSTANCE.get(text),
-      emptySelectionClipboardOptionId: monaco.editor.EditorOption.emptySelectionClipboard,
-      readOnlyOptionId: monaco.editor.EditorOption.readOnly,
-      onTooLarge: () => {
-        toast.error(
-          translate('auto.components.editor.MonacoEditor.largePasteTooLarge', 'Paste is too large.')
-        )
-      }
-    })
+  PasteAction.addImplementation(
+    ORCA_CONTEXT_MENU_PASTE_PRIORITY,
+    ORCA_CONTEXT_MENU_PASTE_NAME,
+    () =>
+      runOrcaContextMenuPaste({
+        getFocusedEditor: () =>
+          monaco.editor.getEditors().find((candidate) => candidate.hasTextFocus()) ?? null,
+        readClipboardText: (options) => window.api.ui.readClipboardText(options),
+        getClipboardMetadata: (text) => InMemoryClipboardMetadataManager.INSTANCE.get(text),
+        emptySelectionClipboardOptionId: monaco.editor.EditorOption.emptySelectionClipboard,
+        readOnlyOptionId: monaco.editor.EditorOption.readOnly,
+        onTooLarge: () => {
+          toast.error(
+            translate(
+              'auto.components.editor.MonacoEditor.largePasteTooLarge',
+              'Paste is too large.'
+            )
+          )
+        }
+      })
   )
 }

@@ -10,15 +10,15 @@ import { assertReadyHidden, connectDevelopmentRenderer } from './hidden-renderer
 // server with password auth and a canned `uname` answer serves as the remote,
 // the renderer adds it as a target, the password prompt is bridged back
 // through submitCredential, and ssh.testConnection reports success with a
-// connected state through the miod sidecar. A full ssh.connect is also
-// attempted to pin the dev boundary: dev builds carry no miod template, so
+// connected state through the orcad sidecar. A full ssh.connect is also
+// attempted to pin the dev boundary: dev builds carry no orcad template, so
 // the managed-server decision shared with Electron reports
 // artifacts_unavailable and the transport is dropped, exactly like Electron
 // main in dev. Refuses visible windows and foreign checkouts, and always
 // removes the target, disconnects, and stops the server.
 const root = resolve(fileURLToPath(new URL('../..', import.meta.url)))
-const endpoint = process.env.MIO_TAURI_CDP_ENDPOINT ?? 'http://127.0.0.1:9224'
-const USERNAME = 'mio-probe'
+const endpoint = process.env.ORCA_TAURI_CDP_ENDPOINT ?? 'http://127.0.0.1:9224'
+const USERNAME = 'orca-probe'
 const PASSWORD = 'probe-only-password-not-a-secret'
 
 const require = createRequire(import.meta.url)

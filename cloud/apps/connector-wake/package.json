@@ -1,5 +1,5 @@
 {
-  "name": "@mio-cloud/connector-wake",
+  "name": "@orca-cloud/connector-wake",
   "private": true,
   "version": "0.0.0",
   "type": "module",

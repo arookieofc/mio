@@ -63,8 +63,8 @@ composer.write_text(SOURCE.read_text().replace("<svg ", '<svg width="738" height
 
 for image, filenames in (
     (tile(DEV), ["icon-dev.png", "icon-dev-mac.png"]),
-    (tile(BLUE), ["app-icons/mio-blue.png"]),
-    (tile(MIST), ["app-icons/mio-watercolor.png", "app-icons/mio-watercolor-mac.png"]),
+    (tile(BLUE), ["app-icons/orca-blue.png"]),
+    (tile(MIST), ["app-icons/orca-watercolor.png", "app-icons/orca-watercolor-mac.png"]),
 ):
     for filename in filenames:
         size = 256 if filename.startswith("icon-dev") else 1024
@@ -76,8 +76,8 @@ svg_image(glyph(210, 282, 604, 453), 1024, 1024).save(MOBILE / "adaptive-icon.pn
 for path, size, color in (
     (MOBILE / "splash-icon.png", (400, 255), "white"),
     (MOBILE / "notification-icon.png", (56, 56), "white"),
-    (RES / "tray/mio-menu-barTemplate.png", (22, 14), "black"),
-    (RES / "tray/mio-menu-barTemplate@2x.png", (44, 28), "black"),
+    (RES / "tray/orca-menu-barTemplate.png", (22, 14), "black"),
+    (RES / "tray/orca-menu-barTemplate@2x.png", (44, 28), "black"),
 ):
     width, height = size
     mark = svg_image(glyph(0, 0, width * 4, height * 4, color), width * 4, height * 4)

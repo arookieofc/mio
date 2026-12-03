@@ -47,8 +47,8 @@ function turn(itemId: string, seq: number): ItemRow {
   }
 }
 
-/** An older Mio's writable open, adding a chat with its record, tab and saved history. */
-function olderMioChat(original: Database.Database, sessionId: string, history: JournalRow[]) {
+/** An older Orca's writable open, adding a chat with its record, tab and saved history. */
+function olderOrcaChat(original: Database.Database, sessionId: string, history: JournalRow[]) {
   runJournalTransaction(original, () => {
     publishJournalSessionEpoch(original, { sessionId, workspaceId: 'workspace' }, 'epoch')
     history.forEach((row) => insertJournalRow(original, sessionId, row))
@@ -101,27 +101,27 @@ function items(db: Database.Database, sessionId: string): string[] {
     .map((row) => String(row.item_id))
 }
 
-it('keeps every chat and turn an older Mio saved after a downgrade, without changing either side', async () => {
-  const root = mkdtempSync(join(tmpdir(), 'mio-legacy-reconcile-'))
+it('keeps every chat and turn an older Orca saved after a downgrade, without changing either side', async () => {
+  const root = mkdtempSync(join(tmpdir(), 'orca-legacy-reconcile-'))
   cleanup.push(() => rmSync(root, { recursive: true, force: true }))
   const { db: original } = openJournalDatabase(journalDatabasePath(root))
   cleanup.push(() => original.close())
-  olderMioChat(original, 'converted', rows)
-  olderMioChat(original, 'unopened', rows)
-  olderMioChat(original, 'closed', rows)
+  olderOrcaChat(original, 'converted', rows)
+  olderOrcaChat(original, 'unopened', rows)
+  olderOrcaChat(original, 'closed', rows)
   original
     .prepare('INSERT INTO agent_session_records VALUES(?,?)')
     .run('empty', JSON.stringify({ sessionId: 'empty', lease: { sessionId: 'empty' } }))
 
-  // Upgrade: one chat converts, then the user goes back to the older Mio.
+  // Upgrade: one chat converts, then the user goes back to the older Orca.
   const first = await upgrade(root)
   expect(await first.convert('converted')).toBe('epoch')
   const converted = items(first.db, 'converted')
-  // Deleted here before the downgrade, then continued in the older Mio.
+  // Deleted here before the downgrade, then continued in the older Orca.
   first.db.prepare("DELETE FROM agent_session_records WHERE session_id='unopened'").run()
   first.db.prepare("DELETE FROM agent_session_tabs WHERE session_id='unopened'").run()
   first.db.prepare("DELETE FROM agent_session_records WHERE session_id='empty'").run()
-  // Closed here (record kept), then continued in the older Mio.
+  // Closed here (record kept), then continued in the older Orca.
   first.db.prepare("DELETE FROM agent_session_tabs WHERE session_id='closed'").run()
   await first.close()
 
@@ -133,7 +133,7 @@ it('keeps every chat and turn an older Mio saved after a downgrade, without chan
       .prepare('INSERT INTO agent_session_attachment_claims VALUES(?,?,?)')
       .run('older-upload', 'converted', 100)
   })
-  olderMioChat(original, 'started-older', [rows[0], turn('started-turn', 2)])
+  olderOrcaChat(original, 'started-older', [rows[0], turn('started-turn', 2)])
   original.pragma('wal_checkpoint(TRUNCATE)')
   const originalBytes = createHash('sha256')
     .update(readFileSync(journalDatabasePath(root)))
@@ -198,11 +198,11 @@ it('keeps every chat and turn an older Mio saved after a downgrade, without chan
 })
 
 it('fills in revisions for chats converted before they were kept, then still keeps later turns', async () => {
-  const root = mkdtempSync(join(tmpdir(), 'mio-legacy-reconcile-'))
+  const root = mkdtempSync(join(tmpdir(), 'orca-legacy-reconcile-'))
   cleanup.push(() => rmSync(root, { recursive: true, force: true }))
   const { db: original } = openJournalDatabase(journalDatabasePath(root))
   cleanup.push(() => original.close())
-  olderMioChat(original, 'converted', rows)
+  olderOrcaChat(original, 'converted', rows)
   original.pragma('wal_checkpoint(TRUNCATE)')
   const first = await upgrade(root)
   expect(await first.convert('converted')).toBe('epoch')
@@ -266,12 +266,12 @@ function tabbedChats(db: Database.Database): string[] {
 }
 
 it('keeps closed chats closed and adds no copies when a file from before revisions were kept upgrades', async () => {
-  const root = mkdtempSync(join(tmpdir(), 'mio-legacy-reconcile-'))
+  const root = mkdtempSync(join(tmpdir(), 'orca-legacy-reconcile-'))
   cleanup.push(() => rmSync(root, { recursive: true, force: true }))
   const { db: original } = openJournalDatabase(journalDatabasePath(root))
   cleanup.push(() => original.close())
   for (let index = 0; index < 100; index += 1) {
-    olderMioChat(original, `chat-${index}`, rows)
+    olderOrcaChat(original, `chat-${index}`, rows)
   }
   original.prepare("DELETE FROM agent_session_tabs WHERE session_id!='chat-0'").run()
   const first = await upgrade(root)
@@ -296,32 +296,32 @@ it('keeps closed chats closed and adds no copies when a file from before revisio
   await unchanged.close()
 })
 
-it('keeps only what an older Mio wrote after a file from before revisions were kept copied it', async () => {
-  const root = mkdtempSync(join(tmpdir(), 'mio-legacy-reconcile-'))
+it('keeps only what an older Orca wrote after a file from before revisions were kept copied it', async () => {
+  const root = mkdtempSync(join(tmpdir(), 'orca-legacy-reconcile-'))
   cleanup.push(() => rmSync(root, { recursive: true, force: true }))
   const { db: original } = openJournalDatabase(journalDatabasePath(root))
   cleanup.push(() => original.close())
-  olderMioChat(original, 'open', rows)
-  olderMioChat(original, 'closed', rows)
-  olderMioChat(original, 'idle', rows)
-  olderMioChat(original, 'converted', rows)
+  olderOrcaChat(original, 'open', rows)
+  olderOrcaChat(original, 'closed', rows)
+  olderOrcaChat(original, 'idle', rows)
+  olderOrcaChat(original, 'converted', rows)
   original
     .prepare('INSERT INTO agent_session_records VALUES(?,?)')
     .run('empty', JSON.stringify({ sessionId: 'empty', lease: { sessionId: 'empty' } }))
   original.prepare("DELETE FROM agent_session_tabs WHERE session_id!='open'").run()
-  // As every older Mio that saves tabs leaves its index.
+  // As every older Orca that saves tabs leaves its index.
   original.prepare("INSERT INTO agent_session_store_meta VALUES('session_tabs_recorded','1')").run()
   const first = await upgrade(root)
   expect(await first.convert('idle')).toBe('epoch')
   expect(await first.convert('converted')).toBe('epoch')
-  // Deleted here: a chat with no history the older Mio didn't write stays deleted.
+  // Deleted here: a chat with no history the older Orca didn't write stays deleted.
   first.db.prepare("DELETE FROM agent_session_records WHERE session_id='empty'").run()
   asOlderChatStore(first.db)
   await first.close()
 
-  // The older Mio continues one converted chat and starts another.
+  // The older Orca continues one converted chat and starts another.
   insertJournalRow(original, 'converted', turn('older-turn', tip + 1))
-  olderMioChat(original, 'started-older', [rows[0], turn('started-turn', 2)])
+  olderOrcaChat(original, 'started-older', [rows[0], turn('started-turn', 2)])
   const known = ['closed', 'converted', 'idle', 'open', 'started-older']
   const compared = await upgrade(root)
   // With no revision to compare, the open reads no history; a background pass compares it.
@@ -347,7 +347,7 @@ it('keeps only what an older Mio wrote after a file from before revisions were k
     records: known.length + 1
   })
 
-  // Baselines now exist, so a later write by the older Mio is still kept, and nothing else moves.
+  // Baselines now exist, so a later write by the older Orca is still kept, and nothing else moves.
   insertJournalRow(original, 'idle', turn('older-idle-turn', tip + 1))
   await later.close()
   cleanup.pop()
@@ -359,12 +359,12 @@ it('keeps only what an older Mio wrote after a file from before revisions were k
   })
 })
 
-it('keeps a message an older Mio queued in a chat from before revisions were kept', async () => {
-  const root = mkdtempSync(join(tmpdir(), 'mio-legacy-reconcile-'))
+it('keeps a message an older Orca queued in a chat from before revisions were kept', async () => {
+  const root = mkdtempSync(join(tmpdir(), 'orca-legacy-reconcile-'))
   cleanup.push(() => rmSync(root, { recursive: true, force: true }))
   const { db: original } = openJournalDatabase(journalDatabasePath(root))
   cleanup.push(() => original.close())
-  olderMioChat(original, 'queued', rows)
+  olderOrcaChat(original, 'queued', rows)
   const first = await upgrade(root)
   expect(await first.convert('queued')).toBe('epoch')
   asOlderChatStore(first.db)
@@ -401,14 +401,14 @@ it('keeps a message an older Mio queued in a chat from before revisions were kep
   ).toContainEqual({ message_id: 'older-queued' })
 })
 
-it('records a chat it cannot keep and does not retry it until the older Mio writes it again', async () => {
-  const root = mkdtempSync(join(tmpdir(), 'mio-legacy-reconcile-'))
+it('records a chat it cannot keep and does not retry it until the older Orca writes it again', async () => {
+  const root = mkdtempSync(join(tmpdir(), 'orca-legacy-reconcile-'))
   cleanup.push(() => rmSync(root, { recursive: true, force: true }))
   const { db: original } = openJournalDatabase(journalDatabasePath(root))
   cleanup.push(() => original.close())
-  olderMioChat(original, 'kept', rows)
+  olderOrcaChat(original, 'kept', rows)
   await (await upgrade(root)).close()
-  olderMioChat(original, 'refused', [rows[0], turn('refused-turn', 2)])
+  olderOrcaChat(original, 'refused', [rows[0], turn('refused-turn', 2)])
   original.pragma('wal_checkpoint(TRUNCATE)')
 
   const blocked = openJournalDomainDatabase(journalDomainDatabasePath(root)).db
@@ -439,11 +439,11 @@ it('records a chat it cannot keep and does not retry it until the older Mio writ
 })
 
 it('keeps a fresh copy when another build readied a copy before its history converted here', async () => {
-  const root = mkdtempSync(join(tmpdir(), 'mio-legacy-reconcile-'))
+  const root = mkdtempSync(join(tmpdir(), 'orca-legacy-reconcile-'))
   cleanup.push(() => rmSync(root, { recursive: true, force: true }))
   const { db: original } = openJournalDatabase(journalDatabasePath(root))
   cleanup.push(() => original.close())
-  olderMioChat(original, 'converted', rows)
+  olderOrcaChat(original, 'converted', rows)
   const first = await upgrade(root)
   expect(await first.convert('converted')).toBe('epoch')
   await first.close()
@@ -474,11 +474,11 @@ it('keeps a fresh copy when another build readied a copy before its history conv
 })
 
 it('leaves a copy whose history failed to convert to an open, not to every idle pass', async () => {
-  const root = mkdtempSync(join(tmpdir(), 'mio-legacy-reconcile-'))
+  const root = mkdtempSync(join(tmpdir(), 'orca-legacy-reconcile-'))
   cleanup.push(() => rmSync(root, { recursive: true, force: true }))
   const { db: original } = openJournalDatabase(journalDatabasePath(root))
   cleanup.push(() => original.close())
-  olderMioChat(original, 'converted', rows)
+  olderOrcaChat(original, 'converted', rows)
   const first = await upgrade(root)
   expect(await first.convert('converted')).toBe('epoch')
   await first.close()
@@ -517,14 +517,14 @@ it('leaves a copy whose history failed to convert to an open, not to every idle 
 it.each(['ABORT', 'ROLLBACK'] as const)(
   'isolates a %s claim refusal and retains recovery across launches',
   async (mode) => {
-    const root = mkdtempSync(join(tmpdir(), 'mio-legacy-reconcile-'))
+    const root = mkdtempSync(join(tmpdir(), 'orca-legacy-reconcile-'))
     cleanup.push(() => rmSync(root, { recursive: true, force: true }))
     const { db: original } = openJournalDatabase(journalDatabasePath(root))
     cleanup.push(() => original.close())
-    olderMioChat(original, 'existing', rows)
+    olderOrcaChat(original, 'existing', rows)
     await (await upgrade(root)).close()
     for (const id of ['before', 'rejected', 'after']) {
-      olderMioChat(original, id, [rows[0], turn(`${id}-turn`, 2)])
+      olderOrcaChat(original, id, [rows[0], turn(`${id}-turn`, 2)])
       original
         .prepare('INSERT INTO agent_session_attachment_claims VALUES(?,?,?)')
         .run(`upload-${id}`, id, 100)
@@ -578,7 +578,7 @@ it.each(['ABORT', 'ROLLBACK'] as const)(
     ).toBeDefined()
     kept.db.exec('DROP TRIGGER refuse_claim')
     await kept.close()
-    olderMioChat(original, 'later', [rows[0], turn('later-turn', 2)])
+    olderOrcaChat(original, 'later', [rows[0], turn('later-turn', 2)])
     original.pragma('wal_checkpoint(TRUNCATE)')
 
     const again = await upgrade(root)
@@ -635,11 +635,11 @@ it.each(['ABORT', 'ROLLBACK'] as const)(
 )
 
 it('keeps attachment-only claims even when the original history is unchanged', async () => {
-  const root = mkdtempSync(join(tmpdir(), 'mio-legacy-reconcile-'))
+  const root = mkdtempSync(join(tmpdir(), 'orca-legacy-reconcile-'))
   cleanup.push(() => rmSync(root, { recursive: true, force: true }))
   const { db: original } = openJournalDatabase(journalDatabasePath(root))
   cleanup.push(() => original.close())
-  olderMioChat(original, 'existing', rows)
+  olderOrcaChat(original, 'existing', rows)
   await (await upgrade(root)).close()
   original
     .prepare('INSERT INTO agent_session_attachment_claims VALUES(?,?,?)')
@@ -659,11 +659,11 @@ it('keeps attachment-only claims even when the original history is unchanged', a
 })
 
 it('keeps the original upload custody when a forced copy cannot be adopted', async () => {
-  const root = mkdtempSync(join(tmpdir(), 'mio-legacy-reconcile-'))
+  const root = mkdtempSync(join(tmpdir(), 'orca-legacy-reconcile-'))
   cleanup.push(() => rmSync(root, { recursive: true, force: true }))
   const { db: original } = openJournalDatabase(journalDatabasePath(root))
   cleanup.push(() => original.close())
-  olderMioChat(original, 'converted', rows)
+  olderOrcaChat(original, 'converted', rows)
   const first = await upgrade(root)
   expect(await first.convert('converted')).toBe('epoch')
   first.db
@@ -710,11 +710,11 @@ it('keeps the original upload custody when a forced copy cannot be adopted', asy
 })
 
 it('queues a history compare even when the chat has a refused claim', async () => {
-  const root = mkdtempSync(join(tmpdir(), 'mio-legacy-reconcile-'))
+  const root = mkdtempSync(join(tmpdir(), 'orca-legacy-reconcile-'))
   cleanup.push(() => rmSync(root, { recursive: true, force: true }))
   const { db: original } = openJournalDatabase(journalDatabasePath(root))
   cleanup.push(() => original.close())
-  olderMioChat(original, 'converted', rows)
+  olderOrcaChat(original, 'converted', rows)
   const first = await upgrade(root)
   expect(await first.convert('converted')).toBe('epoch')
   asOlderChatStore(first.db)
@@ -735,14 +735,14 @@ it('queues a history compare even when the chat has a refused claim', async () =
 })
 
 it('records a failed chat even when the original changes during reconciliation', async () => {
-  const root = mkdtempSync(join(tmpdir(), 'mio-legacy-reconcile-'))
+  const root = mkdtempSync(join(tmpdir(), 'orca-legacy-reconcile-'))
   cleanup.push(() => rmSync(root, { recursive: true, force: true }))
   const { db: original } = openJournalDatabase(journalDatabasePath(root))
   cleanup.push(() => original.close())
-  olderMioChat(original, 'existing', rows)
+  olderOrcaChat(original, 'existing', rows)
   await (await upgrade(root)).close()
-  olderMioChat(original, 'rejected', [rows[0], turn('rejected-turn', 2)])
-  olderMioChat(original, 'after', [rows[0], turn('after-turn', 2)])
+  olderOrcaChat(original, 'rejected', [rows[0], turn('rejected-turn', 2)])
+  olderOrcaChat(original, 'after', [rows[0], turn('after-turn', 2)])
   original.pragma('wal_checkpoint(TRUNCATE)')
   const { db } = openJournalDomainDatabase(journalDomainDatabasePath(root))
   cleanup.push(() => db.close())
@@ -772,13 +772,13 @@ it('records a failed chat even when the original changes during reconciliation',
 })
 
 it('releases failed custody holds after the older store removes the chat', async () => {
-  const root = mkdtempSync(join(tmpdir(), 'mio-legacy-reconcile-'))
+  const root = mkdtempSync(join(tmpdir(), 'orca-legacy-reconcile-'))
   cleanup.push(() => rmSync(root, { recursive: true, force: true }))
   const { db: original } = openJournalDatabase(journalDatabasePath(root))
   cleanup.push(() => original.close())
-  olderMioChat(original, 'existing', rows)
+  olderOrcaChat(original, 'existing', rows)
   await (await upgrade(root)).close()
-  olderMioChat(original, 'rejected', [rows[0], turn('rejected-turn', 2)])
+  olderOrcaChat(original, 'rejected', [rows[0], turn('rejected-turn', 2)])
   original
     .prepare('INSERT INTO agent_session_attachment_claims VALUES(?,?,?)')
     .run('held-upload', 'rejected', 100)
@@ -804,11 +804,11 @@ it('releases failed custody holds after the older store removes the chat', async
 })
 
 it('clears a failure an earlier build saved when a damaged original could not read the chat', async () => {
-  const root = mkdtempSync(join(tmpdir(), 'mio-legacy-reconcile-'))
+  const root = mkdtempSync(join(tmpdir(), 'orca-legacy-reconcile-'))
   cleanup.push(() => rmSync(root, { recursive: true, force: true }))
   const { db: original } = openJournalDatabase(journalDatabasePath(root))
   cleanup.push(() => original.close())
-  olderMioChat(original, 'kept', rows)
+  olderOrcaChat(original, 'kept', rows)
   const first = await upgrade(root)
   // What a build before the damage check saved for each chat of a file missing journal_sessions.
   first.db
@@ -819,7 +819,7 @@ it('clears a failure an earlier build saved when a damaged original could not re
     )
   await first.close()
   // The repaired original is written again, and the chat reads at the revision shown here.
-  olderMioChat(original, 'later', rows)
+  olderOrcaChat(original, 'later', rows)
   original.pragma('wal_checkpoint(TRUNCATE)')
   const repaired = await upgrade(root)
   cleanup.push(repaired.close)

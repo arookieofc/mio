@@ -1,5 +1,5 @@
 import {
-  canSourceOwnerOpenInMio,
+  canSourceOwnerOpenInOrca,
   type HttpLinkActionDestinations
 } from '@/lib/browser/navigation/http-link-destinations'
 import type { HttpLinkSourceOwner } from '@/lib/browser/navigation/http-link-routing'
@@ -19,9 +19,11 @@ export function getTerminalFileOpenHint(showActions = true): string {
     : `${prefix}Ctrl+click to open, or Shift+Ctrl+click for default app`
 }
 
-export function getTerminalMioFileOpenHint(showActions = true): string {
+export function getTerminalOrcaFileOpenHint(showActions = true): string {
   const prefix = showActions ? 'Click for actions or ' : ''
-  return isMacPlatform() ? `${prefix}⌘+click to open in Mio` : `${prefix}Ctrl+click to open in Mio`
+  return isMacPlatform()
+    ? `${prefix}⌘+click to open in Orca`
+    : `${prefix}Ctrl+click to open in Orca`
 }
 
 // Why: Shift+modifier on a local HTML file always takes the other link-routing destination.
@@ -30,7 +32,7 @@ export function getTerminalHtmlFileOpenHint(
   showActions = true
 ): string {
   return getTerminalUrlOpenHint({
-    openLinksInApp: destinations.primary === 'mio',
+    openLinksInApp: destinations.primary === 'orca',
     modifierInverts: true,
     showActions
   })
@@ -42,7 +44,7 @@ export type TerminalUrlOpenHintOptions = {
   showActions?: boolean
 }
 
-// Why: remote owners advertise Mio only when their existing browser route is eligible.
+// Why: remote owners advertise Orca only when their existing browser route is eligible.
 export function terminalUrlOpenHintOptionsFor(
   settings:
     | {
@@ -55,23 +57,23 @@ export function terminalUrlOpenHintOptionsFor(
   sourceOwner?: HttpLinkSourceOwner,
   canOpenOwnedBrowser = false
 ): TerminalUrlOpenHintOptions {
-  const sourceCanOpenInMio = sourceOwner
-    ? canSourceOwnerOpenInMio(sourceOwner, canOpenOwnedBrowser)
+  const sourceCanOpenInOrca = sourceOwner
+    ? canSourceOwnerOpenInOrca(sourceOwner, canOpenOwnedBrowser)
     : !settings?.activeRuntimeEnvironmentId?.trim()
   return {
     openLinksInApp: settings?.openLinksInApp === true,
-    modifierInverts: settings?.openLinksInAppModifierInverts === true && sourceCanOpenInMio
+    modifierInverts: settings?.openLinksInAppModifierInverts === true && sourceCanOpenInOrca
   }
 }
 
 // With inversion, Shift means the other destination; name the resolved one instead of always promising the system browser.
 export function getTerminalUrlOpenHint(options: TerminalUrlOpenHintOptions = {}): string {
-  const invertsToMio = options.modifierInverts === true && options.openLinksInApp !== true
+  const invertsToOrca = options.modifierInverts === true && options.openLinksInApp !== true
   const prefix = terminalLinkActionHintPrefix(options.showActions !== false)
-  if (invertsToMio) {
+  if (invertsToOrca) {
     return isMacPlatform()
-      ? `${prefix}⌘+click to open, or ⇧⌘+click to open in Mio`
-      : `${prefix}Ctrl+click to open, or Shift+Ctrl+click to open in Mio`
+      ? `${prefix}⌘+click to open, or ⇧⌘+click to open in Orca`
+      : `${prefix}Ctrl+click to open, or Shift+Ctrl+click to open in Orca`
   }
   return isMacPlatform()
     ? `${prefix}⌘+click to open, or ⇧⌘+click for system browser`
@@ -83,8 +85,8 @@ export function getTerminalUrlSystemBrowserHint(): string {
 }
 
 // Invert the hint too when plain click already opens the system browser.
-export function getTerminalUrlMioBrowserHint(): string {
-  return isMacPlatform() ? '⇧⌘+click to open in Mio' : 'Shift+Ctrl+click to open in Mio'
+export function getTerminalUrlOrcaBrowserHint(): string {
+  return isMacPlatform() ? '⇧⌘+click to open in Orca' : 'Shift+Ctrl+click to open in Orca'
 }
 
 export function getTerminalWorktreePathOpenHint(

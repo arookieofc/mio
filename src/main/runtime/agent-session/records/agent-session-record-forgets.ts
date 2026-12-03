@@ -30,7 +30,7 @@ export abstract class AgentSessionRecordForgets extends AgentSessionRecordTabs {
     this.deletedChats = new DeletedChats(deletedChats)
   }
 
-  /** The chats that hold a message by this id: a send Mio lost track of, found again by its id. */
+  /** The chats that hold a message by this id: a send Orca lost track of, found again by its id. */
   chatsHoldingMessage = async (messageId: string): Promise<string[]> => {
     const read = await this.journalDatabase.readers.database({ kind: 'message-chats', messageId })
     if (read.kind !== 'message-chats') {

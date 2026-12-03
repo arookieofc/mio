@@ -1,14 +1,14 @@
-import { spawnProcess } from '@mio/process-host'
+import { spawnProcess } from '@orca/process-host'
 import {
   forceTerminateProcessTree,
   signalProcessTree
-} from '@mio/process-host/process-tree-termination'
+} from '@orca/process-host/process-tree-termination'
 import { randomBytes } from 'node:crypto'
 import { setTimeout as delay } from 'node:timers/promises'
 import { z } from 'zod'
 import { lazyZodSchema } from '../../../shared/schema/lazy-zod-schema'
 import { withTimeout } from '../../../shared/concurrency/promise-timeout-fallback'
-import { createOutputSink } from '@mio/process-host/bounded-output-sink'
+import { createOutputSink } from '@orca/process-host/bounded-output-sink'
 import { readFetchResponseJsonWithinLimit } from '../../../shared/network/fetch-response-body'
 import { cancelUnreadResponseBody } from '../../lib/unread-response-body'
 import type { ProviderChild } from '../../provider-process/provider-child'
@@ -69,7 +69,7 @@ export async function probeOpenCodeLaunchModelContext(options: {
       OPENCODE_SERVER_PASSWORD: password
     },
     process.platform,
-    // opencode serve ignores stdin EOF; POSIX supervision must stop it with Mio.
+    // opencode serve ignores stdin EOF; POSIX supervision must stop it with Orca.
     { lifetime: 'one-shot' }
   )
   const unsupervisedChild = !spawnSpec.supervised

@@ -70,7 +70,7 @@ function isDuplicateIdError(error: unknown): boolean {
   )
 }
 
-function errmiouseCode(error: unknown): string {
+function errorCauseCode(error: unknown): string {
   if (!error || typeof error !== 'object') {
     return ''
   }
@@ -91,7 +91,7 @@ export function classifyLinearWriteFailure(error: unknown): LinearWriteFailure {
   }
   const message = linearWriteMessage(error)
   const lower = message.toLowerCase()
-  const code = errmiouseCode(error)
+  const code = errorCauseCode(error)
   if (
     lower.includes('enotfound') ||
     lower.includes('econnrefused') ||

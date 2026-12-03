@@ -3,12 +3,12 @@
 import type { Automation } from '../../shared/automations/automation-definition'
 import { botAutomationFacts } from '../../shared/bots/bot-automation-rows'
 import type { AutomationOnceEffects } from '../automations/automation-trigger-runs'
-import type { MioRuntimeService } from '../runtime/mio-runtime'
-import { appendMioChatCard } from '../runtime/mio-chat-card'
+import type { OrcaRuntimeService } from '../runtime/orca-runtime'
+import { appendOrcaChatCard } from '../runtime/orca-chat-card'
 import { runtimeBotChats } from './bot-chat-session'
 import { botChatTakingMail } from '../runtime/rpc/methods/bots-chats'
 
-export function runtimeBotWaits(runtime: MioRuntimeService): AutomationOnceEffects {
+export function runtimeBotWaits(runtime: OrcaRuntimeService): AutomationOnceEffects {
   const chats = runtimeBotChats(runtime)
   // Never fails the expiry it reports.
   const expiredCard = async (automation: Automation): Promise<void> => {
@@ -22,7 +22,7 @@ export function runtimeBotWaits(runtime: MioRuntimeService): AutomationOnceEffec
         ? await botChatTakingMail(runtime, bot, target.chat.sessionId)
         : null
       const sessionId = chosen?.sessionId ?? (await chats.ensure(bot.id))
-      appendMioChatCard(
+      appendOrcaChatCard(
         sessionId,
         {
           kind: 'wait-ended',

@@ -1,10 +1,10 @@
-import { MioRuntimeWithSubmitTerminalAgentPrompt } from './terminal-agent-prompt-submit'
+import { OrcaRuntimeWithSubmitTerminalAgentPrompt } from './terminal-agent-prompt-submit'
 import type {
   RuntimeTerminalWait,
   RuntimeTerminalWaitCondition
 } from '../../../../shared/terminal/runtime/runtime-terminal-contracts'
 import type { RuntimeTerminalPromptSubmit } from '../../../../shared/terminal/runtime/runtime-terminal-send-contract'
-import { MIO_LAYOUT_OWNER_IS_MAIN } from '../../../../shared/workspace-layout/layout-owner-switch'
+import { ORCA_LAYOUT_OWNER_IS_MAIN } from '../../../../shared/workspace-layout/layout-owner-switch'
 import { isCompleteAgentPromptDraft } from '../../../../shared/agent-launch/startup/agent-prompt-injection'
 import { readTerminalComposerTypedText } from '../../../../shared/terminal/input/terminal-composer-draft'
 const CLAUDE_AGENT_PROMPT_RENDER_TIMEOUT_MS = 8000
@@ -19,7 +19,7 @@ const CLAUDE_AGENT_PROMPT_RENDER_MARKER = '\x1b[?25h'
 
 type AgentPromptRenderWaitEnd = NonNullable<RuntimeTerminalPromptSubmit['renderWait']>
 
-export abstract class MioRuntimeWithCreateAgentPromptRenderGate extends MioRuntimeWithSubmitTerminalAgentPrompt {
+export abstract class OrcaRuntimeWithCreateAgentPromptRenderGate extends OrcaRuntimeWithSubmitTerminalAgentPrompt {
   /** A wait on an Agent-slept pane, answered as for an idle agent; null when the handle isn't slept. */
   protected abstract waitForSleptAgent(
     handle: string,
@@ -215,7 +215,7 @@ export abstract class MioRuntimeWithCreateAgentPromptRenderGate extends MioRunti
       return slept
     }
     // Switch point: a saved pane main holds with no terminal yet starts first (once, shared).
-    const starting = MIO_LAYOUT_OWNER_IS_MAIN
+    const starting = ORCA_LAYOUT_OWNER_IS_MAIN
       ? this.startRestoredHandlePane(handle, options ?? {})
       : null
     if (starting) {

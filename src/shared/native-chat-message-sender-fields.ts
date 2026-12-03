@@ -7,7 +7,7 @@ import type { NativeChatMessage } from './native-chat/native-chat-types'
 import { readAutomationRunMessage } from './automations/automation-run-message'
 
 /** Who sent a user-role message other than the person typing it here: another agent (`from`),
- *  someone Mio delivered for through a connector (`asker`), a bot automation's run
+ *  someone Orca delivered for through a connector (`asker`), a bot automation's run
  *  (`automationRun`), or another person on their paired computer (`typedByOther`). Each is read
  *  from a host of any version, and only beside its origin. */
 export function nativeChatMessageSenderFields(
@@ -15,7 +15,7 @@ export function nativeChatMessageSenderFields(
   role: NativeChatMessage['role']
 ): Pick<
   NativeChatMessage,
-  'from' | 'asker' | 'typedByOther' | 'mioNotice' | 'tookOver' | 'automationRun'
+  'from' | 'asker' | 'typedByOther' | 'orcaNotice' | 'tookOver' | 'automationRun'
 > {
   if (body.kind !== 'message' || role !== 'user') {
     return {}
@@ -27,11 +27,11 @@ export function nativeChatMessageSenderFields(
     return { automationRun }
   }
   if (body.origin === 'bot-created' || body.origin === 'card-answer') {
-    return { mioNotice: body.origin }
+    return { orcaNotice: body.origin }
   }
   if (body.origin === 'took-over') {
     const tookOver = readTookOverNotice(body.tookOver)
-    return { mioNotice: 'took-over', ...(tookOver ? { tookOver } : {}) }
+    return { orcaNotice: 'took-over', ...(tookOver ? { tookOver } : {}) }
   }
   const from = readAgentMessageSource(body.from)
   const asker = body.origin === 'connector' ? readConnectorMessageAsker(body.asker) : undefined

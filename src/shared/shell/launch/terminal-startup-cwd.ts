@@ -3,7 +3,7 @@ import {
   normalizeRuntimePathForComparison,
   resolveRuntimePath
 } from '../../file-access/cross-platform-path'
-import { isWslUncPathFmiollerLinuxPath } from '../../file-access/wsl-path-aliases'
+import { isWslUncPathForCallerLinuxPath } from '../../file-access/wsl-path-aliases'
 import { parseWorkspaceKey } from '../../workspace/identity/workspace-scope'
 import { parseWslUncPath } from '../../file-access/wsl-paths'
 import { splitWorktreeIdForFilesystem } from '../../worktree/id'
@@ -100,7 +100,7 @@ export function requestsCwdOutsideWorkspaceRoot(
   // Why: an agent inside a WSL workspace records its cwd as a Linux path, which the workspace's
   // own distro reads as the root.
   const wslRoot = parseWslUncPath(workspacePath)
-  return !(wslRoot && isWslUncPathFmiollerLinuxPath(workspacePath, trimmedCwd, wslRoot.distro))
+  return !(wslRoot && isWslUncPathForCallerLinuxPath(workspacePath, trimmedCwd, wslRoot.distro))
 }
 
 /** Use the caller’s known root before deriving it as terminal creation does; floating workspaces have no root, so every cwd is custom. */

@@ -107,10 +107,10 @@ export function automationSpawnRequest(c: AutomationLaunchCase): Record<string, 
     ...(c.agent === 'codex' ? { startupCommandDelivery: 'shell-ready' } : {}),
     env: {
       ...(c.agent === 'claude' ? { DISABLE_AUTOUPDATER: '1' } : {}),
-      MIO_PANE_KEY: `${LAUNCH_TAB_ID}:${LAUNCH_LEAF_ID}`,
-      MIO_TAB_ID: LAUNCH_TAB_ID,
-      MIO_WORKTREE_ID: worktreeId,
-      MIO_AGENT_LAUNCH_TOKEN: LAUNCH_TOKEN
+      ORCA_PANE_KEY: `${LAUNCH_TAB_ID}:${LAUNCH_LEAF_ID}`,
+      ORCA_TAB_ID: LAUNCH_TAB_ID,
+      ORCA_WORKTREE_ID: worktreeId,
+      ORCA_AGENT_LAUNCH_TOKEN: LAUNCH_TOKEN
     },
     launchConfig: {
       agentCommand: c.request.agentCommand,

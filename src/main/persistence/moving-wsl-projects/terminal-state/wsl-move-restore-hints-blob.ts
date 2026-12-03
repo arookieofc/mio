@@ -1,43 +1,43 @@
 import { createHash } from 'node:crypto'
 
 import {
-  type MiodMigrationBlobDescriptor,
-  sameMiodMigrationBlob
-} from '../../../../shared/miod-migration/miod-migration-blob-transfer'
+  type OrcadMigrationBlobDescriptor,
+  sameOrcadMigrationBlob
+} from '../../../../shared/orcad-migration/orcad-migration-blob-transfer'
 import {
-  MAX_MIOD_MIGRATION_TERMINAL_RESTORE_HINTS_BYTES,
-  MIOD_MIGRATION_TERMINAL_RESTORE_HINTS_KEY,
-  MIOD_MIGRATION_TERMINAL_RESTORE_HINTS_VERSION,
-  parseMiodMigrationTerminalRestoreHintsDocument,
-  type MiodMigrationTerminalRestoreHint
-} from '../../../../shared/miod-migration/miod-migration-terminal-restore-hints'
-import type { MiodMigrationBlobSource } from '../../../managed-server/migration/transfers/miod-migration-blob-coordinator'
+  MAX_ORCAD_MIGRATION_TERMINAL_RESTORE_HINTS_BYTES,
+  ORCAD_MIGRATION_TERMINAL_RESTORE_HINTS_KEY,
+  ORCAD_MIGRATION_TERMINAL_RESTORE_HINTS_VERSION,
+  parseOrcadMigrationTerminalRestoreHintsDocument,
+  type OrcadMigrationTerminalRestoreHint
+} from '../../../../shared/orcad-migration/orcad-migration-terminal-restore-hints'
+import type { OrcadMigrationBlobSource } from '../../../managed-server/migration/transfers/orcad-migration-blob-coordinator'
 
 export type WslMoveRestoreHintsBlob = {
-  descriptor: MiodMigrationBlobDescriptor
+  descriptor: OrcadMigrationBlobDescriptor
   bytes: Buffer
-  source: MiodMigrationBlobSource
+  source: OrcadMigrationBlobSource
 }
 
 /** Omit the blob when there are no hints. */
 export function buildWslMoveRestoreHintsBlob(
-  hints: readonly MiodMigrationTerminalRestoreHint[]
+  hints: readonly OrcadMigrationTerminalRestoreHint[]
 ): WslMoveRestoreHintsBlob | null {
   if (hints.length === 0) {
     return null
   }
   // Validate before staging so malformed hints fail while the source still owns the move.
-  const document = parseMiodMigrationTerminalRestoreHintsDocument({
-    version: MIOD_MIGRATION_TERMINAL_RESTORE_HINTS_VERSION,
+  const document = parseOrcadMigrationTerminalRestoreHintsDocument({
+    version: ORCAD_MIGRATION_TERMINAL_RESTORE_HINTS_VERSION,
     hints: hints.map((hint) => ({ paneKey: hint.paneKey, cwd: hint.cwd }))
   })
   const bytes = Buffer.from(JSON.stringify(document), 'utf8')
-  if (bytes.length > MAX_MIOD_MIGRATION_TERMINAL_RESTORE_HINTS_BYTES) {
-    throw new Error('miod_migration_terminal_restore_hints_too_large')
+  if (bytes.length > MAX_ORCAD_MIGRATION_TERMINAL_RESTORE_HINTS_BYTES) {
+    throw new Error('orcad_migration_terminal_restore_hints_too_large')
   }
-  const descriptor: MiodMigrationBlobDescriptor = {
+  const descriptor: OrcadMigrationBlobDescriptor = {
     blobKind: 'terminal-restore-hints',
-    key: MIOD_MIGRATION_TERMINAL_RESTORE_HINTS_KEY,
+    key: ORCAD_MIGRATION_TERMINAL_RESTORE_HINTS_KEY,
     sha256: createHash('sha256').update(bytes).digest('hex'),
     byteLength: bytes.length
   }
@@ -46,8 +46,8 @@ export function buildWslMoveRestoreHintsBlob(
     bytes,
     source: {
       readChunk: async (requested, offset, maxBytes) => {
-        if (!sameMiodMigrationBlob(requested, descriptor)) {
-          throw new Error(`miod_migration_source_blob_changed:${requested.blobKind}`)
+        if (!sameOrcadMigrationBlob(requested, descriptor)) {
+          throw new Error(`orcad_migration_source_blob_changed:${requested.blobKind}`)
         }
         return bytes.subarray(offset, offset + maxBytes)
       }

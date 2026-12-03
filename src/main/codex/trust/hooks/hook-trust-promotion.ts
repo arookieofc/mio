@@ -11,7 +11,7 @@ import { createManagedCommandMatcher } from '../../../agent-hooks/installation/c
 import type { HookDefinition } from '../../../agent-hooks/installation/configuration/hook-config-schema'
 import { readHooksJson } from '../../../agent-hooks/installation/configuration/hooks-json-read'
 import {
-  getMioManagedCodexHomePath,
+  getOrcaManagedCodexHomePath,
   getSystemCodexHomePath
 } from '../../configuration/homes/codex-home-paths'
 import {
@@ -52,7 +52,7 @@ type HookTrustProvenance = { version: number; entries: Map<string, HookTrustProv
 const EVENTS_UNRECORDED_BY_PROVENANCE_V1: ReadonlySet<CodexEventLabel> = new Set(['session_end'])
 
 export function getProvenancePath(runtimeHomePath: string): string {
-  return join(runtimeHomePath, '.mio-hook-trust-provenance.json')
+  return join(runtimeHomePath, '.orca-hook-trust-provenance.json')
 }
 
 /** Missing, unreadable or malformed provenance cannot establish an approval's origin. */
@@ -89,7 +89,7 @@ function readHookTrustProvenance(runtimeHomePath: string): HookTrustProvenance |
   }
 }
 
-/** Preserve unreadable provenance so later snapshots cannot misclassify user approvals as Mio writes. */
+/** Preserve unreadable provenance so later snapshots cannot misclassify user approvals as Orca writes. */
 function provenanceIsUnreadable(provenancePath: string): boolean {
   try {
     readFileSync(provenancePath, 'utf-8')
@@ -99,15 +99,15 @@ function provenanceIsUnreadable(provenancePath: string): boolean {
   }
 }
 
-/** Snapshot after all trust writes to distinguish Mio changes from later user approvals. */
+/** Snapshot after all trust writes to distinguish Orca changes from later user approvals. */
 export function snapshotCodexRuntimeHookTrustProvenance(
-  runtimeHomePath: string = getMioManagedCodexHomePath()
+  runtimeHomePath: string = getOrcaManagedCodexHomePath()
 ): boolean {
   if (provenanceIsUnreadable(getProvenancePath(runtimeHomePath))) {
     return false
   }
   try {
-    // Why: a snapshot of another writer's edit would later pass for Mio's own output.
+    // Why: a snapshot of another writer's edit would later pass for Orca's own output.
     assertGuardedFileCurrent(join(runtimeHomePath, 'config.toml'))
     const runtimeHooksPath = join(runtimeHomePath, 'hooks.json')
     const canonicalRuntimeHooksPath = getCodexExplicitHomeHookSourcePath(runtimeHooksPath)
@@ -139,7 +139,7 @@ export function snapshotCodexRuntimeHookTrustProvenance(
 
 /** Promote user approvals into canonical config before the mirror replaces runtime trust. */
 export function promoteCodexRuntimeHookApprovalsToSystem(
-  runtimeHomePath: string = getMioManagedCodexHomePath()
+  runtimeHomePath: string = getOrcaManagedCodexHomePath()
 ): boolean {
   try {
     promoteCodexRuntimeHookApprovalsToSystemUnsafe(runtimeHomePath)
@@ -203,7 +203,7 @@ function promoteCodexRuntimeHookApprovalsToSystemUnsafe(runtimeHomePath: string)
       previous.trustedHash === state.trustedHash &&
       (previous.enabled ?? true) === (state.enabled ?? true)
     ) {
-      // Unchanged Mio-written entries are not new user approvals.
+      // Unchanged Orca-written entries are not new user approvals.
       continue
     }
     const eventName = CODEX_EVENT_NAME_BY_LABEL[parsed.eventLabel]

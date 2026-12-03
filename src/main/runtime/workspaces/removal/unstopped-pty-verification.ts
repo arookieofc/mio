@@ -1,7 +1,7 @@
 import type { IPtyProvider } from '../../../providers/pty/provider-contract'
-import type { MioRuntimeService } from '../../mio-runtime'
+import type { OrcaRuntimeService } from '../../orca-runtime'
 
-type UnstoppedPtyRuntime = Pick<MioRuntimeService, 'getPtyLivenessVerdict'>
+type UnstoppedPtyRuntime = Pick<OrcaRuntimeService, 'getPtyLivenessVerdict'>
 import {
   UNSTOPPED_PTY_DETAIL_SEPARATOR,
   STILL_LIVE_DETAIL_PREFIX,

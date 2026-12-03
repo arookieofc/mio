@@ -12,20 +12,20 @@ const SESSION_ROUTE = '/h/host-1/session/wt-1'
 
 describe('the keys a page may read and write', () => {
   it('refuses the rest of the namespace', () => {
-    // A broad mio: prefix would let pages rewrite native pairings and push registrations.
+    // A broad orca: prefix would let pages rewrite native pairings and push registrations.
     for (const key of [
-      'mio:remotePushHostRegistrations',
-      'mio:pushServiceNotificationsEnabled',
-      'mio:home-snapshot:v1',
-      'mio:hosts'
+      'orca:remotePushHostRegistrations',
+      'orca:pushServiceNotificationsEnabled',
+      'orca:home-snapshot:v1',
+      'orca:hosts'
     ]) {
       expect(isPageStorageKey(key), key).toBe(false)
     }
   })
 
   it('refuses a key that only starts like an allowlisted one', () => {
-    expect(isPageStorageKey('mio:last-visited-worktree:other')).toBe(false)
-    expect(isPageStorageKey('not-mio:pins:host-1')).toBe(false)
+    expect(isPageStorageKey('orca:last-visited-worktree:other')).toBe(false)
+    expect(isPageStorageKey('not-orca:pins:host-1')).toBe(false)
   })
 })
 
@@ -63,23 +63,23 @@ describe('the workspace a route names', () => {
 
 describe('the allowlist narrowed to one session', () => {
   it("refuses another host's pinned list, which the shape check alone admits", () => {
-    expect(isPageStorageKey('mio:pins:host-2')).toBe(true)
-    expect(isPageStorageKeyForRoute('mio:pins:host-2', 'host-1', SESSION_ROUTE)).toBe(false)
+    expect(isPageStorageKey('orca:pins:host-2')).toBe(true)
+    expect(isPageStorageKeyForRoute('orca:pins:host-2', 'host-1', SESSION_ROUTE)).toBe(false)
   })
 
   it("refuses another workspace's chat tabs, which the shape check alone admits", () => {
     // Scope workspace keys so a page cannot rewrite its neighbor’s chat tabs.
-    expect(isPageStorageKey('mio:nativeChatTabs:host-1:wt-2')).toBe(true)
+    expect(isPageStorageKey('orca:nativeChatTabs:host-1:wt-2')).toBe(true)
     expect(
-      isPageStorageKeyForRoute('mio:nativeChatTabs:host-1:wt-2', 'host-1', SESSION_ROUTE)
+      isPageStorageKeyForRoute('orca:nativeChatTabs:host-1:wt-2', 'host-1', SESSION_ROUTE)
     ).toBe(false)
     expect(
-      isPageStorageKeyForRoute('mio:nativeChatTabs:host-1:wt-1', 'host-1', SESSION_ROUTE)
+      isPageStorageKeyForRoute('orca:nativeChatTabs:host-1:wt-1', 'host-1', SESSION_ROUTE)
     ).toBe(true)
   })
 
   it('refuses a workspace key on a route that names no workspace', () => {
-    expect(isPageStorageKeyForRoute('mio:nativeChatTabs:host-1:wt-1', 'host-1', HOST_ROUTE)).toBe(
+    expect(isPageStorageKeyForRoute('orca:nativeChatTabs:host-1:wt-1', 'host-1', HOST_ROUTE)).toBe(
       false
     )
   })
@@ -88,16 +88,16 @@ describe('the allowlist narrowed to one session', () => {
 describe('what init may carry', () => {
   it('keeps an ordinary value and names the oversized value it drops', () => {
     const held = {
-      'mio:terminalTextScale': '1',
-      'mio:mobileStructuredSendOperations:v1': 'x'.repeat(PAGE_STORAGE_MAX_VALUE_CHARS + 1)
+      'orca:terminalTextScale': '1',
+      'orca:mobileStructuredSendOperations:v1': 'x'.repeat(PAGE_STORAGE_MAX_VALUE_CHARS + 1)
     }
     const { entries, dropped } = pageStorageEntriesForInit(held)
-    expect(Object.keys(entries)).toEqual(['mio:terminalTextScale'])
-    expect(dropped).toEqual(['mio:mobileStructuredSendOperations:v1'])
+    expect(Object.keys(entries)).toEqual(['orca:terminalTextScale'])
+    expect(dropped).toEqual(['orca:mobileStructuredSendOperations:v1'])
   })
 
   it('keeps a value of exactly the bound, so the drop above discriminates', () => {
-    const at = { 'mio:custom-accessory-keys': 'x'.repeat(PAGE_STORAGE_MAX_VALUE_CHARS) }
+    const at = { 'orca:custom-accessory-keys': 'x'.repeat(PAGE_STORAGE_MAX_VALUE_CHARS) }
     expect(pageStorageEntriesForInit(at)).toEqual({ entries: at, dropped: [], oversize: [] })
   })
 })

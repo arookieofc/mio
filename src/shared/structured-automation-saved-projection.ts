@@ -74,9 +74,9 @@ export function projectBotItemNoteItem(item: AgentJournalRenderItem): NativeChat
   }
 }
 
-/** Mio's transcript cards (a started worker, a saved automation or ended wait, an added tool, a run
+/** Orca's transcript cards (a started worker, a saved automation or ended wait, an added tool, a run
  *  that couldn't start); every other row as usual. */
-export function projectStructuredMioCardItem(
+export function projectStructuredOrcaCardItem(
   item: AgentJournalRenderItem
 ): NativeChatMessage | null {
   if (item.body.kind === 'tool-added') {

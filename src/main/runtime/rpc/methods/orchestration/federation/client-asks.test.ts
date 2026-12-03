@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { z } from 'zod'
 import { PeerMailItem } from '../../../../../../shared/rpc-contract/orchestration/orchestration-peer-mail-params'
 import { ORCHESTRATION_CONTRACT_VERSION } from '../../../../../../shared/orchestration/orchestration-runtime-capabilities'
-import { MioRuntimeService } from '../../../../mio-runtime'
+import { OrcaRuntimeService } from '../../../../orca-runtime'
 import { OrchestrationDb } from '../../../../orchestration/db/orchestration-db'
 import {
   peerMailRelayEnvironments,
@@ -29,14 +29,14 @@ const Pulled = z.object({
 describe('agents here messaging agents on a paired computer', () => {
   let dir: string
   let db: OrchestrationDb
-  let runtime: MioRuntimeService
+  let runtime: OrcaRuntimeService
   let dispatcher: RpcDispatcher
   let count = 0
 
   beforeEach(() => {
-    dir = mkdtempSync(join(tmpdir(), 'mio-client-asks-'))
+    dir = mkdtempSync(join(tmpdir(), 'orca-client-asks-'))
     db = new OrchestrationDb(join(dir, 'server.db'))
-    runtime = new MioRuntimeService(null)
+    runtime = new OrcaRuntimeService(null)
     vi.spyOn(runtime, 'readMachineName').mockReturnValue('Build Box')
     vi.spyOn(runtime, 'getTerminalHandleForPaneKey').mockReturnValue(null)
     vi.spyOn(runtime, 'getLiveTerminalPaneKey').mockImplementation((handle) =>
@@ -239,7 +239,7 @@ describe('agents here messaging agents on a paired computer', () => {
 
     expect(told()).toHaveLength(1)
     expect(told()[0]).toMatch(
-      /^Client A was removed from this Mio's paired computers\. Your question msg_/
+      /^Client A was removed from this Orca's paired computers\. Your question msg_/
     )
     expect(await ask()).toMatchObject({ ok: false, error: { code: 'remote_runtime_unavailable' } })
   })

@@ -37,7 +37,7 @@ export function buildCommitMessageGenerationParams(args: {
   }
   const sameResolvedAgent = args.baseParams?.agentId === args.agentId
   const baseModel = sameResolvedAgent ? args.baseParams?.model : undefined
-  const usesMioDefaultModel = !baseModel || args.baseParams?.usesMioDefaultModel === true
+  const usesOrcaDefaultModel = !baseModel || args.baseParams?.usesOrcaDefaultModel === true
   const modelId = baseModel || capability.defaultModelId
   const model = capability.models.find((candidate) => candidate.id === modelId)
   const thinkingLevel =
@@ -49,7 +49,7 @@ export function buildCommitMessageGenerationParams(args: {
   return {
     agentId: args.agentId,
     model: modelId,
-    ...(usesMioDefaultModel ? { usesMioDefaultModel: true } : {}),
+    ...(usesOrcaDefaultModel ? { usesOrcaDefaultModel: true } : {}),
     ...(thinkingLevel ? { thinkingLevel } : {}),
     commandInputTemplate: args.commandTemplate,
     ...(args.agentArgs !== undefined ? { agentArgs: args.agentArgs } : {}),

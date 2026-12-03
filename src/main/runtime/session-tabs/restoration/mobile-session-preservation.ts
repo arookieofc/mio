@@ -4,8 +4,8 @@ import {
   preserveLegacyPendingNavigation,
   resolveMobileSessionActiveTab
 } from '../layout/mobile-session-tab-selection'
-import type { MioRuntimeWithStoredMobileSnapshotHasStalePreservedTab as StoredMobileSnapshotHasStalePreservedTabMethods } from './mobile-session-publication-preservation'
-import { MioRuntimeWithSyncMobileSessionTabs } from './mobile-session-reconciliation'
+import type { OrcaRuntimeWithStoredMobileSnapshotHasStalePreservedTab as StoredMobileSnapshotHasStalePreservedTabMethods } from './mobile-session-publication-preservation'
+import { OrcaRuntimeWithSyncMobileSessionTabs } from './mobile-session-reconciliation'
 import type { RuntimeMobileSessionTabsSnapshot } from '../../../../shared/remote-runtime/session-graph/runtime-session-contracts'
 import type { RuntimeMobileSessionTerminalTab } from '../../../../shared/remote-runtime/session-graph/runtime-mobile-session-tab-contracts'
 import {
@@ -15,7 +15,7 @@ import {
   mergeMobileSessionTabGroups
 } from '../../session-lifecycle/projection/mobile-session-tab-merge'
 import { terminalLayoutContainsLeaf } from '../../../../shared/workspace-session/workspace-session-pane-ownership'
-import { MIO_LAYOUT_OWNER_IS_MAIN } from '../../../../shared/workspace-layout/layout-owner-switch'
+import { ORCA_LAYOUT_OWNER_IS_MAIN } from '../../../../shared/workspace-layout/layout-owner-switch'
 import { terminalIsOfTab } from '../../session-lifecycle/close/closed-tab-terminal'
 import { getHeadlessMobileSessionGroupId } from '../../terminal/surface/mobile-session-layout-projection'
 import {
@@ -23,7 +23,7 @@ import {
   collectBrowserGroupAssignment
 } from '../../session-lifecycle/projection/mobile-session-browser-group-projection'
 
-export abstract class MioRuntimeWithMergePreservedHeadlessMobileSessionTabs extends MioRuntimeWithSyncMobileSessionTabs {
+export abstract class OrcaRuntimeWithMergePreservedHeadlessMobileSessionTabs extends OrcaRuntimeWithSyncMobileSessionTabs {
   protected abstract collectPreservedHeadlessMobileSessionTabs(
     ...args: Parameters<
       StoredMobileSnapshotHasStalePreservedTabMethods['collectPreservedHeadlessMobileSessionTabs']
@@ -186,7 +186,7 @@ export abstract class MioRuntimeWithMergePreservedHeadlessMobileSessionTabs exte
     tab: RuntimeMobileSessionTerminalTab
   ): boolean {
     return (
-      MIO_LAYOUT_OWNER_IS_MAIN &&
+      ORCA_LAYOUT_OWNER_IS_MAIN &&
       getMobileTerminalLeafPtyIds(tab).some((ptyId) => {
         const pty = this.ptysById.get(ptyId)
         return (

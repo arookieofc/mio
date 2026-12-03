@@ -3,6 +3,6 @@ import { buildSwiftCliHelper } from './swift-cli-helper-macos.mjs'
 
 buildSwiftCliHelper({
   nativeDir: 'keyboard-layout-macos',
-  executable: 'mio-keyboard-layout',
+  executable: 'orca-keyboard-layout',
   argv: process.argv.slice(2)
 })

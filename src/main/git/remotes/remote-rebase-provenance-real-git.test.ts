@@ -3,18 +3,18 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import type * as MioRebaseReflog from './mio-rebase-reflog'
+import type * as OrcaRebaseReflog from './orca-rebase-reflog'
 import { gitPullRebaseFromBase } from './remote-rebase'
 import { continueRebase, readRebaseStopToken } from '../source-control/mutations/rebase-continue'
-import { takeMioRebaseProvenance } from '../source-control/mutations/mio-rebase-provenance'
+import { takeOrcaRebaseProvenance } from '../source-control/mutations/orca-rebase-provenance'
 
 // Lets a case act as another Git that replaces the paused run right after the reflog proof passed.
 const afterReflogProof = vi.hoisted(() => {
   const state: { run: (() => void) | null } = { run: null }
   return state
 })
-vi.mock('./mio-rebase-reflog', async (importOriginal) => {
-  const actual = await importOriginal<typeof MioRebaseReflog>()
+vi.mock('./orca-rebase-reflog', async (importOriginal) => {
+  const actual = await importOriginal<typeof OrcaRebaseReflog>()
   return {
     ...actual,
     headMovedOnlyByRebaseRun: async (
@@ -27,7 +27,7 @@ vi.mock('./mio-rebase-reflog', async (importOriginal) => {
   }
 })
 
-describe('Mio rebase provenance for hiding Pull afterwards', () => {
+describe('Orca rebase provenance for hiding Pull afterwards', () => {
   const tempPaths: string[] = []
 
   afterEach(() => {
@@ -39,7 +39,7 @@ describe('Mio rebase provenance for hiding Pull afterwards', () => {
 
   /** feature is published; main gains an edit, conflicting with feature's app.txt when asked. */
   function createPublishedFeatureBehindOrigin(conflicting: boolean) {
-    const root = mkdtempSync(join(tmpdir(), 'mio-rebase-provenance-'))
+    const root = mkdtempSync(join(tmpdir(), 'orca-rebase-provenance-'))
     tempPaths.push(root)
     const remotePath = join(root, 'remote.git')
     const repoPath = join(root, 'repo')
@@ -53,8 +53,8 @@ describe('Mio rebase provenance for hiding Pull afterwards', () => {
         stdio: ['ignore', 'pipe', 'pipe']
       })
     const write = (file: string, text: string) => writeFileSync(join(repoPath, file), text)
-    git('config', 'user.name', 'Mio Test')
-    git('config', 'user.email', 'mio@example.test')
+    git('config', 'user.name', 'Orca Test')
+    git('config', 'user.email', 'orca@example.test')
     git('config', 'commit.gpgSign', 'false')
     git('config', 'core.hooksPath', '.git/no-hooks')
     git('remote', 'add', 'origin', remotePath)
@@ -124,13 +124,13 @@ describe('Mio rebase provenance for hiding Pull afterwards', () => {
 
     const { incarnation } = await readRebaseStopToken(repoPath, {})
     expect(incarnation).not.toBeNull()
-    expect(takeMioRebaseProvenance(repoPath, 'feature', incarnation)).toBeNull()
+    expect(takeOrcaRebaseProvenance(repoPath, 'feature', incarnation)).toBeNull()
   })
 
   it('gives no proof for a paused run this rebase did not create, even with the same endpoints', async () => {
     const { repoPath, git } = createPublishedFeatureBehindOrigin(true)
     git('fetch', '--quiet', 'origin')
-    // Another tool's run, already there, with exactly the onto and orig-head Mio would write.
+    // Another tool's run, already there, with exactly the onto and orig-head Orca would write.
     const runDir = join(repoPath, '.git', 'rebase-merge')
     mkdirSync(runDir)
     writeFileSync(join(runDir, 'onto'), git('rev-parse', 'origin/main'))
@@ -141,6 +141,6 @@ describe('Mio rebase provenance for hiding Pull afterwards', () => {
 
     const { incarnation } = await readRebaseStopToken(repoPath, {})
     expect(incarnation).not.toBeNull()
-    expect(takeMioRebaseProvenance(repoPath, 'feature', incarnation)).toBeNull()
+    expect(takeOrcaRebaseProvenance(repoPath, 'feature', incarnation)).toBeNull()
   })
 })

@@ -7,7 +7,7 @@ import { launchExternalEditor, resolveExternalEditorLaunchSpec } from './externa
 
 describe.runIf(process.platform === 'win32')('custom editor command through cmd.exe', () => {
   it('delivers a spaced workspace path as one intact argument', async () => {
-    const root = mkdtempSync(join(tmpdir(), 'mio-editor-launch-'))
+    const root = mkdtempSync(join(tmpdir(), 'orca-editor-launch-'))
     try {
       const workspace = join(root, 'John Smith')
       mkdirSync(workspace)

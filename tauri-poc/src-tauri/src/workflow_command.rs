@@ -234,7 +234,7 @@ mod tests {
         let dir = std::env::temp_dir();
         let res = run_workflow_command_with_cancel(
             dir.to_str().unwrap(),
-            "echo mio-cli-ok",
+            "echo orca-cli-ok",
             None,
             DEFAULT_TIMEOUT_SECS,
             None,
@@ -243,7 +243,7 @@ mod tests {
         .unwrap();
         assert!(res.passed);
         assert_eq!(res.exit_code, 0);
-        assert!(res.output.contains("mio-cli-ok"));
+        assert!(res.output.contains("orca-cli-ok"));
     }
 
     #[tokio::test]

@@ -56,11 +56,11 @@ export function addDiffCommentDraftZone({
   createComment: SubmitDiffComment
 }): DraftZoneEntry {
   const domNode = document.createElement('div')
-  domNode.className = 'mio-diff-comment-inline'
+  domNode.className = 'orca-diff-comment-inline'
   const hosted = createHostedDiffDraftSurface(editor, domNode)
   const cardHost = hosted?.surface ?? domNode
   const marginDomNode = document.createElement('div')
-  marginDomNode.className = 'mio-diff-comment-draft-margin'
+  marginDomNode.className = 'orca-diff-comment-draft-margin'
   const disposeDomMouseDownStopper = installDiffCommentZoneMouseDownStopper(domNode)
   const disposeMarginMouseDownStopper = installDiffCommentZoneMouseDownStopper(marginDomNode)
   const root = createRoot(cardHost)

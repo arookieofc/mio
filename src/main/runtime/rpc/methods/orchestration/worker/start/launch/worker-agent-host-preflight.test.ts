@@ -38,7 +38,7 @@ it('refuses a worker whose agent its computer lacks before any terminal or Dispa
   expect(
     db.db.prepare('SELECT count(*) AS n FROM dispatch_contexts WHERE task_id = ?').get(task.id)
   ).toEqual({ n: 0 })
-  // A paired server's refusal names that server, as this Mio calls it.
+  // A paired server's refusal names that server, as this Orca calls it.
   expect(nameRefusingComputer(refused, 'g16')).toMatchObject({
     message: expect.stringContaining("Codex isn't installed on g16")
   })

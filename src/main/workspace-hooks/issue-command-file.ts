@@ -1,4 +1,4 @@
-// .mio/issue-command is local; mio.yaml supplies the tracked project default.
+// .orca/issue-command is local; orca.yaml supplies the tracked project default.
 import { readFileSync, existsSync, mkdirSync, writeFileSync, rmSync } from 'node:fs'
 import { join } from 'node:path'
 import { loadHooks } from './hooks'
@@ -13,11 +13,11 @@ import {
 
 type IssueCommandGitOptions = GitRuntimeOptions | (() => GitRuntimeOptions)
 
-const MIO_DIR = '.mio'
+const ORCA_DIR = '.orca'
 const ISSUE_COMMAND_FILENAME = 'issue-command'
 
 export function getIssueCommandFilePath(repoPath: string): string {
-  return join(repoPath, MIO_DIR, ISSUE_COMMAND_FILENAME)
+  return join(repoPath, ORCA_DIR, ISSUE_COMMAND_FILENAME)
 }
 
 export function getSharedIssueCommand(repoPath: string): string | null {
@@ -129,7 +129,7 @@ function gitWslDistro(gitOptions: IssueCommandGitOptions): string | undefined {
   }
 }
 
-/** Empty content removes the local override so the shared mio.yaml command applies. */
+/** Empty content removes the local override so the shared orca.yaml command applies. */
 export async function writeIssueCommand(
   repoPath: string,
   content: string,
@@ -144,12 +144,12 @@ export async function writeIssueCommand(
       return
     }
 
-    const mioDir = join(repoPath, MIO_DIR)
-    if (!existsSync(mioDir)) {
-      mkdirSync(mioDir, { recursive: true })
+    const orcaDir = join(repoPath, ORCA_DIR)
+    if (!existsSync(orcaDir)) {
+      mkdirSync(orcaDir, { recursive: true })
     }
     if (!(await isIssueCommandIgnoredByGit(repoPath, options))) {
-      ensureMioDirIgnored(repoPath)
+      ensureOrcaDirIgnored(repoPath)
     }
     writeFileSync(filePath, `${trimmed}\n`, 'utf-8')
   } catch (err) {
@@ -165,7 +165,7 @@ async function isIssueCommandUntracked(
   try {
     const tracked = await listTrackedPathSpecs(
       repoPath,
-      [`${MIO_DIR}/${ISSUE_COMMAND_FILENAME}`],
+      [`${ORCA_DIR}/${ISSUE_COMMAND_FILENAME}`],
       typeof options === 'function' ? options() : options
     )
     return tracked.length === 0
@@ -181,7 +181,7 @@ async function isIssueCommandIgnoredByGit(
   options: IssueCommandGitOptions = {}
 ): Promise<boolean> {
   try {
-    const issueCommandPath = `${MIO_DIR}/${ISSUE_COMMAND_FILENAME}`
+    const issueCommandPath = `${ORCA_DIR}/${ISSUE_COMMAND_FILENAME}`
     const ignored = await checkIgnoredPaths(
       repoPath,
       [issueCommandPath],
@@ -195,20 +195,20 @@ async function isIssueCommandIgnoredByGit(
   }
 }
 
-function ensureMioDirIgnored(repoPath: string): void {
+function ensureOrcaDirIgnored(repoPath: string): void {
   const gitignorePath = join(repoPath, '.gitignore')
   try {
     if (existsSync(gitignorePath)) {
       const content = readFileSync(gitignorePath, 'utf-8')
-      if (/^\.mio\/?$/m.test(content)) {
+      if (/^\.orca\/?$/m.test(content)) {
         return
       }
       const separator = content.endsWith('\n') ? '' : '\n'
-      writeFileSync(gitignorePath, `${content}${separator}.mio\n`, 'utf-8')
+      writeFileSync(gitignorePath, `${content}${separator}.orca\n`, 'utf-8')
     } else {
-      writeFileSync(gitignorePath, '.mio\n', 'utf-8')
+      writeFileSync(gitignorePath, '.orca\n', 'utf-8')
     }
   } catch {
-    console.warn('[hooks] Could not update .gitignore to exclude .mio')
+    console.warn('[hooks] Could not update .gitignore to exclude .orca')
   }
 }

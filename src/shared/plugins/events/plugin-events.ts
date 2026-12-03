@@ -19,13 +19,13 @@ import { pluginAgentSessionIdSchema } from '../workers/plugin-host-api-panel-met
  * own, remotes, credentials) can leak through the event stream.
  */
 
-/** Plugins see `main`, not the `refs/heads/main` Mio tracks internally. */
+/** Plugins see `main`, not the `refs/heads/main` Orca tracks internally. */
 export function shortPluginBranchName(branch: string): string {
   return branch.replace(/^refs\/heads\//, '')
 }
 
 /** The id `workspace.list` gives the workspace, which every workspace method takes; `workspaceId`
- *  is Mio's raw id, which they take too but which differs from it for most worktrees. Absent
+ *  is Orca's raw id, which they take too but which differs from it for most worktrees. Absent
  *  before host API 1.7. */
 const workspaceListId = lazyZodSchema(() => pluginWorkspaceIdSchema.optional())
 
@@ -64,7 +64,7 @@ export const agentStatusChangedPayloadSchema = lazyZodSchema(() =>
     workspaceListId,
     paneKey: z.string().min(1).max(2048),
     /** The pane's terminal, as `workspace.readContext` and `terminal.sendText` name it; absent when
-     *  Mio cannot tie the pane to a terminal it lists. */
+     *  Orca cannot tie the pane to a terminal it lists. */
     terminalId: z.string().min(1).max(PLUGIN_TERMINAL_ID_MAX_LENGTH).optional(),
     /** The pane's name, or its terminal title. */
     title: z.string().max(PLUGIN_WORKSPACE_LABEL_MAX_LENGTH).optional(),
@@ -83,7 +83,7 @@ export const agentStatusChangedPayloadSchema = lazyZodSchema(() =>
         stateStartedAt: z.number().finite()
       })
       .optional(),
-    /** The agent's own session id, which `agent.resume` takes; absent when Mio has none, and
+    /** The agent's own session id, which `agent.resume` takes; absent when Orca has none, and
      *  before host API 1.8. */
     sessionId: pluginAgentSessionIdSchema.optional()
   })
@@ -111,11 +111,11 @@ export const PLUGIN_EVENT_SUMMARIES: Record<PluginEventName, string> = {
   'workspace.removed':
     'A worktree workspace was removed; `workspaceListId` (host API 1.7) is the id `workspace.list` gave it.',
   'agent.status.changed':
-    'An agent in a terminal pane changed status; `workspaceId` is null when Mio cannot tie the pane to a workspace, `workspaceListId` (host API 1.7) is the id `workspace.list` gives that workspace, `terminalId` names its terminal when Mio lists it, and `sessionId` (host API 1.8) is what `agent.resume` takes.',
+    'An agent in a terminal pane changed status; `workspaceId` is null when Orca cannot tie the pane to a workspace, `workspaceListId` (host API 1.7) is the id `workspace.list` gives that workspace, `terminalId` names its terminal when Orca lists it, and `sessionId` (host API 1.8) is what `agent.resume` takes.',
   'workspace.changed':
     'The focused workspace changed, or its terminals were opened, closed or renamed; `context` is what `workspace.readContext` now answers, its `workspaceId` included. Each new subscriber first gets the current context.',
   'editor.typography.changed':
-    "What Mio's file editor uses changed (a setting or the editor zoom); the payload is what `editor.readTypography` now answers. Needs no capability."
+    "What Orca's file editor uses changed (a setting or the editor zoom); the payload is what `editor.readTypography` now answers. Needs no capability."
 }
 
 export type PluginEventPayload<E extends PluginEventName> = z.infer<

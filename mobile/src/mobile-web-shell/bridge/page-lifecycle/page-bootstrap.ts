@@ -3,14 +3,17 @@ import type { BridgeRpcClient } from '../client-state/bridge-rpc-client-contract
 import type { BridgeRpcClientDiagnostic } from '../client-state/bridge-client-diagnostics'
 import type { BridgeShellSession } from '../client-state/bridge-client-session'
 import type { BridgeInitRoute } from '../protocol/bridge-init-route'
-import { createMioBridgePageTransport, readMioBridgePageChannel } from './mio-bridge-page-channel'
+import {
+  createOrcaBridgePageTransport,
+  readOrcaBridgePageChannel
+} from './orca-bridge-page-channel'
 
 // Stamp boot progress to distinguish no script, thrown startup and unanswered shell; unbridged and shell-too-old are terminal states.
 export type PageMountState = 'started' | 'unbridged' | 'shell-too-old' | 'shell-ready' | 'mounted'
 
-export const PAGE_MOUNT_STATE_KEY = 'mioWebEntry'
-export const PAGE_SESSION_ID_KEY = 'mioWebSessionId'
-export const PAGE_BUILD_ID_KEY = 'mioWebBuildId'
+export const PAGE_MOUNT_STATE_KEY = 'orcaWebEntry'
+export const PAGE_SESSION_ID_KEY = 'orcaWebSessionId'
+export const PAGE_BUILD_ID_KEY = 'orcaWebBuildId'
 
 export type PageMountTarget = { dataset: DOMStringMap }
 
@@ -31,12 +34,12 @@ export function createPageDiagnosticReporter(): (diagnostic: BridgeRpcClientDiag
 
 // Create one client before render: the channel’s single onmessage slot would let a second silently steal frames.
 export function createShellPageClient(): BridgeRpcClient | null {
-  const channel = readMioBridgePageChannel()
+  const channel = readOrcaBridgePageChannel()
   if (channel === null) {
     return null
   }
   return createBridgeRpcClient({
-    ...createMioBridgePageTransport(channel),
+    ...createOrcaBridgePageTransport(channel),
     onDiagnostic: createPageDiagnosticReporter()
   })
 }

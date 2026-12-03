@@ -25,9 +25,9 @@ import type { RuntimeTerminalTitleEvidence } from './runtime-worktree-ps-activit
 import type { RuntimeWorktreeAgentSource } from './runtime-worktree-agent-source'
 import { structuredAgentSessionIdFromTabId } from '../../../../shared/agent-session/view/structured-agent-session-tab-id'
 import {
-  formatMioSessionAddress,
-  isMioSessionId
-} from '../../../../shared/agent-session/identity/mio-session-address'
+  formatOrcaSessionAddress,
+  isOrcaSessionId
+} from '../../../../shared/agent-session/identity/orca-session-address'
 
 type OrchestrationDisplay = {
   taskTitle?: string | null
@@ -35,14 +35,14 @@ type OrchestrationDisplay = {
   parentPaneKey?: string | null
 }
 
-/** A terminal agent by its handle; a chat by its Mio session address. */
+/** A terminal agent by its handle; a chat by its Orca session address. */
 function agentAddress(source: RuntimeWorktreeAgentSource): string | undefined {
   if (source.terminalHandle) {
     return source.terminalHandle
   }
   const sessionId =
     source.structuredHost && source.tabId ? structuredAgentSessionIdFromTabId(source.tabId) : null
-  return sessionId && isMioSessionId(sessionId) ? formatMioSessionAddress(sessionId) : undefined
+  return sessionId && isOrcaSessionId(sessionId) ? formatOrcaSessionAddress(sessionId) : undefined
 }
 
 const UNLISTED: AgentListVerdict = { listed: false }
@@ -115,7 +115,7 @@ export function attachRuntimeWorktreeAgentRows(args: {
     const row: RuntimeWorktreeAgentRow = {
       paneKey: source.paneKey,
       ...(address ? { address } : {}),
-      ...(source.mioSessionId ? { mioSessionId: source.mioSessionId } : {}),
+      ...(source.orcaSessionId ? { orcaSessionId: source.orcaSessionId } : {}),
       parentPaneKey,
       state: source.state,
       ...(source.workingMode ? { workingMode: source.workingMode } : {}),

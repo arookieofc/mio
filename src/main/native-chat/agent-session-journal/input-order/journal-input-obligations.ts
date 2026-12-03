@@ -268,7 +268,7 @@ export function journalInputPresentationMember(
   }
   const identity = parseAgentJournalItemKey(itemId)
   return (
-    identity?.provider !== 'mio' ||
+    identity?.provider !== 'orca' ||
     !state.inputs.rejections.has(identity.clientMessageId) ||
     state.inputs.presentations.has(identity.clientMessageId)
   )

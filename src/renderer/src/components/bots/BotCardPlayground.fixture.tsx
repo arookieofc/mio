@@ -60,25 +60,25 @@ const localBot: Bot = {
 
 const SOULS = {
   [releaseBot.id]:
-    '# Bot-Release-Manager\n\nHelp Mio ship daily releases by identifying blockers, coordinating release cuts, scanning for regressions.\n'
+    '# Bot-Release-Manager\n\nHelp Orca ship daily releases by identifying blockers, coordinating release cuts, scanning for regressions.\n'
 }
 
 // The bot's home lists locally here, so its workers nest under it the simple way; the bot itself is m4's.
 const home = makeFolderWorkspace({
   id: releaseBot.folderWorkspaceId,
   name: releaseBot.name,
-  folderPath: `~/.mio/bots/${releaseBot.folder}`
+  folderPath: `~/.orca/bots/${releaseBot.folder}`
 })
 const docsHome = makeFolderWorkspace({
   id: localBot.folderWorkspaceId,
   name: localBot.name,
-  folderPath: `~/.mio/bots/${localBot.folder}`
+  folderPath: `~/.orca/bots/${localBot.folder}`
 })
 
 const repo: Repo = {
-  id: 'mio',
-  path: '/src/mio',
-  displayName: 'mio',
+  id: 'orca',
+  path: '/src/orca',
+  displayName: 'orca',
   badgeColor: '',
   addedAt: 1,
   executionHostId: 'local'
@@ -102,9 +102,9 @@ const LINES: Line[] = [
 
 const worktrees = LINES.map((line) =>
   makeWorktree({
-    id: `mio::/src/mio/${line.name}`,
+    id: `orca::/src/orca/${line.name}`,
     repoId: repo.id,
-    path: `/src/mio/${line.name}`,
+    path: `/src/orca/${line.name}`,
     branch: line.name,
     displayName: line.title
   })
@@ -133,7 +133,7 @@ const homeChat: AgentStatusEntry = {
   stateHistory: [],
   toolName: 'Bash',
   toolInput:
-    'cd ~/.mio/bots/bot-release-manager; "${MIO_CLI_COMMAND:-mio}" orchestration dispatch --task "Cut RC 1.4.232" --worktree new --agent claude'
+    'cd ~/.orca/bots/bot-release-manager; "${ORCA_CLI_COMMAND:-orca}" orchestration dispatch --task "Cut RC 1.4.232" --worktree new --agent claude'
 }
 
 function treeChat(

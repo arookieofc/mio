@@ -7,7 +7,7 @@ import type {
 import { callRuntimeResult } from '../runtime/client/web-runtime-calls'
 
 /**
- * Folder workspaces are owned by the local miod runtime in Tauri, just as they
+ * Folder workspaces are owned by the local orcad runtime in Tauri, just as they
  * are owned by the paired runtime in the browser client.
  */
 export function createWebFolderWorkspacesApi(): NonNullable<

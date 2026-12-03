@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { RpcDispatcher } from '../../dispatcher'
 import type { RpcRequest } from '../../core'
 import type { RpcCallerScope } from '../../callers/rpc-caller-scope'
-import { MioRuntimeService } from '../../../mio-runtime'
+import { OrcaRuntimeService } from '../../../orca-runtime'
 import { SSH_EDITABLE_TARGET_FIELDS } from '../../../../../shared/remote-runtime/ssh/ssh-target-management'
 import { SSH_METHODS } from './ssh'
 
@@ -49,7 +49,7 @@ const storedTarget = {
   owner: undefined
 }
 
-const runtime = new MioRuntimeService()
+const runtime = new OrcaRuntimeService()
 
 function dispatch(method: string, params?: unknown, callerScope?: RpcCallerScope) {
   const dispatcher = new RpcDispatcher({ runtime, methods: SSH_METHODS, callerScope })

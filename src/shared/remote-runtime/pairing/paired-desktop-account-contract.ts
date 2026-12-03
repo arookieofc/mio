@@ -1,12 +1,12 @@
 import { z } from 'zod'
 import { lazyZodSchema } from '../../schema/lazy-zod-schema'
 
-// A paired desktop says which Mio account it is signed in to (null: none), on each ready control
+// A paired desktop says which Orca account it is signed in to (null: none), on each ready control
 // socket and when it switches, with its computer's name. The host keeps it on the device's row and
 // that socket; a plain claim, not proof.
-export const DECLARE_MIO_ACCOUNT_METHOD = 'host.declareAccount'
+export const DECLARE_ORCA_ACCOUNT_METHOD = 'host.declareAccount'
 
-export const DeclareMioAccountParamsSchema = lazyZodSchema(() =>
+export const DeclareOrcaAccountParamsSchema = lazyZodSchema(() =>
   z
     .object({
       account: z
@@ -23,4 +23,4 @@ export const DeclareMioAccountParamsSchema = lazyZodSchema(() =>
     .strict()
 )
 
-export type DeclareMioAccountParams = z.infer<typeof DeclareMioAccountParamsSchema>
+export type DeclareOrcaAccountParams = z.infer<typeof DeclareOrcaAccountParamsSchema>

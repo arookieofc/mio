@@ -40,7 +40,7 @@ import {
   type PluginListFilter
 } from './plugin-list-filter'
 import { PluginDetailPage } from '../page/PluginDetailPage'
-import { useMioVersion, type PluginPageNavigation } from '../state/use-plugin-page-navigation'
+import { useOrcaVersion, type PluginPageNavigation } from '../state/use-plugin-page-navigation'
 import type { PluginLogsState } from '../state/use-plugin-logs'
 
 function resultCountLabel(count: number, t: Translate = translate): string {
@@ -132,8 +132,14 @@ export function PluginManager({
     isFromInstallLink
   })
   const prefetch = usePluginHoverPrefetch(catalog.fetchPreview)
-  const mioVersion = useMioVersion()
-  const entries = usePluginManagerEntries(plugins, catalog.listings, catalog.sources, mioVersion, t)
+  const orcaVersion = useOrcaVersion()
+  const entries = usePluginManagerEntries(
+    plugins,
+    catalog.listings,
+    catalog.sources,
+    orcaVersion,
+    t
+  )
   const allEntries = [...entries.installed, ...entries.available]
   const query = search.trim()
   const filterSize = pluginFilterSize(listFilter)
@@ -166,7 +172,7 @@ export function PluginManager({
     install,
     prefetch,
     openEntry,
-    mioVersion,
+    orcaVersion,
     refreshing: catalog.refreshBusy,
     installedHandlers: rowHandlers,
     busyPluginKeys
@@ -256,7 +262,7 @@ export function PluginManager({
         key={updateDialog.opens}
         open={updateDialog.entries !== null}
         entries={updateDialog.entries ?? []}
-        mioVersion={mioVersion}
+        orcaVersion={orcaVersion}
         onClose={updateDialog.close}
         onUpdated={onInstalled}
       />
@@ -288,7 +294,7 @@ export function PluginManager({
           key={openedEntry.pluginKey}
           entry={openedEntry}
           busy={busyPluginKeys.has(openedEntry.pluginKey)}
-          mioVersion={mioVersion}
+          orcaVersion={orcaVersion}
           logsState={logsByPlugin[openedEntry.pluginKey]}
           handlers={rowHandlers}
           fetchPreview={catalog.fetchPreview}
@@ -363,7 +369,7 @@ export function PluginManager({
             {!narrowed && !catalog.loading && !pluginsLoading && !pluginsError ? (
               <PluginCatalogHighlights
                 entries={allEntries}
-                mioVersion={mioVersion}
+                orcaVersion={orcaVersion}
                 cardHandlers={cardHandlers}
               />
             ) : null}

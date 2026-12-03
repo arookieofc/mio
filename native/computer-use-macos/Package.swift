@@ -3,35 +3,35 @@
 import PackageDescription
 
 let package = Package(
-    name: "MioComputerUseMacOS",
+    name: "OrcaComputerUseMacOS",
     platforms: [
         // Keep equal to MACOS_DEPLOYMENT_TARGET, the helper's LSMinimumSystemVersion (#20418).
         .macOS("13.4")
     ],
     products: [
         .library(
-            name: "MioComputerUseMacOSCore",
-            targets: ["MioComputerUseMacOSCore"]
+            name: "OrcaComputerUseMacOSCore",
+            targets: ["OrcaComputerUseMacOSCore"]
         ),
         .executable(
-            name: "mio-computer-use-macos",
-            targets: ["MioComputerUseMacOS"]
+            name: "orca-computer-use-macos",
+            targets: ["OrcaComputerUseMacOS"]
         )
     ],
     targets: [
         .target(
-            name: "MioComputerUseMacOSCore",
-            path: "Sources/MioComputerUseMacOSCore"
+            name: "OrcaComputerUseMacOSCore",
+            path: "Sources/OrcaComputerUseMacOSCore"
         ),
         .executableTarget(
-            name: "MioComputerUseMacOS",
-            dependencies: ["MioComputerUseMacOSCore"],
-            path: "Sources/MioComputerUseMacOS"
+            name: "OrcaComputerUseMacOS",
+            dependencies: ["OrcaComputerUseMacOSCore"],
+            path: "Sources/OrcaComputerUseMacOS"
         ),
         .testTarget(
-            name: "MioComputerUseMacOSTests",
-            dependencies: ["MioComputerUseMacOSCore"],
-            path: "Tests/MioComputerUseMacOSTests"
+            name: "OrcaComputerUseMacOSTests",
+            dependencies: ["OrcaComputerUseMacOSCore"],
+            path: "Tests/OrcaComputerUseMacOSTests"
         )
     ]
 )

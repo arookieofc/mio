@@ -120,7 +120,7 @@ async function executeParsedSkillInstallRequest(
       scope: destination.scope,
       homeDirectory: destination.homeDirectory,
       workspaceDirectory: destination.workspaceDirectory,
-      mioStateDirectory: dependencies.stateDirectory,
+      orcaStateDirectory: dependencies.stateDirectory,
       detectedProviders,
       providerRootOverrides,
       destinationIdentity: destination.destinationIdentity,
@@ -145,7 +145,7 @@ async function executeParsedSkillInstallRequest(
       name: request.package.packageId,
       packageDigest: request.package.packageDigest,
       placements: [],
-      errmiotegory: failure.code,
+      errorCategory: failure.code,
       failure
     }
   } finally {

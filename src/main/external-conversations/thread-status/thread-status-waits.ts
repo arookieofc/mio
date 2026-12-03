@@ -79,7 +79,7 @@ export class ThreadStatusWaits {
   }
 
   /** Whether a saved line may already be in the thread: any but one this process kept unsent. A
-   *  line saved before a restart, or by an older Mio, may have gone out with no answer seen. */
+   *  line saved before a restart, or by an older Orca, may have gone out with no answer seen. */
   mayHavePosted(id: string, replyId: string | undefined): boolean {
     return replyId !== undefined && this.unsent.get(id) !== replyId
   }

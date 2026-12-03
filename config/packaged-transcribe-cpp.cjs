@@ -74,16 +74,7 @@ function copyPackagedTranscribeCpp(readPackage, resourcesDir, electronPlatformNa
   }
   for (const { name, packageDir } of packages) {
     const target = join(resourcesDir, 'node_modules', ...name.split('/'))
-    // The bundled Linux Node uses glibc; linuxdeploy also inspects unused native addons.
-    const muslVariant =
-      name === `@koromix/koffi-linux-${architecture}`
-        ? join(packageDir, `musl_${architecture}`)
-        : null
-    cpSync(packageDir, target, {
-      recursive: true,
-      dereference: true,
-      filter: (source) => source !== muslVariant
-    })
+    cpSync(packageDir, target, { recursive: true, dereference: true })
   }
   if (electronPlatformName === 'win32') {
     copyWindowsCrt(join(resourcesDir, 'node_modules', ...packages[3].name.split('/')))

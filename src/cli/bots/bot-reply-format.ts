@@ -1,7 +1,7 @@
-// What `mio bot reply` prints for each thing it did.
+// What `orca bot reply` prints for each thing it did.
 import type { ActionResult } from '../slack/slack-action-format'
 
-// notices: why the reply can't wake an Mio bot it mentions.
+// notices: why the reply can't wake an Orca bot it mentions.
 export type ConnectorReply = { status: 'posted' | 'queued'; place?: string; notices?: string[] }
 
 export type BotReplyResult = {
@@ -19,7 +19,7 @@ export function formatOffered(offered: NonNullable<BotReplyResult['offered']>): 
   }
   return [
     offered.queued
-      ? `Sent with ${offered.choices} buttons; Mio Cloud will post it to ${place}.${offered.unconfirmed ? " Mio couldn't confirm it posted; read the thread before sending it again." : ''}`
+      ? `Sent with ${offered.choices} buttons; Orca Cloud will post it to ${place}.${offered.unconfirmed ? " Orca couldn't confirm it posted; read the thread before sending it again." : ''}`
       : `Posted to ${place} with ${offered.choices} buttons.`,
     // The agent waits on this, so it should know what a press looks like when it comes.
     "A press comes back to you as that person's next message in this thread, with the button's label as its text.",
@@ -30,7 +30,9 @@ export function formatOffered(offered: NonNullable<BotReplyResult['offered']>): 
 export function formatReply(reply: ConnectorReply): string {
   const place = reply.place ?? 'the thread'
   return [
-    reply.status === 'posted' ? `Posted to ${place}.` : `Sent; Mio Cloud will post it to ${place}.`,
+    reply.status === 'posted'
+      ? `Posted to ${place}.`
+      : `Sent; Orca Cloud will post it to ${place}.`,
     ...(reply.notices ?? [])
   ].join('\n')
 }
@@ -43,11 +45,11 @@ export function formatAttached(attached: NonNullable<BotReplyResult['attached']>
       ? `${attached.files} files, one message each,`
       : `${attached.files} files`
   const place = attached.place ?? attached.target?.label ?? 'the thread'
-  const queued = `${what} went to Mio Cloud, which posts ${one ? 'it' : 'them'} to ${place} shortly.`
+  const queued = `${what} went to Orca Cloud, which posts ${one ? 'it' : 'them'} to ${place} shortly.`
   const status = !attached.queued
     ? `${what} posted to ${place}.`
     : attached.unconfirmed
-      ? `${queued} Mio couldn't confirm they posted; read the thread before sending them again.`
+      ? `${queued} Orca couldn't confirm they posted; read the thread before sending them again.`
       : queued
   return [status, ...(attached.notices ?? [])].join('\n')
 }

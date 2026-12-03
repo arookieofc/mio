@@ -14,7 +14,7 @@ describe('lazy RPC method registry partition', () => {
       const declaredStreaming = new Set(group.streamingNames ?? [])
       for (const method of loaded) {
         expect(eagerNames.has(method.name)).toBe(false)
-        expect(seenLazyNames.has(method.name), method.name).toBe(false)
+        expect(seenLazyNames.has(method.name)).toBe(false)
         expect(group.matches(method.name)).toBe(true)
         expect(declaredStreaming.has(method.name)).toBe(isStreamingMethod(method))
         seenLazyNames.add(method.name)

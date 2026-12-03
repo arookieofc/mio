@@ -3,11 +3,11 @@ import { compareAppVersions } from '../../../src/shared/app-lifecycle/identity/a
 import type { AppUpdateCheckResult, AppUpdateSource } from './app-update-source'
 import { isNewerReleaseVersion } from './app-update-source'
 
-const REPO_API = 'https://api.github.com/repos/arookieofc/mio'
+const REPO_API = 'https://api.github.com/repos/stablyai/orca'
 // Use tag refs: newest-first release/Atom windows can fill with desktop releases and hide mobile updates; Android releases all carry prerelease flag.
-/** com.arookieofc.mio.app releases: Google's Play-signed universal APK. */
+/** dev.orca.app releases: Google's Play-signed universal APK. */
 export const ANDROID_RELEASE_TAG_PREFIX = 'android-v'
-/** com.arookieofc.mio.mobile releases, signed with the Expo debug key. */
+/** com.stably.orca.mobile releases, signed with the Expo debug key. */
 export const RETIRED_ANDROID_RELEASE_TAG_PREFIX = 'mobile-android-v'
 // Probe bounded older candidates: workflow tags before APK build, so failed build can leave unpublished tag.
 const MAX_RELEASE_PROBES = 3

@@ -3,14 +3,14 @@ import { join } from 'node:path'
 
 export function buildInstallFixture(root: string): void {
   mkdirSync(root, { recursive: true })
-  writeFileSync(join(root, 'Mio.exe'), 'exe-bytes')
-  const processHostDir = join(root, 'resources', 'node_modules', '@mio', 'process-host')
+  writeFileSync(join(root, 'Orca.exe'), 'exe-bytes')
+  const processHostDir = join(root, 'resources', 'node_modules', '@orca', 'process-host')
   mkdirSync(join(processHostDir, 'dist'), { recursive: true })
   mkdirSync(join(processHostDir, 'src'), { recursive: true })
   writeFileSync(
     join(processHostDir, 'package.json'),
     JSON.stringify({
-      name: '@mio/process-host',
+      name: '@orca/process-host',
       type: 'commonjs',
       exports: {
         '.': { default: './dist/run-process.js' },
@@ -47,14 +47,14 @@ export function buildInstallFixture(root: string): void {
     mkdirSync(join(prebuildsRoot, arch), { recursive: true })
     writeFileSync(join(prebuildsRoot, arch, 'pty.node'), `${arch}-prebuild`)
   }
-  const registryDir = join(root, 'resources', 'node_modules', '@mio', 'windows-registry')
+  const registryDir = join(root, 'resources', 'node_modules', '@orca', 'windows-registry')
   mkdirSync(join(registryDir, 'build', 'Release', 'obj'), { recursive: true })
   const actualRegistryDir = join(import.meta.dirname, '../../../../../../native/windows-registry')
   for (const name of ['package.json', 'index.js']) {
     cpSync(join(actualRegistryDir, name), join(registryDir, name))
   }
-  writeFileSync(join(registryDir, 'build', 'Release', 'mio_windows_registry.node'), 'native')
-  writeFileSync(join(registryDir, 'build', 'Release', 'mio_windows_registry.pdb'), 'symbols')
+  writeFileSync(join(registryDir, 'build', 'Release', 'orca_windows_registry.node'), 'native')
+  writeFileSync(join(registryDir, 'build', 'Release', 'orca_windows_registry.pdb'), 'symbols')
   writeFileSync(join(registryDir, 'build', 'Release', 'obj', 'addon.obj'), 'intermediate')
   const processTreeDir = join(root, 'resources', 'node_modules', '@vscode', 'windows-process-tree')
   mkdirSync(join(processTreeDir, 'build', 'Release'), { recursive: true })

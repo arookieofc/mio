@@ -5,8 +5,8 @@ import WorktreeCard from './WorktreeCard'
 
 const repo: Repo = {
   id: 'bot-line-preview',
-  path: '/preview/mio',
-  displayName: 'mio',
+  path: '/preview/orca',
+  displayName: 'orca',
   badgeColor: '',
   addedAt: 1
 }
@@ -15,7 +15,7 @@ function worktree(id: string, displayName: string, repoId = repo.id): Worktree {
     id,
     displayName,
     repoId,
-    path: `/preview/mio/${id}`,
+    path: `/preview/orca/${id}`,
     branch: id,
     head: 'abc123',
     isBare: false,

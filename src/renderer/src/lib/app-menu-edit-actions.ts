@@ -1,4 +1,4 @@
-export const APP_MENU_EDIT_ACTION_EVENT = 'mio-app-menu-edit-action'
+export const APP_MENU_EDIT_ACTION_EVENT = 'orca-app-menu-edit-action'
 
 export type AppMenuEditAction = 'undo' | 'redo'
 

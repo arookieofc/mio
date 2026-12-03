@@ -1,5 +1,5 @@
 import { join } from 'node:path'
-import { runProcess } from '@mio/process-host'
+import { runProcess } from '@orca/process-host'
 
 const SHIPIT_BINARY_SUFFIX = '/Squirrel.framework/Resources/ShipIt'
 

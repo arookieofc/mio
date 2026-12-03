@@ -50,8 +50,8 @@ function getWorktreeVisibilityMenuLabel(
   )
   return visibility === 'show'
     ? t(
-        'auto.components.sidebar.repoHeaderProjectActions.hideNonMioWorktrees',
-        'Hide non-Mio worktrees'
+        'auto.components.sidebar.repoHeaderProjectActions.hideNonOrcaWorktrees',
+        'Hide non-Orca worktrees'
       )
     : t(
         'auto.components.sidebar.repoHeaderProjectActions.showHiddenWorktrees',

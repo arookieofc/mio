@@ -10,7 +10,7 @@ import {
   isAgentSessionHostStatusPresentation,
   type AgentSessionHostStatusPresentation
 } from '../../../agent-session/view/agent-session-host-status-rows'
-import { AGENT_SESSION_MIO_STOP_PRESENTATION } from '../../../agent-session/lifecycle/stopping/agent-session-mio-stop'
+import { AGENT_SESSION_ORCA_STOP_PRESENTATION } from '../../../agent-session/lifecycle/stopping/agent-session-orca-stop'
 import { NATIVE_CHAT_STOPPED_BEFORE_START_PRESENTATION } from '../pending-sends/native-chat-stopped-before-start'
 import { AGENT_SESSION_FORKED_FROM_PRESENTATION } from '../../../agent-session/lifecycle/records/agent-session-fork'
 import type { NativeChatBlock, NativeChatTextBlock } from '../../native-chat-types'
@@ -108,13 +108,13 @@ export function nativeChatNoticeLook(block: NativeChatTextBlock): NativeChatNoti
   if (presentation === NATIVE_CHAT_STOPPED_BEFORE_START_PRESENTATION) {
     return { kind: 'aside' }
   }
-  // Mio stopped the reply, not the agent: stored red for clients that predate it, read as a notice.
-  if (presentation === AGENT_SESSION_MIO_STOP_PRESENTATION) {
+  // Orca stopped the reply, not the agent: stored red for clients that predate it, read as a notice.
+  if (presentation === AGENT_SESSION_ORCA_STOP_PRESENTATION) {
     return { kind: 'line', tone: 'notice' }
   }
   const modelFallback =
     !block.failure &&
-    !block.mioStop &&
+    !block.orcaStop &&
     (presentation === undefined || presentation === AGENT_SESSION_TURN_NOTICE_PRESENTATION) &&
     (block.tone === undefined || block.tone === 'notice')
       ? readClaudeModelFallbackFrame(block.providerFrame)
@@ -130,7 +130,7 @@ export function nativeChatNoticeLook(block: NativeChatTextBlock): NativeChatNoti
     return { kind: 'account-switch', ...accountSwitch }
   }
   // Declared notification kinds select disclosure; prose and nested failures do not.
-  if (presentation === undefined && !block.failure && !block.mioStop) {
+  if (presentation === undefined && !block.failure && !block.orcaStop) {
     const frame = block.providerFrame
     const denial = readCodexAutoReviewDenialFrame(frame)
     if (denial) {

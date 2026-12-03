@@ -95,9 +95,9 @@ export function formatProfileStateStartupFailure(
         ),
         translate(
           'profileState.startupFailure.repairCommand',
-          'Stop Mio, then run `{{command}}` to repair only the damaged parts and keep everything else. Mio keeps a copy of the damaged file.',
+          'Stop Orca, then run `{{command}}` to repair only the damaged parts and keep everything else. Orca keeps a copy of the damaged file.',
           {
-            command: `mio profile state rollback --repair --profile-id ${error.profileId}`
+            command: `orca profile state rollback --repair --profile-id ${error.profileId}`
           }
         ),
         sqlitePath,
@@ -105,8 +105,8 @@ export function formatProfileStateStartupFailure(
           'profileState.startupFailure.restoreWholeBackup',
           'To restore a whole backup instead, run `{{exportsCommand}}`, then `{{rollbackCommand}}`.',
           {
-            exportsCommand: 'mio profile state exports',
-            rollbackCommand: 'mio profile state rollback --backup <id>'
+            exportsCommand: 'orca profile state exports',
+            rollbackCommand: 'orca profile state rollback --backup <id>'
           }
         )
       ].join('\n')
@@ -114,7 +114,7 @@ export function formatProfileStateStartupFailure(
     return [
       translate(
         'profileState.startupFailure.sqliteUnreadable',
-        'Mio cannot safely open the active profile because its SQLite state is unreadable.'
+        'Orca cannot safely open the active profile because its SQLite state is unreadable.'
       ),
       translate('profileState.startupFailure.legacyJsonPath', 'Legacy JSON path: {{path}}', {
         path: error.dataFile
@@ -126,15 +126,15 @@ export function formatProfileStateStartupFailure(
       retainedExports,
       translate(
         'profileState.startupFailure.chooseRecoveryArtifact',
-        'Stop Mio, then run `{{command}}` and choose a known-good recovery artifact.',
-        { command: 'mio profile state exports' }
+        'Stop Orca, then run `{{command}}` and choose a known-good recovery artifact.',
+        { command: 'orca profile state exports' }
       ),
       translate(
         'profileState.startupFailure.restoreCommands',
         'Restore SQLite with `{{backupCommand}}`, or restore a JSON export with `{{revisionCommand}}`.',
         {
-          backupCommand: 'mio profile state rollback --backup <id>',
-          revisionCommand: 'mio profile state rollback --revision <revision>'
+          backupCommand: 'orca profile state rollback --backup <id>',
+          revisionCommand: 'orca profile state rollback --revision <revision>'
         }
       )
     ].join('\n')
@@ -144,7 +144,7 @@ export function formatProfileStateStartupFailure(
     return [
       translate(
         'profileState.startupFailure.authorityAmbiguous',
-        'Mio cannot safely choose a profile-state authority: {{detail}}',
+        'Orca cannot safely choose a profile-state authority: {{detail}}',
         { detail: error.message }
       ),
       translate(
@@ -153,24 +153,24 @@ export function formatProfileStateStartupFailure(
       ),
       translate(
         'profileState.startupFailure.authorityCopyFirst',
-        'Stop Mio and copy the profile directory before choosing which state to keep.'
+        'Stop Orca and copy the profile directory before choosing which state to keep.'
       ),
       translate(
         'profileState.startupFailure.authorityKeepJson',
         'To keep the current JSON, including edits from an older build, run `{{command}}`. This archives both copies and does not merge their contents.',
-        { command: 'mio profile state rollback --current-json' }
+        { command: 'orca profile state rollback --current-json' }
       ),
       translate(
         'profileState.startupFailure.authorityInspect',
         'Run `{{command}}` to inspect retained recovery points.',
-        { command: 'mio profile state exports' }
+        { command: 'orca profile state exports' }
       ),
       translate(
         'profileState.startupFailure.authorityRestore',
         'Use `{{backupCommand}}` or `{{revisionCommand}}` only after selecting the state you want to restore.',
         {
-          backupCommand: 'mio profile state rollback --backup <id>',
-          revisionCommand: 'mio profile state rollback --revision <revision>'
+          backupCommand: 'orca profile state rollback --backup <id>',
+          revisionCommand: 'orca profile state rollback --revision <revision>'
         }
       )
     ].join('\n')
@@ -188,19 +188,19 @@ export function formatProfileStateStartupFailure(
   if (failureClass === 'newer-schema') {
     return translate(
       'profileState.startupFailure.newerSchema',
-      'This profile was saved by a newer version of Mio. Open it with that version or a newer release. Your profile has not been changed.'
+      'This profile was saved by a newer version of Orca. Open it with that version or a newer release. Your profile has not been changed.'
     )
   }
   if (failureClass === 'revision-conflict') {
     return translate(
       'profileState.startupFailure.revisionConflict',
-      'The active profile changed while Mio was starting. Close other Mio processes using this profile, then restart Mio.'
+      'The active profile changed while Orca was starting. Close other Orca processes using this profile, then restart Orca.'
     )
   }
   if (failureClass === 'writer-unavailable') {
     return translate(
       'profileState.startupFailure.writerUnavailable',
-      'Mio could not start profile persistence. Restart Mio; if the problem continues, repair or reinstall this build.'
+      'Orca could not start profile persistence. Restart Orca; if the problem continues, repair or reinstall this build.'
     )
   }
 
@@ -215,16 +215,16 @@ export function profileStatePublicationFailureText(
   return [
     translate(
       'profileState.startupFailure.publicationUnavailable',
-      'Mio could not safely publish profile state in {{directory}}.',
+      'Orca could not safely publish profile state in {{directory}}.',
       { directory }
     ),
     translate(
       'profileState.startupFailure.publicationNeedsHardLinks',
-      'This location must support hard links, and Mio needs permission to create them.'
+      'This location must support hard links, and Orca needs permission to create them.'
     ),
     translate(
       'profileState.startupFailure.publicationMoveData',
-      'Close Mio and miod before checking folder permissions or moving the complete Mio data directory to a writable local filesystem that supports hard links, such as APFS, NTFS, or ext4.'
+      'Close Orca and orcad before checking folder permissions or moving the complete Orca data directory to a writable local filesystem that supports hard links, such as APFS, NTFS, or ext4.'
     ),
     translate(
       'profileState.startupFailure.publicationKeepFiles',

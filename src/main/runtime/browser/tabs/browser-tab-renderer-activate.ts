@@ -5,7 +5,7 @@ import {
   type RuntimeDesktopWindow
 } from '../../construction/runtime-desktop-surface'
 
-/** Asks the renderer, which owns Mio's tab model, to make one browser page the active tab. */
+/** Asks the renderer, which owns Orca's tab model, to make one browser page the active tab. */
 export async function activateBrowserTabInRenderer(
   win: RuntimeDesktopWindow,
   browserPageId: string

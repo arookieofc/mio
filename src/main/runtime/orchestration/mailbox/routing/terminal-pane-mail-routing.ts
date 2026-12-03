@@ -1,4 +1,4 @@
-import { MIO_LAYOUT_OWNER_IS_MAIN } from '../../../../../shared/workspace-layout/layout-owner-switch'
+import { ORCA_LAYOUT_OWNER_IS_MAIN } from '../../../../../shared/workspace-layout/layout-owner-switch'
 import type { TerminalIdentityReadContext } from '../../../terminal/query/terminal-identity-read-context'
 import { ptyRecordForPaneKey } from '../../../terminal/query/pty-pane-record'
 import type { RuntimeTerminalAgentPresenceOptions } from '../../../terminal/query/runtime-terminal-agent-presence'
@@ -33,7 +33,7 @@ import { resolveTerminalIdentityFromProbes } from '../../../terminal/identity/te
 import { observeChatWorkerWorking } from '../../workers/turn-stops/chat-worker-turn-stops'
 import { ChatWorkerModelWait } from '../../workers/turn-stops/chat-worker-model-wait'
 
-export abstract class MioRuntimeWithGetPtyRecordForPaneKey extends RuntimeSleptAgentWakes {
+export abstract class OrcaRuntimeWithGetPtyRecordForPaneKey extends RuntimeSleptAgentWakes {
   protected terminalIdentitySources = () => ({
     handles: this.handles,
     sshTerminals: this.orchestrationCompatibilitySshTerminals,
@@ -54,7 +54,7 @@ export abstract class MioRuntimeWithGetPtyRecordForPaneKey extends RuntimeSleptA
         ptys: this.ptysById,
         leafKey: (tab, leaf) => this.getLeafKey(tab, leaf),
         capturePaneOf: () => this.captureTerminalPaneReader(),
-        ...(!MIO_LAYOUT_OWNER_IS_MAIN
+        ...(!ORCA_LAYOUT_OWNER_IS_MAIN
           ? {
               paneOf: (pty: Parameters<typeof this.paneOfPty>[0]) => this.paneOfPty(pty),
               leavesForId: (id: string) => this.terminalIdentity.paneCandidates.leavesForId(id),

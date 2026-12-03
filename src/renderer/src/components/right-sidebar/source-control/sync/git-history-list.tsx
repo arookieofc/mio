@@ -232,7 +232,7 @@ export function GitHistoryList({
           <p>
             {t(
               'source-control.history.update-host',
-              'Restart Mio or update the execution host to load older commits.'
+              'Restart Orca or update the execution host to load older commits.'
             )}
           </p>
         ) : (

@@ -42,7 +42,7 @@ if (!process.env.G1_LOCAL_DIR) {
 function lbHeaders(raw: string[], clientIp: string): [string, string][] {
   const out: [string, string][] = []
   for (let i = 0; i < raw.length; i += 2) {
-    if (!/^(host|x-mio-.*|cf-connecting-ip)$/i.test(raw[i]!)) { out.push([raw[i]!, raw[i + 1]!]) }
+    if (!/^(host|x-orca-.*|cf-connecting-ip)$/i.test(raw[i]!)) { out.push([raw[i]!, raw[i + 1]!]) }
   }
   return out.concat([
     ['host', `127.0.0.1:${EDGE_PORT}`],

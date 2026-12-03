@@ -11,9 +11,9 @@ import type { PtyLivenessVerdict } from '../../../../shared/terminal/pty/lifecyc
 import { composeWorktreeHostIdentity } from '../../../../shared/worktree/host-qualified-identity'
 import { chatPaneKey } from '../../../../shared/agent-session/view/structured-agent-session-projection'
 import {
-  formatMioSessionAddress,
-  isMioSessionId
-} from '../../../../shared/agent-session/identity/mio-session-address'
+  formatOrcaSessionAddress,
+  isOrcaSessionId
+} from '../../../../shared/agent-session/identity/orca-session-address'
 import { peekOpenedAgentSessionRecordStore } from '../../agent-session/records/agent-session-record-store-slot'
 import type { OrchestrationDb } from '../../orchestration/db/orchestration-db'
 import { structuredSessionMailReach } from '../../orchestration/mailbox/routing/structured-session-mail-address'
@@ -100,8 +100,8 @@ export function createReferenceAgentIndex(
         ...record.providerHandleChain.map(({ handle }) => handle.nativeId)
       ],
       liveness: local ? observeStructuredSession(record.sessionId).status : 'unverifiable',
-      ...(reachable && isMioSessionId(record.sessionId)
-        ? { mailbox: formatMioSessionAddress(record.sessionId) }
+      ...(reachable && isOrcaSessionId(record.sessionId)
+        ? { mailbox: formatOrcaSessionAddress(record.sessionId) }
         : {})
     })
   }

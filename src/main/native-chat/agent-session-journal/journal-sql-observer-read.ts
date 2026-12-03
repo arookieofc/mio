@@ -4,7 +4,7 @@ import type { JournalSqlStatusContext } from './journal-sql-status-context'
 import type { JournalObserverRead, JournalObserverResult } from './journal-observer-read'
 import { readJournalSqlStatusState } from './journal-sql-status-state'
 import { readJournalSqlStatusIndicators } from './journal-sql-status-indicators'
-import { readJournalSqlUsageLimitCut, readJournalSqlMioStopCut } from './journal-sql-status-cuts'
+import { readJournalSqlUsageLimitCut, readJournalSqlOrcaStopCut } from './journal-sql-status-cuts'
 import { readJournalSqlGoalRows } from './journal-sql-item-reads'
 import { agentSessionThreadGoalStartsTurns } from '../../../shared/agent-session/thread-goals/agent-session-thread-goal'
 
@@ -47,7 +47,7 @@ export function readJournalSqlObserver(
       input.firstInputSubmissionKey
     ),
     usageLimitCut: readJournalSqlUsageLimitCut(context),
-    mioStopCut: readJournalSqlMioStopCut(context),
+    orcaStopCut: readJournalSqlOrcaStopCut(context),
     work: readJournalSqlWorkState(context, work, input.authority)
   }
 }

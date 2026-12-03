@@ -1,5 +1,5 @@
-import { parseMioSessionAddress } from '../../../../../../shared/agent-session/identity/mio-session-address'
-import type { MioRuntimeService } from '../../../../mio-runtime'
+import { parseOrcaSessionAddress } from '../../../../../../shared/agent-session/identity/orca-session-address'
+import type { OrcaRuntimeService } from '../../../../orca-runtime'
 import type { OrchestrationDb } from '../../../../orchestration/db/orchestration-db'
 import {
   clearFollowUpMail,
@@ -12,10 +12,10 @@ import {
 import { FOLLOW_UP_MESSAGE_TYPES } from '../../../../orchestration/db/dispatch-context/worker-follow-up-plan'
 import {
   peerCoordinatorAddress,
-  peerCoordinatmioller,
+  peerCoordinatorCaller,
   type OrchestrationEntryCaller
 } from '../../../../orchestration/addressing/orchestration-caller-identity'
-import { resolveMioSessionParty } from '../../../../orchestration/addressing/orchestration-party'
+import { resolveOrcaSessionParty } from '../../../../orchestration/addressing/orchestration-party'
 import { readStructuredAgentSessionRecord } from '../../../../orchestration/terminal-authority/structured-sessions/structured-worker-authority'
 import { createHash } from 'node:crypto'
 import { escalateWorkerFailure } from '../../../../orchestration/workers/reports/worker-failure-escalation'
@@ -32,7 +32,7 @@ import { failedWorkerChatAttachment } from '../../../../orchestration/db/worker-
 
 /** After a report settles (or replays): save the worker's conversation, then continue mail it never read. */
 export function followThroughWorkerReport(
-  runtime: MioRuntimeService,
+  runtime: OrcaRuntimeService,
   db: OrchestrationDb,
   dispatchId: string | undefined
 ): void {
@@ -46,7 +46,7 @@ export function followThroughWorkerReport(
 /** Mail the worker never read before it reported is not lost: it goes to the worker's newer Dispatch,
  *  or becomes one, as a send after the report would. Its report marked it, so a restart resumes this. */
 export function continueUnreadWorkerMail(
-  runtime: MioRuntimeService,
+  runtime: OrcaRuntimeService,
   db: OrchestrationDb,
   dispatchId: string
 ): void {
@@ -68,7 +68,7 @@ const CHAT_FOLLOW_UP_TASK = {
 }
 
 async function continueUnreadMail(
-  runtime: MioRuntimeService,
+  runtime: OrcaRuntimeService,
   db: OrchestrationDb,
   dispatchId: string
 ): Promise<void> {
@@ -79,7 +79,7 @@ async function continueUnreadMail(
   }
   const worker = db.getWorkerDispatch(dispatchId)
   if (worker?.state === 'stopped') {
-    // Mio does not restart a stopped worker on its own; the next send carries its mail.
+    // Orca does not restart a stopped worker on its own; the next send carries its mail.
     return
   }
   if (
@@ -93,12 +93,12 @@ async function continueUnreadMail(
         runtime,
         db,
         dispatchId,
-        'Mio restarted while its follow-up was starting'
+        'Orca restarted while its follow-up was starting'
       )
       return
     }
     // Interrupted before it placed an agent, so nothing runs and the start can be retried.
-    db.failWorkerStart(dispatchId, worker.stage, 'Mio restarted before this follow-up started.')
+    db.failWorkerStart(dispatchId, worker.stage, 'Orca restarted before this follow-up started.')
   }
   if (custodyOf(db, dispatchId) === 'reported' && !hasNewUnreadFollowUpMail(db, dispatchId)) {
     // Kept marked, so the coordinator's next send carries it; another short Task would only repeat this one.
@@ -174,7 +174,7 @@ function custodyOf(
 /** Mail held anywhere in a worker's lineage follows its newest follow-up: delivered once that one is ready or
  *  has reported, kept unread on it with one notice when its start failed (so the next send takes it). */
 export function passHeldWorkerMail(
-  runtime: MioRuntimeService,
+  runtime: OrcaRuntimeService,
   db: OrchestrationDb,
   followUpId: string
 ): void {
@@ -241,7 +241,7 @@ export function passHeldWorkerMail(
 
 /** Nothing is lost silently: the coordinator hears that its mail did not reach the worker, once per batch. */
 function noticeUnreadMailNotContinued(
-  runtime: MioRuntimeService,
+  runtime: OrcaRuntimeService,
   db: OrchestrationDb,
   dispatchId: string,
   reason: string
@@ -262,7 +262,7 @@ function noticeUnreadMailNotContinued(
       mailbox: () => dispatchReportMailbox(db, dispatch),
       describe: (task) => ({
         subject: 'Mail did not reach the finished worker',
-        body: `Mio could not continue the worker of ${task} with the mail it had not read before reporting: ${reason}. The mail is kept for your next send to dispatch:${dispatchId}.`
+        body: `Orca could not continue the worker of ${task} with the mail it had not read before reporting: ${reason}. The mail is kept for your next send to dispatch:${dispatchId}.`
       }),
       payload: { dispatchId, reason }
     },
@@ -286,7 +286,7 @@ export function settledDispatchId(receipt: unknown): string | undefined {
 
 /** After the open returns, so continuing a worker can use the database it is opening. */
 export function continueRestoredWorkerMailSoon(
-  runtime: MioRuntimeService,
+  runtime: OrcaRuntimeService,
   db: OrchestrationDb,
   isCurrent: () => boolean
 ): void {
@@ -298,7 +298,10 @@ export function continueRestoredWorkerMailSoon(
 }
 
 /** At startup: continue what a restart interrupted between a report and its follow-up. */
-export function continueAllUnreadWorkerMail(runtime: MioRuntimeService, db: OrchestrationDb): void {
+export function continueAllUnreadWorkerMail(
+  runtime: OrcaRuntimeService,
+  db: OrchestrationDb
+): void {
   try {
     for (const dispatchId of listDispatchesWithFollowUpMail(db)) {
       continueUnreadWorkerMail(runtime, db, dispatchId)
@@ -309,21 +312,21 @@ export function continueAllUnreadWorkerMail(runtime: MioRuntimeService, db: Orch
   }
 }
 
-/** The sender continues as itself: a session as its session, a paired Mio as the coordinator of its Run. */
+/** The sender continues as itself: a session as its session, a paired Orca as the coordinator of its Run. */
 function senderCaller(
   db: OrchestrationDb,
   message: { from_handle: string; run_id: string }
 ): OrchestrationEntryCaller | undefined {
   const peerRun = db.getPeerRun(message.run_id)
   if (peerRun && message.from_handle === peerCoordinatorAddress(peerRun.conversation_id)) {
-    return peerCoordinatmioller(peerRun)
+    return peerCoordinatorCaller(peerRun)
   }
   const from = message.from_handle
-  const sessionId = parseMioSessionAddress(from)
+  const sessionId = parseOrcaSessionAddress(from)
   const record = sessionId ? readStructuredAgentSessionRecord(sessionId) : null
   return sessionId && record
     ? {
-        ...resolveMioSessionParty(sessionId, db),
+        ...resolveOrcaSessionParty(sessionId, db),
         sessionId,
         workspaceId: record.location.workspaceId
       }

@@ -128,7 +128,7 @@ export function handleRichMarkdownEditorClick({
         state: useAppStore.getState(),
         worktreeId,
         sourceOwner,
-        destination: 'mio'
+        destination: 'orca'
       })
       return true
     }

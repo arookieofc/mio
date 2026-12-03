@@ -1,4 +1,4 @@
-import type { BridgeErrmiopture } from '../bridge/protocol/bridge-error-capture'
+import type { BridgeErrorCapture } from '../bridge/protocol/bridge-error-capture'
 import { gateVerdict } from '../host-gates/mobile-web-shell-gates'
 import type {
   MobileWebShellSession,
@@ -129,7 +129,7 @@ export function shellStallLine(
   }
 }
 
-export function pageFaultLine(error: BridgeErrmiopture): ShellLifecycleLine {
+export function pageFaultLine(error: BridgeErrorCapture): ShellLifecycleLine {
   const firstLine = error.message.split(/\r?\n/, 1)[0] ?? ''
   return pageLine(
     'warn',

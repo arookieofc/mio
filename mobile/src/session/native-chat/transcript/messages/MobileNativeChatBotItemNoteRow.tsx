@@ -5,7 +5,7 @@ import { useContext, useState } from 'react'
 import { Pressable, Text, View } from 'react-native'
 import { ListTodo, MessageSquare } from 'lucide-react-native'
 import type { NativeChatMessage } from '../../../../../../src/shared/native-chat/native-chat-types'
-import { isNativeChatMioCard } from '../../../../../../src/shared/native-chat/native-chat-mio-card'
+import { isNativeChatOrcaCard } from '../../../../../../src/shared/native-chat/native-chat-orca-card'
 import { stripSentImagePromptMarkers } from '../../../../../../src/shared/native-chat/transcript/images/native-chat-sent-image-prompt-markers'
 import { isBotItemMail } from '../../../../../../src/shared/bots/bot-item-note-runs'
 import type {
@@ -308,7 +308,7 @@ export function mobileNativeChatBotItemRow(
     )
   }
   const folded =
-    message.role === 'system' && message.blocks.length === 0 && !isNativeChatMioCard(message)
+    message.role === 'system' && message.blocks.length === 0 && !isNativeChatOrcaCard(message)
   return isBotItemMail(message) || folded ? <View testID={mobileNativeChatRowId(rowId)} /> : null
 }
 

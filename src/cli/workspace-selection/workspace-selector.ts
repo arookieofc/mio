@@ -7,7 +7,7 @@ import { assertLocalCwdWorktreeSelector } from '../hosts/local-environment-selec
 import { isLaunchedByAnotherRuntime } from '../runtime/connection/runtime-source-fence'
 import { getOptionalStringFlag, getRequiredStringFlag } from '../arguments/flags'
 import { readEnclosingWorkspaceCatalog } from './enclosing-workspace-catalog'
-import { MIO_SESSION_ADDRESS_PREFIX } from '../../shared/agent-session/identity/mio-session-address-prefix'
+import { ORCA_SESSION_ADDRESS_PREFIX } from '../../shared/agent-session/identity/orca-session-address-prefix'
 import { createChatCallerEvidence } from '../orchestration/identity/orchestration-compatibility-envelope'
 import type { OrchestrationPartyLocationResult } from '../../shared/orchestration/orchestration-caller-status'
 import type { ExecutionHostId } from '../../shared/execution-host/execution-host'
@@ -37,7 +37,7 @@ export function normalizeWorktreeSelector(selector: string, cwd: string): string
 }
 
 /** A parent keeps its selector: the runtime's parent resolver classifies it by kind, with parent rules. */
-export async function normalizeWorktreeSelectorFmioller(
+export async function normalizeWorktreeSelectorForCaller(
   selector: string,
   cwd: string,
   client: RuntimeClient,
@@ -77,7 +77,7 @@ export async function resolveCurrentWorktreeSelection(
   if (!selection) {
     throw new RuntimeClientError(
       'selector_not_found',
-      `No Mio workspace contains the current directory: ${resolvePath(cwd)}`
+      `No Orca workspace contains the current directory: ${resolvePath(cwd)}`
     )
   }
   return selection
@@ -108,7 +108,7 @@ export async function getOptionalWorktreeSelector(
     assertLocalCwdWorktreeSelector(value, client)
     return await resolveCurrentWorktreeSelector(cwd, client, selectorPurpose(name))
   }
-  return await normalizeWorktreeSelectorFmioller(value, cwd, client, selectorPurpose(name))
+  return await normalizeWorktreeSelectorForCaller(value, cwd, client, selectorPurpose(name))
 }
 
 export async function getRequiredWorktreeSelector(
@@ -122,7 +122,7 @@ export async function getRequiredWorktreeSelector(
     assertLocalCwdWorktreeSelector(value, client)
     return await resolveCurrentWorktreeSelector(cwd, client, selectorPurpose(name))
   }
-  return await normalizeWorktreeSelectorFmioller(value, cwd, client, selectorPurpose(name))
+  return await normalizeWorktreeSelectorForCaller(value, cwd, client, selectorPurpose(name))
 }
 
 // Remote commands leave worktree unset to use server-side focus.
@@ -141,7 +141,7 @@ export async function getBrowserWorktreeSelector(
       assertLocalCwdWorktreeSelector(value, client)
       return await resolveCurrentWorktreeSelector(cwd, client, purpose)
     }
-    return await normalizeWorktreeSelectorFmioller(value, cwd, client)
+    return await normalizeWorktreeSelectorForCaller(value, cwd, client)
   }
   if (client.isRemote) {
     return undefined
@@ -160,7 +160,7 @@ export async function getBrowserWorktreeSelector(
   if (enclosing || isLaunchedByAnotherRuntime(process.env, client.userDataPath)) {
     return enclosing?.selector
   }
-  // An Mio terminal or chat knows its workspace; without this an unmanaged cwd lands in the focused one.
+  // An Orca terminal or chat knows its workspace; without this an unmanaged cwd lands in the focused one.
   return callerWorkspaceIds.length > 0
     ? selectCallerTerminalWorkspace(catalog, hostId)
     : await selectCallerChatWorkspace(catalog, hostId, client)
@@ -178,7 +178,7 @@ async function selectCallerChatWorkspace(
   }
   const found = await client
     .call<OrchestrationPartyLocationResult>('orchestration.partyLocation', {
-      address: `${MIO_SESSION_ADDRESS_PREFIX}${sessionId}`
+      address: `${ORCA_SESSION_ADDRESS_PREFIX}${sessionId}`
     })
     .catch(() => null)
   const location = found?.result.location

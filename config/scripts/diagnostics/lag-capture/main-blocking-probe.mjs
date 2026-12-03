@@ -1,5 +1,5 @@
 export function installMainBlockingProbe() {
-  if (globalThis.__mioMainBlockingProbe) {
+  if (globalThis.__orcaMainBlockingProbe) {
     throw new Error('Main blocking probe already exists')
   }
   const events = []
@@ -56,13 +56,13 @@ export function installMainBlockingProbe() {
     }
   }, 25)
   timer.unref()
-  globalThis.__mioMainBlockingProbe = {
+  globalThis.__orcaMainBlockingProbe = {
     stop() {
       clearInterval(timer)
       for (const restore of cleanup.toReversed()) {
         restore()
       }
-      delete globalThis.__mioMainBlockingProbe
+      delete globalThis.__orcaMainBlockingProbe
       return { startedAt, endedAt: Date.now(), events, timerGaps }
     }
   }
@@ -70,7 +70,7 @@ export function installMainBlockingProbe() {
 }
 
 export function installRendererIpcProbe() {
-  if (window.__mioIpcTimingProbe) {
+  if (window.__orcaIpcTimingProbe) {
     throw new Error('Renderer IPC probe already exists')
   }
   const requests = []
@@ -108,12 +108,12 @@ export function installRendererIpcProbe() {
     }
   }
   document.addEventListener('keydown', keydown, true)
-  window.__mioIpcTimingProbe = {
+  window.__orcaIpcTimingProbe = {
     stop() {
       stopped = true
       clearInterval(timer)
       document.removeEventListener('keydown', keydown, true)
-      delete window.__mioIpcTimingProbe
+      delete window.__orcaIpcTimingProbe
       return { requests, keys }
     }
   }

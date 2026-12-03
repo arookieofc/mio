@@ -4,7 +4,7 @@ import { isDeepStrictEqual } from 'node:util'
 import { normalizeRuntimePathForComparison as codexBinaryKey } from '../../../../shared/file-access/cross-platform-path'
 import { writeFileAtomically } from '../../../filesystem/atomic-file-publication'
 import { isPlainObject } from '../../../agent-hooks/installation/configuration/hooks-json-read'
-import { getMioUserDataPath } from '../../configuration/homes/codex-home-paths'
+import { getOrcaUserDataPath } from '../../configuration/homes/codex-home-paths'
 import type { CodexHookAnswer, CodexHookHashes } from './codex-hook-trust-derivation'
 import { CODEX_MANAGED_EVENT_LABELS } from '../../hooks/definitions/codex-hook-definition'
 import type { CodexEventLabel } from '../toml/config-toml-trust'
@@ -26,7 +26,7 @@ type MemoizedCodexHookAnswer = Exclude<CodexHookAnswer, { kind: 'pending' }>
 const MAX_RECORDS = 8
 
 export function getCodexHookTrustMemoPath(): string {
-  return join(getMioUserDataPath(), 'codex-hook-trust.json')
+  return join(getOrcaUserDataPath(), 'codex-hook-trust.json')
 }
 
 function readMemo(): MemoFile {
@@ -116,7 +116,7 @@ export function readMemoizedVersionAnswer(
     : { kind: 'refused', codexVersion, failure: record.failure }
 }
 
-/** Retain old versions' hashes to recognize earlier Mio approvals. */
+/** Retain old versions' hashes to recognize earlier Orca approvals. */
 export function readEveryMemoizedCodexHookHashes(): CodexHookHashes[] {
   return Object.values(readMemo().versions).flatMap((record) =>
     'hashes' in record ? [record.hashes] : []

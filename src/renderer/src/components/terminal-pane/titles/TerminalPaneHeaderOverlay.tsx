@@ -346,7 +346,7 @@ export default function TerminalPaneHeaderOverlay({
       data-pane-title-surface={titleUsesLightSurface ? 'light' : 'dark'}
       style={{
         display: terminalContentVisible ? undefined : 'none',
-        ['--mio-pane-title-bg' as string]: paneTitleBackground,
+        ['--orca-pane-title-bg' as string]: paneTitleBackground,
         ...hiddenStartupStyle
       }}
     >

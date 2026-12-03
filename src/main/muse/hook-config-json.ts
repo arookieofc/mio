@@ -5,21 +5,21 @@ import { isPlainObject } from '../agent-hooks/installation/configuration/hooks-j
 
 // Muse strips nonstandard environment variables from managed hooks unless allowlisted.
 export const MUSE_MANAGED_HOOK_ENV_VARS = [
-  'MIO_AGENT_HOOK_PORT',
-  'MIO_AGENT_HOOK_TOKEN',
-  'MIO_AGENT_HOOK_ENV',
-  'MIO_AGENT_HOOK_VERSION',
-  'MIO_AGENT_HOOK_TRANSPORT',
-  'MIO_AGENT_HOOK_ENDPOINT',
-  'MIO_PANE_KEY',
-  'MIO_TAB_ID',
-  'MIO_WORKTREE_ID',
-  'MIO_AGENT_LAUNCH_TOKEN',
+  'ORCA_AGENT_HOOK_PORT',
+  'ORCA_AGENT_HOOK_TOKEN',
+  'ORCA_AGENT_HOOK_ENV',
+  'ORCA_AGENT_HOOK_VERSION',
+  'ORCA_AGENT_HOOK_TRANSPORT',
+  'ORCA_AGENT_HOOK_ENDPOINT',
+  'ORCA_PANE_KEY',
+  'ORCA_TAB_ID',
+  'ORCA_WORKTREE_ID',
+  'ORCA_AGENT_LAUNCH_TOKEN',
   // Windows cmd AutoRun may need USERPROFILE or every hook exits 1.
   'USERPROFILE'
 ] as const
 
-export function hasMioEnvVars(config: Record<string, unknown>): boolean {
+export function hasOrcaEnvVars(config: Record<string, unknown>): boolean {
   const names: readonly unknown[] = MUSE_MANAGED_HOOK_ENV_VARS
   const listed = config.managed_hooks_env_vars
   return Array.isArray(listed) && listed.some((name) => names.includes(name))
@@ -91,8 +91,8 @@ export function serializeMuseSettings(
   }
   const existing = current?.managed_hooks_env_vars
   const listed = Array.isArray(existing) ? existing : []
-  const mioNames: readonly string[] = MUSE_MANAGED_HOOK_ENV_VARS
-  // Removal keeps only names the user added; an emptied list goes with Mio's pointer.
+  const orcaNames: readonly string[] = MUSE_MANAGED_HOOK_ENV_VARS
+  // Removal keeps only names the user added; an emptied list goes with Orca's pointer.
   const nextNames =
     managedHooksPath !== undefined
       ? [
@@ -101,7 +101,7 @@ export function serializeMuseSettings(
             ...MUSE_MANAGED_HOOK_ENV_VARS
           ])
         ]
-      : listed.filter((value) => typeof value !== 'string' || !mioNames.includes(value))
+      : listed.filter((value) => typeof value !== 'string' || !orcaNames.includes(value))
   const nextValue = managedHooksPath === undefined && nextNames.length === 0 ? undefined : nextNames
   if (
     (managedHooksPath !== undefined || Array.isArray(existing)) &&

@@ -21,14 +21,14 @@ export function slackErrorMessage(code: string, hostName: string, t: Translate):
     case 'signed_out':
       return t(
         'bots.host.errors.signedOut',
-        'Sign {{host}} in to Mio Cloud to connect {{service}}.',
+        'Sign {{host}} in to Orca Cloud to connect {{service}}.',
         {
           host: hostName,
           service: 'Slack'
         }
       )
     case 'account_changed':
-      return t('bots.host.errors.accountChanged', '{{host}}’s Mio sign-in changed. Start again.', {
+      return t('bots.host.errors.accountChanged', '{{host}}’s Orca sign-in changed. Start again.', {
         host: hostName
       })
     case 'invalid_request':
@@ -50,7 +50,7 @@ export function slackErrorMessage(code: string, hostName: string, t: Translate):
     case 'unknown_bot':
       return t(
         'bots.slack.errors.unknownBot',
-        'Mio Cloud has not seen this bot yet. Try again in a minute.'
+        'Orca Cloud has not seen this bot yet. Try again in a minute.'
       )
     case 'wrong_workspace':
       return t(
@@ -62,7 +62,7 @@ export function slackErrorMessage(code: string, hostName: string, t: Translate):
     case 'cloud_unreachable':
       return t(
         'bots.slack.errors.unreachable',
-        'Mio Cloud could not be reached. Check your connection and try again.'
+        'Orca Cloud could not be reached. Check your connection and try again.'
       )
     default:
       return t('bots.errors.generic', 'Something went wrong. Try again.')

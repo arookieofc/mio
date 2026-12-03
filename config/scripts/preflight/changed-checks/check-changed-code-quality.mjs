@@ -3,7 +3,7 @@ import { existsSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 import process from 'node:process'
 import { pathToFileURL } from 'node:url'
-import { runProcessSync } from '@mio/process-host'
+import { runProcessSync } from '@orca/process-host'
 import { scanAstGrep } from '../../static-analysis/structural-scan/ast-grep-scan.mjs'
 import { resolveOxlintInvocation } from '../../tool-invocation/oxlint-cli-invocation.mjs'
 import { createExistingTypeAssertionMatcher } from '../../static-analysis/type-assertion-budget/existing-type-assertions.mjs'
@@ -38,7 +38,7 @@ const REACT_DOCTOR_DISABLE_PATTERN =
 const EXPLICIT_DISABLE_RULE_PATTERN = /(?:-disable(?:-next-line|-line)?\s+|^)[\w-]+(?:\/[\w-]+)?/
 export const OXLINT_SCANS = [
   {
-    // Leave config discovery enabled so mobile’s nested config can disable root rules.
+    // Leave config discovery enabled so mobile鈥檚 nested config can disable root rules.
     label: 'code quality',
     args: ['--report-unused-disable-directives-severity', 'warn']
   },
@@ -232,21 +232,24 @@ export function collectBaseLineBlocks(root, comparisonBase, files = null) {
   )
 }
 
-function assertionBaselineSources(root, comparisonBase, sources) {
-  const { name } = JSON.parse(runGit(root, ['show', `${comparisonBase}:package.json`]))
-  if (name !== 'orca') {
-    return sources
+function existingAssertionsForChange(root, comparisonBase, baseSources) {
+  const matches = createExistingTypeAssertionMatcher(baseSources)
+  const before = JSON.parse(runGit(root, ['show', `${comparisonBase}:package.json`])).name
+  const after = JSON.parse(readFileSync(path.join(root, 'package.json'), 'utf8')).name
+  if (before !== 'mio' || after !== 'orca') {
+    return matches
   }
-  // Keep the assertion baseline valid across the source identity rename.
-  return sources.flatMap((entry) => {
-    const source = entry.source.replace(/ORCA(?:-IDE)?|Orca(?:-ide)?|orca(?:-ide)?/g, (name) => {
-      if (name.startsWith('ORCA')) {
-        return 'MIO'
-      }
-      return name.startsWith('Orca') ? 'Mio' : 'mio'
-    })
-    return source === entry.source ? [entry] : [entry, { ...entry, source }]
-  })
+  // Compare the old identifier spelling to the exact expression in the published Mio tree.
+  return (source) =>
+    matches(source) ||
+    matches(
+      source.replace(/ORCA(?:-IDE)?|Orca(?:-ide)?|orca(?:-ide)?/g, (name) => {
+        if (name.startsWith('ORCA')) {
+          return 'MIO'
+        }
+        return name.startsWith('Orca') ? 'Mio' : 'mio'
+      })
+    )
 }
 
 export function isMovedCode(highlightedLines, baseBlocks) {
@@ -502,9 +505,7 @@ export function main(
     source.split(/\r?\n/).map(normalizeSourceLine).filter(Boolean)
   )
   const movedCodeMatcher = createMovedCodeMatcher(baseBlocks)
-  const existingAssertionMatcher = createExistingTypeAssertionMatcher(
-    assertionBaselineSources(root, comparisonBase, baseSources)
-  )
+  const existingAssertionMatcher = existingAssertionsForChange(root, comparisonBase, baseSources)
 
   const scanPaths = codeQualityScanPaths(files)
   let failures = 0

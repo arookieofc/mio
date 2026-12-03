@@ -46,7 +46,7 @@ export type GitHubModeButton = {
   label: string
 }
 
-export type LinearMode = 'issues' | 'projects' | 'views' | 'in-mio'
+export type LinearMode = 'issues' | 'projects' | 'views' | 'in-orca'
 
 export function LinearIcon({ className }: { className?: string }): React.JSX.Element {
   return (
@@ -173,7 +173,7 @@ export const getLinearModeOptions = createLocalizedCatalog(
     { id: 'projects', label: translate('auto.components.TaskPage.727069bee5', 'Projects') },
     { id: 'views', label: translate('auto.components.TaskPage.e78ec261ed', 'Views') },
     {
-      id: 'in-mio',
+      id: 'in-orca',
       label: translate('auto.components.TaskPage.linearModeHasWorktree', 'Has Workspace')
     }
   ]

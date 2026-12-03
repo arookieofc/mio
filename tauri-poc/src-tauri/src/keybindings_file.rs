@@ -1,6 +1,6 @@
 //! User keybindings file IO for the Tauri shell.
 //!
-//! Electron main reads and writes `~/.mio/keybindings.json` directly via
+//! Electron main reads and writes `~/.orca/keybindings.json` directly via
 //! node:fs. The renderer cannot touch that file — it is outside the
 //! authorized roots — so these commands expose a narrow surface: read the
 //! raw text (or "missing"), write the assembled JSON document atomically
@@ -23,7 +23,7 @@ fn user_keybindings_path() -> Result<PathBuf, String> {
     let home = std::env::var_os("USERPROFILE")
         .or_else(|| std::env::var_os("HOME"))
         .ok_or_else(|| "Could not resolve the user home directory.".to_string())?;
-    Ok(PathBuf::from(home).join(".mio").join("keybindings.json"))
+    Ok(PathBuf::from(home).join(".orca").join("keybindings.json"))
 }
 
 #[tauri::command]
@@ -72,6 +72,6 @@ mod tests {
     fn resolves_keybindings_under_home() {
         std::env::set_var("USERPROFILE", "C:\\Users\\tester");
         let path = user_keybindings_path().expect("home resolves");
-        assert!(path.ends_with(".mio\\keybindings.json"));
+        assert!(path.ends_with(".orca\\keybindings.json"));
     }
 }

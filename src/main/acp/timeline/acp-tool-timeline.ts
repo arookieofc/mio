@@ -55,7 +55,7 @@ export class AcpToolTimeline {
   private readonly whole = new Map<string, { input?: unknown; output?: string }>()
   /** Running calls whose start a cut replay lost; their saved rows keep what updates omit. */
   private readonly unseen = new Set<string>()
-  // Kept after the task settles: its row is still Mio's inference, and settled reports latch.
+  // Kept after the task settles: its row is still Orca's inference, and settled reports latch.
   private readonly backgrounded = new BoundedMap<string, AcpBackgroundTaskUpdate | true>({
     maxEntries: 128
   })
@@ -119,7 +119,7 @@ export class AcpToolTimeline {
     return input === undefined ? body : { ...body, input }
   }
 
-  /** Mio inferred this task from a call still running at its turn's end. */
+  /** Orca inferred this task from a call still running at its turn's end. */
   backgrounds(toolCallId: string): boolean {
     return this.backgrounded.has(toolCallId)
   }

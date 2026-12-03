@@ -10,12 +10,12 @@ import type {
   PeerMailRelayPayload,
   PeerMailSender
 } from '../../../../../shared/rpc-contract/orchestration/orchestration-peer-mail-params'
-import { parseMioSessionAddress } from '../../../../../shared/agent-session/identity/mio-session-address'
+import { parseOrcaSessionAddress } from '../../../../../shared/agent-session/identity/orca-session-address'
 import { botOfSession } from '../../../../bots/bot-session-tabs'
 import type { BotRequestAsker } from '../../../../../shared/bots/bot-acts-for'
 import { z } from 'zod'
 import { lazyZodSchema } from '../../../../../shared/schema/lazy-zod-schema'
-import type { MioRuntimeService } from '../../../mio-runtime'
+import type { OrcaRuntimeService } from '../../../orca-runtime'
 import type { OrchestrationDb } from '../../db/orchestration-db'
 import type { PeerMailConversationRow } from '../../db/federation/peer-mail-store'
 import { generateId } from '../../db/generated-id'
@@ -23,7 +23,7 @@ import { OrchestrationError } from '../../orchestration-error'
 import type { OrchestrationWorkerServer } from '../environment-transport'
 
 export type PeerMailRuntime = Pick<
-  MioRuntimeService,
+  OrcaRuntimeService,
   | 'getOrchestrationDb'
   | 'resolveOrchestrationWorkerServer'
   | 'callOrchestrationWorkerServer'
@@ -39,7 +39,7 @@ const RuntimeStatusCapabilities = lazyZodSchema(() =>
   z.object({ capabilities: z.array(z.string()).optional() })
 )
 const DELIVER_TIMEOUT_MS = 15_000
-// An older server returns none; one this Mio cannot read is dropped, since the mail is already stored.
+// An older server returns none; one this Orca cannot read is dropped, since the mail is already stored.
 const PeerMailDeliverResult = lazyZodSchema(() =>
   z.object({ warnings: z.array(z.unknown()).max(8).optional() })
 )
@@ -51,15 +51,15 @@ const PeerMailDeliveryHeld = lazyZodSchema(() =>
   })
 )
 
-/** "term_9f3c on Jinwoo's Mac": who sent it, and the Mio server it came from. */
+/** "term_9f3c on Jinwoo's Mac": who sent it, and the Orca server it came from. */
 export function peerMailSenderLabel(runtime: PeerMailRuntime, sender: string): string {
   return `${sender} on ${runtime.readMachineName()}`
 }
 
-/** Who is sending, from this Mio's own records, for the receiving card; it grants nothing there. */
+/** Who is sending, from this Orca's own records, for the receiving card; it grants nothing there. */
 export function peerMailSender(runtime: PeerMailRuntime, address: string): PeerMailSender {
   const named = runtime.orchestrationSenderNames.sender(address)
-  const sessionId = named.party.mioSessionId ?? parseMioSessionAddress(address)
+  const sessionId = named.party.orcaSessionId ?? parseOrcaSessionAddress(address)
   const bot = sessionId ? botOfSession(runtime.bots, sessionId) : null
   return {
     name: named.name,
@@ -82,7 +82,7 @@ export function peerMailMessageId(
   return `msg_${digest.slice(0, 12)}`
 }
 
-/** Refuses before any effect when the server's Mio cannot receive mail or queue its replies. */
+/** Refuses before any effect when the server's Orca cannot receive mail or queue its replies. */
 export async function requirePeerMailServer(
   runtime: PeerMailRuntime,
   selector: string,
@@ -106,7 +106,7 @@ export async function requirePeerMailServer(
   ) {
     throw new OrchestrationError(
       'server_mail_unsupported',
-      `Server ${server.name} runs an older Mio that cannot receive agent mail from another server. Update Mio on ${server.name}, then send again. Nothing was sent.`,
+      `Server ${server.name} runs an older Orca that cannot receive agent mail from another server. Update Orca on ${server.name}, then send again. Nothing was sent.`,
       { ...NOTHING_SENT, server: server.name }
     )
   }
@@ -116,7 +116,7 @@ export async function requirePeerMailServer(
   ) {
     throw new OrchestrationError(
       'server_mail_unsupported',
-      `Server ${server.name} runs an older Mio that cannot take questions or mail for its bots from another server. Update Mio on ${server.name}, then send again. Nothing was sent.`,
+      `Server ${server.name} runs an older Orca that cannot take questions or mail for its bots from another server. Update Orca on ${server.name}, then send again. Nothing was sent.`,
       { ...NOTHING_SENT, server: server.name }
     )
   }
@@ -132,7 +132,7 @@ export async function requirePeerMailServer(
   ) {
     throw new OrchestrationError(
       'server_mail_unsupported',
-      `Server ${server.name} runs an older Mio that cannot receive --type ${type} agent mail. Nothing was sent. Update Mio on ${server.name}, or send it again as --type status, which it accepts.`,
+      `Server ${server.name} runs an older Orca that cannot receive --type ${type} agent mail. Nothing was sent. Update Orca on ${server.name}, or send it again as --type status, which it accepts.`,
       { ...NOTHING_SENT, server: server.name }
     )
   }
@@ -141,7 +141,7 @@ export async function requirePeerMailServer(
   return { ...server, takesFiles }
 }
 
-/** The pairing credential the server knows this Mio by; a re-pair starts new conversations under it. */
+/** The pairing credential the server knows this Orca by; a re-pair starts new conversations under it. */
 export function peerMailPairing(server: OrchestrationWorkerServer): string {
   return server.homePeerFingerprint ?? server.peerFingerprint
 }
@@ -197,7 +197,7 @@ export async function deliverPeerMail(
   return warnings.flatMap((warning) => PeerMailDeliveryHeld.safeParse(warning).data ?? [])
 }
 
-/** Queues one reply on a conversation a paired Mio opened here, for it to pull. It names the
+/** Queues one reply on a conversation a paired Orca opened here, for it to pull. It names the
  *  message it answers, which is how the opener settles that one ask and no other. */
 export function queuePeerMailReply(
   db: OrchestrationDb,

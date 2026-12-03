@@ -187,7 +187,7 @@ export function projectAgentSessionConversationOutline(
       sequence === undefined ||
       stopped.has(message.id) ||
       message.role !== 'user' ||
-      message.mioNotice !== undefined ||
+      message.orcaNotice !== undefined ||
       message.from !== undefined ||
       !nativeChatRowRendersContent(message.blocks)
     ) {

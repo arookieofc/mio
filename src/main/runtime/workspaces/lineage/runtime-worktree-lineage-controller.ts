@@ -20,7 +20,7 @@ import type { OrchestrationDb } from '../../orchestration/db/orchestration-db'
 import type { RuntimeStore } from '../../construction/runtime-store-contract'
 import type { ResolvedWorktree } from '../catalog/runtime-worktree-path-identity'
 import type {
-  WorkspaceSelectmiondidate,
+  WorkspaceSelectorCandidate,
   WorkspaceSelectorOptions
 } from '../catalog/workspace-selector-candidates'
 import { readStoreInstallationId } from '../../hosts/platform-probe/host-descriptor'
@@ -44,7 +44,7 @@ type RuntimeWorktreeLineageDependencies = {
   resolveWorkspace(
     selector: string,
     options?: WorkspaceSelectorOptions
-  ): Promise<WorkspaceSelectmiondidate>
+  ): Promise<WorkspaceSelectorCandidate>
   showTerminal(handle: string): Promise<{ worktreeId: string }>
 }
 
@@ -131,7 +131,7 @@ export class RuntimeWorktreeLineageController {
       return {
         reason: conflict
           ? "this terminal's contexts name different workspaces."
-          : "Mio couldn't find this terminal's workspace."
+          : "Orca couldn't find this terminal's workspace."
       }
     }
     const { parent, capture } = resolution
@@ -140,10 +140,10 @@ export class RuntimeWorktreeLineageController {
       parent.type === 'folder' ? { id: parent.workspaceKey } : parent.worktree
     )
     if (!ref) {
-      return { reason: "Mio couldn't confirm this workspace's identity." }
+      return { reason: "Orca couldn't confirm this workspace's identity." }
     }
     if (!isCrossStoreInferredSource(capture.source)) {
-      return { reason: "Mio couldn't tell which workspace this command runs in." }
+      return { reason: "Orca couldn't tell which workspace this command runs in." }
     }
     return { parent: ref, source: capture.source }
   }

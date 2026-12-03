@@ -1,5 +1,5 @@
 import type { z } from 'zod'
-import type { MioRuntimeService } from '../../../mio-runtime'
+import type { OrcaRuntimeService } from '../../../orca-runtime'
 import { parseRoutableExecutionHostId } from '../../../../../shared/execution-host/execution-host'
 import type { PreflightAgentDetection } from '../../../../../shared/rpc-contract/preflight/preflight-params'
 import { getSshHostServerStatus } from '../../../../ssh/host-server/ssh-host-server-status'
@@ -14,7 +14,7 @@ import { OrchestrationError } from '../../../orchestration/orchestration-error'
 import { parseWorkspaceKey } from '../../../../../shared/workspace/identity/workspace-scope'
 
 type InstalledAgentsRuntime = Pick<
-  MioRuntimeService,
+  OrcaRuntimeService,
   | 'showManagedWorktree'
   | 'resolveManagedFolderWorkspace'
   | 'requireStore'
@@ -77,7 +77,7 @@ export async function listInstalledWorkspaceAgents(
         if (error instanceof OrchestrationError && error.code === 'method_not_found') {
           throw new OrchestrationError(
             'incompatible_runtime',
-            'Update Mio on the workspace host to list its installed agents.'
+            'Update Orca on the workspace host to list its installed agents.'
           )
         }
         if (

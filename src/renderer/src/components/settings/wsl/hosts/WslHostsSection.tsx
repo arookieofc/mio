@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import { FolderInput, Plus, TerminalSquare, Trash2 } from 'lucide-react'
 import {
-  MIOD_HOST_NEWER_DEFERRAL_CODE,
-  MIOD_NOT_WSL_HOST_LAUNCH_DEFERRAL_CODE,
+  ORCAD_HOST_NEWER_DEFERRAL_CODE,
+  ORCAD_NOT_WSL_HOST_LAUNCH_DEFERRAL_CODE,
   type WslHostConnectIntent,
   type WslHostPastUncountedTerminals,
   type WslHostStatus
@@ -47,7 +47,7 @@ import {
   uncountedForceUpdateMessage
 } from '../../runtime-environments/managed-servers/managed-server-copy'
 import { ConfirmStrip } from '../../runtime-environments/managed-servers/managed-server-row-content'
-import { isMiodUncountedTerminalsDeferral } from '../../../../../../shared/remote-runtime/miod-lifecycle/miod-managed-runtime'
+import { isOrcadUncountedTerminalsDeferral } from '../../../../../../shared/remote-runtime/orcad-lifecycle/orcad-managed-runtime'
 import { ServerListRow, ServerRowChip, type ServerRowStatus } from '../../host-rows/ServerListRow'
 import { WslMoveOrchestratorStatusLine } from '../../../wsl-move/WslMoveOrchestratorStatusLine'
 import { wslMoveOrchestratorLine } from '../../../wsl-move/wsl-move-orchestrator-copy'
@@ -90,7 +90,7 @@ function getWslHostRowStatus(
   }
 }
 
-/** Settings → Mio servers: the WSL distros added as hosts (Windows, experimental). */
+/** Settings → Orca servers: the WSL distros added as hosts (Windows, experimental). */
 export function WslHostsSection({
   onChanged
 }: {
@@ -165,7 +165,7 @@ export function WslHostsSection({
                 ? getWslHostsPausedLabel(t)
                 : t(
                     'auto.components.settings.wslHosts.description',
-                    'Mio runs a server inside each distro. To start a stopped distro, click Start, open a terminal, or connect it here.'
+                    'Orca runs a server inside each distro. To start a stopped distro, click Start, open a terminal, or connect it here.'
                   ))}
           </p>
         </div>
@@ -198,10 +198,10 @@ export function WslHostsSection({
             const ready = status?.state === 'ready'
             const deferred = unavailableLabel ? null : status?.deferredUpdate
             // Started by an SSH host, not as a WSL host: a restart, not an update, fixes it.
-            const notWslHost = deferred?.code === MIOD_NOT_WSL_HOST_LAUNCH_DEFERRAL_CODE
+            const notWslHost = deferred?.code === ORCAD_NOT_WSL_HOST_LAUNCH_DEFERRAL_CODE
             const connectDisabled =
               unavailableLabel !== null || connectingId !== null || status?.state === 'connecting'
-            const distro = environment.miodDeployment.distro
+            const distro = environment.orcadDeployment.distro
             const moveLine = unavailableLabel
               ? null
               : wslMoveOrchestratorLine(wslMoveOrchestratorRecordFor(moveRecords, distro), t)
@@ -277,8 +277,8 @@ export function WslHostsSection({
                         'Restart as WSL host'
                       )}
                     </Button>
-                  ) : // A newer Mio's host refuses Update; Force stays in the menu.
-                  deferred && deferred.code !== MIOD_HOST_NEWER_DEFERRAL_CODE ? (
+                  ) : // A newer Orca's host refuses Update; Force stays in the menu.
+                  deferred && deferred.code !== ORCAD_HOST_NEWER_DEFERRAL_CODE ? (
                     <Button
                       type="button"
                       size="xs"
@@ -306,12 +306,12 @@ export function WslHostsSection({
                 menuItems={
                   <>
                     {deferred?.forceable &&
-                    (!isMiodUncountedTerminalsDeferral(deferred.code) ||
+                    (!isOrcadUncountedTerminalsDeferral(deferred.code) ||
                       deferred.incumbentVersion !== undefined) ? (
                       <DropdownMenuItem
                         disabled={connectingId !== null}
                         onSelect={() =>
-                          isMiodUncountedTerminalsDeferral(deferred.code)
+                          isOrcadUncountedTerminalsDeferral(deferred.code)
                             ? setConfirmingForceId(environment.id)
                             : void connect(environment.id, 'force')
                         }
@@ -320,7 +320,7 @@ export function WslHostsSection({
                       </DropdownMenuItem>
                     ) : null}
                     {deferred &&
-                    deferred.code !== MIOD_HOST_NEWER_DEFERRAL_CODE &&
+                    deferred.code !== ORCAD_HOST_NEWER_DEFERRAL_CODE &&
                     !(ready && !unavailableLabel) ? (
                       <DropdownMenuItem
                         disabled={connectDisabled}
@@ -331,7 +331,7 @@ export function WslHostsSection({
                     ) : null}
                     {unavailableLabel || !acceptsNewWork ? null : (
                       <DropdownMenuItem
-                        onSelect={() => openWslMoveDialogFor(environment.miodDeployment.distro)}
+                        onSelect={() => openWslMoveDialogFor(environment.orcadDeployment.distro)}
                       >
                         <FolderInput />
                         {t('wslMove.entry.hostRow', 'Move projects from this distro…')}

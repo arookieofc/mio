@@ -1,4 +1,4 @@
-import { MioRuntimeWithResumeAgentSessionInWorkspace } from './resume-agent-session-in-workspace'
+import { OrcaRuntimeWithResumeAgentSessionInWorkspace } from './resume-agent-session-in-workspace'
 import { retireReplacedPaneBinding } from '../../../ipc/pty/pane/pane-owner-replacement'
 import { makePaneKey, parsePaneKey } from '../../../../shared/workspace-layout/stable-pane-id'
 import { isRemoteRuntimePtyId } from '../../../../shared/remote-runtime/remote-runtime-pty-id'
@@ -13,7 +13,7 @@ import type { RuntimePtyWorktreeRecord } from '../../terminal/records/runtime-te
 export type AgentPaneRestartRefusal =
   /** Not a live terminal of this host's own (an SSH relay or another server's pane). */
   | 'not_local'
-  /** A client viewing the pane would be left on a dead pane by an older Mio. */
+  /** A client viewing the pane would be left on a dead pane by an older Orca. */
   | 'viewer_cannot_follow'
   | 'no_resume_command'
   | 'busy'
@@ -30,7 +30,7 @@ export type AgentPaneRestartResult =
   | { ok: true; ptyId: string }
   | { ok: false; reason: AgentPaneRestartRefusal }
 
-export abstract class MioRuntimeWithRestartAgentPaneInPlace extends MioRuntimeWithResumeAgentSessionInWorkspace {
+export abstract class OrcaRuntimeWithRestartAgentPaneInPlace extends OrcaRuntimeWithResumeAgentSessionInWorkspace {
   private readonly agentPaneRestartsByPaneKey = new Set<string>()
   protected abstract readonly sleepResumeRecords: WorktreeSleepResumeRecorder
 
@@ -127,7 +127,7 @@ export abstract class MioRuntimeWithRestartAgentPaneInPlace extends MioRuntimeWi
       ) {
         return refuse('busy')
       }
-      // A conversation started outside Mio holds no claim; it may have appeared during that await.
+      // A conversation started outside Orca holds no claim; it may have appeared during that await.
       if (await liveElsewhere()) {
         return refuse('busy')
       }
@@ -235,7 +235,7 @@ export abstract class MioRuntimeWithRestartAgentPaneInPlace extends MioRuntimeWi
     }
   }
 
-  /** What a restart refuses last, with no await before its stop: a viewer an older Mio would
+  /** What a restart refuses last, with no await before its stop: a viewer an older Orca would
    *  leave on a dead pane, or a saved layout that gives the pane to another terminal or lacks its
    *  tab, so the binding retire after the stop would refuse. Reads the partition the retire reads. */
   protected restartRefusalBeforeStop(

@@ -1,8 +1,8 @@
 import { CONNECTOR_CLOUD_MENTIONED_FEATURE } from '../../shared/connector-cloud-features'
 import { getAppEnvironment } from '../../shared/app-lifecycle/app-environment'
 import { runtimeConversationHost } from '../external-conversations/external-conversation-runtime-host'
-import { getMioCloudAuthConfig } from '../mio-profiles/cloud-auth/profile-cloud-auth-config'
-import type { MioRuntimeService } from '../runtime/mio-runtime'
+import { getOrcaCloudAuthConfig } from '../orca-profiles/cloud-auth/profile-cloud-auth-config'
+import type { OrcaRuntimeService } from '../runtime/orca-runtime'
 import type { RuntimeStore } from '../runtime/construction/runtime-store-contract'
 import { ConnectorCloud } from './connector-cloud'
 import { resolveConnectorOrigin } from './connector-origin'
@@ -33,9 +33,9 @@ export type ConnectorCloudStore = ConnectorPlacesStore &
   Required<Pick<RuntimeStore, 'listAutomations' | 'listAutomationRuns'>>
 
 export type ConnectorCloudHost = {
-  runtime: MioRuntimeService
+  runtime: OrcaRuntimeService
   store: ConnectorCloudStore
-  /** This host's own data folder: its Mio account and install id, never another computer's. */
+  /** This host's own data folder: its Orca account and install id, never another computer's. */
   userDataPath: string
   kind: ConnectorRuntimeKind
   isFenced: () => boolean
@@ -46,7 +46,7 @@ export type ConnectorCloudHost = {
   >
 }
 
-/** The connector acts as this host's own signed-in Mio account; null without Mio Cloud auth config. */
+/** The connector acts as this host's own signed-in Orca account; null without Orca Cloud auth config. */
 export function createConnectorCloud({
   runtime,
   store,
@@ -56,7 +56,7 @@ export function createConnectorCloud({
   gitHubInstallations,
   webhooks
 }: ConnectorCloudHost): ConnectorCloud | null {
-  const auth = getMioCloudAuthConfig()
+  const auth = getOrcaCloudAuthConfig()
   if (!auth.configured) {
     return null
   }
@@ -102,7 +102,7 @@ export function createConnectorCloud({
       }
     }
   })
-  // Batches held when Mio last quit go out when due.
+  // Batches held when Orca last quit go out when due.
   prWaker.resume()
   const muteDeps = threadMuteDeps(runtime, store)
   return new ConnectorCloud({
@@ -116,7 +116,7 @@ export function createConnectorCloud({
     replyJournal: () => getStructuredAgentSessionHost()?.deps.store.connectorReplies() ?? null,
     machine: {
       runtime: kind,
-      mioVersion: environment.getVersion(),
+      orcaVersion: environment.getVersion(),
       hostName: () => runtime.readMachineName(),
       seam: () => runtime.getExternalConversationSeam(),
       resetConversations: () => runtime.getExternalConversationSeam()?.resetAccount(),
@@ -190,7 +190,7 @@ export function createConnectorCloud({
 }
 
 /** A bot thread's mute as its link keeps it. */
-function threadMuteDeps(runtime: MioRuntimeService, store: ConnectorCloudStore): ThreadMuteDeps {
+function threadMuteDeps(runtime: OrcaRuntimeService, store: ConnectorCloudStore): ThreadMuteDeps {
   return {
     waiting: new Map(),
     read: (key) => readThreadMute(store, key),

@@ -154,27 +154,27 @@ export const readFailed = fixture({ result: { status: 'failed', message: null } 
 
 export const underGoal = fixture({ servers: SIGN_IN_SERVERS }, { underGoal: true })
 
-// A host with MCP servers on: Mio's group first, and the link to its settings.
-export const mioServers = fixture(
+// A host with MCP servers on: Orca's group first, and the link to its settings.
+export const orcaServers = fixture(
   {
     servers: [
       server('claude.ai Notion', 'connected', { source: 'claudeai', toolCount: 77 }),
-      server('Linear', 'connected', { source: 'mio', toolCount: 23 }),
-      server('Sentry', 'needs-auth', { source: 'mio', canSignIn: true }),
-      server('Postgres', 'connected', { source: 'mio', toolCount: 8 }),
-      server('Context7', 'connected', { source: 'mio', toolCount: 2 })
+      server('Linear', 'connected', { source: 'orca', toolCount: 23 }),
+      server('Sentry', 'needs-auth', { source: 'orca', canSignIn: true }),
+      server('Postgres', 'connected', { source: 'orca', toolCount: 8 }),
+      server('Context7', 'connected', { source: 'orca', toolCount: 2 })
     ]
   },
   { manageable: true }
 )
 
 // Before the first message: the servers its next start gets, under the line saying so.
-export const mioServersAtRest = fixture(
+export const orcaServersAtRest = fixture(
   {
     result: { status: 'not-running' },
     servers: [
-      server('Linear', 'not-started', { source: 'mio', canToggle: false }),
-      server('Sentry', 'needs-auth', { source: 'mio', canToggle: false }),
+      server('Linear', 'not-started', { source: 'orca', canToggle: false }),
+      server('Sentry', 'needs-auth', { source: 'orca', canToggle: false }),
       server('github', 'not-started', { source: 'project', canToggle: false }),
       server('playwright', 'disabled', { source: 'user', canToggle: false })
     ]
@@ -186,8 +186,8 @@ export const mioServersAtRest = fixture(
 export const unreportedServers = fixture(
   {
     servers: [
-      server('Linear', 'unreported', { source: 'mio', canToggle: false }),
-      server('Context7', 'unreported', { source: 'mio', canToggle: false }),
+      server('Linear', 'unreported', { source: 'orca', canToggle: false }),
+      server('Context7', 'unreported', { source: 'orca', canToggle: false }),
       server('figma', 'unreported', { source: 'user', canToggle: false })
     ]
   },

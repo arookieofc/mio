@@ -20,7 +20,7 @@ function addonPath(): string {
   const perAbi = join(
     packageDir,
     'build',
-    `mio-napi-win32-${process.arch}`,
+    `orca-napi-win32-${process.arch}`,
     'windows_process_tree.node'
   )
   return existsSync(perAbi)
@@ -64,7 +64,7 @@ describe.runIf(process.platform === 'win32')('windows-process-tree command line 
   })
 
   it('recovers command lines byte-for-byte, quoting and trailing spaces included', async () => {
-    const marker = `mio-cmdline-${Date.now()}`
+    const marker = `orca-cmdline-${Date.now()}`
     // Quotes and trailing whitespace are exactly what a re-quoting bug eats.
     const child = spawn(process.execPath, ['-e', 'setTimeout(() => {}, 20000)', `"${marker}"  `], {
       windowsHide: true,

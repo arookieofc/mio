@@ -7,7 +7,7 @@ const { join, relative, isAbsolute } = require('node:path')
 // Global pnpm store shares physical packages across worktrees; in-place build/Release rebuild can replace another running app’s binary.
 // Publish immutable build/<entry> per ABI atomically; patched node-pty/windows-process-tree loaders must compute same names (parity test).
 
-const ENTRY_PREFIX = 'mio-'
+const ENTRY_PREFIX = 'orca-'
 
 const NATIVE_BUILD_PACKAGES = {
   // Both use N-API: same platform/arch binary loads in Node and Electron.
@@ -20,9 +20,9 @@ function nativeRuntimeModules(platform = process.platform) {
     'node-pty',
     ...(platform === 'win32'
       ? [
-          '@mio/windows-notifications',
-          '@mio/windows-registry',
-          '@mio/windows-security',
+          '@orca/windows-notifications',
+          '@orca/windows-registry',
+          '@orca/windows-security',
           '@vscode/windows-process-tree'
         ]
       : [])

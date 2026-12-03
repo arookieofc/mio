@@ -59,7 +59,7 @@ export function handleTerminalWorkspaceKeyDown(
       terminalShortcutPolicy
     })
   const notifyTerminalCapture = (actionId: KeybindingActionId): void => {
-    if (context !== 'terminal' || terminalShortcutPolicy !== 'mio-first') {
+    if (context !== 'terminal' || terminalShortcutPolicy !== 'orca-first') {
       return
     }
     showTerminalShortcutCaptureNotification({

@@ -33,7 +33,7 @@ import {
   normalizeAutomationSetupDecisionForWorkspaceMode
 } from './automation-context-migration'
 import { updatedAutomationSchedule } from './automation-schedule-operations'
-import { refuseManagedMiodHost } from '../../automations/ownership/miod-fenced-automation'
+import { refuseManagedOrcadHost } from '../../automations/ownership/orcad-fenced-automation'
 import {
   automationProjectionContext,
   automationWorkspaceSshPin,
@@ -229,7 +229,7 @@ export function mergeAutomationUpdate(
     workspaceSshPin,
     workspaceSshPinMoved
   })
-  refuseManagedMiodHost(operations.state, executionTarget, workspaceSshPin, current, previousPin)
+  refuseManagedOrcadHost(operations.state, executionTarget, workspaceSshPin, current, previousPin)
   if (options?.destination) {
     assertExecutionTargetMatchesDestination(executionTarget, options.destination, workspaceSshPin)
   }

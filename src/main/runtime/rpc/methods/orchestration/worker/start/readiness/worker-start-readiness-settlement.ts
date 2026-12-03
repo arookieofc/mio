@@ -2,7 +2,7 @@ import {
   AGENT_PROMPT_EFFECT_TIMEOUT_MS,
   ORCHESTRATION_WORKER_START_CLIENT_GRACE_MS
 } from '../../../../../../../../shared/orchestration/orchestration-timing-budgets'
-import type { MioRuntimeService } from '../../../../../../mio-runtime'
+import type { OrcaRuntimeService } from '../../../../../../orca-runtime'
 import type { OrchestrationDb } from '../../../../../../orchestration/db/orchestration-db'
 import type { RunRow, TaskRow } from '../../../../../../orchestration/db/orchestration-records'
 import type { AgentLaunchModeReceipt as WorkerStartModeReceipt } from '../../../../../../../../shared/agent-launch/contracts/agent-launch-intent'
@@ -29,7 +29,7 @@ import {
 
 /** Claim ready only for proven turn start or unsupported observation; supported-but-unobserved starts remain start_unknown. */
 export async function deliverAndSettleWorkerStartReadiness(args: {
-  runtime: MioRuntimeService
+  runtime: OrcaRuntimeService
   db: OrchestrationDb
   run: RunRow
   task: TaskRow
@@ -111,7 +111,7 @@ export async function deliverAndSettleWorkerStartReadiness(args: {
   // A worker report can settle the dispatch while turn observation is outstanding.
   const currentWorker = db.getWorkerDispatch(args.dispatchId)
   const alreadySettled = currentWorker && currentWorker.state !== 'starting'
-  // Only Mio's own worker chat queues behind its own turn, so its card is sure to run; a user's chat may drop it.
+  // Only Orca's own worker chat queues behind its own turn, so its card is sure to run; a user's chat may drop it.
   const queuedOnOwnWorker =
     turnStart.queued === true &&
     db.getWorkerTerminalResourceByOwner(args.dispatchId)?.ownership_state === 'owned'
@@ -135,8 +135,8 @@ export async function deliverAndSettleWorkerStartReadiness(args: {
       timeoutMs: args.timeoutMs,
       effects,
       residualResources: [],
-      nextCommands: [`mio orchestration worker-show --dispatch ${args.dispatchId} --json`],
-      next: `Worker ${terminalHandle} (Dispatch ${args.dispatchId}) is live, but its agent hasn't finished starting. Mio holds the task and hands it over once the agent is up; the worker then runs it and reports as usual. If the start fails, or the agent isn't up within ${agentStartCeilingText()}, Mio sends you an error report. Sending the task again would run it twice once the agent is up.`,
+      nextCommands: [`orca orchestration worker-show --dispatch ${args.dispatchId} --json`],
+      next: `Worker ${terminalHandle} (Dispatch ${args.dispatchId}) is live, but its agent hasn't finished starting. Orca holds the task and hands it over once the agent is up; the worker then runs it and reports as usual. If the start fails, or the agent isn't up within ${agentStartCeilingText()}, Orca sends you an error report. Sending the task again would run it twice once the agent is up.`,
       ...(args.terminalRevealWarning ? { warning: args.terminalRevealWarning } : {})
     }
   }
@@ -182,12 +182,12 @@ export async function deliverAndSettleWorkerStartReadiness(args: {
       ...(deliveredPrompt ? { prompt: deliveredPrompt } : {}),
       residualResources: JSON.parse(worker.residual_resources) as unknown[],
       nextCommands: [
-        `mio orchestration worker-show --dispatch ${args.dispatchId} --json`,
+        `orca orchestration worker-show --dispatch ${args.dispatchId} --json`,
         // A structured worker or a chat has no screen to read.
         ...(structuredSession || chatAssigneeSessionId(terminalHandle)
           ? []
-          : [`mio terminal read --terminal ${terminalHandle} --screen`]),
-        `mio orchestration worker-abandon --dispatch ${args.dispatchId} --json`
+          : [`orca terminal read --terminal ${terminalHandle} --screen`]),
+        `orca orchestration worker-abandon --dispatch ${args.dispatchId} --json`
       ],
       ...(args.terminalRevealWarning ? { warning: args.terminalRevealWarning } : {})
     }

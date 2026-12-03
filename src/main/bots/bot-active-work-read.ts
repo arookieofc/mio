@@ -2,7 +2,7 @@
 // seconds per bot, since the work record checks each worker it lists.
 import type { BotItem } from '../../shared/bots/bot-items'
 import type { BotWorkerSummary } from '../../shared/bots/bot-work-list'
-import type { MioRuntimeService } from '../runtime/mio-runtime'
+import type { OrcaRuntimeService } from '../runtime/orca-runtime'
 import { type BotActiveWorkSection, botActiveWorkSection } from './bot-active-work'
 import type { BotItemRecord } from './bot-items-schema'
 
@@ -74,11 +74,11 @@ export function createBotActiveWorkReader() {
   }
 }
 
-const readers = new WeakMap<MioRuntimeService, ReturnType<typeof createBotActiveWorkReader>>()
+const readers = new WeakMap<OrcaRuntimeService, ReturnType<typeof createBotActiveWorkReader>>()
 
 /** The runtime's reads for a turn of one of `botId`'s chats. */
 export function readBotActiveWork(
-  runtime: MioRuntimeService,
+  runtime: OrcaRuntimeService,
   botId: string
 ): Promise<BotActiveWorkSection> {
   const reader = readers.get(runtime) ?? createBotActiveWorkReader()

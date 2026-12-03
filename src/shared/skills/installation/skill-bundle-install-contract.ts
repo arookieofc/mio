@@ -128,7 +128,7 @@ const SkillBundlePlacementResultSchema = lazyZodSchema(() =>
     path: z.string(),
     topology: z.enum(['canonical-copy', 'provider-alias', 'independent-copy']),
     status: z.enum(['installed', 'unchanged', 'skipped', 'failed']),
-    errmiotegory: z.string().optional(),
+    errorCategory: z.string().optional(),
     failure: SkillInstallFailureSchema.optional()
   })
 )
@@ -154,7 +154,7 @@ export const SkillBundleInstallResultSchema = lazyZodSchema(() =>
             existingDigest: z.string().optional()
           })
           .optional(),
-        errmiotegory: z.string().optional(),
+        errorCategory: z.string().optional(),
         failure: SkillInstallFailureSchema.optional()
       })
     )

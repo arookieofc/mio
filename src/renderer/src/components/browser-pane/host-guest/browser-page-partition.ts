@@ -1,6 +1,6 @@
 import type { BrowserSessionProfile } from '../../../../../shared/browser/workspaces/browser-workspace-types'
-import { MIO_BROWSER_PARTITION } from '../../../../../shared/browser/browser-session-partition'
-import { getMioProfileBrowserDefaultPartition } from '../../../../../shared/mio-profiles/mio-profiles'
+import { ORCA_BROWSER_PARTITION } from '../../../../../shared/browser/browser-session-partition'
+import { getOrcaProfileBrowserDefaultPartition } from '../../../../../shared/orca-profiles/orca-profiles'
 import { unadmittedBrowserPartition } from '../../../../../shared/browser/profiles/browser-profile-scope'
 
 export function resolveBrowserPagePartition({
@@ -8,17 +8,17 @@ export function resolveBrowserPagePartition({
   sessionPartition,
   localProfiles,
   mirroredProfiles,
-  activeMioProfileId
+  activeOrcaProfileId
 }: {
   sessionProfileId: string | null
   sessionPartition: string | null
   localProfiles: readonly BrowserSessionProfile[] | undefined
   mirroredProfiles: readonly BrowserSessionProfile[]
-  activeMioProfileId: string | null
+  activeOrcaProfileId: string | null
 }): string {
   const browserSessionProfiles = localProfiles ?? mirroredProfiles
-  const fallbackBrowserPartition = activeMioProfileId
-    ? getMioProfileBrowserDefaultPartition(activeMioProfileId)
+  const fallbackBrowserPartition = activeOrcaProfileId
+    ? getOrcaProfileBrowserDefaultPartition(activeOrcaProfileId)
     : null
   const defaultSessionProfile = browserSessionProfiles.find((p) => p.id === 'default') ?? null
   const sessionProfile = sessionProfileId
@@ -35,6 +35,6 @@ export function resolveBrowserPagePartition({
     sessionProfile?.partition ??
     defaultSessionProfile?.partition ??
     fallbackBrowserPartition ??
-    MIO_BROWSER_PARTITION
+    ORCA_BROWSER_PARTITION
   )
 }

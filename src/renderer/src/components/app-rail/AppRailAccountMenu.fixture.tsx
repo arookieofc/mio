@@ -2,19 +2,19 @@
 import React from 'react'
 import { defineFixture } from '../../component-fixtures/component-fixture'
 import { useHelpMenuController, type SetupMilestones } from '../sidebar/chrome/help-menu-controller'
-import type { MioProfileAuthStatus } from '../../../../shared/mio-profiles/mio-profiles'
+import type { OrcaProfileAuthStatus } from '../../../../shared/orca-profiles/orca-profiles'
 import { AppRailAccountMenu } from './AppRailAccountMenu'
 import { AppRail } from './AppRail'
 import { useAppStore } from '@/store'
 import { ConfirmationDialogProvider } from '../dismiss/confirmation/confirmation-dialog'
 
-const SIGNED_OUT: MioProfileAuthStatus = {
+const SIGNED_OUT: OrcaProfileAuthStatus = {
   activeProfileId: 'fixture',
   configured: true,
   state: 'local',
   persistence: 'encrypted'
 }
-const cloudAccount = (displayName: string, email: string): MioProfileAuthStatus => ({
+const cloudAccount = (displayName: string, email: string): OrcaProfileAuthStatus => ({
   ...SIGNED_OUT,
   state: 'connected',
   cloud: { cloudProfileId: 'c1', userId: 'u1', email, displayName, linkedAt: 1 }
@@ -63,70 +63,70 @@ function openMenu(frame: HTMLElement): Promise<void> {
 
 export const signedIn = defineFixture({
   width: 300,
-  store: { mioProfileAuthStatus: ALEX },
+  store: { orcaProfileAuthStatus: ALEX },
   render: () => <RailShell height={120} />
 })
 export const signedOut = defineFixture({
   width: 300,
-  store: { mioProfileAuthStatus: SIGNED_OUT },
+  store: { orcaProfileAuthStatus: SIGNED_OUT },
   render: () => <RailShell height={120} />
 })
 /** Settings is the open page: the avatar's own fill strengthens, with no tile behind it. */
 export const signedInActive = defineFixture({
   width: 300,
-  store: { mioProfileAuthStatus: ALEX },
+  store: { orcaProfileAuthStatus: ALEX },
   render: () => <RailShell height={120} settingsActive />
 })
 export const signedOutActive = defineFixture({
   width: 300,
-  store: { mioProfileAuthStatus: SIGNED_OUT },
+  store: { orcaProfileAuthStatus: SIGNED_OUT },
   render: () => <RailShell height={120} settingsActive />
 })
 export const setupSignedIn = defineFixture({
   width: 300,
-  store: { mioProfileAuthStatus: ALEX },
+  store: { orcaProfileAuthStatus: ALEX },
   render: () => <RailShell height={120} milestones={SETUP} />
 })
 export const setupSignedOut = defineFixture({
   width: 300,
-  store: { mioProfileAuthStatus: SIGNED_OUT },
+  store: { orcaProfileAuthStatus: SIGNED_OUT },
   render: () => <RailShell height={120} milestones={SETUP} />
 })
 
 export const signedInOpen = defineFixture({
   width: 300,
-  store: { mioProfileAuthStatus: ALEX },
+  store: { orcaProfileAuthStatus: ALEX },
   render: () => <RailShell />,
   interact: openMenu
 })
 export const signedOutOpen = defineFixture({
   width: 300,
-  store: { mioProfileAuthStatus: SIGNED_OUT },
+  store: { orcaProfileAuthStatus: SIGNED_OUT },
   render: () => <RailShell />,
   interact: openMenu
 })
 export const setupOpen = defineFixture({
   width: 300,
-  store: { mioProfileAuthStatus: ALEX },
+  store: { orcaProfileAuthStatus: ALEX },
   render: () => <RailShell milestones={SETUP} />,
   interact: openMenu
 })
 export const setupSignedOutOpen = defineFixture({
   width: 300,
-  store: { mioProfileAuthStatus: SIGNED_OUT },
+  store: { orcaProfileAuthStatus: SIGNED_OUT },
   render: () => <RailShell milestones={SETUP} />,
   interact: openMenu
 })
 export const longNameOpen = defineFixture({
   width: 300,
-  store: { mioProfileAuthStatus: LONG },
+  store: { orcaProfileAuthStatus: LONG },
   render: () => <RailShell />,
   interact: openMenu
 })
 /** A short window: the menu scrolls within it instead of running off screen. */
 export const shortWindowOpen = defineFixture({
   width: 300,
-  store: { mioProfileAuthStatus: ALEX },
+  store: { orcaProfileAuthStatus: ALEX },
   render: () => <RailShell height={320} />,
   interact: openMenu
 })
@@ -145,12 +145,12 @@ function FullRail({ height }: { height: number }): React.JSX.Element {
 }
 export const railTall = defineFixture({
   width: 300,
-  store: { mioProfileAuthStatus: ALEX },
+  store: { orcaProfileAuthStatus: ALEX },
   render: () => <FullRail height={420} />
 })
 export const railShort = defineFixture({
   width: 300,
-  store: { mioProfileAuthStatus: SIGNED_OUT },
+  store: { orcaProfileAuthStatus: SIGNED_OUT },
   render: () => <FullRail height={170} />
 })
 
@@ -183,9 +183,9 @@ function RailWithPage(): React.JSX.Element {
 export const railWithPage = defineFixture({
   width: 900,
   store: {
-    mioProfileAuthStatus: ALEX,
-    signOutCurrentMioProfile: async () => {
-      useAppStore.setState({ mioProfileAuthStatus: SIGNED_OUT })
+    orcaProfileAuthStatus: ALEX,
+    signOutCurrentOrcaProfile: async () => {
+      useAppStore.setState({ orcaProfileAuthStatus: SIGNED_OUT })
       return { status: 'signed-out', auth: SIGNED_OUT, activeProfileId: 'fixture', profiles: [] }
     }
   },

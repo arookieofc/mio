@@ -83,7 +83,7 @@ export type AcpStructuredLaunch = StructuredAgentCommand & {
   mcpServers?: McpServer[]
   /** Carries grants that end with this app (a bot's tool-relay token), so it can't outlive it. */
   appBoundGrants?: true
-  /** `mcpServerSetKey` of the servers Mio delivered, not the agent's own (its config's). */
+  /** `mcpServerSetKey` of the servers Orca delivered, not the agent's own (its config's). */
   toolsKey?: string
   /** The saved model the launch line carries. */
   launchModel?: string
@@ -169,7 +169,7 @@ async function readAcpLaunchInvocation(
     overlayEnvironmentVariables(base, deps.resolveLaunchEnv?.(spec.agent), process.platform)
   )
   const commandSettings = deps.resolveCommandSettings?.()
-  // Mio's account-type setting reaches only agy run on a home Mio owns.
+  // Orca's account-type setting reaches only agy run on a home Orca owns.
   const antigravityChatAuth = launchAntigravityChatAuth(spec, commandSettings?.antigravityChatAuth)
   const envToDelete =
     spec.scrubEnvironment?.(env, deps.inheritedEnv ?? process.env, antigravityChatAuth) ?? []

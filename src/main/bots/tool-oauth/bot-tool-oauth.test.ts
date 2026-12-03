@@ -110,7 +110,7 @@ class FakeApp {
     } else if (path === '/.well-known/oauth-authorization-server') {
       json(200, this.metadata)
     } else if (path === '/register') {
-      json(201, { ...body, client_id: 'mio-client' })
+      json(201, { ...body, client_id: 'orca-client' })
     } else if (path === '/token') {
       const params = form(body)
       if (this.tokenAnswer) {
@@ -196,12 +196,12 @@ async function signIn(): Promise<void> {
 
 const stored = () => readBotToolOAuth(key.folder, key.credentialId)
 
-describe('Mio signing in to a bot’s app', () => {
-  it('registers as Mio and signs in with PKCE, the exact resource and offline access', async () => {
+describe('Orca signing in to a bot’s app', () => {
+  it('registers as Orca and signs in with PKCE, the exact resource and offline access', async () => {
     const attempt = await beginBotToolSignIn(key, { redirectUri: REDIRECT })
 
     expect(app.hitsTo('/register')[0]!.body).toMatchObject({
-      client_name: 'Mio',
+      client_name: 'Orca',
       redirect_uris: [REDIRECT],
       grant_types: ['authorization_code', 'refresh_token'],
       token_endpoint_auth_method: 'none'
@@ -221,7 +221,7 @@ describe('Mio signing in to a bot’s app', () => {
     const exchange = form(app.hitsTo('/token')[0]!.body)
     expect(exchange.get('resource')).toBe(app.url)
     expect(exchange.get('redirect_uri')).toBe(REDIRECT)
-    expect(exchange.get('client_id')).toBe('mio-client')
+    expect(exchange.get('client_id')).toBe('orca-client')
     expect(botToolSignInState(key)).toEqual({ state: 'signed-in', limited: false })
     expect(await botToolAccessToken(key)).toEqual({ token: 'access-1', grant: 1 })
     // The sealed file never holds a token in the clear.
@@ -348,7 +348,7 @@ describe('Mio signing in to a bot’s app', () => {
     app.tokenAnswer = async () => [400, { error: 'invalid_grant' }]
     expect(await refreshBotToolAccessToken(key, 'access-1')).toBeNull()
     expect(botToolSignInState(key)).toEqual({ state: 'lost' })
-    expect(stored()?.record.client).toMatchObject({ client_id: 'mio-client' })
+    expect(stored()?.record.client).toMatchObject({ client_id: 'orca-client' })
   })
 
   it('lets no refresh that finishes after a sign-out bring the sign-in back', async () => {
@@ -502,7 +502,7 @@ describe('Mio signing in to a bot’s app', () => {
 })
 
 describe('what an app’s address needs', () => {
-  it('needs Mio’s sign-in when it challenges and offers registration', async () => {
+  it('needs Orca’s sign-in when it challenges and offers registration', async () => {
     expect(await discoverBotToolAuth(app.url)).toMatchObject({
       kind: 'oauth',
       issuer: app.base,

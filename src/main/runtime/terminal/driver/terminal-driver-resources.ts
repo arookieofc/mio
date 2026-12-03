@@ -1,5 +1,5 @@
 import type { RuntimeServiceCommandSurface } from '../../construction/runtime-service-command-surface'
-import type { MioRuntimeWithCloseStructuredAgentSessionTab as ChatPresentation } from '../../session-tabs/chat/structured-session-tab-close'
+import type { OrcaRuntimeWithCloseStructuredAgentSessionTab as ChatPresentation } from '../../session-tabs/chat/structured-session-tab-close'
 import {
   remoteCliBrowserScopeWorkspaceId,
   resolveRemoteCliBrowserScopeSelector
@@ -19,7 +19,7 @@ import type {
 } from '../../../../shared/terminal/runtime/runtime-terminal-contracts'
 import type { ExactWorkerProviderSession } from '../../../../shared/orchestration/workers/orchestration-worker-output'
 import type { RuntimeProviderSnapshotReadOptions } from '../output/provider-snapshot-read-options'
-import { MioRuntimeWithFitOverrideListeners } from '../lifecycle/terminal-view-resources'
+import { OrcaRuntimeWithFitOverrideListeners } from '../lifecycle/terminal-view-resources'
 import type { RuntimeTerminalDriverState } from '../../../../shared/remote-runtime/session-graph/runtime-session-contracts'
 import type {
   ApplyLayoutResult,
@@ -47,10 +47,10 @@ import { readSavedBrowserPageAnnotations } from '../../browser/tabs/browser-tab-
 import { parseWorkspaceKey } from '../../../../shared/workspace/identity/workspace-scope'
 import { getRepoIdFromWorktreeId } from '../../../../shared/worktree/id'
 import type { ServeBrowserPageState } from '../../browser/headless/serve-browser-tab-layout'
-import { MIO_LAYOUT_OWNER_IS_MAIN } from '../../../../shared/workspace-layout/layout-owner-switch'
+import { ORCA_LAYOUT_OWNER_IS_MAIN } from '../../../../shared/workspace-layout/layout-owner-switch'
 import type { LayoutCommand } from '../../../../shared/workspace-layout/workspace-layout-command-types'
 
-export abstract class MioRuntimeWithTerminalDrivers extends MioRuntimeWithFitOverrideListeners {
+export abstract class OrcaRuntimeWithTerminalDrivers extends OrcaRuntimeWithFitOverrideListeners {
   abstract currentLocalStructuredSessionPresentation(
     ...args: Parameters<ChatPresentation['currentLocalStructuredSessionPresentation']>
   ): ReturnType<ChatPresentation['currentLocalStructuredSessionPresentation']>
@@ -161,7 +161,7 @@ export abstract class MioRuntimeWithTerminalDrivers extends MioRuntimeWithFitOve
     hostId: (worktreeId) => this.getWorkspaceSessionHostIdForWorktree(worktreeId),
     save: (worktreeId, session) => this.setWorkspaceSessionForWorktree(worktreeId, session),
     // Switch point: a layout-owner build writes served tabs through `layout.apply`.
-    ...(MIO_LAYOUT_OWNER_IS_MAIN
+    ...(ORCA_LAYOUT_OWNER_IS_MAIN
       ? {
           applyLayout: async (command: LayoutCommand, hostId: ExecutionHostId) => {
             const store = this.requireStore()

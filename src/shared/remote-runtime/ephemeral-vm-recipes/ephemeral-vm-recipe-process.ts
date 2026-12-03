@@ -3,10 +3,10 @@ import { spawn, type ChildProcessWithoutNullStreams } from 'node:child_process'
 import { StringDecoder } from 'node:string_decoder'
 import type { EphemeralVmRecipeContext } from './ephemeral-vm-recipe-runner'
 import { buildRecipeInheritedEnv } from './ephemeral-vm-recipe-env'
-import { admitProcessTreeKill } from '@mio/process-host/process-tree-kill-gate'
-import { childProcessHasExited } from '@mio/process-host/process-tree-termination'
-import { GrowingByteBuffer } from '@mio/process-host/growing-byte-buffer'
-import { windowsSystem32Binary } from '@mio/process-host/windows-system-binary'
+import { admitProcessTreeKill } from '@orca/process-host/process-tree-kill-gate'
+import { childProcessHasExited } from '@orca/process-host/process-tree-termination'
+import { GrowingByteBuffer } from '@orca/process-host/growing-byte-buffer'
+import { windowsSystem32Binary } from '@orca/process-host/windows-system-binary'
 
 export const DEFAULT_MAX_CAPTURE_BYTES = 1024 * 1024
 const CANCEL_FORCE_KILL_DELAY_MS = 5_000
@@ -36,7 +36,7 @@ export async function runRecipeCommand(args: {
   resultSchemaVersion: 1 | 2
   stdin?: string
   env?: NodeJS.ProcessEnv
-  /** When set, only these (plus a safe base set) of Mio's own variables reach the script. */
+  /** When set, only these (plus a safe base set) of Orca's own variables reach the script. */
   passEnv?: readonly string[]
   maxCaptureBytes?: number
   signal?: AbortSignal
@@ -266,18 +266,18 @@ function buildRecipeEnv(
     // Why: without passEnv recipes keep inheriting everything; provider CLIs and git auth rely on it.
     ...buildRecipeInheritedEnv(process.env, passEnv),
     ...env,
-    MIO_VM_MODE: mode,
-    MIO_VM_INSTANCE_ID: context.instanceId ?? '',
-    MIO_RECIPE_ID: context.recipeId,
-    MIO_PROJECT_ID: context.projectId ?? '',
-    MIO_WORKSPACE_ID: context.workspaceId ?? '',
-    MIO_WORKSPACE_NAME: context.workspaceName ?? '',
-    MIO_REPO_PATH: context.repoPath,
-    MIO_REPO_URL: context.repoUrl ?? '',
-    MIO_REPO_BRANCH: context.branch ?? '',
-    MIO_REPO_REF: context.ref ?? '',
-    MIO_REPO_REF_HEAD: context.expectedRefHead ?? '',
-    MIO_RECIPE_RESULT_SCHEMA_VERSION: String(resultSchemaVersion),
-    MIO_VERSION: context.mioVersion ?? ''
+    ORCA_VM_MODE: mode,
+    ORCA_VM_INSTANCE_ID: context.instanceId ?? '',
+    ORCA_RECIPE_ID: context.recipeId,
+    ORCA_PROJECT_ID: context.projectId ?? '',
+    ORCA_WORKSPACE_ID: context.workspaceId ?? '',
+    ORCA_WORKSPACE_NAME: context.workspaceName ?? '',
+    ORCA_REPO_PATH: context.repoPath,
+    ORCA_REPO_URL: context.repoUrl ?? '',
+    ORCA_REPO_BRANCH: context.branch ?? '',
+    ORCA_REPO_REF: context.ref ?? '',
+    ORCA_REPO_REF_HEAD: context.expectedRefHead ?? '',
+    ORCA_RECIPE_RESULT_SCHEMA_VERSION: String(resultSchemaVersion),
+    ORCA_VERSION: context.orcaVersion ?? ''
   }
 }

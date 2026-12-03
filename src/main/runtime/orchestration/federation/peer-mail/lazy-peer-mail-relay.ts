@@ -1,4 +1,4 @@
-import type { MioRuntimeService } from '../../../mio-runtime'
+import type { OrcaRuntimeService } from '../../../orca-runtime'
 import type { OrchestrationEnvironmentTransport } from '../environment-transport'
 import type { PeerMailRelay, PeerServerAnswerStatus } from './peer-mail-relay'
 
@@ -9,7 +9,7 @@ export class LazyPeerMailRelay {
   private generation = 0
 
   constructor(
-    private readonly runtime: MioRuntimeService,
+    private readonly runtime: OrcaRuntimeService,
     private readonly getTransport: () => OrchestrationEnvironmentTransport | null
   ) {}
 

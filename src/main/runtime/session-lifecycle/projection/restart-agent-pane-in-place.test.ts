@@ -2,9 +2,9 @@ import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, expect, it, vi } from 'vitest'
-import { MioRuntimeService } from '../../mio-runtime'
+import { OrcaRuntimeService } from '../../orca-runtime'
 import { RuntimeAccountController } from '../../agent-session/environment/runtime-account-controller'
-import { getDefaultWorkspaceSession } from '../../../../shared/mio-profiles/constants'
+import { getDefaultWorkspaceSession } from '../../../../shared/orca-profiles/constants'
 import type { TerminalTab } from '../../../../shared/workspace-layout/terminal-tab-types'
 import type { WorkspaceSessionState } from '../../../../shared/workspace-session/workspace-session-state-types'
 import type { AgentProviderSessionMetadata } from '../../../../shared/agent-session/lifecycle/agent-session-resume'
@@ -43,7 +43,7 @@ const providerSession: AgentProviderSessionMetadata = {
 }
 
 function runtimeWithSavedLayout(savedPtyId: string, savedTabs: TerminalTab[]) {
-  folder = mkdtempSync(join(tmpdir(), 'mio-restart-in-place-'))
+  folder = mkdtempSync(join(tmpdir(), 'orca-restart-in-place-'))
   const session: WorkspaceSessionState = {
     ...getDefaultWorkspaceSession(),
     tabsByWorktree: { [WORKSPACE]: savedTabs },
@@ -81,7 +81,7 @@ function runtimeWithSavedLayout(savedPtyId: string, savedTabs: TerminalTab[]) {
       getWorkspaceSession: () => session
     })
   )
-  const runtime = new MioRuntimeService(store)
+  const runtime = new OrcaRuntimeService(store)
   const stopped: string[] = []
   runtime.setPtyController({
     write: () => true,

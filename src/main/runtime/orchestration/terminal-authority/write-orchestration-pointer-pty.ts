@@ -1,7 +1,7 @@
 import type { TerminalIdentityReadContext } from '../../terminal/query/terminal-identity-read-context'
 import { unmountedSleptLeafHandle } from '../mailbox/routing/unmounted-slept-leaf'
 import { isRemoteRuntimePtyId } from '../../../../shared/remote-runtime/remote-runtime-pty-id'
-import { MioRuntimeWithRefreshFloatingWorkspacePtyLiveness } from '../../terminal/lifecycle/floating-session-liveness'
+import { OrcaRuntimeWithRefreshFloatingWorkspacePtyLiveness } from '../../terminal/lifecycle/floating-session-liveness'
 import { reportHeldMailNotice } from '../workers/turn-stops/held-mail-notice-report'
 import { writeOrchestrationPointerWithSettlement } from '../mailbox/terminal-pointer/mailbox-pointer-pty-write'
 import {
@@ -23,11 +23,11 @@ import { getLatestLeafTitle } from '../../workspaces/process-listing/runtime-wor
 import { parseAppSshPtyId } from '../../../../shared/remote-runtime/ssh/ssh-pty-id'
 import { isTerminalLeafId, makePaneKey } from '../../../../shared/workspace-layout/stable-pane-id'
 import type { OrchestrationMailboxPointerSubmitTarget } from '../mailbox/terminal-pointer/mailbox-pointer-submit'
-import { MIO_LAYOUT_OWNER_IS_MAIN } from '../../../../shared/workspace-layout/layout-owner-switch'
+import { ORCA_LAYOUT_OWNER_IS_MAIN } from '../../../../shared/workspace-layout/layout-owner-switch'
 import { startedMainTerminalSurfaces } from '../../terminal/surface/main-terminal-surfaces'
 import { mainPaneVerdict } from '../../terminal/surface/main-pane-verdict'
 
-export abstract class MioRuntimeWithWriteOrchestrationPointerPty extends MioRuntimeWithRefreshFloatingWorkspacePtyLiveness {
+export abstract class OrcaRuntimeWithWriteOrchestrationPointerPty extends OrcaRuntimeWithRefreshFloatingWorkspacePtyLiveness {
   protected abstract issueHandle(
     leaf: RuntimeLeafRecord,
     context?: TerminalIdentityReadContext
@@ -147,7 +147,7 @@ export abstract class MioRuntimeWithWriteOrchestrationPointerPty extends MioRunt
       !isRemoteRuntimePtyId(leaf.ptyId) &&
       parseAppSshPtyId(leaf.ptyId) === null &&
       this.ptyController?.hasPty?.(leaf.ptyId) !== true
-    const mainPane = MIO_LAYOUT_OWNER_IS_MAIN
+    const mainPane = ORCA_LAYOUT_OWNER_IS_MAIN
       ? (startedMainTerminalSurfaces(this)?.paneOf(leaf.tabId, leaf.leafId) ?? null)
       : null
     return {
@@ -165,7 +165,7 @@ export abstract class MioRuntimeWithWriteOrchestrationPointerPty extends MioRunt
       connected: slept ? true : provenAbsent ? false : leaf.connected,
       writable: slept ? true : provenAbsent ? false : leaf.writable,
       // A pane with a status is never connected; its verdict says what the host knows.
-      ...(MIO_LAYOUT_OWNER_IS_MAIN && mainPane?.hasStatus
+      ...(ORCA_LAYOUT_OWNER_IS_MAIN && mainPane?.hasStatus
         ? { connected: false, writable: false }
         : {}),
       lastOutputAt: slept ? slept.lastOutputAt : leaf.lastOutputAt,
@@ -178,7 +178,7 @@ export abstract class MioRuntimeWithWriteOrchestrationPointerPty extends MioRunt
         title,
         isTerminalLeafId(leaf.leafId) ? makePaneKey(leaf.tabId, leaf.leafId) : null
       ),
-      ...(MIO_LAYOUT_OWNER_IS_MAIN && mainPane
+      ...(ORCA_LAYOUT_OWNER_IS_MAIN && mainPane
         ? {
             verdict: mainPaneVerdict(mainPane, {
               ptysById: this.ptysById,

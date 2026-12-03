@@ -11,7 +11,7 @@ import {
   DropdownMenuTrigger
 } from '../../ui/dropdown-menu'
 import { useRuntimeServersPage } from './runtime-servers-page-context'
-import { getManagedMiodApi } from '../../../runtime/hosts/installation/managed-miod-api-availability'
+import { getManagedOrcadApi } from '../../../runtime/hosts/installation/managed-orcad-api-availability'
 
 function AddServerMenuItem({
   icon,
@@ -46,7 +46,7 @@ export function RuntimeServersHeaderActions(): React.JSX.Element {
   const { setDialog, addButtonRef } = useRuntimeServersPage()
   const addMenuTriggerRef = useRef<HTMLButtonElement>(null)
   const openSettingsTarget = useAppStore((state) => state.openSettingsTarget)
-  const canInstall = getManagedMiodApi() !== undefined
+  const canInstall = getManagedOrcadApi() !== undefined
 
   return (
     <ButtonGroup>
@@ -81,7 +81,7 @@ export function RuntimeServersHeaderActions(): React.JSX.Element {
             label={t('auto.components.settings.serverList.pasteAccessLink', 'Paste access link')}
             description={t(
               'auto.components.settings.serverList.pasteAccessLinkHelp',
-              'Pair with Mio already running on another machine.'
+              'Pair with Orca already running on another machine.'
             )}
             onSelect={() => setDialog('add', addMenuTriggerRef.current)}
           />
@@ -91,7 +91,7 @@ export function RuntimeServersHeaderActions(): React.JSX.Element {
               label={t('auto.components.settings.serverList.installViaSsh', 'Install via SSH')}
               description={t(
                 'auto.components.settings.managedServers.description',
-                'Mio installs itself on an empty SSH host and keeps itself up to date.'
+                'Orca installs itself on an empty SSH host and keeps itself up to date.'
               )}
               onSelect={() => setDialog('install')}
             />

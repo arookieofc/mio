@@ -2,12 +2,12 @@
 // before a sign-in takes it, and the page its tab shows. Nothing here fetches a returned address.
 import { HOST_ACCOUNT_SIGN_IN_FAILURE_COPY } from '../../shared/agent-accounts/host-account-sign-in-types'
 import type { GoogleSignInPrompt } from '../../shared/google/google-connect-types'
-import type { LoopbackCallbackHold } from '../mio-profiles/cloud-auth/loopback-callback'
+import type { LoopbackCallbackHold } from '../orca-profiles/cloud-auth/loopback-callback'
 import type { SignInFlowStop } from '../runtime/caller-owned-sign-in-contract'
 import {
-  mioCallbackOutcome,
-  mioCallbackReceivedPage
-} from '../mio-profiles/cloud-auth/profile-cloud-callback-page'
+  orcaCallbackOutcome,
+  orcaCallbackReceivedPage
+} from '../orca-profiles/cloud-auth/profile-cloud-callback-page'
 
 export const GOOGLE_CALLBACK_PATH = '/google/callback'
 
@@ -17,22 +17,22 @@ export function googleRedirectUri(port: number): string {
 
 /** How the tab Google returned to ends, once the host has the account saved (or failed). */
 export const GOOGLE_RETURN_PAGES = {
-  signedIn: mioCallbackOutcome({
+  signedIn: orcaCallbackOutcome({
     ok: true,
     heading: 'Signed in to Google',
-    line: 'You can close this tab and return to Mio.'
+    line: 'You can close this tab and return to Orca.'
   }),
-  /** Says why, in the same words Mio and the CLI show. */
+  /** Says why, in the same words Orca and the CLI show. */
   notSignedIn: (reason: string) =>
-    mioCallbackOutcome({ ok: false, heading: 'Couldn’t sign in to Google', line: reason }),
+    orcaCallbackOutcome({ ok: false, heading: 'Couldn’t sign in to Google', line: reason }),
   // An ended sign-in, so the cross the other ends show; `ok: null` is a page still waiting and has no icon.
-  cancelled: mioCallbackOutcome({
+  cancelled: orcaCallbackOutcome({
     ok: false,
     heading: 'Google sign-in was cancelled',
-    line: 'Mio stopped waiting for this sign-in. Return to Mio to sign in again.'
+    line: 'Orca stopped waiting for this sign-in. Return to Orca to sign in again.'
   })
 } as const
-/** A tab whose sign-in ended without an account says what Mio and the CLI say: a silent stop wins over the step that failed. */
+/** A tab whose sign-in ended without an account says what Orca and the CLI say: a silent stop wins over the step that failed. */
 export function googleFailedReturnPage(stopped: SignInFlowStop | null, error: unknown): string {
   if (stopped === 'cancelled') {
     return GOOGLE_RETURN_PAGES.cancelled
@@ -42,16 +42,16 @@ export function googleFailedReturnPage(stopped: SignInFlowStop | null, error: un
       ? HOST_ACCOUNT_SIGN_IN_FAILURE_COPY[stopped === 'silent' ? 'ownerSilent' : 'noPrompt']
       : error instanceof Error
         ? error.message
-        : 'Return to Mio and try again.'
+        : 'Return to Orca and try again.'
   )
 }
 
 export const GOOGLE_RETURN_HOLD: LoopbackCallbackHold = {
-  received: mioCallbackReceivedPage(),
-  pending: mioCallbackOutcome({
+  received: orcaCallbackReceivedPage(),
+  pending: orcaCallbackOutcome({
     ok: null,
     heading: 'Finishing sign-in…',
-    line: 'Return to Mio to finish.'
+    line: 'Return to Orca to finish.'
   }),
   ms: 15_000
 }
@@ -69,7 +69,7 @@ export function googlePromptExpectation(prompt: GoogleSignInPrompt): GoogleSignI
 }
 
 const NOT_THIS_SIGN_IN =
-  "That address isn't from the Google sign-in Mio just started on this computer. Start again in Mio."
+  "That address isn't from the Google sign-in Orca just started on this computer. Start again in Orca."
 
 const GOOGLE_REFUSALS: Record<string, string> = {
   access_denied: 'Google sign-in was cancelled, or access was not allowed.',

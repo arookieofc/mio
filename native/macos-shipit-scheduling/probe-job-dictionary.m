@@ -1,7 +1,7 @@
 #import <Foundation/Foundation.h>
 #import <dlfcn.h>
 
-@interface NSObject (MioShipItProbe)
+@interface NSObject (OrcaShipItProbe)
 + (id)shipItJobDictionary;
 - (id)subscribeNext:(void (^)(id))next;
 @end

@@ -34,7 +34,7 @@ export async function importExternalPathsToRuntime(
     assertCurrent?: () => void
     /** Local imports only; remote destinations stay root-relative. */
     access?: LocalFileAccess
-    /** Remote `.mio/drops` uploads: name an extensionless image by its bytes. */
+    /** Remote `.orca/drops` uploads: name an extensionless image by its bytes. */
     nameExtensionlessImages?: boolean
   }
 ): Promise<{ results: ImportItemResult[] }> {

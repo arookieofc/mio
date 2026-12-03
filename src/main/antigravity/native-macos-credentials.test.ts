@@ -1,12 +1,12 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import { runProcess } from '@mio/process-host'
+import { runProcess } from '@orca/process-host'
 import {
   AntigravityKeychainAccessError,
   readAntigravityMacOSCredentialRevision,
   writeAntigravityMacOSCredential
 } from './native-macos-credentials'
 
-vi.mock('@mio/process-host', () => ({ runProcess: vi.fn() }))
+vi.mock('@orca/process-host', () => ({ runProcess: vi.fn() }))
 
 // `security find-generic-password` without -w, as macOS 15 prints it (trimmed).
 const attributes = (mdat: string) =>

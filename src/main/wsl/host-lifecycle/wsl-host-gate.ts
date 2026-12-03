@@ -8,14 +8,14 @@ import {
   resolveWslHostsGateState,
   type WslHostsGateState
 } from '../../../shared/remote-runtime/wsl-hosts/wsl-host-internal-gate'
-import type { MiodDeploymentLink } from '../../../shared/remote-runtime/host-catalog/runtime-environments'
+import type { OrcadDeploymentLink } from '../../../shared/remote-runtime/host-catalog/runtime-environments'
 import { wslHostRunRefusal, WSL_HOST_REMOVING_MESSAGE } from './wsl-host-add-admission'
 import type {
   WslHostsMovedProjects,
   WslHostsPolicyState
 } from '../../../shared/remote-runtime/wsl-hosts/wsl-hosts-policy'
 
-export const WSL_HOSTS_GATED_OFF_MESSAGE = 'WSL hosts are turned off for this launch of Mio.'
+export const WSL_HOSTS_GATED_OFF_MESSAGE = 'WSL hosts are turned off for this launch of Orca.'
 
 // Fixed for the run once main reads the disk; nothing can create a host or a move while not open.
 let promoted: { hasSavedWslHost: boolean; hasWslMoveCutover: boolean } | null = null
@@ -84,7 +84,7 @@ export async function configureWslHostsGate(facts: {
       }
   const state = wslHostsGateState()
   noteWslHostsServeOnly(state === 'serve-only')
-  // Children inherit MIO_INTERNAL_WSL_HOSTS even when a block closed it; this tells them the truth.
+  // Children inherit ORCA_INTERNAL_WSL_HOSTS even when a block closed it; this tells them the truth.
   publishWslHostsGateState(process.env, state)
 }
 
@@ -173,13 +173,13 @@ export function wslHostsServing(): boolean {
 
 /** A persisted WSL host while the gate is closed: left on disk, but never listed or reached. */
 export function isGatedOffWslHost(environment: {
-  miodDeployment?: MiodDeploymentLink | null
+  orcadDeployment?: OrcadDeploymentLink | null
 }): boolean {
-  return environment.miodDeployment?.kind === 'wsl' && !wslHostsServing()
+  return environment.orcadDeployment?.kind === 'wsl' && !wslHostsServing()
 }
 
 export function assertWslHostReachable(environment: {
-  miodDeployment?: MiodDeploymentLink | null
+  orcadDeployment?: OrcadDeploymentLink | null
 }): void {
   if (isGatedOffWslHost(environment)) {
     throw new Error(WSL_HOSTS_GATED_OFF_MESSAGE)

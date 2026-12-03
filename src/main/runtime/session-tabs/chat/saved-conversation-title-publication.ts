@@ -1,15 +1,15 @@
-import { MioRuntimeWithScheduleMobileSessionTabsChanged } from '../publication/session-tabs-change-publication'
+import { OrcaRuntimeWithScheduleMobileSessionTabsChanged } from '../publication/session-tabs-change-publication'
 import { StructuredConversationLabelChanges } from './structured-conversation-label-changes'
 import { retitleStructuredConversationTabs } from './structured-conversation-tab-title'
 import { savedWorkspaceCatalog } from '../../../persistence/profile-save-domains'
 import { getStructuredAgentSessionHost } from '../../../native-chat/agent-session-wire/host/structured-agent-session-registry'
-import { MIO_LAYOUT_OWNER_IS_MAIN } from '../../../../shared/workspace-layout/layout-owner-switch'
+import { ORCA_LAYOUT_OWNER_IS_MAIN } from '../../../../shared/workspace-layout/layout-owner-switch'
 import { structuredChatDisplayName } from '../../../../shared/agent-session/view/structured-chat-row-name'
 import { agentSessionRecordShownName } from '../../agent-session/records/agent-session-record-shown-name'
 import type { ExecutionHostId } from '../../../../shared/execution-host/execution-host'
 import type { RuntimeMobileSessionTabsSnapshot } from '../../../../shared/remote-runtime/session-graph/runtime-session-contracts'
 
-export abstract class MioRuntimeWithSavedConversationTitlePublication extends MioRuntimeWithScheduleMobileSessionTabsChanged {
+export abstract class OrcaRuntimeWithSavedConversationTitlePublication extends OrcaRuntimeWithScheduleMobileSessionTabsChanged {
   private labelChangesTracker?: StructuredConversationLabelChanges
   private titleRoutesDirty = false
   private titleWorktrees?: WeakRef<object>
@@ -23,10 +23,10 @@ export abstract class MioRuntimeWithSavedConversationTitlePublication extends Mi
   }
 
   constructor(
-    ...args: ConstructorParameters<typeof MioRuntimeWithScheduleMobileSessionTabsChanged>
+    ...args: ConstructorParameters<typeof OrcaRuntimeWithScheduleMobileSessionTabsChanged>
   ) {
     super(...args)
-    const worktrees = MIO_LAYOUT_OWNER_IS_MAIN ? this.resolvedWorktrees.peek()?.worktrees : null
+    const worktrees = ORCA_LAYOUT_OWNER_IS_MAIN ? this.resolvedWorktrees.peek()?.worktrees : null
     if (worktrees) {
       this.titleWorktrees = new WeakRef(worktrees)
     }
@@ -61,7 +61,7 @@ export abstract class MioRuntimeWithSavedConversationTitlePublication extends Mi
     const nameStore = getStructuredAgentSessionHost()?.deps?.store ?? null
     const sourceChanged = nameStore !== this.titleNameStore
     this.titleNameStore = nameStore
-    const worktrees = MIO_LAYOUT_OWNER_IS_MAIN ? this.resolvedWorktrees.peek()?.worktrees : null
+    const worktrees = ORCA_LAYOUT_OWNER_IS_MAIN ? this.resolvedWorktrees.peek()?.worktrees : null
     const routesDirty =
       this.titleRoutesDirty || (this.titleWorktrees?.deref() ?? null) !== (worktrees ?? null)
     this.titleRoutesDirty = false

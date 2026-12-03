@@ -213,7 +213,7 @@ fn checked(id: &'static str, text: &'static str) -> CustomItem {
     }
 }
 
-/// Full menu bar: Mio, Edit, View, Window, Help on macOS; File distributes
+/// Full menu bar: Orca, Edit, View, Window, Help on macOS; File distributes
 /// the App-menu entries everywhere else, matching Electron.
 pub fn application_menu_bar() -> Vec<MenuSection> {
     application_menu_bar_for(MenuPlatform::current())
@@ -249,9 +249,9 @@ pub fn application_menu_bar_for(platform: MenuPlatform) -> Vec<MenuSection> {
     let head = match platform {
         MenuPlatform::Macos => MenuSection {
             id: ids::SECTION_APP,
-            label: "Mio",
+            label: "ADE",
             entries: vec![
-                MenuEntry::Custom(custom(ids::HELP_ABOUT, "About Mio", "About Mio")),
+                MenuEntry::Custom(custom(ids::HELP_ABOUT, "About Orca", "About Orca")),
                 MenuEntry::Custom(custom(
                     ids::HELP_CHECK_FOR_UPDATES,
                     "Check for Updates...",
@@ -370,7 +370,7 @@ pub fn application_menu_bar_for(platform: MenuPlatform) -> Vec<MenuSection> {
                         )),
                         MenuEntry::Custom(checked(
                             ids::VIEW_APPEARANCE_MOBILE,
-                            "Show Mio Mobile Button",
+                            "Show Orca Mobile Button",
                         )),
                         MenuEntry::Custom(checked(
                             ids::VIEW_APPEARANCE_TITLEBAR,
@@ -409,21 +409,21 @@ pub fn application_menu_bar_for(platform: MenuPlatform) -> Vec<MenuSection> {
         MenuEntry::Separator,
         MenuEntry::Custom(custom(
             ids::HELP_FEATURE_TOUR,
-            "Explore Mio",
-            "Explore Mio",
+            "Explore Orca",
+            "Explore Orca",
         )),
         MenuEntry::Custom(custom(
             ids::HELP_SETUP_GUIDE,
-            "Getting Started with Mio",
-            "Getting Started with Mio",
+            "Getting Started with Orca",
+            "Getting Started with Orca",
         )),
     ];
     if platform == MenuPlatform::Other {
         help_entries.push(MenuEntry::Separator);
         help_entries.push(MenuEntry::Custom(custom(
             ids::HELP_ABOUT,
-            "About Mio",
-            "About Mio",
+            "About Orca",
+            "About Orca",
         )));
         help_entries.push(MenuEntry::Custom(custom(
             ids::HELP_CHECK_FOR_UPDATES,
@@ -470,7 +470,7 @@ mod tests {
         for (platform, expected) in [
             (
                 MenuPlatform::Macos,
-                vec!["Mio", "Edit", "View", "Window", "Help"],
+                vec!["ADE", "Edit", "View", "Window", "Help"],
             ),
             (
                 MenuPlatform::Other,
@@ -509,7 +509,7 @@ mod tests {
     #[test]
     fn mac_app_menu_owns_about_updates_settings_and_hide_roles() {
         let bar = application_menu_bar_for(MenuPlatform::Macos);
-        let app = section_entries(&bar, "Mio");
+        let app = section_entries(&bar, "ADE");
         // About, updates and Settings keep their renderer ids; the about role
         // is materialized in main.rs so the dialog stays native everywhere.
         for id in [

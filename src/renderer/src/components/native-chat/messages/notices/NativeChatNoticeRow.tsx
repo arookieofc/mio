@@ -27,10 +27,10 @@ import {
   nativeChatNoticeLook,
   type NativeChatNoticeTone
 } from '../../../../../../shared/native-chat/transcript/notices/native-chat-notice'
-import { useNativeChatMioStopView } from './native-chat-mio-stop-context'
+import { useNativeChatOrcaStopView } from './native-chat-orca-stop-context'
 import { NativeChatInterruptedContinueButton } from '../../usage/NativeChatInterruptedContinue'
-import { nativeChatMioStopRowText } from '../../../../../../shared/native-chat/transcript/continuation/native-chat-mio-stop-words'
-import { sayNativeChatMioStopTranslated } from './native-chat-mio-stop-words-text'
+import { nativeChatOrcaStopRowText } from '../../../../../../shared/native-chat/transcript/continuation/native-chat-orca-stop-words'
+import { sayNativeChatOrcaStopTranslated } from './native-chat-orca-stop-words-text'
 import { openBotSettings } from '@/components/bots/bot-settings-open'
 import {
   BOT_CONTEXT_NOTE_COPY,
@@ -109,7 +109,7 @@ export function NativeChatNoticeRow({
 }): React.JSX.Element {
   const t = useTranslate()
   useTranslation()
-  const mioStopView = useNativeChatMioStopView()
+  const orcaStopView = useNativeChatOrcaStopView()
 
   if (block.presentation === NATIVE_CHAT_GOAL_CHECK_SUMMARY) {
     return <NativeChatGoalCheckNotice text={block.text} />
@@ -244,14 +244,15 @@ export function NativeChatNoticeRow({
       </Details.NativeChatDetailsDisclosure>
     )
   }
-  // Name Mio and its host as the stop cause; without host context, preserve the original words.
-  const { mioStop } = block
-  const { hostLabel, remoteHost, continueAvailable, wslDistro } = mioStopView
+  // Name Orca and its host as the stop cause; without host context, preserve the original words.
+  const { orcaStop } = block
+  const { hostLabel, remoteHost, continueAvailable, wslDistro } = orcaStopView
   // A paired server with no name to show is still a remote server; its id is not a name.
-  const machine = hostLabel ?? (remoteHost ? sayNativeChatMioStopTranslated('unnamedServer') : null)
-  const named = mioStop !== undefined && machine !== null
+  const machine =
+    hostLabel ?? (remoteHost ? sayNativeChatOrcaStopTranslated('unnamedServer') : null)
+  const named = orcaStop !== undefined && machine !== null
   const continueOffered =
-    mioStop?.turnItemId !== undefined && mioStop.turnItemId === mioStopView.offeredTurnItemId
+    orcaStop?.turnItemId !== undefined && orcaStop.turnItemId === orcaStopView.offeredTurnItemId
   const failure = readWholeAgentSessionFailureFact(block.failure)
   // Reword only text fully described by its fact; other host text may carry command advice.
   const factSurface =
@@ -285,11 +286,11 @@ export function NativeChatNoticeRow({
         )
       : undefined
   const text = named
-    ? nativeChatMioStopRowText(
-        mioStop.cause,
+    ? nativeChatOrcaStopRowText(
+        orcaStop.cause,
         machine,
         { continueAvailable, remoteHost },
-        sayNativeChatMioStopTranslated
+        sayNativeChatOrcaStopTranslated
       )
     : failure && factSurface
       ? agentSessionFailureSentence(
@@ -314,7 +315,7 @@ export function NativeChatNoticeRow({
             )
           : (agentSessionRestartNoteText(block.text, t) ?? agentSessionGoalControlWords(block.text))
   const failureDetail = agentSessionFailureDetailText(failure)
-  if (block.mioStop === undefined && failure?.kind === 'usageLimitReached') {
+  if (block.orcaStop === undefined && failure?.kind === 'usageLimitReached') {
     return (
       <NativeChatUsageLimitRow
         block={block}
@@ -323,7 +324,7 @@ export function NativeChatNoticeRow({
         detail={failureDetail?.trim() ? failureDetail : undefined}
         active={
           block.usageLimitTurnItemId !== undefined &&
-          block.usageLimitTurnItemId === mioStopView.usageLimitTurnItemId
+          block.usageLimitTurnItemId === orcaStopView.usageLimitTurnItemId
         }
       />
     )
@@ -358,7 +359,7 @@ export function NativeChatNoticeRow({
         {Icon ? <Icon aria-hidden="true" className="mt-0.5 size-4 shrink-0" /> : null}
         <p className="min-w-0 flex-1 whitespace-pre-wrap break-words">{text}</p>
         {continueOffered ? (
-          <NativeChatInterruptedContinueButton onContinue={mioStopView.continueNow} />
+          <NativeChatInterruptedContinueButton onContinue={orcaStopView.continueNow} />
         ) : null}
       </div>
       <NativeChatSetupButton failureKind={block.failure?.kind} rowId={messageId} />

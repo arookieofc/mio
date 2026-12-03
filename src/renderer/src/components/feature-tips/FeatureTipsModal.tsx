@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type JSX } from 'react'
 import { toast } from 'sonner'
-import { getDefaultVoiceSettings } from '../../../../shared/mio-profiles/constants'
+import { getDefaultVoiceSettings } from '../../../../shared/orca-profiles/constants'
 import {
   ORCHESTRATION_ENABLED_STORAGE_KEY,
   ORCHESTRATION_SETUP_DISMISSED_STORAGE_KEY,
@@ -21,11 +21,11 @@ import { installCliFromFeatureTip } from './feature-tip-cli-install-action'
 import { getFeatureTipForModal } from './feature-tip-modal-state'
 import { localizeFeatureTip } from './feature-tip-copy'
 import {
-  getMioCliFeatureTipTelemetrySource,
+  getOrcaCliFeatureTipTelemetrySource,
   trackChatUiFeatureTipAction,
   trackCmdJPaletteFeatureTipAcknowledged,
-  trackMioCliFeatureTipSetupClicked,
-  trackMioCliFeatureTipSetupResult
+  trackOrcaCliFeatureTipSetupClicked,
+  trackOrcaCliFeatureTipSetupResult
 } from './feature-tip-telemetry'
 import { useMountedRef } from '@/hooks/useMountedRef'
 import { isWebClientLocation } from '@/app-shell/platform/web-client-location'
@@ -176,7 +176,9 @@ export default function FeatureTipsModal(): JSX.Element | null {
         break
       }
       case 'learn-cmd-j-palette': {
-        trackCmdJPaletteFeatureTipAcknowledged(getMioCliFeatureTipTelemetrySource(modalData.source))
+        trackCmdJPaletteFeatureTipAcknowledged(
+          getOrcaCliFeatureTipTelemetrySource(modalData.source)
+        )
         closeModal()
         break
       }
@@ -215,13 +217,13 @@ export default function FeatureTipsModal(): JSX.Element | null {
           mountedRef.current &&
           activeModalRef.current === 'feature-tips' &&
           setupRequestIdRef.current === setupRequestId
-        const telemetrySource = getMioCliFeatureTipTelemetrySource(modalData.source)
-        trackMioCliFeatureTipSetupClicked(telemetrySource)
+        const telemetrySource = getOrcaCliFeatureTipTelemetrySource(modalData.source)
+        trackOrcaCliFeatureTipSetupClicked(telemetrySource)
         setPrimaryBusy(true)
         try {
           const result = await installCliFromFeatureTip(() => window.api.cli.install())
           if (result.kind === 'installed') {
-            trackMioCliFeatureTipSetupResult(telemetrySource, 'installed')
+            trackOrcaCliFeatureTipSetupResult(telemetrySource, 'installed')
             if (!canApplySetupResult()) {
               return
             }
@@ -229,21 +231,21 @@ export default function FeatureTipsModal(): JSX.Element | null {
             toast.success(
               t(
                 'auto.components.feature.tips.FeatureTipsModal.ce13a742d0',
-                'Registered `mio` in PATH.'
+                'Registered `orca` in PATH.'
               )
             )
             setSkillTerminalOpen(true)
             return
           }
 
-          trackMioCliFeatureTipSetupResult(telemetrySource, 'needs_attention')
+          trackOrcaCliFeatureTipSetupResult(telemetrySource, 'needs_attention')
           if (!canApplySetupResult()) {
             return
           }
           toast.warning(
             t(
               'auto.components.feature.tips.FeatureTipsModal.1da82af45b',
-              'Mio CLI needs attention'
+              'Orca CLI needs attention'
             ),
             {
               description:
@@ -262,13 +264,13 @@ export default function FeatureTipsModal(): JSX.Element | null {
               ? error.message
               : t(
                   'auto.components.feature.tips.FeatureTipsModal.cliInstallFailed',
-                  'Failed to install Mio CLI.'
+                  'Failed to install Orca CLI.'
                 )
           if (
             import.meta.env.DEV &&
             message.includes('Development mode uses a generated launcher for validation only')
           ) {
-            trackMioCliFeatureTipSetupResult(telemetrySource, 'dev_preview')
+            trackOrcaCliFeatureTipSetupResult(telemetrySource, 'dev_preview')
             if (!canApplySetupResult()) {
               return
             }
@@ -283,7 +285,7 @@ export default function FeatureTipsModal(): JSX.Element | null {
             return
           }
 
-          trackMioCliFeatureTipSetupResult(telemetrySource, 'failed')
+          trackOrcaCliFeatureTipSetupResult(telemetrySource, 'failed')
           if (canApplySetupResult()) {
             toast.error(formatCliUserFacingDetail(message) || message)
           }

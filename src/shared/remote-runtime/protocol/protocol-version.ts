@@ -25,7 +25,7 @@ import { PAIRING_OFFER_CREATOR_RUNTIME_CAPABILITY } from '../pairing/pairing-off
 import { FILES_RUNTIME_CAPABILITIES } from '../../file-access/files-runtime-capabilities'
 import { HOST_RUNTIME_CAPABILITIES } from './host-runtime-capabilities'
 import { MOBILE_RUNTIME_CAPABILITIES } from './mobile-runtime-capabilities'
-import { MIOD_RUNTIME_CAPABILITIES } from './miod-runtime-capabilities'
+import { ORCAD_RUNTIME_CAPABILITIES } from './orcad-runtime-capabilities'
 import { ORCHESTRATION_RUNTIME_CAPABILITIES } from '../../orchestration/orchestration-runtime-capabilities'
 import { PREFLIGHT_RUNTIME_CAPABILITIES } from './preflight-runtime-capabilities'
 import {
@@ -50,10 +50,9 @@ import {
 // changed field meaning (units/nullability), framing or auth; optional fields, new methods and ignorable events are additive.
 // Raise minimum client/server versions to refuse unsupported peers; never require equal app versions.
 
-// Mio clients use renamed runtime commands and fields.
-export const RUNTIME_PROTOCOL_VERSION = 4
-export const MIN_COMPATIBLE_RUNTIME_CLIENT_VERSION = 4
-export const MIN_COMPATIBLE_RUNTIME_SERVER_VERSION = 4
+export const RUNTIME_PROTOCOL_VERSION = 3
+export const MIN_COMPATIBLE_RUNTIME_CLIENT_VERSION = 2
+export const MIN_COMPATIBLE_RUNTIME_SERVER_VERSION = 2
 
 // Native clients include the CLI, which cannot place Electron browser pages.
 export const NATIVE_REMOTE_RUNTIME_CLIENT_CAPABILITIES = [
@@ -83,7 +82,7 @@ export const RUNTIME_CAPABILITIES = /* @__PURE__ */ (() =>
     ...PAIRING_TICKET_EXCHANGE_RUNTIME_CAPABILITIES,
     PAIRING_OFFER_CREATOR_RUNTIME_CAPABILITY,
     ...MOBILE_RUNTIME_CAPABILITIES,
-    ...MIOD_RUNTIME_CAPABILITIES,
+    ...ORCAD_RUNTIME_CAPABILITIES,
     ...ORCHESTRATION_RUNTIME_CAPABILITIES,
     ...agentLaunchCapabilities.AGENT_LAUNCH_RUNTIME_CAPABILITIES,
     ...AGENT_SESSION_RUNTIME_CAPABILITIES,

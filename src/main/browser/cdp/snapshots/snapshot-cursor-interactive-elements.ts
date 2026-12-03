@@ -46,7 +46,7 @@ export async function findCursorInteractiveElements(
           } catch {}
         });
 
-        window.__mioCursorInteractive = matchedElements;
+        window.__orcaCursorInteractive = matchedElements;
         return JSON.stringify(found);
       })()`,
       returnByValue: true
@@ -57,7 +57,7 @@ export async function findCursorInteractiveElements(
     for (let i = 0; i < elements.length; i++) {
       try {
         const { result: objResult } = (await sendCommand('Runtime.evaluate', {
-          expression: `window.__mioCursorInteractive[${i}]`
+          expression: `window.__orcaCursorInteractive[${i}]`
         })) as { result: { objectId?: string } }
 
         if (!objResult.objectId) {
@@ -85,7 +85,7 @@ export async function findCursorInteractiveElements(
     }
 
     await sendCommand('Runtime.evaluate', {
-      expression: 'delete window.__mioCursorInteractive',
+      expression: 'delete window.__orcaCursorInteractive',
       returnByValue: true
     })
   } catch {

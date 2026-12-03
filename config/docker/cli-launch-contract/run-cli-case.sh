@@ -3,13 +3,13 @@
 set -uo pipefail
 
 case_name=${1:?launch case is required}
-extracted_root=${MIO_TEST_EXTRACTED_ROOT:-/artifacts/squashfs-root}
-launcher="$extracted_root/resources/bin/mio"
-command_timeout_seconds=${MIO_TEST_COMMAND_TIMEOUT_SECONDS:-60}
+extracted_root=${ORCA_TEST_EXTRACTED_ROOT:-/artifacts/squashfs-root}
+launcher="$extracted_root/resources/bin/orca-ide"
+command_timeout_seconds=${ORCA_TEST_COMMAND_TIMEOUT_SECONDS:-60}
 
 if ((EUID == 0)); then
   # Reproduce extracted AppImage sandbox ownership as an unprivileged user.
-  exec runuser --user mio --preserve-environment -- "$0" "$@"
+  exec runuser --user orca --preserve-environment -- "$0" "$@"
 fi
 
 # Guard the restricted-userns precondition instead of accepting a false pass.
@@ -34,17 +34,17 @@ case "$case_name" in
   # The bundled launcher must stay in Electron's node mode.
   nofuse-userns-bundled-status)
     # The unprivileged runner inherits HOME=/root; an unreadable profile does not prove absence.
-    MIO_USER_DATA_PATH=$(mktemp -d) || exit 91
-    export MIO_USER_DATA_PATH
-    trap 'rmdir -- "$MIO_USER_DATA_PATH"' EXIT
+    ORCA_USER_DATA_PATH=$(mktemp -d) || exit 91
+    export ORCA_USER_DATA_PATH
+    trap 'rmdir -- "$ORCA_USER_DATA_PATH"' EXIT
     command=("$launcher" status)
     ;;
   # Direct binaries must hand off before Ozone initializes.
   nofuse-nosandbox-direct-binary-skills)
-    command=("$extracted_root/mio" --no-sandbox skills --help)
+    command=("$extracted_root/orca-ide" --no-sandbox skills --help)
     ;;
   stale-display-nosandbox-direct-binary-gui)
-    command=("$extracted_root/mio" --no-sandbox)
+    command=("$extracted_root/orca-ide" --no-sandbox)
     ;;
   *)
     echo "UNKNOWN_CASE $case_name"

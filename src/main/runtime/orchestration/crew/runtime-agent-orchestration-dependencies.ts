@@ -1,4 +1,4 @@
-import { MIO_LAYOUT_OWNER_IS_MAIN } from '../../../../shared/workspace-layout/layout-owner-switch'
+import { ORCA_LAYOUT_OWNER_IS_MAIN } from '../../../../shared/workspace-layout/layout-owner-switch'
 import { captureOrchestrationTerminalCandidates } from './orchestration-terminal-candidates'
 import {
   mintAgentStatusFleetEvidence,
@@ -6,11 +6,11 @@ import {
 } from '../../../ipc/agent-hooks/agent-status-ipc-boundary'
 import { readAgentOrchestrationProjectionRecords } from '../addressing/orchestration-fleet-agent-status-snapshot'
 import type { RuntimeAgentOrchestrationDependencies } from './runtime-agent-orchestration-projection'
-import { MioRuntimeWithRuntimeId } from '../../construction/runtime-identity-state'
+import { OrcaRuntimeWithRuntimeId } from '../../construction/runtime-identity-state'
 import type { ForegroundShellProbe } from '../mailbox/routing/mailbox-delivery-target'
 import type { AgentStatusOrchestrationContext } from '../../../../shared/agent-status/contracts/agent-status-types'
 
-export abstract class MioRuntimeWithAgentOrchestrationDependencies extends MioRuntimeWithRuntimeId {
+export abstract class OrcaRuntimeWithAgentOrchestrationDependencies extends OrcaRuntimeWithRuntimeId {
   abstract retrySleptMailboxWakes(): void
   /** Whether a shell, not the pane's agent, is in front; see OrchestrationMailboxDeliveryTarget. */
   protected abstract mailForegroundShellProbe(ptyId: string): ForegroundShellProbe | null
@@ -35,7 +35,7 @@ export abstract class MioRuntimeWithAgentOrchestrationDependencies extends MioRu
           leafKey: (tab, leaf) => this.getLeafKey(tab, leaf),
           leavesForId: (id) => this.terminalIdentity.paneCandidates.leavesForId(id),
           capturePaneOf: () => this.captureTerminalPaneReader(),
-          ...(!MIO_LAYOUT_OWNER_IS_MAIN
+          ...(!ORCA_LAYOUT_OWNER_IS_MAIN
             ? {
                 ptysForPane: (pane: string) =>
                   this.terminalIdentity.paneCandidates.ptysForPane(pane),

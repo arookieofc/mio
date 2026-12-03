@@ -43,7 +43,7 @@ function run(
   return { done: GOOGLE_HANDLERS['google bot']!(ctx), call }
 }
 
-describe('mio google bot', () => {
+describe('orca google bot', () => {
   it('sends --accounts as a list with Google on, and --on/--off without one', async () => {
     vi.spyOn(console, 'log').mockImplementation(() => {})
     const accounts = run({ accounts: ' Me@Work.com,me@gmail.com,me@work.com ' })
@@ -67,7 +67,7 @@ describe('mio google bot', () => {
 
   it('never sends --accounts to a host that would drop the list', async () => {
     const older = run({ accounts: 'me@work.com' }, { capabilities: [], older: true })
-    await expect(older.done).rejects.toThrow('Update Mio on old-mac to choose accounts.')
+    await expect(older.done).rejects.toThrow('Update Orca on old-mac to choose accounts.')
     expect(older.call).not.toHaveBeenCalledWith('google.bot.set', expect.anything())
     // On/off still works there.
     await run({ on: true }, { capabilities: [], older: true }).done
@@ -92,7 +92,7 @@ describe('mio google bot', () => {
     expect(widened.call).not.toHaveBeenCalled()
   })
 
-  it('names an agent with no chosen accounts plainly in mio google status', () => {
+  it('names an agent with no chosen accounts plainly in orca google status', () => {
     const status = formatGoogleStatus({
       client: null,
       accounts: [],
@@ -104,7 +104,7 @@ describe('mio google bot', () => {
     expect(status).toContain('Scout (no Google accounts chosen), CoS (every account)')
   })
 
-  it('marks the default in mio google status whatever the email case', () => {
+  it('marks the default in orca google status whatever the email case', () => {
     const status = formatGoogleStatus({
       client: null,
       accounts: [{ email: 'Me@Gmail.com', status: 'connected', services: [], connectedAt: 0 }],
@@ -113,7 +113,7 @@ describe('mio google bot', () => {
     })
     expect(status).toContain('Me@Gmail.com (default): connected')
   })
-  it('says Reconnect once for an ended account in mio google status', () => {
+  it('says Reconnect once for an ended account in orca google status', () => {
     const status = formatGoogleStatus({
       client: null,
       accounts: [
@@ -129,7 +129,7 @@ describe('mio google bot', () => {
       bots: []
     })
     expect(status).toContain(
-      'me@work.com: Reconnect. Google access ended (revoked, expired, or the password changed). Google said: Token has been expired or revoked. (invalid_grant). Run `mio google connect --account me@work.com`.'
+      'me@work.com: Reconnect. Google access ended (revoked, expired, or the password changed). Google said: Token has been expired or revoked. (invalid_grant). Run `orca google connect --account me@work.com`.'
     )
   })
 })

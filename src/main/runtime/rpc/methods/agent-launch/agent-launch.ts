@@ -13,7 +13,7 @@ import {
 } from '../../../../../shared/new-workspace/worktree-create-collision'
 import { executeAgentLaunch } from '../../../../agent-launch/agent-launch-executor'
 import { trackTerminalSpawnDispatch } from '../../../../agent-launch/agent-launch-not-started'
-import type { MioRuntimeService } from '../../../mio-runtime'
+import type { OrcaRuntimeService } from '../../../orca-runtime'
 import { defineMethod, type RpcContext } from '../../core'
 import {
   admitAgentLaunchOperation,
@@ -131,11 +131,11 @@ type ActiveAgentLaunch = {
 }
 
 const activeAgentLaunchesByRuntime = new WeakMap<
-  MioRuntimeService,
+  OrcaRuntimeService,
   Map<string, ActiveAgentLaunch>
 >()
 
-function activeAgentLaunchesFor(runtime: MioRuntimeService): Map<string, ActiveAgentLaunch> {
+function activeAgentLaunchesFor(runtime: OrcaRuntimeService): Map<string, ActiveAgentLaunch> {
   let active = activeAgentLaunchesByRuntime.get(runtime)
   if (!active) {
     active = new Map()

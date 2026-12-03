@@ -46,20 +46,20 @@ let metadataLoadedFromDisk = false
 let cachedSecret: BitbucketStoredSecret | null = null
 let credentialError: string | null = null
 
-function getMioDir(): string {
-  return join(homedir(), '.mio')
+function getOrcaDir(): string {
+  return join(homedir(), '.orca')
 }
 
 function getMetadataPath(): string {
-  return join(getMioDir(), 'bitbucket-credential.json')
+  return join(getOrcaDir(), 'bitbucket-credential.json')
 }
 
 export function getSecretPath(): string {
-  return join(getMioDir(), 'bitbucket-credential.enc')
+  return join(getOrcaDir(), 'bitbucket-credential.enc')
 }
 
-async function ensureMioDir(): Promise<void> {
-  const dir = getMioDir()
+async function ensureOrcaDir(): Promise<void> {
+  const dir = getOrcaDir()
   if (!(await credentialFileExists(dir))) {
     await mkdir(dir, { recursive: true })
   }
@@ -176,7 +176,7 @@ export async function getBitbucketCredentialProtection(): Promise<SecretAtRestPr
 
 export async function saveBitbucketCredential(input: BitbucketCredentialSaveInput): Promise<void> {
   return inCredentialFileOrder(`${getSecretPath()}.mutation`, async () => {
-    await ensureMioDir()
+    await ensureOrcaDir()
     const secret: BitbucketStoredSecret = {
       accessToken: input.accessToken,
       apiToken: input.apiToken,

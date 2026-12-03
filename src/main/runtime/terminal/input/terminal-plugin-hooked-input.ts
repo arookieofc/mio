@@ -1,7 +1,7 @@
 import type { RuntimeTerminalSend } from '../../../../shared/terminal/runtime/runtime-terminal-send-contract'
 import { assertLegacyAiVaultResumeCommandAllowed } from '../../../ai-vault/structured-sessions/structured-session-ownership'
 import type { RuntimeTerminalWriteOptions } from './runtime-terminal-writer'
-import { MioRuntimeWithControllerKnowsPtyIsLive } from './terminal-input-dispatch'
+import { OrcaRuntimeWithControllerKnowsPtyIsLive } from './terminal-input-dispatch'
 import type { RuntimeAgentPromptWriteOptions } from './agent-prompt-write-options'
 import {
   agentPromptHookApplies,
@@ -14,10 +14,10 @@ import {
 
 type TerminalSendAction = { text?: string; enter?: boolean; interrupt?: boolean }
 
-/** Text and prompts Mio writes to terminals pass plugin hooks first (`terminal.send`,
+/** Text and prompts Orca writes to terminals pass plugin hooks first (`terminal.send`,
  *  `agent.prompt.before`), in order per terminal; with no plugin listing one, a write adds no
  *  await. */
-export abstract class MioRuntimeWithPluginHookedTerminalInput extends MioRuntimeWithControllerKnowsPtyIsLive {
+export abstract class OrcaRuntimeWithPluginHookedTerminalInput extends OrcaRuntimeWithControllerKnowsPtyIsLive {
   protected readonly pluginHookOrder = new TerminalPluginHookOrder()
 
   async sendTerminal(

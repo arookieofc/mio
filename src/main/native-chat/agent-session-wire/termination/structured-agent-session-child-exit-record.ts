@@ -10,8 +10,8 @@ export type StructuredAgentSessionChildExit = {
   failure?: SubmissionRejectionFact
   observedAt?: number
   startupUnanswered?: true
-  /** Mio stopped the agent after its own failure; the exit stays unexpected for the turn. */
-  closedByMio?: true
+  /** Orca stopped the agent after its own failure; the exit stays unexpected for the turn. */
+  closedByOrca?: true
   endedBeforeAcquire?: true
 }
 
@@ -25,7 +25,7 @@ export function structuredAgentSessionEndedEventExit(
     ...(event.failure ? { failure: event.failure } : {}),
     ...(event.observedAt === undefined ? {} : { observedAt: event.observedAt }),
     ...(event.startupUnanswered ? { startupUnanswered: event.startupUnanswered } : {}),
-    ...(event.closedByMio ? { closedByMio: true as const } : {}),
+    ...(event.closedByOrca ? { closedByOrca: true as const } : {}),
     ...(event.endedBeforeAcquire ? { endedBeforeAcquire: true as const } : {})
   }
 }

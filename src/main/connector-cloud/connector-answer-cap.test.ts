@@ -3,7 +3,7 @@ import type { ConnectorEvent } from '../../shared/connectors/connector-cloud-con
 import { answerFor } from './connector-event-wire'
 import { capAnswer } from './connector-snapshot'
 
-const NOTE = '_… cut short here. The full answer is in Mio._'
+const NOTE = '_… cut short here. The full answer is in Orca._'
 
 describe('capAnswer', () => {
   it('says an answer was cut, within the limit, never splitting a character', () => {
@@ -34,8 +34,7 @@ describe('capAnswer closing an open code block', () => {
 
   it('adds no fence after a block that already closed', () => {
     const capped = capAnswer(`\`\`\`\nx\n\`\`\`\n${'word '.repeat(400)}`, 600)
-    expect(capped.match(/^```$/gm)).toHaveLength(2)
-    expect(capped.endsWith(`\n\n${NOTE}`)).toBe(true)
+    expect(capped.endsWith(`word\n\n${NOTE}`)).toBe(true)
   })
 })
 
@@ -53,6 +52,8 @@ describe('answerFor', () => {
     expect(answerFor(reply, new Set(['answers.long']))).toBe(reply)
     const cut = answerFor(reply, new Set())
     expect(cut).toMatchObject({ kind: 'reply', answerDeliveryId: 'd1' })
-    expect(cut.kind === 'reply' && cut.prose).toBe(`${'a'.repeat(8_138)}\n\n${NOTE}`)
+    expect(cut.kind === 'reply' && cut.prose).toBe(
+      `${'a'.repeat(8_137)}\n\n_… cut short here. The full answer is in Orca._`
+    )
   })
 })

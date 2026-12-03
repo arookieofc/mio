@@ -26,9 +26,9 @@ import {
   parsePaneKey
 } from '../../../../../shared/workspace-layout/stable-pane-id'
 import {
-  isMioSessionId,
-  type MioSessionId
-} from '../../../../../shared/agent-session/identity/mio-session-address'
+  isOrcaSessionId,
+  type OrcaSessionId
+} from '../../../../../shared/agent-session/identity/orca-session-address'
 import type { TuiAgent } from '../../../../../shared/agent-launch/catalog/tui-agent'
 import {
   STRUCTURED_WORKER_HANDLE_PREFIX,
@@ -91,12 +91,12 @@ function persistedStructuredWorkerPaneKeyIsValid(
   )
 }
 
-/** The Mio session id a `structured:<sessionId>` incarnation names; null for any other. */
-export function structuredWorkerMioSessionIdForIncarnation(
+/** The Orca session id a `structured:<sessionId>` incarnation names; null for any other. */
+export function structuredWorkerOrcaSessionIdForIncarnation(
   processIncarnation: string | null | undefined
-): MioSessionId | null {
+): OrcaSessionId | null {
   const sessionId = sessionIdFromStructuredWorkerIncarnation(processIncarnation)
-  return sessionId !== null && isMioSessionId(sessionId) ? sessionId : null
+  return sessionId !== null && isOrcaSessionId(sessionId) ? sessionId : null
 }
 
 /** Structured sessions can only exist local and outside WSL; anything else is not our authority. */

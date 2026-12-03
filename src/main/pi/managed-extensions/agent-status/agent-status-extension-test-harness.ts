@@ -69,14 +69,14 @@ export type AgentStatusExtensionHarness = {
 }
 
 const BASE_ENV = {
-  MIO_PANE_KEY: 'pane-1',
-  MIO_AGENT_LAUNCH_TOKEN: 'launch-1',
-  MIO_TAB_ID: 'tab-1',
-  MIO_WORKTREE_ID: 'tree-1',
-  MIO_AGENT_HOOK_PORT: '4321',
-  MIO_AGENT_HOOK_TOKEN: 'token-1',
-  MIO_AGENT_HOOK_ENV: 'env-1',
-  MIO_AGENT_HOOK_VERSION: '1.2.3'
+  ORCA_PANE_KEY: 'pane-1',
+  ORCA_AGENT_LAUNCH_TOKEN: 'launch-1',
+  ORCA_TAB_ID: 'tab-1',
+  ORCA_WORKTREE_ID: 'tree-1',
+  ORCA_AGENT_HOOK_PORT: '4321',
+  ORCA_AGENT_HOOK_TOKEN: 'token-1',
+  ORCA_AGENT_HOOK_ENV: 'env-1',
+  ORCA_AGENT_HOOK_VERSION: '1.2.3'
 } satisfies Record<string, string>
 
 // Ownership is PID-based; reload and child tests need distinct stable identities.
@@ -193,7 +193,7 @@ export function createAgentStatusExtensionHarness(args: {
     },
     pid: args.pid ?? AGENT_STATUS_EXTENSION_SELF_PID,
     title: args.title ?? 'node',
-    argv: args.argv ?? ['node', '/usr/bin/mio']
+    argv: args.argv ?? ['node', '/usr/bin/orca']
   }
 
   const context: Record<string, unknown> = {

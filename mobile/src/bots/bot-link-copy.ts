@@ -21,7 +21,7 @@ export function botLinkUpdateNeededLine(
   hostNames: readonly string[],
   intlLocale: string
 ): string {
-  return t('bots.link.updateNeeded', 'Update Mio on {{names}} to open this link.', {
+  return t('bots.link.updateNeeded', 'Update Orca on {{names}} to open this link.', {
     names: joinHostNames(t, hostNames, intlLocale)
   })
 }
@@ -34,13 +34,13 @@ export function botLinkUnreachableLine(
   if (hostNames.length === 1) {
     return t(
       'bots.link.unreachableSingle',
-      'Couldn’t reach {{name}}. Make sure Mio is running there, then try again.',
+      'Couldn’t reach {{name}}. Make sure Orca is running there, then try again.',
       { name: hostNames[0] }
     )
   }
   return t(
     'bots.link.unreachable',
-    'Couldn’t reach {{names}}. Make sure Mio is running on one, then try again.',
+    'Couldn’t reach {{names}}. Make sure Orca is running on one, then try again.',
     {
       names: joinHostNames(
         t,
@@ -59,7 +59,7 @@ export function botLinkAmbiguousLine(
 ): string {
   return t(
     'bots.link.ambiguous',
-    'This bot is on {{names}}. Open the chat in Mio on the one you want.',
+    'This bot is on {{names}}. Open the chat in Orca on the one you want.',
     { names: joinHostNames(t, hostNames, intlLocale) }
   )
 }

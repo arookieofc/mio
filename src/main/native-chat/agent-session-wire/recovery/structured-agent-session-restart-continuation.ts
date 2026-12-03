@@ -1,4 +1,4 @@
-// Continue interrupted work only after opt-in; verify prior actions and attribute the instruction to Mio.
+// Continue interrupted work only after opt-in; verify prior actions and attribute the instruction to Orca.
 
 import {
   AGENT_JOURNAL_THREAD_SCOPE,
@@ -123,7 +123,7 @@ function restartNoteWriter(
     }
     await session.journal.appendItem(
       {
-        provider: 'mio',
+        provider: 'orca',
         clientMessageId: `${RESTART_CONTINUATION_ROW_PREFIX}${sessionId}:${host.now()}`
       },
       { kind: 'status', text, ...(tone ? { tone } : {}) },

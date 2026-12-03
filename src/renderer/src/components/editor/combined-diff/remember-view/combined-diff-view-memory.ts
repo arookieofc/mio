@@ -1,5 +1,5 @@
 import {
-  MIO_EDITOR_EXTERNAL_FILE_CHANGE_EVENT,
+  ORCA_EDITOR_EXTERNAL_FILE_CHANGE_EVENT,
   type EditorPathMutationTarget
 } from '../../autosave/editor-autosave'
 import { forgetCombinedDiffViewsShowingPath } from './combined-diff-view-cache'
@@ -21,7 +21,7 @@ function handleCombinedDiffExternalFileChange(event: Event): void {
 export function disposeCombinedDiffViewMemory(): void {
   if (typeof window !== 'undefined') {
     window.removeEventListener(
-      MIO_EDITOR_EXTERNAL_FILE_CHANGE_EVENT,
+      ORCA_EDITOR_EXTERNAL_FILE_CHANGE_EVENT,
       handleCombinedDiffExternalFileChange
     )
   }
@@ -29,7 +29,7 @@ export function disposeCombinedDiffViewMemory(): void {
 
 if (typeof window !== 'undefined') {
   window.addEventListener(
-    MIO_EDITOR_EXTERNAL_FILE_CHANGE_EVENT,
+    ORCA_EDITOR_EXTERNAL_FILE_CHANGE_EVENT,
     handleCombinedDiffExternalFileChange
   )
 }

@@ -8,7 +8,7 @@ type MonacoDelayerInstance = {
 }
 
 type GuardedDelayerPrototype = MonacoDelayerInstance & {
-  __mioDelayerCancellationGuardInstalled?: true
+  __orcaDelayerCancellationGuardInstalled?: true
 }
 
 function isMonacoCancellationError(error: unknown): boolean {
@@ -21,7 +21,7 @@ function isMonacoCancellationError(error: unknown): boolean {
 
 export function installMonacoDelayerCancellationGuard(): void {
   const delayerPrototype = Delayer.prototype as GuardedDelayerPrototype
-  if (delayerPrototype.__mioDelayerCancellationGuardInstalled) {
+  if (delayerPrototype.__orcaDelayerCancellationGuardInstalled) {
     return
   }
 
@@ -38,5 +38,5 @@ export function installMonacoDelayerCancellationGuard(): void {
     }
     originalCancel.call(this)
   }
-  delayerPrototype.__mioDelayerCancellationGuardInstalled = true
+  delayerPrototype.__orcaDelayerCancellationGuardInstalled = true
 }

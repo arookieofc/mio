@@ -24,7 +24,7 @@ class DownloadRequest extends EventEmitter {
 
 beforeEach(async () => {
   vi.resetModules()
-  state.root = await mkdtemp(join(tmpdir(), 'mio-scrcpy-download-'))
+  state.root = await mkdtemp(join(tmpdir(), 'orca-scrcpy-download-'))
 })
 
 afterEach(async () => {

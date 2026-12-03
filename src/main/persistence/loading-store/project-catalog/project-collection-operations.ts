@@ -33,7 +33,7 @@ import {
   removeWorkspaceLineageForRemovedFolder
 } from '../workspace-lineage/metadata-lineage-operations'
 import { bumpLocalWorktreeScanGeneration } from '../../../workspaces/catalog/local-worktree-scan-generation'
-import { dropMiodTerminalRestoreHintsForWorktrees } from '../../migrating-miod-catalog/terminal-history/miod-terminal-restore-hint-store'
+import { dropOrcadTerminalRestoreHintsForWorktrees } from '../../migrating-orcad-catalog/terminal-history/orcad-terminal-restore-hint-store'
 import { folderWorkspaceKey } from '../../../../shared/workspace/identity/workspace-scope'
 import {
   applyWslMoveRetainedMarks,
@@ -48,7 +48,7 @@ type ProjectCollectionOperationsRuntime = Pick<
   | 'projectHostOperations'
   | 'state'
   | 'stateWriteListeners'
-  | 'miodTerminalRestoreHints'
+  | 'orcadTerminalRestoreHints'
 >
 
 const projectCollectionOperationsContext = Symbol('ProjectCollectionOperations')
@@ -189,8 +189,8 @@ export class ProjectCollectionOperations {
     const removed = getFolderWorkspaceOperations(this).removeFolderWorkspace(id)
     if (removed) {
       const workspaceKey = folderWorkspaceKey(id)
-      dropMiodTerminalRestoreHintsForWorktrees(
-        this[projectCollectionOperationsContext].runtime.miodTerminalRestoreHints,
+      dropOrcadTerminalRestoreHintsForWorktrees(
+        this[projectCollectionOperationsContext].runtime.orcadTerminalRestoreHints,
         (worktreeId) => worktreeId === workspaceKey
       )
     }

@@ -13,9 +13,9 @@ import {
   type WorkerDockEntry
 } from '../../../../../../src/shared/orchestration/dock/worker-dock'
 import {
-  formatMioSessionAddress,
-  isMioSessionId
-} from '../../../../../../src/shared/agent-session/identity/mio-session-address'
+  formatOrcaSessionAddress,
+  isOrcaSessionId
+} from '../../../../../../src/shared/agent-session/identity/orca-session-address'
 
 const NONE: readonly WorkerDockEntry[] = []
 
@@ -46,7 +46,7 @@ export function useMobileWorkerDock({
   sessionId: string | null
   presence: WorkerDockPresence | undefined
 }): readonly WorkerDockEntry[] {
-  const party = sessionId && isMioSessionId(sessionId) ? formatMioSessionAddress(sessionId) : null
+  const party = sessionId && isOrcaSessionId(sessionId) ? formatOrcaSessionAddress(sessionId) : null
   const connected = connState === 'connected'
   const [rows, setRows] = useState<{ party: string; list: readonly WorkerDockEntry[] } | null>(null)
   // Bumped to reopen a stream that ended other than by refusal.

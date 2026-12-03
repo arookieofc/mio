@@ -110,12 +110,12 @@ export function createSshApi(): NonNullable<Partial<PreloadApi>['ssh']> {
       return needsPrompt
     },
     testConnection: (args: { targetId: string }) =>
-      // Why: miod returns state on success and omits it on failure, never null — match the preload contract.
+      // Why: orcad returns state on success and omits it on failure, never null — match the preload contract.
       callRuntimeResult<{ success: boolean; error?: string; state?: SshConnectionState }>(
         'ssh.testConnection',
         { targetId: args.targetId }
       ),
-    // Why: match Electron's ssh:state-changed fan-out; miod already publishes
+    // Why: match Electron's ssh:state-changed fan-out; orcad already publishes
     // sshStateChanged for the paired host, the web client just dropped it.
     onStateChanged: (callback) =>
       onSshStateChanged((change) => {

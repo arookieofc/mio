@@ -4,12 +4,12 @@ import {
   type StructuredSessionRawPublicationInput,
   type StructuredSessionTabPublicationInput
 } from './structured-session-tab-publication'
-import type { MioRuntimeWithScheduleMobileSessionTabsChanged as ScheduleMobileSessionTabsChangedMethods } from '../publication/session-tabs-change-publication'
-import { MioRuntimeWithGetStructuredAgentSessionCreateSupport } from './structured-session-create-support'
+import type { OrcaRuntimeWithScheduleMobileSessionTabsChanged as ScheduleMobileSessionTabsChangedMethods } from '../publication/session-tabs-change-publication'
+import { OrcaRuntimeWithGetStructuredAgentSessionCreateSupport } from './structured-session-create-support'
 import { getStructuredAgentSessionHost } from '../../../native-chat/agent-session-wire/host/structured-agent-session-registry'
 import { LOCAL_EXECUTION_HOST_ID } from '../../../../shared/execution-host/execution-host'
 import { restoredChatTabChanges } from './restored-chat-tab-changes'
-import { MIO_LAYOUT_OWNER_IS_MAIN } from '../../../../shared/workspace-layout/layout-owner-switch'
+import { ORCA_LAYOUT_OWNER_IS_MAIN } from '../../../../shared/workspace-layout/layout-owner-switch'
 import type { RuntimeRepoSearchRefs } from '../../../../shared/worktree/catalog/runtime-worktree-contracts'
 import type { RepoSearchRefSelectorForm } from '../../../git/refs/resolution/legacy-ref-selectors'
 import { REPO_SEARCH_REFS_DEFAULT_LIMIT as DEFAULT_REPO_SEARCH_REFS_LIMIT } from '../../../../shared/git/refs/repo-search-limits'
@@ -34,10 +34,10 @@ import type { MainSessionTabRows } from '../layout/main-session-tab-rows'
 import { isReopenedChatTabId } from '../../../../shared/agent-session/view/structured-agent-session-host-tab-id'
 
 export type AgentLaunchScope = Parameters<
-  MioRuntimeWithRestoreStructuredAgentSessionTabsOnce['getAgentLaunchPlatformForWorkspace']
+  OrcaRuntimeWithRestoreStructuredAgentSessionTabsOnce['getAgentLaunchPlatformForWorkspace']
 >[0]
 
-export abstract class MioRuntimeWithRestoreStructuredAgentSessionTabsOnce extends MioRuntimeWithGetStructuredAgentSessionCreateSupport {
+export abstract class OrcaRuntimeWithRestoreStructuredAgentSessionTabsOnce extends OrcaRuntimeWithGetStructuredAgentSessionCreateSupport {
   protected abstract notifyMobileSessionTabSnapshots(
     ...args: Parameters<ScheduleMobileSessionTabsChangedMethods['notifyMobileSessionTabSnapshots']>
   ): ReturnType<ScheduleMobileSessionTabsChangedMethods['notifyMobileSessionTabSnapshots']>
@@ -86,7 +86,7 @@ export abstract class MioRuntimeWithRestoreStructuredAgentSessionTabsOnce extend
         if (!savedOrders.has(session.workspaceId)) {
           savedOrders.set(
             session.workspaceId,
-            MIO_LAYOUT_OWNER_IS_MAIN || !this.getAvailableAuthoritativeWindow()
+            ORCA_LAYOUT_OWNER_IS_MAIN || !this.getAvailableAuthoritativeWindow()
               ? this.savedStructuredSessionTabOrder(session.workspaceId)
               : undefined
           )
@@ -124,8 +124,8 @@ export abstract class MioRuntimeWithRestoreStructuredAgentSessionTabsOnce extend
     let savedOrder: MainSessionTabRows | undefined
     // Window creates retain the window's own placement decision.
     if (
-      (MIO_LAYOUT_OWNER_IS_MAIN || !this.getAvailableAuthoritativeWindow()) &&
-      !(MIO_LAYOUT_OWNER_IS_MAIN && input.placedByWindow)
+      (ORCA_LAYOUT_OWNER_IS_MAIN || !this.getAvailableAuthoritativeWindow()) &&
+      !(ORCA_LAYOUT_OWNER_IS_MAIN && input.placedByWindow)
     ) {
       const saving = this.saveWindowlessAgentSessionTab(input.workspaceId, {
         ...input,
@@ -159,7 +159,7 @@ export abstract class MioRuntimeWithRestoreStructuredAgentSessionTabsOnce extend
       presentation: {
         raw: this.currentLocalStructuredSessionPresentation(input.sessionId),
         saved:
-          MIO_LAYOUT_OWNER_IS_MAIN && input.placedByWindow
+          ORCA_LAYOUT_OWNER_IS_MAIN && input.placedByWindow
             ? []
             : [{ worktreeId: input.workspaceId, tabId }]
       }
@@ -172,8 +172,8 @@ export abstract class MioRuntimeWithRestoreStructuredAgentSessionTabsOnce extend
     const savedOrder =
       'savedOrder' in input
         ? input.savedOrder
-        : (MIO_LAYOUT_OWNER_IS_MAIN || !this.getAvailableAuthoritativeWindow()) &&
-            !(MIO_LAYOUT_OWNER_IS_MAIN && input.placedByWindow)
+        : (ORCA_LAYOUT_OWNER_IS_MAIN || !this.getAvailableAuthoritativeWindow()) &&
+            !(ORCA_LAYOUT_OWNER_IS_MAIN && input.placedByWindow)
           ? this.savedStructuredSessionTabOrder(input.workspaceId)
           : undefined
     projectStructuredSessionTab(this, { ...input, savedOrder }, (snapshot) =>

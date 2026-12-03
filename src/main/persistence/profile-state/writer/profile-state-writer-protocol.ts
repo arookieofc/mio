@@ -119,11 +119,11 @@ function isErrorData(value: unknown): value is ProfileStateWriterErrorData {
     (value.expectedRevision === undefined || isProfileStateRevision(value.expectedRevision)) &&
     (value.actualRevision === undefined || isProfileStateRevision(value.actualRevision)) &&
     (value.domain === undefined || value.domain === null || typeof value.domain === 'string') &&
-    (value.cause === undefined || isErrmiouseData(value.cause))
+    (value.cause === undefined || isErrorCauseData(value.cause))
   )
 }
 
-function isErrmiouseData(value: unknown): boolean {
+function isErrorCauseData(value: unknown): boolean {
   return (
     isRecord(value) &&
     typeof value.message === 'string' &&

@@ -141,7 +141,7 @@ export type RefreshAgentsResult = {
   pathFailureReason: ShellHydrationFailureReason
 }
 
-/** Refresh login-shell PATH so newly installed CLIs appear without restarting Mio. */
+/** Refresh login-shell PATH so newly installed CLIs appear without restarting Orca. */
 export async function refreshShellPathAndDetectAgents(
   context?: PreflightRuntimeContext,
   options?: InstalledAgentDetectionOptions

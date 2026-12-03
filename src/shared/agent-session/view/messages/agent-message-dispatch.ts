@@ -63,11 +63,11 @@ function indexOf(workers: readonly OrchestrationSessionWorker[]): WorkerIndex {
 function sameSenderWorkers(
   workers: readonly OrchestrationSessionWorker[],
   index: WorkerIndex,
-  party: { address: string; mioSessionId: string | null }
+  party: { address: string; orcaSessionId: string | null }
 ): OrchestrationSessionWorker[] {
   const byAddress = index.byAddress.get(party.address) ?? []
   const bySession =
-    party.mioSessionId === null ? [] : (index.bySession.get(party.mioSessionId) ?? [])
+    party.orcaSessionId === null ? [] : (index.bySession.get(party.orcaSessionId) ?? [])
   const at =
     bySession.length === 0
       ? byAddress

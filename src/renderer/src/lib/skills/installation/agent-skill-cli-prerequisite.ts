@@ -3,23 +3,23 @@ import type { CliInstallStatus } from '../../../../../shared/cli/cli-install-typ
 import { translate } from '@/i18n/i18n'
 import { formatCliUserFacingDetail } from '@/lib/cli/cli-user-facing-detail'
 
-type EnsureMioCliAvailableOptions = {
+type EnsureOrcaCliAvailableOptions = {
   onStatusChange?: (status: CliInstallStatus) => void
   registrationPromptDelayMs?: number
 }
 
-export const CLI_PREREQUISITE_REGISTRATION_TOAST = 'Mio needs to register its CLI on PATH.'
+export const CLI_PREREQUISITE_REGISTRATION_TOAST = 'Orca needs to register its CLI on PATH.'
 export const CLI_PREREQUISITE_REGISTRATION_TOAST_DESCRIPTION =
-  'Approve the system prompt so skill setup can use the Mio CLI command.'
+  'Approve the system prompt so skill setup can use the Orca CLI command.'
 
-export function isMioCliAvailableOnPath(status: CliInstallStatus | null | undefined): boolean {
+export function isOrcaCliAvailableOnPath(status: CliInstallStatus | null | undefined): boolean {
   return status?.state === 'installed' && status.pathConfigured === true
 }
 
-export async function ensureMioCliAvailableForAgentSkillTerminal({
+export async function ensureOrcaCliAvailableForAgentSkillTerminal({
   onStatusChange,
   registrationPromptDelayMs = 700
-}: EnsureMioCliAvailableOptions = {}): Promise<CliInstallStatus | null> {
+}: EnsureOrcaCliAvailableOptions = {}): Promise<CliInstallStatus | null> {
   try {
     const status = await window.api.cli.getInstallStatus()
     onStatusChange?.(status)
@@ -36,7 +36,7 @@ export async function ensureMioCliAvailableForAgentSkillTerminal({
 
     if (status.state !== 'installed' || status.pathConfigured === false) {
       // Show app context before macOS can immediately present its native authorization prompt.
-      await showMioCliRegistrationPromptToast(registrationPromptDelayMs)
+      await showOrcaCliRegistrationPromptToast(registrationPromptDelayMs)
       const next = await window.api.cli.install()
       onStatusChange?.(next)
       showCliPrerequisiteWarning(next)
@@ -50,14 +50,14 @@ export async function ensureMioCliAvailableForAgentSkillTerminal({
         ? formatCliUserFacingDetail(error.message) || error.message
         : translate(
             'auto.lib.agent.skill.cli.prerequisite.8d6eedf97e',
-            'Failed to register the Mio CLI in PATH.'
+            'Failed to register the Orca CLI in PATH.'
           )
     )
     return null
   }
 }
 
-async function showMioCliRegistrationPromptToast(delayMs = 700): Promise<void> {
+async function showOrcaCliRegistrationPromptToast(delayMs = 700): Promise<void> {
   toast.message(CLI_PREREQUISITE_REGISTRATION_TOAST, {
     description: CLI_PREREQUISITE_REGISTRATION_TOAST_DESCRIPTION
   })
@@ -76,14 +76,14 @@ function showCliPrerequisiteWarning(status: CliInstallStatus): void {
     toast.warning(
       translate(
         'auto.lib.agent.skill.cli.prerequisite.2db0bd7515',
-        'Mio CLI registration is unavailable'
+        'Orca CLI registration is unavailable'
       ),
       {
         description:
           formatCliUserFacingDetail(status.detail) ||
           translate(
             'auto.lib.agent.skill.cli.prerequisite.15cbedc3e3',
-            'Install the Mio CLI before running agent skill setup.'
+            'Install the Orca CLI before running agent skill setup.'
           )
       }
     )
@@ -94,14 +94,14 @@ function showCliPrerequisiteWarning(status: CliInstallStatus): void {
     toast.warning(
       translate(
         'auto.lib.agent.skill.cli.prerequisite.e99d7dc36f',
-        'Mio CLI registration needs attention'
+        'Orca CLI registration needs attention'
       ),
       {
         description:
           formatCliUserFacingDetail(status.detail) ||
           translate(
             'auto.lib.agent.skill.cli.prerequisite.15cbedc3e3',
-            'Install the Mio CLI before running agent skill setup.'
+            'Install the Orca CLI before running agent skill setup.'
           )
       }
     )
@@ -112,7 +112,7 @@ function showCliPrerequisiteWarning(status: CliInstallStatus): void {
     toast.warning(
       translate(
         'auto.lib.agent.skill.cli.prerequisite.windowsPathUnknown',
-        'Mio could not check your Windows user PATH'
+        'Orca could not check your Windows user PATH'
       ),
       {
         description:
@@ -127,18 +127,18 @@ function showCliPrerequisiteWarning(status: CliInstallStatus): void {
   }
 
   if (status.pathConfigured === false) {
-    // Installer shells must resolve the Mio CLI for agent skill affordances to work.
+    // Installer shells must resolve the Orca CLI for agent skill affordances to work.
     toast.warning(
       translate(
         'auto.lib.agent.skill.cli.prerequisite.79371593b0',
-        'Mio CLI is not visible on PATH yet'
+        'Orca CLI is not visible on PATH yet'
       ),
       {
         description:
           formatCliUserFacingDetail(status.detail) ||
           translate(
             'auto.lib.agent.skill.cli.prerequisite.0f116999f1',
-            'Restart your shell or add the Mio CLI directory to PATH before setup.'
+            'Restart your shell or add the Orca CLI directory to PATH before setup.'
           )
       }
     )

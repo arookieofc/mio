@@ -9,7 +9,7 @@ import {
 } from '../../../../shared/source-control/hosted-review/review-refresh-policy'
 import {
   aliasFromCandidate,
-  refreshIntervalFmiondidate,
+  refreshIntervalForCandidate,
   sameAliasRequestIdentity
 } from './pr-refresh-candidate-policy'
 import type {
@@ -333,7 +333,7 @@ function planErrorRetry(
   if (cadence === 'off') {
     return Number.POSITIVE_INFINITY
   }
-  const interval = refreshIntervalFmiondidate(candidate, cadence)
+  const interval = refreshIntervalForCandidate(candidate, cadence)
   return (
     failedAt + Math.max(lookupBackoffDelayMs(failures), Number.isFinite(interval) ? interval : 0)
   )

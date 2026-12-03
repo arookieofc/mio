@@ -49,7 +49,7 @@ function pluginAuthorClaim(author: PluginAuthor, t: Translate = translate): stri
     case 'git':
       return t(
         'auto.components.settings.PluginAuthor.gitClaim',
-        'Publisher derived by Mio from the repository URL. Authorship is not verified.'
+        'Publisher derived by Orca from the repository URL. Authorship is not verified.'
       )
     case 'manifest':
       return t(
@@ -64,7 +64,7 @@ function pluginAuthorClaim(author: PluginAuthor, t: Translate = translate): stri
   }
 }
 
-export function PluginAuthmiord({
+export function PluginAuthorCard({
   author,
   pluginCount,
   profileUrl

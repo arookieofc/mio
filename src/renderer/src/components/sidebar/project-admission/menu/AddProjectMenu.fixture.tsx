@@ -1,6 +1,6 @@
 import React from 'react'
 import { defineFixture } from '../../../../component-fixtures/component-fixture'
-import { getDefaultSettings } from '../../../../../../shared/mio-profiles/constants'
+import { getDefaultSettings } from '../../../../../../shared/orca-profiles/constants'
 import type { PublicKnownRuntimeEnvironment } from '../../../../../../shared/remote-runtime/host-catalog/runtime-environments'
 import type { NewWorkspaceProjectOption } from '@/lib/workspace/creation/new-workspace-project-options'
 import type { ProjectHostSetupOption } from '@/lib/workspace/creation/project-host-setup-options'
@@ -17,7 +17,7 @@ const ubuntuRuntime: PublicKnownRuntimeEnvironment = {
   runtimeId: null,
   preferredEndpointId: 'default',
   endpoints: [],
-  miodDeployment: {
+  orcadDeployment: {
     kind: 'wsl',
     distro: 'Ubuntu-24.04',
     localPort: 4100,
@@ -27,7 +27,7 @@ const ubuntuRuntime: PublicKnownRuntimeEnvironment = {
 
 const multiHostStore = {
   settings: {
-    ...getDefaultSettings('/Users/alice/mio'),
+    ...getDefaultSettings('/Users/alice/orca'),
     experimentalWslHosts: true
   },
   hostLabelOverrides: new Map([['local', 'Local Mac']] as const),
@@ -67,9 +67,9 @@ const multiHostStore = {
 const composerProjects: NewWorkspaceProjectOption[] = [
   {
     kind: 'project',
-    id: 'mio',
-    projectId: 'mio',
-    displayName: 'mio',
+    id: 'orca',
+    projectId: 'orca',
+    displayName: 'orca',
     badgeColor: 'var(--muted-foreground)',
     detail: 'stablyai/orca'
   },
@@ -87,22 +87,22 @@ const composerHosts: ProjectHostSetupOption[] = [
   {
     kind: 'ready',
     id: 'setup-local',
-    projectId: 'mio',
-    repoId: 'mio-local',
+    projectId: 'orca',
+    repoId: 'orca-local',
     hostId: 'local',
     label: 'Local Mac',
     detail: 'Local',
-    path: '/Users/alice/mio'
+    path: '/Users/alice/orca'
   },
   {
     kind: 'ready',
     id: 'setup-ubuntu',
-    projectId: 'mio',
-    repoId: 'mio-ubuntu',
+    projectId: 'orca',
+    repoId: 'orca-ubuntu',
     hostId: 'runtime:wsl-ubuntu',
     label: 'Ubuntu-24.04',
     detail: 'WSL',
-    path: '/home/alice/mio'
+    path: '/home/alice/orca'
   }
 ]
 
@@ -132,7 +132,7 @@ function ComposerRunOnUbuntuFrame(): React.JSX.Element {
         selectedRepoRequiresConnection={false}
         selectedRepoConnectInProgress={false}
         projectOptions={composerProjects}
-        selectedProjectId="mio"
+        selectedProjectId="orca"
         onProjectChange={() => {}}
         projectDescriptionId="fixture-composer-project-desc"
         onAddProject={() => {}}
@@ -152,7 +152,7 @@ function ComposerRunOnUbuntuFrame(): React.JSX.Element {
         onConnectSelectedRepo={async () => {}}
         sshStatusLabel="Connected"
         connectButtonLabel="Connect"
-        selectedProjectName="mio"
+        selectedProjectName="orca"
       />
     </div>
   )

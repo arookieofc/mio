@@ -110,11 +110,11 @@ it('blocks drafts and left-side comments that a legacy host would publish incorr
   const inline = { ...repo, ...leftComment, commitId: TEST_COMMIT_OID }
   const refused = {
     ok: false,
-    error: expect.stringMatching(/requires a newer Mio server/)
+    error: expect.stringMatching(/requires a newer Orca server/)
   }
 
   await expect(submitPRReviewForRepo({ ...draft, sourceContext })).rejects.toThrow(
-    /requires a newer Mio server/
+    /requires a newer Orca server/
   )
   await expect(gh.submitPRReview(draft)).resolves.toMatchObject(refused)
   await expect(addPRReviewCommentForRepo({ ...inline, sourceContext })).resolves.toMatchObject(

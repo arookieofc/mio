@@ -1,5 +1,5 @@
 import type { AgentLaunchResult } from '../../../shared/agent-launch/contracts/agent-launch-intent'
-import type { MioRuntimeService } from '../../runtime/mio-runtime'
+import type { OrcaRuntimeService } from '../../runtime/orca-runtime'
 import type { AutomationRun } from '../../../shared/automations/history/automation-run'
 import type { AutomationChatAgentLaunch } from './automation-chat-agent-launch'
 import { tuiAgentDisplayName } from '../../../shared/agent-launch/catalog/tui-agent-display-names'
@@ -8,7 +8,7 @@ import { readAutomationRunReceipt } from './automation-run-receipt'
 import { AutomationRunLaunchError } from './automation-launch'
 
 export function publishedLaunchTarget(
-  runtime: Pick<MioRuntimeService, 'getTerminalPaneKey' | 'getTerminalPtyIdForHandle'>,
+  runtime: Pick<OrcaRuntimeService, 'getTerminalPaneKey' | 'getTerminalPtyIdForHandle'>,
   result: Pick<AgentLaunchResult, 'worktreeId' | 'outcome'>
 ): AutomationChatAgentLaunch {
   let paneKey = result.outcome.kind === 'terminal' ? (result.outcome.paneKey ?? null) : null
@@ -38,7 +38,7 @@ export function publishedLaunchTarget(
 }
 
 export async function enrichAutomationRunTarget(
-  runtime: MioRuntimeService,
+  runtime: OrcaRuntimeService,
   target: AutomationChatAgentLaunch
 ): Promise<AutomationChatAgentLaunch> {
   try {
@@ -59,7 +59,7 @@ export async function enrichAutomationRunTarget(
 
 /** A lost reply is not proof of no effect; recovery reads the ordinary operation receipt. */
 export async function automationRunAcceptedTarget(
-  runtime: MioRuntimeService,
+  runtime: OrcaRuntimeService,
   run: Pick<AutomationRun, 'id' | 'createdAt'>,
   target: AutomationChatAgentLaunch | undefined,
   error: unknown,

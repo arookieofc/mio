@@ -1,4 +1,4 @@
-import { isWslHostMiodProcess } from '../../../wsl/filesystem/wsl-guest-windows-drive-path'
+import { isWslHostOrcadProcess } from '../../../wsl/filesystem/wsl-guest-windows-drive-path'
 import { resolveGuestNativeAgentCommand } from '../../../codex-cli/command'
 import {
   isWindowsOnlyAgentCommand,
@@ -10,7 +10,7 @@ import {
   getTuiAgentLaunchCommand,
   TUI_AGENT_CONFIG
 } from '../../../../shared/agent-launch/catalog/tui-agent-config'
-import { getMioCliCommandNameForPlatform } from '../../../../shared/cli/mio-cli-command-name'
+import { getOrcaCliCommandNameForPlatform } from '../../../../shared/cli/orca-cli-command-name'
 import { hasExplicitTuiLaunchCommand } from '../../../../shared/agent-launch/startup/tui-agent-launch-command-override'
 import {
   quoteStartupArg,
@@ -37,7 +37,7 @@ type WslHostAgentCommandArgs = {
 }
 
 /**
- * On a WSL-host miod, launch the stock agent by its distro path, or refuse when only a Windows copy
+ * On a WSL-host orcad, launch the stock agent by its distro path, or refuse when only a Windows copy
  * exists, as chat does; a bare name would reach the Windows shim through PATH interop. The PTY env is
  * untouched. Unchanged off a WSL host, for remote launches, and under an explicit Command setting.
  */
@@ -88,7 +88,7 @@ export function resolveWslHostAgentResumeInputs<
 
 function appliesOnWslHost(args: WslHostAgentCommandArgs, probe: WslHostAgentProbe): boolean {
   return (
-    (probe.isWslHost ?? isWslHostMiodProcess()) &&
+    (probe.isWslHost ?? isWslHostOrcadProcess()) &&
     !args.isRemote &&
     !hasExplicitTuiLaunchCommand({ agentCmdOverrides: args.cmdOverrides }, args.agent)
   )
@@ -112,10 +112,10 @@ function resolveWslHostStockProgram(
       throw windowsOnlyRefusal(required, name, agent)
     }
   }
-  // Wrapper launches (Agent Teams runs Mio's CLI as `mio` or `mio`) keep their command.
+  // Wrapper launches (Agent Teams runs Orca's CLI as `orca` or `orca-ide`) keep their command.
   if (
     program !== config.detectCmd ||
-    getTuiAgentDetectCommands(config).includes(getMioCliCommandNameForPlatform(platform))
+    getTuiAgentDetectCommands(config).includes(getOrcaCliCommandNameForPlatform(platform))
   ) {
     return null
   }

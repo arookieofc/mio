@@ -16,9 +16,9 @@ function git(cwd: string, ...args: string[]): void {
 
 // finished=false models interrupted checkout; commits=false models a finished empty clone.
 function checkout(originUrl: string, { finished = true, commits = true } = {}): string {
-  const root = mkdtempSync(join(tmpdir(), 'mio-saved-clone-target-'))
+  const root = mkdtempSync(join(tmpdir(), 'orca-saved-clone-target-'))
   roots.push(root)
-  const path = join(root, 'mio')
+  const path = join(root, 'orca')
   if (finished && !commits) {
     const source = join(root, 'empty-source')
     execFileSync('git', ['init', '-q', source])
@@ -40,7 +40,7 @@ function saved(path: string, extra: Partial<Repo> = {}): Repo {
   return {
     id: 'saved',
     path,
-    displayName: 'mio',
+    displayName: 'orca',
     badgeColor: '#fff',
     addedAt: 1,
     kind: 'git',
@@ -71,7 +71,7 @@ describe('reuseSavedCloneTarget', () => {
   it('refuses an unborn clone without tracking metadata, as Git 2.25 leaves during fetch', async () => {
     const path = checkout(url, { finished: false })
     git(path, 'symbolic-ref', 'HEAD', 'refs/heads/master')
-    await expect(decide(saved(path))).rejects.toThrow('already an Mio project')
+    await expect(decide(saved(path))).rejects.toThrow('already an Orca project')
   })
 
   it('matches the exact unborn branch when its name contains regex metacharacters', async () => {
@@ -83,19 +83,19 @@ describe('reuseSavedCloneTarget', () => {
     await expect(decide(saved(path))).resolves.toMatchObject({ path })
     git(path, 'config', '--unset', `branch.${branch}.remote`)
     git(path, 'config', 'branch.release/v1x222probe.remote', 'origin')
-    await expect(decide(saved(path))).rejects.toThrow('already an Mio project')
+    await expect(decide(saved(path))).rejects.toThrow('already an Orca project')
   })
 
   it('refuses an empty clone with duplicate origin URLs or incomplete tracking metadata', async () => {
     const path = checkout(url, { commits: false })
     git(path, 'remote', 'set-url', '--add', 'origin', url)
-    await expect(decide(saved(path))).rejects.toThrow('already an Mio project')
+    await expect(decide(saved(path))).rejects.toThrow('already an Orca project')
     git(path, 'config', '--replace-all', 'remote.origin.url', url)
     const head = execFileSync('git', ['-C', path, 'symbolic-ref', '--short', 'HEAD'], {
       encoding: 'utf8'
     }).trim()
     git(path, 'config', '--unset', `branch.${head}.merge`)
-    await expect(decide(saved(path))).rejects.toThrow('already an Mio project')
+    await expect(decide(saved(path))).rejects.toThrow('already an Orca project')
   })
 
   it('reuses a finished clone left on a detached HEAD', async () => {
@@ -106,22 +106,22 @@ describe('reuseSavedCloneTarget', () => {
   })
 
   it('does not reuse a folder nested inside a clone of an empty repository', async () => {
-    const nested = join(checkout(url, { commits: false }), 'mio')
+    const nested = join(checkout(url, { commits: false }), 'orca')
     mkdirSync(nested)
-    await expect(decide(saved(nested))).rejects.toThrow('already an Mio project')
+    await expect(decide(saved(nested))).rejects.toThrow('already an Orca project')
   })
 
   it('refuses a finished clone of a different URL with the same folder name', async () => {
-    const project = saved(checkout('https://github.com/me/mio.git'))
-    await expect(decide(project)).rejects.toThrow('"mio" is already an Mio project')
+    const project = saved(checkout('https://github.com/me/orca.git'))
+    await expect(decide(project)).rejects.toThrow('"orca" is already an Orca project')
   })
 
   it('says the recorded repository differs without disclosing its credential-bearing URL', async () => {
-    const project = saved(join(tmpdir(), 'mio-saved-clone-target-absent'), {
+    const project = saved(join(tmpdir(), 'orca-saved-clone-target-absent'), {
       gitRemoteIdentity: {
-        canonicalKey: 'github.com/someone/mio',
+        canonicalKey: 'github.com/someone/orca',
         remoteName: 'origin',
-        remoteUrl: 'https://synthetic-user:synthetic-secret@github.com/someone/mio.git'
+        remoteUrl: 'https://synthetic-user:synthetic-secret@github.com/someone/orca.git'
       }
     })
     const result = decide(project)
@@ -131,8 +131,8 @@ describe('reuseSavedCloneTarget', () => {
   })
 
   it('refuses a finished clone of a different local path, which does not normalize', async () => {
-    const project = saved(checkout('/srv/other/mio'))
-    await expect(decide(project, '/srv/mine/mio')).rejects.toThrow('already an Mio project')
+    const project = saved(checkout('/srv/other/orca'))
+    await expect(decide(project, '/srv/mine/orca')).rejects.toThrow('already an Orca project')
   })
 
   it('does not reuse a clone that was killed before it finished', async () => {
@@ -142,31 +142,31 @@ describe('reuseSavedCloneTarget', () => {
       remoteUrl: url
     }
     const path = checkout(url, { finished: false })
-    await expect(decide(saved(path))).rejects.toThrow('already an Mio project')
+    await expect(decide(saved(path))).rejects.toThrow('already an Orca project')
     await expect(decide(saved(path, { gitRemoteIdentity: identity }))).resolves.toBeNull()
   })
 
   it('does not reuse a clone whose origin also lists another URL', async () => {
-    const path = checkout('https://github.com/me/mio.git')
+    const path = checkout('https://github.com/me/orca.git')
     git(path, 'remote', 'set-url', '--add', 'origin', url)
-    await expect(decide(saved(path))).rejects.toThrow('already an Mio project')
+    await expect(decide(saved(path))).rejects.toThrow('already an Orca project')
   })
 
   it('refuses to re-clone into a fork project whose stored identity is its upstream', async () => {
-    const path = join(tmpdir(), 'mio-saved-clone-target-deleted-fork')
+    const path = join(tmpdir(), 'orca-saved-clone-target-deleted-fork')
     const upstream = {
       canonicalKey: 'github.com/stablyai/orca',
       remoteName: 'upstream',
       remoteUrl: url
     }
     await expect(decide(saved(path, { gitRemoteIdentity: upstream }))).rejects.toThrow(
-      'already an Mio project'
+      'already an Orca project'
     )
   })
 
   it('does not reuse a folder that only sits inside a clone of the URL', async () => {
-    const nested = join(checkout(url), 'mio')
+    const nested = join(checkout(url), 'orca')
     mkdirSync(nested)
-    await expect(decide(saved(nested))).rejects.toThrow('already an Mio project')
+    await expect(decide(saved(nested))).rejects.toThrow('already an Orca project')
   })
 })

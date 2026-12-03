@@ -82,7 +82,7 @@ export function settingsMountAdapters(
         },
         state: () => ({
           settings: state?.runtimeSettings,
-          trust: state?.trustedMioHooks,
+          trust: state?.trustedOrcaHooks,
           providers: state?.availableProviders
         }),
         dispose: hook.unmount

@@ -17,7 +17,7 @@ import type { CodexEventLabel, CodexTrustEntry } from '../../trust/toml/config-t
 
 type HooksByEvent = Record<string, HookDefinition[]>
 
-// Codex hashes group matchers, so Mio needs a dedicated matcher-free group to match its approval.
+// Codex hashes group matchers, so Orca needs a dedicated matcher-free group to match its approval.
 export type RealHomeCodexHookEntryPlan =
   /** Pruning can shift user hooks and their positional approval keys. */
   | { kind: 'prune'; hooks: HooksByEvent }
@@ -32,21 +32,21 @@ export type RealHomeCodexHookEntryPlan =
       untouchedLabels: ReadonlySet<CodexEventLabel>
     }
 
-type MioHandler = {
+type OrcaHandler = {
   groupIndex: number
   hook: HookCommandConfig
   form: number
 }
 
-function findMioHandlers(
+function findOrcaHandlers(
   definitions: HookDefinition[],
-  isMioCommand: (command: string | undefined) => boolean,
+  isOrcaCommand: (command: string | undefined) => boolean,
   command: string
-): MioHandler[] {
+): OrcaHandler[] {
   return definitions.flatMap((definition, groupIndex) =>
     Array.isArray(definition.hooks)
       ? definition.hooks.flatMap((hook) =>
-          isMioCommand(hook.command)
+          isOrcaCommand(hook.command)
             ? [{ groupIndex, hook, form: readCodexHookCommandForm(hook.command, command) }]
             : []
         )
@@ -54,18 +54,18 @@ function findMioHandlers(
   )
 }
 
-function isMioOnlyGroup(
+function isOrcaOnlyGroup(
   definition: HookDefinition,
-  isMioCommand: (command: string | undefined) => boolean
+  isOrcaCommand: (command: string | undefined) => boolean
 ): boolean {
   return (
     Object.keys(definition).every((key) => key === 'hooks') &&
     Array.isArray(definition.hooks) &&
-    definition.hooks.every((hook) => isMioCommand(hook.command))
+    definition.hooks.every((hook) => isOrcaCommand(hook.command))
   )
 }
 
-// Match every field Codex hashes so modified hooks cannot reuse Mio's approval.
+// Match every field Codex hashes so modified hooks cannot reuse Orca's approval.
 function isSameHook(left: HookCommandConfig, right: HookCommandConfig): boolean {
   const keys = new Set([...Object.keys(left), ...Object.keys(right)])
   return [...keys].every((key) => JSON.stringify(left[key]) === JSON.stringify(right[key]))
@@ -81,11 +81,11 @@ export function planRealHomeCodexHookEntries(args: {
   hooks: HooksByEvent
   sourcePath: string
   material: Pick<CodexManagedHookInstallMaterial, 'events' | 'command'>
-  isMioCommand: (command: string | undefined) => boolean
+  isOrcaCommand: (command: string | undefined) => boolean
   /** Convert older forms at startup/opt-in, never on launch. */
   convertOlderForms: boolean
 }): RealHomeCodexHookEntryPlan {
-  const { material, isMioCommand, sourcePath } = args
+  const { material, isOrcaCommand, sourcePath } = args
   const command = material.command
   // Preserve unplanned events, which may belong to a newer build.
   const pruned: HooksByEvent = { ...args.hooks }
@@ -98,10 +98,10 @@ export function planRealHomeCodexHookEntries(args: {
   for (const eventName of material.events) {
     const label = CODEX_EVENT_LABEL[eventName]
     const current = Array.isArray(args.hooks[eventName]) ? args.hooks[eventName] : []
-    const handlers = findMioHandlers(current, isMioCommand, command)
+    const handlers = findOrcaHandlers(current, isOrcaCommand, command)
     const holdsOlderForm =
       current.some((definition) =>
-        [definition.command, definition.bash, definition.powershell].some(isMioCommand)
+        [definition.command, definition.bash, definition.powershell].some(isOrcaCommand)
       ) || handlers.some((handler) => handler.hook.command !== command)
     if (
       handlers.some((handler) => handler.form > CODEX_HOOK_COMMAND_FORM) ||
@@ -111,12 +111,12 @@ export function planRealHomeCodexHookEntries(args: {
       continue
     }
     const keeper = handlers.find((handler) =>
-      isMioOnlyGroup(current[handler.groupIndex]!, isMioCommand)
+      isOrcaOnlyGroup(current[handler.groupIndex]!, isOrcaCommand)
     )
-    const rest = removeManagedCommands(current, isMioCommand)
+    const rest = removeManagedCommands(current, isOrcaCommand)
     // Keep the surviving group in place to preserve user approval keys.
     const slot = keeper
-      ? removeManagedCommands(current.slice(0, keeper.groupIndex), isMioCommand).length
+      ? removeManagedCommands(current.slice(0, keeper.groupIndex), isOrcaCommand).length
       : rest.length
     const keptGroup = keeper && current[keeper.groupIndex]!
     const prunedDefinitions = keptGroup

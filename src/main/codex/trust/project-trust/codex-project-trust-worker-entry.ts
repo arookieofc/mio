@@ -7,9 +7,9 @@ import { installWorkerSendLedger } from '../../../worker-threads/worker-send-led
 import {
   grantCodexProjectTrust,
   listCodexProjectTrustOwnedConfigs,
-  removeMioCreatedProjectTrust
+  removeOrcaCreatedProjectTrust
 } from './codex-project-trust-transaction'
-import { removeMioCreatedAntigravityTrust } from '../../../agent-launch/trust/antigravity-workspace-trust-removal'
+import { removeOrcaCreatedAntigravityTrust } from '../../../agent-launch/trust/antigravity-workspace-trust-removal'
 import type {
   CodexProjectTrustWorkerRequest,
   CodexProjectTrustWorkerResponse
@@ -35,10 +35,10 @@ export function handleCodexProjectTrustRequest(
           configFiles: listCodexProjectTrustOwnedConfigs(request.projectPath, request.ledgerPath)
         }
       case 'removeOwned':
-        removeMioCreatedProjectTrust(request.configPath, request.projectPath, request.ledgerPath)
+        removeOrcaCreatedProjectTrust(request.configPath, request.projectPath, request.ledgerPath)
         return { id: request.id, ok: true }
       case 'removeAntigravityOwned':
-        removeMioCreatedAntigravityTrust(request.ledgerPath, request.workspacePath)
+        removeOrcaCreatedAntigravityTrust(request.ledgerPath, request.workspacePath)
         return { id: request.id, ok: true }
     }
   } catch (error) {
@@ -49,7 +49,7 @@ export function handleCodexProjectTrustRequest(
 // Imported without a parent port only by its test fixture.
 const port = parentPort
 if (port) {
-  installWorkerSendLedger('mio-codex-project-trust')
+  installWorkerSendLedger('orca-codex-project-trust')
   adoptMainResourcesPath()
   port.on('message', async (request: CodexProjectTrustWorkerRequest) => {
     port.postMessage(await handleCodexProjectTrustRequest(request))

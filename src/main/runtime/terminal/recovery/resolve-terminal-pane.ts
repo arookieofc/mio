@@ -1,6 +1,6 @@
 import { terminalLaunchFacts } from '../../../../shared/agent-session/lifecycle/agent-session-resume'
-import type { MioRuntimeWithCreateTerminal } from '../launch/terminal-create'
-import { MioRuntimeWithRestoredHandlePaneStart } from '../surface/restored-handle-pane-start'
+import type { OrcaRuntimeWithCreateTerminal } from '../launch/terminal-create'
+import { OrcaRuntimeWithRestoredHandlePaneStart } from '../surface/restored-handle-pane-start'
 import type {
   RuntimeTerminalRead,
   RuntimeTerminalResolvePane,
@@ -24,14 +24,14 @@ import {
 import { readSleptAgentTerminal } from './slept-agent-terminal-read'
 import { getTerminalState } from '../wait/terminal-wait-results'
 import { readStructuredWorkerTerminal } from '../../orchestration/terminal-authority/structured-sessions/structured-worker-terminal-read'
-import { MIO_LAYOUT_OWNER_IS_MAIN } from '../../../../shared/workspace-layout/layout-owner-switch'
+import { ORCA_LAYOUT_OWNER_IS_MAIN } from '../../../../shared/workspace-layout/layout-owner-switch'
 import { workspaceSessionListsTerminalTab } from '../../../../shared/workspace-session/workspace-session-terminal-tab-close'
 
-export abstract class MioRuntimeWithResolveTerminalPane extends MioRuntimeWithRestoredHandlePaneStart {
+export abstract class OrcaRuntimeWithResolveTerminalPane extends OrcaRuntimeWithRestoredHandlePaneStart {
   protected abstract assertLiveTerminalHandleTargetsPty(handle: string, expectedPtyId: string): void
   abstract createTerminal(
-    ...args: Parameters<MioRuntimeWithCreateTerminal['createTerminal']>
-  ): ReturnType<MioRuntimeWithCreateTerminal['createTerminal']>
+    ...args: Parameters<OrcaRuntimeWithCreateTerminal['createTerminal']>
+  ): ReturnType<OrcaRuntimeWithCreateTerminal['createTerminal']>
 
   abstract getTerminalHandleForPaneKey(paneKey: string): string | null
   abstract getPtyExecutionHostMetadata(
@@ -114,7 +114,7 @@ export abstract class MioRuntimeWithResolveTerminalPane extends MioRuntimeWithRe
     if (handlePaneKey === paneKey) {
       return true
     }
-    if (!MIO_LAYOUT_OWNER_IS_MAIN || handlePaneKey !== null) {
+    if (!ORCA_LAYOUT_OWNER_IS_MAIN || handlePaneKey !== null) {
       return false
     }
     // A pane-resolved handle may learn its connected replacement only after its own terminal ended; never spawn here.
@@ -266,7 +266,7 @@ export abstract class MioRuntimeWithResolveTerminalPane extends MioRuntimeWithRe
       )
     }
     // Switch point: a saved pane main holds with no terminal yet starts first (once, shared).
-    const starting = MIO_LAYOUT_OWNER_IS_MAIN ? this.startRestoredHandlePane(handle) : null
+    const starting = ORCA_LAYOUT_OWNER_IS_MAIN ? this.startRestoredHandlePane(handle) : null
     if (starting) {
       const target = await starting
       return { ...(await this.readTerminal(target, opts, providerSnapshot)), handle }

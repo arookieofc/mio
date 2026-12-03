@@ -19,7 +19,7 @@ async function loadRuntimeStartup(): Promise<{
 }
 
 function pairing(endpoint: string, scope = 'runtime'): string {
-  return `mio://pair?code=${Buffer.from(
+  return `orca://pair?code=${Buffer.from(
     JSON.stringify({
       v: 2,
       endpoint,

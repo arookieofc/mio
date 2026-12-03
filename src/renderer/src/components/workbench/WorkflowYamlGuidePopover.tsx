@@ -27,7 +27,7 @@ export function WorkflowYamlGuidePopover({
               {t('workbench.yamlGuide.title', 'Workflow YAML 速查')}
             </span>
             <span className="font-mono text-[10px] text-muted-foreground">
-              .mio/workflows/*.yml
+              .orca/workflows/*.yml
             </span>
           </div>
 

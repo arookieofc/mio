@@ -3,8 +3,8 @@
 import { deriveGeneratedTabTitle } from './agent-tab-title'
 import {
   getAgentRowGeneratedTitleText,
-  getMioDispatchTaskId,
-  isMioDispatchPrompt,
+  getOrcaDispatchTaskId,
+  isOrcaDispatchPrompt,
   orchestrationLabelsMatchLiveDispatch
 } from './agent-row-primary-text'
 import type { AgentStatusEntry } from '../contracts/agent-status-types'
@@ -29,8 +29,8 @@ export function generatedTitleReplacesExisting(entry: TitleStatus): boolean {
     (entry.orchestration?.displayName?.trim() || entry.orchestration?.taskTitle?.trim()) &&
     orchestrationLabelsMatchLiveDispatch(entry)
   )
-  const liveDispatchTaskId = isMioDispatchPrompt(entry.prompt)
-    ? getMioDispatchTaskId(entry.prompt)
+  const liveDispatchTaskId = isOrcaDispatchPrompt(entry.prompt)
+    ? getOrcaDispatchTaskId(entry.prompt)
     : null
   const stickyOrchestrationTaskId = entry.orchestration?.taskId?.trim() || null
   return (
@@ -45,7 +45,7 @@ export function generatedTitleReplacesExisting(entry: TitleStatus): boolean {
 
 /** The text a status's title is derived from: a dispatch's task, not its preamble. */
 export function generatedTitleSourceText(entry: TitleStatus): string {
-  return isMioDispatchPrompt(entry.prompt) ? getAgentRowGeneratedTitleText(entry) : entry.prompt
+  return isOrcaDispatchPrompt(entry.prompt) ? getAgentRowGeneratedTitleText(entry) : entry.prompt
 }
 
 export function generatedTabTitleForStatus(

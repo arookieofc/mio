@@ -8,7 +8,7 @@ afterEach(() => {
 
 describe('automations --prompt', () => {
   it('rejects a whitespace-only --prompt on create and passes valid text through unchanged', async () => {
-    const client = new RuntimeClient('/unused', undefined, null, 'test-host', 'mio')
+    const client = new RuntimeClient('/unused', undefined, null, 'test-host', 'orca')
     const call = vi.spyOn(client, 'call').mockRejectedValue(new Error('Unexpected runtime call'))
     const flags = new Map([
       ['name', 'Daily review'],
@@ -37,7 +37,7 @@ describe('automations --prompt', () => {
   })
 
   it('rejects a whitespace-only --prompt on edit', async () => {
-    const client = new RuntimeClient('/unused', undefined, null, null, 'mio')
+    const client = new RuntimeClient('/unused', undefined, null, null, 'orca')
     vi.spyOn(client, 'call').mockRejectedValue(new Error('Unexpected runtime call'))
     const flags = new Map([
       ['id', 'automation'],

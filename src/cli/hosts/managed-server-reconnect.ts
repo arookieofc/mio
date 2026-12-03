@@ -1,5 +1,5 @@
 // Updates can close this connection mid-call; report the outcome from status after the runtime returns.
-import type { MiodManagedRuntimeStatus } from '../../shared/remote-runtime/miod-lifecycle/miod-managed-runtime'
+import type { OrcadManagedRuntimeStatus } from '../../shared/remote-runtime/orcad-lifecycle/orcad-managed-runtime'
 import type { HandlerContext } from '../dispatch/dispatch'
 import { printResult } from '../output/command-result-output'
 import { RuntimeClientError } from '../runtime/connection/types'
@@ -15,9 +15,9 @@ export async function reportAfterClosedConnection(
 ): Promise<void> {
   for (let attempt = 0; attempt < STATUS_ATTEMPTS; attempt++) {
     await sleep(STATUS_RETRY_MS)
-    let response: RuntimeRpcSuccess<MiodManagedRuntimeStatus>
+    let response: RuntimeRpcSuccess<OrcadManagedRuntimeStatus>
     try {
-      response = await client.call<MiodManagedRuntimeStatus>('managedServer.status', selector)
+      response = await client.call<OrcadManagedRuntimeStatus>('managedServer.status', selector)
     } catch {
       continue
     }
@@ -25,7 +25,7 @@ export async function reportAfterClosedConnection(
     if (status.recovery) {
       throw new RuntimeClientError(
         'managed_server_interrupted',
-        `The ${status.recovery.operation} of ${status.recovery.version} was interrupted. Run \`mio environment recover\`.`,
+        `The ${status.recovery.operation} of ${status.recovery.version} was interrupted. Run \`orca environment recover\`.`,
         status
       )
     }
@@ -42,6 +42,6 @@ export async function reportAfterClosedConnection(
   }
   throw new RuntimeClientError(
     'managed_server_in_progress',
-    'The connection closed while the server restarted, and it has not answered since. Check `mio environment status`.'
+    'The connection closed while the server restarted, and it has not answered since. Check `orca environment status`.'
   )
 }

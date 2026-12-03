@@ -36,7 +36,7 @@ describe('createTauriNativeAgentAwakeApi', () => {
     vi.resetModules()
   })
 
-  it('reads status from Rust and forwards the miod verdict stream', async () => {
+  it('reads status from Rust and forwards the orcad verdict stream', async () => {
     const host = installTauriHost()
     const { createTauriNativeAgentAwakeApi } = await import('./tauri-native-agent-awake-api')
     const api = createTauriNativeAgentAwakeApi()
@@ -45,7 +45,7 @@ describe('createTauriNativeAgentAwakeApi', () => {
     await expect(api?.getStatus()).resolves.toEqual({ mode: 'auto', active: true })
     expect(host.invoke).toHaveBeenCalledWith('poc_agent_awake_status', undefined)
 
-    // The startup subscription pushes each miod verdict into the shell's OS
+    // The startup subscription pushes each orcad verdict into the shell's OS
     // blocker.
     await vi.waitFor(() => {
       expect(host.invoke).toHaveBeenCalledWith('poc_agent_awake_set_active', {

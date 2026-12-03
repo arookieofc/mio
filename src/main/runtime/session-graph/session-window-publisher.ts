@@ -4,14 +4,14 @@ import type {
   RendererStatusPublication,
   RendererStatusAck
 } from '../../../shared/agent-status/renderer-status-publication'
-import { MioRuntimeWithAttachWindow } from './session-graph-promotion'
+import { OrcaRuntimeWithAttachWindow } from './session-graph-promotion'
 import type {
   RuntimeRendererSyncWindowGraph,
   RuntimeSyncWindowGraph
 } from '../../../shared/remote-runtime/session-graph/runtime-session-contracts'
 import { HEADLESS_RUNTIME_WINDOW_ID } from '../../../shared/remote-runtime/session-graph/runtime-session-contracts'
 
-export abstract class MioRuntimeWithAdmitWindowPublisher extends MioRuntimeWithAttachWindow {
+export abstract class OrcaRuntimeWithAdmitWindowPublisher extends OrcaRuntimeWithAttachWindow {
   protected abstract hasTerminalStatusListeners(): boolean
 
   syncRendererAgentStatus(windowId: number, batch: RendererStatusPublication): RendererStatusAck {

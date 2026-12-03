@@ -18,7 +18,7 @@ export const GOOGLE_FILES_COMMAND_SPECS: CommandSpec[] = [
     path: ['drive', 'search'],
     summary: 'Find Drive files by words in their name or text, or the newest ones',
     usage:
-      'mio drive search [<words>] [--in <folder>] [--limit <n>] [--page <token>] [--account <email>] [--json]',
+      'orca drive search [<words>] [--in <folder>] [--limit <n>] [--page <token>] [--account <email>] [--json]',
     allowedFlags: flags('query', 'in', 'limit', 'page'),
     positionalArgs: ['query'],
     notes: [
@@ -26,22 +26,22 @@ export const GOOGLE_FILES_COMMAND_SPECS: CommandSpec[] = [
       FILE,
       'Lists 20 files (--limit up to 50): id, name, type, modified, owner; the last line gives the next page. No words lists the newest.'
     ],
-    examples: ['mio drive search "Q4 budget"', 'mio drive search --in "Board decks"']
+    examples: ['orca drive search "Q4 budget"', 'orca drive search --in "Board decks"']
   },
   {
     path: ['drive', 'list'],
     summary: 'List what is in a Drive folder',
-    usage: 'mio drive list <folder> [--limit <n>] [--page <token>] [--account <email>] [--json]',
+    usage: 'orca drive list <folder> [--limit <n>] [--page <token>] [--account <email>] [--json]',
     allowedFlags: flags('folder', 'limit', 'page'),
     positionalArgs: ['folder'],
     notes: [AS_OWNER, FILE],
-    examples: ['mio drive list root', 'mio drive list "Q4"']
+    examples: ['orca drive list root', 'orca drive list "Q4"']
   },
   {
     path: ['drive', 'read'],
     summary: 'Read any Drive file as text, or download it',
     usage:
-      'mio drive read <file> [--offset <n>] [--account <email>] [--json]  |  mio drive read --download <file> [--out <path>]',
+      'orca drive read <file> [--offset <n>] [--account <email>] [--json]  |  orca drive read --download <file> [--out <path>]',
     allowedFlags: flags('ref', 'offset', 'download', 'out'),
     positionalArgs: ['ref'],
     notes: [
@@ -50,12 +50,12 @@ export const GOOGLE_FILES_COMMAND_SPECS: CommandSpec[] = [
       '--download <file> saves it (up to 2.9 MB; Google files as .docx, .xlsx or .pptx) to --out, or under its own name here (numbered when taken); open the path it prints.',
       CONTENT
     ],
-    examples: ['mio drive read 1AbC…xyz', 'mio drive read --download 1AbC…xyz --out report.pdf']
+    examples: ['orca drive read 1AbC…xyz', 'orca drive read --download 1AbC…xyz --out report.pdf']
   },
   {
     path: ['drive', 'upload'],
     summary: 'Upload a file to Drive, optionally converting it to a Doc or Sheet',
-    usage: 'mio drive upload <path> [--folder <folder>] [--convert] [--account <email>] [--json]',
+    usage: 'orca drive upload <path> [--folder <folder>] [--convert] [--account <email>] [--json]',
     allowedFlags: flags('path', 'folder', 'convert'),
     booleanFlags: ['convert'],
     positionalArgs: ['path'],
@@ -63,31 +63,31 @@ export const GOOGLE_FILES_COMMAND_SPECS: CommandSpec[] = [
       AS_OWNER,
       'Up to 570 KB. --convert makes .docx, .txt, .md or .html a Google Doc, .csv or .xlsx a Sheet, and .pptx Slides.'
     ],
-    examples: ['mio drive upload report.pdf --folder "Q4"', 'mio drive upload notes.md --convert']
+    examples: ['orca drive upload report.pdf --folder "Q4"', 'orca drive upload notes.md --convert']
   },
   {
     path: ['drive', 'mkdir'],
     summary: 'Make a Drive folder',
-    usage: 'mio drive mkdir <name> [--in <folder>] [--account <email>] [--json]',
+    usage: 'orca drive mkdir <name> [--in <folder>] [--account <email>] [--json]',
     allowedFlags: flags('name', 'in'),
     positionalArgs: ['name'],
     notes: [AS_OWNER],
-    examples: ['mio drive mkdir "Q4" --in "Finance"']
+    examples: ['orca drive mkdir "Q4" --in "Finance"']
   },
   {
     path: ['drive', 'move'],
     summary: 'Move a Drive file into a folder',
-    usage: 'mio drive move <file> <folder> [--account <email>] [--json]',
+    usage: 'orca drive move <file> <folder> [--account <email>] [--json]',
     allowedFlags: flags('ref', 'folder'),
     positionalArgs: ['ref', 'folder'],
     notes: [AS_OWNER, FILE],
-    examples: ['mio drive move 1AbC…xyz "Q4"']
+    examples: ['orca drive move 1AbC…xyz "Q4"']
   },
   {
     path: ['drive', 'share'],
     summary: 'Share a Drive file with people',
     usage:
-      'mio drive share <file> --with <email,email…> [--role reader|commenter|writer] [--no-notify] [--account <email>] [--json]',
+      'orca drive share <file> --with <email,email…> [--role reader|commenter|writer] [--no-notify] [--account <email>] [--json]',
     allowedFlags: flags('ref', 'with', 'role', 'no-notify'),
     booleanFlags: ['no-notify'],
     positionalArgs: ['ref'],
@@ -95,12 +95,12 @@ export const GOOGLE_FILES_COMMAND_SPECS: CommandSpec[] = [
       AS_OWNER,
       'The role defaults to reader. Google emails each person a link unless --no-notify.'
     ],
-    examples: ['mio drive share 1AbC…xyz --with sam@acme.dev --role commenter']
+    examples: ['orca drive share 1AbC…xyz --with sam@acme.dev --role commenter']
   },
   {
     path: ['docs', 'read'],
     summary: 'Read a Google Doc: its text, open comments and pending suggestions',
-    usage: 'mio docs read <doc> [--offset <n>] [--account <email>] [--json]',
+    usage: 'orca docs read <doc> [--offset <n>] [--account <email>] [--json]',
     allowedFlags: flags('ref', 'offset'),
     positionalArgs: ['ref'],
     notes: [
@@ -108,76 +108,76 @@ export const GOOGLE_FILES_COMMAND_SPECS: CommandSpec[] = [
       'Headings, lists and tables are kept as Markdown. Pending suggestions show inline as [+added+] and [-removed-]; don’t suggest them again.',
       CONTENT
     ],
-    examples: ['mio docs read https://docs.google.com/document/d/1AbC…/edit']
+    examples: ['orca docs read https://docs.google.com/document/d/1AbC…/edit']
   },
   {
     path: ['docs', 'create'],
     summary: 'Make a new Google Doc from Markdown',
     usage:
-      'mio docs create <title> --body <markdown> | --body-file <path|-> [--folder <folder>] [--account <email>] [--json]',
+      'orca docs create <title> --body <markdown> | --body-file <path|-> [--folder <folder>] [--account <email>] [--json]',
     allowedFlags: flags('title', 'body', 'body-file', 'folder'),
     positionalArgs: ['title'],
     notes: [AS_OWNER],
-    examples: ['mio docs create "Launch notes" --body-file notes.md']
+    examples: ['orca docs create "Launch notes" --body-file notes.md']
   },
   {
     path: ['docs', 'append'],
     summary: 'Add Markdown to the end of a Google Doc',
     usage:
-      'mio docs append <doc> --body <markdown> | --body-file <path|-> [--account <email>] [--json]',
+      'orca docs append <doc> --body <markdown> | --body-file <path|-> [--account <email>] [--json]',
     allowedFlags: flags('ref', 'body', 'body-file'),
     positionalArgs: ['ref'],
     notes: [
       AS_OWNER,
       'Headings, lists, bold, italic, code and links keep their style; tables go in as plain lines.'
     ],
-    examples: ['mio docs append 1AbC…xyz --body "## Next steps\\n- Ship it"']
+    examples: ['orca docs append 1AbC…xyz --body "## Next steps\\n- Ship it"']
   },
   {
     path: ['docs', 'replace'],
     summary: 'Replace exact text in a Google Doc, directly or as suggestions',
     usage:
-      'mio docs replace <doc> "<exact old>" "<new>" [--suggest] [--all] [--match-case]  |  mio docs replace <doc> --pairs-file <path|-> [--suggest]',
+      'orca docs replace <doc> "<exact old>" "<new>" [--suggest] [--all] [--match-case]  |  orca docs replace <doc> --pairs-file <path|-> [--suggest]',
     allowedFlags: flags('ref', 'old', 'new', 'pairs-file', 'suggest', 'all', 'match-case'),
     booleanFlags: ['suggest', 'match-case'],
     positionalArgs: ['ref', 'old', 'new'],
     notes: [
       AS_OWNER,
-      'Each old text must be in the doc exactly once (or pass --all); otherwise nothing changes and Mio says which one. Copy old text from `mio docs read`, one paragraph at a time.',
+      'Each old text must be in the doc exactly once (or pass --all); otherwise nothing changes and Orca says which one. Copy old text from `orca docs read`, one paragraph at a time.',
       'Many fixes go in one call that applies all or none: --pairs-file with a JSON list [{"old":"teh","new":"the"}, …].',
       'To proofread, use --suggest: each fix becomes a suggestion the owner accepts or rejects in Docs.'
     ],
     examples: [
-      'mio docs replace 1AbC…xyz "recieve the" "receive the" --suggest',
-      'mio docs replace 1AbC…xyz --pairs-file fixes.json --suggest'
+      'orca docs replace 1AbC…xyz "recieve the" "receive the" --suggest',
+      'orca docs replace 1AbC…xyz --pairs-file fixes.json --suggest'
     ]
   },
   {
     path: ['docs', 'comment'],
     summary: 'Comment on a Google Doc, on quoted text or on the whole doc',
     usage:
-      'mio docs comment <doc> --body <text> | --body-file <path|-> [--on "<exact quote>"] [--account <email>] [--json]',
+      'orca docs comment <doc> --body <text> | --body-file <path|-> [--on "<exact quote>"] [--account <email>] [--json]',
     allowedFlags: flags('ref', 'body', 'body-file', 'on'),
     positionalArgs: ['ref'],
     notes: [
       AS_OWNER,
       '--on anchors the comment to that text, which must be in the doc exactly once.'
     ],
-    examples: ['mio docs comment 1AbC…xyz --on "by Friday" --body "Is this still the date?"']
+    examples: ['orca docs comment 1AbC…xyz --on "by Friday" --body "Is this still the date?"']
   },
   {
     path: ['sheets', 'create'],
     summary: 'Make a new Google Sheet',
-    usage: 'mio sheets create <title> [--account <email>] [--json]',
+    usage: 'orca sheets create <title> [--account <email>] [--json]',
     allowedFlags: flags('title'),
     positionalArgs: ['title'],
     notes: [AS_OWNER],
-    examples: ['mio sheets create "Q4 leads"']
+    examples: ['orca sheets create "Q4 leads"']
   },
   {
     path: ['sheets', 'read'],
     summary: 'Read cells from a Google Sheet as a table',
-    usage: 'mio sheets read <sheet> [--tab <name>] [--range A1:F50] [--account <email>] [--json]',
+    usage: 'orca sheets read <sheet> [--tab <name>] [--range A1:F50] [--account <email>] [--json]',
     allowedFlags: flags('ref', 'tab', 'range'),
     valueFlags: ['tab'],
     positionalArgs: ['ref'],
@@ -187,37 +187,37 @@ export const GOOGLE_FILES_COMMAND_SPECS: CommandSpec[] = [
       'With no tab or range, lists the tabs and shows the first. Never cut silently: when rows are held back, the last line gives the --range to read next.',
       CONTENT
     ],
-    examples: ['mio sheets read 1AbC…xyz', 'mio sheets read 1AbC…xyz --tab "Q4" --range A1:F50']
+    examples: ['orca sheets read 1AbC…xyz', 'orca sheets read 1AbC…xyz --tab "Q4" --range A1:F50']
   },
   {
     path: ['sheets', 'write'],
     summary: 'Overwrite cells in a Google Sheet',
     usage:
-      'mio sheets write <sheet> [--tab <name>] --range A1:F50 --values <json> | --values-file <path|-> [--formulas] [--account <email>] [--json]',
+      'orca sheets write <sheet> [--tab <name>] --range A1:F50 --values <json> | --values-file <path|-> [--formulas] [--account <email>] [--json]',
     allowedFlags: flags('ref', 'tab', 'range', 'values', 'values-file', 'formulas'),
     valueFlags: ['tab'],
     booleanFlags: ['formulas'],
     positionalArgs: ['ref'],
     notes: [AS_OWNER, TAB_RANGE, VALUES],
-    examples: [`mio sheets write 1AbC…xyz --tab "Q4" --range B2 --values '[[1200]]'`]
+    examples: [`orca sheets write 1AbC…xyz --tab "Q4" --range B2 --values '[[1200]]'`]
   },
   {
     path: ['sheets', 'append'],
     summary: 'Add rows after the last row of a Google Sheet tab',
     usage:
-      'mio sheets append <sheet> [--tab <name>] --values <json> | --values-file <path|-> [--formulas] [--account <email>] [--json]',
+      'orca sheets append <sheet> [--tab <name>] --values <json> | --values-file <path|-> [--formulas] [--account <email>] [--json]',
     allowedFlags: flags('ref', 'tab', 'values', 'values-file', 'formulas'),
     valueFlags: ['tab'],
     booleanFlags: ['formulas'],
     positionalArgs: ['ref'],
     notes: [AS_OWNER, VALUES],
-    examples: [`mio sheets append 1AbC…xyz --values '[["Ada","ada@acme.dev",42]]'`]
+    examples: [`orca sheets append 1AbC…xyz --values '[["Ada","ada@acme.dev",42]]'`]
   },
   {
     path: ['sheets', 'upsert'],
     summary: 'Update the row whose key matches, else add it',
     usage:
-      'mio sheets upsert <sheet> --key <column> [--tab <name>] --values <json> | --values-file <path|-> [--formulas] [--account <email>] [--json]',
+      'orca sheets upsert <sheet> --key <column> [--tab <name>] --values <json> | --values-file <path|-> [--formulas] [--account <email>] [--json]',
     allowedFlags: flags('ref', 'key', 'tab', 'values', 'values-file', 'formulas'),
     valueFlags: ['tab'],
     booleanFlags: ['formulas'],
@@ -227,6 +227,6 @@ export const GOOGLE_FILES_COMMAND_SPECS: CommandSpec[] = [
       '--key is a header from row 1 or a column letter. Rows are whole rows from column A.',
       VALUES
     ],
-    examples: [`mio sheets upsert 1AbC…xyz --key Email --values '[["Ada","ada@acme.dev",42]]'`]
+    examples: [`orca sheets upsert 1AbC…xyz --key Email --values '[["Ada","ada@acme.dev",42]]'`]
   }
 ]

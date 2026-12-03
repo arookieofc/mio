@@ -10,12 +10,12 @@ import { botMemberSource, type Bot, type BotMember } from '../../../../shared/bo
 import { BOT_ACCESS_COPY } from '../../../../shared/bots/bot-access-copy'
 import { accessRequestPerson } from '../../../../shared/bots/bot-access-request'
 import { AttentionDot } from './AttentionDot'
-import { BotConnectmioption, BotMemberAvatar, BotOwnerAvatar } from './bot-connector-people'
+import { BotConnectorCaption, BotMemberAvatar, BotOwnerAvatar } from './bot-connector-people'
 import { BotAccessControlLine } from './BotAccessReach'
 import type { BotWhoCanAskService } from './BotWhoCanAskList'
 import { requestLine, useBotWhoCanAsk } from './use-bot-who-can-ask'
 import { BotWhoCanAskPicker } from './BotWhoCanAskPicker'
-import { MioCloudSignInLine } from './mio-cloud-sign-in'
+import { OrcaCloudSignInLine } from './orca-cloud-sign-in'
 import { refreshAccessRequests } from '@/lib/bot-access-requests'
 import { SettingsInsetGroup } from './settings-view/BotSettingsRows'
 import { useBotConnectorPaged } from './bot-connector-page'
@@ -39,11 +39,11 @@ export function BotWhoCanAskInsetList({
   const paged = useBotConnectorPaged()
   return (
     <div className={paged ? 'mt-3.5' : undefined}>
-      <BotConnectmioption title={t('bots.whoCanAsk.caption', 'Who can ask')} />
+      <BotConnectorCaption title={t('bots.whoCanAsk.caption', 'Who can ask')} />
       {list.requestsWaitOnSignIn ? (
-        <MioCloudSignInLine
+        <OrcaCloudSignInLine
           className="mb-2"
-          text={t('bots.cloudSignIn.accessRequests', 'Access requests need Mio sign-in.')}
+          text={t('bots.cloudSignIn.accessRequests', 'Access requests need Orca sign-in.')}
           onSignedIn={refreshAccessRequests}
         />
       ) : null}

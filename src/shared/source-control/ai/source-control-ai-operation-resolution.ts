@@ -44,8 +44,8 @@ import type {
 export type ResolvedSourceControlAiGenerationParams = {
   agentId: TuiAgent | 'custom'
   model: string
-  /** Mio passed its own default (spec.defaultModelId) because no available model was picked. */
-  usesMioDefaultModel?: boolean
+  /** Orca passed its own default (spec.defaultModelId) because no available model was picked. */
+  usesOrcaDefaultModel?: boolean
   thinkingLevel?: string
   customPrompt?: string
   commandInputTemplate?: string
@@ -228,7 +228,7 @@ export function resolveSourceControlAiForOperation(
   const listing = getFreshAccountModelListing(source, legacy, hostKey, resolvedAgent)
   const models =
     listing ?? getTextGenerationModels(spec.models, source, legacy, hostKey, resolvedAgent)
-  // Without a fresh account listing a pick may be newer than Mio knows; Codex's refusal retry covers a bad one.
+  // Without a fresh account listing a pick may be newer than Orca knows; Codex's refusal retry covers a bad one.
   const runsUnlistedPicks = !listing && listsAccountModels(resolvedAgent)
   const persistedModelId = selectPersistedModelId({
     source,
@@ -245,7 +245,7 @@ export function resolveSourceControlAiForOperation(
     (runsUnlistedPicks && persistedModelId
       ? getCommitMessageModel(resolvedAgent, persistedModelId)
       : undefined)
-  // An account listing without Mio's default runs the listing's own default, else its first model.
+  // An account listing without Orca's default runs the listing's own default, else its first model.
   const model =
     pickedModel ??
     models.find((candidate) => candidate.id === spec.defaultModelId) ??
@@ -270,7 +270,7 @@ export function resolveSourceControlAiForOperation(
       params: {
         agentId: resolvedAgent,
         model: model.id,
-        ...(pickedModel ? {} : { usesMioDefaultModel: true }),
+        ...(pickedModel ? {} : { usesOrcaDefaultModel: true }),
         thinkingLevel,
         ...commonParams,
         ...(customAgentCommand ? { customAgentCommand } : {}),

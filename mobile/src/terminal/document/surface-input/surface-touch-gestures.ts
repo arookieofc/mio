@@ -31,7 +31,7 @@ import { stopSurfaceTouchGestures } from './surface-touch-gesture-stop'
 
 const RELEASE_VELOCITY_MAX_AGE_MS = 100
 
-type TerminalGestureSurface = HTMLElement & { __mioSurfaceHandlersAttached?: boolean }
+type TerminalGestureSurface = HTMLElement & { __orcaSurfaceHandlersAttached?: boolean }
 
 export type TerminalTouchState = {
   active: boolean
@@ -77,10 +77,10 @@ export function attachSurfaceEventHandlers(
   scope: TerminalDocumentScope,
   targetSurface: TerminalGestureSurface
 ) {
-  if (!targetSurface || targetSurface.__mioSurfaceHandlersAttached) {
+  if (!targetSurface || targetSurface.__orcaSurfaceHandlersAttached) {
     return
   }
-  targetSurface.__mioSurfaceHandlersAttached = true
+  targetSurface.__orcaSurfaceHandlersAttached = true
   // Each hidden replay replacement needs handlers; wiring only the first surface breaks scrolling after tab switches.
   targetSurface.addEventListener(
     'mousedown',

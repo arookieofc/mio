@@ -11,7 +11,8 @@ import { useAppStore } from '@/store/index'
 import { MobileRelayBetaNotice } from '../../mobile/pairing/MobileRelayBetaNotice'
 import { openAppHttpLink } from '@/lib/browser/navigation/app-http-link-open'
 
-const MIO_RELEASES_URL = 'https://github.com/arookieofc/mio/releases'
+const ORCA_IOS_APP_STORE_URL = 'https://apps.apple.com/app/orca-ide/id6766130217'
+const ORCA_ANDROID_APK_URL = 'https://orca.dev/download/android'
 
 export function MobileSettingsPane(): React.JSX.Element {
   const t = useTranslate()
@@ -34,14 +35,23 @@ export function MobileSettingsPane(): React.JSX.Element {
             <p>
               {t(
                 'auto.components.settings.MobileSettingsPane.installIntro',
-                'Install Mio Mobile from'
+                'Install Orca Mobile from the'
               )}{' '}
               <button
                 type="button"
-                onClick={(event) => openAppHttpLink(MIO_RELEASES_URL, { event })}
+                onClick={(event) => openAppHttpLink(ORCA_IOS_APP_STORE_URL, { event })}
                 className="cursor-pointer underline underline-offset-2 hover:text-foreground"
               >
-                {t('auto.components.settings.MobileSettingsPane.b5a2ed83ff', 'Mio Releases')}
+                {t('auto.components.settings.MobileSettingsPane.b5a2ed83ff', 'App Store')}
+              </button>
+              {' · '}
+              <button
+                type="button"
+                // Link the pinned release APK until Android distribution moves to Google Play.
+                onClick={(event) => openAppHttpLink(ORCA_ANDROID_APK_URL, { event })}
+                className="cursor-pointer underline underline-offset-2 hover:text-foreground"
+              >
+                {t('auto.components.settings.MobileSettingsPane.androidApkLabel', 'Android APK')}
               </button>
               {t('auto.components.settings.MobileSettingsPane.installOutro', ', then pair below.')}
             </p>
@@ -52,11 +62,11 @@ export function MobileSettingsPane(): React.JSX.Element {
         <SearchableSetting
           title={t(
             'auto.components.settings.MobileSettingsPane.49089c92b3',
-            'Show Mio Mobile button'
+            'Show Orca Mobile button'
           )}
           description={t(
             'auto.components.settings.MobileSettingsPane.682293cadf',
-            'Show the Mio Mobile button at the top of the left sidebar.'
+            'Show the Orca Mobile button at the top of the left sidebar.'
           )}
           keywords={getMobileSidebarShortcutSearchEntry().keywords}
         >
@@ -64,11 +74,11 @@ export function MobileSettingsPane(): React.JSX.Element {
           <SettingsSwitchRow
             label={t(
               'auto.components.settings.MobileSettingsPane.49089c92b3',
-              'Show Mio Mobile button'
+              'Show Orca Mobile button'
             )}
             description={t(
               'auto.components.settings.MobileSettingsPane.d4f2b65f30',
-              'Show the Mio Mobile shortcut in the sidebar.'
+              'Show the Orca Mobile shortcut in the sidebar.'
             )}
             checked={showMobileButton}
             onChange={() => updateSettings({ showMobileButton: !showMobileButton })}

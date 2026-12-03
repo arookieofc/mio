@@ -180,7 +180,7 @@ export async function runAvatarImageAgent(input: {
   if (signal.aborted) {
     return { ok: false, error: 'canceled' }
   }
-  const cwd = await mkdtemp(join(tmpdir(), 'mio-avatar-'))
+  const cwd = await mkdtemp(join(tmpdir(), 'orca-avatar-'))
   let cleanup: string[] = []
   try {
     if (agent === 'grok') {

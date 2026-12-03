@@ -18,9 +18,9 @@ import {
 import type { AutomationService } from '../../../automations/automation-service'
 import type { RuntimeAutomationBatchUpdate } from '../../integrations/automations/runtime-automation-batch-update'
 import type { AutomationBatchUpdateResult } from '../../../persistence/scheduling-automations/automation-definition-update'
-import { MioRuntimeWithCrewOperations } from './crew-operations'
+import { OrcaRuntimeWithCrewOperations } from './crew-operations'
 
-export abstract class MioRuntimeWithAutomationApiOperations extends MioRuntimeWithCrewOperations {
+export abstract class OrcaRuntimeWithAutomationApiOperations extends OrcaRuntimeWithCrewOperations {
   abstract notifyAutomationsChanged(payload?: AutomationsChangedPayload): void
 
   private readAutomationRuns<T>(

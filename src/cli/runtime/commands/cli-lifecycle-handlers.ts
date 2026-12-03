@@ -5,9 +5,9 @@ import type { CommandHandler } from '../../dispatch/dispatch'
 import { formatCliStatus, formatCliStatus as formatStatus } from '../status/cli-status-format'
 import { printResult } from '../../output/command-result-output'
 import { RuntimeClientError } from '../connection/types'
-import { serveMioApp } from '../launch'
+import { serveOrcaApp } from '../launch'
 import { getOptionalServeBind } from './serve-bind-flag'
-import { stripElectronRunAsNode } from '../mio-app-executable'
+import { stripElectronRunAsNode } from '../orca-app-executable'
 import { resolveCliStatusCaller } from '../status/status-caller'
 import { getServeSuperviseValidationError } from '../serve/supervision/serve-supervised-service'
 import { getOptionalServePort } from './serve-port-flag'
@@ -57,11 +57,11 @@ export const CORE_HANDLERS: Record<string, CommandHandler> = {
         'Claude Agent Teams native panes are not supported on Windows.'
       )
     }
-    const paneKey = process.env.MIO_PANE_KEY
+    const paneKey = process.env.ORCA_PANE_KEY
     if (!paneKey) {
       throw new RuntimeClientError(
         'invalid_environment',
-        'mio claude-teams must be run inside an Mio terminal.'
+        'orca claude-teams must be run inside an Orca terminal.'
       )
     }
     const inheritedEnv = envRecord()
@@ -84,7 +84,7 @@ export const CORE_HANDLERS: Record<string, CommandHandler> = {
     )
   },
   open: async ({ client, json }) => {
-    const result = await client.openMio()
+    const result = await client.openOrca()
     printResult(result, json, formatCliStatus)
   },
   serve: async ({ flags, json }) => {
@@ -94,18 +94,18 @@ export const CORE_HANDLERS: Record<string, CommandHandler> = {
       if (flags.has('data-root') && (typeof dataRoot !== 'string' || !dataRoot.trim())) {
         throw new RuntimeClientError(
           'invalid_argument',
-          '--data-root expects a directory. Usage: mio serve --reclaim-stale-lock [--data-root <dir>] [--yes] [--json]'
+          '--data-root expects a directory. Usage: orca serve --reclaim-stale-lock [--data-root <dir>] [--yes] [--json]'
         )
       }
-      // Why lazy: only this mode needs miod's lock code, and every other command skips loading it.
-      const { printMiodStaleLockReclaimResult, reclaimStaleMiodInstanceLock } =
-        await import('../../../main/miod/instance-lock/miod-stale-lock-reclaim.js')
-      const result = await reclaimStaleMiodInstanceLock(
+      // Why lazy: only this mode needs orcad's lock code, and every other command skips loading it.
+      const { printOrcadStaleLockReclaimResult, reclaimStaleOrcadInstanceLock } =
+        await import('../../../main/orcad/instance-lock/orcad-stale-lock-reclaim.js')
+      const result = await reclaimStaleOrcadInstanceLock(
         typeof dataRoot === 'string' ? resolve(dataRoot) : resolveLaunchUserDataPath(),
-        // This CLI's own binary is no command to give a user; `mio serve` is.
+        // This CLI's own binary is no command to give a user; `orca serve` is.
         { yes: flags.get('yes') === true, hintRuntime: null }
       )
-      printMiodStaleLockReclaimResult(result, json)
+      printOrcadStaleLockReclaimResult(result, json)
       process.exitCode = result.exitCode
       return
     }
@@ -140,7 +140,7 @@ export const CORE_HANDLERS: Record<string, CommandHandler> = {
     const port = getOptionalServePort(flags)
     const pairingAddressValue = flags.get('pairing-address')
     reenterPackagedElectron()
-    const exitCode = await serveMioApp({
+    const exitCode = await serveOrcaApp({
       json,
       port,
       bind,

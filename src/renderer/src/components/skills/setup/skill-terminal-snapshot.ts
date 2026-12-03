@@ -1,4 +1,4 @@
-// COMPAT(wsl-bridge): removed when WSL runs as an miod host.
+// COMPAT(wsl-bridge): removed when WSL runs as an orcad host.
 
 import {
   type LocalAgentRuntime,

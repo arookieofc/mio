@@ -1,8 +1,8 @@
-import { runProcess } from '@mio/process-host'
+import { runProcess } from '@orca/process-host'
 import {
   windowsPowerShellPath,
   windowsSystem32Binary
-} from '@mio/process-host/windows-system-binary'
+} from '@orca/process-host/windows-system-binary'
 import os from 'node:os'
 import { performance } from 'node:perf_hooks'
 import {

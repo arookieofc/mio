@@ -1,5 +1,5 @@
 {
-  "name": "@mio-cloud/dev-auth",
+  "name": "@orca-cloud/dev-auth",
   "version": "0.0.0",
   "private": true,
   "type": "module",

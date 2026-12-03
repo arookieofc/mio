@@ -20,7 +20,7 @@ import {
 } from '../tabs/untitled-file-cleanup'
 import { unifiedTabsKeepWorktreeSelected } from '../tabs/unified-tabs-keep-worktree-selected'
 import { isEditorTabContentType } from '../tabs/editor-tab-content-type'
-import { MIO_LAYOUT_OWNER_IS_MAIN } from '../../../../../../shared/workspace-layout/layout-owner-switch'
+import { ORCA_LAYOUT_OWNER_IS_MAIN } from '../../../../../../shared/workspace-layout/layout-owner-switch'
 import {
   afterPendingTabs,
   hasPendingEntityTab
@@ -50,7 +50,7 @@ export function createRecentlyClosedEditorTabs(
         targetGroupId: position?.groupId,
         placementWorkspaceId: worktreeId,
         reopenId,
-        ...(MIO_LAYOUT_OWNER_IS_MAIN && position?.groupIndex !== undefined
+        ...(ORCA_LAYOUT_OWNER_IS_MAIN && position?.groupIndex !== undefined
           ? { groupIndex: position.groupIndex }
           : {})
       })
@@ -248,7 +248,7 @@ export function createRecentlyClosedEditorTabs(
         }
       }
       // Capture records before frames; drop content only after accepted closes, retaining files for refusals or pending reopen.
-      if (MIO_LAYOUT_OWNER_IS_MAIN && closingItemIds.length > 0) {
+      if (ORCA_LAYOUT_OWNER_IS_MAIN && closingItemIds.length > 0) {
         for (const itemId of closingItemIds) {
           get().closeUnifiedTab?.(itemId, { editorRetirementHandled: true })
         }

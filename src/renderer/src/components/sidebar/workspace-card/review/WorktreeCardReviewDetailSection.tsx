@@ -13,7 +13,7 @@ export function WorktreeCardReviewDetailSection({
   review,
   reviewMenuOpen,
   onReviewMenuOpenChange,
-  onOpenReviewInMio,
+  onOpenReviewInOrca,
   onUnlinkReview,
   closeHover,
   onOpenLink,
@@ -22,7 +22,7 @@ export function WorktreeCardReviewDetailSection({
   review: WorktreeCardPrDisplay | null
   reviewMenuOpen: boolean
   onReviewMenuOpenChange: (open: boolean) => void
-  onOpenReviewInMio?: (event: MouseEvent) => void
+  onOpenReviewInOrca?: (event: MouseEvent) => void
   onUnlinkReview?: () => void
   closeHover: () => void
   onOpenLink: (url: string, event: MouseEvent) => void
@@ -66,8 +66,8 @@ export function WorktreeCardReviewDetailSection({
               provider={getProviderName(review)}
               open={reviewMenuOpen}
               onOpenChange={onReviewMenuOpenChange}
-              onOpenInMio={
-                review.url && review.provider === 'github' ? onOpenReviewInMio : undefined
+              onOpenInOrca={
+                review.url && review.provider === 'github' ? onOpenReviewInOrca : undefined
               }
               onUnlink={onUnlinkReview}
               closeHover={closeHover}

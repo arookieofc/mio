@@ -1,5 +1,5 @@
 import '../memory/host-malloc-tunables-claim'
-import '../ipc/pty/host-env/inherited-mio-identity-claim'
+import '../ipc/pty/host-env/inherited-orca-identity-claim'
 import { parseArgs } from './launch/daemon-command-arguments'
 import { readFileSync } from 'node:fs'
 import { startDaemon, type DaemonHandle } from './server/daemon-main'
@@ -124,7 +124,7 @@ async function main(): Promise<void> {
   process.on('SIGINT', () => void shutdown('SIGINT'))
 
   // Inject verdicts for e2e: fabricating macOS audit-session death requires privileged PAM teardown.
-  const e2eProbeFile = process.env.MIO_E2E_LOGIN_SESSION_PROBE_FILE
+  const e2eProbeFile = process.env.ORCA_E2E_LOGIN_SESSION_PROBE_FILE
   const readE2eVerdict = (): string => {
     try {
       return readFileSync(e2eProbeFile as string, 'utf8').trim()
@@ -182,8 +182,8 @@ async function main(): Promise<void> {
     providerSpawn:
       process.platform === 'darwin' &&
       process.ppid === 1 &&
-      process.env.MIO_PROVIDER_HOST === '1' &&
-      /\/(?:Mio Agents|Mio Terminal Host)\.app\/Contents\/MacOS\/(?:Mio Agents|mio-terminal-host)$/.test(
+      process.env.ORCA_PROVIDER_HOST === '1' &&
+      /\/(?:Orca Agents|Orca Terminal Host)\.app\/Contents\/MacOS\/(?:Orca Agents|orca-terminal-host)$/.test(
         process.execPath
       ),
     ...(pidPath ? { pidPath } : {}),
@@ -251,8 +251,8 @@ async function main(): Promise<void> {
   }
 }
 
-// Tests and build-miod.mjs load checks import this module without starting a daemon.
-const isDirectExecution = !process.env.VITEST && !process.env.MIO_DAEMON_ENTRY_LOAD_CHECK
+// Tests and build-orcad.mjs load checks import this module without starting a daemon.
+const isDirectExecution = !process.env.VITEST && !process.env.ORCA_DAEMON_ENTRY_LOAD_CHECK
 if (isDirectExecution) {
   main().catch((err) => {
     console.error('[daemon] Fatal:', err)

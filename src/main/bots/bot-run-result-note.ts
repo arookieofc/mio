@@ -1,6 +1,6 @@
 // An automation run's result as a note in its bot's Chat: the person sees it, the bot reads it later.
 
-import type { MioRuntimeService } from '../runtime/mio-runtime'
+import type { OrcaRuntimeService } from '../runtime/orca-runtime'
 import type { AutomationBotTarget } from '../../shared/automations/automation-definition'
 import { hasAutomationSchedule } from '../../shared/automation-event-triggers'
 import {
@@ -9,13 +9,13 @@ import {
   makeAutomationResultNote,
   type AutomationResultNote
 } from '../../shared/bots/bot-automation-result-note'
-import { writeStructuredAgentSessionMioNote } from '../native-chat/agent-session-wire/structured-agent-session-mio-note'
+import { writeStructuredAgentSessionOrcaNote } from '../native-chat/agent-session-wire/structured-agent-session-orca-note'
 import { requireStructuredHost, type runtimeBotChats } from './bot-chat-session'
 import type { Bot } from '../../shared/bot-types'
 import type { BotRunResult } from './bot-run-results'
 
 export type BotRunNoteDependencies = {
-  /** An Mio note in the bot's Chat: the agent reads it only with the person's next message. */
+  /** An Orca note in the bot's Chat: the agent reads it only with the person's next message. */
   noteToChat(bot: Bot, note: AutomationResultNote): Promise<unknown>
 }
 
@@ -65,11 +65,11 @@ function botRunResultNote(
 }
 
 export function runtimeNoteToChat(
-  runtime: MioRuntimeService,
+  runtime: OrcaRuntimeService,
   chats: ReturnType<typeof runtimeBotChats>
 ): BotRunNoteDependencies['noteToChat'] {
   return async (bot, note) =>
-    writeStructuredAgentSessionMioNote(
+    writeStructuredAgentSessionOrcaNote(
       await requireStructuredHost(runtime),
       await chats.ensure(bot.id),
       automationResultNoteClientMessageId(note.runId),

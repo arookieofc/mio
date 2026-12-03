@@ -12,7 +12,7 @@ import {
   readPaneKeyTimestampRecord
 } from '../../../shared/agent-session/view/pane-key-timestamp-record'
 import { chatPaneKey } from '../../../shared/agent-session/view/structured-agent-session-projection'
-import type { PersistedState } from '../../../shared/mio-profiles/persisted-state-types'
+import type { PersistedState } from '../../../shared/orca-profiles/persisted-state-types'
 
 export function moveChatReadMarksAtLoad(state: PersistedState): PersistedState {
   const index = indexLegacyChatReadMarks(state.ui)

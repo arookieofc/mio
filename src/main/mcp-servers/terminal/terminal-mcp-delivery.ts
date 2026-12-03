@@ -28,7 +28,7 @@ import { writeTerminalMcpLaunchFile, wslGuestDrivePath } from './terminal-mcp-la
 
 /** One terminal launch, with the servers it gets already shaped for a terminal. */
 export type TerminalMcpLaunch = {
-  /** Relayed ones carry `RELAY_AUTHORIZATION`; command servers with saved env run through `mio mcp exec`. */
+  /** Relayed ones carry `RELAY_AUTHORIZATION`; command servers with saved env run through `orca mcp exec`. */
   servers: readonly BotToolServer[]
   /** The relay token, when one of `servers` goes through the relay. */
   token: string | null
@@ -42,7 +42,7 @@ export type TerminalMcpLaunch = {
   /** Set when the agent runs in a WSL distro (null: the default one). */
   wsl?: {
     distro: string | null
-    /** Its servers that run the guest's `mio`, which reaches Windows over interop. */
+    /** Its servers that run the guest's `orca`, which reaches Windows over interop. */
     interop?: ReadonlySet<string>
   }
 }
@@ -67,7 +67,7 @@ export type TerminalMcpDelivery =
       command?: string
       /** Set in the spawn's env. */
       env?: Record<string, string>
-      /** The CLI reads the token from `MIO_MCP_TOKEN` in its env. */
+      /** The CLI reads the token from `ORCA_MCP_TOKEN` in its env. */
       tokenInEnv: boolean
       /** Why some of its servers didn't make it, for every launch of this CLI (too old for them). */
       problem?: string

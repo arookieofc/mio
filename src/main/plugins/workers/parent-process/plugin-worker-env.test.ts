@@ -84,7 +84,7 @@ describe('buildPluginWorkerEnv', () => {
     })
   })
 
-  it('passes Windows profile folders so a worker can run the mio CLI', () => {
+  it('passes Windows profile folders so a worker can run the orca CLI', () => {
     const env = buildPluginWorkerEnv(
       {
         AppData: 'C:\\Users\\ada\\AppData\\Roaming',
@@ -96,13 +96,13 @@ describe('buildPluginWorkerEnv', () => {
     expect(env.LOCALAPPDATA).toBe('C:\\Users\\ada\\AppData\\Local')
   })
 
-  it("points a worker's mio CLI at the profile Mio runs from", () => {
-    expect(buildPluginWorkerEnv(sessionEnv, 'linux', '/home/ada/.config/mio-dev')).toMatchObject({
-      MIO_USER_DATA_PATH: '/home/ada/.config/mio-dev'
+  it("points a worker's orca CLI at the profile Orca runs from", () => {
+    expect(buildPluginWorkerEnv(sessionEnv, 'linux', '/home/ada/.config/orca-dev')).toMatchObject({
+      ORCA_USER_DATA_PATH: '/home/ada/.config/orca-dev'
     })
     expect(
-      buildPluginWorkerEnv({ ...sessionEnv, MIO_USER_DATA_PATH: '/tmp/profile' }, 'linux')
-        .MIO_USER_DATA_PATH
+      buildPluginWorkerEnv({ ...sessionEnv, ORCA_USER_DATA_PATH: '/tmp/profile' }, 'linux')
+        .ORCA_USER_DATA_PATH
     ).toBe('/tmp/profile')
   })
 })

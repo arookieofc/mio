@@ -169,11 +169,11 @@ export function reconcileFetchedCatalogWorktreeState(
   return dropWorktreeRowsOfDroppedRepos(readopted, previous, nextRepos)
 }
 
-export function filterTrustedMioHooksToValidRepos(
-  trust: AppState['trustedMioHooks'],
+export function filterTrustedOrcaHooksToValidRepos(
+  trust: AppState['trustedOrcaHooks'],
   validRepoIds: Set<string>
-): AppState['trustedMioHooks'] {
-  const next: AppState['trustedMioHooks'] = {}
+): AppState['trustedOrcaHooks'] {
+  const next: AppState['trustedOrcaHooks'] = {}
   for (const [repoId, entry] of Object.entries(trust)) {
     if (validRepoIds.has(repoId) || isProjectGroupHookTrustKey(repoId)) {
       next[repoId] = entry

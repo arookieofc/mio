@@ -12,7 +12,7 @@ import {
   getAppEnvironment,
   hasAppEnvironment
 } from '../../../../shared/app-lifecycle/app-environment'
-import { getMioCliCommandNameForPlatform } from '../../../../shared/cli/mio-cli-command-name'
+import { getOrcaCliCommandNameForPlatform } from '../../../../shared/cli/orca-cli-command-name'
 import { getBundledLauncherPath } from '../../../cli/packaged-assets/bundled-cli-launcher-path'
 import { resolvePathEnvKey } from '../../../pty/environment/windows-path-segment-merge'
 
@@ -69,7 +69,7 @@ export function resolveClaudeAgentTeamsShimBin(
 ): string | null {
   // Windows environments may spell this key Path.
   const pathValue = env[resolvePathEnvKey(env, process.platform)]
-  const rawOverride = env.MIO_AGENT_TEAMS_SHIM_BIN
+  const rawOverride = env.ORCA_AGENT_TEAMS_SHIM_BIN
   // Qualify bare overrides before the shim shell can resolve them against its cwd.
   const override = rawOverride
     ? isAbsolute(rawOverride)
@@ -77,7 +77,7 @@ export function resolveClaudeAgentTeamsShimBin(
       : findExecutableOnPath(rawOverride, pathValue)
     : null
   // Inherited team overrides may point at an older leader’s stale GUI binary.
-  const inheritedFromTeam = Boolean(env.MIO_AGENT_TEAMS_TEAM_ID)
+  const inheritedFromTeam = Boolean(env.ORCA_AGENT_TEAMS_TEAM_ID)
   if (override && !inheritedFromTeam) {
     return override
   }
@@ -96,13 +96,13 @@ export function resolveClaudeAgentTeamsShimBin(
     return override
   }
   return (
-    findExecutableOnPath(process.platform === 'win32' ? 'mio-dev.cmd' : 'mio-dev', pathValue) ??
-    findExecutableOnPath(getMioCliCommandNameForPlatform(process.platform), pathValue)
+    findExecutableOnPath(process.platform === 'win32' ? 'orca-dev.cmd' : 'orca-dev', pathValue) ??
+    findExecutableOnPath(getOrcaCliCommandNameForPlatform(process.platform), pathValue)
   )
 }
 
 function defaultShimRoot(): string {
-  return join(homedir(), '.mio', 'claude-agent-teams-bin')
+  return join(homedir(), '.orca', 'claude-agent-teams-bin')
 }
 
 function findExecutableOnPath(command: string, pathValue: string | undefined): string | null {
@@ -131,20 +131,20 @@ function isExecutableFile(candidate: string): boolean {
   }
 }
 
-// Require an absolute CLI: cmd.exe and POSIX dot/empty PATH entries can execute a cwd-planted mio with the team token.
+// Require an absolute CLI: cmd.exe and POSIX dot/empty PATH entries can execute a cwd-planted orca with the team token.
 function unixShimScript(): string {
   return [
     '#!/usr/bin/env sh',
     'set -eu',
-    'mio_bin=${MIO_AGENT_TEAMS_SHIM_BIN:-}',
-    'case $mio_bin in',
+    'orca_bin=${ORCA_AGENT_TEAMS_SHIM_BIN:-}',
+    'case $orca_bin in',
     '  /*|[A-Za-z]:[\\\\/]*) ;;',
     '  *)',
-    '    echo "mio agent-teams tmux shim: MIO_AGENT_TEAMS_SHIM_BIN must be an absolute path" >&2',
+    '    echo "orca agent-teams tmux shim: ORCA_AGENT_TEAMS_SHIM_BIN must be an absolute path" >&2',
     '    exit 127',
     '    ;;',
     'esac',
-    'exec "$mio_bin" agent-teams-tmux "$@"',
+    'exec "$orca_bin" agent-teams-tmux "$@"',
     ''
   ].join('\n')
 }
@@ -153,17 +153,17 @@ export function windowsClaudeAgentTeamsShimScript(): string {
   return [
     '@echo off',
     'setlocal',
-    'set "MIO_SHIM_BIN=%MIO_AGENT_TEAMS_SHIM_BIN%"',
-    'if not defined MIO_SHIM_BIN goto :unqualified',
-    'if "%MIO_SHIM_BIN:~1,1%"==":" goto :run',
-    'if "%MIO_SHIM_BIN:~0,2%"=="\\\\" goto :run',
+    'set "ORCA_SHIM_BIN=%ORCA_AGENT_TEAMS_SHIM_BIN%"',
+    'if not defined ORCA_SHIM_BIN goto :unqualified',
+    'if "%ORCA_SHIM_BIN:~1,1%"==":" goto :run',
+    'if "%ORCA_SHIM_BIN:~0,2%"=="\\\\" goto :run',
     'goto :unqualified',
     ':run',
     // call would percent-expand tmux pane ids such as %2 again.
-    '"%MIO_SHIM_BIN%" agent-teams-tmux %*',
+    '"%ORCA_SHIM_BIN%" agent-teams-tmux %*',
     'exit /b %ERRORLEVEL%',
     ':unqualified',
-    'echo mio agent-teams tmux shim: MIO_AGENT_TEAMS_SHIM_BIN must be an absolute path 1>&2',
+    'echo orca agent-teams tmux shim: ORCA_AGENT_TEAMS_SHIM_BIN must be an absolute path 1>&2',
     'exit /b 127',
     ''
   ].join('\r\n')

@@ -95,7 +95,7 @@ export function buildNativeChatRailItems(
     if (
       slot.kind !== 'message' ||
       slot.message.role !== 'user' ||
-      slot.message.mioNotice !== undefined ||
+      slot.message.orcaNotice !== undefined ||
       slot.message.from !== undefined ||
       slot.message.stoppedBeforeStart === true
     ) {

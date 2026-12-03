@@ -1,7 +1,7 @@
-import type { MioProfileAuthStatus } from '../../../../shared/mio-profiles/mio-profiles'
+import type { OrcaProfileAuthStatus } from '../../../../shared/orca-profiles/orca-profiles'
 
 export type UnexpectedSignoutGate = {
-  authStatus: MioProfileAuthStatus | null
+  authStatus: OrcaProfileAuthStatus | null
   persistedUIReady: boolean
   appVersion: string | null
   dismissedVersion: string | null

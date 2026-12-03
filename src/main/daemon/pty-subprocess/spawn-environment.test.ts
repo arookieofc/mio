@@ -30,13 +30,13 @@ it.skipIf(process.platform !== 'win32')(
       rows: 24,
       cwd: 'C:\\work',
       shellOverride: 'powershell.exe',
-      env: { MIO_TERMINAL_HANDLE: 'term_daemon', MIO_RUNTIME_SOURCE_ID: 'install-1' }
+      env: { ORCA_TERMINAL_HANDLE: 'term_daemon', ORCA_RUNTIME_SOURCE_ID: 'install-1' }
     }
     const env = createDaemonPtyEnvironment(opts)
     await createPtyShellLaunchPlan(opts, env)
 
     expect(env.WSLENV?.split(':')).toEqual(
-      expect.arrayContaining(['MIO_TERMINAL_HANDLE/u', 'MIO_RUNTIME_SOURCE_ID/u'])
+      expect.arrayContaining(['ORCA_TERMINAL_HANDLE/u', 'ORCA_RUNTIME_SOURCE_ID/u'])
     )
   }
 )

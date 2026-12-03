@@ -1,7 +1,7 @@
 import type { EphemeralVmRecipeResult } from './ephemeral-vm-recipes'
 import type { EphemeralVmRecipeContext } from './ephemeral-vm-recipe-runner'
 import { quoteShellToken } from './ephemeral-vm-recipe-process'
-import type { MioVmRecipe } from '../../workspace-setup/mio-yaml-hook-types'
+import type { OrcaVmRecipe } from '../../workspace-setup/orca-yaml-hook-types'
 
 export type EphemeralVmRecipeLifecycleMode = 'suspend' | 'resume' | 'destroy'
 
@@ -17,7 +17,7 @@ export type EphemeralVmRecipeCleanupPayload = {
 }
 
 export function buildEphemeralVmRecipeCleanupPayload(args: {
-  recipe: Pick<MioVmRecipe, 'id'>
+  recipe: Pick<OrcaVmRecipe, 'id'>
   context: EphemeralVmRecipeContext
   recipeResult?: EphemeralVmRecipeResult
 }): EphemeralVmRecipeCleanupPayload {
@@ -26,7 +26,7 @@ export function buildEphemeralVmRecipeCleanupPayload(args: {
 
 export function buildEphemeralVmRecipeLifecyclePayload(args: {
   mode: EphemeralVmRecipeLifecycleMode
-  recipe: Pick<MioVmRecipe, 'id'>
+  recipe: Pick<OrcaVmRecipe, 'id'>
   context: EphemeralVmRecipeContext
   recipeResult?: EphemeralVmRecipeResult
 }): EphemeralVmRecipeCleanupPayload {

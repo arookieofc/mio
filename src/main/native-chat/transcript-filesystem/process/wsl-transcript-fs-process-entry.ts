@@ -1,4 +1,4 @@
-// Forked so a killed WSL UNC syscall cannot retain a libuv thread in Mio.
+// Forked so a killed WSL UNC syscall cannot retain a libuv thread in Orca.
 import type {
   WslTranscriptFsProcessError,
   WslTranscriptFsProcessRequest,

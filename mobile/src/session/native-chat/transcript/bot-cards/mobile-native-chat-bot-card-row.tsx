@@ -16,10 +16,10 @@ export function mobileNativeChatBotCardRow(
   foldedIntoRequest: boolean,
   styles: ReturnType<typeof stylesSheet.resolve>
 ): React.JSX.Element | null {
-  if (message.mioNotice === 'card-answer') {
+  if (message.orcaNotice === 'card-answer') {
     return <View testID={mobileNativeChatRowId(rowId)} />
   }
-  if (message.mioNotice === 'bot-created') {
+  if (message.orcaNotice === 'bot-created') {
     return <MobileNativeChatBotCreatedRow rowId={rowId} />
   }
   const card = nativeChatBotMessageCardOf(message)

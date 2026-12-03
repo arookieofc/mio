@@ -5,7 +5,7 @@ import type {
   RuntimeTerminalWait,
   RuntimeTerminalWaitBlockedReason
 } from '../../../../../../../../shared/terminal/runtime/runtime-terminal-contracts'
-import type { MioRuntimeService } from '../../../../../../mio-runtime'
+import type { OrcaRuntimeService } from '../../../../../../orca-runtime'
 import type { OrchestrationDb } from '../../../../../../orchestration/db/orchestration-db'
 import {
   reportBlockedWorkerStart,
@@ -29,7 +29,7 @@ const QUIET_READ_MARGIN_MS = 500
 
 /** How long after launch (after Setup) an agent may take to become ready before its start fails. */
 export function workerStartReadyDeadlineMs(): number {
-  const override = Number(process.env.MIO_WORKER_START_READY_DEADLINE_MS)
+  const override = Number(process.env.ORCA_WORKER_START_READY_DEADLINE_MS)
   return Number.isFinite(override) && override > 0 ? override : READY_DEADLINE_MS
 }
 
@@ -63,7 +63,7 @@ export function readinessStillPending(
 
 /** The PTY behind a waiting worker's pane: the one its launch created, else whatever backs the handle now. */
 export function workerPanePtyId(
-  runtime: Pick<MioRuntimeService, 'getTerminalPtyIdForHandle'>,
+  runtime: Pick<OrcaRuntimeService, 'getTerminalPtyIdForHandle'>,
   handle: string,
   readiness: WorkerReadinessWaitArgs
 ): string | null {
@@ -74,7 +74,7 @@ export function workerPanePtyId(
 }
 
 export type AwaitingWorkerStart = {
-  runtime: MioRuntimeService
+  runtime: OrcaRuntimeService
   db: OrchestrationDb
   dispatchId: string
   terminalHandle: string
@@ -306,7 +306,7 @@ async function failNeverReady(start: AwaitingWorkerStart): Promise<void> {
   const failed = db.failWorkerStart(
     dispatchId,
     'agent_readiness',
-    `Its agent wasn't ready within ${deadlineText()}, so Mio never typed its brief.`
+    `Its agent wasn't ready within ${deadlineText()}, so Orca never typed its brief.`
   )
   reportNeverReadyWorkerStart(db, failed, screen, (handle, type) =>
     runtime.notifyMessageArrived(handle, type)
@@ -323,7 +323,7 @@ async function stillBlocked({ runtime, terminalHandle }: AwaitingWorkerStart): P
 
 /** Resolves on the pane's next output, its exit or an abort, whichever is first. */
 function nextOutput(
-  runtime: Pick<MioRuntimeService, 'subscribeToTerminalData' | 'waitForTerminal'>,
+  runtime: Pick<OrcaRuntimeService, 'subscribeToTerminalData' | 'waitForTerminal'>,
   handle: string,
   ptyId: string | null,
   signal: AbortSignal

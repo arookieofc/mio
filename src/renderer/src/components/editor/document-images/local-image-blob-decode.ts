@@ -54,7 +54,7 @@ export async function base64ToBlobInSlices(
 
 /** A read image's bytes as a Blob for the cache, or null when the cache could not hold it (refused
  *  before any decoding: a photo it cannot keep would only cost a long decode) or the read is stale. */
-export function decodeLocalImageFmioche(
+export function decodeLocalImageForCache(
   cacheKey: string,
   read: { content: string; mimeType?: string },
   superseded: () => boolean

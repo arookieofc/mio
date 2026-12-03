@@ -176,7 +176,7 @@ export async function endExitedStructuredAgentSessionChildUnderSerialize<
   context.generationEnded(sessionId)
   const endChild = (): void => {
     context.startupAttempts?.childEnded(sessionId, child, {
-      byMio: expected || !!close,
+      byOrca: expected || !!close,
       ...(close?.failure ? { failure: close.failure, reason: close.reason ?? exit.reason } : {})
     })
     if (session.child === child) {

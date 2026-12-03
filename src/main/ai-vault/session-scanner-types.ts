@@ -28,7 +28,7 @@ export type AiVaultScanOptions = {
   wslOpenCodeReaders?: readonly OpenCodeWslRuntime[]
   antigravityBrainDir?: string
   antigravityAppHome?: string
-  /** Mio's managed Antigravity chat transcripts; resolved by the host process. */
+  /** Orca's managed Antigravity chat transcripts; resolved by the host process. */
   antigravityChatBrainDir?: string
   includeAntigravityIdeSessions?: boolean
   copilotSessionsDir?: string

@@ -1,6 +1,6 @@
 // What a paired server's removal or re-pair ends here: the Run work it held, and the questions this
-// Mio's agents asked agents there.
-import type { MioRuntimeService } from '../../../mio-runtime'
+// Orca's agents asked agents there.
+import type { OrcaRuntimeService } from '../../../orca-runtime'
 import type { OrchestrationDb } from '../../db/orchestration-db'
 import type { OrchestrationWorkerServer } from '../environment-transport'
 import {
@@ -14,12 +14,12 @@ import { retirePairedServerRoute } from '../paired-server-asks/paired-server-ask
 /** Its Runs' Tasks here fail with why, the askers still waiting on it are told, and its agents'
  *  cards and allowances here go. */
 export function settleRemovedPairedServer(
-  runtime: MioRuntimeService,
+  runtime: OrcaRuntimeService,
   db: OrchestrationDb,
   environmentId: string,
   serverName: string
 ): void {
-  const reason = `${serverName} was removed from this Mio's paired servers.`
+  const reason = `${serverName} was removed from this Orca's paired servers.`
   closeRemoteRunLinksOfRemovedServer(db, environmentId, reason, (handle, type) =>
     runtime.notifyMessageArrived(handle, type)
   )
@@ -29,7 +29,7 @@ export function settleRemovedPairedServer(
 
 /** Work and questions sent under an older pairing are lost with it. */
 export function settleRepairedServer(
-  runtime: MioRuntimeService,
+  runtime: OrcaRuntimeService,
   db: OrchestrationDb,
   server: OrchestrationWorkerServer
 ): void {

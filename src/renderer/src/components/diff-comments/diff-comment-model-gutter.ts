@@ -79,8 +79,8 @@ export function createModelDiffCommentGutter(
           range: new Range(range.startLine, 1, range.endLine, 1),
           options: {
             isWholeLine: true,
-            className: 'mio-diff-comment-range-highlight',
-            marginClassName: 'mio-diff-comment-range-margin'
+            className: 'orca-diff-comment-range-highlight',
+            marginClassName: 'orca-diff-comment-range-margin'
           }
         }
       ])

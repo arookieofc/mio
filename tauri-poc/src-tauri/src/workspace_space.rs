@@ -1,5 +1,5 @@
 use serde::{Deserialize, Serialize};
-use serde_json::{Value, json};
+use serde_json::{json, Value};
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
@@ -16,7 +16,7 @@ const EVENT_REVEAL_WORKTREE: &str = "workspace-space:reveal-worktree";
 const EVENT_WORKTREE_REFRESH_REQUESTED: &str = "workspace-space:worktree-refresh-requested";
 const EVENT_WINDOW_ANALYSIS: &str = "workspace-space:window-analysis";
 const EVENT_SCAN_PROGRESS: &str = "workspace-space:progress";
-const SNAPSHOT_FILE_NAME: &str = "mio-workspace-space-analysis.json";
+const SNAPSHOT_FILE_NAME: &str = "orca-workspace-space-analysis.json";
 const SNAPSHOT_VERSION: u64 = 2;
 const MAX_SCAN_ENTRIES: u64 = 1_000_000;
 const MAX_TOP_LEVEL_ITEMS: usize = 48;
@@ -180,7 +180,7 @@ fn scan_entry(
         ) {
             Ok(child) => children.push(child),
             Err(failure) if failure.error == "Workspace Space scan cancelled." => {
-                return Err(failure);
+                return Err(failure)
             }
             Err(_) => skipped_entry_count += 1,
         }
@@ -335,7 +335,34 @@ fn host_id(repo: &ScanRepo, worktree: &ScanWorktree) -> String {
 }
 
 fn runtime_profile_directory() -> PathBuf {
-    crate::runtime_process::user_data_dir()
+    if let Some(path) = std::env::var_os("ORCA_TAURI_RUNTIME_PROFILE")
+        .or_else(|| std::env::var_os("ORCA_USER_DATA"))
+        .or_else(|| std::env::var_os("ORCA_USER_DATA_PATH"))
+    {
+        return PathBuf::from(path);
+    }
+    if cfg!(debug_assertions) {
+        return std::env::var_os("ORCA_DEV_REPO_ROOT")
+            .map(PathBuf::from)
+            .unwrap_or_else(|| PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../.."))
+            .join(".cache/tauri-orcad-profile");
+    }
+    if cfg!(windows) {
+        return std::env::var_os("APPDATA")
+            .map(PathBuf::from)
+            .unwrap_or_else(std::env::temp_dir)
+            .join("ADE");
+    }
+    if cfg!(target_os = "macos") {
+        return std::env::var_os("HOME")
+            .map(|home| PathBuf::from(home).join("Library/Application Support/Orca"))
+            .unwrap_or_else(std::env::temp_dir);
+    }
+    std::env::var_os("XDG_CONFIG_HOME")
+        .map(PathBuf::from)
+        .or_else(|| std::env::var_os("HOME").map(|home| PathBuf::from(home).join(".config")))
+        .unwrap_or_else(std::env::temp_dir)
+        .join("ADE")
 }
 
 fn snapshot_path() -> PathBuf {
@@ -625,7 +652,7 @@ struct RevealWorktreePayload {
 }
 
 fn is_background_launch() -> bool {
-    std::env::var("MIO_BACKGROUND_LAUNCH").as_deref() == Ok("1")
+    std::env::var("ORCA_BACKGROUND_LAUNCH").as_deref() == Ok("1")
 }
 
 fn require_label(window: &WebviewWindow, expected: &str) -> Result<(), String> {
@@ -667,7 +694,7 @@ pub async fn poc_workspace_space_open(app: AppHandle) -> Result<(), String> {
     crate::seed_secondary_window_zoom_level(SPACE_WINDOW_LABEL);
     let visible = !is_background_launch();
     let window = WebviewWindowBuilder::new(&app, SPACE_WINDOW_LABEL, space_url()?)
-        .title("Mio Space")
+        .title("Orca Space")
         .inner_size(1180.0, 820.0)
         .min_inner_size(700.0, 520.0)
         .visible(visible)
@@ -675,7 +702,7 @@ pub async fn poc_workspace_space_open(app: AppHandle) -> Result<(), String> {
             crate::apply_seeded_secondary_window_zoom(window.app_handle(), window.label());
         })
         .build()
-        .map_err(|error| format!("failed to create Mio Space window: {error}"))?;
+        .map_err(|error| format!("failed to create Orca Space window: {error}"))?;
 
     let notified = std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false));
     let app_for_close = app.clone();
@@ -694,7 +721,7 @@ pub fn poc_workspace_space_close(window: WebviewWindow) -> Result<(), String> {
     require_label(&window, SPACE_WINDOW_LABEL)?;
     window
         .close()
-        .map_err(|error| format!("failed to close Mio Space window: {error}"))
+        .map_err(|error| format!("failed to close Orca Space window: {error}"))
 }
 
 #[tauri::command]
@@ -705,7 +732,7 @@ pub fn poc_workspace_space_publish_window_state(
 ) -> Result<(), String> {
     require_label(&window, "main")?;
     app.emit(EVENT_WINDOW_STATE, state)
-        .map_err(|error| format!("failed to publish Mio Space window state: {error}"))
+        .map_err(|error| format!("failed to publish Orca Space window state: {error}"))
 }
 
 #[tauri::command]
@@ -715,7 +742,7 @@ pub fn poc_workspace_space_request_window_state(
 ) -> Result<(), String> {
     require_label(&window, SPACE_WINDOW_LABEL)?;
     app.emit(EVENT_WINDOW_STATE_REQUESTED, ())
-        .map_err(|error| format!("failed to request Mio Space window state: {error}"))
+        .map_err(|error| format!("failed to request Orca Space window state: {error}"))
 }
 
 #[tauri::command]
@@ -736,7 +763,7 @@ pub fn poc_workspace_space_reveal_worktree(
             execution_host_id,
         },
     )
-    .map_err(|error| format!("failed to reveal worktree from Mio Space: {error}"))
+    .map_err(|error| format!("failed to reveal worktree from Orca Space: {error}"))
 }
 
 #[tauri::command]
@@ -760,7 +787,7 @@ pub fn poc_workspace_space_publish_window_analysis(
         return Err("workspace space analysis must be an object".to_string());
     }
     app.emit(EVENT_WINDOW_ANALYSIS, analysis)
-        .map_err(|error| format!("failed to publish Mio Space analysis: {error}"))
+        .map_err(|error| format!("failed to publish Orca Space analysis: {error}"))
 }
 
 #[tauri::command]

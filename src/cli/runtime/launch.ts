@@ -1,6 +1,6 @@
 import { spawn, type SpawnOptions } from 'node:child_process'
-import { spawnProcess } from '@mio/process-host'
-import type { ProcessSpec } from '@mio/process-host/process-spec'
+import { spawnProcess } from '@orca/process-host'
+import type { ProcessSpec } from '@orca/process-host/process-spec'
 import {
   SERVE_UPDATE_HANDOFF_PATH_ENV,
   getServeUpdateHandoffPath
@@ -26,20 +26,20 @@ import {
   getExecutableAppArgs,
   resolveAppChildCwd,
   resolveAppRoot,
-  resolveForegroundMioExecutable,
+  resolveForegroundOrcaExecutable,
   stripElectronRunAsNode
-} from './mio-app-executable'
+} from './orca-app-executable'
 import {
   SERVE_RUNTIME_ELECTRON,
   SERVE_RUNTIME_ENV
-} from '../../shared/remote-runtime/serve-supervisor/miod-local-serve-selection'
+} from '../../shared/remote-runtime/serve-supervisor/orcad-local-serve-selection'
 import { findBundledWebClientRoot } from '../../shared/web-client/bundled-web-client-root'
-import { resolveLocalServeRuntime, serveWithMiod } from './serve/startup/serve-miod-launch'
+import { resolveLocalServeRuntime, serveWithOrcad } from './serve/startup/serve-orcad-launch'
 import { findAppSpeechRecognizerDir } from './app-launch/serve-speech-recognizer'
 import {
   serveOptionArgs,
-  type ServeMioAppArgs
-} from '../../shared/remote-runtime/serve-supervisor/miod-serve-argv'
+  type ServeOrcaAppArgs
+} from '../../shared/remote-runtime/serve-supervisor/orcad-serve-argv'
 import { waitForRecipeJson } from './serve/startup/serve-recipe-json'
 import {
   preflightElectronServe,
@@ -69,16 +69,16 @@ import {
 
 const STARTUP_ABORT_MS = 30_000
 
-export function launchMioApp(): void {
-  const overrideCommand = process.env.MIO_OPEN_COMMAND
+export function launchOrcaApp(): void {
+  const overrideCommand = process.env.ORCA_OPEN_COMMAND
   if (typeof overrideCommand === 'string' && overrideCommand.trim().length > 0) {
     spawnDetached(overrideCommand, [], { shell: true })
     return
   }
 
-  // Launch on the same profile whose metadata openMio awaits.
+  // Launch on the same profile whose metadata openOrca awaits.
   const userDataPath = resolveLaunchUserDataPath()
-  const overrideExecutable = process.env.MIO_APP_EXECUTABLE
+  const overrideExecutable = process.env.ORCA_APP_EXECUTABLE
   if (typeof overrideExecutable === 'string' && overrideExecutable.trim().length > 0) {
     const pinned = pinLaunchUserDataPath(
       [...getExecutableAppArgs(overrideExecutable), BACKGROUND_OPEN_ARG],
@@ -115,7 +115,7 @@ export function launchMioApp(): void {
 
   throw new RuntimeClientError(
     'runtime_open_failed',
-    'Could not determine how to launch Mio. Start Mio manually and try again.'
+    'Could not determine how to launch Orca. Start Orca manually and try again.'
   )
 }
 
@@ -140,17 +140,17 @@ function spawnDetached(command: string, args: string[], options: SpawnOptions): 
     stdio: 'ignore',
     ...options
   })
-  // Handle asynchronous spawn errors; openMio reports startup failure via its timeout.
+  // Handle asynchronous spawn errors; openOrca reports startup failure via its timeout.
   child.once('error', () => {})
   child.unref()
 }
 
-export function serveMioApp(args: ServeMioAppArgs = {}): Promise<number> {
+export function serveOrcaApp(args: ServeOrcaAppArgs = {}): Promise<number> {
   // Install the PID 1 reaper before spawning so orphaned descendants are collected.
   reexecThisServeUnderInitReaper()
   noteServeSupervisorStart()
-  const executable = resolveForegroundMioExecutable()
-  // Runtime selection, miod, and Electron must use the same profile.
+  const executable = resolveForegroundOrcaExecutable()
+  // Runtime selection, orcad, and Electron must use the same profile.
   const userDataPath = resolveLaunchUserDataPath()
   if (args.supervise) {
     // Successful relocation replaces this process and never resolves.
@@ -178,7 +178,7 @@ export function serveMioApp(args: ServeMioAppArgs = {}): Promise<number> {
 
 function serveOnce(
   executable: string,
-  args: ServeMioAppArgs,
+  args: ServeOrcaAppArgs,
   userDataPath: string
 ): Promise<number> {
   if (process.env[SERVE_RUNTIME_ENV] === SERVE_RUNTIME_ELECTRON) {
@@ -189,7 +189,7 @@ function serveOnce(
 
 async function serveWithSelectedRuntime(
   executable: string,
-  args: ServeMioAppArgs,
+  args: ServeOrcaAppArgs,
   userDataPath: string
 ): Promise<number> {
   const selection = await resolveLocalServeRuntime({
@@ -198,14 +198,14 @@ async function serveWithSelectedRuntime(
     userDataPath,
     usesMacUpdateHandoff: args.recipeJson !== true && getMacAppBundlePath(executable) !== null
   })
-  if (selection.kind === 'miod') {
-    // Exit 3 waits for the profile owner; miod’s exit 78 would count against the crash brake.
+  if (selection.kind === 'orcad') {
+    // Exit 3 waits for the profile owner; orcad’s exit 78 would count against the crash brake.
     const refusal = args.supervise ? await refuseIfProfileServed(args, userDataPath) : null
     if (refusal !== null) {
       return refusal
     }
-    process.stderr.write(`[serve] running on miod ${selection.version}\n`)
-    return serveWithMiod(
+    process.stderr.write(`[serve] running on orcad ${selection.version}\n`)
+    return serveWithOrcad(
       selection,
       args,
       userDataPath,
@@ -232,7 +232,7 @@ function servedAppImageForBrowser(executable: string): string | undefined {
 
 function serveWithElectron(
   executable: string,
-  args: ServeMioAppArgs,
+  args: ServeOrcaAppArgs,
   userDataPath: string
 ): Promise<number> {
   const preflight = preflightElectronServe(args, userDataPath)
@@ -246,7 +246,7 @@ function serveWithElectron(
 
 function spawnElectronServe(
   executable: string,
-  args: ServeMioAppArgs,
+  args: ServeOrcaAppArgs,
   userDataPath: string
 ): Promise<number> {
   const pinned = pinServeUserDataPath(

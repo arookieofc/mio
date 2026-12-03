@@ -17,7 +17,7 @@ export function getEphemeralVmRecipeResultWarnings(
   result: EphemeralVmRecipeResult
 ): EphemeralVmRecipeResultWarning[] {
   const connection = getEphemeralVmRecipeResultConnection(result)
-  if (connection.type !== 'mio-server') {
+  if (connection.type !== 'orca-server') {
     return []
   }
   const pairing = parsePairingCode(connection.pairingCode)
@@ -48,14 +48,14 @@ export function redactEphemeralVmRecipeResultForDiagnostics(
   }
   return {
     ...result,
-    pairingCode: 'mio://pair?code=[redacted]',
+    pairingCode: 'orca://pair?code=[redacted]',
     ...(userData ? { userData } : {})
   }
 }
 
 function redactConnection(connection: EphemeralVmRecipeConnection): EphemeralVmRecipeConnection {
-  if (connection.type === 'mio-server') {
-    return { ...connection, pairingCode: 'mio://pair?code=[redacted]' }
+  if (connection.type === 'orca-server') {
+    return { ...connection, pairingCode: 'orca://pair?code=[redacted]' }
   }
   return {
     ...connection,

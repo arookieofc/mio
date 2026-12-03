@@ -1,5 +1,5 @@
-// Bundle the files Mio ships for components panels into resources/plugins/declarative/:
-// the guest `mio` module, the `mio/testing` kit, and the Node hooks `mio plugin test` runs with.
+// Bundle the files Orca ships for components panels into resources/plugins/declarative/:
+// the guest `orca` module, the `orca/testing` kit, and the Node hooks `orca plugin test` runs with.
 // `--check` fails when a checked-in file is stale instead of rewriting it.
 import { readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
@@ -10,14 +10,14 @@ const OUTPUT_DIR = path.join(ROOT, 'resources', 'plugins', 'declarative')
 const DECLARATIVE = path.join(ROOT, 'src', 'shared', 'plugins', 'declarative')
 const TESTING = path.join(ROOT, 'src', 'main', 'plugins', 'testing')
 
-export const DECLARATIVE_RUNTIME_OUTPUT = path.join(OUTPUT_DIR, 'mio-runtime.mjs')
+export const DECLARATIVE_RUNTIME_OUTPUT = path.join(OUTPUT_DIR, 'orca-runtime.mjs')
 
 /** The kit and the panel must share one runtime instance, so the kit imports the shipped file. */
 const runtimeAsSibling = {
-  name: 'mio-runtime-as-sibling',
+  name: 'orca-runtime-as-sibling',
   setup(builder) {
-    builder.onResolve({ filter: /runtime\/mio-module$/ }, () => ({
-      path: './mio-runtime.mjs',
+    builder.onResolve({ filter: /runtime\/orca-module$/ }, () => ({
+      path: './orca-runtime.mjs',
       external: true
     }))
   }
@@ -25,26 +25,26 @@ const runtimeAsSibling = {
 
 const BUNDLES = [
   {
-    file: 'mio-runtime.mjs',
-    entry: path.join(DECLARATIVE, 'runtime', 'mio-module.ts'),
+    file: 'orca-runtime.mjs',
+    entry: path.join(DECLARATIVE, 'runtime', 'orca-module.ts'),
     source: 'src/shared/plugins/declarative/runtime/',
     platform: 'browser'
   },
   {
-    file: 'mio-testing.mjs',
-    entry: path.join(DECLARATIVE, 'testing', 'mio-testing.ts'),
+    file: 'orca-testing.mjs',
+    entry: path.join(DECLARATIVE, 'testing', 'orca-testing.ts'),
     source: 'src/shared/plugins/declarative/testing/',
     platform: 'node',
     plugins: [runtimeAsSibling]
   },
   {
-    file: 'mio-test-hooks.mjs',
+    file: 'orca-test-hooks.mjs',
     entry: path.join(TESTING, 'plugin-test-hooks.ts'),
     source: 'src/main/plugins/testing/',
     platform: 'node'
   },
   {
-    file: 'mio-test-register.mjs',
+    file: 'orca-test-register.mjs',
     entry: path.join(TESTING, 'plugin-test-register.ts'),
     source: 'src/main/plugins/testing/',
     platform: 'node'

@@ -1,13 +1,13 @@
 import { randomUUID } from 'node:crypto'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import type { MioRuntimeService } from '../../../../../../mio-runtime'
+import type { OrcaRuntimeService } from '../../../../../../orca-runtime'
 import { OrchestrationDb } from '../../../../../../orchestration/db/orchestration-db'
 import '../../../../../../orchestration/db/contract-constants'
 import '../../../../../../orchestration/db/messages/mailbox-routing-page'
 import '../../../../../../orchestration/db/dispatch-row-writer'
 import '../../../../../../orchestration/db/attempt-outcome-projection'
 import { monitorFederatedSetup } from '../../../../../../orchestration/legacy-remote/federation-setup'
-import { createMioSessionId } from '../../../../../../../../shared/agent-session/identity/mio-session-address'
+import { createOrcaSessionId } from '../../../../../../../../shared/agent-session/identity/orca-session-address'
 import { monitorWorkerSetup, type WorkerSetupReceipt } from './worker-placement-topology'
 
 // Only a failed setup needs the coordinator; a succeeded one is read from setup_state without a wake.
@@ -32,7 +32,7 @@ describe('setup completion mail', () => {
     ({
       waitForSetupTerminalCompletion: async () => ({ exitCode }),
       notifyMessageArrived: () => {}
-    }) as unknown as MioRuntimeService
+    }) as unknown as OrcaRuntimeService
 
   function localWorker(exitCode: number) {
     db = new OrchestrationDb(':memory:')
@@ -43,7 +43,7 @@ describe('setup completion mail', () => {
     }).id
     const task = db.createTask({ runId, spec: 'work' })
     const { dispatch } = db.createStartingWorkerDispatch({
-      creator: { kind: 'session', mioSessionId: createMioSessionId(randomUUID) },
+      creator: { kind: 'session', orcaSessionId: createOrcaSessionId(randomUUID) },
       maxDepth: Number.MAX_SAFE_INTEGER,
       taskId: task.id,
       startOptions: {},

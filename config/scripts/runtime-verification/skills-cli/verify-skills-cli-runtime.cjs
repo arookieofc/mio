@@ -180,7 +180,7 @@ function collectRuntimeClosure(outDir, artifactRoot = dirname(outDir)) {
 function runCli(outDir, args, timeoutMs = CLI_COMMAND_TIMEOUT_MS) {
   const entry = resolve(outDir, 'cli', 'index.js')
   const env = { ...process.env, NODE_PATH: '' }
-  delete env.MIO_CLI_CWD
+  delete env.ORCA_CLI_CWD
   const result = spawnSync(process.execPath, [entry, ...args], {
     cwd: dirname(outDir),
     encoding: 'utf8',
@@ -221,7 +221,7 @@ function verifySkillsCliRuntime(outDir, artifactRoot = dirname(outDir), options 
   }
   const list = parseJson('skills list', runCli(absoluteOutDir, ['skills', 'list', '--json']))
   const topicNames = new Set(list.topics?.map((topic) => topic.name))
-  for (const topic of ['mio-cli', 'mio-computer-use']) {
+  for (const topic of ['orca-cli', 'orca-computer-use']) {
     if (!topicNames.has(topic)) {
       throw new Error(`[verify-skills-cli-runtime] skills list omitted ${topic}`)
     }
@@ -237,7 +237,7 @@ function verifySkillsCliRuntime(outDir, artifactRoot = dirname(outDir), options 
       'skills',
       'install',
       '--skill',
-      'mio-cli',
+      'orca-cli',
       '--agent',
       'codex',
       '--dry-run',
@@ -246,7 +246,7 @@ function verifySkillsCliRuntime(outDir, artifactRoot = dirname(outDir), options 
   )
   const update = parseJson(
     'skills update --dry-run',
-    runCli(absoluteOutDir, ['skills', 'update', '--skill', 'mio-cli', '--dry-run', '--json'])
+    runCli(absoluteOutDir, ['skills', 'update', '--skill', 'orca-cli', '--dry-run', '--json'])
   )
   if (install.executed !== false || update.executed !== false) {
     throw new Error('[verify-skills-cli-runtime] a dry-run reported execution')

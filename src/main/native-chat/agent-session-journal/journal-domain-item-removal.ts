@@ -244,7 +244,7 @@ export function queuedJournalDomainSubmission(
   itemId: string
 ): boolean {
   const identity = parseAgentJournalItemKey(itemId)
-  if (identity?.provider !== 'mio') {
+  if (identity?.provider !== 'orca') {
     return false
   }
   const row = db

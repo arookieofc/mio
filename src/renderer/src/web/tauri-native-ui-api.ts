@@ -23,23 +23,23 @@ const EVENT_MAXIMIZE_CHANGED = 'window:maximize-changed'
 const EVENT_FULLSCREEN_CHANGED = 'window:fullscreen-changed'
 const EVENT_WINDOW_CLOSE_REQUESTED = 'window:close-requested'
 const EVENT_TERMINAL_ZOOM = 'terminal:zoom'
-const EVENT_OPEN_SETTINGS = 'mio:tauri-ui:openSettings'
-const EVENT_APP_MENU_PASTE = 'mio:tauri-ui:appMenuPaste'
-const EVENT_APP_MENU_SELECTION = 'mio:tauri-ui:appMenuSelectionAction'
-const EVENT_APP_MENU_EDIT_ACTION = 'mio:tauri-ui:appMenuEditAction'
-const EVENT_TOGGLE_LEFT_SIDEBAR = 'mio:tauri-ui:toggleLeftSidebar'
-const EVENT_TOGGLE_RIGHT_SIDEBAR = 'mio:tauri-ui:toggleRightSidebar'
-const EVENT_TOGGLE_WORKTREE_PALETTE = 'mio:tauri-ui:toggleWorktreePalette'
-const EVENT_TOGGLE_STATUS_BAR = 'mio:tauri-ui:toggleStatusBar'
-const EVENT_OPEN_SETUP_GUIDE = 'mio:tauri-ui:openSetupGuide'
-const EVENT_OPEN_FEATURE_TOUR = 'mio:tauri-ui:openFeatureTour'
-const EVENT_OPEN_CRASH_REPORT = 'mio:tauri-ui:openCrashReport'
-const EVENT_TOGGLE_APPEARANCE = 'mio:tauri-ui:toggleAppearance'
+const EVENT_OPEN_SETTINGS = 'orca:tauri-ui:openSettings'
+const EVENT_APP_MENU_PASTE = 'orca:tauri-ui:appMenuPaste'
+const EVENT_APP_MENU_SELECTION = 'orca:tauri-ui:appMenuSelectionAction'
+const EVENT_APP_MENU_EDIT_ACTION = 'orca:tauri-ui:appMenuEditAction'
+const EVENT_TOGGLE_LEFT_SIDEBAR = 'orca:tauri-ui:toggleLeftSidebar'
+const EVENT_TOGGLE_RIGHT_SIDEBAR = 'orca:tauri-ui:toggleRightSidebar'
+const EVENT_TOGGLE_WORKTREE_PALETTE = 'orca:tauri-ui:toggleWorktreePalette'
+const EVENT_TOGGLE_STATUS_BAR = 'orca:tauri-ui:toggleStatusBar'
+const EVENT_OPEN_SETUP_GUIDE = 'orca:tauri-ui:openSetupGuide'
+const EVENT_OPEN_FEATURE_TOUR = 'orca:tauri-ui:openFeatureTour'
+const EVENT_OPEN_CRASH_REPORT = 'orca:tauri-ui:openCrashReport'
+const EVENT_TOGGLE_APPEARANCE = 'orca:tauri-ui:toggleAppearance'
 // Why: WebView2 has no before-mouse-event hook, so the guest init script
 // posts a Ctrl/Meta+wheel zoom intent that Rust re-emits under this name and
 // the browser pane consumes through `onZoomBrowserPage` like Electron's IPC.
 const EVENT_BROWSER_GUEST_WHEEL_ZOOM = 'browser:guest-wheel-zoom'
-const EVENT_UI_PREFIX = 'mio:tauri-ui:'
+const EVENT_UI_PREFIX = 'orca:tauri-ui:'
 
 type UiEventPayload<Method extends keyof PreloadApi['ui']> = PreloadApi['ui'][Method] extends (
   callback: (payload: infer Payload) => unknown
@@ -137,7 +137,7 @@ export function createTauriNativeUiApi(): Partial<PreloadApi['ui']> {
     // Why real: a restored native-chat draft asks the host which paste files
     // survived, so the composer's draft can re-attach them or show a
     // placeholder. Rust mirrors Electron's realpath-containment check against
-    // the same MIO_USER_DATA/native-chat-pastes folder the runtime wrote to.
+    // the same ORCA_USER_DATA/native-chat-pastes folder the runtime wrote to.
     restoreNativeChatPastes: (paths) =>
       invokeNative<{ path: string; kept: boolean; exists: boolean }[]>(
         'poc_clipboard_restore_native_chat_pastes',
@@ -152,7 +152,7 @@ export function createTauriNativeUiApi(): Partial<PreloadApi['ui']> {
         args: { ...args, connectionId: null }
       })
     },
-    // Why DOM-level: the app-menu paste path already resolves Mio-owned
+    // Why DOM-level: the app-menu paste path already resolves Orca-owned
     // targets before falling back here, so this last resort only needs the
     // focused editable to accept a paste — the same execCommand surface the
     // web client and Electron's `webContents.paste()` both end on. WebView2 has

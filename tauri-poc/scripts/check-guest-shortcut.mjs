@@ -8,7 +8,7 @@ import { assertReadyHidden, connectDevelopmentRenderer } from './hidden-renderer
 
 // Live Windows proof for browser guest-shortcut forwarding: a focused browser child WebView forwards shortcut-grade key events (modifier chords, Escape, bare modifier taps) while plain typing still lands in the guest. One guest press produces exactly one bridge event and one re-dispatched window event. Refuses visible windows and foreign checkouts like the sibling checks.
 const root = resolve(fileURLToPath(new URL('../..', import.meta.url)))
-const endpoint = process.env.MIO_TAURI_CDP_ENDPOINT ?? 'http://127.0.0.1:9224'
+const endpoint = process.env.ORCA_TAURI_CDP_ENDPOINT ?? 'http://127.0.0.1:9224'
 const HOST = '127.0.0.1'
 const PORT = 19231
 const PAGE_ID = `e2e-guest-shortcut-${Date.now().toString(36)}`
@@ -89,7 +89,7 @@ try {
 
   let installed = false
   for (let attempt = 0; attempt < 100; attempt++) {
-    installed = await childEvaluate(page, 'window.__mioGuestShortcutInstalled === true')
+    installed = await childEvaluate(page, 'window.__orcaGuestShortcutInstalled === true')
     if (installed) {
       break
     }

@@ -1,7 +1,7 @@
-import type { MiodMigrationDependencyKind } from '../../../../../../shared/miod-migration/miod-migration-preflight'
+import type { OrcadMigrationDependencyKind } from '../../../../../../shared/orcad-migration/orcad-migration-preflight'
 import { translate } from '@/i18n/i18n'
 
-export function dependencyKindLabel(kind: MiodMigrationDependencyKind): string {
+export function dependencyKindLabel(kind: OrcadMigrationDependencyKind): string {
   switch (kind) {
     case 'saved-port-forward':
       return translate('auto.components.settings.managedServers.kind.portForward', 'port forwards')

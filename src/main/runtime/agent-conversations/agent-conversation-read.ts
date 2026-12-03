@@ -46,7 +46,7 @@ export async function readAgentConversation(
   const limit = request.limit ?? AGENT_READ_DEFAULT_LIMIT
   return resolved.kind === 'chat'
     ? readChat(ctx, resolved, limit)
-    : readTerminalTranscript(ctx, resolved.mioSessionId, limit)
+    : readTerminalTranscript(ctx, resolved.orcaSessionId, limit)
 }
 
 async function readChat(
@@ -54,27 +54,27 @@ async function readChat(
   resolved: Extract<ResolvedAgentConversation, { kind: 'chat' }>,
   limit: number
 ): Promise<AgentReadResult> {
-  const { record, store, mioSessionId } = resolved
+  const { record, store, orcaSessionId } = resolved
   requireStructuredAgentAudience(ctx, record.provider)
   // The session that continues the conversation now: a /clear root reads its current chat.
   const running = resolveLineageRunningSession(store, record.sessionId)
   if (running.kind === 'other-host') {
     throw new AgentConversationRefusal(
       CODES.unavailable,
-      `Agent ${mioSessionId} runs on another host. Read it there, or add \`--environment <host>\`.`
+      `Agent ${orcaSessionId} runs on another host. Read it there, or add \`--environment <host>\`.`
     )
   }
   if (running.kind === 'unverifiable') {
     throw new AgentConversationRefusal(
       CODES.unavailable,
-      `Mio can't verify agent ${mioSessionId}'s current conversation after /clear. Open the agent in Mio and try reading it again.`
+      `Orca can't verify agent ${orcaSessionId}'s current conversation after /clear. Open the agent in Orca and try reading it again.`
     )
   }
   const sessionId = running.sessionId
   const host = await requireInstalledStructuredHost(ctx, sessionId)
   const page = await host.reads.agentReadPage(sessionId, limit)
   return {
-    mioSessionId,
+    orcaSessionId,
     kind: 'chat',
     agent: record.provider,
     source: 'chat',
@@ -86,14 +86,14 @@ async function readChat(
 
 async function readTerminalTranscript(
   ctx: RpcContext,
-  mioSessionId: string,
+  orcaSessionId: string,
   limit: number
 ): Promise<AgentReadResult> {
   const locate = (
     known?: TerminalAgentTranscriptSource
   ): Promise<TerminalAgentTranscriptSource | ReverseLookupUnavailable | null | undefined> =>
     agentHookServer.terminalAgentTranscriptSource(
-      mioSessionId,
+      orcaSessionId,
       () => ctx.runtime.readLocalSleepingAgentSessions(),
       known
     )
@@ -101,21 +101,21 @@ async function readTerminalTranscript(
   if (source === undefined) {
     throw new AgentConversationRefusal(
       CODES.unavailable,
-      `Mio can't look up where agent ${mioSessionId}'s transcript is right now. Try again in a moment.`
+      `Orca can't look up where agent ${orcaSessionId}'s transcript is right now. Try again in a moment.`
     )
   }
   if (isReverseLookupUnavailable(source)) {
     throw new AgentConversationRefusal(
       CODES.unavailable,
-      `Mio can't look up agent ${mioSessionId}'s saved transcript with this identity file in the current version. Open it with the newer Mio version that wrote the file, or read an agent that's open now from \`mio agent list\`.`
+      `Orca can't look up agent ${orcaSessionId}'s saved transcript with this identity file in the current version. Open it with the newer Orca version that wrote the file, or read an agent that's open now from \`orca agent list\`.`
     )
   }
   if (source === null || !canReadWorkerTranscript(source.key.agent)) {
     throw new AgentConversationRefusal(
       CODES.noTranscript,
       source === null
-        ? `Mio has no transcript location for agent ${mioSessionId} right now.`
-        : `Mio can't read ${source.key.agent} transcripts, so agent ${mioSessionId} has nothing to read here.`
+        ? `Orca has no transcript location for agent ${orcaSessionId} right now.`
+        : `Orca can't read ${source.key.agent} transcripts, so agent ${orcaSessionId} has nothing to read here.`
     )
   }
   const { key, providerSession } = source
@@ -127,7 +127,7 @@ async function readTerminalTranscript(
     // A saved guest path with no distro names no file this host can open.
     throw new AgentConversationRefusal(
       CODES.noTranscript,
-      `Mio can't read ${tuiAgentDisplayName(key.agent) ?? key.agent} agent ${mioSessionId}'s transcript because its saved location doesn't identify which WSL distro holds it. Run \`mio agent show ${mioSessionId}\` to find any open terminal for this agent and view it there.`
+      `Orca can't read ${tuiAgentDisplayName(key.agent) ?? key.agent} agent ${orcaSessionId}'s transcript because its saved location doesn't identify which WSL distro holds it. Run \`orca agent show ${orcaSessionId}\` to find any open terminal for this agent and view it there.`
     )
   }
   const transcript = await readWorkerTranscript({
@@ -141,7 +141,7 @@ async function readTerminalTranscript(
   if (!transcript.ok) {
     throw new AgentConversationRefusal(
       CODES.noTranscript,
-      `Mio couldn't read agent ${mioSessionId}'s transcript (${transcript.reason.replaceAll('_', ' ')}).`
+      `Orca couldn't read agent ${orcaSessionId}'s transcript (${transcript.reason.replaceAll('_', ' ')}).`
     )
   }
   // What vouched for the file may have ended, or the conversation moved to another file, meanwhile.
@@ -155,13 +155,13 @@ async function readTerminalTranscript(
   ) {
     throw new AgentConversationRefusal(
       CODES.unavailable,
-      `Agent ${mioSessionId}'s transcript changed while Mio was reading it. Read it again.`
+      `Agent ${orcaSessionId}'s transcript changed while Orca was reading it. Read it again.`
     )
   }
   const entries = transcriptEntries(transcript.messages)
   const state = transcriptTurnState(transcript.turn, transcript.messages, entries)
   return {
-    mioSessionId,
+    orcaSessionId,
     kind: 'terminal',
     agent: key.agent,
     source: 'transcript',

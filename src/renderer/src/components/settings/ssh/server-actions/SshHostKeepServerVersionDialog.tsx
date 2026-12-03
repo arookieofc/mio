@@ -11,11 +11,11 @@ import {
   DialogHeader,
   DialogTitle
 } from '../../../ui/dialog'
-import { getManagedMiodApi } from '../../../../runtime/hosts/installation/managed-miod-api-availability'
+import { getManagedOrcadApi } from '../../../../runtime/hosts/installation/managed-orcad-api-availability'
 
 /** Offer migration of changes made by an older build or retain the managed server’s version. */
 export function hasSshHostSourceChanged(target: SshTarget): boolean {
-  return Boolean(getManagedMiodApi() && target.miodFence?.sourceChangedAt)
+  return Boolean(getManagedOrcadApi() && target.orcadFence?.sourceChangedAt)
 }
 
 export function SshHostKeepServerVersionDialog({
@@ -30,7 +30,7 @@ export function SshHostKeepServerVersionDialog({
   onChanged: () => void
 }): React.JSX.Element | null {
   const t = useTranslate()
-  const api = getManagedMiodApi()
+  const api = getManagedOrcadApi()
   const mountedRef = useMountedRef()
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -38,7 +38,7 @@ export function SshHostKeepServerVersionDialog({
     setError(null)
     onOpenChange(next)
   }
-  if (!api || !target.miodFence?.sourceChangedAt) {
+  if (!api || !target.orcadFence?.sourceChangedAt) {
     return null
   }
   const keepServerVersion = async (): Promise<void> => {
@@ -70,7 +70,7 @@ export function SshHostKeepServerVersionDialog({
           <DialogDescription>
             {t(
               'auto.components.settings.keepServer.description',
-              'This host keeps using its Mio server as it is. What the older version of Mio added or changed here is not moved; it stays only in this computer’s saved settings until they are cleaned up.'
+              'This host keeps using its Orca server as it is. What the older version of Orca added or changed here is not moved; it stays only in this computer’s saved settings until they are cleaned up.'
             )}
           </DialogDescription>
         </DialogHeader>

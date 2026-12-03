@@ -104,7 +104,7 @@ function scene(width: number, rows: Row[], groups = false) {
         makeFolderWorkspace({
           id: fixtureCos.folderWorkspaceId,
           name: fixtureCos.name,
-          folderPath: `~/.mio/bots/${fixtureCos.folder}`,
+          folderPath: `~/.orca/bots/${fixtureCos.folder}`,
           executionHostId: hostId
         })
       )

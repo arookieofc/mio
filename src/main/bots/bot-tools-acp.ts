@@ -9,16 +9,16 @@ export function acpBotMcpServers(tools: SessionMcpTools): McpServer[] {
   return tools.servers.map(acpMcpServer)
 }
 
-/** A launch's servers: Mio's (none when its tools are off) beside the agent's own, Mio's winning
- *  a shared name. `toolsKey` keys only Mio's; none when the agent's own couldn't be read (`ownRead`
- *  false: their names decide which of Mio's it gets), so no launch compares an unknown set. */
+/** A launch's servers: Orca's (none when its tools are off) beside the agent's own, Orca's winning
+ *  a shared name. `toolsKey` keys only Orca's; none when the agent's own couldn't be read (`ownRead`
+ *  false: their names decide which of Orca's it gets), so no launch compares an unknown set. */
 export async function acpLaunchServers(
   tools: SessionMcpTools,
   own: readonly McpServer[],
   toolsOff: unknown,
   ownRead: boolean
 ): Promise<{ mcpServers: McpServer[]; toolsKey?: string }> {
-  const mio = toolsOff ? [] : acpBotMcpServers(tools)
-  const mcpServers = [...mio, ...own.filter((one) => !mio.some((bot) => bot.name === one.name))]
-  return { mcpServers, ...(ownRead ? { toolsKey: await mcpServerSetKey(mio) } : {}) }
+  const orca = toolsOff ? [] : acpBotMcpServers(tools)
+  const mcpServers = [...orca, ...own.filter((one) => !orca.some((bot) => bot.name === one.name))]
+  return { mcpServers, ...(ownRead ? { toolsKey: await mcpServerSetKey(orca) } : {}) }
 }

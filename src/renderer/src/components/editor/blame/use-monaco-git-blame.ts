@@ -156,7 +156,7 @@ export function useMonacoGitBlame(params: {
               showIfCollapsed: true,
               after: {
                 content: formatLineBlameSummary(line),
-                inlineClassName: 'mio-git-blame-inline'
+                inlineClassName: 'orca-git-blame-inline'
               },
               ...(line.kind === 'commit' ? { hoverMessage: blameHoverMarkdown(line.commit) } : {})
             }

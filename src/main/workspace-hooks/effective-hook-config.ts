@@ -2,9 +2,9 @@ import { getDefaultRepoHookSettings } from '../../shared/workspace-setup/repo-ho
 import { resolveHookCommandSourcePolicy } from '../../shared/workspace-setup/hooks/hook-command-source-policy'
 import type {
   HookCommandSourcePolicy,
-  MioHooks,
+  OrcaHooks,
   SetupRunPolicy
-} from '../../shared/workspace-setup/mio-yaml-hook-types'
+} from '../../shared/workspace-setup/orca-yaml-hook-types'
 import type { WorkspaceHookOwner } from '../../shared/workspace-setup/hooks/workspace-hook-owner'
 import type { SetupDecision } from '../../shared/worktree/create-types'
 import type { WorktreeDefaultTabsLaunch } from '../../shared/worktree/creation/launch-types'
@@ -30,8 +30,8 @@ function getEffectiveHookScript(
 
 export function getEffectiveHooksFromConfig(
   repo: WorkspaceHookOwner,
-  yamlHooks: MioHooks | null
-): MioHooks | null {
+  yamlHooks: OrcaHooks | null
+): OrcaHooks | null {
   const localSetup = repo.hookSettings?.scripts.setup
   const localArchive = repo.hookSettings?.scripts.archive
   const rawPolicy = repo.hookSettings?.commandSourcePolicy
@@ -48,7 +48,7 @@ export function getEffectiveHooksFromConfig(
     return null
   }
 
-  // The source policy arbitrates between committed mio.yaml and local Settings.
+  // The source policy arbitrates between committed orca.yaml and local Settings.
   return {
     scripts: {
       ...(setup ? { setup } : {}),
@@ -92,7 +92,7 @@ export function resolveUnattendedSetupDecision(
 }
 
 export function getDefaultTabsLaunch(
-  hooks: MioHooks | null,
+  hooks: OrcaHooks | null,
   repo: WorkspaceHookOwner,
   decision: SetupDecision = 'inherit'
 ): WorktreeDefaultTabsLaunch | undefined {

@@ -54,14 +54,14 @@ const GROK_BEFORE = 'model = "grok-4"\r\n\r\n[mcp_servers.github]\r\ncommand = "
 
 let previousSwitch: string | undefined
 beforeEach(() => {
-  previousSwitch = process.env.MIO_MCP_SERVERS
-  process.env.MIO_MCP_SERVERS = '1'
+  previousSwitch = process.env.ORCA_MCP_SERVERS
+  process.env.ORCA_MCP_SERVERS = '1'
 })
 afterEach(() => {
   if (previousSwitch === undefined) {
-    delete process.env.MIO_MCP_SERVERS
+    delete process.env.ORCA_MCP_SERVERS
   } else {
-    process.env.MIO_MCP_SERVERS = previousSwitch
+    process.env.ORCA_MCP_SERVERS = previousSwitch
   }
   for (const dir of dirs.splice(0)) {
     rmSync(dir, { recursive: true, force: true })
@@ -72,16 +72,16 @@ function instance(folder: string, homeDir: string, userDataPath: string): McpAge
   return {
     folder,
     userDataPath,
-    launcher: join(userDataPath, 'bin', 'mio'),
+    launcher: join(userDataPath, 'bin', 'orca'),
     context: { homeDir, env: {}, platform: 'darwin' },
-    ledger: new McpAgentFileLedger(join(folder, '.mio', 'agent-files-ledger.json')),
+    ledger: new McpAgentFileLedger(join(folder, '.orca', 'agent-files-ledger.json')),
     log: () => {}
   }
 }
 
-/** The keys of Mio's entries for `server` (named `<server>-<folder>-<hash>`). */
+/** The keys of Orca's entries for `server` (named `<server>-<folder>-<hash>`). */
 const serverKeys = (file: { mcpServers: Record<string, unknown> }, server: string): string[] =>
-  Object.keys(file.mcpServers).filter((name) => name.startsWith(`${server}-mio-`))
+  Object.keys(file.mcpServers).filter((name) => name.startsWith(`${server}-orca-`))
 
 async function setUp() {
   const homeDir = tempDir('mcp-agent-files-home-')
@@ -102,10 +102,10 @@ async function setUp() {
   return { homeDir, folder, paths }
 }
 
-describe("Mio's servers in Grok's, Cursor's and Droid's own MCP files", () => {
+describe("Orca's servers in Grok's, Cursor's and Droid's own MCP files", () => {
   it('withdrawing consent leaves each file as it was plus only the user’s own edits', async () => {
     const { homeDir, folder, paths } = await setUp()
-    const app = instance(folder, homeDir, join(homeDir, 'one', 'mio'))
+    const app = instance(folder, homeDir, join(homeDir, 'one', 'orca'))
     for (const agent of ['grok', 'cursor', 'droid'] as const) {
       await setMcpAgentFileAllowed(agent, true, folder)
     }
@@ -121,10 +121,10 @@ describe("Mio's servers in Grok's, Cursor's and Droid's own MCP files", () => {
     ])
     const droid = JSON.parse(read(paths.droid))
     expect(droid.mcpServers[serverKeys(droid, 'postgres')[0]!].type).toBe('stdio')
-    expect(read(paths.grok)).toMatch(/\[mcp_servers\.postgres-mio-[0-9a-f]+\]\r\n/)
+    expect(read(paths.grok)).toMatch(/\[mcp_servers\.postgres-orca-[0-9a-f]+\]\r\n/)
 
-    // Another profile, whose folder is also called `mio`, keeps its own same-named server beside.
-    const other = instance(tempDir('mcp-agent-files-other-'), homeDir, join(homeDir, 'two', 'mio'))
+    // Another profile, whose folder is also called `orca`, keeps its own same-named server beside.
+    const other = instance(tempDir('mcp-agent-files-other-'), homeDir, join(homeDir, 'two', 'orca'))
     await addMcpServers(
       [{ name: 'postgres', command: 'npx', args: ['-y', 'postgres'] }],
       { nameGiven: true },
@@ -134,7 +134,7 @@ describe("Mio's servers in Grok's, Cursor's and Droid's own MCP files", () => {
     await syncMcpAgentFiles(other)
     expect(serverKeys(parse(read(paths.cursor)), 'postgres')).toHaveLength(2)
 
-    // The user adds a setting of their own after Mio's entries.
+    // The user adds a setting of their own after Orca's entries.
     const edited = read(paths.cursor).replace(
       '"theme": "dark"',
       '"theme": "light",\n  "editor": "vim"'
@@ -151,7 +151,7 @@ describe("Mio's servers in Grok's, Cursor's and Droid's own MCP files", () => {
     const after = parse(read(paths.cursor))
     const left = serverKeys(after, 'postgres')
     expect(left).toHaveLength(1)
-    expect(after.mcpServers[left[0]!].env.MIO_USER_DATA_PATH).toBe(join(homeDir, 'two', 'mio'))
+    expect(after.mcpServers[left[0]!].env.ORCA_USER_DATA_PATH).toBe(join(homeDir, 'two', 'orca'))
     expect(after.editor).toBe('vim')
 
     await setMcpAgentFileAllowed('cursor', false, other.folder)
@@ -161,14 +161,14 @@ describe("Mio's servers in Grok's, Cursor's and Droid's own MCP files", () => {
     )
   })
 
-  it('renames entries an earlier Mio wrote under the plain server name on the next sync', async () => {
+  it('renames entries an earlier Orca wrote under the plain server name on the next sync', async () => {
     const { homeDir, folder, paths } = await setUp()
-    const app = instance(folder, homeDir, join(homeDir, 'mio'))
+    const app = instance(folder, homeDir, join(homeDir, 'orca'))
     await setMcpAgentFileAllowed('cursor', true, folder)
     await syncMcpAgentFiles(app)
     // What the earlier naming left: the same entry, and the ledger's record of it, as `postgres`.
     const [name] = serverKeys(parse(read(paths.cursor)), 'postgres')
-    const ledgerPath = join(folder, '.mio', 'agent-files-ledger.json')
+    const ledgerPath = join(folder, '.orca', 'agent-files-ledger.json')
     writeFileSync(paths.cursor, read(paths.cursor).replace(`"${name}"`, '"postgres"'))
     writeFileSync(ledgerPath, read(ledgerPath).replaceAll(`\\"${name}\\"`, '\\"postgres\\"'))
     writeFileSync(ledgerPath, read(ledgerPath).replace(`"${name}"`, '"postgres"'))
@@ -195,9 +195,9 @@ describe("Mio's servers in Grok's, Cursor's and Droid's own MCP files", () => {
       '"mcpServers": {\n    // keep: my token lives in ~/.factory/env',
       '{\n  "mcpServers": {\n    // keep: my token lives in ~/.factory/env\n  }\n}\n'
     ]
-  ])('keeps a file Mio made once the user writes a comment after %s', async (at, noted, left) => {
+  ])('keeps a file Orca made once the user writes a comment after %s', async (at, noted, left) => {
     const { homeDir, folder, paths } = await setUp()
-    const app = instance(folder, homeDir, join(homeDir, 'mio'))
+    const app = instance(folder, homeDir, join(homeDir, 'orca'))
     await setMcpAgentFileAllowed('droid', true, folder)
     await syncMcpAgentFiles(app)
     writeFileSync(paths.droid, read(paths.droid).replace(at, noted))
@@ -212,7 +212,7 @@ describe("Mio's servers in Grok's, Cursor's and Droid's own MCP files", () => {
     'never deletes a save that lands after read %i of the last entry’s removal',
     async (at) => {
       const { homeDir, folder, paths } = await setUp()
-      const app = instance(folder, homeDir, join(homeDir, 'mio'))
+      const app = instance(folder, homeDir, join(homeDir, 'orca'))
       await setMcpAgentFileAllowed('droid', true, folder)
       await syncMcpAgentFiles(app)
       await setMcpAgentFileAllowed('droid', false, folder)
@@ -238,11 +238,11 @@ describe("Mio's servers in Grok's, Cursor's and Droid's own MCP files", () => {
 
   it('puts back a file that a removal stopped by a quit left held', async () => {
     const { homeDir, folder, paths } = await setUp()
-    const app = instance(folder, homeDir, join(homeDir, 'mio'))
+    const app = instance(folder, homeDir, join(homeDir, 'orca'))
     await setMcpAgentFileAllowed('droid', true, folder)
     await syncMcpAgentFiles(app)
     await setMcpAgentFileAllowed('droid', false, folder)
-    // The user's save, moved to the held name just before Mio quit.
+    // The user's save, moved to the held name just before Orca quit.
     const save = '{ "mcpServers": { "mine": { "command": "my-mcp" } } }\n'
     writeFileSync(mcpAgentFileHeldPath(paths.droid, app.userDataPath), save)
     rmSync(paths.droid)
@@ -256,8 +256,8 @@ describe("Mio's servers in Grok's, Cursor's and Droid's own MCP files", () => {
     const { homeDir, folder, paths } = await setUp()
     await setMcpAgentFileAllowed('cursor', true, folder)
     await setMcpAgentFileAllowed('droid', true, folder)
-    delete process.env.MIO_MCP_SERVERS
-    await syncMcpAgentFiles(instance(folder, homeDir, join(homeDir, 'mio')))
+    delete process.env.ORCA_MCP_SERVERS
+    await syncMcpAgentFiles(instance(folder, homeDir, join(homeDir, 'orca')))
     expect(read(paths.cursor)).toBe(CURSOR_BEFORE)
     expect(read(paths.grok)).toBe(GROK_BEFORE)
     expect(existsSync(paths.droid)).toBe(false)

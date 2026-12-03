@@ -7,7 +7,7 @@ import { assertReadyHidden, connectDevelopmentRenderer } from './hidden-renderer
 // must return the installed families through the Rust GDI enumeration like
 // Electron main, instead of the web empty-list fallback.
 const root = resolve(fileURLToPath(new URL('../..', import.meta.url)))
-const endpoint = process.env.MIO_TAURI_CDP_ENDPOINT ?? 'http://127.0.0.1:9224'
+const endpoint = process.env.ORCA_TAURI_CDP_ENDPOINT ?? 'http://127.0.0.1:9224'
 const connections = new Set()
 let page
 try {

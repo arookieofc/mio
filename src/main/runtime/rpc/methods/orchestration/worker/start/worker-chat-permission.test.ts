@@ -1,7 +1,7 @@
 import { expect, it, vi } from 'vitest'
 import type { AgentChatPermissionChoice } from '../../../../../../../shared/agent-launch/permissions/agent-chat-permission-mode'
-import { formatMioSessionAddress } from '../../../../../../../shared/agent-session/identity/mio-session-address'
-import { testMioSessionId } from '../../../../../../../shared/agent-session/identity/mio-session-address-test-fixture'
+import { formatOrcaSessionAddress } from '../../../../../../../shared/agent-session/identity/orca-session-address'
+import { testOrcaSessionId } from '../../../../../../../shared/agent-session/identity/orca-session-address-test-fixture'
 import { refuse } from '../../../../../../../shared/agent-session/failures/agent-session-wire-refusals'
 import { agentSessionConversationView } from '../../../../../../../shared/agent-session/lifecycle/leases/agent-session-conversation-view'
 import {
@@ -19,8 +19,8 @@ import { planWorkerFollowUp, startWorkerFollowUp } from '../../messaging/worker-
 import { createWorkerReleaseFixture, isStartReceipt } from '../release/worker-release.test-fixture'
 import { startWorker } from '../worker-start-method'
 
-const SESSION = testMioSessionId('4a1f6c2e-8b3d-4e7a-9c15-0d2b6e8f1a37')
-const ADDRESS = formatMioSessionAddress(SESSION)
+const SESSION = testOrcaSessionId('4a1f6c2e-8b3d-4e7a-9c15-0d2b6e8f1a37')
+const ADDRESS = formatOrcaSessionAddress(SESSION)
 const WORKSPACE = 'repo::worktree'
 
 type Case = {
@@ -180,7 +180,7 @@ it.each<Case>([
     address: ADDRESS,
     terminalHandle: null,
     paneKey: null,
-    mioSessionId: SESSION,
+    orcaSessionId: SESSION,
     sessionId: SESSION,
     workspaceId: WORKSPACE
   }

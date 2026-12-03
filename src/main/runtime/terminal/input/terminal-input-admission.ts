@@ -1,9 +1,9 @@
-import type { MioRuntimeService } from '../../mio-runtime'
+import type { OrcaRuntimeService } from '../../orca-runtime'
 
 export type TerminalInputSource = 'desktop' | 'programmatic' | 'mobile' | 'legacy'
 export class TerminalInputPausedError extends Error {}
 
-type InputDriver = Pick<MioRuntimeService, 'getDriver'>
+type InputDriver = Pick<OrcaRuntimeService, 'getDriver'>
 
 export function isTerminalInputPaused(
   runtime: InputDriver,

@@ -1,4 +1,4 @@
-import { MioRuntimeWithBindPtyIncarnationHandle } from '../identity/terminal-handle-bindings'
+import { OrcaRuntimeWithBindPtyIncarnationHandle } from '../identity/terminal-handle-bindings'
 import type { RuntimePtyWorktreeRecord } from '../records/runtime-terminal-state-records'
 import {
   buildPtyTerminalWaitBlockedResult,
@@ -32,7 +32,7 @@ const CORROBORATED_HOLDS: ReadonlySet<MailboxDeliveryHold['kind']> = new Set([
   'overlay'
 ])
 
-export abstract class MioRuntimeWithResolveExitWaiters extends MioRuntimeWithBindPtyIncarnationHandle {
+export abstract class OrcaRuntimeWithResolveExitWaiters extends OrcaRuntimeWithBindPtyIncarnationHandle {
   protected resolvePtyExitWaiters(pty: RuntimePtyWorktreeRecord, ptyId: string): void {
     for (const waiter of this.terminalWaiters.forPty(ptyId)) {
       if (waiter.condition === 'exit') {
@@ -162,7 +162,7 @@ export abstract class MioRuntimeWithResolveExitWaiters extends MioRuntimeWithBin
     if (isMailboxTerminalTakingInput(terminal)) {
       return refusal
     }
-    // Without live status, only holds Mio read on screen or from the agent stay true once status arrives.
+    // Without live status, only holds Orca read on screen or from the agent stay true once status arrives.
     return refusal && CORROBORATED_HOLDS.has(refusal.kind)
       ? refusal
       : { kind: 'unverified', terminal: terminal.handle }
@@ -222,13 +222,13 @@ export abstract class MioRuntimeWithResolveExitWaiters extends MioRuntimeWithBin
     const draft = !!state && this.hasComposerDraft(ptyId, state.emulator.getCursorLineContext())
     const typedAt = facts.readLastDrivingInputAt(ptyId)
     const heldNoticeAt = facts.readHeldMailNoticeAt(ptyId)
-    // A held mailbox notice is a draft Mio typed: no later notice is typed over it.
+    // A held mailbox notice is a draft Orca typed: no later notice is typed over it.
     const drivingInputAt =
       typedAt === null || heldNoticeAt === null
         ? (typedAt ?? heldNoticeAt)
         : Math.max(typedAt, heldNoticeAt)
     const unattributed = drivingInputAt === null && facts.readProcessStartedAt(ptyId) === null
-    // Why: main saw every input to a process it started, so with no typing there the draft is Mio's
+    // Why: main saw every input to a process it started, so with no typing there the draft is Orca's
     // launch text; a process it attached to, as after a restart, may hold one typed before, which a
     // screen still restoring cannot rule out yet.
     const restoring = !state && this.headlessHydrationState.get(ptyId) === 'pending'

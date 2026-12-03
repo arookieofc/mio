@@ -49,16 +49,17 @@ const refused = (
   ...fields
 })
 
-const LONG = 'mio-cli-orchestration-and-worktree-handoff'
-const REVIEW_BACKUP = '/Users/sam/.agents/.mio-skill-backups/mio-review-2026-11-24T10-00-00-000Z-1'
-const FORMER_ROOT_COPY = `/Users/sam/.gemini/skills/.${LONG}.mio-old-0c6e2f19-91aa-4d0b-8f3e-5a2b7c9d1e44`
+const LONG = 'orca-cli-orchestration-and-worktree-handoff'
+const REVIEW_BACKUP =
+  '/Users/sam/.agents/.orca-skill-backups/orca-review-2026-11-24T10-00-00-000Z-1'
+const FORMER_ROOT_COPY = `/Users/sam/.gemini/skills/.${LONG}.orca-old-0c6e2f19-91aa-4d0b-8f3e-5a2b7c9d1e44`
 const linked = (name: string): BundledSkillOpOutcome => ({
   path: `/Users/sam/.claude/skills/${name}`,
   kind: 'link',
   status: 'done'
 })
 
-const NARROW_ROWS: ReadonlySet<string> = new Set(['mio-cli', 'electron', 'mio-review', LONG])
+const NARROW_ROWS: ReadonlySet<string> = new Set(['orca-cli', 'electron', 'orca-review', LONG])
 
 function Rows({
   backup,
@@ -70,10 +71,10 @@ function Rows({
   const show = (name: string): boolean => !only || only.has(name)
   return (
     <div className="bg-background px-4">
-      {show('mio-cli') &&
+      {show('orca-cli') &&
         row(
-          'mio-cli',
-          [refused('mio-cli', 'in-place', '/Volumes/Work/project/.agents/skills/mio-cli')],
+          'orca-cli',
+          [refused('orca-cli', 'in-place', '/Volumes/Work/project/.agents/skills/orca-cli')],
           backup
         )}
       {show('orchestration') &&
@@ -85,23 +86,23 @@ function Rows({
           ],
           backup
         )}
-      {show('mio-linear') &&
+      {show('orca-linear') &&
         row(
-          'mio-linear',
+          'orca-linear',
           [
-            refused('mio-linear', 'leftover', `${SKILLS}/.mio-linear.mio-old-3f2a9c1e`, {
+            refused('orca-linear', 'leftover', `${SKILLS}/.orca-linear.orca-old-3f2a9c1e`, {
               kind: 'keep',
               currentConfirmed: true
             }),
-            linked('mio-linear')
+            linked('orca-linear')
           ],
           backup
         )}
-      {show('mio-plan') &&
+      {show('orca-plan') &&
         row(
-          'mio-plan',
+          'orca-plan',
           [
-            refused('mio-plan', 'moved-aside', `${SKILLS}/.mio-planner.mio-old-5c09b7d2`, {
+            refused('orca-plan', 'moved-aside', `${SKILLS}/.orca-planner.orca-old-5c09b7d2`, {
               kind: 'keep',
               currentConfirmed: true
             })
@@ -128,19 +129,19 @@ function Rows({
         row(
           'electron',
           [
-            refused('electron', 'moved-aside', `${SKILLS}/.electron.mio-old-7b1d44e0`, {
+            refused('electron', 'moved-aside', `${SKILLS}/.electron.orca-old-7b1d44e0`, {
               kind: 'update',
               contentApplied: true,
-              strandedPath: `${SKILLS}/.electron.mio-old-7b1d44e0`
+              strandedPath: `${SKILLS}/.electron.orca-old-7b1d44e0`
             })
           ],
           backup
         )}
-      {show('mio-review') &&
+      {show('orca-review') &&
         row(
-          'mio-review',
+          'orca-review',
           [
-            refused('mio-review', 'moved-aside', `${SKILLS}/.mio-review.mio-old-2e8f`, {
+            refused('orca-review', 'moved-aside', `${SKILLS}/.orca-review.orca-old-2e8f`, {
               kind: 'update',
               contentApplied: true,
               backupPath: REVIEW_BACKUP,

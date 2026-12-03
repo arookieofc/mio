@@ -1,8 +1,8 @@
 /**
- * Node module hooks for running a plugin's own tests in plain Node: `mio` and `mio/testing`
- * resolve to the files Mio ships beside this one, and plugin sources (.ts, .tsx, .mts, .jsx) are
- * transpiled and resolved exactly as Mio's build-less loader does, so a test runs the code Mio
- * runs. Bundled to resources/plugins/declarative/mio-test-hooks.mjs (see mio-test-register.mjs).
+ * Node module hooks for running a plugin's own tests in plain Node: `orca` and `orca/testing`
+ * resolve to the files Orca ships beside this one, and plugin sources (.ts, .tsx, .mts, .jsx) are
+ * transpiled and resolved exactly as Orca's build-less loader does, so a test runs the code Orca
+ * runs. Bundled to resources/plugins/declarative/orca-test-hooks.mjs (see orca-test-register.mjs).
  */
 import { existsSync, readFileSync, realpathSync, statSync } from 'node:fs'
 import { readFile } from 'node:fs/promises'
@@ -16,9 +16,9 @@ import { transpilePluginSource } from '../panels/source-transpilation/plugin-sou
 import { pluginModuleCandidatePaths } from '../source-loading/plugin-module-candidate-paths'
 import { transformPluginSource } from '../source-loading/plugin-source-sucrase-transform'
 import {
-  isMioSpecifier,
-  pluginWorkerMioImportMessage
-} from '../workers/child-runtime/plugin-worker-mio-import'
+  isOrcaSpecifier,
+  pluginWorkerOrcaImportMessage
+} from '../workers/child-runtime/plugin-worker-orca-import'
 
 type ResolveResult = { url: string; shortCircuit?: boolean; format?: string }
 type NextResolve = (specifier: string, context: ResolveContext) => Promise<ResolveResult>
@@ -30,11 +30,11 @@ type LoadResult = {
 }
 type NextLoad = (url: string, context: unknown) => Promise<LoadResult>
 
-const MIO_FILES: Record<string, string> = {
-  mio: './mio-runtime.mjs',
-  'mio/jsx-runtime': './mio-runtime.mjs',
-  'mio/jsx-dev-runtime': './mio-runtime.mjs',
-  'mio/testing': './mio-testing.mjs'
+const ORCA_FILES: Record<string, string> = {
+  orca: './orca-runtime.mjs',
+  'orca/jsx-runtime': './orca-runtime.mjs',
+  'orca/jsx-dev-runtime': './orca-runtime.mjs',
+  'orca/testing': './orca-testing.mjs'
 }
 const SOURCE_EXTENSION = /\.(?:tsx?|mts|jsx)$/i
 const TEST_FILE = /\.test\.[cm]?[jt]sx?$/i
@@ -42,7 +42,7 @@ const SCRIPT_FILE = /\.[cm]?[jt]sx?$/i
 
 /** The plugin folder under test; files outside it (and node_modules) load as Node loads them.
  *  Real path, because Node's module URLs are (macOS /var is /private/var). */
-const pluginRoot = realpathSync(process.env.MIO_PLUGIN_TEST_ROOT ?? process.cwd())
+const pluginRoot = realpathSync(process.env.ORCA_PLUGIN_TEST_ROOT ?? process.cwd())
 
 function pluginRelativePath(url: string): string | null {
   if (!url.startsWith('file:')) {
@@ -60,7 +60,9 @@ const isFile = (path: string): boolean => existsSync(path) && statSync(path).isF
 /** The manifest's worker `main`, as a file URL; null when the plugin has none. */
 function workerEntryUrl(): string | null {
   try {
-    const manifest: unknown = JSON.parse(readFileSync(`${pluginRoot}${sep}mio-plugin.json`, 'utf8'))
+    const manifest: unknown = JSON.parse(
+      readFileSync(`${pluginRoot}${sep}orca-plugin.json`, 'utf8')
+    )
     const main =
       typeof manifest === 'object' && manifest !== null && 'main' in manifest ? manifest.main : null
     return typeof main === 'string'
@@ -71,8 +73,8 @@ function workerEntryUrl(): string | null {
   }
 }
 
-/** The worker's module graph: its files load and resolve as Mio's worker host does, not as
- *  frame modules (Node resolution, packages allowed, `.ts`/`.mts` only, no `mio` at run time). */
+/** The worker's module graph: its files load and resolve as Orca's worker host does, not as
+ *  frame modules (Node resolution, packages allowed, `.ts`/`.mts` only, no `orca` at run time). */
 const workerModules = new Set<string>()
 const workerEntry = workerEntryUrl()
 if (workerEntry) {
@@ -84,8 +86,8 @@ async function resolveWorkerImport(
   context: ResolveContext,
   nextResolve: NextResolve
 ): Promise<ResolveResult> {
-  if (isMioSpecifier(specifier)) {
-    throw new Error(pluginWorkerMioImportMessage(specifier))
+  if (isOrcaSpecifier(specifier)) {
+    throw new Error(pluginWorkerOrcaImportMessage(specifier))
   }
   let result: ResolveResult
   try {
@@ -114,19 +116,19 @@ export async function resolve(
   context: ResolveContext,
   nextResolve: NextResolve
 ): Promise<ResolveResult> {
-  const mioFile = MIO_FILES[specifier]
-  if (mioFile) {
-    return { url: new URL(mioFile, import.meta.url).href, shortCircuit: true }
+  const orcaFile = ORCA_FILES[specifier]
+  if (orcaFile) {
+    return { url: new URL(orcaFile, import.meta.url).href, shortCircuit: true }
   }
   if (context.parentURL && workerModules.has(context.parentURL)) {
     return resolveWorkerImport(specifier, context, nextResolve)
   }
   const parent = context.parentURL ? pluginRelativePath(context.parentURL) : null
-  // Only a plugin's own module imports by Mio's rules; the entry point's parent is a folder.
+  // Only a plugin's own module imports by Orca's rules; the entry point's parent is a folder.
   const from = parent !== null && SCRIPT_FILE.test(parent) ? parent : null
   const relativeImport = specifier.startsWith('.') || specifier.startsWith('/')
-  // Tests may import any package Node can; plugin sources get Mio's rules, so a test fails where
-  // Mio would refuse the import.
+  // Tests may import any package Node can; plugin sources get Orca's rules, so a test fails where
+  // Orca would refuse the import.
   if (from === null || specifier.startsWith('node:') || (TEST_FILE.test(from) && !relativeImport)) {
     return nextResolve(specifier, context)
   }
@@ -149,7 +151,7 @@ export async function resolve(
 export async function load(url: string, context: unknown, nextLoad: NextLoad): Promise<LoadResult> {
   const path = pluginRelativePath(url)
   if (path !== null && workerModules.has(url)) {
-    // Why ESM: Mio's worker host loads `.ts` as a module whatever package.json says.
+    // Why ESM: Orca's worker host loads `.ts` as a module whatever package.json says.
     return isPluginWorkerSourcePath(path)
       ? {
           format: 'module',
@@ -168,10 +170,10 @@ export async function load(url: string, context: unknown, nextLoad: NextLoad): P
   return { format: 'module', source: transpiled.code, shortCircuit: true }
 }
 
-// `mio plugin check` imports this bundle for its static editor check; Node's hooks ignore it.
+// `orca plugin check` imports this bundle for its static editor check; Node's hooks ignore it.
 export { checkPluginEditorEntry } from './plugin-editor-static-check'
 
-/** The same transform, for a Vite plugin (`mio plugin test` with the plugin's own vitest). */
+/** The same transform, for a Vite plugin (`orca plugin test` with the plugin's own vitest). */
 export function transformPluginSourceForTest(path: string, source: string): string {
   const transpiled = transpilePluginSource(path, source)
   if (!transpiled.ok) {

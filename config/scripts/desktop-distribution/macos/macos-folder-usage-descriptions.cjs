@@ -4,11 +4,11 @@ const { execFileSync } = require('node:child_process')
 
 const MACOS_FOLDER_USAGE_DESCRIPTIONS = {
   NSDesktopFolderUsageDescription:
-    "Mio allows terminal tools to access the user's Desktop folder when requested.",
+    "Orca allows terminal tools to access the user's Desktop folder when requested.",
   NSDocumentsFolderUsageDescription:
-    "Mio allows terminal tools to access the user's Documents folder when requested.",
+    "Orca allows terminal tools to access the user's Documents folder when requested.",
   NSDownloadsFolderUsageDescription:
-    "Mio allows terminal tools to access the user's Downloads folder when requested."
+    "Orca allows terminal tools to access the user's Downloads folder when requested."
 }
 
 function applyMacHelperFolderUsageDescriptions(appPath, productFilename, run = execFileSync) {

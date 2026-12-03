@@ -7,7 +7,7 @@ import { useIntlLocale, useTranslate, type Translate } from '@/i18n/use-translat
 import { pluginOfficialLabel } from '../presentation/plugin-official-label'
 import { Button } from '../../ui/button'
 import {
-  needsNewerMio,
+  needsNewerOrca,
   pluginEntryManagingTeams,
   type PluginListEntry
 } from '../list/plugin-list-entries'
@@ -29,7 +29,7 @@ import { pluginPublisherNotice } from '../presentation/plugin-publisher-trust'
 import { PluginNotOfficialWarning } from '../review/PluginNotOfficialWarning'
 import {
   pluginAuthor,
-  pluginAuthmiotalogId,
+  pluginAuthorCatalogId,
   pluginsBySamePublisher
 } from '../presentation/plugin-author'
 import {
@@ -42,7 +42,7 @@ import { PluginPageIcon } from './PluginPageIcon'
 type PluginDetailPageProps = {
   entry: PluginListEntry
   busy: boolean
-  mioVersion: string | null
+  orcaVersion: string | null
   logsState: PluginLogsState | undefined
   handlers: InstalledRowHandlers
   fetchPreview: (listing: NonNullable<PluginListEntry['listing']>) => Promise<PluginPagePreview>
@@ -65,7 +65,7 @@ type PluginDetailPageProps = {
 function sourceLabel(entry: PluginListEntry, t: Translate = translate): string | null {
   const source = entry.installed?.source
   if (entry.installed?.bundled || source?.kind === 'bundled') {
-    return t('auto.components.settings.PluginDetailPage.bundled', 'Bundled with Mio')
+    return t('auto.components.settings.PluginDetailPage.bundled', 'Bundled with Orca')
   }
   if (source?.kind === 'local-path') {
     return t('auto.components.settings.PluginDetailPage.localFolder', 'Local folder')
@@ -81,7 +81,7 @@ function sourceLabel(entry: PluginListEntry, t: Translate = translate): string |
 export function PluginDetailPage({
   entry: currentEntry,
   busy,
-  mioVersion,
+  orcaVersion,
   logsState,
   handlers,
   fetchPreview,
@@ -99,7 +99,7 @@ export function PluginDetailPage({
   const model = usePluginPageModel({ entry: currentEntry, fetchPreview, refreshing })
   const { entry, plugin, listing, preview, stale } = model
   const palettes = usePluginArtPalettes(entry.pluginKey, listing?.release?.themePreview)
-  const tooNew = needsNewerMio(entry.minimumMio, mioVersion) !== null
+  const tooNew = needsNewerOrca(entry.minimumOrca, orcaVersion) !== null
   // Why: a fetched manifest names the plugin exactly; older catalogs only give its key.
   const name = entry.nameShowsPublisher
     ? entry.name
@@ -188,7 +188,7 @@ export function PluginDetailPage({
         tone="destructive"
         title={t(
           'auto.components.settings.PluginDetailPage.invalidTitle',
-          'Mio can’t load this plugin'
+          'Orca can’t load this plugin'
         )}
         body={typeof controls.description === 'string' ? controls.description : ''}
       />
@@ -222,17 +222,17 @@ export function PluginDetailPage({
       <Alert
         tone="warning"
         title={t(
-          'auto.components.settings.PluginDetailPage.needsMioTitle',
-          'Needs Mio {{value0}} or later',
+          'auto.components.settings.PluginDetailPage.needsOrcaTitle',
+          'Needs Orca {{value0}} or later',
           {
-            value0: entry.minimumMio ?? ''
+            value0: entry.minimumOrca ?? ''
           }
         )}
         body={t(
-          'auto.components.settings.PluginDetailPage.needsMioBody',
-          'You have Mio {{value0}}.',
+          'auto.components.settings.PluginDetailPage.needsOrcaBody',
+          'You have Orca {{value0}}.',
           {
-            value0: mioVersion ?? ''
+            value0: orcaVersion ?? ''
           }
         )}
       />
@@ -364,7 +364,7 @@ export function PluginDetailPage({
           version={version}
           author={author}
           authorPluginCount={
-            author && pluginAuthmiotalogId(entry) ? authorPlugins.length + 1 : null
+            author && pluginAuthorCatalogId(entry) ? authorPlugins.length + 1 : null
           }
         />
       </div>

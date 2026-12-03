@@ -1,4 +1,4 @@
-// The Slack mirror's calls to Mio Cloud, and what of a person's message they carry.
+// The Slack mirror's calls to Orca Cloud, and what of a person's message they carry.
 import { readFile } from 'node:fs/promises'
 import { basename } from 'node:path'
 import * as z from 'zod'
@@ -31,8 +31,8 @@ export function mirroringCloud(cloud: SlackMirrorCloud | null): SlackMirrorCloud
 
 // Every mirror route but the post itself answers 204 with no body.
 const NoContent = lazyZodSchema(() => z.undefined())
-// Bot and chat picks in Mio's own markup, `[Bot: Atlas](bot:id)`, read in Slack as their names.
-const MIO_MENTION = /\[([^\]\n]{1,200})\]\((?:bot|bot-chat):[^)\s]{1,400}\)/g
+// Bot and chat picks in Orca's own markup, `[Bot: Atlas](bot:id)`, read in Slack as their names.
+const ORCA_MENTION = /\[([^\]\n]{1,200})\]\((?:bot|bot-chat):[^)\s]{1,400}\)/g
 
 /** The text and attachment paths of a person's message, as Slack gets them. */
 export function slackMirrorContent(body: AgentJournalMessageItem): {
@@ -60,12 +60,12 @@ export function slackMirrorContent(body: AgentJournalMessageItem): {
     }
   }
   return {
-    text: words.join('\n').replace(MIO_MENTION, '$1').trim(),
+    text: words.join('\n').replace(ORCA_MENTION, '$1').trim(),
     paths: [...new Set(paths)]
   }
 }
 
-export type SlackMirrmioll = {
+export type SlackMirrorCall = {
   cloud: SlackMirrorCloud
   botId: string
   signal: AbortSignal
@@ -73,8 +73,8 @@ export type SlackMirrmioll = {
 }
 
 /** One mirror route with the replies' retries; the same ids never post twice. */
-export function slackMirrmioll(
-  { cloud, botId, signal, random }: SlackMirrmioll,
+export function slackMirrorCall(
+  { cloud, botId, signal, random }: SlackMirrorCall,
   route: Parameters<typeof slackMirrorPath>[1],
   body: unknown,
   schema: z.ZodType = NoContent
@@ -89,7 +89,7 @@ export function slackMirrmioll(
 
 /** What the cloud says of a thread; null when it couldn't say. */
 export async function readSlackMirrorStatus(
-  { cloud, botId, signal }: SlackMirrmioll,
+  { cloud, botId, signal }: SlackMirrorCall,
   externalId: string
 ): Promise<SlackMirrorStatus | null> {
   const path = `${slackMirrorPath(botId, 'status')}?conversation=${encodeURIComponent(externalId)}`
@@ -118,12 +118,12 @@ function slackMirrorTypist(
 /** Stages a message's files, then posts its words naming them; one with nothing to post fails as
  *  `empty`. The cloud splits long text, and any refusal it has comes back as its error. */
 export async function postSlackMirrorMessage(
-  call: SlackMirrmioll,
+  call: SlackMirrorCall,
   message: {
     clientMessageId: string
     conversation: ConnectorConversation
     body: AgentJournalMessageItem
-    mioName: string
+    orcaName: string
   }
 ): Promise<ConnectorResult<unknown>> {
   const { clientMessageId, conversation } = message
@@ -148,15 +148,15 @@ export async function postSlackMirrorMessage(
     text,
     ...(staged.fileIds.length > 0 ? { files: staged.fileIds } : {}),
     author: {
-      mioName: message.mioName.slice(0, 80) || 'Mio',
+      orcaName: message.orcaName.slice(0, 80) || 'Orca',
       ...slackMirrorTypist(message.body)
     }
   }
-  return slackMirrmioll(call, '', post, SlackMirrorPostResponse)
+  return slackMirrorCall(call, '', post, SlackMirrorPostResponse)
 }
 
 async function stageFiles(
-  call: SlackMirrmioll,
+  call: SlackMirrorCall,
   clientMessageId: string,
   conversation: ConnectorConversation,
   paths: string[]
@@ -175,7 +175,7 @@ async function stageFiles(
       conversation,
       file: { name: basename(path).slice(0, 255), data: bytes.toString('base64') }
     }
-    const staged = await slackMirrmioll(call, 'files', body)
+    const staged = await slackMirrorCall(call, 'files', body)
     if (!staged.ok) {
       // No size cap of the desktop's own: the cloud's request-body limit answers 413.
       return { error: staged.error ?? (staged.status === 413 ? 'file_too_large' : 'transient') }

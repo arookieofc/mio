@@ -127,7 +127,7 @@ mod tests {
     #[test]
     fn resolves_existing_supported_documents_and_deduplicates_paths() {
         let root = std::env::temp_dir().join(format!(
-            "mio-tauri-second-instance-{}",
+            "orca-tauri-second-instance-{}",
             SystemTime::now()
                 .duration_since(UNIX_EPOCH)
                 .unwrap()

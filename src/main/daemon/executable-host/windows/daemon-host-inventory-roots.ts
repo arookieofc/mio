@@ -31,7 +31,11 @@ export function isSafeRelativePath(value: unknown): value is string {
 /** Export targets of the process-host package; null when its manifest is not a valid runtime. */
 function processHostExportPaths(manifestText: string, packageDir: string): string[] | null {
   const manifest: unknown = JSON.parse(manifestText)
-  if (!isRecord(manifest) || manifest.name !== '@mio/process-host' || !isRecord(manifest.exports)) {
+  if (
+    !isRecord(manifest) ||
+    manifest.name !== '@orca/process-host' ||
+    !isRecord(manifest.exports)
+  ) {
     return null
   }
   const paths: string[] = []

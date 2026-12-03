@@ -42,9 +42,9 @@ export function AppRailAccountMenuContent({
   viewAtOpenRef
 }: AppRailAccountMenuContentProps): React.JSX.Element {
   const t = useTranslate()
-  const canSignIn = useAppStore((s) => s.mioProfileAuthStatus?.configured === true)
-  const reconnect = useAppStore((s) => s.mioProfileAuthStatus?.state === 'reconnect-required')
-  const signingIn = useAppStore((s) => Boolean(s.mioProfileSignInProgress))
+  const canSignIn = useAppStore((s) => s.orcaProfileAuthStatus?.configured === true)
+  const reconnect = useAppStore((s) => s.orcaProfileAuthStatus?.state === 'reconnect-required')
+  const signingIn = useAppStore((s) => Boolean(s.orcaProfileSignInProgress))
   const settingsShortcut = useOptionalShortcutLabel('app.settings')
 
   return (
@@ -92,7 +92,7 @@ export function AppRailAccountMenuContent({
       ) : canSignIn ? (
         <DropdownMenuItem
           disabled={signingIn}
-          onSelect={() => void useAppStore.getState().connectCurrentMioProfile()}
+          onSelect={() => void useAppStore.getState().connectCurrentOrcaProfile()}
         >
           {signingIn ? (
             <Loader2 className="size-3.5 animate-spin" />
@@ -100,9 +100,9 @@ export function AppRailAccountMenuContent({
             <LogIn className="size-3.5" />
           )}
           {signingIn
-            ? t('auto.components.MioSignInProgress.signingIn', 'Signing in…')
+            ? t('auto.components.OrcaSignInProgress.signingIn', 'Signing in…')
             : reconnect
-              ? t('auto.components.settings.mioAccount.signInAgain', 'Sign in again')
+              ? t('auto.components.settings.orcaAccount.signInAgain', 'Sign in again')
               : t('appRail.signIn', 'Sign in')}
         </DropdownMenuItem>
       ) : null}
@@ -123,7 +123,7 @@ export function AppRailAccountMenuContent({
           <DropdownMenuSeparator />
           <DropdownMenuItem onSelect={onRequestSignOut}>
             <LogOut className="size-3.5" />
-            {t('auto.components.settings.mioAccount.signOut', 'Sign out')}
+            {t('auto.components.settings.orcaAccount.signOut', 'Sign out')}
           </DropdownMenuItem>
         </>
       ) : null}

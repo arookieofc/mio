@@ -1,5 +1,5 @@
 import * as core0 from './runtime-environment-store-operations'
-import * as core1 from './runtime-environment-managed-miod-operations'
+import * as core1 from './runtime-environment-managed-orcad-operations'
 import * as core2 from './runtime-environment-ssh-access-operations'
 import * as core3 from './runtime-environment-wsl-host-operations'
 import * as core4 from './runtime-environment-resume-pairing-operations'
@@ -48,30 +48,30 @@ export function executeEnvironmentStoreCommand(
       }
     case 'markEnvironmentUsed':
       return { operation: command.operation, value: core0.markEnvironmentUsed(...command.args) }
-    case 'addManagedMiodEnvironment':
+    case 'addManagedOrcadEnvironment':
       return {
         operation: command.operation,
-        value: core1.addManagedMiodEnvironment(...command.args)
+        value: core1.addManagedOrcadEnvironment(...command.args)
       }
-    case 'removeManagedMiodEnvironment':
+    case 'removeManagedOrcadEnvironment':
       return {
         operation: command.operation,
-        value: core1.removeManagedMiodEnvironment(...command.args)
+        value: core1.removeManagedOrcadEnvironment(...command.args)
       }
-    case 'refreshManagedMiodPairing':
+    case 'refreshManagedOrcadPairing':
       return {
         operation: command.operation,
-        value: core1.refreshManagedMiodPairing(...command.args)
+        value: core1.refreshManagedOrcadPairing(...command.args)
       }
-    case 'moveManagedMiodLocalPort':
+    case 'moveManagedOrcadLocalPort':
       return {
         operation: command.operation,
-        value: core1.moveManagedMiodLocalPort(...command.args)
+        value: core1.moveManagedOrcadLocalPort(...command.args)
       }
-    case 'recordManagedMiodMigration':
+    case 'recordManagedOrcadMigration':
       return {
         operation: command.operation,
-        value: core1.recordManagedMiodMigration(...command.args)
+        value: core1.recordManagedOrcadMigration(...command.args)
       }
     case 'prepareRuntimeEnvironmentSshAccessLink':
       return {

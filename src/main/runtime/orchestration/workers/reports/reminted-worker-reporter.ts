@@ -1,11 +1,11 @@
 import type { OrchestrationCompatibilityEvidence } from '../../../../../shared/orchestration/orchestration-compatibility-evidence'
-import type { MioRuntimeService } from '../../../mio-runtime'
+import type { OrcaRuntimeService } from '../../../orca-runtime'
 import type { OrchestrationCompatibilityCallerAuthority } from '../../terminal-authority/orchestration-compatibility-authority'
 import type { OrchestrationDb } from '../../db/orchestration-db'
 import { isEquivalentPaneKey } from '../../db/pane-key-match'
 
 type RemintRuntime = Pick<
-  MioRuntimeService,
+  OrcaRuntimeService,
   | 'getTerminalPaneKey'
   | 'getTerminalProcessIncarnation'
   | 'resolveTerminalHandleByProcessIncarnation'

@@ -5,7 +5,7 @@ use tauri::{AppHandle, Manager};
 pub(crate) fn partition_dir_name(partition: &str) -> String {
     let trimmed = partition.trim();
     let effective = if trimmed.is_empty() {
-        "mio-browser-default"
+        "orca-browser-default"
     } else {
         trimmed
     };
@@ -66,7 +66,7 @@ mod tests {
     #[test]
     fn empty_and_traversal_partitions_stay_single_segment() {
         let empty = partition_dir_name("   ");
-        assert!(empty.starts_with("mio-browser-default-"));
+        assert!(empty.starts_with("orca-browser-default-"));
         let traversal = partition_dir_name("../../..\\Windows\\System32");
         assert!(!traversal.contains("..") && !traversal.contains('/') && !traversal.contains('\\'));
     }

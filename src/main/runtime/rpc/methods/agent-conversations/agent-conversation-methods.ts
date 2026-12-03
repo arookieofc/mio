@@ -19,7 +19,7 @@ import { readAgentConversation } from '../../../agent-conversations/agent-conver
 // Listing reads every workspace's open agents, so no workspace page may hide one.
 const AGENT_LIST_WORKTREE_LIMIT = 10_000
 
-/** `mio agent list/show/read`: agents by their Mio session ID, chats and terminals alike.
+/** `orca agent list/show/read`: agents by their Orca session ID, chats and terminals alike.
  *  Read-only: none of these sends to, starts or wakes an agent. */
 export const AGENT_CONVERSATION_METHODS = [
   defineMethod({
@@ -39,7 +39,7 @@ export const AGENT_CONVERSATION_METHODS = [
     handler: async (params, { runtime }): Promise<AgentShowResult> => {
       const resolved = await resolveAgentConversation(runtime, params.id)
       return {
-        mioSessionId: resolved.mioSessionId,
+        orcaSessionId: resolved.orcaSessionId,
         kind: resolved.kind,
         places: await agentConversationPlaces(runtime, resolved)
       }

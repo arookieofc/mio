@@ -52,7 +52,7 @@ export function installBrowserClientPageRenderer(
   // The web entry has no native factory, unless a Tauri native host bridges it.
   if (
     typeof window !== 'undefined' &&
-    (window as unknown as { __MIO_WEB_CLIENT__?: boolean }).__MIO_WEB_CLIENT__ === true &&
+    (window as unknown as { __ORCA_WEB_CLIENT__?: boolean }).__ORCA_WEB_CLIENT__ === true &&
     !isTauriNativeHost()
   ) {
     return null

@@ -1,31 +1,34 @@
-import type { MioRuntimeService } from '../../runtime/mio-runtime'
+import type { OrcaRuntimeService } from '../../runtime/orca-runtime'
 import type { WorkspaceCleanupRunner } from './workspace-cleanup-runner'
 
-// Keyed by runtime: desktop main and miod each own one runner for their own repos.
-const runners = new WeakMap<MioRuntimeService, WorkspaceCleanupRunner>()
-const runnerLoaders = new WeakMap<MioRuntimeService, () => Promise<WorkspaceCleanupRunner | null>>()
+// Keyed by runtime: desktop main and orcad each own one runner for their own repos.
+const runners = new WeakMap<OrcaRuntimeService, WorkspaceCleanupRunner>()
+const runnerLoaders = new WeakMap<
+  OrcaRuntimeService,
+  () => Promise<WorkspaceCleanupRunner | null>
+>()
 
 export function setWorkspaceCleanupRunner(
-  runtime: MioRuntimeService,
+  runtime: OrcaRuntimeService,
   runner: WorkspaceCleanupRunner
 ): void {
   runners.set(runtime, runner)
 }
 
 export function registerWorkspaceCleanupRunnerLoader(
-  runtime: MioRuntimeService,
+  runtime: OrcaRuntimeService,
   loader: () => Promise<WorkspaceCleanupRunner | null>
 ): void {
   runnerLoaders.set(runtime, loader)
 }
 
 export function getWorkspaceCleanupRunner(
-  runtime: MioRuntimeService
+  runtime: OrcaRuntimeService
 ): WorkspaceCleanupRunner | undefined {
   return runners.get(runtime)
 }
 
-export function requireWorkspaceCleanupRunner(runtime: MioRuntimeService): WorkspaceCleanupRunner {
+export function requireWorkspaceCleanupRunner(runtime: OrcaRuntimeService): WorkspaceCleanupRunner {
   const runner = runners.get(runtime)
   if (!runner) {
     throw new Error('Workspace cleanup is not running on this host.')
@@ -34,7 +37,7 @@ export function requireWorkspaceCleanupRunner(runtime: MioRuntimeService): Works
 }
 
 export async function ensureWorkspaceCleanupRunner(
-  runtime: MioRuntimeService
+  runtime: OrcaRuntimeService
 ): Promise<WorkspaceCleanupRunner> {
   const existing = runners.get(runtime)
   if (existing) {

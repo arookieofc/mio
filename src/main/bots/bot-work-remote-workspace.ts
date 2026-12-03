@@ -1,12 +1,12 @@
 // A paired server's worker workspace, read on that server the way federationShow reaches it: the
 // pinned server for the Dispatch, so a re-paired machine is never asked about another's work.
 import type { Worktree } from '../../shared/worktree/types'
-import type { MioRuntimeService } from '../runtime/mio-runtime'
+import type { OrcaRuntimeService } from '../runtime/orca-runtime'
 import { resolvePinnedFederatedServer } from '../runtime/orchestration/legacy-remote-home/pinned-federated-server'
 import type { BotWorkWorker, BotWorkWorkspace } from './bot-work-types'
 
 export type BotWorkRemoteRuntime = Pick<
-  MioRuntimeService,
+  OrcaRuntimeService,
   'getOrchestrationDb' | 'resolveOrchestrationWorkerServer' | 'callOrchestrationWorkerServer'
 >
 
@@ -28,7 +28,7 @@ async function pinnedServerCall(
   }
   const server = await resolvePinnedFederatedServer(runtime, federated)
   const call: RemoteCall = async <T>(method: string, params: unknown): Promise<T> =>
-    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: each call names a paired Mio method whose reply is that shape, as federationShow's reader trusts it.
+    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: each call names a paired Orca method whose reply is that shape, as federationShow's reader trusts it.
     (await runtime.callOrchestrationWorkerServer(
       server.environmentId,
       method,

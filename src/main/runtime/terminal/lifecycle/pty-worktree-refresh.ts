@@ -1,7 +1,7 @@
-import { MioRuntimeWithRecordPtyWorktree } from '../identity/pty-worktree-record'
+import { OrcaRuntimeWithRecordPtyWorktree } from '../identity/pty-worktree-record'
 import type { ResolvedWorktree } from '../../workspaces/catalog/runtime-worktree-path-identity'
 
-export abstract class MioRuntimeWithRefreshPtyWorktreeRecordsFromController extends MioRuntimeWithRecordPtyWorktree {
+export abstract class OrcaRuntimeWithRefreshPtyWorktreeRecordsFromController extends OrcaRuntimeWithRecordPtyWorktree {
   protected abstract refreshFloatingWorkspacePtyLiveness(): Set<string> | null
 
   /** Synchronizes PTY tracking records with running daemon sessions, querying their foreground agent states. */

@@ -97,7 +97,7 @@ export function composerCreateRepoId(
     : selectedRepoId
 }
 
-/** The ref the create checks out, so its setup prompt shows that ref's mio.yaml. */
+/** The ref the create checks out, so its setup prompt shows that ref's orca.yaml. */
 export function composerSetupHooksCreateSource(
   selection: MobileComposerCreateSelection
 ): SetupHooksCreateSource {

@@ -1,4 +1,4 @@
-// Posts the owner's Mio-typed messages into their bot chat's Slack thread, and holds the turn's
+// Posts the owner's Orca-typed messages into their bot chat's Slack thread, and holds the turn's
 // reply until those posts settled, so Slack never shows an answer before its question.
 import type { AgentJournalMessageItem } from '../../shared/agent-session/journal/agent-session-journal-types'
 import {
@@ -28,24 +28,24 @@ import {
   mirroringCloud,
   postSlackMirrorMessage,
   readSlackMirrorStatus,
-  slackMirrmioll,
-  type SlackMirrmioll,
+  slackMirrorCall,
+  type SlackMirrorCall,
   type SlackMirrorCloud
 } from './slack-mirror-cloud'
 
 /** The send id behind a person's message item; null for any other item. */
 function clientMessageIdOf(itemId: string): string | null {
   const identity = parseAgentJournalItemKey(itemId)
-  return identity?.provider === 'mio' && 'clientMessageId' in identity
+  return identity?.provider === 'orca' && 'clientMessageId' in identity
     ? identity.clientMessageId
     : null
 }
 
 export type SlackMirrorDeps = SlackMirrorLinkDeps & {
   cloud: () => SlackMirrorCloud | null
-  /** The Mio account's name, posted beside the words. */
-  mioName: () => string
-  /** A bot's "Post my Mio messages to Slack threads I start"; undefined reads as on. */
+  /** The Orca account's name, posted beside the words. */
+  orcaName: () => string
+  /** A bot's "Post my Orca messages to Slack threads I start"; undefined reads as on. */
   botSetting: (botId: string) => boolean | undefined
   /** A message of the chat, read back for Retry. */
   readMessage: (sessionId: string, itemId: string) => Promise<AgentJournalMessageItem | null>
@@ -74,7 +74,7 @@ export class SlackMirror extends SlackMirrorLinks {
     return mirroringCloud(this.deps.cloud())
   }
 
-  private caller(cloud: SlackMirrorCloud, botId: string): SlackMirrmioll {
+  private caller(cloud: SlackMirrorCloud, botId: string): SlackMirrorCall {
     return { cloud, botId, signal: this.deps.signal, random: this.deps.random ?? Math.random }
   }
 
@@ -128,7 +128,7 @@ export class SlackMirror extends SlackMirrorLinks {
   }
 
   /** Whether the thread saw the chat's running turn: one of its messages is posted or posting, not
-   *  failed or dismissed. A restart ends the turn (its continuation is Mio's), so memory suffices. */
+   *  failed or dismissed. A restart ends the turn (its continuation is Orca's), so memory suffices. */
   turnPosted(sessionId: string): boolean {
     const posts = this.linkOfSession(sessionId)?.link.mirrorPosts ?? {}
     return [...(this.turnPosts.get(sessionId) ?? [])].some((itemId) => {
@@ -137,7 +137,7 @@ export class SlackMirror extends SlackMirrorLinks {
     })
   }
 
-  /** The chat's turn ended: null when none of its messages posted, so its reply stays in Mio. */
+  /** The chat's turn ended: null when none of its messages posted, so its reply stays in Orca. */
   turnEnded(sessionId: string): SlackMirrorTurn | null {
     const posts = [...(this.turnPosts.get(sessionId) ?? [])]
     this.turnPosts.delete(sessionId)
@@ -205,7 +205,7 @@ export class SlackMirror extends SlackMirrorLinks {
       return false
     }
     const body: SlackMirrorDeleteBody = { v: 1, clientMessageId, conversation }
-    const sent = await slackMirrmioll(this.caller(cloud, linked.link.bot.botId), 'delete', body)
+    const sent = await slackMirrorCall(this.caller(cloud, linked.link.bot.botId), 'delete', body)
     if (!sent.ok && sent.error !== 'not_found' && sent.error !== 'deleted') {
       return false
     }
@@ -255,7 +255,7 @@ export class SlackMirror extends SlackMirrorLinks {
   }
 
   /** A default-on chat reads its thread before posting: a Slack Connect thread the owner never
-   *  turned on stays in Mio, and an unread one fails with Retry rather than post (Q3). */
+   *  turned on stays in Orca, and an unread one fails with Retry rather than post (Q3). */
   private async postOnce(
     sessionId: string,
     itemId: string,
@@ -291,7 +291,7 @@ export class SlackMirror extends SlackMirrorLinks {
             clientMessageId,
             conversation,
             body,
-            mioName: this.deps.mioName()
+            orcaName: this.deps.orcaName()
           })
         : null
     const current = this.linkOfSession(sessionId)

@@ -11,7 +11,7 @@ import type {
   GitHubProjectViewSummary
 } from './github-project-reference'
 import type { GitHubProjectIdentity as GitHubProjectRef } from '../../../../src/shared/github/projects/project-identity'
-import type { PersistedTrustedMioHooks } from '../../../../src/shared/workspace-setup/mio-yaml-hook-types'
+import type { PersistedTrustedOrcaHooks } from '../../../../src/shared/workspace-setup/orca-yaml-hook-types'
 import type { SparsePreset } from '../../../../src/shared/worktree/create-types'
 import type { WorkspaceAgentChoice } from '../../new-workspace/creation/workspace-agent-selection'
 import type {
@@ -30,8 +30,8 @@ import type {
   RuntimeTaskSettings
 } from '../mobile-tasks-view-state-types'
 import type {
-  MioYamlTrustPrompt,
-  ProjectRepoNotInMioPrompt,
+  OrcaYamlTrustPrompt,
+  ProjectRepoNotInOrcaPrompt,
   SetupPrompt,
   TaskItem,
   WorkspaceCreateDraft,
@@ -98,8 +98,8 @@ export function useMobileTasksWorkspaceAndProjectState(model: RouteAndItemStateM
   const [linearSubIssueTitle, setLinearSubIssueTitle] = useState('')
   const [taskStateHydrated, setTaskStateHydrated] = useState(false)
   const [runtimeTaskSettings, setRuntimeTaskSettings] = useState<RuntimeTaskSettings>({})
-  const [trustedMioHooks, setTrustedMioHooks] = useState<PersistedTrustedMioHooks>({})
-  const [mioYamlTrustPrompt, setMioYamlTrustPrompt] = useState<MioYamlTrustPrompt | null>(null)
+  const [trustedOrcaHooks, setTrustedOrcaHooks] = useState<PersistedTrustedOrcaHooks>({})
+  const [orcaYamlTrustPrompt, setOrcaYamlTrustPrompt] = useState<OrcaYamlTrustPrompt | null>(null)
   const [githubProjectSettings, setGithubProjectSettings] = useState<GitHubProjectSettings>(
     EMPTY_GITHUB_PROJECT_SETTINGS
   )
@@ -156,9 +156,8 @@ export function useMobileTasksWorkspaceAndProjectState(model: RouteAndItemStateM
   const [projectIssueTypesLoading, setProjectIssueTypesLoading] = useState(false)
   const [projectIssueTypesError, setProjectIssueTypesError] = useState('')
   const [projectMutating, setProjectMutating] = useState(false)
-  const [projectRepoNotInMio, setProjectRepoNotInMio] = useState<ProjectRepoNotInMioPrompt | null>(
-    null
-  )
+  const [projectRepoNotInOrca, setProjectRepoNotInOrca] =
+    useState<ProjectRepoNotInOrcaPrompt | null>(null)
   const projectRowHandoff = useBottomDrawerFollowUp(() => setProjectRowItem(null))
   const repoPickerHandoff = useBottomDrawerFollowUp(() => setWorkspaceRepoPickerItem(null))
 
@@ -229,7 +228,8 @@ export function useMobileTasksWorkspaceAndProjectState(model: RouteAndItemStateM
     setupPrompt,
     setSetupPrompt,
     // A created workspace's review, including its approved run, keeps its item busy until it settles.
-    creatingKey: creatingKey ?? (mioYamlTrustPrompt?.created ? mioYamlTrustPrompt.item.key : null),
+    creatingKey:
+      creatingKey ?? (orcaYamlTrustPrompt?.created ? orcaYamlTrustPrompt.item.key : null),
     setCreatingKey,
     mutatingStatus,
     tryBeginMutation,
@@ -247,10 +247,10 @@ export function useMobileTasksWorkspaceAndProjectState(model: RouteAndItemStateM
     setTaskStateHydrated,
     runtimeTaskSettings,
     setRuntimeTaskSettings,
-    trustedMioHooks,
-    setTrustedMioHooks,
-    mioYamlTrustPrompt,
-    setMioYamlTrustPrompt,
+    trustedOrcaHooks,
+    setTrustedOrcaHooks,
+    orcaYamlTrustPrompt,
+    setOrcaYamlTrustPrompt,
     githubProjectSettings,
     setGithubProjectSettings,
     githubProjects,
@@ -333,8 +333,8 @@ export function useMobileTasksWorkspaceAndProjectState(model: RouteAndItemStateM
     setProjectIssueTypesError,
     projectMutating,
     setProjectMutating,
-    projectRepoNotInMio,
-    setProjectRepoNotInMio
+    projectRepoNotInOrca,
+    setProjectRepoNotInOrca
   }
 }
 

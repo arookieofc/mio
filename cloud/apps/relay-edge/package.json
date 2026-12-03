@@ -1,5 +1,5 @@
 {
-  "name": "@mio-cloud/relay-edge",
+  "name": "@orca-cloud/relay-edge",
   "private": true,
   "version": "0.0.0",
   "type": "module",

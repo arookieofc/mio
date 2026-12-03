@@ -3,7 +3,7 @@ import { useEffect, useState, type Dispatch, type SetStateAction } from 'react'
 export type LandingStarState = 'loading' | 'starred' | 'not-starred' | 'web-fallback' | 'hidden'
 
 /** Own star lookup at Landing lifetime so repo-catalog flicker cannot remount the footer button and repeat gh calls. */
-export function useLandingMioStarState(): [
+export function useLandingOrcaStarState(): [
   LandingStarState,
   Dispatch<SetStateAction<LandingStarState>>
 ] {
@@ -11,7 +11,7 @@ export function useLandingMioStarState(): [
 
   useEffect(() => {
     let cancelled = false
-    void window.api.gh.checkMioStarred().then((result) => {
+    void window.api.gh.checkOrcaStarred().then((result) => {
       if (cancelled) {
         return
       }

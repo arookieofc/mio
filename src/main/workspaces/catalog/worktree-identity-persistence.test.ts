@@ -29,7 +29,7 @@ describe('host-qualified worktree metadata', () => {
   }
 
   beforeEach(() => {
-    testState.dir = mkdtempSync(join(tmpdir(), 'mio-worktree-identity-'))
+    testState.dir = mkdtempSync(join(tmpdir(), 'orca-worktree-identity-'))
   })
 
   afterEach(async () => {

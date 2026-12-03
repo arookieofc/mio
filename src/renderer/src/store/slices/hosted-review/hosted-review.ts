@@ -134,7 +134,7 @@ export const createHostedReviewSlice: StateCreator<AppState, [], [], HostedRevie
 
     const currentHeadOid = options?.currentHeadOid ?? null
     const inflightRequest = inflightHostedReviewRequests.get(requestKey)
-    const settleFmioller = hostedReviewCallerSettlement(
+    const settleForCaller = hostedReviewCallerSettlement(
       () => get().hostedReviewCache[cacheKey],
       options
     )
@@ -249,9 +249,9 @@ export const createHostedReviewSlice: StateCreator<AppState, [], [], HostedRevie
     }
 
     if (inflightRequest && canJoinHostedReviewFlight(inflightRequest, options)) {
-      return settleFmioller(inflightRequest.promise)
+      return settleForCaller(inflightRequest.promise)
     }
 
-    return settleFmioller(startRequest())
+    return settleForCaller(startRequest())
   }
 })

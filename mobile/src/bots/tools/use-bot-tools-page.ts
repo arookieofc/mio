@@ -112,7 +112,7 @@ export function useBotToolsPage(
   const runCheck = useCallback(
     (own: readonly PhoneOwnTool[]) => {
       stopCheck()
-      // Only URL servers Mio doesn't sign in to are checked: Mio's own sign-in has its own state.
+      // Only URL servers Orca doesn't sign in to are checked: Orca's own sign-in has its own state.
       const checked =
         scope === 'all' ? own : own.filter((tool) => isBotAppTool(tool) && !tool.signIn)
       if (!client || checked.length === 0) {
@@ -132,7 +132,7 @@ export function useBotToolsPage(
         )
         .then((response) => botToolProblemsRead.interpret(response).problems)
         .catch(() =>
-          // Mio's own sign-ins aren't checked, so they never read as unconfirmed.
+          // Orca's own sign-ins aren't checked, so they never read as unconfirmed.
           Object.fromEntries(
             checked
               .filter((tool) => !tool.signIn)

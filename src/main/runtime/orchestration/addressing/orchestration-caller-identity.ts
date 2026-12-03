@@ -1,46 +1,46 @@
 import type { RunRow } from '../db/orchestration-records'
 import type { PeerRunRow } from '../db/peer-runs/peer-run-store'
 import { isEquivalentPaneKey } from '../db/pane-key-match'
-import { currentRunCoordinatorMioSessionId } from '../db/runs/run-coordinator-mio-session'
+import { currentRunCoordinatorOrcaSessionId } from '../db/runs/run-coordinator-orca-session'
 import {
-  formatMioSessionAddress,
-  type MioSessionId
-} from '../../../../shared/agent-session/identity/mio-session-address'
+  formatOrcaSessionAddress,
+  type OrcaSessionId
+} from '../../../../shared/agent-session/identity/orca-session-address'
 import type { OrchestrationPartyIdentity as OrchestrationCallerIdentity } from '../../../../shared/orchestration/mailbox/orchestration-party-identity'
 
 /** The part of a caller a Run binding stores and matches. */
 export type OrchestrationCoordinatorKey = Pick<
   OrchestrationCallerIdentity,
-  'terminalHandle' | 'paneKey' | 'mioSessionId'
+  'terminalHandle' | 'paneKey' | 'orcaSessionId'
 >
 
-/** A caller the dispatch entry resolved from the Mio session id in its injected environment. */
+/** A caller the dispatch entry resolved from the Orca session id in its injected environment. */
 export type OrchestrationSessionCaller = OrchestrationCallerIdentity &
   Readonly<{
     kind?: undefined
-    mioSessionId: MioSessionId
+    orcaSessionId: OrcaSessionId
     /** The session record the request came from. */
-    sessionId: MioSessionId
+    sessionId: OrcaSessionId
     /** Where the session runs, from its record; `worker-start --worktree current` places here. */
     workspaceId: string
   }>
 
-/** A paired Mio acting as the coordinator of its Run here, as its authenticated frame names it.
+/** A paired Orca acting as the coordinator of its Run here, as its authenticated frame names it.
  *  Its handle and binding key are its address, which no terminal or session here can have. */
 export type OrchestrationPeerCaller = OrchestrationCallerIdentity &
   Readonly<{
     kind: 'peer'
     terminalHandle: string
     paneKey: string
-    mioSessionId: null
+    orcaSessionId: null
     peerRun: PeerRunRow
   }>
 
 /** The caller the dispatch entry resolved, which wins over any declared handle: a session from
- *  its environment, or a paired Mio from its pairing. */
+ *  its environment, or a paired Orca from its pairing. */
 export type OrchestrationEntryCaller = OrchestrationSessionCaller | OrchestrationPeerCaller
 
-/** The address, and Run binding key, of the paired Mio coordinating a conversation's Run here. */
+/** The address, and Run binding key, of the paired Orca coordinating a conversation's Run here. */
 export function peerCoordinatorAddress(conversationId: string): string {
   return `${PEER_ADDRESS_PREFIX}${conversationId}`
 }
@@ -51,14 +51,14 @@ export function isPeerCoordinatorAddress(value: string | null | undefined): bool
   return !!value?.startsWith(PEER_ADDRESS_PREFIX)
 }
 
-export function peerCoordinatmioller(peerRun: PeerRunRow): OrchestrationPeerCaller {
+export function peerCoordinatorCaller(peerRun: PeerRunRow): OrchestrationPeerCaller {
   const address = peerCoordinatorAddress(peerRun.conversation_id)
   return Object.freeze({
     kind: 'peer',
     address,
     terminalHandle: address,
     paneKey: address,
-    mioSessionId: null,
+    orcaSessionId: null,
     peerRun
   })
 }
@@ -69,35 +69,35 @@ export function isPeerCaller(
   return !!caller && 'kind' in caller && caller.kind === 'peer'
 }
 
-/** The chat session behind a caller; a paired Mio has none here. */
+/** The chat session behind a caller; a paired Orca has none here. */
 export function sessionCallerOf(
   caller: OrchestrationEntryCaller | undefined
 ): OrchestrationSessionCaller | undefined {
   return caller?.kind === 'peer' ? undefined : caller
 }
 
-/** A caller with neither a pane nor an Mio session id can never be bound to a Run. */
+/** A caller with neither a pane nor an Orca session id can never be bound to a Run. */
 export function hasRunBindingKey(caller: OrchestrationCoordinatorKey): boolean {
-  return caller.paneKey !== null || caller.mioSessionId !== null
+  return caller.paneKey !== null || caller.orcaSessionId !== null
 }
 
 /** The one address a party reads mail at and is sent mail at; null for a key naming nobody. */
 export function mailboxAddressOf(
-  party: Pick<OrchestrationCoordinatorKey, 'terminalHandle' | 'mioSessionId'>
+  party: Pick<OrchestrationCoordinatorKey, 'terminalHandle' | 'orcaSessionId'>
 ): string | null {
   // Workers read mail at their handles, so prefer that address when both identities exist.
   if (party.terminalHandle !== null) {
     return party.terminalHandle
   }
-  return party.mioSessionId === null ? null : formatMioSessionAddress(party.mioSessionId)
+  return party.orcaSessionId === null ? null : formatOrcaSessionAddress(party.orcaSessionId)
 }
 
-/** Who a Run's binding names now; an Mio session id an older binding left behind is not part of it. */
+/** Who a Run's binding names now; an Orca session id an older binding left behind is not part of it. */
 export function runCoordinatorKey(run: RunRow): OrchestrationCoordinatorKey {
   return {
     terminalHandle: run.coordinator_handle,
     paneKey: run.coordinator_pane_key,
-    mioSessionId: currentRunCoordinatorMioSessionId(run)
+    orcaSessionId: currentRunCoordinatorOrcaSessionId(run)
   }
 }
 
@@ -105,8 +105,8 @@ export function runBoundToCoordinator(
   run: Pick<
     RunRow,
     | 'coordinator_pane_key'
-    | 'coordinator_mio_session_id'
-    | 'coordinator_mio_session_id_generation'
+    | 'coordinator_orca_session_id'
+    | 'coordinator_orca_session_id_generation'
     | 'consumer_generation'
   >,
   caller: OrchestrationCoordinatorKey
@@ -119,6 +119,7 @@ export function runBoundToCoordinator(
     return true
   }
   return (
-    caller.mioSessionId !== null && currentRunCoordinatorMioSessionId(run) === caller.mioSessionId
+    caller.orcaSessionId !== null &&
+    currentRunCoordinatorOrcaSessionId(run) === caller.orcaSessionId
   )
 }

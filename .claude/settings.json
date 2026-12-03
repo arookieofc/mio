@@ -1,11 +1,11 @@
 {
   "extraKnownMarketplaces": {
-    "mio-agent-plugins": {
+    "orca-agent-plugins": {
       "source": { "source": "directory", "path": "./config/agent-plugins" }
     }
   },
   "enabledPlugins": {
-    "mio-typescript@mio-agent-plugins": true,
+    "orca-typescript@orca-agent-plugins": true,
     "typescript-lsp@claude-plugins-official": false
   }
 }

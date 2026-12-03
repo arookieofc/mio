@@ -1,4 +1,4 @@
-// `mio calendar suggest-time`: free slots for this account and the people named, from Google's
+// `orca calendar suggest-time`: free slots for this account and the people named, from Google's
 // free/busy, between set hours on weekdays in this account's zone. A calendar Google won't show is
 // unknown, never free.
 import { z } from 'zod'
@@ -31,7 +31,7 @@ const FreeBusySchema = lazyZodSchema(() =>
 )
 
 const REASONS: Record<string, string> = {
-  notFound: "Mio can't see their calendar",
+  notFound: "Orca can't see their calendar",
   groupTooBig: 'that group is too big to check',
   tooManyCalendarsRequested: 'too many people at once'
 }
@@ -67,7 +67,7 @@ export async function suggestCalendarTime(
   const named = people.find((entry) => !/^[^\s@]+@[^\s@]+$/.test(entry))
   if (named) {
     throw new GoogleToolError(
-      `"${named.slice(0, 80)}" isn't an email address. \`mio contacts find <name>\` looks one up.`
+      `"${named.slice(0, 80)}" isn't an email address. \`orca contacts find <name>\` looks one up.`
     )
   }
   if (people.length > MAX_PEOPLE) {

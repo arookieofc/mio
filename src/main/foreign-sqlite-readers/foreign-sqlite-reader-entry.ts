@@ -8,7 +8,7 @@ import type {
 } from './foreign-sqlite-reader-protocol'
 import { installWorkerSendLedger } from '../worker-threads/worker-send-ledger'
 
-installWorkerSendLedger('mio-foreign-sqlite-reader')
+installWorkerSendLedger('orca-foreign-sqlite-reader')
 
 // Keep OpenCode dispatch separate because SSH/WSL relays bundle it without the other readers.
 

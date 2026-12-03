@@ -1,11 +1,11 @@
 /**
  * A committed WSL move's source rows, as this build keeps them (mover design, section 4.5). The
- * journal hides them; the `miodRetained` mark records, on the row itself, which move took it and
+ * journal hides them; the `orcadRetained` mark records, on the row itself, which move took it and
  * whether an older build changed it since. Only identity counts as a change, as for SSH: an older
  * build's tabs and edits inside a moved project stay in the retained rows.
  */
 import type { FolderWorkspace } from '../../../../shared/folder-workspaces/folder-workspace-types'
-import type { MiodRetainedMarker } from '../../../../shared/remote-runtime/miod-lifecycle/miod-retained-marker'
+import type { OrcadRetainedMarker } from '../../../../shared/remote-runtime/orcad-lifecycle/orcad-retained-marker'
 import type { Repo } from '../../../../shared/repository/repo-types'
 import {
   WSL_MOVE_CUTOVER_PHASES,
@@ -104,7 +104,11 @@ export function planWslMoveRetainedMarks(input: {
     }
   }
   const plan: WslMoveRetainedMarkPlan = { marks: [], changed: [] }
-  const visit = (ref: WslMoveRowRef, row: IdentityRow, current: MiodRetainedMarker | undefined) => {
+  const visit = (
+    ref: WslMoveRowRef,
+    row: IdentityRow,
+    current: OrcadRetainedMarker | undefined
+  ) => {
     const owner = owners.get(wslMoveRowKey(ref))
     if (!owner) {
       // A dropped move ("Use on this computer again"), or one that never took this row.
@@ -121,7 +125,7 @@ export function planWslMoveRetainedMarks(input: {
     }
     const keptChangedAt =
       current?.migrationId === owner.migrationId ? current.sourceChangedAt : undefined
-    const marker: MiodRetainedMarker = {
+    const marker: OrcadRetainedMarker = {
       migrationId: owner.migrationId,
       environmentId: owner.destinationEnvironmentId,
       ...(changed ? { sourceChangedAt: keptChangedAt ?? input.now } : {})
@@ -130,12 +134,12 @@ export function planWslMoveRetainedMarks(input: {
   }
   for (const repo of input.repos) {
     if (isLocalWslMoveRow(repo)) {
-      visit({ kind: 'repo', id: repo.id }, repo, repo.miodRetained)
+      visit({ kind: 'repo', id: repo.id }, repo, repo.orcadRetained)
     }
   }
   for (const folder of input.folderWorkspaces) {
     if (isLocalWslMoveRow(folder)) {
-      visit({ kind: 'folder', id: folder.id }, folder, folder.miodRetained)
+      visit({ kind: 'folder', id: folder.id }, folder, folder.orcadRetained)
     }
   }
   return plan

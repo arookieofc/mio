@@ -17,7 +17,7 @@ import {
   GmailSearchParams
 } from '../../../../shared/rpc-contract/google-read-params'
 import { defineMethod } from '../core'
-import { googleApiFmioller } from '../google-caller-api'
+import { googleApiForCaller } from '../google-caller-api'
 
 export const GOOGLE_READ_METHODS = [
   defineMethod({
@@ -25,48 +25,48 @@ export const GOOGLE_READ_METHODS = [
     permission: 'workspace',
     params: GmailSearchParams,
     handler: async (params, context) =>
-      searchGmail(await googleApiFmioller(params, context), params)
+      searchGmail(await googleApiForCaller(params, context), params)
   }),
   defineMethod({
     name: 'google.gmail.read',
     permission: 'workspace',
     params: GmailReadParams,
     handler: async (params, context) =>
-      readGmail(await googleApiFmioller(params, context, [params.ref]), params)
+      readGmail(await googleApiForCaller(params, context, [params.ref]), params)
   }),
   defineMethod({
     name: 'google.gmail.attachment',
     permission: 'workspace',
     params: GmailAttachmentParams,
     handler: async (params, context) =>
-      downloadGmailAttachment(await googleApiFmioller(params, context), params.ref)
+      downloadGmailAttachment(await googleApiForCaller(params, context), params.ref)
   }),
   defineMethod({
     name: 'google.calendar.list',
     permission: 'workspace',
     params: CalendarListParams,
     handler: async (params, context) =>
-      listCalendarEvents(await googleApiFmioller(params, context), { ...params, now: Date.now() })
+      listCalendarEvents(await googleApiForCaller(params, context), { ...params, now: Date.now() })
   }),
   defineMethod({
     name: 'google.calendar.calendars',
     permission: 'workspace',
     params: CalendarCalendarsParams,
     handler: async (params, context) =>
-      listCalendars(await googleApiFmioller(params, context), Date.now())
+      listCalendars(await googleApiForCaller(params, context), Date.now())
   }),
   defineMethod({
     name: 'google.calendar.get',
     permission: 'workspace',
     params: CalendarGetParams,
     handler: async (params, context) =>
-      getCalendarEvent(await googleApiFmioller(params, context), { ...params, now: Date.now() })
+      getCalendarEvent(await googleApiForCaller(params, context), { ...params, now: Date.now() })
   }),
   defineMethod({
     name: 'google.contacts.find',
     permission: 'workspace',
     params: ContactsFindParams,
     handler: async (params, context) =>
-      findContacts(await googleApiFmioller(params, context), params.query)
+      findContacts(await googleApiForCaller(params, context), params.query)
   })
 ] as const

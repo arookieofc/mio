@@ -3,13 +3,13 @@ import {
   sessionCallerOf,
   type OrchestrationEntryCaller
 } from '../../../../orchestration/addressing/orchestration-caller-identity'
-import type { MioRuntimeService } from '../../../../mio-runtime'
+import type { OrcaRuntimeService } from '../../../../orca-runtime'
 import { orchestrationCallerIdentity } from './run-scope'
 import { runtimeChatHost } from '../../../../../external-conversations/external-conversation-chat'
 
 /** Use runtime-attested pane/incarnation for nesting identity; remote attachment matching requires the exact process and params are untrusted. */
 export function resolveDispatchCreator(
-  runtime: MioRuntimeService,
+  runtime: OrcaRuntimeService,
   callerHandle: string | undefined,
   callerSession: OrchestrationEntryCaller | undefined
 ): DispatchCreator {
@@ -32,9 +32,9 @@ export function resolveDispatchCreator(
       ? { turnSource: 'connector' as const }
       : {}
   if (caller.terminalHandle === null) {
-    // A handle-less session: its Mio session id is its whole identity.
-    return caller.mioSessionId
-      ? { kind: 'session', mioSessionId: caller.mioSessionId, ...turnSource }
+    // A handle-less session: its Orca session id is its whole identity.
+    return caller.orcaSessionId
+      ? { kind: 'session', orcaSessionId: caller.orcaSessionId, ...turnSource }
       : { kind: 'system' }
   }
   const authority = runtime.getOrchestrationDispatchAuthority?.(caller.terminalHandle)
@@ -47,7 +47,7 @@ export function resolveDispatchCreator(
       runtime.getTerminalPaneKey(caller.terminalHandle) ??
       undefined,
     processIncarnation: authority?.processIncarnation ?? undefined,
-    ...(caller.mioSessionId ? { mioSessionId: caller.mioSessionId } : {}),
+    ...(caller.orcaSessionId ? { orcaSessionId: caller.orcaSessionId } : {}),
     ...turnSource
   }
 }

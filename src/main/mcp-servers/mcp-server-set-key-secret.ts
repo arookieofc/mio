@@ -15,7 +15,7 @@ let secret: Promise<Buffer> | null = null
 
 /**
  * This install's key for `mcpServerSetKey`: 32 random bytes kept in userData sealed by the OS
- * keychain through Mio's secret store, so the file itself needs no privacy. Where nothing can seal it, or it can't be read back, the key lives in memory for this
+ * keychain through Orca's secret store, so the file itself needs no privacy. Where nothing can seal it, or it can't be read back, the key lives in memory for this
  * run alone: a kept agent's next launch then reads as changed and gets a fresh agent, which is
  * safe.
  */

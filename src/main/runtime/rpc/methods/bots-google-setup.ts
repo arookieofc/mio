@@ -20,13 +20,13 @@ import {
   writeGoogleSetupCards
 } from '../../../google/google-setup-chat-cards'
 import { googleSetupRuns, type GoogleSetupActor } from '../../../google/google-setup-runs'
-import type { MioRuntimeService } from '../../mio-runtime'
+import type { OrcaRuntimeService } from '../../orca-runtime'
 import { googleSetupKeyRefusedLine } from '../../../google/google-setup-key-download'
 import { noWindowAnswersGoogleCards } from '../../../google/google-card-reach'
 import { defineMethod, InvalidArgumentError, type RpcContext } from '../core'
 import { requireSetupPageInAgentWorkspace } from '../../../google/google-setup-page-binding'
 import { reconcileGoogleSetupFinishedOutside } from '../../../google/google-setup-finished-outside'
-import { offerConnectmiord } from './bots-connector-offer'
+import { offerConnectorCard } from './bots-connector-offer'
 import { isAgentRpcCaller } from '../callers/rpc-caller-identity'
 import {
   applied,
@@ -42,10 +42,10 @@ export function googleSetupAnswerLine(card: GoogleSetupCard, values: readonly st
   return `Card google-setup/${card} answered: ${values.join(', ')}`
 }
 
-/** The line the bot reads when its owner starts a setup from Mio. */
+/** The line the bot reads when its owner starts a setup from Orca. */
 export function googleSetupStartLine(from: string, newApp?: true): string {
   const what = newApp ? 'Setup of a new Google app' : 'Google setup'
-  return `${what} started by your owner (from ${from}). Run \`mio bot google-setup show\` and carry on from there.`
+  return `${what} started by your owner (from ${from}). Run \`orca bot google-setup show\` and carry on from there.`
 }
 
 /** The run's bot, named by its run's token, and who is asking. A bot reaches only its own; anything a
@@ -79,13 +79,13 @@ export function whose(
   return { botId: params.botId, actor: isAgentRpcCaller(context.caller) ? 'bot' : 'owner' }
 }
 
-function chatOf(runtime: MioRuntimeService, botId: string): string | undefined {
+function chatOf(runtime: OrcaRuntimeService, botId: string): string | undefined {
   return runtime.bots.list().find((entry) => entry.id === botId)?.chatSessionId ?? undefined
 }
 
 /** A card answer: the run changes, the cards follow, and the bot reads it as its next turn. */
 export async function answerGoogleSetupCard(
-  runtime: MioRuntimeService,
+  runtime: OrcaRuntimeService,
   botId: string,
   actor: GoogleSetupActor,
   card: GoogleSetupCard,
@@ -122,9 +122,9 @@ export async function withBlocker(context: RpcContext, botId: string, read: Goog
   return { run, blocker, keyMissing: open && keyMissing(run, google) }
 }
 
-/** Mio's reading that the key didn't arrive: the owner's card offers recovery, and the bot hears why. */
+/** Orca's reading that the key didn't arrive: the owner's card offers recovery, and the bot hears why. */
 export async function recordGoogleSetupKeyMissed(
-  runtime: MioRuntimeService,
+  runtime: OrcaRuntimeService,
   botId: string,
   reason: string
 ): Promise<void> {
@@ -164,7 +164,7 @@ async function routeBotStart(
     if (!sessionId) {
       throw new InvalidArgumentError("Run this from a bot's chat.")
     }
-    const card = await offerConnectmiord(
+    const card = await offerConnectorCard(
       context.runtime,
       sessionId,
       bot,
@@ -230,9 +230,9 @@ export const GOOGLE_SETUP_METHODS = [
     permission: 'workspace',
     params: GoogleSetupAnswer,
     handler: async ({ botId, card, values }, context) => {
-      // Card buttons run in the owner's Mio; an agent's CLI never answers for them.
+      // Card buttons run in the owner's Orca; an agent's CLI never answers for them.
       if (isAgentRpcCaller(context.caller)) {
-        throw new InvalidArgumentError('Only your owner answers setup cards, in Mio.')
+        throw new InvalidArgumentError('Only your owner answers setup cards, in Orca.')
       }
       const { actor } = whose({ botId }, context)
       const run = await answerGoogleSetupCard(context.runtime, botId, actor, card, values)
@@ -245,9 +245,9 @@ export const GOOGLE_SETUP_METHODS = [
     permission: 'workspace',
     params: GoogleSetupStart,
     handler: async ({ botId, from, newApp }, context) => {
-      // Set up Google is a button in the owner's Mio; a bot starts its own run with the CLI.
+      // Set up Google is a button in the owner's Orca; a bot starts its own run with the CLI.
       if (isAgentRpcCaller(context.caller)) {
-        throw new InvalidArgumentError('Only your owner starts Google setup from Mio.')
+        throw new InvalidArgumentError('Only your owner starts Google setup from Orca.')
       }
       const { actor } = whose({ botId }, context)
       const current = googleSetupRuns().get(botId)

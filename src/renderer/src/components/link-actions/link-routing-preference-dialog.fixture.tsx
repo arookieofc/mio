@@ -24,6 +24,6 @@ function dialogFixture(openLinksInAppDefault: boolean) {
   })
 }
 
-export const openInMio = dialogFixture(false)
+export const openInOrca = dialogFixture(false)
 
-export const keepInMio = dialogFixture(true)
+export const keepInOrca = dialogFixture(true)

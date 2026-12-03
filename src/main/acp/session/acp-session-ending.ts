@@ -49,10 +49,10 @@ export function endAcpStructuredSession(
   session.exitObservedAt = observedAt
   const stderr = session.connection.stderrTail()
   const how = providerExitStatusText(session.connection.exitStatus)
-  // Mio's own close (stream loss, refusal) names the cause; the agent's stderr stays beside it.
+  // Orca's own close (stream loss, refusal) names the cause; the agent's stderr stays beside it.
   const lead = failureClose ?? session.journalClosed ?? `${session.spec.agent} ACP agent exited`
   const reason = session.closeRequested
-    ? `${session.spec.agent} ACP agent closed by Mio`
+    ? `${session.spec.agent} ACP agent closed by Orca`
     : `${lead}${how ? ` ${how}` : ''}${stderr ? `: ${stderr}` : ''}`
   // Spontaneous exit interrupts now; requested close leaves the host to revise an unverifiable turn.
   closeAcpSessionJournal(
@@ -78,7 +78,7 @@ export function endAcpStructuredSession(
         ? agentSessionFailureFact('hostFault')
         : agentSessionFailureFact('providerExited', detail ? { detail } : {}),
     cause: session.closeRequested ? 'requested-close' : 'unexpected-exit',
-    ...(failureClose !== null && !session.closeRequested ? { closedByMio: true as const } : {}),
+    ...(failureClose !== null && !session.closeRequested ? { closedByOrca: true as const } : {}),
     fence: session.fence,
     acquisitionGeneration: session.acquisitionGeneration,
     ...(session.endedBeforeAcquire ? { endedBeforeAcquire: true as const } : {}),

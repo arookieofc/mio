@@ -38,7 +38,7 @@ export function orchestrationMailFixture(overrides: Partial<MessageRow> = {}): N
           name: 'Review worker',
           agent: 'codex',
           relation: 'worker',
-          party: { address: row.from_handle, terminalHandle: row.from_handle, mioSessionId: null }
+          party: { address: row.from_handle, terminalHandle: row.from_handle, orcaSessionId: null }
         }
       ],
       orchestration: {

@@ -10,7 +10,7 @@ type SymlinkCleanupMarker = {
 }
 
 function markerPath(configPath: string): string {
-  return `${configPath}.mio-cleaned-symlink`
+  return `${configPath}.orca-cleaned-symlink`
 }
 
 function hash(contents: string): string {

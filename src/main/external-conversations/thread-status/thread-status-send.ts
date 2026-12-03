@@ -1,4 +1,4 @@
-// One status line's post as Mio's own reply, and what its answer means for the next try.
+// One status line's post as Orca's own reply, and what its answer means for the next try.
 import type { ConnectorConversation } from '../../../shared/connectors/connector-cloud-contract'
 import type { ThreadStatusFact } from '../../../shared/connectors/external-conversation-link'
 import type { ThreadStatusCloud } from './thread-status-deps'
@@ -28,7 +28,7 @@ export async function sendThreadStatusLine(
       conversation,
       turnId: pending.at,
       text: pending.text,
-      // Mio's own line, on no one's behalf: no bot hears it as a person's request.
+      // Orca's own line, on no one's behalf: no bot hears it as a person's request.
       turnFor: 'none'
     },
     proceed

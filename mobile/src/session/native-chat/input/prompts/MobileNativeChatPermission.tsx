@@ -239,8 +239,8 @@ function MobileNativeChatPermissionContext({
         note
       )}
       {newerSubject ? (
-        <Text testID="native-chat-approval-needs-newer-mio" style={styles.line}>
-          {t('chat.permission.newerVersionRequired', 'This request needs a newer version of Mio.')}
+        <Text testID="native-chat-approval-needs-newer-orca" style={styles.line}>
+          {t('chat.permission.newerVersionRequired', 'This request needs a newer version of Orca.')}
         </Text>
       ) : null}
     </View>

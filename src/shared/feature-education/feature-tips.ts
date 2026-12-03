@@ -9,7 +9,7 @@ export type FeatureTipId =
   | 'chat-ui-here'
   | 'bots-teammate'
   | 'voice-dictation'
-  | 'mio-cli'
+  | 'orca-cli'
   | 'cmd-j-palette'
   | 'agent-session-search'
 
@@ -125,9 +125,9 @@ export const FEATURE_TIPS = [
     completedByFeatureInteractions: []
   },
   {
-    id: 'mio-cli',
+    id: 'orca-cli',
     priority: 'new',
-    title: 'Let agents drive Mio with the Mio CLI',
+    title: 'Let agents drive Orca with the Orca CLI',
     description: 'Enable agents to coordinate child worktrees and communicate between worktrees.',
     action: 'setup-cli',
     ctaLabel: 'Install CLI & Skills',
@@ -186,7 +186,7 @@ export function normalizeFeatureTipIds(value: unknown): FeatureTipSeenId[] {
 export function getCompletedFeatureTipIds(state: CompletedFeatureTipState): Set<FeatureTipId> {
   const completedIds = new Set<FeatureTipId>()
   if (state.cliInstalled) {
-    completedIds.add('mio-cli')
+    completedIds.add('orca-cli')
   }
   if (state.voiceDictationEnabled) {
     completedIds.add('voice-dictation')

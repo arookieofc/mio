@@ -1,10 +1,10 @@
-import type { MioHooks } from '../../../workspace-setup/mio-yaml-hook-types'
+import type { OrcaHooks } from '../../../workspace-setup/orca-yaml-hook-types'
 import type { ExecutionHostId } from '../../../execution-host/execution-host'
 import type { SetupScriptImportCandidate } from '../../../workspace-setup/setup-script-imports'
 import type { SetupHooksCreateSource } from '../../../worktree/setup-hooks-create-source'
 
 export type HooksApi = {
-  /** `background`: a render-driven probe, refused (status 'error') rather than booting a stopped WSL distro. `createSource`: read mio.yaml at the ref a create checks out. */
+  /** `background`: a render-driven probe, refused (status 'error') rather than booting a stopped WSL distro. `createSource`: read orca.yaml at the ref a create checks out. */
   check: (args: {
     repoId: string
     hostId?: ExecutionHostId
@@ -13,7 +13,7 @@ export type HooksApi = {
   }) => Promise<{
     status?: 'ok' | 'error'
     hasHooks: boolean
-    hooks: MioHooks | null
+    hooks: OrcaHooks | null
     mayNeedUpdate: boolean
     /** A background check refused because the repo's WSL distro is stopped or didn't answer. */
     unavailable?: 'wsl-distro-stopped' | 'wsl-distro-unverifiable'

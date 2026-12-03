@@ -1,4 +1,4 @@
-import { runProcess } from '@mio/process-host'
+import { runProcess } from '@orca/process-host'
 import { existsSync } from 'node:fs'
 import { readdir, readFile } from 'node:fs/promises'
 import { dirname, isAbsolute, join } from 'node:path'
@@ -197,7 +197,7 @@ export async function runSshG(args: string[]): Promise<SshResolvedConfig | null>
   try {
     const result = await runProcess({
       // Honor the user's explicit ssh override; otherwise PATH ssh, which may be newer than the system one.
-      program: process.env.MIO_SYSTEM_SSH_PATH || 'ssh',
+      program: process.env.ORCA_SYSTEM_SSH_PATH || 'ssh',
       args,
       timeoutMs: SSH_G_TIMEOUT_MS
     })

@@ -157,7 +157,7 @@ async function readLinkedWorktreeStamp(
   const [head, locked, worktreeExists, worktreeRefs] = await Promise.all([
     readHeadStamp(commonDir, entryDir),
     readFileStamp(joinLeaf(entryDir, 'locked')),
-    // Deleting a worktree directory outside Mio flips its `prunable` row without touching the admin dir.
+    // Deleting a worktree directory outside Orca flips its `prunable` row without touching the admin dir.
     gitdirTarget ? readExistenceStamp(path.dirname(gitdirTarget)) : MISSING,
     // Reftable keeps a linked HEAD in its own stack (HEAD file is a fixed stub); every update renames tables.
     reftable ? readTrimmedFile(path.join(entryDir, 'reftable', 'tables.list')) : null

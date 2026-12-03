@@ -1,40 +1,40 @@
 import type { UISlice, UISliceGet, UISliceSet } from './ui-slice-contract'
 import { getSetupScriptPromptDismissalKey } from '../../../runtime/repo-hooks/setup-script-prompt'
 import {
-  withMioHookRepoAlwaysTrusted,
-  withMioHookScriptConfirmed
-} from '../../../../../shared/workspace-setup/hooks/mio-hook-trust-entries'
+  withOrcaHookRepoAlwaysTrusted,
+  withOrcaHookScriptConfirmed
+} from '../../../../../shared/workspace-setup/hooks/orca-hook-trust-entries'
 
 export function createUiTrustActions(set: UISliceSet, _get: UISliceGet): Partial<UISlice> {
   return {
-    trustedMioHooks: {},
-    markMioHookScriptConfirmed: (repoId, kind, contentHash) =>
+    trustedOrcaHooks: {},
+    markOrcaHookScriptConfirmed: (repoId, kind, contentHash) =>
       set((s) => {
-        const next = withMioHookScriptConfirmed(s.trustedMioHooks, repoId, kind, contentHash)
-        if (next === s.trustedMioHooks) {
+        const next = withOrcaHookScriptConfirmed(s.trustedOrcaHooks, repoId, kind, contentHash)
+        if (next === s.trustedOrcaHooks) {
           return s
         }
-        window.api.ui.set({ trustedMioHooks: next }).catch(console.error)
-        return { trustedMioHooks: next }
+        window.api.ui.set({ trustedOrcaHooks: next }).catch(console.error)
+        return { trustedOrcaHooks: next }
       }),
-    markMioHookRepoAlwaysTrusted: (repoId) =>
+    markOrcaHookRepoAlwaysTrusted: (repoId) =>
       set((s) => {
-        const next = withMioHookRepoAlwaysTrusted(s.trustedMioHooks, repoId)
-        if (next === s.trustedMioHooks) {
+        const next = withOrcaHookRepoAlwaysTrusted(s.trustedOrcaHooks, repoId)
+        if (next === s.trustedOrcaHooks) {
           return s
         }
-        window.api.ui.set({ trustedMioHooks: next }).catch(console.error)
-        return { trustedMioHooks: next }
+        window.api.ui.set({ trustedOrcaHooks: next }).catch(console.error)
+        return { trustedOrcaHooks: next }
       }),
-    clearMioHookTrustForRepo: (repoId) =>
+    clearOrcaHookTrustForRepo: (repoId) =>
       set((s) => {
-        if (!(repoId in s.trustedMioHooks)) {
+        if (!(repoId in s.trustedOrcaHooks)) {
           return s
         }
-        const next = { ...s.trustedMioHooks }
+        const next = { ...s.trustedOrcaHooks }
         delete next[repoId]
-        window.api.ui.set({ trustedMioHooks: next }).catch(console.error)
-        return { trustedMioHooks: next }
+        window.api.ui.set({ trustedOrcaHooks: next }).catch(console.error)
+        return { trustedOrcaHooks: next }
       }),
     setupScriptPromptDismissedRepoIds: [],
     dismissSetupScriptPrompt: (repoHostIdentity) =>

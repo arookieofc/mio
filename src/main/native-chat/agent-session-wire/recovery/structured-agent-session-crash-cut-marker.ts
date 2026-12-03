@@ -15,7 +15,7 @@ import {
 import { agentSessionProviderHandleChainHead } from '../../../../shared/agent-session/lifecycle/provider-handles/agent-session-provider-handle'
 import { agentSessionProviderHandleRoot } from '../../../../shared/agent-session/lifecycle/provider-handles/agent-session-provider-handle-encoding'
 import { readAgentJournalTurn } from '../../../../shared/agent-session/lifecycle/records/agent-session-turn-record'
-import { mioStopCauseOfRow } from '../../../../shared/native-chat/transcript/continuation/native-chat-mio-stop-cut'
+import { orcaStopCauseOfRow } from '../../../../shared/native-chat/transcript/continuation/native-chat-orca-stop-cut'
 import {
   isBackgroundTaskBlock,
   isSubagentBlock,
@@ -38,7 +38,7 @@ function inTurn(item: AgentJournalRenderItem, turnItemId: string): boolean {
   return item.turnScope?.kind === 'turn' && item.turnScope.turnItemId === turnItemId
 }
 
-/** Prompts the settlement cancelled: the person was being asked when Mio went away. */
+/** Prompts the settlement cancelled: the person was being asked when Orca went away. */
 function cancelledPrompts(
   items: readonly AgentJournalRenderItem[],
   turnItemId: string
@@ -109,7 +109,7 @@ export function crashCutResumeMarker(input: {
   const tasks = lostTasks(settled, turnItem.itemId)
   // Only this turn's cut counts; a cut turn is itself settled, so a row outside it adds nothing.
   const provenCut =
-    settled.some((item) => inTurn(item, turnItem.itemId) && mioStopCauseOfRow(item) === 'crash') ||
+    settled.some((item) => inTurn(item, turnItem.itemId) && orcaStopCauseOfRow(item) === 'crash') ||
     (settled.includes(turnItem) && turn.state === 'interrupted')
   // No proof its agent exited: it may still be running, so only a person may continue it.
   const exitUnproven = !provenCut && settled.includes(turnItem) && turn.state === 'unverifiable'
@@ -126,7 +126,7 @@ export function crashCutResumeMarker(input: {
     // Settlement stamps the cut with how its run ended: a quit killed mid-teardown reads as a quit.
     trigger:
       settled.flatMap(
-        (item) => (inTurn(item, turnItem.itemId) && mioStopCauseOfRow(item)) || []
+        (item) => (inTurn(item, turnItem.itemId) && orcaStopCauseOfRow(item)) || []
       )[0] ?? 'crash',
     teardownId: crashCutTeardownId(input.crashedRuntime),
     journalCursor: cursor,

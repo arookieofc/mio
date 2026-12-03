@@ -1,7 +1,7 @@
 import type { RuntimeClientEvent } from '../../../../shared/remote-runtime/session-graph/runtime-client-events'
-import { MioRuntimeWithSleepResolvedWorktreeTerminals } from './worktree-terminal-sleep'
+import { OrcaRuntimeWithSleepResolvedWorktreeTerminals } from './worktree-terminal-sleep'
 
-export abstract class MioRuntimeWithTerminalSleepSnapshot extends MioRuntimeWithSleepResolvedWorktreeTerminals {
+export abstract class OrcaRuntimeWithTerminalSleepSnapshot extends OrcaRuntimeWithSleepResolvedWorktreeTerminals {
   getTerminalSleepClientEventSnapshot(): RuntimeClientEvent[] {
     const events: RuntimeClientEvent[] = []
     const sleepStates = [...this.terminalSleepStateByHostWorktree.values()].sort((a, b) =>

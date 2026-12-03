@@ -1,9 +1,9 @@
 import type { ApplyLayoutResult, PtyLayoutTarget } from '../layout/terminal-layout-state'
 import type { RuntimeTerminalDriverState } from '../../../../shared/remote-runtime/session-graph/runtime-session-contracts'
-import { MioRuntimeWithGetOrchestrationDispatchAuthority } from './terminal-orchestration-authority'
+import { OrcaRuntimeWithGetOrchestrationDispatchAuthority } from './terminal-orchestration-authority'
 import { clampTerminalViewport } from '../../../../shared/terminal/viewport/terminal-viewport'
 
-export abstract class MioRuntimeWithHasRecentTerminalOutputPath extends MioRuntimeWithGetOrchestrationDispatchAuthority {
+export abstract class OrcaRuntimeWithHasRecentTerminalOutputPath extends OrcaRuntimeWithGetOrchestrationDispatchAuthority {
   protected abstract enqueueLayout(
     ptyId: string,
     target: PtyLayoutTarget

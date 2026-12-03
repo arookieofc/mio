@@ -122,7 +122,9 @@ export const pluginManifestImageFields = {
           theme: z
             .enum(['light', 'dark'])
             .optional()
-            .meta(pluginFieldDoc('Show this screenshot only with a light or dark Mio theme.', NEXT))
+            .meta(
+              pluginFieldDoc('Show this screenshot only with a light or dark Orca theme.', NEXT)
+            )
         })
         .meta({ id: 'Screenshot', description: 'One screenshot of the plugin in use.' })
     )
@@ -153,7 +155,7 @@ const catalogImageSchema = lazyZodSchema(() =>
       sha256: z
         .string()
         .regex(/^[0-9a-f]{64}$/, 'must be a lowercase SHA-256 hex digest')
-        .meta(pluginFieldDoc("SHA-256 of the file's bytes; Mio refuses bytes that differ.", NEXT)),
+        .meta(pluginFieldDoc("SHA-256 of the file's bytes; Orca refuses bytes that differ.", NEXT)),
       width: z
         .number()
         .int()
@@ -186,7 +188,7 @@ export const pluginCatalogImagesSchema = lazyZodSchema(() => {
     })
     .meta({
       id: 'CatalogImages',
-      description: `Images extracted from the release by catalog CI, which re-encodes them and strips metadata. Same rules as the manifest: icon ${imageRuleText('icon')} Cover ${imageRuleText('cover')} Screenshots ${imageRuleText('screenshot')} Images must not imitate Mio's trust badges.`
+      description: `Images extracted from the release by catalog CI, which re-encodes them and strips metadata. Same rules as the manifest: icon ${imageRuleText('icon')} Cover ${imageRuleText('cover')} Screenshots ${imageRuleText('screenshot')} Images must not imitate Orca's trust badges.`
     })
 })
 

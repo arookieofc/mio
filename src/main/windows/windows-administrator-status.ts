@@ -1,5 +1,5 @@
 import { join } from 'node:path'
-import { runProcess } from '@mio/process-host'
+import { runProcess } from '@orca/process-host'
 import { getAppEnvironment } from '../../shared/app-lifecycle/app-environment'
 import { getBundledLauncherPath } from '../cli/packaged-assets/bundled-cli-launcher-path'
 
@@ -19,13 +19,13 @@ async function readStatus(): Promise<boolean | null> {
     ? process.resourcesPath
       ? getBundledLauncherPath('win32', process.resourcesPath)
       : null
-    : join(environment.getAppPath(), 'native', 'windows-cli-launcher', '.build', 'mio.exe')
+    : join(environment.getAppPath(), 'native', 'windows-cli-launcher', '.build', 'orca.exe')
   if (!launcher) {
     return null
   }
   const result = await runProcess({
     program: launcher,
-    args: ['--mio-administrator-status'],
+    args: ['--orca-administrator-status'],
     timeoutMs: 3_000,
     maxOutputBytes: 64
   })

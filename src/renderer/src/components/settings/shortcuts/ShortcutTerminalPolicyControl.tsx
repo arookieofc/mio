@@ -26,7 +26,7 @@ export function ShortcutTerminalPolicyControl({
       )}
       description={t(
         'auto.components.settings.ShortcutTerminalPolicyControl.0f55c6f15c',
-        'Choose whether Mio or the focused terminal wins when shortcuts overlap.'
+        'Choose whether Orca or the focused terminal wins when shortcuts overlap.'
       )}
       keywords={keywords}
       className="max-w-none"
@@ -53,10 +53,10 @@ export function ShortcutTerminalPolicyControl({
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="mio-first">
+              <SelectItem value="orca-first">
                 {t(
                   'auto.components.settings.ShortcutTerminalPolicyControl.63308571d8',
-                  'Mio first'
+                  'Orca first'
                 )}
               </SelectItem>
               <SelectItem value="terminal-first">

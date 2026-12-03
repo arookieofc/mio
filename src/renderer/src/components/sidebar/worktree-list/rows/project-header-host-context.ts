@@ -4,10 +4,10 @@ import {
   type ExecutionHostId
 } from '../../../../../../shared/execution-host/execution-host'
 import {
-  annotateManagedMiodExecutionHosts,
+  annotateManagedOrcadExecutionHosts,
   indexExecutionHostsById,
-  type ManagedMiodEnvironmentSummary
-} from '../../../../../../shared/execution-host/managed-miod-execution-host'
+  type ManagedOrcadEnvironmentSummary
+} from '../../../../../../shared/execution-host/managed-orcad-execution-host'
 import {
   buildProjectGroupingIndex,
   getProjectGroupingForRepo,
@@ -29,13 +29,13 @@ export function getProjectHeaderHostContexts(args: {
   rows: readonly HostSectionRow[]
   visibleProjectRepoIdsBySection?: ReadonlyMap<string, ReadonlySet<string>>
   hosts: readonly ExecutionHostRegistryEntry[]
-  runtimeEnvironments?: readonly ManagedMiodEnvironmentSummary[]
+  runtimeEnvironments?: readonly ManagedOrcadEnvironmentSummary[]
   sshConnectionStates?: ReadonlyMap<string, Pick<SshConnectionState, 'managedServer'>>
   repoMap: Map<string, Repo>
   projectGrouping?: ProjectGroupingModel
 }): ReadonlyMap<string, ProjectHeaderHostContext> {
   const hostRegistry = new Map(args.hosts.map((host) => [host.id, host]))
-  annotateManagedMiodExecutionHosts({
+  annotateManagedOrcadExecutionHosts({
     hosts: hostRegistry,
     // Preserve authoritative aliases; feed options need owner configuration to fill them in.
     runtimeEnvironments: (args.runtimeEnvironments ?? []).filter((environment) => {

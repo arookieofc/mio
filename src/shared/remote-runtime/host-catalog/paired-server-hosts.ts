@@ -3,8 +3,8 @@ import { buildExecutionHostRegistry } from '../../execution-host/execution-host-
 import type { ExecutionHostHealth } from '../../execution-host/execution-host-health'
 import {
   pickerExecutionHosts,
-  type ManagedMiodDeploymentSummary
-} from '../../execution-host/managed-miod-execution-host'
+  type ManagedOrcadDeploymentSummary
+} from '../../execution-host/managed-orcad-execution-host'
 import type { RuntimeCompatVerdict } from '../protocol/protocol-compat'
 import type { RuntimeEnvironmentSource } from './runtime-environments'
 import {
@@ -20,7 +20,7 @@ export type PairedServerHostInputs = {
     id: string
     name?: string | null
     source?: RuntimeEnvironmentSource
-    miodDeployment?: ManagedMiodDeploymentSummary | null
+    orcadDeployment?: ManagedOrcadDeploymentSummary | null
     pairedDeviceId?: string
   }[]
   statusByEnvironmentId: ReadonlyMap<string, RuntimeEnvironmentStatus>

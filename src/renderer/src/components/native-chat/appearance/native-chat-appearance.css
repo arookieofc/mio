@@ -85,7 +85,7 @@
     var(--chat-canvas)
       calc(
         max(
-            var(--mio-theme-background-surface-opacity, var(--mio-window-surface-opacity, 1)),
+            var(--orca-theme-background-surface-opacity, var(--orca-window-surface-opacity, 1)),
             0.8
           ) *
           100%

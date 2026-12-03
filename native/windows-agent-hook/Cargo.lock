@@ -25,7 +25,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "mio-agent-hook"
+name = "orca-agent-hook"
 version = "0.0.0"
 dependencies = [
  "winresource",

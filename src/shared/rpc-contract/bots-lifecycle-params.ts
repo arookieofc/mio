@@ -98,7 +98,7 @@ export const BotCreate = lazyZodSchema(() =>
   })
 )
 
-/** `mio bot create --offer`: a card in the calling bot's chat proposing a new bot; Mio picks its mascot. */
+/** `orca bot create --offer`: a card in the calling bot's chat proposing a new bot; Orca picks its mascot. */
 export const BotCreateOfferRequest = lazyZodSchema(() =>
   BotProposalSchema.omit({ mascot: true }).extend({
     callerSessionId: requiredString("Run this from a bot's chat.")
@@ -193,7 +193,7 @@ export const BotAccessDecide = lazyZodSchema(() =>
   })
 )
 
-/** The owner's "Review in Mio" link (mio://bot/<botId>/access-request): its single-use token, and the bot it names. */
+/** The owner's "Review in Orca" link (orca://bot/<botId>/access-request): its single-use token, and the bot it names. */
 export const BotAccessRedeem = lazyZodSchema(() =>
   z.object({
     token: z.string().regex(ACCESS_REQUEST_TOKEN_PATTERN),

@@ -8,19 +8,19 @@ import '../contract-constants'
 import '../messages/mailbox-routing-page'
 import '../dispatch-row-writer'
 import '../attempt-outcome-projection'
-import { createMioSessionId } from '../../../../../shared/agent-session/identity/mio-session-address'
+import { createOrcaSessionId } from '../../../../../shared/agent-session/identity/orca-session-address'
 import { readConnectorWorkerCandidates } from './connector-worker-candidates'
 
 let directory: string
 let db: OrchestrationDb
 let runId: string
-const chat = createMioSessionId(randomUUID)
+const chat = createOrcaSessionId(randomUUID)
 // Rows are stamped and read at one fixed time.
 const NOW = Date.UTC(2026, 10, 26, 12)
 
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ['Date'], now: NOW })
-  directory = mkdtempSync(join(tmpdir(), 'mio-connector-worker-candidates-'))
+  directory = mkdtempSync(join(tmpdir(), 'orca-connector-worker-candidates-'))
   db = new OrchestrationDb(join(directory, 'orchestration.db'))
   runId = db.createRun({
     objective: 'thread',
@@ -38,7 +38,7 @@ afterEach(() => {
 function startWorker(creatorDispatchId?: string): string {
   const task = db.createTask({ runId, spec: 'work' })
   const { dispatch } = db.createStartingWorkerDispatch({
-    creator: { kind: 'session', mioSessionId: chat },
+    creator: { kind: 'session', orcaSessionId: chat },
     maxDepth: Number.MAX_SAFE_INTEGER,
     taskId: task.id,
     startOptions: {}

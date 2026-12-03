@@ -139,7 +139,7 @@ export function wslMoveStartDroppedProjects(
   const left = (
     kind: keyof WslMoveIds,
     id: string,
-    row: { path: string; miodRetained?: unknown }
+    row: { path: string; orcadRetained?: unknown }
   ) =>
     !moving[kind].includes(id) &&
     (!asked || asked[kind].includes(id)) &&
@@ -154,7 +154,7 @@ export function wslMoveStartDroppedProjects(
           isLocalWslMoveRow(folder) &&
           left('folderWorkspaceIds', folder.id, {
             path: folder.folderPath,
-            miodRetained: folder.miodRetained
+            orcadRetained: folder.orcadRetained
           })
       )
       .map((folder) => ({ kind: 'folder' as const, id: folder.id, name: folder.name }))
@@ -165,7 +165,7 @@ export function wslMoveStartDroppedProjects(
 function changedDriveRows(
   fresh: readonly WslMappedDrive[],
   expected: readonly WslMappedDrive[]
-): (row: { path: string; miodRetained?: unknown }) => boolean {
+): (row: { path: string; orcadRetained?: unknown }) => boolean {
   const changed = new Set(
     expected
       .filter((seen) => {
@@ -175,5 +175,5 @@ function changedDriveRows(
       .map((drive) => drive.letter.toUpperCase())
   )
   // A retained row was moved earlier; it isn't this start's to leave.
-  return (row) => !row.miodRetained && changed.has(wslMoveDriveLetterOf(row.path) ?? '')
+  return (row) => !row.orcadRetained && changed.has(wslMoveDriveLetterOf(row.path) ?? '')
 }

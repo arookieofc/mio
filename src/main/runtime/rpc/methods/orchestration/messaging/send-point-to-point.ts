@@ -3,7 +3,7 @@ import type {
   MessageType
 } from '../../../../orchestration/db/orchestration-records'
 import type { OrchestrationDb } from '../../../../orchestration/db/orchestration-db'
-import type { MioRuntimeService } from '../../../../mio-runtime'
+import type { OrcaRuntimeService } from '../../../../orca-runtime'
 import {
   isFederatedRelaySender,
   reconcileLifecycleMessage
@@ -30,7 +30,7 @@ type SendReceipt = <T extends object>(receipt: T) => T & { warnings?: SendRecipi
 
 export function sendPointToPointMessage(args: {
   params: SendParamsInput
-  runtime: MioRuntimeService
+  runtime: OrcaRuntimeService
   db: OrchestrationDb
   from: string
   to: string
@@ -84,7 +84,7 @@ export function sendPointToPointMessage(args: {
         ? {
             code: 'stale_task_id',
             recipient: to,
-            message: `Task ${staleTaskId} is an earlier task of this worker; Mio read it as task ${dispatch.task_id} of Dispatch ${dispatch.id}. Use task ${dispatch.task_id} from now on.`
+            message: `Task ${staleTaskId} is an earlier task of this worker; Orca read it as task ${dispatch.task_id} of Dispatch ${dispatch.id}. Use task ${dispatch.task_id} from now on.`
           }
         : undefined
     const withReportWarnings: SendReceipt = (receipt) => {
@@ -141,7 +141,7 @@ export function sendPointToPointMessage(args: {
         // No Dispatch means no coordinator can act on it; mark it read and record the receipt
         // directly, since recordReceiptForPostCommitNudge would default a replay nudge.
         if (!dispatch) {
-          db.markAsRead([msg.id], { kind: 'mio' })
+          db.markAsRead([msg.id], { kind: 'orca' })
           recordMutationReceipt?.(receipt)
           return { receipt, nudge: () => undefined }
         }
@@ -233,7 +233,7 @@ function lifecycleRefusal(args: {
       ? {
           code: 'sender_not_assignee',
           reason:
-            'No active Dispatch belongs to this message sender. Send --type status instead; `mio orchestration gate-create` only blocks a Task in a Run you coordinate.'
+            'No active Dispatch belongs to this message sender. Send --type status instead; `orca orchestration gate-create` only blocks a Task in a Run you coordinate.'
         }
       : null
   }

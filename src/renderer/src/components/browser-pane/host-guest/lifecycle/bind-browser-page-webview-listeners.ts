@@ -8,8 +8,8 @@ import {
 import { getBrowserDisplayTitle } from '../../../../../../shared/browser/browser-display-title'
 import { publishNativeChatVisualGuestTheme } from '@/components/native-chat/media/visuals/NativeChatVisualGuestThemePublisher'
 import { normalizeBrowserGuestSrc } from '../../../../../../shared/browser/extensions/browser-extension-url'
-import '../../../../../../shared/mio-profiles/constants'
-import { MIO_BROWSER_BLANK_URL } from '../../../../../../shared/browser/browser-blank-page'
+import '../../../../../../shared/orca-profiles/constants'
+import { ORCA_BROWSER_BLANK_URL } from '../../../../../../shared/browser/browser-blank-page'
 import { parkBrowserPageViewport } from '../viewport/browser-page-viewport'
 import { subscribeBrowserSystemResume } from '../recovery/browser-system-resume'
 import {
@@ -143,7 +143,7 @@ export function bindBrowserPageWebviewListeners({
 
   webview.addEventListener('did-attach', handleDidAttach)
   const attachedNavigationReady = (): void => {
-    delete webview.dataset.mioAttachPending
+    delete webview.dataset.orcaAttachPending
   }
   webview.addEventListener('did-finish-load', attachedNavigationReady)
   webview.addEventListener('did-fail-load', attachedNavigationReady)
@@ -220,9 +220,9 @@ export function bindBrowserPageWebviewListeners({
     publishNativeChatVisualGuestTheme()
     // Why: set src only after listeners attach so a fast localhost failure isn't missed.
     const initialUrl =
-      normalizeBrowserGuestSrc(initialBrowserUrlRef.current) ?? MIO_BROWSER_BLANK_URL
+      normalizeBrowserGuestSrc(initialBrowserUrlRef.current) ?? ORCA_BROWSER_BLANK_URL
     lastKnownWebviewUrlRef.current = initialUrl
-    webview.dataset.mioAttachPending = 'true'
+    webview.dataset.orcaAttachPending = 'true'
     void window.api.browser
       .preparePageAttach({
         browserPageId: browserTabId,

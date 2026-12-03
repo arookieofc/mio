@@ -2,7 +2,7 @@ import { useCallback, useMemo, useRef, useState } from 'react'
 import { Animated, BackHandler, Easing, Text, View, type LayoutChangeEvent } from 'react-native'
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router'
 import { SafeAreaView } from 'react-native-safe-area-context'
-import { MioLogo } from '../src/components/icons/MioLogo'
+import { OrcaLogo } from '../src/components/icons/OrcaLogo'
 import { ensureNotificationPermissions } from '../src/notifications/delivery-policy/notification-permissions'
 import {
   MobileOnboardingPage,
@@ -19,7 +19,6 @@ import {
 } from '../src/storage/session-view-preferences'
 import { setRemotePushEnabled } from '../src/notifications/push-registration'
 import { useMobileTranslation } from '../src/i18n/use-mobile-translation'
-import { PRODUCT_NAME } from '../../src/shared/app-lifecycle/identity/product-name'
 import { useThemedStyles } from '../src/theme/themed-styles'
 
 export default function MobileOnboardingScreen() {
@@ -156,8 +155,8 @@ function MobileOnboardingFlow({
   return (
     <SafeAreaView style={styles.container}>
       <View style={styles.brandRow}>
-        <MioLogo size={22} />
-        <Text style={styles.brandName}>{PRODUCT_NAME}</Text>
+        <OrcaLogo size={22} />
+        <Text style={styles.brandName}>Orca</Text>
         {steps.length > 1 ? (
           <View
             accessible

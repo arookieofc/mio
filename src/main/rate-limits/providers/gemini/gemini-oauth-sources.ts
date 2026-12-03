@@ -78,7 +78,7 @@ export async function readGeminiCredentials(): Promise<GeminiCredentials | null>
   }
 }
 
-// Atomic replacement must preserve owner-only credentials despite miod's login umask (#31125).
+// Atomic replacement must preserve owner-only credentials despite orcad's login umask (#31125).
 export async function saveGeminiCredentials(creds: GeminiCredentials): Promise<void> {
   await writeCredentialFileAtomic(
     OAUTH_CREDS_PATH,

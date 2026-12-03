@@ -2,13 +2,13 @@ export const GRAB_GUEST_FOUNDATION_SCRIPT = `(function() {
   'use strict';
 
   // Replace page-supplied grab state so extraction uses the newly installed implementation.
-  if (window.__mioGrab) {
+  if (window.__orcaGrab) {
     try {
-      if (typeof window.__mioGrab.cleanup === 'function') {
-        window.__mioGrab.cleanup();
+      if (typeof window.__orcaGrab.cleanup === 'function') {
+        window.__orcaGrab.cleanup();
       }
     } catch(e) {}
-    delete window.__mioGrab;
+    delete window.__orcaGrab;
   }
 
   var BUDGET = {

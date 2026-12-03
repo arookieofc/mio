@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto'
 import { delimiter, win32 as pathWin32 } from 'node:path'
-import { spawnProcess } from '@mio/process-host'
+import { spawnProcess } from '@orca/process-host'
 import { resolveWindowsShellStartupFamily } from '../../../shared/shell/launch/windows-terminal-shell'
 import {
   resolveProfileLoadingFallbackShell,
@@ -10,8 +10,8 @@ import {
 import { shellProbeDetached } from './shell-path-probe'
 import { bindShellProbeLifetime } from './shell-probe-lifetime'
 
-const START_MARKER = '__MIO_LOGIN_SHELL_ENV_START__'
-const END_MARKER = '__MIO_LOGIN_SHELL_ENV_END__'
+const START_MARKER = '__ORCA_LOGIN_SHELL_ENV_START__'
+const END_MARKER = '__ORCA_LOGIN_SHELL_ENV_END__'
 const SPAWN_TIMEOUT_MS = 5000
 
 export type LoginShellEnvironmentCapture = {
@@ -172,12 +172,12 @@ function spawnShellAndReadEnvironment(
   })
 }
 
-/** Shell PATH order first, then Mio's own entries the shell lacks, so nothing reachable before goes missing. */
-function keepMioPathEntries(
+/** Shell PATH order first, then Orca's own entries the shell lacks, so nothing reachable before goes missing. */
+function keepOrcaPathEntries(
   captured: NodeJS.ProcessEnv,
-  mioEnv: NodeJS.ProcessEnv
+  orcaEnv: NodeJS.ProcessEnv
 ): NodeJS.ProcessEnv {
-  const segments = [captured.PATH, mioEnv.PATH].flatMap((value) => value?.split(delimiter) ?? [])
+  const segments = [captured.PATH, orcaEnv.PATH].flatMap((value) => value?.split(delimiter) ?? [])
   return { ...captured, PATH: [...new Set(segments.filter(Boolean))].join(delimiter) }
 }
 
@@ -233,7 +233,7 @@ export function captureLoginShellEnvironment(
         }
         return {
           status: 'captured',
-          env: fromLaunchPath ? keepMioPathEntries(captured, env) : captured
+          env: fromLaunchPath ? keepOrcaPathEntries(captured, env) : captured
         }
       })
       .catch(() => fellBack)

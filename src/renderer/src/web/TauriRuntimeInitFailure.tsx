@@ -45,7 +45,7 @@ export default function TauriRuntimeInitFailure({
         <p className="mt-2 text-sm text-muted-foreground">
           {t(
             'tauri.runtimeInit.description',
-            'Mio could not start its local runtime, so the previous connection was not reused. Retry to start it again.'
+            'Orca could not start its local runtime, so the previous connection was not reused. Retry to start it again.'
           )}
         </p>
         <pre className="scrollbar-sleek mt-3 max-h-32 overflow-auto rounded-md bg-muted p-3 text-xs text-muted-foreground">
@@ -54,7 +54,7 @@ export default function TauriRuntimeInitFailure({
         <p className="mt-3 text-xs text-muted-foreground">
           {t(
             'tauri.runtimeInit.hint',
-            'If this keeps failing, the runtime log (miod-supervisor-stderr.log) has the crash details.'
+            'If this keeps failing, the runtime log (orcad-supervisor-stderr.log) has the crash details.'
           )}
         </p>
         <Button className="mt-4 w-full" disabled={retrying} onClick={() => void retry()}>

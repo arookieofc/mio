@@ -1,6 +1,6 @@
 import { readdir } from 'node:fs/promises'
 import { join } from 'node:path'
-import { runProcess } from '@mio/process-host'
+import { runProcess } from '@orca/process-host'
 import { rm } from '../../../filesystem/asar-transparent-fs'
 import { MAC_TERMINAL_HOST_BUNDLE } from './macos-daemon-bundle'
 
@@ -31,7 +31,7 @@ export async function retireUnusedMacDaemonCopy(directory: string): Promise<void
     const parent = join(directory, 'app.noindex')
     const bundles = await readdir(parent).catch(() => [])
     for (const bundle of bundles) {
-      if (bundle !== MAC_TERMINAL_HOST_BUNDLE && bundle !== 'Mio Terminal Host.app') {
+      if (bundle !== MAC_TERMINAL_HOST_BUNDLE && bundle !== 'Orca Terminal Host.app') {
         continue
       }
       await runProcess({

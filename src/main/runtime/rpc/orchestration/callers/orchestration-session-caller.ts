@@ -1,33 +1,33 @@
 /** Resolve session identity before params, compatibility, receipts and dispatch branching; ids identify same-user callers, not credentials.
  * Refuse paired/SSH/WSL claims, provider ids that rotate on /clear, and non-live leases; a released (sleeping) one may act except as NEEDS_RUNNING_AGENT lists. Session identity overrides declarations and maps workers to minted handles/panes.
- * Without session evidence, a declared mio_session_id: may resolve a worker handle; a chat address alone identifies no caller. */
+ * Without session evidence, a declared orca_session_id: may resolve a worker handle; a chat address alone identifies no caller. */
 import {
   agentSessionLeaseAdmitsWriter,
   agentSessionLeaseIsReleased
 } from '../../../../../shared/agent-session/lifecycle/leases/agent-session-lease-adjudication'
 import type { AgentSessionRecord } from '../../../../../shared/agent-session/lifecycle/agent-session-record'
-import { MIO_AGENT_SESSION_ID_ENV } from '../../../../../shared/agent-session/lifecycle/launch/agent-session-caller-env'
+import { ORCA_AGENT_SESSION_ID_ENV } from '../../../../../shared/agent-session/lifecycle/launch/agent-session-caller-env'
 import {
-  isMioSessionId,
-  type MioSessionId,
-  parseMioSessionAddress
-} from '../../../../../shared/agent-session/identity/mio-session-address'
-import { MIO_SESSION_ADDRESS_PREFIX } from '../../../../../shared/agent-session/identity/mio-session-address-prefix'
+  isOrcaSessionId,
+  type OrcaSessionId,
+  parseOrcaSessionAddress
+} from '../../../../../shared/agent-session/identity/orca-session-address'
+import { ORCA_SESSION_ADDRESS_PREFIX } from '../../../../../shared/agent-session/identity/orca-session-address-prefix'
 import { ORCHESTRATION_SESSION_CALLER_ERROR_CODES as CODES } from '../../../../../shared/orchestration/orchestration-session-caller-codes'
-import type { MioRuntimeService } from '../../../mio-runtime'
+import type { OrcaRuntimeService } from '../../../orca-runtime'
 import type {
   OrchestrationEntryCaller,
   OrchestrationSessionCaller
 } from '../../../orchestration/addressing/orchestration-caller-identity'
 import { OrchestrationError } from '../../../orchestration/orchestration-error'
-import { canonicalMioSessionId } from '../../../orchestration/addressing/session-lineage/canonical-mio-session-id'
+import { canonicalOrcaSessionId } from '../../../orchestration/addressing/session-lineage/canonical-orca-session-id'
 import type { OrchestrationDb } from '../../../orchestration/db/orchestration-db'
 import {
   resolveDeclaredCallerParty,
-  resolveMioSessionParty,
+  resolveOrcaSessionParty,
   resolveOrchestrationParty
 } from '../../../orchestration/addressing/orchestration-party'
-import { lookupMioAgentSession } from '../../../orchestration/mailbox/routing/structured-session-mail-address'
+import { lookupOrcaAgentSession } from '../../../orchestration/mailbox/routing/structured-session-mail-address'
 import { conversationRecordReader } from '../../../orchestration/addressing/session-lineage/structured-session-lineage'
 import type { AgentSessionRecordStore } from '../../../agent-session/records/agent-session-record-store'
 import { getStructuredAgentSessionHost } from '../../../../native-chat/agent-session-wire/host/structured-agent-session-registry'
@@ -94,12 +94,12 @@ function declaredSessionAddress(
   }
   const values: Record<string, unknown> = { ...params }
   const declared = values[name]
-  return typeof declared === 'string' && parseMioSessionAddress(declared) ? declared : undefined
+  return typeof declared === 'string' && parseOrcaSessionAddress(declared) ? declared : undefined
 }
 
 /** Only for a request `needsOrchestrationCallerResolution` accepts. Throws the refusal, if any. */
 export async function resolveOrchestrationSessionCaller(
-  runtime: MioRuntimeService,
+  runtime: OrcaRuntimeService,
   request: RpcRequest,
   route: OrchestrationRequestRoute | undefined,
   /** The method's declared caller field (its access declaration), if it reads one. */
@@ -114,18 +114,18 @@ export async function resolveOrchestrationSessionCaller(
   const claimed: unknown = evidence?.agentSessionId
   if (route?.pairedDeviceId !== undefined) {
     throw hostBoundary(
-      'This request reached Mio from a paired client, and an Mio session ID identifies a caller only on the host that runs that session.'
+      'This request reached Orca from a paired client, and an Orca session ID identifies a caller only on the host that runs that session.'
     )
   }
   if (evidence?.host) {
     throw hostBoundary(
-      `This command ran in ${evidence.host.kind === 'ssh' ? 'an SSH' : 'a WSL'} environment, and an Mio session ID identifies a caller only on the host that runs that session.`
+      `This command ran in ${evidence.host.kind === 'ssh' ? 'an SSH' : 'a WSL'} environment, and an Orca session ID identifies a caller only on the host that runs that session.`
     )
   }
   const { sessionId, record } = await readActingSessionRecord(runtime, claimed, request.method)
   const db = runtime.getOrchestrationDb()
   const caller: OrchestrationSessionCaller = Object.freeze({
-    ...resolveMioSessionParty(sessionId, db),
+    ...resolveOrcaSessionParty(sessionId, db),
     sessionId,
     workspaceId: record.location.workspaceId
   })
@@ -142,14 +142,14 @@ export async function resolveOrchestrationSessionCaller(
 
 /** The record of the session an id names, refused unless that session runs on this host and may act now. */
 export async function readActingSessionRecord(
-  runtime: Pick<MioRuntimeService, 'ensureStructuredAgentSessionHost'>,
+  runtime: Pick<OrcaRuntimeService, 'ensureStructuredAgentSessionHost'>,
   claimed: unknown,
   method: string
-): Promise<{ sessionId: MioSessionId; record: AgentSessionRecord }> {
-  if (typeof claimed !== 'string' || !isMioSessionId(claimed)) {
+): Promise<{ sessionId: OrcaSessionId; record: AgentSessionRecord }> {
+  if (typeof claimed !== 'string' || !isOrcaSessionId(claimed)) {
     throw new OrchestrationError(
       CODES.unknown,
-      'The caller named an ID that is not an Mio session ID. No effects were applied.',
+      'The caller named an ID that is not an Orca session ID. No effects were applied.',
       NO_EFFECTS
     )
   }
@@ -160,7 +160,7 @@ export async function readActingSessionRecord(
 
 /** The workspace an acting session runs in, refused like readActingSessionRecord. */
 export async function readActingSessionWorkspaceKey(
-  runtime: Pick<MioRuntimeService, 'ensureStructuredAgentSessionHost'>,
+  runtime: Pick<OrcaRuntimeService, 'ensureStructuredAgentSessionHost'>,
   sessionId: string,
   method: string
 ): Promise<string> {
@@ -168,7 +168,7 @@ export async function readActingSessionWorkspaceKey(
 }
 
 async function readSessionRecord(
-  runtime: Pick<MioRuntimeService, 'ensureStructuredAgentSessionHost'>,
+  runtime: Pick<OrcaRuntimeService, 'ensureStructuredAgentSessionHost'>,
   sessionId: string
 ): Promise<AgentSessionRecord> {
   let store: AgentSessionRecordStore | null
@@ -181,24 +181,24 @@ async function readSessionRecord(
   if (!store) {
     throw new OrchestrationError(
       CODES.notLive,
-      `Agent session ${sessionId} cannot be verified: this Mio is not running its agent-session host. No effects were applied.`,
+      `Agent session ${sessionId} cannot be verified: this Orca is not running its agent-session host. No effects were applied.`,
       NO_EFFECTS
     )
   }
-  const found = lookupMioAgentSession(conversationRecordReader(store), sessionId)
+  const found = lookupOrcaAgentSession(conversationRecordReader(store), sessionId)
   if (found.kind === 'found') {
     return store.requireWritableRecord(found.record.sessionId)
   }
   if (found.kind === 'provider-id') {
     throw new OrchestrationError(
       CODES.providerId,
-      `${sessionId} is the provider's own session id, which changes on /clear. This session's Mio session ID is ${MIO_SESSION_ADDRESS_PREFIX}${found.mioSessionId}; set ${MIO_AGENT_SESSION_ID_ENV}=${found.mioSessionId} instead. No effects were applied.`,
-      { ...NO_EFFECTS, mioSessionId: found.mioSessionId }
+      `${sessionId} is the provider's own session id, which changes on /clear. This session's Orca session ID is ${ORCA_SESSION_ADDRESS_PREFIX}${found.orcaSessionId}; set ${ORCA_AGENT_SESSION_ID_ENV}=${found.orcaSessionId} instead. No effects were applied.`,
+      { ...NO_EFFECTS, orcaSessionId: found.orcaSessionId }
     )
   }
   throw new OrchestrationError(
     CODES.unknown,
-    `No Mio agent session ${sessionId} exists on this host. No effects were applied.`,
+    `No Orca agent session ${sessionId} exists on this host. No effects were applied.`,
     NO_EFFECTS
   )
 }
@@ -206,7 +206,7 @@ async function readSessionRecord(
 function assertSessionCanAct(sessionId: string, record: AgentSessionRecord, method: string): void {
   if (!structuredWorkerHostScope(record.location)) {
     throw hostBoundary(
-      `Agent session ${sessionId} runs on another host, and an Mio session ID identifies a caller only on the host that runs that session.`
+      `Agent session ${sessionId} runs on another host, and an Orca session ID identifies a caller only on the host that runs that session.`
     )
   }
   const { lease } = record
@@ -228,7 +228,7 @@ function assertSessionCanAct(sessionId: string, record: AgentSessionRecord, meth
   )
 }
 
-/** A request with no session id that declares an `mio_session_id:` caller: a worker's is its handle. */
+/** A request with no session id that declares an `orca_session_id:` caller: a worker's is its handle. */
 function bindDeclaredSessionAddress(
   db: OrchestrationDb,
   request: RpcRequest,
@@ -252,8 +252,8 @@ function declaredNamesCaller(
   if (typeof declared !== 'string') {
     return false
   }
-  if (isMioSessionId(declared)) {
-    return canonicalMioSessionId(declared) === caller.mioSessionId
+  if (isOrcaSessionId(declared)) {
+    return canonicalOrcaSessionId(declared) === caller.orcaSessionId
   }
   try {
     return resolveOrchestrationParty(declared, db).address === caller.address

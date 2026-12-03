@@ -25,7 +25,7 @@ export const BOT_ITEMS_OPS = [
   'linkStartedWorker',
   'usageLimitWait',
   'usageLimitWaitUids',
-  'mioComment',
+  'orcaComment',
   'ownerComment',
   'ownerCommentByRequest',
   'ownerStatus',

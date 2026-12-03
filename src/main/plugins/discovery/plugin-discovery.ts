@@ -13,7 +13,7 @@ import {
   type PluginManifest
 } from '../../../shared/plugins/manifest/plugin-manifest'
 import { isQualifiedPluginKey } from '../../../shared/plugins/frames/plugin-tab-key'
-import { satisfiesMioEngineRange } from '../../../shared/plugins/manifest/plugin-manifest-engine-range'
+import { satisfiesOrcaEngineRange } from '../../../shared/plugins/manifest/plugin-manifest-engine-range'
 import {
   localPluginPublisher,
   withPluginPublisher
@@ -130,11 +130,11 @@ async function readManifestDir(
   )
   const pluginKey = qualifiedPluginKey(manifest)
   logPluginManifestWarnings(rootDir, pluginKey, parsed.warnings ?? [])
-  if (!satisfiesMioEngineRange(hostVersion, manifest.engines.mio)) {
+  if (!satisfiesOrcaEngineRange(hostVersion, manifest.engines.orca)) {
     return {
       pluginKey,
       rootDir,
-      error: `requires Mio ${manifest.engines.mio} (this is ${hostVersion})`,
+      error: `requires Orca ${manifest.engines.orca} (this is ${hostVersion})`,
       isDev
     }
   }

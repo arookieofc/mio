@@ -1,4 +1,4 @@
-import type { AgentSessionMioStopCause } from '../../../../shared/agent-session/lifecycle/stopping/agent-session-mio-stop'
+import type { AgentSessionOrcaStopCause } from '../../../../shared/agent-session/lifecycle/stopping/agent-session-orca-stop'
 import type { AgentSessionResumeTrigger } from '../../../../shared/agent-session/lifecycle/resume/agent-session-resume-marker'
 import type { createInterruptedContinuation } from './structured-agent-session-interrupted-continuation'
 import type { StructuredAgentSessionContinuationOutcome } from './structured-agent-session-restart-continuation'
@@ -10,13 +10,13 @@ import type {
 } from './structured-agent-session-restart-resume-set'
 
 export type StructuredAgentSessionRestartCut = {
-  cause: AgentSessionMioStopCause
+  cause: AgentSessionOrcaStopCause
   turnId: string
   /** The turn was asking its person: the prompt's item when known. */
   waitingOnPerson?: true
   /** A crash that did not prove the agent exited: it may still be running. */
   exitUnproven?: true
-  /** Mio handed the cut back to the agent but never saw it taken: it may be running. */
+  /** Orca handed the cut back to the agent but never saw it taken: it may be running. */
   continuationUnconfirmed?: true
   /** The lead's turn had finished; only its background work was cut. */
   leadDone?: true

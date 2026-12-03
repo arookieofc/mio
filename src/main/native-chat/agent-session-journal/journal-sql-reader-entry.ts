@@ -31,7 +31,7 @@ import {
   type JournalReaderReplyCreditGrant
 } from './journal-sql-reader-reply-credit'
 
-installWorkerSendLedger('mio-journal-sql-reader')
+installWorkerSendLedger('orca-journal-sql-reader')
 
 if (
   !parentPort ||

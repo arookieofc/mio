@@ -1,7 +1,7 @@
-import { MioRuntimeWithHandleMobileSubscribe } from './mobile-terminal-subscribe'
+import { OrcaRuntimeWithHandleMobileSubscribe } from './mobile-terminal-subscribe'
 import { clampTerminalViewport } from '../../../../shared/terminal/viewport/terminal-viewport'
 
-export abstract class MioRuntimeWithHandleMobileSubscribeInternal extends MioRuntimeWithHandleMobileSubscribe {
+export abstract class OrcaRuntimeWithHandleMobileSubscribeInternal extends OrcaRuntimeWithHandleMobileSubscribe {
   protected async handleMobileSubscribeInternal(
     ptyId: string,
     clientId: string,

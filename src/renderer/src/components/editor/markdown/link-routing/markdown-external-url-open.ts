@@ -17,7 +17,7 @@ export function openMarkdownExternalUrl(
     state: AppState
     worktreeId: string | null
     sourceOwner: HttpLinkSourceOwner
-    destination: 'mio' | 'system'
+    destination: 'orca' | 'system'
   }
 ): void {
   if (sourceOwner.kind === 'unknown') {

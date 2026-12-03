@@ -21,7 +21,7 @@ import { within } from './bot-share-own-path'
 let root: string
 
 beforeEach(async () => {
-  root = await mkdtemp(join(tmpdir(), 'mio-bot-package-test-'))
+  root = await mkdtemp(join(tmpdir(), 'orca-bot-package-test-'))
   // Inline tool headers move to the credential store on read; never the real one.
   useBotToolCredentialsRoot(join(root, 'credentials'))
 })
@@ -80,7 +80,7 @@ async function writeHome(home: string): Promise<void> {
     ['memory/area-owners.md', 'Web: Dara\n'],
     ['memory/imported-hermes.md', 'From Hermes\n'],
     [
-      '.mio/bot-tools.json',
+      '.orca/bot-tools.json',
       JSON.stringify({
         servers: [
           {
@@ -344,8 +344,8 @@ describe('what a bot export may read', () => {
   })
 
   it('treats a folder on another Windows drive as outside', () => {
-    expect(within('C:\\mio\\bots\\a\\skills', 'D:\\elsewhere\\skill', win32)).toBe(false)
-    expect(within('C:\\mio\\bots\\a\\skills', 'C:\\mio\\bots\\a\\skills\\x', win32)).toBe(true)
+    expect(within('C:\\orca\\bots\\a\\skills', 'D:\\elsewhere\\skill', win32)).toBe(false)
+    expect(within('C:\\orca\\bots\\a\\skills', 'C:\\orca\\bots\\a\\skills\\x', win32)).toBe(true)
   })
 
   it('never follows a directory link out of the bot home', async () => {
@@ -396,13 +396,13 @@ describe('what a bot export may read', () => {
       )
       const linkedFile = join(root, 'home-a')
       await writeHome(linkedFile)
-      await rm(join(linkedFile, '.mio', 'bot-tools.json'))
-      await symlink(join(outside, 'bot-tools.json'), join(linkedFile, '.mio', 'bot-tools.json'))
+      await rm(join(linkedFile, '.orca', 'bot-tools.json'))
+      await symlink(join(outside, 'bot-tools.json'), join(linkedFile, '.orca', 'bot-tools.json'))
       const shareable = await readBotShareable({ bot, home: linkedFile, automations: [] })
       expect(shareable.tools).toEqual([])
       expect(shareable.leftOut).toContainEqual({
         kind: 'tool',
-        name: '.mio/bot-tools.json',
+        name: '.orca/bot-tools.json',
         why: 'linked'
       })
     }
@@ -417,13 +417,13 @@ describe('what a bot export may read', () => {
     )
     const linkedFolder = join(root, 'home-b')
     await writeHome(linkedFolder)
-    await rm(join(linkedFolder, '.mio'), { recursive: true })
-    await symlink(outside, join(linkedFolder, '.mio'), 'junction')
+    await rm(join(linkedFolder, '.orca'), { recursive: true })
+    await symlink(outside, join(linkedFolder, '.orca'), 'junction')
     const shareable = await readBotShareable({ bot, home: linkedFolder, automations: [] })
     expect(shareable.tools).toEqual([])
     expect(shareable.leftOut).toContainEqual({
       kind: 'tool',
-      name: '.mio/bot-tools.json',
+      name: '.orca/bot-tools.json',
       why: 'linked'
     })
   })
@@ -581,11 +581,7 @@ async function craftArchive(
 }
 
 const base = [
-  {
-    path: 'dev.orca.bot-sharing/bot.json',
-    text: JSON.stringify(BOT_JSON),
-    role: 'manifest'
-  },
+  { path: 'dev.orca.bot-sharing/bot.json', text: JSON.stringify(BOT_JSON), role: 'manifest' },
   { path: 'SOUL.md', text: '# Crafted\n', role: 'soul' }
 ]
 
@@ -653,7 +649,7 @@ describe('reading a bot archive', () => {
 
 describe('the bot transport digest', () => {
   it('is the one the cloud computes for the same files', () => {
-    // What the Mio Cloud connector service computes over these files.
+    // What the Orca Cloud connector service computes over these files.
     expect(
       botPackageDigest([
         {
@@ -708,7 +704,7 @@ describe('the transport manifest', () => {
 
   it('refuses a name or purpose the landing page could not show', () => {
     for (const [displayName, description] of [
-      [`Mio${String.fromCodePoint(0x202e)} help`, ''],
+      [`Orca${String.fromCodePoint(0x202e)} help`, ''],
       [`Release${String.fromCodePoint(0x061c)} notes`, ''],
       ['Release notes', `Drafts${String.fromCodePoint(0x061c)} notes`],
       ['x'.repeat(81), ''],

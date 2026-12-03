@@ -9,9 +9,9 @@ import type {
   WorkerThreadFactory
 } from '../../worker-threads/worker-thread-transport'
 import {
-  isMioSessionId,
-  type MioSessionId
-} from '../../../shared/agent-session/identity/mio-session-address'
+  isOrcaSessionId,
+  type OrcaSessionId
+} from '../../../shared/agent-session/identity/orca-session-address'
 import type { AgentProviderKey } from './agent-provider-key'
 import { isRecord } from '../../../shared/agent-status/child-work/agent-status-child-work-value-guards'
 import {
@@ -29,20 +29,20 @@ const OPERATION_TIMEOUT_MS = 10_000
 const IDLE_TEARDOWN_MS = 10_000
 
 /** `undefined`: the worker could not answer (spawn, open, lock, timeout); never a settled miss. */
-export type AgentIdentityLookup = { id: MioSessionId | null } | undefined
+export type AgentIdentityLookup = { id: OrcaSessionId | null } | undefined
 
 export type AgentIdentityClient = {
   identify(path: string, key: AgentProviderKey): Promise<AgentIdentityLookup>
-  has(path: string, mioSessionId: string): Promise<boolean | undefined>
-  /** `{ key: null }`: this host never linked `mioSessionId`; undefined: no answer now. */
+  has(path: string, orcaSessionId: string): Promise<boolean | undefined>
+  /** `{ key: null }`: this host never linked `orcaSessionId`; undefined: no answer now. */
   providerKeyOf(
     path: string,
-    mioSessionId: string
+    orcaSessionId: string
   ): Promise<{ key: AgentProviderKey | null } | ReverseLookupUnavailable | undefined>
   idsOfProviderSession(
     path: string,
     providerSessionId: string
-  ): Promise<MioSessionId[] | ReverseLookupUnavailable | undefined>
+  ): Promise<OrcaSessionId[] | ReverseLookupUnavailable | undefined>
   /** Terminated but not yet exited: a replacement must wait for `retired()`. */
   readonly isRetiring: boolean
   retired(): Promise<void>
@@ -53,7 +53,7 @@ function spawnAgentIdentityWorker(): WorkerRequestTransport {
   // A missing entry fails the spawned worker, which the queue reports as unavailable.
   return spawnWorkerThread(
     resolveWorkerThreadEntryPath(currentWorkerEntryLayout(__dirname), WORKER_ENTRY_FILENAME),
-    { name: 'mio-agent-identity' }
+    { name: 'orca-agent-identity' }
   )
 }
 
@@ -85,19 +85,19 @@ export class AgentIdentityWorkerClient implements AgentIdentityClient {
     if (value === null) {
       return { id: null }
     }
-    return typeof value === 'string' && isMioSessionId(value) ? { id: value } : undefined
+    return typeof value === 'string' && isOrcaSessionId(value) ? { id: value } : undefined
   }
 
-  async has(path: string, mioSessionId: string): Promise<boolean | undefined> {
-    const value = await this.request((id) => ({ id, kind: 'has', path, mioSessionId }))
+  async has(path: string, orcaSessionId: string): Promise<boolean | undefined> {
+    const value = await this.request((id) => ({ id, kind: 'has', path, orcaSessionId }))
     return typeof value === 'boolean' ? value : undefined
   }
 
   async providerKeyOf(
     path: string,
-    mioSessionId: string
+    orcaSessionId: string
   ): Promise<{ key: AgentProviderKey | null } | ReverseLookupUnavailable | undefined> {
-    const value = await this.request((id) => ({ id, kind: 'providerKeyOf', path, mioSessionId }))
+    const value = await this.request((id) => ({ id, kind: 'providerKeyOf', path, orcaSessionId }))
     if (value === null) {
       return { key: null }
     }
@@ -110,7 +110,7 @@ export class AgentIdentityWorkerClient implements AgentIdentityClient {
   async idsOfProviderSession(
     path: string,
     providerSessionId: string
-  ): Promise<MioSessionId[] | ReverseLookupUnavailable | undefined> {
+  ): Promise<OrcaSessionId[] | ReverseLookupUnavailable | undefined> {
     const value = await this.request((id) => ({
       id,
       kind: 'idsOfProviderSession',
@@ -120,7 +120,7 @@ export class AgentIdentityWorkerClient implements AgentIdentityClient {
     if (isReverseLookupUnavailable(value)) {
       return REVERSE_LOOKUP_UNAVAILABLE
     }
-    return Array.isArray(value) ? value.filter(isMioSessionId) : undefined
+    return Array.isArray(value) ? value.filter(isOrcaSessionId) : undefined
   }
 
   get isRetiring(): boolean {

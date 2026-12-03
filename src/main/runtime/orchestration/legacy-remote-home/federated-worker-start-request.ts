@@ -1,12 +1,12 @@
 import type { OrchestrationEntryCaller } from '../addressing/orchestration-caller-identity'
-import type { MioRuntimeService } from '../../mio-runtime'
+import type { OrcaRuntimeService } from '../../orca-runtime'
 import type { OrchestrationDb } from '../db/orchestration-db'
 import type { WorkerStartInput } from '../../rpc/methods/orchestration/worker/start/worker-start-input'
 import type { WorkerStartMutation } from '../../rpc/methods/orchestration/worker/start/worker-start-mutation'
 
 export type FederatedWorkerStartRequest = {
   params: WorkerStartInput
-  runtime: MioRuntimeService
+  runtime: OrcaRuntimeService
   db: OrchestrationDb
   /** Called only once preflight passes, so a refused start binds no new Run. */
   bindRunId: () => string

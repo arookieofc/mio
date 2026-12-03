@@ -45,7 +45,7 @@ function notStopped(reason: string | null): void {
   toast.error(
     translate(
       'components.native-chat.workers.stopUnconfirmed',
-      'Mio couldn’t confirm the worker stopped.'
+      'Orca couldn’t confirm the worker stopped.'
     ),
     reason ? { description: reason } : undefined
   )

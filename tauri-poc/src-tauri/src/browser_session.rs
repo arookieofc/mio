@@ -11,8 +11,8 @@ use crate::browser_cookie_import::{clear_default_cookies, import_cookies_from_fi
 use crate::browser_cookie_source_import::import_cookies_from_browser;
 use crate::browser_session_detection::{detect_installed_browsers, DetectedBrowser};
 
-const DEFAULT_PARTITION: &str = "persist:mio-browser";
-const SESSION_PARTITION_PREFIX: &str = "persist:mio-browser-session-";
+const DEFAULT_PARTITION: &str = "persist:orca-browser";
+const SESSION_PARTITION_PREFIX: &str = "persist:orca-browser-session-";
 const METADATA_FILE_NAME: &str = "browser-session-meta.json";
 
 static NEXT_PROFILE_ID: AtomicU64 = AtomicU64::new(1);
@@ -402,7 +402,7 @@ mod tests {
             .duration_since(UNIX_EPOCH)
             .expect("system clock")
             .as_nanos();
-        std::env::temp_dir().join(format!("mio-tauri-browser-session-{suffix}.json"))
+        std::env::temp_dir().join(format!("orca-tauri-browser-session-{suffix}.json"))
     }
 
     #[test]

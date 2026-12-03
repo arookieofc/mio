@@ -162,7 +162,7 @@ function AuthForm({
           setError({
             message: translate(
               'accounts.antigravity.settingsLoadFailed',
-              "Mio couldn't load your Antigravity sign-in settings. Try again."
+              "Orca couldn't load your Antigravity sign-in settings. Try again."
             ),
             recovery: 'reload'
           })
@@ -238,7 +238,7 @@ function AuthForm({
           setError({
             message: t(
               'accounts.antigravity.settingsSaveFailed',
-              "Mio couldn't save your Antigravity sign-in settings. Try again."
+              "Orca couldn't save your Antigravity sign-in settings. Try again."
             ),
             recovery: null
           })

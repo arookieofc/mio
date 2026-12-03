@@ -1,13 +1,13 @@
 import type { RuntimeTerminalSend } from '../../../../../../../../shared/terminal/runtime/runtime-terminal-send-contract'
-import type { MioRuntimeService } from '../../../../../../mio-runtime'
+import type { OrcaRuntimeService } from '../../../../../../orca-runtime'
 import type { OrchestrationDb } from '../../../../../../orchestration/db/orchestration-db'
 import {
-  formatMioSessionAddress,
-  isMioSessionId
-} from '../../../../../../../../shared/agent-session/identity/mio-session-address'
-import { canonicalMioSessionId } from '../../../../../../orchestration/addressing/session-lineage/canonical-mio-session-id'
+  formatOrcaSessionAddress,
+  isOrcaSessionId
+} from '../../../../../../../../shared/agent-session/identity/orca-session-address'
+import { canonicalOrcaSessionId } from '../../../../../../orchestration/addressing/session-lineage/canonical-orca-session-id'
 import {
-  mioSessionIdOrHandle,
+  orcaSessionIdOrHandle,
   resolveDispatchAssigneeParty
 } from '../../../../../../orchestration/addressing/orchestration-party'
 import { buildDispatchPreamble } from '../../../../../../orchestration/workers/launch/worker-dispatch-preamble'
@@ -29,7 +29,7 @@ type StructuredSession = Awaited<ReturnType<typeof createStructuredWorkerSession
  * PTY writes return queued/accepted; structured turns may stay held while agents start. Unobserved starts remain unknown, never torn down.
  * Busy chat tasks queue as cards, like input waiting in busy terminals. */
 export async function deliverWorkerDispatchPreamble(args: {
-  runtime: MioRuntimeService
+  runtime: OrcaRuntimeService
   db: OrchestrationDb
   structuredSession: StructuredSession
   terminalHandle: string
@@ -50,7 +50,7 @@ export async function deliverWorkerDispatchPreamble(args: {
   structuredTurnStart?: WorkerTurnStartObservation
 }> {
   const { runtime, structuredSession, terminalHandle } = args
-  // A reused structured worker is a chat too, though its handle is not an Mio session ID.
+  // A reused structured worker is a chat too, though its handle is not an Orca session ID.
   const chat = structuredSession
     ? null
     : chatAssigneeOf(resolveDispatchAssigneeParty(terminalHandle, args.db))
@@ -60,14 +60,14 @@ export async function deliverWorkerDispatchPreamble(args: {
     taskId: args.taskId,
     dispatchId: args.dispatchId,
     taskSpec: args.taskSpec,
-    coordinatorHandle: mioSessionIdOrHandle(args.coordinatorHandle, args.db),
+    coordinatorHandle: orcaSessionIdOrHandle(args.coordinatorHandle, args.db),
     coordinatedFrom: args.db.getPeerRun(args.runId)?.home_label,
-    // Its mailbox stays keyed by the handle; its commands name its Mio session ID, which binds to it.
+    // Its mailbox stays keyed by the handle; its commands name its Orca session ID, which binds to it.
     workerHandle:
-      structuredSession && isMioSessionId(structuredSession.identity.sessionId)
-        ? formatMioSessionAddress(canonicalMioSessionId(structuredSession.identity.sessionId))
+      structuredSession && isOrcaSessionId(structuredSession.identity.sessionId)
+        ? formatOrcaSessionAddress(canonicalOrcaSessionId(structuredSession.identity.sessionId))
         : chat
-          ? formatMioSessionAddress(chat)
+          ? formatOrcaSessionAddress(chat)
           : terminalHandle,
     devMode: args.devMode,
     ...runtime.getTerminalOrchestrationCliTarget(terminalHandle),
@@ -107,9 +107,9 @@ export async function deliverWorkerDispatchPreamble(args: {
                 verdict: 'unobserved',
                 agentStarting: true,
                 reason:
-                  "The worker's agent hasn't finished starting. Mio holds the task and hands it " +
+                  "The worker's agent hasn't finished starting. Orca holds the task and hands it " +
                   `over once the agent is up. If the start fails, or the agent isn't up within ${agentStartCeilingText()}, ` +
-                  'Mio sends an error report.'
+                  'Orca sends an error report.'
               }
             : {
                 verdict: 'unobserved',
@@ -150,7 +150,7 @@ export async function deliverWorkerDispatchPreamble(args: {
   }
 }
 
-/** The startup ceiling after which Mio fails a structured agent's start, as a person reads it. */
+/** The startup ceiling after which Orca fails a structured agent's start, as a person reads it. */
 export function agentStartCeilingText(): string {
   const minutes = STRUCTURED_AGENT_SESSION_STARTUP_CEILING_MS / 60_000
   return Number.isInteger(minutes)
@@ -183,7 +183,7 @@ function chatTaskTurnStart(delivery: ChatTaskDelivery): WorkerTurnStartObservati
 
 /** Who the task is from, for a worker whose chat shows the sender. */
 function workerTaskSource(args: {
-  runtime: MioRuntimeService
+  runtime: OrcaRuntimeService
   db: OrchestrationDb
   dispatchId: string
   runId: string

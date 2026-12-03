@@ -1,16 +1,16 @@
 /** Resolve structured coordinators through session authority, as pane/incarnation getters do.
  * showTerminal requires a real PTY; fabricating its writable fields would break terminal verbs for chat workers. */
 
-import type { MioRuntimeService } from '../../../mio-runtime'
+import type { OrcaRuntimeService } from '../../../orca-runtime'
 import type { OrchestrationEntryCaller } from '../../../orchestration/addressing/orchestration-caller-identity'
 import { isStructuredWorkerHandle } from '../../../../../shared/orchestration/workers/structured-worker-handle'
 
 export async function resolveDispatchCallerWorktreeId(
-  runtime: Pick<MioRuntimeService, 'showTerminal' | 'getOrchestrationDispatchAuthority'>,
+  runtime: Pick<OrcaRuntimeService, 'showTerminal' | 'getOrchestrationDispatchAuthority'>,
   callerHandle: string,
   callerSession: OrchestrationEntryCaller | undefined
 ): Promise<string> {
-  // A paired Mio has no workspace here, so `current` and `new-child` refuse as for an unmanaged one.
+  // A paired Orca has no workspace here, so `current` and `new-child` refuse as for an unmanaged one.
   if (callerSession?.kind === 'peer') {
     return PEER_COORDINATOR_HAS_NO_WORKSPACE
   }

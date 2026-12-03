@@ -19,18 +19,18 @@ export function requirePluginPathArg(ctx: HandlerContext, flag: string): string 
 
 /**
  * Authoring commands read and write the files of the machine that runs them. Why refuse a bridged
- * shell: there the CLI runs on the Mio host, so the caller's paths would name the wrong machine.
+ * shell: there the CLI runs on the Orca host, so the caller's paths would name the wrong machine.
  */
 export function resolveLocalPluginPath(
   ctx: HandlerContext,
   value: string,
   command: string
 ): string {
-  rejectRemoteSelectionFlags(ctx.flags, `mio plugin ${command}; it works on local files`)
-  if (process.env.MIO_CLI_CWD) {
+  rejectRemoteSelectionFlags(ctx.flags, `orca plugin ${command}; it works on local files`)
+  if (process.env.ORCA_CLI_CWD) {
     throw new RuntimeClientError(
       'invalid_environment',
-      `mio plugin ${command} works on the files of the machine that runs it, but this shell forwards mio to the Mio host. Write and check the plugin files on this machine directly, or run the command on the Mio host.`
+      `orca plugin ${command} works on the files of the machine that runs it, but this shell forwards orca to the Orca host. Write and check the plugin files on this machine directly, or run the command on the Orca host.`
     )
   }
   return isAbsolute(value) ? value : resolve(ctx.cwd, value)

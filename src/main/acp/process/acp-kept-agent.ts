@@ -44,7 +44,7 @@ const ACP_RELAY_KEEP: ProviderRelayKeepSpec = {
   requests: [SET_MODEL]
 }
 
-/** With the dialect's fixed housekeeping replies; never one for a request Mio shows the person. */
+/** With the dialect's fixed housekeeping replies; never one for a request Orca shows the person. */
 function acpRelayKeep(dialect: AcpLaunchSpec['dialect']): ProviderRelayKeepSpec {
   const replies = Object.entries(dialect.detachedReplies ?? {}).filter(
     ([method]) => dialect.request?.(method, {}) === undefined
@@ -54,7 +54,7 @@ function acpRelayKeep(dialect: AcpLaunchSpec['dialect']): ProviderRelayKeepSpec 
     : ACP_RELAY_KEEP
 }
 
-/** A pid's start time; a kept agent that ended while Mio was closed still hands on its output,
+/** A pid's start time; a kept agent that ended while Orca was closed still hands on its output,
  *  under a start time no live process has, so recovery never mistakes another one for it. */
 export const keptAcpStartTime =
   (relayed: AcpRelayedProcess | null, read = readProcessStartTimeMs) =>
@@ -189,7 +189,7 @@ export function restorableAcpSession(
   kept: AcpKeptAgent,
   sessionId: string | undefined
 ): AcpSessionStarted | null {
-  // One that ended while Mio was closed still opens, so its last output reaches the chat first.
+  // One that ended while Orca was closed still opens, so its last output reaches the chat first.
   const { initialize, sessionStart, modelId } = kept
   if (!initialize || !sessionStart) {
     return null
@@ -293,7 +293,7 @@ export async function launchRelayedAcpAgent(
   if (relayed && input.abandoned()) {
     void relayed.managed.close().catch(() => undefined)
   }
-  // One launched with other MCP servers from Mio (one turned off since) lacks this launch's tools.
+  // One launched with other MCP servers from Orca (one turned off since) lacks this launch's tools.
   const stale =
     appBound ||
     (relayed?.reattached === true &&

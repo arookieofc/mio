@@ -33,11 +33,11 @@ const WORKER_ENV_ALLOWLIST = [
   'PATHEXT',
   'PROCESSOR_ARCHITECTURE',
   'NUMBER_OF_PROCESSORS',
-  // Windows profile folders (paths, not credentials): the `mio` CLI finds the running app under %APPDATA%.
+  // Windows profile folders (paths, not credentials): the `orca` CLI finds the running app under %APPDATA%.
   'APPDATA',
   'LOCALAPPDATA',
-  // The profile Mio runs from (a path, not a credential), so a worker's `mio` CLI reaches this app.
-  'MIO_USER_DATA_PATH',
+  // The profile Orca runs from (a path, not a credential), so a worker's `orca` CLI reaches this app.
+  'ORCA_USER_DATA_PATH',
   // The user's TLS trust settings (paths and a flag, not credentials), so corporate CAs verify.
   'NODE_EXTRA_CA_CERTS',
   'NODE_USE_SYSTEM_CA',
@@ -67,7 +67,7 @@ export function buildPluginWorkerEnv(
     }
   }
   if (userDataPath) {
-    env.MIO_USER_DATA_PATH = userDataPath
+    env.ORCA_USER_DATA_PATH = userDataPath
   }
   removeChromiumDisabledSessionBus(env)
   // Workers have no terminal; a git credential prompt would hang or grab the launching terminal.
@@ -76,7 +76,7 @@ export function buildPluginWorkerEnv(
   return env
 }
 
-/** The environment a worker starts with, naming the profile this Mio runs from. */
+/** The environment a worker starts with, naming the profile this Orca runs from. */
 export function pluginWorkerEnv(): Record<string, string> {
   const userDataPath = hasAppEnvironment() ? getAppEnvironment().getPath('userData') : undefined
   return buildPluginWorkerEnv(process.env, process.platform, userDataPath)

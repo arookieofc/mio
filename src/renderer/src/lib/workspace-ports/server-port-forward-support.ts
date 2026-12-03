@@ -3,12 +3,12 @@ import { readCachedRuntimeEnvironmentCapability } from '@/runtime/rpc/compatibil
 import { resolveOwner } from '@/lib/workspace/ownership/resolve-owner'
 import type { WorktreeOperationRouteState } from '@/lib/workspace/ownership/worktree-operation-route'
 import {
-  getMiodSshDeployment,
-  type MiodDeploymentLink
+  getOrcadSshDeployment,
+  type OrcadDeploymentLink
 } from '../../../../shared/remote-runtime/host-catalog/runtime-environments'
 
 type ServerPortForwardState = Omit<WorktreeOperationRouteState, 'runtimeEnvironments'> & {
-  runtimeEnvironments?: readonly { id: string; miodDeployment?: MiodDeploymentLink }[]
+  runtimeEnvironments?: readonly { id: string; orcadDeployment?: OrcadDeploymentLink }[]
   /** This desktop's own SSH targets; a paired server's targets live on that server. */
   sshTargetLabels?: ReadonlyMap<string, string>
 }
@@ -20,12 +20,12 @@ export function registerServerPortForwardStateAccessor(fn: () => ServerPortForwa
   readOwnerState = fn
 }
 
-/** A server Mio deployed over SSH forwards through that SSH connection, as its Ports panel does. */
+/** A server Orca deployed over SSH forwards through that SSH connection, as its Ports panel does. */
 export function serverSshForwardTargetId(environmentId: string): string | null {
   const environment = readOwnerState?.()?.runtimeEnvironments?.find(
     (candidate) => candidate.id === environmentId
   )
-  return (environment && getMiodSshDeployment(environment)?.sshTargetId) || null
+  return (environment && getOrcadSshDeployment(environment)?.sshTargetId) || null
 }
 
 /** Whether this desktop can forward an SSH host's localhost ports over its own connection to it. */

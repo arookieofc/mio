@@ -20,7 +20,7 @@ export function getPluginDir(home = getHermesHome()): string {
   return join(home, 'plugins', HERMES_PLUGIN_NAME)
 }
 
-/** Named profiles (`hermes -p <name>`) that carry an Mio-managed copy of the plugin. */
+/** Named profiles (`hermes -p <name>`) that carry an Orca-managed copy of the plugin. */
 export function listManagedProfileHomes(): string[] {
   const profilesDir = join(getHermesHome(), 'profiles')
   let names: string[]
@@ -58,7 +58,7 @@ export function writeConfigFile(configPath: string, content: string): void {
 }
 
 export const UNMANAGED_HERMES_PLUGIN_DETAIL =
-  'Hermes mio-status plugin exists but is not Mio-managed'
+  'Hermes orca-status plugin exists but is not Orca-managed'
 
 function isNoEntryError(error: unknown): boolean {
   return typeof error === 'object' && error !== null && 'code' in error && error.code === 'ENOENT'

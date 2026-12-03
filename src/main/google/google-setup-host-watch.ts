@@ -4,7 +4,7 @@
 import { folderWorkspaceKey } from '../../shared/workspace/identity/workspace-scope'
 import { setPageTextWithheld } from '../browser/agent-browser/agent-browser-withheld-page-text'
 import { setClientDownloadClaimant } from '../runtime/browser/downloads/client-download-claims'
-import type { MioRuntimeService } from '../runtime/mio-runtime'
+import type { OrcaRuntimeService } from '../runtime/orca-runtime'
 import { resolveGoogleConnect } from './google-connect-slot'
 import {
   googleSetupClientDownloadClaimant,
@@ -20,13 +20,13 @@ export type GoogleSetupHostBrowser = {
   /** This host's own browser (a desktop window or an offscreen one) saves its downloads here. */
   setStandingDownloadClaim(resolver: StandingDownloadClaimResolver | null): void
   getWorktreeIdForTab(browserPageId: string): string | undefined
-  /** Mio's own folder for a key while it's imported; never a workspace. */
+  /** Orca's own folder for a key while it's imported; never a workspace. */
   keyStagingDir: string
 }
 
 /** Installs the watches; the returned function removes them. */
 export function installGoogleSetupHostWatch(
-  runtime: MioRuntimeService,
+  runtime: OrcaRuntimeService,
   browser?: GoogleSetupHostBrowser
 ): () => void {
   const botWorkspace = (botId: string): string | null => {

@@ -5,16 +5,17 @@ import { fileURLToPath } from 'node:url'
 import { assertReadyHidden, connectDevelopmentRenderer } from './hidden-renderer-connection.mjs'
 
 const root = resolve(fileURLToPath(new URL('../..', import.meta.url)))
-const endpoint = process.env.MIO_TAURI_CDP_ENDPOINT ?? 'http://127.0.0.1:9224'
+const endpoint = process.env.ORCA_TAURI_CDP_ENDPOINT ?? 'http://127.0.0.1:9224'
 assert.equal(new URL(endpoint).hostname, '127.0.0.1', 'Only a local CDP endpoint is allowed.')
-assert.equal(process.env.MIO_BACKGROUND_LAUNCH, '1', 'Run checks with MIO_BACKGROUND_LAUNCH=1.')
-const profile = process.env.MIO_TAURI_RUNTIME_PROFILE ?? resolve(root, '.cache/tauri-miod-profile')
+assert.equal(process.env.ORCA_BACKGROUND_LAUNCH, '1', 'Run checks with ORCA_BACKGROUND_LAUNCH=1.')
+const profile =
+  process.env.ORCA_TAURI_RUNTIME_PROFILE ?? resolve(root, '.cache/tauri-orcad-profile')
 const screenshotDirectory = resolve(root, '.cache/tauri-restart-check')
 const connections = new Set()
 
 async function runtimeIdentity() {
   const { pid, runtimeId } = JSON.parse(
-    await readFile(resolve(profile, 'mio-runtime.json'), 'utf8')
+    await readFile(resolve(profile, 'orca-runtime.json'), 'utf8')
   )
   return { pid, runtimeId }
 }

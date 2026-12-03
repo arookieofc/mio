@@ -11,7 +11,7 @@ import {
   type SyncCallRecord
 } from './main-sync-calls'
 
-export const EVENT_LOOP_DELAY_PROBE_ENV = 'MIO_EVENT_LOOP_DELAY_PROBE'
+export const EVENT_LOOP_DELAY_PROBE_ENV = 'ORCA_EVENT_LOOP_DELAY_PROBE'
 /** Appended in the process's userData directory, one line per window. */
 export const EVENT_LOOP_DELAY_REPORT_FILE = 'event-loop-delay.ndjson'
 
@@ -39,7 +39,7 @@ const LONG_GAP_MS = 1_000
 const SYNC_CALL_LABEL_CHARS = 160
 
 export type EventLoopDelayWindow = {
-  process: 'main' | 'miod'
+  process: 'main' | 'orcad'
   pid: number
   /** Epoch ms at the end of the window, so a test can match it to its own phases. */
   t: number
@@ -92,7 +92,7 @@ export type EventLoopStallSummaryOptions = {
 }
 
 export function isEventLoopDelayProbeEnabled(env: NodeJS.ProcessEnv = process.env): boolean {
-  return Boolean(env.MIO_E2E_USER_DATA_DIR) || env[EVENT_LOOP_DELAY_PROBE_ENV] === '1'
+  return Boolean(env.ORCA_E2E_USER_DATA_DIR) || env[EVENT_LOOP_DELAY_PROBE_ENV] === '1'
 }
 
 /** Timer drift per tick, given the time and the process's cumulative CPU ms at each tick; tick returns the delay to the next one. */

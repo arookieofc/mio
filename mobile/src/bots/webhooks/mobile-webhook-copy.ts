@@ -109,7 +109,7 @@ export function webhookHostLine(
   if (host === 'host_needs_update') {
     return t(
       'bots.webhooks.hostNeedsUpdate',
-      'Your Mio needs an update before {{bot}} can do this.',
+      'Your Orca needs an update before {{bot}} can do this.',
       { bot: botName }
     )
   }

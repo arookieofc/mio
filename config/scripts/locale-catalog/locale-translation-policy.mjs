@@ -60,7 +60,7 @@ export const NEVER_TRANSLATE_VALUES = new Set([
   'OpenClaw',
   'OpenCode',
   'OpenCode Go',
-  'Mio',
+  'Orca',
   'Pi',
   'PostHog',
   'Qwen Code',
@@ -156,7 +156,7 @@ export const NEVER_TRANSLATE_VALUES = new Set([
   '/home/user',
   '/home/user/project',
   '/path/to/destination',
-  '.mio/issue-command',
+  '.orca/issue-command',
   'PLAN.md',
   'feat/mobile-page',
   'sk-...',
@@ -208,11 +208,11 @@ export const NEVER_TRANSLATE_VALUES = new Set([
   '/signup',
   'npm run dev',
   'nbformat',
-  'mio.yaml',
+  'orca.yaml',
   'upstream',
   'LIN-329',
   'GH #1799',
-  'mio · zsh'
+  'orca · zsh'
 ])
 
 export const NATIVE_PICKER_LABELS = {
@@ -268,7 +268,7 @@ export function shouldPreserveEnglishValue(enValue, key = '') {
   if (!enValue?.trim()) {
     return true
   }
-  if (/^https?:\/\//.test(enValue) || enValue.startsWith('mio://')) {
+  if (/^https?:\/\//.test(enValue) || enValue.startsWith('orca://')) {
     return true
   }
   if (isEnglishOnlyKey(key)) {
@@ -364,7 +364,7 @@ function applyCjkLatinTermSpacing(localeValue, locale) {
       '$1 $2'
     )
   if (locale === 'ko') {
-    // Re-glue Korean particles only at whole-token boundaries (Mio 에/PR 을); keep content-word spaces (Jira 이슈/Mio 로고/agent 에뮬레이터).
+    // Re-glue Korean particles only at whole-token boundaries (Orca 에/PR 을); keep content-word spaces (Jira 이슈/Orca 로고/agent 에뮬레이터).
     result = result.replace(
       new RegExp(
         `(${CJK_LATIN_SPACED_TERM_PATTERN}) ((?:에서|에게|에는|에선|으로|로서|로써|부터|까지|보다|처럼|은|는|이|가|을|를|와|과|의|에|로|도|만)+)(?=$|[\\s.,!?…·:;)\\]}"'」』])`,
@@ -439,19 +439,19 @@ export function repairTranslatedValue({ key, enValue, localeValue, locale }) {
     result = applyCjkLatinTermSpacing(result, locale)
   }
 
-  if (enValue.includes('mio://')) {
-    result = result.replace(/虎鲸:\/\//g, 'mio://')
+  if (enValue.includes('orca://')) {
+    result = result.replace(/虎鲸:\/\//g, 'orca://')
   }
 
-  if (enValue === 'Mio' || enValue.startsWith('Mio ')) {
+  if (enValue === 'Orca' || enValue.startsWith('Orca ')) {
     result = result
-      .replaceAll('虎鲸', 'Mio')
-      .replaceAll('逆戟鲸', 'Mio')
-      .replaceAll('シャチ', 'Mio')
+      .replaceAll('虎鲸', 'Orca')
+      .replaceAll('逆戟鲸', 'Orca')
+      .replaceAll('シャチ', 'Orca')
   }
 
-  if (enValue.includes('mio://')) {
-    result = result.replace(/シャチ:\/\//g, 'mio://')
+  if (enValue.includes('orca://')) {
+    result = result.replace(/シャチ:\/\//g, 'orca://')
   }
 
   return result
@@ -513,22 +513,22 @@ export function repairCatalog(enCatalog, localeCatalog, locale) {
 
   if (localeCatalog.menu) {
     if (locale === 'zh') {
-      if (localeCatalog.menu.exploreMio !== '探索 Mio') {
-        localeCatalog.menu.exploreMio = '探索 Mio'
+      if (localeCatalog.menu.exploreOrca !== '探索 Orca') {
+        localeCatalog.menu.exploreOrca = '探索 Orca'
         repaired += 1
       }
-      if (localeCatalog.menu.gettingStarted !== 'Mio 入门') {
-        localeCatalog.menu.gettingStarted = 'Mio 入门'
+      if (localeCatalog.menu.gettingStarted !== 'Orca 入门') {
+        localeCatalog.menu.gettingStarted = 'Orca 入门'
         repaired += 1
       }
     }
     if (locale === 'ko') {
-      if (localeCatalog.menu.exploreMio !== 'Mio 둘러보기') {
-        localeCatalog.menu.exploreMio = 'Mio 둘러보기'
+      if (localeCatalog.menu.exploreOrca !== 'Orca 둘러보기') {
+        localeCatalog.menu.exploreOrca = 'Orca 둘러보기'
         repaired += 1
       }
-      if (localeCatalog.menu.gettingStarted !== 'Mio 시작하기') {
-        localeCatalog.menu.gettingStarted = 'Mio 시작하기'
+      if (localeCatalog.menu.gettingStarted !== 'Orca 시작하기') {
+        localeCatalog.menu.gettingStarted = 'Orca 시작하기'
         repaired += 1
       }
     }

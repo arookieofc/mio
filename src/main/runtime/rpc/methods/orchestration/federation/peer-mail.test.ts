@@ -14,7 +14,7 @@ import { botChat, DANA_ASKER, DANA_OPENER, runningTurnReads } from './sending-bo
 import { turnActsForOwner } from '../../../../../bots/bot-request-asker'
 import type { StructuredAgentSessionHost } from '../../../../../native-chat/agent-session-wire/host/structured-agent-session-host'
 import { setStructuredAgentSessionHost } from '../../../../../native-chat/agent-session-wire/host/structured-agent-session-registry'
-import { MioRuntimeService } from '../../../../mio-runtime'
+import { OrcaRuntimeService } from '../../../../orca-runtime'
 import { OrchestrationDb } from '../../../../orchestration/db/orchestration-db'
 import type { OrchestrationEnvironmentTransport } from '../../../../orchestration/federation/environment-transport'
 import type { OrchestrationSessionCaller } from '../../../../orchestration/addressing/orchestration-caller-identity'
@@ -24,7 +24,7 @@ import { ORCHESTRATION_METHODS } from '../orchestration'
 import { ORCHESTRATION_REPLY_METHOD } from '../messaging/reply-method'
 import { notifyPeerMailQueued } from '../../../../orchestration/federation/peer-mail/peer-mail-waiters'
 import { structuredMailMessage } from '../../../../orchestration/mailbox/structured-mail/structured-mail-source'
-import { MioRuntimeRpcServer } from '../../../server/runtime-rpc'
+import { OrcaRuntimeRpcServer } from '../../../server/runtime-rpc'
 import { STATUS_METHODS } from '../../host-management/status'
 import { TERMINAL_QUERY_METHODS } from '../../terminal/terminal-query-methods'
 
@@ -39,12 +39,12 @@ vi.mock(
 
 const A_PANE = 'tab_a:aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'
 const B_PANE = 'tab_b:bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb'
-const CHAT_ON_A = 'mio_session_id:11111111-1111-4111-8111-111111111111'
-const CHAT_ON_B = 'mio_session_id:22222222-2222-4222-8222-222222222222'
+const CHAT_ON_A = 'orca_session_id:11111111-1111-4111-8111-111111111111'
+const CHAT_ON_B = 'orca_session_id:22222222-2222-4222-8222-222222222222'
 
-type Side = { db: OrchestrationDb; runtime: MioRuntimeService; dispatcher: RpcDispatcher }
+type Side = { db: OrchestrationDb; runtime: OrcaRuntimeService; dispatcher: RpcDispatcher }
 
-describe('agent mail between paired Mio servers', () => {
+describe('agent mail between paired Orca servers', () => {
   let dir: string
   let a: Side
   let b: Side
@@ -52,7 +52,7 @@ describe('agent mail between paired Mio servers', () => {
   let bClientKind: 'runtime' | 'mobile'
   let aCredential: string
   let hasEnvironment: () => boolean
-  const cliServers = new Map<Side, MioRuntimeRpcServer>()
+  const cliServers = new Map<Side, OrcaRuntimeRpcServer>()
 
   async function cli(side: Side, ...args: string[]) {
     for (const name of [
@@ -64,16 +64,16 @@ describe('agent mail between paired Mio servers', () => {
       'ENVIRONMENT',
       'AGENT_LAUNCH_TOKEN'
     ]) {
-      vi.stubEnv(`MIO_${name}`, '')
+      vi.stubEnv(`ORCA_${name}`, '')
     }
     for (const name of ['ID', 'INCARNATION', 'PROFILE_PATH']) {
-      vi.stubEnv(`MIO_RUNTIME_SOURCE_${name}`, '')
+      vi.stubEnv(`ORCA_RUNTIME_SOURCE_${name}`, '')
     }
     const userDataPath = join(dir, side === a ? 'cli-a' : 'cli-b')
-    vi.stubEnv('MIO_USER_DATA_PATH', userDataPath)
+    vi.stubEnv('ORCA_USER_DATA_PATH', userDataPath)
     if (!cliServers.has(side)) {
       mkdirSync(userDataPath, { recursive: true })
-      const server = new MioRuntimeRpcServer({
+      const server = new OrcaRuntimeRpcServer({
         runtime: side.runtime,
         userDataPath,
         methods: [...STATUS_METHODS, ...TERMINAL_QUERY_METHODS, ...ORCHESTRATION_METHODS]
@@ -97,7 +97,7 @@ describe('agent mail between paired Mio servers', () => {
 
   function openSide(name: string, machine: string, transport?: OrchestrationEnvironmentTransport) {
     const db = new OrchestrationDb(join(dir, `${name}.db`))
-    const runtime = new MioRuntimeService(null, undefined, {
+    const runtime = new OrcaRuntimeService(null, undefined, {
       orchestrationEnvironmentTransport: transport
     })
     vi.spyOn(runtime, 'readMachineName').mockReturnValue(machine)
@@ -152,7 +152,7 @@ describe('agent mail between paired Mio servers', () => {
   }
 
   beforeEach(() => {
-    dir = mkdtempSync(join(tmpdir(), 'mio-peer-mail-'))
+    dir = mkdtempSync(join(tmpdir(), 'orca-peer-mail-'))
     bCapabilities = (capabilities) => capabilities
     bClientKind = 'runtime'
     aCredential = 'fingerprint_a'
@@ -193,7 +193,7 @@ describe('agent mail between paired Mio servers', () => {
     const orchestrationCaller = {
       address: caller,
       terminalHandle: null,
-      mioSessionId: caller.slice('mio_session_id:'.length),
+      orcaSessionId: caller.slice('orca_session_id:'.length),
       paneKey: null
     } as unknown as OrchestrationSessionCaller
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: a test double carrying only the fields the code under test reads.
@@ -209,9 +209,9 @@ describe('agent mail between paired Mio servers', () => {
 
   /** `sending`: a bot on A whose chat's running turn opened with this message. */
   function receivingBotHome(held = false, sending?: { opener: unknown }): string[] {
-    const sessionId = CHAT_ON_B.slice('mio_session_id:'.length)
+    const sessionId = CHAT_ON_B.slice('orca_session_id:'.length)
     const { bot, record } = botChat('Docs', sessionId)
-    const senderId = CHAT_ON_A.slice('mio_session_id:'.length)
+    const senderId = CHAT_ON_A.slice('orca_session_id:'.length)
     const sender = botChat('Scout', senderId)
     const notes: string[] = []
     const host = {
@@ -248,13 +248,13 @@ describe('agent mail between paired Mio servers', () => {
   async function botAsksAcross(opener: unknown, to = 'bot:Docs') {
     receivingBotHome(false, { opener })
     const send = ORCHESTRATION_METHODS.find((method) => method.name === 'orchestration.send')!
-    const sessionId = CHAT_ON_A.slice('mio_session_id:'.length)
+    const sessionId = CHAT_ON_A.slice('orca_session_id:'.length)
     const context = {
       runtime: a.runtime,
       orchestrationCaller: {
         address: CHAT_ON_A,
         terminalHandle: null,
-        mioSessionId: sessionId,
+        orcaSessionId: sessionId,
         sessionId,
         paneKey: null
       }
@@ -293,7 +293,7 @@ describe('agent mail between paired Mio servers', () => {
       mailboxHandle: CHAT_ON_B,
       dispatchId: null,
       message,
-      cliCommand: 'mio',
+      cliCommand: 'orca',
       senderSnapshot: () => ({ name: null, agent: null }),
       followUp: undefined
     })
@@ -332,7 +332,7 @@ describe('agent mail between paired Mio servers', () => {
     )
   })
 
-  it.each(['bot:Docs', CHAT_ON_B, CHAT_ON_B.slice('mio_session_id:'.length)])(
+  it.each(['bot:Docs', CHAT_ON_B, CHAT_ON_B.slice('orca_session_id:'.length)])(
     "holds a teammate's turn on A to the teammate on B, never to the owner alone (to %s)",
     async (to) => {
       const record = await botAsksAcross(DANA_OPENER, to)
@@ -353,7 +353,7 @@ describe('agent mail between paired Mio servers', () => {
     expect(turnActsForOwner({ askers: record.askers })).toBe(true)
   })
 
-  it('still names a person a newer Mio describes in ways it does not know, and ignores fields it does not know', async () => {
+  it('still names a person a newer Orca describes in ways it does not know, and ignores fields it does not know', async () => {
     receivingBotHome()
     const { conversation_id } = a.db.openHomePeerMailConversation({
       environmentId: 'env_b',
@@ -381,8 +381,8 @@ describe('agent mail between paired Mio servers', () => {
           mood: 1
         }
       ],
-      // A field from a newer Mio, as an older one reads `askers`.
-      fromLaterMio: { depth: 2 }
+      // A field from a newer Orca, as an older one reads `askers`.
+      fromLaterOrca: { depth: 2 }
     })
     expect(result).toMatchObject({ ok: true })
     const [message] = mailFor(b, CHAT_ON_B)
@@ -564,7 +564,7 @@ describe('agent mail between paired Mio servers', () => {
       orchestrationCaller: {
         address: CHAT_ON_A,
         terminalHandle: null,
-        mioSessionId: CHAT_ON_A.slice(16),
+        orcaSessionId: CHAT_ON_A.slice(16),
         paneKey: null
       }
     } as unknown as RpcContext)
@@ -752,7 +752,7 @@ describe('agent mail between paired Mio servers', () => {
     expect(b.db.getInbox(10).filter((message) => message.subject === 'Once')).toHaveLength(1)
   })
 
-  it('refuses mail to a worker another Mio coordinates', async () => {
+  it('refuses mail to a worker another Orca coordinates', async () => {
     vi.spyOn(b.db, 'findActiveRemoteAttachmentForPane').mockImplementation((paneKey) =>
       // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: a test double carrying only the fields the code under test reads.
       paneKey === B_PANE ? ({ dispatch_id: 'ctx_remote' } as never) : undefined
@@ -781,7 +781,7 @@ describe('agent mail between paired Mio servers', () => {
     a.runtime.ensureOrchestrationFederationRelay()
     await vi.waitFor(() => expect(mailFor(a, 'term_a')).toHaveLength(1))
     const [answer] = mailFor(a, 'term_a')
-    b.db.markAsRead([first!.id], { kind: 'mio' })
+    b.db.markAsRead([first!.id], { kind: 'orca' })
 
     aCredential = 'fingerprint_a_repaired'
     await expect(
@@ -799,7 +799,7 @@ describe('agent mail between paired Mio servers', () => {
     expect(mailFor(b, 'term_b').map((message) => message.subject)).toEqual(['Second', 'Re: First'])
   })
 
-  it('acknowledges a reply replayed after this Mio reset its mail', async () => {
+  it('acknowledges a reply replayed after this Orca reset its mail', async () => {
     await mutation(a, 'orchestration.send', {
       from: 'term_a',
       on: 'devB',

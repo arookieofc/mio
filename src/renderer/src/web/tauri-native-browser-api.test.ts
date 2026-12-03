@@ -79,7 +79,7 @@ describe('Tauri browser navigation updates', () => {
     createTauriNativeBrowserWebview({
       browserPageId: 'page-1',
       container,
-      partition: 'persist:mio-browser',
+      partition: 'persist:orca-browser',
       visible: false
     })
     const seen = collectNavigationUpdates()

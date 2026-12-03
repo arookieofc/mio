@@ -48,7 +48,7 @@ export function prepareWorkerQuestionLink(
 function ownTakerKeys(caller: OrchestrationCallerIdentity): string[] {
   return [
     callerMailTaker(caller),
-    ...(caller.mioSessionId ? [sessionMailTaker(caller.mioSessionId)] : [])
+    ...(caller.orcaSessionId ? [sessionMailTaker(caller.orcaSessionId)] : [])
   ].map(mailTakerKey)
 }
 
@@ -68,7 +68,7 @@ export function linkWorkerToQuestion(
 ): WorkerQuestionLink {
   const unlinked = (why: string): WorkerQuestionLink => ({ question, linked: false, why })
   if (!caller) {
-    return unlinked("Mio can't tell which agent is starting this worker")
+    return unlinked("Orca can't tell which agent is starting this worker")
   }
   if (paired) {
     return unlinkedOnPairedComputer(question)
@@ -80,7 +80,7 @@ export function linkWorkerToQuestion(
       db.getQuestionRaw(question) !== undefined ||
       getRemoteOwnedQuestion(db, question) !== undefined)
   if (!message || !asked) {
-    return unlinked(`${question} is not a question this Mio holds`)
+    return unlinked(`${question} is not a question this Orca holds`)
   }
   const taker = callerMailTaker(caller)
   const own = ownTakerKeys(caller)
@@ -92,7 +92,7 @@ export function linkWorkerToQuestion(
       : unlinked(`${question} was taken by someone else`)
   }
   if (message.read === 1) {
-    return unlinked(`${question} was read before Mio recorded who took it`)
+    return unlinked(`${question} was read before Orca recorded who took it`)
   }
   const ownDispatch = caller.terminalHandle
     ? db.getActiveDispatchForIdentity(caller.terminalHandle, caller.paneKey ?? undefined)

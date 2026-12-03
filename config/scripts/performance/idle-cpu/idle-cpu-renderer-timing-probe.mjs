@@ -100,7 +100,7 @@ export async function startRendererTimingProbe(page) {
       return result
     }
     scheduleTimer()
-    window.__mioIdleCpuTimingProbe = {
+    window.__orcaIdleCpuTimingProbe = {
       snapshot: () => snapshot(true),
       stop: () => {
         if (timerId !== null) {
@@ -115,11 +115,11 @@ export async function startRendererTimingProbe(page) {
 }
 
 export async function snapshotRendererTimingProbe(page) {
-  return page.evaluate(() => window.__mioIdleCpuTimingProbe?.snapshot() ?? null)
+  return page.evaluate(() => window.__orcaIdleCpuTimingProbe?.snapshot() ?? null)
 }
 
 export async function stopRendererTimingProbe(page) {
-  return page.evaluate(() => window.__mioIdleCpuTimingProbe?.stop() ?? null)
+  return page.evaluate(() => window.__orcaIdleCpuTimingProbe?.stop() ?? null)
 }
 
 export async function runZustandPublications(page, count, intervalMs) {

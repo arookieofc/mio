@@ -7,7 +7,7 @@ import type {
 } from './profile-state-store-factory'
 import { createLiveProfileStateStore } from './profile-state-live-store-factory'
 
-export type ProfileStateStartupRuntime = 'desktop' | 'miod'
+export type ProfileStateStartupRuntime = 'desktop' | 'orcad'
 
 export type ProfileStateStartupAuthorityOptions = Omit<
   ProfileStateStoreFactoryOptions,
@@ -22,21 +22,21 @@ export type ProfileStateStartupAuthorityOptions = Omit<
 }
 
 export class ProfileStateStartupAuthorityError extends Error {
-  readonly code = 'miod-sqlite-authority-unsupported' as const
+  readonly code = 'orcad-sqlite-authority-unsupported' as const
 
   constructor() {
     super(
-      'miod requires SQLite database and backup support. Launch it through its pinned Node runtime.'
+      'orcad requires SQLite database and backup support. Launch it through its pinned Node runtime.'
     )
     this.name = 'ProfileStateStartupAuthorityError'
   }
 }
 
-/** Desktop and miod share the validated authority boundary. */
+/** Desktop and orcad share the validated authority boundary. */
 export async function createProfileStateStoreForStartup(
   options: ProfileStateStartupAuthorityOptions
 ): Promise<ProfileStateStoreFactoryResult> {
-  if (options.runtime === 'miod' && !isProfileStateSqliteAvailable()) {
+  if (options.runtime === 'orcad' && !isProfileStateSqliteAvailable()) {
     throw new ProfileStateStartupAuthorityError()
   }
   return createLiveProfileStateStore(options, {
@@ -45,6 +45,6 @@ export async function createProfileStateStoreForStartup(
     onFailure:
       options.onPersistenceFailure ??
       ((error) =>
-        console.error('[persistence] Saving has stopped. Restart Mio before continuing.', error))
+        console.error('[persistence] Saving has stopped. Restart Orca before continuing.', error))
   })
 }

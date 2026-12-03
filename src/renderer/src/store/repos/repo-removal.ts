@@ -176,7 +176,7 @@ export function createRepoRemovalActions(
           }
         }
 
-        get().clearMioHookTrustForRepo(projectId)
+        get().clearOrcaHookTrustForRepo(projectId)
         const repoPath = get().repos.find((repo) =>
           repoMatchesHostIdentity(repo, projectId, ownerHostId)
         )?.path

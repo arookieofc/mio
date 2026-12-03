@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { runProcess } from '@mio/process-host'
+import { runProcess } from '@orca/process-host'
 import {
   orchestrationMutationRecoveryError,
   renderCommand
@@ -31,18 +31,18 @@ describe('orchestration mutation recovery', () => {
   it.each([
     [
       'split',
-      ['mio', 'orchestration', 'send', '--pairing-code', 'split-secret', '--subject', 'status'],
+      ['orca', 'orchestration', 'send', '--pairing-code', 'split-secret', '--subject', 'status'],
       'split-secret'
     ],
     [
       'equals',
-      ['mio', 'orchestration', 'send', '--pairing-code=equals-secret', '--subject', 'status'],
+      ['orca', 'orchestration', 'send', '--pairing-code=equals-secret', '--subject', 'status'],
       'equals-secret'
     ],
     [
       'dispatch split',
       [
-        'mio',
+        'orca',
         'orchestration',
         'send',
         '--dispatch-capability',
@@ -55,7 +55,7 @@ describe('orchestration mutation recovery', () => {
     [
       'dispatch equals',
       [
-        'mio',
+        'orca',
         'orchestration',
         'send',
         '--dispatch-capability=equals-dispatch-secret',
@@ -92,7 +92,7 @@ describe('orchestration mutation recovery', () => {
         'This mail is still being delivered on devB; nothing more was applied.',
         {
           orchestrationRequestId: 'request_slow',
-          originalCommand: ['mio', 'orchestration', 'send', '--on', 'devB', '--subject', 'hi']
+          originalCommand: ['orca', 'orchestration', 'send', '--on', 'devB', '--subject', 'hi']
         }
       )
     )
@@ -103,7 +103,7 @@ describe('orchestration mutation recovery', () => {
     expect(result.data).toMatchObject({
       recovery: {
         retryCommand: [
-          'mio',
+          'orca',
           'orchestration',
           'send',
           '--on',
@@ -124,7 +124,7 @@ describe('orchestration mutation recovery', () => {
   it('keeps plain Windows cmd tokens unquoted while still quoting spaces, =, and percent signs', () => {
     const rendered = renderCommand(
       [
-        'mio-dev',
+        'orca-dev',
         'orchestration',
         'send',
         '--on',
@@ -140,7 +140,7 @@ describe('orchestration mutation recovery', () => {
     )
 
     expect(rendered).toBe(
-      'mio-dev orchestration send --on devB --subject "two words" "--note=100"^%" safe" --retry-request request_slow'
+      'orca-dev orchestration send --on devB --subject "two words" "--note=100"^%" safe" --retry-request request_slow'
     )
   })
 })

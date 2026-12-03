@@ -1,12 +1,12 @@
 import {
-  formatMioSessionAddress,
-  isMioSessionId
-} from '../../../../../shared/agent-session/identity/mio-session-address'
+  formatOrcaSessionAddress,
+  isOrcaSessionId
+} from '../../../../../shared/agent-session/identity/orca-session-address'
 import { dispatchReportMailbox } from '../../workers/reports/dispatch-report-mailbox'
 import { isDispatchAssignee } from '../dispatch-context/dispatch-lookup'
 import type { OrchestrationDb } from '../orchestration-db'
 import type { DispatchContextRow } from '../orchestration-records'
-import { currentRunCoordinatorMioSessionId } from '../runs/run-coordinator-mio-session'
+import { currentRunCoordinatorOrcaSessionId } from '../runs/run-coordinator-orca-session'
 import { exposeUtcTimestamp } from '../utc-timestamp'
 
 const text = (value: unknown): string | null => (typeof value === 'string' ? value : null)
@@ -25,7 +25,7 @@ type CoordinatorMailSnapshot = {
   latestCoordinatorSequence?: number
 }
 
-/** How much mail from above (its coordinator, or Mio for it) the worker has consumed, in any order.
+/** How much mail from above (its coordinator, or Orca for it) the worker has consumed, in any order.
  *  Mail a worker of the Run sent while its Dispatch was open (this worker's own heartbeats, its helpers'
  *  reports, a sibling's broadcast) does not count, nor does mail it has not taken yet. */
 export function readCoordinatorMailCount(db: OrchestrationDb, dispatchId: string): number {
@@ -125,15 +125,18 @@ export function coordinatorRecipients(
     const creator = db.getDispatchContextById(dispatch.creator_dispatch_id)
     add(creator?.assignee_handle)
     add(
-      creator?.assignee_mio_session_id && formatMioSessionAddress(creator.assignee_mio_session_id)
+      creator?.assignee_orca_session_id &&
+        formatOrcaSessionAddress(creator.assignee_orca_session_id)
     )
   }
   add(dispatch.creator_handle)
-  add(dispatch.creator_mio_session_id && formatMioSessionAddress(dispatch.creator_mio_session_id))
+  add(
+    dispatch.creator_orca_session_id && formatOrcaSessionAddress(dispatch.creator_orca_session_id)
+  )
   const run = db.getRun(dispatch.run_id)
   add(run?.coordinator_handle)
-  const coordinatorSession = run ? currentRunCoordinatorMioSessionId(run) : null
-  add(coordinatorSession && formatMioSessionAddress(coordinatorSession))
+  const coordinatorSession = run ? currentRunCoordinatorOrcaSessionId(run) : null
+  add(coordinatorSession && formatOrcaSessionAddress(coordinatorSession))
   const workers = nonCreatorRunWorkers(db, dispatch.id)
   for (const row of db.db
     .prepare('SELECT terminal_handle FROM run_coordinator_handles WHERE run_id = ?')
@@ -164,9 +167,9 @@ export function coordinatorReach(
       if (!Number.isNaN(worker.completedAt)) {
         return []
       }
-      const session = worker.assignee_mio_session_id
-      return session && isMioSessionId(session)
-        ? [worker.assignee_handle, formatMioSessionAddress(session)]
+      const session = worker.assignee_orca_session_id
+      return session && isOrcaSessionId(session)
+        ? [worker.assignee_handle, formatOrcaSessionAddress(session)]
         : [worker.assignee_handle]
     })
   )
@@ -175,8 +178,8 @@ export function coordinatorReach(
     if (!run) {
       return false
     }
-    const session = currentRunCoordinatorMioSessionId(run)
-    return [run.coordinator_handle, session && formatMioSessionAddress(session)].some(
+    const session = currentRunCoordinatorOrcaSessionId(run)
+    return [run.coordinator_handle, session && formatOrcaSessionAddress(session)].some(
       (handle) => !!handle && !liveWorkers.has(handle) && recipients.has(handle)
     )
   }
@@ -200,7 +203,7 @@ export function coordinatorReach(
 function nonCreatorRunWorkers(db: OrchestrationDb, dispatchId: string) {
   return db.db
     .prepare(
-      `SELECT d.id, d.assignee_handle, d.assignee_pane_key, d.assignee_mio_session_id, d.created_at, d.completed_at
+      `SELECT d.id, d.assignee_handle, d.assignee_pane_key, d.assignee_orca_session_id, d.created_at, d.completed_at
          FROM dispatch_contexts d JOIN dispatch_contexts own ON own.id = ?
         WHERE d.run_id = own.run_id AND d.id IS NOT own.creator_dispatch_id`
     )
@@ -214,7 +217,7 @@ function nonCreatorRunWorkers(db: OrchestrationDb, dispatchId: string) {
               id,
               assignee_handle: handle,
               assignee_pane_key: text(row.assignee_pane_key),
-              assignee_mio_session_id: text(row.assignee_mio_session_id),
+              assignee_orca_session_id: text(row.assignee_orca_session_id),
               createdAt: parseDispatchUtcMs(text(row.created_at)),
               completedAt: Date.parse(text(row.completed_at) ?? '')
             }

@@ -1,6 +1,6 @@
 import { isTuiAgent } from '../../../../../../../shared/agent-launch/catalog/tui-agent-config'
 import { ORCHESTRATION_WORKER_LAUNCH_PREFERENCES_RUNTIME_CAPABILITY } from '../../../../../../../shared/orchestration/orchestration-runtime-capabilities'
-import type { MioRuntimeService } from '../../../../../mio-runtime'
+import type { OrcaRuntimeService } from '../../../../../orca-runtime'
 import type { OrchestrationDb } from '../../../../../orchestration/db/orchestration-db'
 import { getRemoteDispatch } from '../../../../../orchestration/db/remote-owned/remote-dispatch-records'
 import { OrchestrationError } from '../../../../../orchestration/orchestration-error'
@@ -14,7 +14,7 @@ import {
   type RecordedWorkerLaunchOptions
 } from './launch/worker-launch-preferences'
 
-type RetryLaunchRuntime = Partial<Pick<MioRuntimeService, 'resolveOrchestrationAgentLauncher'>>
+type RetryLaunchRuntime = Partial<Pick<OrcaRuntimeService, 'resolveOrchestrationAgentLauncher'>>
 
 const REMOTE_LAUNCH_PREFERENCE_MESSAGE =
   /launch-time model selection|needs a provider\/id model|does not support effort|requested launch preferences|^--effort requires --model\.$/

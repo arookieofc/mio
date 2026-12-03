@@ -184,7 +184,7 @@ export function AntigravityAccountsSection({
       {title}
     </span>
   )
-  // A pick moves new chats between agy's own home and Mio's, which the description follows.
+  // A pick moves new chats between agy's own home and Orca's, which the description follows.
   const reread = () => void run('List', undefined, true)
   // Signing in or adding an account changes agy's login, which the account rows read again.
   // 'idle' once the status is read is a first value, so the first sign-in after mount re-reads too.

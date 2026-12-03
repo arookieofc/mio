@@ -76,9 +76,9 @@ declare global {
     Terminal?: unknown
     // Native shell capture starts before engine loading, so it can report failures that precede document startup.
     __engineErrors?: string[]
-    __mioTerminalTextScale?: unknown
-    __mioTerminalFontStyle?: unknown
-    __mioTerminalShown?: unknown
+    __orcaTerminalTextScale?: unknown
+    __orcaTerminalFontStyle?: unknown
+    __orcaTerminalShown?: unknown
   }
   const Terminal: new (options: Record<string, unknown>) => TerminalDocumentTerminal
 }
@@ -143,11 +143,11 @@ export function windowHasEngine() {
 }
 
 export function windowStart(): TerminalDocumentStart {
-  const scale = window.__mioTerminalTextScale
+  const scale = window.__orcaTerminalTextScale
   return {
     textScale: typeof scale === 'number' && scale > 0 ? scale : 1,
-    fontStyle: readTerminalFontStyle(window.__mioTerminalFontStyle, DEFAULT_TERMINAL_FONT_STYLE),
-    shown: window.__mioTerminalShown !== false
+    fontStyle: readTerminalFontStyle(window.__orcaTerminalFontStyle, DEFAULT_TERMINAL_FONT_STYLE),
+    shown: window.__orcaTerminalShown !== false
   }
 }
 

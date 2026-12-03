@@ -44,7 +44,7 @@ type UseSourceControlAgentActionStartArgs = {
   initialCwd?: string
   promptDelivery: 'auto-submit' | 'draft' | 'submit-after-ready'
   launchPlatform?: NodeJS.Platform
-  /** SSH uses plain mio; omit the local Linux mio rename in its preview. */
+  /** SSH uses plain orca; omit the local Linux orca-ide rename in its preview. */
   isRemote?: boolean
   launchSource: LaunchSource
   recoveryContext?: RuntimeGitContext | null

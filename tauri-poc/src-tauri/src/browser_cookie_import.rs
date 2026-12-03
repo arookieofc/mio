@@ -104,7 +104,7 @@ fn create_hidden_import_webview(
         .get_window("main")
         .ok_or_else(|| "main window is unavailable".to_owned())?;
     let id = NEXT_IMPORT_WEBVIEW_ID.fetch_add(1, Ordering::Relaxed);
-    let label = format!("mio-browser-cookie-import-{id}");
+    let label = format!("orca-browser-cookie-import-{id}");
     let url = Url::parse("about:blank").map_err(|error| error.to_string())?;
     let mut builder = WebviewBuilder::new(label, WebviewUrl::External(url))
         .focused(false)

@@ -179,7 +179,7 @@ export function getCommitMessageAgentSpec(agentId: TuiAgent): CommitMessageAgent
   return COMMIT_MESSAGE_AGENT_SPECS[agentId]
 }
 
-// Mio no longer runs these headless; a saved or default choice of one picks as if unset.
+// Orca no longer runs these headless; a saved or default choice of one picks as if unset.
 const RETIRED_TEXT_AGENT_IDS: ReadonlySet<unknown> = new Set(['antigravity'])
 
 export function isRetiredTextAgent(agentId: unknown): boolean {

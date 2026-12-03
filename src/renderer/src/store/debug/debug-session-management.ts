@@ -10,7 +10,7 @@ import type {
   DebugMissingAdapterOffer
 } from './debug-session-types'
 
-const FUNCTION_BREAKPOINTS_STORAGE_KEY = 'mio.debug.functionBreakpoints.v1'
+const FUNCTION_BREAKPOINTS_STORAGE_KEY = 'orca.debug.functionBreakpoints.v1'
 
 export function loadPersistedFunctionBreakpoints(): DebugFunctionBreakpoint[] {
   try {

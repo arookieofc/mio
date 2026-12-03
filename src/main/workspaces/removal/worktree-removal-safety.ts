@@ -15,24 +15,24 @@ import {
   type WorktreeProofAccess
 } from './worktree-orphan-gitdir-proof'
 
-const MIO_CREATION_SOURCES = new Set<NonNullable<WorktreeMeta['mioCreationSource']>>([
+const ORCA_CREATION_SOURCES = new Set<NonNullable<WorktreeMeta['orcaCreationSource']>>([
   'desktop',
   'runtime',
   'cli',
   'ssh'
 ])
-const MIO_OWNED_PROVENANCE_META_KEYS = [
-  'mioCreatedAt',
-  'mioCreationSource',
-  'mioCreationWorkspaceLayout',
+const ORCA_OWNED_PROVENANCE_META_KEYS = [
+  'orcaCreatedAt',
+  'orcaCreationSource',
+  'orcaCreationWorkspaceLayout',
   'automationProvenance',
   'cliProvenance',
   'creatorProvenance'
 ] as const
-type UnregisteredMioCleanupMeta = Pick<
+type UnregisteredOrcaCleanupMeta = Pick<
   WorktreeMeta,
-  | 'mioCreatedAt'
-  | 'mioCreationSource'
+  | 'orcaCreatedAt'
+  | 'orcaCreationSource'
   | 'createdAt'
   | 'createdWithAgent'
   | 'pushTarget'
@@ -156,33 +156,33 @@ export async function canSafelyRemoveOrphanedWorktreeDirectory(
   })
 }
 
-export function canCleanupUnregisteredMioWorktreeDirectory(args: {
-  meta: UnregisteredMioCleanupMeta | null | undefined
+export function canCleanupUnregisteredOrcaWorktreeDirectory(args: {
+  meta: UnregisteredOrcaCleanupMeta | null | undefined
 }): boolean {
-  if (hasCurrentMioCreationProvenance(args.meta)) {
+  if (hasCurrentOrcaCreationProvenance(args.meta)) {
     return true
   }
 
-  if (hasLegacyMioCreationEvidence(args.meta)) {
+  if (hasLegacyOrcaCreationEvidence(args.meta)) {
     return true
   }
 
-  // Users can create ordinary Git worktrees under Mio's root; path shape alone does not prove ownership.
+  // Users can create ordinary Git worktrees under Orca's root; path shape alone does not prove ownership.
   return false
 }
 
-function hasCurrentMioCreationProvenance(
-  meta: Pick<WorktreeMeta, 'mioCreatedAt' | 'mioCreationSource'> | null | undefined
+function hasCurrentOrcaCreationProvenance(
+  meta: Pick<WorktreeMeta, 'orcaCreatedAt' | 'orcaCreationSource'> | null | undefined
 ): boolean {
   return (
-    typeof meta?.mioCreatedAt === 'number' &&
-    !!meta.mioCreationSource &&
-    MIO_CREATION_SOURCES.has(meta.mioCreationSource)
+    typeof meta?.orcaCreatedAt === 'number' &&
+    !!meta.orcaCreationSource &&
+    ORCA_CREATION_SOURCES.has(meta.orcaCreationSource)
   )
 }
 
-function hasLegacyMioCreationEvidence(
-  meta: UnregisteredMioCleanupMeta | null | undefined
+function hasLegacyOrcaCreationEvidence(
+  meta: UnregisteredOrcaCleanupMeta | null | undefined
 ): boolean {
   return Boolean(
     meta?.createdAt ||
@@ -194,11 +194,11 @@ function hasLegacyMioCreationEvidence(
   )
 }
 
-export function stripMioProvenanceMetaUpdates(
+export function stripOrcaProvenanceMetaUpdates(
   updates: Partial<WorktreeMeta> | null | undefined
 ): Partial<WorktreeMeta> {
   const sanitized = { ...updates }
-  for (const key of MIO_OWNED_PROVENANCE_META_KEYS) {
+  for (const key of ORCA_OWNED_PROVENANCE_META_KEYS) {
     delete sanitized[key]
   }
   return sanitized

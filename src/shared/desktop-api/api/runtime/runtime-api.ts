@@ -7,7 +7,7 @@ import type {
   CrewSubscriptionAttemptCallbacks,
   CrewSubscriptionSetupResult
 } from '../../../remote-runtime/host-catalog/runtime-environment-subscription-setup'
-import type { ManagedMiodPreloadApi } from './managed-miod-api'
+import type { ManagedOrcadPreloadApi } from './managed-orcad-api'
 import type { RuntimeEnvironmentPortForwardsApi } from '../../../remote-runtime/host-catalog/runtime-environment-port-forward-channel'
 import type { WslHostsPreloadApi } from '../wsl/wsl-hosts-api'
 import type { RuntimeHostStatusSnapshot } from '../../../remote-runtime/host-status/runtime-host-status'
@@ -30,7 +30,7 @@ import type {
   BrowserPageCreationPlacement
 } from '../../../browser/client-hosting/browser-client-host-placement'
 import type { RemoteRuntimeSharedConnectionDiagnostics } from '../../../remote-runtime/control/remote-runtime-shared-control-types'
-import type { WslMiodAccountNotAppliedEvent } from '../../../remote-runtime/wsl-hosts/wsl-miod-account-notice'
+import type { WslOrcadAccountNotAppliedEvent } from '../../../remote-runtime/wsl-hosts/wsl-orcad-account-notice'
 
 export type RuntimeEnvironmentSubscriptionHandle = {
   unsubscribe: () => void
@@ -153,7 +153,7 @@ export type RuntimeApi = {
     ) => () => void
     // Absent in the web client, which has no desktop account shim.
     onWslAccountNotApplied?: (
-      callback: (event: WslMiodAccountNotAppliedEvent) => void
+      callback: (event: WslOrcadAccountNotAppliedEvent) => void
     ) => () => void
     prepareBrowserClientHostPlacement: (
       args: BrowserClientHostPlacementPreparationRequest
@@ -167,9 +167,9 @@ export type RuntimeApi = {
       timeoutMs?: number
       expectedEnvironmentPairingRevision?: number
       expectedEnvironmentRuntimeId?: string
-      /** A poll: no use of an idle WSL host, and never wakes one Mio stopped idle. */
+      /** A poll: no use of an idle WSL host, and never wakes one Orca stopped idle. */
       background?: boolean
-      /** The user asked for it: it may wake a WSL host Mio stopped idle. */
+      /** The user asked for it: it may wake a WSL host Orca stopped idle. */
       wake?: boolean
     }) => Promise<RuntimeRpcResponse<unknown>>
     subscribeCrewAttempt?: (
@@ -197,7 +197,7 @@ export type RuntimeApi = {
       }
     ) => Promise<RuntimeEnvironmentSubscriptionHandle>
     // Only desktop clients deploy servers over SSH.
-    managedMiod?: ManagedMiodPreloadApi
+    managedOrcad?: ManagedOrcadPreloadApi
     // Only desktop clients listen on their own loopback for a server's ports.
     // Only Windows desktops (or e2e fakes) host WSL distros.
     wslHosts?: WslHostsPreloadApi

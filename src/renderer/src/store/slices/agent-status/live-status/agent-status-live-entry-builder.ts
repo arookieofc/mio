@@ -160,16 +160,16 @@ export function buildAgentStatusLiveEntry(
   // stamp included (a settled miss clears a pending null); an ID-less local update keeps the
   // id only for the very same agent, owner and provider key (locator included).
   const keepsExistingId =
-    existing?.mioSessionId !== undefined &&
+    existing?.orcaSessionId !== undefined &&
     existing.agentType === identity.agentType &&
     (routing?.connectionId === undefined ||
       routing.connectionId === (existing.connectionId ?? null)) &&
     agentProviderSessionsEqual(identity.agentType, existing.providerSession, providerSession)
-  const mioSessionId =
-    metadata?.providerSession || metadata?.mioSessionId !== undefined
-      ? metadata.mioSessionId
+  const orcaSessionId =
+    metadata?.providerSession || metadata?.orcaSessionId !== undefined
+      ? metadata.orcaSessionId
       : keepsExistingId
-        ? existing?.mioSessionId
+        ? existing?.orcaSessionId
         : undefined
   const entry: AgentStatusEntry = {
     state: payload.state,
@@ -217,7 +217,7 @@ export function buildAgentStatusLiveEntry(
     ...liveEntryChildFields(existing, payload),
     ...(mainAgent ? { mainAgent } : {}),
     ...(providerSession ? { providerSession } : {}),
-    ...(mioSessionId !== undefined ? { mioSessionId } : {}),
+    ...(orcaSessionId !== undefined ? { orcaSessionId } : {}),
     ...(launchAttested !== undefined ? { launchAttested } : {}),
     ...(metadata?.terminalResumeEligible === false
       ? { terminalResumeEligible: false as const }

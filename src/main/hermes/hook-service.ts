@@ -12,10 +12,10 @@ import {
   disablePlugin,
   enablePlugin,
   getConfigEnablement,
-  installMioStatusContent,
+  installOrcaStatusContent,
   parseHermesConfig,
-  refreshProfileMioStatusContent,
-  removeMioStatusContent,
+  refreshProfileOrcaStatusContent,
+  removeOrcaStatusContent,
   updateConfigContent
 } from './hermes-config-yaml'
 import { getHermesHome } from './hermes-default-home'
@@ -43,8 +43,8 @@ function buildStatus(configPath: string, config: HermesConfig): AgentHookInstall
   const details = [
     pluginFiles.detail,
     enablement.detail,
-    !enablement.enabled ? 'mio-status is not enabled in Hermes config.yaml' : null,
-    enablement.disabled ? 'mio-status is disabled in Hermes config.yaml' : null
+    !enablement.enabled ? 'orca-status is not enabled in Hermes config.yaml' : null,
+    enablement.disabled ? 'orca-status is disabled in Hermes config.yaml' : null
   ].filter((detail): detail is string => Boolean(detail))
 
   let state: AgentHookInstallState
@@ -70,7 +70,7 @@ function buildStatus(configPath: string, config: HermesConfig): AgentHookInstall
   }
 }
 
-// Why: each named profile loads plugins and client_env_passthrough from its own home, so a copy there must track Mio's.
+// Why: each named profile loads plugins and client_env_passthrough from its own home, so a copy there must track Orca's.
 function updateManagedProfiles(
   update: (content: string | null) => { content: string | null },
   onUpdated: (pluginDir: string) => void
@@ -83,7 +83,7 @@ function updateManagedProfiles(
       if (!parsed.ok || next.content === null) {
         continue
       }
-      // Config first: a failed write must not leave mio-status enabled without its plugin.
+      // Config first: a failed write must not leave orca-status enabled without its plugin.
       if (next.content !== parsed.content) {
         writeConfigFile(configPath, next.content)
       }
@@ -99,7 +99,7 @@ function reloadStaleGateway(home: string): void {
   void ensureHermesGatewayPluginCurrent(home).then(
     (state) => {
       if (state === 'stale') {
-        console.warn(`[hermes] the gateway for ${home} still runs an older Mio plugin`)
+        console.warn(`[hermes] the gateway for ${home} still runs an older Orca plugin`)
       }
     },
     (error: unknown) => console.warn(`[hermes] could not check the gateway for ${home}:`, error)
@@ -149,7 +149,7 @@ export class HermesHookService {
       return buildStatus(configPath, parsed.config)
     }
 
-    const next = installMioStatusContent(parsed.content)
+    const next = installOrcaStatusContent(parsed.content)
     if (next.content === null) {
       return {
         agent: 'hermes',
@@ -164,7 +164,7 @@ export class HermesHookService {
       writeConfigFile(configPath, next.content)
     }
     reloadStaleGateway(dirname(configPath))
-    updateManagedProfiles(refreshProfileMioStatusContent, (pluginDir) => {
+    updateManagedProfiles(refreshProfileOrcaStatusContent, (pluginDir) => {
       writePluginFiles(pluginDir)
       reloadStaleGateway(dirname(dirname(pluginDir)))
     })
@@ -187,7 +187,7 @@ export class HermesHookService {
         detail: `Could not parse Hermes config.yaml: ${parsed.detail}`
       }
     }
-    const next = removeMioStatusContent(parsed.content)
+    const next = removeOrcaStatusContent(parsed.content)
     if (next.content === null) {
       return {
         agent: 'hermes',
@@ -204,7 +204,7 @@ export class HermesHookService {
     if (getPluginFilesState(pluginDir).managed) {
       rmSync(pluginDir, { recursive: true, force: true })
     }
-    updateManagedProfiles(removeMioStatusContent, (dir) =>
+    updateManagedProfiles(removeOrcaStatusContent, (dir) =>
       rmSync(dir, { recursive: true, force: true })
     )
     return this.getStatus()

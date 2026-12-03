@@ -1,4 +1,4 @@
-// Settings › Bots below the switches: each Mio account's Slack, Linear and GitHub once, then each
+// Settings › Bots below the switches: each Orca account's Slack, Linear and GitHub once, then each
 // computer's own group (its Enable switch, connectors, Google and Composio key).
 import React, { useState } from 'react'
 import { ChevronDown, ChevronRight, Laptop, Server, UserRound } from 'lucide-react'
@@ -23,7 +23,7 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/component
 import { translate } from '@/i18n/i18n'
 import { useTranslate } from '@/i18n/use-translate'
 import { useHostBots } from '@/lib/bot-catalog'
-import { useBotHostMioAccount } from '@/lib/bot-host-mio-account'
+import { useBotHostOrcaAccount } from '@/lib/bot-host-orca-account'
 import { botHostTarget } from '@/lib/bot-hosts'
 import { useAppStore } from '@/store'
 import type { Bot } from '../../../../../shared/bot-types'
@@ -86,14 +86,14 @@ function SettingsGroup({
   )
 }
 
-/** An Mio account's Slack workspaces, Linear and GitHub, answered by one computer on it. */
+/** An Orca account's Slack workspaces, Linear and GitHub, answered by one computer on it. */
 export function BotAccountGroup({ account }: { account: BotSettingsAccount }): React.JSX.Element {
   const t = useTranslate()
   const computers = account.computers.join(', ')
   return (
     <SettingsGroup
       icon={UserRound}
-      title={account.email ?? t('settings.bots.group.noAccount', 'Mio account')}
+      title={account.email ?? t('settings.bots.group.noAccount', 'Orca account')}
       detail={
         !account.email
           ? t('settings.bots.group.notSignedIn', 'Not signed in · {{computers}}', { computers })
@@ -239,7 +239,7 @@ function ServerEnableRow({
 /** The account a live server runs as, or why it has none. */
 function useServerAccountLine(computer: BotSettingsComputer): string | null {
   const t = useTranslate()
-  const account = useBotHostMioAccount(computer.hostId)
+  const account = useBotHostOrcaAccount(computer.hostId)
   if (!account || account.state === 'unconfigured') {
     return null
   }
@@ -247,8 +247,8 @@ function useServerAccountLine(computer: BotSettingsComputer): string | null {
     return account.email ?? null
   }
   return account.state === 'signed-out'
-    ? t('settings.bots.group.signedOut', 'Signed out of Mio')
-    : t('settings.bots.group.signInChanged', 'Mio sign-in changed')
+    ? t('settings.bots.group.signedOut', 'Signed out of Orca')
+    : t('settings.bots.group.signInChanged', 'Orca sign-in changed')
 }
 
 function ServerGroup({ computer }: { computer: BotSettingsComputer }): React.JSX.Element {
@@ -261,7 +261,7 @@ function ServerGroup({ computer }: { computer: BotSettingsComputer }): React.JSX
         title={host}
         detail={t(
           'settings.bots.group.updateNeeded',
-          'Update Mio on {{host}} to manage its bots here',
+          'Update Orca on {{host}} to manage its bots here',
           {
             host
           }
@@ -341,7 +341,7 @@ function ComposioKeySection({
 /** This computer's group: its connectors, Google and Composio key; its switch is at the top. */
 function LocalGroup({ computer }: { computer: BotSettingsComputer }): React.JSX.Element {
   const t = useTranslate()
-  const email = useAppStore((state) => state.mioProfileAuthStatus?.cloud?.email ?? null)
+  const email = useAppStore((state) => state.orcaProfileAuthStatus?.cloud?.email ?? null)
   return (
     <SettingsGroup icon={Laptop} title={computer.name} detail={email}>
       <ComputerBots computer={computer} />

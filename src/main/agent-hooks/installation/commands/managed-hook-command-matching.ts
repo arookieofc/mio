@@ -8,8 +8,8 @@ const POSIX_SIMPLE_SHELL_EXECUTABLE = /^(?:\/bin\/sh|sh|bash|cmd|cmd\.exe)$/i
 const CMD_EXECUTABLE = /^cmd(?:\.exe)?$/i
 const POWERSHELL_EXECUTABLE = /(?:^|\/)(?:powershell(?:\.exe)?|pwsh(?:\.exe)?)$/i
 
-// Match only commands whose ownership by Mio is established, so user-maintained or composite
-// commands that merely reference an Mio hook are never removed.
+// Match only commands whose ownership by Orca is established, so user-maintained or composite
+// commands that merely reference an Orca hook are never removed.
 export function createManagedCommandMatcher(scriptFileName: string): (command: unknown) => boolean {
   const scriptStem = scriptFileName.replace(/\.(?:cmd|ps1|sh)$/, '')
   // Sweep every platform suffix after a platform switch.

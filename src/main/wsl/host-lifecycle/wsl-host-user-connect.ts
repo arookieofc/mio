@@ -13,8 +13,8 @@ import { connectAsPairedWslAccount, findPairedWslAccount } from './wsl-host-acco
 import {
   WslHostAccountChangedError,
   WslHostPairedAccountMissingError
-} from '../miod/wsl-miod-account-facts'
-import { MiodManagedIdentityError } from '../../managed-server/lifecycle/miod-managed-tunnel-identity'
+} from '../orcad/wsl-orcad-account-facts'
+import { OrcadManagedIdentityError } from '../../managed-server/lifecycle/orcad-managed-tunnel-identity'
 
 export type WslHostUserConnectPort = {
   deps: WslHostServiceDependencies
@@ -48,7 +48,7 @@ export async function connectWslHostForUser(
     await connect().catch(async (error: unknown) => {
       // #49180: an unpinned host's paired server may run under another Linux user of the distro.
       const mismatch =
-        error instanceof WslHostAccountChangedError || error instanceof MiodManagedIdentityError
+        error instanceof WslHostAccountChangedError || error instanceof OrcadManagedIdentityError
       if (!mismatch || record.linuxUser) {
         throw error
       }
@@ -87,11 +87,11 @@ async function stopServerForRestart(
   if (!stop.stopped) {
     throw new Error(stop.reason)
   }
-  // Another Mio still uses it: this desktop only let go, and the same server would come back.
+  // Another Orca still uses it: this desktop only let go, and the same server would come back.
   if (stop.keptForOtherDesktops?.length) {
     throw new Error(
-      `Another Mio uses this server (${stop.keptForOtherDesktops.join(', ')}), so it kept ` +
-        'running. Close Mio there, then restart it as a WSL host again.'
+      `Another Orca uses this server (${stop.keptForOtherDesktops.join(', ')}), so it kept ` +
+        'running. Close Orca there, then restart it as a WSL host again.'
     )
   }
 }

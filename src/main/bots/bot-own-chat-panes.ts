@@ -5,9 +5,9 @@ import type { BotRowLineChat } from '../../shared/bots/bot-row-line'
 import { buildBotChatBase, readBotChatInputs } from './bot-chat-tree-base'
 import type { BotChatTreeHost } from './bot-chat-tree-host'
 import { isBotOwnChat } from './bot-own-chat'
-import { isMioSessionId } from '../../shared/agent-session/identity/mio-session-address'
+import { isOrcaSessionId } from '../../shared/agent-session/identity/orca-session-address'
 import { readSessionParties } from '../runtime/orchestration/addressing/session-party-reader'
-import { createCanonicalMioSessionResolver } from '../runtime/orchestration/addressing/session-lineage/canonical-mio-session-id'
+import { createCanonicalOrcaSessionResolver } from '../runtime/orchestration/addressing/session-lineage/canonical-orca-session-id'
 
 /** Bot id to its open side chats, Home and threads left out (the line names those its own way). */
 export async function readBotOwnChatPanes(
@@ -45,11 +45,11 @@ export async function readBotOwnChatPanes(
       continue
     }
     // One party read for the bot's side chats, not two lookups for each.
-    const root = createCanonicalMioSessionResolver(store)
+    const root = createCanonicalOrcaSessionResolver(store)
     const parties = readSessionParties(
       db,
       sides.flatMap(({ record }) =>
-        isMioSessionId(record.sessionId) ? [root(record.sessionId)] : []
+        isOrcaSessionId(record.sessionId) ? [root(record.sessionId)] : []
       )
     )
     // The chats tree lists a Dispatch worker in the home as a side chat; the line counts it as a worker.

@@ -198,7 +198,7 @@ async function waitUntil(timeoutMs: number, done: () => Promise<boolean>): Promi
   return false
 }
 
-// Claude hands BROWSER the page; this writes it where Mio reads it and opens nothing.
+// Claude hands BROWSER the page; this writes it where Orca reads it and opens nothing.
 const LINK_HELPER = `#!/bin/sh\nprintf '%s' "$1" > "$0.tmp" && mv "$0.tmp" "$0.link"\n`
 
 /** `claude mcp login` needs a terminal; it waits on its own localhost callback until the browser returns. */
@@ -210,7 +210,7 @@ async function claudeLogin(
   const folder = await claudeSignInFolder(cli, servers)
   // Windows has no sh for the helper, so Claude opens the browser there itself.
   const capture = process.platform !== 'win32'
-  const dir = await mkdtemp(join(tmpdir(), 'mio-bot-tool-sign-in-'))
+  const dir = await mkdtemp(join(tmpdir(), 'orca-bot-tool-sign-in-'))
   const helper = join(dir, 'browser')
   if (capture) {
     await writeFile(helper, LINK_HELPER, { mode: 0o700 })

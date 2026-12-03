@@ -1,4 +1,4 @@
-// A bot's page opens with its panel showing until the owner closes it there; Mio then remembers, per bot.
+// A bot's page opens with its panel showing until the owner closes it there; Orca then remembers, per bot.
 // Leaving bots puts back how the panel was before, so other workspaces keep their own choice.
 import { useEffect, useRef } from 'react'
 import { useAppStore } from '@/store'
@@ -6,7 +6,7 @@ import { useBotForWorkspace } from './bot-workspace'
 
 import { useResetOtherBotConnectorPage } from './bot-connector-page'
 
-const CLOSED_KEY = 'mio.bots.panelClosed'
+const CLOSED_KEY = 'orca.bots.panelClosed'
 
 function readClosed(): Set<string> {
   try {

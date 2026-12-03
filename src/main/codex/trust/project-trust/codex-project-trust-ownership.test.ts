@@ -1,7 +1,7 @@
 /**
- * Ownership for the [projects."<path>"] tables Mio's preflight trust writes:
+ * Ownership for the [projects."<path>"] tables Orca's preflight trust writes:
  * a removed worktree's entry must die with the worktree, while a table that
- * existed at the path before Mio first wrote it stays the user's.
+ * existed at the path before Orca first wrote it stays the user's.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
@@ -17,7 +17,7 @@ import {
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { markCodexProjectTrusted } from '../../../agent-launch/trust/agent-trust-presets'
-import { removeMioCreatedProjectTrustEntries } from './codex-project-trust-worker-client'
+import { removeOrcaCreatedProjectTrustEntries } from './codex-project-trust-worker-client'
 import type * as TomlAtomicWrite from '../../configuration/toml/config-toml-atomic-write'
 
 // Runs just before each config publication, between the grant's read and its write.
@@ -44,7 +44,7 @@ vi.mock('./codex-project-trust-worker-spawn', async () => ({
 const PROJECT = '/tmp/worktrees/feature-r1'
 const OTHER = '/tmp/worktrees/other-r1'
 
-describe('Mio-created project trust lifecycle', () => {
+describe('Orca-created project trust lifecycle', () => {
   let userDataDir: string
   let managedConfigPath: string
   let accountConfigPath: string
@@ -53,9 +53,9 @@ describe('Mio-created project trust lifecycle', () => {
   let previousUserDataPath: string | undefined
 
   beforeEach(() => {
-    userDataDir = mkdtempSync(join(tmpdir(), 'mio-pretrust-ownership-'))
-    previousUserDataPath = process.env.MIO_USER_DATA_PATH
-    process.env.MIO_USER_DATA_PATH = userDataDir
+    userDataDir = mkdtempSync(join(tmpdir(), 'orca-pretrust-ownership-'))
+    previousUserDataPath = process.env.ORCA_USER_DATA_PATH
+    process.env.ORCA_USER_DATA_PATH = userDataDir
     const managedHome = join(userDataDir, 'codex-runtime-home', 'home')
     const accountHome = join(userDataDir, 'codex-accounts', 'acct-1', 'home')
     const systemHome = join(userDataDir, 'system-home', '.codex')
@@ -72,9 +72,9 @@ describe('Mio-created project trust lifecycle', () => {
     beforePublish.run = null
     rmSync(userDataDir, { recursive: true, force: true })
     if (previousUserDataPath === undefined) {
-      delete process.env.MIO_USER_DATA_PATH
+      delete process.env.ORCA_USER_DATA_PATH
     } else {
-      process.env.MIO_USER_DATA_PATH = previousUserDataPath
+      process.env.ORCA_USER_DATA_PATH = previousUserDataPath
     }
   })
 
@@ -82,23 +82,23 @@ describe('Mio-created project trust lifecycle', () => {
     return JSON.parse(readFileSync(ledgerPath, 'utf-8')).created
   }
 
-  it('removes the tables Mio created for a removed worktree, per account, and keeps other paths', async () => {
+  it('removes the tables Orca created for a removed worktree, per account, and keeps other paths', async () => {
     await markCodexProjectTrusted(PROJECT, [managedConfigPath, accountConfigPath])
     await markCodexProjectTrusted(OTHER, [managedConfigPath])
     expect(readFileSync(managedConfigPath, 'utf-8')).toContain(`[projects."${PROJECT}"]`)
 
-    await removeMioCreatedProjectTrustEntries(PROJECT)
+    await removeOrcaCreatedProjectTrustEntries(PROJECT)
 
     for (const configPath of [managedConfigPath, accountConfigPath]) {
       expect(readFileSync(configPath, 'utf-8')).not.toContain(`[projects."${PROJECT}"]`)
     }
     expect(readFileSync(managedConfigPath, 'utf-8')).toContain(`[projects."${OTHER}"]`)
     // The record was forgotten, so removing again cannot touch surviving entries.
-    await removeMioCreatedProjectTrustEntries(PROJECT)
+    await removeOrcaCreatedProjectTrustEntries(PROJECT)
     expect(readFileSync(managedConfigPath, 'utf-8')).toContain(`[projects."${OTHER}"]`)
   })
 
-  it('keeps a table that existed at the path before Mio wrote it', async () => {
+  it('keeps a table that existed at the path before Orca wrote it', async () => {
     const userTable = [`[projects."${PROJECT}"]`, 'trust_level = "untrusted"', ''].join('\n')
     writeFileSync(managedConfigPath, userTable)
     writeFileSync(accountConfigPath, userTable)
@@ -107,7 +107,7 @@ describe('Mio-created project trust lifecycle', () => {
     await markCodexProjectTrusted(PROJECT, [managedConfigPath])
 
     // …but the worktree removal must not delete the pre-existing tables.
-    await removeMioCreatedProjectTrustEntries(PROJECT)
+    await removeOrcaCreatedProjectTrustEntries(PROJECT)
 
     expect(readFileSync(managedConfigPath, 'utf-8')).toBe(
       [`[projects."${PROJECT}"]`, 'trust_level = "trusted"', ''].join('\n')
@@ -117,7 +117,7 @@ describe('Mio-created project trust lifecycle', () => {
     )
   })
 
-  it('does not delete a table the user replaced after Mio created the original', async () => {
+  it('does not delete a table the user replaced after Orca created the original', async () => {
     await markCodexProjectTrusted(PROJECT, [managedConfigPath])
     const replacement = [
       `[projects."${PROJECT}"]`,
@@ -127,11 +127,11 @@ describe('Mio-created project trust lifecycle', () => {
     ].join('\n')
     writeFileSync(managedConfigPath, replacement)
 
-    await removeMioCreatedProjectTrustEntries(PROJECT)
+    await removeOrcaCreatedProjectTrustEntries(PROJECT)
 
     expect(readFileSync(managedConfigPath, 'utf-8')).toBe(replacement)
     // The spent record is dropped, so a later pass cannot delete the user's table either.
-    await removeMioCreatedProjectTrustEntries(PROJECT)
+    await removeOrcaCreatedProjectTrustEntries(PROJECT)
     expect(readFileSync(managedConfigPath, 'utf-8')).toBe(replacement)
   })
 
@@ -154,7 +154,8 @@ describe('Mio-created project trust lifecycle', () => {
     const configs = [managedConfigPath, accountConfigPath, systemConfigPath]
     const projectTables = Array.from(
       { length: 3_300 },
-      (_, i) => `[projects."/Users/me/mio/workspaces/repo/feature-${i}"]\ntrust_level = "trusted"\n`
+      (_, i) =>
+        `[projects."/Users/me/orca/workspaces/repo/feature-${i}"]\ntrust_level = "trusted"\n`
     ).join('\n')
     for (const configPath of configs) {
       writeFileSync(configPath, projectTables)
@@ -186,7 +187,7 @@ describe('Mio-created project trust lifecycle', () => {
     )
 
     await Promise.all([
-      ...Array.from({ length: 6 }, (_, i) => removeMioCreatedProjectTrustEntries(project(i))),
+      ...Array.from({ length: 6 }, (_, i) => removeOrcaCreatedProjectTrustEntries(project(i))),
       ...Array.from({ length: 6 }, (_, i) => markCodexProjectTrusted(project(12 + i), configs))
     ])
 
@@ -231,7 +232,7 @@ describe('Mio-created project trust lifecycle', () => {
     expect(Object.keys(ledgerWhenSystemPublished ?? {}).sort()).toEqual(
       [managedConfigPath, systemConfigPath].sort()
     )
-    await removeMioCreatedProjectTrustEntries(PROJECT)
+    await removeOrcaCreatedProjectTrustEntries(PROJECT)
     for (const configPath of [managedConfigPath, systemConfigPath]) {
       expect(readFileSync(configPath, 'utf-8')).not.toContain(`[projects."${PROJECT}"]`)
     }
@@ -276,7 +277,7 @@ describe('Mio-created project trust lifecycle', () => {
       }
       expect(Object.keys(readLedger())).toEqual([managedConfigPath])
 
-      await removeMioCreatedProjectTrustEntries(PROJECT)
+      await removeOrcaCreatedProjectTrustEntries(PROJECT)
       expect(readFileSync(managedConfigPath, 'utf-8')).not.toContain(`[projects."${PROJECT}"]`)
     }
   )

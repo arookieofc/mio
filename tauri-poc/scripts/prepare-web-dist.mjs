@@ -10,4 +10,4 @@ await mkdir(destinationDir, { recursive: true })
 await cp(sourceDir, destinationDir, { recursive: true })
 await rename(resolve(destinationDir, 'web-index.html'), resolve(destinationDir, 'index.html'))
 
-console.log(`[mio-tauri-poc] prepared ${destinationDir}`)
+console.log(`[orca-tauri-poc] prepared ${destinationDir}`)

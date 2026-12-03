@@ -480,7 +480,7 @@ mod tests {
             .duration_since(UNIX_EPOCH)
             .expect("system clock")
             .as_nanos();
-        std::env::temp_dir().join(format!("mio-tauri-client-route-partitions-{suffix}.json"))
+        std::env::temp_dir().join(format!("orca-tauri-client-route-partitions-{suffix}.json"))
     }
 
     #[test]
@@ -547,7 +547,7 @@ mod tests {
         let known = BrowserSessionProfile {
             id: "default".to_owned(),
             scope: "default".to_owned(),
-            partition: "persist:mio-browser".to_owned(),
+            partition: "persist:orca-browser".to_owned(),
             label: "Default".to_owned(),
             source: None::<BrowserSessionProfileSource>,
         };

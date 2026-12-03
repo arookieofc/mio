@@ -1,5 +1,5 @@
 {
-  "name": "@mio-cloud/push-contract",
+  "name": "@orca-cloud/push-contract",
   "version": "0.0.0",
   "private": true,
   "type": "module",

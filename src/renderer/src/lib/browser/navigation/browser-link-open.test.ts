@@ -5,7 +5,7 @@ const state = vi.hoisted(() => ({
   repos: [],
   worktreesByRepo: {},
   settings: null,
-  activeMioProfileId: null,
+  activeOrcaProfileId: null,
   browserSessionProfilesByHostId: {},
   groupsByWorktree: {},
   layoutByWorktree: {},

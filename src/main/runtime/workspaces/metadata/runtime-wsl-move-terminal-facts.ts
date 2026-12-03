@@ -1,7 +1,7 @@
-import { MioRuntimeWithClientTerminalScrollback } from '../../terminal/output/runtime-client-scrollback'
+import { OrcaRuntimeWithClientTerminalScrollback } from '../../terminal/output/runtime-client-scrollback'
 import type { WslMoveLiveTerminal } from '../../../persistence/moving-wsl-projects/quiescence/wsl-move-gate-facts'
 
-export abstract class MioRuntimeWithWslMoveTerminalFacts extends MioRuntimeWithClientTerminalScrollback {
+export abstract class OrcaRuntimeWithWslMoveTerminalFacts extends OrcaRuntimeWithClientTerminalScrollback {
   /** The pane a live terminal shows, including one the window has not reopened since a relaunch. */
   wslMovePaneKeyForPty(ptyId: string): string | null {
     const pty = this.ptysById.get(ptyId)

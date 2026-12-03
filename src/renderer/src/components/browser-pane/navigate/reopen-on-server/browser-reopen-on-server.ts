@@ -1,6 +1,6 @@
 import { normalizeBrowserNavigationUrl } from '../../../../../../shared/browser/navigation/browser-url'
-import '../../../../../../shared/mio-profiles/constants'
-import { MIO_BROWSER_BLANK_URL } from '../../../../../../shared/browser/browser-blank-page'
+import '../../../../../../shared/orca-profiles/constants'
+import { ORCA_BROWSER_BLANK_URL } from '../../../../../../shared/browser/browser-blank-page'
 import { createWebRuntimeSessionBrowserTabOnHost } from '@/runtime/browser/creation/web-runtime-browser-creation'
 
 /** Reopen the requested/current web URL across engines; other destinations reopen blank and request bodies are never reconstructed. */
@@ -16,7 +16,7 @@ export function resolveBrowserReopenOnServerUrl(
   } catch {
     return undefined
   }
-  if (!normalized || normalized === MIO_BROWSER_BLANK_URL || normalized.startsWith('file:')) {
+  if (!normalized || normalized === ORCA_BROWSER_BLANK_URL || normalized.startsWith('file:')) {
     return undefined
   }
   return normalized

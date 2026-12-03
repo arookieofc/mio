@@ -27,7 +27,7 @@ import { jsonBytes } from './connector-snapshot'
 // prEvents: pull request events for its bots' workers, listed only while it takes them. batchedSends:
 // a conversation's sends that queued behind its start or send come in one poll and run as one turn.
 // ownDmChats: a bot start for a DM that ran in the bot's Chat opens the DM a chat of its own.
-// askerNote: Mio's lines on where a bot was asked come apart from the asker's words.
+// askerNote: Orca's lines on where a bot was asked come apart from the asker's words.
 // connector-wake-v1: takes a wake offer (connector-wake-channel.ts). resume: a send's `resume`
 // continues a chat whose newest turn failed (external-conversation-resume.ts).
 const FEATURES = [
@@ -138,7 +138,7 @@ export function connectorHello(
   const envelope = {
     v: 1,
     contract: CONNECTOR_CONTRACT_VERSION,
-    mioVersion: machine.mioVersion,
+    orcaVersion: machine.orcaVersion,
     platform: process.platform,
     runtime: machine.runtime,
     hostName: machine.hostName(),

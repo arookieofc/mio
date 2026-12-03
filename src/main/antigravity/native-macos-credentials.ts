@@ -1,6 +1,6 @@
 import { AsyncLocalStorage } from 'node:async_hooks'
 import { createHash } from 'node:crypto'
-import { runProcess } from '@mio/process-host'
+import { runProcess } from '@orca/process-host'
 import {
   decodeAntigravityKeychainValue,
   encodeAntigravityKeychainValue,
@@ -76,7 +76,7 @@ function accessFailure(
   }
   if (result.code !== null && ACCESS_REFUSED.has(result.code)) {
     return new AntigravityKeychainAccessError(
-      "Mio was denied access to agy's login in the keychain. Allow it when asked to show or switch accounts."
+      "Orca was denied access to agy's login in the keychain. Allow it when asked to show or switch accounts."
     )
   }
   return null

@@ -1,16 +1,16 @@
 import { BrowserError } from '../../../browser/browser-error'
 
 const STALE_PAGE =
-  'The page was reloaded, closed or moved on the desktop while this command ran. Check it with `mio tab list`, then retry.'
+  'The page was reloaded, closed or moved on the desktop while this command ran. Check it with `orca tab list`, then retry.'
 
 // Desktops and this host refuse client-page commands with bare codes; agents read these sentences instead.
 const BROWSER_CLIENT_PAGE_REFUSAL_COPY: Record<string, string> = {
   browser_client_download_path_unsupported:
-    'This page runs on your desktop, so `mio download` cannot save its file to a path on this host. Nothing was downloaded.',
+    'This page runs on your desktop, so `orca download` cannot save its file to a path on this host. Nothing was downloaded.',
   browser_client_file_channel_unsupported:
-    'The desktop showing this page cannot exchange files with this host, so `mio upload` and `mio download` cannot run on it. Update Mio on that desktop and on this host.',
+    'The desktop showing this page cannot exchange files with this host, so `orca upload` and `orca download` cannot run on it. Update Orca on that desktop and on this host.',
   browser_host_capability_unavailable:
-    'The desktop showing this page cannot run agent commands on it. Update Mio on that desktop.',
+    'The desktop showing this page cannot run agent commands on it. Update Orca on that desktop.',
   browser_client_page_generation_stale: STALE_PAGE,
   browser_client_page_automation_registration_stale: STALE_PAGE,
   browser_client_page_renderer_stale: STALE_PAGE,
@@ -39,6 +39,6 @@ export function readableBrowserClientPageRefusal(error: unknown): unknown {
 }
 
 export function unresponsiveHostMessage(deviceName: string | null | undefined): string {
-  const desktop = deviceName ? `The Mio desktop "${deviceName}"` : 'The paired Mio desktop'
+  const desktop = deviceName ? `The Orca desktop "${deviceName}"` : 'The paired Orca desktop'
   return `${desktop} didn't respond when this server asked it to host browser pages; it may be asleep or disconnected. Wake it and retry, or open a browser tab in one of this server's workspaces on the desktop you want to use.`
 }

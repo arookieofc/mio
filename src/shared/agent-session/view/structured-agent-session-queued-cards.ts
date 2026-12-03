@@ -117,13 +117,13 @@ export function projectQueuedMessageCards(
   )
   const ordered = [...(queuedMessages ?? [])]
     .filter((message) => !session.steersInTranscript || !queuedMessageSteersIn(message, session))
-    // Mio's own sends draw nothing in the chat, so they wait unseen; one on hold needs the person, so it shows.
+    // Orca's own sends draw nothing in the chat, so they wait unseen; one on hold needs the person, so it shows.
     .filter(
       (message) =>
         message.state === 'returned' ||
         message.paused === true ||
         session.queuePaused === true ||
-        !isMioNoticeSend(message.body)
+        !isOrcaNoticeSend(message.body)
     )
     .sort((left, right) => left.position - right.position)
   // Establish semantic membership before handoff filtering, including during catch-up.
@@ -179,7 +179,7 @@ export function projectQueuedMessageCards(
   return cards.filter((card) => card.state === 'returned' || !handedOff.has(card.messageId))
 }
 
-function isMioNoticeSend(body: AgentSessionQueuedMessage['body']): boolean {
+function isOrcaNoticeSend(body: AgentSessionQueuedMessage['body']): boolean {
   return (
     body.origin === 'bot-created' || body.origin === 'card-answer' || body.origin === 'took-over'
   )

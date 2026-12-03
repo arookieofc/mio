@@ -1,12 +1,12 @@
 import { createHash } from 'node:crypto'
 import {
-  formatMioSessionAddress,
-  isMioSessionId
-} from '../../../../../shared/agent-session/identity/mio-session-address'
+  formatOrcaSessionAddress,
+  isOrcaSessionId
+} from '../../../../../shared/agent-session/identity/orca-session-address'
 import type { StructuredAgentSessionRequestFailure } from '../../../../native-chat/agent-session-wire/observations/structured-agent-session-request-failures'
 import { AgentSessionJournalError } from '../../../../native-chat/agent-session-journal/writing/journal-write-guards'
 import { resolveStructuredWorkerIdentityForSession } from '../../terminal-authority/structured-sessions/structured-worker-authority'
-import { canonicalMioSessionId } from '../../addressing/session-lineage/canonical-mio-session-id'
+import { canonicalOrcaSessionId } from '../../addressing/session-lineage/canonical-orca-session-id'
 import { isSenderOwnRejection } from './chat-worker-error-words'
 import { readChatRequestError, unrecordedChatRequestError } from './chat-request-error-read'
 import type { OrchestrationDb } from '../../db/orchestration-db'
@@ -24,9 +24,9 @@ type ChatWorkerDispatch = { dispatch: DispatchContextRow; from: string }
 /** The open Dispatch this session works, as a chat assignee or as a structured worker. */
 export function chatWorkerDispatches(sessionId: string, db: OrchestrationDb): ChatWorkerDispatch[] {
   const found: ChatWorkerDispatch[] = []
-  if (isMioSessionId(sessionId)) {
+  if (isOrcaSessionId(sessionId)) {
     // A `/clear` successor keeps its root's address, so the Dispatch names the root.
-    const address = formatMioSessionAddress(canonicalMioSessionId(sessionId))
+    const address = formatOrcaSessionAddress(canonicalOrcaSessionId(sessionId))
     const dispatch = db.getActiveDispatchForTerminal(address)
     if (dispatch) {
       found.push({ dispatch, from: address })
@@ -137,7 +137,7 @@ export async function escalateChatWorkerError(
           fence: `${REQUEST_FENCE}${request.sessionId}:${request.kind}:${request.id}`,
           legacyStopKey: `request:${request.kind}:${request.id}`,
           legacyReportId: escalationId(dispatch.id, request),
-          // The limit was the worker's last news and Mio still continues it: no news. Safe for any
+          // The limit was the worker's last news and Orca still continues it: no news. Safe for any
           // turn because coordinator mail waits behind a usage-limited turn (readFailedTurnHold).
           ...(limit?.continues && lastReportWasUsageLimit(db, dispatch, from)
             ? { unreported: true as const }
@@ -165,7 +165,7 @@ export async function escalateChatWorkerError(
                 ...(limit?.continuesAt !== undefined
                   ? { continuesAt: new Date(limit.continuesAt).toISOString() }
                   : {}),
-                ...(limit?.continues ? { mioContinues: true } : {})
+                ...(limit?.continues ? { orcaContinues: true } : {})
               }
             }
           }

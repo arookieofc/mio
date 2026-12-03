@@ -1,14 +1,14 @@
 import { describe, expect, it, vi } from 'vitest'
 import { RpcDispatcher } from './dispatcher'
 import type { RpcRequest } from './core'
-import type { MioRuntimeService } from '../mio-runtime'
+import type { OrcaRuntimeService } from '../orca-runtime'
 import { TERMINAL_METHODS } from './methods/terminal/terminal'
 
-function stubRuntime(overrides: Partial<MioRuntimeService> = {}): MioRuntimeService {
+function stubRuntime(overrides: Partial<OrcaRuntimeService> = {}): OrcaRuntimeService {
   return {
     getRuntimeId: () => 'test-runtime',
     ...overrides
-  } as MioRuntimeService
+  } as OrcaRuntimeService
 }
 
 function makeRequest(method: string, params?: unknown): RpcRequest {

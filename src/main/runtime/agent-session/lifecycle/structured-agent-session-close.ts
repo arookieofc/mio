@@ -1,7 +1,7 @@
 import type { StructuredAgentSessionCloseWork } from '../../../native-chat/agent-session-wire/termination/structured-agent-session-close-work'
 import type { StructuredAgentSessionHost } from '../../../native-chat/agent-session-wire/host/structured-agent-session-host'
 import { getStructuredAgentSessionHost } from '../../../native-chat/agent-session-wire/host/structured-agent-session-registry'
-import type { MioRuntimeService } from '../../mio-runtime'
+import type { OrcaRuntimeService } from '../../orca-runtime'
 import { runsForBot } from '../../../bots/bot-session-tabs'
 import type { StructuredAgentSessionCloseCause } from '../../../native-chat/agent-session-wire/termination/structured-agent-session-host-lifetime'
 import {
@@ -19,7 +19,7 @@ export type StructuredAgentSessionCloseOutcome = {
 }
 
 export type StructuredSessionSurfaceRuntime = Pick<
-  MioRuntimeService,
+  OrcaRuntimeService,
   | 'currentLocalStructuredSessionPresentation'
   | 'captureStructuredAgentSessionPresentation'
   | 'retireStructuredAgentSessionTabFromSnapshot'
@@ -116,10 +116,10 @@ export async function closeStructuredAgentSessionChild(
 }
 
 export const STARTING_AGENT_STOPPED_REASON =
-  'Its agent was still starting; Mio cancelled the start.'
+  'Its agent was still starting; Orca cancelled the start.'
 
 export const STARTING_AGENT_STOPPING_REASON =
-  'Its agent was still starting; Mio will close it as soon as it comes up.'
+  'Its agent was still starting; Orca will close it as soon as it comes up.'
 
 async function settleCancelledStart(
   host: StructuredAgentSessionHost,
@@ -271,7 +271,7 @@ export async function closeCapturedStructuredSession(
   sessionId: string,
   cause: StructuredAgentSessionCloseCause,
   surface: StructuredSessionSurface | null,
-  runtime: StructuredSessionSurfaceRuntime & Partial<Pick<MioRuntimeService, 'bots'>>
+  runtime: StructuredSessionSurfaceRuntime & Partial<Pick<OrcaRuntimeService, 'bots'>>
 ): Promise<boolean> {
   if (surface && !structuredSessionSurfaceIsCurrent(host, sessionId, surface, runtime)) {
     return false

@@ -5,7 +5,7 @@ export function useNativeChatDraftEvents({
   setDraft,
   setCaret,
   setActiveSuggestion,
-  handleDraftMioretChange,
+  handleDraftOrCaretChange,
   flushDraftAppends,
   flushPendingAttachments,
   draft
@@ -14,7 +14,7 @@ export function useNativeChatDraftEvents({
   setDraft: (text: string) => void
   setCaret: (caret: number) => void
   setActiveSuggestion: (index: number) => void
-  handleDraftMioretChange: (text: string, caret: number) => void
+  handleDraftOrCaretChange: (text: string, caret: number) => void
   flushDraftAppends: () => void
   flushPendingAttachments: () => void
 }) {
@@ -23,10 +23,10 @@ export function useNativeChatDraftEvents({
       const caret = element.selectionStart ?? value.length
       setDraft(value)
       setCaret(caret)
-      handleDraftMioretChange(value, caret)
+      handleDraftOrCaretChange(value, caret)
       setActiveSuggestion(0)
     },
-    [setDraft, setCaret, handleDraftMioretChange, setActiveSuggestion]
+    [setDraft, setCaret, handleDraftOrCaretChange, setActiveSuggestion]
   )
   return {
     onDraftChange,
@@ -35,7 +35,7 @@ export function useNativeChatDraftEvents({
     onTextareaSelect: (element: NativeChatComposerInput) => {
       const caret = element.selectionStart ?? element.value.length
       setCaret(caret)
-      handleDraftMioretChange(element.value, caret)
+      handleDraftOrCaretChange(element.value, caret)
       setActiveSuggestion(0)
     },
     onImeSettled: (element: NativeChatComposerInput) => {

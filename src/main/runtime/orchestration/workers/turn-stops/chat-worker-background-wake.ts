@@ -35,7 +35,7 @@ export function wakeChatWorkerAfterBackgroundExit(
     .digest('hex')
     .slice(0, 24)}`
   const to = `dispatch:${dispatch.id}`
-  // Mail already waiting (an `mio-bg-wake` WAKE, say) starts that turn by itself.
+  // Mail already waiting (an `orca-bg-wake` WAKE, say) starts that turn by itself.
   if (db.getMessageById(id) || db.getUnreadMessages(to).length > 0) {
     return
   }
@@ -47,7 +47,7 @@ export function wakeChatWorkerAfterBackgroundExit(
     from: BACKGROUND_WAKE_SENDER,
     to,
     subject: 'Your background task finished',
-    body: `Mio: the background task you left running has ended.${commands}\n\nRead its output and continue your task; if the output can't be read any more, say so rather than guess what it printed. This is not coordinator mail; don't reply to it.`,
+    body: `Orca: the background task you left running has ended.${commands}\n\nRead its output and continue your task; if the output can't be read any more, say so rather than guess what it printed. This is not coordinator mail; don't reply to it.`,
     runId: dispatch.run_id
   })
   deps.notify(message.to_handle, message.type)

@@ -278,7 +278,7 @@ export function shouldBypassXtermKeyboardEvent(
   }
 
   if (isMac) {
-    // Mio's own Cmd chords are claimed earlier; web paste still needs Chromium’s native event.
+    // Orca's own Cmd chords are claimed earlier; web paste still needs Chromium’s native event.
     return (
       matchesClipboardBinding('Mod+C', event, 'darwin') ||
       matchesClipboardBinding('Mod+V', event, 'darwin') ||

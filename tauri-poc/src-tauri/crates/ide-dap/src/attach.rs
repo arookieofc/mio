@@ -358,7 +358,7 @@ mod tests {
             "101\tC:\\Program Files\\nodejs\\node.EXE\tnode.EXE --inspect=9231 app.js\r\n",
             "202\tC:\\Python312\\python.exe\tpython.exe -m debugpy --listen 5678 app.py\r\n",
             "303\tC:\\jdk\\bin\\java.exe\tjava.exe -agentlib:jdwp=transport=dt_socket,server=y,address=5005 -jar app.jar\r\n",
-            "4242\tC:\\mio.exe\tmio.exe\r\n",
+            "4242\tC:\\orca.exe\torca.exe\r\n",
             "invalid\tbad\tline\r\n",
         );
         let raw_list = parse_windows_process_table(sample, self_pid);

@@ -2,7 +2,7 @@
   {
     "filePath": "mobile/app/mobile-onboarding.tsx",
     "kind": "jsx-text",
-    "text": "Mio",
+    "text": "Orca",
     "dynamic": false,
     "count": 1
   },
@@ -191,7 +191,7 @@
   {
     "filePath": "mobile/src/new-workspace/creation/forms/NewWorkspaceSetupScriptField.tsx",
     "kind": "jsx-text",
-    "text": "mio.yaml",
+    "text": "orca.yaml",
     "dynamic": false,
     "count": 1
   },
@@ -226,7 +226,7 @@
   {
     "filePath": "mobile/src/home/MobileHomeTopBar.tsx",
     "kind": "jsx-text",
-    "text": "Mio",
+    "text": "Orca",
     "dynamic": false,
     "count": 1
   },
@@ -247,7 +247,7 @@
   {
     "filePath": "mobile/src/onboarding/NotificationOnboardingPreview.tsx",
     "kind": "jsx-text",
-    "text": "Mio",
+    "text": "Orca",
     "dynamic": false,
     "count": 1
   },
@@ -338,7 +338,7 @@
   {
     "filePath": "mobile/src/settings/about-screen.tsx",
     "kind": "jsx-text",
-    "text": "Mio",
+    "text": "Orca",
     "dynamic": false,
     "count": 1
   },

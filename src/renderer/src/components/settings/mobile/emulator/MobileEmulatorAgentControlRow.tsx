@@ -1,5 +1,5 @@
 import { Import } from 'lucide-react'
-import { MIO_CLI_SKILL_NAME } from '@/lib/skills/installation/agent-feature-skill-names'
+import { ORCA_CLI_SKILL_NAME } from '@/lib/skills/installation/agent-feature-skill-names'
 import { useMobileEmulatorAgentSetupState } from '../../../emulator-pane/agent-setup/use-mobile-emulator-agent-setup-state'
 import { AgentSkillSetupPanel } from '../../../skills/setup/AgentSkillSetupPanel'
 import { MobileEmulatorExamples } from './MobileEmulatorExamples'
@@ -7,10 +7,10 @@ import { useTranslate } from '@/i18n/use-translate'
 import { SettingsGroup } from '../../section-layout/SettingsGroup'
 
 const EMULATOR_CLI_COMMANDS = [
-  'mio emulator list --json',
-  'mio emulator attach "iPhone 16 Pro" --json',
-  'mio emulator tap 0.5 0.7 --json',
-  'mio emulator type "hello" --json'
+  'orca emulator list --json',
+  'orca emulator attach "iPhone 16 Pro" --json',
+  'orca emulator tap 0.5 0.7 --json',
+  'orca emulator type "hello" --json'
 ] as const
 
 export function MobileEmulatorAgentControlRow(): React.JSX.Element {
@@ -26,7 +26,7 @@ export function MobileEmulatorAgentControlRow(): React.JSX.Element {
       )}
       description={t(
         'auto.components.settings.MobileEmulatorAgentControlRow.ff4b7e65d6',
-        'Let coding agents control the active mobile emulator with Mio CLI commands.'
+        'Let coding agents control the active mobile emulator with Orca CLI commands.'
       )}
     >
       <div className="divide-y divide-border">
@@ -35,13 +35,13 @@ export function MobileEmulatorAgentControlRow(): React.JSX.Element {
             variant="inline"
             title={t(
               'auto.components.settings.MobileEmulatorAgentControlRow.67e19ee03c',
-              'Mio CLI skill'
+              'Orca CLI skill'
             )}
             description={t(
               'auto.components.settings.MobileEmulatorAgentControlRow.d94ca6a623',
-              'Enables agents to use Mio CLI commands, including mobile emulator control.'
+              'Enables agents to use Orca CLI commands, including mobile emulator control.'
             )}
-            skillNames={[MIO_CLI_SKILL_NAME]}
+            skillNames={[ORCA_CLI_SKILL_NAME]}
             target={activeSkillRuntime.bundledSkillTarget}
             terminalRuntime={activeSkillRuntime.agentRuntime}
             installDisabled={Boolean(activeSkillRuntime.installDisabledReason)}
@@ -50,7 +50,7 @@ export function MobileEmulatorAgentControlRow(): React.JSX.Element {
             error={setup.cliSkillError}
             onRecheck={setup.refreshCliSkill}
             freshnessSkillName={
-              activeSkillRuntime.canUseSkillFreshness ? MIO_CLI_SKILL_NAME : undefined
+              activeSkillRuntime.canUseSkillFreshness ? ORCA_CLI_SKILL_NAME : undefined
             }
           />
         </div>

@@ -11,7 +11,7 @@ import {
   usePluginUpdateReviewNoticesStore
 } from '@/store/plugins/updates/plugin-update-review-toast'
 import type { PluginListEntry } from '../list/plugin-list-entries'
-import { useMioVersion } from '../state/use-plugin-page-navigation'
+import { useOrcaVersion } from '../state/use-plugin-page-navigation'
 
 const PluginUpdateReviewToast = lazy(() =>
   import('../review/PluginUpdateReviewToast').then((module) => ({
@@ -90,7 +90,7 @@ function useHeldUpdateToast(): void {
 export function PluginUpdateReviewHost(): React.JSX.Element | null {
   useHeldUpdateToast()
   const request = usePluginUpdateReviewDialogStore((state) => state.request)
-  const mioVersion = useMioVersion()
+  const orcaVersion = useOrcaVersion()
   const [loaded, setLoaded] = useState<{ id: number; entries: PluginListEntry[] } | null>(null)
   useEffect(() => {
     if (!request) {
@@ -128,9 +128,9 @@ export function PluginUpdateReviewHost(): React.JSX.Element | null {
         key={request.id}
         open
         entries={loaded.entries}
-        mioVersion={mioVersion}
+        orcaVersion={orcaVersion}
         onClose={closePluginUpdateReviewDialog}
-        // Why nothing to reload: main's install events refresh what the rest of Mio shows.
+        // Why nothing to reload: main's install events refresh what the rest of Orca shows.
         onUpdated={async () => undefined}
       />
     </Suspense>

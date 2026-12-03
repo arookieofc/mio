@@ -48,10 +48,10 @@ export function WorktreeCardDetailsHover({
   onWorkspaceTitleEditingChange,
   onEditIssue,
   onEditComment,
-  onOpenGitHubIssueInMio,
+  onOpenGitHubIssueInOrca,
   onOpenIssueInBrowser,
-  onOpenLinearIssueInMio,
-  onOpenReviewInMio,
+  onOpenLinearIssueInOrca,
+  onOpenReviewInOrca,
   onUnlinkReview,
   onOpenAutomation,
   onOpenAutomationRun,
@@ -171,10 +171,10 @@ export function WorktreeCardDetailsHover({
             onWorkspaceTitleEditingChange={handleWorkspaceTitleEditingChange}
             onEditIssue={onEditIssue}
             onEditComment={onEditComment}
-            onOpenGitHubIssueInMio={onOpenGitHubIssueInMio}
+            onOpenGitHubIssueInOrca={onOpenGitHubIssueInOrca}
             onOpenIssueInBrowser={onOpenIssueInBrowser}
-            onOpenLinearIssueInMio={onOpenLinearIssueInMio}
-            onOpenReviewInMio={onOpenReviewInMio}
+            onOpenLinearIssueInOrca={onOpenLinearIssueInOrca}
+            onOpenReviewInOrca={onOpenReviewInOrca}
             onUnlinkReview={onUnlinkReview}
             onOpenAutomation={onOpenAutomation}
             onOpenAutomationRun={onOpenAutomationRun}

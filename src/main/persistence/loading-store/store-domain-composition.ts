@@ -7,7 +7,7 @@ import { LoadedStateParsingOperations } from './profile-loading/loaded-state-par
 import { StateSerializationSecretHandlingOperations } from './profile-writing/state-serialization-secret-handling'
 import { PrimaryStateWriteOperations } from './profile-writing/primary-state-writes'
 import { scheduleSave, WriteSchedulingOperations } from './profile-writing/write-scheduling'
-import { MIO_LAYOUT_OWNER_IS_MAIN } from '../../../shared/workspace-layout/layout-owner-switch'
+import { ORCA_LAYOUT_OWNER_IS_MAIN } from '../../../shared/workspace-layout/layout-owner-switch'
 import { WriteFlushBarrierOperations } from './profile-writing/write-flush-barriers'
 import { ProfilePreferences } from './profile-preferences/profile-preferences'
 import { RepoLifecycleOperations } from './project-catalog/repo-lifecycle-operations'
@@ -30,9 +30,9 @@ import { LayoutCommandPersistence } from '../terminal-topology/layout-command-pe
 import { SshProfileOperations } from './ssh-state/ssh-profile-operations'
 import { RetiredWorktreeNamePersistence } from './project-catalog/retired-worktree-name-persistence'
 import { SshLeaseRecoveryOperations } from './ssh-state/ssh-lease-recovery-operations'
-import { MiodSourceExportPersistence } from '../migrating-miod-catalog/source/catalog/miod-source-export'
-import { MiodCatalogImportPersistence } from '../migrating-miod-catalog/miod-catalog-import'
-import { MiodMigrationBlobInstallPersistence } from '../migrating-miod-catalog/blob-transfer/miod-migration-blob-install-persistence'
+import { OrcadSourceExportPersistence } from '../migrating-orcad-catalog/source/catalog/orcad-source-export'
+import { OrcadCatalogImportPersistence } from '../migrating-orcad-catalog/orcad-catalog-import'
+import { OrcadMigrationBlobInstallPersistence } from '../migrating-orcad-catalog/blob-transfer/orcad-migration-blob-install-persistence'
 
 export type StoreDomainOperations = WriteSchedulingOperations &
   PrimaryStateWriteOperations &
@@ -56,9 +56,9 @@ export type StoreDomainOperations = WriteSchedulingOperations &
   SshProfileOperations &
   RetiredWorktreeNamePersistence &
   SshLeaseRecoveryOperations &
-  MiodSourceExportPersistence &
-  MiodCatalogImportPersistence &
-  MiodMigrationBlobInstallPersistence &
+  OrcadSourceExportPersistence &
+  OrcadCatalogImportPersistence &
+  OrcadMigrationBlobInstallPersistence &
   WriteFlushBarrierOperations
 
 export type StoreDomains = {
@@ -90,9 +90,9 @@ export type StoreDomains = {
   sshProfiles: SshProfileOperations
   retiredWorktreeNames: RetiredWorktreeNamePersistence
   sshLeases: SshLeaseRecoveryOperations
-  miodSourceExport: MiodSourceExportPersistence
-  miodCatalogImports: MiodCatalogImportPersistence
-  miodMigrationBlobInstalls: MiodMigrationBlobInstallPersistence
+  orcadSourceExport: OrcadSourceExportPersistence
+  orcadCatalogImports: OrcadCatalogImportPersistence
+  orcadMigrationBlobInstalls: OrcadMigrationBlobInstallPersistence
 }
 
 export const STORE_DOMAIN_OPERATION_CLASSES = [
@@ -118,9 +118,9 @@ export const STORE_DOMAIN_OPERATION_CLASSES = [
   SshProfileOperations,
   RetiredWorktreeNamePersistence,
   SshLeaseRecoveryOperations,
-  MiodSourceExportPersistence,
-  MiodCatalogImportPersistence,
-  MiodMigrationBlobInstallPersistence,
+  OrcadSourceExportPersistence,
+  OrcadCatalogImportPersistence,
+  OrcadMigrationBlobInstallPersistence,
   WriteFlushBarrierOperations
 ] as const
 
@@ -169,7 +169,7 @@ export function createStoreDomains(runtime: StoreRuntimeState): StoreDomains {
     bindingRecovery,
     scheduling
   )
-  const miodCatalogImports = new MiodCatalogImportPersistence(runtime, repos, scheduling)
+  const orcadCatalogImports = new OrcadCatalogImportPersistence(runtime, repos, scheduling)
   return {
     adaptation,
     cohorts,
@@ -199,15 +199,15 @@ export function createStoreDomains(runtime: StoreRuntimeState): StoreDomains {
       runtime,
       sessions,
       // Retry persistence for terminal closes retained after failed writes; a close edits sessions only.
-      MIO_LAYOUT_OWNER_IS_MAIN
+      ORCA_LAYOUT_OWNER_IS_MAIN
         ? () => scheduleSave(scheduling, WORKSPACE_SESSION_DOMAINS)
         : undefined
     ),
     sshProfiles,
     retiredWorktreeNames,
     sshLeases,
-    miodSourceExport: new MiodSourceExportPersistence(runtime),
-    miodCatalogImports,
-    miodMigrationBlobInstalls: new MiodMigrationBlobInstallPersistence(runtime)
+    orcadSourceExport: new OrcadSourceExportPersistence(runtime),
+    orcadCatalogImports,
+    orcadMigrationBlobInstalls: new OrcadMigrationBlobInstallPersistence(runtime)
   }
 }

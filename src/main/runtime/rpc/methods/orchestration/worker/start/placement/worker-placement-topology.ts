@@ -8,7 +8,7 @@ import {
   agentChatPermissionModes,
   savedChatPermissionMode
 } from '../../../../../../../../shared/agent-launch/permissions/agent-chat-permission-support'
-import type { MioRuntimeService } from '../../../../../../mio-runtime'
+import type { OrcaRuntimeService } from '../../../../../../orca-runtime'
 import type { OrchestrationDb } from '../../../../../../orchestration/db/orchestration-db'
 import { createStructuredWorkerSession } from '../../../structured-workers/orchestration-structured-worker-session'
 import { dispatchReportMailbox } from '../../../../../../orchestration/workers/reports/dispatch-report-mailbox'
@@ -51,7 +51,7 @@ export type WorkerSetupReceipt = {
     | 'not_applicable'
 }
 
-export function requireWorkerAuthority(runtime: MioRuntimeService, terminalHandle: string) {
+export function requireWorkerAuthority(runtime: OrcaRuntimeService, terminalHandle: string) {
   const authority = runtime.getOrchestrationDispatchAuthority(terminalHandle)
   const paneKey = authority?.paneKey ?? runtime.getTerminalPaneKey(terminalHandle)
   const processIncarnation =
@@ -68,7 +68,7 @@ export function requireWorkerAuthority(runtime: MioRuntimeService, terminalHandl
 }
 
 export async function createExistingWorktreeWorkerTerminal(args: {
-  runtime: MioRuntimeService
+  runtime: OrcaRuntimeService
   worktreeId: string
   agent: TuiAgent
   launchPreferences?: AgentLaunchPreferences
@@ -98,7 +98,7 @@ export async function createExistingWorktreeWorkerTerminal(args: {
 
 /** Return structured workers in the terminal authority shape; registry-backed pane/incarnation getters keep requireWorkerAuthority mode-independent. */
 export async function createStructuredWorkerSessionForWorktree(args: {
-  runtime: MioRuntimeService
+  runtime: OrcaRuntimeService
   worktreeId: string
   agent: TuiAgent
   dispatchId: string
@@ -161,7 +161,7 @@ export function applyWaitForSetupOutcome(
 }
 
 export function monitorWorkerSetup(args: {
-  runtime: MioRuntimeService
+  runtime: OrcaRuntimeService
   db: OrchestrationDb
   runId: string
   dispatchId: string

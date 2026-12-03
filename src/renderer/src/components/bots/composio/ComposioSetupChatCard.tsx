@@ -269,12 +269,12 @@ function ConnectBody({
           : signIn === 'key'
             ? t(
                 'bots.composio.card.connectKeyNote',
-                'Opens Composio to enter your {{app}} API key. Composio keeps it, not Mio.',
+                'Opens Composio to enter your {{app}} API key. Composio keeps it, not Orca.',
                 { app: app.name }
               )
             : t(
                 'bots.composio.card.connectNote',
-                'Opens {{app}}’s sign-in from Composio in your browser. Composio keeps this sign-in, not Mio.',
+                'Opens {{app}}’s sign-in from Composio in your browser. Composio keeps this sign-in, not Orca.',
                 { app: app.name }
               )}
       </p>
