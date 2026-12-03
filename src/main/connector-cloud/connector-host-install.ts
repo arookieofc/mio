@@ -1,4 +1,4 @@
-// The connector and what moves with it, on any host: the desktop app, Electron `orca serve` and orcad.
+// The connector and what moves with it, on any host: the desktop app, Electron `mio serve` and miod.
 import { BotAvatarSync } from './bot-avatar-sync'
 import { withBotsCloudClient } from './bots-cloud-client'
 import { createConnectorCloud } from './connector-cloud-install'
@@ -10,16 +10,16 @@ import { botAccessSeenFile, createBotAccessRequestWatch } from '../bots/bot-acce
 import { notifyBotCouldNotFinish, runtimeBotOwnerNotice } from '../bots/bot-could-not-finish'
 import { WebhookHostService } from '../webhooks/webhook-host-service'
 import { installComposioUpkeep } from '../runtime/rpc/methods/bots-composio-upkeep'
-import type { OrcaRuntimeService } from '../runtime/orca-runtime'
+import type { MioRuntimeService } from '../runtime/mio-runtime'
 import type { Store } from '../persistence/loading-store/store'
 import { splitBotsByOlderBuildSupport, withGitHubMembersTagged } from '../../shared/bot-types'
-import { ORCA_CLOUD_TEAM_POLICY_FLAGS } from '../../shared/orca-profiles/orca-cloud-team-policy'
-import { onTeamFeatureBlockChanged } from '../orca-profiles/cloud-auth/active-team-capabilities'
+import { MIO_CLOUD_TEAM_POLICY_FLAGS } from '../../shared/mio-profiles/mio-cloud-team-policy'
+import { onTeamFeatureBlockChanged } from '../mio-profiles/cloud-auth/active-team-capabilities'
 
 const LINEAR_LOGIN_REFRESH_DELAY_MS = 30_000
 
 export type ConnectorHostOptions = {
-  runtime: OrcaRuntimeService
+  runtime: MioRuntimeService
   store: Store
   /** This host's own data folder, so the connector mints as its own account and install id. */
   userDataPath: string
@@ -39,7 +39,7 @@ export type ConnectorHost = {
 
 /**
  * Sets the runtime's connector before any account hook can fire. Install even while signed out:
- * the connector is null only without Orca Cloud auth config, so a later sign-in needs no reinstall.
+ * the connector is null only without Mio Cloud auth config, so a later sign-in needs no reinstall.
  */
 export function installConnectorHost({
   runtime,
@@ -58,7 +58,7 @@ export function installConnectorHost({
   const botFolder = (botId: string): string | null => {
     const bot = store.getBots().find((entry) => entry.id === botId)
     const folder = store.getFolderWorkspaces().find((entry) => entry.id === bot?.folderWorkspaceId)
-    // Bot homes live under this host's ~/.orca/bots; a remote path is never written as a local one.
+    // Bot homes live under this host's ~/.mio/bots; a remote path is never written as a local one.
     return folder && !folder.connectionId ? folder.folderPath : null
   }
   const webhooks = new WebhookHostService({
@@ -102,7 +102,7 @@ export function installConnectorHost({
     })
   )
   const stops: (() => void)[] = []
-  // Only a host with Orca Cloud makes webhooks, as it alone hosts the connector.
+  // Only a host with Mio Cloud makes webhooks, as it alone hosts the connector.
   const connector = runtime.getConnectorCloud()
   if (connector) {
     runtime.setWebhooks(webhooks)
@@ -110,7 +110,7 @@ export function installConnectorHost({
     stops.push(
       () => webhooks.stop(),
       () => composio.stop(),
-      onTeamFeatureBlockChanged(ORCA_CLOUD_TEAM_POLICY_FLAGS.bots, () => {
+      onTeamFeatureBlockChanged(MIO_CLOUD_TEAM_POLICY_FLAGS.bots, () => {
         connector.helloInputsChanged()
         runtime.notifyBotsChanged({ kinds: ['settings', 'bot'] })
       })
@@ -158,9 +158,9 @@ export function installConnectorHost({
       }
     })
   )
-  // A team turning bots on or off, Orca Cloud answering again, or a sign-in: each is a real step for the
+  // A team turning bots on or off, Mio Cloud answering again, or a sign-in: each is a real step for the
   // pictures, so one that failed to send goes then.
-  stops.push(onTeamFeatureBlockChanged(ORCA_CLOUD_TEAM_POLICY_FLAGS.bots, () => avatars.changed()))
+  stops.push(onTeamFeatureBlockChanged(MIO_CLOUD_TEAM_POLICY_FLAGS.bots, () => avatars.changed()))
   if (connector) {
     stops.push(connector.onBack((why) => avatars.retryOwed(why)))
   }

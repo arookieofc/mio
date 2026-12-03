@@ -10,13 +10,13 @@ import { TASK_SECONDARY_DRAWER_Z_INDEX } from '../task-list/mobile-tasks-options
 import { setupSourceLabel } from '../repositories/mobile-tasks-repository-presentation'
 import { LIST_LEADING_INSET, ListGroup, ListRow } from '../../components/list/ListGroup'
 import { translate } from '../../i18n/mobile-i18n'
-import { OrcaHookTrustDrawer } from '../../components/hook-trust/OrcaHookTrustDrawer'
+import { MioHookTrustDrawer } from '../../components/hook-trust/MioHookTrustDrawer'
 import type { CreateSetupApproval } from '../../new-workspace/creation/setup-hook-trust'
 import {
   createdSetupRunFailed,
   runReviewedCreatedSetup
 } from '../../new-workspace/creation/created-worktree-setup-review'
-import type { OrcaYamlTrustPrompt } from '../mobile-tasks-project-workspace-types'
+import type { MioYamlTrustPrompt } from '../mobile-tasks-project-workspace-types'
 
 export function renderMobileTasksWorkspaceSparseDrawer(model: ConnectionPresentationModel) {
   const {
@@ -196,20 +196,20 @@ export function renderMobileTasksSetupTrustDrawer(model: ConnectionPresentationM
 }
 
 // Prompts already acted on: callbacks delivered before the busy render must not act twice.
-const actedPrompts = new WeakSet<OrcaYamlTrustPrompt>()
+const actedPrompts = new WeakSet<MioYamlTrustPrompt>()
 
-export function renderMobileTasksOrcaYamlTrustDrawer(model: ConnectionPresentationModel) {
+export function renderMobileTasksMioYamlTrustDrawer(model: ConnectionPresentationModel) {
   const {
     client,
     createWorkspace,
     creatingKey,
-    orcaYamlTrustPrompt,
+    mioYamlTrustPrompt,
     persistSetupHookTrust,
     setError,
-    setOrcaYamlTrustPrompt,
+    setMioYamlTrustPrompt,
     taskUiReady
   } = model
-  const createWithSetup = (prompt: OrcaYamlTrustPrompt, setup?: CreateSetupApproval) =>
+  const createWithSetup = (prompt: MioYamlTrustPrompt, setup?: CreateSetupApproval) =>
     createWorkspace(
       prompt.item,
       prompt.repoIdOverride,
@@ -223,13 +223,13 @@ export function renderMobileTasksOrcaYamlTrustDrawer(model: ConnectionPresentati
       { setup, hostedStartPoint: prompt.hostedStartPoint }
     )
   const approve = (alwaysTrust: boolean) => {
-    const prompt = orcaYamlTrustPrompt
+    const prompt = mioYamlTrustPrompt
     // One choice per prompt: a second tap or a decline while this runs must not act again.
     if (!prompt || prompt.approving || actedPrompts.has(prompt)) {
       return
     }
     actedPrompts.add(prompt)
-    setOrcaYamlTrustPrompt({ ...prompt, approving: true })
+    setMioYamlTrustPrompt({ ...prompt, approving: true })
     void (async () => {
       let notice: string | undefined
       try {
@@ -240,7 +240,7 @@ export function renderMobileTasksOrcaYamlTrustDrawer(model: ConnectionPresentati
             : createdSetupRunFailed()
           return
         }
-        setOrcaYamlTrustPrompt(null)
+        setMioYamlTrustPrompt(null)
         if (setupApproval) {
           await createWithSetup(prompt, setupApproval)
         }
@@ -251,7 +251,7 @@ export function renderMobileTasksOrcaYamlTrustDrawer(model: ConnectionPresentati
         }
         // The prompt stays up after a failed save, so it may be approved again.
         actedPrompts.delete(prompt)
-        setOrcaYamlTrustPrompt(prompt)
+        setMioYamlTrustPrompt(prompt)
         setError(
           err instanceof Error
             ? err.message
@@ -260,7 +260,7 @@ export function renderMobileTasksOrcaYamlTrustDrawer(model: ConnectionPresentati
       } finally {
         // The workspace exists either way; opening it ends the review and frees its item.
         if (prompt.created) {
-          setOrcaYamlTrustPrompt(null)
+          setMioYamlTrustPrompt(null)
           prompt.created.open(notice)
         }
       }
@@ -268,12 +268,12 @@ export function renderMobileTasksOrcaYamlTrustDrawer(model: ConnectionPresentati
   }
   // Declining a created workspace's setup leaves it as is and opens it.
   const decline = (create: boolean) => {
-    const prompt = orcaYamlTrustPrompt
+    const prompt = mioYamlTrustPrompt
     if (!prompt || prompt.approving || actedPrompts.has(prompt)) {
       return
     }
     actedPrompts.add(prompt)
-    setOrcaYamlTrustPrompt(null)
+    setMioYamlTrustPrompt(null)
     if (prompt.created) {
       prompt.created.open()
     } else if (create) {
@@ -281,13 +281,13 @@ export function renderMobileTasksOrcaYamlTrustDrawer(model: ConnectionPresentati
     }
   }
   return (
-    <OrcaHookTrustDrawer
-      visible={taskUiReady && orcaYamlTrustPrompt != null}
-      prompt={orcaYamlTrustPrompt}
+    <MioHookTrustDrawer
+      visible={taskUiReady && mioYamlTrustPrompt != null}
+      prompt={mioYamlTrustPrompt}
       busy={
-        orcaYamlTrustPrompt != null &&
-        (orcaYamlTrustPrompt.approving === true ||
-          (!orcaYamlTrustPrompt.created && creatingKey === orcaYamlTrustPrompt.item.key))
+        mioYamlTrustPrompt != null &&
+        (mioYamlTrustPrompt.approving === true ||
+          (!mioYamlTrustPrompt.created && creatingKey === mioYamlTrustPrompt.item.key))
       }
       zIndex={TASK_SECONDARY_DRAWER_Z_INDEX + 1}
       onRunOnce={() => approve(false)}

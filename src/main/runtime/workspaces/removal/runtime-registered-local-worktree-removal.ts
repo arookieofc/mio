@@ -116,7 +116,7 @@ async function acceptRuntimeRegisteredLocalWorktreeRemoval(args: {
       allowFailure: args.allowFailedArchiveHook
     })
   } else if (hooks?.scripts.archive) {
-    warning = `orca.yaml archive hook skipped for ${canonicalPath}; pass --run-hooks to run it.`
+    warning = `mio.yaml archive hook skipped for ${canonicalPath}; pass --run-hooks to run it.`
     console.warn(`[hooks] ${warning}`)
   }
 

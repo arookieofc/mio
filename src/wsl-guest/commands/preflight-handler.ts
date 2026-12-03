@@ -10,7 +10,7 @@ import { listWslDistrosAsync } from '../../main/wsl/discovery/distro-catalog'
 import { isGitBashAvailable } from '../../main/pty/shell-startup/git-bash'
 import { resolveNiubashPath } from '../../main/niubash'
 import { buildPosixCommandPathLookupScript } from '../../shared/shell/command-resolution/posix-command-path-lookup'
-import { runProcess } from '@orca/process-host'
+import { runProcess } from '@mio/process-host'
 
 const execFileAsync = promisify(execFile)
 
@@ -38,7 +38,7 @@ type AgentDetectionCommand = {
 
 const SUPPORTED_POSIX_SHELLS = new Set(['sh', 'dash', 'bash', 'zsh', 'fish'])
 const CONSERVATIVE_SYSTEM_SHELL_DIRS = new Set(['/bin', '/usr/bin'])
-const AGENT_PATH_PREFIX = '__ORCA_AGENT_PATH__'
+const AGENT_PATH_PREFIX = '__MIO_AGENT_PATH__'
 
 export class PreflightHandler {
   constructor(private readonly dispatcher: RelayDispatcher) {

@@ -84,7 +84,7 @@ export function AppUpdateSettingsRows(props: {
       {available ? (
         <ListRow
           key="update"
-          title={t('settings.appUpdateSettingsRows.updateToVersion', 'Update to Orca {{version}}', {
+          title={t('settings.appUpdateSettingsRows.updateToVersion', 'Update to Mio {{version}}', {
             version: available.version
           })}
           navigates

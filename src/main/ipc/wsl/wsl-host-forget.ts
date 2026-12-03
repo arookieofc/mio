@@ -1,7 +1,7 @@
-/** `orca environment forget` for a WSL host: drop it without contacting its distro (#49180). */
+/** `mio environment forget` for a WSL host: drop it without contacting its distro (#49180). */
 import { classifyRuntimeEnvironmentHost } from '../../../shared/remote-runtime/host-catalog/runtime-environment-host-kind'
 import { resolveEnvironment } from '../../../shared/remote-runtime/host-store/runtime-environment-store'
-import type { OrcadManagedForgetResult } from '../../../shared/remote-runtime/orcad-lifecycle/orcad-managed-runtime'
+import type { MiodManagedForgetResult } from '../../../shared/remote-runtime/miod-lifecycle/miod-managed-runtime'
 import { assertWslHostReachable } from '../../wsl/host-lifecycle/wsl-host-gate'
 import { getWslHostService } from '../../wsl/host-lifecycle/wsl-host-service-instance'
 
@@ -10,7 +10,7 @@ export async function forgetWslHostEnvironment(
   userDataPath: string,
   selector: string,
   policy: { isActiveEnvironment: (environmentId: string) => boolean }
-): Promise<OrcadManagedForgetResult | null> {
+): Promise<MiodManagedForgetResult | null> {
   const environment = await resolveEnvironment(userDataPath, selector)
   if (classifyRuntimeEnvironmentHost(environment).kind !== 'wsl') {
     return null
@@ -19,7 +19,7 @@ export async function forgetWslHostEnvironment(
     return {
       outcome: 'refused',
       verdict: 'live',
-      code: 'orcad_forget_active_environment',
+      code: 'miod_forget_active_environment',
       reason:
         'This server is the default host for new projects. Choose another one under New projects open on before forgetting it.'
     }

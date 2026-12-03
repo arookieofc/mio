@@ -1,3 +1,5 @@
+import { prepareAndInvokeAppRestart } from '../../../shared/desktop-api/renderer-restart-wiring'
+import { normalizeUpdateDelayDays } from '../../../shared/updater/update-delay'
 import type { PreloadApi } from '../../../shared/desktop-api/api-types'
 import type {
   ChangelogData,
@@ -17,7 +19,16 @@ type NativeUpdaterStatus =
       version: string
       changelog: NativeChangelog | null
     }
-  | { state: 'not-available'; userInitiated: boolean }
+  | {
+      state: 'not-available'
+      userInitiated: boolean
+      delayedUpdate?: {
+        version: string
+        releasedAt: number
+        availableAt: number
+        delayDays: number
+      }
+    }
   | { state: 'downloading'; percent: number; version: string }
   | { state: 'downloaded'; version: string }
   | { state: 'error'; message: string }
@@ -33,7 +44,7 @@ type NativeChangelog = {
 
 type NativeUpdaterApi = NonNullable<Partial<PreloadApi>['updater']>
 
-const EVENT_CHECK_FOR_UPDATES_REQUESTED = 'orca:tauri-ui:checkForUpdates'
+const EVENT_CHECK_FOR_UPDATES_REQUESTED = 'mio:tauri-ui:checkForUpdates'
 
 /** Adapts Tauri's signed updater commands to the shared renderer updater contract. */
 export function createTauriNativeUpdaterApi(): NativeUpdaterApi | undefined {
@@ -42,9 +53,13 @@ export function createTauriNativeUpdaterApi(): NativeUpdaterApi | undefined {
   }
 
   const runCheck = async (options?: UpdateCheckOptions): Promise<void> => {
+    const delayDays = options?.ignoreUpdateDelay
+      ? 0
+      : normalizeUpdateDelayDays((await window.api?.settings?.get())?.updateDelayDays)
     await invokeNative<NativeUpdaterStatus>('poc_updater_check', {
       args: {
-        userInitiated: options?.localBuild !== true,
+        userInitiated: true,
+        ...(delayDays ? { delayDays } : {}),
         includePrerelease: options?.includePrerelease,
         includePerfPrerelease: options?.includePerfPrerelease,
         channel: options?.channel,
@@ -59,7 +74,7 @@ export function createTauriNativeUpdaterApi(): NativeUpdaterApi | undefined {
   // list and reports availability with the release-page URL; installation of
   // channel builds stays manual.
   listenNative<UpdateCheckOptions | undefined>(EVENT_CHECK_FOR_UPDATES_REQUESTED, (options) => {
-    void runCheck(options ?? {})
+    void runCheck(options ?? {}).catch(console.error)
   })
 
   return {
@@ -70,7 +85,7 @@ export function createTauriNativeUpdaterApi(): NativeUpdaterApi | undefined {
       await invokeNative<NativeUpdaterStatus>('poc_updater_download')
     },
     quitAndInstall: async () => {
-      await invokeNative<void>('poc_updater_quit_and_install')
+      await installUpdate()
     },
     dismissNudge: async () => {
       await invokeNative<void>('poc_updater_dismiss_nudge')
@@ -110,10 +125,22 @@ function mapNativeUpdaterStatus(status: NativeUpdaterStatus): UpdateStatus {
       return {
         state: 'available',
         version: status.version,
+        releaseUrl:
+          status.changelog?.release.releaseNotesUrl ?? 'https://github.com/arookieofc/mio/releases',
         changelog: mapChangelog(status.changelog)
       }
     case 'not-available':
-      return { state: 'not-available', userInitiated: status.userInitiated }
+      return {
+        state: 'not-available',
+        userInitiated: status.userInitiated,
+        ...(status.delayedUpdate && {
+          delayedUpdate: {
+            ...status.delayedUpdate,
+            releasedAt: new Date(status.delayedUpdate.releasedAt).toISOString(),
+            availableAt: new Date(status.delayedUpdate.availableAt).toISOString()
+          }
+        })
+      }
     case 'downloading':
       return { state: 'downloading', percent: status.percent, version: status.version }
     case 'downloaded':
@@ -133,4 +160,50 @@ function mapChangelog(changelog: NativeChangelog | null): ChangelogData | null {
     releaseNotesUrl: changelog.release.releaseNotesUrl
   }
   return { release, releasesBehind: changelog.releasesBehind }
+}
+
+function installUpdate(expectedVersion?: string): Promise<void> {
+  return prepareAndInvokeAppRestart(
+    window,
+    () => invokeNative<void>('poc_updater_quit_and_install', { expectedVersion }),
+    () => window.api.app.awaitBeforeUnloadCheckpoint()
+  )
+}
+
+export function scheduleTauriUpdateChecks(): () => void {
+  if (!isTauriNativeHost()) {
+    return () => {}
+  }
+  let disposed = false
+  let timer: ReturnType<typeof setTimeout>
+  async function check(): Promise<void> {
+    try {
+      if ((await window.api.app.getIdentity()).isDev) {
+        return
+      }
+      const settings = await window.api.settings.get()
+      const status = await invokeNative<NativeUpdaterStatus>('poc_updater_check', {
+        args: {
+          userInitiated: false,
+          delayDays: normalizeUpdateDelayDays(settings.updateDelayDays)
+        }
+      })
+      if (!disposed && status.state === 'available' && settings.automaticUpdates) {
+        await invokeNative('poc_updater_download', { expectedVersion: status.version })
+        if (!disposed && (await window.api.settings.get()).automaticUpdates) {
+          await installUpdate(status.version)
+        }
+      }
+    } catch (error) {
+      console.warn('Mio update check failed', error)
+    }
+    if (!disposed) {
+      timer = setTimeout(() => void check(), 4 * 60 * 60 * 1000)
+    }
+  }
+  timer = setTimeout(() => void check(), 30_000)
+  return () => {
+    disposed = true
+    clearTimeout(timer)
+  }
 }

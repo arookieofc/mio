@@ -159,7 +159,7 @@ describe('tauri native bridge', () => {
     const host = installTauriHost()
     host.invoke.mockImplementation((command: string) => {
       if (command === 'poc_consume_second_instance_events') {
-        return Promise.resolve([{ id: 7, args: ['orca://skills/share/share-7'], cwd: 'C:\\repo' }])
+        return Promise.resolve([{ id: 7, args: ['mio://skills/share/share-7'], cwd: 'C:\\repo' }])
       }
       if (command === 'poc_resolve_opened_documents') {
         return Promise.resolve([
@@ -195,7 +195,7 @@ describe('tauri native bridge', () => {
 
     host.emit('app:second-instance', {
       id: 7,
-      args: ['orca://skills/share/share-7'],
+      args: ['mio://skills/share/share-7'],
       cwd: 'C:\\repo'
     })
     expect(share).toHaveBeenCalledTimes(1)
@@ -262,17 +262,17 @@ describe('tauri native bridge', () => {
     await Promise.resolve()
     await Promise.resolve()
 
-    host.emit('orca:tauri-ui:appMenuPaste', null)
-    host.emit('orca:tauri-ui:appMenuSelectionAction', 'select-all')
-    host.emit('orca:tauri-ui:appMenuEditAction', 'undo')
-    host.emit('orca:tauri-ui:toggleLeftSidebar', null)
-    host.emit('orca:tauri-ui:toggleRightSidebar', null)
-    host.emit('orca:tauri-ui:toggleWorktreePalette', null)
-    host.emit('orca:tauri-ui:toggleStatusBar', null)
-    host.emit('orca:tauri-ui:openSetupGuide', null)
-    host.emit('orca:tauri-ui:openFeatureTour', null)
-    host.emit('orca:tauri-ui:openCrashReport', null)
-    host.emit('orca:tauri-ui:toggleAppearance', 'showTasksButton')
+    host.emit('mio:tauri-ui:appMenuPaste', null)
+    host.emit('mio:tauri-ui:appMenuSelectionAction', 'select-all')
+    host.emit('mio:tauri-ui:appMenuEditAction', 'undo')
+    host.emit('mio:tauri-ui:toggleLeftSidebar', null)
+    host.emit('mio:tauri-ui:toggleRightSidebar', null)
+    host.emit('mio:tauri-ui:toggleWorktreePalette', null)
+    host.emit('mio:tauri-ui:toggleStatusBar', null)
+    host.emit('mio:tauri-ui:openSetupGuide', null)
+    host.emit('mio:tauri-ui:openFeatureTour', null)
+    host.emit('mio:tauri-ui:openCrashReport', null)
+    host.emit('mio:tauri-ui:toggleAppearance', 'showTasksButton')
 
     expect(paste).toHaveBeenCalledOnce()
     expect(selection).toHaveBeenCalledWith('select-all')
@@ -548,9 +548,9 @@ describe('tauri native bridge', () => {
     const onChanged = vi.fn()
     const unsubscribe = fs.onLocalLogTailChanged?.(onChanged)
     await expect(
-      fs.readLocalLogTail?.({ filePath: 'C:\\orca.log', fromByteOffset: 0 })
+      fs.readLocalLogTail?.({ filePath: 'C:\\mio.log', fromByteOffset: 0 })
     ).resolves.toMatchObject({ nextByteOffset: 5, fileIdentity: 'identity' })
-    await fs.startLocalLogTail?.({ filePath: 'C:\\orca.log', subscriptionId: 'tail-1' })
+    await fs.startLocalLogTail?.({ filePath: 'C:\\mio.log', subscriptionId: 'tail-1' })
     host.emit('fs:localLogTailChanged', { subscriptionId: 'tail-1', eventType: 'change' })
     expect(onChanged).toHaveBeenCalledWith({ subscriptionId: 'tail-1', eventType: 'change' })
     await fs.stopLocalLogTail?.({ subscriptionId: 'tail-1' })

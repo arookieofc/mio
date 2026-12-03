@@ -120,7 +120,7 @@ export const AGENT_SESSION_SETUP_COMMANDS = [
     slashCommand: '/login',
     installCommand: 'npm install -g @tencent-ai/codebuddy-code'
   },
-  // An `agy` login signs in only chats on agy's own home (`system`); Orca's homes keep their own.
+  // An `agy` login signs in only chats on agy's own home (`system`); Mio's homes keep their own.
   {
     agent: 'antigravity',
     loginCommand: [],
@@ -168,16 +168,16 @@ export function agentSessionSignInEnv(
   return entry && 'loginEnv' in entry ? { ...entry.loginEnv } : undefined
 }
 
-/** Bypass the selected-profile function and restore the config Orca replaced for this login. */
+/** Bypass the selected-profile function and restore the config Mio replaced for this login. */
 function claudeSystemSignInCommand(shell: AgentStartupShell): string {
   if (shell === 'powershell') {
     return [
-      "& { $names = @('CLAUDE_CONFIG_DIR', 'ORCA_CLAUDE_INJECTED_CONFIG_DIR', 'ORCA_CLAUDE_PROFILE_POINTER'); $saved = @{};",
+      "& { $names = @('CLAUDE_CONFIG_DIR', 'MIO_CLAUDE_INJECTED_CONFIG_DIR', 'MIO_CLAUDE_PROFILE_POINTER'); $saved = @{};",
       "foreach ($name in $names) { $saved[$name] = [Environment]::GetEnvironmentVariable($name, 'Process') };",
-      'try { if ($env:ORCA_CLAUDE_INJECTED_CONFIG_DIR -and $env:CLAUDE_CONFIG_DIR -eq $env:ORCA_CLAUDE_INJECTED_CONFIG_DIR) {',
-      'if ($env:ORCA_CLAUDE_USER_CONFIG_DIR) { $env:CLAUDE_CONFIG_DIR = $env:ORCA_CLAUDE_USER_CONFIG_DIR }',
+      'try { if ($env:MIO_CLAUDE_INJECTED_CONFIG_DIR -and $env:CLAUDE_CONFIG_DIR -eq $env:MIO_CLAUDE_INJECTED_CONFIG_DIR) {',
+      'if ($env:MIO_CLAUDE_USER_CONFIG_DIR) { $env:CLAUDE_CONFIG_DIR = $env:MIO_CLAUDE_USER_CONFIG_DIR }',
       'else { Remove-Item Env:CLAUDE_CONFIG_DIR -ErrorAction SilentlyContinue } };',
-      'Remove-Item Env:ORCA_CLAUDE_INJECTED_CONFIG_DIR, Env:ORCA_CLAUDE_PROFILE_POINTER -ErrorAction SilentlyContinue;',
+      'Remove-Item Env:MIO_CLAUDE_INJECTED_CONFIG_DIR, Env:MIO_CLAUDE_PROFILE_POINTER -ErrorAction SilentlyContinue;',
       '& (Get-Command claude -CommandType Application,ExternalScript -ErrorAction Stop | Select-Object -First 1).Source auth login',
       '} finally { foreach ($name in $names) { if ($null -eq $saved[$name]) {',
       'Remove-Item -LiteralPath "Env:$name" -ErrorAction SilentlyContinue',
@@ -185,12 +185,12 @@ function claudeSystemSignInCommand(shell: AgentStartupShell): string {
     ].join(' ')
   }
   if (shell === 'cmd') {
-    return 'if defined ORCA_CLAUDE_INJECTED_CONFIG_DIR if "%CLAUDE_CONFIG_DIR%"=="%ORCA_CLAUDE_INJECTED_CONFIG_DIR%" set "CLAUDE_CONFIG_DIR=%ORCA_CLAUDE_USER_CONFIG_DIR%" & set "ORCA_CLAUDE_INJECTED_CONFIG_DIR=" & set "ORCA_CLAUDE_PROFILE_POINTER=" & claude auth login'
+    return 'if defined MIO_CLAUDE_INJECTED_CONFIG_DIR if "%CLAUDE_CONFIG_DIR%"=="%MIO_CLAUDE_INJECTED_CONFIG_DIR%" set "CLAUDE_CONFIG_DIR=%MIO_CLAUDE_USER_CONFIG_DIR%" & set "MIO_CLAUDE_INJECTED_CONFIG_DIR=" & set "MIO_CLAUDE_PROFILE_POINTER=" & claude auth login'
   }
   const script =
-    'if [ -n "${ORCA_CLAUDE_INJECTED_CONFIG_DIR:-}" ] && [ "${CLAUDE_CONFIG_DIR:-}" = "$ORCA_CLAUDE_INJECTED_CONFIG_DIR" ]; then ' +
-    'if [ -n "${ORCA_CLAUDE_USER_CONFIG_DIR:-}" ]; then export CLAUDE_CONFIG_DIR="$ORCA_CLAUDE_USER_CONFIG_DIR"; else unset CLAUDE_CONFIG_DIR; fi; fi; ' +
-    'unset ORCA_CLAUDE_INJECTED_CONFIG_DIR ORCA_CLAUDE_PROFILE_POINTER; exec claude auth login'
+    'if [ -n "${MIO_CLAUDE_INJECTED_CONFIG_DIR:-}" ] && [ "${CLAUDE_CONFIG_DIR:-}" = "$MIO_CLAUDE_INJECTED_CONFIG_DIR" ]; then ' +
+    'if [ -n "${MIO_CLAUDE_USER_CONFIG_DIR:-}" ]; then export CLAUDE_CONFIG_DIR="$MIO_CLAUDE_USER_CONFIG_DIR"; else unset CLAUDE_CONFIG_DIR; fi; fi; ' +
+    'unset MIO_CLAUDE_INJECTED_CONFIG_DIR MIO_CLAUDE_PROFILE_POINTER; exec claude auth login'
   return `sh -c ${quoteStartupArg(script, shell)}`
 }
 

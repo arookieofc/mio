@@ -73,8 +73,8 @@
     },
     "573943fdb37d": {
       "assets": {
-        "assets/app.js": "orca.boot()",
-        "index.html": "<!doctype html><p>orca</p>"
+        "assets/app.js": "mio.boot()",
+        "index.html": "<!doctype html><p>mio</p>"
       },
       "outcome": {
         "assetCount": 2,

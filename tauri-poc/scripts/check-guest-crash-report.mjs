@@ -11,7 +11,7 @@ import { assertReadyHidden, connectDevelopmentRenderer } from './hidden-renderer
 // (the dead renderer cannot report itself) and pairs the WebView2 Crashpad
 // dump the way Electron process-gone capture does. Refuses visible windows.
 const root = resolve(fileURLToPath(new URL('../..', import.meta.url)))
-const endpoint = process.env.ORCA_TAURI_CDP_ENDPOINT ?? 'http://127.0.0.1:9224'
+const endpoint = process.env.MIO_TAURI_CDP_ENDPOINT ?? 'http://127.0.0.1:9224'
 const HOST = '127.0.0.1'
 const PORT = 19239
 const PAGE_ID = `e2e-guest-crash-${Date.now().toString(36)}`

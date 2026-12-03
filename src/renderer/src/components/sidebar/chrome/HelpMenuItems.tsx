@@ -26,23 +26,14 @@ import { openHelpLink } from './help-link-open'
 import type { HelpMenuDividers, SetupMilestones } from './help-menu-controller'
 
 const DOCS_URL = 'https://orca.dev/docs'
-const CHANGELOG_URL = 'https://orca.dev/changelog'
-const GITHUB_URL = 'https://github.com/stablyai/orca'
+const CHANGELOG_URL = 'https://github.com/arookieofc/mio/releases'
+const GITHUB_URL = 'https://github.com/arookieofc/mio'
 const DISCORD_URL = 'https://discord.gg/fzjDKHxv8Q'
-const X_URL = 'https://x.com/orca_build'
 const NO_UPDATE_CHECK_MODIFIERS = {
   altKey: false,
   ctrlKey: false,
   metaKey: false,
   shiftKey: false
-}
-
-function XIcon(): React.JSX.Element {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden="true" className="size-3.5 fill-current">
-      <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
-    </svg>
-  )
 }
 
 function ExternalMenuItem({
@@ -104,15 +95,15 @@ export function MilestonesMenuItemContent({
 export function HelpMenuItems({
   milestones,
   dividers,
-  isRestartingOrca,
-  onRestartOrca,
+  isRestartingMio,
+  onRestartMio,
   onOpenFeedback,
   lastShowOnboardingAtRef
 }: {
   milestones: SetupMilestones | null
   dividers: HelpMenuDividers
-  isRestartingOrca: boolean
-  onRestartOrca: () => void
+  isRestartingMio: boolean
+  onRestartMio: () => void
   onOpenFeedback: () => void
   lastShowOnboardingAtRef: React.RefObject<number>
 }): React.JSX.Element {
@@ -196,11 +187,6 @@ export function HelpMenuItems({
         {t('auto.components.sidebar.SidebarSettingsHelpMenu.eb9884e55b', 'Discord')}
         <ExternalLink className="ml-auto size-3 text-muted-foreground" />
       </DropdownMenuItem>
-      <DropdownMenuItem onSelect={() => openHelpLink(X_URL)}>
-        <XIcon />
-        {t('auto.components.sidebar.SidebarSettingsHelpMenu.c4f8e1b72a', 'X')}
-        <ExternalLink className="ml-auto size-3 text-muted-foreground" />
-      </DropdownMenuItem>
       <DropdownMenuSeparator />
       <DropdownMenuItem
         disabled={updateStatus.state === 'checking' || updateStatus.state === 'downloading'}
@@ -216,9 +202,9 @@ export function HelpMenuItems({
         {t('auto.components.sidebar.SidebarSettingsHelpMenu.29c56f30ee', 'Check for Updates')}
       </DropdownMenuItem>
       {innerSeparator}
-      <DropdownMenuItem onSelect={onRestartOrca} disabled={isRestartingOrca}>
+      <DropdownMenuItem onSelect={onRestartMio} disabled={isRestartingMio}>
         <RotateCw className="size-3.5" />
-        {t('auto.components.sidebar.SidebarSettingsHelpMenu.ad3d3ed7f1', 'Restart Orca')}
+        {t('auto.components.sidebar.SidebarSettingsHelpMenu.ad3d3ed7f1', 'Restart Mio')}
       </DropdownMenuItem>
     </>
   )

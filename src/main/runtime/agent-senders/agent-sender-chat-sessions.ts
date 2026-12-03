@@ -64,7 +64,7 @@ export function readAgentSenderSessions(
       ? []
       : [
           {
-            identity: `orca_session_id:${sessionId}`,
+            identity: `mio_session_id:${sessionId}`,
             paneKey: chatPaneKey(destinationId),
             worktreeId: destination.location.workspaceId,
             sessionId: destinationId

@@ -100,12 +100,12 @@ describe('pipeline-run', () => {
     )
 
     const issueTask = createGithubIssuePipelineTask(
-      'acme/orca',
+      'acme/mio',
       {
         number: 42,
         title: 'Add linear sync',
         state: 'open',
-        url: 'https://github.com/acme/orca/issues/42',
+        url: 'https://github.com/acme/mio/issues/42',
         labels: ['feature']
       },
       { createdAt: 200 }

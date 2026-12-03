@@ -43,7 +43,7 @@ it('shows a long reply’s paused tail but saves it only when the reply ends', (
       )
     }
   })
-  const identity = { provider: 'orca' as const, clientMessageId: 'reply' }
+  const identity = { provider: 'mio' as const, clientMessageId: 'reply' }
   const prefix = 'a'.repeat(20000)
   checkpoints.append(identity, prefix)
   vi.advanceTimersByTime(60)

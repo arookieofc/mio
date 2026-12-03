@@ -21,7 +21,7 @@ import {
 } from './automation-event-prompt'
 import { captureAutomationRunMessage } from './automation-run-message-capture'
 import type { BotRunFields } from '../bots/bot-chat-session'
-import type { AgentJournalAutomationRunNotStartedItem } from '../../shared/agent-journal-orca-card-items'
+import type { AgentJournalAutomationRunNotStartedItem } from '../../shared/agent-journal-mio-card-items'
 import { BotSessionRefusedError } from '../bots/bot-session-refused-error'
 
 /** Where a bot run's prompt goes; each resolves to the structured session and message that took it. */
@@ -42,7 +42,7 @@ export type BotAutomationSessions = {
       actsFor: BotConversationActsFor
     }
   ): Promise<BotRunSend>
-  /** One of the bot's chats by its id from `orca bot chats`; when it is gone, the bot's Chat with
+  /** One of the bot's chats by its id from `mio bot chats`; when it is gone, the bot's Chat with
    *  `homeIfGone`, else refused. */
   sendToBotChat(
     bot: Bot,

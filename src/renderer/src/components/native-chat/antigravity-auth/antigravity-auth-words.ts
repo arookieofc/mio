@@ -32,7 +32,7 @@ export function antigravityAlternativeLabel(
   }
 }
 
-/** Where Orca found the credentials, so the person knows which ones it will use. */
+/** Where Mio found the credentials, so the person knows which ones it will use. */
 export function antigravityAlternativeHint(
   option: AntigravityChatAuthAlternative,
   t: Translate = translate
@@ -41,7 +41,7 @@ export function antigravityAlternativeHint(
     case 'gemini-api-key':
       return option.source === 'environment'
         ? t('components.native-chat.antigravityAuth.apiKeyEnvironment', 'From your environment')
-        : t('components.native-chat.antigravityAuth.apiKeySaved', 'Saved in Orca')
+        : t('components.native-chat.antigravityAuth.apiKeySaved', 'Saved in Mio')
     case 'agent-platform':
       return t('components.native-chat.antigravityAuth.gcloudProject', 'Project {{project}}', {
         project: option.project
@@ -54,7 +54,7 @@ export function antigravityAlternativeHint(
   }
 }
 
-/** The question a failure notice ends with, naming what Orca found. */
+/** The question a failure notice ends with, naming what Mio found. */
 export function antigravityAlternativeQuestion(
   option: AntigravityChatAuthAlternative,
   t: Translate = translate
@@ -68,7 +68,7 @@ export function antigravityAlternativeQuestion(
           )
         : t(
             'components.native-chat.antigravityAuth.askApiKeySaved',
-            'Use the Gemini API key saved in Orca instead?'
+            'Use the Gemini API key saved in Mio instead?'
           )
     case 'agent-platform':
       return t(
@@ -115,7 +115,7 @@ export function antigravityAuthFailureLead(
   }
 }
 
-/** The one line under the strip's title naming what else Orca found; null when nothing. */
+/** The one line under the strip's title naming what else Mio found; null when nothing. */
 export function antigravityFoundLine(
   alternatives: readonly AntigravityChatAuthAlternative[],
   t: Translate = translate

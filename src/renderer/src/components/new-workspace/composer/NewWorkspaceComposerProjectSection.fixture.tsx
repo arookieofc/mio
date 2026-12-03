@@ -8,10 +8,10 @@ import {
 } from '@/lib/workspace/creation/project-host-setup-options'
 import { NewWorkspaceComposerProjectSection } from './NewWorkspaceComposerProjectSection'
 
-const orcaRepo: Repo = {
-  id: 'orca-local',
-  path: '/Users/alice/Projects/orca',
-  displayName: 'orca',
+const mioRepo: Repo = {
+  id: 'mio-local',
+  path: '/Users/alice/Projects/mio',
+  displayName: 'mio',
   badgeColor: '#8b5cf6',
   repoIcon: {
     type: 'image',
@@ -21,10 +21,10 @@ const orcaRepo: Repo = {
   addedAt: 1
 }
 
-const personalOrcaRepo: Repo = {
-  id: 'personal-orca-local',
-  path: '/Users/alice/Projects/personal-orca',
-  displayName: 'orca-cloud',
+const personalMioRepo: Repo = {
+  id: 'personal-mio-local',
+  path: '/Users/alice/Projects/personal-mio',
+  displayName: 'mio-cloud',
   badgeColor: '#14b8a6',
   repoIcon: null,
   addedAt: 2
@@ -39,25 +39,25 @@ const apiRepo: Repo = {
   addedAt: 3
 }
 
-const fixtureRepos = [orcaRepo, personalOrcaRepo, apiRepo]
+const fixtureRepos = [mioRepo, personalMioRepo, apiRepo]
 
 const projects: NewWorkspaceProjectOption[] = [
   {
     kind: 'project',
-    id: 'orca',
-    projectId: 'orca',
-    displayName: 'orca',
-    badgeColor: orcaRepo.badgeColor,
-    repo: orcaRepo,
+    id: 'mio',
+    projectId: 'mio',
+    displayName: 'mio',
+    badgeColor: mioRepo.badgeColor,
+    repo: mioRepo,
     detail: 'stablyai/orca'
   },
   {
     kind: 'project',
-    id: 'personal-orca',
-    projectId: 'personal-orca',
-    displayName: 'orca-cloud',
-    badgeColor: personalOrcaRepo.badgeColor,
-    repo: personalOrcaRepo,
+    id: 'personal-mio',
+    projectId: 'personal-mio',
+    displayName: 'mio-cloud',
+    badgeColor: personalMioRepo.badgeColor,
+    repo: personalMioRepo,
     detail: 'stablyai/orca-cloud'
   },
   {
@@ -84,27 +84,27 @@ const hosts: ProjectHostSetupOption[] = [
   {
     kind: 'ready',
     id: 'local',
-    projectId: 'orca',
-    repoId: 'orca-local',
+    projectId: 'mio',
+    repoId: 'mio-local',
     hostId: 'local',
     label: 'MacBook Pro',
     detail: 'Local',
-    path: '/Users/alice/Projects/orca'
+    path: '/Users/alice/Projects/mio'
   },
   {
     kind: 'ready',
     id: 'remote',
-    projectId: 'orca',
-    repoId: 'orca-remote',
+    projectId: 'mio',
+    repoId: 'mio-remote',
     hostId: 'ssh:devbox',
     label: 'Dev server',
     detail: 'SSH',
-    path: '/home/alice/projects/orca'
+    path: '/home/alice/projects/mio'
   },
   {
     kind: 'needs-setup',
     id: 'windows',
-    projectId: 'orca',
+    projectId: 'mio',
     hostId: 'runtime:windows',
     label: 'Windows workstation',
     detail: 'Project location not set',
@@ -119,7 +119,7 @@ function ProjectAndHostPreview({
 }: {
   folderOnly?: boolean
 }): React.JSX.Element {
-  const [project, setProject] = useState(folderOnly ? 'folder' : 'orca')
+  const [project, setProject] = useState(folderOnly ? 'folder' : 'mio')
   const [host, setHost] = useState('local')
   return (
     <div className="space-y-4 rounded-xl border border-border bg-background p-4">
@@ -156,7 +156,7 @@ function ProjectAndHostPreview({
         onConnectSelectedRepo={async () => {}}
         sshStatusLabel="Connected"
         connectButtonLabel="Connect"
-        selectedProjectName="orca"
+        selectedProjectName="mio"
       />
     </div>
   )

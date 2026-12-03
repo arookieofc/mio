@@ -189,7 +189,7 @@ function dispatch(): void {
               currentWorkerEntryLayout(__dirname),
               'runtime-environment-store-worker-entry.js'
             ),
-            { name: 'orca-environment-store', execArgv: [] }
+            { name: 'mio-environment-store', execArgv: [] }
           )
       const current: Owner = { worker, writes: 0 }
       owner = current

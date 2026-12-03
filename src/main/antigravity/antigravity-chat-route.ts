@@ -15,7 +15,7 @@ import { antigravityChatSignIn } from './antigravity-chat-account'
 export type AntigravityAgySignIn = 'signedIn' | 'signedOut' | 'unknown' | 'notInstalled'
 
 /** Whether new chats run on agy's own home and login: only the Google account method. Every other
- *  choice, a malformed one, or one still being saved runs on Orca's home, whose settings.json
+ *  choice, a malformed one, or one still being saved runs on Mio's home, whose settings.json
  *  names the method agy then uses. */
 function savedChatAuthMethod(value: unknown): string | null {
   try {
@@ -50,37 +50,37 @@ export function noteAgyLoginChanged(): void {
   // The old login's answer no longer holds; the next check gives the new one.
   lastAgySignIn = null
 }
-let lastRunsInOrcaHome = false
+let lastRunsInMioHome = false
 
-/** Whether the latest new-chat answer runs chats in a home Orca owns, which loads skill folders but
+/** Whether the latest new-chat answer runs chats in a home Mio owns, which loads skill folders but
  *  not `~/.gemini`'s plugins; false before any. */
-export function lastAntigravityChatRunsInOrcaHome(): boolean {
-  return lastRunsInOrcaHome
+export function lastAntigravityChatRunsInMioHome(): boolean {
+  return lastRunsInMioHome
 }
 
-/** Where new chats run on this host for the saved method: agy's own home (true) or Orca's. */
+/** Where new chats run on this host for the saved method: agy's own home (true) or Mio's. */
 export function antigravityChatRunsOnAgyHome(savedAuth: unknown): boolean {
   const personal = savedChatAuthIsPersonal(savedAuth)
-  lastRunsInOrcaHome = !personal
+  lastRunsInMioHome = !personal
   return personal
 }
-let agyOrcaHomeRevision = 0
-const agyOrcaHomeListeners = new Set<() => void>()
+let agyMioHomeRevision = 0
+const agyMioHomeListeners = new Set<() => void>()
 
 /** Changes whenever a saved key changes, which decides whether key chats and their listings run. */
-export function antigravityAgyOrcaHomeRevision(): number {
-  return agyOrcaHomeRevision
+export function antigravityAgyMioHomeRevision(): number {
+  return agyMioHomeRevision
 }
 
-export function onAntigravityAgyOrcaHomeChanged(listener: () => void): () => void {
-  agyOrcaHomeListeners.add(listener)
-  return () => agyOrcaHomeListeners.delete(listener)
+export function onAntigravityAgyMioHomeChanged(listener: () => void): () => void {
+  agyMioHomeListeners.add(listener)
+  return () => agyMioHomeListeners.delete(listener)
 }
 
 /** A saved Gemini API key was added or removed. */
 export function onAntigravityChatApiKeyChanged(): void {
-  agyOrcaHomeRevision += 1
-  agyOrcaHomeListeners.forEach((listener) => listener())
+  agyMioHomeRevision += 1
+  agyMioHomeListeners.forEach((listener) => listener())
 }
 
 /** Whether agy on its own home is definitely signed out, as the latest check (a chat start, an
@@ -129,7 +129,7 @@ async function readAgySignIn(input: AcpHostBackendInput): Promise<AntigravityAgy
 }
 
 /** Whether chats on agy's own home reach models through an LLM gateway, which needs no Google
- *  login. Orca's home drops agy's gateway variables. */
+ *  login. Mio's home drops agy's gateway variables. */
 function agyHomeUsesGateway(input: AcpHostBackendInput): boolean {
   if (!savedChatAuthIsPersonal(input.settings.antigravityChatAuth)) {
     return false

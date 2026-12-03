@@ -53,7 +53,7 @@ mod tests {
 
     #[test]
     fn rejects_paths_outside_authorized_roots() {
-        // No ORCA_DEV_REPO_ROOT / ORCA_TAURI_ALLOWED_ROOTS in the test env, so
+        // No MIO_DEV_REPO_ROOT / MIO_TAURI_ALLOWED_ROOTS in the test env, so
         // every absolute path is out of bounds — mirrors Electron refusing
         // reads it never authorized.
         let result = poc_list_directory("C:\\Windows\\System32".to_string());

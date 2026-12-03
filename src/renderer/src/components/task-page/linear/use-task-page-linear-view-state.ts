@@ -9,7 +9,7 @@ import { buildLinearIssueWorkspaceAttachmentIndex } from '@/lib/work-items/linea
 import {
   collectLinkedLinearIssueRefsFromWorktrees,
   linkedLinearIssueRefsSignature
-} from '@/components/task-page/linear/issues/task-page-linear-in-orca-issues'
+} from '@/components/task-page/linear/issues/task-page-linear-in-mio-issues'
 import type { LinearMode } from '@/components/task-page/task-page-localized-options'
 import {
   type LinearViewMode,
@@ -73,7 +73,7 @@ export function useTaskPageLinearViewStatePrelude(model: TaskPageDetailRoutingMo
     () => buildLinearIssueWorkspaceAttachmentIndex(linearAttachmentWorkspaces),
     [linearAttachmentWorkspaces]
   )
-  const inOrcaLinkedLinearRefs = useMemo(
+  const inMioLinkedLinearRefs = useMemo(
     () =>
       collectLinkedLinearIssueRefsFromWorktrees(linearAttachmentWorkspaces, {
         workspaceId: selectedLinearWorkspaceId,
@@ -81,15 +81,15 @@ export function useTaskPageLinearViewStatePrelude(model: TaskPageDetailRoutingMo
       }),
     [linearAttachmentWorkspaces, linearStatus.workspaces, selectedLinearWorkspaceId]
   )
-  const inOrcaLinkedLinearRefsSignature = useMemo(
-    () => linkedLinearIssueRefsSignature(inOrcaLinkedLinearRefs),
-    [inOrcaLinkedLinearRefs]
+  const inMioLinkedLinearRefsSignature = useMemo(
+    () => linkedLinearIssueRefsSignature(inMioLinkedLinearRefs),
+    [inMioLinkedLinearRefs]
   )
-  const inOrcaLinkedLinearRefsRef = useRef(inOrcaLinkedLinearRefs)
-  // Keep latest linked refs for the in-orca loader without re-running it on identity churn.
+  const inMioLinkedLinearRefsRef = useRef(inMioLinkedLinearRefs)
+  // Keep latest linked refs for the in-mio loader without re-running it on identity churn.
   useEffect(() => {
-    inOrcaLinkedLinearRefsRef.current = inOrcaLinkedLinearRefs
-  }, [inOrcaLinkedLinearRefs])
+    inMioLinkedLinearRefsRef.current = inMioLinkedLinearRefs
+  }, [inMioLinkedLinearRefs])
 
   const source = model.linearTaskSourceContext ?? defaultScopeSource(model.settings)
   const scopeKey = useAppStore(() => getLinearSourceScope(source).contextKey)
@@ -102,7 +102,7 @@ export function useTaskPageLinearViewStatePrelude(model: TaskPageDetailRoutingMo
       appliedLinearSearch,
       linearIssueLimit,
       linearAttributeFilter,
-      linearMode === 'in-orca' ? inOrcaLinkedLinearRefsSignature : null
+      linearMode === 'in-mio' ? inMioLinkedLinearRefsSignature : null
     ]),
     [],
     scope
@@ -171,9 +171,9 @@ export function useTaskPageLinearViewStatePrelude(model: TaskPageDetailRoutingMo
   const nextModel = Object.assign(model, {
     linearAttachmentWorkspaces,
     linearIssueAttachmentIndex,
-    inOrcaLinkedLinearRefs,
-    inOrcaLinkedLinearRefsSignature,
-    inOrcaLinkedLinearRefsRef,
+    inMioLinkedLinearRefs,
+    inMioLinkedLinearRefsSignature,
+    inMioLinkedLinearRefsRef,
 
     linearMode: linearMode,
     setLinearMode: setLinearMode,

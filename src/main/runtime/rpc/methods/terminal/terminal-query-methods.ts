@@ -1,12 +1,12 @@
 import { defineMethod } from '../../core'
-import { ORCA_LAYOUT_OWNER_IS_MAIN } from '../../../../../shared/workspace-layout/layout-owner-switch'
+import { MIO_LAYOUT_OWNER_IS_MAIN } from '../../../../../shared/workspace-layout/layout-owner-switch'
 import { remoteFileContentBudget } from '../files/files-remote-content-budget'
 import { remoteRpcResultExceedsContentBudget } from '../../../../../shared/remote-runtime/rpc/remote-rpc-content-budget'
 import { agentHookServer } from '../../../../agent-hooks/server/agent-hook-server'
 import {
-  formatOrcaSessionAddress,
-  type OrcaSessionAddress
-} from '../../../../../shared/agent-session/identity/orca-session-address'
+  formatMioSessionAddress,
+  type MioSessionAddress
+} from '../../../../../shared/agent-session/identity/mio-session-address'
 import {
   TerminalAgentId,
   TerminalHandle,
@@ -30,7 +30,7 @@ export const TERMINAL_QUERY_METHODS = [
     handler: async (params, { runtime }) => {
       // Switch point: main places the swept workspace's live terminals itself, so this listing
       // names their panes and the window's sweep only reads it.
-      if (ORCA_LAYOUT_OWNER_IS_MAIN && params.placeUnshownLiveTerminals && params.worktree) {
+      if (MIO_LAYOUT_OWNER_IS_MAIN && params.placeUnshownLiveTerminals && params.worktree) {
         await runtime.placeUnshownLiveTerminalsOf(params.worktree)
       }
       const includePreview = params.includePreview !== false
@@ -79,7 +79,7 @@ export const TERMINAL_QUERY_METHODS = [
     name: 'terminal.agentId',
     permission: 'workspace',
     params: TerminalAgentId,
-    handler: async (params, { runtime }): Promise<{ orcaSessionId: OrcaSessionAddress | null }> => {
+    handler: async (params, { runtime }): Promise<{ mioSessionId: MioSessionAddress | null }> => {
       // Re-read on each look: the pane may wake or sleep while the worker answers.
       const id = await agentHookServer.resolvePaneAgentId(
         params.paneKey,
@@ -87,7 +87,7 @@ export const TERMINAL_QUERY_METHODS = [
           runtime.getWorkspaceSessionForWorktree(params.worktreeId)
             ?.sleepingAgentSessionsByPaneKey?.[params.paneKey]
       )
-      return { orcaSessionId: id ? formatOrcaSessionAddress(id) : null }
+      return { mioSessionId: id ? formatMioSessionAddress(id) : null }
     }
   }),
   defineMethod({

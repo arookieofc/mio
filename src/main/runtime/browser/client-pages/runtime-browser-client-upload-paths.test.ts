@@ -55,7 +55,7 @@ describe('browser.upload to a page hosted on another device', () => {
   })
 
   it('matches a workspace saved under a symlink against the physical file path', async () => {
-    const dir = mkdtempSync(join(tmpdir(), 'orca-upload-root-'))
+    const dir = mkdtempSync(join(tmpdir(), 'mio-upload-root-'))
     try {
       mkdirSync(join(dir, 'real', 'fixtures'), { recursive: true })
       writeFileSync(join(dir, 'real', 'fixtures', 'a.png'), '')

@@ -32,12 +32,12 @@ describe('spawnWorkerThread heap limit', () => {
     const capped = spawnWorkerThread(ECHO_OR_EXHAUST, {
       eval: true,
       execArgv: [],
-      name: 'orca-port-scan'
+      name: 'mio-port-scan'
     })
     const writer = spawnWorkerThread(ECHO_OR_EXHAUST, {
       eval: true,
       execArgv: [],
-      name: 'orca-journal-sql-writer'
+      name: 'mio-journal-sql-writer'
     })
     try {
       expect(capped.resourceLimits?.maxOldGenerationSizeMb).toBe(MAIN_WORKER_HEAP_LIMIT_MB)
@@ -66,7 +66,7 @@ describe('spawnWorkerThread heap limit', () => {
         const worker = spawnWorkerThread(ECHO_OR_EXHAUST, {
           eval: true,
           execArgv: [],
-          name: 'orca-port-scan'
+          name: 'mio-port-scan'
         })
         // Uncapped, the exhaust request would grow to V8's multi-GB default instead of failing.
         if (worker.resourceLimits?.maxOldGenerationSizeMb !== MAIN_WORKER_HEAP_LIMIT_MB) {

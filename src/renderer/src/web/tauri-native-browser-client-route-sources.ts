@@ -3,7 +3,7 @@ import type { BrowserSessionProfileSource } from '../../../shared/browser/worksp
 // Why localStorage: the Tauri renderer has no main process holding the import
 // map like Electron's clientRouteCookieImportSources, so this desktop's
 // client-route badges persist here, keyed by environment then profile.
-const STORAGE_KEY = 'orca.tauri.browser.clientRouteImportSources.v1'
+const STORAGE_KEY = 'mio.tauri.browser.clientRouteImportSources.v1'
 
 // Why 128: mirrors Electron badge cap and the Rust host store; oldest imports go first.
 const MAX_CLIENT_ROUTE_SOURCE_ENTRIES = 128

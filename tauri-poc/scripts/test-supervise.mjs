@@ -1,6 +1,6 @@
 import { superviseRuntime } from './runtime-supervisor.mjs'
 const child = superviseRuntime({
-  entry: '../.cache/orcad-dev/orcad-server.js',
+  entry: '../.cache/miod-dev/miod-server.js',
   input: process.stdin,
   owner: process
 })

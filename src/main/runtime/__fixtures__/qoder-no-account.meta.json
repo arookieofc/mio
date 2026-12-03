@@ -4,9 +4,9 @@
   "command": [
     "qodercli",
     "--config-dir",
-    "/tmp/orca-qoder-probe/config",
+    "/tmp/mio-qoder-probe/config",
     "--cwd",
-    "/tmp/orca-qoder-probe/workspace",
+    "/tmp/mio-qoder-probe/workspace",
     "--prompt-interactive",
     "Reply with hello."
   ],

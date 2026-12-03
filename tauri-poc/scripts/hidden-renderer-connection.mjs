@@ -7,7 +7,7 @@ const { chromium } = createRequire(import.meta.url)('playwright')
 
 export async function connectDevelopmentRenderer(endpoint, connections) {
   assert.equal(new URL(endpoint).hostname, '127.0.0.1', 'Only a local CDP endpoint is allowed.')
-  assert.equal(process.env.ORCA_BACKGROUND_LAUNCH, '1', 'Run checks with ORCA_BACKGROUND_LAUNCH=1.')
+  assert.equal(process.env.MIO_BACKGROUND_LAUNCH, '1', 'Run checks with MIO_BACKGROUND_LAUNCH=1.')
   let lastError
   for (let attempt = 0; attempt < 60; attempt++) {
     let browser

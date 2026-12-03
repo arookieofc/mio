@@ -14,7 +14,7 @@ import {
   type RemoteServerPairingFailureFields
 } from '../pairing/remote-server-pairing-failure-copy'
 
-const ENVIRONMENTS_FILE = 'orca-environments.json'
+const ENVIRONMENTS_FILE = 'mio-environments.json'
 export const MAX_RUNTIME_ENVIRONMENT_STORE_FILE_BYTES = 1024 * 1024
 
 export type RuntimeEnvironmentStoreErrorCode = 'invalid_argument' | 'runtime_error'
@@ -126,7 +126,7 @@ export function readEnvironmentStoreRecords(
 function invalidEnvironmentStoreError(path: string): RuntimeEnvironmentStoreError {
   return new RuntimeEnvironmentStoreError(
     'runtime_error',
-    `Could not read Orca environments at ${path}; the file is invalid.`
+    `Could not read Mio environments at ${path}; the file is invalid.`
   )
 }
 

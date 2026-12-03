@@ -43,7 +43,7 @@ import { resolveClaudeLaunchFlags } from './claude-structured-launch-flags'
 import { withNativeChatVisualsEnv } from '../../../native-chat/conversation-files/native-chat-visuals-delivery'
 import { claudeLaunchResumesTranscript } from './claude-structured-launch-home'
 import type { StructuredAgentLaunchPartResolver } from '../../../runtime/agent-session/launch/structured-agent-launch-composition'
-import { claudeSessionIdForOrcaSession } from '../lifecycle/claude-structured-session-id'
+import { claudeSessionIdForMioSession } from '../lifecycle/claude-structured-session-id'
 import {
   pendingAgentSessionRewindFork,
   type AgentSessionRewindFork
@@ -83,7 +83,7 @@ export const CLAUDE_STRUCTURED_BASE_OPTIONS: ClaudeStructuredSdkOptions = {
 }
 
 export type ClaudeStructuredLaunch = {
-  /** Always Orca's resolved user CLI: the SDK's bundled binaries are excluded from the install. */
+  /** Always Mio's resolved user CLI: the SDK's bundled binaries are excluded from the install. */
   pathToClaudeCodeExecutable: string
   prefixArgs?: readonly string[]
   /** The launch carries grants this run issued; it keeps today's launch and is never relayed. */
@@ -181,7 +181,7 @@ export function claudeStructuredLaunchPart(
       ? fork.sessionId
       : head
         ? head.nativeId
-        : claudeSessionIdForOrcaSession(
+        : claudeSessionIdForMioSession(
             identity.sessionId,
             active.pendingClear ? record.providerContextBoundary?.operationId : undefined
           )
@@ -211,7 +211,7 @@ export function claudeStructuredLaunchPart(
     const launchArgs = await deps.resolveLaunchArgs()
     const { thinkingDisplayArgs, visuals, promptSuggestions, refused } = await launchFlags
     noteClaudeMcpConfigRefused(refused.mcpConfig)
-    // Refused, Orca's servers go nowhere this launch, so no list edit is this chat's.
+    // Refused, Mio's servers go nowhere this launch, so no list edit is this chat's.
     noteSessionIgnoresHostMcp(basis.record.sessionId, refused.mcpConfig)
     const linked = await basis.linkedSkills()
     const discovery = claudeDiscoveryOptions({
@@ -302,7 +302,7 @@ export function claudeStructuredLaunchPart(
             ...thinkingDisplayArgs,
             ...chromeArgs
           },
-          // Claude owns where a resumed conversation continues; the stored leaf is Orca's bookkeeping.
+          // Claude owns where a resumed conversation continues; the stored leaf is Mio's bookkeeping.
           ...(resumesTranscript
             ? { resume: providerSessionId }
             : { sessionId: providerSessionId, ...(fork ? claudeRewindForkOptions(fork) : {}) })
@@ -323,7 +323,7 @@ export function claudeStructuredLaunchPart(
       },
       env,
       inheritedEnvToDelete: refused.envToDelete,
-      // The agent runtime follows Orca's CLI directory on PATH so another orca cannot shadow it.
+      // The agent runtime follows Mio's CLI directory on PATH so another mio cannot shadow it.
       cliRuntimeCommand: command
     }
   }

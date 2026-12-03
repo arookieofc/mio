@@ -16,10 +16,7 @@ export function mobileStructuredSessionOpenMessage(
   }
   if (reason === 'workspace-missing') {
     if (workspaceKind === 'project') {
-      return translate(
-        'session.structuredOpen.projectRemoved',
-        'The project was removed from Orca.'
-      )
+      return translate('session.structuredOpen.projectRemoved', 'The project was removed from Mio.')
     }
     return workspaceKind === 'folder'
       ? translate(
@@ -43,7 +40,7 @@ export function mobileStructuredSessionOpenMessage(
       case 'unsupported':
         return translate(
           'session.structuredOpen.unsupportedGeneric',
-          "Agent's chat can't be reopened until Orca is updated."
+          "Agent's chat can't be reopened until Mio is updated."
         )
       case 'unreachable':
         return translate(
@@ -69,7 +66,7 @@ export function mobileStructuredSessionOpenMessage(
     case 'unsupported':
       return translate(
         'session.structuredOpen.unsupported',
-        "{{agent}}'s chat can't be reopened until Orca is updated.",
+        "{{agent}}'s chat can't be reopened until Mio is updated.",
         { agent }
       )
     case 'unreachable':

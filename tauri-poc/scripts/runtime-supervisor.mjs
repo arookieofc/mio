@@ -1,16 +1,16 @@
-import { spawnProcess } from '@orca/process-host'
+import { spawnProcess } from '@mio/process-host'
 import { realpathSync } from 'node:fs'
 import { resolve } from 'node:path'
 
-// Reuse orcad's launcher-disconnect contract; never terminate the persistent PTY daemon.
+// Reuse miod's launcher-disconnect contract; never terminate the persistent PTY daemon.
 export function superviseRuntime({ entry, input, owner = process, spawn = spawnProcess }) {
-  // ORCA_RUNTIME_BIND_HOST widens the WS listener (e.g. '0.0.0.0' for Tailscale/LAN
+  // MIO_RUNTIME_BIND_HOST widens the WS listener (e.g. '0.0.0.0' for Tailscale/LAN
   // pairing); loopback stays the default.
-  const bindHost = process.env.ORCA_RUNTIME_BIND_HOST || '127.0.0.1'
+  const bindHost = process.env.MIO_RUNTIME_BIND_HOST || '127.0.0.1'
   const child = spawn({
     program: process.execPath,
     args: [entry, '--bind', bindHost, '--port', '0', '--json'],
-    env: { ...process.env, ORCA_BUNDLED_LAUNCHER_CHANNEL: '1' },
+    env: { ...process.env, MIO_BUNDLED_LAUNCHER_CHANNEL: '1' },
     detached: true,
     stdio: ['ignore', 'inherit', 'inherit', 'ipc']
   })
@@ -58,7 +58,7 @@ if (
   realpathSync(new URL(import.meta.url)) === realpathSync(resolve(process.argv[1]))
 ) {
   if (!process.argv[2]) {
-    throw new Error('An orcad server entry is required.')
+    throw new Error('An miod server entry is required.')
   }
   superviseRuntime({ entry: resolve(process.argv[2]), input: process.stdin })
 }

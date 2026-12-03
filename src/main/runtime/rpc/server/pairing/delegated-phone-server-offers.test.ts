@@ -5,9 +5,9 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { decodePairingOffer } from '../../../../../shared/remote-runtime/pairing/pairing'
-import { OrcaRuntimeService } from '../../../orca-runtime'
+import { MioRuntimeService } from '../../../mio-runtime'
 import { OrchestrationDb } from '../../../orchestration/db/orchestration-db'
-import { OrcaRuntimeRpcServer } from '../runtime-rpc'
+import { MioRuntimeRpcServer } from '../runtime-rpc'
 import { createDelegatedPhoneServerOffer } from './delegated-phone-server-offers'
 
 const RELAY_HOST_ID = 'relayHostId00001'
@@ -23,12 +23,12 @@ describe('a relayed phone minting its own server pairing', () => {
     // Only Date: the offer schema checks invite expiry against now; server timers stay real.
     vi.useFakeTimers({ toFake: ['Date'] })
     vi.setSystemTime(NOW)
-    const userDataPath = mkdtempSync(join(tmpdir(), 'orca-delegated-phone-offer-'))
+    const userDataPath = mkdtempSync(join(tmpdir(), 'mio-delegated-phone-offer-'))
     // Unpinned and loopback, as the desktop app's own server is until LAN pairing widens it.
     const db = new OrchestrationDb(':memory:')
-    const runtime = new OrcaRuntimeService()
+    const runtime = new MioRuntimeService()
     runtime.setOrchestrationDb(db)
-    const server = new OrcaRuntimeRpcServer({
+    const server = new MioRuntimeRpcServer({
       runtime,
       userDataPath,
       enableWebSocket: true,

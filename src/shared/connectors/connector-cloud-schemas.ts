@@ -10,7 +10,7 @@ import { PrEvent } from '../connector-pr-event-contract'
 import { ConnectorAsker } from '../connector-asker-contract'
 import { lazyZodSchema } from '../schema/lazy-zod-schema'
 
-// Machine-side readers: they keep what this Orca uses and ignore fields a newer cloud adds.
+// Machine-side readers: they keep what this Mio uses and ignore fields a newer cloud adds.
 export const ConnectorErrorResponse = lazyZodSchema(() => z.object({ error: z.string().min(1) }))
 
 export const ConnectorHelloResponse = lazyZodSchema(() =>
@@ -21,7 +21,7 @@ export const ConnectorHelloResponse = lazyZodSchema(() =>
   })
 )
 
-/** Where an Orca Cloud conversation comes from. */
+/** Where an Mio Cloud conversation comes from. */
 export const CONNECTOR_CLOUD_SOURCES = ['slack', 'discord', 'linear', 'github', 'webhook'] as const
 
 /** A thread; a webhook has none, only its calls' trigger deliveries. */
@@ -48,7 +48,7 @@ const ConnectorThreadOwner = lazyZodSchema(() =>
 )
 export type ConnectorThreadOwner = z.infer<typeof ConnectorThreadOwner>
 
-/** The conversation as Orca Cloud names it; null for one the cloud's contract can't name. */
+/** The conversation as Mio Cloud names it; null for one the cloud's contract can't name. */
 export function cloudConversation(key: {
   source: string
   externalId: string
@@ -145,14 +145,14 @@ export const ConnectorDelivery = lazyZodSchema(() => {
 })
 export type ConnectorDelivery = z.infer<typeof ConnectorDelivery>
 
-/** Enough of a delivery this Orca cannot read to settle it as unsupported. */
+/** Enough of a delivery this Mio cannot read to settle it as unsupported. */
 export const ConnectorDeliveryId = lazyZodSchema(() => z.object({ deliveryId: z.string().min(1) }))
 
 const Unsettled = lazyZodSchema(() =>
   z.object({ deliveryId: z.string().min(1), conversation: ConnectorConversation })
 )
 
-// Each delivery, unsettled entry and the control are read one by one, so one this Orca cannot read
+// Each delivery, unsettled entry and the control are read one by one, so one this Mio cannot read
 // never drops the rest.
 export const ConnectorPollResponse = lazyZodSchema(() =>
   z.object({
@@ -167,7 +167,7 @@ export const ConnectorPollResponse = lazyZodSchema(() =>
   })
 )
 
-// notices: why the reply can't wake an Orca bot it mentions.
+// notices: why the reply can't wake an Mio bot it mentions.
 const PostNotices = lazyZodSchema(() => z.array(z.string()).optional().catch(undefined))
 export const ConnectorReplyResponse = lazyZodSchema(() =>
   z.discriminatedUnion('status', [
@@ -178,7 +178,7 @@ export const ConnectorReplyResponse = lazyZodSchema(() =>
 export type ConnectorReplyResponse = z.infer<typeof ConnectorReplyResponse>
 
 // A bot post answers 204 with no body, or, to a machine that says whom it acts for, why it can't
-// wake the Orca bots it mentions.
+// wake the Mio bots it mentions.
 export const ConnectorBotPostResponse = lazyZodSchema(() =>
   z.union([z.undefined(), z.object({ notices: z.array(z.string()).optional() })])
 )

@@ -1,25 +1,25 @@
 import { createHash } from 'node:crypto'
 import { isTerminalPromptMutation } from '../../../../../shared/orchestration/orchestration-rpc-contract'
 import { parsePaneKey } from '../../../../../shared/workspace-layout/stable-pane-id'
-import type { OrcaRuntimeService } from '../../../orca-runtime'
+import type { MioRuntimeService } from '../../../mio-runtime'
 import type { OrchestrationEntryCaller } from '../../../orchestration/addressing/orchestration-caller-identity'
 
 export const EFFECT_FREE_WORKER_DONE_CHECKPOINT = JSON.stringify({
   pending: { effectFree: 'worker_done' }
 })
 
-const REPLAY_NUDGE_KEY = '__orcaReplayNudge'
+const REPLAY_NUDGE_KEY = '__mioReplayNudge'
 
 export type MutationReplayNudge =
   | { kind: 'messages'; targets: { to: string; type: string }[] }
   | { kind: 'federation'; runId?: string; environmentId?: string }
 
-const CALLER_ORCA_SESSION_ID_KEY = '__orcaCallerOrcaSessionId'
-// A paired Orca's address names its conversation, so one Run's receipt never answers another's.
-const PEER_CALLER_KEY = '__orcaPeerCaller'
+const CALLER_MIO_SESSION_ID_KEY = '__mioCallerMioSessionId'
+// A paired Mio's address names its conversation, so one Run's receipt never answers another's.
+const PEER_CALLER_KEY = '__mioPeerCaller'
 
 export function replayStableCallerParams(
-  runtime: OrcaRuntimeService,
+  runtime: MioRuntimeService,
   params: unknown,
   caller?: OrchestrationEntryCaller,
   method?: string
@@ -32,8 +32,8 @@ export function replayStableCallerParams(
   const result: Record<string, unknown> =
     caller?.kind === 'peer'
       ? { ...source, [PEER_CALLER_KEY]: caller.address }
-      : caller?.orcaSessionId
-        ? { ...source, [CALLER_ORCA_SESSION_ID_KEY]: caller.orcaSessionId }
+      : caller?.mioSessionId
+        ? { ...source, [CALLER_MIO_SESSION_ID_KEY]: caller.mioSessionId }
         : { ...source }
   if (method === 'orchestration.federationImport' && Array.isArray(result.items)) {
     result.items = result.items.map((item: Record<string, unknown>) => {

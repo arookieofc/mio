@@ -23,7 +23,7 @@ export type OpenAppHttpLinkOptions = {
   /** Opens in the workspace's browser whatever the link setting says. */
   forceInApp?: boolean
   /** Explicit destination override when a surface bypasses the link setting. */
-  destination?: 'orca' | 'system'
+  destination?: 'mio' | 'system'
 }
 
 function isEscapeModifierClick(event: AppHttpLinkClick | undefined): boolean {
@@ -32,7 +32,7 @@ function isEscapeModifierClick(event: AppHttpLinkClick | undefined): boolean {
   )
 }
 
-/** Opens a web link from Orca's own UI per the link setting, in the given or active workspace. */
+/** Opens a web link from Mio's own UI per the link setting, in the given or active workspace. */
 export function openAppHttpLink(
   url: string,
   options: OpenAppHttpLinkOptions = {}
@@ -51,7 +51,7 @@ export function openAppHttpLink(
       forceSystemBrowser: true
     })
   }
-  if (options.destination === 'orca') {
+  if (options.destination === 'mio') {
     return openOwnedHttpLink(url, {
       worktreeId: host?.worktreeId ?? null,
       sourceOwner: host?.owner ?? LOCAL_OWNER,

@@ -2,7 +2,7 @@
 import { act, cleanup, renderHook } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { useAppStore } from '@/store/index'
-import { getDefaultSettings } from '../../../../../../shared/orca-profiles/constants'
+import { getDefaultSettings } from '../../../../../../shared/mio-profiles/constants'
 import { createFileExplorerRowProjection } from '../tree/file-explorer-row-projection'
 import { useFileExplorerKeys } from './useFileExplorerKeys'
 
@@ -26,7 +26,7 @@ function buildWorkspaceDom(): {
   editorTextarea: HTMLTextAreaElement
 } {
   const shell = document.createElement('div')
-  shell.setAttribute('data-orca-explorer-shell', '')
+  shell.setAttribute('data-mio-explorer-shell', '')
   const filterWrap = document.createElement('div')
   filterWrap.setAttribute('data-ignore-file-explorer-keys', 'true')
   const filterInput = document.createElement('input')
@@ -107,7 +107,7 @@ describe('useFileExplorerKeys dotfiles shortcut', () => {
     useAppStore.setState({
       settings: {
         ...(initialStoreState.settings ?? getDefaultSettings('/fixture-home')),
-        terminalShortcutPolicy: 'orca-first'
+        terminalShortcutPolicy: 'mio-first'
       },
       rightSidebarOpen: true,
       rightSidebarTab: 'explorer',

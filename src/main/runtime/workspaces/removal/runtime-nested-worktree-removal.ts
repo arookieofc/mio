@@ -14,7 +14,7 @@ import type {
   RemoveManagedWorktreeOptions,
   RuntimeWorktreeRemovalTarget
 } from '../catalog/runtime-worktree-selection'
-import { OrcaRuntimeWithRemoveManagedWorktree } from './workspace-removal'
+import { MioRuntimeWithRemoveManagedWorktree } from './workspace-removal'
 
 async function listRuntimeRemovalWorktrees(
   store: RuntimeStore,
@@ -130,7 +130,7 @@ async function removeRuntimeApprovedNestedWorktrees(args: {
   }
 }
 
-export abstract class RuntimeNestedWorktreeRemoval extends OrcaRuntimeWithRemoveManagedWorktree {
+export abstract class RuntimeNestedWorktreeRemoval extends MioRuntimeWithRemoveManagedWorktree {
   async previewNestedManagedWorktreeRemoval(
     worktreeSelector: string,
     hostId?: string
