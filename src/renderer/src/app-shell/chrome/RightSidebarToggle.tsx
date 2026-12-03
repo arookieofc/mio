@@ -7,8 +7,13 @@ import { useAppStore } from '../../store'
 import { useBotForWorkspace } from '../../components/bots/bot-workspace'
 import { useBotNeedsYouCount, useBotNow } from '../../components/bots/use-bot-now'
 
-export function RightSidebarToggle(): React.JSX.Element {
+export function RightSidebarToggle({
+  side = 'right'
+}: {
+  side?: 'left' | 'right'
+}): React.JSX.Element {
   const t = useTranslate()
+  const onLeft = side === 'left'
   const toggleRightSidebar = useAppStore((s) => s.toggleRightSidebar)
   const rightSidebarShortcutLabel = useShortcutLabel('sidebar.right.toggle')
   const open = useAppStore((s) => s.rightSidebarOpen)
@@ -27,12 +32,19 @@ export function RightSidebarToggle(): React.JSX.Element {
     <Tooltip>
       <TooltipTrigger asChild>
         <button
-          className="sidebar-toggle relative mr-2"
+          className={open ? 'sidebar-toggle mr-1' : 'sidebar-toggle relative mr-2'}
           onClick={toggleRightSidebar}
           {...keepPaneFocusPressProps}
-          aria-label={needsYouLabel ?? t('auto.App.9e0b441a91', 'Toggle right sidebar')}
+          aria-label={
+            needsYouLabel ??
+            (onLeft
+              ? t('app.sidebarLayout.toggleTools', 'Toggle tools sidebar')
+              : open
+                ? t('auto.components.right.sidebar.index.e8e2e4ce74', 'Toggle right sidebar')
+                : t('auto.App.9e0b441a91', 'Toggle right sidebar'))
+          }
         >
-          <SidebarToggleIcon side="right" size={16} />
+          <SidebarToggleIcon side={side} size={16} />
           {needsYouLabel ? (
             <span
               aria-hidden
@@ -45,9 +57,21 @@ export function RightSidebarToggle(): React.JSX.Element {
       </TooltipTrigger>
       <TooltipContent side="bottom" sideOffset={6}>
         {needsYouLabel ??
-          t('auto.App.c184e056de', 'Toggle right sidebar ({{value0}})', {
-            value0: rightSidebarShortcutLabel
-          })}
+          (onLeft
+            ? t('app.sidebarLayout.toggleToolsWithShortcut', 'Toggle tools sidebar ({{value0}})', {
+                value0: rightSidebarShortcutLabel
+              })
+            : open
+              ? t(
+                  'auto.components.right.sidebar.index.9fffaf17c1',
+                  'Toggle right sidebar ({{value0}})',
+                  {
+                    value0: rightSidebarShortcutLabel
+                  }
+                )
+              : t('auto.App.c184e056de', 'Toggle right sidebar ({{value0}})', {
+                  value0: rightSidebarShortcutLabel
+                }))}
       </TooltipContent>
     </Tooltip>
   )
