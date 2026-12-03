@@ -1,5 +1,5 @@
 import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import React, { useCallback, useMemo, useRef, useState } from 'react'
 import { CircleDot, ExternalLink, GitPullRequest, LoaderCircle, X } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
@@ -24,15 +24,14 @@ import {
 } from '../../../../../shared/github/work-items/work-item-target'
 import { useAppStore } from '@/store'
 import { useGitHubTaskProjectTable } from '@/lib/work-items/github/useGitHubTaskItems'
-import { gitHubSlugApiForTarget } from '@/runtime/repository-github/github-slug-owner-api'
-import type { GitHubWorkItemDetails } from '../../../../../shared/github/work-items/work-item-types'
 import type { GitHubItemDialogProjectOrigin } from '@/components/github-item-dialog/load-item-details/github-item-dialog-types'
 import { LabelsEditor } from './LabelsEditor'
 import { AssigneesEditor } from './AssigneesEditor'
 import { CommentsList, NewCommentForm } from './Comments'
-import { translate } from '@/i18n/i18n'
+import { useWorkItemDetails } from './use-work-item-details'
 import { useTranslate } from '@/i18n/use-translate'
 import { projectViewErrorMessage } from '../auth-errors/project-view-error-copy'
+import { errorMessage } from '../../../../../shared/errors/error-message'
 import { openAppHttpLink } from '@/lib/browser/navigation/app-http-link-open'
 
 export function SlugDialogBody({
@@ -66,54 +65,14 @@ export function SlugDialogBody({
     )
   }, [table, owner, repo, number])
 
-  const [details, setDetails] = useState<GitHubWorkItemDetails | null>(null)
-  const [loading, setLoading] = useState(false)
-  const [error, setError] = useState<string | null>(null)
-  const requestIdRef = useRef(0)
-
-  useEffect(() => {
-    requestIdRef.current += 1
-    const rid = requestIdRef.current
-    setLoading(true)
-    setError(null)
-    setDetails(null)
-    const request = gitHubSlugApiForTarget(sourceTarget).projectWorkItemDetailsBySlug({
-      owner,
-      repo,
-      host,
-      number,
-      type,
-      // Opening an item is a click (E9).
-      wakeWslDistro: true
-    })
-    request
-      .then((res) => {
-        if (rid !== requestIdRef.current) {
-          return
-        }
-        if (res.ok) {
-          setDetails(res.details)
-        } else {
-          setError(projectViewErrorMessage(res.error))
-        }
-      })
-      .catch((err) => {
-        if (rid !== requestIdRef.current) {
-          return
-        }
-        setError(
-          err instanceof Error
-            ? err.message
-            : translate('projectViews.picker.detailsFailed', 'Failed to load details')
-        )
-      })
-      .finally(() => {
-        if (rid !== requestIdRef.current) {
-          return
-        }
-        setLoading(false)
-      })
-  }, [owner, repo, host, number, type, sourceTarget])
+  const { details, setDetails, loading, error } = useWorkItemDetails({
+    sourceTarget,
+    owner,
+    repo,
+    host,
+    number,
+    type
+  })
 
   const title = row?.content.title ?? details?.item.title ?? ''
   const url = row?.content.url ?? details?.item.url ?? null
@@ -121,21 +80,34 @@ export function SlugDialogBody({
 
   const [editingTitle, setEditingTitle] = useState(false)
   const [titleDraft, setTitleDraft] = useState('')
+  const [titleSaving, setTitleSaving] = useState(false)
+  const titleSaveInFlightRef = useRef(false)
 
   const commitTitle = useCallback(async () => {
+    // Why: a click-away blur during an in-flight Enter save must not send a second patch.
+    if (titleSaveInFlightRef.current) {
+      return
+    }
     const next = titleDraft.trim()
-    setEditingTitle(false)
-    if (!next || next === title) {
-      return
-    }
     // Missing rows cannot be addressed; avoid mutation helpers that would only toast Row not found.
-    if (!row) {
+    if (!next || next === title || !row) {
+      setEditingTitle(false)
       return
     }
-    const res = await patchProjectIssueOrPr(cacheKey, row.id, { title: next })
-    if (!res.ok) {
-      toast.error(projectViewErrorMessage(res.error))
+    titleSaveInFlightRef.current = true
+    setTitleSaving(true)
+    try {
+      const res = await patchProjectIssueOrPr(cacheKey, row.id, { title: next })
+      if (res.ok) {
+        setEditingTitle(false)
+      } else {
+        toast.error(projectViewErrorMessage(res.error))
+      }
+    } catch (err) {
+      toast.error(errorMessage(err))
     }
+    titleSaveInFlightRef.current = false
+    setTitleSaving(false)
   }, [titleDraft, title, patchProjectIssueOrPr, cacheKey, row])
 
   const [editingBody, setEditingBody] = useState(false)
@@ -157,7 +129,7 @@ export function SlugDialogBody({
     setDetails((prev) =>
       prev ? { ...prev, body: bodyDraft, bodyImageUrls: res.bodyImageUrls } : prev
     )
-  }, [bodyDraft, body, patchProjectIssueOrPr, cacheKey, row])
+  }, [bodyDraft, body, patchProjectIssueOrPr, cacheKey, row, setDetails])
 
   const labels = row?.content.labels.map((l) => l.name) ?? []
   const assignees = row?.content.assignees.map((u) => u.login) ?? []
@@ -194,6 +166,7 @@ export function SlugDialogBody({
             {editingTitle ? (
               <Input
                 autoFocus
+                readOnly={titleSaving}
                 value={titleDraft}
                 onChange={(e) => setTitleDraft(e.target.value)}
                 onBlur={() => void commitTitle()}
