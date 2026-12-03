@@ -23,6 +23,9 @@
     "unassigned": "Não atribuído",
     "copy": "Copiar"
   },
+  "projectProblems": {
+    "buildCount": "Problemas de compilação: {{count}}"
+  },
   "quickOpen": {
     "moreMatchesAvailable": "Mais resultados podem estar disponíveis. Refine sua busca para reduzir os resultados.",
     "recentValidationFailed": "Não foi possível verificar os arquivos recentes: {{error}}",

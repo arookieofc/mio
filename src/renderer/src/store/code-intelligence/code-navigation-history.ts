@@ -4,14 +4,26 @@ import { normalizeDebugPathKey } from '../debug/debug-session-paths'
 export const MERGE_LINES = 4
 const MAX_ENTRIES = 100
 
-function samePlace(
+function sameFile(
   a: Omit<NavigationLocation, 'time'>,
   b: Omit<NavigationLocation, 'time'>
 ): boolean {
   return (
-    normalizeDebugPathKey(a.filePath) === normalizeDebugPathKey(b.filePath) &&
-    Math.abs(a.line - b.line) < MERGE_LINES
+    a.workspace?.worktreeId === b.workspace?.worktreeId &&
+    a.workspace?.root === b.workspace?.root &&
+    a.workspace?.target.kind === b.workspace?.target.kind &&
+    (a.workspace?.target.kind !== 'environment' ||
+      (b.workspace?.target.kind === 'environment' &&
+        a.workspace.target.environmentId === b.workspace.target.environmentId)) &&
+    normalizeDebugPathKey(a.filePath) === normalizeDebugPathKey(b.filePath)
   )
+}
+
+function samePlace(
+  a: Omit<NavigationLocation, 'time'>,
+  b: Omit<NavigationLocation, 'time'>
+): boolean {
+  return sameFile(a, b) && Math.abs(a.line - b.line) < MERGE_LINES
 }
 
 /**
@@ -53,7 +65,7 @@ export class CodeNavigationHistory {
       this.index = 0
       return
     }
-    const switched = normalizeDebugPathKey(cur.filePath) !== normalizeDebugPathKey(loc.filePath)
+    const switched = !sameFile(cur, loc)
     if (!switched && (!isJumpLanding || cur.line === loc.line)) {
       this.entries[this.index] = entry
       return

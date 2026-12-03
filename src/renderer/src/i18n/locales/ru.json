@@ -75,6 +75,9 @@
   "osDocumentOpen": {
     "failed": "Не удалось открыть файл."
   },
+  "projectProblems": {
+    "buildCount": "Проблемы сборки: {{count}}"
+  },
   "sidebar": {
     "worktreeCardsIntroNotice": {
       "title": "Попробуйте новые карточки",

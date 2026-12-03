@@ -372,6 +372,13 @@ import {
   ConnectorSlackMirrorStatus,
   ConnectorWakeReplyPlace
 } from './connectors/connector-params'
+import { OpenIdeaDebugConnect, OpenIdeaDebugRequest } from './editor/openidea-debug'
+import { OpenIdeaDocumentParams } from './editor/openidea-document'
+import { OpenIdeaFileMoveParams } from './editor/openidea-file-move'
+import { OpenIdeaCompletionParams, OpenIdeaSymbolSearchParams } from './editor/openidea-params'
+import { OpenIdeaProblemsParams } from './editor/openidea-problems'
+import { OpenIdeaRunParams, OpenIdeaTrustRunProject } from './editor/openidea-run'
+import { OpenIdeaToolInstallParams, OpenIdeaToolReadParams } from './editor/openidea-tools'
 import {
   AttachParams as AttachParamsOfEmulatorParams,
   AxParams,
@@ -1580,6 +1587,19 @@ export const RPC_PARAMS_BY_METHOD = {
   'desktopBrowserBridge.result': DesktopBrowserBridgeResultParams,
   'desktopBrowserBridge.resultChunk': DesktopBrowserBridgeResultChunkParams,
   'diagnostics.memory': null,
+  'editor.complete': OpenIdeaCompletionParams,
+  'editor.debugCommand': OpenIdeaDebugRequest,
+  'editor.debugConnect': OpenIdeaDebugConnect,
+  'editor.debugProcesses': WorktreeSelector,
+  'editor.document': OpenIdeaDocumentParams,
+  'editor.installProjectTool': OpenIdeaToolInstallParams,
+  'editor.openIdeaStatus': null,
+  'editor.projectProblems': OpenIdeaProblemsParams,
+  'editor.projectRun': OpenIdeaRunParams,
+  'editor.projectSymbols': OpenIdeaSymbolSearchParams,
+  'editor.projectTools': OpenIdeaToolReadParams,
+  'editor.refactorFileMove': OpenIdeaFileMoveParams,
+  'editor.trustRunProject': OpenIdeaTrustRunProject,
   'emulator.attach': AttachParamsOfEmulatorParams,
   'emulator.availability': EmulatorAvailabilityParams,
   'emulator.ax': AxParams,

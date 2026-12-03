@@ -1,10 +1,14 @@
 import { useState } from 'react'
 import { Plus, Trash2, X } from 'lucide-react'
+import { DebugDataBreakpointList } from './DebugDataBreakpoints'
 import { DebugVariableTreeRows } from './DebugVariableTree'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
 import { isImeOwnedKeyboardEvent } from '@/lib/text-input/ime/ime-composition-keyboard-event'
-import { useDebugSessionStore } from '@/store/debug/use-debug-session-store'
+import {
+  selectActiveDebugSession,
+  useDebugSessionStore
+} from '@/store/debug/use-debug-session-store'
 
 export function DebugSessionPanel({
   layout = 'horizontal'
@@ -15,7 +19,7 @@ export function DebugSessionPanel({
   const [watchDraft, setWatchDraft] = useState('')
   const t = useTranslate()
 
-  const activeSessionId = useDebugSessionStore((s) => s.activeSessionId)
+  const activeSession = useDebugSessionStore(selectActiveDebugSession)
   const status = useDebugSessionStore((s) => s.status)
   const threads = useDebugSessionStore((s) => s.threads)
   const activeThreadId = useDebugSessionStore((s) => s.activeThreadId)
@@ -24,7 +28,7 @@ export function DebugSessionPanel({
   const variablesByRef = useDebugSessionStore((s) => s.variablesByRef)
   const activeFrameId = useDebugSessionStore((s) => s.activeFrameId)
   const watches = useDebugSessionStore((s) => s.watches)
-  const exceptionFilters = useDebugSessionStore((s) => s.exceptionFilters)
+  const pendingChoices = useDebugSessionStore((s) => s.pendingExceptionFilterChoices)
   const exceptionFilterChoices = useDebugSessionStore((s) => s.exceptionFilterChoices)
   const supportsProgramInput = useDebugSessionStore((s) => s.supportsProgramInput)
   const consoleLines = useDebugSessionStore((s) => s.consoleLines)
@@ -32,15 +36,13 @@ export function DebugSessionPanel({
   const selectThread = useDebugSessionStore((s) => s.selectThread)
   const selectFrame = useDebugSessionStore((s) => s.selectFrame)
   const evaluateExpression = useDebugSessionStore((s) => s.evaluateExpression)
-  const toggleExceptionFilter = useDebugSessionStore((s) => s.toggleExceptionFilter)
+  const setExceptionFilter = useDebugSessionStore((s) => s.setExceptionFilter)
   const addWatch = useDebugSessionStore((s) => s.addWatch)
   const removeWatch = useDebugSessionStore((s) => s.removeWatch)
   const clearConsole = useDebugSessionStore((s) => s.clearConsole)
 
-  const activeExceptionFilters =
-    exceptionFilters.find((s) => s.session === activeSessionId)?.filters ??
-    exceptionFilters[0]?.filters ??
-    []
+  const activeExceptionFilters = activeSession?.exceptionFilters ?? []
+  const choices = pendingChoices ?? exceptionFilterChoices
 
   const isVertical = layout === 'vertical'
 
@@ -50,7 +52,7 @@ export function DebugSessionPanel({
         'bg-background/90 text-xs',
         isVertical
           ? 'flex flex-col divide-y divide-border'
-          : 'grid h-52 grid-cols-3 divide-x divide-border border-t border-border'
+          : 'h-52 divide-y divide-border overflow-y-auto border-t border-border scrollbar-sleek @2xl/debug:grid @2xl/debug:grid-cols-3 @2xl/debug:divide-x @2xl/debug:divide-y-0 @2xl/debug:overflow-hidden'
       )}
     >
       <div className="flex min-h-0 flex-col">
@@ -74,6 +76,21 @@ export function DebugSessionPanel({
           ) : null}
         </div>
         <div className={cn('flex-1 overflow-y-auto scrollbar-sleek p-1', isVertical && 'max-h-36')}>
+          {(activeSession?.stop?.reason === 'exception' ||
+            activeSession?.stop?.reason === 'data breakpoint') && (
+            <div role="status" className="min-w-0 px-2 py-1">
+              <div className="text-xs font-medium text-foreground">
+                {activeSession.stop.reason === 'data breakpoint'
+                  ? t('ideDataBreakpoints.stopped', 'Paused on data breakpoint')
+                  : t('auto.components.editor.debug.pausedOnException', 'Paused on exception')}
+              </div>
+              {activeSession.stop.description && (
+                <div className="whitespace-pre-wrap wrap-anywhere font-mono text-2xs text-muted-foreground">
+                  {activeSession.stop.description}
+                </div>
+              )}
+            </div>
+          )}
           {frames.length === 0 ? (
             <div className="px-2 py-2 text-[11px] text-muted-foreground">
               {status === 'stopped'
@@ -103,7 +120,7 @@ export function DebugSessionPanel({
         {activeExceptionFilters.length > 0 ? (
           <div className="flex flex-wrap gap-1 border-t border-border/60 px-2 py-1">
             {activeExceptionFilters.map((f) => {
-              const active = exceptionFilterChoices[f.filter] ?? f.default
+              const active = choices[f.filter] ?? f.default
               return (
                 <label
                   key={f.filter}
@@ -113,7 +130,10 @@ export function DebugSessionPanel({
                   <input
                     type="checkbox"
                     checked={active}
-                    onChange={() => void toggleExceptionFilter(f.filter)}
+                    disabled={pendingChoices !== null}
+                    onChange={(event) =>
+                      void setExceptionFilter(f.filter, event.currentTarget.checked)
+                    }
                     className="size-3"
                   />
                   <span>{f.label}</span>
@@ -131,6 +151,7 @@ export function DebugSessionPanel({
         <div
           className={cn('flex-1 overflow-y-auto scrollbar-sleek py-1', isVertical && 'max-h-48')}
         >
+          <DebugDataBreakpointList session={activeSession} />
           {watches.length > 0 ? (
             <div className="mb-1.5 border-b border-border/40 pb-1">
               <div className="px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">

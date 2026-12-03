@@ -1,4 +1,9 @@
-import { useEffect, useState } from 'react'
+import { navigateToDebugSource } from '@/store/debug/debug-file-owner'
+import {
+  MANUAL_LAUNCH_PRESET,
+  useDebugLaunchPresets
+} from '../../editor/debug/use-debug-launch-presets'
+import { useMemo, useState } from 'react'
 import {
   ArrowDownToLine,
   ArrowUpFromLine,
@@ -24,24 +29,25 @@ import { cn } from '@/lib/class-names'
 import { useAppStore } from '@/store/index'
 import {
   inferAdapterForFile,
-  navigateToSourceLocation,
   resolveWorkspaceRoot,
   useDebugSessionStore
 } from '@/store/debug/use-debug-session-store'
 
+import { WorkspaceToolEntry } from '../../editor/tools/WorkspaceToolEntry'
+
 export default function DebugSidebarPanel(): React.JSX.Element {
   const t = useTranslate()
   const activeWorktreeId = useAppStore((s) => s.activeWorktreeId)
+  const workspaceHost = useAppStore((s) => s.activeWorkspaceExecutionHostId)
   const activeFileId = useAppStore((s) => s.activeFileId)
   const openFiles = useAppStore((s) => s.openFiles)
   const activeFile = openFiles.find((f) => f.id === activeFileId) ?? null
   const workspaceRoot = resolveWorkspaceRoot(
-    activeWorktreeId,
+    activeFile?.worktreeId ?? activeWorktreeId,
     activeFile?.filePath,
     activeFile?.relativePath
   )
 
-  const [selectedConfigId, setSelectedConfigId] = useState<string>('')
   const [attachOpen, setAttachOpen] = useState(false)
   const [breakpointsOpen, setBreakpointsOpen] = useState(false)
 
@@ -49,7 +55,6 @@ export default function DebugSidebarPanel(): React.JSX.Element {
   const activeSessionId = useDebugSessionStore((s) => s.activeSessionId)
   const status = useDebugSessionStore((s) => s.status)
   const capabilities = useDebugSessionStore((s) => s.capabilities)
-  const discoveredConfigs = useDebugSessionStore((s) => s.discoveredConfigs)
   const breakpointsByFile = useDebugSessionStore((s) => s.breakpointsByFile)
   const breakpointPathsByKey = useDebugSessionStore((s) => s.breakpointPathsByKey)
   const breakpointsMuted = useDebugSessionStore((s) => s.breakpointsMuted)
@@ -69,17 +74,23 @@ export default function DebugSidebarPanel(): React.JSX.Element {
   const cancelSmartStep = useDebugSessionStore((s) => s.cancelSmartStep)
   const setBreakpointsMuted = useDebugSessionStore((s) => s.setBreakpointsMuted)
   const updateBreakpoint = useDebugSessionStore((s) => s.updateBreakpoint)
-  const refreshDiscoveredConfigs = useDebugSessionStore((s) => s.refreshDiscoveredConfigs)
-
-  useEffect(() => {
-    void refreshDiscoveredConfigs(workspaceRoot, activeFile?.filePath ?? null)
-  }, [activeFile?.filePath, refreshDiscoveredConfigs, workspaceRoot])
-
+  const context = useMemo(
+    () =>
+      activeFile
+        ? {
+            worktreeId: activeFile.worktreeId,
+            workspaceRoot,
+            filePath: activeFile.filePath,
+            source: activeFile
+          }
+        : undefined,
+    [activeFile, workspaceRoot]
+  )
+  const presets = useDebugLaunchPresets(context)
+  const { configs: discoveredConfigs, selected: chosenPreset } = presets
   const isActive = status === 'starting' || status === 'running' || status === 'stopped'
   const isStopped = status === 'stopped'
   const sessionsList = Object.values(sessionsById)
-  const chosenPreset =
-    discoveredConfigs.find((c) => c.id === selectedConfigId) ?? discoveredConfigs[0] ?? null
 
   const smartStepChoices = smartStep && !smartStep.inline ? smartStep.targets : null
   const lineEntries = Object.entries(breakpointsByFile).flatMap(([fileKey, bps]) => {
@@ -88,32 +99,30 @@ export default function DebugSidebarPanel(): React.JSX.Element {
     return bps.map((bp) => ({ fileKey, filePath, fileName, bp }))
   })
 
-  const handleLaunch = (): void => {
-    if (chosenPreset) {
-      void startSession({
-        name: chosenPreset.name,
-        adapter: chosenPreset.adapter,
-        request: chosenPreset.request,
-        program: chosenPreset.program,
-        args: chosenPreset.args,
-        cwd: chosenPreset.cwd || workspaceRoot || undefined,
-        env: chosenPreset.env,
-        extraJson: chosenPreset.extraJson
-      })
+  const handleLaunch = async (): Promise<void> => {
+    const preset = await presets.forLaunch()
+    if (preset === undefined) {
+      return
+    }
+    if (preset) {
+      void presets.startPreset(preset)
       return
     }
     if (!activeFile) {
       return
     }
-    void startSession({
-      name: activeFile.relativePath || activeFile.filePath,
-      adapter: inferAdapterForFile(activeFile.filePath),
-      request: 'launch',
-      program: activeFile.filePath,
-      args: [],
-      cwd: workspaceRoot || undefined,
-      env: {}
-    })
+    void startSession(
+      {
+        name: activeFile.relativePath || activeFile.filePath,
+        adapter: inferAdapterForFile(activeFile.filePath),
+        request: 'launch',
+        program: activeFile.filePath,
+        args: [],
+        cwd: workspaceRoot || undefined,
+        env: {}
+      },
+      context
+    )
   }
 
   return (
@@ -124,8 +133,8 @@ export default function DebugSidebarPanel(): React.JSX.Element {
             <select
               aria-label={t('auto.components.editor.debug.launchPresetLabel', 'Launch Config')}
               disabled={isActive}
-              value={chosenPreset?.id ?? ''}
-              onChange={(e) => setSelectedConfigId(e.target.value)}
+              value={chosenPreset?.id ?? MANUAL_LAUNCH_PRESET}
+              onChange={(e) => presets.select(e.target.value)}
               className="h-7 min-w-0 flex-1 rounded border border-border/70 bg-background px-2 text-xs text-foreground outline-none focus:border-primary disabled:opacity-50"
             >
               {discoveredConfigs.map((cfg) => (
@@ -133,6 +142,9 @@ export default function DebugSidebarPanel(): React.JSX.Element {
                   [{cfg.source}] {cfg.name}
                 </option>
               ))}
+              <option value={MANUAL_LAUNCH_PRESET}>
+                {t('auto.components.editor.debug.debugFileAction', 'Debug File')}
+              </option>
             </select>
           ) : (
             <span className="min-w-0 flex-1 truncate font-mono text-[11px] text-muted-foreground">
@@ -145,12 +157,14 @@ export default function DebugSidebarPanel(): React.JSX.Element {
               type="button"
               size="xs"
               variant="outline"
-              disabled={!chosenPreset && !activeFile}
+              disabled={presets.loading || (!chosenPreset && !activeFile)}
               onClick={handleLaunch}
             >
               <Play className="size-3 text-status-success" />
               {chosenPreset
-                ? t('auto.components.editor.debug.debugAction', 'Debug')
+                ? chosenPreset.request === 'attach'
+                  ? t('auto.components.editor.debug.attachAction', 'Attach')
+                  : t('auto.components.editor.debug.debugAction', 'Debug')
                 : t('auto.components.editor.debug.debugFileAction', 'Debug File')}
             </Button>
           ) : (
@@ -248,7 +262,7 @@ export default function DebugSidebarPanel(): React.JSX.Element {
           <div className="flex items-center gap-1">
             <Button type="button" size="xs" variant="ghost" onClick={() => setAttachOpen(true)}>
               <Plug className="size-3" />
-              {t('auto.components.editor.debug.attachAction', 'Attach')}
+              {t('auto.components.editor.debug.attachProcessTitle', 'Attach to Process')}
             </Button>
             <Button
               type="button"
@@ -269,7 +283,7 @@ export default function DebugSidebarPanel(): React.JSX.Element {
         ) : null}
       </div>
 
-      <DebugMissingAdapterBanner />
+      <DebugMissingAdapterBanner context={context} />
 
       {smartStepChoices ? (
         <div className="flex flex-wrap items-center gap-1 border-b border-border/60 px-3 py-1.5">
@@ -335,15 +349,22 @@ export default function DebugSidebarPanel(): React.JSX.Element {
                     type="checkbox"
                     checked={entry.bp.enabled}
                     onChange={(e) =>
-                      void updateBreakpoint(entry.filePath, entry.bp.line, {
-                        enabled: e.target.checked
-                      })
+                      void updateBreakpoint(
+                        entry.filePath,
+                        entry.bp.line,
+                        {
+                          enabled: e.target.checked
+                        },
+                        entry.fileKey
+                      )
                     }
                     className="size-3 shrink-0"
                   />
                   <button
                     type="button"
-                    onClick={() => navigateToSourceLocation(entry.filePath, entry.bp.line, 1)}
+                    onClick={() =>
+                      navigateToDebugSource(entry.filePath, entry.bp.line, 1, entry.fileKey)
+                    }
                     className="min-w-0 flex-1 truncate text-left text-foreground hover:underline"
                     title={entry.filePath}
                   >
@@ -355,13 +376,26 @@ export default function DebugSidebarPanel(): React.JSX.Element {
           ) : null}
         </div>
 
-        <DebugAdaptersSection cwd={workspaceRoot} />
+        {context || (activeWorktreeId && workspaceHost) ? (
+          <WorkspaceToolEntry
+            context={context}
+            kind="debugger"
+            workspace={
+              activeWorktreeId && workspaceHost
+                ? { worktreeId: activeWorktreeId, hostId: workspaceHost }
+                : undefined
+            }
+          >
+            <DebugAdaptersSection cwd={workspaceRoot} />
+          </WorkspaceToolEntry>
+        ) : null}
       </div>
 
       <DebugAttachProcessDialog
         open={attachOpen}
         onOpenChange={setAttachOpen}
         workspaceRoot={workspaceRoot}
+        context={context}
       />
       <DebugBreakpointsDialog open={breakpointsOpen} onOpenChange={setBreakpointsOpen} />
     </div>

@@ -65,6 +65,7 @@ export function buildDefaultSettings(args: {
     uiLanguagePortugueseMigrationApplied: true,
     appIcon: DEFAULT_APP_ICON_ID,
     appFontFamily: args.appFontFamily,
+    editorSaveBeforeRun: false,
     editorAutoSave: false,
     editorFormatOnSave: false,
     editorInsertFinalNewline: false,
@@ -75,6 +76,7 @@ export function buildDefaultSettings(args: {
     // Why empty: the editor keeps following the terminal font unless the user opts in.
     editorFontFamily: '',
     editorWordWrap: true,
+    editorInlayHints: true,
     richMarkdownSpellcheckEnabled: true,
     markdownDefaultViewMode: 'rich',
     markdownReviewToolsEnabled: true,

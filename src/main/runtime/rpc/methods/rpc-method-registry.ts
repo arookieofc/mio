@@ -1,3 +1,4 @@
+import { OPENIDEA_METHODS } from './editor/openidea'
 import { EAGER_CORE_RPC_METHODS, EAGER_SERVICE_RPC_METHODS } from './eager-rpc-method-registry'
 import { BOT_RPC_METHODS } from './bot-rpc-methods'
 import { CONNECTOR_METHODS } from './connectors/connector'
@@ -115,6 +116,7 @@ const CORE_RPC_METHODS = [
 
 const SERVICE_RPC_METHODS = [
   ...EAGER_SERVICE_RPC_METHODS,
+  ...OPENIDEA_METHODS,
   ...TERMINAL_ORPHAN_METHODS,
   ...BROWSER_CORE_METHODS,
   ...BROWSER_IDENTITY_METHODS,

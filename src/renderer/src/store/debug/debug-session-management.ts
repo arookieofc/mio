@@ -1,4 +1,15 @@
+import { toRuntimeExecutionHostId } from '../../../../shared/execution-host/execution-host'
+import {
+  resolveEditorHost,
+  type OpenIdeaEditorContext
+} from '@/lib/editor/file-operations/editor-language-host'
+import { isSessionFile } from './debug-file-owner'
 import { invokeNative, isTauriNativeHost } from '@/web/tauri-native-host'
+import {
+  invokeDebug,
+  hasDebugTransport,
+  type currentDebugConnection
+} from './debug-runtime-connection'
 import type { DebugGet, DebugSet } from './debug-session-lifecycle'
 import { savePersistedBreakpoints } from './debug-session-paths'
 import type {
@@ -44,11 +55,36 @@ export function savePersistedFunctionBreakpoints(list: readonly DebugFunctionBre
   }
 }
 
-export function isMissingAdapterError(adapter: DebugAdapterId, message: string): boolean {
-  if (message.startsWith(`debug adapter \`${adapter}\` not found`)) {
+function isMissingAdapterError(adapter: DebugAdapterId, message: string): boolean {
+  if (message.includes(`debug adapter \`${adapter}\` not found`)) {
     return true
   }
   return adapter === 'debugpy' && message.includes('debugpy is not installed')
+}
+
+export function missingDebugAdapterOffer(
+  config: DebugLaunchConfig,
+  message: string,
+  connection: ReturnType<typeof currentDebugConnection>,
+  context?: OpenIdeaEditorContext
+): DebugMissingAdapterOffer | null {
+  if (!isMissingAdapterError(config.adapter, message)) {
+    return null
+  }
+  const offer = { adapter: config.adapter, message, config, context }
+  if (connection) {
+    const target = connection.target
+    return {
+      ...offer,
+      toolHost: {
+        id: target.kind === 'local' ? 'local' : toRuntimeExecutionHostId(target.environmentId),
+        revision: connection.revision
+      }
+    }
+  }
+  return isTauriNativeHost() && (!context || resolveEditorHost(context)?.kind === 'local')
+    ? offer
+    : null
 }
 
 export type DebugManagementState = {
@@ -76,12 +112,12 @@ export async function pushFunctionBreakpoints(
   set: DebugSet,
   muted = false
 ): Promise<void> {
-  if (!isTauriNativeHost()) {
+  if (!hasDebugTransport()) {
     return
   }
   const payload = muted ? list.map((bp) => ({ ...bp, enabled: false })) : list
   try {
-    await invokeNative<DebugBreakpointState[]>('poc_debug_set_function_breakpoints', {
+    await invokeDebug<DebugBreakpointState[]>('set_function_breakpoints', {
       breakpoints: payload
     })
   } catch (err) {
@@ -96,7 +132,8 @@ export async function syncStoredBreakpointsAndFilters(
     filePath: string,
     next: ReturnType<DebugGet>['breakpointsByFile'][string],
     setFn: DebugSet,
-    muted?: boolean
+    muted?: boolean,
+    key?: string
   ) => Promise<void>
 ): Promise<void> {
   const {
@@ -109,14 +146,14 @@ export async function syncStoredBreakpointsAndFilters(
   for (const [key, bps] of Object.entries(breakpointsByFile)) {
     const bpPath = breakpointPathsByKey[key]
     if (bpPath && bps.length > 0) {
-      await pushFileBps(bpPath, bps, set, breakpointsMuted)
+      await pushFileBps(bpPath, bps, set, breakpointsMuted, key)
     }
   }
   if (functionBreakpoints.length > 0) {
     await pushFunctionBreakpoints(functionBreakpoints, set, breakpointsMuted)
   }
   if (Object.keys(exceptionFilterChoices).length > 0) {
-    await invokeNative('poc_debug_set_exception_breakpoints', {
+    await invokeDebug('set_exception_breakpoints', {
       choices: exceptionFilterChoices
     }).catch(() => {})
   }
@@ -166,7 +203,8 @@ export function createDebugManagementActions(
     },
 
     removeAllBreakpoints: async () => {
-      const paths = Object.values(get().breakpointPathsByKey)
+      await get().syncDataBreakpoints(true)
+      const paths = Object.entries(get().breakpointPathsByKey)
       savePersistedBreakpoints({}, {})
       savePersistedFunctionBreakpoints([])
       set({
@@ -175,15 +213,16 @@ export function createDebugManagementActions(
         breakpointStatesByFile: {},
         functionBreakpoints: []
       })
-      if (!isTauriNativeHost()) {
+      if (!hasDebugTransport()) {
         return
       }
-      for (const bpPath of paths) {
-        await invokeNative('poc_debug_set_breakpoints', { path: bpPath, breakpoints: [] }).catch(
-          () => {}
-        )
+      for (const [key, bpPath] of paths) {
+        if (!isSessionFile(bpPath, key)) {
+          continue
+        }
+        await invokeDebug('set_breakpoints', { path: bpPath, breakpoints: [] }).catch(() => {})
       }
-      await invokeNative('poc_debug_set_function_breakpoints', { breakpoints: [] }).catch(() => {})
+      await invokeDebug('set_function_breakpoints', { breakpoints: [] }).catch(() => {})
     },
 
     refreshAdapterStatuses: async (cwd) => {
@@ -205,20 +244,27 @@ export function createDebugManagementActions(
       if (!isTauriNativeHost()) {
         return false
       }
+      const offer = get().missingAdapterOffer
       set({ installingAdapterId: adapter, lastError: null })
       try {
         const updated = await invokeNative<DebugAdapterStatus>('poc_debug_install_adapter', {
           adapter
         })
+        const retry =
+          retryConfig &&
+          offer &&
+          get().missingAdapterOffer === offer &&
+          !offer.toolHost &&
+          (!offer.context || resolveEditorHost(offer.context)?.kind === 'local')
         set((s) => ({
           installingAdapterId: null,
-          missingAdapterOffer: null,
+          missingAdapterOffer: s.missingAdapterOffer === offer ? null : s.missingAdapterOffer,
           adapterStatuses: s.adapterStatuses.some((item) => item.id === updated.id)
             ? s.adapterStatuses.map((item) => (item.id === updated.id ? updated : item))
             : [...s.adapterStatuses, updated]
         }))
-        if (retryConfig) {
-          await get().startSession(retryConfig)
+        if (retry && retryConfig) {
+          await get().startSession(retryConfig, offer?.context)
         }
         return true
       } catch (err) {

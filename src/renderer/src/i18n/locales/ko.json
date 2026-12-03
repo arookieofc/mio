@@ -36,6 +36,9 @@
     "noLogExcerpt": "사용 가능한 로그 발췌가 없습니다.",
     "refreshingDetails": "체크 세부 정보 새로고침 중…"
   },
+  "projectProblems": {
+    "buildCount": "빌드 문제: {{count}}"
+  },
   "settings": {
     "chat": {
       "permissionsAgentsLink": "설정 → 에이전트",

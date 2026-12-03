@@ -6,7 +6,10 @@ import { statUserOpenedPath } from '@/lib/files/access/user-opened-local-path'
 import { detectLanguage } from '../../../../../shared/editor-language/editor-language-detect'
 import { joinPath, getRelativePathInsideRoot } from '@/lib/path'
 import { useAppStore } from '@/store'
-import { isMissingRuntimePathError } from '@/runtime/files/metadata/runtime-file-metadata-client'
+import {
+  isMissingRuntimePathError,
+  statRuntimePath
+} from '@/runtime/files/metadata/runtime-file-metadata-client'
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
 import { toRuntimeWorktreeSelector } from '@/runtime/rpc/targets/runtime-worktree-selector'
 import type { RuntimeTerminalPathResolution } from '../../../../../shared/terminal/runtime-terminal-file-path'
@@ -30,7 +33,8 @@ export async function openQuickOpenFile(
   root: string,
   navigation: QuickOpenQueryTarget,
   rawQuery?: string,
-  assertInteractionCurrent: () => void = () => {}
+  assertInteractionCurrent: () => void = () => {},
+  scope: 'user-path' | 'workspace' = 'user-path'
 ): Promise<void> {
   const guard = captureFileExplorerOperationGuard(
     worktreeId,
@@ -50,6 +54,9 @@ export async function openQuickOpenFile(
       ? resolveWslRepoWorktreeBasePath(root, path)
       : path
   const isAbsolute = isQuickOpenAbsolutePath(selectedPath)
+  if (scope === 'workspace' && isAbsolute) {
+    throw new Error('Expected a workspace-relative symbol location')
+  }
   let filePath = isAbsolute ? resolvePastedPath(selectedPath) : joinPath(root, selectedPath)
   let relativePath = getRelativePathInsideRoot(filePath, root) ?? filePath
   const context = { ...route, worktreeId, worktreePath: root }
@@ -137,9 +144,12 @@ export async function openQuickOpenFile(
       relativePath = resolved.relativePath
     }
   } else {
-    const stats = await statUserOpenedPath(context, filePath)
+    const stats =
+      scope === 'workspace'
+        ? await statRuntimePath(context, filePath)
+        : await statUserOpenedPath(context, filePath)
     assertCurrent()
-    if (stats.escapesWorktree) {
+    if ('escapesWorktree' in stats && stats.escapesWorktree) {
       relativePath = filePath
     }
     if (stats.isDirectory) {

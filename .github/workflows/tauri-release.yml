@@ -11,10 +11,10 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  build:
+  ide-service:
     strategy:
       fail-fast: false
-      matrix:
+      matrix: &desktop-matrix
         include:
           - os: windows-latest
             platform: windows-x86_64
@@ -31,6 +31,29 @@ jobs:
         with:
           persist-credentials: false
       - uses: dtolnay/rust-toolchain@stable
+      - uses: ./.github/actions/install-node-dependencies
+        with:
+          node-version: '24'
+      - name: Package pinned IDE service for workspace hosts
+        run: node config/scripts/miod-distribution/prebuilds/package-openidea-release.mjs pack out/openidea-release --linux-release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ide-${{ matrix.platform }}
+          path: out/openidea-release/openidea-server-*
+          if-no-files-found: error
+          compression-level: 0
+
+  build:
+    needs: ide-service
+    strategy:
+      fail-fast: false
+      matrix: *desktop-matrix
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
       - if: runner.os == 'Linux'
         run: |
           sudo apt-get update
@@ -39,6 +62,13 @@ jobs:
         with:
           native-runtime: node
           node-version: '24'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: ide-*
+          path: out/openidea-release
+          merge-multiple: true
+      - name: Pin IDE downloads and reuse this platform's executable
+        run: node config/scripts/miod-distribution/prebuilds/package-openidea-release.mjs prepare-desktop out/openidea-release
       - uses: ./.github/actions/install-mobile-dependencies
       - if: runner.os == 'Windows'
         uses: ./.github/actions/prepare-windows-cli-launcher
@@ -74,11 +104,17 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           path: artifacts
+          pattern: '+(windows|darwin|linux)-*'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: ide-*
+          path: ide-packages
+          merge-multiple: true
       - name: Create signed update manifest and draft release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           node tauri-poc/scripts/write-update-manifest.mjs artifacts
           tag="v$(node -p 'require("./package.json").version')"
-          mapfile -d '' assets < <(find artifacts -type f -print0)
+          mapfile -d '' assets < <(find artifacts ide-packages -type f -print0)
           gh release create "$tag" "${assets[@]}" --draft --target "$GITHUB_SHA" --title "Mio $tag" --generate-notes

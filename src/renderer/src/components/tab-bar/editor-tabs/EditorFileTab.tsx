@@ -1,3 +1,4 @@
+import { useConfirmationDialog } from '@/components/dismiss/confirmation/confirmation-dialog-context'
 import { editorTabWorkspace } from '@/store/slices/editor/tabs/workspace-editor-files'
 import { ContextMenu, ContextMenuTrigger } from '@/components/ui/context-menu'
 import React, { useCallback, useEffect, useRef, useState } from 'react'
@@ -115,6 +116,7 @@ export default function EditorFileTab({
   const [isRenaming, setIsRenaming] = useState(false)
   const renameInputRef = useRef<HTMLInputElement>(null)
   const renameFocusFrameRef = useRef<number | null>(null)
+  const confirmRefactor = useConfirmationDialog()
   const skipMenuFocusRestoreRef = useRef(false)
   // Escape unmounts the input and triggers focusout; suppress that trailing blur so cancel cannot commit.
   const renameCancelledRef = useRef(false)
@@ -149,6 +151,7 @@ export default function EditorFileTab({
     }
     const worktreePath = getUntitledFileRoot(file, worktree?.path ?? null)
     void renameFileOnDisk({
+      confirmRefactor,
       oldPath: file.filePath,
       newName,
       worktreeId: file.worktreeId,

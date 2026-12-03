@@ -16,6 +16,8 @@ import { useTranslate } from '@/i18n/use-translate'
 import { RichMarkdownSpellcheckSetting } from './RichMarkdownSpellcheckSetting'
 import { MarkdownDefaultViewSetting } from './MarkdownDefaultViewSetting'
 import { DiffShowWhitespaceSetting } from './DiffShowWhitespaceSetting'
+import { EditorSaveBeforeRunSetting } from './EditorSaveBeforeRunSetting'
+import { EditorInlayHintsSetting } from './EditorInlayHintsSetting'
 import { EditorWordWrapSetting } from './EditorWordWrapSetting'
 import { EditorFontFamilySetting } from './EditorFontFamilySetting'
 import { EditorFormatOnSaveSetting } from './EditorFormatOnSaveSetting'
@@ -152,6 +154,7 @@ export function GeneralEditorSettingsSection({
             </span>
           </div>
         </SearchableSetting>
+        <EditorSaveBeforeRunSetting settings={settings} updateSettings={updateSettings} />
       </SettingsGroup>
       <SettingsGroup title={t('settings.general.editorGroups.editor', 'Editor')}>
         <EditorFontFamilySetting
@@ -161,6 +164,7 @@ export function GeneralEditorSettingsSection({
           onRequestFontSuggestions={onRequestFontSuggestions}
         />
         <EditorTypographySettings settings={settings} updateSettings={updateSettings} />
+        <EditorInlayHintsSetting settings={settings} updateSettings={updateSettings} />
         <EditorWordWrapSetting settings={settings} updateSettings={updateSettings} />
         <SearchableSetting
           id={GENERAL_SETTING_ANCHORS.minimap}

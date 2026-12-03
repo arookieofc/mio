@@ -6,6 +6,11 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu'
+import {
+  openWorkspaceEditorDialog,
+  workspaceEditorActions
+} from '@/components/editor/workspace-editor-actions'
+import { getWorktreeExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
 import { Bell, BellOff, Pencil, Pin, PinOff, Unlink } from 'lucide-react'
 import { cn } from '@/lib/class-names'
 import { WorktreeRowOpenInSubMenu } from '../open/WorktreeRowOpenInSubMenu'
@@ -113,6 +118,23 @@ export function WorktreeContextMenuPopup({
               {t('auto.components.sidebar.WorktreeContextMenu.workspaceSection', 'Workspace')}
             </DropdownMenuLabel>
           )}
+          {!isMultiContext &&
+            !openedFromAgentRow &&
+            workspaceEditorActions(t).map(({ modal, icon: Icon, label }) => (
+              <DropdownMenuItem
+                key={modal}
+                onSelect={() =>
+                  openWorkspaceEditorDialog(
+                    modal,
+                    worktree.id,
+                    getWorktreeExecutionHostId(worktree, repo ?? undefined)
+                  )
+                }
+              >
+                <Icon aria-hidden="true" />
+                {label}
+              </DropdownMenuItem>
+            ))}
           {!isMultiContext && <WorktreeWslHostStartMenuItem worktreeId={worktree.id} />}
           {isMultiContext ? (
             sleepItems

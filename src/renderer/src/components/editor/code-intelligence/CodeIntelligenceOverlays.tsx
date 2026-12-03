@@ -1,3 +1,5 @@
+import { SymbolHierarchyDialog } from './SymbolHierarchyDialog'
+import { QuickFixDialog } from './QuickFixDialog'
 import { AlertCircle, Info, X } from 'lucide-react'
 import { useTranslate } from '@/i18n/use-translate'
 import { useCodeIntelligenceStore } from '@/store/code-intelligence/use-code-intelligence-store'
@@ -13,6 +15,7 @@ import { CodeRenamePopover } from './CodeRenamePopover'
 
 export function CodeIntelligenceOverlays({
   filePath,
+  viewId,
   workspaceRoot,
   bpPopover,
   valueInspect,
@@ -21,6 +24,7 @@ export function CodeIntelligenceOverlays({
   onRunContextCommand
 }: {
   filePath: string
+  viewId: string
   workspaceRoot: string | null
   bpPopover: BreakpointPopoverRequest | null
   valueInspect: (DebugValueInspectRequest & { filePath: string }) | null
@@ -31,6 +35,8 @@ export function CodeIntelligenceOverlays({
   const t = useTranslate()
   const chooser = useCodeIntelligenceStore((s) => s.chooser)
   const outline = useCodeIntelligenceStore((s) => s.outline)
+  const hierarchy = useCodeIntelligenceStore((s) => s.hierarchyRequest)
+  const quickFix = useCodeIntelligenceStore((s) => s.quickFixRequest)
   const renameRequest = useCodeIntelligenceStore((s) => s.renameRequest)
   const contextMenu = useCodeIntelligenceStore((s) => s.contextMenu)
   const statusHint = useCodeIntelligenceStore((s) => s.statusHint)
@@ -44,24 +50,34 @@ export function CodeIntelligenceOverlays({
 
   return (
     <>
-      {chooser ? (
+      {hierarchy?.viewId === viewId && (
+        <SymbolHierarchyDialog key={hierarchy.mode} request={hierarchy} />
+      )}
+      {quickFix && quickFix.viewId === viewId && <QuickFixDialog request={quickFix} />}
+      {chooser && (!chooser.viewId || chooser.viewId === viewId) ? (
         <CodeNavigationChooserPopover
           chooser={chooser}
           workspaceRoot={workspaceRoot}
           onClose={closeChooser}
         />
       ) : null}
-      {outline && outline.filePath === filePath ? (
+      {outline &&
+      outline.filePath === filePath &&
+      (!outline.viewId || outline.viewId === viewId) ? (
         <CodeOutlinePopover outline={outline} onClose={closeOutline} />
       ) : null}
-      {renameRequest && renameRequest.filePath === filePath ? (
+      {renameRequest &&
+      renameRequest.filePath === filePath &&
+      (!renameRequest.viewId || renameRequest.viewId === viewId) ? (
         <CodeRenamePopover
           key={`${renameRequest.filePath}:${renameRequest.line}:${renameRequest.column}`}
           request={renameRequest}
           onClose={closeRename}
         />
       ) : null}
-      {contextMenu && contextMenu.filePath === filePath ? (
+      {contextMenu &&
+      contextMenu.filePath === filePath &&
+      (!contextMenu.navigation || contextMenu.navigation.viewId === viewId) ? (
         <CodeEditorContextMenu
           menu={contextMenu}
           onRunCommand={onRunContextCommand}
@@ -72,6 +88,7 @@ export function CodeIntelligenceOverlays({
         <DebugBreakpointPopover
           key={`${activeBpPopover.filePath}:${activeBpPopover.line}`}
           filePath={activeBpPopover.filePath}
+          fileKey={activeBpPopover.fileKey}
           line={activeBpPopover.line}
           x={activeBpPopover.x}
           y={activeBpPopover.y}

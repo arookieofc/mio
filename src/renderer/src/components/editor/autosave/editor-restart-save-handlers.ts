@@ -7,7 +7,10 @@ import {
   flushPendingEditorBuffer,
   hasPendingEditorBufferChange
 } from '../save/flush/editor-pending-flush'
-import { getDuplicateDirtySavePaths, restartSaveTargets } from './editor-autosave-state-projections'
+import {
+  getDuplicateDirtySavePaths,
+  dirtyEditorSaveTargets
+} from './editor-autosave-state-projections'
 import type { AppStoreApi, EditorSaveQueue } from '../save/queue/editor-save-queue-contract'
 import type {
   EditorPrepareHotExitDetail,
@@ -41,7 +44,7 @@ export function createEditorRestartSaveHandlers({
     try {
       detail.claim()
 
-      const dirtyFiles = restartSaveTargets(store.getState())
+      const dirtyFiles = dirtyEditorSaveTargets(store.getState())
       const unsupportedDirtyFiles = dirtyFiles.filter((file) => !canAutoSaveOpenFile(file))
       if (unsupportedDirtyFiles.length > 0) {
         detail.reject('Some unsaved editor changes cannot be auto-saved before restart.')

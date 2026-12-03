@@ -40,6 +40,7 @@
     "publisher": "Mio",
     "resources": {
       "../../LICENSE": "LICENSE.txt",
+      "../../resources/licenses/openidea": "licenses/openidea",
       "../../resources/tray": "tray",
       "../resources/miod": "miod",
       "../resources/runtimes": "runtimes",

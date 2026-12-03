@@ -1,5 +1,7 @@
 import { EditorSelection, Prec, type Extension } from '@codemirror/state'
 import { EditorView, hoverTooltip } from '@codemirror/view'
+import { isSessionFile } from '@/store/debug/debug-file-owner'
+import { captureDebugFrame } from '@/store/debug/debug-session-lifecycle'
 import { inlineValue } from '@/store/debug/debug-value-format'
 import { useDebugSessionStore, type DebugVariable } from '@/store/debug/use-debug-session-store'
 import type { DebugValueInspectRequest } from './debug-inline-values'
@@ -99,6 +101,8 @@ function buildValueTooltipDOM(
 }
 
 export function createDebugValueHoverExtension(
+  filePath: string,
+  fileKey: string,
   onInspectValue: (req: DebugValueInspectRequest) => void
 ): Extension {
   return hoverTooltip(
@@ -107,20 +111,25 @@ export function createDebugValueHoverExtension(
         return null
       }
       const dbg = useDebugSessionStore.getState()
-      if (dbg.status !== 'stopped' || dbg.activeSessionId === null) {
+      if (
+        dbg.status !== 'stopped' ||
+        dbg.activeSessionId === null ||
+        !isSessionFile(filePath, fileKey)
+      ) {
         return null
       }
       const expr = expressionAt(view, pos)
       if (!expr) {
         return null
       }
+      const current = captureDebugFrame(useDebugSessionStore.getState)
       let variable: DebugVariable
       try {
         variable = await dbg.evaluateIn(expr.text, 'hover')
       } catch {
         return null
       }
-      if (modifierPressed || useDebugSessionStore.getState().status !== 'stopped') {
+      if (modifierPressed || !current()) {
         return null
       }
       return {
@@ -135,6 +144,8 @@ export function createDebugValueHoverExtension(
 }
 
 export function createDebugQuickEvaluateExtension(
+  filePath: string,
+  fileKey: string,
   onInspectValue: (req: DebugValueInspectRequest) => void
 ): Extension {
   return Prec.highest(
@@ -154,7 +165,11 @@ export function createDebugQuickEvaluateExtension(
           return false
         }
         const dbg = useDebugSessionStore.getState()
-        if (dbg.status !== 'stopped' || dbg.activeSessionId === null) {
+        if (
+          dbg.status !== 'stopped' ||
+          dbg.activeSessionId === null ||
+          !isSessionFile(filePath, fileKey)
+        ) {
           return false
         }
         const pos = view.posAtCoords({ x: event.clientX, y: event.clientY }, false)
@@ -173,11 +188,14 @@ export function createDebugQuickEvaluateExtension(
         view.focus()
         const clientX = event.clientX
         const clientY = event.clientY
+        const current = captureDebugFrame(useDebugSessionStore.getState)
         void dbg
           .evaluateIn(expr.text, 'hover')
-          .then((variable) =>
-            onInspectValue({ expression: expr.text, variable, x: clientX, y: clientY + 6 })
-          )
+          .then((variable) => {
+            if (current()) {
+              onInspectValue({ expression: expr.text, variable, x: clientX, y: clientY + 6 })
+            }
+          })
           .catch(() => {})
         return true
       }

@@ -66,6 +66,7 @@ export function CodeOutlinePopover({
   const jumpEntry = (entry: FlatOutlineEntry): void => {
     jumpToLocation({
       filePath: outline.filePath,
+      workspace: outline.workspace,
       line: entry.symbol.selectionLine,
       column: entry.symbol.selectionColumn
     })
@@ -101,11 +102,13 @@ export function CodeOutlinePopover({
             <span>
               {t('auto.components.editor.codeIntelligence.fileStructure', 'File Structure')}
             </span>
-            <span className="rounded bg-muted px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground">
-              {outline.source === 'lsp'
-                ? t('auto.components.editor.codeIntelligence.sourceLsp', 'LSP')
-                : t('auto.components.editor.codeIntelligence.sourceSyntax', 'Syntax')}
-            </span>
+            {outline.source !== 'openidea' && (
+              <span className="rounded bg-muted px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground">
+                {outline.source === 'lsp'
+                  ? t('auto.components.editor.codeIntelligence.sourceLsp', 'LSP')
+                  : t('auto.components.editor.codeIntelligence.sourceSyntax', 'Syntax')}
+              </span>
+            )}
           </div>
           <button
             type="button"

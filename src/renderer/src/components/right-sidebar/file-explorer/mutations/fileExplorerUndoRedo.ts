@@ -3,6 +3,8 @@ import { FileWriteRefusedError } from '../../../../../../shared/file-write/file-
 
 const MAX_STEPS = 50
 
+export class FileExplorerOperationRefused extends Error {}
+
 type ExplorerOp = {
   undo: () => Promise<void>
   redo: () => Promise<void>
@@ -32,8 +34,8 @@ export async function undoFileExplorer(): Promise<boolean> {
   try {
     await op.undo()
   } catch (error) {
-    // Only refusals guarantee no write and can retry; timeouts may have applied, so replay could overwrite newer changes.
-    if (error instanceof FileWriteRefusedError) {
+    // Only retain a step when the operation explicitly refused to change anything.
+    if (error instanceof FileExplorerOperationRefused || error instanceof FileWriteRefusedError) {
       past.push(op)
     }
     throw error
@@ -50,7 +52,7 @@ export async function redoFileExplorer(): Promise<boolean> {
   try {
     await op.redo()
   } catch (error) {
-    if (error instanceof FileWriteRefusedError) {
+    if (error instanceof FileExplorerOperationRefused || error instanceof FileWriteRefusedError) {
       future.push(op)
     }
     throw error

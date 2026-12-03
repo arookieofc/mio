@@ -29,6 +29,7 @@ import {
 export const externalSyncAnnotation = Annotation.define<boolean>()
 
 export type BreakpointPopoverRequest = {
+  fileKey: string
   filePath: string
   line: number
   x: number
@@ -222,7 +223,7 @@ export function createDebugGutterExtension(
           u.state.doc
         )
         if (breakpointsLinesChanged(current, mapped)) {
-          dbg.remapFileBreakpoints(filePath, mapped)
+          dbg.remapFileBreakpoints(filePath, mapped, fileKey)
         }
       }
 
@@ -250,7 +251,7 @@ export function createDebugGutterExtension(
             return false
           }
           event.preventDefault()
-          void dbg.updateBreakpoint(filePath, lineNum, { enabled: !existing.enabled })
+          void dbg.updateBreakpoint(filePath, lineNum, { enabled: !existing.enabled }, fileKey)
           return true
         }
         if (event.button !== 0) {
@@ -258,8 +259,9 @@ export function createDebugGutterExtension(
         }
         event.preventDefault()
         if (!existing && event.shiftKey) {
-          void dbg.toggleBreakpoint(filePath, lineNum)
+          void dbg.toggleBreakpoint(filePath, lineNum, fileKey)
           onOpenPopover({
+            fileKey,
             filePath,
             line: lineNum,
             x: event.clientX,
@@ -268,7 +270,7 @@ export function createDebugGutterExtension(
           })
           return true
         }
-        void dbg.toggleBreakpoint(filePath, lineNum)
+        void dbg.toggleBreakpoint(filePath, lineNum, fileKey)
         return true
       },
       contextmenu(view, line, event) {
@@ -280,9 +282,9 @@ export function createDebugGutterExtension(
         const dbg = useDebugSessionStore.getState()
         const existing = dbg.breakpointsByFile[fileKey]?.find((b) => b.line === lineNum)
         if (!existing) {
-          void dbg.toggleBreakpoint(filePath, lineNum)
+          void dbg.toggleBreakpoint(filePath, lineNum, fileKey)
         }
-        onOpenPopover({ filePath, line: lineNum, x: event.clientX, y: event.clientY })
+        onOpenPopover({ fileKey, filePath, line: lineNum, x: event.clientX, y: event.clientY })
         return true
       }
     }

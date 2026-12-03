@@ -3,10 +3,11 @@ import { Button } from '../../ui/button'
 import { Popover, PopoverAnchor, PopoverContent } from '../../ui/popover'
 import { useTranslate } from '@/i18n/use-translate'
 import { isImeOwnedKeyboardEvent } from '@/lib/text-input/ime/ime-composition-keyboard-event'
-import { normalizeDebugPathKey, useDebugSessionStore } from '@/store/debug/use-debug-session-store'
+import { useDebugSessionStore } from '@/store/debug/use-debug-session-store'
 
 export function DebugBreakpointPopover({
   filePath,
+  fileKey,
   line,
   x,
   y,
@@ -14,6 +15,7 @@ export function DebugBreakpointPopover({
   onClose
 }: {
   filePath: string
+  fileKey: string
   line: number
   x: number
   y: number
@@ -21,7 +23,6 @@ export function DebugBreakpointPopover({
   onClose: () => void
 }): React.JSX.Element | null {
   const t = useTranslate()
-  const fileKey = normalizeDebugPathKey(filePath)
   const bp = useDebugSessionStore((s) => s.breakpointsByFile[fileKey]?.find((b) => b.line === line))
   const bpState = useDebugSessionStore((s) =>
     s.breakpointStatesByFile[fileKey]?.find((st) => st.line === line)
@@ -42,11 +43,16 @@ export function DebugBreakpointPopover({
   const isActive = status === 'starting' || status === 'running' || status === 'stopped'
 
   const commitDraft = (): void => {
-    void updateBreakpoint(filePath, line, {
-      condition: condition.trim() || null,
-      hitCondition: hitCondition.trim() || null,
-      logMessage: logMessage.trim() || null
-    })
+    void updateBreakpoint(
+      filePath,
+      line,
+      {
+        condition: condition.trim() || null,
+        hitCondition: hitCondition.trim() || null,
+        logMessage: logMessage.trim() || null
+      },
+      fileKey
+    )
   }
 
   const commitAndClose = (): void => {
@@ -106,7 +112,9 @@ export function DebugBreakpointPopover({
             <input
               type="checkbox"
               checked={bp.enabled}
-              onChange={(e) => void updateBreakpoint(filePath, line, { enabled: e.target.checked })}
+              onChange={(e) =>
+                void updateBreakpoint(filePath, line, { enabled: e.target.checked }, fileKey)
+              }
               className="size-3.5"
             />
             <span>{t('auto.components.editor.debug.breakpointEnabledLabel', 'Enabled')}</span>
@@ -174,7 +182,7 @@ export function DebugBreakpointPopover({
               size="xs"
               variant="ghost"
               onClick={() => {
-                void removeBreakpoint(filePath, line)
+                void removeBreakpoint(filePath, line, fileKey)
                 onClose()
               }}
             >

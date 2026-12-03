@@ -4,11 +4,15 @@ import { translate } from '@/i18n/i18n'
 import { translateSearchKeyword } from '../search/settings-search-keywords'
 import { createLocalizedCatalog } from '@/i18n/localized-catalog'
 import { getVisibleEditorTypographySearchDescriptors } from './editor-typography-search'
+import { getEditorSaveBeforeRunEntry } from './EditorSaveBeforeRunSetting'
+import { getEditorInlayHintsEntry } from './EditorInlayHintsSetting'
 import { getFormatOnSaveSearchEntry } from './EditorFormatOnSaveSetting'
 import { getInsertFinalNewlineSearchEntry } from './EditorInsertFinalNewlineSetting'
 import { getEndOfLineSearchEntry } from './EditorEndOfLineSetting'
 
 export const getGeneralEditorSearchDescriptors = createLocalizedCatalog(() => [
+  generalSetting(GENERAL_SETTING_ANCHORS.editorSaveBeforeRun, getEditorSaveBeforeRunEntry()),
+  generalSetting(GENERAL_SETTING_ANCHORS.editorInlayHints, getEditorInlayHintsEntry()),
   generalSetting(GENERAL_SETTING_ANCHORS.formatOnSave, getFormatOnSaveSearchEntry()),
   generalSetting(GENERAL_SETTING_ANCHORS.finalNewline, getInsertFinalNewlineSearchEntry()),
   generalSetting(GENERAL_SETTING_ANCHORS.endOfLine, getEndOfLineSearchEntry()),

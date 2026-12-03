@@ -1,3 +1,5 @@
+import { createSourceSerializer, synchronizeCodeMirrorContent } from './codemirror-source-text'
+import { debugFileKey } from '@/store/debug/debug-file-owner'
 import React, { useEffect, useRef, useState } from 'react'
 import { Compartment, EditorState, type Extension } from '@codemirror/state'
 import { EditorView } from '@codemirror/view'
@@ -10,10 +12,8 @@ import { useEditorTypography } from '@/lib/editor/appearance/use-editor-typograp
 import type { WorkspaceResource } from '@/lib/workspace/ownership/workspace-copy-owner'
 import { useCodeEditorThemeStore } from '@/store/appearance/code-editor-theme'
 import { useAppStore } from '@/store/index'
-import {
-  normalizeDebugPathKey,
-  resolveWorkspaceRootForFile
-} from '@/store/debug/debug-session-paths'
+import { editorSourceWorkspace } from '@/lib/editor/file-operations/editor-source-location'
+import { resolveWorkspaceRootForFile } from '@/store/debug/debug-session-paths'
 import { useCodeIntelligenceStore } from '@/store/code-intelligence/use-code-intelligence-store'
 import { createConflictDecorationsExtension } from './codemirror-conflict-decorations'
 import { LARGE_FILE_HIGHLIGHT_LIMIT, resolveCodeMirrorLanguage } from './codemirror-languages'
@@ -74,6 +74,7 @@ export default function OpenIdeaCodeEditor({
   revealColumn,
   revealMatchLength,
   worktreeId,
+  noteSource,
   conflictDecorationsEnabled = false,
   readOnly = false,
   passiveMirror = false,
@@ -81,6 +82,7 @@ export default function OpenIdeaCodeEditor({
   autoHeight = false
 }: OpenIdeaCodeEditorProps): React.JSX.Element {
   const containerRef = useRef<HTMLDivElement | null>(null)
+  const launchDebugRef = useRef<(() => void) | null>(null)
   const viewRef = useRef<EditorView | null>(null)
   const languageCompartmentRef = useRef(new Compartment())
   const themeCompartmentRef = useRef(new Compartment())
@@ -88,7 +90,6 @@ export default function OpenIdeaCodeEditor({
   const wrapCompartmentRef = useRef(new Compartment())
   const conflictCompartmentRef = useRef(new Compartment())
   const matchHighlightCompartmentRef = useRef(new Compartment())
-  const suppressExternalSyncRef = useRef(false)
   const [bpPopover, setBpPopover] = useState<BreakpointPopoverRequest | null>(null)
   const [valueInspect, setValueInspect] = useState<
     (DebugValueInspectRequest & { filePath: string }) | null
@@ -103,8 +104,8 @@ export default function OpenIdeaCodeEditor({
     (s) => resolveFileEditorWordWrap(s.settings?.editorWordWrap) === 'on'
   )
   const isLargeFile = content.length > LARGE_FILE_HIGHLIGHT_LIMIT
-  const fileKey = normalizeDebugPathKey(filePath)
   const workspaceRoot = resolveWorkspaceRootForFile(filePath, relativePath, worktreeId)
+  const fileKey = debugFileKey({ filePath, worktreeId, workspaceRoot, source: noteSource })
   const runToCursorTitle = t('auto.components.editor.debug.runToCursorTitle', 'Run to Cursor')
   const resumeProgramTitle = t('auto.components.editor.debug.resumeProgramTitle', 'Resume Program')
 
@@ -114,6 +115,8 @@ export default function OpenIdeaCodeEditor({
     filePath,
     fileKey,
     workspaceRoot,
+    worktreeId,
+    noteSource,
     content,
     language,
     typography,
@@ -137,6 +140,8 @@ export default function OpenIdeaCodeEditor({
       filePath,
       fileKey,
       workspaceRoot,
+      worktreeId,
+      noteSource,
       content,
       language,
       typography,
@@ -162,13 +167,15 @@ export default function OpenIdeaCodeEditor({
       return
     }
 
+    const serialize = createSourceSerializer(propsRef.current.content)
     const saveAndDebugKeymap = createSaveAndDebugKeymap(() => ({
       filePath: propsRef.current.filePath,
       fileKey: propsRef.current.fileKey,
       readOnly: propsRef.current.readOnly,
+      launchDebug: launchDebugRef.current,
       onSave: (saved) => {
-        notifyLspDidSave(propsRef.current.filePath, saved)
-        propsRef.current.onSave(saved)
+        notifyLspDidSave(getNavCtx(), saved)
+        propsRef.current.onSave(serialize(saved, propsRef.current.content))
       }
     }))
 
@@ -177,13 +184,18 @@ export default function OpenIdeaCodeEditor({
     }
 
     const getNavCtx = () => ({
+      fileId: propsRef.current.fileId,
+      viewId: viewStateKey,
       filePath: propsRef.current.filePath,
       fileKey: propsRef.current.fileKey,
       workspaceRoot: propsRef.current.workspaceRoot,
+      worktreeId: propsRef.current.worktreeId,
+      source: propsRef.current.noteSource,
       language: propsRef.current.language,
       readOnly: propsRef.current.readOnly
     })
 
+    const navigationWorkspace = editorSourceWorkspace(getNavCtx())
     const interactive = !propsRef.current.passiveMirror && !propsRef.current.autoHeight
     const debugExtensions: Extension[] = interactive
       ? createCodeMirrorDebugExtensions({
@@ -233,8 +245,14 @@ export default function OpenIdeaCodeEditor({
           propsRef.current.isLargeFile ? [] : highlightSelectionMatches()
         ),
         EditorView.updateListener.of((update) => {
-          if (update.docChanged && !suppressExternalSyncRef.current && !propsRef.current.readOnly) {
-            propsRef.current.onContentChange(update.state.doc.toString())
+          if (
+            update.docChanged &&
+            !update.transactions.some((tr) => tr.annotation(externalSyncAnnotation)) &&
+            !propsRef.current.readOnly
+          ) {
+            propsRef.current.onContentChange(
+              serialize(update.state.doc.toString(), propsRef.current.content)
+            )
           }
           if (update.selectionSet && !propsRef.current.passiveMirror) {
             const head = update.state.selection.main.head
@@ -245,7 +263,8 @@ export default function OpenIdeaCodeEditor({
               .recordCursorPlace(
                 propsRef.current.filePath,
                 lineInfo.number,
-                head - lineInfo.from + 1
+                head - lineInfo.from + 1,
+                navigationWorkspace
               )
           }
         })
@@ -272,6 +291,9 @@ export default function OpenIdeaCodeEditor({
     }
 
     return () => {
+      if (useCodeIntelligenceStore.getState().quickFixRequest?.viewId === viewStateKey) {
+        useCodeIntelligenceStore.setState({ quickFixRequest: null })
+      }
       stopScrollTracking()
       snapshotCodeMirrorViewState(view, viewStateKey)
       viewRef.current = null
@@ -286,27 +308,7 @@ export default function OpenIdeaCodeEditor({
     if (!view) {
       return
     }
-    const currentText = view.state.doc.toString()
-    if (content !== currentText) {
-      const scroller = view.scrollDOM
-      const wasNearBottom =
-        liveTail &&
-        !autoHeight &&
-        scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight <= 48
-      suppressExternalSyncRef.current = true
-      view.dispatch({
-        changes: { from: 0, to: currentText.length, insert: content },
-        annotations: externalSyncAnnotation.of(true)
-      })
-      suppressExternalSyncRef.current = false
-      if (wasNearBottom) {
-        requestAnimationFrame(() => {
-          if (view.dom.isConnected) {
-            view.scrollDOM.scrollTop = view.scrollDOM.scrollHeight
-          }
-        })
-      }
-    }
+    synchronizeCodeMirrorContent(view, content, liveTail && !autoHeight)
   }, [autoHeight, content, liveTail])
 
   useEffect(() => {
@@ -379,6 +381,7 @@ export default function OpenIdeaCodeEditor({
     <div className="flex h-full min-h-0 flex-col bg-background">
       <div ref={containerRef} className="min-h-0 flex-1 overflow-hidden" />
       <CodeIntelligenceOverlays
+        viewId={viewStateKey}
         filePath={filePath}
         workspaceRoot={workspaceRoot}
         bpPopover={bpPopover}
@@ -389,8 +392,10 @@ export default function OpenIdeaCodeEditor({
       />
       {showDebugBar ? (
         <EditorDebugBar
+          launchRef={launchDebugRef}
           filePath={filePath}
           relativePath={relativePath}
+          source={noteSource}
           worktreeId={worktreeId}
           language={language}
           onOpenOutline={() => {

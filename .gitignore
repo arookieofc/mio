@@ -67,6 +67,7 @@ desktop.ini
 /.cache/*.mjs
 /.cache/tauri-env.*
 /.cache/miod-dev/
+/.cache/openidea-build/
 /.cache/tauri-miod-profile/
 /.cache/tauri-jar-check-latest.json
 /.cache/check-changed.json

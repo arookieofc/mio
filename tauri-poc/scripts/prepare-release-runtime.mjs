@@ -1,3 +1,5 @@
+import { stageOpenIdeaServer } from '../../config/scripts/miod-distribution/prebuilds/stage-openidea-server.mjs'
+import { readFile } from 'node:fs/promises'
 import { build } from 'esbuild'
 import { copyFileSync, cpSync, existsSync, mkdirSync, rmSync } from 'node:fs'
 import { createRequire } from 'node:module'
@@ -31,6 +33,10 @@ for (const name of ['miod', 'runtimes']) {
   mkdirSync(destination, { recursive: true })
   cpSync(source, destination, { recursive: true })
 }
+
+const miodSlot = join(resourceRoot, 'miod')
+const target = (await readFile(join(miodSlot, '.server-target'), 'utf8')).trim()
+await stageOpenIdeaServer(miodSlot, target)
 
 // Why fail loudly here: the packaged admin probe and miod CLI slot both run
 // `miod/bin/mio.exe` from the resources bundle, and a bundle without it would

@@ -75,6 +75,9 @@
   "osDocumentOpen": {
     "failed": "Dosya açılamadı."
   },
+  "projectProblems": {
+    "buildCount": "Derleme sorunları: {{count}}"
+  },
   "sidebar": {
     "worktreeCardsIntroNotice": {
       "title": "Yeni kartları deneyin",

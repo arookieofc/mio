@@ -1,10 +1,12 @@
-import { invokeNative, listenNative } from '@/web/tauri-native-host'
+import { currentDebugConnection, invokeDebug } from './debug-runtime-connection'
+import { listenNative } from '@/web/tauri-native-host'
 import {
   createConsoleEntry,
   type DebugBreakpointState,
   type DebugCapabilities,
   type DebugConsoleEntry,
   type DebugEventPayload,
+  type DebugExceptionFilter,
   type DebugSessionExceptionFilters,
   type DebugStackFrame,
   type DebugThreadInfo
@@ -17,31 +19,58 @@ export type DebugEventBridgeHandlers = {
   appendConsole: (entry: DebugConsoleEntry) => void
   onProgramInput: (sessionId: number) => void
   onBreakpointsChanged: (path: string, states: DebugBreakpointState[]) => void
+  onExceptionFilters: (sessionId: number, filters: DebugExceptionFilter[]) => void
   onContinued: (sessionId: number) => void
   onThreadChanged: (sessionId: number, threads: DebugThreadInfo[]) => void
   onTerminated: (sessionId: number, exitCode?: number) => void
   onStopped: (params: {
     sessionId: number
-    threadId: number
+    stop: Extract<DebugEventPayload['event'], { kind: 'stopped' }>
     threads: DebugThreadInfo[]
     frames: DebugStackFrame[]
     capabilities: DebugCapabilities | null
-    exceptionFilters: DebugSessionExceptionFilters[]
   }) => Promise<void>
   onError: (msg: string) => void
 }
 
-let listenerInstalled = false
-
-export function installDebugEventListener(ops: DebugEventBridgeHandlers): void {
-  if (listenerInstalled) {
-    return
+let detachNative: (() => void) | undefined
+export function installDebugEventListener(ops: DebugEventBridgeHandlers, isCurrent: () => boolean) {
+  const revisions = new Map<number, number>()
+  const filterRequests = new Map<number, symbol>()
+  const loadExceptionFilters = async (sid: number) => {
+    const request = Symbol()
+    filterRequests.set(sid, request)
+    try {
+      const sessions = await invokeDebug<DebugSessionExceptionFilters[]>('exception_filters')
+      const filters = sessions.find((session) => session.session === sid)?.filters
+      if (filters && isCurrent() && ops.hasSession(sid) && filterRequests.get(sid) === request) {
+        ops.onExceptionFilters(sid, filters)
+      }
+    } catch {
+      // The adapter can still stop when its filter list is unavailable.
+    } finally {
+      if (filterRequests.get(sid) === request) {
+        filterRequests.delete(sid)
+      }
+    }
   }
-  listenerInstalled = true
-  listenNative<DebugEventPayload>('debug:event', (payload) => {
+  const receive = (payload: DebugEventPayload) => {
+    if (!isCurrent()) {
+      return
+    }
     const sid = payload.session
     const ev = payload.event
 
+    if (
+      ev.kind === 'stopped' ||
+      ev.kind === 'continued' ||
+      ev.kind === 'terminated' ||
+      ev.kind === 'exited'
+    ) {
+      revisions.set(sid, (revisions.get(sid) ?? 0) + 1)
+    }
+    const revision = revisions.get(sid)
+    const stillCurrent = () => isCurrent() && revisions.get(sid) === revision
     if (ev.kind === 'started') {
       ops.onStarted(sid, ev.name, ev.adapter, ev.parent)
       return
@@ -53,6 +82,9 @@ export function installDebugEventListener(ops: DebugEventBridgeHandlers): void {
       return
     }
 
+    if (ev.kind === 'initialized' || ev.kind === 'stopped') {
+      void loadExceptionFilters(sid)
+    }
     if (ev.kind === 'output') {
       ops.appendConsole(createConsoleEntry(ev.category, ev.output))
       return
@@ -62,8 +94,12 @@ export function installDebugEventListener(ops: DebugEventBridgeHandlers): void {
       return
     }
     if (ev.kind === 'breakpointsChanged') {
-      void invokeNative<DebugBreakpointState[]>('poc_debug_breakpoint_states', { path: ev.path })
-        .then((states) => ops.onBreakpointsChanged(ev.path, states))
+      void invokeDebug<DebugBreakpointState[]>('breakpoint_states', { path: ev.path })
+        .then((states) => {
+          if (stillCurrent()) {
+            ops.onBreakpointsChanged(ev.path, states)
+          }
+        })
         .catch(() => {})
       return
     }
@@ -77,8 +113,12 @@ export function installDebugEventListener(ops: DebugEventBridgeHandlers): void {
     }
     if (ev.kind === 'thread') {
       if (sid === ops.getActiveSessionId()) {
-        void invokeNative<DebugThreadInfo[]>('poc_debug_threads', { session: sid })
-          .then((threads) => ops.onThreadChanged(sid, threads))
+        void invokeDebug<DebugThreadInfo[]>('threads', { session: sid })
+          .then((threads) => {
+            if (stillCurrent()) {
+              ops.onThreadChanged(sid, threads)
+            }
+          })
           .catch(() => {})
       }
       return
@@ -86,31 +126,42 @@ export function installDebugEventListener(ops: DebugEventBridgeHandlers): void {
     if (ev.kind === 'stopped') {
       void (async () => {
         try {
-          const [threads, frames, capabilities, exceptionFilters] = await Promise.all([
-            invokeNative<DebugThreadInfo[]>('poc_debug_threads', { session: sid }).catch(() => []),
-            invokeNative<DebugStackFrame[]>('poc_debug_stack_trace', {
+          const [threads, frames, capabilities] = await Promise.all([
+            invokeDebug<DebugThreadInfo[]>('threads', { session: sid }).catch(() => []),
+            invokeDebug<DebugStackFrame[]>('stack_trace', {
               session: sid,
               threadId: ev.threadId
+            }).catch((err: unknown) => {
+              if (stillCurrent()) {
+                ops.onError(err instanceof Error ? err.message : String(err))
+              }
+              return []
             }),
-            invokeNative<DebugCapabilities>('poc_debug_capabilities', { session: sid }).catch(
-              () => null
-            ),
-            invokeNative<DebugSessionExceptionFilters[]>('poc_debug_exception_filters').catch(
-              () => []
-            )
+            invokeDebug<DebugCapabilities>('capabilities', { session: sid }).catch(() => null)
           ])
+          if (!stillCurrent()) {
+            return
+          }
           await ops.onStopped({
             sessionId: sid,
-            threadId: ev.threadId,
+            stop: ev,
             threads,
             frames,
-            capabilities,
-            exceptionFilters
+            capabilities
           })
         } catch (err) {
-          ops.onError(err instanceof Error ? err.message : String(err))
+          if (stillCurrent()) {
+            ops.onError(err instanceof Error ? err.message : String(err))
+          }
         }
       })()
     }
+  }
+  detachNative?.()
+  detachNative = listenNative<DebugEventPayload>('debug:event', (payload) => {
+    if (!currentDebugConnection()) {
+      receive(payload)
+    }
   })
+  return receive
 }

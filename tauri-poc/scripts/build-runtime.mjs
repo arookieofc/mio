@@ -1,6 +1,8 @@
 import { build } from 'esbuild'
 import { mkdirSync, existsSync } from 'node:fs'
-import { join, resolve } from 'node:path'
+import { currentTarget } from '../../config/scripts/miod-distribution/prebuilds/server-build-target.mjs'
+import { stageOpenIdeaServer } from '../../config/scripts/miod-distribution/prebuilds/stage-openidea-server.mjs'
+import { isAbsolute, join, resolve } from 'node:path'
 import {
   MIOD_CHILD_ENTRY_POINTS,
   MIOD_COMMONJS_MODULE_OPTIONS,
@@ -18,6 +20,10 @@ const root = resolve(import.meta.dirname, '../..')
 const output = join(root, '.cache', 'miod-dev')
 mkdirSync(output, { recursive: true })
 process.chdir(root)
+
+if (!process.env.MIO_OPENIDEA_SERVER || !isAbsolute(process.env.MIO_OPENIDEA_SERVER)) {
+  await stageOpenIdeaServer(output, currentTarget())
+}
 
 if (process.platform === 'win32') {
   const addon = join(output, 'windows-security.node')

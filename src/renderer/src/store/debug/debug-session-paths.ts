@@ -1,3 +1,4 @@
+import type { DebugGet, DebugSet } from './debug-session-lifecycle'
 import { useAppStore } from '@/store/index'
 import { findWorktreeById } from '@/store/github/refresh/worktree-refresh'
 import { selectFolderWorkspaces } from '@/store/workspaces/catalog/workspace-record-fields'
@@ -65,6 +66,14 @@ export function resolveWorkspaceRoot(
   filePath?: string | null,
   relativePath?: string | null
 ): string | null {
+  if (filePath && relativePath) {
+    const normFile = filePath.replace(/\\/g, '/')
+    const normRel = relativePath.replace(/\\/g, '/').replace(/^\/+/, '')
+    if (normRel && normFile.endsWith(`/${normRel}`)) {
+      const prefix = filePath.slice(0, filePath.length - normRel.length)
+      return prefix.length === 1 || /^[A-Za-z]:[\\/]$/.test(prefix) ? prefix : prefix.slice(0, -1)
+    }
+  }
   if (worktreeId) {
     const state = useAppStore.getState()
     const parsed = parseWorkspaceKey(worktreeId)
@@ -77,13 +86,6 @@ export function resolveWorkspaceRoot(
     const wt = findWorktreeById(state, worktreeId)
     if (wt?.path) {
       return wt.path
-    }
-  }
-  if (filePath && relativePath) {
-    const normFile = filePath.replace(/\\/g, '/')
-    const normRel = relativePath.replace(/\\/g, '/').replace(/^\/+/, '')
-    if (normRel && normFile.endsWith(`/${normRel}`)) {
-      return filePath.slice(0, filePath.length - relativePath.length - 1) || null
     }
   }
   return null
@@ -209,4 +211,21 @@ export function savePersistedWatches(watches: readonly DebugWatchEntry[]): void 
   } catch {
     // Ignore storage unavailability in test environments.
   }
+}
+
+export function persistFileBreakpoints(
+  filePath: string,
+  next: DebugBreakpoint[],
+  get: DebugGet,
+  set: DebugSet,
+  key: string
+): void {
+  const nextByFile = { ...get().breakpointsByFile, [key]: next }
+  const nextPaths = { ...get().breakpointPathsByKey, [key]: filePath }
+  if (next.length === 0) {
+    delete nextByFile[key]
+    delete nextPaths[key]
+  }
+  savePersistedBreakpoints(nextByFile, nextPaths)
+  set({ breakpointsByFile: nextByFile, breakpointPathsByKey: nextPaths })
 }

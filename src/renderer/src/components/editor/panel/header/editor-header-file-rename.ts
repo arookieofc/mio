@@ -1,3 +1,4 @@
+import { useConfirmationDialog } from '@/components/dismiss/confirmation/confirmation-dialog-context'
 import { useCallback, useRef, useState } from 'react'
 import type { RefCallback } from 'react'
 import type { OpenFile } from '@/store/slices/editor/types/open-file'
@@ -22,6 +23,7 @@ export function useEditorHeaderFileRename(activeFile: OpenFile): EditorHeaderFil
   const worktree = useWorktreeById(activeFile.worktreeId)
   const [isRenaming, setIsRenaming] = useState(false)
   const [renameFilePath, setRenameFilePath] = useState(activeFile.filePath)
+  const confirmRefactor = useConfirmationDialog()
   const renameInputElementRef = useRef<HTMLInputElement | null>(null)
   const renameFocusFrameRef = useRef<number | null>(null)
   // Escape unmounts the focused input and triggers blur; suppress that trailing commit so cancellation cannot rename.
@@ -70,6 +72,7 @@ export function useEditorHeaderFileRename(activeFile: OpenFile): EditorHeaderFil
     }
     const worktreePath = getUntitledFileRoot(activeFile, worktree?.path ?? null)
     void renameFileOnDisk({
+      confirmRefactor,
       oldPath: activeFile.filePath,
       newName,
       worktreeId: activeFile.worktreeId,

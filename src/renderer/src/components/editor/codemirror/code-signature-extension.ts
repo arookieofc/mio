@@ -8,6 +8,8 @@ import {
 } from '@codemirror/view'
 import type { CodeSignatureHelp } from '@/store/code-intelligence/code-intelligence-types'
 import { invokeNative, isTauriNativeHost } from '@/web/tauri-native-host'
+import type { OpenIdeaEditorDocument } from './openidea-editor-document'
+import { resolveEditorHost } from './openidea-editor-route'
 import type { CodeIntelligenceContext } from './code-intelligence-extension'
 import { posToLineCol } from './code-navigation-actions'
 
@@ -58,7 +60,7 @@ const signatureField = StateField.define<{ pos: number; help: CodeSignatureHelp 
         return e.value
       }
     }
-    return value
+    return value && tr.docChanged ? { ...value, pos: tr.changes.mapPos(value.pos) } : value
   },
   provide: (field) =>
     showTooltip.from(field, (val): Tooltip | null => {
@@ -74,46 +76,30 @@ const signatureField = StateField.define<{ pos: number; help: CodeSignatureHelp 
 })
 
 export function createCodeSignatureHelpExtension(
-  getContext: () => CodeIntelligenceContext
+  getContext: () => CodeIntelligenceContext,
+  document?: OpenIdeaEditorDocument
 ): Extension {
   const plugin = ViewPlugin.fromClass(
     class {
       timer: ReturnType<typeof setTimeout> | null = null
       requestSeq = 0
+      tracking = false
 
       constructor(readonly view: EditorView) {}
 
       update(update: ViewUpdate): void {
-        if (!isTauriNativeHost()) {
+        if (!update.docChanged && !update.selectionSet) {
           return
         }
-        const cur = update.state.field(signatureField, false) ?? null
-        let typedTrigger = false
-        let closedParen = false
-        if (update.docChanged) {
-          update.changes.iterChanges((_fA, _tA, _fB, _tB, inserted) => {
-            const txt = inserted.toString()
-            if (txt.includes('(') || txt.includes(',')) {
-              typedTrigger = true
-            }
-            if (txt.includes(')')) {
-              closedParen = true
+        if (!this.tracking && update.transactions.some((tr) => tr.isUserEvent('input'))) {
+          const head = update.state.selection.main.head
+          update.changes.iterChanges((_from, _to, from, to, inserted) => {
+            if (from < head && head <= to && /[(,]/u.test(inserted.sliceString(0, head - from))) {
+              this.tracking = true
             }
           })
         }
-        if (closedParen) {
-          this.clearTooltip()
-          return
-        }
-        if (update.selectionSet && cur) {
-          const curLine = update.state.doc.lineAt(cur.pos).number
-          const headLine = update.state.doc.lineAt(update.state.selection.main.head).number
-          if (curLine !== headLine) {
-            this.clearTooltip()
-            return
-          }
-        }
-        if (!typedTrigger && !(update.selectionSet && cur)) {
+        if (!this.tracking) {
           return
         }
         if (this.timer) {
@@ -121,48 +107,58 @@ export function createCodeSignatureHelpExtension(
         }
         const seq = ++this.requestSeq
         const pos = update.state.selection.main.head
+        const doc = update.state.doc
         this.timer = setTimeout(() => {
           this.timer = null
+          if (doc !== this.view.state.doc) {
+            return
+          }
           const ctx = getContext()
           const { line, column } = posToLineCol(this.view.state.doc, pos)
-          void invokeNative<CodeSignatureHelp | null>('poc_lsp_signature_help', {
-            filePath: ctx.filePath,
-            workspaceRoot: ctx.workspaceRoot,
-            language: ctx.language,
-            line,
-            column,
-            text: this.view.state.doc.toString()
-          })
+          const resolveHelp = async () => {
+            const live = await document?.signature(doc, { line: line - 1, col: column - 1 })
+            if (live !== undefined) {
+              return live
+            }
+            if (!isTauriNativeHost() || resolveEditorHost(ctx)?.kind !== 'local') {
+              return null
+            }
+            return invokeNative<CodeSignatureHelp | null>('poc_lsp_signature_help', {
+              filePath: ctx.filePath,
+              workspaceRoot: ctx.workspaceRoot,
+              language: ctx.language,
+              line,
+              column,
+              text: doc.toString()
+            })
+          }
+          void resolveHelp()
             .then((help) => {
-              if (seq !== this.requestSeq || !this.view.dom.isConnected) {
+              if (
+                seq !== this.requestSeq ||
+                doc !== this.view.state.doc ||
+                !this.view.dom.isConnected
+              ) {
                 return
               }
+              this.tracking = Boolean(help?.signatures.length)
               this.view.dispatch({
                 effects: setSignatureEffect.of(
                   help && help.signatures.length > 0 ? { pos, help } : null
                 )
               })
             })
-            .catch(() => {})
+            .catch(() => {
+              if (seq === this.requestSeq) {
+                this.tracking = false
+                this.view.dispatch({ effects: setSignatureEffect.of(null) })
+              }
+            })
         }, 120)
       }
 
-      clearTooltip(): void {
-        this.requestSeq += 1
-        if (this.timer) {
-          clearTimeout(this.timer)
-          this.timer = null
-        }
-        if (this.view.state.field(signatureField, false)) {
-          requestAnimationFrame(() => {
-            if (this.view.dom.isConnected) {
-              this.view.dispatch({ effects: setSignatureEffect.of(null) })
-            }
-          })
-        }
-      }
-
       destroy(): void {
+        this.requestSeq++
         if (this.timer) {
           clearTimeout(this.timer)
           this.timer = null
