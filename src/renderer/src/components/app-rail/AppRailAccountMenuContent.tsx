@@ -18,6 +18,7 @@ import {
 import { refocusTriggerIfFocusLost } from './app-rail-menu-focus'
 import type { AppRailAccount } from './AppRailAccountMenu'
 import { TextTooltip } from '@/components/ui/tooltip'
+import { AppRailPopupSide } from './app-rail-popup-side'
 
 export type AppRailAccountMenuContentProps = {
   account: AppRailAccount | null
@@ -42,6 +43,7 @@ export function AppRailAccountMenuContent({
   triggerRef,
   viewAtOpenRef
 }: AppRailAccountMenuContentProps): React.JSX.Element {
+  const popupSide = React.useContext(AppRailPopupSide)
   const t = useTranslate()
   const canSignIn = useAppStore((s) => s.mioProfileAuthStatus?.configured === true)
   const reconnect = useAppStore((s) => s.mioProfileAuthStatus?.state === 'reconnect-required')
@@ -50,7 +52,7 @@ export function AppRailAccountMenuContent({
 
   return (
     <DropdownMenuContent
-      side="right"
+      side={popupSide}
       align="end"
       sideOffset={8}
       className="w-52"

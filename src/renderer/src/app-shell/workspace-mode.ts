@@ -14,6 +14,15 @@ export function resolveWorkspaceMode(
   return settings?.workspaceMode === 'code' ? 'code' : 'work'
 }
 
+export function selectWorkspaceSidebarSide(state: {
+  settings: WorkspaceModeSettings | null | undefined
+}): 'left' | 'right' {
+  return workspaceModeLayoutBundle(resolveWorkspaceMode(state.settings)).toolsSidebarPosition ===
+    'left'
+    ? 'right'
+    : 'left'
+}
+
 export type WorkspaceModeLayoutBundle = {
   toolsSidebarPosition: 'left' | 'right'
   /** Left session sidebar open. */

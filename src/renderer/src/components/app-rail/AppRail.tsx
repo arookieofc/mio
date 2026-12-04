@@ -4,6 +4,7 @@ import { useAppStore } from '@/store/index'
 import { useTranslate } from '@/i18n/use-translate'
 import { useHelpMenuController } from '@/components/sidebar/chrome/help-menu-controller'
 import { useSetupGuideProgressSnapshot } from '@/components/setup-guide/setup-guide-progress-snapshot'
+import { AppRailPopupSide } from './app-rail-popup-side'
 import { nextAppRailFocusIndex } from './app-rail-roving-focus'
 import { WORKSPACE_LIST_REGION_ID } from './app-rail-layout'
 import {
@@ -38,7 +39,7 @@ import {
 import { getTitlebarSidebarToggle } from '@/app-shell/chrome/titlebar-sidebar-toggle-ref'
 import { isWebClientLocation } from '@/app-shell/platform/web-client-location'
 
-/** Icon-only app navigation below the left titlebar; one tab stop, arrow keys move within it. */
+/** Icon-only app navigation below the titlebar; one tab stop, arrow keys move within it. */
 export function AppRail({
   listVisible,
   style
@@ -46,6 +47,7 @@ export function AppRail({
   listVisible: boolean
   style?: React.CSSProperties
 }): React.JSX.Element {
+  const popupSide = React.useContext(AppRailPopupSide)
   const t = useTranslate()
   const workspacesActive = useAppStore(isWorkspacesRailItemActive)
   const settingsActive = useAppStore((s) => s.activeView === 'settings')
@@ -277,8 +279,8 @@ export function AppRail({
   return (
     <nav
       aria-label={navigationLabel}
-      data-app-rail-nav=""
-      className="flex min-h-0 w-10 flex-1 shrink-0 flex-col border-r border-worktree-sidebar-border bg-worktree-sidebar"
+      data-app-rail-nav={popupSide === 'left' ? 'right' : 'left'}
+      className={`flex min-h-0 w-10 flex-1 shrink-0 flex-col border-worktree-sidebar-border bg-worktree-sidebar ${popupSide === 'left' ? 'border-l' : 'border-r'}`}
       style={style}
     >
       {/* Why pb-1: the account button lines up with the list footer icons and its focus ring stays unclipped. */}

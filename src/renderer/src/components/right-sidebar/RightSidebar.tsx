@@ -254,6 +254,7 @@ function RightSidebarInner({
       key={item.id}
       item={item}
       layout="side"
+      side={side}
       active={effectiveTab === item.id}
       onClick={(fromKeyboard) => selectActivityTab(item.id, fromKeyboard)}
       statusIndicator={item.id === 'checks' ? checksStatus : null}

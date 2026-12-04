@@ -10,6 +10,7 @@ import { showsFloatingRightSidebarToggle } from '@/components/right-sidebar/visi
 import Sidebar from '../components/sidebar/index'
 import { AppRail } from '../components/app-rail/AppRail'
 import { APP_RAIL_WIDTH } from '../components/app-rail/app-rail-layout'
+import { AppRailPopupSide } from '../components/app-rail/app-rail-popup-side'
 import RightSidebar from '../components/right-sidebar/RightSidebar'
 import { RecoverableRenderErrorBoundary } from '../components/error-boundaries/RecoverableRenderErrorBoundary'
 import { FloatingTerminalToggleButton } from '../components/floating-terminal/trigger/FloatingTerminalToggleButton'
@@ -17,6 +18,7 @@ import { TerminalWorkbenchContainer } from '../components/terminal/workbench/Ter
 import type { VirtualizedScrollAnchor } from '../lib/list-interaction/virtualized-scrolling/useVirtualizedScrollAnchor'
 import { TitlebarLeftControls } from './chrome/TitlebarLeftControls'
 import { AppShellLeftColumn } from './chrome/AppShellLeftColumn'
+import { useNarrowWorkspaceSidebars } from './chrome/use-narrow-workspace-sidebars'
 import { useRailPageFocusRecovery } from './chrome/use-rail-page-focus-recovery'
 import { RightSidebarToggle } from './chrome/RightSidebarToggle'
 import { TitlebarMainStrip } from './chrome/TitlebarMainStrip'
@@ -162,7 +164,9 @@ function ActivePage({ layout }: { layout: AppChromeLayout }): React.JSX.Element 
       {activeView === 'terminal' && creationLayoutActive && activePendingCreationId ? (
         <PendingCreationSurface
           creationId={activePendingCreationId}
-          reserveCollapsedSidebarHeaderSpace={layout.leftTitlebarChromeLayout.isFloating}
+          reserveCollapsedSidebarHeaderSpace={
+            layout.headerOverTools || layout.leftTitlebarChromeLayout.isFloating
+          }
         />
       ) : null}
       {activeView === 'terminal' && !hasActiveWorktree && !creationLayoutActive ? (
@@ -178,6 +182,8 @@ export function AppWorkspaceShell(props: {
 }): React.JSX.Element {
   const t = useTranslate()
   const { layout, floatingWorkspace } = props
+  const shellRef = useRef<HTMLDivElement>(null)
+  useNarrowWorkspaceSidebars(shellRef, layout.headerOverTools)
   const titlebarLeftControls = <TitlebarLeftControls layout={layout} />
   const pageColumnRef = useRef<HTMLDivElement | null>(null)
   useRailPageFocusRecovery(pageColumnRef)
@@ -193,7 +199,7 @@ export function AppWorkspaceShell(props: {
     () => setOpenWithFocus((open) => !open),
     [setOpenWithFocus]
   )
-  const toolsOnLeft = layout.toolsSidebarSide === 'left'
+  const toolsOnLeft = layout.toolsOnLeft
   const toolsSidebar = layout.showRightSidebarControls ? (
     <RecoverableRenderErrorBoundary
       boundaryId="right-sidebar"
@@ -211,7 +217,7 @@ export function AppWorkspaceShell(props: {
     >
       <RightSidebar
         side={layout.toolsSidebarSide}
-        reserveTitlebarSpace={toolsOnLeft && layout.leftTitlebarChromeLayout.isFloating}
+        reserveTitlebarSpace={layout.headerOverTools && layout.leftTitlebarChromeLayout.shouldMount}
       />
     </RecoverableRenderErrorBoundary>
   ) : null
@@ -229,9 +235,27 @@ export function AppWorkspaceShell(props: {
       )}
     >
       <div
+        ref={shellRef}
+        data-tool-workspace=""
         className="flex flex-row flex-1 min-h-0 overflow-hidden"
         data-rail-page-active={layout.listHiddenByRailPage ? '' : undefined}
       >
+        {layout.headerOverTools ? (
+          <div data-left-tool-column="" className="relative flex min-h-0 shrink-0">
+            {layout.leftTitlebarChromeLayout.shouldMount ? (
+              <div
+                className={`titlebar-left absolute top-0 left-0 z-10${
+                  !layout.rightSidebarOpen
+                    ? ' titlebar-left-floating w-max border-r border-border'
+                    : ' right-0 min-w-max border-r border-border'
+                }`}
+              >
+                {titlebarLeftControls}
+              </div>
+            ) : null}
+            {toolsSidebar}
+          </div>
+        ) : null}
         {/* Keep the non-workspace titlebar from spanning the right sidebar. */}
         <div className="flex flex-col flex-1 min-w-0 min-h-0">
           {/* Workspace tab groups reach the top; other pages retain the titlebar. */}
@@ -242,7 +266,7 @@ export function AppWorkspaceShell(props: {
                 // Why: a rail page lays the left segment out as Workspaces does for the saved state, so Back/Forward
                 // keep their x across the switch; untinted, because the list itself is not on screen.
                 style={
-                  layout.listHiddenByRailPage && layout.savedSidebarOpen
+                  !toolsOnLeft && layout.listHiddenByRailPage && layout.savedSidebarOpen
                     ? {
                         width: APP_RAIL_WIDTH + layout.sidebarWidth,
                         alignSelf: 'stretch',
@@ -256,19 +280,22 @@ export function AppWorkspaceShell(props: {
               {titlebarMainStrip}
             </div>
           ) : null}
-          <div className="flex flex-row flex-1 min-h-0 overflow-hidden">
+          <div
+            className={`flex flex-1 min-h-0 overflow-hidden ${toolsOnLeft ? 'flex-row-reverse' : 'flex-row'}`}
+          >
             <AppShellLeftColumn
               layout={layout}
               titlebarLeftControls={titlebarLeftControls}
               rail={
-                <AppRail
-                  listVisible={layout.showSidebar && layout.sidebarOpen}
-                  style={layout.leftSidebarStyle}
-                />
+                <AppRailPopupSide.Provider value={layout.toolsSidebarSide}>
+                  <AppRail
+                    listVisible={layout.showSidebar && layout.sidebarOpen}
+                    style={layout.leftSidebarStyle}
+                  />
+                </AppRailPopupSide.Provider>
               }
               list={<WorktreeSidebar layout={layout} scrollRefs={sidebarScrollRefs} />}
             />
-            {toolsOnLeft ? toolsSidebar : null}
             <div
               className="flex flex-col flex-1 min-w-0 min-h-0 overflow-hidden"
               data-workspace-shell-content=""

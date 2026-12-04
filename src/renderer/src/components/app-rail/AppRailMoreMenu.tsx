@@ -9,6 +9,7 @@ import { APP_RAIL_ICON_SIZE, APP_RAIL_ICON_STROKE_WIDTH, AppRailButton } from '.
 import { appRailSlotCapacity } from './app-rail-overflow'
 import type { AppRailCustomizeRow } from './app-rail-menu-focus'
 import type { AppRailMoreDestination } from './AppRailMoreMenuContent'
+import { AppRailPopupSide } from './app-rail-popup-side'
 
 const LazyAppRailMoreMenuContent = lazyWithRetry(
   () =>
@@ -32,6 +33,7 @@ export function AppRailMoreMenu({
   destinations: readonly AppRailMoreDestination[]
   customizeRows: readonly AppRailCustomizeRow[]
 }): React.JSX.Element {
+  const popupSide = React.useContext(AppRailPopupSide)
   const t = useTranslate()
   const label = t('appRail.more', 'More')
   const triggerRef = useRef<HTMLButtonElement>(null)
@@ -59,7 +61,7 @@ export function AppRailMoreMenu({
             />
           </DropdownMenuTrigger>
         </TooltipTrigger>
-        <TooltipContent side="right" sideOffset={6}>
+        <TooltipContent side={popupSide} sideOffset={6}>
           {current ? `${label} · ${current}` : label}
         </TooltipContent>
       </Tooltip>
