@@ -1,3 +1,4 @@
+import { showWorkspacePanel } from './workspace-panel/workspace-panel-state'
 import { ListChecks, Play } from 'lucide-react'
 import type { Translate } from '@/i18n/use-translate'
 import { useAppStore } from '@/store'
@@ -28,6 +29,9 @@ export function openWorkspaceEditorDialog(
   taskRun?: string,
   sourceTest?: OpenIdeaSourceTest
 ) {
+  if (showWorkspacePanel(modal, worktreeId, hostId, taskRun)) {
+    return
+  }
   const host = parseExecutionHostId(hostId)
   useAppStore.getState().openModal(modal, {
     worktreeId,

@@ -24865,6 +24865,15 @@
     "install": "安装",
     "none": "没有匹配的工具。"
   },
+  "workspacePanel": {
+    "terminal": "终端",
+    "problems": "问题",
+    "output": "任务输出",
+    "collapse": "收起面板",
+    "terminalFailed": "无法打开工作区终端。",
+    "terminalStarting": "正在打开终端…",
+    "newTerminal": "新建终端"
+  },
   "projectProblems": {
     "buildCount": "构建问题：{{count}}",
     "title": "工作区问题",
