@@ -10,7 +10,6 @@ import { FLOATING_TERMINAL_WORKTREE_ID } from '../../../../shared/workspace/iden
 import { selectActiveTerminalChromeState } from './active-terminal-chrome-selector'
 import { resolveWorkspaceMode, workspaceModeLayoutBundle } from '../workspace-mode'
 import {
-  APP_RAIL_WIDTH,
   selectAppRailVisible,
   selectRailPageHidesWorkspaceList
 } from '../../components/app-rail/app-rail-layout'
@@ -111,9 +110,7 @@ export function useAppChromeLayout() {
 
     const headerDock = controls.closest('[data-left-tool-column]')
     const updateWidth = (): void => {
-      const occupied =
-        headerDock?.getBoundingClientRect().width ??
-        (appRailVisible && !toolsOnLeft ? APP_RAIL_WIDTH : 0)
+      const occupied = headerDock?.getBoundingClientRect().width ?? 0
       setCollapsedSidebarHeaderWidth(Math.max(0, controls.getBoundingClientRect().width - occupied))
     }
 
