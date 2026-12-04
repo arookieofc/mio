@@ -191,7 +191,7 @@ export function AgentDashboardDrawer({
   const inset = resolveSidebarDrawerInset({
     sidebarOpen,
     sidebarWidth,
-    railWidth
+    railWidth: side === 'right' ? railWidth : 0
   })
   // Reserve the same status-row space as App so the portal cannot cover its controls.
   const drawerBottom = `${statusBarVisible ? STATUS_BAR_RESERVE_HEIGHT : 0}px`

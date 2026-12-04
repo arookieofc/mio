@@ -41,7 +41,7 @@ export default function WorkspaceKanbanSheet({
   const inset = resolveSidebarDrawerInset({
     sidebarOpen,
     sidebarWidth,
-    railWidth
+    railWidth: side === 'right' ? railWidth : 0
   })
   const drawerBottom = `${statusBarVisible ? STATUS_BAR_RESERVE_HEIGHT : 0}px`
   const keepOpenForOutsideEvent = (event: {

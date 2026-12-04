@@ -14,7 +14,7 @@ type LeftColumnLayout = Pick<
 >
 
 /**
- * The workspace list and its optional app rail share a stable column on either side.
+ * The workspace list keeps a stable column on either side while the app rail is enabled.
  * Why one keyed slot with the rail on: the list (its focus, local state, and dialogs such as Workspace details with an
  * unsaved draft, plus the Workspace Board) must survive view changes, so with the rail on it always sits in the
  * column's keyed viewport. An active workspace, a rail page or the header mounting must never move it, because moving
@@ -27,12 +27,10 @@ type LeftColumnLayout = Pick<
 export function AppShellLeftColumn({
   layout,
   titlebarLeftControls,
-  rail,
   list
 }: {
   layout: LeftColumnLayout
   titlebarLeftControls: React.ReactNode
-  rail: React.ReactNode
   list: React.ReactNode
 }): React.JSX.Element {
   const railOn = layout.appRailVisible
@@ -80,7 +78,7 @@ export function AppShellLeftColumn({
       // Remove the collapsed header from flex layout so panes reclaim the left edge.
       <div
         key="left-column"
-        // Rail pages' ⌘F treats focus left here (rail, list, left titlebar) as page focus.
+        // Rail pages' ⌘F treats focus in the workspace column as page focus.
         data-app-left-column=""
         className={
           railOn || mirrored
@@ -93,14 +91,6 @@ export function AppShellLeftColumn({
         ) : (
           header
         )}
-        {railOn ? (
-          // One stable position across views so a page switch never remounts the rail and drops keyboard focus.
-          <div key="app-rail" className="flex min-h-0 shrink-0 flex-col">
-            {/* The left titlebar covers this gap so the traffic-light row spans rail and list. */}
-            {shouldMount ? <div className="h-(--app-header-height) shrink-0" /> : null}
-            {rail}
-          </div>
-        ) : null}
         {listInColumn ? (
           // Keep a shrinkable flex viewport below the fixed header so the sidebar can scroll.
           <div
