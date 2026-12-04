@@ -1,7 +1,9 @@
 import { Suspense, useCallback, useMemo, useRef } from 'react'
 import { lazyWithRetry as lazy } from '@/app-shell/startup/lazy-with-retry'
 import { useDroppable } from '@dnd-kit/core'
+import { selectWorkspaceSidebarSide } from '@/app-shell/workspace-mode'
 import { useAppStore } from '../../store/index'
+import { selectAppRailWidth } from '../app-rail/app-rail-layout'
 import TabBar from '../tab-bar/TabBar'
 
 import { TabBarQuickCommandsButton } from '../tab-bar/quick-commands/TabBarQuickCommandsButton'
@@ -77,7 +79,10 @@ export default function TabGroupPanel({
   const t = useTranslate()
   const rightSidebarOpen = useAppStore((state) => state.rightSidebarOpen)
   const sidebarOpen = useAppStore((state) => state.sidebarOpen)
-  const reserveRightTitlebarSpace = reserveClosedExplorerToggleSpace && !rightSidebarOpen
+  const toolsOnLeft = useAppStore(selectWorkspaceSidebarSide) === 'right'
+  const railWidth = useAppStore(selectAppRailWidth)
+  const reserveRightTitlebarSpace =
+    reserveClosedExplorerToggleSpace && (toolsOnLeft ? !sidebarOpen : !rightSidebarOpen)
   const model = useTabGroupWorkspaceModel({ groupId, worktreeId })
   // A bot's page chrome sits in the top-right strip, the one that spacing flag marks, so splits show it once.
   const bot = useBotForWorkspace(reserveClosedExplorerToggleSpace ? worktreeId : null)
@@ -290,7 +295,7 @@ export default function TabGroupPanel({
         >
           <div className="flex h-full items-stretch pr-1">
             {/* Why: this no-drag spacer keeps the collapsed sidebar toggle clickable. */}
-            {reserveCollapsedSidebarHeaderSpace && !sidebarOpen ? (
+            {reserveCollapsedSidebarHeaderSpace && (toolsOnLeft || !sidebarOpen) ? (
               <div
                 className="shrink-0"
                 style={
@@ -339,13 +344,12 @@ export default function TabGroupPanel({
             {/* Why: this no-drag spacer keeps right-sidebar controls clickable. */}
             {reserveRightTitlebarSpace ? (
               <div
-                className="shrink-0"
-                style={
-                  {
-                    width: 'calc(40px + var(--window-controls-width, 0px))',
-                    WebkitAppRegion: 'no-drag'
-                  } as React.CSSProperties
-                }
+                className="shrink-0 right-sidebar-header-no-drag"
+                style={{
+                  width: toolsOnLeft
+                    ? `max(0px, calc(var(--window-controls-width, 0px) - ${railWidth}px))`
+                    : 'calc(40px + var(--window-controls-width, 0px))'
+                }}
               />
             ) : null}
           </div>

@@ -5,6 +5,7 @@ import type { AppChromeLayout } from './use-app-chrome-layout'
 type LeftColumnLayout = Pick<
   AppChromeLayout,
   | 'appRailVisible'
+  | 'toolsOnLeft'
   | 'showSidebar'
   | 'sidebarOpen'
   | 'listHiddenByRailPage'
@@ -13,7 +14,7 @@ type LeftColumnLayout = Pick<
 >
 
 /**
- * The left titlebar, the optional app rail and the workspace list.
+ * The workspace list and its optional app rail share a stable column on either side.
  * Why one keyed slot with the rail on: the list (its focus, local state, and dialogs such as Workspace details with an
  * unsaved draft, plus the Workspace Board) must survive view changes, so with the rail on it always sits in the
  * column's keyed viewport. An active workspace, a rail page or the header mounting must never move it, because moving
@@ -35,12 +36,13 @@ export function AppShellLeftColumn({
   list: React.ReactNode
 }): React.JSX.Element {
   const railOn = layout.appRailVisible
+  const mirrored = layout.toolsOnLeft
   const { shouldMount, isFloating } = layout.leftTitlebarChromeLayout
   const listInColumn = layout.showSidebar && (railOn || shouldMount)
   const listDirect = layout.showSidebar && !railOn && !shouldMount
   // The header follows the chrome layout, not the list's slot: with the rail on the list is always in the column.
   const header =
-    listInColumn && shouldMount ? (
+    listInColumn && shouldMount && !mirrored ? (
       <div
         key="titlebar-left"
         // The floating header covers the center border; restore the seam and size to its own controls.
@@ -81,12 +83,16 @@ export function AppShellLeftColumn({
         // Rail pages' ⌘F treats focus left here (rail, list, left titlebar) as page focus.
         data-app-left-column=""
         className={
-          railOn
-            ? 'relative flex min-h-0 shrink-0 flex-row'
+          railOn || mirrored
+            ? `relative flex min-h-0 shrink-0 ${mirrored ? 'flex-row-reverse' : 'flex-row'}`
             : `flex min-h-0 flex-col shrink-0${layout.sidebarOpen ? '' : ' relative w-0 overflow-visible'}`
         }
       >
-        {header}
+        {mirrored && shouldMount ? (
+          <div aria-hidden className="titlebar absolute inset-x-0 top-0" />
+        ) : (
+          header
+        )}
         {railOn ? (
           // One stable position across views so a page switch never remounts the rail and drops keyboard focus.
           <div key="app-rail" className="flex min-h-0 shrink-0 flex-col">
@@ -102,10 +108,12 @@ export function AppShellLeftColumn({
             // Rail-on only, so the flag-off DOM stays exactly the plain layout.
             data-left-column-list={railOn ? '' : undefined}
             className={
-              railOn
+              railOn || mirrored
                 ? `flex min-h-0 shrink-0${
                     layout.sidebarOpen
-                      ? ' mt-(--app-header-height)'
+                      ? shouldMount
+                        ? ' mt-(--app-header-height)'
+                        : ''
                       : layout.listHiddenByRailPage
                         ? ' w-0 overflow-hidden'
                         : ' w-0'
