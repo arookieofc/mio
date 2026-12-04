@@ -19,7 +19,7 @@ export type TurnAutomations = {
  * rule, and hasn't run the event.
  */
 export function turnAutomations(
-  automations: readonly Pick<Automation, 'id' | 'name' | 'prompt' | 'bot' | 'on'>[],
+  automations: readonly Pick<Automation, 'id' | 'name' | 'prompt' | 'bot' | 'on' | 'pipeline'>[],
   bots: readonly Pick<Bot, 'id'>[],
   entries: readonly ConnectorTurnAutomation[],
   deps: {
@@ -37,7 +37,7 @@ export function turnAutomations(
   }
   const named = [...new Map(taken.map(({ automation }) => [automation.id, automation])).values()]
   return {
-    note: turnAutomationsNote(named),
+    note: turnAutomationsNote(named.filter((automation) => !automation.pipeline)),
     record: async (chat) => {
       for (const { automation, event } of taken) {
         await deps.run(automation.id, event, { inTurn: chat })
@@ -47,6 +47,9 @@ export function turnAutomations(
 }
 
 function turnAutomationsNote(automations: readonly Pick<Automation, 'name' | 'prompt'>[]): string {
+  if (automations.length === 0) {
+    return ''
+  }
   const each = automations.map(
     ({ name, prompt }) => `This message also matches your automation "${name}":\n${prompt.trim()}`
   )

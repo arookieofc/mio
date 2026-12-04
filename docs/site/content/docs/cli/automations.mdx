@@ -141,6 +141,78 @@ When the automation list is open, type in the search field and press **ArrowUp**
 
 Use `edit` to change the name, prompt, provider, target, schedule, or enabled state. `remove` deletes an automation and its run history.
 
+## Run a graph of agent tasks
+
+Each run opens a dedicated bot coordinator chat. Define the workflow as a directed graph with up to 32 nodes. In this example the reviewer can send the work back for another implementation round or approve it for merge.
+
+```json
+{
+  "entry": "implement",
+  "maxSteps": 16,
+  "nodes": [
+    {
+      "id": "implement",
+      "name": "Implement",
+      "prompt": "Implement the requested change or address the latest review."
+    },
+    {
+      "id": "review",
+      "name": "Review",
+      "prompt": "Review the implementation and report approval or requested changes."
+    },
+    {
+      "id": "merge",
+      "name": "Merge",
+      "prompt": "Merge the approved change according to repository policy."
+    }
+  ],
+  "edges": [
+    { "from": "implement", "to": "review" },
+    { "from": "review", "to": "implement", "when": "Changes requested" },
+    { "from": "review", "to": "merge", "when": "Approved" }
+  ]
+}
+```
+
+Save this as `review.json` and create it on the bot's host. With no trigger it starts on demand.
+
+```bash
+mio automations create --bot <bot> --name "Implement and review" --prompt "Coordinate the change and report the outcome." --pipeline-file ./review.json --json
+mio automations run <automation-id> --json
+mio automations runs --id <automation-id> --json
+```
+
+Add an event with `mio automations edit <id> --on "github.issue_opened in=owner/repo"`, or use `--on "webhook.call"` on a bot with webhook support. The host needs the corresponding connector or webhook. Each distinct event starts an independent run. Redelivery of the same event uses its retained run. Pipeline targets use `--runs-in new --results-to none`, set automatically on create.
+
+### Entries, edges and visits
+
+- Each node needs a unique `id` and a worker `prompt`. Its display `name` is optional. Each ordered pair of endpoints can have one edge. Self-loops are supported.
+- Without `entry`, every node with no incoming edge starts. Set `entry` to one node ID or an array of IDs to override this, including for a pure cycle. All nodes must be reachable from an entry.
+- The coordinator reads the worker report and interprets each optional `when` condition as natural language. It selects one or more outgoing targets, ends the branch, or holds it for user input. An edge without a condition is normally followed. Instructions in the coordinator chat can change the choice.
+- Each arrival creates a new visit, including on a back edge. Each visit gets a distinct Task and worker session. Its instructions include the event context and an excerpt of each upstream report. The full reports remain on the Tasks. Multiple chosen targets can run concurrently.
+- A node with `"join": "all"` consumes one arrival from each incoming edge per visit. An incomplete group starts no worker. Entry visits start directly. Existing `nodes[].dependsOn` configurations remain valid and preserve their all-prerequisite joins. To convert them, replace each dependency with an edge from the prerequisite and set `"join": "all"` on nodes with multiple prerequisites. Use one edge format per graph.
+- `maxSteps` bounds total visits across all branches, including entries. The default is 64 and the allowed range is 1–256. A fork that would exceed the limit starts zero new visits. Active workers can settle, then history records the limit as a failed run.
+
+### Route and intervene
+
+In the automation editor, select **Edit workflow** (or **Add workflow nodes**). Select a source node, choose **Connect**, then select the destination on the graph. This also creates back edges and self-loops. Edit the condition below **Outgoing edges**. Set an explicit entry on the node that should start a cycle. Apply and save to affect future runs.
+
+Open **Automations → Runs** and select the run. The graph shows active nodes, and its execution history records parent visits, rounds, routes and worker status. Select a node to filter its visits. **Open worker** opens that visit’s session. **Send to coordinator** and **Open coordinator chat** let you change the active plan. A worker can report a test failure as a finding and the coordinator can choose a repair edge. A worker unable to finish reports failure, which stops the graph after other dispatched workers settle.
+
+From the coordinator chat:
+
+```bash
+mio orchestration task-list --run <run_id> --graph --brief --json
+mio orchestration task-route --run <run_id> --id <completed_task_id> --next implement
+mio orchestration task-route --run <run_id> --id <completed_task_id> --next tests,review
+mio orchestration task-route --run <run_id> --id <completed_task_id> --hold "Which fix should we use?"
+mio orchestration task-route --run <run_id> --id <completed_task_id> --finish
+```
+
+Choose existing outgoing node IDs for `--next`. Resume a held visit with `--next` or `--finish`. Each committed route is final and replaying it is safe. Leaves end automatically. The run stays open while a visit is active, blocked or awaiting a routing decision. When every branch ends, history records its results.
+
+SQLite stores the run's graph snapshot, visits and routing decisions alongside the orchestration Tasks and Dispatches. After a restart, Orca reattaches to dispatched workers and asks the same coordinator to resume any ready visits or outstanding routing decisions. A held visit stays on hold. Runs started on the earlier dependency-only implementation finish against their existing Tasks. Use `mio automations edit <id> --pipeline-file ./review.json` to replace the graph for future runs, or `--pipeline-file none` to clear it. When converting a single-prompt bot automation, also set `--runs-in new --results-to none` if its existing destination differs. Keep a schedule or event when clearing the graph.
+
 ## Run on demand
 
 After creating an automation, trigger it manually to check the prompt and target before waiting for the next scheduled time:

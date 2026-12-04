@@ -263,6 +263,7 @@ export const MIOD_ARTIFACTS: readonly MiodArtifact[] = [
   { filename: 'codex-project-trust-worker-entry.js' },
   // Orchestration read queries (connector worker activity) run in this worker thread, off the event loop.
   { filename: 'orchestration-reader-entry.js' },
+  { filename: 'pipeline-writer-entry.js' },
   { filename: MIOD_PORT_SCAN_COMMAND_WORKER_ENTRY },
   // Forked so transcript parsing stays off the server's event loop.
   { filename: MIOD_SESSION_SCANNER_SERVICE_ENTRY },

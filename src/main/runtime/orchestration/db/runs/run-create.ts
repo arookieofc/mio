@@ -27,7 +27,7 @@ export function createRun(this: OrchestrationDb, params: RunCoordinatorParams): 
 
 /** Writes a Run bound to its coordinator inside the caller's transaction. */
 export function insertRunRow(
-  this: OrchestrationDb,
+  this: Pick<OrchestrationDb, 'db' | 'rememberRunCoordinatorHandle'>,
   id: string,
   params: RunCoordinatorParams
 ): void {

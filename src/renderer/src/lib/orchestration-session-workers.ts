@@ -18,6 +18,7 @@ type Feed = {
   target: RuntimeClientTarget
   sessionId: string
   workers: readonly OrchestrationSessionWorker[]
+  notices: Set<() => void>
   listeners: Set<() => void>
   visibleViewers: number
   reading: boolean
@@ -44,6 +45,7 @@ function feedFor(target: RuntimeClientTarget, sessionId: string): Feed {
       sessionId,
       workers: NO_WORKERS,
       listeners: new Set(),
+      notices: new Set(),
       visibleViewers: 0,
       reading: false,
       rereadQueued: false,
@@ -159,6 +161,18 @@ export function rereadOrchestrationSessionWorkersOnNewRow(
   }
 }
 
+export function subscribeSessionWorkerNotices(
+  target: RuntimeClientTarget,
+  sessionId: string,
+  listener: () => void
+): () => void {
+  const feed = feedFor(target, sessionId)
+  feed.notices.add(listener)
+  return () => {
+    feed.notices.delete(listener)
+  }
+}
+
 /** The host's notice that one of the session's workers started or changed state; a feed nobody
  *  reads waits for its first reader. */
 export function noteOrchestrationSessionWorkersChanged(
@@ -166,6 +180,7 @@ export function noteOrchestrationSessionWorkersChanged(
   sessionId: string
 ): void {
   const feed = feeds.get(`${environmentId ?? 'local'}:${sessionId}`)
+  feed?.notices.forEach((listener) => listener())
   if (feed && feed.listeners.size > 0) {
     void readFeed(feed)
   }

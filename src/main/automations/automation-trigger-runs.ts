@@ -104,10 +104,6 @@ export async function runForEvent(
   event: AutomationRunEvent,
   gate?: EventRunOptions
 ): Promise<AutomationRun | null> {
-  if (gate && 'inTurn' in gate) {
-    return await recordRunInTurn(ctx, automationId, event, gate.inTurn)
-  }
-  // Admit one event at a time, so two on one subject cannot both miss the run to fold into.
   const admitted = await ctx.inLane(automationId, () => admitEvent(ctx, automationId, event, gate))
   if (!admitted?.launch) {
     return admitted?.run ?? null
@@ -119,15 +115,36 @@ async function admitEvent(
   ctx: AutomationTriggerRunContext,
   automationId: string,
   event: AutomationRunEvent,
-  gate: EventStartGate | undefined
+  gate: EventRunOptions | undefined
 ): Promise<EventAdmission | null> {
   const automation = takingAutomation(ctx.store, automationId, event)
+  if (!automation) {
+    return null
+  }
+  if (gate && 'inTurn' in gate && !automation.pipeline) {
+    if (eventRun(ctx.store, automationId, event)) {
+      return null
+    }
+    const run = await ctx.runs.createRun(automation, event.occurredAt, 'event', event)
+    const chat = gate.inTurn
+    return {
+      run: await ctx.runs.updateRun({
+        runId: run.id,
+        status: 'completed',
+        handledInTurn: true,
+        ...(chat
+          ? { sessionKind: 'chat', chatSessionId: chat.sessionId, workspaceId: chat.worktreeId }
+          : {})
+      })
+    }
+  }
   // A wait whose run started, on an event or its deadline, takes nothing more.
-  if (!automation || (automation.once && onceClaimed(ctx.store.listAutomationRuns(automationId)))) {
+  if (automation.once && onceClaimed(ctx.store.listAutomationRuns(automationId))) {
     return null
   }
   const seen = eventRun(ctx.store, automationId, event)
-  const folded = seen ?? (await ctx.runs.foldEvent(automationId, event))
+  const folded =
+    seen ?? (automation.pipeline ? null : await ctx.runs.foldEvent(automationId, event))
   if (folded) {
     return { run: folded }
   }
@@ -144,7 +161,8 @@ async function admitEvent(
   if (repeated) {
     return { run: repeated }
   }
-  const reserved = refusal || !gate ? null : await gate.reserve(automation)
+  const startGate = gate && 'reserve' in gate ? gate : undefined
+  const reserved = refusal || !startGate ? null : await startGate.reserve(automation)
   if (reserved && !('event' in reserved)) {
     return null
   }
@@ -156,7 +174,7 @@ async function admitEvent(
     reserved?.runId
   )
   if (reserved) {
-    gate?.created(run)
+    startGate?.created(run)
   }
   return { run, launch: { automation, target } }
 }
@@ -184,34 +202,6 @@ export function eventRun(
   return store
     .listAutomationRuns(automationId)
     .find((run) => run.trigger === 'event' && runHasEvent(run, event.key))
-}
-
-/**
- * An event a bot's conversation turn ran instead of a run of its own: recorded in the automation's
- * history as handled there, so a resend of it starts nothing. Null once the automation no longer
- * takes it, or another run already has it.
- */
-async function recordRunInTurn(
-  ctx: Pick<AutomationTriggerRunContext, 'store' | 'runs' | 'inLane'>,
-  automationId: string,
-  event: AutomationRunEvent,
-  chat: EventInTurn['inTurn']
-): Promise<AutomationRun | null> {
-  return await ctx.inLane(automationId, async () => {
-    const automation = takingAutomation(ctx.store, automationId, event)
-    if (!automation || eventRun(ctx.store, automationId, event)) {
-      return null
-    }
-    const run = await ctx.runs.createRun(automation, event.occurredAt, 'event', event)
-    return await ctx.runs.updateRun({
-      runId: run.id,
-      status: 'completed',
-      handledInTurn: true,
-      ...(chat
-        ? { sessionKind: 'chat', chatSessionId: chat.sessionId, workspaceId: chat.worktreeId }
-        : {})
-    })
-  })
 }
 
 /** Run now on an event automation replays its latest event, so it does what the next event would. */

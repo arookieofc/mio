@@ -188,6 +188,7 @@ export const ROOT_HELP_TEXT_PRIMARY = [
   '  orchestration inbox       Show messages across recipients, or one Run with --run',
   '  orchestration task-create Create an orchestration task',
   '  orchestration task-list   List orchestration tasks',
+  '  orchestration task-route  Route a completed workflow visit',
   '  orchestration task-update Update a task status or passive worker note',
   '  orchestration dispatch    Dispatch a task to a terminal',
   '  orchestration dispatch-show Show dispatch context for a task',

@@ -1,0 +1,131 @@
+import * as z from 'zod'
+import { lazyZodSchema } from '../schema/lazy-zod-schema'
+import type { Automation } from './automation-definition'
+
+export const MAX_AUTOMATION_PIPELINE_NODES = 32
+export const DEFAULT_PIPELINE_STEPS = 64
+export const MAX_PIPELINE_STEPS = 256
+
+export type AutomationPipelineNode = {
+  id: string
+  name?: string
+  prompt: string
+  join?: 'all'
+  dependsOn?: string[]
+}
+export type PipelineEdge = { from: string; to: string; when?: string }
+export type AutomationPipeline = {
+  nodes: AutomationPipelineNode[]
+  edges?: PipelineEdge[]
+  entry?: string | string[]
+  maxSteps?: number
+}
+
+export function pipelineGraph(pipeline: AutomationPipeline) {
+  const nodes = pipeline.nodes.map(({ dependsOn, ...node }) =>
+    dependsOn && dependsOn.length > 1 ? { ...node, join: 'all' as const } : node
+  )
+  const edges =
+    pipeline.edges ??
+    pipeline.nodes.flatMap(({ id, dependsOn }) =>
+      (dependsOn ?? []).map((from): PipelineEdge => ({ from, to: id }))
+    )
+  const incoming = new Set(edges.map((edge) => edge.to))
+  const entry =
+    pipeline.entry === undefined
+      ? nodes.filter((node) => !incoming.has(node.id)).map((node) => node.id)
+      : [pipeline.entry].flat()
+  return { nodes, edges, entry, maxSteps: pipeline.maxSteps ?? DEFAULT_PIPELINE_STEPS }
+}
+
+export type PipelineGraph = ReturnType<typeof pipelineGraph>
+export type PipelineVisit = {
+  taskId: string
+  nodeId: string
+  round: number
+  parents: string[]
+  next?: string[]
+  rejected?: string[]
+  hold?: string
+}
+export type PipelineExecution = {
+  graph: PipelineGraph
+  visits: PipelineVisit[]
+  stopped?: string
+}
+
+export const AutomationPipelineSchema = lazyZodSchema(() => {
+  const id = z.string().regex(/^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$/)
+  return z
+    .strictObject({
+      nodes: z
+        .array(
+          z.strictObject({
+            id,
+            name: z.string().trim().min(1).max(120).optional(),
+            prompt: z.string().trim().min(1).max(8000),
+            join: z.literal('all').optional(),
+            dependsOn: z.array(id).max(MAX_AUTOMATION_PIPELINE_NODES).optional()
+          })
+        )
+        .min(1)
+        .max(MAX_AUTOMATION_PIPELINE_NODES),
+      edges: z
+        .array(
+          z.strictObject({ from: id, to: id, when: z.string().trim().min(1).max(500).optional() })
+        )
+        .max(1024)
+        .optional(),
+      entry: z.union([id, z.array(id).min(1).max(MAX_AUTOMATION_PIPELINE_NODES)]).optional(),
+      maxSteps: z.number().int().min(1).max(MAX_PIPELINE_STEPS).optional()
+    })
+    .superRefine((pipeline, ctx) => {
+      const issue = (message: string) => ctx.addIssue({ code: 'custom', message })
+      if (pipeline.edges && pipeline.nodes.some((node) => node.dependsOn?.length)) {
+        return issue('Use edges or dependsOn in one graph. Convert dependencies to edges first.')
+      }
+      const { nodes, edges, entry, maxSteps } = pipelineGraph(pipeline)
+      const ids = new Set(nodes.map((node) => node.id))
+      if (ids.size !== nodes.length) {
+        return issue('Each pipeline node needs a unique id.')
+      }
+      if (edges.some(({ from, to }) => !ids.has(from) || !ids.has(to))) {
+        return issue('An edge references an unknown node.')
+      }
+      if (new Set(edges.map(({ from, to }) => `${from}:${to}`)).size !== edges.length) {
+        return issue('Duplicate directed edge.')
+      }
+      if (!entry.length) {
+        return issue('Select an entry for a graph with no zero-indegree nodes.')
+      }
+      if (entry.some((key) => !ids.has(key)) || new Set(entry).size !== entry.length) {
+        return issue('Entry nodes must exist and be unique.')
+      }
+      if (entry.length > maxSteps) {
+        return issue('The step limit must cover every entry node.')
+      }
+      const reachable = new Set(entry)
+      for (const key of reachable) {
+        for (const edge of edges) {
+          if (edge.from === key) {
+            reachable.add(edge.to)
+          }
+        }
+      }
+      if (reachable.size !== nodes.length) {
+        issue('Every node must be reachable from an entry.')
+      }
+    })
+})
+
+export function assertPipelineTarget(automation: Pick<Automation, 'pipeline' | 'bot'>): void {
+  if (!automation.pipeline) {
+    return
+  }
+  AutomationPipelineSchema.parse(automation.pipeline)
+  if (automation.bot?.runsIn !== 'new' || automation.bot.resultsTo !== 'none') {
+    throw new Error(
+      'A pipeline runs in a dedicated bot chat. Use --runs-in new and --results-to none.'
+    )
+  }
+}
