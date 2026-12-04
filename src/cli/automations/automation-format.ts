@@ -175,6 +175,9 @@ export function formatAutomationShow(result: AutomationShowPayload): string {
       ? [formatRunsInChat(automation) ?? `runs in: ${automation.bot.runsIn}`]
       : []),
     ...(automation.once ? [`once: ${formatOnce(automation)}`] : []),
+    ...(automation.pipeline
+      ? [`Pipeline: ${automation.pipeline.nodes.map((node) => node.id).join(', ')}`]
+      : []),
     ...(hasAutomationSchedule(automation)
       ? [`schedule: ${formatAutomationSchedule(automation.rrule)}`, `rrule: ${automation.rrule}`]
       : [`schedule: none${automation.on?.length ? ' (runs on events)' : ''}`]),
@@ -270,6 +273,7 @@ export function formatAutomationRun(
     `id: ${result.run.id}`,
     `automationId: ${result.run.automationId}`,
     `title: ${result.run.title}`,
+    ...(result.run.orchestrationRunId ? [`Orchestration: ${result.run.orchestrationRunId}`] : []),
     `status: ${result.run.status}`,
     `trigger: ${result.run.trigger}`,
     `scheduledFor: ${new Date(result.run.scheduledFor).toISOString()}`,
@@ -312,7 +316,7 @@ export function formatAutomationRuns(result: { runs: AutomationRun[] }): string 
   return result.runs
     .map(
       (run) =>
-        `${run.id}  ${run.automationId}  ${run.status}  ${run.trigger}  ${new Date(run.scheduledFor).toISOString()}\n${run.title}${run.precheckResult ? `\nprecheck: ${formatAutomationRunPrecheck(run)}` : ''}${run.error ? `\nerror: ${run.error}` : ''}`
+        `${run.id}  ${run.automationId}  ${run.status}  ${run.trigger}  ${new Date(run.scheduledFor).toISOString()}\n${run.title}${run.orchestrationRunId ? `\norchestrationRunId: ${run.orchestrationRunId}` : ''}${run.orchestrationRunId && run.chatSessionId ? `\ncoordinator: ${run.chatSessionId}` : ''}${run.coordinatorTurnCompletedAt ? `\ncoordinatorTurnCompletedAt: ${new Date(run.coordinatorTurnCompletedAt).toISOString()}` : ''}${run.precheckResult ? `\nprecheck: ${formatAutomationRunPrecheck(run)}` : ''}${run.error ? `\nerror: ${run.error}` : ''}`
     )
     .join('\n\n')
 }

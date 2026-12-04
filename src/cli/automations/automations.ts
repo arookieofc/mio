@@ -4,7 +4,7 @@ import type {
   AutomationUpdateInput
 } from '../../shared/automations/automation-definition'
 import type { AutomationRun } from '../../shared/automations/history/automation-run'
-import type { WorkspaceRunContext } from '../../shared/work-items/task-source-context'
+import { readAutomationPipeline } from './automation-pipeline-file'
 import type { AutomationDestination } from '../../shared/automations/ownership/automation-owner-precondition'
 import type { CommandHandler } from '../dispatch/dispatch'
 import {
@@ -32,8 +32,7 @@ import {
   readAutomationRunsPage
 } from './automation-runs-paging'
 import { RuntimeClientError } from '../runtime/connection/types'
-import { resolveCurrentWorktreeSelector } from '../workspace-selection/workspace-selector'
-import { getExplicitTarget } from './automation-target-flags'
+import { getExplicitTarget, resolveDefaultTarget } from './automation-target-flags'
 import {
   getEnabledFlag,
   getOptionalPromptFlag,
@@ -83,25 +82,6 @@ type AutomationUpdateParams = AutomationUpdateInput & {
   workspace?: string
 }
 
-async function resolveDefaultTarget(
-  flags: Map<string, string | boolean>,
-  cwd: string,
-  client: Parameters<CommandHandler>[0]['client']
-): Promise<{ repo?: string; workspace?: string; runContext?: WorkspaceRunContext }> {
-  const target = await getExplicitTarget(flags, cwd, client)
-  if (target.repo || target.workspace || client.isRemote) {
-    return target
-  }
-  try {
-    return { workspace: await resolveCurrentWorktreeSelector(cwd, client, 'workspace') }
-  } catch (error) {
-    if (error instanceof RuntimeClientError && error.code === 'selector_ambiguous') {
-      throw error
-    }
-    return {}
-  }
-}
-
 // Read the authoritative owner for fencing; older hosts omit it and impose no precondition.
 async function resolveAutomationMutationState(
   client: Parameters<CommandHandler>[0]['client'],
@@ -129,11 +109,24 @@ export const AUTOMATION_HANDLERS: Record<string, CommandHandler> = {
     const once = getOnceFlags(flags)
     const schedule = getCreateScheduleFlag(flags, on, once)
     const bot = await getBotTargetFlags(flags, client, on, schedule, once)
+    if (!bot && flags.has('pipeline-file')) {
+      throw new RuntimeClientError('invalid_argument', '--pipeline-file requires --bot.')
+    }
     if (!bot && flags.has('item')) {
       throw new RuntimeClientError('invalid_argument', "--item goes with --bot: a bot's own item")
     }
     if (bot) {
-      const saved = await createBotAutomation(client, flags, bot, schedule, on, once)
+      const pipeline = await readAutomationPipeline(flags, cwd, false)
+      await assertAutomationFieldsSupported(client, { pipeline })
+      const saved = await createBotAutomation(
+        client,
+        flags,
+        bot,
+        schedule,
+        on,
+        once,
+        pipeline ?? undefined
+      )
       printSavedAutomation(saved, json, on)
       return
     }
@@ -191,6 +184,7 @@ export const AUTOMATION_HANDLERS: Record<string, CommandHandler> = {
     const on = getEventTriggersFlag(flags)
     const once = getOnceFlags(flags)
     const botEdits = getBotTargetEditFlags(flags)
+    const pipeline = await readAutomationPipeline(flags, cwd, true)
     const agentEdit = getBotAgentSetupEdit(flags)
     const sourceContext = getSourceContextFlag(flags)
     const id = getRequiredStringFlag(flags, 'id')
@@ -214,6 +208,7 @@ export const AUTOMATION_HANDLERS: Record<string, CommandHandler> = {
       missedRunGraceMinutes: getOptionalPositiveIntegerFlag(flags, 'missed-run-grace-minutes'),
       ...(on ? { on } : {}),
       ...(once ? { once } : {}),
+      ...(pipeline !== undefined ? { pipeline } : {}),
       ...schedule
     } satisfies AutomationUpdateParams
     await assertAutomationFieldsSupported(client, updates)

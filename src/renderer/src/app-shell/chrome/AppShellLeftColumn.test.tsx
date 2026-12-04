@@ -25,14 +25,7 @@ function ListProbe(): React.JSX.Element {
 
 function Host(): React.JSX.Element {
   const layout = useAppChromeLayout()
-  return (
-    <AppShellLeftColumn
-      layout={layout}
-      titlebarLeftControls={<div />}
-      rail={<div />}
-      list={<ListProbe />}
-    />
-  )
+  return <AppShellLeftColumn layout={layout} titlebarLeftControls={<div />} list={<ListProbe />} />
 }
 
 const initial = useAppStore.getState()

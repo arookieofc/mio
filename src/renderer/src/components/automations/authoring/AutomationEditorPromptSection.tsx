@@ -7,6 +7,8 @@ import { useTranslate } from '@/i18n/use-translate'
 import type { AutomationDraft } from './AutomationEditorDialog'
 import { AutomationEditorPromptEditor } from './AutomationEditorPromptEditor'
 
+import { PipelineEditorEntry } from './PipelineEditorEntry'
+
 type AutomationEditorPromptSectionProps = {
   draft: AutomationDraft
   onDraftChange: (updater: (current: AutomationDraft) => AutomationDraft) => void
@@ -75,6 +77,7 @@ export function AutomationEditorPromptSection({
           </TooltipContent>
         </Tooltip>
       </div>
+      {draft.bot && <PipelineEditorEntry draft={draft} onDraftChange={onDraftChange} />}
       <div className="mb-2 text-[11px] font-semibold uppercase tracking-[0.05em] text-muted-foreground">
         {draft.bot
           ? t('automations.botTarget.prompt', 'What should it do?')

@@ -9,7 +9,6 @@ import { pendingCreationOpensNativeChat } from '@/lib/workspace/creation/pending
 import { showsFloatingRightSidebarToggle } from '@/components/right-sidebar/visibility/right-sidebar-visibility'
 import Sidebar from '../components/sidebar/index'
 import { AppRail } from '../components/app-rail/AppRail'
-import { APP_RAIL_WIDTH } from '../components/app-rail/app-rail-layout'
 import { AppRailPopupSide } from '../components/app-rail/app-rail-popup-side'
 import RightSidebar from '../components/right-sidebar/RightSidebar'
 import { RecoverableRenderErrorBoundary } from '../components/error-boundaries/RecoverableRenderErrorBoundary'
@@ -28,6 +27,9 @@ import type { FloatingWorkspacePanelState } from '../components/floating-termina
 // Skips the shell render each workspace switch causes; its props only change on toggle.
 const MemoFloatingTerminalToggleButton = memo(FloatingTerminalToggleButton)
 
+const WorkspaceBottomPanel = lazy(
+  () => import('../components/editor/workspace-panel/WorkspaceBottomPanel')
+)
 const Landing = lazy(() => import('../components/onboarding/landing/Landing'))
 const WorktreeCreationPanel = lazy(
   () => import('../components/worktree-creation/WorktreeCreationPanel')
@@ -276,7 +278,7 @@ export function AppWorkspaceShell(props: {
                 style={
                   !toolsOnLeft && layout.listHiddenByRailPage && layout.savedSidebarOpen
                     ? {
-                        width: APP_RAIL_WIDTH + layout.sidebarWidth,
+                        width: layout.sidebarWidth,
                         alignSelf: 'stretch',
                         marginRight: 0
                       }
@@ -294,14 +296,6 @@ export function AppWorkspaceShell(props: {
             <AppShellLeftColumn
               layout={layout}
               titlebarLeftControls={titlebarLeftControls}
-              rail={
-                <AppRailPopupSide.Provider value={layout.toolsSidebarSide}>
-                  <AppRail
-                    listVisible={layout.showSidebar && layout.sidebarOpen}
-                    style={layout.leftSidebarStyle}
-                  />
-                </AppRailPopupSide.Provider>
-              }
               list={<WorktreeSidebar layout={layout} scrollRefs={sidebarScrollRefs} />}
             />
             <div
@@ -375,11 +369,27 @@ export function AppWorkspaceShell(props: {
                   />
                 ) : null}
               </div>
+              {layout.toolsOnLeft && layout.workspaceChromeActive && (
+                <Suspense fallback={null}>
+                  <WorkspaceBottomPanel />
+                </Suspense>
+              )}
             </div>
           </div>
         </div>
         <div ref={setRightToolsDock} className="relative flex min-h-0 shrink-0" />
         {toolsSidebar}
+        {layout.appRailVisible ? (
+          <div className="flex min-h-0 shrink-0 flex-col">
+            <div aria-hidden className="titlebar shrink-0" />
+            <AppRailPopupSide.Provider value="left">
+              <AppRail
+                listVisible={layout.showSidebar && layout.sidebarOpen}
+                style={layout.leftSidebarStyle}
+              />
+            </AppRailPopupSide.Provider>
+          </div>
+        ) : null}
       </div>
     </RecoverableRenderErrorBoundary>
   )

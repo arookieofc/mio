@@ -112,6 +112,9 @@ export type AutomationPrecheckResult = {
 
 export type AutomationRun = {
   id: string
+  /** The durable node graph owned by this run's coordinator chat. */
+  orchestrationRunId?: string
+  coordinatorTurnCompletedAt?: number
   automationId: string
   runContext?: WorkspaceRunContext | null
   sourceContext?: TaskSourceContext | null
@@ -175,7 +178,10 @@ export type AutomationRunsPage = {
   nextCursor: string | null
 }
 
-export type AutomationDispatchResult = Pick<AutomationRun, 'handledInTurn'> & {
+export type AutomationDispatchResult = Pick<
+  AutomationRun,
+  'handledInTurn' | 'coordinatorTurnCompletedAt'
+> & {
   runId: string
   sessionKind?: 'terminal' | 'chat'
   chatSessionId?: string | null

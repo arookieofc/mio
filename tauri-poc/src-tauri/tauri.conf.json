@@ -42,6 +42,7 @@
       "../../LICENSE": "LICENSE.txt",
       "../../resources/licenses/openidea": "licenses/openidea",
       "../../src/renderer/src/assets/jetbrains-icons/LICENSE.md": "licenses/jetbrains-file-icons/LICENSE.md",
+      "../../resources/plugins/launch/stablyai.mio-github-vscode-theme/LICENSE": "licenses/github-vscode-theme/LICENSE",
       "../../resources/tray": "tray",
       "../resources/miod": "miod",
       "../resources/runtimes": "runtimes",

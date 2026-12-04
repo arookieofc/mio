@@ -8,6 +8,7 @@ import {
   automationWebhookTrigger
 } from '../../shared/automation-event-triggers'
 import type { Automation } from '../../shared/automations/automation-definition'
+import { assertPipelineTarget } from '../../shared/automations/automation-pipeline'
 import { WEBHOOK_FILTER_LIMITS } from '../../shared/connector-webhook-contract'
 
 const kilobytes = (bytes: number) => `${(bytes / 1024).toFixed(1)} KB`
@@ -22,6 +23,7 @@ export function settleAutomationTriggers(automation: Automation): void {
 
 /** Every event rule, the webhook's against the matcher too; throws in words a bot can act on. */
 export function assertAutomationTriggers(automation: Automation): void {
+  assertPipelineTarget(automation)
   assertAutomationEventTriggers(automation)
   assertAutomationWebhookRule(automation)
 }

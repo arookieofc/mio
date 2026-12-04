@@ -24678,6 +24678,15 @@
     "install": "安裝",
     "none": "沒有相符的工具。"
   },
+  "workspacePanel": {
+    "terminal": "終端機",
+    "problems": "問題",
+    "output": "工作輸出",
+    "collapse": "收合面板",
+    "terminalFailed": "無法開啟工作區終端機。",
+    "terminalStarting": "正在開啟終端機…",
+    "newTerminal": "新增終端機"
+  },
   "projectProblems": {
     "buildCount": "建置問題：{{count}}",
     "title": "工作區問題",

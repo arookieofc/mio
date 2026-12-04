@@ -1,4 +1,5 @@
 import * as z from 'zod'
+import { AutomationPipelineSchema } from '../../automations/automation-pipeline'
 import { lazyZodSchema } from '../../schema/lazy-zod-schema'
 import { ChoicePatch, OptionKey } from '../agent-launch/agent-launch-settings-params'
 import { AGENT_PERMISSION_CHOICES } from '../../agent-launch/permissions/tui-agent-permission-choice'
@@ -115,6 +116,7 @@ export const AutomationCreate = lazyZodSchema(() =>
       runContext: WorkspaceRunContext,
       sourceContext: TaskSourceContext,
       bot: AutomationBotTarget.optional(),
+      pipeline: AutomationPipelineSchema.optional(),
       on: AutomationEventTriggers,
       once: AutomationOnceParam,
       repo: OptionalString,
@@ -153,6 +155,7 @@ export const AutomationUpdateFields = lazyZodSchema(() =>
       runContext: WorkspaceRunContext,
       sourceContext: TaskSourceContext,
       bot: AutomationBotTarget.optional(),
+      pipeline: AutomationPipelineSchema.nullable().optional(),
       on: AutomationEventTriggers,
       once: AutomationOnceParam,
       repo: OptionalString,

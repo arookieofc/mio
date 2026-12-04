@@ -1,0 +1,196 @@
+import { useState } from 'react'
+import { Button } from '@/components/ui/button'
+import { useTranslate } from '@/i18n/use-translate'
+import { openOrchestrationWorker } from '@/lib/open-orchestration-worker'
+import {
+  sessionWorkerNeverStarted,
+  type OrchestrationSessionWorker
+} from '../../../../../shared/orchestration-session-workers'
+import type {
+  PipelineExecution,
+  PipelineVisit
+} from '../../../../../shared/automations/automation-pipeline'
+import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
+import { PipelineTopology } from '../PipelineTopology'
+
+export type RunTask = {
+  id: string
+  task_title: string | null
+  status: string
+  deps: string
+  dispatch_id?: string
+}
+export type PipelineRunTasks = { tasks: RunTask[]; pipeline?: PipelineExecution }
+
+export function PipelineRunTrace({
+  tasks,
+  pipeline,
+  workers,
+  target
+}: PipelineRunTasks & {
+  workers: readonly OrchestrationSessionWorker[] | undefined
+  target: RuntimeClientTarget
+}) {
+  const t = useTranslate()
+  const [selected, setSelected] = useState<string>()
+  const byId = new Map(tasks.map((task) => [task.id, task]))
+  const graph = pipeline?.graph
+  const visits = pipeline?.visits ?? []
+  const stopped =
+    pipeline?.stopped || visits.some((visit) => byId.get(visit.taskId)?.status === 'failed')
+  const statusLabels: Record<string, string> = {
+    pending: t('automations.pipeline.pending', 'Waiting for dependencies'),
+    ready: t('automations.pipeline.ready', 'Ready to start'),
+    dispatched: t('automations.pipeline.dispatched', 'Worker dispatched'),
+    blocked: t('automations.pipeline.blocked', 'Blocked'),
+    completed: t('bots.activity.completed', 'Completed'),
+    failed: t('auto.components.automations.automationPageParts.runStatusDispatchFailed', 'Failed')
+  }
+  const visitStatus = (task: RunTask, visit?: PipelineVisit) => {
+    if (visit?.rejected) {
+      return t('automations.pipeline.limitReached', 'Route stopped at visit limit')
+    }
+    if (stopped && task.status === 'ready') {
+      return t('automations.pipeline.notStarted', 'Stopped before dispatch')
+    }
+    if (!stopped && visit?.hold) {
+      return t('automations.pipeline.held', 'Waiting for input · {{reason}}', {
+        reason: visit.hold
+      })
+    }
+    if (
+      !stopped &&
+      visit &&
+      task.status === 'completed' &&
+      !visit.next &&
+      graph?.edges.some((edge) => edge.from === visit.nodeId)
+    ) {
+      return t('automations.pipeline.routing', 'Awaiting route')
+    }
+    return statusLabels[task.status] ?? task.status
+  }
+  const nodeName = (id: string) => graph?.nodes.find((node) => node.id === id)?.name ?? id
+  const roundLabel = (round: number) =>
+    t('automations.pipeline.round', 'Round {{round}}', { round })
+  const detail = new Map<string, string>()
+  const active = new Set<string>()
+  const activeDetail = new Map<string, string>()
+  for (const visit of visits) {
+    const task = byId.get(visit.taskId)
+    if (!task) {
+      continue
+    }
+    const text = `${roundLabel(visit.round)} · ${visitStatus(task, visit)}`
+    detail.set(visit.nodeId, text)
+    if (task.status === 'dispatched' || (!stopped && task.status === 'ready')) {
+      active.add(visit.nodeId)
+      activeDetail.set(visit.nodeId, text)
+    }
+  }
+  const trace: { task: RunTask; visit?: PipelineVisit }[] = pipeline
+    ? visits.flatMap((visit) => {
+        const task = byId.get(visit.taskId)
+        return task && (!selected || visit.nodeId === selected) ? [{ task, visit }] : []
+      })
+    : tasks.map((task) => ({ task }))
+  return (
+    <>
+      {pipeline && graph && (
+        <>
+          <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
+            <span>
+              {t('automations.pipeline.visits', '{{count}} of {{limit}} visits', {
+                count: visits.length,
+                limit: graph.maxSteps
+              })}
+            </span>
+            {selected && (
+              <Button size="sm" variant="ghost" onClick={() => setSelected(undefined)}>
+                {t('automations.pipeline.showAll', 'Show all visits')}
+              </Button>
+            )}
+          </div>
+          <PipelineTopology
+            graph={graph}
+            selected={selected}
+            onSelect={(id) => setSelected(id === selected ? undefined : id)}
+            detail={new Map([...detail, ...activeDetail])}
+            active={active}
+          />
+          {selected && (
+            <ul className="text-xs text-muted-foreground">
+              {graph.edges
+                .filter((edge) => edge.from === selected)
+                .map((edge) => (
+                  <li key={edge.to} className="break-words">
+                    {nodeName(edge.from)} → {nodeName(edge.to)} ·{' '}
+                    {edge.when ?? t('automations.pipeline.always', 'Always')}
+                  </li>
+                ))}
+            </ul>
+          )}
+          {pipeline.stopped && (
+            <p role="alert" className="text-sm text-destructive">
+              {pipeline.stopped}
+            </p>
+          )}
+          <h4 className="text-sm font-medium">
+            {t('automations.pipeline.trace', 'Execution history')}
+            {selected && ` · ${nodeName(selected)}`}
+          </h4>
+        </>
+      )}
+      <ol className="grid gap-2">
+        {trace.map(({ task, visit }) => {
+          const worker = workers?.find((entry) => entry.taskId === task.id)
+          const openable = worker
+            ? !sessionWorkerNeverStarted(worker) && worker
+            : task.dispatch_id && {
+                dispatchId: task.dispatch_id,
+                title: task.task_title ?? task.id,
+                worktreeId: null,
+                chatSessionId: null
+              }
+          const parents: string[] = visit?.parents ?? JSON.parse(task.deps)
+          return (
+            <li key={task.id} className="flex flex-wrap items-center gap-3 rounded-md border p-3">
+              <div className="min-w-0 flex-1">
+                <p className="break-words text-sm font-medium">
+                  {visit
+                    ? `${nodeName(visit.nodeId)} · ${roundLabel(visit.round)}`
+                    : (task.task_title ?? task.id)}
+                </p>
+                <p className="break-words text-xs text-muted-foreground">
+                  {visitStatus(task, visit)}
+                </p>
+                {!!parents.length && (
+                  <p className="break-words text-xs text-muted-foreground">
+                    {t('automations.pipeline.from', 'From {{nodes}}', {
+                      nodes: parents.map((id) => byId.get(id)?.task_title ?? id).join(', ')
+                    })}
+                  </p>
+                )}
+                {visit?.next && (
+                  <p className="break-words text-xs text-muted-foreground">
+                    {visit.next.length
+                      ? `→ ${visit.next.map(nodeName).join(', ')}`
+                      : t('automations.pipeline.branchEnded', 'Branch ended')}
+                  </p>
+                )}
+              </div>
+              {openable && (
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => openOrchestrationWorker(openable, target)}
+                >
+                  {t('automations.pipeline.openWorker', 'Open worker')}
+                </Button>
+              )}
+            </li>
+          )
+        })}
+      </ol>
+    </>
+  )
+}

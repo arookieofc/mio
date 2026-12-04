@@ -15,7 +15,7 @@ import {
 import { exposeRunTimestamps } from '../utc-timestamp'
 import { encodeRunListCursor, decodeRunListCursor } from '../run-list-cursor'
 import type { RunListPage } from '../run-list-page'
-import type { OrchestrationDb } from '../orchestration-db'
+import type { OrchestrationDb, OrchestrationDbConnection } from '../orchestration-db'
 import { RUN_COLUMN_LIST } from '../row-column-lists'
 import { parsePaneKey } from '../../../../../shared/workspace-layout/stable-pane-id'
 import { workerSeatGrabSql } from './run-coordinator-mail-routing'
@@ -191,7 +191,7 @@ export function runIdsWithPointerWorkBoundToPane(this: OrchestrationDb, paneKey:
     .map((run) => run.id)
 }
 
-export function getRunRaw(this: OrchestrationDb, id: string): RunRow | undefined {
+export function getRunRaw(this: OrchestrationDbConnection, id: string): RunRow | undefined {
   return this.db.prepare(RUN_BY_ID_SQL).get(id) as RunRow | undefined
 }
 
@@ -257,7 +257,7 @@ export function unbindOtherRunsForCoordinator(
   return changed
 }
 
-export function requireRun(this: OrchestrationDb, runId: string): void {
+export function requireRun(this: Pick<OrchestrationDb, 'db' | 'getRunRaw'>, runId: string): void {
   if (!this.getRunRaw(runId)) {
     throw new Error(`Run not found: ${runId}`)
   }

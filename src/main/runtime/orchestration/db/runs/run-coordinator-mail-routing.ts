@@ -1,5 +1,5 @@
 import type Database from '../../../../sqlite/sync-database'
-import type { OrchestrationDb } from '../orchestration-db'
+import type { OrchestrationDb, OrchestrationDbConnection } from '../orchestration-db'
 import { currentRunCoordinatorSessionAddressSql } from './run-coordinator-mio-session'
 import { mioSessionAddressSql, mioSessionIdOfAddressSql } from '../mio-session-address-sql'
 
@@ -58,7 +58,7 @@ export function runOwnsDirectMessageSql(messageSql: string): string {
 
 /** True when the alias is new; the calling mutation announces it with its own changes. */
 export function rememberRunCoordinatorHandle(
-  this: OrchestrationDb,
+  this: OrchestrationDbConnection,
   runId: string,
   terminalHandle: string
 ): boolean {
