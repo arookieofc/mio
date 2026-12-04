@@ -126,7 +126,7 @@ export function inspectMcpConfigContent(
 
   let parsed: unknown
   try {
-    parsed = JSON.parse(content)
+    parsed = JSON.parse(content.charCodeAt(0) === 0xfeff ? content.slice(1) : content)
   } catch (error) {
     return {
       candidate,

@@ -19,6 +19,17 @@ describe('parseArgs', () => {
   })
 
   it.each([
+    [['automations', 'edit', '--once', '2f9e1c'], 'once', 'id', '2f9e1c'],
+    [['automations', 'edit', '--disabled', '2f9e1c'], 'disabled', 'id', '2f9e1c']
+  ])('keeps the positional that follows a switch in %j', (argv, switchFlag, positional, value) => {
+    const paths = COMMAND_SPECS.map((spec) => spec.path)
+    const parsed = normalizeCommandPositionals(COMMAND_SPECS, parseArgs(argv, paths, COMMAND_SPECS))
+
+    expect(parsed.flags.get(switchFlag)).toBe(true)
+    expect(parsed.flags.get(positional)).toBe(value)
+  })
+
+  it.each([
     [['terminal', 'send', '--text', 'hi', '--enter=true'], 'enter'],
     [['orchestration', 'reset', '--all=false'], 'all'],
     [['bot', 'reply', '--leave-thread=false'], 'leave-thread'],
