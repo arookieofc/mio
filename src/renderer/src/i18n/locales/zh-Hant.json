@@ -18477,6 +18477,7 @@
           "breakpointCount_one": "{{count}} 個中斷點",
           "breakpointCount_other": "{{count}} 個中斷點",
           "breakpointHint": "點擊邊界設定中斷點",
+          "breakpointRemoveAfterHitLabel": "命中後移除",
           "callStackTitle": "呼叫堆疊",
           "clearConsoleTitle": "清除主控台",
           "consoleTitle": "主控台 / 求值",

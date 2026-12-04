@@ -134,7 +134,7 @@ export async function syncStoredBreakpointsAndFilters(
     setFn: DebugSet,
     muted?: boolean,
     key?: string
-  ) => Promise<void>
+  ) => Promise<unknown>
 ): Promise<void> {
   const {
     breakpointPathsByKey,

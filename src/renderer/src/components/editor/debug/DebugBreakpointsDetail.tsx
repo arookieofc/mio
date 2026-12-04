@@ -1,5 +1,6 @@
 import { navigateToDebugSource } from '@/store/debug/debug-file-owner'
 import { useState } from 'react'
+import { DebugTemporaryBreakpointToggle } from './DebugTemporaryBreakpointToggle'
 import { Button } from '../../ui/button'
 import { useTranslate } from '@/i18n/use-translate'
 import { isImeOwnedKeyboardEvent } from '@/lib/text-input/ime/ime-composition-keyboard-event'
@@ -116,6 +117,12 @@ export function LineBreakpointDetailEditor({
         />
         <span>{t('auto.components.editor.debug.breakpointEnabledLabel', 'Enabled')}</span>
       </label>
+
+      <DebugTemporaryBreakpointToggle
+        temporary={bp.temporary === true}
+        logMessage={bp.logMessage}
+        onToggle={(temporary) => void updateBreakpoint(filePath, bp.line, { temporary }, fileKey)}
+      />
 
       <label className="block space-y-1">
         <span className="block text-[11px] text-muted-foreground">

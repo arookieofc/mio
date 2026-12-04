@@ -18936,6 +18936,7 @@
           "breakpointHitCountPlaceholder": "e.g. 5 or >= 3",
           "breakpointLogMessageLabel": "Log Message",
           "breakpointLogMessagePlaceholder": "e.g. Value: {x}",
+          "breakpointRemoveAfterHitLabel": "Remove after hit",
           "breakpointUnverifiedLabel": "Unverified",
           "breakpointVerifiedLabel": "Verified",
           "callStackTitle": "Call Stack",

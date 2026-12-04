@@ -18029,6 +18029,7 @@
           "breakpointCount_one": "{{count}} 个断点",
           "breakpointCount_other": "{{count}} 个断点",
           "breakpointHint": "点击装订线设置断点",
+          "breakpointRemoveAfterHitLabel": "命中后移除",
           "callStackTitle": "调用堆栈",
           "clearConsoleTitle": "清空控制台",
           "consoleTitle": "控制台 / 求值",
