@@ -2,7 +2,7 @@ import React from 'react'
 import { ChevronRight, CircleAlert, CircleSlash, Link, Loader2 } from 'lucide-react'
 import { ContextMenu, ContextMenuTrigger } from '@/components/ui/context-menu'
 import { cn } from '@/lib/class-names'
-import { FileTypeIcon, FolderIcon } from '@/components/icons/FileTypeIcon'
+import { WorkspaceFileIcon } from '@/components/WorkspaceFileIcon'
 import { FileExplorerIndentGuides } from '../../FileExplorerIndentGuides'
 import { getFileExplorerRowPadding } from '../../file-explorer-row-layout'
 import {
@@ -207,10 +207,10 @@ export function FileExplorerRow({
               ) : showLoadError ? (
                 <CircleAlert className="size-3 shrink-0 text-destructive" />
               ) : (
-                <FolderIcon
-                  folderPath={node.name}
+                <WorkspaceFileIcon
+                  path={node.relativePath || node.name}
+                  directory
                   open={isExpanded}
-                  className="size-3 shrink-0 text-muted-foreground"
                 />
               )}
             </>
@@ -220,10 +220,7 @@ export function FileExplorerRow({
               {node.isSymlink ? (
                 <Link className="size-3 shrink-0 text-muted-foreground" />
               ) : (
-                React.createElement(FileTypeIcon, {
-                  filePath: node.relativePath || node.name,
-                  className: 'size-3 shrink-0 text-muted-foreground'
-                })
+                <WorkspaceFileIcon path={node.relativePath || node.name} />
               )}
             </>
           )}
