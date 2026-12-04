@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os'
 import type * as OsModule from 'node:os'
 import { dirname, join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { loadUserSshConfig } from './ssh-config-parser'
+import { loadUserSshConfig, parseSshConfig } from './ssh-config-parser'
 
 const { homedirMock, hostnameMock, userInfoMock } = vi.hoisted(() => ({
   homedirMock: vi.fn(() => '/home/testuser'),
@@ -239,5 +239,25 @@ Host 'quoted-key' team#1 # comment
       'nested',
       'recursive'
     ])
+  })
+})
+
+describe('ssh config flag values', () => {
+  it('reads true as yes for IdentitiesOnly, GSSAPIAuthentication and ProxyUseFdpass', () => {
+    const [host] = parseSshConfig(
+      [
+        'Host box',
+        '  HostName 1.2.3.4',
+        '  IdentitiesOnly true',
+        '  GSSAPIAuthentication TRUE',
+        '  ProxyUseFdpass True'
+      ].join('\n')
+    )
+
+    expect(host).toMatchObject({
+      identitiesOnly: true,
+      gssapiAuthentication: true,
+      proxyUseFdpass: true
+    })
   })
 })
