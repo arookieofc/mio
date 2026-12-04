@@ -1,6 +1,6 @@
 import type { OpenIdeaCompletion } from '../../../shared/rpc-contract/editor/openidea-params'
 import type { OpenIdeaDocumentOperation } from '../../../shared/rpc-contract/editor/openidea-document'
-import type { startOpenIdeaServer } from './openidea-server'
+import { openIdeaErrorDetails, type startOpenIdeaServer } from './openidea-server'
 
 type Server = ReturnType<typeof startOpenIdeaServer>
 type Candidate = OpenIdeaCompletion & { data?: unknown }
@@ -8,22 +8,28 @@ type Candidate = OpenIdeaCompletion & { data?: unknown }
 function present(item: Candidate): OpenIdeaCompletion {
   const {
     label,
+    filterText,
+    sortText,
     kind,
     detail,
     documentation,
     insertText,
     isSnippet,
     replaceRange,
+    replaceRangeTab,
     additionalEdits
   } = item
   return {
     label,
+    filterText,
+    sortText,
     kind,
     detail,
     documentation,
     insertText,
     isSnippet,
     replaceRange,
+    replaceRangeTab,
     additionalEdits
   }
 }
@@ -39,15 +45,30 @@ export class OpenIdeaCompletionList {
     server: Server,
     doc: number,
     op: Extract<OpenIdeaDocumentOperation, { kind: 'complete' }>,
-    request: number
+    request: number,
+    root: string
   ) {
-    const { items } = await server.invoke<{ items: Candidate[] }>('lsp_completion', {
-      doc,
-      pos: op.pos,
-      trigger: op.trigger,
-      request
-    })
-    return new OpenIdeaCompletionList(request, op.version, items)
+    try {
+      const { items } = await server.invoke<{ items: Candidate[] }>('lsp_completion', {
+        doc,
+        pos: op.pos,
+        trigger: op.trigger,
+        request
+      })
+      return new OpenIdeaCompletionList(request, op.version, items)
+    } catch (error) {
+      const kind = openIdeaErrorDetails(error)?.kind
+      if (kind === 'unavailable') {
+        const status = await server.invoke<{ trusted: boolean }>('project_trust_status', {
+          path: root
+        })
+        return status.trusted ? ('languageServer' as const) : ('projectTrust' as const)
+      }
+      if (kind === 'permissionDenied') {
+        return 'projectTrust' as const
+      }
+      throw error
+    }
   }
 
   describe() {

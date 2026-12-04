@@ -227,6 +227,15 @@ export function createOpenIdeaTheme(
         fontSize: '12px',
         opacity: '0.65'
       },
+      '.cm-foldPlaceholder': {
+        backgroundColor: 'var(--muted)',
+        borderColor: 'var(--border)',
+        color: 'var(--muted-foreground)'
+      },
+      '.cm-foldPlaceholder:hover': {
+        backgroundColor: 'var(--accent)',
+        color: 'var(--foreground)'
+      },
       '.cm-activeLine': {
         backgroundColor: 'color-mix(in srgb, var(--accent) 42%, transparent)'
       },

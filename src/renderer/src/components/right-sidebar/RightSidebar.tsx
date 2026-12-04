@@ -1,23 +1,22 @@
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
+import type { ActivityBarSide } from '../../../../shared/ui-chrome/ui-chrome-types'
 import { RightSidebarToggle } from '@/app-shell/chrome/RightSidebarToggle'
 import { useAppStore } from '@/store/index'
 import { useShallow } from 'zustand/react/shallow'
 import { cn } from '@/lib/class-names'
 import { useSidebarResize } from '@/hooks/useSidebarResize'
-import { TooltipProvider } from '@/components/ui/tooltip'
-import { ContextMenu, ContextMenuTrigger } from '@/components/ui/context-menu'
 import { DndContext, PointerSensor, useSensor, useSensors, closestCenter } from '@dnd-kit/core'
-import { SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable'
 import { getTopActivityBarLayout } from './activity-bar/activity-bar-overflow'
 import { measureTabTitle } from './right-sidebar-tab-title-width'
-import { TopActivityOverflowMenu } from './activity-bar/activity-bar-buttons'
-import { SortableActivityButton } from './activity-bar/sortable-activity-button'
+import { RightSidebarSideActivityBar } from './activity-bar/RightSidebarSideActivityBar'
+import { activityBarSideFor } from './activity-bar/activity-bar-docking'
 import {
-  activityOrderForPage,
-  arrangeActivityItems,
-  moveStripActivity,
-  reorderActivityOrders
-} from './activity-bar/activity-bar-arrangement'
+  dockCollisionDetection,
+  finishActivityBarDrag,
+  SideActivityDragOverlay
+} from './activity-bar/activity-bar-drag'
+import { activityOrderForPage, arrangeActivityItems } from './activity-bar/activity-bar-arrangement'
 import { getActiveChecksStatus } from './checks-panel/status/active-checks-status'
 import {
   RIGHT_SIDEBAR_MIN_WIDTH,
@@ -35,8 +34,6 @@ import {
   shouldRenderDesktopWindowChrome
 } from '@/app-shell/chrome/desktop-window-chrome'
 import { getRendererAppPlatform } from '@/app-shell/platform/renderer-app-platform'
-import { ActivityBarPositionMenuHost } from './activity-bar/lazy-activity-bar-position-menu'
-import { useActivityBarContextPlugin } from './activity-bar/use-activity-bar-context-plugin'
 import { RightSidebarTopActivityBar } from './activity-bar/right-sidebar-top-activity-bar'
 import { cancelActivityBarFocusHandoff } from './activity-bar/activity-bar-focus-handoff'
 import { activityBarDragAnnouncements } from './activity-bar/activity-bar-drag-announcements'
@@ -52,16 +49,20 @@ import { usePluginViewCaptureStore } from '@/store/plugins/capture/plugin-view-c
 import { selectWorktreeCreationSurfaceShown } from '@/lib/workspace/creation/worktree-creation-surface'
 
 function RightSidebarInner({
-  side,
-  reserveTitlebarSpace
+  defaultSide,
+  leftDock,
+  rightDock
 }: {
-  side: 'left' | 'right'
-  reserveTitlebarSpace: boolean
+  defaultSide: ActivityBarSide
+  leftDock: HTMLElement | null
+  rightDock: HTMLElement | null
 }): React.JSX.Element {
   const t = useTranslate()
-  const onLeft = side === 'left'
-  const contextPlugin = useActivityBarContextPlugin()
-  const [sideContextMenuOpen, setSideContextMenuOpen] = useState(false)
+  const [panelHost] = useState(() => {
+    const host = document.createElement('div')
+    host.className = 'flex min-h-0 shrink-0'
+    return host
+  })
   useUiLanguageRevision()
   useBotPanelMemory()
   const hasDesktopWindowChrome = shouldRenderDesktopWindowChrome({
@@ -86,6 +87,7 @@ function RightSidebarInner({
     s.rightSidebarOpen && !creatingWorktree ? getActiveChecksStatus(s) : null
   )
   const activityBarPosition = useAppStore((s) => s.activityBarPosition)
+  const vertical = activityBarPosition === 'side'
   const setActivityBarPosition = useAppStore((s) => s.setActivityBarPosition)
   const [topActivityStripWidth, setTopActivityStripWidth] = useState<number | null>(null)
   const {
@@ -95,25 +97,37 @@ function RightSidebarInner({
     pluginFetchStatus,
     installedPluginTabKeys,
     isBotPage
-  } = useRightSidebarActivityItems({ rightSidebarOpen })
+  } = useRightSidebarActivityItems({ rightSidebarOpen, keepRailVisible: vertical })
   const { effectiveTab, selectActivityTab } = useRightSidebarTabRouting({
     visibleItems: availableItems,
     activeFolderWorkspaceKey,
     pluginSystemEnabled,
     pluginFetchStatus,
     installedPluginTabKeys,
-    isBotPage
+    isBotPage,
+    toggleActiveTool: vertical
   })
 
-  const { order, botOrder, hidden } = useAppStore(
+  const { order, botOrder, hidden, sideById } = useAppStore(
     useShallow((s) => ({
       order: s.activityBarOrder,
       botOrder: s.activityBarBotOrder,
-      hidden: s.activityBarHidden
+      hidden: s.activityBarHidden,
+      sideById: s.activityBarSideById
     }))
   )
-  const setOrder = useAppStore((s) => s.setActivityBarOrder)
-  const setBotOrder = useAppStore((s) => s.setActivityBarBotOrder)
+  const setSide = useAppStore((s) => s.setActivityBarSide)
+  const side = vertical ? activityBarSideFor(effectiveTab, sideById, defaultSide) : defaultSide
+  const onLeft = side === 'left'
+  const panelDock = onLeft ? leftDock : rightDock
+  useLayoutEffect(() => {
+    if (!panelDock) {
+      return
+    }
+    // Keep the panel's portal target stable when the user moves it to the other side.
+    panelDock.appendChild(panelHost)
+    return () => panelHost.remove()
+  }, [panelDock, panelHost])
   const orderedItems = useMemo(
     () =>
       arrangeActivityItems(availableItems, activityOrderForPage({ order, botOrder }, isBotPage)),
@@ -168,7 +182,17 @@ function RightSidebarInner({
     }
   }, [focusVaultSearch])
 
-  const activityBarSideWidth = activityBarPosition === 'side' ? ACTIVITY_BAR_SIDE_WIDTH : 0
+  const leftItems = visibleItems.filter(
+    (item) => activityBarSideFor(item.id, sideById, defaultSide) === 'left'
+  )
+  const rightItems = visibleItems.filter(
+    (item) => activityBarSideFor(item.id, sideById, defaultSide) === 'right'
+  )
+  const activityBarSideWidth = vertical
+    ? (Number(leftItems.length > 0 || (hiddenActiveItem !== undefined && onLeft)) +
+        Number(rightItems.length > 0 || (hiddenActiveItem !== undefined && !onLeft))) *
+      ACTIVITY_BAR_SIDE_WIDTH
+    : 0
   const windowWidth = useWindowWidth()
   const maxWidth = computeMaxRightSidebarPanelWidth(windowWidth, activityBarSideWidth)
   const renderedRightSidebarWidth = clampRightSidebarPanelWidth(
@@ -182,7 +206,6 @@ function RightSidebarInner({
     minWidth: RIGHT_SIDEBAR_MIN_WIDTH,
     maxWidth,
     deltaSign: onLeft ? 1 : -1,
-    renderedExtraWidth: activityBarSideWidth,
     setWidth: setRightSidebarWidth
   })
   const topActivityStripRef = useMeasuredWidth(setTopActivityStripWidth)
@@ -249,165 +272,113 @@ function RightSidebarInner({
     ]
   )
 
-  const sideActivityBarIcons = visibleItems.map((item) => (
-    <SortableActivityButton
-      key={item.id}
-      item={item}
-      layout="side"
-      side={side}
-      active={effectiveTab === item.id}
-      onClick={(fromKeyboard) => selectActivityTab(item.id, fromKeyboard)}
-      statusIndicator={item.id === 'checks' ? checksStatus : null}
-    />
-  ))
-
   const closeButton = rightSidebarOpen ? <RightSidebarToggle side={side} /> : null
+  const renderRail = (
+    railSide: ActivityBarSide,
+    dock: HTMLElement | null
+  ): React.ReactPortal | null =>
+    vertical && dock
+      ? createPortal(
+          <RightSidebarSideActivityBar
+            side={railSide}
+            items={railSide === 'left' ? leftItems : rightItems}
+            allItems={orderedItems}
+            effectiveTab={rightSidebarOpen ? effectiveTab : null}
+            hiddenActiveItem={rightSidebarOpen && side === railSide ? hiddenActiveItem : undefined}
+            isBotPage={isBotPage}
+            checksStatus={checksStatus}
+            onSelect={selectActivityTab}
+            onUseTop={() => setActivityBarPosition('top')}
+            onMoveItem={setSide}
+          />,
+          dock
+        )
+      : null
 
-  const sideActivityBar =
-    activityBarPosition === 'side' ? (
-      <ContextMenu onOpenChange={setSideContextMenuOpen}>
-        <ContextMenuTrigger
-          asChild
-          onContextMenu={contextPlugin.onContextMenu}
-          onPointerDown={contextPlugin.onPointerDown}
-        >
+  const panel = (
+    <div
+      ref={containerRef}
+      data-tools-sidebar={side}
+      inert={!rightSidebarOpen}
+      className={cn(
+        'relative flex-shrink-0 flex flex-row',
+        // Allow the open resize handle to overflow; clip the closed panel.
+        rightSidebarOpen ? 'overflow-visible' : 'overflow-hidden'
+      )}
+    >
+      <div
+        className="flex flex-col flex-1 min-w-0 bg-sidebar overflow-hidden"
+        style={{
+          [onLeft ? 'borderRight' : 'borderLeft']: rightSidebarOpen
+            ? '1px solid var(--sidebar-border)'
+            : 'none'
+        }}
+      >
+        {activityBarPosition === 'top' ? (
+          <RightSidebarTopActivityBar
+            hasDesktopWindowChrome={hasDesktopWindowChrome && !onLeft}
+            atWindowEdge={!onLeft}
+            topActivityStripRef={topActivityStripRef}
+            topActivityLayout={topActivityLayout}
+            effectiveTab={effectiveTab}
+            onSelectTab={selectActivityTab}
+            checksStatus={checksStatus}
+            closeButton={closeButton}
+            activityBarPosition={activityBarPosition}
+            onChangeActivityBarPosition={setActivityBarPosition}
+            arrangementItems={orderedItems}
+            hiddenActiveItem={hiddenActiveItem}
+            isBotPage={isBotPage}
+          />
+        ) : (
+          /* The 40px activity bar absorbs part of the 138px window-control overlay; inset the header by the remaining 98px. */
           <div
             className={cn(
-              'flex flex-col items-center w-10 min-w-[40px] bg-sidebar border-border',
-              onLeft ? 'border-r' : 'border-l side-activity-bar-windows-inset'
+              'flex h-(--app-header-height) min-h-(--app-header-height) items-center border-b border-border px-3 right-sidebar-header-drag',
+              !onLeft && 'right-sidebar-header-side-inset'
             )}
           >
-            <TooltipProvider>
-              <SortableContext
-                items={visibleItems.map((item) => item.id)}
-                strategy={verticalListSortingStrategy}
-              >
-                {sideActivityBarIcons}
-              </SortableContext>
-              {hiddenActiveItem && (
-                <TopActivityOverflowMenu
-                  items={[hiddenActiveItem]}
-                  activeTab={effectiveTab}
-                  onSelect={selectActivityTab}
-                  checksStatus={checksStatus}
-                  arrangementItems={orderedItems}
-                  activityBarPosition={activityBarPosition}
-                  onChangeActivityBarPosition={setActivityBarPosition}
-                  isBotPage={isBotPage}
-                />
-              )}
-            </TooltipProvider>
+            <span className="min-w-0 truncate text-[11px] font-semibold uppercase tracking-wider text-foreground">
+              {orderedItems.find((item) => item.id === effectiveTab)?.title ?? ''}
+            </span>
           </div>
-        </ContextMenuTrigger>
-        <ActivityBarPositionMenuHost
-          open={sideContextMenuOpen}
-          currentPosition={activityBarPosition}
-          onChangePosition={setActivityBarPosition}
-          pluginKey={contextPlugin.pluginKey}
-          itemId={contextPlugin.itemId}
-          items={orderedItems}
-          isBotPage={isBotPage}
+        )}
+
+        {panelContent}
+
+        <div
+          ref={resizeHandleRef}
+          className={cn(
+            'absolute top-0 w-1 h-full cursor-col-resize hover:bg-ring/20 data-[gutter-hover]:bg-ring/20 active:bg-ring/30 transition-colors z-10',
+            onLeft ? 'right-0' : 'left-0',
+            isResizing && 'bg-ring/30'
+          )}
+          onMouseDown={onResizeStart}
         />
-      </ContextMenu>
-    ) : null
+      </div>
+    </div>
+  )
 
   return (
     <DndContext
       sensors={sensors}
-      collisionDetection={closestCenter}
-      modifiers={[
-        (args) => ({ ...args.transform, ...(activityBarPosition === 'top' ? { y: 0 } : { x: 0 }) })
-      ]}
+      collisionDetection={vertical ? dockCollisionDetection : closestCenter}
+      modifiers={vertical ? undefined : [(args) => ({ ...args.transform, y: 0 })]}
       accessibility={{ announcements: activityBarDragAnnouncements(orderedItems, t) }}
-      onDragEnd={({ active, over }) => {
-        if (!over || active.id === over.id) {
-          return
-        }
-        // The strip's sortable tabs reorder among their strip slots; tabs under More follow in order.
-        const strip = activityBarPosition === 'top' ? topActivityLayout.visibleItems : visibleItems
-        const next = moveStripActivity(
-          visibleItems.map((item) => item.id),
-          new Set(strip.map((item) => item.id)),
-          String(active.id),
-          String(over.id)
+      onDragEnd={(event) =>
+        finishActivityBarDrag(
+          event,
+          visibleItems,
+          vertical ? null : new Set(topActivityLayout.visibleItems.map((item) => item.id)),
+          defaultSide,
+          isBotPage
         )
-        if (next) {
-          const orders = reorderActivityOrders({ order, botOrder }, isBotPage, next)
-          if (isBotPage) {
-            setBotOrder(orders.botOrder)
-          } else {
-            setOrder(orders.order)
-          }
-        }
-      }}
+      }
     >
-      <div
-        ref={containerRef}
-        data-tools-sidebar={side}
-        className={cn(
-          'relative flex-shrink-0 flex flex-row',
-          reserveTitlebarSpace && 'pt-(--app-header-height) bg-sidebar',
-          // Allow the open resize handle to overflow; at width zero, clip mounted content and icons.
-          rightSidebarOpen ? 'overflow-visible' : 'overflow-hidden'
-        )}
-      >
-        {onLeft ? sideActivityBar : null}
-        <div
-          className="flex flex-col flex-1 min-w-0 bg-sidebar overflow-hidden"
-          style={{
-            [onLeft ? 'borderRight' : 'borderLeft']: rightSidebarOpen
-              ? '1px solid var(--sidebar-border)'
-              : 'none'
-          }}
-        >
-          {activityBarPosition === 'top' ? (
-            <RightSidebarTopActivityBar
-              hasDesktopWindowChrome={hasDesktopWindowChrome && !onLeft}
-              atWindowEdge={!onLeft}
-              topActivityStripRef={topActivityStripRef}
-              topActivityLayout={topActivityLayout}
-              effectiveTab={effectiveTab}
-              onSelectTab={selectActivityTab}
-              checksStatus={checksStatus}
-              closeButton={closeButton}
-              activityBarPosition={activityBarPosition}
-              onChangeActivityBarPosition={setActivityBarPosition}
-              arrangementItems={orderedItems}
-              hiddenActiveItem={hiddenActiveItem}
-              isBotPage={isBotPage}
-            />
-          ) : (
-            /* The 40px activity bar absorbs part of the 138px window-control overlay; inset the header by the remaining 98px. */
-            <div
-              className={cn(
-                'flex h-(--app-header-height) min-h-(--app-header-height) items-center justify-between border-b border-border px-3 right-sidebar-header-drag',
-                !onLeft && 'right-sidebar-header-side-inset'
-              )}
-            >
-              <span className="min-w-0 truncate text-[11px] font-semibold uppercase tracking-wider text-foreground">
-                {orderedItems.find((item) => item.id === effectiveTab)?.title ?? ''}
-              </span>
-              <TooltipProvider>
-                <div className="flex items-center">{closeButton}</div>
-              </TooltipProvider>
-            </div>
-          )}
-
-          {panelContent}
-
-          <div
-            ref={resizeHandleRef}
-            className={cn(
-              'absolute top-0 w-1 h-full cursor-col-resize hover:bg-ring/20 data-[gutter-hover]:bg-ring/20 active:bg-ring/30 transition-colors z-10',
-              onLeft ? 'right-0' : 'left-0',
-              isResizing && 'bg-ring/30'
-            )}
-            onMouseDown={onResizeStart}
-          />
-        </div>
-
-        {onLeft ? null : sideActivityBar}
-      </div>
+      {createPortal(panel, panelHost)}
+      {renderRail('left', leftDock)}
+      {renderRail('right', rightDock)}
+      {vertical ? <SideActivityDragOverlay items={visibleItems} /> : null}
     </DndContext>
   )
 }

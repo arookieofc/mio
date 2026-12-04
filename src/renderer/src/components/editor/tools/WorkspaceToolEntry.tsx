@@ -7,7 +7,7 @@ import {
   type OpenIdeaEditorContext
 } from '@/lib/editor/file-operations/editor-language-host'
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
-import { getRuntimeEnvironmentRevision } from '@/runtime/rpc/environment-revisions/runtime-environment-revision'
+import { openWorkspaceTools } from './open-workspace-tools'
 import { useAppStore } from '@/store'
 import { isTauriNativeHost } from '@/web/tauri-native-host'
 import {
@@ -92,17 +92,7 @@ export function WorkspaceToolEntry({
           if (!available || !tree || !hostId) {
             return
           }
-          const parsed = parseExecutionHostId(hostId)
-          useAppStore.getState().openModal('project-tools', {
-            worktreeId: tree,
-            hostId,
-            toolKind: kind,
-            language,
-            pairingRevision:
-              parsed?.kind === 'runtime'
-                ? getRuntimeEnvironmentRevision(parsed.environmentId)
-                : undefined
-          })
+          openWorkspaceTools(tree, hostId, kind, language)
         }}
       >
         {kind === 'debugger' ? <Wrench /> : <Cpu />}

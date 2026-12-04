@@ -192,9 +192,12 @@ export class OpenIdeaDocuments {
     }
     switch (op.kind) {
       case 'complete': {
-        const list = await OpenIdeaCompletionList.open(server, doc, op, this.nextRequest++)
-        lease.completions = list
-        return list.describe()
+        const request = this.nextRequest++
+        const list = await OpenIdeaCompletionList.open(server, doc, op, request, this.root)
+        lease.completions = typeof list === 'string' ? undefined : list
+        return typeof list === 'string'
+          ? { kind: 'completion', items: [], unavailable: list }
+          : list.describe()
       }
       case 'resolveCompletion': {
         const item = await lease.completions?.resolve(server, doc, op)

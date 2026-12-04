@@ -18026,9 +18026,6 @@
           "adapterLabel": "调试适配器",
           "argsLabel": "参数",
           "attachAction": "附加",
-          "breakpointCount_one": "{{count}} 个断点",
-          "breakpointCount_other": "{{count}} 个断点",
-          "breakpointHint": "点击装订线设置断点",
           "breakpointRemoveAfterHitLabel": "命中后移除",
           "callStackTitle": "调用堆栈",
           "clearConsoleTitle": "清空控制台",
@@ -18055,7 +18052,14 @@
           "stepOverTitle": "单步跳过",
           "stopTitle": "停止调试",
           "variablesTitle": "变量",
-          "breakpointCount": "{{count}} 个断点"
+          "moreActions": "运行与调试操作",
+          "attachProcessTitle": "附加到进程",
+          "debugAction": "调试",
+          "launchPresetLabel": "启动预设",
+          "manualConfigOption": "自定义适配器…",
+          "muteBreakpointsTitle": "静音断点",
+          "smartStepIntoTitle": "智能单步进入",
+          "viewBreakpointsTitle": "查看断点"
         }
       },
       "diff": {
@@ -24810,6 +24814,7 @@
     "refresh": "刷新"
   },
   "ideDocument": {
+    "completionUnavailable": "此文件暂时无法使用语言补全。",
     "unavailable": "此文件无法使用 IDE 服务。",
     "format": "格式化文档",
     "selection": "格式化选区",
@@ -31493,6 +31498,10 @@
     }
   },
   "activityBar": {
+    "leftTools": "左侧工具",
+    "rightTools": "右侧工具",
+    "moveToLeft": "移到左侧",
+    "moveToRight": "移到右侧",
     "moveUp": "上移",
     "moveDown": "下移",
     "hide": "隐藏",

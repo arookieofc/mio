@@ -1,8 +1,11 @@
 import type { EditorGet, EditorSet } from '../editor/types/editor-set-get'
-import type {
-  ActiveRightSidebarTab,
-  ActivityBarPosition,
-  RightSidebarExplorerView
+import {
+  DEFAULT_ACTIVITY_BAR_POSITION,
+  type ActiveRightSidebarTab,
+  type ActivityBarPosition,
+  type ActivityBarSide,
+  type ActivityBarSideById,
+  type RightSidebarExplorerView
 } from '../../../../../shared/ui-chrome/ui-chrome-types'
 import { defaultFileSearchState } from '../editor/search/file-search-state'
 
@@ -28,6 +31,7 @@ export type RightSidebarState = {
   setActivityBarBotOrder: (order: string[]) => void
   setActivityBarHidden: (hidden: string[]) => void
   activityBarPosition: ActivityBarPosition
+  activityBarSideById: ActivityBarSideById
   toggleRightSidebar: () => void
   setRightSidebarOpen: (open: boolean) => void
   setRightSidebarWidth: (width: number) => void
@@ -42,6 +46,7 @@ export type RightSidebarState = {
   clearAiVaultSearchFocusRequest: () => void
   setRightSidebarEffectiveTab: (tab: ActiveRightSidebarTab | null) => void
   setActivityBarPosition: (position: ActivityBarPosition) => void
+  setActivityBarSide: (tab: ActiveRightSidebarTab, side: ActivityBarSide) => void
 }
 
 export function createRightSidebarState(set: EditorSet, _get: EditorGet): RightSidebarState {
@@ -56,7 +61,8 @@ export function createRightSidebarState(set: EditorSet, _get: EditorGet): RightS
     rightSidebarTabByWorktree: {},
     rightSidebarExplorerViewByWorktree: {},
     rightSidebarEffectiveTab: null,
-    activityBarPosition: 'side',
+    activityBarPosition: DEFAULT_ACTIVITY_BAR_POSITION,
+    activityBarSideById: {},
     activityBarOrder: [],
     activityBarBotOrder: [],
     activityBarHidden: [],
@@ -161,6 +167,12 @@ export function createRightSidebarState(set: EditorSet, _get: EditorGet): RightS
     clearAiVaultSearchFocusRequest: () => set({ aiVaultSearchFocusRequested: false }),
     setRightSidebarEffectiveTab: (tab) =>
       set((s) => (s.rightSidebarEffectiveTab === tab ? {} : { rightSidebarEffectiveTab: tab })),
-    setActivityBarPosition: (position) => set({ activityBarPosition: position })
+    setActivityBarPosition: (position) => set({ activityBarPosition: position }),
+    setActivityBarSide: (tab, side) =>
+      set((s) =>
+        s.activityBarSideById[tab] === side
+          ? s
+          : { activityBarSideById: { ...s.activityBarSideById, [tab]: side } }
+      )
   }
 }

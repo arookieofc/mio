@@ -23,7 +23,8 @@ export function useRightSidebarTabRouting({
   pluginSystemEnabled,
   pluginFetchStatus,
   installedPluginTabKeys,
-  isBotPage
+  isBotPage,
+  toggleActiveTool = false
 }: {
   visibleItems: ActivityBarItem[]
   isBotPage: boolean
@@ -31,6 +32,7 @@ export function useRightSidebarTabRouting({
   pluginSystemEnabled: boolean
   pluginFetchStatus: PluginPanelsFetchStatus
   installedPluginTabKeys: Set<string>
+  toggleActiveTool?: boolean
 }): RightSidebarTabRouting {
   const rightSidebarTab = useAppStore((s) => s.rightSidebarTab)
   const rightSidebarRouteRequestId = useAppStore((s) => s.rightSidebarRouteRequestId)
@@ -88,6 +90,11 @@ export function useRightSidebarTabRouting({
     rememberedFolderTabByWorkspaceKeyRef.current[activeFolderWorkspaceKey] = effectiveTab
   }, [activeFolderWorkspaceKey, effectiveTab, visibleItems])
   const selectActivityTab = (tab: ActiveRightSidebarTab, fromKeyboard: boolean): void => {
+    const state = useAppStore.getState()
+    if (toggleActiveTool && state.rightSidebarOpen && tab === effectiveTab) {
+      state.setRightSidebarOpen(false)
+      return
+    }
     if (activeFolderWorkspaceKey) {
       rememberedFolderTabByWorkspaceKeyRef.current[activeFolderWorkspaceKey] = tab
     }
@@ -101,6 +108,9 @@ export function useRightSidebarTabRouting({
     }
     // A mouse switch leaves focus where it is (#46611); keyboard activation moves into Agents search.
     setRightSidebarTab(tab, { focusVaultSearch: fromKeyboard })
+    if (toggleActiveTool && !state.rightSidebarOpen) {
+      state.setRightSidebarOpen(true)
+    }
   }
 
   return { effectiveTab, selectActivityTab }

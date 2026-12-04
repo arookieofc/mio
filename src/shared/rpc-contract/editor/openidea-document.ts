@@ -206,6 +206,11 @@ export type OpenIdeaDocumentResult =
   | { kind: 'updated'; version: number }
   | { kind: 'conflict'; version: number; text: string }
   | { kind: 'expired' | 'closed' | 'renewed' }
-  | { kind: 'completion'; list?: number; items: OpenIdeaCompletion[] }
+  | {
+      kind: 'completion'
+      list?: number
+      items: OpenIdeaCompletion[]
+      unavailable?: 'languageServer' | 'projectTrust'
+    }
   | { kind: 'resolvedCompletion'; item: OpenIdeaCompletion | null }
   | { kind: 'diagnostics'; items: OpenIdeaDiagnostic[] }

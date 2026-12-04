@@ -29,7 +29,7 @@ export function openWorkspaceEditorDialog(
   taskRun?: string,
   sourceTest?: OpenIdeaSourceTest
 ) {
-  if (showWorkspacePanel(modal, worktreeId, hostId, taskRun)) {
+  if (!sourceTest && showWorkspacePanel(modal, worktreeId, hostId, taskRun)) {
     return
   }
   const host = parseExecutionHostId(hostId)

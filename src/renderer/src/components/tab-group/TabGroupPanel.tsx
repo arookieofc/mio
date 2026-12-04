@@ -1,9 +1,9 @@
-import { Suspense, useCallback, useMemo, useRef } from 'react'
+import { Suspense, useCallback, useMemo, useRef, useState } from 'react'
 import { lazyWithRetry as lazy } from '@/app-shell/startup/lazy-with-retry'
 import { useDroppable } from '@dnd-kit/core'
-import { selectWorkspaceSidebarSide } from '@/app-shell/workspace-mode'
+import { selectLeftTitlebarInset, selectRightWorkspaceColumnOpen } from '@/app-shell/workspace-mode'
 import { useAppStore } from '../../store/index'
-import { selectAppRailWidth } from '../app-rail/app-rail-layout'
+import { TabGroupRightTitlebarSpacer } from './panel/TabGroupRightTitlebarSpacer'
 import TabBar from '../tab-bar/TabBar'
 
 import { TabBarQuickCommandsButton } from '../tab-bar/quick-commands/TabBarQuickCommandsButton'
@@ -26,6 +26,7 @@ import type { ClientHostedBrowserRow } from '../../../../shared/browser/client-h
 import { useClientHostedBrowserRows } from '@/runtime/browser/client-hosting/client-hosted-browser-row-state'
 import { resolveClientHostedBrowserRowStripGroupId } from '../tab-bar/browser-tabs/client-hosted-browser-row-strip-placement'
 import { useEditorGroupFileDropOwner } from '../editor/file-drop/use-editor-group-file-drop-owner'
+import { EditorDebugLaunchTarget } from '../editor/debug/EditorDebugLaunchSlot'
 import { cn } from '@/lib/class-names'
 import { UNFOCUSED_SPLIT_GROUP_OPACITY } from './panel/split-group-dim'
 import { useBotForWorkspace } from '../bots/bot-workspace'
@@ -77,16 +78,14 @@ export default function TabGroupPanel({
   hoveredTabInsertion?: HoveredTabInsertion | null
 }): React.JSX.Element {
   const t = useTranslate()
-  const rightSidebarOpen = useAppStore((state) => state.rightSidebarOpen)
-  const sidebarOpen = useAppStore((state) => state.sidebarOpen)
-  const toolsOnLeft = useAppStore(selectWorkspaceSidebarSide) === 'right'
-  const railWidth = useAppStore(selectAppRailWidth)
-  const reserveRightTitlebarSpace =
-    reserveClosedExplorerToggleSpace && (toolsOnLeft ? !sidebarOpen : !rightSidebarOpen)
+  const rightColumnOpen = useAppStore(selectRightWorkspaceColumnOpen)
+  const reserveLeftInset = useAppStore(selectLeftTitlebarInset)
+  const reserveRightTitlebarSpace = reserveClosedExplorerToggleSpace && !rightColumnOpen
   const model = useTabGroupWorkspaceModel({ groupId, worktreeId })
   // A bot's page chrome sits in the top-right strip, the one that spacing flag marks, so splits show it once.
   const bot = useBotForWorkspace(reserveClosedExplorerToggleSpace ? worktreeId : null)
   const quickCommandsSlotRef = useRef<HTMLDivElement>(null)
+  const [debugLaunchTarget, setDebugLaunchTarget] = useState<HTMLDivElement | null>(null)
   const {
     activeTab,
     agentSessionItems,
@@ -106,10 +105,8 @@ export default function TabGroupPanel({
         state.groupsByWorktree[worktreeId] ?? EMPTY_GROUPS
       ) === groupId
   )
-  const worktreeClientHostedRows = useClientHostedBrowserRows(worktreeId)
-  const clientHostedRows = ownsClientHostedRows
-    ? worktreeClientHostedRows
-    : EMPTY_CLIENT_HOSTED_ROWS
+  const workspaceHostedRows = useClientHostedBrowserRows(worktreeId)
+  const clientHostedRows = ownsClientHostedRows ? workspaceHostedRows : EMPTY_CLIENT_HOSTED_ROWS
   const { setNodeRef: setBodyDropRef } = useDroppable({
     id: getTabPaneBodyDroppableId(groupId),
     data: {
@@ -295,7 +292,7 @@ export default function TabGroupPanel({
         >
           <div className="flex h-full items-stretch pr-1">
             {/* Why: this no-drag spacer keeps the collapsed sidebar toggle clickable. */}
-            {reserveCollapsedSidebarHeaderSpace && (toolsOnLeft || !sidebarOpen) ? (
+            {reserveCollapsedSidebarHeaderSpace && reserveLeftInset ? (
               <div
                 className="shrink-0"
                 style={
@@ -317,6 +314,7 @@ export default function TabGroupPanel({
                 className={actionChromeClassName}
                 style={{ WebkitAppRegion: 'no-drag' } as React.CSSProperties}
               >
+                <div ref={setDebugLaunchTarget} className="shrink-0 empty:hidden" />
                 {/* Why: drop an action whole once it cannot fit beside the tab floor. */}
                 <div
                   ref={quickCommandsSlotRef}
@@ -342,16 +340,7 @@ export default function TabGroupPanel({
               </div>
             </div>
             {/* Why: this no-drag spacer keeps right-sidebar controls clickable. */}
-            {reserveRightTitlebarSpace ? (
-              <div
-                className="shrink-0 right-sidebar-header-no-drag"
-                style={{
-                  width: toolsOnLeft
-                    ? `max(0px, calc(var(--window-controls-width, 0px) - ${railWidth}px))`
-                    : 'calc(40px + var(--window-controls-width, 0px))'
-                }}
-              />
-            ) : null}
+            {reserveRightTitlebarSpace ? <TabGroupRightTitlebarSpacer /> : null}
           </div>
         </div>
       )}
@@ -388,13 +377,15 @@ export default function TabGroupPanel({
                 </div>
               }
             >
-              <EditorPanel
-                activeFileId={activeTab.entityId}
-                activeViewStateId={activeTab.id}
-                isVisible={isVisible}
-                isCmdSaveOwner={isFocused}
-                markdownAnnotationsEnabled={markdownAnnotationsEnabled}
-              />
+              <EditorDebugLaunchTarget.Provider value={debugLaunchTarget}>
+                <EditorPanel
+                  activeFileId={activeTab.entityId}
+                  activeViewStateId={activeTab.id}
+                  isVisible={isVisible}
+                  isCmdSaveOwner={isFocused}
+                  markdownAnnotationsEnabled={markdownAnnotationsEnabled}
+                />
+              </EditorDebugLaunchTarget.Provider>
             </Suspense>
             <EditorRevealFlash viewStateId={activeTab.id} />
           </div>

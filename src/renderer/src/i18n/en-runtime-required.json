@@ -367,10 +367,6 @@
           "e72e6b03f4": "Rust",
           "edfcc64182": "Go"
         },
-        "debug": {
-          "breakpointCount_one": "{{count}} bp",
-          "breakpointCount_other": "{{count}} bp"
-        },
         "editor": {
           "save": {
             "bytesUpdateRequired": "Saving binary files here requires a newer Mio server. Update the Mio server and try again.",

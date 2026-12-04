@@ -21,7 +21,11 @@ export function useNarrowWorkspaceSidebars(
       if (!state.sidebarOpen || !state.rightSidebarOpen) {
         return
       }
-      const rail = state.activityBarPosition === 'side' ? RIGHT_SIDEBAR_SIDE_ACTIVITY_BAR_WIDTH : 0
+      const rail =
+        state.activityBarPosition === 'side'
+          ? RIGHT_SIDEBAR_SIDE_ACTIVITY_BAR_WIDTH *
+            (Object.values(state.activityBarSideById).includes('right') ? 2 : 1)
+          : 0
       const available = shell.clientWidth - selectAppRailWidth(state) - state.sidebarWidth - rail
       if (available < RIGHT_SIDEBAR_MIN_WIDTH) {
         if (preferTools) {
@@ -40,9 +44,13 @@ export function useNarrowWorkspaceSidebars(
         state.rightSidebarOpen !== previous.rightSidebarOpen ||
         state.sidebarWidth !== previous.sidebarWidth ||
         state.activityBarPosition !== previous.activityBarPosition ||
+        state.activityBarSideById !== previous.activityBarSideById ||
         selectAppRailWidth(state) !== selectAppRailWidth(previous)
       ) {
-        fit(!previous.rightSidebarOpen && state.rightSidebarOpen)
+        fit(
+          (!previous.rightSidebarOpen && state.rightSidebarOpen) ||
+            state.activityBarSideById !== previous.activityBarSideById
+        )
       }
     })
     return () => {
