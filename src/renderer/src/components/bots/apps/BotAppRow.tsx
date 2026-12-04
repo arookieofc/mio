@@ -5,6 +5,7 @@ import { cn } from '@/lib/class-names'
 import { composioLogoUrl } from '../../../../../shared/composio/composio-apps'
 import { COMPOSIO_DARK_MARKS, LOGO_TILES } from './brand-logo-tiles'
 import { BotAppLogoBadge } from './BotAppStepParts'
+import { TextTooltip } from '@/components/ui/tooltip'
 
 /** A coloured tile's mark colour and its hairline on a dark page; the white tile, with its hairline on a
  *  light page, otherwise. */
@@ -154,20 +155,20 @@ export function BotAppRow({
       {/* A floor for the line, so a long action label (de) truncates before the line vanishes. */}
       <span className="min-w-24 flex-1">
         <span className="flex min-w-0 items-center gap-1.5 text-sm leading-[18px] font-medium">
-          <span className="truncate" title={name}>
-            {name}
-          </span>
+          <TextTooltip text={name}>
+            <span className="truncate">{name}</span>
+          </TextTooltip>
           {tag ? (
             <Badge variant="referenceLabel" className="max-w-[45%]">
-              <span className="truncate" title={tag}>
-                {tag}
-              </span>
+              <TextTooltip text={tag}>
+                <span className="truncate">{tag}</span>
+              </TextTooltip>
             </Badge>
           ) : null}
         </span>
-        <span className="block truncate text-xs leading-4 text-muted-foreground" title={line}>
-          {line}
-        </span>
+        <TextTooltip text={line}>
+          <span className="block truncate text-xs leading-4 text-muted-foreground">{line}</span>
+        </TextTooltip>
       </span>
       {action}
     </li>
@@ -202,9 +203,9 @@ export function BotAppCaption({
   return (
     <div className="flex min-h-6 items-center justify-between gap-1.5 px-2 pt-4 pb-1 text-2xs text-muted-foreground">
       <h3 id={id} className="flex min-w-0 items-center gap-1.5 font-semibold">
-        <span className="min-w-0 truncate" title={title}>
-          {title}
-        </span>
+        <TextTooltip text={title}>
+          <span className="min-w-0 truncate">{title}</span>
+        </TextTooltip>
         {count !== undefined ? (
           <span className="shrink-0 font-medium tabular-nums">{count}</span>
         ) : null}

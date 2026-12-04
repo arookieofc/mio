@@ -31,6 +31,7 @@ import {
   shouldShowAiVaultSessionWorktreeLine
 } from './ai-vault-session-worktree-affordances'
 import type { AiVaultSessionWorktreeInfo } from '../../../../../../shared/ai-vault/session-display/ai-vault-session-worktree'
+import { TextTooltip } from '@/components/ui/tooltip'
 
 export function getSessionDetailsId(sessionId: string): string {
   return `ai-vault-session-details-${sessionId.replace(/[^A-Za-z0-9_-]/g, '-')}`
@@ -127,9 +128,9 @@ export function SessionMetadata({
         {modelLabel ? (
           <>
             <span className="shrink-0 text-muted-foreground/55">·</span>
-            <span className="min-w-0 truncate" title={modelLabel}>
-              {modelLabel}
-            </span>
+            <TextTooltip text={modelLabel}>
+              <span className="min-w-0 truncate">{modelLabel}</span>
+            </TextTooltip>
           </>
         ) : null}
       </div>

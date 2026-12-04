@@ -7329,7 +7329,6 @@
         },
         "AddRepoNestedImportStep": {
           "496f68cf8c": "Repolar taranıyor. Durdurmak için tıklayın.",
-          "a32bef9516": "Taramayı durdur",
           "2f8298f3c3": "Taramayı durdur",
           "8db50afe1a": "Klasörden repoları içe aktar",
           "fb33359f69": "Bu repolar gruplandırılsın mı?",
@@ -7382,7 +7381,6 @@
           "acf895cb42": "Mio'ya başlamak için bir proje ekleyin.",
           "d13757911c": "Proje ekle",
           "d301db1c9a": "Repolar taranıyor. Durdurmak için tıklayın.",
-          "69ea7f8dc4": "Taramayı durdur",
           "9906cae183": "Taramayı durdur"
         },
         "AddRepoStepIndicator": {

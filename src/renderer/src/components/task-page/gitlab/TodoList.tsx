@@ -3,6 +3,8 @@ import type { TaskPageComposerActionsModel } from '../use-task-page-composer-act
 import { useIntlLocale, useTranslate } from '@/i18n/use-translate'
 import { ExternalLink } from 'lucide-react'
 import { openAppHttpLink } from '@/lib/browser/navigation/app-http-link-open'
+import { TextTooltip } from '@/components/ui/tooltip'
+
 export function TaskPageGitLabTodoList({
   model
 }: {
@@ -53,19 +55,9 @@ export function TaskPageGitLabTodoList({
         ) : null}
         <div className="divide-y divide-border/50">
           {gitlabTodos.map((todo) => (
-            <div
-              role="button"
-              tabIndex={0}
+            <TextTooltip
               key={todo.id}
-              onClick={(event) => openAppHttpLink(todo.targetUrl, { event })}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' || e.key === ' ') {
-                  e.preventDefault()
-                  openAppHttpLink(todo.targetUrl)
-                }
-              }}
-              className="grid w-full cursor-pointer gap-3 rail-page-row-gutter py-2 text-left grid-cols-[110px_minmax(0,3fr)_minmax(120px,1.2fr)_110px_50px] hover:bg-muted/50"
-              title={
+              text={
                 todo.targetType === 'MergeRequest'
                   ? t('auto.components.TaskPage.a0544fb653', 'MR !{{value0}}', {
                       value0: todo.targetIid ?? ''
@@ -77,21 +69,35 @@ export function TaskPageGitLabTodoList({
                     : todo.targetType
               }
             >
-              <span className="text-xs text-muted-foreground">
-                {/* Why: GitLab action_name is snake_case (review_requested); swap _ for space so the row reads like a sentence. */}
-                {todo.actionName.replace(/_/g, ' ')}
-              </span>
-              <span className="min-w-0 truncate text-sm">{todo.targetTitle}</span>
-              <span className="min-w-0 truncate font-mono text-[11px] text-muted-foreground">
-                {todo.projectPath}
-              </span>
-              <span className="text-xs text-muted-foreground">
-                {todo.updatedAt ? new Date(todo.updatedAt).toLocaleDateString(intlLocale) : ''}
-              </span>
-              <span className="flex justify-end">
-                <ExternalLink className="size-3.5 text-muted-foreground" />
-              </span>
-            </div>
+              <div
+                role="button"
+                tabIndex={0}
+
+                onClick={(event) => openAppHttpLink(todo.targetUrl, { event })}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault()
+                    openAppHttpLink(todo.targetUrl)
+                  }
+                }}
+                className="grid w-full cursor-pointer gap-3 rail-page-row-gutter py-2 text-left grid-cols-[110px_minmax(0,3fr)_minmax(120px,1.2fr)_110px_50px] hover:bg-muted/50"
+              >
+                <span className="text-xs text-muted-foreground">
+                  {/* Why: GitLab action_name is snake_case (review_requested); swap _ for space so the row reads like a sentence. */}
+                  {todo.actionName.replace(/_/g, ' ')}
+                </span>
+                <span className="min-w-0 truncate text-sm">{todo.targetTitle}</span>
+                <span className="min-w-0 truncate font-mono text-[11px] text-muted-foreground">
+                  {todo.projectPath}
+                </span>
+                <span className="text-xs text-muted-foreground">
+                  {todo.updatedAt ? new Date(todo.updatedAt).toLocaleDateString(intlLocale) : ''}
+                </span>
+                <span className="flex justify-end">
+                  <ExternalLink className="size-3.5 text-muted-foreground" />
+                </span>
+              </div>
+            </TextTooltip>
           ))}
         </div>
       </RailPageScroll>

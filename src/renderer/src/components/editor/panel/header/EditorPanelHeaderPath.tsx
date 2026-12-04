@@ -19,6 +19,7 @@ import { useEditorHeaderFileRename } from './editor-header-file-rename'
 import { getEditorHeaderCopyState } from './editor-header'
 import { splitPathForDisplay } from './editor-path-display'
 import { EditorFileLocationMenuItems } from './EditorFileLocationMenuItems'
+import { TextTooltip } from '@/components/ui/tooltip'
 
 type EditorPanelHeaderPathProps = {
   activeFile: OpenFile
@@ -107,16 +108,17 @@ export function EditorPanelHeaderPath({
             onBlur={commitRename}
           />
         ) : (
-          <button
-            type="button"
-            className={`editor-header-path${canCopyHeaderPath ? '' : ' editor-header-path--static'}`}
-            onClick={canCopyHeaderPath ? onCopyPath : undefined}
-            disabled={!canCopyHeaderPath}
-            title={headerCopyState.pathTitle}
-          >
-            <span className="editor-header-path-prefix">{displayPath.prefix}</span>
-            <span className="editor-header-path-file">{displayPath.fileName}</span>
-          </button>
+          <TextTooltip text={headerCopyState.pathTitle}>
+            <button
+              type="button"
+              className={`editor-header-path${canCopyHeaderPath ? '' : ' editor-header-path--static'}`}
+              onClick={canCopyHeaderPath ? onCopyPath : undefined}
+              disabled={!canCopyHeaderPath}
+            >
+              <span className="editor-header-path-prefix">{displayPath.prefix}</span>
+              <span className="editor-header-path-file">{displayPath.fileName}</span>
+            </button>
+          </TextTooltip>
         )}
         {/* Unmount opacity-hidden toast while renaming or it reserves ~100px for an impossible message. */}
         {!isRenaming && (

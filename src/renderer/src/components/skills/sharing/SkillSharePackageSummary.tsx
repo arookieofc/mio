@@ -7,6 +7,7 @@ import { fileCountLabel, skillCountLabel } from '../presentation/skill-display-l
 import { byteLabel, sensitiveShareFiles, summarizeShareRisk } from './skill-share-preview-summary'
 import { SkillDescriptionDisclosure } from './SkillDescriptionDisclosure'
 import { SkillDisclosureTrigger } from './SkillDisclosureTrigger'
+import { TextTooltip } from '@/components/ui/tooltip'
 
 function SensitiveFileList({ preview }: { preview: SkillSharePreview }): React.JSX.Element {
   const t = useTranslate()
@@ -14,9 +15,9 @@ function SensitiveFileList({ preview }: { preview: SkillSharePreview }): React.J
     <ul className="scrollbar-sleek mt-2 max-h-40 space-y-1 overflow-y-auto rounded-md border border-border p-2">
       {sensitiveShareFiles(preview).map((file) => (
         <li key={file.path} className="flex items-baseline gap-2 text-[11px]">
-          <span className="min-w-0 flex-1 break-all font-mono" title={file.path}>
-            {file.path}
-          </span>
+          <TextTooltip text={file.path}>
+            <span className="min-w-0 flex-1 break-all font-mono">{file.path}</span>
+          </TextTooltip>
           <span className="shrink-0 text-muted-foreground">
             {file.executable
               ? t('auto.components.skills.share.fileExecutable', 'executable')

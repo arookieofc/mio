@@ -2,6 +2,7 @@ import { Plus } from 'lucide-react'
 import { DiffCommentPopover } from '../../../diff-comments/DiffCommentPopover'
 import type { RichMarkdownAnnotationTarget } from './rich-markdown-review-annotations'
 import { useTranslate } from '@/i18n/use-translate'
+import { TextTooltip } from '@/components/ui/tooltip'
 
 type RichMarkdownAnnotationOverlayProps = {
   target: RichMarkdownAnnotationTarget | null
@@ -24,31 +25,34 @@ export function RichMarkdownAnnotationOverlay({
   return (
     <>
       {target ? (
-        <button
-          type="button"
-          className="mio-diff-comment-add-btn rich-markdown-comment-add-btn"
-          // Why: horizontal placement is CSS so it follows the current shell width and reading column.
-          style={{ top: target.buttonTop ?? 56 }}
-          title={t(
+        <TextTooltip
+          text={t(
             'auto.components.editor.RichMarkdownAnnotationOverlay.6f2f3a6001',
             'Add review note'
           )}
-          aria-label={t(
-            'auto.components.editor.RichMarkdownAnnotationOverlay.6f2f3a6001',
-            'Add review note'
-          )}
-          onMouseDown={(event) => {
-            event.preventDefault()
-            event.stopPropagation()
-          }}
-          onClick={(event) => {
-            event.preventDefault()
-            event.stopPropagation()
-            onOpenPopover()
-          }}
         >
-          <Plus className="size-3.5" strokeWidth={2.5} />
-        </button>
+          <button
+            type="button"
+            className="mio-diff-comment-add-btn rich-markdown-comment-add-btn"
+            // Why: horizontal placement is CSS so it follows the current shell width and reading column.
+            style={{ top: target.buttonTop ?? 56 }}
+            aria-label={t(
+              'auto.components.editor.RichMarkdownAnnotationOverlay.6f2f3a6001',
+              'Add review note'
+            )}
+            onMouseDown={(event) => {
+              event.preventDefault()
+              event.stopPropagation()
+            }}
+            onClick={(event) => {
+              event.preventDefault()
+              event.stopPropagation()
+              onOpenPopover()
+            }}
+          >
+            <Plus className="size-3.5" strokeWidth={2.5} />
+          </button>
+        </TextTooltip>
       ) : null}
       {popover ? (
         <DiffCommentPopover

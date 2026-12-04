@@ -37,6 +37,7 @@ import {
 } from './row-layout'
 import { STATUS_COLORS } from '../../../../lib/source-control/paths/git-path-decoration'
 import { STATUS_LABELS } from '../../../../../../shared/git/status/git-status-labels'
+import { TextTooltip } from '@/components/ui/tooltip'
 
 export const UncommittedEntryRow = React.memo(function UncommittedEntryRow({
   entryKey,
@@ -185,22 +186,20 @@ export const UncommittedEntryRow = React.memo(function UncommittedEntryRow({
           )}
           {isSubmoduleWorktreeOnly && (
             // Parent Git stages gitlinks, not nested dirtiness; make that boundary visible.
-            <div
-              className="truncate text-[11px] text-muted-foreground"
-              title={getSubmoduleWorktreeOnlyTooltip(t)}
-            >
-              {getSubmoduleWorktreeOnlyLabel(t)}
-            </div>
+            <TextTooltip text={getSubmoduleWorktreeOnlyTooltip(t)}>
+              <div className="truncate text-[11px] text-muted-foreground">
+                {getSubmoduleWorktreeOnlyLabel(t)}
+              </div>
+            </TextTooltip>
           )}
         </div>
         {commentCount > 0 && (
-          <span
-            className="flex shrink-0 items-center gap-0.5 text-[10px] text-muted-foreground"
-            title={reviewNoteCountTitle(commentCount, t)}
-          >
-            <MessageSquare className="size-3" />
-            <span className="tabular-nums">{commentCount}</span>
-          </span>
+          <TextTooltip text={reviewNoteCountTitle(commentCount, t)}>
+            <span className="flex shrink-0 items-center gap-0.5 text-[10px] text-muted-foreground">
+              <MessageSquare className="size-3" />
+              <span className="tabular-nums">{commentCount}</span>
+            </span>
+          </TextTooltip>
         )}
         {entry.conflictStatus ? (
           <ConflictBadge entry={entry} />

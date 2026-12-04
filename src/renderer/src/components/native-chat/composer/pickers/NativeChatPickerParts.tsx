@@ -8,6 +8,7 @@ import { autoUpdate, computePosition, offset, size } from '@floating-ui/dom'
 import { useLayoutEffect, useRef, useState } from 'react'
 import { cn } from '@/lib/class-names'
 import { LoadingSpinner } from '@/components/ui/LoadingSpinner'
+import { TextTooltip } from '@/components/ui/tooltip'
 
 export function PickerStatus({
   busy = false,
@@ -123,47 +124,48 @@ export function PickerOptionButton({
   children: React.ReactNode
 }): React.JSX.Element {
   return (
-    <button
-      id={id}
-      title={title}
-      onPointerEnter={onPointerEnter}
-      ref={selected ? activeItemRef : null}
-      role="option"
-      aria-selected={selected}
-      type="button"
-      onPointerDown={(event) => {
-        // Accept before focus transfer because the textarea owns query and caret state.
-        event.preventDefault()
-        if (event.button === 0) {
-          onChoose()
+    <TextTooltip text={title}>
+      <button
+        id={id}
+        onPointerEnter={onPointerEnter}
+        ref={selected ? activeItemRef : null}
+        role="option"
+        aria-selected={selected}
+        type="button"
+        onPointerDown={(event) => {
+          // Accept before focus transfer because the textarea owns query and caret state.
+          event.preventDefault()
+          if (event.button === 0) {
+            onChoose()
+          }
+        }}
+        onMouseMove={(event) => {
+          // Opening or scrolling under a resting pointer sends a zero-movement mousemove.
+          const moved = event.movementX !== 0 || event.movementY !== 0
+          if (onHover && !selected && moved) {
+            onHover()
+          }
+        }}
+        className={
+          onHover
+            ? cn(
+                'flex h-8 w-full items-center gap-2 rounded-md px-2 text-left text-sm',
+                // A tint alone vanishes under forced colors, so High Contrast gets an outline.
+                selected &&
+                  'bg-foreground/10 dark:bg-foreground/12 forced-colors:outline forced-colors:outline-2 forced-colors:-outline-offset-2 forced-colors:outline-[Highlight]',
+                className
+              )
+            : cn(
+                'flex w-full items-start gap-2 rounded-md border border-transparent px-2 py-1.5 text-left text-sm hover:bg-accent hover:text-accent-foreground hover:[--muted-foreground:var(--accent-foreground)]',
+                selected &&
+                  'border-border bg-accent text-accent-foreground [--muted-foreground:var(--accent-foreground)]',
+                className
+              )
         }
-      }}
-      onMouseMove={(event) => {
-        // Opening or scrolling under a resting pointer sends a zero-movement mousemove.
-        const moved = event.movementX !== 0 || event.movementY !== 0
-        if (onHover && !selected && moved) {
-          onHover()
-        }
-      }}
-      className={
-        onHover
-          ? cn(
-              'flex h-8 w-full items-center gap-2 rounded-md px-2 text-left text-sm',
-              // A tint alone vanishes under forced colors, so High Contrast gets an outline.
-              selected &&
-                'bg-foreground/10 dark:bg-foreground/12 forced-colors:outline forced-colors:outline-2 forced-colors:-outline-offset-2 forced-colors:outline-[Highlight]',
-              className
-            )
-          : cn(
-              'flex w-full items-start gap-2 rounded-md border border-transparent px-2 py-1.5 text-left text-sm hover:bg-accent hover:text-accent-foreground hover:[--muted-foreground:var(--accent-foreground)]',
-              selected &&
-                'border-border bg-accent text-accent-foreground [--muted-foreground:var(--accent-foreground)]',
-              className
-            )
-      }
-    >
-      {children}
-    </button>
+      >
+        {children}
+      </button>
+    </TextTooltip>
   )
 }
 

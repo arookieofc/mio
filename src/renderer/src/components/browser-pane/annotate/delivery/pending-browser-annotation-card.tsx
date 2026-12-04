@@ -21,6 +21,7 @@ import {
 } from '../../describe-page/browser-annotation-geometry'
 import { useBrowserAnnotationImages } from './use-browser-annotation-images'
 import { BrowserAnnotationImageStrip } from './browser-annotation-image-strip'
+import { TextTooltip } from '@/components/ui/tooltip'
 
 export function PendingBrowserAnnotationCard({
   payload,
@@ -93,16 +94,18 @@ export function PendingBrowserAnnotationCard({
         }}
       >
         {/* Selector lives in the tooltip: truncated to a popover width it reads as noise. */}
-        <div className="mb-2 flex min-w-0 items-center gap-1.5" title={payload.target.selector}>
-          <span className="shrink-0 rounded bg-muted px-1 py-0.5 font-mono text-[10px] leading-none text-muted-foreground">
-            {payload.target.tagName}
-          </span>
-          <span className="truncate text-xs font-medium text-foreground">
-            {payload.target.accessibility.accessibleName ||
-              payload.target.textSnippet ||
-              payload.target.selector}
-          </span>
-        </div>
+        <TextTooltip text={payload.target.selector}>
+          <div className="mb-2 flex min-w-0 items-center gap-1.5">
+            <span className="shrink-0 rounded bg-muted px-1 py-0.5 font-mono text-[10px] leading-none text-muted-foreground">
+              {payload.target.tagName}
+            </span>
+            <span className="truncate text-xs font-medium text-foreground">
+              {payload.target.accessibility.accessibleName ||
+                payload.target.textSnippet ||
+                payload.target.selector}
+            </span>
+          </div>
+        </TextTooltip>
         <Label htmlFor="browser-annotation-comment" className="sr-only">
           {t('auto.components.browser.pane.BrowserPane.d2a7092e6e', 'Annotation comment')}
         </Label>

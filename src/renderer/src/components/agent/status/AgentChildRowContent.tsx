@@ -4,6 +4,7 @@ import { AgentStateDot } from '@/components/agent/status/AgentStateDot'
 import { cn } from '@/lib/class-names'
 import type { StateIndicatorTooltipSide } from '@/components/agent/status/StateIndicatorTooltip'
 import { agentChildRowText } from './agent-child-row-text'
+import { TextTooltip } from '@/components/ui/tooltip'
 
 type AgentChildRowContentProps = {
   row: AgentChildRowModel
@@ -48,19 +49,18 @@ export const AgentChildRowContent = React.memo(function AgentChildRowContent({
         tooltipSide={tooltipSide}
       />
       {icon}
-      <span
-        className={cn('min-w-0 flex-1 truncate', lineClassName)}
-        title={lineTitle ? `${lead}${trail ? `${separator}${trail}` : ''}` : undefined}
-      >
-        <span className={leadClassName}>{lead}</span>
-        {badge}
-        {trail ? (
-          <span className={trailClassName}>
-            {separator}
-            {trail}
-          </span>
-        ) : null}
-      </span>
+      <TextTooltip text={lineTitle ? `${lead}${trail ? `${separator}${trail}` : ''}` : undefined}>
+        <span className={cn('min-w-0 flex-1 truncate', lineClassName)}>
+          <span className={leadClassName}>{lead}</span>
+          {badge}
+          {trail ? (
+            <span className={trailClassName}>
+              {separator}
+              {trail}
+            </span>
+          ) : null}
+        </span>
+      </TextTooltip>
     </>
   )
 })

@@ -8,7 +8,7 @@ import { useCallback, useEffect, useLayoutEffect, useState } from 'react'
 import { useSidebarResize } from '@/hooks/useSidebarResize'
 import { FileDiff, RefreshCw } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
+import { TextTooltip, Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { ContextMenu, ContextMenuTrigger } from '@/components/ui/context-menu'
 import { GitHistoryCommitContextMenu } from '@/components/right-sidebar/source-control/sync/git-history-commit-context-menu'
 import { GitHistoryGraphSvg } from '@/components/right-sidebar/source-control/sync/git-history-graph-svg'
@@ -230,14 +230,15 @@ export function GitGraphTab({ worktreeId, tabId }: { worktreeId: string; tabId: 
                             visibleWidth={draftGraphWidth}
                           />
                         </div>
-                        <button
-                          className="min-w-0 truncate pr-3 text-left"
-                          title={item.message}
-                          onClick={() => controller.select(item.id)}
-                          onDoubleClick={() => void actions.openHistoryCommitDiff(item)}
-                        >
-                          {item.subject}
-                        </button>
+                        <TextTooltip text={item.message}>
+                          <button
+                            className="min-w-0 truncate pr-3 text-left"
+                            onClick={() => controller.select(item.id)}
+                            onDoubleClick={() => void actions.openHistoryCommitDiff(item)}
+                          >
+                            {item.subject}
+                          </button>
+                        </TextTooltip>
                         <span className="truncate pr-2 text-muted-foreground">{item.author}</span>
                         <span className="truncate text-2xs text-muted-foreground">
                           {formatGitHistoryTimestamp(item.timestamp, intlLocale)}

@@ -191,7 +191,7 @@ export const reopened = defineFixture({
   width: 300,
   render: () => <Card shape={two} picked={['Beta first', null]} />,
   interact: (frame) => {
-    frame.querySelector<HTMLButtonElement>('button[title^="Ship the new sidebar"]')?.click()
+    frame.querySelector<HTMLButtonElement>('button[aria-label^="Ship the new sidebar"]')?.click()
   }
 })
 // A line answered, or sent and on its way, folds and stays; the count is of all lines.

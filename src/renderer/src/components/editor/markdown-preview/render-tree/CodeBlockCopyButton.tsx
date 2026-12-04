@@ -2,6 +2,7 @@ import React, { useCallback, useRef, useState } from 'react'
 import { Copy, Check } from 'lucide-react'
 import { useTranslate } from '@/i18n/use-translate'
 import { toCodeClipboardText } from '@/lib/clipboard/clipboard-line-endings'
+import { TextTooltip } from '@/components/ui/tooltip'
 
 type CodeBlockCopyButtonProps = React.HTMLAttributes<HTMLPreElement> & {
   children?: React.ReactNode
@@ -71,25 +72,26 @@ export default function CodeBlockCopyButton({
       className={wrapInPre ? 'code-block-wrapper' : 'code-block-wrapper code-block-wrapper-diagram'}
     >
       {wrapInPre ? <pre {...props}>{children}</pre> : children}
-      <button
-        ref={setCopyButtonRef}
-        type="button"
-        className="code-block-copy-btn"
-        onClick={handleCopy}
-        aria-label={t('auto.components.editor.CodeBlockCopyButton.1f9f4def45', 'Copy code')}
-        title={t('auto.components.editor.CodeBlockCopyButton.1f9f4def45', 'Copy code')}
-      >
-        {copied ? (
-          <>
-            <Check size={14} />
-            <span className="code-block-copy-label">
-              {t('auto.components.editor.CodeBlockCopyButton.28921f5bf9', 'Copied')}
-            </span>
-          </>
-        ) : (
-          <Copy size={14} />
-        )}
-      </button>
+      <TextTooltip text={t('auto.components.editor.CodeBlockCopyButton.1f9f4def45', 'Copy code')}>
+        <button
+          ref={setCopyButtonRef}
+          type="button"
+          className="code-block-copy-btn"
+          onClick={handleCopy}
+          aria-label={t('auto.components.editor.CodeBlockCopyButton.1f9f4def45', 'Copy code')}
+        >
+          {copied ? (
+            <>
+              <Check size={14} />
+              <span className="code-block-copy-label">
+                {t('auto.components.editor.CodeBlockCopyButton.28921f5bf9', 'Copied')}
+              </span>
+            </>
+          ) : (
+            <Copy size={14} />
+          )}
+        </button>
+      </TextTooltip>
     </div>
   )
 }

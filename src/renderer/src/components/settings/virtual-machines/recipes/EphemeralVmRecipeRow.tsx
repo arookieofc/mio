@@ -5,6 +5,7 @@ import { isRecipeEnvNamePassed } from '../../../../../../shared/remote-runtime/e
 import { Button } from '../../../ui/button'
 import { useTranslate } from '@/i18n/use-translate'
 import { isWindowsUserAgent } from '@/app-shell/platform/user-agent-platform'
+import { TextTooltip } from '@/components/ui/tooltip'
 
 type RecipeCatalogEntry = Awaited<
   ReturnType<typeof window.api.ephemeralVm.listRecipeCatalog>
@@ -91,25 +92,26 @@ function RecipeEnvExposure({
         )
       : listed
   return (
-    <p
-      className="mt-1 flex items-start gap-1.5 text-xs text-status-warning-text"
-      title={passed.join('\n')}
-      data-testid="recipe-env-exposure"
-    >
-      <KeyRound className="mt-0.5 size-3 shrink-0" />
-      <span className="min-w-0">
-        {recipe.passEnv
-          ? t(
-              'auto.components.settings.EphemeralVmRecipeRow.envExposedAllowlist',
-              'Scripts run on this computer and receive these credentials from passEnv: {{names}}.',
-              { names }
-            )
-          : t(
-              'auto.components.settings.EphemeralVmRecipeRow.envExposedAll',
-              'Scripts run on this computer with your full environment, including {{names}}. Set passEnv on the recipe to pass only what it needs.',
-              { names }
-            )}
-      </span>
-    </p>
+    <TextTooltip text={passed.join('\n')}>
+      <p
+        className="mt-1 flex items-start gap-1.5 text-xs text-status-warning-text"
+        data-testid="recipe-env-exposure"
+      >
+        <KeyRound className="mt-0.5 size-3 shrink-0" />
+        <span className="min-w-0">
+          {recipe.passEnv
+            ? t(
+                'auto.components.settings.EphemeralVmRecipeRow.envExposedAllowlist',
+                'Scripts run on this computer and receive these credentials from passEnv: {{names}}.',
+                { names }
+              )
+            : t(
+                'auto.components.settings.EphemeralVmRecipeRow.envExposedAll',
+                'Scripts run on this computer with your full environment, including {{names}}. Set passEnv on the recipe to pass only what it needs.',
+                { names }
+              )}
+        </span>
+      </p>
+    </TextTooltip>
   )
 }

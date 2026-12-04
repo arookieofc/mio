@@ -4,6 +4,7 @@ import {
   otherPersonTypistWords,
   type OtherPersonTypist
 } from '../../../../shared/agent-session/journal/agent-journal-typed-by'
+import { TextTooltip } from '@/components/ui/tooltip'
 
 /** "Sam Lee · Sam's MacBook Pro" over a message another person typed on their paired computer. */
 export function NativeChatTypedByTag({ typist }: { typist: OtherPersonTypist }): React.JSX.Element {
@@ -27,18 +28,17 @@ export function NativeChatTypedByQueuedLine({
   const t = useTranslate()
   const { name, computer, label } = otherPersonTypistWords(typist, t)
   return (
-    <div
-      className="flex min-w-0 max-w-full items-center text-xs text-chat-foreground-faint"
-      title={label}
-    >
-      <span className="shrink-0">
-        {t('components.native-chat.queuedMessages.fromSender', 'From')}
-      </span>
-      <span className="min-w-0 truncate pr-1 pl-2">{name}</span>
-      <span aria-hidden className="shrink-0 pr-1">
-        ·
-      </span>
-      <span className="min-w-0 truncate">{computer}</span>
-    </div>
+    <TextTooltip text={label}>
+      <div className="flex min-w-0 max-w-full items-center text-xs text-chat-foreground-faint">
+        <span className="shrink-0">
+          {t('components.native-chat.queuedMessages.fromSender', 'From')}
+        </span>
+        <span className="min-w-0 truncate pr-1 pl-2">{name}</span>
+        <span aria-hidden className="shrink-0 pr-1">
+          ·
+        </span>
+        <span className="min-w-0 truncate">{computer}</span>
+      </div>
+    </TextTooltip>
   )
 }

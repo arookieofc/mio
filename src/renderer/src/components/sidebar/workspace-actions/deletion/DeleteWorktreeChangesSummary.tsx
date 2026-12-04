@@ -16,6 +16,7 @@ import type {
   DeleteWorktreeChangeCheckState,
   DeleteWorktreeDirtyChangePreview
 } from './delete-worktree-dirty-change-counts'
+import { TextTooltip } from '@/components/ui/tooltip'
 
 type UnsavedFile = { id: string; relativePath?: string; filePath: string }
 
@@ -248,52 +249,57 @@ export function DeleteWorktreeChangesSummary({
   const sectionLabelClass =
     'mb-1.5 font-sans text-3xs font-semibold uppercase tracking-wider text-muted-foreground'
   const line = (
-    <span className="flex min-w-0 items-center gap-1.5 leading-5" title={fullText}>
-      <span
-        aria-hidden="true"
-        className={`flex size-3.5 shrink-0 -translate-y-[1.5px] items-center justify-center ${tone === 'checking' ? 'text-muted-foreground' : ''}`}
-      >
-        {tone === 'checking' ? (
-          <LoadingSpinner className="size-3.5" />
-        ) : tone === 'clean' ? (
-          <Check className="size-3.5 text-status-success" />
-        ) : (
-          <CircleAlert className="size-3.5" />
-        )}
-      </span>
-      <span ref={textRef} className="min-w-0 truncate leading-5">
-        {text}
-      </span>
-      {note ? (
-        // A zero flex basis gives the note only leftover room, so the main sentence stays whole.
-        // Its gap is inner padding the outer box can clip, so a zero-width note leaves no gap.
-        <span className="-ml-1.5 min-w-0 flex-1 overflow-hidden">
-          <span
-            ref={noteRef}
-            className={`block truncate pl-1.5 leading-5 text-muted-foreground ${fit.noteTooNarrow ? 'invisible' : ''}`}
-          >
-            · {note}
-          </span>
-        </span>
-      ) : null}
-      {stillChecking ? (
-        <>
-          <span
-            aria-hidden="true"
-            className="flex shrink-0 -translate-y-[0.5px] text-muted-foreground"
-          >
-            <LoadingSpinner className="size-3" />
-          </span>
-          {changesChecking && text === checkingLabel ? null : (
-            <span className="sr-only">
-              {changesChecking
-                ? checkingLabel
-                : t('components.workspace.delete.ignoredFiles.checking', 'Checking ignored files…')}
-            </span>
+    <TextTooltip text={fullText}>
+      <span className="flex min-w-0 items-center gap-1.5 leading-5">
+        <span
+          aria-hidden="true"
+          className={`flex size-3.5 shrink-0 -translate-y-[1.5px] items-center justify-center ${tone === 'checking' ? 'text-muted-foreground' : ''}`}
+        >
+          {tone === 'checking' ? (
+            <LoadingSpinner className="size-3.5" />
+          ) : tone === 'clean' ? (
+            <Check className="size-3.5 text-status-success" />
+          ) : (
+            <CircleAlert className="size-3.5" />
           )}
-        </>
-      ) : null}
-    </span>
+        </span>
+        <span ref={textRef} className="min-w-0 truncate leading-5">
+          {text}
+        </span>
+        {note ? (
+          // A zero flex basis gives the note only leftover room, so the main sentence stays whole.
+          // Its gap is inner padding the outer box can clip, so a zero-width note leaves no gap.
+          <span className="-ml-1.5 min-w-0 flex-1 overflow-hidden">
+            <span
+              ref={noteRef}
+              className={`block truncate pl-1.5 leading-5 text-muted-foreground ${fit.noteTooNarrow ? 'invisible' : ''}`}
+            >
+              · {note}
+            </span>
+          </span>
+        ) : null}
+        {stillChecking ? (
+          <>
+            <span
+              aria-hidden="true"
+              className="flex shrink-0 -translate-y-[0.5px] text-muted-foreground"
+            >
+              <LoadingSpinner className="size-3" />
+            </span>
+            {changesChecking && text === checkingLabel ? null : (
+              <span className="sr-only">
+                {changesChecking
+                  ? checkingLabel
+                  : t(
+                      'components.workspace.delete.ignoredFiles.checking',
+                      'Checking ignored files…'
+                    )}
+              </span>
+            )}
+          </>
+        ) : null}
+      </span>
+    </TextTooltip>
   )
   const toneClassName = tone === 'warning' ? 'text-status-warning-text' : 'text-muted-foreground'
   return (
@@ -400,12 +406,14 @@ export const DeleteWorktreeChangesFileList = memo(function DeleteWorktreeChanges
             >
               •
             </span>
-            <span className="min-w-0 flex-1 wrap-anywhere text-foreground" title={file.filePath}>
-              <DeleteWorktreeRelativePath path={file.relativePath || file.filePath} />{' '}
-              <span className="font-sans text-muted-foreground">
-                {t('worktree.delete.unsavedSuffix', '(unsaved)')}
+            <TextTooltip text={file.filePath}>
+              <span className="min-w-0 flex-1 wrap-anywhere text-foreground">
+                <DeleteWorktreeRelativePath path={file.relativePath || file.filePath} />{' '}
+                <span className="font-sans text-muted-foreground">
+                  {t('worktree.delete.unsavedSuffix', '(unsaved)')}
+                </span>
               </span>
-            </span>
+            </TextTooltip>
           </li>
         ))}
       </ul>

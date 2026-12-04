@@ -1,7 +1,7 @@
 import { ArrowDown, ArrowUp, ArrowUpRight, ChevronRight, FolderGit2, GitBranch } from 'lucide-react'
 import { useTranslate } from '@/i18n/use-translate'
 import { Button } from '@/components/ui/button'
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
+import { TextTooltip, Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 
 // Each attached worktree is an embedded card so its groups and COMMITS dock never read as another repo's.
 export const FOLDER_WORKTREE_CARD_CLASS =
@@ -84,14 +84,14 @@ export function FolderWorktreeSectionHeader({
             className={`size-3 shrink-0 text-muted-foreground ${expanded ? 'rotate-90' : ''}`}
           />
           <FolderGit2 className="size-3.5 shrink-0 text-muted-foreground" />
-          <span className="min-w-0 truncate text-[13px] font-semibold" title={repoName}>
-            {repoName}
-          </span>
+          <TextTooltip text={repoName}>
+            <span className="min-w-0 truncate text-[13px] font-semibold">{repoName}</span>
+          </TextTooltip>
           {/* Same-repo worktrees are told apart by name, as main did. */}
           {showWorktreeName && (
-            <span className="min-w-0 truncate text-muted-foreground" title={worktreeName}>
-              {worktreeName}
-            </span>
+            <TextTooltip text={worktreeName}>
+              <span className="min-w-0 truncate text-muted-foreground">{worktreeName}</span>
+            </TextTooltip>
           )}
         </button>
         <Tooltip>
@@ -126,9 +126,9 @@ export function FolderWorktreeSectionHeader({
           {branch && (
             <span className="flex min-w-0 items-center gap-1 rounded-full border border-input px-1.5">
               <GitBranch className="size-3 shrink-0" />
-              <span className="truncate" title={branch}>
-                {branch}
-              </span>
+              <TextTooltip text={branch}>
+                <span className="truncate">{branch}</span>
+              </TextTooltip>
             </span>
           )}
           <span className="ml-auto flex shrink-0 items-center gap-1">

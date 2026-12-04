@@ -22,6 +22,7 @@ import {
   toggleResumeSelection
 } from '../../native-chat-recovery/tree/native-chat-resume-on-restart-grouping'
 import { moveInTree } from '../../native-chat-recovery/tree/native-chat-resume-tree-keys'
+import { TextTooltip } from '@/components/ui/tooltip'
 
 type SessionRowData = AccountSwitchSessionCandidate & { reason?: string }
 
@@ -289,13 +290,14 @@ function SessionRow({
       >
         <AgentIcon agent={copy.agent} size={13} />
       </span>
-      <span
-        data-fixed={Boolean(fixed)}
-        className="min-w-0 flex-1 truncate text-xs text-foreground/90 data-[fixed=true]:text-muted-foreground"
-        title={title}
-      >
-        {title}
-      </span>
+      <TextTooltip text={title}>
+        <span
+          data-fixed={Boolean(fixed)}
+          className="min-w-0 flex-1 truncate text-xs text-foreground/90 data-[fixed=true]:text-muted-foreground"
+        >
+          {title}
+        </span>
+      </TextTooltip>
       {lastPrompt && tabTitle && (
         <span className="min-w-0 max-w-28 shrink-0 truncate text-[11px] text-muted-foreground">
           {tabTitle}

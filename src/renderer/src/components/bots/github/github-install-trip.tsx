@@ -14,6 +14,7 @@ import { ConnectWaiting } from '../connector-connect-parts'
 import { gitHubInstallationLabel, gitHubInstallationsSummary } from './bot-github-copy'
 import { openGitHubInstallPage } from './github-install-page'
 import { GitHubRepositoryGroups } from './github-repository-groups'
+import { TextTooltip } from '@/components/ui/tooltip'
 
 /** What a trip to GitHub added to installs the owner already had: new installs, and repositories. */
 export function addedFromGitHub(
@@ -135,12 +136,11 @@ export function GitHubInstalledRepositories({
       {compact ? (
         <div className="flex items-center gap-2 text-sm text-muted-foreground">
           <BookMarked className="size-4 shrink-0" />
-          <span
-            className="min-w-0 flex-1 truncate"
-            title={installations.map(gitHubInstallationLabel).join(', ')}
-          >
-            {gitHubInstallationsSummary(installations)}
-          </span>
+          <TextTooltip text={installations.map(gitHubInstallationLabel).join(', ')}>
+            <span className="min-w-0 flex-1 truncate">
+              {gitHubInstallationsSummary(installations)}
+            </span>
+          </TextTooltip>
           <Button variant="ghost" size="xs" onClick={openInstallPage}>
             {t('bots.github.setup.manage', 'Manage')}
             <ExternalLink />

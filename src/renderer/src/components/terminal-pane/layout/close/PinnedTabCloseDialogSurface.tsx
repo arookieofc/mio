@@ -12,6 +12,7 @@ import { Checkbox } from '@/components/ui/checkbox'
 import { Label } from '@/components/ui/label'
 import { useAppStore } from '@/store/index'
 import { useTranslate } from '@/i18n/use-translate'
+import { TextTooltip } from '@/components/ui/tooltip'
 
 export default function PinnedTabCloseDialogSurface(): React.JSX.Element {
   const t = useTranslate()
@@ -76,9 +77,9 @@ export default function PinnedTabCloseDialogSurface(): React.JSX.Element {
           </DialogDescription>
         </DialogHeader>
         {tabLabel ? (
-          <p className="truncate text-xs font-medium text-foreground" title={tabLabel}>
-            {tabLabel}
-          </p>
+          <TextTooltip text={tabLabel}>
+            <p className="truncate text-xs font-medium text-foreground">{tabLabel}</p>
+          </TextTooltip>
         ) : null}
         {unsentNotes ? null : (
           <div className="flex items-center gap-2">

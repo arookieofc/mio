@@ -12,6 +12,7 @@ import { COMMIT_MSG, PR_BODY, PR_TITLE, SHIP_FILES } from './review-migration-sc
 import { ReviewShipVisualStyles } from './review-animated-visual-ship-styles'
 import { useTranslate } from '@/i18n/use-translate'
 import { forceLayoutReflow } from '@/lib/overlay-interaction/force-layout-reflow'
+import { TextTooltip } from '@/components/ui/tooltip'
 
 export function ReviewShipAnimatedVisual(props: { reducedMotion: boolean }): JSX.Element {
   const t = useTranslate()
@@ -310,21 +311,24 @@ export function ReviewShipAnimatedVisual(props: { reducedMotion: boolean }): JSX
                 'Create Pull Request'
               )}
             </div>
-            <button
-              type="button"
-              className="ravs-pr-gen-btn"
-              data-pr-gen-btn
-              aria-label={t(
-                'auto.components.feature.wall.ReviewShipAnimatedVisual.e4473d438f',
-                'Generate with AI'
-              )}
-              title={t(
+            <TextTooltip
+              text={t(
                 'auto.components.feature.wall.ReviewShipAnimatedVisual.e4473d438f',
                 'Generate with AI'
               )}
             >
-              <Sparkles className="size-3.5" />
-            </button>
+              <button
+                type="button"
+                className="ravs-pr-gen-btn"
+                data-pr-gen-btn
+                aria-label={t(
+                  'auto.components.feature.wall.ReviewShipAnimatedVisual.e4473d438f',
+                  'Generate with AI'
+                )}
+              >
+                <Sparkles className="size-3.5" />
+              </button>
+            </TextTooltip>
           </div>
           <div className="ravs-pr-body">
             <div className="ravs-pr-field">

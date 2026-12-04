@@ -7,6 +7,7 @@ import { useTranslate } from '@/i18n/use-translate'
 import type { LocalizedHostedReviewCopy } from '@/i18n/hosted-review-localized-copy'
 import { CreateHostedReviewComposerMessage } from './CreateHostedReviewComposerMessage'
 import { normalizeHostedReviewBaseRef as stripBaseRef } from '../../../../../../shared/source-control/hosted-review/hosted-review-refs'
+import { TextTooltip } from '@/components/ui/tooltip'
 
 type CreateHostedReviewBasePickerProps = {
   copy: LocalizedHostedReviewCopy
@@ -222,13 +223,15 @@ export function CreateHostedReviewBasePicker({
         <>
           <div className="flex min-w-0 items-baseline justify-between gap-2">
             {baseLabel}
-            <span className="min-w-0 truncate text-2xs text-muted-foreground" title={headBranch}>
-              {t(
-                'auto.components.right.sidebar.CreateHostedReviewBasePicker.bb4b41d563',
-                'from {{value0}}',
-                { value0: headBranch }
-              )}
-            </span>
+            <TextTooltip text={headBranch}>
+              <span className="min-w-0 truncate text-2xs text-muted-foreground">
+                {t(
+                  'auto.components.right.sidebar.CreateHostedReviewBasePicker.bb4b41d563',
+                  'from {{value0}}',
+                  { value0: headBranch }
+                )}
+              </span>
+            </TextTooltip>
           </div>
           {baseInput}
         </>

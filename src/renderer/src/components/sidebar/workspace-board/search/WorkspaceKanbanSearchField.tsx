@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { translate } from '@/i18n/i18n'
 import { useTranslate } from '@/i18n/use-translate'
+import { TextTooltip } from '@/components/ui/tooltip'
 
 const ANNOUNCE_DEBOUNCE_MS = 400
 // Reserve counter width in ch units so multi-digit overlays cannot collide with input text across fonts/platforms.
@@ -130,13 +131,11 @@ export default function WorkspaceKanbanSearchField({
         <div className="absolute right-1 flex items-center gap-0.5">
           {/* Identify discarded queries because unchanged results otherwise look like a successful match-all search. */}
           {tooLargeLabel ? (
-            <span
-              aria-hidden="true"
-              title={tooLargeMessage ?? undefined}
-              className="text-[10px] text-destructive"
-            >
-              {tooLargeLabel}
-            </span>
+            <TextTooltip text={tooLargeMessage ?? undefined}>
+              <span aria-hidden="true" className="text-[10px] text-destructive">
+                {tooLargeLabel}
+              </span>
+            </TextTooltip>
           ) : counterText ? (
             <span aria-hidden="true" className="text-[10px] tabular-nums text-muted-foreground">
               {counterText}

@@ -25,6 +25,7 @@ import type {
 } from '../render-tree/markdown-preview-types'
 import type { MarkdownPreviewFoundation } from '../surface/use-markdown-preview-foundation'
 import type { MarkdownPreviewReviewActions } from './use-markdown-preview-review-actions'
+import { TextTooltip } from '@/components/ui/tooltip'
 
 export function useMarkdownPreviewAnnotationRenderers({
   foundation,
@@ -103,19 +104,25 @@ export function useMarkdownPreviewAnnotationRenderers({
       return (
         // Mark transient review controls for both PDF scrubbing and export CSS because they render inside the document subtree.
         <div className="markdown-annotation-controls" data-mio-export-hide="true">
-          <button
-            type="button"
-            className="markdown-annotation-add"
-            aria-label={translate('auto.components.editor.MarkdownPreview.13f94d760c', 'Add note')}
-            title={translate('auto.components.editor.MarkdownPreview.13f94d760c', 'Add note')}
-            onClick={(event) => {
-              event.preventDefault()
-              event.stopPropagation()
-              setActiveAnnotationBlockKey((current) => (current === blockKey ? null : blockKey))
-            }}
+          <TextTooltip
+            text={translate('auto.components.editor.MarkdownPreview.13f94d760c', 'Add note')}
           >
-            <Plus className="size-3" />
-          </button>
+            <button
+              type="button"
+              className="markdown-annotation-add"
+              aria-label={translate(
+                'auto.components.editor.MarkdownPreview.13f94d760c',
+                'Add note'
+              )}
+              onClick={(event) => {
+                event.preventDefault()
+                event.stopPropagation()
+                setActiveAnnotationBlockKey((current) => (current === blockKey ? null : blockKey))
+              }}
+            >
+              <Plus className="size-3" />
+            </button>
+          </TextTooltip>
           {activeAnnotationBlockKey === blockKey ? (
             <MarkdownPreviewAnnotationComposer
               key={diffCommentOwnerKey(commentOwner)}
@@ -155,10 +162,8 @@ export function useMarkdownPreviewAnnotationRenderers({
                   }
                   headerActions={
                     <>
-                      <button
-                        type="button"
-                        className="mio-diff-comment-pill-btn"
-                        title={
+                      <TextTooltip
+                        text={
                           copiedReviewNoteId === comment.id
                             ? translate(
                                 'auto.components.editor.MarkdownPreview.94b520a96a',
@@ -169,29 +174,34 @@ export function useMarkdownPreviewAnnotationRenderers({
                                 'Copy note for agent'
                               )
                         }
-                        aria-label={
-                          copiedReviewNoteId === comment.id
-                            ? translate(
-                                'auto.components.editor.MarkdownPreview.94b520a96a',
-                                'Copied note'
-                              )
-                            : translate(
-                                'auto.components.editor.MarkdownPreview.f961e94057',
-                                'Copy note for agent'
-                              )
-                        }
-                        onClick={(event) => {
-                          event.preventDefault()
-                          event.stopPropagation()
-                          void handleCopyMarkdownReviewNote(comment as MarkdownReviewNote)
-                        }}
                       >
-                        {copiedReviewNoteId === comment.id ? (
-                          <Check className="size-3" />
-                        ) : (
-                          <Copy className="size-3" />
-                        )}
-                      </button>
+                        <button
+                          type="button"
+                          className="mio-diff-comment-pill-btn"
+                          aria-label={
+                            copiedReviewNoteId === comment.id
+                              ? translate(
+                                  'auto.components.editor.MarkdownPreview.94b520a96a',
+                                  'Copied note'
+                                )
+                              : translate(
+                                  'auto.components.editor.MarkdownPreview.f961e94057',
+                                  'Copy note for agent'
+                                )
+                          }
+                          onClick={(event) => {
+                            event.preventDefault()
+                            event.stopPropagation()
+                            void handleCopyMarkdownReviewNote(comment as MarkdownReviewNote)
+                          }}
+                        >
+                          {copiedReviewNoteId === comment.id ? (
+                            <Check className="size-3" />
+                          ) : (
+                            <Copy className="size-3" />
+                          )}
+                        </button>
+                      </TextTooltip>
                       <MarkdownPreviewSingleNoteSendMenu
                         owner={commentOwner}
                         worktreeId={sourceWorktree.id}

@@ -5,6 +5,7 @@ import { Check, ChevronLeft, ExternalLink, LoaderCircle, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/class-names'
 import { useTranslate } from '@/i18n/use-translate'
+import { TextTooltip } from '@/components/ui/tooltip'
 
 /** Back to the list (or the step before), and Close. */
 export function BotAppStepHeader({
@@ -53,9 +54,9 @@ export function BotAppStepHeading({
     <div className="mt-1 mb-4.5 flex items-center gap-3">
       {logo}
       <div className="min-w-0">
-        <p className="truncate text-[15px] font-semibold" title={title}>
-          {title}
-        </p>
+        <TextTooltip text={title}>
+          <p className="truncate text-[15px] font-semibold">{title}</p>
+        </TextTooltip>
         <p className="mt-0.5 text-sm leading-[18px] break-words text-muted-foreground">{line}</p>
       </div>
     </div>
@@ -124,9 +125,9 @@ export function BotAppOutcome({
         {logo}
         {badge ? <BotAppLogoBadge kind={badge} /> : null}
       </span>
-      <p className="mt-3.5 max-w-full truncate text-[15px] font-semibold" title={title}>
-        {title}
-      </p>
+      <TextTooltip text={title}>
+        <p className="mt-3.5 max-w-full truncate text-[15px] font-semibold">{title}</p>
+      </TextTooltip>
       <div className="mt-1.5 max-w-85 text-sm break-words text-muted-foreground">{line}</div>
       <div className="mt-4.5 flex items-center justify-center gap-2">{actions}</div>
       {footer ? <div className="mt-3.5 text-xs text-muted-foreground">{footer}</div> : null}

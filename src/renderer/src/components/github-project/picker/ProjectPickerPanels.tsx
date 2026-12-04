@@ -13,7 +13,7 @@ import {
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { LoadingSpinner } from '@/components/ui/LoadingSpinner'
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
+import { TextTooltip, Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { GhAuthErrorHelp } from '../auth-errors/GhAuthErrorHelp'
 import { projectViewErrorMessage } from '../auth-errors/project-view-error-copy'
 import { useTranslate } from '@/i18n/use-translate'
@@ -109,15 +109,15 @@ export function ProjectPickerRow({
       >
         <PanelsTopLeft aria-hidden="true" className="text-muted-foreground" />
         <span className="min-w-0 flex-1">
-          <span className="block truncate text-sm" title={name}>
-            {name}
-          </span>
+          <TextTooltip text={name}>
+            <span className="block truncate text-sm">{name}</span>
+          </TextTooltip>
           <span className="flex items-center gap-1 text-xs font-normal text-muted-foreground">
             <OwnerIcon aria-hidden="true" className="size-3" />
             <span className="sr-only">{ownerScope}</span>
-            <span className="truncate" title={owner}>
-              {owner}
-            </span>
+            <TextTooltip text={owner}>
+              <span className="truncate">{owner}</span>
+            </TextTooltip>
           </span>
         </span>
         {name !== projectNumber ? (
@@ -237,9 +237,9 @@ function ProjectViewPickerRow({
     >
       <Icon aria-hidden="true" className="text-muted-foreground" />
       <span className="min-w-0">
-        <span className="block truncate text-sm" title={view.name}>
-          {view.name}
-        </span>
+        <TextTooltip text={view.name}>
+          <span className="block truncate text-sm">{view.name}</span>
+        </TextTooltip>
         <span className="block text-xs font-normal text-muted-foreground">{layoutLabel}</span>
       </span>
     </Button>
@@ -269,10 +269,12 @@ export function ProjectPickerPartialFailures({
     )
     .join('\n')
   return (
-    <div role="status" className={`${pickerWarningClass} flex items-start gap-1.5`} title={detail}>
-      <AlertTriangle aria-hidden="true" className="mt-0.5 size-3 shrink-0" />
-      <span>{summary}</span>
-    </div>
+    <TextTooltip text={detail}>
+      <div role="status" className={`${pickerWarningClass} flex items-start gap-1.5`}>
+        <AlertTriangle aria-hidden="true" className="mt-0.5 size-3 shrink-0" />
+        <span>{summary}</span>
+      </div>
+    </TextTooltip>
   )
 }
 

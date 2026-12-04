@@ -6,6 +6,7 @@ import { botGroupRemoteAskLines } from '../../../../shared/bots/bot-group-remote
 import { quietBotAnswer } from '../../../../shared/bot-quiet-result'
 import { NativeChatMarkdown } from '../native-chat/markdown/NativeChatMarkdown'
 import { BotAvatar } from './BotAvatar'
+import { TextTooltip } from '@/components/ui/tooltip'
 
 /** A bot on another computer, asked by mail: its answer as text when it arrives, else where the
  *  question stands. No live work, tools or approvals show here; they stay on that computer. */
@@ -42,30 +43,30 @@ export function BotGroupRemoteAsk({ ask }: { ask: RemoteAsk }): React.JSX.Elemen
           className="size-6 shrink-0 rounded-md text-xs"
         />
         {/* The name gives way first: the status is short and says where the question stands. */}
-        <span
-          title={ask.name}
-          className="min-w-12 shrink truncate text-sm font-medium text-chat-foreground"
-        >
-          {ask.name}
-        </span>
+        <TextTooltip text={ask.name}>
+          <span className="min-w-12 shrink truncate text-sm font-medium text-chat-foreground">
+            {ask.name}
+          </span>
+        </TextTooltip>
         {ask.state === 'sending' && answer === null && !ask.reply && !ask.stopped ? (
           <LoaderCircle
             aria-hidden
             className="size-3 shrink-0 animate-spin text-chat-foreground-faint"
           />
         ) : null}
-        <span
-          // Present in every state, so a live change to a problem is announced.
-          role="status"
-          title={status}
-          className={
-            problem
-              ? 'max-w-[70%] shrink-0 truncate text-xs text-chat-warning'
-              : 'max-w-[70%] shrink-0 truncate text-xs text-chat-foreground-faint'
-          }
-        >
-          {status}
-        </span>
+        <TextTooltip text={status}>
+          <span
+            // Present in every state, so a live change to a problem is announced.
+            role="status"
+            className={
+              problem
+                ? 'max-w-[70%] shrink-0 truncate text-xs text-chat-warning'
+                : 'max-w-[70%] shrink-0 truncate text-xs text-chat-foreground-faint'
+            }
+          >
+            {status}
+          </span>
+        </TextTooltip>
       </div>
       {detail ? <p className="text-xs text-chat-foreground-faint">{detail}</p> : null}
       {quiet?.words ? <NativeChatMarkdown content={quiet.words} variant="document" /> : null}

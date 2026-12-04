@@ -19,6 +19,7 @@ import { MioCloudSignInLine } from './mio-cloud-sign-in'
 import { refreshAccessRequests } from '@/lib/bot-access-requests'
 import { SettingsInsetGroup } from './settings-view/BotSettingsRows'
 import { useBotConnectorPaged } from './bot-connector-page'
+import { TextTooltip } from '@/components/ui/tooltip'
 
 const ROW = 'flex min-h-11 w-full min-w-0 items-center gap-2.5 py-2 pr-2.5 pl-3 text-[13px]'
 
@@ -107,28 +108,35 @@ export function BotWhoCanAskInsetList({
           </div>
         ))}
         <Popover open={list.pickerOpen} onOpenChange={list.setPickerOpen}>
-          <PopoverTrigger asChild>
-            <button
-              type="button"
-              disabled={addDisabled}
-              title={
-                capped
-                  ? t('bots.whoCanAsk.cap', '{{count}} people is the most here.', { count: cap })
-                  : undefined
-              }
-              className={cn(
-                ROW,
-                'text-left text-muted-foreground outline-none transition-colors hover:bg-accent/60 hover:text-foreground focus-visible:bg-accent/60 disabled:pointer-events-none disabled:opacity-50'
-              )}
-            >
-              <span className="flex size-5.5 shrink-0 items-center justify-center rounded-full border border-dashed border-muted-foreground/50">
-                {saving ? <Loader2 className="size-3 animate-spin" /> : <Plus className="size-3" />}
-              </span>
-              <span className="min-w-0 flex-1 truncate font-medium">
-                {t('bots.whoCanAsk.addPeople', 'Add people')}
-              </span>
-            </button>
-          </PopoverTrigger>
+          <TextTooltip
+            text={
+              capped
+                ? t('bots.whoCanAsk.cap', '{{count}} people is the most here.', { count: cap })
+                : undefined
+            }
+          >
+            <PopoverTrigger asChild>
+              <button
+                type="button"
+                disabled={addDisabled}
+                className={cn(
+                  ROW,
+                  'text-left text-muted-foreground outline-none transition-colors hover:bg-accent/60 hover:text-foreground focus-visible:bg-accent/60 disabled:pointer-events-none disabled:opacity-50'
+                )}
+              >
+                <span className="flex size-5.5 shrink-0 items-center justify-center rounded-full border border-dashed border-muted-foreground/50">
+                  {saving ? (
+                    <Loader2 className="size-3 animate-spin" />
+                  ) : (
+                    <Plus className="size-3" />
+                  )}
+                </span>
+                <span className="min-w-0 flex-1 truncate font-medium">
+                  {t('bots.whoCanAsk.addPeople', 'Add people')}
+                </span>
+              </button>
+            </PopoverTrigger>
+          </TextTooltip>
           <PopoverContent align="start" className="w-80">
             {list.pickerOpen ? (
               <BotWhoCanAskPicker

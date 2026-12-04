@@ -11,6 +11,7 @@ import { useTranslate } from '@/i18n/use-translate'
 import { useDebugSessionStore, type DebugSessionInfo } from '@/store/debug/use-debug-session-store'
 import { currentDebugConnection } from '@/store/debug/debug-runtime-connection'
 import type { DataBreakpointAccess } from '@/store/debug/debug-session-types'
+import { TextTooltip } from '@/components/ui/tooltip'
 
 function accessLabel(t: ReturnType<typeof useTranslate>, access: DataBreakpointAccess | null) {
   switch (access) {
@@ -94,16 +95,17 @@ export function VariableDataBreakpointMenu(props: VariableProps) {
   })
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <button
-          type="button"
-          aria-label={label}
-          title={label}
-          className="inline-flex rounded p-0.5 text-muted-foreground hover:text-foreground focus-visible:ring-1 focus-visible:ring-ring"
-        >
-          <Crosshair className="size-3" />
-        </button>
-      </DropdownMenuTrigger>
+      <TextTooltip text={label}>
+        <DropdownMenuTrigger asChild>
+          <button
+            type="button"
+            aria-label={label}
+            className="inline-flex rounded p-0.5 text-muted-foreground hover:text-foreground focus-visible:ring-1 focus-visible:ring-ring"
+          >
+            <Crosshair className="size-3" />
+          </button>
+        </DropdownMenuTrigger>
+      </TextTooltip>
       <DropdownMenuContent align="end">
         <DataBreakpointChoices {...props} />
       </DropdownMenuContent>
@@ -133,9 +135,9 @@ export function DebugDataBreakpointList({
         {session.dataBreakpoints.map((bp) => (
           <li key={bp.dataId} className="flex items-start gap-1 py-1">
             <div className="min-w-0 flex-1">
-              <div className="truncate font-mono text-xs" title={bp.label}>
-                {bp.label}
-              </div>
+              <TextTooltip text={bp.label}>
+                <div className="truncate font-mono text-xs">{bp.label}</div>
+              </TextTooltip>
               <div className="text-2xs text-muted-foreground">
                 {bp.muted ? t('ideDataBreakpoints.muted', 'Muted') : accessLabel(t, bp.accessType)}
               </div>

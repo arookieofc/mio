@@ -47,6 +47,7 @@ import { useBotAccessPlace } from './use-bot-access-place'
 
 import { LazyNewBotDialog } from './lazy-bot-dialogs'
 import { useBotConnectorPaged } from './bot-connector-page'
+import { TextTooltip } from '@/components/ui/tooltip'
 
 const copy = (t: Translate, id: BotAccessCopyId, values: Record<string, unknown> = {}): string =>
   t(`bots.access.${id}`, BOT_ACCESS_COPY[id], values)
@@ -112,15 +113,14 @@ export function BotAccessControlLine({
       )
     }
     const id = conditional ? 'controlBriefIfAddedOnHost' : 'controlBriefOnHost'
-    const computerSlot = '{computer}'
-    const [before, after] = copy(t, id, { computer: computerSlot }).split(computerSlot)
+    const [before, after] = copy(t, id, { computer: '{computer}' }).split('{computer}')
     return (
       <p className={className}>
         <span className="inline-flex max-w-full align-bottom">
           <span className="shrink-0 whitespace-pre">{before}</span>
-          <bdi className="min-w-0 truncate" title={place.computer}>
-            {place.computer}
-          </bdi>
+          <TextTooltip text={place.computer}>
+            <bdi className="min-w-0 truncate">{place.computer}</bdi>
+          </TextTooltip>
           <span className="shrink-0 whitespace-pre">{after}</span>
         </span>
       </p>

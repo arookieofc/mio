@@ -7,6 +7,7 @@ import { formatAutomationCost } from './automation-usage-model'
 import { AutomationRunStatusLabel } from './AutomationRunStatusDot'
 import { formatAutomationRunLabel } from './automation-run-identity-label'
 import type { AutomationRunWorkspaceDisplay } from './automation-run-workspace-display'
+import { TextTooltip } from '@/components/ui/tooltip'
 
 // Run | Result | Workspace | Spend — shared by an automation's history and the Runs page.
 export const AUTOMATION_RUN_TABLE_GRID_CLASS =
@@ -81,15 +82,16 @@ export function AutomationRunWorkspaceCell({
   display: AutomationRunWorkspaceDisplay
 }): React.JSX.Element {
   return (
-    <div
-      className={cn(
-        'min-w-0 truncate',
-        display.muted ? 'text-muted-foreground' : 'text-foreground'
-      )}
-      title={display.title}
-    >
-      {display.rowLabel}
-    </div>
+    <TextTooltip text={display.title}>
+      <div
+        className={cn(
+          'min-w-0 truncate',
+          display.muted ? 'text-muted-foreground' : 'text-foreground'
+        )}
+      >
+        {display.rowLabel}
+      </div>
+    </TextTooltip>
   )
 }
 
@@ -104,14 +106,15 @@ export function AutomationRunSpendCell({
 }): React.JSX.Element {
   const t = useTranslate()
   return (
-    <div
-      className={cn(
-        'text-right tabular-nums',
-        usageKnown ? 'text-foreground' : 'text-muted-foreground'
-      )}
-      title={title}
-    >
-      {formatAutomationCost(estimatedCostUsd, t)}
-    </div>
+    <TextTooltip text={title}>
+      <div
+        className={cn(
+          'text-right tabular-nums',
+          usageKnown ? 'text-foreground' : 'text-muted-foreground'
+        )}
+      >
+        {formatAutomationCost(estimatedCostUsd, t)}
+      </div>
+    </TextTooltip>
   )
 }

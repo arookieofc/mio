@@ -15,6 +15,7 @@ import {
 import { Input } from '../../ui/input'
 import { Label } from '../../ui/label'
 import { managedCatalogLabel } from '../presentation/plugin-author'
+import { TextTooltip } from '@/components/ui/tooltip'
 
 type PluginMarketplaceSourceDialogProps = {
   open: boolean
@@ -249,16 +250,15 @@ export function PluginMarketplaceSourceDialog({
                         {source.source.url}#{source.source.ref}
                       </p>
                       {source.marketplace ? (
-                        <p
-                          className="truncate font-mono text-[11px] text-muted-foreground"
-                          title={source.marketplace.resolvedCommit}
-                        >
-                          {t(
-                            'auto.components.settings.PluginMarketplaceSourceDialog.pinnedCommit',
-                            'Pinned at {{value0}}',
-                            { value0: source.marketplace.resolvedCommit.slice(0, 10) }
-                          )}
-                        </p>
+                        <TextTooltip text={source.marketplace.resolvedCommit}>
+                          <p className="truncate font-mono text-[11px] text-muted-foreground">
+                            {t(
+                              'auto.components.settings.PluginMarketplaceSourceDialog.pinnedCommit',
+                              'Pinned at {{value0}}',
+                              { value0: source.marketplace.resolvedCommit.slice(0, 10) }
+                            )}
+                          </p>
+                        </TextTooltip>
                       ) : null}
                       {source.stale ? (
                         <p className="mt-1 text-xs text-destructive">

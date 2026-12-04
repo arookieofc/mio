@@ -23,6 +23,7 @@ import {
   threadAgentStateLabel
 } from '../threads/activity-thread-presentation'
 import type { AgentPaneThread } from '../threads/activity-thread-types'
+import { TextTooltip } from '@/components/ui/tooltip'
 
 export function ActivityThreadHoverCardSummary({
   thread,
@@ -96,16 +97,16 @@ export function ActivityThreadHoverCardSummary({
         <div className="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-1 text-[12px] font-medium text-muted-foreground">
           {repo ? <ProjectChip repo={repo} className="max-w-full" /> : null}
           {showWorkspace ? (
-            <span className="min-w-0 max-w-full truncate" title={workspaceLabel}>
-              {workspaceLabel}
-            </span>
+            <TextTooltip text={workspaceLabel}>
+              <span className="min-w-0 max-w-full truncate">{workspaceLabel}</span>
+            </TextTooltip>
           ) : null}
           {remoteHostLabel ? (
             <>
               <span className="text-muted-foreground/40">•</span>
-              <span className="min-w-0 max-w-full truncate" title={remoteHostLabel}>
-                {remoteHostLabel}
-              </span>
+              <TextTooltip text={remoteHostLabel}>
+                <span className="min-w-0 max-w-full truncate">{remoteHostLabel}</span>
+              </TextTooltip>
             </>
           ) : null}
         </div>

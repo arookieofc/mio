@@ -17,7 +17,11 @@ export type PreviewTerminalLinkHandlers =
 export function installPreviewTerminalLinks(
   terminal: Terminal,
   handlers?: PreviewTerminalLinkHandlers
-): void {
+): () => void {
+  const linkTooltip = document.createElement('div')
+  linkTooltip.className = 'pane-link-tooltip xterm-hover'
+  linkTooltip.style.display = 'none'
+  terminal.element?.append(linkTooltip)
   const activate = (event: MouseEvent, uri: string): void => {
     if (!isTerminalHttpLinkActivation(event)) {
       return
@@ -26,12 +30,12 @@ export function installPreviewTerminalLinks(
     void window.api.shell.openUrl(uri).catch(() => undefined)
     terminal.clearSelection()
   }
-  // Why: the preview has no pane tooltip; the native title still shows the destination before a Mod+click.
   const hover = (_event: MouseEvent, uri: string): void => {
-    terminal.element?.setAttribute('title', uri)
+    linkTooltip.textContent = uri
+    linkTooltip.style.display = ''
   }
   const leave = (): void => {
-    terminal.element?.removeAttribute('title')
+    linkTooltip.style.display = 'none'
   }
   handlers = typeof handlers === 'function' ? handlers({ activate, hover, leave }) : handlers
   // Guard providers before registration; xterm can throw on pathological wrapped lines and escape to window.onerror.
@@ -45,4 +49,8 @@ export function installPreviewTerminalLinks(
   )
   // Why: without a linkHandler xterm's OSC 8 default confirm()s and window.open()s, which Electron blocks (#34229).
   terminal.options.linkHandler = handlers ?? { activate, hover, leave }
+  return () => {
+    leave()
+    linkTooltip.remove()
+  }
 }

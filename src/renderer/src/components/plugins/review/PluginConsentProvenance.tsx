@@ -5,6 +5,7 @@ import { Badge } from '../../ui/badge'
 import { Button } from '../../ui/button'
 import { Popover, PopoverContent, PopoverTrigger } from '../../ui/popover'
 import { managedCatalogLabel } from '../presentation/plugin-author'
+import { TextTooltip } from '@/components/ui/tooltip'
 
 export type PluginConsentSource = {
   kind: 'local-path' | 'git' | 'marketplace' | 'bundled'
@@ -38,9 +39,9 @@ function ProvenanceDetail({
   return (
     <div className="grid grid-cols-[5.5rem_minmax(0,1fr)] items-baseline gap-x-2">
       <span className="text-[11px] text-muted-foreground">{label}</span>
-      <span className="break-all font-mono text-[11px] leading-5" title={fullValue}>
-        {value}
-      </span>
+      <TextTooltip text={fullValue}>
+        <span className="break-all font-mono text-[11px] leading-5">{value}</span>
+      </TextTooltip>
     </div>
   )
 }

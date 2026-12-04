@@ -3,6 +3,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
 import type { Repo } from '../../../../../shared/repository/repo-types'
+import { TextTooltip } from '@/components/ui/tooltip'
 
 type AutomationProjectHostMenuProps = {
   sources: readonly Repo[]
@@ -27,23 +28,26 @@ export function AutomationProjectHostMenu({
   const t = useTranslate()
   return (
     <Popover open={open} onOpenChange={onOpenChange}>
-      <PopoverTrigger asChild>
-        <button
-          type="button"
-          title={t(
-            'auto.components.automations.AutomationProjectCombobox.chooseHost',
-            'Choose automation host'
-          )}
-          onClick={(event) => {
-            event.preventDefault()
-            event.stopPropagation()
-          }}
-          onMouseDown={(event) => event.preventDefault()}
-          className="flex w-7 shrink-0 items-center justify-center text-muted-foreground"
-        >
-          <ChevronRight className="size-3.5" />
-        </button>
-      </PopoverTrigger>
+      <TextTooltip
+        text={t(
+          'auto.components.automations.AutomationProjectCombobox.chooseHost',
+          'Choose automation host'
+        )}
+      >
+        <PopoverTrigger asChild>
+          <button
+            type="button"
+            onClick={(event) => {
+              event.preventDefault()
+              event.stopPropagation()
+            }}
+            onMouseDown={(event) => event.preventDefault()}
+            className="flex w-7 shrink-0 items-center justify-center text-muted-foreground"
+          >
+            <ChevronRight className="size-3.5" />
+          </button>
+        </PopoverTrigger>
+      </TextTooltip>
       <PopoverContent
         side="right"
         align="start"

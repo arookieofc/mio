@@ -1,7 +1,7 @@
 import React from 'react'
 import { ArrowUp, RefreshCw, Settings2, type LucideIcon } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
+import { TextTooltip, Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { useTranslate } from '@/i18n/use-translate'
 import type { GitBranchCompareSummary } from '../../../../../../shared/git/diff/git-diff-compare-types'
 
@@ -135,15 +135,17 @@ export function CompareSummary({
 
   return (
     <div className="flex items-center gap-2 text-xs text-muted-foreground">
-      <span className="flex min-w-0 items-center gap-1" title={commitsAheadTitle}>
-        <ArrowUp className="size-3" />
-        <span>
-          {t('auto.components.right.sidebar.SourceControl.commitsAheadShort', '{{count}} ahead', {
-            count: commitsAhead,
-            defaultValue_one: '{{count}} ahead'
-          })}
+      <TextTooltip text={commitsAheadTitle}>
+        <span className="flex min-w-0 items-center gap-1">
+          <ArrowUp className="size-3" />
+          <span>
+            {t('auto.components.right.sidebar.SourceControl.commitsAheadShort', '{{count}} ahead', {
+              count: commitsAhead,
+              defaultValue_one: '{{count}} ahead'
+            })}
+          </span>
         </span>
-      </span>
+      </TextTooltip>
       <div className="ml-auto flex shrink-0 items-center gap-2">
         <CompareSummaryToolbarButton
           icon={Settings2}

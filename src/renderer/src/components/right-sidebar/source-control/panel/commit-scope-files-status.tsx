@@ -2,6 +2,7 @@ import type React from 'react'
 import { Button } from '@/components/ui/button'
 import { useTranslate } from '@/i18n/use-translate'
 import type { SourceControlCommitScopeFiles } from './change-scope'
+import { TextTooltip } from '@/components/ui/tooltip'
 
 export function CommitScopeFilesStatus({
   files,
@@ -21,14 +22,16 @@ export function CommitScopeFilesStatus({
         className="flex items-center justify-between gap-2 px-4 py-2 text-xs text-muted-foreground"
         aria-busy={retrying || undefined}
       >
-        <span title={files.status === 'error' ? files.error : undefined}>
-          {retrying
-            ? t('auto.components.right.sidebar.SourceControl.scopeLoadingFiles', 'Loading files…')
-            : t(
-                'auto.components.right.sidebar.SourceControl.scopeFilesFailed',
-                "Couldn't load files."
-              )}
-        </span>
+        <TextTooltip text={files.status === 'error' ? files.error : undefined}>
+          <span>
+            {retrying
+              ? t('auto.components.right.sidebar.SourceControl.scopeLoadingFiles', 'Loading files…')
+              : t(
+                  'auto.components.right.sidebar.SourceControl.scopeFilesFailed',
+                  "Couldn't load files."
+                )}
+          </span>
+        </TextTooltip>
         <Button
           type="button"
           variant="link"

@@ -27,6 +27,7 @@ import { showOpenFailureToast } from './worktree-open-failure-toast'
 import type { OpenInApplication } from '../../../../../../shared/ui-chrome/ui-chrome-types'
 import { translate } from '@/i18n/i18n'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
+import { TextTooltip } from '@/components/ui/tooltip'
 
 type WorktreeOpenInMenuItemsProps = {
   worktreePath: string
@@ -279,9 +280,9 @@ export function WorktreeOpenInMenuItems({
         )
         // Disabled items ignore pointer events; put explanatory titles on a wrapper.
         return availability.disabledReason ? (
-          <div key={entry.id} title={availability.disabledReason}>
-            {item}
-          </div>
+          <TextTooltip key={entry.id} text={availability.disabledReason}>
+            <div>{item}</div>
+          </TextTooltip>
         ) : (
           item
         )

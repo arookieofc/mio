@@ -9,6 +9,7 @@ import { WorkspaceSpaceTreemap } from './workspace-space-treemap'
 import { WorkspaceSpaceBreakdownList } from './workspace-space-breakdown-list'
 import { getWorkspaceSpaceWorktreeIdentity } from '../manager/workspace-space-delete-selection'
 import type { useWorkspaceSpaceManagerPanel } from '../manager/use-workspace-space-manager-panel'
+import { TextTooltip } from '@/components/ui/tooltip'
 
 type WorkspaceSpaceManagerModel = ReturnType<typeof useWorkspaceSpaceManagerPanel>
 
@@ -155,9 +156,11 @@ export function WorkspaceSpaceManagerOverview({
           {repoErrors.slice(0, 1).map((repo) => (
             <div key={repo.repoId} className="flex items-start gap-2">
               <AlertTriangle className="mt-0.5 size-3.5 shrink-0" />
-              <span className="min-w-0 truncate" title={`${repo.displayName}: ${repo.error}`}>
-                {repo.displayName}: {repo.error}
-              </span>
+              <TextTooltip text={`${repo.displayName}: ${repo.error}`}>
+                <span className="min-w-0 truncate">
+                  {repo.displayName}: {repo.error}
+                </span>
+              </TextTooltip>
               {repoErrors.length > 1 ? (
                 <Popover>
                   <PopoverTrigger asChild>

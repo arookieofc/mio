@@ -4,6 +4,7 @@ import { Popover, PopoverAnchor, PopoverContent } from '../../ui/popover'
 import { useTranslate } from '@/i18n/use-translate'
 import { isImeOwnedKeyboardEvent } from '@/lib/text-input/ime/ime-composition-keyboard-event'
 import { useDebugSessionStore } from '@/store/debug/use-debug-session-store'
+import { TextTooltip } from '@/components/ui/tooltip'
 
 export function DebugBreakpointPopover({
   filePath,
@@ -93,18 +94,19 @@ export function DebugBreakpointPopover({
               {fileName}:{line}
             </span>
             {isActive && bpState ? (
-              <span
-                className={
-                  bpState.verified
-                    ? 'shrink-0 text-[10px] text-status-success'
-                    : 'shrink-0 text-[10px] text-muted-foreground'
-                }
-                title={bpState.message ?? undefined}
-              >
-                {bpState.verified
-                  ? t('auto.components.editor.debug.breakpointVerifiedLabel', 'Verified')
-                  : t('auto.components.editor.debug.breakpointUnverifiedLabel', 'Unverified')}
-              </span>
+              <TextTooltip text={bpState.message ?? undefined}>
+                <span
+                  className={
+                    bpState.verified
+                      ? 'shrink-0 text-[10px] text-status-success'
+                      : 'shrink-0 text-[10px] text-muted-foreground'
+                  }
+                >
+                  {bpState.verified
+                    ? t('auto.components.editor.debug.breakpointVerifiedLabel', 'Verified')
+                    : t('auto.components.editor.debug.breakpointUnverifiedLabel', 'Unverified')}
+                </span>
+              </TextTooltip>
             ) : null}
           </div>
 

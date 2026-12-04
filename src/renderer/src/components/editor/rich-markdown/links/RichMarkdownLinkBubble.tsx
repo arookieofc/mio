@@ -5,7 +5,7 @@ import type { Editor } from '@tiptap/react'
 import { Copy, Pencil, Unlink } from 'lucide-react'
 import { useTranslate } from '@/i18n/use-translate'
 import { Button } from '@/components/ui/button'
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
+import { TextTooltip, Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { addViewportSizeChangeListener } from '@/lib/window-activity/viewport-size-change-listener'
 import { isEditorAnchorVisible, observeAnchorAncestorVisibility } from './editor-anchor-visibility'
 
@@ -312,15 +312,16 @@ export function RichMarkdownLinkBubble({
         <LinkEditInput initialHref={linkBubble.href} onSave={onSave} onCancel={onEditCancel} />
       ) : (
         <>
-          <span
-            className="rich-markdown-link-url"
-            data-rich-markdown-link-url=""
-            tabIndex={-1}
-            title={linkBubble.href}
-            onDoubleClick={selectLinkBubbleUrlText}
-          >
-            {linkBubble.href}
-          </span>
+          <TextTooltip text={linkBubble.href}>
+            <span
+              className="rich-markdown-link-url"
+              data-rich-markdown-link-url=""
+              tabIndex={-1}
+              onDoubleClick={selectLinkBubbleUrlText}
+            >
+              {linkBubble.href}
+            </span>
+          </TextTooltip>
           <LinkBubbleAction
             label={t('auto.components.editor.RichMarkdownLinkBubble.copyLink', 'Copy link')}
             disabled={!linkBubble.copyEnabled}

@@ -9,6 +9,7 @@ import {
 } from '../../../../../shared/native-chat/attachments/native-chat-text-attachment-references'
 import { useNativeChatLinkClick } from '../../native-chat/links/actions/native-chat-link-click-context'
 import { NativeChatTextAttachmentOpener } from '../../native-chat/media/text/NativeChatTextAttachments'
+import { TextTooltip } from '@/components/ui/tooltip'
 
 export function BotItemCommentFiles({
   paths
@@ -32,22 +33,22 @@ export function BotItemCommentFiles({
         const fallback = openText && isCommittedChatAttachmentCandidate(path) ? openText : null
         const href = createNativeChatFileHref(path, 'literal')
         return (
-          <a
-            key={path}
-            href={href}
-            title={name}
-            className="min-w-0 max-w-full truncate text-primary underline underline-offset-2 hover:text-primary/80"
-            onClick={(event) => {
-              event.preventDefault()
-              if (onLinkClick) {
-                onLinkClick(event, href)
-              } else {
-                fallback?.(path)
-              }
-            }}
-          >
-            {name}
-          </a>
+          <TextTooltip key={path} text={name}>
+            <a
+              href={href}
+              className="min-w-0 max-w-full truncate text-primary underline underline-offset-2 hover:text-primary/80"
+              onClick={(event) => {
+                event.preventDefault()
+                if (onLinkClick) {
+                  onLinkClick(event, href)
+                } else {
+                  fallback?.(path)
+                }
+              }}
+            >
+              {name}
+            </a>
+          </TextTooltip>
         )
       })}
     </div>

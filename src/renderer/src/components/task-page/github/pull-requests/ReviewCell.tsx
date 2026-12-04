@@ -28,6 +28,8 @@ import {
 import { ReviewChipAvatar } from '../listing/Avatars'
 import { createTaskPageGitHubReviewerActions } from './task-page-github-reviewer-actions'
 import { TaskPageGitHubReviewerPicker } from './ReviewerPicker'
+import { TextTooltip } from '@/components/ui/tooltip'
+
 export function PRReviewCell({
   item,
   repo,
@@ -271,41 +273,42 @@ export function PRReviewCell({
   }
   return (
     <Popover open={open} onOpenChange={handleReviewerPickerOpenChange}>
-      <PopoverTrigger asChild>
-        <button
-          ref={reviewerTriggerRef}
-          type="button"
-          onClick={(event) => event.stopPropagation()}
-          className={cn(
-            'inline-flex h-7 max-w-full items-center justify-center text-[12px] font-medium transition hover:brightness-110',
-            primaryReviewer
-              ? 'gap-1 rounded-full border border-border/40 bg-background/70 px-1.5 text-muted-foreground hover:text-foreground'
-              : 'min-w-7 text-muted-foreground hover:text-foreground'
-          )}
-          aria-label={t(
-            'auto.components.TaskPage.editReviewersWithCurrent',
-            'Edit reviewers: {{value0}}',
-            {
-              value0: getGitHubPRReviewLabel(itemWithLocalReviewRequests)
-            }
-          )}
-          title={getGitHubPRReviewLabel(itemWithLocalReviewRequests)}
-        >
-          {primaryReviewer ? (
-            <>
-              <ReviewChipAvatar reviewer={primaryReviewer} avatarHost={reviewRepo?.host} />
-              {extraReviewerCount > 0 ? (
-                <span className="text-[10px] tabular-nums text-muted-foreground">
-                  +{extraReviewerCount}
-                </span>
-              ) : null}
-              <ChevronDown className="size-3 text-muted-foreground" />
-            </>
-          ) : (
-            <span aria-hidden="true">-</span>
-          )}
-        </button>
-      </PopoverTrigger>
+      <TextTooltip text={getGitHubPRReviewLabel(itemWithLocalReviewRequests)}>
+        <PopoverTrigger asChild>
+          <button
+            ref={reviewerTriggerRef}
+            type="button"
+            onClick={(event) => event.stopPropagation()}
+            className={cn(
+              'inline-flex h-7 max-w-full items-center justify-center text-[12px] font-medium transition hover:brightness-110',
+              primaryReviewer
+                ? 'gap-1 rounded-full border border-border/40 bg-background/70 px-1.5 text-muted-foreground hover:text-foreground'
+                : 'min-w-7 text-muted-foreground hover:text-foreground'
+            )}
+            aria-label={t(
+              'auto.components.TaskPage.editReviewersWithCurrent',
+              'Edit reviewers: {{value0}}',
+              {
+                value0: getGitHubPRReviewLabel(itemWithLocalReviewRequests)
+              }
+            )}
+          >
+            {primaryReviewer ? (
+              <>
+                <ReviewChipAvatar reviewer={primaryReviewer} avatarHost={reviewRepo?.host} />
+                {extraReviewerCount > 0 ? (
+                  <span className="text-[10px] tabular-nums text-muted-foreground">
+                    +{extraReviewerCount}
+                  </span>
+                ) : null}
+                <ChevronDown className="size-3 text-muted-foreground" />
+              </>
+            ) : (
+              <span aria-hidden="true">-</span>
+            )}
+          </button>
+        </PopoverTrigger>
+      </TextTooltip>
       <TaskPageGitHubReviewerPicker
         actionableReviewerRows={actionableReviewerRows}
         activeReviewerIndex={activeReviewerIndex}

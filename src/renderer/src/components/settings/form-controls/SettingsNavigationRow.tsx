@@ -1,4 +1,5 @@
 import { ChevronRight } from 'lucide-react'
+import { TextTooltip } from '@/components/ui/tooltip'
 
 export function SettingsNavigationRow({
   title,
@@ -31,9 +32,9 @@ export function SettingsNavigationRow({
       </span>
       <span className="flex min-w-0 max-w-[45%] items-center gap-2 text-settings-detail text-muted-foreground">
         {value ? (
-          <span className="truncate" title={value}>
-            {value}
-          </span>
+          <TextTooltip text={value}>
+            <span className="truncate">{value}</span>
+          </TextTooltip>
         ) : null}
         <ChevronRight className="size-4 shrink-0" />
       </span>

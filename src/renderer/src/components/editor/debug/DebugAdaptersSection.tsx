@@ -12,6 +12,7 @@ import {
 import { useAppStore } from '@/store'
 import { getRuntimeEnvironmentRevision } from '@/runtime/rpc/environment-revisions/runtime-environment-revision'
 import { toRuntimeExecutionHostId } from '../../../../../shared/execution-host/execution-host'
+import { TextTooltip } from '@/components/ui/tooltip'
 
 export function DebugMissingAdapterBanner({
   context
@@ -55,9 +56,9 @@ export function DebugMissingAdapterBanner({
           {t('auto.components.editor.debug.missingAdapterPrefix', 'Adapter missing:')}{' '}
           {offer.adapter}
         </span>
-        <span className="min-w-0 truncate text-[11px] opacity-85" title={offer.message}>
-          {offer.message}
-        </span>
+        <TextTooltip text={offer.message}>
+          <span className="min-w-0 truncate text-[11px] opacity-85">{offer.message}</span>
+        </TextTooltip>
       </div>
       <div className="flex shrink-0 items-center gap-1.5">
         {offer.toolHost ? (
@@ -170,12 +171,11 @@ export function DebugAdaptersSection({ cwd }: { cwd?: string | null }): React.JS
                         : t('auto.components.editor.debug.missingBadge', 'Missing')}
                   </span>
                 </div>
-                <div
-                  className="mt-0.5 truncate pl-4 font-mono text-[10px] text-muted-foreground"
-                  title={item.path ?? item.installHint}
-                >
-                  {item.path ?? item.installHint}
-                </div>
+                <TextTooltip text={item.path ?? item.installHint}>
+                  <div className="mt-0.5 truncate pl-4 font-mono text-[10px] text-muted-foreground">
+                    {item.path ?? item.installHint}
+                  </div>
+                </TextTooltip>
               </div>
 
               {item.canInstall && isMissing ? (

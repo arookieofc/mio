@@ -24,6 +24,7 @@ import {
 } from '../../../../shared/bots/bot-access-reach'
 import { useBotAccessSignals } from './BotAccessReach'
 import { useBotAccessPlace } from './use-bot-access-place'
+import { TextTooltip } from '@/components/ui/tooltip'
 
 /** The grant, and the bot and connector whose reach the confirm lists. */
 export type BotAccessConfirm = BotAccessGrant & {
@@ -85,9 +86,9 @@ function AccessWho({
   return (
     <p className="flex min-w-0 whitespace-nowrap">
       {who ? (
-        <span className="min-w-0 truncate" title={who}>
-          {who}
-        </span>
+        <TextTooltip text={who}>
+          <span className="min-w-0 truncate">{who}</span>
+        </TextTooltip>
       ) : null}
       <span className="max-w-full shrink-0 truncate">
         {who ? ' · ' : null}
@@ -188,9 +189,9 @@ function AccessFacts({ grant }: { grant: BotAccessConfirm }): React.JSX.Element 
                 className={cn('size-4 shrink-0', warn ? TONE.high.icon : 'text-muted-foreground')}
                 aria-hidden
               />
-              <span className="min-w-0 truncate" title={text}>
-                {text}
-              </span>
+              <TextTooltip text={text}>
+                <span className="min-w-0 truncate">{text}</span>
+              </TextTooltip>
             </li>
           )
         })}

@@ -12,6 +12,7 @@ import {
   NativeChatMentionChatList,
   nativeChatMentionChatOptions
 } from '../pickers/NativeChatMentionChatList'
+import { TextTooltip } from '@/components/ui/tooltip'
 
 export function NativeChatBotChatChooser({
   picker,
@@ -67,25 +68,26 @@ export function NativeChatBotChatChooser({
       <PopoverAnchor asChild>
         <span className="inline-flex max-w-full">
           {children(
-            <button
-              type="button"
-              aria-label={label}
-              title={label}
-              aria-expanded={open}
-              aria-haspopup="listbox"
-              // The editor keeps its caret; the click alone opens or closes the list.
-              onMouseDown={(event) => {
-                event.preventDefault()
-                event.stopPropagation()
-              }}
-              onClick={(event) => {
-                event.stopPropagation()
-                openChange(!open)
-              }}
-              className="-mr-1 inline-flex size-3.5 shrink-0 items-center justify-center rounded-full hover:bg-accent hover:text-accent-foreground"
-            >
-              <ChevronDown aria-hidden className="size-3" />
-            </button>
+            <TextTooltip text={label}>
+              <button
+                type="button"
+                aria-label={label}
+                aria-expanded={open}
+                aria-haspopup="listbox"
+                // The editor keeps its caret; the click alone opens or closes the list.
+                onMouseDown={(event) => {
+                  event.preventDefault()
+                  event.stopPropagation()
+                }}
+                onClick={(event) => {
+                  event.stopPropagation()
+                  openChange(!open)
+                }}
+                className="-mr-1 inline-flex size-3.5 shrink-0 items-center justify-center rounded-full hover:bg-accent hover:text-accent-foreground"
+              >
+                <ChevronDown aria-hidden className="size-3" />
+              </button>
+            </TextTooltip>
           )}
         </span>
       </PopoverAnchor>

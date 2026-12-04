@@ -7,6 +7,7 @@ import {
 } from '../failures/native-chat-resume-failure-guidance'
 import { resumeActivityLabel } from '../tree/native-chat-resume-activity-label'
 import type { ResumeToastRow } from './native-chat-resume-toast-view'
+import { TextTooltip } from '@/components/ui/tooltip'
 
 function rowActions(row: ResumeToastRow, remote: boolean, t: Translate): ResumeFailureAction[] {
   if (row.state !== 'needs-you') {
@@ -117,19 +118,18 @@ export function NativeChatResumeToastRow({
       <StateMark row={row} />
       <div className="min-w-0 flex-1">
         <div className="flex min-w-0 items-baseline gap-2">
-          <span className="min-w-0 flex-1 truncate text-xs text-foreground/90" title={name}>
-            {name}
-          </span>
+          <TextTooltip text={name}>
+            <span className="min-w-0 flex-1 truncate text-xs text-foreground/90">{name}</span>
+          </TextTooltip>
           <span className="shrink-0 text-[11px] tabular-nums text-muted-foreground">{age}</span>
         </div>
         {reason && (
           // One line beside the buttons; a long activity label truncates, its full text on hover.
-          <p
-            className="mt-0.5 truncate text-[11px] leading-snug text-muted-foreground"
-            title={reason}
-          >
-            {reason}
-          </p>
+          <TextTooltip text={reason}>
+            <p className="mt-0.5 truncate text-[11px] leading-snug text-muted-foreground">
+              {reason}
+            </p>
+          </TextTooltip>
         )}
         {actions.length > 0 && (
           <div className="mt-1 flex flex-wrap gap-1">

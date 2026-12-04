@@ -20,6 +20,7 @@ import {
   pluginSourceReadmeUrl
 } from '../presentation/plugin-source-links'
 import { PluginAuthmiord } from './PluginAuthor'
+import { TextTooltip } from '@/components/ui/tooltip'
 
 function InfoRow({
   label,
@@ -33,13 +34,11 @@ function InfoRow({
   return (
     <div className="flex justify-between gap-3 py-1 text-xs">
       <dt className="shrink-0 text-muted-foreground">{label}</dt>
-      <dd
-        data-mono={mono}
-        className="min-w-0 truncate text-right data-[mono=true]:font-mono"
-        title={typeof value === 'string' ? value : undefined}
-      >
-        {value}
-      </dd>
+      <TextTooltip text={typeof value === 'string' ? value : undefined}>
+        <dd data-mono={mono} className="min-w-0 truncate text-right data-[mono=true]:font-mono">
+          {value}
+        </dd>
+      </TextTooltip>
     </div>
   )
 }

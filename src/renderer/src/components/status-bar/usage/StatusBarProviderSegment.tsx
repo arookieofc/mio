@@ -33,6 +33,7 @@ import { useTranslate, useIntlLocale, type Translate } from '@/i18n/use-translat
 import { getStatusBarUsageSections } from '../composition/status-bar-usage-sections'
 import { useResetCountdownClock } from '@/components/status-bar/usage/useResetCountdownClock'
 import { useNow } from '@/lib/window-activity/use-now'
+import { TextTooltip } from '@/components/ui/tooltip'
 
 const CALM_STALE_USAGE_MAX_AGE_MS = 30 * 60_000
 
@@ -333,40 +334,43 @@ export function ProviderSegment({
       : undefined
 
   return (
-    <span
-      className={
-        compactBar ? 'inline-flex items-center gap-[5px]' : 'inline-flex items-center gap-1.5'
-      }
-      title={compactTitle}
-    >
-      <ProviderIcon provider={provider} />
-      {!template && mode === 'verbose' && tightest && !compact ? (
-        <MiniBar usedPct={clampUsedPercent(tightest.window.usedPercent)} display={display} />
-      ) : null}
-      {template ? (
-        <CustomUsageText template={template} limits={p} display={display} now={now} />
-      ) : (
-        sections.map((section, index) => (
-          <React.Fragment key={section.key}>
-            {index > 0 ? <span className="text-muted-foreground">·</span> : null}
-            <WindowLabel
-              w={section.window}
-              label={section.label}
-              display={display}
-              showLabel={showLabels && section.label !== '' && !(compactBar && section.labelFirst)}
-              labelFirst={section.labelFirst}
-              compact={compactBar}
-            />
-          </React.Fragment>
-        ))
-      )}
-      {!template && showBalance && p.extraUsage ? (
-        <>
-          <span className="text-muted-foreground">·</span>
-          <span className="tabular-nums">{formatCompactExtraUsage(p.extraUsage, t)}</span>
-        </>
-      ) : null}
-      {isStale && <AlertTriangle size={11} className="text-muted-foreground/80" />}
-    </span>
+    <TextTooltip text={compactTitle}>
+      <span
+        className={
+          compactBar ? 'inline-flex items-center gap-[5px]' : 'inline-flex items-center gap-1.5'
+        }
+      >
+        <ProviderIcon provider={provider} />
+        {!template && mode === 'verbose' && tightest && !compact ? (
+          <MiniBar usedPct={clampUsedPercent(tightest.window.usedPercent)} display={display} />
+        ) : null}
+        {template ? (
+          <CustomUsageText template={template} limits={p} display={display} now={now} />
+        ) : (
+          sections.map((section, index) => (
+            <React.Fragment key={section.key}>
+              {index > 0 ? <span className="text-muted-foreground">·</span> : null}
+              <WindowLabel
+                w={section.window}
+                label={section.label}
+                display={display}
+                showLabel={
+                  showLabels && section.label !== '' && !(compactBar && section.labelFirst)
+                }
+                labelFirst={section.labelFirst}
+                compact={compactBar}
+              />
+            </React.Fragment>
+          ))
+        )}
+        {!template && showBalance && p.extraUsage ? (
+          <>
+            <span className="text-muted-foreground">·</span>
+            <span className="tabular-nums">{formatCompactExtraUsage(p.extraUsage, t)}</span>
+          </>
+        ) : null}
+        {isStale && <AlertTriangle size={11} className="text-muted-foreground/80" />}
+      </span>
+    </TextTooltip>
   )
 }

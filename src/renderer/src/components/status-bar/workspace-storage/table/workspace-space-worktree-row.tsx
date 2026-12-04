@@ -34,6 +34,7 @@ import {
   WorkspaceSpaceWorktreeActions,
   WorkspaceSpaceWorktreeMenuItems
 } from './workspace-space-worktree-actions'
+import { TextTooltip } from '@/components/ui/tooltip'
 
 export function WorkspaceSpaceWorktreeRow({
   worktree,
@@ -117,54 +118,59 @@ export function WorkspaceSpaceWorktreeRow({
         onClick={onToggleSelected}
       />
 
-      <div className="flex min-w-0 items-center gap-1.5" title={worktree.path}>
-        <span className="min-w-0 truncate font-medium">{worktree.displayName}</span>
-        {worktree.isRemote ? <Server className="size-3.5 shrink-0 text-muted-foreground" /> : null}
-        {worktree.isSparse ? (
-          <Badge variant="outline">
-            {t('auto.components.status.bar.WorkspaceSpaceManagerPanel.9155381019', 'Sparse')}
-          </Badge>
-        ) : null}
-        <GitBranch className="size-3 shrink-0 text-muted-foreground" />
-        <span className="max-w-24 shrink-0 truncate text-muted-foreground">
-          {getWorkspaceSpaceBranchLabel(worktree, t)}
-        </span>
-        {deleteError ? (
-          <div className="flex min-w-0 items-center gap-1 text-destructive">
-            <AlertTriangle className="size-3 shrink-0" />
-            <span className="min-w-0 truncate" title={deleteError}>
-              {deleteError}
-            </span>
-            {canForceDelete ? (
-              <Button
-                type="button"
-                variant="destructive"
-                size="xs"
-                onClick={handleForceDelete}
-                className="h-6 shrink-0"
-              >
-                <Trash2 className="size-3" />
-                {t('auto.components.status.bar.WorkspaceSpaceManagerPanel.a998501630', 'Force')}
-              </Button>
-            ) : null}
-          </div>
-        ) : null}
-      </div>
+      <TextTooltip text={worktree.path}>
+        <div className="flex min-w-0 items-center gap-1.5">
+          <span className="min-w-0 truncate font-medium">{worktree.displayName}</span>
+          {worktree.isRemote ? (
+            <Server className="size-3.5 shrink-0 text-muted-foreground" />
+          ) : null}
+          {worktree.isSparse ? (
+            <Badge variant="outline">
+              {t('auto.components.status.bar.WorkspaceSpaceManagerPanel.9155381019', 'Sparse')}
+            </Badge>
+          ) : null}
+          <GitBranch className="size-3 shrink-0 text-muted-foreground" />
+          <span className="max-w-24 shrink-0 truncate text-muted-foreground">
+            {getWorkspaceSpaceBranchLabel(worktree, t)}
+          </span>
+          {deleteError ? (
+            <div className="flex min-w-0 items-center gap-1 text-destructive">
+              <AlertTriangle className="size-3 shrink-0" />
+              <TextTooltip text={deleteError}>
+                <span className="min-w-0 truncate">{deleteError}</span>
+              </TextTooltip>
+              {canForceDelete ? (
+                <Button
+                  type="button"
+                  variant="destructive"
+                  size="xs"
+                  onClick={handleForceDelete}
+                  className="h-6 shrink-0"
+                >
+                  <Trash2 className="size-3" />
+                  {t('auto.components.status.bar.WorkspaceSpaceManagerPanel.a998501630', 'Force')}
+                </Button>
+              ) : null}
+            </div>
+          ) : null}
+        </div>
+      </TextTooltip>
 
-      <div className="min-w-0 truncate" title={worktree.repoPath}>
-        {worktree.repoDisplayName}
-      </div>
+      <TextTooltip text={worktree.repoPath}>
+        <div className="min-w-0 truncate">{worktree.repoDisplayName}</div>
+      </TextTooltip>
 
-      <div
-        className="truncate text-right tabular-nums text-muted-foreground"
-        title={
+      <TextTooltip
+        text={
           worktree.lastActivityAt > 0
             ? getWorkspaceSpaceScanDateTimeLabel(worktree.lastActivityAt, intlLocale)
             : undefined
         }
       >
-        {worktree.lastActivityAt > 0 ? formatShortTimeAgo(worktree.lastActivityAt) : '—'}
-      </div>
+        <div className="truncate text-right tabular-nums text-muted-foreground">
+          {worktree.lastActivityAt > 0 ? formatShortTimeAgo(worktree.lastActivityAt) : '—'}
+        </div>
+      </TextTooltip>
 
       <div className="truncate text-right font-medium tabular-nums">
         {worktree.status === 'ok' ? formatBytes(worktree.sizeBytes) : '—'}

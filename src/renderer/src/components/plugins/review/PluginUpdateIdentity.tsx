@@ -5,7 +5,7 @@ import { pluginExecutionProfile } from '../../../../../shared/plugins/contributi
 import { splitQualifiedPluginKey } from '../../../../../shared/plugins/catalog/plugin-marketplace'
 import { useTranslate } from '@/i18n/use-translate'
 import { Badge } from '../../ui/badge'
-import { Tooltip, TooltipContent, TooltipTrigger } from '../../ui/tooltip'
+import { TextTooltip, Tooltip, TooltipContent, TooltipTrigger } from '../../ui/tooltip'
 import { pluginPublisherNotice } from '../presentation/plugin-publisher-trust'
 import { PluginPublisherBadge } from './PluginConsentProvenance'
 import { pluginNotOfficialBody } from './PluginNotOfficialWarning'
@@ -93,15 +93,18 @@ export function PluginUpdateVersions({
     return <span className="ml-1.5 text-xs font-normal text-muted-foreground">{text}</span>
   }
   return (
-    <a
-      href={history}
-      target="_blank"
-      rel="noreferrer"
-      title={t('auto.components.settings.PluginUpdateReview.history', 'See its changes on GitHub')}
-      className="ml-1.5 inline-flex items-center gap-1 text-xs font-normal text-muted-foreground underline-offset-2 hover:text-foreground hover:underline"
+    <TextTooltip
+      text={t('auto.components.settings.PluginUpdateReview.history', 'See its changes on GitHub')}
     >
-      {text}
-      <ExternalLink className="size-3" aria-hidden="true" />
-    </a>
+      <a
+        href={history}
+        target="_blank"
+        rel="noreferrer"
+        className="ml-1.5 inline-flex items-center gap-1 text-xs font-normal text-muted-foreground underline-offset-2 hover:text-foreground hover:underline"
+      >
+        {text}
+        <ExternalLink className="size-3" aria-hidden="true" />
+      </a>
+    </TextTooltip>
   )
 }

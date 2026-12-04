@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button'
 import { DialogTitle } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { useTranslate } from '@/i18n/use-translate'
+import { TextTooltip } from '@/components/ui/tooltip'
 
 export function AppsCatalogFrame({
   title,
@@ -42,9 +43,9 @@ export function AppsCatalogFrame({
     <>
       <div className="flex h-16 shrink-0 items-center gap-2 pr-4.5 pl-6">
         <DialogTitle className="min-w-0 flex-1">
-          <span className="block truncate" title={title}>
-            {title}
-          </span>
+          <TextTooltip text={title}>
+            <span className="block truncate">{title}</span>
+          </TextTooltip>
         </DialogTitle>
         {added}
         <Button

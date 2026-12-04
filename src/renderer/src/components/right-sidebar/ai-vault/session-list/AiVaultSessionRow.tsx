@@ -39,6 +39,7 @@ import { AiVaultSearchEvidence } from '../search/AiVaultSearchEvidence'
 import { useAiVaultSessionDisplayTitle } from './use-ai-vault-session-display-title'
 import { ForkMarkedName } from '@/components/native-chat/fork/ForkMarkedName'
 import type { AiVaultOriginalPaneTarget } from '../session-actions/ai-vault-original-pane'
+import { TextTooltip } from '@/components/ui/tooltip'
 
 export function VaultSessionRow({
   session,
@@ -192,15 +193,8 @@ export function VaultSessionRow({
       }}
     >
       <div className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-1">
-        <div
-          className={cn(
-            'min-w-0 text-[13px] font-medium leading-5 text-foreground',
-            // Only the title drags; previews/details retain normal text selection.
-            draggable && 'cursor-grab active:cursor-grabbing',
-            detailsExpanded ? 'line-clamp-2 [overflow-wrap:anywhere]' : 'line-clamp-1'
-          )}
-          draggable={draggable}
-          title={
+        <TextTooltip
+          text={
             !draggable
               ? undefined
               : t(
@@ -208,13 +202,23 @@ export function VaultSessionRow({
                   'Drag to resume in a new tab'
                 )
           }
-          onDragStart={startResumeDrag}
-          onDragEnd={() => {
-            window.dispatchEvent(new Event(AI_VAULT_SESSION_DRAG_END_EVENT))
-          }}
         >
-          {forked ? <ForkMarkedName name={title} /> : title}
-        </div>
+          <div
+            className={cn(
+              'min-w-0 text-[13px] font-medium leading-5 text-foreground',
+              // Only the title drags; previews/details retain normal text selection.
+              draggable && 'cursor-grab active:cursor-grabbing',
+              detailsExpanded ? 'line-clamp-2 [overflow-wrap:anywhere]' : 'line-clamp-1'
+            )}
+            draggable={draggable}
+            onDragStart={startResumeDrag}
+            onDragEnd={() => {
+              window.dispatchEvent(new Event(AI_VAULT_SESSION_DRAG_END_EVENT))
+            }}
+          >
+            {forked ? <ForkMarkedName name={title} /> : title}
+          </div>
+        </TextTooltip>
         <SessionRowTrailingActions
           session={session}
           detailsExpanded={detailsExpanded}

@@ -11,6 +11,7 @@ import {
   nativeChatMentionValue,
   type NativeChatRoomMention
 } from './composer/native-chat-composer-types'
+import { TextTooltip } from '@/components/ui/tooltip'
 
 function Highlighted({
   text,
@@ -80,12 +81,11 @@ export function NativeChatMentionOption({
             <span className="flex shrink-0 self-center">{member.noteIcon}</span>
           ) : null}
           {member.note ? (
-            <span
-              title={member.note}
-              className="min-w-0 flex-1 truncate text-xs text-muted-foreground"
-            >
-              {member.note}
-            </span>
+            <TextTooltip text={member.note}>
+              <span className="min-w-0 flex-1 truncate text-xs text-muted-foreground">
+                {member.note}
+              </span>
+            </TextTooltip>
           ) : null}
         </span>
         {member.unavailable ? (
@@ -123,20 +123,20 @@ export function NativeChatUnavailableMentions({
   return (
     <>
       {room.unavailable.map((value) => (
-        <div
-          key={value}
-          role="option"
-          aria-selected={false}
-          title={nativeChatMentionTitle(value, room.mentions)}
-          aria-disabled
-          className="flex w-full items-center gap-2 px-2 py-1.5 text-sm"
-        >
-          <NativeChatMentionOption
-            value={value}
-            member={room.mentions.find((mention) => nativeChatMentionValue(mention) === value)}
-            match={room.matches?.find((match) => match.value === value)}
-          />
-        </div>
+        <TextTooltip key={value} text={nativeChatMentionTitle(value, room.mentions)}>
+          <div
+            role="option"
+            aria-selected={false}
+            aria-disabled
+            className="flex w-full items-center gap-2 px-2 py-1.5 text-sm"
+          >
+            <NativeChatMentionOption
+              value={value}
+              member={room.mentions.find((mention) => nativeChatMentionValue(mention) === value)}
+              match={room.matches?.find((match) => match.value === value)}
+            />
+          </div>
+        </TextTooltip>
       ))}
     </>
   )

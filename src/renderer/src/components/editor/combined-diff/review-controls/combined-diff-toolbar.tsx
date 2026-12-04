@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button'
 import { useAppStore } from '@/store'
 import { editorViewTab } from '@/store/slices/editor/tabs/editor-view-placement'
 import { cn } from '@/lib/class-names'
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
+import { TextTooltip, Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { translate } from '@/i18n/i18n'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
 import type { OpenFile } from '@/store/slices/editor/types/open-file'
@@ -124,9 +124,9 @@ export function CombinedDiffToolbar({
             </TooltipContent>
           </Tooltip>
         )}
-        <span className="min-w-0 truncate text-xs text-muted-foreground" title={summary}>
-          {summary}
-        </span>
+        <TextTooltip text={summary}>
+          <span className="min-w-0 truncate text-xs text-muted-foreground">{summary}</span>
+        </TextTooltip>
         <SendNotesSlot className="ml-1">
           <DiffNotesSendMenu
             owner={commentOwner}

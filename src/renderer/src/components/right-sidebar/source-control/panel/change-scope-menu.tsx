@@ -20,6 +20,7 @@ import {
   shortCommitId,
   type SourceControlChangeScope
 } from './change-scope'
+import { TextTooltip } from '@/components/ui/tooltip'
 
 const COMMIT_FILTER_THRESHOLD = 10
 const MENU_ITEM_SELECTOR = '[role="menuitemradio"], [role="menuitem"]'
@@ -242,12 +243,14 @@ export function SourceControlChangeScopeMenuContent({
       </DropdownMenuRadioGroup>
       {historyState.status === 'error' ? (
         <div className="flex items-center gap-2 px-2.5 py-1 text-xs text-muted-foreground">
-          <span className="min-w-0 flex-1 truncate" title={historyState.error}>
-            {t(
-              'auto.components.right.sidebar.SourceControl.scopeCommitsFailed',
-              "Couldn't load commits."
-            )}
-          </span>
+          <TextTooltip text={historyState.error}>
+            <span className="min-w-0 flex-1 truncate">
+              {t(
+                'auto.components.right.sidebar.SourceControl.scopeCommitsFailed',
+                "Couldn't load commits."
+              )}
+            </span>
+          </TextTooltip>
           <DropdownMenuItem
             className="shrink-0"
             onSelect={(event) => {

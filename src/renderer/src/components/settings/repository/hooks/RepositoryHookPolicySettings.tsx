@@ -12,6 +12,7 @@ import { matchesSettingsSearch } from '../../search/settings-search'
 import { Switch } from '@/components/ui/switch'
 import { RepositoryHooksYamlStatus } from './RepositoryHooksYamlStatus'
 import type { HookYamlPresentation } from './repository-hook-settings-draft'
+import { TextTooltip } from '@/components/ui/tooltip'
 
 type PolicyOption<Policy> = { policy: Policy; label: string; description: string }
 
@@ -27,15 +28,16 @@ function SegmentedPolicyToggle<Policy extends string>({
   return (
     <div className="inline-flex gap-0.5 rounded-lg border border-border/60 bg-muted/50 p-0.5">
       {options.map(({ policy, label, description }) => (
-        <button
-          type="button"
-          key={policy}
-          onClick={() => onSelect(policy)}
-          title={description}
-          className={`rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${selected === policy ? 'bg-primary text-primary-foreground shadow-sm' : 'text-muted-foreground hover:bg-background/60 hover:text-foreground'}`}
-        >
-          {label}
-        </button>
+        <TextTooltip key={policy} text={description}>
+          <button
+            type="button"
+
+            onClick={() => onSelect(policy)}
+            className={`rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${selected === policy ? 'bg-primary text-primary-foreground shadow-sm' : 'text-muted-foreground hover:bg-background/60 hover:text-foreground'}`}
+          >
+            {label}
+          </button>
+        </TextTooltip>
       ))}
     </div>
   )

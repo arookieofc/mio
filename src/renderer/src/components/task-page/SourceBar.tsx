@@ -1,5 +1,5 @@
 import type { TaskPageComposerActionsModel } from './use-task-page-composer-actions'
-import { Tooltip, TooltipTrigger, TooltipContent } from '@/components/ui/tooltip'
+import { TextTooltip, Tooltip, TooltipTrigger, TooltipContent } from '@/components/ui/tooltip'
 import { Button } from '@/components/ui/button'
 import { useTranslate } from '@/i18n/use-translate'
 import { ExternalLink } from 'lucide-react'
@@ -111,90 +111,94 @@ export function TaskPageSourceBar({
         })}
       </div>
       {taskSource === 'linear' && linearConnected ? (
-        <div className="flex min-w-0 items-center gap-1.5" title={taskSourceContextSummary.title}>
-          <LinearScopeSelector
-            className="h-7 min-w-0 shrink"
-            workspaces={linearWorkspaces}
-            selectedWorkspaceId={selectedLinearWorkspaceId}
-            teams={linearTeamOptions}
-            selectedTeamIds={linearTeamSelection}
-            teamSelectionIsStickyAll={defaultLinearTeamSelection == null}
-            onWorkspaceChange={handleLinearWorkspaceChange}
-            onTeamSelectionChange={handleLinearTeamSelectionChange}
-            onAddTeamAccess={() => setLinearConnectOpen(true)}
-            onOpen={handleLinearScopeOpen}
-          />
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon-toolbar"
-                onClick={(event) => {
-                  if (!selectedLinearTeamForExternalLink?.url) {
-                    return
+        <TextTooltip text={taskSourceContextSummary.title}>
+          <div className="flex min-w-0 items-center gap-1.5">
+            <LinearScopeSelector
+              className="h-7 min-w-0 shrink"
+              workspaces={linearWorkspaces}
+              selectedWorkspaceId={selectedLinearWorkspaceId}
+              teams={linearTeamOptions}
+              selectedTeamIds={linearTeamSelection}
+              teamSelectionIsStickyAll={defaultLinearTeamSelection == null}
+              onWorkspaceChange={handleLinearWorkspaceChange}
+              onTeamSelectionChange={handleLinearTeamSelectionChange}
+              onAddTeamAccess={() => setLinearConnectOpen(true)}
+              onOpen={handleLinearScopeOpen}
+            />
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon-toolbar"
+                  onClick={(event) => {
+                    if (!selectedLinearTeamForExternalLink?.url) {
+                      return
+                    }
+                    openAppHttpLink(selectedLinearTeamForExternalLink.url, { event })
+                  }}
+                  disabled={!selectedLinearTeamForExternalLink}
+                  aria-label={
+                    selectedLinearTeamForExternalLink
+                      ? t('auto.components.TaskPage.246bd64aed', 'Open {{value0}} in Linear', {
+                          value0: selectedLinearTeamForExternalLink.name
+                        })
+                      : t(
+                          'auto.components.TaskPage.8029e2bd4d',
+                          'Select one Linear team to open in Linear'
+                        )
                   }
-                  openAppHttpLink(selectedLinearTeamForExternalLink.url, { event })
-                }}
-                disabled={!selectedLinearTeamForExternalLink}
-                aria-label={
-                  selectedLinearTeamForExternalLink
-                    ? t('auto.components.TaskPage.246bd64aed', 'Open {{value0}} in Linear', {
-                        value0: selectedLinearTeamForExternalLink.name
-                      })
-                    : t(
-                        'auto.components.TaskPage.8029e2bd4d',
-                        'Select one Linear team to open in Linear'
-                      )
-                }
-              >
-                <ExternalLink className="size-3.5" />
-              </Button>
-            </TooltipTrigger>
-            <TooltipContent side="bottom" sideOffset={6}>
-              {selectedLinearTeamForExternalLink
-                ? t('auto.components.TaskPage.246bd64aed', 'Open {{value0}} in Linear', {
-                    value0: selectedLinearTeamForExternalLink.name
-                  })
-                : t('auto.components.TaskPage.2af3ab5c58', 'Select one team to open in Linear')}
-            </TooltipContent>
-          </Tooltip>
-        </div>
+                >
+                  <ExternalLink className="size-3.5" />
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent side="bottom" sideOffset={6}>
+                {selectedLinearTeamForExternalLink
+                  ? t('auto.components.TaskPage.246bd64aed', 'Open {{value0}} in Linear', {
+                      value0: selectedLinearTeamForExternalLink.name
+                    })
+                  : t('auto.components.TaskPage.2af3ab5c58', 'Select one team to open in Linear')}
+              </TooltipContent>
+            </Tooltip>
+          </div>
+        </TextTooltip>
       ) : null}
       {taskSource === 'jira' && jiraConnected ? (
-        <div className="flex min-w-0 items-center gap-1.5" title={taskSourceContextSummary.title}>
-          {jiraSites.length > 1 ? (
-            <Select
-              value={selectedJiraSiteId ?? undefined}
-              onValueChange={(value) => {
-                setSelectedJiraIssueKey(null)
-                setSelectedJiraIssueFallback(null)
-                setJiraIssues([])
-                setJiraError(null)
-                setJiraLoading(true)
-                void selectJiraSite(value).catch(() => {
-                  toast.error(
-                    t('auto.components.TaskPage.d09b7631b7', 'Failed to switch Jira site.')
-                  )
-                })
-              }}
-            >
-              <SelectTrigger size="xs" className="max-w-55 min-w-0">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">
-                  {t('auto.components.TaskPage.e592d99051', 'All Jira sites')}
-                </SelectItem>
-                {jiraSites.map((site) => (
-                  <SelectItem key={site.id} value={site.id}>
-                    {site.displayName}
+        <TextTooltip text={taskSourceContextSummary.title}>
+          <div className="flex min-w-0 items-center gap-1.5">
+            {jiraSites.length > 1 ? (
+              <Select
+                value={selectedJiraSiteId ?? undefined}
+                onValueChange={(value) => {
+                  setSelectedJiraIssueKey(null)
+                  setSelectedJiraIssueFallback(null)
+                  setJiraIssues([])
+                  setJiraError(null)
+                  setJiraLoading(true)
+                  void selectJiraSite(value).catch(() => {
+                    toast.error(
+                      t('auto.components.TaskPage.d09b7631b7', 'Failed to switch Jira site.')
+                    )
+                  })
+                }}
+              >
+                <SelectTrigger size="xs" className="max-w-55 min-w-0">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">
+                    {t('auto.components.TaskPage.e592d99051', 'All Jira sites')}
                   </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          ) : null}
-        </div>
+                  {jiraSites.map((site) => (
+                    <SelectItem key={site.id} value={site.id}>
+                      {site.displayName}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            ) : null}
+          </div>
+        </TextTooltip>
       ) : null}
     </>
   )

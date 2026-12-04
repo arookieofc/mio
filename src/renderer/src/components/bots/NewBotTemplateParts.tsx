@@ -14,6 +14,7 @@ import {
 } from '../../../../shared/bots/bot-templates'
 import type { BotPackageConnector } from '../../../../shared/bots/bot-package'
 import { botTemplatePartWords } from '../../../../shared/bots/bot-template-text'
+import { TextTooltip } from '@/components/ui/tooltip'
 
 const appIcon = (kind: BotPackageConnector) =>
   hasBotAppBrand(kind) ? (
@@ -129,9 +130,9 @@ export function NewBotTemplateParts({
       { host: hostLabel }
     )
     return (
-      <p className="truncate text-xs text-muted-foreground" title={note}>
-        {note}
-      </p>
+      <TextTooltip text={note}>
+        <p className="truncate text-xs text-muted-foreground">{note}</p>
+      </TextTooltip>
     )
   }
   const { skills, events, schedules, connectors } = template

@@ -1,6 +1,7 @@
 import { Laptop } from 'lucide-react'
 import { useTranslate } from '@/i18n/use-translate'
 import type { ClientHostedBrowserRow } from '../../../../../../shared/browser/client-hosting/client-hosted-browser-rows'
+import { TextTooltip } from '@/components/ui/tooltip'
 
 /** The host has no guest for a page deliberately rendered on another desktop; show that placement rather than a failure. */
 export function ClientHostedBrowserHostRowPane({
@@ -33,9 +34,9 @@ export function ClientHostedBrowserHostRowPane({
                 'This page renders on the paired desktop that opened it.'
               )}
         </div>
-        <div className="max-w-full truncate text-xs text-muted-foreground/80" title={row.url}>
-          {row.url}
-        </div>
+        <TextTooltip text={row.url}>
+          <div className="max-w-full truncate text-xs text-muted-foreground/80">{row.url}</div>
+        </TextTooltip>
       </div>
     </div>
   )

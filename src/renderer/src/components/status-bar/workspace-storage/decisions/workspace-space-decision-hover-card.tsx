@@ -25,6 +25,7 @@ import {
   getGitDecisionLabel,
   getTerminalDecisionLabel
 } from './workspace-space-decision-labels'
+import { TextTooltip } from '@/components/ui/tooltip'
 
 function DecisionLine({
   icon,
@@ -51,9 +52,9 @@ function DecisionLine({
         <div className="text-[11px] font-medium uppercase tracking-[0.05em] text-muted-foreground">
           {label}
         </div>
-        <div className="mt-0.5 truncate text-xs" title={value}>
-          {value}
-        </div>
+        <TextTooltip text={value}>
+          <div className="mt-0.5 truncate text-xs">{value}</div>
+        </TextTooltip>
       </div>
     </div>
   )

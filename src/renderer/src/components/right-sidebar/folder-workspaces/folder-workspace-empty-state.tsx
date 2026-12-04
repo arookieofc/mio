@@ -17,6 +17,7 @@ import {
   isFolderRepoCreatePending,
   subscribeFolderRepoCreates
 } from './folder-workspace-repo-worktree-create'
+import { TextTooltip } from '@/components/ui/tooltip'
 
 type FolderWorkspaceEmptyStateProps = {
   folderWorkspace: FolderWorkspace | null
@@ -73,12 +74,11 @@ export const FolderWorkspaceEmptyState = memo(function FolderWorkspaceEmptyState
                 >
                   <span className="flex min-w-16 flex-1 items-center gap-2">
                     <FolderGit2 className="size-3.5 shrink-0 text-muted-foreground" />
-                    <span
-                      className="min-w-0 flex-1 truncate text-xs text-foreground"
-                      title={repo.path}
-                    >
-                      {repo.displayName}
-                    </span>
+                    <TextTooltip text={repo.path}>
+                      <span className="min-w-0 flex-1 truncate text-xs text-foreground">
+                        {repo.displayName}
+                      </span>
+                    </TextTooltip>
                   </span>
                   <Button
                     variant="outline"

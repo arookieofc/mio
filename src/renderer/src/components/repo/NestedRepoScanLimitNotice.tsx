@@ -4,6 +4,7 @@ import type { NestedRepoScanResult } from '../../../../shared/project/groups/pro
 import { Popover, PopoverContent, PopoverTrigger } from '../ui/popover'
 import { translate } from '@/i18n/i18n'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
+import { TextTooltip } from '@/components/ui/tooltip'
 
 function formatTimeout(timeoutMs: number, t: Translate = translate): string {
   if (timeoutMs >= 1000 && timeoutMs % 1000 === 0) {
@@ -81,24 +82,25 @@ export function NestedRepoScanLimitNotice({ scan }: { scan: NestedRepoScanResult
             )}
       </span>
       <Popover open={detailsOpen} onOpenChange={setDetailsOpen}>
-        <PopoverTrigger asChild>
-          <button
-            type="button"
-            aria-label={t(
-              'auto.components.repo.NestedRepoScanLimitNotice.642a43c139',
-              'Nested repository scan limits'
-            )}
-            aria-expanded={detailsOpen}
-            title={detailsText}
-            className="inline-flex size-4 shrink-0 items-center justify-center rounded-sm text-muted-foreground transition hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
-            onClick={(event) => {
-              event.stopPropagation()
-              setDetailsOpen(true)
-            }}
-          >
-            <CircleHelp className="size-3.5" />
-          </button>
-        </PopoverTrigger>
+        <TextTooltip text={detailsText}>
+          <PopoverTrigger asChild>
+            <button
+              type="button"
+              aria-label={t(
+                'auto.components.repo.NestedRepoScanLimitNotice.642a43c139',
+                'Nested repository scan limits'
+              )}
+              aria-expanded={detailsOpen}
+              className="inline-flex size-4 shrink-0 items-center justify-center rounded-sm text-muted-foreground transition hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
+              onClick={(event) => {
+                event.stopPropagation()
+                setDetailsOpen(true)
+              }}
+            >
+              <CircleHelp className="size-3.5" />
+            </button>
+          </PopoverTrigger>
+        </TextTooltip>
         <PopoverContent
           side="top"
           sideOffset={4}

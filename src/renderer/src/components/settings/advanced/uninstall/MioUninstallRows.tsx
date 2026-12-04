@@ -30,6 +30,7 @@ import {
 } from './MioUninstallRowLayout'
 import { MioUninstallHostSubRows } from './MioUninstallHostRows'
 import { mioUninstallRetryKey } from './use-mio-uninstall'
+import { TextTooltip } from '@/components/ui/tooltip'
 
 /** "8 agents and 1 SSH host": what the hooks row covers, or null when only scripts are left. */
 export function describeMioUninstallHookTargets(
@@ -125,9 +126,11 @@ function HookPath({ entry }: { entry: MioUninstallPath }): React.JSX.Element {
       ? t('settings.uninstall.path.codexAccount', 'Mio-managed Codex account')
       : t('settings.uninstall.path.appData', 'Mio app data')
   return (
-    <span className="block" title={entry.path}>
-      <span className="font-sans">{place}</span> · {entry.mioData.relative}
-    </span>
+    <TextTooltip text={entry.path}>
+      <span className="block">
+        <span className="font-sans">{place}</span> · {entry.mioData.relative}
+      </span>
+    </TextTooltip>
   )
 }
 

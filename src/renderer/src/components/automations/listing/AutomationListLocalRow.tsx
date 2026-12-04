@@ -25,7 +25,7 @@ import {
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu'
 import { Button } from '@/components/ui/button'
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
+import { TextTooltip, Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { AgentIcon } from '@/components/agent/icons/AgentIcon'
 import { cn } from '@/lib/class-names'
 import type { AutomationRun } from '../../../../../shared/automations/history/automation-run'
@@ -299,21 +299,20 @@ export function AutomationListLocalRow({
             <span className="flex min-w-0 flex-col">
               <span className="min-w-0 truncate font-medium">{automation.name}</span>
               <AutomationWontFireMark automation={automation} bots={bots} />
-              <span
-                className="min-w-0 truncate text-xs text-muted-foreground"
-                title={scheduleLabel}
-              >
-                {scheduleLabel}
-              </span>
+              <TextTooltip text={scheduleLabel}>
+                <span className="min-w-0 truncate text-xs text-muted-foreground">
+                  {scheduleLabel}
+                </span>
+              </TextTooltip>
             </span>
           </span>
-          <span className="min-w-0 truncate text-muted-foreground" title={projectLabel}>
-            {projectLabel}
-          </span>
+          <TextTooltip text={projectLabel}>
+            <span className="min-w-0 truncate text-muted-foreground">{projectLabel}</span>
+          </TextTooltip>
           {showHost ? (
-            <span className="min-w-0 truncate text-muted-foreground" title={hostLabel}>
-              {hostLabel}
-            </span>
+            <TextTooltip text={hostLabel}>
+              <span className="min-w-0 truncate text-muted-foreground">{hostLabel}</span>
+            </TextTooltip>
           ) : null}
           <AutomationListNextRunCell
             enabled={automation.enabled}
@@ -344,7 +343,9 @@ export function AutomationListLocalRow({
               {automationRunAvailability.canRunNow ? (
                 dropdownRunItem
               ) : (
-                <div title={automationRunAvailability.message}>{dropdownRunItem}</div>
+                <TextTooltip text={automationRunAvailability.message}>
+                  <div>{dropdownRunItem}</div>
+                </TextTooltip>
               )}
               <DropdownMenuItem disabled={!allows(row, 'edit')} onSelect={() => onEdit(row)}>
                 <Pencil className="size-3.5" />

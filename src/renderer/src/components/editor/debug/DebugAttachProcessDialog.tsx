@@ -19,6 +19,7 @@ import {
   type DebugAttachableProcess
 } from '@/store/debug/debug-attach-processes'
 import { useDebugSessionStore } from '@/store/debug/use-debug-session-store'
+import { TextTooltip } from '@/components/ui/tooltip'
 
 function AttachProcessBody({
   workspaceRoot,
@@ -160,28 +161,28 @@ function AttachProcessBody({
                 {row.label} ({row.count})
               </div>
             ) : (
-              <button
-                key={row.key}
-                type="button"
-                title={row.process.commandLine}
-                onMouseEnter={() => setActiveIndex(idx)}
-                onClick={() => attachToProcess(row.process)}
-                className={cn(
-                  'flex w-full items-center gap-2 rounded px-2 py-1.5 text-left font-mono text-[11px]',
-                  idx === selectedIndex
-                    ? 'bg-primary/15 text-foreground'
-                    : 'text-foreground/90 hover:bg-accent/60'
-                )}
-              >
-                <span className="w-14 shrink-0 text-muted-foreground">{row.process.pid}</span>
-                <span className="w-28 shrink-0 truncate font-medium">{row.process.name}</span>
-                <span className="min-w-0 flex-1 truncate text-muted-foreground">
-                  {row.process.commandLine}
-                </span>
-                <span className="shrink-0 text-[10px] text-workflow-progress">
-                  {formatAttachDetail(row.process)}
-                </span>
-              </button>
+              <TextTooltip key={row.key} text={row.process.commandLine}>
+                <button
+                  type="button"
+                  onMouseEnter={() => setActiveIndex(idx)}
+                  onClick={() => attachToProcess(row.process)}
+                  className={cn(
+                    'flex w-full items-center gap-2 rounded px-2 py-1.5 text-left font-mono text-[11px]',
+                    idx === selectedIndex
+                      ? 'bg-primary/15 text-foreground'
+                      : 'text-foreground/90 hover:bg-accent/60'
+                  )}
+                >
+                  <span className="w-14 shrink-0 text-muted-foreground">{row.process.pid}</span>
+                  <span className="w-28 shrink-0 truncate font-medium">{row.process.name}</span>
+                  <span className="min-w-0 flex-1 truncate text-muted-foreground">
+                    {row.process.commandLine}
+                  </span>
+                  <span className="shrink-0 text-[10px] text-workflow-progress">
+                    {formatAttachDetail(row.process)}
+                  </span>
+                </button>
+              </TextTooltip>
             )
           )
         )}

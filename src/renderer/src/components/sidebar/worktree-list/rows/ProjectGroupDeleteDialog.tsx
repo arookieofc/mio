@@ -15,6 +15,7 @@ import { i18n } from '@/i18n/i18n'
 import { useTranslate } from '@/i18n/use-translate'
 import type { WorktreePurgeTarget } from '@/store/slices/worktrees/teardown/worktree-purge-target'
 import { RemovalUnsavedFilesNotice } from '../../workspace-actions/deletion/RemovalUnsavedFilesNotice'
+import { TextTooltip } from '@/components/ui/tooltip'
 
 const NO_UNSAVED_TARGETS: readonly WorktreePurgeTarget[] = []
 
@@ -140,10 +141,10 @@ export function ProjectGroupDeleteDialog({
                     'Contained projects'
                   )}
                 >
-                  {projectNames.slice(0, 4).map((projectName, index) => (
-                    <li key={`${projectName}:${index}`} className="truncate" title={projectName}>
-                      {projectName}
-                    </li>
+                  {projectNames.slice(0, 4).map((projectName) => (
+                    <TextTooltip key={projectName} text={projectName}>
+                      <li className="truncate">{projectName}</li>
+                    </TextTooltip>
                   ))}
                   {projectNames.length > 4 ? (
                     <li className="text-muted-foreground">

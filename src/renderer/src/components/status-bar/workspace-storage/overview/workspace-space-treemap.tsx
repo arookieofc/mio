@@ -7,6 +7,7 @@ import { formatBytes } from '../../../../../../shared/text/format-bytes'
 import { buildTreemapLayout, type TreemapRect } from './workspace-space-layout'
 import { getWorkspaceSpaceWorktreeIdentity } from '../manager/workspace-space-delete-selection'
 import { useTranslate } from '@/i18n/use-translate'
+import { TextTooltip } from '@/components/ui/tooltip'
 
 const TREEMAP_FILLS = [
   'color-mix(in srgb, var(--chart-2) 58%, var(--card))',
@@ -163,32 +164,32 @@ export function WorkspaceSpaceTreemap({
 
           if (isZoomed) {
             return (
-              <div
-                key={rect.id}
-                title={`${rect.label} • ${formatBytes(rect.sizeBytes)}`}
-                className="absolute overflow-hidden border border-background/90 p-2 text-left"
-                style={rectStyle}
-              >
-                {rectContent}
-              </div>
+              <TextTooltip key={rect.id} text={`${rect.label} • ${formatBytes(rect.sizeBytes)}`}>
+                <div
+                  className="absolute overflow-hidden border border-background/90 p-2 text-left"
+                  style={rectStyle}
+                >
+                  {rectContent}
+                </div>
+              </TextTooltip>
             )
           }
 
           return (
-            <button
-              key={rect.id}
-              type="button"
-              aria-label={`${rect.label}, ${formatBytes(rect.sizeBytes)}`}
-              title={`${rect.label} • ${formatBytes(rect.sizeBytes)}`}
-              onClick={() => inspectWorkspace(rect.id)}
-              className={cn(
-                'absolute overflow-hidden border border-background/90 p-2 text-left transition-[filter,outline] hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-                selected && 'ring-2 ring-ring ring-offset-1 ring-offset-background'
-              )}
-              style={rectStyle}
-            >
-              {rectContent}
-            </button>
+            <TextTooltip key={rect.id} text={`${rect.label} • ${formatBytes(rect.sizeBytes)}`}>
+              <button
+                type="button"
+                aria-label={`${rect.label}, ${formatBytes(rect.sizeBytes)}`}
+                onClick={() => inspectWorkspace(rect.id)}
+                className={cn(
+                  'absolute overflow-hidden border border-background/90 p-2 text-left transition-[filter,outline] hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                  selected && 'ring-2 ring-ring ring-offset-1 ring-offset-background'
+                )}
+                style={rectStyle}
+              >
+                {rectContent}
+              </button>
+            </TextTooltip>
           )
         })}
       </div>

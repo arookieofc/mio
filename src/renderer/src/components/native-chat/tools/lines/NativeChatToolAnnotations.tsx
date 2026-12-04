@@ -8,6 +8,7 @@ import {
   mcpToolIdentity,
   toolWebSearchResults
 } from '../../../../../../shared/native-chat/tools/native-chat-tool-identity'
+import { TextTooltip } from '@/components/ui/tooltip'
 
 export function NativeChatToolName({
   name,
@@ -18,11 +19,13 @@ export function NativeChatToolName({
 }): React.JSX.Element {
   const identity = mcpToolIdentity(name, mcpIdentity)
   return identity ? (
-    <span title={name} className="inline-flex min-w-0 items-center gap-1.5">
-      <span className="truncate">{identity.server}</span>
-      <span className="font-normal text-chat-foreground-faint">/</span>
-      <span className="truncate font-normal">{identity.tool}</span>
-    </span>
+    <TextTooltip text={name}>
+      <span className="inline-flex min-w-0 items-center gap-1.5">
+        <span className="truncate">{identity.server}</span>
+        <span className="font-normal text-chat-foreground-faint">/</span>
+        <span className="truncate font-normal">{identity.tool}</span>
+      </span>
+    </TextTooltip>
   ) : (
     <>{name}</>
   )
@@ -69,28 +72,29 @@ export function NativeChatSearchResults({
     <ul className="space-y-0.5 rounded-lg border border-chat-code-border bg-chat-code-surface p-2 font-mono text-xs text-chat-foreground">
       {hits.map((hit) => (
         <li key={hit.url} className="min-w-0">
-          <a
-            href={hit.url}
-            target="_blank"
-            rel="noreferrer"
-            title={hit.url}
-            className="block truncate text-chat-foreground underline underline-offset-2 hover:text-chat-foreground-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            onClick={(event) => {
-              event.stopPropagation()
-              onLinkClick?.(event, hit.url)
-            }}
-            onAuxClick={(event) => {
-              if (event.button === 1) {
+          <TextTooltip text={hit.url}>
+            <a
+              href={hit.url}
+              target="_blank"
+              rel="noreferrer"
+              className="block truncate text-chat-foreground underline underline-offset-2 hover:text-chat-foreground-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              onClick={(event) => {
                 event.stopPropagation()
                 onLinkClick?.(event, hit.url)
-              }
-            }}
-          >
-            {hit.title}
-            {hit.title !== hit.url ? (
-              <span className="ml-1.5 text-xs text-chat-foreground-faint">{hit.url}</span>
-            ) : null}
-          </a>
+              }}
+              onAuxClick={(event) => {
+                if (event.button === 1) {
+                  event.stopPropagation()
+                  onLinkClick?.(event, hit.url)
+                }
+              }}
+            >
+              {hit.title}
+              {hit.title !== hit.url ? (
+                <span className="ml-1.5 text-xs text-chat-foreground-faint">{hit.url}</span>
+              ) : null}
+            </a>
+          </TextTooltip>
         </li>
       ))}
     </ul>

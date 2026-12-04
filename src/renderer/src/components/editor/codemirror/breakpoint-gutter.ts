@@ -20,6 +20,7 @@ import {
   breakpointsLinesChanged,
   mapBreakpointsThroughChanges
 } from '@/store/debug/debug-value-format'
+import { attachTextTooltip } from '@/components/ui/dom-text-tooltip'
 import {
   useDebugSessionStore,
   type DebugBreakpoint,
@@ -90,6 +91,8 @@ function breakpointTooltip(bp: DebugBreakpoint, bpState: DebugBreakpointState | 
 }
 
 class BreakpointMarker extends GutterMarker {
+  private disposeTooltip: (() => void) | null = null
+
   constructor(
     readonly look: BreakpointLook,
     readonly hint: string
@@ -105,9 +108,14 @@ class BreakpointMarker extends GutterMarker {
     const el = document.createElement('span')
     el.className = `cm-debug-bp-dot cm-debug-bp-${this.look}`
     if (this.hint) {
-      el.title = this.hint
+      this.disposeTooltip = attachTextTooltip(el, this.hint)
     }
     return el
+  }
+
+  destroy(): void {
+    this.disposeTooltip?.()
+    this.disposeTooltip = null
   }
 }
 

@@ -32,6 +32,7 @@ import {
 import { getReviewTooltip } from './workspace-cleanup-review-labels'
 import type { WorkspaceCleanupFailure } from '@/store/slices/workspace-cleanup/workspace-cleanup-removal'
 import { WorkspaceCleanupRetryButton } from '../removal/workspace-cleanup-retry-button'
+import { TextTooltip } from '@/components/ui/tooltip'
 
 export type WorkspaceCleanupDeletionPhase = 'deleting' | 'queued'
 
@@ -243,15 +244,16 @@ export const CandidateRow = React.memo(function CandidateRow({
                       )}
                 </span>
               ) : notice ? (
-                <span
-                  title={notice.text}
-                  className={cn(
-                    'min-w-0 truncate',
-                    notice.tone === 'warning' ? 'text-status-warning-text' : 'text-foreground'
-                  )}
-                >
-                  {notice.text}
-                </span>
+                <TextTooltip text={notice.text}>
+                  <span
+                    className={cn(
+                      'min-w-0 truncate',
+                      notice.tone === 'warning' ? 'text-status-warning-text' : 'text-foreground'
+                    )}
+                  >
+                    {notice.text}
+                  </span>
+                </TextTooltip>
               ) : null}
               {canForget && group === 'cannot-delete' ? (
                 <Button variant="link" size="inline" onClick={() => onForgetLocally(candidate)}>

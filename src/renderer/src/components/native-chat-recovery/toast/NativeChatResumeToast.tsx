@@ -10,6 +10,7 @@ import {
   type ResumeToastView
 } from './native-chat-resume-toast-view'
 import { NativeChatResumeToastRow } from './NativeChatResumeToastRow'
+import { TextTooltip } from '@/components/ui/tooltip'
 
 export type NativeChatResumeToastProps = {
   view: ResumeToastView
@@ -227,14 +228,15 @@ export function NativeChatResumeToast({
                 id={titleId}
                 className="@container flex min-w-0 items-baseline gap-1.5 text-[13px] leading-snug font-medium"
               >
-                <span
-                  className={
-                    namesAgent || needYou ? 'min-w-0 truncate' : 'max-w-full shrink-0 truncate'
-                  }
-                  title={machineName ? `${title} · ${machineName}` : title}
-                >
-                  {title}
-                </span>
+                <TextTooltip text={machineName ? `${title} · ${machineName}` : title}>
+                  <span
+                    className={
+                      namesAgent || needYou ? 'min-w-0 truncate' : 'max-w-full shrink-0 truncate'
+                    }
+                  >
+                    {title}
+                  </span>
+                </TextTooltip>
                 {/* Who still needs the person matters most, so it never gives way. */}
                 {needYou && (
                   <span className="shrink-0 font-normal whitespace-nowrap text-muted-foreground">
@@ -243,16 +245,17 @@ export function NativeChatResumeToast({
                 )}
                 {/* A server's name yields first: capped beside a name, only announced where it can't be read. */}
                 {machineName && (
-                  <span
-                    className={
-                      needYou
-                        ? 'sr-only'
-                        : `sr-only min-w-0 truncate font-normal text-muted-foreground @[13rem]:not-sr-only @[13rem]:overflow-hidden @[13rem]:whitespace-nowrap ${namesAgent ? 'max-w-[40%] shrink-0' : ''}`
-                    }
-                    title={machineName}
-                  >
-                    {machineName}
-                  </span>
+                  <TextTooltip text={machineName}>
+                    <span
+                      className={
+                        needYou
+                          ? 'sr-only'
+                          : `sr-only min-w-0 truncate font-normal text-muted-foreground @[13rem]:not-sr-only @[13rem]:overflow-hidden @[13rem]:whitespace-nowrap ${namesAgent ? 'max-w-[40%] shrink-0' : ''}`
+                      }
+                    >
+                      {machineName}
+                    </span>
+                  </TextTooltip>
                 )}
               </p>
             )}

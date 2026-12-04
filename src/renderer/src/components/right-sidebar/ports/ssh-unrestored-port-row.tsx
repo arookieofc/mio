@@ -5,6 +5,7 @@ import { cn } from '@/lib/class-names'
 import { useMountedRef } from '@/hooks/useMountedRef'
 import type { UnrestoredPortForward } from '../../../../../shared/remote-runtime/ssh/ssh-types'
 import { useTranslate } from '@/i18n/use-translate'
+import { TextTooltip } from '@/components/ui/tooltip'
 
 /** A saved forward that isn't open, e.g. its local port is taken; removable so it stops retrying. */
 export function SshUnrestoredPortRow({
@@ -57,44 +58,46 @@ export function SshUnrestoredPortRow({
             :{forward.localPort} → :{forward.remotePort}
           </span>
         </div>
-        <div
-          className={cn(
-            'text-[11px] truncate',
-            forward.error ? 'text-destructive' : 'text-muted-foreground/70'
-          )}
-          title={forward.error}
-        >
-          {forward.error
-            ? forward.stopped
-              ? t(
-                  'auto.components.right.sidebar.ssh.unrestored.port.row.b817a96fcf',
-                  'Stopped: {{value0}}',
-                  { value0: forward.error }
-                )
+        <TextTooltip text={forward.error}>
+          <div
+            className={cn(
+              'text-[11px] truncate',
+              forward.error ? 'text-destructive' : 'text-muted-foreground/70'
+            )}
+          >
+            {forward.error
+              ? forward.stopped
+                ? t(
+                    'auto.components.right.sidebar.ssh.unrestored.port.row.b817a96fcf',
+                    'Stopped: {{value0}}',
+                    { value0: forward.error }
+                  )
+                : t(
+                    'auto.components.right.sidebar.ssh.unrestored.port.row.04adb5f5e7',
+                    "Couldn't start: {{value0}}",
+                    { value0: forward.error }
+                  )
               : t(
-                  'auto.components.right.sidebar.ssh.unrestored.port.row.04adb5f5e7',
-                  "Couldn't start: {{value0}}",
-                  { value0: forward.error }
-                )
-            : t(
-                'auto.components.right.sidebar.ssh.unrestored.port.row.4c119f5e2a',
-                'Not started yet'
-              )}
-        </div>
+                  'auto.components.right.sidebar.ssh.unrestored.port.row.4c119f5e2a',
+                  'Not started yet'
+                )}
+          </div>
+        </TextTooltip>
       </div>
-      <button
-        type="button"
-        className={cn(
-          'p-1 rounded hover:bg-accent transition-colors text-muted-foreground hover:text-foreground',
-          removing && 'opacity-50'
-        )}
-        onClick={(event) => void handleRemove(event)}
-        disabled={removing}
-        aria-label={t('auto.components.right.sidebar.PortsPanel.e740075063', 'Remove')}
-        title={t('auto.components.right.sidebar.PortsPanel.e740075063', 'Remove')}
-      >
-        <Trash2 size={13} />
-      </button>
+      <TextTooltip text={t('auto.components.right.sidebar.PortsPanel.e740075063', 'Remove')}>
+        <button
+          type="button"
+          className={cn(
+            'p-1 rounded hover:bg-accent transition-colors text-muted-foreground hover:text-foreground',
+            removing && 'opacity-50'
+          )}
+          onClick={(event) => void handleRemove(event)}
+          disabled={removing}
+          aria-label={t('auto.components.right.sidebar.PortsPanel.e740075063', 'Remove')}
+        >
+          <Trash2 size={13} />
+        </button>
+      </TextTooltip>
     </div>
   )
 }

@@ -20,6 +20,7 @@ import {
   NATIVE_CHAT_ROW_SHARE
 } from './messages/events/native-chat-inline-chip'
 import { useNativeChatViewGuard } from './pane/ownership/native-chat-view-memory'
+import { TextTooltip } from '@/components/ui/tooltip'
 
 type ToolAdded = NonNullable<NativeChatMessage['toolAdded']>
 
@@ -103,13 +104,15 @@ export function NativeChatToolAddedCard({
         }
       >
         <span className="shrink-0">{lead}</span>
-        <span className={NATIVE_CHAT_INLINE_NAME} title={title}>
-          {title}
-        </span>
+        <TextTooltip text={title}>
+          <span className={NATIVE_CHAT_INLINE_NAME}>{title}</span>
+        </TextTooltip>
         {after.length > 0 ? (
-          <span className={NATIVE_CHAT_ROW_SHARE} title={after.join(' · ')}>
-            {after.map((part) => `· ${part}`).join(' ')}
-          </span>
+          <TextTooltip text={after.join(' · ')}>
+            <span className={NATIVE_CHAT_ROW_SHARE}>
+              {after.map((part) => `· ${part}`).join(' ')}
+            </span>
+          </TextTooltip>
         ) : null}
       </NativeChatEventRow>
       {present && signIn.pasteBack ? (

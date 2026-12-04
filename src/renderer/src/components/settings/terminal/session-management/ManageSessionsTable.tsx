@@ -1,7 +1,7 @@
 import type { PtyManagementSession } from '../../../../../../shared/desktop-api/api/terminal/pty-management-api'
 import { LoaderCircle, RefreshCw, RotateCw, Trash2, X } from 'lucide-react'
 import { Button } from '../../../ui/button'
-import { Tooltip, TooltipContent, TooltipTrigger } from '../../../ui/tooltip'
+import { TextTooltip, Tooltip, TooltipContent, TooltipTrigger } from '../../../ui/tooltip'
 import { formatState, formatWorkspace } from './manage-sessions-format'
 import { useTranslate } from '@/i18n/use-translate'
 
@@ -140,23 +140,23 @@ export function ManageSessionsTable({
                     }
                   >
                     <td className="px-3 py-1.5">
-                      <span
-                        className={`block size-1.5 rounded-full ${dotClass}`}
-                        aria-label={formatState(session)}
-                        title={formatState(session)}
-                      />
+                      <TextTooltip text={formatState(session)}>
+                        <span
+                          className={`block size-1.5 rounded-full ${dotClass}`}
+                          aria-label={formatState(session)}
+                        />
+                      </TextTooltip>
                     </td>
                     <td className="px-3 py-1.5">
                       <span className="truncate font-mono font-medium">
                         {formatWorkspace(session)}
                       </span>
                     </td>
-                    <td
-                      className="px-3 py-1.5 font-mono text-[11px] text-muted-foreground"
-                      title={session.sessionId}
-                    >
-                      <span className="block max-w-[280px] truncate">{session.sessionId}</span>
-                    </td>
+                    <TextTooltip text={session.sessionId}>
+                      <td className="px-3 py-1.5 font-mono text-[11px] text-muted-foreground">
+                        <span className="block max-w-[280px] truncate">{session.sessionId}</span>
+                      </td>
+                    </TextTooltip>
                     <td className="px-3 py-1.5 text-right">
                       <Button
                         variant="ghost"

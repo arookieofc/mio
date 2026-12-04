@@ -4,6 +4,7 @@ import { useDebugSessionStore, type DebugVariable } from '@/store/debug/use-debu
 import { isImeOwnedKeyboardEvent } from '@/lib/text-input/ime/ime-composition-keyboard-event'
 import { useTranslate } from '@/i18n/use-translate'
 import { VariableDataBreakpointMenu } from './DebugDataBreakpoints'
+import { TextTooltip } from '@/components/ui/tooltip'
 
 export function DebugVariableTreeRows({
   variables,
@@ -113,27 +114,33 @@ export function DebugVariableTreeRows({
                   label={watchExpr || displayName || v.value}
                 />
                 {canEditValues && (containerRef > 0 || v.evaluateName) && !isEditing ? (
-                  <button
-                    type="button"
-                    title={t('auto.components.editor.debug.editVariableValue', 'Set Value')}
-                    onClick={() => {
-                      setEditingKey(rowKey)
-                      setDraftValue(v.value)
-                    }}
-                    className="hidden text-muted-foreground group-hover:inline-flex hover:text-foreground"
+                  <TextTooltip
+                    text={t('auto.components.editor.debug.editVariableValue', 'Set Value')}
                   >
-                    <Pencil className="size-2.5" />
-                  </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setEditingKey(rowKey)
+                        setDraftValue(v.value)
+                      }}
+                      className="hidden text-muted-foreground group-hover:inline-flex hover:text-foreground"
+                    >
+                      <Pencil className="size-2.5" />
+                    </button>
+                  </TextTooltip>
                 ) : null}
                 {watchExpr ? (
-                  <button
-                    type="button"
-                    title={t('auto.components.editor.debug.addWatchTitle', 'Add to Watches')}
-                    onClick={() => void addWatch(watchExpr)}
-                    className="hidden text-muted-foreground group-hover:inline-flex hover:text-foreground"
+                  <TextTooltip
+                    text={t('auto.components.editor.debug.addWatchTitle', 'Add to Watches')}
                   >
-                    <Eye className="size-2.5" />
-                  </button>
+                    <button
+                      type="button"
+                      onClick={() => void addWatch(watchExpr)}
+                      className="hidden text-muted-foreground group-hover:inline-flex hover:text-foreground"
+                    >
+                      <Eye className="size-2.5" />
+                    </button>
+                  </TextTooltip>
                 ) : null}
                 {v.typeName ? (
                   <span className="text-[10px] text-muted-foreground">{v.typeName}</span>

@@ -30,7 +30,8 @@ vi.mock('@/components/ui/dropdown-menu', () => ({
 vi.mock('@/components/ui/tooltip', () => ({
   Tooltip: ({ children }: { children: ReactNode }) => <>{children}</>,
   TooltipTrigger: ({ children }: { children: ReactNode }) => <>{children}</>,
-  TooltipContent: ({ children }: { children: ReactNode }) => <div>{children}</div>
+  TooltipContent: ({ children }: { children: ReactNode }) => <div>{children}</div>,
+  TextTooltip: ({ children }: { children: ReactNode }) => <>{children}</>
 }))
 
 vi.mock('@/components/agent/launch-menu/AgentMenuItems', () => ({

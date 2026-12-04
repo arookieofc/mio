@@ -21,6 +21,7 @@ import { CLOSE_ALL_CONTEXT_MENUS_EVENT } from '@/lib/overlay-interaction/close-a
 import type { RuntimeFileOperationArgs } from '@/runtime/files/runtime-file-client-types'
 import { createMultiSelectDragGhost } from '../mutations/file-explorer-multi-drag-image'
 import { FileExplorerRowContextMenu } from './file-explorer-row-context-menu'
+import { TextTooltip } from '@/components/ui/tooltip'
 
 export type FileExplorerRowProps = {
   node: TreeNode
@@ -175,12 +176,10 @@ export function FileExplorerRow({
             )
             event.dataTransfer.effectAllowed = 'copyMove'
             onDragSourceChange(node.path)
-
             if (paths.length > 1) {
               const btn = event.currentTarget
               const rowW = btn.getBoundingClientRect().width
               const ghost = createMultiSelectDragGhost(paths, rowW)
-
               document.body.appendChild(ghost)
               event.dataTransfer.setDragImage(ghost, 12, 12)
               setTimeout(() => document.body.removeChild(ghost), 0)
@@ -246,9 +245,9 @@ export function FileExplorerRow({
             {node.name}
           </span>
           {showLoadError ? (
-            <span className="w-0 flex-1 truncate text-destructive" title={loadError}>
-              {loadError}
-            </span>
+            <TextTooltip text={loadError}>
+              <span className="w-0 flex-1 truncate text-destructive">{loadError}</span>
+            </TextTooltip>
           ) : null}
           {nodeStatus ? (
             <span

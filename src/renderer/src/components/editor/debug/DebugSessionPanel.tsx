@@ -9,6 +9,7 @@ import {
   selectActiveDebugSession,
   useDebugSessionStore
 } from '@/store/debug/use-debug-session-store'
+import { TextTooltip } from '@/components/ui/tooltip'
 
 export function DebugSessionPanel({
   layout = 'horizontal'
@@ -122,22 +123,20 @@ export function DebugSessionPanel({
             {activeExceptionFilters.map((f) => {
               const active = choices[f.filter] ?? f.default
               return (
-                <label
-                  key={f.filter}
-                  title={f.description ?? f.label}
-                  className="flex cursor-pointer items-center gap-1 text-[10px] text-muted-foreground hover:text-foreground"
-                >
-                  <input
-                    type="checkbox"
-                    checked={active}
-                    disabled={pendingChoices !== null}
-                    onChange={(event) =>
-                      void setExceptionFilter(f.filter, event.currentTarget.checked)
-                    }
-                    className="size-3"
-                  />
-                  <span>{f.label}</span>
-                </label>
+                <TextTooltip key={f.filter} text={f.description ?? f.label}>
+                  <label className="flex cursor-pointer items-center gap-1 text-[10px] text-muted-foreground hover:text-foreground">
+                    <input
+                      type="checkbox"
+                      checked={active}
+                      disabled={pendingChoices !== null}
+                      onChange={(event) =>
+                        void setExceptionFilter(f.filter, event.currentTarget.checked)
+                      }
+                      className="size-3"
+                    />
+                    <span>{f.label}</span>
+                  </label>
+                </TextTooltip>
               )
             })}
           </div>
@@ -223,21 +222,22 @@ export function DebugSessionPanel({
             )}
             className="min-w-0 flex-1 rounded border border-border/70 bg-background px-2 py-0.5 font-mono text-[11px] text-foreground outline-none focus:border-primary"
           />
-          <button
-            type="button"
-            title={t('auto.components.editor.debug.addWatchTitle', 'Add to Watches')}
-            onClick={() => {
-              if (!watchDraft.trim()) {
-                return
-              }
-              const expr = watchDraft
-              setWatchDraft('')
-              void addWatch(expr)
-            }}
-            className="rounded border border-border/70 p-1 text-muted-foreground hover:text-foreground"
-          >
-            <Plus className="size-3" />
-          </button>
+          <TextTooltip text={t('auto.components.editor.debug.addWatchTitle', 'Add to Watches')}>
+            <button
+              type="button"
+              onClick={() => {
+                if (!watchDraft.trim()) {
+                  return
+                }
+                const expr = watchDraft
+                setWatchDraft('')
+                void addWatch(expr)
+              }}
+              className="rounded border border-border/70 p-1 text-muted-foreground hover:text-foreground"
+            >
+              <Plus className="size-3" />
+            </button>
+          </TextTooltip>
         </div>
       </div>
 
@@ -246,14 +246,15 @@ export function DebugSessionPanel({
           <span className="text-[11px] font-medium text-muted-foreground">
             {t('auto.components.editor.debug.consoleTitle', 'Console / Eval')}
           </span>
-          <button
-            type="button"
-            title={t('auto.components.editor.debug.clearConsoleTitle', 'Clear Console')}
-            onClick={clearConsole}
-            className="text-muted-foreground hover:text-foreground"
-          >
-            <Trash2 className="size-3" />
-          </button>
+          <TextTooltip text={t('auto.components.editor.debug.clearConsoleTitle', 'Clear Console')}>
+            <button
+              type="button"
+              onClick={clearConsole}
+              className="text-muted-foreground hover:text-foreground"
+            >
+              <Trash2 className="size-3" />
+            </button>
+          </TextTooltip>
         </div>
         <div
           className={cn(
