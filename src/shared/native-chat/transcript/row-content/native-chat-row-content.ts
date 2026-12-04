@@ -47,7 +47,7 @@ function derive(blocks: readonly NativeChatBlock[]) {
     tools: split.tools,
     subagentGroups: groups,
     backgroundTasks: tasks,
-    hasText: prose.some((block) => isTextBlock(block) && block.text.length > 0),
+    hasText: prose.some((block) => isTextBlock(block) && block.text.trim().length > 0),
     hasImages: prose.some((block) => block.type === 'image-ref')
   }
   // One shared accessor preserves the fast row shape without building offscreen text.
