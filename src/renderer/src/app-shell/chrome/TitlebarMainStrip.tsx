@@ -50,8 +50,7 @@ export function TitlebarMainStrip({ layout }: { layout: AppChromeLayout }): Reac
           </TooltipContent>
         </Tooltip>
       )}
-      {/* The open sidebar already renders its close button. */}
-      {layout.showRightSidebarControls &&
+      {layout.showToolsSidebarToggle &&
       !layout.rightSidebarOpen &&
       layout.toolsSidebarSide === 'right' ? (
         <RightSidebarToggle />

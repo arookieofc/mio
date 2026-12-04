@@ -41,6 +41,7 @@
     "resources": {
       "../../LICENSE": "LICENSE.txt",
       "../../resources/licenses/openidea": "licenses/openidea",
+      "../../src/renderer/src/assets/jetbrains-icons/LICENSE.md": "licenses/jetbrains-file-icons/LICENSE.md",
       "../../resources/tray": "tray",
       "../resources/miod": "miod",
       "../resources/runtimes": "runtimes",

@@ -1,26 +1,31 @@
 import type { OpenIdeaEditorContext } from '@/lib/editor/file-operations/editor-language-host'
 import { resolveEditorHost } from '@/lib/editor/file-operations/editor-language-host'
 import { toRuntimeExecutionHostId } from '../../../../../shared/execution-host/execution-host'
-import { openWorkspaceEditorDialog, workspaceEditorActions } from '../workspace-editor-actions'
-import { debugFileKey } from '@/store/debug/debug-file-owner'
+import { openWorkspaceEditorDialog } from '../workspace-editor-actions'
 import { MANUAL_LAUNCH_PRESET, useDebugLaunchPresets } from './use-debug-launch-presets'
 import { useImperativeHandle, useState, type Ref } from 'react'
-import { Ban, Bug, CircleDot, Play, Plug } from 'lucide-react'
+import { Bug, CircleDot, Ellipsis, ListChecks, Pause, Play, Plug, Square } from 'lucide-react'
 import { Button } from '../../ui/button'
-import { DebugActiveControls } from './DebugActiveControls'
+import {
+  DropdownMenu,
+  DropdownMenuCheckboxItem,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger
+} from '../../ui/dropdown-menu'
+import { EditorDebugLaunchSlot } from './EditorDebugLaunchSlot'
 import { DebugMissingAdapterBanner } from './DebugAdaptersSection'
 import { DebugAttachProcessDialog } from './DebugAttachProcessDialog'
 import { DebugBreakpointsDialog } from './DebugBreakpointsDialog'
 import { DebugLaunchConfigPopover } from './DebugLaunchConfigPopover'
 import { useTranslate } from '@/i18n/use-translate'
-import { cn } from '@/lib/class-names'
 import {
   inferAdapterForFile,
   useDebugSessionStore,
   type DebugAdapterId
 } from '@/store/debug/use-debug-session-store'
 import type { DebugStepInTarget } from '@/store/debug/debug-session-types'
-import { TextTooltip } from '@/components/ui/tooltip'
 
 const ADAPTER_IDS: readonly DebugAdapterId[] = [
   'debugpy',
@@ -35,13 +40,11 @@ const ADAPTER_IDS: readonly DebugAdapterId[] = [
 export function EditorDebugBar({
   context,
   relativePath,
-  launchRef,
-  onSmartStepInto
+  launchRef
 }: {
   context: OpenIdeaEditorContext
   relativePath: string
   launchRef: Ref<() => void>
-  onSmartStepInto?: () => void
 }): React.JSX.Element {
   const { filePath, worktreeId, workspaceRoot } = context
   const [manualAdapter, setManualAdapter] = useState<DebugAdapterId | null>(null)
@@ -63,26 +66,16 @@ export function EditorDebugBar({
     rdbg: t('auto.components.editor.debug.adapterRuby', 'Ruby (rdbg)')
   }
 
-  const sessionsById = useDebugSessionStore((s) => s.sessionsById)
-  const activeSessionId = useDebugSessionStore((s) => s.activeSessionId)
   const status = useDebugSessionStore((s) => s.status)
-  const capabilities = useDebugSessionStore((s) => s.capabilities)
   const smartStep = useDebugSessionStore((s) => s.smartStep)
   const breakpointsMuted = useDebugSessionStore((s) => s.breakpointsMuted)
   const lastError = useDebugSessionStore((s) => s.lastError)
-  const fileKey = debugFileKey(context)
-  const bpCount = useDebugSessionStore((s) => s.breakpointsByFile[fileKey]?.length ?? 0)
 
   const setBreakpointsMuted = useDebugSessionStore((s) => s.setBreakpointsMuted)
   const startSession = useDebugSessionStore((s) => s.startSession)
   const stopSession = useDebugSessionStore((s) => s.stopSession)
-  const selectSession = useDebugSessionStore((s) => s.selectSession)
   const resume = useDebugSessionStore((s) => s.resume)
   const pause = useDebugSessionStore((s) => s.pause)
-  const stepOver = useDebugSessionStore((s) => s.stepOver)
-  const stepInto = useDebugSessionStore((s) => s.stepInto)
-  const stepOut = useDebugSessionStore((s) => s.stepOut)
-  const startSmartStepInto = useDebugSessionStore((s) => s.startSmartStepInto)
   const chooseSmartStepTarget = useDebugSessionStore((s) => s.chooseSmartStepTarget)
   const cancelSmartStep = useDebugSessionStore((s) => s.cancelSmartStep)
   const target = resolveEditorHost(context)
@@ -96,7 +89,6 @@ export function EditorDebugBar({
   const discoveredConfigs = presets.configs
   const isActive = status === 'starting' || status === 'running' || status === 'stopped'
   const isStopped = status === 'stopped'
-  const sessionsList = Object.values(sessionsById)
   const activeAdapter = manualAdapter ?? inferAdapterForFile(filePath)
   const matchedPreset = presets.selected
   const selectorValue = matchedPreset?.id ?? MANUAL_LAUNCH_PRESET
@@ -146,180 +138,196 @@ export function EditorDebugBar({
     </Button>
   )
 
+  const launchLabel =
+    (matchedPreset?.request ?? requestMode) === 'attach'
+      ? t('auto.components.editor.debug.attachAction', 'Attach')
+      : matchedPreset
+        ? t('auto.components.editor.debug.debugAction', 'Debug')
+        : t('auto.components.editor.debug.debugFileAction', 'Debug File')
+  const runLabel = t('projectRun.title', 'Run and Test')
+  const executionLabel = isStopped
+    ? t('auto.components.editor.debug.continueTitle', 'Continue')
+    : t('auto.components.editor.debug.pauseTitle', 'Pause')
+  const stopLabel = t('auto.components.editor.debug.stopTitle', 'Stop Debug')
+  const moreLabel = t('auto.components.editor.debug.moreActions', 'Run and debug actions')
+  const selectClassName =
+    'h-7 w-full min-w-0 rounded-md border border-input bg-background px-2 text-xs text-foreground focus-visible:outline-2 focus-visible:outline-ring'
+
   return (
-    <div className="flex shrink-0 flex-col border-b border-border bg-card/80">
-      <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-1.5 text-xs">
-        <div className="flex flex-wrap items-center gap-2">
-          {worktreeId &&
-            workspaceEditorActions(t).map(({ modal, icon: Icon, label }) => (
-              <Button
-                key={modal}
-                type="button"
-                size="xs"
-                variant="outline"
-                disabled={!editorHost}
-                onClick={() =>
-                  editorHost && openWorkspaceEditorDialog(modal, worktreeId, editorHost)
-                }
-              >
-                <Icon aria-hidden="true" />
-                {label}
-              </Button>
-            ))}
-        </div>
-        <div className="flex min-w-0 flex-wrap items-center gap-2">
-          <Bug className="size-3.5 text-primary" />
-
-          {discoveredConfigs.length > 0 ? (
-            <select
-              aria-label={t('auto.components.editor.debug.launchPresetLabel', 'Launch Config')}
-              disabled={isActive}
-              value={selectorValue}
-              onChange={(e) => presets.select(e.target.value)}
-              className="h-6 max-w-52 rounded border border-border/70 bg-background px-1.5 text-[11px] text-foreground outline-none focus:border-primary disabled:opacity-50"
-            >
-              {discoveredConfigs.map((cfg) => (
-                <option key={cfg.id} value={cfg.id}>
-                  [{cfg.source}] {cfg.name}
-                </option>
-              ))}
-              <option value={MANUAL_LAUNCH_PRESET}>
-                {t('auto.components.editor.debug.manualConfigOption', 'Custom Adapter...')}
-              </option>
-            </select>
-          ) : null}
-
-          {!matchedPreset ? (
-            <select
-              aria-label={t('auto.components.editor.debug.adapterLabel', 'Debug Adapter')}
-              disabled={isActive}
-              value={activeAdapter}
-              onChange={(e) => {
-                const next = ADAPTER_IDS.find((id) => id === e.target.value)
-                if (next) {
-                  setManualAdapter(next)
-                }
-              }}
-              className="h-6 rounded border border-border/70 bg-background px-1.5 text-[11px] text-foreground outline-none focus:border-primary disabled:opacity-50"
-            >
-              {ADAPTER_IDS.map((id) => (
-                <option key={id} value={id}>
-                  {adapterLabels[id]}
-                </option>
-              ))}
-            </select>
-          ) : null}
-
+    <>
+      <EditorDebugLaunchSlot>
+        <div className="flex shrink-0 items-center justify-end gap-0.5">
           {!isActive ? (
+            <DebugLaunchConfigPopover
+              summary={matchedPreset?.name ?? adapterLabels[activeAdapter]}
+              requestMode={requestMode}
+              argsText={argsText}
+              cwdOverride={cwdOverride}
+              extraJson={extraJson}
+              onChangeRequestMode={setRequestMode}
+              onChangeArgsText={setArgsText}
+              onChangeCwdOverride={setCwdOverride}
+              onChangeExtraJson={setExtraJson}
+            >
+              {discoveredConfigs.length > 0 ? (
+                <label className="block space-y-1">
+                  <span className="text-2xs text-muted-foreground">
+                    {t('auto.components.editor.debug.launchPresetLabel', 'Launch Config')}
+                  </span>
+                  <select
+                    value={selectorValue}
+                    onChange={(event) => presets.select(event.target.value)}
+                    className={selectClassName}
+                  >
+                    {discoveredConfigs.map((cfg) => (
+                      <option key={cfg.id} value={cfg.id}>
+                        [{cfg.source}] {cfg.name}
+                      </option>
+                    ))}
+                    <option value={MANUAL_LAUNCH_PRESET}>
+                      {t('auto.components.editor.debug.manualConfigOption', 'Custom Adapter...')}
+                    </option>
+                  </select>
+                </label>
+              ) : null}
+              {!matchedPreset ? (
+                <label className="block space-y-1">
+                  <span className="text-2xs text-muted-foreground">
+                    {t('auto.components.editor.debug.adapterLabel', 'Debug Adapter')}
+                  </span>
+                  <select
+                    value={activeAdapter}
+                    onChange={(event) => {
+                      const adapter = ADAPTER_IDS.find((id) => id === event.target.value)
+                      if (adapter) {
+                        setManualAdapter(adapter)
+                      }
+                    }}
+                    className={selectClassName}
+                  >
+                    {ADAPTER_IDS.map((id) => (
+                      <option key={id} value={id}>
+                        {adapterLabels[id]}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              ) : null}
+            </DebugLaunchConfigPopover>
+          ) : null}
+          {worktreeId && (
+            <Button
+              type="button"
+              size="icon-xs"
+              variant="ghost"
+              aria-label={runLabel}
+              title={runLabel}
+              disabled={!editorHost}
+              onClick={() =>
+                editorHost && openWorkspaceEditorDialog('project-run', worktreeId, editorHost)
+              }
+            >
+              <Play aria-hidden="true" />
+            </Button>
+          )}
+
+          {isActive ? (
             <>
-              <Button
-                type="button"
-                size="xs"
-                variant="outline"
-                disabled={presets.loading}
-                onClick={handleLaunch}
-              >
-                <Play className="size-3 text-status-success" />
-                {matchedPreset
-                  ? matchedPreset.request === 'attach'
-                    ? t('auto.components.editor.debug.attachAction', 'Attach')
-                    : t('auto.components.editor.debug.debugAction', 'Debug')
-                  : requestMode === 'attach'
-                    ? t('auto.components.editor.debug.attachAction', 'Attach')
-                    : t('auto.components.editor.debug.debugFileAction', 'Debug File')}
-              </Button>
-              <DebugLaunchConfigPopover
-                requestMode={requestMode}
-                argsText={argsText}
-                cwdOverride={cwdOverride}
-                extraJson={extraJson}
-                onChangeRequestMode={setRequestMode}
-                onChangeArgsText={setArgsText}
-                onChangeCwdOverride={setCwdOverride}
-                onChangeExtraJson={setExtraJson}
-              />
               <Button
                 type="button"
                 size="icon-xs"
                 variant="ghost"
-                title={t('auto.components.editor.debug.attachProcessTitle', 'Attach to Process')}
-                onClick={() => setAttachOpen(true)}
+                aria-label={executionLabel}
+                title={executionLabel}
+                disabled={status === 'starting'}
+                onClick={isStopped ? resume : pause}
               >
-                <Plug className="size-3.5" />
+                {isStopped ? (
+                  <Play aria-hidden="true" className="text-status-success" />
+                ) : (
+                  <Pause aria-hidden="true" />
+                )}
+              </Button>
+              <Button
+                type="button"
+                size="icon-xs"
+                variant="ghost"
+                aria-label={stopLabel}
+                title={stopLabel}
+                onClick={stopSession}
+              >
+                <Square aria-hidden="true" className="fill-destructive text-destructive" />
               </Button>
             </>
           ) : (
-            <DebugActiveControls
-              sessionsList={sessionsList}
-              activeSessionId={activeSessionId}
-              isStopped={isStopped}
-              capabilities={capabilities}
-              onSelectSession={(id) => void selectSession(id)}
-              onResume={() => void resume()}
-              onPause={() => void pause()}
-              onStepOver={() => void stepOver()}
-              onStepInto={() => void stepInto()}
-              onSmartStepInto={() => {
-                if (onSmartStepInto) {
-                  onSmartStepInto()
-                } else {
-                  void startSmartStepInto(null)
-                }
-              }}
-              onStepOut={() => void stepOut()}
-              onStop={() => void stopSession()}
-            />
+            <Button
+              type="button"
+              size="icon-xs"
+              variant="ghost"
+              aria-label={launchLabel}
+              title={launchLabel}
+              disabled={presets.loading}
+              onClick={handleLaunch}
+            >
+              <Bug aria-hidden="true" className="text-status-success" />
+            </Button>
           )}
 
-          <div className="flex items-center gap-1">
-            <Button
-              type="button"
-              size="icon-xs"
-              variant="ghost"
-              aria-pressed={breakpointsMuted}
-              title={
-                breakpointsMuted
-                  ? t('auto.components.editor.debug.unmuteBreakpointsTitle', 'Unmute Breakpoints')
-                  : t('auto.components.editor.debug.muteBreakpointsTitle', 'Mute Breakpoints')
-              }
-              onClick={() => void setBreakpointsMuted(!breakpointsMuted)}
-            >
-              <Ban
-                className={cn(
-                  'size-3',
-                  breakpointsMuted ? 'text-status-warning' : 'text-muted-foreground'
-                )}
-              />
-            </Button>
-            <Button
-              type="button"
-              size="icon-xs"
-              variant="ghost"
-              title={t('auto.components.editor.debug.viewBreakpointsTitle', 'View Breakpoints')}
-              onClick={() => setBreakpointsOpen(true)}
-            >
-              <CircleDot className="size-3 text-muted-foreground" />
-            </Button>
-            <span className="font-mono text-[11px] text-muted-foreground">
-              {bpCount > 0
-                ? t('auto.components.editor.debug.breakpointCount', '{{count}} bp', {
-                    count: bpCount
-                  })
-                : t(
-                    'auto.components.editor.debug.breakpointHint',
-                    'Click gutter to set breakpoint'
-                  )}
-            </span>
-          </div>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button
+                type="button"
+                size="icon-xs"
+                variant="ghost"
+                aria-label={moreLabel}
+                title={moreLabel}
+              >
+                <Ellipsis aria-hidden="true" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              {worktreeId && (
+                <DropdownMenuItem
+                  disabled={!editorHost}
+                  onSelect={() =>
+                    editorHost &&
+                    openWorkspaceEditorDialog('project-problems', worktreeId, editorHost)
+                  }
+                >
+                  <ListChecks aria-hidden="true" />
+                  {t('projectProblems.title', 'Workspace problems')}
+                </DropdownMenuItem>
+              )}
+              {!isActive ? (
+                <DropdownMenuItem onSelect={() => setAttachOpen(true)}>
+                  <Plug aria-hidden="true" />
+                  {t('auto.components.editor.debug.attachProcessTitle', 'Attach to Process')}
+                </DropdownMenuItem>
+              ) : null}
+              {worktreeId || !isActive ? <DropdownMenuSeparator /> : null}
+              <DropdownMenuCheckboxItem
+                checked={breakpointsMuted}
+                onCheckedChange={(muted) => void setBreakpointsMuted(muted)}
+              >
+                {t('auto.components.editor.debug.muteBreakpointsTitle', 'Mute Breakpoints')}
+              </DropdownMenuCheckboxItem>
+              <DropdownMenuItem onSelect={() => setBreakpointsOpen(true)}>
+                <CircleDot aria-hidden="true" />
+                {t('auto.components.editor.debug.viewBreakpointsTitle', 'View Breakpoints')}
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
         </div>
+      </EditorDebugLaunchSlot>
 
-        {lastError ? (
-          <TextTooltip text={lastError}>
-            <span className="max-w-xs truncate text-[11px] text-destructive">{lastError}</span>
-          </TextTooltip>
-        ) : null}
-      </div>
-
+      {lastError ? (
+        <div
+          role="alert"
+          className="scrollbar-sleek max-h-24 overflow-auto border-b border-border bg-card px-3 py-1 text-xs wrap-anywhere text-destructive"
+        >
+          {lastError}
+        </div>
+      ) : null}
       <DebugMissingAdapterBanner context={context} />
 
       {smartStep && !smartStep.inline ? (
@@ -341,6 +349,6 @@ export function EditorDebugBar({
         context={context}
       />
       <DebugBreakpointsDialog open={breakpointsOpen} onOpenChange={setBreakpointsOpen} />
-    </div>
+    </>
   )
 }

@@ -18927,11 +18927,7 @@
           "attachAction": "Attach",
           "breakpointConditionLabel": "Condition",
           "breakpointConditionPlaceholder": "e.g. count > 10",
-          "breakpointCount": "{{count}} bp",
-          "breakpointCount_one": "{{count}} bp",
-          "breakpointCount_other": "{{count}} bp",
           "breakpointEnabledLabel": "Enabled",
-          "breakpointHint": "Click gutter to set breakpoint",
           "breakpointHitCountLabel": "Hit Count",
           "breakpointHitCountPlaceholder": "e.g. 5 or >= 3",
           "breakpointLogMessageLabel": "Log Message",
@@ -18960,6 +18956,7 @@
           "modeAttach": "Attach (附加运行中进程)",
           "modeLabel": "模式",
           "modeLaunch": "Launch (启动当前文件)",
+          "moreActions": "Run and debug actions",
           "muteBreakpointsTitle": "Mute Breakpoints",
           "pausedOnException": "Paused on exception",
           "noFrames": "No frames",
@@ -25394,6 +25391,7 @@
     "refresh": "Refresh"
   },
   "ideDocument": {
+    "completionUnavailable": "Language completion is unavailable for this file.",
     "unavailable": "The IDE service is unavailable for this file.",
     "format": "Format Document",
     "selection": "Format Selection",
@@ -32052,6 +32050,10 @@
     }
   },
   "activityBar": {
+    "leftTools": "Tools on the left",
+    "rightTools": "Tools on the right",
+    "moveToLeft": "Move to left",
+    "moveToRight": "Move to right",
     "moveUp": "Move up",
     "moveDown": "Move down",
     "hide": "Hide",

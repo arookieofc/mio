@@ -1,6 +1,7 @@
 import { resolveEditorHost, type OpenIdeaEditorContext } from './openidea-editor-route'
 import type { OpenIdeaEditorDocument } from './openidea-editor-document'
 import { createOpenIdeaCompletionSource } from './openidea-completion'
+import { showCompletionUnavailable } from './openidea-completion-availability'
 import type { Extension } from '@codemirror/state'
 import { hoverTooltip, type EditorView } from '@codemirror/view'
 import {
@@ -181,26 +182,43 @@ function mapLspKindToCmType(kind: string): string {
   return kind
 }
 
+function completionTrigger(context: CompletionContext, language: string): string | null {
+  const before = context.state.sliceDoc(Math.max(0, context.pos - 128), context.pos)
+  const character = before.slice(-1)
+  if (/[./@]/.test(character) && !before.endsWith('..')) {
+    return character
+  }
+  if (character === ':' || before.endsWith('->')) {
+    return character
+  }
+  return language === 'java' && /@[\w$.]+\s*\($/.test(before) ? '(' : null
+}
+
 export function createCodeCompletionSource(
   getContext: () => CodeIntelligenceContext,
   ideDocument?: OpenIdeaEditorDocument
 ): (context: CompletionContext) => Promise<CompletionResult | null> {
   const openIdea = createOpenIdeaCompletionSource(ideDocument)
   return async (context) => {
-    const word = context.matchBefore(/[\p{L}\p{N}_$]+/u)
-    const triggerMatch = context.matchBefore(/[.:/]$/u)
-    if (!context.explicit && !word && !triggerMatch) {
+    if (context.state.readOnly) {
       return null
     }
     const ctx = getContext()
-    const result = await openIdea(ctx, context, word?.from ?? context.pos).catch(() => null)
+    const word = context.matchBefore(/[\p{L}\p{N}\p{M}_$]+/u)
+    const trigger = completionTrigger(context, ctx.language)
+    if (!context.explicit && !word && !trigger) {
+      return null
+    }
+    const result = await openIdea(ctx, context, word?.from ?? context.pos, trigger).catch(
+      () => null
+    )
     if (context.aborted) {
       return null
     }
-    if (result !== 'legacy') {
+    if (!result || (result !== 'legacy' && !('unavailable' in result))) {
       return result ?? completeAnyWord(context)
     }
-    if (isTauriNativeHost()) {
+    if (isTauriNativeHost() && (result === 'legacy' || result.allowNative)) {
       const { line, column } = posToLineCol(context.state.doc, context.pos)
       const items = await invokeNative<CodeCompletionItem[]>('poc_lsp_completion', {
         filePath: ctx.filePath,
@@ -208,10 +226,13 @@ export function createCodeCompletionSource(
         language: ctx.language,
         line,
         column,
-        triggerCharacter: triggerMatch ? triggerMatch.text : null,
+        triggerCharacter: trigger,
         text: context.state.doc.toString()
       }).catch(() => [])
 
+      if (context.aborted) {
+        return null
+      }
       if (items.length > 0) {
         const from = word ? word.from : context.pos
         const options: Completion[] = items.map((item) => ({
@@ -230,6 +251,9 @@ export function createCodeCompletionSource(
         }))
         return { from, options, validFor: /^[\p{L}\p{N}_$]*$/u }
       }
+    }
+    if (result !== 'legacy' && context.explicit) {
+      showCompletionUnavailable(result.unavailable, ctx.worktreeId, ctx.language)
     }
     return completeAnyWord(context)
   }

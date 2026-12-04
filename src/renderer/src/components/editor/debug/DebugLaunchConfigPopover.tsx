@@ -1,9 +1,12 @@
-import { Settings2 } from 'lucide-react'
+import { ChevronDown, Settings2 } from 'lucide-react'
+import type { ReactNode } from 'react'
 import { Button } from '../../ui/button'
 import { Popover, PopoverContent, PopoverTrigger } from '../../ui/popover'
 import { useTranslate } from '@/i18n/use-translate'
 
 export function DebugLaunchConfigPopover({
+  summary,
+  children,
   requestMode,
   argsText,
   cwdOverride,
@@ -13,6 +16,8 @@ export function DebugLaunchConfigPopover({
   onChangeCwdOverride,
   onChangeExtraJson
 }: {
+  summary: string
+  children: ReactNode
   requestMode: 'launch' | 'attach'
   argsText: string
   cwdOverride: string
@@ -23,24 +28,23 @@ export function DebugLaunchConfigPopover({
   onChangeExtraJson: (val: string) => void
 }): React.JSX.Element {
   const t = useTranslate()
+  const label = t('auto.components.editor.debug.launchConfigTitle', 'Debug Launch Config')
   return (
     <Popover>
       <PopoverTrigger asChild>
-        <Button
-          type="button"
-          size="icon-xs"
-          variant="ghost"
-          title={t('auto.components.editor.debug.launchConfigTitle', 'Debug Launch Config')}
-        >
-          <Settings2 className="size-3.5" />
+        <Button type="button" size="xs" variant="outline" aria-label={label} title={summary}>
+          <Settings2 aria-hidden="true" />
+          <span className="max-w-40 truncate @max-[356px]/tab-strip:sr-only">{summary}</span>
+          <ChevronDown aria-hidden="true" className="@max-[356px]/tab-strip:hidden" />
         </Button>
       </PopoverTrigger>
-      <PopoverContent align="start" className="w-80">
+      <PopoverContent align="end" className="w-80 max-w-[calc(100vw-1rem)]">
         <div className="space-y-2 p-3 text-xs">
           <div className="font-medium text-foreground">
             {t('auto.components.editor.debug.launchConfigHeading', '启动配置')}
           </div>
-          <div className="flex items-center gap-2">
+          {children}
+          <label className="flex items-center gap-2">
             <span className="w-14 shrink-0 text-[11px] text-muted-foreground">
               {t('auto.components.editor.debug.modeLabel', '模式')}
             </span>
@@ -61,8 +65,8 @@ export function DebugLaunchConfigPopover({
                 {t('auto.components.editor.debug.modeAttach', 'Attach (附加运行中进程)')}
               </option>
             </select>
-          </div>
-          <div className="flex items-center gap-2">
+          </label>
+          <label className="flex items-center gap-2">
             <span className="w-14 shrink-0 text-[11px] text-muted-foreground">
               {t('auto.components.editor.debug.argsLabel', '参数')}
             </span>
@@ -73,8 +77,8 @@ export function DebugLaunchConfigPopover({
               placeholder={t('auto.components.editor.debug.argsPlaceholder', '--port 3000')}
               className="h-7 flex-1 rounded border border-border/70 bg-background px-2 font-mono text-[11px] text-foreground outline-none focus:border-primary"
             />
-          </div>
-          <div className="flex items-center gap-2">
+          </label>
+          <label className="flex items-center gap-2">
             <span className="w-14 shrink-0 text-[11px] text-muted-foreground">
               {t('auto.components.editor.debug.cwdLabel', '目录')}
             </span>
@@ -85,14 +89,14 @@ export function DebugLaunchConfigPopover({
               placeholder={t('auto.components.editor.debug.cwdPlaceholder', '默认当前文件所在目录')}
               className="h-7 flex-1 rounded border border-border/70 bg-background px-2 font-mono text-[11px] text-foreground outline-none focus:border-primary"
             />
-          </div>
-          <div className="space-y-1">
-            <div className="text-[11px] text-muted-foreground">
+          </label>
+          <label className="block space-y-1">
+            <span className="text-2xs text-muted-foreground">
               {t(
                 'auto.components.editor.debug.extraJsonLabel',
                 '额外 DAP JSON（可选，如 stopOnEntry / port）'
               )}
-            </div>
+            </span>
             <input
               type="text"
               value={extraJson}
@@ -103,7 +107,7 @@ export function DebugLaunchConfigPopover({
               )}
               className="h-7 w-full rounded border border-border/70 bg-background px-2 font-mono text-[11px] text-foreground outline-none focus:border-primary"
             />
-          </div>
+          </label>
         </div>
       </PopoverContent>
     </Popover>

@@ -1,4 +1,4 @@
-import { memo, Suspense, useCallback, useRef } from 'react'
+import { memo, Suspense, useCallback, useRef, useState } from 'react'
 import { lazyWithRetry as lazy } from '@/app-shell/startup/lazy-with-retry'
 import { useTranslate } from '@/i18n/use-translate'
 import { useAppStore } from '@/store/index'
@@ -200,6 +200,8 @@ export function AppWorkspaceShell(props: {
     [setOpenWithFocus]
   )
   const toolsOnLeft = layout.toolsOnLeft
+  const [leftToolsDock, setLeftToolsDock] = useState<HTMLDivElement | null>(null)
+  const [rightToolsDock, setRightToolsDock] = useState<HTMLDivElement | null>(null)
   const toolsSidebar = layout.showRightSidebarControls ? (
     <RecoverableRenderErrorBoundary
       boundaryId="right-sidebar"
@@ -216,8 +218,9 @@ export function AppWorkspaceShell(props: {
       )}
     >
       <RightSidebar
-        side={layout.toolsSidebarSide}
-        reserveTitlebarSpace={layout.headerOverTools && layout.leftTitlebarChromeLayout.shouldMount}
+        defaultSide={layout.toolsSidebarSide}
+        leftDock={leftToolsDock}
+        rightDock={rightToolsDock}
       />
     </RecoverableRenderErrorBoundary>
   ) : null
@@ -240,22 +243,27 @@ export function AppWorkspaceShell(props: {
         className="flex flex-row flex-1 min-h-0 overflow-hidden"
         data-rail-page-active={layout.listHiddenByRailPage ? '' : undefined}
       >
-        {layout.headerOverTools ? (
-          <div data-left-tool-column="" className="relative flex min-h-0 shrink-0">
-            {layout.leftTitlebarChromeLayout.shouldMount ? (
-              <div
-                className={`titlebar-left absolute top-0 left-0 z-10${
-                  !layout.rightSidebarOpen
-                    ? ' titlebar-left-floating w-max border-r border-border'
-                    : ' right-0 min-w-max border-r border-border'
-                }`}
-              >
-                {titlebarLeftControls}
-              </div>
-            ) : null}
-            {toolsSidebar}
-          </div>
-        ) : null}
+        <div data-left-tool-column="" className="relative flex min-h-0 shrink-0">
+          {layout.headerOverTools && layout.leftTitlebarChromeLayout.shouldMount ? (
+            <div
+              className={`titlebar-left absolute top-0 left-0 z-10${
+                !layout.leftToolsPanelOpen
+                  ? ' titlebar-left-floating w-max border-r border-border'
+                  : ' right-0 min-w-max border-r border-border'
+              }`}
+            >
+              {titlebarLeftControls}
+            </div>
+          ) : null}
+          <div
+            ref={setLeftToolsDock}
+            className={`relative flex min-h-0 shrink-0${
+              layout.headerOverTools && layout.leftTitlebarChromeLayout.shouldMount
+                ? ' bg-sidebar pt-(--app-header-height)'
+                : ''
+            }`}
+          />
+        </div>
         {/* Keep the non-workspace titlebar from spanning the right sidebar. */}
         <div className="flex flex-col flex-1 min-w-0 min-h-0">
           {/* Workspace tab groups reach the top; other pages retain the titlebar. */}
@@ -306,20 +314,22 @@ export function AppWorkspaceShell(props: {
               ) : null}
               <div className="relative flex flex-1 min-w-0 min-h-0 overflow-hidden">
                 {/* Match the open sidebar header’s alignment to prevent toggle jitter. */}
-                {!toolsOnLeft && showsFloatingRightSidebarToggle(layout) && (
-                  <div
-                    className="absolute top-0 z-10 flex h-(--app-header-height) items-center"
-                    style={
-                      {
-                        // Why: --window-controls-width keeps the toggle clear of the fixed window-controls overlay (138px on custom chrome, 0px otherwise); no internal spacer — one would cover the pane-actions Ellipsis button with an unclickable div.
-                        right: 'var(--window-controls-width)',
-                        WebkitAppRegion: 'no-drag'
-                      } as React.CSSProperties
-                    }
-                  >
-                    <RightSidebarToggle />
-                  </div>
-                )}
+                {layout.showToolsSidebarToggle &&
+                  !toolsOnLeft &&
+                  showsFloatingRightSidebarToggle(layout) && (
+                    <div
+                      className="absolute top-0 z-10 flex h-(--app-header-height) items-center"
+                      style={
+                        {
+                          // Why: --window-controls-width keeps the toggle clear of the fixed window-controls overlay (138px on custom chrome, 0px otherwise); no internal spacer — one would cover the pane-actions Ellipsis button with an unclickable div.
+                          right: 'var(--window-controls-width)',
+                          WebkitAppRegion: 'no-drag'
+                        } as React.CSSProperties
+                      }
+                    >
+                      <RightSidebarToggle />
+                    </div>
+                  )}
                 <div
                   ref={pageColumnRef}
                   data-app-page-column=""
@@ -368,8 +378,8 @@ export function AppWorkspaceShell(props: {
             </div>
           </div>
         </div>
-        {/* Retain the shell for stable layout while heavy panels disconnect; tasks can unmount it. */}
-        {toolsOnLeft ? null : toolsSidebar}
+        <div ref={setRightToolsDock} className="relative flex min-h-0 shrink-0" />
+        {toolsSidebar}
       </div>
     </RecoverableRenderErrorBoundary>
   )

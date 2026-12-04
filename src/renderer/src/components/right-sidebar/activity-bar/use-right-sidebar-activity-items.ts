@@ -46,9 +46,11 @@ export type RightSidebarActivityItems = {
 }
 
 export function useRightSidebarActivityItems({
-  rightSidebarOpen
+  rightSidebarOpen,
+  keepRailVisible = false
 }: {
   rightSidebarOpen: boolean
+  keepRailVisible?: boolean
 }): RightSidebarActivityItems {
   const t = useTranslate()
   const languageRevision = useUiLanguageRevision()
@@ -56,7 +58,9 @@ export function useRightSidebarActivityItems({
   const sourceControlShortcut = useShortcutLabel('sidebar.sourceControl.toggle')
   const checksShortcut = useShortcutLabel('sidebar.checks.toggle')
   const portsShortcut = useShortcutLabel('sidebar.ports.toggle')
-  const activeWorktreeId = useAppStore((s) => (rightSidebarOpen ? s.activeWorktreeId : null))
+  const activeWorktreeId = useAppStore((s) =>
+    rightSidebarOpen || keepRailVisible ? s.activeWorktreeId : null
+  )
   // Hide Git-only tabs for folder workspaces.
   const activeWorktree = useAppStore((s) =>
     activeWorktreeId ? (s.getKnownWorktreeById(activeWorktreeId) ?? null) : null

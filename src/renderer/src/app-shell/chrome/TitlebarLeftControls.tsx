@@ -220,8 +220,8 @@ export function TitlebarLeftControls({ layout }: { layout: AppChromeLayout }): R
         )}
       </div>
       {layout.showRightSidebarControls ? <SidebarLayoutToggle /> : null}
-      {layout.showRightSidebarControls && !rightSidebarOpen ? (
-        <RightSidebarToggle side={layout.toolsSidebarSide} />
+      {layout.showToolsSidebarToggle && !rightSidebarOpen ? (
+        <RightSidebarToggle side={layout.toolsPanelSide} />
       ) : null}
       {/* Why: Back/Forward span worktree + page history, so show the cluster wherever the shortcut is live (hidden in Settings/non-stack views). */}
       {shouldShowWorktreeHistoryControls(activeView) && (

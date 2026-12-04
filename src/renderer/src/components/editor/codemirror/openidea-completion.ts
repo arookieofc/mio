@@ -1,4 +1,5 @@
 import {
+  acceptCompletion,
   closeCompletion,
   pickedCompletion,
   snippet,
@@ -15,9 +16,24 @@ import { sendOpenIdeaDocument } from './openidea-document-rpc'
 import { documentEditOffset, documentTextChanges } from './openidea-text-edits'
 import type { OpenIdeaCompletion } from '../../../../../shared/rpc-contract/editor/openidea-params'
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
-import { createEditorRouteResolver, type OpenIdeaEditorContext } from './openidea-editor-route'
+import {
+  createEditorRouteResolver,
+  type OpenIdeaEditorContext,
+  type OpenIdeaRoute
+} from './openidea-editor-route'
 import type { OpenIdeaEditorDocument } from './openidea-editor-document'
 import { lspSnippetToCm, lspSnippetToPlainWithCaret, snippetVariables } from './openidea-snippet'
+
+let replacingIn: EditorView | undefined
+
+export function replaceWithCompletion(view: EditorView): boolean {
+  replacingIn = view
+  try {
+    return acceptCompletion(view)
+  } finally {
+    replacingIn = undefined
+  }
+}
 
 function insertCandidate(
   view: EditorView,
@@ -27,10 +43,18 @@ function insertCandidate(
   file: string,
   from: number,
   to: number,
+  replace: boolean,
   typeAhead?: { length: number; caret: number }
 ) {
   const start = item.replaceRange ? documentEditOffset(doc, item.replaceRange.start) : from
-  const end = item.replaceRange ? documentEditOffset(doc, item.replaceRange.end) : to
+  let end = item.replaceRange ? documentEditOffset(doc, item.replaceRange.end) : to
+  if (replace && item.replaceRangeTab) {
+    end = Math.max(end, documentEditOffset(doc, item.replaceRangeTab.end))
+  } else if (replace) {
+    const line = doc.lineAt(end)
+    const suffix = doc.sliceString(end, line.to).match(/^[\p{L}\p{N}\p{M}_$]+/u)
+    end += suffix?.[0].length ?? 0
+  }
   const typed = typeAhead?.length ?? 0
   if (typed && (to < start || to > end)) {
     return
@@ -78,13 +102,13 @@ function insertCandidate(
   const text = item.isSnippet
     ? lspSnippetToPlainWithCaret(item.insertText, vars).text
     : item.insertText
-  const replace = afterImports.state.changes({
+  const replacement = afterImports.state.changes({
     from: left,
     to: right,
     insert: text + view.state.sliceDoc(to, to + typed)
   })
   view.dispatch({
-    changes: afterImports.changes.compose(replace),
+    changes: afterImports.changes.compose(replacement),
     selection: { anchor: left + text.length + (typeAhead?.caret ?? 0) },
     annotations
   })
@@ -108,7 +132,9 @@ function toOption(
     return pending
   }
   return {
-    label: item.label,
+    label: item.filterText || item.label,
+    displayLabel: item.filterText && item.filterText !== item.label ? item.label : undefined,
+    sortText: item.sortText ?? undefined,
     detail: item.detail ?? undefined,
     type: item.kind ?? 'text',
     info: resolve
@@ -122,12 +148,13 @@ function toOption(
       if (view.state.doc !== doc || view.state.readOnly) {
         return
       }
+      const replace = replacingIn === view
       const insert = (
         candidate: OpenIdeaCompletion,
         typeAhead?: { length: number; caret: number }
       ) => {
         try {
-          insertCandidate(view, completion, candidate, doc, file, from, to, typeAhead)
+          insertCandidate(view, completion, candidate, doc, file, from, to, replace, typeAhead)
         } catch (error) {
           useCodeIntelligenceStore.getState().showStatusHint({
             text: error instanceof Error ? error.message : String(error),
@@ -177,8 +204,11 @@ export function createOpenIdeaCompletionSource(document?: OpenIdeaEditorDocument
   return async (
     ctx: OpenIdeaEditorContext,
     context: CompletionContext,
-    from: number
-  ): Promise<CompletionResult | 'legacy' | null> => {
+    from: number,
+    trigger: string | null
+  ): Promise<
+    CompletionResult | 'legacy' | { unavailable: OpenIdeaRoute; allowNative: boolean } | null
+  > => {
     const route = await resolve(ctx, context.state.doc.length)
     if (!route || route === 'legacy' || context.aborted) {
       return route === 'legacy' ? route : null
@@ -187,7 +217,6 @@ export function createOpenIdeaCompletionSource(document?: OpenIdeaEditorDocument
     const fallback = target.kind === 'local' ? 'legacy' : null
     const line = context.state.doc.lineAt(context.pos)
     const pos = { line: line.number - 1, col: context.pos - line.from }
-    const trigger = context.matchBefore(/[.:/]$/u)?.text ?? null
     const liveDocument = route.documentProtocol === 1 ? document : undefined
     const doc = context.state.doc
     let live = await liveDocument?.complete(doc, pos, trigger)
@@ -207,6 +236,12 @@ export function createOpenIdeaCompletionSource(document?: OpenIdeaEditorDocument
         !context.aborted
       ) {
         live = await liveDocument.complete(doc, pos, trigger)
+      }
+    }
+    if (live?.unavailable) {
+      return {
+        unavailable: route,
+        allowNative: live.unavailable === 'languageServer' && target.kind === 'local'
       }
     }
     const items =
