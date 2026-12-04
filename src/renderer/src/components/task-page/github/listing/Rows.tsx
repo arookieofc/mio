@@ -24,7 +24,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu'
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
+import { TextTooltip, Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { useIntlLocale, useTranslate } from '@/i18n/use-translate'
 import { openAppHttpLink } from '@/lib/browser/navigation/app-http-link-open'
 import { cn } from '@/lib/class-names'
@@ -179,9 +179,11 @@ function GitHubTaskRow({
         onClick={() => model.openGitHubDetailPage(item)}
         className="group/github-task-open grid min-w-0 flex-[1_1_18rem] cursor-pointer grid-cols-[auto_minmax(0,1fr)] items-start gap-2.5 text-start outline-none after:absolute after:inset-0 focus-visible:after:ring-2 focus-visible:after:ring-ring focus-visible:after:ring-inset"
       >
-        <span className="relative z-10 mt-0.5" title={stateLabel} aria-hidden="true">
-          <StateIcon className={cn('size-4', stateTone)} />
-        </span>
+        <TextTooltip text={stateLabel}>
+          <span className="relative z-10 mt-0.5" aria-hidden="true">
+            <StateIcon className={cn('size-4', stateTone)} />
+          </span>
+        </TextTooltip>
         <span className="relative z-10 block min-w-0">
           <span className="flex min-w-0 flex-wrap items-baseline gap-x-1.5 gap-y-0.5">
             <span
@@ -213,14 +215,13 @@ function GitHubTaskRow({
             <span className="min-w-0 wrap-anywhere">
               {item.author ?? t('auto.components.TaskPage.6430594b18', 'unknown author')}
             </span>
-            <time
-              dateTime={item.updatedAt}
-              title={new Date(item.updatedAt).toLocaleString(intlLocale)}
-            >
-              {t('auto.components.TaskPage.githubRowUpdated', 'Updated {{time}}', {
-                time: formatRelativeTime(item.updatedAt)
-              })}
-            </time>
+            <TextTooltip text={new Date(item.updatedAt).toLocaleString(intlLocale)}>
+              <time dateTime={item.updatedAt}>
+                {t('auto.components.TaskPage.githubRowUpdated', 'Updated {{time}}', {
+                  time: formatRelativeTime(item.updatedAt)
+                })}
+              </time>
+            </TextTooltip>
             {repo && model.selectedRepos.length > 1 ? (
               <RepoBadgeLabel
                 name={repo.displayName}

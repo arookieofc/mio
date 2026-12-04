@@ -7329,7 +7329,6 @@
         },
         "AddRepoNestedImportStep": {
           "496f68cf8c": "Repositorys werden gesucht. Zum Beenden klicken.",
-          "a32bef9516": "Suche beenden",
           "2f8298f3c3": "Suche beenden",
           "8db50afe1a": "Repositorys aus Ordner importieren",
           "fb33359f69": "Diese Repositorys gruppieren?",
@@ -7382,7 +7381,6 @@
           "acf895cb42": "Ein Projekt hinzufügen, um mit Mio zu beginnen.",
           "d13757911c": "Projekt hinzufügen",
           "d301db1c9a": "Repositorys werden gesucht. Zum Beenden klicken.",
-          "69ea7f8dc4": "Suche beenden",
           "9906cae183": "Suche beenden"
         },
         "AddRepoStepIndicator": {

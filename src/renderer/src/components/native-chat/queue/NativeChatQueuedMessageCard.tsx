@@ -11,7 +11,7 @@ import {
   Trash2
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
+import { TextTooltip, Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { cn } from '@/lib/class-names'
 import { ShortcutKeyCombo } from '@/components/ui/ShortcutKeyCombo'
 import { translate } from '@/i18n/i18n'
@@ -265,9 +265,11 @@ export function NativeChatQueuedMessageCard({
               {line}
             </p>
           ) : (
-            <p ref={measureLine} className="truncate text-sm text-foreground" title={line}>
-              {line}
-            </p>
+            <TextTooltip text={line}>
+              <p ref={measureLine} className="truncate text-sm text-foreground">
+                {line}
+              </p>
+            </TextTooltip>
           )}
           {caption ? (
             <p

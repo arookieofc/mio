@@ -6,6 +6,8 @@ import { cn } from '@/lib/class-names'
 import { isKeyboardOrVirtualFocus } from '@/lib/keyboard/keyboard-input-modality'
 import { PortalContainerContext, usePortalContainer } from './portal-container-context'
 
+const TooltipProviderPresence = React.createContext(false)
+
 function TooltipProvider({
   delayDuration = 600,
   skipDelayDuration = 0,
@@ -14,13 +16,15 @@ function TooltipProvider({
 }: React.ComponentProps<typeof TooltipPrimitive.Provider>) {
   // Labels must not stay open through pointer hover and block the controls they describe.
   return (
-    <TooltipPrimitive.Provider
-      data-slot="tooltip-provider"
-      delayDuration={delayDuration}
-      skipDelayDuration={skipDelayDuration}
-      disableHoverableContent={disableHoverableContent}
-      {...props}
-    />
+    <TooltipProviderPresence value={true}>
+      <TooltipPrimitive.Provider
+        data-slot="tooltip-provider"
+        delayDuration={delayDuration}
+        skipDelayDuration={skipDelayDuration}
+        disableHoverableContent={disableHoverableContent}
+        {...props}
+      />
+    </TooltipProviderPresence>
   )
 }
 
@@ -103,4 +107,29 @@ function TooltipContent({
   )
 }
 
-export { Tooltip, TooltipTrigger, TooltipContent, TooltipProvider }
+function TextTooltip({
+  children,
+  text
+}: {
+  children: React.ReactElement
+  text: string | null | undefined
+}): React.JSX.Element {
+  const hasProvider = React.useContext(TooltipProviderPresence)
+  const tooltip = (
+    <Tooltip>
+      <TooltipTrigger asChild>{children}</TooltipTrigger>
+      {text ? <TextTooltipContent>{text}</TextTooltipContent> : null}
+    </Tooltip>
+  )
+  return hasProvider ? tooltip : <TooltipProvider>{tooltip}</TooltipProvider>
+}
+
+function TextTooltipContent({ children }: { children: React.ReactNode }): React.JSX.Element {
+  return (
+    <TooltipContent side="top" sideOffset={4} className="max-w-80 break-words whitespace-pre-line">
+      {children}
+    </TooltipContent>
+  )
+}
+
+export { Tooltip, TooltipTrigger, TooltipContent, TooltipProvider, TextTooltip, TextTooltipContent }

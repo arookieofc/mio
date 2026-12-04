@@ -35,7 +35,6 @@ function AddRepoNestedScanProgressNotice({
               size="icon-xs"
               className="group text-muted-foreground hover:bg-destructive/10 hover:text-destructive focus-visible:bg-destructive/10 focus-visible:text-destructive focus-visible:ring-destructive/40"
               aria-label={t('auto.components.sidebar.AddRepoStartSteps.9906cae183', 'Stop scan')}
-              title={t('auto.components.sidebar.AddRepoStartSteps.69ea7f8dc4', 'Stop scanning')}
               onClick={onStopNestedScan}
             >
               <Loader2 className="size-3.5 animate-spin text-annotation-highlight group-hover:hidden group-focus-visible:hidden" />

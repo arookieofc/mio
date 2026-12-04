@@ -14,7 +14,7 @@ import {
   DropdownMenuLabel,
   DropdownMenuTrigger
 } from '../ui/dropdown-menu'
-import { Tooltip, TooltipContent, TooltipTrigger } from '../ui/tooltip'
+import { TextTooltip, Tooltip, TooltipContent, TooltipTrigger } from '../ui/tooltip'
 import { useSortableTabRename } from '../tab-bar/terminal-tabs/use-sortable-tab-rename'
 import { QuickLaunchAgentMenuItems } from '../agent/launch-menu/AgentMenuItems'
 import { activateNativeChatAgentLaunchTab } from '@/lib/activate-native-chat-agent-launch-tab'
@@ -189,9 +189,9 @@ function ChatPanelTitle({
           onActivate={onActivate}
         />
       ) : (
-        <span className="min-w-0 flex-1 truncate text-xs font-medium" title={displayTitle}>
-          {displayTitle}
-        </span>
+        <TextTooltip text={displayTitle}>
+          <span className="min-w-0 flex-1 truncate text-xs font-medium">{displayTitle}</span>
+        </TextTooltip>
       )}
       {isEditing ? null : (
         <Tooltip>
@@ -238,29 +238,29 @@ function ChatPanelTabStrip({
         const isActive = tab.id === activeTabId
         const label = resolveUnifiedTabLabel(tab, generatedTitles, chatLabel)
         return (
-          <button
-            key={tab.id}
-            type="button"
-            role="tab"
-            aria-selected={isActive}
-            title={label}
-            onClick={() => onActivate(tab.id)}
-            className={cn(
-              'flex h-6 min-w-0 max-w-40 shrink items-center gap-1 rounded-md px-1.5 text-xs font-medium transition-colors',
-              isActive
-                ? 'bg-accent text-foreground'
-                : 'text-muted-foreground hover:bg-accent/60 hover:text-foreground'
-            )}
-          >
-            <span
-              className="inline-flex shrink-0"
-              data-agent-icon={tab.agentSessionAgent}
-              aria-hidden="true"
+          <TextTooltip key={tab.id} text={label}>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={isActive}
+              onClick={() => onActivate(tab.id)}
+              className={cn(
+                'flex h-6 min-w-0 max-w-40 shrink items-center gap-1 rounded-md px-1.5 text-xs font-medium transition-colors',
+                isActive
+                  ? 'bg-accent text-foreground'
+                  : 'text-muted-foreground hover:bg-accent/60 hover:text-foreground'
+              )}
             >
-              <AgentIcon agent={agentTypeToIconAgent(tab.agentSessionAgent)} size={12} />
-            </span>
-            <span className="min-w-0 truncate">{label}</span>
-          </button>
+              <span
+                className="inline-flex shrink-0"
+                data-agent-icon={tab.agentSessionAgent}
+                aria-hidden="true"
+              >
+                <AgentIcon agent={agentTypeToIconAgent(tab.agentSessionAgent)} size={12} />
+              </span>
+              <span className="min-w-0 truncate">{label}</span>
+            </button>
+          </TextTooltip>
         )
       })}
     </div>

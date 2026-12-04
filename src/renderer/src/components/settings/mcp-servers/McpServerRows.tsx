@@ -18,6 +18,7 @@ import {
 } from '../../../../../shared/mcp-servers/mcp-servers'
 import type { McpRowStatus } from './mcp-server-words'
 import { mcpAgentLabel, mcpServerTitle } from './mcp-server-words'
+import { TextTooltip } from '@/components/ui/tooltip'
 
 // The settings shell pads every row 9px; 42px inside makes the 60px row of a tool list.
 const ROW_BODY = 'flex min-h-[42px] w-full items-center gap-3'
@@ -83,9 +84,9 @@ export function McpServerListRow({
         </span>
         {onSignIn ? null : (
           <span className="flex max-w-[45%] min-w-0 shrink-0 items-center gap-2 text-xs text-muted-foreground">
-            <span className="truncate" title={summary}>
-              {summary}
-            </span>
+            <TextTooltip text={summary}>
+              <span className="truncate">{summary}</span>
+            </TextTooltip>
             <ChevronRight className="size-4 shrink-0" />
           </span>
         )}

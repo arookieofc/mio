@@ -9,6 +9,7 @@ import { translate } from '@/i18n/i18n'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
 import type { DiffComment } from '../../../../../../shared/file-review/diff-comment-types'
 import { useCopyFeedbackState } from './copy-feedback'
+import { TextTooltip } from '@/components/ui/tooltip'
 
 function getLocalizedDiffCommentLineLabel(
   comment: Pick<DiffComment, 'lineNumber' | 'startLine'>,
@@ -92,40 +93,44 @@ export function DiffCommentsInlineList({
       {groups.map(([filePath, list]) => (
         <div key={filePath} className="px-3 py-1.5">
           <div className="group/file flex items-center gap-1">
-            <button
-              type="button"
-              className="block min-w-0 flex-1 truncate text-left text-[10px] font-medium text-muted-foreground hover:text-foreground"
-              onClick={() => {
-                const first = list[0]
-                if (first) {
-                  onOpen(first)
-                }
-              }}
-              title={t(
-                'auto.components.right.sidebar.SourceControl.0d963bf982',
-                'Open {{value0}}',
-                { value0: filePath }
-              )}
+            <TextTooltip
+              text={t('auto.components.right.sidebar.SourceControl.0d963bf982', 'Open {{value0}}', {
+                value0: filePath
+              })}
             >
-              {filePath}
-            </button>
-            <button
-              type="button"
-              className="shrink-0 rounded p-0.5 text-muted-foreground can-hover:opacity-0 transition-opacity hover:text-destructive focus-visible:opacity-100 group-hover/file:opacity-100"
-              onClick={() => onClearFile(filePath)}
-              title={t(
-                'auto.components.right.sidebar.SourceControl.59654650d3',
-                'Clear notes for {{value0}}',
-                { value0: filePath }
-              )}
-              aria-label={t(
+              <button
+                type="button"
+                className="block min-w-0 flex-1 truncate text-left text-[10px] font-medium text-muted-foreground hover:text-foreground"
+                onClick={() => {
+                  const first = list[0]
+                  if (first) {
+                    onOpen(first)
+                  }
+                }}
+              >
+                {filePath}
+              </button>
+            </TextTooltip>
+            <TextTooltip
+              text={t(
                 'auto.components.right.sidebar.SourceControl.59654650d3',
                 'Clear notes for {{value0}}',
                 { value0: filePath }
               )}
             >
-              <Trash2 className="size-3" />
-            </button>
+              <button
+                type="button"
+                className="shrink-0 rounded p-0.5 text-muted-foreground can-hover:opacity-0 transition-opacity hover:text-destructive focus-visible:opacity-100 group-hover/file:opacity-100"
+                onClick={() => onClearFile(filePath)}
+                aria-label={t(
+                  'auto.components.right.sidebar.SourceControl.59654650d3',
+                  'Clear notes for {{value0}}',
+                  { value0: filePath }
+                )}
+              >
+                <Trash2 className="size-3" />
+              </button>
+            </TextTooltip>
           </div>
           <ul className="mt-1 space-y-1">
             {list.map((c) => (
@@ -133,65 +138,74 @@ export function DiffCommentsInlineList({
                 key={c.id}
                 className="group flex items-center gap-1.5 rounded px-1 py-0.5 hover:bg-accent/40"
               >
-                <button
-                  type="button"
-                  // Keep copy/delete as siblings of the main target to avoid nested interactive elements.
-                  className="flex min-w-0 flex-1 cursor-pointer items-center gap-1.5 rounded text-left"
-                  onClick={() => onOpen(c)}
-                  title={t(
+                <TextTooltip
+                  text={t(
                     'auto.components.right.sidebar.SourceControl.0b5b8c234c',
                     'Open {{value0}} ({{value1}})',
                     { value0: c.filePath, value1: getLocalizedDiffCommentLineLabel(c, t) }
                   )}
-                  aria-label={t(
-                    'auto.components.right.sidebar.SourceControl.3eb9b2805e',
-                    'Open note on {{value0}}',
-                    { value0: getLocalizedDiffCommentLineLabel(c, t) }
-                  )}
                 >
-                  <span className="shrink-0 rounded bg-muted px-1 py-0.5 text-[10px] leading-none tabular-nums text-muted-foreground">
-                    {getDiffCommentLineLabel(c, true)}
-                  </span>
-                  <span className="shrink-0 rounded bg-muted/70 px-1 py-0.5 text-[10px] leading-none text-muted-foreground">
-                    {getDiffCommentSource(c) === 'markdown'
-                      ? t('auto.components.right.sidebar.SourceControl.94c42b252e', 'MD')
-                      : t('auto.components.right.sidebar.SourceControl.c56ba7fa06', 'Diff')}
-                  </span>
-                  {c.sentAt ? (
-                    <span className="shrink-0 rounded bg-muted/70 px-1 py-0.5 text-[10px] leading-none text-muted-foreground">
-                      {t('auto.components.right.sidebar.SourceControl.655633c08a', 'Sent')}
+                  <button
+                    type="button"
+                    // Keep copy/delete as siblings of the main target to avoid nested interactive elements.
+                    className="flex min-w-0 flex-1 cursor-pointer items-center gap-1.5 rounded text-left"
+                    onClick={() => onOpen(c)}
+                    aria-label={t(
+                      'auto.components.right.sidebar.SourceControl.3eb9b2805e',
+                      'Open note on {{value0}}',
+                      { value0: getLocalizedDiffCommentLineLabel(c, t) }
+                    )}
+                  >
+                    <span className="shrink-0 rounded bg-muted px-1 py-0.5 text-[10px] leading-none tabular-nums text-muted-foreground">
+                      {getDiffCommentLineLabel(c, true)}
                     </span>
-                  ) : null}
-                  <span className="block min-w-0 flex-1 whitespace-pre-wrap break-words text-[11px] leading-snug text-foreground">
-                    {c.body}
-                  </span>
-                </button>
-                <button
-                  type="button"
-                  className="shrink-0 rounded p-0.5 text-muted-foreground can-hover:opacity-0 transition-opacity hover:text-foreground focus-visible:opacity-100 group-hover:opacity-100"
-                  onClick={() => void handleCopyOne(c)}
-                  title={t('auto.components.right.sidebar.SourceControl.1623bf4e19', 'Copy note')}
-                  aria-label={t(
-                    'auto.components.right.sidebar.SourceControl.c085946bda',
-                    'Copy note on line {{value0}}',
-                    { value0: c.lineNumber }
-                  )}
+                    <span className="shrink-0 rounded bg-muted/70 px-1 py-0.5 text-[10px] leading-none text-muted-foreground">
+                      {getDiffCommentSource(c) === 'markdown'
+                        ? t('auto.components.right.sidebar.SourceControl.94c42b252e', 'MD')
+                        : t('auto.components.right.sidebar.SourceControl.c56ba7fa06', 'Diff')}
+                    </span>
+                    {c.sentAt ? (
+                      <span className="shrink-0 rounded bg-muted/70 px-1 py-0.5 text-[10px] leading-none text-muted-foreground">
+                        {t('auto.components.right.sidebar.SourceControl.655633c08a', 'Sent')}
+                      </span>
+                    ) : null}
+                    <span className="block min-w-0 flex-1 whitespace-pre-wrap break-words text-[11px] leading-snug text-foreground">
+                      {c.body}
+                    </span>
+                  </button>
+                </TextTooltip>
+                <TextTooltip
+                  text={t('auto.components.right.sidebar.SourceControl.1623bf4e19', 'Copy note')}
                 >
-                  {copiedId === c.id ? <Check className="size-3" /> : <Copy className="size-3" />}
-                </button>
-                <button
-                  type="button"
-                  className="shrink-0 rounded p-0.5 text-muted-foreground can-hover:opacity-0 transition-opacity hover:text-destructive focus-visible:opacity-100 group-hover:opacity-100"
-                  onClick={() => onDelete(c.id)}
-                  title={t('auto.components.right.sidebar.SourceControl.b656381c18', 'Delete note')}
-                  aria-label={t(
-                    'auto.components.right.sidebar.SourceControl.c321542ee2',
-                    'Delete note on line {{value0}}',
-                    { value0: c.lineNumber }
-                  )}
+                  <button
+                    type="button"
+                    className="shrink-0 rounded p-0.5 text-muted-foreground can-hover:opacity-0 transition-opacity hover:text-foreground focus-visible:opacity-100 group-hover:opacity-100"
+                    onClick={() => void handleCopyOne(c)}
+                    aria-label={t(
+                      'auto.components.right.sidebar.SourceControl.c085946bda',
+                      'Copy note on line {{value0}}',
+                      { value0: c.lineNumber }
+                    )}
+                  >
+                    {copiedId === c.id ? <Check className="size-3" /> : <Copy className="size-3" />}
+                  </button>
+                </TextTooltip>
+                <TextTooltip
+                  text={t('auto.components.right.sidebar.SourceControl.b656381c18', 'Delete note')}
                 >
-                  <Trash className="size-3" />
-                </button>
+                  <button
+                    type="button"
+                    className="shrink-0 rounded p-0.5 text-muted-foreground can-hover:opacity-0 transition-opacity hover:text-destructive focus-visible:opacity-100 group-hover:opacity-100"
+                    onClick={() => onDelete(c.id)}
+                    aria-label={t(
+                      'auto.components.right.sidebar.SourceControl.c321542ee2',
+                      'Delete note on line {{value0}}',
+                      { value0: c.lineNumber }
+                    )}
+                  >
+                    <Trash className="size-3" />
+                  </button>
+                </TextTooltip>
               </li>
             ))}
           </ul>

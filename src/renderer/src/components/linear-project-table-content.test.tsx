@@ -4,7 +4,8 @@ import { describe, expect, it, vi } from 'vitest'
 vi.mock('@/components/ui/tooltip', () => ({
   Tooltip: ({ children }: { children?: React.ReactNode }) => children,
   TooltipTrigger: ({ children }: { children?: React.ReactNode }) => children,
-  TooltipContent: () => null
+  TooltipContent: () => null,
+  TextTooltip: ({ children }: { children?: React.ReactNode }) => children
 }))
 
 const { LinearProjectTableContent } =

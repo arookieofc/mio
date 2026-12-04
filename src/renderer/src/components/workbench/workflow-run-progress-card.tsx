@@ -5,6 +5,7 @@ import { installWindowVisibilityInterval } from '@/lib/window-activity/window-vi
 import { useTranslate } from '@/i18n/use-translate'
 import type { NodeRunLog, WorkflowRunRecord, WorkflowRunStore } from './workflow-run-store'
 import { WorkflowReturnSummary } from './workflow-return-summary'
+import { TextTooltip } from '@/components/ui/tooltip'
 
 function formatClock(ms: number): string {
   const totalSec = Math.max(0, Math.floor(ms / 1000))
@@ -150,23 +151,25 @@ export function WorkflowRunProgressCard({
         <div className="flex shrink-0 items-center gap-2.5 text-muted-foreground">
           <span className="font-mono text-xs tabular-nums">{formatClock(elapsedMs)}</span>
           {activeRun.running ? (
-            <button
-              type="button"
-              onClick={onStop}
-              title={t('auto.components.workbench.flow.stop', 'Stop')}
-              className="flex size-6 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-            >
-              <Square className="size-3 fill-current" />
-            </button>
+            <TextTooltip text={t('auto.components.workbench.flow.stop', 'Stop')}>
+              <button
+                type="button"
+                onClick={onStop}
+                className="flex size-6 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+              >
+                <Square className="size-3 fill-current" />
+              </button>
+            </TextTooltip>
           ) : (
-            <button
-              type="button"
-              onClick={onClose}
-              title={t('workbench.waypoints.close', '返回工作流配置')}
-              className="flex size-6 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-            >
-              <X className="size-3.5" />
-            </button>
+            <TextTooltip text={t('workbench.waypoints.close', '返回工作流配置')}>
+              <button
+                type="button"
+                onClick={onClose}
+                className="flex size-6 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+              >
+                <X className="size-3.5" />
+              </button>
+            </TextTooltip>
           )}
         </div>
       </div>

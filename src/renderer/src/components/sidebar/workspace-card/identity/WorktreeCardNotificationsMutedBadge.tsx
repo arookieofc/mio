@@ -1,6 +1,7 @@
 import { BellOff } from 'lucide-react'
 import { useTranslate } from '@/i18n/use-translate'
 import { useAppStore } from '@/store'
+import { TextTooltip } from '@/components/ui/tooltip'
 
 /** Title-row bell-off mark for a worktree whose notifications the user muted; renders nothing otherwise. */
 export function WorktreeCardNotificationsMutedBadge({
@@ -16,14 +17,15 @@ export function WorktreeCardNotificationsMutedBadge({
   }
   const label = t('auto.components.sidebar.WorktreeCard.notificationsMuted', 'Notifications muted')
   return (
-    <span
-      role="img"
-      aria-label={label}
-      title={label}
-      data-worktree-card-muted-indicator=""
-      className="inline-flex size-4 shrink-0 items-center justify-center text-muted-foreground/70"
-    >
-      <BellOff className="size-3" aria-hidden="true" />
-    </span>
+    <TextTooltip text={label}>
+      <span
+        role="img"
+        aria-label={label}
+        data-worktree-card-muted-indicator=""
+        className="inline-flex size-4 shrink-0 items-center justify-center text-muted-foreground/70"
+      >
+        <BellOff className="size-3" aria-hidden="true" />
+      </span>
+    </TextTooltip>
   )
 }

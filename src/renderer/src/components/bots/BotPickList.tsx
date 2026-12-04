@@ -6,6 +6,7 @@ import { Input } from '@/components/ui/input'
 import { readPrefersReducedMotion } from '@/hooks/theme/usePrefersReducedMotion'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
+import { TextTooltip } from '@/components/ui/tooltip'
 
 // A filter appears once the list no longer fits at a glance.
 export const FILTER_FROM = 10
@@ -151,13 +152,13 @@ export function BotPickRow({
         ) : null}
       </span>
       <span className="flex min-w-0 flex-1 flex-col">
-        <span className="truncate text-[13px] leading-5" title={name}>
-          {name}
-        </span>
+        <TextTooltip text={name}>
+          <span className="truncate text-[13px] leading-5">{name}</span>
+        </TextTooltip>
         {detail ? (
-          <span className="truncate text-xs leading-4 text-muted-foreground" title={detail}>
-            {detail}
-          </span>
+          <TextTooltip text={detail}>
+            <span className="truncate text-xs leading-4 text-muted-foreground">{detail}</span>
+          </TextTooltip>
         ) : null}
       </span>
       {trailing}

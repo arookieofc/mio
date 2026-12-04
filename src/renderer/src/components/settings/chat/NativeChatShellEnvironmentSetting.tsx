@@ -15,6 +15,7 @@ import {
   useHostSetting,
   useSettingsHostLabel
 } from '../host-scope/use-host-setting'
+import { TextTooltip } from '@/components/ui/tooltip'
 
 type NativeChatShellEnvironmentSettingProps = {
   settings: GlobalSettings
@@ -101,26 +102,24 @@ function ShellEnvironmentNamesField({
       ) : (
         <ul className="flex flex-wrap gap-1.5">
           {savedNames.map((savedName) => (
-            <li
-              key={savedName}
-              title={savedName}
-              className="inline-flex min-w-0 max-w-full items-center gap-1 truncate rounded-md border border-border/50 bg-muted/35 py-1 pl-2 pr-1 font-mono text-[11px] text-foreground/80"
-            >
-              <span className="truncate">{savedName}</span>
-              <Button
-                size="icon-xs"
-                variant="ghost"
-                onClick={() => remove(savedName)}
-                aria-label={t(
-                  'auto.components.settings.ExperimentalPane.nativeChat.shellEnvNameRemove',
-                  'Remove {{value0}}',
-                  { value0: savedName }
-                )}
-                className="size-4 shrink-0"
-              >
-                <X className="size-3" />
-              </Button>
-            </li>
+            <TextTooltip key={savedName} text={savedName}>
+              <li className="inline-flex min-w-0 max-w-full items-center gap-1 truncate rounded-md border border-border/50 bg-muted/35 py-1 pl-2 pr-1 font-mono text-[11px] text-foreground/80">
+                <span className="truncate">{savedName}</span>
+                <Button
+                  size="icon-xs"
+                  variant="ghost"
+                  onClick={() => remove(savedName)}
+                  aria-label={t(
+                    'auto.components.settings.ExperimentalPane.nativeChat.shellEnvNameRemove',
+                    'Remove {{value0}}',
+                    { value0: savedName }
+                  )}
+                  className="size-4 shrink-0"
+                >
+                  <X className="size-3" />
+                </Button>
+              </li>
+            </TextTooltip>
           ))}
         </ul>
       )}

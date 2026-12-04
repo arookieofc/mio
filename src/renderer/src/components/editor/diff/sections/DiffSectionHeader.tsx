@@ -3,6 +3,7 @@ import { ChevronDown, ChevronRight, ExternalLink, Eye } from 'lucide-react'
 import type { MouseEvent, ReactElement, ReactNode } from 'react'
 import { useTranslate } from '@/i18n/use-translate'
 import { splitPathForDisplay } from '../../panel/header/editor-path-display'
+import { TextTooltip } from '@/components/ui/tooltip'
 
 export function DiffSectionHeader({
   path,
@@ -36,37 +37,38 @@ export function DiffSectionHeader({
       onClick={onToggle}
     >
       <span className="flex min-w-0 flex-1 items-center text-muted-foreground">
-        <span
-          role="button"
-          tabIndex={0}
-          className="flex min-w-0 flex-1 cursor-copy overflow-hidden hover:underline"
-          onMouseDown={(event) => {
-            event.preventDefault()
-            event.stopPropagation()
-          }}
-          onClick={(event) => {
-            event.preventDefault()
-            event.stopPropagation()
-            // Stop both mousedown and click so copying the path cannot toggle the parent section.
-            void window.api.ui.writeClipboardText(path).catch((error) => {
-              console.error('Failed to copy diff path:', error)
-            })
-          }}
-          onKeyDown={(event) => {
-            if (event.key !== 'Enter' && event.key !== ' ') {
-              return
-            }
-            event.preventDefault()
-            event.stopPropagation()
-            void window.api.ui.writeClipboardText(path).catch((error) => {
-              console.error('Failed to copy diff path:', error)
-            })
-          }}
-          title={t('auto.components.editor.DiffSectionHeader.8915726e93', 'Copy path')}
-        >
-          <span className="path-display-prefix">{displayPath.prefix}</span>
-          <span className="path-display-file">{displayPath.fileName}</span>
-        </span>
+        <TextTooltip text={t('auto.components.editor.DiffSectionHeader.8915726e93', 'Copy path')}>
+          <span
+            role="button"
+            tabIndex={0}
+            className="flex min-w-0 flex-1 cursor-copy overflow-hidden hover:underline"
+            onMouseDown={(event) => {
+              event.preventDefault()
+              event.stopPropagation()
+            }}
+            onClick={(event) => {
+              event.preventDefault()
+              event.stopPropagation()
+              // Stop both mousedown and click so copying the path cannot toggle the parent section.
+              void window.api.ui.writeClipboardText(path).catch((error) => {
+                console.error('Failed to copy diff path:', error)
+              })
+            }}
+            onKeyDown={(event) => {
+              if (event.key !== 'Enter' && event.key !== ' ') {
+                return
+              }
+              event.preventDefault()
+              event.stopPropagation()
+              void window.api.ui.writeClipboardText(path).catch((error) => {
+                console.error('Failed to copy diff path:', error)
+              })
+            }}
+          >
+            <span className="path-display-prefix">{displayPath.prefix}</span>
+            <span className="path-display-file">{displayPath.fileName}</span>
+          </span>
+        </TextTooltip>
         <span className="flex shrink-0 items-center">
           {dirty && <span className="font-medium ml-1">M</span>}
           {(added > 0 || removed > 0) && (
@@ -81,39 +83,43 @@ export function DiffSectionHeader({
       <div className="flex items-center gap-1 shrink-0 ml-2">
         {trailingContent}
         {onOpenPreview != null && (
-          <button
-            type="button"
-            // Keep preview visible for touch and consistent with the single-file header.
-            className="p-0.5 rounded text-muted-foreground hover:text-foreground transition-colors"
-            onClick={(event) => {
-              event.stopPropagation()
-              onOpenPreview(event)
-            }}
-            title={t(
-              'auto.components.editor.EditorPanelHeader.fb8331694e',
-              'Open Preview to the Side'
-            )}
-            aria-label={t(
+          <TextTooltip
+            text={t(
               'auto.components.editor.EditorPanelHeader.fb8331694e',
               'Open Preview to the Side'
             )}
           >
-            <Eye className="size-3.5" />
-          </button>
+            <button
+              type="button"
+              // Keep preview visible for touch and consistent with the single-file header.
+              className="p-0.5 rounded text-muted-foreground hover:text-foreground transition-colors"
+              onClick={(event) => {
+                event.stopPropagation()
+                onOpenPreview(event)
+              }}
+              aria-label={t(
+                'auto.components.editor.EditorPanelHeader.fb8331694e',
+                'Open Preview to the Side'
+              )}
+            >
+              <Eye className="size-3.5" />
+            </button>
+          </TextTooltip>
         )}
-        <button
-          // Keep open-file visible for touch, matching preview.
-          type="button"
-          className="p-0.5 rounded text-muted-foreground hover:text-foreground transition-colors"
-          onClick={(event) => {
-            event.stopPropagation()
-            onOpenSection(event)
-          }}
-          title={openSectionTitle}
-          aria-label={openSectionTitle}
-        >
-          <ExternalLink className="size-3.5" />
-        </button>
+        <TextTooltip text={openSectionTitle}>
+          <button
+            // Keep open-file visible for touch, matching preview.
+            type="button"
+            className="p-0.5 rounded text-muted-foreground hover:text-foreground transition-colors"
+            onClick={(event) => {
+              event.stopPropagation()
+              onOpenSection(event)
+            }}
+            aria-label={openSectionTitle}
+          >
+            <ExternalLink className="size-3.5" />
+          </button>
+        </TextTooltip>
         {collapsed ? (
           <ChevronRight className="size-3.5 shrink-0 text-muted-foreground" />
         ) : (

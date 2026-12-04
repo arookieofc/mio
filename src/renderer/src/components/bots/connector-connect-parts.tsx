@@ -8,6 +8,7 @@ import { BotHowToAsk, HOW_TO_ASK_ESCAPED } from './BotHowToAsk'
 import type { BotConnector } from './bot-connectors'
 import { BotAppBrandLogo, BotAppBrandMark } from './apps/BotAppBrandLogo'
 import { BotAppLogoBadge } from './apps/BotAppStepParts'
+import { TextTooltip } from '@/components/ui/tooltip'
 
 /** How long a trip waits before its `help` shows: past a normal sign-in, short of the trip's expiry. */
 export const CONNECT_HELP_AFTER_MS = 30_000
@@ -163,7 +164,7 @@ export function connectorSetupFor(bot: { name: string }, hostName: string | null
 /** An escaped intro (see HOW_TO_ASK_ESCAPED) as the plain text it reads as: entities decoded, inline
  *  markup dropped, a line break or paragraph edge read as a space. The compact header shows and titles
  *  this same string. */
-function plainIntro(intro: string): string {
+export function connectorIntroPlainText(intro: string): string {
   // An inert parse: nothing in it runs or loads.
   const body = new DOMParser().parseFromString(intro, 'text/html').body
   for (const lineBreak of body.querySelectorAll('br')) {
@@ -198,7 +199,7 @@ export function ConnectorSetupHeader({
   /** In place of the dialog's own corner button, centered on the title's line. */
   corner?: React.ReactNode
 }): React.JSX.Element {
-  const compactIntro = bare && !line && intro ? plainIntro(intro) : null
+  const compactIntro = bare && !line && intro ? connectorIntroPlainText(intro) : null
   return (
     <DialogHeader>
       <div
@@ -220,9 +221,9 @@ export function ConnectorSetupHeader({
           <div className="flex min-w-0 items-center gap-2">
             <div className="min-w-0 flex-1">
               <DialogTitle>
-                <span className="block truncate" title={title}>
-                  {title}
-                </span>
+                <TextTooltip text={title}>
+                  <span className="block truncate">{title}</span>
+                </TextTooltip>
               </DialogTitle>
             </div>
             {corner}
@@ -230,9 +231,9 @@ export function ConnectorSetupHeader({
           <DialogDescription asChild size={bare ? 'compact' : 'default'}>
             {compactIntro !== null ? (
               // Compact: one line of plain text; a long one ends in … with all of it as the tooltip.
-              <div className="min-w-0 truncate" title={compactIntro}>
-                {compactIntro}
-              </div>
+              <TextTooltip text={compactIntro}>
+                <div className="min-w-0 truncate">{compactIntro}</div>
+              </TextTooltip>
             ) : (
               <div className={bare ? 'min-w-0' : 'break-words'}>
                 {line ?? (intro ? <BotHowToAsk text={intro} /> : null)}

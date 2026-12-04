@@ -7,6 +7,7 @@ import { SearchIcon } from 'lucide-react'
 import * as DialogPrimitive from 'radix-ui/dialog'
 
 import { usePortalContainer } from './portal-container-context'
+import { TextTooltip } from './tooltip'
 import { cn } from '@/lib/class-names'
 import { handleOverlayCloseAutoFocus } from '@/lib/overlay-interaction/overlay-focus-ownership'
 import { getWheelScrollDeltaY } from '@/lib/wheel-scroll-delta'
@@ -339,19 +340,22 @@ function CommandItem({
   emphasis,
   shape,
   ref,
+  title,
   ...props
 }: React.ComponentProps<typeof CommandPrimitive.Item> & VariantProps<typeof commandItemVariants>) {
   return (
-    <CommandPrimitive.Item
-      ref={ref}
-      data-slot="command-item"
-      className={cn(
-        COMMAND_ITEM_BASE_CLASS,
-        commandItemVariants({ selection, density, emphasis, shape }),
-        className
-      )}
-      {...props}
-    />
+    <TextTooltip text={title}>
+      <CommandPrimitive.Item
+        ref={ref}
+        data-slot="command-item"
+        className={cn(
+          COMMAND_ITEM_BASE_CLASS,
+          commandItemVariants({ selection, density, emphasis, shape }),
+          className
+        )}
+        {...props}
+      />
+    </TextTooltip>
   )
 }
 

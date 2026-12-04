@@ -16,6 +16,7 @@ import {
   type NativeChatEditFile,
   type NativeChatEditLine
 } from '../../../../../../shared/native-chat/tools/native-chat-edit-model'
+import { TextTooltip } from '@/components/ui/tooltip'
 
 function VerbIcon({ kind }: { kind: NativeChatEditFile['changeKind'] }): React.JSX.Element {
   const className = 'size-3.5 shrink-0 text-chat-foreground-faint'
@@ -164,13 +165,14 @@ export function NativeChatDiffCard({
           </span>
           {file.oldPath ? (
             <>
-              <span
-                className="min-w-0 truncate text-chat-foreground-faint line-through"
-                title={file.oldPath}
-                aria-hidden="true"
-              >
-                {nativeChatEditFileBaseName(file.oldPath)}
-              </span>
+              <TextTooltip text={file.oldPath}>
+                <span
+                  className="min-w-0 truncate text-chat-foreground-faint line-through"
+                  aria-hidden="true"
+                >
+                  {nativeChatEditFileBaseName(file.oldPath)}
+                </span>
+              </TextTooltip>
               <span className="sr-only">{file.oldPath}</span>
               <span className="shrink-0 text-chat-foreground-faint">→</span>
             </>

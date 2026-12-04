@@ -1,6 +1,6 @@
 import { Download, History, Link2, Share2, Trash2 } from 'lucide-react'
 import { DropdownMenuItem } from '@/components/ui/dropdown-menu'
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
+import { TextTooltip, Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import {
   RailPageHeader,
   RailPageMoreMenu,
@@ -65,9 +65,9 @@ export function SkillsPageHeader({
             <SkillsSourcesPopover entries={sourceEntries} scannedCount={scannedSourceCount} />
           ) : null}
           {hostLabel ? (
-            <span className="min-w-0 truncate text-xs text-muted-foreground" title={hostLabel}>
-              {hostLabel}
-            </span>
+            <TextTooltip text={hostLabel}>
+              <span className="min-w-0 truncate text-xs text-muted-foreground">{hostLabel}</span>
+            </TextTooltip>
           ) : null}
         </>
       }

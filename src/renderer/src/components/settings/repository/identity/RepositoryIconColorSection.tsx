@@ -8,6 +8,7 @@ import { Label } from '../../../ui/label'
 import { ColorPicker } from '../../../ui/color-picker'
 import { cn } from '@/lib/class-names'
 import { useTranslate } from '@/i18n/use-translate'
+import { TextTooltip } from '@/components/ui/tooltip'
 
 const AUTO_SWATCH_STOPS = [...REPO_COLORS.slice(1), REPO_COLORS[1]].join(', ')
 
@@ -68,42 +69,42 @@ export function RepositoryIconColorSection({
                 { value0: color }
               )
           return (
-            <button
-              key={color}
-              type="button"
-              onClick={() => onBadgeColorChange(color)}
-              aria-label={label}
-              title={isAuto ? autoLabel : undefined}
-              aria-pressed={selectedBadgeColor === color}
-              className={cn(
-                'inline-flex items-center justify-center outline-none transition-all focus-visible:ring-[3px] focus-visible:ring-ring/50',
-                compact ? 'size-6 rounded-md' : 'size-7 rounded-[4px]',
-                isAuto &&
-                  (compact
-                    ? null
-                    : 'border border-dashed border-muted-foreground/60 text-muted-foreground'),
-                selectedBadgeColor === color
-                  ? compact
-                    ? 'ring-2 ring-foreground/80 ring-offset-1 ring-offset-transparent'
-                    : 'ring-2 ring-foreground ring-offset-2 ring-offset-background'
-                  : 'hover:ring-1 hover:ring-muted-foreground hover:ring-offset-2 hover:ring-offset-background'
-              )}
-              style={
-                isAuto
-                  ? compact
-                    ? {
-                        // Why: Auto reads as "any of these", centered on what it picks right now.
-                        backgroundImage:
-                          autoColor && autoColor !== DEFAULT_REPO_BADGE_COLOR
-                            ? `radial-gradient(circle, ${autoColor} 30%, transparent 33%), conic-gradient(${AUTO_SWATCH_STOPS})`
-                            : `conic-gradient(${AUTO_SWATCH_STOPS})`
-                      }
-                    : undefined
-                  : { backgroundColor: color }
-              }
-            >
-              {isAuto && !compact && <Sparkles className="size-3.5" />}
-            </button>
+            <TextTooltip key={color} text={isAuto ? autoLabel : undefined}>
+              <button
+                type="button"
+                onClick={() => onBadgeColorChange(color)}
+                aria-label={label}
+                aria-pressed={selectedBadgeColor === color}
+                className={cn(
+                  'inline-flex items-center justify-center outline-none transition-all focus-visible:ring-[3px] focus-visible:ring-ring/50',
+                  compact ? 'size-6 rounded-md' : 'size-7 rounded-[4px]',
+                  isAuto &&
+                    (compact
+                      ? null
+                      : 'border border-dashed border-muted-foreground/60 text-muted-foreground'),
+                  selectedBadgeColor === color
+                    ? compact
+                      ? 'ring-2 ring-foreground/80 ring-offset-1 ring-offset-transparent'
+                      : 'ring-2 ring-foreground ring-offset-2 ring-offset-background'
+                    : 'hover:ring-1 hover:ring-muted-foreground hover:ring-offset-2 hover:ring-offset-background'
+                )}
+                style={
+                  isAuto
+                    ? compact
+                      ? {
+                          // Why: Auto reads as "any of these", centered on what it picks right now.
+                          backgroundImage:
+                            autoColor && autoColor !== DEFAULT_REPO_BADGE_COLOR
+                              ? `radial-gradient(circle, ${autoColor} 30%, transparent 33%), conic-gradient(${AUTO_SWATCH_STOPS})`
+                              : `conic-gradient(${AUTO_SWATCH_STOPS})`
+                        }
+                      : undefined
+                    : { backgroundColor: color }
+                }
+              >
+                {isAuto && !compact && <Sparkles className="size-3.5" />}
+              </button>
+            </TextTooltip>
           )
         })}
         {compact && (
@@ -114,21 +115,22 @@ export function RepositoryIconColorSection({
             label={customLabel}
             trigger={
               // Grid-sized trigger for the swatch row: the custom color when chosen, else an eyedropper.
-              <button
-                type="button"
-                aria-label={customLabel}
-                aria-pressed={!isPresetBadgeColor}
-                title={customLabel}
-                className={cn(
-                  'inline-flex size-6 items-center justify-center rounded-md outline-none transition-all focus-visible:ring-[3px] focus-visible:ring-ring/50',
-                  isPresetBadgeColor
-                    ? 'border border-dashed border-muted-foreground/60 text-muted-foreground hover:border-foreground/60 hover:text-foreground'
-                    : 'ring-2 ring-foreground/80 ring-offset-1 ring-offset-transparent'
-                )}
-                style={isPresetBadgeColor ? undefined : { backgroundColor: selectedBadgeColor }}
-              >
-                {isPresetBadgeColor ? <Pipette className="size-3" /> : null}
-              </button>
+              <TextTooltip text={customLabel}>
+                <button
+                  type="button"
+                  aria-label={customLabel}
+                  aria-pressed={!isPresetBadgeColor}
+                  className={cn(
+                    'inline-flex size-6 items-center justify-center rounded-md outline-none transition-all focus-visible:ring-[3px] focus-visible:ring-ring/50',
+                    isPresetBadgeColor
+                      ? 'border border-dashed border-muted-foreground/60 text-muted-foreground hover:border-foreground/60 hover:text-foreground'
+                      : 'ring-2 ring-foreground/80 ring-offset-1 ring-offset-transparent'
+                  )}
+                  style={isPresetBadgeColor ? undefined : { backgroundColor: selectedBadgeColor }}
+                >
+                  {isPresetBadgeColor ? <Pipette className="size-3" /> : null}
+                </button>
+              </TextTooltip>
             }
           />
         )}

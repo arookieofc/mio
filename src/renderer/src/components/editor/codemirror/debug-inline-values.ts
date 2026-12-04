@@ -16,6 +16,7 @@ import {
 } from '@codemirror/view'
 import { collectFrameLocals, identifiersIn, inlineValue } from '@/store/debug/debug-value-format'
 import { useDebugSessionStore, type DebugVariable } from '@/store/debug/use-debug-session-store'
+import { attachTextTooltip } from '@/components/ui/dom-text-tooltip'
 
 const INLINE_LOOKBACK_LINES = 60
 const MAX_VALUES_PER_LINE = 4
@@ -36,6 +37,8 @@ type InlineValuePart = {
 }
 
 class InlineValuesWidget extends WidgetType {
+  private tooltipDisposals: (() => void)[] = []
+
   constructor(
     readonly parts: InlineValuePart[],
     readonly onInspectValue: (req: DebugValueInspectRequest) => void
@@ -62,7 +65,7 @@ class InlineValuesWidget extends WidgetType {
       const chip = document.createElement('span')
       chip.className = 'cm-debug-inline-part'
       chip.textContent = part.text
-      chip.title = `${part.name} = ${part.variable.value}`
+      this.tooltipDisposals.push(attachTextTooltip(chip, `${part.name} = ${part.variable.value}`))
       chip.addEventListener('mousedown', (e) => {
         e.preventDefault()
         e.stopPropagation()
@@ -98,6 +101,13 @@ class InlineValuesWidget extends WidgetType {
 
   ignoreEvent(): boolean {
     return true
+  }
+
+  destroy(): void {
+    for (const dispose of this.tooltipDisposals) {
+      dispose()
+    }
+    this.tooltipDisposals = []
   }
 }
 

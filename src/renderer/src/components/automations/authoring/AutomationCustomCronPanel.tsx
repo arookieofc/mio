@@ -9,6 +9,7 @@ import type { AutomationDraft } from './AutomationEditorDialog'
 import { Field } from '../automation-page-parts'
 import { translate } from '@/i18n/i18n'
 import { useIntlLocale, useTranslate, type Translate } from '@/i18n/use-translate'
+import { TextTooltip } from '@/components/ui/tooltip'
 
 const FIELD_CONTROL_CLASS = 'border-input bg-input/30 shadow-xs dark:bg-input/30'
 
@@ -121,12 +122,11 @@ export function AutomationCustomCronPanel({
               key={fieldId}
               className="min-w-0 rounded-md border border-border/70 bg-muted/25 px-1.5 py-1 text-center"
             >
-              <div
-                className="truncate text-[10px] font-medium text-muted-foreground"
-                title={cronFieldLabels[index]}
-              >
-                {cronFieldLabels[index]}
-              </div>
+              <TextTooltip text={cronFieldLabels[index]}>
+                <div className="truncate text-[10px] font-medium text-muted-foreground">
+                  {cronFieldLabels[index]}
+                </div>
+              </TextTooltip>
               <div className="mt-0.5 truncate font-mono text-[11px] text-foreground">
                 {cronFieldValues[index]}
               </div>

@@ -65,7 +65,7 @@ function AddAnotherButton({
           onClick={onClick}
         >
           <Plus aria-hidden className="hidden @max-[380px]/app-row:block" />
-          <span ref={labelRef} title={label} className="truncate @max-[380px]/app-row:hidden">
+          <span ref={labelRef} className="truncate @max-[380px]/app-row:hidden">
             {label}
           </span>
         </Button>

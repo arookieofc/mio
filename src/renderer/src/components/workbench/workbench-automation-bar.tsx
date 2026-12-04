@@ -16,6 +16,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '../ui/popover'
 import { useTranslate } from '@/i18n/use-translate'
 import type { WorkflowNodeKind } from './workflow-presets'
 import type { WorkflowStepStatus } from './workflow-steps'
+import { TextTooltip } from '@/components/ui/tooltip'
 
 export type AutomationStageState = {
   id: string
@@ -118,19 +119,20 @@ function InsertNodePopover({
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger asChild>
-        <button
-          type="button"
-          title={t('auto.components.workbench.flow.insertNodeTitle', '插入节点')}
-          className={
-            compact
-              ? 'flex size-5 items-center justify-center rounded-full border border-border bg-background text-muted-foreground shadow-xs transition-all hover:scale-110 hover:border-primary hover:bg-primary hover:text-primary-foreground'
-              : 'flex size-8 items-center justify-center rounded-xl border border-dashed border-border/90 bg-background/60 text-muted-foreground transition-colors hover:border-primary hover:bg-primary/10 hover:text-primary'
-          }
-        >
-          <Plus className={compact ? 'size-3' : 'size-4'} />
-        </button>
-      </PopoverTrigger>
+      <TextTooltip text={t('auto.components.workbench.flow.insertNodeTitle', '插入节点')}>
+        <PopoverTrigger asChild>
+          <button
+            type="button"
+            className={
+              compact
+                ? 'flex size-5 items-center justify-center rounded-full border border-border bg-background text-muted-foreground shadow-xs transition-all hover:scale-110 hover:border-primary hover:bg-primary hover:text-primary-foreground'
+                : 'flex size-8 items-center justify-center rounded-xl border border-dashed border-border/90 bg-background/60 text-muted-foreground transition-colors hover:border-primary hover:bg-primary/10 hover:text-primary'
+            }
+          >
+            <Plus className={compact ? 'size-3' : 'size-4'} />
+          </button>
+        </PopoverTrigger>
+      </TextTooltip>
       <PopoverContent align="center" className="w-56">
         <div className="p-1.5">
           <div className="px-2 py-1 text-[11px] font-medium text-muted-foreground">
@@ -306,17 +308,20 @@ export function WorkbenchAutomationBar({
                 </button>
 
                 {onDeleteNode && stages.length > 1 ? (
-                  <button
-                    type="button"
-                    title={t('auto.components.workbench.flow.deleteNodeTitle', '删除节点')}
-                    onClick={(e) => {
-                      e.stopPropagation()
-                      onDeleteNode(stage.id)
-                    }}
-                    className="absolute -top-2 -right-2 flex size-5 items-center justify-center rounded-full border border-border bg-background text-muted-foreground opacity-0 shadow-xs transition-opacity group-hover/node:opacity-100 hover:border-destructive hover:text-destructive"
+                  <TextTooltip
+                    text={t('auto.components.workbench.flow.deleteNodeTitle', '删除节点')}
                   >
-                    <X className="size-3" />
-                  </button>
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation()
+                        onDeleteNode(stage.id)
+                      }}
+                      className="absolute -top-2 -right-2 flex size-5 items-center justify-center rounded-full border border-border bg-background text-muted-foreground opacity-0 shadow-xs transition-opacity group-hover/node:opacity-100 hover:border-destructive hover:text-destructive"
+                    >
+                      <X className="size-3" />
+                    </button>
+                  </TextTooltip>
                 ) : null}
               </div>
             </div>

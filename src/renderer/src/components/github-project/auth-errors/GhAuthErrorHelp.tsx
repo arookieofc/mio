@@ -13,6 +13,7 @@ import { translate } from '@/i18n/i18n'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
 import { projectViewErrorMessage } from './project-view-error-copy'
 import { openAppHttpLink } from '@/lib/browser/navigation/app-http-link-open'
+import { TextTooltip } from '@/components/ui/tooltip'
 
 type AuthErrorKind = 'auth_required' | 'scope_missing'
 
@@ -333,15 +334,15 @@ export function GhAuthErrorHelp({
         {remedy.detail ? <div className="mt-0.5 opacity-80">{remedy.detail}</div> : null}
         <div className="mt-1 flex flex-wrap gap-1">
           {remedy.commands.map((c) => (
-            <button
-              key={c.command}
-              type="button"
-              onClick={() => copyToClipboard(c.command)}
-              title={c.command}
-              className="inline-flex items-center gap-1 rounded border border-amber-500/30 bg-amber-500/10 px-1.5 py-0.5 text-[11px] hover:bg-amber-500/20"
-            >
-              <Copy className="size-3" /> {c.label}
-            </button>
+            <TextTooltip key={c.command} text={c.command}>
+              <button
+                type="button"
+                onClick={() => copyToClipboard(c.command)}
+                className="inline-flex items-center gap-1 rounded border border-amber-500/30 bg-amber-500/10 px-1.5 py-0.5 text-[11px] hover:bg-amber-500/20"
+              >
+                <Copy className="size-3" /> {c.label}
+              </button>
+            </TextTooltip>
           ))}
           {docsUrl ? (
             <button

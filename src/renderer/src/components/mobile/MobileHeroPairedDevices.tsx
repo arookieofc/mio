@@ -1,6 +1,7 @@
 import { Smartphone, Trash2 } from 'lucide-react'
 import { useIntlLocale, useTranslate } from '@/i18n/use-translate'
 import type { PairedMobileDevice } from './paired-mobile-devices'
+import { TextTooltip } from '@/components/ui/tooltip'
 
 type HeroPairedProps = {
   devices: readonly PairedMobileDevice[]
@@ -50,18 +51,25 @@ export function HeroPaired({
                   {new Date(device.pairedAt).toLocaleDateString(intlLocale)}
                 </div>
               </div>
-              <button
-                type="button"
-                className="mp-paired-revoke"
-                onClick={() => onRevoke(device.deviceId)}
-                disabled={revoking}
-                aria-label={t('auto.components.mobile.MobileHero.34f878d04f', 'Revoke {{value0}}', {
-                  value0: device.name
-                })}
-                title={t('auto.components.mobile.MobileHero.f9cbf4bb53', 'Revoke device')}
+              <TextTooltip
+                text={t('auto.components.mobile.MobileHero.f9cbf4bb53', 'Revoke device')}
               >
-                <Trash2 className="size-3.5" />
-              </button>
+                <button
+                  type="button"
+                  className="mp-paired-revoke"
+                  onClick={() => onRevoke(device.deviceId)}
+                  disabled={revoking}
+                  aria-label={t(
+                    'auto.components.mobile.MobileHero.34f878d04f',
+                    'Revoke {{value0}}',
+                    {
+                      value0: device.name
+                    }
+                  )}
+                >
+                  <Trash2 className="size-3.5" />
+                </button>
+              </TextTooltip>
             </li>
           )
         })}

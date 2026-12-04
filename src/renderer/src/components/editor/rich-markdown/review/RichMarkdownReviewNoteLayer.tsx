@@ -13,6 +13,7 @@ import {
 } from '@/lib/editor/markdown/review-notes/markdown-review-notes'
 import type { RichMarkdownReviewNotePosition } from './rich-markdown-review-note-layout'
 import { useTranslate } from '@/i18n/use-translate'
+import { TextTooltip } from '@/components/ui/tooltip'
 
 function isRichMarkdownReviewNoteNavigationClick(target: EventTarget | null): boolean {
   if (!(target instanceof HTMLElement)) {
@@ -91,10 +92,8 @@ export function RichMarkdownReviewNoteLayer({
             onContentResize={onContentResize}
             headerActions={
               <>
-                <button
-                  type="button"
-                  className="rich-markdown-review-note-action"
-                  title={
+                <TextTooltip
+                  text={
                     copiedCommentId === comment.id
                       ? t(
                           'auto.components.editor.RichMarkdownReviewNoteLayer.117432e2c6',
@@ -105,30 +104,35 @@ export function RichMarkdownReviewNoteLayer({
                           'Copy note for agent'
                         )
                   }
-                  aria-label={
-                    copiedCommentId === comment.id
-                      ? t(
-                          'auto.components.editor.RichMarkdownReviewNoteLayer.117432e2c6',
-                          'Copied note'
-                        )
-                      : t(
-                          'auto.components.editor.RichMarkdownReviewNoteLayer.9cde7ad994',
-                          'Copy note for agent'
-                        )
-                  }
-                  onMouseDown={(event) => event.stopPropagation()}
-                  onClick={(event) => {
-                    event.preventDefault()
-                    event.stopPropagation()
-                    onCopyNote(comment as MarkdownReviewNote)
-                  }}
                 >
-                  {copiedCommentId === comment.id ? (
-                    <Check className="size-3.5" />
-                  ) : (
-                    <Copy className="size-3.5" />
-                  )}
-                </button>
+                  <button
+                    type="button"
+                    className="rich-markdown-review-note-action"
+                    aria-label={
+                      copiedCommentId === comment.id
+                        ? t(
+                            'auto.components.editor.RichMarkdownReviewNoteLayer.117432e2c6',
+                            'Copied note'
+                          )
+                        : t(
+                            'auto.components.editor.RichMarkdownReviewNoteLayer.9cde7ad994',
+                            'Copy note for agent'
+                          )
+                    }
+                    onMouseDown={(event) => event.stopPropagation()}
+                    onClick={(event) => {
+                      event.preventDefault()
+                      event.stopPropagation()
+                      onCopyNote(comment as MarkdownReviewNote)
+                    }}
+                  >
+                    {copiedCommentId === comment.id ? (
+                      <Check className="size-3.5" />
+                    ) : (
+                      <Copy className="size-3.5" />
+                    )}
+                  </button>
+                </TextTooltip>
                 <NotesSendMenu
                   owner={owner}
                   worktreeId={worktreeId}
@@ -156,7 +160,7 @@ export function RichMarkdownReviewNoteLayer({
                 />
               </>
             }
-          />
+          />{' '}
         </div>
       ))}
     </div>

@@ -21,6 +21,7 @@ import type {
   BotRequestCard,
   BotRequestCardReading
 } from '../../../../shared/bots/bot-request-card'
+import { TextTooltip } from '@/components/ui/tooltip'
 
 const NOT_READ: BotRequestCardReading = { outcome: null, answer: null, mailIds: [] }
 
@@ -118,14 +119,14 @@ export function NativeChatClientAskRequestCard({
       }
     >
       <span className="shrink-0">{heading}</span>
-      <span className={NATIVE_CHAT_INLINE_NAME} title={card.toBotName}>
-        {card.toBotName}
-      </span>
+      <TextTooltip text={card.toBotName}>
+        <span className={NATIVE_CHAT_INLINE_NAME}>{card.toBotName}</span>
+      </TextTooltip>
       <BotMentionHostText label={computer} />
       {card.subject ? (
-        <span className={NATIVE_CHAT_ROW_SHARE} title={card.subject}>
-          · {card.subject}
-        </span>
+        <TextTooltip text={card.subject}>
+          <span className={NATIVE_CHAT_ROW_SHARE}>· {card.subject}</span>
+        </TextTooltip>
       ) : null}
       {state ? <span className="shrink-0 text-chat-foreground-faint">· {state}</span> : null}
     </NativeChatEventRow>

@@ -6,6 +6,7 @@ import type { NativeChatBackgroundTaskBlock } from '../../../../../../shared/nat
 import { nativeChatBackgroundTaskRun } from '../../../../../../shared/native-chat/transcript/turns/native-chat-background-task-run'
 import { sayBackgroundTaskTranslated } from './background-task-words-text'
 import { KIND_ICONS } from './background-task-kind-icons'
+import { TextTooltip } from '@/components/ui/tooltip'
 
 export function NativeChatBackgroundTaskRun({
   block
@@ -23,9 +24,9 @@ export function NativeChatBackgroundTaskRun({
       <div className="flex min-h-6 min-w-0 items-center gap-1.5">
         <Icon aria-hidden="true" className="size-3.5 shrink-0 text-chat-foreground-faint" />
         <AgentStateDot state={row.dotState} size="sm" title={null} />
-        <span className="min-w-0 truncate text-chat-foreground" title={row.label}>
-          {row.label}
-        </span>
+        <TextTooltip text={row.label}>
+          <span className="min-w-0 truncate text-chat-foreground">{row.label}</span>
+        </TextTooltip>
         <span className="ml-auto shrink-0 font-sans text-xs tabular-nums text-chat-foreground-faint">
           {row.status}
         </span>

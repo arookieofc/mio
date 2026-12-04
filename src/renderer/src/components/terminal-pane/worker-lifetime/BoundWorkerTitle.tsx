@@ -8,6 +8,7 @@ import { isTuiAgent } from '../../../../../shared/agent-launch/catalog/tui-agent
 import type { BoundWorker } from '../../../../../shared/orchestration/workers/worker-auto-close'
 import type { TerminalTab } from '../../../../../shared/workspace-layout/terminal-tab-types'
 import { boundWorkerLink, findBoundWorkerTab } from './bound-worker-link'
+import { TextTooltip } from '@/components/ui/tooltip'
 
 // Splits the translated line at the worker's name, so each language keeps its own word order.
 const NAME_SLOT = '\u0000'
@@ -48,9 +49,9 @@ export function BoundWorkerTitle({
     <AgentIcon agent={boundTo.agent} size={12} />
   ) : null
   const name = (
-    <span className="max-w-64 truncate" title={link.name}>
-      {link.name}
-    </span>
+    <TextTooltip text={link.name}>
+      <span className="max-w-64 truncate">{link.name}</span>
+    </TextTooltip>
   )
   const reveal = link.reveal
   return (

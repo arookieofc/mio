@@ -28,6 +28,7 @@ import {
   ResolveButton
 } from './comment-controls'
 import { isMutablePRConversationComment } from '../../../../../../shared/github/comments/pr-comment-mutability'
+import { TextTooltip } from '@/components/ui/tooltip'
 
 export function CommentRow({
   imageUploadAddress,
@@ -162,21 +163,24 @@ export function CommentRow({
           />
         )}
       {showReply && onReply && (
-        <button
-          className="shrink-0 rounded px-1.5 py-0.5 text-[10px] text-muted-foreground transition-colors hover:bg-accent hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50"
-          title={
+        <TextTooltip
+          text={
             replyDisabled
               ? replyDisabledReason
               : t('auto.components.right.sidebar.checks.panel.content.c1f6fc006a', 'Reply')
           }
-          disabled={replyDisabled}
-          onClick={(event) => {
-            event.stopPropagation()
-            onReply(comment)
-          }}
         >
-          {t('auto.components.right.sidebar.checks.panel.content.c1f6fc006a', 'Reply')}
-        </button>
+          <button
+            className="shrink-0 rounded px-1.5 py-0.5 text-[10px] text-muted-foreground transition-colors hover:bg-accent hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50"
+            disabled={replyDisabled}
+            onClick={(event) => {
+              event.stopPropagation()
+              onReply(comment)
+            }}
+          >
+            {t('auto.components.right.sidebar.checks.panel.content.c1f6fc006a', 'Reply')}
+          </button>
+        </TextTooltip>
       )}
       <CopyButton text={buildCopyText(comment)} />
       <CommentMoreMenu

@@ -4,6 +4,7 @@ import { cn } from '@/lib/class-names'
 import { Button } from '@/components/ui/button'
 import { useTranslate } from '@/i18n/use-translate'
 import { useSourceControlScope } from '../panel/worktree-scope'
+import { TextTooltip } from '@/components/ui/tooltip'
 
 export function SectionHeader({
   label,
@@ -49,13 +50,13 @@ export function SectionHeader({
           />
           <span className="min-w-0 flex-1 text-xs font-semibold uppercase tracking-wider text-foreground/70 group-hover/section:text-accent-foreground">
             <span className="flex min-w-0 items-center gap-1">
-              <span className="min-w-0 truncate" title={label}>
-                {label}
-              </span>
+              <TextTooltip text={label}>
+                <span className="min-w-0 truncate">{label}</span>
+              </TextTooltip>
               {/* Use title only; aria-label here would replace the parent toggle's accessible name. */}
-              <span className="shrink-0 text-[11px] font-medium tabular-nums" title={countTitle}>
-                {count}
-              </span>
+              <TextTooltip text={countTitle}>
+                <span className="shrink-0 text-[11px] font-medium tabular-nums">{count}</span>
+              </TextTooltip>
             </span>
             {conflictCount > 0 && (
               <span className="block truncate text-[11px] font-medium text-destructive/80">

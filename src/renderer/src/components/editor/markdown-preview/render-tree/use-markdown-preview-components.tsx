@@ -32,6 +32,7 @@ import { MarkdownGitHubCallout } from '@/components/comment-markdown/markdown-gi
 import { useLatestHandler } from '@/lib/use-latest-handler'
 import { readGitHubCalloutKind } from '../../../../../../shared/github/markdown/github-callouts'
 import { useTranslate } from '@/i18n/use-translate'
+import { TextTooltip } from '@/components/ui/tooltip'
 
 function hasMermaidCodeClass(value: unknown): boolean {
   return typeof value === 'string' && /language-mermaid/.test(value)
@@ -256,17 +257,18 @@ export function useMarkdownPreviewComponents({
           }
 
           return (
-            <a
-              {...props}
-              href={href}
-              className={`${className ?? ''} ${
-                resolvedDocument ? 'markdown-doc-link' : 'markdown-doc-link-broken'
-              }`.trim()}
-              title={resolvedDocument ? undefined : title}
-              onClick={handleDocLinkClick}
-            >
-              {children}
-            </a>
+            <TextTooltip text={resolvedDocument ? undefined : title}>
+              <a
+                {...props}
+                href={href}
+                className={`${className ?? ''} ${
+                  resolvedDocument ? 'markdown-doc-link' : 'markdown-doc-link-broken'
+                }`.trim()}
+                onClick={handleDocLinkClick}
+              >
+                {children}
+              </a>
+            </TextTooltip>
           )
         }
 

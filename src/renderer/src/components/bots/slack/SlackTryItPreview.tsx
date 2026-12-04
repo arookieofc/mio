@@ -6,6 +6,7 @@ import { useTranslate } from '@/i18n/use-translate'
 import type { Bot } from '../../../../../shared/bot-types'
 import { BotAvatar } from '../BotAvatar'
 import { SlackPersonPlaceholder } from './SlackPersonPlaceholder'
+import { TextTooltip } from '@/components/ui/tooltip'
 
 // Slack's mention highlight: its own blue, so the @name reads as a Slack mention in either theme.
 // The mention is what to type, so it keeps its room; only a name wider than the row ends in "…".
@@ -64,9 +65,9 @@ export function SlackTryItPreview({
 /** The @name, from a prop: Trans replaces an element's own children. */
 function SlackMention({ name }: { name: string }): React.JSX.Element {
   return (
-    <span className={MENTION} title={`@${name}`}>
-      @{name}
-    </span>
+    <TextTooltip text={`@${name}`}>
+      <span className={MENTION}>@{name}</span>
+    </TextTooltip>
   )
 }
 

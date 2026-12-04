@@ -8,6 +8,7 @@ import { useAppStore } from '../../../store/index'
 import { ClaudeIcon, OpenAIIcon, OpenCodeGoIcon } from '../accounts/provider-icons'
 import { useTranslate } from '@/i18n/use-translate'
 import { getUsageOwnerHostScope, type RemoteUsageOwner } from './use-owner-usage-rate-limits'
+import { TextTooltip } from '@/components/ui/tooltip'
 
 // Name the empty usage surface and route setup to its owning host; client-local setup cannot fill a remote bar.
 export function StatusBarUsageEmptyCta({
@@ -78,12 +79,11 @@ export function StatusBarUsageEmptyCta({
           // Why this short: the bar already says the workspace is remote; the card names the host and the fix.
           <div className="text-xs leading-[1.45]">
             <div className="flex items-center gap-2">
-              <div
-                className="min-w-0 flex-1 truncate font-semibold text-foreground"
-                title={remoteOwner.label}
-              >
-                {remoteOwner.label}
-              </div>
+              <TextTooltip text={remoteOwner.label}>
+                <div className="min-w-0 flex-1 truncate font-semibold text-foreground">
+                  {remoteOwner.label}
+                </div>
+              </TextTooltip>
               {hideButton}
             </div>
             <p className="mt-1 text-muted-foreground">

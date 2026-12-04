@@ -6,6 +6,7 @@ import { cn } from '@/lib/class-names'
 import type { NewWorkspaceProjectOption } from '@/lib/workspace/creation/new-workspace-project-options'
 import { splitPathHeadForElision } from '@/lib/path-display/path-head-elision'
 import { translateProjectOptionDetail } from './project-combobox-localized-copy'
+import { TextTooltip } from '@/components/ui/tooltip'
 
 /** Identity mark shared by the field and every row, so a project reads the same in both. */
 export function ProjectOptionMark({
@@ -70,25 +71,26 @@ export function ProjectOptionDetail({
   const split = splitPathHeadForElision(displayDetail, ranges)
   if (!split) {
     return (
-      <span className={cn('min-w-0 truncate', className)} title={displayDetail}>
-        {displayHits ? <MatchedText text={displayDetail} hits={displayHits} /> : displayDetail}
-      </span>
+      <TextTooltip text={displayDetail}>
+        <span className={cn('min-w-0 truncate', className)}>
+          {displayHits ? <MatchedText text={displayDetail} hits={displayHits} /> : displayDetail}
+        </span>
+      </TextTooltip>
     )
   }
   return (
-    <span
-      className={cn('flex min-w-0 items-baseline overflow-hidden', className)}
-      title={displayDetail}
-    >
-      <span className="min-w-0 shrink-[999] truncate">{split.head}</span>
-      <span className="min-w-0 shrink truncate">
-        {split.tailRanges.length > 0 ? (
-          <MatchedText text={split.tail} hits={split.tailRanges.map((range) => range.start)} />
-        ) : (
-          split.tail
-        )}
+    <TextTooltip text={displayDetail}>
+      <span className={cn('flex min-w-0 items-baseline overflow-hidden', className)}>
+        <span className="min-w-0 shrink-[999] truncate">{split.head}</span>
+        <span className="min-w-0 shrink truncate">
+          {split.tailRanges.length > 0 ? (
+            <MatchedText text={split.tail} hits={split.tailRanges.map((range) => range.start)} />
+          ) : (
+            split.tail
+          )}
+        </span>
       </span>
-    </span>
+    </TextTooltip>
   )
 }
 

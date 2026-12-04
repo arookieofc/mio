@@ -6,6 +6,7 @@ import {
   getWorkspaceSpaceScanTimeLabel
 } from '../workspace-space-format'
 import { formatShortTimeAgo } from '@/lib/time-format/short-time-ago'
+import { TextTooltip } from '@/components/ui/tooltip'
 
 export function Metric({
   label,
@@ -32,16 +33,18 @@ export function Metric({
           label
         )}
       </div>
-      <div className="shrink-0 text-sm font-semibold tabular-nums" title={title}>
-        {shortValue ? (
-          <>
-            <span className="md:hidden">{shortValue}</span>
-            <span className="hidden md:inline">{value}</span>
-          </>
-        ) : (
-          value
-        )}
-      </div>
+      <TextTooltip text={title}>
+        <div className="shrink-0 text-sm font-semibold tabular-nums">
+          {shortValue ? (
+            <>
+              <span className="md:hidden">{shortValue}</span>
+              <span className="hidden md:inline">{value}</span>
+            </>
+          ) : (
+            value
+          )}
+        </div>
+      </TextTooltip>
     </div>
   )
 }

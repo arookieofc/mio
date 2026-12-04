@@ -17,6 +17,7 @@ import { Button } from '../../ui/button'
 import { cn } from '@/lib/class-names'
 import { useCodeIntelligenceStore } from '@/store/code-intelligence/use-code-intelligence-store'
 import { normalizeDebugPathKey } from '@/store/debug/debug-session-paths'
+import { TextTooltip } from '@/components/ui/tooltip'
 
 const EMPTY_DIAGNOSTICS: never[] = []
 
@@ -85,22 +86,20 @@ export function EditorLspStatusControls({
       </Button>
 
       {errors > 0 ? (
-        <span
-          className="flex items-center gap-0.5 text-[11px] text-destructive"
-          title={t('auto.components.editor.codeIntelligence.errorsTitle', 'Errors')}
-        >
-          <AlertCircle className="size-3" />
-          {errors}
-        </span>
+        <TextTooltip text={t('auto.components.editor.codeIntelligence.errorsTitle', 'Errors')}>
+          <span className="flex items-center gap-0.5 text-[11px] text-destructive">
+            <AlertCircle className="size-3" />
+            {errors}
+          </span>
+        </TextTooltip>
       ) : null}
       {warnings > 0 ? (
-        <span
-          className="flex items-center gap-0.5 text-[11px] text-status-warning"
-          title={t('auto.components.editor.codeIntelligence.warningsTitle', 'Warnings')}
-        >
-          <AlertTriangle className="size-3" />
-          {warnings}
-        </span>
+        <TextTooltip text={t('auto.components.editor.codeIntelligence.warningsTitle', 'Warnings')}>
+          <span className="flex items-center gap-0.5 text-[11px] text-status-warning">
+            <AlertTriangle className="size-3" />
+            {warnings}
+          </span>
+        </TextTooltip>
       ) : null}
 
       <WorkspaceToolEntry context={context} kind="languageServer" language={language}>
@@ -236,12 +235,11 @@ function NativeLanguageServers({
                         {srv.status}
                       </span>
                     </div>
-                    <div
-                      className="mt-0.5 truncate pl-4 font-mono text-[10px] text-muted-foreground"
-                      title={srv.path ?? srv.installHint}
-                    >
-                      {srv.path ?? srv.installHint}
-                    </div>
+                    <TextTooltip text={srv.path ?? srv.installHint}>
+                      <div className="mt-0.5 truncate pl-4 font-mono text-[10px] text-muted-foreground">
+                        {srv.path ?? srv.installHint}
+                      </div>
+                    </TextTooltip>
                   </div>
                   {srv.canInstall && isMissing ? (
                     <Button

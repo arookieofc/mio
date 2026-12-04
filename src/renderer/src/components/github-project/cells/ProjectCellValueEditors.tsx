@@ -7,6 +7,7 @@ import type {
   GitHubProjectUser
 } from '../../../../../shared/github/projects/project-types'
 import { chipStyle, labelChipColors } from './project-cell-chip-colors'
+import { TextTooltip } from '@/components/ui/tooltip'
 
 export function EmptyProjectCell({ label }: { label: string }): React.JSX.Element {
   return (
@@ -132,20 +133,20 @@ export function ProjectLabelChip({ label }: { label: GitHubProjectLabel }): Reac
 export function ProjectUserChip({ user }: { user: GitHubProjectUser }): React.JSX.Element {
   if (user.avatarUrl) {
     return (
-      <img
-        src={user.avatarUrl}
-        alt={user.login}
-        title={user.login}
-        className="size-5 rounded-full border border-border/40"
-      />
+      <TextTooltip text={user.login}>
+        <img
+          src={user.avatarUrl}
+          alt={user.login}
+          className="size-5 rounded-full border border-border/40"
+        />
+      </TextTooltip>
     )
   }
   return (
-    <span
-      title={user.login}
-      className="inline-flex size-5 items-center justify-center rounded-full bg-muted text-[10px]"
-    >
-      {user.login.slice(0, 1).toUpperCase()}
-    </span>
+    <TextTooltip text={user.login}>
+      <span className="inline-flex size-5 items-center justify-center rounded-full bg-muted text-[10px]">
+        {user.login.slice(0, 1).toUpperCase()}
+      </span>
+    </TextTooltip>
   )
 }

@@ -11,6 +11,7 @@ import { NativeChatHighlightedCode } from './NativeChatHighlightedCode'
 import { NativeChatHtmlPreview, NativeChatHtmlViewToggle } from './NativeChatHtmlPreview'
 import { isHtmlDocumentCodeBlock } from '../../../../../../shared/markdown/html-document-fences'
 import { observeTranscriptVisibility } from '../../media/images/native-chat-image-visibility'
+import { TextTooltip } from '@/components/ui/tooltip'
 
 /** Code fences need their own copy target rather than the whole chat message. */
 export function NativeChatCodeBlock({
@@ -152,16 +153,17 @@ function NativeChatCodeWrapButton({
     ? t('components.native-chat.disableLineWrap', 'Disable line wrap')
     : t('components.native-chat.wrapLines', 'Wrap lines')
   return (
-    <button
-      type="button"
-      onClick={onToggle}
-      aria-label={label}
-      aria-pressed={wrapped}
-      title={label}
-      className="flex size-6 shrink-0 items-center justify-center rounded-md text-chat-foreground-faint transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring aria-pressed:bg-accent aria-pressed:text-accent-foreground"
-    >
-      <WrapText className="size-3.5" />
-    </button>
+    <TextTooltip text={label}>
+      <button
+        type="button"
+        onClick={onToggle}
+        aria-label={label}
+        aria-pressed={wrapped}
+        className="flex size-6 shrink-0 items-center justify-center rounded-md text-chat-foreground-faint transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring aria-pressed:bg-accent aria-pressed:text-accent-foreground"
+      >
+        <WrapText className="size-3.5" />
+      </button>
+    </TextTooltip>
   )
 }
 

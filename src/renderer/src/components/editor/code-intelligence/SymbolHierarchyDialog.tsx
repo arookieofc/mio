@@ -17,6 +17,7 @@ import type {
   OpenIdeaHierarchyItem
 } from '../../../../../shared/rpc-contract/editor/openidea-document'
 import type { OpenIdeaPosition } from '../../../../../shared/rpc-contract/editor/openidea-params'
+import { TextTooltip } from '@/components/ui/tooltip'
 
 function close() {
   useCodeIntelligenceStore.setState({ hierarchyRequest: null })
@@ -95,9 +96,9 @@ function HierarchyResults({
   return (
     <>
       {result.root && (
-        <h3 className="truncate font-mono text-sm font-medium" title={result.root.name}>
-          {result.root.name}
-        </h3>
+        <TextTooltip text={result.root.name}>
+          <h3 className="truncate font-mono text-sm font-medium">{result.root.name}</h3>
+        </TextTooltip>
       )}
       {result.incomplete && (
         <p role="status" className="text-xs text-muted-foreground">
@@ -138,12 +139,11 @@ function HierarchyResults({
                         </span>
                       )}
                     </span>
-                    <span
-                      className="block truncate text-xs text-muted-foreground"
-                      title={path ?? undefined}
-                    >
-                      {path}:{pos.line + 1}
-                    </span>
+                    <TextTooltip text={path ?? undefined}>
+                      <span className="block truncate text-xs text-muted-foreground">
+                        {path}:{pos.line + 1}
+                      </span>
+                    </TextTooltip>
                   </button>
                   <Button
                     size="sm"

@@ -13516,7 +13516,6 @@
         },
         "AddRepoNestedImportStep": {
           "496f68cf8c": "Escaneando repositórios. Clique para parar.",
-          "a32bef9516": "Parar escaneamento",
           "2f8298f3c3": "Parar escaneamento",
           "8db50afe1a": "Importar repositórios da pasta",
           "fb33359f69": "Agrupar estes repositórios?",
@@ -14163,7 +14162,6 @@
           "acf895cb42": "Adicione um projeto para começar a usar o Mio.",
           "d13757911c": "Adicionar um projeto",
           "d301db1c9a": "Escaneando repositórios. Clique para parar.",
-          "69ea7f8dc4": "Parar escaneamento",
           "9906cae183": "Parar escaneamento"
         },
         "RemoveFolderDialog": {

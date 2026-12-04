@@ -13,6 +13,7 @@ import {
 import { useConnectorConnect } from '@/lib/connector-connect-state'
 import { ConnectorSetupPill } from '../connector-setup-surface'
 import { addedOnGitHub } from './github-install-trip'
+import { TextTooltip } from '@/components/ui/tooltip'
 
 const GITHUB = { id: 'github', Icon: GitHubIcon } as const
 // Long enough to read what GitHub saved before the dialog opens on it.
@@ -37,9 +38,9 @@ export function GitHubInstallPill({ record }: { record: GitHubInstallRecord }): 
   }, [autoExpand])
 
   const name = (
-    <span className="min-w-0 truncate" title={record.botName}>
-      {record.botName}
-    </span>
+    <TextTooltip text={record.botName}>
+      <span className="min-w-0 truncate">{record.botName}</span>
+    </TextTooltip>
   )
   const added =
     changed && record.before && view.status === 'ready'

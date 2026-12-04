@@ -10,6 +10,7 @@ import { useTranslate } from '@/i18n/use-translate'
 import { useClipboardTextCopyFeedback } from '@/hooks/clipboard/use-clipboard-text-copy-feedback'
 import type { HostedTerminalQuickCommand } from '@/lib/terminal/quick-commands/use-terminal-quick-command-hosts'
 import { cn } from '@/lib/class-names'
+import { TextTooltip } from '@/components/ui/tooltip'
 
 type TabBarQuickCommandItemProps = {
   entry: HostedTerminalQuickCommand
@@ -112,24 +113,25 @@ export function TabBarQuickCommandItem({
         )}
         className="flex shrink-0 items-center gap-0.5 can-hover:opacity-0 transition-opacity group-hover/qc:opacity-100 group-data-[selected=true]/qc:opacity-100"
       >
-        <button
-          type="button"
-          disabled={!canCopy}
-          onPointerDown={stopRowSelect}
-          onClick={(event) => {
-            stopRowSelect(event)
-            void copyText()
-          }}
-          className={cn(
-            'cursor-pointer rounded p-1 text-muted-foreground hover:bg-accent hover:text-foreground disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent',
-            status === 'copied' && 'text-status-success',
-            status === 'failed' && 'text-destructive'
-          )}
-          aria-label={copyLabel}
-          title={copyLabel}
-        >
-          {status === 'copied' ? <Check className="size-3" /> : <Copy className="size-3" />}
-        </button>
+        <TextTooltip text={copyLabel}>
+          <button
+            type="button"
+            disabled={!canCopy}
+            onPointerDown={stopRowSelect}
+            onClick={(event) => {
+              stopRowSelect(event)
+              void copyText()
+            }}
+            className={cn(
+              'cursor-pointer rounded p-1 text-muted-foreground hover:bg-accent hover:text-foreground disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent',
+              status === 'copied' && 'text-status-success',
+              status === 'failed' && 'text-destructive'
+            )}
+            aria-label={copyLabel}
+          >
+            {status === 'copied' ? <Check className="size-3" /> : <Copy className="size-3" />}
+          </button>
+        </TextTooltip>
         <button
           type="button"
           onPointerDown={stopRowSelect}

@@ -10,6 +10,7 @@ import {
 import type { PortForwardEntry } from '../../../../../shared/remote-runtime/ssh/ssh-types'
 import { useTranslate } from '@/i18n/use-translate'
 import { removePortForward, type PortForwardOwner } from './port-forward-owner'
+import { TextTooltip } from '@/components/ui/tooltip'
 
 export function SshForwardedPortRow({
   owner,
@@ -127,44 +128,50 @@ export function SshForwardedPortRow({
         )}
       </div>
       <div className="flex items-center gap-0.5 can-hover:opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity">
-        <button
-          type="button"
-          className="p-1 rounded hover:bg-accent transition-colors text-muted-foreground hover:text-foreground"
-          onClick={handleOpenBrowserButtonClick}
-          title={openBrowserTitle}
-        >
-          <ExternalLink size={13} />
-        </button>
-        <button
-          type="button"
-          className="p-1 rounded hover:bg-accent transition-colors text-muted-foreground hover:text-foreground"
-          onClick={handleCopyButtonClick}
-          title={t('auto.components.right.sidebar.PortsPanel.1004af16ab', 'Copy {{value0}}', {
+        <TextTooltip text={openBrowserTitle}>
+          <button
+            type="button"
+            className="p-1 rounded hover:bg-accent transition-colors text-muted-foreground hover:text-foreground"
+            onClick={handleOpenBrowserButtonClick}
+          >
+            <ExternalLink size={13} />
+          </button>
+        </TextTooltip>
+        <TextTooltip
+          text={t('auto.components.right.sidebar.PortsPanel.1004af16ab', 'Copy {{value0}}', {
             value0: forwardedAddress
           })}
         >
-          <Copy size={13} />
-        </button>
-        <button
-          type="button"
-          className="p-1 rounded hover:bg-accent transition-colors text-muted-foreground hover:text-foreground"
-          onClick={handleEditButtonClick}
-          title={t('auto.components.right.sidebar.PortsPanel.b3548e59f4', 'Edit')}
-        >
-          <Pencil size={13} />
-        </button>
-        <button
-          type="button"
-          className={cn(
-            'p-1 rounded hover:bg-accent transition-colors text-muted-foreground hover:text-foreground',
-            removing && 'opacity-50'
-          )}
-          onClick={handleRemoveButtonClick}
-          disabled={removing}
-          title={t('auto.components.right.sidebar.PortsPanel.e740075063', 'Remove')}
-        >
-          <Trash2 size={13} />
-        </button>
+          <button
+            type="button"
+            className="p-1 rounded hover:bg-accent transition-colors text-muted-foreground hover:text-foreground"
+            onClick={handleCopyButtonClick}
+          >
+            <Copy size={13} />
+          </button>
+        </TextTooltip>
+        <TextTooltip text={t('auto.components.right.sidebar.PortsPanel.b3548e59f4', 'Edit')}>
+          <button
+            type="button"
+            className="p-1 rounded hover:bg-accent transition-colors text-muted-foreground hover:text-foreground"
+            onClick={handleEditButtonClick}
+          >
+            <Pencil size={13} />
+          </button>
+        </TextTooltip>
+        <TextTooltip text={t('auto.components.right.sidebar.PortsPanel.e740075063', 'Remove')}>
+          <button
+            type="button"
+            className={cn(
+              'p-1 rounded hover:bg-accent transition-colors text-muted-foreground hover:text-foreground',
+              removing && 'opacity-50'
+            )}
+            onClick={handleRemoveButtonClick}
+            disabled={removing}
+          >
+            <Trash2 size={13} />
+          </button>
+        </TextTooltip>
       </div>
     </div>
   )

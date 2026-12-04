@@ -8,6 +8,7 @@ import { filterFontSuggestions, getRenderedFontSuggestions } from './font-sugges
 import { useInstalledFontsUnavailable } from './installed-font-list'
 import { useTranslate } from '@/i18n/use-translate'
 import { buildAppFontFamily } from '@/app-shell/appearance/app-font-family'
+import { TextTooltip } from '@/components/ui/tooltip'
 
 // Why: these OS-shipped fonts draw pictographs or Greek for Latin letters, so their own name would be unreadable.
 const SYMBOL_FONT_FAMILIES = new Set([
@@ -236,7 +237,6 @@ export function FontAutocomplete({
                   }
                   return
                 }
-
                 if (e.key === 'ArrowDown') {
                   e.preventDefault()
                   setOpen(true)
@@ -247,7 +247,6 @@ export function FontAutocomplete({
                   }
                   return
                 }
-
                 if (e.key === 'ArrowUp') {
                   e.preventDefault()
                   setOpen(true)
@@ -258,11 +257,9 @@ export function FontAutocomplete({
                   }
                   return
                 }
-
                 if (e.key === 'Enter' && e.nativeEvent.isComposing) {
                   return
                 }
-
                 if (e.key === 'Enter' && open && highlightedIndex >= 0) {
                   const highlightedFont = visibleSuggestions[highlightedIndex]
                   if (highlightedFont !== undefined) {
@@ -288,49 +285,55 @@ export function FontAutocomplete({
             />
             <div className="absolute inset-y-0 right-2 flex items-center gap-1">
               {query ? (
+                <TextTooltip
+                  text={t('auto.components.settings.SettingsFormControls.74bcecd5ec', 'Clear')}
+                >
+                  <button
+                    type="button"
+                    disabled={disabled}
+                    onMouseDown={(e) => e.preventDefault()}
+                    onClick={() => {
+                      commitValue('')
+                      setOpen(true)
+                      focusInput()
+                    }}
+                    className="rounded-sm p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                    aria-label={t(
+                      'auto.components.settings.SettingsFormControls.a4ff6143f8',
+                      'Clear font selection'
+                    )}
+                  >
+                    <CircleX className="size-3.5" />
+                  </button>
+                </TextTooltip>
+              ) : null}
+              <TextTooltip
+                text={t('auto.components.settings.SettingsFormControls.b55371ea18', 'Fonts')}
+              >
                 <button
                   type="button"
                   disabled={disabled}
                   onMouseDown={(e) => e.preventDefault()}
                   onClick={() => {
-                    commitValue('')
-                    setOpen(true)
-                    focusInput()
+                    const nextOpen = !open
+                    setOpen(nextOpen)
+                    if (!nextOpen) {
+                      setIsFilteringQuery(false)
+                    }
+                    if (nextOpen) {
+                      requestSuggestions()
+                      focusInput()
+                    }
                   }}
                   className="rounded-sm p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
                   aria-label={t(
-                    'auto.components.settings.SettingsFormControls.a4ff6143f8',
-                    'Clear font selection'
+                    'auto.components.settings.SettingsFormControls.c766f8ac75',
+                    'Toggle font suggestions'
                   )}
-                  title={t('auto.components.settings.SettingsFormControls.74bcecd5ec', 'Clear')}
                 >
-                  <CircleX className="size-3.5" />
+                  <ChevronsUpDown className="size-3.5" />
                 </button>
-              ) : null}
-              <button
-                type="button"
-                disabled={disabled}
-                onMouseDown={(e) => e.preventDefault()}
-                onClick={() => {
-                  const nextOpen = !open
-                  setOpen(nextOpen)
-                  if (!nextOpen) {
-                    setIsFilteringQuery(false)
-                  }
-                  if (nextOpen) {
-                    requestSuggestions()
-                    focusInput()
-                  }
-                }}
-                className="rounded-sm p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-                aria-label={t(
-                  'auto.components.settings.SettingsFormControls.c766f8ac75',
-                  'Toggle font suggestions'
-                )}
-                title={t('auto.components.settings.SettingsFormControls.b55371ea18', 'Fonts')}
-              >
-                <ChevronsUpDown className="size-3.5" />
-              </button>
+              </TextTooltip>
             </div>
           </div>
         </PopoverAnchor>

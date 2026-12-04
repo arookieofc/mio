@@ -1,5 +1,6 @@
 import { Wrench } from 'lucide-react'
 import { cn } from '@/lib/class-names'
+import { TextTooltip } from '@/components/ui/tooltip'
 
 type DashboardAgentRowToolStepProps = {
   expanded: boolean
@@ -51,9 +52,9 @@ export function DashboardAgentRowToolStep({
             <Wrench className="size-2.5 shrink-0" />
             <code className="shrink-0 font-mono text-[10px]">{toolName}</code>
             {!expanded && toolInput ? (
-              <span className="min-w-0 truncate text-muted-foreground/60" title={toolInput}>
-                {toolInput}
-              </span>
+              <TextTooltip text={toolInput}>
+                <span className="min-w-0 truncate text-muted-foreground/60">{toolInput}</span>
+              </TextTooltip>
             ) : null}
           </div>
           {toolInput ? (
@@ -71,16 +72,17 @@ export function DashboardAgentRowToolStep({
         </>
       ) : toolInput ? (
         // Why no tool header: only a program's message reaches here alone (agentRowToolInput), and it's prose.
-        <div
-          data-agent-row-tool-input="true"
-          className={cn(
-            'min-w-0 text-muted-foreground/60',
-            expanded ? 'whitespace-pre-wrap break-words' : 'truncate'
-          )}
-          title={toolInput}
-        >
-          {toolInput}
-        </div>
+        <TextTooltip text={toolInput}>
+          <div
+            data-agent-row-tool-input="true"
+            className={cn(
+              'min-w-0 text-muted-foreground/60',
+              expanded ? 'whitespace-pre-wrap break-words' : 'truncate'
+            )}
+          >
+            {toolInput}
+          </div>
+        </TextTooltip>
       ) : (
         <span data-agent-row-tool-placeholder="true" aria-hidden className="block h-[1lh]" />
       )}

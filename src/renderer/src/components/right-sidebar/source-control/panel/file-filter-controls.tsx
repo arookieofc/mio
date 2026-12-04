@@ -4,6 +4,7 @@ import { Search, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/class-names'
 import { useTranslate } from '@/i18n/use-translate'
+import { TextTooltip } from '@/components/ui/tooltip'
 
 export type SourceControlFileFilterProps = {
   filterQuery: string
@@ -36,25 +37,26 @@ export function SourceControlFilterToggle({
       })
     : t('auto.components.right.sidebar.SourceControl.b3c8f1a902', 'Filter files by name')
   return (
-    <button
-      ref={ref}
-      type="button"
-      data-testid="source-control-filter-toggle"
-      className={cn(
-        'relative inline-flex shrink-0 items-center justify-center rounded-sm text-muted-foreground outline-none transition-colors hover:bg-accent hover:text-foreground focus-visible:ring-1 focus-visible:ring-ring',
-        className ?? (embedded ? 'size-6' : 'size-7'),
-        (normalizedFilter || (embedded && filterExpanded)) && 'bg-muted text-foreground'
-      )}
-      onClick={() => onFilterExpandedChange(embedded ? !filterExpanded : true)}
-      aria-label={title}
-      title={title}
-      aria-expanded={embedded ? filterExpanded : false}
-    >
-      <Search className="size-3.5" />
-      {normalizedFilter ? (
-        <span className="absolute right-0.5 top-0.5 size-1.5 rounded-full bg-foreground" />
-      ) : null}
-    </button>
+    <TextTooltip text={title}>
+      <button
+        ref={ref}
+        type="button"
+        data-testid="source-control-filter-toggle"
+        className={cn(
+          'relative inline-flex shrink-0 items-center justify-center rounded-sm text-muted-foreground outline-none transition-colors hover:bg-accent hover:text-foreground focus-visible:ring-1 focus-visible:ring-ring',
+          className ?? (embedded ? 'size-6' : 'size-7'),
+          (normalizedFilter || (embedded && filterExpanded)) && 'bg-muted text-foreground'
+        )}
+        onClick={() => onFilterExpandedChange(embedded ? !filterExpanded : true)}
+        aria-label={title}
+        aria-expanded={embedded ? filterExpanded : false}
+      >
+        <Search className="size-3.5" />
+        {normalizedFilter ? (
+          <span className="absolute right-0.5 top-0.5 size-1.5 rounded-full bg-foreground" />
+        ) : null}
+      </button>
+    </TextTooltip>
   )
 }
 

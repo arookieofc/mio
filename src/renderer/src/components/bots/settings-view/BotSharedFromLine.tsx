@@ -9,6 +9,7 @@ import type { BotShareReview } from '../../../../../shared/bots/bot-share-receiv
 import { botShareErrorMessage } from '../sharing/bot-share-error-copy'
 import { reviewBotShare } from '../sharing/bot-share-rpc'
 import { BotShareReviewDialog } from '../sharing/BotShareReviewDialog'
+import { TextTooltip } from '@/components/ui/tooltip'
 
 /** "Shared by Dara · Nov 8 · View original": the original shows read-only while its link still serves it.
  *  A long name truncates; View original always stays whole. */
@@ -40,9 +41,9 @@ export function BotSharedFromLine({ bot }: { bot: Bot }): React.JSX.Element | nu
   return (
     // The sharer's name truncates; the date and View original never do, and move under it when it is long.
     <span className="flex flex-wrap items-baseline gap-x-1 text-xs leading-4 text-muted-foreground">
-      <span className="max-w-full min-w-0 truncate" title={by}>
-        {by}
-      </span>
+      <TextTooltip text={by}>
+        <span className="max-w-full min-w-0 truncate">{by}</span>
+      </TextTooltip>
       <span className="flex shrink-0 items-baseline gap-x-1">
         {date ? <span>· {date}</span> : null}
         <span aria-hidden>·</span>

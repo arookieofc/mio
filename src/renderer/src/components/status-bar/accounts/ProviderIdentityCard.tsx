@@ -6,6 +6,7 @@ import { useTranslate } from '@/i18n/use-translate'
 import { getProviderDisplayName } from '../../../../../shared/agent-usage/display/usage-provider-windows'
 import { formatTimeAgo, ProviderIcon, ProviderPanel } from '../usage/provider-usage-panel'
 import { UsageDisplayToggle } from '../usage/usage-meter'
+import { TextTooltip } from '@/components/ui/tooltip'
 
 export function ProviderIdentityCard({
   p,
@@ -45,9 +46,9 @@ export function ProviderIdentityCard({
         <div className="space-y-3 px-2.5">
           <div className="flex items-center justify-between gap-2">
             {/* min-h-5: an unknown owner's empty name keeps the line, so the card doesn't move when it arrives. */}
-            <div className="min-h-5 min-w-0 truncate text-sm font-medium" title={accountLabel}>
-              {accountLabel}
-            </div>
+            <TextTooltip text={accountLabel}>
+              <div className="min-h-5 min-w-0 truncate text-sm font-medium">{accountLabel}</div>
+            </TextTooltip>
             {usageSignInHint ? null : <UsageDisplayToggle asMenuItem={inMenu} />}
           </div>
           {statusContent ?? (

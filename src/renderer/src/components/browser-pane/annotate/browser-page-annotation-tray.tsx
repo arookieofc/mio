@@ -17,7 +17,7 @@ import {
   DropdownMenuContent,
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu'
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
+import { TextTooltip, Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { isScreenSubmitShortcut } from '@/lib/keyboard/screen-submit-shortcut'
 import { useTranslate } from '@/i18n/use-translate'
@@ -347,9 +347,11 @@ export function BrowserPageAnnotationTray({
                             annotation.payload.page.sanitizedUrl,
                             currentUrl
                           ) ? (
-                            <span className="truncate" title={annotation.payload.page.sanitizedUrl}>
-                              {annotation.payload.page.sanitizedUrl}
-                            </span>
+                            <TextTooltip text={annotation.payload.page.sanitizedUrl}>
+                              <span className="truncate">
+                                {annotation.payload.page.sanitizedUrl}
+                              </span>
+                            </TextTooltip>
                           ) : null}
                         </div>
                       </div>

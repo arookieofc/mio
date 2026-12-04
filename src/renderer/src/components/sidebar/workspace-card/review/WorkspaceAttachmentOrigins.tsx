@@ -2,7 +2,7 @@ import React from 'react'
 import { Terminal } from 'lucide-react'
 import { useAppStore } from '@/store'
 import { Button } from '@/components/ui/button'
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
+import { TextTooltip, Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { useTranslate } from '@/i18n/use-translate'
 import { resolveNotificationTabOwner } from '@/attention/notification-subject-owner'
 import { terminalLayoutContainsLeaf } from '../../../../../../shared/workspace-session/workspace-session-pane-ownership'
@@ -131,13 +131,11 @@ export function WorkspaceAttachmentOrigins({
             {description}
           </Button>
         ) : (
-          <span
-            key={getWorkspaceAttachmentOriginKey(origin)}
-            className="text-[11px] text-muted-foreground"
-            title={origin.sessionId}
-          >
-            {description} · {t('workspace.links.unavailableTab', 'Tab unavailable')}
-          </span>
+          <TextTooltip key={getWorkspaceAttachmentOriginKey(origin)} text={origin.sessionId}>
+            <span className="text-[11px] text-muted-foreground">
+              {description} · {t('workspace.links.unavailableTab', 'Tab unavailable')}
+            </span>
+          </TextTooltip>
         )
       })}
     </div>

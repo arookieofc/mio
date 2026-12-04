@@ -1,6 +1,6 @@
 import React from 'react'
 import { ChevronRight } from 'lucide-react'
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
+import { TextTooltip, Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { cn } from '@/lib/class-names'
 import { useTranslate } from '@/i18n/use-translate'
 
@@ -43,13 +43,14 @@ export function AutomationsPageBreadcrumb({
                 />
               ) : null}
               {current || !item.onSelect ? (
-                <span
-                  aria-current={current ? 'page' : undefined}
-                  title={item.label}
-                  className="min-w-0 max-w-[40ch] truncate px-1 font-medium"
-                >
-                  {item.label}
-                </span>
+                <TextTooltip text={item.label}>
+                  <span
+                    aria-current={current ? 'page' : undefined}
+                    className="min-w-0 max-w-[40ch] truncate px-1 font-medium"
+                  >
+                    {item.label}
+                  </span>
+                </TextTooltip>
               ) : (
                 <Tooltip>
                   <TooltipTrigger asChild>

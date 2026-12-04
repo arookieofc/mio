@@ -1,6 +1,7 @@
 import React from 'react'
 import { cn } from '@/lib/class-names'
 import { lazyWithRetry } from '@/app-shell/startup/lazy-with-retry'
+import { TextTooltip } from '@/components/ui/tooltip'
 
 // Share one lazy identity/chunk so Markdown dependencies stay off the boot graph for both sidebar surfaces.
 const LazyCommentMarkdown = lazyWithRetry(() => import('./CommentMarkdown'), {
@@ -25,16 +26,17 @@ export function CommentMarkdownAsync({
   return (
     <React.Suspense
       fallback={
-        <div
-          className={cn(
-            'min-w-0 max-w-full [overflow-wrap:anywhere]',
-            props.className,
-            fallbackClassName
-          )}
-          title={props.title}
-        >
-          {props.content}
-        </div>
+        <TextTooltip text={props.title}>
+          <div
+            className={cn(
+              'min-w-0 max-w-full [overflow-wrap:anywhere]',
+              props.className,
+              fallbackClassName
+            )}
+          >
+            {props.content}
+          </div>
+        </TextTooltip>
       }
     >
       <LazyCommentMarkdown {...props} />

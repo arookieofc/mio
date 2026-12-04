@@ -20,6 +20,7 @@ import {
   type DebugAdapterId
 } from '@/store/debug/use-debug-session-store'
 import type { DebugStepInTarget } from '@/store/debug/debug-session-types'
+import { TextTooltip } from '@/components/ui/tooltip'
 
 const ADAPTER_IDS: readonly DebugAdapterId[] = [
   'debugpy',
@@ -313,9 +314,9 @@ export function EditorDebugBar({
         </div>
 
         {lastError ? (
-          <span className="max-w-xs truncate text-[11px] text-destructive" title={lastError}>
-            {lastError}
-          </span>
+          <TextTooltip text={lastError}>
+            <span className="max-w-xs truncate text-[11px] text-destructive">{lastError}</span>
+          </TextTooltip>
         ) : null}
       </div>
 

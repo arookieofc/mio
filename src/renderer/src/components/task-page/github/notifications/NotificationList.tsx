@@ -20,6 +20,7 @@ import {
   type NotificationReasonFilter
 } from './notification-inbox-model'
 import { NotificationRow, type NotificationRowHandlers } from './NotificationRow'
+import { TextTooltip } from '@/components/ui/tooltip'
 
 export type NotificationListProps = {
   notifications: GitHubNotification[]
@@ -308,16 +309,17 @@ export function TaskPageGitHubNotificationList({
                       <BookMarked aria-hidden="true" className="size-4 text-muted-foreground" />
                     )}
                     <span className="flex min-w-0 flex-1 items-baseline gap-2">
-                      <span className="min-w-0 truncate font-semibold" title={repository.fullName}>
-                        {repository.fullName}
-                      </span>
-                      {host !== 'github.com' ? (
-                        <span
-                          className="max-w-1/2 min-w-0 truncate text-xs font-normal text-muted-foreground"
-                          title={host}
-                        >
-                          {host}
+                      <TextTooltip text={repository.fullName}>
+                        <span className="min-w-0 truncate font-semibold">
+                          {repository.fullName}
                         </span>
+                      </TextTooltip>
+                      {host !== 'github.com' ? (
+                        <TextTooltip text={host}>
+                          <span className="max-w-1/2 min-w-0 truncate text-xs font-normal text-muted-foreground">
+                            {host}
+                          </span>
+                        </TextTooltip>
                       ) : null}
                     </span>
                     {!hasMore ? (

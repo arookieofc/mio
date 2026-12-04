@@ -5,6 +5,7 @@ import { RailPageHeader } from '@/components/rail-page/RailPageHeader'
 import { RailPageToolbar } from '@/components/rail-page/RailPageToolbar'
 import { RailPageNotice } from '@/components/rail-page/RailPage'
 import { useTranslate } from '@/i18n/use-translate'
+import { TextTooltip } from '@/components/ui/tooltip'
 
 type Props = { model: TaskPageComposerActionsModel }
 
@@ -64,14 +65,12 @@ export function TaskPageListBands({
       {taskSourceAvailabilityNotice || notices ? (
         <RailPageNotice>
           {taskSourceAvailabilityNotice ? (
-            <div
-              role="status"
-              className="flex items-center gap-2 text-xs text-muted-foreground"
-              title={taskSourceAvailabilityNotice.title}
-            >
-              <AlertCircle className="size-3.5 flex-none" />
-              <span className="min-w-0 truncate">{taskSourceAvailabilityNotice.label}</span>
-            </div>
+            <TextTooltip text={taskSourceAvailabilityNotice.title}>
+              <div role="status" className="flex items-center gap-2 text-xs text-muted-foreground">
+                <AlertCircle className="size-3.5 flex-none" />
+                <span className="min-w-0 truncate">{taskSourceAvailabilityNotice.label}</span>
+              </div>
+            </TextTooltip>
           ) : null}
           {notices}
         </RailPageNotice>

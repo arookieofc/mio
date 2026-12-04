@@ -38,6 +38,11 @@ export function installDashboardPreviewLinkInteraction(
     uri: string
     range: { start: { x: number; y: number }; end: { x: number; y: number } }
   } | null = null
+  let defaultHover: {
+    event: MouseEvent
+    uri: string
+    range?: Parameters<PreviewTerminalLinkHandler['activate']>[2]
+  } | null = null
   const isActionUri = (uri: string): boolean => /^https?:\/\//i.test(uri)
   const actionsFor = (uri: string) => {
     const source = deps.getSource()
@@ -142,10 +147,12 @@ export function installDashboardPreviewLinkInteraction(
   const handlers: PreviewTerminalLinkHandler = {
     activate,
     hover: (event, uri, range) => {
+      defaultHover = { event, uri, range }
       hovered = isActionUri(uri) ? { uri, range } : null
       deps.defaultHandlers?.hover?.(event, uri, range)
     },
     leave: (event, uri, range) => {
+      defaultHover = null
       hovered = null
       deps.defaultHandlers?.leave?.(event, uri, range)
     }
@@ -208,13 +215,17 @@ export function installDashboardPreviewLinkInteraction(
     dispose: () => {
       disposed = true
       deps.request(null)
+      if (defaultHover) {
+        const { event, uri, range } = defaultHover
+        deps.defaultHandlers?.leave?.(event, uri, range)
+      }
+      defaultHover = null
       hovered = null
       suppression.dispose()
       gesture.dispose()
       primer.dispose()
       element?.removeEventListener('mouseup', fallback)
       element?.removeEventListener('contextmenu', context)
-      element?.removeAttribute('title')
     }
   }
 }

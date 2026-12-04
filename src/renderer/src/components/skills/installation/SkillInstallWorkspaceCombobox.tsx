@@ -3,7 +3,7 @@ import { Check, ChevronsUpDown } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Command, CommandInput, CommandList, CommandOption } from '@/components/ui/command'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
-import { TooltipProvider } from '@/components/ui/tooltip'
+import { TextTooltip, TooltipProvider } from '@/components/ui/tooltip'
 import { FilePathCursorTooltip } from '@/components/file-actions/file-path-cursor-tooltip'
 import { cn } from '@/lib/class-names'
 import { useTranslate } from '@/i18n/use-translate'
@@ -206,21 +206,20 @@ function SkillInstallWorkspaceChoiceList({
                     }}
                   >
                     <FilePathCursorTooltip path={fullLabel}>
-                      <div
-                        title={fullLabel}
-                        className="flex w-full min-w-0 items-center gap-2 px-3 py-2"
-                      >
-                        <Check
-                          className={cn(
-                            'size-4 shrink-0 text-foreground',
-                            isSelected ? 'opacity-100' : 'opacity-0'
-                          )}
-                        />
-                        <span className="truncate flex-1">
-                          {choice.label} ·{' '}
-                          <span className="text-muted-foreground">{kindLabel}</span>
-                        </span>
-                      </div>
+                      <TextTooltip text={fullLabel}>
+                        <div className="flex w-full min-w-0 items-center gap-2 px-3 py-2">
+                          <Check
+                            className={cn(
+                              'size-4 shrink-0 text-foreground',
+                              isSelected ? 'opacity-100' : 'opacity-0'
+                            )}
+                          />
+                          <span className="truncate flex-1">
+                            {choice.label} ·{' '}
+                            <span className="text-muted-foreground">{kindLabel}</span>
+                          </span>
+                        </div>
+                      </TextTooltip>
                     </FilePathCursorTooltip>
                   </CommandOption>
                 )

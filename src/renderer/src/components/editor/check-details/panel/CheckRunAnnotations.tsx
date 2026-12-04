@@ -6,6 +6,7 @@ import { openAnnotationLocation } from '../actions/check-annotation-open'
 import { getOpenableAnnotationLine } from '../actions/check-annotation-path'
 import { formatAnnotationsForClipboard } from '../actions/check-run-clipboard-text'
 import { CopyTextButton } from '@/components/clipboard/CopyTextButton'
+import { TextTooltip } from '@/components/ui/tooltip'
 
 export function CheckRunAnnotations({
   annotations,
@@ -52,18 +53,21 @@ export function CheckRunAnnotations({
             <div key={`${annotation.path ?? 'annotation'}-${index}`} className="px-3 py-3">
               <div className="flex min-w-0 flex-wrap items-center gap-2">
                 {openable ? (
-                  <button
-                    type="button"
-                    onClick={() => openAnnotation(openable.path, openable.line)}
-                    title={t(
+                  <TextTooltip
+                    text={t(
                       'auto.components.editor.CheckRunDetailsPanel.5e2a9c3f88',
                       'Open file at this line'
                     )}
-                    className="group inline-flex min-w-0 items-center gap-1 break-all rounded font-mono text-xs text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   >
-                    <span className="min-w-0 break-all text-left">{locationLabel}</span>
-                    <ExternalLink className="size-3 shrink-0 opacity-70" />
-                  </button>
+                    <button
+                      type="button"
+                      onClick={() => openAnnotation(openable.path, openable.line)}
+                      className="group inline-flex min-w-0 items-center gap-1 break-all rounded font-mono text-xs text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    >
+                      <span className="min-w-0 break-all text-left">{locationLabel}</span>
+                      <ExternalLink className="size-3 shrink-0 opacity-70" />
+                    </button>
+                  </TextTooltip>
                 ) : (
                   <span className="min-w-0 break-all font-mono text-xs text-muted-foreground">
                     {locationLabel}

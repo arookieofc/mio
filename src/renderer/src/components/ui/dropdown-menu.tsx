@@ -25,6 +25,7 @@ import {
   type MenuDensity
 } from './menu-item'
 import { PortalContainerContext, usePortalContainer } from './portal-container-context'
+import { TextTooltip } from './tooltip'
 
 const DropdownMenuCloseContext = React.createContext<() => void>(() => {})
 
@@ -126,6 +127,7 @@ function DropdownMenuItem({
   inset,
   variant = 'default',
   density,
+  title,
   onPointerMove,
   onPointerLeave,
   ...props
@@ -146,21 +148,23 @@ function DropdownMenuItem({
 }) {
   const rowDensity = useMenuDensity(density)
   return (
-    <DropdownMenuPrimitive.Item
-      data-slot="dropdown-menu-item"
-      data-inset={inset}
-      data-variant={variant}
-      className={cn(
-        menuItemVariants({ density: rowDensity, menu: 'dropdown' }),
-        'data-[variant=create]:rounded-[7px] data-[variant=create]:px-2 data-[variant=create]:py-1.5 data-[variant=create]:text-[12px] data-[variant=create]:leading-5 data-[variant=create]:font-medium',
-        'data-[variant=account-row]:min-h-9 data-[variant=account-row]:rounded-[8px] data-[variant=account-row]:focus:bg-transparent data-[variant=account-row]:data-[current=true]:bg-transparent dark:data-[variant=account-row]:focus:bg-transparent',
-        'data-[variant=account-row-action]:gap-1 data-[variant=account-row-action]:px-2.5 data-[variant=account-row-action]:text-xs data-[variant=account-row-action]:font-medium data-[variant=account-row-action]:focus:bg-transparent dark:data-[variant=account-row-action]:focus:bg-transparent',
-        className
-      )}
-      onPointerMove={keepFocusWhileMenuCloses(onPointerMove)}
-      onPointerLeave={keepFocusWhileMenuCloses(onPointerLeave)}
-      {...props}
-    />
+    <TextTooltip text={title}>
+      <DropdownMenuPrimitive.Item
+        data-slot="dropdown-menu-item"
+        data-inset={inset}
+        data-variant={variant}
+        className={cn(
+          menuItemVariants({ density: rowDensity, menu: 'dropdown' }),
+          'data-[variant=create]:rounded-[7px] data-[variant=create]:px-2 data-[variant=create]:py-1.5 data-[variant=create]:text-[12px] data-[variant=create]:leading-5 data-[variant=create]:font-medium',
+          'data-[variant=account-row]:min-h-9 data-[variant=account-row]:rounded-[8px] data-[variant=account-row]:focus:bg-transparent data-[variant=account-row]:data-[current=true]:bg-transparent dark:data-[variant=account-row]:focus:bg-transparent',
+          'data-[variant=account-row-action]:gap-1 data-[variant=account-row-action]:px-2.5 data-[variant=account-row-action]:text-xs data-[variant=account-row-action]:font-medium data-[variant=account-row-action]:focus:bg-transparent dark:data-[variant=account-row-action]:focus:bg-transparent',
+          className
+        )}
+        onPointerMove={keepFocusWhileMenuCloses(onPointerMove)}
+        onPointerLeave={keepFocusWhileMenuCloses(onPointerLeave)}
+        {...props}
+      />
+    </TextTooltip>
   )
 }
 

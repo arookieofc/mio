@@ -8,6 +8,7 @@ import {
   type DebugBreakpoint,
   type DebugFunctionBreakpoint
 } from '@/store/debug/use-debug-session-store'
+import { TextTooltip } from '@/components/ui/tooltip'
 
 export function LineBreakpointDetailEditor({
   filePath,
@@ -62,9 +63,9 @@ export function LineBreakpointDetailEditor({
           <div className="truncate font-mono font-medium text-foreground">
             {fileName}:{bp.line}
           </div>
-          <div className="truncate text-[10px] text-muted-foreground" title={filePath}>
-            {filePath}
-          </div>
+          <TextTooltip text={filePath}>
+            <div className="truncate text-[10px] text-muted-foreground">{filePath}</div>
+          </TextTooltip>
         </div>
         <div className="flex shrink-0 items-center gap-1.5">
           <Button

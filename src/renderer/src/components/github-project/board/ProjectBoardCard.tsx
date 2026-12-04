@@ -8,7 +8,7 @@ import {
   DropdownMenuLabel,
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu'
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
+import { TextTooltip, Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { cn } from '@/lib/class-names'
 import { type Translate, useTranslate } from '@/i18n/use-translate'
 import type { ProjectBoardColumn } from '../../../../../shared/github/projects/project-board-columns'
@@ -98,9 +98,11 @@ export default function ProjectBoardCard({
               className="ms-auto flex flex-wrap items-center gap-0.5 [&_img]:pointer-events-none"
             >
               {assignees.map((user) => (
-                <span key={user.login} aria-hidden="true" title={user.login}>
-                  <ProjectUserChip user={user} />
-                </span>
+                <TextTooltip key={user.login} text={user.login}>
+                  <span aria-hidden="true">
+                    <ProjectUserChip user={user} />
+                  </span>
+                </TextTooltip>
               ))}
             </div>
           ) : null}

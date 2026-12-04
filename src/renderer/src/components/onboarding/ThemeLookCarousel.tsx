@@ -6,6 +6,7 @@ import { useTranslate } from '@/i18n/use-translate'
 import { Button } from '@/components/ui/button'
 import type { ThemeLook } from './onboarding-theme-looks'
 import { ThemeLookCardPreview } from './ThemeLookPreview'
+import { TextTooltip } from '@/components/ui/tooltip'
 
 export const THEME_PLUGINS_URL = 'https://orca.dev/plugins?kind=themes'
 
@@ -128,32 +129,32 @@ export function ThemeLookCarousel({
         {looks.map((look) => {
           const selected = look.id === selectedId
           return (
-            <button
-              key={look.id}
-              type="button"
-              aria-pressed={selected}
-              tabIndex={look.id === tabStopId ? 0 : -1}
-              data-theme-look={look.id}
-              title={`${look.label} · ${look.source}`}
-              className={cn(
-                'w-40 shrink-0 snap-start rounded-lg border p-1.5 text-left outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none',
-                selected ? 'border-foreground/60 bg-accent' : 'border-border hover:bg-accent/60'
-              )}
-              onClick={() => onPick(look)}
-            >
-              <div className="relative h-[4.5rem] overflow-hidden rounded-md border border-border">
-                <ThemeLookCardPreview palette={look.palette} />
-                {selected && (
-                  <div className="absolute right-1 top-1 grid size-4 place-items-center rounded-full bg-foreground text-background shadow-sm">
-                    <Check className="size-2.5" strokeWidth={3} />
-                  </div>
+            <TextTooltip key={look.id} text={`${look.label} · ${look.source}`}>
+              <button
+                type="button"
+                aria-pressed={selected}
+                tabIndex={look.id === tabStopId ? 0 : -1}
+                data-theme-look={look.id}
+                className={cn(
+                  'w-40 shrink-0 snap-start rounded-lg border p-1.5 text-left outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none',
+                  selected ? 'border-foreground/60 bg-accent' : 'border-border hover:bg-accent/60'
                 )}
-              </div>
-              <div className="truncate px-0.5 pt-1.5 text-xs font-medium text-foreground">
-                {look.label}
-              </div>
-              <div className="truncate px-0.5 text-2xs text-muted-foreground">{look.source}</div>
-            </button>
+                onClick={() => onPick(look)}
+              >
+                <div className="relative h-[4.5rem] overflow-hidden rounded-md border border-border">
+                  <ThemeLookCardPreview palette={look.palette} />
+                  {selected && (
+                    <div className="absolute right-1 top-1 grid size-4 place-items-center rounded-full bg-foreground text-background shadow-sm">
+                      <Check className="size-2.5" strokeWidth={3} />
+                    </div>
+                  )}
+                </div>
+                <div className="truncate px-0.5 pt-1.5 text-xs font-medium text-foreground">
+                  {look.label}
+                </div>
+                <div className="truncate px-0.5 text-2xs text-muted-foreground">{look.source}</div>
+              </button>
+            </TextTooltip>
           )
         })}
         <button

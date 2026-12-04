@@ -2,7 +2,7 @@ import { useId } from 'react'
 import type React from 'react'
 import { Bot, ChevronRight, FileJson, Play } from 'lucide-react'
 import { Collapsible, CollapsibleTrigger, CollapsibleContent } from '@/components/ui/collapsible'
-import { Tooltip, TooltipTrigger, TooltipContent } from '@/components/ui/tooltip'
+import { TextTooltip, Tooltip, TooltipTrigger, TooltipContent } from '@/components/ui/tooltip'
 import { cn } from '@/lib/class-names'
 import {
   SubagentExpansionProvider,
@@ -213,12 +213,11 @@ function SubagentSessionLine({
             <AgentStateDot state={dotState} />
           </span>
         ) : null}
-        <span
-          className="min-w-0 flex-1 truncate text-[12px] leading-[1.35] text-foreground/90"
-          title={session.title}
-        >
-          {session.title}
-        </span>
+        <TextTooltip text={session.title}>
+          <span className="min-w-0 flex-1 truncate text-[12px] leading-[1.35] text-foreground/90">
+            {session.title}
+          </span>
+        </TextTooltip>
         {resumeState ? (
           <Button
             type="button"

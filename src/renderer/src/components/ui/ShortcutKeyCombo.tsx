@@ -1,6 +1,7 @@
 import React from 'react'
 import { cn } from '@/lib/class-names'
 import { useTranslate } from '@/i18n/use-translate'
+import { TextTooltip } from '@/components/ui/tooltip'
 
 function KeyCap({
   label,
@@ -47,9 +48,8 @@ export function ShortcutKeyCombo({
   const isMac = navigator.userAgent.includes('Mac')
 
   return (
-    <span
-      className={cn('inline-flex items-center gap-1', className)}
-      title={
+    <TextTooltip
+      text={
         doubleTap && keys.length > 0
           ? t('auto.components.ShortcutKeyCombo.07eb4985a1', 'Double-tap {{value0}}', {
               value0: keys[0]
@@ -57,21 +57,25 @@ export function ShortcutKeyCombo({
           : undefined
       }
     >
-      {keys.map((key, index) => (
-        <React.Fragment key={`${key}-${index}`}>
-          <KeyCap
-            label={renderKey ? renderKey(key) : key}
-            className={cn(
-              size === 'compact' && 'min-w-0 px-1 py-0 text-2xs shadow-none',
-              keyCapClassName
-            )}
-          />
-          {/* Mac uses adjacent glyphs; Windows/Linux use +. Double taps use a space. */}
-          {!isMac && !doubleTap && index < keys.length - 1 ? (
-            <span className={separatorClassName ?? 'mx-0.5 text-xs text-muted-foreground'}>+</span>
-          ) : null}
-        </React.Fragment>
-      ))}
-    </span>
+      <span className={cn('inline-flex items-center gap-1', className)}>
+        {keys.map((key, index) => (
+          <React.Fragment key={`${key}-${index}`}>
+            <KeyCap
+              label={renderKey ? renderKey(key) : key}
+              className={cn(
+                size === 'compact' && 'min-w-0 px-1 py-0 text-2xs shadow-none',
+                keyCapClassName
+              )}
+            />
+            {/* Mac uses adjacent glyphs; Windows/Linux use +. Double taps use a space. */}
+            {!isMac && !doubleTap && index < keys.length - 1 ? (
+              <span className={separatorClassName ?? 'mx-0.5 text-xs text-muted-foreground'}>
+                +
+              </span>
+            ) : null}
+          </React.Fragment>
+        ))}
+      </span>
+    </TextTooltip>
   )
 }

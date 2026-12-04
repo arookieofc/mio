@@ -9,6 +9,7 @@ import {
   githubRepoIdentityKey,
   isDefaultGitHubHost
 } from '../../../../shared/github/repositories/repository-identity-key'
+import { TextTooltip } from '@/components/ui/tooltip'
 
 export type IssueSourceIndicatorProps = {
   /** Null while unresolved or when the repo has no GitHub remote. */
@@ -62,31 +63,32 @@ export default function IssueSourceIndicator({
   const template = issueSourceTemplate(variant, t)
   const label = template.replace('<repo/>', slug)
   return (
-    <span
-      className={cn(
-        'inline-flex items-center gap-1 rounded border border-border/50 bg-muted/40 px-1.5 py-0.5 text-[10px] text-muted-foreground',
-        className
-      )}
-      title={localRepo ? `${localRepo.displayName}: ${label}` : label}
-    >
-      {localRepo ? (
-        // Disambiguate which local repo this issue-source chip describes in multi-repo views.
-        <RepoBadgeLabel
-          name={localRepo.displayName}
-          color={localRepo.color}
-          badgeClassName="size-1.5"
-          className="text-[10px] text-muted-foreground"
-        />
-      ) : null}
-      <span>
-        <Trans
-          i18n={i18n}
-          defaults={template}
-          components={{
-            repo: <span className="font-mono text-foreground/80">{slug}</span>
-          }}
-        />
+    <TextTooltip text={localRepo ? `${localRepo.displayName}: ${label}` : label}>
+      <span
+        className={cn(
+          'inline-flex items-center gap-1 rounded border border-border/50 bg-muted/40 px-1.5 py-0.5 text-[10px] text-muted-foreground',
+          className
+        )}
+      >
+        {localRepo ? (
+          // Disambiguate which local repo this issue-source chip describes in multi-repo views.
+          <RepoBadgeLabel
+            name={localRepo.displayName}
+            color={localRepo.color}
+            badgeClassName="size-1.5"
+            className="text-[10px] text-muted-foreground"
+          />
+        ) : null}
+        <span>
+          <Trans
+            i18n={i18n}
+            defaults={template}
+            components={{
+              repo: <span className="font-mono text-foreground/80">{slug}</span>
+            }}
+          />
+        </span>
       </span>
-    </span>
+    </TextTooltip>
   )
 }

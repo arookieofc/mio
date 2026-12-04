@@ -13,6 +13,7 @@ import {
 } from '../../../../shared/execution-host/execution-host'
 import { getFolderWorkspaceHostId } from '../../../../shared/folder-workspaces/folder-workspace-host-id'
 import { workflowTargetKey, type WorkflowTargetChoice } from './workflow-selection-store'
+import { TextTooltip } from '@/components/ui/tooltip'
 
 function getFolderBaseName(path: string): string {
   const cleaned = path.replace(/[\\/]+$/, '')
@@ -60,23 +61,25 @@ export function WorkflowTargetFolderPicker({
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger asChild>
-        <button
-          type="button"
-          title={
-            currentPath ??
-            t('auto.components.workbench.flow.targetFolderTitle', '选择工作流运行目录')
-          }
-          className={cn(
-            'inline-flex max-w-[200px] items-center gap-1.5 rounded-md border border-border/70 bg-background/60 px-2 py-1 text-[11px] font-medium text-foreground/90 transition-colors hover:border-border hover:bg-background disabled:opacity-50',
-            !currentPath && 'border-dashed text-muted-foreground'
-          )}
-        >
-          <Folder className="size-3.5 shrink-0 text-muted-foreground" />
-          <span className="truncate">{buttonLabel}</span>
-          <ChevronDown className="size-3 shrink-0 opacity-60" />
-        </button>
-      </PopoverTrigger>
+      <TextTooltip
+        text={
+          currentPath ?? t('auto.components.workbench.flow.targetFolderTitle', '选择工作流运行目录')
+        }
+      >
+        <PopoverTrigger asChild>
+          <button
+            type="button"
+            className={cn(
+              'inline-flex max-w-[200px] items-center gap-1.5 rounded-md border border-border/70 bg-background/60 px-2 py-1 text-[11px] font-medium text-foreground/90 transition-colors hover:border-border hover:bg-background disabled:opacity-50',
+              !currentPath && 'border-dashed text-muted-foreground'
+            )}
+          >
+            <Folder className="size-3.5 shrink-0 text-muted-foreground" />
+            <span className="truncate">{buttonLabel}</span>
+            <ChevronDown className="size-3 shrink-0 opacity-60" />
+          </button>
+        </PopoverTrigger>
+      </TextTooltip>
 
       <PopoverContent align="start" className="w-72">
         <div className="p-1.5">

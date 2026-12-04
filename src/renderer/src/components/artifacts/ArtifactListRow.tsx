@@ -48,6 +48,7 @@ import {
   LIST_TABLE_ROW_DIVIDER_CLASS,
   LIST_TABLE_ROW_SELECTED_CLASS
 } from '@/lib/list-interaction/list-table-layout'
+import { TextTooltip } from '@/components/ui/tooltip'
 
 type ArtifactRowAction = {
   key: string
@@ -195,44 +196,48 @@ export function ArtifactListRow({
               </span>
             </span>
             {/* The keyboard path to open the row: Enter/Space click it and the click reaches the row. */}
-            <button
-              type="button"
-              className="min-w-0 truncate rounded-sm text-left font-medium outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
-              title={name}
-            >
-              {name}
-            </button>
+            <TextTooltip text={name}>
+              <button
+                type="button"
+                className="min-w-0 truncate rounded-sm text-left font-medium outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+              >
+                {name}
+              </button>
+            </TextTooltip>
           </div>
-          <span
-            className={cn(
-              'min-w-0 truncate text-muted-foreground',
-              ARTIFACTS_TABLE_WIDE_ONLY_CLASS
-            )}
-            title={typeLabel}
-          >
-            {typeLabel}
-          </span>
-          <span
-            className={cn(
-              'min-w-0 truncate text-muted-foreground',
-              ARTIFACTS_TABLE_WIDE_ONLY_CLASS
-            )}
-            title={sizeLabel}
-          >
-            {sizeLabel}
-          </span>
-          <span className="min-w-0 truncate text-muted-foreground" title={updatedLabel}>
-            {updatedLabel}
-          </span>
-          <span
-            className={cn(
-              'min-w-0 truncate text-muted-foreground',
-              ARTIFACTS_TABLE_WIDE_ONLY_CLASS
-            )}
-            title={expiryLabel}
-          >
-            {expiryLabel}
-          </span>
+          <TextTooltip text={typeLabel}>
+            <span
+              className={cn(
+                'min-w-0 truncate text-muted-foreground',
+                ARTIFACTS_TABLE_WIDE_ONLY_CLASS
+              )}
+            >
+              {typeLabel}
+            </span>
+          </TextTooltip>
+          <TextTooltip text={sizeLabel}>
+            <span
+              className={cn(
+                'min-w-0 truncate text-muted-foreground',
+                ARTIFACTS_TABLE_WIDE_ONLY_CLASS
+              )}
+            >
+              {sizeLabel}
+            </span>
+          </TextTooltip>
+          <TextTooltip text={updatedLabel}>
+            <span className="min-w-0 truncate text-muted-foreground">{updatedLabel}</span>
+          </TextTooltip>
+          <TextTooltip text={expiryLabel}>
+            <span
+              className={cn(
+                'min-w-0 truncate text-muted-foreground',
+                ARTIFACTS_TABLE_WIDE_ONLY_CLASS
+              )}
+            >
+              {expiryLabel}
+            </span>
+          </TextTooltip>
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button

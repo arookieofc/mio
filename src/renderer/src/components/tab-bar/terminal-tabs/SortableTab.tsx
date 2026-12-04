@@ -45,6 +45,7 @@ import {
   LazyNativeChatNamingFailedDialog,
   LazySortableTabContextMenu
 } from './sortable-tab-lazy-surfaces'
+import { TextTooltip } from '@/components/ui/tooltip'
 
 export default function SortableTab({
   tab,
@@ -288,22 +289,23 @@ export default function SortableTab({
         />
       )}
       {isExpanded && !isEditing && (
-        <button
-          className={`mr-1 flex items-center justify-center w-4 h-4 rounded-sm shrink-0 ${
-            isActive
-              ? 'text-muted-foreground hover:text-foreground hover:bg-muted'
-              : 'text-transparent group-hover:text-muted-foreground hover:!text-foreground hover:!bg-muted'
-          }`}
-          onPointerDown={(e) => e.stopPropagation()}
-          onClick={(e) => {
-            e.stopPropagation()
-            onToggleExpand(tab.id)
-          }}
-          title={t('auto.components.tab.bar.SortableTab.fdb2691425', 'Collapse pane')}
-          aria-label={t('auto.components.tab.bar.SortableTab.fdb2691425', 'Collapse pane')}
-        >
-          <Minimize2 className="w-3 h-3" />
-        </button>
+        <TextTooltip text={t('auto.components.tab.bar.SortableTab.fdb2691425', 'Collapse pane')}>
+          <button
+            className={`mr-1 flex items-center justify-center w-4 h-4 rounded-sm shrink-0 ${
+              isActive
+                ? 'text-muted-foreground hover:text-foreground hover:bg-muted'
+                : 'text-transparent group-hover:text-muted-foreground hover:!text-foreground hover:!bg-muted'
+            }`}
+            onPointerDown={(e) => e.stopPropagation()}
+            onClick={(e) => {
+              e.stopPropagation()
+              onToggleExpand(tab.id)
+            }}
+            aria-label={t('auto.components.tab.bar.SortableTab.fdb2691425', 'Collapse pane')}
+          >
+            <Minimize2 className="w-3 h-3" />
+          </button>
+        </TextTooltip>
       )}
       {!isEditing && canClose && (
         <SortableTabCloseButton

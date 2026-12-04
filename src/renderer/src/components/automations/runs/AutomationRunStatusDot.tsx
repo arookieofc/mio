@@ -4,6 +4,7 @@ import type { AutomationRunStatus } from '../../../../../shared/automations/hist
 import { useTranslate } from '@/i18n/use-translate'
 import { getToneForAutomationRunStatus } from '../../../../../shared/automation-last-run'
 import { getAutomationRunStatusLabel } from '../automation-page-parts'
+import { TextTooltip } from '@/components/ui/tooltip'
 
 /** A run's outcome at a glance; the status word next to it carries the meaning. */
 export function AutomationRunStatusDot({
@@ -45,18 +46,23 @@ export function AutomationRunStatusLabel({
   const tone = getToneForAutomationRunStatus(status)
   const label = getAutomationRunStatusLabel(status, t)
   return (
-    <span
-      title={label}
-      className={cn(
-        'inline-flex min-w-0 shrink-0 items-center gap-1.5 whitespace-nowrap',
-        tone === 'failed' ? 'text-destructive' : pill ? 'text-foreground' : 'text-muted-foreground',
-        pill && 'rounded-full px-2 py-0.5 text-xs font-medium',
-        pill && (tone === 'failed' ? 'bg-destructive/10' : 'bg-muted'),
-        className
-      )}
-    >
-      <AutomationRunStatusDot status={status} />
-      <span className="min-w-0 truncate">{label}</span>
-    </span>
+    <TextTooltip text={label}>
+      <span
+        className={cn(
+          'inline-flex min-w-0 shrink-0 items-center gap-1.5 whitespace-nowrap',
+          tone === 'failed'
+            ? 'text-destructive'
+            : pill
+              ? 'text-foreground'
+              : 'text-muted-foreground',
+          pill && 'rounded-full px-2 py-0.5 text-xs font-medium',
+          pill && (tone === 'failed' ? 'bg-destructive/10' : 'bg-muted'),
+          className
+        )}
+      >
+        <AutomationRunStatusDot status={status} />
+        <span className="min-w-0 truncate">{label}</span>
+      </span>
+    </TextTooltip>
   )
 }

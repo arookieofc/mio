@@ -10,6 +10,7 @@ import {
   type SkillChecklistItem
 } from './skill-package-checklist-items'
 import { isSkillBinaryFile, isSkillRunnableFile } from './skill-package-install-risk'
+import { TextTooltip } from '@/components/ui/tooltip'
 
 function FileRow({ file }: { file: SkillChecklistFile }): React.JSX.Element {
   const t = useTranslate()
@@ -25,9 +26,9 @@ function FileRow({ file }: { file: SkillChecklistFile }): React.JSX.Element {
   ].filter(Boolean)
   return (
     <li className="flex items-baseline gap-2 text-[11px]">
-      <span className="min-w-0 flex-1 break-all font-mono" title={file.path}>
-        {file.path}
-      </span>
+      <TextTooltip text={file.path}>
+        <span className="min-w-0 flex-1 break-all font-mono">{file.path}</span>
+      </TextTooltip>
       {tags.length ? (
         <span className="shrink-0 text-muted-foreground">{tags.join(' · ')}</span>
       ) : null}

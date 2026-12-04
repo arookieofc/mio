@@ -15,7 +15,8 @@ vi.mock('@/components/ui/tooltip', () => ({
   TooltipTrigger: ({ children }: { children: ReactNode }) => <>{children}</>,
   TooltipContent: ({ children }: { children: ReactNode }) => (
     <div data-slot="tooltip-content">{children}</div>
-  )
+  ),
+  TextTooltip: ({ children }: { children: ReactNode }) => <>{children}</>
 }))
 
 const subject = 'Fix retained agent exits'

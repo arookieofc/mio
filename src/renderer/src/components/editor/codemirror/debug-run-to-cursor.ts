@@ -1,5 +1,6 @@
 import type { Extension } from '@codemirror/state'
 import { ViewPlugin, type EditorView } from '@codemirror/view'
+import { attachTextTooltip } from '@/components/ui/dom-text-tooltip'
 import { useDebugSessionStore } from '@/store/debug/use-debug-session-store'
 
 const HOVER_WIDTH_CHARS = 4
@@ -39,6 +40,7 @@ export function createDebugRunToCursorExtension(
   return ViewPlugin.fromClass(
     class {
       private button: HTMLButtonElement | null = null
+      private disposeButtonTooltip: (() => void) | null = null
       private hoveredLineNum = -1
       private unsub: () => void
 
@@ -105,8 +107,8 @@ export function createDebugRunToCursorExtension(
         const btn = document.createElement('button')
         btn.type = 'button'
         btn.className = 'cm-debug-run-to-cursor'
-        btn.title = label
         btn.setAttribute('aria-label', label)
+        this.disposeButtonTooltip = attachTextTooltip(btn, label)
         btn.append(buildPlayArrowSvg())
         btn.addEventListener('mousedown', (ev) => ev.preventDefault())
         btn.addEventListener('click', (ev) => {
@@ -142,6 +144,8 @@ export function createDebugRunToCursorExtension(
       }
 
       hide = (): void => {
+        this.disposeButtonTooltip?.()
+        this.disposeButtonTooltip = null
         this.button?.remove()
         this.button = null
         this.hoveredLineNum = -1

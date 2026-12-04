@@ -24,6 +24,7 @@ import { openAnnotationLocation } from '@/components/editor/check-details/action
 import { useTranslate } from '@/i18n/use-translate'
 import type { ChecksPanelActiveContentModel } from './active-content-props'
 import { ChecksPanelReviewHeader } from './review-header'
+import { TextTooltip } from '@/components/ui/tooltip'
 
 export function ChecksPanelActiveContent({
   model,
@@ -162,26 +163,28 @@ export function ChecksPanelActiveContent({
               onKeyDown={handleTitleKeyDown}
               disabled={titleSaving}
             />
-            <button
-              className="cursor-pointer rounded p-1 text-emerald-500 transition-colors hover:bg-accent hover:text-emerald-400 disabled:cursor-default disabled:opacity-50"
-              title={t('auto.components.right.sidebar.ChecksPanel.2ab7fd4b6d', 'Save')}
-              onClick={() => void handleSaveTitle()}
-              disabled={titleSaving}
-            >
-              {titleSaving ? (
-                <LoaderCircle className="size-3.5 animate-spin" />
-              ) : (
-                <Check className="size-3.5" />
-              )}
-            </button>
-            <button
-              className="cursor-pointer rounded p-1 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground disabled:cursor-default disabled:opacity-50"
-              title={t('auto.components.right.sidebar.ChecksPanel.058039787c', 'Cancel')}
-              onClick={handleCancelEdit}
-              disabled={titleSaving}
-            >
-              <X className="size-3.5" />
-            </button>
+            <TextTooltip text={t('auto.components.right.sidebar.ChecksPanel.2ab7fd4b6d', 'Save')}>
+              <button
+                className="cursor-pointer rounded p-1 text-emerald-500 transition-colors hover:bg-accent hover:text-emerald-400 disabled:cursor-default disabled:opacity-50"
+                onClick={() => void handleSaveTitle()}
+                disabled={titleSaving}
+              >
+                {titleSaving ? (
+                  <LoaderCircle className="size-3.5 animate-spin" />
+                ) : (
+                  <Check className="size-3.5" />
+                )}
+              </button>
+            </TextTooltip>
+            <TextTooltip text={t('auto.components.right.sidebar.ChecksPanel.058039787c', 'Cancel')}>
+              <button
+                className="cursor-pointer rounded p-1 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground disabled:cursor-default disabled:opacity-50"
+                onClick={handleCancelEdit}
+                disabled={titleSaving}
+              >
+                <X className="size-3.5" />
+              </button>
+            </TextTooltip>
           </div>
         ) : (
           <div

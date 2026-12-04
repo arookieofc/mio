@@ -9,6 +9,7 @@ import { getLocalAutomationLastRunSnapshot } from '../listing/automation-list-la
 import type { AutomationLastRunTone } from '../../../../../shared/automation-last-run'
 import { formatAutomationCost, formatAutomationTokens } from '../runs/automation-usage-model'
 import { useIntlLocale, useTranslate } from '@/i18n/use-translate'
+import { TextTooltip } from '@/components/ui/tooltip'
 
 function HealthCell({
   label,
@@ -54,25 +55,26 @@ function HealthCell({
         <span className="truncate tabular-nums">{value}</span>
       </div>
       {detail ? (
-        <div className="mt-0.5 truncate text-xs text-muted-foreground tabular-nums" title={detail}>
-          {detail}
-        </div>
+        <TextTooltip text={detail}>
+          <div className="mt-0.5 truncate text-xs text-muted-foreground tabular-nums">{detail}</div>
+        </TextTooltip>
       ) : null}
     </>
   )
   return onClick ? (
-    <button
-      type="button"
-      onClick={onClick}
-      className="min-w-0 bg-background px-4 py-3 text-left transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-inset focus-visible:ring-ring/50"
-      title={title}
-    >
-      {content}
-    </button>
+    <TextTooltip text={title}>
+      <button
+        type="button"
+        onClick={onClick}
+        className="min-w-0 bg-background px-4 py-3 text-left transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-inset focus-visible:ring-ring/50"
+      >
+        {content}
+      </button>
+    </TextTooltip>
   ) : (
-    <div className="min-w-0 bg-background px-4 py-3" title={title}>
-      {content}
-    </div>
+    <TextTooltip text={title}>
+      <div className="min-w-0 bg-background px-4 py-3">{content}</div>
+    </TextTooltip>
   )
 }
 

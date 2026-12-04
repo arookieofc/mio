@@ -16,6 +16,7 @@ import { stripImagePromptMarker } from '../../../../../shared/native-chat/transc
 import { NativeChatImageAttachmentPreview } from '../../native-chat/attachments/chips/NativeChatImageAttachmentPreview'
 import { NativeChatMarkdownImageOwnerContext } from '../../native-chat/media/images/native-chat-markdown-image-owner'
 import { BotItemCommentFiles } from './BotItemCommentFiles'
+import { TextTooltip } from '@/components/ui/tooltip'
 
 /** A line's answer as its folded line shows it: a held one's words, with what rides along beside them;
  *  an answer given or on its way, as its words. */
@@ -68,26 +69,27 @@ export function BotItemFoldedLine({
   const row =
     'flex w-full min-w-0 items-baseline gap-1.5 text-left text-[13px] leading-[19px] text-muted-foreground'
   const folded = onOpen ? (
-    <button
-      type="button"
-      title={`${line} → ${words}`}
-      aria-label={t('bots.items.ask.changeAnswer', '{{question}}: {{answer}}. Change answer', {
-        question: line,
-        answer: words
-      })}
-      className={cn(
-        row,
-        // A hover fill a little past the text says it opens.
-        '-mx-1.5 w-[calc(100%+0.75rem)] cursor-pointer rounded-md px-1.5 outline-none hover:bg-foreground/4 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50'
-      )}
-      onClick={onOpen}
-    >
-      {content}
-    </button>
+    <TextTooltip text={`${line} → ${words}`}>
+      <button
+        type="button"
+        aria-label={t('bots.items.ask.changeAnswer', '{{question}}: {{answer}}. Change answer', {
+          question: line,
+          answer: words
+        })}
+        className={cn(
+          row,
+          // A hover fill a little past the text says it opens.
+          '-mx-1.5 w-[calc(100%+0.75rem)] cursor-pointer rounded-md px-1.5 outline-none hover:bg-foreground/4 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50'
+        )}
+        onClick={onOpen}
+      >
+        {content}
+      </button>
+    </TextTooltip>
   ) : (
-    <p title={`${line} → ${words}`} className={row}>
-      {content}
-    </p>
+    <TextTooltip text={`${line} → ${words}`}>
+      <p className={row}>{content}</p>
+    </TextTooltip>
   )
   return (
     <>

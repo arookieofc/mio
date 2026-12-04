@@ -3,6 +3,7 @@ import { ChevronDown, Send, X } from 'lucide-react'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
 import { DashboardAgentChildDisclosure } from './DashboardAgentChildDisclosure'
+import { TextTooltip } from '@/components/ui/tooltip'
 
 type DashboardAgentRowTrailingControlsProps = {
   childAgentCount?: number
@@ -82,25 +83,28 @@ export function DashboardAgentRowTrailingControls({
       )}
     >
       {hasSendTargetButton && (
-        <button
-          type="button"
-          onClick={handleInlineSendTargetClick}
-          onMouseDown={stopMouseDown}
-          onKeyDown={stopKeyDown}
-          disabled={sendTargetStatus === 'sending'}
-          className={cn(
-            'worktree-agent-send-target-button z-10 inline-flex h-5 items-center gap-1 rounded-md border px-1.5 text-[10px] font-medium leading-none transition-[background-color,border-color,color,opacity] whitespace-nowrap',
-            sendTargetStatus === 'sending' && 'cursor-progress opacity-75'
-          )}
-          aria-label={t(
-            'auto.components.dashboard.DashboardAgentRow.0272969e28',
-            'Send to this agent'
-          )}
-          title={t('auto.components.dashboard.DashboardAgentRow.0272969e28', 'Send to this agent')}
+        <TextTooltip
+          text={t('auto.components.dashboard.DashboardAgentRow.0272969e28', 'Send to this agent')}
         >
-          <Send className="size-3" />
-          <span>{t('auto.components.dashboard.DashboardAgentRow.912e136cd9', 'Send')}</span>
-        </button>
+          <button
+            type="button"
+            onClick={handleInlineSendTargetClick}
+            onMouseDown={stopMouseDown}
+            onKeyDown={stopKeyDown}
+            disabled={sendTargetStatus === 'sending'}
+            className={cn(
+              'worktree-agent-send-target-button z-10 inline-flex h-5 items-center gap-1 rounded-md border px-1.5 text-[10px] font-medium leading-none transition-[background-color,border-color,color,opacity] whitespace-nowrap',
+              sendTargetStatus === 'sending' && 'cursor-progress opacity-75'
+            )}
+            aria-label={t(
+              'auto.components.dashboard.DashboardAgentRow.0272969e28',
+              'Send to this agent'
+            )}
+          >
+            <Send className="size-3" />
+            <span>{t('auto.components.dashboard.DashboardAgentRow.912e136cd9', 'Send')}</span>
+          </button>
+        </TextTooltip>
       )}
       {!hasChildDisclosure && !sendTargetStatus && hideDismiss && relativeTimestamp !== null && (
         <span
@@ -123,13 +127,38 @@ export function DashboardAgentRowTrailingControls({
           >
             {relativeTimestamp}
           </span>
+          <TextTooltip
+            text={t('auto.components.dashboard.DashboardAgentRow.5ae84475cc', 'Dismiss')}
+          >
+            <button
+              type="button"
+              onClick={handleDismiss}
+              onMouseDown={stopMouseDown}
+              onKeyDown={stopKeyDown}
+              className={cn(
+                '[grid-area:1/1] inline-flex items-center justify-center text-muted-foreground/70 hover:text-foreground',
+                'can-hover:opacity-0 transition-opacity duration-150',
+                'group-hover/agent-row:opacity-100 focus-visible:opacity-100'
+              )}
+              aria-label={t(
+                'auto.components.dashboard.DashboardAgentRow.b06e13fcf7',
+                'Dismiss agent'
+              )}
+            >
+              <X className="size-3.5" />
+            </button>
+          </TextTooltip>
+        </span>
+      )}
+      {!sendTargetStatus && !hideDismiss && (hasChildDisclosure || relativeTimestamp === null) && (
+        <TextTooltip text={t('auto.components.dashboard.DashboardAgentRow.5ae84475cc', 'Dismiss')}>
           <button
             type="button"
             onClick={handleDismiss}
             onMouseDown={stopMouseDown}
             onKeyDown={stopKeyDown}
             className={cn(
-              '[grid-area:1/1] inline-flex items-center justify-center text-muted-foreground/70 hover:text-foreground',
+              'inline-flex shrink-0 items-center justify-center text-muted-foreground/70 hover:text-foreground',
               'can-hover:opacity-0 transition-opacity duration-150',
               'group-hover/agent-row:opacity-100 focus-visible:opacity-100'
             )}
@@ -137,28 +166,10 @@ export function DashboardAgentRowTrailingControls({
               'auto.components.dashboard.DashboardAgentRow.b06e13fcf7',
               'Dismiss agent'
             )}
-            title={t('auto.components.dashboard.DashboardAgentRow.5ae84475cc', 'Dismiss')}
           >
             <X className="size-3.5" />
           </button>
-        </span>
-      )}
-      {!sendTargetStatus && !hideDismiss && (hasChildDisclosure || relativeTimestamp === null) && (
-        <button
-          type="button"
-          onClick={handleDismiss}
-          onMouseDown={stopMouseDown}
-          onKeyDown={stopKeyDown}
-          className={cn(
-            'inline-flex shrink-0 items-center justify-center text-muted-foreground/70 hover:text-foreground',
-            'can-hover:opacity-0 transition-opacity duration-150',
-            'group-hover/agent-row:opacity-100 focus-visible:opacity-100'
-          )}
-          aria-label={t('auto.components.dashboard.DashboardAgentRow.b06e13fcf7', 'Dismiss agent')}
-          title={t('auto.components.dashboard.DashboardAgentRow.5ae84475cc', 'Dismiss')}
-        >
-          <X className="size-3.5" />
-        </button>
+        </TextTooltip>
       )}
       {hasChildDisclosure && (
         <DashboardAgentChildDisclosure
