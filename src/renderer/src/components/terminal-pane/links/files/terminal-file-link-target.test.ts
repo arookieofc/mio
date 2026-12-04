@@ -1,9 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { extractTerminalFileLinks } from '../../../../../../shared/terminal/links/terminal-links'
-import {
-  resolveFileLinkTarget,
-  type FileLinkHost
-} from './terminal-file-link-target'
+import { resolveFileLinkTarget, type FileLinkHost } from './terminal-file-link-target'
 
 describe('resolveFileLinkTarget', () => {
   const host: FileLinkHost = {

@@ -28,7 +28,7 @@ async function matchesByFile(query: string): Promise<unknown[]> {
 }
 
 it('matches $ before CRLF without rejecting \\r or losing \\z on LF files', async () => {
-  expect(await matchesByFile('1;$')).toEqual([
+  expect((await matchesByFile('1;$')).sort()).toEqual([
     ['unix.txt', [[1, 5, 2]]],
     ['win.txt', [[1, 5, 2]]]
   ])
