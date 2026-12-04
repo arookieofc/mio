@@ -3,12 +3,12 @@ import type { TaskStatus, TaskRow } from '../orchestration-records'
 import { buildOrchestrationTaskDisplayMetadata } from '../../../../../shared/orchestration/orchestration-task-display'
 import { generateId } from '../generated-id'
 import type { TaskRuntimeLineageRow } from '../run-list-page'
-import type { OrchestrationDb } from '../orchestration-db'
+import type { OrchestrationDb, OrchestrationDbConnection } from '../orchestration-db'
 import { transitionLifecycleWithDb } from '../lifecycle-transition'
 import { selectColumns, TASK_COLUMNS } from '../row-column-lists'
 
 export function createTask(
-  this: OrchestrationDb,
+  this: Pick<OrchestrationDb, 'db' | 'getRunRaw' | 'requireRun' | 'getTask'>,
   task: {
     /** Set only for a Task placed on a paired server: one ID for it here and there, from the start's retry key. */
     id?: string
@@ -107,14 +107,14 @@ const TASK_RUNTIME_LINEAGE_SQL = `SELECT ${selectColumns(TASK_COLUMNS, 't')},
        WHERE t.id = ?`
 
 // Read creator Dispatch proof with the Task; runtime still verifies current pane/process identity.
-export function getTask(this: OrchestrationDb, id: string): TaskRow | undefined
+export function getTask(this: OrchestrationDbConnection, id: string): TaskRow | undefined
 export function getTask(
-  this: OrchestrationDb,
+  this: OrchestrationDbConnection,
   id: string,
   dispatchRunId: string
 ): TaskRuntimeLineageRow | undefined
 export function getTask(
-  this: OrchestrationDb,
+  this: OrchestrationDbConnection,
   id: string,
   dispatchRunId?: string
 ): TaskRow | TaskRuntimeLineageRow | undefined {
@@ -129,7 +129,7 @@ export function getTask(
 }
 
 export function listTasks(
-  this: OrchestrationDb,
+  this: OrchestrationDbConnection,
   filter?: { status?: TaskStatus; ready?: boolean; runId?: string }
 ): TaskRow[] {
   const runWhere = filter?.runId ? 'run_id = ? AND ' : ''

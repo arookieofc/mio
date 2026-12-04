@@ -8,9 +8,10 @@ import { OrchestrationDb } from '../runtime/orchestration/db/orchestration-db'
 import { claimTaskForStart } from '../runtime/orchestration/db/tasks/task-start-claim'
 import {
   createPipelineTasks,
-  readPipelineExecution,
-  routePipelineVisit
-} from '../runtime/orchestration/db/tasks/pipeline-execution'
+  routePipelineVisit as routeVisit
+} from '../runtime/orchestration/db/pipeline-writer/pipeline-mutations'
+import type { PipelineRoute } from '../runtime/orchestration/db/pipeline-writer/pipeline-writer-protocol'
+import { readPipelineExecution } from '../runtime/orchestration/db/tasks/pipeline-execution'
 import { pendingCoordinatorVisits } from './observation/restore-pipeline-coordinator'
 import { observePipeline, pipelineOutcome } from './automation-pipeline-run'
 
@@ -28,6 +29,15 @@ const graph = {
     { from: 'review', to: 'code', when: 'Changes requested' },
     { from: 'review', to: 'merge', when: 'Approved' }
   ]
+}
+
+function routePipelineVisit(
+  db: OrchestrationDb,
+  runId: string,
+  taskId: string,
+  decision: PipelineRoute
+) {
+  return routeVisit(db, db.getRun(runId)!, taskId, decision)
 }
 
 it('restores held and active loop visits from SQLite and routes each report exactly once', async () => {

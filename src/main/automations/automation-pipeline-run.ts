@@ -2,10 +2,8 @@ import { captureAutomationRunMessage } from './automation-run-message-capture'
 import { automationRunMemoryLabel } from '../bots/bot-turn-source'
 import { randomUUID } from 'node:crypto'
 import { createMioSessionId } from '../../shared/agent-session/identity/mio-session-address'
-import {
-  createPipelineTasks,
-  readPipelineExecution
-} from '../runtime/orchestration/db/tasks/pipeline-execution'
+import { createPipelineTasks } from '../runtime/orchestration/db/pipeline-writer/pipeline-writer-client'
+import { readPipelineExecution } from '../runtime/orchestration/db/tasks/pipeline-execution'
 import type { AutomationBotLauncher } from './launch/automation-launch'
 import { createAutomationOutputSnapshotBuffer } from './launch/automation-launch'
 import type { BotAutomationSessions } from './bot-automation-launch'
