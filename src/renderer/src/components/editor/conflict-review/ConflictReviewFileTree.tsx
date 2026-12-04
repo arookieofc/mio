@@ -13,6 +13,7 @@ import { VirtualizedList } from '@/components/ui/virtualized-list'
 import type { ConflictReviewEntry } from '../../../../../shared/editor/views/editor-tab-view-types'
 import type { GitStatusEntry } from '../../../../../shared/git/status/git-status-types'
 import { useTranslate } from '@/i18n/use-translate'
+import { TextTooltip } from '@/components/ui/tooltip'
 
 type ConflictReviewTreeEntry = ConflictReviewEntry & {
   liveEntry?: GitStatusEntry
@@ -166,44 +167,45 @@ function ConflictReviewFileTreeRow({
   const isStillUnresolved = liveEntry?.conflictStatus === 'unresolved'
 
   return (
-    <button
-      type="button"
-      className={cn(
-        'group flex w-full min-w-0 cursor-pointer items-center gap-1 py-1 pr-3 text-left text-xs transition-colors hover:bg-accent/40 disabled:cursor-default disabled:opacity-50 disabled:hover:bg-transparent',
-        isSelected && 'bg-accent/60 text-accent-foreground hover:bg-accent/70'
-      )}
-      style={{
-        paddingLeft: `${node.depth * CONFLICT_REVIEW_TREE_INDENT_PX + CONFLICT_REVIEW_FILE_PADDING_PX}px`
-      }}
-      disabled={!liveEntry}
-      title={node.entry.path}
-      onClick={() => {
-        if (liveEntry) {
-          onOpenEntry(liveEntry)
-        }
-      }}
-    >
-      {React.createElement(FileTypeIcon, {
-        filePath: node.entry.path,
-        className: cn('size-3.5 shrink-0', isStillUnresolved && 'text-destructive')
-      })}
-      <span className="min-w-0 flex-1 truncate">
-        <span className="text-foreground">{node.name}</span>
-      </span>
-      <span
+    <TextTooltip text={node.entry.path}>
+      <button
+        type="button"
         className={cn(
-          'ml-1 shrink-0 rounded-full px-1.5 py-0.5 text-[10px] font-semibold',
-          isStillUnresolved
-            ? 'bg-destructive/12 text-destructive'
-            : 'bg-muted text-muted-foreground'
+          'group flex w-full min-w-0 cursor-pointer items-center gap-1 py-1 pr-3 text-left text-xs transition-colors hover:bg-accent/40 disabled:cursor-default disabled:opacity-50 disabled:hover:bg-transparent',
+          isSelected && 'bg-accent/60 text-accent-foreground hover:bg-accent/70'
         )}
+        style={{
+          paddingLeft: `${node.depth * CONFLICT_REVIEW_TREE_INDENT_PX + CONFLICT_REVIEW_FILE_PADDING_PX}px`
+        }}
+        disabled={!liveEntry}
+        onClick={() => {
+          if (liveEntry) {
+            onOpenEntry(liveEntry)
+          }
+        }}
       >
-        {isStillUnresolved
-          ? t('auto.components.editor.ConflictReviewFileTree.69d4e210bb', 'Unresolved')
-          : liveEntry
-            ? t('auto.components.editor.ConflictReviewFileTree.8528a5eaf5', 'Resolved')
-            : t('auto.components.editor.ConflictReviewFileTree.496e28a932', 'Gone')}
-      </span>
-    </button>
+        {React.createElement(FileTypeIcon, {
+          filePath: node.entry.path,
+          className: cn('size-3.5 shrink-0', isStillUnresolved && 'text-destructive')
+        })}
+        <span className="min-w-0 flex-1 truncate">
+          <span className="text-foreground">{node.name}</span>
+        </span>
+        <span
+          className={cn(
+            'ml-1 shrink-0 rounded-full px-1.5 py-0.5 text-[10px] font-semibold',
+            isStillUnresolved
+              ? 'bg-destructive/12 text-destructive'
+              : 'bg-muted text-muted-foreground'
+          )}
+        >
+          {isStillUnresolved
+            ? t('auto.components.editor.ConflictReviewFileTree.69d4e210bb', 'Unresolved')
+            : liveEntry
+              ? t('auto.components.editor.ConflictReviewFileTree.8528a5eaf5', 'Resolved')
+              : t('auto.components.editor.ConflictReviewFileTree.496e28a932', 'Gone')}
+        </span>
+      </button>
+    </TextTooltip>
   )
 }

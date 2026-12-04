@@ -9,6 +9,7 @@ import { LinearIcon } from '../icons/LinearIcon'
 import { SlackIcon } from '../icons/SlackIcon'
 import { connectorAskerTagView } from '../../../../shared/connectors/connector-message-asker-view'
 import type { ConnectorMessageAsker } from '../../../../shared/connector-message-asker'
+import { TextTooltip } from '@/components/ui/tooltip'
 
 export const CONNECTOR_SOURCE_ICONS: Partial<
   Record<ConnectorMessageAsker['source'], ComponentType<{ className?: string }>>
@@ -58,18 +59,22 @@ export function NativeChatConnectorAskerTag({
     )
   }
   return (
-    <Badge asChild variant="chatSender">
-      <button
-        type="button"
-        title={`${label} · ${open.label}`}
-        aria-label={`${label}. ${open.label}`}
-        // A source's own page, opened on this computer whichever host runs the chat.
-        onClick={() =>
-          openOwnedHttpLink(open.url, { sourceOwner: { kind: 'local' }, forceSystemBrowser: true })
-        }
-      >
-        {content}
-      </button>
-    </Badge>
+    <TextTooltip text={`${label} · ${open.label}`}>
+      <Badge asChild variant="chatSender">
+        <button
+          type="button"
+          aria-label={`${label}. ${open.label}`}
+          // A source's own page, opened on this computer whichever host runs the chat.
+          onClick={() =>
+            openOwnedHttpLink(open.url, {
+              sourceOwner: { kind: 'local' },
+              forceSystemBrowser: true
+            })
+          }
+        >
+          {content}
+        </button>
+      </Badge>
+    </TextTooltip>
   )
 }

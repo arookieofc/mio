@@ -12,7 +12,7 @@ import {
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { LoadingSpinner } from '@/components/ui/LoadingSpinner'
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
+import { TextTooltip, Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { GitHubUserAvatar } from '@/components/github/github-user-avatar'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
@@ -136,12 +136,11 @@ export function ReviewerRequestedList({
               avatarUrl={reviewer.avatarUrl}
               className="size-5"
             />
-            <span
-              className="min-w-0 flex-1 wrap-anywhere text-xs font-medium text-foreground"
-              title={reviewer.name ?? undefined}
-            >
-              {reviewer.login}
-            </span>
+            <TextTooltip text={reviewer.name ?? undefined}>
+              <span className="min-w-0 flex-1 wrap-anywhere text-xs font-medium text-foreground">
+                {reviewer.login}
+              </span>
+            </TextTooltip>
             <span className="flex max-w-1/2 items-center gap-1.5 text-2xs leading-tight text-muted-foreground">
               <Icon aria-hidden="true" className={cn('size-3.5 shrink-0', color)} />
               <span className="min-w-0 wrap-anywhere">{label}</span>

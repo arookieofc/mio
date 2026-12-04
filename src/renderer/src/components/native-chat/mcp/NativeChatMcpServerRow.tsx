@@ -18,6 +18,7 @@ import {
 } from '../../../../../shared/agent-session/view/agent-session-mcp-server-presentation'
 import type { AgentSessionMcpFailure } from '../../../../../shared/agent-session/view/use-agent-session-mcp-panel'
 import { useDeferredPending } from './use-deferred-pending'
+import { TextTooltip } from '@/components/ui/tooltip'
 
 export type McpServerAction = Exclude<AgentSessionMcpOperation, { action: 'status' }>
 
@@ -159,17 +160,18 @@ export function NativeChatMcpServerRow({
         <span className="max-w-1/2 shrink-0 truncate font-medium text-foreground">
           {agentSessionMcpServerDisplayName(server)}
         </span>
-        <span
-          className={cn(
-            'min-w-0 flex-1 truncate',
-            agentSessionMcpShownStatus(server) === 'failed' && !signIn
-              ? 'text-destructive'
-              : 'text-muted-foreground'
-          )}
-          title={statusLine}
-        >
-          {statusLine}
-        </span>
+        <TextTooltip text={statusLine}>
+          <span
+            className={cn(
+              'min-w-0 flex-1 truncate',
+              agentSessionMcpShownStatus(server) === 'failed' && !signIn
+                ? 'text-destructive'
+                : 'text-muted-foreground'
+            )}
+          >
+            {statusLine}
+          </span>
+        </TextTooltip>
         {actions}
         {server.canToggle && !signIn && server.orcaChange !== 'removed' ? (
           <Switch

@@ -1,6 +1,7 @@
 import { Folder } from 'lucide-react'
 import { cn } from '@/lib/class-names'
 import type { WorkspaceCleanupWorkspaceRef } from '../../../../../shared/workspace-cleanup/workspace-cleanup-run'
+import { TextTooltip } from '@/components/ui/tooltip'
 
 /** A workspace's name and project in one line; spans only, so it can sit inside a row description. */
 export function WorkspaceCleanupWorkspaceLine({
@@ -26,15 +27,16 @@ export function WorkspaceCleanupWorkspaceLine({
         className
       )}
     >
-      <span
-        title={wrap ? undefined : workspace.displayName}
-        className={cn(
-          'min-w-0 text-sm font-medium text-foreground',
-          wrap ? 'basis-full [overflow-wrap:anywhere] @xl:basis-auto' : 'truncate'
-        )}
-      >
-        {workspace.displayName}
-      </span>
+      <TextTooltip text={wrap ? undefined : workspace.displayName}>
+        <span
+          className={cn(
+            'min-w-0 text-sm font-medium text-foreground',
+            wrap ? 'basis-full [overflow-wrap:anywhere] @xl:basis-auto' : 'truncate'
+          )}
+        >
+          {workspace.displayName}
+        </span>
+      </TextTooltip>
       <span
         className={cn(
           'inline-flex min-w-0 gap-1 text-xs text-muted-foreground',
@@ -42,12 +44,11 @@ export function WorkspaceCleanupWorkspaceLine({
         )}
       >
         <Folder className={cn('size-3 shrink-0', wrap && 'mt-0.5')} aria-hidden="true" />
-        <span
-          title={wrap ? undefined : workspace.repoName}
-          className={wrap ? 'min-w-0 [overflow-wrap:anywhere]' : 'truncate'}
-        >
-          {workspace.repoName}
-        </span>
+        <TextTooltip text={wrap ? undefined : workspace.repoName}>
+          <span className={wrap ? 'min-w-0 [overflow-wrap:anywhere]' : 'truncate'}>
+            {workspace.repoName}
+          </span>
+        </TextTooltip>
       </span>
       {trailing ? (
         <span className="ml-auto shrink-0 text-xs tabular-nums text-muted-foreground">

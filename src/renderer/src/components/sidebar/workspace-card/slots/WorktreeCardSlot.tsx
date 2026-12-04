@@ -7,6 +7,7 @@ import { cn } from '@/lib/class-names'
 import type { SlotException, SlotSignal } from './worktree-card-slot-signal'
 import type { SlotTarget } from './worktree-card-slot-targets'
 import { SlotJumpTrigger } from './worktree-card-slot-jump'
+import { TextTooltip } from '@/components/ui/tooltip'
 
 function formatSlotTime(at: number | null, now: number): string {
   return at === null ? '' : formatShortTimeAgo(at, now)
@@ -46,25 +47,26 @@ export function WorktreeCardSlot({
 }): React.JSX.Element {
   const t = useTranslate()
   return (
-    <span
-      data-worktree-card-slot={signal.kind}
-      title={slotLabel(signal, t)}
-      // Why 2.5em: fits the widest time ("999d") so title icons line up across rows; "offline" grows past it.
-      className={cn(
-        'inline-flex min-w-[2.5em] shrink-0 items-center justify-end whitespace-nowrap text-3xs leading-none tabular-nums',
-        signal.kind === 'offline'
-          ? 'italic text-muted-foreground/70'
-          : timeTone === 'unread'
-            ? 'font-medium text-foreground'
-            : timeTone === 'working'
-              ? 'text-muted-foreground'
-              : 'text-muted-foreground/70'
-      )}
-    >
-      {signal.kind === 'offline'
-        ? t('sidebar.cardSlot.offline', 'offline')
-        : formatSlotTime(signal.at, now)}
-    </span>
+    <TextTooltip text={slotLabel(signal, t)}>
+      <span
+        data-worktree-card-slot={signal.kind}
+        // Why 2.5em: fits the widest time ("999d") so title icons line up across rows; "offline" grows past it.
+        className={cn(
+          'inline-flex min-w-[2.5em] shrink-0 items-center justify-end whitespace-nowrap text-3xs leading-none tabular-nums',
+          signal.kind === 'offline'
+            ? 'italic text-muted-foreground/70'
+            : timeTone === 'unread'
+              ? 'font-medium text-foreground'
+              : timeTone === 'working'
+                ? 'text-muted-foreground'
+                : 'text-muted-foreground/70'
+        )}
+      >
+        {signal.kind === 'offline'
+          ? t('sidebar.cardSlot.offline', 'offline')
+          : formatSlotTime(signal.at, now)}
+      </span>
+    </TextTooltip>
   )
 }
 
@@ -81,31 +83,32 @@ type PillSignal = Extract<SlotSignal, { kind: 'needs' } | { kind: 'failed' }>
 export function WorktreeCardStatusPill({ signal }: { signal: PillSignal }): React.JSX.Element {
   const t = useTranslate()
   return (
-    <span
-      data-worktree-card-slot={signal.kind}
-      title={slotLabel(signal, t)}
-      className={cn(
-        'inline-flex h-4 shrink-0 items-center gap-1 whitespace-nowrap rounded-[5px] px-1.5 text-3xs leading-none font-semibold',
-        signal.kind === 'needs'
-          ? 'bg-agent-question/15 text-agent-question-text'
-          : 'bg-destructive/15 text-destructive'
-      )}
-    >
-      {signal.kind === 'needs' ? (
-        // Same question glyph tabs, the dashboard and kanban use for an agent waiting on you.
-        <AgentQuestionIcon className="size-2.5 shrink-0" />
-      ) : (
-        // A crossed circle, not a red dot, so failed never reads like the blue unread dot.
-        <CircleX className="size-2.5 shrink-0" aria-hidden="true" />
-      )}
-      {signal.kind === 'failed'
-        ? t('sidebar.cardSlot.failed', 'Failed')
-        : signal.count > 1
-          ? t('sidebar.cardSlot.needYouCount', '{{count}} need you', {
-              count: signal.count
-            })
-          : t('sidebar.cardSlot.needsYou', 'Needs you')}
-    </span>
+    <TextTooltip text={slotLabel(signal, t)}>
+      <span
+        data-worktree-card-slot={signal.kind}
+        className={cn(
+          'inline-flex h-4 shrink-0 items-center gap-1 whitespace-nowrap rounded-[5px] px-1.5 text-3xs leading-none font-semibold',
+          signal.kind === 'needs'
+            ? 'bg-agent-question/15 text-agent-question-text'
+            : 'bg-destructive/15 text-destructive'
+        )}
+      >
+        {signal.kind === 'needs' ? (
+          // Same question glyph tabs, the dashboard and kanban use for an agent waiting on you.
+          <AgentQuestionIcon className="size-2.5 shrink-0" />
+        ) : (
+          // A crossed circle, not a red dot, so failed never reads like the blue unread dot.
+          <CircleX className="size-2.5 shrink-0" aria-hidden="true" />
+        )}
+        {signal.kind === 'failed'
+          ? t('sidebar.cardSlot.failed', 'Failed')
+          : signal.count > 1
+            ? t('sidebar.cardSlot.needYouCount', '{{count}} need you', {
+                count: signal.count
+              })
+            : t('sidebar.cardSlot.needsYou', 'Needs you')}
+      </span>
+    </TextTooltip>
   )
 }
 

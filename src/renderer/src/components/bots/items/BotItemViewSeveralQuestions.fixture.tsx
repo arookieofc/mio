@@ -160,7 +160,7 @@ function findButton(frame: HTMLElement, text: string): HTMLButtonElement | undef
 async function typeAndEnter(frame: HTMLElement, uid: string): Promise<HTMLButtonElement> {
   await typeAndComment(frame, uid)
   return waitForButton(
-    () => frame.querySelector('button[title^="Where should the chat switcher live? →"]'),
+    () => frame.querySelector('button[aria-label^="Where should the chat switcher live?"]'),
     'the folded typed answer'
   )
 }
@@ -373,7 +373,7 @@ function heldImageFixture(number: number, uid: string, send: boolean) {
       await (send
         ? waitForButton(() => findButton(frame, 'Sending…'), 'Sending…')
         : waitForButton(
-            () => frame.querySelector('button[title^="Where should the chat switcher live? →"]'),
+            () => frame.querySelector('button[aria-label^="Where should the chat switcher live?"]'),
             'the folded answer'
           ))
     }

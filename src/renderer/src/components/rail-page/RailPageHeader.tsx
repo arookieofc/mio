@@ -6,7 +6,7 @@ import {
   DropdownMenuContent,
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu'
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
+import { TextTooltip, Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
 import { useAppStore } from '@/store/index'
@@ -105,12 +105,16 @@ export function RailPageHeader({
           </div>
         ) : null}
         {meta ? (
-          <span
-            className={cn('min-w-0 truncate text-xs text-muted-foreground', RAIL_PAGE_HIDE_NARROW)}
-            title={metaTitle}
-          >
-            {meta}
-          </span>
+          <TextTooltip text={metaTitle}>
+            <span
+              className={cn(
+                'min-w-0 truncate text-xs text-muted-foreground',
+                RAIL_PAGE_HIDE_NARROW
+              )}
+            >
+              {meta}
+            </span>
+          </TextTooltip>
         ) : null}
       </div>
       {actions ? <div className="flex shrink-0 items-center gap-1.5">{actions}</div> : null}

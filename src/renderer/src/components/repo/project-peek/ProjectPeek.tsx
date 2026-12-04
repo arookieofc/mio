@@ -10,7 +10,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu'
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
+import { TextTooltip, Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { useTranslate } from '@/i18n/use-translate'
 import type { Repo } from '../../../../../shared/repository/repo-types'
 import { getRepoExecutionHostId } from '../../../../../shared/execution-host/execution-host'
@@ -45,9 +45,9 @@ function ExternalLinkLine({
   )
   if (!url) {
     return (
-      <div className="flex min-w-0 items-center gap-1 text-muted-foreground" title={title}>
-        {content}
-      </div>
+      <TextTooltip text={title}>
+        <div className="flex min-w-0 items-center gap-1 text-muted-foreground">{content}</div>
+      </TextTooltip>
     )
   }
   return (

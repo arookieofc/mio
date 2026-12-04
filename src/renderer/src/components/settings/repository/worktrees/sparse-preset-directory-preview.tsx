@@ -1,4 +1,5 @@
 import { useTranslate } from '@/i18n/use-translate'
+import { TextTooltip } from '@/components/ui/tooltip'
 
 export function SparsePresetDirectoryPreview({
   directories
@@ -12,13 +13,11 @@ export function SparsePresetDirectoryPreview({
   return (
     <div className="flex flex-wrap gap-1.5">
       {visibleDirectories.map((directory) => (
-        <span
-          key={directory}
-          className="min-w-0 max-w-full truncate rounded-md border border-border/50 bg-muted/35 px-2 py-1 font-mono text-[11px] text-foreground/80"
-          title={directory}
-        >
-          {directory}
-        </span>
+        <TextTooltip key={directory} text={directory}>
+          <span className="min-w-0 max-w-full truncate rounded-md border border-border/50 bg-muted/35 px-2 py-1 font-mono text-[11px] text-foreground/80">
+            {directory}
+          </span>
+        </TextTooltip>
       ))}
       {hiddenCount > 0 ? (
         <span className="rounded-md border border-border/50 bg-muted/35 px-2 py-1 text-[11px] text-muted-foreground">

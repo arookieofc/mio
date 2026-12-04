@@ -107,7 +107,11 @@ export const completedTranscriptOpened = defineFixture({
   width: 560,
   render: () => <Transcript />,
   interact: (frame) => {
-    frame.querySelector<HTMLButtonElement>('button[title$="greeting.ts"]')?.click()
+    frame
+      .querySelector<HTMLButtonElement>(
+        'button[aria-label^="/Users/alice/orca/workspaces/orca/feature-x/src/components/greeting.ts +"]'
+      )
+      ?.click()
   }
 })
 export const liveTranscript = defineFixture({ width: 560, render: () => <Transcript working /> })

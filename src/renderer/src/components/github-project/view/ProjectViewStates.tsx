@@ -13,6 +13,7 @@ import {
 
 import type { GitHubProjectViewError } from '../../../../../shared/github/projects/project-result-types'
 import { openAppHttpLink } from '@/lib/browser/navigation/app-http-link-open'
+import { TextTooltip } from '@/components/ui/tooltip'
 
 const ORCA_FEATURE_REQUEST_URL = 'https://github.com/stablyai/orca/issues/new'
 
@@ -65,11 +66,8 @@ function ProjectViewTab({
         ? MapIcon
         : TableIcon
   const tab = (
-    <button
-      type="button"
-      disabled={!supported}
-      onClick={() => onPick(view.id)}
-      title={
+    <TextTooltip
+      text={
         supported
           ? view.name
           : t(
@@ -78,18 +76,24 @@ function ProjectViewTab({
               { value0: view.name, value1: layoutLabel, value2: ORCA_FEATURE_REQUEST_URL }
             )
       }
-      className={cn(
-        'inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-t-md border-x border-t px-3 py-1.5 text-xs',
-        active
-          ? '-mb-px border-border/60 bg-background text-foreground'
-          : 'border-transparent text-muted-foreground hover:bg-background/40 hover:text-foreground',
-        !supported &&
-          'pointer-events-none cursor-not-allowed opacity-50 hover:bg-transparent hover:text-muted-foreground'
-      )}
     >
-      <Icon className="size-3.5 shrink-0 text-muted-foreground" />
-      <span className={cn(active && 'font-medium')}>{view.name}</span>
-    </button>
+      <button
+        type="button"
+        disabled={!supported}
+        onClick={() => onPick(view.id)}
+        className={cn(
+          'inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-t-md border-x border-t px-3 py-1.5 text-xs',
+          active
+            ? '-mb-px border-border/60 bg-background text-foreground'
+            : 'border-transparent text-muted-foreground hover:bg-background/40 hover:text-foreground',
+          !supported &&
+            'pointer-events-none cursor-not-allowed opacity-50 hover:bg-transparent hover:text-muted-foreground'
+        )}
+      >
+        <Icon className="size-3.5 shrink-0 text-muted-foreground" />
+        <span className={cn(active && 'font-medium')}>{view.name}</span>
+      </button>
+    </TextTooltip>
   )
   if (supported) {
     return tab

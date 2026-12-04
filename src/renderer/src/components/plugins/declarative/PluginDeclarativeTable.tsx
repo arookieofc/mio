@@ -12,6 +12,7 @@ import {
   PLUGIN_TABLE_MIN_WIDTHS,
   pluginTableVisibleColumns
 } from '../../../../../shared/plugins/declarative/plugin-declarative-table-columns'
+import { TextTooltip } from '@/components/ui/tooltip'
 
 type TableProps = PluginDeclarativeProps<'Table'>
 type Column = TableProps['columns'][number]
@@ -51,9 +52,9 @@ function CellValue({ value }: { value: Cell | undefined }): React.ReactNode {
   }
   // The full text on hover, since narrow columns cut it.
   return (
-    <span className="truncate" title={String(value)}>
-      {String(value)}
-    </span>
+    <TextTooltip text={String(value)}>
+      <span className="truncate">{String(value)}</span>
+    </TextTooltip>
   )
 }
 
@@ -233,15 +234,15 @@ export function PluginDeclarativeTable({
                   className="flex min-w-0 cursor-pointer items-center gap-1 uppercase hover:text-foreground"
                   onClick={() => sortBy(column)}
                 >
-                  <span className="truncate" title={column.label}>
-                    {column.label}
-                  </span>
+                  <TextTooltip text={column.label}>
+                    <span className="truncate">{column.label}</span>
+                  </TextTooltip>
                   <SortGlyph direction={direction} />
                 </button>
               ) : (
-                <span className="truncate" title={column.label}>
-                  {column.label}
-                </span>
+                <TextTooltip text={column.label}>
+                  <span className="truncate">{column.label}</span>
+                </TextTooltip>
               )}
             </div>
           )

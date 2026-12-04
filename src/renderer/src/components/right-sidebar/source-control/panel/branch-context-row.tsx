@@ -3,7 +3,7 @@ import { Loader2, RefreshCw } from 'lucide-react'
 import type { GitBranchCompareSummary } from '../../../../../../shared/git/diff/git-diff-compare-types'
 import type { GitBranchLineTotal } from '../../../../../../shared/git/status/git-status-types'
 import { useTranslate } from '@/i18n/use-translate'
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
+import { TextTooltip, Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { HeadIdentity } from './head-identity'
 import type { WorktreeGitIdentityDisplay } from '../../../../../../shared/worktree/row-display/git-identity-display'
 import { SourceControlHeaderIconButton } from './header-icon-button'
@@ -102,10 +102,15 @@ export function SourceControlBranchContextRow({
     </div>
   ) : failed ? (
     <div className="flex min-h-5 min-w-0 items-center gap-1.5">
-      <span className="min-w-0 flex-1 truncate" title={summary?.errorMessage ?? undefined}>
-        {summary?.errorMessage ??
-          t('auto.components.right.sidebar.SourceControl.715d229c86', 'Branch compare unavailable')}
-      </span>
+      <TextTooltip text={summary?.errorMessage ?? undefined}>
+        <span className="min-w-0 flex-1 truncate">
+          {summary?.errorMessage ??
+            t(
+              'auto.components.right.sidebar.SourceControl.715d229c86',
+              'Branch compare unavailable'
+            )}
+        </span>
+      </TextTooltip>
       <SourceControlHeaderIconButton
         icon={RefreshCw}
         label={t('auto.components.right.sidebar.SourceControl.286dbda4d6', 'Retry')}

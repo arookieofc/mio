@@ -16,6 +16,7 @@ import { FileAudio, Upload, Volume2 } from 'lucide-react'
 import { getNotificationSoundOptions } from '@/components/notifications/notification-sound-options'
 import { useMountedRef } from '@/hooks/useMountedRef'
 import { useTranslate } from '@/i18n/use-translate'
+import { TextTooltip } from '@/components/ui/tooltip'
 
 const CHOOSE_CUSTOM_SOUND_VALUE = 'choose-custom-file'
 
@@ -148,13 +149,12 @@ export function NotificationSoundSection({
         </SelectContent>
       </Select>
       {notificationSettings.customSoundPath ? (
-        <p
-          className="truncate font-mono text-[11px] text-muted-foreground"
-          title={notificationSettings.customSoundPath}
-        >
-          {t('auto.components.settings.NotificationsPane.4aa5085cd7', 'Custom:')}{' '}
-          {notificationSettings.customSoundPath}
-        </p>
+        <TextTooltip text={notificationSettings.customSoundPath}>
+          <p className="truncate font-mono text-[11px] text-muted-foreground">
+            {t('auto.components.settings.NotificationsPane.4aa5085cd7', 'Custom:')}{' '}
+            {notificationSettings.customSoundPath}
+          </p>
+        </TextTooltip>
       ) : null}
       {usesCustomNotificationSound(selectedSoundId) ? (
         <div className="flex items-center gap-3 pt-1">

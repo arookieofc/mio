@@ -2,7 +2,7 @@
 import { useId } from 'react'
 import { ChevronLeft, ChevronRight, Eye, TriangleAlert } from 'lucide-react'
 import { Checkbox } from '@/components/ui/checkbox'
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
+import { TextTooltip, Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
 
@@ -142,9 +142,9 @@ export function BotShareMemoryRow({
         onClick={(event) => event.stopPropagation()}
         onCheckedChange={(value) => onChange(value === true)}
       />
-      <span className="min-w-0 flex-1 truncate" title={name}>
-        {name}
-      </span>
+      <TextTooltip text={name}>
+        <span className="min-w-0 flex-1 truncate">{name}</span>
+      </TextTooltip>
       {flag ? (
         <Tooltip>
           <TooltipTrigger asChild>

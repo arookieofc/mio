@@ -18,6 +18,7 @@ import {
 import { skillBackupPaths, type SkillBackupLocation } from './skill-backup-location'
 import { SkillBackupPathLine } from './SkillBackupPathLine'
 import { SkillRefusalNotice } from './SkillRefusalNotice'
+import { TextTooltip } from '@/components/ui/tooltip'
 
 export type SkillRowPhase = 'plan' | 'pending' | 'result'
 
@@ -45,9 +46,9 @@ function ChoiceLine({
   return (
     <div className="flex min-w-0 flex-col gap-1">
       {reason ? (
-        <span className="min-w-0 [overflow-wrap:anywhere]" title={location.path}>
-          {reason}
-        </span>
+        <TextTooltip text={location.path}>
+          <span className="min-w-0 [overflow-wrap:anywhere]">{reason}</span>
+        </TextTooltip>
       ) : null}
       {replace && location.replaceable ? (
         <div className="flex min-w-0 flex-col gap-0.5">
@@ -88,9 +89,11 @@ function LocationTable({
         <div key={location.path} className="min-w-0 text-xs text-muted-foreground">
           <span>{locationPlaceLabel(location, t)}</span>
           {' · '}
-          <span className="font-mono text-2xs [overflow-wrap:anywhere]" title={location.path}>
-            {location.displayPath}
-          </span>
+          <TextTooltip text={location.path}>
+            <span className="font-mono text-2xs [overflow-wrap:anywhere]">
+              {location.displayPath}
+            </span>
+          </TextTooltip>
         </div>
       ))}
     </div>
@@ -139,9 +142,9 @@ export function SkillUpdateRow({
       data-state-label={phase === 'plan' ? skill.state : phase}
       className="grid grid-cols-[8rem_minmax(0,1fr)] items-start gap-x-3 border-b border-border/60 py-2.5 text-[13px] last:border-b-0"
     >
-      <span className="truncate font-medium text-foreground" title={skill.name}>
-        {skill.name}
-      </span>
+      <TextTooltip text={skill.name}>
+        <span className="truncate font-medium text-foreground">{skill.name}</span>
+      </TextTooltip>
       <div className="flex min-w-0 flex-col gap-1.5 text-foreground">
         {headline ? <span>{headline}</span> : null}
         {phase === 'result' && outcome

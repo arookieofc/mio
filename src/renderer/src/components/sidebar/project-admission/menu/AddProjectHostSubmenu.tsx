@@ -31,6 +31,7 @@ import {
 import { getAddRepoHostStatusDetail } from '../host-selection/add-repo-host-status-detail'
 import type { useAddRepoHostSelection } from '../host-selection/use-add-repo-host-selection'
 import { ADD_PROJECT_MENU_ATTRIBUTE, isWithinAddProjectMenu } from './add-project-menu-dom'
+import { TextTooltip } from '@/components/ui/tooltip'
 
 export { ADD_PROJECT_MENU_ATTRIBUTE, isWithinAddProjectMenu }
 
@@ -162,12 +163,11 @@ export function AddProjectHostSubmenu({
                   <span className="block truncate text-[13px] leading-4 font-normal text-foreground">
                     {sidebarHostDisplayLabel(row, t)}
                   </span>
-                  <span
-                    className="mt-0.5 block truncate text-[11px] leading-4 text-muted-foreground"
-                    title={row.failureReason}
-                  >
-                    {getAddRepoHostStatusDetail(row, t)}
-                  </span>
+                  <TextTooltip text={row.failureReason}>
+                    <span className="mt-0.5 block truncate text-[11px] leading-4 text-muted-foreground">
+                      {getAddRepoHostStatusDetail(row, t)}
+                    </span>
+                  </TextTooltip>
                 </span>
                 {canConnectHost ? (
                   <Button

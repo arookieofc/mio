@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { cn } from '@/lib/class-names'
+import { TextTooltip } from '@/components/ui/tooltip'
 
 function githubAvatarUrl(login: string): string {
   return `https://github.com/${encodeURIComponent(login)}.png?size=64`
@@ -58,30 +59,32 @@ export function GitHubUserAvatar({
   const src = resolveGitHubUserAvatarSrc(login, avatarUrl)
   if (src && failedSrc !== src) {
     return (
-      <img
-        src={src}
-        alt=""
-        loading="lazy"
-        decoding="async"
-        title={title}
-        onError={() => setFailedSrc(src)}
-        className={cn(
-          'shrink-0 rounded-full border border-border/50 bg-muted object-cover',
-          className
-        )}
-      />
+      <TextTooltip text={title}>
+        <img
+          src={src}
+          alt=""
+          loading="lazy"
+          decoding="async"
+          onError={() => setFailedSrc(src)}
+          className={cn(
+            'shrink-0 rounded-full border border-border/50 bg-muted object-cover',
+            className
+          )}
+        />
+      </TextTooltip>
     )
   }
   return (
-    <span
-      title={title}
-      aria-hidden
-      className={cn(
-        'inline-flex shrink-0 items-center justify-center rounded-full border border-border/50 bg-muted text-[10px] font-semibold text-muted-foreground',
-        className
-      )}
-    >
-      {initialsFor(login, name)}
-    </span>
+    <TextTooltip text={title}>
+      <span
+        aria-hidden
+        className={cn(
+          'inline-flex shrink-0 items-center justify-center rounded-full border border-border/50 bg-muted text-[10px] font-semibold text-muted-foreground',
+          className
+        )}
+      >
+        {initialsFor(login, name)}
+      </span>
+    </TextTooltip>
   )
 }

@@ -18,6 +18,7 @@ import {
   isTaskProjectGroupSelected,
   selectedTaskProjectGroups
 } from './task-project-source-combobox-model'
+import { TextTooltip } from '@/components/ui/tooltip'
 
 type TaskProjectSourceStatus = {
   label: string
@@ -322,23 +323,26 @@ export default function TaskProjectSourceCombobox({
                         setSourceMenuProjectKey(nextOpen ? group.projectKey : null)
                       }
                     >
-                      <PopoverTrigger asChild>
-                        <button
-                          type="button"
-                          title={t(
-                            'auto.components.task.project.source.combobox.chooseSource',
-                            'Choose task source'
-                          )}
-                          onClick={(event) => {
-                            event.preventDefault()
-                            event.stopPropagation()
-                          }}
-                          onMouseDown={(event) => event.preventDefault()}
-                          className="flex w-8 shrink-0 items-center justify-center text-muted-foreground"
-                        >
-                          <ChevronRight className="size-3.5" />
-                        </button>
-                      </PopoverTrigger>
+                      <TextTooltip
+                        text={t(
+                          'auto.components.task.project.source.combobox.chooseSource',
+                          'Choose task source'
+                        )}
+                      >
+                        <PopoverTrigger asChild>
+                          <button
+                            type="button"
+                            onClick={(event) => {
+                              event.preventDefault()
+                              event.stopPropagation()
+                            }}
+                            onMouseDown={(event) => event.preventDefault()}
+                            className="flex w-8 shrink-0 items-center justify-center text-muted-foreground"
+                          >
+                            <ChevronRight className="size-3.5" />
+                          </button>
+                        </PopoverTrigger>
+                      </TextTooltip>
                       <PopoverContent
                         side="right"
                         align="start"
@@ -353,35 +357,35 @@ export default function TaskProjectSourceCombobox({
                             const sourceSelected = source.id === selectedSource.id
                             const sourceDetail = getSourceDetail(source, status)
                             return (
-                              <button
-                                key={source.id}
-                                type="button"
-                                disabled={status?.disabled}
-                                title={status?.title}
-                                onMouseDown={(event) => event.preventDefault()}
-                                onClick={() => selectProjectSource(group, source)}
-                                className={cn(
-                                  'flex w-full items-center gap-2 rounded-sm px-2 py-1.5 text-left text-xs transition-colors hover:bg-accent hover:text-accent-foreground',
-                                  status?.disabled && 'cursor-not-allowed opacity-50'
-                                )}
-                              >
-                                <Check
+                              <TextTooltip key={source.id} text={status?.title}>
+                                <button
+                                  type="button"
+                                  disabled={status?.disabled}
+                                  onMouseDown={(event) => event.preventDefault()}
+                                  onClick={() => selectProjectSource(group, source)}
                                   className={cn(
-                                    'size-3 text-muted-foreground',
-                                    sourceSelected ? 'opacity-70' : 'opacity-0'
+                                    'flex w-full items-center gap-2 rounded-sm px-2 py-1.5 text-left text-xs transition-colors hover:bg-accent hover:text-accent-foreground',
+                                    status?.disabled && 'cursor-not-allowed opacity-50'
                                   )}
-                                />
-                                <div className="min-w-0 flex-1">
-                                  <div className="truncate text-xs">
-                                    {showSourceHostLabels
-                                      ? (getRepoHostLabel?.(source) ?? source.displayName)
-                                      : source.displayName}
+                                >
+                                  <Check
+                                    className={cn(
+                                      'size-3 text-muted-foreground',
+                                      sourceSelected ? 'opacity-70' : 'opacity-0'
+                                    )}
+                                  />
+                                  <div className="min-w-0 flex-1">
+                                    <div className="truncate text-xs">
+                                      {showSourceHostLabels
+                                        ? (getRepoHostLabel?.(source) ?? source.displayName)
+                                        : source.displayName}
+                                    </div>
+                                    <p className="mt-0.5 truncate text-[10px] text-muted-foreground">
+                                      {sourceDetail}
+                                    </p>
                                   </div>
-                                  <p className="mt-0.5 truncate text-[10px] text-muted-foreground">
-                                    {sourceDetail}
-                                  </p>
-                                </div>
-                              </button>
+                                </button>
+                              </TextTooltip>
                             )
                           })}
                         </div>

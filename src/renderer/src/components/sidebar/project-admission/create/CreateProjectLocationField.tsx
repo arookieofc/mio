@@ -2,7 +2,7 @@ import { Folder, FolderOpen, Pencil } from 'lucide-react'
 import { DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
+import { TextTooltip, Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { RemoteFileBrowser } from '../../host-path-browser/RemoteFileBrowser'
 import { useTranslate } from '@/i18n/use-translate'
 
@@ -129,9 +129,9 @@ export function CreateProjectLocationField({
         </div>
       ) : createParent ? (
         <div className="group flex items-center gap-2.5 rounded-md border border-border bg-background/40 h-11 min-w-0 px-3 text-sm">
-          <span className="flex-1 min-w-0 truncate font-mono text-[12px]" title={createParent}>
-            {createParent}
-          </span>
+          <TextTooltip text={createParent}>
+            <span className="flex-1 min-w-0 truncate font-mono text-[12px]">{createParent}</span>
+          </TextTooltip>
           <button
             type="button"
             onClick={onPickParent}

@@ -16,6 +16,7 @@ import {
 } from './managed-runtime-install-view'
 import { ManagedRuntimeActionsMenu } from './ManagedRuntimeActionsMenu'
 import { ManagedRuntimeLinkButton } from './ManagedRuntimeLinkButton'
+import { TextTooltip } from '@/components/ui/tooltip'
 
 // Parts are joined by ' · ', so a sentence followed by another part drops its full stop.
 const said = (text: string, last: boolean): string => (last ? text : text.replace(/[.。]$/u, ''))
@@ -88,16 +89,18 @@ export function ManagedRuntimeInstallRow(props: {
       node: (
         <span className="flex min-w-0 items-center gap-1.5">
           {view.busy ? <LoadingSpinner className="size-3" /> : null}
-          <span className={statusClass} title={spoken ?? status}>
-            {spoken === null ? (
-              first
-            ) : (
-              <>
-                <span aria-hidden="true">{status}</span>
-                <span className="sr-only">{spoken}</span>
-              </>
-            )}
-          </span>
+          <TextTooltip text={spoken ?? status}>
+            <span className={statusClass}>
+              {spoken === null ? (
+                first
+              ) : (
+                <>
+                  <span aria-hidden="true">{status}</span>
+                  <span className="sr-only">{spoken}</span>
+                </>
+              )}
+            </span>
+          </TextTooltip>
         </span>
       )
     })

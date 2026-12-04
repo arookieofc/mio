@@ -14,6 +14,7 @@ import type { MobilePairingConnectionMode } from '../../../../shared/remote-runt
 import type { MobileRelayMintFailure } from '../../../../shared/remote-runtime/relay/mobile-relay-mint-failure'
 import { i18n, translate } from '@/i18n/i18n'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
+import { TextTooltip } from '@/components/ui/tooltip'
 
 /** Why: one full sentence per device kind so translators own word order and punctuation. */
 function pairDeviceHeading(t: Translate = translate): string {
@@ -166,16 +167,22 @@ export function MobileHeroPairingStep({
         disabled={false}
         className="mp-network-select"
       />
-      <button
-        type="button"
-        className={cn('mp-network-refresh', refreshingNetworkInterfaces && 'is-spinning')}
-        onClick={onRefreshNetworkInterfaces}
-        disabled={refreshingNetworkInterfaces}
-        aria-label={t('auto.components.mobile.MobileHero.85067b9e06', 'Refresh network interfaces')}
-        title={t('auto.components.mobile.MobileHero.85067b9e06', 'Refresh network interfaces')}
+      <TextTooltip
+        text={t('auto.components.mobile.MobileHero.85067b9e06', 'Refresh network interfaces')}
       >
-        <RefreshCw className="size-3.5" />
-      </button>
+        <button
+          type="button"
+          className={cn('mp-network-refresh', refreshingNetworkInterfaces && 'is-spinning')}
+          onClick={onRefreshNetworkInterfaces}
+          disabled={refreshingNetworkInterfaces}
+          aria-label={t(
+            'auto.components.mobile.MobileHero.85067b9e06',
+            'Refresh network interfaces'
+          )}
+        >
+          <RefreshCw className="size-3.5" />
+        </button>
+      </TextTooltip>
     </div>
   )
 

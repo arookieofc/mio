@@ -3,6 +3,7 @@ import { Server } from 'lucide-react'
 import { useTranslate } from '@/i18n/use-translate'
 import type { ExecutionHostId } from '../../../../shared/execution-host/execution-host'
 import { useBotHostLabel } from './use-bot-host-label'
+import { TextTooltip } from '@/components/ui/tooltip'
 
 const LINE = 'text-xs leading-4 text-muted-foreground'
 
@@ -25,9 +26,9 @@ export function BotPanelHostLine({
   const host = useBotHostLabel(hostId)
   if (!host) {
     return (
-      <div className={`truncate ${LINE}`} title={title}>
-        {children(false)}
-      </div>
+      <TextTooltip text={title}>
+        <div className={`truncate ${LINE}`}>{children(false)}</div>
+      </TextTooltip>
     )
   }
   const runsOn = t('bots.panel.runsOn', 'Runs on {{host}}', { host })
@@ -35,25 +36,27 @@ export function BotPanelHostLine({
   return (
     <div className={`@container/host-line flex min-w-0 items-center gap-1 ${LINE}`}>
       {/* The host gives way before the status; on a line too short for both, only its icon stays. */}
-      <span className="flex min-w-0 max-w-[40%] items-center gap-1" title={runsOn}>
-        <Server className="size-3 shrink-0" aria-hidden />
-        {/* With no status beside it, the name stays and truncates instead. */}
-        <span
-          className={status == null ? 'truncate' : 'truncate @max-[10rem]/host-line:hidden'}
-          aria-hidden
-        >
-          {host}
+      <TextTooltip text={runsOn}>
+        <span className="flex min-w-0 max-w-[40%] items-center gap-1">
+          <Server className="size-3 shrink-0" aria-hidden />
+          {/* With no status beside it, the name stays and truncates instead. */}
+          <span
+            className={status == null ? 'truncate' : 'truncate @max-[10rem]/host-line:hidden'}
+            aria-hidden
+          >
+            {host}
+          </span>
+          <span className="sr-only">{runsOn}</span>
         </span>
-        <span className="sr-only">{runsOn}</span>
-      </span>
+      </TextTooltip>
       {status == null ? null : (
         <>
           <span className="@max-[10rem]/host-line:hidden" aria-hidden>
             ·
           </span>
-          <span className="min-w-0 flex-1 truncate" title={offline ? undefined : title}>
-            {status}
-          </span>
+          <TextTooltip text={offline ? undefined : title}>
+            <span className="min-w-0 flex-1 truncate">{status}</span>
+          </TextTooltip>
         </>
       )}
     </div>

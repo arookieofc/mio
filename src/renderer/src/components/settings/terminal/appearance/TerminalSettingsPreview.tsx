@@ -23,6 +23,7 @@ import { PREVIEW_BUFFER } from './terminal-preview-content'
 import { Switch } from '@/components/ui/switch'
 import { useTranslate } from '@/i18n/use-translate'
 import type { GlobalSettings } from '../../../../../../shared/settings/global-settings-types'
+import { TextTooltip } from '@/components/ui/tooltip'
 
 // Pin 36 columns for the 32-character sample plus margin; large fonts clip instead of wrapping.
 const PREVIEW_COLS = 36
@@ -289,29 +290,36 @@ export function TerminalSettingsPreview({
                 )}
               >
                 {(['dark', 'light'] as const).map((mode) => (
-                  <button
+                  <TextTooltip
                     key={mode}
-                    type="button"
-                    onClick={() => setTogglePreviewMode(mode)}
-                    aria-pressed={togglePreviewMode === mode}
-                    aria-label={t(
+                    text={t(
                       'auto.components.settings.TerminalSettingsPreview.a63953a48a',
                       'Preview {{value0}} theme',
                       { value0: mode }
                     )}
-                    title={t(
-                      'auto.components.settings.TerminalSettingsPreview.a63953a48a',
-                      'Preview {{value0}} theme',
-                      { value0: mode }
-                    )}
-                    className={`rounded-sm p-1 transition-colors ${
-                      togglePreviewMode === mode
-                        ? 'bg-accent text-accent-foreground'
-                        : 'text-muted-foreground hover:text-foreground'
-                    }`}
                   >
-                    {mode === 'dark' ? <Moon className="size-3.5" /> : <Sun className="size-3.5" />}
-                  </button>
+                    <button
+                      type="button"
+                      onClick={() => setTogglePreviewMode(mode)}
+                      aria-pressed={togglePreviewMode === mode}
+                      aria-label={t(
+                        'auto.components.settings.TerminalSettingsPreview.a63953a48a',
+                        'Preview {{value0}} theme',
+                        { value0: mode }
+                      )}
+                      className={`rounded-sm p-1 transition-colors ${
+                        togglePreviewMode === mode
+                          ? 'bg-accent text-accent-foreground'
+                          : 'text-muted-foreground hover:text-foreground'
+                      }`}
+                    >
+                      {mode === 'dark' ? (
+                        <Moon className="size-3.5" />
+                      ) : (
+                        <Sun className="size-3.5" />
+                      )}
+                    </button>
+                  </TextTooltip>
                 ))}
               </div>
             ) : null}

@@ -3,7 +3,7 @@ import React from 'react'
 import { ExternalLink, MessageSquarePlus } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
+import { TextTooltip, Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import CommentMarkdown from '@/components/comment-markdown/CommentMarkdown'
 import { formatRelativeTime } from '@/components/github/work-item-state-presentation'
 import { CommentCodeContext } from '@/components/github/CommentCodeContext'
@@ -113,17 +113,16 @@ export function ConversationCommentCard({
         (comment.path || comment.isResolved) && (
           <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 ps-8">
             {comment.path && (
-              <span
-                className="min-w-0 font-mono text-2xs wrap-anywhere text-muted-foreground"
-                title={comment.path}
-              >
-                {comment.path.split('/').pop()}
-                {comment.line
-                  ? t('auto.components.PullRequestPage.34b9f7c264', ':L{{value0}}', {
-                      value0: comment.line
-                    })
-                  : ''}
-              </span>
+              <TextTooltip text={comment.path}>
+                <span className="min-w-0 font-mono text-2xs wrap-anywhere text-muted-foreground">
+                  {comment.path.split('/').pop()}
+                  {comment.line
+                    ? t('auto.components.PullRequestPage.34b9f7c264', ':L{{value0}}', {
+                        value0: comment.line
+                      })
+                    : ''}
+                </span>
+              </TextTooltip>
             )}
             {comment.isResolved && (
               <Badge variant="outline">

@@ -17,6 +17,7 @@ import {
 } from './AutomationRunTableCells'
 import { useRevealAutomationRun } from './use-reveal-automation-run'
 import { automationRunFocusKey } from './automations-reveal-run'
+import { TextTooltip } from '@/components/ui/tooltip'
 
 const RUN_ROW_HEIGHT_PX = 59
 const RUN_ROW_OVERSCAN = 10
@@ -131,9 +132,9 @@ export function AutomationRunsTable({
                     onClick={() => onOpenRun(entry)}
                   >
                     <AutomationRunIdentityCell run={entry.run} />
-                    <div className="min-w-0 truncate" title={entry.row.automation.name}>
-                      {entry.row.automation.name}
-                    </div>
+                    <TextTooltip text={entry.row.automation.name}>
+                      <div className="min-w-0 truncate">{entry.row.automation.name}</div>
+                    </TextTooltip>
                     <AutomationRunResultCell status={entry.run.status} />
                     <AutomationRunWorkspaceCell
                       display={getAutomationRunWorkspaceDisplay(

@@ -10,7 +10,7 @@ import {
   ContextMenuTrigger
 } from '@/components/ui/context-menu'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
+import { TextTooltip, Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { useAppStore } from '@/store/index'
 import { selectWorktreesByRepo } from '@/store/workspaces/catalog/workspace-record-fields'
 import type { gitGraphScope } from '@/lib/source-control/graph/git-graph-tab'
@@ -86,9 +86,9 @@ export function GitGraphRefs({
           ref.id === currentRefId && 'bg-accent font-medium text-foreground'
         )}
       >
-        <span className="min-w-0 truncate" title={ref.name}>
-          {ref.name}
-        </span>
+        <TextTooltip text={ref.name}>
+          <span className="min-w-0 truncate">{ref.name}</span>
+        </TextTooltip>
         {workspaces.has(ref.id) && (
           <Tooltip>
             <TooltipTrigger asChild>

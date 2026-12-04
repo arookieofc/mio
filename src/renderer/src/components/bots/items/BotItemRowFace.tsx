@@ -11,6 +11,7 @@ import {
   type BotGroupFacePicture,
   type BotGroupFacePictures
 } from './bot-group-face-pictures'
+import { TextTooltip } from '@/components/ui/tooltip'
 
 const FACE_CLASS = 'size-4 rounded-full text-[9px]'
 const NO_UPLOAD: BotGroupFacePicture = { subscribe: () => () => {}, read: () => null }
@@ -19,13 +20,15 @@ const NO_UPLOAD: BotGroupFacePicture = { subscribe: () => () => {}, read: () => 
 export function BotItemRowFace({ bot }: { bot: Bot }): React.JSX.Element {
   const pictures = useContext(BotGroupFacePicturesContext)
   return (
-    <span className="flex h-5 shrink-0 items-center" title={bot.name}>
-      {pictures ? (
-        <BotPanelFace bot={bot} pictures={pictures} />
-      ) : (
-        <BotAvatar bot={bot} className={FACE_CLASS} />
-      )}
-    </span>
+    <TextTooltip text={bot.name}>
+      <span className="flex h-5 shrink-0 items-center">
+        {pictures ? (
+          <BotPanelFace bot={bot} pictures={pictures} />
+        ) : (
+          <BotAvatar bot={bot} className={FACE_CLASS} />
+        )}
+      </span>
+    </TextTooltip>
   )
 }
 

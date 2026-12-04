@@ -11,6 +11,7 @@ import { SkillSharePackageSummary } from './SkillSharePackageSummary'
 import { SkillShareReleaseNotesField } from './SkillShareReleaseNotesField'
 import { shortDigest } from './skill-package-digest'
 import { ShareLinkCopyRow } from './ShareLinkCopyRow'
+import { TextTooltip } from '@/components/ui/tooltip'
 
 /** Keep dialog description presence aligned with the header to satisfy Radix accessibility checks. */
 export function skillShareDialogHasDescription(
@@ -174,10 +175,12 @@ export function SkillSharePublishedLink({
   return (
     <div className="space-y-3">
       <ShareLinkCopyRow url={shareUrl} onCopy={onCopy} />
-      <p className="font-mono text-[11px] text-muted-foreground" title={packageDigest}>
-        {t('auto.components.skills.SkillShareReviewContent.b3b1d4b911', 'SHA-256')}{' '}
-        {shortDigest(packageDigest)}
-      </p>
+      <TextTooltip text={packageDigest}>
+        <p className="font-mono text-[11px] text-muted-foreground">
+          {t('auto.components.skills.SkillShareReviewContent.b3b1d4b911', 'SHA-256')}{' '}
+          {shortDigest(packageDigest)}
+        </p>
+      </TextTooltip>
       <Button
         type="button"
         variant="link"

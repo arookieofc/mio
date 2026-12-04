@@ -14,6 +14,7 @@ import {
   joinCreateProjectPath,
   type GitAvailability
 } from '../create/create-project-defaults'
+import { TextTooltip } from '@/components/ui/tooltip'
 
 const CREATE_PROJECT_NAME_PLACEHOLDER = 'project-name'
 
@@ -199,12 +200,11 @@ export function CreateStep({
                   )}
                 </p>
               ) : targetPathPreview ? (
-                <p
-                  className="mt-0.5 truncate font-mono text-[11px] text-muted-foreground"
-                  title={targetPathPreview}
-                >
-                  {targetPathPreview}
-                </p>
+                <TextTooltip text={targetPathPreview}>
+                  <p className="mt-0.5 truncate font-mono text-[11px] text-muted-foreground">
+                    {targetPathPreview}
+                  </p>
+                </TextTooltip>
               ) : null}
             </div>
             <ChevronDown

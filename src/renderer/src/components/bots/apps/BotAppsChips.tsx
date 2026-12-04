@@ -12,6 +12,7 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { useTranslate } from '@/i18n/use-translate'
 import type { BotAppCategory } from './bot-app-catalog'
+import { TextTooltip } from '@/components/ui/tooltip'
 
 /** What the list shows: everything, the bot's own, one category, Composio's apps, or the custom ones. */
 export type BotAppsView = AppsView<BotAppCategory>
@@ -273,22 +274,23 @@ export function BotAppsChips<C extends string = BotAppCategory>({
               setMenuOpen(open)
             }}
           >
-            <DropdownMenuTrigger asChild>
-              <button
-                type="button"
-                role="radio"
-                aria-checked={foldedPick !== undefined}
-                aria-haspopup="menu"
-                aria-expanded={undefined}
-                data-on={foldedPick !== undefined}
-                data-chip={FOLD}
-                tabIndex={tabStop === FOLD ? 0 : -1}
-                title={foldedPick?.label}
-                className={CHIP}
-              >
-                <MoreFace label={foldedPick?.label ?? moreLabel} />
-              </button>
-            </DropdownMenuTrigger>
+            <TextTooltip text={foldedPick?.label}>
+              <DropdownMenuTrigger asChild>
+                <button
+                  type="button"
+                  role="radio"
+                  aria-checked={foldedPick !== undefined}
+                  aria-haspopup="menu"
+                  aria-expanded={undefined}
+                  data-on={foldedPick !== undefined}
+                  data-chip={FOLD}
+                  tabIndex={tabStop === FOLD ? 0 : -1}
+                  className={CHIP}
+                >
+                  <MoreFace label={foldedPick?.label ?? moreLabel} />
+                </button>
+              </DropdownMenuTrigger>
+            </TextTooltip>
             <DropdownMenuContent
               ref={moreMenuRef}
               align="start"

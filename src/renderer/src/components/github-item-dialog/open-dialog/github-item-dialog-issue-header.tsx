@@ -21,7 +21,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu'
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
+import { TextTooltip, Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { cn } from '@/lib/class-names'
 import { parseGitHubItemRepository as parseOwnerRepoFromItemUrl } from '../../../../../shared/github/work-items/work-item-target'
 import { formatRelativeTime } from '@/components/github/work-item-state-presentation'
@@ -95,11 +95,13 @@ export function GitHubItemDialogIssueHeader({
               <span aria-hidden="true" className="text-muted-foreground">
                 ·
               </span>
-              <span className="truncate" title={`${ownerRepo.owner}/${ownerRepo.repo}`}>
-                {ownerRepo.owner}
-                <span className="mx-1">/</span>
-                <span className="font-medium text-foreground">{ownerRepo.repo}</span>
-              </span>
+              <TextTooltip text={`${ownerRepo.owner}/${ownerRepo.repo}`}>
+                <span className="truncate">
+                  {ownerRepo.owner}
+                  <span className="mx-1">/</span>
+                  <span className="font-medium text-foreground">{ownerRepo.repo}</span>
+                </span>
+              </TextTooltip>
             </>
           ) : null}
         </div>

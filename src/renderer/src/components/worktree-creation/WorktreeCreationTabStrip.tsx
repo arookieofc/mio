@@ -1,6 +1,7 @@
 import React from 'react'
 import { AlertTriangle, GitBranch, X } from 'lucide-react'
 import { useTranslate } from '@/i18n/use-translate'
+import { TextTooltip } from '@/components/ui/tooltip'
 
 /** Match real tab chrome for same-frame creation handoff; name/cancel live here, status in the body. */
 export default function WorktreeCreationTabStrip({
@@ -37,18 +38,21 @@ export default function WorktreeCreationTabStrip({
           <GitBranch className="size-3.5 shrink-0 text-muted-foreground" />
         )}
         <span className="truncate font-medium text-foreground">{title}</span>
-        <button
-          type="button"
-          title={t('auto.components.worktree.creation.WorktreeCreationPanel.532aea14ce', 'Cancel')}
-          aria-label={t(
-            'auto.components.worktree.creation.WorktreeCreationPanel.a3346fc6ed',
-            'Cancel worktree creation'
-          )}
-          onClick={onCancel}
-          className="flex size-4 shrink-0 items-center justify-center rounded-sm text-muted-foreground hover:bg-muted hover:text-foreground"
+        <TextTooltip
+          text={t('auto.components.worktree.creation.WorktreeCreationPanel.532aea14ce', 'Cancel')}
         >
-          <X className="size-3" />
-        </button>
+          <button
+            type="button"
+            aria-label={t(
+              'auto.components.worktree.creation.WorktreeCreationPanel.a3346fc6ed',
+              'Cancel worktree creation'
+            )}
+            onClick={onCancel}
+            className="flex size-4 shrink-0 items-center justify-center rounded-sm text-muted-foreground hover:bg-muted hover:text-foreground"
+          >
+            <X className="size-3" />
+          </button>
+        </TextTooltip>
       </div>
     </div>
   )

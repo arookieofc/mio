@@ -34,6 +34,7 @@ import {
 } from '@/store/debug/use-debug-session-store'
 
 import { WorkspaceToolEntry } from '../../editor/tools/WorkspaceToolEntry'
+import { TextTooltip } from '@/components/ui/tooltip'
 
 export default function DebugSidebarPanel(): React.JSX.Element {
   const t = useTranslate()
@@ -277,9 +278,9 @@ export default function DebugSidebarPanel(): React.JSX.Element {
         </div>
 
         {lastError ? (
-          <div className="truncate text-[11px] text-destructive" title={lastError}>
-            {lastError}
-          </div>
+          <TextTooltip text={lastError}>
+            <div className="truncate text-[11px] text-destructive">{lastError}</div>
+          </TextTooltip>
         ) : null}
       </div>
 
@@ -360,16 +361,17 @@ export default function DebugSidebarPanel(): React.JSX.Element {
                     }
                     className="size-3 shrink-0"
                   />
-                  <button
-                    type="button"
-                    onClick={() =>
-                      navigateToDebugSource(entry.filePath, entry.bp.line, 1, entry.fileKey)
-                    }
-                    className="min-w-0 flex-1 truncate text-left text-foreground hover:underline"
-                    title={entry.filePath}
-                  >
-                    {entry.fileName}:{entry.bp.line}
-                  </button>
+                  <TextTooltip text={entry.filePath}>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        navigateToDebugSource(entry.filePath, entry.bp.line, 1, entry.fileKey)
+                      }
+                      className="min-w-0 flex-1 truncate text-left text-foreground hover:underline"
+                    >
+                      {entry.fileName}:{entry.bp.line}
+                    </button>
+                  </TextTooltip>
                 </div>
               ))}
             </div>

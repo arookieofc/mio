@@ -7,7 +7,7 @@
 import { Check, LoaderCircle, Pencil } from 'lucide-react'
 import { useLayoutEffect, useRef } from 'react'
 import { Button } from '@/components/ui/button'
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
+import { TextTooltip, Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
 import {
@@ -297,37 +297,37 @@ export function BotItemQuestionStep({
               {decision.replies.map((reply, at) => {
                 const picked = botItemHeldAnswerIsReply(pick, reply.label)
                 return (
-                  <button
-                    key={reply.label}
-                    ref={(node) => {
-                      target(`${index}:reply:${reply.label}`)(node)
-                      if (at === 0) {
-                        target(`${index}:first`)(node)
-                      }
-                    }}
-                    type="button"
-                    title={botItemChipTitle(reply, recommended)}
-                    aria-pressed={picked}
-                    className={cn(
-                      BOT_ITEM_CHIP,
-                      CHIP_ACTION,
-                      // Recommended reads by its star alone: only a pick is filled.
-                      picked ? CHIP_PICKED : 'text-foreground'
-                    )}
-                    onClick={(event) => {
-                      if (event.altKey || event.shiftKey) {
-                        ownWords(index, reply.label)
-                      } else {
-                        choose(index, reply.label)
-                      }
-                    }}
-                  >
-                    {picked ? <Check className="size-3 shrink-0" /> : null}
-                    <span className="min-w-0 max-w-full">
-                      {/* The star marks the recommended reply until the line has a pick. */}
-                      {pick === null ? <BotItemChipWords reply={reply} /> : reply.label}
-                    </span>
-                  </button>
+                  <TextTooltip key={reply.label} text={botItemChipTitle(reply, recommended)}>
+                    <button
+                      ref={(node) => {
+                        target(`${index}:reply:${reply.label}`)(node)
+                        if (at === 0) {
+                          target(`${index}:first`)(node)
+                        }
+                      }}
+                      type="button"
+                      aria-pressed={picked}
+                      className={cn(
+                        BOT_ITEM_CHIP,
+                        CHIP_ACTION,
+                        // Recommended reads by its star alone: only a pick is filled.
+                        picked ? CHIP_PICKED : 'text-foreground'
+                      )}
+                      onClick={(event) => {
+                        if (event.altKey || event.shiftKey) {
+                          ownWords(index, reply.label)
+                        } else {
+                          choose(index, reply.label)
+                        }
+                      }}
+                    >
+                      {picked ? <Check className="size-3 shrink-0" /> : null}
+                      <span className="min-w-0 max-w-full">
+                        {/* The star marks the recommended reply until the line has a pick. */}
+                        {pick === null ? <BotItemChipWords reply={reply} /> : reply.label}
+                      </span>
+                    </button>
+                  </TextTooltip>
                 )
               })}
               {pick !== null && typed(index) ? (

@@ -27,6 +27,7 @@ import { readPdfScalePreference, writePdfScalePreference } from './pdf-scale-pre
 import { EditorCommandOwnerContext } from '../commands/editor-command-owner-context'
 import { listenForViewerZoomRequests } from '../viewer-viewport/viewer-zoom-request'
 import { runSyncWithFinally } from '@/lib/run-with-finally'
+import { TextTooltip } from '@/components/ui/tooltip'
 
 pdfjsLib.GlobalWorkerOptions.workerSrc = workerUrl
 
@@ -255,47 +256,53 @@ function PdfDocumentViewer({
       </div>
       <div className="flex items-center gap-4 border-t px-4 py-2 text-xs text-muted-foreground">
         <div className="flex items-center gap-1">
-          <button
-            type="button"
-            className="rounded p-1 hover:bg-accent hover:text-foreground disabled:opacity-50"
-            onClick={zoomOut}
-            disabled={scale <= MIN_SCALE}
-            title={t('auto.components.editor.PdfViewer.fa5d096b00', 'Zoom out')}
-          >
-            <ZoomOut size={14} />
-          </button>
-          <button
-            type="button"
-            className="rounded p-1 hover:bg-accent hover:text-foreground"
-            onClick={zoomReset}
-            title={t('auto.components.editor.PdfViewer.c0119616d6', 'Fit to width')}
-          >
-            <RotateCcw size={14} />
-          </button>
-          <button
-            type="button"
-            className="rounded p-1 hover:bg-accent hover:text-foreground disabled:opacity-50"
-            onClick={zoomIn}
-            disabled={scale >= MAX_SCALE}
-            title={t('auto.components.editor.PdfViewer.2b6eb1ccd6', 'Zoom in')}
-          >
-            <ZoomIn size={14} />
-          </button>
+          <TextTooltip text={t('auto.components.editor.PdfViewer.fa5d096b00', 'Zoom out')}>
+            <button
+              type="button"
+              className="rounded p-1 hover:bg-accent hover:text-foreground disabled:opacity-50"
+              onClick={zoomOut}
+              disabled={scale <= MIN_SCALE}
+            >
+              <ZoomOut size={14} />
+            </button>
+          </TextTooltip>
+          <TextTooltip text={t('auto.components.editor.PdfViewer.c0119616d6', 'Fit to width')}>
+            <button
+              type="button"
+              className="rounded p-1 hover:bg-accent hover:text-foreground"
+              onClick={zoomReset}
+            >
+              <RotateCcw size={14} />
+            </button>
+          </TextTooltip>
+          <TextTooltip text={t('auto.components.editor.PdfViewer.2b6eb1ccd6', 'Zoom in')}>
+            <button
+              type="button"
+              className="rounded p-1 hover:bg-accent hover:text-foreground disabled:opacity-50"
+              onClick={zoomIn}
+              disabled={scale >= MAX_SCALE}
+            >
+              <ZoomIn size={14} />
+            </button>
+          </TextTooltip>
           <span className="ml-1 tabular-nums">{zoomPercent}%</span>
         </div>
-        <button
-          type="button"
-          className="rounded p-1 hover:bg-accent hover:text-foreground"
-          onClick={() => setFindOpen(true)}
-          title={t('auto.components.editor.PdfViewer.069ff59932', 'Find in PDF ({{value0}})', {
+        <TextTooltip
+          text={t('auto.components.editor.PdfViewer.069ff59932', 'Find in PDF ({{value0}})', {
             value0: findShortcutLabel
           })}
         >
-          <Search size={14} />
-        </button>
-        <span className="min-w-0 truncate" title={filename}>
-          {filename}
-        </span>
+          <button
+            type="button"
+            className="rounded p-1 hover:bg-accent hover:text-foreground"
+            onClick={() => setFindOpen(true)}
+          >
+            <Search size={14} />
+          </button>
+        </TextTooltip>
+        <TextTooltip text={filename}>
+          <span className="min-w-0 truncate">{filename}</span>
+        </TextTooltip>
         <span>{t('auto.components.editor.PdfViewer.3e98d500d2', 'PDF preview')}</span>
       </div>
     </div>

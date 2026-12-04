@@ -11,7 +11,7 @@ import type { Terminal } from '@xterm/xterm'
 import { Check, Copy, FolderOpen, Image as ImageIcon, Maximize2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { HoverCard, HoverCardContent, HoverCardTrigger } from '@/components/ui/hover-card'
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
+import { TextTooltip, Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { cn } from '@/lib/class-names'
 import {
   loadLocalImageAbsolutePath,
@@ -244,9 +244,9 @@ function TerminalImagePreview({
       </div>
 
       <div className="flex flex-col gap-0.5 px-0.5">
-        <div className="truncate text-xs font-medium text-popover-foreground" title={name}>
-          {name}
-        </div>
+        <TextTooltip text={name}>
+          <div className="truncate text-xs font-medium text-popover-foreground">{name}</div>
+        </TextTooltip>
         <div className="flex h-4 items-center gap-1 truncate text-2xs text-muted-foreground tabular-nums">
           {metaItems.map((item, index) => (
             <Fragment key={item.key}>

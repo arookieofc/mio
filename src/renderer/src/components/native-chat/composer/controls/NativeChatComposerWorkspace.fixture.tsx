@@ -96,7 +96,9 @@ function workspaceFixture({
     ),
     interact: (frame) => {
       if (machineName) {
-        const machine = frame.querySelector<HTMLElement>(`[title="${machineName}"]`)
+        const machine = [
+          ...frame.querySelectorAll<HTMLElement>('[data-slot="tooltip-trigger"]')
+        ].find((element) => element.textContent === machineName)
         if (!machine || machine.getBoundingClientRect().width === 0) {
           throw new Error('The large-text case must include the visible machine context')
         }

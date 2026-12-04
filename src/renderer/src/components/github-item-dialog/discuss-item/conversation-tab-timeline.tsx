@@ -34,6 +34,7 @@ import {
   openAppHttpLinkFromAnchor
 } from '@/lib/browser/navigation/app-http-link-open'
 import { cn } from '@/lib/class-names'
+import { TextTooltip } from '@/components/ui/tooltip'
 
 const EVENT_DATE_FORMAT: Intl.DateTimeFormatOptions = { dateStyle: 'medium' }
 const EVENT_DATE_TIME_FORMAT: Intl.DateTimeFormatOptions = {
@@ -334,12 +335,11 @@ function renderTimelineTimestamp(
     return null
   }
   const time = (
-    <time
-      dateTime={activity.createdAt}
-      title={uiDateTimeFormat(EVENT_DATE_TIME_FORMAT, intlLocale).format(date)}
-    >
-      {uiDateTimeFormat(EVENT_DATE_FORMAT, intlLocale).format(date)}
-    </time>
+    <TextTooltip text={uiDateTimeFormat(EVENT_DATE_TIME_FORMAT, intlLocale).format(date)}>
+      <time dateTime={activity.createdAt}>
+        {uiDateTimeFormat(EVENT_DATE_FORMAT, intlLocale).format(date)}
+      </time>
+    </TextTooltip>
   )
   const url = activity.url?.trim()
   return (

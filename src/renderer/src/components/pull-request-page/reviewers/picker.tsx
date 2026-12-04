@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button'
 import { Command, CommandInput, CommandItem, CommandList } from '@/components/ui/command'
 import { LoadingSpinner } from '@/components/ui/LoadingSpinner'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
+import { TextTooltip, Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { GitHubUserAvatar } from '@/components/github/github-user-avatar'
 import { useTranslate } from '@/i18n/use-translate'
 import type { GitHubAssignableUser } from '../../../../../shared/github/pull-requests/pull-request-types'
@@ -170,9 +170,9 @@ export function ReviewerPicker({
                 onSelect={onRequestEnteredReviewers}
               >
                 <Plus aria-hidden="true" className="size-3.5" />
-                <span className="min-w-0 truncate" title={enteredLabel}>
-                  {enteredLabel}
-                </span>
+                <TextTooltip text={enteredLabel}>
+                  <span className="min-w-0 truncate">{enteredLabel}</span>
+                </TextTooltip>
               </CommandItem>
             ) : null}
           </CommandList>

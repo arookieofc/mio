@@ -19,6 +19,7 @@ import { shadowedKeybindingTitles } from '../presentation/plugin-keybinding-conf
 import { PluginVmRecipeConsentPreview } from './PluginVmRecipeConsentPreview'
 import type { PluginPageReplacement, PluginPageShortcut } from '../state/use-plugin-page-model'
 import { builtInActionTitle } from '../page/PluginCommandReplacementRow'
+import { TextTooltip } from '@/components/ui/tooltip'
 
 type PluginInstallConsentProps = {
   trust: PluginTrust
@@ -182,12 +183,14 @@ export function PluginInstallConsent({
             </p>
           ) : ready ? (
             capabilities.map((capability) => (
-              <p key={capability.kind} className="flex items-start gap-2" title={capability.kind}>
-                <Check className="mt-1 size-4 shrink-0 text-muted-foreground" />
-                <span>
-                  {pluginCapabilityDescription(capability.kind, capability.description, t)}
-                </span>
-              </p>
+              <TextTooltip key={capability.kind} text={capability.kind}>
+                <p className="flex items-start gap-2">
+                  <Check className="mt-1 size-4 shrink-0 text-muted-foreground" />
+                  <span>
+                    {pluginCapabilityDescription(capability.kind, capability.description, t)}
+                  </span>
+                </p>
+              </TextTooltip>
             ))
           ) : failed ? (
             <p className="flex items-center gap-2 text-status-warning-text">

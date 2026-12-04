@@ -13,6 +13,7 @@ import { translate } from '@/i18n/i18n'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
 import { RichMarkdownCompletionPopover } from '../completion-popovers/RichMarkdownCompletionPopover'
 import { useRichMarkdownCompletionScroll } from '../completion-popovers/useRichMarkdownCompletionScroll'
+import { TextTooltip } from '@/components/ui/tooltip'
 
 function slashCommandGroupLabel(group: SlashCommandGroup, t: Translate = translate): string {
   switch (group) {
@@ -98,31 +99,36 @@ export function RichMarkdownSlashMenu({
                     {slashCommandGroupLabel(command.group, t)}
                   </div>
                 ) : null}
-                <button
-                  ref={index === selectedIndex ? activeItemRef : undefined}
-                  type="button"
-                  title={command.description}
-                  role="option"
-                  aria-selected={index === selectedIndex}
-                  className={cn('rich-markdown-slash-item', index === selectedIndex && 'is-active')}
-                  onMouseDown={(event) => event.preventDefault()}
-                  onClick={() =>
-                    editor && runSlashCommand(editor, slashMenu, command, onImagePick, onEmojiPick)
-                  }
-                >
-                  <span className="rich-markdown-slash-icon">
-                    {command.icon.kind === 'component' ? (
-                      <command.icon.component className="size-3.5" />
-                    ) : (
-                      <span className="text-sm leading-none">{command.icon.value}</span>
+                <TextTooltip text={command.description}>
+                  <button
+                    ref={index === selectedIndex ? activeItemRef : undefined}
+                    type="button"
+                    role="option"
+                    aria-selected={index === selectedIndex}
+                    className={cn(
+                      'rich-markdown-slash-item',
+                      index === selectedIndex && 'is-active'
                     )}
-                  </span>
-                  <span className="flex min-w-0 flex-1 flex-col items-start">
-                    <span className="truncate text-[13px] font-medium leading-5">
-                      {command.label}
+                    onMouseDown={(event) => event.preventDefault()}
+                    onClick={() =>
+                      editor &&
+                      runSlashCommand(editor, slashMenu, command, onImagePick, onEmojiPick)
+                    }
+                  >
+                    <span className="rich-markdown-slash-icon">
+                      {command.icon.kind === 'component' ? (
+                        <command.icon.component className="size-3.5" />
+                      ) : (
+                        <span className="text-sm leading-none">{command.icon.value}</span>
+                      )}
                     </span>
-                  </span>
-                </button>
+                    <span className="flex min-w-0 flex-1 flex-col items-start">
+                      <span className="truncate text-[13px] font-medium leading-5">
+                        {command.label}
+                      </span>
+                    </span>
+                  </button>
+                </TextTooltip>
               </React.Fragment>
             )
           })

@@ -19,6 +19,7 @@ import { AgentTypeIcon } from '@/components/agent/icons/agent-type-icon'
 import type { WorkerDockEntry } from '../../../../../../../shared/orchestration/dock/worker-dock'
 import type { AgentType } from '../../../../../../../shared/agent-status/contracts/agent-status-types'
 import { formatAgentTypeLabel } from '../../../../../../../shared/agent-status/presentation/agent-type-label'
+import { TextTooltip } from '@/components/ui/tooltip'
 
 export type WorkerDockRowView = WorkerDockEntry & {
   retired?: boolean
@@ -61,9 +62,9 @@ function Age({ at, visible }: { at: number | null; visible: boolean }) {
     visible && at !== null
   )
   return at === null ? null : (
-    <span className="tabular-nums" title={new Date(at).toLocaleString(locale)}>
-      {label}
-    </span>
+    <TextTooltip text={new Date(at).toLocaleString(locale)}>
+      <span className="tabular-nums">{label}</span>
+    </TextTooltip>
   )
 }
 

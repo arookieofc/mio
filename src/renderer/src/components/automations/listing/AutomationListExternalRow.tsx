@@ -46,6 +46,7 @@ import { AutomationListLastRunCell } from './AutomationListLastRunCell'
 import { AutomationListNextRunCell } from './AutomationListNextRunCell'
 import { formatAutomationNextRun } from '../automation-page-parts'
 import { useIntlLocale, useTranslate } from '@/i18n/use-translate'
+import { TextTooltip } from '@/components/ui/tooltip'
 
 export type AutomationListExternalRowProps = {
   entry: ExternalAutomationListEntry
@@ -137,30 +138,30 @@ export function AutomationListExternalRow({
           )}
         >
           <span className={cn(LIST_TABLE_STICKY_ROW_CELL_CLASS, 'gap-2.5')}>
-            <span
-              className="flex size-4 shrink-0 items-center justify-center rounded-sm bg-muted text-3xs font-semibold text-muted-foreground"
-              title={providerLabel}
-              aria-hidden="true"
-            >
-              {providerLabel.slice(0, 1)}
-            </span>
+            <TextTooltip text={providerLabel}>
+              <span
+                className="flex size-4 shrink-0 items-center justify-center rounded-sm bg-muted text-3xs font-semibold text-muted-foreground"
+                aria-hidden="true"
+              >
+                {providerLabel.slice(0, 1)}
+              </span>
+            </TextTooltip>
             <span className="flex min-w-0 flex-col">
               <span className="min-w-0 truncate font-medium">{entry.job.name}</span>
-              <span
-                className="min-w-0 truncate text-xs text-muted-foreground"
-                title={scheduleLabel}
-              >
-                {scheduleLabel}
-              </span>
+              <TextTooltip text={scheduleLabel}>
+                <span className="min-w-0 truncate text-xs text-muted-foreground">
+                  {scheduleLabel}
+                </span>
+              </TextTooltip>
             </span>
           </span>
-          <span className="min-w-0 truncate text-muted-foreground" title={projectLabel}>
-            {projectLabel}
-          </span>
+          <TextTooltip text={projectLabel}>
+            <span className="min-w-0 truncate text-muted-foreground">{projectLabel}</span>
+          </TextTooltip>
           {showHost ? (
-            <span className="min-w-0 truncate text-muted-foreground" title={hostLabel}>
-              {hostLabel}
-            </span>
+            <TextTooltip text={hostLabel}>
+              <span className="min-w-0 truncate text-muted-foreground">{hostLabel}</span>
+            </TextTooltip>
           ) : null}
           <AutomationListNextRunCell
             enabled={entry.job.enabled}

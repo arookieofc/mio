@@ -16,6 +16,7 @@ import {
   decodeSvgBase64,
   readSvgIntrinsicSize
 } from '../../../../../shared/file-preview/svg-document'
+import { TextTooltip } from '@/components/ui/tooltip'
 
 const FALLBACK_IMAGE_MIME_TYPE = 'image/png'
 const SVG_MIME_TYPE = 'image/svg+xml'
@@ -224,46 +225,50 @@ function FilledImage({
       </div>
       <div className="flex items-center gap-4 border-t px-4 py-2 text-xs text-muted-foreground">
         <div className="flex items-center gap-1">
-          <button
-            type="button"
-            className="rounded p-1 hover:bg-accent hover:text-foreground disabled:opacity-50"
-            onClick={() => panZoom.zoomBy(1 / IMAGE_VIEWER_ZOOM_STEP)}
-            disabled={!panZoom.canZoomOut}
-            title={t('auto.components.editor.ImageViewer.be27304574', 'Zoom out')}
-          >
-            <ZoomOut size={14} />
-          </button>
-          <button
-            type="button"
-            className="rounded p-1 hover:bg-accent hover:text-foreground disabled:opacity-50"
-            onClick={panZoom.fit}
-            disabled={panZoom.isFitted}
-            title={t('auto.components.editor.ImageViewer.fitToView', 'Fit to view')}
-          >
-            <RotateCcw size={14} />
-          </button>
-          <button
-            type="button"
-            className="rounded p-1 hover:bg-accent hover:text-foreground disabled:opacity-50"
-            onClick={() => panZoom.zoomBy(IMAGE_VIEWER_ZOOM_STEP)}
-            disabled={!panZoom.canZoomIn}
-            title={t('auto.components.editor.ImageViewer.3c9217f5a6', 'Zoom in')}
-          >
-            <ZoomIn size={14} />
-          </button>
-          <button
-            type="button"
-            className="ml-1 rounded px-1 tabular-nums hover:bg-accent hover:text-foreground disabled:hover:bg-transparent"
-            onClick={panZoom.showActualSize}
-            disabled={!imageSize || zoomPercent === 100}
-            title={t('auto.components.editor.ImageViewer.actualSize', 'Actual size')}
-          >
-            {imageSize ? `${zoomPercent}%` : '—'}
-          </button>
+          <TextTooltip text={t('auto.components.editor.ImageViewer.be27304574', 'Zoom out')}>
+            <button
+              type="button"
+              className="rounded p-1 hover:bg-accent hover:text-foreground disabled:opacity-50"
+              onClick={() => panZoom.zoomBy(1 / IMAGE_VIEWER_ZOOM_STEP)}
+              disabled={!panZoom.canZoomOut}
+            >
+              <ZoomOut size={14} />
+            </button>
+          </TextTooltip>
+          <TextTooltip text={t('auto.components.editor.ImageViewer.fitToView', 'Fit to view')}>
+            <button
+              type="button"
+              className="rounded p-1 hover:bg-accent hover:text-foreground disabled:opacity-50"
+              onClick={panZoom.fit}
+              disabled={panZoom.isFitted}
+            >
+              <RotateCcw size={14} />
+            </button>
+          </TextTooltip>
+          <TextTooltip text={t('auto.components.editor.ImageViewer.3c9217f5a6', 'Zoom in')}>
+            <button
+              type="button"
+              className="rounded p-1 hover:bg-accent hover:text-foreground disabled:opacity-50"
+              onClick={() => panZoom.zoomBy(IMAGE_VIEWER_ZOOM_STEP)}
+              disabled={!panZoom.canZoomIn}
+            >
+              <ZoomIn size={14} />
+            </button>
+          </TextTooltip>
+          <TextTooltip text={t('auto.components.editor.ImageViewer.actualSize', 'Actual size')}>
+            <button
+              type="button"
+              className="ml-1 rounded px-1 tabular-nums hover:bg-accent hover:text-foreground disabled:hover:bg-transparent"
+              onClick={panZoom.showActualSize}
+              disabled={!imageSize || zoomPercent === 100}
+            >
+              {imageSize ? `${zoomPercent}%` : '—'}
+            </button>
+          </TextTooltip>
         </div>
-        <span className="min-w-0 truncate" title={filename}>
-          {filename}
-        </span>
+        <TextTooltip text={filename}>
+          <span className="min-w-0 truncate">{filename}</span>
+        </TextTooltip>
         {imageSize && (
           <span>
             {Math.round(imageSize.width)} x {Math.round(imageSize.height)}
@@ -300,15 +305,16 @@ function IntrinsicImage({
         onLoad={onLoad}
         onError={onError}
       />
-      <button
-        type="button"
-        aria-label={label}
-        title={label}
-        onClick={() => setExpanded(true)}
-        className="absolute top-2 right-2 flex size-6 items-center justify-center rounded-md bg-background/80 text-muted-foreground transition-opacity hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none can-hover:opacity-0 can-hover:group-hover/image:opacity-100 can-hover:focus-visible:opacity-100"
-      >
-        <Maximize2 className="size-3.5" />
-      </button>
+      <TextTooltip text={label}>
+        <button
+          type="button"
+          aria-label={label}
+          onClick={() => setExpanded(true)}
+          className="absolute top-2 right-2 flex size-6 items-center justify-center rounded-md bg-background/80 text-muted-foreground transition-opacity hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none can-hover:opacity-0 can-hover:group-hover/image:opacity-100 can-hover:focus-visible:opacity-100"
+        >
+          <Maximize2 className="size-3.5" />
+        </button>
+      </TextTooltip>
       <PanZoomImageDialog
         open={expanded}
         onOpenChange={setExpanded}

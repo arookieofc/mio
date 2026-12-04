@@ -2,7 +2,7 @@ import React from 'react'
 import { AlertTriangle, GitMerge } from 'lucide-react'
 
 import { Badge } from '@/components/ui/badge'
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
+import { TextTooltip, Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { useTranslate } from '@/i18n/use-translate'
 import '../activity/worktree-card-empty-inputs'
 import { conflictOperationLabel } from './worktree-conflict-label'
@@ -10,12 +10,11 @@ import { getDirectoryName } from '../controller/worktree-card-model'
 
 export function WorktreeCardFolderPath({ path }: { path: string }): React.JSX.Element {
   return (
-    <span
-      className="-my-0.5 min-w-0 truncate font-mono text-[11px] leading-3.75 text-muted-foreground"
-      title={path}
-    >
-      {getDirectoryName(path)}
-    </span>
+    <TextTooltip text={path}>
+      <span className="-my-0.5 min-w-0 truncate font-mono text-[11px] leading-3.75 text-muted-foreground">
+        {getDirectoryName(path)}
+      </span>
+    </TextTooltip>
   )
 }
 

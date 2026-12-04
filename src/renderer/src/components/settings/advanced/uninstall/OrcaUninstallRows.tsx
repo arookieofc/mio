@@ -30,6 +30,7 @@ import {
 } from './OrcaUninstallRowLayout'
 import { OrcaUninstallHostSubRows } from './OrcaUninstallHostRows'
 import { orcaUninstallRetryKey } from './use-orca-uninstall'
+import { TextTooltip } from '@/components/ui/tooltip'
 
 /** "8 agents and 1 SSH host": what the hooks row covers, or null when only scripts are left. */
 export function describeOrcaUninstallHookTargets(
@@ -125,9 +126,11 @@ function HookPath({ entry }: { entry: OrcaUninstallPath }): React.JSX.Element {
       ? t('settings.uninstall.path.codexAccount', 'Orca-managed Codex account')
       : t('settings.uninstall.path.appData', 'Orca app data')
   return (
-    <span className="block" title={entry.path}>
-      <span className="font-sans">{place}</span> · {entry.orcaData.relative}
-    </span>
+    <TextTooltip text={entry.path}>
+      <span className="block">
+        <span className="font-sans">{place}</span> · {entry.orcaData.relative}
+      </span>
+    </TextTooltip>
   )
 }
 

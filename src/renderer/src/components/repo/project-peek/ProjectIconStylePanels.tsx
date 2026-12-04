@@ -18,6 +18,7 @@ import {
 } from '../../../../../shared/repository/appearance/repo-mark-appearance'
 import { getRepoLucideIconOptions, RepoIconGlyph } from '../repo-icon'
 import { useRepoMarkAppearance } from '../RepoMark'
+import { TextTooltip } from '@/components/ui/tooltip'
 
 const RepositoryIconEmojiPicker = lazyWithRetry(
   () =>
@@ -47,23 +48,24 @@ export function IconTile({
   children: React.ReactNode
 }): React.JSX.Element {
   return (
-    <button
-      type="button"
-      disabled={disabled}
-      onClick={onClick}
-      aria-label={label}
-      aria-pressed={selected}
-      aria-expanded={active || undefined}
-      title={label}
-      className={cn(
-        'inline-flex size-6 items-center justify-center rounded-md text-foreground outline-none transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50',
-        // Same selection ring as the color swatches; a transparent offset shows the real card behind.
-        active && 'bg-accent',
-        selected && 'bg-accent ring-2 ring-foreground/80 ring-offset-1 ring-offset-transparent'
-      )}
-    >
-      {children}
-    </button>
+    <TextTooltip text={label}>
+      <button
+        type="button"
+        disabled={disabled}
+        onClick={onClick}
+        aria-label={label}
+        aria-pressed={selected}
+        aria-expanded={active || undefined}
+        className={cn(
+          'inline-flex size-6 items-center justify-center rounded-md text-foreground outline-none transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50',
+          // Same selection ring as the color swatches; a transparent offset shows the real card behind.
+          active && 'bg-accent',
+          selected && 'bg-accent ring-2 ring-foreground/80 ring-offset-1 ring-offset-transparent'
+        )}
+      >
+        {children}
+      </button>
+    </TextTooltip>
   )
 }
 

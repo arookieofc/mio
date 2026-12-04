@@ -9,6 +9,7 @@ import type { PluginAuthor } from '../presentation/plugin-author'
 import { DetailSection } from './PluginDetailSections'
 import { Button } from '../../ui/button'
 import { openAppHttpLink } from '@/lib/browser/navigation/app-http-link-open'
+import { TextTooltip } from '@/components/ui/tooltip'
 
 export function PluginAuthorByline({ author }: { author: PluginAuthor }): React.JSX.Element {
   const t = useTranslate()
@@ -83,21 +84,23 @@ export function PluginAuthorCard({
       <h3 className="text-2xs font-semibold tracking-[0.05em] text-muted-foreground uppercase">
         {t('auto.components.settings.PluginAuthor.publisher', 'Publisher')}
       </h3>
-      <p className="mt-3 truncate text-sm font-semibold" title={author.publisher}>
-        {profileUrl ? (
-          <Button
-            variant="link"
-            size="inline"
-            className="max-w-full"
-            onClick={(event) => openAppHttpLink(profileUrl, { event })}
-          >
-            <span className="truncate">{author.publisher}</span>
-            <ArrowUpRight className="shrink-0" />
-          </Button>
-        ) : (
-          author.publisher
-        )}
-      </p>
+      <TextTooltip text={author.publisher}>
+        <p className="mt-3 truncate text-sm font-semibold">
+          {profileUrl ? (
+            <Button
+              variant="link"
+              size="inline"
+              className="max-w-full"
+              onClick={(event) => openAppHttpLink(profileUrl, { event })}
+            >
+              <span className="truncate">{author.publisher}</span>
+              <ArrowUpRight className="shrink-0" />
+            </Button>
+          ) : (
+            author.publisher
+          )}
+        </p>
+      </TextTooltip>
       <p className="mt-1 text-xs text-muted-foreground">{pluginAuthorClaim(author, t)}</p>
       {pluginCount !== null ? (
         <p className="mt-2 text-xs text-muted-foreground">

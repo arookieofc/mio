@@ -4,7 +4,7 @@ import { toast } from 'sonner'
 import { ShortcutKeyCombo } from '@/components/ui/ShortcutKeyCombo'
 import { Button } from '@/components/ui/button'
 import { Popover, PopoverAnchor, PopoverContent } from '@/components/ui/popover'
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
+import { TextTooltip, Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { useClipboardTextCopyFeedback } from '@/hooks/clipboard/use-clipboard-text-copy-feedback'
 import { useTranslate } from '@/i18n/use-translate'
 import { BROWSER_TERMINAL_LINK_ACTIONS_SETTINGS_TARGET_ID } from '@/components/settings/navigation/settings-navigation-types'
@@ -43,9 +43,9 @@ function ActionRow({
     >
       {action.external === true ? <ExternalLink className="size-3.5" /> : null}
       {action.external === false ? <Globe className="size-3.5" /> : null}
-      <span className="min-w-0 flex-1 truncate text-left" title={action.label}>
-        {action.label}
-      </span>
+      <TextTooltip text={action.label}>
+        <span className="min-w-0 flex-1 truncate text-left">{action.label}</span>
+      </TextTooltip>
       {keys ? (
         <ShortcutKeyCombo keys={keys} keyCapClassName="min-w-5 px-1 py-0 text-[11px]" />
       ) : null}
@@ -179,13 +179,14 @@ export function LinkActionPopover<TRequest extends LinkActionRequest>({
           onEscapeKeyDown={() => request.restoreFocus()}
         >
           <div className="mb-0.5 flex items-center gap-1 overflow-hidden border-b border-border px-1.5 py-0.5 font-mono text-xs text-muted-foreground">
-            <span
-              className="line-clamp-2 min-w-0 flex-1 break-all"
-              data-terminal-link-destination
-              title={request.destination}
-            >
-              {request.destination}
-            </span>
+            <TextTooltip text={request.destination}>
+              <span
+                className="line-clamp-2 min-w-0 flex-1 break-all"
+                data-terminal-link-destination
+              >
+                {request.destination}
+              </span>
+            </TextTooltip>
             {canCopyDestination ? (
               <Tooltip>
                 <TooltipTrigger asChild>

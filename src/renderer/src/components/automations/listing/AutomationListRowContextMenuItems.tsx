@@ -1,6 +1,7 @@
 import React from 'react'
 import { Play } from 'lucide-react'
 import { ContextMenuItem, ContextMenuSeparator } from '@/components/ui/context-menu'
+import { TextTooltip } from '@/components/ui/tooltip'
 
 export function MenuRunItem({
   disabled,
@@ -29,7 +30,13 @@ export function MenuRunItem({
     </ContextMenuItem>
   )
   // Disabled items ignore pointer events; put explanatory titles on a wrapper.
-  return disabledReason ? <div title={disabledReason}>{item}</div> : item
+  return disabledReason ? (
+    <TextTooltip text={disabledReason}>
+      <div>{item}</div>
+    </TextTooltip>
+  ) : (
+    item
+  )
 }
 
 export function MenuItem({

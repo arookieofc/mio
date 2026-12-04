@@ -7,7 +7,7 @@ import { ImeTextarea } from '@/lib/text-input/ime/ime-text-field'
 import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { Bold, Code2, Italic, List, Quote } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
+import { TextTooltip, Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { ShortcutKeyCombo } from '@/components/ui/ShortcutKeyCombo'
 import { cn } from '@/lib/class-names'
 import { isImeCompositionKeyDown } from '@/lib/text-input/ime/ime-composition-keyboard-event'
@@ -257,21 +257,22 @@ export function RightPanelCommentComposer({
       onClick={stopPropagation}
       onMouseDown={stopPropagation}
     >
-      <ImeTextarea
-        ref={setTextareaRef}
-        value={imageDisplayValue}
-        onPaste={images.onPaste}
-        onBeforeInput={images.onBeforeInput}
-        rows={3}
-        className="block max-h-44 min-h-20 w-full min-w-0 resize-none bg-transparent px-2.5 py-2 text-[12px] leading-relaxed text-foreground outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-60"
-        placeholder={placeholder}
-        disabled={disabled || submitting}
-        aria-invalid={Boolean(error)}
-        title={disabled ? disabledReason : undefined}
-        onChange={(event) => changeImageBody(event.target.value)}
-        onKeyDown={handleKeyDown}
-        onClick={stopPropagation}
-      />
+      <TextTooltip text={disabled ? disabledReason : undefined}>
+        <ImeTextarea
+          ref={setTextareaRef}
+          value={imageDisplayValue}
+          onPaste={images.onPaste}
+          onBeforeInput={images.onBeforeInput}
+          rows={3}
+          className="block max-h-44 min-h-20 w-full min-w-0 resize-none bg-transparent px-2.5 py-2 text-[12px] leading-relaxed text-foreground outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-60"
+          placeholder={placeholder}
+          disabled={disabled || submitting}
+          aria-invalid={Boolean(error)}
+          onChange={(event) => changeImageBody(event.target.value)}
+          onKeyDown={handleKeyDown}
+          onClick={stopPropagation}
+        />
+      </TextTooltip>
       <div className="flex min-w-0 items-center gap-0.5 border-t border-border px-2 py-1">
         {toolbar.map(({ action, label, icon: Icon }) => (
           <Tooltip key={action}>

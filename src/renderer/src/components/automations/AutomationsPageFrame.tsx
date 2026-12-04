@@ -3,6 +3,7 @@ import { cn } from '@/lib/class-names'
 import { RAIL_PAGE_GUTTER_X, RailPageBody } from '@/components/rail-page/RailPage'
 import { useIsNarrowerThan } from '@/components/rail-page/use-is-narrower-than'
 import { RailPageBand } from '@/components/rail-page/RailPageHeader'
+import { TextTooltip } from '@/components/ui/tooltip'
 
 /**
  * One column for every Automations page: the header and the body share width and gutter.
@@ -80,16 +81,17 @@ export function AutomationsPageTitle({
   className?: string
 }): React.JSX.Element {
   return (
-    <h2
-      tabIndex={-1}
-      data-automations-page-title=""
-      title={title}
-      className={cn(
-        'min-w-0 truncate text-xl font-semibold tracking-tight outline-none',
-        className
-      )}
-    >
-      {children}
-    </h2>
+    <TextTooltip text={title}>
+      <h2
+        tabIndex={-1}
+        data-automations-page-title=""
+        className={cn(
+          'min-w-0 truncate text-xl font-semibold tracking-tight outline-none',
+          className
+        )}
+      >
+        {children}
+      </h2>
+    </TextTooltip>
   )
 }

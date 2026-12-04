@@ -1,5 +1,6 @@
 import { StateEffect, StateField, type Text } from '@codemirror/state'
 import { Decoration, EditorView, ViewPlugin, WidgetType } from '@codemirror/view'
+import { attachTextTooltip } from '@/components/ui/dom-text-tooltip'
 import type { OpenIdeaInlayHint } from '../../../../../shared/rpc-contract/editor/openidea-document'
 import { createCoalescingKeyedRunner } from '../../../../../shared/concurrency/coalescing-keyed-runner'
 import { useAppStore } from '@/store'
@@ -7,6 +8,8 @@ import { sendOpenIdeaDocument } from './openidea-document-rpc'
 import type { OpenIdeaEditorDocument } from './openidea-editor-document'
 
 class HintLabel extends WidgetType {
+  private disposeTooltip: (() => void) | null = null
+
   constructor(private readonly hint: OpenIdeaInlayHint) {
     super()
   }
@@ -33,9 +36,14 @@ class HintLabel extends WidgetType {
       .join(' ')
     span.textContent = this.hint.label.replace(/[\r\n]+/g, ' ')
     if (this.hint.tooltip) {
-      span.title = this.hint.tooltip
+      this.disposeTooltip = attachTextTooltip(span, this.hint.tooltip)
     }
     return span
+  }
+
+  destroy(): void {
+    this.disposeTooltip?.()
+    this.disposeTooltip = null
   }
 }
 

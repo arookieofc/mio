@@ -29,6 +29,7 @@ import { AutomationRecentRunsRail } from './AutomationRecentRunsRail'
 import { AutomationsPageTitle } from '../AutomationsPageFrame'
 import type { AutomationActionNotice } from '../hosts/automation-row-action-dispatch'
 import type { AutomationHostRecoveryAction } from '../hosts/automation-host-status-descriptors'
+import { TextTooltip } from '@/components/ui/tooltip'
 
 type AutomationDetailProps = {
   automation: Automation | null
@@ -77,12 +78,13 @@ function DetailPropertySection({
         {properties.map((property) => (
           <React.Fragment key={property.key}>
             <dt className="text-muted-foreground">{property.label}</dt>
-            <dd
-              className={`min-w-0 break-words ${property.mono ? 'font-mono text-xs leading-5' : ''}`}
-              title={property.title}
-            >
-              {property.value}
-            </dd>
+            <TextTooltip text={property.title}>
+              <dd
+                className={`min-w-0 break-words ${property.mono ? 'font-mono text-xs leading-5' : ''}`}
+              >
+                {property.value}
+              </dd>
+            </TextTooltip>
           </React.Fragment>
         ))}
       </dl>

@@ -5,6 +5,7 @@ import type { DocPreviewFileFailure } from '../../../../../shared/document-previ
 import { Button } from '@/components/ui/button'
 import { translate } from '@/i18n/i18n'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
+import { TextTooltip } from '@/components/ui/tooltip'
 
 function requestedDirectory(relativePath: string): string {
   const separator = relativePath.lastIndexOf('/')
@@ -149,9 +150,11 @@ export function DocPreviewDirectoryAccessBanner({
     <div className="flex shrink-0 items-center gap-2 border-b px-2 py-1 text-xs" role="status">
       <AlertCircle className="size-3.5 shrink-0 text-muted-foreground" />
       {/* The title carries every folder in full, for when the sentence truncates past three. */}
-      <span className="min-w-0 flex-1 text-muted-foreground" title={labels.join('\n')}>
-        {requestedFolderSentence(labels, t)}
-      </span>
+      <TextTooltip text={labels.join('\n')}>
+        <span className="min-w-0 flex-1 text-muted-foreground">
+          {requestedFolderSentence(labels, t)}
+        </span>
+      </TextTooltip>
       <Button type="button" variant="ghost" size="xs" disabled={busy} onClick={onDismiss}>
         {t('auto.components.editor.HtmlDocPreview.dismissAccessRequest', 'Dismiss')}
       </Button>

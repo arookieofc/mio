@@ -5,6 +5,7 @@ import { translate } from '@/i18n/i18n'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
 import { sourceCountLabel } from '../presentation/skill-display-labels'
 import type { SkillSourceInventoryEntry, SkillSourceStatus } from './skill-source-inventory'
+import { TextTooltip } from '@/components/ui/tooltip'
 
 function statusLabel(status: SkillSourceStatus, t: Translate = translate): string | null {
   switch (status) {
@@ -55,12 +56,11 @@ export function SkillsSourcesPopover({
                     {status ?? entry.skillCount}
                   </span>
                 </div>
-                <p
-                  className="truncate font-mono text-[11px] text-muted-foreground"
-                  title={entry.source.path}
-                >
-                  {entry.source.path}
-                </p>
+                <TextTooltip text={entry.source.path}>
+                  <p className="truncate font-mono text-[11px] text-muted-foreground">
+                    {entry.source.path}
+                  </p>
+                </TextTooltip>
               </div>
             )
           })}

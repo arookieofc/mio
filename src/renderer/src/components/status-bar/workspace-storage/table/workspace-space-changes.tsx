@@ -12,6 +12,7 @@ import { STATUS_LABELS } from '../../../../../../shared/git/status/git-status-la
 import { DiffLineCounts } from '../../../right-sidebar/source-control/listing/diff-line-counts'
 import { openWorkspaceSpaceChange } from './workspace-space-open-change'
 import { useTranslate } from '@/i18n/use-translate'
+import { TextTooltip } from '@/components/ui/tooltip'
 
 export function WorkspaceSpaceChanges({
   worktree,
@@ -88,12 +89,9 @@ export function WorkspaceSpaceChanges({
                   className="size-3.5 shrink-0"
                   style={{ color: STATUS_COLORS[entry.status] }}
                 />
-                <span
-                  className="min-w-0 flex-1 truncate"
-                  title={entry.oldPath ? `${entry.oldPath} → ${entry.path}` : entry.path}
-                >
-                  {entry.path}
-                </span>
+                <TextTooltip text={entry.oldPath ? `${entry.oldPath} → ${entry.path}` : entry.path}>
+                  <span className="min-w-0 flex-1 truncate">{entry.path}</span>
+                </TextTooltip>
                 <DiffLineCounts added={entry.added} removed={entry.removed} />
                 <span className="shrink-0 text-muted-foreground">
                   {entry.conflictStatus === 'unresolved'

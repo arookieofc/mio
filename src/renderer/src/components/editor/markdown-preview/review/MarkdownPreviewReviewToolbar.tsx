@@ -9,6 +9,7 @@ import {
 } from '../../review-note-delivery/notes-copy-clear'
 import type { MarkdownPreviewFoundation } from '../surface/use-markdown-preview-foundation'
 import type { MarkdownPreviewReviewActions } from './use-markdown-preview-review-actions'
+import { TextTooltip } from '@/components/ui/tooltip'
 
 export function MarkdownPreviewReviewToolbar({
   foundation,
@@ -33,25 +34,28 @@ export function MarkdownPreviewReviewToolbar({
 
   return (
     <div className="markdown-review-toolbar">
-      <button
-        type="button"
-        className="markdown-review-toolbar-button"
-        onClick={() => {
-          const firstNote = markdownReviewNotes[0]
-          if (firstNote) {
-            scrollToReviewNote(firstNote)
-          }
-        }}
-        disabled={markdownReviewNotes.length === 0}
-        title={t('auto.components.editor.MarkdownPreview.0f9969a159', 'Jump to first review note')}
-        aria-label={t(
-          'auto.components.editor.MarkdownPreview.0f9969a159',
-          'Jump to first review note'
-        )}
+      <TextTooltip
+        text={t('auto.components.editor.MarkdownPreview.0f9969a159', 'Jump to first review note')}
       >
-        <MessageSquare className="size-3.5" />
-        <span>{t('auto.components.editor.MarkdownPreview.322afab6ff', 'Review notes')}</span>
-      </button>
+        <button
+          type="button"
+          className="markdown-review-toolbar-button"
+          onClick={() => {
+            const firstNote = markdownReviewNotes[0]
+            if (firstNote) {
+              scrollToReviewNote(firstNote)
+            }
+          }}
+          disabled={markdownReviewNotes.length === 0}
+          aria-label={t(
+            'auto.components.editor.MarkdownPreview.0f9969a159',
+            'Jump to first review note'
+          )}
+        >
+          <MessageSquare className="size-3.5" />
+          <span>{t('auto.components.editor.MarkdownPreview.322afab6ff', 'Review notes')}</span>
+        </button>
+      </TextTooltip>
       {sourceWorktree ? (
         <SendNotesSlot fitContent>
           <NotesSendMenu

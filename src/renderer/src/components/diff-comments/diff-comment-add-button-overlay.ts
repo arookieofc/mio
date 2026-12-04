@@ -1,5 +1,6 @@
 import type { editor as monacoEditor } from 'monaco-editor'
 import type { RefObject } from 'react'
+import { attachTextTooltip } from '@/components/ui/dom-text-tooltip'
 import {
   toDiffCommentLineTarget,
   type DiffCommentGutterSide,
@@ -51,8 +52,8 @@ export function installDiffCommentAddButtonOverlay({
   plus.type = 'button'
   plus.className = 'orca-diff-comment-add-btn'
   plus.dataset.diffCommentSide = side
-  plus.title = addButtonLabel
   plus.setAttribute('aria-label', addButtonLabel)
+  const disposeTooltip = attachTextTooltip(plus, addButtonLabel)
   plus.innerHTML =
     '<svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 3v10M3 8h10"/></svg>'
   plus.style.display = 'none'
@@ -177,6 +178,7 @@ export function installDiffCommentAddButtonOverlay({
         d.dispose()
       }
       rangeDrag.dispose()
+      disposeTooltip()
       plus.remove()
     },
     setPendingRange: rangeDrag.setPendingRange,

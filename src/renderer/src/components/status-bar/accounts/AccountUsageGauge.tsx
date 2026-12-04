@@ -8,6 +8,7 @@ import { getUsageRosterRowState } from '../usage/usage-roster-row-state'
 import { isClaudeUsageWaitingForClaude } from '../../../../../shared/agent-usage/status-copy/usage-error-copy'
 import { formatUsagePercentageLabel } from '../usage/usage-percentage-label'
 import { UsageBar, UsageValue } from '../usage/usage-meter'
+import { TextTooltip } from '@/components/ui/tooltip'
 
 export function useNotCheckedDescription(): string {
   const t = useTranslate()
@@ -19,13 +20,11 @@ export function AccountUsageNotChecked(): React.JSX.Element {
   const t = useTranslate()
   const description = useNotCheckedDescription()
   return (
-    <span
-      data-usage-not-checked
-      title={description}
-      className="flex justify-end text-[11px] text-muted-foreground"
-    >
-      {t('auto.components.status.bar.UsageRosterPanel.notChecked', 'Not checked')}
-    </span>
+    <TextTooltip text={description}>
+      <span data-usage-not-checked className="flex justify-end text-[11px] text-muted-foreground">
+        {t('auto.components.status.bar.UsageRosterPanel.notChecked', 'Not checked')}
+      </span>
+    </TextTooltip>
   )
 }
 

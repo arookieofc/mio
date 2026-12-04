@@ -2,7 +2,7 @@ import { useId, useRef, useState } from 'react'
 import { ChevronRight, TriangleAlertIcon, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { useToastHeightChange } from '@/components/ui/toast-height-change'
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
+import { TextTooltip, Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 
 // Why: the raw Git guidance (incl. the owner worktree path) stays behind the title so the card reads in one line.
 export function LocalBaseRefNotUpdatedCard({
@@ -45,9 +45,9 @@ export function LocalBaseRefNotUpdatedCard({
           aria-expanded={open}
           aria-controls={detailId}
         >
-          <span className="truncate" title={title}>
-            {title}
-          </span>
+          <TextTooltip text={title}>
+            <span className="truncate">{title}</span>
+          </TextTooltip>
           <ChevronRight
             aria-hidden="true"
             className={`size-3 shrink-0 text-muted-foreground transition-transform motion-reduce:transition-none ${open ? 'rotate-90' : ''}`}
@@ -66,9 +66,9 @@ export function LocalBaseRefNotUpdatedCard({
         </Button>
       </div>
       <div className="flex items-center gap-2 pl-6">
-        <p className="min-w-0 flex-1 truncate text-popover-foreground/80" title={reason}>
-          {reason}
-        </p>
+        <TextTooltip text={reason}>
+          <p className="min-w-0 flex-1 truncate text-popover-foreground/80">{reason}</p>
+        </TextTooltip>
         <Tooltip>
           <TooltipTrigger asChild>
             <Button type="button" variant="secondary" size="xs-notice" onClick={onDisable}>

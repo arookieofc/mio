@@ -8,6 +8,7 @@ import {
 } from '@/lib/workspace/creation/pending-worktree-creation'
 import { translate } from '@/i18n/i18n'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
+import { TextTooltip } from '@/components/ui/tooltip'
 
 function statusLabel(entry: PendingWorktreeCreation, t: Translate = translate): string {
   if (entry.status === 'error') {
@@ -93,21 +94,22 @@ export function PendingWorktreeRow({
           </span>
         </span>
       </button>
-      <button
-        type="button"
-        title={t('auto.components.sidebar.PendingWorktreeRow.188f6922a0', 'Cancel')}
-        aria-label={t(
-          'auto.components.sidebar.PendingWorktreeRow.af21e953d1',
-          'Cancel worktree creation'
-        )}
-        onClick={() => useAppStore.getState().removePendingWorktreeCreation(creationId)}
-        className={cn(
-          'mr-1 flex size-5 shrink-0 items-center justify-center rounded text-muted-foreground transition-opacity hover:bg-sidebar-accent hover:text-foreground focus-visible:opacity-100',
-          isError ? 'opacity-100' : 'can-hover:opacity-0 group-hover:opacity-100'
-        )}
-      >
-        <X className="size-3.5" />
-      </button>
+      <TextTooltip text={t('auto.components.sidebar.PendingWorktreeRow.188f6922a0', 'Cancel')}>
+        <button
+          type="button"
+          aria-label={t(
+            'auto.components.sidebar.PendingWorktreeRow.af21e953d1',
+            'Cancel worktree creation'
+          )}
+          onClick={() => useAppStore.getState().removePendingWorktreeCreation(creationId)}
+          className={cn(
+            'mr-1 flex size-5 shrink-0 items-center justify-center rounded text-muted-foreground transition-opacity hover:bg-sidebar-accent hover:text-foreground focus-visible:opacity-100',
+            isError ? 'opacity-100' : 'can-hover:opacity-0 group-hover:opacity-100'
+          )}
+        >
+          <X className="size-3.5" />
+        </button>
+      </TextTooltip>
     </div>
   )
 }

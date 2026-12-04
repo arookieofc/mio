@@ -2,7 +2,7 @@ import React from 'react'
 import { Minus, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { DialogClose } from '@/components/ui/dialog'
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
+import { TextTooltip, Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { useTranslate } from '@/i18n/use-translate'
 
 /** "@login · Not you?" on one line; the login truncates, Not you? starts over with another account.
@@ -19,10 +19,12 @@ export function GitHubSignedInLine({
   return (
     <span className="flex min-w-0 items-center gap-1 whitespace-nowrap">
       {/* relative: the sr-only text is clipped here instead of widening the dialog. */}
-      <span className="relative min-w-0 truncate" title={signedInAs}>
-        <span aria-hidden>{who}</span>
-        <span className="sr-only">{signedInAs}</span>
-      </span>
+      <TextTooltip text={signedInAs}>
+        <span className="relative min-w-0 truncate">
+          <span aria-hidden>{who}</span>
+          <span className="sr-only">{signedInAs}</span>
+        </span>
+      </TextTooltip>
       {onNotYou ? (
         <>
           <span aria-hidden>·</span>

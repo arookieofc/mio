@@ -20,6 +20,7 @@ import { useRemoteFileBrowserPathPreview } from './use-remote-file-browser-path-
 import { useTranslate } from '@/i18n/use-translate'
 import type { FilesystemPathFlavor } from '../../../../../shared/file-access/filesystem-path-flavor'
 import { runWithFinally } from '@/lib/run-with-finally'
+import { TextTooltip } from '@/components/ui/tooltip'
 
 // Both IDs select an SSH host owned and listed by the paired server.
 type RemoteFileBrowserProps = (
@@ -348,21 +349,20 @@ export function RemoteFileBrowser({
         handleRowDoubleClick={handleRowDoubleClick}
       />
 
-      <p
-        className="block text-[10px] text-muted-foreground truncate w-full"
-        title={fileHint ? undefined : resolvedPath}
-      >
-        {fileHint
-          ? t(
-              'auto.components.sidebar.RemoteFileBrowser.fileHint',
-              "Files can't be opened as a project"
-            )
-          : t(
-              'auto.components.sidebar.RemoteFileBrowser.971d85cc84',
-              'Opens as a project on this host · {{value0}}',
-              { value0: resolvedPath }
-            )}
-      </p>
+      <TextTooltip text={fileHint ? undefined : resolvedPath}>
+        <p className="block text-[10px] text-muted-foreground truncate w-full">
+          {fileHint
+            ? t(
+                'auto.components.sidebar.RemoteFileBrowser.fileHint',
+                "Files can't be opened as a project"
+              )
+            : t(
+                'auto.components.sidebar.RemoteFileBrowser.971d85cc84',
+                'Opens as a project on this host · {{value0}}',
+                { value0: resolvedPath }
+              )}
+        </p>
+      </TextTooltip>
       <div className="flex items-center justify-end gap-2">
         <Button variant="outline" size="sm" className="h-7 text-xs" onClick={onCancel}>
           {t('auto.components.sidebar.RemoteFileBrowser.f8b1deb1a4', 'Cancel')}

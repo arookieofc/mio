@@ -23,6 +23,7 @@ import { LOCAL_EXECUTION_HOST_ID } from '../../../../../shared/execution-host/ex
 import { useAppStore } from '../../../store/index'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
 import { translateBrowserSessionProfileLabel } from '@/lib/browser/profiles/browser-session-profile-label'
+import { TextTooltip } from '@/components/ui/tooltip'
 
 // Permissions in prompt order, then apps by scheme; apps can't be blocked, only asked again.
 function sitePermissionRows(
@@ -189,9 +190,11 @@ export function BrowserSitePermissionsSetting(): React.JSX.Element {
         <div className="space-y-2">
           {entries.map((entry) => (
             <div key={entry.origin} className="rounded-md border border-border/70 px-3 py-1">
-              <p className="truncate pt-2 text-sm font-medium" title={entry.origin}>
-                {browserSitePermissionSiteName(entry.origin, t)}
-              </p>
+              <TextTooltip text={entry.origin}>
+                <p className="truncate pt-2 text-sm font-medium">
+                  {browserSitePermissionSiteName(entry.origin, t)}
+                </p>
+              </TextTooltip>
               {sitePermissionRows(entry, t).map(({ permission, label, canBlock }) => (
                 <SitePermissionRow
                   key={permission}

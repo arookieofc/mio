@@ -1,6 +1,7 @@
 import React from 'react'
 import { MessageSquare, SquareTerminal } from 'lucide-react'
 import { cn } from '@/lib/class-names'
+import { TextTooltip } from '@/components/ui/tooltip'
 
 type AgentSurfaceLaunchButtonProps = Omit<React.ComponentProps<'button'>, 'children' | 'title'> & {
   title: string
@@ -21,20 +22,21 @@ export function AgentSurfaceLaunchButton({
   ...props
 }: AgentSurfaceLaunchButtonProps): React.JSX.Element {
   return (
-    <button
-      type="button"
-      tabIndex={-1}
-      title={reason ?? title}
-      aria-label={title}
-      aria-description={reason}
-      disabled={disabled || !!reason}
-      className={cn(
-        '-my-0.5 grid size-6 shrink-0 place-items-center rounded-md opacity-0 outline-none focus-visible:opacity-100',
-        className
-      )}
-      {...props}
-    >
-      {surface === 'chat' ? <MessageSquare /> : <SquareTerminal />}
-    </button>
+    <TextTooltip text={reason ?? title}>
+      <button
+        type="button"
+        tabIndex={-1}
+        aria-label={title}
+        aria-description={reason}
+        disabled={disabled || !!reason}
+        className={cn(
+          '-my-0.5 grid size-6 shrink-0 place-items-center rounded-md opacity-0 outline-none focus-visible:opacity-100',
+          className
+        )}
+        {...props}
+      >
+        {surface === 'chat' ? <MessageSquare /> : <SquareTerminal />}
+      </button>
+    </TextTooltip>
   )
 }

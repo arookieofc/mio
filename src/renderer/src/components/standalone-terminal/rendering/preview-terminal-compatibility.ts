@@ -22,7 +22,7 @@ export function installPreviewTerminalCompatibility(
   terminal.loadAddon(new Unicode11Addon())
   activateOrcaTerminalUnicodeProvider(terminal)
   installWindowsCtrlAltChordRepair(terminal)
-  installPreviewTerminalLinks(terminal, deps.linkHandlers)
+  const disposeLinks = installPreviewTerminalLinks(terminal, deps.linkHandlers)
   syncPreviewTerminalLigatures(terminal, deps.getSettings())
   attachTerminalMouseWheelMultiplier(terminal, {
     getTuiMouseWheelMultiplier: () =>
@@ -33,6 +33,7 @@ export function installPreviewTerminalCompatibility(
   const disposeImeCandidateAnchor = installTerminalImeCandidateAnchor(terminal)
 
   return () => {
+    disposeLinks()
     disposeImeCandidateAnchor?.()
     disposeArabicShapingJoiner()
   }

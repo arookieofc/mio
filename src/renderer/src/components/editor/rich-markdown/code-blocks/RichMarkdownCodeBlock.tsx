@@ -14,6 +14,7 @@ import {
   getCodeBlockLanguages,
   isKnownCodeBlockLanguage
 } from './rich-markdown-code-block-languages'
+import { TextTooltip } from '@/components/ui/tooltip'
 
 export function RichMarkdownCodeBlock({
   node,
@@ -115,26 +116,27 @@ export function RichMarkdownCodeBlock({
           </option>
         ) : null}
       </select>
-      <button
-        ref={setCopyButtonRef}
-        type="button"
-        className="code-block-copy-btn"
-        contentEditable={false}
-        onClick={handleCopy}
-        aria-label={t('auto.components.editor.RichMarkdownCodeBlock.c72beafc0f', 'Copy code')}
-        title={t('auto.components.editor.RichMarkdownCodeBlock.c72beafc0f', 'Copy code')}
-      >
-        {copied ? (
-          <>
-            <Check size={14} />
-            <span className="code-block-copy-label">
-              {t('auto.components.editor.RichMarkdownCodeBlock.232d9ed853', 'Copied')}
-            </span>
-          </>
-        ) : (
-          <Copy size={14} />
-        )}
-      </button>
+      <TextTooltip text={t('auto.components.editor.RichMarkdownCodeBlock.c72beafc0f', 'Copy code')}>
+        <button
+          ref={setCopyButtonRef}
+          type="button"
+          className="code-block-copy-btn"
+          contentEditable={false}
+          onClick={handleCopy}
+          aria-label={t('auto.components.editor.RichMarkdownCodeBlock.c72beafc0f', 'Copy code')}
+        >
+          {copied ? (
+            <>
+              <Check size={14} />
+              <span className="code-block-copy-label">
+                {t('auto.components.editor.RichMarkdownCodeBlock.232d9ed853', 'Copied')}
+              </span>
+            </>
+          ) : (
+            <Copy size={14} />
+          )}
+        </button>
+      </TextTooltip>
       <NodeViewContent<'pre'> as="pre" />
       {/* Keep Mermaid source editable; the diagram below is read-only output. */}
       {isMermaid && node.textContent.trim() && (

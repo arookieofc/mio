@@ -3,7 +3,13 @@ import { Bell, ExternalLink, X } from 'lucide-react'
 import { AgentTypeIcon } from '@/components/agent/icons/agent-type-icon'
 import { formatAgentTypeLabel } from '../../../../../shared/agent-status/presentation/agent-type-label'
 import { Button } from '@/components/ui/button'
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
+import {
+  TextTooltip,
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger
+} from '@/components/ui/tooltip'
 import { cn } from '@/lib/class-names'
 import { useTranslate } from '@/i18n/use-translate'
 import { useUiLanguageRevision } from '@/i18n/use-ui-language-revision'
@@ -177,9 +183,11 @@ export const ActivityThreadRow = React.memo(function ActivityThreadRow({
             ) : null}
 
             <div className="flex min-w-0 items-center gap-2 pt-0.5 text-[11px] text-muted-foreground">
-              <span className="inline-flex shrink-0" title={agentLabel}>
-                <AgentTypeIcon agentType={thread.agentType} size={13} />
-              </span>
+              <TextTooltip text={agentLabel}>
+                <span className="inline-flex shrink-0">
+                  <AgentTypeIcon agentType={thread.agentType} size={13} />
+                </span>
+              </TextTooltip>
               <span className="flex min-w-0 flex-1 items-center gap-1.5">
                 {showProject && thread.repo ? (
                   // Why: the workspace name yields width first, keeping a few characters visible.
@@ -189,9 +197,9 @@ export const ActivityThreadRow = React.memo(function ActivityThreadRow({
                   />
                 ) : null}
                 {showWorkspace ? (
-                  <span className="min-w-0 truncate" title={workspaceLabel}>
-                    {workspaceLabel}
-                  </span>
+                  <TextTooltip text={workspaceLabel}>
+                    <span className="min-w-0 truncate">{workspaceLabel}</span>
+                  </TextTooltip>
                 ) : null}
               </span>
               <TooltipProvider delayDuration={800} skipDelayDuration={0}>

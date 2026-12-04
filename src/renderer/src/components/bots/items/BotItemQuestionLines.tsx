@@ -35,6 +35,7 @@ import {
 import { BotItemHeldAnswerAttachments, botItemShownAnswer } from './BotItemFoldedAnswer'
 import { useBotItemHeldAnswers } from './bot-item-held-answers'
 import type { BotItemQuickReplyActions } from './use-bot-item-question-steps'
+import { TextTooltip } from '@/components/ui/tooltip'
 
 const NO_ANSWERS: readonly (BotItemEvent | null)[] = []
 const NO_HELD_SCOPE = 'bot-item-answers:none'
@@ -157,28 +158,28 @@ export function BotItemQuestionLines({
               {open && actions && decision.replies.length > 0 ? (
                 <div className="mt-2.5 flex flex-wrap gap-2">
                   {decision.replies.map((reply) => (
-                    <button
-                      key={reply.label}
-                      type="button"
-                      title={botItemChipTitle(reply, recommended)}
-                      className={cn(
-                        BOT_ITEM_CHIP,
-                        'outline-none focus-visible:ring-2 focus-visible:ring-ring/50',
-                        reply.recommended
-                          ? BOT_ITEM_CHIP_RECOMMENDED
-                          : 'text-foreground hover:bg-foreground/5'
-                      )}
-                      onClick={(event) => {
-                        const text = botItemQuickReplyText(shape, decision, reply)
-                        if (event.altKey || event.shiftKey) {
-                          actions.edit(text)
-                        } else {
-                          actions.send(text)
-                        }
-                      }}
-                    >
-                      <BotItemChipWords reply={reply} />
-                    </button>
+                    <TextTooltip key={reply.label} text={botItemChipTitle(reply, recommended)}>
+                      <button
+                        type="button"
+                        className={cn(
+                          BOT_ITEM_CHIP,
+                          'outline-none focus-visible:ring-2 focus-visible:ring-ring/50',
+                          reply.recommended
+                            ? BOT_ITEM_CHIP_RECOMMENDED
+                            : 'text-foreground hover:bg-foreground/5'
+                        )}
+                        onClick={(event) => {
+                          const text = botItemQuickReplyText(shape, decision, reply)
+                          if (event.altKey || event.shiftKey) {
+                            actions.edit(text)
+                          } else {
+                            actions.send(text)
+                          }
+                        }}
+                      >
+                        <BotItemChipWords reply={reply} />
+                      </button>
+                    </TextTooltip>
                   ))}
                   {/* Muted, with a pencil: your own words are the other way to answer. */}
                   <button

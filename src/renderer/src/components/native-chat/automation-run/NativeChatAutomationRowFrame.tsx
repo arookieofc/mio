@@ -6,6 +6,7 @@ import {
   NATIVE_CHAT_ROW_SHARE
 } from '../messages/events/native-chat-inline-chip'
 import { NativeChatAutomationMark } from './NativeChatAutomationMark'
+import { TextTooltip } from '@/components/ui/tooltip'
 
 /** An opened row's section heading, and its muted lines. */
 export const ROW_HEADING = 'mt-2.5 mb-0.5 text-xs font-normal text-muted-foreground first:mt-0'
@@ -66,9 +67,9 @@ export function NativeChatAutomationRowFrame({
           {lead}
           {leadIsVerb ? ' ' : ' · '}
         </span>
-        <span className={NATIVE_CHAT_INLINE_NAME} title={name}>
-          {name}
-        </span>
+        <TextTooltip text={name}>
+          <span className={NATIVE_CHAT_INLINE_NAME}>{name}</span>
+        </TextTooltip>
         {status ? (
           <span className={`${NATIVE_CHAT_ROW_SHARE} whitespace-pre`}>{` · ${status}`}</span>
         ) : null}

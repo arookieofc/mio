@@ -5,6 +5,7 @@ import { CopyButton } from '@/components/right-sidebar/checks-panel/comments/com
 import type { WorkspaceCleanupCandidate } from '../../../../../shared/workspace-cleanup/workspace-cleanup'
 import { formatGitStatus } from './workspace-cleanup-candidate-row-data'
 import { getWorkspaceCleanupGitState } from '../query/workspace-cleanup-candidate-filter-sort'
+import { TextTooltip } from '@/components/ui/tooltip'
 
 type CandidateRowDetailsProps = {
   /** Non-git flags; git safety already reads in the Git line. */
@@ -44,9 +45,9 @@ export function CandidateRowDetails({
         <dl className="grid select-text grid-cols-[max-content_minmax(0,1fr)] items-baseline gap-x-4 gap-y-1.5 rounded-md border border-border/60 bg-muted/30 px-3 py-2.5 text-xs">
           <DetailRow label={t('components.workspace.cleanup.browse.pathLabel', 'Path')} mono>
             <span className="flex min-w-0 items-center gap-1">
-              <span className="truncate" title={candidate.path}>
-                {candidate.path}
-              </span>
+              <TextTooltip text={candidate.path}>
+                <span className="truncate">{candidate.path}</span>
+              </TextTooltip>
               <CopyButton
                 text={candidate.path}
                 title={t('components.workspace.cleanup.browse.copyPath', 'Copy path')}

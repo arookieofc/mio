@@ -4,6 +4,7 @@ import { DiffCommentPopover } from '../../../diff-comments/DiffCommentPopover'
 import { useTranslate } from '@/i18n/use-translate'
 import type { MonacoMarkdownSelectionAnnotationTarget } from './monaco-markdown-selection-annotation'
 import type { MarkdownCommentPopoverState } from './use-monaco-markdown-annotations'
+import { TextTooltip } from '@/components/ui/tooltip'
 
 type MonacoMarkdownAnnotationOverlayProps = {
   shouldShowMarkdownAnnotations: boolean
@@ -39,32 +40,35 @@ export function MonacoMarkdownAnnotationOverlay({
         />
       )}
       {selectionAnnotationTarget && shouldShowMarkdownAnnotations && !commentPopover ? (
-        <button
-          type="button"
-          className="orca-diff-comment-add-btn"
-          style={{
-            display: 'flex',
-            top: Math.max(4, selectionAnnotationTarget.top - 22),
-            left: selectionAnnotationTarget.left ?? 4
-          }}
-          title={t('auto.components.editor.MonacoEditor.68cb83f4a7', 'Add note on selected text')}
-          aria-label={t(
-            'auto.components.editor.MonacoEditor.68cb83f4a7',
-            'Add note on selected text'
-          )}
-          onMouseDown={(event) => {
-            event.preventDefault()
-            event.stopPropagation()
-          }}
-          onClick={(event) => {
-            event.preventDefault()
-            event.stopPropagation()
-            setCommentPopover(selectionAnnotationTarget)
-            setSelectionAnnotationTarget(null)
-          }}
+        <TextTooltip
+          text={t('auto.components.editor.MonacoEditor.68cb83f4a7', 'Add note on selected text')}
         >
-          <Plus className="size-3" />
-        </button>
+          <button
+            type="button"
+            className="orca-diff-comment-add-btn"
+            style={{
+              display: 'flex',
+              top: Math.max(4, selectionAnnotationTarget.top - 22),
+              left: selectionAnnotationTarget.left ?? 4
+            }}
+            aria-label={t(
+              'auto.components.editor.MonacoEditor.68cb83f4a7',
+              'Add note on selected text'
+            )}
+            onMouseDown={(event) => {
+              event.preventDefault()
+              event.stopPropagation()
+            }}
+            onClick={(event) => {
+              event.preventDefault()
+              event.stopPropagation()
+              setCommentPopover(selectionAnnotationTarget)
+              setSelectionAnnotationTarget(null)
+            }}
+          >
+            <Plus className="size-3" />
+          </button>
+        </TextTooltip>
       ) : null}
     </>
   )

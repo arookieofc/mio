@@ -10,6 +10,7 @@ import {
   shouldHandleAutomationListSearchEnterKey,
   type AutomationListArrowKey
 } from './automation-list-keyboard-navigation'
+import { TextTooltip } from '@/components/ui/tooltip'
 
 type AutomationListSearchFieldProps = {
   query: string
@@ -96,16 +97,14 @@ export function AutomationListSearchField({
         {hasText ? (
           <div className="absolute right-1 top-1/2 flex -translate-y-1/2 items-center gap-0.5">
             {isTooLarge ? (
-              <span
-                id="automations-list-search-too-large"
-                title={tooLargeMessage ?? undefined}
-                className="text-3xs text-destructive"
-              >
-                {t(
-                  'auto.components.automations.AutomationListSearchField.tooLongShort',
-                  'Too long'
-                )}
-              </span>
+              <TextTooltip text={tooLargeMessage ?? undefined}>
+                <span id="automations-list-search-too-large" className="text-3xs text-destructive">
+                  {t(
+                    'auto.components.automations.AutomationListSearchField.tooLongShort',
+                    'Too long'
+                  )}
+                </span>
+              </TextTooltip>
             ) : null}
             <Button
               type="button"

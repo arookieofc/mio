@@ -31,6 +31,7 @@ import { botItemPickName, botItemStatusName } from './bot-item-status-name'
 import { botHostTakes } from '../bot-host-capability'
 import { BOTS_ITEM_WAITING_CAPABILITY } from '../../../../../shared/bot-runtime-capabilities'
 import { NativeChatMessageTimestamp } from '../../native-chat/messages/rows/NativeChatMessageTimestamp'
+import { TextTooltip } from '@/components/ui/tooltip'
 
 export function BotItemHeader({
   bot,
@@ -62,15 +63,14 @@ export function BotItemHeader({
       className="sticky top-0 z-10 flex shrink-0 flex-col gap-1.5 border-b border-border/60 bg-sidebar px-3.5 pt-1 pb-2"
     >
       <div>
-        <h2
-          title={item.title}
-          className="line-clamp-2 break-words text-[15px] font-semibold leading-[21px] text-foreground [@media(max-height:620px)]:line-clamp-1"
-        >
-          <span className="font-normal tabular-nums text-muted-foreground">
-            {formatBotItemNumber(item.number)}
-          </span>{' '}
-          {item.title}
-        </h2>
+        <TextTooltip text={item.title}>
+          <h2 className="line-clamp-2 break-words text-[15px] font-semibold leading-[21px] text-foreground [@media(max-height:620px)]:line-clamp-1">
+            <span className="font-normal tabular-nums text-muted-foreground">
+              {formatBotItemNumber(item.number)}
+            </span>{' '}
+            {item.title}
+          </h2>
+        </TextTooltip>
         <div className="flex min-w-0 items-center gap-2">
           <StatusMenu
             item={item}

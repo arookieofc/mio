@@ -14,6 +14,7 @@ import {
   selectActiveDebugSession,
   useDebugSessionStore
 } from '@/store/debug/use-debug-session-store'
+import { TextTooltip } from '@/components/ui/tooltip'
 
 type SelectionKey = { kind: 'line'; fileKey: string; line: number } | { kind: 'fn'; index: number }
 
@@ -299,22 +300,20 @@ export function DebugBreakpointsDialog({
                 </div>
                 <div className="flex flex-wrap gap-2">
                   {activeFilters.map((f) => (
-                    <label
-                      key={f.filter}
-                      title={f.description ?? f.label}
-                      className="flex cursor-pointer items-center gap-1 text-[11px] text-muted-foreground hover:text-foreground"
-                    >
-                      <input
-                        type="checkbox"
-                        checked={choices[f.filter] ?? f.default}
-                        disabled={pendingChoices !== null}
-                        onChange={(event) =>
-                          void setExceptionFilter(f.filter, event.currentTarget.checked)
-                        }
-                        className="size-3"
-                      />
-                      <span>{f.label}</span>
-                    </label>
+                    <TextTooltip key={f.filter} text={f.description ?? f.label}>
+                      <label className="flex cursor-pointer items-center gap-1 text-[11px] text-muted-foreground hover:text-foreground">
+                        <input
+                          type="checkbox"
+                          checked={choices[f.filter] ?? f.default}
+                          disabled={pendingChoices !== null}
+                          onChange={(event) =>
+                            void setExceptionFilter(f.filter, event.currentTarget.checked)
+                          }
+                          className="size-3"
+                        />
+                        <span>{f.label}</span>
+                      </label>
+                    </TextTooltip>
                   ))}
                 </div>
               </div>

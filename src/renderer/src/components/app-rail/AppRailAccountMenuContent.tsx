@@ -17,6 +17,7 @@ import {
 } from '@/components/sidebar/chrome/help-menu-controller'
 import { refocusTriggerIfFocusLost } from './app-rail-menu-focus'
 import type { AppRailAccount } from './AppRailAccountMenu'
+import { TextTooltip } from '@/components/ui/tooltip'
 
 export type AppRailAccountMenuContentProps = {
   account: AppRailAccount | null
@@ -79,13 +80,13 @@ export function AppRailAccountMenuContent({
             {account.initial}
           </span>
           <div className="min-w-0">
-            <div className="truncate text-[13px] font-medium" title={account.name}>
-              {account.name}
-            </div>
+            <TextTooltip text={account.name}>
+              <div className="truncate text-[13px] font-medium">{account.name}</div>
+            </TextTooltip>
             {account.email && account.email !== account.name ? (
-              <div className="truncate text-[11px] text-muted-foreground" title={account.email}>
-                {account.email}
-              </div>
+              <TextTooltip text={account.email}>
+                <div className="truncate text-[11px] text-muted-foreground">{account.email}</div>
+              </TextTooltip>
             ) : null}
           </div>
         </div>

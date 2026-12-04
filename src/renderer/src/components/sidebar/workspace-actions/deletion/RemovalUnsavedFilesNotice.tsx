@@ -4,6 +4,7 @@ import type { WorktreePurgeTarget } from '@/store/slices/worktrees/teardown/work
 import { useRemovalUnsavedFiles } from './use-removal-unsaved-files'
 import { discardedUnsavedFilesLabel, moreUnsavedFilesLabel } from './removal-unsaved-files'
 import { useTranslate } from '@/i18n/use-translate'
+import { TextTooltip } from '@/components/ui/tooltip'
 
 const MAX_LISTED_FILES = 5
 
@@ -30,9 +31,9 @@ export function RemovalUnsavedFilesNotice({
           {discardedUnsavedFilesLabel(files.length, t)}
           <ul className="mt-1 min-w-0 space-y-0.5">
             {files.slice(0, MAX_LISTED_FILES).map((file) => (
-              <li key={file.id} className="truncate text-foreground" title={file.filePath}>
-                {file.relativePath || file.filePath}
-              </li>
+              <TextTooltip key={file.id} text={file.filePath}>
+                <li className="truncate text-foreground">{file.relativePath || file.filePath}</li>
+              </TextTooltip>
             ))}
             {hidden > 0 && <li>{moreUnsavedFilesLabel(hidden, t)}</li>}
           </ul>

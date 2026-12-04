@@ -18,6 +18,7 @@ import type { ExecutionHostId } from '../../../../../../shared/execution-host/ex
 import { useTranslate } from '@/i18n/use-translate'
 import { canConnectAddRepoHost, canSelectAddRepoHost } from './add-repo-host-availability'
 import { getAddRepoHostStatusDetail } from './add-repo-host-status-detail'
+import { TextTooltip } from '@/components/ui/tooltip'
 
 export { getAddRepoHostStatusDetail }
 
@@ -83,17 +84,16 @@ export function AddRepoHostSelector({
           >
             <span className="min-w-0 truncate">{sidebarHostDisplayLabel(selectedHost, t)}</span>
             {selectedHost.health !== 'local' ? (
-              <span
-                title={getAddRepoHostStatusDetail(selectedHost, t)}
-                className="shrink-0 text-[11px] font-normal text-muted-foreground"
-              >
-                {getSidebarHostHealthLabel(
-                  selectedHost.health,
-                  selectedHost.blockedReason,
-                  t,
-                  selectedHost.vmState
-                )}
-              </span>
+              <TextTooltip text={getAddRepoHostStatusDetail(selectedHost, t)}>
+                <span className="shrink-0 text-[11px] font-normal text-muted-foreground">
+                  {getSidebarHostHealthLabel(
+                    selectedHost.health,
+                    selectedHost.blockedReason,
+                    t,
+                    selectedHost.vmState
+                  )}
+                </span>
+              </TextTooltip>
             ) : null}
             <ChevronsUpDown className="size-3.5 shrink-0 opacity-50" />
           </Button>
@@ -266,9 +266,11 @@ export function AddRepoHostSelector({
                         </span>
                       </span>
                       <span className="mt-0.5 block truncate text-[11px] text-muted-foreground">
-                        <span className="min-w-0 flex-1 truncate" title={host.failureReason}>
-                          {getAddRepoHostStatusDetail(host, t)}
-                        </span>
+                        <TextTooltip text={host.failureReason}>
+                          <span className="min-w-0 flex-1 truncate">
+                            {getAddRepoHostStatusDetail(host, t)}
+                          </span>
+                        </TextTooltip>
                       </span>
                     </span>
                     {canConnectHost ? (

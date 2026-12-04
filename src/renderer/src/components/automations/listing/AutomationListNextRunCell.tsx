@@ -2,6 +2,7 @@ import React from 'react'
 import { TriangleAlert } from 'lucide-react'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
+import { TextTooltip } from '@/components/ui/tooltip'
 
 // Why: a direct grid item so truncate clips; pr-1 widens the 12px column gap to 16px before Last run.
 const CELL_CLASS = 'min-w-0 truncate pr-1'
@@ -32,9 +33,9 @@ export function AutomationListNextRunCell({
       distro: movedToDistro
     })
     return (
-      <span className={cn(CELL_CLASS, 'text-muted-foreground')} title={label}>
-        {label}
-      </span>
+      <TextTooltip text={label}>
+        <span className={cn(CELL_CLASS, 'text-muted-foreground')}>{label}</span>
+      </TextTooltip>
     )
   }
   if (!enabled) {
@@ -56,31 +57,31 @@ export function AutomationListNextRunCell({
       'Needs migration'
     )
     return (
-      <span className={cn(CELL_CLASS, 'text-status-warning-text')} title={label}>
-        {label}
-      </span>
+      <TextTooltip text={label}>
+        <span className={cn(CELL_CLASS, 'text-status-warning-text')}>{label}</span>
+      </TextTooltip>
     )
   }
   if (setupSkipped) {
     return (
-      <span
-        className={cn(CELL_CLASS, 'inline-flex items-center gap-1 text-status-warning-text')}
-        title={t(
+      <TextTooltip
+        text={t(
           'automations.setupTrust.listSkippedTitle',
           "The last run skipped setup because its branch's orca.yaml setup commands changed. Review them from the actions menu."
         )}
       >
-        <TriangleAlert className="size-3.5 shrink-0" />
-        <span className="truncate">{t('automations.setupTrust.listSkipped', 'Setup skipped')}</span>
-      </span>
+        <span className={cn(CELL_CLASS, 'inline-flex items-center gap-1 text-status-warning-text')}>
+          <TriangleAlert className="size-3.5 shrink-0" />
+          <span className="truncate">
+            {t('automations.setupTrust.listSkipped', 'Setup skipped')}
+          </span>
+        </span>
+      </TextTooltip>
     )
   }
   return (
-    <span
-      className={cn(CELL_CLASS, 'tabular-nums text-muted-foreground')}
-      title={nextRunTitle ?? nextRunLabel}
-    >
-      {nextRunLabel}
-    </span>
+    <TextTooltip text={nextRunTitle ?? nextRunLabel}>
+      <span className={cn(CELL_CLASS, 'tabular-nums text-muted-foreground')}>{nextRunLabel}</span>
+    </TextTooltip>
   )
 }

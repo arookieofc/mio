@@ -12,7 +12,7 @@ import {
   Workflow
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
+import { TextTooltip, Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { useIntlLocale, useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
 import { formatRelativeTime } from '../../task-page-source-context'
@@ -128,13 +128,11 @@ export function NotificationRow({
               <span className="min-w-0 wrap-anywhere">
                 {getNotificationReasonLabel(notification.reason, t)}
               </span>
-              <time
-                dateTime={updatedAt}
-                title={new Date(updatedAt).toLocaleString(locale)}
-                className="whitespace-nowrap tabular-nums"
-              >
-                {formatRelativeTime(updatedAt)}
-              </time>
+              <TextTooltip text={new Date(updatedAt).toLocaleString(locale)}>
+                <time dateTime={updatedAt} className="whitespace-nowrap tabular-nums">
+                  {formatRelativeTime(updatedAt)}
+                </time>
+              </TextTooltip>
             </span>
           </span>
         </span>

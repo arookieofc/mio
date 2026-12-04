@@ -10,6 +10,7 @@ import {
 } from '../rows/NativeChatMessageTimestamp'
 import { useNativeChatDisclosure } from '../disclosure/native-chat-disclosure-store'
 import { NativeChatToolRunWindowContext } from '../../tools/runs/native-chat-tool-run-window-context'
+import { TextTooltip } from '@/components/ui/tooltip'
 
 /** Hidden until the row is hovered or holds keyboard focus; kept on touch, where nothing hovers.
  *  Same reveal as a message's time and copy, so nothing shifts when it shows. */
@@ -150,9 +151,9 @@ function rowParts(children: React.ReactNode): React.ReactNode[] {
     const repeat = seen.get(text) ?? 0
     seen.set(text, repeat + 1)
     return [
-      <span key={`text:${text}:${repeat}`} className="min-w-0 truncate" title={text}>
-        {text}
-      </span>
+      <TextTooltip key={`text:${text}:${repeat}`} text={text}>
+        <span className="min-w-0 truncate">{text}</span>
+      </TextTooltip>
     ]
   })
 }
@@ -223,22 +224,23 @@ export function NativeChatEventRow({
     <div className={className}>
       <div className="group/event-row @container/event-row relative flex min-h-6 items-start gap-1.5 font-sans text-sm leading-relaxed text-chat-foreground-faint">
         {toggles ? (
-          <button
-            type="button"
-            ref={buttonRef}
-            aria-expanded={shown}
-            aria-controls={shown ? detailsId : undefined}
-            aria-label={[label, state, time].filter(Boolean).join(', ') || undefined}
-            // The words take no pointer, so a name cut short shows whole here.
-            title={label}
-            className="absolute -inset-x-1 -inset-y-0.5 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            onClick={() => {
-              if (openProp === undefined) {
-                disclosure.setOpen(!open)
-              }
-              onOpenChange?.(!open)
-            }}
-          />
+          <TextTooltip text={label}>
+            <button
+              type="button"
+              ref={buttonRef}
+              aria-expanded={shown}
+              aria-controls={shown ? detailsId : undefined}
+              aria-label={[label, state, time].filter(Boolean).join(', ') || undefined}
+              // The words take no pointer, so a name cut short shows whole here.
+              className="absolute -inset-x-1 -inset-y-0.5 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              onClick={() => {
+                if (openProp === undefined) {
+                  disclosure.setOpen(!open)
+                }
+                onOpenChange?.(!open)
+              }}
+            />
+          </TextTooltip>
         ) : null}
         <span
           className={cn(

@@ -6,11 +6,12 @@ import { Info } from 'lucide-react'
 import { isMac } from '@/app-shell/chrome/app-window-chrome'
 import { Button } from '@/components/ui/button'
 import { DialogFooter } from '@/components/ui/dialog'
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
+import { TextTooltip, Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
 import { LOCAL_EXECUTION_HOST_ID } from '../../../../../shared/execution-host/execution-host'
 import type { Bot } from '../../../../../shared/bot-types'
 import { BotHowToAsk } from '../BotHowToAsk'
+import { connectorIntroPlainText } from '../connector-connect-parts'
 import { SlackConfigTokenForm } from './SlackConfigTokenForm'
 import { useDeviceSignInLabel } from './slack-hand-off-parts'
 import type { SlackHandOffOffer } from './use-slack-hand-off-offer'
@@ -31,15 +32,11 @@ export function slackReconnectOffer(
 /** The header's "for <bot> on <computer>" on one line, as the body: long names end in an ellipsis. */
 export function SlackOneLineIntro({ text }: { text: string }): React.JSX.Element {
   return (
-    <span
-      className="block truncate"
-      // The full line on hover once it is cut short; read from what shows, since `text` is escaped.
-      onPointerEnter={(event) => {
-        event.currentTarget.title = event.currentTarget.textContent ?? ''
-      }}
-    >
-      <BotHowToAsk text={text} />
-    </span>
+    <TextTooltip text={connectorIntroPlainText(text)}>
+      <span className="block truncate">
+        <BotHowToAsk text={text} />
+      </span>
+    </TextTooltip>
   )
 }
 

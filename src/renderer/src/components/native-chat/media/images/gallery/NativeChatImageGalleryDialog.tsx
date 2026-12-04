@@ -13,6 +13,7 @@ import { copyableNativeChatImageSrc, keepPreviewOpenForChatMenu } from '../nativ
 import { NativeChatImageActionsMenu } from '../NativeChatImageActionsMenu'
 import type { NativeChatGalleryEntry } from './native-chat-image-gallery-capture'
 import type { NativeChatGalleryCloseReason } from './NativeChatImageGallery'
+import { TextTooltip } from '@/components/ui/tooltip'
 
 type StepDirection = 'previous' | 'next'
 
@@ -208,16 +209,17 @@ export function NativeChatImageGalleryDialog({
         onCloseAutoFocus(event)
       }}
       stepStatus={
-        <span
-          aria-hidden
-          title={help}
-          className="px-1.5 text-xs whitespace-nowrap text-muted-foreground tabular-nums"
-        >
-          {position}
-          <span className="max-[420px]:hidden"> </span>/
-          <span className="max-[420px]:hidden"> </span>
-          {count}
-        </span>
+        <TextTooltip text={help}>
+          <span
+            aria-hidden
+            className="px-1.5 text-xs whitespace-nowrap text-muted-foreground tabular-nums"
+          >
+            {position}
+            <span className="max-[420px]:hidden"> </span>/
+            <span className="max-[420px]:hidden"> </span>
+            {count}
+          </span>
+        </TextTooltip>
       }
       liveContent={
         <>

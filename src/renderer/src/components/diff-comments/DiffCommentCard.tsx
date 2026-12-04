@@ -7,6 +7,7 @@ import { useMountedRef } from '@/hooks/useMountedRef'
 import { useTranslate } from '@/i18n/use-translate'
 import { useUiLanguageRevision } from '@/i18n/use-ui-language-revision'
 import { openAppHttpLink } from '@/lib/browser/navigation/app-http-link-open'
+import { TextTooltip } from '@/components/ui/tooltip'
 
 // Render note cards in per-zone React roots; keep persisted DiffComment names while UI says Note to distinguish PR review comments.
 
@@ -193,25 +194,28 @@ export function DiffCommentCard({
               )}
               {url && (
                 <>
-                  <button
-                    type="button"
-                    className="orca-diff-comment-pill-btn"
-                    title={t(
+                  <TextTooltip
+                    text={t(
                       'auto.components.diff.comments.DiffCommentCard.508ee678a5',
                       'Open in browser'
                     )}
-                    aria-label={t(
-                      'auto.components.diff.comments.DiffCommentCard.508ee678a5',
-                      'Open in browser'
-                    )}
-                    onClick={(ev) => {
-                      ev.preventDefault()
-                      ev.stopPropagation()
-                      openAppHttpLink(url, { event: ev })
-                    }}
                   >
-                    {t('auto.components.diff.comments.DiffCommentCard.6978871a3d', 'Open')}
-                  </button>
+                    <button
+                      type="button"
+                      className="orca-diff-comment-pill-btn"
+                      aria-label={t(
+                        'auto.components.diff.comments.DiffCommentCard.508ee678a5',
+                        'Open in browser'
+                      )}
+                      onClick={(ev) => {
+                        ev.preventDefault()
+                        ev.stopPropagation()
+                        openAppHttpLink(url, { event: ev })
+                      }}
+                    >
+                      {t('auto.components.diff.comments.DiffCommentCard.6978871a3d', 'Open')}
+                    </button>
+                  </TextTooltip>
                   {(onSubmitEdit || onDelete) && (
                     <span className="orca-diff-comment-pill-divider" />
                   )}
@@ -219,48 +223,54 @@ export function DiffCommentCard({
               )}
               {onSubmitEdit && (
                 <>
-                  <button
-                    type="button"
-                    className="orca-diff-comment-pill-btn"
-                    title={t(
+                  <TextTooltip
+                    text={t(
                       'auto.components.diff.comments.DiffCommentCard.cad3384faa',
                       'Edit note'
                     )}
-                    aria-label={t(
-                      'auto.components.diff.comments.DiffCommentCard.cad3384faa',
-                      'Edit note'
-                    )}
-                    onClick={(ev) => {
-                      ev.preventDefault()
-                      ev.stopPropagation()
-                      handleStartEdit()
-                    }}
                   >
-                    <Pencil className="size-3" />
-                  </button>
+                    <button
+                      type="button"
+                      className="orca-diff-comment-pill-btn"
+                      aria-label={t(
+                        'auto.components.diff.comments.DiffCommentCard.cad3384faa',
+                        'Edit note'
+                      )}
+                      onClick={(ev) => {
+                        ev.preventDefault()
+                        ev.stopPropagation()
+                        handleStartEdit()
+                      }}
+                    >
+                      <Pencil className="size-3" />
+                    </button>
+                  </TextTooltip>
                   {onDelete && <span className="orca-diff-comment-pill-divider" />}
                 </>
               )}
               {onDelete && (
-                <button
-                  type="button"
-                  className="orca-diff-comment-pill-btn orca-diff-comment-pill-btn-danger"
-                  title={t(
+                <TextTooltip
+                  text={t(
                     'auto.components.diff.comments.DiffCommentCard.cce596969e',
                     'Delete note'
                   )}
-                  aria-label={t(
-                    'auto.components.diff.comments.DiffCommentCard.cce596969e',
-                    'Delete note'
-                  )}
-                  onClick={(ev) => {
-                    ev.preventDefault()
-                    ev.stopPropagation()
-                    onDelete()
-                  }}
                 >
-                  <Trash className="size-3" />
-                </button>
+                  <button
+                    type="button"
+                    className="orca-diff-comment-pill-btn orca-diff-comment-pill-btn-danger"
+                    aria-label={t(
+                      'auto.components.diff.comments.DiffCommentCard.cce596969e',
+                      'Delete note'
+                    )}
+                    onClick={(ev) => {
+                      ev.preventDefault()
+                      ev.stopPropagation()
+                      onDelete()
+                    }}
+                  >
+                    <Trash className="size-3" />
+                  </button>
+                </TextTooltip>
               )}
             </div>
           )}

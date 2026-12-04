@@ -28,6 +28,7 @@ import {
   NATIVE_CHAT_INLINE_NAME,
   NATIVE_CHAT_ROW_SHARE
 } from './messages/events/native-chat-inline-chip'
+import { TextTooltip } from '@/components/ui/tooltip'
 
 const COPY = BOT_REQUEST_CARD_COPY
 const PIECES: Record<keyof typeof COPY, (values?: BotCardCopyValues) => string> = {
@@ -160,26 +161,27 @@ function KnownBotRequestCard({
     >
       <span className="shrink-0">{view.heading}</span>
       {view.sent ? (
-        <button
-          type="button"
-          onClick={openChat}
-          title={bot.name}
-          className={cn(
-            NATIVE_CHAT_INLINE_NAME,
-            'rounded-sm underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
-          )}
-        >
-          {bot.name}
-        </button>
+        <TextTooltip text={bot.name}>
+          <button
+            type="button"
+            onClick={openChat}
+            className={cn(
+              NATIVE_CHAT_INLINE_NAME,
+              'rounded-sm underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
+            )}
+          >
+            {bot.name}
+          </button>
+        </TextTooltip>
       ) : (
-        <span className={NATIVE_CHAT_INLINE_NAME} title={bot.name}>
-          {bot.name}
-        </span>
+        <TextTooltip text={bot.name}>
+          <span className={NATIVE_CHAT_INLINE_NAME}>{bot.name}</span>
+        </TextTooltip>
       )}
       {subject ? (
-        <span className={NATIVE_CHAT_ROW_SHARE} title={subject}>
-          · {subject}
-        </span>
+        <TextTooltip text={subject}>
+          <span className={NATIVE_CHAT_ROW_SHARE}>· {subject}</span>
+        </TextTooltip>
       ) : null}
     </NativeChatEventRow>
   )

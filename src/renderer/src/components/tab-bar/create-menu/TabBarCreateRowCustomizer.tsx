@@ -27,7 +27,7 @@ import {
   DropdownMenuSubContent,
   DropdownMenuSubTrigger
 } from '@/components/ui/dropdown-menu'
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
+import { TextTooltip, Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { ShortcutRecorderButton } from '../../settings/shortcuts/ShortcutRecorderButton'
 import { useKeybindingActionEditor } from '../../settings/shortcuts/use-keybinding-action-editor'
 import type { KeybindingActionId, KeybindingInput } from '../../../../../shared/keybindings/types'
@@ -348,9 +348,8 @@ function CustomizerRow({
             />
           </div>
         ) : null}
-        <span
-          className="flex h-5 min-w-5 items-center justify-center text-muted-foreground"
-          title={
+        <TextTooltip
+          text={
             item.enable
               ? t('tabBar.createRow.turnOn', 'Turned off. Show it to turn it back on.')
               : item.locked
@@ -360,18 +359,20 @@ function CustomizerRow({
                   : t('tabBar.createRow.show', 'Show')
           }
         >
-          {item.enable ? (
-            <span className="rounded border border-border px-1 text-2xs leading-4">
-              {t('tabBar.createRow.featureOff', 'Off')}
-            </span>
-          ) : item.locked ? (
-            <Lock className="size-3.5" />
-          ) : isVisible ? (
-            <Eye className="size-3.5" />
-          ) : (
-            <EyeOff className="size-3.5" />
-          )}
-        </span>
+          <span className="flex h-5 min-w-5 items-center justify-center text-muted-foreground">
+            {item.enable ? (
+              <span className="rounded border border-border px-1 text-2xs leading-4">
+                {t('tabBar.createRow.featureOff', 'Off')}
+              </span>
+            ) : item.locked ? (
+              <Lock className="size-3.5" />
+            ) : isVisible ? (
+              <Eye className="size-3.5" />
+            ) : (
+              <EyeOff className="size-3.5" />
+            )}
+          </span>
+        </TextTooltip>
       </DropdownMenuItem>
       {error ? (
         <p role="alert" className="px-2.5 pb-1 pl-7 text-2xs leading-4 text-destructive">

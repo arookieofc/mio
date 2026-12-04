@@ -27,6 +27,7 @@ import type {
 } from './delete-worktree-dirty-change-counts'
 import type { useDeleteWorktreeDirtyChanges } from './use-delete-worktree-dirty-changes'
 import type { DeleteWorktreeLocalFilesState } from './use-delete-worktree-at-risk-local-files'
+import { TextTooltip } from '@/components/ui/tooltip'
 
 type WorktreeReviewRow = {
   worktree: Worktree
@@ -130,33 +131,32 @@ export function DeleteWorktreeLineageReview({
                   <Icon aria-hidden="true" className="mt-0.5 text-muted-foreground" />
                   <span className="min-w-0 flex-1">
                     <span className="flex min-w-0 items-baseline gap-1.5 text-[13px] leading-5">
-                      <span
-                        className="truncate font-semibold text-foreground"
-                        title={row.worktree.displayName}
-                      >
-                        {row.worktree.displayName}
-                      </span>
-                      {row.projectLabel ? (
-                        <span
-                          className="max-w-1/2 truncate text-xs font-normal text-muted-foreground"
-                          title={row.projectLabel}
-                        >
-                          {row.projectLabel}
+                      <TextTooltip text={row.worktree.displayName}>
+                        <span className="truncate font-semibold text-foreground">
+                          {row.worktree.displayName}
                         </span>
+                      </TextTooltip>
+                      {row.projectLabel ? (
+                        <TextTooltip text={row.projectLabel}>
+                          <span className="max-w-1/2 truncate text-xs font-normal text-muted-foreground">
+                            {row.projectLabel}
+                          </span>
+                        </TextTooltip>
                       ) : null}
                     </span>
-                    <span
-                      className={cn(
-                        'flex h-4 min-w-0 items-center gap-1 text-xs leading-4',
-                        loss ? 'text-destructive' : 'font-normal text-muted-foreground'
-                      )}
-                      title={status || undefined}
-                    >
-                      {loss ? (
-                        <AlertTriangle aria-hidden="true" className="size-3 shrink-0" />
-                      ) : null}
-                      <span className="truncate">{status}</span>
-                    </span>
+                    <TextTooltip text={status || undefined}>
+                      <span
+                        className={cn(
+                          'flex h-4 min-w-0 items-center gap-1 text-xs leading-4',
+                          loss ? 'text-destructive' : 'font-normal text-muted-foreground'
+                        )}
+                      >
+                        {loss ? (
+                          <AlertTriangle aria-hidden="true" className="size-3 shrink-0" />
+                        ) : null}
+                        <span className="truncate">{status}</span>
+                      </span>
+                    </TextTooltip>
                   </span>
                 </span>
               </Toggle>

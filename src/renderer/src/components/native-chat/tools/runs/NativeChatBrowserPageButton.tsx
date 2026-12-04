@@ -21,6 +21,7 @@ import { nativeChatFullCommand } from '../../../../../../shared/native-chat/tool
 import { parseOrcaBrowserCommand } from '../../../../../../shared/browser/automation/orca-browser-cli-commands'
 import type { NativeChatToolCallBlock } from '../../../../../../shared/native-chat/native-chat-types'
 import type { AgentJournalRenderItem } from '../../../../../../shared/agent-session/journal/agent-session-journal-types'
+import { TextTooltip } from '@/components/ui/tooltip'
 
 // A run's page outlives the run only here: no transcript records the page a command without
 // `--page` drove, so a run seen while it was the chat's latest keeps that page in this renderer.
@@ -155,28 +156,29 @@ function BrowserPageButton({
   }
   const title = page.title || page.url
   return (
-    <button
-      type="button"
-      className="flex h-6 shrink-0 items-center gap-1 rounded-md px-1.5 text-xs text-chat-foreground-faint transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-      title={title}
-      aria-label={t('components.native-chat.tool.showBrowserPageLabel', 'Show {{value0}}', {
-        value0: title
-      })}
-      onClick={() => {
-        const activation = activateBrowserPagePaletteResult({
-          pageId: page.id,
-          workspaceId: page.workspaceId,
-          worktreeId: page.worktreeId
-        })
-        // A blocked activation already told the user why.
-        if (activation.status !== 'failed') {
-          return
-        }
-        toast.error(browserPageActivationFailureMessage(activation.reason))
-      }}
-    >
-      <BrowserFavicon faviconUrl={page.faviconUrl} className="size-3.5" />
-      {t('components.native-chat.tool.showBrowserPage', 'Show')}
-    </button>
+    <TextTooltip text={title}>
+      <button
+        type="button"
+        className="flex h-6 shrink-0 items-center gap-1 rounded-md px-1.5 text-xs text-chat-foreground-faint transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        aria-label={t('components.native-chat.tool.showBrowserPageLabel', 'Show {{value0}}', {
+          value0: title
+        })}
+        onClick={() => {
+          const activation = activateBrowserPagePaletteResult({
+            pageId: page.id,
+            workspaceId: page.workspaceId,
+            worktreeId: page.worktreeId
+          })
+          // A blocked activation already told the user why.
+          if (activation.status !== 'failed') {
+            return
+          }
+          toast.error(browserPageActivationFailureMessage(activation.reason))
+        }}
+      >
+        <BrowserFavicon faviconUrl={page.faviconUrl} className="size-3.5" />
+        {t('components.native-chat.tool.showBrowserPage', 'Show')}
+      </button>
+    </TextTooltip>
   )
 }

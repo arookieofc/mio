@@ -17,6 +17,7 @@ import {
   LOCAL_EXECUTION_HOST_ID
 } from '../../../../../../shared/execution-host/execution-host'
 import { SettingsGroup } from '../../section-layout/SettingsGroup'
+import { TextTooltip } from '@/components/ui/tooltip'
 
 type WorktreeSymlinksSectionProps = {
   repo: Repo
@@ -246,26 +247,24 @@ export function WorktreeSymlinksSection({
                 </div>
                 <div className="flex flex-wrap gap-1.5">
                   {paths.map((path) => (
-                    <span
-                      key={path}
-                      title={path}
-                      className="inline-flex min-w-0 max-w-full items-center gap-1 truncate rounded-md border border-border/50 bg-muted/35 py-1 pl-2 pr-1 font-mono text-[11px] text-foreground/80"
-                    >
-                      <span className="truncate">{path}</span>
-                      <Button
-                        size="icon-xs"
-                        variant="ghost"
-                        onClick={() => handleRemove(path)}
-                        aria-label={t(
-                          'auto.components.settings.WorktreeSymlinksSection.1c1e35b219',
-                          'Remove {{value0}}',
-                          { value0: path }
-                        )}
-                        className="size-4 shrink-0 rounded-sm"
-                      >
-                        <X className="size-3" />
-                      </Button>
-                    </span>
+                    <TextTooltip key={path} text={path}>
+                      <span className="inline-flex min-w-0 max-w-full items-center gap-1 truncate rounded-md border border-border/50 bg-muted/35 py-1 pl-2 pr-1 font-mono text-[11px] text-foreground/80">
+                        <span className="truncate">{path}</span>
+                        <Button
+                          size="icon-xs"
+                          variant="ghost"
+                          onClick={() => handleRemove(path)}
+                          aria-label={t(
+                            'auto.components.settings.WorktreeSymlinksSection.1c1e35b219',
+                            'Remove {{value0}}',
+                            { value0: path }
+                          )}
+                          className="size-4 shrink-0 rounded-sm"
+                        >
+                          <X className="size-3" />
+                        </Button>
+                      </span>
+                    </TextTooltip>
                   ))}
                 </div>
               </div>

@@ -9,6 +9,7 @@ import {
 import type { MarkdownReviewNote } from '@/lib/editor/markdown/review-notes/markdown-review-notes'
 import { SendNotesSlot } from '../../review-note-delivery/SendNotesButton'
 import { useTranslate } from '@/i18n/use-translate'
+import { TextTooltip } from '@/components/ui/tooltip'
 
 type RichMarkdownReviewRailActionsProps = {
   owner: DiffCommentOwner | null
@@ -39,10 +40,8 @@ export function RichMarkdownReviewRailActions({
     <>
       {notes.length > 0 ? (
         <div className="rich-markdown-review-rail-actions">
-          <button
-            type="button"
-            className="rich-markdown-review-rail-toggle"
-            aria-label={
+          <TextTooltip
+            text={
               railOpen
                 ? t(
                     'auto.components.editor.RichMarkdownReviewRailActions.af02dc2456',
@@ -53,23 +52,28 @@ export function RichMarkdownReviewRailActions({
                     'Show review notes'
                   )
             }
-            aria-expanded={railOpen}
-            title={
-              railOpen
-                ? t(
-                    'auto.components.editor.RichMarkdownReviewRailActions.af02dc2456',
-                    'Hide review notes'
-                  )
-                : t(
-                    'auto.components.editor.RichMarkdownReviewRailActions.8aaf2c4c69',
-                    'Show review notes'
-                  )
-            }
-            onClick={onToggleRail}
           >
-            <MessageSquare className="size-3.5" />
-            <span>{notes.length}</span>
-          </button>
+            <button
+              type="button"
+              className="rich-markdown-review-rail-toggle"
+              aria-label={
+                railOpen
+                  ? t(
+                      'auto.components.editor.RichMarkdownReviewRailActions.af02dc2456',
+                      'Hide review notes'
+                    )
+                  : t(
+                      'auto.components.editor.RichMarkdownReviewRailActions.8aaf2c4c69',
+                      'Show review notes'
+                    )
+              }
+              aria-expanded={railOpen}
+              onClick={onToggleRail}
+            >
+              <MessageSquare className="size-3.5" />
+              <span>{notes.length}</span>
+            </button>
+          </TextTooltip>
           <SendNotesSlot fitContent>
             <NotesSendMenu
               owner={owner}

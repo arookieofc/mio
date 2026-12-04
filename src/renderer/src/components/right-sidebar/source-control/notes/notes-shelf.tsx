@@ -8,7 +8,13 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu'
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
+import {
+  TextTooltip,
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger
+} from '@/components/ui/tooltip'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
 import type { DiffComment } from '../../../../../../shared/file-review/diff-comment-types'
@@ -43,31 +49,34 @@ export function SourceControlNotesShelf({
   return (
     <div className="border-b border-border">
       <div className="flex items-center gap-1 pl-3 pr-2 py-1.5">
-        <button
-          type="button"
-          className="flex min-w-0 flex-1 items-center gap-1.5 text-left text-xs text-muted-foreground hover:text-foreground transition-colors"
-          onClick={() => setDiffCommentsExpanded((prev) => !prev)}
-          aria-expanded={diffCommentsExpanded}
-          title={
+        <TextTooltip
+          text={
             diffCommentsExpanded
               ? t('auto.components.right.sidebar.SourceControl.d13edef890', 'Collapse notes')
               : t('auto.components.right.sidebar.SourceControl.72f2bea3f4', 'Expand notes')
           }
         >
-          <ChevronDown
-            className={cn(
-              'size-3 shrink-0 transition-transform',
-              !diffCommentsExpanded && '-rotate-90'
+          <button
+            type="button"
+            className="flex min-w-0 flex-1 items-center gap-1.5 text-left text-xs text-muted-foreground hover:text-foreground transition-colors"
+            onClick={() => setDiffCommentsExpanded((prev) => !prev)}
+            aria-expanded={diffCommentsExpanded}
+          >
+            <ChevronDown
+              className={cn(
+                'size-3 shrink-0 transition-transform',
+                !diffCommentsExpanded && '-rotate-90'
+              )}
+            />
+            <MessageSquare className="size-3.5 shrink-0" />
+            <span>{t('auto.components.right.sidebar.SourceControl.cc474e0b8c', 'Notes')}</span>
+            {diffCommentCount > 0 && (
+              <span className="text-[11px] leading-none text-muted-foreground tabular-nums">
+                {diffCommentCount}
+              </span>
             )}
-          />
-          <MessageSquare className="size-3.5 shrink-0" />
-          <span>{t('auto.components.right.sidebar.SourceControl.cc474e0b8c', 'Notes')}</span>
-          {diffCommentCount > 0 && (
-            <span className="text-[11px] leading-none text-muted-foreground tabular-nums">
-              {diffCommentCount}
-            </span>
-          )}
-        </button>
+          </button>
+        </TextTooltip>
         <div className="ml-1 flex shrink-0 items-center gap-1.5">
           {diffCommentCount > 0 && (
             <TooltipProvider>

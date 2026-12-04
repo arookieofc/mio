@@ -135,11 +135,6 @@ export function PRCommentsList(
                         { value0: reviewKind }
                       )}
                       disabled={commentsLoading || resolveCommentsWithAIDisabled}
-                      title={
-                        resolveCommentsWithAIDisabled
-                          ? resolveCommentsWithAIDisabledReason
-                          : undefined
-                      }
                       onClick={() => onResolveSelectedCommentsWithAI?.(selectableGroups)}
                     >
                       <Sparkles className="size-3" />
@@ -234,7 +229,6 @@ export function PRCommentsList(
                           )
                     }
                     disabled={commentsDisabled}
-                    title={commentsDisabled ? commentsDisabledReason : undefined}
                     className="text-muted-foreground hover:text-foreground"
                     onClick={startAddComment}
                   >

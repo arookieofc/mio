@@ -29,6 +29,7 @@ import type { PRCommentGroupActionState } from '@/lib/source-control/review/comm
 import type { PRCommentPresentationClasses } from './pr-comment-presentation'
 import { useTranslate } from '@/i18n/use-translate'
 import { openAppHttpLink } from '@/lib/browser/navigation/app-http-link-open'
+import { TextTooltip } from '@/components/ui/tooltip'
 
 export function CopyButton({
   text,
@@ -82,14 +83,15 @@ export function CopyButton({
   )
 
   return (
-    <button
-      ref={setCopyButtonRef}
-      className="p-1 rounded hover:bg-accent text-muted-foreground/40 hover:text-foreground transition-colors shrink-0"
-      title={title}
-      onClick={handleCopy}
-    >
-      {copied ? <Check className="size-3" /> : <Copy className="size-3" />}
-    </button>
+    <TextTooltip text={title}>
+      <button
+        ref={setCopyButtonRef}
+        className="p-1 rounded hover:bg-accent text-muted-foreground/40 hover:text-foreground transition-colors shrink-0"
+        onClick={handleCopy}
+      >
+        {copied ? <Check className="size-3" /> : <Copy className="size-3" />}
+      </button>
+    </TextTooltip>
   )
 }
 
@@ -179,26 +181,27 @@ export function CommentLocationLabel({
   const label = `${basename(path)}${lineRange ? `:${lineRange}` : ''}`
   if (!onOpenLocation || !line) {
     return (
-      <span className={className} title={path}>
-        {label}
-      </span>
+      <TextTooltip text={path}>
+        <span className={className}>{label}</span>
+      </TextTooltip>
     )
   }
   return (
-    <button
-      type="button"
-      className={cn(
-        className,
-        'cursor-pointer rounded text-left hover:text-foreground hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50'
-      )}
-      title={path}
-      onClick={(event) => {
-        event.stopPropagation()
-        onOpenLocation(path, comment.startLine ?? line)
-      }}
-    >
-      {label}
-    </button>
+    <TextTooltip text={path}>
+      <button
+        type="button"
+        className={cn(
+          className,
+          'cursor-pointer rounded text-left hover:text-foreground hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50'
+        )}
+        onClick={(event) => {
+          event.stopPropagation()
+          onOpenLocation(path, comment.startLine ?? line)
+        }}
+      >
+        {label}
+      </button>
+    </TextTooltip>
   )
 }
 
@@ -230,20 +233,23 @@ export function CommentMoreMenu({
 
   return (
     <DropdownMenu modal={false}>
-      <DropdownMenuTrigger asChild>
-        <button
-          type="button"
-          className="shrink-0 rounded p-1 text-muted-foreground/40 transition-colors hover:bg-accent hover:text-foreground"
-          aria-label={t(
-            'auto.components.right.sidebar.checks.panel.content.74c6885b8a',
-            'More comment actions'
-          )}
-          title={t('auto.components.right.sidebar.checks.panel.content.1abb17aac9', 'More')}
-          onClick={(event) => event.stopPropagation()}
-        >
-          <MoreHorizontal className="size-3" />
-        </button>
-      </DropdownMenuTrigger>
+      <TextTooltip
+        text={t('auto.components.right.sidebar.checks.panel.content.1abb17aac9', 'More')}
+      >
+        <DropdownMenuTrigger asChild>
+          <button
+            type="button"
+            className="shrink-0 rounded p-1 text-muted-foreground/40 transition-colors hover:bg-accent hover:text-foreground"
+            aria-label={t(
+              'auto.components.right.sidebar.checks.panel.content.74c6885b8a',
+              'More comment actions'
+            )}
+            onClick={(event) => event.stopPropagation()}
+          >
+            <MoreHorizontal className="size-3" />
+          </button>
+        </DropdownMenuTrigger>
+      </TextTooltip>
       <DropdownMenuContent align="end" sideOffset={4}>
         {hasQueue ? (
           <DropdownMenuItem onSelect={() => onQueueForAgent?.()}>
@@ -322,22 +328,23 @@ export function QueueForAgentButton({
     'Queue for agent'
   )
   return (
-    <button
-      type="button"
-      className={cn(
-        'inline-flex shrink-0 items-center gap-0.5 rounded px-1.5 py-0.5 text-[10px] text-muted-foreground transition-[background-color,color,opacity] hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50',
-        className
-      )}
-      aria-label={label}
-      title={label}
-      onClick={(event) => {
-        event.stopPropagation()
-        onQueueForAgent()
-      }}
-    >
-      <Sparkles className="size-3 shrink-0" />
-      {t('auto.components.right.sidebar.checks.panel.content.a7f0c7e8d1', 'Queue')}
-    </button>
+    <TextTooltip text={label}>
+      <button
+        type="button"
+        className={cn(
+          'inline-flex shrink-0 items-center gap-0.5 rounded px-1.5 py-0.5 text-[10px] text-muted-foreground transition-[background-color,color,opacity] hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50',
+          className
+        )}
+        aria-label={label}
+        onClick={(event) => {
+          event.stopPropagation()
+          onQueueForAgent()
+        }}
+      >
+        <Sparkles className="size-3 shrink-0" />
+        {t('auto.components.right.sidebar.checks.panel.content.a7f0c7e8d1', 'Queue')}
+      </button>
+    </TextTooltip>
   )
 }
 

@@ -46,6 +46,7 @@ import { useConfirmationDialog } from '@/components/dismiss/confirmation/confirm
 import { formatClipboardFilePath } from '@/lib/clipboard/clipboard-file-path'
 import { getOpenFileRevealOwner } from '@/lib/files/os-open/reveal-in-file-manager'
 import { subscribeDocPreviewExternalLinkConfirmation } from './doc-preview-external-link-confirmation'
+import { TextTooltip } from '@/components/ui/tooltip'
 
 type PreviewState = 'loading' | 'ready' | 'unavailable'
 
@@ -365,15 +366,15 @@ export function HtmlDocPreview(props: HtmlDocPreviewProps): React.JSX.Element {
         shareControl={buildDocPreviewShareControl(filePath, grant?.location ?? null)}
       />
       {notices.map((notice) => (
-        <div
-          key={notice}
-          className="flex shrink-0 items-center gap-1.5 border-b px-2 py-1 text-xs text-muted-foreground"
-          role="status"
-          title={notice}
-        >
-          <AlertCircle className="size-3.5 shrink-0" />
-          <span className="min-w-0 flex-1 truncate">{notice}</span>
-        </div>
+        <TextTooltip key={notice} text={notice}>
+          <div
+            className="flex shrink-0 items-center gap-1.5 border-b px-2 py-1 text-xs text-muted-foreground"
+            role="status"
+          >
+            <AlertCircle className="size-3.5 shrink-0" />
+            <span className="min-w-0 flex-1 truncate">{notice}</span>
+          </div>
+        </TextTooltip>
       ))}
       {accessRequests.length > 0 && !isUnavailable ? (
         <DocPreviewDirectoryAccessBanner
