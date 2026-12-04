@@ -29,6 +29,7 @@ export type DebugEventBridgeHandlers = {
     threads: DebugThreadInfo[]
     frames: DebugStackFrame[]
     capabilities: DebugCapabilities | null
+    isCurrent: () => boolean
   }) => Promise<void>
   onError: (msg: string) => void
 }
@@ -147,7 +148,8 @@ export function installDebugEventListener(ops: DebugEventBridgeHandlers, isCurre
             stop: ev,
             threads,
             frames,
-            capabilities
+            capabilities,
+            isCurrent: stillCurrent
           })
         } catch (err) {
           if (stillCurrent()) {

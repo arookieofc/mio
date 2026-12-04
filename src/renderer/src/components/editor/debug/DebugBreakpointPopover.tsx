@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { DebugTemporaryBreakpointToggle } from './DebugTemporaryBreakpointToggle'
 import { Button } from '../../ui/button'
 import { Popover, PopoverAnchor, PopoverContent } from '../../ui/popover'
 import { useTranslate } from '@/i18n/use-translate'
@@ -121,6 +122,12 @@ export function DebugBreakpointPopover({
             />
             <span>{t('auto.components.editor.debug.breakpointEnabledLabel', 'Enabled')}</span>
           </label>
+
+          <DebugTemporaryBreakpointToggle
+            temporary={bp.temporary === true}
+            logMessage={bp.logMessage}
+            onToggle={(temporary) => void updateBreakpoint(filePath, line, { temporary }, fileKey)}
+          />
 
           <label className="block space-y-1">
             <span className="block text-[11px] text-muted-foreground">

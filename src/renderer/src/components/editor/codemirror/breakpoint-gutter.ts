@@ -13,6 +13,7 @@ import {
   EditorView,
   gutter,
   GutterMarker,
+  lineNumbers,
   ViewPlugin,
   type ViewUpdate
 } from '@codemirror/view'
@@ -26,6 +27,8 @@ import {
   type DebugBreakpoint,
   type DebugBreakpointState
 } from '@/store/debug/use-debug-session-store'
+import { translate } from '@/i18n/i18n'
+import { breakpointLineHasCode } from './breakpoint-code-line'
 
 export const externalSyncAnnotation = Annotation.define<boolean>()
 
@@ -75,6 +78,11 @@ function resolveBreakpointLook(
 
 function breakpointTooltip(bp: DebugBreakpoint, bpState: DebugBreakpointState | undefined): string {
   const parts: string[] = []
+  if (bp.temporary && !bp.logMessage?.trim()) {
+    parts.push(
+      translate('auto.components.editor.debug.breakpointRemoveAfterHitLabel', 'Remove after hit')
+    )
+  }
   if (bpState?.message) {
     parts.push(bpState.message)
   }
@@ -95,18 +103,22 @@ class BreakpointMarker extends GutterMarker {
 
   constructor(
     readonly look: BreakpointLook,
-    readonly hint: string
+    readonly hint: string,
+    readonly temporary = false
   ) {
     super()
   }
 
   eq(other: BreakpointMarker): boolean {
-    return other.look === this.look && other.hint === this.hint
+    return (
+      other.look === this.look && other.hint === this.hint && other.temporary === this.temporary
+    )
   }
 
   toDOM(): HTMLElement {
     const el = document.createElement('span')
     el.className = `cm-debug-bp-dot cm-debug-bp-${this.look}`
+    el.classList.toggle('cm-debug-bp-temporary', this.temporary)
     if (this.hint) {
       this.disposeTooltip = attachTextTooltip(el, this.hint)
     }
@@ -137,7 +149,11 @@ function buildMarkers(state: EditorState, fileKey: string): RangeSet<BreakpointM
     }
     const bpState = stateByLine.get(bp.line)
     const look = resolveBreakpointLook(bp, bpState, dbg.breakpointsMuted, activeSession)
-    const marker = new BreakpointMarker(look, breakpointTooltip(bp, bpState))
+    const marker = new BreakpointMarker(
+      look,
+      breakpointTooltip(bp, bpState),
+      bp.temporary === true && !bp.logMessage?.trim()
+    )
     ranges.push(marker.range(state.doc.line(bp.line).from))
   }
   return RangeSet.of(ranges, true)
@@ -242,61 +258,64 @@ export function createDebugGutterExtension(
     }
   )
 
+  const domEventHandlers: NonNullable<
+    NonNullable<Parameters<typeof lineNumbers>[0]>['domEventHandlers']
+  > = {
+    mousedown(view, line, event) {
+      if (!(event instanceof MouseEvent)) {
+        return false
+      }
+      const lineNum = view.state.doc.lineAt(line.from).number
+      const dbg = useDebugSessionStore.getState()
+      const existing = dbg.breakpointsByFile[fileKey]?.find((b) => b.line === lineNum)
+      if (event.button === 1) {
+        if (!existing) {
+          return false
+        }
+        void dbg.updateBreakpoint(filePath, lineNum, { enabled: !existing.enabled }, fileKey)
+        return true
+      }
+      if (event.button !== 0 || (!existing && !breakpointLineHasCode(view.state, lineNum))) {
+        return false
+      }
+      if (existing && (event.altKey || event.shiftKey)) {
+        return true
+      }
+      if (!existing && event.shiftKey) {
+        void dbg.toggleBreakpoint(filePath, lineNum, fileKey)
+        onOpenPopover({
+          fileKey,
+          filePath,
+          line: lineNum,
+          x: event.clientX,
+          y: event.clientY,
+          focusLog: true
+        })
+        return true
+      }
+      void dbg.toggleBreakpoint(filePath, lineNum, fileKey, { temporary: event.altKey })
+      return true
+    },
+    contextmenu(view, line, event) {
+      if (!(event instanceof MouseEvent)) {
+        return false
+      }
+      const lineNum = view.state.doc.lineAt(line.from).number
+      const dbg = useDebugSessionStore.getState()
+      const existing = dbg.breakpointsByFile[fileKey]?.find((b) => b.line === lineNum)
+      if (!existing) {
+        return false
+      }
+      onOpenPopover({ fileKey, filePath, line: lineNum, x: event.clientX, y: event.clientY })
+      return true
+    }
+  }
   const bpGutter = gutter({
     class: 'cm-debug-breakpoint-gutter',
     markers: (view) => view.state.field(markerField),
     initialSpacer: () => new BreakpointMarker('normal', ''),
-    domEventHandlers: {
-      mousedown(view, line, event) {
-        if (!(event instanceof MouseEvent)) {
-          return false
-        }
-        const lineNum = view.state.doc.lineAt(line.from).number
-        const dbg = useDebugSessionStore.getState()
-        const existing = dbg.breakpointsByFile[fileKey]?.find((b) => b.line === lineNum)
-        if (event.button === 1) {
-          if (!existing) {
-            return false
-          }
-          event.preventDefault()
-          void dbg.updateBreakpoint(filePath, lineNum, { enabled: !existing.enabled }, fileKey)
-          return true
-        }
-        if (event.button !== 0) {
-          return false
-        }
-        event.preventDefault()
-        if (!existing && event.shiftKey) {
-          void dbg.toggleBreakpoint(filePath, lineNum, fileKey)
-          onOpenPopover({
-            fileKey,
-            filePath,
-            line: lineNum,
-            x: event.clientX,
-            y: event.clientY,
-            focusLog: true
-          })
-          return true
-        }
-        void dbg.toggleBreakpoint(filePath, lineNum, fileKey)
-        return true
-      },
-      contextmenu(view, line, event) {
-        if (!(event instanceof MouseEvent)) {
-          return false
-        }
-        event.preventDefault()
-        const lineNum = view.state.doc.lineAt(line.from).number
-        const dbg = useDebugSessionStore.getState()
-        const existing = dbg.breakpointsByFile[fileKey]?.find((b) => b.line === lineNum)
-        if (!existing) {
-          void dbg.toggleBreakpoint(filePath, lineNum, fileKey)
-        }
-        onOpenPopover({ fileKey, filePath, line: lineNum, x: event.clientX, y: event.clientY })
-        return true
-      }
-    }
+    domEventHandlers
   })
 
-  return [markerField, syncPlugin, bpGutter]
+  return [markerField, syncPlugin, bpGutter, lineNumbers({ domEventHandlers })]
 }

@@ -10,6 +10,7 @@ export type DebugBreakpoint = {
   hitCondition?: string | null
   logMessage?: string | null
   enabled: boolean
+  temporary?: boolean
 }
 
 export type DebugBreakpointState = {

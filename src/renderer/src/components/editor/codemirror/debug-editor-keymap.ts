@@ -1,6 +1,7 @@
 import type { Extension } from '@codemirror/state'
 import { keymap, type EditorView } from '@codemirror/view'
 import { useDebugSessionStore } from '@/store/debug/use-debug-session-store'
+import { breakpointLineHasCode } from './breakpoint-code-line'
 import { createDebugGutterExtension, type BreakpointPopoverRequest } from './breakpoint-gutter'
 import {
   createDebugInlineValuesExtension,
@@ -89,18 +90,26 @@ export function createSaveAndDebugKeymap(getContext: () => SaveAndDebugContext):
         return true
       }
     },
-    {
-      key: 'F9',
-      run: (view) => {
+    ...['F9', 'Shift-F9'].map((key) => ({
+      key,
+      run: (view: EditorView) => {
         const ctx = getContext()
         if (!ctx.launchDebug) {
           return false
         }
         const line = view.state.doc.lineAt(view.state.selection.main.head).number
-        void useDebugSessionStore.getState().toggleBreakpoint(ctx.filePath, line, ctx.fileKey)
+        const debug = useDebugSessionStore.getState()
+        if (
+          debug.breakpointsByFile[ctx.fileKey]?.some((bp) => bp.line === line) ||
+          breakpointLineHasCode(view.state, line)
+        ) {
+          void debug.toggleBreakpoint(ctx.filePath, line, ctx.fileKey, {
+            temporary: key === 'Shift-F9'
+          })
+        }
         return true
       }
-    },
+    })),
     {
       key: 'Shift-F5',
       run: () => {
