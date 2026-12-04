@@ -249,6 +249,10 @@ function RightSidebarInner({
     ]
   )
 
+  if (onLeft && !rightSidebarOpen) {
+    return <div ref={containerRef} data-tools-sidebar={side} hidden />
+  }
+
   const sideActivityBarIcons = visibleItems.map((item) => (
     <SortableActivityButton
       key={item.id}
