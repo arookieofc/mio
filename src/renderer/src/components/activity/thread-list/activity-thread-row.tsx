@@ -129,7 +129,7 @@ export const ActivityThreadRow = React.memo(function ActivityThreadRow({
             type="button"
             aria-current={selected ? 'true' : undefined}
             onClick={(event) => onSelect(thread, event)}
-            className="flex h-7 w-full min-w-0 cursor-pointer items-center gap-1.5 rounded-md px-1.5 text-left text-xs outline-none focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-ring"
+            className="flex h-7 w-full min-w-0 cursor-pointer items-center gap-1.5 rounded-md ps-7 pe-1.5 text-left text-xs outline-none focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-ring"
           >
             <ThreadAgentStateIndicator thread={thread} />
             <span className={cn('min-w-0 truncate', thread.unread && 'font-semibold')}>
