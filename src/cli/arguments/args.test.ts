@@ -18,6 +18,20 @@ describe('parseArgs', () => {
     expect(() => validateCommandAndFlags(COMMAND_SPECS, parsed)).not.toThrow()
   })
 
+  it.each([
+    [['terminal', 'send', '--text', 'hi', '--enter=true'], 'enter'],
+    [['orchestration', 'reset', '--all=false'], 'all'],
+    [['bot', 'reply', '--leave-thread=false'], 'leave-thread'],
+    [['terminal', 'send', '--text', 'hi', '--interrupt=yes'], 'interrupt'],
+    [['worktree', 'set', '--worktree', 'active', '--unread=x'], 'unread']
+  ])('refuses a value for the switch in %j', (argv, flag) => {
+    const paths = COMMAND_SPECS.map((spec) => spec.path)
+    const parsed = parseArgs(argv, paths, COMMAND_SPECS)
+
+    expect(() => validateCommandAndFlags(COMMAND_SPECS, parsed)).toThrow(
+      `--${flag} does not take a value.`
+    )
+  })
   it('preserves a selector value that is also a registered command', () => {
     const parsed = parseArgs(
       ['--environment', 'status', 'worktree', 'list'],
