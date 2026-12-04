@@ -118,13 +118,23 @@ export const ORCHESTRATION_COMMAND_SPECS: CommandSpec[] = [
   {
     path: ['orchestration', 'task-list'],
     summary: 'List orchestration tasks',
+    booleanFlags: ['graph'],
     usage:
-      'mio orchestration task-list [--status <status>] [--ready] [--brief] [--run <run_id>] [--from <handle>] [--json]',
-    allowedFlags: [...GLOBAL_FLAGS, 'status', 'ready', 'brief', 'run', 'from'],
+      'mio orchestration task-list [--status <status>] [--ready] [--brief] [--graph] [--run <run_id>] [--from <handle>] [--json]',
+    allowedFlags: [...GLOBAL_FLAGS, 'status', 'ready', 'brief', 'graph', 'run', 'from'],
     identityFlagRoles: { from: 'caller' },
     notes: [
       'Rows show id, status, and title; --full adds each spec and result, where --brief collapses whitespace and caps each spec at 160 characters.'
     ]
+  },
+  {
+    path: ['orchestration', 'task-route'],
+    summary: 'Route a completed workflow visit',
+    booleanFlags: ['finish'],
+    usage:
+      'mio orchestration task-route --id <task_id> (--next <node[,node...]> | --finish | --hold <reason>) [--run <run_id>] [--from <handle>] [--retry-request <id>] [--json]',
+    allowedFlags: [...GLOBAL_FLAGS, 'id', 'next', 'finish', 'hold', 'run', 'from', 'retry-request'],
+    identityFlagRoles: { from: 'caller' }
   },
   {
     path: ['orchestration', 'task-update'],

@@ -165,6 +165,7 @@ export function listTasksWithDispatch(
     status?: TaskStatus
     ready?: boolean
     runId?: string
+    includeSettled?: boolean
   }
 ): (TaskRow & {
   assignee_handle: string | null
@@ -187,16 +188,17 @@ export function listTasksWithDispatch(
     SELECT
       t.*,
       d.assignee_handle AS assignee_handle,
-      d.id              AS dispatch_id
+      ${filter?.includeSettled ? 'COALESCE(placement.dispatch_id, d.id)' : 'd.id'} AS dispatch_id
     FROM tasks t
     LEFT JOIN dispatch_contexts d ON d.rowid = (
       SELECT candidate.rowid
       FROM dispatch_contexts candidate
       WHERE candidate.task_id = t.id
-        AND candidate.status IN ('pending', 'dispatched')
+        ${filter?.includeSettled ? '' : "AND candidate.status IN ('pending', 'dispatched')"}
       ORDER BY candidate.rowid DESC
       LIMIT 1
     )
+    ${filter?.includeSettled ? 'LEFT JOIN remote_placements placement ON placement.task_id = t.id' : ''}
     ${where}
     ORDER BY t.created_at
   `
