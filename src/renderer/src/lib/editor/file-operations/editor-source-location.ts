@@ -55,7 +55,7 @@ export function openEditorSource(
       language: detectLanguage(filePath),
       mode: 'edit'
     },
-    { executionHostId, focusEditor: true, suppressActiveRuntimeFallback: true }
+    { executionHostId, focusEditor: true, suppressActiveRuntimeFallback: environmentId === null }
   )
   const next = useAppStore.getState()
   if (

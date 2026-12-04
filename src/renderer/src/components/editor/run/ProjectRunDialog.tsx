@@ -1,6 +1,8 @@
+import type { WorkspacePanelRequest } from '../workspace-panel/workspace-panel-state'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Play, RefreshCw } from 'lucide-react'
 import { useAppStore } from '@/store'
+import { SecuritySurface } from '@/components/ui/security-surface'
 import { Button } from '@/components/ui/button'
 import {
   Select,
@@ -51,7 +53,7 @@ export default function ProjectRunDialog() {
         }
       }}
     >
-      <DialogContent size="list" showCloseButton phoneSheet scrollable>
+      <DialogContent surface="security" size="list" showCloseButton phoneSheet scrollable>
         <DialogHeader>
           <DialogTitle>{t('projectRun.title', 'Run and Test')}</DialogTitle>
           <DialogDescription>
@@ -71,17 +73,19 @@ export default function ProjectRunDialog() {
   )
 }
 
-function RunWorkspace({
+export function RunWorkspace({
   host,
   worktreeId,
-  sourceTest
+  sourceTest,
+  panel
 }: {
   host: ExecutionHostId
   worktreeId: string
   sourceTest?: SourceTestLaunch
+  panel?: WorkspacePanelRequest
 }) {
   const t = useTranslate()
-  const [client] = useState(() => projectRunClient(worktreeId, host))
+  const [client] = useState(() => projectRunClient(worktreeId, host, panel))
   if (client) {
     return sourceTest ? (
       <SourceTestRunControls client={client} launch={sourceTest} />
@@ -181,16 +185,18 @@ function RunControls({ client }: { client: ProjectRunClient }) {
   }
   if (restricted) {
     return (
-      <RunTrustPrompt
-        root={restricted}
-        busy={busy}
-        error={error}
-        onTrust={() => void trust()}
-        onRefresh={() => {
-          setError('')
-          refresh((value) => value + 1)
-        }}
-      />
+      <SecuritySurface>
+        <RunTrustPrompt
+          root={restricted}
+          busy={busy}
+          error={error}
+          onTrust={() => void trust()}
+          onRefresh={() => {
+            setError('')
+            refresh((value) => value + 1)
+          }}
+        />
+      </SecuritySurface>
     )
   }
   return (
