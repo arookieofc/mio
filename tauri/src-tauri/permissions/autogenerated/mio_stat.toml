@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-mio-stat"
+description = "Enables the mio_stat command without any pre-configured scope."
+commands.allow = ["mio_stat"]
+
+[[permission]]
+identifier = "deny-mio-stat"
+description = "Denies the mio_stat command without any pre-configured scope."
+commands.deny = ["mio_stat"]

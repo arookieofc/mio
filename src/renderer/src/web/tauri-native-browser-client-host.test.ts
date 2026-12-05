@@ -149,7 +149,7 @@ describe('Tauri browser client host', () => {
     })
     expect(readTauriBrowserClientHostForTest('env-1')?.pages.has('page-1')).toBe(true)
     expect(native.invoke).toHaveBeenCalledWith(
-      'poc_browser_client_route_note_authority',
+      'mio_browser_client_route_note_authority',
       expect.objectContaining({
         args: expect.objectContaining({
           environmentId: 'env-1',
@@ -192,7 +192,7 @@ describe('Tauri browser client host', () => {
     )
     await vi.waitFor(() => {
       expect(native.invoke).toHaveBeenCalledWith(
-        'poc_browser_navigate',
+        'mio_browser_navigate',
         expect.objectContaining({ args: { browserPageId: 'page-1', url: 'https://example.com' } })
       )
     })
@@ -214,7 +214,7 @@ describe('Tauri browser client host', () => {
       )
     })
     expect(native.invoke).toHaveBeenCalledWith(
-      'poc_browser_cdp',
+      'mio_browser_cdp',
       expect.objectContaining({
         args: expect.objectContaining({ browserPageId: 'page-1', method: 'Accessibility.enable' })
       })

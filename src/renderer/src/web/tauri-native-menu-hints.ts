@@ -1,7 +1,7 @@
 // Why: Electron rebuilds its application menu on every keybinding and locale
 // update so labels and shortcut hints track the live registry; the Tauri menu
 // is built once, so the renderer pushes each change back through
-// `poc_menu_set_hints`. `baseText` is the i18n-aware label, `hint` is the
+// `mio_menu_set_hints`. `baseText` is the i18n-aware label, `hint` is the
 // rendered chord list or null to clear.
 import { useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -155,6 +155,6 @@ export function useTauriMenuText(): void {
       return
     }
     lastFingerprint.current = fingerprint
-    void invokeNative('poc_menu_set_hints', { args: { updates } }).catch(() => {})
+    void invokeNative('mio_menu_set_hints', { args: { updates } }).catch(() => {})
   }, [keybindings, i18n.language])
 }

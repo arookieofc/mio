@@ -78,13 +78,13 @@ const NON_UNIT_TEST_RUNNERS = [
     mirrors: ['vitest run']
   })),
   {
-    name: 'tauri-poc scripts node:test (pnpm test:tauri-scripts)',
+    name: 'tauri scripts node:test (pnpm test:tauri-scripts)',
     manual: true,
-    include: ['tauri-poc/scripts/*.test.mjs'],
+    include: ['tauri/scripts/*.test.mjs'],
     sources: ['package.json'],
     mirrors: [
-      'tauri-poc/scripts/dev-app-supervisor.test.mjs',
-      'tauri-poc/scripts/runtime-supervisor.test.mjs'
+      'tauri/scripts/dev-app-supervisor.test.mjs',
+      'tauri/scripts/runtime-supervisor.test.mjs'
     ]
   }
 ]

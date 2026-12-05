@@ -11,7 +11,7 @@ export function createTauriNativeMobileApi(): Partial<MobileApi> {
     return {}
   }
   const call = <T>(action: string, args?: PairingActionArgs): Promise<T> =>
-    invokeNative<T>('poc_mobile_pairing', { request: { ...args, action } })
+    invokeNative<T>('mio_mobile_pairing', { request: { ...args, action } })
   return {
     listNetworkInterfaces: () => call('interfaces'),
     getPairingQR: (args) => call('pair', args),

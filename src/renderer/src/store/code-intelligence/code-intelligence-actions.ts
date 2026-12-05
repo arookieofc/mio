@@ -179,7 +179,7 @@ export async function executeCodeNavigation(
     return null
   }
   const result = await invokeNative<CodeNavigationResult>(
-    action === 'references' ? 'poc_lsp_references' : 'poc_lsp_definition',
+    action === 'references' ? 'mio_lsp_references' : 'mio_lsp_definition',
     {
       filePath: params.filePath,
       workspaceRoot: params.workspaceRoot,
@@ -199,7 +199,7 @@ export async function executeLspPrepareRename(
   if (!isTauriNativeHost()) {
     return null
   }
-  return invokeNative<CodePrepareRename | null>('poc_lsp_prepare_rename', {
+  return invokeNative<CodePrepareRename | null>('mio_lsp_prepare_rename', {
     filePath: params.filePath,
     workspaceRoot: params.workspaceRoot,
     language: params.language,
@@ -215,7 +215,7 @@ export async function executeCodeRenameCommit(
   readLiveBuffer: (key: string) => string | null
 ): Promise<string | null> {
   if (req.lspAvailable && isTauriNativeHost()) {
-    const edit = await invokeNative<CodeWorkspaceEdit | null>('poc_lsp_rename', {
+    const edit = await invokeNative<CodeWorkspaceEdit | null>('mio_lsp_rename', {
       filePath: req.filePath,
       workspaceRoot: req.workspaceRoot,
       language: req.language,

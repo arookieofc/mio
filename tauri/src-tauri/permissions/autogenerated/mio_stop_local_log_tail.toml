@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-mio-stop-local-log-tail"
+description = "Enables the mio_stop_local_log_tail command without any pre-configured scope."
+commands.allow = ["mio_stop_local_log_tail"]
+
+[[permission]]
+identifier = "deny-mio-stop-local-log-tail"
+description = "Denies the mio_stop_local_log_tail command without any pre-configured scope."
+commands.deny = ["mio_stop_local_log_tail"]

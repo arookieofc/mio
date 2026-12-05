@@ -136,7 +136,7 @@ export function createCodeIntelligenceExtension(
         if (live !== undefined) {
           hover = live ? { markdown: live.contents.value } : null
         } else if (local) {
-          hover = await invokeNative<CodeHover | null>('poc_lsp_hover', {
+          hover = await invokeNative<CodeHover | null>('mio_lsp_hover', {
             filePath: ctx.filePath,
             workspaceRoot: ctx.workspaceRoot,
             language: ctx.language,
@@ -220,7 +220,7 @@ export function createCodeCompletionSource(
     }
     if (isTauriNativeHost() && (result === 'legacy' || result.allowNative)) {
       const { line, column } = posToLineCol(context.state.doc, context.pos)
-      const items = await invokeNative<CodeCompletionItem[]>('poc_lsp_completion', {
+      const items = await invokeNative<CodeCompletionItem[]>('mio_lsp_completion', {
         filePath: ctx.filePath,
         workspaceRoot: ctx.workspaceRoot,
         language: ctx.language,

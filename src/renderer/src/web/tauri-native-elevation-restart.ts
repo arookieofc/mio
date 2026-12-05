@@ -11,7 +11,7 @@ export async function consumeElevationRestartRequest(): Promise<void> {
   }
   let requested = false
   try {
-    requested = await invokeNative<boolean>('poc_take_elevation_restart_request')
+    requested = await invokeNative<boolean>('mio_take_elevation_restart_request')
   } catch {
     return
   }

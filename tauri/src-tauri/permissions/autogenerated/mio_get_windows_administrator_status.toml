@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-mio-get-windows-administrator-status"
+description = "Enables the mio_get_windows_administrator_status command without any pre-configured scope."
+commands.allow = ["mio_get_windows_administrator_status"]
+
+[[permission]]
+identifier = "deny-mio-get-windows-administrator-status"
+description = "Denies the mio_get_windows_administrator_status command without any pre-configured scope."
+commands.deny = ["mio_get_windows_administrator_status"]

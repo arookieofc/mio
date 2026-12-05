@@ -41,7 +41,7 @@ describe('syncTauriMinimizeToTray', () => {
     native.nativeHost = true
     native.invoke.mockResolvedValue(undefined)
     await syncTauriMinimizeToTray(true)
-    expect(native.invoke).toHaveBeenCalledWith('poc_set_minimize_to_tray', {
+    expect(native.invoke).toHaveBeenCalledWith('mio_set_minimize_to_tray', {
       enabled: true
     })
   })

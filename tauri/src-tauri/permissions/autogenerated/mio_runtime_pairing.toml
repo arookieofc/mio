@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-mio-runtime-pairing"
+description = "Enables the mio_runtime_pairing command without any pre-configured scope."
+commands.allow = ["mio_runtime_pairing"]
+
+[[permission]]
+identifier = "deny-mio-runtime-pairing"
+description = "Denies the mio_runtime_pairing command without any pre-configured scope."
+commands.deny = ["mio_runtime_pairing"]

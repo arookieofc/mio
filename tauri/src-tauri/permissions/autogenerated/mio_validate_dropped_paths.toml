@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-mio-validate-dropped-paths"
+description = "Enables the mio_validate_dropped_paths command without any pre-configured scope."
+commands.allow = ["mio_validate_dropped_paths"]
+
+[[permission]]
+identifier = "deny-mio-validate-dropped-paths"
+description = "Denies the mio_validate_dropped_paths command without any pre-configured scope."
+commands.deny = ["mio_validate_dropped_paths"]

@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-mio-workspace-space-open"
+description = "Enables the mio_workspace_space_open command without any pre-configured scope."
+commands.allow = ["mio_workspace_space_open"]
+
+[[permission]]
+identifier = "deny-mio-workspace-space-open"
+description = "Denies the mio_workspace_space_open command without any pre-configured scope."
+commands.deny = ["mio_workspace_space_open"]

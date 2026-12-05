@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-mio-browser-create"
+description = "Enables the mio_browser_create command without any pre-configured scope."
+commands.allow = ["mio_browser_create"]
+
+[[permission]]
+identifier = "deny-mio-browser-create"
+description = "Denies the mio_browser_create command without any pre-configured scope."
+commands.deny = ["mio_browser_create"]

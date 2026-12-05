@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-mio-toggle-maximize"
+description = "Enables the mio_toggle_maximize command without any pre-configured scope."
+commands.allow = ["mio_toggle_maximize"]
+
+[[permission]]
+identifier = "deny-mio-toggle-maximize"
+description = "Denies the mio_toggle_maximize command without any pre-configured scope."
+commands.deny = ["mio_toggle_maximize"]

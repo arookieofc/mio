@@ -41,7 +41,7 @@ async function stageUploadChunk(
   if (uploadId) {
     args.uploadId = uploadId
   }
-  const result = await invokeNative<unknown>('poc_browser_stage_upload_chunk', { args }).catch(
+  const result = await invokeNative<unknown>('mio_browser_stage_upload_chunk', { args }).catch(
     () => {
       throw new Error('browser_cdp_error')
     }
@@ -62,7 +62,7 @@ async function stageUploadChunk(
 async function discardStagedUpload(uploadId: string): Promise<void> {
   // Bare-param command: the Rust side takes upload_id directly, not an
   // args struct, so a wrapped payload is rejected and staging dirs leak.
-  await invokeNative<unknown>('poc_browser_discard_staged_upload', { uploadId }).catch(() => {})
+  await invokeNative<unknown>('mio_browser_discard_staged_upload', { uploadId }).catch(() => {})
 }
 
 async function pullRemoteFileToStaging(
@@ -175,7 +175,7 @@ async function selectorCenter(
 type RelayChunk = { contentBase64: string; bytesRead: number; eof: boolean }
 
 async function relayDownloadChunk(savePath: string, offset: number): Promise<RelayChunk> {
-  const result = await invokeNative<unknown>('poc_browser_relay_download_chunk', {
+  const result = await invokeNative<unknown>('mio_browser_relay_download_chunk', {
     args: { savePath, offset, length: BROWSER_CLIENT_FILE_CHANNEL_CHUNK_MAX_BYTES }
   }).catch(() => {
     throw new Error('browser_cdp_error')
@@ -193,7 +193,7 @@ async function relayDownloadChunk(savePath: string, offset: number): Promise<Rel
 
 async function cleanupRelayedDownload(savePath: string): Promise<void> {
   // Bare-param command like discard above: save_path travels unwrapped.
-  await invokeNative<unknown>('poc_browser_cleanup_relayed_download', { savePath }).catch(() => {})
+  await invokeNative<unknown>('mio_browser_cleanup_relayed_download', { savePath }).catch(() => {})
 }
 
 export async function downloadTauriBrowserFile(

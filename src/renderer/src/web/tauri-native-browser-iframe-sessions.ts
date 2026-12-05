@@ -114,7 +114,7 @@ export function createTauriSessionCdpSender(
     method: string,
     params: Record<string, unknown> = {}
   ): Promise<unknown> => {
-    const envelope = await invokeNative<unknown>('poc_browser_cdp_session', {
+    const envelope = await invokeNative<unknown>('mio_browser_cdp_session', {
       args: { browserPageId, sessionId, method, params }
     }).catch(() => {
       throw new Error('browser_cdp_error')

@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-mio-debug-discover-launch-configs"
+description = "Enables the mio_debug_discover_launch_configs command without any pre-configured scope."
+commands.allow = ["mio_debug_discover_launch_configs"]
+
+[[permission]]
+identifier = "deny-mio-debug-discover-launch-configs"
+description = "Denies the mio_debug_discover_launch_configs command without any pre-configured scope."
+commands.deny = ["mio_debug_discover_launch_configs"]

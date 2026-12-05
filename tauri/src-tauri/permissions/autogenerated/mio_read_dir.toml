@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-mio-read-dir"
+description = "Enables the mio_read_dir command without any pre-configured scope."
+commands.allow = ["mio_read_dir"]
+
+[[permission]]
+identifier = "deny-mio-read-dir"
+description = "Denies the mio_read_dir command without any pre-configured scope."
+commands.deny = ["mio_read_dir"]

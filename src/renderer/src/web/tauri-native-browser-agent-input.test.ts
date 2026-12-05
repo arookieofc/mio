@@ -13,7 +13,7 @@ vi.mock('./tauri-native-host', () => ({
   isTauriNativeHost: () => host.available,
   invokeNative: (...args: unknown[]) => {
     host.calls.push(args)
-    if (host.failBegin && args[0] === 'poc_browser_agent_input_begin') {
+    if (host.failBegin && args[0] === 'mio_browser_agent_input_begin') {
       return Promise.reject(new Error('denied'))
     }
     return Promise.resolve()
@@ -35,8 +35,8 @@ describe('withTauriAgentBrowserInput', () => {
     })
     expect(result).toBe(42)
     expect(host.calls).toEqual([
-      ['poc_browser_agent_input_begin', { args: { browserPageId: 'page-1' } }],
-      ['poc_browser_agent_input_end', { args: { browserPageId: 'page-1' } }]
+      ['mio_browser_agent_input_begin', { args: { browserPageId: 'page-1' } }],
+      ['mio_browser_agent_input_end', { args: { browserPageId: 'page-1' } }]
     ])
     expect(order).toEqual(['run'])
   })
@@ -46,8 +46,8 @@ describe('withTauriAgentBrowserInput', () => {
       withTauriAgentBrowserInput('page-1', () => Promise.reject(new Error('boom')))
     ).rejects.toThrow('boom')
     expect(host.calls).toEqual([
-      ['poc_browser_agent_input_begin', { args: { browserPageId: 'page-1' } }],
-      ['poc_browser_agent_input_end', { args: { browserPageId: 'page-1' } }]
+      ['mio_browser_agent_input_begin', { args: { browserPageId: 'page-1' } }],
+      ['mio_browser_agent_input_end', { args: { browserPageId: 'page-1' } }]
     ])
   })
 
@@ -56,7 +56,7 @@ describe('withTauriAgentBrowserInput', () => {
     const result = await withTauriAgentBrowserInput('page-1', async () => 'ok')
     expect(result).toBe('ok')
     expect(host.calls).toEqual([
-      ['poc_browser_agent_input_begin', { args: { browserPageId: 'page-1' } }]
+      ['mio_browser_agent_input_begin', { args: { browserPageId: 'page-1' } }]
     ])
   })
 

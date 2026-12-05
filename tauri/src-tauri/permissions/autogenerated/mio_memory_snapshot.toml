@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-mio-memory-snapshot"
+description = "Enables the mio_memory_snapshot command without any pre-configured scope."
+commands.allow = ["mio_memory_snapshot"]
+
+[[permission]]
+identifier = "deny-mio-memory-snapshot"
+description = "Denies the mio_memory_snapshot command without any pre-configured scope."
+commands.deny = ["mio_memory_snapshot"]

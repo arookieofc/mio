@@ -121,7 +121,7 @@ export async function executeTauriBrowserClientHostPageCommand(
             : {})
         })
         if (event.command.type === 'restorePage' && event.command.url) {
-          await invokeNative('poc_browser_navigate', {
+          await invokeNative('mio_browser_navigate', {
             args: { browserPageId: event.browserPageId, url: event.command.url }
           })
           record.pages.get(event.browserPageId)!.currentUrl = event.command.url
@@ -136,7 +136,7 @@ export async function executeTauriBrowserClientHostPageCommand(
         return { status: 'completed' }
       }
       case 'navigate': {
-        await invokeNative('poc_browser_navigate', {
+        await invokeNative('mio_browser_navigate', {
           args: { browserPageId: event.browserPageId, url: event.command.url }
         })
         const page = record.pages.get(event.browserPageId)
@@ -159,7 +159,7 @@ export async function executeTauriBrowserClientHostPageCommand(
           retireTauriBrowserClientAutomation(event.browserPageId, page.pageHostGeneration)
           record.pages.delete(event.browserPageId)
         } else {
-          await invokeNative('poc_browser_close', {
+          await invokeNative('mio_browser_close', {
             args: { browserPageId: event.browserPageId }
           }).catch(() => {})
           retireTauriBrowserClientAutomation(event.browserPageId)

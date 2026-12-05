@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-mio-unwatch-worktree"
+description = "Enables the mio_unwatch_worktree command without any pre-configured scope."
+commands.allow = ["mio_unwatch_worktree"]
+
+[[permission]]
+identifier = "deny-mio-unwatch-worktree"
+description = "Denies the mio_unwatch_worktree command without any pre-configured scope."
+commands.deny = ["mio_unwatch_worktree"]

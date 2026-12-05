@@ -12,7 +12,7 @@ export function runLocalWorkflowCommand(input: {
   shell?: string | null
   timeoutSecs?: number | null
 }): Promise<WorkflowCommandResult> {
-  return invokeNative<WorkflowCommandResult>('poc_run_workflow_command', {
+  return invokeNative<WorkflowCommandResult>('mio_run_workflow_command', {
     args: {
       workdir: input.workdir,
       command: input.command,

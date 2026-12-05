@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-mio-doc-preview-mint-grant"
+description = "Enables the mio_doc_preview_mint_grant command without any pre-configured scope."
+commands.allow = ["mio_doc_preview_mint_grant"]
+
+[[permission]]
+identifier = "deny-mio-doc-preview-mint-grant"
+description = "Denies the mio_doc_preview_mint_grant command without any pre-configured scope."
+commands.deny = ["mio_doc_preview_mint_grant"]

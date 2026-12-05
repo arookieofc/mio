@@ -99,7 +99,7 @@ export async function applyWorkspaceEditInMio(
     }
     let baseText = state.editorDrafts[openTab.id] ?? liveBufferReader?.(openTab.id) ?? null
     if (baseText === null && isTauriNativeHost()) {
-      const read = await invokeNative<{ content: string; isBinary?: boolean }>('poc_read_file', {
+      const read = await invokeNative<{ content: string; isBinary?: boolean }>('mio_read_file', {
         filePath: openTab.filePath
       }).catch(() => null)
       if (read && !read.isBinary) {
@@ -120,7 +120,7 @@ export async function applyWorkspaceEditInMio(
   }
 
   if (closedFiles.length > 0 && isTauriNativeHost()) {
-    const modified = await invokeNative<string[]>('poc_lsp_apply_workspace_edit', {
+    const modified = await invokeNative<string[]>('mio_lsp_apply_workspace_edit', {
       files: closedFiles
     })
     filesUpdated += modified.length

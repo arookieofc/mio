@@ -56,7 +56,7 @@ export function createTauriNativeUpdaterApi(): NativeUpdaterApi | undefined {
     const delayDays = options?.ignoreUpdateDelay
       ? 0
       : normalizeUpdateDelayDays((await window.api?.settings?.get())?.updateDelayDays)
-    await invokeNative<NativeUpdaterStatus>('poc_updater_check', {
+    await invokeNative<NativeUpdaterStatus>('mio_updater_check', {
       args: {
         userInitiated: true,
         ...(delayDays ? { delayDays } : {}),
@@ -78,27 +78,27 @@ export function createTauriNativeUpdaterApi(): NativeUpdaterApi | undefined {
   })
 
   return {
-    getVersion: () => invokeNative<string>('poc_updater_get_version'),
+    getVersion: () => invokeNative<string>('mio_updater_get_version'),
     getStatus: async () => mapNativeUpdaterStatus(await getNativeStatus()),
     check: runCheck,
     download: async () => {
-      await invokeNative<NativeUpdaterStatus>('poc_updater_download')
+      await invokeNative<NativeUpdaterStatus>('mio_updater_download')
     },
     quitAndInstall: async () => {
       await installUpdate()
     },
     dismissNudge: async () => {
-      await invokeNative<void>('poc_updater_dismiss_nudge')
+      await invokeNative<void>('mio_updater_dismiss_nudge')
     },
     dismissAvailableUpdate: async () => {
-      await invokeNative<void>('poc_updater_dismiss_available_update')
+      await invokeNative<void>('mio_updater_dismiss_available_update')
     },
     getLinuxPackageInstallInstructions: () =>
       Promise.reject(new Error('Linux package install recovery is not available in Tauri yet.')),
     showLinuxPackage: () =>
       Promise.reject(new Error('Linux package install recovery is not available in Tauri yet.')),
     listBuilds: (channel: ReleaseChannel, options?: { force?: boolean }) =>
-      invokeNative<ReleaseBuildListResult>('poc_updater_list_builds', {
+      invokeNative<ReleaseBuildListResult>('mio_updater_list_builds', {
         args: { channel, force: options?.force === true }
       }),
     onStatus: (callback) =>
@@ -112,7 +112,7 @@ export function createTauriNativeUpdaterApi(): NativeUpdaterApi | undefined {
 }
 
 async function getNativeStatus(): Promise<NativeUpdaterStatus> {
-  return invokeNative<NativeUpdaterStatus>('poc_updater_get_status')
+  return invokeNative<NativeUpdaterStatus>('mio_updater_get_status')
 }
 
 function mapNativeUpdaterStatus(status: NativeUpdaterStatus): UpdateStatus {
@@ -165,7 +165,7 @@ function mapChangelog(changelog: NativeChangelog | null): ChangelogData | null {
 function installUpdate(expectedVersion?: string): Promise<void> {
   return prepareAndInvokeAppRestart(
     window,
-    () => invokeNative<void>('poc_updater_quit_and_install', { expectedVersion }),
+    () => invokeNative<void>('mio_updater_quit_and_install', { expectedVersion }),
     () => window.api.app.awaitBeforeUnloadCheckpoint()
   )
 }
@@ -182,14 +182,14 @@ export function scheduleTauriUpdateChecks(): () => void {
         return
       }
       const settings = await window.api.settings.get()
-      const status = await invokeNative<NativeUpdaterStatus>('poc_updater_check', {
+      const status = await invokeNative<NativeUpdaterStatus>('mio_updater_check', {
         args: {
           userInitiated: false,
           delayDays: normalizeUpdateDelayDays(settings.updateDelayDays)
         }
       })
       if (!disposed && status.state === 'available' && settings.automaticUpdates) {
-        await invokeNative('poc_updater_download', { expectedVersion: status.version })
+        await invokeNative('mio_updater_download', { expectedVersion: status.version })
         if (!disposed && (await window.api.settings.get()).automaticUpdates) {
           await installUpdate(status.version)
         }

@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-mio-mobile-pairing"
+description = "Enables the mio_mobile_pairing command without any pre-configured scope."
+commands.allow = ["mio_mobile_pairing"]
+
+[[permission]]
+identifier = "deny-mio-mobile-pairing"
+description = "Denies the mio_mobile_pairing command without any pre-configured scope."
+commands.deny = ["mio_mobile_pairing"]

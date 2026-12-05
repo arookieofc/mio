@@ -112,7 +112,7 @@ describe('Tauri client-route cookie import', () => {
     ).resolves.toEqual({})
     expect(native.invoke).toHaveBeenCalledTimes(1)
     expect(native.invoke).toHaveBeenCalledWith(
-      'poc_browser_client_route_list_sources',
+      'mio_browser_client_route_list_sources',
       expect.objectContaining({ args: { environmentId: 'env-unknown' } })
     )
   })
@@ -121,10 +121,10 @@ describe('Tauri client-route cookie import', () => {
     await hostEnvironmentWithPage('env-1')
     const api = createTauriNativeBrowserSessionApi()
     native.invoke.mockImplementation(async (command: string) => {
-      if (command === 'poc_browser_session_detect_browsers') {
+      if (command === 'mio_browser_session_detect_browsers') {
         return [{ family: 'chrome', label: 'Chrome', profiles: [], selectedProfile: 'Default' }]
       }
-      if (command === 'poc_browser_client_route_import_from_browser') {
+      if (command === 'mio_browser_client_route_import_from_browser') {
         return {
           ok: true,
           profileId: 'default',
@@ -152,7 +152,7 @@ describe('Tauri client-route cookie import', () => {
     })
     expect(result).toMatchObject({ ok: true })
     expect(native.invoke).toHaveBeenCalledWith(
-      'poc_browser_client_route_import_from_browser',
+      'mio_browser_client_route_import_from_browser',
       expect.objectContaining({
         args: {
           environmentId: 'env-1',
@@ -174,7 +174,7 @@ describe('Tauri client-route cookie import', () => {
     await hostEnvironmentWithPage('env-1')
     const api = createTauriNativeBrowserSessionApi()
     native.invoke.mockImplementation(async (command: string) => {
-      if (command === 'poc_browser_client_route_import_from_browser') {
+      if (command === 'mio_browser_client_route_import_from_browser') {
         return { ok: true, profileId: 'default' }
       }
       return undefined
@@ -201,7 +201,7 @@ describe('Tauri client-route cookie import', () => {
       release = resolve
     })
     native.invoke.mockImplementation(async (command: string) => {
-      if (command === 'poc_browser_client_route_import_from_browser') {
+      if (command === 'mio_browser_client_route_import_from_browser') {
         await gate
         return { ok: true, profileId: 'default' }
       }
@@ -231,7 +231,7 @@ describe('Tauri client-route cookie import', () => {
       release = resolve
     })
     native.invoke.mockImplementation(async (command: string) => {
-      if (command === 'poc_browser_client_route_import_from_browser') {
+      if (command === 'mio_browser_client_route_import_from_browser') {
         await gate
         return { ok: true, profileId: 'default' }
       }

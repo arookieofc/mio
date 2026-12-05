@@ -20,37 +20,37 @@ import {
 
 export function createTauriNativeBrowserSessionApi(): Partial<PreloadApi['browser']> {
   return {
-    identityGet: () => invokeNative<BrowserIdentityModeStatus>('poc_browser_identity_get'),
+    identityGet: () => invokeNative<BrowserIdentityModeStatus>('mio_browser_identity_get'),
     identitySet: (mode: BrowserUserAgentMode) =>
-      invokeNative<BrowserIdentityModeSetResult>('poc_browser_identity_set', {
+      invokeNative<BrowserIdentityModeSetResult>('mio_browser_identity_set', {
         args: { mode }
       }),
     sessionListProfiles: () =>
-      invokeNative<BrowserSessionProfile[]>('poc_browser_session_list_profiles'),
+      invokeNative<BrowserSessionProfile[]>('mio_browser_session_list_profiles'),
     sessionCreateProfile: ({ scope, label }) =>
-      invokeNative<BrowserSessionProfile | null>('poc_browser_session_create_profile', {
+      invokeNative<BrowserSessionProfile | null>('mio_browser_session_create_profile', {
         args: { scope, label }
       }),
     sessionDeleteProfile: ({ profileId }) =>
-      invokeNative<boolean>('poc_browser_session_delete_profile', {
+      invokeNative<boolean>('mio_browser_session_delete_profile', {
         args: { profileId }
       }),
     sessionImportCookies: ({ profileId }) =>
-      invokeNative<BrowserCookieImportResult>('poc_browser_session_import_cookies', {
+      invokeNative<BrowserCookieImportResult>('mio_browser_session_import_cookies', {
         args: { profileId }
       }),
     sessionImportFromBrowser: ({ profileId, browserFamily, browserProfile }) =>
-      invokeNative<BrowserCookieImportResult>('poc_browser_session_import_from_browser', {
+      invokeNative<BrowserCookieImportResult>('mio_browser_session_import_from_browser', {
         args: { profileId, browserFamily, browserProfile }
       }),
     sessionClearDefaultCookies: () =>
-      invokeNative<boolean>('poc_browser_session_clear_default_cookies'),
+      invokeNative<boolean>('mio_browser_session_clear_default_cookies'),
     sessionResolvePartition: ({ profileId }) =>
-      invokeNative<string>('poc_browser_session_resolve_partition', {
+      invokeNative<string>('mio_browser_session_resolve_partition', {
         args: { profileId }
       }),
     sessionDetectBrowsers: () =>
-      invokeNative<DetectedBrowserInfo[]>('poc_browser_session_detect_browsers'),
+      invokeNative<DetectedBrowserInfo[]>('mio_browser_session_detect_browsers'),
     // Null when this desktop is not hosting the environment, mirroring Electron:
     // the picker must list the machine the import will read from, never the
     // (usually headless) remote.
@@ -58,7 +58,7 @@ export function createTauriNativeBrowserSessionApi(): Partial<PreloadApi['browse
       if (!getTauriBrowserClientRouteIdentity(environmentId)) {
         return Promise.resolve(null)
       }
-      return invokeNative<DetectedBrowserInfo[]>('poc_browser_session_detect_browsers')
+      return invokeNative<DetectedBrowserInfo[]>('mio_browser_session_detect_browsers')
     },
     // Client-hosted pages render on this desktop, so their logins are imported
     // here into the environment's client-route jar, never on the remote.
@@ -74,7 +74,7 @@ export function createTauriNativeBrowserSessionApi(): Partial<PreloadApi['browse
       }
       const executionHostKey = identity.executionHostKey
       const result = await invokeNative<BrowserCookieImportResult & { profileName?: string }>(
-        'poc_browser_client_route_import_from_browser',
+        'mio_browser_client_route_import_from_browser',
         { args: { environmentId, profileId, executionHostKey, browserFamily, browserProfile } }
       )
       if (!result?.ok) {
@@ -103,7 +103,7 @@ export function createTauriNativeBrowserSessionApi(): Partial<PreloadApi['browse
             importedAt: Date.now()
           }
           recordTauriClientRouteImportSource(environmentId, profileId, source)
-          void invokeNative<boolean>('poc_browser_client_route_record_source', {
+          void invokeNative<boolean>('mio_browser_client_route_record_source', {
             args: { environmentId, profileId, source }
           }).catch(() => {})
         }
@@ -115,7 +115,7 @@ export function createTauriNativeBrowserSessionApi(): Partial<PreloadApi['browse
     // Host-owned Rust store first, renderer localStorage fallback for older builds.
     sessionClientRouteImportSources: async ({ environmentId }) => {
       try {
-        const native = await invokeNative<unknown>('poc_browser_client_route_list_sources', {
+        const native = await invokeNative<unknown>('mio_browser_client_route_list_sources', {
           args: { environmentId }
         })
         const sanitized = sanitizeClientRouteSources(native)

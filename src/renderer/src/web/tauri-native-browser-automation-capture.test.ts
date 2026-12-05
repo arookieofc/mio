@@ -57,10 +57,10 @@ function emitConsole(page: string, text: string): void {
 beforeEach(() => {
   native.invoke.mockReset()
   native.invoke.mockImplementation(async (command: string, args: unknown) => {
-    if (command === 'poc_browser_cdp_subscribe') {
+    if (command === 'mio_browser_cdp_subscribe') {
       return undefined
     }
-    if (command !== 'poc_browser_cdp') {
+    if (command !== 'mio_browser_cdp') {
       return undefined
     }
     if (readCdpMethod(args) === 'Accessibility.getFullAXTree') {
@@ -86,7 +86,7 @@ describe('Tauri browser capture', () => {
     )
     expect(started).toEqual({ capturing: true })
     const methods = native.invoke.mock.calls
-      .filter(([command]) => command === 'poc_browser_cdp')
+      .filter(([command]) => command === 'mio_browser_cdp')
       .map(([, args]) => readCdpMethod(args))
     expect(methods).toContain('Runtime.enable')
     expect(methods).toContain('Network.enable')

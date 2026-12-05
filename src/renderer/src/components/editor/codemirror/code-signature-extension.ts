@@ -123,7 +123,7 @@ export function createCodeSignatureHelpExtension(
             if (!isTauriNativeHost() || resolveEditorHost(ctx)?.kind !== 'local') {
               return null
             }
-            return invokeNative<CodeSignatureHelp | null>('poc_lsp_signature_help', {
+            return invokeNative<CodeSignatureHelp | null>('mio_lsp_signature_help', {
               filePath: ctx.filePath,
               workspaceRoot: ctx.workspaceRoot,
               language: ctx.language,

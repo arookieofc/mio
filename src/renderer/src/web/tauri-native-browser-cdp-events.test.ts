@@ -49,10 +49,10 @@ function emitCdpEvent(payload: unknown): void {
 beforeEach(() => {
   native.invoke.mockReset()
   native.invoke.mockImplementation(async (command: string, args: unknown) => {
-    if (command === 'poc_browser_cdp_subscribe') {
+    if (command === 'mio_browser_cdp_subscribe') {
       return undefined
     }
-    if (command !== 'poc_browser_cdp') {
+    if (command !== 'mio_browser_cdp') {
       return undefined
     }
     if (readCdpMethod(args) === 'Accessibility.getFullAXTree') {
@@ -104,7 +104,7 @@ describe('Tauri browser CDP event logs', () => {
       ],
       truncated: false
     })
-    expect(native.invoke).toHaveBeenCalledWith('poc_browser_cdp_subscribe', {
+    expect(native.invoke).toHaveBeenCalledWith('mio_browser_cdp_subscribe', {
       args: { browserPageId: 'page-1', eventName: 'Runtime.consoleAPICalled' }
     })
   })
