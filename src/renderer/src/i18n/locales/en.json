@@ -28039,6 +28039,13 @@
         "passed": "Tests passed"
       },
       "workerAttempts": "Maximum worker attempts",
+      "agent": "Worker agent",
+      "defaultAgent": "Automation default",
+      "model": "Model",
+      "defaultModel": "Default model",
+      "effort": "Effort",
+      "defaultEffort": "Default effort (requires model)",
+      "executionConfig": "Worker: {{config}}",
       "limitReached": "Route stopped at visit limit",
       "notStarted": "Stopped before dispatch",
       "entry": "Entry",

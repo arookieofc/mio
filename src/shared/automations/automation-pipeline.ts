@@ -1,5 +1,6 @@
 import * as z from 'zod'
 import { lazyZodSchema } from '../schema/lazy-zod-schema'
+import type { TuiAgent } from '../agent-launch/catalog/tui-agent'
 import type { Automation } from './automation-definition'
 import {
   GitHubWorkflowGateSchema,
@@ -7,6 +8,17 @@ import {
   type GitHubWorkflowGate,
   type GitHubWorkflowIssue
 } from './github-workflow-gate'
+import {
+  PIPELINE_NODE_ID_PATTERN,
+  PipelineNodeAgentSchema,
+  PipelineNodeEffortSchema,
+  PipelineNodeModelSchema,
+  pipelineNodeConfigIssue,
+  validatePipelineExecution,
+  type PipelineExecutionDefaults,
+  type PipelineNodeExecution,
+  type PipelineNodeOverrides
+} from './pipeline-node-execution'
 import {
   pipelineTestGateSchema,
   type PipelineRuntimeTarget,
@@ -22,6 +34,9 @@ export type AutomationPipelineNode = {
   id: string
   name?: string
   prompt: string
+  agent?: TuiAgent
+  model?: string
+  effort?: string
   join?: 'all'
   dependsOn?: string[]
   githubGate?: GitHubWorkflowGate
@@ -56,6 +71,8 @@ export function pipelineGraph(pipeline: AutomationPipeline) {
 export type PipelineGraph = ReturnType<typeof pipelineGraph> & {
   githubIssue?: GitHubWorkflowIssue
   runtimeTarget?: PipelineRuntimeTarget
+  defaults?: PipelineExecutionDefaults
+  overrides?: PipelineNodeOverrides
 }
 export type PipelineVisit = {
   taskId: string
@@ -70,10 +87,12 @@ export type PipelineVisit = {
   awaitingGitHubChecks?: true
   retryAttempt?: number
   routeEvidence?: { by: 'coordinator' | 'mio'; at: number; reason?: 'worker-failed' }
+  execution?: PipelineNodeExecution
 }
 export type PipelineExecution = {
   graph: PipelineGraph
   visits: PipelineVisit[]
+  resolvedNodes?: Record<string, PipelineNodeExecution>
   stopped?: string
 }
 
@@ -90,7 +109,7 @@ export function pipelineWorkerFailureStops(
 }
 
 export const AutomationPipelineSchema = lazyZodSchema(() => {
-  const id = z.string().regex(/^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$/)
+  const id = z.string().regex(PIPELINE_NODE_ID_PATTERN)
   return z
     .strictObject({
       nodes: z
@@ -99,6 +118,9 @@ export const AutomationPipelineSchema = lazyZodSchema(() => {
             id,
             name: z.string().trim().min(1).max(120).optional(),
             prompt: z.string().trim().min(1).max(8000),
+            agent: PipelineNodeAgentSchema.optional(),
+            model: PipelineNodeModelSchema.optional(),
+            effort: PipelineNodeEffortSchema.optional(),
             join: z.literal('all').optional(),
             dependsOn: z.array(id).max(MAX_AUTOMATION_PIPELINE_NODES).optional(),
             githubGate: GitHubWorkflowGateSchema.optional(),
@@ -136,6 +158,10 @@ export const AutomationPipelineSchema = lazyZodSchema(() => {
       for (const node of nodes) {
         if (node.workerAttempts && (node.testGate || node.githubGate?.automatic)) {
           return issue('Worker retries apply only to nodes that start a worker.')
+        }
+        const executionIssue = pipelineNodeConfigIssue(node)
+        if (executionIssue) {
+          return issue(executionIssue)
         }
         if (node.testGate && node.githubGate) {
           return issue('A workflow node can have only one gate.')
@@ -190,14 +216,27 @@ export const AutomationPipelineSchema = lazyZodSchema(() => {
     })
 })
 
-export function assertPipelineTarget(automation: Pick<Automation, 'pipeline' | 'bot'>): void {
+export function assertPipelineTarget(
+  automation: Pick<Automation, 'pipeline' | 'bot'> & Partial<Pick<Automation, 'agentId'>>
+): void {
   if (!automation.pipeline) {
     return
   }
-  AutomationPipelineSchema.parse(automation.pipeline)
+  const parsed = AutomationPipelineSchema.parse(automation.pipeline)
   if (automation.bot?.runsIn !== 'new' || automation.bot.resultsTo !== 'none') {
     throw new Error(
       'A pipeline runs in a dedicated bot chat. Use --runs-in new and --results-to none.'
     )
+  }
+  const defaultAgent = automation.bot.agentSetup?.agent ?? automation.agentId
+  if (defaultAgent) {
+    const setupLaunch = automation.bot.agentSetup?.launch
+    const model = setupLaunch?.model
+    const effort = model ? setupLaunch?.options?.effort : undefined
+    validatePipelineExecution(parsed.nodes, {
+      agent: defaultAgent,
+      ...(model ? { model } : {}),
+      ...(effort ? { effort } : {})
+    })
   }
 }

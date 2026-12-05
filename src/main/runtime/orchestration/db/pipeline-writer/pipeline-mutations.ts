@@ -11,7 +11,12 @@ import type {
   GitHubWorkflowEvidence,
   GitHubWorkflowIssue
 } from '../../../../../shared/automations/github-workflow-gate'
-import { OrchestrationError } from '../../orchestration-error'
+import {
+  normalizePipelineExecutionDefaults,
+  validatePipelineExecution,
+  type PipelineExecutionDefaults,
+  type PipelineNodeOverrides
+} from '../../../../../shared/automations/pipeline-node-execution'
 import { runLifecycleWriteTransaction } from '../lifecycle-write-transaction-runner'
 import { transitionLifecycleWithDb } from '../lifecycle-transition'
 import {
@@ -25,7 +30,7 @@ import type {
   PipelineRouteResult,
   PipelineRuntimeReport
 } from './pipeline-writer-protocol'
-
+import { assertPipelineCoordinatorFence } from './pipeline-node-override'
 import {
   eventContext,
   retryFailedWorker,
@@ -33,6 +38,8 @@ import {
   startVisit,
   type PipelineWriteStore
 } from './pipeline-visit-store'
+
+export { overridePipelineNode } from './pipeline-node-override'
 
 export function createPipelineTasks(
   db: PipelineWriteStore,
@@ -43,7 +50,9 @@ export function createPipelineTasks(
   context: string,
   assertOpen: () => void = () => {},
   githubIssue?: GitHubWorkflowIssue,
-  runtimeTarget?: PipelineRuntimeTarget
+  runtimeTarget?: PipelineRuntimeTarget,
+  defaults?: PipelineExecutionDefaults,
+  overrides?: PipelineNodeOverrides
 ): void {
   runLifecycleWriteTransaction(db.db, 'create_pipeline', () => {
     assertOpen()
@@ -51,10 +60,17 @@ export function createPipelineTasks(
     if (existing?.coordinator_mio_session_id === sessionId) {
       return
     }
+    const parsed = AutomationPipelineSchema.parse(pipeline)
+    const normalizedDefaults = defaults ? normalizePipelineExecutionDefaults(defaults) : undefined
+    const normalizedOverrides =
+      overrides && Object.keys(overrides).length > 0 ? overrides : undefined
+    validatePipelineExecution(parsed.nodes, normalizedDefaults, normalizedOverrides)
     const graph = {
-      ...pipelineGraph(AutomationPipelineSchema.parse(pipeline)),
+      ...pipelineGraph(parsed),
       ...(githubIssue ? { githubIssue } : {}),
-      ...(runtimeTarget ? { runtimeTarget } : {})
+      ...(runtimeTarget ? { runtimeTarget } : {}),
+      ...(normalizedDefaults ? { defaults: normalizedDefaults } : {}),
+      ...(normalizedOverrides ? { overrides: normalizedOverrides } : {})
     }
     if (!githubIssue && graph.nodes.some((node) => node.githubGate)) {
       throw new Error('GitHub workflow gates require a GitHub issue event.')
@@ -119,20 +135,7 @@ export function routePipelineVisit(
   const runId = run.id
   return runLifecycleWriteTransaction(db.db, 'route_pipeline', () => {
     assertOpen()
-    const current = db.getRunRaw(runId)
-    if (
-      !current ||
-      current.legacy !== 0 ||
-      current.consumer_generation !== run.consumer_generation ||
-      current.coordinator_mio_session_id !== run.coordinator_mio_session_id ||
-      current.coordinator_mio_session_id_generation !== run.coordinator_mio_session_id_generation ||
-      current.coordinator_handle !== run.coordinator_handle ||
-      current.coordinator_pane_key !== run.coordinator_pane_key
-    ) {
-      throw new OrchestrationError('consumer_fenced', 'The workflow coordinator changed.', {
-        effectsApplied: false
-      })
-    }
+    assertPipelineCoordinatorFence(db, run)
     const state = readPipelineExecution(db, runId)
     const visit = state?.visits.find((entry) => entry.taskId === taskId)
     const task = db.getTask(taskId)

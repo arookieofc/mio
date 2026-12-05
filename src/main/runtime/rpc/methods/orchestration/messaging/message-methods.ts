@@ -1,9 +1,17 @@
-import { routePipelineVisit } from '../../../../orchestration/db/pipeline-writer/pipeline-writer-client'
+import {
+  overridePipelineNode,
+  routePipelineVisit
+} from '../../../../orchestration/db/pipeline-writer/pipeline-writer-client'
 import { verifyPipelineGitHubGate } from '../../../../orchestration/db/tasks/verify-pipeline-github-gate'
 import { readPipelineExecution } from '../../../../orchestration/db/tasks/pipeline-execution'
 import { ORCHESTRATION_REPLY_METHOD } from './reply-method'
 import { defineOrchestrationMethod } from '../access/orchestration-method-access'
-import { inspectedRunAccess, taskCreateAccess, taskUpdateAccess } from '../access/run-access-rules'
+import {
+  coordinatedRunAccess,
+  inspectedRunAccess,
+  taskCreateAccess,
+  taskUpdateAccess
+} from '../access/run-access-rules'
 import type { TaskStatus } from '../../../../orchestration/db/orchestration-records'
 import { exposeUtcTimestamp } from '../../../../orchestration/db/utc-timestamp'
 import { abbreviateOrchestrationTasks } from '../../../../../../shared/orchestration/orchestration-task-summary'
@@ -12,6 +20,7 @@ import { OrchestrationError } from '../../../../orchestration/orchestration-erro
 import { resolveOrchestrationParty } from '../../../../orchestration/addressing/orchestration-party'
 import {
   InboxParams,
+  PipelineOverrideParams,
   TaskCreateParams,
   TaskListParams
 } from '../../../../../../shared/rpc-contract/orchestration/orchestration-params'
@@ -176,6 +185,31 @@ export const ORCHESTRATION_MESSAGE_METHODS = [
         throw new Error(`Task not found: ${params.id}`)
       }
       return { task }
+    }
+  }),
+
+  defineOrchestrationMethod({
+    name: 'orchestration.pipelineOverride',
+    permission: 'workspace',
+    params: PipelineOverrideParams,
+    access: {
+      kind: 'writes',
+      caller: 'callerTerminalHandle',
+      targets: { run: 'run' },
+      rule: coordinatedRunAccess
+    },
+    handler: async (params, { runtime, recordMutationReceipt }, { run }) => {
+      const db = runtime.getOrchestrationDb()
+      const override = params.clear
+        ? null
+        : {
+            ...(params.agent !== undefined ? { agent: params.agent } : {}),
+            ...(params.model !== undefined ? { model: params.model } : {}),
+            ...(params.effort !== undefined ? { effort: params.effort } : {})
+          }
+      const receipt = await overridePipelineNode(db, run, params.node, override)
+      recordMutationReceipt?.(receipt)
+      return receipt
     }
   })
 ]

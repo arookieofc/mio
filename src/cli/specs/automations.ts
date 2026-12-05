@@ -128,7 +128,7 @@ export const AUTOMATION_COMMAND_SPECS: CommandSpec[] = [
     path: ['automations', 'edit'],
     summary: 'Edit a Mio automation',
     usage:
-      'mio automations edit <id> [--pipeline-file <file|none>] [--name <name>] [--trigger <preset|cron|rrule|none>] [--on "<source>.<event> ..."|none]... [--setup run|skip] [--agent <agent>|bot] [--model <id>] [--effort <level>] [--runs-in new|chat|chat:<id>] [--results-to chat|thread|none|channel:<channel>|linear:<issue>] [--once [--by <time>]] [--json]',
+      'mio automations edit <id> [--pipeline-file <file|none>] [--node-config "<nodeId> [agent=<agent|default>] [model=<id|none>] [effort=<level|none>]"|"<nodeId> clear"]... [--name <name>] [--trigger <preset|cron|rrule|none>] [--on "<source>.<event> ..."|none]... [--setup run|skip] [--agent <agent>|bot] [--model <id>] [--effort <level>] [--runs-in new|chat|chat:<id>] [--results-to chat|thread|none|channel:<channel>|linear:<issue>] [--once [--by <time>]] [--json]',
     allowedFlags: [
       ...GLOBAL_FLAGS,
       'id',
@@ -138,6 +138,7 @@ export const AUTOMATION_COMMAND_SPECS: CommandSpec[] = [
       'extra-agent-args',
       'on',
       'pipeline-file',
+      'node-config',
       'agent',
       'model',
       'effort',
@@ -152,10 +153,11 @@ export const AUTOMATION_COMMAND_SPECS: CommandSpec[] = [
     ],
     booleanFlags: ['once', ...AUTOMATION_STATE_SWITCHES],
     positionalArgs: ['id'],
-    repeatableFlags: ['on'],
+    repeatableFlags: ['on', 'node-config'],
     notes: [
       "--on replaces the bot automation's events; --on none removes them. --trigger none removes the schedule, leaving its events.",
       '--pipeline-file <path> replaces the graph for future runs. Use --pipeline-file none to clear it.',
+      '--node-config "<nodeId> [agent=<agent|default>] [model=<id|none>] [effort=<level|none>]" (repeatable) updates or clears per-node worker agent, model, and effort on the saved pipeline without losing run history; use "<nodeId> clear" to remove all execution overrides on that node.',
       '--runs-in and --results-to change where a bot automation runs and where its results go, as on create; the automation keeps its id and run history.',
       "--agent, --model and --effort change a bot automation's own agent: --model or --effort alone keeps its agent and other choices; another --agent starts that agent on its defaults; --agent bot goes back to the bot's agent.",
       'Use --setup run|skip only for new-per-run automations. Omit it to preserve the saved setup choice.',
@@ -194,17 +196,21 @@ export const AUTOMATION_COMMAND_SPECS: CommandSpec[] = [
   {
     path: ['automations', 'run'],
     summary: 'Run a Mio automation now',
-    usage: 'mio automations run <id> [--json]',
-    allowedFlags: [...GLOBAL_FLAGS, 'id'],
+    usage:
+      'mio automations run <id> [--node-override "<nodeId> [agent=<agent|default>] [model=<id|none>] [effort=<level|none>]"|"<nodeId> clear"]... [--json]',
+    allowedFlags: [...GLOBAL_FLAGS, 'id', 'node-override'],
     positionalArgs: ['id'],
+    repeatableFlags: ['node-override'],
     notes: [
       'Use the full automation UUID from mio automations list; shortened prefixes are not accepted.',
       'Like Run now in Mio, this manually starts a run without executing the precheck; prechecks gate scheduled runs only.',
+      'Use --node-override "<nodeId> [agent=<agent|default>] [model=<id|none>] [effort=<level|none>]" (repeatable, pipelines only) to dynamically override per-node worker execution for this run without mutating the saved pipeline definition.',
       'A queued or dispatching run has been accepted but may not have a workspace or terminal yet. Use mio automations runs --id <automation-id> to follow its progress.'
     ],
     examples: [
       'mio automations run 497bafa9-5a97-4f85-9e48-2b211b8f31fa',
-      'mio automations run --id 497bafa9-5a97-4f85-9e48-2b211b8f31fa --json'
+      'mio automations run --id 497bafa9-5a97-4f85-9e48-2b211b8f31fa --json',
+      'mio automations run 497bafa9-5a97-4f85-9e48-2b211b8f31fa --node-override "review agent=claude model=opus effort=high" --json'
     ]
   },
   {

@@ -3,6 +3,8 @@ import {
   type PipelineExecution,
   type PipelineVisit
 } from '../../../../../shared/automations/automation-pipeline'
+import { resolvePipelineNodeExecution } from '../../../../../shared/automations/pipeline-node-execution'
+import { runtimePipelineNode } from '../../../../../shared/automations/pipeline-runtime'
 import type { OrchestrationDb } from '../orchestration-db'
 
 export type PipelineWriteStore = Pick<
@@ -43,13 +45,35 @@ export function startVisit(
     taskTitle: `${node.name ?? node.id} · ${round}`,
     spec: [node.prompt, context, ...reports].filter(Boolean).join('\n\n')
   })
-  state.visits.push({ taskId: task.id, nodeId, round, parents, retryAttempt })
+  const execution = runtimePipelineNode(node)
+    ? undefined
+    : resolvePipelineNodeExecution(state.graph.defaults, node, state.graph.overrides?.[nodeId])
+  state.visits.push({
+    taskId: task.id,
+    nodeId,
+    round,
+    parents,
+    retryAttempt,
+    ...(execution ? { execution } : {})
+  })
 }
 
 export function saveVisits(db: PipelineWriteStore, runId: string, state: PipelineExecution): void {
   db.db
     .prepare('UPDATE automation_pipeline_executions SET visits = ?, stopped = ? WHERE run_id = ?')
     .run(JSON.stringify(state.visits), state.stopped ?? null, runId)
+}
+
+export function saveGraphAndVisits(
+  db: PipelineWriteStore,
+  runId: string,
+  state: PipelineExecution
+): void {
+  db.db
+    .prepare(
+      'UPDATE automation_pipeline_executions SET graph = ?, visits = ?, stopped = ? WHERE run_id = ?'
+    )
+    .run(JSON.stringify(state.graph), JSON.stringify(state.visits), state.stopped ?? null, runId)
 }
 
 export function eventContext(db: PipelineWriteStore, runId: string): string {

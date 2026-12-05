@@ -4,6 +4,11 @@ import type {
   GitHubWorkflowEvidence,
   GitHubWorkflowIssue
 } from '../../../../../shared/automations/github-workflow-gate'
+import type {
+  PipelineExecutionDefaults,
+  PipelineNodeExecutionOverride,
+  PipelineNodeOverrides
+} from '../../../../../shared/automations/pipeline-node-execution'
 import {
   currentWorkerEntryLayout,
   resolveWorkerThreadEntryPath
@@ -15,6 +20,7 @@ import type { OrchestrationDb } from '../orchestration-db'
 import type { PipelineRuntimeTarget } from '../../../../../shared/automations/pipeline-runtime'
 import type {
   PipelineCoordinator,
+  PipelineOverrideResult,
   PipelineRoute,
   PipelineRouteResult,
   PipelineRuntimeReport,
@@ -48,7 +54,7 @@ const connections = new WeakMap<OrchestrationDb, Pick<PipelineWriteRequest, 'pat
 async function sendPipelineWrite(
   db: OrchestrationDb,
   write: PipelineWrite
-): Promise<PipelineRouteResult | null> {
+): Promise<PipelineRouteResult | PipelineOverrideResult | null> {
   if (db.isClosed) {
     throw new Error('The workflow database is closed.')
   }
@@ -83,7 +89,9 @@ export async function createPipelineTasks(
   pipeline: AutomationPipeline,
   context: string,
   githubIssue?: GitHubWorkflowIssue,
-  runtimeTarget?: PipelineRuntimeTarget
+  runtimeTarget?: PipelineRuntimeTarget,
+  defaults?: PipelineExecutionDefaults,
+  overrides?: PipelineNodeOverrides
 ): Promise<void> {
   await sendPipelineWrite(db, {
     kind: 'create',
@@ -93,8 +101,20 @@ export async function createPipelineTasks(
     pipeline,
     context,
     githubIssue,
-    runtimeTarget
+    runtimeTarget,
+    defaults,
+    overrides
   })
+}
+
+function notifyPipelineTopologyChanged(db: OrchestrationDb, runId: string): void {
+  if (!db.isClosed) {
+    db.crewChanges.notify(new Set(['topology']))
+    const session = db.getRun(runId)?.coordinator_mio_session_id
+    if (session) {
+      db.sessionWorkersListener?.(session)
+    }
+  }
 }
 
 export async function routePipelineVisit(
@@ -113,15 +133,28 @@ export async function routePipelineVisit(
     github,
     automatic
   })
-  if (!result) {
+  if (!result || !('task' in result)) {
     throw new Error('Missing workflow route result.')
   }
-  if (!db.isClosed) {
-    db.crewChanges.notify(new Set(['topology']))
-    const session = db.getRun(run.id)?.coordinator_mio_session_id
-    if (session) {
-      db.sessionWorkersListener?.(session)
-    }
+  notifyPipelineTopologyChanged(db, run.id)
+  return result
+}
+
+export async function overridePipelineNode(
+  db: OrchestrationDb,
+  run: PipelineCoordinator,
+  nodeId: string,
+  override: PipelineNodeExecutionOverride | null
+): Promise<PipelineOverrideResult> {
+  const result = await sendPipelineWrite(db, {
+    kind: 'override',
+    run,
+    nodeId,
+    override
+  })
+  if (!result || !('nodeId' in result)) {
+    throw new Error('Missing workflow override result.')
   }
+  notifyPipelineTopologyChanged(db, run.id)
   return result
 }
