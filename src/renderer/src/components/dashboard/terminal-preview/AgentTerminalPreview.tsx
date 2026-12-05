@@ -47,16 +47,21 @@ function clamp(value: number, min: number, max: number): number {
 export function AgentTerminalPreview({
   ptyId,
   terminalInput = null,
+  answersQueries = false,
   className,
   onRequestClose,
+  onPtyGone,
   linkSource,
   onBrowserForeground
 }: {
   ptyId: string
   /** Host-input facts relayed with the card; null routes bytes by client OS. */
   terminalInput?: DashboardCardTerminalInput | null
+  /** Standalone surfaces without a backing pane answer terminal queries directly. */
+  answersQueries?: boolean
   className?: string
   onRequestClose?: () => void
+  onPtyGone?: () => void
   linkSource?: DashboardPreviewLinkSource
   onBrowserForeground?: () => void
 }): React.JSX.Element {
@@ -74,7 +79,9 @@ export function AgentTerminalPreview({
   const settingsRef = useRef(settings)
   const macOptionAsAltRef = useRef(macOptionAsAlt)
   const terminalInputRef = useRef(terminalInput)
+  const answersQueriesRef = useRef(answersQueries)
   const onRequestCloseRef = useRef(onRequestClose)
+  const onPtyGoneRef = useRef(onPtyGone)
   const { terminalTheme: composedTheme, terminalMode } = useMemo(() => {
     if (!settings) {
       return { terminalTheme: null, terminalMode: 'dark' as const }
@@ -97,8 +104,19 @@ export function AgentTerminalPreview({
     settingsRef.current = settings
     macOptionAsAltRef.current = macOptionAsAlt
     terminalInputRef.current = terminalInput
+    answersQueriesRef.current = answersQueries
     onRequestCloseRef.current = onRequestClose
-  }, [settings, macOptionAsAlt, terminalInput, onRequestClose, linkSource, onBrowserForeground])
+    onPtyGoneRef.current = onPtyGone
+  }, [
+    settings,
+    macOptionAsAlt,
+    terminalInput,
+    answersQueries,
+    onRequestClose,
+    onPtyGone,
+    linkSource,
+    onBrowserForeground
+  ])
 
   // Font changes retain the replay-driven fit, grid claim and input-owner reset.
   useEffect(() => {
@@ -217,7 +235,7 @@ export function AgentTerminalPreview({
           sendInput: (data) =>
             linkInteraction ? linkInteraction.sendInput(data) : sendInput(data),
           ...(linkSourceRef.current ? { linkHandlers } : {}),
-          answersQueries: false,
+          answersQueries: answersQueriesRef.current,
           getSettings: () => settingsRef.current,
           getMacOptionAsAlt: () => macOptionAsAltRef.current,
           getTerminalInput: () => terminalInputRef.current,
@@ -300,6 +318,7 @@ export function AgentTerminalPreview({
         refreshInFlight = false
         setPtyGone(true)
         releaseTerminal()
+        onPtyGoneRef.current?.()
         return
       }
       refreshInFlight = false

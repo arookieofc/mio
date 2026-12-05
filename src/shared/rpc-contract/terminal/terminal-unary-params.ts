@@ -84,6 +84,8 @@ export const TerminalCreateParams = lazyZodSchema(() =>
     shell: WindowsShellOverrideParam.optional(),
     // Local layout-owner window already wrote tabId/leafId to main; main starts its first pane.
     windowTab: z.literal(true).optional(),
+    // Standalone surface (e.g. bottom tool panel): start a live PTY without publishing a workspace tab.
+    suppressSessionTab: z.literal(true).optional(),
     cwd: OptionalString
   })
 )

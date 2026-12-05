@@ -43,10 +43,14 @@ export const TERMINAL_LIFECYCLE_METHODS = [
       const { runtime, pairedDeviceId, clientId, clientKind } = context
       // Paired viewers create in the background; only caller-local session-tab navigation may select it, never the host renderer.
       const pairedViewer = clientKind !== undefined
-      const focus = pairedViewer ? false : params.focus === true
-      const activate = pairedViewer ? false : params.activate === true
-      const presentation =
-        pairedViewer && params.presentation === 'focused' ? 'background' : params.presentation
+      const suppressSessionTab = params.suppressSessionTab === true
+      const focus = pairedViewer || suppressSessionTab ? false : params.focus === true
+      const activate = pairedViewer || suppressSessionTab ? false : params.activate === true
+      const presentation = suppressSessionTab
+        ? 'background'
+        : pairedViewer && params.presentation === 'focused'
+          ? 'background'
+          : params.presentation
       // Switch point: the window's own new tab, which main starts; refused as a pane-named split is.
       if (params.windowTab) {
         // Only transport-proven local IPC owns these host tabs; paired viewers create tabs on their own hosts.
@@ -120,6 +124,7 @@ export const TERMINAL_LIFECYCLE_METHODS = [
             tabId: params.tabId,
             leafId: params.leafId,
             ...(params.spawnIntent ? { spawnIntent: params.spawnIntent } : {}),
+            ...(suppressSessionTab ? { deferMobileSessionPublish: true as const } : {}),
             // A paired window starts its mounted panes here, activation spawns included, and can't tell them apart.
             ...(clientKind === 'runtime' ? { reopensPane: true as const } : {}),
             ...(preAllocatedHandle ? { preAllocatedHandle } : {})
