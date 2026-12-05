@@ -103,6 +103,18 @@ export const AutomationLaunchSetupPatch = lazyZodSchema(() =>
     })
 )
 
+export const AutomationStartProjectWorkflow = lazyZodSchema(() =>
+  z.strictObject({
+    requestId: z.uuid(),
+    name: z.string().trim().min(1).max(160),
+    prompt: z.string().trim().min(1).max(16_000),
+    agentId: TuiAgent,
+    launchSetupPatch: AutomationLaunchSetupPatch.optional(),
+    workspace: requiredString('Missing workspace'),
+    pipeline: AutomationPipelineSchema
+  })
+)
+
 export const AutomationCreate = lazyZodSchema(() =>
   z
     .object({

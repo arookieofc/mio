@@ -1,3 +1,5 @@
+import { PipelineWorkerDebugControl } from './PipelineWorkerDebugControl'
+import { PipelineShellFiles } from './PipelineShellFiles'
 import { useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { useTranslate } from '@/i18n/use-translate'
@@ -14,9 +16,11 @@ import {
 import { didAutomationPrecheckPass } from '../../../../../shared/automations/launch/automation-precheck'
 import { pendingPipelineDecision } from '../../../../../shared/automations/pipeline-run-summary'
 import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
-import { GitHubWorkflowRunEvidence } from './GitHubWorkflowRunEvidence'
+import { GitHubWorkflowRunEvidence, githubWorkflowEvidenceLabel } from './GitHubWorkflowRunEvidence'
 import { PipelineTopology } from '../PipelineTopology'
 import { PipelineVisitEvidence } from './PipelineVisitEvidence'
+import { pipelineCommitsByTask } from '../../../../../shared/automations/pipeline-commit-evidence'
+import { PipelineWorkerJournal } from './PipelineWorkerJournal'
 
 export type RunTask = {
   id: string
@@ -34,14 +38,17 @@ export function PipelineRunTrace({
   tasks,
   pipeline,
   workers,
-  target
+  target,
+  pairingRevision
 }: PipelineRunTasks & {
   workers: readonly OrchestrationSessionWorker[] | undefined
   target: RuntimeClientTarget
+  pairingRevision?: number
 }) {
   const t = useTranslate()
   const [selected, setSelected] = useState<string>()
   const byId = new Map(tasks.map((task) => [task.id, task]))
+  const commitEvidence = pipeline && pipelineCommitsByTask(pipeline)
   const graph = pipeline?.graph
   const visits = pipeline?.visits ?? []
   const stopped =
@@ -67,6 +74,9 @@ export function PipelineRunTrace({
       return didAutomationPrecheckPass(visit.test)
         ? t('automations.pipeline.test.passed', 'Tests passed')
         : t('automations.pipeline.test.failed', 'Tests failed')
+    }
+    if (visit?.github && !visit.hold) {
+      return githubWorkflowEvidenceLabel(t, visit.github)
     }
     if (stopped && task.status === 'ready') {
       return t('automations.pipeline.notStarted', 'Stopped before dispatch')
@@ -184,6 +194,26 @@ export function PipelineRunTrace({
                   {visitStatus(task, visit)}
                 </p>
                 <PipelineVisitEvidence task={task} visit={visit} worker={worker} />
+                {visit?.test?.shellFiles && (
+                  <PipelineShellFiles
+                    evidence={visit.test.shellFiles}
+                    commitSha={commitEvidence?.get(task.id)?.sha}
+                  />
+                )}
+                {worker?.host === 'local' && worker.chatSessionId && (
+                  <PipelineWorkerDebugControl worker={worker} target={target} />
+                )}
+                {worker?.host === 'local' && worker.chatSessionId && (
+                  <PipelineWorkerJournal
+                    key={worker.dispatchId}
+                    target={target}
+                    sessionId={worker.chatSessionId}
+                    pairingRevision={pairingRevision}
+                    commitEvidence={commitEvidence?.get(task.id)}
+                    startedAt={worker.startedAt}
+                    settledAt={worker.settledAt}
+                  />
+                )}
                 {!!parents.length && (
                   <p className="break-words text-xs text-muted-foreground">
                     {t('automations.pipeline.from', 'From {{nodes}}', {

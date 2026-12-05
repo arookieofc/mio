@@ -1,6 +1,7 @@
 import { routePipelineVisit } from '../../../../orchestration/db/pipeline-writer/pipeline-writer-client'
 import { verifyPipelineGitHubGate } from '../../../../orchestration/db/tasks/verify-pipeline-github-gate'
 import { readPipelineExecution } from '../../../../orchestration/db/tasks/pipeline-execution'
+import { orchestrationReader } from '../../../../orchestration/db/reader-worker/orchestration-reader-client'
 import { ORCHESTRATION_REPLY_METHOD } from './reply-method'
 import { defineOrchestrationMethod } from '../access/orchestration-method-access'
 import { inspectedRunAccess, taskCreateAccess, taskUpdateAccess } from '../access/run-access-rules'
@@ -12,6 +13,7 @@ import { OrchestrationError } from '../../../../orchestration/orchestration-erro
 import { resolveOrchestrationParty } from '../../../../orchestration/addressing/orchestration-party'
 import {
   InboxParams,
+  PipelineActivityParams,
   TaskCreateParams,
   TaskListParams
 } from '../../../../../../shared/rpc-contract/orchestration/orchestration-params'
@@ -131,6 +133,23 @@ export const ORCHESTRATION_MESSAGE_METHODS = [
     }
   }),
 
+  defineOrchestrationMethod({
+    name: 'orchestration.pipelineActivity',
+    permission: 'workspace',
+    params: PipelineActivityParams,
+    access: {
+      kind: 'reads',
+      caller: 'callerTerminalHandle',
+      targets: { run: 'run' },
+      collection: true,
+      rule: inspectedRunAccess
+    },
+    handler: (params, { runtime }, { run }) =>
+      orchestrationReader().read(runtime.getOrchestrationDb(), 'pipelineActivity', {
+        runId: run.id,
+        before: params.before
+      })
+  }),
   defineOrchestrationMethod({
     name: 'orchestration.taskUpdate',
     permission: 'workspace',

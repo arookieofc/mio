@@ -21,6 +21,8 @@ import {
 import { automationRunOperationId } from './launch/automation-run-operation'
 import type { OrchestrationDb } from '../runtime/orchestration/db/orchestration-db'
 import type { AutomationRunCompletionObservation } from './observation/run-completion-watcher'
+import type { ProjectWorkflowRuntime } from './observation/workflow-git-target'
+import { pipelineCoordinatorPrompt } from './launch/pipeline-coordinator-prompt'
 import { observeManagedPipeline } from './observation/observe-managed-pipeline'
 
 export function pipelineDispatcher(
@@ -35,9 +37,6 @@ export function pipelineDispatcher(
     }
     const hasGitHubGates = pipeline.nodes.some((node) => node.githubGate)
     const hasRuntimeSteps = pipeline.nodes.some(runtimePipelineNode)
-    const hasManualGitHubGates = pipeline.nodes.some(
-      (node) => node.githubGate && !node.githubGate.automatic
-    )
     const githubIssue =
       run.manualGitHubIssue ??
       (hasGitHubGates && run.event?.source === 'github'
@@ -54,21 +53,13 @@ export function pipelineDispatcher(
           ? automationDeadlinePrompt('', automation.once.by, Boolean(automation.on?.length))
           : automationRunPrompt('', run.event, asker)
         ).trimStart()
-    const instructions = [
-      automation.prompt,
-      `You coordinate workflow ${runId}. Each visit gets a new Task and worker chat. Use the orchestration skill and honor the user's latest instructions in this chat, including requests to pause or redirect. The graph snapshot and all visits are in mio orchestration task-list --run ${runId} --graph --brief --full --json.`,
-      `Start ready visits with mio orchestration worker-start --run ${runId} --task <taskId> --agent ${target.bot.agent} --worktree current --keep-open (use the user's requested workspace). Use these existing Tasks. End your turn after dispatch and resume on worker mail.`,
-      `After a completed visit, read its report and outgoing edges. For matching edges run mio orchestration task-route --run ${runId} --id <completedTaskId> --next <targetNodeId[,targetNodeId...]> once. A back edge starts a fresh round. Use --finish to end that branch early or --hold "<question>" to wait for a user's decision before routing. A leaf ends automatically. Read ready Tasks again after routing. Report a failure or step limit and summarize when finished.`,
-      hasRuntimeSteps
-        ? 'Mio executes testGate and automatic githubGate visits and routes them from recorded evidence. Leave those visits to Mio and start only agent visits.'
-        : undefined,
-      githubIssue && hasManualGitHubGates
-        ? 'On a node with githubGate, use mio orchestration task-route --verify-github --run <runId> --id <taskId>. On the first checks visit include --pr <number> from the worker report. Mio routes from verified GitHub results. If the gate is waiting, verify again after the checks or user action. Leave merging to the user.'
-        : undefined,
-      eventContext
-    ]
-      .filter(Boolean)
-      .join('\n\n')
+    const instructions = pipelineCoordinatorPrompt({
+      runId,
+      objective: automation.prompt,
+      agent: target.bot.agent,
+      pipeline,
+      context: eventContext
+    })
     const automationRun = captureAutomationRunMessage(automation, run, instructions, asker)
     const send = await sessions.startConversation(target.bot, {
       sessionId,
@@ -172,7 +163,8 @@ export async function observePipeline(
   runId: string,
   signal: AbortSignal,
   onAdvance: () => Promise<void> = async () => {},
-  onSummaryChange?: () => void
+  onSummaryChange?: () => void,
+  runtime?: ProjectWorkflowRuntime
 ): Promise<AutomationRunCompletionObservation> {
   signal.throwIfAborted()
   let dirty = false
@@ -201,12 +193,22 @@ export async function observePipeline(
     }
   }
   const stop = db.crewChanges.subscribe((change) => {
+    if (onSummaryChange && change.has('traffic') && change.trafficAddresses?.has(`run:${runId}`)) {
+      onSummaryChange()
+    }
     if (!dirty && change.has('topology')) {
       dirty = true
       queueMicrotask(read)
     }
   })
-  const stopManaged = observeManagedPipeline({ db, runId, signal, onAdvance, onError: reject })
+  const stopManaged = observeManagedPipeline({
+    db,
+    runId,
+    signal,
+    onAdvance,
+    onError: reject,
+    runtime
+  })
   const abort = () => reject(new Error('Pipeline observation stopped.'))
   const removeClose = db.onClose(abort)
   signal.addEventListener('abort', abort, { once: true })

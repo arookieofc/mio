@@ -197,19 +197,19 @@ Add an event with `mio automations edit <id> --on "github.issue_opened in=owner/
 
 In the automation editor, select **Edit workflow** (or **Add workflow nodes**). Select a source node, choose **Connect**, then select the destination on the graph. This also creates back edges and self-loops. Edit the condition below **Outgoing edges**. Set an explicit entry on the node that should start a cycle. Apply and save to affect future runs.
 
-Open **Automations → Runs** and select the run. The graph shows active nodes, and its execution history records parent visits, rounds, routes and worker status. Select a node to filter its visits. **Open worker** opens that visit’s session. **Send to coordinator** and **Open coordinator chat** let you change the active plan. A worker can report a test failure as a finding and the coordinator can choose a repair edge. A worker unable to finish reports failure, which stops the graph after other dispatched workers settle.
+Open **Automations → Runs** and select the run. Current work shows active visits and what they are waiting for. The run timeline records new dispatches, test and CI results, and routing decisions as they happen. The graph and execution history show parent visits, rounds, routes and worker status. Select a node to filter its visits. **Open worker** opens that visit’s session. Expand **Worker tools and approvals** to inspect the session journal from the Run. For visits upstream of a test with a verified Git head, **File evidence for tested commit** shows file tools and diffs observed before that test. Shell file access needs separate evidence. **Send to coordinator** and **Open coordinator chat** let you change the active plan. A worker can report a test failure as a finding and the coordinator can choose a repair edge. A worker unable to finish reports failure, which stops the graph after other dispatched workers settle.
 
 From the coordinator chat:
 
 ```bash
 mio orchestration task-list --run <run_id> --graph --brief --json
-mio orchestration task-route --run <run_id> --id <completed_task_id> --next implement
+mio orchestration task-route --run <run_id> --id <completed_task_id> --next implement --reason "Reproduced the bug on the target branch"
 mio orchestration task-route --run <run_id> --id <completed_task_id> --next tests,review
 mio orchestration task-route --run <run_id> --id <completed_task_id> --hold "Which fix should we use?"
 mio orchestration task-route --run <run_id> --id <completed_task_id> --finish
 ```
 
-Choose existing outgoing node IDs for `--next`. Resume a held visit with `--next` or `--finish`. Each committed route is final and replaying it is safe. Leaves end automatically. The run stays open while a visit is active, blocked or awaiting a routing decision. When every branch ends, history records its results.
+Choose existing outgoing node IDs for `--next`. Add `--reason` to `--next` or `--finish` to record the evidence behind a coordinator decision. Resume a held visit with `--next` or `--finish`. Each committed route is final and replaying it is safe. Leaves end automatically. The run stays open while a visit is active, blocked or awaiting a routing decision. When every branch ends, history records its results.
 
 SQLite stores the run's graph snapshot, visits and routing decisions alongside the orchestration Tasks and Dispatches. After a restart, Orca reattaches to dispatched workers and asks the same coordinator to resume any ready visits or outstanding routing decisions. A held visit stays on hold. Runs started on the earlier dependency-only implementation finish against their existing Tasks. Use `mio automations edit <id> --pipeline-file ./review.json` to replace the graph for future runs, or `--pipeline-file none` to clear it. When converting a single-prompt bot automation, also set `--runs-in new --results-to none` if its existing destination differs. Keep a schedule or event when clearing the graph.
 
@@ -231,6 +231,18 @@ If a run fails before it opens a workspace or reconnects to its target, open tha
 - [Mio CLI overview](/docs/cli/overview) — see the rest of the CLI surface for worktrees, terminals, and browser control.
 - [Skills registry & MCP](/docs/cli/skills) — install the Mio CLI skill so agents can call the same commands.
 
+## Run a Workbench YAML workflow
+
+Start a YAML workflow from a repository or saved folder in Workbench to open its durable Run in Automations. Mio uses that workspace directory, creates a dedicated coordinator, and executes the compiled graph. Verification failures can return to a repair step. Runs sharing a checkout or the same folder on an execution host wait in a queue. Runs using separate directories can proceed together. For a saved folder with managed Git steps, select the checkout root.
+
+The Run shows the coordinator and worker sessions, route decisions, tool and approval history, and command output. A managed commit records the Run and Task in Git trailers. Mio verifies its receipt before recording the commit SHA and changed paths. Worker journals show file tools and diffs observed during the attempts that led to that commit.
+
+Managed shell steps on Linux can also show successful workspace file opens from their process tree when `strace` and `awk` are available. The evidence records open mode and path. It covers command and child-process opens within the checkout. Unsupported hosts show that tracing was unavailable. Interactive terminal commands and shell tools inside worker chats are outside this collector.
+
+## Hand a debugger to a worker
+
+Add a stdio MCP entry with command `mio` and arguments `["mcp", "task-debug"]` to the worker agent's MCP configuration. Start an OpenIDEA debug session in the worker's workspace. Open the Run and choose **Let worker control debugger** on the active structured worker. The worker can then set line breakpoints, pause or step, and inspect frames and variables through the `xdebug_*` tools. Use **Take over debugger** to revoke control and keep the same live session for the engineer. The grant belongs to the active attempt on that host. A retry needs a new grant.
+
 ## Run the GitHub bug workflow
 
 The repository includes [a GitHub bug workflow example](https://github.com/arookieofc/mio/blob/main/examples/automations/github-bug.json). Copy it into your automation configuration. Set `testGate.command` to the repository's test command for the execution host and set `githubGate.base` and `githubGate.required` to the target branch and required CI check names. Use a bot configured to work in that repository. The execution host needs a signed-in `gh` client and the bot needs the GitHub connector.
@@ -242,7 +254,7 @@ mio automations create --bot <bot> --name "GitHub bug workflow" \
   --pipeline-file examples/automations/github-bug.json --json
 ```
 
-Apply the bug label when the issue is ready for the bot. Label triggers need GitHub event support in the connector. Assign one run at a time to a shared checkout. The run starts with diagnosis and the fix worker commits its changes. Mio runs the configured test in the clean checkout and records the commit, command, exit code, and bounded output. A failed test returns to the fix visit. The PR worker pushes the tested commit and opens or updates the same pull request with a closing keyword that links the triggering issue.
+Apply the bug label when the issue is ready for the bot. Label triggers need GitHub event support in the connector. The run starts with diagnosis and the fix worker commits its changes. Mio runs the configured test in the clean checkout and records the commit, command, exit code, and bounded output. A failed test returns to the fix visit. The PR worker pushes the tested commit and opens or updates the same pull request with a closing keyword that links the triggering issue.
 
 To start from an existing issue, choose **Run issue workflow** in Workbench, paste its GitHub URL, and choose an automation configured for that repository. Workbench opens the same durable run used by Automations. Starting the same issue on the same automation while it is active opens the existing run. An agent node can set `workerAttempts` from 2 through 5 to retry a failed worker within that run. Enable it on tasks that can safely run again after a partial attempt.
 

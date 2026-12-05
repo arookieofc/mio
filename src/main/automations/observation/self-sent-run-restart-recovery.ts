@@ -20,7 +20,7 @@ import { queuePauseHolding } from '../../native-chat/agent-session-journal/queue
 export async function selfSentRunReceipt(
   runtime: MioRuntimeService,
   run: Pick<AutomationRun, 'id' | 'createdAt'>
-): Promise<AutomationRunReceipt | null> {
+): Promise<Extract<AutomationRunReceipt, { kind: 'chat' }> | null> {
   const messageId = automationRunOperationId(run, 'run-message')
   const records = await runtime.openAgentSessionRecordStore()
   const [sessionId] = await records.chatsHoldingMessage(messageId)

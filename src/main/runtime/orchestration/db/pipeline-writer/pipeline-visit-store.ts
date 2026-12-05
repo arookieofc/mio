@@ -4,6 +4,7 @@ import {
   type PipelineVisit
 } from '../../../../../shared/automations/automation-pipeline'
 import type { OrchestrationDb } from '../orchestration-db'
+import { recordPipelineRouteActivity } from './pipeline-route-activity'
 
 export type PipelineWriteStore = Pick<
   OrchestrationDb,
@@ -90,5 +91,6 @@ export function retryFailedWorker(
       (visit.retryAttempt ?? 1) + 1
     )
   }
+  recordPipelineRouteActivity(db, runId, state, visit)
   saveVisits(db, runId, state)
 }

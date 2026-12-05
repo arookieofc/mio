@@ -7,6 +7,7 @@ export type OpenCodeReviewRequest = {
   mode?: OpenCodeReviewMode
   base?: string
   timeoutMs?: number
+  signal?: AbortSignal
 }
 
 export type OpenCodeReviewVerdict = 'pass' | 'needs_changes'
@@ -41,6 +42,7 @@ export async function runOpenCodeReview(
     program: 'ocr',
     args,
     cwd: request.workdir,
+    signal: request.signal,
     timeoutMs: request.timeoutMs ?? 300_000
   })
   const output = `${result.stdout ?? ''}\n${result.stderr ?? ''}`.trim()

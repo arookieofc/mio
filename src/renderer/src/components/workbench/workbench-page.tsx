@@ -19,7 +19,7 @@ import type {
   AgentPickerDraft,
   AgentPickerEntry
 } from '../../../../shared/agent-launch/picker/agent-launch-picker'
-import { WorkbenchAutomationBar, type AutomationStageState } from './workbench-automation-bar'
+import { WorkbenchAutomationBar, idleWorkflowStages } from './workbench-automation-bar'
 import { WorkflowNodeConfigStrip } from './workflow-node-config-strip'
 import { WorkflowRunProgressCard } from './workflow-run-progress-card'
 import { WorkflowYamlGuidePopover } from './WorkflowYamlGuidePopover'
@@ -31,6 +31,7 @@ import {
   createHarnessPolicyFromPreset,
   type HarnessPolicy
 } from '../../../../shared/harness/harness-policy'
+import { useProjectWorkflowStart } from './use-project-workflow-start'
 import { useWorkflowRunner } from './use-workflow-runner'
 import { useWorkflowCatalog } from './use-workflow-catalog'
 import {
@@ -150,27 +151,34 @@ function WorkflowProjectPage({
     t
   })
 
-  const submitRequirement = useCallback(() => {
+  const workflow = useProjectWorkflowStart({
+    selectedRepo,
+    selectedFolder,
+    activeWorktree,
+    rootPath,
+    host,
+    harnessPolicy,
+    labelOf: getNodeLabel,
+    nameOf: getPresetLabel,
+    startFolderWorkflow: start
+  })
+  async function submitRequirement() {
     const trimmed = requirement.trim()
-    if (!trimmed || activeRun?.running) {
+    if (!trimmed || activeRun?.running || workflow.starting) {
       return
     }
-    start(selectedPreset, trimmed, { agent: selectedAgent ?? 'claude', draft: agentDraft })
+    if (
+      !(await workflow.start(selectedPreset, trimmed, {
+        agent: selectedAgent ?? 'claude',
+        draft: agentDraft
+      }))
+    ) {
+      return
+    }
     writeNativeChatDraftCache(draftKey, '')
     setRequirement('')
     setComposerResetKey((k) => k + 1)
-  }, [activeRun?.running, agentDraft, draftKey, requirement, selectedAgent, selectedPreset, start])
-
-  const stageStates: AutomationStageState[] = selectedPreset.nodes.map((n) => ({
-    id: n.id,
-    label: getNodeLabel(n),
-    kind: n.kind,
-    shell: n.shell,
-    agent: n.agent,
-    model: n.model,
-    command: n.kind === 'cli' ? n.instruction : undefined,
-    status: 'idle'
-  }))
+  }
 
   const isRunning = Boolean(activeRun?.running)
   const openWorktreeInTerminal = useCallback(
@@ -251,7 +259,7 @@ function WorkflowProjectPage({
           ) : (
             <>
               <WorkbenchAutomationBar
-                stages={stageStates}
+                stages={idleWorkflowStages(selectedPreset.nodes, getNodeLabel)}
                 selectedNodeId={editingNodeId}
                 onSelectNode={(nodeId) =>
                   setEditingNodeId((prev) => (prev === nodeId ? null : nodeId))
@@ -288,6 +296,11 @@ function WorkflowProjectPage({
       <div className="@container/composer-field shrink-0 bg-chat-pane">
         <div className="native-chat-composer-gutter pt-2 pb-4">
           <div className="relative mx-auto w-full max-w-(--chat-content-max-width)">
+            {workflow.error && (
+              <p role="alert" className="mb-2 text-xs text-status-warning">
+                {workflow.error}
+              </p>
+            )}
             <div
               className={cn(
                 'group/composer native-chat-composer-card rounded-xl border border-chat-composer-border bg-chat-composer-surface p-1.5 shadow-xs [contain:paint]'
@@ -383,7 +396,7 @@ function WorkflowProjectPage({
                     </NativeChatComposerPrimaryButton>
                   ) : (
                     <NativeChatComposerPrimaryButton
-                      disabled={!requirement.trim()}
+                      disabled={workflow.starting || !requirement.trim()}
                       aria-label={t('auto.components.workbench.flow.start', 'Start Workflow')}
                       onClick={submitRequirement}
                     >

@@ -31,6 +31,7 @@ import {
   type AutomationRunsStatusFilter
 } from './automation-runs-dashboard-model'
 import { AutomationRunsTable } from './AutomationRunsTable'
+import { activeWorkflowDecision } from '../../../../../shared/automations/pipeline-run-summary'
 import { WorkflowDecisionQueue } from './WorkflowDecisionQueue'
 
 const STATUS_LABELS: Record<AutomationRunsStatusFilter, { key: string; fallback: string }> = {
@@ -104,8 +105,15 @@ export function AutomationRunsDashboard({
     [entries, hostKeys]
   )
   const visibleEntries = useMemo(
-    () => filterAutomationRunsDashboardEntries({ entries, status, query: deferredQuery, hostKeys }),
-    [deferredQuery, entries, hostKeys, status]
+    () =>
+      filterAutomationRunsDashboardEntries({
+        entries,
+        status,
+        query: deferredQuery,
+        hostKeys,
+        now
+      }),
+    [deferredQuery, entries, hostKeys, now, status]
   )
   const counts = useMemo(() => countAutomationRunOutcomes(hostEntries, now), [hostEntries, now])
   const visibleFailures = failures.filter(
@@ -211,10 +219,11 @@ export function AutomationRunsDashboard({
       <RailPageBody>
         {status === 'all' &&
           !deferredQuery &&
-          hostEntries.some((entry) => entry.run.workflowSummary?.decision) && (
+          hostEntries.some((entry) => activeWorkflowDecision(entry.run.workflowSummary, now)) && (
             <div className={cn('mt-3', RAIL_PAGE_GUTTER_X)}>
               <WorkflowDecisionQueue
                 entries={hostEntries}
+                now={now}
                 onOpenRun={onOpenRun}
                 showAll={() => setStatus('decision')}
               />

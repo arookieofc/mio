@@ -10,12 +10,14 @@ import {
   type AutomationRunTargetResult
 } from '../ownership/run-target-resolution'
 import type { AutomationRunWriter } from '../run-history/run-writer'
+import { createDispatchableAutomationRun } from './workflow-checkout-reservation'
 
 export async function createManualAutomationRun({
   store,
   runs,
   automationId,
   issue,
+  initialOnly,
   allowRemoteHostScheduling,
   launch
 }: {
@@ -23,12 +25,19 @@ export async function createManualAutomationRun({
   runs: AutomationRunWriter
   automationId: string
   issue?: GitHubWorkflowIssue
+  initialOnly?: boolean
   allowRemoteHostScheduling: boolean
   launch(automation: Automation, run: AutomationRun, target: AutomationRunTargetResult): void
 }): Promise<AutomationRun> {
   const listed = store.listAutomations().find((entry) => entry.id === automationId)
   if (!listed) {
     throw new Error('Automation not found.')
+  }
+  if (initialOnly) {
+    const existing = store.listAutomationRuns(automationId).at(-1)
+    if (existing) {
+      return existing
+    }
   }
   if (issue) {
     if (!workflowAcceptsIssue(listed, issue)) {
@@ -42,7 +51,17 @@ export async function createManualAutomationRun({
   const automation = captureLegacyRunTarget(store, listed, allowRemoteHostScheduling)
   const target = resolveAutomationRunTarget(store, automation, { allowRemoteHostScheduling })
   const event = issue ? undefined : latestAutomationEvent(store, automation)
-  const run = await runs.createRun(automation, Date.now(), 'manual', event, undefined, issue)
+  const run = await createDispatchableAutomationRun(
+    store,
+    runs,
+    target,
+    automation,
+    Date.now(),
+    'manual',
+    event,
+    undefined,
+    issue
+  )
   // The durable pending row is the acknowledgement; launch owns everything after it.
   launch(automation, run, target)
   return run

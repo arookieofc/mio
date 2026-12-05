@@ -1,51 +1,22 @@
 /** Approvals as Mio's own stop reports stored them. Only a row whose id is the report's stable id
  *  for that approval counts: a worker's `send` can carry any payload, but cannot choose a message id. */
 import { z } from 'zod'
-import { lazyZodSchema } from '../../../../../shared/schema/lazy-zod-schema'
 import {
-  WorkerApprovalPayloadSchema,
   closedApproval,
   type WorkerApprovalOutcome,
   type WorkerApprovalPayload
 } from '../../../../../shared/orchestration/approvals/worker-approval-payload'
+import { approvalReportId, readApprovalReport } from './worker-approval-report-payload'
+export { approvalReportId, readApprovalReport } from './worker-approval-report-payload'
 import type { OrchestrationDb } from '../../db/orchestration-db'
 import type { DispatchContextRow } from '../../db/orchestration-records'
 import {
   reportWorkerApprovalClosed,
-  stopReportId,
   type WorkerTurnStopReportDeps
 } from '../turn-stops/worker-turn-stop-report'
 
 /** A Claude terminal worker's approval id; a chat worker's is its journal item id. */
 export const TERMINAL_APPROVAL_ID_PREFIX = 'apr_'
-
-export type ApprovalReportKind = 'open' | 'closed' | 'refined'
-
-export function approvalReportId(
-  dispatchId: string,
-  approvalId: string,
-  kind: ApprovalReportKind
-): string {
-  return stopReportId(dispatchId, `approval:${approvalId}${kind === 'open' ? '' : `:${kind}`}`)
-}
-
-const Carrier = lazyZodSchema(() => z.object({ approval: WorkerApprovalPayloadSchema }))
-
-/** The approval a stored row carries, when Mio's own report wrote it; null for anything else. */
-export function readApprovalReport(row: {
-  id: string
-  payload: string | null
-}): WorkerApprovalPayload | null {
-  const carried = Carrier.safeParse(parseJson(row.payload))
-  if (!carried.success) {
-    return null
-  }
-  const { approval } = carried.data
-  const own = (['open', 'closed', 'refined'] as const).some(
-    (kind) => approvalReportId(approval.worker.dispatchId, approval.approvalId, kind) === row.id
-  )
-  return own ? approval : null
-}
 
 // Why a bound: older escalations are long past any worker's wait.
 const RECENT_ESCALATIONS = 200
@@ -101,12 +72,4 @@ export function closeReportedApproval(
     deps
   )
   return db.getMessageById(approvalReportId(dispatch.id, approvalId, 'closed')) !== undefined
-}
-
-function parseJson(text: string | null): unknown {
-  try {
-    return text ? JSON.parse(text) : null
-  } catch {
-    return null
-  }
 }

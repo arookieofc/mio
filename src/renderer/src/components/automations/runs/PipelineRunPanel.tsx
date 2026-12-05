@@ -15,15 +15,20 @@ import { summarizePipelineRun } from '../../../../../shared/automations/pipeline
 import type { AutomationAuthorityRef } from '../../../../../shared/automations/ownership/automation-owner-ref'
 import { getAutomationAuthorityTarget } from '../hosts/automation-host-client'
 
+import { PipelineRunApprovalHistory } from './PipelineRunApprovalHistory'
+import { PipelineCurrentWork } from './PipelineCurrentWork'
+import { PipelineActivityTimeline } from './PipelineActivityTimeline'
 import { GitHubWorkflowRunEvidence } from './GitHubWorkflowRunEvidence'
 import { PipelineRunTrace, type PipelineRunTasks } from './PipelineRunTrace'
 
 export function PipelineRunPanel({
   run,
-  authority
+  authority,
+  now
 }: {
   run: AutomationRun
   authority: AutomationAuthorityRef
+  now?: number
 }) {
   const t = useTranslate()
   const target = useMemo(() => getAutomationAuthorityTarget(authority), [authority])
@@ -166,6 +171,23 @@ export function PipelineRunPanel({
           )}
         </div>
       )}
+      {run.status === 'pending' && run.checkoutReservation && (
+        <p role="status" className="text-xs text-muted-foreground">
+          {t(
+            'automations.pipeline.checkoutQueued',
+            'Waiting for the checkout to become available.'
+          )}
+        </p>
+      )}
+      {run.status === 'dispatched' && (
+        <PipelineCurrentWork
+          snapshot={snapshot}
+          workers={workers}
+          target={target}
+          session={session}
+          now={now}
+        />
+      )}
       {pendingMerge && pendingMerge.github && session && run.status === 'dispatched' && (
         <GitHubWorkflowRunEvidence
           evidence={pendingMerge.github}
@@ -180,6 +202,13 @@ export function PipelineRunPanel({
                     `Verify the GitHub merge gate for task ${pendingMerge.taskId} in Run ${run.orchestrationRunId} now. Read the current workflow before acting. Use task-route --verify-github. Leave the merge to the user.`
                   )
           }}
+        />
+      )}
+      {session && snapshot.pipeline && (
+        <PipelineRunApprovalHistory
+          sessionId={session}
+          taskIds={new Set(snapshot.tasks.map((task) => task.id))}
+          target={target}
         />
       )}
       {session && (
@@ -208,6 +237,17 @@ export function PipelineRunPanel({
           )}
         </div>
       )}
+      {session && run.orchestrationRunId && snapshot.pipeline && (
+        <PipelineActivityTimeline
+          key={JSON.stringify([authority, run.orchestrationRunId])}
+          authority={authority}
+          target={target}
+          runId={run.orchestrationRunId}
+          snapshot={snapshot}
+          workers={workers}
+          revision={attempt}
+        />
+      )}
       {session && (
         <div className="flex items-center justify-between border-t pt-2">
           <h4 className="text-sm font-medium">{t('automations.pipeline.nodes', 'Nodes')}</h4>
@@ -221,7 +261,12 @@ export function PipelineRunPanel({
           {error}
         </p>
       )}
-      <PipelineRunTrace {...snapshot} workers={workers} target={target} />
+      <PipelineRunTrace
+        {...snapshot}
+        workers={workers}
+        target={target}
+        pairingRevision={authority.kind === 'runtime' ? authority.pairingRevision : undefined}
+      />
     </section>
   )
 }

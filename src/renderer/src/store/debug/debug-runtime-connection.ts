@@ -1,3 +1,4 @@
+import type { TaskDebugAction } from '../../../../shared/rpc-contract/editor/task-debug'
 import type { RuntimeClientTarget } from '../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 import {
   OpenIdeaDebugFrame,
@@ -159,6 +160,18 @@ class RuntimeDebugConnection {
         void this.connect().catch(() => this.reconnect())
       },
       500 * 2 ** this.attempts++
+    )
+  }
+
+  async taskControl(action: TaskDebugAction) {
+    if (!this.handle || this.closed || active !== this) {
+      throw new Error('Debug session has ended')
+    }
+    return callRuntimeRpc<{ dispatchId: string | null }>(
+      this.target,
+      'editor.taskDebugControl',
+      { worktree: this.worktree, handle: this.handle, action },
+      { expectedEnvironmentPairingRevision: this.revision, wake: false }
     )
   }
 
