@@ -76,10 +76,12 @@ export function SourceControlChangeScopeBar({
   currentWorktreeId,
   model,
   graphSupported,
+  onOpenGitGraph,
   filter,
   overflowMenu
 }: SourceControlPanelReadyProps & {
   graphSupported: boolean
+  onOpenGitGraph?: () => void
   /** Null where a folder card's header owns the filter toggle and its row. */
   filter?: SourceControlFileFilterProps | null
   overflowMenu?: React.ReactNode
@@ -272,13 +274,16 @@ export function SourceControlChangeScopeBar({
           historyContextKey={gitHistoryContextKey}
           historyState={gitHistoryState}
           graphSupported={graphSupported}
-          onOpenGitGraph={() => {
-            void openGitGraph(
-              currentWorktreeId,
-              () => resolveSplitTargetGroupId(),
-              placementWorkspaceId
-            )
-          }}
+          onOpenGitGraph={
+            onOpenGitGraph ??
+            (() => {
+              void openGitGraph(
+                currentWorktreeId,
+                () => resolveSplitTargetGroupId(),
+                placementWorkspaceId
+              )
+            })
+          }
           onRetry={() => void refreshGitHistory({ wakeWslDistro: true })}
         />
       ) : null}

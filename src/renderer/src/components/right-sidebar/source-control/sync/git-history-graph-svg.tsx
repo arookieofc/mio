@@ -39,10 +39,12 @@ function GraphPath({
 
 export function GitHistoryGraphSvg({
   viewModel,
-  visibleWidth
+  visibleWidth,
+  horizontalScale = 1
 }: {
   viewModel: GitHistoryItemViewModel
   visibleWidth?: number
+  horizontalScale?: number
 }): React.JSX.Element {
   const historyItem = viewModel.historyItem
   const inputSwimlanes = viewModel.inputSwimlanes
@@ -182,8 +184,9 @@ export function GitHistoryGraphSvg({
   return (
     <svg
       aria-hidden="true"
-      className="shrink-0 overflow-visible"
-      width={width}
+      className="block shrink-0 overflow-visible"
+      preserveAspectRatio="none"
+      width={width * horizontalScale}
       height={SWIMLANE_HEIGHT}
       viewBox={`0 0 ${width} ${SWIMLANE_HEIGHT}`}
     >
