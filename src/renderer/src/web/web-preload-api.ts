@@ -224,6 +224,9 @@ function createWebPreloadApi(): Omit<Partial<PreloadApi>, 'settings' | 'plugins'
   if (baseApi.browser && tauriNative.browser) {
     Object.assign(baseApi.browser, tauriNative.browser)
   }
+  if (baseApi.pty && tauriNative.pty) {
+    Object.assign(baseApi.pty, tauriNative.pty)
+  }
   return {
     ...baseApi,
     ...(tauriNative.app ? { app: tauriNative.app } : {}),
