@@ -31,6 +31,35 @@ const FABLE: ProviderRateLimits = {
   error: null
 }
 
+const ANTIGRAVITY: ProviderRateLimits = {
+  provider: 'antigravity',
+  status: 'ok',
+  session: null,
+  weekly: null,
+  buckets: [
+    {
+      name: 'Gemini models · 5h',
+      group: 'Gemini models',
+      windowName: '5h Limit Remaining',
+      usedPercent: 25,
+      windowMinutes: 300,
+      resetsAt: null,
+      resetDescription: null
+    },
+    {
+      name: 'Gemini models · Weekly',
+      group: 'Gemini models',
+      windowName: 'Weekly Limit Remaining',
+      usedPercent: 50,
+      windowMinutes: 10_080,
+      resetsAt: null,
+      resetDescription: null
+    }
+  ],
+  updatedAt: 1,
+  error: null
+}
+
 beforeEach(() => vi.mocked(usageSections.getStatusBarUsageSections).mockClear())
 afterEach(cleanup)
 
@@ -52,6 +81,14 @@ it('builds no tooltip for an off-layout measuring chip', () => {
   )
   expect(chipTooltip(container)).toBeNull()
   expect(usageSections.getStatusBarUsageSections).toHaveBeenCalledTimes(1)
+})
+
+it('renders Antigravity model pools with concise window labels', () => {
+  const { container } = render(<ProviderSegment p={ANTIGRAVITY} mode="verbose" display="used" />)
+  expect(container.textContent).toContain('Gemini')
+  expect(container.textContent).toContain('25% 5h')
+  expect(container.textContent).toContain('50% wk')
+  expect(container.textContent).not.toContain('Limit Remaining')
 })
 
 it('keeps naming hidden providers in the overflow chip tooltip', () => {

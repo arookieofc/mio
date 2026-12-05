@@ -182,7 +182,8 @@
         "gitBlameKeywordBlame": "블레임",
         "gitBlameKeywordAuthor": "작성자",
         "gitBlameKeywordCommit": "커밋",
-        "gitBlameToggleDescription": "커서가 있는 줄의 작성자와 경과 시간을 표시합니다. 클릭하면 커밋이 열립니다."
+        "gitBlameToggleDescription": "커서가 있는 줄의 작성자와 경과 시간을 표시합니다. 클릭하면 커밋이 열립니다.",
+        "antigravityToggleDescription": "활성 워크스페이스에 대한 Antigravity 구독 사용량을 표시합니다."
       },
       "menuBarIcon": {
         "description": "macOS 메뉴 바에 Mio 바로가기 및 활동 표시기를 유지합니다.",
@@ -5301,7 +5302,8 @@
             "addAnotherAccount": "다른 계정 추가…",
             "staleCodexSessions_one": "Codex 세션 {{count}}개가 아직 이전 계정을 사용 중입니다.",
             "windowWeeks": "{{value0}}주",
-            "museUsageMenu": "Muse 사용량"
+            "museUsageMenu": "Muse 사용량",
+            "antigravityUsageMenu": "Antigravity 사용량"
           },
           "StatusBarUsageEmptyCta": {
             "828c764a79": "계정 연결",
@@ -10594,7 +10596,11 @@
               "template": "템플릿",
               "placeholder": "자리 표시자"
             },
-            "e8d2710689": "Muse 사용량"
+            "e8d2710689": "Muse 사용량",
+            "ba1f9d39a6": "Antigravity 사용량",
+            "antigravityUsageDescription": "상태 표시줄에 Antigravity 구독 사용량을 표시합니다.",
+            "antigravityKeyword": "antigravity",
+            "51b0ccd6a2": "google"
           }
         },
         "auto": {
@@ -14413,7 +14419,7 @@
             "reset": "초기화까지 남은 시간, 예: 3h 15m",
             "resetAt": "초기화 시각, 예: 20:50",
             "optional": "안의 자리표시자가 비어 있으면 생략됨",
-            "namedUsagePools": "이름이 있는 사용량 풀, 예: Cursor 요금제 풀"
+            "namedUsagePools": "이름이 지정된 사용량 풀(예: Antigravity 및 Cursor 요금제 풀)"
           }
         },
         "RepositoryRemoveProjectSection": {

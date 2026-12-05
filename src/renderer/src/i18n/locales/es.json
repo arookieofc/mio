@@ -182,7 +182,8 @@
         "gitBlameKeywordBlame": "blame",
         "gitBlameKeywordAuthor": "autor",
         "gitBlameKeywordCommit": "commit",
-        "gitBlameToggleDescription": "Muestra el autor y la antigüedad de la línea del cursor. Haz clic para abrir el commit."
+        "gitBlameToggleDescription": "Muestra el autor y la antigüedad de la línea del cursor. Haz clic para abrir el commit.",
+        "antigravityToggleDescription": "Muestra el uso de suscripción de Antigravity para el espacio de trabajo activo."
       },
       "menuBarIcon": {
         "description": "Mantén un acceso directo de Mio e indicador de actividad en la barra de menús de macOS.",
@@ -5383,7 +5384,8 @@
             "signedOutAccounts": "Sesión cerrada",
             "addAnotherAccount": "Agregar otra cuenta…",
             "windowWeeks": "{{value0}} sem",
-            "museUsageMenu": "Uso de Muse"
+            "museUsageMenu": "Uso de Muse",
+            "antigravityUsageMenu": "Uso de Antigravity"
           },
           "StatusBarUsageEmptyCta": {
             "828c764a79": "Conectar una cuenta",
@@ -10793,7 +10795,11 @@
               "template": "plantilla",
               "placeholder": "marcador"
             },
-            "e8d2710689": "Uso de Muse"
+            "e8d2710689": "Uso de Muse",
+            "ba1f9d39a6": "Uso de Antigravity",
+            "antigravityUsageDescription": "Muestra el uso de suscripción de Antigravity en la barra de estado.",
+            "antigravityKeyword": "antigravity",
+            "51b0ccd6a2": "google"
           }
         },
         "auto": {
@@ -14607,7 +14613,7 @@
             "reset": "tiempo hasta el restablecimiento, p. ej. 3h 15m",
             "resetAt": "hora del restablecimiento, p. ej. 20:50",
             "optional": "se omite cuando un marcador interior está vacío",
-            "namedUsagePools": "grupos de uso con nombre, p. ej., los grupos del plan de Cursor"
+            "namedUsagePools": "grupos de uso con nombre, p. ej., pools de planes de Antigravity y Cursor"
           }
         },
         "RepositoryRemoveProjectSection": {

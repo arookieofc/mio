@@ -14,6 +14,7 @@ export function recordStatusBarToggleInteraction(
   } else if (
     id === 'claude' ||
     id === 'codex' ||
+    id === 'antigravity' ||
     id === 'opencode-go' ||
     id === 'kimi' ||
     id === 'minimax' ||

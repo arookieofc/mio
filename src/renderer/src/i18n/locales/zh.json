@@ -192,7 +192,8 @@
         "gitBlameKeywordBlame": "追溯",
         "gitBlameKeywordAuthor": "作者",
         "gitBlameKeywordCommit": "提交",
-        "gitBlameToggleDescription": "显示光标所在行的作者和修改时间，点击可打开对应的提交"
+        "gitBlameToggleDescription": "显示光标所在行的作者和修改时间，点击可打开对应的提交",
+        "antigravityToggleDescription": "显示当前工作区的 Antigravity 订阅使用情况"
       },
       "menuBarIcon": {
         "description": "在 macOS 菜单栏中保留 Mio 快捷方式和活动指示器",
@@ -5433,7 +5434,8 @@
             "addAnotherAccount": "添加其他账户…",
             "museUsageMenu": "Muse 使用情况",
             "confirmHostReset": "这会为 {{host}} 上的 {{account}} 使用一次 Codex 速率限制重置额度，并立即重置所有符合条件的用量窗口",
-            "rateLimitResetsUnsupportedWsl_other": "可重置速率限制 {{count}} 次 · WSL 暂不支持"
+            "rateLimitResetsUnsupportedWsl_other": "可重置速率限制 {{count}} 次 · WSL 暂不支持",
+            "antigravityUsageMenu": "Antigravity 用量"
           },
           "StatusBarUsageEmptyCta": {
             "828c764a79": "连接账户",
@@ -10645,7 +10647,11 @@
             "statusBarMemory": {
               "title": "在状态栏中显示内存",
               "description": "在资源管理器图标旁显示 Mio 应用内存。窗口获得焦点时每 30 秒更新一次"
-            }
+            },
+            "ba1f9d39a6": "Antigravity 用量",
+            "antigravityUsageDescription": "在状态栏中显示 Antigravity 订阅使用情况",
+            "antigravityKeyword": "antigravity",
+            "51b0ccd6a2": "google"
           }
         },
         "auto": {
@@ -14421,7 +14427,7 @@
             "reset": "距重置的时间，例如 3h 15m",
             "resetAt": "重置时刻，例如 20:50",
             "optional": "其中的占位符为空时省略该组",
-            "namedUsagePools": "命名用量池，例如 Cursor 套餐池"
+            "namedUsagePools": "命名用量池，例如 Antigravity 和 Cursor 套餐池"
           }
         },
         "editorTypography": {

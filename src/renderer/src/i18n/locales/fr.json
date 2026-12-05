@@ -483,7 +483,8 @@
         "gitBlameKeywordBlame": "blame",
         "gitBlameKeywordAuthor": "auteur",
         "gitBlameKeywordCommit": "commit",
-        "gitBlameToggleDescription": "Afficher l'auteur et l'ancienneté de la ligne du curseur. Cliquez dessus pour ouvrir le commit."
+        "gitBlameToggleDescription": "Afficher l'auteur et l'ancienneté de la ligne du curseur. Cliquez dessus pour ouvrir le commit.",
+        "antigravityToggleDescription": "Afficher l'utilisation de l'abonnement Antigravity pour l'espace de travail actif."
       },
       "menuBarIcon": {
         "description": "Garder un raccourci Mio et un indicateur d'activité dans la barre de menus macOS.",
@@ -5678,7 +5679,8 @@
             "signedOutAccounts": "Connexion requise",
             "addAnotherAccount": "Ajouter un autre compte…",
             "windowWeeks": "{{value0}} sem.",
-            "museUsageMenu": "Utilisation de Muse"
+            "museUsageMenu": "Utilisation de Muse",
+            "antigravityUsageMenu": "Utilisation d’Antigravity"
           },
           "StatusBarUsageEmptyCta": {
             "828c764a79": "Connecter un compte",
@@ -11136,7 +11138,11 @@
               "template": "modèle",
               "placeholder": "espace réservé"
             },
-            "e8d2710689": "Utilisation de Muse"
+            "e8d2710689": "Utilisation de Muse",
+            "ba1f9d39a6": "Utilisation d’Antigravity",
+            "antigravityUsageDescription": "Afficher l'utilisation de l'abonnement Antigravity dans la barre d'état.",
+            "antigravityKeyword": "antigravity",
+            "51b0ccd6a2": "google"
           }
         },
         "auto": {
@@ -14902,7 +14908,7 @@
             "reset": "temps restant avant réinitialisation, p. ex. 3h 15m",
             "resetAt": "heure de réinitialisation, p. ex. 20:50",
             "optional": "omis lorsqu'un espace réservé à l'intérieur est vide",
-            "namedUsagePools": "quotas d’utilisation nommés, p. ex. les quotas par modèle du forfait Cursor"
+            "namedUsagePools": "groupes d’utilisation nommés, p. ex. pools Antigravity et Cursor"
           }
         },
         "RepositoryRemoveProjectSection": {
