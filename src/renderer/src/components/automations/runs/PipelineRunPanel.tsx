@@ -11,6 +11,7 @@ import { activateAiVaultStructuredSession } from '@/lib/agent-session/open/activ
 import { sendStructuredAgentSessionMessage } from '@/components/native-chat/session/structured/delivery/structured-agent-session-message-sender'
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
 import type { AutomationRun } from '../../../../../shared/automations/history/automation-run'
+import { summarizePipelineRun } from '../../../../../shared/automations/pipeline-run-summary'
 import type { AutomationAuthorityRef } from '../../../../../shared/automations/ownership/automation-owner-ref'
 import { getAutomationAuthorityTarget } from '../hosts/automation-host-client'
 
@@ -92,6 +93,7 @@ export function PipelineRunPanel({
     (node) => node.id === pendingMerge?.nodeId
   )?.githubGate?.automatic
   const reviewReportTask = automaticMerge ? checkedParent?.parents[0] : pendingMerge?.taskId
+  const workflowSummary = snapshot.pipeline && summarizePipelineRun(snapshot.pipeline, run.status)
   const send = async (text: string, clearDraft = false) => {
     if (!session || sending || !text.trim()) {
       return
@@ -146,14 +148,24 @@ export function PipelineRunPanel({
           </Button>
         )}
       </div>
-      {run.coordinatorTurnCompletedAt && run.status === 'dispatched' ? (
-        <p className="text-xs text-muted-foreground">
-          {t(
-            'automations.pipeline.awaiting',
-            'The coordinator finished its first turn. Workflow nodes are still open.'
+      {workflowSummary && (workflowSummary.issueUrl || workflowSummary.pullRequestUrl) && (
+        <div className="flex flex-wrap gap-1">
+          {workflowSummary.issueUrl && (
+            <Button asChild variant="outline" size="sm">
+              <a href={workflowSummary.issueUrl} target="_blank" rel="noreferrer">
+                {t('automations.pipeline.openIssue', 'Open issue')}
+              </a>
+            </Button>
           )}
-        </p>
-      ) : null}
+          {workflowSummary.pullRequestUrl && !pendingMerge && (
+            <Button asChild variant="outline" size="sm">
+              <a href={workflowSummary.pullRequestUrl} target="_blank" rel="noreferrer">
+                {t('automations.pipeline.github.open', 'Open pull request')}
+              </a>
+            </Button>
+          )}
+        </div>
+      )}
       {pendingMerge && pendingMerge.github && session && run.status === 'dispatched' && (
         <GitHubWorkflowRunEvidence
           evidence={pendingMerge.github}

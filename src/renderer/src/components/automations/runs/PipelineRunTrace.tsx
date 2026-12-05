@@ -6,13 +6,17 @@ import {
   sessionWorkerNeverStarted,
   type OrchestrationSessionWorker
 } from '../../../../../shared/orchestration-session-workers'
-import type {
-  PipelineExecution,
-  PipelineVisit
+import {
+  pipelineWorkerFailureStops,
+  type PipelineExecution,
+  type PipelineVisit
 } from '../../../../../shared/automations/automation-pipeline'
+import { didAutomationPrecheckPass } from '../../../../../shared/automations/launch/automation-precheck'
+import { pendingPipelineDecision } from '../../../../../shared/automations/pipeline-run-summary'
 import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 import { GitHubWorkflowRunEvidence } from './GitHubWorkflowRunEvidence'
 import { PipelineTopology } from '../PipelineTopology'
+import { PipelineVisitEvidence } from './PipelineVisitEvidence'
 
 export type RunTask = {
   id: string
@@ -21,6 +25,8 @@ export type RunTask = {
   deps: string
   result?: string | null
   dispatch_id?: string
+  created_at?: string
+  completed_at?: string | null
 }
 export type PipelineRunTasks = { tasks: RunTask[]; pipeline?: PipelineExecution }
 
@@ -39,7 +45,12 @@ export function PipelineRunTrace({
   const graph = pipeline?.graph
   const visits = pipeline?.visits ?? []
   const stopped =
-    pipeline?.stopped || visits.some((visit) => byId.get(visit.taskId)?.status === 'failed')
+    pipeline &&
+    (pipeline.stopped ||
+      visits.some(
+        (visit) =>
+          byId.get(visit.taskId)?.status === 'failed' && pipelineWorkerFailureStops(pipeline, visit)
+      ))
   const statusLabels: Record<string, string> = {
     pending: t('automations.pipeline.pending', 'Waiting for dependencies'),
     ready: t('automations.pipeline.ready', 'Ready to start'),
@@ -52,13 +63,20 @@ export function PipelineRunTrace({
     if (visit?.rejected) {
       return t('automations.pipeline.limitReached', 'Route stopped at visit limit')
     }
+    if (visit?.test) {
+      return didAutomationPrecheckPass(visit.test)
+        ? t('automations.pipeline.test.passed', 'Tests passed')
+        : t('automations.pipeline.test.failed', 'Tests failed')
+    }
     if (stopped && task.status === 'ready') {
       return t('automations.pipeline.notStarted', 'Stopped before dispatch')
     }
     if (!stopped && visit?.hold) {
-      return t('automations.pipeline.held', 'Waiting for input · {{reason}}', {
-        reason: visit.hold
-      })
+      return pendingPipelineDecision(visit)
+        ? t('automations.pipeline.held', 'Waiting for input · {{reason}}', {
+            reason: visit.hold
+          })
+        : visit.hold
     }
     if (
       !stopped &&
@@ -165,6 +183,7 @@ export function PipelineRunTrace({
                 <p className="break-words text-xs text-muted-foreground">
                   {visitStatus(task, visit)}
                 </p>
+                <PipelineVisitEvidence task={task} visit={visit} worker={worker} />
                 {!!parents.length && (
                   <p className="break-words text-xs text-muted-foreground">
                     {t('automations.pipeline.from', 'From {{nodes}}', {
@@ -180,9 +199,14 @@ export function PipelineRunTrace({
                   )}
                 {visit?.next && (
                   <p className="break-words text-xs text-muted-foreground">
-                    {visit.next.length
-                      ? `→ ${visit.next.map(nodeName).join(', ')}`
-                      : t('automations.pipeline.branchEnded', 'Branch ended')}
+                    {visit.routeEvidence?.reason === 'worker-failed'
+                      ? t(
+                          'automations.pipeline.retryScheduled',
+                          'Mio scheduled another worker attempt'
+                        )
+                      : visit.next.length
+                        ? `→ ${visit.next.map(nodeName).join(', ')}`
+                        : t('automations.pipeline.branchEnded', 'Branch ended')}
                   </p>
                 )}
               </div>

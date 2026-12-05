@@ -26,6 +26,7 @@ export type AutomationPipelineNode = {
   dependsOn?: string[]
   githubGate?: GitHubWorkflowGate
   testGate?: PipelineTestGate
+  workerAttempts?: number
 }
 export type PipelineEdge = { from: string; to: string; when?: string }
 export type AutomationPipeline = {
@@ -67,11 +68,25 @@ export type PipelineVisit = {
   github?: GitHubWorkflowEvidence
   test?: PipelineTestEvidence
   awaitingGitHubChecks?: true
+  retryAttempt?: number
+  routeEvidence?: { by: 'coordinator' | 'mio'; at: number; reason?: 'worker-failed' }
 }
 export type PipelineExecution = {
   graph: PipelineGraph
   visits: PipelineVisit[]
   stopped?: string
+}
+
+export function pipelineWorkerCanRetry(state: PipelineExecution, visit: PipelineVisit): boolean {
+  const attempts = state.graph.nodes.find((node) => node.id === visit.nodeId)?.workerAttempts
+  return !state.stopped && !visit.next && (visit.retryAttempt ?? 1) < (attempts ?? 1)
+}
+
+export function pipelineWorkerFailureStops(
+  state: PipelineExecution,
+  visit: PipelineVisit
+): boolean {
+  return !visit.next && !pipelineWorkerCanRetry(state, visit)
 }
 
 export const AutomationPipelineSchema = lazyZodSchema(() => {
@@ -87,7 +102,8 @@ export const AutomationPipelineSchema = lazyZodSchema(() => {
             join: z.literal('all').optional(),
             dependsOn: z.array(id).max(MAX_AUTOMATION_PIPELINE_NODES).optional(),
             githubGate: GitHubWorkflowGateSchema.optional(),
-            testGate: pipelineTestGateSchema(id).optional()
+            testGate: pipelineTestGateSchema(id).optional(),
+            workerAttempts: z.number().int().min(2).max(5).optional()
           })
         )
         .min(1)
@@ -118,6 +134,9 @@ export const AutomationPipelineSchema = lazyZodSchema(() => {
         return issue('Duplicate directed edge.')
       }
       for (const node of nodes) {
+        if (node.workerAttempts && (node.testGate || node.githubGate?.automatic)) {
+          return issue('Worker retries apply only to nodes that start a worker.')
+        }
         if (node.testGate && node.githubGate) {
           return issue('A workflow node can have only one gate.')
         }

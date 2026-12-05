@@ -107,7 +107,13 @@ export function decideGitHubWorkflowRoute(
             ? 'Mark the pull request ready for review.'
             : 'Waiting for required checks on the current pull request head.'
         },
-        evidence: { ...metadata, kind: 'checks', state: 'pending', checks }
+        evidence: {
+          ...metadata,
+          kind: 'checks',
+          state: 'pending',
+          checks,
+          waitingFor: pr.isDraft ? 'draft' : 'checks'
+        }
       }
     }
     return {

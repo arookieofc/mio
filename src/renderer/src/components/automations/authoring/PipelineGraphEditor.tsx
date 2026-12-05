@@ -15,6 +15,7 @@ import {
   type AutomationPipelineNode
 } from '../../../../../shared/automations/automation-pipeline'
 import { PipelineTopology } from '../PipelineTopology'
+import { runtimePipelineNode } from '../../../../../shared/automations/pipeline-runtime'
 
 export function PipelineGraphEditor({
   initial,
@@ -144,6 +145,25 @@ export function PipelineGraphEditor({
                 onChange={(e) => changeNode({ prompt: e.target.value })}
               />
             </label>
+            {!runtimePipelineNode(node) && (
+              <label className="flex items-center justify-between gap-2 text-sm">
+                {t('automations.pipeline.workerAttempts', 'Maximum worker attempts')}
+                <Input
+                  className="w-20"
+                  type="number"
+                  min={1}
+                  max={5}
+                  value={node.workerAttempts ?? 1}
+                  onChange={(event) => {
+                    const attempts = event.target.valueAsNumber
+                    changeNode({
+                      workerAttempts:
+                        attempts === 1 || Number.isNaN(attempts) ? undefined : attempts
+                    })
+                  }}
+                />
+              </label>
+            )}
             <label className="flex items-center gap-2 text-sm">
               <Checkbox
                 checked={explicit.includes(node.id)}

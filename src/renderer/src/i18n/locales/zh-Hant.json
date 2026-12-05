@@ -26919,6 +26919,31 @@
   },
   "automations": {
     "pipeline": {
+      "actor": { "coordinator": "協調者", "routed": "{{actor}} 決定了流程走向" },
+      "issueUrl": "GitHub Issue 連結",
+      "issueRetryHost": "重新連線至工作流程主機後，即可重新執行選取的 Issue。",
+      "noIssueWorkflow": "此執行主機沒有為該 Issue 儲存庫設定工作流程。",
+      "openIssue": "開啟 Issue",
+      "queue": {
+        "filter": "待決策",
+        "input": "回覆協調者",
+        "readyPr": "將 PR 標為可審查",
+        "review": "審查 PR",
+        "stopped": "檢視已停止的執行",
+        "view": "檢視 {{count}} 項待決策"
+      },
+      "report": "任務報告",
+      "retryScheduled": "Mio 已排定重試此 Worker",
+      "selectWorkflow": "工作流程",
+      "startIssue": "執行 Issue 工作流程",
+      "test": {
+        "exit": "結束代碼 {{code}}",
+        "failed": "測試失敗",
+        "incomplete": "測試尚未完成",
+        "output": "測試輸出",
+        "passed": "測試通過"
+      },
+      "workerAttempts": "Worker 最大嘗試次數",
       "github": {
         "passed": "必要檢查已通過",
         "failed": "必要檢查失敗",

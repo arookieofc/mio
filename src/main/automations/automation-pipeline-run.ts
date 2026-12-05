@@ -3,6 +3,9 @@ import { automationRunMemoryLabel } from '../bots/bot-turn-source'
 import { randomUUID } from 'node:crypto'
 import { githubWorkflowIssueFromUrl } from '../../shared/automations/github-workflow-gate'
 import { runtimePipelineNode } from '../../shared/automations/pipeline-runtime'
+import { pipelineWorkerFailureStops } from '../../shared/automations/automation-pipeline'
+import { summarizePipelineRun } from '../../shared/automations/pipeline-run-summary'
+import { githubWorkflowIssueUrl } from '../../shared/automations/workflow-issue-selection'
 import { createMioSessionId } from '../../shared/agent-session/identity/mio-session-address'
 import { createPipelineTasks } from '../runtime/orchestration/db/pipeline-writer/pipeline-writer-client'
 import { readPipelineExecution } from '../runtime/orchestration/db/tasks/pipeline-execution'
@@ -36,19 +39,21 @@ export function pipelineDispatcher(
       (node) => node.githubGate && !node.githubGate.automatic
     )
     const githubIssue =
-      hasGitHubGates && run.event?.source === 'github'
+      run.manualGitHubIssue ??
+      (hasGitHubGates && run.event?.source === 'github'
         ? githubWorkflowIssueFromUrl(run.event.url)
-        : null
+        : null)
     if (hasGitHubGates && !githubIssue) {
       throw new Error('GitHub workflow gates require a GitHub issue event.')
     }
     const sessionId = createMioSessionId(randomUUID)
     const asker = run.event ? automationEventAsker(run.event, target.bot.members) : null
-    const eventContext = (
-      automation.once?.by !== undefined && run.trigger === 'scheduled'
-        ? automationDeadlinePrompt('', automation.once.by, Boolean(automation.on?.length))
-        : automationRunPrompt('', run.event, asker)
-    ).trimStart()
+    const eventContext = run.manualGitHubIssue
+      ? `The user selected GitHub issue ${githubWorkflowIssueUrl(run.manualGitHubIssue)} for this run.`
+      : (automation.once?.by !== undefined && run.trigger === 'scheduled'
+          ? automationDeadlinePrompt('', automation.once.by, Boolean(automation.on?.length))
+          : automationRunPrompt('', run.event, asker)
+        ).trimStart()
     const instructions = [
       automation.prompt,
       `You coordinate workflow ${runId}. Each visit gets a new Task and worker chat. Use the orchestration skill and honor the user's latest instructions in this chat, including requests to pause or redirect. The graph snapshot and all visits are in mio orchestration task-list --run ${runId} --graph --brief --full --json.`,
@@ -105,9 +110,9 @@ export function pipelineDispatcher(
 
 export function pipelineOutcome(
   db: OrchestrationDb,
-  runId: string
+  runId: string,
+  state = readPipelineExecution(db, runId)
 ): AutomationRunCompletionObservation | null {
-  const state = readPipelineExecution(db, runId)
   const visits = state && new Set(state.visits.map((visit) => visit.taskId))
   const tasks = db.listTasks({ runId }).filter((task) => !visits || visits.has(task.id))
   if (state && tasks.length !== state.visits.length) {
@@ -124,7 +129,13 @@ export function pipelineOutcome(
   if (!tasks.length) {
     return { status: 'dispatch_failed', error: 'The pipeline task graph is missing.' }
   }
-  const failed = tasks.filter((task) => task.status === 'failed')
+  const failed = tasks.filter((task) => {
+    if (task.status !== 'failed') {
+      return false
+    }
+    const visit = state?.visits.find((item) => item.taskId === task.id)
+    return !state || !visit || pipelineWorkerFailureStops(state, visit)
+  })
   if (failed.length && !tasks.some((task) => task.status === 'dispatched')) {
     return {
       status: 'dispatch_failed',
@@ -133,7 +144,12 @@ export function pipelineOutcome(
         .join(', ')} failed. Open the coordinator chat to review.`
     }
   }
-  if (!tasks.every((task) => task.status === 'completed')) {
+  const redirected = new Set(
+    state?.visits
+      .filter((visit) => visit.next && visit.routeEvidence?.reason === 'worker-failed')
+      .map((visit) => visit.taskId)
+  )
+  if (!tasks.every((task) => task.status === 'completed' || redirected.has(task.id))) {
     return null
   }
   if (
@@ -155,10 +171,12 @@ export async function observePipeline(
   db: OrchestrationDb,
   runId: string,
   signal: AbortSignal,
-  onAdvance: () => Promise<void> = async () => {}
+  onAdvance: () => Promise<void> = async () => {},
+  onSummaryChange?: () => void
 ): Promise<AutomationRunCompletionObservation> {
   signal.throwIfAborted()
   let dirty = false
+  let lastSummary: string | undefined
   const { promise, resolve, reject } = Promise.withResolvers<AutomationRunCompletionObservation>()
   const read = () => {
     dirty = false
@@ -166,7 +184,15 @@ export async function observePipeline(
       return
     }
     try {
-      const outcome = pipelineOutcome(db, runId)
+      const state = readPipelineExecution(db, runId)
+      if (state && onSummaryChange) {
+        const summary = JSON.stringify(summarizePipelineRun(state, 'dispatched'))
+        if (lastSummary !== undefined && lastSummary !== summary) {
+          onSummaryChange()
+        }
+        lastSummary = summary
+      }
+      const outcome = pipelineOutcome(db, runId, state)
       if (outcome) {
         resolve(outcome)
       }

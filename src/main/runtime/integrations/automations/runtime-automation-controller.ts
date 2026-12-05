@@ -287,12 +287,17 @@ export class RuntimeAutomationController {
     return { removed: true, id }
   }
 
-  async runNow(id: string, expectedOwner?: AutomationOwnerPrecondition): Promise<AutomationRun> {
+  async runNow(
+    id: string,
+    expectedOwner?: AutomationOwnerPrecondition,
+    issue?: AutomationRun['manualGitHubIssue']
+  ): Promise<AutomationRun> {
     if (!this.service) {
       throw new Error('runtime_unavailable')
     }
     return await runAutomationNowFenced({
       automationId: id,
+      issue,
       service: this.service,
       fence: () => this.assertOwner(id, expectedOwner, 'execute')
     })

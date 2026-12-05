@@ -27234,6 +27234,31 @@
   },
   "automations": {
     "pipeline": {
+      "actor": { "coordinator": "协调者", "routed": "{{actor}} 决定了流程走向" },
+      "issueUrl": "GitHub Issue 链接",
+      "issueRetryHost": "重新连接工作流主机后，即可重跑选定的 Issue。",
+      "noIssueWorkflow": "此执行主机没有为该 Issue 仓库配置工作流。",
+      "openIssue": "打开 Issue",
+      "queue": {
+        "filter": "待决策",
+        "input": "回复协调者",
+        "readyPr": "将 PR 标为可审查",
+        "review": "审查 PR",
+        "stopped": "查看停止的运行",
+        "view": "查看 {{count}} 项待决策"
+      },
+      "report": "任务报告",
+      "retryScheduled": "Mio 已安排重试该 Worker",
+      "selectWorkflow": "工作流",
+      "startIssue": "运行 Issue 工作流",
+      "test": {
+        "exit": "退出码 {{code}}",
+        "failed": "测试失败",
+        "incomplete": "测试未完成",
+        "output": "测试输出",
+        "passed": "测试通过"
+      },
+      "workerAttempts": "Worker 最大尝试次数",
       "github": {
         "passed": "必需检查通过",
         "failed": "必需检查失败",
@@ -27290,7 +27315,6 @@
       "unconfirmed": "请打开统领会话确认消息是否送达，然后再决定是否重发。",
       "coordinator": "运行统领",
       "openChat": "打开统领会话",
-      "awaiting": "统领已完成首轮对话，仍有流程节点尚未结束。",
       "message": "给统领发消息",
       "placeholder": "询问进度，或调整本次运行的计划…",
       "send": "发送给统领",

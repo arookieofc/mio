@@ -1,6 +1,7 @@
 import { capturedAutomationOwner } from '../hosts/automation-captured-owner'
 import { toast } from 'sonner'
 import type { AutomationRun } from '../../../../../shared/automations/history/automation-run'
+import { githubWorkflowIssueUrl } from '../../../../../shared/automations/workflow-issue-selection'
 import { translate } from '@/i18n/i18n'
 import { useAppStore } from '@/store/index'
 import { createNonSecureContextUuid } from '../../../../../shared/identifiers/non-secure-context-uuid'
@@ -138,10 +139,22 @@ export function createAutomationRunActions({
     rerunRunIdsInFlightRef.current.add(runId)
     setRerunRunIdsInFlight(new Set(rerunRunIdsInFlightRef.current))
     try {
+      const issueUrl = run.manualGitHubIssue && githubWorkflowIssueUrl(run.manualGitHubIssue)
       const result = await dispatchAutomationRunNow(
         automationDispatchContext,
         { rowKey: row.key, automationId: row.automation.id },
-        () => runAutomationNowForTarget(row.automation, automationHostTargetFor(row))
+        () => {
+          if (issueUrl) {
+            throw new Error(
+              translate(
+                'automations.pipeline.issueRetryHost',
+                'Reconnect the workflow host to rerun the selected issue.'
+              )
+            )
+          }
+          return runAutomationNowForTarget(row.automation, automationHostTargetFor(row))
+        },
+        issueUrl
       )
       reportOwnerAction(row.key, result.ok ? null : result.notice)
       if (!result.ok) {

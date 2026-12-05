@@ -118,6 +118,42 @@ it('restores held and active loop visits from SQLite and routes each report exac
   }
 })
 
+it('keeps a worker retry in the same run and does not create a second attempt on replay', () => {
+  const db = new OrchestrationDb(':memory:')
+  try {
+    createPipelineTasks(
+      db,
+      run,
+      coordinator,
+      'Diagnose',
+      {
+        nodes: [{ id: 'diagnose', prompt: 'Read the report', workerAttempts: 2 }]
+      },
+      ''
+    )
+    const visits = () => readPipelineExecution(db, run)!.visits
+    const first = visits()[0]!
+    db.updateTaskStatus(first.taskId, 'failed', 'Worker disconnected')
+    expect(pipelineOutcome(db, run)).toBeNull()
+    routePipelineVisit(db, run, first.taskId, { retryWorker: true })
+    routePipelineVisit(db, run, first.taskId, { retryWorker: true })
+    const retry = visits()[1]!
+    expect(visits()).toHaveLength(2)
+    expect(retry).toMatchObject({
+      nodeId: 'diagnose',
+      round: 2,
+      retryAttempt: 2,
+      parents: [first.taskId]
+    })
+    expect(pendingCoordinatorVisits(db, run)).toEqual([retry.taskId])
+    expect(db.getTask(first.taskId)?.status).toBe('failed')
+    db.updateTaskStatus(retry.taskId, 'completed', 'Diagnosis found')
+    expect(pipelineOutcome(db, run)?.status).toBe('completed')
+  } finally {
+    db.close()
+  }
+})
+
 it('cuts a pure self-loop at its exact budget even if its final routing call is replayed', () => {
   const db = new OrchestrationDb(':memory:')
   try {

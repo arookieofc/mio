@@ -20,6 +20,8 @@ import {
 import { writeAutomationRunUsage } from './run-history/run-usage-collection'
 import type * as Launch from './launch/automation-launch'
 import { runKeyedSerializedOperation } from '../../shared/concurrency/keyed-serialized-operations'
+import type { GitHubWorkflowIssue } from '../../shared/automations/github-workflow-gate'
+import { createManualAutomationRun } from './dispatch/automation-manual-run'
 import { createCoalescingKeyedRunner } from '../../shared/concurrency/coalescing-keyed-runner'
 import { clearAutomationDispatchTokens } from './ownership/dispatch-tokens'
 import {
@@ -41,7 +43,6 @@ import type {
 } from '../../shared/remote-runtime/session-graph/runtime-client-events'
 import type { AutomationRunEvent } from '../../shared/automation-event-triggers'
 import {
-  latestAutomationEvent,
   runForEvent,
   type AutomationOnceEffects,
   type AutomationTriggerRunContext,
@@ -149,19 +150,18 @@ export class AutomationService {
     this.timer = null
   }
 
-  async runNow(automationId: string): Promise<AutomationRun> {
+  async runNow(automationId: string, issue?: GitHubWorkflowIssue): Promise<AutomationRun> {
     const generation = this.dispatchGeneration
-    const listed = this.store.listAutomations().find((entry) => entry.id === automationId)
-    if (!listed) {
-      throw new Error('Automation not found.')
-    }
-    const automation = captureLegacyRunTarget(this.store, listed, this.allowRemoteHostScheduling)
-    const target = this.resolveTarget(automation)
-    const event = latestAutomationEvent(this.store, automation)
-    const run = await this.runs.createRun(automation, Date.now(), 'manual', event)
-    // The saved pending row is the acknowledgement; the lane owns execution behind earlier launches.
-    this.launchInLane(automation, run, target, generation)
-    return run
+    const create = () =>
+      createManualAutomationRun({
+        store: this.store,
+        runs: this.runs,
+        automationId,
+        issue,
+        allowRemoteHostScheduling: this.allowRemoteHostScheduling,
+        launch: (automation, run, target) => this.launchInLane(automation, run, target, generation)
+      })
+    return issue ? await this.runInAutomationLane(automationId, create) : await create()
   }
 
   /** Detached so due runs start together; every failure after createRun settles the row. */

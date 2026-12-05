@@ -1,7 +1,4 @@
-import type {
-  AutomationRun,
-  AutomationRunStatus
-} from '../../../../../shared/automations/history/automation-run'
+import type { AutomationRun } from '../../../../../shared/automations/history/automation-run'
 import type { AutomationRunWorkspaceRecord } from './automation-run-view-state'
 import { parseExecutionHostId } from '../../../../../shared/execution-host/execution-host'
 import type { AutomationActionNotice } from '../hosts/automation-row-action-dispatch'
@@ -18,6 +15,7 @@ export type AutomationRunsDashboardRun = AutomationRunWorkspaceRecord &
     | 'runNumber'
     | 'workspaceId'
     | 'workspaceDisplayName'
+    | 'workflowSummary'
   > & {
     /** Only the spend survives projection; the full usage record stays with the host. */
     estimatedCostUsd: number | null
@@ -40,13 +38,20 @@ export function projectAutomationRunsDashboardRun(run: AutomationRun): Automatio
     runNumber: run.runNumber,
     workspaceId: run.workspaceId,
     workspaceDisplayName: run.workspaceDisplayName,
+    workflowSummary: run.workflowSummary,
     estimatedCostUsd: run.usage?.estimatedCostUsd ?? null,
     usageKnown: run.usage?.status === 'known'
   }
 }
 
 export type AutomationRunsScope = 'local' | 'remote'
-export type AutomationRunsStatusFilter = 'all' | 'successful' | 'failed' | 'active' | 'skipped'
+export type AutomationRunsStatusFilter =
+  | 'all'
+  | 'successful'
+  | 'failed'
+  | 'active'
+  | 'skipped'
+  | 'decision'
 
 export type AutomationRunsDashboardEntry = {
   key: string
@@ -101,7 +106,16 @@ export function buildAutomationRunsDashboardEntries(
       (runsByRowKey.get(row.key) ?? []).map((run) => ({
         key: `${row.key}:${run.id}`,
         hostKey: getAutomationRunsHostKey(row),
-        searchText: [row.automation.name, run.title, row.hostLabel].join('\n').toLowerCase(),
+        searchText: [
+          row.automation.name,
+          run.title,
+          row.hostLabel,
+          run.workflowSummary?.issueUrl,
+          run.workflowSummary?.pullRequestUrl,
+          ...(run.workflowSummary?.commits ?? [])
+        ]
+          .join('\n')
+          .toLowerCase(),
         row,
         run,
         scope: getAutomationRunsScope(row)
@@ -110,9 +124,16 @@ export function buildAutomationRunsDashboardEntries(
     .sort((left, right) => right.run.scheduledFor - left.run.scheduledFor)
 }
 
-function matchesStatus(status: AutomationRunStatus, filter: AutomationRunsStatusFilter): boolean {
+function matchesStatus(
+  run: AutomationRunsDashboardRun,
+  filter: AutomationRunsStatusFilter
+): boolean {
+  const { status } = run
   if (filter === 'all') {
     return true
+  }
+  if (filter === 'decision') {
+    return Boolean(run.workflowSummary?.decision)
   }
   if (filter === 'successful') {
     return status === 'completed'
@@ -141,7 +162,7 @@ export function filterAutomationRunsDashboardEntries({
   const selectedHosts = new Set(hostKeys)
   return entries.filter((entry) => {
     if (
-      !matchesStatus(entry.run.status, status) ||
+      !matchesStatus(entry.run, status) ||
       (selectedHosts.size > 0 && !selectedHosts.has(entry.hostKey))
     ) {
       return false

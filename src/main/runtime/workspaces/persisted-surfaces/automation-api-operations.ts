@@ -173,10 +173,11 @@ export abstract class MioRuntimeWithAutomationApiOperations extends MioRuntimeWi
 
   runAutomationNow(
     id: string,
-    expectedOwner?: AutomationOwnerPrecondition
+    expectedOwner?: AutomationOwnerPrecondition,
+    issue?: AutomationRun['manualGitHubIssue']
   ): Promise<AutomationRun> {
     return this.automation.withExternalProbePriority(() =>
-      this.automation.runNow(id, expectedOwner)
+      this.automation.runNow(id, expectedOwner, issue)
     )
   }
 

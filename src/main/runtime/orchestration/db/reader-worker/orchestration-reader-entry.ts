@@ -5,6 +5,7 @@ import { parentPort } from 'node:worker_threads'
 import Database from '../../../../sqlite/sync-database'
 import { installWorkerSendLedger } from '../../../../worker-threads/worker-send-ledger'
 import { readConnectorWorkerCandidates } from '../connector-workers/connector-worker-candidates'
+import { readPipelineRunSummaries } from '../tasks/pipeline-run-summaries'
 import type { OrchestrationDbConnection } from '../orchestration-db'
 import type {
   OrchestrationReaderRequest,
@@ -58,6 +59,8 @@ function runRead(
   switch (request.read) {
     case 'connectorWorkerCandidates':
       return readConnectorWorkerCandidates(connection, request.args.sessionIds, request.args.now)
+    case 'pipelineRunSummaries':
+      return readPipelineRunSummaries(connection, request.args)
   }
 }
 

@@ -2,6 +2,7 @@ import type { MioSessionId } from '../../../../../shared/agent-session/identity/
 import {
   AutomationPipelineSchema,
   pipelineGraph,
+  pipelineWorkerFailureStops,
   type AutomationPipeline,
   type PipelineExecution,
   type PipelineVisit
@@ -17,7 +18,6 @@ import {
   runtimePipelineNode,
   type PipelineRuntimeTarget
 } from '../../../../../shared/automations/pipeline-runtime'
-import type { OrchestrationDb } from '../orchestration-db'
 import { readPipelineExecution } from '../tasks/pipeline-execution'
 import type {
   PipelineCoordinator,
@@ -26,45 +26,13 @@ import type {
   PipelineRuntimeReport
 } from './pipeline-writer-protocol'
 
-type PipelineWriteStore = Pick<
-  OrchestrationDb,
-  | 'db'
-  | 'getRunRaw'
-  | 'insertRunRow'
-  | 'getTask'
-  | 'createTask'
-  | 'listTasks'
-  | 'requireRun'
-  | 'rememberRunCoordinatorHandle'
->
-
-function startVisit(
-  db: PipelineWriteStore,
-  runId: string,
-  state: PipelineExecution,
-  context: string,
-  nodeId: string,
-  parents: string[]
-) {
-  const node = state.graph.nodes.find((entry) => entry.id === nodeId)!
-  const round = 1 + state.visits.filter((visit) => visit.nodeId === nodeId).length
-  const reports = parents.map((id) => {
-    const task = db.getTask(id)!
-    const evidence = state.visits.find((visit) => visit.taskId === id)?.github
-    const checked = evidence
-      ? `[Mio GitHub evidence: ${JSON.stringify(evidence).slice(0, 3500)}]`
-      : ''
-    return [checked, `${task.task_title}: ${(task.result ?? task.status).slice(0, 2000)}`]
-      .filter(Boolean)
-      .join('\n')
-  })
-  const task = db.createTask({
-    runId,
-    taskTitle: `${node.name ?? node.id} · ${round}`,
-    spec: [node.prompt, context, ...reports].filter(Boolean).join('\n\n')
-  })
-  state.visits.push({ taskId: task.id, nodeId, round, parents })
-}
+import {
+  eventContext,
+  retryFailedWorker,
+  saveVisits,
+  startVisit,
+  type PipelineWriteStore
+} from './pipeline-visit-store'
 
 export function createPipelineTasks(
   db: PipelineWriteStore,
@@ -125,7 +93,11 @@ function arrivalParents(
   const parents: string[] = []
   for (const edge of state.graph.edges.filter((edge) => edge.to === to)) {
     const arrival = state.visits.find(
-      (visit) => visit.nodeId === edge.from && visit.next?.includes(to) && !used.has(visit.taskId)
+      (visit) =>
+        visit.nodeId === edge.from &&
+        visit.next?.includes(to) &&
+        !used.has(visit.taskId) &&
+        visit.routeEvidence?.reason !== 'worker-failed'
     )
     if (!arrival) {
       return undefined
@@ -167,6 +139,11 @@ export function routePipelineVisit(
     if (!state || !visit || task?.run_id !== runId) {
       throw new Error('Unknown workflow visit.')
     }
+    if ('retryWorker' in decision) {
+      retryFailedWorker(db, runId, state, visit)
+      assertOpen()
+      return { task, stopped: state.stopped }
+    }
     const node = state.graph.nodes.find((entry) => entry.id === visit.nodeId)
     if (runtimePipelineNode(node) !== Boolean(automatic)) {
       throw new Error('This workflow visit is managed by Mio.')
@@ -192,7 +169,11 @@ export function routePipelineVisit(
     if (
       db
         .listTasks({ runId, status: 'failed' })
-        .some((failed) => state.visits.some((entry) => entry.taskId === failed.id))
+        .some((failed) =>
+          state.visits.some(
+            (entry) => entry.taskId === failed.id && pipelineWorkerFailureStops(state, entry)
+          )
+        )
     ) {
       throw new Error('A task failed in this workflow.')
     }
@@ -222,6 +203,7 @@ export function routePipelineVisit(
     if (automatic?.test) {
       visit.test = automatic.test
     }
+    visit.routeEvidence = { by: automatic || github ? 'mio' : 'coordinator', at: Date.now() }
     delete visit.awaitingGitHubChecks
     if ('hold' in decision) {
       visit.hold = decision.hold
@@ -246,20 +228,13 @@ export function routePipelineVisit(
         visit.rejected = next
         state.stopped = `The requested route would exceed the workflow limit of ${state.graph.maxSteps} visits. No visits were added.`
       } else if (starts.length) {
-        const context = db.db
-          .prepare('SELECT event_context FROM automation_pipeline_executions WHERE run_id = ?')
-          .get(runId)!.event_context
-        if (typeof context !== 'string') {
-          throw new Error('Missing workflow context.')
-        }
+        const context = eventContext(db, runId)
         for (const { id, parents } of starts) {
           startVisit(db, runId, state, context, id, parents)
         }
       }
     }
-    db.db
-      .prepare('UPDATE automation_pipeline_executions SET visits = ?, stopped = ? WHERE run_id = ?')
-      .run(JSON.stringify(state.visits), state.stopped ?? null, runId)
+    saveVisits(db, runId, state)
     assertOpen()
     return {
       task: db.getTask(taskId)!,
