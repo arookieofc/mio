@@ -3,6 +3,10 @@ import { parseWebPairingInput } from './pairing/web-pairing'
 import type { GlobalSettings } from '../../../shared/settings/global-settings-types'
 import { readJson, writeJson, SETTINGS_STORAGE_KEY } from './preload-api/web-storage'
 import {
+  hasStoredUserSettings,
+  runFirstRunOrcaAutoImport
+} from './preload-api/preferences/web-orca-import-api'
+import {
   createStoredWebRuntimeEnvironment,
   readStoredWebRuntimeEnvironment,
   saveStoredWebRuntimeEnvironment
@@ -92,11 +96,14 @@ export async function initializeTauriRuntime(): Promise<void> {
     // browser-only local/SSH transport. Persist this before App mounts and hydrates its catalogs.
     // Why partitioned write: bootstrap owns the fresh pairing (a creation flow with no source row),
     // so it stores the id directly instead of routing through the global setting readers.
+    const rawStoredSettings = window.localStorage.getItem(SETTINGS_STORAGE_KEY)
+    const hadUserSettingsBeforeBootstrap = hasStoredUserSettings(rawStoredSettings)
     const storedSettings = readJson<Partial<GlobalSettings>>(SETTINGS_STORAGE_KEY, {})
     writeJson(SETTINGS_STORAGE_KEY, {
       ...storedSettings,
       [ACTIVE_RUNTIME_ENVIRONMENT_ID_KEY]: environment.id
     })
+    await runFirstRunOrcaAutoImport(hadUserSettingsBeforeBootstrap)
   } catch (error) {
     tauriRuntimeInitFailure = error
     throw error

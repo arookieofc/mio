@@ -281,5 +281,9 @@ export const DEFAULT_LAZY_RPC_METHOD_GROUPS: readonly LazyRpcMethodGroup[] = [
   prefixRpcMethodGroup(
     ['ui.', 'settings.'],
     async () => (await import('./client-state/client-ui')).CLIENT_UI_METHODS
+  ),
+  prefixRpcMethodGroup(
+    ['orcaImport.'],
+    async () => (await import('./client-state/orca-import')).ORCA_IMPORT_METHODS
   )
 ]

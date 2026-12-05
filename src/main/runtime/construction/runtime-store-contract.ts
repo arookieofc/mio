@@ -5,6 +5,9 @@ import type { VoiceSettings } from '../../../shared/speech/speech-types'
 export type RuntimeStore = {
   getRepos: Store['getRepos']
   getSshTargets?: Store['getSshTargets']
+  addSshTarget?: Store['addSshTarget']
+  getDeletedSshConfigAliases?: Store['getDeletedSshConfigAliases']
+  addDeletedSshConfigAlias?: Store['addDeletedSshConfigAlias']
   getRepo: Store['getRepo']
   getRepoForHost?: Store['getRepoForHost']
   getRepoRegistrations?: Store['getRepoRegistrations']

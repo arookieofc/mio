@@ -83,6 +83,7 @@ import { STRUCTURED_AGENT_SESSION_METHODS } from './structured-sessions/structur
 import { AGENT_ACTIVITY_METHODS } from './workspaces/agent-activity-methods'
 import { TERMINAL_DAEMON_METHODS } from './terminal/terminal-daemon'
 import { CLIENT_UI_METHODS } from './client-state/client-ui'
+import { ORCA_IMPORT_METHODS } from './client-state/orca-import'
 import { AGENT_LAUNCH_METHODS } from './agent-launch/agent-launch'
 import { NATIVE_CHAT_METHODS } from './native-chat/native-chat'
 
@@ -171,6 +172,7 @@ const SERVICE_RPC_METHODS = [
   ...CLIPBOARD_METHODS,
   ...MOBILE_WEB_BUNDLE_METHODS,
   ...CLIENT_UI_METHODS,
+  ...ORCA_IMPORT_METHODS,
   ...EMULATOR_METHODS,
   ...PAIRING_METHODS,
   ...MOBILE_RELAY_HOSTS_METHODS,

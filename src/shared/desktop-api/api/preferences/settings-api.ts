@@ -8,6 +8,12 @@ import type {
   TerminalConfigImportPreview,
   TerminalConfigImportSource
 } from '../../../terminal/appearance/terminal-config-import-preview'
+import type {
+  OrcaImportApplyArgs,
+  OrcaImportApplyResult,
+  OrcaImportInspectArgs,
+  OrcaImportPreview
+} from '../../../orca-import/orca-import-types'
 
 export type SettingsApi = {
   get: () => Promise<GlobalSettings>
@@ -24,6 +30,8 @@ export type SettingsApi = {
   ) => Promise<TerminalConfigImportPreview>
   previewKittyImport: (source?: TerminalConfigImportSource) => Promise<TerminalConfigImportPreview>
   previewWarpThemeImport: (source: WarpThemeImportSource) => Promise<WarpThemeImportPreview>
+  inspectOrcaImport?: (args?: OrcaImportInspectArgs) => Promise<OrcaImportPreview>
+  applyOrcaImport?: (args: OrcaImportApplyArgs) => Promise<OrcaImportApplyResult>
   onChanged: (callback: (updates: Partial<GlobalSettings>) => void) => () => void
 }
 
