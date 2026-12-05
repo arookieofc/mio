@@ -21,6 +21,7 @@ fn main() {
             "poc_get_zoom",
             "poc_set_focus",
             "poc_reveal_window",
+            "poc_window_ready",
             "poc_relaunch",
             "poc_main_force_reload",
             "poc_consume_second_instance_events",

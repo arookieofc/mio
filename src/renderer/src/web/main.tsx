@@ -1,9 +1,15 @@
 import '../assets/main.css'
 
 import { Suspense, useMemo, useState } from 'react'
-import { lazyWithRetry as lazy } from '@/app-shell/startup/lazy-with-retry'
+import { lazyWithPreload } from '@/app-shell/startup/lazy-with-retry'
 import ReactDOM from 'react-dom/client'
 import { useTranslation } from 'react-i18next'
+import type { GlobalSettings } from '../../../shared/settings/global-settings-types'
+import {
+  applyCachedPluginAppTheme,
+  applyDocumentTheme,
+  readCachedPluginAppTheme
+} from '../app-shell/appearance/document-theme'
 import WebConnect from './pairing/WebConnect'
 import { RecoverableRenderErrorBoundary } from '../components/error-boundaries/RecoverableRenderErrorBoundary'
 import {
@@ -24,8 +30,9 @@ import { useTranslate } from '@/i18n/use-translate'
 import { installOsFileDropCancellationGuard } from '../lib/files/drop/os-file-drop-cancellation-guard'
 import { installBodyOverlayAttributes } from '../lib/overlay-interaction/body-overlay-attributes'
 import { installAppKeyboardRouter } from '../lib/keyboard/app-keyboard-router'
-import { isTauriNativeHost } from './tauri-native-host'
+import { invokeNative, isTauriNativeHost } from './tauri-native-host'
 import { installTauriWindowDragBridge } from './tauri-native-bridge'
+import { readJson, SETTINGS_STORAGE_KEY } from './preload-api/web-storage'
 import { getTauriRuntimeInitFailure, initializeTauriRuntime } from './tauri-runtime-startup'
 import TauriRuntimeInitFailure from './TauriRuntimeInitFailure'
 
@@ -34,7 +41,35 @@ import.meta.hot?.dispose(disposeOsFileDropGuard)
 const disposeBodyOverlayAttributes = installBodyOverlayAttributes()
 import.meta.hot?.dispose(disposeBodyOverlayAttributes)
 installAppKeyboardRouter()
-const App = lazy(() => import('../App'))
+const App = lazyWithPreload(() => import('../App'))
+
+function applyInitialWebDocumentTheme(): void {
+  const cachedPluginTheme = readCachedPluginAppTheme()
+  let storedTheme: GlobalSettings['theme'] | undefined
+  try {
+    storedTheme = readJson<Partial<GlobalSettings>>(SETTINGS_STORAGE_KEY, {}).theme
+  } catch {
+    storedTheme = undefined
+  }
+  applyDocumentTheme(cachedPluginTheme?.base ?? storedTheme ?? 'system', {
+    disableTransitions: false
+  })
+  if (cachedPluginTheme) {
+    applyCachedPluginAppTheme(cachedPluginTheme)
+  }
+}
+
+function scheduleTauriWindowReady(): void {
+  // Wait two frames after React renders so WebView2 commits the painted
+  // themed frame before the native window becomes visible.
+  window.requestAnimationFrame(() => {
+    window.requestAnimationFrame(() => {
+      void invokeNative('poc_window_ready').catch(() => {})
+    })
+  })
+}
+
+applyInitialWebDocumentTheme()
 
 function WebRoot(): React.JSX.Element {
   const isTauri = isTauriNativeHost()
@@ -137,6 +172,7 @@ function WebRootBoundary(): React.JSX.Element {
 async function bootstrap(): Promise<void> {
   if (isTauriNativeHost()) {
     installTauriWindowDragBridge()
+    App.preload()
     try {
       await initializeTauriRuntime()
     } catch (error) {
@@ -157,6 +193,10 @@ async function bootstrap(): Promise<void> {
       <WebRootBoundary />
     </I18nProvider>
   )
+
+  if (isTauriNativeHost()) {
+    scheduleTauriWindowReady()
+  }
 }
 
 void bootstrap()

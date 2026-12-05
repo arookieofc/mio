@@ -37,6 +37,7 @@
     "allow-poc-get-zoom",
     "allow-poc-set-focus",
     "allow-poc-reveal-window",
+    "allow-poc-window-ready",
     "allow-poc-relaunch",
     "allow-poc-main-force-reload",
     "allow-poc-consume-second-instance-events",

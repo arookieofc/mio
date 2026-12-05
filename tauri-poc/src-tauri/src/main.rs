@@ -194,6 +194,10 @@ pub(crate) fn apply_seeded_secondary_window_zoom(app: &AppHandle, label: &str) {
     }
 }
 
+/// Maximum time to keep the main window hidden waiting for the renderer's
+/// `poc_window_ready` signal before revealing it anyway.
+const INITIAL_WINDOW_REVEAL_FALLBACK_MS: u64 = 2500;
+
 struct NativeWindowState {
     close_confirmed: AtomicBool,
     close_request_sequence: AtomicU64,
@@ -202,6 +206,12 @@ struct NativeWindowState {
     /// Set once the native window is destroyed so a racing debounce save
     /// cannot resurrect bounds after teardown, like Electron freeze on quit.
     window_closed: AtomicBool,
+    /// Set once the initial startup reveal has run so the renderer signal and
+    /// fallback timer never reveal or refocus the window twice.
+    initial_window_revealed: AtomicBool,
+    /// True when persisted state was maximized and `window.maximize()` was
+    /// deferred until first paint (Windows `SW_MAXIMIZE` shows a hidden window).
+    pending_maximize_on_reveal: AtomicBool,
 }
 
 impl Default for NativeWindowState {
@@ -212,6 +222,8 @@ impl Default for NativeWindowState {
             last_maximized: AtomicBool::new(false),
             last_fullscreen: AtomicBool::new(false),
             window_closed: AtomicBool::new(false),
+            initial_window_revealed: AtomicBool::new(false),
+            pending_maximize_on_reveal: AtomicBool::new(false),
         }
     }
 }
@@ -220,6 +232,51 @@ impl NativeWindowState {
     fn confirm_close(&self) {
         self.close_confirmed.store(true, Ordering::SeqCst);
     }
+}
+
+fn is_background_launch() -> bool {
+    std::env::var("MIO_BACKGROUND_LAUNCH").as_deref() == Ok("1")
+}
+
+fn save_window_state_if_ready(
+    saver: &WindowStateSaver,
+    window: &WebviewWindow,
+    state: &NativeWindowState,
+    freeze: bool,
+) {
+    // Why: while a restored maximize is deferred until first paint, avoid
+    // overwriting `maximized: true` on disk with an unmaximized hidden rect.
+    if state.pending_maximize_on_reveal.load(Ordering::SeqCst) {
+        if freeze {
+            saver.mark_closed();
+        }
+        return;
+    }
+    if freeze {
+        window_state::flush_and_close(saver, window);
+    } else {
+        window_state::save_window_state_now(saver, window);
+    }
+}
+
+fn reveal_initial_main_window(window: &WebviewWindow, state: &NativeWindowState) {
+    if is_background_launch() || state.window_closed.load(Ordering::SeqCst) {
+        return;
+    }
+    if state.initial_window_revealed.swap(true, Ordering::SeqCst) {
+        return;
+    }
+    if state
+        .pending_maximize_on_reveal
+        .swap(false, Ordering::SeqCst)
+    {
+        let _ = window.maximize();
+        if let Ok(maximized) = window.is_maximized() {
+            state.last_maximized.store(maximized, Ordering::SeqCst);
+        }
+    }
+    let _ = window.show();
+    let _ = window.set_focus();
 }
 
 #[derive(Debug, Serialize)]
@@ -500,15 +557,37 @@ fn poc_set_focus(window: WebviewWindow) {
     let _ = window.eval("window.dispatchEvent(new Event('resize'));");
 }
 
+/// Signals that the renderer has painted its initial themed frame and the
+/// hidden main window can be revealed without a white startup flash.
 #[tauri::command]
-fn poc_request_close(window: WebviewWindow, state: State<Arc<NativeWindowState>>) {
+fn poc_window_ready(window: WebviewWindow, state: State<Arc<NativeWindowState>>) {
+    if window.label() != "main" {
+        return;
+    }
+    reveal_initial_main_window(&window, &state);
+}
+
+#[tauri::command]
+fn poc_request_close(
+    window: WebviewWindow,
+    state: State<Arc<NativeWindowState>>,
+    saver: State<Arc<WindowStateSaver>>,
+) {
+    // Save live bounds immediately before the close handshake so a fast close
+    // never loses moves/resizes still inside the 500ms debounce window.
+    save_window_state_if_ready(&saver, &window, &state, false);
     // Why: the renderer-drawn X never reaches the native close event, so the
     // handshake starts here exactly as Electron's `window:request-close` does.
     emit_close_request(&window, &state, false);
 }
 
 #[tauri::command]
-fn poc_confirm_close(window: WebviewWindow, state: State<Arc<NativeWindowState>>) {
+fn poc_confirm_close(
+    window: WebviewWindow,
+    state: State<Arc<NativeWindowState>>,
+    saver: State<Arc<WindowStateSaver>>,
+) {
+    save_window_state_if_ready(&saver, &window, &state, true);
     state.inner().confirm_close();
     let _ = window.destroy();
 }
@@ -577,7 +656,7 @@ fn apply_background_launch_visibility(app: &AppHandle) -> tauri::Result<()> {
         return Ok(());
     };
 
-    if std::env::var("MIO_BACKGROUND_LAUNCH").as_deref() == Ok("1") {
+    if is_background_launch() {
         window.hide()?;
     }
 
@@ -594,8 +673,10 @@ fn install_window_state_bridge(
     window.on_window_event(move |event| match event {
         WindowEvent::CloseRequested { api, .. } => {
             if state.close_confirmed.swap(false, Ordering::SeqCst) {
+                save_window_state_if_ready(&saver_handle, &window_handle, &state, true);
                 return;
             }
+            save_window_state_if_ready(&saver_handle, &window_handle, &state, false);
             // Why: Electron lets the renderer protect running terminals and
             // unsaved editors; Alt+F4 and OS close must go through the same gate.
             api.prevent_close();
@@ -614,16 +695,18 @@ fn install_window_state_bridge(
             if state.last_fullscreen.swap(fullscreen, Ordering::SeqCst) != fullscreen {
                 let _ = window_handle.emit(EVENT_FULLSCREEN_CHANGED, fullscreen);
             }
-            let closing = state.close_confirmed.load(Ordering::SeqCst)
-                || state.window_closed.load(Ordering::SeqCst);
-            window_state::note_window_moved_or_resized(&saver_handle, &window_handle, closing);
+            let skip_save = state.close_confirmed.load(Ordering::SeqCst)
+                || state.window_closed.load(Ordering::SeqCst)
+                || state.pending_maximize_on_reveal.load(Ordering::SeqCst);
+            window_state::note_window_moved_or_resized(&saver_handle, &window_handle, skip_save);
         }
         WindowEvent::Moved(_) => {
             // Why: Electron persists bounds on move and resize through a 500ms
             // debounce, so the check command only observes a settled save.
-            let closing = state.close_confirmed.load(Ordering::SeqCst)
-                || state.window_closed.load(Ordering::SeqCst);
-            window_state::note_window_moved_or_resized(&saver_handle, &window_handle, closing);
+            let skip_save = state.close_confirmed.load(Ordering::SeqCst)
+                || state.window_closed.load(Ordering::SeqCst)
+                || state.pending_maximize_on_reveal.load(Ordering::SeqCst);
+            window_state::note_window_moved_or_resized(&saver_handle, &window_handle, skip_save);
         }
         WindowEvent::Destroyed => {
             state.window_closed.store(true, Ordering::SeqCst);
@@ -668,6 +751,18 @@ fn reveal_main_window(app: &AppHandle) {
     let Some(window) = app.get_webview_window("main") else {
         return;
     };
+    if let Some(state) = app.try_state::<Arc<NativeWindowState>>() {
+        state.initial_window_revealed.store(true, Ordering::SeqCst);
+        if state
+            .pending_maximize_on_reveal
+            .swap(false, Ordering::SeqCst)
+        {
+            let _ = window.maximize();
+            if let Ok(maximized) = window.is_maximized() {
+                state.last_maximized.store(maximized, Ordering::SeqCst);
+            }
+        }
+    }
     let _ = window.unminimize();
     let _ = window.show();
     let _ = window.set_focus();
@@ -679,7 +774,15 @@ fn poc_reveal_window(app: AppHandle) {
 }
 
 #[tauri::command]
-fn poc_relaunch(_app: AppHandle, runtime: State<Arc<MiodRuntime>>) {
+fn poc_relaunch(
+    app: AppHandle,
+    runtime: State<Arc<MiodRuntime>>,
+    state: State<Arc<NativeWindowState>>,
+    saver: State<Arc<WindowStateSaver>>,
+) {
+    if let Some(window) = app.get_webview_window("main") {
+        save_window_state_if_ready(&saver, &window, &state, true);
+    }
     // Why: relaunch must not orphan the owned Node runtime, so it waits for
     // the graceful shutdown first. Exiting with the restart code (instead of
     // an in-place restart) lets the development supervisor rebuild before
@@ -740,12 +843,8 @@ fn handle_second_instance_launch(app: &AppHandle, argv: &[String], cwd: &str) {
             pending.mark();
         }
     }
-    if std::env::var("MIO_BACKGROUND_LAUNCH").as_deref() != Ok("1") {
-        if let Some(window) = app.get_webview_window("main") {
-            let _ = window.unminimize();
-            let _ = window.show();
-            let _ = window.set_focus();
-        }
+    if !is_background_launch() {
+        reveal_main_window(app);
     }
 }
 
@@ -833,6 +932,13 @@ fn handle_menu_event(app: &AppHandle, event: &tauri::menu::MenuEvent) {
         }
         emit_menu_event(app, "mio:tauri-ui:openSettings", ());
     } else if id == ids::FILE_QUIT {
+        if let (Some(window), Some(state), Some(saver)) = (
+            app.get_webview_window("main"),
+            app.try_state::<Arc<NativeWindowState>>(),
+            app.try_state::<Arc<WindowStateSaver>>(),
+        ) {
+            save_window_state_if_ready(&saver, &window, &state, true);
+        }
         if let Some(runtime) = app.try_state::<Arc<MiodRuntime>>() {
             runtime.close_owner();
         }
@@ -1084,6 +1190,7 @@ fn main() {
             poc_get_zoom,
             poc_set_focus,
             poc_reveal_window,
+            poc_window_ready,
             poc_relaunch,
             poc_main_force_reload,
             poc_consume_second_instance_events,
@@ -1328,12 +1435,36 @@ fn main() {
                 window_state::state_file_path(&app.handle())
                     .unwrap_or_else(|_| PathBuf::from("window-state.json")),
             ));
-            install_window_state_bridge(&window, state, saver);
-            // Why: Electron creates hidden and reveals after applying saved bounds,
-            // so restore before the first show and keep background runs hidden.
-            window_state::restore_main_window(&window);
-            if std::env::var("MIO_BACKGROUND_LAUNCH").as_deref() != Ok("1") {
-                let _ = window.show();
+            app.manage(Arc::clone(&saver));
+            let background_launch = is_background_launch();
+            // Why restore before installing the event bridge: startup
+            // positioning must not schedule debounced saves or desync
+            // maximized/fullscreen state. On normal launches, defer
+            // `window.maximize()` until first paint because Windows
+            // `SW_MAXIMIZE` reveals a hidden window immediately.
+            let should_maximize = window_state::restore_main_window(&window, background_launch);
+            if should_maximize && !background_launch {
+                state
+                    .pending_maximize_on_reveal
+                    .store(true, Ordering::SeqCst);
+            }
+            if let Ok(maximized) = window.is_maximized() {
+                state.last_maximized.store(maximized, Ordering::SeqCst);
+            }
+            if let Ok(fullscreen) = window.is_fullscreen() {
+                state.last_fullscreen.store(fullscreen, Ordering::SeqCst);
+            }
+            install_window_state_bridge(&window, Arc::clone(&state), saver);
+            if !background_launch {
+                // Keep the window hidden until the renderer paints and calls
+                // `poc_window_ready`, with a bounded fallback so a startup
+                // error can never leave the app invisible.
+                let fallback_window = window.clone();
+                let fallback_state = Arc::clone(&state);
+                std::thread::spawn(move || {
+                    std::thread::sleep(Duration::from_millis(INITIAL_WINDOW_REVEAL_FALLBACK_MS));
+                    reveal_initial_main_window(&fallback_window, &fallback_state);
+                });
             }
             install_application_menu(app.handle())?;
             apply_background_launch_visibility(app.handle())?;
@@ -1384,6 +1515,8 @@ mod tests {
         let main = &conf["app"]["windows"][0];
         assert_eq!(main["decorations"], false);
         assert_eq!(main["titleBarStyle"], "Overlay");
+        assert_eq!(main["visible"], false);
+        assert_eq!(main["backgroundColor"], "#0a0a0a");
         assert!(
             main.get("trafficLightPosition").is_none(),
             "trafficLightPosition crashes macOS at first draw"
