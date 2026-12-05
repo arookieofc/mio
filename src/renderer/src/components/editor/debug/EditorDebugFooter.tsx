@@ -5,15 +5,18 @@ import { useDebugSessionStore } from '@/store/debug/use-debug-session-store'
 import { Button } from '../../ui/button'
 import { EditorLspStatusControls } from '../code-intelligence/EditorLspStatusControls'
 import { DebugSessionPanel } from './DebugSessionPanel'
+import { DebugActiveControls } from './DebugActiveControls'
 
 export function EditorDebugFooter({
   context,
   language,
-  onOpenOutline
+  onOpenOutline,
+  onSmartStepInto
 }: {
   context: OpenIdeaEditorContext
   language: string
   onOpenOutline: () => void
+  onSmartStepInto: () => void
 }): React.JSX.Element {
   const t = useTranslate()
   const panelOpen = useDebugSessionStore((s) => s.panelOpen)
@@ -37,6 +40,7 @@ export function EditorDebugFooter({
           {panelOpen ? <ChevronDown className="size-3.5" /> : <ChevronUp className="size-3.5" />}
           {t('auto.components.editor.debug.panelToggle', 'Debug Panel')}
         </Button>
+        {panelOpen ? <DebugActiveControls onSmartStepInto={onSmartStepInto} /> : null}
       </div>
       {panelOpen ? <DebugSessionPanel /> : null}
     </div>

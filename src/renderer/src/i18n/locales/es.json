@@ -18248,10 +18248,6 @@
           "adapterLabel": "Debug Adapter",
           "argsLabel": "参数",
           "attachAction": "Attach",
-          "breakpointCount_one": "{{count}} bp",
-          "breakpointCount_other": "{{count}} bp",
-          "breakpointCount_many": "{{count}} bp",
-          "breakpointHint": "Click gutter to set breakpoint",
           "callStackTitle": "Call Stack",
           "clearConsoleTitle": "Clear Console",
           "consoleTitle": "Console / Eval",
@@ -18275,8 +18271,7 @@
           "stepOutTitle": "Step Out",
           "stepOverTitle": "Step Over",
           "stopTitle": "Stop Debug",
-          "variablesTitle": "Variables",
-          "breakpointCount": "{{count}} bp"
+          "variablesTitle": "Variables"
         },
         "PluginEditorNeedsDesktopNotice": {
           "browser": "{{value0}} solo se ejecuta en un marco aislado, que los clientes de navegador no pueden proporcionarle.",

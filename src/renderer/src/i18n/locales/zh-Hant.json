@@ -18474,9 +18474,6 @@
           "adapterLabel": "除錯適配器",
           "argsLabel": "參數",
           "attachAction": "附加",
-          "breakpointCount_one": "{{count}} 個中斷點",
-          "breakpointCount_other": "{{count}} 個中斷點",
-          "breakpointHint": "點擊邊界設定中斷點",
           "breakpointRemoveAfterHitLabel": "命中後移除",
           "callStackTitle": "呼叫堆疊",
           "clearConsoleTitle": "清除主控台",
@@ -18503,7 +18500,14 @@
           "stepOverTitle": "單步跳過",
           "stopTitle": "停止除錯",
           "variablesTitle": "變數",
-          "breakpointCount": "{{count}} 個中斷點"
+          "moreActions": "執行與偵錯操作",
+          "attachProcessTitle": "附加到處理程序",
+          "debugAction": "偵錯",
+          "launchPresetLabel": "啟動預設",
+          "manualConfigOption": "自訂配接器…",
+          "muteBreakpointsTitle": "靜音中斷點",
+          "smartStepIntoTitle": "智慧逐步進入",
+          "viewBreakpointsTitle": "檢視中斷點"
         },
         "codeIntelligence": {
           "renameSymbol": "重新命名符號",
@@ -24618,6 +24622,7 @@
     "refresh": "重新整理"
   },
   "ideDocument": {
+    "completionUnavailable": "此檔案暫時無法使用語言補全。",
     "unavailable": "此檔案無法使用 IDE 服務。",
     "format": "格式化文件",
     "selection": "格式化選取範圍",
@@ -24672,6 +24677,15 @@
     "installNamed": "安裝 {{name}}",
     "install": "安裝",
     "none": "沒有相符的工具。"
+  },
+  "workspacePanel": {
+    "terminal": "終端機",
+    "problems": "問題",
+    "output": "工作輸出",
+    "collapse": "收合面板",
+    "terminalFailed": "無法開啟工作區終端機。",
+    "terminalStarting": "正在開啟終端機…",
+    "newTerminal": "新增終端機"
   },
   "projectProblems": {
     "buildCount": "建置問題：{{count}}",
@@ -30708,6 +30722,10 @@
     "dontShowAgain": "不再顯示"
   },
   "activityBar": {
+    "leftTools": "左側工具",
+    "rightTools": "右側工具",
+    "moveToLeft": "移到左側",
+    "moveToRight": "移到右側",
     "moveUp": "上移",
     "moveDown": "下移",
     "hide": "隱藏",

@@ -18,6 +18,7 @@ import type {
   ManualRepoOrderEntry,
   ProjectOrderBy,
   ActivityBarPosition,
+  ActivityBarSideById,
   RightSidebarExplorerView,
   RightSidebarTab,
   StatusBarItem,
@@ -53,8 +54,8 @@ export type PersistedUIState = {
   rightSidebarTab: RightSidebarTab
   rightSidebarExplorerView: RightSidebarExplorerView
   rightSidebarWidth: number
-  /** Right sidebar activity-bar edge. Missing on older profiles, which stay at the top. */
   activityBarPosition?: ActivityBarPosition
+  activityBarSideById?: ActivityBarSideById
   activityBarOrder?: string[]
   activityBarBotOrder?: string[]
   activityBarHidden?: string[]

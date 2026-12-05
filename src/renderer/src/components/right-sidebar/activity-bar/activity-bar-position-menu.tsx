@@ -1,7 +1,11 @@
 import React, { useState } from 'react'
 import { Power } from 'lucide-react'
 import { toast } from 'sonner'
-import type { ActivityBarPosition } from '../../../../../shared/ui-chrome/ui-chrome-types'
+import type {
+  ActivityBarPosition,
+  ActivityBarSide,
+  ActiveRightSidebarTab
+} from '../../../../../shared/ui-chrome/ui-chrome-types'
 import {
   ContextMenuContent,
   ContextMenuItem,
@@ -44,6 +48,8 @@ export type ActivityBarPositionMenuProps = {
   isBotPage?: boolean
   /** Top layout: moves run only among the tabs in the strip, not those under More. */
   stripItemIds?: ReadonlySet<string>
+  dockSide?: ActivityBarSide
+  onMoveItem?: (tab: ActiveRightSidebarTab, side: ActivityBarSide) => void
 }
 
 export function ActivityBarPositionMenu({
@@ -53,7 +59,9 @@ export function ActivityBarPositionMenu({
   itemId,
   items,
   isBotPage = false,
-  stripItemIds
+  stripItemIds,
+  dockSide,
+  onMoveItem
 }: ActivityBarPositionMenuProps): React.JSX.Element {
   const t = useTranslate()
   const hidden = useAppStore((s) => s.activityBarHidden)
@@ -168,6 +176,21 @@ export function ActivityBarPositionMenu({
           <ContextMenuSeparator />
         </>
       )}
+      {selected && dockSide && onMoveItem ? (
+        <>
+          <ContextMenuItem
+            onSelect={() => {
+              scheduleActivityBarFocusHandoff(selected.id)
+              onMoveItem(selected.id, dockSide === 'left' ? 'right' : 'left')
+            }}
+          >
+            {dockSide === 'left'
+              ? t('activityBar.moveToRight', 'Move to right')
+              : t('activityBar.moveToLeft', 'Move to left')}
+          </ContextMenuItem>
+          <ContextMenuSeparator />
+        </>
+      ) : null}
       <ContextMenuLabel>
         {t('auto.components.right.sidebar.index.864111caa2', 'Activity Bar Position')}
       </ContextMenuLabel>

@@ -129,6 +129,7 @@ export function usePersistedUIWriter(): void {
       rightSidebarExplorerView: s.rightSidebarExplorerView,
       rightSidebarWidth: s.rightSidebarWidth,
       activityBarPosition: s.activityBarPosition,
+      activityBarSideById: s.activityBarSideById,
       activityBarOrder: s.activityBarOrder,
       activityBarBotOrder: s.activityBarBotOrder,
       activityBarHidden: s.activityBarHidden,

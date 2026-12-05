@@ -46,6 +46,19 @@ export async function observeAutomationChatRun(
     }
   }
   const sessionId = run.chatSessionId
+  const deadlineAt = (run.dispatchedAt ?? run.createdAt) + 6 * 60 * 60 * 1000
+  // A restart may fall between the coordinator's journal commit and its history checkpoint.
+  if (run.orchestrationRunId && Date.now() >= deadlineAt) {
+    const [snapshot, queued] = await Promise.all([
+      host.automationRun(sessionId, messageId, [messageId]),
+      host.queuedSendAnswer(sessionId, messageId)
+    ])
+    signal.throwIfAborted()
+    const { observation } = resolveChatAutomationRun(snapshot, messageId, agent, queued)
+    if (observation) {
+      return observation
+    }
+  }
   return new Promise((resolve, reject) => {
     let release: (() => void) | undefined
     let stopTurnEnds: (() => void) | undefined
@@ -86,7 +99,7 @@ export async function observeAutomationChatRun(
           status: 'dispatch_failed',
           error: `${agent} did not report a result within 6 hours. Open the chat before running again.`
         }),
-      Math.max(1, (run.dispatchedAt ?? run.createdAt) + 6 * 60 * 60 * 1000 - Date.now())
+      Math.max(1, deadlineAt - Date.now())
     )
     // Keys and reads start when called, so a later turn id cannot change an earlier hint's answer.
     const interest = async (): Promise<string> => {

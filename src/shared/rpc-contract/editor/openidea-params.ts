@@ -31,6 +31,8 @@ export type OpenIdeaPosition = { line: number; col: number }
 export type OpenIdeaRange = { start: OpenIdeaPosition; end: OpenIdeaPosition }
 export type OpenIdeaCompletion = {
   label: string
+  filterText?: string | null
+  sortText?: string | null
   kind: string | null
   detail: string | null
   documentation: { value: string } | null
@@ -38,5 +40,6 @@ export type OpenIdeaCompletion = {
   canResolve?: boolean
   isSnippet: boolean
   replaceRange: OpenIdeaRange | null
+  replaceRangeTab?: OpenIdeaRange | null
   additionalEdits: { range: OpenIdeaRange; new_text: string }[]
 }

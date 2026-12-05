@@ -17986,9 +17986,6 @@
           "adapterLabel": "Debug Adapter",
           "argsLabel": "参数",
           "attachAction": "Attach",
-          "breakpointCount_one": "{{count}} bp",
-          "breakpointCount_other": "{{count}} bp",
-          "breakpointHint": "Click gutter to set breakpoint",
           "callStackTitle": "Call Stack",
           "clearConsoleTitle": "Clear Console",
           "consoleTitle": "Console / Eval",
@@ -18012,8 +18009,7 @@
           "stepOutTitle": "Step Out",
           "stepOverTitle": "Step Over",
           "stopTitle": "Stop Debug",
-          "variablesTitle": "Variables",
-          "breakpointCount": "{{count}} bp"
+          "variablesTitle": "Variables"
         },
         "PluginEditorNeedsDesktopNotice": {
           "browser": "{{value0}}은(는) 격리된 프레임에서만 실행되며, 브라우저 클라이언트는 이를 제공할 수 없습니다.",

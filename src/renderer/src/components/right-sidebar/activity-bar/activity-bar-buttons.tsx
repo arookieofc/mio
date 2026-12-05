@@ -260,6 +260,7 @@ export function ActivityBarButton({
       data-activity-plugin-key={item.pluginKey}
       aria-label={activityItemAriaLabel(item, effectiveStatus, t)}
       aria-current={active ? 'page' : undefined}
+      aria-expanded={isTop ? undefined : active}
       data-activity-item-id={item.id}
     >
       {showLabel ? (

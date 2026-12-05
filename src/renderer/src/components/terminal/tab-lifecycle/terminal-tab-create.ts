@@ -3,6 +3,7 @@ import { createWebRuntimeSessionTerminal } from '@/runtime/hosted-terminals/crea
 import { isWebRuntimeSessionActive } from '@/runtime/web-session-tabs-sync/identity/web-runtime-session-environment'
 import { resolveTerminalWorktreeRoute } from '@/lib/workspace/ownership/terminal-worktree-route'
 import { persistAgentLaunchTabOrder } from '@/lib/agent-session/launch/pane/launch-agent-tab-order'
+import { requestBackgroundTerminalWorktreeMount } from '../workspace-mounting/background-terminal-worktree-mount'
 import { createNonSecureContextUuid as createBrowserUuid } from '../../../../../shared/identifiers/non-secure-context-uuid'
 
 export function createNewTerminalTab(
@@ -10,9 +11,10 @@ export function createNewTerminalTab(
   shellOverride?: string,
   options?: {
     startupCwd?: string
+    activate?: boolean
     command?: string
     /** Reports whether the tab was created; a caller that passes it reports failure itself. */
-    onSettled?: (started: boolean) => void
+    onSettled?: (started: boolean, tabId?: string) => void
   }
 ): void {
   if (!activeWorktreeId) {
@@ -36,13 +38,18 @@ export function createNewTerminalTab(
         shell: shellOverride,
         ...(options?.startupCwd ? { cwd: options.startupCwd } : {}),
         ...(options?.command ? { command: options.command } : {}),
-        activate: true
+        activate: options?.activate !== false,
+        selectWorktree: options?.activate === false ? false : undefined
       },
       { userAct: true, ...(onSettled ? { notifyFailure: false } : {}) }
     )
     if (onSettled) {
       void launch.then(
-        (outcome) => onSettled(outcome.status === 'created'),
+        (outcome) =>
+          onSettled(
+            outcome.status === 'created',
+            outcome.status === 'created' ? outcome.mirroredTabId : undefined
+          ),
         () => onSettled(false)
       )
     }
@@ -51,11 +58,16 @@ export function createNewTerminalTab(
   const tabId = createBrowserUuid()
   state.createTab(activeWorktreeId, undefined, shellOverride, {
     id: tabId,
+    activate: options?.activate,
     ...(options?.startupCwd ? { startupCwd: options.startupCwd } : {}),
     ...(options?.command ? { pendingStartup: { command: options.command } } : {})
   })
-  state.setActiveTabType('terminal', activeWorktreeId)
+  if (options?.activate !== false) {
+    state.setActiveTabType('terminal', activeWorktreeId)
+  } else {
+    requestBackgroundTerminalWorktreeMount({ worktreeId: activeWorktreeId, tabIds: [tabId] })
+  }
   // Save visual order with the new terminal last or fallback ordering puts terminals first.
   persistAgentLaunchTabOrder(activeWorktreeId, tabId)
-  options?.onSettled?.(true)
+  options?.onSettled?.(true, tabId)
 }

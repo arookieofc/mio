@@ -7,6 +7,7 @@ import {
 import { DEFAULT_STATUS_BAR_ITEMS } from '../../../../shared/status-bar/status-bar-defaults'
 import { DEFAULT_WORKTREE_CARD_PROPERTIES } from '../../../../shared/worktree/row-display/card-properties'
 import type { PersistedUIState } from '../../../../shared/mio-profiles/persisted-ui-state-types'
+import { DEFAULT_ACTIVITY_BAR_POSITION } from '../../../../shared/ui-chrome/ui-chrome-types'
 
 export function hydratePersistedUIAfterStartupRead({
   persistedUI,
@@ -46,7 +47,7 @@ export function getStartupErrorFallbackUI(uiHydrated: boolean): PersistedUIState
     rightSidebarTab: 'explorer',
     rightSidebarExplorerView: 'files',
     rightSidebarWidth: 350,
-    activityBarPosition: 'top',
+    activityBarPosition: DEFAULT_ACTIVITY_BAR_POSITION,
     markdownTocPanelWidth: 240,
     combinedDiffFileTreeWidth: 256,
     groupBy: 'repo',

@@ -29,6 +29,7 @@ export function buildAutomationEditDraft(automation: Automation): AutomationDraf
       : {}),
     ...(setup.agentArgs !== undefined ? { agentArgs: setup.agentArgs } : {}),
     bot: automation.bot ?? null,
+    ...(automation.pipeline ? { pipeline: automation.pipeline } : {}),
     projectId: getAutomationRunRepoId(automation),
     workspaceMode: automation.workspaceMode,
     workspaceId: automation.workspaceId ?? '',

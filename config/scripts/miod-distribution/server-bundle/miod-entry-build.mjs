@@ -31,6 +31,7 @@ export const MIOD_CHILD_ENTRY_POINTS = {
   journalSqlReader: 'src/main/native-chat/agent-session-journal/journal-sql-reader-entry.ts',
   agentIdentityWorker: 'src/main/agent-hooks/identity/agent-identity-worker-entry.ts',
   botsDbWorker: 'src/main/bots/db-worker/bots-db-worker-entry.ts',
+  pipelineWriter: 'src/main/runtime/orchestration/db/pipeline-writer/pipeline-writer-entry.ts',
   orchestrationReader:
     'src/main/runtime/orchestration/db/reader-worker/orchestration-reader-entry.ts',
   portScanCommandWorker: 'src/main/ports/port-scan-command-worker-entry.ts',

@@ -16,13 +16,19 @@ const SETUP_CHOICE_HOST_UPDATE_REQUIRED =
 // Older runtimes silently strip these fields and would run without the requested arguments or setup choice.
 export async function assertAutomationFieldsSupported(
   client: RuntimeClient,
-  fields: { extraAgentArgs?: string; setupDecision?: 'run' | 'skip' }
+  fields: { extraAgentArgs?: string; setupDecision?: 'run' | 'skip'; pipeline?: unknown }
 ): Promise<void> {
   const needsExtraAgentArgs = hasExtraAgentArgs(fields.extraAgentArgs)
-  if (!needsExtraAgentArgs && fields.setupDecision === undefined) {
+  if (!needsExtraAgentArgs && fields.setupDecision === undefined && fields.pipeline === undefined) {
     return
   }
   const capabilities = (await client.call<RuntimeStatus>('status.get')).result.capabilities ?? []
+  if (fields.pipeline !== undefined && !capabilities.includes('automations.pipeline.v2')) {
+    throw new RuntimeClientError(
+      'incompatible_runtime',
+      'Update Mio on the automation host to use pipelines.'
+    )
+  }
   if (
     needsExtraAgentArgs &&
     !capabilities.includes(AUTOMATION_EXTRA_AGENT_ARGS_RUNTIME_CAPABILITY)

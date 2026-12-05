@@ -1,3 +1,4 @@
+import { pipelineStartRefusal } from './pipeline-execution'
 import type { TaskRow } from '../orchestration-records'
 import type { OrchestrationDb } from '../orchestration-db'
 import { taskNotStartableError } from '../../coordinator/dispatch/task-dispatch-refusal'
@@ -20,6 +21,10 @@ export function claimTaskForStart(
   task: TaskRow,
   start: { retryOf?: string; onServer?: string; retriesAttemptHere?: boolean }
 ): { priorFailures: number } {
+  const refusal = pipelineStartRefusal(db, task)
+  if (refusal) {
+    throw taskNotStartableError(db, refusal, task)
+  }
   const placement = getLiveRemotePlacement(db, task.id)
   if (placement?.state === 'reserved') {
     throw taskNotStartableError(

@@ -1,3 +1,4 @@
+import type { WorkspacePanelRequest } from '../workspace-panel/workspace-panel-state'
 import { saveWorkspaceBeforeRun } from './save-workspace-before-run'
 import { useAppStore } from '@/store'
 import { getOpenFileExecutionHostId } from '@/lib/workspace/ownership/unified-tab-host-ownership'
@@ -8,8 +9,12 @@ import type {
 } from '../../../../../shared/rpc-contract/editor/openidea-run'
 import { editorWorkspaceClient } from '@/lib/editor/file-operations/editor-workspace-client'
 
-export function projectRunClient(worktreeId: string, hostId: ExecutionHostId) {
-  const client = editorWorkspaceClient(worktreeId, hostId, 'project-run')
+export function projectRunClient(
+  worktreeId: string,
+  hostId: ExecutionHostId,
+  panel?: WorkspacePanelRequest
+) {
+  const client = editorWorkspaceClient(worktreeId, hostId, 'project-run', panel)
   if (!client) {
     return null
   }

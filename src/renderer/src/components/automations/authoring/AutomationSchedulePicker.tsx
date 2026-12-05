@@ -138,11 +138,13 @@ export function AutomationSchedulePicker({
             </SelectItem>
           ))}
           {/* Saved without a schedule and with every event removed, it runs on nothing. */}
-          {hasEvents || draft.eventsOnly ? (
+          {hasEvents || draft.eventsOnly || draft.pipeline ? (
             <SelectItem value={NO_SCHEDULE}>
               {hasEvents
                 ? t('automations.botTarget.noSchedule', 'Only on events')
-                : t('automations.botTarget.never', 'Never')}
+                : draft.pipeline
+                  ? t('automations.pipeline.manual', 'Run on demand')
+                  : t('automations.botTarget.never', 'Never')}
             </SelectItem>
           ) : null}
           {onSetUpEvents ? (

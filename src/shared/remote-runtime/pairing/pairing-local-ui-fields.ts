@@ -13,6 +13,7 @@ export const PAIRING_LOCAL_UI_FIELDS = [
   'sidebarOpen',
   // Activity bar placement is a per-viewport layout choice like sidebarOpen; older hosts reject the new key.
   'activityBarPosition',
+  'activityBarSideById',
   'activityBarOrder',
   'activityBarBotOrder',
   'activityBarHidden',
