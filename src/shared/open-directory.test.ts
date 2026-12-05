@@ -102,7 +102,6 @@ const ALLOWED = new Set([
   'src/shared/open-directory.ts',
   'src/shared/copy-path.ts',
   'src/main/managed-server/host-state/miod-windows-host-state-ops.ts',
-  'src/main/daemon/permissions/daemon-folder-access-probe.ts',
   'src/main/codex/history/shared-store/codex-thread-lock-probe-scripts.ts'
 ])
 

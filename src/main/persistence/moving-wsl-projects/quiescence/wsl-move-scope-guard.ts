@@ -1,5 +1,4 @@
 // Cache journal fences before handlers run and follow every write; exit proof catches already-admitted spawns.
-import { resolve } from 'node:path'
 import { getRepoIdFromWorktreeId } from '../../../../shared/worktree/id'
 import { parseWorkspaceKey } from '../../../../shared/workspace/identity/workspace-scope'
 import { mayBeInWsl } from './wsl-move-unread-journal-folders'
@@ -42,12 +41,6 @@ type ProjectStore = {
 type FenceView = { readable: true; state: WslMoveFenceState } | { readable: false }
 
 let loaded: { userDataKey: string; view: FenceView } | null = null
-
-// app.setName can change casing without changing the Windows directory.
-export function userDataKey(userDataPath: string): string {
-  const resolved = resolve(userDataPath)
-  return process.platform === 'win32' ? resolved.toLowerCase() : resolved
-}
 
 export function wslMoveProjectRefForWorkspace(workspaceId: string): WslMoveProjectRef | null {
   const scope = parseWorkspaceKey(workspaceId)

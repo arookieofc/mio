@@ -1,4 +1,3 @@
-import type * as ChildProcessModule from 'node:child_process'
 import { PassThrough } from 'node:stream'
 import type { ChildProcessWithoutNullStreams } from 'node:child_process'
 import { vi } from 'vitest'
@@ -31,27 +30,3 @@ class FakeSpawnedChild extends NodeChildProcess {
 export function createFakeSpawnedChild(pid = 4321) {
   return new FakeSpawnedChild(pid)
 }
-
-export function createFakePipedChild(pid = 4321) {
-  return createFakeSpawnedChild(pid)
-}
-
-export function completeFakeSpawn(
-  child: ChildProcessModule.ChildProcess,
-  result: { stdout?: string; stderr?: string; code?: number } = {}
-): void {
-  if (result.stdout) {
-    child.stdout?.emit('data', Buffer.from(result.stdout))
-  }
-  if (result.stderr) {
-    child.stderr?.emit('data', Buffer.from(result.stderr))
-  }
-  const code = result.code ?? 0
-  child.emit('exit', code, null)
-  child.emit('close', code, null)
-}
-
-/** What a faked spawn should do: answer, or fail to start at all. */
-export type FakeSpawnOutcome =
-  | { stdout?: string; stderr?: string; code?: number }
-  | { spawnError: Error }

@@ -1,4 +1,3 @@
-import { highestUsageKey } from '../usage/rollups/highest-usage-key'
 import type {
   OpenCodeUsageBreakdownKind,
   OpenCodeUsageBreakdownRow,
@@ -13,6 +12,8 @@ import {
   addUsageTotals,
   buildUsageDailyPoints,
   buildUsageRecentSessions,
+  buildUsageTopKeys,
+  countUsageBreakdownSessions,
   emptyUsageTotals
 } from '../usage/rollups/usage-token-rollups'
 
@@ -32,22 +33,14 @@ export function buildOpenCodeUsageSummary(
   const totals = emptyUsageTotals()
   let events = 0
   let estimatedCostUsd: number | null = null
-  const byModel = new Map<string, number>()
-  const byProject = new Map<string, number>()
 
   for (const row of filteredDaily) {
     addUsageTotals(totals, row)
     events += row.eventCount
     estimatedCostUsd = addCost(estimatedCostUsd, row.estimatedCostUsd)
-    byModel.set(
-      row.model ?? 'Unknown model',
-      (byModel.get(row.model ?? 'Unknown model') ?? 0) + row.totalTokens
-    )
-    byProject.set(row.projectLabel, (byProject.get(row.projectLabel) ?? 0) + row.totalTokens)
   }
 
-  const topModel = highestUsageKey(byModel)
-  const topProject = highestUsageKey(byProject)
+  const { topModel, topProject } = buildUsageTopKeys(filteredDaily, (row) => row.totalTokens)
 
   return {
     scope,
@@ -92,25 +85,15 @@ export function buildOpenCodeUsageBreakdownRows(
     rows.set(key, existing)
   }
 
-  if (kind === 'model') {
-    for (const session of filteredSessions) {
-      for (const entry of session.modelBreakdown) {
-        const row = rows.get(entry.modelKey)
-        if (row) {
-          row.sessions++
-        }
-      }
-    }
-  } else {
-    for (const session of filteredSessions) {
-      for (const entry of session.locationBreakdown) {
-        const row = rows.get(entry.locationKey)
-        if (row) {
-          row.sessions++
-        }
-      }
-    }
-  }
+  countUsageBreakdownSessions(
+    rows,
+    filteredSessions,
+    (session) =>
+      kind === 'model'
+        ? session.modelBreakdown.map((entry) => entry.modelKey)
+        : session.locationBreakdown.map((entry) => entry.locationKey),
+    false
+  )
 
   return [...rows.values()].sort((left, right) => right.totalTokens - left.totalTokens)
 }

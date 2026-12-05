@@ -1,5 +1,4 @@
 import { sharedPromiseSettlementWaiters } from '../../../../shared/concurrency/promise-settlement-waiters'
-import { runImmediatePRRefresh } from './pr-refresh-immediate-read'
 import type {
   GitHubPRRefreshAlias,
   GitHubPRRefreshCandidate,
@@ -31,7 +30,6 @@ import {
 } from './pr-refresh-watch-jobs'
 import { PRRefreshRetryState } from './pr-refresh-retry-state'
 import { PRRefreshVisibility } from './pr-refresh-visibility'
-import { refreshPRPolicyContext } from '../../client/lookup/pr-quiet-policy-evidence'
 import { getPRAutoRefreshCadence } from '../../../../shared/source-control/hosted-review/review-refresh-policy'
 import {
   deliverablePRBranchOutcome,
@@ -87,7 +85,6 @@ export function schedulePRWatchRead(
   schedulePRWatchEntry(queue, job, candidate, dueAt, options.defer === true, options.plan)
   drainer.schedule()
 }
-
 export function cancelPRWatchRead(job: PRWatchJob): void {
   queue.delete(prWatchQueueKey(job))
 }
@@ -239,44 +236,4 @@ export function enqueuePRRefresh(
     events.broadcast({ aliases: [enqueued.alias], reason, status: 'queued' })
   }
   drainer.schedule()
-}
-
-export function reportVisiblePRRefreshCandidates(
-  candidates: GitHubPRRefreshCandidate[],
-  generation: number,
-  windowId: number
-): void {
-  refreshPRPolicyContext()
-  const reported = visibility.report(candidates, generation, windowId)
-  if (!reported) {
-    return
-  }
-  queue.retimeVisible((key, candidate) => visibility.candidate(key, candidate))
-  for (const candidate of candidates) {
-    const key = refreshKey(candidate)
-    if (validateCandidate(candidate)) {
-      enqueuePRRefresh(candidate, 'visible', 40, windowId)
-      continue
-    }
-    // A row still shown as the same request keeps its automatic work; only a return, a new row or
-    // another request earns a read the cadence does not give.
-    const exposed = reported.exposed.has(key)
-    queue.enqueue(visibility.candidate(key, candidate), 'visible', 40, windowId, exposed, {
-      routine: !exposed && !reported.changed.has(key)
-    })
-  }
-  drainer.schedule()
-}
-
-export function refreshPRNow(
-  candidate: GitHubPRRefreshCandidate,
-  reason: GitHubPRRefreshReason = 'manual',
-  options: { userRefresh?: boolean } = {}
-): Promise<PRSnapshotReply> {
-  return runImmediatePRRefresh(
-    { queue, retry, visibility, events, drainer },
-    candidate,
-    reason,
-    options
-  )
 }

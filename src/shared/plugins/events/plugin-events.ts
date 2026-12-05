@@ -117,7 +117,3 @@ export const PLUGIN_EVENT_SUMMARIES: Record<PluginEventName, string> = {
   'editor.typography.changed':
     "What Mio's file editor uses changed (a setting or the editor zoom); the payload is what `editor.readTypography` now answers. Needs no capability."
 }
-
-export type PluginEventPayload<E extends PluginEventName> = z.infer<
-  (typeof PLUGIN_EVENT_PAYLOAD_SCHEMAS)[E]
->

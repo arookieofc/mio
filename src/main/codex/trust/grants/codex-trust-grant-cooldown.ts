@@ -33,11 +33,3 @@ export function startCodexTrustGrantCooldown(hostKey: CodexAppServerHostKey): vo
 export function clearCodexTrustGrantCooldown(hostKey: CodexAppServerHostKey): void {
   retryAfterByHost.delete(hostKey)
 }
-
-export function resetCodexTrustGrantCooldowns(): void {
-  retryAfterByHost.clear()
-}
-
-export function countCodexTrustGrantCooldowns(): number {
-  return retryAfterByHost.size
-}

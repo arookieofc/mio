@@ -105,24 +105,3 @@ export function makeFacets(input: FacetFixtureInput = {}): WorkspaceCleanupFacet
   }
   return buildWorkspaceCleanupFacets(candidate, sources)
 }
-
-/** Distinct worktree/display identity so tie-break ordering is observable. */
-export function makeNamedFacets(
-  name: string,
-  input: FacetFixtureInput = {}
-): WorkspaceCleanupFacets {
-  return makeFacets({
-    ...input,
-    candidate: {
-      worktreeId: `repo-1::/repo/${name}`,
-      displayName: name,
-      path: `/repo/${name}`,
-      branch: `refs/heads/${name}`,
-      ...input.candidate
-    },
-    worktree:
-      input.worktree === null
-        ? null
-        : { id: `repo-1::/repo/${name}`, branch: `refs/heads/${name}`, ...input.worktree }
-  })
-}

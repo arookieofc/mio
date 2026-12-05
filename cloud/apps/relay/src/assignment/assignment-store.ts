@@ -2135,34 +2135,10 @@ export class RelayAssignmentStore {
   async attestCellFence(cellId: string, cellIncarnation: string): Promise<number> {
     const now = this.now()
     return await this.database.transaction(async (transaction) => {
-      const cell = (
-        await transaction.queryLocked(`SELECT * FROM relay_cells WHERE cell_id = ?`, [cellId])
-      )[0]
-      if (!cell) throw new Error('cell_not_found')
-      if (integer(cell, 'enabled') !== 0) throw new Error('cell_fence_admission_enabled')
-      const runtime = (
-        await transaction.queryLocked(`SELECT * FROM relay_cell_runtime WHERE cell_id = ?`, [
-          cellId
-        ])
-      )[0]
-      if (
-        !runtime ||
-        text(runtime, 'cell_incarnation') !== cellIncarnation ||
-        integer(runtime, 'last_heartbeat_at') > now - this.heartbeatTtlMs
-      ) {
-        throw new Error('cell_fence_runtime_not_stale')
-      }
+      const runtime = await this.lockedCellFenceRuntime(transaction, cellId)
+      this.assertStaleCellFenceRuntime(runtime, cellIncarnation, now)
       const expiresAt = now + CELL_FENCE_TTL_MS
-      await transaction.query(
-        `INSERT INTO relay_cell_fences
-         (cell_id, cell_incarnation, attested_at, expires_at)
-         VALUES (?, ?, ?, ?)
-         ON CONFLICT (cell_id) DO UPDATE SET
-           cell_incarnation = excluded.cell_incarnation,
-           attested_at = excluded.attested_at,
-           expires_at = excluded.expires_at`,
-        [cellId, cellIncarnation, now, expiresAt]
-      )
+      await this.writeCellFenceAttestation(transaction, cellId, cellIncarnation, now, expiresAt)
       return expiresAt
     })
   }
@@ -2170,23 +2146,8 @@ export class RelayAssignmentStore {
   async adoptLegacyCellFence(cellId: string, cellIncarnation: string): Promise<number> {
     const now = this.now()
     return await this.database.transaction(async (transaction) => {
-      const cell = (
-        await transaction.queryLocked(`SELECT * FROM relay_cells WHERE cell_id = ?`, [cellId])
-      )[0]
-      if (!cell) throw new Error('cell_not_found')
-      if (integer(cell, 'enabled') !== 0) throw new Error('cell_fence_admission_enabled')
-      const runtime = (
-        await transaction.queryLocked(`SELECT * FROM relay_cell_runtime WHERE cell_id = ?`, [
-          cellId
-        ])
-      )[0]
-      if (
-        !runtime ||
-        text(runtime, 'cell_incarnation') !== cellIncarnation ||
-        integer(runtime, 'last_heartbeat_at') > now - this.heartbeatTtlMs
-      ) {
-        throw new Error('cell_fence_runtime_not_stale')
-      }
+      const runtime = await this.lockedCellFenceRuntime(transaction, cellId)
+      this.assertStaleCellFenceRuntime(runtime, cellIncarnation, now)
       const attempt = (
         await transaction.queryLocked(
           `SELECT attempt_id FROM relay_cell_fence_attempts
@@ -2196,16 +2157,7 @@ export class RelayAssignmentStore {
       )[0]
       if (attempt) throw new Error('legacy_cell_fence_attempt_exists')
       const expiresAt = now + CELL_FENCE_TTL_MS
-      await transaction.query(
-        `INSERT INTO relay_cell_fences
-         (cell_id, cell_incarnation, attested_at, expires_at)
-         VALUES (?, ?, ?, ?)
-         ON CONFLICT (cell_id) DO UPDATE SET
-           cell_incarnation = excluded.cell_incarnation,
-           attested_at = excluded.attested_at,
-           expires_at = excluded.expires_at`,
-        [cellId, cellIncarnation, now, expiresAt]
-      )
+      await this.writeCellFenceAttestation(transaction, cellId, cellIncarnation, now, expiresAt)
       return expiresAt
     })
   }
@@ -2216,16 +2168,7 @@ export class RelayAssignmentStore {
   ): Promise<void> {
     const now = this.now()
     await this.database.transaction(async (transaction) => {
-      const cell = (
-        await transaction.queryLocked(`SELECT * FROM relay_cells WHERE cell_id = ?`, [cellId])
-      )[0]
-      if (!cell) throw new Error('cell_not_found')
-      if (integer(cell, 'enabled') !== 0) throw new Error('cell_fence_admission_enabled')
-      const runtime = (
-        await transaction.queryLocked(`SELECT * FROM relay_cell_runtime WHERE cell_id = ?`, [
-          cellId
-        ])
-      )[0]
+      const runtime = await this.lockedCellFenceRuntime(transaction, cellId)
       const fence = (
         await transaction.queryLocked(`SELECT * FROM relay_cell_fences WHERE cell_id = ?`, [
           cellId
@@ -2267,18 +2210,7 @@ export class RelayAssignmentStore {
     const now = this.now()
     return await this.database.transaction(async (transaction) => {
       let createdAt = now
-      const cell = (
-        await transaction.queryLocked(`SELECT * FROM relay_cells WHERE cell_id = ?`, [
-          input.cellId
-        ])
-      )[0]
-      if (!cell) throw new Error('cell_not_found')
-      if (integer(cell, 'enabled') !== 0) throw new Error('cell_fence_admission_enabled')
-      const runtime = (
-        await transaction.queryLocked(`SELECT * FROM relay_cell_runtime WHERE cell_id = ?`, [
-          input.cellId
-        ])
-      )[0]
+      const runtime = await this.lockedCellFenceRuntime(transaction, input.cellId)
       if (!runtime || text(runtime, 'cell_incarnation') !== input.cellIncarnation) {
         throw new Error('cell_fence_runtime_mismatch')
       }
@@ -2524,89 +2456,29 @@ export class RelayAssignmentStore {
     return await this.database.transaction(async (transaction) => {
       const attemptRow = await lockedCellFenceAttempt(transaction, input.attemptId)
       assertCellFenceAttemptEvidence(attemptRow, input)
-      if (attemptRow.completed_at !== null) {
+      const wasCompleted = attemptRow.completed_at !== null
+      if (wasCompleted) {
         if (attemptRow.gce_operation !== gceOperation) {
           throw new Error('cell_fence_operation_not_attested')
         }
-        const cell = (
-          await transaction.queryLocked(`SELECT * FROM relay_cells WHERE cell_id = ?`, [
-            input.cellId
-          ])
-        )[0]
-        if (!cell) throw new Error('cell_not_found')
-        if (integer(cell, 'enabled') !== 0) throw new Error('cell_fence_admission_enabled')
-        const runtime = (
-          await transaction.queryLocked(`SELECT * FROM relay_cell_runtime WHERE cell_id = ?`, [
-            input.cellId
-          ])
-        )[0]
+      } else {
+        assertActiveCellFenceAttempt(attemptRow, input, now)
         if (
-          !runtime ||
-          text(runtime, 'cell_incarnation') !== input.cellIncarnation ||
-          integer(runtime, 'last_heartbeat_at') > now - this.heartbeatTtlMs
+          attemptRow.apply_started_at === null ||
+          attemptRow.gce_operation !== gceOperation
         ) {
-          throw new Error('cell_fence_runtime_not_stale')
-        }
-        const expiresAt = now + CELL_FENCE_TTL_MS
-        await transaction.query(
-          `INSERT INTO relay_cell_fences
-           (cell_id, cell_incarnation, attested_at, expires_at)
-           VALUES (?, ?, ?, ?)
-           ON CONFLICT (cell_id) DO UPDATE SET
-             cell_incarnation = excluded.cell_incarnation,
-             attested_at = excluded.attested_at,
-             expires_at = excluded.expires_at`,
-          [input.cellId, input.cellIncarnation, now, expiresAt]
-        )
-        await this.recordCommittedCellFence(
-          transaction,
-          input.cellId,
-          input.cellIncarnation,
-          input.attemptId,
-          now,
-          expiresAt
-        )
-        return {
-          expiresAt,
-          attempt: cellFenceAttempt(attemptRow)
+          throw new Error('cell_fence_operation_not_attested')
         }
       }
-      assertActiveCellFenceAttempt(attemptRow, input, now)
-      if (
-        attemptRow.apply_started_at === null ||
-        attemptRow.gce_operation !== gceOperation
-      ) {
-        throw new Error('cell_fence_operation_not_attested')
-      }
-      const cell = (
-        await transaction.queryLocked(`SELECT * FROM relay_cells WHERE cell_id = ?`, [
-          input.cellId
-        ])
-      )[0]
-      if (!cell) throw new Error('cell_not_found')
-      if (integer(cell, 'enabled') !== 0) throw new Error('cell_fence_admission_enabled')
-      const runtime = (
-        await transaction.queryLocked(`SELECT * FROM relay_cell_runtime WHERE cell_id = ?`, [
-          input.cellId
-        ])
-      )[0]
-      if (
-        !runtime ||
-        text(runtime, 'cell_incarnation') !== input.cellIncarnation ||
-        integer(runtime, 'last_heartbeat_at') > now - this.heartbeatTtlMs
-      ) {
-        throw new Error('cell_fence_runtime_not_stale')
-      }
+      const runtime = await this.lockedCellFenceRuntime(transaction, input.cellId)
+      this.assertStaleCellFenceRuntime(runtime, input.cellIncarnation, now)
       const expiresAt = now + CELL_FENCE_TTL_MS
-      await transaction.query(
-        `INSERT INTO relay_cell_fences
-         (cell_id, cell_incarnation, attested_at, expires_at)
-         VALUES (?, ?, ?, ?)
-         ON CONFLICT (cell_id) DO UPDATE SET
-           cell_incarnation = excluded.cell_incarnation,
-           attested_at = excluded.attested_at,
-           expires_at = excluded.expires_at`,
-        [input.cellId, input.cellIncarnation, now, expiresAt]
+      await this.writeCellFenceAttestation(
+        transaction,
+        input.cellId,
+        input.cellIncarnation,
+        now,
+        expiresAt
       )
       await this.recordCommittedCellFence(
         transaction,
@@ -2616,11 +2488,13 @@ export class RelayAssignmentStore {
         now,
         expiresAt
       )
-      await transaction.query(
-        `UPDATE relay_cell_fence_attempts SET completed_at = ? WHERE attempt_id = ?`,
-        [now, input.attemptId]
-      )
-      attemptRow.completed_at = now
+      if (!wasCompleted) {
+        await transaction.query(
+          `UPDATE relay_cell_fence_attempts SET completed_at = ? WHERE attempt_id = ?`,
+          [now, input.attemptId]
+        )
+        attemptRow.completed_at = now
+      }
       return { expiresAt, attempt: cellFenceAttempt(attemptRow) }
     })
   }
@@ -6221,34 +6095,7 @@ export class RelayAssignmentStore {
         optionalText(row, 'safety_cell_id') !== undefined &&
         integer(row, 'observed_at') > now - 60_000
     )
-    const missingCells = rows.length === 0 ? 1 : rows.length - valid.length
-    return {
-      requiredCells: rows.length,
-      missingCells,
-      observedAt:
-        missingCells > 0
-          ? 0
-          : Math.min(...valid.map((row) => integer(row, 'observed_at'))),
-      sqlFailures: valid.reduce((total, row) => total + integer(row, 'sql_failures'), 0),
-      reconnects: valid.reduce((total, row) => total + integer(row, 'reconnects'), 0),
-      maxReconnects: Math.max(0, ...valid.map((row) => integer(row, 'reconnects'))),
-      controlActivityRecoveryFailures: valid.reduce(
-        (total, row) => total + integer(row, 'control_activity_recovery_failures'),
-        0
-      ),
-      databasePoolWaiting: Math.max(
-        0,
-        ...valid.map((row) => integer(row, 'database_pool_waiting'))
-      ),
-      databasePoolWaitersMax: Math.max(
-        0,
-        ...valid.map((row) => integer(row, 'database_pool_waiters_max'))
-      ),
-      databasePoolWaitMsMax: Math.max(
-        0,
-        ...valid.map((row) => integer(row, 'database_pool_wait_ms_max'))
-      )
-    }
+    return regionalRehomeFleetSafetySummary(rows.length, valid)
   }
 
   private async startRegionalRehomeCandidate(
@@ -8521,6 +8368,55 @@ export class RelayAssignmentStore {
     )
   }
 
+  private async lockedCellFenceRuntime(
+    transaction: RelayDatabase,
+    cellId: string
+  ): Promise<SqlRow | undefined> {
+    const cell = (
+      await transaction.queryLocked(`SELECT * FROM relay_cells WHERE cell_id = ?`, [cellId])
+    )[0]
+    if (!cell) throw new Error('cell_not_found')
+    if (integer(cell, 'enabled') !== 0) throw new Error('cell_fence_admission_enabled')
+    return (
+      await transaction.queryLocked(`SELECT * FROM relay_cell_runtime WHERE cell_id = ?`, [
+        cellId
+      ])
+    )[0]
+  }
+
+  private assertStaleCellFenceRuntime(
+    runtime: SqlRow | undefined,
+    cellIncarnation: string,
+    now: number
+  ): void {
+    if (
+      !runtime ||
+      text(runtime, 'cell_incarnation') !== cellIncarnation ||
+      integer(runtime, 'last_heartbeat_at') > now - this.heartbeatTtlMs
+    ) {
+      throw new Error('cell_fence_runtime_not_stale')
+    }
+  }
+
+  private async writeCellFenceAttestation(
+    transaction: RelayDatabase,
+    cellId: string,
+    cellIncarnation: string,
+    attestedAt: number,
+    expiresAt: number
+  ): Promise<void> {
+    await transaction.query(
+      `INSERT INTO relay_cell_fences
+       (cell_id, cell_incarnation, attested_at, expires_at)
+       VALUES (?, ?, ?, ?)
+       ON CONFLICT (cell_id) DO UPDATE SET
+         cell_incarnation = excluded.cell_incarnation,
+         attested_at = excluded.attested_at,
+         expires_at = excluded.expires_at`,
+      [cellId, cellIncarnation, attestedAt, expiresAt]
+    )
+  }
+
   private async cellHasCommittedFence(
     database: RelayDatabase,
     cellId: string,
@@ -9525,9 +9421,16 @@ function regionalRehomeFleetSafetyFromInventory(input: {
     }
     return [safety]
   })
-  const missingCells = required.length === 0 ? 1 : required.length - valid.length
+  return regionalRehomeFleetSafetySummary(required.length, valid)
+}
+
+function regionalRehomeFleetSafetySummary(
+  requiredCells: number,
+  valid: SqlRow[]
+): RegionalRehomeFleetSafety {
+  const missingCells = requiredCells === 0 ? 1 : requiredCells - valid.length
   return {
-    requiredCells: required.length,
+    requiredCells,
     missingCells,
     observedAt:
       missingCells > 0

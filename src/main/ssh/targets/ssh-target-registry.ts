@@ -34,16 +34,6 @@ export function getSshTargetRegistryStore(): SshConnectionStore | null {
   return sshStore
 }
 
-const sshTestProbeTargets = new Set<string>()
-
-export function markSshTestProbe(targetId: string): void {
-  sshTestProbeTargets.add(targetId)
-}
-
-export function unmarkSshTestProbe(targetId: string): void {
-  sshTestProbeTargets.delete(targetId)
-}
-
 /** `automatic`: no user asked for this connect, so a cancelled sign-in stays cancelled. */
 export async function connectRegisteredSshTarget(
   targetId: string,

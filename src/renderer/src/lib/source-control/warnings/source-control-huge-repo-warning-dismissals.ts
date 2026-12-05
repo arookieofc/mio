@@ -101,7 +101,3 @@ export function forgetHugeRepoWarningDismissalsForWorktrees(
     hugeRepoWarningStateByWorktreeId.delete(worktreeId)
   }
 }
-
-export function clearHugeRepoWarningDismissalsForTests(): void {
-  hugeRepoWarningStateByWorktreeId.clear()
-}

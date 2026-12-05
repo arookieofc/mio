@@ -8,8 +8,6 @@ import type { SessionFileCandidate } from '../../ai-vault/session-scanner-types'
 
 export const CLAUDE_SESSION_ID = 'aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee'
 export const CODEX_SESSION_ID = '019f0000-1111-7222-8333-444444444444'
-export const CODEX_ROLLOUT_FILE = `rollout-2026-05-01T10-00-00-${CODEX_SESSION_ID}.jsonl`
-
 const RECORD_EPOCH_MS = 1740000000000
 
 export function recordTimestamp(index: number): string {

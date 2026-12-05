@@ -1,4 +1,3 @@
-import { highestUsageKey } from '../usage/rollups/highest-usage-key'
 import type {
   MuseUsageBreakdownKind,
   MuseUsageBreakdownRow,
@@ -13,6 +12,8 @@ import {
   addUsageTotals,
   buildUsageDailyPoints,
   buildUsageRecentSessions,
+  buildUsageTopKeys,
+  countUsageBreakdownSessions,
   emptyUsageTotals
 } from '../usage/rollups/usage-token-rollups'
 
@@ -24,23 +25,19 @@ export function buildMuseUsageSummary(
 ): MuseUsageSummary {
   const totals = emptyUsageTotals()
   let events = 0
-  const byModel = new Map<string, number>()
-  const byProject = new Map<string, number>()
   for (const row of filteredDaily) {
     addUsageTotals(totals, row)
     events += row.eventCount
-    const model = row.model ?? 'Unknown model'
-    byModel.set(model, (byModel.get(model) ?? 0) + row.totalTokens)
-    byProject.set(row.projectLabel, (byProject.get(row.projectLabel) ?? 0) + row.totalTokens)
   }
+  const { topModel, topProject } = buildUsageTopKeys(filteredDaily, (row) => row.totalTokens)
   return {
     scope,
     range,
     sessions: filteredSessions.length,
     events,
     ...totals,
-    topModel: highestUsageKey(byModel),
-    topProject: highestUsageKey(byProject),
+    topModel,
+    topProject,
     hasAnyMuseData: filteredSessions.length > 0 || filteredDaily.length > 0
   }
 }
@@ -67,22 +64,19 @@ export function buildMuseUsageBreakdownRows(
     rows.set(key, existing)
   }
 
-  for (const session of filteredSessions) {
-    const keys =
+  countUsageBreakdownSessions(
+    rows,
+    filteredSessions,
+    (session) =>
       kind === 'model'
         ? session.locationModelBreakdown
             .filter((entry) => scope === 'all' || entry.worktreeId !== null)
             .map((entry) => entry.modelKey)
         : session.locationBreakdown
             .filter((entry) => scope === 'all' || entry.worktreeId !== null)
-            .map((entry) => entry.locationKey)
-    for (const key of new Set(keys)) {
-      const row = rows.get(key)
-      if (row) {
-        row.sessions++
-      }
-    }
-  }
+            .map((entry) => entry.locationKey),
+    true
+  )
 
   return [...rows.values()].sort((left, right) => right.totalTokens - left.totalTokens)
 }

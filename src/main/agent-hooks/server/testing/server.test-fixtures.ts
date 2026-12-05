@@ -4,15 +4,8 @@ import type { AgentHookServer } from '../agent-hook-server'
 
 export const LEAF_1 = '11111111-1111-4111-8111-111111111111'
 export const LEAF_2 = '22222222-2222-4222-8222-222222222222'
-export const LEAF_3 = '33333333-3333-4333-8333-333333333333'
-export const LEAF_4 = '44444444-4444-4444-8444-444444444444'
-export const LEAF_5 = '55555555-5555-4555-8555-555555555555'
 export const PANE = makePaneKey('tab-1', LEAF_1)
 export const GOOD_PANE = makePaneKey('tab-good', LEAF_2)
-export const OLD_PANE = makePaneKey('tab-old', LEAF_3)
-export const FRESH_PANE = makePaneKey('tab-fresh', LEAF_4)
-export const TAB_A_PANE = makePaneKey('tab-A', LEAF_5)
-
 export type Body = {
   paneKey: string
   launchToken?: string
@@ -24,13 +17,6 @@ export type Body = {
   agentProcess?: string
   tmuxPane?: string
   payload: Record<string, unknown>
-}
-
-export type AgentHookServerCacheInternals = {
-  assistantMessageRetryTimers: Map<string, number | ReturnType<typeof globalThis.setTimeout>>
-  promptSentDedupeByPaneKey: Map<string, unknown>
-  runtimeObservedStatusPaneKeys: Set<string>
-  scheduleStatusPersist: () => void
 }
 
 export function buildBody(payload: Record<string, unknown>, overrides: Partial<Body> = {}): Body {

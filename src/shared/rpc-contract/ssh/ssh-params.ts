@@ -79,13 +79,6 @@ export const RepoAddRemote = lazyZodSchema(() =>
   })
 )
 
-export const SshConfigHostList = lazyZodSchema(() =>
-  z.object({
-    query: z.string().max(4096).optional(),
-    refresh: z.boolean().optional()
-  })
-)
-
 export const SshLegacyRelayPane = lazyZodSchema(() =>
   z.object({
     ptyId: boundedText(4096)

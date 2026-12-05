@@ -33,11 +33,6 @@ export const NEW_SOURCE: BundledSkillSource = {
   text: NEW_TEXT,
   releasedDigests: [digest(OLD_TEXT), digest(NEW_TEXT)]
 }
-export const NPX_LOCK = JSON.stringify({
-  version: 3,
-  skills: { [NAME]: { source: 'stablyai/orca', skillFolderHash: 'b59f2737' } }
-})
-
 export type SkillHome = {
   root: string
   home: string

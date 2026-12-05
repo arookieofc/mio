@@ -3,13 +3,48 @@ import path from 'node:path'
 
 // Load context-reviewed Korean key overrides from one JSON source to stay under module line cap.
 const jsonPath = path.join(import.meta.dirname, 'locale-ko-key-overrides.json')
+const repoRoot = path.resolve(import.meta.dirname, '../../..')
+const localeCatalogPaths = [
+  'src/renderer/src/i18n/locales/ko.json',
+  'mobile/src/i18n/locales/ko.json'
+]
+const englishCatalogPaths = [
+  'src/renderer/src/i18n/locales/en.json',
+  'mobile/src/i18n/locales/en.json'
+]
 
-let parsed
-try {
-  parsed = JSON.parse(fs.readFileSync(jsonPath, 'utf8'))
-} catch (error) {
-  // Name the file: a bare JSON.parse SyntaxError doesn't say which file failed.
-  throw new Error(`Failed to load ${path.basename(jsonPath)}: ${error.message}`)
+function readJson(filePath) {
+  try {
+    return JSON.parse(fs.readFileSync(filePath, 'utf8'))
+  } catch (error) {
+    throw new Error(`Failed to load ${path.basename(filePath)}: ${error.message}`)
+  }
 }
 
-export const KO_KEY_OVERRIDES = parsed
+function catalogEntry(catalog, key) {
+  return key.split('.').reduce((cursor, part) => cursor?.[part], catalog)
+}
+
+function consistentValue(catalogs, key) {
+  const values = catalogs
+    .map((catalog) => catalogEntry(catalog, key))
+    .filter((value) => typeof value === 'string')
+  if (values.some((value) => value !== values[0])) {
+    throw new Error(`Conflicting Korean override sources for ${key}`)
+  }
+  return values[0]
+}
+
+const parsed = readJson(jsonPath)
+const explicit = parsed.overrides ?? parsed
+const derivedKeys = parsed.derivedKeys ?? []
+const localeCatalogs = localeCatalogPaths.map((filePath) => readJson(path.join(repoRoot, filePath)))
+const englishCatalogs = englishCatalogPaths.map((filePath) =>
+  readJson(path.join(repoRoot, filePath))
+)
+const derived = derivedKeys.flatMap((key) => {
+  const value = consistentValue(localeCatalogs, key) ?? consistentValue(englishCatalogs, key)
+  return value === undefined ? [] : [[key, { ko: value }]]
+})
+
+export const KO_KEY_OVERRIDES = Object.fromEntries([...derived, ...Object.entries(explicit)])

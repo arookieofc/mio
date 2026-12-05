@@ -1,5 +1,3 @@
-export const BROWSER_AGENT_CURSOR_ARRIVED_CHANNEL = 'browser:agentCursorArrived'
-
 export type BrowserAgentActivityEvent = {
   browserPageId: string
   worktreeId: string | null
@@ -23,7 +21,7 @@ export type BrowserAgentPointerPoint = {
 export type BrowserAgentCursorEvent = BrowserAgentPointerPoint & {
   browserPageId: string
   sequence: number
-  /** Main waits for `BROWSER_AGENT_CURSOR_ARRIVED_CHANNEL` with this sequence before acting. */
+  /** Main waits for the cursor-arrived notification with this sequence before acting. */
   awaitsArrival: boolean
 }
 

@@ -132,11 +132,7 @@
     },
     {
       "files": ["**/*.{js,cjs,mjs,jsx,ts,tsx,mts,cts}"],
-      "excludeFiles": [
-        "**/*.{test,spec}.{js,cjs,mjs,jsx,ts,tsx,mts,cts}",
-        "**/__tests__/**",
-        "src/renderer/src/runtime/web-runtime-browser-creation-placement-test-rig.ts"
-      ],
+      "excludeFiles": ["**/*.{test,spec}.{js,cjs,mjs,jsx,ts,tsx,mts,cts}", "**/__tests__/**"],
       "rules": {
         "no-restricted-imports": [
           "error",
@@ -155,7 +151,7 @@
             ],
             "patterns": [
               {
-                "regex": "(?i)(?:^|[/\\\\])(?:web-session-tabs-sync-test-harness|web-runtime-browser-creation-placement-test-rig)(?:\\.[cm]?[jt]sx?)?(?:[?#].*)?$",
+                "regex": "(?i)(?:^|[/\\\\])web-session-tabs-sync-test-harness(?:\\.[cm]?[jt]sx?)?(?:[?#].*)?$",
                 "message": "This module is unit-test support. Import the production web-session owner instead."
               },
               {
@@ -169,11 +165,7 @@
     },
     {
       "files": ["src/main/backend/**/*.ts"],
-      "excludeFiles": [
-        "**/*.{test,spec}.{js,cjs,mjs,jsx,ts,tsx,mts,cts}",
-        "**/__tests__/**",
-        "src/renderer/src/runtime/web-runtime-browser-creation-placement-test-rig.ts"
-      ],
+      "excludeFiles": ["**/*.{test,spec}.{js,cjs,mjs,jsx,ts,tsx,mts,cts}", "**/__tests__/**"],
       "rules": {
         "no-restricted-imports": [
           "error",
@@ -192,7 +184,7 @@
             ],
             "patterns": [
               {
-                "regex": "(?i)(?:^|[/\\\\])(?:web-session-tabs-sync-test-harness|web-runtime-browser-creation-placement-test-rig)(?:\\.[cm]?[jt]sx?)?(?:[?#].*)?$",
+                "regex": "(?i)(?:^|[/\\\\])web-session-tabs-sync-test-harness(?:\\.[cm]?[jt]sx?)?(?:[?#].*)?$",
                 "message": "This module is unit-test support. Import the production web-session owner instead."
               },
               {
@@ -210,11 +202,7 @@
     },
     {
       "files": ["src/main/{window,browser,updater,menu,tray,hang-watchdog}/**/*.ts"],
-      "excludeFiles": [
-        "**/*.{test,spec}.{js,cjs,mjs,jsx,ts,tsx,mts,cts}",
-        "**/__tests__/**",
-        "src/renderer/src/runtime/web-runtime-browser-creation-placement-test-rig.ts"
-      ],
+      "excludeFiles": ["**/*.{test,spec}.{js,cjs,mjs,jsx,ts,tsx,mts,cts}", "**/__tests__/**"],
       "rules": {
         "no-restricted-imports": [
           "error",
@@ -233,7 +221,7 @@
             ],
             "patterns": [
               {
-                "regex": "(?i)(?:^|[/\\\\])(?:web-session-tabs-sync-test-harness|web-runtime-browser-creation-placement-test-rig)(?:\\.[cm]?[jt]sx?)?(?:[?#].*)?$",
+                "regex": "(?i)(?:^|[/\\\\])web-session-tabs-sync-test-harness(?:\\.[cm]?[jt]sx?)?(?:[?#].*)?$",
                 "message": "This module is unit-test support. Import the production web-session owner instead."
               },
               {
@@ -251,11 +239,7 @@
     },
     {
       "files": ["src/main/runtime/**/*.ts"],
-      "excludeFiles": [
-        "**/*.{test,spec}.{js,cjs,mjs,jsx,ts,tsx,mts,cts}",
-        "**/__tests__/**",
-        "src/renderer/src/runtime/web-runtime-browser-creation-placement-test-rig.ts"
-      ],
+      "excludeFiles": ["**/*.{test,spec}.{js,cjs,mjs,jsx,ts,tsx,mts,cts}", "**/__tests__/**"],
       "rules": {
         "no-restricted-imports": [
           "error",
@@ -274,7 +258,7 @@
             ],
             "patterns": [
               {
-                "regex": "(?i)(?:^|[/\\\\])(?:web-session-tabs-sync-test-harness|web-runtime-browser-creation-placement-test-rig)(?:\\.[cm]?[jt]sx?)?(?:[?#].*)?$",
+                "regex": "(?i)(?:^|[/\\\\])web-session-tabs-sync-test-harness(?:\\.[cm]?[jt]sx?)?(?:[?#].*)?$",
                 "message": "This module is unit-test support. Import the production web-session owner instead."
               },
               {

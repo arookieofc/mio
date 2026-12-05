@@ -208,11 +208,3 @@ function wslSelectionKeysMatch(left: string, right: string): boolean {
     left.slice('wsl:'.length).toLowerCase() === right.slice('wsl:'.length).toLowerCase()
   )
 }
-
-export const _internals = {
-  resetCache: (): void => {
-    cachedRegistry = null
-    cachedRegistryIsAuthoritative = true
-    mutations.reset()
-  }
-}

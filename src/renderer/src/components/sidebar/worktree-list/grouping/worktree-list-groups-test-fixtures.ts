@@ -1,9 +1,6 @@
-import { getExecutionHostLabel } from '../../../../../../shared/execution-host/execution-host'
 import type { Project, ProjectHostSetup } from '../../../../../../shared/project/project-types'
 import type { Repo } from '../../../../../../shared/repository/repo-types'
 import type { Worktree } from '../../../../../../shared/worktree/types'
-
-export const LOCAL_HOST_LABEL = getExecutionHostLabel('local')
 
 export const repo: Repo = {
   id: 'repo-1',
@@ -42,14 +39,6 @@ export const remoteRepo: Repo = {
   badgeColor: '#111111',
   addedAt: 1,
   connectionId: 'gpu-vm'
-}
-
-export const remoteWorktree: Worktree = {
-  ...worktree,
-  id: 'wt-remote',
-  repoId: remoteRepo.id,
-  path: '/home/alice/mio-feature',
-  displayName: 'remote feature'
 }
 
 export const project: Project = {

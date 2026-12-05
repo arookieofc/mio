@@ -1,27 +1,16 @@
+import type {
+  AgentUsageScanState,
+  AgentUsageSnapshot,
+  AgentUsageTokenTotals
+} from './usage-analytics-types'
+
 export type MuseUsageScope = 'mio' | 'all'
 export type MuseUsageRange = '7d' | '30d' | '90d' | 'all'
 export type MuseUsageBreakdownKind = 'model' | 'project'
 
-export type MuseUsageScanState = {
-  enabled: boolean
-  isScanning: boolean
-  lastScanStartedAt: number | null
-  lastScanCompletedAt: number | null
-  lastScanError: string | null
-  hasAnyMuseData: boolean
-}
+export type MuseUsageScanState = AgentUsageScanState<'hasAnyMuseData'>
 
-type MuseUsageTokenTotals = {
-  inputTokens: number
-  /** Subset of `inputTokens`, as Muse reports it. */
-  cachedInputTokens: number
-  outputTokens: number
-  /** Subset of `outputTokens`, as Muse reports it. */
-  reasoningOutputTokens: number
-  totalTokens: number
-}
-
-export type MuseUsageSummary = MuseUsageTokenTotals & {
+export type MuseUsageSummary = AgentUsageTokenTotals & {
   scope: MuseUsageScope
   range: MuseUsageRange
   sessions: number
@@ -31,16 +20,16 @@ export type MuseUsageSummary = MuseUsageTokenTotals & {
   hasAnyMuseData: boolean
 }
 
-export type MuseUsageDailyPoint = MuseUsageTokenTotals & { day: string }
+export type MuseUsageDailyPoint = AgentUsageTokenTotals & { day: string }
 
-export type MuseUsageBreakdownRow = MuseUsageTokenTotals & {
+export type MuseUsageBreakdownRow = AgentUsageTokenTotals & {
   key: string
   label: string
   sessions: number
   events: number
 }
 
-export type MuseUsageSessionRow = MuseUsageTokenTotals & {
+export type MuseUsageSessionRow = AgentUsageTokenTotals & {
   sessionId: string
   lastActiveAt: string
   durationMinutes: number
@@ -49,11 +38,10 @@ export type MuseUsageSessionRow = MuseUsageTokenTotals & {
   events: number
 }
 
-export type MuseUsageSnapshot = {
-  scanState: MuseUsageScanState
-  summary: MuseUsageSummary
-  daily: MuseUsageDailyPoint[]
-  modelBreakdown: MuseUsageBreakdownRow[]
-  projectBreakdown: MuseUsageBreakdownRow[]
-  recentSessions: MuseUsageSessionRow[]
-}
+export type MuseUsageSnapshot = AgentUsageSnapshot<
+  MuseUsageScanState,
+  MuseUsageSummary,
+  MuseUsageDailyPoint,
+  MuseUsageBreakdownRow,
+  MuseUsageSessionRow
+>

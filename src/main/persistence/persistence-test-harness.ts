@@ -1,13 +1,9 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { installFakeAppEnvironment } from '../../../config/scripts/test-runtime/environment/vitest-host-ports-setup'
-import type { Project, ProjectHostSetup } from '../../shared/project/project-types'
 import type { Repo } from '../../shared/repository/repo-types'
-import type { WorktreeLineage } from '../../shared/worktree/lineage-types'
 import { getRepoIdFromWorktreeId } from '../../shared/worktree/id'
 import type { PersistedState } from '../../shared/mio-profiles/persisted-state-types'
-import { getDefaultPersistedState } from '../../shared/mio-profiles/constants'
-import type { SshRemotePtyLease } from '../../shared/remote-runtime/ssh/ssh-types'
 import { hydrateWorktreeMetaAliasProjection } from './loading-store/worktree-metadata/worktree-meta-alias-projection'
 import { Store } from './loading-store/store'
 import { getDataFile, initDataPath } from './loading-store/user-data-path'
@@ -75,18 +71,6 @@ export async function closeTestStores(): Promise<void> {
   }
 }
 
-/** Release one store's SQLite handle; the rig closes a replaced host this way so its directory can be removed. */
-export async function closeTestStore(store: Store): Promise<void> {
-  stores.delete(store)
-  const authority = storeAuthorities.get(store)
-  storeAuthorities.delete(store)
-  try {
-    await store.freezeWritesAsync()
-  } finally {
-    authority?.close()
-  }
-}
-
 export function readPersistedStateJson(path = dataFile(), profileId = 'persistence-test'): string {
   const databaseFile = profileStateDatabaseFile(dirname(path))
   if (!existsSync(databaseFile)) {
@@ -106,24 +90,6 @@ export function createStore(
   installFakeAppEnvironment({ getPath: () => testState.dir })
   initDataPath()
   return createSqliteTestStore(Store, { ...options, dataFile: dataFile() })
-}
-
-/** Seed legacy relay leases before load; the store no longer creates them. */
-export function createStoreWithSshRemotePtyLeases(
-  leases: (Pick<SshRemotePtyLease, 'targetId' | 'ptyId' | 'state'> & Partial<SshRemotePtyLease>)[]
-): Store {
-  writeDataFile({ ...getDefaultPersistedState(testState.dir), sshRemotePtyLeases: leases })
-  return createStore()
-}
-
-export async function withPlatform<T>(platform: NodeJS.Platform, fn: () => Promise<T>): Promise<T> {
-  const originalPlatform = process.platform
-  Object.defineProperty(process, 'platform', { configurable: true, value: platform })
-  try {
-    return await fn()
-  } finally {
-    Object.defineProperty(process, 'platform', { configurable: true, value: originalPlatform })
-  }
 }
 
 export function dataFile(): string {
@@ -184,40 +150,3 @@ export const makeRepo = (overrides: Partial<Repo> = {}): Repo => ({
 export function workspaceRepos(...worktreeIds: string[]): Repo[] {
   return [...new Set(worktreeIds.map(getRepoIdFromWorktreeId))].map((id) => makeRepo({ id }))
 }
-
-export const makeProject = (overrides: Partial<Project> = {}): Project => ({
-  id: 'project-1',
-  displayName: 'Project',
-  badgeColor: '#737373',
-  sourceRepoIds: [],
-  createdAt: 1,
-  updatedAt: 1,
-  ...overrides
-})
-
-export const makeProjectHostSetup = (
-  overrides: Partial<ProjectHostSetup> = {}
-): ProjectHostSetup => ({
-  id: 'setup-1',
-  projectId: 'project-1',
-  hostId: 'local',
-  repoId: '',
-  path: '/repo',
-  displayName: 'Project',
-  setupState: 'ready',
-  setupMethod: 'imported-existing-folder',
-  createdAt: 1,
-  updatedAt: 1,
-  ...overrides
-})
-
-export const makeWorktreeLineage = (overrides: Partial<WorktreeLineage> = {}): WorktreeLineage => ({
-  worktreeId: 'r1::/path/child',
-  worktreeInstanceId: 'child-instance',
-  parentWorktreeId: 'r1::/path/parent',
-  parentWorktreeInstanceId: 'parent-instance',
-  origin: 'manual',
-  capture: { source: 'manual-action', confidence: 'explicit' },
-  createdAt: 1,
-  ...overrides
-})

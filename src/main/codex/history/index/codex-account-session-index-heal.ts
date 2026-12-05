@@ -60,9 +60,3 @@ export async function healPendingCodexAccountThreads(
 function upToDateSummary(): CodexAccountSessionIndexHealSummary {
   return { outcome: 'up-to-date', healedThreads: 0, missingThreads: 0, failedThreads: 0 }
 }
-
-export const _internals = {
-  resetFailedThreads: (): void => {
-    failedThreadIdsByHome.clear()
-  }
-}

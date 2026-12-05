@@ -138,25 +138,6 @@ export type ManagedSkillInstall = {
   state: 'unchanged' | 'modified' | 'missing'
 }
 
-export const ManagedSkillInstallSchema: z.ZodType<ManagedSkillInstall> = lazyZodSchema(() =>
-  z.object({
-    name: SkillNameSchema,
-    packageId: z.string(),
-    versionId: z.string(),
-    packageDigest: z.string().regex(/^[a-f0-9]{64}$/),
-    bundleDigest: z
-      .string()
-      .regex(/^[a-f0-9]{64}$/)
-      .optional(),
-    scope: z.enum(['global', 'workspace']),
-    destinationIdentity: z.string(),
-    destination: SkillInstallDestinationSchema,
-    providers: SkillInstallProvidersSchema.optional(),
-    installedAt: z.string(),
-    state: z.enum(['unchanged', 'modified', 'missing'])
-  })
-)
-
 export type SkillPlacementResult = {
   provider: string
   path: string

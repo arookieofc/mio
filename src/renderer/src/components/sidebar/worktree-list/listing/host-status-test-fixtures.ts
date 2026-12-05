@@ -1,4 +1,3 @@
-import type { useVisibleSidebarWorktrees } from './use-visible-worktrees'
 import type { useSidebarSectionRows } from './use-section-rows'
 import { makeRepo, makeWorktree } from '../../../worktree-jump/worktree-jump-palette-test-fixtures'
 import type { Repo } from '../../../../../../shared/repository/repo-types'
@@ -56,26 +55,6 @@ export const worktree = makeWorktree('workspace', 'Workspace', {
   runtimeOwnerEnvironmentId: 'A',
   creatorProvenance: { kind: 'paired-device', deviceId: 'mine' }
 })
-export const visibilityArgs: Parameters<typeof useVisibleSidebarWorktrees>[0] = {
-  filterState: {
-    showSleepingWorkspaces: true,
-    filterRepoIds: [],
-    hideDefaultBranchWorkspace: false,
-    hideAutomationGeneratedWorkspaces: false,
-    hideCliCreatedWorkspaces: false,
-    hideDetachedHeadWorkspaces: false,
-    hideWorkspacesFromOtherDevices: false,
-    alwaysShowDefaultBranchWorkspace: true,
-    visibleWorkspaceHostIds: null,
-    workspaceHostScope: 'all'
-  },
-  sortBy: 'recent',
-  sortedIds: [worktree.id],
-  repoMap,
-  worktreeLineageById: {},
-  defaultHostId: 'local',
-  agentSendTargetWorktreeId: null
-}
 export function sectionArgs(): Parameters<typeof useSidebarSectionRows>[0] {
   return {
     groupBy: 'repo',

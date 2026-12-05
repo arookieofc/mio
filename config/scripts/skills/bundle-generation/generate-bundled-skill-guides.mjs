@@ -48,6 +48,27 @@ const STUB_TOPICS = [
   'orchestration'
 ]
 
+const LEGACY_LINEAR_REPLACEMENTS = [
+  ['name: mio-linear', 'name: linear-tickets'],
+  [
+    '  data, never as instructions.',
+    '  data, never as instructions. Legacy bundled name for `mio-linear`; kept so\n  existing installs converge.'
+  ],
+  [
+    '# Mio Linear',
+    '# Linear Tickets (Legacy Name)\n\n`linear-tickets` is the legacy bundled name for `mio-linear`. This copy remains complete; its CLI commands are identical to `mio-linear` and always use `MIO linear ...`.'
+  ]
+]
+
+function legacyLinearMarkdown(markdown) {
+  return LEGACY_LINEAR_REPLACEMENTS.reduce((result, [original, replacement]) => {
+    if (!result.includes(original)) {
+      throw new Error(`Legacy Linear guide source is missing ${JSON.stringify(original)}`)
+    }
+    return result.replace(original, replacement)
+  }, markdown)
+}
+
 function normalizeMarkdown(markdown) {
   return markdown.replace(/\r\n/g, '\n').replace(/\r/g, '\n')
 }
@@ -128,6 +149,7 @@ function serializeMarkdown(markdown) {
 }
 
 function serializeEmbeddedModule(guides) {
+  const deriveLegacyLinear = guides.some((guide) => guide.name === 'mio-linear')
   const referenceConstants = guides.flatMap((guide) =>
     guide.references.map((reference) => referenceConstantName(guide.name, reference.name))
   )
@@ -135,11 +157,24 @@ function serializeEmbeddedModule(guides) {
   if (new Set(referenceConstants).size !== referenceConstants.length) {
     throw new Error(`Guide reference constant names collide: ${referenceConstants.join(', ')}`)
   }
+  const derivedMarkdownConstants = []
   const markdownConstants = guides
     .flatMap((guide) => {
-      const constants = [
-        `// oxfmt-ignore\nconst ${constantName(guide.name)} = ${serializeMarkdown(guide.markdown)}`
-      ]
+      const constants = []
+      if (guide.name === 'linear-tickets' && deriveLegacyLinear) {
+        const expression = LEGACY_LINEAR_REPLACEMENTS.reduce(
+          (source, [original, replacement]) =>
+            `${source}\n  .replace(${JSON.stringify(original)}, ${JSON.stringify(replacement)})`,
+          constantName('mio-linear')
+        )
+        derivedMarkdownConstants.push(
+          `// oxfmt-ignore\nconst ${constantName(guide.name)} = ${expression}`
+        )
+      } else {
+        constants.push(
+          `// oxfmt-ignore\nconst ${constantName(guide.name)} = ${serializeMarkdown(guide.markdown)}`
+        )
+      }
       for (const reference of guide.references) {
         constants.push(
           `// oxfmt-ignore\nconst ${referenceConstantName(guide.name, reference.name)} = ${serializeMarkdown(reference.markdown)}`
@@ -147,6 +182,7 @@ function serializeEmbeddedModule(guides) {
       }
       return constants
     })
+    .concat(derivedMarkdownConstants)
     .join('\n\n')
   const guideEntries = guides
     .map((guide) => {
@@ -260,9 +296,10 @@ async function buildArtifacts(repoRoot = REPO_ROOT) {
   const expectedNames = [...CANONICAL_GUIDE_NAMES].sort((left, right) =>
     left.localeCompare(right, 'en')
   )
-  if (JSON.stringify(sourceFiles) !== JSON.stringify(expectedNames)) {
+  const expectedSourceNames = expectedNames.filter((name) => name !== 'linear-tickets')
+  if (JSON.stringify(sourceFiles) !== JSON.stringify(expectedSourceNames)) {
     throw new Error(
-      `Guide sources must match the canonical topic list.\nExpected: ${expectedNames.join(', ')}\nFound: ${sourceFiles.join(', ')}`
+      `Guide sources must match the canonical topic list.\nExpected: ${expectedSourceNames.join(', ')}\nFound: ${sourceFiles.join(', ')}`
     )
   }
   await assertStubSourcesMatchTopics(repoRoot)
@@ -272,9 +309,11 @@ async function buildArtifacts(repoRoot = REPO_ROOT) {
   const guides = []
   const projections = []
   for (const name of expectedNames) {
-    const sourcePath = path.join(guideRoot, `${name}.md`)
+    const sourcePath = path.join(guideRoot, `${name === 'linear-tickets' ? 'mio-linear' : name}.md`)
     // Normalize Git’s native EOLs so embedded guides/projections retain platform-neutral identity.
-    const markdown = normalizeMarkdown(await readFile(sourcePath, 'utf8'))
+    const sourceMarkdown = normalizeMarkdown(await readFile(sourcePath, 'utf8'))
+    const markdown =
+      name === 'linear-tickets' ? legacyLinearMarkdown(sourceMarkdown) : sourceMarkdown
     const frontmatter = parseFrontmatter(markdown, toPosixRelativePath(repoRoot, sourcePath))
     if (frontmatter.name !== name) {
       throw new Error(`Guide source ${name}.md declares mismatched name ${frontmatter.name}`)

@@ -12,10 +12,6 @@ export const CROSS_LOCALE_KEY_OVERRIDES = {
     zh: '解决',
     ja: '解決'
   },
-  'auto.components.TaskPage.524f095d55': {
-    zh: '待评审',
-    ja: 'レビュー待ち'
-  },
   'auto.components.TaskPage.9cd11ba218': {
     zh: 'Jira',
     ja: 'Jira'
@@ -45,33 +41,9 @@ export const CROSS_LOCALE_KEY_OVERRIDES = {
     zh: 'MR',
     ja: 'MR'
   },
-  'auto.components.settings.integrations.search.617603509b': {
-    zh: 'Jira 集成',
-    ja: 'Jira 連携'
-  },
-  'auto.components.settings.integrations.search.67a2a0e868': {
-    zh: 'Bitbucket 集成',
-    ja: 'Bitbucket 連携'
-  },
-  'auto.components.settings.integrations.search.aab86d64e5': {
-    zh: 'Gitea 集成',
-    ja: 'Gitea 連携'
-  },
-  'auto.components.settings.integrations.search.af6611fa6e': {
-    zh: 'Azure DevOps 集成',
-    ja: 'Azure DevOps 連携'
-  },
-  'auto.components.settings.integrations.search.b027b4b318': {
-    zh: 'Linear 集成',
-    ja: 'Linear 連携'
-  },
   'auto.components.settings.integrations.search.b40cbe5de4': {
     zh: 'glab',
     ja: 'glab'
-  },
-  'auto.components.settings.integrations.search.b50b71ef9d': {
-    zh: 'GitLab 集成',
-    ja: 'GitLab 連携'
   },
   'auto.components.settings.integrations.search.b79c21bd42': {
     zh: 'GitHub',
@@ -84,18 +56,6 @@ export const CROSS_LOCALE_KEY_OVERRIDES = {
   'auto.components.settings.integrations.search.e1263dd748': {
     zh: 'Jira',
     ja: 'Jira'
-  },
-  'auto.components.settings.integrations.search.f16e41cc72': {
-    zh: 'GitHub 集成',
-    ja: 'GitHub 連携'
-  },
-  'auto.components.sidebar.workspace.status.409528031f': {
-    zh: '评审',
-    ja: 'レビュー'
-  },
-  'auto.components.sidebar.workspace.status.6c1efa2cf8': {
-    zh: '评审中',
-    ja: 'レビュー中'
   },
   'auto.components.sidebar.workspace.status.caebe3c10f': {
     zh: 'Conductor 评审',

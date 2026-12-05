@@ -94,7 +94,3 @@ async function resolveEnvironmentOrNull(userDataPath: string, id: string) {
 export function verifyManagedTunnelServing(environment: KnownRuntimeEnvironment) {
   return managedTunnels.verifyServing(environment)
 }
-
-export function closeMiodManagedTunnel(environmentId: string): Promise<void> {
-  return managedTunnels.close(environmentId)
-}

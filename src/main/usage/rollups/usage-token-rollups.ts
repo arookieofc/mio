@@ -1,10 +1,7 @@
-export type UsageTokenTotals = {
-  inputTokens: number
-  cachedInputTokens: number
-  outputTokens: number
-  reasoningOutputTokens: number
-  totalTokens: number
-}
+import { highestUsageKey } from './highest-usage-key'
+import type { AgentUsageTokenTotals } from '../../../shared/agent-usage/analytics/usage-analytics-types'
+
+export type UsageTokenTotals = AgentUsageTokenTotals
 
 export type UsageDailyRollup = UsageTokenTotals & { day: string }
 
@@ -47,6 +44,38 @@ export function addUsageTotals(target: UsageTokenTotals, row: UsageTokenTotals):
   target.outputTokens += row.outputTokens
   target.reasoningOutputTokens += row.reasoningOutputTokens
   target.totalTokens += row.totalTokens
+}
+
+export function buildUsageTopKeys<Row extends { model: string | null; projectLabel: string }>(
+  rows: readonly Row[],
+  tokenCount: (row: Row) => number
+): { topModel: string | null; topProject: string | null } {
+  const byModel = new Map<string, number>()
+  const byProject = new Map<string, number>()
+  for (const row of rows) {
+    const tokens = tokenCount(row)
+    const model = row.model ?? 'Unknown model'
+    byModel.set(model, (byModel.get(model) ?? 0) + tokens)
+    byProject.set(row.projectLabel, (byProject.get(row.projectLabel) ?? 0) + tokens)
+  }
+  return { topModel: highestUsageKey(byModel), topProject: highestUsageKey(byProject) }
+}
+
+export function countUsageBreakdownSessions<Session>(
+  rows: ReadonlyMap<string, { sessions: number }>,
+  sessions: readonly Session[],
+  sessionKeys: (session: Session) => Iterable<string>,
+  distinct: boolean
+): void {
+  for (const session of sessions) {
+    const keys = distinct ? new Set(sessionKeys(session)) : sessionKeys(session)
+    for (const key of keys) {
+      const row = rows.get(key)
+      if (row) {
+        row.sessions++
+      }
+    }
+  }
 }
 
 export function buildUsageDailyPoints(

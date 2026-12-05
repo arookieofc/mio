@@ -42,15 +42,7 @@ export function vouchTerminalSpawn(record: TerminalCommandPaintRecord | null | u
   }
 }
 
-/** Without a command boundary or reattach to fence on, every report counts, as before. */
-export function isCurrentCommandReport(
-  record: TerminalCommandPaintRecord,
-  observedAt: number | null | undefined
-): boolean {
-  return record.commandPaint?.isCurrentReport(observedAt) ?? true
-}
-
-/** The agent's own first-party report, current like `isCurrentCommandReport` and not retired. */
+/** The agent's own first-party report, current for its command and not retired. */
 export function isCurrentFirstPartyReport(
   record: TerminalCommandPaintRecord,
   status: { updatedAt: number }
@@ -66,7 +58,7 @@ export function admitRestoredTerminalReport(
   record?.commandPaint?.admitRestoredReport(at)
 }
 
-/** A title or the status a restored report set, current like `isCurrentCommandReport`. */
+/** A title or the status a restored report set, current for its command. */
 export function isCurrentCommandStatus(
   record: TerminalCommandPaintRecord,
   titleObservedAt: number | null | undefined
@@ -84,12 +76,6 @@ export function hasCommandBoundarySinceReattach(record: TerminalCommandPaintReco
 
 export function isShellInFront(record: TerminalCommandPaintRecord): boolean {
   return record.commandPaint?.isBetweenCommands() ?? false
-}
-
-export function takeReattachedRepaintRequest(
-  record: TerminalCommandPaintRecord | undefined
-): boolean {
-  return record?.commandPaint?.takeReattachedRepaintRequest() ?? false
 }
 
 /** Spends the one reattach repaint request on `ask`; a request no host was asked for stays for a later ask. */

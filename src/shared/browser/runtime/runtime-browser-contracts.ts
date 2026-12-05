@@ -16,10 +16,7 @@ import type {
   BrowserDownloadFinishedEvent,
   BrowserDownloadRequestedEvent
 } from '../guest-lifecycle/browser-guest-events'
-import type {
-  BROWSER_UNAVAILABLE_ERROR_CODE,
-  RuntimeTerminalDriverState
-} from '../../remote-runtime/session-graph/runtime-session-contracts'
+import type { RuntimeTerminalDriverState } from '../../remote-runtime/session-graph/runtime-session-contracts'
 
 export type BrowserSnapshotRef = { ref: string; role: string; name: string }
 
@@ -325,24 +322,3 @@ export type BrowserNetworkLogResult = { entries: BrowserNetworkEntry[]; truncate
 export type BrowserCaptureStartResult = { capturing: boolean }
 export type BrowserCaptureStopResult = { stopped: boolean }
 export type BrowserTabCreateResult = { browserPageId: string }
-
-export type BrowserErrorCode =
-  | typeof BROWSER_UNAVAILABLE_ERROR_CODE
-  | 'browser_command_unavailable'
-  | 'browser_profile_unavailable'
-  | 'browser_screencast_unavailable'
-  | 'browser_certificate_trust_unavailable'
-  | 'browser_no_tab'
-  | 'browser_tab_not_found'
-  | 'browser_tab_closed'
-  | 'browser_tab_changed'
-  | 'browser_owner_unavailable'
-  | 'browser_stale_ref'
-  | 'browser_ref_not_found'
-  | 'browser_navigation_failed'
-  | 'browser_element_not_interactable'
-  | 'browser_eval_error'
-  | 'browser_cdp_error'
-  | 'browser_debugger_detached'
-  | 'browser_timeout'
-  | 'browser_error'

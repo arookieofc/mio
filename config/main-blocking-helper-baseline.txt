@@ -249,7 +249,6 @@
 12 src/main/codex/hooks/installation/codex-hook-service-implementation.ts
 9 src/main/codex/hooks/installation/codex-hook-wsl-runtime.ts
 1 src/main/codex/hooks/installation/codex-wsl-hook-install-plan.ts
-2 src/main/codex/hooks/installation/hook-service.ts
 4 src/main/codex/hooks/reconciliation/codex-account-home-hook.ts
 14 src/main/codex/hooks/reconciliation/codex-hook-legacy-cleanup.ts # legacy profile delete re-reads the file right before unlinking so a newer save is never deleted
 4 src/main/codex/hooks/reconciliation/codex-hook-reconcile.ts
@@ -451,7 +450,7 @@
 4 src/main/hermes/hermes-default-home.ts
 10 src/main/hermes/hermes-home-filesystem.ts
 2 src/main/hermes/hermes-transcript-import.ts
-27 src/main/hermes/hook-service.ts
+26 src/main/hermes/hook-service.ts
 1 src/main/host/secret-protection-report.ts
 1 src/main/ipc/command-path/command-path-directory-worker-client.ts
 15 src/main/ipc/filesystem/access/filesystem-auth.ts
@@ -779,7 +778,7 @@
 1 src/main/plugins/catalog/plugin-marketplace-installer.ts
 2 src/main/plugins/cli/plugin-cli-install-candidates.ts
 5 src/main/plugins/development/plugin-dev-watcher.ts
-4 src/main/plugins/installation/plugin-install.ts
+3 src/main/plugins/installation/plugin-install.ts
 2 src/main/plugins/installation/plugin-staged-install.ts
 1 src/main/plugins/panels/frame-serving/plugin-frame-module-transform.ts
 2 src/main/plugins/panels/plugin-source-transpile-client.ts

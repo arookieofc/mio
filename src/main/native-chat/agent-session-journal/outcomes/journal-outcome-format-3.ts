@@ -35,9 +35,6 @@ const storedPauseMarks = lazyZodSchema(() => {
   })
 })
 const pauseMarks = strictStorage(storedPauseMarks)
-export const outcomeFormat3PauseMarks = lazyZodSchema(() =>
-  z.custom<JournalReducerState['queuePauseMarks']>((value) => pauseMarks.safeParse(value).success)
-)
 const completeScalars = strictStorage(
   lazyZodSchema(() => outcomeFormat1StoredScalars.extend({ queuePauseMarks: storedPauseMarks }))
 )

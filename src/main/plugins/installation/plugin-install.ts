@@ -8,7 +8,6 @@ import {
   type PluginManifest
 } from '../../../shared/plugins/manifest/plugin-manifest'
 import {
-  isAllowedPluginGitUrl,
   PLUGIN_COMMIT_PATTERN,
   pluginInstallSourceSchema,
   type PluginLockEntry
@@ -25,14 +24,8 @@ import { checkoutPluginGitSource } from './plugin-git-repository'
 import { findPluginRollbackCandidate } from './plugin-rollback-candidate'
 import { readPluginInstallProvenance } from './plugin-install-provenance'
 import { publishPluginInstall } from './plugin-install-publication'
-import {
-  gitUrlPluginPublisher,
-  localPluginPublisher
-} from '../../../shared/plugins/installation/plugin-publisher-derivation'
-import {
-  isSameGitRepository,
-  splitQualifiedPluginKey
-} from '../../../shared/plugins/catalog/plugin-marketplace'
+import { localPluginPublisher } from '../../../shared/plugins/installation/plugin-publisher-derivation'
+import { splitQualifiedPluginKey } from '../../../shared/plugins/catalog/plugin-marketplace'
 import { readPluginManifestText } from '../artifacts/plugin-manifest-file'
 import { pluginCatalogTakeoverError } from './plugin-catalog-install-guard'
 
@@ -99,63 +92,6 @@ export async function installBundledPlugin(input: {
       repairCorruptedVersion: true,
       blockedPluginReason: input.blockedPluginReason
     })
-  })
-}
-
-export async function installPluginFromGit(input: {
-  pluginsDir: string
-  url: string
-  /** `#ref` suffix: branch, tag, or full commit SHA. Empty = default branch. */
-  ref: string
-  /** Commit the user was shown before installing; a ref that moved since fails. */
-  expectedCommit?: string
-  hostVersion: string
-  blockedPluginReason?: (pluginKey: string) => string | null
-}): Promise<PluginInstallResult> {
-  if (!isAllowedPluginGitUrl(input.url)) {
-    return { ok: false, error: 'plugin Git URL must use HTTPS or SSH' }
-  }
-  return serializePluginMutation(input.pluginsDir, async () => {
-    // Why reuse: an install from before derived publishers keeps the key its data is stored under.
-    const reinstall = await installedPublisherFor(
-      input.pluginsDir,
-      (source) => source.kind === 'git' && isSameGitRepository(source.url, input.url)
-    )
-    const stagingDir = await mkdtemp(join(tmpdir(), 'mio-plugin-install-'))
-    try {
-      const ref = input.ref.trim()
-      const resolvedCommit = await checkoutPluginGitSource({
-        url: input.url,
-        ref,
-        destination: stagingDir,
-        workingDirectory: tmpdir()
-      })
-      if (input.expectedCommit && resolvedCommit !== input.expectedCommit) {
-        return { ok: false, error: 'plugin Git ref moved after it was checked; try again' }
-      }
-      // Why the declared one last: a URL with no owner segment (`host/repo.git`) names nobody.
-      const publisher =
-        reinstall ?? gitUrlPluginPublisher(input.url) ?? (await declaredPublisher(stagingDir))
-      if (!publisher) {
-        return {
-          ok: false,
-          error: 'cannot name a publisher for this Git URL; use one with an owner (host/owner/repo)'
-        }
-      }
-      return await installStagedPluginTree({
-        pluginsDir: input.pluginsDir,
-        stagingDir,
-        hostVersion: input.hostVersion,
-        source: { kind: 'git', url: input.url, ref },
-        resolvedCommit,
-        identity: { publisher },
-        blockedPluginReason: input.blockedPluginReason
-      })
-    } catch (error) {
-      return { ok: false, error: error instanceof Error ? error.message : String(error) }
-    } finally {
-      await rm(stagingDir, { recursive: true, force: true })
-    }
   })
 }
 

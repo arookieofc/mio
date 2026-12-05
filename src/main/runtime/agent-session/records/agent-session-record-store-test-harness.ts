@@ -3,8 +3,6 @@ import { afterAll } from 'vitest'
 /** Centralize store fixtures in the worker-owned journal DB; closeTestAgentSessionRecordStores owns their cleanup. */
 
 import { resolve } from 'node:path'
-import { withTestAgentSessionDatabase } from './agent-session-record-store-persistence.test-fixture'
-import { JOURNAL_DOMAIN_SCHEMA_VERSION } from '../../../native-chat/agent-session-journal/database/journal-domain-migrations'
 import { JournalSqlDatabase } from '../../../native-chat/agent-session-journal/database/journal-sql-database'
 import {
   journalSqlReaderPath,
@@ -12,42 +10,12 @@ import {
 } from '../../../native-chat/agent-session-journal/journal-sql-worker-bundle.test-fixture'
 import { AgentSessionRecordStore } from './agent-session-record-store'
 import { readDeletedChats } from './agent-session-record-forgets'
-import { openAgentSessionRecordStoreOnce } from './agent-session-record-store-slot'
-import { ensureStructuredAgentSessionHost } from '../installation/structured-agent-session-runtime'
-import type { StructuredAgentSessionRuntimeDeps } from '../installation/structured-agent-session-runtime-contract'
 
 const TEST_HOST_ID = 'local'
 
 const databases = new Map<string, Promise<JournalSqlDatabase>>()
 
 afterAll(closeTestAgentSessionRecordStores)
-
-export async function ensureTestStructuredAgentSessionHost(
-  deps: StructuredAgentSessionRuntimeDeps
-): ReturnType<typeof ensureStructuredAgentSessionHost> {
-  await openTestAgentSessionRecordStoreSlot({
-    stateDirectory: deps.stateDirectory,
-    hostId: deps.hostId,
-    logger: deps.logger,
-    legacySessionTabIds: deps.legacySessionTabIds ?? []
-  })
-  return ensureStructuredAgentSessionHost(deps)
-}
-
-export function openTestAgentSessionRecordStoreSlot(
-  location: Omit<
-    Parameters<typeof openAgentSessionRecordStoreOnce>[0],
-    'writerPath' | 'readerPath' | 'onMaintenanceTick'
-  > &
-    Partial<Pick<Parameters<typeof openAgentSessionRecordStoreOnce>[0], 'onMaintenanceTick'>>
-): ReturnType<typeof openAgentSessionRecordStoreOnce> {
-  return openAgentSessionRecordStoreOnce({
-    onMaintenanceTick: () => {},
-    ...location,
-    writerPath: journalSqlWorkerPath(),
-    readerPath: journalSqlReaderPath()
-  })
-}
 
 /** Stores reopened in one directory share its writer, like one runtime's slot. */
 export function openTestAgentSessionDatabase(stateDirectory: string): Promise<JournalSqlDatabase> {
@@ -95,14 +63,4 @@ export async function openTestAgentSessionRecordStore(
     legacySessionTabIds: options.legacySessionTabIds ?? [],
     deletedChats: await readDeletedChats(journalDatabase)
   })
-}
-
-/** Seed a newer-build database that this host can read but never write. */
-export async function seedTestAgentSessionStoreFromNewerBuild(
-  stateDirectory: string
-): Promise<void> {
-  await closeTestAgentSessionRecordStores()
-  await withTestAgentSessionDatabase(stateDirectory, (db) =>
-    db.pragma(`user_version = ${JOURNAL_DOMAIN_SCHEMA_VERSION + 1}`)
-  )
 }

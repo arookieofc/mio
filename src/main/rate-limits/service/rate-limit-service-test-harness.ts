@@ -1,5 +1,4 @@
-import { EventEmitter } from 'node:events'
-import { vi, type Mock } from 'vitest'
+import { vi } from 'vitest'
 import type { ProviderRateLimits } from '../../../shared/agent-usage/rate-limits/rate-limit-types'
 import { fetchCodexRateLimits } from '../providers/codex/codex-fetcher'
 import { fetchGeminiRateLimits } from '../providers/gemini/gemini-usage-fetcher'
@@ -99,36 +98,6 @@ export function resetRateLimitProviderMocks(): void {
   vi.mocked(hasMiniMaxSessionCookie).mockResolvedValue(false)
   vi.mocked(readGrokAuthSession).mockReturnValue({ status: 'missing' })
   vi.mocked(readCursorAuthSession).mockResolvedValue({ status: 'missing' })
-}
-
-export type FakeWindowWebContents = {
-  send: Mock<(channel: string, ...args: unknown[]) => void>
-}
-
-export class FakeRateLimitWindow extends EventEmitter {
-  focused = true
-  minimized = false
-  visible = true
-
-  webContents: FakeWindowWebContents = {
-    send: vi.fn()
-  }
-
-  isDestroyed(): boolean {
-    return false
-  }
-
-  isVisible(): boolean {
-    return this.visible
-  }
-
-  isMinimized(): boolean {
-    return this.minimized
-  }
-
-  isFocused(): boolean {
-    return this.focused
-  }
 }
 
 export async function flushMicrotasks(times = 4): Promise<void> {

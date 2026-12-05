@@ -224,14 +224,3 @@ export function createCodexWslRuntimeHookInstallPlan(
     linuxRuntimeHome
   }
 }
-
-export const _internals = {
-  canonicalizeWslLinuxPath,
-  resetWslCanonicalPathCache(): void {
-    canonicalWslPathCache.clear()
-    inFlightWslCanonicalizations.clear()
-  },
-  getWslCanonicalPathCacheSizeForTests(): number {
-    return canonicalWslPathCache.size
-  }
-}

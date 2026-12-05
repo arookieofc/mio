@@ -5,14 +5,6 @@ import {
 } from '../../host-guest/metadata/browser-guest-metadata-cache'
 import { vi } from 'vitest'
 
-type Listener<T> = (event: T) => void
-
-/** A subscription channel a test can drive, standing in for one preload `on…` bridge. */
-export type PaneChannel<T> = {
-  subscribe: (callback: Listener<T>) => () => void
-  emit: (event: T) => void
-}
-
 /** Provide inert defaults for every mount subscription so new preload channels do not break unrelated tests. */
 export function installClientHostedPaneApi(overrides?: {
   browser?: Record<string, unknown>

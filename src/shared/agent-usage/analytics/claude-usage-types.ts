@@ -1,15 +1,10 @@
+import type { AgentUsageScanState, AgentUsageSnapshot } from './usage-analytics-types'
+
 export type ClaudeUsageScope = 'mio' | 'all'
 export type ClaudeUsageRange = '7d' | '30d' | '90d' | 'all'
 export type ClaudeUsageBreakdownKind = 'model' | 'project'
 
-export type ClaudeUsageScanState = {
-  enabled: boolean
-  isScanning: boolean
-  lastScanStartedAt: number | null
-  lastScanCompletedAt: number | null
-  lastScanError: string | null
-  hasAnyClaudeData: boolean
-}
+export type ClaudeUsageScanState = AgentUsageScanState<'hasAnyClaudeData'>
 
 export type ClaudeUsageSummary = {
   scope: ClaudeUsageScope
@@ -64,11 +59,10 @@ export type ClaudeUsageSessionRow = {
   cacheWriteTokens: number
 }
 
-export type ClaudeUsageSnapshot = {
-  scanState: ClaudeUsageScanState
-  summary: ClaudeUsageSummary
-  daily: ClaudeUsageDailyPoint[]
-  modelBreakdown: ClaudeUsageBreakdownRow[]
-  projectBreakdown: ClaudeUsageBreakdownRow[]
-  recentSessions: ClaudeUsageSessionRow[]
-}
+export type ClaudeUsageSnapshot = AgentUsageSnapshot<
+  ClaudeUsageScanState,
+  ClaudeUsageSummary,
+  ClaudeUsageDailyPoint,
+  ClaudeUsageBreakdownRow,
+  ClaudeUsageSessionRow
+>

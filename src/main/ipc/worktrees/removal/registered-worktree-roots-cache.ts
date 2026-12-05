@@ -229,33 +229,6 @@ export async function ensureAuthorizedRootsCache(store: Store): Promise<void> {
   }
 }
 
-export async function resolveRegisteredWorktreePath(
-  worktreePath: string,
-  store: Store
-): Promise<string> {
-  if (!worktreePath || worktreePath.includes('\0')) {
-    throw new Error('Access denied: invalid worktree path')
-  }
-  synchronizeOwners(store)
-  const resolvedTarget = resolve(worktreePath)
-  if (
-    registeredWorktreeRoots.has(resolvedTarget) ||
-    [...currentOwners.values()].some((repo) => resolve(repo.path) === resolvedTarget)
-  ) {
-    return resolvedTarget
-  }
-  await ensureAuthorizedRootsCache(store)
-  if (registeredWorktreeRoots.has(resolvedTarget)) {
-    return resolvedTarget
-  }
-  const normalizedTarget = await normalizeExistingPath(resolvedTarget)
-  synchronizeOwners(store)
-  if (registeredWorktreeRoots.has(normalizedTarget)) {
-    return normalizedTarget
-  }
-  throw new Error('Access denied: unknown repository or worktree path')
-}
-
 function refreshRegisteredWorktreeRoots(): void {
   registeredWorktreeRoots.clear()
   for (const owner of registeredOwners.values()) {

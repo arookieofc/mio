@@ -20,7 +20,6 @@ export const PTY_ID = 'pty-mailbox'
 export const TERMINAL_HANDLE = 'term_mailbox_consistency'
 export const SECOND_TAB_ID = '33333333-3333-4333-8333-333333333333'
 export const SECOND_LEAF_ID = '44444444-4444-4444-8444-444444444444'
-export const SECOND_PANE_KEY = `${SECOND_TAB_ID}:${SECOND_LEAF_ID}`
 export const WORKTREE_ID = 'repo-mailbox::/tmp/mailbox'
 export const LAUNCH_TOKEN = 'mailbox-consistency-launch'
 export const temporaryDirectories: string[] = []
