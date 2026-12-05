@@ -14,13 +14,6 @@ export type LinearIssueAttributeFilter = {
   labelIds: string[]
 }
 
-export const EMPTY_LINEAR_ISSUE_ATTRIBUTE_FILTER: LinearIssueAttributeFilter = Object.freeze({
-  stateIds: Object.freeze([]) as unknown as string[],
-  priorities: Object.freeze([]) as unknown as number[],
-  assignee: null,
-  labelIds: Object.freeze([]) as unknown as string[]
-}) as LinearIssueAttributeFilter
-
 const ATTRIBUTE_FILTER_KEYS = new Set(['stateIds', 'priorities', 'assignee', 'labelIds'])
 
 function isPlainObject(value: unknown): value is Record<string, unknown> {
@@ -250,14 +243,4 @@ export function parseLinearIssueAttributeFilter(value: unknown): LinearIssueAttr
     labelIds: assertIdArray(value.labelIds, 'labelIds', LINEAR_ISSUE_ATTRIBUTE_FILTER_MAX_LABEL_IDS)
   }
   return canonicalizeLinearIssueAttributeFilter(parsed)
-}
-
-export function optionalParsedLinearIssueAttributeFilter(
-  value: unknown
-): LinearIssueAttributeFilter | undefined {
-  if (value === undefined) {
-    return undefined
-  }
-  const parsed = parseLinearIssueAttributeFilter(value)
-  return isEmptyLinearIssueAttributeFilter(parsed) ? undefined : parsed
 }

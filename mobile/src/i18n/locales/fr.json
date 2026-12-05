@@ -2755,8 +2755,7 @@
       "stateClosed": "Fermée",
       "stateDraft": "Brouillon",
       "stateMerged": "Fusionnée",
-      "stateOpen": "Ouverte",
-      "unavailable": "Checks indisponibles"
+      "stateOpen": "Ouverte"
     },
     "tab": {
       "updated": "mis à jour {{time}}",
@@ -3107,9 +3106,6 @@
       "unstaged": "Hors de l’index"
     },
     "diffReviewScreenModel": {
-      "branch": "Branche",
-      "staged": "Dans l’index",
-      "unstaged": "Hors de l’index",
       "positionUncommitted": "Non commité : {{position}} sur {{count}}",
       "positionInCommit": "{{position}} sur {{count}} dans ce commit",
       "positionViewed": "{{position}} sur {{count}} · consultés : {{viewedCount}}",

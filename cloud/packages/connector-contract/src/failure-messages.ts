@@ -29,7 +29,3 @@ export type ConnectorFailure = z.infer<typeof ConnectorFailureSchema>
 
 // Optional and additive: one a peer can't read is dropped, never the message carrying it.
 export const OptionalConnectorFailureSchema = ConnectorFailureSchema.optional().catch(undefined)
-
-export function connectorFailureCategory(failure: ConnectorFailure): ConnectorFailureCategory {
-  return CONNECTOR_FAILURE_CATEGORIES.find((known) => known === failure.category) ?? 'agent_error'
-}

@@ -1,10 +1,8 @@
 import type { SshConnectionStore } from './ssh-connection-store'
 import type { SshConnectionManager } from '../connection/ssh-connection-manager'
-import type { SshPortForwardManager } from '../port-forwarding/ssh-port-forward'
 import type {
   SshConnectionState,
   SshTarget,
-  SshConfigImportResult,
   SshTargetAddResult,
   SshTargetCreateInput,
   SshTargetUpdateInput
@@ -31,11 +29,6 @@ type ConnectSshTarget = (
 
 let registeredConnectSshTarget: ConnectSshTarget | null = null
 let registeredGetSshState: ((targetId: string) => SshConnectionState | undefined) | null = null
-let registeredDisconnectSshTarget: ((targetId: string) => Promise<void>) | null = null
-
-export function setSshTargetRegistryStore(store: SshConnectionStore | null): void {
-  sshStore = store
-}
 
 export function getSshTargetRegistryStore(): SshConnectionStore | null {
   return sshStore
@@ -49,37 +42,6 @@ export function markSshTestProbe(targetId: string): void {
 
 export function unmarkSshTestProbe(targetId: string): void {
   sshTestProbeTargets.delete(targetId)
-}
-
-export function isSshTestProbe(targetId: string): boolean {
-  return sshTestProbeTargets.has(targetId)
-}
-
-/** SSH config aliases explicitly removed by the user; passive imports must keep them suppressed. */
-export function listRegisteredSuppressedSshConfigAliases(): string[] {
-  return sshStore?.listSuppressedSshConfigAliases() ?? []
-}
-
-/** Import the host-owned OpenSSH config without exposing the profile store to RPC code. */
-export async function importRegisteredSshConfig(options?: {
-  reAdopt?: boolean
-}): Promise<SshConfigImportResult> {
-  if (!sshStore) {
-    throw new Error('ssh_handlers_not_registered')
-  }
-  const { targets, repoReadoptions } = await sshStore.importFromSshConfig(options)
-  sshStore.lastRepoReadoptions = []
-  return { targets, repoReadoptions }
-}
-
-export function setSshTargetRegistryHandlers(handlers: {
-  connect: ConnectSshTarget | null
-  getState: ((targetId: string) => SshConnectionState | undefined) | null
-  disconnect?: ((targetId: string) => Promise<void>) | null
-}): void {
-  registeredConnectSshTarget = handlers.connect
-  registeredGetSshState = handlers.getState
-  registeredDisconnectSshTarget = handlers.disconnect ?? null
 }
 
 /** `automatic`: no user asked for this connect, so a cancelled sign-in stays cancelled. */
@@ -96,13 +58,6 @@ export async function connectRegisteredSshTarget(
 
 export function getRegisteredSshState(targetId: string): SshConnectionState | undefined {
   return registeredGetSshState?.(targetId)
-}
-
-export async function disconnectRegisteredSshTarget(targetId: string): Promise<void> {
-  if (!registeredDisconnectSshTarget) {
-    throw new Error('ssh_handlers_not_registered')
-  }
-  await registeredDisconnectSshTarget(targetId)
 }
 
 /** Public targets for runtime RPC clients — same list the desktop renderer gets. */
@@ -123,10 +78,6 @@ type SshTargetMutations = {
 
 let registeredSshTargetMutations: SshTargetMutations | null = null
 
-export function setSshTargetMutations(mutations: SshTargetMutations | null): void {
-  registeredSshTargetMutations = mutations
-}
-
 export function getRegisteredSshTargetMutations(): SshTargetMutations {
   if (!registeredSshTargetMutations) {
     throw new SshTargetManagementUnservedError()
@@ -136,25 +87,7 @@ export function getRegisteredSshTargetMutations(): SshTargetMutations {
 
 let registeredGetSshConnectionManager: (() => SshConnectionManager | null) | null = null
 
-export function setSshConnectionManagerResolver(
-  resolve: (() => SshConnectionManager | null) | null
-): void {
-  registeredGetSshConnectionManager = resolve
-}
-
 /** Null means no registered SSH stack, never a connection exit (docs/reference/ssh-execution-boundary.md). Resolve each call because handlers may replace the manager. */
 export function getSshConnectionManager(): SshConnectionManager | null {
   return registeredGetSshConnectionManager?.() ?? null
-}
-
-let registeredGetSshPortForwardManager: (() => SshPortForwardManager | null) | null = null
-
-export function setSshPortForwardManagerResolver(
-  resolve: (() => SshPortForwardManager | null) | null
-): void {
-  registeredGetSshPortForwardManager = resolve
-}
-
-export function getSshPortForwardManager(): SshPortForwardManager | null {
-  return registeredGetSshPortForwardManager?.() ?? null
 }

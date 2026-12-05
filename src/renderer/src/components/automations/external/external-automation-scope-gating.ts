@@ -69,23 +69,3 @@ export function externalAutomationProbeOwners(
   }
   return owners
 }
-
-/** Read the engine’s trailing scope code from IPC’s preserved error message. */
-export function externalAutomationScopeGateFromError(
-  error: unknown
-): ExternalAutomationScopeGate | null {
-  const code = parseExternalAutomationScopeCode(error)
-  return code ? notListed(code) : null
-}
-
-export function parseExternalAutomationScopeCode(
-  error: unknown
-): ExternalAutomationScopeCode | null {
-  const message = (error instanceof Error ? error.message : String(error ?? '')).trimEnd()
-  for (const code of Object.values(EXTERNAL_AUTOMATION_SCOPE_CODES)) {
-    if (message.endsWith(`: ${code}`)) {
-      return code
-    }
-  }
-  return null
-}

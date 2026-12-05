@@ -2879,8 +2879,7 @@
       "stateClosed": "Kapalı",
       "stateDraft": "Taslak",
       "stateMerged": "Merge edildi",
-      "stateOpen": "Açık",
-      "unavailable": "Kontroller kullanılamıyor"
+      "stateOpen": "Açık"
     },
     "prSidebarCreateEmptyState": {
       "branchNotLinked": "{{branch}} branch'i açık bir PR'a bağlı değil.",
@@ -3208,9 +3207,6 @@
       "inCommit": "Bu commit’te"
     },
     "diffReviewScreenModel": {
-      "branch": "Branch",
-      "staged": "Hazırlanmış",
-      "unstaged": "Hazırlanmamış",
       "positionUncommitted": "Commit edilmemiş {{count}} dosyadan {{position}}. dosya",
       "positionInCommit": "Bu commit’teki {{count}} dosyadan {{position}}. dosya",
       "positionViewed": "{{count}} dosyadan {{position}}. dosya · {{viewedCount}} görüntülendi",

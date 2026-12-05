@@ -242,7 +242,7 @@
               },
               {
                 "regex": "(?:^|[/\\\\])persistence[/\\\\]loading-store[/\\\\]store(?:\\.ts)?$",
-                "message": "Native code reads settings through NativeSettingsProjection (src/main/core-desktop/native-settings-projection.ts) and asks the core for writes; the profile Store belongs to the core."
+                "message": "Native code reads settings through the core projection and asks the core for writes; the profile Store belongs to the core."
               }
             ]
           }
@@ -356,7 +356,6 @@
     {
       "files": [
         "src/main/runtime/rpc/dispatcher.ts",
-        "src/main/plugins/runtime/plugin-runtime-rpc.ts",
         "src/main/plugins/runtime/plugin-runtime-binding.ts"
       ],
       "rules": {

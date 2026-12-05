@@ -1,7 +1,7 @@
 import { vi } from 'vitest'
 import type { Mock } from 'vitest'
 import type { ITerminalOptions } from '@xterm/xterm'
-import type { PtyReplayDataMeta, PtyTransport } from '../../pty-transport/pty-transport-types'
+import type { PtyReplayDataMeta } from '../../pty-transport/pty-transport-types'
 
 export const LEAF_1 = '11111111-1111-4111-8111-111111111111' as const
 export const LEAF_2 = '22222222-2222-4222-8222-222222222222' as const
@@ -24,60 +24,6 @@ export type ConnectCallbacks = {
   onWriteUnavailable?: () => void
   onOutputPauseChanged?: (paused: boolean, supported: boolean, dropsReported?: boolean) => void
   onPausedOutputDropped?: () => void
-}
-
-export type MockTransport = {
-  retryRecovery?: () => boolean
-  attach: Mock<PtyTransport['attach']>
-  connect: ReturnType<typeof vi.fn> & {
-    mockImplementation: (
-      impl: (opts: { callbacks?: ConnectCallbacks } & Record<string, unknown>) => Promise<unknown>
-    ) => unknown
-  }
-  disconnect: ReturnType<typeof vi.fn>
-  detach?: ReturnType<typeof vi.fn>
-  sendInput: ReturnType<typeof vi.fn>
-  sendInputImmediate: ReturnType<typeof vi.fn>
-  sendInputAccepted?: ReturnType<typeof vi.fn>
-  claimViewport: ReturnType<typeof vi.fn>
-  setOutputPaused?: ReturnType<typeof vi.fn>
-  resize: ReturnType<typeof vi.fn>
-  isConnected?: ReturnType<typeof vi.fn>
-  getPtyId: Mock<() => string | null>
-  getConnectionId: ReturnType<typeof vi.fn>
-  serializeBuffer?: ReturnType<typeof vi.fn>
-  serializeBufferOutcome?: ReturnType<typeof vi.fn>
-}
-
-export function createMockTransport(initialPtyId: string | null = null): MockTransport {
-  let ptyId = initialPtyId
-  const sendInput = vi.fn<(data: string) => boolean>(() => true)
-  const transport: MockTransport = {
-    attach: vi.fn<PtyTransport['attach']>(({ existingPtyId }) => {
-      ptyId = existingPtyId
-    }),
-    connect: vi.fn().mockImplementation(async (opts: { sessionId?: string }) => {
-      if (opts.sessionId) {
-        ptyId = opts.sessionId
-        return { id: opts.sessionId }
-      }
-      return ptyId
-    }),
-    disconnect: vi.fn(() => {
-      ptyId = null
-    }),
-    sendInput,
-    // Query replies use the same spy as ordinary input (#7329).
-    sendInputImmediate: vi.fn((data: string): boolean => sendInput(data)),
-    sendInputAccepted: vi.fn(async (data: string): Promise<boolean> => sendInput(data)),
-    claimViewport: vi.fn(() => true),
-    resize: vi.fn(() => true),
-    getPtyId: vi.fn(() => ptyId),
-    getConnectionId: vi.fn(() => null),
-    serializeBuffer: undefined
-  }
-  transport.isConnected = vi.fn(() => ptyId !== null)
-  return transport
 }
 
 export function createPaneContainer(): HTMLElement {
@@ -144,10 +90,6 @@ export type MockPane = {
 }
 
 const testPanes: MockPane[] = []
-
-export function takeTerminalTestPanes(): MockPane[] {
-  return testPanes.splice(0)
-}
 
 export function createPane(paneId: number): MockPane {
   const leafId = leafIdForPane(paneId)
@@ -227,26 +169,6 @@ export function createPane(paneId: number): MockPane {
   }
   testPanes.push(pane)
   return pane
-}
-
-export function terminalWriteText(data: string | Uint8Array): string {
-  return typeof data === 'string' ? data : new TextDecoder().decode(data)
-}
-
-export function captureCallbackTerminalWrites(pane: MockPane): {
-  writes: string[]
-  parseCallbacks: (() => void)[]
-} {
-  const writes: string[] = []
-  const parseCallbacks: (() => void)[] = []
-  pane.terminal.write.mockImplementation((data: string | Uint8Array, callback?: () => void) => {
-    // Parse barriers are zero-length byte writes; record what xterm would parse.
-    writes.push(terminalWriteText(data))
-    if (callback) {
-      parseCallbacks.push(callback)
-    }
-  })
-  return { writes, parseCallbacks }
 }
 
 export type MockPaneSummary = { id: number; leafId: string }

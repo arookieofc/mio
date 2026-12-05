@@ -145,21 +145,6 @@ export function extractWorktreePathFromSessionTitle(title: string): string | nul
   return inlineMatch?.[1]?.trim() ?? null
 }
 
-export function resolveAiVaultSessionWorktreeDisplay(args: {
-  session: AiVaultSession
-  repos?: readonly AiVaultSessionOwnerRepo[]
-  worktrees: readonly AiVaultSessionOwnerWorkspace[]
-  activeWorktreeId: string | null
-}): AiVaultSessionWorktreeInfo | null {
-  return withAiVaultCurrentWorktreeStatus(
-    resolveWorktreeDisplayFromCandidates(
-      args.session,
-      buildWorktreeCandidates(args.worktrees, args.repos ?? [])
-    ),
-    args.activeWorktreeId
-  )
-}
-
 function resolveWorktreeDisplayFromCandidates(
   session: AiVaultSession,
   candidates: readonly WorktreeCandidate[]

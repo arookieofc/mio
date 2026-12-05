@@ -611,9 +611,6 @@
       "findOnPage": "Sayfada bul",
       "profile": "Profil"
     },
-    "loadStall": {
-      "waitingForHost": "{{host}} bekleniyor…"
-    },
     "profileCookieClear": {
       "label": "Çerezler",
       "action": "Çerezleri temizle…",
@@ -1271,12 +1268,9 @@
         "model": "Model",
         "agentDefault": "Ajan varsayılanı",
         "effortDefault": "Varsayılan",
-        "savedModel": "Ayarlar bölümündeki model: {{value0}}",
         "chatsOnly": "Yalnızca sohbetler için geçerlidir",
         "terminalsOnly": "Yalnızca terminaller için geçerlidir",
-        "extraArgs": "Ek CLI argümanları",
         "launchOptions": "Model ve izinler",
-        "savedLaunchOptions": "Kaydedilen seçenekler: {{value0}}. Eski sunucular kendi izin ayarlarını kullanır.",
         "effort": "Çaba"
       }
     },
@@ -1306,12 +1300,7 @@
         "modifierOnly": "Yalnızca değiştirici tuşa değil, başka bir tuşa da basın.",
         "invalidBindingValue": "Bir dize, dize dizisi, null veya false kullanın.",
         "stringArrayRequired": "Bir dize dizisi kullanın.",
-        "fileNotObject": "Tuş atamaları dosyası bir JSON nesnesi içermelidir.",
-        "digitIndex": "Cmd+1 veya Ctrl+1 gibi, 1–9 arasında bir rakam tuşunu değiştiriciyle birlikte seçin.",
-        "exampleChord": "Ctrl+Shift+P veya Cmd+K gibi bir kısayol kullanın.",
-        "modOrPlatform": "Mod veya platforma özgü bir değiştirici kullanın; ikisini birlikte kullanmayın.",
-        "needModifier": "En az bir değiştirici tuş ekleyin.",
-        "needNonModifier": "Yalnızca değiştirici tuşa değil, başka bir tuşa da basın."
+        "fileNotObject": "Tuş atamaları dosyası bir JSON nesnesi içermelidir."
       },
       "diagnostics": {
         "sectionNotObject": "{{section}} bir nesne olmalıdır.",
@@ -1335,19 +1324,7 @@
         "tabNavigation": "Sekmelerde gezinme",
         "tabs": "Sekmeler",
         "terminalPanes": "Terminal bölmeleri"
-      },
-      "actions": {
-        "tab": {
-          "newAgentNamed": "Yeni {{agent}} sekmesi",
-          "newAgent": "Yeni ajan sekmesi (varsayılan ajan)"
-        }
-      },
-      "filters": {
-        "all": "Tümü",
-        "modified": "Değiştirilenler",
-        "conflicts": "Çakışmalar"
-      },
-      "conflict": "{{binding}} kısayolu {{titles}} ile çakışıyor."
+      }
     },
     "ssh": {
       "status": {
@@ -1738,13 +1715,11 @@
         "notInstalled": "Mio kurulu değil"
       },
       "noGitHubBots": "GitHub’da henüz bot yok",
-      "connectorPeopleCount": "{{count}} kişinin erişimi var",
       "whoCanAsk": "{{bot}} botuna kim soru sorabilir?",
       "addConnector": "Bağlayıcı ekle",
       "connectorRequests": "{{count}} istek",
       "connectorRequests_one": "{{count}} istek",
       "connectorRequests_other": "{{count}} istek",
-      "connectorOnlyYou": "Yalnızca siz",
       "memorySource": "Kaynak: {{source}}",
       "tools": {
         "add": "Araç ekle",
@@ -2639,20 +2614,6 @@
           "codebuddy_label": "CodeBuddy",
           "qoder_cn_label": "Qoder CLI China",
           "jcode_label": "Jcode"
-        },
-        "skill": {
-          "cli": {
-            "prerequisite": {
-              "79371593b0": "Mio CLI henüz PATH üzerinde görünmüyor",
-              "e99d7dc36f": "Mio CLI kaydı dikkat gerektiriyor",
-              "2db0bd7515": "Mio CLI kaydı kullanılamıyor",
-              "8d6eedf97e": "Mio CLI, PATH'e kaydedilemedi.",
-              "0f116999f1": "Kurulumdan önce kabuğunuzu yeniden başlatın veya Mio CLI dizinini PATH'e ekleyin.",
-              "15cbedc3e3": "Ajan becerisi kurulumunu çalıştırmadan önce Mio CLI'yi yükleyin.",
-              "windowsPathUnknown": "Mio, Windows kullanıcı PATH'inizi kontrol edemedi",
-              "refreshCliRegistration": "CLI kayıt durumunu yenileyip tekrar deneyin."
-            }
-          }
         }
       },
       "remotePairingCopy": {
@@ -2744,9 +2705,7 @@
             "label": {
               "eb052ab0f6": "Finder",
               "f2aa906c95": "Dosya Gezgini",
-              "8247848395": "Dosya Yöneticisi",
-              "85cc2c844c": "{{name}} ile aç",
-              "57b632c0bd": "Şununla aç: "
+              "8247848395": "Dosya Yöneticisi"
             }
           }
         }
@@ -2883,9 +2842,7 @@
             "forwarded": "{{host}} üzerindeki {{port}} portu yönlendirildi",
             "opened": "{{address}} varsayılan tarayıcınızda açıldı.",
             "otherMachine": "{{port}} portu yönlendirilemedi: bu çalışma alanı {{host}} üzerinde doğrudan çalışmıyor.",
-            "useSshPorts": "{{host}} üzerindeki {{port}} portu yönlendirilemedi. Portlar bölümünde yönlendirip yeniden deneyin.",
-            "restoredMoved": "{{host}} üzerindeki {{port}} portu localhost:{{localPort}} adresine yönlendirildi",
-            "restoredMovedReason": "localhost:{{previousPort}} bu bilgisayarda kullanımda."
+            "useSshPorts": "{{host}} üzerindeki {{port}} portu yönlendirilemedi. Portlar bölümünde yönlendirip yeniden deneyin."
           },
           "forwardedUrl": {
             "openedIpv4": "localhost yerine 127.0.0.1:{{port}} açıldı",
@@ -3245,10 +3202,6 @@
         "serverSshUpdateRequired": "SSH cihazlarındaki bağlantı noktalarını görmek için sunucuyu güncelleyin.",
         "hostMismatch": "Sunucu, bu çalışma alanının çalıştığı cihaz yerine başka bir cihazı taradı."
       },
-      "emulator": {
-        "androidSdkNotFound": "Android SDK bulunamadı. Android Studio'yu yükleyin ve ANDROID_HOME değişkenini ayarlayın.",
-        "xcodeSimulatorToolsUnavailable": "Xcode Simulator araçları kullanılamıyor. Xcode'un tam sürümünü yükleyin, bir kez açın, ardından `sudo xcode-select --switch /Applications/Xcode.app/Contents/Developer` komutuyla seçin."
-      },
       "rateLimits": {
         "errors": {
           "chatgptAuthRequired": "Kullanım sınırlarını okumak için ChatGPT’de oturum açmanız gerekiyor",
@@ -3607,10 +3560,6 @@
         "d43736d09c": "Kod bağlamı denetimleri",
         "bd7be7b1fd": "yorum L",
         "db61d76cd5": "Kod bağlamı yükleniyor…",
-        "1257d1435d": "Dosya ağacını göster",
-        "a341343303": "İnceleme yorumu eklendi.",
-        "d1fa2cf888": "PR head SHA'sı olmadan yorum yapılamıyor.",
-        "829674460a": "PR commit SHA'ları eksik olduğu için diff kullanılamıyor.",
         "af924014f8": "Görüldü",
         "70e84e3d0b": "Eşleşen inceleyen yok.",
         "1ffce94a8b": "Diğer herkes",
@@ -3650,11 +3599,6 @@
         "136542c9ba": ":L{{value0}}",
         "283699bc82": "Yanıt gönderilemedi.",
         "d1c0dad471": "-L{{value0}}",
-        "31770bef03": "Yan Yana",
-        "6e43a16435": "Satır İçi",
-        "d00a0a7f8f": "Tümünü Daralt",
-        "3c19ec3069": "Tümünü Genişlet",
-        "b0b09778c8": "İnceleme yorumu eklenemedi.",
         "3f79ffc8b7": "Mevcut inceleyenleri görmek için PR ayrıntılarını açın.",
         "5c1c973855": "İnceleyeni kaldır",
         "commentTooLarge": "Yorum, güvenli şekilde gönderilemeyecek kadar büyük.",
@@ -3690,7 +3634,6 @@
         "dcb3c546fe": "Yeniden dene",
         "85a2b66f54": "Dosyaları GitHub'da aç",
         "86d84a17ca": "İnceleme yorumu ekle",
-        "d9fa90b625": "Diff yüklenemedi.",
         "4aecf121e7": "Kapat",
         "8812225174": "Yeniden aç",
         "09d67a0f9b": "Pull request kapatılamadı",
@@ -3698,8 +3641,6 @@
         "00f55cc17b": "Bu pull request için repository erişimi yok.",
         "reactionCount_other": "{{count}} {{reaction}} tepkisi",
         "reactionCount_one": "{{count}} {{reaction}} tepkisi",
-        "filesViewed_other": "{{viewed}} / {{count}} dosya görüntülendi",
-        "filesViewed_one": "{{viewed}} / {{count}} dosya görüntülendi",
         "updatedRelativeTime": "{{time}} güncellendi",
         "authorOpenedThisIssue": "<author/> bu sorunu açtı",
         "middotUpdatedRelativeTime": "· {{time}} güncellendi",
@@ -4105,9 +4046,7 @@
         "ae9a38fd4a": "İnceleyeni kaldır: {{value0}}",
         "acbd110867": "İnceleyenler yükleniyor",
         "00d3be6bcd": "İnceleyenler",
-        "f4a4b3fd9f": "Bu dosyaları yakın zamanda düzenledi",
         "41d275d3ec": "İnceleyen iste: {{value0}}",
-        "36b514a457": "İnceleyen isteğini geri al: {{value0}}",
         "c798fa0ec7": "İnceleyen kaldırılamadı",
         "1e6d089420": "İnceleyenler kaldırıldı",
         "2c1d93da43": "İnceleyen kaldırıldı",
@@ -4188,7 +4127,6 @@
         "activityMidReply": "Yanıt veriyordu",
         "activitySubagentOne": "Alt ajan çalışıyor: {{value0}}",
         "activityMonitorOne": "İzleniyor: {{value0}}",
-        "workspaceSelectedCount": "{{value0}} / {{value1}}",
         "collapseNode": "{{value0}} öğesini daralt",
         "expandNode": "{{value0}} öğesini genişlet",
         "activitySubagentCount_other": "{{count}} alt ajan çalışıyor",
@@ -5151,7 +5089,6 @@
             "dirtyGit": "Kirli git",
             "unpushedCommits": "Push edilmemiş commit'ler",
             "gitUnknown": "Git durumu bilinmiyor",
-            "gitStatusUnknown": "Git durumu bilinmiyor",
             "noUnpushedCommits": "Push edilmemiş commit yok",
             "unpushedCommitsCount": "Push edilmemiş commit'ler: {{value0}}",
             "uncommittedChanges": "Commit edilmemiş değişiklikler",
@@ -5198,16 +5135,6 @@
         "dialog": {
           "f26c4baeda": "Kapat",
           "minimize": "Simge durumuna küçült"
-        },
-        "repo": {
-          "multi": {
-            "combobox": {
-              "4471d4a1c0": "Aramanızla eşleşen proje yok.",
-              "bfd8ce21c6": "Tüm projeler",
-              "a58a0cd100": "Proje ara...",
-              "65a3dae41d": "Proje yok"
-            }
-          }
         },
         "sheet": {
           "1189e9fe0a": "Kapat"
@@ -8399,7 +8326,6 @@
           "runtimeHostProject": "{{hostName}} üzerinde proje"
         },
         "newExternalWorktreesInboxActions": {
-          "a11c2f6d89": "Harici worktree'ler gizli tutulamadı. Tekrar deneyin.",
           "b7e4d1a062": "Harici worktree'ler içe aktarılamadı. Tekrar deneyin.",
           "c94f0b3a15": "Harici worktree'ler kalıcı olarak gizlenemedi. Tekrar deneyin."
         },
@@ -8765,9 +8691,6 @@
           "showMore_other": "{{count}} satır daha göster"
         },
         "projectOrderSaveFailed": "Proje sırasının tamamı kaydedilemedi",
-        "workspaceKanbanStatusLane": {
-          "newWorkspaceInStatus": "{{status}} durumunda yeni çalışma alanı"
-        },
         "AddProjectMenu": {
           "changeProjectHost": "Proje sunucusu: {{host}}",
           "projectHost": "Proje sunucusu",
@@ -10282,11 +10205,6 @@
           "d2e00809e4": "Geç",
           "05e0fc3ebf": "Şuna geç:",
           "b2290ed203": "Mio bu sunucuya odaklanacak ve projelerini yükleyecektir. Diğer sunuculardaki mevcut terminaller ve tarayıcı sekmeleri canlı kalır.",
-          "9a91c4a0eb": "Uyumlu",
-          "86ed75bec8": "Sunucuyu güncelle",
-          "62ac182a27": "İstemciyi güncelle",
-          "c8791efc45": "Durum kullanılamıyor",
-          "5120beaac6": "Kontrol ediliyor…",
           "b07070ed3c": "Bağlı sunucu yok",
           "99ac81fb43": "{{value0}} sunucusuna geçildi.",
           "b5b5114cb0": "{{value0}} kaldırıldı.",
@@ -15403,7 +15321,6 @@
             "286dbda4d6": "Tekrar dene",
             "476b77745b": "Base Ref'i Değiştir",
             "ed34038d0d": "Branch karşılaştırmasını yenile",
-            "493f963029": "Base ref'i değiştir",
             "a9bf7c171a": "Commit Başarısız Oldu",
             "011f9713fc": "Commit engellendi",
             "cc199ccc5f": "Diğer commit ve remote işlemleri",
@@ -15585,9 +15502,6 @@
             "branchFilesChangedVsBase_one": "{{ref}} ile karşılaştırıldığında {{count}} dosya değişti",
             "noteCount_other": "{{count}} not",
             "noteCount_one": "{{count}} not",
-            "comparingAgainstRef": "{{ref}} ile karşılaştırılıyor",
-            "commitsAheadShort_other": "{{count}} ileride",
-            "commitsAheadShort_one": "{{count}} ileride",
             "unresolvedConflictOfKind": "Çözülmemiş çakışma ({{kind}})",
             "unresolvedConflict": "Çözülmemiş çakışma",
             "locallyResolvedConflictOfKind": "Yerelde çözülmüş çakışma ({{kind}})",
@@ -16257,12 +16171,6 @@
                       "7a04c6f8b3": "Üretilen"
                     }
                   }
-                }
-              },
-              "compare": {
-                "summary": {
-                  "commitsAhead_other": "{{ref}} referansından {{count}} commit ileride",
-                  "commitsAhead_one": "{{ref}} referansından {{count}} commit ileride"
                 }
               },
               "conflict": {
@@ -18142,7 +18050,6 @@
           "invalidSyntax": "Geçersiz Mermaid sözdizimi"
         },
         "MonacoEditor": {
-          "68cb83f4a7": "Seçili metne not ekle",
           "largePasteTooLarge": "Yapıştırılan içerik çok büyük."
         },
         "NotesSendMenu": {
@@ -18632,12 +18539,6 @@
           "commitWithSubject": "Commit {{ref}}: {{subject}}",
           "commit": "Commit {{ref}}",
           "commitDiffFallback": "Commit diff'i"
-        },
-        "conflictMarkers": {
-          "currentChange": "Geçerli değişiklik",
-          "commonAncestor": "Ortak ata",
-          "incomingChange": "Gelen değişiklik",
-          "endConflict": "Çakışma sonu"
         },
         "richMarkdownImageInsert": {
           "hostUnverified": "Bu dosyanın hangi sunucuya ait olduğu doğrulanamadı. Dosyayı yeniden açıp tekrar deneyin."
@@ -23349,8 +23250,6 @@
           "measuringSizesProgress": "Taranıyor {{value0}}/{{value1}}",
           "measuringSizes": "Boyutlar taranıyor",
           "measureSizesFailed": "Çalışma alanı boyutları taranamadı",
-          "gitStatusCheckFailed": "Git durumu kontrolü başarısız oldu",
-          "gitStatusUnverified": "Git durumu doğrulanamadı",
           "deleteAnyway": "Yine de sil",
           "appliedFilters": "Uygulanan filtreler",
           "removeFilter": "{{value0}} filtresini kaldır",
@@ -26675,26 +26574,6 @@
       "other": "Uygulamanın diğer kayıtlı durumu"
     },
     "startupFailure": {
-      "noneFound": "(bulunamadı)",
-      "sqlitePath": "SQLite yolu: {{path}}",
-      "sectionsDamaged": "Bu profilin kayıtlı durumunun bir bölümü hasarlı: {{sections}}. Diğer her şey sağlam.",
-      "repairCommand": "Mio’yı durdurun, ardından yalnızca hasarlı kısımları onarmak ve diğer her şeyi korumak için `{{command}}` komutunu çalıştırın. Mio hasarlı dosyanın bir kopyasını saklar.",
-      "restoreWholeBackup": "Bunun yerine bir yedeği bütünüyle geri yüklemek için önce `{{exportsCommand}}`, ardından `{{rollbackCommand}}` komutunu çalıştırın.",
-      "sqliteUnreadable": "SQLite durumu okunamadığı için etkin profil Mio'da güvenli bir şekilde açılamadı.",
-      "legacyJsonPath": "Eski JSON yolu: {{path}}",
-      "retainedBackups": "Saklanan SQLite yedekleri:",
-      "retainedExports": "Saklanan JSON dışa aktarımları:",
-      "chooseRecoveryArtifact": "Mio'yı kapatın, ardından `{{command}}` komutunu çalıştırın ve sağlam olduğu bilinen bir kurtarma öğesi seçin.",
-      "restoreCommands": "SQLite'ı `{{backupCommand}}` ile veya bir JSON dışa aktarımını `{{revisionCommand}}` ile geri yükleyin.",
-      "authorityAmbiguous": "Profil durumunun esas alınacak kaynağı Mio'da güvenli bir şekilde seçilemedi: {{detail}}",
-      "authorityBothPreserved": "Eski bir derleme JSON dosyasını değiştirmiş olabilir. Her iki kopya da korunur; hiçbiri otomatik olarak seçilmez.",
-      "authorityCopyFirst": "Hangi durumun korunacağını seçmeden önce Mio'yı kapatın ve profil dizinini kopyalayın.",
-      "authorityKeepJson": "Eski bir derlemede yapılan düzenlemeler dahil mevcut JSON'u korumak için `{{command}}` komutunu çalıştırın. Bu işlem her iki kopyayı arşivler ve içeriklerini birleştirmez.",
-      "authorityInspect": "Saklanan kurtarma noktalarını incelemek için `{{command}}` komutunu çalıştırın.",
-      "authorityRestore": "`{{backupCommand}}` veya `{{revisionCommand}}` komutunu yalnızca geri yüklemek istediğiniz durumu seçtikten sonra kullanın.",
-      "newerSchema": "Bu profil Mio'nın daha yeni bir sürümünde kaydedilmiş. O sürümle veya daha yeni bir sürümle açın. Profiliniz değiştirilmedi.",
-      "revisionConflict": "Mio başlatılırken etkin profil değişti. Bu profili kullanan diğer Mio işlemlerini kapatın, ardından Mio'yı yeniden başlatın.",
-      "writerUnavailable": "Mio'da profil kaydı başlatılamadı. Mio'yı yeniden başlatın; sorun devam ederse bu derlemeyi onarın veya yeniden yükleyin.",
       "publicationUnavailable": "Profil durumu Mio tarafından {{directory}} konumuna güvenli bir şekilde kaydedilemedi.",
       "publicationNeedsHardLinks": "Bu konum sabit bağlantıları desteklemeli ve Mio'nın bunları oluşturma izni olmalıdır.",
       "publicationMoveData": "Klasör izinlerini kontrol etmeden veya Mio veri dizininin tamamını APFS, NTFS ya da ext4 gibi sabit bağlantıları destekleyen yazılabilir bir yerel dosya sistemine taşımadan önce Mio ve miod uygulamalarını kapatın.",

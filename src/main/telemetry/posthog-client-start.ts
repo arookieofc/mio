@@ -4,25 +4,11 @@ import { resolveConsent } from './consent'
 import { POSTHOG_FLUSH_AT, POSTHOG_FLUSH_INTERVAL_MS } from './posthog-transport'
 
 type CaptureMessage = Parameters<PostHog['capture']>[0]
-/** Desktop passes a first-window scheduler; Electron stays out of this plain-Node module. */
-export type StartScheduler = (start: () => void) => void
 
 let writeKey: string | null = null
 let storeRef: Store | null = null
 let firstFlushTimer: ReturnType<typeof setTimeout> | null = null
 const heldCaptures: CaptureMessage[] = []
-
-/** Hold captures until the scheduled start so the SDK stays off the startup path (#35752). */
-export function deferStart(
-  key: string,
-  store: Store,
-  schedule: StartScheduler,
-  start: () => void
-): void {
-  writeKey = key
-  storeRef = store
-  schedule(start)
-}
 
 export function isStartDeferred(): boolean {
   return writeKey !== null
@@ -50,11 +36,6 @@ export function holdCapture(message: CaptureMessage, start: () => PostHog | null
 
 function consentAllows(): boolean {
   return storeRef !== null && resolveConsent(storeRef.getSettings()).effective === 'enabled'
-}
-
-/** Quit loads the SDK only for held events that consent still allows. */
-export function hasSendableHeldCaptures(): boolean {
-  return heldCaptures.length > 0 && consentAllows()
 }
 
 function retireFirstFlushDeadline(): void {
@@ -91,11 +72,4 @@ export function takeStart(): { writeKey: string; held: CaptureMessage[] } | null
   const start = { writeKey, held: consentAllows() ? held : [] }
   writeKey = null
   return start
-}
-
-export function resetStart(): void {
-  writeKey = null
-  storeRef = null
-  heldCaptures.length = 0
-  retireFirstFlushDeadline()
 }

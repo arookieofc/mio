@@ -21,10 +21,6 @@ export type PluginHostRendererRequest = (
 // Set by the desktop app's view binding (Electron stays out of this module); null in headless serve.
 let request: PluginHostRendererRequest | null = null
 
-export function setPluginHostRendererRequest(next: PluginHostRendererRequest | null): void {
-  request = next
-}
-
 async function ask(body: PluginViewRequestBody): Promise<void> {
   const pending = request?.(body) ?? null
   if (!pending) {

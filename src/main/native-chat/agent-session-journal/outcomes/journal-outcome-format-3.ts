@@ -9,12 +9,7 @@ import { admitOutcomeFormat2 } from './journal-outcome-format-2'
 import type { QueuedMessageRow } from '../queued-messages/queued-message-table'
 import { createJournalReducerState, type JournalReducerState } from '../projection/journal-reducer'
 import { decodeOutcomeFormat1Onto } from './journal-outcome-format-1-decode'
-import {
-  storageVerdict,
-  strictStorage,
-  type StorageDeclaresAll,
-  type UndeclaredStorageKeys
-} from '../durable-rows/journal-storage-strict'
+import { storageVerdict, strictStorage } from '../durable-rows/journal-storage-strict'
 
 export const JOURNAL_OUTCOME_FORMAT_3 = 3
 
@@ -57,13 +52,6 @@ export function decodeOutcomeFormat3Onto(
   }
   return decodeOutcomeFormat1Onto(scalars, baseline ?? createJournalReducerState('', ''))
 }
-
-type StoredMarks = Omit<JournalReducerState['queuePauseMarks'], 'latestStop'> & {
-  latestStop: z.output<typeof storedPauseMarks>['latestStop']
-}
-export type OutcomeFormat3DeclaresPauseKeys = StorageDeclaresAll<
-  UndeclaredStorageKeys<StoredMarks, z.output<typeof storedPauseMarks>>
->
 
 /** Format 3 gives waiting input one row and preserves the delivery intent accepted with it. */
 export function admitOutcomeFormat3(value: {

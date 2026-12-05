@@ -9,13 +9,17 @@ import { callRuntimeRpc } from '../../rpc/calls/runtime-rpc-call'
 import { RuntimeRpcCallError } from '../../rpc/calls/runtime-rpc-result'
 import { toRuntimeWorktreeSelector } from '../../rpc/targets/runtime-worktree-selector'
 
-export async function stageRuntimeGitPath(
+type RuntimeGitPathMethod = 'stage' | 'unstage' | 'discard'
+type RuntimeGitBulkPathMethod = 'bulkStage' | 'bulkUnstage' | 'bulkDiscard'
+
+async function updateRuntimeGitPath(
   context: RuntimeGitContext,
-  filePath: string
+  filePath: string,
+  method: RuntimeGitPathMethod
 ): Promise<void> {
   const target = context.target
   if (target.kind === 'local' || !context.worktreeId) {
-    await window.api.git.stage({
+    await window.api.git[method]({
       worktreePath: resolveLocalWorktreePath(context),
       filePath,
       connectionId: context.connectionId
@@ -24,10 +28,65 @@ export async function stageRuntimeGitPath(
   }
   await callRuntimeRpc(
     target,
-    'git.stage',
+    `git.${method}`,
     { worktree: toRuntimeWorktreeSelector(context.worktreeId), filePath },
     { timeoutMs: 15_000 }
   )
+}
+
+async function bulkUpdateRuntimeGitPaths(
+  context: RuntimeGitContext,
+  filePaths: string[],
+  method: RuntimeGitBulkPathMethod
+): Promise<void> {
+  const target = context.target
+  if (target.kind === 'local' || !context.worktreeId) {
+    await window.api.git[method]({
+      worktreePath: resolveLocalWorktreePath(context),
+      filePaths,
+      connectionId: context.connectionId
+    })
+    return
+  }
+  await callRuntimeRpc(
+    target,
+    `git.${method}`,
+    { worktree: toRuntimeWorktreeSelector(context.worktreeId), filePaths },
+    { timeoutMs: 15_000 }
+  )
+}
+
+export function stageRuntimeGitPath(context: RuntimeGitContext, filePath: string): Promise<void> {
+  return updateRuntimeGitPath(context, filePath, 'stage')
+}
+
+export function unstageRuntimeGitPath(context: RuntimeGitContext, filePath: string): Promise<void> {
+  return updateRuntimeGitPath(context, filePath, 'unstage')
+}
+
+export function discardRuntimeGitPath(context: RuntimeGitContext, filePath: string): Promise<void> {
+  return updateRuntimeGitPath(context, filePath, 'discard')
+}
+
+export function bulkStageRuntimeGitPaths(
+  context: RuntimeGitContext,
+  filePaths: string[]
+): Promise<void> {
+  return bulkUpdateRuntimeGitPaths(context, filePaths, 'bulkStage')
+}
+
+export function bulkUnstageRuntimeGitPaths(
+  context: RuntimeGitContext,
+  filePaths: string[]
+): Promise<void> {
+  return bulkUpdateRuntimeGitPaths(context, filePaths, 'bulkUnstage')
+}
+
+export function bulkDiscardRuntimeGitPaths(
+  context: RuntimeGitContext,
+  filePaths: string[]
+): Promise<void> {
+  return bulkUpdateRuntimeGitPaths(context, filePaths, 'bulkDiscard')
 }
 
 export async function resolveRuntimeGitConflict(
@@ -65,27 +124,6 @@ export async function resolveRuntimeGitConflict(
   }
 }
 
-export async function bulkStageRuntimeGitPaths(
-  context: RuntimeGitContext,
-  filePaths: string[]
-): Promise<void> {
-  const target = context.target
-  if (target.kind === 'local' || !context.worktreeId) {
-    await window.api.git.bulkStage({
-      worktreePath: resolveLocalWorktreePath(context),
-      filePaths,
-      connectionId: context.connectionId
-    })
-    return
-  }
-  await callRuntimeRpc(
-    target,
-    'git.bulkStage',
-    { worktree: toRuntimeWorktreeSelector(context.worktreeId), filePaths },
-    { timeoutMs: 15_000 }
-  )
-}
-
 /** Stage every change the host sees, for a capped listing that cannot name them all. */
 export async function stageRuntimeGitWorktreeScope(
   context: RuntimeGitContext,
@@ -109,90 +147,6 @@ export async function stageRuntimeGitWorktreeScope(
     { timeoutMs: 15_000 }
   )
   requireGitStageWorktreeScopeReceipt(reply, scope)
-}
-
-export async function unstageRuntimeGitPath(
-  context: RuntimeGitContext,
-  filePath: string
-): Promise<void> {
-  const target = context.target
-  if (target.kind === 'local' || !context.worktreeId) {
-    await window.api.git.unstage({
-      worktreePath: resolveLocalWorktreePath(context),
-      filePath,
-      connectionId: context.connectionId
-    })
-    return
-  }
-  await callRuntimeRpc(
-    target,
-    'git.unstage',
-    { worktree: toRuntimeWorktreeSelector(context.worktreeId), filePath },
-    { timeoutMs: 15_000 }
-  )
-}
-
-export async function bulkUnstageRuntimeGitPaths(
-  context: RuntimeGitContext,
-  filePaths: string[]
-): Promise<void> {
-  const target = context.target
-  if (target.kind === 'local' || !context.worktreeId) {
-    await window.api.git.bulkUnstage({
-      worktreePath: resolveLocalWorktreePath(context),
-      filePaths,
-      connectionId: context.connectionId
-    })
-    return
-  }
-  await callRuntimeRpc(
-    target,
-    'git.bulkUnstage',
-    { worktree: toRuntimeWorktreeSelector(context.worktreeId), filePaths },
-    { timeoutMs: 15_000 }
-  )
-}
-
-export async function bulkDiscardRuntimeGitPaths(
-  context: RuntimeGitContext,
-  filePaths: string[]
-): Promise<void> {
-  const target = context.target
-  if (target.kind === 'local' || !context.worktreeId) {
-    await window.api.git.bulkDiscard({
-      worktreePath: resolveLocalWorktreePath(context),
-      filePaths,
-      connectionId: context.connectionId
-    })
-    return
-  }
-  await callRuntimeRpc(
-    target,
-    'git.bulkDiscard',
-    { worktree: toRuntimeWorktreeSelector(context.worktreeId), filePaths },
-    { timeoutMs: 15_000 }
-  )
-}
-
-export async function discardRuntimeGitPath(
-  context: RuntimeGitContext,
-  filePath: string
-): Promise<void> {
-  const target = context.target
-  if (target.kind === 'local' || !context.worktreeId) {
-    await window.api.git.discard({
-      worktreePath: resolveLocalWorktreePath(context),
-      filePath,
-      connectionId: context.connectionId
-    })
-    return
-  }
-  await callRuntimeRpc(
-    target,
-    'git.discard',
-    { worktree: toRuntimeWorktreeSelector(context.worktreeId), filePath },
-    { timeoutMs: 15_000 }
-  )
 }
 
 export async function getRuntimeGitRemoteFileUrl(

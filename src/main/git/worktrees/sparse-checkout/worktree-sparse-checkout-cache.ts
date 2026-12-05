@@ -16,14 +16,7 @@ type SparseCheckoutCacheEntry = {
   revalidating?: Promise<void>
 }
 
-export type SparseCheckoutChangeListener = (
-  repoPath: string,
-  worktreePath: string,
-  isSparse: boolean
-) => void
-
 const sparseCheckoutStateCache = new Map<string, SparseCheckoutCacheEntry>()
-let changeListener: SparseCheckoutChangeListener | undefined
 
 function retainSparseCheckoutCacheEntry(key: string, entry: SparseCheckoutCacheEntry): void {
   sparseCheckoutStateCache.delete(key)
@@ -58,13 +51,6 @@ function deleteKeysWithPrefix(prefix: string): void {
   }
 }
 
-/** Wired by the ipc/ layer to the shared worktrees-changed notification; last registration wins. */
-export function onSparseCheckoutStateChanged(
-  listener: SparseCheckoutChangeListener | undefined
-): void {
-  changeListener = listener
-}
-
 export async function detectSparseCheckoutCached(
   repoPath: string,
   worktreePath: string,
@@ -82,13 +68,12 @@ export async function detectSparseCheckoutCached(
     return cached.isSparse
   }
   // Serve stale results while one background probe revalidates using this key's own options.
-  cached.revalidating ??= revalidateInBackground(key, repoPath, worktreePath, cached, options)
+  cached.revalidating ??= revalidateInBackground(key, worktreePath, cached, options)
   return cached.isSparse
 }
 
 async function revalidateInBackground(
   key: string,
-  repoPath: string,
   worktreePath: string,
   startingEntry: SparseCheckoutCacheEntry,
   options: SparseCheckoutProbeOptions
@@ -98,9 +83,6 @@ async function revalidateInBackground(
     // An invalidate or remove/recreate can replace the entry while this probe is in flight.
     if (sparseCheckoutStateCache.get(key) === startingEntry) {
       retainSparseCheckoutCacheEntry(key, { isSparse, cachedAt: Date.now() })
-    }
-    if (isSparse !== startingEntry.isSparse) {
-      changeListener?.(repoPath, worktreePath, isSparse)
     }
   } catch {
     // Leave whatever's there in place; the next read past the window retries.
@@ -113,14 +95,4 @@ async function revalidateInBackground(
 /** Invalidate on Mio-driven removal or moves. */
 export function invalidateSparseCheckoutState(repoPath: string, worktreePath: string): void {
   deleteKeysWithPrefix(worktreeKeyPrefix(repoPath, worktreePath))
-}
-
-/** Clear one repo's cached entries; wired to the shared worktree-change invalidator registry in ipc/. */
-export function clearSparseCheckoutStateCacheForRepo(repoPath: string): void {
-  deleteKeysWithPrefix(`${canonicalWorktreePath(repoPath)}\0`)
-}
-
-/** Clear all entries when a change notification cannot be resolved to a repo path. */
-export function clearSparseCheckoutStateCache(): void {
-  sparseCheckoutStateCache.clear()
 }

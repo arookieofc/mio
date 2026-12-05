@@ -1,5 +1,11 @@
 import type { ExecutionHostId } from '../../shared/execution-host/execution-host'
 import { hostedReviewSshConnectionId } from '../source-control/hosted-review-execution-host'
+import {
+  hostedReviewAlreadyExists,
+  hostedReviewUnconfirmed,
+  settleHostedReviewCreation,
+  settleHostedReviewCreationError
+} from '../source-control/hosted-review-creation-settlement'
 import type {
   CreateHostedReviewInput,
   CreateHostedReviewResult
@@ -55,20 +61,10 @@ function classifyCreateError(error: unknown): CreateHostedReviewResult {
   }
   // Duplicate branches return HTTP 400, so inspect the message.
   if (lower.includes('already exists') || lower.includes('already a pull request')) {
-    return {
-      ok: false,
-      code: 'already_exists',
-      error: 'A pull request already exists for this branch.',
-      reason: 'existing_review'
-    }
+    return hostedReviewAlreadyExists('pull-request')
   }
   if (error instanceof HostedReviewApiRequestError && error.unconfirmed) {
-    return {
-      ok: false,
-      code: 'unknown_completion',
-      error: 'PR creation may have completed. Refreshing branch review state...',
-      reason: 'creation_unconfirmed'
-    }
+    return hostedReviewUnconfirmed('pull-request')
   }
   if (status === 400 || status === 422) {
     return {
@@ -203,39 +199,12 @@ export async function createBitbucketPullRequest(
       CREATE_REQUEST_TIMEOUT_MS
     )
     const created = mapBitbucketPullRequest(raw, 'neutral')
-    if (created) {
-      return { ok: true, number: created.number, url: created.url }
-    }
-    const found = await findExistingPullRequest(repoPath, head, connectionId, options).catch(
-      () => null
+    return await settleHostedReviewCreation(created, () =>
+      findExistingPullRequest(repoPath, head, connectionId, options)
     )
-    return found
-      ? { ok: true, ...found }
-      : {
-          ok: false,
-          code: 'unknown_completion',
-          error: 'PR creation may have completed. Refreshing branch review state...',
-          reason: 'creation_unconfirmed'
-        }
   } catch (error) {
-    const classified = classifyCreateError(error)
-    if (
-      !classified.ok &&
-      (classified.code === 'already_exists' || classified.code === 'unknown_completion')
-    ) {
-      const existing = await findExistingPullRequest(repoPath, head, connectionId, options).catch(
-        () => null
-      )
-      if (existing) {
-        return {
-          ok: false,
-          code: 'already_exists',
-          error: 'A pull request already exists for this branch.',
-          reason: 'existing_review',
-          existingReview: existing
-        }
-      }
-    }
-    return classified
+    return settleHostedReviewCreationError(classifyCreateError(error), () =>
+      findExistingPullRequest(repoPath, head, connectionId, options)
+    )
   }
 }

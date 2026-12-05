@@ -612,12 +612,9 @@
         "model": "Modelo",
         "agentDefault": "Predeterminado del agente",
         "effortDefault": "Predeterminado",
-        "savedModel": "Modelo de Configuración: {{value0}}",
         "chatsOnly": "Solo se aplica a los chats",
         "terminalsOnly": "Solo se aplica a las terminales",
-        "extraArgs": "Argumentos CLI adicionales",
         "launchOptions": "Modelo y permisos",
-        "savedLaunchOptions": "Opciones guardadas: {{value0}}. Los servidores antiguos usan su propia configuración de permisos.",
         "effort": "Esfuerzo"
       }
     },
@@ -672,12 +669,7 @@
         "modifierOnly": "Pulsa una tecla, no solo un modificador.",
         "invalidBindingValue": "Usa un string, un array de strings, null o false.",
         "stringArrayRequired": "Usa un array de strings.",
-        "fileNotObject": "El archivo de combinaciones de teclas debe contener un objeto JSON.",
-        "digitIndex": "Elige una tecla numérica del 1 al 9 con un modificador, como Cmd+1 o Ctrl+1.",
-        "exampleChord": "Usa un atajo como Ctrl+Shift+P o Cmd+K.",
-        "modOrPlatform": "Usa Mod o un modificador específico de la plataforma, no ambos.",
-        "needModifier": "Incluye al menos una tecla modificadora.",
-        "needNonModifier": "Pulsa una tecla, no solo un modificador."
+        "fileNotObject": "El archivo de combinaciones de teclas debe contener un objeto JSON."
       },
       "diagnostics": {
         "sectionNotObject": "{{section}} debe ser un objeto.",
@@ -688,18 +680,6 @@
         "conflictingOverrides": "Se ignoraron los atajos personalizados en conflicto: {{actions}}.",
         "readFailed": "No se pudo leer el archivo de combinaciones de teclas: {{reason}}"
       },
-      "actions": {
-        "tab": {
-          "newAgentNamed": "Nueva pestaña de {{agent}}",
-          "newAgent": "Nueva pestaña de agente (agente predeterminado)"
-        }
-      },
-      "filters": {
-        "all": "Todos",
-        "modified": "Modificados",
-        "conflicts": "Conflictos"
-      },
-      "conflict": "{{binding}} entra en conflicto con {{titles}}.",
       "groups": {
         "agents": "Agentes",
         "browser": "Navegador",
@@ -910,14 +890,12 @@
         "notInstalled": "Mio sin instalar"
       },
       "noGitHubBots": "Aún no hay bots en GitHub",
-      "connectorPeopleCount": "{{count}} con acceso",
       "whoCanAsk": "Quién puede preguntar a {{bot}}",
       "addConnector": "Agregar un conector",
       "connectorRequests": "{{count}} solicitudes",
       "connectorRequests_one": "{{count}} solicitud",
       "connectorRequests_other": "{{count}} solicitudes",
       "connectorRequests_many": "{{count}} solicitudes",
-      "connectorOnlyYou": "Solo tú",
       "memorySource": "De {{source}}",
       "notifyCouldNotFinishOnHostDescription": "Falla una ejecución de automatización o un trabajador. Solo los teléfonos emparejados con {{host}} reciben el aviso.",
       "group": {
@@ -1993,20 +1971,6 @@
           "qoder_label": "Qoder CLI",
           "opencode2_label": "OpenCode 2",
           "qoder_cn_label": "Qoder CLI China"
-        },
-        "skill": {
-          "cli": {
-            "prerequisite": {
-              "79371593b0": "Mio CLI aún no está visible en PATH",
-              "e99d7dc36f": "El registro de Mio CLI necesita atención",
-              "2db0bd7515": "El registro de Mio CLI no está disponible",
-              "8d6eedf97e": "No se pudo registrar Mio CLI en PATH.",
-              "0f116999f1": "Reinicia tu shell o agrega el directorio de Mio CLI a PATH antes de la configuración.",
-              "15cbedc3e3": "Instala la CLI de Mio antes de configurar skills para agentes.",
-              "windowsPathUnknown": "Mio no pudo comprobar el PATH de tu usuario de Windows",
-              "refreshCliRegistration": "Actualiza el estado de registro de la CLI e inténtalo de nuevo."
-            }
-          }
         }
       },
       "remotePairingCopy": {
@@ -2098,9 +2062,7 @@
             "label": {
               "eb052ab0f6": "Finder",
               "f2aa906c95": "Explorador de archivos",
-              "8247848395": "Gestor de archivos",
-              "85cc2c844c": "Abrir en {{name}}",
-              "57b632c0bd": "Abrir en "
+              "8247848395": "Gestor de archivos"
             }
           }
         }
@@ -2237,9 +2199,7 @@
             "forwarded": "Puerto {{port}} reenviado desde {{host}}",
             "opened": "Se abrió {{address}} en tu navegador predeterminado.",
             "otherMachine": "No se pudo reenviar el puerto {{port}}: este espacio de trabajo no se ejecuta directamente en {{host}}.",
-            "useSshPorts": "No se pudo reenviar el puerto {{port}} desde {{host}}. Reenvíalo en Puertos y vuelve a intentarlo.",
-            "restoredMoved": "Puerto {{port}} reenviado desde {{host}} a localhost:{{localPort}}",
-            "restoredMovedReason": "localhost:{{previousPort}} ya está en uso en este equipo."
+            "useSshPorts": "No se pudo reenviar el puerto {{port}} desde {{host}}. Reenvíalo en Puertos y vuelve a intentarlo."
           },
           "forwardedUrl": {
             "openedIpv4": "Se abrió 127.0.0.1:{{port}} en lugar de localhost",
@@ -2598,10 +2558,6 @@
       "workspacePortScan": {
         "serverSshUpdateRequired": "Actualiza el servidor para ver los puertos de sus hosts SSH.",
         "hostMismatch": "El servidor analizó un host distinto de aquel en el que se ejecuta este espacio de trabajo."
-      },
-      "emulator": {
-        "androidSdkNotFound": "No se encontró el SDK de Android. Instala Android Studio y define ANDROID_HOME.",
-        "xcodeSimulatorToolsUnavailable": "Las herramientas de Xcode Simulator no están disponibles. Instala Xcode completo, ábrelo una vez y luego selecciónalo con `sudo xcode-select --switch /Applications/Xcode.app/Contents/Developer`."
       },
       "rateLimits": {
         "errors": {
@@ -2975,10 +2931,6 @@
         "d43736d09c": "Controles de contexto de código",
         "bd7be7b1fd": "comentario L",
         "db61d76cd5": "Cargando contexto de código...",
-        "1257d1435d": "Mostrar árbol de archivos",
-        "a341343303": "Se agregó el comentario de revisión.",
-        "d1fa2cf888": "No se puede comentar sin el SHA del head del PR.",
-        "829674460a": "El diff no está disponible porque faltan los SHA de commits del PR.",
         "af924014f8": "Visto",
         "70e84e3d0b": "No hay revisores que coincidan.",
         "1ffce94a8b": "Todos los demás",
@@ -3018,11 +2970,6 @@
         "136542c9ba": ":L{{value0}}",
         "283699bc82": "No se pudo publicar la respuesta.",
         "d1c0dad471": "-L{{value0}}",
-        "31770bef03": "Lado a lado",
-        "6e43a16435": "En línea",
-        "d00a0a7f8f": "Contraer todo",
-        "3c19ec3069": "Expandir todo",
-        "b0b09778c8": "No se pudo agregar el comentario de revisión.",
         "3f79ffc8b7": "Abre los detalles del PR para ver los revisores actuales.",
         "5c1c973855": "Eliminar revisor",
         "commentTooLarge": "El comentario es demasiado grande para enviarlo de forma segura.",
@@ -3058,7 +3005,6 @@
         "dcb3c546fe": "Reintentar",
         "85a2b66f54": "Abrir archivos en GitHub",
         "86d84a17ca": "Añadir un comentario de revisión",
-        "d9fa90b625": "No se pudo cargar el diff.",
         "4aecf121e7": "Cerrar",
         "8812225174": "Reabrir",
         "09d67a0f9b": "No se pudo cerrar la PR",
@@ -3067,9 +3013,6 @@
         "reactionCount_one": "{{count}} reacción de {{reaction}}",
         "reactionCount_other": "{{count}} reacciones de {{reaction}}",
         "reactionCount_many": "{{count}} reacciones de {{reaction}}",
-        "filesViewed_one": "{{viewed}} / {{count}} archivo visto",
-        "filesViewed_other": "{{viewed}} / {{count}} archivos vistos",
-        "filesViewed_many": "{{viewed}} / {{count}} archivos vistos",
         "updatedRelativeTime": "actualizado {{time}}",
         "authorOpenedThisIssue": "<author/> abrió este issue",
         "middotUpdatedRelativeTime": "· actualizado {{time}}",
@@ -3474,9 +3417,7 @@
         "ae9a38fd4a": "Eliminar revisor {{value0}}",
         "acbd110867": "Cargando revisores",
         "00d3be6bcd": "Revisores",
-        "f4a4b3fd9f": "Editó estos archivos recientemente",
         "41d275d3ec": "Solicitar revisor {{value0}}",
-        "36b514a457": "Cancelar solicitud de revisor {{value0}}",
         "c798fa0ec7": "No se pudo eliminar al revisor",
         "1e6d089420": "Revisores eliminados",
         "2c1d93da43": "Revisor eliminado",
@@ -4521,7 +4462,6 @@
             "dirtyGit": "Git con cambios",
             "unpushedCommits": "Confirmaciones sin enviar",
             "gitUnknown": "Git desconocido",
-            "gitStatusUnknown": "Estado de Git desconocido",
             "noUnpushedCommits": "Sin confirmaciones sin enviar",
             "unpushedCommitsCount": "Confirmaciones sin enviar: {{value0}}",
             "uncommittedChanges": "Cambios sin confirmar",
@@ -4568,16 +4508,6 @@
         "dialog": {
           "f26c4baeda": "Cerrar",
           "minimize": "Minimizar"
-        },
-        "repo": {
-          "multi": {
-            "combobox": {
-              "4471d4a1c0": "Ningún proyecto coincide con tu búsqueda.",
-              "bfd8ce21c6": "Todos los proyectos",
-              "a58a0cd100": "Buscar proyectos...",
-              "65a3dae41d": "Sin proyectos"
-            }
-          }
         },
         "sheet": {
           "1189e9fe0a": "Cerrar"
@@ -7883,7 +7813,6 @@
           "runtimeHostProject": "Proyecto en {{hostName}}"
         },
         "newExternalWorktreesInboxActions": {
-          "a11c2f6d89": "No se pudieron mantener ocultos los worktrees externos. Inténtalo de nuevo.",
           "b7e4d1a062": "No se pudieron importar los worktrees externos. Inténtalo de nuevo.",
           "c94f0b3a15": "No se pudieron ocultar permanentemente los worktrees externos. Inténtalo de nuevo."
         },
@@ -8250,9 +8179,6 @@
           "showMore_many": "Mostrar {{count}} líneas más"
         },
         "projectOrderSaveFailed": "No se pudo guardar el orden completo de los proyectos",
-        "workspaceKanbanStatusLane": {
-          "newWorkspaceInStatus": "Nuevo espacio de trabajo en {{status}}"
-        },
         "AddProjectMenu": {
           "changeProjectHost": "Host del proyecto: {{host}}",
           "projectHost": "Host del proyecto",
@@ -9731,11 +9657,6 @@
           "6ef71985da": "Sin punto final",
           "ed3e3f069d": "Esto elimina el servidor guardado de Mio. No cambia el host predeterminado para proyectos nuevos.",
           "d25f0688b1": "Eliminar",
-          "9a91c4a0eb": "Compatible",
-          "86ed75bec8": "Actualizar servidor",
-          "62ac182a27": "Actualizar cliente",
-          "c8791efc45": "Estado no disponible",
-          "5120beaac6": "Comprobando…",
           "4b5c6d7e8f": "No se informaron capacidades",
           "hostModelCapabilityUnknown": "Soporte de modelo de host: comprobando capacidades del servidor",
           "hostModelCapabilitySupported": "Soporte de modelo de host: listo",
@@ -14923,7 +14844,6 @@
             "286dbda4d6": "Reintentar",
             "476b77745b": "Cambiar referencia base",
             "ed34038d0d": "Actualizar comparación de ramas",
-            "493f963029": "Cambiar ref base",
             "a9bf7c171a": "Falló el commit",
             "011f9713fc": "Commit bloqueado",
             "cc199ccc5f": "Más commits y acciones remotas",
@@ -15112,10 +15032,6 @@
             "noteCount_one": "{{count}} nota",
             "noteCount_other": "{{count}} notas",
             "noteCount_many": "{{count}} notas",
-            "comparingAgainstRef": "Comparando con {{ref}}",
-            "commitsAheadShort_one": "{{count}} por delante",
-            "commitsAheadShort_other": "{{count}} por delante",
-            "commitsAheadShort_many": "{{count}} por delante",
             "unresolvedConflictOfKind": "Conflicto sin resolver ({{kind}})",
             "unresolvedConflict": "Conflicto sin resolver",
             "locallyResolvedConflictOfKind": "Conflicto resuelto localmente ({{kind}})",
@@ -15805,13 +15721,6 @@
                       "7a04c6f8b3": "Generado"
                     }
                   }
-                }
-              },
-              "compare": {
-                "summary": {
-                  "commitsAhead_one": "{{count}} commit por delante de {{ref}}",
-                  "commitsAhead_other": "{{count}} commits por delante de {{ref}}",
-                  "commitsAhead_many": "{{count}} commits por delante de {{ref}}"
                 }
               },
               "conflict": {
@@ -17700,7 +17609,6 @@
           "invalidSyntax": "Sintaxis de Mermaid no válida"
         },
         "MonacoEditor": {
-          "68cb83f4a7": "Agregar nota sobre el texto seleccionado",
           "largePasteTooLarge": "El contenido pegado es demasiado grande."
         },
         "NotesSendMenu": {
@@ -18197,12 +18105,6 @@
           "commitWithSubject": "Commit {{ref}}: {{subject}}",
           "commit": "Commit {{ref}}",
           "commitDiffFallback": "Diff de commit"
-        },
-        "conflictMarkers": {
-          "currentChange": "Cambio actual",
-          "commonAncestor": "Ancestro común",
-          "incomingChange": "Cambio entrante",
-          "endConflict": "Fin del conflicto"
         },
         "richMarkdownImageInsert": {
           "hostUnverified": "No se pudo verificar a qué host pertenece este archivo. Vuelve a abrirlo e inténtalo de nuevo."
@@ -20158,7 +20060,6 @@
         "activityQuestion": "Esperando tu respuesta: {{value0}}",
         "activitySubagentOne": "Subagente en ejecución: {{value0}}",
         "activityUnnamed": "sin nombre",
-        "workspaceSelectedCount": "{{value0}} de {{value1}}",
         "collapseNode": "Contraer {{value0}}",
         "expandNode": "Expandir {{value0}}",
         "activitySubagentCount_one": "{{count}} subagente en ejecución",
@@ -22944,8 +22845,6 @@
           "measuringSizesProgress": "Escaneando {{value0}}/{{value1}}",
           "measuringSizes": "Escaneando tamaños",
           "measureSizesFailed": "No se pudieron escanear los tamaños de los espacios de trabajo",
-          "gitStatusCheckFailed": "Falló la comprobación del estado de Git",
-          "gitStatusUnverified": "No se pudo verificar el estado de Git",
           "deleteAnyway": "Eliminar de todos modos",
           "appliedFilters": "Filtros aplicados",
           "removeFilter": "Quitar filtro {{value0}}",
@@ -24691,9 +24590,6 @@
       "resetViewport": "Restablecer el tamaño de la ventana gráfica",
       "findOnPage": "Buscar en la página",
       "profile": "Perfil"
-    },
-    "loadStall": {
-      "waitingForHost": "Esperando a {{host}}…"
     },
     "profileCookieClear": {
       "label": "Cookies",
@@ -27055,26 +26951,6 @@
       "other": "Otro estado guardado de la app"
     },
     "startupFailure": {
-      "noneFound": "(no se encontró ninguna)",
-      "sqlitePath": "Ruta de SQLite: {{path}}",
-      "sectionsDamaged": "Parte del estado guardado de este perfil está dañada: {{sections}}. Todo lo demás está intacto.",
-      "repairCommand": "Detén Mio y ejecuta `{{command}}` para reparar solo las partes dañadas y conservar todo lo demás. Mio guarda una copia del archivo dañado.",
-      "restoreWholeBackup": "Para restaurar una copia de seguridad completa en su lugar, ejecuta `{{exportsCommand}}` y luego `{{rollbackCommand}}`.",
-      "sqliteUnreadable": "Mio no puede abrir el perfil activo de forma segura porque su estado SQLite no se puede leer.",
-      "legacyJsonPath": "Ruta del JSON heredado: {{path}}",
-      "retainedBackups": "Copias de seguridad de SQLite conservadas:",
-      "retainedExports": "Exportaciones JSON conservadas:",
-      "chooseRecoveryArtifact": "Cierra Mio, ejecuta `{{command}}` y elige un elemento de recuperación que sepas que está en buen estado.",
-      "restoreCommands": "Restaura SQLite con `{{backupCommand}}` o una exportación JSON con `{{revisionCommand}}`.",
-      "authorityAmbiguous": "Mio no puede determinar de forma segura qué estado del perfil es el válido: {{detail}}",
-      "authorityBothPreserved": "Una versión anterior puede haber modificado el archivo JSON. Ambas copias se conservan; ninguna se selecciona automáticamente.",
-      "authorityCopyFirst": "Cierra Mio y copia el directorio del perfil antes de elegir qué estado conservar.",
-      "authorityKeepJson": "Para conservar el JSON actual, incluidos los cambios de una versión anterior, ejecuta `{{command}}`. Esto archiva ambas copias sin fusionar su contenido.",
-      "authorityInspect": "Ejecuta `{{command}}` para inspeccionar los puntos de recuperación conservados.",
-      "authorityRestore": "Usa `{{backupCommand}}` o `{{revisionCommand}}` solo después de seleccionar el estado que quieres restaurar.",
-      "newerSchema": "Este perfil se guardó con una versión más reciente de Mio. Ábrelo con esa versión o una posterior. Tu perfil no se ha modificado.",
-      "revisionConflict": "El perfil activo cambió mientras Mio se iniciaba. Cierra los demás procesos de Mio que usan este perfil y reinicia Mio.",
-      "writerUnavailable": "Mio no pudo iniciar el guardado del perfil. Reinicia Mio; si el problema continúa, repara o reinstala esta versión.",
       "publicationUnavailable": "Mio no pudo guardar el estado del perfil de forma segura en {{directory}}.",
       "publicationNeedsHardLinks": "Esta ubicación debe admitir enlaces duros y Mio necesita permiso para crearlos.",
       "publicationMoveData": "Cierra Mio y miod antes de comprobar los permisos de la carpeta o mover todo el directorio de datos de Mio a un sistema de archivos local que permita la escritura y admita enlaces duros, como APFS, NTFS o ext4.",

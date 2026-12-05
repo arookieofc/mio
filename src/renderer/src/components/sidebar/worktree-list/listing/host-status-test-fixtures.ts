@@ -50,40 +50,6 @@ export function ssh(status: SshConnectionStatus, targetId = 'target') {
   return { targetId, status, error: null, reconnectAttempt: 0 }
 }
 
-export function countArrayEntries<T>(values: readonly T[], visit: () => void): T[] {
-  const entries = [...values]
-  for (let index = 0; index < entries.length; index++) {
-    const entry = entries[index]!
-    Object.defineProperty(entries, index, {
-      get: () => {
-        visit()
-        return entry
-      }
-    })
-  }
-  return entries
-}
-export function countMapEntries<K, V>(values: ReadonlyMap<K, V>, visit: () => void): Map<K, V> {
-  const entries = new Map(values)
-  const keys = entries.keys.bind(entries)
-  const items = entries.values.bind(entries)
-  entries.keys = function* () {
-    for (const key of keys()) {
-      visit()
-      yield key
-    }
-    return undefined
-  }
-  entries.values = function* () {
-    for (const item of items()) {
-      visit()
-      yield item
-    }
-    return undefined
-  }
-  return entries
-}
-
 export const repo = { ...makeRepo(), executionHostId: 'runtime:A' as const, connectionId: 'target' }
 export const repoMap = new Map<string, Repo>([[repo.id, repo]])
 export const worktree = makeWorktree('workspace', 'Workspace', {

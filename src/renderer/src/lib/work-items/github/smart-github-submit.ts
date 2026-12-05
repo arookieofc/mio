@@ -1,3 +1,4 @@
+import { pruneExpiringMap } from '../../../../../shared/cache/expiring-map'
 import type { GitHubWorkItem } from '../../../../../shared/github/work-items/work-item-types'
 import type { GitPushTarget } from '../../../../../shared/worktree/types'
 import {
@@ -73,18 +74,7 @@ type SmartGitHubSubmitLookupCacheEntry = {
 const smartGitHubSubmitLookupCache = new Map<string, SmartGitHubSubmitLookupCacheEntry>()
 
 function pruneSmartGitHubSubmitLookupCache(now: number): void {
-  for (const [key, entry] of smartGitHubSubmitLookupCache) {
-    if (entry.expiresAt <= now) {
-      smartGitHubSubmitLookupCache.delete(key)
-    }
-  }
-  while (smartGitHubSubmitLookupCache.size > SMART_GITHUB_SUBMIT_LOOKUP_CACHE_MAX_ENTRIES) {
-    const oldestKey = smartGitHubSubmitLookupCache.keys().next().value
-    if (oldestKey === undefined) {
-      return
-    }
-    smartGitHubSubmitLookupCache.delete(oldestKey)
-  }
+  pruneExpiringMap(smartGitHubSubmitLookupCache, SMART_GITHUB_SUBMIT_LOOKUP_CACHE_MAX_ENTRIES, now)
 }
 
 export function getSmartGitHubSubmitIntent(input: string): SmartGitHubSubmitIntent | null {

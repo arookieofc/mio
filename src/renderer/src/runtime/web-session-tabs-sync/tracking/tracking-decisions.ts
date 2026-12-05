@@ -47,14 +47,6 @@ function isHostMirroredWorktree(worktreeId: string): boolean {
   return worktreeId !== FLOATING_TERMINAL_WORKTREE_ID
 }
 
-export function shouldApplyWebSessionTabsSnapshot(
-  snapshot: RuntimeMobileSessionTabsResult,
-  environmentId: string,
-  runtimeId?: string
-): boolean {
-  return decideWebSessionTabsSnapshot(snapshot, environmentId, runtimeId).apply
-}
-
 export function decideWebSessionTabsSnapshot(
   snapshot: RuntimeMobileSessionTabsResult,
   environmentId: string,

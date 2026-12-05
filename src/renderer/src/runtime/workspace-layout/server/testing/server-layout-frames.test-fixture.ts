@@ -20,9 +20,7 @@ import type { AppState } from '@/store/types'
 import type { RuntimeLayoutStreamStatus } from '../../frames/runtime-layout-client'
 import type { PublicKnownRuntimeEnvironment } from '../../../../../../shared/remote-runtime/host-catalog/runtime-environments'
 import { publicRuntimeEnvironment } from '../../../rpc/testing/paired-runtime-environment-test-fixture'
-import { createTestStore } from '../../../../store/testing/app-store-test-fixture'
-import { installServerLayoutFrames } from '../server-layout-frames'
-import { applyWebSessionTabsSnapshotWithContext } from '../../../web-session-tabs-sync/snapshots/apply-snapshot'
+import type { createTestStore } from '../../../../store/testing/app-store-test-fixture'
 
 export const ENV = 'web-env-1'
 export const WT = 'repo::/worktree'
@@ -149,22 +147,6 @@ export function runtimeEnvironment(
   return publicRuntimeEnvironment({ id, runtimeId, pairingRevision })
 }
 
-type MirrorStore = {
-  getState: () => AppState
-  setState: (patch: Partial<AppState>) => void
-}
-
-/** Applies one session.tabs snapshot the way the mirror commits it. */
-export function mirrorSnapshot(
-  store: MirrorStore,
-  environmentId: string,
-  snapshot: RuntimeMobileSessionTabsResult
-): void {
-  store.setState(
-    applyWebSessionTabsSnapshotWithContext(store.getState(), snapshot, environmentId, NOW)
-  )
-}
-
 export type FakeLayoutStream = {
   target: RuntimeClientTarget
   onFrame: (frame: WorkspaceLayoutChangeFrame) => void
@@ -172,53 +154,6 @@ export type FakeLayoutStream = {
   onPosition: ((seq: number) => void) | undefined
   close: () => void
   closed: boolean
-}
-
-/** Every layout subscription the code under test opened, in order. */
-export function createFakeLayoutStreams() {
-  const all: FakeLayoutStream[] = []
-  const subscribe = (
-    target: RuntimeClientTarget,
-    _params: unknown,
-    onFrame: FakeLayoutStream['onFrame'],
-    onStatus: FakeLayoutStream['onStatus'],
-    onPosition?: (seq: number) => void
-  ): { close: () => void } => {
-    const stream: FakeLayoutStream = {
-      target,
-      onFrame,
-      onStatus,
-      onPosition,
-      closed: false,
-      close: () => {
-        stream.closed = true
-      }
-    }
-    all.push(stream)
-    return { close: () => stream.close() }
-  }
-  const of = (environmentId: string): FakeLayoutStream[] =>
-    all.filter(
-      (stream) =>
-        stream.target.kind === 'environment' && stream.target.environmentId === environmentId
-    )
-  /** The one open stream to a server; throws unless exactly one is open. */
-  const openTo = (environmentId: string): FakeLayoutStream => {
-    const open = of(environmentId).filter((stream) => !stream.closed)
-    if (open.length !== 1) {
-      throw new Error(`expected one open stream to ${environmentId}, found ${open.length}`)
-    }
-    return open[0]!
-  }
-  /** Delivers a frame as the client does: the frame, then its position. */
-  const send = (stream: FakeLayoutStream, frame: WorkspaceLayoutChangeFrame): void => {
-    stream.onFrame(frame)
-    const seq = 'seq' in frame ? frame.seq : undefined
-    if (seq !== undefined) {
-      stream.onPosition?.(seq)
-    }
-  }
-  return { all, subscribe, of, openTo, send }
 }
 
 export const settle = () => new Promise<void>((resolve) => setTimeout(resolve, 0))
@@ -255,47 +190,6 @@ export const SERVER_LAYOUT = serverLayout([
 ])
 
 export type TestStore = ReturnType<typeof createTestStore>
-
-/** The reachable servers and workspace owners a test's mocks read, and its installed managers. */
-export function createServerHarness(mocks: { owners: Map<string, string> }) {
-  const installs: (() => void)[] = []
-  return {
-    /** The paired servers, and what each one's verified status advertises. */
-    setServers: (store: TestStore, servers: Server[]): void => {
-      store.setState({
-        runtimeEnvironments: servers.map((server) =>
-          runtimeEnvironment(server.environmentId, server.runtimeId, server.pairingRevision ?? 1)
-        ),
-        runtimeStatusByEnvironmentId: new Map(
-          servers.map((server) => [
-            server.environmentId,
-            runtimeStatusEntry(
-              server.runtimeId,
-              server.capable,
-              server.disconnected,
-              server.reopensHeldPanes
-            )
-          ])
-        )
-      })
-    },
-    /** A store whose WT mirrors ENV's one terminal, bound to `terminal-1`. */
-    mirroredStore: (): TestStore => {
-      const store = createTestStore()
-      mocks.owners.set(WT, ENV)
-      mirrorSnapshot(store, ENV, sessionTabs([surface('host-tab-1', LEAF_ID, 'terminal-1')], 1))
-      return store
-    },
-    install: (store: TestStore): void => {
-      installs.push(installServerLayoutFrames(store))
-    },
-    uninstallAll: (): void => {
-      for (const uninstall of installs.splice(0)) {
-        uninstall()
-      }
-    }
-  }
-}
 
 /** A sender's opening snapshot with the stream epoch its records frames carry. */
 export function senderSnapshot(

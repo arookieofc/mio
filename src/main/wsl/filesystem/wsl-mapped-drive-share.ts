@@ -110,69 +110,6 @@ export async function resolveWslMappedDrivePath(
 /** What a drive letter maps to right now; `unverifiable` when Windows didn't answer in time. */
 export type WslMappedDriveRead = { share: string | null } | 'unverifiable'
 
-type FreshLookup = { serial: number; settled: Promise<WslMappedDriveRead> }
-// Serials order fresh lookups, so a request can tell one started after it from an older one.
-let freshSerial = 0
-const freshLookups = new Map<string, FreshLookup>()
-
-function startFreshLookup(key: string, deps: WslMappedDriveShareDeps): FreshLookup {
-  const entry: FreshLookup = {
-    serial: ++freshSerial,
-    settled: deps.realpathRoot(`${key}:\\`).then(
-      (real) => ({ share: rememberWslMappedDriveRead(key, real, deps.now()) }),
-      // No such drive, or not one Windows can resolve: nowhere, unless last known in WSL.
-      (): WslMappedDriveRead =>
-        rememberWslMappedDriveFailure(key, deps.now()) ? 'unverifiable' : { share: null }
-    )
-  }
-  freshLookups.set(key, entry)
-  void entry.settled.finally(() => {
-    if (freshLookups.get(key) === entry) {
-      freshLookups.delete(key)
-    }
-  })
-  return entry
-}
-
-/** Joins a lookup started after `after`; waits out an older one rather than stack another. */
-async function freshAnswer(
-  key: string,
-  deps: WslMappedDriveShareDeps,
-  after: number
-): Promise<WslMappedDriveRead> {
-  for (;;) {
-    const current = freshLookups.get(key)
-    if (!current) {
-      return startFreshLookup(key, deps).settled
-    }
-    if (current.serial > after) {
-      return current.settled
-    }
-    await current.settled
-  }
-}
-
-/**
- * Asks Windows again, bypassing the cache, for a decision that rewrites saved state: a drive
- * remapped within the cache's minute must not move a project into another distro or folder.
- * Concurrent reads of a letter share one lookup, so a hung share pins one fs thread.
- */
-export async function readWslMappedDriveShareNow(
-  letter: string,
-  deps: WslMappedDriveShareDeps = defaultDeps,
-  timeoutMs: number = deps.timeoutMs
-): Promise<WslMappedDriveRead> {
-  if (deps.platform !== 'win32' || !/^[A-Za-z]$/.test(letter)) {
-    return { share: null }
-  }
-  let timer: ReturnType<typeof setTimeout> | undefined
-  const timeout = new Promise<'unverifiable'>((resolve) => {
-    timer = setTimeout(() => resolve('unverifiable'), timeoutMs)
-  })
-  const answer = freshAnswer(letter.toUpperCase(), deps, freshSerial)
-  return Promise.race([answer, timeout]).finally(() => clearTimeout(timer))
-}
-
 /**
  * The letter's last answer, classifying an unknown or stale letter with one bounded, cached
  * lookup. When that doesn't settle (or fails) and the letter was last known in WSL, that answer

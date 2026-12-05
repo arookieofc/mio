@@ -51,11 +51,9 @@ const linear = createConnectorHostState<BotLinearView>({
     view.status === 'ready' ? connectorReturnUrl('linear', view.linear.installUrl) : null
 })
 
-export const readBotLinear = linear.read
 export const refreshBotLinear = linear.refresh
 /** Follows the host's Linear until its links or installs change, e.g. while an admin installs. */
 export const awaitLinearChange = linear.awaitChange
 export const useBotLinearRead = linear.useRead
 export const useBotLinear = linear.useView
 export const useLinearAwait = linear.useAwait
-export const readLinearAwait = linear.readAwait

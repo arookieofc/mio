@@ -1,4 +1,4 @@
-import { compareAppVersions, isValidAppVersion } from '../app-lifecycle/identity/app-version'
+import { isValidAppVersion } from '../app-lifecycle/identity/app-version'
 
 export type ReleaseChannel = 'stable' | 'rc' | 'hourly' | 'daily' | 'adhoc'
 
@@ -9,14 +9,6 @@ export const RELEASE_CHANNELS: readonly ReleaseChannel[] = [
   'daily',
   'adhoc'
 ]
-
-export const RELEASE_CHANNEL_LABELS: Readonly<Record<ReleaseChannel, string>> = {
-  stable: 'Stable',
-  rc: 'RC',
-  hourly: 'Hourly',
-  daily: 'Daily',
-  adhoc: 'Adhoc'
-}
 
 /** Keep dev tags out of the 10-entry main releases feed, where hourlies would evict stable/RC updates. */
 export const HOURLY_RELEASE_REPO = 'stablyai/orca-hourly'
@@ -183,49 +175,6 @@ export function getReleaseNotesUrlForVersion(version: string | null): string {
     : `https://github.com/${repo}/releases`
 }
 
-/** Require each platform’s updater manifest: missing/in-progress platform legs must not offer picker entries whose downloads 404. */
-const PLATFORM_UPDATE_MANIFESTS: Partial<Record<NodeJS.Platform, readonly string[]>> = {
-  darwin: ['latest-mac.yml'],
-  win32: ['latest.yml'],
-  // Both, because one release carries x64 and arm64 and either makes it installable.
-  linux: ['latest-linux.yml', 'latest-linux-arm64.yml']
-}
-
-export function getUpdateManifestNamesForPlatform(platform: NodeJS.Platform): readonly string[] {
-  return PLATFORM_UPDATE_MANIFESTS[platform] ?? []
-}
-
-/** True when the release carries an artifact this platform's updater can install. */
-export function hasInstallableArtifactForPlatform(
-  platform: NodeJS.Platform,
-  assetNames: readonly string[]
-): boolean {
-  const manifests = getUpdateManifestNamesForPlatform(platform)
-  // Unknown platforms should fail with a download explanation rather than an empty picker.
-  if (manifests.length === 0) {
-    return true
-  }
-  return manifests.some((manifest) => assetNames.includes(manifest))
-}
-
-/** Match electron-builder’s runnable installer names for manual bootstrap when in-app switching cannot work. */
-const PLATFORM_INSTALLER_PATTERNS: Partial<Record<NodeJS.Platform, RegExp>> = {
-  darwin: /\.dmg$/i,
-  win32: /windows-setup\.exe$/i,
-  linux: /\.AppImage$/i
-}
-
-export function findInstallerAssetName(
-  platform: NodeJS.Platform,
-  assetNames: readonly string[]
-): string | null {
-  const pattern = PLATFORM_INSTALLER_PATTERNS[platform]
-  if (!pattern) {
-    return null
-  }
-  return assetNames.find((name) => pattern.test(name)) ?? null
-}
-
 export type ReleaseBuild = {
   tag: string
   version: string
@@ -236,30 +185,4 @@ export type ReleaseBuild = {
   releaseUrl: string
   /** Platform installer, null when unpublished; signed Windows builds use this to bootstrap unsigned dev channels. */
   installerUrl: string | null
-}
-
-/** Newest first, so the picker's first row is always the channel's current tip. */
-export function sortReleaseBuildsNewestFirst(builds: ReleaseBuild[]): ReleaseBuild[] {
-  return [...builds].sort((left, right) => {
-    // Branches can predate current main’s base version; use dev build time rather than semver for picker recency.
-    const leftStamp = parseDevBuildStamp(left.version)?.getTime() ?? null
-    const rightStamp = parseDevBuildStamp(right.version)?.getTime() ?? null
-    if (leftStamp !== null && rightStamp !== null && leftStamp !== rightStamp) {
-      return rightStamp - leftStamp
-    }
-
-    if (hasDedicatedReleaseRepo(left.channel) && hasDedicatedReleaseRepo(right.channel)) {
-      const leftPublished = left.publishedAt ? Date.parse(left.publishedAt) : Number.NaN
-      const rightPublished = right.publishedAt ? Date.parse(right.publishedAt) : Number.NaN
-      if (
-        Number.isFinite(leftPublished) &&
-        Number.isFinite(rightPublished) &&
-        leftPublished !== rightPublished
-      ) {
-        return rightPublished - leftPublished
-      }
-    }
-
-    return compareAppVersions(right.version, left.version)
-  })
 }

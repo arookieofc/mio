@@ -64,10 +64,6 @@ export function registerTauriBrowserCdpEventSink(
   eventSinks.set(event, sink)
 }
 
-export function unregisterTauriBrowserCdpEventSink(event: string): void {
-  eventSinks.delete(event)
-}
-
 function buffersFor(browserPageId: string): PageLogBuffers {
   const existing = pageBuffers.get(browserPageId)
   if (existing) {

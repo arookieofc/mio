@@ -1,7 +1,6 @@
 import { EventEmitter } from 'node:events'
 import { vi, type Mock } from 'vitest'
 import type { ProviderRateLimits } from '../../../shared/agent-usage/rate-limits/rate-limit-types'
-import type { RateLimitService } from './rate-limit-service'
 import { fetchCodexRateLimits } from '../providers/codex/codex-fetcher'
 import { fetchGeminiRateLimits } from '../providers/gemini/gemini-usage-fetcher'
 import { fetchKimiRateLimits } from '../providers/kimi/kimi-fetcher'
@@ -46,20 +45,6 @@ export function okProvider(
     updatedAt,
     error: null,
     status: 'ok'
-  }
-}
-
-export function errorProvider(
-  provider: ProviderRateLimits['provider'],
-  message: string
-): ProviderRateLimits {
-  return {
-    provider,
-    session: null,
-    weekly: null,
-    updatedAt: Date.now(),
-    error: message,
-    status: 'error'
   }
 }
 
@@ -116,8 +101,6 @@ export function resetRateLimitProviderMocks(): void {
   vi.mocked(readCursorAuthSession).mockResolvedValue({ status: 'missing' })
 }
 
-type RateLimitWindow = Parameters<RateLimitService['attach']>[0]
-
 export type FakeWindowWebContents = {
   send: Mock<(channel: string, ...args: unknown[]) => void>
 }
@@ -146,10 +129,6 @@ export class FakeRateLimitWindow extends EventEmitter {
   isFocused(): boolean {
     return this.focused
   }
-}
-
-export function asRateLimitWindow(window: FakeRateLimitWindow): RateLimitWindow {
-  return window as unknown as RateLimitWindow
 }
 
 export async function flushMicrotasks(times = 4): Promise<void> {

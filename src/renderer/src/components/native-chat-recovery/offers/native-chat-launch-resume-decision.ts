@@ -32,9 +32,3 @@ export function useNativeChatLaunchResumePending(): boolean {
   const autoResume = useAppStore((state) => state.settings?.nativeChatResumeWorkOnRestart)
   return !launchDecided && autoResume !== false
 }
-
-/** @internal - tests need a clean module between cases. */
-export function _resetNativeChatLaunchResumeDecision(): void {
-  decided = false
-  listeners.clear()
-}

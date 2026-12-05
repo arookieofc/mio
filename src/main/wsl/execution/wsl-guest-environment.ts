@@ -174,10 +174,3 @@ export function invalidateWslGuestEnvironment(distro?: string, all = false): voi
   retryAfter.delete(key)
   probedWithBudget.delete(key)
 }
-
-/** Test-only: the cached value without probing. */
-export function peekWslGuestEnvironment(
-  distro: string | undefined
-): WslGuestEnvironment | undefined {
-  return resolved.get(cacheKey(distro))
-}

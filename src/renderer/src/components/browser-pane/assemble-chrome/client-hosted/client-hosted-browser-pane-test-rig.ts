@@ -13,24 +13,6 @@ export type PaneChannel<T> = {
   emit: (event: T) => void
 }
 
-export function paneChannel<T>(): PaneChannel<T> {
-  let listeners: Listener<T>[] = []
-  return {
-    subscribe: (callback) => {
-      listeners.push(callback)
-      return () => {
-        listeners = listeners.filter((entry) => entry !== callback)
-      }
-    },
-    emit: (event) => {
-      // A listener that unsubscribes mid-emit must not shorten the list being walked.
-      for (const listener of listeners.slice()) {
-        listener(event)
-      }
-    }
-  }
-}
-
 /** Provide inert defaults for every mount subscription so new preload channels do not break unrelated tests. */
 export function installClientHostedPaneApi(overrides?: {
   browser?: Record<string, unknown>

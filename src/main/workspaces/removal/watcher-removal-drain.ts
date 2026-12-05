@@ -1,8 +1,6 @@
 // One absolute removal deadline bounds all install/unsubscribe drains, including wedged native subscriptions.
 
 export const WATCHER_REMOVAL_DRAIN_BUDGET_MS = 60_000
-// Reserve time for the final unsubscribe that releases native handles on slow Windows/WSL hosts.
-export const WATCHER_REMOVAL_FINAL_DRAIN_RESERVE_MS = 10_000
 
 export type WatcherRemovalDeadline = {
   remainingMs(reserveMs?: number): number

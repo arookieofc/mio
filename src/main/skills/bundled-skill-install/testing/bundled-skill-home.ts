@@ -15,7 +15,6 @@ import {
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { expect } from 'vitest'
-import type { BundledSkillPlan } from '../../../../shared/skills/bundled/bundled-skill-plan'
 import type { SkillInstallProviderId } from '../../../../shared/skills/installation/skill-install-providers'
 import type { BundledSkillSource } from '../bundled-skill-sources'
 import type { BundledSkillFilesystem } from '../bundled-skill-filesystem'
@@ -88,11 +87,6 @@ export async function writeCopy(path: string, text: string, extra: Record<string
   }
 }
 
-export async function writeNpxLock(home: SkillHome): Promise<void> {
-  await mkdir(join(home.home, '.agents'), { recursive: true })
-  await writeFile(home.lock, NPX_LOCK)
-}
-
 export function serviceInput(
   home: SkillHome,
   options: {
@@ -155,8 +149,4 @@ export async function previewAndInstall(input: BundledSkillServiceInput) {
     result.skills.map((skill) => skill.ops.map((op) => [op.path, op.kind, op.status]))
   ).toEqual(plan.skills.map((skill) => skill.ops.map((op) => [op.path, op.kind, 'done'])))
   return { plan, result }
-}
-
-export function opsOf(plan: BundledSkillPlan) {
-  return plan.skills[0].ops.map((op) => [op.path, op.kind, op.reason])
 }

@@ -458,6 +458,12 @@
       "requests_one": "{{count}} request",
       "requests_other": "{{count}} requests"
     },
+    "share": {
+      "error": {
+        "avatarRefused": "Mio Cloud refused the bot’s picture. Pick another picture, then try again.",
+        "unavailable": "Mio Cloud doesn’t accept bot shares yet."
+      }
+    },
     "skills": {
       "count_one": "{{count}} skill",
       "count_other": "{{count}} skills"

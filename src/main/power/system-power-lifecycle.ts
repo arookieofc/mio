@@ -41,24 +41,3 @@ export function subscribeSystemPowerLifecycle(listener: SystemPowerLifecycleList
   notifyListener(listener, state)
   return () => listeners.delete(listener)
 }
-
-export function publishSystemSuspend(): void {
-  state = 'suspended'
-  suspends += 1
-  generation += 1
-  for (const listener of Array.from(listeners)) {
-    if (listeners.has(listener)) {
-      notifyListener(listener, state)
-    }
-  }
-}
-
-export function publishSystemResume(): void {
-  state = 'awake'
-  generation += 1
-  for (const listener of Array.from(listeners)) {
-    if (listeners.has(listener)) {
-      notifyListener(listener, state)
-    }
-  }
-}

@@ -18,10 +18,6 @@ function createTrackedPathSpecMatcher(
   }
 }
 
-export function isTrackedPathSpec(filePath: string, trackedPaths: readonly string[]): boolean {
-  return createTrackedPathSpecMatcher(trackedPaths)(filePath)
-}
-
 export function partitionTrackedPathSpecs(
   filePaths: readonly string[],
   trackedPathSpecs: readonly string[]

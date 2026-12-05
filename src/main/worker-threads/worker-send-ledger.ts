@@ -41,23 +41,6 @@ const PRODUCED_BYTES = MAX_KIND + TEXT_BYTES
 // Bun's getHeapStatistics walks the heap (~7 ms a call); only the Bun unit-test shards run there.
 const UNDER_BUN = process.versions.bun !== undefined
 
-export type WorkerSendLedgerEntry = {
-  role: string
-  threadId: number
-  sends: number
-  /** Every send's walked bytes; a lower bound once a walk is cut short. */
-  producedBytes: number
-  lastAt: number
-  lastKind: string
-  lastItems: number
-  lastBytes: number
-  lastDepth: number
-  lastTruncated: boolean
-  maxKind: string
-  maxBytes: number
-  heapUsedMB: number
-}
-
 function sharedLedger(): SharedArrayBuffer | undefined {
   const ledger = getEnvironmentData(LEDGER_KEY)
   return ledger instanceof SharedArrayBuffer ? ledger : undefined
@@ -74,30 +57,11 @@ export function ensureWorkerSendLedger(): void {
   }
 }
 
-/** Main thread: where workers append sends large enough to take down the receiver. */
-export function setWorkerLargeSendLog(path: string): void {
-  if (isMainThread) {
-    setEnvironmentData(LARGE_SEND_LOG_KEY, path)
-  }
-}
-
 function writeText(view: DataView, offset: number, text: string): void {
   for (let index = 0; index < TEXT_BYTES; index += 1) {
     const code = index < TEXT_BYTES - 1 && index < text.length ? text.charCodeAt(index) : 0
     view.setUint8(offset + index, code > 0x7e || (code < 0x20 && code !== 0) ? 0x3f : code)
   }
-}
-
-function readText(view: DataView, offset: number): string {
-  let text = ''
-  for (let index = 0; index < TEXT_BYTES; index += 1) {
-    const code = view.getUint8(offset + index)
-    if (code === 0) {
-      break
-    }
-    text += String.fromCharCode(code)
-  }
-  return text
 }
 
 /** A full ledger records nothing more rather than share or steal a slot. */
@@ -177,39 +141,6 @@ function logLargeSend(path: string, role: string, shape: WorkerMessageShape): vo
     ...shape,
     heapUsedMB: Math.round(getHeapStatistics().used_heap_size / 2 ** 20)
   })
-}
-
-/** Readers may see a slot mid-write; every field is independently meaningful. */
-export function readWorkerSendLedger(): WorkerSendLedgerEntry[] {
-  const ledger = sharedLedger()
-  if (!ledger) {
-    return []
-  }
-  const owners = new Int32Array(ledger)
-  const entries: WorkerSendLedgerEntry[] = []
-  for (let slot = 0; slot < SLOTS; slot += 1) {
-    const owner = Atomics.load(owners, ownerIndex(slot))
-    if (owner === 0) {
-      continue
-    }
-    const view = new DataView(ledger, slot * SLOT_BYTES, SLOT_BYTES)
-    entries.push({
-      role: readText(view, ROLE),
-      threadId: owner,
-      sends: view.getFloat64(SENDS, true),
-      producedBytes: view.getFloat64(PRODUCED_BYTES, true),
-      lastAt: view.getFloat64(LAST_AT, true),
-      lastKind: readText(view, LAST_KIND),
-      lastItems: view.getFloat64(LAST_ITEMS, true),
-      lastBytes: view.getFloat64(LAST_BYTES, true),
-      lastDepth: view.getInt32(LAST_DEPTH, true),
-      lastTruncated: view.getInt32(LAST_TRUNCATED, true) === 1,
-      maxKind: readText(view, MAX_KIND),
-      maxBytes: view.getFloat64(MAX_BYTES, true),
-      heapUsedMB: Math.round(view.getFloat64(HEAP_USED, true) / 2 ** 20)
-    })
-  }
-  return entries
 }
 
 /**

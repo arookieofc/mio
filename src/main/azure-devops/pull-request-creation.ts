@@ -1,5 +1,10 @@
 import type { ExecutionHostId } from '../../shared/execution-host/execution-host'
 import { hostedReviewSshConnectionId } from '../source-control/hosted-review-execution-host'
+import {
+  classifyHostedPullRequestCreationError,
+  settleHostedReviewCreation,
+  settleHostedReviewCreationError
+} from '../source-control/hosted-review-creation-settlement'
 import { Buffer } from 'node:buffer'
 import type {
   CreateHostedReviewInput,
@@ -102,64 +107,12 @@ function azureBranchRef(branch: string): string {
   return `refs/heads/${branch.replace(/^refs\/heads\//, '')}`
 }
 
-function apiErrorMessage(error: unknown): string {
-  return error instanceof Error ? error.message : String(error)
-}
-
 function classifyCreateError(error: unknown): CreateHostedReviewResult {
-  const message = apiErrorMessage(error)
-  if (message) {
-    console.warn('createAzureDevOpsPullRequest failed:', message)
-  }
-  const lower = message.toLowerCase()
-  const status = error instanceof HostedReviewApiRequestError ? error.status : null
-  if (
-    status === 401 ||
-    status === 403 ||
-    lower.includes('unauthorized') ||
-    lower.includes('forbidden') ||
-    lower.includes('authentication')
-  ) {
-    return {
-      ok: false,
-      code: 'auth_required',
-      error:
-        'Create PR failed: Azure DevOps is not authenticated. Next step: set MIO_AZURE_DEVOPS_TOKEN in this environment.',
-      reason: 'auth_required'
-    }
-  }
-  if (status === 409 || lower.includes('already exists') || lower.includes('active pull request')) {
-    return {
-      ok: false,
-      code: 'already_exists',
-      error: 'A pull request already exists for this branch.',
-      reason: 'existing_review'
-    }
-  }
-  if (error instanceof HostedReviewApiRequestError && error.unconfirmed) {
-    return {
-      ok: false,
-      code: 'unknown_completion',
-      error: 'PR creation may have completed. Refreshing branch review state...',
-      reason: 'creation_unconfirmed'
-    }
-  }
-  if (status === 400 || status === 422 || lower.includes('validation')) {
-    return {
-      ok: false,
-      code: 'validation',
-      error:
-        'Create PR failed: Azure DevOps rejected the pull request. Check the base branch and branch state, then try again.',
-      reason: 'rejected'
-    }
-  }
-  return {
-    ok: false,
-    code: 'unknown',
-    error:
-      'Create PR failed: Azure DevOps could not create the pull request. Try again in a moment.',
-    reason: 'create_failed'
-  }
+  return classifyHostedPullRequestCreationError(error, {
+    provider: 'Azure DevOps',
+    tokenEnvironmentVariable: 'MIO_AZURE_DEVOPS_TOKEN',
+    existingReviewMarker: 'active pull request'
+  })
 }
 
 async function findExistingPullRequest(
@@ -245,35 +198,12 @@ export async function createAzureDevOpsPullRequest(
       }
     )
     const created = mapAzureDevOpsPullRequest(raw, 'neutral', repo.webBaseUrl)
-    if (created) {
-      return { ok: true, number: created.number, url: created.url }
-    }
-    const found = await findExistingPullRequest(repoPath, head, connectionId).catch(() => null)
-    return found
-      ? { ok: true, ...found }
-      : {
-          ok: false,
-          code: 'unknown_completion',
-          error: 'PR creation may have completed. Refreshing branch review state...',
-          reason: 'creation_unconfirmed'
-        }
+    return await settleHostedReviewCreation(created, () =>
+      findExistingPullRequest(repoPath, head, connectionId)
+    )
   } catch (error) {
-    const classified = classifyCreateError(error)
-    if (
-      !classified.ok &&
-      (classified.code === 'already_exists' || classified.code === 'unknown_completion')
-    ) {
-      const existing = await findExistingPullRequest(repoPath, head, connectionId).catch(() => null)
-      if (existing) {
-        return {
-          ok: false,
-          code: 'already_exists',
-          error: 'A pull request already exists for this branch.',
-          reason: 'existing_review',
-          existingReview: existing
-        }
-      }
-    }
-    return classified
+    return settleHostedReviewCreationError(classifyCreateError(error), () =>
+      findExistingPullRequest(repoPath, head, connectionId)
+    )
   }
 }

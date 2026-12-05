@@ -5,25 +5,11 @@ import { readWindowsProcessIdentityTableFresh } from '../../../windows/windows-p
 import { windowsJobObjectApi, type WindowsJobObjectApi } from '../../../windows/windows-job-object'
 import { childrenByParent, descendants } from './codex-shared-host-process-reading'
 
-/** Set once a shared server's tree could not be held in its job; Windows chats then keep their
- *  own server for the rest of the session, as with the setting off. */
-let sharingRefused = false
-/** When a check last found no native Codex to judge. One may be a crash; a second within this
- *  window turns sharing off. */
-let lastInconclusiveAt: number | null = null
-const INCONCLUSIVE_WINDOW_MS = 10 * 60_000
-
 /** A shared Windows server whose tree isn't in its job; its chat falls back to its own server. */
 export class CodexSharedServerUncontainedError extends Error {
   constructor() {
     super('codex shared app-server could not be held in its Windows job')
   }
-}
-
-/** Whether Windows chats may share a server: the addon has the job exports and no server has
- *  failed to be held in one. */
-export function windowsSharedServersAvailable(): boolean {
-  return !sharingRefused && windowsJobObjectApi() !== null
 }
 
 /** One kill-on-close job per shared Windows server. Job membership survives a parent's exit, so a
@@ -83,17 +69,6 @@ export class CodexSharedServerWindowsJob {
     }
     if (exited()) {
       throw new Error('codex shared app-server exited before it took chats')
-    }
-    // Native Codex crashing before its launcher's exit is seen looks like no chain at all.
-    // Monotonic, so a wall-clock change can't stretch or shrink the window.
-    const now = performance.now()
-    const repeated =
-      lastInconclusiveAt !== null && now - lastInconclusiveAt < INCONCLUSIVE_WINDOW_MS
-    if (verdict === 'inconclusive') {
-      lastInconclusiveAt = now
-    }
-    if (verdict === 'outside' || (verdict === 'inconclusive' && repeated)) {
-      sharingRefused = true
     }
     throw new CodexSharedServerUncontainedError()
   }

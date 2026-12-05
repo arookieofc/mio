@@ -9,50 +9,6 @@ import {
 } from '../../../runtime/rpc/testing/runtime-compatibility-test-fixture'
 import { clearRuntimeCompatibilityCache as clearRuntimeCompatibilityCacheForTests } from '../../../runtime/rpc/compatibility/runtime-compatibility-cache'
 
-export type BrowserMockApi = {
-  browser: {
-    sessionListProfiles: Mock
-    sessionCreateProfile: Mock
-    sessionDeleteProfile: Mock
-    sessionImportCookies: Mock
-    sessionImportCookiesForClientHost: Mock
-    sessionDetectBrowsers: Mock
-    sessionDetectBrowsersForClientHost: Mock
-    sessionImportFromBrowser: Mock
-    sessionImportFromBrowserForClientHost: Mock
-    sessionClearCookies: Mock
-    sessionClearCookiesForClientHost: Mock
-    sessionClearCookiesForSshHost: Mock
-    notifyActiveTabChanged: Mock
-  }
-  runtimeEnvironments: { call: Mock }
-}
-
-export function createBrowserMockApi(runtimeEnvironmentTransportCall: Mock): BrowserMockApi {
-  return {
-    browser: {
-      sessionListProfiles: vi.fn().mockResolvedValue([]),
-      sessionCreateProfile: vi.fn().mockResolvedValue(null),
-      sessionDeleteProfile: vi.fn().mockResolvedValue(false),
-      sessionImportCookies: vi.fn().mockResolvedValue({ ok: false, reason: 'canceled' }),
-      sessionImportCookiesForClientHost: vi.fn().mockResolvedValue(null),
-      sessionDetectBrowsers: vi.fn().mockResolvedValue([]),
-      // Why: null means this desktop hosts no pages for the server, so the RPC path runs.
-      sessionDetectBrowsersForClientHost: vi.fn().mockResolvedValue(null),
-      sessionImportFromBrowser: vi.fn().mockResolvedValue({ ok: false, reason: 'canceled' }),
-      // Why: null means this desktop hosts no pages for the server, so the RPC path runs.
-      sessionImportFromBrowserForClientHost: vi.fn().mockResolvedValue(null),
-      sessionClearCookies: vi.fn().mockResolvedValue(false),
-      sessionClearCookiesForClientHost: vi.fn().mockResolvedValue(null),
-      sessionClearCookiesForSshHost: vi.fn().mockResolvedValue(false),
-      notifyActiveTabChanged: vi.fn().mockResolvedValue(undefined)
-    },
-    runtimeEnvironments: {
-      call: runtimeEnvironmentTransportCall
-    }
-  }
-}
-
 export function createTestStore() {
   return create<AppState>()(
     (...a) =>
@@ -82,10 +38,6 @@ export function createTestStore() {
         ...createBrowserSlice(...a)
       }) as unknown as AppState
   )
-}
-
-export function settingsWithRuntime(id: string): AppState['settings'] {
-  return { activeRuntimeEnvironmentId: id } as AppState['settings']
 }
 
 export function runtimeStatuses(capabilities: string[]): AppState['runtimeStatusByEnvironmentId'] {

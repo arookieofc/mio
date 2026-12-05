@@ -206,9 +206,6 @@ export function useTaskPageLinearCustomViewEffects(model: TaskPageLinearInMioEff
   ])
   return model
 }
-export type TaskPageLinearCustomViewEffectsModel = ReturnType<
-  typeof useTaskPageLinearCustomViewEffects
->
 
 export const LINEAR_CUSTOM_VIEW_MODELS = [
   'issue',

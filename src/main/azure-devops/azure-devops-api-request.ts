@@ -12,12 +12,6 @@ export const AZURE_DEVOPS_MAX_REQUEST_ATTEMPTS = API_VERSIONS.length + 1
 const previewApiVersionOrigins = new Set<string>()
 const apiVersionIndexByOrigin = new Map<string, number>()
 
-/** @internal - exposed for tests only */
-export function _resetAzureDevOpsApiVersionCache(): void {
-  previewApiVersionOrigins.clear()
-  apiVersionIndexByOrigin.clear()
-}
-
 export function azureDevOpsApiVersionForOrigin(origin: string): string {
   const version = API_VERSIONS[apiVersionIndexByOrigin.get(origin) ?? 0]
   return previewApiVersionOrigins.has(origin) ? `${version}-preview` : version

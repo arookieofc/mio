@@ -1,30 +1,11 @@
-import { arch as osArch, platform as osPlatform, release as osRelease } from 'node:os'
 import type * as PostHogSdk from 'posthog-node'
-import { getAppEnvironment } from '../../shared/app-lifecycle/app-environment'
 import { getMainHttpClient } from '../network/http-client'
-import type { CommonProps, EventName } from '../../shared/telemetry/telemetry-event-classification'
+import type { EventName } from '../../shared/telemetry/telemetry-event-classification'
 import type { ConsentState } from './consent'
 
 const OPT_OUT_CAPTURE_ENQUEUE_TIMEOUT_MS = 1_000
 export const POSTHOG_FLUSH_AT = 20
 export const POSTHOG_FLUSH_INTERVAL_MS = 10_000
-
-export function buildCommonProps(
-  installId: string,
-  sid: string,
-  channel: 'stable' | 'rc'
-): CommonProps {
-  // Let authoritative max(64) validation drop overlong versions; truncation would hide invalid data.
-  return {
-    app_version: getAppEnvironment().getVersion(),
-    platform: osPlatform(),
-    arch: osArch(),
-    os_release: osRelease(),
-    install_id: installId,
-    session_id: sid,
-    mio_channel: channel
-  }
-}
 
 export function waitFmioptureEnqueue(
   client: PostHogSdk.PostHog,

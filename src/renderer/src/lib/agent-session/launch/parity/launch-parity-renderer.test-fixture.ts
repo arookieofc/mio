@@ -1,23 +1,12 @@
 // Load each renderer client OS against a real one-workspace store; suites own their vi.mock declarations.
-import { vi } from 'vitest'
 import { useStore } from 'zustand'
 import {
   LAUNCH_FOLDER_ID,
   LAUNCH_REPO_ID,
   launchWorkspaceId
 } from '../../../../../../shared/agent-launch/fixtures/launch-parity-window-request.test-fixture'
-import type {
-  LaunchClient,
-  LaunchWorkspace
-} from '../../../../../../shared/agent-launch/fixtures/launch-parity-window-request.test-fixture'
+import type { LaunchWorkspace } from '../../../../../../shared/agent-launch/fixtures/launch-parity-window-request.test-fixture'
 import type * as StoreHelpersNamespace from '@/store/testing/app-store-test-fixture'
-import type * as CapabilitiesNamespace from '@/runtime/hosts/capabilities/local-runtime-capabilities'
-
-const USER_AGENT: Record<LaunchClient, string> = {
-  darwin: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Mio',
-  linux: 'Mozilla/5.0 (X11; Linux x86_64) Mio',
-  win32: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Mio'
-}
 
 type StoreHelpers = typeof StoreHelpersNamespace
 export type LaunchTestStore = ReturnType<StoreHelpers['createTestStore']>
@@ -42,28 +31,6 @@ export function launchStoreModuleMock(holder: LaunchStoreHolder): Record<string,
         subscribe: (...args: Parameters<LaunchTestStore['subscribe']>) => live().subscribe(...args)
       }
     )
-  }
-}
-
-/** Load a fresh graph per OS because CLIENT_PLATFORM and renderer platform cache import-time user-agent answers. */
-export function perClientLoader<T>(
-  load: () => Promise<T>
-): (client: LaunchClient) => Promise<T & { createStore: StoreHelpers['createTestStore'] }> {
-  const cache = new Map<LaunchClient, T & { createStore: StoreHelpers['createTestStore'] }>()
-  return async (client) => {
-    vi.stubGlobal('navigator', { userAgent: USER_AGENT[client] })
-    const cached = cache.get(client)
-    if (cached) {
-      return cached
-    }
-    vi.resetModules()
-    const helpers: StoreHelpers = await import('@/store/testing/app-store-test-fixture')
-    const capabilities: typeof CapabilitiesNamespace =
-      await import('@/runtime/hosts/capabilities/local-runtime-capabilities')
-    capabilities.setLocalRuntimeCapabilitiesForTests([])
-    const loaded = { ...(await load()), createStore: helpers.createTestStore }
-    cache.set(client, loaded)
-    return loaded
   }
 }
 

@@ -4,7 +4,6 @@ import path from 'node:path'
 import { getAppEnvironment } from '../../../shared/app-lifecycle/app-environment'
 import type { GlobalSettings } from '../../../shared/settings/global-settings-types'
 import type { FloatingTerminalCwdRequest } from '../../../shared/ui-chrome/ui-chrome-types'
-import type { Store } from '../../persistence/loading-store/store'
 import { resolveFloatingWorkspacePath } from '../../persistence/restoring-sessions/floating-workspace-normalization'
 
 type FloatingTerminalSettings = Pick<GlobalSettings, 'floatingTerminalTrustedCwds'>
@@ -134,40 +133,4 @@ export async function resolveFloatingTerminalCwd(
   }
 
   return args?.requireTrusted === true ? ensureDefaultFloatingWorkspacePath() : cwd
-}
-
-export async function trustFloatingWorkspaceDirectory(
-  store: Pick<Store, 'getSettings' | 'updateSettings'>,
-  dirPath: string
-): Promise<void> {
-  const resolvedDir = resolveFloatingWorkspaceInput(dirPath)
-  const canonicalDir = await canonicalizeAccessibleDirectory(resolvedDir)
-  if (!canonicalDir) {
-    return
-  }
-  // Why spelling only for existing entries: re-resolving them would re-point a trusted folder since swapped for a link.
-  const trustedDirectories = getTrustedFloatingWorkspaceDirectories(store.getSettings())
-  trustedDirectories.add(canonicalDir)
-  store.updateSettings({
-    floatingTerminalTrustedCwds: [...trustedDirectories]
-  })
-}
-
-export async function sanitizeFloatingWorkspaceDirectorySetting(
-  store: Store,
-  dirPath: string
-): Promise<string> {
-  const trimmed = dirPath.trim()
-  if (!trimmed) {
-    return ''
-  }
-  if (trimmed === '~') {
-    return '~'
-  }
-  const resolvedDir = resolveFloatingWorkspaceInput(trimmed)
-  const canonicalDir = await canonicalizeAccessibleDirectory(resolvedDir)
-  if (!canonicalDir || !isTrustedFloatingWorkspaceDirectory(canonicalDir, store.getSettings())) {
-    return ''
-  }
-  return canonicalDir
 }

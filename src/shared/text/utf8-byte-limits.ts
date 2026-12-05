@@ -123,6 +123,25 @@ export function getUtf8ChunkEndIndex(text: string, startIndex: number, maxBytes:
   return endIndex
 }
 
+export function* iterateUtf8Chunks(text: string, maxChunkBytes: number): Generator<string> {
+  if (text.length === 0) {
+    return
+  }
+  const normalizedMax = Number.isFinite(maxChunkBytes) && maxChunkBytes > 0 ? maxChunkBytes : 1
+  const measurement = measureUtf8ByteLength(text, { stopAfterBytes: normalizedMax })
+  if (!measurement.exceededLimit) {
+    yield text
+    return
+  }
+
+  let startIndex = 0
+  while (startIndex < text.length) {
+    const endIndex = getUtf8ChunkEndIndex(text, startIndex, normalizedMax)
+    yield text.slice(startIndex, endIndex)
+    startIndex = endIndex
+  }
+}
+
 export function getUtf8ByteLengthForCodePoint(codePoint: number): number {
   if (codePoint <= 0x7f) {
     return 1

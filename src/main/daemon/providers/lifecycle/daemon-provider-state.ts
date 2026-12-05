@@ -1,17 +1,13 @@
 import { getLocalPtyProvider, setLocalPtyProvider } from '../../../ipc/pty/provider/registry'
 import { LocalPtyProvider } from '../../../providers/local-pty/local-pty-provider'
-import {
-  setKnownLocalDaemonPidReader,
-  setLocalDaemonPidReader
-} from '../../../memory/local-daemon-pid'
+import { setLocalDaemonPidReader } from '../../../memory/local-daemon-pid'
 import { DegradedDaemonPtyProvider } from '../routing/degraded-daemon-pty-provider'
 import { DaemonPtyRouter } from '../routing/daemon-pty-router'
 import { getDaemonRuntimeDir as getRuntimeDir } from '../../launch/daemon-launch-paths'
 import { readDaemonPidRecord as readDaemonPidRecordAt } from '../../endpoint/identity/daemon-endpoint-incarnation'
 import type { ParsedDaemonPid } from '../../endpoint/identity/daemon-pid-file-parse'
-import type { DaemonClient } from '../../transport/client/daemon-client'
+
 import {
-  getAllDaemonAdapters,
   getCurrentDaemonAdapter,
   getLegacyDaemonAdapters,
   listEveryDaemonGeneration,
@@ -24,10 +20,6 @@ import {
   type DaemonSpawner
 } from '../../launch/daemon-spawner'
 
-import {
-  getMacDaemonTccAttributionHealth,
-  type MacDaemonTccAttributionHealth
-} from '../../permissions/daemon-tcc-attribution'
 import { PROTOCOL_VERSION } from '../../protocol/daemon-protocol-version'
 import type { DaemonSessionInfo, SessionInfo } from '../../protocol/daemon-session-info'
 import type { DaemonIdleRetirementResult } from '../adapter/daemon-pty-runtime-state'
@@ -42,7 +34,6 @@ export function installDaemonProvider(
   spawner = newSpawner
   replaceDaemonProvider(newAdapter)
   setLocalDaemonPidReader(() => readDaemonPidRecord()?.pid ?? null)
-  setKnownLocalDaemonPidReader(getCurrentDaemonPid)
 }
 
 export function getDaemonSpawner(): DaemonSpawner | null {
@@ -99,16 +90,6 @@ export function isTerminalOnLegacyDaemon(
         (legacy) => matches(legacy.protocolVersion) && legacy.hasPty(ptyId)
       )
     : false
-}
-
-// Read attribution on demand so Settings describes the daemon currently serving terminals.
-export async function getCurrentDaemonMacTccAttributionHealth(): Promise<MacDaemonTccAttributionHealth> {
-  const runtimeDir = getRuntimeDir()
-  return getMacDaemonTccAttributionHealth(
-    runtimeDir,
-    getDaemonSocketPath(runtimeDir),
-    getDaemonTokenPath(runtimeDir)
-  )
 }
 
 // Keep module state and the quit-time provider reference in sync.
@@ -222,27 +203,4 @@ export function releaseDaemonRetirementFence(): void {
   if (adapter && !(adapter instanceof DegradedDaemonPtyProvider)) {
     adapter.releaseIdleRetirementFence()
   }
-}
-
-/** The current daemon's client when it can relay chat agents. */
-export function getProviderRelayHostClient(): DaemonClient | null {
-  return adapter && !(adapter instanceof DegradedDaemonPtyProvider)
-    ? getCurrentDaemonAdapter(adapter).getProviderRelayClient()
-    : null
-}
-
-/** Every daemon generation's relay-capable client, current first. */
-export function getProviderRelayHostClients(): DaemonClient[] {
-  if (!adapter) {
-    return []
-  }
-  return getAllDaemonAdapters(adapter)
-    .map((each) => each.getProviderRelayClient())
-    .filter((client): client is DaemonClient => client !== null)
-}
-
-export function getProviderProcessHostClient() {
-  return adapter && !(adapter instanceof DegradedDaemonPtyProvider)
-    ? getCurrentDaemonAdapter(adapter).getProviderProcessClient()
-    : null
 }

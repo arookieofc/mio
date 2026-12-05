@@ -4,6 +4,7 @@ import {
   normalizeHostedReviewHeadRef
 } from '../../shared/source-control/hosted-review/hosted-review-refs'
 import { isSafeGitRefName } from '../../shared/git/status/git-status-upstream-ref'
+import { iterateTextLines as iterateGitOutputLines } from '../../shared/text/text-lines'
 import type { GitUpstreamStatus } from '../../shared/git/status/git-status-types'
 import { gitExecFileAsync } from '../git/command-runner/git-exec-file'
 import { isShowRefNoMatchError } from '../../shared/git/refs/git-show-ref-no-match'
@@ -41,24 +42,6 @@ type HostedReviewGitRun = (
   argv: string[],
   options?: HostedReviewGitRunOptions
 ) => Promise<{ stdout: string }>
-
-function* iterateGitOutputLines(output: string): Generator<string> {
-  let lineStart = 0
-  for (let index = 0; index < output.length; index++) {
-    const code = output.charCodeAt(index)
-    if (code !== 10 && code !== 13) {
-      continue
-    }
-    yield output.slice(lineStart, index)
-    if (code === 13 && output.charCodeAt(index + 1) === 10) {
-      index++
-    }
-    lineStart = index + 1
-  }
-  if (lineStart <= output.length) {
-    yield output.slice(lineStart)
-  }
-}
 
 function parseSuffixRemoteRefs(output: string, base: string, remotes: readonly string[]): string[] {
   const refs = new Set<string>()

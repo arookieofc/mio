@@ -79,10 +79,6 @@ export async function worktreeCheckoutExists(worktreePath: string): Promise<bool
   }
 }
 
-export function hasPendingWorktreeRemovals(): boolean {
-  return pendingWorktreeRemovals.size > 0
-}
-
 export function findPendingWorktreeRemovalConflict(
   repoPath: string,
   target: { worktreePath?: string; branch?: string }

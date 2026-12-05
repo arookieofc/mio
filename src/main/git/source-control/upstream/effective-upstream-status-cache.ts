@@ -1,6 +1,5 @@
 import type { GitUpstreamStatus } from '../../../../shared/git/status/git-status-types'
 import type { GitRuntimeOptions } from '../../command-runner/git-runtime-options'
-import { resolvedUpstreamNameCache } from './resolved-upstream-name-cache'
 
 const EFFECTIVE_UPSTREAM_NEGATIVE_CACHE_TTL_MS = 5 * 60_000
 export const MAX_EFFECTIVE_UPSTREAM_NEGATIVE_CACHE_ENTRIES = 512
@@ -29,41 +28,6 @@ export function getEffectiveUpstreamStatusCacheKey(
   options: GitRuntimeOptions = {}
 ): string {
   return [worktreePath, options.wslDistro ?? 'host', branchName, upstreamName ?? ''].join('\0')
-}
-
-export function clearEffectiveUpstreamNegativeStatusCache(identity: {
-  worktreePath: string
-  branchName: string
-  upstreamName?: string
-  options?: GitRuntimeOptions
-}): void {
-  const cacheKey = getEffectiveUpstreamStatusCacheKey(
-    identity.worktreePath,
-    identity.branchName,
-    identity.upstreamName,
-    identity.options
-  )
-  retireEffectiveUpstreamStatusProbe(cacheKey)
-  effectiveUpstreamStatusCache.delete(cacheKey)
-  effectiveUpstreamStatusInFlight.delete(cacheKey)
-  resolvedUpstreamNameCache.delete(cacheKey)
-  effectiveUpstreamStatusWriteGeneration.set(cacheKey, ++writeGenerationSequence)
-}
-
-function retireEffectiveUpstreamStatusProbe(cacheKey: string): void {
-  const retiredProbe = effectiveUpstreamStatusInFlight.get(cacheKey)
-  if (!retiredProbe) {
-    return
-  }
-  retiredEffectiveUpstreamStatusInFlight.set(cacheKey, retiredProbe)
-  void retiredProbe
-    .finally(() => {
-      if (retiredEffectiveUpstreamStatusInFlight.get(cacheKey) === retiredProbe) {
-        retiredEffectiveUpstreamStatusInFlight.delete(cacheKey)
-        trimEffectiveUpstreamStatusGeneration()
-      }
-    })
-    .catch(() => undefined)
 }
 
 function hasPendingEffectiveUpstreamStatusProbe(cacheKey: string): boolean {

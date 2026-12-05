@@ -1,7 +1,3 @@
-import {
-  compareAppVersions,
-  isValidAppVersion
-} from '../../../shared/app-lifecycle/identity/app-version'
 import type { MiodManagedPastLiveTerminals } from '../../../shared/remote-runtime/miod-lifecycle/miod-managed-runtime'
 import type { MiodActivationRecord } from '../activation/miod-activation-record'
 import type { MiodUpdateForce } from '../activation/miod-update-plan'
@@ -114,35 +110,6 @@ export function miodUpdateSkipRefusal(
         'it again; choose Update or Force to retry it.'
     : `Mio ${record.activeAppVersion} last ran this host's server, newer than this ` +
         `Mio (${appVersion}). Update Mio to start it.`
-}
-
-/** Content hashes cannot order updates: compare Mio versions, or for legacy hosts offer only this desktop's previously deferred build. */
-export function availableManagedMiodUpdate(input: {
-  record: MiodActivationRecord
-  candidateVersion: string | null
-  appVersion: string
-  /** The build this desktop's last Update or connect deferred on this host. */
-  deferredCandidateVersion: string | null
-}): string | null {
-  const { record, candidateVersion, appVersion } = input
-  const hostAppVersion = record.activeAppVersion
-  if (!candidateVersion || record.active === null || !isValidAppVersion(appVersion)) {
-    return null
-  }
-  const ordered = hostAppVersion
-    ? isValidAppVersion(hostAppVersion) && compareAppVersions(appVersion, hostAppVersion) >= 0
-    : input.deferredCandidateVersion === candidateVersion
-  if (!ordered) {
-    return null
-  }
-  // Connect rules: a build the user rolled back from is not advertised again.
-  const plan = planManagedMiodAutoUpdate({
-    record,
-    candidateVersion,
-    appVersion,
-    failedBefore: false
-  })
-  return plan.action === 'update' ? candidateVersion : null
 }
 
 /** Update anyway was confirmed over one incumbent build; a build activated since then voids it. */

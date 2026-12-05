@@ -1,3 +1,4 @@
+import { isEcmaWhitespace as isPushFailureComparisonWhitespace } from '../../text/ecma-whitespace'
 import {
   stripAnsiEscapeSequences,
   TERMINAL_CONTROL_CHARACTER_PATTERN
@@ -146,22 +147,6 @@ function foldPushFailureComparisonWhitespace(value: string): string {
     result += value[index]
   }
   return result
-}
-
-function isPushFailureComparisonWhitespace(code: number): boolean {
-  return (
-    code === 32 ||
-    (code >= 9 && code <= 13) ||
-    code === 160 ||
-    code === 5760 ||
-    (code >= 8192 && code <= 8202) ||
-    code === 8232 ||
-    code === 8233 ||
-    code === 8239 ||
-    code === 8287 ||
-    code === 12288 ||
-    code === 65279
-  )
 }
 
 function truncatePromptText(value: string, limit: number): string {

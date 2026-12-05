@@ -1,12 +1,6 @@
 import { z } from 'zod'
 import { lazyZodSchema } from '../schema/lazy-zod-schema'
-import type { RuntimeRpcResponse } from '../remote-runtime/rpc/runtime-rpc-envelope'
 import type { AutomationRunUsage } from '../automations/history/automation-run'
-
-export const BACKEND_PORT_REQUEST = 'backend:connect'
-export const BACKEND_PORT_DELIVERY = 'backend:port'
-export const BACKEND_CONNECTION_CHANGED = 'backend:connectionChanged'
-export const BACKEND_UTILITY_PROCESS_NAME = 'Mio backend'
 
 export type BackendConnectionPurpose = 'demand' | 'recovery'
 /** Main reports the renderer page a port serves; the document never names itself. */
@@ -23,11 +17,6 @@ export const BackendDocumentAdmissionSchema = lazyZodSchema(() =>
     .strip()
 )
 export type BackendDocumentAdmission = z.infer<typeof BackendDocumentAdmissionSchema>
-export type BackendDocumentBinding = z.infer<typeof BackendDocumentAdmissionSchema>['document'] & {
-  incarnation: string
-}
-export type BackendPortDelivery = { token: string; incarnation: string }
-export type BackendConnectionStatus = { connected: boolean; unavailable?: boolean }
 export type BackendConnectionDetail = { initial?: boolean; unavailable?: boolean }
 export type BackendConnectionListener = (
   connected: boolean,
@@ -59,9 +48,6 @@ export const UsageCallParams = lazyZodSchema(() =>
   })
 )
 export type UsageCall = z.infer<typeof UsageCallParams>
-export const BACKEND_PUBLIC_USAGE_METHOD = 'usage.public'
-export type BackendResponse = RuntimeRpcResponse<unknown>
-
 export const BackendBootstrapSchema = lazyZodSchema(() =>
   z
     .object({
@@ -86,23 +72,6 @@ export const BackendBootstrapSchema = lazyZodSchema(() =>
     .strip()
 )
 export type BackendBootstrap = z.infer<typeof BackendBootstrapSchema>
-export type BackendDesktopOwner = NonNullable<BackendBootstrap['desktopOwner']>
-export const BACKEND_CAPABILITIES = [
-  'usage',
-  'usage.catalog',
-  'usage.claudeProfileDirs',
-  'usage.telemetry'
-] as const
-
-export const BackendRequestSchema = lazyZodSchema(() =>
-  z
-    .object({
-      id: z.string().min(1).max(128),
-      method: z.string().min(1).max(128),
-      params: z.unknown().optional()
-    })
-    .strip()
-)
 
 export type AutomationUsageInput = {
   worktreeId: string | null

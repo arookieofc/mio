@@ -5,6 +5,7 @@ import {
 } from '../contracts/agent-status-run'
 import { parseAgentStatusIpcPayloadCopy } from './agent-status-store-status-codec'
 import { parseAgentStatusSubject, type AgentStatusSubject } from '../contracts/agent-status-subject'
+import { hasOnlyKeys } from '../agent-status-record-keys'
 
 export type AgentStatusParentInput = {
   subject: AgentStatusSubject
@@ -24,18 +25,6 @@ export type StoredAgentStatusParentRecord = AgentStatusParentRecord & StoredPare
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
-}
-
-function hasOnlyKeys(
-  record: Record<string, unknown>,
-  required: readonly string[],
-  optional: readonly string[] = []
-): boolean {
-  const keys = Object.keys(record)
-  return (
-    required.every((key) => Object.hasOwn(record, key)) &&
-    keys.every((key) => required.includes(key) || optional.includes(key))
-  )
 }
 
 function isTimestamp(value: unknown): value is number {

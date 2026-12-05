@@ -621,12 +621,9 @@
         "model": "模型",
         "agentDefault": "智能体默认",
         "effortDefault": "默认",
-        "savedModel": "设置中的模型：{{value0}}",
         "chatsOnly": "仅适用于聊天",
         "terminalsOnly": "仅适用于终端",
-        "extraArgs": "额外 CLI 参数",
         "launchOptions": "模型和权限",
-        "savedLaunchOptions": "已保存的选项：{{value0}}。旧版服务器使用其自身的权限设置",
         "effort": "推理强度"
       }
     },
@@ -680,12 +677,7 @@
         "modifierOnly": "请按下普通按键，而不只是修饰键",
         "invalidBindingValue": "请使用字符串、字符串数组、null 或 false",
         "stringArrayRequired": "请使用字符串数组",
-        "fileNotObject": "键绑定文件必须包含 JSON 对象",
-        "digitIndex": "请使用带修饰键的数字键 1–9，例如 Cmd+1 或 Ctrl+1",
-        "exampleChord": "请使用类似 Ctrl+Shift+P 或 Cmd+K 的快捷键",
-        "modOrPlatform": "请使用 Mod 或平台修饰键，不要同时使用两者",
-        "needModifier": "请至少包含一个修饰键",
-        "needNonModifier": "请按下按键，不要只按修饰键"
+        "fileNotObject": "键绑定文件必须包含 JSON 对象"
       },
       "diagnostics": {
         "sectionNotObject": "{{section}} 必须是对象",
@@ -696,18 +688,6 @@
         "conflictingOverrides": "有冲突的自定义快捷键已被忽略：{{actions}}",
         "readFailed": "无法读取键绑定文件：{{reason}}"
       },
-      "actions": {
-        "tab": {
-          "newAgentNamed": "新建 {{agent}} 标签页",
-          "newAgent": "新建智能体标签页(默认智能体)"
-        }
-      },
-      "filters": {
-        "all": "全部",
-        "modified": "已修改",
-        "conflicts": "冲突"
-      },
-      "conflict": "{{binding}} 与 {{titles}} 冲突",
       "groups": {
         "agents": "智能体",
         "browser": "浏览器",
@@ -1091,13 +1071,11 @@
         "notInstalled": "未安装 Mio"
       },
       "noGitHubBots": "GitHub 上还没有 bots",
-      "connectorPeopleCount": "{{count}} 人有访问权限",
       "whoCanAsk": "谁可以向 {{bot}} 提问",
       "addConnector": "添加连接器",
       "connectorRequests": "{{count}} 个请求",
       "connectorRequests_one": "{{count}} 个请求",
       "connectorRequests_other": "{{count}} 个请求",
-      "connectorOnlyYou": "仅你",
       "memorySource": "来自 {{source}}",
       "lookAround": {
         "firstLook": "首次巡视：{{time}}",
@@ -1975,20 +1953,6 @@
           "dsh_label": "DeepSeek Harness",
           "qoder_label": "Qoder CLI",
           "qoder_cn_label": "Qoder CLI 中国版"
-        },
-        "skill": {
-          "cli": {
-            "prerequisite": {
-              "79371593b0": "Mio CLI 在 PATH 上尚不可见",
-              "e99d7dc36f": "Mio CLI注册需要注意",
-              "2db0bd7515": "Mio CLI 注册不可用",
-              "8d6eedf97e": "无法在 PATH 中注册 Mio CLI",
-              "0f116999f1": "在安装之前重新启动 shell 或将 Mio CLI 目录添加到 PATH",
-              "15cbedc3e3": "在运行代理技能设置之前安装 Mio CLI",
-              "windowsPathUnknown": "Mio 无法检查你的 Windows 用户 PATH",
-              "refreshCliRegistration": "请刷新 CLI 注册状态后重试"
-            }
-          }
         }
       },
       "remotePairingCopy": {
@@ -2080,9 +2044,7 @@
             "label": {
               "eb052ab0f6": "Finder",
               "f2aa906c95": "文件资源管理器",
-              "8247848395": "文件管理器",
-              "85cc2c844c": "在 {{name}} 中打开",
-              "57b632c0bd": "在以下位置打开："
+              "8247848395": "文件管理器"
             }
           }
         }
@@ -2219,9 +2181,7 @@
             "forwarded": "已从 {{host}} 转发端口 {{port}}",
             "opened": "已在默认浏览器中打开 {{address}}",
             "otherMachine": "无法转发端口 {{port}}：此工作区并非直接运行在 {{host}} 上",
-            "useSshPorts": "无法从 {{host}} 转发端口 {{port}}，请先在“端口”中转发，然后重试",
-            "restoredMoved": "已将 {{host}} 的端口 {{port}} 转发到 localhost:{{localPort}}",
-            "restoredMovedReason": "这台电脑上的 localhost:{{previousPort}} 已被占用"
+            "useSshPorts": "无法从 {{host}} 转发端口 {{port}}，请先在“端口”中转发，然后重试"
           },
           "forwardedUrl": {
             "openedIpv4": "已打开 127.0.0.1:{{port}}，而不是 localhost",
@@ -2518,10 +2478,6 @@
           "wslRegistrationUnavailable": "WSL CLI 注册不可用",
           "wslWindowsOnly": "WSL CLI 注册仅适用于 Windows"
         }
-      },
-      "emulator": {
-        "androidSdkNotFound": "未找到 Android SDK，请安装 Android Studio 并设置 ANDROID_HOME",
-        "xcodeSimulatorToolsUnavailable": "Xcode 模拟器工具不可用，请安装完整的 Xcode，打开一次，然后运行 `sudo xcode-select --switch /Applications/Xcode.app/Contents/Developer` 选择它"
       },
       "rateLimits": {
         "errors": {
@@ -2945,10 +2901,6 @@
         "d43736d09c": "代码上下文控制",
         "bd7be7b1fd": "评论 L",
         "db61d76cd5": "正在加载代码上下文...",
-        "1257d1435d": "显示文件树",
-        "a341343303": "已添加评审评论",
-        "d1fa2cf888": "没有 PR head SHA 就无法发表评论",
-        "829674460a": "差异不可用，因为 PR 提交 SHA 缺失",
         "af924014f8": "已查看",
         "70e84e3d0b": "没有匹配的评审人",
         "1ffce94a8b": "其他人",
@@ -2988,11 +2940,6 @@
         "136542c9ba": ":L{{value0}}",
         "283699bc82": "无法发表回复",
         "d1c0dad471": "-L{{value0}}",
-        "31770bef03": "并排",
-        "6e43a16435": "内联",
-        "d00a0a7f8f": "全部折叠",
-        "3c19ec3069": "全部展开",
-        "b0b09778c8": "无法添加评论",
         "3f79ffc8b7": "打开 PR 详情以查看当前评审人",
         "5c1c973855": "移除评审人",
         "commentTooLarge": "评论过长，无法安全提交",
@@ -3046,14 +2993,12 @@
         "dcb3c546fe": "重试",
         "85a2b66f54": "在 GitHub 上打开文件",
         "86d84a17ca": "添加评审评论",
-        "d9fa90b625": "加载差异失败",
         "4aecf121e7": "关闭",
         "8812225174": "重新打开",
         "09d67a0f9b": "关闭拉取请求失败",
         "88809e79db": "重新打开拉取请求失败",
         "00f55cc17b": "无法访问此拉取请求的仓库",
         "reactionCount_other": "{{count}} 个“{{reaction}}”反应",
-        "filesViewed_other": "已查看 {{viewed}} / {{count}} 个文件",
         "updatedRelativeTime": "更新于 {{time}}",
         "authorOpenedThisIssue": "<author/> 创建了此议题",
         "middotUpdatedRelativeTime": "· 更新于 {{time}}",
@@ -3454,9 +3399,7 @@
         "ae9a38fd4a": "移除评审人 {{value0}}",
         "acbd110867": "正在加载评审人",
         "00d3be6bcd": "评审人",
-        "f4a4b3fd9f": "最近编辑过这些文件",
         "41d275d3ec": "请求评审人 {{value0}}",
-        "36b514a457": "取消请求评审人 {{value0}}",
         "c798fa0ec7": "移除评审人失败",
         "1e6d089420": "已移除评审人",
         "2c1d93da43": "已移除评审人",
@@ -4598,7 +4541,6 @@
             "dirtyGit": "Git 有更改",
             "unpushedCommits": "未推送提交",
             "gitUnknown": "Git 未知",
-            "gitStatusUnknown": "Git 状态未知",
             "noUnpushedCommits": "没有未推送提交",
             "unpushedCommitsCount": "未推送提交：{{value0}}",
             "uncommittedChanges": "未提交的更改",
@@ -4645,16 +4587,6 @@
         "dialog": {
           "f26c4baeda": "关闭",
           "minimize": "最小化"
-        },
-        "repo": {
-          "multi": {
-            "combobox": {
-              "4471d4a1c0": "没有符合你搜索条件的项目",
-              "bfd8ce21c6": "所有项目",
-              "a58a0cd100": "搜索项目...",
-              "65a3dae41d": "没有项目"
-            }
-          }
         },
         "sheet": {
           "1189e9fe0a": "关闭"
@@ -7780,7 +7712,6 @@
           "runtimeHostProject": "{{hostName}} 上的项目"
         },
         "newExternalWorktreesInboxActions": {
-          "a11c2f6d89": "无法保持外部工作树隐藏，请重试",
           "b7e4d1a062": "无法导入外部工作树，请重试",
           "c94f0b3a15": "无法永久隐藏外部工作树，请重试"
         },
@@ -8109,9 +8040,6 @@
           "inProgress": "进行中",
           "inReview": "评审中",
           "done": "完成"
-        },
-        "workspaceKanbanStatusLane": {
-          "newWorkspaceInStatus": "在“{{status}}”中新建工作区"
         },
         "AddProjectMenu": {
           "changeProjectHost": "项目主机：{{host}}",
@@ -9579,11 +9507,6 @@
           "6ef71985da": "无终点",
           "ed3e3f069d": "这会从 Mio 中移除已保存的服务器，不会更改新项目的默认主机",
           "d25f0688b1": "移除",
-          "9a91c4a0eb": "兼容",
-          "86ed75bec8": "更新服务器",
-          "62ac182a27": "更新客户端",
-          "c8791efc45": "状态不可用",
-          "5120beaac6": "正在检查…",
           "4b5c6d7e8f": "未报告任何功能",
           "hostModelCapabilityUnknown": "主机模型支持：正在检查服务器功能",
           "hostModelCapabilitySupported": "主机模型支持：就绪",
@@ -14757,7 +14680,6 @@
             "286dbda4d6": "重试",
             "476b77745b": "更改基础参考",
             "ed34038d0d": "刷新分支比较",
-            "493f963029": "更改基本参考",
             "a9bf7c171a": "提交失败",
             "011f9713fc": "提交被阻止",
             "cc199ccc5f": "更多提交和远程操作",
@@ -14933,8 +14855,6 @@
             "compareBaseCommitsBehind_other": "落后 {{ref}} {{count}} 个提交",
             "branchFilesChangedVsBase_other": "与 {{ref}} 相比更改了 {{count}} 个文件",
             "noteCount_other": "{{count}} 条备注",
-            "comparingAgainstRef": "正在与 {{ref}} 比较",
-            "commitsAheadShort_other": "领先 {{count}} 个",
             "unresolvedConflictOfKind": "未解决的冲突（{{kind}}）",
             "unresolvedConflict": "未解决的冲突",
             "locallyResolvedConflictOfKind": "已在本地解决的冲突（{{kind}}）",
@@ -15598,11 +15518,6 @@
                       "7a04c6f8b3": "已生成"
                     }
                   }
-                }
-              },
-              "compare": {
-                "summary": {
-                  "commitsAhead_other": "领先 {{ref}} {{count}} 个提交"
                 }
               },
               "conflict": {
@@ -17455,7 +17370,6 @@
           "invalidSyntax": "Mermaid 语法无效"
         },
         "MonacoEditor": {
-          "68cb83f4a7": "在选定的文本上添加注释",
           "largePasteTooLarge": "粘贴内容过大"
         },
         "NotesSendMenu": {
@@ -17944,12 +17858,6 @@
           "commitWithSubject": "提交 {{ref}}：{{subject}}",
           "commit": "提交 {{ref}}",
           "commitDiffFallback": "提交差异"
-        },
-        "conflictMarkers": {
-          "currentChange": "当前更改",
-          "commonAncestor": "共同祖先",
-          "incomingChange": "传入更改",
-          "endConflict": "冲突结束"
         },
         "richMarkdownImageInsert": {
           "hostUnverified": "无法确认此文件属于哪台主机。请重新打开文件后重试"
@@ -19851,7 +19759,6 @@
         "activityMidReply": "回复进行中",
         "activitySubagentOne": "子代理运行中：{{value0}}",
         "activityMonitorOne": "正在监控：{{value0}}",
-        "workspaceSelectedCount": "{{value0}}/{{value1}}",
         "collapseNode": "折叠 {{value0}}",
         "expandNode": "展开 {{value0}}",
         "activitySubagentCount_other": "{{count}} 个子智能体正在运行",
@@ -22339,8 +22246,6 @@
     "workspace": {
       "cleanup": {
         "browse": {
-          "gitStatusCheckFailed": "Git 状态检查失败",
-          "gitStatusUnverified": "无法验证 Git 状态",
           "deleteAnyway": "仍然删除",
           "appliedFilters": "已应用的筛选",
           "removeFilter": "移除筛选 {{value0}}",
@@ -24209,9 +24114,6 @@
       "resetViewport": "重置视口尺寸",
       "findOnPage": "在页面中查找",
       "profile": "配置文件"
-    },
-    "loadStall": {
-      "waitingForHost": "正在等待 {{host}}…"
     },
     "profileCookieClear": {
       "label": "Cookie",
@@ -26794,26 +26696,6 @@
       "other": "其他已保存的应用状态"
     },
     "startupFailure": {
-      "noneFound": "（未找到）",
-      "sqlitePath": "SQLite 路径：{{path}}",
-      "sectionsDamaged": "此配置文件已保存状态的一部分已损坏：{{sections}}。其余内容均完好无损",
-      "repairCommand": "停止 Mio，然后运行 `{{command}}` 以仅修复损坏的部分并保留其他所有内容。Mio 会保留损坏文件的副本",
-      "restoreWholeBackup": "如需改为恢复整份备份，请先运行 `{{exportsCommand}}`，再运行 `{{rollbackCommand}}`",
-      "sqliteUnreadable": "Mio 无法安全地打开当前配置文件，因为其 SQLite 状态无法读取",
-      "legacyJsonPath": "旧版 JSON 路径：{{path}}",
-      "retainedBackups": "保留的 SQLite 备份：",
-      "retainedExports": "保留的 JSON 导出：",
-      "chooseRecoveryArtifact": "关闭 Mio，然后运行 `{{command}}`，选择一份确认完好的恢复产物",
-      "restoreCommands": "使用 `{{backupCommand}}` 恢复 SQLite，或使用 `{{revisionCommand}}` 恢复 JSON 导出",
-      "authorityAmbiguous": "Mio 无法安全地确定以哪份配置文件状态为准：{{detail}}",
-      "authorityBothPreserved": "旧版本可能修改过 JSON 文件。两个副本均已保留，不会自动选择任何一个",
-      "authorityCopyFirst": "关闭 Mio 并复制配置文件目录，然后再选择要保留的状态",
-      "authorityKeepJson": "如需保留当前 JSON（包括旧版本中的修改），请运行 `{{command}}`。此操作会归档两个副本，不会合并其内容",
-      "authorityInspect": "运行 `{{command}}` 以查看保留的恢复点",
-      "authorityRestore": "请先选择要恢复的状态，再使用 `{{backupCommand}}` 或 `{{revisionCommand}}`",
-      "newerSchema": "此配置文件由较新版本的 Mio 保存。请使用该版本或更新版本打开。你的配置文件未被更改",
-      "revisionConflict": "Mio 启动期间，当前配置文件发生了更改。请关闭使用此配置文件的其他 Mio 进程，然后重新启动 Mio",
-      "writerUnavailable": "Mio 无法启动配置文件保存功能。请重新启动 Mio；如果问题仍然存在，请修复或重新安装此版本",
       "publicationUnavailable": "Mio 无法将配置文件状态安全地保存到 {{directory}}",
       "publicationNeedsHardLinks": "此位置必须支持硬链接，且 Mio 需要创建硬链接的权限",
       "publicationMoveData": "在检查文件夹权限，或将整个 Mio 数据目录移动到支持硬链接的可写本地文件系统（如 APFS、NTFS 或 ext4）之前，请关闭 Mio 和 miod",

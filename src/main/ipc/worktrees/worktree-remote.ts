@@ -24,9 +24,7 @@ import type {
   AutomationWorkspaceProvenance,
   CliWorkspaceProvenance,
   GitPushTarget,
-  GitStatusMetadataChangedEvent,
-  Worktree,
-  WorktreeHeadIdentity
+  Worktree
 } from '../../../shared/worktree/types'
 import { getPRForBranch } from '../../github/client/lookup/get-pr-for-branch'
 import { addWorktree } from '../../git/worktrees/creation/worktree-add'
@@ -49,7 +47,13 @@ import { resolveLocalGitUsername } from '../../git/repositories/git-username'
 import { hasLocalWorktreeBaseRef } from '../../git/worktrees/creation/worktree-base-ref-probe'
 import { resolveWorktreeCreateBase } from '../../workspaces/creation/worktree-create-base'
 import { getHostedReviewForBranch } from '../../source-control/hosted-review'
-import type { ForgeProviderId } from '../../source-control/forge-provider'
+import {
+  getSelectedReviewBranch,
+  getSelectedReviewLookupHints,
+  isAllowedPushTargetRemoteConflict,
+  isMatchingSelectedGitHubPr,
+  type SelectedReviewBranchInput
+} from '../../runtime/integrations/reviews/selected-review-branch'
 import { validateGitPushTarget } from '../../git/remotes/push-target-validation'
 import { gitExecFileAsync } from '../../git/command-runner/git-exec-file'
 import type { MioRuntimeService } from '../../runtime/mio-runtime'
@@ -99,7 +103,6 @@ import { resolveCreatedWorktree } from './creation/created-worktree-reconciliati
 import { notifyLineageRepos } from '../../workspaces/catalog/worktree-lineage-change-notification'
 import { composeWorktreeId, getRepoIdFromWorktreeId } from '../../../shared/worktree/id'
 import {
-  getConnectionExecutionHostId,
   getRepoExecutionHostId,
   type ExecutionHostId
 } from '../../../shared/execution-host/execution-host'
@@ -189,10 +192,7 @@ import {
   type WorktreeCreatePathClaim
 } from '../../workspaces/creation/worktree-create-in-flight'
 import { isWslMoveWorktreeBlocked } from '../../persistence/moving-wsl-projects/orchestration/wsl-move-background-backoff'
-import {
-  hostWorktreeTarget,
-  type HostWorktreeTarget
-} from '../../../shared/worktree/host-qualified-identity'
+import type { HostWorktreeTarget } from '../../../shared/worktree/host-qualified-identity'
 import {
   hostWorktreeTargetForRepo,
   readAllWorktreeMetaForHost,
@@ -566,95 +566,6 @@ function getLocalGitHubPrForBranch(
     : getPRForBranch(repoPath, branchName)
 }
 
-type SelectedReviewBranchInput = Pick<
-  CreateWorktreeArgs,
-  | 'branchNameOverride'
-  | 'linkedPR'
-  | 'linkedGitLabMR'
-  | 'linkedBitbucketPR'
-  | 'linkedAzureDevOpsPR'
-  | 'linkedGiteaPR'
-  | 'pushTarget'
->
-
-type SelectedReviewBranch = {
-  provider: ForgeProviderId
-  number: number
-}
-
-function getSelectedReviewBranch(args: SelectedReviewBranchInput): SelectedReviewBranch | null {
-  if (typeof args.linkedPR === 'number') {
-    return { provider: 'github', number: args.linkedPR }
-  }
-  if (typeof args.linkedGitLabMR === 'number') {
-    return { provider: 'gitlab', number: args.linkedGitLabMR }
-  }
-  if (typeof args.linkedBitbucketPR === 'number') {
-    return { provider: 'bitbucket', number: args.linkedBitbucketPR }
-  }
-  if (typeof args.linkedAzureDevOpsPR === 'number') {
-    return { provider: 'azure-devops', number: args.linkedAzureDevOpsPR }
-  }
-  if (typeof args.linkedGiteaPR === 'number') {
-    return { provider: 'gitea', number: args.linkedGiteaPR }
-  }
-  return null
-}
-
-function isSelectedGitHubPrBranchOverride(
-  args: SelectedReviewBranchInput,
-  branchName: string
-): boolean {
-  return typeof args.linkedPR === 'number' && args.branchNameOverride === branchName
-}
-
-function isSelectedReviewBranchOverride(
-  args: SelectedReviewBranchInput,
-  branchName: string
-): boolean {
-  return getSelectedReviewBranch(args) !== null && args.branchNameOverride === branchName
-}
-
-function isMatchingSelectedGitHubPr(
-  existingPR: Awaited<ReturnType<typeof getPRForBranch>>,
-  args: SelectedReviewBranchInput,
-  branchName: string
-): boolean {
-  return Boolean(
-    existingPR &&
-    isSelectedGitHubPrBranchOverride(args, branchName) &&
-    existingPR.number === args.linkedPR
-  )
-}
-
-function isAllowedPushTargetRemoteConflict(
-  conflictKind: 'local' | 'remote' | null,
-  branchName: string,
-  args: SelectedReviewBranchInput
-): boolean {
-  return (
-    conflictKind === 'remote' &&
-    isSelectedReviewBranchOverride(args, branchName) &&
-    args.pushTarget?.branchName === branchName
-  )
-}
-
-function getSelectedReviewLookupHints(args: SelectedReviewBranchInput): {
-  linkedGitHubPR?: number | null
-  linkedGitLabMR?: number | null
-  linkedBitbucketPR?: number | null
-  linkedAzureDevOpsPR?: number | null
-  linkedGiteaPR?: number | null
-} {
-  return {
-    linkedGitHubPR: args.linkedPR ?? null,
-    linkedGitLabMR: args.linkedGitLabMR ?? null,
-    linkedBitbucketPR: args.linkedBitbucketPR ?? null,
-    linkedAzureDevOpsPR: args.linkedAzureDevOpsPR ?? null,
-    linkedGiteaPR: args.linkedGiteaPR ?? null
-  }
-}
-
 async function getSelectedHostedReviewForBranch(
   repo: Pick<Repo, 'path' | 'connectionId' | 'executionHostId'>,
   branchName: string,
@@ -715,19 +626,6 @@ export async function prepareWorktreePushTarget(
     void migrateForkRemoteRefspecs(repoPath, repoId, store, gitOptions)
   }
   return prepared
-}
-
-/** Carry the proven Git execution host; worktree ID alone cannot distinguish host twins. */
-export function ipcGitWorktreeTarget(args: {
-  worktreeId?: string
-  connectionId?: string
-}): HostWorktreeTarget | undefined {
-  return args.worktreeId
-    ? hostWorktreeTarget({
-        id: args.worktreeId,
-        hostId: getConnectionExecutionHostId(args.connectionId)
-      })
-    : undefined
 }
 
 export async function materializeWorktreePushTargetRemote(
@@ -953,31 +851,6 @@ export function notifyWorktreesChanged(mainWindow: RuntimeDesktopWindow, repoId:
   runWorktreeChangeInvalidators(repoId)
   if (!mainWindow.isDestroyed()) {
     mainWindow.webContents.send('worktrees:changed', { repoId })
-  }
-}
-
-export function notifyWorktreeGitStatusMetadataChanged(
-  mainWindow: RuntimeDesktopWindow,
-  repoId: string,
-  worktreePaths: readonly string[] | null = null
-): void {
-  // Index churn refreshes Source Control only; it must not mutate structural caches or runtime/mobile graphs.
-  if (!mainWindow.isDestroyed()) {
-    const payload: GitStatusMetadataChangedEvent = worktreePaths
-      ? { repoId, worktreePaths: [...worktreePaths] }
-      : { repoId }
-    mainWindow.webContents.send('worktrees:gitStatusMetadataChanged', payload)
-  }
-}
-
-export function notifyWorktreeHeadIdentitiesChanged(
-  mainWindow: RuntimeDesktopWindow,
-  repoId: string,
-  identities: WorktreeHeadIdentity[]
-): void {
-  // Background workspaces lack active status refresh; publish head moves through targeted events.
-  if (!mainWindow.isDestroyed()) {
-    mainWindow.webContents.send('worktrees:headIdentitiesChanged', { repoId, identities })
   }
 }
 

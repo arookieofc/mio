@@ -3,16 +3,9 @@ import type { BrowserGuestWebContents } from './browser-guest-surface-types'
 import { BrowserError } from '../browser-error'
 import { isAgentRpcCaller } from '../../runtime/rpc/callers/rpc-caller-identity'
 import { getActiveRpcCaller } from '../../runtime/rpc/callers/active-call'
-import { readBrowserGuestDiscardProtection } from './manager/registration/browser-guest-discard-protection'
+import './manager/registration/browser-guest-discard-protection'
 import { waitForBrowserGuestLoad } from './browser-guest-load'
-import {
-  claims,
-  pages,
-  retiredGuests,
-  renewHeldThrottle,
-  type History,
-  type Claim
-} from './browser-page-memory-state'
+import { claims, pages, renewHeldThrottle, type Claim } from './browser-page-memory-state'
 import { forgetBrowserPageAttach, guestLoads } from './browser-page-attach'
 export {
   prepareBrowserPageAttach,
@@ -23,66 +16,6 @@ export {
   hasPendingBrowserPageAttach
 } from './browser-page-attach'
 import { noteBrowserPageClosed } from './browser-page-partition-presence'
-
-export function bindBrowserPageMemoryInvalidation(
-  pageId: string,
-  guest: BrowserGuestWebContents,
-  rendererId: number,
-  changed: () => void
-): void {
-  const page = pages.get(pageId)
-  if (page?.guest !== guest || page.rendererId !== rendererId) {
-    return
-  }
-  page.invalidation = {
-    guest,
-    notify: () => {
-      if (pages.get(pageId) === page && page.guest === guest && page.rendererId === rendererId) {
-        try {
-          changed()
-        } catch {
-          // A disposed renderer must not fail a page operation's release.
-        }
-      }
-    }
-  }
-}
-
-export function clearBrowserPageMemoryInvalidation(pageId: string, guestId: number): void {
-  const page = pages.get(pageId)
-  if (page?.invalidation?.guest.id === guestId) {
-    delete page.invalidation
-  }
-}
-
-export function readBrowserMemoryPageDiscardProtection(
-  pageId: string,
-  guest: BrowserGuestWebContents,
-  rendererId: number | undefined
-): ReturnType<typeof readBrowserGuestDiscardProtection> {
-  const protection = readBrowserGuestDiscardProtection(guest)
-  if (protection.protection !== 'discardable') {
-    return protection
-  }
-  const page = pages.get(pageId)
-  if (!page || page.guest !== guest || page.rendererId !== rendererId) {
-    return { ...protection, protection: 'unknown', reason: 'observer' }
-  }
-  if (page.claim.held) {
-    return { ...protection, protection: 'protected', reason: 'held' }
-  }
-  try {
-    if (guest.debugger.isAttached()) {
-      return { ...protection, protection: 'protected', reason: 'debugger' }
-    }
-    if (guest.isDevToolsOpened()) {
-      return { ...protection, protection: 'protected', reason: 'devtools' }
-    }
-  } catch {
-    return { ...protection, protection: 'unknown', reason: 'observer' }
-  }
-  return protection
-}
 
 export function claimBrowserMemoryPage(
   pageId: string,
@@ -150,103 +83,8 @@ export function retainBrowserMemoryPageForAgent(
   }
 }
 
-export function closeBrowserMemoryRenderer(rendererId: number): void {
-  for (const [pageId, claim] of claims) {
-    if (!pages.has(pageId) && claim.pendingRendererId === rendererId) {
-      claims.delete(pageId)
-    }
-  }
-  for (const [pageId, page] of pages) {
-    if (page.rendererId === rendererId) {
-      closeBrowserMemoryPage(pageId)
-    }
-  }
-}
-
 export function isRetiredBrowserGuest(pageId: string, guestId: number): boolean {
   return pages.get(pageId)?.retired.has(guestId) === true
-}
-
-export function reserveBrowserPageDiscard(pageId: string, guest: BrowserGuestWebContents): boolean {
-  const page = pages.get(pageId)
-  if (
-    !page ||
-    page.guest !== guest ||
-    page.claim.held ||
-    page.claim.operations ||
-    page.restoring ||
-    page.retired.size ||
-    guest.isDestroyed() ||
-    guest.isLoading() ||
-    guest.isDevToolsOpened() ||
-    guest.debugger.isAttached() ||
-    readBrowserGuestDiscardProtection(guest).protection !== 'discardable'
-  ) {
-    return false
-  }
-  let history: History
-  try {
-    // pageState restores scroll and form contents; it can hold typed secrets, so it stays in memory only.
-    const entries = guest.navigationHistory
-      .getAllEntries()
-      .map((entry) => ({ url: entry.url, title: entry.title, pageState: entry.pageState }))
-    const index = guest.navigationHistory.getActiveIndex()
-    if (
-      !entries.length ||
-      !Number.isInteger(index) ||
-      index < 0 ||
-      index >= entries.length ||
-      entries.some((entry) => !entry.url)
-    ) {
-      return false
-    }
-    history = { entries, index }
-  } catch {
-    return false
-  }
-  page.history = history
-  page.retired.set(guest.id, { guest, rendererId: page.rendererId })
-  retiredGuests.set(guest.id, { pageId, guest, rendererId: page.rendererId })
-  page.guest = null
-  getBrowserPageIdleDiscard().retired(pageId, guest.id)
-  delete page.invalidation
-  const releaseThrottle = page.releaseThrottle
-  page.releaseThrottle = null
-  try {
-    releaseThrottle?.()
-  } catch {
-    console.warn('[BrowserManager] Retired guest throttle release failed')
-  }
-  return true
-}
-
-export async function acknowledgeBrowserPageRemoval(
-  pageId: string,
-  guest: BrowserGuestWebContents,
-  rendererId: number
-): Promise<boolean> {
-  const page = pages.get(pageId)
-  const retired = retiredGuests.get(guest.id)
-  if (
-    !retired ||
-    retired.pageId !== pageId ||
-    retired.guest !== guest ||
-    retired.rendererId !== rendererId
-  ) {
-    return false
-  }
-  if (!guest.isDestroyed()) {
-    await new Promise<void>((resolve) => {
-      guest.once('destroyed', resolve)
-      guest.close({ waitForBeforeUnload: false })
-    })
-  }
-  if (page?.retired.delete(guest.id)) {
-    page.invalidation?.notify()
-  }
-  retiredGuests.delete(guest.id)
-  getBrowserPageIdleDiscard().destroyed(pageId, guest.id)
-  return true
 }
 
 export function closeBrowserMemoryPage(pageId: string): void {

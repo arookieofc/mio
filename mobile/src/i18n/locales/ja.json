@@ -2667,8 +2667,7 @@
       "stateClosed": "クローズ",
       "stateDraft": "下書き",
       "stateMerged": "マージ済み",
-      "stateOpen": "オープン",
-      "unavailable": "チェックは利用できません"
+      "stateOpen": "オープン"
     },
     "tab": {
       "updated": "更新: {{time}}",
@@ -2992,9 +2991,6 @@
       "unstaged": "未ステージ"
     },
     "diffReviewScreenModel": {
-      "branch": "ブランチ",
-      "staged": "ステージ済み",
-      "unstaged": "未ステージ",
       "positionUncommitted": "未コミット {{count}} 件中 {{position}} 件目",
       "positionInCommit": "このコミットの {{count}} 件中 {{position}} 件目",
       "positionViewed": "{{count}} 件中 {{position}} 件目 · {{viewedCount}} 件閲覧済み",

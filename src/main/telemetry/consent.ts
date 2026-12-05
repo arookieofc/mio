@@ -2,7 +2,7 @@
 
 import type { GlobalSettings } from '../../shared/settings/global-settings-types'
 import type { TelemetryConsentState } from '../../shared/telemetry/telemetry-consent-types'
-import type { Store } from '../persistence/loading-store/store'
+
 import { formatLocalDay, shiftDay } from '../usage/reporting/range-query/usage-calendar-range'
 
 // Retain pending-banner vs explicit-disabled reasons for UI; shared types cross IPC while this re-export preserves main callers.
@@ -124,17 +124,6 @@ export function telemetryAtLaunch(
   return on
     ? { ...telemetry, sharingWasOff: false, sharingResumedDay: formatLocalDay(now) }
     : { ...telemetry, sharingWasOff: true }
-}
-
-export function recordSharingAtLaunch(store: Store): void {
-  try {
-    const telemetry = telemetryAtLaunch(store.getSettings())
-    if (telemetry) {
-      store.updateSettings({ telemetry })
-    }
-  } catch (err) {
-    console.warn('[telemetry] failed to record sharing state at launch', err)
-  }
 }
 
 /** Days up to the one sharing last turned back on may hold activity from while it was off; they are never sent.

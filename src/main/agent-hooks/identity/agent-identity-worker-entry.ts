@@ -307,11 +307,6 @@ function keyBindings(key: AgentProviderKey): string[] {
 }
 
 let store: { path: string; store: AgentIdentityStore } | null = null
-// In-process embeds share this store; their client calls this on dispose (a worker's exit releases its own).
-export function closeAgentIdentityStore(): void {
-  store?.store.close()
-  store = null
-}
 
 function storeFor(path: string): AgentIdentityStore {
   if (store?.path !== path) {

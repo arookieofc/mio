@@ -1,5 +1,6 @@
 import type { GitHubAssignableUser } from '../../../../../../shared/github/pull-requests/pull-request-types'
 import type { GitHubWorkItem } from '../../../../../../shared/github/work-items/work-item-types'
+import { setsEqual } from '../../../../../../shared/collections/sets-equal'
 import type { TaskPageGitHubCloseAction } from '../issue-status/task-page-github-status-actions'
 import { taskPageGitHubListOpKey } from './task-page-github-work-item-mutation-keys'
 import type {
@@ -84,17 +85,7 @@ export function loginSetOfUsers(users: readonly GitHubAssignableUser[] | undefin
   return set
 }
 
-export function loginSetsEqual(a: ReadonlySet<string>, b: ReadonlySet<string>): boolean {
-  if (a.size !== b.size) {
-    return false
-  }
-  for (const login of a) {
-    if (!b.has(login)) {
-      return false
-    }
-  }
-  return true
-}
+export const loginSetsEqual = setsEqual
 
 function findUser(
   candidates: readonly GitHubAssignableUser[],

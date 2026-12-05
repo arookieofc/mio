@@ -131,19 +131,3 @@ export function derivePipelineTaskTriageEvent(
   })
   return result.needsApproval ? 'triaged:manual' : 'triaged:auto'
 }
-
-export function buildPipelineReworkPrompt(args: {
-  task: PipelineTask
-  stage: 'review' | 'ci'
-  report: string
-}): string {
-  const heading = args.stage === 'review' ? 'Review requested changes' : 'CI checks failed'
-  return [
-    `${heading} for task "${args.task.title}".`,
-    'Fix in the existing worktree and branch — do not open a new branch.',
-    'Run `pnpm check:changed` before pushing.',
-    '',
-    'Details:',
-    args.report.trim()
-  ].join('\n')
-}

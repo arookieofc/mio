@@ -1,21 +1,10 @@
 import { normalizeOptionalField } from '../contracts/agent-status-field-normalization'
+export { hasOnlyKeys } from '../agent-status-record-keys'
 
 export const AGENT_CHILD_WORK_ID_MAX_LENGTH = 256
 
 export function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
-}
-
-export function hasOnlyKeys(
-  record: Record<string, unknown>,
-  required: readonly string[],
-  optional: readonly string[] = []
-): boolean {
-  const keys = Object.keys(record)
-  return (
-    required.every((key) => Object.hasOwn(record, key)) &&
-    keys.every((key) => required.includes(key) || optional.includes(key))
-  )
 }
 
 /** A C0 control or DEL: never part of a record's one-line text. */

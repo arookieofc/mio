@@ -216,10 +216,6 @@ export function ensureActiveMioProfile(
   }
 }
 
-export function isDefaultLocalMioProfileId(profileId: string): boolean {
-  return profileId === DEFAULT_LOCAL_MIO_PROFILE_ID
-}
-
 export function getMioProfileListState(
   userDataPath = getProfileUserDataPath()
 ): MioProfileListState {

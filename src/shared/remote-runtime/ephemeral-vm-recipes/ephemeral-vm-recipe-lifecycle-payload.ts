@@ -1,6 +1,5 @@
 import type { EphemeralVmRecipeResult } from './ephemeral-vm-recipes'
 import type { EphemeralVmRecipeContext } from './ephemeral-vm-recipe-runner'
-import { quoteShellToken } from './ephemeral-vm-recipe-process'
 import type { MioVmRecipe } from '../../workspace-setup/mio-yaml-hook-types'
 
 export type EphemeralVmRecipeLifecycleMode = 'suspend' | 'resume' | 'destroy'
@@ -40,20 +39,4 @@ export function buildEphemeralVmRecipeLifecyclePayload(args: {
     workspaceName: args.context.workspaceName,
     ...(args.recipeResult ? { recipeResult: args.recipeResult } : {})
   }
-}
-
-export function buildEphemeralVmRecipeCleanupCommand(args: {
-  destroyCommand: string
-  payload: EphemeralVmRecipeCleanupPayload
-}): string {
-  const payloadBase64 = Buffer.from(`${JSON.stringify(args.payload)}\n`, 'utf8').toString('base64')
-  return [
-    'node',
-    '-e',
-    quoteShellToken(
-      `process.stdout.write(Buffer.from(${JSON.stringify(payloadBase64)}, 'base64').toString('utf8'))`
-    ),
-    '|',
-    args.destroyCommand
-  ].join(' ')
 }

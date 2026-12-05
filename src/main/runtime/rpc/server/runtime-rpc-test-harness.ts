@@ -36,48 +36,6 @@ export type FramedSession = {
   done: Promise<void>
 }
 
-export function openFramedSession(
-  endpoint: string,
-  request: Record<string, unknown>
-): FramedSession {
-  const frames: Record<string, unknown>[] = []
-  const socket = createConnection(endpoint)
-  let buffer = ''
-  socket.setEncoding('utf8')
-  const done = new Promise<void>((resolve, reject) => {
-    socket.once('error', (err) => {
-      // Mid-wait disconnect deliberately produces ECONNRESET; surface other errors.
-      if ((err as NodeJS.ErrnoException).code === 'ECONNRESET') {
-        resolve()
-        return
-      }
-      reject(err)
-    })
-    socket.on('close', () => resolve())
-    socket.on('data', (chunk: string) => {
-      buffer += chunk
-      let newlineIndex = buffer.indexOf('\n')
-      while (newlineIndex !== -1) {
-        const raw = buffer.slice(0, newlineIndex).trim()
-        buffer = buffer.slice(newlineIndex + 1)
-        if (raw) {
-          const frame = JSON.parse(raw) as Record<string, unknown>
-          frames.push(frame)
-          // Server leaves short-RPC sockets open; close client after terminal frame so done resolves.
-          if (frame._keepalive !== true) {
-            socket.end()
-          }
-        }
-        newlineIndex = buffer.indexOf('\n')
-      }
-    })
-    socket.on('connect', () => {
-      socket.write(`${JSON.stringify(withCurrentOrchestrationContract(request))}\n`)
-    })
-  })
-  return { socket, frames, done }
-}
-
 export function withCurrentOrchestrationContract(
   request: Record<string, unknown>
 ): Record<string, unknown> {

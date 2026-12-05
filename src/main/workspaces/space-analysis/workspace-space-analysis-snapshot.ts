@@ -10,7 +10,6 @@ import {
 } from '../../filesystem/sidecar-snapshot-file'
 import type { ExecutionHostId } from '../../../shared/execution-host/execution-host'
 import {
-  activeWorkspaceSnapshotPruneKeys,
   registerWorkspaceSnapshotPrunesForFile,
   workspaceSnapshotPruneKey,
   workspaceSnapshotPruneTargetKeys,
@@ -70,19 +69,6 @@ function parseSnapshot(parsed: unknown): WorkspaceSpaceAnalysis | null {
 }
 
 // Cached views need totals only; omit per-directory rows to keep large-fleet snapshots small.
-function stripTopLevelItems(analysis: WorkspaceSpaceAnalysis): WorkspaceSpaceAnalysis {
-  return {
-    ...analysis,
-    worktrees: analysis.worktrees.map((row) => ({
-      ...row,
-      topLevelItems: [],
-      omittedTopLevelItemCount: row.omittedTopLevelItemCount + row.topLevelItems.length,
-      omittedTopLevelSizeBytes:
-        row.omittedTopLevelSizeBytes +
-        row.topLevelItems.reduce((sum, item) => sum + item.sizeBytes, 0)
-    }))
-  }
-}
 
 export async function readWorkspaceSpaceAnalysisSnapshot(
   snapshotDirectory: string
@@ -101,22 +87,6 @@ async function writeSnapshot(file: string, analysis: WorkspaceSpaceAnalysis): Pr
     version: SNAPSHOT_VERSION,
     analysis
   } satisfies PersistedWorkspaceSpaceAnalysisSnapshot)
-}
-
-/** Snapshot writes are best-effort; analysis can be fetched again. */
-export async function persistWorkspaceSpaceAnalysisSnapshot(
-  snapshotDirectory: string,
-  analysis: WorkspaceSpaceAnalysis
-): Promise<void> {
-  const file = sidecarSnapshotFile(snapshotDirectory, SNAPSHOT_FILE_NAME)
-  try {
-    await withSidecarSnapshotQueue(file, async () => {
-      await writeSnapshot(file, stripTopLevelItems(excludeRowsPrunedDuringScan(file, analysis)))
-      clearSupersededPrunes(file, analysis)
-    })
-  } catch (error) {
-    console.warn('[workspace-space] failed to persist analysis snapshot:', error)
-  }
 }
 
 function withoutWorktreeRows(
@@ -217,37 +187,6 @@ export function registerWorkspaceSpaceAnalysisSnapshotPruneTombstones(
     sidecarSnapshotFile(snapshotDirectory, SNAPSHOT_FILE_NAME),
     targets
   )
-}
-
-function excludeRowsPrunedDuringScan(
-  file: string,
-  analysis: WorkspaceSpaceAnalysis
-): WorkspaceSpaceAnalysis {
-  const prunedKeys = activeWorkspaceSnapshotPruneKeys(
-    prunedWorkspacesByFile.get(file),
-    analysis.scannedAt
-  )
-  return withoutWorktreeRows(
-    analysis,
-    (row) =>
-      prunedKeys.has(workspaceSnapshotPruneKey(row.worktreeId, row.executionHostId)) ||
-      prunedKeys.has(workspaceSnapshotPruneKey(row.worktreeId))
-  )
-}
-
-function clearSupersededPrunes(file: string, analysis: WorkspaceSpaceAnalysis): void {
-  const pruned = prunedWorkspacesByFile.get(file)
-  if (!pruned) {
-    return
-  }
-  for (const [key, entry] of pruned) {
-    if (entry.prunedAt < analysis.scannedAt) {
-      pruned.delete(key)
-    }
-  }
-  if (pruned.size === 0) {
-    prunedWorkspacesByFile.delete(file)
-  }
 }
 
 async function pruneWorkspaceSpaceAnalysisSnapshotsWithRegisteredTombstones(

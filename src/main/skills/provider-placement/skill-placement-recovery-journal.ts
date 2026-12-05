@@ -1,6 +1,6 @@
 import { basename, dirname, isAbsolute, join, resolve } from 'node:path'
 import { isSkillInstallProviderId } from '../../../shared/skills/installation/skill-install-providers'
-import { readNodeFileWithinLimit } from '../../../shared/file-content/node-bounded-file-reader'
+import { readSkillRecoveryJournal } from '../transaction-state/read-skill-recovery-journal'
 import type { SkillInstalledFileMode } from '../filesystem/skill-install-filesystem'
 import {
   skillInstallStateKey,
@@ -200,23 +200,10 @@ export async function readSkillPlacementRecoveryJournal(
   stateDirectory: string,
   canonicalPath: string
 ): Promise<SkillPlacementJournalV1 | null> {
-  try {
-    const value: unknown = JSON.parse(
-      (
-        await readNodeFileWithinLimit(
-          skillPlacementJournalPath(stateDirectory, canonicalPath),
-          JOURNAL_MAX_BYTES
-        )
-      ).buffer.toString('utf8')
-    )
-    if (!isJournal(value, canonicalPath)) {
-      throw new Error('skill-placement-journal-invalid')
-    }
-    return value
-  } catch (error) {
-    if ((error as NodeJS.ErrnoException).code === 'ENOENT') {
-      return null
-    }
-    throw error
-  }
+  return readSkillRecoveryJournal(
+    skillPlacementJournalPath(stateDirectory, canonicalPath),
+    JOURNAL_MAX_BYTES,
+    (value): value is SkillPlacementJournalV1 => isJournal(value, canonicalPath),
+    'skill-placement-journal-invalid'
+  )
 }

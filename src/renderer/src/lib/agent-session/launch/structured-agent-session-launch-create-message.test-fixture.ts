@@ -306,7 +306,3 @@ export const refusedOption = {
   ok: false,
   refusal: { code: 'agent_session_operation_invalid', details: { reason: 'optionRejected' } }
 }
-export const optionCalls = () =>
-  mocks.call.mock.calls
-    .filter(([, method]) => method === 'agentSession.setOption')
-    .map(([, , params]) => SetOptionParams.parse(params))

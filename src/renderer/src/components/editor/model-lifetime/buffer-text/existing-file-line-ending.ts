@@ -24,18 +24,3 @@ export function snapshotBufferLineEnding(model: EolModel): BufferLineEndingSnaps
     existingFile: existingFileModels.has(model)
   }
 }
-
-/** Applies a snapshot to a freshly created replacement model for the same buffer. */
-export function applyBufferLineEnding(
-  model: Pick<editor.ITextModel, 'getLineCount' | 'getEOL' | 'setEOL'>,
-  snapshot: BufferLineEndingSnapshot
-): void {
-  // Why one line only: a multi-line replacement already carries its text's ending.
-  if (model.getLineCount() <= 1 && model.getEOL() !== snapshot.eol) {
-    // Literal EndOfLineSequence values (LF = 0, CRLF = 1) keep this free of the Monaco runtime.
-    model.setEOL(snapshot.eol === '\r\n' ? 1 : 0)
-  }
-  if (snapshot.existingFile) {
-    existingFileModels.set(model, true)
-  }
-}

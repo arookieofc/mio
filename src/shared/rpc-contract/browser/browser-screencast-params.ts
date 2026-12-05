@@ -72,37 +72,3 @@ export const PagePromptAnswer = lazyZodSchema(() =>
     answer: z.unknown()
   })
 )
-
-// A `print` event's PDF, read in slices by the device it was handed to.
-export const ReleasePrintPdf = lazyZodSchema(() =>
-  z.object({
-    printId: z.string().min(1)
-  })
-)
-
-export const ReadPrintPdf = lazyZodSchema(() =>
-  ReleasePrintPdf.extend({
-    offset: z.number().int().nonnegative().optional()
-  })
-)
-
-// A `downloadFinished` event's copy, streamed once to the device it was offered to, or let go.
-export const ReleaseDownloadCopy = lazyZodSchema(() =>
-  z.object({
-    copyId: z.string().min(1)
-  })
-)
-
-export const DownloadCopyStream = lazyZodSchema(() =>
-  z.object({
-    copyId: z.string().min(1)
-  })
-)
-
-// A `fileChooser` event's requestId and the host paths the viewer staged; null when the person closed their picker.
-export const FileChooserAnswer = lazyZodSchema(() =>
-  z.object({
-    requestId: z.string().min(1),
-    files: z.array(z.string().min(1)).nullable()
-  })
-)

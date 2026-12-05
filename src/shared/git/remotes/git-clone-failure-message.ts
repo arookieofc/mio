@@ -1,4 +1,4 @@
-import { stripCredentialsFromMessage } from './git-remote-error'
+import { iterateLinesFromEnd, stripCredentialsFromMessage } from './git-remote-error'
 
 // Noninteractive clones cannot prompt and use keys on the destination host; users may otherwise compare failures to successful client-local clones.
 const CLONE_HOST_NOTE =
@@ -64,27 +64,6 @@ function getGitCloneFailureLine(
   }
 
   return formatGitCloneFailureLine(fallbackLine ?? 'unknown error', options)
-}
-
-function* iterateLinesFromEnd(value: string): Generator<string> {
-  let lineEnd = value.length
-  let index = value.length - 1
-
-  while (index >= 0) {
-    const code = value.charCodeAt(index)
-    if (code !== 10 && code !== 13) {
-      index--
-      continue
-    }
-
-    const delimiterStart =
-      code === 10 && index > 0 && value.charCodeAt(index - 1) === 13 ? index - 1 : index
-    yield value.slice(index + 1, lineEnd)
-    lineEnd = delimiterStart
-    index = delimiterStart - 1
-  }
-
-  yield value.slice(0, lineEnd)
 }
 
 function stripAnsi(value: string): string {

@@ -97,7 +97,3 @@ export function rpcSuccess(result: unknown, streaming?: true): RpcResponse {
     ...(streaming ? { streaming } : {})
   }
 }
-
-export function rpcRefusal(code: string, message = 'Nope'): RpcResponse {
-  return { id: 'rpc-1', ok: false, error: { code, message }, _meta: { runtimeId: 'runtime-1' } }
-}

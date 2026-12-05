@@ -14,24 +14,3 @@ export type ForwardedUrlOpenRequest = {
 export type ForwardedUrlOpenResult =
   | { opened: true; url: string; movedToIpv4: boolean }
   | { opened: false }
-
-export function isForwardedUrlOpenRequest(value: unknown): value is ForwardedUrlOpenRequest {
-  return (
-    typeof value === 'object' &&
-    value !== null &&
-    'url' in value &&
-    typeof value.url === 'string' &&
-    'forwardKind' in value &&
-    (value.forwardKind === 'ssh' || value.forwardKind === 'paired') &&
-    'connectionId' in value &&
-    typeof value.connectionId === 'string' &&
-    'forwardId' in value &&
-    typeof value.forwardId === 'string' &&
-    'localPort' in value &&
-    Number.isInteger(value.localPort) &&
-    'remoteHost' in value &&
-    typeof value.remoteHost === 'string' &&
-    'remotePort' in value &&
-    Number.isInteger(value.remotePort)
-  )
-}

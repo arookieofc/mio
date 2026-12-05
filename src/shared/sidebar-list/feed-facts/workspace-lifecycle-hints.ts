@@ -16,9 +16,4 @@ const WorkspaceLifecycleHintSchema = lazyZodSchema(() =>
   })
 )
 
-/** Keyed by the workspace's host-qualified key (`hostId|id`). */
-export const WorkspaceLifecycleHintsSchema = lazyZodSchema(() =>
-  z.record(z.string(), WorkspaceLifecycleHintSchema)
-)
-
 export type WorkspaceLifecycleHint = z.infer<typeof WorkspaceLifecycleHintSchema>

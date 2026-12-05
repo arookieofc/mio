@@ -17,11 +17,6 @@ export function hasIncompleteHostCodexIndexHeal(pendingDir: string): boolean {
   return incompleteHeals.has(normalizeRuntimePathForComparison(pendingDir))
 }
 
-/** Stops background index work at quit; settled rows and markers are kept. */
-export function stopCodexAccountHistoryWork(): void {
-  stopping = true
-}
-
 export function isCodexAccountHistoryWorkStopping(): boolean {
   return stopping
 }

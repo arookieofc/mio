@@ -608,12 +608,9 @@
         "effort": "推論レベル",
         "agentDefault": "Agent の既定",
         "effortDefault": "既定",
-        "savedModel": "設定のモデル: {{value0}}",
         "chatsOnly": "チャットにのみ適用",
         "terminalsOnly": "ターミナルにのみ適用",
-        "extraArgs": "追加の CLI 引数",
-        "launchOptions": "モデルと権限",
-        "savedLaunchOptions": "保存されたオプション: {{value0}}。古いサーバーでは、サーバー側の権限設定が使用されます。"
+        "launchOptions": "モデルと権限"
       }
     },
     "ssh": {
@@ -789,12 +786,7 @@
         "modifierOnly": "修飾キーだけでなく、別のキーも押してください。",
         "invalidBindingValue": "文字列、文字列配列、null、または false を使用してください。",
         "stringArrayRequired": "文字列配列を使用してください。",
-        "fileNotObject": "キーバインドファイルには JSON オブジェクトを含める必要があります。",
-        "digitIndex": "Cmd+1 や Ctrl+1 のように、1–9 の数字キーと修飾キーを組み合わせてください。",
-        "exampleChord": "Ctrl+Shift+P や Cmd+K のようなショートカットを使用してください。",
-        "modOrPlatform": "Mod またはプラットフォーム固有の修飾キーのどちらかを使用し、併用しないでください。",
-        "needModifier": "修飾キーを少なくとも1つ含めてください。",
-        "needNonModifier": "修飾キーだけでなく、通常のキーも押してください。"
+        "fileNotObject": "キーバインドファイルには JSON オブジェクトを含める必要があります。"
       },
       "diagnostics": {
         "sectionNotObject": "{{section}} はオブジェクトである必要があります。",
@@ -805,18 +797,6 @@
         "conflictingOverrides": "競合するカスタムショートカットは無視されました: {{actions}}。",
         "readFailed": "キーバインドファイルを読み取れませんでした: {{reason}}"
       },
-      "actions": {
-        "tab": {
-          "newAgentNamed": "新規 {{agent}} タブ",
-          "newAgent": "新規 Agent タブ（デフォルト Agent）"
-        }
-      },
-      "filters": {
-        "all": "すべて",
-        "modified": "修正済み",
-        "conflicts": "競合"
-      },
-      "conflict": "{{binding}} は {{titles}} と競合しています。",
       "groups": {
         "agents": "Agent",
         "browser": "ブラウザ",
@@ -1079,12 +1059,10 @@
         "notInstalled": "Mio 未インストール"
       },
       "noGitHubBots": "GitHub 上のボットはまだありません",
-      "connectorPeopleCount": "アクセス権のあるユーザー {{count}} 人",
       "whoCanAsk": "{{bot}} に質問できる人",
       "addConnector": "コネクターを追加",
       "connectorRequests": "リクエスト {{count}} 件",
       "connectorRequests_other": "リクエスト {{count}} 件",
-      "connectorOnlyYou": "自分のみ",
       "memorySource": "{{source}} から",
       "notifyCouldNotFinishOnHostDescription": "オートメーションの実行またはワーカーが失敗したとき。{{host}} とペアリングされているスマートフォンにのみ通知されます。",
       "group": {
@@ -1963,20 +1941,6 @@
           "dsh_label": "DeepSeek Harness",
           "qoder_label": "Qoder CLI",
           "qoder_cn_label": "Qoder CLI China"
-        },
-        "skill": {
-          "cli": {
-            "prerequisite": {
-              "79371593b0": "Mio CLI はまだ PATH に表示されません",
-              "e99d7dc36f": "Mio CLI 登録には注意が必要です",
-              "2db0bd7515": "Mio CLI 登録は利用できません",
-              "8d6eedf97e": "Mio CLI を PATH に登録できませんでした。",
-              "0f116999f1": "セットアップ前にシェルを再起動するか、Mio CLI ディレクトリを PATH に追加します。",
-              "15cbedc3e3": "Agent スキルのセットアップを実行する前に、Mio CLI をインストールしてください。",
-              "windowsPathUnknown": "Mio は Windows のユーザー PATH を確認できませんでした",
-              "refreshCliRegistration": "CLI の登録状態を更新してから、もう一度お試しください。"
-            }
-          }
         }
       },
       "remotePairingCopy": {
@@ -2068,9 +2032,7 @@
             "label": {
               "eb052ab0f6": "Finder",
               "f2aa906c95": "エクスプローラー",
-              "8247848395": "ファイルマネージャー",
-              "85cc2c844c": "{{name}} で開く",
-              "57b632c0bd": "次で開く: "
+              "8247848395": "ファイルマネージャー"
             }
           }
         }
@@ -2207,9 +2169,7 @@
             "forwarded": "{{host}} のポート {{port}} を転送しました",
             "opened": "{{address}} をデフォルトのブラウザで開きました。",
             "otherMachine": "ポート {{port}} を転送できませんでした。このワークスペースは {{host}} 自体では実行されていません。",
-            "useSshPorts": "{{host}} のポート {{port}} を転送できませんでした。「ポート」で転送してから、もう一度お試しください。",
-            "restoredMoved": "{{host}} のポート {{port}} を localhost:{{localPort}} に転送しました",
-            "restoredMovedReason": "このコンピュータでは localhost:{{previousPort}} が使用中です。"
+            "useSshPorts": "{{host}} のポート {{port}} を転送できませんでした。「ポート」で転送してから、もう一度お試しください。"
           },
           "forwardedUrl": {
             "openedIpv4": "localhost の代わりに 127.0.0.1:{{port}} を開きました",
@@ -2544,10 +2504,6 @@
       "workspacePortScan": {
         "serverSshUpdateRequired": "サーバーの SSH ホスト上のポートを表示するには、サーバーを更新してください。",
         "hostMismatch": "サーバーがスキャンしたホストは、このワークスペースが実行されているホストとは異なります。"
-      },
-      "emulator": {
-        "androidSdkNotFound": "Android SDK が見つかりません。Android Studio をインストールし、ANDROID_HOME を設定してください。",
-        "xcodeSimulatorToolsUnavailable": "Xcode Simulator ツールを利用できません。完全版の Xcode をインストールして一度起動してから、`sudo xcode-select --switch /Applications/Xcode.app/Contents/Developer` で選択してください。"
       },
       "rateLimits": {
         "errors": {
@@ -2930,10 +2886,6 @@
         "d43736d09c": "コードコンテキストコントロール",
         "bd7be7b1fd": "コメントL",
         "db61d76cd5": "コードコンテキストを読み込み中…",
-        "1257d1435d": "ファイルツリーを表示",
-        "a341343303": "レビューコメントを追加しました。",
-        "d1fa2cf888": "PR ヘッドの SHA がないとコメントできません。",
-        "829674460a": "PR コミット SHA が欠落しているため、差分は利用できません。",
         "af924014f8": "閲覧済み",
         "70e84e3d0b": "一致するレビュアーがいません。",
         "1ffce94a8b": "他のみんな",
@@ -2973,11 +2925,6 @@
         "136542c9ba": ":L{{value0}}",
         "283699bc82": "返信の投稿に失敗しました。",
         "d1c0dad471": "-L{{value0}}",
-        "31770bef03": "サイドバイサイド",
-        "6e43a16435": "インライン",
-        "d00a0a7f8f": "すべて折りたたむ",
-        "3c19ec3069": "すべて展開",
-        "b0b09778c8": "レビューコメントの追加に失敗しました。",
         "3f79ffc8b7": "PR の詳細を開いて、現在のレビュアーを表示します。",
         "5c1c973855": "レビュアーを削除",
         "commentTooLarge": "コメントが大きすぎるため安全に送信できません。",
@@ -3013,14 +2960,12 @@
         "dcb3c546fe": "再試行",
         "85a2b66f54": "GitHub 上のファイルを開く",
         "86d84a17ca": "レビューコメントを追加する",
-        "d9fa90b625": "差分の読み込みに失敗しました。",
         "4aecf121e7": "閉じる",
         "8812225174": "再度開く",
         "09d67a0f9b": "PR をクローズできませんでした",
         "88809e79db": "PR の再開に失敗しました",
         "00f55cc17b": "この PR ではリポジトリにアクセスできません。",
         "reactionCount_other": "{{reaction}} の反応 {{count}} 件",
-        "filesViewed_other": "{{viewed}} / {{count}} ファイルを閲覧済み",
         "updatedRelativeTime": "{{time}} に更新",
         "authorOpenedThisIssue": "<author/> がこの Issue を作成しました",
         "middotUpdatedRelativeTime": "· {{time}} に更新",
@@ -3418,9 +3363,7 @@
         "ae9a38fd4a": "レビュアー {{value0}} を削除",
         "acbd110867": "レビュアーの読み込み中",
         "00d3be6bcd": "レビュアー",
-        "f4a4b3fd9f": "最近これらのファイルを編集しました",
         "41d275d3ec": "レビュアーをリクエスト {{value0}}",
-        "36b514a457": "レビュアーのリクエストを取り消す {{value0}}",
         "c798fa0ec7": "レビュアーを削除できませんでした",
         "1e6d089420": "レビュアーが削除されました",
         "2c1d93da43": "レビュアーが削除されました",
@@ -4439,7 +4382,6 @@
             "dirtyGit": "Git に変更あり",
             "unpushedCommits": "未プッシュのコミット",
             "gitUnknown": "Git 不明",
-            "gitStatusUnknown": "Git 状態不明",
             "noUnpushedCommits": "未プッシュのコミットなし",
             "unpushedCommitsCount": "未プッシュのコミット: {{value0}}",
             "uncommittedChanges": "未コミットの変更",
@@ -4486,16 +4428,6 @@
         "dialog": {
           "f26c4baeda": "閉じる",
           "minimize": "最小化"
-        },
-        "repo": {
-          "multi": {
-            "combobox": {
-              "4471d4a1c0": "検索条件に一致するプロジェクトはありません。",
-              "bfd8ce21c6": "すべてのプロジェクト",
-              "a58a0cd100": "プロジェクトを検索…",
-              "65a3dae41d": "プロジェクトがありません"
-            }
-          }
         },
         "sheet": {
           "1189e9fe0a": "閉じる"
@@ -7622,7 +7554,6 @@
           "runtimeHostProject": "{{hostName}} 上のプロジェクト"
         },
         "newExternalWorktreesInboxActions": {
-          "a11c2f6d89": "外部ワークツリーを非表示のままにできませんでした。もう一度お試しください。",
           "b7e4d1a062": "外部ワークツリーをインポートできませんでした。もう一度お試しください。",
           "c94f0b3a15": "外部ワークツリーを永続的に非表示にできませんでした。もう一度お試しください。"
         },
@@ -7951,9 +7882,6 @@
           "inProgress": "進行中",
           "inReview": "レビュー中",
           "done": "完了"
-        },
-        "workspaceKanbanStatusLane": {
-          "newWorkspaceInStatus": "{{status}} に新規ワークスペース"
         },
         "AddProjectMenu": {
           "changeProjectHost": "プロジェクトのホスト: {{host}}",
@@ -9455,11 +9383,6 @@
           "6ef71985da": "エンドポイントなし",
           "ed3e3f069d": "保存済みサーバーを Mio から削除します。新規プロジェクトの既定ホストは変わりません。",
           "d25f0688b1": "削除",
-          "9a91c4a0eb": "互換性あり",
-          "86ed75bec8": "サーバーを更新",
-          "62ac182a27": "クライアントを更新",
-          "c8791efc45": "ステータスを取得できません",
-          "5120beaac6": "確認中…",
           "4b5c6d7e8f": "報告された機能はありません",
           "hostModelCapabilityUnknown": "ホストモデル対応: サーバー機能を確認中",
           "hostModelCapabilitySupported": "ホストモデル対応: 準備完了",
@@ -14585,7 +14508,6 @@
             "286dbda4d6": "再試行",
             "476b77745b": "ベース参照の変更",
             "ed34038d0d": "ブランチ比較をリフレッシュ",
-            "493f963029": "ベース参照を変更する",
             "a9bf7c171a": "コミット失敗",
             "011f9713fc": "コミットがブロックされました",
             "cc199ccc5f": "コミットおよびリモート操作",
@@ -14762,8 +14684,6 @@
             "compareBaseCommitsBehind_other": "{{ref}} より {{count}} コミット遅れています",
             "branchFilesChangedVsBase_other": "{{ref}} と比べて {{count}} ファイルが変更されています",
             "noteCount_other": "メモ {{count}} 件",
-            "comparingAgainstRef": "{{ref}} と比較中",
-            "commitsAheadShort_other": "{{count}} 件先行",
             "unresolvedConflictOfKind": "未解決の競合 ({{kind}})",
             "unresolvedConflict": "未解決の競合",
             "locallyResolvedConflictOfKind": "ローカルで解決済みの競合 ({{kind}})",
@@ -15426,11 +15346,6 @@
                       "7a04c6f8b3": "生成された"
                     }
                   }
-                }
-              },
-              "compare": {
-                "summary": {
-                  "commitsAhead_other": "{{ref}} より {{count}} コミット進んでいます"
                 }
               },
               "conflict": {
@@ -17282,7 +17197,6 @@
           "invalidSyntax": "無効な Mermaid 構文"
         },
         "MonacoEditor": {
-          "68cb83f4a7": "選択したテキストにメモを追加する",
           "largePasteTooLarge": "貼り付け内容が大きすぎます。"
         },
         "NotesSendMenu": {
@@ -17771,12 +17685,6 @@
           "commitWithSubject": "コミット {{ref}}: {{subject}}",
           "commit": "コミット {{ref}}",
           "commitDiffFallback": "コミットの差分"
-        },
-        "conflictMarkers": {
-          "currentChange": "現在の変更",
-          "commonAncestor": "共通の祖先",
-          "incomingChange": "取り込む変更",
-          "endConflict": "競合の終わり"
         },
         "richMarkdownImageInsert": {
           "hostUnverified": "このファイルが属するホストを確認できませんでした。ファイルを開き直して、もう一度お試しください。"
@@ -19664,7 +19572,6 @@
         "activityMidReply": "返信の途中でした",
         "activitySubagentOne": "サブ Agent 実行中: {{value0}}",
         "activityMonitorOne": "監視中: {{value0}}",
-        "workspaceSelectedCount": "{{value0}}/{{value1}}",
         "collapseNode": "{{value0}} を折りたたむ",
         "expandNode": "{{value0}} を展開します",
         "activitySubagentCount_other": "{{count}} 個のサブ Agent が実行中",
@@ -22387,8 +22294,6 @@
           "measuringSizesProgress": "{{value0}}/{{value1}} をスキャンしています",
           "measuringSizes": "スキャンサイズ",
           "measureSizesFailed": "ワークスペースのサイズをスキャンできませんでした",
-          "gitStatusCheckFailed": "Git ステータスチェックに失敗しました",
-          "gitStatusUnverified": "Git のステータスを確認できませんでした",
           "deleteAnyway": "とにかく削除する",
           "appliedFilters": "適用されたフィルター",
           "removeFilter": "フィルター {{value0}} を削除します",
@@ -23983,9 +23888,6 @@
       "resetViewport": "ビューポートのサイズをリセット",
       "findOnPage": "ページ内を検索",
       "profile": "プロファイル"
-    },
-    "loadStall": {
-      "waitingForHost": "{{host}} を待っています…"
     },
     "profileCookieClear": {
       "label": "Cookie",
@@ -26254,26 +26156,6 @@
       "other": "その他の保存済みアプリ状態"
     },
     "startupFailure": {
-      "noneFound": "（見つかりません）",
-      "sqlitePath": "SQLite パス: {{path}}",
-      "sectionsDamaged": "このプロファイルの保存状態の一部が破損しています: {{sections}}。それ以外はすべて正常です。",
-      "repairCommand": "Mio を終了してから `{{command}}` を実行すると、破損した部分だけを修復し、他のデータを保持します。Mio は破損したファイルのコピーを保存します。",
-      "restoreWholeBackup": "代わりにバックアップ全体を復元するには、`{{exportsCommand}}`、次に `{{rollbackCommand}}` を実行してください。",
-      "sqliteUnreadable": "SQLite の状態を読み取れないため、Mio はアクティブなプロファイルを安全に開けません。",
-      "legacyJsonPath": "従来の JSON パス: {{path}}",
-      "retainedBackups": "保持されている SQLite バックアップ:",
-      "retainedExports": "保持されている JSON エクスポート:",
-      "chooseRecoveryArtifact": "Mio を終了し、`{{command}}` を実行して、正常であることが確認済みの復旧用データを選択してください。",
-      "restoreCommands": "`{{backupCommand}}` で SQLite を復元するか、`{{revisionCommand}}` で JSON エクスポートを復元してください。",
-      "authorityAmbiguous": "Mio はどのプロファイル状態を正とするか安全に判断できません: {{detail}}",
-      "authorityBothPreserved": "古いビルドが JSON ファイルを変更した可能性があります。両方のコピーは保持され、どちらも自動では選択されません。",
-      "authorityCopyFirst": "どの状態を保持するか選択する前に、Mio を終了してプロファイルディレクトリをコピーしてください。",
-      "authorityKeepJson": "古いビルドでの編集を含む現在の JSON を保持するには、`{{command}}` を実行してください。両方のコピーがアーカイブされ、内容は統合されません。",
-      "authorityInspect": "`{{command}}` を実行して、保持されている復旧ポイントを確認してください。",
-      "authorityRestore": "復元する状態を選択してから、`{{backupCommand}}` または `{{revisionCommand}}` を使用してください。",
-      "newerSchema": "このプロファイルは新しいバージョンの Mio で保存されています。そのバージョン以降の Mio で開いてください。プロファイルは変更されていません。",
-      "revisionConflict": "Mio の起動中にアクティブなプロファイルが変更されました。このプロファイルを使用している他の Mio プロセスを終了し、Mio を再起動してください。",
-      "writerUnavailable": "Mio はプロファイルの保存処理を開始できませんでした。Mio を再起動してください。問題が続く場合は、このビルドを修復するか再インストールしてください。",
       "publicationUnavailable": "Mio はプロファイル状態を {{directory}} に安全に保存できませんでした。",
       "publicationNeedsHardLinks": "この場所はハードリンクをサポートしている必要があり、Mio にはその作成権限が必要です。",
       "publicationMoveData": "フォルダーの権限を確認したり、Mio のデータディレクトリ全体を、APFS、NTFS、ext4 などのハードリンクをサポートする書き込み可能なローカルファイルシステムに移動したりする前に、Mio と miod を終了してください。",

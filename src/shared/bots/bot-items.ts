@@ -294,8 +294,6 @@ export function botItemPrRefOfUrl(url: string): string | null {
   )
   return match ? `${match[1]}#${match[2]}` : null
 }
-
-export const BOT_ITEM_STALE_DAY_CHOICES = [3, 5, 7, 14] as const
 export const BOT_ITEM_DEFAULT_STALE_DAYS = 5
 /** Planned items wait this many times longer before they are stale. */
 export const BOT_ITEM_PLANNED_STALE_FACTOR = 3

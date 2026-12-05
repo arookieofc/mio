@@ -31,15 +31,6 @@ export const noopPtyPowerSurface: PtyPowerSurface = {
 let currentIpc: PtyIpcSurface = noopPtyIpcSurface
 let currentPower: PtyPowerSurface = noopPtyPowerSurface
 
-/** Headless hosts have no renderer; omitted IPC/power surfaces intentionally use no-op registration. */
-export function setPtyHostBindings(bindings: {
-  ipc?: PtyIpcSurface
-  power?: PtyPowerSurface
-}): void {
-  currentIpc = bindings.ipc ?? noopPtyIpcSurface
-  currentPower = bindings.power ?? noopPtyPowerSurface
-}
-
 export function getPtyIpc(): PtyIpcSurface {
   return currentIpc
 }

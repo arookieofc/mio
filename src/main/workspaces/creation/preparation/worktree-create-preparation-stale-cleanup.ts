@@ -127,11 +127,6 @@ export async function startStalePreparationCleanup(
   await scanned.catch(() => {})
 }
 
-/** Keeps repo maintenance paused through crash-recovery scanning and reclamation. */
-export function hasPendingStalePreparationCleanup(): boolean {
-  return staleCleanupInFlight.size > 0
-}
-
 export async function resetStalePreparationCleanupForTests(): Promise<void> {
   const cleanups = [...staleCleanupInFlight.values()].map((entry) => entry.settled)
   staleCleanupInFlight.clear()

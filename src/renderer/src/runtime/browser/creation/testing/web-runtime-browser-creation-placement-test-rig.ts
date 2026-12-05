@@ -1,4 +1,3 @@
-import { vi } from 'vitest'
 import type {
   BrowserPage,
   BrowserWorkspace
@@ -199,53 +198,8 @@ type Deferred = {
 /** Every browser.tabCreate waits here until the test answers it. */
 export const pendingCreates: Deferred[] = []
 
-export function installRuntimeTransport(): ReturnType<typeof vi.fn> {
-  pendingCreates.length = 0
-  const call = vi.fn(
-    (request: { method: string; params: Deferred['params'] }) =>
-      new Promise((resolve, reject) => {
-        if (request.method === 'browser.tabCreate') {
-          pendingCreates.push({
-            params: request.params,
-            resolve: (browserPageId = request.params.page) => {
-              if (browserPageId) {
-                hostPages.push(browserPageId)
-              }
-              resolve({ id: 'create', ok: true, result: { browserPageId } })
-            },
-            reject
-          })
-          return
-        }
-        resolve({ id: request.method, ok: true, result: { closed: true } })
-      })
-  )
-  vi.stubGlobal('window', {
-    api: {
-      runtimeEnvironments: {
-        call,
-        prepareBrowserClientHostPlacement: vi.fn().mockResolvedValue({ kind: 'server' })
-      }
-    }
-  })
-  return call
-}
-
 export function groupOrder(groupId: string): string[] {
   return useAppStore.getState().groupsByWorktree[WT]?.find((g) => g.id === groupId)?.tabOrder ?? []
-}
-
-export function wrapperForRemotePage(remotePageId: string): Tab | undefined {
-  const state = useAppStore.getState()
-  const workspace = (state.browserTabsByWorktree[WT] ?? []).find((candidate) =>
-    (state.browserPagesByWorkspace[candidate.id] ?? []).some(
-      (candidatePage) =>
-        state.remoteBrowserPageHandlesByPageId[candidatePage.id]?.remotePageId === remotePageId
-    )
-  )
-  return (state.unifiedTabsByWorktree[WT] ?? []).find(
-    (tab) => tab.contentType === 'browser' && tab.entityId === workspace?.id
-  )
 }
 
 export async function flushMicrotasks(): Promise<void> {

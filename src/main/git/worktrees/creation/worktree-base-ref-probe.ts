@@ -1,8 +1,8 @@
 import type { GitAdmissionTier } from '../../../../shared/rpc-contract/source-control/git-admission-tier-params'
 import { gitExecFileAsync } from '../../command-runner/git-exec-file'
-import { isShowRefNoMatchError } from '../../../../shared/git/refs/git-show-ref-no-match'
+
 import { hasCommitObjectViaGitExec } from '../../refs/resolution/commit-object-ref'
-import { isSafeGitRefName } from '../../../../shared/git/status/git-status-upstream-ref'
+
 import { resolveWorktreeAddBaseRef } from '../../../../shared/worktree/base-refs/base-ref'
 
 type GitExecOptions = {
@@ -70,22 +70,4 @@ export async function hasLocalWorktreeBaseRef(
     (gitArgs) => gitExecFileAsync(gitArgs, { cwd: repoPath, ...options }),
     baseRef
   )
-}
-
-export type WorktreeBaseRefPresence = 'present' | 'absent' | 'unknown'
-
-/** Exact ref probes preserve unknown on execution failure; inject the runner to support relay hosts too. */
-export async function probeWorktreeBaseRefPresence(
-  runGit: (args: string[]) => Promise<{ stdout: string }>,
-  qualifiedRef: string
-): Promise<WorktreeBaseRefPresence> {
-  if (!isSafeGitRefName(qualifiedRef)) {
-    return 'unknown'
-  }
-  try {
-    await runGit(['show-ref', '--verify', '--quiet', '--', qualifiedRef])
-    return 'present'
-  } catch (error) {
-    return isShowRefNoMatchError(error) ? 'absent' : 'unknown'
-  }
 }

@@ -178,11 +178,6 @@ export function getGhRateLimitBlockedUntilMs(
   return blockedUntil
 }
 
-/** @internal — cache-bound tests only. */
-export function _getGhRateLimitBlockCount(): number {
-  return blockedUntilMsByScopeAndBucket.size
-}
-
 /** Register the GitHub prober's callback to refine reset times after a breaker trip. */
 export function registerGhRateLimitResetProbe(
   probe: ((bucket: GhRateLimitBucket, scope: string) => void) | null
@@ -208,10 +203,4 @@ export function createGhRateLimitBlockedError(
     stderr: message,
     ghRateLimitBlocked: true as const
   })
-}
-
-/** @internal — test-only */
-export function _resetGhRateLimitBreaker(): void {
-  blockedUntilMsByScopeAndBucket.clear()
-  resetProbe = null
 }

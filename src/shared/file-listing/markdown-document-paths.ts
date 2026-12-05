@@ -4,8 +4,8 @@ import {
 } from './markdown-document-listing-limits'
 import { isWindowsAbsolutePathLike } from '../file-access/cross-platform-path'
 import { normalizeRelativePath } from '../file-search/text-search-paths'
-import { basename as pathBasename, extname, isAbsolute, posix, relative, resolve } from 'node:path'
-import type { FileDocument, MarkdownDocument } from './file-document'
+import { extname, posix } from 'node:path'
+import type { MarkdownDocument } from './file-document'
 export function isMarkdownDocumentName(name: string): boolean {
   return isMarkdownExtension(extname(name))
 }
@@ -22,41 +22,6 @@ function basenameFromRelativePath(relativePath: string): string {
 function isSafeRelativePath(relativePath: string): boolean {
   return !relativePath.split('/').includes('..')
 }
-
-function rootRelativePath(rootPath: string, filePath: string): string | null {
-  const resolvedRoot = resolve(rootPath)
-  const resolvedFile = resolve(filePath)
-  const relativePath = relative(resolvedRoot, resolvedFile)
-  if (
-    !isSafeRelativePath(normalizeRelativePath(relativePath, rootPath)) ||
-    isAbsolute(relativePath)
-  ) {
-    return null
-  }
-  return normalizeRelativePath(relativePath, rootPath)
-}
-
-export function fileDocumentFromFilePath(
-  rootPath: string,
-  filePath: string,
-  options: { outsideRootRelativePath?: 'basename' | 'relative' } = {}
-): FileDocument {
-  const basename = pathBasename(filePath)
-  const extension = extname(basename)
-  const relativePath =
-    rootRelativePath(rootPath, filePath) ??
-    (options.outsideRootRelativePath === 'basename'
-      ? basename
-      : normalizeRelativePath(relative(rootPath, filePath), rootPath))
-  return {
-    filePath,
-    relativePath,
-    basename,
-    name: extension ? basename.slice(0, -extension.length) : basename
-  }
-}
-
-export const markdownDocumentFromFilePath = fileDocumentFromFilePath
 
 export function markdownDocumentFromRelativePath(
   rootPath: string,

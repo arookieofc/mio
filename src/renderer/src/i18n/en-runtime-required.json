@@ -102,8 +102,6 @@
   "auto": {
     "components": {
       "GitHubItemDialog": {
-        "filesViewed_one": "{{viewed}} / {{count}} file viewed",
-        "filesViewed_other": "{{viewed}} / {{count}} files viewed",
         "reactionCount_one": "{{count}} {{reaction}} reaction",
         "reactionCount_other": "{{count}} {{reaction}} reactions"
       },
@@ -487,8 +485,6 @@
             "clearNotesFromFile_other": "Clear {{count}} notes from {{path}}?",
             "clearNotesFromWorkspace_one": "Clear {{count}} note from this workspace?",
             "clearNotesFromWorkspace_other": "Clear {{count}} notes from this workspace?",
-            "commitsAheadShort_one": "{{count}} ahead",
-            "commitsAheadShort_other": "{{count}} ahead",
             "compareBaseCommitsAhead_one": "{{count}} commit ahead of {{ref}}",
             "compareBaseCommitsAhead_other": "{{count}} commits ahead of {{ref}}",
             "compareBaseCommitsBehind_one": "{{count}} commit behind {{ref}}",
@@ -649,12 +645,6 @@
           },
           "source": {
             "control": {
-              "compare": {
-                "summary": {
-                  "commitsAhead_one": "{{count}} commit ahead of {{ref}}",
-                  "commitsAhead_other": "{{count}} commits ahead of {{ref}}"
-                }
-              },
               "discard": {
                 "dialog": {
                   "fileCount_one": "{{count}} file",
@@ -903,6 +893,14 @@
         "sshHostServer": {
           "automationsLeftDisabled_one": "This host’s Mio server took over {{count}} automation but couldn’t turn it back on. Turn it on in Automations.",
           "automationsLeftDisabled_other": "This host’s Mio server took over {{count}} automations but couldn’t turn them back on. Turn them on in Automations.",
+          "cause": {
+            "artifactsUnavailable": "this Mio build doesn’t include the server",
+            "libcUnidentified": "Mio couldn’t identify the host’s system libraries",
+            "nativePreflight": "the host is missing system libraries the server needs",
+            "runtimeSelfTest": "the server’s runtime failed its self-test",
+            "securitySoftware": "security software changed the server’s runtime",
+            "unsupportedHost": "Mio has no server build for this system"
+          },
           "linkedProjects": "This host’s Mio server already had {{paths}}, so this desktop now uses the server’s copy. This desktop’s tabs and {{count}} automations there were not moved, and worktrees it created there show as external worktrees.",
           "linkedProjects_one": "This host’s Mio server already had {{paths}}, so this desktop now uses the server’s copy. This desktop’s tabs and {{count}} automation there were not moved, and worktrees it created there show as external worktrees.",
           "linkedProjects_other": "This host’s Mio server already had {{paths}}, so this desktop now uses the server’s copy. This desktop’s tabs and {{count}} automations there were not moved, and worktrees it created there show as external worktrees.",
@@ -954,6 +952,21 @@
         "AddRepoNestedImportStep": {
           "foundRepositories_one": "Found {{count}} repository in {{path}}.",
           "foundRepositories_other": "Found {{count}} repositories in {{path}}."
+        },
+        "AutoRenameFailedDialog": {
+          "reasonAlreadyNamed": "This workspace was already renamed.",
+          "reasonBranchChanged": "The branch changed while Mio was naming it.",
+          "reasonBranchPushed": "The branch was pushed, so Mio kept its name.",
+          "reasonBranchRenamed": "The branch was renamed, so Mio kept its name.",
+          "reasonFirstMessageUnavailable": "Mio couldn't find this workspace's first message.",
+          "reasonHistoryUnreadable": "Mio couldn't read this workspace's history. Try again.",
+          "reasonInterrupted": "Mio couldn't finish naming the branch. Try again.",
+          "reasonNameChosen": "This branch name was chosen by hand, so Mio kept it.",
+          "reasonNoDistinctName": "The generated name matched the current one.",
+          "reasonNothingYet": "No changes to name this branch from yet.",
+          "reasonProjectMoving": "A project move is in progress.",
+          "reasonSettingOff": "Branch auto-naming is off in Settings.",
+          "reasonUnavailable": "Mio can't name this branch anymore."
         },
         "DeleteWorktreeDialog": {
           "removeBatchFolder_one": "Remove <target>{{count}} workspace</target> from Mio. Project folders on disk will not be deleted.",
@@ -1455,10 +1468,6 @@
         "permissionDenied": "Permission denied.",
         "symlink": "Symbolic links cannot be attached.",
         "unsupported": "Unsupported file type."
-      },
-      "emulator": {
-        "androidSdkNotFound": "Android SDK not found. Install Android Studio and set ANDROID_HOME.",
-        "xcodeSimulatorToolsUnavailable": "Xcode Simulator tools are unavailable. Install full Xcode, open it once, then select it with `sudo xcode-select --switch /Applications/Xcode.app/Contents/Developer`."
       },
       "rateLimits": {
         "errors": {
@@ -1978,6 +1987,12 @@
       "memoryFiles_other": "{{count}} files",
       "youAndOthers_one": "You and {{count}} other",
       "youAndOthers_other": "You and {{count}} others"
+    },
+    "share": {
+      "error": {
+        "avatarRefused": "Mio Cloud refused the bot's picture. Pick another picture, then try again.",
+        "unavailable": "Mio Cloud doesn't accept bot shares yet."
+      }
     },
     "slack": {
       "postAs": {
@@ -3115,6 +3130,98 @@
         "theirDm": "Also posts to {{name}}'s DM with {{bot}}",
         "thread": "Also posts to the Slack thread"
       },
+      "slashCommandDescriptions": {
+        "agent": "Switch the active agent thread",
+        "agentsTerminal": "Choose the agent in Terminal",
+        "app": "Continue in Codex Desktop",
+        "approve": "Approve one auto-review retry",
+        "archive": "Archive this session and exit",
+        "branch": "Rewind to a previous message in Terminal",
+        "clearConversation": "Clear the conversation",
+        "clearHistory": "Clear conversation history",
+        "clearKeepSession": "Clear context while keeping the session",
+        "clearTerminal": "Clear the terminal and start a new chat",
+        "compactContext": "Compact conversation context",
+        "compactConversation": "Compact the conversation",
+        "compactSummarize": "Summarize and compact the conversation",
+        "connectTerminal": "Connect a provider in Terminal",
+        "contextEstimated": "Show estimated context usage",
+        "contextUsage": "Show context usage",
+        "copy": "Copy the last response as markdown",
+        "debugTerminal": "View debug info in Terminal",
+        "delete": "Delete this session and exit",
+        "diff": "Show the working diff",
+        "diffTerminal": "Open the diff viewer in Terminal",
+        "editorTerminal": "Open your editor in Terminal",
+        "effort": "Choose reasoning effort",
+        "exit": "Exit Codex",
+        "experimental": "Toggle experimental features",
+        "export": "Export the session to HTML",
+        "exportTerminal": "Export the session in Terminal",
+        "extensions": "Open the extension dashboard in Terminal",
+        "fast": "Toggle priority service tier",
+        "feedback": "Send logs to maintainers",
+        "forkChat": "Fork the current chat",
+        "forkMessage": "Fork from a previous message in Terminal",
+        "forkSessionTerminal": "Fork the session in Terminal",
+        "git": "Open the Git viewer in Terminal",
+        "goal": "Set or view the goal",
+        "help": "Show available commands",
+        "helpTerminal": "Show help in Terminal",
+        "hooks": "View lifecycle hooks",
+        "hotkeys": "Show keyboard shortcuts in Terminal",
+        "ide": "Include IDE context",
+        "import": "Import setup from Claude Code",
+        "initAgents": "Create an AGENTS.md file",
+        "initClaude": "Initialize a CLAUDE.md",
+        "jobs": "Show background jobs",
+        "keymap": "Remap TUI shortcuts",
+        "logout": "Log out of Codex",
+        "mcp": "List configured MCP tools",
+        "mcpManage": "Manage MCP servers",
+        "mcpsTerminal": "Manage MCP servers in Terminal",
+        "memories": "Configure memory use",
+        "mention": "Mention a file",
+        "model": "Choose the model",
+        "modelAndEffort": "Choose the model and reasoning effort",
+        "modelTerminal": "Open the model selector in Terminal",
+        "newChat": "Start a new chat",
+        "permissions": "Choose what Codex is allowed to do",
+        "personality": "Choose a communication style",
+        "pets": "Choose or hide the terminal pet",
+        "planSwitch": "Switch to Plan mode",
+        "planToggle": "Toggle plan mode",
+        "plugins": "Browse plugins",
+        "ps": "List background terminals",
+        "raw": "Toggle raw scrollback mode",
+        "renameSession": "Rename the session",
+        "renameSessionTerminal": "Rename the session in Terminal",
+        "renameThread": "Rename the current thread",
+        "resumeSaved": "Resume a saved chat",
+        "resumeSession": "Resume a session; without arguments, choose in Terminal",
+        "review": "Review the current changes",
+        "session": "Show session information and controls",
+        "sessionsTerminal": "Switch sessions in Terminal",
+        "settings": "Open settings in Terminal",
+        "side": "Start a side conversation",
+        "skills": "Manage and use skills",
+        "skillsTerminal": "Browse skills in Terminal",
+        "status": "Show session configuration and usage",
+        "statusTerminal": "View status in Terminal",
+        "statusline": "Configure the status line",
+        "stop": "Stop all background terminals",
+        "subagents": "Switch the active agent thread",
+        "switch": "Open the temporary model selector in Terminal",
+        "theme": "Choose a syntax highlighting theme",
+        "themesTerminal": "Choose a theme in Terminal",
+        "timelineTerminal": "Browse the session timeline in Terminal",
+        "title": "Configure the terminal title",
+        "tools": "Show tools visible to the agent",
+        "tree": "Browse the session tree in Terminal",
+        "usageAccount": "View account usage",
+        "usageProvider": "Show provider usage and limits",
+        "vim": "Toggle Vim mode"
+      },
       "state": {
         "empty": {
           "subtitle": "Ask {{value0}} to inspect code, explain output, or make a change.",
@@ -3327,7 +3434,6 @@
         "tryAgain": "Try again.",
         "tryAgainComposerSend": "Send it again.",
         "turnActive": "The agent is still responding.",
-        "unreachable": "Mio couldn't reach the agent.",
         "unsupported": "This needs a newer Mio on the computer running this chat. Update Mio there, then try again.",
         "updateMioToKeepUsing": "Update Mio to keep using them.",
         "updateMioToOpenChat": "Update Mio to open it.",
@@ -3785,11 +3891,6 @@
       }
     },
     "shortcuts": {
-      "actions": {
-        "tab": {
-          "newAgent": "New agent tab (default agent)"
-        }
-      },
       "diagnostics": {
         "conflictingOverrides": "Conflicting custom shortcuts were ignored: {{actions}}.",
         "platformsNotObject": "platforms must be an object with darwin, linux, or win32 sections.",
@@ -3814,18 +3915,13 @@
         "terminalPanes": "Terminal Panes"
       },
       "validation": {
-        "digitIndex": "Pick a number key 1–9 with a modifier, like Cmd+1 or Ctrl+1.",
         "digitKeyRequired": "Pick a number key 1–9 with a modifier, like Cmd+1 or Ctrl+1.",
-        "exampleChord": "Use a shortcut like Ctrl+Shift+P or Cmd+K.",
         "fileNotObject": "Keybindings file must contain a JSON object.",
         "invalidBindingValue": "Use a string, string array, null, or false.",
         "invalidFormat": "Use a shortcut like Ctrl+Shift+P or Cmd+K.",
         "mixedModifiers": "Use either Mod or a platform-specific modifier, not both.",
-        "modOrPlatform": "Use either Mod or a platform-specific modifier, not both.",
         "modifierOnly": "Press a key, not only a modifier.",
         "modifierRequired": "Include at least one modifier key.",
-        "needModifier": "Include at least one modifier key.",
-        "needNonModifier": "Press a key, not only a modifier.",
         "stringArrayRequired": "Use a string array."
       }
     },
@@ -3884,6 +3980,19 @@
         "waiting_other": "All {{count}} agents waiting",
         "working_one": "{{count}} agent working",
         "working_other": "All {{count}} agents working"
+      },
+      "state": {
+        "blocked": "blocked",
+        "done": "done",
+        "failed": "failed",
+        "idle": "idle",
+        "interrupted": "interrupted",
+        "monitoring": "monitoring",
+        "needsAttention": "needs attention",
+        "notReporting": "not reporting",
+        "unconfirmed": "unconfirmed",
+        "waiting": "waiting",
+        "working": "working"
       },
       "stateCount": {
         "blocked_one": "{{count}} blocked",
@@ -3961,6 +4070,24 @@
       "dirty_other": "Commit or discard {{count}} changed files before switching branches."
     },
     "createReviewFailure": {
+      "baseHeadTitleRequired": "base branch, head branch, and title are required.",
+      "branchChanged": "switch back to the selected branch before creating a {{reviewLabel}}.",
+      "branchStatusUnverified": "could not verify branch status. Refresh source control and try again.",
+      "createFailed": "{{providerName}} could not create the {{reviewLabel}}. Try again in a moment.",
+      "creationUnconfirmed": "{{shortLabel}} creation may have completed. Refreshing branch review state...",
+      "defaultBranch": "choose a feature branch before creating a {{reviewLabel}}.",
+      "detachedHead": "switch to a branch before creating a {{reviewLabel}}.",
+      "dirty": "commit or discard local changes before creating a {{reviewLabel}}.",
+      "existingReview": "A {{reviewLabel}} already exists for this branch.",
+      "needsPush": "push this branch before creating a {{reviewLabel}}.",
+      "needsSync": "sync this branch before creating a {{reviewLabel}}.",
+      "noUpstream": "publish this branch before creating a {{reviewLabel}}.",
+      "providerNotSupported": "Creating reviews for this provider is not supported yet.",
+      "refreshStatus": "refresh source control status and try again.",
+      "rejected": "{{providerName}} rejected the {{reviewLabel}}. Check the base branch and branch state, then try again.",
+      "repositoryNotFound": "{{providerName}} could not find the repository. Check that the credential has write access to it.",
+      "reviewLookupUnavailable": "Mio could not confirm whether this branch already has a {{reviewLabel}}. Retry once the {{providerName}} lookup succeeds.",
+      "sameBaseBranch": "choose a different base branch before creating a {{reviewLabel}}.",
       "stacked": {
         "stackConflict": "The pull request already belongs to a different GitHub stack.",
         "stackCreationUnconfirmed": "Pull request creation may have completed. Retry to finish stack registration.",
@@ -3978,7 +4105,8 @@
         "stackRegistrationUnavailable": "The pull request was created, but GitHub stacks are not available for this repository.",
         "stackSameParent": "Choose a different parent branch before creating a stacked pull request.",
         "stacksUnavailable": "GitHub stacked pull requests are not available for this repository."
-      }
+      },
+      "unsupportedProvider": "Creating a {{reviewLabel}} requires a remote hosted on {{providerName}}."
     },
     "discard": {
       "deleteUntrackedFilesDescription_one": "This will permanently delete {{count}} untracked file. This cannot be undone.",
@@ -3992,6 +4120,7 @@
         "agentCannotGenerateBranchName": "Agent \"{{agent}}\" does not support Source Control AI branch names. Supported agents: {{agents}}, or Custom command.",
         "agentCannotGenerateChatName": "Agent \"{{agent}}\" does not support chat names. Supported agents: {{agents}}, or Custom command.",
         "agentCannotGenerateCommitMessage": "Agent \"{{agent}}\" does not support Source Control AI commit messages. Supported agents: {{agents}}, or Custom command.",
+        "agentCannotGenerateDictationCleanup": "Agent \"{{agent}}\" does not support dictation cleanup. Supported agents: {{agents}}, or Custom command.",
         "agentCannotGeneratePullRequest": "Agent \"{{agent}}\" does not support Source Control AI pull request details. Supported agents: {{agents}}, or Custom command.",
         "agentCouldNotStart": "{{label}} could not be started. Check the agent command in Settings and try again.",
         "agentFailedToStart": "{{label}} failed to start. Check the agent command in Settings and try again.",
@@ -4008,8 +4137,10 @@
         "commandTemplateEmptyBranchName": "Command template is empty for branch names.",
         "commandTemplateEmptyChatName": "Command template is empty for chat names.",
         "commandTemplateEmptyCommitMessage": "Command template is empty for commit messages.",
+        "commandTemplateEmptyDictationCleanup": "Command template is empty for dictation cleanup.",
         "commandTemplateEmptyPullRequest": "Command template is empty for pull request details.",
         "commitMessageUnparseable": "Generated commit message could not be parsed.",
+        "dictationCleanupAgentUnsupported": "Choose a supported agent for AI cleanup in Settings -> Voice -> Cleanup. Supported agents: {{agents}}, or Custom command.",
         "emptyCommitMessage": "{{label}} returned an empty message.",
         "emptyCommitMessageWithDetail": "{{label}} returned an empty message. CLI output: {{detail}}",
         "emptyJiraSummary": "{{label}} returned an empty summary.",
@@ -4091,7 +4222,55 @@
     }
   },
   "taskProviders": {
+    "errors": {
+      "jira": {
+        "apiTokenRequired": "API token is required.",
+        "commentBodyRequired": "Comment body is required.",
+        "commentFailed": "Failed to add comment.",
+        "connectionFailed": "Connection failed.",
+        "createFailed": "Failed to create issue.",
+        "credentialsRequired": "Site URL, email, and API token are required.",
+        "incompleteIssuePage": "Jira returned an incomplete issue page.",
+        "incompleteProjectPage": "Jira returned an incomplete project page.",
+        "invalidCloudId": "The site did not report a valid Atlassian cloud ID.",
+        "invalidIssuePage": "Jira returned an invalid issue page.",
+        "invalidProjectPage": "Jira returned an invalid project page.",
+        "invalidSiteIdentity": "Enter an HTTP or HTTPS Jira site URL without credentials.",
+        "invalidSiteUrl": "Enter a valid Jira site URL.",
+        "issueKeyRequired": "Issue key is required.",
+        "issueSearchLimit": "Jira issue search exceeded the page limit. Select a project with JQL instead.",
+        "issueTypeRequired": "Issue type is required.",
+        "labelsConflict": "Pass labels or labelOperations, not both.",
+        "missingProjectIdentity": "Jira returned a project without an ID or key.",
+        "notConnected": "Not connected to Jira.",
+        "passwordRequired": "Password is required.",
+        "personalTokenRequired": "Personal access token is required.",
+        "projectListLimit": "Jira project list exceeded the page limit. Select a project with JQL instead.",
+        "projectRequired": "Project is required.",
+        "repeatedIssueToken": "Jira returned an invalid or repeated issue page token.",
+        "titleRequired": "Title is required.",
+        "updateFailed": "Failed to update issue.",
+        "updatesRequired": "Updates object is required."
+      },
+      "linear": {
+        "commentFailed": "Failed to create comment",
+        "createFailed": "Linear create failed",
+        "createdButUnavailable": "Issue was created but could not be retrieved",
+        "noApiKey": "No API key stored.",
+        "notConnected": "Not connected to Linear",
+        "projectCreateFailed": "Linear project create failed",
+        "projectIdRequired": "Project ID is required",
+        "projectNameRequired": "Project name is required",
+        "projectNotFound": "Project was not found",
+        "updateFailed": "Linear update failed",
+        "viewHasNoIssues": "Custom view does not contain issues",
+        "viewHasNoProjects": "Custom view does not contain projects",
+        "viewIdRequired": "Custom view ID is required",
+        "workspaceAuthExpired": "Linear authentication expired for this workspace."
+      }
+    },
     "linear": {
+      "issuesLoadFailed": "Failed to load Linear issues.",
       "truncated": {
         "issues_one": "Showing the first {{count}} issue. Search or open Linear for the full set.",
         "issues_other": "Showing the first {{count}} issues. Search or open Linear for the full set.",
@@ -4154,6 +4333,7 @@
       "releaseListUnreadable": "Could not read the {{channel}} release list.",
       "releaseNotReady": "A newer release isn't available for this device yet. Check again later.",
       "releaseRepoNotFound": "No releases repository found at {{repo}}.",
+      "teamUpdatePolicy": "Your team manages Mio updates.",
       "unknownReleaseChannel": "Unknown release channel \"{{channel}}\".",
       "unsignedDevChannel": "{{channel}} builds are unsigned, and this signed build only installs updates signed by Mio's publisher. Download the installer from the release page and run it once — updates work normally from there, including back to Stable.",
       "updateServerUnreachable": "Couldn't reach the update server. Try again in a few minutes."

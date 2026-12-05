@@ -6,10 +6,8 @@ import { resetWebSessionBrowserPlacementsForTests } from '../../../browser/place
 import { resetWebSessionFocusIntentForTests } from '../../../web-session-tabs-sync/navigation/web-session-focus-intent'
 
 export const ENVIRONMENT_ID = 'web-env-1'
-export const SECOND_ENVIRONMENT_ID = 'web-env-2'
 export const RUNTIME_EXECUTION_HOST_ID = toRuntimeExecutionHostId(ENVIRONMENT_ID)
 export const WORKTREE_ID = 'repo::/worktree'
-export const FOCUS_LEAF_ID = '11111111-1111-4111-8111-111111111111'
 
 type SessionMock = ReturnType<typeof vi.fn>
 
@@ -54,20 +52,6 @@ type HarnessBrowserState = {
 }
 
 let stagedWorkspaceCounter = 0
-
-/** The staged browser workspaces currently held by the harness store, in creation order. */
-export function stagedBrowserWorkspaces(
-  mocks: WebRuntimeSessionMocks
-): { workspaceId: string; pageId: string; staged: boolean }[] {
-  const state = (mocks.getState as unknown as () => HarnessBrowserState)()
-  return Object.values(state.browserTabsByWorktree)
-    .flat()
-    .map((workspace) => ({
-      workspaceId: workspace.id,
-      pageId: workspace.activePageId,
-      staged: state.remoteBrowserPageHandlesByPageId[workspace.activePageId]?.staged === true
-    }))
-}
 
 function stubStagedBrowserTabStore(mocks: WebRuntimeSessionMocks): void {
   const readState = mocks.getState as unknown as () => HarnessBrowserState

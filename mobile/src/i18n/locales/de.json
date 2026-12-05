@@ -2675,8 +2675,7 @@
       "stateClosed": "Geschlossen",
       "stateDraft": "Entwurf",
       "stateMerged": "Gemergt",
-      "stateOpen": "Offen",
-      "unavailable": "Checks nicht verfügbar"
+      "stateOpen": "Offen"
     },
     "tab": {
       "updated": "aktualisiert {{time}}",
@@ -3000,9 +2999,6 @@
       "unstaged": "Nicht vorgemerkt"
     },
     "diffReviewScreenModel": {
-      "branch": "Branch",
-      "staged": "Vorgemerkt",
-      "unstaged": "Nicht vorgemerkt",
       "positionUncommitted": "{{position}} von {{count}} · nicht committet",
       "positionInCommit": "{{position}} von {{count}} in diesem Commit",
       "positionViewed": "{{position}} von {{count}} · {{viewedCount}} angesehen",

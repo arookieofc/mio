@@ -326,10 +326,6 @@ export function editBotMemoryFact(text: string, fact: BotMemoryFact, nextText: s
   return lines.join(eol)
 }
 
-export function forgetBotMemoryFact(text: string, fact: BotMemoryFact): string {
-  return editBotMemoryFact(text, fact, '')
-}
-
 /** Newest first: above the first fact, else at the end. */
 export function addBotMemoryFact(text: string, fact: string, date: string): string {
   const next = oneLine(fact)

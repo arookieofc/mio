@@ -2667,8 +2667,7 @@
       "stateClosed": "已關閉",
       "stateDraft": "草稿",
       "stateMerged": "已合併",
-      "stateOpen": "開放",
-      "unavailable": "無法取得檢查結果"
+      "stateOpen": "開放"
     },
     "tab": {
       "updated": "更新於 {{time}}",
@@ -2992,9 +2991,6 @@
       "unstaged": "未暫存"
     },
     "diffReviewScreenModel": {
-      "branch": "分支",
-      "staged": "已暫存",
-      "unstaged": "未暫存",
       "positionUncommitted": "{{position}} / {{count}} · 未提交",
       "positionInCommit": "{{position}} / {{count}} · 此提交中",
       "positionViewed": "{{position}} / {{count}} · 已檢視 {{viewedCount}} 個",

@@ -26,19 +26,6 @@ export function workspaceSnapshotPruneTargetKeys(
   )
 }
 
-export function activeWorkspaceSnapshotPruneKeys(
-  tombstones: ReadonlyMap<string, WorkspaceSnapshotPruneTombstone> | undefined,
-  scannedAt: number
-): Set<string> {
-  const keys = new Set<string>()
-  for (const [key, entry] of tombstones ?? []) {
-    if (entry.prunedAt >= scannedAt) {
-      keys.add(key)
-    }
-  }
-  return keys
-}
-
 export function registerWorkspaceSnapshotPrunesForFile(
   tombstonesByFile: Map<string, Map<string, WorkspaceSnapshotPruneTombstone>>,
   file: string,

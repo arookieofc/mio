@@ -44,9 +44,6 @@
   "auto.components.GitHubItemDialog.773ff70035": {
     "ko": "알 수 없음"
   },
-  "auto.components.GitHubItemDialog.829674460a": {
-    "ko": "PR 커밋 SHA가 누락되어 diff를 사용할 수 없습니다."
-  },
   "auto.components.GitHubItemDialog.8b15a5e91c": {
     "ko": "리뷰어 삭제 {{value0}}"
   },
@@ -232,9 +229,6 @@
   },
   "auto.components.PullRequestPage.246b2c6456": {
     "ko": "체크를 새로고침하지 못했습니다."
-  },
-  "auto.components.PullRequestPage.36b514a457": {
-    "ko": "{{value0}} 리뷰 요청 취소"
   },
   "auto.components.PullRequestPage.41d275d3ec": {
     "ko": "리뷰어 {{value0}} 요청"

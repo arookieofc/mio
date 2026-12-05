@@ -5,8 +5,6 @@ export type CapturedCompactEvent =
   | { at: number; interrupt: true }
   | { at: number; frame: Record<string, unknown> }
 
-export const CAPTURED_COMPACT_SESSION_ID = '00000000-0000-4000-8000-000000000001'
-
 const lifecycle = (commandUuid: string, state: string) => ({
   type: 'command_lifecycle',
   command_uuid: commandUuid,

@@ -21,7 +21,7 @@ import {
 import { retimeQueuedErrorRetries } from './pr-refresh-error-retry-retiming'
 import { PRRefreshPacing } from './pr-refresh-pacing'
 import { PRRefreshQueue } from './pr-refresh-queue'
-import { PRRefreshQueueDrainer, type PRRefreshRegistrationCheck } from './pr-refresh-queue-drainer'
+import { PRRefreshQueueDrainer } from './pr-refresh-queue-drainer'
 import {
   prWatchQueueKey,
   schedulePRWatchEntry,
@@ -71,10 +71,6 @@ setPRBranchReadCompletion((outcome, producer, prepared, request) =>
 
 export function addPRRefreshOutcomeObserver(observer: PRRefreshOutcomeObserver): () => void {
   return events.addOutcomeObserver(observer)
-}
-
-export function setPRRefreshRegistrationCheck(check: PRRefreshRegistrationCheck | null): void {
-  drainer.registrationCheck = check
 }
 
 export function setPRWatchJobHooks(hooks: PRWatchJobHooks | null): void {
@@ -166,15 +162,6 @@ export async function runHostedPRSnapshot(
   return drainer.hostedJobs.readCold(candidate, prepared, acceptRevalidationOnly)
 }
 
-export function clearVisiblePRRefreshWindow(windowId: number): void {
-  const hadVisibleRefreshes = visibility.clearWindow(windowId)
-  pacing.clearActiveBurstWindow(windowId)
-  if (hadVisibleRefreshes) {
-    queue.retimeVisible((key, candidate) => visibility.candidate(key, candidate))
-    drainer.schedule()
-  }
-}
-
 /** A cadence change moves queued visible follow-ups, error retries and their shared schedules to
  *  the new interval, and the gates of queued host jobs with them; "off" drops them. Under a timed
  *  cadence visible rows then get their automatic work back without waiting for the windows to
@@ -222,11 +209,6 @@ export function retimePRRefreshesFmiodence(): void {
     }
   }
   drainer.schedule()
-}
-
-export function pruneWorktreePRRefreshAliases(worktreeId: string): void {
-  queue.pruneWorktreeAliases(worktreeId)
-  visibility.removeWorktree(worktreeId)
 }
 
 export function enqueuePRRefresh(

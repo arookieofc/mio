@@ -2755,8 +2755,7 @@
       "stateClosed": "Cerrado",
       "stateDraft": "Borrador",
       "stateMerged": "Fusionado",
-      "stateOpen": "Abierto",
-      "unavailable": "Checks no disponibles"
+      "stateOpen": "Abierto"
     },
     "tab": {
       "updated": "actualizado {{time}}",
@@ -3107,9 +3106,6 @@
       "inCommit": "En este commit"
     },
     "diffReviewScreenModel": {
-      "branch": "Rama",
-      "staged": "En el área de preparación",
-      "unstaged": "Fuera del área de preparación",
       "positionUncommitted": "{{position}} de {{count}} sin confirmar",
       "positionInCommit": "{{position}} de {{count}} en este commit",
       "positionViewed": "{{position}} de {{count}} · vistos: {{viewedCount}}",

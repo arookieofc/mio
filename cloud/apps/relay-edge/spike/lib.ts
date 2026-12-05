@@ -24,9 +24,6 @@ export function parseArgs(defaults: Record<string, string>): Record<string, stri
 }
 
 let eventFile: string | null = null
-export function setEventFile(path: string | null): void {
-  eventFile = path
-}
 // One JSON line per event, to stdout (unless quiet) and the --out file.
 export function emit(event: Record<string, unknown>, quiet = false): void {
   const line = JSON.stringify({ t: new Date().toISOString(), ...event })
@@ -258,15 +255,6 @@ export function startPhone(opts: {
       if (timer) { clearInterval(timer) }
       ws.close(1000)
     }
-  }
-}
-
-export async function edgeInfo(url: string): Promise<{ colo: string; version: string } | null> {
-  try {
-    const r = await fetch(`${url}/__spike/info`)
-    return r.ok ? ((await r.json()) as { colo: string; version: string }) : null
-  } catch {
-    return null
   }
 }
 

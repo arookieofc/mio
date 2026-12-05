@@ -2676,8 +2676,7 @@
       "stateClosed": "닫힘",
       "stateDraft": "초안",
       "stateMerged": "병합됨",
-      "stateOpen": "열림",
-      "unavailable": "검사를 사용할 수 없습니다."
+      "stateOpen": "열림"
     },
     "prSidebarCreateEmptyState": {
       "branchRequired": "PR을 만들기 전에 브랜치를 체크아웃하세요.",
@@ -3001,9 +3000,6 @@
       "unstaged": "스테이징 안 됨"
     },
     "diffReviewScreenModel": {
-      "branch": "브랜치",
-      "staged": "스테이징됨",
-      "unstaged": "스테이징 안 됨",
       "positionUncommitted": "커밋되지 않은 {{count}}개 중 {{position}}번째",
       "positionInCommit": "이 커밋의 {{count}}개 중 {{position}}번째",
       "positionViewed": "{{count}}개 중 {{position}}번째 · {{viewedCount}}개 확인함",

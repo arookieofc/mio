@@ -41,7 +41,7 @@ export function SkillInstallManagementDialog({
   const [bundleResult, setBundleResult] = useState<SkillBundleInstallResult | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
-  const installProgress = useSkillInstallProgress()
+  const installProgress = useSkillInstallProgress(setError)
   const loadGeneration = useRef(0)
   const detailGeneration = useRef(0)
 
@@ -257,23 +257,7 @@ export function SkillInstallManagementDialog({
     }
   }
 
-  const cancelInstall = async (): Promise<void> => {
-    if (!installProgress.activeOperationId) {
-      return
-    }
-    const cancelled = await window.api.skills.cancelInstall({
-      operationId: installProgress.activeOperationId,
-      ...(environmentId === 'local' ? {} : { environmentId })
-    })
-    if (!cancelled.cancelled) {
-      setError(
-        t(
-          'auto.components.skills.install.destinationAlreadyFinished',
-          'The destination had already finished this installation.'
-        )
-      )
-    }
-  }
+  const cancelInstall = (): Promise<void> => installProgress.cancel(environmentId)
 
   const remove = async (discardLocal = false): Promise<void> => {
     if (!selected) {

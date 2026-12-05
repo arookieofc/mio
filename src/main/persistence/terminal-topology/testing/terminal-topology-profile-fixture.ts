@@ -5,10 +5,6 @@ import { Store } from '../../loading-store/store'
 import { buildProfileStateCutoverFixture } from '../../profile-state-cutover-fixture'
 import { ProfileStateSqliteAuthority } from '../../profile-state/profile-state-sqlite-authority'
 
-// Register this fixture repo so load pruning preserves its workspace.
-export const FIXTURE_GIT_WORKTREE_ID = 'repo-local::/fixture/local'
-export const FIXTURE_FOLDER_WORKTREE_ID = 'repo-local::/fixture/local::workspace:folder-1'
-
 export function emptyTerminalSessionProfile(): string {
   const state = buildProfileStateCutoverFixture()
   return JSON.stringify({
@@ -25,26 +21,12 @@ export function emptyTerminalSessionProfile(): string {
 
 const trackedStores: Store[] = []
 
-/** Windows refuses to delete a directory while its SQLite file is open, so close before rmSync. */
-export async function closeTrackedTopologyStores(): Promise<void> {
-  await Promise.all(trackedStores.splice(0).map((store) => store.freezeWritesAsync()))
-}
-
 export async function openTopologyStore(directory: string, seed?: string): Promise<Store> {
   return (await openTopologyStoreWithAuthority(directory, seed)).store
 }
 
 // Open SQLite handles block recursive removal on Windows; every opened authority is tracked for teardown.
 const openTopologyAuthorities = new Set<DelayedAuthority>()
-
-/** Release SQLite handles before temp-dir removal; Windows rmSync fails on open databases. */
-export async function closeTopologyStores(): Promise<void> {
-  // Deleting the current entry mid-iteration is safe for Sets.
-  for (const authority of openTopologyAuthorities) {
-    openTopologyAuthorities.delete(authority)
-    await authority.close()
-  }
-}
 
 /** Expose authority so tests can inject write failures. */
 export async function openTopologyStoreWithAuthority(
@@ -64,11 +46,4 @@ export async function openTopologyStoreWithAuthority(
   trackedStores.push(store)
   await store.flushPendingOrThrowAsync()
   return { store, authority }
-}
-
-/** Drain, close and cold-load to model relaunch. */
-export async function reopenTopologyStore(store: Store, directory: string): Promise<Store> {
-  await store.flushPendingOrThrowAsync()
-  await store.freezeWritesAsync()
-  return openTopologyStore(directory)
 }

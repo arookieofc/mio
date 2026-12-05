@@ -1,9 +1,5 @@
 export type BrowserPageZoomDirection = 'in' | 'out' | 'reset'
 
-export function isBrowserPageZoomDirection(value: unknown): value is BrowserPageZoomDirection {
-  return value === 'in' || value === 'out' || value === 'reset'
-}
-
 export type BrowserPageZoomCommand = {
   browserPageId: string
   direction: BrowserPageZoomDirection

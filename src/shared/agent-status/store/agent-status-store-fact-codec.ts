@@ -5,6 +5,7 @@ import type {
   AgentStatusFactValue
 } from './agent-status-store-contract'
 import { isBoundedString } from '../child-work/agent-status-child-work-value-guards'
+import { hasExactKeys } from '../agent-status-record-keys'
 import {
   deserializeAgentStatusSubject,
   parseAgentStatusSubject,
@@ -17,11 +18,6 @@ const FACT_KEY_PREFIX = 'agent-status-fact-v1:'
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
-}
-
-function hasExactKeys(record: Record<string, unknown>, expected: readonly string[]): boolean {
-  const keys = Object.keys(record)
-  return keys.length === expected.length && keys.every((key) => expected.includes(key))
 }
 
 function isRevision(value: unknown): value is number {

@@ -1,16 +1,16 @@
-import { readFile, realpath, stat } from 'node:fs/promises'
-import { isAbsolute, join, relative, sep } from 'node:path'
+import { readFile, stat } from 'node:fs/promises'
+import { join } from 'node:path'
 import { z } from 'zod'
 import { isQualifiedPluginKey } from '../../../shared/plugins/frames/plugin-tab-key'
 import { pluginRelativeDirectorySchema } from '../../../shared/plugins/manifest/plugin-manifest-fields'
 import { hasOfficialPluginPublisher } from '../../../shared/plugins/catalog/plugin-marketplace'
-import { getPluginsDataDir, getUserPluginsDir } from '../discovery/plugin-discovery'
-import { installBundledPlugin } from '../installation/plugin-install'
-import { readPluginLockfile } from '../installation/plugin-install-lockfile-store'
-import { retireBundledPlugin } from '../installation/plugin-removal'
-import { inspectPluginInstallTree } from '../installation/plugin-install-staging'
-import { readPluginCurrentPointer } from '../installation/plugin-current-pointer'
-import { hashPluginTree } from '../artifacts/plugin-content-hash'
+import '../discovery/plugin-discovery'
+import '../installation/plugin-install'
+import '../installation/plugin-install-lockfile-store'
+import '../installation/plugin-removal'
+import '../installation/plugin-install-staging'
+import '../installation/plugin-current-pointer'
+import '../artifacts/plugin-content-hash'
 import { lazyZodSchema } from '../../../shared/schema/lazy-zod-schema'
 
 export const BUNDLED_PLUGIN_INDEX_FILENAME = 'bundled-plugins.json'
@@ -54,36 +54,6 @@ const bundledPluginIndexSchema = lazyZodSchema(() =>
     })
 )
 
-export type PluginBundledBootstrapResult = {
-  installed: string[]
-  unchanged: string[]
-  /** Previously bundled plugins this release stopped shipping, now uninstalled. */
-  retired: string[]
-  errors: { pluginKey: string; error: string }[]
-}
-
-export function resolveBundledPluginRoot(options: {
-  isPackaged: boolean
-  resourcesPath: string
-  appPath: string
-}): string {
-  return options.isPackaged
-    ? join(options.resourcesPath, 'plugins', 'launch')
-    : join(options.appPath, 'resources', 'plugins', 'launch')
-}
-
-/** The running app's bundled plugin root. */
-export function bundledPluginRootForApp(app: {
-  isPackaged: boolean
-  getAppPath(): string
-}): string {
-  return resolveBundledPluginRoot({
-    isPackaged: app.isPackaged,
-    resourcesPath: process.resourcesPath ?? '',
-    appPath: app.getAppPath()
-  })
-}
-
 async function readBundledPluginIndex(
   root: string
 ): Promise<z.infer<typeof bundledPluginIndexSchema>> {
@@ -102,121 +72,4 @@ export async function isBundledPluginKey(root: string, pluginKey: string): Promi
   }
   const index = await readBundledPluginIndex(root).catch(() => null)
   return index?.plugins.some((entry) => entry.pluginKey === pluginKey) ?? false
-}
-
-async function resolveBundlePath(root: string, path: string): Promise<string> {
-  const [resolvedRoot, resolvedPath] = await Promise.all([
-    realpath(root),
-    realpath(join(root, path))
-  ])
-  const fromRoot = relative(resolvedRoot, resolvedPath)
-  if (!fromRoot || fromRoot === '..' || fromRoot.startsWith(`..${sep}`) || isAbsolute(fromRoot)) {
-    throw new Error('bundled plugin path escapes the resource root')
-  }
-  return resolvedPath
-}
-
-async function bundledInstallIsIntact(
-  pluginsDir: string,
-  pluginKey: string,
-  contentHash: string
-): Promise<boolean> {
-  const pluginDir = join(pluginsDir, pluginKey)
-  if ((await readPluginCurrentPointer(pluginDir).catch(() => null)) !== contentHash) {
-    return false
-  }
-  const hashed = await hashPluginTree(join(pluginDir, contentHash))
-  return hashed.ok && hashed.hash === contentHash
-}
-
-export async function bootstrapBundledPlugins(options: {
-  root: string
-  userDataPath: string
-  hostVersion: string
-  blockedPluginReason?: (pluginKey: string) => string | null
-  /** Runs before a retired plugin's files are deleted, e.g. to revoke its consent. */
-  beforeRetire?: (pluginKey: string) => void | Promise<void>
-  /** Runs after a retired plugin's files are gone, e.g. to clear its frame storage. */
-  afterRetire?: (pluginKey: string) => void | Promise<void>
-}): Promise<PluginBundledBootstrapResult> {
-  const index = await readBundledPluginIndex(options.root)
-  const pluginsDir = getUserPluginsDir(options.userDataPath)
-  const lock = await readPluginLockfile(pluginsDir)
-  const result: PluginBundledBootstrapResult = {
-    installed: [],
-    unchanged: [],
-    retired: [],
-    errors: []
-  }
-  for (const entry of index.plugins) {
-    const locked = lock.plugins[entry.pluginKey]
-    // Why: a catalog install or update of the same plugin is the user's choice; never downgrade it.
-    if (locked && locked.source.kind !== 'bundled') {
-      continue
-    }
-    if (
-      locked?.source.kind === 'bundled' &&
-      locked.source.bundleId === entry.pluginKey &&
-      locked.contentHash === entry.contentHash &&
-      (await bundledInstallIsIntact(pluginsDir, entry.pluginKey, entry.contentHash))
-    ) {
-      result.unchanged.push(entry.pluginKey)
-      continue
-    }
-    try {
-      const sourcePath = await resolveBundlePath(options.root, entry.path)
-      const inspection = await inspectPluginInstallTree({
-        rootDir: sourcePath,
-        hostVersion: options.hostVersion,
-        identity: { pluginKey: entry.pluginKey }
-      })
-      if (!inspection.ok) {
-        throw new Error(inspection.error)
-      }
-      if (inspection.contentHash !== entry.contentHash) {
-        throw new Error('bundled plugin content does not match its release index')
-      }
-      const installed = await installBundledPlugin({
-        pluginsDir,
-        sourcePath,
-        hostVersion: options.hostVersion,
-        expectedPluginKey: entry.pluginKey,
-        blockedPluginReason: options.blockedPluginReason
-      })
-      if (!installed.ok) {
-        throw new Error(installed.error)
-      }
-      result.installed.push(entry.pluginKey)
-    } catch (error) {
-      result.errors.push({
-        pluginKey: entry.pluginKey,
-        error: error instanceof Error ? error.message : String(error)
-      })
-    }
-  }
-  // Why: a release that drops a bundled plugin must not leave it installed but unremovable.
-  const shipped = new Set(index.plugins.map((entry) => entry.pluginKey))
-  for (const [pluginKey, locked] of Object.entries(lock.plugins)) {
-    if (locked.source.kind !== 'bundled' || shipped.has(pluginKey)) {
-      continue
-    }
-    try {
-      const retired = await retireBundledPlugin({
-        pluginsDir,
-        pluginsDataDir: getPluginsDataDir(options.userDataPath),
-        pluginKey,
-        beforeRemove: () => options.beforeRetire?.(pluginKey)
-      })
-      if (retired) {
-        result.retired.push(pluginKey)
-        await options.afterRetire?.(pluginKey)
-      }
-    } catch (error) {
-      result.errors.push({
-        pluginKey,
-        error: error instanceof Error ? error.message : String(error)
-      })
-    }
-  }
-  return result
 }

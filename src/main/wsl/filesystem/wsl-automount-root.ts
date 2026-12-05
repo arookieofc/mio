@@ -10,15 +10,7 @@ import { runProcess } from '@mio/process-host'
 import { waitForPromiseWithSignal } from '../../../shared/concurrency/abort-signal-reason'
 import { buildPosixStdoutFence } from '../../../shared/shell/launch/posix-stdout-fence'
 import { buildWslExecArgs } from '../../../shared/shell/wsl/wsl-login-shell-command'
-import {
-  onWslDistroGateNote,
-  wasWslDistroLastSeenRunningSettled
-} from '../discovery/wsl-background-distro-gate'
 import { resolveWslInteropSpawnCwd } from '../execution/wsl-interop-spawn-directory'
-import {
-  onConfirmedRunningWslDistros,
-  onRunningWslDistrosStopped
-} from '../discovery/wsl-running-distro-cache'
 import { resolveWslExecutablePath } from '../execution/wsl-executable-path'
 
 export const DEFAULT_WSL_AUTOMOUNT_ROOT = '/mnt/'
@@ -26,8 +18,6 @@ export const DEFAULT_WSL_AUTOMOUNT_ROOT = '/mnt/'
 const READ_TIMEOUT_MS = 5_000
 // Git's first call may be the one that boots the distro, so its read allows for a cold start.
 const COLD_READ_TIMEOUT_MS = 60_000
-// A wake re-reads at most this often per distro, so terminals opened on a running distro stay free.
-export const WSL_AUTOMOUNT_WAKE_REREAD_INTERVAL_MS = 5 * 60_000
 
 export type WslAutomountRootReader = (distro: string) => Promise<string | null>
 
@@ -52,11 +42,6 @@ export function knownWslAutomountRoots(): string[] {
 /** The root `distro` last reported since it started, `/mnt/` until read. */
 export function wslAutomountRootFor(distro: string): string {
   return roots.get(distroKey(distro)) ?? DEFAULT_WSL_AUTOMOUNT_ROOT
-}
-
-export function onWslAutomountRootsChanged(listener: () => void): () => void {
-  changeListeners.add(listener)
-  return () => changeListeners.delete(listener)
 }
 
 function changed(): void {
@@ -147,67 +132,6 @@ export function settleWslAutomountRoot(
       )
     }
   })()
-}
-
-/**
- * Follows the running-distro probes for the distros `wanted` names (the WSL projects' distros):
- * reads a root on a confirmed start, forgets it on a stop. Returns the unsubscribe.
- */
-export function followWslAutomountRoots(
-  wanted: () => readonly string[],
-  read: WslAutomountRootReader = readWslAutomountRoot
-): () => void {
-  const stopRunning = onConfirmedRunningWslDistros((running) => {
-    const wantedKeys = new Set(wanted().map(distroKey))
-    for (const distro of running) {
-      const key = distroKey(distro)
-      if (
-        !wantedKeys.has(key) ||
-        readSinceStart.has(key) ||
-        pending.has(key) ||
-        recentlyFailed(key)
-      ) {
-        continue
-      }
-      // A list probed mid-stop still names the distro, and wsl.exe would boot it again. The cache
-      // stores this list before notifying, so this judges it; a later settled list reads.
-      if (!wasWslDistroLastSeenRunningSettled(distro)) {
-        continue
-      }
-      void startRead(distro, read)
-    }
-  })
-  const stopStopped = onRunningWslDistrosStopped((stopped) => {
-    let removed = false
-    for (const distro of stopped) {
-      const key = distroKey(distro)
-      stopCounts.set(key, (stopCounts.get(key) ?? 0) + 1)
-      readSinceStart.delete(key)
-      readAt.delete(key)
-      removed = roots.delete(key) || removed
-    }
-    if (removed) {
-      changed()
-    }
-  })
-  // A wake may have restarted it unseen: the next settled probe reads again, its old root kept until then.
-  const stopWoken = onWslDistroGateNote((note) => {
-    const key = distroKey(note.distro)
-    const lastRead = readAt.get(key)
-    if (
-      note.kind === 'woken' &&
-      readSinceStart.has(key) &&
-      lastRead !== undefined &&
-      performance.now() - lastRead >= WSL_AUTOMOUNT_WAKE_REREAD_INTERVAL_MS
-    ) {
-      readSinceStart.delete(key)
-    }
-  })
-  return () => {
-    stopRunning()
-    stopStopped()
-    stopWoken()
-  }
 }
 
 /** The effective root from the distro itself: `wslpath` applies `wsl.conf` as WSL does. */

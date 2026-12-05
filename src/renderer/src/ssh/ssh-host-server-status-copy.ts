@@ -115,6 +115,14 @@ export function sshTargetConnectFailureText(
 
 // Mirror main's MIOD_TUNNEL_UNAVAILABLE_REASON.
 const TUNNEL_UNAVAILABLE = 'ssh_tunnel_unavailable'
+const UNAVAILABLE_CAUSE_COPY: Record<string, string> = {
+  unsupported_host: 'Mio has no server build for this system',
+  artifacts_unavailable: 'this Mio build doesn’t include the server',
+  libc_unidentified: 'Mio couldn’t identify the host’s system libraries',
+  runtime_self_test: 'the server’s runtime failed its self-test',
+  security_software: 'security software changed the server’s runtime',
+  native_preflight: 'the host is missing system libraries the server needs'
+}
 
 function sourceChangedLine(t: Translate = translate): SshHostServerStatusLine {
   return {
@@ -160,40 +168,12 @@ function unavailableLine(
 }
 
 function unavailableCause(reason: string, t: Translate = translate): string | null {
-  switch (reason) {
-    case 'unsupported_host':
-      return t(
-        'auto.components.settings.sshHostServer.cause.unsupportedHost',
-        'Mio has no server build for this system'
-      )
-    case 'artifacts_unavailable':
-      return t(
-        'auto.components.settings.sshHostServer.cause.artifactsUnavailable',
-        'this Mio build doesn’t include the server'
-      )
-    case 'libc_unidentified':
-      return t(
-        'auto.components.settings.sshHostServer.cause.libcUnidentified',
-        'Mio couldn’t identify the host’s system libraries'
-      )
-    case 'runtime_self_test':
-      return t(
-        'auto.components.settings.sshHostServer.cause.runtimeSelfTest',
-        'the server’s runtime failed its self-test'
-      )
-    case 'security_software':
-      return t(
-        'auto.components.settings.sshHostServer.cause.securitySoftware',
-        'security software changed the server’s runtime'
-      )
-    case 'native_preflight':
-      return t(
-        'auto.components.settings.sshHostServer.cause.nativePreflight',
-        'the host is missing system libraries the server needs'
-      )
-    default:
-      return null
+  const fallback = UNAVAILABLE_CAUSE_COPY[reason]
+  if (!fallback) {
+    return null
   }
+  const key = reason.replace(/_([a-z])/g, (_match, letter: string) => letter.toUpperCase())
+  return t(`auto.components.settings.sshHostServer.cause.${key}`, fallback)
 }
 
 function tunnelUnavailableLine(t: Translate = translate): SshHostServerStatusLine {

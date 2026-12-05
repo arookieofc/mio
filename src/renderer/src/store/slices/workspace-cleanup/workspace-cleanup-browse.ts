@@ -51,11 +51,3 @@ export const createWorkspaceCleanupBrowseSlice: StateCreator<
     }, WORKSPACE_CLEANUP_BROWSE_PERSIST_DEBOUNCE_MS)
   }
 })
-
-/** Test-only: drop a pending write so one case's debounce cannot leak into the next. */
-export function resetWorkspaceCleanupBrowsePersistTimer(): void {
-  if (persistTimer !== null) {
-    clearTimeout(persistTimer)
-    persistTimer = null
-  }
-}

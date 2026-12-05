@@ -11,7 +11,3 @@ export type WindowsMobileFirewallStatus =
       networkCategory: WindowsNetworkCategory
       inspectionAvailable: boolean
     }
-
-export type WindowsMobileFirewallRepairResult =
-  | { ok: true }
-  | { ok: false; reason: 'cancelled' | 'failed' | 'unsupported' }

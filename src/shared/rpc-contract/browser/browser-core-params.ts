@@ -52,9 +52,3 @@ export const PageMenuImage = lazyZodSchema(() =>
     url: requiredString('Missing required url')
   })
 )
-
-export const ReadImage = lazyZodSchema(() =>
-  PageMenuImage.extend({
-    offset: z.number().int().nonnegative().optional()
-  })
-)

@@ -1,13 +1,9 @@
-import { existsSync, mkdirSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { installFakeAppEnvironment } from '../../../config/scripts/test-runtime/environment/vitest-host-ports-setup'
 import type { Project, ProjectHostSetup } from '../../shared/project/project-types'
 import type { Repo } from '../../shared/repository/repo-types'
-import type { WorkspaceLineage, WorktreeLineage } from '../../shared/worktree/lineage-types'
-import {
-  folderWorkspaceKey,
-  worktreeWorkspaceKey
-} from '../../shared/workspace/identity/workspace-scope'
+import type { WorktreeLineage } from '../../shared/worktree/lineage-types'
 import { getRepoIdFromWorktreeId } from '../../shared/worktree/id'
 import type { PersistedState } from '../../shared/mio-profiles/persisted-state-types'
 import { getDefaultPersistedState } from '../../shared/mio-profiles/constants'
@@ -160,10 +156,6 @@ export function readDataFile(): PersistedState {
   return parsed
 }
 
-export function symlinkDirectorySync(target: string, linkPath: string): void {
-  symlinkSync(target, linkPath, process.platform === 'win32' ? 'junction' : 'dir')
-}
-
 export function collectPropertyPaths(value: unknown, property: string, prefix = ''): string[] {
   if (!value || typeof value !== 'object') {
     return []
@@ -191,14 +183,6 @@ export const makeRepo = (overrides: Partial<Repo> = {}): Repo => ({
 /** Stored layouts require registered repos to survive loading. */
 export function workspaceRepos(...worktreeIds: string[]): Repo[] {
   return [...new Set(worktreeIds.map(getRepoIdFromWorktreeId))].map((id) => makeRepo({ id }))
-}
-
-export function registerWorkspaceRepos(store: Store, ...worktreeIds: string[]): void {
-  for (const repo of workspaceRepos(...worktreeIds)) {
-    if (!store.getRepo(repo.id)) {
-      store.addRepo(repo)
-    }
-  }
 }
 
 export const makeProject = (overrides: Partial<Project> = {}): Project => ({
@@ -234,19 +218,6 @@ export const makeWorktreeLineage = (overrides: Partial<WorktreeLineage> = {}): W
   parentWorktreeInstanceId: 'parent-instance',
   origin: 'manual',
   capture: { source: 'manual-action', confidence: 'explicit' },
-  createdAt: 1,
-  ...overrides
-})
-
-export const makeWorkspaceLineage = (
-  overrides: Partial<WorkspaceLineage> = {}
-): WorkspaceLineage => ({
-  childWorkspaceKey: worktreeWorkspaceKey('r1::/path/child'),
-  childInstanceId: 'child-instance',
-  parentWorkspaceKey: folderWorkspaceKey('folder-1'),
-  parentInstanceId: null,
-  origin: 'cli',
-  capture: { source: 'env-workspace', confidence: 'inferred' },
   createdAt: 1,
   ...overrides
 })

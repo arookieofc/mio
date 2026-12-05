@@ -2,12 +2,9 @@ import {
   findEnvironmentEphemeralVmRuntime,
   isEphemeralVmSuspended
 } from '../../shared/remote-runtime/ephemeral-vm-store/ephemeral-vm-environment-sleep'
-import { listEphemeralVmRuntimes } from '../../shared/remote-runtime/ephemeral-vm-store/ephemeral-vm-runtime-store'
 import type { EphemeralVmRuntimeRecord } from '../../shared/remote-runtime/ephemeral-vm-store/ephemeral-vm-runtimes'
-import { isRuntimeOwnedSshTargetId } from '../../shared/execution-host/execution-host'
 import { resolveEnvironment } from '../../shared/remote-runtime/host-store/runtime-environment-store'
 import { getRecipeVmWaker } from '../runtime/workspaces/sleep/recipe-vm-waker-registry'
-import { getRuntimeOwnedSshTargetId } from '../ssh/targets/ssh-target-runtime-ownership'
 
 /**
  * The one answer to "may Mio dial this VM in the background?" (#36363). A VM is asleep while its
@@ -56,10 +53,6 @@ export async function isRecipeVmEnvironmentAsleep(
 /** Where desktop main keeps its VM and environment stores; unset on a host that holds no VMs. */
 let storeRoot: (() => string) | null = null
 
-export function setRecipeVmAsleepStoreRoot(root: (() => string) | null): void {
-  storeRoot = root
-}
-
 /** `isRecipeVmEnvironmentAsleep` for transports that do not know the store root. */
 export async function prepareRecipeVmServerSleepCheck(
   environmentId: string
@@ -74,19 +67,4 @@ export async function prepareRecipeVmServerSleepCheck(
     return () => false
   }
   return prepareRecipeVmEnvironmentSleepCheck(root, environmentId)
-}
-
-/** Whether this Mio-owned SSH host is the host of a recipe VM that is asleep. */
-export function isRecipeVmSshTargetAsleep(userDataPath: string, targetId: string): boolean {
-  // Why first: every other SSH host skips the VM store read.
-  if (!isRuntimeOwnedSshTargetId(targetId)) {
-    return false
-  }
-  const vm = listEphemeralVmRuntimes(userDataPath).find(
-    (entry) =>
-      (entry.sshTargetId === targetId || getRuntimeOwnedSshTargetId(entry.id) === targetId) &&
-      entry.status !== 'cleaned' &&
-      entry.status !== 'cleanup_pending'
-  )
-  return vm?.workspaceId ? isVmAsleep({ ...vm, workspaceId: vm.workspaceId }) : false
 }

@@ -1,11 +1,10 @@
 import { memo } from 'react'
-import { act, cleanup, fireEvent, render, within, type RenderResult } from '@testing-library/react'
-import { afterEach, beforeEach, expect, vi } from 'vitest'
+import { act, fireEvent, render, within, type RenderResult } from '@testing-library/react'
+import { expect, vi } from 'vitest'
 import type { GlobalSettings } from '../../../../../../shared/settings/global-settings-types'
 import type { AiVaultSession } from '../../../../../../shared/ai-vault/contracts/ai-vault-types'
 import { getDefaultSettings } from '../../../../../../shared/mio-profiles/constants'
 import { searchHit } from '../../../../../../shared/ai-vault/search/ai-vault-search-test-fixture'
-import { useAppStore } from '../../../../store/index'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import { SessionInlineDetails } from '../session-list/AiVaultSessionDetails'
 import { SessionAccountSection } from './AiVaultSessionAccount'
@@ -15,22 +14,6 @@ import { aiVaultSearchHitToSession } from '../search/ai-vault-search-session'
 export async function flushAccountWork(): Promise<void> {
   await act(async () => {
     await Promise.resolve()
-  })
-}
-
-export function installAccountFixture(): void {
-  const original = useAppStore.getState()
-  beforeEach(() => {
-    vi.stubGlobal('api', {
-      aiVault: { getFirstUserPrompt: vi.fn().mockResolvedValue({ prompt: null }) }
-    })
-  })
-  afterEach(async () => {
-    cleanup()
-    await flushAccountWork()
-    useAppStore.setState(original, true)
-    vi.restoreAllMocks()
-    vi.unstubAllGlobals()
   })
 }
 

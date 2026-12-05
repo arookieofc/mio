@@ -14,10 +14,6 @@ import type {
   RateLimitState
 } from '../../../../shared/agent-usage/rate-limits/rate-limit-types'
 import type { CodexResetCreditExpectedScope } from '../../../../shared/agent-accounts/codex/codex-reset-credit-scope'
-import {
-  getSelectedClaudeAccountIdForTarget,
-  type ClaudeAccountSelectionTarget
-} from '../../../claude-accounts/selection/runtime-selection'
 
 export type RuntimeAccountServices = {
   claudeAccounts: ClaudeAccountService
@@ -66,17 +62,4 @@ export function readDataAccountsSnapshot(): Pick<AccountsSnapshot, 'opencode' | 
   }
   const service = getManagedDataAccountService()
   return { opencode: service.list('opencode'), devin: service.list('devin') }
-}
-
-export function selectedClaudeAccountId(
-  state: ClaudeRateLimitAccountsState,
-  target: ClaudeAccountSelectionTarget
-): string | null {
-  return getSelectedClaudeAccountIdForTarget(
-    {
-      activeClaudeManagedAccountId: state.activeAccountId,
-      activeClaudeManagedAccountIdsByRuntime: state.activeAccountIdsByRuntime
-    },
-    target
-  )
 }

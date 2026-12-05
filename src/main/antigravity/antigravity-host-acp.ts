@@ -117,26 +117,6 @@ export function readyAntigravityHostAcpVersion(): string | null {
   return latestAsked?.version ?? null
 }
 
-/** Rises when checks are forgotten or a recheck answers differently, so remembered choices retire. */
-export function antigravityHostAcpChecksRevision(): number {
-  return answersRevision
-}
-
-export function onAntigravityHostAcpAnswersChanged(listener: () => void): () => void {
-  answerListeners.add(listener)
-  return () => answerListeners.delete(listener)
-}
-
-/** Whether `command acp` initializes as a compatible server that serves session requests. */
-export async function antigravityHostAcpReady(
-  command: string,
-  env: Record<string, string>,
-  envToDelete: string[],
-  now = Date.now
-): Promise<boolean> {
-  return (await checkAntigravityHostAcp(command, env, envToDelete, now)) === 'ready'
-}
-
 /** One check answers every question about `command acp`. An incompatible binary is not asked
  *  again; a sign-in can land or lapse and a hung agy recover, so other answers are rechecked. */
 export function checkAntigravityHostAcp(

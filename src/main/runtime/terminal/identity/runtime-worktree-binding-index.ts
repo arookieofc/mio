@@ -1,6 +1,8 @@
 import type { WorkspaceSessionState } from '../../../../shared/workspace-session/workspace-session-state-types'
 import { makePaneKey } from '../../../../shared/workspace-layout/stable-pane-id'
 
+export { setsEqual } from '../../../../shared/collections/sets-equal'
+
 export function indexPersistedPtyWorktreeBindings(
   session: WorkspaceSessionState | null | undefined
 ): ReadonlyMap<string, string> {
@@ -74,18 +76,6 @@ export function indexPersistedPtySurfaceBindings(
     }
   }
   return bindingByPtyId
-}
-
-export function setsEqual<T>(a: ReadonlySet<T>, b: ReadonlySet<T>): boolean {
-  if (a.size !== b.size) {
-    return false
-  }
-  for (const value of a) {
-    if (!b.has(value)) {
-      return false
-    }
-  }
-  return true
 }
 
 export type PersistedPtyBindingIndexes = {

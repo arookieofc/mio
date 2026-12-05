@@ -78,37 +78,3 @@ export async function parseTranscript(
   )
   return { stats }
 }
-
-function codexLine(record: Record<string, unknown>): string {
-  return JSON.stringify(record)
-}
-
-export function codexRolloutLines(command: string[], output: string, prompt: string): string[] {
-  return [
-    codexLine({
-      timestamp: recordTimestamp(0),
-      type: 'session_meta',
-      payload: { id: CODEX_SESSION_ID, cwd: '/repo/app', git: { branch: 'main' } }
-    }),
-    codexLine({
-      timestamp: recordTimestamp(1),
-      type: 'response_item',
-      payload: { type: 'message', role: 'user', content: prompt }
-    }),
-    codexLine({
-      timestamp: recordTimestamp(2),
-      type: 'response_item',
-      payload: {
-        type: 'function_call',
-        call_id: 'call-1',
-        name: 'shell',
-        arguments: JSON.stringify({ command })
-      }
-    }),
-    codexLine({
-      timestamp: recordTimestamp(3),
-      type: 'response_item',
-      payload: { type: 'function_call_output', call_id: 'call-1', output }
-    })
-  ]
-}

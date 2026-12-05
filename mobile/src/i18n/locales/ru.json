@@ -2909,8 +2909,7 @@
       "stateClosed": "Закрыт",
       "stateDraft": "Черновик",
       "stateMerged": "Слит",
-      "stateOpen": "Открыт",
-      "unavailable": "Проверки недоступны"
+      "stateOpen": "Открыт"
     },
     "prSidebarCreateEmptyState": {
       "branchNotLinked": "Ветка {{branch}} не связана с открытым PR.",
@@ -3288,9 +3287,6 @@
       "inCommit": "В этом коммите"
     },
     "diffReviewScreenModel": {
-      "branch": "Ветка",
-      "staged": "В индексе",
-      "unstaged": "Не в индексе",
       "positionUncommitted": "{{position}} из {{count}} без коммита",
       "positionInCommit": "{{position}} из {{count}} в этом коммите",
       "positionViewed": "{{position}} из {{count}} · просмотрено: {{viewedCount}}",

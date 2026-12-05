@@ -77,7 +77,3 @@ export function formatSshUserFacingError(raw: string | null | undefined): string
   }
   return message
 }
-
-export function formatSshErrorOrFallback(error: unknown, fallback: string): string {
-  return error instanceof Error ? formatSshUserFacingError(error.message) : fallback
-}

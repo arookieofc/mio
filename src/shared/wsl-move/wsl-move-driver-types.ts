@@ -182,8 +182,6 @@ export type WslMoveUnfinished = {
   automationsPending: string[]
 }
 
-export const WSL_MOVE_PROGRESS_CHANNEL = 'wslMove:progress'
-
 /** The `detail` of a refusal because Windows did not say where a project's mapped drive points. */
 export const WSL_MOVE_MAPPED_DRIVE_UNVERIFIABLE_DETAIL = 'mapped-drive-unverifiable'
 

@@ -31,10 +31,6 @@ export type ManagedServerActions = {
 
 let registered: ManagedServerActions | null = null
 
-export function registerManagedServerActions(actions: ManagedServerActions | null): void {
-  registered = actions
-}
-
 export function getManagedServerActions(): ManagedServerActions | null {
   return registered
 }

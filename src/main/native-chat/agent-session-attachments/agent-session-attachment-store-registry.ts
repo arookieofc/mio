@@ -31,14 +31,6 @@ export function getAgentSessionAttachmentClaimer(): AgentSessionAttachmentClaime
 
 const uploadRemovalListeners = new Set<(uploadDir: string) => void>()
 
-/** Notify removal attempts, including failures, so drafts recheck earlier preview availability. */
-export function subscribeAgentSessionUploadRemoval(
-  listener: (uploadDir: string) => void
-): () => void {
-  uploadRemovalListeners.add(listener)
-  return () => uploadRemovalListeners.delete(listener)
-}
-
 export function publishAgentSessionUploadRemoval(uploadDir: string): void {
   uploadRemovalListeners.forEach((listener) => listener(uploadDir))
 }

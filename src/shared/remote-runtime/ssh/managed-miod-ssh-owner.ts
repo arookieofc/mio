@@ -35,12 +35,6 @@ export function isEphemeralRuntimeSshOwner(owner: SshTargetOwner | undefined): b
   )
 }
 
-/** Every VM a recipe makes shares its label, so the runtime id keeps their server names unique. */
-export function managedMiodServerName(target: Pick<SshTarget, 'label' | 'owner'>): string {
-  const runtimeId = isEphemeralRuntimeSshOwner(target.owner) ? target.owner?.runtimeId : undefined
-  return runtimeId ? `${target.label} VM ${runtimeId.slice(-8)}` : target.label
-}
-
 /** Refusal for a new desktop automation on a host whose managed Mio server owns its automations. */
 export function moveProjectToManagedHostFirst(host: string): string {
   return `Move this project to ${host} first.`

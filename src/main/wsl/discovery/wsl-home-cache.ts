@@ -34,7 +34,3 @@ export function rememberWslHome(distro: string, home: string): string {
 export function hasCachedWslHome(distro: string): boolean {
   return wslHomeCache.has(cacheKey(distro))
 }
-
-export function clearWslHomeCache(): void {
-  wslHomeCache.clear()
-}

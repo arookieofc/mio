@@ -1,5 +1,5 @@
 import { dirname, isAbsolute, resolve } from 'node:path'
-import { stat } from 'node:fs/promises'
+
 import type { RuntimeStore } from '../../../runtime/construction/runtime-store-contract'
 import type { LocalFileAccess } from '../../../../shared/file-access/local-file-access'
 import {
@@ -14,17 +14,13 @@ import {
   isNetworkSharePath,
   isWindowsReservedDeviceName
 } from './automatic-load-path-text'
-import { NOT_A_REGULAR_FILE_MESSAGE } from '../../../filesystem/local-file-io/local-regular-file-read'
+
 import { isChatImageTarget } from './chat-image-target'
-import {
-  realpathAcrossWslDriveMount,
-  windowsFsPath
-} from '../../../wsl/filesystem/wsl-unc-drive-fs-path'
+import { realpathAcrossWslDriveMount } from '../../../wsl/filesystem/wsl-unc-drive-fs-path'
 import { resolveProjectFolderLinkPath } from '../../shell/project-folder-link-path'
 
 const USER_FILE_NEEDS_ABSOLUTE_PATH_MESSAGE =
   'Access denied: a file opened by name needs an absolute path.'
-const USER_FILE_ACCESS: LocalFileAccess = { kind: 'user-file' }
 
 const CHAT_IMAGE_TYPE_MESSAGE = 'Access denied: a chat can only show local image files.'
 
@@ -46,18 +42,6 @@ function resolveUserNamedLocalPath(targetPath: string): string {
     throw new Error(USER_FILE_NEEDS_ABSOLUTE_PATH_MESSAGE)
   }
   return resolve(targetPath)
-}
-
-/** Require an existing regular user-named file; project paths retain normal canonicalization. */
-export async function resolveUserNamedRegularFile(
-  targetPath: string,
-  store: RuntimeStore
-): Promise<string> {
-  const filePath = await resolveLocalRequestPath(targetPath, USER_FILE_ACCESS, store, 'read')
-  if (!(await stat(windowsFsPath(filePath))).isFile()) {
-    throw new Error(NOT_A_REGULAR_FILE_MESSAGE)
-  }
-  return filePath
 }
 
 // Resolve path text first because devices can hide behind dot and parent segments.
@@ -152,15 +136,6 @@ async function resolveDocumentFolderPath(
     throw new Error(PATH_ACCESS_DENIED_MESSAGE)
   }
   return realTarget
-}
-
-function isOpenedDocument(targetPath: unknown, documentPath: string): boolean {
-  return (
-    typeof targetPath === 'string' &&
-    isAbsolute(targetPath) &&
-    isAbsolute(documentPath) &&
-    resolve(targetPath) === resolve(documentPath)
-  )
 }
 
 // Unknown IPC access kinds fall back to ordinary project-root authorization.
@@ -271,45 +246,10 @@ export async function resolveLocalRequestPath(
   return insideRoots
 }
 
-/** Opened documents may rename anywhere and undo from there; other renames keep ordinary root checks. */
-export async function resolveLocalRenamePaths(
-  oldPath: string,
-  newPath: string,
-  access: unknown,
-  store: RuntimeStore
-): Promise<{ from: string; to: string }> {
-  const fileAccess = parseLocalFileAccess(access)
-  const renameAccess =
-    fileAccess?.kind === 'document-folder' && isOpenedDocument(oldPath, fileAccess.documentPath)
-      ? USER_FILE_ACCESS
-      : undefined
-  return {
-    from: await resolveLocalRequestPath(oldPath, renameAccess, store, 'rename-from'),
-    to: await resolveLocalRequestPath(newPath, renameAccess, store, 'rename-to')
-  }
-}
-
 export function resolveLocalFileRequestPath(
   targetPath: string,
   access: unknown,
   store: RuntimeStore
 ): Promise<string> {
   return resolveLocalRequestPath(targetPath, access, store, 'read')
-}
-
-/** Folder listings accept only project-folder-link access beyond project roots. */
-export function resolveLocalListRequestPath(
-  targetPath: string,
-  access: unknown,
-  store: RuntimeStore
-): Promise<string> {
-  return resolveLocalRequestPath(targetPath, access, store, 'list')
-}
-
-export function resolveLocalWriteRequestPath(
-  targetPath: string,
-  access: unknown,
-  store: RuntimeStore
-): Promise<string> {
-  return resolveLocalRequestPath(targetPath, access, store, 'write')
 }

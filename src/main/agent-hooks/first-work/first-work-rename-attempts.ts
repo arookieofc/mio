@@ -39,13 +39,6 @@ export type FirstWorkAttemptDeps = {
 
 let notifyAttempt: (event: BranchAutoRenameAttemptEvent) => void = () => {}
 
-/** The desktop UI installs this; headless serve has no listener. */
-export function installFirstWorkAttemptNotifier(
-  notifier: (event: BranchAutoRenameAttemptEvent) => void
-): void {
-  notifyAttempt = notifier
-}
-
 type AttemptEntry = {
   incarnation: string
   attemptId: number

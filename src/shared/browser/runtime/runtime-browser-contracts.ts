@@ -1,6 +1,5 @@
 import type { BrowserPageAnnotation } from '../element-grab/browser-grab-types'
 import type { BrowserAgentPointerPoint } from '../automation/browser-agent-activity-contract'
-import type { RuntimeFileReadChunkResult } from '../../file-content/runtime-file-read'
 import type {
   BrowserCertificateFailure,
   BrowserCookieImportResult,
@@ -78,10 +77,6 @@ export type BrowserSelectResult = { selected: string }
 export type BrowserScrollResult = { scrolled: 'up' | 'down' }
 export type BrowserBackResult = { url: string; title: string }
 export type BrowserReloadResult = { url: string; title: string }
-export type BrowserStopResult = { url: string; title: string }
-export type BrowserFindInPageResult = { activeMatchOrdinal: number; matches: number }
-/** One slice of an image's bytes from the page's cache; `size` is the whole image's byte length. */
-export type BrowserReadImageResult = { mimeType: string; size: number; data: string }
 export type BrowserScreenshotAnnotation = {
   ref: string
   number: number
@@ -141,8 +136,6 @@ export type BrowserScreencastPagePromptClosedResult = {
 }
 /** The viewer's own input opened the page's file picker; answered with browser.fileChooserAnswer. */
 export type BrowserFileChooserRequest = { requestId: string; multiple: boolean }
-/** `failed`: the page's input was gone by the time the files arrived. */
-export type BrowserFileChooserAnswerResult = 'answered' | 'rejected' | 'failed'
 export type BrowserScreencastFileChooserResult = {
   type: 'fileChooser'
   request: BrowserFileChooserRequest
@@ -268,8 +261,6 @@ export type BrowserClearResult = { cleared: string }
 export type BrowserSelectAllResult = { selected: string }
 export type BrowserKeypressResult = { pressed: string }
 export type BrowserPdfResult = { data: string }
-/** One slice of a print handed to the viewer; the last slice releases it on the host. */
-export type BrowserReadPrintPdfResult = RuntimeFileReadChunkResult
 
 export type BrowserCookie = {
   name: string

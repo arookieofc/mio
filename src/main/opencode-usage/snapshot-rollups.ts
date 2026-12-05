@@ -9,6 +9,12 @@ import type {
   OpenCodeUsageSummary
 } from '../../shared/agent-usage/analytics/opencode-usage-types'
 import type { OpenCodeUsageDailyAggregate, OpenCodeUsageSession } from './types'
+import {
+  addUsageTotals,
+  buildUsageDailyPoints,
+  buildUsageRecentSessions,
+  emptyUsageTotals
+} from '../usage/rollups/usage-token-rollups'
 
 function addCost(left: number | null, right: number | null): number | null {
   if (left === null && right === null) {
@@ -23,22 +29,14 @@ export function buildOpenCodeUsageSummary(
   filteredDaily: OpenCodeUsageDailyAggregate[],
   filteredSessions: OpenCodeUsageSession[]
 ): OpenCodeUsageSummary {
-  let inputTokens = 0
-  let cachedInputTokens = 0
-  let outputTokens = 0
-  let reasoningOutputTokens = 0
-  let totalTokens = 0
+  const totals = emptyUsageTotals()
   let events = 0
   let estimatedCostUsd: number | null = null
   const byModel = new Map<string, number>()
   const byProject = new Map<string, number>()
 
   for (const row of filteredDaily) {
-    inputTokens += row.inputTokens
-    cachedInputTokens += row.cachedInputTokens
-    outputTokens += row.outputTokens
-    reasoningOutputTokens += row.reasoningOutputTokens
-    totalTokens += row.totalTokens
+    addUsageTotals(totals, row)
     events += row.eventCount
     estimatedCostUsd = addCost(estimatedCostUsd, row.estimatedCostUsd)
     byModel.set(
@@ -56,11 +54,7 @@ export function buildOpenCodeUsageSummary(
     range,
     sessions: filteredSessions.length,
     events,
-    inputTokens,
-    cachedInputTokens,
-    outputTokens,
-    reasoningOutputTokens,
-    totalTokens,
+    ...totals,
     estimatedCostUsd,
     topModel,
     topProject,
@@ -71,24 +65,7 @@ export function buildOpenCodeUsageSummary(
 export function buildOpenCodeUsageDailyPoints(
   filteredDaily: OpenCodeUsageDailyAggregate[]
 ): OpenCodeUsageDailyPoint[] {
-  const byDay = new Map<string, OpenCodeUsageDailyPoint>()
-  for (const row of filteredDaily) {
-    const existing = byDay.get(row.day) ?? {
-      day: row.day,
-      inputTokens: 0,
-      cachedInputTokens: 0,
-      outputTokens: 0,
-      reasoningOutputTokens: 0,
-      totalTokens: 0
-    }
-    existing.inputTokens += row.inputTokens
-    existing.cachedInputTokens += row.cachedInputTokens
-    existing.outputTokens += row.outputTokens
-    existing.reasoningOutputTokens += row.reasoningOutputTokens
-    existing.totalTokens += row.totalTokens
-    byDay.set(row.day, existing)
-  }
-  return [...byDay.values()].sort((left, right) => left.day.localeCompare(right.day))
+  return buildUsageDailyPoints(filteredDaily)
 }
 
 export function buildOpenCodeUsageBreakdownRows(
@@ -106,19 +83,11 @@ export function buildOpenCodeUsageBreakdownRows(
       label,
       sessions: 0,
       events: 0,
-      inputTokens: 0,
-      cachedInputTokens: 0,
-      outputTokens: 0,
-      reasoningOutputTokens: 0,
-      totalTokens: 0,
+      ...emptyUsageTotals(),
       estimatedCostUsd: null
     }
     existing.events += daily.eventCount
-    existing.inputTokens += daily.inputTokens
-    existing.cachedInputTokens += daily.cachedInputTokens
-    existing.outputTokens += daily.outputTokens
-    existing.reasoningOutputTokens += daily.reasoningOutputTokens
-    existing.totalTokens += daily.totalTokens
+    addUsageTotals(existing, daily)
     existing.estimatedCostUsd = addCost(existing.estimatedCostUsd, daily.estimatedCostUsd)
     rows.set(key, existing)
   }
@@ -150,23 +119,5 @@ export function buildOpenCodeUsageRecentSessions(
   filteredSessions: OpenCodeUsageSession[],
   limit = 10
 ): OpenCodeUsageSessionRow[] {
-  return filteredSessions.slice(0, limit).map((session): OpenCodeUsageSessionRow => ({
-    sessionId: session.sessionId,
-    lastActiveAt: session.lastTimestamp,
-    durationMinutes: Math.max(
-      0,
-      Math.round(
-        (new Date(session.lastTimestamp).getTime() - new Date(session.firstTimestamp).getTime()) /
-          60_000
-      )
-    ),
-    projectLabel: session.primaryProjectLabel,
-    model: session.primaryModel,
-    events: session.eventCount,
-    inputTokens: session.totalInputTokens,
-    cachedInputTokens: session.totalCachedInputTokens,
-    outputTokens: session.totalOutputTokens,
-    reasoningOutputTokens: session.totalReasoningOutputTokens,
-    totalTokens: session.totalTokens
-  }))
+  return buildUsageRecentSessions(filteredSessions, limit)
 }

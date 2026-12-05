@@ -1,17 +1,9 @@
 import { BRIDGE_MEDIA_READ_MAX_BYTES, type BridgeMediaItem } from './bridge-media-verbs'
 import type { NativeVerbs } from './use-native-verbs'
 import { MobileImageBase64Accumulator } from '../../../files/attachments/mobile-image-base64-accumulator'
+import { decodeBase64Bytes as decodeBase64 } from '../../../transport/encryption/base64-byte-codec'
 
 // Share chunked media reads across picker and clipboard; 18 MiB raw images exceed the 8 MiB reply ceiling and must stay behind handles until read.
-
-function decodeBase64(value: string): Uint8Array {
-  const binary = atob(value)
-  const bytes = new Uint8Array(binary.length)
-  for (let index = 0; index < binary.length; index += 1) {
-    bytes[index] = binary.charCodeAt(index)
-  }
-  return bytes
-}
 
 // Join decoded bytes, then encode once; concatenated base64 chunks can put padding inside the file. Ask within the shell’s own chunk cap.
 export async function readStagedMediaItem(

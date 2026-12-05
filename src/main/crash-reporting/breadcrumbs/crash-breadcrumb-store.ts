@@ -272,35 +272,9 @@ function preservePendingCoalescedBreadcrumb(state: CoalescedBreadcrumbState): vo
   state.pending = undefined
 }
 
-function resolveAllPendingCoalescedBreadcrumbs(reporterOrigin?: string): void {
-  for (const state of coalescedBreadcrumbs.values()) {
-    if (reporterOrigin && state.origin && state.origin !== reporterOrigin) {
-      continue
-    }
-    resolvePendingCoalescedBreadcrumb(state, reporterOrigin)
-  }
-}
-
 function isVisibleToReporter(
   breadcrumb: CrashReportBreadcrumb,
   reporterOrigin: string | undefined
 ): boolean {
   return !reporterOrigin || !breadcrumb.origin || breadcrumb.origin === reporterOrigin
-}
-
-export function getCrashBreadcrumbSnapshot(reporterOrigin?: string): CrashReportBreadcrumb[] {
-  resolveAllPendingCoalescedBreadcrumbs(reporterOrigin)
-  const retained = [...retainedBreadcrumbs.values()].filter((breadcrumb) =>
-    isVisibleToReporter(breadcrumb, reporterOrigin)
-  )
-  const visibleRecent = breadcrumbs.filter((breadcrumb) =>
-    isVisibleToReporter(breadcrumb, reporterOrigin)
-  )
-  const recent = visibleReportWindow(visibleRecent, MAX_BREADCRUMBS - retained.length)
-  return [...retained, ...recent]
-    .sort((left, right) => left.createdAt.localeCompare(right.createdAt))
-    .map((breadcrumb) => ({
-      ...breadcrumb,
-      ...(breadcrumb.data ? { data: { ...breadcrumb.data } } : {})
-    }))
 }

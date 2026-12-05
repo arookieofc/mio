@@ -443,6 +443,52 @@ export function findCastingDirectivesMissingSafety(root, rangesByFile) {
   return findings
 }
 
+const VAGUE_MODULE_SEGMENT = /(?:^|[-_.])(?:helpers|utils|common|misc|shared-stuff)(?:[-_.]|$)/i
+const MODULE_FILE = /\.(?:[cm]?[jt]sx?|rs|py|go|java|kt|swift)$/i
+const ELECTRON_LAUNCH = /\b_?electron\s*\.\s*launch\s*\(/
+const BACKGROUND_LAUNCH_ENV = /(?:MIO|ORCA)_BACKGROUND_LAUNCH/
+
+export function findVagueModuleNames(files) {
+  return files
+    .filter(
+      (file) =>
+        MODULE_FILE.test(file) && file.split('/').some((part) => VAGUE_MODULE_SEGMENT.test(part))
+    )
+    .map((file) => ({
+      filename: file,
+      code: 'orca(module-naming)',
+      message:
+        'Name new modules after their domain responsibility, not helpers/utils/common/misc/shared-stuff.',
+      labels: [{ span: { line: 1 } }]
+    }))
+}
+
+export function findBackgroundLaunchViolations(root, rangesByFile) {
+  const findings = []
+  for (const [file, ranges] of rangesByFile) {
+    const absolutePath = path.join(root, file)
+    if (!existsSync(absolutePath)) {
+      continue
+    }
+    const source = readFileSync(absolutePath, 'utf8')
+    if (BACKGROUND_LAUNCH_ENV.test(source)) {
+      continue
+    }
+    source.split(/\r?\n/).forEach((text, index) => {
+      const line = index + 1
+      if (ELECTRON_LAUNCH.test(text) && overlapsAddedLines(line, line, ranges)) {
+        findings.push({
+          filename: file,
+          code: 'orca(background-launch)',
+          message: 'Pass MIO_BACKGROUND_LAUNCH=1 to agent-launched Electron apps.',
+          labels: [{ span: { line } }]
+        })
+      }
+    })
+  }
+  return findings
+}
+
 function isSuppressedDiagnostic(diagnostic, root) {
   const files = SUPPRESSED_REACT_DOCTOR_DIAGNOSTICS.get(diagnostic.code)
   return files?.has(normalizedDiagnosticPath(root, diagnostic.filename)) ?? false
@@ -488,9 +534,19 @@ export function main(
   root = process.cwd(),
   requestedBase = process.argv.slice(2).find((argument) => argument !== '--')
 ) {
-  const { comparisonBase, rangesByFile } = collectAddedLineRanges(root, requestedBase)
+  const { comparisonBase, rangesByFile, introducedFiles } = collectAddedLineRanges(
+    root,
+    requestedBase
+  )
   const files = [...rangesByFile.keys()]
+  const moduleNameFindings = findVagueModuleNames(introducedFiles)
   if (files.length === 0) {
+    for (const diagnostic of moduleNameFindings) {
+      printDiagnostic(diagnostic, root)
+    }
+    if (moduleNameFindings.length > 0) {
+      return 1
+    }
     console.log(
       `Changed-code quality gate: no changed JavaScript or TypeScript since ${comparisonBase.slice(0, 12)}.`
     )
@@ -551,6 +607,14 @@ export function main(
   console.log(
     `casting SAFETY: rationale: ${missingSafety.length} new finding(s) across ${files.length} changed file(s).`
   )
+
+  for (const diagnostic of [
+    ...moduleNameFindings,
+    ...findBackgroundLaunchViolations(root, rangesByFile)
+  ]) {
+    printDiagnostic(diagnostic, root)
+    failures += 1
+  }
 
   if (failures > 0) {
     console.error(

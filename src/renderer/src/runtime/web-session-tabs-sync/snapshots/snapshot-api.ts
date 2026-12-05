@@ -8,7 +8,6 @@ import type {
 import { applyWebSessionTabsSnapshotWithContext } from './apply-snapshot'
 import {
   decideWebSessionTabsSnapshot,
-  shouldApplyWebSessionTabsSnapshot,
   type WebSessionTabsSnapshotDecision
 } from '../tracking/tracking-decisions'
 
@@ -85,29 +84,6 @@ export function applyWebSessionTabsSnapshots(
   }
   publishPresentationRecords(batchContext, mergedPatch)
   return Object.keys(mergedPatch).length === 0 ? state : mergedPatch
-}
-
-export function applyFreshWebSessionTabsSnapshot(
-  state: WebSessionTabsSyncState,
-  snapshot: RuntimeMobileSessionTabsResult,
-  environmentId: string,
-  now = Date.now()
-): WebSessionTabsSyncState | Partial<WebSessionTabsSyncState> {
-  return shouldApplyWebSessionTabsSnapshot(snapshot, environmentId)
-    ? applyWebSessionTabsSnapshot(state, snapshot, environmentId, now)
-    : state
-}
-
-export function applyFreshWebSessionTabsSnapshots(
-  state: WebSessionTabsSyncState,
-  snapshots: readonly RuntimeMobileSessionTabsResult[],
-  environmentId: string,
-  now = Date.now()
-): WebSessionTabsSyncState | Partial<WebSessionTabsSyncState> {
-  const fresh = snapshots.filter((snapshot) =>
-    shouldApplyWebSessionTabsSnapshot(snapshot, environmentId)
-  )
-  return fresh.length === 0 ? state : applyWebSessionTabsSnapshots(state, fresh, environmentId, now)
 }
 
 export type WebSessionTabsSnapshotOperation = {

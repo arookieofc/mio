@@ -1,3 +1,5 @@
+import { isEcmaWhitespace as isCommandCodePromptWhitespace } from '../../text/ecma-whitespace'
+
 const ORPHAN_SGR_RE = /\[(?:\d{1,3}(?:;\d{1,3})*)?m/g
 
 export function cleanCommandCodePromptCandidate(value: string): string {
@@ -43,20 +45,4 @@ function equalsCommandCodePromptIgnoringWhitespace(value: string, expected: stri
     expectedIndex += 1
   }
   return expectedIndex === expected.length
-}
-
-function isCommandCodePromptWhitespace(code: number): boolean {
-  return (
-    code === 32 ||
-    (code >= 9 && code <= 13) ||
-    code === 160 ||
-    code === 5760 ||
-    (code >= 8192 && code <= 8202) ||
-    code === 8232 ||
-    code === 8233 ||
-    code === 8239 ||
-    code === 8287 ||
-    code === 12288 ||
-    code === 65279
-  )
 }

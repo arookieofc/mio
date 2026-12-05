@@ -669,9 +669,6 @@
       "findOnPage": "Найти на странице",
       "profile": "Профиль"
     },
-    "loadStall": {
-      "waitingForHost": "Ожидание ответа от {{host}}…"
-    },
     "profileCookieClear": {
       "label": "Файлы cookie",
       "action": "Очистить файлы cookie…",
@@ -1339,12 +1336,9 @@
         "model": "Модель",
         "agentDefault": "Как у агента",
         "effortDefault": "По умолчанию",
-        "savedModel": "Модель из настроек: {{value0}}",
         "chatsOnly": "Только для чатов",
         "terminalsOnly": "Только для терминалов",
-        "extraArgs": "Дополнительные аргументы CLI",
         "launchOptions": "Модель и разрешения",
-        "savedLaunchOptions": "Сохранённые параметры: {{value0}}. Старые серверы используют собственные настройки разрешений.",
         "effort": "Глубина рассуждений"
       }
     },
@@ -1376,12 +1370,7 @@
         "modifierOnly": "Нажмите клавишу, а не только модификатор.",
         "invalidBindingValue": "Укажите строку, массив строк, null или false.",
         "stringArrayRequired": "Укажите массив строк.",
-        "fileNotObject": "Файл сочетаний клавиш должен содержать объект JSON.",
-        "digitIndex": "Выберите цифровую клавишу 1–9 с модификатором, например Cmd+1 или Ctrl+1.",
-        "exampleChord": "Используйте сочетание вроде Ctrl+Shift+P или Cmd+K.",
-        "modOrPlatform": "Используйте либо Mod, либо модификатор конкретной платформы, но не оба.",
-        "needModifier": "Включите хотя бы одну клавишу-модификатор.",
-        "needNonModifier": "Нажмите клавишу, а не только модификатор."
+        "fileNotObject": "Файл сочетаний клавиш должен содержать объект JSON."
       },
       "diagnostics": {
         "sectionNotObject": "{{section}} должен быть объектом.",
@@ -1392,18 +1381,6 @@
         "conflictingOverrides": "Конфликтующие пользовательские сочетания клавиш пропущены: {{actions}}.",
         "readFailed": "Не удалось прочитать файл сочетаний клавиш: {{reason}}"
       },
-      "actions": {
-        "tab": {
-          "newAgentNamed": "Новая вкладка {{agent}}",
-          "newAgent": "Новая вкладка агента (агент по умолчанию)"
-        }
-      },
-      "filters": {
-        "all": "Все",
-        "modified": "Изменённые",
-        "conflicts": "Конфликты"
-      },
-      "conflict": "{{binding}} конфликтует с {{titles}}.",
       "groups": {
         "agents": "Агенты",
         "browser": "Браузер",
@@ -1628,7 +1605,6 @@
         "notInstalled": "Mio не установлена"
       },
       "noGitHubBots": "Ботов в GitHub пока нет",
-      "connectorPeopleCount": "С доступом: {{count}}",
       "whoCanAsk": "Кто может обращаться к боту {{bot}}",
       "addConnector": "Добавить коннектор",
       "connectorRequests": "Запросов: {{count}}",
@@ -1636,7 +1612,6 @@
       "connectorRequests_few": "{{count}} запроса",
       "connectorRequests_many": "{{count}} запросов",
       "connectorRequests_other": "{{count}} запроса",
-      "connectorOnlyYou": "Только вы",
       "memorySource": "Из {{source}}",
       "lookAround": {
         "firstLook": "Первый осмотр: {{time}}",
@@ -2733,20 +2708,6 @@
           "codebuddy_label": "CodeBuddy",
           "qoder_cn_label": "Qoder CLI China",
           "jcode_label": "Jcode"
-        },
-        "skill": {
-          "cli": {
-            "prerequisite": {
-              "79371593b0": "Mio CLI пока не доступен через PATH",
-              "e99d7dc36f": "Регистрация Mio CLI требует внимания",
-              "2db0bd7515": "Регистрация Mio CLI недоступна",
-              "8d6eedf97e": "Не удалось зарегистрировать Mio CLI в PATH.",
-              "0f116999f1": "Перезапустите оболочку или добавьте каталог Mio CLI в PATH перед настройкой.",
-              "15cbedc3e3": "Установите Mio CLI перед настройкой навыков агентов.",
-              "windowsPathUnknown": "Mio не удалось проверить пользовательский PATH в Windows",
-              "refreshCliRegistration": "Обновите статус регистрации CLI и повторите попытку."
-            }
-          }
         }
       },
       "remotePairingCopy": {
@@ -2838,9 +2799,7 @@
             "label": {
               "eb052ab0f6": "Finder",
               "f2aa906c95": "Проводник",
-              "8247848395": "Файловый менеджер",
-              "85cc2c844c": "Открыть в {{name}}",
-              "57b632c0bd": "Открыть в "
+              "8247848395": "Файловый менеджер"
             }
           }
         }
@@ -2977,9 +2936,7 @@
             "forwarded": "Порт {{port}} перенаправлен с {{host}}",
             "opened": "{{address}} открыт в браузере по умолчанию.",
             "otherMachine": "Не удалось перенаправить порт {{port}}: это рабочее пространство запущено не на самом сервере {{host}}.",
-            "useSshPorts": "Не удалось перенаправить порт {{port}} с {{host}}. Перенаправьте его в разделе «Порты» и повторите попытку.",
-            "restoredMoved": "Порт {{port}} перенаправлен с {{host}} на localhost:{{localPort}}",
-            "restoredMovedReason": "localhost:{{previousPort}} уже используется на этом компьютере."
+            "useSshPorts": "Не удалось перенаправить порт {{port}} с {{host}}. Перенаправьте его в разделе «Порты» и повторите попытку."
           },
           "forwardedUrl": {
             "openedIpv4": "Открыт 127.0.0.1:{{port}} вместо localhost",
@@ -3338,10 +3295,6 @@
       "workspacePortScan": {
         "serverSshUpdateRequired": "Обновите сервер, чтобы видеть порты на его SSH-серверах.",
         "hostMismatch": "Сервер просканировал не тот хост, на котором работает это рабочее пространство."
-      },
-      "emulator": {
-        "androidSdkNotFound": "Android SDK не найден. Установите Android Studio и задайте ANDROID_HOME.",
-        "xcodeSimulatorToolsUnavailable": "Инструменты Xcode Simulator недоступны. Установите полную версию Xcode, откройте её один раз, затем выберите её командой `sudo xcode-select --switch /Applications/Xcode.app/Contents/Developer`."
       },
       "rateLimits": {
         "errors": {
@@ -3706,10 +3659,6 @@
         "d43736d09c": "Управление контекстом кода",
         "bd7be7b1fd": "комментарий к строке",
         "db61d76cd5": "Загрузка контекста кода…",
-        "1257d1435d": "Показать дерево файлов",
-        "a341343303": "Комментарий к проверке добавлен.",
-        "d1fa2cf888": "Нельзя добавить комментарий без SHA последнего коммита пул-реквеста.",
-        "829674460a": "Изменения недоступны: отсутствуют SHA коммитов пул-реквеста.",
         "af924014f8": "Просмотрено",
         "70e84e3d0b": "Подходящих рецензентов нет.",
         "1ffce94a8b": "Остальные",
@@ -3749,11 +3698,6 @@
         "136542c9ba": ":L{{value0}}",
         "283699bc82": "Не удалось опубликовать ответ.",
         "d1c0dad471": "-L{{value0}}",
-        "31770bef03": "Рядом",
-        "6e43a16435": "В одном столбце",
-        "d00a0a7f8f": "Свернуть всё",
-        "3c19ec3069": "Развернуть всё",
-        "b0b09778c8": "Не удалось добавить комментарий к проверке.",
         "3f79ffc8b7": "Откройте подробности пул-реквеста, чтобы увидеть текущих рецензентов.",
         "5c1c973855": "Удалить рецензента",
         "commentTooLarge": "Комментарий слишком большой для безопасной отправки.",
@@ -3788,7 +3732,6 @@
         "dcb3c546fe": "Повторить",
         "85a2b66f54": "Открыть файлы на GitHub",
         "86d84a17ca": "Добавить комментарий к проверке",
-        "d9fa90b625": "Не удалось загрузить изменения.",
         "4aecf121e7": "Закрыть",
         "8812225174": "Открыть снова",
         "09d67a0f9b": "Не удалось закрыть пул-реквест",
@@ -3800,10 +3743,6 @@
         "reactionCount_few": "{{count}} реакции «{{reaction}}»",
         "reactionCount_many": "{{count}} реакций «{{reaction}}»",
         "reactionCount_other": "{{count}} реакции «{{reaction}}»",
-        "filesViewed_one": "Просмотрено файлов: {{viewed}} / {{count}}",
-        "filesViewed_few": "Просмотрено файлов: {{viewed}} / {{count}}",
-        "filesViewed_many": "Просмотрено файлов: {{viewed}} / {{count}}",
-        "filesViewed_other": "Просмотрено файлов: {{viewed}} / {{count}}",
         "updatedRelativeTime": "обновлено {{time}}",
         "authorOpenedThisIssue": "Эта задача открыта пользователем <author/>",
         "middotUpdatedRelativeTime": "· обновлено {{time}}",
@@ -4213,9 +4152,7 @@
         "ae9a38fd4a": "Убрать ревьюера {{value0}}",
         "acbd110867": "Загрузка ревьюеров",
         "00d3be6bcd": "Ревьюеры",
-        "f4a4b3fd9f": "Недавно редактировали эти файлы",
         "41d275d3ec": "Запросить ревью у {{value0}}",
-        "36b514a457": "Отозвать запрос ревью у {{value0}}",
         "c798fa0ec7": "Не удалось убрать ревьюера",
         "1e6d089420": "Ревьюеры удалены",
         "2c1d93da43": "Ревьюер удалён",
@@ -4300,7 +4237,6 @@
         "activityMidReply": "Ответ был прерван",
         "activitySubagentOne": "Работает дочерний агент: {{value0}}",
         "activityMonitorOne": "Наблюдение: {{value0}}",
-        "workspaceSelectedCount": "{{value0}} из {{value1}}",
         "collapseNode": "Свернуть {{value0}}",
         "expandNode": "Развернуть {{value0}}",
         "activitySubagentCount_one": "Работает {{count}} дочерний агент",
@@ -5289,7 +5225,6 @@
             "dirtyGit": "Есть изменения Git",
             "unpushedCommits": "Неотправленные коммиты",
             "gitUnknown": "Состояние Git неизвестно",
-            "gitStatusUnknown": "Статус Git неизвестен",
             "noUnpushedCommits": "Нет неотправленных коммитов",
             "unpushedCommitsCount": "Неотправленные коммиты: {{value0}}",
             "uncommittedChanges": "Незакоммиченные изменения",
@@ -5336,16 +5271,6 @@
         "dialog": {
           "f26c4baeda": "Закрыть",
           "minimize": "Свернуть"
-        },
-        "repo": {
-          "multi": {
-            "combobox": {
-              "4471d4a1c0": "По вашему запросу проекты не найдены.",
-              "bfd8ce21c6": "Все проекты",
-              "a58a0cd100": "Поиск проектов",
-              "65a3dae41d": "Нет проектов"
-            }
-          }
         },
         "sheet": {
           "1189e9fe0a": "Закрыть"
@@ -8737,7 +8662,6 @@
           "runtimeHostProject": "Проект на {{hostName}}"
         },
         "newExternalWorktreesInboxActions": {
-          "a11c2f6d89": "Не удалось оставить внешние рабочие деревья скрытыми. Повторите попытку.",
           "b7e4d1a062": "Не удалось импортировать внешние рабочие деревья. Повторите попытку.",
           "c94f0b3a15": "Не удалось навсегда скрыть внешние рабочие деревья. Повторите попытку."
         },
@@ -9133,9 +9057,6 @@
           "showMore_other": "Показать ещё {{count}} строки"
         },
         "projectOrderSaveFailed": "Не удалось сохранить порядок всех проектов",
-        "workspaceKanbanStatusLane": {
-          "newWorkspaceInStatus": "Новое рабочее пространство в статусе «{{status}}»"
-        },
         "AddProjectMenu": {
           "changeProjectHost": "Сервер проекта: {{host}}",
           "projectHost": "Сервер проекта",
@@ -10659,11 +10580,6 @@
           "d2e00809e4": "Переключить",
           "05e0fc3ebf": "Переключиться на",
           "b2290ed203": "Mio выберет этот сервер и загрузит его проекты. Существующие терминалы и вкладки браузера на других серверах продолжат работать.",
-          "9a91c4a0eb": "Совместим",
-          "86ed75bec8": "Обновить сервер",
-          "62ac182a27": "Обновите клиент",
-          "c8791efc45": "Статус недоступен",
-          "5120beaac6": "Проверка…",
           "b07070ed3c": "Нет подключённого сервера",
           "99ac81fb43": "Переключено на {{value0}}.",
           "b5b5114cb0": "{{value0}} удалён.",
@@ -15807,7 +15723,6 @@
             "286dbda4d6": "Повторить",
             "476b77745b": "Изменить базовую ссылку",
             "ed34038d0d": "Обновить сравнение веток",
-            "493f963029": "Изменить базовую ссылку",
             "a9bf7c171a": "Не удалось создать коммит",
             "011f9713fc": "Создание коммита заблокировано",
             "cc199ccc5f": "Другие действия с коммитами и удалённым репозиторием",
@@ -16003,11 +15918,6 @@
             "noteCount_few": "{{count}} заметки",
             "noteCount_many": "{{count}} заметок",
             "noteCount_other": "{{count}} заметки",
-            "comparingAgainstRef": "Сравнение с {{ref}}",
-            "commitsAheadShort_one": "на {{count}} впереди",
-            "commitsAheadShort_few": "на {{count}} впереди",
-            "commitsAheadShort_many": "на {{count}} впереди",
-            "commitsAheadShort_other": "на {{count}} впереди",
             "unresolvedConflictOfKind": "Неразрешённый конфликт ({{kind}})",
             "unresolvedConflict": "Неразрешённый конфликт",
             "locallyResolvedConflictOfKind": "Конфликт разрешён локально ({{kind}})",
@@ -16753,14 +16663,6 @@
                   "1ea9ba37aa": "Выберите агента: Настройки -> Git -> ИИ для управления версиями."
                 },
                 "completeMergeFailed": "Не удалось завершить слияние"
-              },
-              "compare": {
-                "summary": {
-                  "commitsAhead_one": "На {{count}} коммит впереди {{ref}}",
-                  "commitsAhead_few": "На {{count}} коммита впереди {{ref}}",
-                  "commitsAhead_many": "На {{count}} коммитов впереди {{ref}}",
-                  "commitsAhead_other": "На {{count}} коммита впереди {{ref}}"
-                }
               }
             }
           },
@@ -18662,7 +18564,6 @@
           "invalidSyntax": "Некорректный синтаксис Mermaid"
         },
         "MonacoEditor": {
-          "68cb83f4a7": "Добавить заметку к выделенному тексту",
           "largePasteTooLarge": "Вставляемый текст слишком большой."
         },
         "NotesSendMenu": {
@@ -19160,12 +19061,6 @@
           "commitWithSubject": "Коммит {{ref}}: {{subject}}",
           "commit": "Коммит {{ref}}",
           "commitDiffFallback": "Сравнение коммита"
-        },
-        "conflictMarkers": {
-          "currentChange": "Текущее изменение",
-          "commonAncestor": "Общий предок",
-          "incomingChange": "Входящее изменение",
-          "endConflict": "Конец конфликта"
         },
         "richMarkdownImageInsert": {
           "hostUnverified": "Не удалось определить, какому серверу принадлежит файл. Откройте файл заново и повторите попытку."
@@ -24103,8 +23998,6 @@
           "measuringSizesProgress": "Сканирование {{value0}}/{{value1}}",
           "measuringSizes": "Проверка размеров",
           "measureSizesFailed": "Не удалось проверить размеры рабочих пространств",
-          "gitStatusCheckFailed": "Ошибка проверки статуса Git",
-          "gitStatusUnverified": "Не удалось проверить статус Git",
           "deleteAnyway": "Всё равно удалить",
           "appliedFilters": "Применённые фильтры",
           "removeFilter": "Убрать фильтр {{value0}}",
@@ -27553,26 +27446,6 @@
       "workspaceDetails": "Сведения о рабочем пространстве"
     },
     "startupFailure": {
-      "noneFound": "(не найдено)",
-      "sqlitePath": "Путь к SQLite: {{path}}",
-      "sectionsDamaged": "Часть сохранённого состояния этого профиля повреждена: {{sections}}. Всё остальное не повреждено.",
-      "repairCommand": "Остановите Mio, затем выполните `{{command}}`, чтобы восстановить только повреждённые части и сохранить всё остальное. Mio сохранит копию повреждённого файла.",
-      "restoreWholeBackup": "Чтобы вместо этого восстановить резервную копию целиком, выполните `{{exportsCommand}}`, затем `{{rollbackCommand}}`.",
-      "sqliteUnreadable": "Mio не может безопасно открыть активный профиль, так как его состояние SQLite недоступно для чтения.",
-      "legacyJsonPath": "Путь к устаревшему JSON: {{path}}",
-      "retainedBackups": "Сохранённые резервные копии SQLite:",
-      "retainedExports": "Сохранённые экспорты JSON:",
-      "chooseRecoveryArtifact": "Закройте Mio, затем выполните `{{command}}` и выберите заведомо исправные данные для восстановления.",
-      "restoreCommands": "Восстановите SQLite с помощью `{{backupCommand}}` или экспорт JSON с помощью `{{revisionCommand}}`.",
-      "authorityAmbiguous": "Mio не может безопасно выбрать основной источник состояния профиля: {{detail}}",
-      "authorityBothPreserved": "Более старая сборка могла изменить файл JSON. Обе копии сохранены; ни одна не выбирается автоматически.",
-      "authorityCopyFirst": "Закройте Mio и скопируйте каталог профиля, прежде чем выбирать, какое состояние сохранить.",
-      "authorityKeepJson": "Чтобы сохранить текущий JSON, включая изменения из более старой сборки, выполните `{{command}}`. Обе копии будут архивированы без объединения их содержимого.",
-      "authorityInspect": "Выполните `{{command}}`, чтобы просмотреть сохранённые точки восстановления.",
-      "authorityRestore": "Используйте `{{backupCommand}}` или `{{revisionCommand}}` только после выбора состояния, которое хотите восстановить.",
-      "newerSchema": "Этот профиль сохранён в более новой версии Mio. Откройте его в той же или более новой версии. Ваш профиль не был изменён.",
-      "revisionConflict": "Активный профиль изменился во время запуска Mio. Закройте другие процессы Mio, использующие этот профиль, затем перезапустите Mio.",
-      "writerUnavailable": "Mio не удалось начать сохранение профиля. Перезапустите Mio; если проблема повторится, восстановите или переустановите эту сборку.",
       "publicationUnavailable": "Mio не удалось безопасно сохранить состояние профиля в {{directory}}.",
       "publicationNeedsHardLinks": "Это расположение должно поддерживать жёсткие ссылки, а Mio нужны права на их создание.",
       "publicationMoveData": "Закройте Mio и miod, прежде чем проверять права доступа к папке или переносить весь каталог данных Mio на доступную для записи локальную файловую систему с поддержкой жёстких ссылок, например APFS, NTFS или ext4.",

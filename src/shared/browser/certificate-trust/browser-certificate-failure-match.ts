@@ -74,3 +74,32 @@ export function browserCertificateProceedFailureKind(
         ? 'request-failed'
         : 'unavailable'
 }
+
+export function formatBrowserCertificateProceedFailure(
+  reason: BrowserCertificateProceedFailureReason | 'request-failed',
+  t: (key: string, fallback: string) => string
+): string {
+  const kind = browserCertificateProceedFailureKind(reason)
+  if (kind === 'expired') {
+    return t(
+      'browser.loadFailure.certificateChallengeExpired',
+      'This certificate approval expired. Retry the page to request a new one.'
+    )
+  }
+  if (kind === 'changed') {
+    return t(
+      'browser.loadFailure.certificateChallengeChanged',
+      'The certificate request changed. Retry the page and review the new warning.'
+    )
+  }
+  if (kind === 'request-failed') {
+    return t(
+      'browser.loadFailure.certificateProceedFailed',
+      'Mio could not approve this certificate request. Retry the page and try again.'
+    )
+  }
+  return t(
+    'browser.loadFailure.certificateChallengeUnavailable',
+    'This certificate request is no longer available. Retry the page to request a new one.'
+  )
+}

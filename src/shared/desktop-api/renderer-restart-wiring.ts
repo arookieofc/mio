@@ -1,13 +1,7 @@
-import { MIO_RENDERER_UNLOAD_PREVENTED_EVENT } from '../app-lifecycle/shutdown/renderer-shutdown-events'
-import {
-  prepareRendererForAppRestart,
-  type UpdaterQuitAbortRelay
-} from '../app-lifecycle/shutdown/renderer-restart-preparation'
+import { prepareRendererForAppRestart } from '../app-lifecycle/shutdown/renderer-restart-preparation'
 import {
   MIO_APP_RESTART_ABORTED_EVENT,
-  MIO_APP_RESTART_STARTED_EVENT,
-  MIO_UPDATER_QUIT_AND_INSTALL_ABORTED_EVENT,
-  MIO_UPDATER_QUIT_AND_INSTALL_STARTED_EVENT
+  MIO_APP_RESTART_STARTED_EVENT
 } from '../updater/updater-renderer-events'
 
 type AppRestartState = { committed: boolean; pending: boolean }
@@ -20,34 +14,6 @@ function appRestartState(eventTarget: EventTarget): AppRestartState {
     appRestartStates.set(eventTarget, state)
   }
   return state
-}
-
-export function isRendererRestartCommitted(eventTarget: EventTarget): boolean {
-  return appRestartState(eventTarget).committed
-}
-
-export function markRendererRestartCommitted(eventTarget: EventTarget): void {
-  appRestartState(eventTarget).committed = true
-}
-
-export async function prepareAndInvokeUpdaterInstall(
-  eventTarget: EventTarget,
-  relay: Pick<UpdaterQuitAbortRelay, 'markPrepared' | 'abort'>,
-  invoke: () => Promise<void>,
-  awaitCheckpoint: () => Promise<void>
-): Promise<void> {
-  await prepareRendererForAppRestart(eventTarget, {
-    startedEventName: MIO_UPDATER_QUIT_AND_INSTALL_STARTED_EVENT,
-    abortedEventName: MIO_UPDATER_QUIT_AND_INSTALL_ABORTED_EVENT,
-    awaitCheckpoint
-  })
-  relay.markPrepared()
-  try {
-    await invoke()
-  } catch (error) {
-    relay.abort()
-    throw error
-  }
 }
 
 export async function prepareAndInvokeAppRestart<T>(
@@ -87,12 +53,4 @@ export async function prepareAndInvokeAppRestart<T>(
   } finally {
     state.pending = false
   }
-}
-
-export function dispatchRendererUnloadPrevented(eventTarget: EventTarget): void {
-  if (isRendererRestartCommitted(eventTarget)) {
-    return
-  }
-  eventTarget.dispatchEvent(new Event(MIO_RENDERER_UNLOAD_PREVENTED_EVENT))
-  eventTarget.dispatchEvent(new Event(MIO_APP_RESTART_ABORTED_EVENT))
 }

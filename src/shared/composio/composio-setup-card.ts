@@ -17,7 +17,6 @@ export const COMPOSIO_SETUP_CARD_PRESENTATION = 'composio-setup'
  * - `events`: have Composio send a trigger's events to one of the bot's webhooks.
  */
 export const COMPOSIO_SETUP_CARD_KINDS = ['key', 'connect', 'ready', 'events'] as const
-export type ComposioSetupCardKind = (typeof COMPOSIO_SETUP_CARD_KINDS)[number]
 
 export const ComposioSetupAppSchema = lazyZodSchema(() =>
   z.object({

@@ -9,7 +9,6 @@ const capstone = repo('capstone', 'capstone', {
   projectGroupOrder: 0
 })
 const notes = repo('notes', 'notes', { kind: 'folder', projectGroupId: 'pg-folder-only' })
-export const GROUPED_REPOS = [lake, capstone, notes]
 export const GROUPED_WORKTREES: AppState['worktreesByRepo'] = {
   lake: [mainWt(lake), wt(lake, 'essay', { sortOrder: 5 })],
   capstone: [mainWt(capstone, { branch: '' })],

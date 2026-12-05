@@ -3,15 +3,6 @@
 import { lstat, readdir, rmdir } from 'node:fs/promises'
 import { join } from 'node:path'
 import { removeHostTree } from '../../filesystem/host-tree-removal'
-import { isFolderRepo } from '../../../shared/repository/repo-kind'
-import {
-  computeWorkspaceRoot,
-  getWorktreePathSettings
-} from '../../ipc/worktrees/paths/worktree-logic'
-import type { GlobalSettings } from '../../../shared/settings/global-settings-types'
-import type { Repo } from '../../../shared/repository/repo-types'
-import { parseWslPath } from '../../wsl/filesystem/unc-path-access'
-import { getRepoRoutingConnectionId } from '../../../shared/execution-host/execution-host'
 
 export const WORKTREE_TRASH_DIR_NAME = '.mio-worktree-trash'
 
@@ -77,26 +68,4 @@ async function collectExistingTrashRoots(workspaceRoots: readonly string[]): Pro
     }
   }
   return [...trashRoots]
-}
-
-/** Workspace roots of local git repos — the only places Mio ever created worktree trash. */
-export function collectWorktreeTrashSweepRoots(
-  repos: readonly Repo[],
-  settings: Pick<GlobalSettings, 'workspaceDir' | 'nestWorkspaces'>
-): string[] {
-  const roots = new Set<string>()
-  for (const repo of repos) {
-    if (getRepoRoutingConnectionId(repo) || isFolderRepo(repo) || parseWslPath(repo.path)) {
-      continue
-    }
-    try {
-      const workspaceRoot = computeWorkspaceRoot(repo.path, getWorktreePathSettings(repo, settings))
-      if (!parseWslPath(workspaceRoot)) {
-        roots.add(workspaceRoot)
-      }
-    } catch {
-      // A repo with an unusable configured base path simply has no trash root to sweep.
-    }
-  }
-  return [...roots]
 }

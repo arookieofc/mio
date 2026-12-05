@@ -1,3 +1,4 @@
+import { pruneExpiringMap } from '../../../../shared/cache/expiring-map'
 import type {
   GitReviewBranchSource,
   GitReviewBranchSourceResolver
@@ -95,19 +96,8 @@ export function finishTrackedUpstreamSnapshotProbe(cacheKey: string, generation:
 }
 
 export function pruneTrackedUpstreamSnapshotCache(now: number): void {
-  for (const [cacheKey, cached] of trackedUpstreamSnapshotCache) {
-    if (cached.expiresAt <= now) {
-      trackedUpstreamSnapshotCache.delete(cacheKey)
-    }
-  }
   // Workspace/runtime churn can exceed a memory budget before any TTL expires.
-  while (trackedUpstreamSnapshotCache.size > TRACKED_UPSTREAM_SNAPSHOT_CACHE_MAX_ENTRIES) {
-    const oldestKey = trackedUpstreamSnapshotCache.keys().next().value
-    if (oldestKey === undefined) {
-      break
-    }
-    trackedUpstreamSnapshotCache.delete(oldestKey)
-  }
+  pruneExpiringMap(trackedUpstreamSnapshotCache, TRACKED_UPSTREAM_SNAPSHOT_CACHE_MAX_ENTRIES, now)
 }
 
 export function parseTrackedUpstreamBranch(upstreamRef: string): TrackedUpstreamBranch | null {
@@ -138,16 +128,6 @@ export function getCacheableTrackedUpstreamSnapshot(
 ): Map<string, TrackedUpstreamBranch | null> {
   // Remote config cannot be inspected cheaply here; short TTL bounds stale results.
   return upstreamsByBranchName
-}
-
-export function canUseCachedTrackedUpstreamBranch(
-  cached: TrackedUpstreamSnapshotCacheEntry,
-  branchName: string
-): boolean {
-  return (
-    cached.rawUpstreamsByBranchName?.has(branchName) === true ||
-    cached.upstreamsByBranchName.has(branchName)
-  )
 }
 
 export type TrackedUpstreamRoute = {

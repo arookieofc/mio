@@ -12,11 +12,7 @@ import {
 import { isWslUncPath, toWindowsWslPath } from '../../../../shared/file-access/wsl-paths'
 import { withSpan } from '../../../observability/tracer'
 import { PackRefsLockOwnership } from './pack-refs-lock-ownership'
-import {
-  clearRepoPackIndexMaintenanceCache,
-  isUnsetGitConfigError,
-  maintainRepoPackIndex
-} from './repo-pack-index-maintenance'
+import { isUnsetGitConfigError, maintainRepoPackIndex } from './repo-pack-index-maintenance'
 import { gitExecFileAsync } from '../../command-runner/git-exec-file'
 import {
   assertWslUncPathRunning,
@@ -48,11 +44,6 @@ export function setRepoRefMaintenanceBusyProbe(key: string, probe: () => boolean
   }
 }
 
-/** The main entry point supplies agent, battery, creation and quit activity unavailable in the Git layer. */
-export function setRepoMaintenanceActivityProbe(probe: RepoMaintenanceActivityProbe | null): void {
-  activityProbe = probe
-}
-
 function isDisabled(): boolean {
   return process.env.MIO_DISABLE_REPO_REF_MAINTENANCE === '1'
 }
@@ -74,16 +65,6 @@ function localMaintenanceOptions(): RepoRefMaintenanceOptions {
 export function getLocalRepoRefMaintenance(): RepoRefMaintenance {
   shared ??= new RepoRefMaintenance(localMaintenanceOptions())
   return shared
-}
-
-/** Cancel timers and await the rewrite window; never kill pack-refs, which can strand ref locks. */
-export function disposeLocalRepoRefMaintenance(): Promise<void> {
-  const settling = shared?.awaitPackedRefsLockRelease() ?? Promise.resolve()
-  shared?.dispose()
-  shared = null
-  repoBusyProbes.clear()
-  clearRepoPackIndexMaintenanceCache()
-  return settling
 }
 
 /** Wait out packed-refs rewrites before ref work; killing the pack can strand persistent per-ref locks. */

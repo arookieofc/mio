@@ -18,13 +18,3 @@ export function noteBrowserPageClosed(partition: string): void {
     listener(partition)
   }
 }
-
-export function hasOpenBrowserPages(partition: string): boolean {
-  return pagesByPartition.has(partition)
-}
-
-/** Runs when a partition's last open page closes. */
-export function onBrowserPartitionPagesClosed(listener: (partition: string) => void): () => void {
-  emptiedListeners.add(listener)
-  return () => emptiedListeners.delete(listener)
-}

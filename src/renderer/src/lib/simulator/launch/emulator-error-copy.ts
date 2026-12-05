@@ -7,78 +7,46 @@ import {
 
 type Param = string | null
 
-// null = required params missing; caller shows the host's English message.
-const COPY: Record<EmulatorFailureCode, (params: (name: string) => Param) => string | null> = {
-  disabled: () => translate('emulator.errors.disabled', EN.disabled),
-  notAvailable: () => translate('emulator.errors.notAvailable', EN.notAvailable),
-  noSession: () => translate('emulator.errors.noSession', EN.noSession),
-  noDeviceSpecified: () => translate('emulator.errors.noDeviceSpecified', EN.noDeviceSpecified),
-  workspaceChanged: () => translate('emulator.errors.workspaceChanged', EN.workspaceChanged),
-  noIosSimulators: () => translate('emulator.errors.noIosSimulators', EN.noIosSimulators),
-  simctlUnavailable: () => translate('emulator.errors.simctlUnavailable', EN.simctlUnavailable),
-  simulatorToolsUnavailable: () =>
-    translate('emulator.errors.simulatorToolsUnavailable', EN.simulatorToolsUnavailable),
-  requiresMacosXcode: () => translate('emulator.errors.requiresMacosXcode', EN.requiresMacosXcode),
-  simulatorNotFound: (param) => {
-    const udid = param('udid')
-    return udid === null
-      ? null
-      : translate('emulator.errors.simulatorNotFound', EN.simulatorNotFound, { udid })
-  },
-  serveSimUnavailable: () =>
-    translate('emulator.errors.serveSimUnavailable', EN.serveSimUnavailable),
-  serveSimNoEndpoints: () =>
-    translate('emulator.errors.serveSimNoEndpoints', EN.serveSimNoEndpoints),
-  serveSimEndpointUnreachable: () =>
-    translate('emulator.errors.serveSimEndpointUnreachable', EN.serveSimEndpointUnreachable),
-  deviceHubInputBlocked: () =>
-    translate('emulator.errors.deviceHubInputBlocked', EN.deviceHubInputBlocked),
-  androidSdkMissing: () => translate('emulator.errors.androidSdkMissing', EN.androidSdkMissing),
-  adbUnavailable: () => translate('emulator.errors.adbUnavailable', EN.adbUnavailable),
-  noAndroidDevices: () => translate('emulator.errors.noAndroidDevices', EN.noAndroidDevices),
-  androidDeviceNotRunning: (param) => {
-    const device = param('device')
-    return device === null
-      ? null
-      : translate('emulator.errors.androidDeviceNotRunning', EN.androidDeviceNotRunning, {
-          device
-        })
-  },
-  unknownDeviceOrAvd: (param) => {
-    const device = param('device')
-    return device === null
-      ? null
-      : translate('emulator.errors.unknownDeviceOrAvd', EN.unknownDeviceOrAvd, { device })
-  },
-  avdBootTimeout: (param) => {
-    const avdName = param('avdName')
-    return avdName === null
-      ? null
-      : translate('emulator.errors.avdBootTimeout', EN.avdBootTimeout, { avdName })
-  },
-  avdExitedBeforeBoot: (param) => {
-    const avdName = param('avdName')
-    const detail = param('detail')
-    return avdName === null || detail === null
-      ? null
-      : translate('emulator.errors.avdExitedBeforeBoot', EN.avdExitedBeforeBoot, {
-          avdName,
-          detail
-        })
-  },
-  scrcpyDownloadFailed: (param) => {
-    const detail = param('detail')
-    return detail === null
-      ? null
-      : translate('emulator.errors.scrcpyDownloadFailed', EN.scrcpyDownloadFailed, { detail })
-  },
-  scrcpyServerInvalid: () =>
-    translate('emulator.errors.scrcpyServerInvalid', EN.scrcpyServerInvalid)
+function isEmulatorFailureCode(code: unknown): code is EmulatorFailureCode {
+  return typeof code === 'string' && Object.hasOwn(EN, code)
 }
 
-function isEmulatorFailureCode(code: unknown): code is EmulatorFailureCode {
-  return typeof code === 'string' && Object.hasOwn(COPY, code)
+type Copy = Record<EmulatorFailureCode, (params: (name: string) => Param) => string | null>
+
+function isCopy(copy: Record<string, Copy[EmulatorFailureCode]>): copy is Copy {
+  return Object.keys(EN).every((code) => typeof copy[code] === 'function')
 }
+
+// null = required params missing; caller shows the host's English message.
+const copy = Object.fromEntries(
+  Object.keys(EN)
+    .filter(isEmulatorFailureCode)
+    .map((code) => [
+      code,
+      (param: (name: string) => Param) => {
+        const fallback = EN[code]
+        const names = [...fallback.matchAll(/\{\{(\w+)\}\}/g)].map((match) => match[1])
+        if (names.length === 0) {
+          return translate(`emulator.errors.${code}`, fallback)
+        }
+        const values: Record<string, string> = {}
+        for (const name of names) {
+          const value = param(name)
+          if (value === null) {
+            return null
+          }
+          values[name] = value
+        }
+        return translate(`emulator.errors.${code}`, fallback, values)
+      }
+    ])
+)
+
+if (!isCopy(copy)) {
+  throw new Error('Emulator error copy is incomplete.')
+}
+
+const COPY: Copy = copy
 
 function codedText(code: unknown, params: unknown): string | null {
   if (!isEmulatorFailureCode(code)) {

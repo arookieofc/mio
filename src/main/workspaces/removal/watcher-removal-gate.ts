@@ -155,12 +155,6 @@ export function acquireWatcherRemovalGate(
   }
 }
 
-export function isWatcherRemovalInProgressError(
-  error: unknown
-): error is WatcherRemovalInProgressError {
-  return error instanceof WatcherRemovalInProgressError
-}
-
 function removalRootComparisonKey(rootPath: string, connectionId?: string): string {
   // Remote roots keep the owning host's path semantics.
   return normalizeRuntimePathForComparison(

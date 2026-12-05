@@ -1,32 +1,20 @@
 // All main/IPC telemetry shares shutdown → sampling → burst cap → consent → validation → capture ordering. Cap before settings reads to bound renderer flood cost; disable person profiles per capture because the Node SDK lacks an init-time equivalent.
 
-import { randomUUID } from 'node:crypto'
 import type { PostHog } from 'posthog-node'
 import type * as events from '../../shared/telemetry/telemetry-event-classification'
 import type { OptInVia } from '../../shared/telemetry/schemas/telemetry-property-schemas'
 import type { Store } from '../persistence/loading-store/store'
-import type { GlobalSettings } from '../../shared/settings/global-settings-types'
-import { consumeBurstToken, resetBurstCapsForSession } from './burst-cap'
-import {
-  noteTelemetryEventQueued,
-  resetEventSamplingForSession,
-  telemetryEventSampleRate
-} from './event-sampling'
+import { consumeBurstToken } from './burst-cap'
+import { noteTelemetryEventQueued, telemetryEventSampleRate } from './event-sampling'
 import * as protectedMilestones from './protected-milestones'
-import { experimentCohortProps } from './experiment-cohort-props'
 import { getCohortAtEmit } from './cohort-classifier'
-import {
-  isConsentEnvOverridden,
-  resolveConsent,
-  recordSharingAtLaunch,
-  telemetryWithOptIn
-} from './consent'
+import { isConsentEnvOverridden, resolveConsent, telemetryWithOptIn } from './consent'
 import * as postHogStart from './posthog-client-start'
-import { buildCommonProps, createPostHogClient } from './posthog-transport'
+import { createPostHogClient } from './posthog-transport'
 import { captureOptOutBeforeSdkOptOut } from './opt-out-capture'
 import { flushPickerAccepts, rollUpPickerAccept } from './picker-accept-rollup'
 import { saveDashboardActiveDay, trackedDashboardActiveDays } from './agent-dashboard-active-days'
-import { commonPropsSchema, validate } from './validator'
+import { validate } from './validator'
 
 export { shouldOptOutSdkAtInit } from './posthog-transport'
 
@@ -49,7 +37,6 @@ const IS_OFFICIAL_BUILD: boolean =
   WRITE_KEY.length > 0
 
 let posthog: PostHog | null = null
-let sessionId: string | null = null
 let commonProps: events.CommonProps | null = null
 let shuttingDown = false
 let storeRef: Store | null = null
@@ -60,49 +47,6 @@ type CaptureProperties = Readonly<Record<string, unknown>>
 
 // Banner resolution gates first app_opened; mark and emit atomically.
 let appOpenedTrackedThisSession = false
-
-export function initTelemetry(store: Store, scheduleStart: postHogStart.StartScheduler): void {
-  // Retain Store even for contributor builds so opt-out persists.
-  storeRef = store
-  resetBurstCapsForSession()
-  resetEventSamplingForSession()
-  shuttingDown = false
-  // Reset banner/app-open gating each launch, not once per install.
-  appOpenedTrackedThisSession = false
-  trackedDashboardActiveDays.clear()
-  protectedMilestones.bindSession(store, enqueueCapture, isTelemetryEnabled)
-  postHogStart.resetStart()
-  recordSharingAtLaunch(store)
-
-  if (!TELEMETRY_ENABLED || !IS_OFFICIAL_BUILD || BUILD_IDENTITY === null || WRITE_KEY === null) {
-    return
-  }
-
-  const settings = store.getSettings()
-  const installId = settings.telemetry?.installId
-  if (!installId) {
-    // Missing migrated install identity must not transmit an absent distinct_id.
-    console.warn('[telemetry] installId missing after migration; skipping transport init')
-    return
-  }
-
-  sessionId = randomUUID()
-  commonProps = buildCommonProps(installId, sessionId, BUILD_IDENTITY)
-
-  // Official builds only; contributor builds retain the original announcement behavior.
-  Object.assign(commonProps, experimentCohortProps(store))
-
-  // Validate singleton common properties once; invalid identity would collapse installs into one subject.
-  const parsedCommon = commonPropsSchema.safeParse(commonProps)
-  if (!parsedCommon.success) {
-    console.warn('[telemetry] common props failed schema validation; skipping transport init')
-    commonProps = null
-    return
-  }
-
-  posthog = null
-  postHogStart.deferStart(WRITE_KEY, store, scheduleStart, ensurePostHogClient)
-}
 
 function ensurePostHogClient(): PostHog | null {
   const start = posthog ? null : postHogStart.takeStart()
@@ -121,9 +65,6 @@ function ensurePostHogClient(): PostHog | null {
 }
 
 export const isTelemetryInitialized = (): boolean => storeRef !== null
-
-export const telemetrySettings = (): GlobalSettings['telemetry'] | undefined =>
-  storeRef?.getSettings().telemetry
 
 /** Lets producers avoid preparing usage payloads when transmission is disabled. */
 export function isTelemetryEnabled(): boolean {
@@ -291,23 +232,6 @@ export async function setOptIn(via: OptInVia, optedIn: boolean): Promise<void> {
   }
 }
 
-// Banner dismissal persists silent opt-in: emit app_opened but no consent-change event. Keep distinct surfaces named explicitly.
-export async function persistBannerAcknowledgeWithoutEmitting(): Promise<void> {
-  if (!storeRef) {
-    return
-  }
-  const settings = storeRef.getSettings()
-  storeRef.updateSettings(
-    { telemetry: telemetryWithOptIn(settings, true) },
-    { notifyListeners: true }
-  )
-  if (posthog && !isConsentEnvOverridden()) {
-    await posthog.optIn()
-  }
-  // Banner resolution is first app_opened eligibility; re-enable SDK before capture.
-  trackAppOpenedOnce()
-}
-
 export function trackAppOpenedOnce(): void {
   if (appOpenedTrackedThisSession) {
     return
@@ -315,23 +239,6 @@ export function trackAppOpenedOnce(): void {
   // Repo count zero identifies the pre-repo cohort (onboarding-funnel-cohort-addendum.md).
   appOpenedTrackedThisSession = track('app_opened', { ...getCohortAtEmit() })
   flushPickerAccepts(Date.now(), storeRef, track)
-}
-
-export async function shutdownTelemetry(): Promise<void> {
-  // Fence before flushing so late IPC cannot enqueue.
-  shuttingDown = true
-  const instance = postHogStart.hasSendableHeldCaptures() ? ensurePostHogClient() : posthog
-  postHogStart.resetStart()
-  if (!instance) {
-    return
-  }
-  try {
-    // Bound quit delay to two seconds.
-    await instance.shutdown(2_000)
-  } catch (err) {
-    // Telemetry failure must never prevent quit.
-    console.warn('[telemetry] shutdown error (ignored):', err)
-  }
 }
 
 export function _setStoreForTests(store: Store | null): void {

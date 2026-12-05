@@ -124,20 +124,3 @@ export function createActivityThreadSearchMatcher(
   const normalizedQuery = trimmedQuery.toLowerCase()
   return (thread) => threadSearchText(thread).includes(normalizedQuery)
 }
-
-export function activityThreadMatchesSearchQuery({
-  thread,
-  searchQuery
-}: {
-  thread: AgentPaneThread
-  searchQuery: string
-}): boolean {
-  if (isActivitySearchQueryTooLarge(searchQuery)) {
-    return false
-  }
-  const trimmedQuery = searchQuery.trim()
-  if (!trimmedQuery) {
-    return true
-  }
-  return threadSearchText(thread).includes(trimmedQuery.toLowerCase())
-}

@@ -7,9 +7,8 @@ import {
   getRepoExecutionHostId,
   LOCAL_EXECUTION_HOST_ID
 } from '../../../../shared/execution-host/execution-host'
-import { onWslMoveJournalChange } from '../cutover-recovery/wsl-move-cutover-journal'
-import { onWslDriveUncConversionJournalChange } from '../../../wsl/filesystem/wsl-drive-unc-conversion-journal'
-import { resolveWslMoveFence, type WslMoveFenceState } from './wsl-move-fence'
+
+import type { WslMoveFenceState } from './wsl-move-fence'
 import { comparableWslPath, isAtOrUnder } from '../manifest-scope/wsl-move-comparable-path'
 import {
   findProjectHostSetup,
@@ -48,37 +47,6 @@ let loaded: { userDataKey: string; view: FenceView } | null = null
 export function userDataKey(userDataPath: string): string {
   const resolved = resolve(userDataPath)
   return process.platform === 'win32' ? resolved.toLowerCase() : resolved
-}
-let stopFollowing: (() => void) | null = null
-
-/** Load before registering handlers or allowing moves. */
-export function loadWslMoveFence(userDataPath: string): void {
-  loaded = { userDataKey: userDataKey(userDataPath), view: readFence(userDataPath) }
-  if (!stopFollowing) {
-    const follow = (changedPath: string): void => {
-      if (loaded?.userDataKey === userDataKey(changedPath)) {
-        loaded.view = readFence(changedPath)
-      }
-    }
-    const stops = [onWslMoveJournalChange(follow), onWslDriveUncConversionJournalChange(follow)]
-    stopFollowing = () => stops.forEach((stop) => stop())
-  }
-}
-
-export function isWslMoveFenceLoaded(): boolean {
-  return loaded !== null
-}
-
-function readFence(userDataPath: string): FenceView {
-  try {
-    return { readable: true, state: resolveWslMoveFence(userDataPath) }
-  } catch (error) {
-    console.warn(
-      '[wsl-move] Journal unreadable; keeping WSL projects read-only, sessions unfrozen:',
-      error
-    )
-    return { readable: false }
-  }
 }
 
 export function wslMoveProjectRefForWorkspace(workspaceId: string): WslMoveProjectRef | null {

@@ -5,6 +5,7 @@ import type {
 } from './agent-status-child-work'
 import { parseAgentChildWorkInvocationFence } from './agent-status-child-work-codec'
 import { isBoundedString } from './agent-status-child-work-value-guards'
+import { hasOnlyKeys } from '../agent-status-record-keys'
 import {
   deserializeAgentStatusSubject,
   parseAgentStatusSubject,
@@ -47,18 +48,6 @@ export type AgentChildWorkAliasRecord = AgentChildWorkAliasInput & {
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
-}
-
-function hasOnlyKeys(
-  record: Record<string, unknown>,
-  required: readonly string[],
-  optional: readonly string[] = []
-): boolean {
-  const keys = Object.keys(record)
-  return (
-    required.every((key) => Object.hasOwn(record, key)) &&
-    keys.every((key) => required.includes(key) || optional.includes(key))
-  )
 }
 
 function isRevision(value: unknown): value is number {

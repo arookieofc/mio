@@ -325,8 +325,3 @@ export function forgetCombinedDiffViewsForWorktrees(worktreeIds: Iterable<string
     }
   }
 }
-
-export function clearCombinedDiffViewMemory(): void {
-  memoryByViewKey.clear()
-  mountedLeases.clear()
-}

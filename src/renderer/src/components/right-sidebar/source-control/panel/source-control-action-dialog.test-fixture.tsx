@@ -1,7 +1,4 @@
 import { EVERY_AGENT_CHAT } from '../../../../../../shared/native-chat/every-agent-chat.test-fixture'
-import { terminalSessionOptionInputs } from '../../../../../../shared/agent-launch/startup/tui-agent-launch-command'
-import { buildAgentStartupPlan } from '../../../../../../shared/agent-launch/startup/tui-agent-startup'
-import { resolveSourceControlActionRecipe } from '../../../../../../shared/source-control/ai/source-control-ai-operation-policy'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import {
   SourceControlAgentActionDialog,
@@ -20,22 +17,11 @@ import {
   STRUCTURED_AGENT_SESSION_CLIENT_LAUNCH_MODE_CAPABILITY as CLIENT,
   STRUCTURED_AGENT_SESSION_RUNTIME_CAPABILITY as CHAT
 } from '../../../../../../shared/agent-session/capabilities/agent-session-runtime-capabilities'
-import {
-  type SourceControlActionRecipe,
-  normalizeSourceControlActionRecipe
-} from '../../../../../../shared/source-control/ai/recipes/source-control-ai-actions'
-import { useSourceControlAgentActionDialog } from '../ai/useSourceControlAgentActionDialog'
+import type { SourceControlActionRecipe } from '../../../../../../shared/source-control/ai/recipes/source-control-ai-actions'
+import type { useSourceControlAgentActionDialog } from '../ai/useSourceControlAgentActionDialog'
 import { SourceControlTextGenerationDialog } from '../ai/text-generation-dialog'
 import * as dialogController from '../ai/useSourceControlAgentActionDialog'
-import {
-  render,
-  renderHook,
-  screen,
-  fireEvent,
-  waitFor,
-  type RenderResult,
-  type RenderHookResult
-} from '@testing-library/react'
+import { render, screen, fireEvent, waitFor, type RenderResult } from '@testing-library/react'
 import { expect, vi, type Mock } from 'vitest'
 import type { ComponentProps } from 'react'
 
@@ -49,15 +35,6 @@ type MountedSourceDialog = {
   props: SourceControlAgentActionDialogProps
   repo: Repo
   readonly controller: ReturnType<typeof useSourceControlAgentActionDialog>
-}
-
-type RenderedSourceDialog = RenderHookResult<
-  ReturnType<typeof useSourceControlAgentActionDialog>,
-  unknown
-> & {
-  onStart: Mock
-  onSaveAgentDefault: Mock
-  launchPreferences: NonNullable<SourceControlActionRecipe['launchPreferences']>
 }
 
 export function mountSourceDialog(
@@ -214,68 +191,7 @@ export function mountTextGenerationDialog(customAgentCommand = ''): {
   return { view, repo, onGenerate, onSaveDefaults, onOpenChange }
 }
 
-export function renderDialog(
-  chat: boolean,
-  capable = true,
-  initialRecipe?: SourceControlActionRecipe
-): RenderedSourceDialog {
-  const settings = { ...getDefaultSettings('/tmp/pr-3'), defaultTuiAgent: 'claude' as const }
-  const launchPreferences = normalizeSourceControlActionRecipe(
-    { launchPreferences: { agentId: 'codex', model: 'chosen' } },
-    true
-  )!.launchPreferences!
-  settings.sourceControlAi!.actions = { resolveConflicts: { agentId: null, launchPreferences } }
-  useAppStore.setState({
-    settings: { ...settings, nativeChatProviders: chat ? EVERY_AGENT_CHAT : {} },
-    detectedAgentIds: ['claude', 'codex'],
-    localDetectedAgentIdsByContext: { host: ['claude', 'codex'] }
-  })
-  setLocalRuntimeCapabilitiesForTests([CHAT, CLIENT, ...(capable ? [SURFACE] : [])])
-  const onStart = vi.fn().mockResolvedValue(true)
-  const onSaveAgentDefault = vi.fn()
-  const view = renderHook(() =>
-    useSourceControlAgentActionDialog({
-      open: true,
-      initialRecipe,
-      onOpenChange: () => {},
-      actionId: 'resolveConflicts',
-      title: '',
-      description: '',
-      baseCommandInput: 'fix',
-      launchSource: 'source_control_recovery',
-      savedAgentId: null,
-      onStart,
-      onSaveAgentDefault
-    })
-  )
-  return { ...view, onStart, onSaveAgentDefault, launchPreferences }
-}
-
-export function freshDialogRecipe(repoId: string) {
-  const state = useAppStore.getState()
-  return resolveSourceControlActionRecipe({
-    settings: state.settings,
-    repo: state.repos.find((row) => row.id === repoId),
-    actionId: 'resolveConflicts'
-  })
-}
-
 export async function pickDialogSaveTarget(label: string) {
   fireEvent.click(screen.getByRole('combobox'))
   fireEvent.click(await screen.findByRole('option', { name: label }))
-}
-
-export function submittedActionStartupPlan(
-  submitted: Parameters<NonNullable<RunSourceControlAgentActionStartArgs['onStart']>>[0]
-) {
-  const { agent, agentArgs, sessionOptions } = submitted
-  return buildAgentStartupPlan({
-    agent,
-    prompt: 'fix',
-    platform: 'darwin',
-    shell: 'posix',
-    cmdOverrides: {},
-    agentArgs,
-    ...terminalSessionOptionInputs({ agent, agentArgs, sessionOptions, shell: 'posix' })
-  })
 }

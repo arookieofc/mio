@@ -2,7 +2,6 @@ import {
   findEnvironmentEphemeralVmRuntime,
   isEphemeralVmSuspended
 } from '../../../../shared/remote-runtime/ephemeral-vm-store/ephemeral-vm-environment-sleep'
-import { resolveEnvironment } from '../../../../shared/remote-runtime/host-store/runtime-environment-store'
 import type { KnownRuntimeEnvironment } from '../../../../shared/remote-runtime/host-catalog/runtime-environments'
 import { RemoteRuntimeClientError } from '../../../../shared/remote-runtime/remote-runtime-client-error'
 import {
@@ -23,10 +22,7 @@ import {
   runtimeEnvironmentManualDisconnectCount,
   runtimeEnvironmentManualDisconnectReason
 } from '../connectivity/runtime-environment-manual-disconnect'
-import type {
-  RecipeVmOpening,
-  RecipeVmState
-} from '../../../runtime/workspaces/sleep/recipe-vm-operations'
+import type { RecipeVmOpening } from '../../../runtime/workspaces/sleep/recipe-vm-operations'
 
 type RecipeVmEnvironment = Pick<KnownRuntimeEnvironment, 'id' | 'source' | 'miodDeployment'>
 
@@ -37,31 +33,6 @@ function recipeVmOf(
 ): { workspaceId: string; recordSuspended: boolean } | null {
   const vm = findEnvironmentEphemeralVmRuntime(userDataPath, environment)
   return vm ? { workspaceId: vm.workspaceId, recordSuspended: isEphemeralVmSuspended(vm) } : null
-}
-
-/** Where the recipe VM behind a phone link's server stands, for a request that opens a workspace
- *  on that link: only while it is up may the link carry it (the server is otherwise going or
- *  gone), and then the open counts as a reopening, so a sleep on its way leaves the VM up. */
-export async function recipeVmServerState(
-  userDataPath: string,
-  environmentId: string
-): Promise<RecipeVmState> {
-  let environment: RecipeVmEnvironment
-  try {
-    environment = await resolveEnvironment(userDataPath, environmentId)
-  } catch {
-    return 'up'
-  }
-  const vm = recipeVmOf(userDataPath, environment)
-  const waker = getRecipeVmWaker()
-  if (!vm || !waker) {
-    return 'up'
-  }
-  const state = waker.state(vm.workspaceId, vm.recordSuspended)
-  if (state === 'up') {
-    waker.noteOpened(vm.workspaceId)
-  }
-  return state
 }
 
 /**
@@ -123,16 +94,6 @@ export async function prepareRecipeVm(
 /** The pairing revision a recipe VM wake this request waited for left its server on, if any. */
 export type RecipeVmPreparation = { wokenPairingRevision: number | null }
 const UNCHANGED: RecipeVmPreparation = { wokenPairingRevision: null }
-
-/** Holds the CLI's open of the workspace behind an environment until its VM is up; throws the
- *  refusal a client would get otherwise. */
-export async function openRecipeVmEnvironment(
-  userDataPath: string,
-  environment: RecipeVmEnvironment
-): Promise<RecipeVmOpening> {
-  await prepareRecipeVm(userDataPath, environment, 'wake')
-  return 'up'
-}
 
 function refusal(outcome: Exclude<RecipeVmOpening, 'up'> | 'asleep'): RemoteRuntimeClientError {
   switch (outcome) {

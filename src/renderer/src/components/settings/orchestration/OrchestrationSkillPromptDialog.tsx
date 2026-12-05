@@ -1,6 +1,5 @@
 // COMPAT(wsl-bridge): removed when WSL runs as an miod host.
 import { Copy } from 'lucide-react'
-import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import {
   Dialog,
@@ -11,6 +10,7 @@ import {
   DialogTitle
 } from '@/components/ui/dialog'
 import { useTranslate } from '@/i18n/use-translate'
+import { copyTextWithErrorToast } from '@/components/clipboard/copy-text-with-toast'
 
 export function OrchestrationSkillPromptDialog(props: {
   command: string
@@ -20,26 +20,18 @@ export function OrchestrationSkillPromptDialog(props: {
   const t = useTranslate()
   const { command, open, onOpenChange } = props
 
-  const copyCommand = async (): Promise<void> => {
-    try {
-      await window.api.ui.writeClipboardText(command)
-      toast.success(
-        t(
-          'auto.components.settings.OrchestrationSkillPromptDialog.239bf9132b',
-          'Copied install command.'
-        )
+  const copyCommand = (): Promise<void> =>
+    copyTextWithErrorToast(
+      command,
+      t(
+        'auto.components.settings.OrchestrationSkillPromptDialog.239bf9132b',
+        'Copied install command.'
+      ),
+      t(
+        'auto.components.settings.OrchestrationSkillPromptDialog.d3dc559225',
+        'Failed to copy install command.'
       )
-    } catch (error) {
-      toast.error(
-        error instanceof Error
-          ? error.message
-          : t(
-              'auto.components.settings.OrchestrationSkillPromptDialog.d3dc559225',
-              'Failed to copy install command.'
-            )
-      )
-    }
-  }
+    )
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>

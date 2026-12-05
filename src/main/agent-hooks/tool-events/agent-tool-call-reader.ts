@@ -45,13 +45,6 @@ type ToolFields = { tool?: string; input?: unknown; output?: unknown }
 
 let terminalForPaneKey: ((paneKey: string) => string | null) | null = null
 
-/** Lets tool events name the terminal (`terminal.sendText`'s id) the agent runs in. */
-export function setAgentToolHookTerminalResolver(
-  resolve: ((paneKey: string) => string | null) | null
-): void {
-  terminalForPaneKey = resolve
-}
-
 function record(value: unknown): Record<string, unknown> | null {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
     ? Object.fromEntries(Object.entries(value))

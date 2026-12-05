@@ -94,23 +94,6 @@ export function retainMarkdownDocument(
   budget.metadataBytes += retainedBytes
 }
 
-export function assertMarkdownDocumentsWithinLimit(
-  documents: unknown,
-  requested: Partial<MarkdownDocumentListingLimits> = {}
-): number {
-  const budget = createMarkdownDocumentListingBudget(requested)
-  if (!Array.isArray(documents)) {
-    throw new MarkdownDocumentListingCapacityError()
-  }
-  if (documents.length > budget.limits.maxDocuments) {
-    throw new MarkdownDocumentListingCapacityError()
-  }
-  for (const document of documents) {
-    retainMarkdownDocument(budget, document as MarkdownDocument)
-  }
-  return budget.metadataBytes
-}
-
 function clampLimit(value: number | undefined, maximum: number): number {
   if (typeof value !== 'number' || !Number.isSafeInteger(value) || value <= 0) {
     return maximum

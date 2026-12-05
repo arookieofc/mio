@@ -6,10 +6,6 @@ export type BackgroundRunAwakeHold = () => () => void
 
 let installed: BackgroundRunAwakeHold | null = null
 
-export function installBackgroundRunAwakeHold(hold: BackgroundRunAwakeHold | null): void {
-  installed = hold
-}
-
 /** Holds off idle system sleep until the returned release is called; a no-op without a hold. */
 export function holdAwakeForBackgroundRun(): () => void {
   if (!installed) {

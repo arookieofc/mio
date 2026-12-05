@@ -117,11 +117,6 @@ export function stripComments(source: string): string {
   return out
 }
 
-/** Callers must count desync as an offender; lost lexer state has repeatedly hidden live calls and falsely lowered guard counts. */
-export function blankStringContentsDesynced(source: string): boolean {
-  return blankStringContents(source, true) !== ''
-}
-
 /** Keep regex openers narrow: a missed regex can desync and fail closed, but a false positive silently blanks live calls.
  * Exclude postfix/value endings (! + - * % ^ ~ > }) even with possible prefix readings; wider sets swallowed JSX and execFile after n-- / 2. */
 function startsRegexLiteral(prev: string | undefined): boolean {

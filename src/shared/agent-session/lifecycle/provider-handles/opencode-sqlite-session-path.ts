@@ -28,7 +28,3 @@ export function splitOpenCodeSqliteCandidate(
         : /^opencode(?:-[A-Za-z0-9_.-]+)?\.db$/i.test(databaseName)
   return validName ? { dbPath, sessionId } : null
 }
-
-export function looksLikeOpenCodeSqliteCandidate(candidatePath: string): boolean {
-  return splitOpenCodeSqliteCandidate(candidatePath) !== null
-}

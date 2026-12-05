@@ -55,29 +55,6 @@ export function collectMiodMigrationSourceDrafts(
   return Object.fromEntries([...drafts].map(([key, byPath]) => [key, [...byPath.values()]]))
 }
 
-/** Existing destination records win so discarded drafts cannot revive. */
-export function withRenamedMiodMigrationDrafts(
-  destination: WorkspaceSessionState,
-  drafts: MiodMigrationSourceDrafts,
-  destinationEnvironmentId: string
-): WorkspaceSessionState | null {
-  const openFilesByWorktree = { ...destination.openFilesByWorktree }
-  let changed = false
-  for (const [key, files] of Object.entries(drafts)) {
-    const held = openFilesByWorktree[key] ?? []
-    const heldPaths = new Set(held.map((file) => file.filePath))
-    // Retarget reads and saves to the server without transferring draft contents.
-    const added = files
-      .filter((file) => !heldPaths.has(file.filePath))
-      .map((file) => ({ ...file, runtimeEnvironmentId: destinationEnvironmentId }))
-    if (added.length > 0) {
-      openFilesByWorktree[key] = [...held, ...added]
-      changed = true
-    }
-  }
-  return changed ? { ...destination, openFilesByWorktree } : null
-}
-
 /** Strip unsaved contents from the session sent to the server. */
 export function withoutMiodMigrationDrafts(session: WorkspaceSessionState): WorkspaceSessionState {
   if (!session.openFilesByWorktree) {

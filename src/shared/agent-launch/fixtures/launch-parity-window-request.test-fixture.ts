@@ -187,28 +187,3 @@ export const IDENTITY_ENV_KEYS = [
   'MIO_AGENT_LAUNCH_TOKEN',
   'MIO_TERMINAL_HANDLE'
 ] as const
-
-/** What main hands the provider for a window-lane pty:spawn request (rows 2, 5 and 6). */
-export function expectedWindowProvider(
-  request: Record<string, unknown>,
-  provider: WindowProviderFacts,
-  agentEnv: Record<string, string>
-): Record<string, unknown> {
-  // main adds the terminal handle to the pane's env.
-  const env = { ...(typeof request.env === 'object' ? request.env : {}), MIO_TERMINAL_HANDLE: '' }
-  return {
-    command: provider.command ?? request.command,
-    // main normalizes the cwd to forward slashes (resolveRuntimePath).
-    cwd: String(request.cwd).replaceAll('\\', '/'),
-    // The pane's measured size, and never marked hidden before its pane shows.
-    cols: request.cols,
-    rows: request.rows,
-    hidden: false,
-    env: agentEnv,
-    ...provider,
-    ...(request.startupCommandDelivery
-      ? { startupCommandDelivery: request.startupCommandDelivery }
-      : {}),
-    mioEnv: IDENTITY_ENV_KEYS.filter((key) => key in env)
-  }
-}

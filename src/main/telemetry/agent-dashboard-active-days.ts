@@ -5,17 +5,6 @@ import type { Store } from '../persistence/loading-store/store'
 /** UTC day each dashboard surface was last reported this session; caps the event at once a day. */
 export const trackedDashboardActiveDays = new Map<AgentDashboardSurface, number>()
 
-export function hasTrackedAgentDashboardActiveToday(props: unknown): boolean {
-  if (!props || typeof props !== 'object' || !('surface' in props)) {
-    return false
-  }
-  const surface = props.surface
-  return (
-    (surface === 'in_window' || surface === 'popout') &&
-    (trackedDashboardActiveDays.get(surface) ?? -1) >= Math.floor(Date.now() / 86_400_000)
-  )
-}
-
 export function saveDashboardActiveDay(
   store: Store,
   settings: GlobalSettings,

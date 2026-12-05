@@ -616,9 +616,6 @@
       "findOnPage": "Find on page",
       "profile": "Profile"
     },
-    "loadStall": {
-      "waitingForHost": "Waiting for {{host}}…"
-    },
     "profileCookieClear": {
       "label": "Cookies",
       "action": "Clear cookies…",
@@ -1291,12 +1288,9 @@
         "effort": "Effort",
         "agentDefault": "Agent default",
         "effortDefault": "Default",
-        "savedModel": "Model from Settings: {{value0}}",
         "chatsOnly": "Applies to chats only",
         "terminalsOnly": "Applies to terminals only",
-        "extraArgs": "Extra CLI arguments",
-        "launchOptions": "Model and permissions",
-        "savedLaunchOptions": "Saved options: {{value0}}. Older servers use their own permission settings."
+        "launchOptions": "Model and permissions"
       }
     },
     "ssh": {
@@ -1333,12 +1327,7 @@
         "modifierOnly": "Press a key, not only a modifier.",
         "invalidBindingValue": "Use a string, string array, null, or false.",
         "stringArrayRequired": "Use a string array.",
-        "fileNotObject": "Keybindings file must contain a JSON object.",
-        "digitIndex": "Pick a number key 1–9 with a modifier, like Cmd+1 or Ctrl+1.",
-        "exampleChord": "Use a shortcut like Ctrl+Shift+P or Cmd+K.",
-        "modOrPlatform": "Use either Mod or a platform-specific modifier, not both.",
-        "needModifier": "Include at least one modifier key.",
-        "needNonModifier": "Press a key, not only a modifier."
+        "fileNotObject": "Keybindings file must contain a JSON object."
       },
       "diagnostics": {
         "sectionNotObject": "{{section}} must be an object.",
@@ -1349,18 +1338,6 @@
         "conflictingOverrides": "Conflicting custom shortcuts were ignored: {{actions}}.",
         "readFailed": "Could not read keybindings file: {{reason}}"
       },
-      "actions": {
-        "tab": {
-          "newAgentNamed": "New {{agent}} tab",
-          "newAgent": "New agent tab (default agent)"
-        }
-      },
-      "filters": {
-        "all": "All",
-        "modified": "Modified",
-        "conflicts": "Conflicts"
-      },
-      "conflict": "{{binding}} conflicts with {{titles}}.",
       "groups": {
         "agents": "Agents",
         "browser": "Browser",
@@ -1634,14 +1611,11 @@
         "notInstalled": "Mio not installed"
       },
       "noGitHubBots": "No bots on GitHub yet",
-      "connectorPeopleCount": "{{count}} with access",
       "whoCanAsk": "Who can ask {{bot}}",
       "addConnector": "Add a connector",
       "connectorRequests": "{{count}} requests",
       "connectorRequests_one": "{{count}} request",
       "connectorRequests_other": "{{count}} requests",
-      "connectorOnlyYou": "Only you",
-      "connectorStatus": {},
       "memorySource": "From {{source}}",
       "lookAround": {
         "firstLook": "First look: {{time}}",
@@ -1928,7 +1902,6 @@
         "recipeDescription": "Clean up dictated text before it lands."
       }
     },
-    "experimental": {},
     "groupHooks": {
       "title": "Project Settings > {{name}}",
       "example": "Example: create a worktree in each repo (this machine only)",
@@ -2680,20 +2653,6 @@
           "codebuddy_label": "CodeBuddy",
           "qoder_cn_label": "Qoder CLI China",
           "jcode_label": "Jcode"
-        },
-        "skill": {
-          "cli": {
-            "prerequisite": {
-              "79371593b0": "Mio CLI is not visible on PATH yet",
-              "e99d7dc36f": "Mio CLI registration needs attention",
-              "2db0bd7515": "Mio CLI registration is unavailable",
-              "8d6eedf97e": "Failed to register the Mio CLI in PATH.",
-              "0f116999f1": "Restart your shell or add the Mio CLI directory to PATH before setup.",
-              "15cbedc3e3": "Install the Mio CLI before running agent skill setup.",
-              "windowsPathUnknown": "Mio could not check your Windows user PATH",
-              "refreshCliRegistration": "Refresh CLI registration status and try again."
-            }
-          }
         }
       },
       "remotePairingCopy": {
@@ -2785,9 +2744,7 @@
             "label": {
               "eb052ab0f6": "Finder",
               "f2aa906c95": "File Explorer",
-              "8247848395": "File Manager",
-              "85cc2c844c": "Open in {{name}}",
-              "57b632c0bd": "Open in "
+              "8247848395": "File Manager"
             }
           }
         }
@@ -2924,9 +2881,7 @@
             "forwarded": "Forwarded port {{port}} from {{host}}",
             "opened": "Opened {{address}} in your default browser.",
             "otherMachine": "Couldn't forward port {{port}}: this workspace doesn't run on {{host}} itself.",
-            "useSshPorts": "Couldn't forward port {{port}} from {{host}}. Forward it in Ports, then try again.",
-            "restoredMoved": "Forwarded port {{port}} from {{host}} to localhost:{{localPort}}",
-            "restoredMovedReason": "localhost:{{previousPort}} is in use on this computer."
+            "useSshPorts": "Couldn't forward port {{port}} from {{host}}. Forward it in Ports, then try again."
           },
           "forwardedUrl": {
             "openedIpv4": "Opened 127.0.0.1:{{port}} instead of localhost",
@@ -3267,10 +3222,6 @@
       "workspacePortScan": {
         "serverSshUpdateRequired": "Update the server to see ports on its SSH hosts.",
         "hostMismatch": "The server scanned a different host than this workspace runs on."
-      },
-      "emulator": {
-        "androidSdkNotFound": "Android SDK not found. Install Android Studio and set ANDROID_HOME.",
-        "xcodeSimulatorToolsUnavailable": "Xcode Simulator tools are unavailable. Install full Xcode, open it once, then select it with `sudo xcode-select --switch /Applications/Xcode.app/Contents/Developer`."
       },
       "rateLimits": {
         "errors": {
@@ -3657,10 +3608,6 @@
         "d43736d09c": "Code context controls",
         "bd7be7b1fd": "comment L",
         "db61d76cd5": "Loading code context…",
-        "1257d1435d": "Show file tree",
-        "a341343303": "Review comment added.",
-        "d1fa2cf888": "Unable to comment without the PR head SHA.",
-        "829674460a": "Diff unavailable because the PR commit SHAs are missing.",
         "af924014f8": "Viewed",
         "70e84e3d0b": "No matching reviewers.",
         "1ffce94a8b": "Everyone else",
@@ -3700,11 +3647,6 @@
         "136542c9ba": ":L{{value0}}",
         "283699bc82": "Failed to post reply.",
         "d1c0dad471": "-L{{value0}}",
-        "31770bef03": "Side by Side",
-        "6e43a16435": "Inline",
-        "d00a0a7f8f": "Collapse All",
-        "3c19ec3069": "Expand All",
-        "b0b09778c8": "Failed to add review comment.",
         "3f79ffc8b7": "Open the PR details to view current reviewers.",
         "5c1c973855": "Remove reviewer",
         "commentTooLarge": "Comment is too large to submit safely.",
@@ -3758,7 +3700,6 @@
         "dcb3c546fe": "Retry",
         "85a2b66f54": "Open files on GitHub",
         "86d84a17ca": "Add a review comment",
-        "d9fa90b625": "Failed to load diff.",
         "4aecf121e7": "Close",
         "8812225174": "Reopen",
         "09d67a0f9b": "Failed to close pull request",
@@ -3766,8 +3707,6 @@
         "00f55cc17b": "Repository access is unavailable for this pull request.",
         "reactionCount_one": "{{count}} {{reaction}} reaction",
         "reactionCount_other": "{{count}} {{reaction}} reactions",
-        "filesViewed_one": "{{viewed}} / {{count}} file viewed",
-        "filesViewed_other": "{{viewed}} / {{count}} files viewed",
         "updatedRelativeTime": "updated {{time}}",
         "authorOpenedThisIssue": "<author/> opened this issue",
         "middotUpdatedRelativeTime": "· updated {{time}}",
@@ -4170,9 +4109,7 @@
         "ae9a38fd4a": "Remove reviewer {{value0}}",
         "acbd110867": "Loading reviewers",
         "00d3be6bcd": "Reviewers",
-        "f4a4b3fd9f": "Recently edited these files",
         "41d275d3ec": "Request reviewer {{value0}}",
-        "36b514a457": "Unrequest reviewer {{value0}}",
         "c798fa0ec7": "Failed to remove reviewer",
         "1e6d089420": "Reviewers removed",
         "2c1d93da43": "Reviewer removed",
@@ -4333,7 +4270,6 @@
         "activityMidReply": "Was mid-reply",
         "activitySubagentOne": "Subagent running: {{value0}}",
         "activityMonitorOne": "Monitoring: {{value0}}",
-        "workspaceSelectedCount": "{{value0}} of {{value1}}",
         "collapseNode": "Collapse {{value0}}",
         "expandNode": "Expand {{value0}}",
         "activitySubagentCount_other": "{{count}} subagents running",
@@ -5340,7 +5276,6 @@
             "dirtyGit": "Dirty git",
             "unpushedCommits": "Unpushed commits",
             "gitUnknown": "Git unknown",
-            "gitStatusUnknown": "Git status unknown",
             "noUnpushedCommits": "No unpushed commits",
             "unpushedCommitsCount": "Unpushed commits: {{value0}}",
             "uncommittedChanges": "Uncommitted changes",
@@ -5387,16 +5322,6 @@
         "dialog": {
           "f26c4baeda": "Close",
           "minimize": "Minimize"
-        },
-        "repo": {
-          "multi": {
-            "combobox": {
-              "4471d4a1c0": "No projects match your search.",
-              "bfd8ce21c6": "All projects",
-              "a58a0cd100": "Search projects...",
-              "65a3dae41d": "No projects"
-            }
-          }
         },
         "sheet": {
           "1189e9fe0a": "Close"
@@ -8597,7 +8522,6 @@
           "runtimeHostProject": "Project on {{hostName}}"
         },
         "newExternalWorktreesInboxActions": {
-          "a11c2f6d89": "Could not keep external worktrees hidden. Try again.",
           "b7e4d1a062": "Could not import external worktrees. Try again.",
           "c94f0b3a15": "Could not hide external worktrees permanently. Try again."
         },
@@ -8959,9 +8883,6 @@
           "inReview": "In review",
           "done": "Done"
         },
-        "workspaceKanbanStatusLane": {
-          "newWorkspaceInStatus": "New workspace in {{status}}"
-        },
         "AddProjectMenu": {
           "changeProjectHost": "Project host: {{host}}",
           "projectHost": "Project host",
@@ -8972,11 +8893,6 @@
         },
         "SidebarCollapseRail": {
           "expandSidebar": "Expand sidebar"
-        },
-        "CompactAgentRow": {
-          "pendingWaiting": "Waiting for input",
-          "pendingBlocked": "Blocked",
-          "pendingPermission": "Needs attention"
         },
         "AutoNameFailed": {
           "naming": "Naming this workspace…",
@@ -10481,11 +10397,6 @@
           "d2e00809e4": "Switch",
           "05e0fc3ebf": "Switch to",
           "b2290ed203": "Mio will focus this host and load its projects. Existing terminals and browser tabs on other hosts stay alive.",
-          "9a91c4a0eb": "Compatible",
-          "86ed75bec8": "Update server",
-          "62ac182a27": "Update client",
-          "c8791efc45": "Status unavailable",
-          "5120beaac6": "Checking…",
           "b07070ed3c": "No server connected",
           "99ac81fb43": "Switched to {{value0}}.",
           "b5b5114cb0": "Removed {{value0}}.",
@@ -15615,7 +15526,6 @@
             "286dbda4d6": "Retry",
             "476b77745b": "Change Base Ref",
             "ed34038d0d": "Refresh branch compare",
-            "493f963029": "Change base ref",
             "a9bf7c171a": "Commit Failed",
             "011f9713fc": "Commit blocked",
             "cc199ccc5f": "More commit and remote actions",
@@ -15798,9 +15708,6 @@
             "branchFilesChangedVsBase_other": "{{count}} files changed vs {{ref}}",
             "noteCount_one": "{{count}} note",
             "noteCount_other": "{{count}} notes",
-            "comparingAgainstRef": "Comparing against {{ref}}",
-            "commitsAheadShort_one": "{{count}} ahead",
-            "commitsAheadShort_other": "{{count}} ahead",
             "unresolvedConflictOfKind": "Unresolved conflict ({{kind}})",
             "unresolvedConflict": "Unresolved conflict",
             "locallyResolvedConflictOfKind": "Conflict resolved locally ({{kind}})",
@@ -16470,12 +16377,6 @@
                       "7a04c6f8b3": "Generated"
                     }
                   }
-                }
-              },
-              "compare": {
-                "summary": {
-                  "commitsAhead_one": "{{count}} commit ahead of {{ref}}",
-                  "commitsAhead_other": "{{count}} commits ahead of {{ref}}"
                 }
               },
               "conflict": {
@@ -18359,7 +18260,6 @@
           "invalidSyntax": "Invalid mermaid syntax"
         },
         "MonacoEditor": {
-          "68cb83f4a7": "Add note on selected text",
           "largePasteTooLarge": "Paste is too large."
         },
         "NotesSendMenu": {
@@ -18852,12 +18752,6 @@
           "commitWithSubject": "Commit {{ref}}: {{subject}}",
           "commit": "Commit {{ref}}",
           "commitDiffFallback": "Commit diff"
-        },
-        "conflictMarkers": {
-          "currentChange": "Current change",
-          "commonAncestor": "Common ancestor",
-          "incomingChange": "Incoming change",
-          "endConflict": "End conflict"
         },
         "richMarkdownImageInsert": {
           "hostUnverified": "Couldn't verify which host owns this file. Reopen the file and try again."
@@ -21369,36 +21263,6 @@
           "preCommitGate": "Pre-commit gate",
           "presetGoogleCl": "Google CL",
           "triggerLabel": "Harness: {{preset}}"
-        },
-        "dialogue": {
-          "placeholder": "Describe a task to run in an isolated worktree (Cmd/Ctrl+Enter to start)...",
-          "requireApproval": "Require approval before fix",
-          "noRepoHint": "No active repo: will track pipeline without creating a worktree",
-          "start": "Start Task",
-          "empty": "Enter a task above or start one from the Board tab.",
-          "runningStage": "running: {{stage}}",
-          "creatingWorktree": "Creating isolated worktree...",
-          "approve": "Approve",
-          "checkChanged": "Run check:changed",
-          "runReview": "Run Review",
-          "prNumberPlaceholder": "PR #",
-          "watchCi": "Watch CI",
-          "mergePr": "Merge PR",
-          "copyFeedback": "Copy Feedback",
-          "openWorktree": "Open Worktree"
-        },
-        "kanban": {
-          "reload": "Reload",
-          "noRepo": "Open a workspace repository to see its GitHub issues here.",
-          "start": "Start",
-          "todo": "Todo",
-          "doing": "Doing",
-          "review": "Review",
-          "done": "Done"
-        },
-        "schedule": {
-          "placeholder": "Add a schedule item",
-          "add": "Add"
         }
       },
       "railPage": {
@@ -23757,8 +23621,6 @@
           "measuringSizesProgress": "Scanning {{value0}}/{{value1}}",
           "measuringSizes": "Scanning sizes",
           "measureSizesFailed": "Could not scan workspace sizes",
-          "gitStatusCheckFailed": "Git status check failed",
-          "gitStatusUnverified": "Git status could not be verified",
           "deleteAnyway": "Delete anyway",
           "appliedFilters": "Applied filters",
           "removeFilter": "Remove filter {{value0}}",
@@ -27541,26 +27403,6 @@
       "other": "Other saved app state"
     },
     "startupFailure": {
-      "noneFound": "(none found)",
-      "sqlitePath": "SQLite path: {{path}}",
-      "sectionsDamaged": "Part of this profile's saved state is damaged: {{sections}}. Everything else is intact.",
-      "repairCommand": "Stop Mio, then run `{{command}}` to repair only the damaged parts and keep everything else. Mio keeps a copy of the damaged file.",
-      "restoreWholeBackup": "To restore a whole backup instead, run `{{exportsCommand}}`, then `{{rollbackCommand}}`.",
-      "sqliteUnreadable": "Mio cannot safely open the active profile because its SQLite state is unreadable.",
-      "legacyJsonPath": "Legacy JSON path: {{path}}",
-      "retainedBackups": "Retained SQLite backups:",
-      "retainedExports": "Retained JSON exports:",
-      "chooseRecoveryArtifact": "Stop Mio, then run `{{command}}` and choose a known-good recovery artifact.",
-      "restoreCommands": "Restore SQLite with `{{backupCommand}}`, or restore a JSON export with `{{revisionCommand}}`.",
-      "authorityAmbiguous": "Mio cannot safely choose a profile-state authority: {{detail}}",
-      "authorityBothPreserved": "An older build may have changed the JSON file. Both copies are preserved; neither is selected automatically.",
-      "authorityCopyFirst": "Stop Mio and copy the profile directory before choosing which state to keep.",
-      "authorityKeepJson": "To keep the current JSON, including edits from an older build, run `{{command}}`. This archives both copies and does not merge their contents.",
-      "authorityInspect": "Run `{{command}}` to inspect retained recovery points.",
-      "authorityRestore": "Use `{{backupCommand}}` or `{{revisionCommand}}` only after selecting the state you want to restore.",
-      "newerSchema": "This profile was saved by a newer version of Mio. Open it with that version or a newer release. Your profile has not been changed.",
-      "revisionConflict": "The active profile changed while Mio was starting. Close other Mio processes using this profile, then restart Mio.",
-      "writerUnavailable": "Mio could not start profile persistence. Restart Mio; if the problem continues, repair or reinstall this build.",
       "publicationUnavailable": "Mio could not safely publish profile state in {{directory}}.",
       "publicationNeedsHardLinks": "This location must support hard links, and Mio needs permission to create them.",
       "publicationMoveData": "Close Mio and miod before checking folder permissions or moving the complete Mio data directory to a writable local filesystem that supports hard links, such as APFS, NTFS, or ext4.",
@@ -31966,12 +31808,6 @@
   },
   "source-control": {
     "history": {
-      "label": "Commit history",
-      "loading-more": "Loading more commits…",
-      "retry": "Retry loading commits",
-      "load-more": "Load more commits",
-      "update-host": "Restart Mio or update the execution host to load older commits.",
-      "all-loaded": "All commits loaded",
       "all-branches": "All branches",
       "current-branch": "Current branch",
       "scope": "History branches"

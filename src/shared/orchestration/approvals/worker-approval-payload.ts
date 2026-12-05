@@ -71,7 +71,6 @@ export const WorkerApprovalPayloadSchema = lazyZodSchema(() =>
   })
 )
 export type WorkerApprovalPayload = z.infer<typeof WorkerApprovalPayloadSchema>
-export type WorkerApprovalState = WorkerApprovalPayload['state']
 
 /** The same approval once closed: nothing left to answer, and how it closed. */
 export function closedApproval(

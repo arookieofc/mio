@@ -14,10 +14,6 @@ export function latchWslNotInstalled(): void {
   wslNotInstalled = true
 }
 
-export function isWslNotInstalledLatched(): boolean {
-  return wslNotInstalled
-}
-
 /** Throw an ENOENT before a wsl.exe spawn on a host known to have no WSL install. */
 export function assertWslNotLatchedAbsent(program: string): void {
   if (wslNotInstalled && isWslProgram(program)) {

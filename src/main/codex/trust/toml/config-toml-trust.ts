@@ -19,7 +19,7 @@ import {
   CodexHookTrustEntryMap,
   readHookTrustContent as readHookTrustEntriesFromContent
 } from './config-toml-hook-trust-read'
-import { upsertProjectTrustContent as upsertProjectTrustLevelInContent } from './config-toml-project-trust'
+
 import { observe } from '../../configuration/codex-path-observation'
 import '../../configuration/toml/config-toml-syntax'
 
@@ -176,16 +176,6 @@ export function moveHookTrustEntries(
   }
   editLoadableHookTrustConfig(configPath, 'skip', (existing) =>
     moveHookTrustContent(existing, moves)
-  )
-}
-
-export function upsertProjectTrustLevel(
-  configPath: string,
-  projectPath: string,
-  trustLevel: CodexProjectTrustLevel
-): void {
-  editTomlConfig(configPath, 'seed', (existing) =>
-    upsertProjectTrustLevelInContent(existing, projectPath, trustLevel)
   )
 }
 

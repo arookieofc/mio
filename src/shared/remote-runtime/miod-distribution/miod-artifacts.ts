@@ -56,9 +56,6 @@ export function miodNodeRuntimeRelativePath(target: string, executableSha256: st
   ]
 }
 
-/** N-API level the slot addons are built for; equals SLOT_NAPI_VERSION in the prebuild script. */
-export const MIOD_ADDON_NAPI_VERSION = 8
-
 export const MIOD_NODE_PTY_DIR = 'node_modules/node-pty'
 export const MIOD_CLI_ENTRY_FILENAME = 'out/cli/index.js'
 export const MIOD_CLI_PACKAGE_FILENAME = 'out/package.json'

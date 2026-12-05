@@ -1,3 +1,4 @@
+import { pruneExpiringMap } from '../../../../shared/cache/expiring-map'
 import type { GitHubPRStack } from '../../../../shared/github/pull-requests/pull-request-types'
 import type { ghRepoExecOptions } from '../../repositories/github-repository-identity'
 import { githubHostExecOptions } from '../../repositories/github-repository-host'
@@ -24,18 +25,7 @@ export const prStackSummaryCache = new Map<string, PRStackSummaryCacheEntry>()
 export const prStackSummaryInFlight = new Map<string, Promise<GitHubPRStack | undefined>>()
 
 export function prunePRStackSummaryCache(now = Date.now()): void {
-  for (const [key, cached] of prStackSummaryCache) {
-    if (cached.expiresAt <= now) {
-      prStackSummaryCache.delete(key)
-    }
-  }
-  while (prStackSummaryCache.size > PR_STACK_SUMMARY_CACHE_MAX_ENTRIES) {
-    const oldestKey = prStackSummaryCache.keys().next().value
-    if (oldestKey === undefined) {
-      return
-    }
-    prStackSummaryCache.delete(oldestKey)
-  }
+  pruneExpiringMap(prStackSummaryCache, PR_STACK_SUMMARY_CACHE_MAX_ENTRIES, now)
 }
 
 export async function getCachedGitHubPRStackSummary(

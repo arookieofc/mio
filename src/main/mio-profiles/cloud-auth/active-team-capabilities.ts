@@ -39,21 +39,6 @@ export function getActivePolicyRefreshState(): 'governed' | 'member' | 'personal
   return session.organizations?.length || active?.profile.cloud?.activeOrgId ? 'member' : 'personal'
 }
 
-export function getActiveTeamProfileScope():
-  | { profileId: string; userId: string; cloudProfileId: string; root: string }
-  | undefined {
-  const profile = active?.profile
-  if (active && profile?.cloud && getActiveTeamCapabilities()) {
-    return {
-      profileId: profile.id,
-      userId: profile.cloud.userId,
-      cloudProfileId: profile.cloud.cloudProfileId,
-      root: active.root
-    }
-  }
-  return undefined
-}
-
 export function initializeActiveTeamProfile(
   root: string,
   profile: MioProfileSummary

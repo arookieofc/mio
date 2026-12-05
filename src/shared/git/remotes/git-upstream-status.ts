@@ -1,4 +1,5 @@
 import type { GitUpstreamStatus } from '../status/git-status-types'
+import { iterateTextLines as iterateGitOutputLines } from '../../text/text-lines'
 
 export function upstreamOnlyCommitsArePatchEquivalent(cherryMarkOutput: string): boolean {
   let hasCommit = false
@@ -34,27 +35,6 @@ export function parseDivergedUpstreamProbe(cherryMarkOutput: string): DivergedUp
   return {
     behindCommitsArePatchEquivalent: upstreamOnlyCommitsArePatchEquivalent(cherryMarkOutput),
     ...(upstreamOid ? { upstreamOid } : {})
-  }
-}
-
-function* iterateGitOutputLines(output: string): Generator<string> {
-  let lineStart = 0
-
-  for (let index = 0; index < output.length; index++) {
-    const code = output.charCodeAt(index)
-    if (code !== 10 && code !== 13) {
-      continue
-    }
-
-    yield output.slice(lineStart, index)
-    if (code === 13 && output.charCodeAt(index + 1) === 10) {
-      index++
-    }
-    lineStart = index + 1
-  }
-
-  if (lineStart <= output.length) {
-    yield output.slice(lineStart)
   }
 }
 

@@ -60,12 +60,6 @@ function rememberAuthorityCapabilities(
   }
 }
 
-/** Test seam: capability state is module-level and must not leak between tests. */
-export function resetAutomationCapabilityProbes(): void {
-  confirmedAuthorityCapabilities.clear()
-  inFlightCapabilityProbes.clear()
-}
-
 export async function assertAuthorityCapability(
   authority: AutomationAuthorityRef,
   capability: RuntimeCapability,
@@ -173,20 +167,6 @@ export async function assertExtraAgentArgsSupported(
     AUTOMATION_EXTRA_AGENT_ARGS_RUNTIME_CAPABILITY,
     extraAgentArgsHostUpdateRequired()
   )
-}
-
-/** Same gate for the legacy unfenced path, which knows only the environment id. */
-export async function assertEnvironmentSupportsExtraAgentArgs(
-  environmentId: string,
-  extraAgentArgs: string | undefined
-): Promise<void> {
-  if (!hasExtraAgentArgs(extraAgentArgs)) {
-    return
-  }
-  const status = await getRuntimeEnvironmentStatus(environmentId, REQUEST_TIMEOUT_MS)
-  if (!status.capabilities?.includes(AUTOMATION_EXTRA_AGENT_ARGS_RUNTIME_CAPABILITY)) {
-    throw new AutomationHostScopeUnsupportedError(extraAgentArgsHostUpdateRequired())
-  }
 }
 
 /** Old hosts keep their terminal contract; an explicit chat must refuse before a move creates anything. */

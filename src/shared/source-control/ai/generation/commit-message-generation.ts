@@ -1,8 +1,5 @@
 import { cleanGeneratedCommitMessage } from './commit-message-agent-output'
 import { truncateDiffForPrompt } from './commit-message-prompt'
-import type { TuiAgent } from '../../../agent-launch/catalog/tui-agent'
-
-export type CommitMessageDraftAgent = TuiAgent | 'custom'
 
 export type CommitMessageDraftContext = {
   branch: string | null

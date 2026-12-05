@@ -154,25 +154,6 @@ export type NotificationSoundResult = {
     | 'focus-active'
 }
 
-export type NotificationSoundDataResult =
-  | {
-      ok: true
-      data: Uint8Array
-      mimeType: string
-      path: string
-    }
-  | {
-      ok: false
-      reason: Exclude<NotificationSoundResult['reason'], 'playback-failed' | 'focus-active'>
-    }
-
-export type NotificationSoundPathResult =
-  | { ok: true; path: string }
-  | {
-      ok: false
-      reason: 'missing-path' | 'invalid-path' | 'unsupported-type' | 'focus-active'
-    }
-
 export type NotificationPermissionStatusResult = {
   supported: boolean
   platform: NodeJS.Platform

@@ -119,14 +119,3 @@ export function getSyntheticAgentTerminalTitle(
   }
   return state === 'blocked' || state === 'waiting' ? profile.permissionLabel : profile.idleLabel
 }
-
-export function shouldDriveSyntheticAgentTitleFromHook(
-  agentType: AgentType | null | undefined,
-  state: AgentStatusState
-): boolean {
-  const profile = getSyntheticAgentTitleProfile(agentType)
-  if (!profile || profile.synthesizeTerminalTitle === false) {
-    return false
-  }
-  return state !== 'working' || profile.synthesizeWorkingTitle !== false
-}

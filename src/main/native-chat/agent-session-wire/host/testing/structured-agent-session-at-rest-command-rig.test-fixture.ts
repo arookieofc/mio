@@ -242,10 +242,3 @@ export async function attachContext(provider: 'claude' | 'omp', index: number): 
   }
   return sessionId
 }
-
-export const advanceCatalogClock = (milliseconds: number): void => {
-  clock += milliseconds
-}
-export const setCatalogAccount = (path: string): void => {
-  account = path
-}

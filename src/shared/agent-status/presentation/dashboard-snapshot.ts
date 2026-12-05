@@ -20,9 +20,6 @@ export const DASHBOARD_BUCKET_ORDER: readonly DashboardBucket[] = [
 /** Producer truncation must match validation so oversized names/OSC titles cannot drop cards from the board. */
 export const DASHBOARD_MAX_LABEL_LENGTH = 1_024
 
-/** Builder caps launch choices; exceeding validator limits would drop the entire fleet snapshot. */
-export const DASHBOARD_MAX_LAUNCH_WORKTREES = 500
-
 /** Keeps optional map-only workspace metadata bounded across the renderer bridge. */
 export const DASHBOARD_MAX_MAP_WORKSPACES = 2_000
 

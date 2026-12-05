@@ -2,11 +2,6 @@ import { resolveNodeDistMirror } from '../../shared/node-runtime/node-dist-mirro
 
 let readMirrorSetting: (() => string | undefined) | null = null
 
-/** Register after settings initialization; reread on every download so changes apply immediately. */
-export function setNodeDistMirrorSettingReader(read: (() => string | undefined) | null): void {
-  readMirrorSetting = read
-}
-
 export function configuredNodeDistMirror(
   env: Record<string, string | undefined> = process.env
 ): string | null {

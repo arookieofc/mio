@@ -89,11 +89,6 @@ export function getSeveredDaemon(): SeveredDaemonIncarnation | null {
   return severedDaemon
 }
 
-export function onSeveredDaemonChanged(listener: () => void): () => void {
-  listeners.add(listener)
-  return () => listeners.delete(listener)
-}
-
 function notify(): void {
   for (const listener of listeners) {
     listener()

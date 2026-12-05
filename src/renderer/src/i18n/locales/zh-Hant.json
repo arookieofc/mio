@@ -579,9 +579,6 @@
       "findOnPage": "在頁面中尋找",
       "profile": "設定檔"
     },
-    "loadStall": {
-      "waitingForHost": "正在等待 {{host}}…"
-    },
     "profileCookieClear": {
       "label": "Cookie",
       "action": "清除 Cookie…",
@@ -1239,12 +1236,9 @@
         "model": "模型",
         "agentDefault": "代理程式預設值",
         "effortDefault": "預設",
-        "savedModel": "「設定」中的模型：{{value0}}",
         "chatsOnly": "僅適用於聊天",
         "terminalsOnly": "僅適用於終端機",
-        "extraArgs": "額外的 CLI 參數",
         "launchOptions": "模型與權限",
-        "savedLaunchOptions": "已儲存的選項：{{value0}}。舊版伺服器使用自身的權限設定。",
         "effort": "推理強度"
       }
     },
@@ -1274,12 +1268,7 @@
         "modifierOnly": "請按下一般按鍵，不要只按修飾鍵。",
         "invalidBindingValue": "請使用字串、字串陣列、null 或 false。",
         "stringArrayRequired": "請使用字串陣列。",
-        "fileNotObject": "鍵繫結檔案必須包含 JSON 物件。",
-        "digitIndex": "請選擇 1–9 的數字鍵搭配修飾鍵，例如 Cmd+1 或 Ctrl+1。",
-        "exampleChord": "請使用 Ctrl+Shift+P 或 Cmd+K 這類快速鍵。",
-        "modOrPlatform": "請使用 Mod 或特定平台的修飾鍵，不要同時使用兩者。",
-        "needModifier": "請至少包含一個修飾鍵。",
-        "needNonModifier": "請按下一般按鍵，不要只按修飾鍵。"
+        "fileNotObject": "鍵繫結檔案必須包含 JSON 物件。"
       },
       "diagnostics": {
         "sectionNotObject": "{{section}} 必須是物件。",
@@ -1290,18 +1279,6 @@
         "conflictingOverrides": "已忽略有衝突的自訂快速鍵：{{actions}}。",
         "readFailed": "無法讀取鍵繫結檔案：{{reason}}"
       },
-      "actions": {
-        "tab": {
-          "newAgentNamed": "新增 {{agent}} 分頁",
-          "newAgent": "新增代理程式分頁（預設代理程式）"
-        }
-      },
-      "filters": {
-        "all": "全部",
-        "modified": "已修改",
-        "conflicts": "衝突"
-      },
-      "conflict": "{{binding}} 與 {{titles}} 衝突。",
       "groups": {
         "agents": "代理程式",
         "browser": "瀏覽器",
@@ -1526,7 +1503,6 @@
         "notInstalled": "未安裝 Mio"
       },
       "noGitHubBots": "GitHub 上還沒有機器人",
-      "connectorPeopleCount": "{{count}} 人有權存取",
       "notifyCouldNotFinishOnHostDescription": "自動化執行或工作者失敗時通知。只有與 {{host}} 配對的手機會收到。",
       "group": {
         "noAccount": "Mio 帳戶",
@@ -1679,7 +1655,6 @@
       "addConnector": "新增連接器",
       "connectorRequests": "{{count}} 個請求",
       "connectorRequests_other": "{{count}} 個請求",
-      "connectorOnlyYou": "僅你自己",
       "memorySource": "來自 {{source}}"
     },
     "accounts": {
@@ -2595,20 +2570,6 @@
           "codebuddy_label": "CodeBuddy",
           "qoder_cn_label": "Qoder CLI China",
           "jcode_label": "Jcode"
-        },
-        "skill": {
-          "cli": {
-            "prerequisite": {
-              "79371593b0": "Mio CLI 在 PATH 上尚不可見",
-              "e99d7dc36f": "Mio CLI 註冊需要注意",
-              "2db0bd7515": "Mio CLI 註冊不可用",
-              "8d6eedf97e": "無法在 PATH 中註冊 Mio CLI。",
-              "0f116999f1": "設定前，請重新啟動 shell，或將 Mio CLI 目錄新增至 PATH。",
-              "15cbedc3e3": "在執行代理程式技能設定之前安裝 Mio CLI。",
-              "windowsPathUnknown": "Mio 無法檢查你的 Windows 使用者 PATH",
-              "refreshCliRegistration": "請重新整理 CLI 註冊狀態後重試。"
-            }
-          }
         }
       },
       "remotePairingCopy": {
@@ -2700,9 +2661,7 @@
             "label": {
               "eb052ab0f6": "Finder",
               "f2aa906c95": "檔案總管",
-              "8247848395": "檔案管理員",
-              "85cc2c844c": "在 {{name}} 中開啟",
-              "57b632c0bd": "開啟於 "
+              "8247848395": "檔案管理員"
             }
           }
         }
@@ -2839,9 +2798,7 @@
             "forwarded": "已轉送來自 {{host}} 的連接埠 {{port}}",
             "opened": "已在你的預設瀏覽器中開啟 {{address}}。",
             "otherMachine": "無法轉送連接埠 {{port}}：此工作區並非在 {{host}} 本身上執行。",
-            "useSshPorts": "無法轉送來自 {{host}} 的連接埠 {{port}}。請在「連接埠」中轉送，然後再試一次。",
-            "restoredMoved": "已將來自 {{host}} 的連接埠 {{port}} 轉送到 localhost:{{localPort}}",
-            "restoredMovedReason": "這台電腦上的 localhost:{{previousPort}} 已被使用。"
+            "useSshPorts": "無法轉送來自 {{host}} 的連接埠 {{port}}。請在「連接埠」中轉送，然後再試一次。"
           },
           "forwardedUrl": {
             "openedIpv4": "已改為開啟 127.0.0.1:{{port}}，而非 localhost",
@@ -3185,10 +3142,6 @@
         "hostUnavailable": "對話主機無法使用。",
         "preparationTimedOut": "對話準備逾時。",
         "noSavedConversation": "此聊天沒有可複製的已儲存對話。"
-      },
-      "emulator": {
-        "androidSdkNotFound": "找不到 Android SDK。請安裝 Android Studio 並設定 ANDROID_HOME。",
-        "xcodeSimulatorToolsUnavailable": "無法使用 Xcode Simulator 工具。請安裝完整版 Xcode，開啟一次，然後使用 `sudo xcode-select --switch /Applications/Xcode.app/Contents/Developer` 選取它。"
       },
       "rateLimits": {
         "errors": {
@@ -3563,10 +3516,6 @@
         "d43736d09c": "程式碼上下文控制",
         "bd7be7b1fd": "留言 L",
         "db61d76cd5": "正在載入程式碼上下文…",
-        "1257d1435d": "顯示檔案樹",
-        "a341343303": "已新增審查留言。",
-        "d1fa2cf888": "缺少 PR 來源分支最新提交的 SHA，無法發表留言。",
-        "829674460a": "缺少 PR 提交的 SHA，因此無法顯示差異。",
         "af924014f8": "已檢視",
         "70e84e3d0b": "沒有符合的審查人。",
         "1ffce94a8b": "其他人",
@@ -3606,11 +3555,6 @@
         "136542c9ba": ":L{{value0}}",
         "283699bc82": "無法發表回覆。",
         "d1c0dad471": "-L{{value0}}",
-        "31770bef03": "並排",
-        "6e43a16435": "行內",
-        "d00a0a7f8f": "全部收合",
-        "3c19ec3069": "全部展開",
-        "b0b09778c8": "無法新增審查留言。",
         "3f79ffc8b7": "開啟 PR 詳情以檢視目前審查人。",
         "5c1c973855": "移除審查人",
         "commentTooLarge": "留言過長，無法安全提交。",
@@ -3646,14 +3590,12 @@
         "dcb3c546fe": "重試",
         "85a2b66f54": "在 GitHub 上開啟檔案",
         "86d84a17ca": "新增審查留言",
-        "d9fa90b625": "無法載入差異。",
         "4aecf121e7": "關閉",
         "8812225174": "重新開啟",
         "09d67a0f9b": "無法關閉 PR",
         "88809e79db": "無法重新開啟 PR",
         "00f55cc17b": "此 PR 無法存取存放庫。",
         "reactionCount_other": "{{count}} 個「{{reaction}}」反應",
-        "filesViewed_other": "已檢視 {{viewed}} / {{count}} 個檔案",
         "updatedRelativeTime": "更新於 {{time}}",
         "authorOpenedThisIssue": "<author/> 建立了此議題",
         "middotUpdatedRelativeTime": "· 更新於 {{time}}",
@@ -4057,9 +3999,7 @@
         "ae9a38fd4a": "移除審查人 {{value0}}",
         "acbd110867": "正在載入審查人",
         "00d3be6bcd": "審查人",
-        "f4a4b3fd9f": "最近編輯過這些檔案",
         "41d275d3ec": "請求審查人 {{value0}}",
-        "36b514a457": "取消請求審查人 {{value0}}",
         "c798fa0ec7": "移除審查人失敗",
         "1e6d089420": "已移除審查人",
         "2c1d93da43": "已移除審查人",
@@ -4138,7 +4078,6 @@
         "activityMidReply": "中斷前正在回覆",
         "activitySubagentOne": "子代理程式執行中：{{value0}}",
         "activityMonitorOne": "正在監控：{{value0}}",
-        "workspaceSelectedCount": "{{value0}}/{{value1}}",
         "collapseNode": "收合 {{value0}}",
         "expandNode": "展開 {{value0}}",
         "activitySubagentCount_other": "{{count}} 個子代理程式正在執行",
@@ -5088,7 +5027,6 @@
             "dirtyGit": "Git 有變更",
             "unpushedCommits": "未推送提交",
             "gitUnknown": "Git 未知",
-            "gitStatusUnknown": "Git 狀態未知",
             "noUnpushedCommits": "沒有未推送提交",
             "unpushedCommitsCount": "未推送提交：{{value0}}",
             "uncommittedChanges": "未提交的變更",
@@ -5135,16 +5073,6 @@
         "dialog": {
           "f26c4baeda": "關閉",
           "minimize": "最小化"
-        },
-        "repo": {
-          "multi": {
-            "combobox": {
-              "4471d4a1c0": "沒有符合你搜尋條件的專案。",
-              "bfd8ce21c6": "所有專案",
-              "a58a0cd100": "搜尋專案...",
-              "65a3dae41d": "沒有專案"
-            }
-          }
         },
         "sheet": {
           "1189e9fe0a": "關閉"
@@ -8241,7 +8169,6 @@
           "runtimeHostProject": "{{hostName}} 上的專案"
         },
         "newExternalWorktreesInboxActions": {
-          "a11c2f6d89": "無法保持外部工作樹隱藏。請重試。",
           "b7e4d1a062": "無法匯入外部工作樹。請重試。",
           "c94f0b3a15": "無法永久隱藏外部工作樹。請重試。"
         },
@@ -8601,9 +8528,6 @@
           "showMore_other": "再顯示 {{count}} 行"
         },
         "projectOrderSaveFailed": "無法儲存完整的專案排序",
-        "workspaceKanbanStatusLane": {
-          "newWorkspaceInStatus": "在「{{status}}」中新增工作區"
-        },
         "AddProjectMenu": {
           "changeProjectHost": "專案主機：{{host}}",
           "projectHost": "專案主機",
@@ -10115,11 +10039,6 @@
           "d2e00809e4": "切換",
           "05e0fc3ebf": "切換到",
           "b2290ed203": "Mio 會聚焦此主機並載入其專案。其他主機上的現有終端機和瀏覽器分頁會保持執行。",
-          "9a91c4a0eb": "相容",
-          "86ed75bec8": "更新伺服器",
-          "62ac182a27": "更新用戶端",
-          "c8791efc45": "狀態不可用",
-          "5120beaac6": "正在檢查…",
           "b07070ed3c": "未連線至任何伺服器",
           "99ac81fb43": "切換到 {{value0}}。",
           "b5b5114cb0": "刪除了 {{value0}}。",
@@ -15237,7 +15156,6 @@
             "286dbda4d6": "重試",
             "476b77745b": "變更基礎參考",
             "ed34038d0d": "重新整理分支比較",
-            "493f963029": "變更基準參照",
             "a9bf7c171a": "提交失敗",
             "011f9713fc": "提交被阻止",
             "cc199ccc5f": "更多提交和遠端操作",
@@ -15413,8 +15331,6 @@
             "compareBaseCommitsBehind_other": "落後 {{ref}} {{count}} 個提交",
             "branchFilesChangedVsBase_other": "與 {{ref}} 相比，{{count}} 個檔案已變更",
             "noteCount_other": "{{count}} 則筆記",
-            "comparingAgainstRef": "正在與 {{ref}} 比較",
-            "commitsAheadShort_other": "領先 {{count}} 個",
             "unresolvedConflictOfKind": "未解決的衝突（{{kind}}）",
             "unresolvedConflict": "未解決的衝突",
             "locallyResolvedConflictOfKind": "已在本機解決的衝突（{{kind}}）",
@@ -16078,11 +15994,6 @@
                       "7a04c6f8b3": "自動產生"
                     }
                   }
-                }
-              },
-              "compare": {
-                "summary": {
-                  "commitsAhead_other": "領先 {{ref}} {{count}} 個提交"
                 }
               },
               "conflict": {
@@ -17937,7 +17848,6 @@
           "invalidSyntax": "無效的 Mermaid 語法"
         },
         "MonacoEditor": {
-          "68cb83f4a7": "在選定的文字上新增備註",
           "largePasteTooLarge": "貼上內容過大。"
         },
         "NotesSendMenu": {
@@ -18423,12 +18333,6 @@
           "commitWithSubject": "提交 {{ref}}：{{subject}}",
           "commit": "提交 {{ref}}",
           "commitDiffFallback": "提交差異"
-        },
-        "conflictMarkers": {
-          "currentChange": "目前的變更",
-          "commonAncestor": "共同祖先",
-          "incomingChange": "傳入的變更",
-          "endConflict": "衝突結束"
         },
         "richMarkdownImageInsert": {
           "hostUnverified": "無法確認此檔案屬於哪台主機。請重新開啟檔案後再試一次。"
@@ -23042,8 +22946,6 @@
           "measuringSizesProgress": "正在掃描 {{value0}}/{{value1}}",
           "measuringSizes": "正在掃描大小",
           "measureSizesFailed": "無法掃描工作區大小",
-          "gitStatusCheckFailed": "Git 狀態檢查失敗",
-          "gitStatusUnverified": "無法驗證 Git 狀態",
           "deleteAnyway": "仍然刪除",
           "appliedFilters": "已套用的篩選",
           "removeFilter": "移除篩選 {{value0}}",
@@ -26523,26 +26425,6 @@
       "other": "其他已儲存的應用程式狀態"
     },
     "startupFailure": {
-      "noneFound": "（找不到）",
-      "sqlitePath": "SQLite 路徑：{{path}}",
-      "sectionsDamaged": "此設定檔儲存的部分狀態已損毀：{{sections}}。其餘內容皆完好無損。",
-      "repairCommand": "停止 Mio，然後執行 `{{command}}`，僅修復損壞的部分並保留其他所有內容。Mio 會保留損壞檔案的副本。",
-      "restoreWholeBackup": "若要改為還原整份備份，請先執行 `{{exportsCommand}}`，再執行 `{{rollbackCommand}}`。",
-      "sqliteUnreadable": "Mio 無法安全地開啟目前使用的設定檔，因為其 SQLite 狀態無法讀取。",
-      "legacyJsonPath": "舊版 JSON 路徑：{{path}}",
-      "retainedBackups": "保留的 SQLite 備份：",
-      "retainedExports": "保留的 JSON 匯出：",
-      "chooseRecoveryArtifact": "關閉 Mio，然後執行 `{{command}}`，選擇一份已確認完好的復原資料。",
-      "restoreCommands": "使用 `{{backupCommand}}` 還原 SQLite，或使用 `{{revisionCommand}}` 還原 JSON 匯出。",
-      "authorityAmbiguous": "Mio 無法安全地確定要以哪份設定檔狀態為準：{{detail}}",
-      "authorityBothPreserved": "舊版可能變更過 JSON 檔案。兩份副本皆已保留，不會自動選取任何一份。",
-      "authorityCopyFirst": "請先關閉 Mio 並複製設定檔目錄，再選擇要保留的狀態。",
-      "authorityKeepJson": "若要保留目前的 JSON（包含舊版中的編輯內容），請執行 `{{command}}`。這會封存兩份副本，不會合併其內容。",
-      "authorityInspect": "執行 `{{command}}` 以檢視保留的復原點。",
-      "authorityRestore": "請先選擇要還原的狀態，再使用 `{{backupCommand}}` 或 `{{revisionCommand}}`。",
-      "newerSchema": "此設定檔是由較新版的 Mio 儲存。請使用該版本或更新版本開啟。設定檔未經變更。",
-      "revisionConflict": "Mio 啟動期間，目前使用的設定檔發生變更。請關閉使用此設定檔的其他 Mio 行程，然後重新啟動 Mio。",
-      "writerUnavailable": "Mio 無法啟動設定檔儲存功能。請重新啟動 Mio；若問題持續發生，請修復或重新安裝此版本。",
       "publicationUnavailable": "Mio 無法將設定檔狀態安全地儲存至 {{directory}}。",
       "publicationNeedsHardLinks": "此位置必須支援硬連結，且 Mio 需要建立硬連結的權限。",
       "publicationMoveData": "在檢查資料夾權限，或將整個 Mio 資料目錄移至支援硬連結的可寫入本機檔案系統（例如 APFS、NTFS 或 ext4）之前，請關閉 Mio 和 miod。",

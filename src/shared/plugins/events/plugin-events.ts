@@ -121,5 +121,3 @@ export const PLUGIN_EVENT_SUMMARIES: Record<PluginEventName, string> = {
 export type PluginEventPayload<E extends PluginEventName> = z.infer<
   (typeof PLUGIN_EVENT_PAYLOAD_SCHEMAS)[E]
 >
-
-export type PluginAgentStatusChangedPayload = z.infer<typeof agentStatusChangedPayloadSchema>

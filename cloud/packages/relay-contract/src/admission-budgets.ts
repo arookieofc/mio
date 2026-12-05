@@ -26,17 +26,6 @@ export function isRelayCellConnectionHardCap(
   return RELAY_CELL_CONNECTION_HARD_CAPS.some((hardCap) => hardCap === value)
 }
 
-// Legacy/default bounds remain available for fixed-600 operational gates.
-export const RELAY_CELL_ADMISSION_BOUNDS = {
-  hardCap: RELAY_CELL_CONNECTION_HARD_CAP,
-  // Ordinary sockets stop here; the remainder is held for same-host control rebinds.
-  socketAdmissionCeiling:
-    RELAY_CELL_CONNECTION_HARD_CAP - RELAY_ADMISSION_BUDGETS.reservedHostControls,
-  // A cell must leave at least one unit admissible after its unobserved allowance.
-  maxUnobservedBound:
-    RELAY_CELL_CONNECTION_HARD_CAP - RELAY_ADMISSION_BUDGETS.reservedHostControls - 1
-} as const
-
 export function relayCellAdmissionBounds(hardCap: RelayCellConnectionHardCap): {
   hardCap: RelayCellConnectionHardCap
   socketAdmissionCeiling: number

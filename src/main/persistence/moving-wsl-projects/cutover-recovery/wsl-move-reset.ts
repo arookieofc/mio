@@ -22,7 +22,7 @@ import {
   type MiodMigrationDestinationCatalog
 } from '../../../managed-server/migration/cutover/miod-migration-cutover-coordinator'
 import { miodMigrationRequestFits } from '../../../managed-server/migration/catalog/miod-migration-request-budget'
-import { wslHostsServing } from '../../../wsl/host-lifecycle/wsl-host-gate'
+import '../../../wsl/host-lifecycle/wsl-host-gate'
 import {
   listWslMoveCutovers,
   removeUncommittedWslMoveCutover,
@@ -32,13 +32,6 @@ import { recordWslMoveOwedHostAbort } from './wsl-move-owed-host-aborts'
 
 /** The only phase from which the desktop may ask the destination to commit. */
 export const WSL_MOVE_COMMIT_REQUEST_PHASE: WslMoveCutoverPhase = 'blobs-transferred'
-
-/** A move driver calls this right before `commitCatalog`; recovery relies on it. */
-export function assertWslMoveCommitRequestAllowed(cutover: Pick<WslMoveCutover, 'phase'>): void {
-  if (cutover.phase !== WSL_MOVE_COMMIT_REQUEST_PHASE) {
-    throw new Error('wsl_move_commit_before_blobs_transferred')
-  }
-}
 
 export type WslMoveResetResult =
   | {
@@ -189,61 +182,6 @@ function recordCommitted(context: WslMoveResetContext, cutover: WslMoveCutover):
   }
   writeWslMoveCutover(context.userDataPath, committed)
   return committed
-}
-
-export type WslMoveStartupRecovery = {
-  reset: string[]
-  /** `blobs-transferred` with no host to ask: still fenced until the host answers. */
-  waitingForHost: string[]
-}
-
-/**
- * Startup, before anything can start a move: every interrupted move short of commit resets, except
- * one that may have committed, which waits for its host. A no-op unless the WSL hosts gate is open.
- */
-export async function recoverInterruptedWslMoves(
-  userDataPath: string,
-  warn: (message: string) => void = (message) => console.warn(message),
-  /** Asked only for a move that may have committed; one whose distro is gone resets too. */
-  isDistroRegistered?: (distro: string, distroGuid?: string) => Promise<boolean | null>
-): Promise<WslMoveStartupRecovery> {
-  const result: WslMoveStartupRecovery = { reset: [], waitingForHost: [] }
-  if (!wslHostsServing()) {
-    return result
-  }
-  let inFlight: WslMoveCutover[]
-  try {
-    inFlight = listWslMoveCutovers(userDataPath).filter(
-      (cutover) => phaseIndex(cutover.phase) < COMMITTED_FROM
-    )
-  } catch (error) {
-    // Unreadable journal: every WSL project stays fenced (scope guard); nothing to reset safely.
-    warn(`[wsl-move] Could not read the move journal for recovery: ${describe(error)}`)
-    return result
-  }
-  for (const cutover of inFlight) {
-    try {
-      const destinationUnregistered =
-        cutover.phase === WSL_MOVE_COMMIT_REQUEST_PHASE && isDistroRegistered
-          ? (await isDistroRegistered(
-              cutover.manifest.source.distro,
-              cutover.manifest.source.distroGuid
-            ).catch(() => null)) === false
-          : false
-      const outcome = await resetWslMoveToZero(
-        { userDataPath, destination: null, destinationUnregistered },
-        cutover.migrationId
-      )
-      if (outcome.outcome === 'reset') {
-        result.reset.push(cutover.migrationId)
-      } else {
-        result.waitingForHost.push(cutover.migrationId)
-      }
-    } catch (error) {
-      warn(`[wsl-move] Could not reset interrupted move ${cutover.migrationId}: ${describe(error)}`)
-    }
-  }
-  return result
 }
 
 function describe(error: unknown): string {

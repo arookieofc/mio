@@ -2,11 +2,8 @@ import { mkdtemp } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { removeTree } from '../../../../../shared/file-write/windows-transient-lock-removal'
-import { expect, vi, type Mock } from 'vitest'
-import { computeAgentSessionPayloadFingerprint } from '../../../../../shared/agent-session/lifecycle/operations/agent-session-mutation-envelope'
-import type { AgentJournalMessageItem } from '../../../../../shared/agent-session/journal/agent-session-journal-types'
+import { vi, type Mock } from 'vitest'
 import type {
-  AgentSessionMutationEnvelope,
   AgentSessionStatusEvent,
   AgentSessionSubscribeEvent
 } from '../../../../../shared/agent-session/agent-session-wire'
@@ -29,9 +26,6 @@ import {
   HOST_TEST_NOW,
   HOST_TEST_SESSION as SESSION,
   HOST_TEST_THREAD as THREAD,
-  hostTestAttachParams,
-  hostTestMessage,
-  hostTestOperationId,
   resetHostTestOperationIds
 } from './structured-agent-session-host-test-data.test-fixture'
 
@@ -91,26 +85,6 @@ export function acceptedDispatch(): AgentSessionDispatchOutcome {
   }
 }
 
-export function restTestSend(
-  text: string,
-  fence = 1
-): { envelope: AgentSessionMutationEnvelope; body: AgentJournalMessageItem } {
-  const body = hostTestMessage(text)
-  return {
-    body,
-    envelope: {
-      sessionId: SESSION,
-      clientOperationId: hostTestOperationId(),
-      expectedRuntimeFence: fence,
-      payloadFingerprint: computeAgentSessionPayloadFingerprint({
-        method: 'agentSession.send',
-        sessionId: SESSION,
-        fields: { body }
-      })
-    }
-  }
-}
-
 export function readerSaw(events: readonly AgentSessionSubscribeEvent[]) {
   const items = events.flatMap((event) =>
     event.type === 'batch' ? event.batch.items : event.type === 'end' ? [] : event.page.items
@@ -126,14 +100,6 @@ export function readerSaw(events: readonly AgentSessionSubscribeEvent[]) {
     ),
     submissions
   }
-}
-
-export function collectSubscriber(): {
-  events: AgentSessionSubscribeEvent[]
-  emit: (event: AgentSessionSubscribeEvent) => void
-} {
-  const events: AgentSessionSubscribeEvent[] = []
-  return { events, emit: (event) => events.push(event) }
 }
 
 export async function createRestTestRig(
@@ -227,23 +193,6 @@ export async function createRestTestRig(
   return rig
 }
 
-export async function foundRestTestChat(rig: RestTestRig): Promise<void> {
-  const attached = await rig.host.attach(REST_TEST_CALLER, hostTestAttachParams(null))
-  if (!attached.ok) {
-    throw new Error(`attach refused: ${attached.refusal.code}`)
-  }
-  await rig.store.setSessionTabVisibility(SESSION, true)
-  const sent = await rig.host.send(REST_TEST_CALLER, restTestSend('hello', attached.fence))
-  if (!sent.ok) {
-    throw new Error(`send refused: ${sent.refusal.code}`)
-  }
-  await vi.waitFor(() => expect(rig.adapter.dispatch).toHaveBeenCalled())
-}
-
 export function sweepOnce(host: StructuredAgentSessionHost): Promise<void> {
   return host.collaboratorsForTests().lifetime.idleSweep.tick()
-}
-
-export function sweepTicks(count = 6): Promise<void> {
-  return new Promise((resolve) => setTimeout(resolve, SWEEP_INTERVAL_MS * count))
 }

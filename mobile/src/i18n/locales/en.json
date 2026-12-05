@@ -2022,7 +2022,6 @@
       "passed_other": "{{count}} passed",
       "neutral_one": "{{count}} neutral",
       "neutral_other": "{{count}} neutral",
-      "unavailable": "Checks unavailable",
       "stateOpen": "Open",
       "stateMerged": "Merged",
       "stateDraft": "Draft",
@@ -2796,9 +2795,6 @@
       "inCommit": "In this commit"
     },
     "diffReviewScreenModel": {
-      "branch": "Branch",
-      "staged": "Staged",
-      "unstaged": "Unstaged",
       "positionUncommitted": "{{position}} of {{count}} uncommitted",
       "positionInCommit": "{{position}} of {{count}} in this commit",
       "positionViewed": "{{position}} of {{count}} · {{viewedCount}} viewed",

@@ -24,13 +24,6 @@ export function mergeNativeChatMessagesWith(
   return merged
 }
 
-export function mergeNativeChatMessages(
-  existing: readonly NativeChatMessage[],
-  incoming: readonly NativeChatMessage[]
-): NativeChatMessage[] {
-  return mergeNativeChatMessagesWith(existing, incoming, NATIVE_CHAT_SOURCE_PRIORITY)
-}
-
 /** Keep the recent tail without splitting a provider row. A non-positive limit means no cap. */
 export function boundNativeChatWindow(
   messages: readonly NativeChatMessage[],

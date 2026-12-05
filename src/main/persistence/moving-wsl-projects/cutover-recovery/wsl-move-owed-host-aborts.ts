@@ -53,10 +53,6 @@ export function recordWslMoveOwedHostAbort(
   })
 }
 
-export function listWslMoveOwedHostAborts(userDataPath: string): WslMoveOwedHostAbort[] {
-  return owed.list(userDataPath)
-}
-
 /**
  * Aborts each owed stage of this distro on its now-connected host. Only an answer settles one:
  * a failure keeps it for the next move, whose own stage the leftover would refuse anyway.

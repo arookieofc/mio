@@ -611,9 +611,6 @@
       "findOnPage": "Auf Seite suchen",
       "profile": "Profil"
     },
-    "loadStall": {
-      "waitingForHost": "Warte auf {{host}}…"
-    },
     "profileCookieClear": {
       "label": "Cookies",
       "action": "Cookies löschen…",
@@ -1271,12 +1268,9 @@
         "model": "Modell",
         "agentDefault": "Standard des Agenten",
         "effortDefault": "Standard",
-        "savedModel": "Modell aus den Einstellungen: {{value0}}",
         "chatsOnly": "Gilt nur für Chats",
         "terminalsOnly": "Gilt nur für Terminals",
-        "extraArgs": "Zusätzliche CLI-Argumente",
         "launchOptions": "Modell und Berechtigungen",
-        "savedLaunchOptions": "Gespeicherte Optionen: {{value0}}. Ältere Server verwenden ihre eigenen Berechtigungseinstellungen.",
         "effort": "Denkaufwand"
       }
     },
@@ -1429,12 +1423,7 @@
         "modifierOnly": "Eine Taste drücken, nicht nur eine Modifikatortaste.",
         "invalidBindingValue": "Eine Zeichenfolge, ein Array aus Zeichenfolgen, null oder false verwenden.",
         "stringArrayRequired": "Ein Array aus Zeichenfolgen verwenden.",
-        "fileNotObject": "Die Tastenbelegungsdatei muss ein JSON-Objekt enthalten.",
-        "digitIndex": "Wähle eine Zifferntaste 1–9 mit einer Modifikatortaste, z. B. Cmd+1 oder Ctrl+1.",
-        "exampleChord": "Verwende ein Tastenkürzel wie Ctrl+Shift+P oder Cmd+K.",
-        "modOrPlatform": "Verwende entweder Mod oder eine plattformspezifische Modifikatortaste, nicht beides.",
-        "needModifier": "Mindestens eine Modifikatortaste verwenden.",
-        "needNonModifier": "Eine Taste drücken, nicht nur eine Modifikatortaste."
+        "fileNotObject": "Die Tastenbelegungsdatei muss ein JSON-Objekt enthalten."
       },
       "diagnostics": {
         "sectionNotObject": "{{section}} muss ein Objekt sein.",
@@ -1445,18 +1434,6 @@
         "conflictingOverrides": "Benutzerdefinierte Tastenkürzel mit Konflikten wurden ignoriert: {{actions}}.",
         "readFailed": "Tastenbelegungsdatei konnte nicht gelesen werden: {{reason}}"
       },
-      "actions": {
-        "tab": {
-          "newAgentNamed": "Neuer {{agent}}-Tab",
-          "newAgent": "Neuer Agenten-Tab (Standardagent)"
-        }
-      },
-      "filters": {
-        "all": "Alle",
-        "modified": "Geändert",
-        "conflicts": "Konflikte"
-      },
-      "conflict": "{{binding}} steht in Konflikt mit {{titles}}.",
       "groups": {
         "agents": "Agenten",
         "browser": "Browser",
@@ -1681,13 +1658,11 @@
         "notInstalled": "Mio nicht installiert"
       },
       "noGitHubBots": "Noch keine Bots auf GitHub",
-      "connectorPeopleCount": "{{count}} mit Zugriff",
       "whoCanAsk": "Wer {{bot}} fragen darf",
       "addConnector": "Konnektor hinzufügen",
       "connectorRequests": "{{count}} Anfragen",
       "connectorRequests_one": "{{count}} Anfrage",
       "connectorRequests_other": "{{count}} Anfragen",
-      "connectorOnlyYou": "Nur du",
       "memorySource": "Von {{source}}",
       "notifyCouldNotFinishOnHostDescription": "Die Ausführung einer Automatisierung oder eines Workers schlägt fehl. Nur mit {{host}} gekoppelte Smartphones erhalten die Benachrichtigung.",
       "group": {
@@ -2639,20 +2614,6 @@
           "codebuddy_label": "CodeBuddy",
           "qoder_cn_label": "Qoder CLI China",
           "jcode_label": "Jcode"
-        },
-        "skill": {
-          "cli": {
-            "prerequisite": {
-              "79371593b0": "Mio CLI ist noch nicht im PATH verfügbar",
-              "e99d7dc36f": "Die Registrierung von Mio CLI erfordert Aufmerksamkeit",
-              "2db0bd7515": "Die Registrierung von Mio CLI ist nicht verfügbar",
-              "8d6eedf97e": "Mio CLI konnte nicht im PATH registriert werden.",
-              "0f116999f1": "Vor der Einrichtung die Shell neu starten oder das Verzeichnis von Mio CLI zu PATH hinzufügen.",
-              "15cbedc3e3": "Mio CLI vor der Einrichtung der Agenten-Skills installieren.",
-              "windowsPathUnknown": "Mio konnte den Windows-Benutzer-PATH nicht prüfen",
-              "refreshCliRegistration": "Den CLI-Registrierungsstatus aktualisieren und erneut versuchen."
-            }
-          }
         }
       },
       "remotePairingCopy": {
@@ -2744,9 +2705,7 @@
             "label": {
               "eb052ab0f6": "Finder",
               "f2aa906c95": "Datei-Explorer",
-              "8247848395": "Dateimanager",
-              "85cc2c844c": "In {{name}} öffnen",
-              "57b632c0bd": "Öffnen in "
+              "8247848395": "Dateimanager"
             }
           }
         }
@@ -2883,9 +2842,7 @@
             "forwarded": "Port {{port}} von {{host}} weitergeleitet",
             "opened": "{{address}} im Standardbrowser geöffnet.",
             "otherMachine": "Port {{port}} konnte nicht weitergeleitet werden: Dieser Arbeitsbereich läuft nicht auf {{host}} selbst.",
-            "useSshPorts": "Port {{port}} von {{host}} konnte nicht weitergeleitet werden. Unter „Ports“ weiterleiten und dann erneut versuchen.",
-            "restoredMoved": "Port {{port}} von {{host}} an localhost:{{localPort}} weitergeleitet",
-            "restoredMovedReason": "localhost:{{previousPort}} wird auf diesem Computer bereits verwendet."
+            "useSshPorts": "Port {{port}} von {{host}} konnte nicht weitergeleitet werden. Unter „Ports“ weiterleiten und dann erneut versuchen."
           },
           "forwardedUrl": {
             "openedIpv4": "127.0.0.1:{{port}} statt localhost geöffnet",
@@ -3229,10 +3186,6 @@
         "hostUnavailable": "Der Host der Unterhaltung ist nicht verfügbar.",
         "preparationTimedOut": "Zeitüberschreitung bei der Vorbereitung der Unterhaltung.",
         "noSavedConversation": "Dieser Chat hat keine gespeicherte Unterhaltung zum Kopieren."
-      },
-      "emulator": {
-        "androidSdkNotFound": "Android SDK nicht gefunden. Installiere Android Studio und setze ANDROID_HOME.",
-        "xcodeSimulatorToolsUnavailable": "Die Xcode-Simulator-Tools sind nicht verfügbar. Installiere das vollständige Xcode, öffne es einmal und wähle es dann mit `sudo xcode-select --switch /Applications/Xcode.app/Contents/Developer` aus."
       },
       "rateLimits": {
         "errors": {
@@ -3607,10 +3560,6 @@
         "d43736d09c": "Steuerelemente für den Codekontext",
         "bd7be7b1fd": "Kommentar L",
         "db61d76cd5": "Codekontext wird geladen…",
-        "1257d1435d": "Dateibaum anzeigen",
-        "a341343303": "Review-Kommentar hinzugefügt.",
-        "d1fa2cf888": "Ohne PR-Head-SHA ist kein Kommentar möglich.",
-        "829674460a": "Der Diff ist nicht verfügbar, da die Commit-SHAs des PRs fehlen.",
         "af924014f8": "Angesehen",
         "70e84e3d0b": "Keine passenden Prüfer.",
         "1ffce94a8b": "Alle anderen",
@@ -3650,11 +3599,6 @@
         "136542c9ba": ":L{{value0}}",
         "283699bc82": "Die Antwort konnte nicht veröffentlicht werden.",
         "d1c0dad471": "-L{{value0}}",
-        "31770bef03": "Nebeneinander",
-        "6e43a16435": "Untereinander",
-        "d00a0a7f8f": "Alle einklappen",
-        "3c19ec3069": "Alle ausklappen",
-        "b0b09778c8": "Der Review-Kommentar konnte nicht hinzugefügt werden.",
         "3f79ffc8b7": "Die PR-Details öffnen, um die aktuellen Prüfer anzuzeigen.",
         "5c1c973855": "Prüfer entfernen",
         "commentTooLarge": "Der Kommentar ist zu groß, um ihn sicher zu senden.",
@@ -3690,7 +3634,6 @@
         "dcb3c546fe": "Erneut versuchen",
         "85a2b66f54": "Dateien auf GitHub öffnen",
         "86d84a17ca": "Review-Kommentar hinzufügen",
-        "d9fa90b625": "Der Diff konnte nicht geladen werden.",
         "4aecf121e7": "Schließen",
         "8812225174": "Erneut öffnen",
         "09d67a0f9b": "Pull Request konnte nicht geschlossen werden",
@@ -3698,8 +3641,6 @@
         "00f55cc17b": "Für diesen Pull Request ist kein Zugriff auf das Repository verfügbar.",
         "reactionCount_one": "{{count}} Reaktion „{{reaction}}“",
         "reactionCount_other": "{{count}} Reaktionen „{{reaction}}“",
-        "filesViewed_one": "{{viewed}} / {{count}} Datei angesehen",
-        "filesViewed_other": "{{viewed}} / {{count}} Dateien angesehen",
         "updatedRelativeTime": "aktualisiert {{time}}",
         "authorOpenedThisIssue": "<author/> hat dieses Issue geöffnet",
         "middotUpdatedRelativeTime": "· aktualisiert {{time}}",
@@ -4105,9 +4046,7 @@
         "ae9a38fd4a": "Prüfer {{value0}} entfernen",
         "acbd110867": "Prüfer werden geladen",
         "00d3be6bcd": "Prüfer",
-        "f4a4b3fd9f": "Diese Dateien kürzlich bearbeitet",
         "41d275d3ec": "Review von {{value0}} anfordern",
-        "36b514a457": "Review-Anfrage an {{value0}} zurücknehmen",
         "c798fa0ec7": "Prüfer konnte nicht entfernt werden",
         "1e6d089420": "Prüfer entfernt",
         "2c1d93da43": "Prüfer entfernt",
@@ -4188,7 +4127,6 @@
         "activityMidReply": "Wurde während einer Antwort unterbrochen",
         "activitySubagentOne": "Unteragent aktiv: {{value0}}",
         "activityMonitorOne": "Wird überwacht: {{value0}}",
-        "workspaceSelectedCount": "{{value0}} von {{value1}}",
         "collapseNode": "{{value0}} einklappen",
         "expandNode": "{{value0}} ausklappen",
         "activitySubagentCount_one": "{{count}} Unteragent läuft",
@@ -5151,7 +5089,6 @@
             "dirtyGit": "Git mit Änderungen",
             "unpushedCommits": "Nicht gepushte Commits",
             "gitUnknown": "Git unbekannt",
-            "gitStatusUnknown": "Git-Status unbekannt",
             "noUnpushedCommits": "Keine nicht gepushten Commits",
             "unpushedCommitsCount": "Nicht gepushte Commits: {{value0}}",
             "uncommittedChanges": "Nicht committete Änderungen",
@@ -5198,16 +5135,6 @@
         "dialog": {
           "f26c4baeda": "Schließen",
           "minimize": "Minimieren"
-        },
-        "repo": {
-          "multi": {
-            "combobox": {
-              "4471d4a1c0": "Keine Projekte entsprechen der Suche.",
-              "bfd8ce21c6": "Alle Projekte",
-              "a58a0cd100": "Projekte suchen…",
-              "65a3dae41d": "Keine Projekte"
-            }
-          }
         },
         "sheet": {
           "1189e9fe0a": "Schließen"
@@ -8399,7 +8326,6 @@
           "runtimeHostProject": "Projekt auf {{hostName}}"
         },
         "newExternalWorktreesInboxActions": {
-          "a11c2f6d89": "Externe Worktrees konnten nicht weiter ausgeblendet werden. Erneut versuchen.",
           "b7e4d1a062": "Externe Worktrees konnten nicht importiert werden. Erneut versuchen.",
           "c94f0b3a15": "Externe Worktrees konnten nicht dauerhaft ausgeblendet werden. Erneut versuchen."
         },
@@ -8765,9 +8691,6 @@
           "showMore_other": "{{count}} weitere Zeilen anzeigen"
         },
         "projectOrderSaveFailed": "Die vollständige Projektreihenfolge konnte nicht gespeichert werden",
-        "workspaceKanbanStatusLane": {
-          "newWorkspaceInStatus": "Neuer Arbeitsbereich in {{status}}"
-        },
         "AddProjectMenu": {
           "changeProjectHost": "Projekt-Host: {{host}}",
           "projectHost": "Projekt-Host",
@@ -10279,11 +10202,6 @@
           "d2e00809e4": "Wechseln",
           "05e0fc3ebf": "Wechseln zu",
           "b2290ed203": "Mio fokussiert diesen Host und lädt seine Projekte. Bestehende Terminals und Browser-Tabs auf anderen Hosts bleiben aktiv.",
-          "9a91c4a0eb": "Kompatibel",
-          "86ed75bec8": "Server aktualisieren",
-          "62ac182a27": "Client aktualisieren",
-          "c8791efc45": "Status nicht verfügbar",
-          "5120beaac6": "Wird geprüft…",
           "b07070ed3c": "Kein Server verbunden",
           "99ac81fb43": "Zu {{value0}} gewechselt.",
           "b5b5114cb0": "{{value0}} entfernt.",
@@ -15403,7 +15321,6 @@
             "286dbda4d6": "Erneut versuchen",
             "476b77745b": "Basisreferenz ändern",
             "ed34038d0d": "Branch-Vergleich aktualisieren",
-            "493f963029": "Basisreferenz ändern",
             "a9bf7c171a": "Commit fehlgeschlagen",
             "011f9713fc": "Commit blockiert",
             "cc199ccc5f": "Weitere Commit- und Remote-Aktionen",
@@ -15585,9 +15502,6 @@
             "branchFilesChangedVsBase_other": "{{count}} Dateien gegenüber {{ref}} geändert",
             "noteCount_one": "{{count}} Notiz",
             "noteCount_other": "{{count}} Notizen",
-            "comparingAgainstRef": "Vergleich mit {{ref}}",
-            "commitsAheadShort_one": "{{count}} voraus",
-            "commitsAheadShort_other": "{{count}} voraus",
             "unresolvedConflictOfKind": "Ungelöster Konflikt ({{kind}})",
             "unresolvedConflict": "Ungelöster Konflikt",
             "locallyResolvedConflictOfKind": "Konflikt lokal gelöst ({{kind}})",
@@ -16257,12 +16171,6 @@
                       "7a04c6f8b3": "Generiert"
                     }
                   }
-                }
-              },
-              "compare": {
-                "summary": {
-                  "commitsAhead_one": "{{count}} Commit vor {{ref}}",
-                  "commitsAhead_other": "{{count}} Commits vor {{ref}}"
                 }
               },
               "conflict": {
@@ -18142,7 +18050,6 @@
           "invalidSyntax": "Ungültige Mermaid-Syntax"
         },
         "MonacoEditor": {
-          "68cb83f4a7": "Notiz zum ausgewählten Text hinzufügen",
           "largePasteTooLarge": "Der einzufügende Inhalt ist zu groß."
         },
         "NotesSendMenu": {
@@ -18632,12 +18539,6 @@
           "commitWithSubject": "Commit {{ref}}: {{subject}}",
           "commit": "Commit {{ref}}",
           "commitDiffFallback": "Commit-Diff"
-        },
-        "conflictMarkers": {
-          "currentChange": "Aktuelle Änderung",
-          "commonAncestor": "Gemeinsamer Vorgänger",
-          "incomingChange": "Eingehende Änderung",
-          "endConflict": "Konfliktende"
         },
         "richMarkdownImageInsert": {
           "hostUnverified": "Der zuständige Host für diese Datei konnte nicht ermittelt werden. Datei erneut öffnen und noch einmal versuchen."
@@ -23349,8 +23250,6 @@
           "measuringSizesProgress": "{{value0}}/{{value1}} werden erfasst",
           "measuringSizes": "Größen werden erfasst",
           "measureSizesFailed": "Arbeitsbereichsgrößen konnten nicht erfasst werden",
-          "gitStatusCheckFailed": "Prüfung des Git-Status fehlgeschlagen",
-          "gitStatusUnverified": "Git-Status konnte nicht verifiziert werden",
           "deleteAnyway": "Trotzdem löschen",
           "appliedFilters": "Angewendete Filter",
           "removeFilter": "Filter {{value0}} entfernen",
@@ -26841,26 +26740,6 @@
       "other": "Sonstiger gespeicherter App-Zustand"
     },
     "startupFailure": {
-      "noneFound": "(keine gefunden)",
-      "sqlitePath": "SQLite-Pfad: {{path}}",
-      "sectionsDamaged": "Ein Teil des gespeicherten Zustands dieses Profils ist beschädigt: {{sections}}. Alles andere ist intakt.",
-      "repairCommand": "Beenden Sie Mio und führen Sie dann `{{command}}` aus, um nur die beschädigten Teile zu reparieren und alles andere beizubehalten. Mio bewahrt eine Kopie der beschädigten Datei auf.",
-      "restoreWholeBackup": "Um stattdessen eine vollständige Sicherungskopie wiederherzustellen, zuerst `{{exportsCommand}}` und dann `{{rollbackCommand}}` ausführen.",
-      "sqliteUnreadable": "Mio kann das aktive Profil nicht sicher öffnen, da sein SQLite-Zustand nicht lesbar ist.",
-      "legacyJsonPath": "Pfad der alten JSON-Datei: {{path}}",
-      "retainedBackups": "Aufbewahrte SQLite-Sicherungskopien:",
-      "retainedExports": "Aufbewahrte JSON-Exporte:",
-      "chooseRecoveryArtifact": "Mio beenden, dann `{{command}}` ausführen und einen nachweislich intakten Wiederherstellungsstand auswählen.",
-      "restoreCommands": "SQLite mit `{{backupCommand}}` oder einen JSON-Export mit `{{revisionCommand}}` wiederherstellen.",
-      "authorityAmbiguous": "Mio kann nicht sicher bestimmen, welcher Profilzustand maßgeblich ist: {{detail}}",
-      "authorityBothPreserved": "Ein älterer Build könnte die JSON-Datei geändert haben. Beide Kopien bleiben erhalten; keine wird automatisch ausgewählt.",
-      "authorityCopyFirst": "Mio beenden und das Profilverzeichnis kopieren, bevor ausgewählt wird, welcher Zustand beibehalten werden soll.",
-      "authorityKeepJson": "Um die aktuelle JSON-Datei einschließlich der Änderungen aus einem älteren Build beizubehalten, `{{command}}` ausführen. Dabei werden beide Kopien archiviert, ohne ihre Inhalte zusammenzuführen.",
-      "authorityInspect": "`{{command}}` ausführen, um die aufbewahrten Wiederherstellungspunkte zu prüfen.",
-      "authorityRestore": "`{{backupCommand}}` oder `{{revisionCommand}}` erst verwenden, nachdem der wiederherzustellende Zustand ausgewählt wurde.",
-      "newerSchema": "Dieses Profil wurde mit einer neueren Version von Mio gespeichert. Mit dieser oder einer noch neueren Version öffnen. Das Profil wurde nicht verändert.",
-      "revisionConflict": "Das aktive Profil wurde während des Starts von Mio geändert. Andere Mio-Prozesse schließen, die dieses Profil verwenden, und Mio dann neu starten.",
-      "writerUnavailable": "Mio konnte die Profilspeicherung nicht starten. Mio neu starten; falls das Problem weiterhin besteht, diesen Build reparieren oder neu installieren.",
       "publicationUnavailable": "Mio konnte den Profilzustand nicht sicher in {{directory}} speichern.",
       "publicationNeedsHardLinks": "Dieser Speicherort muss Hardlinks unterstützen, und Mio benötigt die Berechtigung, sie zu erstellen.",
       "publicationMoveData": "Mio und miod schließen, bevor die Ordnerberechtigungen geprüft werden oder das gesamte Mio-Datenverzeichnis auf ein beschreibbares lokales Dateisystem mit Hardlink-Unterstützung wie APFS, NTFS oder ext4 verschoben wird.",

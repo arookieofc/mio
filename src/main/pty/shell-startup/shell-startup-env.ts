@@ -263,7 +263,3 @@ export function readSessionShellStartupEnvVar(
     sessionEnv?.XDG_CONFIG_HOME ?? process.env.XDG_CONFIG_HOME
   )
 }
-
-export function __resetShellStartupEnvCache(): void {
-  cache.clear()
-}

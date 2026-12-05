@@ -47,14 +47,6 @@ export function resolveSameIdSurvivingHostId(
   )
 }
 
-export function preservesSameIdRendererState(
-  state: ReturnType<WorktreeSliceGet>,
-  worktreeId: string,
-  requiredExecutionHostId: ExecutionHostId | null
-): boolean {
-  return resolveSameIdSurvivingHostId(state, worktreeId, requiredExecutionHostId) !== null
-}
-
 export function dropConfirmedHostRow(
   set: WorktreeSliceSet,
   worktreeId: string,

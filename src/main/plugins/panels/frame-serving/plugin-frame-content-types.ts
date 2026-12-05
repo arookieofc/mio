@@ -34,9 +34,6 @@ const MIME_TYPES: Record<string, string> = {
   '.webm': 'video/webm'
 }
 
-export const HTML_CONTENT_TYPE = 'text/html; charset=utf-8'
-export const JAVASCRIPT_CONTENT_TYPE = 'text/javascript; charset=utf-8'
-
 export function pluginFrameContentType(path: string): string {
   return MIME_TYPES[extname(path).toLowerCase()] ?? 'application/octet-stream'
 }

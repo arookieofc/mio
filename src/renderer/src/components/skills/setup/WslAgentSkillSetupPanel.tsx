@@ -3,7 +3,6 @@ import { SkillSetupRow } from './SkillSetupRow'
 // COMPAT(wsl-bridge): removed when WSL runs as an miod host.
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Loader2, RefreshCw, Terminal } from 'lucide-react'
-import { toast } from 'sonner'
 import { IntegrationStatusPill } from '../../integrations/presentation/integration-status-pill'
 import { SkillFreshnessStatusPill } from '../freshness/SkillFreshnessStatusPill'
 import { OnboardingInlineCommandTerminal } from '../../onboarding/OnboardingInlineCommandTerminal'
@@ -22,6 +21,7 @@ import {
 import { isMioCliAvailableOnPath } from '@/lib/skills/installation/agent-skill-cli-prerequisite'
 import { cn } from '@/lib/class-names'
 import { useTranslate } from '@/i18n/use-translate'
+import { copyTextWithErrorToast } from '@/components/clipboard/copy-text-with-toast'
 
 export function WslAgentSkillSetupPanel({
   title,
@@ -186,23 +186,15 @@ export function WslAgentSkillSetupPanel({
     }
   }
 
-  const copyActiveCommand = async (): Promise<void> => {
-    try {
-      await window.api.ui.writeClipboardText(openTerminalCommand)
-      toast.success(
-        t('auto.components.settings.AgentSkillSetupPanel.copiedCommand', 'Copied command.')
+  const copyActiveCommand = (): Promise<void> =>
+    copyTextWithErrorToast(
+      openTerminalCommand,
+      t('auto.components.settings.AgentSkillSetupPanel.copiedCommand', 'Copied command.'),
+      t(
+        'auto.components.settings.AgentSkillSetupPanel.failedToCopyCommand',
+        'Failed to copy command.'
       )
-    } catch (error) {
-      toast.error(
-        error instanceof Error
-          ? error.message
-          : t(
-              'auto.components.settings.AgentSkillSetupPanel.failedToCopyCommand',
-              'Failed to copy command.'
-            )
-      )
-    }
-  }
+    )
 
   const statusPill =
     setupCommandFailedCode !== null ? (

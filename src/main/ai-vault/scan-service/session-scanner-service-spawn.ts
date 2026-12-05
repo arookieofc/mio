@@ -1,24 +1,13 @@
 import { localAiVaultScanRoots } from '../discovery/ai-vault-scan-roots'
-import type { SessionSearchHostScope } from '../../ai-vault-search/session-search-service'
 import { fork, type ChildProcess } from 'node:child_process'
 import { existsSync } from 'node:fs'
 import { totalmem } from 'node:os'
-import type {
-  AiVaultSearchRequest,
-  AiVaultSearchResponse,
-  AiVaultSearchStatus
-} from '../../../shared/ai-vault/search/ai-vault-search-types'
-import type {
-  AiVaultListResult,
-  AiVaultSubagentListResult,
-  AiVaultFirstUserPromptResult as ReadAiVaultFirstUserPromptResult
-} from '../../../shared/ai-vault/contracts/ai-vault-types'
+import type { AiVaultListResult } from '../../../shared/ai-vault/contracts/ai-vault-types'
 import type {
   AiVaultSessionTitleRequest,
   AiVaultSessionTitlesResult
 } from '../../../shared/ai-vault/contracts/ai-vault-session-title'
 import { withSpan } from '../../observability/tracer'
-import type { ReadAiVaultFirstUserPromptArgs } from '../prompts/session-first-user-prompt-read'
 
 import { sessionSearchServiceInit } from '../../ai-vault-search/session-search-service-init'
 import { getSessionParseCachePersistenceOptions } from '../parse-cache/session-parse-cache-persistence'
@@ -28,9 +17,7 @@ import { getAiVaultServiceEntryPath } from './session-scanner-service-entry-path
 import { lowerAiVaultServicePriority } from './session-scanner-service-priority'
 import type {
   AiVaultServiceResultValue,
-  AiVaultServiceScanOptions,
-  AiVaultServiceSubagentRequest,
-  AiVaultSessionSearchInit
+  AiVaultServiceScanOptions
 } from './session-scanner-service-protocol'
 import {
   requestLocalAiVaultScan,
@@ -121,67 +108,10 @@ export function resolveAiVaultSessionTitlesInService(
   return getSharedClient().request({ type: 'request', operation: 'titles', requests }, signal)
 }
 
-export function listAiVaultSubagentSessionsInService(
-  request: AiVaultServiceSubagentRequest,
-  signal?: AbortSignal
-): Promise<AiVaultSubagentListResult> {
-  return getSharedClient().request({ type: 'request', operation: 'subagents', request }, signal)
-}
-
-export function readAiVaultFirstUserPromptInService(
-  request: ReadAiVaultFirstUserPromptArgs,
-  signal?: AbortSignal
-): Promise<ReadAiVaultFirstUserPromptResult> {
-  return getSharedClient().request({ type: 'request', operation: 'firstPrompt', request }, signal)
-}
-
-export function searchSessionsInService(
-  request: AiVaultSearchRequest,
-  hostScope?: SessionSearchHostScope
-): Promise<AiVaultSearchResponse> {
-  return getSharedClient().request({
-    type: 'request',
-    operation: 'searchSessions',
-    request,
-    ...(hostScope ? { hostScope } : {})
-  })
-}
-
-export function sessionSearchStatusInService(): Promise<AiVaultSearchStatus> {
-  return getSharedClient().request({
-    type: 'request',
-    operation: 'searchStatus'
-  })
-}
-
-export function reconcileSessionSearchInService(): Promise<void> {
-  return getSharedClient().request({
-    type: 'request',
-    operation: 'searchReconcile'
-  })
-}
-
-export function clearSessionSearchInService(): Promise<void> {
-  return getSharedClient().request({
-    type: 'request',
-    operation: 'searchClear'
-  })
-}
-
-export function updateSessionSearchInService(init: AiVaultSessionSearchInit): void {
-  getSharedClient().updateSessionSearch(init)
-}
-
 export function invalidateAiVaultServiceCache(paths: string[]): Promise<void> {
   return sharedClient?.invalidate(paths) ?? Promise.resolve()
 }
 
 export function clearAiVaultServiceRestartCircuit(): void {
   sharedClient?.clearRestartCircuit()
-}
-
-export function resetAiVaultScannerServiceForTests(): void {
-  sharedClient?.dispose()
-  sharedClient = null
-  idleTimeoutMs = undefined
 }
