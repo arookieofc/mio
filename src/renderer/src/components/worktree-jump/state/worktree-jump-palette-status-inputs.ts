@@ -4,23 +4,41 @@ import type { AppState } from '@/store/types'
 export type PaletteStatusInputsState = Pick<
   AppState,
   | 'agentStatusByPaneKey'
+  | 'paneForegroundAgentByPaneKey'
   | 'runtimePaneTitlesByTabId'
   | 'ptyIdsByTabId'
   | 'terminalLayoutsByTabId'
   | 'tabsByWorktree'
+  | 'unifiedTabsByWorktree'
+  | 'browserTabsByWorktree'
+  | 'browserPagesByWorkspace'
+  | 'activeTabIdByWorktree'
+  | 'activeGroupIdByWorktree'
+  | 'groupsByWorktree'
+  | 'lastVisitedAtByWorktreeId'
   | 'unreadTerminalTabs'
   | 'unreadAgentCompletionPanes'
 >
 
 export type PaletteStatusInputs = Pick<
   PaletteStatusInputsState,
-  'ptyIdsByTabId' | 'terminalLayoutsByTabId' | 'tabsByWorktree'
+  | 'ptyIdsByTabId'
+  | 'terminalLayoutsByTabId'
+  | 'tabsByWorktree'
+  | 'unifiedTabsByWorktree'
+  | 'browserTabsByWorktree'
+  | 'browserPagesByWorkspace'
+  | 'activeTabIdByWorktree'
+  | 'activeGroupIdByWorktree'
+  | 'groupsByWorktree'
+  | 'lastVisitedAtByWorktreeId'
 >
 
 /** The hottest maps, read as a snapshot rather than subscribed. See `selectPaletteIndexStatusSnapshot`. */
 export type PaletteIndexStatusSnapshot = Pick<
   PaletteStatusInputsState,
   | 'agentStatusByPaneKey'
+  | 'paneForegroundAgentByPaneKey'
   | 'runtimePaneTitlesByTabId'
   | 'unreadTerminalTabs'
   | 'unreadAgentCompletionPanes'
@@ -28,6 +46,7 @@ export type PaletteIndexStatusSnapshot = Pick<
 
 const EMPTY_PALETTE_INDEX_STATUS: PaletteIndexStatusSnapshot = Object.freeze({
   agentStatusByPaneKey: acceptedAgentStatuses(Object.entries({})),
+  paneForegroundAgentByPaneKey: {},
   runtimePaneTitlesByTabId: {},
   unreadTerminalTabs: {},
   unreadAgentCompletionPanes: {}
@@ -35,7 +54,14 @@ const EMPTY_PALETTE_INDEX_STATUS: PaletteIndexStatusSnapshot = Object.freeze({
 
 /** Snapshot hot status/unread maps for index, filters and recent order together at open; PaletteLiveStatusProvider dots own live churn. */
 export function selectPaletteIndexStatusSnapshot(
-  s: PaletteStatusInputsState,
+  s: Pick<
+    AppState,
+    | 'agentStatusByPaneKey'
+    | 'paneForegroundAgentByPaneKey'
+    | 'runtimePaneTitlesByTabId'
+    | 'unreadTerminalTabs'
+    | 'unreadAgentCompletionPanes'
+  >,
   active: boolean
 ): PaletteIndexStatusSnapshot {
   if (!active) {
@@ -43,6 +69,7 @@ export function selectPaletteIndexStatusSnapshot(
   }
   return {
     agentStatusByPaneKey: s.agentStatusByPaneKey,
+    paneForegroundAgentByPaneKey: s.paneForegroundAgentByPaneKey,
     runtimePaneTitlesByTabId: s.runtimePaneTitlesByTabId,
     unreadTerminalTabs: s.unreadTerminalTabs,
     unreadAgentCompletionPanes: s.unreadAgentCompletionPanes
@@ -53,12 +80,19 @@ export function selectPaletteIndexStatusSnapshot(
 export const EMPTY_PALETTE_STATUS_INPUTS: PaletteStatusInputs = Object.freeze({
   ptyIdsByTabId: {},
   terminalLayoutsByTabId: {},
-  tabsByWorktree: {}
+  tabsByWorktree: {},
+  unifiedTabsByWorktree: {},
+  browserTabsByWorktree: {},
+  browserPagesByWorkspace: {},
+  activeTabIdByWorktree: {},
+  activeGroupIdByWorktree: {},
+  groupsByWorktree: {},
+  lastVisitedAtByWorktreeId: {}
 })
 
 /** Keep tab membership and PTY liveness live through close animation; hot status maps stay in the open-time snapshot. */
 export function selectPaletteStatusInputs(
-  s: PaletteStatusInputsState,
+  s: PaletteStatusInputs,
   active: boolean
 ): PaletteStatusInputs {
   if (!active) {
@@ -67,6 +101,13 @@ export function selectPaletteStatusInputs(
   return {
     ptyIdsByTabId: s.ptyIdsByTabId,
     terminalLayoutsByTabId: s.terminalLayoutsByTabId,
-    tabsByWorktree: s.tabsByWorktree
+    tabsByWorktree: s.tabsByWorktree,
+    unifiedTabsByWorktree: s.unifiedTabsByWorktree,
+    browserTabsByWorktree: s.browserTabsByWorktree,
+    browserPagesByWorkspace: s.browserPagesByWorkspace,
+    activeTabIdByWorktree: s.activeTabIdByWorktree,
+    activeGroupIdByWorktree: s.activeGroupIdByWorktree,
+    groupsByWorktree: s.groupsByWorktree,
+    lastVisitedAtByWorktreeId: s.lastVisitedAtByWorktreeId
   }
 }

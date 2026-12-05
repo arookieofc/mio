@@ -29,8 +29,6 @@ import type { Worktree } from '../../../../../shared/worktree/types'
 
 const NO_WORKTREES_BY_REPO: AppState['worktreesByRepo'] = {}
 const NO_WORKSPACES: Worktree[] = []
-const NO_UNIFIED_TABS: AppState['unifiedTabsByWorktree'] = {}
-const NO_BROWSER_PAGES: AppState['browserPagesByWorkspace'] = {}
 const NO_OPEN_FILES: AppState['openFiles'] = []
 
 export function useWorktreeJumpPaletteStoreState({
@@ -94,7 +92,18 @@ export function useWorktreeJumpPaletteStoreState({
   const pluginCommands = usePluginCommands()
   const pluginNewFiles = usePluginNewFiles()
   const paletteStatusInputsActive = (visible || lingering) && resultsReady
-  const { ptyIdsByTabId, terminalLayoutsByTabId, tabsByWorktree } = useAppStore(
+  const {
+    ptyIdsByTabId,
+    terminalLayoutsByTabId,
+    tabsByWorktree,
+    unifiedTabsByWorktree,
+    browserTabsByWorktree,
+    browserPagesByWorkspace,
+    activeTabIdByWorktree,
+    activeGroupIdByWorktree,
+    groupsByWorktree,
+    lastVisitedAtByWorktreeId
+  } = useAppStore(
     useShallow((state) => selectPaletteStatusInputs(state, paletteStatusInputsActive))
   )
   const { prCache, issueCache, hostedReviewCache } = useAppStore(
@@ -108,18 +117,10 @@ export function useWorktreeJumpPaletteStoreState({
   )
   const activeTabType = useAppStore((state) => state.activeTabType)
   const activeTabId = useAppStore((state) => state.activeTabId)
-  const activeTabIdByWorktree = useAppStore((state) => state.activeTabIdByWorktree)
   const activeFileId = useAppStore((state) => state.activeFileId)
   const activeFileIdByWorktree = useAppStore((state) => state.activeFileIdByWorktree)
   const activeTabTypeByWorktree = useAppStore((state) => state.activeTabTypeByWorktree)
   const activeBrowserTabId = useAppStore((state) => state.activeBrowserTabId)
-  const browserTabsByWorktree = useAppStore((state) => state.browserTabsByWorktree)
-  const browserPagesByWorkspace = useAppStore((state) =>
-    resultsReady ? state.browserPagesByWorkspace : NO_BROWSER_PAGES
-  )
-  const unifiedTabsByWorktree = useAppStore((state) =>
-    resultsReady ? state.unifiedTabsByWorktree : NO_UNIFIED_TABS
-  )
   const structuredChatSleptAtByPaneKey = useAppStore(
     (state) => state.structuredChatSleptAtByPaneKey
   )
@@ -130,17 +131,15 @@ export function useWorktreeJumpPaletteStoreState({
   )
   const {
     agentStatusByPaneKey,
+    paneForegroundAgentByPaneKey,
     runtimePaneTitlesByTabId,
     unreadTerminalTabs,
     unreadAgentCompletionPanes
   } = paletteIndexStatus
   const openFiles = useAppStore((state) => (resultsReady ? state.openFiles : NO_OPEN_FILES))
-  const activeGroupIdByWorktree = useAppStore((state) => state.activeGroupIdByWorktree)
-  const groupsByWorktree = useAppStore((state) => state.groupsByWorktree)
   const sleepingAgentSessionsByPaneKey = useAppStore(
     (state) => state.sleepingAgentSessionsByPaneKey
   )
-  const paneForegroundAgentByPaneKey = useAppStore((state) => state.paneForegroundAgentByPaneKey)
   const settings = useAppStore((state) => state.settings)
   const worktreeVisibilityDefaultsByHost = useAppStore(
     (state) => state.worktreeVisibilityDefaultsByHost
@@ -162,7 +161,6 @@ export function useWorktreeJumpPaletteStoreState({
   const alwaysShowDefaultBranchWorkspace = useAppStore(
     (state) => state.alwaysShowDefaultBranchWorkspace
   )
-  const lastVisitedAtByWorktreeId = useAppStore((state) => state.lastVisitedAtByWorktreeId)
   const workspacePortScan = useAppStore((state) => state.workspacePortScan?.result ?? null)
   const openNewBrowserTabInActiveWorkspace = useAppStore(
     (state) => state.openNewBrowserTabInActiveWorkspace
