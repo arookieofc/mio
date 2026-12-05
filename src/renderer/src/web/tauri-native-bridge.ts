@@ -1,3 +1,4 @@
+import type { PreloadApi } from '../../../shared/desktop-api/api-types'
 import { invokeNative, isTauriNativeHost } from './tauri-native-host'
 import { createTauriNativeRepositoriesApi } from './tauri-native-repositories-api'
 import {
@@ -9,6 +10,8 @@ import { createTauriNativeCliApi } from './tauri-native-cli-api'
 import { createTauriNativeUiApi } from './tauri-native-ui-api'
 import { createTauriNativeSettingsApi } from './tauri-native-settings-api'
 import { createTauriNativeBrowserApi } from './tauri-native-browser-api'
+import { createTauriPtyApi } from './preload-api/web-tauri-pty-api'
+import { createRuntimePtyQueryApi } from './preload-api/web-terminal-runtime-queries'
 
 export { createTauriNativeFilesystemDropApi } from './tauri-native-filesystem-drop-api'
 export { createTauriNativeFilesystemApi } from './tauri-native-filesystem-api'
@@ -85,6 +88,7 @@ export function createTauriNativePreloadApi(): {
   ui?: ReturnType<typeof createTauriNativeUiApi>
   settings?: ReturnType<typeof createTauriNativeSettingsApi>
   browser?: ReturnType<typeof createTauriNativeBrowserApi>
+  pty?: Partial<PreloadApi['pty']>
   platform?: ReturnType<typeof createTauriNativePlatformNamespaceApi>['platform']
   app?: ReturnType<typeof createTauriNativeAppNamespaceApi>['app']
   repos?: ReturnType<typeof createTauriNativeRepositoriesApi>['repos']
@@ -102,6 +106,10 @@ export function createTauriNativePreloadApi(): {
     ...(ui ? { ui } : {}),
     ...(settings ? { settings } : {}),
     ...(browser ? { browser } : {}),
+    pty: {
+      ...createTauriPtyApi(),
+      ...createRuntimePtyQueryApi()
+    },
     ...createTauriNativePlatformNamespaceApi(),
     ...createTauriNativeAppNamespaceApi(),
     ...createTauriNativeRepositoriesApi(),
