@@ -1,5 +1,9 @@
 import type { MioSessionId } from '../../../../../shared/agent-session/identity/mio-session-address'
 import type { AutomationPipeline } from '../../../../../shared/automations/automation-pipeline'
+import type {
+  GitHubWorkflowEvidence,
+  GitHubWorkflowIssue
+} from '../../../../../shared/automations/github-workflow-gate'
 import {
   currentWorkerEntryLayout,
   resolveWorkerThreadEntryPath
@@ -8,10 +12,12 @@ import { WorkerThreadRequestQueue } from '../../../../worker-threads/worker-thre
 import { spawnWorkerThread } from '../../../../worker-threads/worker-thread-spawn'
 import { OrchestrationError } from '../../orchestration-error'
 import type { OrchestrationDb } from '../orchestration-db'
+import type { PipelineRuntimeTarget } from '../../../../../shared/automations/pipeline-runtime'
 import type {
   PipelineCoordinator,
   PipelineRoute,
   PipelineRouteResult,
+  PipelineRuntimeReport,
   PipelineWrite,
   PipelineWriteRequest,
   PipelineWriteResponse
@@ -75,18 +81,38 @@ export async function createPipelineTasks(
   sessionId: MioSessionId,
   objective: string,
   pipeline: AutomationPipeline,
-  context: string
+  context: string,
+  githubIssue?: GitHubWorkflowIssue,
+  runtimeTarget?: PipelineRuntimeTarget
 ): Promise<void> {
-  await sendPipelineWrite(db, { kind: 'create', runId, sessionId, objective, pipeline, context })
+  await sendPipelineWrite(db, {
+    kind: 'create',
+    runId,
+    sessionId,
+    objective,
+    pipeline,
+    context,
+    githubIssue,
+    runtimeTarget
+  })
 }
 
 export async function routePipelineVisit(
   db: OrchestrationDb,
   run: PipelineCoordinator,
   taskId: string,
-  decision: PipelineRoute
+  decision: PipelineRoute,
+  github?: GitHubWorkflowEvidence,
+  automatic?: PipelineRuntimeReport
 ): Promise<PipelineRouteResult> {
-  const result = await sendPipelineWrite(db, { kind: 'route', run, taskId, decision })
+  const result = await sendPipelineWrite(db, {
+    kind: 'route',
+    run,
+    taskId,
+    decision,
+    github,
+    automatic
+  })
   if (!result) {
     throw new Error('Missing workflow route result.')
   }

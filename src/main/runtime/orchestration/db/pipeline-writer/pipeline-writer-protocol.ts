@@ -1,6 +1,14 @@
 import type { MioSessionId } from '../../../../../shared/agent-session/identity/mio-session-address'
 import type { AutomationPipeline } from '../../../../../shared/automations/automation-pipeline'
+import type {
+  GitHubWorkflowEvidence,
+  GitHubWorkflowIssue
+} from '../../../../../shared/automations/github-workflow-gate'
 import type { RunRow, TaskRow } from '../orchestration-records'
+import type {
+  PipelineRuntimeTarget,
+  PipelineTestEvidence
+} from '../../../../../shared/automations/pipeline-runtime'
 
 export type PipelineCoordinator = Pick<
   RunRow,
@@ -13,8 +21,14 @@ export type PipelineCoordinator = Pick<
 >
 
 export type PipelineRoute = { next: string[] } | { hold: string }
+export type PipelineRuntimeReport = { result: string; test?: PipelineTestEvidence }
 
-export type PipelineRouteResult = { task: TaskRow; stopped: string | undefined }
+export type PipelineRouteResult = {
+  task: TaskRow
+  stopped: string | undefined
+  hold?: string
+  github?: GitHubWorkflowEvidence
+}
 
 export type PipelineWrite =
   | {
@@ -24,8 +38,17 @@ export type PipelineWrite =
       objective: string
       pipeline: AutomationPipeline
       context: string
+      githubIssue?: GitHubWorkflowIssue
+      runtimeTarget?: PipelineRuntimeTarget
     }
-  | { kind: 'route'; run: PipelineCoordinator; taskId: string; decision: PipelineRoute }
+  | {
+      kind: 'route'
+      run: PipelineCoordinator
+      taskId: string
+      decision: PipelineRoute
+      github?: GitHubWorkflowEvidence
+      automatic?: PipelineRuntimeReport
+    }
 
 export type PipelineWriteRequest = {
   id: number

@@ -27234,6 +27234,16 @@
   },
   "automations": {
     "pipeline": {
+      "github": {
+        "passed": "必需检查通过",
+        "failed": "必需检查失败",
+        "pending": "等待检查结果",
+        "merged": "拉取请求已合并",
+        "changed": "拉取请求已有变更",
+        "review": "等待合并审核",
+        "open": "打开拉取请求",
+        "recheck": "重新核验合并"
+      },
       "limitReached": "已达到访问上限，路由停止",
       "notStarted": "已停止，未派发",
       "entry": "入口",

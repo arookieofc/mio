@@ -4,6 +4,7 @@ import { settleActiveDispatchesForTask } from '../dispatch-context/dispatch-comp
 import type { OrchestrationDb } from '../orchestration-db'
 import { remoteHoldOnTask } from '../remote-owned/remote-placements'
 import { retireNeverSentReservation } from '../remote-owned/remote-placement-hold'
+import { managedPipelineTask } from './pipeline-execution'
 import {
   beginLifecycleWriteTransaction,
   commitLifecycleWriteTransaction,
@@ -29,6 +30,9 @@ export function updateTaskStatus(
     if (!task) {
       commitLifecycleWriteTransaction(this.db, transaction)
       return undefined
+    }
+    if (managedPipelineTask(this, task)) {
+      throw new OrchestrationError('task_not_startable', 'This workflow visit is managed by Mio.')
     }
     if (
       (task.status === 'completed' || task.status === 'failed') &&

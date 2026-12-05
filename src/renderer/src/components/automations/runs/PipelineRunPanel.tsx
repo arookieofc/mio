@@ -14,6 +14,7 @@ import type { AutomationRun } from '../../../../../shared/automations/history/au
 import type { AutomationAuthorityRef } from '../../../../../shared/automations/ownership/automation-owner-ref'
 import { getAutomationAuthorityTarget } from '../hosts/automation-host-client'
 
+import { GitHubWorkflowRunEvidence } from './GitHubWorkflowRunEvidence'
 import { PipelineRunTrace, type PipelineRunTasks } from './PipelineRunTrace'
 
 export function PipelineRunPanel({
@@ -73,8 +74,26 @@ export function PipelineRunPanel({
     )
     return () => controller.abort()
   }, [session, run.orchestrationRunId, run.status, workers, authority, target, attempt])
-  const send = async () => {
-    if (!session || sending || !message.trim()) {
+  const pendingMerge = snapshot.pipeline?.stopped
+    ? undefined
+    : snapshot.pipeline?.visits.find(
+        (visit) =>
+          !visit.next &&
+          !visit.rejected &&
+          visit.github?.kind === 'merge' &&
+          visit.github.state === 'pending'
+      )
+  const checkedParent =
+    pendingMerge &&
+    snapshot.pipeline?.visits.find(
+      (visit) => pendingMerge.parents.includes(visit.taskId) && visit.github?.kind === 'checks'
+    )
+  const automaticMerge = snapshot.pipeline?.graph.nodes.find(
+    (node) => node.id === pendingMerge?.nodeId
+  )?.githubGate?.automatic
+  const reviewReportTask = automaticMerge ? checkedParent?.parents[0] : pendingMerge?.taskId
+  const send = async (text: string, clearDraft = false) => {
+    if (!session || sending || !text.trim()) {
       return
     }
     setSending(true)
@@ -83,11 +102,13 @@ export function PipelineRunPanel({
       const pending = sendStructuredAgentSessionMessage({
         sessionId: session,
         target,
-        text: message.trim(),
+        text: text.trim(),
         callerKeepsText: true
       })
       if ((await pending?.outcome) === 'recorded') {
-        setMessage('')
+        if (clearDraft) {
+          setMessage('')
+        }
         setNotice(t('automations.pipeline.sent', 'Message recorded in the coordinator chat.'))
       } else {
         setNotice(
@@ -133,6 +154,22 @@ export function PipelineRunPanel({
           )}
         </p>
       ) : null}
+      {pendingMerge && pendingMerge.github && session && run.status === 'dispatched' && (
+        <GitHubWorkflowRunEvidence
+          evidence={pendingMerge.github}
+          approval={{
+            checks: checkedParent ? checkedParent.github : undefined,
+            report: snapshot.tasks.find((task) => task.id === reviewReportTask)?.result,
+            busy: sending,
+            recheck: automaticMerge
+              ? undefined
+              : () =>
+                  void send(
+                    `Verify the GitHub merge gate for task ${pendingMerge.taskId} in Run ${run.orchestrationRunId} now. Read the current workflow before acting. Use task-route --verify-github. Leave the merge to the user.`
+                  )
+          }}
+        />
+      )}
       {session && (
         <div className="flex flex-col items-start gap-2">
           <Textarea
@@ -145,7 +182,11 @@ export function PipelineRunPanel({
             )}
             onChange={(e) => setMessage(e.target.value)}
           />
-          <Button size="sm" disabled={!message.trim() || sending} onClick={() => void send()}>
+          <Button
+            size="sm"
+            disabled={!message.trim() || sending}
+            onClick={() => void send(message, true)}
+          >
             {t('automations.pipeline.send', 'Send to coordinator')}
           </Button>
           {notice && (

@@ -63,7 +63,12 @@ function definition(automation: Automation) {
 
 function destination(target: RunTarget) {
   if ('bot' in target) {
-    return { cwd: target.cwd, botId: target.bot.id, workspaceId: target.workspaceId }
+    return {
+      cwd: target.cwd,
+      connectionId: target.connectionId,
+      botId: target.bot.id,
+      workspaceId: target.workspaceId
+    }
   }
   return {
     cwd: target.cwd,

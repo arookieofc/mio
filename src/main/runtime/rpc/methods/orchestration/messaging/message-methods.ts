@@ -1,4 +1,5 @@
 import { routePipelineVisit } from '../../../../orchestration/db/pipeline-writer/pipeline-writer-client'
+import { verifyPipelineGitHubGate } from '../../../../orchestration/db/tasks/verify-pipeline-github-gate'
 import { readPipelineExecution } from '../../../../orchestration/db/tasks/pipeline-execution'
 import { ORCHESTRATION_REPLY_METHOD } from './reply-method'
 import { defineOrchestrationMethod } from '../access/orchestration-method-access'
@@ -163,6 +164,9 @@ export const ORCHESTRATION_MESSAGE_METHODS = [
         }
         recordMutationReceipt?.(receipt)
         return receipt
+      }
+      if (params.route && 'verifyGitHub' in params.route) {
+        return verifyPipelineGitHubGate(db, grant.run, params.id!, params.route.pr)
       }
       if (params.route) {
         return routePipelineVisit(db, grant.run, params.id!, params.route)
