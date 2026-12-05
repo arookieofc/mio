@@ -23,7 +23,7 @@ jobs:
   windows:
     if: github.ref == 'refs/heads/main' || github.event_name == 'pull_request'
     runs-on: windows-latest
-    timeout-minutes: 60
+    timeout-minutes: 100
     steps:
       - uses: actions/checkout@v6
         with:
@@ -37,6 +37,21 @@ jobs:
       - uses: ./.github/actions/prepare-windows-cli-launcher
         with:
           arches: x64
+      - name: Restore pinned Windows IDE service
+        id: openidea-cache
+        uses: actions/cache/restore@v5
+        with:
+          path: .cache/openidea-build/*/x86_64-pc-windows-msvc/bin/openidea-server.exe
+          key: mio-openidea-windows-v1-${{ hashFiles('src/shared/editor/openidea-distribution.ts', 'config/scripts/miod-distribution/prebuilds/stage-openidea-server.mjs') }}
+      - name: Build pinned Windows IDE service
+        if: steps.openidea-cache.outputs.cache-hit != 'true'
+        run: node config/scripts/miod-distribution/prebuilds/package-openidea-release.mjs pack out/openidea-release
+      - name: Save pinned Windows IDE service
+        if: steps.openidea-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v5
+        with:
+          path: .cache/openidea-build/*/x86_64-pc-windows-msvc/bin/openidea-server.exe
+          key: ${{ steps.openidea-cache.outputs.cache-primary-key }}
       - name: Build Windows installer
         run: pnpm run build:tauri --bundles nsis
       - name: Verify and stage installer
