@@ -299,6 +299,7 @@ function RightSidebarInner({
     <div
       ref={containerRef}
       data-tools-sidebar={side}
+      hidden={onLeft && !rightSidebarOpen}
       inert={!rightSidebarOpen}
       className={cn(
         'relative flex-shrink-0 flex flex-row',
