@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto'
 import { existsSync, lstatSync, mkdirSync, readFileSync, realpathSync, rmSync } from 'node:fs'
 import { join, resolve, sep } from 'node:path'
 import { z } from 'zod'
+import { lazyZodSchema } from '../../shared/schema/lazy-zod-schema'
 import { getAppEnvironment } from '../../shared/app-lifecycle/app-environment'
 import { writeSecureFile } from '../../shared/secure-storage/secure-file'
 import type {
@@ -20,19 +21,21 @@ const MAX_INLINE_AUTH_BYTES = 64 * 1024
 
 type InlineAuthBaseline = { value: string; selections: Set<string> }
 
-const stateSchema = z.object({
-  accounts: z
-    .array(
-      z.object({
-        id: z.uuid(),
-        label: z.string().min(1).max(120),
-        integrations: z.array(z.string()).max(64),
-        createdAt: z.number()
-      })
-    )
-    .max(64),
-  activeAccountId: z.uuid().nullable()
-})
+const stateSchema = lazyZodSchema(() =>
+  z.object({
+    accounts: z
+      .array(
+        z.object({
+          id: z.uuid(),
+          label: z.string().min(1).max(120),
+          integrations: z.array(z.string()).max(64),
+          createdAt: z.number()
+        })
+      )
+      .max(64),
+    activeAccountId: z.uuid().nullable()
+  })
+)
 
 export class ManagedDataAccountService {
   private pending: Promise<unknown> = Promise.resolve()

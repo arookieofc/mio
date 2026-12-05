@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { lazyZodSchema } from '../../../../shared/schema/lazy-zod-schema'
 import type { JournalReducerState } from '../projection/journal-reducer'
 import { outcomeFormat1Fields } from './journal-outcome-format-1'
 import { outcomeFormat3PauseMarks } from './journal-outcome-format-3'
@@ -8,6 +9,6 @@ import { inputEntrySchema, inputCardSchema } from './journal-outcome-format-2'
 export const fields = {
   ...outcomeFormat1Fields,
   queuePauseMarks: outcomeFormat3PauseMarks,
-  inputEntries: z.array(z.tuple([z.string().min(1), inputEntrySchema])),
-  inputCards: z.array(z.tuple([z.string().min(1), inputCardSchema]))
+  inputEntries: lazyZodSchema(() => z.array(z.tuple([z.string().min(1), inputEntrySchema]))),
+  inputCards: lazyZodSchema(() => z.array(z.tuple([z.string().min(1), inputCardSchema])))
 } satisfies Record<Exclude<keyof JournalReducerState, 'inputs' | 'queries'>, z.ZodType>
