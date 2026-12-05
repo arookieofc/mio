@@ -2216,6 +2216,46 @@
         "open": "Open {{file}}"
       },
       "unreadable": "Saved sign-in or key can’t be opened on this computer"
+    },
+    "orcaImport": {
+      "title": "Import from Orca",
+      "description": "Import settings, interface preferences, keyboard shortcuts, workspaces, and SSH hosts from an existing Orca installation.",
+      "keywords": {
+        "orca": "orca",
+        "import": "import",
+        "migrate": "migrate",
+        "settings": "settings",
+        "workspaces": "workspaces",
+        "shortcuts": "shortcuts",
+        "ssh": "ssh"
+      },
+      "notAvailableItem": "Not found",
+      "categorySettings": "Global settings",
+      "categorySettingsDetail": "Preferences, theme, shell and agent options",
+      "categoryUi": "Interface layout & filters",
+      "categoryUiDetail": "Sidebar widths, grouping, sorting and display flags",
+      "categoryKeybindings": "Keyboard shortcuts",
+      "categoryKeybindingsDetail": "{{overrides}} custom binding(s)",
+      "categoryWorkspaces": "Projects & workspaces",
+      "categoryWorkspacesDetail": "{{repos}} repositories, {{folders}} folders, {{groups}} groups",
+      "categorySsh": "SSH targets",
+      "categorySshDetail": "{{targets}} saved host(s)",
+      "appliedSummary": "Imported from Orca ({{repos}} new repositories, {{folders}} new folders, {{groups}} new groups, {{targets}} new SSH hosts, {{overrides}} shortcut overrides).",
+      "importFailed": "Unable to import from Orca.",
+      "importSuccessToast": "Orca configuration imported",
+      "groupTitle": "Import",
+      "groupDescription": "Bring configuration over from an existing Orca desktop installation.",
+      "sourceDescription": "Reads local Orca configuration without modifying your Orca installation.",
+      "sourceFolderValue": "Folder: {{path}}",
+      "chooseFolder": "Choose folder",
+      "refresh": "Refresh",
+      "checking": "Checking Orca data...",
+      "profileLabel": "Orca profile",
+      "securityNote": "Account tokens, sealed credentials and active runtime locks are skipped automatically.",
+      "importing": "Importing...",
+      "importAction": "Import from Orca",
+      "notFound": "No Orca configuration database or keybindings file was found at this location. Choose another folder if Orca data is stored elsewhere.",
+      "runtimeUnavailable": "Local runtime is unavailable."
     }
   },
   "menu": {
