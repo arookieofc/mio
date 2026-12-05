@@ -63,6 +63,7 @@ mod menu_appearance;
 mod menu_hints;
 mod minidump;
 mod notification_sound;
+mod runtime_pairing_pipe;
 mod runtime_process;
 mod runtime_readiness;
 mod second_instance;
@@ -1333,6 +1334,7 @@ fn main() {
             // local_log_tail::mio_start_local_log_tail,
             // local_log_tail::mio_stop_local_log_tail,
             runtime_process::mio_runtime_pairing,
+            runtime_process::mio_mobile_pairing,
             runtime_process::mio_runtime_status,
             workflow_command::mio_run_workflow_command,
             debug_dap::mio_debug_start,

@@ -1,5 +1,6 @@
 import { MioRuntimeRpcServer } from '../../runtime/rpc/server/runtime-rpc'
 import type { MioRuntimeService } from '../../runtime/mio-runtime'
+import { desktopLauncherChannel } from '../host-lifecycle/miod-lifecycle'
 import type { MiodOptions } from '../serve-startup/miod-start-contract'
 import { resolveMiodWebClientRoot } from '../serve-startup/miod-command-arguments'
 import {
@@ -19,7 +20,9 @@ export function createMiodRuntimeRpcServer(
     userDataPath,
     enableWebSocket: true,
     // Pin operator exposure across restarts; pairing must not silently widen a loopback bind.
-    pinnedBindHost: bindHost,
+    ...(desktopLauncherChannel && options.bind === undefined
+      ? { restoreNetworkExposureFromMobileOnly: true }
+      : { pinnedBindHost: bindHost }),
     serveNetworkSources: {
       allowPublic: options.allowPublic === true,
       refusePublic: options.refusePublic === true,

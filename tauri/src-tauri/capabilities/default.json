@@ -66,6 +66,7 @@
     "allow-mio-cancel-downloaded-folder",
     "allow-mio-import-external-paths",
     "allow-mio-runtime-pairing",
+    "allow-mio-mobile-pairing",
     "allow-mio-runtime-status",
     "allow-mio-browser-create",
     "allow-mio-browser-close",

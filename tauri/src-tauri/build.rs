@@ -77,6 +77,7 @@ fn main() {
             "mio_crash_reports_submit",
             "mio_crash_reports_capture_minidump",
             "mio_runtime_pairing",
+            "mio_mobile_pairing",
             "mio_runtime_status",
             "mio_browser_create",
             "mio_browser_close",

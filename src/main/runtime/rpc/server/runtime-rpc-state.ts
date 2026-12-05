@@ -67,6 +67,7 @@ export class RuntimeRpcState {
   protected readonly preferPinnedWsPort: boolean
   protected readonly requirePinnedWsPort: boolean
   protected readonly exposeNetworkByDefault: boolean
+  protected readonly restoreNetworkExposureFromMobileOnly: boolean
   protected readonly pinnedBindHost: string | null
   protected readonly serveNetworkSources: ServeNetworkSourceOptions | null
   protected webSocketSourceGuard: WebSocketSourceGuard | null = null
@@ -146,6 +147,7 @@ export class RuntimeRpcState {
     preferPinnedWsPort = false,
     requirePinnedWsPort = false,
     exposeNetworkByDefault = false,
+    restoreNetworkExposureFromMobileOnly = false,
     pinnedBindHost,
     serveNetworkSources,
     webClientRoot,
@@ -173,6 +175,7 @@ export class RuntimeRpcState {
     this.preferPinnedWsPort = preferPinnedWsPort
     this.requirePinnedWsPort = requirePinnedWsPort
     this.exposeNetworkByDefault = exposeNetworkByDefault
+    this.restoreNetworkExposureFromMobileOnly = restoreNetworkExposureFromMobileOnly
     this.pinnedBindHost = pinnedBindHost ?? null
     this.serveNetworkSources = serveNetworkSources ?? null
     this.webClientRoot = webClientRoot
@@ -232,6 +235,19 @@ export class RuntimeRpcState {
     } catch {}
     const meta = { runtimeId: this.runtime.getRuntimeId() }
     return errorResponse(id, meta, RUNTIME_IDLE_STOPPED_ERROR_CODE, RUNTIME_IDLE_STOPPED_MESSAGE)
+  }
+
+  protected hasConnectedNetworkDevice(): boolean {
+    return (
+      this.deviceRegistry
+        ?.listDevices()
+        .some(
+          (device) =>
+            device.lastSeenAt > 0 &&
+            device.pairingReach !== 'this-computer' &&
+            (!this.restoreNetworkExposureFromMobileOnly || device.scope === 'mobile')
+        ) ?? false
+    )
   }
 
   /** Counts a client message for idle exit, from receipt until its dispatch settles. */
