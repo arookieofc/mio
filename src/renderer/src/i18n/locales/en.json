@@ -861,7 +861,8 @@
         "gitBlameKeywordBlame": "blame",
         "gitBlameKeywordAuthor": "author",
         "gitBlameKeywordCommit": "commit",
-        "gitBlameToggleDescription": "Show the author and age of the cursor line. Click it to open the commit."
+        "gitBlameToggleDescription": "Show the author and age of the cursor line. Click it to open the commit.",
+        "antigravityToggleDescription": "Show Antigravity subscription usage for the active workspace."
       },
       "menuBarIcon": {
         "description": "Keep a Mio shortcut and activity indicator in the macOS menu bar.",
@@ -6181,7 +6182,8 @@
             "windowWeeks": "{{value0}}wk",
             "museUsageMenu": "Muse Usage",
             "rateLimitResetsUnsupportedWsl_one": "{{count}} reset available · not in WSL yet",
-            "rateLimitResetsUnsupportedWsl_other": "{{count}} resets available · not in WSL yet"
+            "rateLimitResetsUnsupportedWsl_other": "{{count}} resets available · not in WSL yet",
+            "antigravityUsageMenu": "Antigravity Usage"
           },
           "StatusBarUsageEmptyCta": {
             "828c764a79": "Connect an account",
@@ -11562,7 +11564,11 @@
             "statusBarMemory": {
               "title": "Show memory in status bar",
               "description": "Show Mio’s app memory next to the Resource Manager icon. Updates every 30 seconds while the window is focused."
-            }
+            },
+            "ba1f9d39a6": "Antigravity usage",
+            "antigravityUsageDescription": "Show Antigravity subscription usage in the status bar.",
+            "antigravityKeyword": "antigravity",
+            "51b0ccd6a2": "google"
           }
         },
         "auto": {
@@ -15320,7 +15326,7 @@
             "reset": "time until reset, e.g. 3h 15m",
             "resetAt": "reset clock time, e.g. 20:50",
             "optional": "dropped when a placeholder inside is empty",
-            "namedUsagePools": "named usage pools, e.g. Cursor plan pools"
+            "namedUsagePools": "named usage pools, e.g. Antigravity and Cursor plan pools"
           }
         },
         "RepositoryRemoveProjectSection": {

@@ -814,7 +814,8 @@
         "gitBlameKeywordBlame": "追溯",
         "gitBlameKeywordAuthor": "作者",
         "gitBlameKeywordCommit": "提交",
-        "gitBlameToggleDescription": "顯示游標所在行的作者，以及修改距今多久。點選即可開啟該提交。"
+        "gitBlameToggleDescription": "顯示游標所在行的作者，以及修改距今多久。點選即可開啟該提交。",
+        "antigravityToggleDescription": "顯示目前工作區的 Antigravity 訂閱用量。"
       },
       "menuBarIcon": {
         "description": "在 macOS 選單列中保留 Mio 捷徑和活動指示器。",
@@ -5914,7 +5915,8 @@
             "signedOutAccounts": "已登出",
             "addAnotherAccount": "新增其他帳戶…",
             "windowWeeks": "{{value0}} 週",
-            "museUsageMenu": "Muse 用量"
+            "museUsageMenu": "Muse 用量",
+            "antigravityUsageMenu": "Antigravity 用量"
           },
           "StatusBarUsageEmptyCta": {
             "828c764a79": "連結帳戶",
@@ -11191,7 +11193,11 @@
               "template": "範本",
               "placeholder": "預留位置"
             },
-            "e8d2710689": "Muse 用量"
+            "e8d2710689": "Muse 用量",
+            "ba1f9d39a6": "Antigravity 用量",
+            "antigravityUsageDescription": "在狀態列中顯示 Antigravity 訂閱用量。",
+            "antigravityKeyword": "antigravity",
+            "51b0ccd6a2": "google"
           }
         },
         "auto": {
@@ -14945,7 +14951,7 @@
             "reset": "距離重設的時間，例如 3h 15m",
             "resetAt": "重設的時刻，例如 20:50",
             "optional": "其中任一預留位置為空時，整段省略",
-            "namedUsagePools": "具名用量池，例如 Cursor 方案用量池"
+            "namedUsagePools": "命名用量池，例如 Antigravity 與 Cursor 方案池"
           }
         },
         "RepositoryRemoveProjectSection": {

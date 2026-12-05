@@ -9,8 +9,13 @@ import type {
   RateLimitWindow
 } from '../../../../../shared/agent-usage/rate-limits/rate-limit-types'
 import { clampUsedPercent } from '../../../../../shared/agent-usage/display/usage-percentage-display'
+import {
+  isGroupedUsagePool,
+  type PoolGroupLabelIndex
+} from '../../../../../shared/agent-usage/display/grouped-usage-pool'
 import { getWindowSections } from './provider-usage-panel'
 import { USAGE_URGENT_PERCENT } from './usage-health-tone'
+import { formatPoolRosterLabel } from './usage-pool-label'
 
 export type UsageSection = { label: string; window: RateLimitWindow }
 
@@ -38,13 +43,27 @@ export function providerPrimaryMaxUsed(p: ProviderRateLimits, t?: Translate): nu
     : -1
 }
 
-// Buckets (Cursor pools) keep their name; windows use their duration.
+export type ShortUsageLabelContext = {
+  poolLabels?: PoolGroupLabelIndex
+  bucketNames?: ReadonlySet<string>
+}
+
+// Buckets (Antigravity and Cursor pools) keep their name; windows use their duration.
 export function shortUsageLabel(
   p: ProviderRateLimits,
   section: UsageSection,
-  useRemainingDuration = false
+  useRemainingDuration = false,
+  t?: Translate,
+  poolContext?: ShortUsageLabelContext
 ): string {
-  if (p.buckets?.some((b) => b.name === section.label)) {
+  if (isGroupedUsagePool(section.window)) {
+    return formatPoolRosterLabel(section.window, poolContext?.poolLabels ?? p.buckets ?? [], t)
+  }
+  if (
+    poolContext?.bucketNames
+      ? poolContext.bucketNames.has(section.label)
+      : p.buckets?.some((b) => b.name === section.label)
+  ) {
     return section.label
   }
   // Distinguish Fable from the other weekly window instead of rendering two wk labels.
@@ -89,7 +108,7 @@ export function getTightestUsageSection(
       ? candidate
       : current
   )
-  return { ...tightest, label: shortUsageLabel(p, tightest, true) }
+  return { ...tightest, label: shortUsageLabel(p, tightest, true, t) }
 }
 
 export function getUsageHeadlineSection(
@@ -102,7 +121,7 @@ export function getUsageHeadlineSection(
       (section) => section.label === CURSOR_MODELS_BUCKET_NAME
     )
     if (primary) {
-      return { ...primary, label: shortUsageLabel(p, primary, true) }
+      return { ...primary, label: shortUsageLabel(p, primary, true, t) }
     }
   }
   return getTightestUsageSection(p, t, scope)
@@ -124,7 +143,7 @@ export function getTopScopedSection(
   const top = scoped.reduce((a, b) =>
     clampUsedPercent(b.window.usedPercent) > clampUsedPercent(a.window.usedPercent) ? b : a
   )
-  return { ...top, label: shortUsageLabel(p, top, false) }
+  return { ...top, label: shortUsageLabel(p, top, false, t) }
 }
 
 /** The most-used scoped window once it is nearly spent, so the roster can flag it beside the headline. */
