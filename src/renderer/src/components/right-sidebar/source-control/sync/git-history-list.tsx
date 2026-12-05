@@ -28,6 +28,8 @@ export type GitHistoryListActions = {
   ) => void
   onCommitAction?: (action: GitHistoryCommitAction, item: GitHistoryItem) => void
   onLoadMore?: () => void
+  onLoadMoreInView?: () => void
+  renderCommitActions?: (item: GitHistoryItem) => React.ReactNode
 }
 
 const rowKey = (row: GitHistoryItemViewModel): string => `${row.kind}:${row.historyItem.id}`
@@ -36,19 +38,23 @@ export function GitHistoryList({
   result,
   viewModels,
   height,
+  graphScale,
   isLoadingMore,
   loadMoreError,
   refreshing,
   paginationPaused,
   onLoadMore,
+  onLoadMoreInView = onLoadMore,
   onOpenCommit,
   onLoadCommitFiles,
   onOpenCommitFile,
-  onCommitAction
+  onCommitAction,
+  renderCommitActions
 }: GitHistoryListActions & {
   result: GitHistoryResult
   viewModels: GitHistoryItemViewModel[]
   height: string
+  graphScale?: number
   isLoadingMore?: boolean
   loadMoreError?: string
   refreshing: boolean
@@ -89,7 +95,7 @@ export function GitHistoryList({
     if (
       !scrollElement ||
       !sentinel ||
-      !canLoad ||
+      !onLoadMoreInView ||
       isLoadingMore ||
       loadMoreError ||
       pagingDisabled
@@ -99,7 +105,7 @@ export function GitHistoryList({
     const observer = new IntersectionObserver(
       (entries) => {
         if (entries.some((entry) => entry.isIntersecting)) {
-          onLoadMore?.()
+          onLoadMoreInView()
         }
       },
       { root: scrollElement, rootMargin: '0px 0px 200px 0px' }
@@ -108,11 +114,10 @@ export function GitHistoryList({
     return () => observer.disconnect()
   }, [
     scrollElement,
-    canLoad,
     isLoadingMore,
     loadMoreError,
     pagingDisabled,
-    onLoadMore,
+    onLoadMoreInView,
     result.items.length
   ])
 
@@ -182,6 +187,7 @@ export function GitHistoryList({
           const row = (
             <GitHistoryRow
               viewModel={viewModel}
+              graphScale={graphScale}
               expanded={isExpanded}
               preserveRefIds={result.baseRef ? [result.baseRef.id] : undefined}
               onOpenCommit={onOpenCommit}
@@ -193,7 +199,9 @@ export function GitHistoryList({
               {onCommitAction && !isBoundary ? (
                 <ContextMenu>
                   <ContextMenuTrigger asChild>{row}</ContextMenuTrigger>
-                  <GitHistoryCommitContextMenu item={item} onAction={onCommitAction} />
+                  <GitHistoryCommitContextMenu item={item} onAction={onCommitAction}>
+                    {renderCommitActions?.(item)}
+                  </GitHistoryCommitContextMenu>
                 </ContextMenu>
               ) : (
                 row

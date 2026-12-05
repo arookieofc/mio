@@ -36,6 +36,7 @@ function GitHistoryRefBadge({ itemRef }: { itemRef: GitHistoryItemRef }): React.
 
 type GitHistoryRowProps = React.HTMLAttributes<HTMLElement> & {
   viewModel: GitHistoryItemViewModel
+  graphScale?: number
   expanded?: boolean
   preserveRefIds?: readonly string[]
   onOpenCommit?: (item: GitHistoryItem) => void
@@ -46,6 +47,7 @@ export const GitHistoryRow = React.forwardRef<HTMLElement, GitHistoryRowProps>(
   function GitHistoryRow(
     {
       viewModel,
+      graphScale,
       expanded = false,
       preserveRefIds,
       onOpenCommit,
@@ -68,7 +70,7 @@ export const GitHistoryRow = React.forwardRef<HTMLElement, GitHistoryRowProps>(
     const hiddenRefs = refs.slice(2)
     const rowTooltip = item.message || item.subject
     const rowClassName = cn(
-      'grid min-h-[26px] w-full min-w-0 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-1.5 px-3 py-0.5 text-left text-xs transition-colors',
+      'grid min-h-6 w-full min-w-0 grid-cols-[auto_minmax(0,1fr)_fit-content(28%)] items-center gap-x-1.5 px-3 text-left text-xs transition-colors',
       isInteractive && 'cursor-pointer hover:bg-accent/40 focus-visible:bg-accent/40',
       !isInteractive && 'cursor-default',
       isBoundaryNode && 'text-muted-foreground',
@@ -76,7 +78,7 @@ export const GitHistoryRow = React.forwardRef<HTMLElement, GitHistoryRowProps>(
     )
     const rowContent = (
       <>
-        <GitHistoryGraphSvg viewModel={viewModel} />
+        <GitHistoryGraphSvg viewModel={viewModel} horizontalScale={graphScale} />
         <div className="flex min-w-0 items-center gap-1 overflow-hidden">
           {canExpand && (
             <ChevronDown
@@ -102,7 +104,7 @@ export const GitHistoryRow = React.forwardRef<HTMLElement, GitHistoryRowProps>(
           </Tooltip>
         </div>
         {refs.length > 0 && (
-          <div className="flex shrink-0 items-center gap-1 overflow-hidden">
+          <div className="flex min-w-0 max-w-24 items-center gap-1 overflow-hidden">
             {visibleRefs.map((ref) => (
               <GitHistoryRefBadge key={ref.id} itemRef={ref} />
             ))}

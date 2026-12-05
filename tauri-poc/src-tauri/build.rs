@@ -31,6 +31,7 @@ fn main() {
             "poc_set_minimize_to_tray",
             "poc_popup_menu",
             "poc_notification_sound_path",
+            "poc_desktop_away_state",
             "poc_validate_dropped_paths",
             "poc_window_get_bounds",
             "poc_window_set_bounds",
