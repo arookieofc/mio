@@ -15,18 +15,25 @@ import {
 export function useLiveDashboardSnapshot(): DashboardSnapshot {
   const repos = useAppStore((s) => s.repos)
   const worktreesByRepo = useAppStore((s) => selectWorktreesByRepo(s))
+  // oxlint-disable-next-line app-store-performance/no-whole-hot-map-selector -- Dashboard snapshot aggregates every fleet worktree and pane (row reuse handled by createDashboardSnapshotReuse).
   const tabsByWorktree = useAppStore((s) => s.tabsByWorktree)
+  // oxlint-disable-next-line app-store-performance/no-whole-hot-map-selector -- Dashboard snapshot aggregates every fleet worktree and pane (row reuse handled by createDashboardSnapshotReuse).
   const unifiedTabsByWorktree = useAppStore((s) => s.unifiedTabsByWorktree)
   const statusProjection = useAppStore((s) => s.agentStatusByPaneKey.projection)
   const statusCursor = useAppStore((s) => s.agentStatusByPaneKey.projection.changeCursor())
   const migrationUnsupportedByPtyId = useAppStore((s) => s.migrationUnsupportedByPtyId)
   const runtimeAgentOrchestrationByPaneKey = useAppStore(
+    // oxlint-disable-next-line app-store-performance/no-whole-hot-map-selector -- Dashboard snapshot aggregates every fleet worktree and pane (row reuse handled by createDashboardSnapshotReuse).
     (s) => s.runtimeAgentOrchestrationByPaneKey
   )
   const remoteAgentOrchestrationByHost = useAppStore((s) => s.remoteAgentOrchestrationByHost)
+  // oxlint-disable-next-line app-store-performance/no-whole-hot-map-selector -- Dashboard snapshot aggregates every fleet worktree and pane (row reuse handled by createDashboardSnapshotReuse).
   const terminalLayoutsByTabId = useAppStore((s) => s.terminalLayoutsByTabId)
+  // oxlint-disable-next-line app-store-performance/no-whole-hot-map-selector -- Dashboard snapshot aggregates every fleet worktree and pane (row reuse handled by createDashboardSnapshotReuse).
   const ptyIdsByTabId = useAppStore((s) => s.ptyIdsByTabId)
+  // oxlint-disable-next-line app-store-performance/no-whole-hot-map-selector -- Dashboard snapshot aggregates every fleet worktree and pane (row reuse handled by createDashboardSnapshotReuse).
   const runtimePaneTitlesByTabId = useAppStore((s) => s.runtimePaneTitlesByTabId)
+  // oxlint-disable-next-line app-store-performance/no-whole-hot-map-selector -- Dashboard snapshot aggregates every fleet worktree and pane (row reuse handled by createDashboardSnapshotReuse).
   const acknowledgedAgentsByPaneKey = useAppStore((s) => s.acknowledgedAgentsByPaneKey)
   const hostedReviewCache = useAppStore((s) => s.hostedReviewCache)
   const prCache = useAppStore((s) => s.prCache)
@@ -48,6 +55,7 @@ export function useLiveDashboardSnapshot(): DashboardSnapshot {
   const runtimeEnvironments = useAppStore((s) => s.runtimeEnvironments)
   const runtimeEnvironmentCatalogHydrated = useAppStore((s) => s.runtimeEnvironmentCatalogHydrated)
   const removedRuntimeEnvironmentIds = useAppStore((s) => s.removedRuntimeEnvironmentIds)
+  // oxlint-disable-next-line app-store-performance/no-whole-hot-map-selector -- Dashboard snapshot aggregates every fleet worktree and pane (row reuse handled by createDashboardSnapshotReuse).
   const paneForegroundAgentByPaneKey = useAppStore((s) => s.paneForegroundAgentByPaneKey)
   // Freshness can change buckets without map writes; the epoch invalidates stale-decay memos.
   const agentStatusEpoch = useAppStore((s) => s.agentStatusEpoch)

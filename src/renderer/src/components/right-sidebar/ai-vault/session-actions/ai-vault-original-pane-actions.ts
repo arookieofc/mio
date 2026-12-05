@@ -34,9 +34,10 @@ export function useAiVaultOriginalPaneActions(): {
   jumpToOriginalPane: (session: AiVaultSession) => Promise<boolean>
   jumpToWorktree: (worktreeId: string) => void
 } {
+  const statusProjection = useAppStore((s) => s.agentStatusByPaneKey.projection)
+  const statusCursor = useAppStore((s) => s.agentStatusByPaneKey.projection.changeCursor())
   const originalPaneLookupState = useAppStore(
     useShallow((s) => ({
-      agentStatusByPaneKey: s.agentStatusByPaneKey,
       agentConversationsByPaneKey: s.agentConversationsByPaneKey,
       repos: s.repos,
       worktreesByRepo: selectWorktreesByRepo(s),
@@ -51,8 +52,11 @@ export function useAiVaultOriginalPaneActions(): {
       removedRuntimeEnvironmentIds: s.removedRuntimeEnvironmentIds,
       settings: s.settings,
       sleepingAgentSessionsByPaneKey: s.sleepingAgentSessionsByPaneKey,
+      // oxlint-disable-next-line app-store-performance/no-whole-hot-map-selector -- AI Vault indexes original panes for sessions across all fleet worktrees.
       tabsByWorktree: s.tabsByWorktree,
+      // oxlint-disable-next-line app-store-performance/no-whole-hot-map-selector -- AI Vault indexes original panes for sessions across all fleet worktrees.
       terminalLayoutsByTabId: s.terminalLayoutsByTabId,
+      // oxlint-disable-next-line app-store-performance/no-whole-hot-map-selector -- AI Vault resolves open structured sessions across all fleet worktrees.
       unifiedTabsByWorktree: s.unifiedTabsByWorktree
     }))
   )
@@ -73,8 +77,13 @@ export function useAiVaultOriginalPaneActions(): {
   )
   // Build on first lookup because loading, filtered, or collapsed views may render no rows.
   const getOriginalPaneIndex = useMemo(
-    () => createLazyAiVaultOriginalPaneIndex(originalPaneLookupState),
-    [originalPaneLookupState]
+    () =>
+      createLazyAiVaultOriginalPaneIndex({
+        ...originalPaneLookupState,
+        agentStatusByPaneKey: useAppStore.getState().agentStatusByPaneKey
+      }),
+    // oxlint-disable-next-line react-hooks/exhaustive-deps -- statusProjection and statusCursor invalidate the lazy index when accepted agent statuses change.
+    [originalPaneLookupState, statusProjection, statusCursor]
   )
 
   const getOriginalPaneTarget = useCallback(

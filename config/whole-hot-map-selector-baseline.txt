@@ -1,15 +1,3 @@
 # Store selectors returning a whole fleet-keyed map, per file and field.
 # This is a RATCHET: counts may only go DOWN. Select a stable derived answer instead.
 # Prune after a fix: pnpm check:whole-hot-map-selector-ratchet --prune
-1 src/renderer/src/components/dashboard/snapshot/useLiveDashboardSnapshot.ts:acknowledgedAgentsByPaneKey
-1 src/renderer/src/components/dashboard/snapshot/useLiveDashboardSnapshot.ts:paneForegroundAgentByPaneKey
-1 src/renderer/src/components/dashboard/snapshot/useLiveDashboardSnapshot.ts:ptyIdsByTabId
-1 src/renderer/src/components/dashboard/snapshot/useLiveDashboardSnapshot.ts:runtimeAgentOrchestrationByPaneKey
-1 src/renderer/src/components/dashboard/snapshot/useLiveDashboardSnapshot.ts:runtimePaneTitlesByTabId
-1 src/renderer/src/components/dashboard/snapshot/useLiveDashboardSnapshot.ts:tabsByWorktree
-1 src/renderer/src/components/dashboard/snapshot/useLiveDashboardSnapshot.ts:terminalLayoutsByTabId
-1 src/renderer/src/components/dashboard/snapshot/useLiveDashboardSnapshot.ts:unifiedTabsByWorktree
-1 src/renderer/src/components/right-sidebar/ai-vault/session-actions/ai-vault-original-pane-actions.ts:agentStatusByPaneKey
-1 src/renderer/src/components/right-sidebar/ai-vault/session-actions/ai-vault-original-pane-actions.ts:tabsByWorktree
-1 src/renderer/src/components/right-sidebar/ai-vault/session-actions/ai-vault-original-pane-actions.ts:terminalLayoutsByTabId
-1 src/renderer/src/components/right-sidebar/ai-vault/session-actions/ai-vault-original-pane-actions.ts:unifiedTabsByWorktree
