@@ -1,12 +1,45 @@
+import { useShallow } from 'zustand/react/shallow'
 import { useAppStore } from '../../../store/index'
+import type { AppState } from '../../../store/types'
 import { useActivityTerminalPortals } from '../../activity/terminal-portal/activity-terminal-portal'
 import type { ActivityTerminalPortalTarget } from '../../activity/terminal-portal/activity-terminal-portal'
 import type { TerminalWorkspaceFoundation } from './use-terminal-workspace-foundation'
 
+const EMPTY_ACTIVE_TAB_ID_BY_WORKTREE: AppState['activeTabIdByWorktree'] = {}
+const EMPTY_BROWSER_TABS_BY_WORKTREE: AppState['browserTabsByWorktree'] = {}
+const EMPTY_GROUPS_BY_WORKTREE: AppState['groupsByWorktree'] = {}
+const EMPTY_LAYOUT_BY_WORKTREE: AppState['layoutByWorktree'] = {}
+const EMPTY_ACTIVE_GROUP_ID_BY_WORKTREE: AppState['activeGroupIdByWorktree'] = {}
+
+function pickBySurfaceIds<T>(
+  source: Record<string, T>,
+  surfaceIds: readonly string[],
+  empty: Record<string, T>
+): Record<string, T> {
+  if (surfaceIds.length === 0) {
+    return empty
+  }
+  const picked: Record<string, T> = {}
+  for (const worktreeId of surfaceIds) {
+    if (Object.hasOwn(source, worktreeId)) {
+      picked[worktreeId] = source[worktreeId]
+    }
+  }
+  return picked
+}
+
 export function useTerminalWorkspaceStoreBindings(controller: TerminalWorkspaceFoundation) {
-  const { activeView, renderedActiveWorktreeId } = controller
+  const { activeView, renderedActiveWorktreeId, workspaceSurfaceIds } = controller
   const activeTabId = useAppStore((state) => state.activeTabId)
-  const activeTabIdByWorktree = useAppStore((state) => state.activeTabIdByWorktree)
+  const activeTabIdByWorktree = useAppStore(
+    useShallow((state) =>
+      pickBySurfaceIds(
+        state.activeTabIdByWorktree,
+        workspaceSurfaceIds,
+        EMPTY_ACTIVE_TAB_ID_BY_WORKTREE
+      )
+    )
+  )
   const createTab = useAppStore((state) => state.createTab)
   const closeTab = useAppStore((state) => state.closeTab)
   const setActiveTab = useAppStore((state) => state.setActiveTab)
@@ -39,7 +72,15 @@ export function useTerminalWorkspaceStoreBindings(controller: TerminalWorkspaceF
   const closeFile = useAppStore((state) => state.closeFile)
   const makePreviewFilePermanent = useAppStore((state) => state.makePreviewFilePermanent)
   const pinFile = useAppStore((state) => state.pinFile)
-  const browserTabsByWorktree = useAppStore((state) => state.browserTabsByWorktree)
+  const browserTabsByWorktree = useAppStore(
+    useShallow((state) =>
+      pickBySurfaceIds(
+        state.browserTabsByWorktree,
+        workspaceSurfaceIds,
+        EMPTY_BROWSER_TABS_BY_WORKTREE
+      )
+    )
+  )
   const createBrowserTab = useAppStore((state) => state.createBrowserTab)
   const openNewBrowserTabInActiveWorkspace = useAppStore(
     (state) => state.openNewBrowserTabInActiveWorkspace
@@ -52,9 +93,25 @@ export function useTerminalWorkspaceStoreBindings(controller: TerminalWorkspaceF
   )
   const closeBrowserTab = useAppStore((state) => state.closeBrowserTab)
   const setActiveBrowserTab = useAppStore((state) => state.setActiveBrowserTab)
-  const groupsByWorktree = useAppStore((state) => state.groupsByWorktree)
-  const layoutByWorktree = useAppStore((state) => state.layoutByWorktree)
-  const activeGroupIdByWorktree = useAppStore((state) => state.activeGroupIdByWorktree)
+  const groupsByWorktree = useAppStore(
+    useShallow((state) =>
+      pickBySurfaceIds(state.groupsByWorktree, workspaceSurfaceIds, EMPTY_GROUPS_BY_WORKTREE)
+    )
+  )
+  const layoutByWorktree = useAppStore(
+    useShallow((state) =>
+      pickBySurfaceIds(state.layoutByWorktree, workspaceSurfaceIds, EMPTY_LAYOUT_BY_WORKTREE)
+    )
+  )
+  const activeGroupIdByWorktree = useAppStore(
+    useShallow((state) =>
+      pickBySurfaceIds(
+        state.activeGroupIdByWorktree,
+        workspaceSurfaceIds,
+        EMPTY_ACTIVE_GROUP_ID_BY_WORKTREE
+      )
+    )
+  )
   const ensureWorktreeRootGroup = useAppStore((state) => state.ensureWorktreeRootGroup)
   const reconcileWorktreeTabModel = useAppStore((state) => state.reconcileWorktreeTabModel)
   const tabBarOrderByWorktree = useAppStore((state) => state.tabBarOrderByWorktree)

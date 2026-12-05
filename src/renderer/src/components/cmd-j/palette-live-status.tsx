@@ -65,8 +65,13 @@ export function PaletteLiveStatusProvider({
   children: React.ReactNode
 }): React.JSX.Element {
   const now = useNow(30_000, active)
+  const statusProjection = useAppStore((s) =>
+    active ? s.agentStatusByPaneKey.projection : null
+  )
+  const statusCursor = useAppStore((s) =>
+    active ? s.agentStatusByPaneKey.projection.changeCursor() : 0
+  )
   const {
-    agentStatusByPaneKey,
     runtimePaneTitlesByTabId,
     ptyIdsByTabId,
     terminalLayoutsByTabId,
@@ -79,11 +84,15 @@ export function PaletteLiveStatusProvider({
     useShallow((s) =>
       active
         ? {
-            agentStatusByPaneKey: s.agentStatusByPaneKey,
+            // oxlint-disable-next-line app-store-performance/no-whole-hot-map-selector -- PaletteLiveStatusProvider renders live dots across all fleet worktrees while open and returns EMPTY_LIVE_INPUTS when closed.
             runtimePaneTitlesByTabId: s.runtimePaneTitlesByTabId,
+            // oxlint-disable-next-line app-store-performance/no-whole-hot-map-selector -- PaletteLiveStatusProvider renders live dots across all fleet worktrees while open and returns EMPTY_LIVE_INPUTS when closed.
             ptyIdsByTabId: s.ptyIdsByTabId,
+            // oxlint-disable-next-line app-store-performance/no-whole-hot-map-selector -- PaletteLiveStatusProvider renders live dots across all fleet worktrees while open and returns EMPTY_LIVE_INPUTS when closed.
             terminalLayoutsByTabId: s.terminalLayoutsByTabId,
+            // oxlint-disable-next-line app-store-performance/no-whole-hot-map-selector -- PaletteLiveStatusProvider renders live dots across all fleet worktrees while open and returns EMPTY_LIVE_INPUTS when closed.
             tabsByWorktree: s.tabsByWorktree,
+            // oxlint-disable-next-line app-store-performance/no-whole-hot-map-selector -- PaletteLiveStatusProvider renders live dots across all fleet worktrees while open and returns EMPTY_LIVE_INPUTS when closed.
             browserTabsByWorktree: s.browserTabsByWorktree,
             migrationUnsupportedByPtyId: s.migrationUnsupportedByPtyId,
             unreadTerminalTabs: s.unreadTerminalTabs,
@@ -95,6 +104,9 @@ export function PaletteLiveStatusProvider({
   const statusEpoch = useAppStore((s) => (active ? s.agentStatusEpoch : 0))
 
   const value = useMemo<PaletteLiveStatus>(() => {
+    const agentStatusByPaneKey = active
+      ? useAppStore.getState().agentStatusByPaneKey
+      : EMPTY_AGENT_STATUSES
     // Share one freshness tick so worktree state and its done dot cannot expire at different times.
     const entriesByTabId = buildExplicitEntriesByTabId(
       agentStatusByPaneKey,
@@ -122,8 +134,11 @@ export function PaletteLiveStatusProvider({
       statusEpoch,
       now
     }
+    // oxlint-disable-next-line react-hooks/exhaustive-deps -- statusProjection and statusCursor invalidate the memo when accepted agent statuses change.
   }, [
-    agentStatusByPaneKey,
+    active,
+    statusProjection,
+    statusCursor,
     browserTabsByWorktree,
     migrationUnsupportedByPtyId,
     ptyIdsByTabId,
@@ -178,8 +193,9 @@ function buildLiveAgentStatusPaneIdsByTabId(
   return { paneIdsByTabId, stalePaneIdsByTabId }
 }
 
+const EMPTY_AGENT_STATUSES = acceptedAgentStatuses(Object.entries({}))
+
 const EMPTY_LIVE_INPUTS = Object.freeze({
-  agentStatusByPaneKey: acceptedAgentStatuses(Object.entries({})),
   runtimePaneTitlesByTabId: {},
   ptyIdsByTabId: {},
   terminalLayoutsByTabId: {},
