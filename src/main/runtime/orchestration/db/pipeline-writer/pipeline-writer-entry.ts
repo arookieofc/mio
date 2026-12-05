@@ -48,7 +48,8 @@ function handlePipelineWrite({
           pipeline,
           context,
           assertOpen,
-          write.githubIssue
+          write.githubIssue,
+          write.runtimeTarget
         )
         return { id, ok: true, result: null }
       }
@@ -58,7 +59,8 @@ function handlePipelineWrite({
         write.taskId,
         write.decision,
         assertOpen,
-        write.github
+        write.github,
+        write.automatic
       )
       return { id, ok: true, result }
     } finally {

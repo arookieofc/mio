@@ -12,11 +12,18 @@ import {
 import { readPipelineExecution } from '../runtime/orchestration/db/tasks/pipeline-execution'
 import { pipelineOutcome } from './automation-pipeline-run'
 
-const pipeline = AutomationPipelineSchema.parse(
+const example = AutomationPipelineSchema.parse(
   JSON.parse(
     readFileSync(new URL('../../../examples/automations/github-bug.json', import.meta.url), 'utf8')
   )
 )
+const pipeline = {
+  ...example,
+  nodes: example.nodes.map(({ testGate: _testGate, ...node }) => ({
+    ...node,
+    githubGate: node.githubGate && { ...node.githubGate, automatic: undefined }
+  }))
+}
 const runId = 'run_bug'
 const owner = testMioSessionId('7b0c4c55-1f7e-4c55-9d43-1b1a8c3c0a01')
 const first = '1'.repeat(40)
@@ -78,7 +85,7 @@ function pullRequest(
   }
 }
 
-it('returns to fix on failed CI, requires CI on a new head, and records the verified squash commit', () => {
+it('preserves coordinator-driven CI retries, head checks, and merge recording for saved workflows', () => {
   const db = new OrchestrationDb(':memory:')
   try {
     createPipelineTasks(db, runId, owner, 'Fix issue 17', pipeline, 'Issue 17', undefined, {
@@ -144,6 +151,32 @@ it('returns to fix on failed CI, requires CI on a new head, and records the veri
     expect(pipelineOutcome(db, runId)?.status).toBe('completed')
     expect(read().visits.filter((item) => item.nodeId === 'fix')).toHaveLength(2)
     expect(read().visits.some((item) => item.github?.state === 'merged')).toBe(true)
+  } finally {
+    db.close()
+  }
+})
+
+it('requires a runtime report before a configured test can advance', () => {
+  const db = new OrchestrationDb(':memory:')
+  try {
+    createPipelineTasks(db, runId, owner, 'Fix issue 17', example, 'Issue 17', undefined, {
+      repository: 'acme/widget',
+      number: 17
+    })
+    const latest = () => readPipelineExecution(db, runId)!.visits.at(-1)!
+    const coordinator = db.getRun(runId)!
+    for (const next of ['fix', 'test']) {
+      const { taskId } = latest()
+      db.updateTaskStatus(taskId, 'completed')
+      routePipelineVisit(db, coordinator, taskId, { next: [next] })
+    }
+    const { taskId } = latest()
+    expect(() => db.updateTaskStatus(taskId, 'completed', 'Tests passed')).toThrow('managed by Mio')
+    expect(() => routePipelineVisit(db, coordinator, taskId, { next: ['pr'] })).toThrow(
+      'managed by Mio'
+    )
+    expect(latest()).toMatchObject({ taskId, nodeId: 'test' })
+    expect(db.getTask(taskId)?.status).toBe('ready')
   } finally {
     db.close()
   }

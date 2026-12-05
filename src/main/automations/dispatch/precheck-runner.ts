@@ -154,7 +154,8 @@ export function killLocalPrecheckProcessTree(
 
 function runLocalPrecheck(
   precheck: AutomationPrecheck,
-  target: Extract<AutomationPrecheckExecutionTarget, { type: 'local' }>
+  target: Extract<AutomationPrecheckExecutionTarget, { type: 'local' }>,
+  signal?: AbortSignal
 ): Promise<AutomationPrecheckResult> {
   const startedAt = Date.now()
   const timeoutMs = precheck.timeoutSeconds * 1000
@@ -179,6 +180,7 @@ function runLocalPrecheck(
         return
       }
       settled = true
+      signal?.removeEventListener('abort', stop)
       if (timeout) {
         clearTimeout(timeout)
         timeout = null
@@ -200,9 +202,12 @@ function runLocalPrecheck(
       )
     }
 
+    const stop = () => {
+      forceKillTimer ??= killLocalPrecheckProcessTree(child)
+    }
     timeout = setTimeout(() => {
       timedOut = true
-      forceKillTimer = killLocalPrecheckProcessTree(child)
+      stop()
     }, timeoutMs)
 
     child.stdout?.on('data', stdout.write)
@@ -216,6 +221,13 @@ function runLocalPrecheck(
         timedOut ? `Precheck timed out after ${precheck.timeoutSeconds}s.` : null
       )
     })
+    if (signal) {
+      child.stdin?.end()
+      signal.addEventListener('abort', stop, { once: true })
+      if (signal.aborted) {
+        stop()
+      }
+    }
   })
 }
 
@@ -223,8 +235,9 @@ function runSshChannelPrecheck(args: {
   precheck: AutomationPrecheck
   channel: ClientChannel
   startedAt: number
+  signal?: AbortSignal
 }): Promise<AutomationPrecheckResult> {
-  const { precheck, channel, startedAt } = args
+  const { precheck, channel, startedAt, signal } = args
   const timeoutMs = precheck.timeoutSeconds * 1000
   return new Promise((resolve) => {
     let stdout: TailBuffer = { content: '', truncated: false }
@@ -239,6 +252,7 @@ function runSshChannelPrecheck(args: {
         return
       }
       settled = true
+      signal?.removeEventListener('abort', stop)
       if (timeout) {
         clearTimeout(timeout)
         timeout = null
@@ -248,9 +262,10 @@ function runSshChannelPrecheck(args: {
       )
     }
 
+    const stop = () => channel.close()
     timeout = setTimeout(() => {
       timedOut = true
-      channel.close()
+      stop()
     }, timeoutMs)
 
     const fail = (error: Error): void => {
@@ -273,12 +288,17 @@ function runSshChannelPrecheck(args: {
       }
       settle(exitCode, timedOut ? `Precheck timed out after ${precheck.timeoutSeconds}s.` : null)
     })
+    signal?.addEventListener('abort', stop, { once: true })
+    if (signal?.aborted) {
+      stop()
+    }
   })
 }
 
 async function runSshPrecheck(
   precheck: AutomationPrecheck,
-  target: Extract<AutomationPrecheckExecutionTarget, { type: 'ssh' }>
+  target: Extract<AutomationPrecheckExecutionTarget, { type: 'ssh' }>,
+  signal?: AbortSignal
 ): Promise<AutomationPrecheckResult> {
   const startedAt = Date.now()
   const manager = getSshConnectionManager()
@@ -289,7 +309,7 @@ async function runSshPrecheck(
   try {
     const remoteCommand = `cd ${quotePosixShell(target.cwd)} && ${precheck.command}`
     const channel = await connection.execWithClosedStdin(remoteCommand)
-    return await runSshChannelPrecheck({ precheck, channel, startedAt })
+    return await runSshChannelPrecheck({ precheck, channel, startedAt, signal })
   } catch (error) {
     return failedPrecheckResult(precheck, startedAt, errorMessage(error))
   }
@@ -298,9 +318,11 @@ async function runSshPrecheck(
 export async function runAutomationPrecheck(args: {
   precheck: AutomationPrecheck
   target: AutomationPrecheckExecutionTarget
+  signal?: AbortSignal
 }): Promise<AutomationPrecheckResult> {
+  args.signal?.throwIfAborted()
   if (args.target.type === 'ssh') {
-    return await runSshPrecheck(args.precheck, args.target)
+    return await runSshPrecheck(args.precheck, args.target, args.signal)
   }
-  return await runLocalPrecheck(args.precheck, args.target)
+  return await runLocalPrecheck(args.precheck, args.target, args.signal)
 }

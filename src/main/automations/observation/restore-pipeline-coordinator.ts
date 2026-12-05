@@ -1,4 +1,5 @@
 import type { MioRuntimeService } from '../../runtime/mio-runtime'
+import { runtimePipelineNode } from '../../../shared/automations/pipeline-runtime'
 import { readPipelineExecution } from '../../runtime/orchestration/db/tasks/pipeline-execution'
 import type { OrchestrationDb } from '../../runtime/orchestration/db/orchestration-db'
 import { botMessageBody, requireStructuredHost } from '../../bots/bot-chat-session'
@@ -14,8 +15,12 @@ export function pendingCoordinatorVisits(db: OrchestrationDb, runId: string): st
   if (state.visits.some((visit) => tasks.get(visit.taskId) === 'failed')) {
     return []
   }
+  const managed = new Set(state.graph.nodes.filter(runtimePipelineNode).map((node) => node.id))
   return state.visits
     .filter((visit) => {
+      if (managed.has(visit.nodeId)) {
+        return false
+      }
       const status = tasks.get(visit.taskId)
       return (
         status === 'ready' ||
@@ -33,7 +38,8 @@ export async function restorePipelineCoordinator(
   runtime: MioRuntimeService,
   runId: string,
   sessionId: string,
-  signal: AbortSignal
+  signal: AbortSignal,
+  reason: 'restart' | 'automatic-step' = 'restart'
 ) {
   const db = runtime.getOrchestrationDb()
   if (!pendingCoordinatorVisits(db, runId).length) {
@@ -55,7 +61,7 @@ export async function restorePipelineCoordinator(
       operationId: mintAgentSessionOperationId(Date.now()),
       expectedRuntimeFence: host.deps.store.requireWritableRecord(sessionId).lease.runtimeFence,
       body: botMessageBody(
-        `Mio restored workflow ${runId}. Read orchestration task-list --run ${runId} --graph --brief --json. At restart these visits needed dispatch or routing: ${pending.join(', ')}. Continue from the current saved state, respecting holds and the user's latest instructions.`
+        `Mio ${reason === 'restart' ? 'restored' : 'advanced'} workflow ${runId}. Read orchestration task-list --run ${runId} --graph --brief --json. These visits need dispatch or routing: ${pending.join(', ')}. Continue from the saved state, respecting holds and the user's latest instructions.`
       ),
       beforeRun: () => signal.throwIfAborted()
     }

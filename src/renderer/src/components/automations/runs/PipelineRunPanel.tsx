@@ -74,20 +74,24 @@ export function PipelineRunPanel({
     )
     return () => controller.abort()
   }, [session, run.orchestrationRunId, run.status, workers, authority, target, attempt])
-  const pendingMerge =
-    !snapshot.pipeline?.stopped &&
-    snapshot.pipeline?.visits.find(
-      (visit) =>
-        !visit.next &&
-        !visit.rejected &&
-        visit.github?.kind === 'merge' &&
-        visit.github.state === 'pending'
-    )
+  const pendingMerge = snapshot.pipeline?.stopped
+    ? undefined
+    : snapshot.pipeline?.visits.find(
+        (visit) =>
+          !visit.next &&
+          !visit.rejected &&
+          visit.github?.kind === 'merge' &&
+          visit.github.state === 'pending'
+      )
   const checkedParent =
     pendingMerge &&
     snapshot.pipeline?.visits.find(
       (visit) => pendingMerge.parents.includes(visit.taskId) && visit.github?.kind === 'checks'
     )
+  const automaticMerge = snapshot.pipeline?.graph.nodes.find(
+    (node) => node.id === pendingMerge?.nodeId
+  )?.githubGate?.automatic
+  const reviewReportTask = automaticMerge ? checkedParent?.parents[0] : pendingMerge?.taskId
   const send = async (text: string, clearDraft = false) => {
     if (!session || sending || !text.trim()) {
       return
@@ -155,12 +159,14 @@ export function PipelineRunPanel({
           evidence={pendingMerge.github}
           approval={{
             checks: checkedParent ? checkedParent.github : undefined,
-            report: snapshot.tasks.find((task) => task.id === pendingMerge.taskId)?.result,
+            report: snapshot.tasks.find((task) => task.id === reviewReportTask)?.result,
             busy: sending,
-            recheck: () =>
-              void send(
-                `Verify the GitHub merge gate for task ${pendingMerge.taskId} in Run ${run.orchestrationRunId} now. Read the current workflow before acting. Use task-route --verify-github. Leave the merge to the user.`
-              )
+            recheck: automaticMerge
+              ? undefined
+              : () =>
+                  void send(
+                    `Verify the GitHub merge gate for task ${pendingMerge.taskId} in Run ${run.orchestrationRunId} now. Read the current workflow before acting. Use task-route --verify-github. Leave the merge to the user.`
+                  )
           }}
         />
       )}

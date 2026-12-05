@@ -12,12 +12,18 @@ import type {
 } from '../../../../../shared/automations/github-workflow-gate'
 import { OrchestrationError } from '../../orchestration-error'
 import { runLifecycleWriteTransaction } from '../lifecycle-write-transaction-runner'
+import { transitionLifecycleWithDb } from '../lifecycle-transition'
+import {
+  runtimePipelineNode,
+  type PipelineRuntimeTarget
+} from '../../../../../shared/automations/pipeline-runtime'
 import type { OrchestrationDb } from '../orchestration-db'
 import { readPipelineExecution } from '../tasks/pipeline-execution'
 import type {
   PipelineCoordinator,
   PipelineRoute,
-  PipelineRouteResult
+  PipelineRouteResult,
+  PipelineRuntimeReport
 } from './pipeline-writer-protocol'
 
 type PipelineWriteStore = Pick<
@@ -68,7 +74,8 @@ export function createPipelineTasks(
   pipeline: AutomationPipeline,
   context: string,
   assertOpen: () => void = () => {},
-  githubIssue?: GitHubWorkflowIssue
+  githubIssue?: GitHubWorkflowIssue,
+  runtimeTarget?: PipelineRuntimeTarget
 ): void {
   runLifecycleWriteTransaction(db.db, 'create_pipeline', () => {
     assertOpen()
@@ -78,7 +85,8 @@ export function createPipelineTasks(
     }
     const graph = {
       ...pipelineGraph(AutomationPipelineSchema.parse(pipeline)),
-      ...(githubIssue ? { githubIssue } : {})
+      ...(githubIssue ? { githubIssue } : {}),
+      ...(runtimeTarget ? { runtimeTarget } : {})
     }
     if (!githubIssue && graph.nodes.some((node) => node.githubGate)) {
       throw new Error('GitHub workflow gates require a GitHub issue event.')
@@ -133,7 +141,8 @@ export function routePipelineVisit(
   taskId: string,
   decision: PipelineRoute,
   assertOpen: () => void = () => {},
-  github?: GitHubWorkflowEvidence
+  github?: GitHubWorkflowEvidence,
+  automatic?: PipelineRuntimeReport
 ): PipelineRouteResult {
   const runId = run.id
   return runLifecycleWriteTransaction(db.db, 'route_pipeline', () => {
@@ -158,6 +167,10 @@ export function routePipelineVisit(
     if (!state || !visit || task?.run_id !== runId) {
       throw new Error('Unknown workflow visit.')
     }
+    const node = state.graph.nodes.find((entry) => entry.id === visit.nodeId)
+    if (runtimePipelineNode(node) !== Boolean(automatic)) {
+      throw new Error('This workflow visit is managed by Mio.')
+    }
     const next = 'next' in decision ? [...decision.next].sort() : undefined
     const recorded = visit.rejected ?? visit.next
     if (recorded) {
@@ -169,7 +182,7 @@ export function routePipelineVisit(
     if (state.stopped) {
       throw new Error(state.stopped)
     }
-    if (task.status !== 'completed') {
+    if (task.status !== 'completed' && !(automatic && task.status === 'ready')) {
       throw new Error('Route a visit after its worker completes.')
     }
     const outgoing = state.graph.edges.filter((edge) => edge.from === visit.nodeId)
@@ -183,7 +196,7 @@ export function routePipelineVisit(
     ) {
       throw new Error('A task failed in this workflow.')
     }
-    const gate = state.graph.nodes.find((node) => node.id === visit.nodeId)?.githubGate
+    const gate = node?.githubGate
     if (gate && next && (!github || github.kind !== gate.kind)) {
       throw new Error('Verify the GitHub gate before routing this visit.')
     }
@@ -196,6 +209,18 @@ export function routePipelineVisit(
         throw new Error('This workflow is already bound to a different pull request.')
       }
       visit.github = github
+    }
+    if (automatic && task.status === 'ready') {
+      transitionLifecycleWithDb(db.db, {
+        entity: 'task',
+        id: taskId,
+        from: 'ready',
+        to: 'completed',
+        projection: { result: automatic.result, completed_at: new Date().toISOString() }
+      })
+    }
+    if (automatic?.test) {
+      visit.test = automatic.test
     }
     delete visit.awaitingGitHubChecks
     if ('hold' in decision) {
@@ -236,6 +261,11 @@ export function routePipelineVisit(
       .prepare('UPDATE automation_pipeline_executions SET visits = ?, stopped = ? WHERE run_id = ?')
       .run(JSON.stringify(state.visits), state.stopped ?? null, runId)
     assertOpen()
-    return { task, stopped: state.stopped, hold: visit.hold, github: visit.github }
+    return {
+      task: db.getTask(taskId)!,
+      stopped: state.stopped,
+      hold: visit.hold,
+      github: visit.github
+    }
   })
 }

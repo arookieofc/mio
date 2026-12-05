@@ -3,9 +3,10 @@ import { lazyZodSchema } from '../schema/lazy-zod-schema'
 
 export type GitHubWorkflowIssue = { repository: string; number: number }
 
-export type GitHubWorkflowGate =
+export type GitHubWorkflowGate = (
   | { kind: 'checks'; base: string; required: string[]; passed: string; failed: string }
   | { kind: 'merge'; merged: string; changed: string }
+) & { automatic?: true }
 
 export type GitHubWorkflowCheck = {
   name: string
@@ -30,6 +31,7 @@ export const GitHubWorkflowGateSchema = lazyZodSchema(() => {
   return z.discriminatedUnion('kind', [
     z.strictObject({
       kind: z.literal('checks'),
+      automatic: z.literal(true).optional(),
       base: z.string().trim().min(1).max(255),
       required: z.array(z.string().trim().min(1).max(200)).min(1).max(20),
       passed: nodeId,
@@ -37,6 +39,7 @@ export const GitHubWorkflowGateSchema = lazyZodSchema(() => {
     }),
     z.strictObject({
       kind: z.literal('merge'),
+      automatic: z.literal(true).optional(),
       merged: nodeId,
       changed: nodeId
     })

@@ -94,7 +94,8 @@ const QUERY = `
 
 export async function readGitHubWorkflowPR(
   issue: GitHubWorkflowIssue,
-  number: number
+  number: number,
+  signal?: AbortSignal
 ): Promise<GitHubWorkflowPR> {
   const [owner, repo] = issue.repository.split('/')
   const { stdout } = await ghExecFileAsync(
@@ -110,7 +111,7 @@ export async function readGitHubWorkflowPR(
       '-F',
       `number=${number}`
     ],
-    { host: 'github.com', idempotent: true, timeout: 15_000 }
+    { host: 'github.com', idempotent: true, timeout: 15_000, signal }
   )
   const response = z
     .object({

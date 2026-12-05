@@ -233,7 +233,7 @@ If a run fails before it opens a workspace or reconnects to its target, open tha
 
 ## Run the GitHub bug workflow
 
-The repository includes [a GitHub bug workflow example](https://github.com/arookieofc/mio/blob/main/examples/automations/github-bug.json). Copy it into your automation configuration and set the CI node's `githubGate.base` and `githubGate.required` to the target branch and the required CI check names for your repository. Use a bot configured to work in that repository. The execution host needs a signed-in `gh` client and the bot needs the GitHub connector.
+The repository includes [a GitHub bug workflow example](https://github.com/arookieofc/mio/blob/main/examples/automations/github-bug.json). Copy it into your automation configuration. Set `testGate.command` to the repository's test command for the execution host and set `githubGate.base` and `githubGate.required` to the target branch and required CI check names. Use a bot configured to work in that repository. The execution host needs a signed-in `gh` client and the bot needs the GitHub connector.
 
 ```bash
 mio automations create --bot <bot> --name "GitHub bug workflow" \
@@ -242,8 +242,8 @@ mio automations create --bot <bot> --name "GitHub bug workflow" \
   --pipeline-file examples/automations/github-bug.json --json
 ```
 
-Apply the bug label when the issue is ready for the bot. Label triggers need GitHub event support in the connector. Assign one run at a time to a shared checkout. The run starts with diagnosis. The test visit reports its commands and results. A failed test returns to the fix visit. The PR visit opens or updates the same pull request with a closing keyword that links the triggering issue.
+Apply the bug label when the issue is ready for the bot. Label triggers need GitHub event support in the connector. Assign one run at a time to a shared checkout. The run starts with diagnosis and the fix worker commits its changes. Mio runs the configured test in the clean checkout and records the commit, command, exit code, and bounded output. A failed test returns to the fix visit. The PR worker pushes the tested commit and opens or updates the same pull request with a closing keyword that links the triggering issue.
 
-The coordinator verifies the first GitHub gate with `mio orchestration task-route --run <run> --id <task> --verify-github --pr <number>`. Later gates use the PR already bound to the run. Mio reads the current PR head, the configured checks and any checks GitHub marks as required. A failed check records its name and link and routes to fix. A pending check keeps the visit waiting. The coordinator verifies it again after the GitHub check run finishes.
+With `githubGate.automatic: true`, Mio binds the PR using the triggering issue, target branch, and tested commit. Mio reads the current PR head, the configured checks, and any reported checks GitHub marks as required. A failed check records its name and link and routes to fix. Pending checks automatically resume when Mio observes new PR data or rechecks the saved visit, including after restart. Existing manual gates still accept `mio orchestration task-route --verify-github`.
 
-When checks pass, open the pull request from the run and review and merge it in GitHub. Select **Recheck merge** from the run afterwards. The merge gate records GitHub's merge commit and only advances if the merged head and base match the ones that passed checks. A changed open PR returns to the CI gate so the new head gets its own review. Each verification stays on its visit in the run history.
+When checks pass, open the pull request from the run and review and merge it in GitHub. Mio records GitHub's merge commit when the merged head and base match the ones that passed checks. A changed open PR returns to the CI gate so the new head gets its own checks. The local test evidence remains associated with the original commit. Each decision stays on its visit in the run history.

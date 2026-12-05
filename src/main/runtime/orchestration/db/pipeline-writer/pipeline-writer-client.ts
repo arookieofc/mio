@@ -12,10 +12,12 @@ import { WorkerThreadRequestQueue } from '../../../../worker-threads/worker-thre
 import { spawnWorkerThread } from '../../../../worker-threads/worker-thread-spawn'
 import { OrchestrationError } from '../../orchestration-error'
 import type { OrchestrationDb } from '../orchestration-db'
+import type { PipelineRuntimeTarget } from '../../../../../shared/automations/pipeline-runtime'
 import type {
   PipelineCoordinator,
   PipelineRoute,
   PipelineRouteResult,
+  PipelineRuntimeReport,
   PipelineWrite,
   PipelineWriteRequest,
   PipelineWriteResponse
@@ -80,7 +82,8 @@ export async function createPipelineTasks(
   objective: string,
   pipeline: AutomationPipeline,
   context: string,
-  githubIssue?: GitHubWorkflowIssue
+  githubIssue?: GitHubWorkflowIssue,
+  runtimeTarget?: PipelineRuntimeTarget
 ): Promise<void> {
   await sendPipelineWrite(db, {
     kind: 'create',
@@ -89,7 +92,8 @@ export async function createPipelineTasks(
     objective,
     pipeline,
     context,
-    githubIssue
+    githubIssue,
+    runtimeTarget
   })
 }
 
@@ -98,9 +102,17 @@ export async function routePipelineVisit(
   run: PipelineCoordinator,
   taskId: string,
   decision: PipelineRoute,
-  github?: GitHubWorkflowEvidence
+  github?: GitHubWorkflowEvidence,
+  automatic?: PipelineRuntimeReport
 ): Promise<PipelineRouteResult> {
-  const result = await sendPipelineWrite(db, { kind: 'route', run, taskId, decision, github })
+  const result = await sendPipelineWrite(db, {
+    kind: 'route',
+    run,
+    taskId,
+    decision,
+    github,
+    automatic
+  })
   if (!result) {
     throw new Error('Missing workflow route result.')
   }

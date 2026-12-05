@@ -7,6 +7,12 @@ import {
   type GitHubWorkflowGate,
   type GitHubWorkflowIssue
 } from './github-workflow-gate'
+import {
+  pipelineTestGateSchema,
+  type PipelineRuntimeTarget,
+  type PipelineTestEvidence,
+  type PipelineTestGate
+} from './pipeline-runtime'
 
 export const MAX_AUTOMATION_PIPELINE_NODES = 32
 export const DEFAULT_PIPELINE_STEPS = 64
@@ -19,6 +25,7 @@ export type AutomationPipelineNode = {
   join?: 'all'
   dependsOn?: string[]
   githubGate?: GitHubWorkflowGate
+  testGate?: PipelineTestGate
 }
 export type PipelineEdge = { from: string; to: string; when?: string }
 export type AutomationPipeline = {
@@ -45,7 +52,10 @@ export function pipelineGraph(pipeline: AutomationPipeline) {
   return { nodes, edges, entry, maxSteps: pipeline.maxSteps ?? DEFAULT_PIPELINE_STEPS }
 }
 
-export type PipelineGraph = ReturnType<typeof pipelineGraph> & { githubIssue?: GitHubWorkflowIssue }
+export type PipelineGraph = ReturnType<typeof pipelineGraph> & {
+  githubIssue?: GitHubWorkflowIssue
+  runtimeTarget?: PipelineRuntimeTarget
+}
 export type PipelineVisit = {
   taskId: string
   nodeId: string
@@ -55,6 +65,7 @@ export type PipelineVisit = {
   rejected?: string[]
   hold?: string
   github?: GitHubWorkflowEvidence
+  test?: PipelineTestEvidence
   awaitingGitHubChecks?: true
 }
 export type PipelineExecution = {
@@ -75,7 +86,8 @@ export const AutomationPipelineSchema = lazyZodSchema(() => {
             prompt: z.string().trim().min(1).max(8000),
             join: z.literal('all').optional(),
             dependsOn: z.array(id).max(MAX_AUTOMATION_PIPELINE_NODES).optional(),
-            githubGate: GitHubWorkflowGateSchema.optional()
+            githubGate: GitHubWorkflowGateSchema.optional(),
+            testGate: pipelineTestGateSchema(id).optional()
           })
         )
         .min(1)
@@ -106,6 +118,20 @@ export const AutomationPipelineSchema = lazyZodSchema(() => {
         return issue('Duplicate directed edge.')
       }
       for (const node of nodes) {
+        if (node.testGate && node.githubGate) {
+          return issue('A workflow node can have only one gate.')
+        }
+        if (node.testGate) {
+          const { passed, failed } = node.testGate
+          if (
+            passed === failed ||
+            [passed, failed].some(
+              (to) => !edges.some((edge) => edge.from === node.id && edge.to === to)
+            )
+          ) {
+            return issue('A test gate needs two distinct outgoing edges for its outcomes.')
+          }
+        }
         const gate = node.githubGate
         if (!gate) {
           continue

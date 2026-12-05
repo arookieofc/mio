@@ -5,6 +5,10 @@ import type {
   GitHubWorkflowIssue
 } from '../../../../../shared/automations/github-workflow-gate'
 import type { RunRow, TaskRow } from '../orchestration-records'
+import type {
+  PipelineRuntimeTarget,
+  PipelineTestEvidence
+} from '../../../../../shared/automations/pipeline-runtime'
 
 export type PipelineCoordinator = Pick<
   RunRow,
@@ -17,6 +21,7 @@ export type PipelineCoordinator = Pick<
 >
 
 export type PipelineRoute = { next: string[] } | { hold: string }
+export type PipelineRuntimeReport = { result: string; test?: PipelineTestEvidence }
 
 export type PipelineRouteResult = {
   task: TaskRow
@@ -34,6 +39,7 @@ export type PipelineWrite =
       pipeline: AutomationPipeline
       context: string
       githubIssue?: GitHubWorkflowIssue
+      runtimeTarget?: PipelineRuntimeTarget
     }
   | {
       kind: 'route'
@@ -41,6 +47,7 @@ export type PipelineWrite =
       taskId: string
       decision: PipelineRoute
       github?: GitHubWorkflowEvidence
+      automatic?: PipelineRuntimeReport
     }
 
 export type PipelineWriteRequest = {

@@ -1,7 +1,5 @@
-import type {
-  PipelineExecution,
-  PipelineVisit
-} from '../../../../../shared/automations/automation-pipeline'
+import type { PipelineExecution } from '../../../../../shared/automations/automation-pipeline'
+import { runtimePipelineNode } from '../../../../../shared/automations/pipeline-runtime'
 import type { TaskRow } from '../orchestration-records'
 import type { OrchestrationDb, OrchestrationDbConnection } from '../orchestration-db'
 
@@ -37,22 +35,26 @@ export function readPipelineExecution(
   }
 }
 
+export function managedPipelineTask(db: OrchestrationDbConnection, task: TaskRow): boolean {
+  const state = readPipelineExecution(db, task.run_id)
+  const visit = state?.visits.find((item) => item.taskId === task.id)
+  return runtimePipelineNode(state?.graph.nodes.find((node) => node.id === visit?.nodeId))
+}
+
 export function pipelineStartRefusal(db: OrchestrationDb, task: TaskRow): string | undefined {
-  const row = db.db
-    .prepare('SELECT visits, stopped FROM automation_pipeline_executions WHERE run_id = ?')
-    .get(task.run_id)
-  if (!row || typeof row.visits !== 'string') {
+  const state = readPipelineExecution(db, task.run_id)
+  const visit = state?.visits.find((item) => item.taskId === task.id)
+  if (!state || !visit) {
     return undefined
   }
-  const visits: PipelineVisit[] = JSON.parse(row.visits)
-  if (!visits.some((visit) => visit.taskId === task.id)) {
-    return undefined
+  if (runtimePipelineNode(state.graph.nodes.find((node) => node.id === visit.nodeId))) {
+    return 'This workflow visit is managed by Mio.'
   }
-  if (typeof row.stopped === 'string') {
-    return row.stopped
+  if (state.stopped) {
+    return state.stopped
   }
   const failed = db.listTasks({ runId: task.run_id, status: 'failed' })
-  if (failed.some((other) => visits.some((visit) => visit.taskId === other.id))) {
+  if (failed.some((other) => state.visits.some((item) => item.taskId === other.id))) {
     return 'A workflow worker failed. Start a new run to try again.'
   }
   return undefined

@@ -157,20 +157,29 @@ export function createRuntimeAutomationService(input: {
                     coordinatorTurnCompletedAt: Date.now()
                   })
                 }
-                if (options.retained && run.chatSessionId) {
-                  const { restorePipelineCoordinator } =
-                    await import('./observation/restore-pipeline-coordinator')
-                  await restorePipelineCoordinator(
-                    runtime,
-                    run.orchestrationRunId,
-                    run.chatSessionId,
-                    options.signal
-                  )
+                const pipelineRunId = run.orchestrationRunId
+                const coordinatorId = run.chatSessionId
+                const wakeCoordinator = async (reason: 'restart' | 'automatic-step') => {
+                  if (coordinatorId) {
+                    const { restorePipelineCoordinator } =
+                      await import('./observation/restore-pipeline-coordinator')
+                    await restorePipelineCoordinator(
+                      runtime,
+                      pipelineRunId,
+                      coordinatorId,
+                      options.signal,
+                      reason
+                    )
+                  }
+                }
+                if (options.retained) {
+                  await wakeCoordinator('restart')
                 }
                 return await observePipeline(
                   runtime.getOrchestrationDb(),
-                  run.orchestrationRunId,
-                  options.signal
+                  pipelineRunId,
+                  options.signal,
+                  () => wakeCoordinator('automatic-step')
                 )
               }
               return await observeAutomationChatRun(runtime, run, options.signal, sentByRun)

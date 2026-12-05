@@ -22,6 +22,9 @@ export async function verifyPipelineGitHubGate(
   if (!state || !visit || !issue || !gate || task?.run_id !== run.id) {
     throw new Error('This visit has no GitHub workflow gate.')
   }
+  if (gate.automatic) {
+    throw new Error('Mio checks this GitHub gate automatically.')
+  }
   if (task.status !== 'completed') {
     throw new Error('Verify the GitHub gate after its worker completes.')
   }

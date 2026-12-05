@@ -9,7 +9,7 @@ export function GitHubWorkflowRunEvidence({
 }: {
   evidence: GitHubWorkflowEvidence
   approval?: {
-    recheck: () => void
+    recheck?: () => void
     busy: boolean
     report?: string | null
     checks?: GitHubWorkflowEvidence
@@ -77,7 +77,7 @@ export function GitHubWorkflowRunEvidence({
             {t('automations.pipeline.github.open', 'Open pull request')}
           </a>
         </Button>
-        {approval && (
+        {approval?.recheck && (
           <Button size="sm" variant="outline" disabled={approval.busy} onClick={approval.recheck}>
             {t('automations.pipeline.github.recheck', 'Recheck merge')}
           </Button>
