@@ -3,14 +3,17 @@ import type {
   AutomationCreateInput,
   AutomationUpdateInput
 } from '../../shared/automations/automation-definition'
-import type { AutomationRun } from '../../shared/automations/history/automation-run'
-import { readAutomationPipeline } from './automation-pipeline-file'
+import {
+  readAutomationEditPipelineFlags,
+  readAutomationPipeline,
+  resolveEditedPipelineNodes,
+  runAutomationCommand
+} from './automation-pipeline-file'
 import type { AutomationDestination } from '../../shared/automations/ownership/automation-owner-precondition'
 import type { CommandHandler } from '../dispatch/dispatch'
 import {
   formatAutomationList,
   formatAutomationRemoved,
-  formatAutomationRun,
   formatAutomationRuns,
   formatAutomationRunsPage,
   formatAutomationShow,
@@ -174,8 +177,10 @@ export const AUTOMATION_HANDLERS: Record<string, CommandHandler> = {
       throw new RuntimeClientError('invalid_argument', 'watch-pr needs --bot <name>')
     }
     const { githubCiFinished } = await findBot(context.client, selector)
-    const flags = watchPrCreateFlags(context.flags, Date.now(), githubCiFinished === true)
-    await AUTOMATION_HANDLERS['automations create']({ ...context, flags })
+    await AUTOMATION_HANDLERS['automations create']({
+      ...context,
+      flags: watchPrCreateFlags(context.flags, Date.now(), githubCiFinished === true)
+    })
   },
   'automations edit': async ({ flags, client, cwd, json }) => {
     const setupDecision = getAutomationSetupFlag(flags)
@@ -184,7 +189,7 @@ export const AUTOMATION_HANDLERS: Record<string, CommandHandler> = {
     const on = getEventTriggersFlag(flags)
     const once = getOnceFlags(flags)
     const botEdits = getBotTargetEditFlags(flags)
-    const pipeline = await readAutomationPipeline(flags, cwd, true)
+    const { pipeline, nodeConfigs } = await readAutomationEditPipelineFlags(flags, cwd)
     const agentEdit = getBotAgentSetupEdit(flags)
     const sourceContext = getSourceContextFlag(flags)
     const id = getRequiredStringFlag(flags, 'id')
@@ -227,16 +232,24 @@ export const AUTOMATION_HANDLERS: Record<string, CommandHandler> = {
         ? await findBot(client, current.bot.botId)
         : undefined
     const bot = editedBotTarget(current, botEdits, agentEdit, liveBot)
-    // Owner fencing covers the source host; moves must fence the destination too.
+    const updatedPipeline = await resolveEditedPipelineNodes({
+      client,
+      pipeline,
+      nodeConfigs,
+      current,
+      editedBot: bot,
+      liveBot,
+      editedAgentId: updates.agentId
+    })
     const destination = await resolveAutomationDestination(client, target)
     const result = await client.call<{ automation: Automation }>('automation.update', {
       id,
       ...(expectedOwner ? { expectedOwner } : {}),
       ...(destination ? { destination } : {}),
-      // A setup choice that relies on the current mode must not land after a switch to existing.
       ...(setupDecision && !updates.workspaceMode ? { expectedWorkspaceMode: 'new_per_run' } : {}),
       updates: {
         ...updates,
+        ...(updatedPipeline !== undefined ? { pipeline: updatedPipeline } : {}),
         ...(precheck !== undefined ? { precheck } : {}),
         ...(bot ? { bot } : {})
       },
@@ -244,7 +257,6 @@ export const AUTOMATION_HANDLERS: Record<string, CommandHandler> = {
     })
     printSavedAutomation(result, json, on, current)
     const pinned = result.result.automation.bot?.agentSetup
-    // Only a setup taken from the bot's current agent is a pin; another agent was asked for.
     if (liveBot && pinned?.agent === liveBot.agent && !json) {
       writeStdoutLine(
         `Pinned to ${liveBot.name}'s current agent (${pinned.agent}): this automation keeps it when ${liveBot.name} switches agents; --agent bot follows ${liveBot.name} again.`
@@ -254,42 +266,30 @@ export const AUTOMATION_HANDLERS: Record<string, CommandHandler> = {
   'automations remove': async ({ flags, client, json }) => {
     const id = getRequiredStringFlag(flags, 'id')
     const { owner: expectedOwner } = await resolveAutomationMutationState(client, id)
-    const result = await client.call<{ removed: boolean; id: string }>('automation.delete', {
-      id,
-      ...(expectedOwner ? { expectedOwner } : {})
-    })
-    printResult(result, json, formatAutomationRemoved)
-  },
-  'automations run': async ({ flags, client, json }) => {
-    const id = getRequiredStringFlag(flags, 'id')
-    const { owner: expectedOwner } = await resolveAutomationMutationState(client, id)
-    const result = await client.call<{ run: AutomationRun }>('automation.runNow', {
-      id,
-      ...(expectedOwner ? { expectedOwner } : {})
-    })
-    const environment = getOptionalStringFlag(flags, 'environment') ?? process.env.MIO_ENVIRONMENT
-    const preserveConnectionSettings = Boolean(
-      (client.isRemote && !environment) || process.env.MIO_USER_DATA_PATH
-    )
     printResult(
-      { ...result, result: { ...result.result, runId: result.result.run.id } },
+      await client.call<{ removed: boolean; id: string }>('automation.delete', {
+        id,
+        ...(expectedOwner ? { expectedOwner } : {})
+      }),
       json,
-      (value) => formatAutomationRun(value, { environment, preserveConnectionSettings })
+      formatAutomationRemoved
+    )
+  },
+  'automations run': async (context) => {
+    await runAutomationCommand(
+      context,
+      async (id) => (await resolveAutomationMutationState(context.client, id)).owner
     )
   },
   'automations runs': async ({ flags, client, json }) => {
     const automationId = getOptionalStringFlag(flags, 'id')
     const limit = getOptionalPositiveIntegerFlag(flags, 'limit')
     const cursor = getOptionalStringFlag(flags, 'cursor')
+    const rpc = automationRunsRpc(client)
     if (limit === undefined && cursor === undefined) {
-      printResult(
-        await readAllAutomationRuns(automationRunsRpc(client), automationId),
-        json,
-        formatAutomationRuns
-      )
-      return
+      return printResult(await readAllAutomationRuns(rpc, automationId), json, formatAutomationRuns)
     }
-    const page = await readAutomationRunsPage(automationRunsRpc(client), {
+    const page = await readAutomationRunsPage(rpc, {
       automationId,
       limit: limit ?? AUTOMATION_RUNS_PAGE_SIZE,
       cursor

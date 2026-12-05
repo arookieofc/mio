@@ -4,6 +4,12 @@ import type {
   GitHubWorkflowEvidence,
   GitHubWorkflowIssue
 } from '../../../../../shared/automations/github-workflow-gate'
+import type {
+  PipelineExecutionDefaults,
+  PipelineNodeExecution,
+  PipelineNodeExecutionOverride,
+  PipelineNodeOverrides
+} from '../../../../../shared/automations/pipeline-node-execution'
 import type { RunRow, TaskRow } from '../orchestration-records'
 import type {
   PipelineRuntimeTarget,
@@ -30,6 +36,13 @@ export type PipelineRouteResult = {
   github?: GitHubWorkflowEvidence
 }
 
+export type PipelineOverrideResult = {
+  nodeId: string
+  override: PipelineNodeExecutionOverride | null
+  resolved: PipelineNodeExecution
+  updatedVisitTaskIds: string[]
+}
+
 export type PipelineWrite =
   | {
       kind: 'create'
@@ -40,6 +53,8 @@ export type PipelineWrite =
       context: string
       githubIssue?: GitHubWorkflowIssue
       runtimeTarget?: PipelineRuntimeTarget
+      defaults?: PipelineExecutionDefaults
+      overrides?: PipelineNodeOverrides
     }
   | {
       kind: 'route'
@@ -48,6 +63,12 @@ export type PipelineWrite =
       decision: PipelineRoute
       github?: GitHubWorkflowEvidence
       automatic?: PipelineRuntimeReport
+    }
+  | {
+      kind: 'override'
+      run: PipelineCoordinator
+      nodeId: string
+      override: PipelineNodeExecutionOverride | null
     }
 
 export type PipelineWriteRequest = {
@@ -58,5 +79,5 @@ export type PipelineWriteRequest = {
 }
 
 export type PipelineWriteResponse =
-  | { id: number; ok: true; result: PipelineRouteResult | null }
+  | { id: number; ok: true; result: PipelineRouteResult | PipelineOverrideResult | null }
   | { id: number; ok: false; error: string; code?: string }

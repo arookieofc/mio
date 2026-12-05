@@ -66,7 +66,7 @@ export async function restorePipelineCoordinator(
       operationId: mintAgentSessionOperationId(Date.now()),
       expectedRuntimeFence: host.deps.store.requireWritableRecord(sessionId).lease.runtimeFence,
       body: botMessageBody(
-        `Mio ${reason === 'restart' ? 'restored' : 'advanced'} workflow ${runId}. Read orchestration task-list --run ${runId} --graph --brief --json. These visits need dispatch or routing: ${pending.join(', ')}. Continue from the saved state, respecting holds and the user's latest instructions.`
+        `Mio ${reason === 'restart' ? 'restored' : 'advanced'} workflow ${runId}. Read orchestration task-list --run ${runId} --graph --brief --json. These visits need dispatch or routing: ${pending.join(', ')}. Use each visit's resolved execution settings (agent, optional model and effort), and continue from the saved state, respecting holds and the user's latest instructions.`
       ),
       beforeRun: () => signal.throwIfAborted()
     }

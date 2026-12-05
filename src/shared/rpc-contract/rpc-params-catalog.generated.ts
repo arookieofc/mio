@@ -137,6 +137,7 @@ import {
   AutomationId,
   AutomationList,
   AutomationRunIssue,
+  AutomationRunNow,
   AutomationRuns,
   AutomationUpdate
 } from './automations/automation-params'
@@ -729,6 +730,7 @@ import {
   DispatchShowParams,
   InboxParams,
   PartyLocationParams,
+  PipelineOverrideParams,
   ReplyParams,
   ResetParams,
   SessionAddressParams,
@@ -1299,7 +1301,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'automation.delete': AutomationId,
   'automation.list': AutomationList,
   'automation.runIssue': AutomationRunIssue,
-  'automation.runNow': AutomationId,
+  'automation.runNow': AutomationRunNow,
   'automation.runs': AutomationRuns,
   'automation.show': AutomationId,
   'automation.update': AutomationUpdate,
@@ -2045,6 +2047,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'orchestration.peerMailPull': PeerMailPullParams,
   'orchestration.peerMailReturn': PeerMailReturnParams,
   'orchestration.peerRunCancel': PeerRunCancelParams,
+  'orchestration.pipelineOverride': PipelineOverrideParams,
   'orchestration.reply': ReplyParams,
   'orchestration.requestShow': RequestShowParams,
   'orchestration.reset': ResetParams,

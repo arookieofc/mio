@@ -6,7 +6,7 @@ import { insertRunRow } from '../runs/run-create'
 import { rememberRunCoordinatorHandle } from '../runs/run-coordinator-mail-routing'
 import { getRunRaw, requireRun } from '../runs/run-lookup'
 import { createTask, getTask, listTasks } from '../tasks/task-store'
-import { createPipelineTasks, routePipelineVisit } from './pipeline-mutations'
+import { createPipelineTasks, overridePipelineNode, routePipelineVisit } from './pipeline-mutations'
 import type { PipelineWriteRequest, PipelineWriteResponse } from './pipeline-writer-protocol'
 
 installWorkerSendLedger('mio-pipeline-writer')
@@ -49,9 +49,21 @@ function handlePipelineWrite({
           context,
           assertOpen,
           write.githubIssue,
-          write.runtimeTarget
+          write.runtimeTarget,
+          write.defaults,
+          write.overrides
         )
         return { id, ok: true, result: null }
+      }
+      if (write.kind === 'override') {
+        const result = overridePipelineNode(
+          store,
+          write.run,
+          write.nodeId,
+          write.override,
+          assertOpen
+        )
+        return { id, ok: true, result }
       }
       const result = routePipelineVisit(
         store,

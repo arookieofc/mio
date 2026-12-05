@@ -15,6 +15,7 @@ import {
   type AutomationPipelineNode
 } from '../../../../../shared/automations/automation-pipeline'
 import { PipelineTopology } from '../PipelineTopology'
+import { PipelineNodeExecutionFields } from './PipelineNodeExecutionFields'
 import { runtimePipelineNode } from '../../../../../shared/automations/pipeline-runtime'
 
 export function PipelineGraphEditor({
@@ -146,23 +147,26 @@ export function PipelineGraphEditor({
               />
             </label>
             {!runtimePipelineNode(node) && (
-              <label className="flex items-center justify-between gap-2 text-sm">
-                {t('automations.pipeline.workerAttempts', 'Maximum worker attempts')}
-                <Input
-                  className="w-20"
-                  type="number"
-                  min={1}
-                  max={5}
-                  value={node.workerAttempts ?? 1}
-                  onChange={(event) => {
-                    const attempts = event.target.valueAsNumber
-                    changeNode({
-                      workerAttempts:
-                        attempts === 1 || Number.isNaN(attempts) ? undefined : attempts
-                    })
-                  }}
-                />
-              </label>
+              <>
+                <label className="flex items-center justify-between gap-2 text-sm">
+                  {t('automations.pipeline.workerAttempts', 'Maximum worker attempts')}
+                  <Input
+                    className="w-20"
+                    type="number"
+                    min={1}
+                    max={5}
+                    value={node.workerAttempts ?? 1}
+                    onChange={(event) => {
+                      const attempts = event.target.valueAsNumber
+                      changeNode({
+                        workerAttempts:
+                          attempts === 1 || Number.isNaN(attempts) ? undefined : attempts
+                      })
+                    }}
+                  />
+                </label>
+                <PipelineNodeExecutionFields node={node} onChange={changeNode} />
+              </>
             )}
             <label className="flex items-center gap-2 text-sm">
               <Checkbox
@@ -255,10 +259,11 @@ export function PipelineGraphEditor({
                 )
               : !graph.entry.length
                 ? t('automations.pipeline.needEntry', 'Select an explicit entry for this cycle.')
-                : t(
+                : (parsed.error.issues.find((entry) => entry.code === 'custom')?.message ??
+                  t(
                     'automations.pipeline.invalid',
                     'Check entry reachability, edge conditions and the visit limit.'
-                  )
+                  ))
             : t('automations.pipeline.future', 'Changes apply to future runs.')}
         </p>
         <Button

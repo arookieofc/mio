@@ -27265,6 +27265,13 @@
         "passed": "测试通过"
       },
       "workerAttempts": "Worker 最大尝试次数",
+      "agent": "Worker Agent",
+      "defaultAgent": "自动化默认",
+      "model": "模型",
+      "defaultModel": "默认模型",
+      "effort": "推理强度",
+      "defaultEffort": "默认推理强度（需先设置模型）",
+      "executionConfig": "Worker：{{config}}",
       "github": {
         "passed": "必需检查通过",
         "failed": "必需检查失败",
