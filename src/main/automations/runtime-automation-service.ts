@@ -80,7 +80,7 @@ export function createRuntimeAutomationService(input: {
             // A run that sends its own prompt has no launch receipt: its prompt's chat is its receipt.
             const receipt =
               readAutomationRunReceipt(records, run) ??
-              (bot
+              (bot || run.orchestrationRunId
                 ? await (
                     await import('./observation/self-sent-run-restart-recovery')
                   ).selfSentRunReceipt(runtime, run)
@@ -127,8 +127,8 @@ export function createRuntimeAutomationService(input: {
           }
           if (run.sessionKind === 'chat') {
             try {
-              // A bot automation sends its own prompt; any other chat run is launched with a receipt.
               const sentByRun = Boolean(
+                run.orchestrationRunId ||
                 store.listAutomations().find((entry) => entry.id === run?.automationId)?.bot
               )
               const { observeAutomationChatRun } =
@@ -187,7 +187,8 @@ export function createRuntimeAutomationService(input: {
                       reason: 'run',
                       ...(selector ? { selector } : {})
                     })
-                  }
+                  },
+                  runtime
                 )
               }
               return await observeAutomationChatRun(runtime, run, options.signal, sentByRun)
@@ -238,12 +239,14 @@ export function createRuntimeAutomationService(input: {
       })
       const launch = {
         ...launched,
-        ...(await automationRunSetupSkip(
-          runtime,
-          request.automation,
-          request.target.repo,
-          launched.workspaceId
-        ))
+        ...('repo' in request.target
+          ? await automationRunSetupSkip(
+              runtime,
+              request.automation,
+              request.target.repo,
+              launched.workspaceId
+            )
+          : {})
       }
       if (launch.terminalPaneKey && terminalHandle) {
         launchedHandles.set(launch.terminalPaneKey, terminalHandle)

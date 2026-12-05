@@ -19,6 +19,8 @@ import {
   type PipelineRuntimeTarget
 } from '../../../../../shared/automations/pipeline-runtime'
 import { readPipelineExecution } from '../tasks/pipeline-execution'
+import { appendPipelineActivity } from '../tasks/pipeline-activity-store'
+import { recordPipelineRouteActivity } from './pipeline-route-activity'
 import type {
   PipelineCoordinator,
   PipelineRoute,
@@ -145,6 +147,25 @@ export function routePipelineVisit(
       return { task, stopped: state.stopped }
     }
     const node = state.graph.nodes.find((entry) => entry.id === visit.nodeId)
+    if ('startTest' in decision) {
+      if (
+        !node?.testGate ||
+        visit.next ||
+        visit.rejected ||
+        state.stopped ||
+        task.status !== 'ready' ||
+        ('workingTree' in node.testGate &&
+          node.testGate.replay === 'never' &&
+          visit.testStartedAt !== undefined)
+      ) {
+        throw new Error('This workflow test is not ready to start.')
+      }
+      visit.testStartedAt = Date.now()
+      appendPipelineActivity(db, runId, taskId, visit.testStartedAt, { kind: 'test-started' })
+      saveVisits(db, runId, state)
+      assertOpen()
+      return { task, stopped: state.stopped }
+    }
     if (runtimePipelineNode(node) !== Boolean(automatic)) {
       throw new Error('This workflow visit is managed by Mio.')
     }
@@ -159,11 +180,24 @@ export function routePipelineVisit(
     if (state.stopped) {
       throw new Error(state.stopped)
     }
+    if (
+      'hold' in decision &&
+      !automatic &&
+      !github &&
+      visit.hold === decision.hold &&
+      visit.routeEvidence?.by === 'coordinator'
+    ) {
+      return { task, stopped: state.stopped, hold: visit.hold, github: visit.github }
+    }
     if (task.status !== 'completed' && !(automatic && task.status === 'ready')) {
       throw new Error('Route a visit after its worker completes.')
     }
     const outgoing = state.graph.edges.filter((edge) => edge.from === visit.nodeId)
-    if (!outgoing.length) {
+    const workingTreeTest = node?.testGate && 'workingTree' in node.testGate
+    if ('stopTest' in decision && (!workingTreeTest || !automatic?.test)) {
+      throw new Error('Only a managed workspace test can stop here.')
+    }
+    if (!outgoing.length && !workingTreeTest) {
       throw new Error('This visit ends its branch automatically.')
     }
     if (
@@ -205,7 +239,10 @@ export function routePipelineVisit(
     }
     visit.routeEvidence = { by: automatic || github ? 'mio' : 'coordinator', at: Date.now() }
     delete visit.awaitingGitHubChecks
-    if ('hold' in decision) {
+    if ('stopTest' in decision) {
+      visit.rejected = []
+      state.stopped = decision.stopTest
+    } else if ('hold' in decision) {
       visit.hold = decision.hold
       if (github?.kind === 'checks' && github.state === 'pending') {
         visit.awaitingGitHubChecks = true
@@ -234,6 +271,13 @@ export function routePipelineVisit(
         }
       }
     }
+    recordPipelineRouteActivity(
+      db,
+      runId,
+      state,
+      visit,
+      'next' in decision ? decision.reason : undefined
+    )
     saveVisits(db, runId, state)
     assertOpen()
     return {

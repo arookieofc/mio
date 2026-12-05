@@ -118,6 +118,24 @@ export function useAutomationRunsDashboard({
       unsubscribe()
     }
   }, [enabled])
+  useEffect(() => {
+    if (!enabled) {
+      return
+    }
+    const now = Date.now()
+    let next = Number.POSITIVE_INFINITY
+    for (const entry of state.entries) {
+      const expiresAt = entry.run.workflowSummary?.decision?.expiresAt
+      if (expiresAt !== undefined && expiresAt > now) {
+        next = Math.min(next, expiresAt)
+      }
+    }
+    if (Number.isFinite(next)) {
+      const timer = setTimeout(() => setUpdates((value) => value + 1), next - now)
+      return () => clearTimeout(timer)
+    }
+    return undefined
+  }, [enabled, state.entries])
   const loadMore = useCallback(() => setLoadMoreToken((token) => token + 1), [])
   // Clear disabled-session generations so re-entry never reuses old load-more cursors.
   const generationRef = useRef<{

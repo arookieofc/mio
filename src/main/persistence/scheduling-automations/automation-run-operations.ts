@@ -92,7 +92,8 @@ export function createAutomationRun(
   event?: AutomationRunEvent,
   // Chosen ahead when something must name the run before it exists.
   id: string = randomUUID(),
-  manualGitHubIssue?: AutomationRun['manualGitHubIssue']
+  manualGitHubIssue?: AutomationRun['manualGitHubIssue'],
+  checkoutReservation?: AutomationRun['checkoutReservation']
 ): AutomationRun {
   // An event run is keyed by its source event; others by their occurrence.
   const existing = (operations.state.automationRuns ?? []).find(
@@ -118,6 +119,7 @@ export function createAutomationRun(
     automationId: automation.id,
     runNumber,
     ...(automation.pipeline ? { orchestrationRunId: generateId('run') } : {}),
+    ...(checkoutReservation ? { checkoutReservation } : {}),
     runContext: automation.runContext ?? null,
     sourceContext: automation.sourceContext ?? null,
     title: `${automation.name} run ${runNumber}`,

@@ -27234,6 +27234,65 @@
   },
   "automations": {
     "pipeline": {
+      "debug": {
+        "takeover": "接管调试器",
+        "delegate": "授权 Worker 控制调试器",
+        "delegated": "Worker 正在控制此调试会话。"
+      },
+      "workerJournal": {
+        "committedFiles": "提交的文件证据",
+        "commitScope": "包含提交前观察到的文件工具和差异记录。Shell 文件访问另行采集。",
+        "changedPaths": "此提交变更的路径",
+        "fileRead": "读取文件",
+        "fileEvidence": "测试提交的文件证据",
+        "scope": "仅包含测试前观察到的文件工具和差异记录。Shell 内部的文件访问未采集。",
+        "noFiles": "此页没有文件证据。",
+        "title": "Worker 工具与审批",
+        "change": "已记录文件变更",
+        "resolved": "审批已处理",
+        "cancelled": "审批已取消",
+        "loading": "正在加载 Worker 活动…",
+        "unavailable": "无法读取 Worker 历史。",
+        "empty": "此页没有工具调用或审批事件。",
+        "receipts": "Worker 审批历史"
+      },
+      "checkoutQueued": "等待 checkout 可用。",
+      "shellFiles": {
+        "unavailable": "此命令无法采集文件打开记录。",
+        "title": "命令的文件打开记录",
+        "scope": "命令及其子进程成功打开的工作区文件。",
+        "partial": "只采集到了部分记录。",
+        "readWrite": "读写",
+        "write": "写入",
+        "read": "读取"
+      },
+      "current": {
+        "title": "当前进展",
+        "review": "等待合并审核",
+        "input": "等待你的决定",
+        "ci": "等待 CI",
+        "waiting": "等待继续",
+        "approval": "等待审批",
+        "testing": "正在运行测试",
+        "retry": "等待重试",
+        "unverifiable": "无法确认 Worker 状态",
+        "exited": "Worker 已退出",
+        "coordinatorReply": "等待协调者回复",
+        "background": "等待后台命令结束",
+        "report": "等待 Worker 提交报告",
+        "working": "Worker 正在执行",
+        "next": "可能的下一步 · {{nodes}}"
+      },
+      "activity": {
+        "title": "运行时间线",
+        "workerFailed": "Worker 执行失败",
+        "testStarted": "开始运行测试",
+        "held": "已在此节点暂停",
+        "routed": "已选择后续节点",
+        "unavailable": "无法刷新运行时间线。",
+        "older": "加载更早的事件",
+        "next": "下一步 · {{nodes}}"
+      },
       "actor": { "coordinator": "协调者", "routed": "{{actor}} 决定了流程走向" },
       "issueUrl": "GitHub Issue 链接",
       "issueRetryHost": "重新连接工作流主机后，即可重跑选定的 Issue。",

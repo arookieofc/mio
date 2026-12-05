@@ -3,6 +3,11 @@ import type { HandlerGroup } from '../dispatch/handler-group-manifest'
 // Split from handler-group-manifest.ts to keep it under the max-lines limit.
 export const MCP_HANDLER_GROUPS: readonly HandlerGroup[] = [
   {
+    name: 'mcp-task-debug',
+    keys: ['mcp task-debug'],
+    load: async () => (await import('./mcp-task-debug.js')).MCP_TASK_DEBUG_HANDLERS
+  },
+  {
     name: 'mcp',
     keys: ['mcp connect'],
     load: async () => (await import('./mcp-connect.js')).MCP_HANDLERS

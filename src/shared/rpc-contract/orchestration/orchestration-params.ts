@@ -115,6 +115,14 @@ export const TaskListParams = lazyZodSchema(() =>
   })
 )
 
+export const PipelineActivityParams = lazyZodSchema(() =>
+  z.object({
+    run: requiredString('Missing workflow run id'),
+    before: z.number().int().positive().optional(),
+    callerTerminalHandle: OptionalString
+  })
+)
+
 export const DispatchParams = lazyZodSchema(() =>
   z.object({
     task: requiredString('Missing --task'),

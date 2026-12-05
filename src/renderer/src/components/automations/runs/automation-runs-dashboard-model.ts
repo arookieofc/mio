@@ -1,3 +1,4 @@
+import { activeWorkflowDecision } from '../../../../../shared/automations/pipeline-run-summary'
 import type { AutomationRun } from '../../../../../shared/automations/history/automation-run'
 import type { AutomationRunWorkspaceRecord } from './automation-run-view-state'
 import { parseExecutionHostId } from '../../../../../shared/execution-host/execution-host'
@@ -126,14 +127,15 @@ export function buildAutomationRunsDashboardEntries(
 
 function matchesStatus(
   run: AutomationRunsDashboardRun,
-  filter: AutomationRunsStatusFilter
+  filter: AutomationRunsStatusFilter,
+  now: number
 ): boolean {
   const { status } = run
   if (filter === 'all') {
     return true
   }
   if (filter === 'decision') {
-    return Boolean(run.workflowSummary?.decision)
+    return Boolean(activeWorkflowDecision(run.workflowSummary, now))
   }
   if (filter === 'successful') {
     return status === 'completed'
@@ -151,18 +153,20 @@ export function filterAutomationRunsDashboardEntries({
   entries,
   status,
   query,
-  hostKeys
+  hostKeys,
+  now = Date.now()
 }: {
   entries: readonly AutomationRunsDashboardEntry[]
   status: AutomationRunsStatusFilter
   query: string
   hostKeys: readonly string[]
+  now?: number
 }): AutomationRunsDashboardEntry[] {
   const normalizedQuery = query.trim().toLowerCase()
   const selectedHosts = new Set(hostKeys)
   return entries.filter((entry) => {
     if (
-      !matchesStatus(entry.run, status) ||
+      !matchesStatus(entry.run, status, now) ||
       (selectedHosts.size > 0 && !selectedHosts.has(entry.hostKey))
     ) {
       return false

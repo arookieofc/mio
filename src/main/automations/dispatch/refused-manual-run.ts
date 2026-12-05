@@ -8,7 +8,11 @@ import {
 } from '../../../shared/automations/ownership/automation-owner-conflict'
 
 type RefusableAutomationService = {
-  runNow: (automationId: string, issue?: GitHubWorkflowIssue) => Promise<AutomationRun>
+  runNow: (
+    automationId: string,
+    issue?: GitHubWorkflowIssue,
+    initialOnly?: boolean
+  ) => Promise<AutomationRun>
   recordRefusedRun: (automationId: string) => void | Promise<void>
 }
 
@@ -17,6 +21,7 @@ export async function runAutomationNowFenced(input: {
   service: RefusableAutomationService
   automationId: string
   issue?: GitHubWorkflowIssue
+  initialOnly?: boolean
 }): Promise<AutomationRun> {
   try {
     input.fence()
@@ -29,5 +34,7 @@ export async function runAutomationNowFenced(input: {
     }
     throw error
   }
-  return await input.service.runNow(input.automationId, input.issue)
+  return input.initialOnly
+    ? await input.service.runNow(input.automationId, input.issue, true)
+    : await input.service.runNow(input.automationId, input.issue)
 }

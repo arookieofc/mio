@@ -4,6 +4,7 @@ import {
   type PipelineRunSummary
 } from '../../../../../shared/automations/pipeline-run-summary'
 import type { OrchestrationDbConnection } from '../orchestration-db'
+import { readPipelineApprovalDecision } from './pipeline-run-approvals'
 import { decodePipelineExecutionRow } from './pipeline-execution'
 
 export type PipelineRunSummaryRead = readonly { id: string; status: AutomationRunStatus }[]
@@ -19,10 +20,16 @@ export function readPipelineRunSummaries(
     WHERE run_id IN (SELECT value FROM json_each(?))
   `)
     .all(JSON.stringify([...statuses.keys()]))
+  const now = Date.now()
   return new Map(
     rows.map((row) => {
       const id = String(row.run_id)
-      return [id, summarizePipelineRun(decodePipelineExecutionRow(row), statuses.get(id)!)]
+      const status = statuses.get(id)!
+      const summary = summarizePipelineRun(decodePipelineExecutionRow(row), status)
+      if (status === 'dispatched' && !summary.decision) {
+        summary.decision = readPipelineApprovalDecision(connection, id, now)
+      }
+      return [id, summary]
     })
   )
 }

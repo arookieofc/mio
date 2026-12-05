@@ -16,7 +16,10 @@ export const TaskUpdateParams = lazyZodSchema(() =>
         .optional(),
       route: z
         .union([
-          z.strictObject({ next: z.array(z.string().min(1).max(64)).max(32) }),
+          z.strictObject({
+            next: z.array(z.string().min(1).max(64)).max(32),
+            reason: z.string().trim().min(1).max(500).optional()
+          }),
           z.strictObject({ hold: z.string().trim().min(1).max(500) }),
           z.strictObject({
             verifyGitHub: z.literal(true),

@@ -14,7 +14,7 @@ import {
 } from 'lucide-react'
 import { Popover, PopoverContent, PopoverTrigger } from '../ui/popover'
 import { useTranslate } from '@/i18n/use-translate'
-import type { WorkflowNodeKind } from './workflow-presets'
+import type { WorkflowNodeDef, WorkflowNodeKind } from './workflow-presets'
 import type { WorkflowStepStatus } from './workflow-steps'
 import { TextTooltip } from '@/components/ui/tooltip'
 
@@ -203,6 +203,22 @@ function FlowConnector({
       )}
     </div>
   )
+}
+
+export function idleWorkflowStages(
+  nodes: readonly WorkflowNodeDef[],
+  labelOf: (node: WorkflowNodeDef) => string
+): AutomationStageState[] {
+  return nodes.map((node) => ({
+    id: node.id,
+    label: labelOf(node),
+    kind: node.kind,
+    shell: node.shell,
+    agent: node.agent,
+    model: node.model,
+    command: node.kind === 'cli' ? node.instruction : undefined,
+    status: 'idle'
+  }))
 }
 
 function StatusDot({ status }: { status: AutomationStageState['status'] }): React.JSX.Element {

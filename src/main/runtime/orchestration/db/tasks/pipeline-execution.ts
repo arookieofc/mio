@@ -5,6 +5,7 @@ import {
 import { runtimePipelineNode } from '../../../../../shared/automations/pipeline-runtime'
 import type { TaskRow } from '../orchestration-records'
 import type { OrchestrationDb, OrchestrationDbConnection } from '../orchestration-db'
+import { PIPELINE_ACTIVITY_SCHEMA_SQL } from './pipeline-activity-store'
 
 export const PIPELINE_EXECUTION_SCHEMA_SQL = `
   CREATE TABLE IF NOT EXISTS automation_pipeline_executions (
@@ -16,6 +17,7 @@ export const PIPELINE_EXECUTION_SCHEMA_SQL = `
   );
   CREATE TRIGGER IF NOT EXISTS remove_pipeline_on_run_delete AFTER DELETE ON runs
     BEGIN DELETE FROM automation_pipeline_executions WHERE run_id = OLD.id; END;
+  ${PIPELINE_ACTIVITY_SCHEMA_SQL}
 `
 
 export function readPipelineExecution(
@@ -46,10 +48,14 @@ export function decodePipelineExecutionRow(row: {
   }
 }
 
-export function managedPipelineTask(db: OrchestrationDbConnection, task: TaskRow): boolean {
+export function pipelineTaskNode(db: OrchestrationDbConnection, task: TaskRow) {
   const state = readPipelineExecution(db, task.run_id)
   const visit = state?.visits.find((item) => item.taskId === task.id)
-  return runtimePipelineNode(state?.graph.nodes.find((node) => node.id === visit?.nodeId))
+  return state?.graph.nodes.find((node) => node.id === visit?.nodeId)
+}
+
+export function managedPipelineTask(db: OrchestrationDbConnection, task: TaskRow): boolean {
+  return runtimePipelineNode(pipelineTaskNode(db, task))
 }
 
 export function pipelineStartRefusal(db: OrchestrationDb, task: TaskRow): string | undefined {

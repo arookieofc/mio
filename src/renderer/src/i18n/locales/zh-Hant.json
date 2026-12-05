@@ -26919,6 +26919,65 @@
   },
   "automations": {
     "pipeline": {
+      "debug": {
+        "takeover": "接管偵錯工具",
+        "delegate": "授權 Worker 控制偵錯工具",
+        "delegated": "Worker 正在控制此偵錯工作階段。"
+      },
+      "workerJournal": {
+        "committedFiles": "提交的檔案證據",
+        "commitScope": "包含提交前觀察到的檔案工具和差異記錄。Shell 檔案存取另行擷取。",
+        "changedPaths": "此提交變更的路徑",
+        "fileRead": "讀取檔案",
+        "fileEvidence": "測試提交的檔案證據",
+        "scope": "僅包含測試前觀察到的檔案工具和差異記錄。Shell 內部的檔案存取未擷取。",
+        "noFiles": "此頁沒有檔案證據。",
+        "title": "Worker 工具與核准",
+        "change": "已記錄檔案變更",
+        "resolved": "核准已處理",
+        "cancelled": "核准已取消",
+        "loading": "正在載入 Worker 活動…",
+        "unavailable": "無法讀取 Worker 歷史。",
+        "empty": "此頁沒有工具呼叫或核准事件。",
+        "receipts": "Worker 核准歷史"
+      },
+      "checkoutQueued": "等待 checkout 可用。",
+      "shellFiles": {
+        "unavailable": "此命令無法擷取檔案開啟記錄。",
+        "title": "命令的檔案開啟記錄",
+        "scope": "命令及其子程序成功開啟的工作區檔案。",
+        "partial": "只擷取到部分記錄。",
+        "readWrite": "讀寫",
+        "write": "寫入",
+        "read": "讀取"
+      },
+      "current": {
+        "title": "目前進度",
+        "review": "等待合併審核",
+        "input": "等待你的決定",
+        "ci": "等待 CI",
+        "waiting": "等待繼續",
+        "approval": "等待核准",
+        "testing": "正在執行測試",
+        "retry": "等待重試",
+        "unverifiable": "無法確認 Worker 狀態",
+        "exited": "Worker 已結束",
+        "coordinatorReply": "等待協調者回覆",
+        "background": "等待背景命令結束",
+        "report": "等待 Worker 提交報告",
+        "working": "Worker 正在執行",
+        "next": "可能的下一步 · {{nodes}}"
+      },
+      "activity": {
+        "title": "執行時間軸",
+        "workerFailed": "Worker 執行失敗",
+        "testStarted": "開始執行測試",
+        "held": "已在此節點暫停",
+        "routed": "已選擇後續節點",
+        "unavailable": "無法重新整理執行時間軸。",
+        "older": "載入較早的事件",
+        "next": "下一步 · {{nodes}}"
+      },
       "actor": { "coordinator": "協調者", "routed": "{{actor}} 決定了流程走向" },
       "issueUrl": "GitHub Issue 連結",
       "issueRetryHost": "重新連線至工作流程主機後，即可重新執行選取的 Issue。",
