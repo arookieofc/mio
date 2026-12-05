@@ -24,10 +24,7 @@ import type { GitHubWorkflowIssue } from '../../shared/automations/github-workfl
 import { createManualAutomationRun } from './dispatch/automation-manual-run'
 import { createCoalescingKeyedRunner } from '../../shared/concurrency/coalescing-keyed-runner'
 import { clearAutomationDispatchTokens } from './ownership/dispatch-tokens'
-import {
-  AutomationRunCompletionWatcher,
-  type AutomationRunTerminalObserver
-} from './observation/run-completion-watcher'
+import { AutomationRunCompletionWatcher } from './observation/run-completion-watcher'
 import { createAutomationRunWriter, type AutomationRunWriter } from './run-history/run-writer'
 import { reportAutomationScheduleDrift } from './dispatch/schedule-drift-report'
 import {
@@ -49,11 +46,11 @@ import {
   type EventRunOptions
 } from './automation-trigger-runs'
 import { runDueAutomations } from './automation-due-runs'
+import type { AutomationServiceOptions } from './launch/automation-service-options'
 
 const DEFAULT_TICK_MS = 60 * 1000
 
 export class AutomationService {
-  private readonly store: Store
   private readonly tickMs: number
   private timer: ReturnType<typeof setInterval> | null = null
   private readonly duePasses = createCoalescingKeyedRunner<void>()
@@ -67,37 +64,19 @@ export class AutomationService {
   private readonly onRunRefused: ((automation: Automation, error: string) => void) | null
   private readonly chatDispatcher: Launch.AutomationLauncher | null
   private readonly automationLanes = new Map<string, Promise<void>>()
-  /** Shares this service's lanes and tick; `drain` closes unused completed run terminals. */
   readonly runTerminalRetention: RunTerminalRetention | null
-  /** A bot's waits: their cards in its Chat, their expiry and removal. */
   once: AutomationOnceEffects | null = null
-  /** Other schedules on this tick, such as bots' Look around; called while the scheduler runs. */
   onTick: (() => void) | null = null
   private readonly publish: PublishAutomationsChanged | null
   private readonly runs: AutomationRunWriter
   private readonly completionWatcher: AutomationRunCompletionWatcher | null
-  /** Desktop automation traffic holds this lease to defer queued external probes. */
   externalProbePriority: (<T>(run: () => T) => T) | null = null
   readonly wakeGate = new AutomationWakeGate()
 
   constructor(
-    store: Store,
-    opts: {
-      tickMs?: number
-      claudeUsage?: AutomationUsageClient
-      codexUsage?: AutomationUsageClient
-      allowRemoteHostScheduling?: boolean
-      terminalLauncher?: Launch.AutomationTerminalLauncher
-      botDispatcher?: Launch.AutomationBotLauncher
-      onRunRefused?: (automation: Automation, error: string) => void
-      chatDispatcher?: Launch.AutomationLauncher
-      terminalObserver?: AutomationRunTerminalObserver
-      isHostQuitting?: () => boolean
-      onAutomationsChanged?: PublishAutomationsChanged
-      runTerminalRetention?: (service: AutomationService) => RunTerminalRetention
-    } = {}
+    private readonly store: Store,
+    opts: AutomationServiceOptions = {}
   ) {
-    this.store = store
     this.tickMs = opts.tickMs ?? DEFAULT_TICK_MS
     this.claudeUsage = opts.claudeUsage ?? null
     this.codexUsage = opts.codexUsage ?? null
@@ -150,18 +129,23 @@ export class AutomationService {
     this.timer = null
   }
 
-  async runNow(automationId: string, issue?: GitHubWorkflowIssue): Promise<AutomationRun> {
-    const generation = this.dispatchGeneration
+  runNow(
+    automationId: string,
+    issue?: GitHubWorkflowIssue,
+    nodeOverrides?: AutomationRun['pipelineNodeOverrides']
+  ): Promise<AutomationRun> {
+    const gen = this.dispatchGeneration
     const create = () =>
       createManualAutomationRun({
         store: this.store,
         runs: this.runs,
         automationId,
         issue,
+        nodeOverrides,
         allowRemoteHostScheduling: this.allowRemoteHostScheduling,
-        launch: (automation, run, target) => this.launchInLane(automation, run, target, generation)
+        launch: (a, r, t) => this.launchInLane(a, r, t, gen)
       })
-    return issue ? await this.runInAutomationLane(automationId, create) : await create()
+    return issue ? this.runInAutomationLane(automationId, create) : create()
   }
 
   /** Detached so due runs start together; every failure after createRun settles the row. */
@@ -211,9 +195,9 @@ export class AutomationService {
     }
   }
 
-  async runPrecheck(automationId: string, runId: string): Promise<AutomationPrecheckResult | null> {
-    return runAutomationRequestPrecheck(this.store, automationId, runId, (automation) =>
-      this.resolveTarget(automation)
+  runPrecheck(automationId: string, runId: string): Promise<AutomationPrecheckResult | null> {
+    return runAutomationRequestPrecheck(this.store, automationId, runId, (a) =>
+      this.resolveTarget(a)
     )
   }
 
@@ -292,12 +276,10 @@ export class AutomationService {
     })
   }
 
-  /** The terminal launcher, while a window graph can hold run terminals. */
   private availableLauncher(): Launch.AutomationLauncher | null {
     return this.terminalLauncher?.available() ? this.terminalLauncher.launch : null
   }
 
-  /** Serialize dispatch and retention per automation until launch, without holding the lane during agent work. */
   runInAutomationLane<T>(automationId: string, operation: () => Promise<T>): Promise<T> {
     return runKeyedSerializedOperation(this.automationLanes, automationId, operation)
   }

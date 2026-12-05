@@ -92,7 +92,8 @@ export function createAutomationRun(
   event?: AutomationRunEvent,
   // Chosen ahead when something must name the run before it exists.
   id: string = randomUUID(),
-  manualGitHubIssue?: AutomationRun['manualGitHubIssue']
+  manualGitHubIssue?: AutomationRun['manualGitHubIssue'],
+  pipelineNodeOverrides?: AutomationRun['pipelineNodeOverrides']
 ): AutomationRun {
   // An event run is keyed by its source event; others by their occurrence.
   const existing = (operations.state.automationRuns ?? []).find(
@@ -140,6 +141,7 @@ export function createAutomationRun(
     createdAt: now,
     ...(event ? { event } : {}),
     ...(manualGitHubIssue ? { manualGitHubIssue } : {}),
+    ...(pipelineNodeOverrides ? { pipelineNodeOverrides } : {}),
     // Every event run names its source, even with no actor: a bot request it sends is marked as started by it.
     ...(event
       ? {

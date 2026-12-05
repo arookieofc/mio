@@ -4,6 +4,7 @@ import type { AutomationRunEvent } from '../../automation-event-triggers'
 import type { AutomationTriggeredBy } from '../../bots/bot-acts-for'
 import type { PipelineRunSummary } from '../pipeline-run-summary'
 import type { GitHubWorkflowIssue } from '../github-workflow-gate'
+import type { PipelineNodeOverrides } from '../pipeline-node-execution'
 
 export type AutomationRunStatus =
   | 'pending'
@@ -120,6 +121,8 @@ export type AutomationRun = {
   workflowSummary?: PipelineRunSummary
   /** The issue explicitly chosen by a person for a manual workflow run. */
   manualGitHubIssue?: GitHubWorkflowIssue
+  /** Per-node agent/model/effort overrides supplied when triggering this run. */
+  pipelineNodeOverrides?: PipelineNodeOverrides
   coordinatorTurnCompletedAt?: number
   automationId: string
   runContext?: WorkspaceRunContext | null

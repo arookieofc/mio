@@ -148,6 +148,29 @@ export const ORCHESTRATION_COMMAND_SPECS: CommandSpec[] = [
     identityFlagRoles: { from: 'caller' }
   },
   {
+    path: ['orchestration', 'pipeline-override'],
+    summary: 'Override a pipeline node agent, model, or effort mid-run',
+    booleanFlags: ['clear'],
+    usage:
+      'mio orchestration pipeline-override --node <node_id> (--agent <agent|default> | --model <id|none> | --effort <level|none> | --clear) [--run <run_id>] [--from <handle>] [--retry-request <id>] [--json]',
+    allowedFlags: [
+      ...GLOBAL_FLAGS,
+      'node',
+      'agent',
+      'model',
+      'effort',
+      'clear',
+      'run',
+      'from',
+      'retry-request'
+    ],
+    identityFlagRoles: { from: 'caller' },
+    notes: [
+      'Updates the dynamic runtime override for a worker node in the active pipeline run without mutating the saved automation definition.',
+      'Applies to ready/pending visits immediately and propagates to upcoming, looped, and retried visits. Use --clear to revert the node to its pipeline schema or automation default.'
+    ]
+  },
+  {
     path: ['orchestration', 'task-update'],
     summary: 'Update a task status or passive worker note',
     usage:

@@ -186,7 +186,7 @@ Add an event with `mio automations edit <id> --on "github.issue_opened in=owner/
 
 ### Entries, edges and visits
 
-- Each node needs a unique `id` and a worker `prompt`. Its display `name` is optional. Each ordered pair of endpoints can have one edge. Self-loops are supported.
+- Each node needs a unique `id` and a worker `prompt`. Its display `name` is optional. Worker nodes may also specify optional `agent` (any supported Mio agent ID), `model`, and `effort` (where `effort` requires `model`, validated against the agent's launch catalog; automatic `testGate` and `githubGate.automatic` nodes reject worker execution fields). Each ordered pair of endpoints can have one edge. Self-loops are supported.
 - Without `entry`, every node with no incoming edge starts. Set `entry` to one node ID or an array of IDs to override this, including for a pure cycle. All nodes must be reachable from an entry.
 - The coordinator reads the worker report and interprets each optional `when` condition as natural language. It selects one or more outgoing targets, ends the branch, or holds it for user input. An edge without a condition is normally followed. Instructions in the coordinator chat can change the choice.
 - Each arrival creates a new visit, including on a back edge. Each visit gets a distinct Task and worker session. Its instructions include the event context and an excerpt of each upstream report. The full reports remain on the Tasks. Multiple chosen targets can run concurrently.
@@ -203,11 +203,15 @@ From the coordinator chat:
 
 ```bash
 mio orchestration task-list --run <run_id> --graph --brief --json
+mio orchestration pipeline-override --run <run_id> --node review --agent claude --model opus --effort high
+mio orchestration pipeline-override --run <run_id> --node review --clear
 mio orchestration task-route --run <run_id> --id <completed_task_id> --next implement
 mio orchestration task-route --run <run_id> --id <completed_task_id> --next tests,review
 mio orchestration task-route --run <run_id> --id <completed_task_id> --hold "Which fix should we use?"
 mio orchestration task-route --run <run_id> --id <completed_task_id> --finish
 ```
+
+To update or clear per-node worker `agent`, `model`, or `effort` on a saved automation without recreating it or losing run history, use `mio automations edit <id> --node-config "review agent=claude model=opus effort=high"` (or `--node-config "review clear"`). To override a node for one run only without mutating the saved definition, use `mio automations run <id> --node-override "review agent=claude model=opus effort=high"`. Precedence per visit is `runtime/in-flight override > node schema config > automation/bot default`.
 
 Choose existing outgoing node IDs for `--next`. Resume a held visit with `--next` or `--finish`. Each committed route is final and replaying it is safe. Leaves end automatically. The run stays open while a visit is active, blocked or awaiting a routing decision. When every branch ends, history records its results.
 

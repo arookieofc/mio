@@ -15,6 +15,11 @@ import {
 import { RuntimeClientError } from '../../runtime/connection/types'
 import { abbreviateOrchestrationTasks } from '../../../shared/orchestration/orchestration-task-summary'
 import { escapeTerminalControlCharacters } from '../../../shared/terminal/output/terminal-control-character-escape'
+import {
+  formatPipelineNodeExecution,
+  type PipelineNodeExecution,
+  type PipelineNodeExecutionOverride
+} from '../../../shared/automations/pipeline-node-execution'
 import { ORCHESTRATION_TASK_UPDATE_NOTE_RUNTIME_CAPABILITY } from '../../../shared/orchestration/orchestration-runtime-capabilities'
 import type { RuntimeStatus } from '../../../shared/remote-runtime/session-graph/runtime-session-contracts'
 import { readInjectedAgentSessionId } from '../../../shared/agent-session/lifecycle/launch/agent-session-caller-env'
@@ -154,6 +159,48 @@ export const ORCHESTRATION_TASK_HANDLERS: Record<string, CommandHandler> = {
       json,
       (r) => r.stopped ?? r.hold ?? `Recorded routing decision for ${r.task.id}.`
     )
+  },
+  'orchestration pipeline-override': async ({ flags, client, cwd, json }) => {
+    const node = getRequiredStringFlag(flags, 'node')
+    const clear = flags.has('clear')
+    const rawAgent = getOptionalStringFlag(flags, 'agent')
+    const rawModel = getOptionalStringFlag(flags, 'model')
+    const rawEffort = getOptionalStringFlag(flags, 'effort')
+    const hasFields = rawAgent !== undefined || rawModel !== undefined || rawEffort !== undefined
+    if (clear && hasFields) {
+      throw new RuntimeClientError(
+        'invalid_argument',
+        '--clear cannot be combined with --agent, --model, or --effort.'
+      )
+    }
+    if (!clear && !hasFields) {
+      throw new RuntimeClientError(
+        'invalid_argument',
+        'Specify at least one of --agent, --model, --effort, or --clear.'
+      )
+    }
+    const normalizeClear = (value: string | undefined): string | null | undefined =>
+      value === undefined ? undefined : value === 'none' || value === 'default' ? null : value
+    const result = await callOrchestrationMutation<{
+      nodeId: string
+      override: PipelineNodeExecutionOverride | null
+      resolved: PipelineNodeExecution
+      updatedVisitTaskIds: string[]
+    }>(client, flags, 'orchestration.pipelineOverride', {
+      node,
+      ...(clear ? { clear: true } : {}),
+      ...(rawAgent !== undefined ? { agent: normalizeClear(rawAgent) } : {}),
+      ...(rawModel !== undefined ? { model: normalizeClear(rawModel) } : {}),
+      ...(rawEffort !== undefined ? { effort: normalizeClear(rawEffort) } : {}),
+      run: getOptionalStringFlag(flags, 'run'),
+      callerTerminalHandle: await resolveCoordinatorTerminalHandle(flags, cwd, client)
+    })
+    printResult(result, json, (r) => {
+      const updated = r.updatedVisitTaskIds.length
+        ? ` (updated ready visits: ${r.updatedVisitTaskIds.join(', ')})`
+        : ''
+      return `Node ${r.nodeId}: ${formatPipelineNodeExecution(r.resolved)}${updated}`
+    })
   },
   'orchestration task-update': async ({ flags, client, cwd, json }) => {
     const hasStatus = flags.has('status')

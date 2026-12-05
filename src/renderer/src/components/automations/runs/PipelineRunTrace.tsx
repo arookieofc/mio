@@ -12,6 +12,7 @@ import {
   type PipelineVisit
 } from '../../../../../shared/automations/automation-pipeline'
 import { didAutomationPrecheckPass } from '../../../../../shared/automations/launch/automation-precheck'
+import { formatPipelineNodeExecution } from '../../../../../shared/automations/pipeline-node-execution'
 import { pendingPipelineDecision } from '../../../../../shared/automations/pipeline-run-summary'
 import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 import { GitHubWorkflowRunEvidence } from './GitHubWorkflowRunEvidence'
@@ -138,16 +139,25 @@ export function PipelineRunTrace({
             active={active}
           />
           {selected && (
-            <ul className="text-xs text-muted-foreground">
-              {graph.edges
-                .filter((edge) => edge.from === selected)
-                .map((edge) => (
-                  <li key={edge.to} className="break-words">
-                    {nodeName(edge.from)} → {nodeName(edge.to)} ·{' '}
-                    {edge.when ?? t('automations.pipeline.always', 'Always')}
-                  </li>
-                ))}
-            </ul>
+            <div className="grid gap-1 text-xs text-muted-foreground">
+              {pipeline.resolvedNodes?.[selected] && (
+                <p className="break-words">
+                  {t('automations.pipeline.executionConfig', 'Worker: {{config}}', {
+                    config: formatPipelineNodeExecution(pipeline.resolvedNodes[selected])
+                  })}
+                </p>
+              )}
+              <ul>
+                {graph.edges
+                  .filter((edge) => edge.from === selected)
+                  .map((edge) => (
+                    <li key={edge.to} className="break-words">
+                      {nodeName(edge.from)} → {nodeName(edge.to)} ·{' '}
+                      {edge.when ?? t('automations.pipeline.always', 'Always')}
+                    </li>
+                  ))}
+              </ul>
+            </div>
           )}
           {pipeline.stopped && (
             <p role="alert" className="text-sm text-destructive">
@@ -182,6 +192,7 @@ export function PipelineRunTrace({
                 </p>
                 <p className="break-words text-xs text-muted-foreground">
                   {visitStatus(task, visit)}
+                  {visit?.execution ? ` · ${formatPipelineNodeExecution(visit.execution)}` : ''}
                 </p>
                 <PipelineVisitEvidence task={task} visit={visit} worker={worker} />
                 {!!parents.length && (

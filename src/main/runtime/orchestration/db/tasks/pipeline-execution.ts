@@ -1,7 +1,14 @@
 import {
   pipelineWorkerFailureStops,
-  type PipelineExecution
+  type PipelineExecution,
+  type PipelineGraph,
+  type PipelineVisit
 } from '../../../../../shared/automations/automation-pipeline'
+import {
+  resolvePipelineNodeExecution,
+  resolvePipelineNodes,
+  type PipelineNodeExecution
+} from '../../../../../shared/automations/pipeline-node-execution'
 import { runtimePipelineNode } from '../../../../../shared/automations/pipeline-runtime'
 import type { TaskRow } from '../orchestration-records'
 import type { OrchestrationDb, OrchestrationDbConnection } from '../orchestration-db'
@@ -39,11 +46,41 @@ export function decodePipelineExecutionRow(row: {
   if (typeof row.graph !== 'string' || typeof row.visits !== 'string') {
     throw new Error('Invalid stored workflow.')
   }
+  const graph: PipelineGraph = JSON.parse(row.graph)
+  const visits: PipelineVisit[] = JSON.parse(row.visits)
+  const resolvedNodes = resolvePipelineNodes(graph)
   return {
-    graph: JSON.parse(row.graph),
-    visits: JSON.parse(row.visits),
+    graph,
+    visits,
+    ...(resolvedNodes ? { resolvedNodes } : {}),
     ...(typeof row.stopped === 'string' ? { stopped: row.stopped } : {})
   }
+}
+
+/** Resolve effective execution config for a pipeline task (ready/pending/retried visits follow latest override). */
+export function resolvePipelineTaskExecution(
+  db: OrchestrationDbConnection,
+  task: Pick<TaskRow, 'id' | 'run_id' | 'status'>,
+  options?: { latestForRetry?: boolean }
+): PipelineNodeExecution | undefined {
+  const state = readPipelineExecution(db, task.run_id)
+  const visit = state?.visits.find((item) => item.taskId === task.id)
+  if (!state || !visit) {
+    return undefined
+  }
+  const node = state.graph.nodes.find((entry) => entry.id === visit.nodeId)
+  if (!node || runtimePipelineNode(node)) {
+    return undefined
+  }
+  const live = resolvePipelineNodeExecution(
+    state.graph.defaults,
+    node,
+    state.graph.overrides?.[visit.nodeId]
+  )
+  if (options?.latestForRetry || task.status === 'ready' || task.status === 'pending') {
+    return live ?? visit.execution
+  }
+  return visit.execution ?? live
 }
 
 export function managedPipelineTask(db: OrchestrationDbConnection, task: TaskRow): boolean {

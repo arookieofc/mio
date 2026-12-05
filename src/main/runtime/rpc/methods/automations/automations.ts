@@ -10,6 +10,7 @@ import {
   AutomationId,
   AutomationList,
   AutomationRunIssue,
+  AutomationRunNow,
   AutomationRuns,
   AutomationUpdate
 } from '../../../../../shared/rpc-contract/automations/automation-params'
@@ -163,11 +164,13 @@ export const AUTOMATION_METHODS = [
   defineMethod({
     name: 'automation.runNow',
     permission: 'workspace',
-    params: AutomationId,
+    params: AutomationRunNow,
     handler: async (params, context) => ({
       run: await context.runtime.runAutomationNow(
         params.id,
-        mutationOwner(params.id, params.expectedOwner, context)
+        mutationOwner(params.id, params.expectedOwner, context),
+        undefined,
+        params.nodeOverrides
       )
     })
   }),
@@ -184,7 +187,8 @@ export const AUTOMATION_METHODS = [
         run: await context.runtime.runAutomationNow(
           params.id,
           mutationOwner(params.id, params.expectedOwner, context),
-          issue
+          issue,
+          params.nodeOverrides
         )
       }
     }
