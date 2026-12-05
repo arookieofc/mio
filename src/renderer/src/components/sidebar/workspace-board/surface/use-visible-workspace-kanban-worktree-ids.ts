@@ -17,6 +17,7 @@ import {
 import {
   getStructuredChatWorktreeIds,
   getVisibleWorktreeBrowserActivityTabs,
+  getVisibleWorktreeLivePtyTabs,
   getVisibleWorktreeTerminalActivityTabs
 } from '../../worktree-list/listing/visible-worktree-activity-inputs'
 import { getWorktreeHostIdentity } from '../../../../../../shared/worktree/host-qualified-identity'
@@ -58,7 +59,9 @@ export function useVisibleWorkspaceKanbanWorktreeIds({
   const tabsByWorktree = useAppStore((s) =>
     !showSleepingWorkspaces ? getVisibleWorktreeTerminalActivityTabs(s.tabsByWorktree) : null
   )
-  const ptyIdsByTabId = useAppStore((s) => (!showSleepingWorkspaces ? s.ptyIdsByTabId : null))
+  const ptyIdsByTabId = useAppStore((s) =>
+    !showSleepingWorkspaces ? getVisibleWorktreeLivePtyTabs(s.ptyIdsByTabId) : null
+  )
   const browserTabsByWorktree = useAppStore((s) =>
     !showSleepingWorkspaces ? getVisibleWorktreeBrowserActivityTabs(s.browserTabsByWorktree) : null
   )
