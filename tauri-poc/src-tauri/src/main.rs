@@ -45,7 +45,7 @@ mod crash_reports;
 mod debug_adapters;
 mod debug_dap;
 mod debug_launch_discovery;
-// mod desktop_away_state;
+mod desktop_away_state;
 mod diagnostics;
 mod doc_preview;
 mod external_editor;
@@ -62,6 +62,7 @@ mod menu_appearance;
 // mod host_memory;
 mod menu_hints;
 mod minidump;
+mod notification_sound;
 mod runtime_process;
 mod runtime_readiness;
 mod second_instance;
@@ -82,8 +83,6 @@ use second_instance::{
     resolve_opened_documents, OpenedDocument, SecondInstancePayload, SecondInstanceState,
 };
 use window_state::WindowStateSaver;
-
-// Why 10 MiB: main caps custom notification sounds at MAX_NOTIFICATION_SOUND_BYTES.
 
 /// Renderer-emitted events mirror the Electron IPC channel names so the shared
 /// web preload can subscribe without a second, Tauri-only contract.
@@ -1022,6 +1021,7 @@ fn main() {
     tauri::Builder::default()
         .plugin(tauri_plugin_clipboard_manager::init())
         .plugin(tauri_plugin_dialog::init())
+        .plugin(tauri_plugin_notification::init())
         .plugin(tauri_plugin_updater::Builder::new().build())
         .manage(updater::UpdaterState::default())
         .plugin(
@@ -1094,8 +1094,7 @@ fn main() {
             // Tray removed: no minimize-to-tray setting.
             // poc_set_minimize_to_tray,
             poc_popup_menu,
-            // Notifications removed.
-            // poc_notification_sound_path,
+            notification_sound::poc_notification_sound_path,
             poc_validate_dropped_paths,
             menu_appearance::poc_menu_set_appearance_checks,
             menu_hints::poc_menu_set_hints,
@@ -1182,7 +1181,7 @@ fn main() {
             // diagnostics::poc_diagnostics_upload_bundle,
             // diagnostics::poc_diagnostics_delete_bundle,
             // diagnostics::poc_diagnostics_discard_bundle_preview,
-            // desktop_away_state::poc_desktop_away_state,
+            desktop_away_state::poc_desktop_away_state,
             shell_availability::poc_shell_availability,
             system_fonts::poc_list_system_fonts,
             // Theme-import directory listing removed (Ghostty/Warp scanners

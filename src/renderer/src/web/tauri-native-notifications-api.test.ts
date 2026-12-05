@@ -44,7 +44,8 @@ describe('tauri native notifications', () => {
     ui.onFocusTerminal?.(focused)
 
     const result = await notifications?.dispatch({
-      source: 'terminal-bell',
+      source: 'agent-task-complete',
+      agentState: 'done',
       notificationId: 'terminal:1',
       worktreeId: 'repo-1::C:\\repo',
       paneKey: PANE_KEY,
