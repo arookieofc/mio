@@ -8,18 +8,15 @@ import { isWebRuntimeSessionActive } from '../../../runtime/web-session-tabs-syn
 import { runtimeEnvironmentIdOrLocalUnlessTwin } from '@/lib/workspace/ownership/worktree-runtime-owner'
 import { browserWorkspaceHasRemoteOwner } from '@/runtime/browser/ownership/remote-browser-tab-ownership'
 import { activateStructuredAgentSessionTab } from '@/lib/agent-session/structured-agent-session-tab-activation'
-import type { TabGroupWorktreeSnapshot } from './useTabGroupItemProjections'
 
 export function useTabGroupActivationCommands({
   groupId,
   worktreeId,
-  groupTabs,
-  worktreeState
+  groupTabs
 }: {
   groupId: string
   worktreeId: string
   groupTabs: Tab[]
-  worktreeState: TabGroupWorktreeSnapshot
 }) {
   const focusGroup = useAppStore((state) => state.focusGroup)
   const activateTab = useAppStore((state) => state.activateTab)
@@ -51,20 +48,11 @@ export function useTabGroupActivationCommands({
       }
       setActiveTab(terminalId)
       setActiveTabType('terminal', worktreeId)
-      const activeLeafId = worktreeState.terminalLayoutsByTabId[terminalId]?.activeLeafId ?? null
+      const activeLeafId = useAppStore.getState().terminalLayoutsByTabId[terminalId]?.activeLeafId ?? null
       // Why: restore xterm focus to the store-active leaf so keyboard input can't drift to a sibling pane.
       focusTerminalTabSurface(terminalId, activeLeafId)
     },
-    [
-      activateTab,
-      focusGroup,
-      groupId,
-      groupTabs,
-      setActiveTab,
-      setActiveTabType,
-      worktreeState.terminalLayoutsByTabId,
-      worktreeId
-    ]
+    [activateTab, focusGroup, groupId, groupTabs, setActiveTab, setActiveTabType, worktreeId]
   )
 
   const toggleTerminalPaneExpand = useCallback(
