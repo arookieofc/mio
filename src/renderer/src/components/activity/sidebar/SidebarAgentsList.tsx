@@ -9,6 +9,12 @@ import { sessionTabKey } from '@/components/sidebar/project-sessions/project-ses
 import { ProjectSessionHeader } from '@/components/sidebar/project-sessions/ProjectSessionHeader'
 import type { ActivityThreadGroup, AgentPaneThread } from '../threads/activity-thread-types'
 import { useAppStore } from '@/store'
+import { useBots } from '@/lib/bot-catalog'
+import { useBotGroups } from '@/lib/bot-group-list'
+import { isWebClientLocation } from '@/app-shell/platform/web-client-location'
+import { webRuntimeState } from '@/web/runtime/client/web-runtime-session'
+import { getTauriRuntimeEnvironmentId } from '@/web/tauri-runtime-startup'
+import { toRuntimeExecutionHostId } from '../../../../../shared/execution-host/execution-host'
 import { useTranslate } from '@/i18n/use-translate'
 import { hasActivityThreadWorkspace } from '@/components/activity/thread-list/activity-thread-actions'
 import { useActivityThreadActionBindings } from '@/components/activity/thread-list/use-activity-thread-action-bindings'
@@ -170,9 +176,26 @@ function SidebarAgentsListBody({
     unacknowledgeAgents: storeData.unacknowledgeAgents
   })
 
+  const bots = useBots(projectSessions)
+  const botGroups = useBotGroups(projectSessions)
+  const proxyEnvironmentId =
+    getTauriRuntimeEnvironmentId() ??
+    (isWebClientLocation() ? webRuntimeState.activeEnvironment?.id : undefined)
+  const proxyRuntimeHostId = proxyEnvironmentId
+    ? toRuntimeExecutionHostId(proxyEnvironmentId)
+    : undefined
   const projectGroups = useMemo(
-    () => (projectSessions ? buildProjectSessionGroups(storeData, visibleThreads, query) : []),
-    [projectSessions, storeData, visibleThreads, query]
+    () =>
+      projectSessions
+        ? buildProjectSessionGroups(
+            storeData,
+            visibleThreads,
+            query,
+            [...bots, ...botGroups],
+            proxyRuntimeHostId
+          )
+        : [],
+    [projectSessions, storeData, visibleThreads, query, bots, botGroups, proxyRuntimeHostId]
   )
   const projectGroupsByKey = useMemo(
     () => new Map(projectGroups.map((group) => [group.key, group])),
