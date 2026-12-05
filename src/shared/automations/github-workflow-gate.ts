@@ -21,7 +21,12 @@ export type GitHubWorkflowEvidence = {
   url: string
   observedAt: number
 } & (
-  | { kind: 'checks'; state: 'passed' | 'failed' | 'pending'; checks: GitHubWorkflowCheck[] }
+  | {
+      kind: 'checks'
+      state: 'passed' | 'failed' | 'pending'
+      checks: GitHubWorkflowCheck[]
+      waitingFor?: 'draft' | 'checks'
+    }
   | { kind: 'merge'; state: 'pending' | 'changed' }
   | { kind: 'merge'; state: 'merged'; mergeSha: string }
 )

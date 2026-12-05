@@ -209,6 +209,10 @@ export const AutomationId = lazyZodSchema(() =>
   })
 )
 
+export const AutomationRunIssue = lazyZodSchema(() =>
+  AutomationId.extend({ issueUrl: z.string().trim().min(1).max(512) })
+)
+
 export const AutomationRuns = lazyZodSchema(() =>
   z.object({
     automationId: OptionalString,

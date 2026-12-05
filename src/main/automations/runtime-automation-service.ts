@@ -159,6 +159,7 @@ export function createRuntimeAutomationService(input: {
                 }
                 const pipelineRunId = run.orchestrationRunId
                 const coordinatorId = run.chatSessionId
+                const automationId = run.automationId
                 const wakeCoordinator = async (reason: 'restart' | 'automatic-step') => {
                   if (coordinatorId) {
                     const { restorePipelineCoordinator } =
@@ -179,7 +180,14 @@ export function createRuntimeAutomationService(input: {
                   runtime.getOrchestrationDb(),
                   pipelineRunId,
                   options.signal,
-                  () => wakeCoordinator('automatic-step')
+                  () => wakeCoordinator('automatic-step'),
+                  () => {
+                    const selector = store.automationChangeSelector(automationId)
+                    service.publishAutomationsChanged({
+                      reason: 'run',
+                      ...(selector ? { selector } : {})
+                    })
+                  }
                 )
               }
               return await observeAutomationChatRun(runtime, run, options.signal, sentByRun)

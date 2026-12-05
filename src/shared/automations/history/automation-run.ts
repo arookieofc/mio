@@ -2,6 +2,8 @@ import type { SetupTrustMismatch } from '../../worktree/create-types'
 import type { TaskSourceContext, WorkspaceRunContext } from '../../work-items/task-source-context'
 import type { AutomationRunEvent } from '../../automation-event-triggers'
 import type { AutomationTriggeredBy } from '../../bots/bot-acts-for'
+import type { PipelineRunSummary } from '../pipeline-run-summary'
+import type { GitHubWorkflowIssue } from '../github-workflow-gate'
 
 export type AutomationRunStatus =
   | 'pending'
@@ -114,6 +116,10 @@ export type AutomationRun = {
   id: string
   /** The durable node graph owned by this run's coordinator chat. */
   orchestrationRunId?: string
+  /** Read-time projection of the saved workflow, supplied by run history previews. */
+  workflowSummary?: PipelineRunSummary
+  /** The issue explicitly chosen by a person for a manual workflow run. */
+  manualGitHubIssue?: GitHubWorkflowIssue
   coordinatorTurnCompletedAt?: number
   automationId: string
   runContext?: WorkspaceRunContext | null

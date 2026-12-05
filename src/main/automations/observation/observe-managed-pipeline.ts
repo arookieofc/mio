@@ -1,4 +1,9 @@
 import { runtimePipelineNode } from '../../../shared/automations/pipeline-runtime'
+import {
+  pipelineWorkerCanRetry,
+  pipelineWorkerFailureStops,
+  type PipelineExecution
+} from '../../../shared/automations/automation-pipeline'
 import { didAutomationPrecheckPass } from '../../../shared/automations/launch/automation-precheck'
 import { addPRRefreshOutcomeObserver } from '../../github/pull-requests/refresh/pr-refresh-coordinator'
 import type { OrchestrationDb } from '../../runtime/orchestration/db/orchestration-db'
@@ -9,6 +14,10 @@ import { executePipelineTest, pipelineTestReport } from './pipeline-test-executi
 
 const QUIET_RECHECK_MS = 45_000
 
+function hasManagedWork(state: PipelineExecution): boolean {
+  return state.graph.nodes.some((node) => runtimePipelineNode(node) || node.workerAttempts)
+}
+
 export async function advanceManagedPipeline(
   db: OrchestrationDb,
   runId: string,
@@ -17,12 +26,18 @@ export async function advanceManagedPipeline(
   signal.throwIfAborted()
   const state = readPipelineExecution(db, runId)
   const run = db.getRunRaw(runId)
-  if (!state || state.stopped || !run || !state.graph.nodes.some(runtimePipelineNode)) {
+  if (!state || state.stopped || !run || !hasManagedWork(state)) {
     return { advanced: false }
   }
   const tasks = new Map(db.listTasks({ runId }).map((task) => [task.id, task.status]))
-  if (state.visits.some((visit) => tasks.get(visit.taskId) === 'failed')) {
+  const failed = state.visits.filter((visit) => tasks.get(visit.taskId) === 'failed')
+  if (failed.some((visit) => pipelineWorkerFailureStops(state, visit))) {
     return { advanced: false }
+  }
+  const retry = failed.find((visit) => pipelineWorkerCanRetry(state, visit))
+  if (retry) {
+    await routePipelineVisit(db, run, retry.taskId, { retryWorker: true })
+    return { advanced: true }
   }
   let waitingRepository: string | undefined
   for (const visit of state.visits) {
@@ -71,7 +86,8 @@ export function observeManagedPipeline(input: {
   onAdvance(): Promise<void>
   onError(error: unknown): void
 }): () => void {
-  if (!readPipelineExecution(input.db, input.runId)?.graph.nodes.some(runtimePipelineNode)) {
+  const state = readPipelineExecution(input.db, input.runId)
+  if (!state || !hasManagedWork(state)) {
     return () => {}
   }
   const controller = new AbortController()

@@ -1,5 +1,6 @@
 import type { MioRuntimeService } from '../../runtime/mio-runtime'
 import { runtimePipelineNode } from '../../../shared/automations/pipeline-runtime'
+import { pipelineWorkerFailureStops } from '../../../shared/automations/automation-pipeline'
 import { readPipelineExecution } from '../../runtime/orchestration/db/tasks/pipeline-execution'
 import type { OrchestrationDb } from '../../runtime/orchestration/db/orchestration-db'
 import { botMessageBody, requireStructuredHost } from '../../bots/bot-chat-session'
@@ -12,7 +13,11 @@ export function pendingCoordinatorVisits(db: OrchestrationDb, runId: string): st
     return []
   }
   const tasks = new Map(db.listTasks({ runId }).map((task) => [task.id, task.status]))
-  if (state.visits.some((visit) => tasks.get(visit.taskId) === 'failed')) {
+  if (
+    state.visits.some(
+      (visit) => tasks.get(visit.taskId) === 'failed' && pipelineWorkerFailureStops(state, visit)
+    )
+  ) {
     return []
   }
   const managed = new Set(state.graph.nodes.filter(runtimePipelineNode).map((node) => node.id))

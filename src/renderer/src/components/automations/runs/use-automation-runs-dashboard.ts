@@ -11,6 +11,7 @@ import {
   type AutomationHostTarget
 } from '../hosts/automation-host-client'
 import type { AutomationListRow } from '../listing/automation-list-row-identity'
+import { subscribeAutomationHostInvalidation } from '../hosts/automation-host-invalidation-window-events'
 import {
   dispatchAutomationRunHistoryPage,
   type AutomationDispatchContext
@@ -86,12 +87,44 @@ export function useAutomationRunsDashboard({
     stateRef.current = state
   }, [state])
   const [loadMoreToken, setLoadMoreToken] = useState(0)
+  const [updates, setUpdates] = useState(0)
+  useEffect(() => {
+    if (!enabled) {
+      return
+    }
+    let scheduled: ReturnType<typeof setTimeout> | undefined
+    const unsubscribe = subscribeAutomationHostInvalidation(({ reason, authority }) => {
+      if (reason !== 'run' || scheduled !== undefined) {
+        return
+      }
+      const current = inputRef.current
+      if (
+        !current.rows.some((row) => {
+          const host = current.authorityForRow(row)
+          return authority.kind === 'desktop'
+            ? host.kind === 'desktop'
+            : host.kind === 'runtime' && host.environmentId === authority.environmentId
+        })
+      ) {
+        return
+      }
+      scheduled = setTimeout(() => {
+        scheduled = undefined
+        setUpdates((value) => value + 1)
+      }, 250)
+    })
+    return () => {
+      clearTimeout(scheduled)
+      unsubscribe()
+    }
+  }, [enabled])
   const loadMore = useCallback(() => setLoadMoreToken((token) => token + 1), [])
   // Clear disabled-session generations so re-entry never reuses old load-more cursors.
   const generationRef = useRef<{
     queryKey: string
     reloadToken: number
     loadMoreToken: number
+    updates: number
   } | null>(null)
 
   useEffect(() => {
@@ -106,9 +139,10 @@ export function useAutomationRunsDashboard({
       previous !== null &&
       previous.queryKey === queryKey &&
       previous.reloadToken === reloadToken &&
+      previous.updates === updates &&
       previous.loadMoreToken !== loadMoreToken &&
       stateRef.current.entries.length > 0
-    generationRef.current = { queryKey, reloadToken, loadMoreToken }
+    generationRef.current = { queryKey, reloadToken, loadMoreToken, updates }
     const runsByRowKey = new Map<string, AutomationRunsDashboardRun[]>()
     if (loadingMore) {
       for (const entry of stateRef.current.entries) {
@@ -119,7 +153,9 @@ export function useAutomationRunsDashboard({
     }
     const nextCursors = new Map<string, string>()
     setState((current) =>
-      loadingMore ? { ...current, loading: true } : { ...EMPTY_STATE, loading: true, loadMore }
+      loadingMore || previous?.queryKey === queryKey
+        ? { ...current, loading: true }
+        : { ...EMPTY_STATE, loading: true, loadMore }
     )
     const failures: AutomationRunsDashboardFailure[] = loadingMore
       ? [...stateRef.current.failures]
@@ -183,7 +219,7 @@ export function useAutomationRunsDashboard({
     return () => {
       cancelled = true
     }
-  }, [enabled, loadMore, loadMoreToken, queryKey, reloadToken])
+  }, [enabled, loadMore, loadMoreToken, queryKey, reloadToken, updates])
 
   const currentEntries = useMemo(() => {
     const runsByRowKey = new Map<string, AutomationRunsDashboardRun[]>()

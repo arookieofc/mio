@@ -20,7 +20,7 @@ export type PipelineCoordinator = Pick<
   | 'coordinator_pane_key'
 >
 
-export type PipelineRoute = { next: string[] } | { hold: string }
+export type PipelineRoute = { next: string[] } | { hold: string } | { retryWorker: true }
 export type PipelineRuntimeReport = { result: string; test?: PipelineTestEvidence }
 
 export type PipelineRouteResult = {

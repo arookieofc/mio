@@ -4,10 +4,12 @@ import type { AutomationOwnerPrecondition } from '../../../../../shared/automati
 import { remoteRpcContentBudget } from '../../../../../shared/remote-runtime/rpc/remote-rpc-content-budget'
 import { defineMethod, type RpcContext, InvalidArgumentError } from '../../core'
 import { previewAutomationRunsPage } from './automation-runs-preview-page'
+import { addWorkflowSummaries } from './automation-runs-workflow-summary'
 import {
   AutomationCreate,
   AutomationId,
   AutomationList,
+  AutomationRunIssue,
   AutomationRuns,
   AutomationUpdate
 } from '../../../../../shared/rpc-contract/automations/automation-params'
@@ -18,6 +20,7 @@ import { automationForClient, readsGoogleRules } from '../../google-rules-for-cl
 import { targetInCallerChat } from './runs-in-caller-chat'
 import type { Automation } from '../../../../../shared/automations/automation-definition'
 import { onceClaimed } from '../../../../../shared/automation-once'
+import { githubWorkflowIssueFromUrl } from '../../../../../shared/automations/github-workflow-gate'
 
 function mutationOwner(
   id: string,
@@ -169,10 +172,28 @@ export const AUTOMATION_METHODS = [
     })
   }),
   defineMethod({
+    name: 'automation.runIssue',
+    permission: 'workspace',
+    params: AutomationRunIssue,
+    handler: async (params, context) => {
+      const issue = githubWorkflowIssueFromUrl(params.issueUrl)
+      if (!issue) {
+        throw new InvalidArgumentError('Use a GitHub issue URL.')
+      }
+      return {
+        run: await context.runtime.runAutomationNow(
+          params.id,
+          mutationOwner(params.id, params.expectedOwner, context),
+          issue
+        )
+      }
+    }
+  }),
+  defineMethod({
     name: 'automation.runs',
     permission: 'workspace',
     params: AutomationRuns,
-    handler: (params, { runtime, requestId }) => {
+    handler: async (params, { runtime, requestId }) => {
       if (params.runId !== undefined) {
         if (!params.automationId) {
           throw new Error('A run id requires an automation id.')
@@ -183,11 +204,14 @@ export const AUTOMATION_METHODS = [
       }
       if (params.preview) {
         return previewAutomationRunsPage(
-          runtime.listAutomationRunsPage(
-            params.automationId,
-            params.expectedOwner,
-            params.limit,
-            params.cursor
+          await addWorkflowSummaries(
+            runtime.listAutomationRunsPage(
+              params.automationId,
+              params.expectedOwner,
+              params.limit,
+              params.cursor
+            ),
+            runtime
           ),
           remoteRpcContentBudget(requestId ?? '')
         )

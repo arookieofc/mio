@@ -24,6 +24,7 @@ import { WorkflowNodeConfigStrip } from './workflow-node-config-strip'
 import { WorkflowRunProgressCard } from './workflow-run-progress-card'
 import { WorkflowYamlGuidePopover } from './WorkflowYamlGuidePopover'
 import { WorkflowTargetFolderPicker } from './WorkflowTargetFolderPicker'
+import { WorkbenchIssueWorkflow } from './WorkbenchIssueWorkflow'
 import { HarnessPolicyPopover } from './HarnessPolicyPopover'
 import { HARNESS_POLICY_REL_PATH, loadHarnessPolicy, saveHarnessPolicy } from './harness-policy-io'
 import {
@@ -195,6 +196,7 @@ function WorkflowProjectPage({
           </div>
 
           <div className="flex items-center gap-1.5">
+            <WorkbenchIssueWorkflow host={host} />
             <HarnessPolicyPopover
               policy={harnessPolicy}
               hasRepo={Boolean(rootPath)}

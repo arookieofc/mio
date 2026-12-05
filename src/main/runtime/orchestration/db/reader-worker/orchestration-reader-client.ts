@@ -12,6 +12,7 @@ import type {
   WorkerThreadFactory
 } from '../../../../worker-threads/worker-thread-transport'
 import { readConnectorWorkerCandidates } from '../connector-workers/connector-worker-candidates'
+import { readPipelineRunSummaries } from '../tasks/pipeline-run-summaries'
 import type { OrchestrationDbConnection } from '../orchestration-db'
 import type {
   OrchestrationReadName,
@@ -41,7 +42,8 @@ const IN_PLACE: {
   ) => OrchestrationReads[K]['value']
 } = {
   connectorWorkerCandidates: (connection, args) =>
-    readConnectorWorkerCandidates(connection, args.sessionIds, args.now)
+    readConnectorWorkerCandidates(connection, args.sessionIds, args.now),
+  pipelineRunSummaries: readPipelineRunSummaries
 }
 
 /** The file a connection reads; empty for an in-memory database. */

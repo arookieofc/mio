@@ -1,5 +1,12 @@
 import type { Automation } from '../../shared/automations/automation-definition'
-import type { AutomationRun } from '../../shared/automations/history/automation-run'
+import {
+  isFinalAutomationRunStatus,
+  type AutomationRun
+} from '../../shared/automations/history/automation-run'
+import {
+  githubWorkflowIssueFromUrl,
+  type GitHubWorkflowIssue
+} from '../../shared/automations/github-workflow-gate'
 import { runHasEvent, type AutomationRunEvent } from '../../shared/automation-event-triggers'
 import type { Store } from '../persistence/loading-store/store'
 import type { AutomationRunWriter } from './run-history/run-writer'
@@ -142,7 +149,16 @@ async function admitEvent(
   if (automation.once && onceClaimed(ctx.store.listAutomationRuns(automationId))) {
     return null
   }
-  const seen = eventRun(ctx.store, automationId, event)
+  const issue =
+    automation.pipeline && event.source === 'github' && githubWorkflowIssueFromUrl(event.url)
+  const seen =
+    eventRun(ctx.store, automationId, event) ??
+    (issue
+      ? activeGitHubWorkflowRun(
+          ctx.store.listAutomationRuns(automationId).filter((run) => run.manualGitHubIssue),
+          issue
+        )
+      : undefined)
   const folded =
     seen ?? (automation.pipeline ? null : await ctx.runs.foldEvent(automationId, event))
   if (folded) {
@@ -202,6 +218,23 @@ export function eventRun(
   return store
     .listAutomationRuns(automationId)
     .find((run) => run.trigger === 'event' && runHasEvent(run, event.key))
+}
+
+export function activeGitHubWorkflowRun(
+  runs: readonly AutomationRun[],
+  issue: GitHubWorkflowIssue
+): AutomationRun | undefined {
+  return runs.find((run) => {
+    const source =
+      run.manualGitHubIssue ??
+      (run.event?.source === 'github' && githubWorkflowIssueFromUrl(run.event.url))
+    return (
+      source &&
+      source.repository === issue.repository &&
+      source.number === issue.number &&
+      !isFinalAutomationRunStatus(run.status)
+    )
+  })
 }
 
 /** Run now on an event automation replays its latest event, so it does what the next event would. */

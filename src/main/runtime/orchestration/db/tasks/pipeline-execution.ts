@@ -1,4 +1,7 @@
-import type { PipelineExecution } from '../../../../../shared/automations/automation-pipeline'
+import {
+  pipelineWorkerFailureStops,
+  type PipelineExecution
+} from '../../../../../shared/automations/automation-pipeline'
 import { runtimePipelineNode } from '../../../../../shared/automations/pipeline-runtime'
 import type { TaskRow } from '../orchestration-records'
 import type { OrchestrationDb, OrchestrationDbConnection } from '../orchestration-db'
@@ -25,6 +28,14 @@ export function readPipelineExecution(
   if (!row) {
     return undefined
   }
+  return decodePipelineExecutionRow(row)
+}
+
+export function decodePipelineExecutionRow(row: {
+  graph?: unknown
+  visits?: unknown
+  stopped?: unknown
+}): PipelineExecution {
   if (typeof row.graph !== 'string' || typeof row.visits !== 'string') {
     throw new Error('Invalid stored workflow.')
   }
@@ -54,7 +65,13 @@ export function pipelineStartRefusal(db: OrchestrationDb, task: TaskRow): string
     return state.stopped
   }
   const failed = db.listTasks({ runId: task.run_id, status: 'failed' })
-  if (failed.some((other) => state.visits.some((item) => item.taskId === other.id))) {
+  if (
+    failed.some((other) =>
+      state.visits.some(
+        (item) => item.taskId === other.id && pipelineWorkerFailureStops(state, item)
+      )
+    )
+  ) {
     return 'A workflow worker failed. Start a new run to try again.'
   }
   return undefined
