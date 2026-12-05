@@ -1,5 +1,6 @@
 import type { AcpItemOwnership } from './acp-item-ownership'
 import { z } from 'zod'
+import { lazyZodSchema } from '../../../shared/schema/lazy-zod-schema'
 import type { AgentJournalToolCallItem } from '../../../shared/agent-session/journal/agent-session-journal-types'
 import {
   boundToolInput,
@@ -18,9 +19,13 @@ import type { ToolCallUpdate } from '../generated/acp-protocol.generated'
 import { nativeChatToolImageReadPath } from '../../../shared/native-chat/tools/native-chat-tool-viewed-images'
 import { acpToolImagePaths } from './acp-tool-images'
 
-const rawStreamsSchema = z.object({ stdout: z.string().optional(), stderr: z.string().optional() })
-const rawExitCodeSchema = z.looseObject({ exitCode: z.number().int().safe() })
-const commandInputSchema = z.looseObject({ command: z.string().trim().min(1) })
+const rawStreamsSchema = lazyZodSchema(() =>
+  z.object({ stdout: z.string().optional(), stderr: z.string().optional() })
+)
+const rawExitCodeSchema = lazyZodSchema(() =>
+  z.looseObject({ exitCode: z.number().int().safe() })
+)
+const commandInputSchema = lazyZodSchema(() => z.looseObject({ command: z.string().trim().min(1) }))
 const BACKGROUND_REPORT_MAX_CHARS = 500
 
 function outputText(update: ToolCallUpdate): string | undefined {

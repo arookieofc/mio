@@ -1,14 +1,10 @@
 # Eager top-level Zod v4 schema constructions per file in src/main and src/shared.
 # This is a RATCHET: counts may only go DOWN. Wrap schemas in `lazyZodSchema(() => ...)` instead.
 # Prune after a fix: pnpm check:zod-prefer-lazy-ratchet --prune
-3 src/main/acp/timeline/acp-tool-timeline.ts
 1 src/main/bots/bot-group-store.ts
-4 src/main/bots/sharing/bot-share-client.ts
-3 src/main/google/google-sheets.ts
 1 src/main/managed-data-accounts/service.ts
 23 src/main/native-chat/agent-session-journal/outcomes/journal-outcome-format-1.ts
 2 src/main/native-chat/agent-session-journal/outcomes/journal-state-schema.ts
-2 src/main/plugins/catalog/plugin-marketplace-store.ts
 1 src/main/plugins/workers/host-api/plugin-host-method-bindings.ts
 1 src/main/runtime/rpc/methods/orchestration/worker/stop/worker-stop-remote-receipt.ts
 30 src/shared/agent-session/journal/agent-session-journal-schemas.ts
