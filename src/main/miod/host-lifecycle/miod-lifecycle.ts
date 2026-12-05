@@ -30,8 +30,12 @@ import {
   type ProfileStateRuntimeAdmission
 } from '../../persistence/profile-state/access/profile-state-access'
 
-const bundledLauncherChannel = process.env[MIOD_BUNDLED_LAUNCHER_ENV] === '1'
+const bundledLauncherChannel =
+  process.env[MIOD_BUNDLED_LAUNCHER_ENV] === '1' && typeof process.send === 'function'
+export const desktopLauncherChannel =
+  bundledLauncherChannel && process.env.MIO_TAURI_DESKTOP_LAUNCHER === '1'
 delete process.env[MIOD_BUNDLED_LAUNCHER_ENV]
+delete process.env.MIO_TAURI_DESKTOP_LAUNCHER
 
 function createIdempotentMiodCleanup(cleanup: () => Promise<void>): () => Promise<void> {
   let completion: Promise<void> | null = null
@@ -106,7 +110,7 @@ export function installMiodShutdownSignals(
   if (process.platform !== 'win32') {
     process.on('SIGHUP', () => {})
   }
-  if (bundledLauncherChannel && typeof process.send === 'function') {
+  if (bundledLauncherChannel) {
     process.once('disconnect', () => shutdown('launcher disconnect'))
     if (!process.connected) {
       shutdown('launcher disconnect')

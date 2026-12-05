@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-poc-mobile-pairing"
+description = "Enables the poc_mobile_pairing command without any pre-configured scope."
+commands.allow = ["poc_mobile_pairing"]
+
+[[permission]]
+identifier = "deny-poc-mobile-pairing"
+description = "Denies the poc_mobile_pairing command without any pre-configured scope."
+commands.deny = ["poc_mobile_pairing"]

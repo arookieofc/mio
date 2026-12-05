@@ -10,6 +10,7 @@ import {
   resolveMiodBindHost
 } from '../../shared/remote-runtime/miod-lifecycle/miod-bind-address'
 import {
+  desktopLauncherChannel,
   startMiodAgentSessionRecordStoreOpen,
   stopMiodStructuredAgentSessions
 } from '../miod/host-lifecycle/miod-lifecycle'
@@ -256,6 +257,11 @@ export async function activateBackendRuntime(
   // Stop RPC before cleanup can tear down writers and runtime state.
   registerCleanup(() => rpc.stop())
   await timed('rpc', () => rpc.start())
+  if (desktopLauncherChannel) {
+    const { installMiodDesktopMobilePairing } =
+      await import('../miod/host-runtime/miod-desktop-mobile-pairing')
+    registerCleanup(installMiodDesktopMobilePairing(rpc))
+  }
   worktreeRemovalLifetime.resume(() => runtime.finishInterruptedWorktreeRemovals())
   startMiodSchedulers(runtime, profileStore, usageClients, registerCleanup)
   connector.connect()

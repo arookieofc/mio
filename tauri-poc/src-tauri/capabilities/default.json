@@ -66,6 +66,7 @@
     "allow-poc-cancel-downloaded-folder",
     "allow-poc-import-external-paths",
     "allow-poc-runtime-pairing",
+    "allow-poc-mobile-pairing",
     "allow-poc-runtime-status",
     "allow-poc-browser-create",
     "allow-poc-browser-close",

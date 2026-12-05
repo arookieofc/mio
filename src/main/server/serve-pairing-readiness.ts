@@ -9,6 +9,7 @@ export async function buildServePairingReadiness(
     noPairing?: boolean
     mobilePairing?: boolean
     grantDesktopControl?: boolean
+    localDesktop?: boolean
   },
   rpc: Pick<MioRuntimeRpcServer, 'getWebSocketEndpoint' | 'createPairingOffer'>
 ): Promise<Pick<ServeReadiness, 'boundEndpoint' | 'advertisedEndpoint' | 'pairing'>> {
@@ -26,6 +27,7 @@ export async function buildServePairingReadiness(
         address: options.pairingAddress,
         name: `${options.mobilePairing ? 'Mobile' : 'CLI'} ${new Date().toLocaleDateString()}`,
         scope: options.mobilePairing ? 'mobile' : 'runtime',
+        ...(options.localDesktop ? { reach: 'this-computer' as const } : {}),
         grants: options.grantDesktopControl ? ['desktop-control'] : []
       })
 

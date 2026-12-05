@@ -1,4 +1,5 @@
 use crate::crash_reports::RuntimeUncapturedExit;
+use crate::runtime_pairing_pipe::{PairingPipe, PendingPairingRequest};
 use crate::runtime_readiness::drain_readiness;
 use serde::Serialize;
 use std::io::Write;
@@ -6,12 +7,14 @@ use std::path::{Path, PathBuf};
 use std::process::{Child, Command, Stdio};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
-use tauri::State;
+use tauri::{Emitter, State};
+use tauri_plugin_opener::OpenerExt;
 
 #[derive(Default)]
 struct RuntimeSlot {
     child: Option<Child>,
     pairing: Option<String>,
+    pairing_pipe: Option<Arc<PairingPipe>>,
     error: Option<String>,
     closed: bool,
     uncaptured_exit: Option<RuntimeUncapturedExit>,
@@ -36,6 +39,9 @@ impl RuntimeSlot {
                 let expected = self.closed;
                 self.child = None;
                 self.pairing = None;
+                if let Some(pipe) = self.pairing_pipe.take() {
+                    pipe.close();
+                }
                 self.error = Some(format!("Node runtime exited: {status}"));
                 // Why: an owner-signalled shutdown is expected teardown; any
                 // other exit is an uncaptured process crash, converted into a
@@ -54,6 +60,9 @@ impl RuntimeSlot {
     fn signal_owner_close(&mut self) {
         self.closed = true;
         self.pairing = None;
+        if let Some(pipe) = self.pairing_pipe.take() {
+            pipe.close();
+        }
         if let Some(child) = &mut self.child {
             // EOF lets miod finish durable shutdown without stopping persistent PTYs.
             drop(child.stdin.take());
@@ -119,7 +128,28 @@ impl MiodRuntime {
         }
     }
 
-    fn pairing(&self) -> Result<String, String> {
+    fn send_mobile_pairing(
+        &self,
+        request: serde_json::Value,
+    ) -> Result<PendingPairingRequest, String> {
+        let mut slot = self
+            .slot
+            .lock()
+            .map_err(|_| "Runtime lifecycle lock unavailable.")?;
+        slot.refresh()?;
+        let pipe = slot
+            .pairing_pipe
+            .clone()
+            .ok_or("Runtime pairing is unavailable.")?;
+        let input = slot
+            .child
+            .as_mut()
+            .and_then(|child| child.stdin.as_mut())
+            .ok_or("Runtime input closed.")?;
+        pipe.send(input, request)
+    }
+
+    fn pairing(&self, app: Option<tauri::AppHandle>) -> Result<String, String> {
         // One lifecycle lock serializes concurrent renderer startup/reload requests.
         let mut slot = self
             .slot
@@ -141,7 +171,18 @@ impl MiodRuntime {
         let mut child = launch_runtime(self.resource_root.as_deref())?;
         let stdout = child.stdout.take().ok_or("Runtime stdout unavailable.")?;
         let (sender, receiver) = std::sync::mpsc::channel();
-        std::thread::spawn(move || drain_readiness(stdout, sender));
+        let pairing_pipe = Arc::new(PairingPipe::default());
+        let reader_pipe = pairing_pipe.clone();
+        std::thread::spawn(move || {
+            drain_readiness(stdout, sender, |line| {
+                reader_pipe.receive(line, &|| {
+                    if let Some(app) = &app {
+                        let _ = app.emit("mio:mobile-devices-changed", ());
+                    }
+                });
+            });
+            reader_pipe.close();
+        });
         slot.child = Some(child);
         let deadline = Instant::now() + Duration::from_secs(60);
         let result = loop {
@@ -164,6 +205,7 @@ impl MiodRuntime {
         match result {
             Ok(pairing) => {
                 slot.pairing = Some(pairing.clone());
+                slot.pairing_pipe = Some(pairing_pipe);
                 slot.error = None;
                 Ok(pairing)
             }
@@ -237,6 +279,10 @@ fn launch_runtime(resource_root: Option<&Path>) -> Result<Child, String> {
         .current_dir(&root)
         .env("MIO_USER_DATA", &profile)
         .env("MIO_BACKGROUND_LAUNCH", "1")
+        .env(
+            "MIO_TAURI_PACKAGED",
+            if cfg!(debug_assertions) { "0" } else { "1" },
+        )
         .stdin(Stdio::piped())
         .stdout(Stdio::piped());
     if !cfg!(debug_assertions) {
@@ -378,11 +424,43 @@ pub fn user_data_dir() -> PathBuf {
 }
 
 #[tauri::command]
-pub async fn poc_runtime_pairing(runtime: State<'_, Arc<MiodRuntime>>) -> Result<String, String> {
+pub async fn poc_runtime_pairing(
+    app: tauri::AppHandle,
+    runtime: State<'_, Arc<MiodRuntime>>,
+) -> Result<String, String> {
     let runtime = Arc::clone(runtime.inner());
-    tauri::async_runtime::spawn_blocking(move || runtime.pairing())
+    tauri::async_runtime::spawn_blocking(move || runtime.pairing(Some(app)))
         .await
         .map_err(|error| error.to_string())?
+}
+
+#[tauri::command]
+pub async fn poc_mobile_pairing(
+    app: tauri::AppHandle,
+    runtime: State<'_, Arc<MiodRuntime>>,
+    request: serde_json::Value,
+) -> Result<serde_json::Value, String> {
+    let action = request.get("action").and_then(serde_json::Value::as_str);
+    if action == Some("open-network-settings") {
+        return Ok(serde_json::Value::Bool(
+            cfg!(windows)
+                && app
+                    .opener()
+                    .open_url("ms-settings:network-status", None::<&str>)
+                    .is_ok(),
+        ));
+    }
+    let timeout = Duration::from_secs(if action == Some("firewall-repair") {
+        310
+    } else {
+        30
+    });
+    let runtime = Arc::clone(runtime.inner());
+    let pending =
+        tauri::async_runtime::spawn_blocking(move || runtime.send_mobile_pairing(request))
+            .await
+            .map_err(|error| error.to_string())??;
+    pending.receive(timeout).await
 }
 
 #[tauri::command]
@@ -420,7 +498,7 @@ mod tests {
     fn closing_an_idle_owner_prevents_future_launches() {
         let runtime = MiodRuntime::new(None);
         runtime.close_owner();
-        assert!(runtime.pairing().unwrap_err().contains("closing"));
+        assert!(runtime.pairing(None).unwrap_err().contains("closing"));
         runtime.close_owner();
     }
 
@@ -435,19 +513,17 @@ mod tests {
         assert!(slot.child.is_none());
         assert!(slot.pairing.is_none());
         drop(slot);
-        assert!(runtime.pairing().unwrap_err().contains("closing"));
+        assert!(runtime.pairing(None).unwrap_err().contains("closing"));
         runtime.close_owner_and_wait(Duration::ZERO).unwrap();
     }
 
     #[test]
     fn a_shutdown_timeout_retains_the_child_for_a_later_retry() {
         let runtime = runtime_with_shutdown_child();
-        assert!(
-            runtime
-                .close_owner_and_wait(Duration::ZERO)
-                .unwrap_err()
-                .contains("still saving state")
-        );
+        assert!(runtime
+            .close_owner_and_wait(Duration::ZERO)
+            .unwrap_err()
+            .contains("still saving state"));
         assert!(runtime.slot.lock().unwrap().child.is_some());
         runtime
             .close_owner_and_wait(Duration::from_secs(10))

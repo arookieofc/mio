@@ -35,7 +35,11 @@ fn pairing_url(line: &[u8]) -> Option<String> {
         .filter(|url| url.starts_with("mio://pair?code="))
 }
 
-pub fn drain_readiness(output: impl Read, sender: Sender<Result<String, String>>) {
+pub fn drain_readiness(
+    output: impl Read,
+    sender: Sender<Result<String, String>>,
+    on_ready_frame: impl Fn(&[u8]),
+) {
     let mut reader = BufReader::new(output);
     let mut published = false;
     loop {
@@ -69,7 +73,7 @@ pub fn drain_readiness(output: impl Read, sender: Sender<Result<String, String>>
                     let _ = sender.send(Ok(url));
                 }
             }
-            Ok(_) => {}
+            Ok(_) => on_ready_frame(&line),
         }
     }
     if !published {
@@ -109,7 +113,7 @@ mod tests {
     fn drains_after_readiness_without_publishing_logs_or_duplicate_tokens() {
         let (send, receive) = channel();
         let output = format!("log\n{}\n{}\nsecret\n", offer("runtime"), offer("runtime"));
-        drain_readiness(output.as_bytes(), send);
+        drain_readiness(output.as_bytes(), send, |_| {});
         assert_eq!(
             receive.into_iter().collect::<Vec<_>>(),
             vec![Ok("mio://pair?code=test".into())]
@@ -122,6 +126,7 @@ mod tests {
         drain_readiness(
             vec![b'x'; MAX_READINESS_LINE_BYTES as usize + 20].as_slice(),
             send,
+            |_| {},
         );
         assert!(receive.into_iter().all(|result| result.is_err()));
     }

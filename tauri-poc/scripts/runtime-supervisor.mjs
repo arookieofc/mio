@@ -1,16 +1,16 @@
 import { spawnProcess } from '@mio/process-host'
 import { realpathSync } from 'node:fs'
 import { resolve } from 'node:path'
+import { createInterface } from 'node:readline'
 
 // Reuse miod's launcher-disconnect contract; never terminate the persistent PTY daemon.
 export function superviseRuntime({ entry, input, owner = process, spawn = spawnProcess }) {
-  // MIO_RUNTIME_BIND_HOST widens the WS listener (e.g. '0.0.0.0' for Tailscale/LAN
-  // pairing); loopback stays the default.
-  const bindHost = process.env.MIO_RUNTIME_BIND_HOST || '127.0.0.1'
+  // Desktop starts locally and widens after pairing. An explicit bind stays pinned.
+  const bindHost = process.env.MIO_RUNTIME_BIND_HOST
   const child = spawn({
     program: process.execPath,
-    args: [entry, '--bind', bindHost, '--port', '0', '--json'],
-    env: { ...process.env, MIO_BUNDLED_LAUNCHER_CHANNEL: '1' },
+    args: [entry, ...(bindHost ? ['--bind', bindHost] : []), '--json'],
+    env: { ...process.env, MIO_BUNDLED_LAUNCHER_CHANNEL: '1', MIO_TAURI_DESKTOP_LAUNCHER: '1' },
     detached: true,
     stdio: ['ignore', 'inherit', 'inherit', 'ipc']
   })
@@ -24,17 +24,47 @@ export function superviseRuntime({ entry, input, owner = process, spawn = spawnP
       child.disconnect()
     }
   }
+  const requests = createInterface({ input, terminal: false, crlfDelay: Infinity })
+  const receive = (line) => {
+    if (line === 'stop') {
+      stop()
+      return
+    }
+    if (!child.connected || line.length > 32 * 1024) {
+      return
+    }
+    let frame
+    try {
+      frame = JSON.parse(line)
+    } catch {
+      return
+    }
+    if (frame?.type === 'mio_desktop_pairing_request') {
+      child.send(frame, () => {})
+    }
+  }
+  const reply = (frame) => {
+    if (
+      frame?.type === 'mio_desktop_pairing_reply' ||
+      frame?.type === 'mio_desktop_mobile_devices_changed'
+    ) {
+      owner.stdout.write(`${JSON.stringify(frame)}\n`)
+    }
+  }
   const cleanup = () => {
-    input.off('end', stop)
-    input.off('error', stop)
-    input.off('data', stop)
+    requests.off('line', receive)
+    requests.off('close', stop)
+    requests.off('error', stop)
+    requests.close()
+    child.off('message', reply)
     owner.off('SIGINT', stop)
     owner.off('SIGTERM', stop)
     input.pause()
   }
-  input.once('end', stop)
-  input.once('error', stop)
-  input.once('data', stop)
+  requests.on('line', receive)
+  requests.on('close', stop)
+  requests.on('error', stop)
+  child.on('message', reply)
   owner.on('SIGINT', stop)
   owner.on('SIGTERM', stop)
   child.once('error', () => {
