@@ -40,10 +40,26 @@ function handlePipelineWrite({
       }
       if (write.kind === 'create') {
         const { runId, sessionId, objective, pipeline, context } = write
-        createPipelineTasks(store, runId, sessionId, objective, pipeline, context, assertOpen)
+        createPipelineTasks(
+          store,
+          runId,
+          sessionId,
+          objective,
+          pipeline,
+          context,
+          assertOpen,
+          write.githubIssue
+        )
         return { id, ok: true, result: null }
       }
-      const result = routePipelineVisit(store, write.run, write.taskId, write.decision, assertOpen)
+      const result = routePipelineVisit(
+        store,
+        write.run,
+        write.taskId,
+        write.decision,
+        assertOpen,
+        write.github
+      )
       return { id, ok: true, result }
     } finally {
       db.close()

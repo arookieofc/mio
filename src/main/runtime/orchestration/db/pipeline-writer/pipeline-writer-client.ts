@@ -1,5 +1,9 @@
 import type { MioSessionId } from '../../../../../shared/agent-session/identity/mio-session-address'
 import type { AutomationPipeline } from '../../../../../shared/automations/automation-pipeline'
+import type {
+  GitHubWorkflowEvidence,
+  GitHubWorkflowIssue
+} from '../../../../../shared/automations/github-workflow-gate'
 import {
   currentWorkerEntryLayout,
   resolveWorkerThreadEntryPath
@@ -75,18 +79,28 @@ export async function createPipelineTasks(
   sessionId: MioSessionId,
   objective: string,
   pipeline: AutomationPipeline,
-  context: string
+  context: string,
+  githubIssue?: GitHubWorkflowIssue
 ): Promise<void> {
-  await sendPipelineWrite(db, { kind: 'create', runId, sessionId, objective, pipeline, context })
+  await sendPipelineWrite(db, {
+    kind: 'create',
+    runId,
+    sessionId,
+    objective,
+    pipeline,
+    context,
+    githubIssue
+  })
 }
 
 export async function routePipelineVisit(
   db: OrchestrationDb,
   run: PipelineCoordinator,
   taskId: string,
-  decision: PipelineRoute
+  decision: PipelineRoute,
+  github?: GitHubWorkflowEvidence
 ): Promise<PipelineRouteResult> {
-  const result = await sendPipelineWrite(db, { kind: 'route', run, taskId, decision })
+  const result = await sendPipelineWrite(db, { kind: 'route', run, taskId, decision, github })
   if (!result) {
     throw new Error('Missing workflow route result.')
   }

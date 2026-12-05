@@ -11,6 +11,7 @@ import type {
   PipelineVisit
 } from '../../../../../shared/automations/automation-pipeline'
 import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
+import { GitHubWorkflowRunEvidence } from './GitHubWorkflowRunEvidence'
 import { PipelineTopology } from '../PipelineTopology'
 
 export type RunTask = {
@@ -18,6 +19,7 @@ export type RunTask = {
   task_title: string | null
   status: string
   deps: string
+  result?: string | null
   dispatch_id?: string
 }
 export type PipelineRunTasks = { tasks: RunTask[]; pipeline?: PipelineExecution }
@@ -170,6 +172,12 @@ export function PipelineRunTrace({
                     })}
                   </p>
                 )}
+                {visit?.github &&
+                  (visit.github.kind !== 'merge' || visit.github.state !== 'pending') && (
+                    <div className="mt-2">
+                      <GitHubWorkflowRunEvidence evidence={visit.github} />
+                    </div>
+                  )}
                 {visit?.next && (
                   <p className="break-words text-xs text-muted-foreground">
                     {visit.next.length

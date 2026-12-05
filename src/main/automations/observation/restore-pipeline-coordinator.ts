@@ -20,7 +20,7 @@ export function pendingCoordinatorVisits(db: OrchestrationDb, runId: string): st
       return (
         status === 'ready' ||
         (status === 'completed' &&
-          !visit.hold &&
+          (!visit.hold || visit.awaitingGitHubChecks) &&
           !visit.next &&
           state.graph.edges.some((edge) => edge.from === visit.nodeId))
       )

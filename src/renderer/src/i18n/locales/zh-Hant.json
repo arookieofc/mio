@@ -26918,6 +26918,18 @@
     }
   },
   "automations": {
+    "pipeline": {
+      "github": {
+        "passed": "必要檢查已通過",
+        "failed": "必要檢查失敗",
+        "pending": "等待檢查結果",
+        "merged": "提取要求已合併",
+        "changed": "提取要求已有變更",
+        "review": "等待合併審查",
+        "open": "開啟提取要求",
+        "recheck": "重新驗證合併"
+      }
+    },
     "runFailures": {
       "noDispatchHost": "沒有可用來啟動自動化的 Mio 視窗。",
       "unevaluableSchedule": "Mio 無法評估此自動化，已略過此次執行。",

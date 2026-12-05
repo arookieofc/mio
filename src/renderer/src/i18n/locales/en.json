@@ -28059,7 +28059,17 @@
       "placeholder": "Ask for progress or change this run’s plan…",
       "send": "Send to coordinator",
       "refresh": "Refresh nodes",
-      "openWorker": "Open worker"
+      "openWorker": "Open worker",
+      "github": {
+        "passed": "Required checks passed",
+        "failed": "Required checks failed",
+        "pending": "Checks pending",
+        "merged": "Pull request merged",
+        "changed": "Pull request changed",
+        "review": "Waiting for merge review",
+        "open": "Open pull request",
+        "recheck": "Recheck merge"
+      }
     }
   },
   "codeHost": {

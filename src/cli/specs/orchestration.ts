@@ -130,10 +130,21 @@ export const ORCHESTRATION_COMMAND_SPECS: CommandSpec[] = [
   {
     path: ['orchestration', 'task-route'],
     summary: 'Route a completed workflow visit',
-    booleanFlags: ['finish'],
+    booleanFlags: ['finish', 'verify-github'],
     usage:
-      'mio orchestration task-route --id <task_id> (--next <node[,node...]> | --finish | --hold <reason>) [--run <run_id>] [--from <handle>] [--retry-request <id>] [--json]',
-    allowedFlags: [...GLOBAL_FLAGS, 'id', 'next', 'finish', 'hold', 'run', 'from', 'retry-request'],
+      'mio orchestration task-route --id <task_id> (--next <node[,node...]> | --finish | --hold <reason> | --verify-github [--pr <number>]) [--run <run_id>] [--from <handle>] [--retry-request <id>] [--json]',
+    allowedFlags: [
+      ...GLOBAL_FLAGS,
+      'id',
+      'next',
+      'finish',
+      'hold',
+      'verify-github',
+      'pr',
+      'run',
+      'from',
+      'retry-request'
+    ],
     identityFlagRoles: { from: 'caller' }
   },
   {

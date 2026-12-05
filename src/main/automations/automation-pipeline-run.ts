@@ -1,6 +1,7 @@
 import { captureAutomationRunMessage } from './automation-run-message-capture'
 import { automationRunMemoryLabel } from '../bots/bot-turn-source'
 import { randomUUID } from 'node:crypto'
+import { githubWorkflowIssueFromUrl } from '../../shared/automations/github-workflow-gate'
 import { createMioSessionId } from '../../shared/agent-session/identity/mio-session-address'
 import { createPipelineTasks } from '../runtime/orchestration/db/pipeline-writer/pipeline-writer-client'
 import { readPipelineExecution } from '../runtime/orchestration/db/tasks/pipeline-execution'
@@ -27,6 +28,14 @@ export function pipelineDispatcher(
     if (!pipeline || !runId) {
       throw new Error('Missing pipeline definition or run identity.')
     }
+    const hasGitHubGates = pipeline.nodes.some((node) => node.githubGate)
+    const githubIssue =
+      hasGitHubGates && run.event?.source === 'github'
+        ? githubWorkflowIssueFromUrl(run.event.url)
+        : null
+    if (hasGitHubGates && !githubIssue) {
+      throw new Error('GitHub workflow gates require a GitHub issue event.')
+    }
     const sessionId = createMioSessionId(randomUUID)
     const asker = run.event ? automationEventAsker(run.event, target.bot.members) : null
     const eventContext = (
@@ -39,6 +48,9 @@ export function pipelineDispatcher(
       `You coordinate workflow ${runId}. Each visit gets a new Task and worker chat. Use the orchestration skill and honor the user's latest instructions in this chat, including requests to pause or redirect. The graph snapshot and all visits are in mio orchestration task-list --run ${runId} --graph --brief --full --json.`,
       `Start ready visits with mio orchestration worker-start --run ${runId} --task <taskId> --agent ${target.bot.agent} --worktree current --keep-open (use the user's requested workspace). Use these existing Tasks. End your turn after dispatch and resume on worker mail.`,
       `After a completed visit, read its report and outgoing edges. For matching edges run mio orchestration task-route --run ${runId} --id <completedTaskId> --next <targetNodeId[,targetNodeId...]> once. A back edge starts a fresh round. Use --finish to end that branch early or --hold "<question>" to wait for a user's decision before routing. A leaf ends automatically. Read ready Tasks again after routing. Report a failure or step limit and summarize when finished.`,
+      githubIssue
+        ? 'On a node with githubGate, use mio orchestration task-route --verify-github --run <runId> --id <taskId>. On the first checks visit include --pr <number> from the worker report. Mio routes from verified GitHub results. If the gate is waiting, verify again after the checks or user action. Leave merging to the user.'
+        : undefined,
       eventContext
     ]
       .filter(Boolean)
@@ -59,7 +71,15 @@ export function pipelineDispatcher(
         ...(run.triggeredBy ? { triggeredBy: run.triggeredBy } : {})
       },
       beforeFirstMessage: () =>
-        createPipelineTasks(database(), runId, sessionId, automation.prompt, pipeline, eventContext)
+        createPipelineTasks(
+          database(),
+          runId,
+          sessionId,
+          automation.prompt,
+          pipeline,
+          eventContext,
+          githubIssue ?? undefined
+        )
     })
     return {
       workspaceId: target.workspaceId,
