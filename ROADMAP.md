@@ -1,6 +1,6 @@
 # Mio Roadmap（Tauri 2 + 分布式编排分支）
 
-本文档记录 Mio（当前仓库分支：`fix/unit-gate-remote-ci`）在**彻底移除 Electron、全面切换至 Tauri 2 + `miod` 运行时**后的当前架构状态、已完成里程碑以及后续演进计划。更多背景参见 [README.md](README.md)、[中文说明](docs/readme/README.zh-CN.md) 与 [Tauri 2 桌面端实现说明](tauri-poc/README.md)。
+本文档记录 Mio（当前仓库分支：`fix/unit-gate-remote-ci`）在**彻底移除 Electron、全面切换至 Tauri 2 + `miod` 运行时**后的当前架构状态、已完成里程碑以及后续演进计划。更多背景参见 [README.md](README.md)、[中文说明](docs/readme/README.zh-CN.md) 与 [Tauri 2 桌面端实现说明](tauri/README.md)。
 
 ---
 
@@ -47,7 +47,7 @@
    - 为 Workspace Space 磁盘占用分析增加 SSH/远端运行时 RPC 支持（当前仅本地与缓存视图可用）。
    - 为系统 OpenSSH 降级通道补齐远端目录下载能力（目前目录递归下载依赖激活的 SSH2/SFTP 传输）。
 5. **Tauri 隐藏窗口自动化 UI 回归纳入 CI**
-   - 将 [tauri-poc/scripts](tauri-poc/scripts) 下的隐藏窗口 Playwright CDP 烟测体系逐步收敛为跨平台自动回归套件。
+   - 将 [tauri/scripts](tauri/scripts) 下的隐藏窗口 Playwright CDP 烟测体系逐步收敛为跨平台自动回归套件。
 
 ---
 

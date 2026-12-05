@@ -195,7 +195,7 @@ export const useDebugSessionStore = create<DebugSessionState>((set, get) => ({
       )
       if (!isCurrent()) {
         if (!connection && isTauriNativeHost()) {
-          await invokeNative('poc_debug_stop', { session: sid }).catch(() => {})
+          await invokeNative('mio_debug_stop', { session: sid }).catch(() => {})
         }
         return
       }
@@ -268,7 +268,7 @@ export const useDebugSessionStore = create<DebugSessionState>((set, get) => ({
     }
     if (isTauriNativeHost()) {
       for (const sid of targets) {
-        await invokeNative('poc_debug_stop', { session: sid }).catch(() => {})
+        await invokeNative('mio_debug_stop', { session: sid }).catch(() => {})
       }
     }
   },

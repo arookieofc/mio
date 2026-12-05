@@ -80,7 +80,7 @@ export async function publishTauriGuestHandledShortcuts(chords: string[]): Promi
   if (!isTauriNativeHost()) {
     return
   }
-  await invokeNative('poc_browser_set_handled_shortcuts', { args: { chords } })
+  await invokeNative('mio_browser_set_handled_shortcuts', { args: { chords } })
   await emitNative(EVENT_BROWSER_HANDLED_SHORTCUTS, { chords })
 }
 

@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-mio-git-diff"
+description = "Enables the mio_git_diff command without any pre-configured scope."
+commands.allow = ["mio_git_diff"]
+
+[[permission]]
+identifier = "deny-mio-git-diff"
+description = "Denies the mio_git_diff command without any pre-configured scope."
+commands.deny = ["mio_git_diff"]

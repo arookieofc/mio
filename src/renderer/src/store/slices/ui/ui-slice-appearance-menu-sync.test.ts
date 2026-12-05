@@ -26,7 +26,7 @@ describe('status bar visibility menu sync', () => {
     useAppStore.getState().setStatusBarVisible(false)
     await Promise.resolve()
 
-    expect(invoke).toHaveBeenCalledWith('poc_menu_set_appearance_checks', {
+    expect(invoke).toHaveBeenCalledWith('mio_menu_set_appearance_checks', {
       args: { statusBarVisible: false }
     })
   })

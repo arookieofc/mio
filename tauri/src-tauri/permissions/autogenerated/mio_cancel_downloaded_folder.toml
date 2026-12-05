@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-mio-cancel-downloaded-folder"
+description = "Enables the mio_cancel_downloaded_folder command without any pre-configured scope."
+commands.allow = ["mio_cancel_downloaded_folder"]
+
+[[permission]]
+identifier = "deny-mio-cancel-downloaded-folder"
+description = "Denies the mio_cancel_downloaded_folder command without any pre-configured scope."
+commands.deny = ["mio_cancel_downloaded_folder"]

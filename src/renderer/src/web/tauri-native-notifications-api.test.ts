@@ -65,7 +65,7 @@ describe('tauri native notifications', () => {
     await Promise.resolve()
     await Promise.resolve()
 
-    expect(invoke).toHaveBeenCalledWith('poc_reveal_window', undefined)
+    expect(invoke).toHaveBeenCalledWith('mio_reveal_window', undefined)
     expect(focused).toHaveBeenCalledWith({
       tabId: 'tab-1',
       worktreeId: 'repo-1::C:\\repo',
@@ -79,7 +79,7 @@ describe('tauri native notifications', () => {
   it('forwards the native sound-gate reasons and plays validated sounds', async () => {
     let invokeSoundGateResult: unknown = { ok: false, path: null, reason: 'invalid-path' }
     const invoke = vi.fn((command: string) => {
-      if (command === 'poc_notification_sound_path') {
+      if (command === 'mio_notification_sound_path') {
         return Promise.resolve(invokeSoundGateResult)
       }
       return Promise.resolve(undefined)
@@ -151,7 +151,7 @@ describe('tauri native notifications', () => {
 
   it('maps the native desktop-away probe to the boolean-or-undefined result', async () => {
     const invoke = vi.fn((command: string) =>
-      command === 'poc_desktop_away_state'
+      command === 'mio_desktop_away_state'
         ? Promise.resolve({ away: true })
         : Promise.resolve(undefined)
     )
@@ -168,7 +168,7 @@ describe('tauri native notifications', () => {
     const { createTauriNativeNotificationsApi } = await import('./tauri-native-notifications-api')
     const notifications = createTauriNativeNotificationsApi()
     await expect(notifications?.getDesktopAwayState?.()).resolves.toBe(true)
-    expect(invoke).toHaveBeenCalledWith('poc_desktop_away_state', undefined)
+    expect(invoke).toHaveBeenCalledWith('mio_desktop_away_state', undefined)
   })
 
   it('returns undefined when the away probe fails like Electron unknown presence', async () => {

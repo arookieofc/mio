@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-mio-list-directory"
+description = "Enables the mio_list_directory command without any pre-configured scope."
+commands.allow = ["mio_list_directory"]
+
+[[permission]]
+identifier = "deny-mio-list-directory"
+description = "Denies the mio_list_directory command without any pre-configured scope."
+commands.deny = ["mio_list_directory"]

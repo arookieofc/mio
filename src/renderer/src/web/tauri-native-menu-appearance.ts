@@ -34,5 +34,5 @@ export async function syncTauriAppearanceMenuAfterSettingsSaved(
   if (Object.keys(args).length === 0) {
     return
   }
-  await invokeNative('poc_menu_set_appearance_checks', { args }).catch(() => {})
+  await invokeNative('mio_menu_set_appearance_checks', { args }).catch(() => {})
 }

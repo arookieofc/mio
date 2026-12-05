@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-mio-paths-exist"
+description = "Enables the mio_paths_exist command without any pre-configured scope."
+commands.allow = ["mio_paths_exist"]
+
+[[permission]]
+identifier = "deny-mio-paths-exist"
+description = "Denies the mio_paths_exist command without any pre-configured scope."
+commands.deny = ["mio_paths_exist"]

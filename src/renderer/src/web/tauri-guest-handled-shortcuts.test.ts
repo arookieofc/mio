@@ -89,7 +89,7 @@ describe('publishTauriGuestHandledShortcuts', () => {
   it('pushes the set to Rust state and live guests', async () => {
     await publishTauriGuestHandledShortcuts(['c:1000:KeyB'])
     expect(host.invoked).toEqual([
-      ['poc_browser_set_handled_shortcuts', { args: { chords: ['c:1000:KeyB'] } }]
+      ['mio_browser_set_handled_shortcuts', { args: { chords: ['c:1000:KeyB'] } }]
     ])
     expect(host.emitted).toEqual([[EVENT_BROWSER_HANDLED_SHORTCUTS, { chords: ['c:1000:KeyB'] }]])
   })

@@ -34,7 +34,7 @@ async function requestTauriRuntimePairingWithRetry(): Promise<string> {
   let lastError: unknown
   for (let attempt = 0; attempt <= RUNTIME_PAIRING_RETRY_DELAYS_MS.length; attempt += 1) {
     try {
-      return await invokeNative<string>('poc_runtime_pairing')
+      return await invokeNative<string>('mio_runtime_pairing')
     } catch (error) {
       lastError = error
       const delayMs = RUNTIME_PAIRING_RETRY_DELAYS_MS[attempt]
@@ -62,7 +62,7 @@ export async function initializeTauriRuntime(): Promise<void> {
   }
   try {
     const identityReady = await invokeNative<boolean>(
-      'poc_browser_identity_set_renderer_user_agent',
+      'mio_browser_identity_set_renderer_user_agent',
       {
         args: { userAgent: navigator.userAgent }
       }

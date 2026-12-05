@@ -133,14 +133,14 @@ export function createTauriNativeUiApi(): Partial<PreloadApi['ui']> {
       await assertClipboardTextWriteWithinLimitWithYield(text)
       await invokePlugin('clipboard-manager', 'write_text', { text, label: null })
     },
-    readClipboardFilePaths: () => invokeNative<string[]>('poc_clipboard_read_file_paths'),
+    readClipboardFilePaths: () => invokeNative<string[]>('mio_clipboard_read_file_paths'),
     // Why real: a restored native-chat draft asks the host which paste files
     // survived, so the composer's draft can re-attach them or show a
     // placeholder. Rust mirrors Electron's realpath-containment check against
     // the same MIO_USER_DATA/native-chat-pastes folder the runtime wrote to.
     restoreNativeChatPastes: (paths) =>
       invokeNative<{ path: string; kept: boolean; exists: boolean }[]>(
-        'poc_clipboard_restore_native_chat_pastes',
+        'mio_clipboard_restore_native_chat_pastes',
         { paths }
       ),
     writeClipboardFile: (value) => {
@@ -148,7 +148,7 @@ export function createTauriNativeUiApi(): Partial<PreloadApi['ui']> {
       if (args.connectionId) {
         return Promise.resolve({ ok: false, reason: 'remote-not-supported' })
       }
-      return invokeNative<{ ok: boolean; reason?: string }>('poc_clipboard_write_file', {
+      return invokeNative<{ ok: boolean; reason?: string }>('mio_clipboard_write_file', {
         args: { ...args, connectionId: null }
       })
     },
@@ -175,12 +175,12 @@ export function createTauriNativeUiApi(): Partial<PreloadApi['ui']> {
     setFloatingFocus: () => {},
     setShortcutRecorderFocused: () => {},
     onRichMarkdownContextCommand: () => () => {},
-    isMaximized: () => invokeNative<boolean>('poc_is_maximized'),
+    isMaximized: () => invokeNative<boolean>('mio_is_maximized'),
     minimize: () => {
-      void invokeNative('poc_minimize').catch(() => {})
+      void invokeNative('mio_minimize').catch(() => {})
     },
     maximize: () => {
-      void invokeNative('poc_toggle_maximize').catch(() => {})
+      void invokeNative('mio_toggle_maximize').catch(() => {})
     },
     onMaximizeChanged: (callback) => listenNative<boolean>(EVENT_MAXIMIZE_CHANGED, callback),
     onFullscreenChanged: (callback) => listenNative<boolean>(EVENT_FULLSCREEN_CHANGED, callback),
@@ -207,7 +207,7 @@ export function createTauriNativeUiApi(): Partial<PreloadApi['ui']> {
       listenNative<
         'showTasksButton' | 'showAutomationsButton' | 'showMobileButton' | 'showTitlebarAppName'
       >(EVENT_TOGGLE_APPEARANCE, callback),
-    consumePendingOpenSettings: () => invokeNative<boolean>('poc_consume_pending_open_settings'),
+    consumePendingOpenSettings: () => invokeNative<boolean>('mio_consume_pending_open_settings'),
     consumePendingSkillShare: secondInstance.consumePendingSkillShare,
     onOpenMarkdownFiles: secondInstance.onOpenMarkdownFiles,
     consumePendingMarkdownFileOpens: secondInstance.consumePendingMarkdownFileOpens,
@@ -217,10 +217,10 @@ export function createTauriNativeUiApi(): Partial<PreloadApi['ui']> {
         (payload) => callback({ isQuitting: payload.isQuitting })
       ),
     requestClose: () => {
-      void invokeNative('poc_request_close').catch(() => {})
+      void invokeNative('mio_request_close').catch(() => {})
     },
     confirmWindowClose: () => {
-      void invokeNative('poc_confirm_close').catch(() => {})
+      void invokeNative('mio_confirm_close').catch(() => {})
     },
     onTerminalZoom: (callback) =>
       listenNative<'in' | 'out' | 'reset'>(EVENT_TERMINAL_ZOOM, callback),
@@ -232,16 +232,16 @@ export function createTauriNativeUiApi(): Partial<PreloadApi['ui']> {
     getZoomLevel: () => zoomLevel,
     setZoomLevel: (level) => {
       zoomLevel = level
-      void invokeNative('poc_set_zoom', {
+      void invokeNative('mio_set_zoom', {
         scaleFactor: uiZoomFactorFromLevel(level),
         zoomLevel: level
       }).catch(() => {})
     },
     popupMenu: () => {
-      void invokeNative('poc_popup_menu').catch(() => {})
+      void invokeNative('mio_popup_menu').catch(() => {})
     },
     notifyWindowRevealed: () => {
-      void invokeNative('poc_set_focus').catch(() => {})
+      void invokeNative('mio_set_focus').catch(() => {})
     }
   }
 }

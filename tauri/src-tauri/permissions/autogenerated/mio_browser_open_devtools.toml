@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-mio-browser-open-devtools"
+description = "Enables the mio_browser_open_devtools command without any pre-configured scope."
+commands.allow = ["mio_browser_open_devtools"]
+
+[[permission]]
+identifier = "deny-mio-browser-open-devtools"
+description = "Denies the mio_browser_open_devtools command without any pre-configured scope."
+commands.deny = ["mio_browser_open_devtools"]

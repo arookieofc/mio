@@ -49,7 +49,7 @@ const AX_TREE = {
 
 function mockCdp() {
   native.invoke.mockImplementation(async (command: string, args: unknown) => {
-    if (command !== 'poc_browser_cdp') {
+    if (command !== 'mio_browser_cdp') {
       return undefined
     }
     switch (readCdpMethod(args)) {
@@ -163,7 +163,7 @@ describe('Tauri browser automation engine', () => {
     })
     expect(value).toEqual({ applied: true })
     expect(native.invoke).toHaveBeenCalledWith(
-      'poc_browser_cdp',
+      'mio_browser_cdp',
       expect.objectContaining({
         args: expect.objectContaining({
           browserPageId: 'page-1',
@@ -210,11 +210,11 @@ describe('Tauri browser automation engine', () => {
   it('accepts a flagless setCookies success the way WebView2 answers', async () => {
     const seen: unknown[] = []
     native.invoke.mockImplementation(async (command: string, args: unknown) => {
-      if (command === 'poc_browser_cdp' && readCdpMethod(args) === 'Storage.setCookies') {
+      if (command === 'mio_browser_cdp' && readCdpMethod(args) === 'Storage.setCookies') {
         seen.push(args)
         return {}
       }
-      if (command !== 'poc_browser_cdp') {
+      if (command !== 'mio_browser_cdp') {
         return undefined
       }
       if (readCdpMethod(args) === 'Accessibility.getFullAXTree') {
@@ -232,10 +232,10 @@ describe('Tauri browser automation engine', () => {
 
   it('still rejects an explicit setCookies denial', async () => {
     native.invoke.mockImplementation(async (command: string, args: unknown) => {
-      if (command === 'poc_browser_cdp' && readCdpMethod(args) === 'Storage.setCookies') {
+      if (command === 'mio_browser_cdp' && readCdpMethod(args) === 'Storage.setCookies') {
         return { success: false }
       }
-      if (command !== 'poc_browser_cdp') {
+      if (command !== 'mio_browser_cdp') {
         return undefined
       }
       if (readCdpMethod(args) === 'Accessibility.getFullAXTree') {
@@ -254,10 +254,10 @@ describe('Tauri browser automation engine', () => {
     const seen: string[] = []
     native.invoke.mockImplementation(async (command: string, args: unknown) => {
       const method = readCdpMethod(args)
-      if (command === 'poc_browser_cdp' && method === 'Storage.deleteCookies') {
+      if (command === 'mio_browser_cdp' && method === 'Storage.deleteCookies') {
         throw new Error('DevTools command failed')
       }
-      if (command === 'poc_browser_cdp' && method === 'Runtime.evaluate') {
+      if (command === 'mio_browser_cdp' && method === 'Runtime.evaluate') {
         const inner = isRecord(args) ? args.args : undefined
         const expression =
           isRecord(inner) && isRecord(inner.params) ? inner.params.expression : undefined
@@ -266,7 +266,7 @@ describe('Tauri browser automation engine', () => {
         }
         return { result: { type: 'boolean', value: true } }
       }
-      if (command !== 'poc_browser_cdp') {
+      if (command !== 'mio_browser_cdp') {
         return undefined
       }
       if (method === 'Accessibility.getFullAXTree') {
@@ -284,13 +284,13 @@ describe('Tauri browser automation engine', () => {
   it('fails closed when both cookie delete paths fail', async () => {
     native.invoke.mockImplementation(async (command: string, args: unknown) => {
       const method = readCdpMethod(args)
-      if (command === 'poc_browser_cdp' && method === 'Storage.deleteCookies') {
+      if (command === 'mio_browser_cdp' && method === 'Storage.deleteCookies') {
         throw new Error('DevTools command failed')
       }
-      if (command === 'poc_browser_cdp' && method === 'Runtime.evaluate') {
+      if (command === 'mio_browser_cdp' && method === 'Runtime.evaluate') {
         throw new Error('nope')
       }
-      if (command !== 'poc_browser_cdp') {
+      if (command !== 'mio_browser_cdp') {
         return undefined
       }
       if (method === 'Accessibility.getFullAXTree') {
@@ -305,11 +305,11 @@ describe('Tauri browser automation engine', () => {
   it('routes dialog accept and dismiss through Page.handleJavaScriptDialog', async () => {
     const seen: unknown[] = []
     native.invoke.mockImplementation(async (command: string, args: unknown) => {
-      if (command === 'poc_browser_cdp' && readCdpMethod(args) === 'Page.handleJavaScriptDialog') {
+      if (command === 'mio_browser_cdp' && readCdpMethod(args) === 'Page.handleJavaScriptDialog') {
         seen.push(args)
         return {}
       }
-      if (command !== 'poc_browser_cdp') {
+      if (command !== 'mio_browser_cdp') {
         return undefined
       }
       if (readCdpMethod(args) === 'Accessibility.getFullAXTree') {

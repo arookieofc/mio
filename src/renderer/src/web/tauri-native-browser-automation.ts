@@ -52,7 +52,7 @@ export function requireString(params: Record<string, unknown>, key: string): str
 
 export function createTauriCdpSender(browserPageId: string): TauriCdpSender {
   return async (method: string, params: Record<string, unknown> = {}): Promise<unknown> => {
-    const envelope = await invokeNative<unknown>('poc_browser_cdp', {
+    const envelope = await invokeNative<unknown>('mio_browser_cdp', {
       args: { browserPageId, method, params }
     }).catch(() => {
       throw new Error('browser_cdp_error')

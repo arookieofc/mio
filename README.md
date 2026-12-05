@@ -24,7 +24,7 @@ Mio is an independent development workbench derived from [Orca](https://github.c
 </p>
 
 <p align="center">
-  <a href="ROADMAP.md"><strong>Roadmap</strong></a> · <a href="tauri-poc/README.md"><strong>Tauri 2 Architecture</strong></a> · <a href="NIUBASH.md"><strong>Niubash Shell</strong></a>
+  <a href="ROADMAP.md"><strong>Roadmap</strong></a> · <a href="tauri/README.md"><strong>Tauri 2 Architecture</strong></a> · <a href="NIUBASH.md"><strong>Niubash Shell</strong></a>
 </p>
 
 <h3 align="center"><a href="https://github.com/arookieofc/mio/releases"><ins>Download Mio</ins></a> &nbsp;·&nbsp; <a href="https://orca.dev/bots"><ins>Explore bots →</ins></a></h3>
@@ -35,7 +35,7 @@ Mio is an independent development workbench derived from [Orca](https://github.c
 
 ## Fork Highlights (Tauri 2 + Distributed Orchestration)
 
-- **[Tauri 2 + `miod` Native Desktop](tauri-poc/README.md)**: Electron has been completely removed from the codebase and lockfile. The desktop shell runs on Rust + Tauri 2 (WebView2/WKWebView/WebKitGTK) paired with the bundled Node 24 `miod` runtime, with local file I/O, search, and Git inspection offloaded to Rust.
+- **[Tauri 2 + `miod` Native Desktop](tauri/README.md)**: Electron has been completely removed from the codebase and lockfile. The desktop shell runs on Rust + Tauri 2 (WebView2/WKWebView/WebKitGTK) paired with the bundled Node 24 `miod` runtime, with local file I/O, search, and Git inspection offloaded to Rust.
 - **OpenIDEA DAP / LSP & Pipeline Workbench**: Integrated DAP debugging, LSP / structural code navigation fallback, GitHub/pipeline kanban workbench, and JetBrains-style file explorer ergonomics.
 - **[Niubash Native Shell](NIUBASH.md)**: First-class Windows and POSIX support for `niu` / `niu.exe` alongside Git Bash, PowerShell, WSL, zsh, and fish.
 - **[Project Roadmap](ROADMAP.md)**: Track completed Tauri 2 milestones, ongoing macOS/Linux hardening, and upcoming distributed orchestration work.
@@ -317,14 +317,14 @@ Mio Mobile pairs with Mio desktop and remote hosts. Build the companion from thi
 
 ## Developing
 
-See [ROADMAP.md](ROADMAP.md) for current architecture status, [tauri-poc/README.md](tauri-poc/README.md) for the Tauri 2 + Rust shell guide, and [CONTRIBUTING.md](.github/CONTRIBUTING.md) for general guidelines.
+See [ROADMAP.md](ROADMAP.md) for current architecture status, [tauri/README.md](tauri/README.md) for the Tauri 2 + Rust shell guide, and [CONTRIBUTING.md](.github/CONTRIBUTING.md) for general guidelines.
 
 ```bash
 pnpm install
 pnpm -C mobile install --frozen-lockfile
 pnpm dev                                                # Launch Tauri 2 + miod dev app
 pnpm run build:tauri                                    # Build desktop installers (MSI / NSIS / DMG / AppImage)
-cargo test --manifest-path tauri-poc/src-tauri/Cargo.toml
+cargo test --manifest-path tauri/src-tauri/Cargo.toml
 ```
 
 <a href="https://github.com/arookieofc/mio/graphs/contributors">Mio contributors</a>

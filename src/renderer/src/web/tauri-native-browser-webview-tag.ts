@@ -53,7 +53,7 @@ export function buildTauriBrowserWebviewTag(
     setZoomLevel: {
       value: (level: number) => {
         page.zoomLevel = level
-        void hooks.invokeCommand(page, 'poc_browser_set_zoom', {
+        void hooks.invokeCommand(page, 'mio_browser_set_zoom', {
           browserPageId,
           scaleFactor: 1.2 ** level
         })
@@ -66,31 +66,31 @@ export function buildTauriBrowserWebviewTag(
       }
     },
     goBack: {
-      value: () => void hooks.invokeCommand(page, 'poc_browser_go_back', { browserPageId })
+      value: () => void hooks.invokeCommand(page, 'mio_browser_go_back', { browserPageId })
     },
     goForward: {
-      value: () => void hooks.invokeCommand(page, 'poc_browser_go_forward', { browserPageId })
+      value: () => void hooks.invokeCommand(page, 'mio_browser_go_forward', { browserPageId })
     },
     reload: {
-      value: () => void hooks.invokeCommand(page, 'poc_browser_reload', { browserPageId })
+      value: () => void hooks.invokeCommand(page, 'mio_browser_reload', { browserPageId })
     },
     reloadIgnoringCache: {
       value: () => {
         // Page.reload with ignoreCache; fall back to a plain reload when CDP is unavailable.
         void hooks
-          .invokeCommand(page, 'poc_browser_cdp', {
+          .invokeCommand(page, 'mio_browser_cdp', {
             browserPageId,
             method: 'Page.reload',
             params: { ignoreCache: true }
           })
-          .catch(() => hooks.invokeCommand(page, 'poc_browser_reload', { browserPageId }))
+          .catch(() => hooks.invokeCommand(page, 'mio_browser_reload', { browserPageId }))
       }
     },
     stop: {
-      value: () => void hooks.invokeCommand(page, 'poc_browser_stop', { browserPageId })
+      value: () => void hooks.invokeCommand(page, 'mio_browser_stop', { browserPageId })
     },
     focus: {
-      value: () => void hooks.invokeCommand(page, 'poc_browser_focus', { browserPageId })
+      value: () => void hooks.invokeCommand(page, 'mio_browser_focus', { browserPageId })
     },
     findInPage: {
       value: (text: string, options?: PageFindOptions) => runPageFind(page, text, options)

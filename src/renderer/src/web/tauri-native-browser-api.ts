@@ -111,7 +111,7 @@ export function createTauriNativeBrowserApi(): Partial<PreloadApi['browser']> {
       return Promise.resolve()
     },
     openDevTools: ({ browserPageId }) =>
-      invokeNative<boolean>('poc_browser_open_devtools', { args: { browserPageId } }),
+      invokeNative<boolean>('mio_browser_open_devtools', { args: { browserPageId } }),
     setViewportOverride: ({
       override,
       browserPageId
@@ -119,27 +119,27 @@ export function createTauriNativeBrowserApi(): Partial<PreloadApi['browser']> {
       browserPageId: string
       override: BrowserViewportOverride | null
     }) =>
-      invokeNative<boolean>('poc_browser_set_viewport_override', {
+      invokeNative<boolean>('mio_browser_set_viewport_override', {
         args: {
           browserPageId,
           override
         }
       }),
     setAnnotationViewportBridge: (args) =>
-      invokeNative<boolean>('poc_browser_set_annotation_viewport_bridge', {
+      invokeNative<boolean>('mio_browser_set_annotation_viewport_bridge', {
         args: {
           ...args,
           script: buildBrowserAnnotationViewportBridgeScript(args)
         }
       }),
     proceedCertificate: (args) =>
-      invokeNative<BrowserCertificateProceedResult>('poc_browser_proceed_certificate', { args }),
+      invokeNative<BrowserCertificateProceedResult>('mio_browser_proceed_certificate', { args }),
     ...createTauriNativeBrowserEventsApi(),
     ...createTauriNativeBrowserSessionApi(),
     cancelDownload: ({ downloadId }) =>
-      invokeNative<boolean>('poc_browser_cancel_download', { args: { downloadId } }),
+      invokeNative<boolean>('mio_browser_cancel_download', { args: { downloadId } }),
     setGrabMode: ({ browserPageId, enabled }) =>
-      invokeNative<BrowserSetGrabModeResult>('poc_browser_set_grab_mode', {
+      invokeNative<BrowserSetGrabModeResult>('mio_browser_set_grab_mode', {
         args: {
           browserPageId,
           enabled,
@@ -148,7 +148,7 @@ export function createTauriNativeBrowserApi(): Partial<PreloadApi['browser']> {
       }),
     awaitGrabSelection: async ({ browserPageId, opId }) =>
       normalizeGrabResult(
-        await invokeNative<unknown>('poc_browser_await_grab_selection', {
+        await invokeNative<unknown>('mio_browser_await_grab_selection', {
           args: {
             browserPageId,
             opId,
@@ -158,7 +158,7 @@ export function createTauriNativeBrowserApi(): Partial<PreloadApi['browser']> {
         opId
       ),
     cancelGrab: ({ browserPageId }) =>
-      invokeNative<boolean>('poc_browser_cancel_grab', {
+      invokeNative<boolean>('mio_browser_cancel_grab', {
         args: {
           browserPageId,
           script: buildGuestOverlayScript('teardown')
@@ -166,7 +166,7 @@ export function createTauriNativeBrowserApi(): Partial<PreloadApi['browser']> {
       }),
     captureSelectionScreenshot: ({ browserPageId, rect }) =>
       invokeNative<BrowserCaptureSelectionScreenshotResult>(
-        'poc_browser_capture_selection_screenshot',
+        'mio_browser_capture_selection_screenshot',
         {
           args: {
             browserPageId,
@@ -177,7 +177,7 @@ export function createTauriNativeBrowserApi(): Partial<PreloadApi['browser']> {
         }
       ),
     extractHoverPayload: async ({ browserPageId }) => {
-      const result = await invokeNative<unknown>('poc_browser_extract_hover_payload', {
+      const result = await invokeNative<unknown>('mio_browser_extract_hover_payload', {
         args: {
           browserPageId,
           script: buildGuestOverlayScript('extractHover')

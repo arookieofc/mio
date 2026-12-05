@@ -125,5 +125,5 @@ export async function startConfiguredDebugger(
   }
   return connection
     ? connection.call<number>('start', { config })
-    : invokeNative<number>('poc_debug_start', { config })
+    : invokeNative<number>('mio_debug_start', { config })
 }

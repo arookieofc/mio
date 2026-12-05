@@ -64,7 +64,7 @@ describe('tauri native crash reports copy', () => {
 
   it('copies the captured report with notes and submission failure context', async () => {
     const host = installTauriInvoke((command) => {
-      if (command === 'poc_crash_reports_get_requested') {
+      if (command === 'mio_crash_reports_get_requested') {
         return Promise.resolve(capturedReport())
       }
       if (command === 'plugin:clipboard-manager|write_text') {
@@ -79,7 +79,7 @@ describe('tauri native crash reports copy', () => {
       submissionFailure: { error: '403' }
     })
     expect(result).toEqual({ ok: true })
-    expect(host.invoke).toHaveBeenCalledWith('poc_crash_reports_get_requested', {
+    expect(host.invoke).toHaveBeenCalledWith('mio_crash_reports_get_requested', {
       args: { reportId: 'report-1' }
     })
     const text = writtenText(host.invoke)
@@ -91,13 +91,13 @@ describe('tauri native crash reports copy', () => {
 
   it('falls back to uncaptured text when no report was captured', async () => {
     const host = installTauriInvoke((command) => {
-      if (command === 'poc_crash_reports_get_requested') {
+      if (command === 'mio_crash_reports_get_requested') {
         return Promise.resolve(null)
       }
-      if (command === 'poc_updater_get_version') {
+      if (command === 'mio_updater_get_version') {
         return Promise.resolve('9.9.9')
       }
-      if (command === 'poc_platform_info') {
+      if (command === 'mio_platform_info') {
         return Promise.resolve({ platform: 'win32', osRelease: '11', arch: 'x64' })
       }
       if (command === 'plugin:clipboard-manager|write_text') {
@@ -117,7 +117,7 @@ describe('tauri native crash reports copy', () => {
 
   it('falls back to unknown metadata when version and platform lookups fail', async () => {
     const host = installTauriInvoke((command) => {
-      if (command === 'poc_crash_reports_get_requested') {
+      if (command === 'mio_crash_reports_get_requested') {
         return Promise.resolve(null)
       }
       if (command === 'plugin:clipboard-manager|write_text') {
@@ -136,7 +136,7 @@ describe('tauri native crash reports copy', () => {
 
   it('maps oversized clipboard failures to the crash copy error', async () => {
     installTauriInvoke((command) => {
-      if (command === 'poc_crash_reports_get_requested') {
+      if (command === 'mio_crash_reports_get_requested') {
         return Promise.resolve(capturedReport())
       }
       if (command === 'plugin:clipboard-manager|write_text') {
@@ -154,7 +154,7 @@ describe('tauri native crash reports copy', () => {
 
   it('surfaces other clipboard failures unchanged', async () => {
     installTauriInvoke((command) => {
-      if (command === 'poc_crash_reports_get_requested') {
+      if (command === 'mio_crash_reports_get_requested') {
         return Promise.resolve(capturedReport())
       }
       if (command === 'plugin:clipboard-manager|write_text') {

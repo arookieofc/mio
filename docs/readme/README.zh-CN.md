@@ -20,7 +20,7 @@
 </p>
 
 <p align="center">
-  <a href="../../ROADMAP.md"><strong>项目路线图 (ROADMAP)</strong></a> · <a href="../../tauri-poc/README.md"><strong>Tauri 2 桌面架构</strong></a> · <a href="../../NIUBASH.md"><strong>Niubash Shell</strong></a>
+  <a href="../../ROADMAP.md"><strong>项目路线图 (ROADMAP)</strong></a> · <a href="../../tauri/README.md"><strong>Tauri 2 桌面架构</strong></a> · <a href="../../NIUBASH.md"><strong>Niubash Shell</strong></a>
 </p>
 
 <h3 align="center"><a href="https://github.com/arookieofc/mio/releases"><ins>下载 Mio</ins></a></h3>
@@ -31,7 +31,7 @@
 
 ## 本分支核心特性（Tauri 2 + 分布式编排）
 
-- **[Tauri 2 + `miod` 原生桌面架构](../../tauri-poc/README.md)**：已彻底移除 Electron 主进程、Preload 与构建依赖；桌面端由 Rust + Tauri 2 驱动，配合内置 Node 24 `miod` 运行时，并将本地文件 I/O、目录搜索与 Git 检视下沉至 Rust。
+- **[Tauri 2 + `miod` 原生桌面架构](../../tauri/README.md)**：已彻底移除 Electron 主进程、Preload 与构建依赖；桌面端由 Rust + Tauri 2 驱动，配合内置 Node 24 `miod` 运行时，并将本地文件 I/O、目录搜索与 Git 检视下沉至 Rust。
 - **OpenIDEA 调试、代码导航与 Pipeline 看板**：集成 DAP 调试器、LSP 代码导航、GitHub/Pipeline 实时看板与 JetBrains 风格文件树体验。
 - **[Niubash 原生 Shell 支持](../../NIUBASH.md)**：在 Windows 与类 Unix 环境下原生支持 `niu` / `niu.exe`。
 - **[完整路线图](../../ROADMAP.md)**：查看已完成迁移里程碑、macOS/Linux 实机打磨事项及后续分布式编排规划。
@@ -249,14 +249,14 @@ Mio 移动端可以连接 Mio 桌面端和远程主机。可从此仓库构建�
 
 ## 开发
 
-架构规划见 [ROADMAP.md](../../ROADMAP.md)，Tauri 2 桌面端细节见 [tauri-poc/README.md](../../tauri-poc/README.md)，通用贡献规范见 [CONTRIBUTING.md](../../.github/CONTRIBUTING.md)。
+架构规划见 [ROADMAP.md](../../ROADMAP.md)，Tauri 2 桌面端细节见 [tauri/README.md](../../tauri/README.md)，通用贡献规范见 [CONTRIBUTING.md](../../.github/CONTRIBUTING.md)。
 
 ```bash
 pnpm install
 pnpm -C mobile install --frozen-lockfile
 pnpm dev                                                # 启动 Tauri 2 + miod 开发环境
 pnpm run build:tauri                                    # 构建桌面安装包（Windows MSI / NSIS 等）
-cargo test --manifest-path tauri-poc/src-tauri/Cargo.toml
+cargo test --manifest-path tauri/src-tauri/Cargo.toml
 ```
 
 <a href="https://github.com/arookieofc/mio/graphs/contributors">Mio 贡献者</a>

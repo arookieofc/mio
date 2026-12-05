@@ -2,7 +2,7 @@
 //
 // Electron main scans the Warp channel theme folders and parses each YAML
 // file. Tauri reuses the shared YAML parser on the renderer but lists the
-// channel directories through poc_list_directory (bounded to the authorized
+// channel directories through mio_list_directory (bounded to the authorized
 // roots) and reads each file through the staged-external channel. The manual
 // pickers go through the Tauri dialog plugin.
 
@@ -46,7 +46,7 @@ async function filesFromAutoDirectories(): Promise<{
   for (const dir of warpThemeDirectories()) {
     let entries: ListedEntry[]
     try {
-      const result = await invokeNative<{ entries: ListedEntry[] }>('poc_list_directory', {
+      const result = await invokeNative<{ entries: ListedEntry[] }>('mio_list_directory', {
         path: dir
       })
       entries = result.entries
@@ -109,7 +109,7 @@ export async function previewTauriWarpThemeImport(
       return { found: false, canceled: true, themes: [], skippedFiles: [] }
     }
     try {
-      const result = await invokeNative<{ entries: ListedEntry[] }>('poc_list_directory', {
+      const result = await invokeNative<{ entries: ListedEntry[] }>('mio_list_directory', {
         path: folder
       })
       files = result.entries

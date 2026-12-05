@@ -30,7 +30,7 @@ export function createTauriNativeFilesystemDropApi(): Partial<FilesystemDropApi>
         }
       }
       try {
-        const accepted = await invokeNative<string[]>('poc_validate_dropped_paths', { paths })
+        const accepted = await invokeNative<string[]>('mio_validate_dropped_paths', { paths })
         return { paths: accepted, failures: [] }
       } catch (error) {
         const reason = error instanceof Error ? error.message : ''

@@ -235,7 +235,7 @@ export async function subscribeTauriBrowserCdpEvents(
     if (subscribedEvents.has(key)) {
       continue
     }
-    await invokeNative<unknown>('poc_browser_cdp_subscribe', {
+    await invokeNative<unknown>('mio_browser_cdp_subscribe', {
       args: { browserPageId, eventName }
     }).catch(() => {
       throw new Error('browser_cdp_error')

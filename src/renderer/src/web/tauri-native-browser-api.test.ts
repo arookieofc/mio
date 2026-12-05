@@ -72,7 +72,7 @@ describe('Tauri browser navigation updates', () => {
 
   it('keeps the known page title when the commit carries none', () => {
     native.invoke.mockImplementation(async (command: string) =>
-      command === 'poc_browser_create' ? { url: 'https://example.com/' } : undefined
+      command === 'mio_browser_create' ? { url: 'https://example.com/' } : undefined
     )
     const container = document.createElement('div')
     document.body.appendChild(container)
