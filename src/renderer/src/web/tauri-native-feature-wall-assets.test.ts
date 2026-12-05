@@ -20,7 +20,7 @@ describe('tauri feature-wall asset base URL', () => {
     const { createTauriNativeAppNamespaceApi } = await import('./tauri-native-platform-app-api')
     const api = createTauriNativeAppNamespaceApi()
     await expect(api.app.getFeatureWallAssetBaseUrl?.()).resolves.toBe(base)
-    expect(host.invoke).toHaveBeenCalledWith('poc_get_feature_wall_asset_base_url', undefined)
+    expect(host.invoke).toHaveBeenCalledWith('mio_get_feature_wall_asset_base_url', undefined)
   })
 
   it('falls back to the web root off the Tauri host', async () => {

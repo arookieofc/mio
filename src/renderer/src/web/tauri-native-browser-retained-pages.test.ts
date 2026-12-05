@@ -38,7 +38,7 @@ beforeEach(() => {
   native.invoke
     .mockReset()
     .mockImplementation(async (command: string) =>
-      command === 'poc_browser_create' ? { url: 'about:blank' } : undefined
+      command === 'mio_browser_create' ? { url: 'about:blank' } : undefined
     )
 })
 
@@ -113,7 +113,7 @@ describe('Tauri retained browser pages', () => {
     await vi.waitFor(() => expect(registry.getMemoryProfile().retainedPageCount).toBe(0))
     expect(hasTauriNativeBrowserPage(PAGE.browserPageId)).toBe(false)
     expect(
-      native.invoke.mock.calls.filter(([command]) => command === 'poc_browser_close')
+      native.invoke.mock.calls.filter(([command]) => command === 'mio_browser_close')
     ).toHaveLength(1)
   })
 
@@ -145,7 +145,7 @@ describe('Tauri retained browser pages', () => {
     webview.dispatchEvent(new Event('did-stop-loading'))
     const mounted = await mounting
     expect(mounted).toEqual({ type: 'mounted', webContentsId: expect.any(Number) })
-    expect(native.invoke).toHaveBeenCalledWith('poc_browser_create', {
+    expect(native.invoke).toHaveBeenCalledWith('mio_browser_create', {
       args: expect.objectContaining({
         browserPageId: PAGE.browserPageId,
         partition: PAGE.partition,

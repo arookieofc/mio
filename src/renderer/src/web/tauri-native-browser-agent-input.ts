@@ -10,7 +10,7 @@ export async function withTauriAgentBrowserInput<T>(
   let marked = false
   if (isTauriNativeHost()) {
     try {
-      await invokeNative('poc_browser_agent_input_begin', { args: { browserPageId } })
+      await invokeNative('mio_browser_agent_input_begin', { args: { browserPageId } })
       marked = true
     } catch {
       // Best effort: marking is parity hardening; delivering the input is the contract.
@@ -20,7 +20,7 @@ export async function withTauriAgentBrowserInput<T>(
     return await run()
   } finally {
     if (marked) {
-      await invokeNative('poc_browser_agent_input_end', { args: { browserPageId } }).catch(() => {})
+      await invokeNative('mio_browser_agent_input_end', { args: { browserPageId } }).catch(() => {})
     }
   }
 }

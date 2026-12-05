@@ -41,7 +41,7 @@ describe('tauri native tray api', () => {
     stubWindowApi()
     const { ensureTauriSystemTray } = await import('./tauri-native-tray-api')
     await ensureTauriSystemTray()
-    expect(native.invoke).toHaveBeenCalledWith('poc_tray_ensure', {
+    expect(native.invoke).toHaveBeenCalledWith('mio_tray_ensure', {
       args: expect.objectContaining({
         settingsLabel: 'Settings',
         checkUpdatesLabel: 'Check for Updates...'
@@ -63,7 +63,7 @@ describe('tauri native tray api', () => {
     setTauriTrayAttention(true)
     setTauriTrayAttention(true)
     expect(native.invoke).toHaveBeenCalledTimes(1)
-    expect(native.invoke).toHaveBeenCalledWith('poc_tray_set_attention', {
+    expect(native.invoke).toHaveBeenCalledWith('mio_tray_set_attention', {
       args: { active: true }
     })
     setTauriTrayAttention(false)
@@ -77,7 +77,7 @@ describe('tauri native tray api', () => {
     await rebuildTauriSystemTray()
     native.invoke.mockClear()
     await setTauriTrayVisible(false)
-    expect(native.invoke).toHaveBeenCalledWith('poc_tray_set_visible', {
+    expect(native.invoke).toHaveBeenCalledWith('mio_tray_set_visible', {
       args: { visible: false }
     })
   })

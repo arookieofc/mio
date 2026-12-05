@@ -78,7 +78,7 @@ jobs:
         name: Keep bundled runtime binaries intact
         run: echo 'NO_STRIP=1' >> "$GITHUB_ENV"
       - name: Build signed desktop update
-        run: pnpm exec tauri build --verbose --ci --config tauri-poc/src-tauri/tauri.conf.json --config tauri-poc/updater-release.json --bundles ${{ matrix.bundles }}
+        run: pnpm exec tauri build --verbose --ci --config tauri/src-tauri/tauri.conf.json --config tauri/updater-release.json --bundles ${{ matrix.bundles }}
         env:
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
@@ -87,10 +87,10 @@ jobs:
           name: ${{ matrix.platform }}
           if-no-files-found: error
           path: |
-            tauri-poc/src-tauri/target/release/bundle/nsis/*-setup.exe*
-            tauri-poc/src-tauri/target/release/bundle/macos/*.app.tar.gz*
-            tauri-poc/src-tauri/target/release/bundle/dmg/*.dmg
-            tauri-poc/src-tauri/target/release/bundle/appimage/*.AppImage*
+            tauri/src-tauri/target/release/bundle/nsis/*-setup.exe*
+            tauri/src-tauri/target/release/bundle/macos/*.app.tar.gz*
+            tauri/src-tauri/target/release/bundle/dmg/*.dmg
+            tauri/src-tauri/target/release/bundle/appimage/*.AppImage*
 
   draft:
     needs: build
@@ -114,7 +114,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          node tauri-poc/scripts/write-update-manifest.mjs artifacts
+          node tauri/scripts/write-update-manifest.mjs artifacts
           tag="v$(node -p 'require("./package.json").version')"
           mapfile -d '' assets < <(find artifacts ide-packages -type f -print0)
           gh release create "$tag" "${assets[@]}" --draft --target "$GITHUB_SHA" --title "Mio $tag" --generate-notes

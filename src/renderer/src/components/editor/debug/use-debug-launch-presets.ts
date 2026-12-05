@@ -52,7 +52,7 @@ export function useDebugLaunchPresets(context: OpenIdeaEditorContext | undefined
       }
       const native = () =>
         local && isTauriNativeHost()
-          ? invokeNative<Presets>('poc_debug_discover_launch_configs', {
+          ? invokeNative<Presets>('mio_debug_discover_launch_configs', {
               workspaceRoot: root,
               activeFile: file
             }).catch(() => [])

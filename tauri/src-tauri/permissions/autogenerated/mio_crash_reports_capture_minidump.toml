@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-mio-crash-reports-capture-minidump"
+description = "Enables the mio_crash_reports_capture_minidump command without any pre-configured scope."
+commands.allow = ["mio_crash_reports_capture_minidump"]
+
+[[permission]]
+identifier = "deny-mio-crash-reports-capture-minidump"
+description = "Denies the mio_crash_reports_capture_minidump command without any pre-configured scope."
+commands.deny = ["mio_crash_reports_capture_minidump"]

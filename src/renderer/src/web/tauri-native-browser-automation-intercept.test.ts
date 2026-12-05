@@ -50,10 +50,10 @@ function emitCdpEvent(payload: unknown): void {
 beforeEach(() => {
   native.invoke.mockReset()
   native.invoke.mockImplementation(async (command: string, args: unknown) => {
-    if (command === 'poc_browser_cdp_subscribe') {
+    if (command === 'mio_browser_cdp_subscribe') {
       return undefined
     }
-    if (command !== 'poc_browser_cdp') {
+    if (command !== 'mio_browser_cdp') {
       return undefined
     }
     if (readCdpMethod(args) === 'Accessibility.getFullAXTree') {
@@ -120,11 +120,11 @@ describe('Tauri browser intercept', () => {
       ]
     })
     const enabledNetwork = native.invoke.mock.calls.some(
-      ([command, args]) => command === 'poc_browser_cdp' && readCdpMethod(args) === 'Network.enable'
+      ([command, args]) => command === 'mio_browser_cdp' && readCdpMethod(args) === 'Network.enable'
     )
     expect(enabledNetwork).toBe(true)
     const held = native.invoke.mock.calls.some(
-      ([command, args]) => command === 'poc_browser_cdp' && readCdpMethod(args) === 'Fetch.enable'
+      ([command, args]) => command === 'mio_browser_cdp' && readCdpMethod(args) === 'Fetch.enable'
     )
     expect(held).toBe(false)
   })

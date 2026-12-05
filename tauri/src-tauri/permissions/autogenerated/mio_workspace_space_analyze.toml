@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-mio-workspace-space-analyze"
+description = "Enables the mio_workspace_space_analyze command without any pre-configured scope."
+commands.allow = ["mio_workspace_space_analyze"]
+
+[[permission]]
+identifier = "deny-mio-workspace-space-analyze"
+description = "Denies the mio_workspace_space_analyze command without any pre-configured scope."
+commands.deny = ["mio_workspace_space_analyze"]

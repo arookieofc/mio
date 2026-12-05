@@ -42,8 +42,8 @@ function asNodePlatform(value: unknown): NodeJS.Platform {
 
 async function readUncapturedContext(): Promise<UncapturedCrashReportContext> {
   const [version, platformInfo] = await Promise.all([
-    invokeNative<string>('poc_updater_get_version').catch(() => 'unknown'),
-    invokeNative<TauriNativePlatformInfo>('poc_platform_info').catch(() => null)
+    invokeNative<string>('mio_updater_get_version').catch(() => 'unknown'),
+    invokeNative<TauriNativePlatformInfo>('mio_platform_info').catch(() => null)
   ])
   return {
     createdAt: new Date().toISOString(),
@@ -64,25 +64,25 @@ export function createTauriNativeCrashReportsApi(): CrashReportsApi | null {
   }
   return {
     getLatestPending: () =>
-      invokeNative<CrashReportRecord | null>('poc_crash_reports_get_latest_pending'),
-    getLatestReport: () => invokeNative<CrashReportRecord | null>('poc_crash_reports_get_latest'),
+      invokeNative<CrashReportRecord | null>('mio_crash_reports_get_latest_pending'),
+    getLatestReport: () => invokeNative<CrashReportRecord | null>('mio_crash_reports_get_latest'),
     dismiss: (args) =>
-      invokeNative<CrashReportRecord | null>('poc_crash_reports_dismiss', { args }),
+      invokeNative<CrashReportRecord | null>('mio_crash_reports_dismiss', { args }),
     recordRendererError: (args: ReactErrorBoundaryReportArgs) =>
-      invokeNative<ReactErrorBoundaryReportResult>('poc_crash_reports_record_renderer_error', {
+      invokeNative<ReactErrorBoundaryReportResult>('mio_crash_reports_record_renderer_error', {
         args
       }),
     recordBreadcrumb: (args: { name: string; data?: CrashReportBreadcrumbData }): void => {
-      void invokeNative('poc_crash_reports_record_breadcrumb', { args }).catch(() => {})
+      void invokeNative('mio_crash_reports_record_breadcrumb', { args }).catch(() => {})
     },
     submit: (args: CrashReportSubmitArgs): Promise<CrashReportSubmitResult> =>
-      invokeNative<CrashReportSubmitResult>('poc_crash_reports_submit', { args }),
+      invokeNative<CrashReportSubmitResult>('mio_crash_reports_submit', { args }),
     copyLatestDiagnostics: async (args?: CrashReportCopyDiagnosticsArgs) => {
       const lookup: CrashReportLookup | undefined = args?.reportId
         ? { reportId: args.reportId }
         : undefined
       const report = await invokeNative<CrashReportRecord | null>(
-        'poc_crash_reports_get_requested',
+        'mio_crash_reports_get_requested',
         { args: lookup }
       )
       // Mirror Electron: copy falls back to uncaptured text when nothing was captured.

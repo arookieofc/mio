@@ -119,7 +119,7 @@ describe('Tauri browser upload transfers', () => {
       return {}
     }
     native.invoke.mockImplementation(async (command: string) => {
-      if (command === 'poc_browser_stage_upload_chunk') {
+      if (command === 'mio_browser_stage_upload_chunk') {
         return { uploadId: 'u-1', stagingPath: '/tmp/stage/notes.txt' }
       }
       return undefined
@@ -133,7 +133,7 @@ describe('Tauri browser upload transfers', () => {
       method: 'DOM.setFileInputFiles',
       params: { objectId: 'oid-9', files: ['/tmp/stage/notes.txt'] }
     })
-    expect(native.invoke).toHaveBeenCalledWith('poc_browser_discard_staged_upload', {
+    expect(native.invoke).toHaveBeenCalledWith('mio_browser_discard_staged_upload', {
       uploadId: 'u-1'
     })
   })
@@ -154,7 +154,7 @@ describe('Tauri browser upload transfers', () => {
     }
     let stages = 0
     native.invoke.mockImplementation(async (command: string) => {
-      if (command === 'poc_browser_stage_upload_chunk') {
+      if (command === 'mio_browser_stage_upload_chunk') {
         stages += 1
         if (stages > 1) {
           throw new Error('nope')
@@ -167,7 +167,7 @@ describe('Tauri browser upload transfers', () => {
     await expect(
       uploadTauriBrowserFiles(client, route, createContext(send), '@e1', ['docs/big.txt'])
     ).rejects.toThrow()
-    expect(native.invoke).toHaveBeenCalledWith('poc_browser_discard_staged_upload', {
+    expect(native.invoke).toHaveBeenCalledWith('mio_browser_discard_staged_upload', {
       uploadId: 'u-9'
     })
   })
@@ -198,7 +198,7 @@ describe('Tauri browser download transfers', () => {
       return {}
     }
     native.invoke.mockImplementation(async (command: string) => {
-      if (command === 'poc_browser_relay_download_chunk') {
+      if (command === 'mio_browser_relay_download_chunk') {
         return { contentBase64: 'aGVsbG8=', bytesRead: 5, eof: true }
       }
       return undefined
@@ -218,7 +218,7 @@ describe('Tauri browser download transfers', () => {
     const outcome = await pending
     expect(outcome).toEqual({ downloaded: true, path: 'downloads/a.bin' })
     expect(calls.some((call) => call.method === 'browser.clientHost.fileChannel.write')).toBe(true)
-    expect(native.invoke).toHaveBeenCalledWith('poc_browser_cleanup_relayed_download', {
+    expect(native.invoke).toHaveBeenCalledWith('mio_browser_cleanup_relayed_download', {
       savePath: '/tmp/tauri-dl/a.bin'
     })
   })

@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-mio-crash-reports-submit"
+description = "Enables the mio_crash_reports_submit command without any pre-configured scope."
+commands.allow = ["mio_crash_reports_submit"]
+
+[[permission]]
+identifier = "deny-mio-crash-reports-submit"
+description = "Denies the mio_crash_reports_submit command without any pre-configured scope."
+commands.deny = ["mio_crash_reports_submit"]

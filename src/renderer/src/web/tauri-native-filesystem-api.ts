@@ -39,14 +39,14 @@ export function createTauriNativeFilesystemApi(
     saveDownloadedFile,
     startDownloadedFile,
     appendDownloadedFileChunk: ({ transferId, contentBase64 }) =>
-      invokeNative('poc_append_downloaded_file_chunk', { transferId, contentBase64 }),
+      invokeNative('mio_append_downloaded_file_chunk', { transferId, contentBase64 }),
     finishDownloadedFile: ({ transferId }) =>
-      invokeNative('poc_finish_downloaded_file', { transferId }),
+      invokeNative('mio_finish_downloaded_file', { transferId }),
     cancelDownloadedFile: ({ transferId }) =>
-      invokeNative('poc_cancel_downloaded_file', { transferId }),
+      invokeNative('mio_cancel_downloaded_file', { transferId }),
     importExternalPaths: importExternalPaths,
     stageExternalPathsForRuntimeUpload: ({ sourcePaths }) =>
-      invokeNative<{ sources: StagedExternalImportSource[] }>('poc_stage_external_paths', {
+      invokeNative<{ sources: StagedExternalImportSource[] }>('mio_stage_external_paths', {
         args: { sourcePaths }
       }),
     uploadExternalFileToRuntime: uploadExternalFileToRuntime,
@@ -79,7 +79,7 @@ async function downloadTauriSshFolder(args: {
     transferId: string
     destinationPath: string
     tempPath: string
-  }>('poc_start_downloaded_folder', {
+  }>('mio_start_downloaded_folder', {
     args: {
       parentPath: destinationParent,
       suggestedName: sanitizeFolderDownloadName(args.dirPath)
@@ -97,14 +97,14 @@ async function downloadTauriSshFolder(args: {
       },
       { timeoutMs: 30 * 60 * 1000 }
     )
-    const result = await invokeNative<{ destinationPath: string }>('poc_finish_downloaded_folder', {
+    const result = await invokeNative<{ destinationPath: string }>('mio_finish_downloaded_folder', {
       transferId: started.transferId
     })
     finished = true
     return { canceled: false, destinationPath: result.destinationPath }
   } finally {
     if (!finished) {
-      await invokeNative('poc_cancel_downloaded_folder', {
+      await invokeNative('mio_cancel_downloaded_folder', {
         transferId: started.transferId
       }).catch(() => {})
     }
@@ -137,7 +137,7 @@ async function importExternalPaths(args: {
       }))
     }
   }
-  return invokeNative<{ results: ImportItemResult[] }>('poc_import_external_paths', {
+  return invokeNative<{ results: ImportItemResult[] }>('mio_import_external_paths', {
     args: {
       sourcePaths: args.sourcePaths,
       destDir: args.destDir,
@@ -163,7 +163,7 @@ async function saveDownloadedFile(args: {
   if (!destinationPath) {
     return { canceled: true }
   }
-  const result = await invokeNative<{ destinationPath: string }>('poc_save_downloaded_file', {
+  const result = await invokeNative<{ destinationPath: string }>('mio_save_downloaded_file', {
     args: { destinationPath, content: args.content, encoding: args.encoding }
   })
   return { canceled: false, destinationPath: result.destinationPath }
@@ -177,7 +177,7 @@ async function startDownloadedFile(args: {
     return { canceled: true }
   }
   const result = await invokeNative<{ transferId: string; destinationPath: string }>(
-    'poc_start_downloaded_file',
+    'mio_start_downloaded_file',
     { args: { destinationPath } }
   )
   return { canceled: false, ...result }
@@ -245,7 +245,7 @@ async function readExternalFileChunk(args: {
   offset: number
   length: number
 }): Promise<NativeFileChunk> {
-  return invokeNative<NativeFileChunk>('poc_read_external_file_chunk', { args })
+  return invokeNative<NativeFileChunk>('mio_read_external_file_chunk', { args })
 }
 
 async function resolveDroppedPathsForAgent(args: {
@@ -263,7 +263,7 @@ async function resolveDroppedPathsForAgent(args: {
       }))
     }
   }
-  const resolvedPaths = await invokeNative<string[]>('poc_validate_dropped_paths', {
+  const resolvedPaths = await invokeNative<string[]>('mio_validate_dropped_paths', {
     paths: args.paths
   })
   return { resolvedPaths, skipped: [], failed: [] }

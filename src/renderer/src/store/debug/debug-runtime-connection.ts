@@ -29,7 +29,7 @@ export function invokeDebug<T>(
   command: DebugCommand,
   args: Record<string, unknown> = {}
 ): Promise<T> {
-  return active ? active.call(command, args) : invokeNative<T>(`poc_debug_${command}`, args)
+  return active ? active.call(command, args) : invokeNative<T>(`mio_debug_${command}`, args)
 }
 
 class RuntimeDebugConnection {

@@ -15,7 +15,7 @@ export function createTauriNativeSettingsApi(): Partial<PreloadApi['settings']> 
     return undefined
   }
   return {
-    listFonts: () => invokeNative<string[]>('poc_list_system_fonts'),
+    listFonts: () => invokeNative<string[]>('mio_list_system_fonts'),
     previewGhosttyImport: previewTauriGhosttyImport,
     previewWarpThemeImport: previewTauriWarpThemeImport
   }

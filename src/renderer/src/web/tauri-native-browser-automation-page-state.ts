@@ -22,7 +22,7 @@ export async function gotoAutomationPage(
   url: string
 ): Promise<{ url: string; title: string }> {
   const normalized = normalizeAutomationNavigationUrl(url)
-  await invokePageCommand('poc_browser_navigate', {
+  await invokePageCommand('mio_browser_navigate', {
     browserPageId: context.browserPageId,
     url: normalized
   })
@@ -33,21 +33,21 @@ export async function gotoAutomationPage(
 export async function goBackAutomationPage(
   context: AutomationCommandContext
 ): Promise<{ url: string; title: string }> {
-  await invokePageCommand('poc_browser_go_back', { browserPageId: context.browserPageId })
+  await invokePageCommand('mio_browser_go_back', { browserPageId: context.browserPageId })
   return readAutomationPageInfo(context.browserPageId)
 }
 
 export async function goForwardAutomationPage(
   context: AutomationCommandContext
 ): Promise<{ url: string; title: string }> {
-  await invokePageCommand('poc_browser_go_forward', { browserPageId: context.browserPageId })
+  await invokePageCommand('mio_browser_go_forward', { browserPageId: context.browserPageId })
   return readAutomationPageInfo(context.browserPageId)
 }
 
 export async function reloadAutomationPage(
   context: AutomationCommandContext
 ): Promise<{ url: string; title: string }> {
-  await invokePageCommand('poc_browser_reload', { browserPageId: context.browserPageId })
+  await invokePageCommand('mio_browser_reload', { browserPageId: context.browserPageId })
   return readAutomationPageInfo(context.browserPageId)
 }
 
@@ -56,7 +56,7 @@ export async function proceedAutomationCertificate(
   params: Record<string, unknown>
 ): Promise<{ proceeded: boolean }> {
   const challengeId = requireString(params, 'challengeId')
-  const result = await invokePageCommand<unknown>('poc_browser_proceed_certificate', {
+  const result = await invokePageCommand<unknown>('mio_browser_proceed_certificate', {
     browserPageId: context.browserPageId,
     challengeId
   })

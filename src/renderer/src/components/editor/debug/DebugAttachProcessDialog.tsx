@@ -43,7 +43,7 @@ function AttachProcessBody({
     const load = async () => {
       const target = context ? resolveEditorHost(context) : { kind: 'local' as const }
       if (target?.kind === 'local' && isTauriNativeHost()) {
-        return invokeNative<DebugAttachableProcess[]>('poc_debug_attachable_processes')
+        return invokeNative<DebugAttachableProcess[]>('mio_debug_attachable_processes')
       }
       if (!target || !context?.worktreeId) {
         return []

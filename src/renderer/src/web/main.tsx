@@ -64,7 +64,7 @@ function scheduleTauriWindowReady(): void {
   // themed frame before the native window becomes visible.
   window.requestAnimationFrame(() => {
     window.requestAnimationFrame(() => {
-      void invokeNative('poc_window_ready').catch(() => {})
+      void invokeNative('mio_window_ready').catch(() => {})
     })
   })
 }

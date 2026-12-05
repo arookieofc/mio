@@ -15,7 +15,7 @@ describe('tauri settings fonts', () => {
     const { createTauriNativeSettingsApi } = await import('./tauri-native-settings-api')
     const api = createTauriNativeSettingsApi()
     await expect(api?.listFonts?.()).resolves.toEqual(fonts)
-    expect(host.invoke).toHaveBeenCalledWith('poc_list_system_fonts', undefined)
+    expect(host.invoke).toHaveBeenCalledWith('mio_list_system_fonts', undefined)
   })
 
   it('leaves the web empty-list fallback in place off the Tauri host', async () => {

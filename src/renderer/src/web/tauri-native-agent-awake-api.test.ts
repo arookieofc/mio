@@ -43,12 +43,12 @@ describe('createTauriNativeAgentAwakeApi', () => {
     expect(api).toBeDefined()
 
     await expect(api?.getStatus()).resolves.toEqual({ mode: 'auto', active: true })
-    expect(host.invoke).toHaveBeenCalledWith('poc_agent_awake_status', undefined)
+    expect(host.invoke).toHaveBeenCalledWith('mio_agent_awake_status', undefined)
 
     // The startup subscription pushes each miod verdict into the shell's OS
     // blocker.
     await vi.waitFor(() => {
-      expect(host.invoke).toHaveBeenCalledWith('poc_agent_awake_set_active', {
+      expect(host.invoke).toHaveBeenCalledWith('mio_agent_awake_set_active', {
         mode: 'auto',
         active: true
       })

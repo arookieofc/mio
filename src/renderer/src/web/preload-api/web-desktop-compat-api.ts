@@ -29,18 +29,18 @@ export function createWebDocPreviewApi(): NonNullable<PreloadApi['docPreview']> 
   if (isTauriNativeHost()) {
     return {
       mintGrant: (request: DocPreviewGrantRequest) =>
-        invokeNative<{ grantId: string; url: string }>('poc_doc_preview_mint_grant', {
+        invokeNative<{ grantId: string; url: string }>('mio_doc_preview_mint_grant', {
           request
         }),
       revokeGrant: (grantId: string) =>
-        invokeNative<boolean>('poc_doc_preview_revoke_grant', { grantId }),
+        invokeNative<boolean>('mio_doc_preview_revoke_grant', { grantId }),
       authorizeDirectory: (grantId: string, relativePath: string) =>
-        invokeNative<boolean>('poc_doc_preview_authorize_directory', {
+        invokeNative<boolean>('mio_doc_preview_authorize_directory', {
           grantId,
           relativePath
         }),
       cacheFile: (request: DocPreviewCacheFileRequest) =>
-        invokeNative<boolean>('poc_doc_preview_cache_file', { request }),
+        invokeNative<boolean>('mio_doc_preview_cache_file', { request }),
       onExternalLink: (callback) =>
         listenNative<{ browserPageId: string; url: string }>(
           'doc-preview:external-link',
@@ -78,23 +78,23 @@ export function createWebWorkspaceSpaceApi(): NonNullable<PreloadApi['workspaceS
       analyze: (input?: WorkspaceSpaceAnalyzeInput) =>
         invokeNative<
           { ok: true; analysis: WorkspaceSpaceAnalysis } | { ok: false; cancelled: true }
-        >('poc_workspace_space_analyze', { input: input ?? { repos: [], worktrees: [] } }),
+        >('mio_workspace_space_analyze', { input: input ?? { repos: [], worktrees: [] } }),
       getCachedAnalysis: () =>
-        invokeNative<WorkspaceSpaceAnalysis | null>('poc_workspace_space_get_cached_analysis'),
-      cancel: () => invokeNative<boolean>('poc_workspace_space_cancel'),
+        invokeNative<WorkspaceSpaceAnalysis | null>('mio_workspace_space_get_cached_analysis'),
+      cancel: () => invokeNative<boolean>('mio_workspace_space_cancel'),
       onProgress: (callback: (progress: WorkspaceSpaceScanProgress) => void) =>
         listenNative<WorkspaceSpaceScanProgress>('workspace-space:progress', callback),
-      openWindow: () => invokeNative('poc_workspace_space_open'),
-      closeWindow: () => invokeNative('poc_workspace_space_close'),
+      openWindow: () => invokeNative('mio_workspace_space_open'),
+      closeWindow: () => invokeNative('mio_workspace_space_close'),
       publishWindowState: (state: unknown) =>
-        invokeNative('poc_workspace_space_publish_window_state', { state }),
-      requestWindowState: () => invokeNative('poc_workspace_space_request_window_state'),
+        invokeNative('mio_workspace_space_publish_window_state', { state }),
+      requestWindowState: () => invokeNative('mio_workspace_space_request_window_state'),
       onWindowStateRequested: (callback) =>
         listenNative<void>('workspace-space:window-state-requested', callback),
       onWindowClosed: (callback) => listenNative<void>('workspace-space:window-closed', callback),
       onWindowState: (callback) => listenNative<unknown>('workspace-space:window-state', callback),
       revealWorktree: (worktreeId, executionHostId) =>
-        invokeNative('poc_workspace_space_reveal_worktree', {
+        invokeNative('mio_workspace_space_reveal_worktree', {
           worktreeId,
           executionHostId
         }),
@@ -105,11 +105,11 @@ export function createWebWorkspaceSpaceApi(): NonNullable<PreloadApi['workspaceS
             normalizeExecutionHostId(payload.executionHostId) ?? undefined
           )
         ),
-      requestWorktreeRefresh: () => invokeNative('poc_workspace_space_request_worktree_refresh'),
+      requestWorktreeRefresh: () => invokeNative('mio_workspace_space_request_worktree_refresh'),
       onWorktreeRefreshRequested: (callback) =>
         listenNative<void>('workspace-space:worktree-refresh-requested', callback),
       publishWindowAnalysis: (analysis) =>
-        invokeNative('poc_workspace_space_publish_window_analysis', { analysis }),
+        invokeNative('mio_workspace_space_publish_window_analysis', { analysis }),
       onWindowAnalysis: (callback) =>
         listenNative<WorkspaceSpaceAnalysis>('workspace-space:window-analysis', callback)
     }

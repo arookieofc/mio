@@ -32,7 +32,7 @@ function startAwakeVerdictBridge(): void {
           }
           // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: miod emits the shared ComputerAwakeStatus shape; the object/null check above rules out non-status frames.
           const status = response.result as ComputerAwakeStatus
-          void invokeNative('poc_agent_awake_set_active', {
+          void invokeNative('mio_agent_awake_set_active', {
             mode: status.mode,
             active: status.active
           }).catch(() => {})
@@ -51,7 +51,7 @@ export function createTauriNativeAgentAwakeApi(): NativeAgentAwakeApi | undefine
   }
   startAwakeVerdictBridge()
   return {
-    getStatus: () => invokeNative<ComputerAwakeStatus>('poc_agent_awake_status'),
+    getStatus: () => invokeNative<ComputerAwakeStatus>('mio_agent_awake_status'),
     onChanged: (callback) => listenNative<ComputerAwakeStatus>(EVENT_AGENT_AWAKE_CHANGED, callback)
   }
 }

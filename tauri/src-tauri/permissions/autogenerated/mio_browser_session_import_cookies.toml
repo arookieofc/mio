@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-mio-browser-session-import-cookies"
+description = "Enables the mio_browser_session_import_cookies command without any pre-configured scope."
+commands.allow = ["mio_browser_session_import_cookies"]
+
+[[permission]]
+identifier = "deny-mio-browser-session-import-cookies"
+description = "Denies the mio_browser_session_import_cookies command without any pre-configured scope."
+commands.deny = ["mio_browser_session_import_cookies"]

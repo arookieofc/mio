@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-mio-updater-dismiss-available-update"
+description = "Enables the mio_updater_dismiss_available_update command without any pre-configured scope."
+commands.allow = ["mio_updater_dismiss_available_update"]
+
+[[permission]]
+identifier = "deny-mio-updater-dismiss-available-update"
+description = "Denies the mio_updater_dismiss_available_update command without any pre-configured scope."
+commands.deny = ["mio_updater_dismiss_available_update"]

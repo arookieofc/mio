@@ -61,7 +61,7 @@ export function createTauriNativeSecondInstanceBridge(): SecondInstanceBridge {
     if (shareId) {
       publishSkillShare(shareId)
     }
-    void invokeNative<MarkdownDocument[]>('poc_resolve_opened_documents', {
+    void invokeNative<MarkdownDocument[]>('mio_resolve_opened_documents', {
       paths: payload.args
     })
       .then(publishMarkdownDocuments)
@@ -69,7 +69,7 @@ export function createTauriNativeSecondInstanceBridge(): SecondInstanceBridge {
   }
 
   listenNative<SecondInstancePayload>(EVENT_SECOND_INSTANCE, acceptPayload)
-  void invokeNative<SecondInstancePayload[]>('poc_consume_second_instance_events')
+  void invokeNative<SecondInstancePayload[]>('mio_consume_second_instance_events')
     .then((payloads) => {
       if (Array.isArray(payloads)) {
         for (const payload of payloads) {

@@ -190,7 +190,7 @@ export const useCodeIntelligenceStore = create<CodeIntelligenceState>((set, get)
         return
       }
       try {
-        const serverStatuses = await invokeNative<LspServerStatus[]>('poc_lsp_server_statuses', {
+        const serverStatuses = await invokeNative<LspServerStatus[]>('mio_lsp_server_statuses', {
           workspaceRoot: workspaceRoot ?? null
         })
         set({ serverStatuses })
@@ -205,7 +205,7 @@ export const useCodeIntelligenceStore = create<CodeIntelligenceState>((set, get)
       }
       set({ installingServerId: serverId })
       try {
-        await invokeNative<LspServerStatus>('poc_lsp_install_server', {
+        await invokeNative<LspServerStatus>('mio_lsp_install_server', {
           serverId,
           workspaceRoot: workspaceRoot ?? null
         })
