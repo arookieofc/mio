@@ -193,7 +193,6 @@
         "needsAttention": "需要處理"
       },
       "mixedStates": "{{subject}}：{{states}}",
-      "agentIdentityState": "{{agent}} {{status}}",
       "agentCount_other": "{{count}} 個代理程式",
       "stateCount": {
         "waiting_other": "{{count}} 個等待中",
@@ -483,8 +482,6 @@
       "close": "關閉",
       "description": "搜尋及管理瀏覽記錄",
       "empty": "造訪過的頁面會顯示在這裡",
-      "enterKey": "Enter",
-      "escKey": "Esc",
       "menuItem": "歷史記錄",
       "noMatches": "沒有符合搜尋條件的頁面",
       "open": "開啟",
@@ -595,8 +592,7 @@
       "cleared": "已清除 {{host}} 上「{{profile}}」中的 Cookie。",
       "clearedLocal": "已清除這台電腦上「{{profile}}」中的 Cookie。",
       "failed": "無法清除 {{host}} 上「{{profile}}」中的 Cookie。請再試一次。",
-      "failedLocal": "無法清除這台電腦上「{{profile}}」中的 Cookie。請再試一次。",
-      "sshHostOption": "{{host}} (SSH)"
+      "failedLocal": "無法清除這台電腦上「{{profile}}」中的 Cookie。請再試一次。"
     }
   },
   "editor": {
@@ -634,8 +630,7 @@
       "uncommitted": "未提交的變更",
       "openCommitFailed": "無法載入提交差異",
       "statusAriaLabel": "Git Blame：{{summary}}",
-      "openCommitHint": "按一下以開啟提交",
-      "statusBarItem": "Git Blame"
+      "openCommitHint": "按一下以開啟提交"
     },
     "reloadFromDisk": {
       "tooltipPaused": "從磁碟重新載入 · 自動重新載入已暫停",
@@ -693,7 +688,6 @@
       "providers": {
         "title": "提供者",
         "searchAgents": "代理程式",
-        "searchCli": "CLI",
         "searchTerminal": "終端機"
       },
       "permissionsDescriptionOwnAgents": "新聊天會採用「設定 → 代理程式」中各代理程式的權限設定。",
@@ -724,7 +718,6 @@
         "keywordElevated": "提升權限",
         "keywordPermissions": "權限",
         "keywordRestart": "重新啟動",
-        "keywordUac": "uac",
         "returnStandardHelp": "標準模式指南",
         "runAdministratorHelp": "系統管理員指南",
         "restartAdministrator": "以系統管理員身分重新啟動",
@@ -763,7 +756,6 @@
         "search": {
           "limit": "上限",
           "maximum": "最大值",
-          "pty": "pty",
           "capacity": "容量"
         }
       },
@@ -781,17 +773,7 @@
         "title": "語言",
         "description": "選擇 Mio 介面使用的語言。",
         "system": "系統",
-        "english": "English",
-        "chinese": "中文（簡體）",
-        "chineseTraditional": "繁體中文（台灣）",
-        "korean": "한국어",
-        "japanese": "日本語",
-        "spanish": "Español",
-        "french": "Français",
-        "portuguese": "Português (Brasil)",
-        "russian": "Русский",
-        "turkish": "Türkçe",
-        "german": "Deutsch"
+        "chinese": "中文（簡體）"
       },
       "statusBar": {
         "claudeToggleDescription": "顯示目前工作區的 Claude token 用量與費用。",
@@ -806,7 +788,6 @@
         "cursorToggleDescription": "透過 cursor-agent 或 Cursor IDE 登入後顯示 Cursor 方案用量。",
         "zcodeToggleDescription": "顯示 ZCode Coding Plan 配額用量。",
         "museToggleDescription": "顯示來自 Muse CLI 的 Muse 訂閱配額。",
-        "gitBlameTitle": "Git blame",
         "gitBlameDescription": "在狀態列中顯示最後修改游標所在行的人。",
         "gitBlameKeywordBlame": "追溯",
         "gitBlameKeywordAuthor": "作者",
@@ -843,7 +824,6 @@
         "comfortable": "舒適",
         "wide": "寬",
         "full": "全寬",
-        "pixels": "px",
         "reset": "重設",
         "matchTerminalInterface": "與終端機介面一致",
         "matchTerminalInterfaceDescription": "整個聊天使用與終端機介面相同的字型和配色。更改終端機主題後，聊天會自動同步。",
@@ -866,7 +846,6 @@
         "keyword": {
           "editor": "編輯器",
           "code": "程式碼",
-          "monaco": "monaco",
           "syntax": "語法"
         }
       },
@@ -880,8 +859,7 @@
           "blur": "模糊",
           "transparency": "透明度",
           "performance": "效能",
-          "remote": "遠端",
-          "gpu": "gpu"
+          "remote": "遠端"
         },
         "08c854149e": "減少視覺效果"
       },
@@ -980,7 +958,6 @@
       },
       "extensions": {
         "sourceUnpacked": "未封裝",
-        "sourceWebStore": "Chrome Web Store",
         "options": "選項",
         "toggleLabel": "啟用或停用 {{name}}",
         "remove": "移除",
@@ -997,7 +974,6 @@
         "title": "擴充功能",
         "description": "所選本機瀏覽器設定檔的 Chrome 擴充功能。",
         "keywordExtension": "擴充功能",
-        "keywordChrome": "chrome",
         "keywordUnpacked": "未封裝",
         "keywordPassword": "密碼管理工具",
         "desktopOnly": "瀏覽器擴充功能僅能在 Mio 桌面應用程式中執行。",
@@ -1007,7 +983,6 @@
           "add": "新增",
           "adding": "正在新增…",
           "added": "已新增 {{name}}",
-          "browse": "Chrome Web Store",
           "openFailed": "請開啟工作區以瀏覽 Chrome Web Store。"
         },
         "failure": {
@@ -1024,9 +999,7 @@
           "autofill": "自動填入",
           "vault": "密碼庫",
           "logins": "登入資訊",
-          "import": "匯入",
-          "csv": "csv",
-          "touchId": "touch id"
+          "import": "匯入"
         },
         "authFailed": "無法確認你的身分",
         "copied": "已複製密碼。Mio 會在 2 分鐘後將它從剪貼簿清除。",
@@ -1055,7 +1028,6 @@
           "editTitle": "編輯密碼",
           "addTitle": "新增密碼",
           "site": "網站",
-          "sitePlaceholder": "example.com",
           "username": "使用者名稱",
           "password": "密碼",
           "currentHint": "請儲存你目前在此網站使用的密碼。",
@@ -1093,8 +1065,7 @@
         "searchLabel": "搜尋密碼",
         "deleteAllAction": "刪除…",
         "title": "密碼",
-        "description": "Mio 瀏覽器的已儲存登入資訊：可新增、匯入、編輯和刪除。",
-        "httpSuffix": " · http"
+        "description": "Mio 瀏覽器的已儲存登入資訊：可新增、匯入、編輯和刪除。"
       },
       "memorySaver": {
         "unviewedForLabel": "未檢視超過",
@@ -1138,7 +1109,6 @@
       "hostDefaults": "所選主機上新代理程式的預設設定。",
       "defaultOpensAs": "{{value0}} 的開啟方式",
       "defaultOpensAsChat": "聊天",
-      "defaultOpensAsCli": "CLI",
       "save": "儲存",
       "clearDefault": "清除預設代理程式",
       "autoUnsupported": "使用「替我核准」需要此主機上較新版本的 Mio。",
@@ -1369,8 +1339,7 @@
       "commandHelp": "在檔案所在主機的工作區根目錄中執行。從 stdin 讀取緩衝區，且只能將格式化後的文字輸出到 stdout。使用 ${file} 或 ${relativeFile} 表示路徑。引數會直接傳遞，不經由 shell。請勿使用 --write。留空即可在此專案中停用。",
       "include": "包含的 glob（每行一個）",
       "includeHelp": "比對相對於工作區根目錄的路徑。沒有相符的 glob 時不會格式化。* 和 ** 會略過以點開頭的名稱；請明確列出，例如 .github/**/*.yml。若要使用此指令，請在一般 > 編輯器中啟用「儲存時格式化」。",
-      "710343e374": "格式化工具指令",
-      "placeholder": "npx --no-install prettier --stdin-filepath \"${file}\""
+      "710343e374": "格式化工具指令"
     },
     "bots": {
       "tidyUp": {
@@ -1472,9 +1441,7 @@
       "connectorsDescription": "大家可以透過哪些方式聯絡你的機器人。",
       "noSlackWorkspaces": "還沒有 Slack 工作區",
       "comingSoon": "即將推出",
-      "pageTitle": "Bots > {{name}}",
       "fileSaveFailed": "無法儲存檔案",
-      "title": "Bots",
       "description": "你的 AI 隊友，有名字、有記憶，也有自動化。",
       "slackConnected": "已連線",
       "permissionSameAsChats": "與聊天相同",
@@ -1570,12 +1537,10 @@
           "commandMode": "執行命令",
           "serverName": "伺服器名稱",
           "url": "伺服器 URL",
-          "urlPlaceholder": "https://example.com/mcp",
           "transport": "可串流 HTTP · localhost 指的是這個機器人所在的電腦。",
           "headers": "標頭",
           "authHint": "如果伺服器需要透過瀏覽器登入，原生檢查完成後會顯示「登入」。",
           "executable": "執行檔",
-          "commandPlaceholder": "npx",
           "args": "引數",
           "argumentLabel": "引數 {{index}}",
           "removeArgumentLabel": "移除引數 {{index}}",
@@ -1611,7 +1576,6 @@
           "secretsHint": "已儲存的值會保持私密。已儲存的值留空即保留，輸入新值即替換，移除該列即刪除。",
           "unconfirmed": "未確認",
           "checkAgain": "重新檢查",
-          "executionContextOnHost": "{{agent}} · {{host}}",
           "commandWarningOnHost": "此命令會在 {{host}} 上這個機器人的主資料夾中執行。新增或儲存時，可能會在原生檢查期間啟動它。請只新增你信任的軟體。"
         },
         "hostMcpNone": "這台主機上還沒有",
@@ -1665,9 +1629,7 @@
       "title": "行尾",
       "description": "新檔案與尚無換行的檔案所使用的行尾字元。「自動」會依執行該檔案所屬工作區的系統決定：Linux、macOS 與 WSL 使用 LF，Windows 使用 CRLF。已有換行的檔案會保留原本的行尾。",
       "keywordLineEnding": "行尾字元",
-      "auto": "自動",
-      "lf": "LF",
-      "crlf": "CRLF"
+      "auto": "自動"
     },
     "windowMaterial": {
       "description": "半透明終端機後方顯示的內容。需要重新啟動。",
@@ -1686,7 +1648,6 @@
       "fc2ba9b528": "視窗材質"
     },
     "sharedLinks": {
-      "bots": "Bots",
       "skills": "技能",
       "title": "共用連結",
       "description": "你已發布的連結。",
@@ -1768,7 +1729,6 @@
         "appData": "Mio 應用程式資料"
       },
       "host": {
-        "ssh": "SSH",
         "connected": "已連線",
         "notConnected": "未連線。",
         "notConnectedRetry": "未連線。請連線此主機，然後按「重試」。"
@@ -1845,7 +1805,6 @@
         "noneChecked": "請勾選要新增的伺服器。",
         "addMany": "新增 {{count}} 個伺服器",
         "found": "找到 {{count}} 個伺服器",
-        "foundUrl": "URL · {{line}}",
         "foundCommand": "指令 · {{line}}",
         "title": "自訂伺服器",
         "sourceLabel": "伺服器 URL、啟動指令或設定",
@@ -1907,7 +1866,6 @@
       },
       "connection": {
         "title": "連線",
-        "url": "URL",
         "headers": "標頭"
       },
       "shared": {
@@ -1990,14 +1948,6 @@
       }
     },
     "general": {
-      "openInMenu": {
-        "keyword": {
-          "windsurf": "windsurf",
-          "devin": "devin",
-          "devinDesktop": "devin desktop",
-          "antigravity": "antigravity"
-        }
-      },
       "confirmations": {
         "artifactHelp": "任何持有其公開連結的人都會失去存取權。",
         "pinned": "關閉固定的分頁",
@@ -2022,12 +1972,10 @@
       },
       "search": {
         "keywords": {
-          "claude": "Claude",
           "auto_save": "自動儲存",
           "source": "來源",
           "share": "分享",
           "star": "星號",
-          "gsd": "GSD",
           "update": "更新",
           "markdown": "Markdown",
           "diff": "差異",
@@ -2068,7 +2016,6 @@
       },
       "editorGroups": {
         "saving": "儲存",
-        "markdown": "Markdown",
         "editor": "編輯器",
         "diffs": "差異"
       },
@@ -2096,21 +2043,13 @@
         "title": "分頁"
       },
       "about": {
-        "title": "關於",
-        "version": "Mio {{version}}"
+        "title": "關於"
       },
       "inlineBlameTitle": "行內 git blame",
       "inlineBlameDescription": "在游標所在行的行尾顯示最後修改這一行的人與時間。",
       "inlineBlameKeywordBlame": "追溯",
-      "inlineBlameKeywordGit": "git",
       "inlineBlameKeywordAuthor": "作者",
       "inlineBlameKeywordAnnotation": "註解"
-    },
-    "openInApp": {
-      "preset": {
-        "devinDesktop": "Devin Desktop",
-        "antigravityIde": "Antigravity IDE"
-      }
     },
     "updateDelay": {
       "1b4d825e0e": "更新延遲",
@@ -2179,9 +2118,7 @@
     "matchLabel": {
       "comment": "筆記",
       "issue": "議題",
-      "mr": "MR",
       "port": "連接埠",
-      "pr": "PR",
       "task": "任務",
       "automationItem": "自動化"
     },
@@ -2251,7 +2188,6 @@
       "df1d56bf87": "工作區介面遇到錯誤。",
       "9e0b441a91": "切換右側邊欄",
       "e81217c1b7": "隱藏應用程式名稱",
-      "5096cbbc86": "Mio",
       "8b0b8eb54f": "應用程式選單",
       "caea5b51b9": "立即重新啟動",
       "0a9e810705": "重新啟動前不會儲存變更。先前的分頁已安全儲存在磁碟上。",
@@ -2274,7 +2210,6 @@
         "b411ec0069": "連線",
         "2cf9e5a294": "清除已儲存的伺服器",
         "4a4c017be1": "端點：",
-        "27393856e4": "mio://pair?code=...",
         "7a566540de": "配對 URL 或配對碼",
         "cb4d287238": "伺服器名稱",
         "3affe7de3a": "貼上來自該瀏覽器可以存取的 Mio 伺服器的配對 URL。",
@@ -2304,11 +2239,6 @@
             "e57c82d276": "網頁用戶端無法探索提交訊息模型。",
             "9fc90740b6": "網頁用戶端無法產生提交訊息。",
             "fb290366b2": "無法在網頁版使用。"
-          }
-        },
-        "runtime": {
-          "environment": {
-            "07f788de83": "WebSocket"
           }
         }
       },
@@ -2524,54 +2454,6 @@
       }
     },
     "lib": {
-      "agent": {
-        "catalog": {
-          "5dff448636": "OpenClaw",
-          "8a9ba743cc": "Hermes",
-          "4e63c7b956": "Rovo Dev",
-          "bee242fe3d": "Qwen Code",
-          "ca73055bd0": "Mistral Vibe",
-          "28810273af": "Kimi",
-          "739a930554": "Droid",
-          "667c104cff": "Cursor",
-          "9e2a9bb87b": "Continue",
-          "6f8056a565": "Command Code",
-          "4238b771b5": "Codebuff",
-          "freebuff_label": "Freebuff",
-          "cbaf0c2e0b": "Cline",
-          "1f8a19e9ad": "Autohand Code",
-          "5e8eff11b3": "Auggie",
-          "9477377a2a": "Charm",
-          "e0247254f2": "Kiro",
-          "918ba4ffed": "Kilocode",
-          "c73c573939": "Amp",
-          "8da11d876c": "Goose",
-          "b32627f09b": "Aider",
-          "691dd11789": "Antigravity",
-          "09973b4d84": "OMP",
-          "302934c5d9": "Pi",
-          "e7a4ca5103": "OpenCode",
-          "706b0fe68b": "GitHub Copilot",
-          "0baad2d5d2": "Grok",
-          "760bc6883d": "Codex",
-          "a5fc0cb622": "OpenClaude",
-          "bf53f09bf8": "Claude Agent Teams",
-          "0708ed89f1": "Claude",
-          "fc80296033": "Devin",
-          "da41abbdd4": "Ante",
-          "060d152fb5": "Trae",
-          "muse_label": "Muse",
-          "dsh_label": "DeepSeek Harness",
-          "qoder_label": "Qoder CLI",
-          "zcode_label": "ZCode",
-          "d443a47995": "Prime Agent",
-          "mimo_code_label": "MiMo Code",
-          "opencode2_label": "OpenCode 2",
-          "codebuddy_label": "CodeBuddy",
-          "qoder_cn_label": "Qoder CLI China",
-          "jcode_label": "Jcode"
-        }
-      },
       "remotePairingCopy": {
         "invalidInput": "請輸入 Mio 存取連結或配對代碼。",
         "mobileOnly": "此連結僅授予行動版存取權限。請為另一個 Mio 用戶端產生連結。",
@@ -2659,7 +2541,6 @@
         "file": {
           "manager": {
             "label": {
-              "eb052ab0f6": "Finder",
               "f2aa906c95": "檔案總管",
               "8247848395": "檔案管理員"
             }
@@ -2667,15 +2548,6 @@
         }
       },
       "open": {
-        "in": {
-          "app": {
-            "catalog": {
-              "f8b8ca2711": "Zed",
-              "d62b12e98a": "Cursor",
-              "173553f73a": "VS Code"
-            }
-          }
-        },
         "mobile": {
           "emulator": {
             "tab": {
@@ -3293,7 +3165,6 @@
         "1cd25673df": "行動版",
         "31e57d1c70": "透過 SSH 使用已有機器處理檔案、終端機、Git 和工作區。",
         "94a5afe910": "SSH 主機",
-        "40d80bad8a": "Beta",
         "de0c2907a1": "遠端 Mio 伺服器",
         "b351014180": "Mio 統計、Claude／Codex／OpenCode／Muse Token 分析及 Grok 訂閱用量。",
         "d72a58b5b9": "統計與用量",
@@ -3340,16 +3211,12 @@
         "b49abbd2f7": "代理程式",
         "dev": "開發工具",
         "devDescription": "僅供開發使用的工具，用於測試 UI 狀態。",
-        "devBadge": "Dev",
         "devSearchNotificationPlayground": "通知測試面板",
         "devSearchNotificationPlaygroundDescription": "觸發有代表性的快顯訊息和通知 UI 狀態。",
-        "devSearchKeywordDev": "dev",
         "devSearchKeywordToast": "快顯訊息",
-        "devSearchKeywordSonner": "sonner",
         "devSearchKeywordError": "錯誤",
         "devSearchKeywordNotification": "通知",
         "projectHostsSummary": "{{value0}} 個主機",
-        "linearTitle": "Linear",
         "linearDescription": "Linear 在 Mio 中的工作方式、設定清單、代理程式技能和提示詞範例。",
         "pluginsTitle": "外掛",
         "pluginsDescription": "安裝和管理實驗性 Mio 外掛。",
@@ -3552,9 +3419,7 @@
         "5932578f51": "合併需要註冊本機存放庫",
         "080d071d48": "回覆@{{value0}}",
         "86f809e2ce": "在此審查討論串中回覆",
-        "136542c9ba": ":L{{value0}}",
         "283699bc82": "無法發表回覆。",
-        "d1c0dad471": "-L{{value0}}",
         "3f79ffc8b7": "開啟 PR 詳情以檢視目前審查人。",
         "5c1c973855": "移除審查人",
         "commentTooLarge": "留言過長，無法安全提交。",
@@ -3562,7 +3427,6 @@
           "someone": "某人",
           "activity": "活動",
           "noActivity": "暫無活動。",
-          "pullRequestReference": "PR #{{number}}",
           "issueReference": "議題 #{{number}}",
           "movedFromToInProject": "<actor/> 在 <project/> 中將此項目從 <from/> 移至 <to/>",
           "movedFromTo": "<actor/> 將此項目從 <from/> 移至 <to/>",
@@ -3697,7 +3561,6 @@
       },
       "Landing": {
         "f9eaa9e12d": "新增專案",
-        "6ca6ff404e": "Mio",
         "c1cf168479": "隱藏",
         "00cee697c1": "在終端機中執行「gh auth login」以連結你的 GitHub 帳戶。",
         "9f96d018b7": "GitHub CLI 未經過身分驗證",
@@ -3718,7 +3581,6 @@
         "learnMore": "瞭解更多"
       },
       "LinearIssueMarkdownDescriptionEditor": {
-        "d9c47069ef": "Markdown",
         "a7301a11f3": "儲存",
         "632096eb1c": "連結",
         "340160f4e8": "刪除連結",
@@ -3771,7 +3633,6 @@
         "9a1317cdd3": "無法載入子議題",
         "61f424f8ca": "Linear 議題",
         "ca8778c124": "未知",
-        "65239a714b": "Linear",
         "76ffd3c937": "搜尋要新增的專案。",
         "c11b4e3cc2": "沒有找到專案。",
         "519c3587f3": "新增到專案",
@@ -3839,7 +3700,6 @@
         "dccd26d4e4": "選擇專案",
         "d6b0a96f32": "新增專案",
         "969a8bff66": "專案",
-        "23bb365554": "mio.yaml",
         "a239038146": "SSH 連線錯誤",
         "9a70e4859e": "選擇是否在建立此工作區前執行設定。",
         "803b7fe72f": "正在檢查設定…",
@@ -3869,7 +3729,6 @@
         "noRunTargets": "此專案還沒有可用的執行目標。",
         "perWorkspaceEnvHint": "透過環境範本依需求建立環境",
         "branchName": "分支名稱",
-        "branchNamePlaceholder": "feature/my-branch",
         "connectTimedOut": "連線逾時，可能仍在背景連線中。",
         "connectingHost": "連線中…",
         "connectHost": "連線",
@@ -4021,7 +3880,6 @@
         "96d013ed28": "關閉 PR",
         "31a7b202f2": "回覆 @{{value0}}",
         "408e634fbb": "在此審查討論串中回覆",
-        "34b9f7c264": ":L{{value0}}",
         "5821aab360": "無法發表回覆。",
         "dd94111c18": "全部收合",
         "eb722a5a8c": "全部展開",
@@ -4053,9 +3911,7 @@
       "QuickOpen": {
         "1dbd3f59ff": "移動",
         "73b2c581f1": "關閉",
-        "95fccbae88": "Esc",
         "61b1c871a6": "開啟",
-        "250e5b2dfb": "Enter",
         "74e2e1b3e4": "沒有符合的檔案。",
         "722a21e1a8": "正在載入檔案...",
         "1cb6ef47b7": "轉到檔案...",
@@ -4161,7 +4017,6 @@
         "af377b13b1": "{{value0}} 檢視",
         "d47248df4d": "Linear 檢視模式",
         "f397d513e3": "返回",
-        "8675cd6188": "Linear",
         "733b8f2421": "Linear/檢視",
         "bc06ed0fb0": "返回檢視",
         "b4e10f096e": "擁有者",
@@ -4184,9 +4039,7 @@
         "a150c59da7": "連線你的 Jira 網站",
         "bcdc1330b2": "在 GitLab 中開啟",
         "00b7ffb952": "類型/狀態",
-        "eb10c32872": "ID",
         "e9b6955dcd": "議題 #{{value0}}",
-        "a0544fb653": "MR !{{value0}}",
         "8396825a14": "操作",
         "c1d1600362": "在瀏覽器中開啟",
         "b6329379ca": "啟動新工作區",
@@ -4236,7 +4089,6 @@
         "b73717af92": "下一頁",
         "0c8df28045": "前往下一頁",
         "ae859c816b": "第 {{value0}} 頁",
-        "cd171f3391": "...",
         "297a805b64": "上一頁",
         "6cd6b3ae6a": "前往上一頁",
         "e65757a338": "分頁",
@@ -4286,9 +4138,6 @@
         "4b6e40e42c": "全部開放",
         "bd9965df51": "已報告",
         "1301d376f1": "已指派",
-        "9cd11ba218": "Jira",
-        "11a828abf8": "GitLab",
-        "acef77f7ca": "GitHub",
         "7698af5263": "我的",
         "94f0339621": "指派給我",
         "c2268a9982": "全部",
@@ -4304,7 +4153,6 @@
         "60f68a2ef4": "Linear 議題",
         "94d900518d": "沒有與所選預設符合的議題。",
         "f51e254d35": "請嘗試其他搜尋詞或 JQL。",
-        "e224d76876": "MR",
         "03da966159": "選擇一個專案，以便我們可以向 GitLab 進行身分驗證。",
         "d591aac6ae": "沒有待辦事項，你全部處理完啦！",
         "66ae7330f6": "更多操作",
@@ -4613,7 +4461,6 @@
             "c5f949e489": "議題",
             "8d669084f6": "受限",
             "6efdc0d920": "草稿",
-            "d0d0e13a5a": "PR",
             "af5d8c912a": "受限條目",
             "bb7ebc11e3": "新增數值",
             "9cb1a0c984": "新增文字",
@@ -4721,7 +4568,6 @@
             "e077c79083": "沒有日期"
           },
           "ProjectRoadmapBar": {
-            "cd68ccc17a": "{{value0}} — {{value1}}",
             "7d1220d979": "受限條目"
           },
           "ProjectPickerPanels": {
@@ -4735,7 +4581,6 @@
         "GitHubMarkdownComposer": {
           "015b4e607d": "取消",
           "e3bd59143c": "插入",
-          "f24783f470": "https://...",
           "ec6310b731": "使用 http:// 或 https:// 圖片 URL。",
           "b7e4a1c902": "貼上、拖放或點選新增檔案",
           "8f1c2d4e6a": "沒有可預覽的內容",
@@ -4803,12 +4648,8 @@
                 "d12d3d6f33": "重新整理 GitHub API 預算",
                 "d5e5de9070": "Mio 透過 GitHub CLI 使用 REST、搜尋和 GraphQL。",
                 "58c5f88216": "GitHub API 預算",
-                "01f7323e58": "GraphQL API",
-                "1daf0f22a9": "GraphQL",
                 "1f2f28a4de": "搜尋 API",
                 "c377a4f06a": "搜尋",
-                "c392c749a6": "REST API",
-                "bb227706a6": "REST",
                 "budget_scope_prefix": "預算範圍",
                 "remainingOfLimitResetsIn": "剩餘 {{remaining}} / {{limit}} · {{reset}} 後重設"
               }
@@ -4854,7 +4695,6 @@
               "e3100b36b9": "如果成員 API 金鑰遭到封鎖，請工作區管理員在工作區 API 設定中允許使用這些金鑰。",
               "d56d3629f4": "若要讓 Mio 顯示該帳戶在該工作區中可存取的所有團隊，建議選擇完整存取權限。受限金鑰只會顯示獲准存取的團隊，而私有團隊則需要金鑰擁有者具備存取權限。",
               "af52a6227f": "從帳戶 > 安全和存取建立個人 API 金鑰。",
-              "edec49dfae": "lin_api_...",
               "7d498f653c": "個人 API 金鑰",
               "c9889a09f8": "在建立金鑰之前，使用 Linear 選擇所需的工作區。"
             }
@@ -4880,7 +4720,6 @@
               "5d99315fb8": "規劃",
               "563501f191": "進度",
               "bb5664d456": "無專案描述。",
-              "7b147907dc": "Linear",
               "a9785c7158": "重新整理",
               "ee3d2caabd": "議題",
               "5f79bc76b0": "返回專案",
@@ -5018,7 +4857,6 @@
             "skippedPendingAncestor": "已跳過，因為巢狀的工作區尚未完成移除。"
           },
           "candidateRow": {
-            "gitLabel": "Git",
             "contextLabel": "上下文",
             "flagsLabel": "標記",
             "collapseDetails": "收合詳情",
@@ -5099,7 +4937,6 @@
             },
             "TerminalQuickCommandDialog": {
               "925b8e0f6e": "進階",
-              "79af0c0841": "npm run dev",
               "577a342c7d": "要求代理程式調查此工作區",
               "026cfb232a": "不支援提示詞命令",
               "346d409ab2": "選擇代理程式",
@@ -5115,8 +4952,7 @@
               "resize_hint": "拖曳角點以調整大小",
               "length_over_limit": "內容過長，無法儲存。",
               "length_count": "{{value0}} / {{value1}} 個字元",
-              "prompt_over_host_limit": "對此主機來說過長。請在主機上更新 Mio 以儲存更長的提示詞。",
-              "size_count": "{{value0}} / {{value1}}"
+              "prompt_over_host_limit": "對此主機來說過長。請在主機上更新 Mio 以儲存更長的提示詞。"
             },
             "TerminalQuickCommandDialogFooter": {
               "2e2b958dfc": "儲存",
@@ -5298,8 +5134,7 @@
           "stale": {
             "agent": {
               "row": {
-                "ad991ece5c": "代理程式的窗格不再可用。",
-                "090d607412": "stale-agent-row-{{value0}}"
+                "ad991ece5c": "代理程式的窗格不再可用。"
               }
             }
           },
@@ -5511,7 +5346,6 @@
             "chatCheckFailed": "無法檢查聊天是否可用",
             "chatUnavailableAfterSelection": "無法開始與 {{value0}} 的聊天。",
             "startChat": "開始與 {{value0}} 聊天",
-            "cliTag": "(CLI)",
             "agentsLoading": "正在載入代理程式",
             "chatNotOnWindows": "Windows 尚不支援聊天",
             "chatInstallRequired": "需要安裝"
@@ -5555,10 +5389,7 @@
             "4833fb2cbe": "新瀏覽器分頁",
             "d364f3c8d4": "新終端機",
             "7c1313d237": "新終端機：",
-            "d1afac112b": "WSL",
-            "efb33546ff": "Git Bash",
             "1a8af49530": "命令提示字元",
-            "2148f65e04": "PowerShell",
             "7a9b4af2af": "向左捲動分頁",
             "232e075b07": "向右捲動分頁"
           },
@@ -5600,11 +5431,6 @@
             "69a1441a21": "無可複製內容",
             "192a4616a5": "快速命令操作"
           },
-          "shell": {
-            "icons": {
-              "e9b2e70613": "WSL"
-            }
-          },
           "tab": {
             "create": {
               "entry": {
@@ -5618,15 +5444,12 @@
               "menu": {
                 "options": {
                   "5501c2fb7a": "終端機",
-                  "9630dd5494": "shell",
                   "a094576900": "新增終端機",
                   "4f23f4d01d": "新增 shell",
                   "4f2a91e15b": "瀏覽器",
                   "6d0e6a4b7a": "新增瀏覽器",
                   "c87ad57785": "瀏覽器分頁",
                   "cce7ef1d2c": "網頁",
-                  "5f17fb9d0c": "markdown",
-                  "44caaf7b36": "md",
                   "fb50e3d874": "新增 markdown",
                   "6d8b6b4117": "新檔案",
                   "b330f72434": "markdown",
@@ -5732,7 +5555,6 @@
             "67c4ecda49": "強制結束此終端機。窗格中所有未儲存的工作都會遺失。這無法復原。",
             "92924a14e3": "清理工作區",
             "27a74f91f0": "目前沒有任何行程正在執行",
-            "298f4be7f2": "CPU",
             "2aa2de6cb9": "名稱",
             "e7cf14ec78": "終端機工作階段不可用。該清單可能已過時。",
             "93b0de3c21": "重新啟動",
@@ -5748,7 +5570,6 @@
             "bbcd9b7b85": "收合工作區",
             "c4a8968bdd": "展開工作區",
             "b10695d6ce": "終止工作階段",
-            "288a4dd177": "Mio",
             "53dd5560ae": "收合 Mio",
             "e419d27083": "展開 Mio",
             "41ae4fa725": "正在結束…",
@@ -5808,8 +5629,6 @@
             "c35af53b73": "登入",
             "f19a63e7cd": "登入檢視用量",
             "5c938d39ac": "週",
-            "54e8d6bb2d": "Fable",
-            "a79c64f87e": "Fable",
             "11e2354daf": "Claude 用量執行環境",
             "3dd7ddfae1": "開啟 Claude 詳情和帳戶切換器",
             "59c6e7b4e0": "可見工作階段將立即重新啟動。其他工作階段會在其工作樹變為作用中狀態時重新啟動。",
@@ -5880,7 +5699,6 @@
             "a471aa9c24": "已更新",
             "f4d2651498": "已掃描",
             "6a5dc3c61a": "審查",
-            "c361440dc0": "Beta",
             "8ff597593d": "空間",
             "0582df6d2e": "掃描",
             "f5e1a84d79": "重新整理",
@@ -5989,13 +5807,9 @@
             }
           },
           "tooltip": {
-            "zcode": {
-              "mcp": "MCP"
-            },
             "6d6df77f41": "無可用資料",
             "7f7f208060": "每月",
             "252c096536": "每週",
-            "a79c64f87e": "Fable",
             "94038ad2fa": "工作階段",
             "2c35eca8d4": "無法取得用量",
             "1292d4f2ee": "不可用",
@@ -6079,8 +5893,7 @@
           },
           "usagePercentageLabel": {
             "used": "已用 {{value0}}%",
-            "remaining": "剩餘 {{value0}}%",
-            "bare": "{{value0}}%"
+            "remaining": "剩餘 {{value0}}%"
           },
           "UsagePercentageDisplayChangeNotice": {
             "title": "用量現在顯示已用百分比",
@@ -6431,7 +6244,6 @@
           "2d9eb39264": "token 總數",
           "beb6f24f37": "預計成本",
           "da62578d9d": "用量",
-          "0eb31e79ee": "Mio IDE",
           "960324e9b8": "事件",
           "6adac63cfe": "輪次"
         },
@@ -6442,11 +6254,7 @@
           "1c96f433e2": "代理程式工作時間",
           "9dbec9e675": "已啟動代理程式",
           "73ed07859c": "啟動第一個代理程式以開始統計",
-          "1e696db2f6": "OpenCode",
-          "7d26110cea": "Codex",
-          "85457c02fe": "Claude",
           "b2cf4310ce": "概覽",
-          "grokUsageTab": "Grok",
           "trackingSince": "自 {{value0}} 開始追蹤"
         },
         "UsageOverviewPane": {
@@ -6472,7 +6280,6 @@
         "share": {
           "card": {
             "utils": {
-              "19f4b4dc75": "github.com/arookieofc/mio",
               "d864fc5f98": "輸出",
               "5d66fdd7c2": "輸入",
               "7080aeaebb": "推理",
@@ -6488,9 +6295,6 @@
           "search": {
             "cb6a9f0334": "快取",
             "eaf251e183": "Token",
-            "6953af58e6": "opencode",
-            "b77826fca3": "codex",
-            "e9dc37d889": "claude",
             "8efeae0b22": "追蹤",
             "5acbe1fdf2": "時間",
             "ef8bbf7739": "PR",
@@ -6500,21 +6304,13 @@
             "372debfac0": "統計資料",
             "26bb901fcd": "Mio 統計、Claude／Codex／OpenCode／Muse Token 分析及 Grok 訂閱用量。",
             "cb2430ae6a": "統計和用量",
-            "f8a1b2c3d4": "grok",
             "e7f0a1b2c3": "訂閱",
             "d6e9f0a1b2": "額度",
-            "a3b6c7d8e9": "grok 用量",
-            "9f2a3b4c5d": "xai",
-            "museKeyword": "muse"
+            "a3b6c7d8e9": "grok 用量"
           }
         },
         "usage": {
           "overview": {
-            "model": {
-              "bc474051e5": "OpenCode",
-              "eb220d193b": "Codex",
-              "544d6d4c16": "Claude"
-            },
             "sections": {
               "32330a6e66": "{{value0}}：{{value1}} token",
               "57d1448ef8": "啟用",
@@ -6535,7 +6331,6 @@
               "statusEnabled": "啟用",
               "statusOff": "關",
               "recentCombinedActivity": "近期 Claude、Codex、OpenCode 與 Muse 的 Token 活動。",
-              "sessionsAndActivity": "{{sessions}} - {{activity}}",
               "tokenTotal": "{{tokens}} token",
               "sessionCount_other": "{{formatted}} 個工作階段",
               "turnCount_other": "{{formatted}} 輪",
@@ -6551,7 +6346,6 @@
           "g8h9i0j1k2": "Grok 用量",
           "b2d3e4f5c6": "來自 Grok CLI OAuth（~/.grok/auth.json）的每週訂閱額度。與狀態列使用同一來源。",
           "c3e4f5a6b7": "在帳戶中設定",
-          "h9i0j1k2l3": " • {{value0}}",
           "i0j1k2l3m4": "重新整理 Grok 用量",
           "d4f5a6b7c8": "重新整理",
           "e5a6b7c8d9": "已用每週額度",
@@ -6725,7 +6519,6 @@
           "66270286ac": "· 你可以安全地重試。",
           "157de228b4": "檢驗技能",
           "69236de8d6": "檢查中…",
-          "66cff7a804": "https://app.orca.dev/skills/share/…",
           "93eb0fe8c7": "Mio 技能連結",
           "releaseNotes": "發行說明：",
           "targetHeader": "安裝目標",
@@ -6738,7 +6531,6 @@
           "d628c416a2": "Git 工作樹",
           "5845cfe543": "選擇工作樹或資料夾",
           "0e5b43a9e3": "工作區",
-          "0c10a406fb": "WSL ·",
           "e5b0d15e64": "主機作業系統",
           "cb47652227": "執行環境",
           "a4dfd33095": "一個工作區",
@@ -6758,7 +6550,6 @@
           "bf02d6ed9e": "這個版本有什麼變化？",
           "f0c0411549": "發行說明",
           "c15d90c10b": "需要已連結的 Mio Cloud 帳戶。",
-          "b3b1d4b911": "SHA-256",
           "2dca0b720b": "發布新技能版本",
           "bundleReady": "技能套件連結已就緒",
           "publishBundleVersion": "發布技能套件的新版本",
@@ -6951,7 +6742,6 @@
           "remove": "移除",
           "discardEditsRemove": "捨棄變更並移除",
           "discardEdits": "捨棄變更並重新安裝",
-          "titleMore": "{{name}} +{{count}}",
           "scopeWorkspace": "此工作區",
           "scopeGlobal": "到處",
           "installedOn": "安裝於 {{date}}",
@@ -6976,8 +6766,6 @@
           "reasonUnowned": "此技能位於 Mio 技能資料夾之外 — 請在其儲存位置刪除",
           "reasonMissing": "該技能已不在磁碟上",
           "reasonStale": "自從清單載入後，此技能發生了變化 - 重新整理並重試",
-          "blockedLine": "{{count}} × {{reason}}",
-          "resultLine": "{{count}} × {{label}}",
           "statusSkipped": "已略過",
           "statusBusy": "忙碌 — 另一個技能操作正在進行中",
           "statusPartial": "部分刪除 - 某些檔案仍以隱藏名稱存在於磁碟上",
@@ -7094,7 +6882,6 @@
           "046751dbfb": "將此資料夾新增為單獨的 Mio 專案。"
         },
         "AddRepoCreateStep": {
-          "0ae45b8238": "my-project",
           "a8149a3a5a": "名稱",
           "11fd2a7db8": "Git 存放庫",
           "c7b9f94456": "建立新專案",
@@ -7141,7 +6928,6 @@
           "foundRepositories_other": "在 {{path}} 中找到 {{count}} 個存放庫。"
         },
         "AddRepoRemoteStep": {
-          "6680289908": "/home/user/project",
           "ef410aa881": "主機路徑",
           "44637f43bd": "SSH 目標",
           "serverDescription": "選擇 {{server}} 連線的 SSH 主機，並輸入該主機上 Git 存放庫的路徑。",
@@ -7158,7 +6944,6 @@
           "e1710bf831": "作為資料夾開啟",
           "8da4d1a5be": "新增 Git 專案",
           "ac66a3ed2d": "瀏覽主機檔案系統",
-          "92d25420a0": "/home/user/project",
           "867692f505": "主機路徑",
           "423b5d3d31": "新增所選主機上已存在的 Git 存放庫或資料夾。",
           "3d0c035483": "開啟主機專案",
@@ -7187,9 +6972,6 @@
         "AddRepoSteps": {
           "569326d9cc": "選擇資料夾",
           "a93ef169b5": "瀏覽主機檔案系統",
-          "2ce3f6edf8": "/path/to/destination",
-          "b698a4a29d": "https://github.com/user/repo.git",
-          "3d4acbe693": "Git URL",
           "5b2ea674b1": "輸入 Git URL 並選擇複製位置。",
           "c05f88a31f": "從 URL 複製",
           "fe8e629fe3": "導覽到目錄並按一下「選擇」以選擇它。",
@@ -7199,7 +6981,6 @@
           "69f5b5380d": "複製中...",
           "cloneOnHostDescription": "輸入 Git URL，並選擇要在 {{value0}} 上複製到的位置。",
           "cloneParentFolder": "父資料夾",
-          "remoteCloneParentPlaceholder": "/home/user/projects",
           "cloneFolderName": "資料夾名稱",
           "cloneFolderTakenByRepo": "此資料夾中的「{{value0}}」已是另一個儲存庫，因此這次複製需要使用獨立的資料夾。",
           "cloneFolderNotEmpty": "此資料夾中已存在「{{value0}}」，因此這次複製需要使用獨立的資料夾。"
@@ -7230,7 +7011,6 @@
           "632b456b1b": "改變",
           "afaf54f245": "變更父資料夾",
           "f520f83a97": "瀏覽主機檔案系統",
-          "2a20a603a3": "/home/user/projects",
           "134e37f711": "位置",
           "b589b77997": "導覽到目錄並按一下「選擇」以選擇它。"
         },
@@ -7439,7 +7219,6 @@
         "SidebarFilter": {
           "e3b3898218": "新增專案",
           "92a23e6d07": "重設篩選條件",
-          "81ded53722": "SSH",
           "b9e8802e73": "沒有符合的專案",
           "779b7ba05d": "清除",
           "139877b384": "選擇全部",
@@ -7466,7 +7245,6 @@
           "80611a8b10": "搜尋",
           "0c3395fd32": "搜尋工作樹和瀏覽器分頁",
           "c86d83b5c3": "新功能",
-          "1b5c41caee": "Mio Mobile",
           "f323383e9a": "自動化",
           "e7ad3c540d": "開啟 Jira 任務",
           "c39ab10000": "開啟 Linear 任務",
@@ -7482,7 +7260,6 @@
           "d3a9c4cea1": "清除",
           "7679f0c268": "專案",
           "f10ca29601": "刪除 {{value0}} 篩選條件",
-          "2656053db4": "SSH",
           "83a820fa71": "篩選專案...",
           "5a273fbfce": "新增專案...",
           "4815c70605": "沒有符合的專案",
@@ -7493,8 +7270,6 @@
         "SidebarSettingsHelpMenu": {
           "ad3d3ed7f1": "重新啟動 Mio",
           "29c56f30ee": "檢查更新",
-          "eb9884e55b": "Discord",
-          "5687ab246a": "GitHub",
           "5f83d86d92": "變更日誌",
           "cdc87f897e": "文件",
           "e565171a7c": "鍵盤快速鍵",
@@ -7570,7 +7345,6 @@
           "jiraIssues": "Jira 議題",
           "host": "主機",
           "cc17bd443b": "詳細的",
-          "0f9b959b31": "PR",
           "e029a2d775": "狀態",
           "c2c7a45cda": "無",
           "8d62c68b35": "筆記",
@@ -7578,7 +7352,6 @@
           "65a9820bd1": "代理程式狀態",
           "219ebf1961": "分支名稱",
           "folderPathIdentity": "分支 / 資料夾路徑",
-          "cli": "Mio CLI",
           "optionsActiveFilters_other": "工作區選項（{{count}} 個篩選條件已啟用）",
           "optionsFilterCount_other": "工作區選項（{{count}} 個篩選條件）",
           "selectionSection": "顯示範圍"
@@ -7676,7 +7449,6 @@
           "automationMissing": "自動化已不可用。",
           "automationRunMissing": "執行歷史已不可用。",
           "automationAvailabilityUnavailable": "無法檢查自動化可用性。",
-          "cliHeader": "Mio CLI",
           "cliCreatedFromAgent": "由代理程式透過 `mio worktree create` 建立",
           "cliCreatedFromShell": "透過 `mio worktree create` 建立",
           "cliStartupAgent": "以 {{value0}} 啟動",
@@ -7830,8 +7602,7 @@
           "3921d3d9a5": "找不到工作區資料夾。",
           "pathNotFound": "找不到檔案或資料夾。它可能已被移動或刪除。",
           "f387af445b": "工作區路徑不是有效的本機路徑。",
-          "pathInvalid": "路徑不是有效的本機路徑。",
-          "wsl": "WSL"
+          "pathInvalid": "路徑不是有效的本機路徑。"
         },
         "WorktreeTitleInlineRename": {
           "2f42ae024f": "未讀：",
@@ -8206,16 +7977,13 @@
           "label": "標籤",
           "sshLabelPlaceholder": "開發機",
           "sshHost": "主機或別名",
-          "sshHostPlaceholder": "deploy@server:22",
           "username": "使用者名稱",
-          "usernamePlaceholder": "deploy",
           "port": "連接埠",
           "identityFile": "身分檔案",
           "identityFilePlaceholder": "~/.ssh/id_ed25519（可選）",
           "nameInMio": "Mio 中的名稱",
           "serverNamePlaceholder": "開發機",
           "accessLink": "存取連結",
-          "pairingCodePlaceholder": "mio://pair?code=...",
           "sshImportAlreadySynced": "~/.ssh/config 已同步。",
           "sshImportFailed": "匯入 SSH 設定檔失敗。",
           "sshAlreadyExists": "該 SSH 主機已在 Mio 中。",
@@ -8332,8 +8100,6 @@
           "jumpToTop": "跳到頂部"
         },
         "WorktreeVisibilitySourceList": {
-          "claude": "Claude Code",
-          "gsd": "GSD",
           "other": "其他位置",
           "custom": "自訂位置",
           "otherPath": "所列來源之外",
@@ -8638,7 +8404,6 @@
           "dbb9626ed1": "取消",
           "63843e37e2": "移除 Claude 帳戶？",
           "0d47394635": "移除 Codex 帳戶？",
-          "ae3b21eb6c": "opencode.ai/workspace/wrk_…/go",
           "51c9104e13": "登入 opencode.ai 後在 URL 中找到此內容（例如",
           "b398b834c9": "清除",
           "316ca4e610": "清除 Cookie",
@@ -8647,11 +8412,9 @@
           "d70a5287a4": "自動查詢失敗時，可選擇覆寫工作區 ID。",
           "d5267cce63": "）。auth Cookie 仍可用於尋找工作區；僅有 auth 不足以取得用量。OpenCode Go 透過網頁進行身分驗證，並在 Windows 和 WSL 終端機之間共用驗證資訊。",
           "62ab430f94": "從瀏覽器的開發人員工具 → 網路 → 任一 opencode.ai 請求貼上完整的 Cookie 標頭，包括 __Host-console_session（例如",
-          "37b4b4a3f7": "auth=…; __Host-console_session=…",
           "67e3c33670": "OpenCode Go 工作階段 Cookie",
           "0335bd31d5": "貼上完整的 opencode.ai Cookie 標頭，包括 __Host-console_session，以進行速率限制擷取。",
           "ea631977b5": "設定 OpenCode Go 供應商設定。",
-          "4ac10b4d08": "OpenCode Go",
           "db209ee572": "移除",
           "8a0f870153": "重新驗證",
           "3d245ef7d9": "Codex 報告此登入已過時",
@@ -8665,18 +8428,15 @@
           "d0d53b7eb0": "管理 Mio 使用哪個 Codex 帳戶進行即時速率限制擷取。",
           "340d6f7a85": "每個帳戶在 Mio 中都保留自己的本機登入上下文。帳戶身分驗證資訊保留在此裝置上。",
           "cedfab35ab": "可選。Mio 可使用系統預設 Codex 登入；僅當你需要在 Mio 中快速切換帳戶時才新增帳戶。",
-          "ef91cfa06b": "Codex",
           "3fe7862418": "{{value0}} 沒有受管理的 Claude 帳戶。Mio 將使用該環境的系統預設 Claude 登入，直到你在此處新增一個。",
           "fcc4093fc1": "使用你目前在 {{value0}} 的 Codex 登入資訊。",
           "72b36ea174": "可選。Mio 可使用系統預設 Claude 登入；僅當你需要快速切換且不想搬移聊天工作階段時才新增帳戶。",
-          "26ef4b55be": "Claude",
           "2743cdc0af": "Claude 帳戶更新失敗。",
           "f921d32606": "Claude 帳戶已更新。",
           "5bf8764953": "Codex 帳戶更新失敗。",
           "9baf45d071": "目前裝置",
           "2358ac71d2": "WSL 預設值",
           "ad47a33f72": "正在載入 WSL",
-          "8619f9afa9": "WSL",
           "46cf7e7495": "帳戶位置",
           "0b4591ff93": "選擇要檢查的本機環境，以及新增受管理的 Claude 和 Codex 帳戶的位置。",
           "0c67a2a1aa": "WSL 在此電腦上不可用。",
@@ -8689,7 +8449,6 @@
           "8e6f0cb1d8": "MiniMax Cookie 未儲存。",
           "8d61637a77": "MiniMax Cookie 已儲存。",
           "b43e761fe5": "MiniMax Cookie 更新失敗。",
-          "5d63bbfbec": "MiniMax",
           "33bba5ad83": "貼上 MiniMax 工作階段 Cookie 以在本機取得速率限制。",
           "73ea15f24b": "已儲存",
           "23afe8f226": "未儲存",
@@ -8702,7 +8461,6 @@
           "0747d6391a": "使用 Cookie 中的群組 ID",
           "4ff2af7524": "用量模型名稱",
           "5cf4b0f85f": "選填以逗號分隔的模型名稱。除非 MiniMax 回傳特定模型的錯誤，否則請保持為 general。",
-          "3c92b0d31c": "general",
           "0d8e77bc40": "開啟控制檯",
           "0b8c1c7e02": "已儲存在本機",
           "43d7a45b97": "如何複製",
@@ -8888,9 +8646,7 @@
           "e90c5d745a": "視窗和側邊欄"
         },
         "AutoRenameBranchFromWorkSetting": {
-          "1626524572": "Nautilus",
           "0de9fda203": "放棄",
-          "c71770c455": "{basePrompt}",
           "a869d0edd8": "分支名稱命令範本",
           "e784ea62dc": "進階",
           "d9b65054ef": "）重新命名為總結任務的簡短名稱。只有 Mio 命名的分支才會被重新命名，並且在推送後不會被重新命名。",
@@ -8910,9 +8666,7 @@
           "7db7fb87e5": "按名稱搜尋分支...",
           "773a5687a3": "跟隨主分支",
           "ade9a5bb03": ") 來確定結果範圍。",
-          "b468f46726": "upstream/main",
           "80f7c82303": "）或完整的參照（例如",
-          "915ad97875": "upstream",
           "a5c16712c1": "已偵測到多個遠端。輸入遠端名稱（例如",
           "9a14ec7400": "選擇下面的一個基礎分支",
           "086ce7f369": "跟隨主分支 ({{value0}})",
@@ -8925,7 +8679,6 @@
         },
         "BrowserHomePageSetting": {
           "d4ddcd0056": "儲存",
-          "37a30c5bfd": "https://google.com",
           "c6cbd1c105": "首頁已儲存。",
           "6a37540f4b": "建立新瀏覽器分頁時開啟的 URL。留空以開啟空白分頁。",
           "9b9df9fe19": "預設首頁"
@@ -9063,7 +8816,6 @@
           "34d0348e34": "產生",
           "8cd2be0948": "訊息",
           "ca433708cb": "提交",
-          "0b7eafe55f": "ai",
           "2c5436c018": "開啟",
           "6c84ba6de3": "範本",
           "ebed4d2a29": "草稿",
@@ -9071,7 +8823,6 @@
           "fdee745b87": "合併請求",
           "b388463881": "PR",
           "19e10a12bb": "託管審查",
-          "b8b6fd55b4": "{prompt}",
           "fc1a525fa5": "預留位置",
           "a69e1fe91a": "提示詞",
           "1df7d71313": "二進位",
@@ -9264,7 +9015,6 @@
           "12cbc0d0d6": "並排",
           "05b6df93b3": "行內",
           "b492397d34": "預設顯示 git 差異時偏好的呈現格式。",
-          "a5db1d3975": "ms",
           "fc5c5306ff": "ms。",
           "8112cd6dcf": "Mio 在你上次編輯後等待多長時間才會自動儲存。首次啟動預設為",
           "1bec6d8318": "Mio 在你上次編輯後等待多長時間才會自動儲存。",
@@ -9290,15 +9040,12 @@
           "1dd79964bf": "預設 Markdown 檢視"
         },
         "AdvancedNetworkSettingsSection": {
-          "3e431564b5": "localhost, 127.0.0.1, *.internal",
           "33ee3ca3af": "可選。用逗號、分號或換行符分隔主機。",
           "0adfce9fa7": "支援 http、https、socks、socks4 和 socks5 URL。",
-          "476f302aca": "http://proxy.example.com:8080",
           "1e214e265a": "留空以使用系統代理設定和繼承的代理環境變數。",
           "823e0f15b1": "用於 Mio 網路請求和本機終端機子行程的代理 URL。",
           "c46cdbbd4e": "網路",
           "nodeDistMirrorLabel": "Node.js 下載鏡像站",
-          "nodeDistMirrorPlaceholder": "https://mirror.example.com/nodejs/dist",
           "nodeDistMirrorDescription": "選填。Mio 在 SSH 和 WSL 伺服器上安裝 Node 時，會優先使用此 nodejs.org/dist 鏡像站。每個檔案仍會依 Mio 預期的發行版本進行驗證。",
           "configureProxy": "設定代理",
           "f8ec545b7c": "HTTP 代理",
@@ -9413,15 +9160,11 @@
           "808f9a726e": "不會套用前綴"
         },
         "GitPane": {
-          "895d3f70b8": "gh",
-          "32dca11189": "github",
           "c4f610d057": "目前 GitLab CLI REST 速率限制標頭（如果可用）。",
           "cdd793134e": "API 預算",
           "b9c011fbc2": "速率限制",
-          "3072428ac7": "glab",
           "8a527d48e3": "GitLab",
           "aa204f185f": "目前 GitHub CLI REST、搜尋和 GraphQL 速率限制。",
-          "2cde9044a8": "graphql",
           "1ec5c91e1d": "選擇分支名稱是使用你的 Git 使用者名稱、自訂前綴還是不使用前綴。",
           "1ffaadf0a0": "建立工作樹時新增到分支名稱的前綴。",
           "813e15b346": "自訂",
@@ -9481,7 +9224,6 @@
           "9f741627a7": "Kagi 工作階段連結已清除。",
           "d5c8b94c5b": "儲存",
           "ff450194cd": "Kagi 私密工作階段連結",
-          "e383683485": "https://kagi.com/search?token=...",
           "81409d9362": "Kagi 身分驗證的私密工作階段連結（選填）。",
           "3e5b7c6c25": "Kagi 工作階段連結已儲存。",
           "0911d5fa4c": "輸入來自 https://kagi.com/search?token=... 的 Kagi 私密工作階段連結"
@@ -9532,7 +9274,6 @@
           "f34c152dc0": "重新整理 MCP 設定檔",
           "6bac9ddfc6": "SSH 存放庫是透過遠端檔案系統讀取的。僅能在工作區根目錄建立初始設定檔。",
           "96f5609b04": "檢查代理程式在此存放庫中工作時可以使用的 MCP 伺服器定義。",
-          "9ee215caf6": ".mcp.json",
           "1f3665e35a": "MCP 設定檔已建立",
           "82436439eb": "新增 MCP 設定檔",
           "0a5c1ead54": "建立空設定檔",
@@ -9654,7 +9395,6 @@
         },
         "OpenAiTranscriptionKeyDialog": {
           "d246b2bdb3": "本機執行階段金鑰使用 Electron 加密儲存（如果可用）儲存在 ~/.mio 中。",
-          "c3380e4ca5": "sk-...",
           "2f797018f0": "API 金鑰已設定",
           "07ed3e512e": "僅當選擇 OpenAI 語音模型時，音訊才會傳送到 OpenAI。",
           "bce1b6d18a": "儲存金鑰",
@@ -9682,7 +9422,6 @@
           "a261931d29": "移除應用程式",
           "af7d1c3656": "編輯應用程式",
           "494ed535cd": "收合應用程式詳細資訊",
-          "810ef39b56": "cursor",
           "3ebe650f74": "應用程式名稱",
           "3743ed080c": "設定命令",
           "f79084947b": "新應用程式",
@@ -9796,7 +9535,6 @@
         },
         "RepositoryHooksSection": {
           "af49e2a19e": "該檔案存在，但 Mio 找不到有效的 `scripts` 或 `issueCommand` 定義。",
-          "39da2ae12f": "mio.yaml",
           "bbbd6e0bc4": "命令來源 & mio.yaml",
           "c9bc1bfd8f": "進階",
           "610d90fdbd": "命令來源和 mio.yaml 詳細資訊。",
@@ -9830,9 +9568,7 @@
           "0fa21e19ec": "工作區的名稱，通常基於分支名稱。",
           "54c73d88d0": "正在建立的工作樹的路徑。設定命令從此目錄執行。",
           "30952c4aa4": "主存放庫檢出目錄的路徑。對於將共用檔案（例如 .env）複製到工作樹中非常有用。",
-          "9b821fa19d": "# e.g. echo \"Cleaning up $MIO_WORKSPACE_NAME\"",
           "6f90ebe3fd": "在封存或刪除工作樹之前執行。",
-          "a3fc966677": "# e.g. pnpm install cp \"$MIO_ROOT_PATH/.env\" \"$MIO_WORKTREE_PATH/.env\"",
           "f0710e1c83": "建立新工作樹後執行；安裝相依套件，複製環境變數檔案，執行移轉。",
           "8561b0665f": "首先是 mio.yaml，然後是本機命令。",
           "0e8b2a520d": "忽略 mio.yaml；僅執行本機命令。",
@@ -9878,7 +9614,6 @@
           "useRepoIcon": "使用 {{value0}} 存放庫圖示",
           "fde066a63b": "PNG 上傳必須為 256KB 或更小。",
           "cc1286e263": "網站圖示",
-          "03ca1a4e9b": "example.com",
           "381b4844fd": "上傳 PNG",
           "7da623abcc": "預設使用 — GitHub 始終提供一個，即使所有者尚未設定自訂影像。",
           "c490787d24": "表情符號",
@@ -9933,9 +9668,7 @@
           "hostSetupBlockedVersion": "Mio 伺服器版本不相容",
           "hostSetupMissingCapability": "在此主機上更新 Mio 以設定專案",
           "hostSetupConnectionRequired": "請先連線此主機，再匯入或複製專案",
-          "setupExistingFolderPathPlaceholder": "/path/to/project/on/host",
           "cloneUrlPlaceholder": "存放庫 URL",
-          "cloneDestinationPlaceholder": "/destination/on/host",
           "setupKindGit": "Git 存放庫",
           "setupKindFolder": "資料夾",
           "settingUpHost": "匯入中...",
@@ -10189,7 +9922,6 @@
           "23c6874fdf": "AI 能力",
           "65358016ea": "放棄",
           "devDescription": "僅供開發時測試各種 UI 狀態的工具。",
-          "linearTitle": "Linear",
           "linearDescription": "Linear 在 Mio 中的工作方式、設定清單、代理程式技能和提示詞示例。",
           "tasksDescription": "連線供應商、安裝 Linear 技能並選擇要在任務中顯示的內容。",
           "remoteServersDescription": "在另一臺電腦上執行 Mio，並在這裡操作。",
@@ -10223,7 +9955,6 @@
           "delete_imported_theme": "刪除 {{value0}}"
         },
         "SettingsSidebar": {
-          "e0900f83e7": "SSH",
           "5c9669ff9c": "專案",
           "dbceaa8840": "搜尋設定",
           "60f8a673a7": "返回應用程式",
@@ -10264,7 +9995,6 @@
           "25b0004fbf": "終端機作用中",
           "781cb74d22": "從終端機窗格執行。",
           "cb02e00202": "終端機",
-          "d8c988dab4": "~/.mio/keybindings.json",
           "shortcutUnavailable": "此快速鍵已不再可用。",
           "9a3a3ca03d": "鍵盤快速鍵"
         },
@@ -10386,7 +10116,6 @@
         "SshTargetForm": {
           "fea9cb402e": "取消",
           "feae1d1e69": "選填。相當於 ProxyJump / ssh -J。",
-          "11bcb4507a": "bastion.example.com",
           "b2ab248ded": "跳板主機",
           "3b01ca44a0": "選填。用於建立通道（例如 Cloudflare Access、ProxyCommand）。",
           "f42d844544": "例如 cloudflared access ssh --hostname %h",
@@ -10394,9 +10123,7 @@
           "cb91f6375c": "選填。預設使用 SSH 代理程式。",
           "d6a5f2ee5c": "~/.ssh/id_ed25519（留空則使用 SSH 代理程式）",
           "c94cfa634c": "連接埠",
-          "47e082bc17": "deploy",
           "dc1dc52aaa": "使用者名稱",
-          "2ee9bcd2e8": "server, deploy@server:2222, ssh://server",
           "ce370ce674": "主機或別名 *",
           "298de87a88": "標籤",
           "8c922dffba": "重複使用 SSH 連線以加快設定",
@@ -10418,10 +10145,6 @@
           "92ea40234c": "儲存變更"
         },
         "TasksPane": {
-          "6b23a34f6d": "Jira",
-          "09ae2d7c51": "Linear",
-          "7c5d7fdc20": "GitLab",
-          "e14063e727": "GitHub",
           "connectProviderTitle": "連線 {{provider}}",
           "connectCodeHostDescription": "在整合中安裝並驗證 CLI，以便 Mio 載入議題。",
           "connectionCheckUnavailable": "Mio 無法檢查此連線。請重試，或開啟「整合」檢視設定詳情。",
@@ -10487,7 +10210,6 @@
           "f40f6ef17c": "粗體字體粗細"
         },
         "TerminalFontSizeSetting": {
-          "9b5252c85a": "px",
           "0f4c92e595": "終端機的預設字型大小，適用於新窗格，變更會即時套用。",
           "a653570abf": "字型大小"
         },
@@ -10506,8 +10228,6 @@
           "d8998bb328": "Option 鍵會依你的鍵盤配置輸入特殊字元。",
           "d21c493808": "自動 — 已偵測：{{value0}}。",
           "2561d3fc1b": "控制 macOS Option 鍵是傳送 Alt/Esc 序列還是組合字元。",
-          "96be03b8eb": "PowerShell 7+",
-          "d26174e1dd": "Windows PowerShell",
           "822f62ddcd": "下載 PowerShell 7+",
           "a016ffbeed": "「自動」模式目前使用 Windows PowerShell，並在安裝後切換到 PowerShell 7+。",
           "5ed5c95344": "為新的終端機窗格選擇 Windows PowerShell 或 PowerShell 7+。",
@@ -10530,10 +10250,7 @@
           "f07dfb4466": "控制終端機是否使用 xterm.js WebGL 算繪。當算繪器受支援時，「自動」模式會嘗試使用 WebGL，並在 Linux 上針對軟體或未知的 GPU 算繪器採用保守的備援方案。",
           "72bc9334a0": "現有窗格和新窗格的終端機算繪器行為。",
           "2fba319f21": "算繪",
-          "b637dd57a7": "WSL",
-          "f61ac77f16": "Git Bash",
           "0f1b8669e6": "命令提示字元",
-          "eb7fc4d98a": "PowerShell",
           "09bf02de9a": "開啟新的終端機窗格時使用的 Shell。對新的終端機生效。",
           "bd68f3170d": "為 Windows 上的新終端機窗格選擇預設 Shell。",
           "a55eee649f": "Windows 上新終端機窗格的預設 Shell。",
@@ -10548,12 +10265,10 @@
             "normalDescription": "回捲滾輪倍數。",
             "fast": "快速",
             "fastDescription": "按住修飾鍵捲動時的額外倍數。",
-            "tui": "TUI",
             "tuiDescription": "傳送給全螢幕終端機應用程式的個別滾輪事件。",
             "f7b030e015": "捲動速度"
           },
           "8dbe0bc942": "shell 引數，每行一個",
-          "f58cb71f53": "--rcfile\n/path/to/rcfile",
           "48b91a3ed2": "自訂引數",
           "7bd83fc1d0": "-l（預設）",
           "5ffc4777b6": "shell 引數模式",
@@ -10568,18 +10283,11 @@
           "dd3f4c35da": "系統 shell ({{value0}})",
           "fd05fb109c": "終端機 shell",
           "69724e8f0c": "選擇 Mio 為新的本機終端機窗格開啟的 shell。",
-          "c2ddb189e7": "rcfile",
-          "73c211e979": "wrapper",
           "4faf688f78": "登入",
           "44f8a56f66": "引數",
           "af893aa433": "引數",
           "ddc72a4860": "預設",
-          "d469840b75": "nushell",
-          "17ad899ba4": "bash",
-          "c9bc93d343": "zsh",
-          "0cbe5ad727": "fish",
           "81694f1584": "終端機",
-          "a909136b3f": "shell",
           "1c29734248": "用於新終端機窗格的 shell",
           "9589abc009": "預設 shell",
           "5a5eac2f44": "未找到 shell：{{value0}}",
@@ -10705,7 +10413,6 @@
           "37aba8bb63": "OpenAI API 金鑰已清除",
           "8572bbb537": "無法儲存 OpenAI API 金鑰",
           "506df81ba6": "OpenAI API 金鑰已儲存",
-          "91980ce124": "{{value0}} MB",
           "61a16c8141": "正在解壓縮...",
           "174da92062": "按住",
           "118b3c2dee": "切換",
@@ -10762,10 +10469,8 @@
           "search": {
             "86edc96bc9": "狀態列",
             "e949b08ffb": "速率限制",
-            "7e67d7d1b6": "wrk",
             "421c6be25e": "ID",
             "be8b621bdc": "工作區",
-            "8dcbef1856": "opencode",
             "38d22ff8d6": "如果自動查詢失敗，可選擇手動指定工作區 ID。",
             "9c4e40cf6b": "工作階段",
             "61f7d1fcbe": "cookies",
@@ -10776,30 +10481,24 @@
             "8b06729e0f": "使用中",
             "5b3f18ef4a": "切換",
             "06662af91e": "帳戶",
-            "70d1b8def5": "codex",
             "87a4a8584e": "選擇要用來讀取即時配額的已儲存 Codex 帳戶（選用）。",
             "042885c07c": "過時的",
             "02c438bc7b": "已到期",
             "77e32a2ad3": "重新驗證",
             "c759741d77": "配額",
             "b40d5b6570": "可選用的 Codex 帳戶切換功能與即時速率限制資訊擷取。",
-            "e14049e1a8": "claude",
             "dd75a73991": "可選用 Claude 帳戶切換功能，同時保留共用聊天上下文。",
             "e02c136ad0": "授權",
             "9f70aa706c": "提供者",
             "488a7e9206": "Linux",
-            "0b4d948eb5": "wsl",
             "bdbd1e668e": "Windows",
             "593720c17f": "位置",
             "b84a5b0c8a": "選擇要在此裝置上還是 WSL 中檢查並新增供應商帳戶。",
             "f8374c3151": "設定 MiniMax 用量追蹤。選擇海外或中國端點，然後貼上工作階段 Cookie 或儲存適用於任一主機的 API 金鑰。",
             "f4a8c2e1b7": "Grok (xAI) 用量",
             "e3b7d1f9a2": "透過 Grok CLI（grok login）以 OAuth 登入，查看每週額度用量。",
-            "d2c6a0e8f1": "grok",
-            "c1b5f9d7e0": "xai",
             "b0a4e8c6d9": "OAuth",
             "a9f3d7b5c8": "登入",
-            "d16378a88f": "minimax",
             "b2c4e7f1a8": "端點",
             "3a9b6d2c4e": "API 金鑰",
             "5d8f1a3b7c": "中國",
@@ -10807,7 +10506,6 @@
             "cursor": {
               "description": "從這臺電腦上現有的 Cursor 登入狀態（cursor-agent login）讀取方案用量。",
               "kw": {
-                "cursor": "cursor",
                 "usage": "用量",
                 "spend": "支出",
                 "rateLimit": "速率限制",
@@ -10818,11 +10516,6 @@
             "zcodePlan": {
               "description": "追蹤 Z.AI 或 Zhipu (BigModel) GLM Coding Plan 的用量。選擇網站並儲存方案的 API 金鑰。",
               "kw": {
-                "glm": "glm",
-                "zai": "zai",
-                "zhipu": "zhipu",
-                "bigmodel": "bigmodel",
-                "codingPlan": "coding plan",
                 "rateLimit": "速率限制"
               },
               "0db9d0465f": "GLM Coding Plan"
@@ -10845,11 +10538,6 @@
             "4383251647": "VPN",
             "f98a60af11": "代理",
             "65bf6af262": "相容性",
-            "621233008b": "http/1.1",
-            "f8ff125ebe": "http1",
-            "a0f71bd909": "http/2",
-            "4b4ae4345a": "http2",
-            "48a1c8f534": "http",
             "4d44352eea": "網路",
             "2b4d26d11e": "連網",
             "e04e9db503": "進階",
@@ -10863,7 +10551,6 @@
             "719f53350c": "路徑",
             "839e82c81f": "偵測",
             "f622b8eb2a": "Linux",
-            "d608654c03": "wsl",
             "77c02fa3c3": "Windows",
             "d2952dfd74": "位置",
             "96ba2373b6": "代理程式",
@@ -10897,8 +10584,6 @@
             "c1317fe641": "恢復",
             "5963143e00": "設定",
             "042c551bc5": "設定",
-            "f412abbba5": "claude",
-            "5ded38b843": "codex",
             "7e15b89f6e": "伺服器",
             "ff457e1e7b": "常駐程式 守護行程 常駐行程",
             "9f3becc4e8": "共用",
@@ -10921,7 +10606,6 @@
             "installedAgentsWsl": "WSL 中已安裝的代理程式",
             "permission": "權限",
             "permissions": "權限",
-            "yolo": "yolo",
             "manual": "手動的",
             "skip": "跳過",
             "checks": "檢查",
@@ -10937,7 +10621,6 @@
             "651f35b2c6": "切換器",
             "e5bc35d59e": "視窗",
             "d18b54ca90": "Dock",
-            "1f2880a9d5": "mio",
             "2cfb3420c0": "應用程式圖示",
             "e80c2af428": "選擇 Dock 和視窗切換器中顯示的應用程式圖示。",
             "839fb1e3ed": "工具箱",
@@ -10963,12 +10646,8 @@
             "18b4c4c30b": "在標題列中顯示 Mio。",
             "c1bca1885a": "檔案瀏覽器",
             "9f2df826ac": "被忽略",
-            "08c86bf58e": "gitignore",
-            "bce3ac317a": "git",
             "7164edf71a": "在檔案總管中淡化顯示符合 .gitignore 規則的檔案。",
-            "2f12e1aa3a": "ui",
             "5095258df2": "介面",
-            "fab91464dd": "ide",
             "8b36fb3f64": "版式",
             "a0e09aed9c": "字型",
             "24094af355": "字型",
@@ -10984,7 +10663,6 @@
             "71e06350b4": "主題",
             "dc02c8759d": "工作區",
             "43cfba3b95": "伺服器",
-            "46d21eef62": "localhost",
             "006e67b279": "連接埠",
             "896eb53fd4": "狀態列",
             "0ececfa190": "在狀態列中顯示即時工作區連接埠。",
@@ -11002,25 +10680,16 @@
             "a278406ed5": "遠端",
             "6ecad74eb3": "SSH",
             "f17d66d0d2": "在狀態列顯示遠端主機連線狀態。",
-            "35565867cb": "moonshot",
             "de586def95": "訂閱",
             "00a028f25f": "用量",
-            "40e5c3c285": "kimi",
             "c927a155d5": "在狀態列中顯示 Kimi 訂閱用量。",
             "25e51b62ee": "速率限制",
             "d9e7cef86f": "Cookie",
-            "d16378a88f": "minimax",
             "e46178eb1b": "在狀態列中顯示 MiniMax 訂閱用量。",
             "edbf0f63a0": "成本",
             "afbb6a3767": "Token",
-            "d77537b580": "opencode-go",
-            "a9d56852eb": "opencode",
             "7f72de7cbe": "在狀態列中顯示 OpenCode Go 的 token 用量和成本。",
-            "97957e374e": "openai",
-            "8dfd676c28": "codex",
             "e9e4412545": "在狀態列中顯示 Codex 的 token 用量和成本。",
-            "dea0a9a665": "anthropic",
-            "c9fe3a7876": "claude",
             "de50c6f516": "在狀態列中顯示 Claude 的 token 用量和成本。",
             "language": {
               "locale": "區域設定",
@@ -11058,14 +10727,9 @@
               "duplicate": "複製"
             },
             "e7d1b0f3a5": "顯示透過 Grok CLI OAuth 取得的 Grok 每週額度用量。",
-            "d6c0a9e2f4": "grok",
-            "c5b9f8d1e3": "xai",
             "usagePercentageDisplayTitle": "用量百分比",
             "usagePercentageDisplayDescription": "選擇以已用或剩餘百分比顯示供應商限額。",
             "zcodeUsageDescription": "在狀態列中顯示 ZCode Coding Plan 的配額用量。",
-            "zcode": "zcode",
-            "zai": "zai",
-            "glm": "glm",
             "tray": {
               "tray": "系統匣",
               "system": "系統匣",
@@ -11076,9 +10740,6 @@
             },
             "cursor": {
               "description": "顯示這臺電腦上已登入 Cursor 帳戶的方案用量。",
-              "kw": {
-                "cursor": "cursor"
-              },
               "34f2b8c539": "Cursor 用量"
             },
             "matchTerminal": "與終端機一致",
@@ -11101,8 +10762,6 @@
             "96e32c1118": "MiniMax 用量",
             "aff6e6afdf": "IDE 字型",
             "museUsageDescription": "在狀態列中顯示 Muse 訂閱配額。",
-            "muse": "muse",
-            "meta": "meta",
             "statusBarUsageFormat": {
               "title": "用量格式",
               "description": "使用預留位置自訂各供應商用量在狀態列中的顯示方式。",
@@ -11117,7 +10776,6 @@
           "rename": {
             "branch": {
               "search": {
-                "0971762141": "kebab-case",
                 "a482f6a423": "代稱",
                 "7adefcdd94": "範本",
                 "10485c4fc5": "命令",
@@ -11142,9 +10800,6 @@
         "browser": {
           "search": {
             "7539f6336c": "設定檔",
-            "1c1e097985": "arc",
-            "533a253deb": "edge",
-            "75a0d435b7": "chrome",
             "854ef6ce83": "登入",
             "3910a41f32": "授權",
             "2e7f951773": "匯入",
@@ -11154,7 +10809,6 @@
             "060ac1fcba": "從 Chrome、Edge 或其他瀏覽器匯入 Cookie，以使用 Mio 內的現有登入資訊。",
             "a7a07d5415": "編輯器",
             "8dd4805991": "檔案",
-            "68d1db8929": "markdown",
             "90425d313c": "Shift 鍵",
             "linkRoutingModifier": {
               "routing": "路由",
@@ -11177,7 +10831,6 @@
               "disable": "停用"
             },
             "72c58f7792": "網頁檢視",
-            "82ba1c80ea": "localhost",
             "bea27bac4b": "連結",
             "44d14df30d": "預覽",
             "95944898e0": "百分比",
@@ -11191,9 +10844,6 @@
             "8b8ed06e4b": "多功能框",
             "3538b3aaeb": "權杖",
             "0732ebe6fb": "私密",
-            "e1c2a57f07": "kagi",
-            "ad40e75d13": "bing",
-            "1f8153acfb": "duckduckgo",
             "8a489aab8d": "Google",
             "72b4b89970": "引擎",
             "16bd69cd82": "搜尋",
@@ -11247,9 +10897,6 @@
               "62e2a790c0": "現有工作階段",
               "63a66da648": "系統瀏覽器",
               "20c1323d1e": "電腦控制",
-              "ab349a2dd0": "arc",
-              "2e1b09897b": "edge",
-              "088e7a9012": "chrome",
               "96ce3d2de2": "授權",
               "48557f639c": "登入",
               "d5ad1f7aad": "匯入",
@@ -11258,8 +10905,6 @@
               "ba4eb53b72": "瀏覽器使用",
               "2fb24d17db": "從 Chrome、Edge 或其他瀏覽器匯入 Cookie，以便代理程式可以重複使用你的登入資訊。",
               "cee44fb442": "自動化",
-              "a57c2172dc": "agent-browser",
-              "f5b8fdddf5": "mio-cli",
               "e5a784bc54": "安裝",
               "9d97446873": "代理程式",
               "a2d489263e": "技能",
@@ -11285,7 +10930,6 @@
                 "d32936bb2a": "分支",
                 "127d512e75": "提交",
                 "d22a6459e4": "衝突",
-                "53e8504fb2": "ci",
                 "c46e665f7e": "檢查",
                 "37c65bbb44": "修復",
                 "402f101af8": "提示詞",
@@ -11298,10 +10942,7 @@
                 "3c4e5e5938": "操作方案",
                 "ee14a9e9f7": "已啟用",
                 "82109d627d": "原始碼控制",
-                "542e1a00a7": "codex",
-                "f121bec167": "claude",
                 "93e5210da8": "訊息",
-                "c33cb1b982": "ai",
                 "0b946b2abe": "為原始碼控制的提交、PR、分支命名和修復操作新增操作方案。",
                 "24dbdfca78": "顯示原始碼控制 AI 操作"
               }
@@ -11328,13 +10969,11 @@
               "3363889768": "區域網路、USB 和藍芽",
               "6c82846f66": "裝置",
               "11653d3f42": "mDNS",
-              "78a10b826f": "bonjour",
               "e3fbc48083": "藍芽",
               "c4a4a02ea4": "USB",
               "fa3239cd42": "區域網路",
               "87620e6416": "區域網路",
               "acad3d4743": "允許在終端機工作階段中使用裝置工具及存取區域網路。",
-              "3e0131e45d": "icloud",
               "ce07159ff5": "桌面",
               "a0c19119fb": "下載",
               "4438f81bfa": "文件",
@@ -11347,9 +10986,6 @@
               "08f8039ca9": "輔助使用",
               "3cd51d18a1": "螢幕錄製",
               "2e5d98ab56": "允許螢幕截圖、螢幕檢查、擊鍵和視窗自動化。",
-              "00e954319e": "whisper",
-              "1e6e27b202": "ffmpeg",
-              "f061f08b7b": "sox",
               "a765112513": "影片",
               "b192432ef0": "音訊",
               "af122938a3": "語音",
@@ -11435,7 +11071,6 @@
             "sharedCodexServers": {
               "title": "共用 Codex 伺服器",
               "description": "設定相同的 Codex 聊天會共用同一個背景行程，而不是每個聊天各啟動一個。",
-              "codex": "codex",
               "memory": "記憶體"
             }
           }
@@ -11449,7 +11084,6 @@
               "a38bfc3f77": "快速面板",
               "52db6e3baf": "筆記",
               "156ffeee08": "筆記",
-              "884e5e6132": "markdown",
               "49db74a92d": "瀏覽器",
               "6410fe83d8": "終端機",
               "2b5efa55c9": "全域的",
@@ -11470,7 +11104,6 @@
             "e4fb4516d0": "星星",
             "e0b8c8bc25": "透過 gh CLI 在 GitHub 上為此專案加上星號，以示支援。",
             "36a72f0d9e": "在 GitHub 上為 Mio 加上星號",
-            "95b63edde7": "claude",
             "3462308bd3": "Token",
             "660528b048": "成本",
             "585beac3f8": "TTL",
@@ -11493,7 +11126,6 @@
             "fb4f338a3d": "路徑",
             "924a660a78": "CLI",
             "ca529079bf": "註冊或刪除 Mio CLI 命令。",
-            "327e3fa70d": "Mio CLI",
             "fb84767421": "切換",
             "f8f0ac213a": "順序的",
             "12ecc640a8": "MRU",
@@ -11512,7 +11144,6 @@
             "22572e99c1": "註解",
             "1ff67ba40c": "筆記",
             "4dd5684836": "審查",
-            "d05f629d2c": "markdown",
             "694613d47f": "在格式化文字編輯器模式下顯示本機 Markdown 審查筆記控制項。",
             "a0014961ae": "捲動",
             "3ca5ab78a5": "程式碼",
@@ -11538,18 +11169,12 @@
             "4469b6fa4e": "儲存",
             "c56cb6f1c2": "網路",
             "nodeDistMirror": "鏡像站",
-            "nodeDistNodejs": "nodejs",
-            "3566fce83f": "localhost",
-            "91a46caafc": "no_proxy",
             "3a73054565": "旁路",
             "20b711ac9e": "代理",
-            "b9096a44cf": "https_proxy",
-            "8f03d44672": "http_proxy",
             "6c2ce8457c": "檔案瀏覽器",
             "c9d9636f24": "Finder",
             "68d03d9980": "VSCode",
             "ebf8f056b5": "Zed",
-            "0cb3d94f00": "cursor",
             "8fb00fcd05": "啟動器",
             "e1ee631696": "編輯器",
             "5a9df5566f": "開啟選單",
@@ -11586,7 +11211,6 @@
             "projectRuntime": "專案執行環境",
             "runtime": "執行環境",
             "windowsHost": "Windows 主機",
-            "wsl": "wsl",
             "distro": "發行版",
             "execution": "執行",
             "externalKeyword": "外部",
@@ -11601,7 +11225,6 @@
             "command": "命令",
             "confirm": "確認",
             "close": "關閉",
-            "omp": "OMP",
             "d9168badd2": "自動儲存延遲",
             "34cda90656": "提示詞快取計時器",
             "b8e1e1ac68": "預設差異檔案樹",
@@ -11625,14 +11248,11 @@
         },
         "git": {
           "search": {
-            "16f53f7323": "gh",
             "d088806071": "GitHub",
             "40f9b815fd": "API 預算",
             "b7e52124c7": "速率限制",
-            "ead733645f": "glab",
             "4808f065b3": "GitLab",
             "2b4a72885d": "目前 GitLab CLI REST 速率限制標頭（如果可用）。",
-            "65b69d9f80": "graphql",
             "1139f61512": "目前 GitHub CLI REST、搜尋和 GraphQL 速率限制。",
             "035134fcd9": "工作樹",
             "0c75583ca9": "安全地",
@@ -11642,10 +11262,6 @@
             "d9f70d51a0": "過期的 main",
             "0849b571fe": "最新",
             "c41e345153": "落後於 main",
-            "6ee3cfff02": "git diff",
-            "564942ffc5": "origin/main",
-            "28192e3a63": "master",
-            "e3e9adde59": "main",
             "0e993bf00f": "當你建立工作區時，Mio 會重新整理遠端基準並安全地快轉對應的本機分支，例如 main 或 master。這可以防止像 git diff main...HEAD 這樣的命令對比過時的歷史記錄。如果該分支有未提交的變更或僅在本機的提交，Mio 會跳過更新。",
             "769ddd7f81": "自訂",
             "1d2fae1fa2": "git 使用者名稱",
@@ -11667,7 +11283,6 @@
             "currentBranch": "目前分支",
             "upstream": "上游",
             "localChanges": "本機變更",
-            "originMaster": "origin/master",
             "committedChanges": "已提交的變更",
             "diffBase": "差異基礎",
             "jiraIssueKeyCasingDescription": "Mio 為新的 Jira 關聯工作區建議的工作區和分支名稱中 Jira 議題鍵的大小寫，例如使用 PROJ-123-fix-login 而非 proj-123-fix-login。現有工作區和你輸入的名稱絕不會更改。",
@@ -11688,7 +11303,6 @@
           "search": {
             "886597d6b3": "macOS",
             "26c83b06c5": "Linux",
-            "71905435dd": "x11",
             "7059cfb00a": "剪貼簿",
             "c4440c3986": "貼上",
             "5fb84ba77f": "滑鼠中鍵",
@@ -11722,13 +11336,10 @@
             "ed63380247": "Azure Repos",
             "b38b5d27f1": "Azure DevOps",
             "7b1f3984bb": "透過權杖環境變數進行 Azure DevOps Repos 身分驗證。",
-            "50d20817f7": "bitbucket",
             "371ee914d2": "合併請求",
             "581844769a": "MR",
-            "b40cbe5de4": "glab",
             "b939695c69": "GitLab",
             "6e2ab619c6": "透過 glab CLI 進行 GitLab 身分驗證。",
-            "41ccade05c": "gh",
             "b79c21bd42": "GitHub",
             "7166b9090c": "透過 gh CLI 進行 GitHub 身分驗證。",
             "760e2446e0": "使用已儲存的 API 權杖或環境變數進行 Bitbucket Cloud 驗證。",
@@ -11777,8 +11388,6 @@
               "2e0b45b2ba": "使用 Mio CLI 命令列出及附加手機模擬器，並在其中點按及輸入文字。",
               "8ef0f08d36": "執行階段",
               "27397fe8e9": "xcode 命令列工具",
-              "7650063d17": "simctl",
-              "3211e7acf9": "xcrun",
               "42bfab45d8": "可用性",
               "ea1f51b980": "檢查 Xcode、simctl、serve-sim 和模擬器裝置是否準備就緒。",
               "04c5f5d901": "裝置",
@@ -11791,7 +11400,6 @@
               "ac0a985873": "模擬器技能",
               "9353854ff3": "Mio 模擬器",
               "d4b7833894": "Mio CLI",
-              "84e5706975": "serve-sim",
               "7c5a8a2bee": "Xcode",
               "bec7231663": "iPad",
               "49727355a3": "iPhone",
@@ -11825,11 +11433,8 @@
               "70f505f3c3": "區域網路",
               "1802188b5d": "Wi-Fi",
               "dd6e671aa9": "位址",
-              "1f70d63998": "ip",
               "d0c89bc4a9": "覆疊網路",
               "87711f4b8f": "VPN",
-              "16bff559a0": "tailnet",
-              "c690e3ee38": "tailscale",
               "a023683767": "介面",
               "7b37c2e557": "網路",
               "3190ef67a4": "選擇用於手機配對的網路位址。",
@@ -11841,7 +11446,6 @@
               "2128a21096": "掃描",
               "e518cbd61c": "配對",
               "4a0c826f3d": "配對碼",
-              "3c1807a81a": "qr",
               "7fb728fb2b": "透過掃描 QR Code 來配對手機裝置。",
               "cb018bcc07": "連線裝置",
               "1dcb1d1a11": "手機配對",
@@ -11852,12 +11456,9 @@
             "search": {
               "b730ff7049": "應用程式",
               "8d4ba0ef09": "Beta",
-              "6bfa001752": "apk",
-              "a7eececc1d": "android",
               "7e801801ac": "遠端",
               "0b7e585cb9": "掃描",
               "59b1d75fd1": "配對碼",
-              "87816d1c59": "qr",
               "cf2c93b479": "配對",
               "f4ed142753": "手機",
               "f213400800": "行動版",
@@ -11887,12 +11488,6 @@
             "eeb6f77322": "非系統通知聲音的播放音量。",
             "ef86a782cc": "咚",
             "3014ad1b8f": "叮",
-            "079c29aeb5": "flac",
-            "722face52f": "aac",
-            "6ecb8418cb": "m4a",
-            "d16ae23645": "ogg",
-            "57e34a31cd": "wav",
-            "5362074f19": "mp3",
             "6e08f78315": "音訊",
             "c718793e95": "選擇 Mio 為桌面通知播放的內建、系統或本機音訊檔案。",
             "4ada6bfde9": "篩選",
@@ -11916,7 +11511,6 @@
             "machinesDescription": "選擇哪些機器可以在此電腦上顯示通知，例如 SSH 機器或已配對的伺服器。",
             "host": "主機",
             "remote": "遠端",
-            "ssh": "ssh",
             "mute": "靜音",
             "55ecae5b7e": "傳送測試通知",
             "25f58f061f": "啟用通知",
@@ -11937,8 +11531,6 @@
             "f5d39af41e": "子代理程式",
             "c766a01978": "交接",
             "08c65b12a2": "例子",
-            "f278fd04db": "codex",
-            "32c5098e7b": "claude",
             "21c28ccdf7": "協調員",
             "741dfc03fa": "工作者",
             "ca54c69806": "有向無環圖",
@@ -11960,9 +11552,6 @@
             "d8191ae5ca": "環境變數",
             "94e04427f6": "環境",
             "664f1a8984": "持續整合",
-            "5854a5c752": "ci",
-            "69637f4dc4": "mio_telemetry_disabled",
-            "058550f6bc": "do_not_track",
             "83a6cd79b3": "不追蹤",
             "f7a2d9f137": "停用遙測傳輸的環境變數。",
             "e058a3c98d": "遙測環境變數",
@@ -11977,7 +11566,6 @@
             "79c319948b": "用量",
             "77d3180def": "遙測",
             "b707cc3981": "透過傳送匿名功能使用事件來幫助改進 Mio。",
-            "2b5a5c312f": "posthog",
             "4104f6f0f3": "分析",
             "10124159f1": "隱私",
             "aa3b794c17": "匿名產品使用資料、診斷和遙測控制。",
@@ -11988,9 +11576,6 @@
         "quick": {
           "commands": {
             "search": {
-              "3c316e6ef8": "yarn",
-              "b86c727100": "npm",
-              "b949a7c0a0": "pnpm",
               "0b78c4a165": "啟動",
               "2d8aff42be": "執行",
               "1c5bdcd0f2": "存放庫",
@@ -12010,8 +11595,6 @@
         },
         "repository": {
           "search": {
-            "bc7e504b8e": ".mio/issue-command",
-            "603c68b68c": "mio.yaml",
             "9dc60d7f6d": "GitHub",
             "ec70364df2": "工作流程",
             "66b584bd6c": "議題命令",
@@ -12031,7 +11614,6 @@
             "19f58d6d89": "進階",
             "d141897c90": "命令來源和 mio.yaml 詳細資訊。",
             "cc11699c3d": "進階",
-            "bf460fded8": "yaml",
             "9cad92fe77": "mio.yaml 掛鉤",
             "6b80f7d3c8": "本機設定指令碼",
             "a1a4c51d58": "封存命令",
@@ -12041,14 +11623,9 @@
             "491b05d6e6": "設定命令",
             "a31b43a7f8": "設定指令碼",
             "5590388dfa": "設定",
-            "d73fb47b45": ".claude/mcp.json",
-            "db11b337c4": ".claude.json",
-            "26f42fe773": ".cursor/mcp.json",
-            "e760e3fae7": ".mcp.json",
             "16dc7a4637": "模型上下文協定",
             "343f0a508c": "MCP",
             "3c31801626": "檢查專案級 MCP 伺服器設定檔。",
-            "84da7fa2d7": "node_modules",
             "0a3a582794": "環境",
             "3c180a251c": "連結",
             "f1c53f2820": "工作樹",
@@ -12056,7 +11633,6 @@
             "c06adcf136": "符號連結",
             "copy": "複製",
             "clone": "複製",
-            "apfs": "apfs",
             "ed885e589f": "從主檢出目錄放入新建工作樹的路徑。",
             "fff8834983": "提示詞",
             "fa3131f223": "模型",
@@ -12065,7 +11641,6 @@
             "8068d8d0f1": "PR",
             "5ff7fe1ade": "PR",
             "eec39b3de6": "提交訊息",
-            "cfad7ce5f3": "ai",
             "a47f51127e": "原始碼控制",
             "6cc5c65e64": "專案專用的 Git 內容產生覆寫設定。",
             "cc876ca5f2": "存放庫",
@@ -12080,7 +11655,6 @@
             "aa42616e3d": "檢出",
             "4f3c0230c2": "稀疏",
             "90a331fd68": "已儲存的目錄組合，用於建立稀疏工作樹。",
-            "4733ec2395": "../worktrees",
             "58d8bca414": "相對的",
             "a325a89dff": "工作區路徑",
             "f3e6dee5fe": "工作樹路徑",
@@ -12119,12 +11693,10 @@
             "syncFork": "同步 Fork",
             "fastForward": "快轉",
             "behindUpstream": "落後上游",
-            "origin": "origin",
             "defaultBranch": "預設分支",
             "runtime": "執行環境",
             "execution": "執行",
             "windowsHost": "Windows 主機",
-            "wsl": "wsl",
             "distro": "發行版",
             "agentRuntime": "代理程式執行環境",
             "skillRuntime": "技能執行環境",
@@ -12191,7 +11763,6 @@
         },
         "ssh": {
           "search": {
-            "d41f296f64": "ping",
             "237b391f7c": "連線",
             "8cb870b109": "測試",
             "7efd17e816": "SSH",
@@ -12241,23 +11812,13 @@
               "a38508c419": "複製",
               "d106f44fb4": "遠端",
               "043b32faa1": "SSH",
-              "9fda309db9": "fzf",
-              "64533e30cc": "nvim",
-              "2061d8db1a": "neovim",
-              "5ffcd13c90": "tmux",
               "10d73e22d3": "剪貼簿",
-              "9dfc125cd3": "osc52",
-              "62d1208b90": "osc 52",
               "459fea094a": "讓終端機中的程式透過 OSC 52（包括透過 SSH）複製到系統剪貼簿。",
-              "4043e294d2": "gnome",
               "cf83ac3dbd": "Linux",
-              "737cef6de1": "x11",
               "e87c6d776d": "自動的",
               "664789b73a": "自動",
               "c38c18be15": "選取",
               "797fdfe4ca": "選取",
-              "zellij": "zellij",
-              "grok": "grok",
               "eacb392fe3": "允許 TUI 剪貼簿寫入 (OSC 52)",
               "5639f17c59": "選取時複製"
             }
@@ -12312,15 +11873,12 @@
             "warp_import": {
               "title": "從 Warp 匯入",
               "description": "將 Warp 主題匯入為 Mio 終端機主題。",
-              "keyword_warp": "warp",
               "keyword_themes": "主題",
-              "keyword_yaml": "yaml",
               "keyword_legacy_title": "從 Warp 匯入主題"
             },
             "yaml_import": {
               "title": "從 YAML 匯入",
               "description": "將主題 YAML 檔案匯入為 Mio 終端機主題。",
-              "keyword_yaml": "yaml",
               "keyword_custom": "自訂"
             },
             "4cec42dbf7": "國際",
@@ -12333,7 +11891,6 @@
             "9c35f56625": "日圓",
             "063914c486": "控制按下 JIS 日圓 (¥) 鍵時是否改為傳送反斜線 (\\)。",
             "694b8764ac": "JIS 日圓 (¥) 轉為反斜線 (\\)",
-            "fae142a354": "readline",
             "b3b94cfcb5": "國際的",
             "dd4f6cb541": "德語",
             "983d45cf4c": "組合",
@@ -12391,7 +11948,6 @@
             "db82cb13b0": "圖形處理器",
             "8f9f953de7": "控制終端機是否使用 xterm.js WebGL 渲染。「自動」模式會在渲染器受支援時嘗試使用 WebGL，並為軟體或未知的 GPU 渲染器提供保守的備援方案。",
             "d5e6c7fab1": "字型特性",
-            "a16224d16a": "calt",
             "6ded6297fe": "Iosevka",
             "e3aeea308e": "Cascadia Code",
             "35c2311a33": "JetBrains Mono",
@@ -12446,15 +12002,10 @@
               "colors": "顏色",
               "26ffe2edb6": "色彩對比"
             },
-            "d31ed1ac1c": "rcfile",
             "d9e29543a1": "包裝程式",
             "50ba80b6dd": "登入",
             "36ba1a1357": "引數",
             "5304b12d5c": "引數",
-            "7c3ede6f12": "nushell",
-            "bf09070e31": "bash",
-            "d26257a80d": "zsh",
-            "454df22a5e": "fish",
             "ddd5efe113": "殼層",
             "3de504994c": "用於新開啟的本機互動式終端機窗格的殼層與引數",
             "1733ccd3e9": "終端機殼層",
@@ -12497,17 +12048,10 @@
               "04994f6929": "預設",
               "d57f870938": "進階",
               "4af2f7526e": "版本",
-              "d414022016": "pwsh",
-              "768613e483": "powershell 7",
               "f9162f0b8e": "Windows PowerShell",
-              "2d99cd91be": "powershell",
               "41a69bc24d": "選擇建立新終端機窗格時，PowerShell 選項要啟動 Windows PowerShell 還是 PowerShell 7+。",
-              "07ec155fb6": "bash.exe",
-              "5a2db98d23": "bash",
               "591912177b": "Git Bash",
               "12519edb5d": "命令提示字元",
-              "6cd20b9e64": "cmd",
-              "7c7056940a": "shell",
               "713c4a2f92": "為 Windows 上的新終端機窗格選擇預設 Shell。",
               "6efd8b2174": "PowerShell 版本",
               "94792c10ac": "預設 Shell"
@@ -12521,7 +12065,6 @@
               "2d206de105": "API 金鑰",
               "04c25a6fb0": "OpenAI",
               "b9dee49cd7": "下載",
-              "10d45a9fce": "stt",
               "3d8b853963": "語音",
               "080202facb": "模型",
               "7640ed9848": "語音",
@@ -12630,20 +12173,16 @@
                 "cards": {
                   "d5b3be8ecd": "重新檢查",
                   "8cbc39f862": "瞭解更多",
-                  "707180d09c": "glab auth login",
                   "4be0616873": "GitLab CLI 已安裝但尚未通過身分驗證。請在終端機中執行此命令：",
                   "54a640af7a": "安裝 GitLab CLI",
                   "b56fd5676a": "安裝 GitLab CLI 以啟用合併要求、議題和管線。",
                   "faddeb763d": "此執行環境尚無法提供 GitLab CLI 狀態。",
                   "a47f71e357": "CLI。",
-                  "2a6b359e75": "glab",
                   "1f2b347bd3": "處理合併要求、議題、待辦事項和管線時可使用",
-                  "8d90249d22": "gh auth login",
                   "2e44dda68a": "GitHub CLI 已安裝但尚未通過身分驗證。請在終端機中執行此命令：",
                   "7755c28af5": "安裝 GitHub CLI",
                   "23cb5a0dee": "安裝 GitHub CLI 以啟用 PR、議題和檢查。",
                   "6f30fc4216": "此執行環境尚無法提供 GitHub CLI 狀態。",
-                  "6b2cfb52b4": "gh",
                   "b4d900e7f1": "處理 PR、議題和檢查時可使用",
                   "account_scope_prefix": "帳戶範圍",
                   "statusConnected": "已連線",
@@ -12700,9 +12239,7 @@
                   "1a9475dace": "瞭解更多",
                   "19fb419c12": "Gitea 憑證已設定但無法通過身分驗證。請檢查權杖、API 基礎 URL 和存放庫權限；如果環境變數已變更，請重新啟動 Mio。",
                   "60708f23da": "僅當 Mio 無法從遠端推導出 API URL 時。",
-                  "709057ad91": "MIO_GITEA_API_BASE_URL",
                   "6da9dfa5de": "用於私有存放庫，並設定",
-                  "6d5c2a3005": "MIO_GITEA_TOKEN",
                   "fcbe0469fd": "公開存放庫會從其 git remote 偵測。設定",
                   "0613928cb3": "此執行環境尚無法提供 Gitea 狀態。",
                   "05863d2599": "透過 Gitea REST API 取得 PR 和提交狀態。",
@@ -12710,11 +12247,8 @@
                   "0b5242f8a2": "{{value0}} · PR 和提交狀態",
                   "40f678df73": "Azure DevOps 憑證已設定但無法通過身分驗證。請檢查權杖、API 基礎 URL 和存放庫權限；如果環境變數已變更，請重新啟動 Mio。",
                   "7bd345e3f6": "僅當 Mio 無法從 git remote 推導出 API 基礎 URL 時。",
-                  "186a6689df": "MIO_AZURE_DEVOPS_API_BASE_URL",
                   "b8a10b07c1": "。設定",
-                  "fbfd237f5e": "MIO_AZURE_DEVOPS_ACCESS_TOKEN",
                   "087feb92f1": "，或設定",
-                  "48842720d2": "MIO_AZURE_DEVOPS_TOKEN",
                   "7bbc9c64f0": "設定",
                   "f3f47dc7de": "此執行環境尚無法提供 Azure DevOps 狀態。",
                   "0eb50d5593": "透過 Azure DevOps REST API 權杖取得 PR 和建置狀態。",
@@ -12798,8 +12332,6 @@
         },
         "DefaultWindowsProjectRuntimeSetting": {
           "defaultRuntime": "預設專案執行環境",
-          "windows": "Windows",
-          "wsl": "WSL",
           "selectDistro": "選擇發行版",
           "windowsDescription": "除非專案覆寫，否則專案繼承 Windows。",
           "wslUnavailable": "WSL 無法使用。繼承 WSL 的專案需要修復。",
@@ -12809,8 +12341,6 @@
         "ProjectWindowsRuntimeSetting": {
           "projectRuntime": "專案執行環境",
           "defaultRuntime": "預設 ({{value0}})",
-          "windows": "Windows",
-          "wsl": "WSL",
           "selectDistro": "選擇發行版",
           "runtimeChangeHelp": "執行環境變更套用於此專案的新終端機、代理程式檢查和技能發現。已有終端機保留其目前執行環境。",
           "wslUnavailable": "WSL 無法使用。請將此專案切換到 Windows 或修復 WSL。",
@@ -12874,7 +12404,6 @@
         },
         "AgentRuntimeSetting": {
           "label": "代理程式執行環境",
-          "wsl": "WSL",
           "loadingWsl": "正在載入 WSL",
           "selectDistro": "選擇發行版",
           "windowsDescription": "對於未覆寫執行環境的專案，在 Windows 上偵測並啟動代理程式。",
@@ -12883,7 +12412,6 @@
           "wslDescription": "對於未覆寫執行環境的專案，透過 WSL 在 {{value0}} 中偵測並啟動代理程式。"
         },
         "MobileEmulatorSdkStatus": {
-          "027cbf668a": "Android SDK",
           "f6d080d128": "正在使用設定的路徑",
           "7fe4bd5907": "偵測位置",
           "2784f0b22d": "未找到。請安裝 Android Studio，然後建立虛擬裝置。",
@@ -12927,7 +12455,6 @@
           "notificationPlayground": "通知測試面板",
           "notificationPlaygroundDescription": "用於檢查提示版面配置、恢復操作和長文案換行的開發專用觸發器。",
           "devOnly": "僅開發",
-          "mioCloud": "Mio Cloud",
           "mioCloudDescription": "僅限開發環境的第一方雲端登入預覽。在正式環境中隱藏；在開發環境中，設定 MIO_CLOUD_API_URL 和 MIO_CLOUD_CLIENT_ID 後也會出現在側邊欄帳戶切換器中。",
           "mioCloudStatus": "狀態",
           "mioCloudSignOut": "登出",
@@ -12974,7 +12501,6 @@
           "search": {
             "description": "瞭解存放庫自帶的環境範本如何為每個工作區提供隨需建立、可丟棄的獨立環境。",
             "cloudVmTitle": "雲端虛擬機器",
-            "keywordVm": "vm",
             "keywordSandbox": "沙箱",
             "keywordCloud": "雲",
             "keywordRecipe": "環境範本",
@@ -13037,19 +12563,16 @@
                 }
               },
               "search": {
-                "title": "Linear",
                 "description": "Linear 技能狀態、使用範例和任務來源設定連結。",
                 "linear": "Linear",
                 "tickets": "議題",
                 "issues": "議題",
-                "skill": "技能",
-                "mioLinear": "mio-linear"
+                "skill": "技能"
               }
             }
           }
         },
         "GrokAccountsSection": {
-          "a1b2c3d4e5": "Grok (xAI)",
           "f6e5d4c3b2": "顯示來自 Grok CLI 登入的每週額度用量（工作階段檔案 ~/.grok/auth.json）。",
           "0d8e77bc40": "Grok CLI 文件",
           "ad47a33f72": "正在載入…",
@@ -13082,7 +12605,6 @@
           "reconnecting": "正在重新連線",
           "unavailable": "不可用",
           "pathGroup": "手機存取此電腦的方式",
-          "anywhereTitle": "Mio Relay",
           "anywhereDescription": "手機可透過行動網路或任意 Wi‑Fi 連線。僅 Relay 需要登入。",
           "relayUnavailable": "此版本不支援 Mio Relay。請使用區域網路。",
           "signIn": "登入以使用 Relay",
@@ -13119,7 +12641,6 @@
           "copyPrompt": "複製提示詞"
         },
         "LinearAgentSkillPane": {
-          "title": "Linear",
           "description": "在 Mio 中瀏覽 Linear 議題、啟動關聯工作區，並讓代理程式透過 /mio-linear 更新議題。",
           "skillTitle": "Linear 技能",
           "howToUse": "提示詞範例",
@@ -13271,12 +12792,10 @@
           "description": "啟用前不會執行任何內容。",
           "source": "安裝來源",
           "localTab": "本機資料夾",
-          "gitTab": "Git URL",
           "localLabel": "外掛資料夾路徑",
           "localPlaceholder": "外掛資料夾的路徑",
           "localHelp": "包含 mio-plugin.json 的資料夾",
           "gitLabel": "存放庫 URL",
-          "gitPlaceholder": "https://github.com/acme/mio-notes",
           "gitHelp": "貼上存放庫、發行版本或標籤連結。未指定 #tag 或 #commit 時，Mio 會使用最新的版本標籤。",
           "cancel": "取消",
           "installing": "正在安裝…",
@@ -13325,9 +12844,7 @@
           "removeFailed": "無法移除此目錄。",
           "title": "目錄來源",
           "description": "列出外掛的 Git 存放庫",
-          "urlLabel": "Git URL",
           "urlDescription": "HTTPS 或 SSH，含 mio-catalog.json",
-          "urlPlaceholder": "https://git.example.com/team/plugins.git",
           "refLabel": "Git 引用",
           "refDescription": "分支、標籤或提交",
           "adding": "正在新增…",
@@ -13370,7 +12887,6 @@
           "description": "安裝和管理 Mio 外掛。外掛在此電腦上執行，即使是 SSH 工作區也是如此。",
           "logsFailed": "無法載入外掛日誌。",
           "rollbackFailed": "無法將此外掛回復舊版。先前不可變更的版本可能無法取得。",
-          "alpha": "Alpha",
           "fileTypeSuggestionsLabel": "為無法辨識的檔案建議外掛",
           "restartFailed": "無法重新啟動 {{value0}}。"
         },
@@ -13487,7 +13003,6 @@
         "RuntimeHostAccessForm": {
           "namePlaceholder": "Linux 工作站",
           "accessLink": "存取連結",
-          "accessLinkPlaceholder": "mio://pair?code=...",
           "accessLinkHelp": "Mio 會在連線前顯示目標。憑證保持隱藏。",
           "destination": "連結目標",
           "loopbackTitle": "此連結指向此裝置",
@@ -13539,7 +13054,6 @@
           "cacheHint": "版本清單會快取 5 分鐘。重新整理清單可查看是否有新版本。",
           "switchTo": "切換至此版本",
           "alreadyRunning": "目前正在執行此版本。",
-          "willSwitch": "{{value0}} → {{value1}}",
           "webUnavailable": "只能在桌面應用程式中切換版本。",
           "devChannelUnsupportedAria": "{{value0}}（僅 {{value1}}）",
           "devChannelUnsupported": "「{{value0}}」管道僅適用於 {{value1}}。Linux 仍可使用 {{stable}} 或 {{rc}}。",
@@ -13547,7 +13061,6 @@
           "manualInstallHint": "「{{value0}}」管道的 Windows 版本未簽署，應用程式無法透過內建更新功能將它安裝在已簽署的版本上。請執行一次下載的安裝程式，Windows 會顯示發行者不明的警告。之後即可從這裡切換版本，包括切回{{stable}}。",
           "stableLabel": "穩定版",
           "stableDescription": "適合日常使用的穩定版本。",
-          "rcLabel": "RC",
           "rcDescription": "穩定版發行前提供的候選版本。",
           "hourlyLabel": "每小時版",
           "hourlyDescription": "每小時從 main 分支封裝一次。",
@@ -13606,7 +13119,6 @@
           "keywordPublic": "公開",
           "keywordPermission": "權限",
           "keywordHtml": "超文字標記語言",
-          "keywordMarkdown": "Markdown",
           "keywordUpload": "上傳",
           "09f41ce46c": "顯示成品按鈕",
           "7b2b114099": "開啟成品"
@@ -13627,7 +13139,6 @@
           "benefitsTitle": "包含在你的帳戶中",
           "artifactsTitle": "成品分享",
           "artifactsDescription": "發布 HTML 和 Markdown 檔案，並管理 Mio 中的共用連結。",
-          "relayTitle": "Mio Relay",
           "relayDescription": "透過行動網路或任何 Wi-Fi 將 Mio Mobile 連線到此桌面。",
           "skillsTitle": "技能分享",
           "skillsDescription": "透過未公開列出的連結分享單項或整套技能，並安裝到你使用的任何電腦上。",
@@ -13752,9 +13263,7 @@
               "connect": "連線",
               "accessTokenPlaceholder": "存放庫、專案或工作區存取權杖",
               "apiTokenPlaceholder": "Atlassian API 權杖",
-              "baseUrlPlaceholder": "https://api.bitbucket.org/2.0",
-              "connectFailed": "連線失敗",
-              "emailPlaceholder": "you@example.com"
+              "connectFailed": "連線失敗"
             }
           },
           "integration": {
@@ -13762,7 +13271,6 @@
               "description": "Bitbucket Cloud 的 PR 和建置狀態。",
               "edit": "編輯憑證",
               "connect": "連線",
-              "accountUnknown": "Bitbucket Cloud",
               "authModeToken": "存取權杖",
               "authModeBasic": "電子郵件和 API 權杖",
               "disconnect": "斷開 Bitbucket 連線",
@@ -13815,10 +13323,8 @@
           "source": {
             "keychain": "macOS 鑰匙圈（cursor-agent）",
             "cli": "Cursor CLI 認證檔案",
-            "desktop": "Cursor IDE",
             "keyring": "Linux 鑰匙圈（cursor-agent）"
           },
-          "title": "Cursor",
           "subtitle": "從這臺電腦上現有的 Cursor 登入狀態讀取並顯示方案用量。Mio 僅讀取資訊，不會變更 Cursor 登入狀態。",
           "dashboardLink": "Cursor 儀表板",
           "loading": "載入中…",
@@ -13895,7 +13401,6 @@
           },
           "search": {
             "title": "SSH 主機上的 Mio",
-            "keywordSsh": "ssh",
             "keywordFormerName": "受管理的伺服器"
           },
           "phase": {
@@ -14041,7 +13546,6 @@
           "resetIn": " — {{value0}} 後重設",
           "keySaved": "GLM Coding Plan API 金鑰已儲存。",
           "keySaveFailed": "GLM Coding Plan 憑證更新失敗。",
-          "title": "GLM Coding Plan",
           "subtitle": "在狀態列追蹤 Z.AI 或 Zhipu（BigModel）的 GLM Coding Plan 用量。在此儲存方案 API 金鑰，無需設定 ZCode CLI。",
           "consoleLink": "取得 API 金鑰",
           "keyStored": "API 金鑰已儲存 · {{value0}}",
@@ -14117,8 +13621,6 @@
           "toggleLabel": "切換「WSL 發行版作為主機」",
           "title": "WSL 發行版作為主機",
           "description": "將 WSL 2 發行版新增為主機。Mio 在發行版內執行其伺服器，因此其中新專案裡的 git、檔案和終端機都在 Linux 中原生執行。",
-          "keywordWsl": "wsl",
-          "keywordLinux": "linux",
           "keywordDistro": "發行版"
         },
         "wslHosts": {
@@ -14129,7 +13631,6 @@
           "connect": "連線",
           "forceUpdate": "強制更新",
           "turnOn": "開啟實驗功能",
-          "chip": "WSL",
           "notStartedAsWslHost": "此伺服器是由 SSH 主機啟動，因此無法將專案移到這裡。請以 WSL 主機身分重新啟動它來修正此問題。",
           "restartAsWslHost": {
             "button": "以 WSL 主機身分重新啟動",
@@ -14246,7 +13747,6 @@
           "disconnecting": "正在中斷連線…",
           "needsUpdate": "需要更新",
           "unreachable": "無法連線",
-          "version": "v{{version}}",
           "updateAvailable": "可更新至 v{{version}}",
           "throughSsh": "透過 {{host}} → 連接埠 {{port}}",
           "manualUpdate": "更新伺服器主機上的 Mio",
@@ -14317,7 +13817,6 @@
           "alreadyConnected": "{{count}} 台已連線"
         },
         "networkAddress": {
-          "tailscale": "Tailscale · {{address}}",
           "lan": "區域網路 · {{address}}",
           "loopback": "此電腦 · {{address}}"
         },
@@ -14377,7 +13876,6 @@
             "subagent": "子代理程式",
             "navigation": "導覽",
             "plugin": "外掛",
-            "mod": "mod",
             "shortcut": "快速鍵"
           }
         },
@@ -14485,7 +13983,6 @@
           "repository": "存放庫",
           "bundled": "隨 Mio 附帶",
           "localFolder": "本機資料夾",
-          "gitUrl": "Git URL",
           "stoppedTitle": "發生錯誤後已停止",
           "stoppedBody": "它持續當機。請重新啟動以再試一次。",
           "invalidTitle": "Mio 無法載入此外掛",
@@ -14808,7 +14305,6 @@
           "title": "設定"
         },
         "editorTypography": {
-          "fontSizeUnit": "px",
           "lineHeightAuto": "自動",
           "ligaturesAutoEnabled": "自動 - 為「{{value0}}」啟用。",
           "ligaturesAutoDisabled": "自動 - 對「{{value0}}」停用。",
@@ -14968,7 +14464,6 @@
             "1a3df04ae1": "開啟",
             "bce4d4e44f": "已下載「{{value0}}」",
             "e26010014a": "被 .gitignore 忽略",
-            "a06551beee": "Enter",
             "66a29dde82": "複製相對路徑",
             "42e10cbf57": "複製相對路徑",
             "b5d436aa30": "複製路徑",
@@ -15034,7 +14529,6 @@
             "3ea4a02a8f": "取消",
             "4eb801ce93": "開發伺服器",
             "8dfed0a15c": "標籤（可選）",
-            "17bea6e391": "localhost",
             "a3721a50b0": "遠端主機",
             "d57545ff92": "與遠端相同",
             "b950b1948b": "本機連接埠",
@@ -15059,7 +14553,6 @@
             "409afcc145": "沒有為瀏覽器選擇工作區。",
             "153145e675": "證據",
             "c7b4702b7b": "工作區",
-            "57d930fa45": "PID",
             "5dd86dcf2f": "行程",
             "b1ff94fa27": "通訊協定",
             "729be0b4e5": "種類",
@@ -15223,7 +14716,6 @@
             "425f138269": "中止變基",
             "d7a5942e41": "{{value0}}：{{value1}} 未解決",
             "c56ba7fa06": "差異",
-            "94c42b252e": "MD",
             "b6922abb13": "無法載入分支比較。",
             "715d229c86": "分支比較不可用",
             "97d8b03cdf": "分支比較失敗",
@@ -15313,7 +14805,6 @@
               "783a808870": "關閉"
             },
             "97e7124eac": "無法重新整理原始碼控制。請重試。",
-            "b8c2e1a904": "{{value0}} → {{value1}}",
             "a4e93c21d7": "目前分支：{{value0}}",
             "createPrIntentGenerateDetailsFailed": "無法產生審查詳情。請重試建立 PR。",
             "entryStageFailed": "無法暫存「{{value0}}」",
@@ -15441,7 +14932,6 @@
             "25fcd8e49a": "儲存預設值",
             "d91b0a189d": "儲存設定組合",
             "1f6fcfb6cf": "命令範本",
-            "551ffd111b": "--model sonnet",
             "4eab815004": "CLI 參數",
             "914c8f6ac2": "自訂命令",
             "cce2cbd01d": "選擇代理程式",
@@ -16457,7 +15947,6 @@
           "642a43c139": "巢狀存放庫掃描限制",
           "574eb5408b": "顯示部分掃描結果。",
           "03e9beab7b": "掃描提前停止。",
-          "milliseconds": "{{count}} ms",
           "seconds_other": "{{count}} 秒",
           "folderLevels_other": "{{count}} 層資料夾",
           "repositories_other": "{{count}} 個存放庫",
@@ -16467,7 +15956,6 @@
         "RepoCombobox": {
           "b3e15f4525": "新增專案",
           "b4a235e886": "新增專案",
-          "3639fd9da2": "SSH",
           "e7ed739236": "沒有專案/資料夾與你的搜尋符合。",
           "a0c48f5f29": "搜尋專案/資料夾...",
           "116812151a": "新增專案…"
@@ -16476,14 +15964,12 @@
           "icon": {
             "0ad395d475": "盒子",
             "857977b901": "形狀",
-            "b1b8d99fc4": "AI",
             "137bdb1856": "指標",
             "d202c659a3": "設計",
             "c4fd14299d": "公司",
             "4ab9433660": "工作",
             "febfbe0cd5": "工具",
             "ecf63ec3ef": "啟動",
-            "31826b712e": "API",
             "70bef15d40": "圖層",
             "b5fac337aa": "計算",
             "d37b4e2641": "伺服器",
@@ -16526,7 +16012,6 @@
         "pet": {
           "models": {
             "7433516faf": "格雷姆林",
-            "a84d5677ff": "OpenCode",
             "2528586aa7": "克勞迪諾"
           }
         }
@@ -16551,7 +16036,6 @@
           "04ef416712": "新增 Linear 存取",
           "dd9c186a8b": "新增工作區存取權限",
           "c91a5782f1": "已連線",
-          "27743304b1": "Linear",
           "af69f42372": "按 Enter 執行 GitHub CLI 身分驗證。瀏覽器或裝置流程完成後重新檢查 GitHub。",
           "f9d2e12d17": "GitHub 登入命令",
           "6d469169f2": "GitHub 設定",
@@ -16560,7 +16044,6 @@
           "c1547656f0": "檢查…",
           "8405043962": "需要登入",
           "5c115cb713": "CLI 未安裝",
-          "217beb0658": "GitHub",
           "4983ae7433": "使用個人 API 金鑰新增 Linear 存取權限。完全存取金鑰可顯示金鑰所有者可存取的全部團隊。",
           "d6e5dba05a": "登入",
           "0b4a7d23ab": "登入",
@@ -16587,7 +16070,6 @@
         "OnboardingFlow": {
           "1b5e182e9f": "歡迎使用 Mio",
           "adaa0aa627": "前往入門步驟 {{value0}}：{{value1}}",
-          "a249f81538": "Mio",
           "277ba45540": "Mio 入門引導",
           "97c42cda00": "安裝 GitHub CLI 以：",
           "ae3b00ca82": "設定 GitHub 任務",
@@ -16641,15 +16123,12 @@
           }
         },
         "WindowsTerminalStep": {
-          "powerShell": "PowerShell",
           "powerShellPwsh": "在可用時使用 PowerShell 7+，否則改用 Windows PowerShell。",
           "powerShellInbox": "使用每個受支援的 Windows 安裝中都提供的 Windows PowerShell。",
           "commandPrompt": "命令提示字元",
           "commandPromptDescription": "以經典 cmd.exe 行為開啟新的終端機窗格。",
-          "gitBash": "Git Bash",
           "gitBashDescription": "使用 Git for Windows 的 bash.exe 進行 Unix 風格的 shell 工作流程。",
           "gitBashUnavailable": "已選擇，但此電腦未偵測到 Git Bash。",
-          "wsl": "WSL",
           "wslDescription": "在 Windows Subsystem for Linux 的預設環境中啟動新的終端機窗格。",
           "wslUnavailable": "已選擇，但此電腦未偵測到 WSL。",
           "rightClickPaste": "右鍵按一下時貼上",
@@ -16703,9 +16182,6 @@
             "2c69728c2a": "在瀏覽器中開啟連結",
             "6f07a18604": "名稱",
             "2e4c7c95fe": "分支",
-            "2cfc6be192": "GitLab",
-            "7a47af0565": "Linear",
-            "0a180280bd": "GitHub",
             "b3c60c2b7c": "智慧",
             "26824f60dd": "全部",
             "6fad211c66": "已關閉",
@@ -16737,9 +16213,7 @@
             "openSettings": "設定",
             "retryJira": "重試",
             "searchJira": "搜尋 Jira 議題或貼上議題 URL",
-            "jiraMode": "Jira",
             "jiraSelectBindFailed": "無法關聯此 Jira 議題。請選擇符合的網站或重新連線 Jira，然後重試。",
-            "emoji": "Emoji",
             "loadingLinearIssue": "正在載入 Linear 議題…",
             "linearLoginUnreadableTitle": "重新連線至 Linear",
             "linearLoginUnreadableBody": "無法讀取已儲存的 Linear 登入資訊。請在「設定」中重新連線。",
@@ -16799,8 +16273,6 @@
           "3960f5c339": "第 2 步（共 2 步）",
           "3241f3c26a": "安裝 QR Code",
           "aa97420ba4": "複製安裝連結",
-          "ac1eb64952": "Android",
-          "711e6f4b47": "iOS",
           "e75647ace0": "用手機相機掃描此下載 QR 碼。已經安裝 Mio Mobile？繼續到第 2 步查看配對 QR 碼。",
           "0d9b33299e": "下載 App。",
           "92ddfdfa1f": "第 1 步（共 2 步）",
@@ -16809,7 +16281,6 @@
           "34f878d04f": "撤銷 {{value0}}",
           "94829abdb1": "已配對",
           "266c18c105": "開啟 Mio Mobile 從上次中斷的地方繼續，或配對其他裝置。",
-          "5410d55d79": "Mio Mobile",
           "10d27b4cba": "開始使用",
           "da1d5e5ed0": "可用於",
           "ec0607bf66": "支援的手機平台",
@@ -16874,17 +16345,14 @@
           "HomeSlide": {
             "a4c3f7b7aa": "任務",
             "cf3f98fa3f": "已斷開連線",
-            "19c212e25e": "MacBook Pro",
             "2f1a1d10c4": "電腦",
             "af761a0c0d": "設定",
-            "5d94e8ddcc": "Mio",
             "dc1f3f5535": "繼續上次的工作",
             "c2a0215163": "等待輸入",
             "0c14dac908": "2 分鐘前",
             "609517273b": "工作中",
             "005afbad3d": "剛剛",
             "04a94cadee": "40 個工作樹 · 5 個使用中",
-            "b5308d5e2c": "M1 Mini",
             "aefd110ea5": "配對電腦",
             "d08ee9c466": "新工作區",
             "aa44b4a6b2": "瀏覽你的議題與審查",
@@ -16908,7 +16376,6 @@
             "22971156df": "存放庫",
             "17f9e0d226": "最近的",
             "0e3e809a4b": "篩選",
-            "b4271864bd": "MacBook Pro",
             "cefd048225": "返回"
           }
         },
@@ -16976,7 +16443,6 @@
                 "a2f68645ac": "重新整理 GitLab API 預算",
                 "2f9c16d6c3": "Mio 透過 GitLab CLI 使用 REST。",
                 "14e144f7a7": "GitLab API 預算",
-                "0a891e8935": "REST API",
                 "953f7c6062": "此 GitLab 主機未回傳速率限制標頭。",
                 "budget_scope_prefix": "預算範圍",
                 "resetUnknown": "未知",
@@ -17067,20 +16533,12 @@
             "59ae327405": "入門版",
             "9e0f530390": "定價",
             "0ce7c24b4d": "處理中…",
-            "f2034c4930": ">",
-            "6e4616d039": "Claude",
             "0f8481e1a7": "傳送給 Claude",
             "3d2352f94b": "描述一下變化……",
-            "d8856b604a": "div.pricing-grid > div.card.starter:nth-of-type(1) > a.cta",
-            "7da6eed7bf": "localhost:3000",
             "0a2bd01c02": "新瀏覽器分頁",
             "04096318ab": "終端機 1",
             "eb88125c6f": "✓ 已驗證 — 免費試用仍然有效。",
-            "051c97d15a": ".pp-card[data-card=\"starter\"] .pp-cta",
-            "4fa59ca545": "✓ 更新",
-            "1bec24acc1": "@keyframes browserFlash { 0% { opacity: 0; } 20% { opacity: 0.85; } 100% { opacity: 0; } } @keyframes browserTabIn { from { opacity: 0; transform: translateY(-2px); } to { opacity: 1; transform: none; } } @keyframes browserViewIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }",
-            "73bbb46073": "/pricing",
-            "f39be6ca14": "/signup"
+            "4fa59ca545": "✓ 更新"
           },
           "BrowserUseSkillSetupCard": {
             "cbc45022d4": "使代理程式能夠在 Mio 瀏覽器中導覽和驗證頁面。",
@@ -17102,9 +16560,7 @@
             "95f0c3a46f": "在新機器上對安裝流程進行煙霧測試。",
             "22ae7b4d9d": "給團隊的一句簡短說明——在發布前彙總剩餘工作。",
             "5a55c00a81": "推出計畫",
-            "218503f9f3": "自動儲存",
-            "cda56c5915": "notes / launch-plan.md",
-            "e16479c1c5": "[data-slash-menu] [data-slash-row].slash-active { background: rgba(24,24,27,0.07); box-shadow: inset 0 0 0 1px rgba(24,24,27,0.06); } [data-md-active-line][data-role=\"active\"] { color: rgb(113 113 122); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px; } [data-md-active-line][data-role=\"h1\"] { color: inherit; font-family: inherit; font-size: 18px; font-weight: 700; letter-spacing: -0.01em; line-height: 1.2; margin-top: 6px; } [data-md-caret] { display: inline-block; width: 1.5px; height: 1em; background: currentColor; vertical-align: -2px; margin-left: 1px; animation: md-caret-blink 1.05s steps(1) infinite; } @keyframes md-caret-blink { 0%, 50% { opacity: 1 } 51%, 100% { opacity: 0 } } @keyframes md-block-in { from { opacity: 0; transform: translateY(-2px); } to { opacity: 1; transform: none; } } @keyframes md-cursor-ripple { 0% { transform: scale(0.4); opacity: 0.9; } 100% { transform: scale(1.4); opacity: 0; } } [data-clicking=\"1\"] [data-cursor-ripple] { animation: md-cursor-ripple 460ms ease-out forwards; }"
+            "218503f9f3": "自動儲存"
           },
           "FeatureWallBody": {
             "25ec5356d6": "設定"
@@ -17130,7 +16586,6 @@
             "00078a6134": "在設定中檢視",
             "14327073cc": "儲存",
             "88469e926b": "設定指令碼",
-            "5c5b65044e": "pnpm install",
             "a7463915b6": "無法儲存設定指令碼",
             "6299297dac": "設定指令碼已儲存",
             "f0bbf7da77": "嘗試一下",
@@ -17144,8 +16599,6 @@
             "209713d3c7": "可選"
           },
           "ReviewNotesAnimatedVisual": {
-            "5dbd27c4c2": "Codex",
-            "09094f25e2": "Claude Code",
             "294aaff104": "傳送備註至",
             "ea4e45b71b": "新增備註",
             "271ea0cbf3": "取消",
@@ -17155,13 +16608,11 @@
           },
           "ReviewPRViewAnimatedVisual": {
             "7c2808ecff": "截斷的情況，再進行合併。",
-            "c2062da7ec": "stderr",
             "6f4c2d7cb7": "新增測試案例以涵蓋",
             "71828fba75": "我們可以將失敗的命令包含在診斷酬載中嗎？",
             "fb1a856b6d": "開啟",
             "7a8b896e11": "留言",
             "ca36f7b27c": "通過",
-            "25f6838e43": "lint",
             "2ef0b97954": "型別檢查",
             "8ed213397c": "執行中",
             "d340c052fb": "驗證",
@@ -17183,7 +16634,6 @@
             "3774b80eae": "描述",
             "07da9245cc": "PR 標題",
             "54a093c52d": "標題",
-            "3b9b96d6a6": "main",
             "ce7d5d3a18": "基礎分支",
             "e4473d438f": "用 AI 產生",
             "c30cd930ff": "建立 PR",
@@ -17204,25 +16654,17 @@
           },
           "WorkbenchAnimatedVisual": {
             "633a91e358": "思考中…",
-            "932c4b3a97": ">",
             "ca2cfbf188": "向下分割終端機",
             "e370fa8c2b": "向右分割終端機",
-            "b85eab49dd": "src/auth/session.ts",
             "99f5224f1e": "編輯",
-            "0d93c298a7": "throw src/auth",
-            "17cfdc3344": "Grep",
             "9923847785": "讀",
             "c0eb94125e": "審查身分驗證的邊界情況",
             "431ca9842a": "Claude Code 工作階段已啟動",
-            "000106adfe": "claude",
             "7d9f1d5f7d": "（0.8 秒）",
             "944199e54a": "› 購物車總額更新",
-            "623881d72e": "checkout.spec.ts",
             "5c5cbd783f": "（1.2 秒）",
             "3261c6853b": "› 可以登入",
-            "defe550fe2": "login.spec.ts",
             "0b20782e0f": "使用 4 個工作行程執行 12 項測試",
-            "4371cc9931": "pnpm playwright test",
             "16877e038d": "向下分割",
             "a2b114dad0": "向右分割 ·",
             "0bc9ad0cd1": "同一窗格：",
@@ -17280,14 +16722,6 @@
             }
           },
           "review": {
-            "animated": {
-              "visual": {
-                "shared": {
-                  "e7894927a2": "Codex",
-                  "9deecb021c": "Claude"
-                }
-              }
-            },
             "notes": {
               "diff": {
                 "rows": {
@@ -17306,9 +16740,7 @@
                 "childPr2Name": "PR 2/2: withSession 中介軟體"
               },
               "StatusesPage": {
-                "2f549fc0ba": "src/auth/session.test.ts",
                 "139e3d7458": "已更新",
-                "7b26349cb2": "pnpm migrate latest",
                 "78f0318ac1": "想要執行",
                 "79971d1539": "重新設計身分驗證流程"
               },
@@ -17331,8 +16763,7 @@
                 "05ce4ecdd3": "已用 38%",
                 "0470aaed99": "每週",
                 "f421abf962": "工作階段",
-                "5e45fb1238": "更新於 1 分鐘前",
-                "6a4b1d3c38": "Codex"
+                "5e45fb1238": "更新於 1 分鐘前"
               }
             }
           },
@@ -17350,7 +16781,6 @@
             "33b650af52": "連線至團隊用來追蹤工作的服務。Mio 會在啟動工作區時自動附上議題標題、連結和上下文。",
             "list_end": "，以及",
             "list_pair": " 和 ",
-            "list_mid": ", ",
             "code_host_tasks_caption": "程式碼託管平台的議題也可以作為任務使用。",
             "review_step_title": "在代理程式工作時檢視 PR 狀態",
             "review_step_description": "連線至審查服務提供者，讓 Mio 顯示 PR 或 MR 狀態、檢查和審查。",
@@ -17388,7 +16818,6 @@
         },
         "tips": {
           "CliFeatureTipVisual": {
-            "badb4fc342": ">",
             "22e62f3bab": "Claude Code 工作階段已啟動"
           },
           "CmdJPaletteTipDialog": {
@@ -17733,7 +17162,6 @@
           "27e064e2db": "下移儲存格",
           "fd8ac707bc": "上移儲存格",
           "3e4cbf15ea": "原始",
-          "1833dbbc43": "Markdown",
           "7005960d73": "程式碼",
           "8dbe39a152": "更多儲存格操作",
           "fa8fd99cf1": "儲存格型別",
@@ -17820,7 +17248,6 @@
           "8f4d2c1a9b": "調整目錄大小"
         },
         "MarkdownTemplatePicker": {
-          "22cd94426f": "untitled.md",
           "6e2e6c04ad": "空白 Markdown",
           "df667919ca": "沒有符合的範本。",
           "22fd4890ad": "搜尋範本...",
@@ -17888,29 +17315,8 @@
         "RichMarkdownCodeBlock": {
           "232d9ed853": "已複製",
           "c72beafc0f": "複製程式碼",
-          "74eab1d9b2": "YAML",
-          "5ef5605cb7": "XML",
-          "88d777bc07": "TypeScript",
-          "9e384d48dc": "Swift",
-          "3009f722b9": "SQL",
           "d01f55be57": "shell",
-          "5af8251002": "SCSS",
-          "e72e6b03f4": "Rust",
-          "96182a2f64": "Ruby",
-          "2391f9cda9": "Python",
-          "89d6cc14fb": "Mermaid",
-          "983b9576b4": "Markdown",
-          "bcb236e2d8": "Kotlin",
-          "78eba32de4": "JSON",
-          "a209c57063": "JavaScript",
-          "36536ad539": "Java",
-          "8c4a3fa02d": "HTML",
-          "706fd85738": "GraphQL",
-          "edfcc64182": "Go",
           "bf6ee5caaa": "差異",
-          "026653f21f": "CSS",
-          "4daed43ae3": "C++",
-          "4227cf50fe": "Bash",
           "13822cdfda": "純文字"
         },
         "RichMarkdownDocLinkMenu": {
@@ -18145,7 +17551,6 @@
           "copyOutput": "複製輸出"
         },
         "CheckRunJobs": {
-          "5a8e1d4f23": " · ",
           "copy": "複製作業",
           "stepsSucceeded_other": "{{count}} 個成功",
           "stepsSkipped_other": "{{count}} 個已略過",
@@ -18393,7 +17798,6 @@
           "launchConfigHeading": "啟動配置",
           "launchConfigTitle": "除錯啟動配置",
           "modeAttach": "Attach（附加執行中處理程序）",
-          "modeLabel": "模式",
           "modeLaunch": "Launch（啟動目前檔案）",
           "pausedOnException": "因例外狀況暫停",
           "noFrames": "無堆疊框架",
@@ -18536,7 +17940,6 @@
       "crash": {
         "report": {
           "CrashReportDialog": {
-            "835037edc9": "Mio",
             "8e24fe4f75": "已傳送當機報告。",
             "8b8473c544": "已複製當機報告。",
             "765591798d": "正在檢查當機報告...",
@@ -18894,7 +18297,6 @@
             "copyImageAddress": "複製圖片網址",
             "searchSelection": "使用 {{value0}} 搜尋「{{value1}}」",
             "inspect": "檢查",
-            "devToolsTitle": "DevTools",
             "devToolsDockRight": "停駐於右側",
             "devToolsDockBottom": "停駐於底部",
             "devToolsUndock": "在獨立視窗中開啟",
@@ -18943,7 +18345,6 @@
             "9098b118ab": "頁",
             "accessibleNameOpenQuote": "「",
             "eb98a0971a": "」",
-            "d053db279d": "role=",
             "a759d8f866": "選定的元素",
             "9c6ce0632a": "所選元素螢幕截圖",
             "50f7114f99": "附加前請先審查內容。擷取的頁面上下文可能包含可見的網站內容。",
@@ -19097,7 +18498,6 @@
           "b28b140eaf": "工作區",
           "0d17f4ca8f": "選擇專案",
           "02d351877e": "專案",
-          "a4ac8fcc62": "/goal",
           "827b25a81e": "支援技能、檔案路徑和內建命令，例如",
           "6d778190b7": "每週執行相依性稽核並總結有風險的變更。",
           "058c23cb3f": "提示詞",
@@ -19136,7 +18536,6 @@
           "c820119736": "1 分鐘",
           "51e28cdad9": "30 秒",
           "bb2dfb3629": "逾時",
-          "99a577306c": "gh pr list --json number -q '.[0].number'",
           "c2a762a180": "預檢查"
         },
         "AutomationRunHistory": {
@@ -19252,7 +18651,6 @@
           "5820648765": "上次",
           "20fd7a3a15": "下次",
           "c6695e6fbd": "外部自動化",
-          "5524365227": "OpenClaw",
           "2b0adbce21": "已暫停",
           "b3feba84c7": "已啟用",
           "92405f1431": "不可用",
@@ -19553,7 +18951,6 @@
         },
         "usage": {
           "tokensAndCost_other": "{{tokens}} token · {{cost}}",
-          "costUnavailable": "—",
           "spent": "已花費 {{spend}}",
           "tokens_other": "{{tokens}} token"
         },
@@ -19749,18 +19146,14 @@
             "79e7aaed39": "取消",
             "7b3967c12f": "Atlassian API 權杖",
             "3d81bf3ab3": "API 權杖",
-            "e91b9a4073": "you@example.com",
             "2849ddb295": "Atlassian 信箱",
-            "70fcd360c4": "https://example.atlassian.net",
             "e176f9d0c5": "Jira Cloud 網站 URL",
             "d785c42b8b": "使用 Jira Cloud 網站 URL、Atlassian 信箱和 API 權杖來瀏覽議題。",
             "8388bdea2b": "連線 Jira 網站",
             "2e2b69e48e": "使用自行架設的 Jira 基底 URL 和個人存取權杖來瀏覽議題。",
             "b67e919bd5": "Jira 執行個體類型",
-            "17787d6e4b": "Atlassian Cloud",
             "bc7a831773": "自行架設",
             "3489e186d6": "Jira 網站 URL",
-            "cbc27fa599": "https://jira.example.com",
             "730d973bae": "個人存取權杖",
             "8b9c7b9e7b": "Jira 個人存取權杖",
             "ccfb086d3e": "在 Jira 個人資料的「個人存取權杖」中建立個人存取權杖。",
@@ -19940,7 +19333,6 @@
         "statusConnecting": "正在連線",
         "statusConnectionIssue": "連線問題",
         "statusDisconnected": "已中斷連線",
-        "hostStatus": "{{host}} {{status}}",
         "availabilityTitle": "可用性：{{hosts}}",
         "statusProvisioning": "佈建中",
         "statusSuspended": "已暫停",
@@ -20039,8 +19431,7 @@
             "rect": "矩形",
             "text": "文字"
           },
-          "undo": "復原",
-          "widthOption": "{{value0}} px"
+          "undo": "復原"
         },
         "grab": {
           "errorNotReady": "此頁面尚未準備好進行元素選擇。",
@@ -20219,8 +19610,6 @@
           "loading": "正在載入成品"
         },
         "expiredCompact": "已過期",
-        "typeMarkdown": "Markdown",
-        "typeHtml": "HTML",
         "ArtifactListFilterMenu": {
           "clearFilters": "清除篩選",
           "any": "不限時間",
@@ -20340,7 +19729,6 @@
         "1f6b2c9d4e": "重新登入後可使用的功能",
         "8d2e4f7a1b": "成品分享",
         "2c9a5b6e8d": "發布 HTML 和 Markdown 檔案，並在 Mio 中管理所有共用連結。",
-        "6e3f1a9c5b": "Mio Relay",
         "4b7d2e8f1a": "透過行動網路或任何 Wi-Fi 將 Mio Mobile 連線到此桌面。",
         "9a4c6b2d7e": "技能分享",
         "3d8e5f1b9c": "透過不公開列出的連結分享技能，並在你使用的任何電腦安裝。",
@@ -20378,7 +19766,6 @@
         "466c1b12ce": "為此 JQL 查詢命名，以便快速存取。",
         "e4c2f52972": "名稱",
         "0ab71bb840": "已有同名的已儲存篩選器。",
-        "42ce360813": "JQL",
         "7b21c59a26": "刪除篩選器",
         "a62f9db53d": "取消",
         "c77189bc0c": "更新篩選器",
@@ -20560,7 +19947,6 @@
           "nodePromptPlaceholder": "该节点的专属提示词 / 指令...",
           "saveNodeYaml": "保存到 YAML",
           "applyNode": "应用",
-          "modeAgent": "AI Agent",
           "modeCli": "CLI 命令",
           "browseFolder": "選擇本機資料夾...",
           "deleteNode": "刪除",
@@ -20586,9 +19972,7 @@
           "tplAcceptDesc": "審查改動並確認通過",
           "tplAcceptLabel": "Diff 驗收",
           "tplAnalyzeDesc": "拆解需求並定位目標檔案",
-          "tplAnalyzeLabel": "需求分析",
           "tplCliDesc": "執行本機 Shell 命令（不消耗模型）",
-          "tplCliLabel": "CLI 命令",
           "tplCommitDesc": "依 Harness 規範提交變更",
           "tplCommitLabel": "規範提交",
           "tplImplementDesc": "在工作區完成程式碼修改",
@@ -20638,7 +20022,6 @@
           "ciDesc": "运行 Lint、类型检查与受影响测试",
           "fixCi": "修复 CI",
           "fixCiDesc": "针对 CI 失败项自动定位并修复至通过",
-          "review": "Code Review",
           "reviewDesc": "审查代码质量、边界条件与 diff 规范",
           "commit": "提交代码",
           "commitDesc": "校验改动并生成规范 Commit 提交"
@@ -20653,9 +20036,7 @@
           "presetCustom": "自定义",
           "commitPerFeature": "每功能必提交",
           "commitStyle": "Commit 规范",
-          "preCommitGate": "提交前门禁",
-          "presetGoogleCl": "Google CL",
-          "triggerLabel": "Harness: {{preset}}"
+          "preCommitGate": "提交前门禁"
         }
       },
       "railPage": {
@@ -20710,14 +20091,10 @@
     "i18n": {
       "hostedReview": {
         "copy": {
-          "f0a4b8c2d1": "PR",
           "e9f3a7b1c0": "PR",
           "d8e2f6a0b9": "PR",
-          "c7d1e5f9a8": "GitHub",
-          "c4e8f1a2b9": "MR",
           "b3d7e0f1a8": "合併請求",
-          "a2c6d9e0f7": "合併請求",
-          "91b5c8d7e6": "GitLab"
+          "a2c6d9e0f7": "合併請求"
         }
       }
     },
@@ -20821,7 +20198,6 @@
         "stepTooltip": {
           "agent": "預設代理程式",
           "theme": "外觀",
-          "windowsTerminal": "Windows Terminal",
           "notifications": "通知",
           "integrations": "整合",
           "agentSurface": "聊天或終端機"
@@ -21309,7 +20685,6 @@
         "searchModels": "搜尋模型…",
         "noModelsMatch": "沒有符合搜尋條件的模型。",
         "toggleOption": "切換{{value0}}",
-        "pillAccessibleName": "{{value0}} {{value1}}",
         "sentNotConfirmed": "已傳送給代理程式 — 尚未確認",
         "setWhenSessionStarts": "將於工作階段開始時設定。",
         "availableAfterSessionStarts": "工作階段開始後可用。",
@@ -21325,8 +20700,7 @@
           "max": "最大",
           "ultra": "極致",
           "standard": "標準",
-          "off": "關閉",
-          "ultracode": "Ultracode"
+          "off": "關閉"
         },
         "pendingAttachmentLimit": "等待附加的檔案過多。請先完成訊息，再附加更多檔案。",
         "viewAttachment": "檢視圖片",
@@ -21374,7 +20748,6 @@
         "agents": "代理程式",
         "recent": "最近",
         "permissionAppliesNextMessage": "{{saved}} 將從下一則訊息生效；目前使用 {{active}}",
-        "modelAndEffortValue": "{{model}} · {{effort}}",
         "modelAndEffort": "模型與推理強度",
         "modelsLoading": "正在載入模型…",
         "signInForModels": "登入後即可查看可用的模型。",
@@ -21786,7 +21159,6 @@
           "task": "任務"
         },
         "unnamedRecipient": "一個代理程式",
-        "recipientName": "{{name}}",
         "event": {
           "followedUp": "已傳送後續訊息",
           "update": "更新",
@@ -22117,7 +21489,6 @@
         "failedDetail": "聊天未變更。請再試一次。",
         "commandWorking": "{{agent}} 回覆期間無法建立分支。回覆結束後，請再次執行 /fork。",
         "mark": "分支 ·",
-        "markedName": "{{mark}} {{name}}",
         "accessibleName": "分支：{{name}}",
         "sourceTooltip": "{{name}} 的分支",
         "unknownSourceTooltip": "另一個聊天的分支",
@@ -22193,7 +21564,6 @@
       },
       "connectorAsker": {
         "anApp": "某個應用程式",
-        "directMessage": "{{source}} DM",
         "earlierMessages": "討論串中有 {{count}} 則較早的訊息",
         "earlierMessages_other": "討論串中有 {{count}} 則較早的訊息",
         "groupMessage": "{{source}} 群組 DM",
@@ -22286,7 +21656,6 @@
       },
       "sideChat": {
         "description": "在此聊天旁的分支中提出旁支問題",
-        "argumentHint": "<question>",
         "pill": "旁支聊天",
         "placeholder": "提出旁支問題",
         "notReady": "旁支聊天尚未就緒。請稍後再試。",
@@ -22329,11 +21698,6 @@
         "waitOver": "等待結束",
         "scheduled": "已排程",
         "runNow": "立即執行",
-        "github": "GitHub",
-        "slack": "Slack",
-        "linear": "Linear",
-        "webhook": "Webhook",
-        "gmail": "Gmail",
         "calendar": "日曆",
         "instructions": "指示",
         "event": "事件",
@@ -22347,8 +21711,6 @@
         "reusedFrom": "重複使用的事件：{{what}} · 發生於 {{time}}",
         "whatOn": "{{what}}（{{where}}）",
         "whatIn": "{{what}}（{{where}}）",
-        "whatAt": "{{what}} · {{where}}",
-        "factsAt": "{{facts}} · {{time}}",
         "someoneWrote": "有人寫道",
         "personWrote": "{{name}} 寫道",
         "callerSent": "呼叫端傳送的內容",
@@ -22450,10 +21812,8 @@
         "offUnavailable": "僅限 Mio · 討論串無法使用",
         "offNotInChannel": "僅限 Mio · 不在頻道中",
         "off": "僅限 Mio",
-        "shortDm": "Slack DM",
         "shortChannel": "{{channel}} 討論串",
         "shortThread": "Slack 討論串",
-        "headingDm": "Slack DM",
         "headingChannel": "{{channel}} 中的 Slack 討論串",
         "headingThread": "Slack 討論串",
         "detailUnavailable": "此 Slack 討論串已被刪除，或其頻道已封存。",
@@ -22623,7 +21983,6 @@
         "stopSubagentsAndCommands": "停止子代理和命令",
         "workersKeepRunning": "工作者會繼續執行",
         "clearFailedWorkers": "清除失敗的工作者",
-        "mixedCount": "{{workers}} · {{commands}}",
         "mixedCountSpoken": "{{workers}}，{{commands}}"
       },
       "webhookSetup": {
@@ -22703,7 +22062,6 @@
         "resetUnknown": "重設時間未知",
         "continuesAt": "將於 {{time}} 繼續",
         "autoContinuesAt": "將於 {{time}} 自動繼續",
-        "srSummary": "{{sentence}} {{status}}",
         "canContinueAt": "可於 {{time}} 繼續",
         "titleWeeklyReached": "{{agent}} 已達每週上限",
         "titleExtraUsageReached": "{{agent}} 已達額外用量上限",
@@ -22752,8 +22110,7 @@
           "finish": "完成",
           "openAgain": "再次開啟",
           "addressLabel": "登入頁面網址",
-          "unfinished": "登入尚未完成。請先在開啟的頁面上完成登入，再按下「完成」。",
-          "pastePlaceholder": "http://localhost:…"
+          "unfinished": "登入尚未完成。請先在開啟的頁面上完成登入，再按下「完成」。"
         },
         "manage": "管理 MCP 伺服器",
         "title": "MCP 伺服器",
@@ -22821,10 +22178,6 @@
     },
     "workspace": {
       "cleanup": {
-        "presentation": {
-          "gitlabMergeRequestNumber": "MR #{{value0}}",
-          "githubPullRequestNumber": "PR #{{value0}}"
-        },
         "browse": {
           "noSizes": "尚未測量工作區大小。",
           "noSizesDescription": "測量磁碟用量後會顯示大小。",
@@ -22836,7 +22189,6 @@
           "clearFilters": "清除篩選",
           "checkingGit": "正在檢查 Git 狀態：剩餘 {{value0}} 項",
           "facet": {
-            "git": "Git",
             "review": "審查",
             "ticket": "工單",
             "location": "位置",
@@ -22852,7 +22204,6 @@
           "branchQuery": "分支包含",
           "prunable": "可修剪",
           "locked": "已鎖定",
-          "reviewPresence": "PR / MR",
           "reviewProvider": "提供者",
           "ticketPresence": "已連結工單",
           "host": "主機",
@@ -22897,7 +22248,6 @@
             "host": "主機",
             "workspaceStatus": "狀態",
             "agent": "代理程式",
-            "git": "Git",
             "ahead": "領先",
             "behind": "落後",
             "branch": "分支",
@@ -22927,7 +22277,6 @@
           },
           "ticket": {
             "workItem": "工作項目",
-            "linear": "Linear",
             "issue": "議題"
           },
           "triState": {
@@ -22971,7 +22320,6 @@
             "kind": {
               "status": "狀態",
               "agent": "代理程式",
-              "git": "Git",
               "review": "審查",
               "reviewState": "審查狀態",
               "reviewProvider": "提供者",
@@ -23062,7 +22410,6 @@
           "reviewLabel": "審查",
           "statusLabel": "狀態",
           "signalsLabel": "訊號",
-          "projectOnHost": "{{project}} · {{host}}",
           "notGit": "不是 Git 工作區。請改為從 Mio 中移除該專案。",
           "unreachable": "無法連線 {{host}}。重新連線後即可刪除，或將其從 Mio 中移除。",
           "mainCheckout": "無法刪除專案的主要簽出。",
@@ -23088,7 +22435,6 @@
         },
         "runCard": {
           "title": "正在刪除工作區",
-          "progress": "{{done}}/{{total}}",
           "dismiss": "關閉",
           "show": "顯示"
         },
@@ -23151,7 +22497,6 @@
         }
       },
       "atRiskLocalFiles": {
-        "namesWithCount": "{{names}} +{{value0}}",
         "namesAndMore": "{{names}} 等檔案"
       }
     },
@@ -23249,7 +22594,6 @@
         },
         "claudeCodeThemeSync": {
           "description": "這台電腦上的 Claude Code 會使用你的終端機配色，並即時跟隨主題變更，包括在 Mio 之外。關閉此選項會還原你先前的 Claude Code 主題。在 Claude Code 中選擇主題會停止同步。",
-          "claude": "claude",
           "9353305ea6": "讓 Claude Code 與終端機主題一致"
         }
       },
@@ -23271,11 +22615,9 @@
         "queueSearchQueue": "佇列",
         "queueSearchSteer": "立即傳送",
         "shellEnvSearchVariables": "環境變數",
-        "shellEnvSearchPath": "PATH",
         "shellEnvSearchProxy": "代理",
         "idleStopTitle": "閒置多久後停止代理",
         "idleStopCopy": "聊天閒置達到此時長後，結束該聊天的代理以釋放記憶體。聊天會保留，你傳送下一則訊息時代理會重新啟動。如果代理在輪次之間仍會在背景繼續工作，請選擇「永不」。",
-        "idleStopSearchIdle": "idle",
         "idleStopSearchTimeout": "逾時",
         "idleStopSearchKeepAlive": "保持運作",
         "idleStopNever": "永不",
@@ -23307,11 +22649,9 @@
         "usageLimitContinueToggleLabel": "切換用量上限重設時自動繼續聊天",
         "usageLimitContinueUnsupported": "請更新 {{host}} 上的 Mio，才能在該主機上變更此設定。",
         "usageLimitContinueUpdateFailed": "無法更新 {{host}} 上的設定。",
-        "openedPullRequestsSearchPr": "PR",
         "ciResultLinesTitle": "CI 結果行",
         "ciResultLinesCopy": "代理程式建立或推送過提交的 PR 完成 CI 時，在聊天中顯示一行結果。",
-        "ciResultLinesSearchChecks": "檢查",
-        "ciResultLinesSearchPr": "PR"
+        "ciResultLinesSearchChecks": "檢查"
       },
       "voice": {
         "dictationLanguage": {
@@ -23388,8 +22728,6 @@
           "personalScope": "在所有儲存庫中使用。",
           "scope": "術語範圍",
           "personal": "個人 · {{total}}",
-          "repo": "{{repo}} · {{total}}",
-          "heardAsChip": "← {{heardAs}}",
           "remove": "移除 {{term}}",
           "term": "詞語或片語",
           "heardAs": "聽成（選填）",
@@ -23458,9 +22796,7 @@
           "title": "OpenAI 相容供應商",
           "description": "只有在選取 OpenAI 相容模型時，音訊才會傳送到此服務。適用於 Groq、Mistral、OpenAI 和本機伺服器。",
           "baseUrl": "基礎 URL",
-          "baseUrlPlaceholder": "https://api.groq.com/openai/v1",
           "model": "模型",
-          "modelPlaceholder": "whisper-large-v3-turbo",
           "apiKey": "API 金鑰",
           "keySaved": "已儲存的金鑰會保留",
           "keyOptional": "本機伺服器可不填",
@@ -23618,8 +22954,7 @@
           "unchanged": "未變更",
           "inactive": "閒置",
           "automationRun": "自動化執行",
-          "orchestrationWorker": "編排工作者",
-          "mergedNumber": "{{label}} · #{{number}}"
+          "orchestrationWorker": "編排工作者"
         },
         "keep": {
           "pinned": "已固定",
@@ -23641,8 +22976,7 @@
           "waiting": "等待中",
           "notRemovable": "主工作區或資料夾專案",
           "projectOff": "此專案已關閉清理",
-          "rulesOff": "未開啟任何規則",
-          "withDetail": "{{cause}} · {{detail}}"
+          "rulesOff": "未開啟任何規則"
         },
         "trigger": {
           "startup": "啟動時",
@@ -23656,7 +22990,6 @@
           "cleanUp": "清除",
           "delete": "刪除",
           "automatic": "自動",
-          "pullRequest": "PR",
           "inactiveDescription": "數天沒有活動。",
           "stale": "過時",
           "days": "天",
@@ -23666,7 +22999,6 @@
           "activityDescription": "每次清理移除和保留了哪些工作區。",
           "history": "歷史記錄",
           "runs": "執行記錄",
-          "envFile": ".env",
           "manual": "手動",
           "automaticDescription": "自動清理是否開啟、下次執行時間，以及立即執行規則。",
           "runRulesNow": "立即執行規則",
@@ -23847,7 +23179,6 @@
         "askRunSetup": "立即執行設定？",
         "askRunDefaultTabs": "立即執行預設分頁指令？",
         "askRunSetupAndDefaultTabs": "立即執行設定及預設分頁指令？",
-        "yamlSource": "mio.yaml",
         "bothSources": "mio.yaml + 本機",
         "localSource": "本機設定"
       },
@@ -23963,7 +23294,6 @@
         "chooseAgent": "選擇代理程式",
         "closePane": "關閉窗格",
         "files": "檔案",
-        "markdown": "Markdown",
         "mobileEmulator": "手機模擬器",
         "new": "新增",
         "newNamedAgent": "新增 {{agent}} 代理程式",
@@ -24363,7 +23693,6 @@
       "itemsTitle": "工作一覽",
       "groupTitle": "機器人一起合作",
       "pageAnnounce": "第 {{number}} 頁，共 {{count}} 頁：{{title}}",
-      "product": "Mio Bots",
       "groupName": "上線小隊",
       "releaseBot": "發布機器人",
       "reviewBot": "審查機器人",
@@ -24421,14 +23750,11 @@
       "previousPage": "前往上一頁",
       "pageNumber": "第 {{number}} 頁",
       "nextPage": "前往下一頁",
-      "slackAppTag": "APP",
       "taskDesktop": "桌面版設定頁面排版",
       "taskMobile": "行動版設定畫面",
       "taskScreenshots": "截圖測試",
       "taskTypes": "型別錯誤",
       "slackThread": "討論串",
-      "slackChannel": "# mobile",
-      "slackPerson": "Jordan Lee",
       "slackAsk": "設定頁面在行動裝置上顯示有問題。你能處理嗎？",
       "slackTyping": "{{name}} 正在輸入",
       "slackReply": "開始處理了。正在並行執行 4 個代理程式。",
@@ -25062,7 +24388,6 @@
       "description": "搜尋此電腦及任何已配對 Mio 伺服器上代理程式說過或做過的事。",
       "searchDescription": "啟用此電腦與已配對伺服器的工作階段搜尋，或清除搜尋資料。",
       "indexComputers": "搜尋工作階段內容",
-      "serverVersion": "Mio v{{version}}",
       "rowSwitchLabel": "搜尋 {{host}} 上的工作階段",
       "serverOffline": "離線",
       "serverTooOld": "需要更新版的 Mio。",
@@ -25087,8 +24412,6 @@
   "aiVault": {
     "antigravityReferenceDescription": "使用此記錄作為參考繼續新的 Antigravity CLI 對話。",
     "searchHitSourceHost": "在 {{value0}} 上找到",
-    "antigravityIdeToCli": "IDE → CLI",
-    "antigravity2ToCli": "2.0 → CLI",
     "continueInCli": "在 CLI 中繼續",
     "continueInCliNewTab": "在 CLI 分頁繼續",
     "subagents": {
@@ -25348,11 +24671,7 @@
       "saved": "已儲存的 Google 帳戶",
       "remove": "移除",
       "searchDescription": "在執行主機上儲存並選擇 agy 的原生 Google 帳戶。",
-      "title": "Antigravity",
       "keyword": {
-        "antigravity": "antigravity",
-        "agy": "agy",
-        "google": "google",
         "accounts": "帳戶"
       },
       "authMethod": "登入方式",
@@ -25363,17 +24682,12 @@
       "settingsSaveFailed": "Mio 無法儲存 Antigravity 登入設定。請再試一次。",
       "fd47b5a5dd": "Antigravity 帳戶",
       "windowsChanged": "主機的預設帳戶已變更。請選擇已儲存的帳戶以重新套用。",
-      "enterprise": "Gemini Enterprise",
-      "projectPlaceholder": "my-project-id",
-      "locationPlaceholder": "us-central1",
       "personalOption": "你的個人 Google AI 方案",
       "enterpriseOption": "你所屬組織的授權",
       "apiKeyOption": "來自 Google AI Studio 的金鑰",
       "agentPlatformOption": "你的 gcloud 登入（ADC）",
       "apiKey": "Gemini API 金鑰",
-      "agentPlatform": "Google Agent Platform",
       "projectFromGcloud": "取自 gcloud",
-      "locationGlobal": "global",
       "adcHint": "選填。Mio 會使用你的 gcloud 專案和 global 位置。請先執行一次 gcloud auth application-default login。",
       "apiKeySaveFailed": "Mio 無法儲存金鑰。請再試一次。",
       "apiKeySaved": "金鑰已加密儲存在此主機上。",
@@ -25750,18 +25064,11 @@
       "description": "為此工作區關聯審查和任務，並保留筆記。",
       "commentHelp": "支援 Markdown。按 Enter 或 {{shortcut}} 儲存 · Shift+Enter 換行。",
       "kind": {
-        "github_pr": "GitHub PR",
         "github_issue": "GitHub 議題",
         "linear_task": "Linear 任務",
-        "gitlab_mr": "GitLab MR",
         "gitlab_issue": "GitLab 議題",
-        "jira_task_url": "Jira 任務（URL）",
-        "bitbucket_pr": "Bitbucket PR",
-        "azure_devops_pr": "Azure DevOps PR",
-        "gitea_pr": "Gitea PR"
+        "jira_task_url": "Jira 任務（URL）"
       },
-      "mrReference": "MR !{{number}}",
-      "prReference": "PR #{{number}}",
       "issueReference": "議題 #{{number}}",
       "foreignIssue": "此議題屬於另一個存放庫。請新增來自此工作區存放庫的議題。",
       "linkedResult": "已連結",
@@ -25896,7 +25203,6 @@
       "serverLabel": "背景伺服器",
       "windowLabel": "其他 Mio 視窗",
       "instanceLabel": "其他 Mio 執行個體",
-      "processId": "PID {{pid}}",
       "preparingTitle": "正在準備你的更新",
       "preparingSummary": "重新啟動前檢查正在執行的 Mio 執行個體。",
       "later": "稍後",
@@ -26163,7 +25469,6 @@
       "binding": "分頁",
       "agentOwnership": "代理程式歸屬依據",
       "observationTime": "觀測時間",
-      "pid": "PID",
       "idCopied": "已複製 Mio 工作階段 ID",
       "copyFailed": "無法複製 Mio 工作階段 ID",
       "detailsNamed": "{{terminal}} 的詳細資訊",
@@ -26205,7 +25510,6 @@
     "killAllLocal": "結束所有本機工作階段",
     "killFailed": "無法結束終端機。將保留上次觀察到的工作階段。",
     "owner": {
-      "mio": "Mio",
       "agents": "代理程式",
       "otherTerminals": "其他終端機",
       "privateBytes": "Mio、代理程式與終端機的認可記憶體"
@@ -27102,9 +26406,6 @@
       "tile08": {
         "title": "行內審查，回傳給代理程式"
       },
-      "tile09": {
-        "title": "Mio CLI"
-      },
       "tile10": {
         "title": "以鍵盤操作為核心"
       },
@@ -27348,18 +26649,15 @@
       "scopedPlaceholder": "搜尋 bots...",
       "scopedLabel": "搜尋 bots",
       "scopeHint": "輸入 @ 只顯示 bots",
-      "chip": "Bots",
       "chipLabel": "Bots，顯示全部",
       "searchEverything": "在全部內容中搜尋「{{text}}」",
       "noMatch": "沒有符合「{{text}}」的 bots",
       "noBotsYet": "還沒有 bots",
       "filtersPaused": "篩選僅適用於工作區，不適用於 bots",
       "showEverything": "顯示全部",
-      "footerBots": "Bots",
       "matchesPurpose": "與用途相符。",
       "scopedStatus_other": "僅顯示 bots。找到 {{count}} 個結果。",
       "sidebarSearchLabel": "搜尋 bots、工作區和瀏覽器分頁",
-      "section": "Bots",
       "upNext_other": "{{count}} 則新建議"
     },
     "templates": {
@@ -27574,7 +26872,6 @@
         "defaultBot": "處理我的請求的預設機器人",
         "askEachTime": "詢問使用哪個機器人",
         "otherComputer": "另一台電腦上的機器人",
-        "title": "Linear",
         "description": "你在各個工作區中的 Linear 帳戶，讓 Linear 知道哪些請求是你的。",
         "linkedAs": "已連結為 {{name}}",
         "unlink": "取消連結",
@@ -27656,7 +26953,6 @@
           "label": "在議題或 PR 中提及 {{command}} 即可向 {{name}} 提問。例如「{{command}} {{ask}}」，{{name}} 會回覆「{{reply}}」。",
           "commented": "剛剛留言",
           "ask": "審查這個 PR",
-          "bot": "bot",
           "reply": "馬上處理。"
         },
         "connectTitle": "連線 GitHub",
@@ -27675,7 +26971,6 @@
         "defaultBot": "處理我的請求的預設機器人",
         "askEachTime": "詢問使用哪個機器人",
         "otherComputer": "另一台電腦上的機器人",
-        "title": "GitHub",
         "description": "你的 GitHub 帳戶，讓你的機器人知道哪些留言是你的。",
         "linked": "已連結到此 Mio 帳戶",
         "unlink": "取消連結",
@@ -27823,7 +27118,6 @@
       "allHidden": "所有機器人都已暫停並隱藏。"
     },
     "new": {
-      "agentClaude": "Claude Code",
       "hostUnreachable": "無法連線至 {{host}}",
       "hostUpdate": "更新 {{host}} 上的 Mio",
       "hostNoBots": "{{host}} 上的 Mio 尚不支援執行機器人",
@@ -28080,7 +27374,6 @@
       "addedCaption": "已新增",
       "chip": {
         "all": "全部",
-        "composio": "Composio",
         "more": "更多"
       },
       "setUpNamed": "設定 {{name}}",
@@ -28145,7 +27438,6 @@
         "deleted": "這個項目已被刪除。",
         "moreLinks": "另有 {{count}} 個連結",
         "previous": "上一個項目",
-        "place": "{{index}} / {{total}}",
         "next": "下一個項目",
         "loading": "正在載入項目…",
         "subWhere": "事項 {{number}} · {{chat}}",
@@ -28265,13 +27557,11 @@
         "stale": "已停滯",
         "snoozed": "已推遲"
       },
-      "homeChat": "Home Chat",
       "link": {
         "fileIsFolder": "{{path}} 是資料夾",
         "fileOutside": "{{path}} 不在這個機器人的資料夾內",
         "issue": "議題 #{{number}}",
         "notRead": "尚未讀取",
-        "pr": "PR #{{number}}",
         "serverPr": "伺服器上的工作目前不顯示 PR",
         "automation": "自動化",
         "automationOn": "會為這個項目喚醒代理程式",
@@ -28306,7 +27596,6 @@
         "working": "進行中",
         "waiting": "等待中"
       },
-      "tab": "Home",
       "loading": "正在載入事項…",
       "readFailed": "無法讀取項目。",
       "readFailedStale": "無法重新整理項目。顯示的是上次讀取的內容。",
@@ -28403,7 +27692,6 @@
       "waiting": "等待你處理",
       "closedOn": "{{date}} 已關閉",
       "sayHi": "向 {{name}} 打招呼",
-      "home": "Home Chat",
       "handedOverInline": "已移交",
       "fromClosedChatInline": "來自已關閉的聊天",
       "newTag": "新",
@@ -28495,7 +27783,6 @@
     "section": {
       "scrollLeft": "向左捲動 · 隱藏 {{amount}} 個",
       "scrollRight": "向右捲動 · 隱藏 {{amount}} 個",
-      "title": "Bots",
       "newBot": "新機器人",
       "startFromScratch": "從頭開始",
       "emptyCardTitle": "你的 AI 隊友",
@@ -28630,7 +27917,6 @@
         "approve": "在 Slack 中核准",
         "cancel": "取消",
         "viaMio": "{{name}}（透過 Mio）",
-        "app": "APP",
         "sample": "那之後就發布吧",
         "line": "從 Mio 回覆 Slack 討論串時，會以 <picker>{{name}}</picker> 的身分發布",
         "waitingOn": "切換為 {{name}} 需要 {{installer}} 在 Slack 中核准。",
@@ -28848,7 +28134,6 @@
     },
     "connector": {
       "howToAsk": "如何提問",
-      "titleSeparator": " · ",
       "removeFrom": "從 {{place}} 移除…",
       "actions": "{{name}} 操作"
     },
@@ -28868,7 +28153,6 @@
         "signatureValid": "{{sender}} 簽名有效"
       },
       "setUpDraft": "設定一個 Webhook，用於 ",
-      "name": "Webhooks",
       "howToCall": "如何呼叫",
       "howToCallText": "任何工具或指令碼都可以向 Webhook 的 URL 傳送 POST 請求。每個 Webhook 會啟動一個自動化，並將結果傳送到該自動化指定的位置。若要新增，請告訴 {{bot}} <code>設定一個 Webhook，用於…</code>",
       "hooks": "Hook",
@@ -29009,14 +28293,12 @@
         "and": "，而且 "
       },
       "copy": "複製",
-      "url": "URL",
       "hide": "隱藏",
       "reveal": "顯示",
       "copyUrl": "複製 URL",
       "headerKey": "標頭金鑰",
       "copyKey": "複製金鑰",
       "card": {
-        "title": "Webhook",
         "starts": "Webhook · 啟動「{{automation}}」"
       },
       "theBot": "機器人",
@@ -29328,7 +28610,6 @@
       "seeMessage": "檢視訊息",
       "addStep": "加入它建立的資料夾",
       "replyLabel": "它的回覆",
-      "rowDetail": "{{app}} {{kind}}",
       "titleFrom": "從 {{source}} 匯入",
       "import": "匯入",
       "importing": "匯入中…",
@@ -29355,7 +28636,6 @@
         "changeKey": "更換金鑰"
       },
       "card": {
-        "heading": "Composio",
         "step": "第 {{index}} 步，共 {{total}} 步",
         "keyRejectedTitle": "更換你的 Composio 金鑰",
         "keyTitle": "新增你的 Composio 金鑰",
@@ -29566,8 +28846,7 @@
         "stoppedDetail": "請向分享者索取新連結。",
         "origin": "來自 {{who}} 的連結",
         "originAnonymous": "來自共用連結",
-        "back": "返回",
-        "linkPlaceholder": "https://app.orca.dev/bots/share/…"
+        "back": "返回"
       },
       "review": {
         "reviewAgain": "重新檢查",
@@ -29673,8 +28952,7 @@
     "tabs": {
       "homeDetail": "Home：機器人的主要聊天。它的記憶、自動化和他人的請求都會送到這裡。",
       "sideDetail": "旁支聊天：與此機器人討論的另一個獨立主題。",
-      "homeBanner": "開啟 {{name}} 的頁面",
-      "homeTitle": "Home"
+      "homeBanner": "開啟 {{name}} 的頁面"
     },
     "settingsView": {
       "pathCopied": "已複製路徑",
@@ -29877,7 +29155,6 @@
       "reconnect": "重新連線",
       "thisComputer": "這台電腦",
       "thisServer": "此伺服器",
-      "title": "Google",
       "description": "讓你的機器人以你的身分使用 Gmail、日曆和雲端硬碟。你的 Google 登入資訊會保留在 {{host}} 上。",
       "updateServer": "請更新此伺服器以連線 Google。",
       "retry": "重試",
@@ -29907,7 +29184,6 @@
       "waitingHow": "選擇你的帳戶並點選「允許」。",
       "openAgain": "再次開啟",
       "choice": {
-        "gmail": "Gmail",
         "calendar": "日曆",
         "files": "雲端硬碟、Google 文件和 Google 試算表",
         "gmailDescription": "搜尋和閱讀郵件、撰寫草稿，經你同意後傳送",
@@ -30001,7 +29277,6 @@
       "accountActions": "{{email}} 的操作",
       "addServiceMenu": "新增服務…",
       "updateToAdd": "請更新 {{host}} 上的 Mio，才能新增其他 Google 帳戶。",
-      "account": "Google · {{email}}",
       "signInRun": {
         "cancelled": "Google 登入已取消。",
         "failed": "Google 登入失敗。請再試一次。",
@@ -30262,7 +29537,6 @@
     },
     "waypoints": {
       "skipped": "已略過",
-      "close": "返回工作流配置",
       "completed": "已完成",
       "needsYou": "等待你",
       "needsYouBadge": "需要你",
@@ -30272,7 +29546,6 @@
     },
     "workflowMenu": {
       "delete": "刪除",
-      "deleteCancel": "取消",
       "deleteConfirm": "刪除",
       "deletePresetDescription": "確定要從清單中移除預設工作流「{{name}}」嗎？",
       "deleteTitle": "刪除工作流",
@@ -30300,12 +29573,10 @@
       "runDesc": "：Shell 命令（用於 cli/verify，不經大模型）",
       "sample": "steps:\n  - id: analyze\n    name: 需求分析\n    kind: analyze\n    prompt: 分析需求並定位目標檔案\n  - id: check\n    name: 類型檢查\n    kind: cli\n    run: pnpm tc:web",
       "stepsHeading": "步驟節點（steps[]）：",
-      "title": "Workflow YAML 速查",
       "topFields": "頂層欄位："
     }
   },
   "wslDriveProject": {
-    "label": "Git",
     "converted": "Mio 會在 Windows 上為此專案執行 Git。終端機與代理程式仍在 {{distro}} 中執行。",
     "checkFailed": "Mio 無法檢查此專案。",
     "convertFailed": "Mio 無法切換 Git。",
@@ -30483,28 +29754,9 @@
     "updating": "正在更新…",
     "tryAgain": "再試一次",
     "update": "更新",
-    "versions": "{{installed}} → {{latest}}",
     "modelRequiresClaude": "需要 Claude Code CLI {{version}}",
     "modelRequiresCodex": "需要 Codex CLI {{version}}",
     "modelRequires": "需要 {{product}} {{version}}",
-    "claudeProduct": "Claude Code",
-    "codexProduct": "Codex CLI",
-    "grokProduct": "Grok Build",
-    "opencodeProduct": "OpenCode",
-    "opencode2Product": "OpenCode 2",
-    "ompProduct": "OMP",
-    "copilotProduct": "GitHub Copilot CLI",
-    "copilotShortProduct": "Copilot CLI",
-    "kimiProduct": "Kimi Code",
-    "cursorProduct": "Cursor CLI",
-    "hermesProduct": "Hermes Agent",
-    "gooseProduct": "Goose CLI",
-    "auggieProduct": "Auggie",
-    "kiloProduct": "Kilo CLI",
-    "mimoCodeProduct": "MiMo Code",
-    "qwenCodeProduct": "Qwen Code",
-    "devinProduct": "Devin CLI",
-    "codebuddyProduct": "CodeBuddy Code",
     "commandCopied": "已複製指令",
     "commandNotCopied": "無法複製指令",
     "copyCommand": "複製",

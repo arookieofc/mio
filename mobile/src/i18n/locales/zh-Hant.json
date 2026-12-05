@@ -5,12 +5,10 @@
       "connecting": "正在連線至主機…",
       "connectingTo": "正在連線至 {{name}}…",
       "default": "系統預設",
-      "fableWindow": "Fable",
       "hostNotFound": "找不到主機",
       "invalidSnapshot": "主機傳回的帳戶快照無效",
       "loadingAccounts": "正在載入帳戶…",
       "manageAccountsHint": "請至桌面版的「設定」→「帳戶」，新增帳戶或重新驗證。",
-      "mcpWindow": "MCP",
       "otherAgents": "其他代理程式",
       "refreshAccounts": "重新整理帳戶",
       "sessionWindow": "5 小時",
@@ -183,7 +181,6 @@
       "previewLabel": "終端機預覽",
       "font": "字型",
       "size": "大小",
-      "sizePoints": "{{size}} pt",
       "lineSpacing": "行距",
       "lineSpacingTight": "緊密",
       "lineSpacingNormal": "普通",
@@ -351,7 +348,6 @@
     "composerAttachments": {
       "attachedImage": "已附加的圖片",
       "file": "檔案",
-      "fileMeta": "{{type}} · {{size}}",
       "removeFile": "移除 {{name}}",
       "uploadingImage": "正在上傳圖片",
       "removeImage": "移除圖片",
@@ -553,7 +549,6 @@
     },
     "sessionOptionCopy": {
       "none": "無",
-      "ultracode": "Ultracode",
       "availableAfterSessionStarts": "工作階段開始後可用。",
       "chooseInAgentPicker": "在代理程式選擇器中選擇…",
       "effort": "推理強度",
@@ -794,7 +789,6 @@
         "task": "任務"
       },
       "unnamedRecipient": "一個代理程式",
-      "recipientName": "{{name}}",
       "event": {
         "followedUp": "已傳送後續訊息",
         "update": "更新",
@@ -862,7 +856,6 @@
       "unconfirmed": "{{agent}} 無法確認是否已建立分支。它可能已經開啟；請先檢查工作階段歷史記錄，再試一次。",
       "failed": "{{agent}} 無法從此聊天建立分支。{{detail}}",
       "mark": "分支 ·",
-      "markedName": "{{mark}} {{name}}",
       "accessibleName": "分支：{{name}}"
     },
     "selectionQuote": {
@@ -977,7 +970,6 @@
         "done": "完成",
         "takeOver": "接下來交給機器人",
         "choice": {
-          "gmail": "Gmail",
           "calendar": "Google 日曆",
           "files": "雲端硬碟、文件和表格",
           "gmailDescription": "搜尋和閱讀郵件、撰寫草稿，經你同意後傳送",
@@ -1058,7 +1050,6 @@
         "askedMany": "已要求匯入 {{count}} 個項目"
       },
       "composio": {
-        "heading": "Composio",
         "step": "第 {{index}} 步，共 {{total}} 步",
         "setUpTitle": "{{app}} 需要在 Composio 中完成一次性設定",
         "setUpDeveloperApp": "在 {{app}} 的開發者網站上建立開發者應用程式。Composio 的 {{app}} 頁面中有操作說明。",
@@ -1136,7 +1127,6 @@
     },
     "workerApproval": {
       "allowFor": "要允許 {{worker}} 使用 {{tool}} 嗎？",
-      "title": "{{worker}} · {{title}}",
       "allow": "允許",
       "deny": "拒絕",
       "waiting": "{{count}} 個工作者等待中 · 由舊到新",
@@ -1331,8 +1321,6 @@
       "inUse": "使用中",
       "loadFailed": "載入失敗",
       "modelExtracting": "{{details}} · 正在解壓縮…",
-      "modelProgress": "{{details}} · {{progress}}%",
-      "modelSize": "{{size}} MB",
       "recommended": "推薦",
       "selectFailed": "無法選擇模型",
       "title": "設定語音聽寫",
@@ -1390,7 +1378,6 @@
       "sendUnsentNotes": "傳送未傳送的備註",
       "statusUnreadable": "無法讀取此主機的狀態。正在重試…",
       "terminal": "終端機",
-      "terminalLabel": "{{title}} ({{id}})",
       "unsentNotes_one": "{{count}} 則未傳送的備註",
       "unsentNotes_other": "{{count}} 則未傳送的備註",
       "updateRequired": "請更新此主機上的 Mio"
@@ -1615,10 +1602,8 @@
     "smartWorkspaceSourceRow": {
       "createBranch": "建立分支「{{name}}」",
       "issue": "議題 #{{number}}",
-      "mergeRequest": "MR !{{number}}",
       "nameWorkspace": "為此工作區命名",
       "newBranch": "新分支",
-      "pullRequest": "PR #{{number}}",
       "useName": "使用「{{name}}」"
     },
     "sourceCopyButton": {
@@ -1653,8 +1638,6 @@
       "deleteModel": "刪除 {{label}}",
       "downloadModel": "下載 {{label}}",
       "modelExtracting": "{{size}} · 解壓縮中…",
-      "modelProgress": "{{size}} · {{progress}}%",
-      "modelSize": "{{size}} MB",
       "recommended": "推薦"
     },
     "workspaceDetailPlaceholder": {
@@ -1747,7 +1730,6 @@
         "sentAsGoal": "作為目標傳送"
       },
       "connectorAsker": {
-        "directMessage": "{{source}} DM",
         "groupMessage": "{{source}} 群組 DM",
         "you": "你",
         "someone": "某人",
@@ -1837,7 +1819,6 @@
       "hostFallback": "主機",
       "hostOffline": "{{host}} 已離線",
       "hostOfflineDetail": "確認電腦已喚醒、Mio 正在執行，且你已登入",
-      "labelWithHint": "{{label}} — {{hint}}",
       "pairingInvalid": "配對已失效，請重新與電腦配對",
       "rePairDetail": "重新與電腦配對",
       "reconnecting": "正在重新連線…",
@@ -1905,7 +1886,6 @@
       "allowNotifications": "確認系統設定允許 Mio 傳送通知，且「專注模式」或「勿擾模式」已關閉。",
       "checkTailnet": "確認電腦未進入睡眠，且在你的 tailnet 中顯示為已連線。",
       "disableVpn": "停用該 VPN，或啟用分割通道／「允許 LAN」。",
-      "linuxFirewall": "Linux: sudo ufw allow {{port}}",
       "keepTailscaleOn": "100.x.x.x 或 *.ts.net 等主機位址會透過 Tailscale 連線，請保持 Tailscale 開啟。",
       "macosFirewall": "macOS：「系統設定」→「網路」→「防火牆」，允許 Mio 連線。",
       "notificationNetwork": "試著改用行動網路或其他 Wi-Fi 網路。若切換後能收到通知，原本的網路可能導致通知延遲送達。",
@@ -2015,7 +1995,6 @@
       "meterOn": "正在錄音，{{duration}}，在 {{computer}} 上",
       "meterOnComputer": "正在錄音，{{duration}}，在電腦上",
       "meter": "正在錄音，{{duration}}",
-      "durationMinutesSeconds": "{{minutes}} {{seconds}}",
       "durationSeconds_one": "{{count}} 秒",
       "durationSeconds_other": "{{count}} 秒",
       "durationMinutes_one": "{{count}} 分鐘",
@@ -2163,14 +2142,11 @@
     },
     "filePreviewResponse": {
       "binaryUnavailable": "無法預覽二進位檔案",
-      "bytes": "{{size}} B",
       "fileChanged": "檔案已在電腦上變更。儲存前請重新載入預覽",
       "fileNotFound": "找不到檔案",
       "fileTooLarge": "檔案過大，無法在行動版預覽",
       "filesystemUnreachable": "無法存取電腦的檔案系統",
-      "kilobytes": "{{size}} KB",
       "loadFailed": "無法載入預覽",
-      "megabytes": "{{size}} MB",
       "reloadBeforeSaving": "儲存前請重新載入預覽",
       "unknownSize": "大小不明"
     },
@@ -2419,7 +2395,6 @@
       "none": "無",
       "notes": "筆記",
       "ports": "連接埠",
-      "pr": "PR",
       "prMrLink": "PR/MR 連結",
       "project": "專案",
       "recent": "最近活動",
@@ -2856,10 +2831,7 @@
       "dismissKeyboard": "收起鍵盤",
       "sendKey": "傳送 {{label}}",
       "typeCharacter": "輸入 {{character}}",
-      "control": "Control",
       "interrupt": "中斷終端機",
-      "alt": "Alt",
-      "shift": "Shift",
       "keysModeLabel": "按鍵模式：輸入內容會直接傳送至終端機。切換至訊息模式",
       "messageModeLabel": "訊息模式：輸入後再傳送。切換至按鍵模式",
       "moreKeys": "更多按鍵與操作",
@@ -3281,7 +3253,6 @@
       "promptHint": "支援技能、檔案路徑及內建命令。",
       "promptPlaceholder": "要求代理程式調查此工作區",
       "promptSizeCharacters": "{{used}} / {{max}} 個字元",
-      "promptSizeKilobytes": "{{used}} KB / {{max}} KB",
       "promptTooLong": "內容過長，無法儲存。",
       "terminalCommand": "終端機命令"
     },
@@ -3329,7 +3300,6 @@
     "sheets": {
       "browser": "瀏覽器",
       "chat": "聊天",
-      "cli": "CLI",
       "cliOnly": "僅限 CLI",
       "copyNotes": "複製備註",
       "copyNotesFailed": "無法複製備註",
@@ -3338,7 +3308,6 @@
       "discardChanges": "放棄變更",
       "discardMessage": "要以電腦上的最新檔案取代手機草稿嗎？",
       "file": "檔案",
-      "markdown": "Markdown",
       "markdownNote": "Markdown 筆記",
       "newTab": "新分頁",
       "notesCopied": "已複製備註",
@@ -3352,10 +3321,7 @@
       "more": "更多",
       "linkCopied": "已複製連結",
       "copyLinkFailed": "無法複製連結",
-      "shellPowerShell": "PowerShell",
       "shellCmd": "命令提示字元",
-      "shellGitBash": "Git Bash",
-      "shellWsl": "WSL",
       "terminalName": "終端機名稱",
       "allowAutoClose": "允許自動關閉",
       "agents": "代理程式",
@@ -3395,7 +3361,6 @@
       "browser": "瀏覽器",
       "chat": "聊天",
       "file": "檔案",
-      "markdown": "Markdown",
       "newBrowser": "新瀏覽器",
       "terminal": "終端機"
     },
@@ -3468,7 +3433,6 @@
     "useMarkdownActions": {
       "copyFailed": "無法複製",
       "copyPathFailed": "無法複製路徑",
-      "markdownTitle": "Markdown",
       "pathCopied": "已複製路徑",
       "saveFailed": "儲存失敗",
       "saved": "已儲存"
@@ -3841,7 +3805,6 @@
       "footer": "在聊天中用雙指縮放即可調整，設定會儲存在這裡。",
       "size": "文字大小",
       "sizeDefault": "預設",
-      "sizePoints": "{{size}} pt",
       "sizeSpoken": "{{size}} 點",
       "font": "字型",
       "fontPickerTitle": "聊天字型",
@@ -4155,12 +4118,10 @@
     "hostedReview": {
       "mrCopy": {
         "reviewLabel": "合併請求",
-        "shortLabel": "MR",
         "titleLabel": "合併請求"
       },
       "prCopy": {
         "reviewLabel": "PR",
-        "shortLabel": "PR",
         "titleLabel": "PR"
       }
     },
@@ -4479,7 +4440,6 @@
       "cancelAutoMergeLabel": "取消自動合併",
       "mergedInto": "已合併至 {{base}}",
       "merged": "已合併",
-      "genericAgent": "AI",
       "resolveWithAgent": "使用 {{agent}} 解決",
       "fixWithAgent": "使用 {{agent}} 修復",
       "cantMergeYet": "尚無法合併：",
@@ -4826,7 +4786,6 @@
     "projectFieldEditors": {
       "clearField": "清除欄位",
       "completedIteration": "已完成 · {{startDate}} · {{duration}} 天",
-      "datePlaceholder": "YYYY-MM-DD",
       "invalidDate": "請以 YYYY-MM-DD 格式輸入日期。",
       "invalidNumber": "請輸入有效的數字。",
       "noIterations": "沒有可用的迭代。",
@@ -5004,7 +4963,6 @@
     },
     "jiraConnect": {
       "title": "連接 Jira",
-      "siteUrl": "your-team.atlassian.net",
       "email": "Atlassian 電子郵件",
       "apiToken": "API 權杖",
       "storageHint": "你的權杖儲存在此主機上，並在其系統支援時加密。",
@@ -5142,9 +5100,6 @@
       "right": "方向控制鍵右",
       "down": "方向控制鍵下",
       "hint": "傳送方向鍵。按住以重複。"
-    },
-    "terminalKeyRail": {
-      "ctrlC": "Ctrl+C"
     }
   },
   "automations": {
@@ -6068,7 +6023,6 @@
       },
       "hookCount_one": "{{count}} 個 Hook",
       "hookCount_other": "{{count}} 個 Hook",
-      "name": "Webhooks",
       "addInChat": "在聊天中新增",
       "setUpDraft": "設定一個這樣的 Webhook：",
       "resumed": "Webhook 已恢復",
@@ -6287,10 +6241,8 @@
       "save": "儲存",
       "reading": "正在讀取工具詳情…",
       "url": "伺服器 URL",
-      "urlPlaceholder": "https://example.com/mcp",
       "headers": "標頭",
       "executable": "執行檔",
-      "commandPlaceholder": "npx",
       "args": "引數",
       "addArg": "新增引數",
       "env": "環境變數",
@@ -6360,7 +6312,6 @@
       "defaultProfile": "預設設定",
       "profile": "設定檔",
       "agent": "代理程式",
-      "rowDetail": "{{app}} {{kind}}",
       "bringOver": "遷移過來",
       "otherApp": "其他應用程式…",
       "noneFoundNote": "在 OpenClaw（~/.openclaw）、Hermes（~/.hermes）或 OpenBot 中沒有找到機器人。",
@@ -6713,7 +6664,6 @@
       "addBackNamed": "重新新增 {{name}}"
     },
     "connector": {
-      "titleSeparator": " · ",
       "actions": "{{name}} 操作",
       "removeFrom": "從 {{place}} 移除…"
     },
@@ -6770,7 +6720,6 @@
         "originAnonymous": "來自共用連結",
         "back": "返回",
         "continue": "繼續",
-        "linkPlaceholder": "https://app.orca.dev/bots/share/…",
         "link": "連結",
         "paste": "貼上",
         "have": "你已擁有此機器人",
@@ -7030,7 +6979,6 @@
         "signIn": "登入 Linear",
         "pickSubtitle": "選擇 {{name}} 工作的工作區"
       },
-      "address": "linear.app/{{urlKey}}",
       "account": {
         "unlink": "取消連結 Linear 帳戶",
         "reconnect": "重新連線"
@@ -7303,7 +7251,6 @@
     "sharedProcess": "讓代理程式共用單一行程",
     "sharedProcessNote": "使用較少記憶體。會在工作區資料夾之外執行。",
     "removeServer": "移除伺服器",
-    "url": "URL",
     "command": "命令",
     "arguments": "引數",
     "title": "MCP 伺服器",

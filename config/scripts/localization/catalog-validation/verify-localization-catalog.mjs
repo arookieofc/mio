@@ -350,6 +350,39 @@ function applyMissingEnglishEntries(catalog, missing) {
   return changed
 }
 
+function deleteCatalogEntry(catalog, [part, ...parts]) {
+  if (parts.length === 0) {
+    delete catalog[part]
+    return
+  }
+  const child = catalog[part]
+  if (typeof child !== 'object' || child === null || Array.isArray(child)) {
+    return
+  }
+  deleteCatalogEntry(child, parts)
+  if (Object.keys(child).length === 0) {
+    delete catalog[part]
+  }
+}
+
+function pruneIdenticalLocaleEntries(enCatalog, localeCatalog) {
+  const enEntries = flattenCatalogEntries(enCatalog)
+  const localeEntries = flattenCatalogEntries(localeCatalog)
+  const removed = []
+
+  for (const [key, value] of localeEntries) {
+    if (!/_(?:zero|one|two|few|many|other)$/.test(key) && enEntries.get(key) === value) {
+      removed.push(key)
+    }
+  }
+
+  const catalog = structuredClone(localeCatalog)
+  for (const key of removed) {
+    deleteCatalogEntry(catalog, key.split('.'))
+  }
+  return { catalog, removed }
+}
+
 // Why: JSON.parse silently keeps the last duplicate key.
 function collectDuplicateCatalogKeys(fileName, text) {
   const sourceFile = ts.parseJsonText(fileName, text)
@@ -602,6 +635,16 @@ export async function main(
     let localeCatalog = await readCatalogFile(localeCatalogPath)
     if (localeCatalog === undefined || reportDottedCatalogKeys(fileName, localeCatalog) !== 0) {
       return 1
+    }
+    if (options.fix) {
+      const pruned = pruneIdenticalLocaleEntries(catalog, localeCatalog)
+      localeCatalog = pruned.catalog
+      if (pruned.removed.length > 0) {
+        await fs.writeFile(localeCatalogPath, `${JSON.stringify(localeCatalog, null, 2)}\n`, 'utf8')
+        console.log(
+          `Removed ${pruned.removed.length} English-identical entries from ${fileName}; fallback preserves their text.`
+        )
+      }
     }
     if (surface.fillsPluralForms) {
       const plural = await syncLocalePluralForms(localeCatalogPath, localeCatalog, options.fix)

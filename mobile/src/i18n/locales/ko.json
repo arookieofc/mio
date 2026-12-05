@@ -5,12 +5,10 @@
       "connecting": "호스트에 연결 중…",
       "connectingTo": "{{name}}에 연결 중…",
       "default": "시스템 기본값",
-      "fableWindow": "Fable",
       "hostNotFound": "호스트를 찾을 수 없습니다.",
       "invalidSnapshot": "호스트에서 받은 계정 스냅샷이 유효하지 않습니다.",
       "loadingAccounts": "계정 로드 중…",
       "manageAccountsHint": "데스크톱의 설정 → 계정에서 계정을 추가하거나 다시 인증하세요.",
-      "mcpWindow": "MCP",
       "otherAgents": "기타 에이전트",
       "refreshAccounts": "계정 새로고침",
       "sessionWindow": "5시간",
@@ -235,9 +233,6 @@
       "offlineNamed": "{{device}}이(가) 오프라인입니다",
       "offline": "이 페이지를 표시하는 컴퓨터가 오프라인입니다"
     },
-    "addressField": {
-      "urlPlaceholder": "URL"
-    },
     "pane": {
       "invalidUrl": "유효한 URL을 입력하세요."
     },
@@ -420,7 +415,6 @@
         "done": "완료",
         "takeOver": "여기서부터 맡기기",
         "choice": {
-          "gmail": "Gmail",
           "calendar": "캘린더",
           "files": "드라이브, 문서, 스프레드시트",
           "gmailDescription": "메일 검색 및 읽기, 초안 작성, 요청할 때 보내기",
@@ -501,7 +495,6 @@
         "askedMany": "항목 {{count}}개 가져오기를 요청함"
       },
       "composio": {
-        "heading": "Composio",
         "step": "{{total}}단계 중 {{index}}단계",
         "setUpTitle": "{{app}}은(는) Composio에서 한 번 설정해야 합니다",
         "setUpDeveloperApp": "{{app}} 개발자 사이트에서 개발자 앱을 만드세요. 방법은 Composio의 {{app}} 페이지에 나와 있습니다.",
@@ -619,7 +612,6 @@
     "composerAttachments": {
       "attachedImage": "첨부된 이미지",
       "file": "파일",
-      "fileMeta": "{{type}} · {{size}}",
       "removeFile": "{{name}} 제거",
       "uploadingImage": "이미지 업로드 중",
       "removeImage": "이미지 제거",
@@ -821,7 +813,6 @@
     },
     "sessionOptionCopy": {
       "none": "없음",
-      "ultracode": "Ultracode",
       "availableAfterSessionStarts": "세션이 시작된 후 사용할 수 있습니다.",
       "chooseInAgentPicker": "에이전트 선택기에서 선택…",
       "effort": "추론 수준",
@@ -915,7 +906,6 @@
       "reset": "보류 중으로 표시됨: {{task}}",
       "showAll": "전체 작업 목록",
       "started": "{{task}} 시작됨",
-      "taskStatus": "{{status}}: {{task}}",
       "title": "작업",
       "unchanged": "작업 변경 없음",
       "updated": "{{task}} 업데이트됨"
@@ -959,7 +949,6 @@
       "liveWebSearch_one": "웹 {{count}}회 검색 중",
       "liveWebSearch_other": "웹 {{count}}회 검색 중",
       "pair": "{{value0}} 및 {{value1}}",
-      "separator": ", ",
       "settledBrowserOnce": "브라우저를 사용했습니다",
       "settledBrowserTimes_other": "브라우저 {{count}}회 사용함",
       "settledFileChange_one": "파일 {{count}}개 편집",
@@ -1062,7 +1051,6 @@
         "task": "작업"
       },
       "unnamedRecipient": "에이전트",
-      "recipientName": "{{name}}",
       "event": {
         "followedUp": "후속 메시지 보냄",
         "update": "업데이트",
@@ -1130,7 +1118,6 @@
       "unconfirmed": "{{agent}}이(가) 분기를 확인하지 못했습니다. 채팅이 열렸을 수 있습니다. 다시 분기하기 전에 세션 기록을 확인하세요.",
       "failed": "{{agent}}이(가) 이 채팅을 분기하지 못했습니다. {{detail}}",
       "mark": "분기 ·",
-      "markedName": "{{mark}} {{name}}",
       "accessibleName": "분기: {{name}}"
     },
     "selectionQuote": {
@@ -1143,7 +1130,6 @@
     },
     "workerApproval": {
       "allowFor": "{{worker}}에게 {{tool}}을(를) 허용할까요?",
-      "title": "{{worker}} · {{title}}",
       "allow": "허용",
       "deny": "거부",
       "waiting": "워커 {{count}}개 대기 중 · 오래된 순",
@@ -1330,8 +1316,6 @@
       "inUse": "사용 중",
       "loadFailed": "로드 실패",
       "modelExtracting": "{{details}} · 압축 해제 중…",
-      "modelProgress": "{{details}} · {{progress}}%",
-      "modelSize": "{{size}} MB",
       "recommended": "권장",
       "selectFailed": "모델 선택 실패",
       "title": "음성 받아쓰기 설정",
@@ -1389,7 +1373,6 @@
       "sendUnsentNotes": "미전송 메모 보내기",
       "statusUnreadable": "이 호스트의 상태를 읽지 못했습니다. 다시 시도 중…",
       "terminal": "터미널",
-      "terminalLabel": "{{title}} ({{id}})",
       "unsentNotes_one": "미전송 메모 {{count}}개",
       "unsentNotes_other": "미전송 메모 {{count}}개",
       "updateRequired": "이 호스트에서 Mio를 업데이트하세요"
@@ -1614,10 +1597,8 @@
     "smartWorkspaceSourceRow": {
       "createBranch": "\"{{name}}\" 브랜치 생성",
       "issue": "이슈 #{{number}}",
-      "mergeRequest": "MR !{{number}}",
       "nameWorkspace": "워크스페이스 이름 지정",
       "newBranch": "새 브랜치",
-      "pullRequest": "PR #{{number}}",
       "useName": "\"{{name}}\" 사용"
     },
     "sourceCopyButton": {
@@ -1652,8 +1633,6 @@
       "deleteModel": "{{label}} 삭제",
       "downloadModel": "{{label}} 다운로드",
       "modelExtracting": "{{size}} · 압축 해제 중…",
-      "modelProgress": "{{size}} · {{progress}}%",
-      "modelSize": "{{size}} MB",
       "recommended": "권장"
     },
     "workspaceDetailPlaceholder": {
@@ -1752,7 +1731,6 @@
         "sentAsGoal": "목표로 보냄"
       },
       "connectorAsker": {
-        "directMessage": "{{source}} DM",
         "groupMessage": "{{source}} 그룹 DM",
         "you": "나",
         "someone": "누군가",
@@ -1836,7 +1814,6 @@
       "hostFallback": "호스트",
       "hostOffline": "{{host}} 오프라인",
       "hostOfflineDetail": "컴퓨터가 절전 모드가 아닌지, Mio가 실행 중인지, 로그인되어 있는지 확인하세요.",
-      "labelWithHint": "{{label}} — {{hint}}",
       "pairingInvalid": "페어링이 유효하지 않습니다. 데스크톱과 다시 페어링하세요.",
       "rePairDetail": "데스크톱과 다시 페어링하세요.",
       "reconnecting": "다시 연결 중…",
@@ -1904,7 +1881,6 @@
       "allowNotifications": "시스템 설정에서 Mio 알림이 허용되어 있고 집중 모드나 방해 금지 모드가 꺼져 있는지 확인하세요.",
       "checkTailnet": "데스크톱이 절전 모드가 아니며 tailnet에 연결된 상태로 표시되는지 확인하세요.",
       "disableVpn": "해당 VPN을 끄거나 분할 터널링 / \"LAN 허용\"을 켜세요.",
-      "linuxFirewall": "Linux: sudo ufw allow {{port}}",
       "keepTailscaleOn": "100.x.x.x나 *.ts.net 같은 호스트 주소는 Tailscale을 통해 연결되므로 Tailscale을 켜 두세요.",
       "macosFirewall": "macOS: 시스템 설정 → 네트워크 → 방화벽에서 Mio를 허용하세요.",
       "notificationNetwork": "모바일 데이터나 다른 Wi-Fi 네트워크를 사용해 보세요. 전환 후 알림이 도착한다면 기존 네트워크에서 알림 전달이 지연되고 있을 수 있습니다.",
@@ -2014,7 +1990,6 @@
       "meterOn": "녹음 중, {{duration}}, {{computer}}에서",
       "meterOnComputer": "녹음 중, {{duration}}, 컴퓨터에서",
       "meter": "녹음 중, {{duration}}",
-      "durationMinutesSeconds": "{{minutes}} {{seconds}}",
       "durationSeconds_one": "{{count}}초",
       "durationSeconds_other": "{{count}}초",
       "durationMinutes_one": "{{count}}분",
@@ -2162,14 +2137,11 @@
     },
     "filePreviewResponse": {
       "binaryUnavailable": "바이너리 파일을 미리 볼 수 없습니다.",
-      "bytes": "{{size}} B",
       "fileChanged": "데스크톱에서 파일이 변경되었습니다. 저장하기 전에 미리보기를 새로고침하세요.",
       "fileNotFound": "파일을 찾을 수 없습니다.",
       "fileTooLarge": "파일이 너무 커서 모바일에서 미리 볼 수 없습니다.",
       "filesystemUnreachable": "데스크톱 파일 시스템에 연결할 수 없습니다.",
-      "kilobytes": "{{size}} KB",
       "loadFailed": "미리보기를 불러올 수 없습니다.",
-      "megabytes": "{{size}} MB",
       "reloadBeforeSaving": "저장하기 전에 미리보기를 새로고침하세요.",
       "unknownSize": "크기 알 수 없음"
     },
@@ -2271,7 +2243,6 @@
       "prsCreated": "생성된 PR"
     },
     "tabs": {
-      "bots": "Bots",
       "automations": "자동화",
       "feed": "피드",
       "usage": "사용량",
@@ -2428,7 +2399,6 @@
       "none": "없음",
       "notes": "메모",
       "ports": "포트",
-      "pr": "PR",
       "prMrLink": "PR/MR 링크",
       "project": "프로젝트",
       "recent": "최근",
@@ -2865,10 +2835,7 @@
       "dismissKeyboard": "키보드 닫기",
       "sendKey": "{{label}} 보내기",
       "typeCharacter": "{{character}} 입력",
-      "control": "Control",
       "interrupt": "터미널 중단",
-      "alt": "Alt",
-      "shift": "Shift",
       "keysModeLabel": "키 모드: 입력 내용이 터미널로 바로 전송됩니다. 메시지 모드로 전환",
       "messageModeLabel": "메시지 모드: 작성한 뒤 전송합니다. 키 모드로 전환",
       "moreKeys": "더 많은 키와 작업",
@@ -3290,7 +3257,6 @@
       "promptHint": "스킬, 파일 경로, 기본 제공 명령을 지원합니다.",
       "promptPlaceholder": "에이전트에게 이 워크스페이스를 조사하도록 요청하세요.",
       "promptSizeCharacters": "{{used}} / {{max}}자",
-      "promptSizeKilobytes": "{{used}} KB / {{max}} KB",
       "promptTooLong": "너무 길어서 저장할 수 없습니다.",
       "terminalCommand": "터미널 명령"
     },
@@ -3339,7 +3305,6 @@
       "more": "더 보기",
       "browser": "브라우저",
       "chat": "채팅",
-      "cli": "CLI",
       "cliOnly": "CLI 전용",
       "copyNotes": "메모 복사",
       "copyNotesFailed": "메모를 복사하지 못했습니다.",
@@ -3348,7 +3313,6 @@
       "discardChanges": "변경사항 취소",
       "discardMessage": "휴대폰의 초안을 데스크톱의 최신 파일로 바꾸시겠습니까?",
       "file": "파일",
-      "markdown": "Markdown",
       "markdownNote": "Markdown 노트",
       "newTab": "새 탭",
       "notesCopied": "메모를 복사했습니다.",
@@ -3361,10 +3325,7 @@
       "terminalWithShell": "터미널: {{shell}}",
       "linkCopied": "링크를 복사했습니다",
       "copyLinkFailed": "링크를 복사하지 못했습니다",
-      "shellPowerShell": "PowerShell",
       "shellCmd": "CMD 프롬프트",
-      "shellGitBash": "Git Bash",
-      "shellWsl": "WSL",
       "terminalName": "터미널 이름",
       "allowAutoClose": "자동 닫기 허용",
       "agents": "에이전트",
@@ -3404,7 +3365,6 @@
       "browser": "브라우저",
       "chat": "채팅",
       "file": "파일",
-      "markdown": "Markdown",
       "newBrowser": "새 브라우저",
       "terminal": "터미널"
     },
@@ -3477,7 +3437,6 @@
     "useMarkdownActions": {
       "copyFailed": "복사하지 못함",
       "copyPathFailed": "경로를 복사하지 못했습니다.",
-      "markdownTitle": "Markdown",
       "pathCopied": "경로 복사됨",
       "saveFailed": "저장 실패",
       "saved": "저장됨"
@@ -3972,7 +3931,6 @@
     },
     "sharedLinks": {
       "title": "공유 링크",
-      "bots": "Bots",
       "description": "게시한 링크입니다."
     }
   },
@@ -4161,12 +4119,10 @@
     "hostedReview": {
       "mrCopy": {
         "reviewLabel": "MR",
-        "shortLabel": "MR",
         "titleLabel": "머지 리퀘스트"
       },
       "prCopy": {
         "reviewLabel": "PR",
-        "shortLabel": "PR",
         "titleLabel": "PR"
       }
     },
@@ -4290,7 +4246,6 @@
       "checkOutBranchToSync": "커밋을 동기화하기 전에 브랜치를 체크아웃하세요",
       "checkingBranchStatus": "브랜치 상태 확인 중…",
       "checkingPrStatus": "PR 상태 확인 중…",
-      "fastForward": "Fast-forward",
       "fetch": "가져오기",
       "fetchTitle": "병합하지 않고 원격에서 가져오기(fetch)",
       "forcePush": "강제 푸시",
@@ -4443,7 +4398,6 @@
       "commitFailed": "커밋 실패"
     },
     "conflictActions": {
-      "resolveFile": "{{action}}: {{path}}",
       "needsNewerHost": "휴대전화에서 병합 충돌을 해결하려면 이 워크스페이스를 실행 중인 컴퓨터의 Mio를 업데이트하세요.",
       "markResolved": "해결됨으로 표시",
       "keepFile": "파일 유지",
@@ -4485,7 +4439,6 @@
       "cancelAutoMergeLabel": "자동 병합 취소",
       "mergedInto": "{{base}}에 병합됨",
       "merged": "병합됨",
-      "genericAgent": "AI",
       "resolveWithAgent": "{{agent}}(으)로 해결",
       "fixWithAgent": "{{agent}}(으)로 수정",
       "cantMergeYet": "아직 병합할 수 없음:",
@@ -4832,7 +4785,6 @@
     "projectFieldEditors": {
       "clearField": "필드 비우기",
       "completedIteration": "완료 · {{startDate}} · {{duration}}일",
-      "datePlaceholder": "YYYY-MM-DD",
       "invalidDate": "날짜를 YYYY-MM-DD 형식으로 입력하세요.",
       "invalidNumber": "올바른 숫자를 입력하세요.",
       "noIterations": "사용 가능한 반복 주기가 없습니다.",
@@ -5010,7 +4962,6 @@
     },
     "jiraConnect": {
       "title": "Jira 연결",
-      "siteUrl": "your-team.atlassian.net",
       "email": "Atlassian 이메일",
       "apiToken": "API 토큰",
       "storageHint": "토큰은 이 호스트에 저장되며 OS가 지원하면 암호화됩니다.",
@@ -5148,9 +5099,6 @@
       "right": "방향 패드 오른쪽",
       "down": "방향 패드 아래",
       "hint": "방향키를 보냅니다. 길게 눌러 반복합니다."
-    },
-    "terminalKeyRail": {
-      "ctrlC": "Ctrl+C"
     }
   },
   "automations": {
@@ -5217,7 +5165,6 @@
       "fullOutputUnavailable": "전체 출력을 불러오지 못했습니다.",
       "retryFullOutput": "다시 시도",
       "noMatchingRunsInTheLoadedHistoryLoadMoreToContinue": "불러온 기록에 일치하는 실행이 없습니다. 계속하려면 더 불러오세요.",
-      "runSummary": "{{title}}, {{status}}, {{date}}",
       "scheduled": "예약됨",
       "loadMoreRuns": "실행 더 불러오기",
       "customCronOrRRULE": "사용자 지정 Cron 또는 RRULE",
@@ -5856,7 +5803,6 @@
       "addBackNamed": "{{name}} 다시 추가"
     },
     "connector": {
-      "titleSeparator": " · ",
       "actions": "{{name}} 작업",
       "removeFrom": "{{place}}에서 제거…"
     },
@@ -5937,7 +5883,6 @@
         "signIn": "Linear에 로그인",
         "pickSubtitle": "{{name}}이(가) 작업할 워크스페이스를 선택하세요"
       },
-      "address": "linear.app/{{urlKey}}",
       "account": {
         "unlink": "Linear 계정 연결 해제",
         "reconnect": "다시 연결"
@@ -6719,13 +6664,11 @@
       "pairedAsk": "{{from}}이(가) {{name}}에게 메시지를 보내려고 합니다",
       "connectorFix": "로그인하거나 문제를 해결하세요",
       "questions": "질문 {{count}}개",
-      "signInApps": "앱 {{count}}개에 로그인",
-      "listSeparator": ", "
+      "signInApps": "앱 {{count}}개에 로그인"
     },
     "access": {
       "titleOne": "{{person}}님에게 {{name}}에 대한 접근 권한을 줄까요?",
       "titleMany": "{{count}}명에게 {{name}}에 대한 접근 권한을 줄까요?",
-      "place": "{{connector}} ({{workspace}})",
       "confirmWarning": "{{computer}}에서 나를 대신해 작업하게 됩니다.",
       "confirmComputer": "명령 실행 및 파일 변경",
       "confirmNoApprovals": "먼저 확인하지 않고 작업",
@@ -6813,7 +6756,6 @@
       "whatTheyCanDoMany": "이들이 할 수 있는 일"
     },
     "templateSkills": {
-      "nameWithFolder": "{{name}} ({{folder}})",
       "prReviewChecklist": "PR 리뷰 체크리스트",
       "bugReproduction": "버그 재현 절차",
       "ciFailureTriage": "CI 실패 분류",
@@ -6856,7 +6798,6 @@
       "pause": "일시 중지",
       "more": "추가 작업",
       "orphanedNote": "{{bot}}의 Mio에 이 자동화가 더 이상 없어서 호출이 실행되지 않습니다.",
-      "url": "URL",
       "copy": "복사",
       "copyUrl": "URL 복사",
       "checksLabel": "체크",
@@ -7091,7 +7032,6 @@
       "add": "도구 추가",
       "addButton": "추가",
       "sourceLabel": "서버 URL 또는 시작 명령",
-      "sourcePlaceholder": "https://… or npx …",
       "details": "세부 정보",
       "serverType": "서버 유형",
       "urlMode": "URL에 연결",
@@ -7150,10 +7090,8 @@
       "save": "저장",
       "reading": "도구 세부 정보를 읽는 중…",
       "url": "서버 URL",
-      "urlPlaceholder": "https://example.com/mcp",
       "headers": "헤더",
       "executable": "실행 파일",
-      "commandPlaceholder": "npx",
       "args": "인수",
       "addArg": "인수 추가",
       "env": "환경 변수",
@@ -7223,7 +7161,6 @@
       "defaultProfile": "기본 프로필",
       "profile": "프로필",
       "agent": "에이전트",
-      "rowDetail": "{{app}} {{kind}}",
       "bringOver": "가져오기",
       "otherApp": "다른 앱…",
       "noneFoundNote": "OpenClaw(~/.openclaw), Hermes(~/.hermes), OpenBot에서 봇을 찾지 못했습니다.",
@@ -7474,7 +7411,6 @@
         "originAnonymous": "공유 링크에서",
         "back": "뒤로",
         "continue": "계속",
-        "linkPlaceholder": "https://app.orca.dev/bots/share/…",
         "link": "링크",
         "paste": "붙여넣기",
         "have": "이미 이 봇이 있습니다",
@@ -7728,7 +7664,6 @@
     "sharedProcess": "에이전트 간에 프로세스 하나를 공유",
     "sharedProcessNote": "메모리를 덜 사용합니다. 워크스페이스 폴더 밖에서 실행됩니다.",
     "removeServer": "서버 제거",
-    "url": "URL",
     "command": "명령",
     "arguments": "인수",
     "title": "MCP 서버",

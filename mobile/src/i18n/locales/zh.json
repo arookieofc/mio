@@ -5,12 +5,10 @@
       "connecting": "正在连接到主机…",
       "connectingTo": "正在连接到 {{name}}…",
       "default": "系统默认",
-      "fableWindow": "Fable",
       "hostNotFound": "未找到主机",
       "invalidSnapshot": "主机返回的账户快照无效",
       "loadingAccounts": "正在加载账户…",
       "manageAccountsHint": "请在桌面的“设置 → 账户”中添加账户或重新进行账户身份验证",
-      "mcpWindow": "MCP",
       "otherAgents": "其他智能体",
       "refreshAccounts": "刷新账户",
       "sessionWindow": "5小时",
@@ -268,9 +266,6 @@
       "offlineNamed": "{{device}} 已离线",
       "offline": "显示此页面的电脑已离线"
     },
-    "addressField": {
-      "urlPlaceholder": "URL"
-    },
     "bottomBar": {
       "typeOnPage": "在页面中输入",
       "more": "更多",
@@ -281,7 +276,6 @@
       "desktopSite": "桌面版网站"
     },
     "pageKeys": {
-      "modified": "{{modifier}} {{key}}",
       "hideKeyboard": "隐藏键盘"
     },
     "pane": {
@@ -402,7 +396,6 @@
     "composerAttachments": {
       "attachedImage": "已添加的图片",
       "file": "文件",
-      "fileMeta": "{{type}} · {{size}}",
       "removeFile": "移除 {{name}}",
       "uploadingImage": "正在上传图片",
       "removeImage": "移除图片",
@@ -613,17 +606,9 @@
       "effort": "推理强度",
       "fast": "快速",
       "fastMode": "快速模式",
-      "high": "High",
-      "low": "Low",
-      "max": "Max",
-      "medium": "Medium",
-      "mediumShort": "Med",
-      "minimal": "Minimal",
-      "minimalShort": "Min",
       "model": "模型",
       "notSet": "未设置",
       "off": "关闭",
-      "ultracode": "Ultracode",
       "on": "开启",
       "permissions": "权限",
       "sessionOptions": "会话选项",
@@ -637,9 +622,7 @@
       "standard": "标准",
       "thinking": "思考",
       "toggleOption": "切换{{value0}}",
-      "ultra": "极致",
-      "xhigh": "Extra high",
-      "xhighShort": "XHigh"
+      "ultra": "极致"
     },
     "sessionOptionPickers": {
       "dispatchUnconfirmed": "已发送给智能体 — 尚未确认",
@@ -847,7 +830,6 @@
         "notSentYet": "尚未发送"
       },
       "unnamedRecipient": "一个智能体",
-      "recipientName": "{{name}}",
       "event": {
         "followedUp": "已发送后续消息",
         "update": "更新",
@@ -979,7 +961,6 @@
       "unconfirmed": "{{agent}} 无法确认是否已创建分支。它可能已经打开；请先检查会话历史，再重试",
       "failed": "{{agent}} 无法从此聊天创建分支。{{detail}}",
       "mark": "分支 ·",
-      "markedName": "{{mark}} {{name}}",
       "accessibleName": "分支：{{name}}"
     },
     "selectionQuote": {
@@ -1040,7 +1021,6 @@
         "remove": "移除"
       },
       "webhook": {
-        "title": "Webhook",
         "starts": "Webhook · 启动“{{automation}}”",
         "sampleNote": "示例调用会启动一次真实运行",
         "sendSample": "发送示例调用",
@@ -1152,7 +1132,6 @@
         "done": "完成",
         "takeOver": "接下来交给 bot",
         "choice": {
-          "gmail": "Gmail",
           "calendar": "Google 日历",
           "files": "云端硬盘、文档和表格",
           "gmailDescription": "搜索和阅读邮件、撰写草稿，经你同意后发送",
@@ -1233,7 +1212,6 @@
         "askedMany": "已请求导入 {{count}} 项"
       },
       "composio": {
-        "heading": "Composio",
         "step": "第 {{index}} 步，共 {{total}} 步",
         "setUpTitle": "{{app}} 需要在 Composio 中完成一次性设置",
         "setUpDeveloperApp": "在 {{app}} 的开发者网站上创建开发者应用。Composio 的 {{app}} 页面中有操作说明",
@@ -1311,7 +1289,6 @@
     },
     "workerApproval": {
       "allowFor": "允许 {{worker}} 使用 {{tool}}？",
-      "title": "{{worker}} · {{title}}",
       "allow": "允许",
       "deny": "拒绝",
       "waiting": "{{count}} 个工作者在等待 · 最早的在前",
@@ -1462,8 +1439,6 @@
       "inUse": "使用中",
       "loadFailed": "加载失败",
       "modelExtracting": "{{details}} · 正在解压…",
-      "modelProgress": "{{details}} · {{progress}}%",
-      "modelSize": "{{size}} MB",
       "recommended": "推荐",
       "selectFailed": "无法选择模型",
       "title": "设置语音听写",
@@ -1526,7 +1501,6 @@
       "sendUnsentNotes": "发送未发送的备注",
       "statusUnreadable": "无法读取此主机的状态。正在重试…",
       "terminal": "终端",
-      "terminalLabel": "{{title}} ({{id}})",
       "unsentNotes_one": "{{count}} 条未发送的备注",
       "unsentNotes_other": "{{count}} 条未发送的备注",
       "updateRequired": "请更新此主机上的 Mio"
@@ -1760,10 +1734,8 @@
     "smartWorkspaceSourceRow": {
       "createBranch": "创建分支“{{name}}”",
       "issue": "议题 #{{number}}",
-      "mergeRequest": "MR !{{number}}",
       "nameWorkspace": "为此工作区命名",
       "newBranch": "新分支",
-      "pullRequest": "PR #{{number}}",
       "useName": "使用“{{name}}”"
     },
     "sourceCopyButton": {
@@ -1807,8 +1779,6 @@
       "downloadModel": "下载 {{label}}",
       "delete": "删除",
       "modelExtracting": "{{size}} · 解压中…",
-      "modelProgress": "{{size}} · {{progress}}%",
-      "modelSize": "{{size}} MB",
       "recommended": "推荐"
     },
     "workspaceDetailPlaceholder": {
@@ -1995,7 +1965,6 @@
       "hostFallback": "主机",
       "hostOffline": "{{host}} 已离线",
       "hostOfflineDetail": "请确认电脑已唤醒、Mio 正在运行且已登录",
-      "labelWithHint": "{{label}} — {{hint}}",
       "pairingInvalid": "配对无效，请重新与桌面配对",
       "rePairDetail": "请重新与桌面配对",
       "reconnecting": "正在重新连接…",
@@ -2083,7 +2052,6 @@
       "tailscaleIssue": "Tailscale 无法连接到它",
       "vpnIssue": "开启了其他 VPN",
       "firewallIssue": "端口 {{port}} 被阻止",
-      "linuxFirewall": "Linux: sudo ufw allow {{port}}",
       "keepTailscaleOn": "100.x.x.x 或 *.ts.net 等主机地址通过 Tailscale 连接，请保持 Tailscale 开启",
       "macosFirewall": "macOS：系统设置 → 网络 → 防火墙，允许 Mio 通过",
       "notificationNetwork": "尝试切换到蜂窝网络或其他 Wi-Fi 网络。如果切换后能收到通知，则原网络可能导致通知延迟",
@@ -2199,7 +2167,6 @@
       "meterOn": "正在录音，{{duration}}，在 {{computer}} 上",
       "meterOnComputer": "正在录音，{{duration}}，在电脑上",
       "meter": "正在录音，{{duration}}",
-      "durationMinutesSeconds": "{{minutes}} {{seconds}}",
       "durationSeconds_one": "{{count}} 秒",
       "durationSeconds_other": "{{count}} 秒",
       "durationMinutes_one": "{{count}} 分钟",
@@ -2354,14 +2321,11 @@
     },
     "filePreviewResponse": {
       "binaryUnavailable": "无法预览二进制文件",
-      "bytes": "{{size}} B",
       "fileChanged": "文件已在桌面上更改。请重新加载预览后再保存",
       "fileNotFound": "未找到文件",
       "fileTooLarge": "文件过大，无法在移动端预览",
       "filesystemUnreachable": "无法访问桌面的文件系统",
-      "kilobytes": "{{size}} KB",
       "loadFailed": "无法加载预览",
-      "megabytes": "{{size}} MB",
       "reloadBeforeSaving": "请重新加载预览后再保存",
       "unknownSize": "大小未知"
     },
@@ -2472,7 +2436,6 @@
       "feed": "动态",
       "usage": "使用情况",
       "agents": "智能体",
-      "bots": "Bots",
       "chooseComputer": "{{desktop}}，选择其他电脑"
     },
     "usage": {
@@ -2562,7 +2525,6 @@
       "updating": "正在更新…",
       "queued": "已排队",
       "updateFailed": "更新失败",
-      "versions": "{{installed}} → {{latest}}",
       "addsModels": "{{versions}} · 新增 {{models}}",
       "update": "更新",
       "commandCopied": "命令已复制",
@@ -2570,7 +2532,6 @@
       "title": "更新",
       "updateAll": "全部更新",
       "doneNote": "已更新的项会在下次打开此页面时从列表中移除",
-      "mio": "Mio",
       "updatingTo": "正在更新到 {{version}}…",
       "hide": "隐藏",
       "version": "版本",
@@ -2582,7 +2543,6 @@
       "couldntUpdate": "无法更新",
       "restartMio": "重启 Mio",
       "downloading": "正在下载",
-      "percent": "{{percent}}%",
       "download": "下载",
       "failedGeneric": "更新在完成前停止了",
       "failedManual": "这台电脑需要手动更新",
@@ -2638,7 +2598,6 @@
       "checking": "正在检查更改…",
       "unchecked": "无法检查更改",
       "ignoredNamesMore": "{{names}} 等",
-      "ignoredNamesCount": "{{names}} +{{value0}}",
       "ignoredUnchecked": "无法完整检查 Git 忽略的文件",
       "removeTitle": "移除工作区",
       "removeFolderMessage": "要从 Mio 中移除“{{name}}”吗？磁盘上的文件夹会保留"
@@ -2706,7 +2665,6 @@
       "none": "无",
       "notes": "笔记",
       "ports": "端口",
-      "pr": "PR",
       "prMrLink": "PR/MR链接",
       "project": "项目",
       "recent": "最近的",
@@ -3165,10 +3123,7 @@
       "dismissKeyboard": "关闭键盘",
       "sendKey": "发送 {{label}}",
       "typeCharacter": "输入 {{character}}",
-      "control": "Control",
       "interrupt": "中断终端",
-      "alt": "Alt",
-      "shift": "Shift",
       "keysModeLabel": "按键模式：输入内容直接发送到终端。切换到消息模式",
       "messageModeLabel": "消息模式：输入后发送。切换到按键模式",
       "moreKeys": "更多按键和操作",
@@ -3228,7 +3183,6 @@
       "outputFile": "输出：{{value0}}",
       "groupAgents": "智能体",
       "groupMonitors": "监控",
-      "groupShell": "Shell",
       "groupTasks": "任务",
       "groupWorkflows": "工作流程",
       "headerTotalCount_one": "{{count}} 个后台任务",
@@ -3604,7 +3558,6 @@
       "promptHint": "支持技能、文件路径和内置命令",
       "promptPlaceholder": "要求智能体调查此工作区",
       "promptSizeCharacters": "{{used}} / {{max}} 个字符",
-      "promptSizeKilobytes": "{{used}} KB / {{max}} KB",
       "promptTooLong": "内容过长，无法保存",
       "terminalCommand": "终端命令"
     },
@@ -3652,7 +3605,6 @@
     "sheets": {
       "browser": "浏览器",
       "chat": "聊天",
-      "cli": "CLI",
       "cliOnly": "仅限 CLI",
       "saveChangesTo": "要保存对 {{name}} 的更改吗？",
       "saveChangesToNotes": "要保存对 {{count}} 份笔记的更改吗？",
@@ -3666,7 +3618,6 @@
       "discardChanges": "放弃更改",
       "discardMessage": "是否用桌面上的最新文件替换手机草稿？",
       "file": "文件",
-      "markdown": "Markdown",
       "markdownNote": "Markdown 笔记",
       "newTab": "新标签页",
       "notesCopied": "注释已复制",
@@ -3680,10 +3631,7 @@
       "more": "更多",
       "linkCopied": "链接已复制",
       "copyLinkFailed": "无法复制链接",
-      "shellPowerShell": "PowerShell",
       "shellCmd": "命令提示符",
-      "shellGitBash": "Git Bash",
-      "shellWsl": "WSL",
       "terminalName": "终端名称",
       "allowAutoClose": "允许自动关闭",
       "agents": "智能体",
@@ -3724,7 +3672,6 @@
       "browser": "浏览器",
       "chat": "聊天",
       "file": "文件",
-      "markdown": "Markdown",
       "newBrowser": "新浏览器",
       "terminal": "终端"
     },
@@ -3797,7 +3744,6 @@
     "useMarkdownActions": {
       "copyFailed": "无法复制",
       "copyPathFailed": "无法复制路径",
-      "markdownTitle": "Markdown",
       "pathCopied": "路径已复制",
       "saveFailed": "保存失败",
       "saveNoteFailed": "无法保存 {{name}}",
@@ -3972,7 +3918,6 @@
     },
     "terminalMoreKeys": {
       "sendKey": "发送 {{label}}",
-      "paste": "Paste",
       "photo": "照片",
       "file": "文件",
       "desktopWidth": "桌面宽度",
@@ -4351,7 +4296,6 @@
     },
     "sharedLinks": {
       "title": "分享链接",
-      "bots": "Bots",
       "description": "你发布的链接"
     }
   },
@@ -4547,12 +4491,10 @@
     "hostedReview": {
       "mrCopy": {
         "reviewLabel": "合并请求",
-        "shortLabel": "MR",
         "titleLabel": "合并请求"
       },
       "prCopy": {
         "reviewLabel": "PR",
-        "shortLabel": "PR",
         "titleLabel": "PR"
       }
     },
@@ -4872,7 +4814,6 @@
       "cancelAutoMergeLabel": "取消自动合并",
       "mergedInto": "已合并到 {{base}}",
       "merged": "已合并",
-      "genericAgent": "AI",
       "resolveWithAgent": "用 {{agent}} 解决",
       "fixWithAgent": "用 {{agent}} 修复",
       "cantMergeYet": "暂时无法合并：",
@@ -5266,7 +5207,6 @@
     "projectFieldEditors": {
       "clearField": "清空字段",
       "completedIteration": "已完成 · {{startDate}} · {{duration}} 天",
-      "datePlaceholder": "YYYY-MM-DD",
       "invalidDate": "请按 YYYY-MM-DD 格式输入日期",
       "invalidNumber": "请输入有效数字",
       "noIterations": "暂无可用迭代",
@@ -5447,7 +5387,6 @@
     },
     "jiraConnect": {
       "title": "连接 Jira",
-      "siteUrl": "your-team.atlassian.net",
       "email": "Atlassian 邮箱",
       "apiToken": "API 令牌",
       "storageHint": "你的令牌存储在此主机上，并在其系统支持时加密。",
@@ -5589,9 +5528,6 @@
       "right": "方向键盘右",
       "down": "方向键盘下",
       "hint": "发送方向键。按住可重复"
-    },
-    "terminalKeyRail": {
-      "ctrlC": "Ctrl+C"
     }
   },
   "automations": {
@@ -5796,7 +5732,6 @@
     },
     "botTarget": {
       "fieldLabel": "Bot 或项目",
-      "option": "Bot · {{name}}",
       "deletedBot": "已删除的 bot",
       "prompt": "它要做什么？",
       "promptMissing": "请输入它要做什么",
@@ -6256,7 +6191,6 @@
       "hide": "隐藏 {{name}} 的工作区"
     },
     "section": {
-      "title": "Bots",
       "summary": "{{title}}，{{total}} 个 bot，{{attention}} 个需要你，{{unread}} 个未读，{{working}} 个工作中",
       "newBot": "新建 bot",
       "reorderTitle": "调整 bots 顺序",
@@ -6293,7 +6227,6 @@
         "needsYouCount_other": "{{count}} 项需要你",
         "workingCount_one": "{{count}} 个进行中",
         "workingCount_other": "{{count}} 个进行中",
-        "filterBot": "Bot",
         "needsYouCount": "{{count}} 项需要你",
         "workingCount": "{{count}} 个进行中"
       },
@@ -6924,7 +6857,6 @@
         "checksPassing": "检查通过",
         "checksFailing": "检查失败",
         "checksPending": "检查进行中",
-        "pr": "PR #{{number}}",
         "issue": "议题 #{{number}}",
         "serverPr": "服务器上的工作暂不显示 PR",
         "openInBrowser": "在浏览器中打开",
@@ -7211,7 +7143,6 @@
       "pause": "暂停",
       "more": "更多操作",
       "orphanedNote": "{{bot}} 的 Mio 已不再列出此自动化，因此不会处理调用",
-      "url": "URL",
       "copy": "复制",
       "copyUrl": "复制 URL",
       "checksLabel": "验证",
@@ -7510,10 +7441,8 @@
       "save": "保存",
       "reading": "正在读取工具详情…",
       "url": "服务器 URL",
-      "urlPlaceholder": "https://example.com/mcp",
       "headers": "请求头",
       "executable": "可执行文件",
-      "commandPlaceholder": "npx",
       "args": "参数",
       "addArg": "添加参数",
       "env": "环境变量",
@@ -7583,7 +7512,6 @@
       "defaultProfile": "默认配置文件",
       "profile": "配置文件",
       "agent": "智能体",
-      "rowDetail": "{{app}} {{kind}}",
       "bringOver": "要迁移的 bot",
       "otherApp": "其他应用…",
       "noneFoundNote": "在 OpenClaw（~/.openclaw）、Hermes（~/.hermes）或 OpenBot 中未找到 bots",
@@ -7815,7 +7743,6 @@
       "addBackNamed": "重新添加 {{name}}"
     },
     "connector": {
-      "titleSeparator": " · ",
       "actions": "{{name}} 操作",
       "removeFrom": "从 {{place}} 移除…"
     },
@@ -7974,7 +7901,6 @@
         "originAnonymous": "来自分享链接",
         "back": "返回",
         "continue": "继续",
-        "linkPlaceholder": "https://app.orca.dev/bots/share/…",
         "link": "链接",
         "paste": "粘贴",
         "have": "你已拥有此 bot",
@@ -8236,7 +8162,6 @@
         "signIn": "登录 Linear",
         "pickSubtitle": "选择 {{name}} 工作的工作区"
       },
-      "address": "linear.app/{{urlKey}}",
       "account": {
         "unlink": "取消关联 Linear 账户",
         "reconnect": "重新连接"
@@ -8686,7 +8611,6 @@
     "sharedProcess": "所有智能体共用一个进程",
     "sharedProcessNote": "占用更少内存。在工作区文件夹之外运行",
     "removeServer": "移除服务器",
-    "url": "URL",
     "command": "命令",
     "arguments": "参数",
     "title": "MCP 服务器",

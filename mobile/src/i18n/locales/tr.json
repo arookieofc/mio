@@ -5,12 +5,10 @@
       "connecting": "Sunucuya bağlanılıyor…",
       "connectingTo": "{{name}} ile bağlantı kuruluyor…",
       "default": "Sistem varsayılanı",
-      "fableWindow": "Fable",
       "hostNotFound": "Sunucu bulunamadı",
       "invalidSnapshot": "Sunucudan gelen hesap anlık görüntüsü geçersiz",
       "loadingAccounts": "Hesaplar yükleniyor…",
       "manageAccountsHint": "Masaüstünde Ayarlar → Hesaplar bölümünden hesap ekleyin veya hesaplarınızda yeniden oturum açın.",
-      "mcpWindow": "MCP",
       "otherAgents": "Diğer ajanlar",
       "refreshAccounts": "Hesapları yenile",
       "sessionWindow": "5 sa",
@@ -190,7 +188,6 @@
       "restoreAfterMinutes_other": "{{count}} dakika sonra",
       "restoreAfterSeconds_one": "{{count}} sn sonra",
       "restoreAfterSeconds_other": "{{count}} sn sonra",
-      "title": "Terminal",
       "previewColumns_one": "{{count}} sütun",
       "previewColumns_other": "{{count}} sütun",
       "previewLabel": "Terminal önizlemesi",
@@ -199,7 +196,6 @@
       "sizePoints": "{{size}} nk",
       "lineSpacing": "Satır aralığı",
       "lineSpacingTight": "Sıkı",
-      "lineSpacingNormal": "Normal",
       "lineSpacingRoomy": "Geniş",
       "weight": "Yazı kalınlığı",
       "weightLight": "İnce",
@@ -260,9 +256,6 @@
       "offlineNamed": "{{device}} çevrimdışı",
       "offline": "Bu sayfayı gösteren bilgisayar çevrimdışı"
     },
-    "addressField": {
-      "urlPlaceholder": "URL"
-    },
     "bottomBar": {
       "typeOnPage": "Sayfaya yaz",
       "more": "Daha fazla",
@@ -273,7 +266,6 @@
       "desktopSite": "Masaüstü sitesi"
     },
     "pageKeys": {
-      "modified": "{{modifier}} {{key}}",
       "hideKeyboard": "Klavyeyi gizle"
     },
     "pane": {
@@ -394,7 +386,6 @@
     "composerAttachments": {
       "attachedImage": "Ekli görsel",
       "file": "Dosya",
-      "fileMeta": "{{type}} · {{size}}",
       "removeFile": "{{name}} dosyasını kaldır",
       "removeImage": "Görseli kaldır",
       "uploadingFile": "{{name}} yükleniyor",
@@ -492,7 +483,6 @@
     "notice": {
       "compaction": "Bağlam sıkıştırıldı",
       "contextCleared": "Bağlam temizlendi",
-      "plan": "Plan",
       "stoppedManually": "Elle durduruldu",
       "permissionDenied": "{{agent}} izin vermedi. Ayrıntıları görüntüleyin.",
       "safetyReviewApproved": "{{agent}} bu işleme onay verdi. Ayrıntıları görüntüleyin.",
@@ -602,9 +592,7 @@
       "max": "Maks",
       "medium": "Orta",
       "mediumShort": "Orta",
-      "minimal": "Minimal",
       "minimalShort": "En az",
-      "model": "Model",
       "notSet": "Ayarlanmadı",
       "off": "Kapalı",
       "on": "Açık",
@@ -615,10 +603,8 @@
       "standard": "Standart",
       "thinking": "Düşünme",
       "toggleOption": "{{value0}} aç/kapat",
-      "ultra": "Ultra",
       "xhigh": "Ekstra yüksek",
       "xhighShort": "Çok yüksek",
-      "ultracode": "Ultracode",
       "permissionAppliesNextMessage": "{{saved}} sonraki mesajınıza uygulanacak; şu anda {{active}} kullanılıyor",
       "permissionAppliesNextMessageCompact": "{{saved}} · sonraki mesaj",
       "permissionAppliesNextMessageTiming": "Sonraki mesajda uygulanır · şu anda {{active}} kullanılıyor",
@@ -628,7 +614,6 @@
     "sessionOptionPickers": {
       "dispatchUnconfirmed": "Ajana gönderildi, onaylanmadı",
       "modelFullAccessLabel": "Model, {{value}}, tam erişim",
-      "modelLabel": "Model, {{value}}",
       "permissions": "İzinler",
       "permissionsLabel": "İzinler, {{value}}",
       "settingsLocked": "Bu tur tamamlandığında model ayarlarının kilidi açılır.",
@@ -689,7 +674,6 @@
       "reset": "Beklemede olarak işaretlendi: {{task}}",
       "showAll": "Tüm görev listesi",
       "started": "{{task}} başlatıldı",
-      "taskStatus": "{{status}}: {{task}}",
       "title": "Görevler",
       "unchanged": "Görevler değişmedi",
       "updated": "{{task}} güncellendi"
@@ -735,7 +719,6 @@
       "liveWebSearch_one": "Web'de {{count}} arama yapılıyor",
       "liveWebSearch_other": "Web'de {{count}} arama yapılıyor",
       "pair": "{{value0}} ve {{value1}}",
-      "separator": ", ",
       "settledBrowserOnce": "Tarayıcıyı kullandı",
       "settledBrowserTimes_one": "Tarayıcı {{count}} kez kullanıldı",
       "settledBrowserTimes_other": "Tarayıcı {{count}} kez kullanıldı",
@@ -869,7 +852,6 @@
       "unconfirmed": "{{agent}} çatallamayı doğrulayamadı. Yine de açılmış olabilir; yeniden çatallamadan önce Oturum Geçmişini kontrol edin.",
       "failed": "{{agent}} bu sohbeti çatallayamadı. {{detail}}",
       "mark": "Çatal ·",
-      "markedName": "{{mark}} {{name}}",
       "accessibleName": "Çatal: {{name}}"
     },
     "selectionQuote": {
@@ -956,7 +938,6 @@
         "task": "Görev"
       },
       "unnamedRecipient": "bir ajan",
-      "recipientName": "{{name}}",
       "event": {
         "followedUp": "Takip mesajı gönderildi",
         "update": "Güncelleme",
@@ -1028,7 +1009,6 @@
         "remove": "Kaldır"
       },
       "webhook": {
-        "title": "Webhook",
         "starts": "Webhook · “{{automation}}” otomasyonunu başlatır",
         "sampleNote": "Örnek, gerçek bir çalıştırma başlatır.",
         "sendSample": "Örnek çağrı gönder",
@@ -1140,7 +1120,6 @@
         "done": "Tamam",
         "takeOver": "Buradan devral",
         "choice": {
-          "gmail": "Gmail",
           "calendar": "Takvim",
           "files": "Drive, Dokümanlar ve E-Tablolar",
           "gmailDescription": "E-postaları arar ve okur, taslak yazar, siz istediğinizde gönderir",
@@ -1159,8 +1138,6 @@
           "branding": {
             "start": "<b>Get started</b> düğmesine tıklayın.",
             "name": "Uygulama adı olarak <b>Mio</b>, destek e-postası olarak kendi e-posta adresinizi girin.",
-            "external": "Audience: <b>External</b>.",
-            "internal": "Audience: <b>Internal</b>.",
             "either": "Audience olarak Gmail hesabı için <b>External</b>, iş hesabı için <b>Internal</b> seçin.",
             "contact": "İletişim e-postası olarak kendi e-posta adresinizi girin.",
             "agree": "<b>I agree to the Google API Services: User Data Policy</b> kutusunu işaretleyin, ardından <b>Create</b> düğmesine tıklayın."
@@ -1221,7 +1198,6 @@
         "askedMany": "{{count}} öğenin içe aktarılması istendi"
       },
       "composio": {
-        "heading": "Composio",
         "step": "Adım {{index}} / {{total}}",
         "setUpTitle": "{{app}} için Composio’da bir kez kurulum yapmanız gerekir",
         "setUpDeveloperApp": "{{app}} geliştirici sitesinde bir uygulama oluşturun. Nasıl yapılacağını Composio’nun {{app}} sayfasında görebilirsiniz.",
@@ -1299,7 +1275,6 @@
     },
     "workerApproval": {
       "allowFor": "{{worker}} için {{tool}} izni verilsin mi?",
-      "title": "{{worker}} · {{title}}",
       "allow": "İzin ver",
       "deny": "Reddet",
       "waiting": "{{count}} çalışan bekliyor · en uzun süredir bekleyen önce",
@@ -1448,7 +1423,6 @@
       "loadFailed": "Yüklenemedi",
       "modelExtracting": "{{details}} · arşivden çıkarılıyor…",
       "modelProgress": "{{details}} · %{{progress}}",
-      "modelSize": "{{size}} MB",
       "recommended": "Önerilen",
       "selectFailed": "Model seçilemedi",
       "title": "Sesli yazmayı ayarlayın",
@@ -1493,8 +1467,6 @@
       "sendNotesLabel": "Notları ajana gönder",
       "sendUnsentNotes": "Gönderilmemiş Notları Gönder",
       "statusUnreadable": "Bu sunucunun durumu okunamadı. Yeniden deneniyor…",
-      "terminal": "Terminal",
-      "terminalLabel": "{{title}} ({{id}})",
       "unsentNotes_one": "{{count}} gönderilmemiş not",
       "unsentNotes_other": "{{count}} gönderilmemiş not",
       "updateRequired": "Bu sunucudaki Mio'yı güncelleyin",
@@ -1744,10 +1716,8 @@
     "smartWorkspaceSourceRow": {
       "createBranch": "“{{name}}” branch'ini oluştur",
       "issue": "Sorun #{{number}}",
-      "mergeRequest": "MR !{{number}}",
       "nameWorkspace": "Bu çalışma alanını adlandır",
       "newBranch": "Yeni branch",
-      "pullRequest": "PR #{{number}}",
       "useName": "“{{name}}” adını kullan"
     },
     "sourceCopyButton": {
@@ -1791,7 +1761,6 @@
       "downloadModel": "{{label}} modelini indir",
       "modelExtracting": "{{size}} · çıkarılıyor…",
       "modelProgress": "{{size}} · %{{progress}}",
-      "modelSize": "{{size}} MB",
       "recommended": "Önerilen",
       "delete": "Sil"
     },
@@ -1828,7 +1797,6 @@
     },
     "native-chat": {
       "composer": {
-        "planMode": "Plan",
         "exitPlanMode": "Plan modundan çık",
         "pastedTextLabel": "Yapıştırılan metin",
         "botChats": "Sohbetler",
@@ -1979,7 +1947,6 @@
       "hostFallback": "Sunucu",
       "hostOffline": "{{host}} çevrimdışı",
       "hostOfflineDetail": "Bilgisayarınızın uyanık, Mio'nın çalışır durumda ve oturumunuzun açık olduğunu kontrol edin",
-      "labelWithHint": "{{label}} — {{hint}}",
       "pairingInvalid": "Eşleştirme geçersiz — bilgisayarınızla yeniden eşleştirin",
       "rePairDetail": "Bilgisayarınızla yeniden eşleştirin",
       "reconnecting": "Yeniden bağlanılıyor…",
@@ -2047,7 +2014,6 @@
       "bytes": "Bayt",
       "connecting": "Bağlanıyor…",
       "elapsed": "Geçen Süre",
-      "elapsedMilliseconds": "{{elapsedMs}} ms",
       "fetchBundle": "Mobil web paketini getir",
       "fetching": "Paket getiriliyor…",
       "host": "Sunucu",
@@ -2060,7 +2026,6 @@
       "allowNotifications": "Sistem ayarlarında Mio bildirimlerine izin verildiğini ve Focus veya Do Not Disturb modunun kapalı olduğunu kontrol edin.",
       "checkTailnet": "Bilgisayarınızın uyku modunda olmadığını ve tailnet ağınızda bağlı göründüğünü kontrol edin.",
       "disableVpn": "Bu VPN'i devre dışı bırakın veya bölünmüş tünellemeyi / \"Allow LAN\" seçeneğini etkinleştirin.",
-      "linuxFirewall": "Linux: sudo ufw allow {{port}}",
       "keepTailscaleOn": "100.x.x.x veya *.ts.net gibi sunucu adreslerine Tailscale üzerinden bağlanılır — Tailscale'i AÇIK tutun.",
       "macosFirewall": "macOS: System Settings → Network → Firewall — Mio'ya izin verin.",
       "notificationNetwork": "Hücresel bağlantıyı veya başka bir Wi-Fi ağını deneyin. Ağ değiştirdikten sonra bildirimler geliyorsa ağınız iletimi geciktiriyor olabilir.",
@@ -2106,7 +2071,6 @@
       "noPairedHosts": "Yok — eşleştirmek için bir QR kodu tarayın",
       "pairedCount": "{{count}} sunucu eşleştirildi",
       "pairedHosts": "Eşleştirilmiş sunucular",
-      "platform": "Platform",
       "reachable": "{{endpoint}} adresinden erişilebiliyor",
       "unexpectedResponse": "Beklenmeyen yanıt"
     },
@@ -2183,7 +2147,6 @@
       "meterOn": "Kaydediliyor, {{duration}}, {{computer}} üzerinde",
       "meterOnComputer": "Kaydediliyor, {{duration}}, bilgisayarda",
       "meter": "Kaydediliyor, {{duration}}",
-      "durationMinutesSeconds": "{{minutes}} {{seconds}}",
       "durationSeconds_one": "{{count}} saniye",
       "durationSeconds_other": "{{count}} saniye",
       "durationMinutes_one": "{{count}} dakika",
@@ -2333,14 +2296,11 @@
     },
     "filePreviewResponse": {
       "binaryUnavailable": "İkili dosya önizlemesi kullanılamıyor",
-      "bytes": "{{size}} B",
       "fileChanged": "Dosya masaüstünde değişti. Kaydetmeden önce önizlemeyi yeniden yükleyin",
       "fileNotFound": "Dosya bulunamadı",
       "fileTooLarge": "Dosya mobil önizleme için çok büyük",
       "filesystemUnreachable": "Masaüstü bilgisayarın dosya sistemine erişilemedi",
-      "kilobytes": "{{size}} KB",
       "loadFailed": "Önizleme yüklenemedi",
-      "megabytes": "{{size}} MB",
       "reloadBeforeSaving": "Kaydetmeden önce önizlemeyi yeniden yükleyin",
       "unknownSize": "boyut bilinmiyor"
     },
@@ -2603,7 +2563,6 @@
       "none": "Yok",
       "notes": "Notlar",
       "ports": "Portlar",
-      "pr": "PR",
       "prMrLink": "PR/MR bağlantısı",
       "project": "Proje",
       "recent": "Son",
@@ -2657,7 +2616,6 @@
       "checking": "Değişiklikler kontrol ediliyor…",
       "unchecked": "Değişiklikler kontrol edilemedi",
       "ignoredNamesMore": "{{names}} ve diğerleri",
-      "ignoredNamesCount": "{{names}} +{{value0}}",
       "ignoredUnchecked": "Yok sayılan dosyalar tam olarak kontrol edilemedi",
       "removeTitle": "Çalışma alanını kaldır",
       "removeFolderMessage": "“{{name}}” Mio’dan kaldırılsın mı? Diskteki klasör korunur."
@@ -2679,10 +2637,8 @@
       "agentSessionHistory": "Ajan Oturum Geçmişi",
       "changes": "Değişiklikler",
       "host": "Sunucu",
-      "pullRequest": "Pull Request",
       "sourceControl": "Kaynak Kontrolü",
       "tasks": "Görevler",
-      "terminal": "Terminal",
       "workspace": "Çalışma Alanı",
       "automations": "Otomasyonlar",
       "mcpServers": "MCP sunucuları",
@@ -2992,7 +2948,6 @@
       "noUnresolved": "Çözülmemiş konuşma dizisi yok.",
       "resolvedCount": "Çözülmüş {{count}}",
       "hideBots": "Botları gizle",
-      "bot": "bot",
       "commentActions": "Bu yorum için diğer işlemler",
       "replyAndMore": "{{body}} ({{count}} tane daha)",
       "severityCritical": "Kritik",
@@ -3074,10 +3029,7 @@
       "messageModeLabel": "Mesaj modu: yazın, ardından gönderin. Tuş moduna geç",
       "moreKeys": "Diğer tuşlar ve işlemler",
       "showKeyboard": "Klavyeyi göster",
-      "pasteFromClipboard": "Panodan yapıştır",
-      "control": "Control",
-      "alt": "Alt",
-      "shift": "Shift"
+      "pasteFromClipboard": "Panodan yapıştır"
     },
     "activeContent": {
       "creatingTab": "Oluşturuluyor…",
@@ -3384,7 +3336,6 @@
       "moreActions": "Diğer oturum işlemleri",
       "reconnectToDesktop": "Masaüstüne yeniden bağlan",
       "showSidebar": "Kenar çubuğunu göster",
-      "terminalTitle": "Terminal",
       "terminalLayout": "Terminal düzeni",
       "sourceControl": "Kaynak kontrolü",
       "quickCommands": "Hızlı komutlar",
@@ -3501,7 +3452,6 @@
       "promptHint": "Becerileri, dosya yollarını ve yerleşik komutları destekler.",
       "promptPlaceholder": "Ajandan bu çalışma alanını incelemesini isteyin",
       "promptSizeCharacters": "{{used}} / {{max}} karakter",
-      "promptSizeKilobytes": "{{used}} KB / {{max}} KB",
       "promptTooLong": "Kaydetmek için çok uzun.",
       "terminalCommand": "Terminal Komutu"
     },
@@ -3556,7 +3506,6 @@
       "discardChanges": "Değişiklikleri At",
       "discardMessage": "Telefondaki taslak, masaüstündeki dosyanın en güncel sürümüyle değiştirilsin mi?",
       "file": "Dosya",
-      "markdown": "Markdown",
       "markdownNote": "Markdown Notu",
       "newTab": "Yeni Sekme",
       "notesCopied": "Notlar kopyalandı",
@@ -3565,12 +3514,6 @@
       "renameTerminal": "Terminali Yeniden Adlandır",
       "sendReviewNotes": "İnceleme Notlarını Gönder",
       "shortcut": "Kısayol",
-      "terminal": "Terminal",
-      "terminalWithShell": "Terminal: {{shell}}",
-      "shellPowerShell": "PowerShell",
-      "shellCmd": "CMD Prompt",
-      "shellGitBash": "Git Bash",
-      "shellWsl": "WSL",
       "terminalName": "Terminal adı",
       "allowAutoClose": "Otomatik kapatmaya izin ver",
       "agents": "Ajanlar",
@@ -3578,7 +3521,6 @@
       "linkCopied": "Bağlantı kopyalandı",
       "copyLinkFailed": "Bağlantı kopyalanamadı",
       "renameTerminalFailed": "Terminal yeniden adlandırılamadı. {{reason}}",
-      "cli": "CLI",
       "cliOnly": "Yalnızca CLI",
       "saveChangesTo": "{{name}} üzerindeki değişiklikler kaydedilsin mi?",
       "saveChangesToNotes": "{{count}} nottaki değişiklikler kaydedilsin mi?",
@@ -3620,16 +3562,11 @@
       "confirm_one": "{{count}} sekmeyi kapat",
       "confirm_other": "{{count}} sekmeyi kapat"
     },
-    "terminalRecords": {
-      "defaultTitle": "Terminal"
-    },
     "terminalTabAgent": {
       "browser": "Tarayıcı",
       "chat": "Sohbet",
       "file": "Dosya",
-      "markdown": "Markdown",
-      "newBrowser": "Yeni Tarayıcı",
-      "terminal": "Terminal"
+      "newBrowser": "Yeni Tarayıcı"
     },
     "terminalViewportResubscribe": {
       "fitFailed": "Terminal bu ekrana sığdırılamadı"
@@ -3700,7 +3637,6 @@
     "useMarkdownActions": {
       "copyFailed": "Kopyalanamadı",
       "copyPathFailed": "Yol kopyalanamadı",
-      "markdownTitle": "Markdown",
       "pathCopied": "Yol kopyalandı",
       "saveFailed": "Kaydedilemedi",
       "saved": "Kaydedildi",
@@ -3756,8 +3692,7 @@
       "inputLocked": "Terminal girişi başka bir istemci tarafından kilitlenmiş.",
       "notesSent": "Notlar gönderildi",
       "sendNotesError": "Notlar gönderilemedi",
-      "sendNotesFailed": "Notlar gönderilemedi",
-      "terminalTitle": "Terminal"
+      "sendNotesFailed": "Notlar gönderilemedi"
     },
     "useTerminalInput": {
       "clearFailed": "Terminal temizlenemedi",
@@ -3770,9 +3705,6 @@
       "pasteFailed": "Yapıştırılamadı",
       "pasteTooLarge": "Yapıştırılan içerik çok büyük.",
       "terminalChanged": "Yapıştırma iptal edildi (terminal değişti)"
-    },
-    "worktreeLabel": {
-      "fallback": "Worktree"
     },
     "writeNotice": {
       "agentRefused": "Ajan bunu reddetti.",
@@ -3899,7 +3831,6 @@
     },
     "terminalPaneView": {
       "focusedPane": "{{title}}, odakta",
-      "terminal": "Terminal",
       "tapToFocusPane": "{{title}}, odaklamak için dokunun"
     },
     "structuredOpen": {
@@ -3945,7 +3876,6 @@
       "markdown": "Markdown notu",
       "file": "Dosya",
       "chat": "Sohbet",
-      "terminal": "Terminal",
       "asks": "Sorular",
       "allowTool": "{{tool}} aracına izin verilsin mi?"
     },
@@ -4100,7 +4030,6 @@
       "appearance": "Görünüm",
       "browser": "Tarayıcı",
       "notifications": "Bildirimler",
-      "terminal": "Terminal",
       "troubleshooting": "Sorun Giderme",
       "voice": "Ses",
       "chat": "Sohbet",
@@ -4185,7 +4114,6 @@
       "autoModeHint": "Başlatmak ve durdurmak için dokunun; bilgisayardaki kısayolu basılı tutun",
       "dictation": "Dikte",
       "mode": "Mod",
-      "model": "Model",
       "runsOn": "{{name}} üzerinde çalışır",
       "dictationOffFooter": "Sohbetlerde ve terminallerde yazmak yerine konuşun.",
       "swipeToDelete": "İndirilen modeli silmek için sola kaydırın."
@@ -4309,7 +4237,6 @@
       "checkOutBranchToSync": "Commit'leri senkronize etmeden önce bir branch'i checkout edin",
       "checkingBranchStatus": "Branch durumu kontrol ediliyor…",
       "checkingPrStatus": "PR durumu kontrol ediliyor…",
-      "commit": "Commit",
       "commitAndForcePush": "Stage edilen değişiklikleri commit'leyin ve lease korumasıyla force push edin",
       "commitAndPush": "Stage edilen değişiklikleri commit'leyin ve push edin",
       "commitAndTryPush": "Stage edilen değişiklikleri commit'leyin ve push etmeyi deneyin",
@@ -4447,18 +4374,6 @@
       "title": "Kaynak Kontrolü",
       "moreActions": "Diğer kaynak kontrolü işlemleri"
     },
-    "hostedReview": {
-      "mrCopy": {
-        "reviewLabel": "merge request",
-        "shortLabel": "MR",
-        "titleLabel": "Merge Request"
-      },
-      "prCopy": {
-        "reviewLabel": "pull request",
-        "shortLabel": "PR",
-        "titleLabel": "Pull Request"
-      }
-    },
     "hostedReviewCopy": {
       "committingChanges": "Değişiklikler commit'leniyor…",
       "creatingReview": "İnceleme oluşturuluyor…",
@@ -4495,8 +4410,7 @@
       "pushBeforeCreateFailed": "Push işlemi yapılamadı. Push hatasını giderip tekrar deneyin."
     },
     "hubTab": {
-      "changes": "Değişiklikler",
-      "pullRequest": "Pull request"
+      "changes": "Değişiklikler"
     },
     "loaders": {
       "loadFailed": "Kaynak kontrolü yüklenemedi"
@@ -4537,12 +4451,8 @@
       "updateReviewFailed": "Bağlı inceleme güncellenemedi"
     },
     "primaryAction": {
-      "commit": "Commit",
-      "forcePush": "Force Push",
       "forcePushFromDesktop": "Bu pull request'in branch'ini masaüstünden force push edin",
       "publishBranch": "Branch'i Yayınla",
-      "pull": "Pull",
-      "push": "Push",
       "sync": "Senkronize Et",
       "commitFiles_one": "{{count}} dosyayı commit et",
       "commitFiles_other": "{{count}} dosyayı commit et",
@@ -4563,8 +4473,6 @@
       "checkOutBranchToSync": "Commit'leri senkronize etmeden önce bir branch'i checkout edin",
       "checkingBranchStatus": "Branch durumu kontrol ediliyor…",
       "checkingPrStatus": "PR durumu kontrol ediliyor…",
-      "fastForward": "Fast-forward",
-      "fetch": "Fetch",
       "fetchTitle": "Merge etmeden remote'tan fetch edin",
       "forcePush": "Force Push",
       "linkedReviewBranchExists": "Bağlı incelemenin branch'i zaten var",
@@ -4586,8 +4494,6 @@
       "publishNoBranch": "Branch Yok",
       "publishPrStatus": "PR Durumu",
       "publishToOrigin": "Bu branch'i origin'e yayımlayın",
-      "pull": "Pull",
-      "push": "Push",
       "pushAndSetUpstream": "Bu branch'i push edin ve gerekirse bir upstream ayarlayın",
       "pushMayNeedSync": "Yerel commit'leri push edin; git önce senkronizasyon gerektirebilir",
       "pushToLinkedReview": "Güncellemeleri bağlı inceleme branch'ine push edin",
@@ -4717,8 +4623,7 @@
       "markResolved": "Çözüldü olarak işaretle",
       "keepFile": "Dosyayı koru",
       "keepDeletion": "Silmeyi koru",
-      "completeMergeFailed": "Birleştirme tamamlanamadı",
-      "resolveFile": "{{action}}: {{path}}"
+      "completeMergeFailed": "Birleştirme tamamlanamadı"
     },
     "folder": {
       "emptyTitle": "Henüz bağlı worktree yok",
@@ -4744,7 +4649,6 @@
       "openOnGitHub": "GitHub’da aç",
       "openOnWeb": "Web’de aç",
       "back": "Commit’lere dön",
-      "title": "Commit",
       "more": "Diğer commit işlemleri",
       "author": "Yazar",
       "date": "Tarih",
@@ -4865,7 +4769,6 @@
       "moreFields_one": "+{{count}} alan",
       "moreFields_other": "+{{count}} alan",
       "noItems": "Proje öğesi yok",
-      "pullRequestSubtitle": "Pull request · {{repository}}{{number}}",
       "linkedPullRequestsOverflow": "+{{count}} tane daha",
       "loading": "Proje yükleniyor…",
       "noMatches": "Eşleşen proje öğesi yok."
@@ -4891,7 +4794,6 @@
       "retryHint": "Yeniden denemek için dokunun.",
       "searchProjects": "Proje ara",
       "subtitle": "Görevler sayfası için bir proje görünümü seçin.",
-      "title": "GitHub Projects",
       "unsupportedLayout": "Mio bu GitHub Projects düzenini henüz desteklemiyor.",
       "view": "Proje Görünümü"
     },
@@ -4964,7 +4866,6 @@
       "mergeMethodTitle": "Merge yöntemi",
       "mergePullRequestTitle": "Pull Request'i Merge Et",
       "mergeRequestMergeMessage": "Bu merge request'in nasıl merge edileceğini seçin.",
-      "mergeRequestTitle": "Merge Request",
       "pullRequestMergeMessage": "Bu pull request'in nasıl merge edileceğini seçin.",
       "retryLoadingIssues": "{{source}} kaynağından sorunları yüklemeyi yeniden dene",
       "retrying": "Yeniden deneniyor…",
@@ -5026,7 +4927,6 @@
       "projectMergeRequests": "Proje MR'ları",
       "projectMergeRequestsDescription": "Repository'ye göre merge request'ler ve sorunlar",
       "projects": "Projeler",
-      "repository": "Repository",
       "repositorySortDescription": "Repository'ye göre gruplama, en yeni etkinlik önce",
       "reviewRequestsDescription": "Size atanan inceleme istekleri",
       "status": "Durum",
@@ -5093,7 +4993,6 @@
       "openInGitHub": "GitHub'da aç",
       "projectItem": "Proje öğesi",
       "projectSubtitle": "GitHub Projesi · {{repository}}{{itemNumber}}",
-      "pullRequest": "Pull request",
       "reopenItem": "Öğeyi yeniden aç",
       "repositoryNotInMio": "Repository Mio'da değil",
       "status": "Durum",
@@ -5103,7 +5002,6 @@
     "projectFieldEditors": {
       "clearField": "Alanı temizle",
       "completedIteration": "Tamamlandı · {{startDate}} · {{duration}} gün",
-      "datePlaceholder": "YYYY-MM-DD",
       "invalidDate": "YYYY-MM-DD biçiminde bir tarih girin.",
       "invalidNumber": "Geçerli bir sayı girin.",
       "noIterations": "Kullanılabilir yineleme yok.",
@@ -5146,9 +5044,7 @@
       "viewFile": "Görüntüle"
     },
     "providerPickers": {
-      "allRepositories": "Tüm repository'ler",
-      "upstreamSource": "Upstream · {{slug}}",
-      "originSource": "Origin · {{slug}}"
+      "allRepositories": "Tüm repository'ler"
     },
     "providerViewProjection": {
       "all": "Tümü",
@@ -5177,7 +5073,6 @@
     },
     "smartSourceModes": {
       "allStates": "Tümü",
-      "branch": "Branch",
       "closedState": "Kapalı",
       "mergedState": "Merge edildi",
       "name": "Ad",
@@ -5205,12 +5100,9 @@
       "keySecurityHint": "Anahtarınız, sunucunun işletim sistemi anahtar zinciriyle şifrelenir ve yerel olarak saklanır.",
       "linearSettingsLink": "Linear ayarlarını aç",
       "linearTeam": "Linear Takımı",
-      "origin": "Origin",
       "personalApiKey": "Kişisel API anahtarı",
-      "repository": "Repository",
       "team": "Takım",
       "title": "Başlık",
-      "upstream": "Upstream",
       "newIssue": "Yeni sorun",
       "create": "Oluştur",
       "fileInRow": "Şuraya aç",
@@ -5227,7 +5119,6 @@
       "defaultBranch": "Varsayılan branch",
       "detectingAgents": "Ajanlar algılanıyor…",
       "remoteRepository": "Uzak repository",
-      "repository": "Repository",
       "repositoryNotFound": "Repository bulunamadı.",
       "selectRepository": "Bir repository seçin",
       "startFrom": "Başlangıç noktası",
@@ -5252,8 +5143,7 @@
       "fullCheckoutSubtitle": "Repository'nin tamamını kullanın",
       "newPreset": "Yeni ön ayar",
       "noBranches": "Eşleşen branch yok.",
-      "searchBranches": "Branch'lerde ara",
-      "sparseCheckoutTitle": "Sparse Checkout"
+      "searchBranches": "Branch'lerde ara"
     },
     "workspaceSshGate": {
       "authenticationFailed": "Kimlik doğrulanamadı",
@@ -5297,7 +5187,6 @@
       "project": "Proje",
       "fields": "Alanlar",
       "teams": "Takımlar",
-      "site": "Site",
       "backToFilter": "Filtreye dön",
       "which": "Hangisi",
       "show": "Göster",
@@ -5490,9 +5379,6 @@
       "right": "Yön tuşu sağ",
       "down": "Yön tuşu aşağı",
       "hint": "Bir ok tuşu gönderir. Tekrarlamak için basılı tutun."
-    },
-    "terminalKeyRail": {
-      "ctrlC": "Ctrl+C"
     }
   },
   "automations": {
@@ -5559,7 +5445,6 @@
       "fullOutputUnavailable": "Çıktının tamamı yüklenemedi.",
       "retryFullOutput": "Yeniden dene",
       "noMatchingRunsInTheLoadedHistoryLoadMoreToContinue": "Yüklenen geçmişte eşleşen çalıştırma yok. Devam etmek için daha fazlasını yükleyin.",
-      "runSummary": "{{title}}, {{status}}, {{date}}",
       "scheduled": "Zamanlandı",
       "loadMoreRuns": "Daha fazla çalıştırma yükle",
       "customCronOrRRULE": "Özel Cron veya RRULE",
@@ -5698,7 +5583,6 @@
     "wontFire": "Çalışmayacak: {{connectors}} bağlayıcısı gerekiyor",
     "botTarget": {
       "fieldLabel": "Bot veya proje",
-      "option": "Bot · {{name}}",
       "deletedBot": "Silinmiş bot",
       "prompt": "Ne yapmalı?",
       "promptMissing": "Ne yapması gerektiğini yazın.",
@@ -5983,7 +5867,6 @@
     "access": {
       "titleOne": "{{person}} adlı kişiye {{name}} botuna erişim izni verilsin mi?",
       "titleMany": "{{count}} kişiye {{name}} botuna erişim izni verilsin mi?",
-      "place": "{{connector}} ({{workspace}})",
       "confirmWarning": "Sizin adınıza {{computer}} üzerinde işlem yapacaklar.",
       "confirmComputer": "Komut çalıştırma ve dosyaları değiştirme",
       "confirmNoApprovals": "Önce sormadan işlem yapar",
@@ -6080,20 +5963,6 @@
       "mornings": "Her sabah saat 08.00'de"
     },
     "templateSkills": {
-      "nameWithFolder": "{{name}} ({{folder}})",
-      "prReviewChecklist": "pr-review-checklist",
-      "bugReproduction": "bug-reproduction",
-      "ciFailureTriage": "ci-failure-triage",
-      "releaseReadiness": "release-readiness",
-      "releaseNotesStyle": "release-notes-style",
-      "dependencyUpgrade": "dependency-upgrade",
-      "securityChecklist": "security-checklist",
-      "issueTriage": "issue-triage",
-      "feedbackThemes": "feedback-themes",
-      "statusBrief": "status-brief",
-      "specFormat": "spec-format",
-      "incidentTimeline": "incident-timeline",
-      "workspaceHygiene": "workspace-hygiene",
       "lines": {
         "pr-review-checklist": "Davranış değişikliklerini, eksik testleri ve riskli düzenlemeleri bulmak için diff'i inceleyin; her bulgunun kaynağını belirtin.",
         "bug-reproduction": "Nedenini araştırmadan önce hatayı ortaya çıkaran adımları eksiksiz yazın.",
@@ -6224,7 +6093,6 @@
       "addBackNamed": "{{name}} öğesini geri ekle"
     },
     "connector": {
-      "titleSeparator": " · ",
       "actions": "{{name}} işlemleri",
       "removeFrom": "{{place}} konumundan kaldır…"
     },
@@ -6384,7 +6252,6 @@
         "signIn": "Linear’da oturum aç",
         "pickSubtitle": "{{name}} botunun çalışacağı çalışma alanını seçin"
       },
-      "address": "linear.app/{{urlKey}}",
       "account": {
         "unlink": "Linear hesabının bağlantısını kaldır",
         "reconnect": "Yeniden bağlan"
@@ -6610,7 +6477,6 @@
       "requests_one": "{{count}} istek",
       "requests_other": "{{count}} istek",
       "onlyYou": "Yalnızca siz",
-      "model": "Model",
       "effort": "Çaba",
       "modelDefault": "Varsayılan",
       "signInChanged": "Mio oturumu değişti",
@@ -6696,7 +6562,6 @@
         "needsYouCount_other": "{{count}} sizi bekliyor",
         "workingCount_one": "{{count}} çalışıyor",
         "workingCount_other": "{{count}} çalışıyor",
-        "filterBot": "Bot",
         "needsYouCount": "{{count}} sizi bekliyor",
         "workingCount": "{{count}} çalışıyor"
       },
@@ -7310,7 +7175,6 @@
         "youMoved": "{{status}} durumuna taşıdınız: {{items}}",
         "youChanged": "Değiştirdiniz: {{items}}",
         "changes": "{{from}} → {{to}} · {{count}} değişiklik",
-        "chipLabel": "{{title}}, {{status}}",
         "addedAndMoved": "Şu öğeleri ekleyip {{status}} durumuna taşıdı: {{items}}",
         "addedAndAsked": "Şu öğeleri ekleyip size bunlarla ilgili soru sordu: {{items}}",
         "addedAndDone": "Şu öğeleri ekleyip tamamlandı olarak işaretledi: {{items}}",
@@ -7360,7 +7224,6 @@
         "checksPassing": "Kontroller başarılı",
         "checksFailing": "Kontroller başarısız",
         "checksPending": "Denetimler bekleniyor",
-        "pr": "PR #{{number}}",
         "issue": "Sorun #{{number}}",
         "serverPr": "Sunucuda yürütülen işler için PR henüz gösterilmiyor",
         "openInBrowser": "Tarayıcıda aç",
@@ -7469,14 +7332,12 @@
       "permission": "İzin gerekiyor",
       "waiting": "Sizi bekliyor",
       "whereItRuns": "{{need}} · çalıştığı yerde açın",
-      "actionFor": "{{action}}: {{title}}",
       "open": "Aç",
       "fixConnector": "{{name}} öğesini aç",
       "pairedAsk": "{{from}}, {{name}} botuna mesaj göndermek istiyor",
       "connectorFix": "Oturum açın veya sorunu düzeltin",
       "questions": "{{count}} soru",
-      "signInApps": "{{count}} uygulamada oturum açın",
-      "listSeparator": ", "
+      "signInApps": "{{count}} uygulamada oturum açın"
     },
     "waits": {
       "cancel": "İptal",
@@ -7491,7 +7352,6 @@
       "pause": "Duraklat",
       "more": "Diğer işlemler",
       "orphanedNote": "{{bot}} botunun Mio'sı bu otomasyonu artık listelemiyor, bu yüzden çağrılar çalıştırılmıyor.",
-      "url": "URL",
       "copy": "Kopyala",
       "copyUrl": "URL'yi kopyala",
       "checksLabel": "Kontroller",
@@ -7802,10 +7662,8 @@
       "save": "Kaydet",
       "reading": "Araç ayrıntıları okunuyor…",
       "url": "Sunucu URL’si",
-      "urlPlaceholder": "https://example.com/mcp",
       "headers": "Üstbilgiler",
       "executable": "Çalıştırılabilir dosya",
-      "commandPlaceholder": "npx",
       "args": "Bağımsız değişkenler",
       "addArg": "Bağımsız değişken ekle",
       "env": "Ortam değişkenleri",
@@ -7858,7 +7716,6 @@
       "defaultProfile": "varsayılan profil",
       "profile": "profil",
       "agent": "ajan",
-      "rowDetail": "{{app}} {{kind}}",
       "bringOver": "Aktar",
       "otherApp": "Başka bir uygulama…",
       "noneFoundNote": "OpenClaw (~/.openclaw), Hermes (~/.hermes) veya OpenBot'ta bot bulunamadı.",
@@ -8182,7 +8039,6 @@
         "originAnonymous": "Paylaşılan bağlantıdan",
         "back": "Geri",
         "continue": "Devam et",
-        "linkPlaceholder": "https://app.orca.dev/bots/share/…",
         "link": "Bağlantı",
         "paste": "Yapıştır",
         "have": "Bu bot zaten sizde var",
@@ -8592,7 +8448,6 @@
     "sharedProcess": "Ajanlar arasında tek bir işlem paylaş",
     "sharedProcessNote": "Daha az bellek kullanır. Çalışma alanı klasörünün dışında çalışır.",
     "removeServer": "Sunucuyu kaldır",
-    "url": "URL",
     "command": "Komut",
     "arguments": "Bağımsız değişkenler",
     "title": "MCP sunucuları",

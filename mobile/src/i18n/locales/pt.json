@@ -5,19 +5,15 @@
       "connecting": "Conectando ao host…",
       "connectingTo": "Conectando a {{name}}…",
       "default": "Padrão do sistema",
-      "fableWindow": "Fable",
       "hostNotFound": "Host não encontrado",
       "invalidSnapshot": "Snapshot de contas inválido recebido do host",
       "loadingAccounts": "Carregando contas…",
       "manageAccountsHint": "Adicione contas ou autentique-as novamente em Configurações → Contas no desktop.",
-      "mcpWindow": "MCP",
       "otherAgents": "Outros agentes",
       "refreshAccounts": "Atualizar contas",
-      "sessionWindow": "5h",
       "switchFailed": "Não foi possível trocar de conta",
       "title": "Contas",
       "useReset": "Redefinir agora",
-      "weeklyWindow": "7d",
       "pairingInvalidMessage": "Emparelhe novamente este telefone com seu desktop para ver suas contas.",
       "signedOut": "Desconectado",
       "addAccount": "Adicionar conta",
@@ -190,22 +186,18 @@
       "previewLabel": "Pré-visualização do terminal",
       "font": "Fonte",
       "size": "Tamanho",
-      "sizePoints": "{{size}} pt",
       "lineSpacing": "Espaçamento entre linhas",
       "lineSpacingTight": "Reduzido",
-      "lineSpacingNormal": "Normal",
       "lineSpacingRoomy": "Amplo",
       "weight": "Peso",
       "weightLight": "Leve",
-      "weightRegular": "Regular",
       "weightMedium": "Médio",
       "fontPickerTitle": "Fonte do terminal",
       "fontsOnDevice": "Neste dispositivo",
       "fontsIncluded": "Incluídas no Mio",
       "systemMono": "Monoespaçada do sistema",
       "defaultFont": "Padrão",
-      "resetFont": "Restaurar configurações de fonte",
-      "title": "Terminal"
+      "resetFont": "Restaurar configurações de fonte"
     }
   },
   "appMove": {
@@ -241,9 +233,6 @@
       "openOn": "Abrir em outro computador",
       "offlineNamed": "{{device}} está offline",
       "offline": "O computador que exibe esta página está offline"
-    },
-    "addressField": {
-      "urlPlaceholder": "URL"
     },
     "pane": {
       "invalidUrl": "Digite uma URL válida."
@@ -358,7 +347,6 @@
     "composerAttachments": {
       "attachedImage": "Imagem anexada",
       "file": "Arquivo",
-      "fileMeta": "{{type}} · {{size}}",
       "removeFile": "Remover {{name}}",
       "uploadingImage": "Enviando imagem",
       "removeImage": "Remover imagem",
@@ -415,7 +403,6 @@
       "deleted": "Excluiu",
       "durationHours": "{{hours}}h {{minutes}}min {{seconds}}s",
       "durationMinutes": "{{minutes}}min {{seconds}}s",
-      "durationSeconds": "{{seconds}}s",
       "edited": "Editou",
       "editing": "Editando",
       "exitCode": "saída {{exitCode}}",
@@ -591,10 +578,8 @@
       "standard": "Padrão",
       "thinking": "Pensando",
       "toggleOption": "Alternar {{value0}}",
-      "ultra": "Ultra",
       "xhigh": "Extra alto",
-      "xhighShort": "Extra alto",
-      "ultracode": "Ultracode"
+      "xhighShort": "Extra alto"
     },
     "sessionOptionPickers": {
       "dispatchUnconfirmed": "Enviado ao agente — não confirmado",
@@ -649,8 +634,7 @@
       "stateWorking": "trabalhando",
       "stateWorkingCount_many": "{{count}} trabalhando",
       "stateWorkingCount_one": "{{count}} trabalhando",
-      "stateWorkingCount_other": "{{count}} trabalhando",
-      "tokens": "{{value0}} tokens"
+      "stateWorkingCount_other": "{{count}} trabalhando"
     },
     "taskList": {
       "added": "Adicionada {{task}}",
@@ -664,7 +648,6 @@
       "reset": "Marcada como pendente: {{task}}",
       "showAll": "Lista completa de tarefas",
       "started": "Iniciada {{task}}",
-      "taskStatus": "{{status}}: {{task}}",
       "title": "Tarefas",
       "unchanged": "Tarefas inalteradas",
       "updated": "Atualizada {{task}}"
@@ -722,7 +705,6 @@
       "liveWebSearch_one": "Buscando na web {{count}} vez",
       "liveWebSearch_other": "Buscando na web {{count}} vezes",
       "pair": "{{value0}} e {{value1}}",
-      "separator": ", ",
       "settledBrowserOnce": "Usou o navegador",
       "settledBrowserTimes_many": "Usou o navegador {{count}} vezes",
       "settledBrowserTimes_one": "Usou o navegador {{count}} vez",
@@ -761,9 +743,7 @@
     },
     "turnStatus": {
       "failedAfter": "Falhou após {{value0}}",
-      "hoursMinutesSeconds": "{{hours}}h {{minutes}}m {{seconds}}s",
       "interruptedAfter": "Interrompido após {{value0}}",
-      "minutesSeconds": "{{minutes}}m {{seconds}}s",
       "queueAfterStop": "Colocar uma mensagem na fila para executar após a parada",
       "responding": "O agente está respondendo",
       "seconds_many": "{{count}}s",
@@ -814,7 +794,6 @@
       "copyFailed": "Não foi possível copiar o anexo. Tente novamente.",
       "pastedText": "Texto colado",
       "textAttachment": "Anexo de texto",
-      "byteSize": "{{size}} bytes",
       "saveUpdate": "Salvar estará disponível em uma atualização do celular.",
       "fullCopySaveUpdate": "Copiar tudo e Salvar para este anexo estarão disponíveis em uma atualização do celular."
     },
@@ -839,7 +818,6 @@
         "task": "Tarefa"
       },
       "unnamedRecipient": "um agente",
-      "recipientName": "{{name}}",
       "event": {
         "followedUp": "Acompanhamento enviado",
         "update": "Atualização",
@@ -906,10 +884,7 @@
     "fork": {
       "busy": "Outro chat ou terminal está abrindo. Aguarde e tente ramificar o chat do {{agent}} novamente.",
       "unconfirmed": "{{agent}} não conseguiu confirmar a ramificação. Ela pode ter sido aberta; confira o histórico de sessões antes de tentar novamente.",
-      "failed": "{{agent}} não conseguiu ramificar este chat. {{detail}}",
-      "mark": "Fork ·",
-      "markedName": "{{mark}} {{name}}",
-      "accessibleName": "Fork: {{name}}"
+      "failed": "{{agent}} não conseguiu ramificar este chat. {{detail}}"
     },
     "selectionQuote": {
       "action": "Citar",
@@ -1023,7 +998,6 @@
         "done": "Concluído",
         "takeOver": "Assumir a partir daqui",
         "choice": {
-          "gmail": "Gmail",
           "calendar": "Agenda",
           "files": "Drive, Docs e Planilhas",
           "gmailDescription": "Pesquisar e ler e-mails, escrever rascunhos e enviar quando você mandar",
@@ -1104,7 +1078,6 @@
         "askedMany": "Pedido para importar {{count}} itens"
       },
       "composio": {
-        "heading": "Composio",
         "step": "Passo {{index}} de {{total}}",
         "setUpTitle": "{{app}} precisa de uma configuração única no Composio",
         "setUpDeveloperApp": "Crie um app de desenvolvedor no site de desenvolvedores do {{app}}. A página do {{app}} no Composio mostra como.",
@@ -1182,7 +1155,6 @@
     },
     "workerApproval": {
       "allowFor": "Permitir {{tool}} para {{worker}}?",
-      "title": "{{worker}} · {{title}}",
       "allow": "Permitir",
       "deny": "Negar",
       "waiting": "{{count}} workers aguardando · mais antigo primeiro",
@@ -1235,9 +1207,7 @@
       },
       "source": {
         "project": "Projeto",
-        "local": "Local",
         "user": "Usuário",
-        "plugin": "Plugin",
         "session": "Sessão"
       },
       "title": "Servidores MCP",
@@ -1280,7 +1250,6 @@
     "delete": "Excluir",
     "done": "Concluído",
     "edit": "Editar",
-    "ok": "OK",
     "open": "Abrir",
     "refresh": "Atualizar",
     "remove": "Remover",
@@ -1380,8 +1349,6 @@
       "inUse": "Em uso",
       "loadFailed": "Falha ao carregar",
       "modelExtracting": "{{details}} · extraindo…",
-      "modelProgress": "{{details}} · {{progress}}%",
-      "modelSize": "{{size}} MB",
       "recommended": "Recomendado",
       "selectFailed": "Não foi possível selecionar o modelo",
       "title": "Configurar ditado por voz",
@@ -1427,8 +1394,6 @@
       "sendNotesLabel": "Enviar notas ao agente",
       "sendUnsentNotes": "Enviar notas não enviadas",
       "statusUnreadable": "Não foi possível ler o status deste host. Tentando novamente…",
-      "terminal": "Terminal",
-      "terminalLabel": "{{title}} ({{id}})",
       "unsentNotes_many": "{{count}} notas não enviadas",
       "unsentNotes_one": "{{count}} nota não enviada",
       "unsentNotes_other": "{{count}} notas não enviadas",
@@ -1617,7 +1582,6 @@
       "image": "Imagem",
       "inlineCode": "Código inline",
       "italic": "Itálico",
-      "link": "Link",
       "numberedList": "Lista numerada",
       "quote": "Citação",
       "strike": "Tachado"
@@ -1670,11 +1634,8 @@
     },
     "smartWorkspaceSourceRow": {
       "createBranch": "Criar branch \"{{name}}\"",
-      "issue": "Issue #{{number}}",
-      "mergeRequest": "MR !{{number}}",
       "nameWorkspace": "Nomear este espaço de trabalho",
       "newBranch": "Nova branch",
-      "pullRequest": "PR #{{number}}",
       "useName": "Usar \"{{name}}\""
     },
     "sourceCopyButton": {
@@ -1709,8 +1670,6 @@
       "deleteModel": "Excluir {{label}}",
       "downloadModel": "Baixar {{label}}",
       "modelExtracting": "{{size}} · extraindo…",
-      "modelProgress": "{{size}} · {{progress}}%",
-      "modelSize": "{{size}} MB",
       "recommended": "Recomendado"
     },
     "workspaceDetailPlaceholder": {
@@ -1749,7 +1708,6 @@
       "composer": {
         "planMode": "Plano",
         "exitPlanMode": "Sair do modo de planejamento",
-        "botChats": "Chats",
         "backToBots": "Voltar aos bots",
         "loadingBotChats": "Carregando os chats de {{name}}…",
         "noOtherChats": "Nenhum outro chat",
@@ -1790,8 +1748,7 @@
         "noAccess": "sem acesso",
         "earlierMessages_many": "{{count}} mensagens anteriores na thread",
         "earlierMessages_one": "{{count}} mensagem anterior na thread",
-        "earlierMessages_other": "{{count}} mensagens anteriores na thread",
-        "via": "{{name}} via {{bot}}"
+        "earlierMessages_other": "{{count}} mensagens anteriores na thread"
       },
       "slackMirror": {
         "retry": "Tentar novamente",
@@ -1839,7 +1796,6 @@
         "failedCount": "{{count}} com falha",
         "needsYouCount": "{{count}} aguardando você",
         "runningCount": "{{count}} em execução",
-        "workersRegion": "Workers",
         "stopOnComputer": "Pare ou limpe os workers no computador em que são executados"
       }
     },
@@ -1897,10 +1853,8 @@
       "connectingViaRelay": "Conectando via Relay…",
       "desktopUnreachable": "Não foi possível acessar o desktop",
       "disconnected": "Desconectado",
-      "hostFallback": "Host",
       "hostOffline": "{{host}} está off-line",
       "hostOfflineDetail": "Verifique se o computador não está suspenso, se o Mio está em execução e se você entrou na sua conta",
-      "labelWithHint": "{{label}} — {{hint}}",
       "pairingInvalid": "Pareamento inválido — pareie novamente com seu desktop",
       "rePairDetail": "Pareie novamente com seu desktop",
       "reconnecting": "Reconectando…",
@@ -1950,15 +1904,11 @@
     },
     "mobileWebBundleProbeRow": {
       "assets": "Recursos",
-      "build": "Build",
       "bundle": "Pacote",
-      "bytes": "Bytes",
       "connecting": "Conectando…",
       "elapsed": "Tempo decorrido",
-      "elapsedMilliseconds": "{{elapsedMs}} ms",
       "fetchBundle": "Obter pacote web para celular",
       "fetching": "Obtendo pacote…",
-      "host": "Host",
       "unknownHost": "host desconhecido"
     },
     "mobileWebShellUpdateFailureRow": {
@@ -1968,7 +1918,6 @@
       "allowNotifications": "Verifique se as configurações do sistema permitem notificações do Mio e se o modo Foco ou Não Perturbe está desativado.",
       "checkTailnet": "Verifique se o desktop está fora do modo de suspensão e aparece como conectado na sua tailnet.",
       "disableVpn": "Desative essa VPN ou ative o tunelamento dividido / \"Permitir LAN\".",
-      "linuxFirewall": "Linux: sudo ufw allow {{port}}",
       "keepTailscaleOn": "Hosts com endereços como 100.x.x.x ou *.ts.net se conectam via Tailscale — mantenha-o ATIVADO.",
       "macosFirewall": "macOS: Ajustes do Sistema → Rede → Firewall — permita o Mio.",
       "notificationNetwork": "Tente usar os dados móveis ou outra rede Wi-Fi. Se os alertas chegarem após a troca, sua rede pode estar atrasando a entrega.",
@@ -1995,8 +1944,6 @@
       "connected": "Conectado",
       "hostDataFailed": "Não foi possível ler os dados dos hosts",
       "hostTestFailed": "Não foi possível testar",
-      "hosts": "Hosts",
-      "internet": "Internet",
       "noConnection": "Sem conexão",
       "noPairedHosts": "Nenhum — escaneie um código QR para parear",
       "pairedCount": "Pareados: {{count}}",
@@ -2078,7 +2025,6 @@
       "meterOn": "Gravando, {{duration}}, em {{computer}}",
       "meterOnComputer": "Gravando, {{duration}}, no computador",
       "meter": "Gravando, {{duration}}",
-      "durationMinutesSeconds": "{{minutes}} {{seconds}}",
       "durationSeconds_one": "{{count}} segundo",
       "durationSeconds_other": "{{count}} segundos",
       "durationSeconds_many": "{{count}} segundos",
@@ -2231,14 +2177,11 @@
     },
     "filePreviewResponse": {
       "binaryUnavailable": "Pré-visualização de arquivos binários indisponível",
-      "bytes": "{{size}} B",
       "fileChanged": "O arquivo foi alterado no desktop. Recarregue a pré-visualização antes de salvar.",
       "fileNotFound": "Arquivo não encontrado",
       "fileTooLarge": "Arquivo muito grande para pré-visualização no celular",
       "filesystemUnreachable": "Não foi possível acessar o sistema de arquivos do desktop",
-      "kilobytes": "{{size}} KB",
       "loadFailed": "Não foi possível carregar a pré-visualização",
-      "megabytes": "{{size}} MB",
       "reloadBeforeSaving": "Recarregue a pré-visualização antes de salvar.",
       "unknownSize": "tamanho desconhecido"
     },
@@ -2315,9 +2258,7 @@
     "stats": {
       "agentTime": "Tempo de agente",
       "agentsSpawned": "Agentes iniciados",
-      "days": "{{days}}d",
       "heading": "Suas estatísticas",
-      "hours": "{{hours}}h",
       "minutes": "{{minutes}}min",
       "prsCreated": "PRs criados"
     },
@@ -2326,7 +2267,6 @@
       "feed": "Atividade",
       "usage": "Uso",
       "agents": "Agentes",
-      "bots": "Bots",
       "chooseComputer": "{{desktop}}, escolher outro desktop"
     },
     "usage": {
@@ -2437,7 +2377,6 @@
       "checking": "Verificando alterações…",
       "unchecked": "Não foi possível verificar as alterações",
       "ignoredNamesMore": "{{names}} e outros",
-      "ignoredNamesCount": "{{names}} +{{value0}}",
       "ignoredUnchecked": "Não foi possível verificar completamente os arquivos ignorados",
       "removeTitle": "Remover Espaço de Trabalho",
       "removeFolderMessage": "Remover \"{{name}}\" do Mio? A pasta no disco será mantida."
@@ -2488,28 +2427,24 @@
       "fullList": "Lista completa",
       "githubIssues": "Issues do GitHub",
       "githubTicket": "Ticket do GitHub",
-      "host": "Host",
       "hover": "Passar o mouse",
       "jiraIssue": "Issue do Jira",
       "jiraIssues": "Issues do Jira",
       "linearIssue": "Issue do Linear",
       "linearIssues": "Issues do Linear",
-      "manual": "Manual",
       "manualProjectOrderDescription": "Arraste os projetos para organizá-los",
       "manualWorkspaceOrderDescription": "Arraste os espaços de trabalho para organizá-los dentro de cada grupo.",
       "name": "Nome",
       "none": "Nenhum",
       "notes": "Notas",
       "ports": "Portas",
-      "pr": "PR",
       "prMrLink": "Link de PR/MR",
       "project": "Projeto",
       "recent": "Recente",
       "recentProjectOrderDescription": "Atividade mais recente do espaço de trabalho",
       "searchProjects": "Buscar projetos",
       "searchProjectsPlaceholder": "Buscar projetos…",
-      "selectedCount": "{{count}} de {{total}}",
-      "status": "Status"
+      "selectedCount": "{{count}} de {{total}}"
     },
     "workspaceOptionsSheet": {
       "backToOptions": "Voltar às opções do espaço de trabalho",
@@ -2556,11 +2491,8 @@
       "accounts": "Contas",
       "agentSessionHistory": "Histórico de Sessões de Agente",
       "changes": "Alterações",
-      "host": "Host",
-      "pullRequest": "Pull Request",
       "sourceControl": "Controle de Código-Fonte",
       "tasks": "Tarefas",
-      "terminal": "Terminal",
       "workspace": "Espaço de Trabalho",
       "automations": "Automações",
       "mcpServers": "Servidores MCP",
@@ -2701,7 +2633,6 @@
       "mergeQueueLabel": "Mergear quando pronto",
       "mergeStackMessage": "O GitHub vai mergear este pull request e todos os pull requests abaixo dele na pilha.",
       "mergeStatusUnavailableHint": "O status de merge não está disponível para este PR",
-      "mergeStatusUnavailableLabel": "Merge",
       "mergeThrough_many": "Mergear até #{{number}} · {{count}} PRs",
       "mergeThrough_one": "Mergear até #{{number}} · {{count}} PR",
       "mergeThrough_other": "Mergear até #{{number}} · {{count}} PRs",
@@ -2741,7 +2672,6 @@
     "prCheckDetailContent": {
       "annotation": "Anotação",
       "failedJobs": "Jobs com falha",
-      "jobs": "Jobs",
       "unknown": "desconhecido"
     },
     "prChecksPresentation": {
@@ -2836,7 +2766,6 @@
       "description": "Editar descrição"
     },
     "createSheet": {
-      "base": "Base",
       "searchBranches": "Buscar branches",
       "branchSearchFailed": "Falha ao buscar branches",
       "noBranches": "Nenhuma ramificação correspondente",
@@ -2873,7 +2802,6 @@
       "severityCritical": "Crítico",
       "severityMajor": "Alta",
       "severityMinor": "Baixa",
-      "severityTrivial": "Trivial",
       "thread": "Discussão",
       "backToComments": "Voltar aos comentários",
       "threadGone": "Esta discussão não está mais no pull request.",
@@ -2884,8 +2812,6 @@
       "askToFix": "Peça ao {{agent}} para corrigir",
       "askAiToFix": "Peça à IA para consertar",
       "checkActions": "Mais para {{name}}",
-      "durationSeconds": "{{seconds}}s",
-      "durationHours": "{{hours}}h {{minutes}}m",
       "namesAndMore": "{{names}} e {{count}} mais",
       "running": "{{count}} em execução",
       "commentOnPr": "Comente em #{{number}}…",
@@ -2967,9 +2893,7 @@
       "moreKeys": "Mais teclas e ações",
       "showKeyboard": "Mostrar teclado",
       "pasteFromClipboard": "Colar da área de transferência",
-      "control": "Ctrl",
-      "alt": "Alt",
-      "shift": "Shift"
+      "control": "Ctrl"
     },
     "activeContent": {
       "creatingTab": "Criando…",
@@ -3030,7 +2954,6 @@
       "outputFile": "Saída: {{value0}}",
       "groupAgents": "Agentes",
       "groupMonitors": "Monitores",
-      "groupShell": "Shell",
       "groupTasks": "Tarefas",
       "groupWorkflows": "Fluxos de Trabalho",
       "headerTotalCount_many": "{{count}} tarefas em segundo plano",
@@ -3292,7 +3215,6 @@
       "moreActions": "Mais ações da sessão",
       "reconnectToDesktop": "Reconectar ao desktop",
       "showSidebar": "Mostrar barra lateral",
-      "terminalTitle": "Terminal",
       "terminalLayout": "Layout do terminal",
       "sourceControl": "Controle de código-fonte",
       "itemsNeedYou": "Itens, {{count}} precisam de você",
@@ -3317,7 +3239,6 @@
       "commands": "Comandos",
       "files": "Arquivos",
       "photos": "Fotos",
-      "skills": "Skills",
       "workspaceFile": "Arquivo do espaço de trabalho"
     },
     "nativeChatCardHeaderAction": {
@@ -3397,16 +3318,13 @@
       "appendEnterDescription": "Envia imediatamente em vez de apenas inserir o texto.",
       "chooseAgent": "Escolher agente",
       "commandText": "Texto do Comando",
-      "globalScope": "Global",
       "label": "Rótulo",
       "labelPlaceholder": "Iniciar servidor de desenvolvimento",
       "olderHostPromptTooLong": "Longo demais para este host. Atualize o Mio no host para salvar prompts mais longos.",
       "projectScope": "Projeto",
-      "prompt": "Prompt",
       "promptHint": "Suporta skills, caminhos de arquivo e comandos integrados.",
       "promptPlaceholder": "Peça ao agente para investigar este espaço de trabalho",
       "promptSizeCharacters": "{{used}} / {{max}} caracteres",
-      "promptSizeKilobytes": "{{used}} KB / {{max}} KB",
       "promptTooLong": "Longo demais para salvar.",
       "terminalCommand": "Comando de Terminal"
     },
@@ -3425,7 +3343,6 @@
     },
     "quickCommandsList": {
       "emptyState": "Ainda não há comandos rápidos.",
-      "globalGroup": "Global",
       "newCommand": "Novo comando rápido",
       "noMatches": "Nenhum comando rápido encontrado.",
       "projectGroup": "Este projeto",
@@ -3453,8 +3370,6 @@
     },
     "sheets": {
       "browser": "Navegador",
-      "chat": "Chat",
-      "cli": "CLI",
       "cliOnly": "Somente CLI",
       "copyNotes": "Copiar Notas",
       "copyNotesFailed": "Não foi possível copiar as notas",
@@ -3463,7 +3378,6 @@
       "discardChanges": "Descartar alterações?",
       "discardMessage": "Substituir o rascunho do celular pela versão mais recente do arquivo no desktop?",
       "file": "Arquivo",
-      "markdown": "Markdown",
       "markdownNote": "Nota em Markdown",
       "newTab": "Nova Aba",
       "notesCopied": "Notas copiadas",
@@ -3472,15 +3386,10 @@
       "renameTerminal": "Renomear Terminal",
       "sendReviewNotes": "Enviar Notas de Revisão",
       "shortcut": "Atalho",
-      "terminal": "Terminal",
-      "terminalWithShell": "Terminal: {{shell}}",
       "more": "Mais",
       "linkCopied": "Link copiado",
       "copyLinkFailed": "Não foi possível copiar o link",
-      "shellPowerShell": "PowerShell",
       "shellCmd": "Prompt CMD",
-      "shellGitBash": "Git Bash",
-      "shellWsl": "WSL",
       "terminalName": "Nome do terminal",
       "allowAutoClose": "Permitir fechamento automático",
       "agents": "Agentes",
@@ -3513,16 +3422,10 @@
       "releaseMicHint": "Solte o microfone para parar",
       "startingMic": "Ativando microfone"
     },
-    "terminalRecords": {
-      "defaultTitle": "Terminal"
-    },
     "terminalTabAgent": {
       "browser": "Navegador",
-      "chat": "Chat",
       "file": "Arquivo",
-      "markdown": "Markdown",
-      "newBrowser": "Novo Navegador",
-      "terminal": "Terminal"
+      "newBrowser": "Novo Navegador"
     },
     "terminalViewportResubscribe": {
       "fitFailed": "Não foi possível ajustar o terminal a esta tela"
@@ -3593,7 +3496,6 @@
     "useMarkdownActions": {
       "copyFailed": "Não foi possível copiar",
       "copyPathFailed": "Não foi possível copiar o caminho",
-      "markdownTitle": "Markdown",
       "pathCopied": "Caminho copiado",
       "saveFailed": "Falha ao salvar",
       "saved": "Salvo"
@@ -3647,8 +3549,7 @@
       "inputLocked": "A entrada do terminal está bloqueada por outro cliente.",
       "notesSent": "Notas enviadas",
       "sendNotesError": "Não foi possível enviar as notas",
-      "sendNotesFailed": "Falha ao enviar as notas",
-      "terminalTitle": "Terminal"
+      "sendNotesFailed": "Falha ao enviar as notas"
     },
     "useTerminalInput": {
       "clearFailed": "Não foi possível limpar o terminal",
@@ -3661,9 +3562,6 @@
       "pasteFailed": "Falha ao colar",
       "pasteTooLarge": "A colagem é muito grande.",
       "terminalChanged": "Colagem cancelada (o terminal mudou)"
-    },
-    "worktreeLabel": {
-      "fallback": "Worktree"
     },
     "writeNotice": {
       "agentRefused": "O agente recusou esta ação.",
@@ -3775,7 +3673,6 @@
     },
     "terminalPaneView": {
       "focusedPane": "{{title}}, em foco",
-      "terminal": "Terminal",
       "tapToFocusPane": "{{title}}, toque para focar"
     },
     "structuredOpen": {
@@ -3854,9 +3751,7 @@
     "tabRows": {
       "browser": "Navegador",
       "markdown": "Nota Markdown",
-      "file": "Arquivo",
-      "chat": "Chat",
-      "terminal": "Terminal"
+      "file": "Arquivo"
     },
     "browserProfile": {
       "title": "Perfil",
@@ -3954,7 +3849,6 @@
       "appearance": "Aparência",
       "browser": "Navegador",
       "notifications": "Notificações",
-      "terminal": "Terminal",
       "troubleshooting": "Solução de problemas",
       "voice": "Voz"
     },
@@ -3967,7 +3861,6 @@
       "footer": "Use o gesto de pinça em um chat para alterar; a mudança fica salva aqui.",
       "size": "Tamanho do texto",
       "sizeDefault": "Padrão",
-      "sizePoints": "{{size}} pt",
       "sizeSpoken": "{{size}} pontos",
       "font": "Fonte",
       "fontPickerTitle": "Fonte do chat",
@@ -4093,7 +3986,6 @@
     },
     "sharedLinks": {
       "title": "Links compartilhados",
-      "bots": "Bots",
       "description": "Links que você publicou."
     }
   },
@@ -4150,7 +4042,6 @@
       "checkOutBranchToSync": "Faça checkout de uma branch antes de sincronizar commits",
       "checkingBranchStatus": "Verificando o status da branch…",
       "checkingPrStatus": "Verificando o status do PR…",
-      "commit": "Commit",
       "commitAndForcePush": "Fazer commit das alterações staged e force push com lease",
       "commitAndPush": "Fazer commit das alterações staged e push",
       "commitAndTryPush": "Fazer commit das alterações staged e tentar fazer push",
@@ -4293,18 +4184,6 @@
       "title": "Controle de Código-Fonte",
       "moreActions": "Mais ações do controle de código-fonte"
     },
-    "hostedReview": {
-      "mrCopy": {
-        "reviewLabel": "merge request",
-        "shortLabel": "MR",
-        "titleLabel": "Merge Request"
-      },
-      "prCopy": {
-        "reviewLabel": "pull request",
-        "shortLabel": "PR",
-        "titleLabel": "Pull Request"
-      }
-    },
     "hostedReviewCopy": {
       "committingChanges": "Commitando alterações…",
       "creatingReview": "Criando revisão…",
@@ -4341,8 +4220,7 @@
       "pushBeforeCreateFailed": "O push falhou. Resolva o erro de push e tente novamente."
     },
     "hubTab": {
-      "changes": "Alterações",
-      "pullRequest": "Pull request"
+      "changes": "Alterações"
     },
     "loaders": {
       "loadFailed": "Não foi possível carregar o controle de versão"
@@ -4399,12 +4277,8 @@
       "updateReviewFailed": "Falha ao atualizar a revisão vinculada"
     },
     "primaryAction": {
-      "commit": "Commit",
-      "forcePush": "Force Push",
       "forcePushFromDesktop": "Faça force push da branch deste pull request pelo desktop",
       "publishBranch": "Publicar Branch",
-      "pull": "Pull",
-      "push": "Push",
       "sync": "Sincronizar",
       "commitFiles_one": "Criar commit com {{count}} arquivo",
       "commitFiles_other": "Criar commit com {{count}} arquivos",
@@ -4428,8 +4302,6 @@
       "checkOutBranchToSync": "Faça checkout de uma branch antes de sincronizar commits",
       "checkingBranchStatus": "Verificando o status da branch…",
       "checkingPrStatus": "Verificando o status do PR…",
-      "fastForward": "Fast-forward",
-      "fetch": "Fetch",
       "fetchTitle": "Fetch do remoto sem fazer merge",
       "forcePush": "Force Push",
       "linkedReviewBranchExists": "A branch de review vinculada já existe",
@@ -4451,8 +4323,6 @@
       "publishNoBranch": "Sem branch",
       "publishPrStatus": "Status do PR",
       "publishToOrigin": "Publicar esta branch no origin",
-      "pull": "Pull",
-      "push": "Push",
       "pushAndSetUpstream": "Faça push desta branch e defina um upstream se necessário",
       "pushMayNeedSync": "Faça push dos commits locais; o git pode exigir sincronizar primeiro",
       "pushToLinkedReview": "Faça push das atualizações para a branch de review vinculada",
@@ -4582,8 +4452,7 @@
       "markResolved": "Marcar como resolvido",
       "keepFile": "Manter arquivo",
       "keepDeletion": "Manter exclusão",
-      "completeMergeFailed": "Não foi possível concluir a mesclagem",
-      "resolveFile": "{{action}}: {{path}}"
+      "completeMergeFailed": "Não foi possível concluir a mesclagem"
     },
     "useMobileCreatePrRunner": {
       "branchRequired": "Faça checkout de uma branch antes de criar um pull request."
@@ -4593,11 +4462,9 @@
       "openOnGitHub": "Abrir no GitHub",
       "openOnWeb": "Abrir na web",
       "back": "Voltar para commits",
-      "title": "Commit",
       "more": "Mais ações de commit",
       "author": "Autor",
       "date": "Data",
-      "status": "Status",
       "onOrigin": "Na origem",
       "notPushed": "Não enviado",
       "files_one": "{{count}} arquivo",
@@ -4613,7 +4480,6 @@
       "baseNewer_other": "{{count}} commits mais recentes",
       "updateBranch": "Atualizar branch",
       "back": "Voltar ao controle de versão",
-      "title": "Commits",
       "loadMoreFailed": "Tentar carregar commits",
       "notPushed": "Commits não enviados: {{count}}",
       "onOrigin": "Na origem {{count}}",
@@ -4625,7 +4491,6 @@
       "cancelAutoMergeLabel": "Cancelar mesclagem automática",
       "mergedInto": "Mesclado em {{base}}",
       "merged": "Mesclado",
-      "genericAgent": "AI",
       "cantMergeYet": "Ainda não é possível mesclar:",
       "checksFailing_one": "{{count}} verificação falhando",
       "checksFailing_other": "{{count}} verificações falhando",
@@ -4701,14 +4566,12 @@
       "browseProjects": "Navegar pelos projetos",
       "chooseProject": "Selecione um projeto do GitHub",
       "emptyField": "Vazio",
-      "issueSubtitle": "Issue · {{repository}}{{number}}",
       "itemSubtitle": "Item do projeto · {{repository}}{{number}}",
       "items": "Itens",
       "moreFields_many": "+{{count}} campos",
       "moreFields_one": "+{{count}} campo",
       "moreFields_other": "+{{count}} campos",
       "noItems": "Nenhum item no projeto",
-      "pullRequestSubtitle": "Pull request · {{repository}}{{number}}",
       "linkedPullRequestsOverflow": "+{{count}} mais",
       "loading": "Carregando projeto…",
       "noMatches": "Nenhum item do projeto corresponde."
@@ -4734,7 +4597,6 @@
       "retryHint": "Toque para tentar novamente.",
       "searchProjects": "Buscar projetos",
       "subtitle": "Selecione uma visualização de projeto para a página Tarefas.",
-      "title": "GitHub Projects",
       "unsupportedLayout": "O Mio ainda não oferece suporte a este layout de projeto do GitHub.",
       "view": "Visualização do projeto"
     },
@@ -4754,7 +4616,6 @@
       "checks": "Verificações",
       "description": "Descrição",
       "discussion": "Discussão",
-      "subIssues": "Sub-issues",
       "project": "Projeto",
       "priority": "Prioridade",
       "assignees": "Responsáveis",
@@ -4797,11 +4658,9 @@
     },
     "legacySurface": {
       "loadIssuesFailed": "Não foi possível carregar as issues de {{source}}.",
-      "mergeAction": "Merge",
       "mergeMethodTitle": "Método de merge",
       "mergePullRequestTitle": "Fazer Merge do Pull Request",
       "mergeRequestMergeMessage": "Escolha como fazer merge deste merge request.",
-      "mergeRequestTitle": "Merge Request",
       "pullRequestMergeMessage": "Escolha como fazer merge deste pull request.",
       "retryLoadingIssues": "Tentar carregar novamente as issues de {{source}}",
       "retrying": "Tentando novamente…",
@@ -4839,7 +4698,6 @@
       "gitlabMergedDescription": "Merge requests mergeados",
       "gitlabOpenDescription": "Issues e merge requests em aberto",
       "identifier": "Identificador",
-      "issues": "Issues",
       "jiraDescription": "Issues atribuídas e relatadas",
       "labels": "Rótulos",
       "linearAllDescription": "Issues abertas nos espaços de trabalho conectados",
@@ -4866,7 +4724,6 @@
       "repository": "Repositório",
       "repositorySortDescription": "Agrupar por repositório, depois pela atividade mais recente",
       "reviewRequestsDescription": "Solicitações de revisão atribuídas a você",
-      "status": "Status",
       "team": "Equipe",
       "updated": "Atualizado",
       "updatedSortDescription": "Atividade mais recente primeiro"
@@ -4922,7 +4779,6 @@
       "copyRepository": "Copiar repositório",
       "createWorkspace": "Criar Espaço de Trabalho",
       "draftIssue": "Rascunho de issue",
-      "issue": "Issue",
       "issueType": "Tipo de issue",
       "loadingIssueTypes": "Carregando tipos de issue…",
       "mergePullRequest": "Fazer merge do pull request",
@@ -4932,17 +4788,14 @@
       "openInGitHub": "Abrir no GitHub",
       "projectItem": "Item do projeto",
       "projectSubtitle": "Projeto do GitHub · {{repository}}{{itemNumber}}",
-      "pullRequest": "Pull request",
       "reopenItem": "Reabrir item",
       "repositoryNotInMio": "Repositório não está no Mio",
-      "status": "Status",
       "type": "Tipo",
       "workspaceCreationRequirement": "Espaços de trabalho só podem ser criados a partir de issues e pull requests do GitHub."
     },
     "projectFieldEditors": {
       "clearField": "Limpar campo",
       "completedIteration": "Concluída · {{startDate}} · {{duration}}d",
-      "datePlaceholder": "YYYY-MM-DD",
       "invalidDate": "Digite uma data no formato YYYY-MM-DD.",
       "invalidNumber": "Digite um número válido.",
       "noIterations": "Nenhuma iteração disponível.",
@@ -4994,17 +4847,14 @@
       "allWorkspaces": "Todos os espaços de trabalho",
       "chooseProject": "Escolher projeto",
       "default": "Padrão",
-      "issues": "Issues",
       "openState": "Em aberto",
       "projects": "Projetos",
-      "pullRequests": "PRs",
       "teams_many": "{{count}} equipes",
       "teams_one": "{{count}} equipe",
       "teams_other": "{{count}} equipes",
       "workspace": "Espaço de trabalho"
     },
     "reviewerLinear": {
-      "issues": "Issues",
       "unassigned": "Não atribuído"
     },
     "screenChrome": {
@@ -5014,7 +4864,6 @@
     },
     "smartSourceModes": {
       "allStates": "Todos",
-      "branch": "Branch",
       "closedState": "Fechado",
       "mergedState": "Mergeado",
       "name": "Nome",
@@ -5042,12 +4891,10 @@
       "keySecurityHint": "Sua chave é criptografada pelo chaveiro do sistema operacional do host e armazenada localmente.",
       "linearSettingsLink": "Abrir configurações do Linear",
       "linearTeam": "Equipe do Linear",
-      "origin": "Origin",
       "personalApiKey": "Chave de API pessoal",
       "repository": "Repositório",
       "team": "Equipe",
       "title": "Título",
-      "upstream": "Upstream",
       "newIssue": "Nova issue",
       "create": "Criar",
       "fileInRow": "Registrar em",
@@ -5200,7 +5047,6 @@
     "webviewEngineErrorState": {
       "code": "código {{code}}",
       "rendererCrashed": "o renderizador parou inesperadamente",
-      "status": "status {{statusCode}}",
       "title": "Falha ao carregar o terminal"
     },
     "webviewNotificationDispatch": {
@@ -5302,9 +5148,6 @@
       "right": "Direcional para a direita",
       "down": "Direcional para baixo",
       "hint": "Envia uma tecla de direção. Mantenha pressionado para repetir."
-    },
-    "terminalKeyRail": {
-      "ctrlC": "Ctrl+C"
     }
   },
   "automations": {
@@ -5370,12 +5213,10 @@
       "fullOutputUnavailable": "Não foi possível carregar a saída completa.",
       "retryFullOutput": "Tentar novamente",
       "noMatchingRunsInTheLoadedHistoryLoadMoreToContinue": "Nenhuma execução correspondente no histórico carregado. Carregue mais para continuar.",
-      "runSummary": "{{title}}, {{status}}, {{date}}",
       "scheduled": "Agendada",
       "loadMoreRuns": "Carregar mais execuções",
       "customCronOrRRULE": "Cron ou RRULE personalizado",
       "timeZone": "Fuso horário",
-      "host": "Host",
       "pairedHost": "Host pareado",
       "selectedServerUnavailable": "Servidor selecionado (indisponível)",
       "addANameInstructionsAndAnAgent": "Adicione um nome, instruções e um agente.",
@@ -5468,7 +5309,6 @@
     },
     "botTarget": {
       "fieldLabel": "Bot ou projeto",
-      "option": "Bot · {{name}}",
       "deletedBot": "Bot excluído",
       "prompt": "O que deve fazer?",
       "promptMissing": "Informe o que deve fazer.",
@@ -5757,7 +5597,6 @@
       "clear": "Remover da lista"
     },
     "groupBy": {
-      "status": "Status",
       "workspace": "Espaço de trabalho",
       "project": "Projeto",
       "agent": "Agente"
@@ -5776,7 +5615,6 @@
       "needsYou": "Precisam de você",
       "working": "Trabalhando",
       "done": "Concluídos",
-      "offline": "Offline",
       "offlineSeenAgo": "Offline · visto há {{ago}}",
       "offlineSeenJustNow": "Offline · visto agora mesmo",
       "seenAgo": "Visto há {{ago}}",
@@ -5904,7 +5742,6 @@
         "needsYouCount_other": "{{count}} precisam de você",
         "workingCount_one": "{{count}} trabalhando",
         "workingCount_other": "{{count}} trabalhando",
-        "filterBot": "Bot",
         "needsYouCount": "{{count}} precisa de você",
         "workingCount": "{{count}} trabalhando",
         "needsYouCount_many": "{{count}} precisam de você",
@@ -5935,7 +5772,6 @@
       "memberCount_many": "{{count}} bots",
       "memberCount_one": "{{count}} bot",
       "memberCount_other": "{{count}} bots",
-      "memberCount": "{{count}} bots",
       "moreCount_many": "mais {{count}}",
       "moreCount_one": "mais {{count}}",
       "moreCount_other": "mais {{count}}",
@@ -6001,7 +5837,6 @@
         "automationEnded": "Encerrada"
       },
       "view": {
-        "title": "Item",
         "placeOf": "{{index}} de {{total}}",
         "previous": "Item anterior",
         "next": "Próximo item"
@@ -6036,13 +5871,11 @@
       "pairedAsk": "{{from}} quer enviar mensagens para {{name}}",
       "connectorFix": "Entre ou corrija",
       "questions": "{{count}} perguntas",
-      "signInApps": "Entrar em {{count}} apps",
-      "listSeparator": ", "
+      "signInApps": "Entrar em {{count}} apps"
     },
     "access": {
       "titleOne": "Conceder a {{person}} acesso a {{name}}?",
       "titleMany": "Conceder a {{count}} pessoas acesso a {{name}}?",
-      "place": "{{connector}} ({{workspace}})",
       "confirmWarning": "Quem receber acesso vai agir como você em {{computer}}.",
       "confirmComputer": "Executar comandos e alterar arquivos",
       "confirmNoApprovals": "Age sem perguntar antes",
@@ -6142,10 +5975,8 @@
       "pause": "Pausar",
       "more": "Mais ações",
       "orphanedNote": "O Mio de {{bot}} não lista mais esta automação, então as chamadas não são executadas.",
-      "url": "URL",
       "copy": "Copiar",
       "copyUrl": "Copiar URL",
-      "checksLabel": "Checks",
       "starts": "Inicia",
       "onlyWhen": "Só quando",
       "editInChat": "Editar no chat",
@@ -6218,7 +6049,6 @@
       },
       "hookCount_one": "{{count}} hook",
       "hookCount_other": "{{count}} hooks",
-      "name": "Webhooks",
       "addInChat": "Adicionar no chat",
       "setUpDraft": "Configure um webhook que ",
       "resumed": "Webhook retomado",
@@ -6251,7 +6081,6 @@
       },
       "calls": {
         "run": "execução nº {{number}}",
-        "chat": "Chat",
         "runIn": "execução nº {{number}} em {{place}}",
         "refused": "Recusado ×{{count}}",
         "refusedDetail": "chave ou assinatura errada · nada guardado",
@@ -6438,10 +6267,8 @@
       "save": "Salvar",
       "reading": "Lendo detalhes da ferramenta…",
       "url": "URL do servidor",
-      "urlPlaceholder": "https://example.com/mcp",
       "headers": "Cabeçalhos",
       "executable": "Executável",
-      "commandPlaceholder": "npx",
       "args": "Argumentos",
       "addArg": "Adicionar argumento",
       "env": "Variáveis de ambiente",
@@ -6511,7 +6338,6 @@
       "defaultProfile": "perfil padrão",
       "profile": "perfil",
       "agent": "agente",
-      "rowDetail": "{{app}} {{kind}}",
       "bringOver": "Trazer",
       "otherApp": "Outro app…",
       "noneFoundNote": "Nenhum bot encontrado no OpenClaw (~/.openclaw), no Hermes (~/.hermes) ou no OpenBot.",
@@ -6725,12 +6551,10 @@
       },
       "category": {
         "coding": "Programação",
-        "chat": "Chat",
         "docs": "Documentos e projetos",
         "mail": "E-mail e reuniões",
         "monitoring": "Monitoramento",
-        "sales": "Vendas e suporte",
-        "design": "Design"
+        "sales": "Vendas e suporte"
       },
       "search": "Buscar apps",
       "onBot": "Em {{bot}}",
@@ -6747,7 +6571,6 @@
       "signingIn": "Entrando",
       "openPageAgain": "Abrir a página novamente",
       "closeKeepsSigningIn": "O login continua no navegador se você fechar isto.",
-      "appsCaption": "Apps",
       "addByUrl": "Adicionar por URL"
     },
     "share": {
@@ -6763,8 +6586,6 @@
         "originAnonymous": "De um link compartilhado",
         "back": "Voltar",
         "continue": "Continuar",
-        "linkPlaceholder": "https://app.orca.dev/bots/share/…",
-        "link": "Link",
         "paste": "Colar",
         "have": "Você já tem este bot",
         "haveDetail": "{{name}} · criado em {{date}}",
@@ -6799,7 +6620,6 @@
       "sameLink": "Vai para o mesmo link. Cópias já feitas permanecem como estão.",
       "none": "Nenhum",
       "soul": "Alma",
-      "skills": "Skills",
       "automations": "Automações",
       "tools": "Ferramentas",
       "includeMemory": "Incluir memória",
@@ -7019,7 +6839,6 @@
         "title": "Publicar como",
         "changeOn": "Altere em {{host}}",
         "mioUser": "Usuário do Mio",
-        "viaMio": "{{name}} (via Mio)",
         "sample": "Pode publicar depois disso",
         "linePlain": "Quando você responde a uma thread do Slack pelo Mio, a resposta é publicada como {{name}}.",
         "approve": "Aprovar no Slack",
@@ -7044,8 +6863,7 @@
         "expired": "O login do Slack não terminou.",
         "expiredNext": "O link do Slack expirou antes de alguém aprovar a conexão.",
         "code": "Código",
-        "computer": "Computador",
-        "workspace": "Workspace"
+        "computer": "Computador"
       },
       "reconnect": {
         "whyNeeded": "O Mio não tem um token do Slack válido para este workspace.",
@@ -7068,12 +6886,10 @@
       "addBackNamed": "Adicionar {{name}} de volta"
     },
     "connector": {
-      "titleSeparator": " · ",
       "actions": "Ações de {{name}}",
       "removeFrom": "Remover de {{place}}…"
     },
     "composio": {
-      "viaComposio": "via Composio",
       "group": "Mais apps com o Composio",
       "showMore": "Mostrar mais",
       "loading": "Lendo os apps do Composio…",
@@ -7153,7 +6969,6 @@
       "count_other": "{{count}} skills",
       "none": "Ainda não há skills neste projeto",
       "own": "Skills próprias de {{bot}}",
-      "title": "Skills",
       "listedTitle": "{{agent}} não pode carregar essas skills diretamente.",
       "listedBody": "{{bot}} recebe uma lista delas nas instruções e lê uma quando for pertinente. Elas não aparecem no menu / dele.",
       "reading": "Lendo suas skills…",
@@ -7211,7 +7026,6 @@
         "signIn": "Entrar no Linear",
         "pickSubtitle": "Escolha o workspace em que {{name}} trabalha"
       },
-      "address": "linear.app/{{urlKey}}",
       "account": {
         "unlink": "Desvincular conta do Linear",
         "reconnect": "Reconectar"
@@ -7428,7 +7242,6 @@
   "mcpServers": {
     "category": {
       "coding": "Programação",
-      "chat": "Chat",
       "monitoring": "Monitoramento",
       "docs": "Documentos e projetos",
       "more": "Mais"
@@ -7442,7 +7255,6 @@
     "customServer": "Servidor personalizado",
     "customServerLine": "URL, comando ou configuração colada",
     "noMatch": "Nenhum app corresponde a “{{query}}”.",
-    "apps": "Apps",
     "header": "Cabeçalho",
     "headerName": "Nome",
     "headerValue": "Valor",
@@ -7485,7 +7297,6 @@
     "sharedProcess": "Compartilhar um processo entre os agentes",
     "sharedProcessNote": "Usa menos memória. É executado fora da pasta do espaço de trabalho.",
     "removeServer": "Remover servidor",
-    "url": "URL",
     "command": "Comando",
     "arguments": "Argumentos",
     "title": "Servidores MCP",

@@ -5,12 +5,10 @@
       "connecting": "ホストに接続中…",
       "connectingTo": "「{{name}}」に接続中…",
       "default": "システムのデフォルト",
-      "fableWindow": "Fable",
       "hostNotFound": "ホストが見つかりません",
       "invalidSnapshot": "ホストからのアカウントスナップショットが無効です",
       "loadingAccounts": "アカウントを読み込み中…",
       "manageAccountsHint": "デスクトップの「設定」→「アカウント」から、アカウントの追加や再認証を行ってください。",
-      "mcpWindow": "MCP",
       "otherAgents": "その他の Agent",
       "refreshAccounts": "アカウントを更新",
       "sessionWindow": "5時間",
@@ -183,7 +181,6 @@
       "previewLabel": "ターミナルのプレビュー",
       "font": "フォント",
       "size": "サイズ",
-      "sizePoints": "{{size}} pt",
       "lineSpacing": "行間",
       "lineSpacingTight": "狭い",
       "lineSpacingNormal": "通常",
@@ -234,9 +231,6 @@
       "openOn": "別のコンピュータで開く",
       "offlineNamed": "{{device}} はオフラインです",
       "offline": "このページを表示しているコンピュータはオフラインです"
-    },
-    "addressField": {
-      "urlPlaceholder": "URL"
     },
     "pane": {
       "invalidUrl": "有効な URL を入力してください。"
@@ -351,7 +345,6 @@
     "composerAttachments": {
       "attachedImage": "添付画像",
       "file": "ファイル",
-      "fileMeta": "{{type}} · {{size}}",
       "removeFile": "「{{name}}」を削除",
       "uploadingImage": "画像をアップロード中",
       "removeImage": "画像を削除",
@@ -553,7 +546,6 @@
     },
     "sessionOptionCopy": {
       "none": "なし",
-      "ultracode": "Ultracode",
       "availableAfterSessionStarts": "セッション開始後に利用できます。",
       "chooseInAgentPicker": "Agent の選択画面で選ぶ…",
       "effort": "推論レベル",
@@ -794,7 +786,6 @@
         "task": "タスク"
       },
       "unnamedRecipient": "Agent",
-      "recipientName": "{{name}}",
       "event": {
         "followedUp": "フォローアップ送信済み",
         "update": "更新",
@@ -862,7 +853,6 @@
       "unconfirmed": "{{agent}} は分岐を確認できませんでした。チャットが開いている可能性があります。再度分岐する前にセッション履歴を確認してください。",
       "failed": "{{agent}} はこのチャットを分岐できませんでした。{{detail}}",
       "mark": "分岐 ·",
-      "markedName": "{{mark}} {{name}}",
       "accessibleName": "分岐: {{name}}"
     },
     "selectionQuote": {
@@ -977,7 +967,6 @@
         "done": "完了",
         "takeOver": "ここから任せる",
         "choice": {
-          "gmail": "Gmail",
           "calendar": "カレンダー",
           "files": "ドライブ、ドキュメント、スプレッドシート",
           "gmailDescription": "メールの検索と閲覧、下書きの作成、指示したときの送信",
@@ -1058,7 +1047,6 @@
         "askedMany": "{{count}} 件のインポートを依頼しました"
       },
       "composio": {
-        "heading": "Composio",
         "step": "{{total}} ステップ中 {{index}} ステップ目",
         "setUpTitle": "{{app}} には Composio での 1 回限りのセットアップが必要です",
         "setUpDeveloperApp": "{{app}} の開発者サイトで開発者アプリを作成してください。手順は Composio の {{app}} ページに記載されています。",
@@ -1136,7 +1124,6 @@
     },
     "workerApproval": {
       "allowFor": "{{worker}} の {{tool}} を許可しますか？",
-      "title": "{{worker}} · {{title}}",
       "allow": "許可",
       "deny": "拒否",
       "waiting": "{{count}} 件のワーカーが待機中 · 古い順",
@@ -1246,7 +1233,6 @@
     "delete": "削除",
     "done": "完了",
     "edit": "編集",
-    "ok": "OK",
     "open": "開く",
     "refresh": "更新",
     "remove": "削除",
@@ -1330,8 +1316,6 @@
       "inUse": "使用中",
       "loadFailed": "読み込みに失敗しました",
       "modelExtracting": "{{details}} · 展開中…",
-      "modelProgress": "{{details}} · {{progress}}%",
-      "modelSize": "{{size}} MB",
       "recommended": "推奨",
       "selectFailed": "モデルを選択できませんでした",
       "title": "音声ディクテーションを設定",
@@ -1389,7 +1373,6 @@
       "sendUnsentNotes": "未送信のメモを送信",
       "statusUnreadable": "このホストの状態を読み取れませんでした。再試行中…",
       "terminal": "ターミナル",
-      "terminalLabel": "{{title}} ({{id}})",
       "unsentNotes_one": "未送信のメモ {{count}} 件",
       "unsentNotes_other": "未送信のメモ {{count}} 件",
       "updateRequired": "このホストの Mio を更新してください。"
@@ -1499,7 +1482,6 @@
       "blankTerminal": "ブランクターミナル"
     },
     "newWorktreeFormSheet": {
-      "agent": "Agent",
       "connectTarget": "接続先に接続",
       "options": "オプション",
       "startFrom": "作成元",
@@ -1514,7 +1496,6 @@
       "remoteRepository": "リモートリポジトリ"
     },
     "newWorktreeModalDrawers": {
-      "agent": "Agent",
       "project": "プロジェクト",
       "runOn": "実行先"
     },
@@ -1613,11 +1594,8 @@
     },
     "smartWorkspaceSourceRow": {
       "createBranch": "ブランチ「{{name}}」を作成",
-      "issue": "Issue #{{number}}",
-      "mergeRequest": "MR !{{number}}",
       "nameWorkspace": "このワークスペースに名前を付ける",
       "newBranch": "新しいブランチ",
-      "pullRequest": "PR #{{number}}",
       "useName": "「{{name}}」を使用"
     },
     "sourceCopyButton": {
@@ -1652,8 +1630,6 @@
       "deleteModel": "{{label}} を削除",
       "downloadModel": "{{label}} をダウンロード",
       "modelExtracting": "{{size}} · 展開中…",
-      "modelProgress": "{{size}} · {{progress}}%",
-      "modelSize": "{{size}} MB",
       "recommended": "推奨"
     },
     "workspaceDetailPlaceholder": {
@@ -1746,7 +1722,6 @@
         "sentAsGoal": "ゴールとして送信されました"
       },
       "connectorAsker": {
-        "directMessage": "{{source}} DM",
         "groupMessage": "{{source}} グループ DM",
         "you": "あなた",
         "someone": "誰か",
@@ -1904,7 +1879,6 @@
       "allowNotifications": "システム設定で Mio の通知が許可され、集中モードやおやすみモードがオフになっていることを確認してください。",
       "checkTailnet": "デスクトップがスリープ状態になっておらず、tailnet 内で接続済みと表示されていることを確認してください。",
       "disableVpn": "その VPN を無効にするか、スプリットトンネリングまたは「LAN を許可」を有効にしてください。",
-      "linuxFirewall": "Linux: sudo ufw allow {{port}}",
       "keepTailscaleOn": "100.x.x.x や *.ts.net のようなホストアドレスには Tailscale 経由で接続します。Tailscale をオンにしておいてください。",
       "macosFirewall": "macOS: 「システム設定」→「ネットワーク」→「ファイアウォール」で Mio を許可してください。",
       "notificationNetwork": "モバイルデータ通信か別の Wi-Fi ネットワークを試してください。切り替え後に通知が届く場合は、元のネットワークで配信が遅れている可能性があります。",
@@ -2014,7 +1988,6 @@
       "meterOn": "録音中、{{duration}}、{{computer}} で処理",
       "meterOnComputer": "録音中、{{duration}}、コンピュータで処理",
       "meter": "録音中、{{duration}}",
-      "durationMinutesSeconds": "{{minutes}} {{seconds}}",
       "durationSeconds_one": "{{count}} 秒",
       "durationSeconds_other": "{{count}} 秒",
       "durationMinutes_one": "{{count}} 分",
@@ -2162,14 +2135,11 @@
     },
     "filePreviewResponse": {
       "binaryUnavailable": "バイナリファイルはプレビューできません",
-      "bytes": "{{size}} B",
       "fileChanged": "デスクトップでファイルが変更されました。プレビューを再読み込みしてから保存してください。",
       "fileNotFound": "ファイルが見つかりません",
       "fileTooLarge": "ファイルが大きすぎるため、モバイルではプレビューできません",
       "filesystemUnreachable": "デスクトップのファイルシステムにアクセスできませんでした",
-      "kilobytes": "{{size}} KB",
       "loadFailed": "プレビューを読み込めませんでした",
-      "megabytes": "{{size}} MB",
       "reloadBeforeSaving": "プレビューを再読み込みしてから保存してください。",
       "unknownSize": "サイズ不明"
     },
@@ -2263,7 +2233,6 @@
       "feed": "フィード",
       "usage": "使用状況",
       "agents": "Agent",
-      "bots": "Bots",
       "chooseComputer": "{{desktop}}、別のデスクトップを選択"
     },
     "usage": {
@@ -2419,7 +2388,6 @@
       "none": "なし",
       "notes": "ノート",
       "ports": "ポート",
-      "pr": "PR",
       "prMrLink": "PR/MR リンク",
       "project": "プロジェクト",
       "recent": "最近",
@@ -2856,10 +2824,7 @@
       "dismissKeyboard": "キーボードを閉じる",
       "sendKey": "{{label}} を送信",
       "typeCharacter": "{{character}}を入力",
-      "control": "Control",
       "interrupt": "ターミナルを中断",
-      "alt": "Alt",
-      "shift": "Shift",
       "keysModeLabel": "キーモード：入力はターミナルに直接送られます。メッセージモードに切り替える",
       "messageModeLabel": "メッセージモード：入力してから送信します。キーモードに切り替える",
       "moreKeys": "その他のキーと操作",
@@ -2873,7 +2838,6 @@
       "terminalTakingLonger": "ターミナルの読み込みに予想以上の時間がかかっています。"
     },
     "agentChildRow": {
-      "agent": "Agent",
       "days_one": "{{count}}日",
       "days_other": "{{count}}日",
       "ended": "終了",
@@ -3266,7 +3230,6 @@
     "quickCommandEditorForm": {
       "action": "操作",
       "advanced": "詳細設定",
-      "agent": "Agent",
       "agentPrompt": "Agent プロンプト",
       "appendEnter": "Enter を追加",
       "appendEnterDescription": "テキストの挿入後、すぐに送信します。",
@@ -3281,7 +3244,6 @@
       "promptHint": "スキル、ファイルパス、組み込みコマンドに対応しています。",
       "promptPlaceholder": "Agent にこのワークスペースを調査するよう依頼します",
       "promptSizeCharacters": "{{used}} / {{max}} 文字",
-      "promptSizeKilobytes": "{{used}} KB / {{max}} KB",
       "promptTooLong": "長すぎるため保存できません。",
       "terminalCommand": "ターミナルコマンド"
     },
@@ -3329,7 +3291,6 @@
     "sheets": {
       "browser": "ブラウザ",
       "chat": "チャット",
-      "cli": "CLI",
       "cliOnly": "CLI のみ",
       "copyNotes": "メモをコピー",
       "copyNotesFailed": "メモをコピーできませんでした。",
@@ -3338,7 +3299,6 @@
       "discardChanges": "変更を破棄する",
       "discardMessage": "スマートフォンの下書きをデスクトップの最新ファイルで置き換えますか？",
       "file": "ファイル",
-      "markdown": "Markdown",
       "markdownNote": "Markdown ノート",
       "newTab": "新規タブ",
       "notesCopied": "メモをコピーしました。",
@@ -3352,10 +3312,7 @@
       "more": "その他",
       "linkCopied": "リンクをコピーしました",
       "copyLinkFailed": "リンクをコピーできませんでした",
-      "shellPowerShell": "PowerShell",
       "shellCmd": "CMDプロンプト",
-      "shellGitBash": "Git Bash",
-      "shellWsl": "WSL",
       "terminalName": "ターミナル名",
       "allowAutoClose": "自動終了を許可",
       "agents": "Agent",
@@ -3395,7 +3352,6 @@
       "browser": "ブラウザ",
       "chat": "チャット",
       "file": "ファイル",
-      "markdown": "Markdown",
       "newBrowser": "新規ブラウザ",
       "terminal": "ターミナル"
     },
@@ -3468,7 +3424,6 @@
     "useMarkdownActions": {
       "copyFailed": "コピーできませんでした",
       "copyPathFailed": "パスをコピーできませんでした。",
-      "markdownTitle": "Markdown",
       "pathCopied": "パスをコピーしました",
       "saveFailed": "保存に失敗しました。",
       "saved": "保存済み"
@@ -3838,7 +3793,6 @@
       "footer": "チャット内でピンチすると変更でき、ここに保存されます。",
       "size": "テキストサイズ",
       "sizeDefault": "デフォルト",
-      "sizePoints": "{{size}} pt",
       "sizeSpoken": "{{size}} ポイント",
       "font": "フォント",
       "fontPickerTitle": "チャットのフォント",
@@ -3963,7 +3917,6 @@
     },
     "sharedLinks": {
       "title": "共有リンク",
-      "bots": "Bots",
       "description": "公開したリンクです。"
     }
   },
@@ -4018,7 +3971,6 @@
       "checkOutBranchToSync": "コミットを同期する前にブランチをチェックアウトしてください",
       "checkingBranchStatus": "ブランチの状態を確認中…",
       "checkingPrStatus": "PR のステータスを確認中…",
-      "commit": "Commit",
       "commitAndForcePush": "ステージ済みの変更をコミットし、lease 付きで強制プッシュ",
       "commitAndPush": "ステージ済みの変更をコミットしてプッシュ",
       "commitAndTryPush": "ステージ済みの変更をコミットし、プッシュを試行",
@@ -4152,12 +4104,10 @@
     "hostedReview": {
       "mrCopy": {
         "reviewLabel": "MR",
-        "shortLabel": "MR",
         "titleLabel": "MR"
       },
       "prCopy": {
         "reviewLabel": "PR",
-        "shortLabel": "PR",
         "titleLabel": "PR"
       }
     },
@@ -4255,7 +4205,6 @@
       "updateReviewFailed": "リンクされたレビューの更新に失敗しました。"
     },
     "primaryAction": {
-      "commit": "Commit",
       "forcePush": "フォースプッシュ",
       "forcePushFromDesktop": "デスクトップからこの PR のブランチを強制プッシュ",
       "publishBranch": "ブランチを公開",
@@ -4281,7 +4230,6 @@
       "checkOutBranchToSync": "コミットを同期する前にブランチをチェックアウトしてください",
       "checkingBranchStatus": "ブランチの状態を確認中…",
       "checkingPrStatus": "PR のステータスを確認中…",
-      "fastForward": "Fast-forward",
       "fetch": "フェッチ",
       "fetchTitle": "マージせずにリモートから取得",
       "forcePush": "フォースプッシュ",
@@ -4434,7 +4382,6 @@
       "commitFailed": "コミットに失敗しました。"
     },
     "conflictActions": {
-      "resolveFile": "{{action}}: {{path}}",
       "needsNewerHost": "スマートフォンからマージ競合を解決するには、このワークスペースを実行しているコンピューターの Mio を更新してください。",
       "markResolved": "解決済みとしてマーク",
       "keepFile": "ファイルを残す",
@@ -4476,7 +4423,6 @@
       "cancelAutoMergeLabel": "自動マージをキャンセル",
       "mergedInto": "{{base}} にマージ済み",
       "merged": "マージ済み",
-      "genericAgent": "AI",
       "resolveWithAgent": "{{agent}} で解決",
       "fixWithAgent": "{{agent}} で修正",
       "cantMergeYet": "まだマージできません:",
@@ -4547,7 +4493,6 @@
       "browseProjects": "プロジェクトを参照",
       "chooseProject": "GitHub プロジェクトを選択",
       "emptyField": "空欄",
-      "issueSubtitle": "Issue · {{repository}}{{number}}",
       "itemSubtitle": "プロジェクトアイテム · {{repository}}{{number}}",
       "items": "アイテム",
       "moreFields_one": "+{{count}} フィールド",
@@ -4579,7 +4524,6 @@
       "retryHint": "タップして再試行してください。",
       "searchProjects": "プロジェクトを検索する",
       "subtitle": "「タスク」ページで使うプロジェクトビューを選択してください。",
-      "title": "GitHub Projects",
       "unsupportedLayout": "Mio はこの GitHub プロジェクトのレイアウトにまだ対応していません。",
       "view": "プロジェクトビュー"
     },
@@ -4803,7 +4747,6 @@
       "copyRepository": "リポジトリ名をコピー",
       "createWorkspace": "ワークスペースを作成",
       "draftIssue": "下書きの Issue",
-      "issue": "Issue",
       "issueType": "Issue の種類",
       "loadingIssueTypes": "Issue の種類を読み込み中…",
       "mergePullRequest": "PR をマージ",
@@ -4823,7 +4766,6 @@
     "projectFieldEditors": {
       "clearField": "フィールドをクリア",
       "completedIteration": "完了 · {{startDate}} · {{duration}} 日",
-      "datePlaceholder": "YYYY-MM-DD",
       "invalidDate": "日付は YYYY-MM-DD 形式で入力してください。",
       "invalidNumber": "有効な数値を入力してください。",
       "noIterations": "利用可能なイテレーションはありません。",
@@ -4939,7 +4881,6 @@
     "workspaceCreateDrawer": {
       "addRepository": "Linear の Issue からワークスペースを作成する前に、Git リポジトリを追加してください。",
       "advanced": "詳細設定",
-      "agent": "Agent",
       "connectFirst": "先にリポジトリに接続",
       "defaultBranch": "デフォルトブランチ",
       "detectingAgents": "Agent を検出中…",
@@ -5001,7 +4942,6 @@
     },
     "jiraConnect": {
       "title": "Jira を接続",
-      "siteUrl": "your-team.atlassian.net",
       "email": "Atlassian のメールアドレス",
       "apiToken": "API トークン",
       "storageHint": "トークンはこのホストに保存され、OS が対応していれば暗号化されます。",
@@ -5139,9 +5079,6 @@
       "right": "方向パッドの右",
       "down": "方向パッドの下",
       "hint": "矢印キーを送信します。長押しで繰り返します。"
-    },
-    "terminalKeyRail": {
-      "ctrlC": "Ctrl+C"
     }
   },
   "automations": {
@@ -5182,7 +5119,6 @@
       "reuseAgentSession": "Agentセッションを再利用",
       "runOnSchedule": "{{name}} をスケジュール実行",
       "noNextScheduledRun": "次回の実行予定はありません",
-      "agent": "Agent",
       "instructions": "指示",
       "runNow": "今すぐ実行",
       "chooseAProjectSetUpOnThisHost": "このホストに設定されたプロジェクトを選択してください。",
@@ -5317,7 +5253,6 @@
       "runsInNew": "毎回新規の会話",
       "chat": "{{name}} のチャット",
       "runsInUntitledChat": "無題のチャット",
-      "agent": "Agent",
       "agentSameAsBot": "{{name}} と同じ",
       "agentInChat": "このチャットの Agent",
       "resultsTo": "結果の送信先",
@@ -5595,8 +5530,7 @@
     "groupBy": {
       "status": "状態",
       "workspace": "ワークスペース",
-      "project": "プロジェクト",
-      "agent": "Agent"
+      "project": "プロジェクト"
     },
     "options": {
       "groupBy": "グループ化",
@@ -5659,7 +5593,6 @@
       "staleNever": "なし",
       "staleDays": "{{days}} 日",
       "paused": "一時停止中",
-      "agent": "Agent",
       "agentAndModel": "Agent とモデル",
       "chatDefault": "チャットのデフォルト",
       "computer": "コンピュータ",
@@ -5965,7 +5898,6 @@
       "pause": "一時停止",
       "more": "その他の操作",
       "orphanedNote": "{{bot}} の Mio にこのオートメーションがなくなったため、呼び出しは実行されません。",
-      "url": "URL",
       "copy": "コピー",
       "copyUrl": "URLをコピー",
       "checksLabel": "チェック",
@@ -6040,7 +5972,6 @@
       },
       "hookCount_one": "フック {{count}} 件",
       "hookCount_other": "フック {{count}} 件",
-      "name": "Webhooks",
       "addInChat": "チャットで追加",
       "setUpDraft": "次のような Webhook を設定してください: ",
       "resumed": "Webhook を再開しました",
@@ -6200,7 +6131,6 @@
       "add": "ツールを追加",
       "addButton": "追加",
       "sourceLabel": "サーバーの URL または起動コマンド",
-      "sourcePlaceholder": "https://… or npx …",
       "details": "詳細",
       "serverType": "サーバーの種類",
       "urlMode": "URL に接続",
@@ -6259,10 +6189,8 @@
       "save": "保存",
       "reading": "ツールの詳細を読み込み中…",
       "url": "サーバーの URL",
-      "urlPlaceholder": "https://example.com/mcp",
       "headers": "ヘッダー",
       "executable": "実行ファイル",
-      "commandPlaceholder": "npx",
       "args": "引数",
       "addArg": "引数を追加",
       "env": "環境変数",
@@ -6332,7 +6260,6 @@
       "defaultProfile": "デフォルトのプロファイル",
       "profile": "プロファイル",
       "agent": "Agent",
-      "rowDetail": "{{app}} {{kind}}",
       "bringOver": "取り込む",
       "otherApp": "別のアプリ…",
       "noneFoundNote": "OpenClaw（~/.openclaw）、Hermes（~/.hermes）、OpenBot にボットが見つかりませんでした。",
@@ -6583,7 +6510,6 @@
         "originAnonymous": "共有リンクから",
         "back": "戻る",
         "continue": "続行",
-        "linkPlaceholder": "https://app.orca.dev/bots/share/…",
         "link": "リンク",
         "paste": "貼り付け",
         "have": "このボットはすでにあります",
@@ -6888,7 +6814,6 @@
       "addBackNamed": "{{name}} を再追加"
     },
     "connector": {
-      "titleSeparator": " · ",
       "actions": "{{name}} の操作",
       "removeFrom": "{{place}} から削除…"
     },
@@ -7027,7 +6952,6 @@
         "signIn": "Linear にサインイン",
         "pickSubtitle": "{{name}} が作業するワークスペースを選択"
       },
-      "address": "linear.app/{{urlKey}}",
       "account": {
         "unlink": "Linear アカウントのリンクを解除",
         "reconnect": "再接続"
@@ -7299,7 +7223,6 @@
     "sharedProcess": "Agent 間で 1 つのプロセスを共有",
     "sharedProcessNote": "メモリーの使用量が減ります。ワークスペースのフォルダーの外で実行されます。",
     "removeServer": "サーバーを削除",
-    "url": "URL",
     "command": "コマンド",
     "arguments": "引数",
     "title": "MCP サーバー",

@@ -5,12 +5,10 @@
       "connecting": "Подключение к серверу…",
       "connectingTo": "Подключение к {{name}}…",
       "default": "Как в системе",
-      "fableWindow": "Fable",
       "hostNotFound": "Сервер не найден",
       "invalidSnapshot": "Некорректные данные учётных записей от сервера",
       "loadingAccounts": "Загрузка учётных записей…",
       "manageAccountsHint": "Для добавления учётных записей или повторного входа откройте «Настройки → Учётные записи» в приложении на компьютере.",
-      "mcpWindow": "MCP",
       "otherAgents": "Другие агенты",
       "refreshAccounts": "Обновить учётные записи",
       "sessionWindow": "5 ч",
@@ -243,9 +241,6 @@
     }
   },
   "browser": {
-    "addressField": {
-      "urlPlaceholder": "URL"
-    },
     "pane": {
       "invalidUrl": "Введите корректный URL."
     },
@@ -365,7 +360,6 @@
     "composerAttachments": {
       "attachedImage": "Прикреплённое изображение",
       "file": "Файл",
-      "fileMeta": "{{type}} · {{size}}",
       "removeFile": "Удалить {{name}}",
       "removeImage": "Удалить изображение",
       "uploadingFile": "Загрузка {{name}}",
@@ -583,7 +577,6 @@
       "ultra": "Предельный",
       "xhigh": "Очень высокий",
       "xhighShort": "Очень выс.",
-      "ultracode": "Ultracode",
       "permissionAppliesNextMessage": "{{saved}} применится к следующему сообщению; сейчас действует {{active}}",
       "permissionAppliesNextMessageCompact": "{{saved}} · следующее сообщение",
       "permissionAppliesNextMessageTiming": "Применится к следующему сообщению · сейчас действует {{active}}",
@@ -665,7 +658,6 @@
       "reset": "Снова ожидает: {{task}}",
       "showAll": "Все задачи",
       "started": "В работе: {{task}}",
-      "taskStatus": "{{status}}: {{task}}",
       "title": "Задачи",
       "unchanged": "Задачи не изменились",
       "updated": "Обновлена задача: {{task}}"
@@ -735,7 +727,6 @@
       "liveWebSearch_one": "Выполняет {{count}} поиск в интернете",
       "liveWebSearch_other": "Выполняет {{count}} поиска в интернете",
       "pair": "{{value0}} и {{value1}}",
-      "separator": ", ",
       "settledBrowserOnce": "Использовал браузер",
       "settledBrowserTimes_few": "Браузер использован {{count}} раза",
       "settledBrowserTimes_many": "Браузер использован {{count}} раз",
@@ -895,7 +886,6 @@
       "unconfirmed": "{{agent}} не удалось подтвердить создание ответвления. Возможно, оно всё же открылось; проверьте историю сеансов, прежде чем повторить попытку.",
       "failed": "{{agent}} не удалось создать ответвление этого чата. {{detail}}",
       "mark": "Форк ·",
-      "markedName": "{{mark}} {{name}}",
       "accessibleName": "Форк: {{name}}"
     },
     "selectionQuote": {
@@ -985,7 +975,6 @@
         "handedOff": "Передано получателю:"
       },
       "unnamedRecipient": "агент",
-      "recipientName": "{{name}}",
       "event": {
         "followedUp": "Дополнение отправлено",
         "update": "Обновление",
@@ -1169,7 +1158,6 @@
         "done": "Готово",
         "takeOver": "Передать боту",
         "choice": {
-          "gmail": "Gmail",
           "calendar": "Календарь",
           "files": "Диск, Документы и Таблицы",
           "gmailDescription": "Поиск и чтение почты, написание черновиков, отправка по вашей команде",
@@ -1250,7 +1238,6 @@
         "askedMany": "Запрошен импорт элементов: {{count}}"
       },
       "composio": {
-        "heading": "Composio",
         "step": "Шаг {{index}} из {{total}}",
         "setUpTitle": "{{app}} требует разовой настройки в Composio",
         "setUpDeveloperApp": "Создайте приложение разработчика на сайте для разработчиков {{app}}. Как это сделать, показано на странице {{app}} в Composio.",
@@ -1327,7 +1314,6 @@
       "failed": "Сбой"
     },
     "workerApproval": {
-      "title": "{{worker}} · {{title}}",
       "allow": "Разрешить",
       "deny": "Запретить",
       "waiting": "Ожидают исполнители: {{count}} · сначала самые давние",
@@ -1484,7 +1470,6 @@
       "inUse": "Используется",
       "loadFailed": "Не удалось загрузить",
       "modelExtracting": "{{details}} · распаковка…",
-      "modelProgress": "{{details}} · {{progress}}%",
       "modelSize": "{{size}} МБ",
       "recommended": "Рекомендуется",
       "selectFailed": "Не удалось выбрать модель",
@@ -1533,7 +1518,6 @@
       "sendUnsentNotes": "Отправить неотправленные заметки",
       "statusUnreadable": "Не удалось получить статус этого сервера. Повторная попытка…",
       "terminal": "Терминал",
-      "terminalLabel": "{{title}} ({{id}})",
       "unsentNotes_few": "{{count}} неотправленные заметки",
       "unsentNotes_many": "{{count}} неотправленных заметок",
       "unsentNotes_one": "{{count}} неотправленная заметка",
@@ -1781,10 +1765,8 @@
     "smartWorkspaceSourceRow": {
       "createBranch": "Создать ветку «{{name}}»",
       "issue": "Задача #{{number}}",
-      "mergeRequest": "MR !{{number}}",
       "nameWorkspace": "Назвать это рабочее пространство",
       "newBranch": "Новая ветка",
-      "pullRequest": "PR #{{number}}",
       "useName": "Использовать «{{name}}»"
     },
     "sourceCopyButton": {
@@ -1819,7 +1801,6 @@
       "deleteModel": "Удалить {{label}}",
       "downloadModel": "Скачать {{label}}",
       "modelExtracting": "{{size}} · распаковка…",
-      "modelProgress": "{{size}} · {{progress}}%",
       "modelSize": "{{size}} МБ",
       "recommended": "Рекомендуется"
     },
@@ -2018,7 +1999,6 @@
       "hostFallback": "Сервер",
       "hostOffline": "{{host}} не в сети",
       "hostOfflineDetail": "Убедитесь, что компьютер не спит, Mio запущена и вы вошли в учётную запись",
-      "labelWithHint": "{{label}} — {{hint}}",
       "pairingInvalid": "Сопряжение недействительно — повторите сопряжение с компьютером",
       "rePairDetail": "Повторно выполните сопряжение с компьютером",
       "reconnecting": "Повторное подключение…",
@@ -2086,7 +2066,6 @@
       "allowNotifications": "Проверьте, что уведомления Mio разрешены в системных настройках, а режимы «Фокусирование» и «Не беспокоить» выключены.",
       "checkTailnet": "Убедитесь, что компьютер не спит и отображается как подключённый в вашей сети tailnet.",
       "disableVpn": "Отключите этот VPN или включите раздельное туннелирование / «Разрешить LAN».",
-      "linuxFirewall": "Linux: sudo ufw allow {{port}}",
       "keepTailscaleOn": "Адреса серверов вида 100.x.x.x или *.ts.net доступны через Tailscale — оставьте его ВКЛЮЧЁННЫМ.",
       "macosFirewall": "macOS: Системные настройки → Сеть → Брандмауэр — разрешите подключения для Mio.",
       "notificationNetwork": "Переключитесь на мобильную сеть или другую сеть Wi-Fi. Если уведомления начнут приходить, возможно, ваша сеть задерживает их доставку.",
@@ -2196,7 +2175,6 @@
       "meterOn": "Запись, {{duration}}, на {{computer}}",
       "meterOnComputer": "Запись, {{duration}}, на компьютере",
       "meter": "Запись, {{duration}}",
-      "durationMinutesSeconds": "{{minutes}} {{seconds}}",
       "durationSeconds_one": "{{count}} секунда",
       "durationSeconds_other": "{{count}} секунды",
       "durationSeconds_few": "{{count}} секунды",
@@ -2621,7 +2599,6 @@
       "none": "Нет",
       "notes": "Заметки",
       "ports": "Порты",
-      "pr": "PR",
       "prMrLink": "Ссылка на PR/MR",
       "project": "Проект",
       "recent": "Недавние",
@@ -2670,7 +2647,6 @@
       "checking": "Проверка изменений…",
       "unchecked": "Не удалось проверить изменения",
       "ignoredNamesMore": "{{names}} и другие",
-      "ignoredNamesCount": "{{names}} +{{value0}}",
       "ignoredUnchecked": "Не удалось полностью проверить игнорируемые файлы",
       "removeTitle": "Убрать рабочее пространство",
       "removeFolderMessage": "Убрать «{{name}}» из Mio? Папка на диске сохранится."
@@ -3125,10 +3101,7 @@
       "messageModeLabel": "Режим сообщений: напишите, затем отправьте. Переключиться в режим клавиш",
       "moreKeys": "Другие клавиши и действия",
       "showKeyboard": "Показать клавиатуру",
-      "pasteFromClipboard": "Вставить из буфера обмена",
-      "control": "Control",
-      "alt": "Alt",
-      "shift": "Shift"
+      "pasteFromClipboard": "Вставить из буфера обмена"
     },
     "activeContent": {
       "creatingTab": "Создание…",
@@ -3640,7 +3613,6 @@
       "discardChanges": "Отменить изменения",
       "discardMessage": "Заменить черновик на телефоне последней версией файла с компьютера?",
       "file": "Файл",
-      "markdown": "Markdown",
       "markdownNote": "Заметка Markdown",
       "newTab": "Новая вкладка",
       "notesCopied": "Заметки скопированы",
@@ -3651,15 +3623,11 @@
       "shortcut": "Сочетание клавиш",
       "terminal": "Терминал",
       "terminalWithShell": "Терминал: {{shell}}",
-      "shellPowerShell": "PowerShell",
       "shellCmd": "Командная строка CMD",
-      "shellGitBash": "Git Bash",
-      "shellWsl": "WSL",
       "terminalName": "Название терминала",
       "allowAutoClose": "Разрешить автоматическое закрытие",
       "agents": "Агенты",
       "renameTerminalFailed": "Не удалось переименовать терминал. {{reason}}",
-      "cli": "CLI",
       "cliOnly": "Только CLI",
       "more": "Ещё",
       "linkCopied": "Ссылка скопирована",
@@ -3699,7 +3667,6 @@
       "browser": "Браузер",
       "chat": "Чат",
       "file": "Файл",
-      "markdown": "Markdown",
       "newBrowser": "Новый браузер",
       "terminal": "Терминал"
     },
@@ -3772,7 +3739,6 @@
     "useMarkdownActions": {
       "copyFailed": "Не удалось скопировать",
       "copyPathFailed": "Не удалось скопировать путь",
-      "markdownTitle": "Markdown",
       "pathCopied": "Путь скопирован",
       "saveFailed": "Не удалось сохранить",
       "saved": "Сохранено"
@@ -4494,12 +4460,10 @@
     "hostedReview": {
       "mrCopy": {
         "reviewLabel": "запрос на слияние",
-        "shortLabel": "MR",
         "titleLabel": "Запрос на слияние"
       },
       "prCopy": {
         "reviewLabel": "пул-реквест",
-        "shortLabel": "PR",
         "titleLabel": "Пул-реквест"
       }
     },
@@ -4767,8 +4731,7 @@
       "markResolved": "Отметить как решённый",
       "keepFile": "Сохранить файл",
       "keepDeletion": "Сохранить удаление",
-      "completeMergeFailed": "Не удалось завершить слияние",
-      "resolveFile": "{{action}}: {{path}}"
+      "completeMergeFailed": "Не удалось завершить слияние"
     },
     "folder": {
       "emptyTitle": "Прикреплённых рабочих деревьев пока нет",
@@ -5166,7 +5129,6 @@
     "projectFieldEditors": {
       "clearField": "Очистить поле",
       "completedIteration": "Завершена · {{startDate}} · {{duration}} дн.",
-      "datePlaceholder": "YYYY-MM-DD",
       "invalidDate": "Введите дату в формате YYYY-MM-DD.",
       "invalidNumber": "Введите корректное число.",
       "noIterations": "Нет доступных итераций.",
@@ -5375,7 +5337,6 @@
     "rerunUnsuccessful": "Повторить проверки",
     "jiraConnect": {
       "title": "Подключить Jira",
-      "siteUrl": "your-team.atlassian.net",
       "email": "Почта Atlassian",
       "apiToken": "API-токен",
       "storageHint": "Токен хранится на этом хосте и шифруется, если ОС это поддерживает.",
@@ -5519,9 +5480,6 @@
       "right": "Крестовина вправо",
       "down": "Крестовина вниз",
       "hint": "Отправляет клавишу со стрелкой. Удерживайте для повтора."
-    },
-    "terminalKeyRail": {
-      "ctrlC": "Ctrl+C"
     }
   },
   "automations": {
@@ -5588,7 +5546,6 @@
       "fullOutputUnavailable": "Не удалось загрузить полный вывод.",
       "retryFullOutput": "Повторить",
       "noMatchingRunsInTheLoadedHistoryLoadMoreToContinue": "В загруженной истории нет подходящих запусков. Загрузите ещё, чтобы продолжить.",
-      "runSummary": "{{title}}, {{status}}, {{date}}",
       "scheduled": "По расписанию",
       "loadMoreRuns": "Загрузить ещё запуски",
       "customCronOrRRULE": "Свой Cron или RRULE",
@@ -6727,7 +6684,6 @@
         "youMoved": "Вы переместили {{items}} в «{{status}}»",
         "youChanged": "Вы изменили {{items}}",
         "changes": "{{from}} → {{to}} · изменений: {{count}}",
-        "chipLabel": "{{title}}, {{status}}",
         "addedAndMoved": "Добавлено и перемещено в «{{status}}»: {{items}}",
         "addedAndAsked": "Добавлено, и вас спросили про {{items}}",
         "addedAndDone": "Добавлено и отмечено выполненным: {{items}}",
@@ -6779,7 +6735,6 @@
         "checksPassing": "Проверки проходят",
         "checksFailing": "Проверки не проходят",
         "checksPending": "Проверки выполняются",
-        "pr": "PR #{{number}}",
         "issue": "Задача #{{number}}",
         "serverPr": "PR для серверной работы пока не показывается",
         "openInBrowser": "Открыть в браузере",
@@ -6886,14 +6841,12 @@
       "permission": "Нужно разрешение",
       "waiting": "Ждёт вас",
       "whereItRuns": "{{need}} · откройте там, где он работает",
-      "actionFor": "{{action}}: {{title}}",
       "open": "Открыть",
       "fixConnector": "Открыть {{name}}",
       "questions": "Вопросов: {{count}}",
       "pairedAsk": "{{from}} хочет написать {{name}}",
       "connectorFix": "Войти или исправить",
-      "signInApps": "Войдите в приложения: {{count}}",
-      "listSeparator": ", "
+      "signInApps": "Войдите в приложения: {{count}}"
     },
     "waits": {
       "cancel": "Отмена",
@@ -6908,7 +6861,6 @@
       "pause": "Приостановить",
       "more": "Другие действия",
       "orphanedNote": "Mio бота {{bot}} больше не содержит эту автоматизацию, поэтому вызовы не выполняются.",
-      "url": "URL",
       "copy": "Копировать",
       "copyUrl": "Скопировать URL",
       "checksLabel": "Проверки",
@@ -7147,7 +7099,6 @@
       "add": "Добавить инструмент",
       "addButton": "Добавить",
       "sourceLabel": "URL сервера или команда запуска",
-      "sourcePlaceholder": "https://… or npx …",
       "details": "Подробности",
       "serverType": "Тип сервера",
       "urlMode": "Подключиться по URL",
@@ -7242,10 +7193,8 @@
       "editTitle": "Изменить инструмент",
       "reading": "Чтение сведений об инструменте…",
       "url": "URL сервера",
-      "urlPlaceholder": "https://example.com/mcp",
       "headers": "Заголовки",
       "executable": "Исполняемый файл",
-      "commandPlaceholder": "npx",
       "addArg": "Добавить аргумент",
       "env": "Переменные окружения",
       "addHeader": "Добавить заголовок",
@@ -7279,7 +7228,6 @@
       "defaultProfile": "профиль по умолчанию",
       "profile": "профиль",
       "agent": "агент",
-      "rowDetail": "{{app}} {{kind}}",
       "bringOver": "Перенести",
       "otherApp": "Другое приложение…",
       "noneFoundNote": "Боты не найдены в OpenClaw (~/.openclaw), Hermes (~/.hermes) или OpenBot.",
@@ -7591,7 +7539,6 @@
         "full": "Полный доступ",
         "back": "Назад",
         "continue": "Продолжить",
-        "linkPlaceholder": "https://app.orca.dev/bots/share/…",
         "link": "Ссылка",
         "paste": "Вставить",
         "open": "Открыть",
@@ -7896,7 +7843,6 @@
       "yourComputer": "вашем компьютере",
       "titleOne": "Дать {{person}} доступ к {{name}}?",
       "titleMany": "Дать доступ к {{name}} людям ({{count}})?",
-      "place": "{{connector}} ({{workspace}})",
       "descriptionOne": "{{person}} сможет обращаться к {{name}} из {{place}} и через него работать на {{computer}} от вашего имени: выполнять команды, открывать и изменять файлы, использовать ваши подключённые учётные записи и одобрять его запросы.",
       "account": "Их учётная запись {{connector}}: {{identity}}",
       "yourAccess": "Их запросы используют ваш доступ, а не их собственный. Всё, что {{name}} может сделать {{there}}, они могут попросить его сделать.",
@@ -8209,8 +8155,7 @@
         "handoffPick": "Выберите рабочее пространство и нажмите Authorize.",
         "signIn": "Войти в Linear",
         "pickSubtitle": "Выберите рабочее пространство, в котором работает {{name}}"
-      },
-      "address": "linear.app/{{urlKey}}"
+      }
     },
     "github": {
       "setup": {
@@ -8432,7 +8377,6 @@
       }
     },
     "connector": {
-      "titleSeparator": " · ",
       "actions": "Действия {{name}}",
       "removeFrom": "Убрать из {{place}}…"
     },
@@ -8605,7 +8549,6 @@
     "sharedProcess": "Один процесс для всех агентов",
     "sharedProcessNote": "Расходует меньше памяти. Работает вне папки рабочего пространства.",
     "removeServer": "Удалить сервер",
-    "url": "URL",
     "command": "Команда",
     "arguments": "Аргументы",
     "title": "Серверы MCP",
