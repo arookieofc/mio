@@ -1,4 +1,4 @@
-import { existsSync, readFileSync, statSync } from 'node:fs'
+import { readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { getSecretStore, hasSecretStore } from '../../../shared/secure-storage/secret-store'
 import { isUnreadableError, writeSecureFile } from '../../../shared/secure-storage/secure-file'
@@ -65,9 +65,6 @@ export class PluginSecretsStore {
       ciphertexts: {}
     }
     try {
-      if (!existsSync(this.filePath)) {
-        return empty
-      }
       if (statSync(this.filePath).size > PLUGIN_STORAGE_TOTAL_MAX_BYTES) {
         return empty
       }

@@ -1,5 +1,6 @@
 import { createHash, randomBytes } from 'node:crypto'
-import { existsSync, readFileSync, statSync } from 'node:fs'
+import { readFileSync, statSync } from 'node:fs'
+import { isDefinitiveAbsence } from '../../../shared/errors/definitive-filesystem-absence'
 import { join } from 'node:path'
 import { z } from 'zod'
 import { lazyZodSchema } from '../../../shared/schema/lazy-zod-schema'
@@ -189,9 +190,6 @@ export class PluginAppearanceService {
       }
       const file = this.file(plugin.pluginKey)
       try {
-        if (!existsSync(file)) {
-          continue
-        }
         if (statSync(file).size > 256 * 1024) {
           throw new Error('appearance snapshot exceeds 256 KiB')
         }
@@ -200,6 +198,9 @@ export class PluginAppearanceService {
           this.prepare(plugin, snapshot.parse(JSON.parse(readFileSync(file, 'utf8'))))
         )
       } catch (error) {
+        if (isDefinitiveAbsence(error)) {
+          continue
+        }
         this.options.warn(plugin.pluginKey, error instanceof Error ? error.message : String(error))
       }
     }

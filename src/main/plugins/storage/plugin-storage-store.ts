@@ -1,4 +1,4 @@
-import { existsSync, readFileSync, statSync } from 'node:fs'
+import { readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { isUnreadableError, writeSecureFile } from '../../../shared/secure-storage/secure-file'
 import { isQualifiedPluginKey } from '../../../shared/plugins/frames/plugin-tab-key'
@@ -36,9 +36,6 @@ export class PluginKvStore {
   /** Null means unreadable, never empty. */
   private read(): Record<string, PluginJsonValue> | null {
     try {
-      if (!existsSync(this.filePath)) {
-        return {}
-      }
       if (statSync(this.filePath).size > PLUGIN_STORAGE_TOTAL_MAX_BYTES) {
         return {}
       }
