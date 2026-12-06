@@ -1,11 +1,10 @@
 import { readObservedFileSync as readFileSync } from '../../../filesystem/file-content-observation'
 
 import { isDefinitiveAbsence } from '../../../../shared/errors/definitive-filesystem-absence'
+import { isRecord } from '../../../../shared/validation/is-record'
 import type { HooksConfig } from './hook-config-schema'
 
-export function isPlainObject(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-}
+export const isPlainObject = isRecord
 
 export type HooksJsonSnapshot = {
   /** null when the file does not exist or could not be read. */

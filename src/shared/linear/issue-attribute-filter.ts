@@ -1,5 +1,7 @@
 // Share Linear facet wire/cache identity. Parse unknown IPC/RPC input and canonicalize renderer state; omit empty filters for equivalent unfiltered requests.
 
+import { isRecord as isPlainObject } from '../validation/is-record'
+
 export const LINEAR_ISSUE_ATTRIBUTE_FILTER_ID_MAX_LENGTH = 256
 export const LINEAR_ISSUE_ATTRIBUTE_FILTER_MAX_STATE_IDS = 100
 export const LINEAR_ISSUE_ATTRIBUTE_FILTER_MAX_LABEL_IDS = 100
@@ -15,10 +17,6 @@ export type LinearIssueAttributeFilter = {
 }
 
 const ATTRIBUTE_FILTER_KEYS = new Set(['stateIds', 'priorities', 'assignee', 'labelIds'])
-
-function isPlainObject(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-}
 
 function compareStrings(a: string, b: string): number {
   return a < b ? -1 : a > b ? 1 : 0
