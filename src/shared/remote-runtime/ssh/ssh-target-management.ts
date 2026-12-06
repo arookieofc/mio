@@ -19,6 +19,7 @@ export const SSH_EDITABLE_TARGET_FIELDS = [
   'relayGracePeriodSeconds',
   'systemSshConnectionReuse',
   'systemSshProxyConnectionReuse',
+  'reconnectOnLaunch',
   'remoteRuntime',
   'allowRemoteCliControl'
 ] as const satisfies readonly (keyof SshTarget)[]

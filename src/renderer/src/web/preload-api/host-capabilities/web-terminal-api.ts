@@ -2,8 +2,14 @@ import type { PreloadApi } from '../../../../../shared/desktop-api/api-types'
 import { EMPTY_PTY_MAIN_DELIVERY_DIAGNOSTICS } from '../../../../../shared/terminal/pty/diagnostics/pty-delivery-diagnostics'
 import type {
   SshConnectionState,
-  SshTarget
+  SshTarget,
+  SshTargetAddResult
 } from '../../../../../shared/remote-runtime/ssh/ssh-types'
+import type { FilesystemPathFlavor } from '../../../../../shared/file-access/filesystem-path-flavor'
+import {
+  SSH_EDITABLE_TARGET_FIELDS,
+  type SshEditableTargetInput
+} from '../../../../../shared/remote-runtime/ssh/ssh-target-management'
 import { translate } from '@/i18n/i18n'
 import { callRuntimeResult } from '../../runtime/client/web-runtime-calls'
 import { requireActiveEnvironmentOrNull } from '../../runtime/client/web-runtime-session'
@@ -134,14 +140,29 @@ export function createPtyApi(): NonNullable<Partial<PreloadApi>['pty']> {
 }
 
 export function createSshApi(): NonNullable<Partial<PreloadApi>['ssh']> {
+  // Why: SSH hosts live on the paired server; management routes through its target-management
+  // RPCs instead of rejecting outright. Only the RPC's editable fields cross the wire — secret
+  // and host-owned keys never leave this client.
+  const pickEditableFields = (source: Partial<SshTarget>): SshEditableTargetInput => {
+    const input: Record<string, unknown> = {}
+    for (const field of SSH_EDITABLE_TARGET_FIELDS) {
+      if (source[field] !== undefined) {
+        input[field] = source[field]
+      }
+    }
+    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: input only carries keys of SshEditableTargetInput, whitelisted above.
+    return input as SshEditableTargetInput
+  }
   return {
-    // Paired host owns SSH; route state/reconnect through runtime RPC, leaving target management to desktop (STA-1468).
+    // Paired host owns SSH; route target management and state through its runtime RPCs (STA-1468).
     listTargets: async () => {
       if (!requireActiveEnvironmentOrNull()) {
         return []
       }
+      // Editable targets carry the full connection fields the settings form needs; summaries
+      // alone would blank every edit; wire shape matches SshTarget's optional-field layout.
       const { targets } = await callRuntimeResult<{ targets: SshTarget[] }>(
-        'ssh.listTargetSummaries'
+        'ssh.listEditableTargets'
       )
       return targets
     },
@@ -154,11 +175,29 @@ export function createSshApi(): NonNullable<Partial<PreloadApi>['ssh']> {
       )
       return labels
     },
-    addTarget: () =>
-      Promise.reject(new Error('SSH target management is unavailable in the web client.')),
-    updateTarget: () =>
-      Promise.reject(new Error('SSH target management is unavailable in the web client.')),
-    removeTarget: () => Promise.resolve(),
+    addTarget: async ({ target }) => {
+      const result = await callRuntimeResult<{
+        target: SshTarget
+        repoReadoptions: SshTargetAddResult['repoReadoptions']
+      }>('ssh.addTarget', {
+        target: pickEditableFields(target)
+      })
+      return {
+        target: result.target,
+        repoReadoptions: result.repoReadoptions
+      }
+    },
+    updateTarget: async ({ id, updates }) => {
+      // Replace semantics on the server clear omitted optional fields, matching the desktop edit flow.
+      const { target } = await callRuntimeResult<{ target: SshTarget }>('ssh.updateTarget', {
+        targetId: id,
+        target: pickEditableFields(updates)
+      })
+      return target
+    },
+    removeTarget: async ({ id }) => {
+      await callRuntimeResult('ssh.removeTarget', { targetId: id })
+    },
     importConfig: () => Promise.resolve({ targets: [], repoReadoptions: [] }),
     listConfigHosts: () =>
       Promise.resolve({
@@ -187,7 +226,16 @@ export function createSshApi(): NonNullable<Partial<PreloadApi>['ssh']> {
       )
       return state
     },
-    needsPassphrasePrompt: () => Promise.resolve(false),
+    needsPassphrasePrompt: async ({ targetId }) => {
+      if (!requireActiveEnvironmentOrNull()) {
+        return false
+      }
+      const { needsPrompt } = await callRuntimeResult<{ needsPrompt: boolean }>(
+        'ssh.needsPassphrasePrompt',
+        { targetId }
+      )
+      return needsPrompt
+    },
     testConnection: () =>
       Promise.resolve({
         success: false,
@@ -206,7 +254,12 @@ export function createSshApi(): NonNullable<Partial<PreloadApi>['ssh']> {
     listDetectedPorts: () => Promise.resolve([]),
     onPortForwardsChanged: () => noopUnsubscribe,
     onDetectedPortsChanged: () => noopUnsubscribe,
-    browseDir: () => Promise.resolve({ entries: [], resolvedPath: '', pathFlavor: 'posix' }),
+    browseDir: async ({ targetId, dirPath }) =>
+      callRuntimeResult<{
+        entries: { name: string; isDirectory: boolean }[]
+        resolvedPath: string
+        pathFlavor: FilesystemPathFlavor
+      }>('ssh.browseDir', { targetId, dirPath }, 20_000),
     onCredentialRequest: () => noopUnsubscribe,
     onCredentialResolved: () => noopUnsubscribe,
     submitCredential: () => Promise.resolve()

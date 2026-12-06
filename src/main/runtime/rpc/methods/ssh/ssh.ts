@@ -73,6 +73,7 @@ function pickSshEditableFields(source: SshEditableTargetInput): SshEditableTarge
     relayGracePeriodSeconds: source.relayGracePeriodSeconds,
     systemSshConnectionReuse: source.systemSshConnectionReuse,
     systemSshProxyConnectionReuse: source.systemSshProxyConnectionReuse,
+    reconnectOnLaunch: source.reconnectOnLaunch,
     remoteRuntime: source.remoteRuntime,
     allowRemoteCliControl: source.allowRemoteCliControl
   } satisfies Record<SshEditableTargetField, unknown>

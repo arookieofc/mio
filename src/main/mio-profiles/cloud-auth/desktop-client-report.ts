@@ -4,11 +4,10 @@ import { getVersionChannel } from '../../../shared/updater/release-channel'
 import type { MioCloudCapabilities } from '../../../shared/mio-profiles/mio-cloud-capabilities'
 import { getDesktopReportingOrgIds } from '../../../shared/mio-profiles/mio-cloud-team-policy'
 import type { MioCloudSessionIdentity } from '../cloud-session/profile-cloud-session-store'
-import { getRequiredPluginFailureHeader } from '../../plugins/catalog/required-plugin-failures'
 
 export function collectAuthorizedDesktopReport(
   capabilities: MioCloudCapabilities,
-  identity: MioCloudSessionIdentity | undefined
+  _identity: MioCloudSessionIdentity | undefined
 ): Record<string, string> | undefined {
   if (!getDesktopReportingOrgIds(capabilities).length || !hasAppEnvironment()) {
     return undefined
@@ -23,10 +22,8 @@ export function collectAuthorizedDesktopReport(
   if (label) {
     fields.push(`label=${encodeURIComponent(label)}`)
   }
-  const failures = getRequiredPluginFailureHeader(identity)
   return {
     'x-mio-client': fields.join('; '),
-    'x-mio-app-version': version,
-    ...(failures !== undefined ? { 'x-mio-required-plugin-failures': failures } : {})
+    'x-mio-app-version': version
   }
 }

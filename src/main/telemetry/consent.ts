@@ -61,11 +61,6 @@ function resolveEnvOverride(): ConsentState | null {
   return null
 }
 
-/** Env/CI overrides beat any stored choice, so consent-change paths must not re-enable or emit through them. */
-export function isConsentEnvOverridden(): boolean {
-  return resolveEnvOverride() !== null
-}
-
 export function resolveConsent(settings: GlobalSettings): ConsentState {
   const envOverride = resolveEnvOverride()
   if (envOverride) {
@@ -86,25 +81,6 @@ export function resolveConsent(settings: GlobalSettings): ConsentState {
   }
 
   return { effective: 'pending_banner' }
-}
-
-/** Opt-in update that keeps install identity and stamps the day sharing turns on from off or pending. */
-export function telemetryWithOptIn(
-  settings: GlobalSettings,
-  optedIn: boolean,
-  now = new Date()
-): NonNullable<GlobalSettings['telemetry']> {
-  const turnsOn = optedIn && resolveConsent(settings).effective !== 'enabled'
-  return {
-    // Only broken migration can omit telemetry; updateSettings deep-merges fallback state.
-    ...(settings.telemetry ?? { installId: '', existedBeforeTelemetryRelease: true }),
-    optedIn,
-    // An env override keeps sharing off, so the day it is lifted still needs stamping.
-    ...(turnsOn
-      ? { sharingResumedDay: formatLocalDay(now), sharingWasOff: isConsentEnvOverridden() }
-      : {}),
-    ...(optedIn ? {} : { sharingWasOff: true })
-  }
 }
 
 /** Env overrides can turn sharing off and on between launches, so each launch records the change. */

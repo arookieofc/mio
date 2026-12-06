@@ -2,16 +2,14 @@
 
 import type { PostHog } from 'posthog-node'
 import type * as events from '../../shared/telemetry/telemetry-event-classification'
-import type { OptInVia } from '../../shared/telemetry/schemas/telemetry-property-schemas'
 import type { Store } from '../persistence/loading-store/store'
 import { consumeBurstToken } from './burst-cap'
 import { noteTelemetryEventQueued, telemetryEventSampleRate } from './event-sampling'
 import * as protectedMilestones from './protected-milestones'
 import { getCohortAtEmit } from './cohort-classifier'
-import { isConsentEnvOverridden, resolveConsent, telemetryWithOptIn } from './consent'
+import { resolveConsent } from './consent'
 import * as postHogStart from './posthog-client-start'
 import { createPostHogClient } from './posthog-transport'
-import { captureOptOutBeforeSdkOptOut } from './opt-out-capture'
 import { flushPickerAccepts, rollUpPickerAccept } from './picker-accept-rollup'
 import { saveDashboardActiveDay, trackedDashboardActiveDays } from './agent-dashboard-active-days'
 import { validate } from './validator'
@@ -192,43 +190,6 @@ function enqueueCapture(name: events.EventName, props: CaptureProperties): void 
     posthog.capture(message)
   } else {
     postHogStart.holdCapture(message, ensurePostHogClient)
-  }
-}
-
-export async function setOptIn(via: OptInVia, optedIn: boolean): Promise<void> {
-  if (!storeRef) {
-    return
-  }
-  // Start before consent changes: opt-out must flush held events and enqueue its own event first.
-  ensurePostHogClient()
-  const settings = storeRef.getSettings()
-  // Deep-merge opt-in without clobbering installation identity or cohort.
-  storeRef.updateSettings(
-    { telemetry: telemetryWithOptIn(settings, optedIn) },
-    { notifyListeners: true }
-  )
-
-  const client = posthog
-  if (optedIn) {
-    if (client && !isConsentEnvOverridden()) {
-      await client.optIn()
-    }
-    // Settings opt-in also starts an observable session that needs an adoption denominator.
-    trackAppOpenedOnce()
-    track('telemetry_opted_in', { via })
-  } else {
-    if (!client || isConsentEnvOverridden()) {
-      return
-    }
-    try {
-      if (!shuttingDown && commonProps) {
-        await captureOptOutBeforeSdkOptOut(client, commonProps, via)
-      }
-    } catch (err) {
-      console.warn('[telemetry] telemetry_opted_out capture failed before SDK opt-out:', err)
-    } finally {
-      await client.optOut()
-    }
   }
 }
 

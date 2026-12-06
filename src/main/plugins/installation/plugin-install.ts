@@ -31,7 +31,7 @@ import { pluginCatalogTakeoverError } from './plugin-catalog-install-guard'
 
 export type { PluginInstallResult } from './plugin-install-staging'
 
-export { removeInstalledPlugin, retireBundledPlugin } from './plugin-removal'
+export { removeInstalledPlugin } from './plugin-removal'
 
 export {
   PLUGIN_LOCKFILE_MAX_BYTES,
