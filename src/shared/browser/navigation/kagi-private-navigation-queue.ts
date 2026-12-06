@@ -4,6 +4,7 @@ import {
   redactKagiSessionToken
 } from './browser-url'
 import { pruneExpiredMapEntries } from '../../cache/expiring-map'
+import { trimBoundedCollection } from '../../collections/bounded-collection'
 
 export function createKagiPrivateNavigationQueue() {
   const MAX_PENDING_NAVIGATIONS = 128
@@ -67,12 +68,7 @@ export function createKagiPrivateNavigationQueue() {
       navigationUrl: parsed.toString(),
       expiresAt: Date.now() + PENDING_NAVIGATION_TTL_MS
     })
-    if (pendingNavigations.size > MAX_PENDING_NAVIGATIONS) {
-      const oldest = pendingNavigations.keys().next().value
-      if (oldest !== undefined) {
-        pendingNavigations.delete(oldest)
-      }
-    }
+    trimBoundedCollection(pendingNavigations, MAX_PENDING_NAVIGATIONS)
     scheduleExpiry()
   }
 

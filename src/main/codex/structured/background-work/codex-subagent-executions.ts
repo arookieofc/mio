@@ -260,12 +260,7 @@ export class CodexSubagentExecutions {
     }
     child.turnCount += 1
     child.turnOrdinals.set(turnId, child.turnCount)
-    if (child.turnOrdinals.size > MAX_TURN_ORDINALS_PER_CHILD) {
-      const oldest = child.turnOrdinals.keys().next().value
-      if (oldest !== undefined) {
-        child.turnOrdinals.delete(oldest)
-      }
-    }
+    trimBoundedCollection(child.turnOrdinals, MAX_TURN_ORDINALS_PER_CHILD)
   }
 }
 

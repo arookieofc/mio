@@ -3,6 +3,7 @@
 // hands each match to the same event path the cloud's Slack, GitHub and Linear deliveries take, which
 // drops repeats.
 import type { AutomationRunEvent } from '../../shared/automation-event-triggers'
+import { trimBoundedCollection } from '../../shared/collections/bounded-collection'
 import type { Automation } from '../../shared/automations/automation-definition'
 import type { Bot } from '../../shared/bot-types'
 import { GoogleToolError, type GoogleApi } from './google-api-client'
@@ -319,9 +320,7 @@ export class GoogleTriggerChecker {
       return true
     }
     this.fired.add(id)
-    if (this.fired.size > MAX_REMEMBERED_FIRES) {
-      this.fired.delete(this.fired.values().next().value ?? '')
-    }
+    trimBoundedCollection(this.fired, MAX_REMEMBERED_FIRES)
     try {
       await this.deps.runForEvent(target.automationId, event)
       return true
