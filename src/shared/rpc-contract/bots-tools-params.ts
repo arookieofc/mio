@@ -62,7 +62,10 @@ export const BotToolSignInStart = lazyZodSchema(() =>
     mode: z.enum(['routed', 'paste'])
   })
 )
-const SignInFlow = { callerSessionId: OptionalString, flowId: z.string().min(1).max(64) }
+const SignInFlow = {
+  callerSessionId: OptionalString,
+  flowId: lazyZodSchema(() => z.string().min(1).max(64))
+}
 export const BotToolSignInFlow = lazyZodSchema(() => z.object(SignInFlow))
 export const BotToolSignInWait = lazyZodSchema(() =>
   z.object({

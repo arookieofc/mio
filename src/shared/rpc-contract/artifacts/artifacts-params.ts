@@ -8,8 +8,8 @@ import {
 } from '../../artifacts/artifacts'
 
 export const CloudOptions = {
-  apiUrl: z.string().max(2_048).optional(),
-  authToken: z.string().max(16_384).optional()
+  apiUrl: lazyZodSchema(() => z.string().max(2_048).optional()),
+  authToken: lazyZodSchema(() => z.string().max(16_384).optional())
 }
 
 export const ListOptions = lazyZodSchema(() =>

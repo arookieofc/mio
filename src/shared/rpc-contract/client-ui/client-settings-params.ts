@@ -28,8 +28,8 @@ export const PRBotAuthorOverrideUpdate = lazyZodSchema(() =>
 )
 
 export const NativeChatSessionOptionPickBase = {
-  modelId: z.string().trim().min(1).max(512),
-  adoptModelAsLaunchDefault: z.boolean().optional()
+  modelId: lazyZodSchema(() => z.string().trim().min(1).max(512)),
+  adoptModelAsLaunchDefault: lazyZodSchema(() => z.boolean().optional())
 }
 
 export const NativeChatSessionOptionPick = lazyZodSchema(() =>
