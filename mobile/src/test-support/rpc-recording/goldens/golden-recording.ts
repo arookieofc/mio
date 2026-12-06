@@ -1,4 +1,3 @@
-import { format } from 'oxfmt'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { decodeGoldenFile } from './golden-difference'
@@ -21,7 +20,7 @@ export function recordHint(id: string): string {
 function goldenBytes(golden: GoldenRecording): string {
   const { recording: _value, ...header } = golden
   const interned = internRecording(golden.recording)
-  return `${JSON.stringify({ ...header, values: interned.values, recording: interned.recording }, null, 2)}\n`
+  return `${JSON.stringify({ ...header, values: interned.values, recording: interned.recording })}\n`
 }
 export function readGolden(directory: string, id: string): GoldenRecording {
   const path = goldenPath(directory, id)
@@ -61,17 +60,7 @@ export async function writeGolden(
     throw new Error('Golden writes require --record')
   }
   mkdirSync(directory, { recursive: true })
-  writeFileSync(goldenPath(directory, golden.recording.scenario), await goldenFileText(golden))
-}
-async function goldenFileText(golden: GoldenRecording): Promise<string> {
-  const result = await format(`${golden.recording.scenario}.json`, goldenBytes(golden), {
-    printWidth: 100,
-    trailingComma: 'none'
-  })
-  if (result.errors.length) {
-    throw new Error('Cannot format golden')
-  }
-  return result.code
+  writeFileSync(goldenPath(directory, golden.recording.scenario), goldenBytes(golden))
 }
 function goldenPath(directory: string, id: string): string {
   if (!/^[a-z0-9][a-z0-9._-]*$/.test(id)) {
