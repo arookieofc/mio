@@ -51,7 +51,7 @@
 6 src/main/codex-accounts/managed-homes/host-codex-managed-home-ownership.ts
 7 src/main/codex-accounts/runtime-home/credentials/runtime-home-service-auth-core.ts # +1 stat only before deleting a mirror login on a system logout, so an unreadable auth.json is not taken for one (#45264)
 5 src/main/codex-accounts/runtime-home/credentials/runtime-home-service-auth-provenance.ts
-23 src/main/codex-accounts/runtime-home/credentials/runtime-home-service-auth-sync.ts
+16 src/main/codex-accounts/runtime-home/credentials/runtime-home-service-auth-sync.ts
 1 src/main/codex-accounts/runtime-home/credentials/runtime-home-service-wsl-core.ts
 2 src/main/codex-accounts/runtime-home/legacy-host/legacy-shared-auth-migration.ts
 17 src/main/codex-accounts/runtime-home/legacy-host/runtime-home-service-legacy-migration.ts
@@ -167,7 +167,7 @@
 11 src/main/mio-profiles/profile-index-store.ts
 4 src/main/mio-profiles/project-transfer/profile-project-move-intent.ts
 2 src/main/mio-profiles/project-transfer/profile-project-move-record.ts
-4 src/main/mio-profiles/project-transfer/profile-project-state-file.ts
+3 src/main/mio-profiles/project-transfer/profile-project-state-file.ts
 2 src/main/mio-profiles/storage/new-profile-state.ts
 5 src/main/mio-profiles/storage/profile-legacy-state-import.ts
 1 src/main/miod/credentials/miod-plaintext-credential-migration.ts

@@ -1,5 +1,6 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { homedir } from 'node:os'
+import { isDefinitiveAbsence } from '../../../shared/errors/definitive-filesystem-absence'
 import {
   getDefaultPersistedState,
   getDefaultWorkspaceSession
@@ -91,7 +92,14 @@ export function readProfileStateWithRevision(
   const storage = profileStateStorage(profileId, userDataPath)
   if (storage === 'json') {
     const dataFile = getMioProfileDataFile(profileId, userDataPath)
-    const serialized = existsSync(dataFile) ? readFileSync(dataFile, 'utf-8') : undefined
+    let serialized: string | undefined
+    try {
+      serialized = readFileSync(dataFile, 'utf-8')
+    } catch (error) {
+      if (!isDefinitiveAbsence(error)) {
+        throw error
+      }
+    }
     return { state: parseProfileState(serialized), ...(serialized ? { serialized } : {}) }
   }
 

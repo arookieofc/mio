@@ -1,5 +1,6 @@
 import { existsSync, mkdirSync, readFileSync, rmSync } from 'node:fs'
 import { dirname, join } from 'node:path'
+import { isDefinitiveAbsence } from '../../../../shared/errors/definitive-filesystem-absence'
 import { getSystemCodexHomePath } from '../../../codex/configuration/homes/codex-home-paths'
 import {
   removeFileAtomicallyIfUnchanged,
@@ -8,6 +9,17 @@ import {
 } from '../../../filesystem/atomic-file-publication'
 import { CodexRuntimeHomeLaunch } from '../routing/runtime-home-service-launch'
 import type { CodexSystemDefaultSnapshot } from '../runtime-home-service-types'
+
+function readOptionalUtf8Sync(filePath: string): string | null {
+  try {
+    return readFileSync(filePath, 'utf-8')
+  } catch (error) {
+    if (isDefinitiveAbsence(error)) {
+      return null
+    }
+    throw error
+  }
+}
 
 export abstract class CodexRuntimeHomeAuthSync extends CodexRuntimeHomeLaunch {
   protected captureSystemDefaultSnapshot(options: { force: boolean }): void {
@@ -18,7 +30,7 @@ export abstract class CodexRuntimeHomeAuthSync extends CodexRuntimeHomeLaunch {
 
     const runtimeAuthPath = join(getSystemCodexHomePath(), 'auth.json')
     const snapshot: CodexSystemDefaultSnapshot = {
-      authJson: existsSync(runtimeAuthPath) ? readFileSync(runtimeAuthPath, 'utf-8') : null
+      authJson: readOptionalUtf8Sync(runtimeAuthPath)
     }
     writeFileAtomically(snapshotPath, `${JSON.stringify(snapshot, null, 2)}\n`, { mode: 0o600 })
   }
@@ -26,18 +38,18 @@ export abstract class CodexRuntimeHomeAuthSync extends CodexRuntimeHomeLaunch {
   protected syncRuntimeAuthWithSystemDefault(): void {
     const runtimeAuthPath = this.getRuntimeAuthPath()
     const systemDefaultAuthPath = join(getSystemCodexHomePath(), 'auth.json')
-    if (!existsSync(runtimeAuthPath)) {
-      return
-    }
 
     try {
-      const runtimeAuth = readFileSync(runtimeAuthPath, 'utf-8')
+      const runtimeAuth = readOptionalUtf8Sync(runtimeAuthPath)
+      if (runtimeAuth === null) {
+        return
+      }
       const provenanceStatus = this.resolveSharedRuntimeAuthProvenanceStatus()
       const provenance = provenanceStatus.kind === 'committed' ? provenanceStatus.provenance : null
       if (provenance?.owner === 'managed') {
-        if (existsSync(systemDefaultAuthPath)) {
+        const systemDefaultAuth = readOptionalUtf8Sync(systemDefaultAuthPath)
+        if (systemDefaultAuth !== null) {
           this.captureSystemDefaultSnapshot({ force: true })
-          const systemDefaultAuth = readFileSync(systemDefaultAuthPath, 'utf-8')
           this.writeRuntimeAuth(systemDefaultAuth, { owner: 'system-default' })
           return
         }
@@ -224,8 +236,8 @@ export abstract class CodexRuntimeHomeAuthSync extends CodexRuntimeHomeLaunch {
     const snapshotPath = this.getSystemDefaultSnapshotPath()
     const runtimeAuthPath = this.getRuntimeAuthPath()
     const systemDefaultAuthPath = join(getSystemCodexHomePath(), 'auth.json')
-    if (existsSync(systemDefaultAuthPath)) {
-      const systemDefaultAuth = readFileSync(systemDefaultAuthPath, 'utf-8')
+    const systemDefaultAuth = readOptionalUtf8Sync(systemDefaultAuthPath)
+    if (systemDefaultAuth !== null) {
       this.captureSystemDefaultSnapshot({ force: true })
       this.writeRuntimeAuth(systemDefaultAuth, { owner: 'system-default' })
       return
