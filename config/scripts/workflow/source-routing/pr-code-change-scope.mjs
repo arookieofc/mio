@@ -366,30 +366,10 @@ export function needsMobileDependencies(changedFiles) {
   return changedFiles.length === 0 || changedFiles.some((file) => file.startsWith('mobile/'))
 }
 
-export const DAEMON_INIT_TEST_SUPPORT =
-  'src/main/daemon/providers/lifecycle/testing/daemon-init-dependency-mocks.ts'
-
-const DAEMON_INIT_TEST_SCOPE = new Set([DAEMON_INIT_TEST_SUPPORT])
-
-export function isDaemonInitTestSupportChange(files, modifiedOnly = false) {
-  return (
-    modifiedOnly &&
-    files.includes(DAEMON_INIT_TEST_SUPPORT) &&
-    new Set(files).size === files.length &&
-    files.every((file) => DAEMON_INIT_TEST_SCOPE.has(file))
-  )
-}
-
-export function classifyPrJobs(
-  changedFiles,
-  { allowDaemonInitTestSupport = false, addedPackageImport = false } = {}
-) {
+export function classifyPrJobs(changedFiles, { addedPackageImport = false } = {}) {
   const emptyDiff = changedFiles.length === 0
   const shouldRun = shouldRunPrChecks(changedFiles)
   const forceAll = emptyDiff || changedFiles.some(isGlobalForcePath)
-  const bundleFiles = isDaemonInitTestSupportChange(changedFiles, allowDaemonInitTestSupport)
-    ? changedFiles.filter((file) => file !== DAEMON_INIT_TEST_SUPPORT)
-    : changedFiles
   const jobs = Object.fromEntries(
     PR_CHECK_JOBS.map((job) => [
       job,
@@ -397,9 +377,7 @@ export function classifyPrJobs(
         (forceAll ||
           ALWAYS_ON_CODE_JOBS.has(job) ||
           (addedPackageImport && ['package', 'package_windows'].includes(job)) ||
-          jobDetector(job)(
-            ['package', 'package_windows'].includes(job) ? bundleFiles : changedFiles
-          ))
+          jobDetector(job)(changedFiles))
     ])
   )
   // Keep repo-wide audits outside desktop should_run: mobile-only diffs still need lint; formatted/docs paths also require whole-tree formatting.
@@ -515,7 +493,6 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const diffBaseIndex = process.argv.indexOf('--diff-base')
   const diffBase = diffBaseIndex === -1 ? null : process.argv[diffBaseIndex + 1]
   const classification = classifyPrJobs(input.split(/\r?\n/).filter(Boolean), {
-    allowDaemonInitTestSupport: process.argv.includes('--daemon-init-test-support'),
     addedPackageImport: diffBase !== null && prAddsPackageImport(diffBase, isTestFile)
   })
   for (const [name, value] of Object.entries(classification)) {

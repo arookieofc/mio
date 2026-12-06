@@ -43,24 +43,22 @@ export function useRateLimitSnapshot<T>(
                 timeoutMs: 30_000
               })
             : await localRead(params)
-        if (token !== latestToken.current) {
-          return
-        }
-        if (res?.ok) {
-          hasSnapshot.current = true
-          setSnapshot(res.snapshot)
-          setHasError(false)
-        } else if (!keepsLastSnapshot(res?.error)) {
-          setHasError(true)
+        if (token === latestToken.current) {
+          if (res?.ok) {
+            hasSnapshot.current = true
+            setSnapshot(res.snapshot)
+            setHasError(false)
+          } else if (!keepsLastSnapshot(res?.error)) {
+            setHasError(true)
+          }
         }
       } catch (error) {
         if (token === latestToken.current && !keepsLastSnapshot(error)) {
           setHasError(true)
         }
-      } finally {
-        if (token === latestToken.current) {
-          setIsFetching(false)
-        }
+      }
+      if (token === latestToken.current) {
+        setIsFetching(false)
       }
     },
     [localRead, method, target]

@@ -3877,28 +3877,7 @@ export class RelayAssignmentStore {
       await this.database.transaction(async (transaction) => {
         const assignment = await this.assignmentRow(transaction, identity)
         if (!assignment) throw new Error('assignment_not_found')
-        const assignmentCellId = text(assignment, 'cell_id')
-        if (input.cellId !== assignmentCellId) {
-          // Origin controls may renew work only while the exact forward
-          // migration is active; completion must fence late source activity.
-          const migration = (
-            await transaction.queryLocked(
-              `SELECT assignment_epoch FROM relay_assignment_migrations
-               WHERE user_id = ? AND relay_host_id = ?
-                 AND source_cell_id = ? AND target_cell_id = ?
-                 AND assignment_epoch = ?
-                 AND completed_at IS NULL AND aborted_at IS NULL`,
-              [
-                identity.userId,
-                identity.relayHostId,
-                input.cellId,
-                assignmentCellId,
-                integer(assignment, 'assignment_epoch')
-              ]
-            )
-          )[0]
-          if (!migration) throw new Error('activity_cell_not_authoritative')
-        }
+        await this.assertActivityCellAuthority(transaction, identity, assignment, input.cellId)
         const activityLeases = await this.lockAssignmentActivities(transaction, identity)
         const existing = activityLeaseById(activityLeases, input.activityId)
         const expiresAt = input.expiresAt ?? now + ASSIGNMENT_LIMITS.activityLeaseMs
@@ -4376,26 +4355,7 @@ export class RelayAssignmentStore {
     await this.database.transaction(async (transaction) => {
       const assignment = await this.assignmentRow(transaction, identity)
       if (!assignment) throw new Error('assignment_not_found')
-      const assignmentCellId = text(assignment, 'cell_id')
-      if (input.cellId !== assignmentCellId) {
-        const migration = (
-          await transaction.queryLocked(
-            `SELECT assignment_epoch FROM relay_assignment_migrations
-             WHERE user_id = ? AND relay_host_id = ?
-               AND source_cell_id = ? AND target_cell_id = ?
-               AND assignment_epoch = ?
-               AND completed_at IS NULL AND aborted_at IS NULL`,
-            [
-              identity.userId,
-              identity.relayHostId,
-              input.cellId,
-              assignmentCellId,
-              integer(assignment, 'assignment_epoch')
-            ]
-          )
-        )[0]
-        if (!migration) throw new Error('activity_cell_not_authoritative')
-      }
+      await this.assertActivityCellAuthority(transaction, identity, assignment, input.cellId)
       const lease = (
         await transaction.queryLocked(
           `SELECT * FROM relay_assignment_activity_leases
@@ -4715,74 +4675,16 @@ export class RelayAssignmentStore {
       const previousEpoch = integer(assignment, 'assignment_epoch')
       const assignmentEpoch = previousEpoch + 1
       const expiresAt = now + ASSIGNMENT_LIMITS.migrationLeaseMs
-      await transaction.query(
-        `UPDATE relay_assignments SET cell_id = ?, assignment_epoch = ?,
-           reserved_controls = reserved_controls + 1,
-           migration_leases = migration_leases + 1,
-           lease_expires_at = ?, last_activity_at = ?
-         WHERE user_id = ? AND relay_host_id = ?`,
-        [
-          targetCellId,
-          assignmentEpoch,
-          expiresAt,
-          now,
-          identity.userId,
-          identity.relayHostId
-        ]
-      )
-      await transaction.query(
-        `INSERT INTO relay_assignment_activity_leases
-         (user_id, relay_host_id, activity_id, activity_kind, cell_id,
-          request_units, expires_at, updated_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?), (?, ?, ?, ?, ?, ?, ?, ?)`,
-        [
-          identity.userId,
-          identity.relayHostId,
-          pendingControlActivityId(assignmentEpoch),
-          'control',
-          targetCellId,
-          1,
-          expiresAt,
-          now,
-          identity.userId,
-          identity.relayHostId,
-          migrationActivityId(assignmentEpoch),
-          'migration',
-          targetCellId,
-          sourceRequestUnits,
-          expiresAt,
-          now
-        ]
-      )
-      await this.insertControlConnectionReservation(
-        transaction,
+      await this.createMigration(transaction, {
         identity,
+        sourceCellId,
         targetCellId,
         assignmentEpoch,
+        sourceRequestUnits,
+        targetReservedUnits,
         expiresAt,
         now
-      )
-      await transaction.query(
-        `INSERT INTO relay_assignment_migrations
-         (user_id, relay_host_id, source_cell_id, target_cell_id,
-          previous_epoch, assignment_epoch, source_request_units,
-          target_reserved_units, expires_at, target_registered_at,
-          completed_at, aborted_at, created_at, updated_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, NULL, NULL, ?, ?)`,
-        [
-          identity.userId,
-          identity.relayHostId,
-          sourceCellId,
-          targetCellId,
-          previousEpoch,
-          assignmentEpoch,
-          sourceRequestUnits,
-          targetReservedUnits,
-          expiresAt,
-          now,
-          now
-        ]
-      )
+      })
       if (sourceCellIncarnation && targetCellIncarnation) {
         await transaction.query(
           `INSERT INTO relay_assignment_migration_incarnations
@@ -5189,86 +5091,20 @@ export class RelayAssignmentStore {
       )
       const assignmentEpoch = input.assignmentEpoch + 1
       const expiresAt = now + ASSIGNMENT_LIMITS.migrationLeaseMs
-      await transaction.query(
-        `UPDATE relay_assignments SET cell_id = ?, assignment_epoch = ?,
-           reserved_controls = reserved_controls + 1,
-           migration_leases = migration_leases + 1,
-           lease_expires_at = ?, last_activity_at = ?
-         WHERE user_id = ? AND relay_host_id = ?`,
-        [
-          input.replacementTargetCellId,
-          assignmentEpoch,
-          expiresAt,
-          now,
-          identity.userId,
-          identity.relayHostId
-        ]
-      )
-      await transaction.query(
-        `INSERT INTO relay_assignment_activity_leases
-         (user_id, relay_host_id, activity_id, activity_kind, cell_id,
-          request_units, expires_at, updated_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?), (?, ?, ?, ?, ?, ?, ?, ?)`,
-        [
-          identity.userId,
-          identity.relayHostId,
-          pendingControlActivityId(assignmentEpoch),
-          'control',
-          input.replacementTargetCellId,
-          1,
-          expiresAt,
-          now,
-          identity.userId,
-          identity.relayHostId,
-          migrationActivityId(assignmentEpoch),
-          'migration',
-          input.replacementTargetCellId,
-          sourceRequestUnits,
-          expiresAt,
-          now
-        ]
-      )
-      await this.insertControlConnectionReservation(
-        transaction,
+      await this.createMigration(transaction, {
         identity,
-        input.replacementTargetCellId,
+        sourceCellId: input.sourceCellId,
+        targetCellId: input.replacementTargetCellId,
         assignmentEpoch,
+        sourceRequestUnits,
+        targetReservedUnits,
         expiresAt,
-        now
-      )
-      await this.releaseSupersededControlConnectionReservations(
-        transaction,
-        identity,
-        input.currentTargetCellId,
-        input.assignmentEpoch,
-        now
-      )
-      await transaction.query(
-        `UPDATE relay_assignment_migrations SET aborted_at = ?, updated_at = ?
-         WHERE user_id = ? AND relay_host_id = ? AND assignment_epoch = ?`,
-        [now, now, identity.userId, identity.relayHostId, input.assignmentEpoch]
-      )
-      await transaction.query(
-        `INSERT INTO relay_assignment_migrations
-         (user_id, relay_host_id, source_cell_id, target_cell_id,
-          previous_epoch, assignment_epoch, source_request_units,
-          target_reserved_units, expires_at, target_registered_at,
-          completed_at, aborted_at, created_at, updated_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, NULL, NULL, ?, ?)`,
-        [
-          identity.userId,
-          identity.relayHostId,
-          input.sourceCellId,
-          input.replacementTargetCellId,
-          input.assignmentEpoch,
-          assignmentEpoch,
-          sourceRequestUnits,
-          targetReservedUnits,
-          expiresAt,
-          now,
-          now
-        ]
-      )
+        now,
+        superseded: {
+          targetCellId: input.currentTargetCellId,
+          assignmentEpoch: input.assignmentEpoch
+        }
+      })
       if (existingIncarnation) {
         await transaction.query(
           `INSERT INTO relay_assignment_migration_incarnations
@@ -6376,72 +6212,16 @@ export class RelayAssignmentStore {
     const previousEpoch = integer(assignment, 'assignment_epoch')
     const assignmentEpoch = previousEpoch + 1
     const expiresAt = input.now + ASSIGNMENT_LIMITS.migrationLeaseMs
-    await transaction.query(
-      `UPDATE relay_assignments SET cell_id = ?, assignment_epoch = ?,
-         reserved_controls = reserved_controls + 1,
-         migration_leases = migration_leases + 1,
-         lease_expires_at = ?, last_activity_at = ?
-       WHERE user_id = ? AND relay_host_id = ?`,
-      [
-        targetCellId,
-        assignmentEpoch,
-        expiresAt,
-        input.now,
-        input.identity.userId,
-        input.identity.relayHostId
-      ]
-    )
-    await transaction.query(
-      `INSERT INTO relay_assignment_activity_leases
-       (user_id, relay_host_id, activity_id, activity_kind, cell_id,
-        request_units, expires_at, updated_at)
-       VALUES (?, ?, ?, 'control', ?, 1, ?, ?),
-              (?, ?, ?, 'migration', ?, ?, ?, ?)`,
-      [
-        input.identity.userId,
-        input.identity.relayHostId,
-        pendingControlActivityId(assignmentEpoch),
-        targetCellId,
-        expiresAt,
-        input.now,
-        input.identity.userId,
-        input.identity.relayHostId,
-        migrationActivityId(assignmentEpoch),
-        targetCellId,
-        sourceRequestUnits,
-        expiresAt,
-        input.now
-      ]
-    )
-    await this.insertControlConnectionReservation(
-      transaction,
-      input.identity,
+    await this.createMigration(transaction, {
+      identity: input.identity,
+      sourceCellId: input.sourceCellId,
       targetCellId,
       assignmentEpoch,
+      sourceRequestUnits,
+      targetReservedUnits,
       expiresAt,
-      input.now
-    )
-    await transaction.query(
-      `INSERT INTO relay_assignment_migrations
-       (user_id, relay_host_id, source_cell_id, target_cell_id,
-        previous_epoch, assignment_epoch, source_request_units,
-        target_reserved_units, expires_at, target_registered_at,
-        completed_at, aborted_at, created_at, updated_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, NULL, NULL, ?, ?)`,
-      [
-        input.identity.userId,
-        input.identity.relayHostId,
-        input.sourceCellId,
-        targetCellId,
-        previousEpoch,
-        assignmentEpoch,
-        sourceRequestUnits,
-        targetReservedUnits,
-        expiresAt,
-        input.now,
-        input.now
-      ]
-    )
+      now: input.now
+    })
     await transaction.query(
       `INSERT INTO relay_assignment_migration_incarnations
        (user_id, relay_host_id, assignment_epoch, source_cell_incarnation,
@@ -6794,21 +6574,11 @@ export class RelayAssignmentStore {
       const attemptId = text(candidate, 'attempt_id')
       try {
         const changed = await this.database.transaction(async (transaction) => {
-          const assignment = await this.assignmentRow(transaction, identity)
-          const attempt = (
-            await transaction.queryLocked(
-              `SELECT * FROM relay_region_rehome_attempts
-             WHERE user_id = ? AND relay_host_id = ? AND assignment_epoch = ?`,
-              [identity.userId, identity.relayHostId, assignmentEpoch]
-            )
-          )[0]
-          const migration = (
-            await transaction.queryLocked(
-              `SELECT * FROM relay_assignment_migrations
-             WHERE user_id = ? AND relay_host_id = ? AND assignment_epoch = ?`,
-              [identity.userId, identity.relayHostId, assignmentEpoch]
-            )
-          )[0]
+          const { assignment, attempt, migration } = await this.regionalRehomeRows(
+            transaction,
+            identity,
+            assignmentEpoch
+          )
           if (attempt && attempt.completed_at == null && attempt.aborted_at == null) {
             await transaction.query(
               `UPDATE relay_region_rehome_attempts SET updated_at = ? WHERE attempt_id = ?`,
@@ -6913,21 +6683,11 @@ export class RelayAssignmentStore {
     now: number
   ): Promise<boolean> {
     return await this.database.transaction(async (transaction) => {
-      const assignment = await this.assignmentRow(transaction, identity)
-      const attempt = (
-        await transaction.queryLocked(
-          `SELECT * FROM relay_region_rehome_attempts
-           WHERE user_id = ? AND relay_host_id = ? AND assignment_epoch = ?`,
-          [identity.userId, identity.relayHostId, assignmentEpoch]
-        )
-      )[0]
-      const migration = (
-        await transaction.queryLocked(
-          `SELECT * FROM relay_assignment_migrations
-           WHERE user_id = ? AND relay_host_id = ? AND assignment_epoch = ?`,
-          [identity.userId, identity.relayHostId, assignmentEpoch]
-        )
-      )[0]
+      const { assignment, attempt, migration } = await this.regionalRehomeRows(
+        transaction,
+        identity,
+        assignmentEpoch
+      )
       if (
         !attempt ||
         !migration ||
@@ -7147,21 +6907,11 @@ export class RelayAssignmentStore {
       let changed = false
       try {
         changed = await this.database.transaction(async (transaction) => {
-        const assignment = await this.assignmentRow(transaction, identity)
-        const attempt = (
-          await transaction.queryLocked(
-            `SELECT * FROM relay_region_rehome_attempts
-             WHERE user_id = ? AND relay_host_id = ? AND assignment_epoch = ?`,
-            [identity.userId, identity.relayHostId, assignmentEpoch]
-          )
-        )[0]
-        const migration = (
-          await transaction.queryLocked(
-            `SELECT * FROM relay_assignment_migrations
-             WHERE user_id = ? AND relay_host_id = ? AND assignment_epoch = ?`,
-            [identity.userId, identity.relayHostId, assignmentEpoch]
-          )
-        )[0]
+        const { assignment, attempt, migration } = await this.regionalRehomeRows(
+          transaction,
+          identity,
+          assignmentEpoch
+        )
         if (
           !assignment ||
           !attempt ||
@@ -8602,6 +8352,111 @@ export class RelayAssignmentStore {
     )
   }
 
+  private async createMigration(
+    database: RelayDatabase,
+    input: {
+      identity: AssignmentIdentity
+      sourceCellId: string
+      targetCellId: string
+      assignmentEpoch: number
+      sourceRequestUnits: number
+      targetReservedUnits: number
+      expiresAt: number
+      now: number
+      superseded?: { targetCellId: string; assignmentEpoch: number }
+    }
+  ): Promise<void> {
+    const { identity } = input
+    await database.query(
+      `UPDATE relay_assignments SET cell_id = ?, assignment_epoch = ?,
+         reserved_controls = reserved_controls + 1,
+         migration_leases = migration_leases + 1,
+         lease_expires_at = ?, last_activity_at = ?
+       WHERE user_id = ? AND relay_host_id = ?`,
+      [
+        input.targetCellId,
+        input.assignmentEpoch,
+        input.expiresAt,
+        input.now,
+        identity.userId,
+        identity.relayHostId
+      ]
+    )
+    await database.query(
+      `INSERT INTO relay_assignment_activity_leases
+       (user_id, relay_host_id, activity_id, activity_kind, cell_id,
+        request_units, expires_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?), (?, ?, ?, ?, ?, ?, ?, ?)`,
+      [
+        identity.userId,
+        identity.relayHostId,
+        pendingControlActivityId(input.assignmentEpoch),
+        'control',
+        input.targetCellId,
+        1,
+        input.expiresAt,
+        input.now,
+        identity.userId,
+        identity.relayHostId,
+        migrationActivityId(input.assignmentEpoch),
+        'migration',
+        input.targetCellId,
+        input.sourceRequestUnits,
+        input.expiresAt,
+        input.now
+      ]
+    )
+    await this.insertControlConnectionReservation(
+      database,
+      identity,
+      input.targetCellId,
+      input.assignmentEpoch,
+      input.expiresAt,
+      input.now
+    )
+    if (input.superseded) {
+      await this.releaseSupersededControlConnectionReservations(
+        database,
+        identity,
+        input.superseded.targetCellId,
+        input.superseded.assignmentEpoch,
+        input.now
+      )
+      await database.query(
+        `UPDATE relay_assignment_migrations SET aborted_at = ?, updated_at = ?
+         WHERE user_id = ? AND relay_host_id = ? AND assignment_epoch = ?`,
+        [
+          input.now,
+          input.now,
+          identity.userId,
+          identity.relayHostId,
+          input.superseded.assignmentEpoch
+        ]
+      )
+    }
+    await database.query(
+      `INSERT INTO relay_assignment_migrations
+       (user_id, relay_host_id, source_cell_id, target_cell_id,
+        previous_epoch, assignment_epoch, source_request_units,
+        target_reserved_units, expires_at, target_registered_at,
+        completed_at, aborted_at, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, NULL, NULL, ?, ?)`,
+      [
+        identity.userId,
+        identity.relayHostId,
+        input.sourceCellId,
+        input.targetCellId,
+        input.assignmentEpoch - 1,
+        input.assignmentEpoch,
+        input.sourceRequestUnits,
+        input.targetReservedUnits,
+        input.expiresAt,
+        input.now,
+        input.now
+      ]
+    )
+  }
+
   private async insertControlConnectionReservation(
     database: RelayDatabase,
     identity: AssignmentIdentity,
@@ -8757,6 +8612,58 @@ export class RelayAssignmentStore {
         assignmentEpoch
       ]
     )
+  }
+
+  private async assertActivityCellAuthority(
+    database: RelayDatabase,
+    identity: AssignmentIdentity,
+    assignment: SqlRow,
+    cellId: string
+  ): Promise<void> {
+    const assignmentCellId = text(assignment, 'cell_id')
+    if (cellId === assignmentCellId) return
+    // Origin controls may renew work only while the exact forward migration is
+    // active; completion must fence late source activity.
+    const migration = (
+      await database.queryLocked(
+        `SELECT assignment_epoch FROM relay_assignment_migrations
+         WHERE user_id = ? AND relay_host_id = ?
+           AND source_cell_id = ? AND target_cell_id = ?
+           AND assignment_epoch = ?
+           AND completed_at IS NULL AND aborted_at IS NULL`,
+        [
+          identity.userId,
+          identity.relayHostId,
+          cellId,
+          assignmentCellId,
+          integer(assignment, 'assignment_epoch')
+        ]
+      )
+    )[0]
+    if (!migration) throw new Error('activity_cell_not_authoritative')
+  }
+
+  private async regionalRehomeRows(
+    database: RelayDatabase,
+    identity: AssignmentIdentity,
+    assignmentEpoch: number
+  ) {
+    const assignment = await this.assignmentRow(database, identity)
+    const attempt = (
+      await database.queryLocked(
+        `SELECT * FROM relay_region_rehome_attempts
+         WHERE user_id = ? AND relay_host_id = ? AND assignment_epoch = ?`,
+        [identity.userId, identity.relayHostId, assignmentEpoch]
+      )
+    )[0]
+    const migration = (
+      await database.queryLocked(
+        `SELECT * FROM relay_assignment_migrations
+         WHERE user_id = ? AND relay_host_id = ? AND assignment_epoch = ?`,
+        [identity.userId, identity.relayHostId, assignmentEpoch]
+      )
+    )[0]
+    return { assignment, attempt, migration }
   }
 
   private async assignmentRow(

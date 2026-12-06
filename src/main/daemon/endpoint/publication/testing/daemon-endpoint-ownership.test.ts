@@ -4,6 +4,8 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, expect, it, vi } from 'vitest'
 
+const actualNodeFs = await vi.importActual<typeof NodeFs>('node:fs')
+
 afterEach(() => {
   vi.restoreAllMocks()
   vi.doUnmock('node:fs')
@@ -17,10 +19,9 @@ it('never replaces an incumbent when its liveness probe is inconclusive', async 
   writeFileSync(boundPath, 'newcomer')
   writeFileSync(canonicalPath, 'incumbent')
   const renameSync = vi.fn()
-  vi.doMock('node:fs', async () => {
-    const actual = await vi.importActual<typeof NodeFs>('node:fs')
+  vi.doMock('node:fs', () => {
     return {
-      ...actual,
+      ...actualNodeFs,
       linkSync: () => {
         throw Object.assign(new Error('injected EEXIST'), { code: 'EEXIST' })
       },

@@ -16,7 +16,8 @@ export function useClearBodyPointerEvents(active: unknown): void {
       if (document.body.style.pointerEvents === 'none') {
         document.body.style.pointerEvents = ''
       }
-      if (count++ < 5) {
+      if (count < 5) {
+        count += 1
         frameId = requestAnimationFrame(tick)
       }
     }

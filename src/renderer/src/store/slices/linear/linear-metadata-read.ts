@@ -7,7 +7,7 @@ import {
   getLinearMutationGeneration,
   type InflightLinearMetadataRequest
 } from './linear-slice-request-state'
-import { canWriteLinearReadResult, type LinearReadScope } from './linear-slice-scope'
+import type { LinearReadScope } from './linear-slice-scope'
 
 export function runLinearMetadataRead<T>(args: {
   operation: string
@@ -36,14 +36,7 @@ export function runLinearMetadataRead<T>(args: {
   let entry: InflightLinearMetadataRequest<T>
   const generation = getLinearCacheGeneration()
   const mutationGeneration = getLinearMutationGeneration()
-  const canWrite = (): boolean =>
-    canWriteLinearReadResult(
-      scope.contextKey,
-      generation,
-      mutationGeneration,
-      get().settings,
-      scope.explicitSource
-    )
+  const canWrite = (): boolean => scope.canWrite(generation, mutationGeneration, get().settings)
   const promise = args
     .dispatch()
     .then((data) => {
