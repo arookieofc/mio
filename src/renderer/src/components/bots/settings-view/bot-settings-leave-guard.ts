@@ -1,5 +1,6 @@
 // A subpage that must ask before the view leaves it (Back, Escape), such as Soul with a disk conflict open.
 import { createContext, useContext, useEffect, useRef } from 'react'
+import { useLatestRefEffectAlways } from '@/hooks/useLatestRef'
 
 /** Resolves true when the view may leave. */
 export type BotSettingsLeaveGuard = () => Promise<boolean>
@@ -31,9 +32,7 @@ export const BotSettingsLeaveGuardContext = createContext<BotSettingsLeaveGuards
 export function useBotSettingsLeaveGuard(guard: BotSettingsLeaveGuard | null): void {
   const guards = useContext(BotSettingsLeaveGuardContext)
   const latest = useRef(guard)
-  useEffect(() => {
-    latest.current = guard
-  })
+  useLatestRefEffectAlways(latest, guard)
   const active = guard !== null
   useEffect(
     () =>

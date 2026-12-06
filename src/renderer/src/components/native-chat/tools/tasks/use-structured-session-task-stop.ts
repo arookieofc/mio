@@ -1,4 +1,5 @@
-import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useMemo, useRef, useState } from 'react'
+import { useLatestLayoutRefEffectAlways } from '@/hooks/useLatestRef'
 import { useNativeChatViewGuard } from '../../pane/ownership/native-chat-view-memory'
 import type { AgentSessionCancelResult } from '../../../../../../shared/agent-session/agent-session-wire'
 import {
@@ -58,9 +59,7 @@ export function useStructuredSessionTaskStop(
 
   // One Stop for the session's life: a session update rebuilds its controller, never the strip.
   const latest = useRef({ sessionId, tasks })
-  useLayoutEffect(() => {
-    latest.current = { sessionId, tasks }
-  })
+  useLatestLayoutRefEffectAlways(latest, { sessionId, tasks })
   const onStop = useCallback(
     (taskId?: string) => {
       const { sessionId, tasks } = latest.current

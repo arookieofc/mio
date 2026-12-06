@@ -1,12 +1,12 @@
 import {
   createContext,
   useCallback,
-  useLayoutEffect,
   useMemo,
   useRef,
   useSyncExternalStore,
   type RefObject
 } from 'react'
+import { useLatestLayoutRefEffectAlways } from '@/hooks/useLatestRef'
 import {
   formatMioSessionAddress,
   isMioSessionId
@@ -79,9 +79,7 @@ export function useNativeChatCrewSource({
   }, [kind, environmentId, party])
   // Rows hold stable functions, so their memo survives the host's re-renders.
   const latest = useRef({ composerRef, hostKey: environmentId ?? 'local' })
-  useLayoutEffect(() => {
-    latest.current = { composerRef, hostKey: environmentId ?? 'local' }
-  })
+  useLatestLayoutRefEffectAlways(latest, { composerRef, hostKey: environmentId ?? 'local' })
   const mention = useCallback((mentions: readonly CrewMention[]) => {
     const { composerRef: ref, hostKey } = latest.current
     ref.current?.insertAgentReferences(

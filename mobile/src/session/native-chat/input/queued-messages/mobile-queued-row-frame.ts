@@ -1,4 +1,5 @@
-import { useEffect, useLayoutEffect, useRef } from 'react'
+import { useLayoutEffect, useRef } from 'react'
+import { useLatestLayoutRefAlways } from '../../../../hooks/use-latest-ref'
 import type { LayoutRectangle } from 'react-native'
 
 /** Where a row sits in the queue's scroll content: rows stack in order, so it starts below those before it. */
@@ -51,10 +52,7 @@ export function useQueuedRowShow(
   const lastShow = useRef<ShowRow | null>(null)
   // Whether the list was open when its rows last laid out; only shown rows lay out.
   const shownAll = useRef(false)
-  const order = useRef(messageIds)
-  useLayoutEffect(() => {
-    order.current = messageIds
-  })
+  const order = useLatestLayoutRefAlways(messageIds)
   // Only queued rows keep a height, so a long conversation holds none for messages that left, and
   // an id that comes back (a requeued draft) waits for its own fresh layout.
   const liveKey = messageIds.join(ID_SEPARATOR)

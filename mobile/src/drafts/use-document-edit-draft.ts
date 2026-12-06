@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
+import { useLatestRefAlways } from '../hooks/use-latest-ref'
 import { hashMarkdownContent } from '../../../src/shared/editor/markdown/mobile-markdown-document'
 import {
   holdDocumentEditDraftOffer,
@@ -48,10 +49,7 @@ export function useDocumentEditDraft({
     setState({ ...state, offer: null })
   }
   const baseHash = useMemo(() => (base === null ? null : hashMarkdownContent(base)), [base])
-  const latest = useRef({ base, live })
-  useEffect(() => {
-    latest.current = { base, live }
-  })
+  const latest = useLatestRefAlways({ base, live })
 
   const canDecide = draftKey !== null && base !== null && state.phase === 'pending'
   // Rerun on typing too, so a read the store dropped is retried.

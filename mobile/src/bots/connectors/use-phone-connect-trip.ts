@@ -11,6 +11,7 @@ import {
   useState,
   type RefObject
 } from 'react'
+import { useLatestRefAlways } from '../../hooks/use-latest-ref'
 import { sessionBrowserTabCreate } from '../../browser/tab-navigation/mobile-session-browser-operations'
 import type { RpcClient } from '../../transport/rpc/rpc-client-contract'
 import { connectCancel } from './bot-connector-account-operations'
@@ -82,10 +83,7 @@ export function usePhoneConnectTrips(
     []
   )
   const shown = useRef<PhoneConnectTrips['shown']['current']>(null)
-  const callbacks = useRef(signIn)
-  useEffect(() => {
-    callbacks.current = signIn
-  })
+  const callbacks = useLatestRefAlways(signIn)
   // The setup the panel closed on to show the page, reopened when the trip ends.
   const away = useRef<ConnectorPage | null>(null)
 

@@ -1,4 +1,5 @@
-import { createContext, useContext, useEffect, useRef } from 'react'
+import { createContext, useContext, useEffect } from 'react'
+import { useLatestRefAlways } from '../../hooks/use-latest-ref'
 
 type BottomDrawerModalHostScope = {
   /** False only while a self-showing host is down; its drawers render nothing until it is up. */
@@ -18,10 +19,7 @@ export function useBottomDrawerModalHost(): BottomDrawerModalHostScope | null {
 /** Back on the host's Modal reaches the host, not BackHandler; the newest claim takes it. */
 export function useBottomDrawerModalHostBackClaim(dismiss: (() => void) | null): void {
   const claimBack = useContext(BottomDrawerModalHostContext)?.claimBack
-  const latest = useRef(dismiss)
-  useEffect(() => {
-    latest.current = dismiss
-  })
+  const latest = useLatestRefAlways(dismiss)
   const claimed = dismiss !== null
   useEffect(() => {
     if (!claimBack || !claimed) {

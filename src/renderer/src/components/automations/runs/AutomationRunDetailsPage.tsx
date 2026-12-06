@@ -1,4 +1,5 @@
 import React, { useEffect, useRef } from 'react'
+import { useLatestRefEffectAlways } from '@/hooks/useLatestRef'
 import { ArrowUpRight, ChevronLeft, ChevronRight, KeyRound, Monitor } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
@@ -110,9 +111,7 @@ export function AutomationRunDetailsPage({
   const needsCredentials = run.status === 'skipped_needs_interactive_auth'
 
   const stepRef = useRef({ newer, older, onSelectRun })
-  useEffect(() => {
-    stepRef.current = { newer, older, onSelectRun }
-  })
+  useLatestRefEffectAlways(stepRef, { newer, older, onSelectRun })
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent): void => {
       const step = getAutomationRunStepKey(event)

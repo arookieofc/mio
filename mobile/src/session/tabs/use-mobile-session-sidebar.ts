@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
+import { useLatestRefAlways } from '../../hooks/use-latest-ref'
 import { Keyboard } from 'react-native'
 import { Gesture } from 'react-native-gesture-handler'
 import {
@@ -54,10 +55,7 @@ export function useMobileSessionSidebar(wideLayout: boolean) {
   const dragStart = useSharedValue(0)
   const reducedMotion = useDrawerReducedMotion()
   const dragEndedAtRef = useRef(0)
-  const openRef = useRef(open)
-  useEffect(() => {
-    openRef.current = open
-  })
+  const openRef = useLatestRefAlways(open)
 
   const hide = () => setShown(false)
   const settle = (target: 0 | 1, velocity?: number) => {

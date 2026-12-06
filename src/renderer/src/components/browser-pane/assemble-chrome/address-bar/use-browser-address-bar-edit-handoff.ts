@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef, type MutableRefObject, type RefObject } from 'react'
+import { useLatestLayoutRefEffectAlways } from '@/hooks/useLatestRef'
 import { saveBrowserAddressBarEditSession } from './browser-address-bar-edit-session'
 import type { BrowserAddressBarEditSessionBinding } from './use-browser-address-bar-edit-session'
 
@@ -24,9 +25,7 @@ export function useBrowserAddressBarEditHandoff({
   const editSessionPageId = editSession?.pageId ?? null
   const resumedChrome = editSession?.resumed ?? null
   const liveEditRef = useRef(live)
-  useLayoutEffect(() => {
-    liveEditRef.current = live
-  })
+  useLatestLayoutRefEffectAlways(liveEditRef, live)
 
   useLayoutEffect(() => {
     if (!resumedChrome) {

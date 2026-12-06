@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useLatestLayoutRefEffectAlways } from '@/hooks/useLatestRef'
 import { PanelRight, PanelRightClose, Workflow } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
@@ -156,9 +157,7 @@ export function CrewPanelContent({
   }, [scope])
   // Hosts pass a new mention function each render; rows get one stable function so their memo holds.
   const latestMention = useRef(mention)
-  useLayoutEffect(() => {
-    latestMention.current = mention
-  })
+  useLatestLayoutRefEffectAlways(latestMention, mention)
   const stableMention = useCallback(
     (rows: OrchestrationCrewRow[]) => latestMention.current(rows),
     []

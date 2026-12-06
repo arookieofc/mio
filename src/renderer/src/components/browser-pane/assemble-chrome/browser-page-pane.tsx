@@ -1,6 +1,6 @@
 import type { BrowserWebviewElement } from '../../../../../shared/desktop-api/browser-webview-element'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { useLatestLayoutRef } from '@/hooks/useLatestRef'
+import { useLatestLayoutRef, useLatestLayoutRefEffect } from '@/hooks/useLatestRef'
 import { createPortal } from 'react-dom'
 import { cn } from '@/lib/class-names'
 import '@/lib/workspace/ownership/connection-context'
@@ -70,9 +70,7 @@ export function BrowserPagePane({
   const pageViewportContainer = pageViewport?.container ?? null
   const pageViewportScroller = pageViewport?.scroller ?? null
   const containerRef = useRef<HTMLDivElement | null>(pageViewportContainer)
-  useLayoutEffect(() => {
-    containerRef.current = pageViewportContainer
-  }, [pageViewportContainer])
+  useLatestLayoutRefEffect(containerRef, pageViewportContainer)
   useLayoutEffect(() => {
     const preset = getBrowserViewportPreset(browserTab.viewportPresetId ?? null)
     setBrowserPageViewportPresetSize(

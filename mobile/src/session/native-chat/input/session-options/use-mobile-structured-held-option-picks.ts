@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef } from 'react'
+import { useLatestLayoutRefAlways } from '../../../../hooks/use-latest-ref'
 import type { AgentSessionOptionResult } from '../../../../../../src/shared/agent-session/agent-session-wire'
 import { acceptedStructuredSessionSelectionOutcome } from '../../../../../../src/shared/agent-session/options/reconciliation/structured-agent-session-options-write-owner'
 import type { StructuredSessionSelectionController } from '../../../../../../src/shared/agent-session/options/selection/structured-agent-session-selection-operations'
@@ -76,10 +76,7 @@ export function useMobileStructuredHeldOptionPicks(args: {
       return { kind: 'refused' }
     })
   }
-  const latest = useRef({ args })
-  useLayoutEffect(() => {
-    latest.current = { args }
-  })
+  const latest = useLatestLayoutRefAlways({ args })
   // Passive, so the option state's context has caught up with the new fence before it sends.
   useEffect(() => {
     if (fence !== null && acceptsPicks) {

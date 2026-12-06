@@ -1,6 +1,7 @@
 // The picker's intake: the file chooser, and image paste and drop anywhere in its dialog or popover.
 // New bot's picture button and its popover picker share one intake state, each listening on its own surface.
 import { useEffect, useEffectEvent, useRef, useState } from 'react'
+import { useLatestRefEffectAlways } from '@/hooks/useLatestRef'
 import {
   avatarPngFromBlob,
   BotAvatarIntakeFailure,
@@ -68,9 +69,7 @@ export function useBotAvatarIntakeState({
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
   // A decode can finish after the carousel moved; the picture lands where it is now.
   const latest = useRef({ onPicture, undoable, onTake, disabled })
-  useEffect(() => {
-    latest.current = { onPicture, undoable, onTake, disabled }
-  })
+  useLatestRefEffectAlways(latest, { onPicture, undoable, onTake, disabled })
   // The read in flight's settle call, run when it lands, fails, or is dropped.
   const settleTake = useRef<(() => void) | null>(null)
   const settle = (): void => {

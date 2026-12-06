@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
+import { useLatestRefAlways } from '../../hooks/use-latest-ref'
 import { useOptionPager } from '../../components/bottom-drawer/BottomDrawer'
 import { useBackClaim } from '../../navigation/use-back-claim'
 import type { SourceControlHubRouteTab, SourceControlHubTab } from './mobile-source-control-hub-tab'
@@ -25,10 +26,7 @@ export function useSourceControlHubNavigation(initialTab: SourceControlHubRouteT
   }, [])
 
   // Query-only navigation reuses this screen; adopt the new tab. Only a tab change reruns this.
-  const screensRef = useRef(screens)
-  useEffect(() => {
-    screensRef.current = screens
-  })
+  const screensRef = useLatestRefAlways(screens)
   useEffect(() => {
     selectTab(hubTabFor(initialTab))
     // An explicit tab from outside (e.g. the session dock) must not stay hidden under a pushed page.

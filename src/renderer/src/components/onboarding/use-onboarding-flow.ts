@@ -26,6 +26,7 @@ import {
 } from './onboarding-flow-state'
 import { useOnboardingFlowActions } from './use-onboarding-flow-actions'
 import { useOnboardingFlowTelemetry } from './use-onboarding-flow-telemetry'
+import { useLatestRefEffect } from '@/hooks/useLatestRef'
 
 export function useOnboardingFlow(
   onboarding: OnboardingState,
@@ -166,9 +167,7 @@ export function useOnboardingFlow(
   // painted, because Match Terminal can paint the mode the setting doesn't ask for.
   const paintedTheme = resolvePaintedTheme(settings, settings?.theme ?? 'dark')
   const paintedThemeRef = useRef<GlobalSettings['theme']>(paintedTheme)
-  useEffect(() => {
-    paintedThemeRef.current = paintedTheme
-  }, [paintedTheme])
+  useLatestRefEffect(paintedThemeRef, paintedTheme)
   // Why per entry: "Set up later" keeps the look the user arrived with, and each pick
   // replaces only its own mode's slot from here.
   const [themeLookBaseline, setThemeLookBaseline] = useState<GlobalSettings | null>(null)

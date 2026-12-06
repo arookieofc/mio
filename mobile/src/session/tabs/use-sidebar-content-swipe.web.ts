@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
+import { useLatestRefAlways } from '../../hooks/use-latest-ref'
 import {
   isLeftwardSwipe,
   SIDEBAR_SWIPE_EVENT,
@@ -101,10 +102,7 @@ export function useSidebarContentSwipe(
   drag: SidebarPageDrag | null,
   enabled: boolean
 ): (node: unknown) => void {
-  const latest = useRef(drag)
-  useEffect(() => {
-    latest.current = drag
-  })
+  const latest = useLatestRefAlways(drag)
   const [node, setNode] = useState<HTMLElement | null>(null)
   const live = enabled && drag !== null
   useEffect(() => {

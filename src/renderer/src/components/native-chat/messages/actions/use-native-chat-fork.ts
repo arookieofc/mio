@@ -1,5 +1,6 @@
 import { rowsBesideStreamedText } from '../../../../../../shared/agent-session/view/structured-agent-session-streamed-text-rows'
 import { useCallback, useLayoutEffect, useMemo, useRef } from 'react'
+import { useLatestLayoutRefEffectAlways } from '@/hooks/useLatestRef'
 import { useNativeChatViewGuard } from '../../pane/ownership/native-chat-view-memory'
 import { useHostStructuredAgent } from '@/runtime/native-chat/agent-catalogs/use-host-structured-agent'
 import { useStructuredAgentSessionHostCapabilityState } from '@/runtime/native-chat/host-capabilities/structured-agent-session-host-capability'
@@ -101,9 +102,7 @@ export function useNativeChatFork(input: {
     inheritedOriginalHost
   )
   const latest = useRef({ ...input, support })
-  useLayoutEffect(() => {
-    latest.current = { ...input, support }
-  })
+  useLatestLayoutRefEffectAlways(latest, { ...input, support })
   // Reserved at the click, before any await, so a second click never starts a second fork.
   const inFlight = useRef(false)
   // Kept with the chat tab and its conversation: a view released mid-fork returns still waiting on it.

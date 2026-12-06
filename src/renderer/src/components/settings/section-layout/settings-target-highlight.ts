@@ -1,4 +1,5 @@
-import { useCallback, useLayoutEffect, useRef, type RefCallback } from 'react'
+import { useCallback, useRef, type RefCallback } from 'react'
+import { useLatestLayoutRefEffectAlways } from '@/hooks/useLatestRef'
 
 export const SETTINGS_TARGET_HIGHLIGHT_CLASS_NAME = 'settings-target-highlight'
 
@@ -85,9 +86,7 @@ export function useSettingsTargetReveal<T extends HTMLElement>(
   onReveal: () => void
 ): RefCallback<T> {
   const onRevealRef = useRef(onReveal)
-  useLayoutEffect(() => {
-    onRevealRef.current = onReveal
-  })
+  useLatestLayoutRefEffectAlways(onRevealRef, onReveal)
   return useCallback((node: T | null) => {
     if (!node) {
       return

@@ -15,3 +15,19 @@ export function useLatestLayoutRef<T>(value: T): MutableRefObject<T> {
   }, [value])
   return latest
 }
+
+export function useLatestRefAlways<T>(value: T): MutableRefObject<T> {
+  const latest = useRef(value)
+  useEffect(() => {
+    latest.current = value
+  })
+  return latest
+}
+
+export function useLatestLayoutRefAlways<T>(value: T): MutableRefObject<T> {
+  const latest = useRef(value)
+  useLayoutEffect(() => {
+    latest.current = value
+  })
+  return latest
+}

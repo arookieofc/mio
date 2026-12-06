@@ -1,6 +1,7 @@
 import type { AgentSessionConversationCommand } from '../../../../../../src/shared/agent-session/conversation-context/agent-session-conversation-command'
 import { useMobileStructuredOptionState } from './use-mobile-structured-option-state'
-import { useCallback, useLayoutEffect, useMemo, useRef } from 'react'
+import { useCallback, useLayoutEffect, useMemo } from 'react'
+import { useLatestLayoutRefAlways } from '../../../../hooks/use-latest-ref'
 import { isAgentSessionHandleProvider } from '../../../../../../src/shared/agent-session/lifecycle/provider-handles/agent-session-provider-handle'
 import { structuredAgentSessionSeedCatalog } from '../../../../../../src/shared/agent-session/options/model-catalog/structured-agent-session-seed-catalog'
 import {
@@ -229,10 +230,7 @@ export function useMobileStructuredAgentOptions(args: {
       revalidateOn: 'refused-current' as const
     }
   }
-  const writeContextRef = useRef(readWriteContext)
-  useLayoutEffect(() => {
-    writeContextRef.current = readWriteContext
-  })
+  const writeContextRef = useLatestLayoutRefAlways(readWriteContext)
   const writer = useMemo(
     () => createStructuredAgentSessionOptionsWriteOwner(() => writeContextRef.current()),
     []

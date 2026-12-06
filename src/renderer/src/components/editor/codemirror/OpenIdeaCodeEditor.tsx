@@ -1,6 +1,7 @@
 import { createSourceSerializer, synchronizeCodeMirrorContent } from './codemirror-source-text'
 import { debugFileKey } from '@/store/debug/debug-file-owner'
 import React, { useEffect, useMemo, useRef, useState } from 'react'
+import { useLatestRefEffectAlways } from '@/hooks/useLatestRef'
 import { Compartment, EditorState, type Extension } from '@codemirror/state'
 import { EditorView } from '@codemirror/view'
 import { highlightSelectionMatches } from '@codemirror/search'
@@ -143,9 +144,7 @@ export default function OpenIdeaCodeEditor({
     onSave
   }
   const propsRef = useRef(editorSnapshot)
-  useEffect(() => {
-    propsRef.current = editorSnapshot
-  })
+  useLatestRefEffectAlways(propsRef, editorSnapshot)
 
   useEffect(() => {
     const parent = containerRef.current

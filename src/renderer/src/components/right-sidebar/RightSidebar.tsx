@@ -1,4 +1,5 @@
-import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import React, { useEffect, useMemo, useRef, useState } from 'react'
+import { useLatestLayoutRefEffectAlways } from '@/hooks/useLatestRef'
 import { RightSidebarToggle } from '@/app-shell/chrome/RightSidebarToggle'
 import { useAppStore } from '@/store/index'
 import { useShallow } from 'zustand/react/shallow'
@@ -189,9 +190,7 @@ function RightSidebarInner({
   const resizeHandleRef = useRef<HTMLDivElement | null>(null)
   const gutterHoverOwnerRef = useRef<HTMLElement | null>(null)
   const onResizeStartRef = useRef(onResizeStart)
-  useLayoutEffect(() => {
-    onResizeStartRef.current = onResizeStart
-  })
+  useLatestLayoutRefEffectAlways(onResizeStartRef, onResizeStart)
   // Stable, so the panels below never re-render for the resize callback's width-dependent identity.
   const gutterResize = useMemo(
     () => ({

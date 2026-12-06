@@ -7,6 +7,7 @@ import {
   useState,
   useSyncExternalStore
 } from 'react'
+import { useLatestLayoutRefAlways } from '../hooks/use-latest-ref'
 import { useFocusEffect, useNavigation } from 'expo-router'
 import { useMobileSessionDictationSetup } from './use-mobile-session-dictation-setup'
 import { triggerError } from '../platform/haptics/haptics'
@@ -140,10 +141,7 @@ export function useMobileScreenDictation(
     return true
   }
 
-  const navigationRef = useRef(navigation)
-  useLayoutEffect(() => {
-    navigationRef.current = navigation
-  })
+  const navigationRef = useLatestLayoutRefAlways(navigation)
   const screenRef = useRef({
     shown,
     insert: insertHere,

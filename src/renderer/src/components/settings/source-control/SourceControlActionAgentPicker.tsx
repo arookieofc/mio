@@ -1,6 +1,7 @@
 import { useUiLanguageRevision } from '@/i18n/use-ui-language-revision'
 import { sameAgentLaunchPickerModel } from '../../agent/launch-menu/new-tab-agent-menu-model'
-import { memo, useCallback, useLayoutEffect, useRef, type ComponentProps } from 'react'
+import { memo, useCallback, useRef, type ComponentProps } from 'react'
+import { useLatestLayoutRefEffectAlways } from '@/hooks/useLatestRef'
 import { pickSourceControlLaunchAgent } from '../../../../../shared/source-control/ai/source-control-launch-agent-selection'
 import { AgentLaunchPicker } from '@/components/agent/AgentLaunchPicker'
 import {
@@ -101,9 +102,7 @@ type ViewProps = PickerProps & {
 
 export function SourceControlActionAgentPickerView(props: ViewProps) {
   const current = useRef(props)
-  useLayoutEffect(() => {
-    current.current = props
-  })
+  useLatestLayoutRefEffectAlways(current, props)
   const onPick = useCallback<NonNullable<ComponentProps<typeof AgentLaunchPicker>['onPick']>>(
     (agent, draft, entry, surface) => {
       const props = current.current

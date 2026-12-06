@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef } from 'react'
+import { useLatestLayoutRefEffectAlways } from '@/hooks/useLatestRef'
 
 /**
  * A mounted value control, as `mio plugin shot --act` drives it: through the control's own edit
@@ -37,9 +38,7 @@ export function usePluginDeclarativeActTarget<T>(
 ): void {
   // Why the fallback rides along: a Table's `[]` is a new array every render.
   const liveRef = useRef({ ...live, fallback })
-  useLayoutEffect(() => {
-    liveRef.current = { ...live, fallback }
-  })
+  useLatestLayoutRefEffectAlways(liveRef, { ...live, fallback })
   useLayoutEffect(() => {
     if (!props) {
       return undefined
@@ -84,9 +83,7 @@ export function usePluginDeclarativeActExpansion(
   live: PluginDeclarativeActExpansion
 ): void {
   const liveRef = useRef(live)
-  useLayoutEffect(() => {
-    liveRef.current = live
-  })
+  useLatestLayoutRefEffectAlways(liveRef, live)
   useLayoutEffect(() => {
     const expansion: PluginDeclarativeActExpansion = {
       expanded: () => liveRef.current.expanded(),

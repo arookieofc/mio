@@ -1,4 +1,5 @@
 import React, { Suspense, useLayoutEffect, useRef, useState } from 'react'
+import { useLatestLayoutRefEffectAlways } from '@/hooks/useLatestRef'
 import { Ellipsis } from 'lucide-react'
 import { useTranslate } from '@/i18n/use-translate'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
@@ -87,9 +88,7 @@ export function useAppRailSlotCapacity(
   const [capacity, setCapacity] = useState(Number.POSITIVE_INFINITY)
   const lastRef = useRef(Number.POSITIVE_INFINITY)
   const onWillChangeRef = useRef(onWillChange)
-  useLayoutEffect(() => {
-    onWillChangeRef.current = onWillChange
-  })
+  useLatestLayoutRefEffectAlways(onWillChangeRef, onWillChange)
   useLayoutEffect(() => {
     if (!toolbar) {
       return

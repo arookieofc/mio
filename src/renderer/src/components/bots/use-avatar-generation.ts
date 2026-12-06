@@ -1,6 +1,7 @@
 // Generating an avatar with a local image-capable agent. The run lives in the request store: unmounting
 // the hook releases it, which ends a run for a bot not yet made and lets one for a bot that exists land.
 import { useEffect, useRef, useState } from 'react'
+import { useLatestRefEffectAlways } from '@/hooks/useLatestRef'
 import type { Bot } from '../../../../shared/bot-types'
 import { useAppStore } from '@/store'
 import type {
@@ -88,9 +89,7 @@ export function useAvatarGeneration(
   const lastSaved = useRef<Bot | undefined>(undefined)
   // A result can land after the face moved; the host decides then whether it applies.
   const latest = useRef({ onResult, onStart, owner, onFailed })
-  useEffect(() => {
-    latest.current = { onResult, onStart, owner, onFailed }
-  })
+  useLatestRefEffectAlways(latest, { onResult, onStart, owner, onFailed })
   // This host's own picture choices, for a bot not yet made.
   const [draftKey] = useState(newAvatarDraftKey)
 
