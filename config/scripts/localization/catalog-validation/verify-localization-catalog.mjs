@@ -582,7 +582,7 @@ export async function main(
     const missingFallbacks = referencesMissingFallbacks(missing)
     if (options.fix && missingFallbacks.length === 0) {
       const added = applyMissingEnglishEntries(catalog, missing)
-      await fs.writeFile(catalogPath, `${JSON.stringify(catalog, null, 2)}\n`, 'utf8')
+      await fs.writeFile(catalogPath, `${JSON.stringify(catalog)}\n`, 'utf8')
       catalogKeys = new Set(flattenCatalogKeys(catalog))
       console.log(`Added ${added} missing localization key(s) to en.json.`)
     } else {
@@ -640,7 +640,7 @@ export async function main(
       const pruned = pruneIdenticalLocaleEntries(catalog, localeCatalog)
       localeCatalog = pruned.catalog
       if (pruned.removed.length > 0) {
-        await fs.writeFile(localeCatalogPath, `${JSON.stringify(localeCatalog, null, 2)}\n`, 'utf8')
+        await fs.writeFile(localeCatalogPath, `${JSON.stringify(localeCatalog)}\n`, 'utf8')
         console.log(
           `Removed ${pruned.removed.length} English-identical entries from ${fileName}; fallback preserves their text.`
         )

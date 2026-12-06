@@ -338,7 +338,7 @@ async function pruneCatalogKeys(root, keys) {
     const entries = flattenCatalog(JSON.parse(await fs.readFile(path.join(dir, name), 'utf8')))
     const kept = new Map([...entries].filter(([key]) => !doomed(key)))
     if (kept.size !== entries.size) {
-      await fs.writeFile(path.join(dir, name), `${JSON.stringify(nestCatalog(kept), null, 2)}\n`)
+      await fs.writeFile(path.join(dir, name), `${JSON.stringify(nestCatalog(kept))}\n`)
     }
   }
   console.log(`Removed ${keys.length} unreferenced key(s) from the mobile catalogs.`)

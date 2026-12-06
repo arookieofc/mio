@@ -22,6 +22,8 @@
     "resources/plugins/declarative/mio.d.ts",
     "examples/plugins/*/dist/**",
     "src/renderer/src/i18n/en-runtime-required.json",
+    "src/renderer/src/i18n/locales/*.json",
+    "mobile/src/i18n/locales/*.json",
     "mobile/src/i18n/en-runtime-required.json",
     "docs/schemas/plugins/**/*.schema.json",
     "docs/reference/plugin-manifest.md",
