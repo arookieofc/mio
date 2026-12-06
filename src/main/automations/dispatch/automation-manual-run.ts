@@ -16,6 +16,7 @@ import {
   type AutomationRunTargetResult
 } from '../ownership/run-target-resolution'
 import type { AutomationRunWriter } from '../run-history/run-writer'
+import { createDispatchableAutomationRun } from './workflow-checkout-reservation'
 
 function manualRunPipelineDefaults(
   automation: Automation,
@@ -40,6 +41,7 @@ export async function createManualAutomationRun({
   automationId,
   issue,
   nodeOverrides,
+  initialOnly,
   allowRemoteHostScheduling,
   launch
 }: {
@@ -48,12 +50,19 @@ export async function createManualAutomationRun({
   automationId: string
   issue?: GitHubWorkflowIssue
   nodeOverrides?: PipelineNodeOverrides
+  initialOnly?: boolean
   allowRemoteHostScheduling: boolean
   launch(automation: Automation, run: AutomationRun, target: AutomationRunTargetResult): void
 }): Promise<AutomationRun> {
   const listed = store.listAutomations().find((entry) => entry.id === automationId)
   if (!listed) {
     throw new Error('Automation not found.')
+  }
+  if (initialOnly) {
+    const existing = store.listAutomationRuns(automationId).at(-1)
+    if (existing) {
+      return existing
+    }
   }
   const hasOverrides = Boolean(nodeOverrides && Object.keys(nodeOverrides).length > 0)
   if (hasOverrides && !listed.pipeline) {
@@ -78,7 +87,10 @@ export async function createManualAutomationRun({
     )
   }
   const event = issue ? undefined : latestAutomationEvent(store, automation)
-  const run = await runs.createRun(
+  const run = await createDispatchableAutomationRun(
+    store,
+    runs,
+    target,
     automation,
     Date.now(),
     'manual',

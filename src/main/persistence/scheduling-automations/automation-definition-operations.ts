@@ -1,5 +1,10 @@
+import { automationFolderWorkflowId } from '../../../shared/automations/ownership/folder-workflow'
+import { resolveAutomationWorkspaceHost } from '../../../shared/automations/ownership/automation-workspace-pin'
+import {
+  getRepoSshConnectionId,
+  toSshExecutionHostId
+} from '../../../shared/execution-host/execution-host'
 import { automationCreateIdentity } from './automation-create-identity'
-import { getRepoSshConnectionId } from '../../../shared/execution-host/execution-host'
 import type { Repo } from '../../../shared/repository/repo-types'
 import { findAutomationRepoForWrite } from '../../../shared/automations/ownership/automation-repo-target'
 import {
@@ -37,6 +42,7 @@ import { botAndTriggerFields } from './automation-bot-trigger-fields'
 import { refuseManagedMiodHost } from '../../automations/ownership/miod-fenced-automation'
 import {
   automationProjectionContext,
+  folderWorkspaceHostState,
   automationWorkspaceSshPin,
   sshTargetGenerationForConnection,
   type AutomationStorageAuthority
@@ -79,14 +85,30 @@ export function createAutomation(
   const now = Date.now()
   const workspaceId = input.workspaceMode === 'existing' ? (input.workspaceId ?? null) : null
   const workspaceSshPin = automationWorkspaceSshPin(operations.state, workspaceId)
+  const folderHost = automationFolderWorkflowId({ ...input, workspaceId })
+    ? resolveAutomationWorkspaceHost(folderWorkspaceHostState(operations.state), workspaceId)
+    : undefined
+  if (
+    folderHost &&
+    folderHost.kind !== 'local' &&
+    (folderHost.kind !== 'ssh' || workspaceSshPin?.generation === undefined)
+  ) {
+    throw new Error('The folder workflow workspace has no runnable host.')
+  }
+  const executionOwner: Pick<Repo, 'connectionId' | 'executionHostId'> | undefined = folderHost
+    ? {
+        executionHostId:
+          folderHost.kind === 'ssh' ? toSshExecutionHostId(folderHost.targetId) : 'local'
+      }
+    : repo
   // v1 bots live on this computer and have no project to derive a host from.
   const executionTarget = input.bot
     ? ({ executionTargetType: 'local', executionTargetId: 'local' } as const)
     : deriveAutomationExecutionTargetForCreate({
-        repo,
+        repo: executionOwner,
         sshTargetGeneration: sshTargetGenerationForConnection(
           operations.state,
-          repo ? getRepoSshConnectionId(repo) : undefined
+          executionOwner ? getRepoSshConnectionId(executionOwner) : undefined
         ),
         workspaceSshPin
       })
@@ -100,7 +122,7 @@ export function createAutomation(
     assertAutomationDestination(options.destination, context)
     assertExecutionTargetMatchesDestination(executionTarget, options.destination, workspaceSshPin)
   }
-  const schedulerOwner = getAutomationSchedulerOwner(repo)
+  const schedulerOwner = getAutomationSchedulerOwner(executionOwner)
   const contexts = getAutomationContextsForRepo(repo, operations.state.projectHostSetups ?? [])
   const setup = applyAutomationLaunchSetupPatch(input)
   const extraAgentArgs = storedExtraAgentArgs(setup.extraAgentArgs)

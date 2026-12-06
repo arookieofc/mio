@@ -14,7 +14,7 @@ export type AutomationServiceOptions = {
   terminalLauncher?: Launch.AutomationTerminalLauncher
   botDispatcher?: Launch.AutomationBotLauncher
   onRunRefused?: (automation: Automation, error: string) => void
-  chatDispatcher?: Launch.AutomationLauncher
+  chatDispatcher?: Launch.AutomationChatLauncher
   terminalObserver?: AutomationRunTerminalObserver
   isHostQuitting?: () => boolean
   onAutomationsChanged?: PublishAutomationsChanged

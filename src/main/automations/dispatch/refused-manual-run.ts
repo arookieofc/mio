@@ -12,7 +12,8 @@ type RefusableAutomationService = {
   runNow: (
     automationId: string,
     issue?: GitHubWorkflowIssue,
-    nodeOverrides?: PipelineNodeOverrides
+    nodeOverrides?: PipelineNodeOverrides,
+    initialOnly?: boolean
   ) => Promise<AutomationRun>
   recordRefusedRun: (automationId: string) => void | Promise<void>
 }
@@ -23,6 +24,7 @@ export async function runAutomationNowFenced(input: {
   automationId: string
   issue?: GitHubWorkflowIssue
   nodeOverrides?: PipelineNodeOverrides
+  initialOnly?: boolean
 }): Promise<AutomationRun> {
   try {
     input.fence()
@@ -35,5 +37,7 @@ export async function runAutomationNowFenced(input: {
     }
     throw error
   }
-  return await input.service.runNow(input.automationId, input.issue, input.nodeOverrides)
+  return input.initialOnly
+    ? await input.service.runNow(input.automationId, input.issue, input.nodeOverrides, true)
+    : await input.service.runNow(input.automationId, input.issue, input.nodeOverrides)
 }

@@ -6,7 +6,10 @@ import type {
   AutomationRunSetupSkippedReason
 } from '../../../shared/automations/history/automation-run'
 import type { AutomationBotRunTarget } from '../bot-run-target'
-import type { AutomationRepoRunTarget } from '../ownership/run-target-resolution'
+import type {
+  AutomationChatRunTarget,
+  AutomationRepoRunTarget
+} from '../ownership/run-target-resolution'
 import type { AutomationRunFailureCodeFields } from '../../../shared/automations/history/automation-run-failure-copy'
 
 const MAX_HEADLESS_OUTPUT_SNAPSHOT_CHARS = 256 * 1024
@@ -40,6 +43,7 @@ export type AutomationMainLauncher<Target> = (request: {
 }) => Promise<AutomationLaunch>
 
 export type AutomationLauncher = AutomationMainLauncher<AutomationRepoRunTarget>
+export type AutomationChatLauncher = AutomationMainLauncher<AutomationChatRunTarget>
 
 /** Bot runs always launch in main: the bot's session needs no window. */
 export type AutomationBotLauncher = AutomationMainLauncher<AutomationBotRunTarget>

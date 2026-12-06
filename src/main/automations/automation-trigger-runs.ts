@@ -27,6 +27,10 @@ export type AutomationOnceEffects = {
 export type AutomationTriggerRunContext = {
   store: Pick<Store, 'listAutomations' | 'listAutomationRuns' | 'getLatestAutomationOccurrence'>
   runs: AutomationRunWriter
+  createDispatchableRun(
+    target: AutomationRunTargetResult,
+    ...args: Parameters<AutomationRunWriter['createRun']>
+  ): Promise<AutomationRun>
   /** The wait the wake gate imposed before this scheduler pass. */
   wakeGateDelayMs: number
   /** The automation's dispatch lane; the operation must not dispatch itself. */
@@ -77,7 +81,7 @@ export async function runScheduledOccurrence(
     return
   }
 
-  const run = await ctx.runs.createRun(automation, scheduledFor)
+  const run = await ctx.createDispatchableRun(target, automation, scheduledFor)
   ctx.launch(automation, run, target, () => ctx.runs.advanceNextRun(automation.id, now))
 }
 
@@ -182,7 +186,8 @@ async function admitEvent(
   if (reserved && !('event' in reserved)) {
     return null
   }
-  const run = await ctx.runs.createRun(
+  const run = await ctx.createDispatchableRun(
+    target,
     automation,
     scheduledFor,
     'event',

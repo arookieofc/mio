@@ -150,7 +150,7 @@ export class AutomationRunCompletionWatcher {
   /** Fail unclaimed rows now (no lane survives startup); reattach launched ones within the ready-surface grace. */
   reconcileRetainedRuns(runs: readonly AutomationRun[]): void {
     for (const run of runs) {
-      if (run.status === 'pending') {
+      if (run.status === 'pending' && !run.checkoutReservation) {
         this.strand(run)
       }
     }

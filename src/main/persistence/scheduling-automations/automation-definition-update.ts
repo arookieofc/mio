@@ -1,3 +1,4 @@
+import { automationFolderWorkflowId } from '../../../shared/automations/ownership/folder-workflow'
 import { retainAutomationReselectionContexts } from './automation-host-reselection'
 import { getRepoSshConnectionId } from '../../../shared/execution-host/execution-host'
 import type { Repo } from '../../../shared/repository/repo-types'
@@ -136,9 +137,12 @@ export function mergeAutomationUpdate(
     Object.entries(launchSetupUpdate).filter(([, value]) => value !== undefined)
   ) as Omit<AutomationUpdateInput, 'launchSetupPatch'> & Pick<Automation, 'surface'>
   const repoId = updates.projectId ?? current.projectId
-  // A bot's host is fixed, so a destination fence only checks it.
+  const folderId = automationFolderWorkflowId(current)
+  // Bot and folder workflow hosts are fixed, so a destination fence only checks them.
   const selectorMoveRequested =
-    !current.bot && (updates.projectId !== undefined || options?.destination !== undefined)
+    !current.bot &&
+    !folderId &&
+    (updates.projectId !== undefined || options?.destination !== undefined)
   const repo = findAutomationRepoForWrite(
     operations.state.repos,
     repoId,
@@ -215,6 +219,9 @@ export function mergeAutomationUpdate(
   Object.assign(merged, automationCanonicalLaunchSetup(launchSetupUpdate))
   assertAutomationExtraAgentArgs(merged)
   settleAutomationTriggers(merged)
+  if (folderId && (automationFolderWorkflowId(merged) !== folderId || merged.runContext)) {
+    throw new Error('A folder workflow must keep its original folder and workflow graph.')
+  }
   const previousPin = automationWorkspaceSshPin(operations.state, current.workspaceId)
   const workspaceSshPin = automationWorkspaceSshPin(operations.state, merged.workspaceId)
   const workspaceSshPinMoved = previousPin?.targetId !== workspaceSshPin?.targetId

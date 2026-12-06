@@ -6,6 +6,7 @@ import type {
   PipelineTestGate
 } from '../../../shared/automations/pipeline-runtime'
 import { errorMessage } from '../../../shared/errors/error-message'
+import { runWorkflowCommand } from '../dispatch/workflow-command-shell'
 import { failedPrecheckResult, runAutomationPrecheck } from '../dispatch/precheck-runner'
 
 export async function executePipelineTest(
@@ -21,6 +22,9 @@ export async function executePipelineTest(
   const target = connectionId
     ? { type: 'ssh' as const, cwd, connectionId }
     : { type: 'local' as const, cwd }
+  if ('workingTree' in test) {
+    return runWorkflowCommand(test, target, signal, test.shell, true)
+  }
   const run = (command: string, timeoutSeconds: number) =>
     runAutomationPrecheck({ precheck: { command, timeoutSeconds }, target, signal })
 

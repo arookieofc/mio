@@ -1,3 +1,4 @@
+import { ORCHESTRATION_TASK_DEBUG_METHOD } from './worker/task-debug'
 import { requiringMiodFeature } from '../../startup/miod-readiness'
 import { ORCHESTRATION_CREW_METHODS } from './crew-methods'
 import { ORCHESTRATION_WORKER_DOCK_METHODS } from './worker-dock-methods'
@@ -21,6 +22,7 @@ export const ORCHESTRATION_METHODS = requiringMiodFeature('orchestration', [
   ...ORCHESTRATION_WORKER_DOCK_METHODS,
   ...ORCHESTRATION_RUN_METHODS,
   ...ORCHESTRATION_WORKER_METHODS,
+  ORCHESTRATION_TASK_DEBUG_METHOD,
   ...ORCHESTRATION_FEDERATION_METHODS,
   ...ORCHESTRATION_MUTATION_REQUEST_METHODS,
   ...ORCHESTRATION_SEND_METHODS,

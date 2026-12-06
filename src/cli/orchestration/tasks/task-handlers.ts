@@ -135,11 +135,15 @@ export const ORCHESTRATION_TASK_HANDLERS: Record<string, CommandHandler> = {
     if (flags.has('pr') && !flags.has('verify-github')) {
       throw new RuntimeClientError('invalid_argument', '--pr requires --verify-github.')
     }
+    if (flags.has('reason') && (flags.has('verify-github') || flags.has('hold'))) {
+      throw new RuntimeClientError('invalid_argument', '--reason goes with --next or --finish.')
+    }
     const route = flags.has('verify-github')
       ? { verifyGitHub: true, pr: getOptionalPositiveIntegerFlag(flags, 'pr') }
       : flags.has('hold')
         ? { hold: getRequiredStringFlag(flags, 'hold') }
         : {
+            reason: getOptionalStringFlag(flags, 'reason'),
             next: flags.has('finish')
               ? []
               : getRequiredStringFlag(flags, 'next')

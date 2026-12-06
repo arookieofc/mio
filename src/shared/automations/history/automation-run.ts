@@ -117,6 +117,7 @@ export type AutomationRun = {
   id: string
   /** The durable node graph owned by this run's coordinator chat. */
   orchestrationRunId?: string
+  checkoutReservation?: { key: string; definition: string }
   /** Read-time projection of the saved workflow, supplied by run history previews. */
   workflowSummary?: PipelineRunSummary
   /** The issue explicitly chosen by a person for a manual workflow run. */

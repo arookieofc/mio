@@ -175,10 +175,11 @@ export abstract class MioRuntimeWithAutomationApiOperations extends MioRuntimeWi
     id: string,
     expectedOwner?: AutomationOwnerPrecondition,
     issue?: AutomationRun['manualGitHubIssue'],
-    nodeOverrides?: AutomationRun['pipelineNodeOverrides']
+    nodeOverrides?: AutomationRun['pipelineNodeOverrides'],
+    initialOnly?: boolean
   ): Promise<AutomationRun> {
     return this.automation.withExternalProbePriority(() =>
-      this.automation.runNow(id, expectedOwner, issue, nodeOverrides)
+      this.automation.runNow(id, expectedOwner, issue, nodeOverrides, initialOnly)
     )
   }
 

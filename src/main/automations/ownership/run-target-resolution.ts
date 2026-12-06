@@ -1,3 +1,6 @@
+import { automationFolderWorkflowId } from '../../../shared/automations/ownership/folder-workflow'
+import { resolveQualifiedFolderWorkspaceResult } from '../../../shared/folder-workspaces/folder-workspace-execution-host'
+import { folderWorkspaceKey } from '../../../shared/workspace/identity/workspace-scope'
 import { findAutomationRepo } from '../../../shared/automations/ownership/automation-repo-target'
 import { findProjectHostSetup } from '../../../shared/project/host-setup/project-host-setup-target'
 import type { Store } from '../../persistence/loading-store/store'
@@ -10,7 +13,8 @@ import {
 import { AUTOMATION_CAPTURED_HOST_REFUSALS } from '../../../shared/automations/ownership/automation-owner-conflict'
 import {
   getRepoExecutionHostId,
-  parseExecutionHostId
+  parseExecutionHostId,
+  type ExecutionHostId
 } from '../../../shared/execution-host/execution-host'
 import type { ProjectHostSetup } from '../../../shared/project/project-types'
 import type { Repo } from '../../../shared/repository/repo-types'
@@ -38,8 +42,17 @@ export type AutomationRepoRunTarget = {
   setup?: ProjectHostSetup
 }
 
+export type AutomationFolderRunTarget = {
+  ok: true
+  cwd: string
+  workspaceId: string
+  hostId: ExecutionHostId
+}
+
+export type AutomationChatRunTarget = AutomationRepoRunTarget | AutomationFolderRunTarget
+
 export type AutomationRunTargetResult =
-  | AutomationRepoRunTarget
+  | AutomationChatRunTarget
   | AutomationBotRunTarget
   | ({ ok: false } & AutomationRunFailure)
 
@@ -176,6 +189,29 @@ export function resolveAutomationRunTarget(
   const managedHost = managedMiodHostOf(store, automation)
   if (managedHost) {
     return { ok: false, ...automationRunFailure('managedHostServer', { host: managedHost.label }) }
+  }
+  const folderId = automationFolderWorkflowId(automation)
+  if (folderId) {
+    const refusal = resolveAutomationOwnerRefusal(store, automation)
+    if (refusal) {
+      return { ok: false, ...refusal }
+    }
+    const selected = resolveQualifiedFolderWorkspaceResult(
+      {
+        folderWorkspaces: store.getFolderWorkspaces(),
+        projectGroups: store.getProjectGroups(),
+        repos: store.getRepos()
+      },
+      folderId
+    )
+    return selected.kind === 'selected'
+      ? {
+          ok: true,
+          cwd: selected.value.workspace.folderPath,
+          workspaceId: folderWorkspaceKey(folderId),
+          hostId: selected.value.hostId
+        }
+      : { ok: false, ...automationRunFailure('targetUnavailable') }
   }
   const context = automation.runContext ?? null
   if (!context) {

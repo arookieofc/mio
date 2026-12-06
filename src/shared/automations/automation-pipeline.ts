@@ -1,6 +1,9 @@
 import * as z from 'zod'
 import { lazyZodSchema } from '../schema/lazy-zod-schema'
 import type { TuiAgent } from '../agent-launch/catalog/tui-agent'
+import { isTuiAgent } from '../agent-launch/catalog/tui-agent-config'
+import { harnessPolicySchema } from '../harness/harness-policy-schema'
+import type { HarnessPolicy } from '../harness/harness-policy'
 import type { Automation } from './automation-definition'
 import {
   GitHubWorkflowGateSchema,
@@ -42,6 +45,7 @@ export type AutomationPipelineNode = {
   githubGate?: GitHubWorkflowGate
   testGate?: PipelineTestGate
   workerAttempts?: number
+  workerLaunch?: { agent: TuiAgent; model?: string }
 }
 export type PipelineEdge = { from: string; to: string; when?: string }
 export type AutomationPipeline = {
@@ -49,6 +53,7 @@ export type AutomationPipeline = {
   edges?: PipelineEdge[]
   entry?: string | string[]
   maxSteps?: number
+  harnessPolicy?: HarnessPolicy
 }
 
 export function pipelineGraph(pipeline: AutomationPipeline) {
@@ -65,7 +70,13 @@ export function pipelineGraph(pipeline: AutomationPipeline) {
     pipeline.entry === undefined
       ? nodes.filter((node) => !incoming.has(node.id)).map((node) => node.id)
       : [pipeline.entry].flat()
-  return { nodes, edges, entry, maxSteps: pipeline.maxSteps ?? DEFAULT_PIPELINE_STEPS }
+  return {
+    nodes,
+    edges,
+    entry,
+    maxSteps: pipeline.maxSteps ?? DEFAULT_PIPELINE_STEPS,
+    ...(pipeline.harnessPolicy ? { harnessPolicy: pipeline.harnessPolicy } : {})
+  }
 }
 
 export type PipelineGraph = ReturnType<typeof pipelineGraph> & {
@@ -86,6 +97,7 @@ export type PipelineVisit = {
   test?: PipelineTestEvidence
   awaitingGitHubChecks?: true
   retryAttempt?: number
+  testStartedAt?: number
   routeEvidence?: { by: 'coordinator' | 'mio'; at: number; reason?: 'worker-failed' }
   execution?: PipelineNodeExecution
 }
@@ -125,7 +137,13 @@ export const AutomationPipelineSchema = lazyZodSchema(() => {
             dependsOn: z.array(id).max(MAX_AUTOMATION_PIPELINE_NODES).optional(),
             githubGate: GitHubWorkflowGateSchema.optional(),
             testGate: pipelineTestGateSchema(id).optional(),
-            workerAttempts: z.number().int().min(2).max(5).optional()
+            workerAttempts: z.number().int().min(2).max(5).optional(),
+            workerLaunch: z
+              .strictObject({
+                agent: z.custom<TuiAgent>(isTuiAgent, 'Unknown workflow agent'),
+                model: z.string().trim().min(1).max(256).optional()
+              })
+              .optional()
           })
         )
         .min(1)
@@ -137,7 +155,8 @@ export const AutomationPipelineSchema = lazyZodSchema(() => {
         .max(1024)
         .optional(),
       entry: z.union([id, z.array(id).min(1).max(MAX_AUTOMATION_PIPELINE_NODES)]).optional(),
-      maxSteps: z.number().int().min(1).max(MAX_PIPELINE_STEPS).optional()
+      maxSteps: z.number().int().min(1).max(MAX_PIPELINE_STEPS).optional(),
+      harnessPolicy: harnessPolicySchema().optional()
     })
     .superRefine((pipeline, ctx) => {
       const issue = (message: string) => ctx.addIssue({ code: 'custom', message })
@@ -155,9 +174,13 @@ export const AutomationPipelineSchema = lazyZodSchema(() => {
       if (new Set(edges.map(({ from, to }) => `${from}:${to}`)).size !== edges.length) {
         return issue('Duplicate directed edge.')
       }
+      const hasGitHubGates = nodes.some(({ githubGate }) => githubGate)
       for (const node of nodes) {
-        if (node.workerAttempts && (node.testGate || node.githubGate?.automatic)) {
-          return issue('Worker retries apply only to nodes that start a worker.')
+        if (
+          (node.workerAttempts || node.workerLaunch) &&
+          (node.testGate || node.githubGate?.automatic)
+        ) {
+          return issue('Worker settings apply only to nodes that start a worker.')
         }
         const executionIssue = pipelineNodeConfigIssue(node)
         if (executionIssue) {
@@ -168,13 +191,22 @@ export const AutomationPipelineSchema = lazyZodSchema(() => {
         }
         if (node.testGate) {
           const { passed, failed } = node.testGate
+          const targets = [passed, failed].filter((target) => target !== undefined)
           if (
-            passed === failed ||
-            [passed, failed].some(
-              (to) => !edges.some((edge) => edge.from === node.id && edge.to === to)
-            )
+            'workingTree' in node.testGate &&
+            node.testGate.operation === 'commit' &&
+            (node.testGate.replay !== 'never' || !pipeline.harnessPolicy)
           ) {
-            return issue('A test gate needs two distinct outgoing edges for its outcomes.')
+            return issue('A commit gate requires a harness policy and can never replay silently.')
+          }
+          if ('workingTree' in node.testGate && hasGitHubGates) {
+            return issue('A workflow with a GitHub gate needs tests that verify a clean commit.')
+          }
+          if (
+            new Set(targets).size !== targets.length ||
+            targets.some((to) => !edges.some((edge) => edge.from === node.id && edge.to === to))
+          ) {
+            return issue('A test gate needs distinct outgoing edges for its outcomes.')
           }
         }
         const gate = node.githubGate
@@ -217,20 +249,37 @@ export const AutomationPipelineSchema = lazyZodSchema(() => {
 })
 
 export function assertPipelineTarget(
-  automation: Pick<Automation, 'pipeline' | 'bot'> & Partial<Pick<Automation, 'agentId'>>
+  automation: Pick<Automation, 'pipeline' | 'bot'> &
+    Partial<
+      Pick<Automation, 'agentId' | 'workspaceMode' | 'workspaceId' | 'surface' | 'reuseSession'>
+    >
 ): void {
   if (!automation.pipeline) {
     return
   }
   const parsed = AutomationPipelineSchema.parse(automation.pipeline)
-  if (automation.bot?.runsIn !== 'new' || automation.bot.resultsTo !== 'none') {
-    throw new Error(
-      'A pipeline runs in a dedicated bot chat. Use --runs-in new and --results-to none.'
-    )
+  if (automation.bot) {
+    if (automation.bot.runsIn !== 'new' || automation.bot.resultsTo !== 'none') {
+      throw new Error(
+        'A pipeline runs in a dedicated bot chat. Use --runs-in new and --results-to none.'
+      )
+    }
+  } else {
+    if (
+      automation.surface !== 'chat' ||
+      automation.workspaceMode !== 'existing' ||
+      !automation.workspaceId ||
+      automation.reuseSession
+    ) {
+      throw new Error('A project workflow needs an existing workspace and a new coordinator chat.')
+    }
+    if (parsed.nodes.some((node) => node.githubGate)) {
+      throw new Error('GitHub workflow gates need a bot workflow triggered by an issue.')
+    }
   }
-  const defaultAgent = automation.bot.agentSetup?.agent ?? automation.agentId
+  const defaultAgent = automation.bot?.agentSetup?.agent ?? automation.agentId
   if (defaultAgent) {
-    const setupLaunch = automation.bot.agentSetup?.launch
+    const setupLaunch = automation.bot?.agentSetup?.launch
     const model = setupLaunch?.model
     const effort = model ? setupLaunch?.options?.effort : undefined
     validatePipelineExecution(parsed.nodes, {

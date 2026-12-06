@@ -28,7 +28,7 @@ import { checkedWorkerOrigin } from '../../bots-items-worker-origin'
 import { decideStartMode, noteTerminalFallbackOnItem } from './start/worker-chat-lineage'
 import { withKeepOpenDefault } from './start/worker-keep-open-default'
 import { withPipelineVisitLaunchDefaults } from './start/pipeline-visit-launch-defaults'
-import { withRetryWorkerLaunchDefaults } from './start/worker-retry-launch-defaults'
+import { withWorkerTaskLaunch } from './start/worker-task-launch'
 import type { WorkerStartInput } from './start/worker-start-input'
 import { withTerminalUsage } from './start/worker-start-terminal-usage'
 import { snapshotCoordinatorChatPermission } from './start/worker-chat-permission'
@@ -285,7 +285,7 @@ export async function prepareWorkerStart(
     await assertWorkerStartTaskSpecWithinPromptBudget(spec)
   } else {
     params = withPipelineVisitLaunchDefaults(db, existingTask, params)
-    params = withRetryWorkerLaunchDefaults(runtime, db, existingTask?.id, params)
+    params = withWorkerTaskLaunch(runtime, db, existingTask, params)
   }
   return {
     params,

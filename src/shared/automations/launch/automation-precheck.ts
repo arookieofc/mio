@@ -30,7 +30,7 @@ export function formatAutomationPrecheckTimeout(seconds: number): string {
 }
 
 export function didAutomationPrecheckPass(
-  result: AutomationPrecheckResult | null | undefined
+  result: Pick<AutomationPrecheckResult, 'timedOut' | 'error' | 'exitCode'> | null | undefined
 ): boolean {
   return Boolean(result && !result.timedOut && !result.error && result.exitCode === 0)
 }

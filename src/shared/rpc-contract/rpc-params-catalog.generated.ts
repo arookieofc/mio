@@ -139,6 +139,7 @@ import {
   AutomationRunIssue,
   AutomationRunNow,
   AutomationRuns,
+  AutomationStartProjectWorkflow,
   AutomationUpdate
 } from './automations/automation-params'
 import {
@@ -381,6 +382,7 @@ import { OpenIdeaCompletionParams, OpenIdeaSymbolSearchParams } from './editor/o
 import { OpenIdeaProblemsParams } from './editor/openidea-problems'
 import { OpenIdeaRunParams, OpenIdeaTrustRunProject } from './editor/openidea-run'
 import { OpenIdeaToolInstallParams, OpenIdeaToolReadParams } from './editor/openidea-tools'
+import { TaskDebugCall, TaskDebugControl } from './editor/task-debug'
 import {
   AttachParams as AttachParamsOfEmulatorParams,
   AxParams,
@@ -731,6 +733,7 @@ import {
   DispatchShowParams,
   InboxParams,
   PartyLocationParams,
+  PipelineActivityParams,
   PipelineOverrideParams,
   ReplyParams,
   ResetParams,
@@ -1305,6 +1308,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'automation.runNow': AutomationRunNow,
   'automation.runs': AutomationRuns,
   'automation.show': AutomationId,
+  'automation.startProjectWorkflow': AutomationStartProjectWorkflow,
   'automation.update': AutomationUpdate,
   'bitbucket.connect': BitbucketConnectParams,
   'bitbucket.disconnect': null,
@@ -1605,6 +1609,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'editor.projectSymbols': OpenIdeaSymbolSearchParams,
   'editor.projectTools': OpenIdeaToolReadParams,
   'editor.refactorFileMove': OpenIdeaFileMoveParams,
+  'editor.taskDebugControl': TaskDebugControl,
   'editor.trustRunProject': OpenIdeaTrustRunProject,
   'emulator.attach': AttachParamsOfEmulatorParams,
   'emulator.availability': EmulatorAvailabilityParams,
@@ -2050,6 +2055,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'orchestration.peerMailPull': PeerMailPullParams,
   'orchestration.peerMailReturn': PeerMailReturnParams,
   'orchestration.peerRunCancel': PeerRunCancelParams,
+  'orchestration.pipelineActivity': PipelineActivityParams,
   'orchestration.pipelineOverride': PipelineOverrideParams,
   'orchestration.reply': ReplyParams,
   'orchestration.requestShow': RequestShowParams,
@@ -2064,6 +2070,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'orchestration.sessionAddress': SessionAddressParams,
   'orchestration.sessionWorkers': SessionWorkersParams,
   'orchestration.taskCreate': TaskCreateParams,
+  'orchestration.taskDebug': TaskDebugCall,
   'orchestration.taskList': TaskListParams,
   'orchestration.workerAbandon': WorkerDispatchParams,
   'orchestration.workerApprovalsSubscribe': WorkerApprovalsSubscribeParams,

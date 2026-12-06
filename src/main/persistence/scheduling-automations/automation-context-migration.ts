@@ -192,7 +192,9 @@ export function getAutomationContextsForRepo(
   }
 }
 
-export function getAutomationSchedulerOwner(repo: Repo | undefined): AutomationSchedulerOwner {
+export function getAutomationSchedulerOwner(
+  repo: Pick<Repo, 'connectionId' | 'executionHostId'> | undefined
+): AutomationSchedulerOwner {
   if (!repo) {
     return 'local_host_service'
   }

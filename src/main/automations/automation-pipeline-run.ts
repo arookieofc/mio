@@ -32,6 +32,7 @@ import {
 import { automationRunOperationId } from './launch/automation-run-operation'
 import type { OrchestrationDb } from '../runtime/orchestration/db/orchestration-db'
 import type { AutomationRunCompletionObservation } from './observation/run-completion-watcher'
+import type { ProjectWorkflowRuntime } from './observation/workflow-git-target'
 import { observeManagedPipeline } from './observation/observe-managed-pipeline'
 
 export function buildPipelineCoordinatorInstructions(args: {
@@ -71,7 +72,7 @@ export function buildPipelineCoordinatorInstructions(args: {
     customNodeSummaries.length > 0
       ? `Initial per-node worker execution overrides: ${customNodeSummaries.join('; ')}. Always check task-list --graph for the latest resolved execution.`
       : undefined,
-    `After a completed visit, read its report and outgoing edges. For matching edges run mio orchestration task-route --run ${runId} --id <completedTaskId> --next <targetNodeId[,targetNodeId...]> once. A back edge starts a fresh round. Use --finish to end that branch early or --hold "<question>" to wait for a user's decision before routing. A leaf ends automatically. Read ready Tasks again after routing. Report a failure or step limit and summarize when finished.`,
+    `After a completed visit, read its report and outgoing edges. For matching edges run mio orchestration task-route --run ${runId} --id <completedTaskId> --next <targetNodeId[,targetNodeId...]> --reason "<evidence for the route>" once. A back edge starts a fresh round. Use --finish to end that branch early or --hold "<question>" to wait for a user's decision before routing. A leaf ends automatically. Read ready Tasks again after routing. Report a failure or step limit and summarize when finished.`,
     hasRuntimeSteps
       ? 'Mio executes testGate and automatic githubGate visits and routes them from recorded evidence. Leave those visits to Mio and start only agent visits.'
       : undefined,
@@ -228,7 +229,8 @@ export async function observePipeline(
   runId: string,
   signal: AbortSignal,
   onAdvance: () => Promise<void> = async () => {},
-  onSummaryChange?: () => void
+  onSummaryChange?: () => void,
+  runtime?: ProjectWorkflowRuntime
 ): Promise<AutomationRunCompletionObservation> {
   signal.throwIfAborted()
   let dirty = false
@@ -257,12 +259,22 @@ export async function observePipeline(
     }
   }
   const stop = db.crewChanges.subscribe((change) => {
+    if (onSummaryChange && change.has('traffic') && change.trafficAddresses?.has(`run:${runId}`)) {
+      onSummaryChange()
+    }
     if (!dirty && change.has('topology')) {
       dirty = true
       queueMicrotask(read)
     }
   })
-  const stopManaged = observeManagedPipeline({ db, runId, signal, onAdvance, onError: reject })
+  const stopManaged = observeManagedPipeline({
+    db,
+    runId,
+    signal,
+    onAdvance,
+    onError: reject,
+    runtime
+  })
   const abort = () => reject(new Error('Pipeline observation stopped.'))
   const removeClose = db.onClose(abort)
   signal.addEventListener('abort', abort, { once: true })
