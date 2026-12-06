@@ -6,11 +6,8 @@
 5 src/main/codex/history/index/codex-state-db.ts
 7 src/main/managed-data-accounts/credential-capture.ts
 6 src/main/native-chat/agent-session-journal/database/journal-database.ts
-12 src/main/native-chat/agent-session-journal/durable-rows/journal-row-table.ts
 18 src/main/native-chat/agent-session-journal/history-import/journal-pi-active-branch.ts
 2 src/main/native-chat/agent-session-journal/journal-forgotten-chats.ts
-15 src/main/native-chat/agent-session-journal/outcomes/journal-outcome-format.ts
-4 src/main/native-chat/agent-session-journal/replay/journal-read-row.ts
 1 src/main/native-chat/agent-session-journal/writing/command-receipt-schema.ts
 8 src/main/native-chat/agent-session-journal/writing/command-receipt-table.ts
 2 src/main/native-chat/agent-session-journal/writing/journal-goal-attachment-inverse.ts

@@ -650,17 +650,11 @@
 1 src/main/native-chat/agent-model-catalog/agent-model-catalog-probe-runner.ts
 1 src/main/native-chat/agent-model-catalog/agent-model-catalog-refresh.ts
 1 src/main/native-chat/agent-model-catalog/agent-model-catalog-scope.ts
-1 src/main/native-chat/agent-session-journal/context-epochs/journal-context-cursor.ts
 1 src/main/native-chat/agent-session-journal/database/journal-database.ts
-1 src/main/native-chat/agent-session-journal/durable-rows/journal-row-table.ts
 1 src/main/native-chat/agent-session-journal/history-import/adopted-transcript-source.ts
 2 src/main/native-chat/agent-session-journal/history-import/journal-legacy-import.ts
-2 src/main/native-chat/agent-session-journal/outcomes/journal-outcome-format.ts
-4 src/main/native-chat/agent-session-journal/replay/journal-read-row.ts
-3 src/main/native-chat/agent-session-journal/replay/journal-stored-cursor.ts
 3 src/main/native-chat/agent-session-journal/writing/command-receipt-table.ts
 1 src/main/native-chat/agent-session-journal/writing/command-receipt-transaction.ts
-2 src/main/native-chat/agent-session-journal/writing/journal-row-writer.ts
 1 src/main/native-chat/agent-session-wire/acquisition/imported-agent-session-fork-tip.ts
 1 src/main/native-chat/agent-session-wire/acquisition/structured-agent-session-adopted-import.ts
 2 src/main/native-chat/agent-session-wire/operations/structured-agent-session-command-receipt.ts
