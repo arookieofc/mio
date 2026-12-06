@@ -28,6 +28,8 @@ import {
   codexModelCatalogDiscovery
 } from '../model-catalog/structured-agent-model-catalog-discovery'
 import { resolveStructuredAgentCommand } from '../../../native-chat/agent-launch/structured-agent-command-resolution'
+import { withBundledNiubashCodex } from '../../../codex/managed-runtime/codex-niubash-launch'
+import { overlayEnvironmentVariables } from '../../../../shared/shell/launch/environment-overlay'
 import { getProfileUserDataPath } from '../../../mio-profiles/profile-storage-paths'
 import {
   isManagedAgentCli,
@@ -68,11 +70,20 @@ function acpChatProgram(spec: AcpLaunchSpec): StructuredAgentChatProgram {
 
 function cliChatProgram(agent: 'claude' | 'codex'): StructuredAgentChatProgram {
   return {
-    resolve: (env, commandSettings) => {
+    resolve: async (env, commandSettings) => {
       const homePath = env.HOME ?? env.USERPROFILE
       const pathEnv = env.PATH ?? env.Path ?? null
       const options = { pathEnv, ...(homePath ? { homePath } : {}) }
-      return { ...resolveStructuredAgentCommand(agent, commandSettings, options), env }
+      const invocation = resolveStructuredAgentCommand(agent, commandSettings, options)
+      if (agent === 'codex') {
+        const { command, prefixArgs, niubashEnv } = await withBundledNiubashCodex(invocation, env)
+        return {
+          command,
+          prefixArgs,
+          env: overlayEnvironmentVariables(env, niubashEnv, process.platform)
+        }
+      }
+      return { ...invocation, env }
     },
     // Hosts without the user's own install can install Mio's copy.
     installable: () => managedAgentCli(agent).available()

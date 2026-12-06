@@ -1,10 +1,6 @@
 name: Mio main installers
 
 on:
-  pull_request:
-    branches: [main]
-    paths:
-      - '.github/workflows/main-installers.yml'
   workflow_dispatch:
 
 permissions:
@@ -19,9 +15,9 @@ env:
 
 jobs:
   windows:
-    if: github.ref == 'refs/heads/main' || github.event_name == 'pull_request'
+    if: github.ref == 'refs/heads/main'
     runs-on: windows-latest
-    timeout-minutes: 100
+    timeout-minutes: 150
     steps:
       - uses: actions/checkout@v6
         with:
@@ -50,6 +46,7 @@ jobs:
         with:
           path: .cache/openidea-build/*/x86_64-pc-windows-msvc/bin/openidea-server.exe
           key: ${{ steps.openidea-cache.outputs.cache-primary-key }}
+      - uses: ./.github/actions/restore-codex-niubash
       - name: Build Windows installer
         run: pnpm run build:tauri --bundles nsis
       - name: Verify and stage installer
@@ -75,7 +72,7 @@ jobs:
           retention-days: 7
 
   android:
-    if: github.ref == 'refs/heads/main' || github.event_name == 'pull_request'
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     defaults:
