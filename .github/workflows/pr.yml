@@ -668,7 +668,7 @@ jobs:
         if: needs.code_paths.outputs.static_analysis == 'true'
         run: bun run verify:mobile-localization-coverage
 
-      - wait: [localization-catalogs, localization-extraction]
+      - wait: localization-catalogs
 
       # Keep project declarations in .ts: skipLibCheck silently widened unresolved .d.ts names to any, hiding #1186 IPC breakage. See .github/CONTRIBUTING.md#type-declarations-prefer-ts-over-dts.
       - name: Guard against project-owned .d.ts in preload/shared
@@ -691,18 +691,6 @@ jobs:
       - name: Verify macOS entitlements
         if: needs.code_paths.outputs.static_analysis == 'true'
         run: node config/scripts/desktop-distribution/macos/verify-macos-entitlements.mjs
-
-      - wait: typecheck
-
-      - wait: process-host-imports
-
-      - wait: main-sync-spawn-ratchet
-
-      - wait: js-plugin-lint
-
-      - wait: test-file-runners
-
-      - wait: ratchets
 
       - name: Test Mobile CI tools and runtime routing
         if: needs.code_paths.outputs.mobile_ci_tools == 'true'

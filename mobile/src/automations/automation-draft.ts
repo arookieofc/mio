@@ -175,7 +175,7 @@ export function validateAutomationDraft(
 }
 
 type UpdateFields = RpcSendParams<'automation.update'>['updates']
-function editableFields(draft: AutomationDraft): UpdateFields {
+function editableFields(draft: AutomationDraft) {
   return {
     name: draft.name.trim(),
     prompt: draft.prompt.trim(),
@@ -194,7 +194,7 @@ function editableFields(draft: AutomationDraft): UpdateFields {
       ? { command: draft.precheckCommand, timeoutSeconds: Number(draft.precheckTimeout) }
       : null,
     missedRunGraceMinutes: Number(draft.grace)
-  }
+  } satisfies UpdateFields
 }
 
 export function automationDraftPatch(

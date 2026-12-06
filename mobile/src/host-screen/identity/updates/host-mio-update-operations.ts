@@ -9,7 +9,7 @@ import type {
 import type { UpdateStatus } from '../../../../../src/shared/updater/update-status-types'
 import { bindDeferredRpcOperation, defineRpcOperation } from '../../../transport/rpc/rpc-operation'
 import { rpcResultVariant } from '../../../transport/rpc/rpc-operation-result-reader'
-import type { RpcMethodName } from '../../../../../src/shared/rpc-contract/rpc-params-catalog.generated'
+import type { MobileRpcMethodName as RpcMethodName } from '../../../transport/rpc/mobile-rpc-send-contract'
 
 // Only the states the sheet acts on are read closely; any other one reads as idle, so a newer host's
 // state never fails the read.
