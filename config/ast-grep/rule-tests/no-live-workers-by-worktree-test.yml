@@ -1,0 +1,25 @@
+id: no-live-workers-by-worktree
+valid:
+  - "import { abandonWorkerDispatch } from '../worker-dispatch/worker-dispatch-abandon'"
+  - "import type { WorkerDispatchRow } from '../worker-dispatch/worker-dispatch-row'"
+  - "import { readLiveWorkerSessions } from '../worker-dispatch/live-worker-sessions'"
+  - "const d = abandonWorkerDispatch(db)"
+  - "const e = listLiveWorkers(db)"
+invalid:
+  - "import { readLiveWorkerWorktrees } from '../worker-dispatch/live-workers-by-worktree'"
+  - "import * as liveWorkers from '../worker-dispatch/live-workers-by-worktree'"
+  - "import type { LiveWorkerWorktree } from '../reader-worker/orchestration-reader-protocol'"
+  - "import { LiveWorkerWorktree as LiveWorker } from '../reader-worker/orchestration-reader-protocol'"
+  - "import { liveWorkerWorktrees } from '../reader-worker/orchestration-reader-protocol'"
+  - "const a = readLiveWorkerWorktrees(db)"
+  - "const b = runtime.readLiveWorkerWorktrees(signal)"
+  - "const c = client.liveWorkerWorktrees()"
+---
+id: no-live-workers-by-worktree-tsx
+valid:
+  - "import { abandonWorkerDispatch } from '../worker-dispatch/worker-dispatch-abandon'"
+  - "const e = listLiveWorkers(db)"
+invalid:
+  - "import { readLiveWorkerWorktrees } from '../worker-dispatch/live-workers-by-worktree'"
+  - "const b = runtime.readLiveWorkerWorktrees(signal)"
+  - "const c = client.liveWorkerWorktrees()"

@@ -1,0 +1,66 @@
+# Upstream #54943 gated worktree removal on a worker-dispatch liveness
+# projection: readLiveWorkerWorktrees UNIONed worker_dispatches,
+# remote_dispatch_attachments and context-only dispatch_contexts rows, and
+# guarded-workspace-removal awaited it before removing a worktree. One
+# stale context-only dispatch row then blocked `worktree rm`, and #57435
+# reverted the projection wholesale with a regression test that removes a
+# worktree without --force while exactly such a stale row exists. The
+# projection is deleted: an import of live-workers-by-worktree, or a
+# specifier or call naming it, re-introduces machinery whose only consumer
+# ever gated removal. The TSX document below mirrors the TypeScript one;
+# keep them in sync.
+id: no-live-workers-by-worktree
+language: typescript
+severity: error
+message: 'References the worker-dispatch liveness projection that #54943 used to gate worktree removal and #57435 reverted after one stale context-only dispatch row blocked `worktree rm`; removal must not consult dispatch bookkeeping.'
+note: 'If this reference is provably not the reverted projection, add `// ast-grep-ignore: no-live-workers-by-worktree -- <reason>` above it.'
+files:
+  - src/main/**
+ignores:
+  - '**/*.test.*'
+  - '**/*.test-fixtures.*'
+  - '**/*.test-support.*'
+rule:
+  any:
+    - all:
+        - kind: import_statement
+        - has:
+            field: source
+            kind: string
+            regex: 'live-workers-by-worktree'
+    - all:
+        - kind: import_specifier
+        - regex: '[Ll]iveWorkerWorktree'
+    - all:
+        - kind: call_expression
+        - has:
+            field: function
+            regex: '[Ll]iveWorkerWorktree'
+---
+id: no-live-workers-by-worktree-tsx
+language: tsx
+severity: error
+message: 'References the worker-dispatch liveness projection that #54943 used to gate worktree removal and #57435 reverted after one stale context-only dispatch row blocked `worktree rm`; removal must not consult dispatch bookkeeping.'
+note: 'If this reference is provably not the reverted projection, add `// ast-grep-ignore: no-live-workers-by-worktree-tsx -- <reason>` above it.'
+files:
+  - src/main/**
+ignores:
+  - '**/*.test.*'
+  - '**/*.test-fixtures.*'
+  - '**/*.test-support.*'
+rule:
+  any:
+    - all:
+        - kind: import_statement
+        - has:
+            field: source
+            kind: string
+            regex: 'live-workers-by-worktree'
+    - all:
+        - kind: import_specifier
+        - regex: '[Ll]iveWorkerWorktree'
+    - all:
+        - kind: call_expression
+        - has:
+            field: function
+            regex: '[Ll]iveWorkerWorktree'
