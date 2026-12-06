@@ -37,7 +37,6 @@
 2 src/main/claude/hooks/claude-profile-hook-target.ts
 3 src/main/claude/hooks/statusline-install.ts
 6 src/main/claude/hooks/windows-hook-files.ts
-1 src/main/claude/transcripts/claude-rewind-transcript.ts
 3 src/main/cli/appimage/appimage-extracted-root.ts
 1 src/main/cli/appimage/appimage-generation-lease.ts
 16 src/main/cli/appimage/appimage-stable-launcher.ts
@@ -73,7 +72,6 @@
 4 src/main/codex/history/backfill/codex-session-backfill-marker.ts
 2 src/main/codex/history/index/codex-state-db.ts
 2 src/main/codex/history/resume/codex-session-resume-home.ts
-1 src/main/codex/history/rollouts/codex-session-file-listing.ts
 1 src/main/codex/hooks/installation/codex-hook-managed-strip.ts # moved from codex-hook-local-maintenance with the managed-hook strip
 2 src/main/codex/hooks/reconciliation/codex-hook-status.ts
 1 src/main/codex/hooks/reconciliation/codex-real-home-hooks-json.ts
@@ -98,7 +96,6 @@
 2 src/main/daemon/endpoint/identity/daemon-process-start-time.ts
 2 src/main/daemon/endpoint/publication/daemon-endpoint-lifecycle.ts
 2 src/main/daemon/endpoint/publication/daemon-endpoint-ownership.ts
-1 src/main/daemon/endpoint/publication/daemon-endpoint-probe.ts
 3 src/main/daemon/endpoint/publication/daemon-private-file-modes.ts
 2 src/main/daemon/endpoint/publication/daemon-socket-endpoint-path.ts
 3 src/main/daemon/executable-host/linux/daemon-appimage-generation-launch.ts
@@ -116,9 +113,7 @@
 1 src/main/daemon/history/storage/terminal-history-session-files.ts
 1 src/main/daemon/history/storage/terminal-history-session-tombstone.ts
 1 src/main/daemon/launch/daemon-endpoint-adoption.ts
-1 src/main/daemon/launch/daemon-generation-liveness.ts
 2 src/main/daemon/launch/daemon-launch-paths.ts
-1 src/main/daemon/launch/daemon-legacy-process-liveness.ts
 11 src/main/daemon/launch/daemon-spawner.ts
 1 src/main/daemon/observability/daemon-file-log.ts
 5 src/main/daemon/process-scopes/daemon-cgroup-scope.ts

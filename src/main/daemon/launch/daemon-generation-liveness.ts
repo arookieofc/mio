@@ -1,4 +1,3 @@
-import { readdirSync } from 'node:fs'
 import { readdir, readFile } from 'node:fs/promises'
 import {
   endpointIsProvenDead,
@@ -31,9 +30,9 @@ async function readDirNames(dir: string): Promise<string[] | null> {
 }
 
 /** Protocols with a pid record in this runtime dir, including ones this build cannot speak. */
-export function listDaemonPidFileProtocols(runtimeDir: string): number[] {
+export async function listDaemonPidFileProtocols(runtimeDir: string): Promise<number[]> {
   try {
-    return namedProtocols(readdirSync(runtimeDir), PID_FILE_PATTERN)
+    return namedProtocols(await readdir(runtimeDir), PID_FILE_PATTERN)
   } catch {
     // Discovery errors leave no known pid records.
     return []

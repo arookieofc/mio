@@ -125,16 +125,10 @@
 2 src/main/claude/hooks/claude-profile-hook-target.ts
 1 src/main/claude/hooks/statusline-install.ts
 3 src/main/claude/hooks/windows-hook-files.ts
-2 src/main/claude/structured/claude-structured-session-adapter.ts
 2 src/main/claude/structured/launch/claude-structured-child-env.ts
 1 src/main/claude/structured/launch/claude-structured-launch-resolution.ts # claudeOwnServerNames: one config-file lookup per launch, only when the host list adds servers
 1 src/main/claude/theme-sync/claude-code-theme-sync-schedule.ts
 10 src/main/claude/theme-sync/claude-code-theme-sync.ts
-1 src/main/claude/transcripts/claude-conversation-copy.ts
-2 src/main/claude/transcripts/claude-rewind-fork.ts
-2 src/main/claude/transcripts/claude-rewind-transcript.ts
-1 src/main/claude/transcripts/claude-transcript-catch-up.ts
-1 src/main/claude/transcripts/claude-transcript-recovery.ts
 8 src/main/cli/appimage/appimage-copy-pre-extraction.ts
 26 src/main/cli/appimage/appimage-extracted-root.ts
 1 src/main/cli/appimage/appimage-extraction-pruning.ts
@@ -221,7 +215,6 @@
 6 src/main/codex/history/resume/codex-session-resume-home.ts
 4 src/main/codex/history/resume/codex-session-resume-launch-preparation.ts
 1 src/main/codex/history/resume/codex-session-resume-preparation.ts
-1 src/main/codex/history/rollouts/codex-session-file-listing.ts
 2 src/main/codex/history/shared-store/wsl-codex-account-history.ts
 3 src/main/codex/hooks/definitions/codex-hook-definition.ts
 8 src/main/codex/hooks/installation/codex-hook-launch-preparation.ts # unchanged from main: Off now routes its strip through the worker (strip runs on main only when the worker is down)
@@ -291,14 +284,13 @@
 7 src/main/daemon/endpoint/identity/daemon-pid-identity.ts
 1 src/main/daemon/endpoint/identity/daemon-process-inspection.ts
 4 src/main/daemon/endpoint/identity/daemon-process-start-time.ts
-5 src/main/daemon/endpoint/publication/daemon-endpoint-lifecycle.ts
+4 src/main/daemon/endpoint/publication/daemon-endpoint-lifecycle.ts
 1 src/main/daemon/endpoint/publication/daemon-private-file-modes.ts
 3 src/main/daemon/endpoint/publication/daemon-socket-endpoint-path.ts
 4 src/main/daemon/executable-host/linux/daemon-appimage-generation-launch.ts
 1 src/main/daemon/executable-host/linux/daemon-appimage-launch.ts
 1 src/main/daemon/executable-host/macos/macos-daemon-bundle.ts
-3 src/main/daemon/executable-host/macos/macos-daemon-launchd.ts
-5 src/main/daemon/executable-host/macos/macos-retired-daemon-recovery.ts
+2 src/main/daemon/executable-host/macos/macos-daemon-launchd.ts
 5 src/main/daemon/executable-host/windows/daemon-host-build-inventory.ts # down from 11; sync getRelocatedDaemonHost path keeps inventoryRoots
 2 src/main/daemon/executable-host/windows/daemon-host-file-hash-cache.ts
 1 src/main/daemon/executable-host/windows/daemon-host-pinned-versions.ts # moved unchanged from daemon-host-relocation.ts, whose row shrank by more; once per daemon provider init
@@ -316,7 +308,7 @@
 3 src/main/daemon/history/storage/terminal-history-session-writer.ts
 1 src/main/daemon/launch/daemon-bundle-staleness.ts
 3 src/main/daemon/launch/daemon-endpoint-adoption.ts
-6 src/main/daemon/launch/daemon-generation-liveness.ts
+1 src/main/daemon/launch/daemon-generation-liveness.ts
 3 src/main/daemon/launch/daemon-launch-paths.ts
 1 src/main/daemon/launch/daemon-launched-child-spawn.ts
 8 src/main/daemon/launch/daemon-launched-child.ts
@@ -324,8 +316,8 @@
 5 src/main/daemon/launch/daemon-protocol-cleanup.ts
 11 src/main/daemon/launch/daemon-replacement-preflight.ts
 6 src/main/daemon/launch/daemon-spawner.ts
-8 src/main/daemon/launch/daemon-stale-kill.ts
-4 src/main/daemon/launch/local-terminal-daemon-stop.ts
+4 src/main/daemon/launch/daemon-stale-kill.ts
+1 src/main/daemon/launch/local-terminal-daemon-stop.ts
 1 src/main/daemon/observability/daemon-file-log.ts
 1 src/main/daemon/permissions/daemon-tcc-attribution.ts
 11 src/main/daemon/process-scopes/daemon-cgroup-scope.ts
@@ -334,15 +326,13 @@
 2 src/main/daemon/process-scopes/terminal-scopes.ts
 1 src/main/daemon/providers/adapter/daemon-pty-daemon-recovery.ts
 1 src/main/daemon/providers/adapter/daemon-pty-runtime-state.ts
-1 src/main/daemon/providers/adapter/daemon-pty-session-control.ts
 5 src/main/daemon/providers/adapter/daemon-pty-session-spawn.ts
-15 src/main/daemon/providers/lifecycle/daemon-provider-init.ts
-7 src/main/daemon/providers/lifecycle/daemon-provider-restart.ts
+14 src/main/daemon/providers/lifecycle/daemon-provider-init.ts
+3 src/main/daemon/providers/lifecycle/daemon-provider-restart.ts
 4 src/main/daemon/providers/lifecycle/daemon-provider-state.ts
-4 src/main/daemon/providers/lifecycle/daemon-severed-restart.ts
+3 src/main/daemon/providers/lifecycle/daemon-severed-restart.ts
 2 src/main/daemon/providers/routing/daemon-legacy-adapters.ts
-7 src/main/daemon/providers/routing/daemon-newer-protocol-hold.ts
-2 src/main/daemon/providers/routing/daemon-unlisted-session.ts
+3 src/main/daemon/providers/routing/daemon-newer-protocol-hold.ts
 1 src/main/daemon/providers/wsl/daemon-wsl-bridge-boot-identity.ts
 2 src/main/daemon/pty-subprocess/native-pty-spawn.ts
 5 src/main/daemon/pty-subprocess/pty-subprocess.ts
@@ -550,7 +540,7 @@
 6 src/main/miod/diagnostics/miod-health.ts
 1 src/main/miod/diagnostics/miod-observability.ts
 2 src/main/miod/host-lifecycle/idle-exit/miod-idle-stop-record.ts
-10 src/main/miod/host-lifecycle/idle-exit/miod-managed-idle-exit-host.ts
+9 src/main/miod/host-lifecycle/idle-exit/miod-managed-idle-exit-host.ts
 8 src/main/miod/host-lifecycle/managed-stop/miod-completed-stop-receipt.ts
 1 src/main/miod/host-lifecycle/managed-stop/miod-managed-stop-admission.ts
 3 src/main/miod/host-lifecycle/managed-stop/miod-managed-stop-cancellation.ts
