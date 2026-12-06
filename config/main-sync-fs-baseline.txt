@@ -42,8 +42,7 @@
 6 src/main/claude/hooks/windows-hook-files.ts
 1 src/main/claude/transcripts/claude-rewind-transcript.ts
 3 src/main/cli/appimage/appimage-extracted-root.ts
-2 src/main/cli/appimage/appimage-generation-lease.ts
-4 src/main/cli/appimage/appimage-generation-residency.ts
+1 src/main/cli/appimage/appimage-generation-lease.ts
 16 src/main/cli/appimage/appimage-stable-launcher.ts
 1 src/main/cli/installation/cli-install-location.ts
 6 src/main/cli/launchers/linux-terminal-mio-cli-shim.ts
@@ -407,7 +406,7 @@
 2 src/shared/secure-storage/windows-security-addon.ts
 5 src/shared/shell/command-resolution/cli-fs-reads.ts
 3 src/shared/shell/launch/cli-runtime-pairing-inputs.ts
-5 src/shared/shell/launch/startup-command-staging.ts
+1 src/shared/shell/launch/startup-command-staging.ts
 3 src/shared/source-scan/source-tree-scan.ts
 2 src/shared/speech/native-recognizer/speech-recognizer-package.ts
 1 src/shared/terminal/pty/native-process/pty-process-ceiling-state.ts

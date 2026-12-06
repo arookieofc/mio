@@ -1,12 +1,12 @@
 // Scan executables to cover pre-lease builds and exec-to-lease races without costly process maps.
-import { readdirSync, readlinkSync, realpathSync, statSync } from 'node:fs'
+import { readdir, readlink, realpath, stat } from 'node:fs/promises'
 import { resolve, sep } from 'node:path'
 import type { ProcessLivenessVerdict } from '../../daemon/endpoint/identity/daemon-incarnation-evidence-types'
 
 export type ProcReader = {
-  listPids(): string[]
-  ownerUid(pid: string): number
-  readExe(pid: string): string
+  listPids(): Promise<string[]> | string[]
+  ownerUid(pid: string): Promise<number> | number
+  readExe(pid: string): Promise<string> | string
 }
 
 export type ResidentExecutableScan =
@@ -14,14 +14,14 @@ export type ResidentExecutableScan =
   | { status: 'unavailable' }
 
 const linuxProcReader: ProcReader = {
-  listPids: () => readdirSync('/proc').filter((name) => /^\d+$/u.test(name)),
-  ownerUid: (pid) => statSync(`/proc/${pid}`).uid,
-  readExe: (pid) => readlinkSync(`/proc/${pid}/exe`)
+  listPids: async () => (await readdir('/proc')).filter((name) => /^\d+$/u.test(name)),
+  ownerUid: async (pid) => (await stat(`/proc/${pid}`)).uid,
+  readExe: (pid) => readlink(`/proc/${pid}/exe`)
 }
 
-export function scanResidentExecutables(
+export async function scanResidentExecutables(
   options: { proc?: ProcReader; uid?: number; platform?: NodeJS.Platform } = {}
-): ResidentExecutableScan {
+): Promise<ResidentExecutableScan> {
   if ((options.platform ?? process.platform) !== 'linux') {
     return { status: 'scanned', executables: [], unreadablePid: null }
   }
@@ -29,7 +29,7 @@ export function scanResidentExecutables(
   const uid = options.uid ?? process.getuid?.() ?? -1
   let pids: string[]
   try {
-    pids = proc.listPids()
+    pids = await proc.listPids()
   } catch {
     return { status: 'unavailable' }
   }
@@ -37,8 +37,8 @@ export function scanResidentExecutables(
   let unreadablePid: string | null = null
   for (const pid of pids) {
     try {
-      if (proc.ownerUid(pid) === uid) {
-        executables.push(proc.readExe(pid))
+      if ((await proc.ownerUid(pid)) === uid) {
+        executables.push(await proc.readExe(pid))
       }
     } catch (error) {
       // Exited processes cannot be resident; non-dumpable processes can deny /proc access.
@@ -51,14 +51,14 @@ export function scanResidentExecutables(
   return { status: 'scanned', executables, unreadablePid }
 }
 
-export function residencyOfGeneration(
+export async function residencyOfGeneration(
   scan: ResidentExecutableScan,
   rootPath: string
-): ProcessLivenessVerdict {
+): Promise<ProcessLivenessVerdict> {
   if (scan.status === 'unavailable') {
     return { status: 'unverifiable', reason: '/proc unreadable' }
   }
-  const prefixes = rootPrefixes(rootPath)
+  const prefixes = await rootPrefixes(rootPath)
   // A deleted executable renders as "<path> (deleted)", which still starts with the root.
   if (scan.executables.some((exe) => prefixes.some((prefix) => exe.startsWith(prefix)))) {
     return { status: 'live' }
@@ -68,10 +68,10 @@ export function residencyOfGeneration(
     : { status: 'unverifiable', reason: `process ${scan.unreadablePid} unreadable` }
 }
 
-function rootPrefixes(rootPath: string): string[] {
+async function rootPrefixes(rootPath: string): Promise<string[]> {
   const prefixes = new Set([resolve(rootPath)])
   try {
-    prefixes.add(realpathSync(rootPath))
+    prefixes.add(await realpath(rootPath))
   } catch {}
   return [...prefixes].map((prefix) => `${prefix}${sep}`)
 }

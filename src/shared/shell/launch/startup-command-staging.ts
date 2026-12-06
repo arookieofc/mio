@@ -1,7 +1,8 @@
 /** Stage long/multiline launches on the PTY host: ready markers may precede raw mode, so MAX_CANON truncates long lines
  * (1024 bytes on macOS), and raw newlines submit early in bash 3.2. Self-delete scripts before starting the agent. */
 import { randomBytes } from 'node:crypto'
-import { readdirSync, rmSync, statSync, writeFileSync } from 'node:fs'
+import { writeFileSync } from 'node:fs'
+import { readdir, rm, stat } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import {
@@ -94,7 +95,9 @@ export function stageStartupCommand(args: {
   if (!staleSweepStarted) {
     staleSweepStarted = true
     // Crash cleanup must not delay launch.
-    setTimeout(() => sweepStaleStagedStartupCommands({ directory }), 0).unref?.()
+    setTimeout(() => {
+      void sweepStaleStagedStartupCommands({ directory })
+    }, 0).unref?.()
   }
   const shellName = stagingShellName(args.shellPath)
   const scriptPath = join(
@@ -138,20 +141,21 @@ export function discardStagedStartupCommand(staging: StartupCommandStaging | und
   if (!staging?.scriptPath) {
     return
   }
-  try {
-    rmSync(staging.scriptPath, { force: true })
-  } catch {
+  void rm(staging.scriptPath, { force: true }).catch(() => {
     // The age-gated sweep is the fallback.
-  }
+  })
 }
 
 /** Age-gate crash cleanup so another instance’s fresh launch survives. */
-export function sweepStaleStagedStartupCommands(args: { directory?: string; now?: number }): void {
+export async function sweepStaleStagedStartupCommands(args: {
+  directory?: string
+  now?: number
+}): Promise<void> {
   const directory = args.directory ?? tmpdir()
   const now = args.now ?? Date.now()
   let names: string[]
   try {
-    names = readdirSync(directory)
+    names = await readdir(directory)
   } catch {
     return
   }
@@ -161,8 +165,8 @@ export function sweepStaleStagedStartupCommands(args: { directory?: string; now?
     }
     const path = join(directory, name)
     try {
-      if (now - statSync(path).mtimeMs > STAGED_STARTUP_COMMAND_STALE_MS) {
-        rmSync(path, { force: true })
+      if (now - (await stat(path)).mtimeMs > STAGED_STARTUP_COMMAND_STALE_MS) {
+        await rm(path, { force: true })
       }
     } catch {
       // Raced another instance's sweep.

@@ -161,7 +161,7 @@ async function pruneNamespace(
     ) {
       continue
     }
-    residentScan ??= scanResidentExecutables()
+    residentScan ??= await scanResidentExecutables()
     if (await isGenerationInUse(cacheRootPath, entryPath, residentScan)) {
       continue
     }
@@ -181,7 +181,7 @@ async function isGenerationInUse(
   rootPath: string,
   residentScan: ResidentExecutableScan
 ): Promise<boolean> {
-  const resident = residencyOfGeneration(residentScan, rootPath)
+  const resident = await residencyOfGeneration(residentScan, rootPath)
   if (resident.status !== 'exited') {
     return true
   }
