@@ -278,7 +278,7 @@
 6 src/main/daemon/admission/host-terminal-ledger.ts
 1 src/main/daemon/admission/host-terminal-policy.ts
 1 src/main/daemon/admission/legacy-restore-records.ts
-10 src/main/daemon/daemon-entry.ts
+9 src/main/daemon/daemon-entry.ts
 7 src/main/daemon/endpoint/identity/daemon-pid-identity.ts
 1 src/main/daemon/endpoint/identity/daemon-process-inspection.ts
 4 src/main/daemon/endpoint/identity/daemon-process-start-time.ts
@@ -330,12 +330,11 @@
 3 src/main/daemon/providers/routing/daemon-newer-protocol-hold.ts
 1 src/main/daemon/providers/wsl/daemon-wsl-bridge-boot-identity.ts
 2 src/main/daemon/pty-subprocess/native-pty-spawn.ts
-5 src/main/daemon/pty-subprocess/pty-subprocess.ts
+4 src/main/daemon/pty-subprocess/pty-subprocess.ts
 4 src/main/daemon/pty-subprocess/shell-launch-plan.ts
 3 src/main/daemon/pty-subprocess/spawn-file-child-processes.ts
 2 src/main/daemon/pty-subprocess/spawn-file-foreground-process.ts
-10 src/main/daemon/pty-subprocess/spawn-preflight.ts
-1 src/main/daemon/server/daemon-server.ts
+2 src/main/daemon/pty-subprocess/spawn-preflight.ts
 7 src/main/daemon/shell-readiness/shell-ready.ts
 2 src/main/daemon/terminal-host/foreground-agent-identity-check.ts # one-shot: both Windows helpers reach the addon file read once on first load (cached); the per-watch check then opens one process (microseconds)
 1 src/main/daemon/terminal-host/terminal-host-session-create.ts
@@ -557,7 +556,7 @@
 3 src/main/miod/main.ts
 1 src/main/miod/migration/miod-migration-destination-capabilities.ts
 3 src/main/miod/migration/miod-migration-wsl-destination.ts
-9 src/main/miod/native-runtime/miod-runtime-native-preflight.ts
+6 src/main/miod/native-runtime/miod-runtime-native-preflight.ts
 2 src/main/miod/profile-state/miod-host-identity-reset.ts
 3 src/main/miod/profile-state/miod-profile-state-startup.ts
 2 src/main/miod/runtime-launch/miod-bundled-runtime.ts
@@ -915,14 +914,10 @@
 1 src/main/runtime/speech/runtime-mobile-dictation-controller.ts
 2 src/main/runtime/speech/runtime-mobile-speech-catalog.ts
 1 src/main/runtime/terminal/launch/agent-launch-scope-runtime.ts
-1 src/main/runtime/terminal/launch/agent-teams-launch-plan.ts
-7 src/main/runtime/terminal/launch/claude-agent-teams-shim-env.ts
 1 src/main/runtime/terminal/launch/mobile-terminal-chat-fork.ts
 2 src/main/runtime/terminal/launch/mobile-terminal-startup.ts
 1 src/main/runtime/terminal/launch/qoder-terminal-command-resolution.ts
 1 src/main/runtime/terminal/launch/runtime-agent-terminal-startup.ts
-1 src/main/runtime/terminal/launch/terminal-create-team-allocation.ts
-1 src/main/runtime/terminal/launch/terminal-split-source-authority.ts
 7 src/main/runtime/terminal/launch/wsl-host-agent-terminal-launch.ts
 1 src/main/runtime/terminal/launch/wsl-host-windows-drive-guard.ts
 1 src/main/runtime/terminal/output/tail/terminal-history-last-output.ts

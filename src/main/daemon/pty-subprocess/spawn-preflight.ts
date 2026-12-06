@@ -1,5 +1,5 @@
 import type * as pty from 'node-pty'
-import { statSync } from 'node:fs'
+import { stat } from 'node:fs/promises'
 import { release } from 'node:os'
 import { getCmdExePath } from '../../../shared/shell/launch/windows-batch-spawn'
 import {
@@ -39,18 +39,18 @@ function formatMissingDaemonPathError(kind: 'helper' | 'cwd', path: string): Dae
   )
 }
 
-function isExistingDirectory(path: string | undefined): path is string {
+async function isExistingDirectory(path: string | undefined): Promise<boolean> {
   if (!path) {
     return false
   }
   try {
-    return statSync(path).isDirectory()
+    return (await stat(path)).isDirectory()
   } catch {
     return false
   }
 }
 
-function repairDaemonCwd(): string | null {
+async function repairDaemonCwd(): Promise<string | null> {
   const candidates = [process.env.MIO_USER_DATA_PATH]
   try {
     candidates.push(resolveSafePtyDefaultCwd())
@@ -59,7 +59,7 @@ function repairDaemonCwd(): string | null {
   }
   candidates.push(process.platform === 'win32' ? 'C:\\' : '/')
   for (const candidate of candidates) {
-    if (isExistingDirectory(candidate)) {
+    if (candidate && (await isExistingDirectory(candidate))) {
       try {
         process.chdir(candidate)
         return candidate
@@ -69,23 +69,23 @@ function repairDaemonCwd(): string | null {
   return null
 }
 
-function preflightDaemonCwd(): void {
+async function preflightDaemonCwd(): Promise<void> {
   let daemonCwd = '<unavailable>'
   try {
     daemonCwd = process.cwd()
-    if (isExistingDirectory(daemonCwd)) {
+    if (await isExistingDirectory(daemonCwd)) {
       return
     }
   } catch {
     // Recover below; process.cwd() throws after the original cwd is deleted.
   }
-  if (repairDaemonCwd()) {
+  if (await repairDaemonCwd()) {
     return
   }
   throw formatMissingDaemonPathError('cwd', daemonCwd)
 }
 
-function preflightMacNodePtySpawnEnvironment(): void {
+async function preflightMacNodePtySpawnEnvironment(): Promise<void> {
   if (process.platform !== 'darwin') {
     return
   }
@@ -97,7 +97,7 @@ function preflightMacNodePtySpawnEnvironment(): void {
   }
   for (const candidate of candidates) {
     try {
-      if (statSync(candidate).isFile()) {
+      if ((await stat(candidate)).isFile()) {
         return
       }
     } catch {}
@@ -105,13 +105,13 @@ function preflightMacNodePtySpawnEnvironment(): void {
   throw formatMissingDaemonPathError('helper', candidates[0] ?? '<unresolved>')
 }
 
-function preflightUnixPtySpawnEnvironment(): void {
+async function preflightUnixPtySpawnEnvironment(): Promise<void> {
   if (process.platform === 'win32') {
     return
   }
   // Detached daemons can outlive their launch cwd; repair before spawning.
-  preflightDaemonCwd()
-  preflightMacNodePtySpawnEnvironment()
+  await preflightDaemonCwd()
+  await preflightMacNodePtySpawnEnvironment()
 }
 
 function isNativeWindowsPath(path: string): boolean {
@@ -125,7 +125,7 @@ export async function preflightPtySpawn(args: {
   signal?: AbortSignal
 }): Promise<void> {
   ensureNodePtySpawnHelperExecutable()
-  preflightUnixPtySpawnEnvironment()
+  await preflightUnixPtySpawnEnvironment()
   try {
     if (process.platform === 'win32') {
       if (args.cwdWasExplicit && isNativeWindowsPath(args.validationCwd)) {
@@ -174,9 +174,11 @@ export async function runPtySpawnHealthProbe(
       'Terminal daemon asynchronous I/O is stalled; restart the terminal daemon.'
     )
   }
-  const cwd = isExistingDirectory(process.env.MIO_USER_DATA_PATH)
-    ? process.env.MIO_USER_DATA_PATH
-    : resolveSafePtyDefaultCwd()
+  const userDataPath = process.env.MIO_USER_DATA_PATH
+  const cwd =
+    userDataPath && (await isExistingDirectory(userDataPath))
+      ? userDataPath
+      : resolveSafePtyDefaultCwd()
   const command =
     process.platform === 'win32'
       ? { file: getCmdExePath(), args: ['/d', '/c', 'exit', '0'] }

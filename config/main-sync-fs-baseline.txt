@@ -108,7 +108,6 @@
 1 src/main/daemon/process-scopes/daemon-user-manager-lifetime.ts
 1 src/main/daemon/process-scopes/terminal-scopes-runtime.ts
 2 src/main/daemon/process-scopes/terminal-scopes.ts
-2 src/main/daemon/pty-subprocess/spawn-preflight.ts
 1 src/main/daemon/shell-readiness/shell-ready.ts
 2 src/main/devin/hook-config-json.ts
 3 src/main/dsh/dsh-hook-packages.ts
@@ -121,7 +120,7 @@
 2 src/main/filesystem/rolling-file-backup.ts # +1 Windows-only chmod inside the existing sync backup copy: clears the read-only attribute so a later rename over the backup cannot fail (STA-16113)
 1 src/main/foreign-sqlite-readers/foreign-sqlite-reader-entry-path.ts
 1 src/main/foreign-sqlite-readers/foreign-sqlite-reader-spawn.ts
-5 src/main/git/repositories/discovery/repo-detection.ts
+4 src/main/git/repositories/discovery/repo-detection.ts
 13 src/main/git/repositories/discovery/repo-git-marker-scan.ts
 1 src/main/github/client/check/check-job-log-cache-retention-child.mjs
 1 src/main/google/google-pdf-text-client.ts
@@ -285,7 +284,6 @@
 1 src/main/runtime/rpc/server/pairing/device-registry-file-read.ts
 2 src/main/runtime/rpc/server/pairing/e2ee-keypair.ts
 2 src/main/runtime/rpc/server/runtime-metadata.ts
-2 src/main/runtime/terminal/launch/claude-agent-teams-shim-env.ts
 1 src/main/runtime/workspaces/persisted-surfaces/crew-operations.ts
 1 src/main/speech/model-manager.ts
 2 src/main/speech/stt-gpu-failure-marker.ts
