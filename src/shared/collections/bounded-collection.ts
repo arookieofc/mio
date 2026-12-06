@@ -4,7 +4,10 @@ type BoundedCollection<K> = {
   delete(key: K): boolean
 }
 
-function trimBoundedCollection<K>(collection: BoundedCollection<K>, maxEntries: number): void {
+export function trimBoundedCollection<K>(
+  collection: BoundedCollection<K>,
+  maxEntries: number
+): void {
   while (collection.size > maxEntries) {
     const oldest = collection.keys().next().value
     if (oldest === undefined) {

@@ -1,5 +1,8 @@
 import { createVoidListeners } from '../../../../../../shared/events/void-listeners'
-import { addBoundedSetEntry } from '../../../../../../shared/collections/bounded-collection'
+import {
+  addBoundedSetEntry,
+  trimBoundedCollection
+} from '../../../../../../shared/collections/bounded-collection'
 import { useCallback, useState, useSyncExternalStore } from 'react'
 import type { AiVaultScanProgress } from '../../../../../../shared/ai-vault/scanning/ai-vault-scan-progress'
 import {
@@ -24,13 +27,7 @@ function setProgress(scanKey: string, progress: AiVaultScanProgress | null): voi
   if (progress) {
     progressByKey.set(scanKey, progress)
   }
-  while (progressByKey.size > MAX_PROGRESS_ENTRIES) {
-    const oldest = progressByKey.keys().next().value
-    if (oldest === undefined) {
-      break
-    }
-    progressByKey.delete(oldest)
-  }
+  trimBoundedCollection(progressByKey, MAX_PROGRESS_ENTRIES)
   emit()
 }
 

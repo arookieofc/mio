@@ -1,4 +1,5 @@
 import { runCoalescedProbe, type CoalescedProbes } from '../../git/remotes/coalesced-probe'
+import { trimBoundedCollection } from '../../../shared/collections/bounded-collection'
 import { codeHostReadExecutionScope } from '../../source-control/code-host-read-execution-scope'
 import { readLocalGitConfigSignature } from '../../github/repositories/local-git-config-signature'
 import { glabExecFileAsync } from '../../git/command-runner/hosted-cli/glab-exec-file'
@@ -88,13 +89,7 @@ export async function readReviewProjectIdentity(
             identities.delete(entryKey)
           }
         }
-        while (identities.size > 512) {
-          const oldest = identities.keys().next().value
-          if (oldest === undefined) {
-            break
-          }
-          identities.delete(oldest)
-        }
+        trimBoundedCollection(identities, 512)
       }
       return value
     },

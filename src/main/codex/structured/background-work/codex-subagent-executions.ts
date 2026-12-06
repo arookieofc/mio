@@ -1,4 +1,5 @@
 import type { NativeChatSubagentState } from '../../../../shared/native-chat/native-chat-types'
+import { trimBoundedCollection } from '../../../../shared/collections/bounded-collection'
 import type { CodexChildLaunch } from './codex-subagent-activity'
 import {
   MAX_SUBAGENT_FIELD_CHARS,
@@ -91,13 +92,7 @@ export class CodexSubagentExecutions {
     }
     if (state !== 'working') {
       this.settledTurns.set(key, execution.state)
-      while (this.settledTurns.size > MAX_SETTLED_TURNS) {
-        const oldest = this.settledTurns.keys().next().value
-        if (oldest === undefined) {
-          break
-        }
-        this.settledTurns.delete(oldest)
-      }
+      trimBoundedCollection(this.settledTurns, MAX_SETTLED_TURNS)
     }
     if (state === 'working' || !child.execution || child.execution.turnId === turnId) {
       child.execution = execution

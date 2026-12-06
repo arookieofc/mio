@@ -1,5 +1,6 @@
 import { execFile as execFileCb } from 'node:child_process'
 import { readlink } from 'node:fs/promises'
+import { trimBoundedCollection } from '../../../shared/collections/bounded-collection'
 import { LSOF_NONBLOCKING_ARGS } from '../../../shared/process-observation/lsof-nonblocking-args'
 import { readLibprocProcessFilePath } from '../../../shared/process-observation/darwin/libproc-addon'
 
@@ -45,13 +46,7 @@ function sweepExpiredResultCache(now: number): void {
 function rememberResult(pid: number, value: string, now: number): void {
   resultCache.set(pid, { value, at: now })
   // TTL alone cannot evict PIDs never queried again; bound distinct entries too.
-  while (resultCache.size > CACHE_MAX_ENTRIES) {
-    const oldest = resultCache.keys().next().value
-    if (oldest === undefined) {
-      break
-    }
-    resultCache.delete(oldest)
-  }
+  trimBoundedCollection(resultCache, CACHE_MAX_ENTRIES)
 }
 
 async function doResolve(pid: number): Promise<string> {

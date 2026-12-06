@@ -1,4 +1,5 @@
 import { createVoidListeners } from '../../../../../shared/events/void-listeners'
+import { trimBoundedCollection } from '../../../../../shared/collections/bounded-collection'
 import { useSyncExternalStore } from 'react'
 import { useAppStore } from '@/store/index'
 import type { AppState } from '@/store/types'
@@ -136,13 +137,7 @@ export function copyQuickOpenHistoryScopes(copyScopeOf: (scope: string) => strin
 }
 
 function saveHistories(map: Map<string, readonly string[]>): boolean {
-  while (map.size > MAX_HISTORY_SCOPES) {
-    const oldest = map.keys().next().value
-    if (oldest === undefined) {
-      break
-    }
-    map.delete(oldest)
-  }
+  trimBoundedCollection(map, MAX_HISTORY_SCOPES)
   let saved = true
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify([...map]))

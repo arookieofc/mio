@@ -1,3 +1,5 @@
+import { trimBoundedCollection } from '../../../collections/bounded-collection'
+
 export type RetiredPtyIncarnation = {
   incarnationId: string
   code: number
@@ -16,11 +18,5 @@ export function pruneRetiredPtyIncarnations(
       records.delete(id)
     }
   }
-  while (records.size > MAX_RETIRED_PTY_INCARNATIONS) {
-    const oldest = records.keys().next().value
-    if (oldest === undefined) {
-      break
-    }
-    records.delete(oldest)
-  }
+  trimBoundedCollection(records, MAX_RETIRED_PTY_INCARNATIONS)
 }

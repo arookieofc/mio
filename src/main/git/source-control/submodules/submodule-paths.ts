@@ -1,5 +1,6 @@
 import * as path from 'node:path'
 
+import { trimBoundedCollection } from '../../../../shared/collections/bounded-collection'
 import {
   type GitRuntimeOptions,
   gitOptionsForWorktree
@@ -36,13 +37,7 @@ function pruneExpiredSubmodulePathsCache(now: number): void {
 }
 
 function trimSubmodulePathsCache(): void {
-  while (submodulePathsCache.size > MAX_SUBMODULE_PATHS_CACHE_ENTRIES) {
-    const oldestKey = submodulePathsCache.keys().next().value
-    if (oldestKey === undefined) {
-      break
-    }
-    submodulePathsCache.delete(oldestKey)
-  }
+  trimBoundedCollection(submodulePathsCache, MAX_SUBMODULE_PATHS_CACHE_ENTRIES)
 }
 
 function getCachedSubmodulePaths(cacheKey: string, now: number): string[] | null {

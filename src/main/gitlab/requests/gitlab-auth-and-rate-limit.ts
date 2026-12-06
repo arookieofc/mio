@@ -4,6 +4,7 @@ import type {
   GitLabRateLimitSnapshot,
   GitLabViewer
 } from '../../../shared/gitlab/gitlab-types'
+import { trimBoundedCollection } from '../../../shared/collections/bounded-collection'
 import { acquire, glabApiWithHeaders, release } from './glab-request-admission'
 import { glabExecFileAsync } from '../../git/command-runner/hosted-cli/glab-exec-file'
 import {
@@ -134,13 +135,7 @@ function pruneGitLabRateLimitCache(now = Date.now()): void {
       gitLabRateLimitCache.delete(cacheKey)
     }
   }
-  while (gitLabRateLimitCache.size > GITLAB_RATE_LIMIT_CACHE_MAX_ENTRIES) {
-    const oldestKey = gitLabRateLimitCache.keys().next().value
-    if (oldestKey === undefined) {
-      break
-    }
-    gitLabRateLimitCache.delete(oldestKey)
-  }
+  trimBoundedCollection(gitLabRateLimitCache, GITLAB_RATE_LIMIT_CACHE_MAX_ENTRIES)
 }
 
 function rememberGitLabRateLimitSnapshot(
