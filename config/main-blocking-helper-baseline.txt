@@ -658,7 +658,6 @@
 1 src/main/native-chat/agent-session-journal/context-epochs/journal-context-cursor.ts
 12 src/main/native-chat/agent-session-journal/database/journal-database.ts
 6 src/main/native-chat/agent-session-journal/database/journal-domain-migrations.ts # tail table create at store open (one-shot startup); worker-only: +2 create the retired-epoch pending table in a transaction on the journal SQL worker; +1 creates the operation-window send indexes (IF NOT EXISTS, one-shot) on the journal SQL worker
-3 src/main/native-chat/agent-session-journal/database/journal-host-database.ts
 1 src/main/native-chat/agent-session-journal/durable-rows/journal-row-table.ts
 1 src/main/native-chat/agent-session-journal/history-import/adopted-transcript-source.ts
 2 src/main/native-chat/agent-session-journal/history-import/journal-legacy-import.ts
@@ -672,7 +671,6 @@
 3 src/main/native-chat/agent-session-journal/writing/command-receipt-table.ts
 1 src/main/native-chat/agent-session-journal/writing/command-receipt-transaction.ts
 2 src/main/native-chat/agent-session-journal/writing/journal-row-writer.ts
-1 src/main/native-chat/agent-session-journal/writing/mail-withdrawal-receipts.ts
 1 src/main/native-chat/agent-session-wire/acquisition/imported-agent-session-fork-tip.ts
 1 src/main/native-chat/agent-session-wire/acquisition/structured-agent-session-adopted-import.ts
 2 src/main/native-chat/agent-session-wire/operations/structured-agent-session-command-receipt.ts

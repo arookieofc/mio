@@ -2,7 +2,7 @@ import {
   readJournalLegacySourceReceipt,
   sameJournalLegacySource
 } from './database/journal-legacy-source-receipt'
-import { journalDomainDatabasePath } from './database/journal-host-database'
+import { journalDomainDatabasePath } from './database/journal-database-paths'
 import { legacyDestinationMain, legacyFilePresent } from './journal-legacy-retirement-files'
 import { JournalLegacyRetentionError } from './journal-legacy-retention-error'
 import {

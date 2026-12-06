@@ -4,7 +4,7 @@ import {
   journalDatabasePath,
   journalDomainDatabasePath,
   journalRunningMioVersion
-} from './database/journal-host-database'
+} from './database/journal-database-paths'
 import {
   legacyDestinationIdentity,
   legacyFilePresent,

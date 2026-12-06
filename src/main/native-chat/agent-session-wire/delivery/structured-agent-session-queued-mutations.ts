@@ -2,7 +2,7 @@
 // Published cards own rendered text; mutation answers carry none.
 
 import { contextStructuredAgentSessionCurrentWork } from '../observations/structured-agent-session-current-work'
-import { isSystemMailWithdrawalCaller } from '../../agent-session-journal/writing/mail-withdrawal-receipts'
+import { isSystemMailWithdrawalCaller } from '../../agent-session-journal/writing/mail-withdrawal-caller'
 import type { AgentJournalSubmission } from '../../../../shared/agent-session/journal/agent-session-journal-types'
 import type {
   AgentSessionMutationEnvelope,

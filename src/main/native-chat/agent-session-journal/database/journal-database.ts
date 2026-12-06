@@ -15,9 +15,10 @@ import { readForgottenJournalChats } from '../journal-forgotten-chats'
 import { ensureQueuedMessagesTable } from '../queued-messages/queued-message-schema'
 import { ensureCommandReceiptsTable } from '../writing/command-receipt-schema'
 import { ensureAgentSessionAttachmentClaimTables } from '../../agent-session-attachments/agent-session-attachment-claims'
+import { JOURNAL_SIZE_LIMIT_BYTES } from './journal-database-paths'
+export { JOURNAL_SIZE_LIMIT_BYTES }
 
 export const JOURNAL_BUSY_TIMEOUT_MS = 5000
-export const JOURNAL_SIZE_LIMIT_BYTES = 128 * 1024 * 1024
 const JOURNAL_SYNCHRONOUS = 'NORMAL'
 
 export type OpenJournalDatabase = {
