@@ -2,6 +2,7 @@ import {
   sanitizeCrashReportBreadcrumbs,
   sanitizeCrashReportDetails
 } from '../../../shared/crash-reporting/crash-report-redaction'
+import { setBoundedMapEntry } from '../../../shared/collections/bounded-collection'
 import type {
   CrashReportBreadcrumbData,
   CrashReportBreadcrumb
@@ -68,15 +69,7 @@ export function recordCrashBreadcrumb(
   }
   const retainedKey = retainedBreadcrumbKey(breadcrumb)
   if (retainedKey) {
-    retainedBreadcrumbs.delete(retainedKey)
-    retainedBreadcrumbs.set(retainedKey, breadcrumb)
-    while (retainedBreadcrumbs.size > MAX_RETAINED_BREADCRUMBS) {
-      const oldestKey = retainedBreadcrumbs.keys().next()
-      if (oldestKey.done) {
-        break
-      }
-      retainedBreadcrumbs.delete(oldestKey.value)
-    }
+    setBoundedMapEntry(retainedBreadcrumbs, retainedKey, breadcrumb, MAX_RETAINED_BREADCRUMBS)
     return breadcrumb
   }
   breadcrumbs.push(breadcrumb)

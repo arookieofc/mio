@@ -1,3 +1,5 @@
+import { setBoundedMapEntry } from '../../collections/bounded-collection'
+
 const DEFAULT_MAX_RETIRED_REQUEST_IDS = 2_048
 const DEFAULT_RETIRED_REQUEST_ID_TTL_MS = 60_000
 
@@ -22,15 +24,7 @@ export class SharedControlRetiredRequestIds {
   retire(requestId: string): void {
     const now = this.now()
     this.pruneExpired(now)
-    this.ids.delete(requestId)
-    this.ids.set(requestId, now + this.ttlMs)
-    while (this.ids.size > this.maxIds) {
-      const oldestId = this.ids.keys().next().value
-      if (oldestId === undefined) {
-        return
-      }
-      this.ids.delete(oldestId)
-    }
+    setBoundedMapEntry(this.ids, requestId, now + this.ttlMs, this.maxIds)
   }
 
   has(requestId: string): boolean {

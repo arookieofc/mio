@@ -1,4 +1,5 @@
 import type { EmulatorStreamInfo } from '@/components/emulator-pane/session/emulator-pane-types'
+import { trimBoundedCollection } from '../../../../../shared/collections/bounded-collection'
 
 export const EMULATOR_MANUAL_LAUNCH_STARTED_EVENT = 'mio:emulator-launch-started'
 export const EMULATOR_MANUAL_LAUNCH_FAILED_EVENT = 'mio:emulator-launch-failed'
@@ -20,13 +21,7 @@ function prunePrelaunchedSimulatorSessions(now = performance.now()): void {
       prelaunchedSessionsByWorktree.delete(worktreeId)
     }
   }
-  while (prelaunchedSessionsByWorktree.size > PRELAUNCHED_SIMULATOR_SESSION_MAX) {
-    const oldest = prelaunchedSessionsByWorktree.keys().next().value
-    if (oldest === undefined) {
-      return
-    }
-    prelaunchedSessionsByWorktree.delete(oldest)
-  }
+  trimBoundedCollection(prelaunchedSessionsByWorktree, PRELAUNCHED_SIMULATOR_SESSION_MAX)
 }
 
 export function beginManualSimulatorLaunch(worktreeId: string): void {

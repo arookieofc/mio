@@ -1,6 +1,7 @@
 import { runProcess } from '@mio/process-host'
 import { posix as pathPosix, win32 as pathWin32 } from 'node:path'
 import { parseWslUncPath } from '../../../../shared/file-access/wsl-paths'
+import { setBoundedMapEntry } from '../../../../shared/collections/bounded-collection'
 import { wslExeProcessSpec, wslExeStdout } from '../../../wsl/execution/wsl-exe-process'
 import { blockedWslDistroForExec } from '../../../wsl/discovery/wsl-background-exec-gate'
 
@@ -55,15 +56,7 @@ const canonicalWslPathCache = new Map<string, string>()
 const inFlightWslCanonicalizations = new Map<string, Set<WslCanonicalPathSettled>>()
 
 function rememberCanonicalWslPath(key: string, value: string): void {
-  canonicalWslPathCache.delete(key)
-  canonicalWslPathCache.set(key, value)
-  while (canonicalWslPathCache.size > MAX_WSL_CANONICAL_PATH_CACHE_ENTRIES) {
-    const oldest = canonicalWslPathCache.keys().next()
-    if (oldest.done) {
-      break
-    }
-    canonicalWslPathCache.delete(oldest.value)
-  }
+  setBoundedMapEntry(canonicalWslPathCache, key, value, MAX_WSL_CANONICAL_PATH_CACHE_ENTRIES)
 }
 
 function wslCanonicalizeCacheKey(distro: string, linuxPath: string): string {

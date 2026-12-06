@@ -1,4 +1,5 @@
 import type { MobileBrowserViewMode } from '../screencast/browser-screencast-request-parameters'
+import { setBoundedMapEntry } from '../../../../src/shared/collections/bounded-collection'
 
 const BROWSER_VIEW_MODE_STATE_LIMIT = 40
 const browserViewModeByPageKey = new Map<string, MobileBrowserViewMode>()
@@ -33,15 +34,7 @@ export function saveMobileBrowserViewMode(
   if (!pageKey) {
     return
   }
-  browserViewModeByPageKey.delete(pageKey)
-  browserViewModeByPageKey.set(pageKey, viewMode)
-  while (browserViewModeByPageKey.size > BROWSER_VIEW_MODE_STATE_LIMIT) {
-    const oldestKey = browserViewModeByPageKey.keys().next().value
-    if (typeof oldestKey !== 'string') {
-      break
-    }
-    browserViewModeByPageKey.delete(oldestKey)
-  }
+  setBoundedMapEntry(browserViewModeByPageKey, pageKey, viewMode, BROWSER_VIEW_MODE_STATE_LIMIT)
 }
 
 function makeBrowserViewModePageKey(

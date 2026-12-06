@@ -9,11 +9,11 @@ export function trimBoundedCollection<K>(
   maxEntries: number
 ): void {
   while (collection.size > maxEntries) {
-    const oldest = collection.keys().next().value
-    if (oldest === undefined) {
+    const oldest = collection.keys().next()
+    if (oldest.done) {
       break
     }
-    collection.delete(oldest)
+    collection.delete(oldest.value)
   }
 }
 

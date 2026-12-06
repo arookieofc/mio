@@ -1,6 +1,7 @@
 import { posix, win32 } from 'node:path'
 import { isWindowsAbsolutePathLike } from '../../../../shared/file-access/cross-platform-path'
 import { RepoRefMaintenance } from '../../../../shared/git/maintenance/repo-ref-maintenance'
+import { setBoundedMapEntry } from '../../../../shared/collections/bounded-collection'
 import {
   PACK_REFS_ARGS,
   PACK_REFS_TIMEOUT_MS,
@@ -33,15 +34,7 @@ const repoBusyProbes = new Map<string, () => boolean>()
 
 /** Register the owner of "this repo has a fetch in flight" for `key`. */
 export function setRepoRefMaintenanceBusyProbe(key: string, probe: () => boolean): void {
-  repoBusyProbes.delete(key)
-  repoBusyProbes.set(key, probe)
-  while (repoBusyProbes.size > REPO_BUSY_PROBE_MAX) {
-    const oldest = repoBusyProbes.keys().next()
-    if (oldest.done) {
-      break
-    }
-    repoBusyProbes.delete(oldest.value)
-  }
+  setBoundedMapEntry(repoBusyProbes, key, probe, REPO_BUSY_PROBE_MAX)
 }
 
 function isDisabled(): boolean {

@@ -1,4 +1,5 @@
 import type { PRCheckDetail } from '../../../../shared/github/checks/check-types'
+import { setBoundedMapEntry } from '../../../../shared/collections/bounded-collection'
 import type { ProviderCheckSummary } from '../../../../shared/github/pull-requests/pull-request-types'
 import type { GitHubRepositoryIdentity as GitHubOwnerRepo } from '../../../../shared/github/repositories/repository-identity'
 import { getRepoExecutionHostId } from '../../../../shared/execution-host/execution-host'
@@ -59,11 +60,7 @@ function recordPRChecksRead(key: string, read: PRChecksRead): void {
   if (existing && existing.start.sequence > read.start.sequence) {
     return
   }
-  lastReads.delete(key)
-  lastReads.set(key, read)
-  while (lastReads.size > MAX_ENTRIES) {
-    lastReads.delete(lastReads.keys().next().value!)
-  }
+  setBoundedMapEntry(lastReads, key, read, MAX_ENTRIES)
 }
 
 export const prChecksProbeKey = (resource: string, noCache: boolean): string =>
