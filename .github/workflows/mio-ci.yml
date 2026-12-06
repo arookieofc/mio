@@ -17,7 +17,6 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     env:
-      MIO_CODE_QUALITY_BASE: ${{ github.event.pull_request.base.sha }}
       MIO_BACKGROUND_LAUNCH: '1'
     steps:
       - uses: actions/checkout@v6
@@ -34,7 +33,9 @@ jobs:
         id: scope
         shell: bash
         run: |
-          git diff --name-only --no-renames "$MIO_CODE_QUALITY_BASE" HEAD |
+          base=$(git rev-parse --verify HEAD^1)
+          printf 'MIO_CODE_QUALITY_BASE=%s\n' "$base" >> "$GITHUB_ENV"
+          git diff --name-only --no-renames "$base" HEAD |
             node config/scripts/workflow/source-routing/pr-code-change-scope.mjs >> "$GITHUB_OUTPUT"
 
       - uses: ./.github/actions/install-mobile-dependencies
