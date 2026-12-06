@@ -3,6 +3,7 @@ import {
   type RuntimeHostDescriptor
 } from '../../../../shared/remote-runtime/host-status/runtime-host-descriptor'
 import { normalizePairingBase64 } from '../../../../shared/remote-runtime/pairing/mobile-pairing-base64'
+import { decodeBase64Bytes } from '../../../../shared/text/base64-bytes'
 import { PAIRING_INPUT_MAX_CHARACTERS } from '../../../../shared/remote-runtime/pairing/mobile-pairing-protocol-limits'
 import type { DeviceScope } from '../../../../shared/remote-runtime/session-graph/runtime-session-contracts'
 import { classifyRuntimeHostRePair } from '../../../../shared/remote-runtime/host-status/runtime-host-pairing-identity'
@@ -208,12 +209,7 @@ function extractPairingCodeFromUrl(url: string): string | null {
 }
 
 function base64UrlToBytes(value: string): Uint8Array {
-  const binary = globalThis.atob(normalizePairingBase64(value))
-  const bytes = new Uint8Array(binary.length)
-  for (let index = 0; index < binary.length; index += 1) {
-    bytes[index] = binary.charCodeAt(index)
-  }
-  return bytes
+  return decodeBase64Bytes(normalizePairingBase64(value))
 }
 
 function normalizeWebSocketEndpoint(endpoint: string): string {

@@ -18,7 +18,7 @@ import {
 import { RuntimeRpcCallError } from '../../rpc/calls/runtime-rpc-result'
 import { callRuntimeRpc } from '../../rpc/calls/runtime-rpc-call'
 import { captureRuntimeEnvironmentRequestRevision } from '../../rpc/environment-revisions/runtime-environment-revision'
-import { encodeBase64Bytes as bytesToBase64 } from '@/lib/base64-bytes'
+import { decodeBase64Bytes, encodeBase64Bytes as bytesToBase64 } from '@/lib/base64-bytes'
 
 export { bytesToBase64 }
 import { MAX_FILE_RANGE_READ_BYTES } from '../../../../../shared/file-content/file-range-read'
@@ -280,11 +280,7 @@ function decodeChunk(contentBase64: unknown, bytesRead: unknown): Uint8Array {
   ) {
     throw new Error('Remote file read returned an invalid chunk')
   }
-  const binary = atob(contentBase64)
-  const bytes = new Uint8Array(binary.length)
-  for (let index = 0; index < binary.length; index += 1) {
-    bytes[index] = binary.charCodeAt(index)
-  }
+  const bytes = decodeBase64Bytes(contentBase64)
   if (bytes.length !== bytesRead) {
     throw new Error('Remote file read returned an invalid chunk')
   }

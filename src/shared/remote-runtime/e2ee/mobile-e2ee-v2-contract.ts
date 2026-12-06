@@ -1,5 +1,5 @@
 import { concatBytes } from './e2ee-byte-array'
-import { encodeBase64Bytes as encodeBase64 } from '../../text/base64-bytes'
+import { decodeBase64Bytes, encodeBase64Bytes as encodeBase64 } from '../../text/base64-bytes'
 
 export const MOBILE_E2EE_V2_PROTOCOL = 'orca-mobile-e2ee'
 export const MOBILE_E2EE_V2_TRANSCRIPT_DOMAIN = 'orca-mobile-e2ee/v2/transcript'
@@ -220,8 +220,7 @@ function decodeCanonicalBase64Bytes(value: unknown, length: number): Uint8Array 
     return null
   }
   try {
-    const binary = atob(value)
-    const bytes = Uint8Array.from(binary, (character) => character.charCodeAt(0))
+    const bytes = decodeBase64Bytes(value)
     return bytes.length === length && encodeBase64(bytes) === value ? bytes : null
   } catch {
     return null
