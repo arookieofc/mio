@@ -101,16 +101,21 @@ const chatSchema = lazyZodSchema(() =>
   })
 )
 
-export const BotChatTreeReadSchema: z.ZodType<BotChatTreeRead, unknown> = z.looseObject({
-  chats: salvagingArray(chatSchema),
-  workspaceChats: salvagingRecord(z.string(), z.string())
-})
+export const BotChatTreeReadSchema: z.ZodType<BotChatTreeRead, unknown> = lazyZodSchema(() =>
+  z.looseObject({
+    chats: salvagingArray(chatSchema),
+    workspaceChats: salvagingRecord(z.string(), z.string())
+  })
+)
 
 /** `bots.chats.search`'s answer; a newer host's chat shape drops a row, not the answer. */
-export const BotChatSearchResultSchema: z.ZodType<BotChatSearchResult, unknown> = z.looseObject({
-  chats: salvagingArray(chatSchema),
-  matches: salvagingArray(
-    z.looseObject({ chatId: z.string(), workerKeys: z.array(z.string()).nullable() })
-  ),
-  more: z.number()
-})
+export const BotChatSearchResultSchema: z.ZodType<BotChatSearchResult, unknown> = lazyZodSchema(
+  () =>
+    z.looseObject({
+      chats: salvagingArray(chatSchema),
+      matches: salvagingArray(
+        z.looseObject({ chatId: z.string(), workerKeys: z.array(z.string()).nullable() })
+      ),
+      more: z.number()
+    })
+)

@@ -15,17 +15,19 @@ export type MiodPreflightRuntimeIdentity = {
   runtimeVersion: string
 }
 
-export const miodProfilePreflightResponseSchema = z.object({
-  type: z.literal('mio_profile_state_ready'),
-  nonce: z.string().uuid(),
-  runtime: z.enum(MIOD_PREFLIGHT_RUNTIMES),
-  runtimeVersion: z.string().min(1),
-  artifactVersion: z.string().regex(/^\d+\.\d+\.\d+\+[a-f0-9]{12}$/),
-  sqliteVersion: z.string().min(1),
-  revision: z.number().int().positive(),
-  /** Daemon generations alive under the served data root, when asked; null when unverifiable. */
-  liveDaemonProtocols: z.array(z.number().int().positive()).nullable().optional()
-})
+export const miodProfilePreflightResponseSchema = z.lazy(() =>
+  z.object({
+    type: z.literal('mio_profile_state_ready'),
+    nonce: z.string().uuid(),
+    runtime: z.enum(MIOD_PREFLIGHT_RUNTIMES),
+    runtimeVersion: z.string().min(1),
+    artifactVersion: z.string().regex(/^\d+\.\d+\.\d+\+[a-f0-9]{12}$/),
+    sqliteVersion: z.string().min(1),
+    revision: z.number().int().positive(),
+    /** Daemon generations alive under the served data root, when asked; null when unverifiable. */
+    liveDaemonProtocols: z.array(z.number().int().positive()).nullable().optional()
+  })
+)
 
 export type MiodProfilePreflightResponse = z.infer<typeof miodProfilePreflightResponseSchema>
 

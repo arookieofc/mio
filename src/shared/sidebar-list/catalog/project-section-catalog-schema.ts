@@ -74,21 +74,23 @@ const PROJECT_GROUP_CREATED_FROM_ARMS = hostUnionArms<ProjectGroupCreatedFrom>({
   migration: true
 })
 
-export const ProjectGroupSchema = z.object({
-  id: z.string(),
-  name: z.string(),
-  parentPath: z.string().nullable(),
-  connectionId: salvagedOptional('connectionId', z.string().nullable()),
-  executionHostId: salvagedOptional('executionHostId', z.string().nullable()),
-  parentGroupId: z.string().nullable(),
-  createdFrom: z.enum(PROJECT_GROUP_CREATED_FROM_ARMS).catch('manual'),
-  tabOrder: z.number(),
-  rootProjectOrder: salvagedOptional('rootProjectOrder', z.number().finite()),
-  isCollapsed: z.boolean(),
-  color: z.string().nullable(),
-  createdAt: z.number(),
-  updatedAt: z.number()
-}) satisfies z.ZodType<ProjectGroup, unknown>
+export const ProjectGroupSchema = lazyZodSchema(() =>
+  z.object({
+    id: z.string(),
+    name: z.string(),
+    parentPath: z.string().nullable(),
+    connectionId: salvagedOptional('connectionId', z.string().nullable()),
+    executionHostId: salvagedOptional('executionHostId', z.string().nullable()),
+    parentGroupId: z.string().nullable(),
+    createdFrom: z.enum(PROJECT_GROUP_CREATED_FROM_ARMS).catch('manual'),
+    tabOrder: z.number(),
+    rootProjectOrder: salvagedOptional('rootProjectOrder', z.number().finite()),
+    isCollapsed: z.boolean(),
+    color: z.string().nullable(),
+    createdAt: z.number(),
+    updatedAt: z.number()
+  })
+) satisfies z.ZodType<ProjectGroup, unknown>
 
 export const ProjectSectionCatalogSchema = lazyZodSchema(() =>
   z.object({

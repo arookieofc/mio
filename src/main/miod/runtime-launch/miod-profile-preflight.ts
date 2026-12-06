@@ -170,7 +170,7 @@ async function readServedDaemonProtocols(servedUserDataPath: string): Promise<nu
 
 async function readInstalledVersion(directory: string): Promise<string> {
   try {
-    return miodProfilePreflightResponseSchema.shape.artifactVersion.parse(
+    return miodProfilePreflightResponseSchema.unwrap().shape.artifactVersion.parse(
       (await readFile(join(directory, MIOD_VERSION_FILENAME), 'utf8')).trim()
     )
   } catch (cause) {

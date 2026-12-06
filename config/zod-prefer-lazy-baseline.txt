@@ -1,15 +1,3 @@
 # Eager top-level Zod v4 schema constructions per file in src/main and src/shared.
 # This is a RATCHET: counts may only go DOWN. Wrap schemas in `lazyZodSchema(() => ...)` instead.
 # Prune after a fix: pnpm check:zod-prefer-lazy-ratchet --prune
-1 src/shared/attachment-text/attachment-text-source.ts
-2 src/shared/bots/bot-chat-tree-schema.ts
-1 src/shared/bots/bot-proposal.ts
-1 src/shared/remote-runtime/host-status/runtime-host-descriptor.ts
-1 src/shared/remote-runtime/host-store/runtime-environment-sidecar.ts
-1 src/shared/remote-runtime/miod-distribution/miod-profile-preflight.ts
-2 src/shared/settings/host-owned-settings.ts
-1 src/shared/sidebar-list/catalog/project-section-catalog-schema.ts
-1 src/shared/sidebar-list/feed/sidebar-feed-domains.ts
-3 src/shared/telemetry/schemas/telemetry-repository-event-schemas.ts
-1 src/shared/workspace-session/client-hosted-browser-close-intent.ts
-2 src/shared/workspace-session/workspace-session-close-intent-schema.ts
