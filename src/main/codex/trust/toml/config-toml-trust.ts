@@ -21,6 +21,7 @@ import {
 } from './config-toml-hook-trust-read'
 
 import { observe } from '../../configuration/codex-path-observation'
+import { stripByteOrderMark as stripLeadingBom } from '../../../../shared/text/byte-order-mark'
 import '../../configuration/toml/config-toml-syntax'
 
 export type CodexEventLabel =
@@ -213,6 +214,4 @@ function readTomlFile(configPath: string): string {
   return stripLeadingBom(readFileSync(configPath, 'utf-8'))
 }
 
-export function stripLeadingBom(content: string): string {
-  return content.charCodeAt(0) === 0xfeff ? content.slice(1) : content
-}
+export { stripLeadingBom }

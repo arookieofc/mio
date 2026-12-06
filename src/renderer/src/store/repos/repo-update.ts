@@ -3,17 +3,13 @@ import type { AppState } from '../types'
 import type { Repo } from '../../../../shared/repository/repo-types'
 import { sanitizeRepoIcon } from '../../../../shared/repository/appearance/repo-icon'
 import { normalizeRepoBadgeColor } from '../../../../shared/repository/appearance/repo-badge-color'
-import { normalizeGhAccountBinding } from '../../../../shared/github/accounts/account-binding'
 import { normalizeJiraProjectReference } from '../../../../shared/jira/jira-project-reference'
 import { sanitizeAgentWorkspaceTrustDecision } from '../../../../shared/agent-launch/permissions/agent-workspace-trust-decision'
 import { findRepoForHost, repoMatchesHostIdentity } from './repo-host-identity'
 import { getRepoHostIdentityForParts } from '../../../../shared/repository/repo-host-identity'
 import { callRuntimeRpc } from '../../runtime/rpc/calls/runtime-rpc-call'
 import { getRepoExecutionHostId } from '../../../../shared/execution-host/execution-host'
-import {
-  normalizeCustomWorktreeVisibilitySources,
-  normalizeWorktreeVisibilitySourcePreferences
-} from '../../../../shared/worktree/visibility/visibility-sources'
+import { sanitizeRepoVisibilityUpdates } from '../../../../shared/repository/repo-update-sanitizers'
 import type { RepoSlice, RepoUpdate } from './repo-state'
 import { adoptFromEndpoint } from '../host-catalog/endpoint-catalog-adoption'
 import { getProjectSetupRuntimeTarget } from '../projects/project-host-routing'
@@ -63,35 +59,7 @@ export function sanitizeRepoUpdate(updates: RepoUpdate): RepoUpdate {
   ) {
     delete sanitized.agentWorkspaceTrust
   }
-  if ('ghAccount' in sanitized && sanitized.ghAccount != null) {
-    const normalized = normalizeGhAccountBinding(sanitized.ghAccount)
-    if (!normalized) {
-      delete sanitized.ghAccount
-    } else {
-      sanitized.ghAccount = normalized
-    }
-  }
-  if ('customWorktreeVisibilitySources' in sanitized) {
-    const sources = normalizeCustomWorktreeVisibilitySources(
-      sanitized.customWorktreeVisibilitySources
-    )
-    if (!sources) {
-      delete sanitized.customWorktreeVisibilitySources
-    } else {
-      sanitized.customWorktreeVisibilitySources = sources
-    }
-  }
-  if ('worktreeVisibilitySourcePreferences' in sanitized) {
-    const preferences = normalizeWorktreeVisibilitySourcePreferences(
-      sanitized.worktreeVisibilitySourcePreferences
-    )
-    if (!preferences) {
-      delete sanitized.worktreeVisibilitySourcePreferences
-    } else {
-      sanitized.worktreeVisibilitySourcePreferences = preferences
-    }
-  }
-  return sanitized
+  return sanitizeRepoVisibilityUpdates(sanitized)
 }
 
 export const updateRepoChainsByStore = new WeakMap<() => AppState, Map<string, Promise<boolean>>>()

@@ -1,4 +1,5 @@
 import type { ExecutionHostId } from '../../shared/execution-host/execution-host'
+import { errorMessage as apiErrorMessage } from '../../shared/errors/error-message'
 import { hostedReviewSshConnectionId } from '../source-control/hosted-review-execution-host'
 import {
   hostedReviewAlreadyExists,
@@ -37,10 +38,6 @@ export async function isBitbucketReviewCreationAuthenticated(): Promise<boolean>
 
 function encodedRepoPath(repo: BitbucketRepoRef): string {
   return `${encodeURIComponent(repo.workspace)}/${encodeURIComponent(repo.repoSlug)}`
-}
-
-function apiErrorMessage(error: unknown): string {
-  return error instanceof Error ? error.message : String(error)
 }
 
 function classifyCreateError(error: unknown): CreateHostedReviewResult {

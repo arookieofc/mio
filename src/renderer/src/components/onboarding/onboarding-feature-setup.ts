@@ -2,6 +2,7 @@ import type {
   ComputerUsePermissionSetupResult,
   ComputerUsePermissionStatusResult
 } from '../../../../shared/computer/computer-use-permissions-types'
+import { errorMessage as formatFeatureSetupError } from '../../../../shared/errors/error-message'
 import {
   COMPUTER_USE_SKILL_NAME,
   MIO_LINEAR_SKILL_NAME,
@@ -213,8 +214,4 @@ export async function runOnboardingFeatureSetup(
   }
 
   return { selectedIds, skillNames, computerUsePermissionsOpened, warnings }
-}
-
-function formatFeatureSetupError(error: unknown): string {
-  return error instanceof Error ? error.message : String(error)
 }

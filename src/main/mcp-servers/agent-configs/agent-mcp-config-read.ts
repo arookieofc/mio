@@ -22,6 +22,7 @@ import {
   type McpConfigAgent
 } from './agent-mcp-config-locations'
 import { readAgentConfigText } from './agent-config-file-write'
+import { stripByteOrderMark } from '../../../shared/text/byte-order-mark'
 
 export type AgentMcpConfigSource = AgentMcpConfigLocation & {
   /** The key path of the entry itself in the file. */
@@ -55,7 +56,7 @@ export function parseAgentMcpConfigText(
   text: string,
   format: AgentMcpConfigLocation['format']
 ): Record<string, unknown> | null {
-  const body = text.charCodeAt(0) === 0xfeff ? text.slice(1) : text
+  const body = stripByteOrderMark(text)
   if (format === 'toml') {
     try {
       return record(parseToml(body))

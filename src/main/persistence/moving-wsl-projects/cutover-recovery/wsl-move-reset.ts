@@ -11,6 +11,7 @@ import type {
   MiodMigrationCatalogReferenceAbortResult,
   MiodMigrationCatalogState
 } from '../../../../shared/miod-migration/miod-migration-manifest'
+import { errorMessage as describe } from '../../../../shared/errors/error-message'
 import {
   WSL_MOVE_CUTOVER_PHASES,
   type WslMoveCutover,
@@ -182,8 +183,4 @@ function recordCommitted(context: WslMoveResetContext, cutover: WslMoveCutover):
   }
   writeWslMoveCutover(context.userDataPath, committed)
   return committed
-}
-
-function describe(error: unknown): string {
-  return error instanceof Error ? error.message : String(error)
 }

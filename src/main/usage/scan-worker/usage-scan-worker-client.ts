@@ -1,4 +1,5 @@
 import { UsageScanRequestScheduler } from '../usage-scan-request-scheduler'
+import { errorMessage as message } from '../../../shared/errors/error-message'
 import type { WorkerThreadFactory } from '../../worker-threads/worker-thread-transport'
 import type { ClaudeUsageDailyAggregate, ClaudeUsageSession } from '../../claude-usage/types'
 import type { CodexUsageDailyAggregate, CodexUsageSession } from '../../codex-usage/types'
@@ -83,10 +84,6 @@ export class UsageScanWorkerClient {
     }
     return response.value
   }
-}
-
-function message(error: unknown): string {
-  return error instanceof Error ? error.message : String(error)
 }
 
 /** A response for the wrong provider means the worker and client disagree on the protocol. */

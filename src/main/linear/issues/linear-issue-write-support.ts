@@ -1,4 +1,6 @@
 import type { LinearClient } from '@linear/sdk'
+export { errorMessage as linearWriteMessage } from '../../../shared/errors/error-message'
+import { errorMessage as linearWriteMessage } from '../../../shared/errors/error-message'
 import { createLinearClient } from '../requests/linear-sdk'
 import { acquire, release } from '../requests/linear-request-concurrency'
 import { clearToken } from '../accounts/linear-token-store'
@@ -56,10 +58,6 @@ export type LinearAttachmentWriteRecord = {
   url: string
   issue: { id: string; identifier: string; url: string }
 }
-export function linearWriteMessage(error: unknown): string {
-  return error instanceof Error ? error.message : String(error)
-}
-
 function isDuplicateIdError(error: unknown): boolean {
   const message = linearWriteMessage(error).toLowerCase()
   return (

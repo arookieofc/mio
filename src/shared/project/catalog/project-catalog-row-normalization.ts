@@ -1,4 +1,5 @@
 import { isRecord } from '../../validation/is-record'
+import { isFiniteNumber as isTimestamp } from '../../validation/is-finite-number'
 import { LOCAL_EXECUTION_HOST_ID } from '../../execution-host/execution-host'
 import type { Project, ProjectHostSetup } from '../project-types'
 
@@ -8,11 +9,6 @@ import type { Project, ProjectHostSetup } from '../project-types'
 
 function isString(value: unknown): value is string {
   return typeof value === 'string'
-}
-
-// Why 0 and not now(): the catalog merge already reads 0 as "timestamp unknown", not as the epoch.
-function isTimestamp(value: unknown): value is number {
-  return typeof value === 'number' && Number.isFinite(value)
 }
 
 function stringValue(value: unknown, fallback = ''): string {

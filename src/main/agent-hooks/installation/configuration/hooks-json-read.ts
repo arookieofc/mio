@@ -1,4 +1,5 @@
 import { readObservedFileSync as readFileSync } from '../../../filesystem/file-content-observation'
+import { stripByteOrderMark } from '../../../../shared/text/byte-order-mark'
 
 import { isDefinitiveAbsence } from '../../../../shared/errors/definitive-filesystem-absence'
 import { isRecord } from '../../../../shared/validation/is-record'
@@ -14,7 +15,7 @@ export type HooksJsonSnapshot = {
 
 export function parseHooksJsonText(raw: string): HooksConfig | null {
   // JSON.parse rejects a decoded UTF-8 BOM.
-  const content = raw.charCodeAt(0) === 0xfeff ? raw.slice(1) : raw
+  const content = stripByteOrderMark(raw)
   try {
     const parsed = JSON.parse(content)
     return isPlainObject(parsed) ? parsed : null

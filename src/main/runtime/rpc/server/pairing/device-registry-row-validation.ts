@@ -7,6 +7,7 @@ import { isExchangeDeviceToken } from '../../../../../shared/remote-runtime/pair
 import { RUNTIME_DEVICE_GRANTS, type RuntimeDeviceGrant } from '../../callers/rpc-method-permission'
 import { isRecord } from '../../../../../shared/agent-status/child-work/agent-status-child-work-value-guards'
 import { NETWORK_SOURCE_CLASSES } from '../../transports/websocket/source-admission/network-source-class'
+import { isFiniteNumber as isTimestamp } from '../../../../../shared/validation/is-finite-number'
 
 const GRANTABLE: ReadonlySet<string> = new Set(RUNTIME_DEVICE_GRANTS)
 
@@ -41,10 +42,6 @@ export function validRelayBinding(
           : {})
       }
     : undefined
-}
-
-function isTimestamp(value: unknown): value is number {
-  return typeof value === 'number' && Number.isFinite(value)
 }
 
 /** Null for a row without a usable identity; the caller must treat the registry as doubtful. */

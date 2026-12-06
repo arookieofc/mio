@@ -4,23 +4,18 @@ import { parseDocument } from 'yaml'
 import { MAX_MIO_YAML_ALIAS_COUNT } from './mio-yaml-file-limit'
 import { isMioYamlConversionWithinLimit } from './mio-yaml-merge-expansion'
 import { asRecord } from '../records/as-record'
+import { stripByteOrderMark } from '../text/byte-order-mark'
 
 // Data-only parsers: imports never evaluate repo content, they only read values out of it.
 
 export { asRecord }
-
-// Editors on Windows often save a BOM, which the parsers otherwise report as an error.
-// A charCode check, not a regex literal: bundlers emit that as a raw BOM, which the miod bundle rejects.
-function withoutByteOrderMark(content: string): string {
-  return content.charCodeAt(0) === 0xfeff ? content.slice(1) : content
-}
 
 export function parseJsonObject(content: string | null): Record<string, unknown> | null {
   if (!content) {
     return null
   }
   try {
-    return asRecord(JSON.parse(withoutByteOrderMark(content)))
+    return asRecord(JSON.parse(stripByteOrderMark(content)))
   } catch {
     return null
   }
@@ -33,7 +28,7 @@ export function parseJsoncObject(content: string | null): Record<string, unknown
   }
   try {
     const errors: ParseError[] = []
-    const value: unknown = parseJsonc(withoutByteOrderMark(content), errors, {
+    const value: unknown = parseJsonc(stripByteOrderMark(content), errors, {
       allowTrailingComma: true,
       disallowComments: false
     })
