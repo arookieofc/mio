@@ -1,0 +1,86 @@
+# Upstream #54943 (2026-12-04) protected parent worktrees during worker
+# starts and gated worktree removal behind that worker-lifecycle machinery:
+# guarded-workspace-removal pinned the target, marked parents for the
+# duration of a removal (markWorkspaceWorkerRemoval), admitted worker
+# starts only outside removals (admitWorkspaceWorker,
+# withRevalidatedWorkerScope, lifecycleWorkspaceKey, workerWorkspaceScope,
+# executionHostOfScope, WorkspaceRef, assertWorkerWorkspaceCurrent),
+# registered the removal as WORKTREE_REMOVE_METHOD, negotiated host support
+# via WORKTREE_CHILD_WORKER_GUARD_RUNTIME_CAPABILITY and
+# WORKTREE_REMOVE_CALLER_GUARD_RUNTIME_CAPABILITY with a guardChildWorkers
+# wire field, reported detached children as detachedChildWorktreeIds in a
+# WorktreeRemovalReceipt, and refused `worktree rm` when the requesting
+# terminal or session itself ran inside the target workspace
+# (WorktreeRemovalCaller, worktreeRemovalCallerConflict, LiveWorkerLocation,
+# assertWorktreeRemovalCallerOutside, resolveWorktreeRemovalCaller,
+# prepareWorktreeRemovalCaller). One stale context-only dispatch_contexts
+# row then blocked `worktree rm` without --force, and #57435 reverted the
+# whole change ~3.5h later with a regression test (worktree-rm-stale-dispatch)
+# that removes a worktree while exactly such a stale row exists. No re-land
+# of the guard since; upstream did re-land the standalone caller refusal,
+# so refuseRemovalFromOwnTerminal and
+# WORKTREE_REMOVE_BRANCH_POLICY_RUNTIME_CAPABILITY are live again and stay
+# valid. The worker-dispatch liveness projection the guard consulted is
+# already flagged by no-live-workers-by-worktree. The pre-existing
+# removal-target resolution the revert restored (resolveWorktreeRemovalTarget,
+# RuntimeWorktreeRemovalTarget, resolveRuntimeWorktreeRemovalTarget,
+# resolveWorktreeRemovalRepoOwner) and the scan-index helpers re-inlined by
+# the revert (scanRowIndex, scanRowsWithIds, ScanRowIndex) also stay valid,
+# as do the surviving lookalikes (WORKTREE_METHODS, RemoveWorktreeResult,
+# composeWorktreeId, hostWorktreeTarget, defineMethod, readLiveWorkerSessions,
+# listLiveWorkers, worktreeIdsEqual, getWorkspaceReferenceIdentity,
+# parseWorkspaceReferenceUrl). Matching is by name in any syntactic shape:
+# declarations, annotations, bare or member accesses, imports, property
+# keys, shorthands, destructuring, type aliases and type members. The TSX
+# document below mirrors the TypeScript one; keep them in sync.
+id: no-guarded-workspace-removal
+language: typescript
+severity: error
+message: 'Upstream #54943 gated worktree removal behind a worker-lifecycle guard (parent markers, start admission, caller-in-target refusal, child-worker capability negotiation) and #57435 reverted it ~3.5h later because one stale context-only dispatch_contexts row blocked `worktree rm` without --force (regression test included, no re-land since). These names mean the removal guard is being rebuilt — make removal tolerate stale dispatch bookkeeping before re-landing it; the separately re-landed refuseRemovalFromOwnTerminal stays valid.'
+note: 'If this is a deliberate re-land of the guard, add `// ast-grep-ignore: no-guarded-workspace-removal -- <reason>` above the match.'
+files:
+  - src/main/**
+  - src/shared/**
+  - src/cli/**
+ignores:
+  - '**/*.test.*'
+  - '**/*.test-fixtures.*'
+  - '**/*.test-support.*'
+rule:
+  any:
+    - kind: identifier
+      regex: '^(guardedWorkspaceRemoval|WORKTREE_REMOVE_METHOD|LiveWorkerLocation|WorkspaceRef|executionHostOfScope|lifecycleWorkspaceKey|workerWorkspaceScope|markWorkspaceWorkerRemoval|admitWorkspaceWorker|withRevalidatedWorkerScope|WorktreeRemovalCaller|worktreeRemovalCallerConflict|assertWorkerWorkspaceCurrent|detachedChildWorktreeIds|WORKTREE_CHILD_WORKER_GUARD_RUNTIME_CAPABILITY|WORKTREE_REMOVE_CALLER_GUARD_RUNTIME_CAPABILITY|assertWorktreeRemovalCallerOutside|resolveWorktreeRemovalCaller|prepareWorktreeRemovalCaller|WorktreeRemovalReceipt|guardChildWorkers)$'
+    - kind: property_identifier
+      regex: '^(guardedWorkspaceRemoval|WORKTREE_REMOVE_METHOD|LiveWorkerLocation|WorkspaceRef|executionHostOfScope|lifecycleWorkspaceKey|workerWorkspaceScope|markWorkspaceWorkerRemoval|admitWorkspaceWorker|withRevalidatedWorkerScope|WorktreeRemovalCaller|worktreeRemovalCallerConflict|assertWorkerWorkspaceCurrent|detachedChildWorktreeIds|WORKTREE_CHILD_WORKER_GUARD_RUNTIME_CAPABILITY|WORKTREE_REMOVE_CALLER_GUARD_RUNTIME_CAPABILITY|assertWorktreeRemovalCallerOutside|resolveWorktreeRemovalCaller|prepareWorktreeRemovalCaller|WorktreeRemovalReceipt|guardChildWorkers)$'
+    - kind: shorthand_property_identifier
+      regex: '^(guardedWorkspaceRemoval|WORKTREE_REMOVE_METHOD|LiveWorkerLocation|WorkspaceRef|executionHostOfScope|lifecycleWorkspaceKey|workerWorkspaceScope|markWorkspaceWorkerRemoval|admitWorkspaceWorker|withRevalidatedWorkerScope|WorktreeRemovalCaller|worktreeRemovalCallerConflict|assertWorkerWorkspaceCurrent|detachedChildWorktreeIds|WORKTREE_CHILD_WORKER_GUARD_RUNTIME_CAPABILITY|WORKTREE_REMOVE_CALLER_GUARD_RUNTIME_CAPABILITY|assertWorktreeRemovalCallerOutside|resolveWorktreeRemovalCaller|prepareWorktreeRemovalCaller|WorktreeRemovalReceipt|guardChildWorkers)$'
+    - kind: shorthand_property_identifier_pattern
+      regex: '^(guardedWorkspaceRemoval|WORKTREE_REMOVE_METHOD|LiveWorkerLocation|WorkspaceRef|executionHostOfScope|lifecycleWorkspaceKey|workerWorkspaceScope|markWorkspaceWorkerRemoval|admitWorkspaceWorker|withRevalidatedWorkerScope|WorktreeRemovalCaller|worktreeRemovalCallerConflict|assertWorkerWorkspaceCurrent|detachedChildWorktreeIds|WORKTREE_CHILD_WORKER_GUARD_RUNTIME_CAPABILITY|WORKTREE_REMOVE_CALLER_GUARD_RUNTIME_CAPABILITY|assertWorktreeRemovalCallerOutside|resolveWorktreeRemovalCaller|prepareWorktreeRemovalCaller|WorktreeRemovalReceipt|guardChildWorkers)$'
+    - kind: type_identifier
+      regex: '^(guardedWorkspaceRemoval|WORKTREE_REMOVE_METHOD|LiveWorkerLocation|WorkspaceRef|executionHostOfScope|lifecycleWorkspaceKey|workerWorkspaceScope|markWorkspaceWorkerRemoval|admitWorkspaceWorker|withRevalidatedWorkerScope|WorktreeRemovalCaller|worktreeRemovalCallerConflict|assertWorkerWorkspaceCurrent|detachedChildWorktreeIds|WORKTREE_CHILD_WORKER_GUARD_RUNTIME_CAPABILITY|WORKTREE_REMOVE_CALLER_GUARD_RUNTIME_CAPABILITY|assertWorktreeRemovalCallerOutside|resolveWorktreeRemovalCaller|prepareWorktreeRemovalCaller|WorktreeRemovalReceipt|guardChildWorkers)$'
+---
+id: no-guarded-workspace-removal-tsx
+language: tsx
+severity: error
+message: 'Upstream #54943 gated worktree removal behind a worker-lifecycle guard (parent markers, start admission, caller-in-target refusal, child-worker capability negotiation) and #57435 reverted it ~3.5h later because one stale context-only dispatch_contexts row blocked `worktree rm` without --force (regression test included, no re-land since). These names mean the removal guard is being rebuilt — make removal tolerate stale dispatch bookkeeping before re-landing it; the separately re-landed refuseRemovalFromOwnTerminal stays valid.'
+note: 'If this is a deliberate re-land of the guard, add `// ast-grep-ignore: no-guarded-workspace-removal-tsx -- <reason>` above the match.'
+files:
+  - src/main/**
+  - src/shared/**
+  - src/cli/**
+ignores:
+  - '**/*.test.*'
+  - '**/*.test-fixtures.*'
+  - '**/*.test-support.*'
+rule:
+  any:
+    - kind: identifier
+      regex: '^(guardedWorkspaceRemoval|WORKTREE_REMOVE_METHOD|LiveWorkerLocation|WorkspaceRef|executionHostOfScope|lifecycleWorkspaceKey|workerWorkspaceScope|markWorkspaceWorkerRemoval|admitWorkspaceWorker|withRevalidatedWorkerScope|WorktreeRemovalCaller|worktreeRemovalCallerConflict|assertWorkerWorkspaceCurrent|detachedChildWorktreeIds|WORKTREE_CHILD_WORKER_GUARD_RUNTIME_CAPABILITY|WORKTREE_REMOVE_CALLER_GUARD_RUNTIME_CAPABILITY|assertWorktreeRemovalCallerOutside|resolveWorktreeRemovalCaller|prepareWorktreeRemovalCaller|WorktreeRemovalReceipt|guardChildWorkers)$'
+    - kind: property_identifier
+      regex: '^(guardedWorkspaceRemoval|WORKTREE_REMOVE_METHOD|LiveWorkerLocation|WorkspaceRef|executionHostOfScope|lifecycleWorkspaceKey|workerWorkspaceScope|markWorkspaceWorkerRemoval|admitWorkspaceWorker|withRevalidatedWorkerScope|WorktreeRemovalCaller|worktreeRemovalCallerConflict|assertWorkerWorkspaceCurrent|detachedChildWorktreeIds|WORKTREE_CHILD_WORKER_GUARD_RUNTIME_CAPABILITY|WORKTREE_REMOVE_CALLER_GUARD_RUNTIME_CAPABILITY|assertWorktreeRemovalCallerOutside|resolveWorktreeRemovalCaller|prepareWorktreeRemovalCaller|WorktreeRemovalReceipt|guardChildWorkers)$'
+    - kind: shorthand_property_identifier
+      regex: '^(guardedWorkspaceRemoval|WORKTREE_REMOVE_METHOD|LiveWorkerLocation|WorkspaceRef|executionHostOfScope|lifecycleWorkspaceKey|workerWorkspaceScope|markWorkspaceWorkerRemoval|admitWorkspaceWorker|withRevalidatedWorkerScope|WorktreeRemovalCaller|worktreeRemovalCallerConflict|assertWorkerWorkspaceCurrent|detachedChildWorktreeIds|WORKTREE_CHILD_WORKER_GUARD_RUNTIME_CAPABILITY|WORKTREE_REMOVE_CALLER_GUARD_RUNTIME_CAPABILITY|assertWorktreeRemovalCallerOutside|resolveWorktreeRemovalCaller|prepareWorktreeRemovalCaller|WorktreeRemovalReceipt|guardChildWorkers)$'
+    - kind: shorthand_property_identifier_pattern
+      regex: '^(guardedWorkspaceRemoval|WORKTREE_REMOVE_METHOD|LiveWorkerLocation|WorkspaceRef|executionHostOfScope|lifecycleWorkspaceKey|workerWorkspaceScope|markWorkspaceWorkerRemoval|admitWorkspaceWorker|withRevalidatedWorkerScope|WorktreeRemovalCaller|worktreeRemovalCallerConflict|assertWorkerWorkspaceCurrent|detachedChildWorktreeIds|WORKTREE_CHILD_WORKER_GUARD_RUNTIME_CAPABILITY|WORKTREE_REMOVE_CALLER_GUARD_RUNTIME_CAPABILITY|assertWorktreeRemovalCallerOutside|resolveWorktreeRemovalCaller|prepareWorktreeRemovalCaller|WorktreeRemovalReceipt|guardChildWorkers)$'
+    - kind: type_identifier
+      regex: '^(guardedWorkspaceRemoval|WORKTREE_REMOVE_METHOD|LiveWorkerLocation|WorkspaceRef|executionHostOfScope|lifecycleWorkspaceKey|workerWorkspaceScope|markWorkspaceWorkerRemoval|admitWorkspaceWorker|withRevalidatedWorkerScope|WorktreeRemovalCaller|worktreeRemovalCallerConflict|assertWorkerWorkspaceCurrent|detachedChildWorktreeIds|WORKTREE_CHILD_WORKER_GUARD_RUNTIME_CAPABILITY|WORKTREE_REMOVE_CALLER_GUARD_RUNTIME_CAPABILITY|assertWorktreeRemovalCallerOutside|resolveWorktreeRemovalCaller|prepareWorktreeRemovalCaller|WorktreeRemovalReceipt|guardChildWorkers)$'
