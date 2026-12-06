@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs'
+import { readFile } from 'node:fs/promises'
 import {
   parseLinuxStartTicks,
   readBootIdentity
@@ -20,7 +20,7 @@ export async function readCurrentDaemonReadyIdentity(
     return identity
   }
   try {
-    const linuxStartTicks = parseLinuxStartTicks(readFileSync('/proc/self/stat', 'utf8'))
+    const linuxStartTicks = parseLinuxStartTicks(await readFile('/proc/self/stat', 'utf8'))
     const bootId = await readBootIdentity()
     return linuxStartTicks && bootId ? { ...identity, linuxStartTicks, bootId } : identity
   } catch {
@@ -36,7 +36,7 @@ export async function readDaemonProcessIncarnation(
     return null
   }
   try {
-    const linuxStartTicks = parseLinuxStartTicks(readFileSync(`/proc/${pid}/stat`, 'utf8'))
+    const linuxStartTicks = parseLinuxStartTicks(await readFile(`/proc/${pid}/stat`, 'utf8'))
     const bootId = await readBootIdentity()
     return linuxStartTicks && bootId ? { linuxStartTicks, bootId } : null
   } catch {

@@ -1,4 +1,4 @@
-import { lstatSync, readFileSync, rmSync } from 'node:fs'
+import { lstat, readFile, rm } from 'node:fs/promises'
 import { join } from 'node:path'
 import { z } from 'zod'
 import { lazyZodSchema } from '../../shared/schema/lazy-zod-schema'
@@ -22,8 +22,8 @@ const credential = lazyZodSchema(() =>
   ])
 )
 
-function requireRegularFile(path: string): void {
-  const stat = lstatSync(path)
+async function requireRegularFile(path: string): Promise<void> {
+  const stat = await lstat(path)
   if (!stat.isFile() || stat.isSymbolicLink() || stat.size > 16 * 1024 * 1024) {
     throw new Error('Credential capture requires a regular file smaller than 16 MiB.')
   }
@@ -89,8 +89,8 @@ export async function captureDataAccountCredentials(
 ): Promise<string[]> {
   if (provider === 'devin') {
     const source = join(sourceDataHome, 'devin', 'credentials.toml')
-    requireRegularFile(source)
-    const content = readFileSync(source, 'utf8')
+    await requireRegularFile(source)
+    const content = await readFile(source, 'utf8')
     let parsed: unknown
     try {
       parsed = parse(content)
@@ -107,7 +107,7 @@ export async function captureDataAccountCredentials(
   }
 
   const databasePath = join(sourceDataHome, 'opencode', 'opencode.db')
-  requireRegularFile(databasePath)
+  await requireRegularFile(databasePath)
   const database = new SyncDatabase(databasePath, {
     readonly: true,
     fileMustExist: true,
@@ -123,7 +123,7 @@ export async function captureDataAccountCredentials(
     }
     await database.backup(destination)
     // Source writes can race backup; publish only after validating the completed private snapshot.
-    requireRegularFile(destination)
+    await requireRegularFile(destination)
     const snapshot = new SyncDatabase(destination, { readonly: true, fileMustExist: true })
     try {
       return auditOpenCodeCredentials(snapshot)
@@ -133,7 +133,7 @@ export async function captureDataAccountCredentials(
   } catch (error) {
     if (snapshotCreated) {
       for (const path of [destination, `${destination}-wal`, `${destination}-shm`]) {
-        rmSync(path, { force: true })
+        await rm(path, { force: true })
       }
     }
     throw error

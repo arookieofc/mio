@@ -1,8 +1,7 @@
 // Verify/start in staging, then publish by rename; commit precedes cleanup so later failures cannot undo installation.
 
 import { randomUUID } from 'node:crypto'
-import { existsSync } from 'node:fs'
-import { chmod, lstat, mkdir, rename, rm, statfs } from 'node:fs/promises'
+import { access, chmod, lstat, mkdir, rename, rm, statfs } from 'node:fs/promises'
 import { basename, dirname, join } from 'node:path'
 import { renameFileWithWindowsRetryAsync } from '../../shared/file-write/windows-retry-file-operations'
 import {
@@ -57,12 +56,21 @@ export type RuntimeReleaseInstall = {
   commit: () => void
 }
 
+async function pathExists(path: string): Promise<boolean> {
+  try {
+    await access(path)
+    return true
+  } catch {
+    return false
+  }
+}
+
 export async function installRuntimeRelease(input: RuntimeReleaseInstall): Promise<void> {
   const { agent, root, pin, signal, publish } = input
   const { label } = input.runtime
   const folder = join(root, pin.version)
   await mkdir(root, { recursive: true })
-  if (existsSync(folder)) {
+  if (await pathExists(folder)) {
     const receiptCurrent = (): boolean =>
       resolveInstalledRuntimeRelease(root, pin).release?.current === true
     publish({ phase: 'verifying' })
@@ -155,7 +163,7 @@ export async function installRuntimeRelease(input: RuntimeReleaseInstall): Promi
     await verifyMembers(release, pin, label, signal)
     await validate(input, release)
     await writeRuntimeReleaseReceipt(release, pin)
-    if (existsSync(folder)) {
+    if (await pathExists(folder)) {
       await publishRename(folder, join(staging, 'damaged'), signal)
     }
     await publishRename(release, folder, signal)

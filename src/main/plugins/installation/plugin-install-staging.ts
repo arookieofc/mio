@@ -1,5 +1,4 @@
-import { existsSync } from 'node:fs'
-import { mkdir, realpath, rm } from 'node:fs/promises'
+import { access, mkdir, realpath, rm } from 'node:fs/promises'
 import { join, relative, resolve, sep } from 'node:path'
 import {
   PLUGIN_MANIFEST_FILENAME,
@@ -192,14 +191,19 @@ export async function installStagedPluginTree(input: {
   const pluginKey = sourceInspection.pluginKey
   const pluginDir = join(input.pluginsDir, pluginKey)
   const versionDir = join(pluginDir, sourceInspection.contentHash)
-  if (existsSync(versionDir) && input.repairCorruptedVersion) {
+  const pathExists = (path: string): Promise<boolean> =>
+    access(path).then(
+      () => true,
+      () => false
+    )
+  if ((await pathExists(versionDir)) && input.repairCorruptedVersion) {
     const existingHash = await hashPluginTree(versionDir)
     if (!existingHash.ok || existingHash.hash !== sourceInspection.contentHash) {
       // Release-index-verified bundled bytes can repair damaged immutable installs.
       await rm(versionDir, { recursive: true, force: true })
     }
   }
-  if (!existsSync(versionDir)) {
+  if (!(await pathExists(versionDir))) {
     const stagedVersionDir = `${versionDir}.staging`
     try {
       await rm(stagedVersionDir, { recursive: true, force: true })

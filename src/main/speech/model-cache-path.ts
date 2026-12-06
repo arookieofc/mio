@@ -1,6 +1,5 @@
 import { createHash } from 'node:crypto'
-import { existsSync } from 'node:fs'
-import { mkdir, readdir, rename, stat } from 'node:fs/promises'
+import { access, mkdir, readdir, rename, stat } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
 import { copyPath } from '../../shared/copy-path'
 
@@ -64,6 +63,15 @@ export function getSpeechModelCacheDirCandidates(
   return [...candidates, { modelsDir: requestedModelsDir, migrationSourceDir: null }]
 }
 
+async function pathExists(path: string): Promise<boolean> {
+  try {
+    await access(path)
+    return true
+  } catch {
+    return false
+  }
+}
+
 async function copyMissingCacheEntry(sourcePath: string, targetPath: string): Promise<void> {
   const sourceStat = await stat(sourcePath)
   if (sourceStat.isDirectory()) {
@@ -74,7 +82,7 @@ async function copyMissingCacheEntry(sourcePath: string, targetPath: string): Pr
     return
   }
 
-  if (existsSync(targetPath)) {
+  if (await pathExists(targetPath)) {
     return
   }
 
@@ -88,7 +96,7 @@ export async function migrateSpeechModelCacheIfNeeded(
   sourceDir: string | null,
   targetDir: string
 ): Promise<void> {
-  if (!sourceDir || resolve(sourceDir) === resolve(targetDir) || !existsSync(sourceDir)) {
+  if (!sourceDir || resolve(sourceDir) === resolve(targetDir) || !(await pathExists(sourceDir))) {
     return
   }
 

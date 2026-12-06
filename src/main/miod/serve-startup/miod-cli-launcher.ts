@@ -1,6 +1,5 @@
 import { randomUUID } from 'node:crypto'
-import { chmod, mkdir, readFile, readdir, rename, rm } from 'node:fs/promises'
-import { existsSync } from 'node:fs'
+import { access, chmod, mkdir, readFile, readdir, rename, rm } from 'node:fs/promises'
 import { join } from 'node:path'
 import {
   MIOD_CLI_ENTRY_FILENAME,
@@ -26,7 +25,11 @@ export async function prepareMiodCliLauncher(): Promise<void> {
   const installRoot = resolveMiodInstallRoot()
   const entry = join(installRoot, ...MIOD_CLI_ENTRY_FILENAME.split('/'))
   // Older slots and source-only runs may lack the CLI.
-  if (!existsSync(entry)) {
+  const entryExists = await access(entry).then(
+    () => true,
+    () => false
+  )
+  if (!entryExists) {
     return
   }
   const userDataPath = resolveUserDataPath()
@@ -62,7 +65,11 @@ async function prepareWindowsLauncher(
   binDir: string
 ): Promise<string | null> {
   const source = join(installRoot, ...MIOD_WINDOWS_CLI_LAUNCHER_FILENAME.split('/'))
-  if (!existsSync(source)) {
+  const sourceExists = await access(source).then(
+    () => true,
+    () => false
+  )
+  if (!sourceExists) {
     return null
   }
   const path = join(binDir, 'mio.exe')
