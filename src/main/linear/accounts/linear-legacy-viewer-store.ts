@@ -1,45 +1,63 @@
-import { existsSync, readFileSync, unlinkSync } from 'node:fs'
+import { readFile, unlink } from 'node:fs/promises'
 import { getLegacyViewerPath } from './linear-credential-paths'
 import type { LinearViewer } from '../../../shared/linear/workspace-types'
 
 let cachedLegacyViewer: LinearViewer | null = null
 let legacyViewerLoadedFromDisk = false
+let legacyViewerCacheGeneration = 0
+let pendingLegacyViewerLoad: Promise<LinearViewer | null> | null = null
 
-function readLegacyViewerFromDisk(): LinearViewer | null {
-  const path = getLegacyViewerPath()
-  if (!existsSync(path)) {
-    return null
-  }
+async function readLegacyViewerFromDisk(): Promise<LinearViewer | null> {
   try {
-    const raw = readFileSync(path, { encoding: 'utf-8' })
-    const parsed = JSON.parse(raw) as Partial<LinearViewer>
-    if (typeof parsed?.displayName !== 'string' || typeof parsed?.organizationName !== 'string') {
+    const raw = await readFile(getLegacyViewerPath(), { encoding: 'utf-8' })
+    const parsed: unknown = JSON.parse(raw)
+    if (!parsed || typeof parsed !== 'object') {
       return null
     }
+    const displayName = 'displayName' in parsed ? parsed.displayName : undefined
+    const organizationName = 'organizationName' in parsed ? parsed.organizationName : undefined
+    if (typeof displayName !== 'string' || typeof organizationName !== 'string') {
+      return null
+    }
+    const email = 'email' in parsed ? parsed.email : undefined
+    const organizationId = 'organizationId' in parsed ? parsed.organizationId : undefined
+    const organizationUrlKey = 'organizationUrlKey' in parsed ? parsed.organizationUrlKey : undefined
     return {
-      displayName: parsed.displayName,
-      email: typeof parsed.email === 'string' ? parsed.email : null,
-      organizationId: typeof parsed.organizationId === 'string' ? parsed.organizationId : undefined,
-      organizationName: parsed.organizationName,
-      organizationUrlKey:
-        typeof parsed.organizationUrlKey === 'string' ? parsed.organizationUrlKey : undefined
+      displayName,
+      email: typeof email === 'string' ? email : null,
+      organizationId: typeof organizationId === 'string' ? organizationId : undefined,
+      organizationName,
+      organizationUrlKey: typeof organizationUrlKey === 'string' ? organizationUrlKey : undefined
     }
   } catch {
     return null
   }
 }
 
-export function getLegacyViewer(): LinearViewer | null {
-  if (!legacyViewerLoadedFromDisk) {
-    cachedLegacyViewer = readLegacyViewerFromDisk()
-    legacyViewerLoadedFromDisk = true
+export async function getLegacyViewer(): Promise<LinearViewer | null> {
+  if (legacyViewerLoadedFromDisk) {
+    return cachedLegacyViewer
   }
-  return cachedLegacyViewer
+  if (pendingLegacyViewerLoad) {
+    return pendingLegacyViewerLoad
+  }
+  const generation = legacyViewerCacheGeneration
+  const load = readLegacyViewerFromDisk().then((viewer) => {
+    if (legacyViewerCacheGeneration === generation) {
+      cachedLegacyViewer = viewer
+      legacyViewerLoadedFromDisk = true
+      pendingLegacyViewerLoad = null
+      return viewer
+    }
+    return cachedLegacyViewer
+  })
+  pendingLegacyViewerLoad = load
+  return load
 }
 
-export function clearLegacyViewerOnDisk(): void {
+export async function clearLegacyViewerOnDisk(): Promise<void> {
   try {
-    unlinkSync(getLegacyViewerPath())
+    await unlink(getLegacyViewerPath())
   } catch {
     // Legacy viewer cleanup is best-effort when storage is absent or unavailable.
   }
@@ -47,11 +65,15 @@ export function clearLegacyViewerOnDisk(): void {
 
 // Keep the empty cache loaded so removal does not trigger another disk read.
 export function forgetLegacyViewer(): void {
+  legacyViewerCacheGeneration += 1
+  pendingLegacyViewerLoad = null
   cachedLegacyViewer = null
   legacyViewerLoadedFromDisk = true
 }
 
 export function resetLegacyViewerCache(): void {
+  legacyViewerCacheGeneration += 1
+  pendingLegacyViewerLoad = null
   cachedLegacyViewer = null
   legacyViewerLoadedFromDisk = false
 }

@@ -122,7 +122,7 @@ export async function connect(
         legacyWorkspace.email === workspace.email
       ) {
         await clearTokenFile(LEGACY_WORKSPACE_ID)
-        clearLegacyViewerOnDisk()
+        await clearLegacyViewerOnDisk()
         forgetLegacyViewer()
       }
       await upsert(workspace, { select: true })
@@ -241,5 +241,5 @@ export async function testConnection(
 // Warm metadata at startup without decrypting credentials or triggering keychain prompts.
 export async function initLinearToken(): Promise<void> {
   await getWorkspaceFile()
-  getLegacyViewer()
+  await getLegacyViewer()
 }
