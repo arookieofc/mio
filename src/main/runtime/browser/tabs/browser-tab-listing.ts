@@ -1,4 +1,3 @@
-import { browserMemoryGeneration } from '../../../browser/guest-lifecycle/browser-page-memory'
 import type { BrowserTabInfo } from '../../../../shared/browser/runtime/runtime-browser-contracts'
 import type { RuntimeMobileSessionTabsSnapshot } from '../../../../shared/remote-runtime/session-graph/runtime-session-contracts'
 
@@ -130,7 +129,7 @@ export function mergeBrowserTabListing(input: {
   return tabs.map((tab, index) => ({
     ...tab,
     index,
-    generation: browserMemoryGeneration(tab.browserPageId),
+    generation: undefined,
     active: tab.active || (noneActive && tab.browserPageId === fallbackId)
   }))
 }
