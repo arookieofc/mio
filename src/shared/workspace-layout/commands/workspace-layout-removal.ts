@@ -9,20 +9,6 @@ import type {
 
 export type TerminalTabLocation = { workspaceKey: string; tab: LayoutTerminalTab }
 
-export function findTerminalTab(
-  model: WorkspaceLayoutModel,
-  terminalTabId: string
-): TerminalTabLocation | null {
-  for (const [workspaceKey, workspace] of Object.entries(model.workspaces)) {
-    for (const tab of workspace.tabs) {
-      if (tab.kind === 'terminal' && tab.entityId === terminalTabId) {
-        return { workspaceKey, tab }
-      }
-    }
-  }
-  return null
-}
-
 /** Close emptied groups, including the last, to match persisted layout. */
 export function removeTabFromWorkspace(workspace: WorkspaceLayout, tabId: string): WorkspaceLayout {
   let groupLayout = workspace.groupLayout

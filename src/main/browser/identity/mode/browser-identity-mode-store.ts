@@ -24,8 +24,6 @@ type BrowserIdentityModeStore = {
 
 let modeStore: BrowserIdentityModeStore | null = null
 const snapshotListeners = new Set<(snapshot: BrowserIdentityModeSnapshot) => void>()
-let migrationNoticeDegraded = false
-let launchMigrationNoticePending = false
 
 function snapshotForRead(result: BrowserIdentityModeReadResult): BrowserIdentityModeSnapshot {
   return { ...result, restartRequired: false }
@@ -80,9 +78,7 @@ export function getBrowserIdentityModeSnapshot(): BrowserIdentityModeSnapshot {
 
 export function getBrowserIdentityMigrationNotice(): { degraded: boolean } | null {
   const snapshot = requireModeStore().snapshot
-  return launchMigrationNoticePending || snapshot.migrationNoticePending === true
-    ? { degraded: migrationNoticeDegraded }
-    : null
+  return snapshot.migrationNoticePending === true ? { degraded: false } : null
 }
 
 export function getBrowserIdentityModeStatus(): BrowserIdentityModeStatus {
@@ -165,55 +161,6 @@ export async function setBrowserIdentityMode(
     restartRequired: mode !== current.appliedMode
   }
   store.snapshot = identity
-  launchMigrationNoticePending = false
-  migrationNoticeDegraded = false
   notifySnapshotListeners(identity)
   return { ok: true, identity }
-}
-
-/** Notice persistence is best-effort and must not block session startup. */
-export async function markBrowserIdentityMigrationNoticePending(
-  userDataPath: string,
-  degraded: boolean
-): Promise<boolean> {
-  if (!modeStore) {
-    initializeBrowserIdentityModeStore(userDataPath)
-  }
-  const store = requireModeStore()
-  if (store.userDataPath !== userDataPath) {
-    throw new Error('Browser identity mode store userData path changed')
-  }
-  const current = store.snapshot
-  // Retained per-profile records recur every launch; an explicit choice retires the notice.
-  if (current.explicitSelection === true) {
-    return false
-  }
-  // Show the notice even if the record cannot be updated.
-  launchMigrationNoticePending = true
-  migrationNoticeDegraded ||= degraded
-  if (current.configuredMode === null) {
-    return false
-  }
-  const record: BrowserIdentityModeRecord = {
-    version: BROWSER_IDENTITY_MODE_VERSION,
-    mode: current.configuredMode,
-    explicitSelection: current.explicitSelection,
-    migrationNoticePending: true
-  }
-  try {
-    writeRecord(userDataPath, record)
-  } catch (error) {
-    console.error('[browser-identity] Could not persist retired profile notice:', error)
-    return false
-  }
-  store.snapshot = {
-    state: 'valid',
-    appliedMode: current.appliedMode,
-    configuredMode: current.configuredMode,
-    explicitSelection: current.explicitSelection,
-    migrationNoticePending: true,
-    restartRequired: current.restartRequired
-  }
-  notifySnapshotListeners(store.snapshot)
-  return true
 }

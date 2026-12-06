@@ -102,7 +102,7 @@
 2 src/main/bots/tool-relay/bot-tool-relay.ts
 3 src/main/browser-passwords/browser-password-store.ts
 1 src/main/browser-passwords/browser-password-vault-file.ts
-7 src/main/browser/identity/mode/browser-identity-mode-store.ts
+5 src/main/browser/identity/mode/browser-identity-mode-store.ts
 1 src/main/browser/network/execution-routes/browser-network-execution-route-dispatch.ts
 1 src/main/browser/network/execution-routes/ssh-browser-network-execution-route.ts
 2 src/main/browser/network/execution-routes/wsl-browser-network-execution-route.ts
@@ -396,7 +396,6 @@
 1 src/main/emulator/simctl-simulator-devices.ts
 2 src/main/environment-doctor/environment-doctor-host.ts
 1 src/main/ephemeral-vm/recipe-vm-asleep.ts
-4 src/main/ephemeral-vm/workspace-removal.ts
 6 src/main/external-editors/external-editor-launch.ts
 23 src/main/filesystem/atomic-file-publication.ts
 5 src/main/filesystem/durable-file-write.ts

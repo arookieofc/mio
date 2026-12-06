@@ -224,7 +224,7 @@
 2 src/renderer/src/runtime/hosts/observations/use-integration-provider-status-refresh.ts
 1 src/renderer/src/runtime/hosts/preflight/local-preflight-context.ts
 1 src/renderer/src/runtime/hosts/selection/default-creation-host.ts # the sanctioned reader of the default host
-17 src/renderer/src/runtime/jira/runtime-jira-client.ts
+12 src/renderer/src/runtime/jira/runtime-jira-client.ts
 2 src/renderer/src/runtime/jira/runtime-jira-summary-client.ts
 5 src/renderer/src/runtime/jira/runtime-jira-user-fields-client.ts
 8 src/renderer/src/runtime/linear/runtime-linear-client.ts
@@ -239,6 +239,7 @@
 5 src/renderer/src/runtime/web-session-tabs-sync/subscriptions/use-runtime-session-mirror-environment-key.ts
 1 src/renderer/src/runtime/web-session-tabs-sync/tracking/tracking-decisions.ts
 3 src/renderer/src/runtime/web-session-tabs-sync/use-web-session-tabs-sync.ts
+8 src/renderer/src/store/app-store-slices.ts
 1 src/renderer/src/store/index.ts
 2 src/renderer/src/store/project-groups/project-group-mutations.ts
 1 src/renderer/src/store/repos/all-host-repo-catalog-actions.ts

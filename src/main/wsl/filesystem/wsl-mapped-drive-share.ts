@@ -3,7 +3,6 @@
  * Mio only recognises in its UNC spelling. Windows resolves a mapped drive's root to its share.
  */
 import { realpath } from 'node:fs'
-import { win32 } from 'node:path'
 import { normalizeRuntimePathForComparison } from '../../../shared/file-access/cross-platform-path'
 import { parseWslUncPath } from '../../../shared/file-access/wsl-paths'
 import {
@@ -15,8 +14,6 @@ import {
 
 const RESOLVE_TIMEOUT_MS = 2_000
 const CACHE_TTL_MS = 60_000
-const DRIVE_PATH = /^([A-Za-z]):(?:[\\/](.*))?$/
-
 export type WslMappedDriveShareDeps = {
   platform: NodeJS.Platform
   /** The drive root's final path; a mapped network drive answers with its UNC share. */
@@ -78,33 +75,6 @@ function startDriveLookup(key: string, deps: WslMappedDriveShareDeps): CacheEntr
   )
   cache.set(key, entry)
   return entry
-}
-
-/**
- * The UNC spelling of a path on a drive mapped to a distro share (`W:\home\u` ->
- * `\\wsl.localhost\Ubuntu\home\u`); null for local drives, other shares, and off Windows.
- */
-export async function resolveWslMappedDrivePath(
-  path: unknown,
-  deps: WslMappedDriveShareDeps = defaultDeps
-): Promise<string | null> {
-  if (deps.platform !== 'win32' || typeof path !== 'string') {
-    return null
-  }
-  const match = DRIVE_PATH.exec(path)
-  if (!match) {
-    return null
-  }
-  const share = await resolveDriveShare(match[1], deps)
-  if (!share) {
-    return null
-  }
-  const tail = win32.normalize(match[2] || '.').replace(/^\\+|\\+$/g, '')
-  // `..` past the drive root names no folder of the share.
-  if (tail === '..' || tail.startsWith('..\\')) {
-    return null
-  }
-  return tail === '' || tail === '.' ? share : `${share}\\${tail}`
 }
 
 /** What a drive letter maps to right now; `unverifiable` when Windows didn't answer in time. */

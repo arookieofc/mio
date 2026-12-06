@@ -149,33 +149,6 @@ export async function stageRuntimeGitWorktreeScope(
   requireGitStageWorktreeScopeReceipt(reply, scope)
 }
 
-export async function getRuntimeGitRemoteFileUrl(
-  context: RuntimeGitContext,
-  args: { relativePath: string; line: number; endLine?: number }
-): Promise<string | null> {
-  const target = context.target
-  if (target.kind === 'local' || !context.worktreeId) {
-    return window.api.git.remoteFileUrl({
-      worktreePath: resolveLocalWorktreePath(context),
-      relativePath: args.relativePath,
-      line: args.line,
-      endLine: args.endLine,
-      connectionId: context.connectionId
-    })
-  }
-  return callRuntimeRpc<string | null>(
-    target,
-    'git.remoteFileUrl',
-    {
-      worktree: toRuntimeWorktreeSelector(context.worktreeId),
-      relativePath: args.relativePath,
-      line: args.line,
-      endLine: args.endLine
-    },
-    { timeoutMs: 15_000 }
-  )
-}
-
 export async function getRuntimeGitRemoteCommitUrl(
   context: RuntimeGitContext,
   args: { sha: string }
