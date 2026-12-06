@@ -422,7 +422,6 @@
 10 src/main/hermes/hermes-home-filesystem.ts
 2 src/main/hermes/hermes-transcript-import.ts
 27 src/main/hermes/hook-service.ts
-1 src/main/host/secret-protection-report.ts
 1 src/main/ipc/command-path/command-path-directory-worker-client.ts
 15 src/main/ipc/filesystem/access/filesystem-auth.ts
 20 src/main/ipc/filesystem/access/local-file-access-resolution.ts
@@ -547,7 +546,7 @@
 4 src/main/miod/credentials/miod-plaintext-credential-migration.ts
 6 src/main/miod/credentials/miod-secret-key-record.ts
 5 src/main/miod/credentials/miod-secret-key-resolution.ts
-2 src/main/miod/credentials/miod-secret-store-startup.ts
+1 src/main/miod/credentials/miod-secret-store-startup.ts
 2 src/main/miod/credentials/miod-secret-store.ts
 3 src/main/miod/daemon/miod-daemon-supervision.ts
 6 src/main/miod/diagnostics/miod-health.ts

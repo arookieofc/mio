@@ -1,5 +1,5 @@
 import { dirname, join } from 'node:path'
-import { readFileSync, writeFileSync } from 'node:fs'
+import { readFile, writeFile } from 'node:fs/promises'
 import { getSecretStore } from '../../shared/secure-storage/secret-store'
 
 /** Report protection gaps and recovery only on change; repeated startup warnings would obscure an unresolved keyring problem. */
@@ -18,11 +18,11 @@ function stateFile(dataFile: string): string {
   return join(dirname(dataFile), 'mio-secret-protection.json')
 }
 
-function readState(path: string): ReportState | null {
+async function readState(path: string): Promise<ReportState | null> {
   try {
-    const parsed = JSON.parse(readFileSync(path, 'utf-8')) as unknown
+    const parsed: unknown = JSON.parse(await readFile(path, 'utf-8'))
     if (parsed && typeof parsed === 'object' && 'lastReportedGap' in parsed) {
-      const value = (parsed as ReportState).lastReportedGap
+      const value = parsed.lastReportedGap
       return { lastReportedGap: typeof value === 'string' ? value : null }
     }
   } catch {
@@ -31,7 +31,7 @@ function readState(path: string): ReportState | null {
   return null
 }
 
-export function reportSecretProtectionGap(options: ReportOptions): string | null {
+export async function reportSecretProtectionGap(options: ReportOptions): Promise<string | null> {
   const log = options.log ?? ((message: string) => console.warn(message))
   let gap: string | null
   try {
@@ -43,7 +43,7 @@ export function reportSecretProtectionGap(options: ReportOptions): string | null
   }
 
   const path = stateFile(options.dataFile)
-  const previous = readState(path)
+  const previous = await readState(path)
   const changed = previous === null || previous.lastReportedGap !== gap
 
   if (changed || options.force) {
@@ -57,7 +57,7 @@ export function reportSecretProtectionGap(options: ReportOptions): string | null
 
   if (changed) {
     try {
-      writeFileSync(path, JSON.stringify({ lastReportedGap: gap }), 'utf-8')
+      await writeFile(path, JSON.stringify({ lastReportedGap: gap }), 'utf-8')
     } catch (error) {
       // Re-reporting next launch is preferable to failing startup.
       log(`[secrets] could not persist the protection report state: ${String(error)}`)

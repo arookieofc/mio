@@ -10,5 +10,5 @@ export async function prepareMiodSecretStoreAndMigrate(userDataPath: string): Pr
   if (await prepareMiodSecretStore(miodCredentialRoot(), userDataPath)) {
     await migratePlaintextCredentials(getSecretStore())
   }
-  reportSecretProtectionGap({ dataFile: join(userDataPath, 'mio-data.json') })
+  await reportSecretProtectionGap({ dataFile: join(userDataPath, 'mio-data.json') })
 }

@@ -39,11 +39,11 @@ type CodexAccountSelectionDependencies = {
   configMirror: CodexConfigMirror
   lifecycle: CodexAccountServiceLifecycle
   resolveSystemDefault: () => Promise<CodexSystemDefaultIdentity>
-  /** Host homes only: `list` reads them synchronously, and never a WSL home. */
+  /** Host homes only: `list` reads them without touching stopped WSL homes. */
   readIdentityFromHostHome: (
     managedHomePath: string,
     expectedAccountId: string
-  ) => ResolvedCodexIdentity
+  ) => ResolvedCodexIdentity | Promise<ResolvedCodexIdentity>
   removeManagedHome: (candidatePath: string, expectedAccountId: string) => Promise<void>
   discardResetAttempts: (accountId: string) => Promise<void>
 }
@@ -53,7 +53,7 @@ export class CodexAccountSelection {
 
   async list(): Promise<CodexRateLimitAccountsState> {
     this.normalizeActiveSelection()
-    this.adoptManagedHomeIdentities()
+    await this.adoptManagedHomeIdentities()
     return this.snapshot()
   }
 
@@ -204,26 +204,43 @@ export class CodexAccountSelection {
   }
 
   // A `codex login` run inside a managed home swaps its account; label the row with what actually runs (#22284).
-  private adoptManagedHomeIdentities(): void {
+  private async adoptManagedHomeIdentities(): Promise<void> {
     const settings = this.dependencies.store.getSettings()
+    const updates = new Map<string, ResolvedCodexIdentity>()
+    await Promise.all(
+      settings.codexManagedAccounts.map(async (account) => {
+        // WSL homes are read over UNC, which can block when the distro is stopped.
+        if (account.managedHomeRuntime === 'wsl' || parseWslUncPath(account.managedHomePath)) {
+          return
+        }
+        let identity: ResolvedCodexIdentity
+        try {
+          identity = await this.dependencies.readIdentityFromHostHome(
+            account.managedHomePath,
+            account.id
+          )
+        } catch {
+          return
+        }
+        if (!identity.email || !codexAuthIdentityContradictsAccount(identity, account)) {
+          return
+        }
+        console.warn(
+          '[codex-accounts] Managed home holds a different Codex login; updating its label'
+        )
+        updates.set(account.id, identity)
+      })
+    )
+    if (updates.size === 0) {
+      return
+    }
+    const latestAccounts = this.dependencies.store.getSettings().codexManagedAccounts
     let changed = false
-    const accounts = settings.codexManagedAccounts.map((account) => {
-      // WSL homes are read over UNC, which can block when the distro is stopped.
-      if (account.managedHomeRuntime === 'wsl' || parseWslUncPath(account.managedHomePath)) {
+    const accounts = latestAccounts.map((account) => {
+      const identity = updates.get(account.id)
+      if (!identity?.email || !codexAuthIdentityContradictsAccount(identity, account)) {
         return account
       }
-      let identity: ResolvedCodexIdentity
-      try {
-        identity = this.dependencies.readIdentityFromHostHome(account.managedHomePath, account.id)
-      } catch {
-        return account
-      }
-      if (!identity.email || !codexAuthIdentityContradictsAccount(identity, account)) {
-        return account
-      }
-      console.warn(
-        '[codex-accounts] Managed home holds a different Codex login; updating its label'
-      )
       changed = true
       return {
         ...account,

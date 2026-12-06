@@ -23,7 +23,6 @@
 3 src/main/bots/bot-tool-credentials.ts
 1 src/main/bots/bot-tools-claude.ts
 2 src/main/browser-passwords/browser-password-vault-file.ts
-2 src/main/browser/agent-browser/helper-process/agent-browser-dependency-binary.ts
 1 src/main/browser/identity/mode/browser-identity-mode-record.ts
 2 src/main/claude-accounts/profiles/claude-profile-homes.ts
 7 src/main/claude-accounts/profiles/claude-profile-paths.ts
@@ -46,7 +45,6 @@
 1 src/main/cli/installation/cli-install-location.ts
 6 src/main/cli/launchers/linux-terminal-mio-cli-shim.ts
 2 src/main/cli/wsl/wsl-managed-cli.ts
-2 src/main/codex-accounts/credentials/codex-account-identity.ts
 1 src/main/codex-accounts/credentials/codex-credential-absence-grace.ts
 1 src/main/codex-accounts/credentials/managed-codex-auth-readiness.ts
 1 src/main/codex-accounts/login/codex-login-auth-snapshot.ts
@@ -156,7 +154,6 @@
 1 src/main/hermes/hermes-default-home.ts
 7 src/main/hermes/hermes-home-filesystem.ts
 2 src/main/hermes/hook-service.ts
-2 src/main/host/secret-protection-report.ts
 1 src/main/ipc/command-path/command-path-directory-worker-client.ts
 1 src/main/ipc/command-path/command-path-resolver.ts
 2 src/main/ipc/filesystem/watcher-process/child-lifecycle/parcel-watcher-canary-directory.ts
