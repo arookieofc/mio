@@ -1,5 +1,5 @@
 // QR public keys let paired clients derive application-layer ECDH encryption over plain WebSockets.
-import { existsSync, readFileSync, statSync } from 'node:fs'
+import { readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import nacl from 'tweetnacl'
 import {
@@ -40,31 +40,29 @@ function keypairFromSecret(secretKey: Uint8Array, storedPublicKey: Uint8Array): 
 export function loadOrCreateE2EEKeypair(userDataPath: string): E2EEKeypair {
   const filePath = join(userDataPath, KEYPAIR_FILENAME)
 
-  if (existsSync(filePath)) {
-    try {
-      hardenExistingSecureFile(filePath)
-      // Bound synchronous startup reads; valid keypair files are tiny.
-      if (statSync(filePath).size > MAX_KEYPAIR_FILE_BYTES) {
-        throw new Error('E2EE keypair file is too large')
-      }
-      const raw: KeypairFile = JSON.parse(readFileSync(filePath, 'utf-8'))
-      if (raw.v === KEYPAIR_VERSION && raw.publicKeyB64 && raw.secretKeyB64) {
-        const publicKey = Uint8Array.from(Buffer.from(raw.publicKeyB64, 'base64'))
-        const secretKey = Uint8Array.from(Buffer.from(raw.secretKeyB64, 'base64'))
-        if (publicKey.length === 32 && secretKey.length === 32) {
-          return keypairFromSecret(secretKey, publicKey)
-        }
-      }
-    } catch (error) {
-      // Permission failure proves no corruption; regenerating would overwrite the only secret, unpair all devices and lose old-message decryption.
-      if (isUnreadableError(error)) {
-        throw new Error(
-          `Cannot read the E2EE keypair at ${filePath}: the read failed. Refusing to regenerate it, which would invalidate every paired device.`,
-          { cause: error }
-        )
-      }
-      // Replace malformed files below.
+  try {
+    // Bound synchronous startup reads; valid keypair files are tiny.
+    if (statSync(filePath).size > MAX_KEYPAIR_FILE_BYTES) {
+      throw new Error('E2EE keypair file is too large')
     }
+    hardenExistingSecureFile(filePath)
+    const raw: KeypairFile = JSON.parse(readFileSync(filePath, 'utf-8'))
+    if (raw.v === KEYPAIR_VERSION && raw.publicKeyB64 && raw.secretKeyB64) {
+      const publicKey = Uint8Array.from(Buffer.from(raw.publicKeyB64, 'base64'))
+      const secretKey = Uint8Array.from(Buffer.from(raw.secretKeyB64, 'base64'))
+      if (publicKey.length === 32 && secretKey.length === 32) {
+        return keypairFromSecret(secretKey, publicKey)
+      }
+    }
+  } catch (error) {
+    // Permission failure proves no corruption; regenerating would overwrite the only secret, unpair all devices and lose old-message decryption.
+    if (isUnreadableError(error)) {
+      throw new Error(
+        `Cannot read the E2EE keypair at ${filePath}: the read failed. Refusing to regenerate it, which would invalidate every paired device.`,
+        { cause: error }
+      )
+    }
+    // Replace missing or malformed files below.
   }
 
   return writeNewE2EEKeypair(userDataPath)
