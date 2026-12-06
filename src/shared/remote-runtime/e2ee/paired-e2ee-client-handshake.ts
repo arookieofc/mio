@@ -1,3 +1,4 @@
+import { isNonNullObject as isRecord } from '../../validation/is-record'
 import { encodeDeviceProofMessage } from '../pairing/device-key-proof'
 import type { MobileE2EETransport } from './mobile-e2ee-v2-contract'
 import type { PairedE2EEKeyPair, PairedE2EEPrimitives } from './paired-e2ee-primitives'
@@ -251,10 +252,6 @@ function parseJsonOrUndefined(text: string, parseJson: (text: string) => unknown
   } catch {
     return undefined
   }
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null
 }
 
 function readStringField(value: unknown, field: string): string | null {

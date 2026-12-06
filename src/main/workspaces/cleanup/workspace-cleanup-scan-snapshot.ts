@@ -1,3 +1,4 @@
+import { isRecord } from '../../../shared/validation/is-record'
 import {
   WORKSPACE_CLEANUP_CLASSIFIER_VERSION,
   type WorkspaceCleanupCandidate,
@@ -34,10 +35,6 @@ type PersistedWorkspaceCleanupScanSnapshot = {
 /** Classifier changes invalidate cached tiers and blockers. */
 export function workspaceCleanupScanSnapshotFingerprint(): string {
   return `classifier:${WORKSPACE_CLEANUP_CLASSIFIER_VERSION}|includeAllWorkspaces`
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
 function isPersistableCandidate(value: unknown): value is WorkspaceCleanupCandidate {

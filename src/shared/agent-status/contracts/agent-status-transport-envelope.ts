@@ -1,3 +1,4 @@
+import { isRecord } from '../../validation/is-record'
 import type {
   AgentStatusStoreMutation,
   AgentStatusStoreSnapshot
@@ -26,10 +27,6 @@ export type AgentStatusMutationEnvelope = {
 }
 
 export type AgentStatusTransportEnvelope = AgentStatusSnapshotEnvelope | AgentStatusMutationEnvelope
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-}
 
 export function parseAgentStatusTransportEnvelope(
   value: unknown

@@ -1,3 +1,4 @@
+import { isNonNullObject as isRecord } from '../../../../shared/validation/is-record'
 import type {
   RateLimitBucket,
   RateLimitWindow
@@ -31,10 +32,6 @@ type RawBucket = {
   remaining_fraction?: unknown
   reset_time?: unknown
   disabled?: unknown
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null
 }
 
 /** Unknown windows retain named buckets without being relabelled as weekly/session. */

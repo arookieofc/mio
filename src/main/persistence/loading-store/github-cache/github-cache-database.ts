@@ -1,3 +1,4 @@
+import { isRecord } from '../../../../shared/validation/is-record'
 import { dirname, join } from 'node:path'
 import type { PersistedState } from '../../../../shared/mio-profiles/persisted-state-types'
 import {
@@ -120,8 +121,4 @@ function parseGitHubCacheSidecar(text: string): GitHubCache | null {
   }
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: same shape check the sidecar reader always applied; entries stay opaque cache payloads.
   return parsed as GitHubCache
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
 }

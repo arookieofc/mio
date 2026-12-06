@@ -1,3 +1,4 @@
+import { isRecord } from '../../validation/is-record'
 import type {
   AgentChildWorkId,
   AgentChildWorkInvocationFence,
@@ -45,10 +46,6 @@ export type AgentChildWorkAliasInput = {
 
 export type AgentChildWorkAliasRecord = AgentChildWorkAliasInput & {
   revision: number
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
 function isKind(value: unknown): value is AgentChildWorkKind {

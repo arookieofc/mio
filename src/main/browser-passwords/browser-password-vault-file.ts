@@ -1,3 +1,4 @@
+import { isRecord } from '../../shared/validation/is-record'
 import { readFileSync, rmSync } from 'node:fs'
 import type { BrowserPasswordEntrySummary } from '../../shared/browser/passwords/browser-passwords-types'
 import { getSecretStore, hasSecretStore } from '../../shared/secure-storage/secret-store'
@@ -127,10 +128,6 @@ function unsealVaultValue(
     // Falls through to unavailable, like a value bound to another entry.
   }
   return browserPasswordsUnavailable(UNSEALABLE_MESSAGE)
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
 function isEntrySummary(value: unknown): value is BrowserPasswordEntrySummary {

@@ -1,3 +1,4 @@
+import { isRecord } from '../../validation/is-record'
 import {
   parseAgentStatusProviderAlias,
   type AgentStatusProviderAlias,
@@ -28,10 +29,6 @@ type ProviderAliasKeyTuple = readonly [
   sessionKeyKind: AgentStatusProviderAlias['sessionKeyKind'],
   providerId: string
 ]
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-}
 
 export function parseAgentStatusScopedProviderAlias(
   value: unknown

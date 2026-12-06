@@ -1,3 +1,4 @@
+import { isRecord } from '../../validation/is-record'
 import {
   parseAgentChildWorkAliasInput,
   parseAgentChildWorkAliasRecord
@@ -31,10 +32,6 @@ import { hasOnlyKeys } from '../agent-status-record-keys'
 
 const MAX_EPOCH_LENGTH = 256
 const MAX_TOMBSTONE_KEY_LENGTH = 32_768
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-}
 
 export function isAgentStatusStoreEpoch(value: unknown): value is string {
   return isBoundedString(value, MAX_EPOCH_LENGTH)

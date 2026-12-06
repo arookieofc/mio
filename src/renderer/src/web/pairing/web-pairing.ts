@@ -1,3 +1,4 @@
+import { isRecord } from '../../../../shared/validation/is-record'
 import {
   RuntimeHostDescriptorSchema,
   type RuntimeHostDescriptor
@@ -173,10 +174,6 @@ function decodePairingPayload(base64url: string): WebPairingOffer | null {
     ...(scope ? { scope } : {}),
     ...(hostDescriptor ? { hostDescriptor } : {})
   }
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
 function parseWebPairingScope(value: unknown): DeviceScope | null {

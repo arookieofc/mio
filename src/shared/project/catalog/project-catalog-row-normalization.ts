@@ -1,3 +1,4 @@
+import { isRecord } from '../../validation/is-record'
 import { LOCAL_EXECUTION_HOST_ID } from '../../execution-host/execution-host'
 import type { Project, ProjectHostSetup } from '../project-types'
 
@@ -7,10 +8,6 @@ import type { Project, ProjectHostSetup } from '../project-types'
 
 function isString(value: unknown): value is string {
   return typeof value === 'string'
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
 // Why 0 and not now(): the catalog merge already reads 0 as "timestamp unknown", not as the epoch.

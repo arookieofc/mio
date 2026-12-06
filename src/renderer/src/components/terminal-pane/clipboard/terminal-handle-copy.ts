@@ -1,3 +1,4 @@
+import { isNonNullObject as isRecord } from '../../../../../shared/validation/is-record'
 import type { RuntimeRpcResponse } from '../../../../../shared/remote-runtime/rpc/runtime-rpc-envelope'
 import { makePaneKey } from '../../../../../shared/workspace-layout/stable-pane-id'
 import {
@@ -57,8 +58,4 @@ function readResolvedTerminalHandle(result: unknown): string | null {
     return null
   }
   return typeof result.terminal.handle === 'string' ? result.terminal.handle : null
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null
 }

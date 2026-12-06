@@ -1,3 +1,4 @@
+import { isNonNullObject as isStringRecord } from '../../../shared/validation/is-record'
 import type { BrowserSessionProfileSource } from '../../../shared/browser/workspaces/browser-workspace-types'
 
 // Why localStorage: the Tauri renderer has no main process holding the import
@@ -26,10 +27,6 @@ export function asClientRouteSourceFamily(
   value: string
 ): BrowserSessionProfileSource['browserFamily'] | null {
   return CLIENT_ROUTE_SOURCE_FAMILIES.find((family) => family === value) ?? null
-}
-
-function isStringRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null
 }
 
 function parseSource(value: unknown): BrowserSessionProfileSource | null {

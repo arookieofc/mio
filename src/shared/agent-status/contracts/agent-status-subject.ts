@@ -1,3 +1,4 @@
+import { isRecord } from '../../validation/is-record'
 import {
   isAgentSessionId,
   type AgentSessionExecutionLocation
@@ -40,10 +41,6 @@ type AgentStatusSubjectKeyTuple = readonly [
   workspaceKind: AgentStatusExecutionScope['workspaceKind'],
   identity: string
 ]
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-}
 
 function isBoundedIdentity(value: unknown, maxLength: number): value is string {
   return (

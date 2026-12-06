@@ -1,5 +1,6 @@
 // Persist durable write-failure facts with queued cards; choose words at display via agent-session-refusal-notice.ts.
 
+import { isNonNullObject as isRecord } from '../../validation/is-record'
 import type { AgentSessionAccountKind } from './agent-session-availability'
 import {
   readAgentSessionRefusalDetails,
@@ -191,10 +192,6 @@ export function agentSessionRpcErrorFailure(code: string | undefined): AgentSess
   return code === 'invalid_argument' || code === 'unauthorized'
     ? { kind: 'refused', code: 'agent_session_operation_invalid' }
     : { kind: 'unconfirmed' }
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null
 }
 
 /** Read refusal data from thrown RPC response.error or stream error payloads; older hosts/non-refusals yield undefined. */

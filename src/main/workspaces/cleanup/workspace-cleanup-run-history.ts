@@ -1,3 +1,4 @@
+import { isRecord } from '../../../shared/validation/is-record'
 import {
   readSidecarSnapshot,
   sidecarSnapshotFile,
@@ -15,10 +16,6 @@ const HISTORY_VERSION = 1
 type PersistedWorkspaceCleanupRunHistory = {
   version: number
   runs: WorkspaceCleanupRun[]
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
 function isPersistedRun(value: unknown): value is WorkspaceCleanupRun {

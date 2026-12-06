@@ -1,3 +1,4 @@
+import { isRecord } from '../../../../shared/validation/is-record'
 import type { AgentSessionAccountKind } from '../../../../shared/agent-session/failures/agent-session-availability'
 import { CLAUDE_DEFAULT_SETTING_SOURCES } from '../launch/claude-discovery-options'
 import type { ClaudeSession } from '../claude-structured-session-state'
@@ -13,10 +14,6 @@ export type ClaudeInitObservation = {
   /** Only `system/init` reports the running model. */
   model: string | null
   message: Record<string, unknown>
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
 export function readClaudeInit(message: Record<string, unknown>): ClaudeInitObservation | null {

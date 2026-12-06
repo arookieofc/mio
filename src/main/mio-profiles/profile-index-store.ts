@@ -1,3 +1,4 @@
+import { isRecord as isObject } from '../../shared/validation/is-record'
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
 import { randomUUID } from 'node:crypto'
 import { dirname } from 'node:path'
@@ -38,10 +39,6 @@ export type ActiveMioProfileState = {
   dataFile: string
   stateDatabaseFile: string
   profileDirectory: string
-}
-
-function isObject(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
 function isProfileSummary(value: unknown): value is MioProfileSummary {

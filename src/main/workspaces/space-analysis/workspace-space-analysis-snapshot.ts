@@ -1,3 +1,4 @@
+import { isRecord } from '../../../shared/validation/is-record'
 import type {
   WorkspaceSpaceAnalysis,
   WorkspaceSpaceWorktree
@@ -27,10 +28,6 @@ const prunedWorkspacesByFile = new Map<string, Map<string, WorkspaceSnapshotPrun
 type PersistedWorkspaceSpaceAnalysisSnapshot = {
   version: number
   analysis: WorkspaceSpaceAnalysis
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
 function isPersistableWorktreeRow(value: unknown): value is WorkspaceSpaceWorktree {

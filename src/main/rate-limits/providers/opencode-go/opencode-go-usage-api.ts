@@ -1,3 +1,4 @@
+import { isRecord } from '../../../../shared/validation/is-record'
 import { ensureElectronProxyFromEnvironment } from '../../../network/proxy-settings'
 import { getMainHttpClient } from '../../../network/http-client'
 import { abortSignalWithTimeout } from '../../../lib/abort-signal-with-timeout'
@@ -37,10 +38,6 @@ export type OpenCodeGoUsageApiOutcome =
   | { kind: 'unauthorized' }
   | { kind: 'no-subscription' }
   | { kind: 'failed'; message: string; failureKind?: UsageRateLimitFailureKind }
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-}
 
 function readErrorType(body: string): string | null {
   if (!body || body.length > MAX_ERROR_BODY_CHARS) {

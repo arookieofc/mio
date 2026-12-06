@@ -1,5 +1,6 @@
 // Readers for fact details that stand alone, apart from the fact's own shape.
 
+import { isRecord } from '../../validation/is-record'
 import { isValidAppVersion } from '../../app-lifecycle/identity/app-version'
 
 /** Which of Mio's checks an image failed. A new one needs a sentence before it compiles. */
@@ -19,10 +20,6 @@ export type AgentSessionAttachmentProblem = {
   reason: AgentSessionAttachmentProblemReason
   /** The limit it broke: bytes for `tooLarge` and `totalTooLarge`, a count for `tooMany`. */
   limit?: number
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
 export function readAttachmentProblem(value: unknown): AgentSessionAttachmentProblem | undefined {

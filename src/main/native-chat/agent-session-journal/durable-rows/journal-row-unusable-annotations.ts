@@ -1,3 +1,4 @@
+import { isRecord as isPlainObject } from '../../../../shared/validation/is-record'
 import { isInputContext, isInputLineage } from '../input-order/journal-input-lineage'
 import { isAdmissibleAgentSessionContextUsage } from '../../../../shared/agent-session/conversation-context/agent-session-context-usage-schema'
 
@@ -85,8 +86,4 @@ function dropUnusableContextUsage(record: Record<string, unknown>): void {
       delete body.contextUsage
     }
   }
-}
-
-function isPlainObject(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
 }

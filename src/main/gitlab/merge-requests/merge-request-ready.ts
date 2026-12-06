@@ -1,10 +1,7 @@
+import { isNonNullObject as isResponseObject } from '../../../shared/validation/is-record'
 import { extractExecError } from '../../git/command-runner/process-capture/exec-error'
 import { parseGlabApiResponse } from '../requests/glab-api-response'
 import { glabExecFileAsync } from '../../git/command-runner/hosted-cli/glab-exec-file'
-
-function isResponseObject(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null
-}
 
 function parseDraftResponse(stdout: string): { body: string; status?: number } {
   const status = /^HTTP\/\d+(?:\.\d+)?\s+(\d{3})(?:\s|$)/.exec(stdout)?.[1]

@@ -1,3 +1,4 @@
+import { isRecord } from '../../validation/is-record'
 import {
   isAgentHookSource,
   type AgentHookSource
@@ -46,10 +47,6 @@ export type AgentStatusPtyRunRecord = {
   continuityOf?: AgentStatusRunId
   role: AgentStatusRunRole
   verdict: AgentStatusRunVerdict
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
 function isBoundedIdentity(value: unknown, maxLength: number): value is string {

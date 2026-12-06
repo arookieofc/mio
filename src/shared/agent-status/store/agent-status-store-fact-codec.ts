@@ -1,3 +1,4 @@
+import { isRecord } from '../../validation/is-record'
 import type {
   AgentStatusFactIdentity,
   AgentStatusFactInput,
@@ -16,10 +17,6 @@ import { isNonNegativeSafeInteger as isRevision } from '../../validation/positiv
 const MAX_FACT_KEY_LENGTH = 256
 const MAX_FACT_STRING_LENGTH = 4_096
 const FACT_KEY_PREFIX = 'agent-status-fact-v1:'
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-}
 
 function parseFactValue(value: unknown): AgentStatusFactValue | undefined {
   if (value === null || typeof value === 'boolean') {

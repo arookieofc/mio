@@ -1,3 +1,4 @@
+import { isRecord } from '../../../shared/validation/is-record'
 import type {
   CanUseTool,
   HookCallback,
@@ -21,10 +22,6 @@ const SILENT = Symbol('silent')
 export type ClaudeKeptAgentHandlers = {
   canUseTool?: CanUseTool
   onUserDialog?: OnUserDialog
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
 function optionalString(value: unknown): string | undefined {

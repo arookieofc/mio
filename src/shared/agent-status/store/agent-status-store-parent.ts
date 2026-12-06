@@ -1,3 +1,4 @@
+import { isRecord } from '../../validation/is-record'
 import type { AgentStatusIpcPayload } from '../contracts/agent-status-ipc-payload'
 import {
   parseAgentStatusPtyRunRecord,
@@ -23,10 +24,6 @@ declare class StoredParentRowBrand {
 }
 /** A deep-frozen row the store hands to readers without copying. */
 export type StoredAgentStatusParentRecord = AgentStatusParentRecord & StoredParentRowBrand
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-}
 
 function isTimestamp(value: unknown): value is number {
   return typeof value === 'number' && Number.isFinite(value) && value >= 0

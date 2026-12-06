@@ -1,3 +1,4 @@
+import { isRecord } from '../../validation/is-record'
 import { normalizeAgentProviderSession } from '../../agent-session/lifecycle/agent-session-resume'
 import type { AgentStatusIpcPayload } from '../contracts/agent-status-ipc-payload'
 import {
@@ -14,10 +15,6 @@ import { isNonNegativeSafeInteger as isRevision } from '../../validation/positiv
 const MAX_STATUS_BYTES = 256 * 1024
 const MAX_ID_LENGTH = 4_096
 const STATUS_STRUCTURE_LIMITS = { structuralTokens: 16_384, nestingDepth: 24 } as const
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-}
 
 function isTimestamp(value: unknown): value is number {
   return typeof value === 'number' && Number.isFinite(value) && value >= 0

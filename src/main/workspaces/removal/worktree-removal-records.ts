@@ -1,4 +1,5 @@
 // The sidecar persists before deletion without waiting for batched profile writes or entering profile exports.
+import { isRecord } from '../../../shared/validation/is-record'
 import {
   readSidecarSnapshot,
   sidecarSnapshotFile,
@@ -36,10 +37,6 @@ export type WorktreeRemovalFailure = {
 type PersistedWorktreeRemovalRecords = {
   version: number
   removals: WorktreeRemovalRecord[]
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
 function parseFailure(value: unknown): WorktreeRemovalFailure | null | undefined {

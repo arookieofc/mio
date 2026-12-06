@@ -1,5 +1,6 @@
 /** Local workspaces use local disk; runtime environments use their server's file RPCs/compare-write.
  * Raw SSH routes remain unsupported instead of falling back to client paths. */
+import { isNonNullObject as isRecord } from '../../../../shared/validation/is-record'
 import { isBinaryBuffer } from '../../../../shared/file-preview/binary-buffer'
 import { parseExecutionHostId } from '../../../../shared/execution-host/execution-host'
 import {
@@ -187,10 +188,6 @@ async function readFileOnEnvironment(
   const stat = await callEnvironment(call, environmentId, 'files.stat', address, pairingRevision)
   const size = isRecord(stat) && typeof stat.size === 'number' ? stat.size : 0
   return { content: read.content, byteLength: Math.max(size, cut + 1) }
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null
 }
 
 /** Use server compare-write when advertised; older servers require a client-side precomparison.

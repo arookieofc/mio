@@ -1,3 +1,4 @@
+import { isNonNullObject as isRecord } from '../../shared/validation/is-record'
 import { readFile } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
@@ -47,10 +48,6 @@ async function publishedBotSession(env: NodeJS.ProcessEnv): Promise<boolean> {
     }
   }
   return false
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null
 }
 
 /** A chat whose tools run in a process other chats share carries a token in place of its identity:

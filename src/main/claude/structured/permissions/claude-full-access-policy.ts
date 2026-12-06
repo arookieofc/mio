@@ -1,3 +1,4 @@
+import { isRecord } from '../../../../shared/validation/is-record'
 import { StringDecoder } from 'node:string_decoder'
 import { isRootClaudeFrame } from '../turns/claude-turn-opening'
 import {
@@ -19,10 +20,6 @@ export type ClaudeFullAccessPolicy = {
   picked: (fullAccess: boolean) => void
   close: () => void
   retained: () => { partialChars: number; requests: number }
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
 /** Auto-approves exactly where the chat's latest pick is Full access and Claude, in wire order,

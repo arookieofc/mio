@@ -1,3 +1,4 @@
+import { isRecord } from '../../../../../../shared/validation/is-record'
 import { createVoidListeners } from '../../../../../../shared/events/void-listeners'
 import {
   aiVaultHistoryAgents,
@@ -46,10 +47,6 @@ function storage(): Storage | null {
   } catch {
     return null
   }
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
 function validEntry(key: string, record: unknown): TerminalSessionNameEntry | null {

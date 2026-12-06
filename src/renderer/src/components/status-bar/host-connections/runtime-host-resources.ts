@@ -1,3 +1,4 @@
+import { isRecord } from '../../../../../shared/validation/is-record'
 import { translate } from '@/i18n/i18n'
 import type { Translate } from '@/i18n/use-translate'
 import {
@@ -132,10 +133,6 @@ export function getRuntimeHostResourceNotices(
 
 function hasErrorCode(error: unknown, code: string): boolean {
   return typeof error === 'object' && error !== null && 'code' in error && error.code === code
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
 function finiteNumber(value: unknown): number | null {

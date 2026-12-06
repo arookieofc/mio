@@ -1,3 +1,4 @@
+import { isRecord } from '../../validation/is-record'
 import { concatBytes } from './e2ee-byte-array'
 import { decodeBase64Bytes, encodeBase64Bytes as encodeBase64 } from '../../text/base64-bytes'
 
@@ -249,10 +250,6 @@ function uint32(value: number): Uint8Array {
 
 function utf8(value: string): Uint8Array {
   return new TextEncoder().encode(value)
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
 function isExactRecord(value: unknown, keys: readonly string[]): value is Record<string, unknown> {

@@ -1,3 +1,4 @@
+import { isRecord } from '../../../shared/validation/is-record'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { DEFAULT_LOCAL_MIO_PROFILE_ID } from '../../../shared/mio-profiles/mio-profiles'
@@ -31,8 +32,4 @@ export function serveProfileHasSshTargets(userDataPath: string): boolean {
 
 function hasEntries(value: unknown): boolean {
   return Array.isArray(value) && value.length > 0
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
