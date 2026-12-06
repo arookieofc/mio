@@ -1,3 +1,4 @@
+import { createListenerSubscription } from '../../../src/shared/events/listener-set'
 import type { BotLinkTarget } from './bot-link-target'
 
 export type PendingBotLink = { id: number; target: BotLinkTarget }
@@ -61,7 +62,4 @@ export function readPendingBotLink(): PendingBotLink | null {
   return pending
 }
 
-export function subscribeToPendingBotLink(listener: () => void): () => void {
-  listeners.add(listener)
-  return () => listeners.delete(listener)
-}
+export const subscribeToPendingBotLink = createListenerSubscription(listeners)

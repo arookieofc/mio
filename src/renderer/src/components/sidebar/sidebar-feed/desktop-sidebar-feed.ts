@@ -1,3 +1,4 @@
+import { createListenerSubscription } from '../../../../../shared/events/listener-set'
 import { useEffect, useSyncExternalStore } from 'react'
 import { SidebarInputsReadResultSchema } from '../../../../../shared/sidebar-list/feed/sidebar-inputs-feed-contract'
 import type { SidebarFeedDomains } from '../../../../../shared/sidebar-list/feed/sidebar-feed-domains'
@@ -63,10 +64,7 @@ function start(): void {
   started.refresh()
 }
 
-function subscribe(listener: () => void): () => void {
-  listeners.add(listener)
-  return () => listeners.delete(listener)
-}
+const subscribe = createListenerSubscription(listeners)
 
 /** Null until main's first install lands. Only an MIO_SIDEBAR_INPUTS=main window reads this. */
 export function useDesktopSidebarFeed(): DesktopSidebarFeed | null {

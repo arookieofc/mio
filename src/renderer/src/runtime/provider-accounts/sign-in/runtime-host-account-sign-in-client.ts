@@ -1,3 +1,4 @@
+import { createListenerSubscription } from '../../../../../shared/events/listener-set'
 import { createVoidListeners } from '../../../../../shared/events/void-listeners'
 import type {
   ClaudeRateLimitAccountsState,
@@ -182,10 +183,7 @@ export function hasHostAccountSignIn(
   return owner.kind === 'environment' && attempts.has(keyOf(owner, provider))
 }
 
-export function subscribeHostAccountSignIns(listener: () => void): () => void {
-  listeners.add(listener)
-  return () => listeners.delete(listener)
-}
+export const subscribeHostAccountSignIns = createListenerSubscription(listeners)
 
 export function readHostAccountSignIn(
   owner: RuntimeClientTarget,

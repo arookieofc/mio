@@ -1,3 +1,4 @@
+import { createVoidListenerSubscription } from '../../../shared/events/listener-set'
 import type { MioCloudCapabilities } from '../../../shared/mio-profiles/mio-cloud-capabilities'
 import {
   getGoverningTeamCapabilities,
@@ -96,12 +97,7 @@ function notify(): void {
   })
 }
 
-export function onTeamCapabilitiesInvalidated(listener: () => void): () => void {
-  listeners.add(listener)
-  return () => {
-    listeners.delete(listener)
-  }
-}
+export const onTeamCapabilitiesInvalidated = createVoidListenerSubscription(listeners)
 
 export function isTeamFeatureBlocked(flag: MioCloudTeamFeatureFlag): boolean {
   return getActiveTeamCapabilities()?.flags[flag] === false

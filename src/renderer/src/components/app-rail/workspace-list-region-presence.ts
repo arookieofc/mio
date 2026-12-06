@@ -1,3 +1,4 @@
+import { createListenerSubscription } from '../../../../shared/events/listener-set'
 import { useSyncExternalStore } from 'react'
 
 let present = false
@@ -14,10 +15,7 @@ export function setWorkspaceListRegionPresent(next: boolean): void {
   }
 }
 
-function subscribe(listener: () => void): () => void {
-  listeners.add(listener)
-  return () => listeners.delete(listener)
-}
+const subscribe = createListenerSubscription(listeners)
 
 const getPresent = (): boolean => present
 

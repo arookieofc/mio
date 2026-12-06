@@ -4,13 +4,10 @@ import { useCallback, useSyncExternalStore } from 'react'
 // Store connecting status arrives one IPC hop late. Share target-keyed locks across surfaces to prevent duplicate credential prompts; acquisition IDs keep late releases from clearing newer locks.
 const inFlightLockIds = new Map<string, number>()
 let lastLockId = 0
-const { listeners, notify: emit } = createVoidListeners()
+const { notify: emit, subscribe } = createVoidListeners()
 
 export function subscribeSshConnectInFlight(listener: () => void): () => void {
-  listeners.add(listener)
-  return () => {
-    listeners.delete(listener)
-  }
+  return subscribe(listener)
 }
 
 function acquire(targetId: string): number {

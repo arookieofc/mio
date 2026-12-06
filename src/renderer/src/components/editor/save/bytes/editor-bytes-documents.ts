@@ -1,3 +1,4 @@
+import { createListenerSubscription } from '../../../../../../shared/events/listener-set'
 import { createVoidListeners } from '../../../../../../shared/events/void-listeners'
 import type { AppState } from '@/store/types'
 import { useAppStore } from '@/store/index'
@@ -79,10 +80,7 @@ export async function sha256Hex(bytes: Uint8Array<ArrayBuffer>): Promise<string>
   return Array.from(digest, (byte) => byte.toString(16).padStart(2, '0')).join('')
 }
 
-export function subscribeEditorBytes(listener: () => void): () => void {
-  listeners.add(listener)
-  return () => listeners.delete(listener)
-}
+export const subscribeEditorBytes = createListenerSubscription(listeners)
 
 /** A tab's box, else its record twin's, so a view that has read nothing yet still sees edits. */
 function recordBytesBox(fileId: string): BytesDocumentBox | undefined {

@@ -1,3 +1,5 @@
+import { createListenerSubscription } from '../../../../shared/events/listener-set'
+
 // A server bot's Slack or Linear setup started in Settings moves to the bot's own Connectors tab
 // first: its sign-in page opens in the bot's workspace, which leaves Settings and would take a
 // dialog open there with it. The tab's Add connector takes the setup up when it mounts.
@@ -12,10 +14,7 @@ import { openBotConnectorsTab } from './bot-settings-open'
 const pending = new Map<string, BotConnectorId>()
 const listeners = new Set<() => void>()
 
-function subscribe(listener: () => void): () => void {
-  listeners.add(listener)
-  return () => listeners.delete(listener)
-}
+const subscribe = createListenerSubscription(listeners)
 
 /** True when the setup moved to the bot's page, which then starts it; false to start it here. */
 export function handOffConnectorSetup(bot: Bot, connector: BotConnectorId): boolean {

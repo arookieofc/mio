@@ -1,3 +1,5 @@
+import { subscribeToListeners } from './listener-set'
+
 export function createVoidListeners(): {
   listeners: Set<() => void>
   notify: () => void
@@ -11,12 +13,5 @@ export function createVoidListeners(): {
     }
   }
 
-  function subscribe(listener: () => void): () => void {
-    listeners.add(listener)
-    return () => {
-      listeners.delete(listener)
-    }
-  }
-
-  return { listeners, notify, subscribe }
+  return { listeners, notify, subscribe: (listener) => subscribeToListeners(listeners, listener) }
 }

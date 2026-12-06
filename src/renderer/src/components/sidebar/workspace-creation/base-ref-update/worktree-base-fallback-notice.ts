@@ -1,3 +1,4 @@
+import { createListenerSubscription } from '../../../../../../shared/events/listener-set'
 import { createVoidListeners } from '../../../../../../shared/events/void-listeners'
 import type { WorktreeCreateBaseFallback } from '../../../../../../shared/worktree/create-types'
 
@@ -19,7 +20,4 @@ export function getWorktreeBaseFallbackNotice(): WorktreeCreateBaseFallback | nu
   return notices[0] ?? null
 }
 
-export function subscribeWorktreeBaseFallbackNotice(listener: () => void): () => void {
-  listeners.add(listener)
-  return () => listeners.delete(listener)
-}
+export const subscribeWorktreeBaseFallbackNotice = createListenerSubscription(listeners)

@@ -1,4 +1,5 @@
 import type { RuntimeCapability } from '../../../../../shared/remote-runtime/protocol/protocol-version'
+import { createVoidListenerSubscription } from '../../../../../shared/events/listener-set'
 
 type LocalRuntimeCapabilityObservation =
   | { state: 'unlearned' | 'pending' | 'unavailable' }
@@ -12,12 +13,7 @@ export function readLocalRuntimeCapabilityObservation(): LocalRuntimeCapabilityO
   return observation
 }
 
-export function subscribeLocalRuntimeCapabilityObservation(listener: () => void): () => void {
-  listeners.add(listener)
-  return () => {
-    listeners.delete(listener)
-  }
-}
+export const subscribeLocalRuntimeCapabilityObservation = createVoidListenerSubscription(listeners)
 
 function publish(next: LocalRuntimeCapabilityObservation): void {
   observation = next

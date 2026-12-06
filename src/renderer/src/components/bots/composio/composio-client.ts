@@ -1,3 +1,5 @@
+import { createListenerSubscription } from '../../../../../shared/events/listener-set'
+
 // A bot's Composio apps as its cards, Add connector and Tools read them: the key's state and the bot's
 // sign-ins, read once per bot however many show them, and again on the host's bots-changed notice.
 import { createVoidListeners } from '../../../../../shared/events/void-listeners'
@@ -107,10 +109,7 @@ function attach(bot: BotRef): () => void {
   }
 }
 
-function subscribe(listener: () => void): () => void {
-  listeners.add(listener)
-  return () => listeners.delete(listener)
-}
+const subscribe = createListenerSubscription(listeners)
 
 /** Null reads nothing, for a surface that shows a bot only sometimes. */
 export function useComposioBot(bot: BotRef | null): ComposioBotView {

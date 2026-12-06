@@ -1,3 +1,5 @@
+import { createVoidListenerSubscription } from '../../../../../../shared/events/listener-set'
+
 const leaseCountsByPageId = new Map<string, number>()
 const pageIdByToken = new Map<string, string>()
 const listeners = new Set<(pageId: string) => void>()
@@ -12,12 +14,8 @@ function emitChange(pageId: string): void {
   }
 }
 
-export function subscribeBrowserAutomationVisibilitySnapshot(listener: () => void): () => void {
-  listeners.add(listener)
-  return () => {
-    listeners.delete(listener)
-  }
-}
+export const subscribeBrowserAutomationVisibilitySnapshot =
+  createVoidListenerSubscription(listeners)
 
 export function onBrowserAutomationVisibilityChange(
   listener: (pageId: string) => void

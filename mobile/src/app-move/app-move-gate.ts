@@ -1,3 +1,4 @@
+import { createListenerSubscription } from '../../../src/shared/events/listener-set'
 import { useSyncExternalStore } from 'react'
 import { AppState } from 'react-native'
 import { MioPlayStorePresence } from '../../modules/mio-play-store-presence/src'
@@ -91,10 +92,7 @@ export function keepRetiredApp(): void {
   setState({ screen: null, cameFromPlay: false })
 }
 
-function subscribe(listener: () => void): () => void {
-  listeners.add(listener)
-  return () => listeners.delete(listener)
-}
+const subscribe = createListenerSubscription(listeners)
 
 export function useAppMoveState(): AppMoveState {
   return useSyncExternalStore(subscribe, () => state)

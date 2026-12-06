@@ -1,3 +1,5 @@
+import { createListenerSubscription } from '../../../../../shared/events/listener-set'
+
 // Settings › Google, read and changed on the host whose Google it is: this computer, or the paired
 // server Settings points at. That host keeps the sign-ins; this window sees emails and states only.
 import { createVoidListeners } from '../../../../../shared/events/void-listeners'
@@ -69,10 +71,7 @@ function startRead(target: RuntimeClientTarget): number {
   }
   return read
 }
-function subscribe(listener: () => void): () => void {
-  listeners.add(listener)
-  return () => listeners.delete(listener)
-}
+const subscribe = createListenerSubscription(listeners)
 
 async function supportsGoogle(target: RuntimeClientTarget): Promise<boolean> {
   return (

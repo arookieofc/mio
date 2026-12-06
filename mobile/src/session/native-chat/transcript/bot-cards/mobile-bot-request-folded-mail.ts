@@ -1,3 +1,5 @@
+import { createListenerSubscription } from '../../../../../../src/shared/events/listener-set'
+
 // Mail a bot-request card already shows (its answer, or Mio's word that none came): the chat folds
 // the "Message from" card for it into the request card, as the desktop does.
 import { useSyncExternalStore } from 'react'
@@ -20,10 +22,7 @@ export function foldMobileBotRequestMail(ids: readonly string[]): void {
   }
 }
 
-function subscribe(listener: () => void): () => void {
-  listeners.add(listener)
-  return () => listeners.delete(listener)
-}
+const subscribe = createListenerSubscription(listeners)
 
 /** Whether every message a mail card points at is shown on a request card. */
 export function useMobileFoldedIntoBotRequest(from: AgentMessageSource | undefined): boolean {

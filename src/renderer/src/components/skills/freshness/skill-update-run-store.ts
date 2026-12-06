@@ -1,3 +1,4 @@
+import { createListenerSubscription } from '../../../../../shared/events/listener-set'
 import { createVoidListeners } from '../../../../../shared/events/void-listeners'
 import { useSyncExternalStore } from 'react'
 import type { BundledSkillInstallResult } from '../../../../../shared/skills/bundled/bundled-skill-plan'
@@ -101,10 +102,7 @@ function setRun(targetKey: string, run: SkillUpdateRun): void {
   emit()
 }
 
-export function subscribeSkillUpdateRun(listener: () => void): () => void {
-  listeners.add(listener)
-  return () => listeners.delete(listener)
-}
+export const subscribeSkillUpdateRun = createListenerSubscription(listeners)
 
 export function getSkillUpdateRun(targetKey: string | null): SkillUpdateRun {
   return (targetKey && slots.get(targetKey)?.run) || IDLE

@@ -1,7 +1,7 @@
 import { createVoidListeners } from '../../../../../shared/events/void-listeners'
 
 const pendingOpen = new Set<string>()
-const { listeners, notify } = createVoidListeners()
+const { notify, subscribe } = createVoidListeners()
 
 // Keep opens as an external snapshot so requests arriving before subscription survive mount ordering.
 export function requestNativeChatResumeOnRestartDialog(key = 'local'): void {
@@ -22,8 +22,5 @@ export function getNativeChatResumeOnRestartDialogRequest(key = 'local'): boolea
 }
 
 export function subscribeNativeChatResumeOnRestartDialog(listener: () => void): () => void {
-  listeners.add(listener)
-  return () => {
-    listeners.delete(listener)
-  }
+  return subscribe(listener)
 }

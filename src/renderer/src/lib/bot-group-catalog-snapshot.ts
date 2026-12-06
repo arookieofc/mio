@@ -1,3 +1,5 @@
+import { createListenerSubscription } from '../../../shared/events/listener-set'
+
 // Each listed host's last group list, held apart from bot-group-catalog so store code can read it without importing the store.
 import type { BotGroup } from '../../../shared/bots/bot-group'
 import {
@@ -75,7 +77,4 @@ export function readBotGroups(): readonly BotGroup[] {
   return groups
 }
 
-export function subscribeToBotGroupChanges(listener: () => void): () => void {
-  listeners.add(listener)
-  return () => listeners.delete(listener)
-}
+export const subscribeToBotGroupChanges = createListenerSubscription(listeners)

@@ -1,3 +1,5 @@
+import { createListenerSubscription } from '../../../../../shared/events/listener-set'
+
 // Which subagent each chat pane shows in its sheet; session-only, never persisted.
 
 import { createVoidListeners } from '../../../../../shared/events/void-listeners'
@@ -40,10 +42,7 @@ const openerByPane = new Map<string, WeakRef<Element> | 'prompt'>()
 const promptFocusByPane = new Map<string, string>()
 const { listeners, notify: publish } = createVoidListeners()
 
-function subscribe(listener: () => void): () => void {
-  listeners.add(listener)
-  return () => listeners.delete(listener)
-}
+const subscribe = createListenerSubscription(listeners)
 
 /** `paneKey` is the chat's status pane key; null returns the pane to its main agent. */
 export function openNativeChatSubagent(paneKey: string, agentId: string | null): void {

@@ -1,13 +1,11 @@
+import { createListenerSubscription } from '../../../src/shared/events/listener-set'
 import { useSyncExternalStore } from 'react'
 
 // How many "Show more workers" steps each chat in the host list took; kept while the app runs, like the desktop's.
 let steps: Readonly<Record<string, number>> = {}
 const listeners = new Set<() => void>()
 
-function subscribe(listener: () => void): () => void {
-  listeners.add(listener)
-  return () => listeners.delete(listener)
-}
+const subscribe = createListenerSubscription(listeners)
 
 const readSteps = (): Readonly<Record<string, number>> => steps
 
