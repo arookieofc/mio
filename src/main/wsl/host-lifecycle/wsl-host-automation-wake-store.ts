@@ -1,14 +1,14 @@
-import { readFileSync, writeFileSync } from 'node:fs'
+import { readFile, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import type { WslHostAutomationDue, WslHostAutomationSchedule } from './wsl-host-automation-wake'
 
 const FILE_NAME = 'wsl-host-automation-wakes.json'
 
-export function readWslHostAutomationWakes(
+export async function readWslHostAutomationWakes(
   userDataPath: string
-): Record<string, WslHostAutomationDue> {
+): Promise<Record<string, WslHostAutomationDue>> {
   try {
-    const parsed: unknown = JSON.parse(readFileSync(join(userDataPath, FILE_NAME), 'utf8'))
+    const parsed: unknown = JSON.parse(await readFile(join(userDataPath, FILE_NAME), 'utf8'))
     const due: Record<string, WslHostAutomationDue> = {}
     if (parsed && typeof parsed === 'object') {
       for (const [environmentId, value] of Object.entries(parsed)) {
@@ -67,9 +67,9 @@ function parseDue(value: unknown): WslHostAutomationDue | null {
   return { nextRunAt: value.nextRunAt, wakeUntil: value.wakeUntil, schedules, lastSeenReadyAt }
 }
 
-export function writeWslHostAutomationWakes(
+export async function writeWslHostAutomationWakes(
   userDataPath: string,
   due: Record<string, WslHostAutomationDue>
-): void {
-  writeFileSync(join(userDataPath, FILE_NAME), JSON.stringify(due))
+): Promise<void> {
+  await writeFile(join(userDataPath, FILE_NAME), JSON.stringify(due))
 }

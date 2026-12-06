@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from 'node:fs'
+import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import {
   compareOpenCodeClaimPriority,
@@ -87,16 +87,13 @@ function readOpenCodeInlineGoKey(environment: NodeJS.ProcessEnv): {
 }
 
 /** OpenCode 1.x /connect stores opencode-go as an api record with a key in auth.json. */
-export function readOpenCodeAuthFileGoKey(
+export async function readOpenCodeAuthFileGoKey(
   environment: NodeJS.ProcessEnv = process.env,
   homeDirectory?: string
-): string | null {
+): Promise<string | null> {
   const path = getOpenCodeAuthFilePath(environment, homeDirectory)
-  if (!existsSync(path)) {
-    return null
-  }
   try {
-    const raw = readFileSync(path, 'utf-8')
+    const raw = await readFile(path, 'utf-8')
     if (raw.length > MAX_AUTH_FILE_BYTES) {
       return null
     }
@@ -225,7 +222,7 @@ export async function resolveOpenCodeGoApiKey(input: {
     return { status: 'found', key: inline.key, tier: 'opencode-auth-content' }
   }
   const fromAuthFile =
-    backend && !inline?.configured ? readOpenCodeAuthFileGoKey(environment) : null
+    backend && !inline?.configured ? await readOpenCodeAuthFileGoKey(environment) : null
   if (fromAuthFile) {
     return { status: 'found', key: fromAuthFile, tier: 'opencode-auth-file' }
   }

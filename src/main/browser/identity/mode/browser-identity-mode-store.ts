@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto'
-import { existsSync, readFileSync } from 'node:fs'
+import { access, readFile } from 'node:fs/promises'
 import { durableWriteTempPath, writeFileDurableSync } from '../../../filesystem/durable-file-write'
 import type {
   BrowserIdentityModeSetResult,
@@ -26,6 +26,16 @@ let modeStore: BrowserIdentityModeStore | null = null
 const snapshotListeners = new Set<(snapshot: BrowserIdentityModeSnapshot) => void>()
 let migrationNoticeDegraded = false
 let launchMigrationNoticePending = false
+let modeWriteChain: Promise<unknown> = Promise.resolve()
+
+function enqueueModeWrite<T>(task: () => Promise<T>): Promise<T> {
+  const next = modeWriteChain.then(task, task)
+  modeWriteChain = next.then(
+    () => undefined,
+    () => undefined
+  )
+  return next
+}
 
 function snapshotForRead(result: BrowserIdentityModeReadResult): BrowserIdentityModeSnapshot {
   return { ...result, restartRequired: false }
@@ -41,11 +51,15 @@ function writeRecord(userDataPath: string, record: BrowserIdentityModeRecord): v
 }
 
 /** Back up unhealthy bytes before reset; refuse to reuse an existing backup path. */
-function backupUnhealthyRecord(userDataPath: string): string {
+async function backupUnhealthyRecord(userDataPath: string): Promise<string> {
   const filePath = browserIdentityModeRecordPath(userDataPath)
-  const bytes = readFileSync(filePath)
+  const bytes = await readFile(filePath)
   const backupPath = `${filePath}.${Date.now()}.${randomUUID().slice(0, 8)}.bak`
-  if (existsSync(backupPath)) {
+  const backupExists = await access(backupPath).then(
+    () => true,
+    () => false
+  )
+  if (backupExists) {
     throw new Error(`Browser identity backup ${backupPath} already exists`)
   }
   writeFileDurableSync(durableWriteTempPath(backupPath), backupPath, bytes)
@@ -102,11 +116,12 @@ function notifySnapshotListeners(snapshot: BrowserIdentityModeSnapshot): void {
   }
 }
 
-/** Writes are synchronous; serialize them if persistence becomes asynchronous. */
-export async function setBrowserIdentityMode(
+/** Serializes mode mutations across async backup/persistence steps. */
+export function setBrowserIdentityMode(
   mode: BrowserUserAgentMode,
   options: { reset?: boolean } = {}
 ): Promise<BrowserIdentityModeSetResult> {
+  return enqueueModeWrite(async () => {
   const store = requireModeStore()
   const current = store.snapshot
   if (current.configuredMode === null) {
@@ -125,7 +140,7 @@ export async function setBrowserIdentityMode(
       }
     }
     try {
-      backupUnhealthyRecord(store.userDataPath)
+      await backupUnhealthyRecord(store.userDataPath)
     } catch (error) {
       return {
         ok: false,
@@ -169,13 +184,15 @@ export async function setBrowserIdentityMode(
   migrationNoticeDegraded = false
   notifySnapshotListeners(identity)
   return { ok: true, identity }
+  })
 }
 
 /** Notice persistence is best-effort and must not block session startup. */
-export async function markBrowserIdentityMigrationNoticePending(
+export function markBrowserIdentityMigrationNoticePending(
   userDataPath: string,
   degraded: boolean
 ): Promise<boolean> {
+  return enqueueModeWrite(async () => {
   if (!modeStore) {
     initializeBrowserIdentityModeStore(userDataPath)
   }
@@ -216,6 +233,7 @@ export async function markBrowserIdentityMigrationNoticePending(
   }
   notifySnapshotListeners(store.snapshot)
   return true
+  })
 }
 
 export function resetBrowserIdentityModeStoreForTests(): void {
@@ -223,4 +241,5 @@ export function resetBrowserIdentityModeStoreForTests(): void {
   snapshotListeners.clear()
   migrationNoticeDegraded = false
   launchMigrationNoticePending = false
+  modeWriteChain = Promise.resolve()
 }
