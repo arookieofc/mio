@@ -1,4 +1,4 @@
-import { readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { readFile, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 
 // Persist fallback endpoints across restarts so paired phones stay reachable even when the preferred port later becomes free (STA-1511).
@@ -24,16 +24,17 @@ function isValidPort(value: unknown): value is number {
   return typeof value === 'number' && Number.isInteger(value) && value > 0 && value <= 65535
 }
 
-export function readWsFallbackPort(userDataPath: string): number | undefined {
+export async function readWsFallbackPort(userDataPath: string): Promise<number | undefined> {
   try {
-    const raw = readFileSync(join(userDataPath, FALLBACK_PORT_FILE), 'utf8')
+    const raw = await readFile(join(userDataPath, FALLBACK_PORT_FILE), 'utf8')
     const parsed: unknown = JSON.parse(raw)
     if (
       typeof parsed === 'object' &&
       parsed !== null &&
-      isValidPort((parsed as { port?: unknown }).port)
+      'port' in parsed &&
+      isValidPort(parsed.port)
     ) {
-      return (parsed as { port: number }).port
+      return parsed.port
     }
   } catch {
     // Missing or corrupt file — treated as "no previous fallback".
@@ -42,20 +43,20 @@ export function readWsFallbackPort(userDataPath: string): number | undefined {
 }
 
 // Drop unusable persisted ports so next launch retries preferred instead of chasing fallbacks.
-export function clearWsFallbackPort(userDataPath: string): void {
+export async function clearWsFallbackPort(userDataPath: string): Promise<void> {
   try {
-    rmSync(join(userDataPath, FALLBACK_PORT_FILE), { force: true })
+    await rm(join(userDataPath, FALLBACK_PORT_FILE), { force: true })
   } catch {
     // Best-effort like the write: a stale file only costs one failed bind.
   }
 }
 
-export function writeWsFallbackPort(userDataPath: string, port: number): void {
+export async function writeWsFallbackPort(userDataPath: string, port: number): Promise<void> {
   if (!isValidPort(port)) {
     return
   }
   try {
-    writeFileSync(join(userDataPath, FALLBACK_PORT_FILE), JSON.stringify({ port }), 'utf8')
+    await writeFile(join(userDataPath, FALLBACK_PORT_FILE), JSON.stringify({ port }), 'utf8')
   } catch {
     // Failed persistence must not prevent startup; phones may need re-pairing after restart.
   }

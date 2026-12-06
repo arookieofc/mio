@@ -250,7 +250,7 @@ export async function activateBackendRuntime(
 
   const bindHost = resolveMiodBindHost(options.bind)
   bindMiodStopTerminalAdmission(runtime.terminalUpdateAdmission)
-  const rpc = createMiodRuntimeRpcServer(runtime, runtimeUserDataPath, options, bindHost)
+  const rpc = await createMiodRuntimeRpcServer(runtime, runtimeUserDataPath, options, bindHost)
   pairedEnvironments.bindRpc(rpc)
   runtime.setAgentSenderPeerKey(() => rpc.getE2EEPublicKey())
   // Stop RPC before cleanup can tear down writers and runtime state.

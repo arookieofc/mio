@@ -65,7 +65,6 @@
 1 src/main/automations/launch/automation-run-setup-skip.ts
 11 src/main/backend/core-runtime-activation.ts
 2 src/main/backend/core-runtime.ts
-1 src/main/bots/bot-access-request-watch.ts
 1 src/main/bots/bot-group-store-tables.ts # indexRemoteAsks at store open (one-shot startup); its SQL is in main-blocking-sqlite-baseline
 1 src/main/bots/bot-group-store.ts # createBotGroupTables at store open (one-shot startup); its SQL is in main-blocking-sqlite-baseline
 1 src/main/bots/bot-look-around-store.ts
@@ -281,7 +280,7 @@
 7 src/main/computer/sidecar-transport/sidecar-client.ts
 2 src/main/connector-cloud/connector-cloud-install.ts
 1 src/main/connector-cloud/connector-cloud.ts
-3 src/main/connector-cloud/connector-host-install.ts
+2 src/main/connector-cloud/connector-host-install.ts
 5 src/main/connector-cloud/connector-token-mint.ts
 1 src/main/connector-cloud/connector-turn-outbox-file.ts # Windows only: the addon load (realpathSync, once per process) and a sync DACL read per staged file, plus a second after a failed check; I/O is async
 6 src/main/copilot/hook-service.ts
@@ -613,7 +612,7 @@
 5 src/main/miod/host-lifecycle/miod-lifecycle.ts
 3 src/main/miod/host-runtime/miod-entry.ts
 4 src/main/miod/host-runtime/miod-host-adapters.ts
-2 src/main/miod/host-runtime/miod-runtime-rpc.ts
+1 src/main/miod/host-runtime/miod-runtime-rpc.ts
 2 src/main/miod/host-runtime/miod-session-scanner-idle.ts
 1 src/main/miod/host-runtime/miod-speech-services.ts
 2 src/main/miod/host-runtime/miod-wsl-host-login-environment.ts
@@ -631,7 +630,6 @@
 3 src/main/miod/main.ts
 1 src/main/miod/migration/miod-migration-destination-capabilities.ts
 3 src/main/miod/migration/miod-migration-wsl-destination.ts
-1 src/main/miod/miod-connector.ts
 9 src/main/miod/native-runtime/miod-runtime-native-preflight.ts
 2 src/main/miod/profile-state/miod-host-identity-reset.ts
 3 src/main/miod/profile-state/miod-profile-state-startup.ts
@@ -639,7 +637,6 @@
 5 src/main/miod/runtime-launch/miod-profile-preflight.ts
 6 src/main/miod/serve-startup/miod-cli-launcher.ts
 3 src/main/miod/serve-startup/miod-command-startup.ts
-2 src/main/miod/serve-startup/miod-ws-port-policy.ts
 1 src/main/muse-usage/muse-usage-provider.ts
 1 src/main/muse-usage/store.ts
 8 src/main/muse/hook-service.ts
@@ -987,8 +984,7 @@
 3 src/main/runtime/rpc/server/pairing/e2ee-keypair.ts
 3 src/main/runtime/rpc/server/runtime-metadata.ts
 2 src/main/runtime/rpc/server/runtime-rpc-binary-routing.ts
-8 src/main/runtime/rpc/server/runtime-rpc-lifecycle.ts
-1 src/main/runtime/rpc/server/runtime-rpc-network-exposure.ts
+5 src/main/runtime/rpc/server/runtime-rpc-lifecycle.ts
 1 src/main/runtime/rpc/server/runtime-rpc-request-admission.ts
 1 src/main/runtime/rpc/server/serve-network-source-policy.ts
 1 src/main/runtime/rpc/transports/websocket/static-web-client-handler.ts
@@ -1203,7 +1199,6 @@
 2 src/shared/file-content/node-source-copy-content-equality.ts
 4 src/shared/plugins/declarative/testing/mio-testing.ts
 7 src/shared/remote-runtime/e2ee/node/remote-runtime-e2ee-v2-host-latch.ts
-4 src/shared/remote-runtime/ephemeral-vm-recipes/ephemeral-vm-recipe-doctor.ts
 1 src/shared/remote-runtime/ephemeral-vm-store/ephemeral-vm-environment-sleep.ts
 4 src/shared/remote-runtime/ephemeral-vm-store/ephemeral-vm-runtime-feature-store.ts
 14 src/shared/remote-runtime/ephemeral-vm-store/ephemeral-vm-runtime-store.ts

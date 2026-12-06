@@ -140,12 +140,14 @@ export class RuntimeRpcLifecycle extends RuntimeRpcWebSocketDispatch {
             preferPinnedPort: this.preferPinnedWsPort,
             requirePinnedPort: this.requirePinnedWsPort,
             // Persist fallback ports for paired endpoints (STA-1511); explicit zero remains random for E2E.
-            ...(this.wsPort !== 0 ? { fallbackPort: readWsFallbackPort(this.userDataPath) } : {})
+            ...(this.wsPort !== 0
+              ? { fallbackPort: await readWsFallbackPort(this.userDataPath) }
+              : {})
           })
           if (this.wsPort !== 0 && transport.resolvedPort !== this.wsPort) {
-            writeWsFallbackPort(this.userDataPath, transport.resolvedPort)
+            await writeWsFallbackPort(this.userDataPath, transport.resolvedPort)
           } else if (transport.persistedFallbackFailed) {
-            clearWsFallbackPort(this.userDataPath)
+            await clearWsFallbackPort(this.userDataPath)
           }
           activeTransports.push(transport)
           transportsMeta.push({ kind: 'websocket', endpoint })
