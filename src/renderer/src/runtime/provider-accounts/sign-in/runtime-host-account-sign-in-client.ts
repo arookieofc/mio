@@ -1,3 +1,4 @@
+import { createVoidListeners } from '../../../../../shared/events/void-listeners'
 import type {
   ClaudeRateLimitAccountsState,
   CodexRateLimitAccountsState
@@ -45,16 +46,10 @@ type Attempt = {
 }
 
 const attempts = new Map<string, Attempt>()
-const listeners = new Set<() => void>()
+const { listeners, notify } = createVoidListeners()
 
 const keyOf = (owner: EnvironmentTarget, provider: HostAccountSignInProvider): string =>
   `${owner.environmentId}\u0000${provider}`
-
-function notify(): void {
-  for (const listener of listeners) {
-    listener()
-  }
-}
 
 function transportFor(
   owner: EnvironmentTarget,

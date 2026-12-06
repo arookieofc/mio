@@ -1,3 +1,4 @@
+import { createVoidListeners } from '../../../../../../shared/events/void-listeners'
 import {
   aiVaultHistoryAgents,
   isAiVaultAgent,
@@ -25,7 +26,7 @@ export type TerminalSessionNameEntry = {
 type Entries = Map<string, TerminalSessionNameEntry>
 
 let entries: Entries | null = null
-const listeners = new Set<() => void>()
+const { listeners, notify } = createVoidListeners()
 
 export function terminalSessionNameKey(executionHostId: string, sessionId: string): string {
   return `${executionHostId}\0${sessionId}`
@@ -177,12 +178,6 @@ function readCurrent(): Entries {
 function loaded(): Entries {
   entries ??= readCurrent()
   return entries
-}
-
-function notify(): void {
-  for (const listener of listeners) {
-    listener()
-  }
 }
 
 /** Re-read before writing so another window's saves and forgets are kept; apply only these changes. */

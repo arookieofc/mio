@@ -1,3 +1,4 @@
+import { createVoidListeners } from '../../../../../../shared/events/void-listeners'
 import { useCallback, useState, useSyncExternalStore } from 'react'
 import type { AiVaultScanProgress } from '../../../../../../shared/ai-vault/scanning/ai-vault-scan-progress'
 import {
@@ -10,7 +11,7 @@ const progressByKey = new Map<string, AiVaultScanProgress>()
 const requestedKeys = new Set<string>()
 // A push supersedes any fetch still in flight for that key, however many other keys pushed meanwhile.
 const pendingLoads = new Set<string>()
-const listeners = new Set<() => void>()
+const { listeners, notify: emit } = createVoidListeners()
 let subscribed = false
 
 function rememberKey(keys: Set<string>, scanKey: string): void {
@@ -22,12 +23,6 @@ function rememberKey(keys: Set<string>, scanKey: string): void {
       break
     }
     keys.delete(oldest)
-  }
-}
-
-function emit(): void {
-  for (const listener of listeners) {
-    listener()
   }
 }
 

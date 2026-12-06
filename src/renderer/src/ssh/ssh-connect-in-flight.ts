@@ -1,15 +1,10 @@
+import { createVoidListeners } from '../../../shared/events/void-listeners'
 import { useCallback, useSyncExternalStore } from 'react'
 
 // Store connecting status arrives one IPC hop late. Share target-keyed locks across surfaces to prevent duplicate credential prompts; acquisition IDs keep late releases from clearing newer locks.
 const inFlightLockIds = new Map<string, number>()
 let lastLockId = 0
-const listeners = new Set<() => void>()
-
-function emit(): void {
-  for (const listener of listeners) {
-    listener()
-  }
-}
+const { listeners, notify: emit } = createVoidListeners()
 
 export function subscribeSshConnectInFlight(listener: () => void): () => void {
   listeners.add(listener)

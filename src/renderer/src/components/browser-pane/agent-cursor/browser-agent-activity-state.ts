@@ -1,4 +1,5 @@
 // Display-only mirror of which pages agents drive: main's for its own pages, a paired host's rows for pages it runs.
+import { createVoidListeners } from '../../../../../shared/events/void-listeners'
 import { useSyncExternalStore } from 'react'
 import type { BrowserAgentCursorEvent } from '../../../../../shared/browser/automation/browser-agent-activity-contract'
 
@@ -16,7 +17,7 @@ const lastUnclaimedPageIdByWorktree = new Map<string, string>()
 const lastPageIdByChatSession = new Map<string, string>()
 const lastCursorByPage = new Map<string, BrowserAgentCursorEvent>()
 const sinksByPage = new Map<string, BrowserAgentCursorSink>()
-const listeners = new Set<() => void>()
+const { notify, subscribe } = createVoidListeners()
 
 const MAX_TRACKED_LAST_PAGES = 200
 
@@ -28,19 +29,6 @@ function setBoundedLastPage(map: Map<string, string>, key: string, browserPageId
     if (oldest !== undefined) {
       map.delete(oldest)
     }
-  }
-}
-
-function notify(): void {
-  for (const listener of listeners) {
-    listener()
-  }
-}
-
-function subscribe(listener: () => void): () => void {
-  listeners.add(listener)
-  return () => {
-    listeners.delete(listener)
   }
 }
 

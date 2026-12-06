@@ -1,11 +1,7 @@
-const pendingOpen = new Set<string>()
-const listeners = new Set<() => void>()
+import { createVoidListeners } from '../../../../../shared/events/void-listeners'
 
-function notify(): void {
-  for (const listener of listeners) {
-    listener()
-  }
-}
+const pendingOpen = new Set<string>()
+const { listeners, notify } = createVoidListeners()
 
 // Keep opens as an external snapshot so requests arriving before subscription survive mount ordering.
 export function requestNativeChatResumeOnRestartDialog(key = 'local'): void {

@@ -1,3 +1,4 @@
+import { createVoidListeners } from '../../../../../shared/events/void-listeners'
 import { useMemo, useSyncExternalStore } from 'react'
 import { hasBoundedCommentBodyText } from '@/lib/source-control/review/comments/comment-body-submit-state'
 import type { GitHubPRReviewDraftComment } from '../../../../../shared/github/pull-requests/pull-request-types'
@@ -18,7 +19,7 @@ export type PendingPRReview = {
 const STORAGE_PREFIX = 'mio:pending-pr-review:v1:'
 const EMPTY_COMMENTS: readonly PendingPRReviewComment[] = []
 const commentsByScope = new Map<string, readonly PendingPRReviewComment[]>()
-const listeners = new Set<() => void>()
+const { listeners, subscribe } = createVoidListeners()
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === 'object' && !Array.isArray(value)
@@ -99,13 +100,6 @@ function writeComments(key: string, comments: readonly PendingPRReviewComment[])
     // Keep the renderer's current drafts if browser session storage is unavailable.
   }
   listeners.forEach((listener) => listener())
-}
-
-function subscribe(listener: () => void): () => void {
-  listeners.add(listener)
-  return () => {
-    listeners.delete(listener)
-  }
 }
 
 function addPendingComment(key: string, input: PendingPRReviewCommentInput): boolean {

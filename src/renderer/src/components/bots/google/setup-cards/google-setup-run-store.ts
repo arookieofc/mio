@@ -1,5 +1,6 @@
 // Each bot's Google setup run as its setup cards read it. One read per bot however many cards it has
 // in the chat; the host's bots-changed notice (sent on every run change) has it read again.
+import { createVoidListeners } from '../../../../../../shared/events/void-listeners'
 import { useEffect, useSyncExternalStore } from 'react'
 import { openBotHomeTab } from '@/lib/bot-catalog'
 import { onBotsChanged } from '@/lib/bots-changed-window-event'
@@ -38,16 +39,10 @@ type Snapshot = { run: GoogleSetupRun | null; blocker: GoogleSetupBlocker | null
 
 // By botRefKey.
 const entries = new Map<string, Entry>()
-const listeners = new Set<() => void>()
+const { listeners, notify: emit } = createVoidListeners()
 // Mounted cards across all bots; the window listens for bots-changed only while there are some.
 let attached = 0
 let stopListening: (() => void) | null = null
-
-function emit(): void {
-  for (const listener of listeners) {
-    listener()
-  }
-}
 
 const sameBlocker = (a: GoogleSetupBlocker | null, b: GoogleSetupBlocker | null): boolean =>
   JSON.stringify(a) === JSON.stringify(b)

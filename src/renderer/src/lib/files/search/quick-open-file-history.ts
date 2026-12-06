@@ -1,3 +1,4 @@
+import { createVoidListeners } from '../../../../../shared/events/void-listeners'
 import { useSyncExternalStore } from 'react'
 import { useAppStore } from '@/store/index'
 import type { AppState } from '@/store/types'
@@ -10,7 +11,7 @@ const EMPTY_HISTORY: readonly string[] = []
 const MAX_HISTORY_SCOPES = 64
 const MAX_HISTORY_FILES = 100
 let histories: Map<string, readonly string[]> | undefined
-const listeners = new Set<() => void>()
+const { listeners, subscribe: subscribeQuickOpenHistory } = createVoidListeners()
 
 function historyMap(): Map<string, readonly string[]> {
   if (histories) {
@@ -60,13 +61,6 @@ export function useQuickOpenHistory(
   const scope =
     worktreeId && root ? quickOpenHistoryScope(useAppStore.getState(), worktreeId, root) : null
   return useSyncExternalStore(subscribeQuickOpenHistory, () => readQuickOpenHistory(scope))
-}
-
-function subscribeQuickOpenHistory(listener: () => void): () => void {
-  listeners.add(listener)
-  return () => {
-    listeners.delete(listener)
-  }
 }
 
 export function recordQuickOpenFileVisit(state: AppState, file: OpenFile | undefined): void {

@@ -1,5 +1,6 @@
 // Settings › Google, read and changed on the host whose Google it is: this computer, or the paired
 // server Settings points at. That host keeps the sign-ins; this window sees emails and states only.
+import { createVoidListeners } from '../../../../../shared/events/void-listeners'
 import { botTarget, type BotOnHost, type BotRef } from '@/lib/bot-hosts'
 import { runtimeTargetForOwnerEnvironment } from '@/runtime/rpc/targets/runtime-client-target'
 import { useEffect, useState, useSyncExternalStore } from 'react'
@@ -44,7 +45,7 @@ let readsStarted = 0
 const latestReadOf = new Map<string, number>()
 const inFlightReadOf = new Map<string, number>()
 const views = new Map<string, GoogleHostEntry>()
-const listeners = new Set<() => void>()
+const { listeners, notify } = createVoidListeners()
 function publish(target: RuntimeClientTarget, view: GoogleHostView, read: number): void {
   const key = keyOf(target)
   // A read that started later owns the status, even if this one answers after it.
@@ -54,11 +55,6 @@ function publish(target: RuntimeClientTarget, view: GoogleHostView, read: number
   inFlightReadOf.delete(key)
   views.set(key, { view, read, pending: false })
   notify()
-}
-function notify(): void {
-  for (const listener of listeners) {
-    listener()
-  }
 }
 /** A read starts: the host's last status stays shown, marked as being read again. */
 function startRead(target: RuntimeClientTarget): number {

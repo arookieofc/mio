@@ -1,5 +1,6 @@
 // A bot's Composio apps as its cards, Add connector and Tools read them: the key's state and the bot's
 // sign-ins, read once per bot however many show them, and again on the host's bots-changed notice.
+import { createVoidListeners } from '../../../../../shared/events/void-listeners'
 import { useEffect, useSyncExternalStore } from 'react'
 
 import { openBotSettings } from '../bot-settings-open'
@@ -35,15 +36,9 @@ const EMPTY: ComposioBotView = { status: null, connections: null, error: null }
 type Entry = { bot: BotRef; view: ComposioBotView; readers: number; reading: number }
 // By botRefKey.
 const entries = new Map<string, Entry>()
-const listeners = new Set<() => void>()
+const { listeners, notify: emit } = createVoidListeners()
 let attached = 0
 let stopListening: (() => void) | null = null
-
-function emit(): void {
-  for (const listener of listeners) {
-    listener()
-  }
-}
 
 async function read(ref: BotRef): Promise<void> {
   const key = botRefKey(ref)

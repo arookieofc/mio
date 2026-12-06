@@ -1,3 +1,4 @@
+import { createVoidListeners } from '../../../../../shared/events/void-listeners'
 import { useSyncExternalStore } from 'react'
 import type { BundledSkillInstallResult } from '../../../../../shared/skills/bundled/bundled-skill-plan'
 import {
@@ -46,19 +47,13 @@ type RunSlot = {
 const IDLE: SkillUpdateRun = Object.freeze({ state: 'idle' })
 // Why per target: a run on one host must never overwrite, or be overwritten by, another's.
 const slots = new Map<string, RunSlot>()
-const listeners = new Set<() => void>()
+const { listeners, notify: emit } = createVoidListeners()
 let nextToken = 0
 // The status bar reports the run the user started last, whichever host it ran on.
 let latestTargetKey: string | null = null
 
 /** How long a finished run keeps its green check in the status bar. */
 export const SKILL_UPDATE_SUCCESS_LINGER_MS = 4000
-
-function emit(): void {
-  for (const listener of listeners) {
-    listener()
-  }
-}
 
 function slotFor(targetKey: string): RunSlot {
   let slot = slots.get(targetKey)

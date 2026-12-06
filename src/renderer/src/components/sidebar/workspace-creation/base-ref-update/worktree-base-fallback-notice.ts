@@ -1,13 +1,8 @@
+import { createVoidListeners } from '../../../../../../shared/events/void-listeners'
 import type { WorktreeCreateBaseFallback } from '../../../../../../shared/worktree/create-types'
 
 const notices: WorktreeCreateBaseFallback[] = []
-const listeners = new Set<() => void>()
-
-function notifyListeners(): void {
-  for (const listener of listeners) {
-    listener()
-  }
-}
+const { listeners, notify: notifyListeners } = createVoidListeners()
 
 export function requestWorktreeBaseFallbackNotice(notice: WorktreeCreateBaseFallback): void {
   notices.push(notice)

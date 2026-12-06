@@ -1,3 +1,4 @@
+import { createVoidListeners } from '../../../../../../shared/events/void-listeners'
 import { useSyncExternalStore } from 'react'
 import type { SpawnDeferralReason } from '../../../../../../shared/terminal/pty/admission/spawn-admission-contract'
 import { parsePaneKey } from '../../../../../../shared/workspace-layout/stable-pane-id'
@@ -15,13 +16,7 @@ export type PaneSpawnDeferral = {
 const deferralsByPaneKey = new Map<string, PaneSpawnDeferral>()
 // Why: a hidden pane holding its sleeping agent's resume until shown owns that session too, with no overlay.
 const revealHoldsByPaneKey = new Map<string, () => boolean>()
-const listeners = new Set<() => void>()
-
-function notify(): void {
-  for (const listener of listeners) {
-    listener()
-  }
-}
+const { notify, subscribe } = createVoidListeners()
 
 export function setPaneSpawnDeferral(paneKey: string, deferral: PaneSpawnDeferral): void {
   deferralsByPaneKey.set(paneKey, deferral)
@@ -84,13 +79,6 @@ export function getTabIdsResumingInPlace(): Set<string> {
     }
   }
   return tabIds
-}
-
-function subscribe(listener: () => void): () => void {
-  listeners.add(listener)
-  return () => {
-    listeners.delete(listener)
-  }
 }
 
 export function usePaneSpawnDeferral(paneKey: string): PaneSpawnDeferral | undefined {

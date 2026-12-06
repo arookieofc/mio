@@ -1,3 +1,4 @@
+import { createVoidListeners } from '../../../../../../../shared/events/void-listeners'
 import { useEffect, useId, useSyncExternalStore } from 'react'
 import { CALM_STATUS_HEALTHY_HOLD_MS } from '../../../../../../../shared/remote-runtime/connection-status/calm-status-reveal'
 
@@ -11,13 +12,7 @@ type ServerOutage = {
 }
 
 const outages = new Map<string, ServerOutage>()
-const listeners = new Set<() => void>()
-
-function notify(): void {
-  for (const listener of listeners) {
-    listener()
-  }
-}
+const { listeners, notify } = createVoidListeners()
 
 function subscribe(listener: () => void): () => void {
   listeners.add(listener)
