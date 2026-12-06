@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { lazyZodSchema } from '../../schema/lazy-zod-schema'
 import { safePluginDisplayText } from '../manifest/plugin-display-text'
 import { isAllowedPluginGitUrl } from '../installation/plugin-install-lockfile'
 import { isQualifiedPluginKey } from '../manifest/plugin-manifest'
@@ -32,19 +33,23 @@ export function isMarketplaceListingSupported(categories: readonly string[]): bo
   return !categories.some((category) => UNSUPPORTED_MARKETPLACE_CATEGORIES.includes(category))
 }
 
-export const marketplaceOwnerSchema = z
-  .string()
-  .min(1)
-  .max(128)
-  .regex(/^[A-Za-z0-9](?:[A-Za-z0-9._-]*[A-Za-z0-9])?$/, 'invalid marketplace owner')
+export const marketplaceOwnerSchema = lazyZodSchema(() =>
+  z
+    .string()
+    .min(1)
+    .max(128)
+    .regex(/^[A-Za-z0-9](?:[A-Za-z0-9._-]*[A-Za-z0-9])?$/, 'invalid marketplace owner')
+)
 
-export const marketplaceCategorySchema = z
-  .string()
-  .min(1)
-  .max(64)
-  .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, 'categories must be lowercase slugs')
+export const marketplaceCategorySchema = lazyZodSchema(() =>
+  z
+    .string()
+    .min(1)
+    .max(64)
+    .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, 'categories must be lowercase slugs')
+)
 
-const gitSourceFields = {
+const gitSourceFields = () => ({
   kind: z.literal('git').meta(pluginFieldDoc('Source kind. Only `git` is supported.', NEXT)),
   url: z
     .string()
@@ -71,13 +76,15 @@ const gitSourceFields = {
         ['main']
       )
     )
-}
+})
 
-export const pluginMarketplaceGitSourceSchema = z.strictObject(gitSourceFields)
+export const pluginMarketplaceGitSourceSchema = lazyZodSchema(() =>
+  z.strictObject(gitSourceFields())
+)
 
 // Why v2 only: the frozen v1 file cannot carry it, and an old client would install the repository root.
-const catalogGitSourceFields = {
-  ...gitSourceFields,
+const catalogGitSourceFields = () => ({
+  ...gitSourceFields(),
   path: z
     .string()
     .max(1_024)
@@ -94,12 +101,14 @@ const catalogGitSourceFields = {
         ['plugins/gleam-syntax']
       )
     )
-}
+})
 
 // Why strip-unknown in v2: a later optional source field must not make older clients drop the entry.
-export const catalogV2GitSourceSchema = z
-  .object(catalogGitSourceFields)
-  .meta({ id: 'CatalogGitSource', description: 'Where the plugin source lives.' })
+export const catalogV2GitSourceSchema = lazyZodSchema(() =>
+  z
+    .object(catalogGitSourceFields())
+    .meta({ id: 'CatalogGitSource', description: 'Where the plugin source lives.' })
+)
 
 // Why regex then refine: the regex is the published `pattern`; the refine adds length and
 // reserved-name rules without reporting a bad key twice.
@@ -107,34 +116,40 @@ const QUALIFIED_PLUGIN_KEY_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*\.[a-z0-9]+(?:-[a-z0-9
 
 export const marketplaceEntryFields = {
   /** Canonical `<publisher>.<id>` install identity; the manifest must carry the same `id`. */
-  id: z
-    .string()
-    .regex(QUALIFIED_PLUGIN_KEY_RE, 'invalid qualified plugin key')
-    .refine(
-      (key) => !QUALIFIED_PLUGIN_KEY_RE.test(key) || isQualifiedPluginKey(key),
-      'invalid qualified plugin key'
-    )
-    .meta(
-      pluginFieldDoc(
-        "`<publisher>.<id>`: the publisher is the repository owner, lowercased (Mio installs under this key, whatever the manifest's deprecated `publisher` says), and the id is the manifest's `id`. Each half is at most 64 characters, and the reserved names `constructor` and `prototype` are refused.",
-        NEXT,
-        ['acme.gleam-syntax']
+  id: lazyZodSchema(() =>
+    z
+      .string()
+      .regex(QUALIFIED_PLUGIN_KEY_RE, 'invalid qualified plugin key')
+      .refine(
+        (key) => !QUALIFIED_PLUGIN_KEY_RE.test(key) || isQualifiedPluginKey(key),
+        'invalid qualified plugin key'
       )
-    ),
+      .meta(
+        pluginFieldDoc(
+          "`<publisher>.<id>`: the publisher is the repository owner, lowercased (Mio installs under this key, whatever the manifest's deprecated `publisher` says), and the id is the manifest's `id`. Each half is at most 64 characters, and the reserved names `constructor` and `prototype` are refused.",
+          NEXT,
+          ['acme.gleam-syntax']
+        )
+      )
+  ),
   source: pluginMarketplaceGitSourceSchema,
-  description: safePluginDisplayText(z.string().min(1).max(4_096))
-    .optional()
-    .meta(pluginFieldDoc('Listing text shown in the marketplace.', NEXT)),
-  categories: z
-    .array(marketplaceCategorySchema)
-    .max(PLUGIN_MARKETPLACE_CATEGORY_LIMIT)
-    .default([])
-    .meta({
-      ...pluginFieldDoc('Lowercase slugs used to filter the marketplace, each listed once.', NEXT, [
-        ['themes']
-      ]),
-      uniqueItems: true
-    })
+  description: lazyZodSchema(() =>
+    safePluginDisplayText(z.string().min(1).max(4_096))
+      .optional()
+      .meta(pluginFieldDoc('Listing text shown in the marketplace.', NEXT))
+  ),
+  categories: lazyZodSchema(() =>
+    z
+      .array(marketplaceCategorySchema)
+      .max(PLUGIN_MARKETPLACE_CATEGORY_LIMIT)
+      .default([])
+      .meta({
+        ...pluginFieldDoc('Lowercase slugs used to filter the marketplace, each listed once.', NEXT, [
+          ['themes']
+        ]),
+        uniqueItems: true
+      })
+  )
 }
 
 function rejectDuplicateCategories(
@@ -171,52 +186,64 @@ function rejectDuplicatePluginIds(
   }
 }
 
-export const pluginMarketplaceEntrySchema = z
-  .strictObject(marketplaceEntryFields)
-  .superRefine(rejectDuplicateCategories)
+export const pluginMarketplaceEntrySchema = lazyZodSchema(() =>
+  z.strictObject(marketplaceEntryFields).superRefine(rejectDuplicateCategories)
+)
 
 /** Normalized entry held in memory and in the snapshot cache, from either catalog file. */
-const pluginMarketplaceListingEntrySchema = z
-  .strictObject({
-    ...marketplaceEntryFields,
-    source: z.strictObject(catalogGitSourceFields),
-    releases: z.array(pluginCatalogReleaseSchema).min(1).optional()
-  })
-  .superRefine(rejectDuplicateCategories)
+const pluginMarketplaceListingEntrySchema = lazyZodSchema(() =>
+  z
+    .strictObject({
+      ...marketplaceEntryFields,
+      source: z.strictObject(catalogGitSourceFields()),
+      releases: z.array(pluginCatalogReleaseSchema).min(1).optional()
+    })
+    .superRefine(rejectDuplicateCategories)
+)
 
 export const marketplaceHeaderFields = {
-  name: safePluginDisplayText(z.string().min(1).max(256)).meta(
-    pluginFieldDoc('Catalog display name.', NEXT, ['Mio Plugins'])
+  name: lazyZodSchema(() =>
+    safePluginDisplayText(z.string().min(1).max(256)).meta(
+      pluginFieldDoc('Catalog display name.', NEXT, ['Mio Plugins'])
+    )
   ),
-  owner: marketplaceOwnerSchema.meta(
-    pluginFieldDoc('Account that publishes the catalog.', NEXT, ['stablyai'])
+  owner: lazyZodSchema(() =>
+    marketplaceOwnerSchema.meta(
+      pluginFieldDoc('Account that publishes the catalog.', NEXT, ['stablyai'])
+    )
   )
 }
 
-export const pluginMarketplaceSchema = z
-  .strictObject({
-    ...marketplaceHeaderFields,
-    plugins: z.array(pluginMarketplaceEntrySchema).max(PLUGIN_MARKETPLACE_ENTRY_LIMIT)
-  })
-  .superRefine(rejectDuplicatePluginIds)
+export const pluginMarketplaceSchema = lazyZodSchema(() =>
+  z
+    .strictObject({
+      ...marketplaceHeaderFields,
+      plugins: z.array(pluginMarketplaceEntrySchema).max(PLUGIN_MARKETPLACE_ENTRY_LIMIT)
+    })
+    .superRefine(rejectDuplicatePluginIds)
+)
 
-export const pluginMarketplaceListingSchema = z
-  .strictObject({
-    ...marketplaceHeaderFields,
-    plugins: z.array(pluginMarketplaceListingEntrySchema).max(PLUGIN_MARKETPLACE_ENTRY_LIMIT)
-  })
-  .superRefine(rejectDuplicatePluginIds)
+export const pluginMarketplaceListingSchema = lazyZodSchema(() =>
+  z
+    .strictObject({
+      ...marketplaceHeaderFields,
+      plugins: z.array(pluginMarketplaceListingEntrySchema).max(PLUGIN_MARKETPLACE_ENTRY_LIMIT)
+    })
+    .superRefine(rejectDuplicatePluginIds)
+)
 
 /** Host-derived trust metadata. Marketplace JSON cannot self-award either bit. */
-export const pluginMarketplaceTrustMetadataSchema = z
-  .strictObject({
-    official: z.boolean(),
-    bundled: z.boolean()
-  })
-  .refine((metadata) => !metadata.bundled || metadata.official, {
-    message: 'bundled plugins must be official',
-    path: ['bundled']
-  })
+export const pluginMarketplaceTrustMetadataSchema = lazyZodSchema(() =>
+  z
+    .strictObject({
+      official: z.boolean(),
+      bundled: z.boolean()
+    })
+    .refine((metadata) => !metadata.bundled || metadata.official, {
+      message: 'bundled plugins must be official',
+      path: ['bundled']
+    })
+)
 
 export type PluginMarketplace = z.infer<typeof pluginMarketplaceListingSchema>
 export type PluginMarketplaceEntry = z.infer<typeof pluginMarketplaceListingEntrySchema>

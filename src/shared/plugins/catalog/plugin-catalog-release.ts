@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { lazyZodSchema } from '../../schema/lazy-zod-schema'
 import { safePluginDisplayText } from '../manifest/plugin-display-text'
 import {
   pluginExecutionAllows,
@@ -43,8 +44,9 @@ const hexColor = (description: string) =>
 
 /** The exact release a catalog vouches for. Unknown keys are stripped so a newer catalog
  *  can add optional fields without breaking clients that predate them. */
-export const pluginCatalogReleaseSchema = z
-  .object({
+export const pluginCatalogReleaseSchema = lazyZodSchema(() =>
+  z
+    .object({
     version: z
       .string()
       .min(1)
@@ -203,6 +205,7 @@ export const pluginCatalogReleaseSchema = z
     id: 'CatalogRelease',
     description: 'The exact release the catalog vouches for. Mio refuses bytes that differ.'
   })
+)
 
 export type PluginCatalogRelease = z.infer<typeof pluginCatalogReleaseSchema>
 
