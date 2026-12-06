@@ -34,8 +34,10 @@ export function composioCallRouter(deps: {
   }
 }
 
+import { startRepeatingTimer, type RepeatingTimerHandle } from '../lib/repeating-timer'
+
 export class ComposioUpkeep {
-  private interval: ReturnType<typeof setInterval> | null = null
+  private interval: RepeatingTimerHandle | null = null
   private soonTimer: ReturnType<typeof setTimeout> | null = null
   private running: Promise<void> | null = null
 
@@ -43,8 +45,7 @@ export class ComposioUpkeep {
 
   start(): void {
     void this.run()
-    this.interval = setInterval(() => void this.run(), UPKEEP_EVERY_MS)
-    this.interval.unref?.()
+    this.interval = startRepeatingTimer(() => this.run(), UPKEEP_EVERY_MS, { unref: true })
   }
 
   soon(): void {
@@ -56,9 +57,8 @@ export class ComposioUpkeep {
   }
 
   stop(): void {
-    if (this.interval) {
-      clearInterval(this.interval)
-    }
+    this.interval?.stop()
+    this.interval = null
     if (this.soonTimer) {
       clearTimeout(this.soonTimer)
     }

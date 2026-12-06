@@ -1,4 +1,5 @@
 import { join } from 'node:path'
+import { startRepeatingTimer, type RepeatingTimerHandle } from '../../lib/repeating-timer'
 import type { WindowsHostInteractiveLoginSpawn } from '../../providers/shell-launch/windows/windows-interactive-login-spawn'
 import { buildWindowsHostInteractiveLoginSpawn } from '../../providers/shell-launch/windows/windows-interactive-login-spawn'
 import { withCliRuntimeOnPath } from '../../../shared/shell/command-resolution/node-cli-command-resolution'
@@ -175,7 +176,7 @@ async function runCodexLoginProcess(
     const [readStdout, readStderr] = [readLoginStream(), readLoginStream()]
 
     let timeout: ReturnType<typeof setTimeout> | null = null
-    let authWatchInterval: ReturnType<typeof setInterval> | null = null
+    let authWatchInterval: RepeatingTimerHandle | null = null
     let postAuthExitTimeout: ReturnType<typeof setTimeout> | null = null
     let loginTreeKilledAfterAuth = false
     const authJsonPath = join(managedHomePath, 'auth.json')
@@ -185,7 +186,7 @@ async function runCodexLoginProcess(
         timeout = null
       }
       if (authWatchInterval) {
-        clearInterval(authWatchInterval)
+        authWatchInterval.stop()
         authWatchInterval = null
       }
       if (postAuthExitTimeout) {
@@ -230,12 +231,12 @@ async function runCodexLoginProcess(
 
     // After credentials change, stop lingering Windows login processes that hold home files open.
     if (process.platform === 'win32' && !wslInfo) {
-      authWatchInterval = setInterval(() => {
+      authWatchInterval = startRepeatingTimer(() => {
         if (!loginAuthChanged(initialAuthSnapshot, readLoginAuthSnapshot(authJsonPath))) {
           return
         }
         if (authWatchInterval) {
-          clearInterval(authWatchInterval)
+          authWatchInterval.stop()
           authWatchInterval = null
         }
         postAuthExitTimeout = setTimeout(() => {

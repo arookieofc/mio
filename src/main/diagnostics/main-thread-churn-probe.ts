@@ -1,4 +1,5 @@
 import { writeStartupDiagnosticLine } from '../startup/diagnostics/startup-diagnostics'
+import { startRepeatingTimer } from '../lib/repeating-timer'
 
 export const MAIN_THREAD_DIAGNOSTICS_ENV = 'MIO_MAIN_THREAD_DIAGNOSTICS'
 
@@ -125,37 +126,40 @@ export function startMainThreadChurnProbe(options: MainThreadChurnProbeOptions =
   let windowMaxGapMs = 0
   let gapsOver50Ms = 0
   let gapsOver250Ms = 0
-  const timer = setInterval(() => {
-    const now = performance.now()
-    const gap = now - last - TICK_MS
-    last = now
-    if (gap > windowMaxGapMs) {
-      windowMaxGapMs = gap
-    }
-    if (gap > 50) {
-      gapsOver50Ms++
-    }
-    if (gap > 250) {
-      gapsOver250Ms++
-    }
-    if (now - lastReport < REPORT_EVERY_MS) {
-      return
-    }
-    lastReport = now
-    const spawns = drainSubprocessSpawnStats()
-    const report = {
-      t: Math.round(now),
-      maxGapMs: Math.max(0, Math.round(windowMaxGapMs)),
-      gapsOver50Ms,
-      gapsOver250Ms,
-      spawnCount: Object.values(spawns).reduce((sum, s) => sum + s.count, 0),
-      spawns,
-      ...options.extraStats?.()
-    }
-    windowMaxGapMs = 0
-    gapsOver50Ms = 0
-    gapsOver250Ms = 0
-    writeStartupDiagnosticLine(`[main-thread] ${JSON.stringify(report)}`)
-  }, TICK_MS)
-  timer.unref?.()
+  startRepeatingTimer(
+    () => {
+      const now = performance.now()
+      const gap = now - last - TICK_MS
+      last = now
+      if (gap > windowMaxGapMs) {
+        windowMaxGapMs = gap
+      }
+      if (gap > 50) {
+        gapsOver50Ms++
+      }
+      if (gap > 250) {
+        gapsOver250Ms++
+      }
+      if (now - lastReport < REPORT_EVERY_MS) {
+        return
+      }
+      lastReport = now
+      const spawns = drainSubprocessSpawnStats()
+      const report = {
+        t: Math.round(now),
+        maxGapMs: Math.max(0, Math.round(windowMaxGapMs)),
+        gapsOver50Ms,
+        gapsOver250Ms,
+        spawnCount: Object.values(spawns).reduce((sum, s) => sum + s.count, 0),
+        spawns,
+        ...options.extraStats?.()
+      }
+      windowMaxGapMs = 0
+      gapsOver50Ms = 0
+      gapsOver250Ms = 0
+      writeStartupDiagnosticLine(`[main-thread] ${JSON.stringify(report)}`)
+    },
+    TICK_MS,
+    { unref: true }
+  )
 }

@@ -2,6 +2,7 @@
 import { randomUUID } from 'node:crypto'
 import { mkdir, stat, statfs, unlink, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
+import { startRepeatingTimer } from '../../lib/repeating-timer'
 import { runProcess } from '@mio/process-host'
 import {
   ensureAppImageExtractedRoot,
@@ -56,7 +57,7 @@ export async function prepareAppImageCopyForServe(
     log(`[serve] Cannot unpack the AppImage copy: ${refusal}`)
     return { status: 'unavailable', reason: refusal, deadlineAt }
   }
-  const progress = setInterval(
+  const progress = startRepeatingTimer(
     () =>
       log(
         `[serve] Still unpacking the AppImage copy (${formatSeconds(Date.now() - startedAt)} elapsed)`
@@ -85,7 +86,7 @@ export async function prepareAppImageCopyForServe(
     log(`[serve] Cannot unpack the AppImage copy: ${reason}`)
     return { status: 'unavailable', reason, deadlineAt }
   } finally {
-    clearInterval(progress)
+    progress.stop()
   }
 }
 

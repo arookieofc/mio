@@ -4,6 +4,7 @@
 // bots', and keeps on disk how far it has announced.
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { startRepeatingTimer } from '../lib/repeating-timer'
 import { accessRequestPerson, botAccessRequestNoticeId } from '../../shared/bots/bot-access-request'
 import { botHasConnector } from '../../shared/bot-types'
 import type { ConnectorAccessRequest } from '../../shared/connector-bot-access-contract'
@@ -240,9 +241,8 @@ export function createBotAccessRequestWatch(deps: BotAccessWatchDeps) {
     /** Reads now, then on the interval; stops with the returned function. */
     start: (): (() => void) => {
       void tick()
-      const timer = setInterval(() => void tick(), BOT_ACCESS_WATCH_INTERVAL_MS)
-      timer.unref?.()
-      return () => clearInterval(timer)
+      const timer = startRepeatingTimer(() => tick(), BOT_ACCESS_WATCH_INTERVAL_MS, { unref: true })
+      return () => timer.stop()
     }
   }
 }

@@ -1,6 +1,7 @@
 // Images cloned with one /etc/machine-id look like one machine to every PID check (#32918).
 import { statSync } from 'node:fs'
 import process from 'node:process'
+import { startRepeatingTimer } from '../../lib/repeating-timer'
 import { MIO_MACHINE_NAME_ENV } from '../../../shared/remote-runtime/serve-supervisor/miod-managed-launch-env'
 import type { MiodPeerMachine } from './miod-lock-holder-locality'
 import { currentLinuxBootStartedAtMs } from '../../persistence/profile-state/access/profile-state-access-identity'
@@ -75,9 +76,8 @@ export function miodLockSelf(
 
 /** Beat well inside the freshness window so a machine sharing this machine-id can see the holder lives. */
 export function startMiodLockHeartbeat(beat: () => void): () => void {
-  const heartbeat = setInterval(beat, MIOD_LOCK_HEARTBEAT_MS)
-  heartbeat.unref()
-  return () => clearInterval(heartbeat)
+  const heartbeat = startRepeatingTimer(beat, MIOD_LOCK_HEARTBEAT_MS, { unref: true })
+  return () => heartbeat.stop()
 }
 
 export function miodCloneMachineHint(role: 'miod' | 'desktop'): string {

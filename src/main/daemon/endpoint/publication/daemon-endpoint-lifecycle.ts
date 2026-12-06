@@ -24,11 +24,13 @@ type DaemonEndpointLifecycleOptions = {
   onOwnershipLost: () => void
 }
 
+import { startRepeatingTimer, type RepeatingTimerHandle } from '../../../lib/repeating-timer'
+
 export class DaemonEndpointLifecycle {
   private static readonly OWNERSHIP_POLL_MS = 30 * 1000
   private static readonly LOSS_CONFIRMATIONS = 2
   private ownedSocketIdentity: DaemonSocketIdentity | null = null
-  private ownershipTimer: ReturnType<typeof setInterval> | null = null
+  private ownershipTimer: RepeatingTimerHandle | null = null
   private ownershipLossStreak = 0
   private ownershipLost = false
 
@@ -103,7 +105,7 @@ export class DaemonEndpointLifecycle {
     if (this.ownershipTimer === null) {
       return
     }
-    clearInterval(this.ownershipTimer)
+    this.ownershipTimer.stop()
     this.ownershipTimer = null
   }
 
@@ -138,11 +140,11 @@ export class DaemonEndpointLifecycle {
     if (process.platform === 'win32' || !this.ownedSocketIdentity) {
       return
     }
-    this.ownershipTimer = setInterval(
+    this.ownershipTimer = startRepeatingTimer(
       () => this.checkOwnership(),
-      DaemonEndpointLifecycle.OWNERSHIP_POLL_MS
+      DaemonEndpointLifecycle.OWNERSHIP_POLL_MS,
+      { unref: true }
     )
-    this.ownershipTimer.unref()
   }
 
   private checkOwnership(): void {

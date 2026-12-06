@@ -52,10 +52,12 @@ import { runDueAutomations } from './automation-due-runs'
 
 const DEFAULT_TICK_MS = 60 * 1000
 
+import { startRepeatingTimer, type RepeatingTimerHandle } from '../lib/repeating-timer'
+
 export class AutomationService {
   private readonly store: Store
   private readonly tickMs: number
-  private timer: ReturnType<typeof setInterval> | null = null
+  private timer: RepeatingTimerHandle | null = null
   private readonly duePasses = createCoalescingKeyedRunner<void>()
   private stopped = false
   private dispatchGeneration = 0
@@ -129,7 +131,7 @@ export class AutomationService {
       return
     }
     this.stopped = false
-    this.timer = setInterval(() => {
+    this.timer = startRepeatingTimer(() => {
       this.onTick?.()
       void this.evaluateDueRuns()
       void this.runTerminalRetention?.sweep()
@@ -146,7 +148,7 @@ export class AutomationService {
     this.stopped = true
     this.dispatchGeneration += 1
     this.completionWatcher?.dispose()
-    clearInterval(this.timer ?? undefined)
+    this.timer?.stop()
     this.timer = null
   }
 

@@ -35,9 +35,11 @@ export type OpenCodeBinderLoopDeps = {
   sweep: () => Promise<ProcessIdentityRow[]>
 }
 
+import { startRepeatingTimer, type RepeatingTimerHandle } from '../../lib/repeating-timer'
+
 /** Bind shared OpenCode 1 serve sessions to attach panes; remove with OpenCode 1 support (#21359). */
 export abstract class AgentHookServerOpenCodeBinder extends AgentHookServerPersistence {
-  private openCodeBinderTimer: ReturnType<typeof setInterval> | null = null
+  private openCodeBinderTimer: RepeatingTimerHandle | null = null
   private openCodeBinderKickTimer: ReturnType<typeof setTimeout> | null = null
   private openCodeBinderRunning = false
   private openCodeBinderGeneration = 0
@@ -61,12 +63,11 @@ export abstract class AgentHookServerOpenCodeBinder extends AgentHookServerPersi
     if (this.openCodeBinderTimer) {
       return
     }
-    this.openCodeBinderTimer = setInterval(() => {
-      void this.runOpenCodeBinderRoundOnce()
-    }, OPENCODE_BINDER_INTERVAL_MS)
-    if (this.openCodeBinderTimer.unref) {
-      this.openCodeBinderTimer.unref()
-    }
+    this.openCodeBinderTimer = startRepeatingTimer(
+      () => this.runOpenCodeBinderRoundOnce(),
+      OPENCODE_BINDER_INTERVAL_MS,
+      { unref: true }
+    )
     // Bind existing sessions immediately instead of leaving their initial stamp for a full interval.
     void this.runOpenCodeBinderRoundOnce()
   }
@@ -75,7 +76,7 @@ export abstract class AgentHookServerOpenCodeBinder extends AgentHookServerPersi
     // Invalidate in-flight rounds so they cannot restore stopped state.
     this.openCodeBinderGeneration += 1
     if (this.openCodeBinderTimer) {
-      clearInterval(this.openCodeBinderTimer)
+      this.openCodeBinderTimer.stop()
       this.openCodeBinderTimer = null
     }
     if (this.openCodeBinderKickTimer) {
