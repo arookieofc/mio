@@ -5,8 +5,7 @@
  */
 import type { WslMappedDrive } from '../../../../shared/wsl-move/wsl-mapped-drive-paths'
 import { createHash } from 'node:crypto'
-import { rmSync } from 'node:fs'
-import { mkdir, open, writeFile } from 'node:fs/promises'
+import { mkdir, open, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 
 import {
@@ -183,7 +182,9 @@ export async function readWslMoveSleptScrollbackFromHistory(
   const buffers = new Map<string, WslMoveSleptBuffer>()
   const problems: string[] = []
   const noCheckpoint: string[] = []
-  const dispose = (): void => rmSync(spoolRoot, { recursive: true, force: true })
+  const dispose = (): void => {
+    void rm(spoolRoot, { recursive: true, force: true }).catch(() => {})
+  }
   const tabName = (tabId: string): string => {
     const title = tabTitle(tabId)
     return title ? `"${title}"` : tabId

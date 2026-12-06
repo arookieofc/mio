@@ -1,5 +1,4 @@
 import { measureRelayRegionDecision } from './relay-region-decision'
-import { rmSync } from 'node:fs'
 import { readFile, rm, stat } from 'node:fs/promises'
 import { join } from 'node:path'
 import { performance } from 'node:perf_hooks'
@@ -60,7 +59,7 @@ const RelayRegionCacheSchema = lazyZodSchema(() =>
 type RelayRegionCache = z.infer<typeof RelayRegionCacheSchema>
 
 export function clearRelayRegionPreferenceCache(userDataPath: string): void {
-  rmSync(join(userDataPath, RELAY_REGION_CACHE_FILENAME), { force: true })
+  void rm(join(userDataPath, RELAY_REGION_CACHE_FILENAME), { force: true }).catch(() => {})
 }
 
 type RelayRegionPreferenceOptions = {

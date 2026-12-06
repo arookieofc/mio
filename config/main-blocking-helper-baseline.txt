@@ -501,7 +501,7 @@
 3 src/main/mio-profiles/cloud-auth/profile-cloud-code-sign-in.ts
 11 src/main/mio-profiles/cloud-auth/profile-cloud-dev-service.ts
 19 src/main/mio-profiles/cloud-auth/profile-cloud-index.ts
-30 src/main/mio-profiles/cloud-auth/profile-cloud-service.ts
+29 src/main/mio-profiles/cloud-auth/profile-cloud-service.ts
 1 src/main/mio-profiles/cloud-console/cloud-console-link.ts # click-time console link reads the profile index once
 5 src/main/mio-profiles/cloud-org/profile-cloud-org-members-service.ts
 2 src/main/mio-profiles/cloud-org/profile-cloud-org-selection.ts
@@ -967,11 +967,9 @@
 2 src/main/skills/providers/skill-provider-runtime-roots.ts
 1 src/main/skills/providers/skill-wsl-provider-detection.ts
 1 src/main/speech/dictation-cleanup-service.ts
-2 src/main/speech/speech-vad-model.ts
 4 src/main/speech/stt-gpu-failure-marker.ts
-2 src/main/speech/stt-service.ts
-2 src/main/speech/stt-session-prewarm.ts
-5 src/main/speech/stt-session-start.ts
+1 src/main/speech/stt-session-prewarm.ts
+1 src/main/speech/stt-session-start.ts
 2 src/main/speech/stt-worker-paths.ts
 12 src/main/sqlite/row-cache/keyed-json-row-cache.ts
 1 src/main/sqlite/row-cache/legacy-json-source.ts

@@ -59,7 +59,7 @@ export async function prewarmSttModel(
     if (!manifest || !config || !ready || state.prewarmFailedModelId === modelId) {
       return
     }
-    const engine = spawnSttEngine(state, config, manifest)
+    const engine = await spawnSttEngine(state, config, manifest)
     try {
       await engine.ready
     } catch (error) {
