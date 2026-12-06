@@ -102,8 +102,29 @@ function defaultSetTimer(callback: () => void, ms: number): () => void {
 }
 
 function defaultSetRepeating(callback: () => void, ms: number): () => void {
-  const timer = setInterval(callback, ms)
-  return () => clearInterval(timer)
+  let stopped = false
+  let timer: ReturnType<typeof setTimeout> | null = null
+  const schedule = (): void => {
+    if (stopped) {
+      return
+    }
+    timer = setTimeout(() => {
+      timer = null
+      if (stopped) {
+        return
+      }
+      callback()
+      schedule()
+    }, ms)
+  }
+  schedule()
+  return () => {
+    stopped = true
+    if (timer !== null) {
+      clearTimeout(timer)
+      timer = null
+    }
+  }
 }
 
 async function settle(run: () => Promise<number>): Promise<PromiseSettledResult<number>> {

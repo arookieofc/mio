@@ -19,7 +19,7 @@ type Probe = (timeoutMs: number) => Promise<RuntimeRpcResponse<unknown>>
  * connection never sends a probe; only a socket silent for a whole interval sends one.
  */
 export class SharedControlAppHeartbeat {
-  private timer: ReturnType<typeof setInterval> | null = null
+  private timer: ReturnType<typeof setTimeout> | null = null
   private generation: number | null = null
   private lastAnswerAt = 0
   private lastTickAt = 0
@@ -51,8 +51,25 @@ export class SharedControlAppHeartbeat {
     this.stop()
     this.generation = generation
     this.lastAnswerAt = this.lastTickAt = this.now()
+    this.scheduleTick()
+  }
+
+  private scheduleTick(): void {
+    if (this.generation === null) {
+      return
+    }
     const intervalMs = this.options.intervalMs ?? SHARED_CONTROL_APP_HEARTBEAT_INTERVAL_MS
-    this.timer = setInterval(() => this.tick(), intervalMs)
+    const incarnation = this.incarnation
+    this.timer = setTimeout(() => {
+      this.timer = null
+      if (this.incarnation !== incarnation || this.generation === null) {
+        return
+      }
+      this.tick()
+      if (this.incarnation === incarnation && this.generation !== null) {
+        this.scheduleTick()
+      }
+    }, intervalMs)
     // Why: mobile typechecks shared code with DOM timer types where unref is absent.
     const timer: unknown = this.timer
     if (
@@ -67,7 +84,7 @@ export class SharedControlAppHeartbeat {
 
   stop(): void {
     if (this.timer) {
-      clearInterval(this.timer)
+      clearTimeout(this.timer)
     }
     this.timer = null
     this.incarnation += 1

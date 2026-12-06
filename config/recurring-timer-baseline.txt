@@ -3,9 +3,6 @@
 # collector (file-wide). Not counted: destructuring off a global object, a self-rescheduling setTimeout (it must back off or pause while hidden).
 # This is a RATCHET: counts may only go DOWN.
 # Prune after removing intervals: pnpm check:recurring-timer-ratchet --prune
-1 src/cli/orchestration/messages/check-keepalive.ts
-1 src/cli/runtime/serve/supervision/serve-supervised-service.ts
-1 src/cli/runtime/serve/updates/mac-app-update-bundle.ts
 1 src/main/agent-hooks/server/server-opencode-binder.ts
 1 src/main/automations/automation-service.ts
 1 src/main/automations/observation/retained-run-reconciliation.ts
@@ -60,13 +57,4 @@
 1 src/main/telemetry/wsl-usage-reporter.ts
 1 src/main/webhooks/webhook-recovery-sweep.ts
 1 src/main/wsl/miod/wsl-miod-connect-stop-fence.ts
-1 src/renderer/src/components/browser-pane/host-guest/viewport/browser-client-page-position-driver.ts
-1 src/renderer/src/components/right-sidebar/plugin-panels/health/plugin-panel-watchdog.ts
-1 src/renderer/src/components/tab-bar/strip/tab-strip-drag-scroll.ts
-1 src/renderer/src/diagnostics/crash-reporting/crash-diagnostics.ts
-1 src/renderer/src/lib/agent-session/hibernation/agent-hibernation-coordinator.ts
 1 src/renderer/src/lib/window-activity/window-visibility-interval.ts
-1 src/renderer/src/runtime/agent-orchestration/worker-auto-close.ts
-1 src/shared/agent-hook-listener/presence/tmux-agent-hook-owner.ts
-1 src/shared/remote-runtime/control/remote-runtime-shared-control-app-heartbeat.ts
-1 src/shared/remote-runtime/remote-runtime-socket-liveness.ts
