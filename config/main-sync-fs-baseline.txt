@@ -159,12 +159,12 @@
 3 src/main/lib/hidden-probe-cwd.ts
 8 src/main/managed-data-accounts/service.ts
 1 src/main/managed-server/activation/miod-held-fence-tokens.ts
-13 src/main/mimo/hook-service.ts
+12 src/main/mimo/hook-service.ts
 3 src/main/mio-profiles/catalog/other-profile-workspace-catalog.ts
 3 src/main/mio-profiles/cloud-auth/profile-artifact-cloud-cleanup.ts
 1 src/main/mio-profiles/cloud-auth/profile-cloud-index.ts
 4 src/main/mio-profiles/cloud-session/profile-cloud-session-store.ts # superseded-session unlink on a rare memory-only sign-in or rotation stays ordered with the sync saves, sign-out and quit flush (#44285)
-11 src/main/mio-profiles/profile-index-store.ts
+10 src/main/mio-profiles/profile-index-store.ts
 4 src/main/mio-profiles/project-transfer/profile-project-move-intent.ts
 2 src/main/mio-profiles/project-transfer/profile-project-move-record.ts
 3 src/main/mio-profiles/project-transfer/profile-project-state-file.ts
@@ -266,7 +266,6 @@
 2 src/main/pty/shell-startup/codex-shell-launch-preflight.ts
 7 src/main/pty/shell-startup/git-bash.ts
 3 src/main/pty/shell-startup/legacy-terminal-posix-tombstone.ts
-9 src/main/pty/shell-startup/legacy-terminal-shim-dir.ts
 1 src/main/pty/shell-startup/managed-ssh-host-login-shell.ts
 1 src/main/pty/shell-startup/powershell-profile-env.ts
 2 src/main/pty/shell-startup/shell-startup-env.ts

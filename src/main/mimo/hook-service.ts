@@ -139,10 +139,14 @@ export class MimoCodeHookService {
       if (!existsSync(legacyAuth)) {
         return
       }
-      if (!existsSync(auth)) {
-        mkdirSync(dataDir, { recursive: true })
+      mkdirSync(dataDir, { recursive: true })
+      try {
         copyFileSync(legacyAuth, auth, constants.COPYFILE_EXCL)
         chmodSync(auth, 0o600)
+      } catch (error) {
+        if (!(error instanceof Error && 'code' in error && error.code === 'EEXIST')) {
+          throw error
+        }
       }
       // Never restore the Mio-only login later, e.g. after the user deletes the canonical one.
       renameSync(legacyAuth, `${legacyAuth}.migrated`)
