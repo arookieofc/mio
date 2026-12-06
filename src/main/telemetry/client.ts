@@ -6,11 +6,10 @@ import type { Store } from '../persistence/loading-store/store'
 import { consumeBurstToken } from './burst-cap'
 import { noteTelemetryEventQueued, telemetryEventSampleRate } from './event-sampling'
 import * as protectedMilestones from './protected-milestones'
-import { getCohortAtEmit } from './cohort-classifier'
 import { resolveConsent } from './consent'
 import * as postHogStart from './posthog-client-start'
 import { createPostHogClient } from './posthog-transport'
-import { flushPickerAccepts, rollUpPickerAccept } from './picker-accept-rollup'
+import { rollUpPickerAccept } from './picker-accept-rollup'
 import { saveDashboardActiveDay, trackedDashboardActiveDays } from './agent-dashboard-active-days'
 import { validate } from './validator'
 
@@ -42,9 +41,6 @@ let storeRef: Store | null = null
 let testTransportEnabled = false
 
 type CaptureProperties = Readonly<Record<string, unknown>>
-
-// Banner resolution gates first app_opened; mark and emit atomically.
-let appOpenedTrackedThisSession = false
 
 function ensurePostHogClient(): PostHog | null {
   const start = posthog ? null : postHogStart.takeStart()
@@ -191,15 +187,6 @@ function enqueueCapture(name: events.EventName, props: CaptureProperties): void 
   } else {
     postHogStart.holdCapture(message, ensurePostHogClient)
   }
-}
-
-export function trackAppOpenedOnce(): void {
-  if (appOpenedTrackedThisSession) {
-    return
-  }
-  // Repo count zero identifies the pre-repo cohort (onboarding-funnel-cohort-addendum.md).
-  appOpenedTrackedThisSession = track('app_opened', { ...getCohortAtEmit() })
-  flushPickerAccepts(Date.now(), storeRef, track)
 }
 
 export function _setStoreForTests(store: Store | null): void {

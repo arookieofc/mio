@@ -1,34 +1,13 @@
-/* eslint-disable max-lines */
-
-import type { RuntimeDesktopWindow } from '../../runtime/construction/runtime-desktop-surface'
-import type { Store } from '../../persistence/loading-store/store'
 import type { GitAdmissionTier } from '../../../shared/rpc-contract/source-control/git-admission-tier-params'
-import type {
-  CreateWorktreeArgs,
-  CreateWorktreeProgressEvent,
-  CreateWorktreeResult
-} from '../../../shared/worktree/create-types'
-import type { WorkspaceLineage } from '../../../shared/worktree/lineage-types'
-import type { GitPushTarget, Worktree } from '../../../shared/worktree/types'
+import type { GitPushTarget } from '../../../shared/worktree/types'
 import { validateGitPushTarget } from '../../git/remotes/push-target-validation'
 import { gitExecFileAsync } from '../../git/command-runner/git-exec-file'
-import { runWorktreeChangeInvalidators } from './listing/worktree-change-invalidators'
 
 import { getRepoIdFromWorktreeId } from '../../../shared/worktree/id'
 import {
   getRepoExecutionHostId,
   type ExecutionHostId
 } from '../../../shared/execution-host/execution-host'
-import {
-  parseWorkspaceKey,
-  worktreeWorkspaceKey
-} from '../../../shared/workspace/identity/workspace-scope'
-import { sharesWorktreeLineageBoundary } from '../../../shared/worktree/lineage/resolved-worktree-lineage'
-import {
-  crossStoreManualLineage,
-  recordCreatedWorktreeLineage
-} from '../../runtime/workspaces/lineage/runtime-worktree-lineage-recording'
-import type { WorktreeLineageResolution } from '../../runtime/workspaces/lineage/runtime-worktree-lineage-resolution'
 import {
   cleanupUnusedWorktreePushTargetRemoteWithExec,
   sameGitHubRemoteUrl,
@@ -50,11 +29,7 @@ import {
 import { migrateForkRemoteRefspecs } from '../../git/remotes/worktree-push-target-refspec-migration'
 import { isWslMoveWorktreeBlocked } from '../../persistence/moving-wsl-projects/orchestration/wsl-move-background-backoff'
 import type { HostWorktreeTarget } from '../../../shared/worktree/host-qualified-identity'
-import {
-  readAllWorktreeMetaForHost,
-  readWorktreeMetaForHost,
-  worktreeRowTarget
-} from '../../persistence/host-qualified-worktree-meta'
+import { readAllWorktreeMetaForHost } from '../../persistence/host-qualified-worktree-meta'
 // Deferred materialization also fetches outside the create path and needs the same hang bound.
 const DEFERRED_PUSH_TARGET_FETCH_TIMEOUT_MS = 60_000
 // Coalesce spawn/sync materialization so competing remote adds cannot strand duplicates.
@@ -63,168 +38,6 @@ const worktreePushTargetMaterializeInflight = new Map<string, Promise<GitPushTar
 function worktreePushTargetMaterializeKey(repoPath: string, remoteName: string): string {
   return `${repoPath}::${remoteName}`
 }
-/** Missing parent picks degrade to no nesting; malformed or self-referential keys still fail. */
-export function assertAttachableParentWorkspace(
-  store: Store,
-  parentWorkspace: CreateWorktreeArgs['parentWorkspace'],
-  childWorkspaceKey: ReturnType<typeof worktreeWorkspaceKey>
-): void {
-  if (!parentWorkspace) {
-    return
-  }
-  if (parentWorkspace === childWorkspaceKey) {
-    throw new Error('A worktree cannot be attached to itself.')
-  }
-  const parentScope = parseWorkspaceKey(parentWorkspace)
-  if (!parentScope) {
-    throw new Error(`Invalid parent workspace: ${parentWorkspace}`)
-  }
-  if (parentScope.type === 'folder' && !store.getFolderWorkspace(parentScope.folderWorkspaceId)) {
-    console.warn(`[worktree-create] parent folder workspace not found: ${parentWorkspace}`)
-    return
-  }
-  if (parentScope.type === 'worktree' && !store.getWorktreeMeta(parentScope.worktreeId)) {
-    console.warn(`[worktree-create] parent worktree workspace not found: ${parentWorkspace}`)
-  }
-}
-
-type CreatedWorktreeLineageRecords = {
-  lineage: CreateWorktreeResult['lineage']
-  workspaceLineage: CreateWorktreeResult['workspaceLineage']
-  crossStoreLineage?: CreateWorktreeResult['crossStoreLineage']
-}
-
-const NO_CREATED_WORKTREE_LINEAGE: CreatedWorktreeLineageRecords = {
-  lineage: null,
-  workspaceLineage: null
-}
-
-/** `noteLineage`: the common create resolver's answer for a task id in the note, absent an explicit parent. */
-export function recordWorkspaceLineageForCreatedWorktree(
-  store: Store,
-  args: CreateWorktreeArgs,
-  worktree: Worktree,
-  createdAt: number,
-  noteLineage?: WorktreeLineageResolution
-): CreatedWorktreeLineageRecords {
-  if (args.crossStoreParent) {
-    const { crossStoreLineage, warnings } = recordCreatedWorktreeLineage(
-      store,
-      worktree,
-      crossStoreManualLineage(args.crossStoreParent)
-    )
-    for (const warning of warnings) {
-      console.warn(`[worktree-create] ${warning.message}`)
-    }
-    return { ...NO_CREATED_WORKTREE_LINEAGE, crossStoreLineage: crossStoreLineage ?? null }
-  }
-  if (!args.parentWorkspace && noteLineage) {
-    const { lineage, workspaceLineage, warnings } = recordCreatedWorktreeLineage(
-      store,
-      worktree,
-      noteLineage
-    )
-    for (const warning of warnings) {
-      console.warn(`[worktree-create] ${warning.message}`)
-    }
-    return { lineage, workspaceLineage }
-  }
-  if (!args.parentWorkspace || !worktree.instanceId) {
-    return NO_CREATED_WORKTREE_LINEAGE
-  }
-  const childWorkspaceKey = worktreeWorkspaceKey(worktree.id)
-  if (args.parentWorkspace === childWorkspaceKey) {
-    console.warn(`[worktree-create] refusing to attach ${worktree.id} to itself`)
-    return NO_CREATED_WORKTREE_LINEAGE
-  }
-  const parentScope = parseWorkspaceKey(args.parentWorkspace)
-  if (!parentScope) {
-    console.warn(`[worktree-create] ignoring invalid parent workspace ${args.parentWorkspace}`)
-    return NO_CREATED_WORKTREE_LINEAGE
-  }
-  if (parentScope.type === 'folder' && !store.getFolderWorkspace(parentScope.folderWorkspaceId)) {
-    console.warn(`[worktree-create] parent folder workspace disappeared: ${args.parentWorkspace}`)
-    return NO_CREATED_WORKTREE_LINEAGE
-  }
-  const parentWorktreeMeta =
-    parentScope.type === 'worktree'
-      ? ((worktree.hostId
-          ? readWorktreeMetaForHost(store, parentScope.worktreeId, worktree.hostId)
-          : undefined) ?? store.getWorktreeMeta(parentScope.worktreeId))
-      : null
-  if (parentScope.type === 'worktree' && !parentWorktreeMeta) {
-    console.warn(`[worktree-create] parent worktree workspace disappeared: ${args.parentWorkspace}`)
-    return NO_CREATED_WORKTREE_LINEAGE
-  }
-
-  // Folder parents have no WorktreeLineage row; their link is the workspace lineage record.
-  let lineage: CreateWorktreeResult['lineage'] = null
-  let parentOutsideLineageBoundary = false
-  let lineageOwnedByTwin = false
-  if (parentScope.type === 'worktree' && parentWorktreeMeta) {
-    if (!parentWorktreeMeta.instanceId) {
-      console.warn(
-        `[worktree-create] parent ${parentScope.worktreeId} has no instance identity; skipping lineage`
-      )
-    } else if (!sharesWorktreeLineageBoundary(worktree, parentWorktreeMeta)) {
-      parentOutsideLineageBoundary = true
-      console.warn(
-        `[worktree-create] parent ${parentScope.worktreeId} is outside ${worktree.id}'s execution host; skipping lineage`
-      )
-    } else {
-      const target = worktreeRowTarget(store, worktree)
-      lineage =
-        (target &&
-          store.setWorktreeLineage(target, {
-            worktreeId: worktree.id,
-            worktreeInstanceId: worktree.instanceId,
-            parentWorktreeId: parentScope.worktreeId,
-            parentWorktreeInstanceId: parentWorktreeMeta.instanceId,
-            origin: 'manual',
-            capture: { source: 'manual-action', confidence: 'explicit' },
-            createdAt
-          })) ??
-        null
-      lineageOwnedByTwin = lineage === null
-    }
-  }
-
-  // Out-of-boundary parents and twin-owned buckets must not persist cross-host workspace links.
-  if (parentOutsideLineageBoundary || lineageOwnedByTwin) {
-    return NO_CREATED_WORKTREE_LINEAGE
-  }
-
-  const row: WorkspaceLineage = {
-    childWorkspaceKey,
-    childInstanceId: worktree.instanceId,
-    parentWorkspaceKey: args.parentWorkspace,
-    parentInstanceId:
-      parentScope.type === 'folder'
-        ? parentScope.folderWorkspaceId
-        : (parentWorktreeMeta?.instanceId ?? null),
-    origin: 'manual',
-    capture: {
-      source: parentScope.type === 'worktree' ? 'manual-action' : 'active-workspace',
-      confidence: 'explicit'
-    },
-    createdAt
-  }
-  if (parentScope.type === 'folder') {
-    // The checkout exists by now, so a same-id twin owning the bucket only warns.
-    const target = worktreeRowTarget(store, worktree)
-    const workspaceLineage = (target && store.setFolderParentLineage(target, row)) ?? null
-    if (!workspaceLineage) {
-      console.warn(
-        `[worktree-create] ${worktree.id}'s lineage is held by a same-path workspace on another host; skipping lineage`
-      )
-    }
-    return { lineage, workspaceLineage }
-  }
-  // A recorded worktree link already wrote this row as its workspace projection.
-  const workspaceLineage = lineage ? row : store.setWorkspaceLineage(row)
-  return { lineage, workspaceLineage }
-}
-
 export async function prepareWorktreePushTarget(
   repoPath: string,
   target: GitPushTarget,
@@ -478,25 +291,4 @@ export async function configureCreatedWorktreePushTarget(
     branchName,
     target
   )
-}
-
-export function notifyWorktreesChanged(mainWindow: RuntimeDesktopWindow, repoId: string): void {
-  // Invalidate before notifying so observer list requests see the changed catalog.
-  runWorktreeChangeInvalidators(repoId)
-  if (!mainWindow.isDestroyed()) {
-    mainWindow.webContents.send('worktrees:changed', { repoId })
-  }
-}
-
-// Report fetching/creating separately; checkout carries Git progress and null marks completion.
-export function emitCreateWorktreeProgress(
-  mainWindow: RuntimeDesktopWindow,
-  phase: 'fetching' | 'creating',
-  creationId?: string,
-  detail?: Pick<CreateWorktreeProgressEvent, 'checkout' | 'worktreeId'>
-): void {
-  if (!mainWindow.isDestroyed()) {
-    const event: CreateWorktreeProgressEvent = { creationId, phase, ...detail }
-    mainWindow.webContents.send('createWorktree:progress', event)
-  }
 }
