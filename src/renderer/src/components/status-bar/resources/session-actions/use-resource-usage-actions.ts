@@ -1,4 +1,5 @@
 import { selectWorktreesByRepo } from '../../../../store/workspaces/catalog/workspace-record-fields'
+import { toggleSetValue } from '../../../../../../shared/collections/toggle-set-value'
 import {
   useCallback,
   useRef,
@@ -81,13 +82,7 @@ export function useResourceUsageActions({
   const toggleRepo = useCallback(
     (repoId: string): void => {
       setCollapsedRepos((prev) => {
-        const next = new Set(prev)
-        if (next.has(repoId)) {
-          next.delete(repoId)
-        } else {
-          next.add(repoId)
-        }
-        return next
+        return toggleSetValue(prev, repoId)
       })
     },
     [setCollapsedRepos]
@@ -96,13 +91,7 @@ export function useResourceUsageActions({
   const toggleWorktree = useCallback(
     (worktreeId: string): void => {
       setCollapsedWorktrees((prev) => {
-        const next = new Set(prev)
-        if (next.has(worktreeId)) {
-          next.delete(worktreeId)
-        } else {
-          next.add(worktreeId)
-        }
-        return next
+        return toggleSetValue(prev, worktreeId)
       })
     },
     [setCollapsedWorktrees]

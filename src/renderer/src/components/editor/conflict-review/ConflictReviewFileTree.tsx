@@ -1,4 +1,5 @@
 import React from 'react'
+import { toggleSetValue } from '../../../../../shared/collections/toggle-set-value'
 import { ChevronDown, PanelLeftClose } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { FileTypeIcon, FolderIcon } from '@/components/icons/FileTypeIcon'
@@ -60,13 +61,7 @@ export function ConflictReviewFileTree({
   const [listScrollElement, setListScrollElement] = React.useState<HTMLDivElement | null>(null)
   const toggleDirectory = React.useCallback((key: string) => {
     setCollapsedDirectoryKeys((prev) => {
-      const next = new Set(prev)
-      if (next.has(key)) {
-        next.delete(key)
-      } else {
-        next.add(key)
-      }
-      return next
+      return toggleSetValue(prev, key)
     })
   }, [])
 

@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react'
+import { toggleSetValue } from '../../../../shared/collections/toggle-set-value'
 import {
   DndContext,
   MouseSensor,
@@ -133,13 +134,7 @@ function Sidebar({
       collapsedGroupKeys: agentsCollapsedGroupKeys,
       onToggleGroupCollapse: (groupKey: string) =>
         setAgentsCollapsedGroupKeys((prev) => {
-          const next = new Set(prev)
-          if (next.has(groupKey)) {
-            next.delete(groupKey)
-          } else {
-            next.add(groupKey)
-          }
-          return next
+          return toggleSetValue(prev, groupKey)
         })
     }),
     [agentsCollapsedGroupKeys]

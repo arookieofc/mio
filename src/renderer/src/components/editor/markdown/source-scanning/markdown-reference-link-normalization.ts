@@ -1,4 +1,5 @@
 import { isEcmaWhitespace as isMarkdownReferenceLabelWhitespace } from '../../../../../../shared/text/ecma-whitespace'
+import { foldWhitespace } from '../../../../../../shared/text/fold-whitespace'
 import {
   createMarkdownFenceRangeCursor,
   createMarkdownFenceTracker,
@@ -15,21 +16,7 @@ const REFERENCE_DEFINITION_PATTERN =
   /^ {0,3}\[([^\]]+)\]:[ \t]*(<[^>\n]+>|[^\s]+)(?:[ \t]+(?:"([^"]*)"|'([^']*)'|\(([^)]*)\)))?[ \t]*$/
 
 function normalizeReferenceLabel(label: string): string {
-  let normalized = ''
-  let pendingWhitespace = false
-  for (let index = 0; index < label.length; index += 1) {
-    const code = label.charCodeAt(index)
-    if (isMarkdownReferenceLabelWhitespace(code)) {
-      pendingWhitespace = normalized.length > 0
-      continue
-    }
-    if (pendingWhitespace) {
-      normalized += ' '
-      pendingWhitespace = false
-    }
-    normalized += label.charAt(index)
-  }
-  return normalized.toLowerCase()
+  return foldWhitespace(label, isMarkdownReferenceLabelWhitespace).toLowerCase()
 }
 
 // Large labels only need collapsed reference whitespace; avoid scanning them again with a full-string regex.

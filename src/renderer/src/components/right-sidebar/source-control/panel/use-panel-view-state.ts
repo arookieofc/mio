@@ -1,4 +1,5 @@
 import { useAppStore } from '@/store'
+import { toggleSetValue } from '../../../../../../shared/collections/toggle-set-value'
 import { setWorktreeSourceControlChatScopeActive } from '@/store/native-chat/chat-turn-diffs-store'
 import { useSourceControlScope, useSourceControlSectionActive } from './worktree-scope'
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
@@ -140,13 +141,7 @@ export function useSourceControlPanelViewState({
 
   const toggleTreeDir = useCallback((key: string) => {
     setCollapsedTreeDirs((prev) => {
-      const next = new Set(prev)
-      if (next.has(key)) {
-        next.delete(key)
-      } else {
-        next.add(key)
-      }
-      return next
+      return toggleSetValue(prev, key)
     })
   }, [])
 

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { toggleSetValue } from '../../../../shared/collections/toggle-set-value'
 import type React from 'react'
 import {
   areSelectionsEqual,
@@ -173,13 +174,7 @@ export function useListMultiSelection<T>({
     (item: T): void => {
       const key = getKey(item)
       setSelectedKeys((previous) => {
-        const next = new Set(previous)
-        if (next.has(key)) {
-          next.delete(key)
-        } else {
-          next.add(key)
-        }
-        return next
+        return toggleSetValue(previous, key)
       })
       setSelectionAnchorKey(key)
     },
