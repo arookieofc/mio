@@ -10,8 +10,6 @@ import type {
 import {
   BROWSER_IDENTITY_MODE_VERSION,
   browserIdentityModeRecordPath,
-  readBrowserIdentityModeRecord,
-  type BrowserIdentityModeReadResult,
   type BrowserIdentityModeRecord
 } from './browser-identity-mode-record'
 
@@ -24,10 +22,6 @@ type BrowserIdentityModeStore = {
 
 let modeStore: BrowserIdentityModeStore | null = null
 const snapshotListeners = new Set<(snapshot: BrowserIdentityModeSnapshot) => void>()
-
-function snapshotForRead(result: BrowserIdentityModeReadResult): BrowserIdentityModeSnapshot {
-  return { ...result, restartRequired: false }
-}
 
 function writeRecord(userDataPath: string, record: BrowserIdentityModeRecord): void {
   const filePath = browserIdentityModeRecordPath(userDataPath)
@@ -52,17 +46,6 @@ function backupUnhealthyRecord(userDataPath: string): string {
 
 export function isBrowserIdentityModeStoreInitialized(): boolean {
   return modeStore !== null
-}
-
-export function initializeBrowserIdentityModeStore(
-  userDataPath: string
-): BrowserIdentityModeSnapshot {
-  if (modeStore) {
-    throw new Error('Browser identity mode store was already initialized')
-  }
-  const snapshot = snapshotForRead(readBrowserIdentityModeRecord(userDataPath))
-  modeStore = { userDataPath, snapshot }
-  return snapshot
 }
 
 function requireModeStore(): BrowserIdentityModeStore {

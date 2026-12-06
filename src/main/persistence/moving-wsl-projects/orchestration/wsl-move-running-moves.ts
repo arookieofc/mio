@@ -61,13 +61,3 @@ export function isWslMoveUnderwayOnHost(userDataPath: string, distro: string): b
     )
   )
 }
-
-/** Cancels a run that has not asked the host to commit yet; true when one was running. */
-export function cancelWslMove(distro: string): boolean {
-  const running = runningMoves.get(wslMoveJournalKey(distro))
-  if (!running || running.commitRequested) {
-    return false
-  }
-  running.controller.abort()
-  return true
-}

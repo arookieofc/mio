@@ -102,7 +102,7 @@
 2 src/main/bots/tool-relay/bot-tool-relay.ts
 3 src/main/browser-passwords/browser-password-store.ts
 1 src/main/browser-passwords/browser-password-vault-file.ts
-5 src/main/browser/identity/mode/browser-identity-mode-store.ts
+4 src/main/browser/identity/mode/browser-identity-mode-store.ts
 1 src/main/browser/network/execution-routes/browser-network-execution-route-dispatch.ts
 1 src/main/browser/network/execution-routes/ssh-browser-network-execution-route.ts
 2 src/main/browser/network/execution-routes/wsl-browser-network-execution-route.ts

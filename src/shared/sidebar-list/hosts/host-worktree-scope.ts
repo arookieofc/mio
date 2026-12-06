@@ -32,31 +32,6 @@ function createRawHostDeduper(firstRawHost: string): (worktree: Worktree) => boo
   }
 }
 
-export function getHostWorktreeCounts(
-  worktrees: readonly Worktree[],
-  repoOf: RepoOfWorktree,
-  defaultHostId: ExecutionHostId
-): Map<ExecutionHostId, number> | undefined {
-  if (worktrees.length === 0) {
-    return undefined
-  }
-  if (worktrees.length === 1) {
-    const worktree = worktrees[0]
-    return new Map([[getWorktreeExecutionHostId(worktree, repoOf(worktree), defaultHostId), 1]])
-  }
-  // Same-ID workspaces on two hosts count under each host (STA-4343).
-  const counts = new Map<ExecutionHostId, number>()
-  const markUnique = createRawHostDeduper(worktrees[0].hostId ?? '')
-  for (const worktree of worktrees) {
-    if (!markUnique(worktree)) {
-      continue
-    }
-    const hostId = getWorktreeExecutionHostId(worktree, repoOf(worktree), defaultHostId)
-    counts.set(hostId, (counts.get(hostId) ?? 0) + 1)
-  }
-  return counts
-}
-
 export function getHostWorktreeIds(
   worktrees: readonly Worktree[],
   repoOf: RepoOfWorktree,
