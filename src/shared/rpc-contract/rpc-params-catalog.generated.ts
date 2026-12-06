@@ -667,6 +667,14 @@ import {
 import { CreateProject } from './linear/linear-project-create-params'
 import { LinkPreviewGetParams } from './link-preview/link-preview-params'
 import {
+  MagpieModelsParams,
+  MagpieQuotasParams,
+  MagpieStartWebParams,
+  MagpieStatusParams,
+  MagpieStopWebParams,
+  MagpieUsageParams
+} from './magpie/magpie-params'
+import {
   McpServerAdd,
   McpServerAgentFilesAllow,
   McpServerConnect,
@@ -1949,6 +1957,12 @@ export const RPC_PARAMS_BY_METHOD = {
   'linear.testConnection': WorkspaceSelection,
   'linear.updateIssue': IssueUpdateOfLinearParams,
   'linkPreview.get': LinkPreviewGetParams,
+  'magpie.models': MagpieModelsParams,
+  'magpie.quotas': MagpieQuotasParams,
+  'magpie.startWeb': MagpieStartWebParams,
+  'magpie.status': MagpieStatusParams,
+  'magpie.stopWeb': MagpieStopWebParams,
+  'magpie.usage': MagpieUsageParams,
   'managedRuntime.cancel': ManagedRuntimeCancelParams,
   'managedRuntime.install': ManagedRuntimeAgentParams,
   'managedRuntime.remove': ManagedRuntimeAgentParams,

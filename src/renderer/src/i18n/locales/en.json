@@ -2257,6 +2257,80 @@
       "importAction": "Import from Orca",
       "notFound": "No Orca configuration database or keybindings file was found at this location. Choose another folder if Orca data is stored elsewhere.",
       "runtimeUnavailable": "Local runtime is unavailable."
+    },
+    "magpie": {
+      "title": "Magpie Gateway",
+      "description": "Inspect local Magpie gateway status, models, quotas, usage, and web control plane.",
+      "web": {
+        "title": "Web Control Plane",
+        "description": "Start Magpie Web UI on demand to inspect requests, providers, or routing rules.",
+        "openTabFailed": "Open a workspace to view Magpie Web UI in a tab.",
+        "running": "Running",
+        "stopped": "Stopped",
+        "stop": "Stop Web UI",
+        "start": "Start Web UI",
+        "openInMio": "Open in Mio Tab",
+        "openExternal": "Open in Browser",
+        "remoteLoopbackNote": "Loopback Web UI links on a remote server stay on that host and cannot be opened directly from this window.",
+        "pid": "PID {{pid}}"
+      },
+      "models": {
+        "title": "Models & routing groups",
+        "description": "Available models and smart routing aliases advertised by your Magpie gateway.",
+        "count": "{{count}} models",
+        "searchPlaceholder": "Filter models or providers...",
+        "loading": "Loading model catalog...",
+        "empty": "No matching models found.",
+        "reasoning": "Reasoning",
+        "tools": "Tools"
+      },
+      "gateway": {
+        "title": "Gateway connection",
+        "description": "Read-only discovery of your local Magpie gateway process and CLI binary.",
+        "statusLabel": "Gateway status",
+        "checking": "Checking...",
+        "connected": "Connected",
+        "unreachable": "Not running",
+        "endpointLabel": "Configured endpoint",
+        "binaryLabel": "Magpie CLI",
+        "binaryMissing": "Not found",
+        "offlineHint": "Start Magpie desktop or run `magpie gateway` to view models, quotas, and usage. ({{error}})"
+      },
+      "actions": {
+        "refresh": "Refresh"
+      },
+      "period": {
+        "today": "Today",
+        "week": "Week",
+        "month": "Month",
+        "all": "All"
+      },
+      "usage": {
+        "title": "Gateway usage",
+        "description": "Requests and token totals routed through Magpie.",
+        "loading": "Loading usage summary...",
+        "empty": "No usage data available.",
+        "calls": "Calls",
+        "errorsRetried": "{{errors}} err · {{retried}} retried",
+        "cost": "Estimated cost",
+        "sessions": "{{count}} sessions",
+        "tokensInOut": "Input / Output",
+        "unpriced": "{{count}} unpriced",
+        "cacheReasoning": "Cache / Reasoning",
+        "cacheSplit": "{{read}} read · {{write}} write"
+      },
+      "quotas": {
+        "title": "Provider quotas",
+        "description": "Live subscription windows, plan allowances, and balances reported by Magpie.",
+        "loading": "Loading quotas...",
+        "empty": "No active subscription quotas or balances.",
+        "lastServed": "Last served",
+        "unlimited": "Unlimited",
+        "resetsAt": "Resets {{time}}",
+        "until": "Valid until {{time}}",
+        "servedAt": "Served {{time}}",
+        "percentLeft": "{{percent}}% left"
+      }
     }
   },
   "menu": {
@@ -28113,7 +28187,10 @@
         "older": "Load earlier events",
         "next": "Next · {{nodes}}"
       },
-      "actor": { "coordinator": "Coordinator", "routed": "Routed by {{actor}}" },
+      "actor": {
+        "coordinator": "Coordinator",
+        "routed": "Routed by {{actor}}"
+      },
       "issueUrl": "GitHub issue URL",
       "issueRetryHost": "Reconnect the workflow host to rerun the selected issue.",
       "noIssueWorkflow": "No workflow on this host is configured for this issue repository.",

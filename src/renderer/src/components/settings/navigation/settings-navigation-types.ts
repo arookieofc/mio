@@ -24,6 +24,7 @@ const SETTINGS_NAV_TARGETS = [
   'workspace-cleanup',
   'integrations',
   'accounts',
+  'magpie',
   'browser',
   'git',
   'tasks',
