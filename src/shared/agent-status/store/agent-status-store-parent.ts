@@ -6,6 +6,7 @@ import {
 import { parseAgentStatusIpcPayloadCopy } from './agent-status-store-status-codec'
 import { parseAgentStatusSubject, type AgentStatusSubject } from '../contracts/agent-status-subject'
 import { hasOnlyKeys } from '../agent-status-record-keys'
+import { isNonNegativeSafeInteger as isRevision } from '../../validation/positive-safe-integer'
 
 export type AgentStatusParentInput = {
   subject: AgentStatusSubject
@@ -29,10 +30,6 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 function isTimestamp(value: unknown): value is number {
   return typeof value === 'number' && Number.isFinite(value) && value >= 0
-}
-
-function isRevision(value: unknown): value is number {
-  return typeof value === 'number' && Number.isSafeInteger(value) && value >= 0
 }
 
 function isParentScopeConsistent(parent: AgentStatusParentInput): boolean {

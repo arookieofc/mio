@@ -8,6 +8,7 @@ import {
   parseAgentStatusStoreSnapshot
 } from '../store/agent-status-store-codec'
 import { hasExactKeys } from '../agent-status-record-keys'
+import { isNonNegativeSafeInteger as isRevision } from '../../validation/positive-safe-integer'
 
 // Why: the store has no size limit, so only nesting is bounded; any envelope it can serialize must parse.
 
@@ -28,10 +29,6 @@ export type AgentStatusTransportEnvelope = AgentStatusSnapshotEnvelope | AgentSt
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
-}
-
-function isRevision(value: unknown): value is number {
-  return typeof value === 'number' && Number.isSafeInteger(value) && value >= 0
 }
 
 export function parseAgentStatusTransportEnvelope(

@@ -11,6 +11,7 @@ import {
   parseAgentStatusSubject,
   serializeAgentStatusSubject
 } from '../contracts/agent-status-subject'
+import { isNonNegativeSafeInteger as isRevision } from '../../validation/positive-safe-integer'
 
 const MAX_FACT_KEY_LENGTH = 256
 const MAX_FACT_STRING_LENGTH = 4_096
@@ -18,10 +19,6 @@ const FACT_KEY_PREFIX = 'agent-status-fact-v1:'
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
-}
-
-function isRevision(value: unknown): value is number {
-  return typeof value === 'number' && Number.isSafeInteger(value) && value >= 0
 }
 
 function parseFactValue(value: unknown): AgentStatusFactValue | undefined {

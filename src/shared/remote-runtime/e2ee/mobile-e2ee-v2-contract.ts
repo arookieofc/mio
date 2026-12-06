@@ -1,4 +1,5 @@
 import { concatBytes } from './e2ee-byte-array'
+import { encodeBase64Bytes as encodeBase64 } from '../../text/base64-bytes'
 
 export const MOBILE_E2EE_V2_PROTOCOL = 'orca-mobile-e2ee'
 export const MOBILE_E2EE_V2_TRANSCRIPT_DOMAIN = 'orca-mobile-e2ee/v2/transcript'
@@ -225,14 +226,6 @@ function decodeCanonicalBase64Bytes(value: unknown, length: number): Uint8Array 
   } catch {
     return null
   }
-}
-
-function encodeBase64(bytes: Uint8Array): string {
-  let binary = ''
-  for (const byte of bytes) {
-    binary += String.fromCharCode(byte)
-  }
-  return btoa(binary)
 }
 
 function encodeNumberList(values: readonly number[]): Uint8Array {

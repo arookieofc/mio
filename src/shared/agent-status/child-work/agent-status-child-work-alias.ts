@@ -12,6 +12,7 @@ import {
   serializeAgentStatusSubject,
   type AgentStatusSubject
 } from '../contracts/agent-status-subject'
+import { isNonNegativeSafeInteger as isRevision } from '../../validation/positive-safe-integer'
 
 const CHILD_ALIAS_KEY_PREFIX = 'agent-child-work-alias-v1:'
 const MAX_ALIAS_PART_LENGTH = 512
@@ -48,10 +49,6 @@ export type AgentChildWorkAliasRecord = AgentChildWorkAliasInput & {
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
-}
-
-function isRevision(value: unknown): value is number {
-  return typeof value === 'number' && Number.isSafeInteger(value) && value >= 0
 }
 
 function isKind(value: unknown): value is AgentChildWorkKind {

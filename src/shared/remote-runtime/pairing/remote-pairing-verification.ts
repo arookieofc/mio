@@ -5,6 +5,7 @@ import {
 } from '../protocol/protocol-version'
 import type { PublicKnownRuntimeEnvironment } from '../host-catalog/runtime-environments'
 import type { RuntimeStatus } from '../session-graph/runtime-session-contracts'
+import { isNonNegativeSafeInteger } from '../../validation/positive-safe-integer'
 
 export type RemotePairingFailureKind =
   | 'host-unreachable'
@@ -37,10 +38,6 @@ export type VerifyAndAddRuntimeEnvironmentResult =
   | RemotePairingFailure
 
 const RUNTIME_GRAPH_STATUSES = new Set(['ready', 'reloading', 'unavailable'])
-
-function isNonNegativeSafeInteger(value: unknown): value is number {
-  return Number.isSafeInteger(value) && Number(value) >= 0
-}
 
 function hasValidRuntimeStatus(status: Record<string, unknown>): boolean {
   return (

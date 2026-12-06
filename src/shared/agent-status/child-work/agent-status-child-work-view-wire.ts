@@ -9,6 +9,7 @@ import type {
   AgentChildWorkState
 } from './agent-status-child-work'
 import type { AgentChildWorkView } from './agent-status-child-work-view'
+import { copyRecord as record } from '../../records/as-record'
 
 const KINDS: readonly AgentChildWorkKind[] = ['agent', 'workflow', 'command', 'monitor', 'unknown']
 const STATES: readonly AgentChildWorkState[] = [
@@ -34,12 +35,6 @@ function text(value: unknown): string | undefined {
 
 function clock(value: unknown): number | undefined {
   return typeof value === 'number' && Number.isFinite(value) && value >= 0 ? value : undefined
-}
-
-function record(value: unknown): Record<string, unknown> | null {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-    ? Object.fromEntries(Object.entries(value))
-    : null
 }
 
 function decodeOperation(value: unknown, observedAt: number): AgentChildWorkOperation | undefined {

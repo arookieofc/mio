@@ -18,6 +18,9 @@ import {
 import { RuntimeRpcCallError } from '../../rpc/calls/runtime-rpc-result'
 import { callRuntimeRpc } from '../../rpc/calls/runtime-rpc-call'
 import { captureRuntimeEnvironmentRequestRevision } from '../../rpc/environment-revisions/runtime-environment-revision'
+import { encodeBase64Bytes as bytesToBase64 } from '@/lib/base64-bytes'
+
+export { bytesToBase64 }
 import { MAX_FILE_RANGE_READ_BYTES } from '../../../../../shared/file-content/file-range-read'
 import type { RuntimeFileReadArgs } from '../runtime-file-client-types'
 import {
@@ -286,14 +289,4 @@ function decodeChunk(contentBase64: unknown, bytesRead: unknown): Uint8Array {
     throw new Error('Remote file read returned an invalid chunk')
   }
   return bytes
-}
-
-export function bytesToBase64(bytes: Uint8Array): string {
-  const parts: string[] = []
-  // Why: a multiple of 3, so slices join without padding; small enough for fromCharCode's args.
-  const slice = 0x2000 * 3
-  for (let start = 0; start < bytes.length; start += slice) {
-    parts.push(btoa(String.fromCharCode(...bytes.subarray(start, start + slice))))
-  }
-  return parts.join('')
 }

@@ -209,7 +209,7 @@ export function foldJournalInputObligations(
   }
 }
 
-function providerAttemptEnded(frame: AgentJournalStatusItem['providerFrame']): boolean {
+export function providerAttemptEnded(frame: AgentJournalStatusItem['providerFrame']): boolean {
   if (
     frame?.provider !== 'codex' ||
     frame.kind !== 'notification:error' ||

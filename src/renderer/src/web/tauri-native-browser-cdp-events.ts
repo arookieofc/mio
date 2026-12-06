@@ -6,8 +6,11 @@ import type {
 } from '../../../shared/browser/runtime/runtime-browser-contracts'
 import { invokeNative, listenNative } from './tauri-native-host'
 import { isRecord } from './tauri-native-browser-automation'
-import type { PendingNetworkRequest } from './tauri-native-browser-cdp-network-buffer'
-import { recordNetworkEvent } from './tauri-native-browser-cdp-network-buffer'
+import {
+  normalizeCdpTimestamp,
+  recordNetworkEvent,
+  type PendingNetworkRequest
+} from './tauri-native-browser-cdp-network-buffer'
 
 // CDP event tap for the Tauri client host: subscribes log-grade DevTools
 // events through the Rust bridge and buffers them per page so automation
@@ -79,21 +82,6 @@ function buffersFor(browserPageId: string): PageLogBuffers {
   }
   pageBuffers.set(browserPageId, created)
   return created
-}
-
-// CDP timestamps mix wall-ms and monotonic seconds across domains; normalize
-// to wall-ms so log consumers see the same clock as the rest of the result.
-function normalizeCdpTimestamp(value: unknown): number {
-  if (typeof value !== 'number' || !Number.isFinite(value) || value < 0) {
-    return Date.now()
-  }
-  if (value >= 1_000_000_000_000) {
-    return Math.floor(value)
-  }
-  if (value >= 1_000_000_000) {
-    return Math.floor(value * 1000)
-  }
-  return Date.now()
 }
 
 function remoteObjectText(value: unknown): string {

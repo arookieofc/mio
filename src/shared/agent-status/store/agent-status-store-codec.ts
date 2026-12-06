@@ -3,6 +3,7 @@ import {
   parseAgentChildWorkAliasRecord
 } from '../child-work/agent-status-child-work-alias'
 import { isBoundedString } from '../child-work/agent-status-child-work-value-guards'
+import { isNonNegativeSafeInteger as isRevision } from '../../validation/positive-safe-integer'
 import {
   parseAgentChildWorkInput,
   parseAgentChildWorkRecord
@@ -33,10 +34,6 @@ const MAX_TOMBSTONE_KEY_LENGTH = 32_768
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
-}
-
-function isRevision(value: unknown): value is number {
-  return typeof value === 'number' && Number.isSafeInteger(value) && value >= 0
 }
 
 export function isAgentStatusStoreEpoch(value: unknown): value is string {

@@ -8,6 +8,7 @@ import type {
 import { callRuntimeRpc } from './rpc/calls/runtime-rpc-call'
 import type { RuntimeFileOperationArgs } from './files/runtime-file-client-types'
 import { isTauriNativeHost } from '@/web/tauri-native-bridge'
+import { encodeBase64Bytes as bytesToBase64 } from '@/lib/base64-bytes'
 
 const DIRECT_SSH_READ_CHUNK_BYTES = 384 * 1024
 const DIRECT_SSH_MAX_FILE_BYTES = 50 * 1024 * 1024
@@ -181,13 +182,4 @@ function decodeChunk(contentBase64: unknown, bytesRead: unknown): Uint8Array {
     throw new Error('Remote file read returned an invalid chunk')
   }
   return bytes
-}
-
-function bytesToBase64(bytes: Uint8Array): string {
-  const parts: string[] = []
-  const slice = 0x2000 * 3
-  for (let start = 0; start < bytes.length; start += slice) {
-    parts.push(btoa(String.fromCharCode(...bytes.subarray(start, start + slice))))
-  }
-  return parts.join('')
 }

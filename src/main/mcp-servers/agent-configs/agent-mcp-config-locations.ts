@@ -5,6 +5,7 @@ import type { AgentMcpConfigDialect } from '../../../shared/mcp/agent-mcp-config
 import { resolveClaudeGlobalConfigFile } from '../../claude/configuration/claude-folder-trust-file'
 import { readUserClaudeConfigDir } from '../../claude-accounts/profiles/claude-profile-paths'
 import { hasCustomCodexHomeOverride } from '../../codex/configuration/homes/codex-real-home-path'
+import { copyRecord as record } from '../../../shared/records/as-record'
 
 /** The agents whose own MCP config Mio reads, in the order merged rows name them. */
 export const MCP_CONFIG_AGENTS = [
@@ -180,12 +181,6 @@ export type AgentMcpServerBlock = {
 
 const nameSet = (value: unknown): Set<string> =>
   new Set(Array.isArray(value) ? value.filter((name) => typeof name === 'string') : [])
-
-function record(value: unknown): Record<string, unknown> | null {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-    ? Object.fromEntries(Object.entries(value))
-    : null
-}
 
 /** Where in a parsed file the servers sit; Claude's user file holds one block per project too. */
 export function agentMcpServerBlocks(

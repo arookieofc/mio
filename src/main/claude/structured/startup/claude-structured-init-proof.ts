@@ -3,6 +3,9 @@ import { CLAUDE_DEFAULT_SETTING_SOURCES } from '../launch/claude-discovery-optio
 import type { ClaudeSession } from '../claude-structured-session-state'
 import type { ClaudeAuthDiagnostic } from '../lifecycle/claude-structured-session-event'
 import { AgentSessionAcquisitionRefusal } from '../../../native-chat/agent-session-wire/providers/structured-agent-session-adapter-errors'
+import { readNonEmptyStringField as readClaudeFrameString } from '../../../../shared/records/as-record'
+
+export { readClaudeFrameString }
 
 export type ClaudeInitObservation = {
   providerSessionId: string
@@ -14,11 +17,6 @@ export type ClaudeInitObservation = {
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
-}
-
-export function readClaudeFrameString(source: Record<string, unknown>, key: string): string | null {
-  const value = source[key]
-  return typeof value === 'string' && value.length > 0 ? value : null
 }
 
 export function readClaudeInit(message: Record<string, unknown>): ClaudeInitObservation | null {
