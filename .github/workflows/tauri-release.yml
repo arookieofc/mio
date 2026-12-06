@@ -1,6 +1,10 @@
 name: Mio desktop release
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - 'package.json'
   workflow_dispatch:
 
 permissions:
@@ -11,7 +15,49 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  release-version:
+    if: github.repository == 'arookieofc/mio' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      build: ${{ steps.version.outputs.build }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - name: Check for a new desktop release version
+        id: version
+        env:
+          PREVIOUS_SHA: ${{ github.event.before }}
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = 'push' ]; then
+            git fetch --no-tags --depth=1 origin "$PREVIOUS_SHA"
+          fi
+          node --input-type=module >> "$GITHUB_OUTPUT" <<'NODE'
+          import { execFileSync } from 'node:child_process'
+          import { readFileSync } from 'node:fs'
+          import { compareStableTags } from './config/scripts/release/workflow-contracts/release-policy.mjs'
+          import { DESKTOP_STABLE_TAG } from './config/scripts/release/versioning/release-tag-patterns.mjs'
+
+          const tag = 'v' + JSON.parse(readFileSync('package.json', 'utf8')).version
+          if (!DESKTOP_STABLE_TAG.test(tag)) {
+            throw new Error('Expected a stable desktop version in package.json')
+          }
+          if (process.env.GITHUB_EVENT_NAME !== 'push') {
+            console.log('build=true')
+          } else {
+            const previousPackage = execFileSync('git', ['show', process.env.PREVIOUS_SHA + ':package.json'], { encoding: 'utf8' })
+            const previousTag = 'v' + JSON.parse(previousPackage).version
+            console.log('build=' + (compareStableTags(tag, previousTag) > 0))
+          }
+          NODE
+
   ide-service:
+    needs: release-version
+    if: needs.release-version.outputs.build == 'true'
     strategy:
       fail-fast: false
       matrix: &desktop-matrix

@@ -266,9 +266,15 @@ first native slice covers the low-risk operations that the renderer already expe
   fallback, maximized restore, and file/live agreement).
 - a signed updater bridge for version/status checks, download progress, and quit-and-install;
   Mio embeds its GitHub Releases endpoint and public key in `src-tauri/tauri.conf.json`.
-  The **Mio desktop release** workflow signs each platform with the GitHub Actions secret
-  `TAURI_SIGNING_PRIVATE_KEY` and prepares a draft containing the installers and `latest.json`.
-  Publishing the draft makes that version available to installed clients.
+  The **Mio desktop release** workflow runs when the version in the root `package.json` increases
+  on `main`. It can also be dispatched on `main`. It signs each platform using
+  `TAURI_SIGNING_PRIVATE_KEY` and prepares a draft with installers and `latest.json`.
+  Publishing the draft makes the newer version available through Mio's in-app updater.
+- The **Mio main installers** workflow builds a Windows x64 NSIS installer and an Android
+  ARM64 test APK after each push to `main`. Download them from the completed Actions run.
+  Each download contains `source-commit.txt` and `SHA256SUMS`. The Android test APK uses the
+  Expo debug certificate. The **Mobile Android Release** workflow handles Play-signed APKs
+  when the upload key and Play service account are configured.
 - host-owned SSH target storage, `~/.ssh/config` import and picker resolution, direct ssh2
   connect/disconnect, remote directory browsing, and direct port forwards through the runtime
   RPC boundary, including persistence across reconnects and app restarts. Password/passphrase
