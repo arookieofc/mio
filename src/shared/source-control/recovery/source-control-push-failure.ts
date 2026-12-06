@@ -1,8 +1,11 @@
-import { isEcmaWhitespace as isPushFailureComparisonWhitespace } from '../../text/ecma-whitespace'
 import {
-  stripAnsiEscapeSequences,
-  TERMINAL_CONTROL_CHARACTER_PATTERN
-} from '../../terminal/protocol/escape/ansi-escape-sequences'
+  appendSourceControlFailureCustomInstruction,
+  getSourceControlFailureMeaningfulLines,
+  hasExpandedSourceControlFailureDetails,
+  normalizeSourceControlFailure,
+  SOURCE_CONTROL_FAILURE_REPLY_INSTRUCTION,
+  truncateSourceControlFailurePromptText
+} from './source-control-operation-failure'
 import type { GitStatusEntry } from '../../git/status/git-status-types'
 
 const FALLBACK_PUSH_FAILURE_SUMMARY = 'Push failed.'
@@ -12,11 +15,6 @@ export const PUSH_FAILURE_SUMMARY_SCAN_CODE_UNITS = 64 * 1024
 
 const PUSH_FAILURE_PROMPT_OUTPUT_LIMIT = 12_000
 export const PUSH_FAILURE_PROMPT_FILE_LIMIT = 40
-const PUSH_FAILURE_REPLY_INSTRUCTION =
-  'Reply with the root cause, files changed, validation run, final git status, and anything left for the user.'
-
-const LOW_SIGNAL_LINE_PATTERN =
-  /^(?:npm\s+(?:warn|warning)\b.*(?:env|config)|npm\s+notice\b|husky\s+-\s+deprecated\b)/i
 const PUSH_HOOK_PATTERN = /\b(?:pre-push|prepush)\b/i
 const PUSH_HOOK_RUNNER_PATTERN = /\b(?:husky|lint-staged|lefthook)\b/i
 const PUSH_CONTEXT_PATTERN = /\b(?:failed to push|hook declined to push|git push)\b/i
@@ -24,46 +22,17 @@ const LINT_PATTERN = /\b(?:eslint|oxlint|lint-staged|lint)\b/i
 const REMOTE_PUSH_EXCLUSION_PATTERN =
   /authentication failed|repository not found|not a git repository|does not appear to be a git repository|permission denied|protected branch|pre-receive hook declined|non-fast-forward|fetch first|updates were rejected|stale info|submodule|failed to push all needed submodules|unable to push submodule|unable to access|could not resolve host|network is unreachable|connection timed out|failed to connect|rpc failed|remote end hung up/i
 
-function normalizePushFailure(raw: string): string {
-  return stripAnsiEscapeSequences(raw.slice(0, PUSH_FAILURE_SUMMARY_SCAN_CODE_UNITS))
-    .replace(/\r\n?/g, '\n')
-    .replace(TERMINAL_CONTROL_CHARACTER_PATTERN, '')
-    .trim()
-}
-
 function getMeaningfulLines(raw: string): string[] {
-  const lines = getPushFailureNormalizedLines(normalizePushFailure(raw))
-  const hasSignalLine = lines.some(
+  return getSourceControlFailureMeaningfulLines(
+    raw,
+    PUSH_FAILURE_SUMMARY_SCAN_CODE_UNITS,
     (line) =>
       PUSH_HOOK_PATTERN.test(line) || PUSH_HOOK_RUNNER_PATTERN.test(line) || LINT_PATTERN.test(line)
   )
-
-  if (!hasSignalLine) {
-    return lines
-  }
-
-  const filtered = lines.filter((line) => !LOW_SIGNAL_LINE_PATTERN.test(line))
-  return filtered.length > 0 ? filtered : lines
-}
-
-function getPushFailureNormalizedLines(normalized: string): string[] {
-  const lines: string[] = []
-  let lineStart = 0
-  for (let index = 0; index <= normalized.length; index += 1) {
-    if (index < normalized.length && normalized.charCodeAt(index) !== 10) {
-      continue
-    }
-    const line = normalized.slice(lineStart, index).trim()
-    if (line.length > 0) {
-      lines.push(line)
-    }
-    lineStart = index + 1
-  }
-  return lines
 }
 
 export function isPushHookFailure(raw: string): boolean {
-  const normalized = normalizePushFailure(raw)
+  const normalized = normalizeSourceControlFailure(raw, PUSH_FAILURE_SUMMARY_SCAN_CODE_UNITS)
   if (!normalized) {
     return false
   }
@@ -92,7 +61,7 @@ export function isPushHookFailure(raw: string): boolean {
 }
 
 export function sanitizePushFailureDetails(raw: string): string {
-  return normalizePushFailure(raw)
+  return normalizeSourceControlFailure(raw, PUSH_FAILURE_SUMMARY_SCAN_CODE_UNITS)
 }
 
 export function summarizePushFailure(raw: string): string {
@@ -114,54 +83,7 @@ export function summarizePushFailure(raw: string): string {
 }
 
 export function hasExpandedPushFailureDetails(raw: string, summary: string): boolean {
-  const normalizedRaw = normalizePushFailure(raw)
-  const normalizedSummary = normalizePushFailure(summary)
-
-  if (!normalizedRaw) {
-    return false
-  }
-
-  if (raw.length > PUSH_FAILURE_SUMMARY_SCAN_CODE_UNITS) {
-    return true
-  }
-
-  return (
-    foldPushFailureComparisonWhitespace(normalizedRaw) !==
-    foldPushFailureComparisonWhitespace(normalizedSummary)
-  )
-}
-
-function foldPushFailureComparisonWhitespace(value: string): string {
-  let result = ''
-  let pendingSpace = false
-  for (let index = 0; index < value.length; index += 1) {
-    const code = value.charCodeAt(index)
-    if (isPushFailureComparisonWhitespace(code)) {
-      pendingSpace = result.length > 0
-      continue
-    }
-    if (pendingSpace) {
-      result += ' '
-      pendingSpace = false
-    }
-    result += value[index]
-  }
-  return result
-}
-
-function truncatePromptText(value: string, limit: number): string {
-  if (value.length <= limit) {
-    return value
-  }
-
-  const omitted = value.length - limit
-  const headLength = Math.floor(limit * 0.35)
-  const tailLength = limit - headLength
-  return [
-    value.slice(0, headLength),
-    `\n[...${omitted} characters omitted...]\n`,
-    value.slice(value.length - tailLength)
-  ].join('')
+  return hasExpandedSourceControlFailureDetails(raw, summary, PUSH_FAILURE_SUMMARY_SCAN_CODE_UNITS)
 }
 
 function buildPushFailurePromptFileLines(
@@ -200,7 +122,10 @@ export function buildFixPushFailurePrompt({
   branchName: string | null
   customInstruction?: string
 }): string {
-  const failureOutput = truncatePromptText(error, PUSH_FAILURE_PROMPT_OUTPUT_LIMIT)
+  const failureOutput = truncateSourceControlFailurePromptText(
+    error,
+    PUSH_FAILURE_PROMPT_OUTPUT_LIMIT
+  )
   const changedFileCount = Math.max(totalEntryCount ?? entries.length, entries.length)
 
   const prompt = [
@@ -224,7 +149,7 @@ export function buildFixPushFailurePrompt({
     '',
     `Failure output JSON string: ${JSON.stringify(failureOutput)}`,
     '',
-    PUSH_FAILURE_REPLY_INSTRUCTION
+    SOURCE_CONTROL_FAILURE_REPLY_INSTRUCTION
   ].join('\n')
 
   return appendPushFailureCustomInstruction(prompt, customInstruction ?? '')
@@ -234,20 +159,5 @@ export function appendPushFailureCustomInstruction(
   prompt: string,
   customInstruction: string
 ): string {
-  const trimmedInstruction = customInstruction.trim()
-  if (!trimmedInstruction) {
-    return prompt
-  }
-
-  const customInstructionBlock = [
-    '',
-    'Additional user instruction for this fix:',
-    trimmedInstruction,
-    ''
-  ].join('\n')
-  if (!prompt.endsWith(PUSH_FAILURE_REPLY_INSTRUCTION)) {
-    return `${prompt}${customInstructionBlock}`
-  }
-
-  return `${prompt.slice(0, -PUSH_FAILURE_REPLY_INSTRUCTION.length)}${customInstructionBlock}${PUSH_FAILURE_REPLY_INSTRUCTION}`
+  return appendSourceControlFailureCustomInstruction(prompt, customInstruction)
 }
