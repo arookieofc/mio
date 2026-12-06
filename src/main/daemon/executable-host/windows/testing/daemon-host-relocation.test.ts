@@ -75,8 +75,8 @@ function setProcessProp(key: string, value: unknown): void {
   Object.defineProperty(process, key, { value, configurable: true, writable: true })
 }
 
-function relocatedHostRoot(): string {
-  const host = getRelocatedDaemonHost()
+async function relocatedHostRoot(): Promise<string> {
+  const host = await getRelocatedDaemonHost()
   if (!host) {
     throw new Error('fixture host was not materialized')
   }
@@ -140,10 +140,10 @@ describe('materializeRelocatedDaemonHost', () => {
     ).toHaveLength(1)
   })
 
-  it('leaves the sync lookup no source code to reread after a cold copy', async () => {
+  it('leaves the lookup no source code to reread after a cold copy', async () => {
     expect(await materializeRelocatedDaemonHost()).not.toBeNull()
     syncReads.paths.length = 0
-    expect(getRelocatedDaemonHost()).not.toBeNull()
+    expect(await getRelocatedDaemonHost()).not.toBeNull()
     const sourceCodeReads = syncReads.paths.filter(
       (path) => path.startsWith(installDir) && path.endsWith('.js')
     )
@@ -152,7 +152,7 @@ describe('materializeRelocatedDaemonHost', () => {
 
   it('rematerializes a host whose copied addon went missing', async () => {
     await materializeRelocatedDaemonHost()
-    const dest = relocatedHostRoot()
+    const dest = await relocatedHostRoot()
     const relocatedAddon = join(dest, PROCESS_TREE_ADDON_REL)
 
     rmSync(relocatedAddon)
