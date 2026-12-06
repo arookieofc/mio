@@ -1,4 +1,5 @@
-import { accessSync, constants, readFileSync, statSync } from 'node:fs'
+import { constants } from 'node:fs'
+import { access, readFile, stat } from 'node:fs/promises'
 import { basename, join } from 'node:path'
 
 const SHELL_DOLLAR = '$'
@@ -11,17 +12,17 @@ const POSIX_INTERPRETER_CANDIDATES = [
   '/opt/homebrew/bin/bash'
 ] as const
 
-function isExecutable(candidate: string): boolean {
+async function isExecutable(candidate: string): Promise<boolean> {
   // Shebangs cannot quote whitespace in interpreter paths.
   if (/\s/.test(candidate)) {
     return false
   }
   try {
     // X_OK also accepts directories, which cannot serve as interpreters.
-    if (!statSync(candidate).isFile()) {
+    if (!(await stat(candidate)).isFile()) {
       return false
     }
-    accessSync(candidate, constants.X_OK)
+    await access(candidate, constants.X_OK)
     return true
   } catch {
     return false
@@ -32,16 +33,16 @@ function isExecutable(candidate: string): boolean {
 const WINDOWS_POSIX_INTERPRETER = '/bin/bash'
 
 /** Null when no absolute interpreter verifies; the caller must reuse a verified shebang or delete the wrapper. */
-export function resolvePosixTombstoneInterpreter(
+export async function resolvePosixTombstoneInterpreter(
   pathValue: string | undefined = process.env.PATH,
   candidates: readonly string[] = POSIX_INTERPRETER_CANDIDATES,
   platform: NodeJS.Platform = process.platform
-): string | null {
+): Promise<string | null> {
   if (platform === 'win32') {
     return WINDOWS_POSIX_INTERPRETER
   }
   for (const candidate of candidates) {
-    if (isExecutable(candidate)) {
+    if (await isExecutable(candidate)) {
       return candidate
     }
   }
@@ -51,7 +52,7 @@ export function resolvePosixTombstoneInterpreter(
       continue
     }
     const candidate = join(directory, 'bash')
-    if (isExecutable(candidate)) {
+    if (await isExecutable(candidate)) {
       return candidate
     }
   }
@@ -59,10 +60,10 @@ export function resolvePosixTombstoneInterpreter(
 }
 
 /** Reuse a verified absolute shebang to preserve shells with a hashed wrapper path; deletion would strand them at 127. */
-export function readVerifiedShebangInterpreter(filePath: string): string | null {
+export async function readVerifiedShebangInterpreter(filePath: string): Promise<string | null> {
   let firstLine: string
   try {
-    firstLine = readFileSync(filePath, 'utf8').split('\n', 1)[0] ?? ''
+    firstLine = (await readFile(filePath, 'utf8')).split('\n', 1)[0] ?? ''
   } catch {
     return null
   }
@@ -75,7 +76,7 @@ export function readVerifiedShebangInterpreter(filePath: string): string | null 
   if (basename(interpreter) !== 'bash') {
     return null
   }
-  return isExecutable(interpreter) ? interpreter : null
+  return (await isExecutable(interpreter)) ? interpreter : null
 }
 
 const POSIX_TOMBSTONE = String.raw`#!__MIO_INTERPRETER__
@@ -167,7 +168,7 @@ PATH="$cleaned_path" exec "$real_command" "$@"
 
 export function renderLegacyTerminalPosixTombstone(
   command: 'git' | 'gh',
-  interpreter: string = resolvePosixTombstoneInterpreter() ?? WINDOWS_POSIX_INTERPRETER
+  interpreter: string = WINDOWS_POSIX_INTERPRETER
 ): string {
   return POSIX_TOMBSTONE.replaceAll('__MIO_INTERPRETER__', interpreter).replaceAll(
     '__MIO_COMMAND__',

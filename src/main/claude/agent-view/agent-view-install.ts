@@ -7,7 +7,7 @@ import {
   withoutOwnedBinding
 } from './agent-view-binding-plan'
 import { dirname, join, posix } from 'node:path'
-import { existsSync, rmSync } from 'node:fs'
+import { rmSync } from 'node:fs'
 import { randomUUID } from 'node:crypto'
 import { readFile, rm } from 'node:fs/promises'
 import type { SFTPWrapper } from 'ssh2'
@@ -49,7 +49,8 @@ export function installClaudeAgentView(configPath: string): boolean {
     rmSync(legacyRoot, { recursive: true, force: true })
     return claudeAgentViewChord(raw ?? '') !== undefined
   }
-  const previous = existsSync(marker) ? readHooksJson(marker) : undefined
+  const markerSnapshot = readHooksJsonWithRaw(marker)
+  const previous = markerSnapshot.raw === null ? undefined : markerSnapshot.config
   const plan = planClaudeAgentViewInstall(raw, config, previous)
   if (plan.marker) {
     writeHooksJson(marker, plan.marker)

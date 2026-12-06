@@ -747,8 +747,6 @@
 2 src/main/pty/scrollback/terminal-scrollback-snapshots.ts
 1 src/main/pty/shell-startup/codex-shell-launch-preflight.ts
 3 src/main/pty/shell-startup/git-bash.ts
-4 src/main/pty/shell-startup/legacy-terminal-posix-tombstone.ts
-7 src/main/pty/shell-startup/legacy-terminal-shim-dir.ts
 1 src/main/pty/shell-startup/powershell-profile-env.ts
 10 src/main/pty/shell-startup/shell-startup-env.ts
 3 src/main/pty/shell-startup/zsh-wrapper-dir-ownership.ts

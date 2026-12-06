@@ -30,7 +30,7 @@
 2 src/main/claude-accounts/runtime-auth/keychain.ts
 1 src/main/claude-accounts/runtime-auth/runtime-paths.ts
 2 src/main/claude-accounts/sign-in/claude-account-folder.ts
-3 src/main/claude/agent-view/agent-view-install.ts
+2 src/main/claude/agent-view/agent-view-install.ts
 8 src/main/claude/configuration/claude-folder-trust-file.ts
 1 src/main/claude/hook-service.ts
 2 src/main/claude/hooks/claude-profile-hook-target.ts
@@ -160,7 +160,7 @@
 1 src/main/managed-server/activation/miod-held-fence-tokens.ts
 12 src/main/mimo/hook-service.ts
 3 src/main/mio-profiles/catalog/other-profile-workspace-catalog.ts
-3 src/main/mio-profiles/cloud-auth/profile-artifact-cloud-cleanup.ts
+2 src/main/mio-profiles/cloud-auth/profile-artifact-cloud-cleanup.ts
 1 src/main/mio-profiles/cloud-auth/profile-cloud-index.ts
 4 src/main/mio-profiles/cloud-session/profile-cloud-session-store.ts # superseded-session unlink on a rare memory-only sign-in or rotation stays ordered with the sync saves, sign-out and quit flush (#44285)
 10 src/main/mio-profiles/profile-index-store.ts
@@ -264,7 +264,6 @@
 7 src/main/pty/scrollback/terminal-scrollback-snapshots.ts
 2 src/main/pty/shell-startup/codex-shell-launch-preflight.ts
 7 src/main/pty/shell-startup/git-bash.ts
-3 src/main/pty/shell-startup/legacy-terminal-posix-tombstone.ts
 1 src/main/pty/shell-startup/managed-ssh-host-login-shell.ts
 1 src/main/pty/shell-startup/powershell-profile-env.ts
 2 src/main/pty/shell-startup/shell-startup-env.ts

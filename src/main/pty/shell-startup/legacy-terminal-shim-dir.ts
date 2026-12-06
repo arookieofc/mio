@@ -107,10 +107,10 @@ async function writeNeutralWrappers(rootDir: string): Promise<void> {
   await mkdir(posixDir, { recursive: true })
   await mkdir(win32Dir, { recursive: true })
   // Prefer a verified replacement shebang: deleting a hashed wrapper strands shells at 127; ambient lookup permits cwd hijacking.
-  const interpreter = resolvePosixTombstoneInterpreter()
+  const interpreter = await resolvePosixTombstoneInterpreter()
   for (const command of ['git', 'gh'] as const) {
     const posixPath = join(posixDir, command)
-    const resolved = interpreter ?? readVerifiedShebangInterpreter(posixPath)
+    const resolved = interpreter ?? (await readVerifiedShebangInterpreter(posixPath))
     await (resolved === null
       ? rm(posixPath, { force: true })
       : writeFileAtomically(
