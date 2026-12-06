@@ -1,11 +1,10 @@
 import { useSyncExternalStore } from 'react'
-import { isWindowVisible } from '@/lib/window-activity/window-visibility-interval'
+import { installWindowVisibilityInterval } from '@/lib/window-activity/window-visibility-interval'
 
 type Listener = () => void
 
 let currentNow = Date.now()
-let timer: ReturnType<typeof setInterval> | null = null
-let stopVisibilityWatcher: (() => void) | null = null
+let stopVisibilityInterval: (() => void) | null = null
 const listeners = new Set<Listener>()
 
 function publishTick(): void {
@@ -15,49 +14,19 @@ function publishTick(): void {
   }
 }
 
-function stopTimer(): void {
-  if (timer === null) {
-    return
-  }
-  clearInterval(timer)
-  timer = null
-}
-
-function startTimer(): void {
-  if (timer !== null || !isWindowVisible()) {
-    return
-  }
-  timer = setInterval(publishTick, 1000)
-}
-
-function reconcileVisibility(): void {
-  if (isWindowVisible()) {
-    publishTick()
-    startTimer()
-  } else {
-    stopTimer()
-  }
-}
-
 function startClock(): void {
-  if (stopVisibilityWatcher !== null) {
+  if (stopVisibilityInterval !== null) {
     return
   }
-  startTimer()
-  if (typeof document !== 'undefined' && typeof document.addEventListener === 'function') {
-    document.addEventListener('visibilitychange', reconcileVisibility)
-    stopVisibilityWatcher = () => {
-      document.removeEventListener('visibilitychange', reconcileVisibility)
-    }
-  } else {
-    stopVisibilityWatcher = () => {}
-  }
+  stopVisibilityInterval = installWindowVisibilityInterval({
+    run: publishTick,
+    intervalMs: 1000
+  })
 }
 
 function stopClock(): void {
-  stopTimer()
-  stopVisibilityWatcher?.()
-  stopVisibilityWatcher = null
+  stopVisibilityInterval?.()
+  stopVisibilityInterval = null
 }
 
 export function subscribePromptCacheCountdownClock(listener: Listener): () => void {

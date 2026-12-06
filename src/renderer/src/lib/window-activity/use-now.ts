@@ -6,8 +6,8 @@ import {
 
 type ClockDeps = {
   now: () => number
-  setInterval: (callback: () => void, intervalMs: number) => WindowVisibilityIntervalTimer
-  clearInterval: (handle: WindowVisibilityIntervalTimer) => void
+  setInterval?: (callback: () => void, intervalMs: number) => WindowVisibilityIntervalTimer
+  clearInterval?: (handle: WindowVisibilityIntervalTimer) => void
 }
 
 type SharedNowClock = {
@@ -20,9 +20,7 @@ const nowClocks = new Map<number, SharedNowClock>()
 export function createSharedNowClock(
   intervalMs: number,
   deps: ClockDeps = {
-    now: () => Date.now(),
-    setInterval: (callback, ms) => setInterval(callback, ms),
-    clearInterval: (handle) => clearInterval(handle)
+    now: () => Date.now()
   }
 ): SharedNowClock {
   let now = deps.now()

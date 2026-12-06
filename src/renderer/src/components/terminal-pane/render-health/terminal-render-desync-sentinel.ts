@@ -56,7 +56,7 @@ const missingHistoryByPane = new Map<string, Set<number>[]>()
 const pendingPaneKeys = new Set<string>()
 const healedCaptureTimeoutIds = new Set<ReturnType<typeof setTimeout>>()
 const evidence: SentinelEvidence[] = []
-let burstIntervalId: ReturnType<typeof setInterval> | null = null
+let burstIntervalId: ReturnType<typeof setTimeout> | null = null
 let burstTimeoutId: ReturnType<typeof setTimeout> | null = null
 let burstTerminal: unknown = null
 
@@ -230,14 +230,19 @@ async function persistEntry(
 export function startRenderDesyncSampleBurst(terminal: unknown): void {
   stopRenderDesyncSampleBurst()
   burstTerminal = terminal
-  sampleRenderDesyncOnce()
-  burstIntervalId = setInterval(sampleRenderDesyncOnce, SAMPLE_INTERVAL_MS)
+  const sampleAndSchedule = (): void => {
+    sampleRenderDesyncOnce()
+    if (burstTerminal === terminal) {
+      burstIntervalId = setTimeout(sampleAndSchedule, SAMPLE_INTERVAL_MS)
+    }
+  }
+  sampleAndSchedule()
   burstTimeoutId = setTimeout(stopRenderDesyncSampleBurst, SAMPLE_BURST_MS)
 }
 
 export function stopRenderDesyncSampleBurst(): void {
   if (burstIntervalId != null) {
-    clearInterval(burstIntervalId)
+    clearTimeout(burstIntervalId)
     burstIntervalId = null
   }
   if (burstTimeoutId != null) {

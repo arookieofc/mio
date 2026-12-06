@@ -241,13 +241,21 @@ export function useContextualTour(
       attributeFilter: ['aria-hidden', 'class', 'data-contextual-tour-target', 'hidden', 'style']
     })
     // Bound retries for native prompts and async hydration that delay first measurement.
-    const interval = window.setInterval(() => {
-      if (attempts >= 20) {
-        window.clearInterval(interval)
+    let retryTimer: number | null = null
+    const scheduleRetry = (): void => {
+      if (cancelled || attempts >= 20) {
         return
       }
-      request()
-    }, 500)
+      retryTimer = window.setTimeout(() => {
+        retryTimer = null
+        if (cancelled || attempts >= 20) {
+          return
+        }
+        request()
+        scheduleRetry()
+      }, 500)
+    }
+    scheduleRetry()
 
     return () => {
       cancelled = true
@@ -255,7 +263,9 @@ export function useContextualTour(
         window.cancelAnimationFrame(frame)
       }
       window.clearTimeout(timeout)
-      window.clearInterval(interval)
+      if (retryTimer !== null) {
+        window.clearTimeout(retryTimer)
+      }
       observer?.disconnect()
     }
   }, [

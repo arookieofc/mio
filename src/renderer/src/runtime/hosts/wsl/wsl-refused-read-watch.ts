@@ -22,7 +22,7 @@ export function watchRefusedWslRead<T>(args: {
   let refused: string | null = null
   // Running signals that land while main is still answering would otherwise be missed.
   let ranDuringRead = new Set<string>()
-  let repoll: ReturnType<typeof setInterval> | null = null
+  let repoll: ReturnType<typeof setTimeout> | null = null
   const onDistroRunning = window.api?.preflight?.onWslDistroRunning
   const hearsHostSignal =
     ipcOrRuntimeTargetForHostId(args.hostId)?.kind === 'local' &&
@@ -33,11 +33,21 @@ export function watchRefusedWslRead<T>(args: {
       load()
     }
   }
+  const scheduleRepoll = (): void => {
+    if (cancelled || !refused || hearsHostSignal || repoll !== null) {
+      return
+    }
+    repoll = setTimeout(() => {
+      repoll = null
+      reaskFromPairedHost()
+      scheduleRepoll()
+    }, REFUSED_WSL_READ_REPOLL_MS)
+  }
   const syncRepoll = (): void => {
-    if (refused && !hearsHostSignal && !repoll) {
-      repoll = setInterval(reaskFromPairedHost, REFUSED_WSL_READ_REPOLL_MS)
-    } else if (!refused && repoll) {
-      clearInterval(repoll)
+    if (refused && !hearsHostSignal) {
+      scheduleRepoll()
+    } else if (!refused && repoll !== null) {
+      clearTimeout(repoll)
       repoll = null
     }
   }
@@ -88,8 +98,8 @@ export function watchRefusedWslRead<T>(args: {
     if (!hearsHostSignal) {
       window.removeEventListener('focus', reaskFromPairedHost)
     }
-    if (repoll) {
-      clearInterval(repoll)
+    if (repoll !== null) {
+      clearTimeout(repoll)
     }
   }
 }

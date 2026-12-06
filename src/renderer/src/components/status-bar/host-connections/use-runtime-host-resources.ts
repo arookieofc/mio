@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { installWindowVisibilityInterval } from '@/lib/window-activity/window-visibility-interval'
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
 import {
   readRuntimeHostResources,
@@ -70,11 +71,14 @@ export function useRuntimeHostResources(
         )
       }
     }
-    poll()
-    const timer = window.setInterval(poll, pollMs)
+    const stopInterval = installWindowVisibilityInterval({
+      run: poll,
+      intervalMs: pollMs,
+      slowWhileUnfocused: true
+    })
     return () => {
       cancelled = true
-      window.clearInterval(timer)
+      stopInterval()
       setState({ key: null, results: {} })
     }
   }, [sessionKey, pollMs])
