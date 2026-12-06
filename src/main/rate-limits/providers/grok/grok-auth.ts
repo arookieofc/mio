@@ -1,5 +1,6 @@
-import { existsSync, readFileSync } from 'node:fs'
+import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { isDefinitiveAbsence } from '../../../../shared/errors/definitive-filesystem-absence'
 import { resolveGrokHomeDir } from '../../../../shared/agent-hook-listener/providers/grok/grok-session-paths'
 
 export function getGrokHome(): string {
@@ -82,11 +83,17 @@ function isPreferredGrokAuthKey(key: string): boolean {
 
 export function readGrokAuthSession(): GrokAuthReadResult {
   const path = getGrokAuthPath()
-  if (!existsSync(path)) {
-    return { status: 'missing' }
+  let raw: string
+  try {
+    raw = readFileSync(path, 'utf-8')
+  } catch (error) {
+    if (isDefinitiveAbsence(error)) {
+      return { status: 'missing' }
+    }
+    return { status: 'error', error: error instanceof Error ? error.message : String(error) }
   }
   try {
-    const parsed: unknown = JSON.parse(readFileSync(path, 'utf-8'))
+    const parsed: unknown = JSON.parse(raw)
     if (typeof parsed !== 'object' || parsed === null) {
       return { status: 'error', error: 'Grok auth file is invalid' }
     }

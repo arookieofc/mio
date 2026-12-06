@@ -252,13 +252,13 @@
 1 src/main/ports/port-scan-command-client.ts
 2 src/main/provider-process/provider-executable-missing.ts
 3 src/main/provider-process/provider-ownership-journal.ts
-5 src/main/providers/local-pty/local-pty-executable-spawn.ts
+4 src/main/providers/local-pty/local-pty-executable-spawn.ts
 1 src/main/providers/local-pty/local-pty-shell-ready-wrapper-root.ts
 1 src/main/providers/shell-launch/macos/tcc-login-shell.ts
-3 src/main/providers/shell-launch/windows/powershell-executable.ts
+2 src/main/providers/shell-launch/windows/powershell-executable.ts
 1 src/main/providers/shell-launch/windows/windows-interactive-login-spawn.ts
 3 src/main/pty/history/terminal-history-deletion.ts
-2 src/main/pty/history/terminal-history-paths.ts
+1 src/main/pty/history/terminal-history-paths.ts
 5 src/main/pty/history/terminal-history.ts
 1 src/main/pty/process-retirement/posix-pty-process-table.ts
 12 src/main/pty/scrollback/overlay-mirror.ts
@@ -269,13 +269,13 @@
 9 src/main/pty/shell-startup/legacy-terminal-shim-dir.ts
 1 src/main/pty/shell-startup/managed-ssh-host-login-shell.ts
 1 src/main/pty/shell-startup/powershell-profile-env.ts
-3 src/main/pty/shell-startup/shell-startup-env.ts
+2 src/main/pty/shell-startup/shell-startup-env.ts
 5 src/main/pty/shell-startup/shell-wrapper-file-writer.ts
 2 src/main/pty/shell-startup/zsh-startup-hook-pty-harness.ts
 2 src/main/pty/shell-startup/zsh-wrapper-dir-ownership.ts
 1 src/main/qoder/workspace-trust.ts
 1 src/main/qwen-code/workspace-trust.ts # Qwen fresh-launch trust (#43989): sync read-modify-write like qoder/workspace-trust.ts so concurrent launches and the sync Qwen hook install cannot lose entries
-2 src/main/rate-limits/providers/grok/grok-auth.ts
+1 src/main/rate-limits/providers/grok/grok-auth.ts
 1 src/main/rate-limits/providers/zcode/zcode-usage-credentials.ts
 3 src/main/ripgrep/bundled-ripgrep-path.ts
 1 src/main/runtime/agent-session/installation/structured-agent-session-attachment-wiring.ts

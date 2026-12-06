@@ -1,5 +1,6 @@
 import { basename, isAbsolute, join } from 'node:path'
 import { existsSync, accessSync, statSync, chmodSync, constants as fsConstants } from 'node:fs'
+import { isDefinitiveAbsence } from '../../../shared/errors/definitive-filesystem-absence'
 import type * as pty from 'node-pty'
 import {
   nodePtyNativeBuildEntryDir,
@@ -78,10 +79,15 @@ export function ensureNodePtySpawnHelperExecutable(): void {
 
   try {
     for (const candidate of getNodePtySpawnHelperCandidates()) {
-      if (!existsSync(candidate)) {
-        continue
+      let mode: number
+      try {
+        mode = statSync(candidate).mode
+      } catch (error) {
+        if (isDefinitiveAbsence(error)) {
+          continue
+        }
+        throw error
       }
-      const mode = statSync(candidate).mode
       if ((mode & 0o111) !== 0) {
         return
       }

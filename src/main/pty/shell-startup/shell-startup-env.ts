@@ -1,4 +1,4 @@
-import { existsSync, readdirSync, readFileSync } from 'node:fs'
+import { readdirSync, readFileSync } from 'node:fs'
 import { posix } from 'node:path'
 
 // Scan only the active shell family; mixing files lets unused config override the real startup value.
@@ -64,9 +64,6 @@ function fishFlagsExport(flags: string): boolean {
 }
 
 function readStartupFile(path: string): string | null {
-  if (!existsSync(path)) {
-    return null
-  }
   try {
     return readFileSync(path, 'utf8')
   } catch {

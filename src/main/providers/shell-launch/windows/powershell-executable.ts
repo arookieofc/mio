@@ -1,4 +1,4 @@
-import { existsSync, readlinkSync, statSync } from 'node:fs'
+import { readlinkSync, statSync } from 'node:fs'
 import { win32 as pathWin32 } from 'node:path'
 
 export type WindowsPowerShellResolveOptions = {
@@ -21,9 +21,6 @@ function defaultIsRealExecutable(candidate: string): boolean {
     return false
   }
   try {
-    if (!existsSync(candidate)) {
-      return false
-    }
     const stat = statSync(candidate)
     return stat.isFile() && stat.size > 0
   } catch {
