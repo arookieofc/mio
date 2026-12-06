@@ -235,12 +235,7 @@
 5 src/main/miod/instance-lock/miod-process-start-time.ts
 3 src/main/miod/instance-lock/miod-stale-lock-reclaim.ts
 1 src/main/miod/instance-lock/miod-wsl-holder-release.ts
-2 src/main/miod/launcher.ts
-8 src/main/miod/native-runtime/node-pty-prebuilt-slot.ts
-2 src/main/miod/native-runtime/node-pty-precondition.ts
 1 src/main/miod/profile-state/miod-host-identity-reset.ts
-12 src/main/miod/runtime-launch/miod-bundled-runtime.ts
-8 src/main/miod/runtime-launch/windows-breakaway-launcher.ts
 1 src/main/miod/serve-startup/miod-command-arguments.ts
 1 src/main/muse/hook-config-json.ts
 4 src/main/muse/hook-service.ts

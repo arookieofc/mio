@@ -1,5 +1,6 @@
 // Probe node-pty in a child before any require: native loader aborts cannot be caught in-process.
-import { existsSync, accessSync, constants } from 'node:fs'
+import { constants } from 'node:fs'
+import { access } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { join as posixJoin } from 'node:path/posix'
 import process from 'node:process'
@@ -180,9 +181,9 @@ export function probeLocalBuildToolchainHints(platform: NodeJS.Platform): string
   }
 }
 
-export function checkNodePtyPrecondition(
+export async function checkNodePtyPrecondition(
   options: { nodePtyDir?: string | null; abi?: NativeHostAbi; prebuildsDir?: string | null } = {}
-): NodePtyPreconditionVerdict {
+): Promise<NodePtyPreconditionVerdict> {
   const abi = options.abi ?? detectNativeHostAbi()
   const slot = nativeSlotName(abi)
   // Explicit null disables detection; nullish fallback would erase that caller choice.
@@ -199,8 +200,12 @@ export function checkNodePtyPrecondition(
 
   // Toolchain-free installs need the shipped slot before any load probe can pass.
   let prebuilt: PrebuiltSlotOutcome | undefined
-  if (!existsSync(join(nodePtyDir, 'build', 'Release', 'pty.node'))) {
-    prebuilt = installPrebuiltSlot({
+  const ptyNodePresent = await access(join(nodePtyDir, 'build', 'Release', 'pty.node')).then(
+    () => true,
+    () => false
+  )
+  if (!ptyNodePresent) {
+    prebuilt = await installPrebuiltSlot({
       abi,
       nodePtyDir,
       ...(options.prebuildsDir === undefined ? {} : { prebuildsDir: options.prebuildsDir })
@@ -241,7 +246,7 @@ export function checkNodePtyPrecondition(
   const loadedDir = outcome.kind === 'loaded' ? outcome.loadedDir : null
   if (usesNodePtySpawnHelper(abi.platform)) {
     const helper = join(loadedDir || join(nodePtyDir, 'build', 'Release'), 'spawn-helper')
-    if (!isExecutableFile(helper)) {
+    if (!(await isExecutableFile(helper))) {
       return {
         status: 'degraded',
         slot,
@@ -255,9 +260,9 @@ export function checkNodePtyPrecondition(
   return { status: 'ok', slot, abi, ...(prebuilt ? { prebuilt } : {}) }
 }
 
-function isExecutableFile(path: string): boolean {
+async function isExecutableFile(path: string): Promise<boolean> {
   try {
-    accessSync(path, constants.X_OK)
+    await access(path, constants.X_OK)
     return true
   } catch {
     return false

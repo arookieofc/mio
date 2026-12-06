@@ -55,7 +55,9 @@ if (process.argv.includes('--miod-smoke-load-check')) {
     .then(() => process.exit(0))
     .catch(failStartup)
 } else if (process.argv[2] === WINDOWS_BREAKAWAY_LAUNCH_FLAG) {
-  runWindowsBreakawayLaunchIfRequested(MIOD_WINDOWS_BREAKAWAY_CONTRACT, process.argv)
+  void runWindowsBreakawayLaunchIfRequested(MIOD_WINDOWS_BREAKAWAY_CONTRACT, process.argv).catch(
+    failStartup
+  )
 } else if (
   process.argv[2] === MIOD_COMPLETE_MANAGED_STOP_FLAG ||
   process.argv[2] === MIOD_CANCEL_MANAGED_STOP_FLAG
@@ -70,53 +72,44 @@ if (process.argv.includes('--miod-smoke-load-check')) {
       runMiodStaleLockReclaimCommandAndExit(process.argv.slice(2))
   )
 } else {
-  startMiodProcess()
+  void startMiodProcess().catch(failStartup)
 }
 
-function startMiodProcess(): void {
-  try {
-    const argv = process.argv.slice(2)
-    if ((argv.includes('--help') || argv.includes('-h')) && parseArgs(argv).help) {
-      void main(argv).catch(failStartup)
-      return
+async function startMiodProcess(): Promise<void> {
+  const argv = process.argv.slice(2)
+  if ((argv.includes('--help') || argv.includes('-h')) && parseArgs(argv).help) {
+    await main(argv)
+    return
+  }
+  await assertMiodServerRuntime()
+  const flag = process.argv[2]
+  if (flag === MIOD_NATIVE_PREFLIGHT_FLAG && process.argv.length === 3) {
+    const { checkNodePtyPrecondition } = await import('./native-runtime/node-pty-precondition')
+    const verdict = await checkNodePtyPrecondition()
+    const report = formatMiodNativePreflightReport(verdict.status, verdict.reason ?? null)
+    process.stdout.write(`${report}\n`, () => process.exit(0))
+  } else if (
+    (flag === MIOD_STARTUP_PREFLIGHT_FLAG && process.argv.length === 4) ||
+    (flag === MIOD_PROFILE_PREFLIGHT_FLAG &&
+      (process.argv.length === 4 || process.argv.length === 5))
+  ) {
+    await runMiodProfilePreflight(process.argv[3], {
+      nativeFeatures: flag === MIOD_PROFILE_PREFLIGHT_FLAG,
+      servedUserDataPath: process.argv[4]
+    })
+    // The owner reads EOF; lingering native handles must not keep this probe alive.
+    process.stdout.write('', () => process.exit(0))
+  } else {
+    // Stdout is the readiness API; send incidental diagnostics to stderr.
+    reserveServeStdoutForReadiness()
+    const qualified = await preflightBundledMiodStartup()
+    onNodePtyLoadFailure(() => void discardBundledMiodStartupQualification())
+    // Probe before deferred node-pty loading can crash this process; a slot qualified on this
+    // unchanged host passed it on its last launch.
+    if ((await runMiodNativePreflightVerdict({ qualified })) !== 'ok') {
+      forgetBundledMiodStartupQualification()
     }
-    assertMiodServerRuntime()
-    const flag = process.argv[2]
-    if (flag === MIOD_NATIVE_PREFLIGHT_FLAG && process.argv.length === 3) {
-      void import('./native-runtime/node-pty-precondition').then(({ checkNodePtyPrecondition }) => {
-        const verdict = checkNodePtyPrecondition()
-        const report = formatMiodNativePreflightReport(verdict.status, verdict.reason ?? null)
-        process.stdout.write(`${report}\n`, () => process.exit(0))
-      }, failStartup)
-    } else if (
-      (flag === MIOD_STARTUP_PREFLIGHT_FLAG && process.argv.length === 4) ||
-      (flag === MIOD_PROFILE_PREFLIGHT_FLAG &&
-        (process.argv.length === 4 || process.argv.length === 5))
-    ) {
-      void runMiodProfilePreflight(process.argv[3], {
-        nativeFeatures: flag === MIOD_PROFILE_PREFLIGHT_FLAG,
-        servedUserDataPath: process.argv[4]
-      })
-        // The owner reads EOF; lingering native handles must not keep this probe alive.
-        .then(() => process.stdout.write('', () => process.exit(0)))
-        .catch(failStartup)
-    } else {
-      // Stdout is the readiness API; send incidental diagnostics to stderr.
-      reserveServeStdoutForReadiness()
-      void preflightBundledMiodStartup()
-        .then((qualified) => {
-          onNodePtyLoadFailure(() => void discardBundledMiodStartupQualification())
-          // Probe before deferred node-pty loading can crash this process; a slot qualified on this
-          // unchanged host passed it on its last launch.
-          if (runMiodNativePreflightVerdict({ qualified }) !== 'ok') {
-            forgetBundledMiodStartupQualification()
-          }
-          return main()
-        })
-        .then(confirmBundledMiodStartupQualified)
-        .catch(failStartup)
-    }
-  } catch (error) {
-    failStartup(error)
+    await main()
+    await confirmBundledMiodStartupQualified()
   }
 }

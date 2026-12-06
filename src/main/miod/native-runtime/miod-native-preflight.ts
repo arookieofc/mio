@@ -12,7 +12,7 @@ import { MIOD_EXIT_CONFIGURATION } from '../serve-startup/miod-configuration-exi
 type NativePreflightHooks = {
   /** The slot's last launch on this unchanged host passed this probe (startup qualification). */
   qualified?: boolean
-  check?: () => NodePtyPreconditionVerdict
+  check?: () => NodePtyPreconditionVerdict | Promise<NodePtyPreconditionVerdict>
   toolchainHints?: (platform: NodeJS.Platform) => string[]
   warn?: (message: string) => void
   fail?: (message: string) => void
@@ -20,14 +20,14 @@ type NativePreflightHooks = {
 }
 
 /** Abort proven load failures before native require; inconclusive probes may still boot. */
-export function runMiodNativePreflight(hooks: NativePreflightHooks = {}): boolean {
-  return runMiodNativePreflightVerdict(hooks) !== 'blocked'
+export async function runMiodNativePreflight(hooks: NativePreflightHooks = {}): Promise<boolean> {
+  return (await runMiodNativePreflightVerdict(hooks)) !== 'blocked'
 }
 
 /** As runMiodNativePreflight, reporting the verdict: only an 'ok' may qualify the slot. */
-export function runMiodNativePreflightVerdict(
+export async function runMiodNativePreflightVerdict(
   hooks: NativePreflightHooks = {}
-): NodePtyPreconditionVerdict['status'] {
+): Promise<NodePtyPreconditionVerdict['status']> {
   if (hooks.qualified) {
     // Same bytes, runtime, libc and kernel as a launch whose probe passed: skip the child (≈0.1 s).
     setRuntimeTerminalUnavailableCause(null)
@@ -37,7 +37,7 @@ export function runMiodNativePreflightVerdict(
   const warn = hooks.warn ?? ((message: string) => console.warn(message))
   const fail = hooks.fail ?? ((message: string) => console.error(message))
   const exit = hooks.exit ?? ((code: number) => process.exit(code) as never)
-  const verdict = check()
+  const verdict = await check()
 
   if (verdict.status === 'ok') {
     // Clear stale degradation when this process probes successfully again.

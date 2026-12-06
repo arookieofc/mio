@@ -1,7 +1,7 @@
 // Copy the selected N-API/libc/arch slot into build/Release to avoid node-pty’s libc-blind fallback.
 // Build slots from patched sources: symbol pins and linker flags preserve the glibc floor.
 import { createHash } from 'node:crypto'
-import { chmodSync, copyFileSync, existsSync, mkdirSync, readFileSync } from 'node:fs'
+import { access, chmod, copyFile, mkdir, readFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import process from 'node:process'
 import { z } from 'zod'
@@ -70,10 +70,19 @@ export function resolveMiodPrebuildsDir(entryScript = process.argv[1]): string |
   return entryScript ? join(dirname(entryScript), 'prebuilds') : null
 }
 
-export function readPrebuiltSlotManifest(prebuildsDir: string): PrebuiltSlotManifest | null {
+async function pathExists(path: string): Promise<boolean> {
+  return await access(path).then(
+    () => true,
+    () => false
+  )
+}
+
+export async function readPrebuiltSlotManifest(
+  prebuildsDir: string
+): Promise<PrebuiltSlotManifest | null> {
   let raw: unknown
   try {
-    raw = JSON.parse(readFileSync(join(prebuildsDir, 'manifest.json'), 'utf8'))
+    raw = JSON.parse(await readFile(join(prebuildsDir, 'manifest.json'), 'utf8'))
   } catch {
     return null
   }
@@ -115,8 +124,8 @@ function checkPrebuiltSlotEntry(
   return null
 }
 
-function sha256File(path: string): string {
-  return createHash('sha256').update(readFileSync(path)).digest('hex')
+async function sha256File(path: string): Promise<string> {
+  return createHash('sha256').update(await readFile(path)).digest('hex')
 }
 
 function compatSlotsFor(slot: string): string[] {
@@ -150,18 +159,18 @@ function chooseSlot(
   return ownRefusal ? { slot, ...ownRefusal } : { slot, why: 'no-slot' }
 }
 
-export function installPrebuiltSlot(options: {
+export async function installPrebuiltSlot(options: {
   abi: NativeHostAbi
   nodePtyDir: string
   prebuildsDir?: string | null
   hostNapi?: number | null
-}): PrebuiltSlotOutcome {
+}): Promise<PrebuiltSlotOutcome> {
   const hostSlot = nativeSlotName(options.abi)
   const prebuildsDir = options.prebuildsDir ?? resolveMiodPrebuildsDir()
-  if (!prebuildsDir || !existsSync(prebuildsDir)) {
+  if (!prebuildsDir || !(await pathExists(prebuildsDir))) {
     return { installed: false, slot: hostSlot, why: 'no-prebuilds-dir' }
   }
-  const manifest = readPrebuiltSlotManifest(prebuildsDir)
+  const manifest = await readPrebuiltSlotManifest(prebuildsDir)
   if (!manifest) {
     return {
       installed: false,
@@ -179,7 +188,7 @@ export function installPrebuiltSlot(options: {
   const files = Object.entries(entry.files)
   for (const [file, expected] of files) {
     const source = join(prebuildsDir, slot, ...file.split('/'))
-    if (!existsSync(source) || sha256File(source) !== expected) {
+    if (!(await pathExists(source)) || (await sha256File(source)) !== expected) {
       return {
         installed: false,
         slot,
@@ -192,19 +201,19 @@ export function installPrebuiltSlot(options: {
   const releaseDir = join(options.nodePtyDir, 'build', 'Release')
   for (const [file] of files) {
     const destination = join(releaseDir, ...file.split('/'))
-    mkdirSync(dirname(destination), { recursive: true })
-    copyFileSync(join(prebuildsDir, slot, ...file.split('/')), destination)
+    await mkdir(dirname(destination), { recursive: true })
+    await copyFile(join(prebuildsDir, slot, ...file.split('/')), destination)
   }
 
   // macOS execs spawn-helper at terminal creation; validate it before claiming installation succeeded.
   const spawnHelper =
     usesNodePtySpawnHelper(options.abi.platform) && Object.hasOwn(entry.files, 'spawn-helper')
   if (spawnHelper) {
-    chmodSync(join(releaseDir, 'spawn-helper'), 0o755)
+    await chmod(join(releaseDir, 'spawn-helper'), 0o755)
   }
   // The chat-journal lock helper ships in the same slot; a copy drops its executable bit.
   if (options.abi.platform !== 'win32' && Object.hasOwn(entry.files, 'journal-file-lock')) {
-    chmodSync(join(releaseDir, 'journal-file-lock'), 0o755)
+    await chmod(join(releaseDir, 'journal-file-lock'), 0o755)
   }
   return { installed: true, slot, spawnHelper }
 }
