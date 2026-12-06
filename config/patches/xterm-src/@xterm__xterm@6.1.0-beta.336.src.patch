@@ -194,7 +194,7 @@ index 18c275ccbe583f48ccb5c5f66cd26d0bd8621e39..2dc0ef346d3ce07b3d0b5f03fd72c4f5
      if (diff !== 0) {
        this._latestYDisp = newRow;
 diff --git a/src/browser/input/CompositionHelper.ts b/src/browser/input/CompositionHelper.ts
-index c9ec396ab66cb966d49aa63bed09cdf9cd6c4246..c5fb9747231c3984060f834db16b6df48dbf293c 100644
+index c9ec396ab66cb966d49aa63bed09cdf9cd6c4246..f7430f276cd243344f00e55b7a60e8ed1d8d86a4 100644
 --- a/src/browser/input/CompositionHelper.ts
 +++ b/src/browser/input/CompositionHelper.ts
 @@ -1,17 +1,65 @@
@@ -1845,7 +1845,7 @@ index c9ec396ab66cb966d49aa63bed09cdf9cd6c4246..c5fb9747231c3984060f834db16b6df4
 +  return node.nodeType === Node.TEXT_NODE;
  }
 diff --git a/src/browser/renderer/dom/DomRenderer.ts b/src/browser/renderer/dom/DomRenderer.ts
-index 70e9c3a6d130d687b7f6c70ca8e8b518a8bee654..7d0ecdbccfb6039475ab1e47b7799da0b97ea78b 100644
+index 70e9c3a6d130d687b7f6c70ca8e8b518a8bee654..d9cdcccd28f774d59832131c602f5bf2be58e3e4 100644
 --- a/src/browser/renderer/dom/DomRenderer.ts
 +++ b/src/browser/renderer/dom/DomRenderer.ts
 @@ -236,14 +236,10 @@ export class DomRenderer extends Disposable implements IRenderer {
@@ -1894,7 +1894,7 @@ index 70e9c3a6d130d687b7f6c70ca8e8b518a8bee654..7d0ecdbccfb6039475ab1e47b7799da0
        ` color: ${colors.cursorAccent.css} !important;` +
        `}` +
 diff --git a/src/browser/renderer/dom/DomRendererRowFactory.ts b/src/browser/renderer/dom/DomRendererRowFactory.ts
-index 6ae089a4387de14488f39f5dab7024cffdcd9d10..9deba6019223f2e26bcf7534fc43eae2522b89ae 100644
+index 6ae089a4387de14488f39f5dab7024cffdcd9d10..36af8ef8e9420633adb486d64688616ba2c65bac 100644
 --- a/src/browser/renderer/dom/DomRendererRowFactory.ts
 +++ b/src/browser/renderer/dom/DomRendererRowFactory.ts
 @@ -15,7 +15,7 @@ import { JoinedCellData } from '../../services/CharacterJoinerService';

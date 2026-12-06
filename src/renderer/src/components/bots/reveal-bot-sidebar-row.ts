@@ -1,6 +1,11 @@
 import { useAppStore } from '@/store'
 import { BOTS_GROUP_KEY } from '../../../../shared/sidebar-list/sections/group-keys'
 import { readBotsEnabled } from '@/lib/bot-catalog'
+import {
+  selectAppRailVisible,
+  selectBotsRailPanel,
+  selectWorkspaceListOpen
+} from '@/components/app-rail/app-rail-layout'
 import { botSidebarVirtualScrollers } from './bot-sidebar-virtual-scroll'
 
 const READY_DEADLINE_MS = 500
@@ -62,7 +67,7 @@ export function revealBotSidebarRow({
     return cancel
   }
   const store = useAppStore.getState()
-  if (store.collapsedGroups.has(BOTS_GROUP_KEY)) {
+  if (!selectBotsRailPanel(store) && store.collapsedGroups.has(BOTS_GROUP_KEY)) {
     store.toggleCollapsedGroup(BOTS_GROUP_KEY)
   }
   let retries = defer ? 1 : 0
@@ -116,9 +121,10 @@ export function canRevealBotSidebarEntry(entry: {
 }): boolean {
   const state = useAppStore.getState()
   return (
-    state.sidebarOpen &&
-    !state.collapsedGroups.has(BOTS_GROUP_KEY) &&
-    (state.sidebarBody ?? 'workspaces') !== 'agents' &&
+    selectWorkspaceListOpen(state) &&
+    (selectAppRailVisible(state)
+      ? selectBotsRailPanel(state)
+      : !state.collapsedGroups.has(BOTS_GROUP_KEY) && state.sidebarBody !== 'agents') &&
     readBotsEnabled() &&
     !(entry.kind === 'bot' && entry.paused && state.botSidebarView.hidePausedBots) &&
     !sidebarSearchHasQuery

@@ -1,5 +1,5 @@
 import type { PageLogBuffers } from './tauri-native-browser-cdp-events'
-import { isRecord } from './tauri-native-browser-automation'
+import { isRecord } from './tauri-native-browser-automation-cdp'
 
 // Network log assembly for the Tauri CDP event tap: merges the per-request
 // DevTools events into completed entries. Redirects reuse the request id for

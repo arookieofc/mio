@@ -172,7 +172,7 @@ export async function runOpenOutlineFlow(
     }
     const result =
       hosted === 'legacy'
-        ? await invokeNative<CodeOutlineResult>('poc_lsp_document_symbols', {
+        ? await invokeNative<CodeOutlineResult>('mio_lsp_document_symbols', {
             filePath: params.filePath,
             workspaceRoot: params.workspaceRoot,
             language: params.language,

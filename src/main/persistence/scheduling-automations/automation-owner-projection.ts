@@ -71,7 +71,7 @@ function automationUsageSummaries(state: PersistedState) {
   return new Map([...runsByAutomation].map(([id, runs]) => [id, summarizeAutomationRunUsage(runs)]))
 }
 
-function folderWorkspaceHostState(state: PersistedState): FolderWorkspaceHostState {
+export function folderWorkspaceHostState(state: PersistedState): FolderWorkspaceHostState {
   return {
     folderWorkspaces: state.folderWorkspaces ?? [],
     projectGroups: state.projectGroups ?? [],

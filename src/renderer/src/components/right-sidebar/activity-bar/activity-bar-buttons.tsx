@@ -198,6 +198,7 @@ export function ActivityBarButton({
   active,
   onClick,
   layout,
+  side = 'right',
   statusIndicator,
   compact = false,
   buttonProps
@@ -206,6 +207,7 @@ export function ActivityBarButton({
   active: boolean
   onClick: (fromKeyboard: boolean) => void
   layout: 'top' | 'side'
+  side?: 'left' | 'right'
   statusIndicator?: CheckStatus | null
   /** A labeled tab that isn't open shows its icon alone, for a bar too narrow for every title. */
   compact?: boolean
@@ -258,6 +260,7 @@ export function ActivityBarButton({
       data-activity-plugin-key={item.pluginKey}
       aria-label={activityItemAriaLabel(item, effectiveStatus, t)}
       aria-current={active ? 'page' : undefined}
+      aria-expanded={isTop ? undefined : active}
       data-activity-item-id={item.id}
     >
       {showLabel ? (
@@ -301,7 +304,12 @@ export function ActivityBarButton({
         <div className="absolute bottom-0 left-[25%] right-[25%] h-[2px] bg-activity-bar-indicator rounded-t" />
       )}
       {active && !isTop && (
-        <div className="absolute right-0 top-[25%] bottom-[25%] w-[2px] bg-activity-bar-indicator rounded-l" />
+        <div
+          className={cn(
+            'absolute top-[25%] bottom-[25%] w-[2px] bg-activity-bar-indicator',
+            side === 'left' ? 'left-0 rounded-r' : 'right-0 rounded-l'
+          )}
+        />
       )}
     </button>
   )
@@ -313,7 +321,7 @@ export function ActivityBarButton({
   return (
     <Tooltip open={tooltipOpen} onOpenChange={setTooltipOpen}>
       <TooltipTrigger asChild>{button}</TooltipTrigger>
-      <TooltipContent side={isTop ? 'bottom' : 'left'} sideOffset={6}>
+      <TooltipContent side={isTop ? 'bottom' : side === 'left' ? 'right' : 'left'} sideOffset={6}>
         {activityItemTooltip(item)}
       </TooltipContent>
     </Tooltip>

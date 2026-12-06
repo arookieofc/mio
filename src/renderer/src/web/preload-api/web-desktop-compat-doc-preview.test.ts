@@ -33,7 +33,7 @@ describe('Tauri doc preview native shapes', () => {
     native.invoke.mockResolvedValue({ grantId: 'g-1', url: 'u' })
     const api = createWebDocPreviewApi()
     await expect(api.mintGrant(grantRequest())).resolves.toEqual({ grantId: 'g-1', url: 'u' })
-    expect(native.invoke).toHaveBeenCalledWith('poc_doc_preview_mint_grant', {
+    expect(native.invoke).toHaveBeenCalledWith('mio_doc_preview_mint_grant', {
       request: grantRequest()
     })
   })
@@ -42,7 +42,7 @@ describe('Tauri doc preview native shapes', () => {
     native.invoke.mockResolvedValue(true)
     const api = createWebDocPreviewApi()
     await expect(api.revokeGrant('g-1')).resolves.toBe(true)
-    expect(native.invoke).toHaveBeenCalledWith('poc_doc_preview_revoke_grant', {
+    expect(native.invoke).toHaveBeenCalledWith('mio_doc_preview_revoke_grant', {
       grantId: 'g-1'
     })
   })
@@ -51,7 +51,7 @@ describe('Tauri doc preview native shapes', () => {
     native.invoke.mockResolvedValue(true)
     const api = createWebDocPreviewApi()
     await expect(api.authorizeDirectory('g-1', 'assets')).resolves.toBe(true)
-    expect(native.invoke).toHaveBeenCalledWith('poc_doc_preview_authorize_directory', {
+    expect(native.invoke).toHaveBeenCalledWith('mio_doc_preview_authorize_directory', {
       grantId: 'g-1',
       relativePath: 'assets'
     })
@@ -67,6 +67,6 @@ describe('Tauri doc preview native shapes', () => {
       contentBase64: 'aGk='
     }
     await expect(api.cacheFile(request)).resolves.toBe(true)
-    expect(native.invoke).toHaveBeenCalledWith('poc_doc_preview_cache_file', { request })
+    expect(native.invoke).toHaveBeenCalledWith('mio_doc_preview_cache_file', { request })
   })
 })

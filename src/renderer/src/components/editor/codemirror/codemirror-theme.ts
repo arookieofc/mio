@@ -34,6 +34,10 @@ const DEBUGGER_THEME_RULES = {
     backgroundColor: 'var(--destructive)',
     boxShadow: '0 0 0 2px color-mix(in srgb, var(--destructive) 28%, transparent)'
   },
+  '.cm-debug-bp-temporary::before': {
+    outline: '1px dashed var(--muted-foreground)',
+    outlineOffset: '2px'
+  },
   '.cm-debug-bp-unverified::before': {
     backgroundColor: 'var(--muted-foreground)'
   },
@@ -222,6 +226,15 @@ export function createOpenIdeaTheme(
         textAlign: 'right',
         fontSize: '12px',
         opacity: '0.65'
+      },
+      '.cm-foldPlaceholder': {
+        backgroundColor: 'var(--muted)',
+        borderColor: 'var(--border)',
+        color: 'var(--muted-foreground)'
+      },
+      '.cm-foldPlaceholder:hover': {
+        backgroundColor: 'var(--accent)',
+        color: 'var(--foreground)'
       },
       '.cm-activeLine': {
         backgroundColor: 'color-mix(in srgb, var(--accent) 42%, transparent)'

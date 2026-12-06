@@ -3,6 +3,12 @@ import { LOCAL_COMMAND_FLAGS } from '../arguments/args'
 
 export const MCP_COMMAND_SPECS: CommandSpec[] = [
   {
+    path: ['mcp', 'task-debug'],
+    summary: 'Serve the OpenIDEA debug controls delegated to this worker',
+    usage: 'mio mcp task-debug [--dispatch <dispatchId>]',
+    allowedFlags: [...LOCAL_COMMAND_FLAGS, 'dispatch']
+  },
+  {
     path: ['mcp', 'connect'],
     summary: "Run one of this host's MCP servers over stdio for an agent's own MCP config",
     usage: 'mio mcp connect <id> --agent <agent> [--workspace <id> | --outside-workspace]',

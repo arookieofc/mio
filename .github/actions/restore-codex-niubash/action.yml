@@ -1,0 +1,20 @@
+name: Prepare Codex Niubash runtime
+description: Restore or build the Windows Codex runtime from the pinned source and patch.
+runs:
+  using: composite
+  steps:
+    - name: Restore the pinned runtime
+      id: runtime-cache
+      uses: actions/cache/restore@v5
+      with:
+        path: .cache/codex-niubash/bundles
+        key: codex-niubash-windows-x64-v1-${{ hashFiles('config/scripts/miod-distribution/prebuilds/codex-niubash/**') }}
+    - name: Prepare the pinned runtime
+      shell: pwsh
+      run: node config/scripts/miod-distribution/prebuilds/codex-niubash/package.mjs
+    - name: Save the pinned runtime
+      if: steps.runtime-cache.outputs.cache-hit != 'true'
+      uses: actions/cache/save@v5
+      with:
+        path: .cache/codex-niubash/bundles
+        key: ${{ steps.runtime-cache.outputs.cache-primary-key }}

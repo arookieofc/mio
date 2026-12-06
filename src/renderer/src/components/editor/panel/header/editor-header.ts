@@ -85,7 +85,10 @@ export function getEditorHeaderCopyState(
   return {
     copyText: file.filePath,
     copyToastLabel: t('auto.components.editor.editorHeader.filePathCopied', 'File path copied'),
-    pathLabel: displayLabel,
+    pathLabel:
+      file.mode === 'edit' && file.worktreeId && !file.isUntitled
+        ? file.relativePath || displayLabel
+        : displayLabel,
     pathTitle: displayLabel
   }
 }

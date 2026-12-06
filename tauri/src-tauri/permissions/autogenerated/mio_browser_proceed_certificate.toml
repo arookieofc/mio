@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-mio-browser-proceed-certificate"
+description = "Enables the mio_browser_proceed_certificate command without any pre-configured scope."
+commands.allow = ["mio_browser_proceed_certificate"]
+
+[[permission]]
+identifier = "deny-mio-browser-proceed-certificate"
+description = "Denies the mio_browser_proceed_certificate command without any pre-configured scope."
+commands.deny = ["mio_browser_proceed_certificate"]

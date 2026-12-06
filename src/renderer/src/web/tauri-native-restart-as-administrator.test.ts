@@ -25,7 +25,7 @@ describe('tauri restart as administrator', () => {
     const { createTauriNativeAppNamespaceApi } = await import('./tauri-native-platform-app-api')
     const api = createTauriNativeAppNamespaceApi()
     await expect(api.app.restartAsAdministrator?.()).resolves.toBeUndefined()
-    expect(host.invoke).toHaveBeenCalledWith('poc_restart_as_administrator', undefined)
+    expect(host.invoke).toHaveBeenCalledWith('mio_restart_as_administrator', undefined)
   })
 
   it('rejects off the Tauri host like the browser fallback', async () => {

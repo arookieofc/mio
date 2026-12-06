@@ -173,6 +173,7 @@ export class RuntimeAutomationController {
           runContext: input.runContext,
           sourceContext: input.sourceContext,
           ...(botTarget ? { bot: botTarget } : {}),
+          ...(input.pipeline ? { pipeline: input.pipeline } : {}),
           ...(on ? { on } : {}),
           ...(input.once ? { once: input.once } : {}),
           projectId: target.projectId,
@@ -286,12 +287,21 @@ export class RuntimeAutomationController {
     return { removed: true, id }
   }
 
-  async runNow(id: string, expectedOwner?: AutomationOwnerPrecondition): Promise<AutomationRun> {
+  async runNow(
+    id: string,
+    expectedOwner?: AutomationOwnerPrecondition,
+    issue?: AutomationRun['manualGitHubIssue'],
+    nodeOverrides?: AutomationRun['pipelineNodeOverrides'],
+    initialOnly?: boolean
+  ): Promise<AutomationRun> {
     if (!this.service) {
       throw new Error('runtime_unavailable')
     }
     return await runAutomationNowFenced({
       automationId: id,
+      issue,
+      nodeOverrides,
+      initialOnly,
       service: this.service,
       fence: () => this.assertOwner(id, expectedOwner, 'execute')
     })

@@ -1,5 +1,4 @@
-import type { AutomationCommandContext } from './tauri-native-browser-automation'
-import { requireString } from './tauri-native-browser-automation'
+import { type AutomationCommandContext, requireString } from './tauri-native-browser-automation-cdp'
 
 // Named device presets for `browser.setDevice`, mirroring `agent-browser set
 // device`. The preset table lives in the external CLI, so this module pins a

@@ -29,7 +29,7 @@ export async function uploadPathsToAgentSessionAttachments(
   args: AgentSessionAttachmentUploadTarget & { paths: string[] }
 ): Promise<AgentSessionAttachmentPathUploadResult> {
   const staged = await invokeNative<{ sources: StagedExternalImportSource[] }>(
-    'poc_stage_external_paths',
+    'mio_stage_external_paths',
     { args: { sourcePaths: args.paths } }
   )
   const result: AgentSessionAttachmentPathUploadResult = { uploaded: [], skipped: [], failed: [] }

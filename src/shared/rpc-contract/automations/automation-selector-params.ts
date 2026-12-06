@@ -14,6 +14,7 @@ import {
   MAX_AUTOMATION_PRECHECK_TIMEOUT_SECONDS,
   normalizeAutomationPrecheckTimeoutSeconds
 } from '../../automations/launch/automation-precheck'
+import { PipelineNodeOverridesSchema } from '../../automations/pipeline-node-execution'
 
 export const TuiAgent = lazyZodSchema(() =>
   requiredString('Missing provider').refine(isTuiAgent, {
@@ -206,6 +207,19 @@ export const AutomationId = lazyZodSchema(() =>
   z.object({
     id: requiredString('Missing automation id'),
     expectedOwner: ExpectedOwner
+  })
+)
+
+export const AutomationRunNow = lazyZodSchema(() =>
+  AutomationId.extend({
+    nodeOverrides: PipelineNodeOverridesSchema.optional()
+  })
+)
+
+export const AutomationRunIssue = lazyZodSchema(() =>
+  AutomationId.extend({
+    issueUrl: z.string().trim().min(1).max(512),
+    nodeOverrides: PipelineNodeOverridesSchema.optional()
   })
 )
 

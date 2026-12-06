@@ -68,7 +68,7 @@ export async function ensureTauriSystemTray(): Promise<boolean> {
     activityWaitingSuffix: labels.activityWaitingSuffix
   }
   try {
-    return await invokeNative<boolean>('poc_tray_ensure', { args })
+    return await invokeNative<boolean>('mio_tray_ensure', { args })
   } catch {
     return false
   }
@@ -80,7 +80,7 @@ export function setTauriTrayAttention(active: boolean): void {
     return
   }
   trayAttentionActive = active
-  void invokeNative<boolean>('poc_tray_set_attention', { args: { active } }).catch(() => {})
+  void invokeNative<boolean>('mio_tray_set_attention', { args: { active } }).catch(() => {})
 }
 
 export function resetTauriTrayAttentionForTest(): void {
@@ -95,7 +95,7 @@ export async function rebuildTauriSystemTray(): Promise<boolean> {
   const labels = readTauriTrayLabels()
   const extended = getBrowserPlatform() === 'darwin'
   try {
-    return await invokeNative<boolean>('poc_tray_rebuild', {
+    return await invokeNative<boolean>('mio_tray_rebuild', {
       args: {
         isDev: identity?.isDev ?? false,
         devLabel: identity?.devLabel ?? null,
@@ -120,7 +120,7 @@ export async function setTauriTrayVisible(visible: boolean): Promise<boolean> {
     return ensureTauriSystemTray()
   }
   try {
-    return await invokeNative<boolean>('poc_tray_set_visible', { args: { visible } })
+    return await invokeNative<boolean>('mio_tray_set_visible', { args: { visible } })
   } catch {
     return false
   }

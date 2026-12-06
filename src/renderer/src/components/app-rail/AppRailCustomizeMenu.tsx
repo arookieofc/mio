@@ -6,6 +6,7 @@ import { lazyWithRetry } from '@/app-shell/startup/lazy-with-retry'
 import { useLatchedOpen } from '@/app-shell/root-surfaces/use-latched-open'
 import { APP_RAIL_ICON_SIZE, APP_RAIL_ICON_STROKE_WIDTH, AppRailButton } from './AppRailButton'
 import { useAppRailCustomizeLabel, type AppRailCustomizeRow } from './app-rail-menu-focus'
+import { AppRailPopupSide } from './app-rail-popup-side'
 
 export type { AppRailCustomizeRow }
 
@@ -25,6 +26,7 @@ export function AppRailCustomizeMenu({
   rows: readonly AppRailCustomizeRow[]
   tabStop: boolean
 }): React.JSX.Element {
+  const popupSide = React.useContext(AppRailPopupSide)
   const label = useAppRailCustomizeLabel()
   const triggerRef = useRef<HTMLButtonElement>(null)
   const [open, setOpen] = useState(false)
@@ -49,7 +51,7 @@ export function AppRailCustomizeMenu({
             />
           </DropdownMenuTrigger>
         </TooltipTrigger>
-        <TooltipContent side="right" sideOffset={6}>
+        <TooltipContent side={popupSide} sideOffset={6}>
           {label}
         </TooltipContent>
       </Tooltip>

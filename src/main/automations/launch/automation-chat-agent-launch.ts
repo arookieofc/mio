@@ -6,7 +6,10 @@ import type { MioRuntimeService } from '../../runtime/mio-runtime'
 import { launchAgentOnHost } from '../../runtime/rpc/methods/agent-launch/agent-launch'
 import { reuseAutomationChat } from './automation-chat-session-reuse'
 import { buildHeadlessAutomationWorkspaceName } from './automation-workspace-create'
-import type { AutomationRepoRunTarget } from '../ownership/run-target-resolution'
+import type {
+  AutomationChatRunTarget,
+  AutomationRepoRunTarget
+} from '../ownership/run-target-resolution'
 import { AutomationRunLaunchError, type AutomationLaunch } from './automation-launch'
 import {
   publishedLaunchTarget,
@@ -23,8 +26,8 @@ export type AutomationChatAgentLaunch = AutomationLaunch & {
 
 export type AutomationChatLaunchRequest = {
   automation: Automation
-  run: Pick<AutomationRun, 'id' | 'title' | 'scheduledFor' | 'createdAt'>
-  target: AutomationRepoRunTarget
+  run: Pick<AutomationRun, 'id' | 'title' | 'scheduledFor' | 'createdAt' | 'orchestrationRunId'>
+  target: AutomationChatRunTarget
   runs: readonly AutomationRun[]
 }
 
@@ -32,8 +35,18 @@ export async function launchAutomationChatAgent(
   runtime: MioRuntimeService,
   request: AutomationChatLaunchRequest
 ): Promise<AutomationChatAgentLaunch> {
+  if (request.automation.pipeline) {
+    const { launchAutomationProjectPipeline } = await import('./automation-project-pipeline')
+    return launchAutomationProjectPipeline(runtime, request)
+  }
+  if (!('repo' in request.target)) {
+    throw new Error('A folder workflow needs a workflow graph.')
+  }
   try {
-    return await enrichAutomationRunTarget(runtime, await launchChat(runtime, request))
+    return await enrichAutomationRunTarget(
+      runtime,
+      await launchChat(runtime, { ...request, target: request.target })
+    )
   } catch (error) {
     // A disabled agent refuses before anything starts, so its own words say what to change.
     if (
@@ -51,7 +64,7 @@ export async function launchAutomationChatAgent(
 
 async function launchChat(
   runtime: MioRuntimeService,
-  request: AutomationChatLaunchRequest
+  request: AutomationChatLaunchRequest & { target: AutomationRepoRunTarget }
 ): Promise<AutomationChatAgentLaunch> {
   const { automation, run, target } = request
   let published: AutomationChatAgentLaunch | undefined

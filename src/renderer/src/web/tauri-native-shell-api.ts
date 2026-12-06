@@ -146,7 +146,7 @@ export function createTauriNativeShellApi(): NonNullable<Partial<PreloadApi>['sh
   }
   const fallback = createShellApi()
   const existsNative = (path: string): Promise<boolean> =>
-    invokeNative<boolean>('poc_path_exists', { path })
+    invokeNative<boolean>('mio_path_exists', { path })
   const revealNativePath = async (path: string): Promise<ShellOpenLocalPathResult> => {
     try {
       await invokePlugin('opener', 'reveal_item_in_dir', { path })
@@ -200,11 +200,11 @@ export function createTauriNativeShellApi(): NonNullable<Partial<PreloadApi>['sh
           if (!authority.ok) {
             return authority
           }
-          return await invokeNative<ShellOpenExternalEditorResult>('poc_open_external_editor', {
+          return await invokeNative<ShellOpenExternalEditorResult>('mio_open_external_editor', {
             args: { ...request, sshAuthority: authority.authority }
           })
         }
-        return await invokeNative<ShellOpenExternalEditorResult>('poc_open_external_editor', {
+        return await invokeNative<ShellOpenExternalEditorResult>('mio_open_external_editor', {
           args: request
         })
       } catch {
@@ -253,9 +253,9 @@ export function createTauriNativeShellApi(): NonNullable<Partial<PreloadApi>['sh
     },
     pathsExist: async (paths) => {
       validatePathExistenceBatch(paths)
-      return invokeNative<boolean[]>('poc_paths_exist', { paths })
+      return invokeNative<boolean[]>('mio_paths_exist', { paths })
     },
-    pathExists: (path) => invokeNative<boolean>('poc_path_exists', { path }),
+    pathExists: (path) => invokeNative<boolean>('mio_path_exists', { path }),
     pickAttachment: async () =>
       (
         await pickPaths({
@@ -297,7 +297,7 @@ export function createTauriNativeShellApi(): NonNullable<Partial<PreloadApi>['sh
         })
       )[0]
       return filePath
-        ? invokeNative<{ dataUrl: string; fileName: string }>('poc_read_file_data_url', {
+        ? invokeNative<{ dataUrl: string; fileName: string }>('mio_read_file_data_url', {
             path: filePath
           })
         : null

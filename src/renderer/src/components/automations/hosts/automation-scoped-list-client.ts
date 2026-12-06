@@ -308,6 +308,24 @@ export async function runAutomationNowForOwner(
   return result.run
 }
 
+export async function runIssueWorkflowForOwner(
+  owner: AutomationOwnerRef,
+  id: string,
+  issueUrl: string
+): Promise<AutomationRun> {
+  await assertOwnerFencingSupported(owner.authority)
+  const result = await callAuthority<{ run: AutomationRun }>(
+    owner.authority,
+    'automation.runIssue',
+    {
+      id,
+      expectedOwner: ownerPrecondition(owner),
+      issueUrl
+    }
+  )
+  return result.run
+}
+
 export async function createAutomationForDestination(
   authority: AutomationAuthorityRef,
   input: AutomationCreateInput,

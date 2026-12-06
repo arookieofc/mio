@@ -10,12 +10,14 @@ import type { Store } from '../../persistence/loading-store/store'
 import type { AutomationRunWriter } from '../run-history/run-writer'
 import type {
   AutomationBotLauncher,
+  AutomationChatLauncher,
   AutomationLauncher,
   AutomationMainLauncher
 } from '../launch/automation-launch'
 import type { AutomationLaunchContext } from './automation-launch-runner'
 import { AutomationDispatchRefusedError, runAutomationLaunch } from './automation-launch-runner'
 import type {
+  AutomationChatRunTarget,
   AutomationRepoRunTarget,
   AutomationRunTargetResult
 } from '../ownership/run-target-resolution'
@@ -50,7 +52,7 @@ type DispatchContext = Pick<
   /** Read at each check: a window graph can close while the claim is acknowledged. */
   launcher(): AutomationLauncher | null
   botDispatcher: AutomationBotLauncher | null
-  chatDispatcher?: AutomationLauncher | null
+  chatDispatcher?: AutomationChatLauncher | null
   resolveTarget(automation: Automation): AutomationRunTargetResult
   /** A claimed run skipped before launch; repeats of one refusal fold before the claim. */
   onRunRefused?(automation: Automation, error: string): void
@@ -63,7 +65,15 @@ function definition(automation: Automation) {
 
 function destination(target: RunTarget) {
   if ('bot' in target) {
-    return { cwd: target.cwd, botId: target.bot.id, workspaceId: target.workspaceId }
+    return {
+      cwd: target.cwd,
+      connectionId: target.connectionId,
+      botId: target.bot.id,
+      workspaceId: target.workspaceId
+    }
+  }
+  if (!('repo' in target)) {
+    return { cwd: target.cwd, workspaceId: target.workspaceId, host: target.hostId }
   }
   return {
     cwd: target.cwd,
@@ -234,8 +244,15 @@ export async function requestAutomationDispatch(
         )
       : refuse(automationRunFailure('noDispatchHost'))
   }
-  const dispatcher = automation.surface === 'chat' ? ctx.chatDispatcher : ctx.launcher()
-  return dispatcher
+  if (automation.surface === 'chat' && ctx.chatDispatcher) {
+    return launchInMain(
+      target,
+      ctx.chatDispatcher,
+      (latest): latest is AutomationChatRunTarget => !('bot' in latest)
+    )
+  }
+  const dispatcher = automation.surface !== 'chat' && 'repo' in target && ctx.launcher()
+  return dispatcher && 'repo' in target
     ? launchInMain(
         target,
         dispatcher,

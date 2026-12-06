@@ -8,9 +8,12 @@ import { selectWorktreeCreationSurfaceShown } from '@/lib/workspace/creation/wor
 import { useAppStore } from '../../store/index'
 import { FLOATING_TERMINAL_WORKTREE_ID } from '../../../../shared/workspace/identity/floating-workspace-id'
 import { selectActiveTerminalChromeState } from './active-terminal-chrome-selector'
-import { resolveWorkspaceMode, workspaceModeLayoutBundle } from '../workspace-mode'
 import {
-  APP_RAIL_WIDTH,
+  resolveWorkspaceMode,
+  selectToolsPanelSide,
+  workspaceModeLayoutBundle
+} from '../workspace-mode'
+import {
   selectAppRailVisible,
   selectRailPageHidesWorkspaceList
 } from '../../components/app-rail/app-rail-layout'
@@ -30,6 +33,7 @@ export function useAppChromeLayout() {
   const listHiddenByRailPage = useAppStore(selectRailPageHidesWorkspaceList)
   const sidebarOpen = savedSidebarOpen && !listHiddenByRailPage
   const rightSidebarOpen = useAppStore((s) => s.rightSidebarOpen)
+  const toolsBarOnTop = useAppStore((s) => s.activityBarPosition === 'top')
   const rightSidebarTab = useAppStore((s) => s.rightSidebarTab)
   const rightSidebarExplorerView = useAppStore((s) => s.rightSidebarExplorerView)
   const isFullScreen = useAppStore((s) => s.isFullScreen)
@@ -37,6 +41,11 @@ export function useAppChromeLayout() {
   const toolsSidebarSide = workspaceModeLayoutBundle(
     resolveWorkspaceMode(settings)
   ).toolsSidebarPosition
+  const toolsOnLeft = toolsSidebarSide === 'left'
+  const toolsPanelSide = useAppStore(selectToolsPanelSide)
+  const leftToolsPanelOpen = rightSidebarOpen && toolsPanelSide === 'left'
+  const showRightSidebarControls = canShowRightSidebarForView(activeView)
+  const headerOverTools = toolsOnLeft && showRightSidebarControls
   const appRailVisible = useAppStore(selectAppRailVisible)
   const activePendingCreationId = useAppStore((s) => s.activePendingCreationId)
   // Booleans only: App owns this hook, and raw active ids would re-render the whole app on every workspace switch.
@@ -82,19 +91,22 @@ export function useAppChromeLayout() {
     activeView !== 'settings' && activeView !== 'activity' && activeView !== 'space'
   // Tasks/Landing keep sidebar-width chrome when open; creation suppresses stacked chrome.
   const stackedSidebarOpen =
-    !workspaceChromeActive && !creationLayoutActive && showSidebar && sidebarOpen
+    !workspaceChromeActive &&
+    !creationLayoutActive &&
+    showSidebar &&
+    (toolsOnLeft ? headerOverTools && leftToolsPanelOpen : sidebarOpen)
   // Creation retains sidebar chrome; workspaceChromeActive gates the workspace tabs.
   const leftTitlebarChromeLayout = resolveLeftTitlebarChromeLayout({
     workspaceChromeActive,
     stackedSidebarOpen,
     creationLayoutActive,
-    sidebarOpen
+    sidebarOpen: headerOverTools ? leftToolsPanelOpen : sidebarOpen
   })
 
   // Fit terminals before paint in the width-change frame to avoid transient wrong sizes.
   useLayoutEffect(() => {
     window.dispatchEvent(new CustomEvent(SYNC_FIT_PANES_EVENT))
-  }, [sidebarOpen, rightSidebarOpen, toolsSidebarSide])
+  }, [sidebarOpen, rightSidebarOpen, toolsSidebarSide, toolsPanelSide, toolsBarOnTop])
 
   const titlebarLeftControlsRef = useRef<HTMLDivElement | null>(null)
   const [collapsedSidebarHeaderWidth, setCollapsedSidebarHeaderWidth] = useState(0)
@@ -104,8 +116,10 @@ export function useAppChromeLayout() {
       return
     }
 
+    const headerDock = controls.closest('[data-left-tool-column]')
     const updateWidth = (): void => {
-      setCollapsedSidebarHeaderWidth(controls.getBoundingClientRect().width)
+      const occupied = headerDock?.getBoundingClientRect().width ?? 0
+      setCollapsedSidebarHeaderWidth(Math.max(0, controls.getBoundingClientRect().width - occupied))
     }
 
     updateWidth()
@@ -113,8 +127,16 @@ export function useAppChromeLayout() {
       updateWidth()
     })
     observer.observe(controls)
+    if (headerDock) {
+      observer.observe(headerDock)
+    }
     return () => observer.disconnect()
   }, [
+    appRailVisible,
+    toolsOnLeft,
+    headerOverTools,
+    leftTitlebarChromeLayout.shouldMount,
+    rightSidebarOpen,
     isFullScreen,
     settings?.showTitlebarAppName,
     showSidebar,
@@ -127,10 +149,9 @@ export function useAppChromeLayout() {
     activePendingCreationId,
     activeTabCanExpand,
     appRailVisible,
-    // Tab strips start right of the rail, so they only reserve the header's overhang past it.
-    collapsedSidebarHeaderWidth: appRailVisible
-      ? Math.max(0, collapsedSidebarHeaderWidth - APP_RAIL_WIDTH)
-      : collapsedSidebarHeaderWidth,
+    collapsedSidebarHeaderWidth,
+    toolsOnLeft,
+    headerOverTools,
     creationLayoutActive,
     hasActiveWorktree,
     isFullScreen,
@@ -140,10 +161,13 @@ export function useAppChromeLayout() {
     rightSidebarOpen,
     rightSidebarTab,
     toolsSidebarSide,
+    toolsPanelSide,
+    leftToolsPanelOpen,
     shouldMountTerminalWorkbench,
     showSidebar,
     // Keep the pending composer in the same viewport as the workspace it hands off to.
-    showRightSidebarControls: canShowRightSidebarForView(activeView),
+    showRightSidebarControls,
+    showToolsSidebarToggle: toolsBarOnTop && showRightSidebarControls,
     showTitlebarAppName: settings?.showTitlebarAppName !== false,
     showTitlebarExpandButton: workspaceChromeActive && !hasTabBar && effectiveActiveTabExpanded,
     // Whether the list shows (the saved state, except collapsed on a rail page).

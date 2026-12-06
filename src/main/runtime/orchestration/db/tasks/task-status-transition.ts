@@ -4,6 +4,7 @@ import { settleActiveDispatchesForTask } from '../dispatch-context/dispatch-comp
 import type { OrchestrationDb } from '../orchestration-db'
 import { remoteHoldOnTask } from '../remote-owned/remote-placements'
 import { retireNeverSentReservation } from '../remote-owned/remote-placement-hold'
+import { managedPipelineTask } from './pipeline-execution'
 import {
   beginLifecycleWriteTransaction,
   commitLifecycleWriteTransaction,
@@ -29,6 +30,22 @@ export function updateTaskStatus(
     if (!task) {
       commitLifecycleWriteTransaction(this.db, transaction)
       return undefined
+    }
+    if (managedPipelineTask(this, task)) {
+      throw new OrchestrationError('task_not_startable', 'This workflow visit is managed by Mio.')
+    }
+    if (
+      (task.status === 'completed' || task.status === 'failed') &&
+      (status !== task.status || (result !== undefined && result !== task.result)) &&
+      this.db
+        .prepare(`SELECT 1 FROM automation_pipeline_executions, json_each(visits)
+          WHERE run_id = ? AND json_extract(json_each.value, '$.taskId') = ? LIMIT 1`)
+        .get(task.run_id, id)
+    ) {
+      throw new OrchestrationError(
+        'task_not_startable',
+        'A settled workflow visit keeps its result. Route its report to create a new visit.'
+      )
     }
     const localActive = this.db
       .prepare(

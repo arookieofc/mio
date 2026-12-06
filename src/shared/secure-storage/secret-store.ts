@@ -54,6 +54,18 @@ export function hasSecretStore(): boolean {
   return read() !== null
 }
 
+/** True when the store encrypts with OS keychain or a ready host key, rejecting unsealed or weak obfuscation. */
+export function isSecretStoreSealed(store: SecretStore): boolean {
+  if (!store.isEncryptionAvailable()) {
+    return false
+  }
+  const sealing = store.describeSealing?.()
+  if (sealing?.kind === 'none') {
+    return false
+  }
+  return store.describeProtectionGap() === null || sealing?.kind === 'host-key'
+}
+
 /** Test-only: drop the installed store so suites do not leak one across files. */
 export function _resetSecretStoreForTests(): void {
   slot()[SLOT] = null

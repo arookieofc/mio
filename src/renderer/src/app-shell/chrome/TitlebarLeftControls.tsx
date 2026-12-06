@@ -208,7 +208,7 @@ export function TitlebarLeftControls({ layout }: { layout: AppChromeLayout }): R
                 {...keepPaneFocusPressProps}
                 aria-label={t('auto.App.e4b9e7dff7', 'Toggle sidebar')}
               >
-                <SidebarToggleIcon side="left" size={16} />
+                <SidebarToggleIcon side={layout.toolsOnLeft ? 'right' : 'left'} size={16} />
               </button>
             </TooltipTrigger>
             <TooltipContent side="bottom" sideOffset={6}>
@@ -220,8 +220,8 @@ export function TitlebarLeftControls({ layout }: { layout: AppChromeLayout }): R
         )}
       </div>
       {layout.showRightSidebarControls ? <SidebarLayoutToggle /> : null}
-      {layout.showRightSidebarControls && !rightSidebarOpen ? (
-        <RightSidebarToggle side={layout.toolsSidebarSide} />
+      {layout.showToolsSidebarToggle && !rightSidebarOpen ? (
+        <RightSidebarToggle side={layout.toolsPanelSide} />
       ) : null}
       {/* Why: Back/Forward span worktree + page history, so show the cluster wherever the shortcut is live (hidden in Settings/non-stack views). */}
       {shouldShowWorktreeHistoryControls(activeView) && (

@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-mio-clipboard-read-file-paths"
+description = "Enables the mio_clipboard_read_file_paths command without any pre-configured scope."
+commands.allow = ["mio_clipboard_read_file_paths"]
+
+[[permission]]
+identifier = "deny-mio-clipboard-read-file-paths"
+description = "Denies the mio_clipboard_read_file_paths command without any pre-configured scope."
+commands.deny = ["mio_clipboard_read_file_paths"]

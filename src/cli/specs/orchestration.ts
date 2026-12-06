@@ -118,12 +118,57 @@ export const ORCHESTRATION_COMMAND_SPECS: CommandSpec[] = [
   {
     path: ['orchestration', 'task-list'],
     summary: 'List orchestration tasks',
+    booleanFlags: ['graph'],
     usage:
-      'mio orchestration task-list [--status <status>] [--ready] [--brief] [--run <run_id>] [--from <handle>] [--json]',
-    allowedFlags: [...GLOBAL_FLAGS, 'status', 'ready', 'brief', 'run', 'from'],
+      'mio orchestration task-list [--status <status>] [--ready] [--brief] [--graph] [--run <run_id>] [--from <handle>] [--json]',
+    allowedFlags: [...GLOBAL_FLAGS, 'status', 'ready', 'brief', 'graph', 'run', 'from'],
     identityFlagRoles: { from: 'caller' },
     notes: [
       'Rows show id, status, and title; --full adds each spec and result, where --brief collapses whitespace and caps each spec at 160 characters.'
+    ]
+  },
+  {
+    path: ['orchestration', 'task-route'],
+    summary: 'Route a completed workflow visit',
+    booleanFlags: ['finish', 'verify-github'],
+    usage:
+      'mio orchestration task-route --id <task_id> (--next <node[,node...]> | --finish | --hold <reason> | --verify-github [--pr <number>]) [--reason <text>] [--run <run_id>] [--from <handle>] [--retry-request <id>] [--json]',
+    allowedFlags: [
+      ...GLOBAL_FLAGS,
+      'id',
+      'next',
+      'finish',
+      'hold',
+      'verify-github',
+      'reason',
+      'pr',
+      'run',
+      'from',
+      'retry-request'
+    ],
+    identityFlagRoles: { from: 'caller' }
+  },
+  {
+    path: ['orchestration', 'pipeline-override'],
+    summary: 'Override a pipeline node agent, model, or effort mid-run',
+    booleanFlags: ['clear'],
+    usage:
+      'mio orchestration pipeline-override --node <node_id> (--agent <agent|default> | --model <id|none> | --effort <level|none> | --clear) [--run <run_id>] [--from <handle>] [--retry-request <id>] [--json]',
+    allowedFlags: [
+      ...GLOBAL_FLAGS,
+      'node',
+      'agent',
+      'model',
+      'effort',
+      'clear',
+      'run',
+      'from',
+      'retry-request'
+    ],
+    identityFlagRoles: { from: 'caller' },
+    notes: [
+      'Updates the dynamic runtime override for a worker node in the active pipeline run without mutating the saved automation definition.',
+      'Applies to ready/pending visits immediately and propagates to upcoming, looped, and retried visits. Use --clear to revert the node to its pipeline schema or automation default.'
     ]
   },
   {

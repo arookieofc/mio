@@ -1,8 +1,8 @@
 // @vitest-environment happy-dom
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { isRecord } from './tauri-native-browser-automation-cdp'
 import {
   executeTauriBrowserClientAutomation,
-  isRecord,
   retireTauriBrowserClientAutomation
 } from './tauri-native-browser-automation'
 import { resetTauriBrowserCdpEventsForTest } from './tauri-native-browser-cdp-events'
@@ -46,10 +46,10 @@ const AX_TREE = {
 beforeEach(() => {
   native.invoke.mockReset()
   native.invoke.mockImplementation(async (command: string, args: unknown) => {
-    if (command === 'poc_browser_cdp_subscribe') {
+    if (command === 'mio_browser_cdp_subscribe') {
       return undefined
     }
-    if (command !== 'poc_browser_cdp') {
+    if (command !== 'mio_browser_cdp') {
       return undefined
     }
     if (readCdpCall(args).method === 'Accessibility.getFullAXTree') {
@@ -75,7 +75,7 @@ describe('Tauri browser setDevice', () => {
       mobile: true
     })
     const calls = native.invoke.mock.calls
-      .filter(([command]) => command === 'poc_browser_cdp')
+      .filter(([command]) => command === 'mio_browser_cdp')
       .map(([, args]) => readCdpCall(args))
     const metrics = calls.find((call) => call.method === 'Emulation.setDeviceMetricsOverride')
     expect(metrics?.params).toMatchObject({ width: 393, height: 659, deviceScaleFactor: 3 })

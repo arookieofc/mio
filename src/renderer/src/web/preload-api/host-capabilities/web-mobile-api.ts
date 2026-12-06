@@ -1,4 +1,5 @@
 import type { PreloadApi } from '../../../../../shared/desktop-api/api-types'
+import { createTauriNativeMobileApi } from '../../tauri-native-mobile-api'
 import { noopUnsubscribe } from '../web-storage'
 
 export function createWebMobileApi(): Partial<PreloadApi> {
@@ -20,7 +21,8 @@ export function createWebMobileApi(): Partial<PreloadApi> {
       onDevicesChanged: () => noopUnsubscribe,
       consumePendingUnpairedDeviceAuthFailure: () => Promise.resolve(false),
       onUnpairedDeviceAuthFailure: () => noopUnsubscribe,
-      isWebSocketReady: () => Promise.resolve({ ready: false, endpoint: null })
+      isWebSocketReady: () => Promise.resolve({ ready: false, endpoint: null }),
+      ...createTauriNativeMobileApi()
     }
   }
 }

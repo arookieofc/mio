@@ -33,7 +33,7 @@ export function createTauriNativeFilesystemReadApi(
       ) {
         return fallback.readFile(args)
       }
-      return invokeNative('poc_read_file', {
+      return invokeNative('mio_read_file', {
         args: { filePath: args.filePath }
       })
     },
@@ -41,7 +41,7 @@ export function createTauriNativeFilesystemReadApi(
       if ((args.connectionId || args.wakeWslDistro) && fallback) {
         return fallback.readFileChunk(args)
       }
-      return invokeNative<RuntimeFileReadChunkResult>('poc_read_file_chunk', {
+      return invokeNative<RuntimeFileReadChunkResult>('mio_read_file_chunk', {
         args: {
           filePath: args.filePath,
           offset: args.offset,
@@ -53,7 +53,7 @@ export function createTauriNativeFilesystemReadApi(
       if ((args.connectionId || args.wakeWslDistro) && fallback) {
         return fallback.stat(args)
       }
-      return invokeNative('poc_stat', {
+      return invokeNative('mio_stat', {
         args: { filePath: args.filePath }
       })
     },
@@ -61,20 +61,20 @@ export function createTauriNativeFilesystemReadApi(
       if (args.connectionId && fallback) {
         return fallback.pathExists(args)
       }
-      return invokeNative<boolean>('poc_path_exists', { path: args.filePath })
+      return invokeNative<boolean>('mio_path_exists', { path: args.filePath })
     },
     watchWorktree: async (args) => {
       if (args.connectionId && fallback) {
         return fallback.watchWorktree(args)
       }
-      await invokeNative('poc_watch_worktree', { worktreePath: args.worktreePath })
+      await invokeNative('mio_watch_worktree', { worktreePath: args.worktreePath })
       return undefined
     },
     unwatchWorktree: async (args) => {
       if (args.connectionId && fallback) {
         return fallback.unwatchWorktree(args)
       }
-      await invokeNative('poc_unwatch_worktree', { worktreePath: args.worktreePath })
+      await invokeNative('mio_unwatch_worktree', { worktreePath: args.worktreePath })
       return undefined
     },
     onFsChanged: (callback) => listenNative<FsChangedPayload>('fs:changed', callback),
@@ -82,7 +82,7 @@ export function createTauriNativeFilesystemReadApi(
       if ((args.connectionId || args.wakeWslDistro) && fallback) {
         return fallback.readDir(args)
       }
-      return invokeNative<DirEntry[]>('poc_read_dir', {
+      return invokeNative<DirEntry[]>('mio_read_dir', {
         args: {
           dirPath: args.dirPath,
           followSymlinks: args.followSymlinks
@@ -93,7 +93,7 @@ export function createTauriNativeFilesystemReadApi(
       if (args.connectionId && fallback) {
         return fallback.listFiles(args)
       }
-      return invokeNative<string[]>('poc_list_files', {
+      return invokeNative<string[]>('mio_list_files', {
         args: {
           rootPath: args.rootPath,
           excludePaths: args.excludePaths,
@@ -110,7 +110,7 @@ export function createTauriNativeFilesystemReadApi(
       if (args.connectionId && fallback) {
         return fallback.search(args)
       }
-      return invokeNative<SearchResult>('poc_search_files', {
+      return invokeNative<SearchResult>('mio_search_files', {
         args: {
           query: args.query,
           rootPath: args.rootPath,

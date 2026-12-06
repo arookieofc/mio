@@ -30,7 +30,6 @@ import type { PRCommentPresentationClasses } from './pr-comment-presentation'
 import { useTranslate } from '@/i18n/use-translate'
 import { openAppHttpLink } from '@/lib/browser/navigation/app-http-link-open'
 import { TextTooltip } from '@/components/ui/tooltip'
-import { useClipboardCopyFeedbackState } from '@/hooks/clipboard/use-clipboard-copy-feedback-state'
 
 export function CopyButton({
   text,
@@ -43,14 +42,44 @@ export function CopyButton({
   const title =
     titleOverride ??
     t('auto.components.right.sidebar.checks.panel.content.copyComment', 'Copy comment')
-  const { copied, setCopyButtonRef, showCopied } = useClipboardCopyFeedbackState()
+  const [copied, setCopied] = useState(false)
+  const copiedResetTimerRef = useRef<number | null>(null)
+  // Clipboard IPC may settle after unmount; do not start a reset timer then.
+  const isMountedRef = useRef(false)
+
+  const clearCopiedResetTimer = useCallback((): void => {
+    if (copiedResetTimerRef.current !== null) {
+      window.clearTimeout(copiedResetTimerRef.current)
+      copiedResetTimerRef.current = null
+    }
+  }, [])
+
+  const setCopyButtonRef = useCallback(
+    (node: HTMLButtonElement | null) => {
+      isMountedRef.current = node !== null
+      if (node === null) {
+        clearCopiedResetTimer()
+      }
+    },
+    [clearCopiedResetTimer]
+  )
 
   const handleCopy = useCallback(
     (e: React.MouseEvent) => {
       e.stopPropagation()
-      void window.api.ui.writeClipboardText(text).then(showCopied)
+      void window.api.ui.writeClipboardText(text).then(() => {
+        if (!isMountedRef.current) {
+          return
+        }
+        clearCopiedResetTimer()
+        setCopied(true)
+        copiedResetTimerRef.current = window.setTimeout(() => {
+          copiedResetTimerRef.current = null
+          setCopied(false)
+        }, 1500)
+      })
     },
-    [showCopied, text]
+    [clearCopiedResetTimer, text]
   )
 
   return (

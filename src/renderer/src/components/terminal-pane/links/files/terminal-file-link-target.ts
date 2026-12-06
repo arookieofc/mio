@@ -113,10 +113,8 @@ export function resolveFileLinkTarget(
   const isKnownWorktreeRoot = Boolean(
     resolveKnownWorktreeRootPathLink(absolutePath, useAppStore.getState(), fileContext)
   )
-  const folderText = /[\\/]$/.test(parsed.pathText) && !isKnownWorktreeRoot
-  if (folderText && !expandsOnHost) {
-    return null
-  }
+  const hostWorkspaceRootOnly =
+    expandsOnHost && /[\\/]$/.test(parsed.pathText) && !isKnownWorktreeRoot
   const isRemoteRuntimePath = isRemoteRuntimeFileOperation(fileContext, absolutePath)
   return {
     absolutePath,
@@ -131,7 +129,7 @@ export function resolveFileLinkTarget(
       runtimeEnvironmentId: host.runtimeEnvironmentId
     }),
     isKnownWorktreeRoot,
-    ...(folderText ? { hostWorkspaceRootOnly: true as const } : {})
+    ...(hostWorkspaceRootOnly ? { hostWorkspaceRootOnly: true as const } : {})
   }
 }
 

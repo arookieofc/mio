@@ -1,3 +1,4 @@
+import { automationFolderWorkflowId } from './folder-workflow'
 /** Scope hosts inside the answering IPC/RPC authority, never a caller-selected authority. Omitted selectors retain the full legacy list. Keep automations for old readers and qualify rows by ID in items without duplicating payloads. */
 
 import type { Automation } from '../automation-definition'
@@ -128,6 +129,29 @@ export function projectAutomationSelector(
       parseExecutionHostId(automation.runContext?.hostId)?.kind === 'runtime')
   ) {
     return orphan(AUTOMATION_ORPHAN_ISSUES.scheduledElsewhere)
+  }
+  if (automationFolderWorkflowId(automation)) {
+    const host = context.workspaceHost?.(automation)
+    if (host?.kind === 'ambiguous') {
+      return orphan(AUTOMATION_ORPHAN_ISSUES.workspaceHostAmbiguous)
+    }
+    if (host?.kind === 'runtime') {
+      return orphan(AUTOMATION_ORPHAN_ISSUES.workspaceOnPairedServer)
+    }
+    if (!host || host.kind === 'unpinned') {
+      return orphan(AUTOMATION_ORPHAN_ISSUES.projectMissing)
+    }
+    if (host.kind === 'local' && automation.executionTargetType === 'local') {
+      return { kind: 'self' }
+    }
+    if (
+      host.kind === 'ssh' &&
+      automation.executionTargetType === 'ssh' &&
+      automation.executionTargetId === host.targetId
+    ) {
+      return sshSelector(automation, context)
+    }
+    return orphan(AUTOMATION_ORPHAN_ISSUES.hostReselection)
   }
   if (automation.executionTargetType === 'ssh') {
     return sshSelector(automation, context)

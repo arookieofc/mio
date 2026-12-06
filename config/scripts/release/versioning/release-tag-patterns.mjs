@@ -5,7 +5,7 @@ const VERSION = `${NUMBER}\\.${NUMBER}\\.${NUMBER}`
 
 /** The stable desktop tag as a bash `[[ =~ ]]` pattern, for workflows that gate inline. */
 export const DESKTOP_STABLE_TAG_SHELL_PATTERN =
-  '^v(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$'
+  '^[vV](0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$'
 
 export const DESKTOP_STABLE_TAG = new RegExp(DESKTOP_STABLE_TAG_SHELL_PATTERN)
 export const DESKTOP_RC_TAG = new RegExp(`^v${VERSION}-rc\\.${NUMBER}(?:\\.[0-9A-Za-z]+)?$`)

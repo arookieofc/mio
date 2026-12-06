@@ -10,9 +10,11 @@ import {
   type Modifier
 } from '@dnd-kit/core'
 import { useAppStore } from '@/store/index'
+import { selectWorkspaceSidebarSide } from '@/app-shell/workspace-mode'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import { useSidebarResize } from '@/hooks/useSidebarResize'
 import SidebarHeader from './chrome/SidebarHeader'
+import { WorkspaceListResizeHandle } from './chrome/WorkspaceListResizeHandle'
 import { SidebarWorkspaceDialogs } from './SidebarWorkspaceDialogs'
 import SidebarNav from './chrome/SidebarNav'
 import { setSidebarLiveWidth } from './chrome/sidebar-live-width'
@@ -42,6 +44,8 @@ import { useBotsEnabled } from '@/lib/bot-catalog'
 import { StartupWorktreeRefreshStatus } from './worktree-list/listing/StartupWorktreeRefreshStatus'
 import { WorktreeCardsIntroNotice } from './workspace-card/template/WorktreeCardsIntroNotice'
 import {
+  selectAppRailVisible,
+  selectBotsRailPanel,
   selectRailPageHidesWorkspaceList,
   selectWorkspaceListOpen,
   WORKSPACE_LIST_REGION_ID
@@ -78,14 +82,6 @@ const sidebarSectionDragModifiers: Modifier[] = [
         : transform.y
   })
 ]
-// Why: start on the divider pixel so pointing at the visible seam resizes instead of scrolling the list.
-export const WORKTREE_SIDEBAR_RESIZE_HANDLE_CLASS_NAME =
-  'peer absolute -right-[9px] top-0 z-20 h-full w-[9px] cursor-col-resize'
-// Why: an open drawer covers the outer side of the seam, so keep the inner overlap wide enough to grab.
-const WORKTREE_SIDEBAR_RESIZE_HANDLE_UNDER_DRAWER_CLASS_NAME = '-right-1.5 w-3'
-export const WORKTREE_SIDEBAR_RESIZE_HANDLE_LINE_CLASS_NAME =
-  'pointer-events-none absolute -right-px top-0 z-20 h-full w-px bg-transparent transition-colors peer-hover:bg-ring/50 peer-active:bg-ring'
-
 type SidebarProps = {
   worktreeScrollOffsetRef: React.MutableRefObject<number>
   worktreeScrollAnchorRef: React.MutableRefObject<VirtualizedScrollAnchor>
@@ -95,6 +91,7 @@ function Sidebar({
   worktreeScrollOffsetRef,
   worktreeScrollAnchorRef
 }: SidebarProps): React.JSX.Element {
+  const side = useAppStore(selectWorkspaceSidebarSide)
   // Whether the list shows: collapsed on a rail page (rail on) while the saved choice stays.
   const sidebarOpen = useAppStore(selectWorkspaceListOpen)
   // Why the saved choice: a rail page only hides the rows (zero width, inert), so their drafts, open dialogs, sort
@@ -106,6 +103,8 @@ function Sidebar({
   const setSidebarWidth = useAppStore((s) => s.setSidebarWidth)
   const repos = useAppStore((s) => s.repos)
   const botsEnabled = useBotsEnabled()
+  const botsPanelSelected = useAppStore(selectBotsRailPanel)
+  const standaloneBots = useAppStore(selectAppRailVisible) && botsEnabled
   const startupWorktreeRefreshCompleted = useAppStore((s) => s.startupWorktreeRefreshCompleted)
   const settings = useAppStore((s) => s.settings)
   const sidebarBody = useAppStore((s) => s.sidebarBody ?? 'sessions')
@@ -185,7 +184,7 @@ function Sidebar({
     width: sidebarWidth,
     minWidth: MIN_WIDTH,
     maxWidth: MAX_WIDTH,
-    deltaSign: 1,
+    deltaSign: side === 'right' ? -1 : 1,
     setWidth: setSidebarWidth,
     onDraftWidthChange: setSidebarLiveWidth
   })
@@ -193,14 +192,15 @@ function Sidebar({
   const drawerCoversSeam =
     workspaceBoardRenderedOpen || (showAgentDashboard && agentDashboardDrawerOpen)
 
-  useWorkspaceRevealBodyRedirect(sidebarOpen && sidebarBody !== 'workspaces')
+  const worktreeListHidden = sidebarBody !== 'workspaces' || botsPanelSelected
+  useWorkspaceRevealBodyRedirect(sidebarOpen && worktreeListHidden, standaloneBots)
   const projectsFirst = useAppStore((s) => s.sidebarProjectsFirst)
   const setProjectsFirst = useAppStore((s) => s.setSidebarProjectsFirst)
   const sidebarSectionDragSensors = useSensors(
     useSensor(MouseSensor, { activationConstraint: { distance: 4 } }),
     useSensor(TouchSensor, { activationConstraint: { delay: 200, tolerance: 6 } })
   )
-  const botsShown = sidebarBody !== 'agents' && botsEnabled
+  const botsShown = sidebarBody !== 'agents' && botsEnabled && !standaloneBots
   // Projects folds only when Bots is shown, so turning bots off always brings the list back.
   const projectsCollapsed = useAppStore(
     (s) => botsShown && s.collapsedGroups.has(PROJECTS_SECTION_GROUP_KEY)
@@ -208,10 +208,10 @@ function Sidebar({
   const sidebarRef = React.useCallback(
     (node: HTMLDivElement | null) => {
       containerRef.current = node
-      dropOwnerRef(sidebarOpen ? node : null)
+      dropOwnerRef(sidebarOpen && !botsPanelSelected ? node : null)
       setWorkspaceListRegionPresent(node !== null)
     },
-    [containerRef, dropOwnerRef, sidebarOpen]
+    [containerRef, dropOwnerRef, sidebarOpen, botsPanelSelected]
   )
 
   const botsSection = botsShown ? (
@@ -310,12 +310,15 @@ function Sidebar({
           ref={sidebarRef}
           data-sidebar-content-shell=""
           id={WORKSPACE_LIST_REGION_ID}
-          className="relative min-h-0 flex-shrink-0 bg-worktree-sidebar flex flex-col overflow-hidden"
+          className={cn(
+            'relative min-h-0 flex-shrink-0 bg-worktree-sidebar flex flex-col overflow-hidden',
+            side === 'right' && sidebarOpen && 'border-l border-worktree-sidebar-border'
+          )}
           style={leftSidebarStyle}
           // Hidden rows stay mounted but out of the tab order, pointer and accessibility tree.
           inert={hiddenByRailPage || undefined}
           aria-hidden={hiddenByRailPage || undefined}
-          {...dropHandlers}
+          {...(botsPanelSelected ? {} : dropHandlers)}
         >
           {rowsMounted && (
             <>
@@ -329,10 +332,19 @@ function Sidebar({
                   }
                 }}
               >
-                <SidebarContentViewport>
+                <SidebarContentViewport hidden={botsPanelSelected}>
                   <SidebarNav />
                   {projectsFirst ? [projectsSection, botsSection] : [botsSection, projectsSection]}
                 </SidebarContentViewport>
+                {standaloneBots ? (
+                  <React.Suspense fallback={null}>
+                    <SidebarBotsSection
+                      onOpenBot={closeWorkspaceBoard}
+                      standalone
+                      hidden={!botsPanelSelected}
+                    />
+                  </React.Suspense>
+                ) : null}
                 <SidebarSectionDragOverlay sidebarStyle={leftSidebarStyle} />
               </DndContext>
 
@@ -349,7 +361,7 @@ function Sidebar({
             </>
           )}
 
-          {sidebarOpen && affordance.visible ? (
+          {sidebarOpen && !botsPanelSelected && affordance.visible ? (
             <div
               className={cn(
                 'pointer-events-none absolute inset-2 z-20 flex flex-col items-center justify-center gap-1.5 rounded-md border bg-worktree-sidebar-accent/95 px-4 text-center text-worktree-sidebar-accent-foreground shadow-xs',
@@ -370,23 +382,12 @@ function Sidebar({
         </div>
 
         {sidebarOpen && (
-          <>
-            <div
-              data-sidebar-resize-handle=""
-              className={cn(
-                WORKTREE_SIDEBAR_RESIZE_HANDLE_CLASS_NAME,
-                drawerCoversSeam && WORKTREE_SIDEBAR_RESIZE_HANDLE_UNDER_DRAWER_CLASS_NAME,
-                isResizing && 'bg-ring/10'
-              )}
-              onMouseDown={onResizeStart}
-            />
-            <div
-              className={cn(
-                WORKTREE_SIDEBAR_RESIZE_HANDLE_LINE_CLASS_NAME,
-                isResizing && 'bg-ring'
-              )}
-            />
-          </>
+          <WorkspaceListResizeHandle
+            side={side}
+            drawerCoversSeam={drawerCoversSeam}
+            isResizing={isResizing}
+            onResizeStart={onResizeStart}
+          />
         )}
       </div>
 

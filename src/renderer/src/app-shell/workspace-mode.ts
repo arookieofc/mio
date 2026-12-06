@@ -1,4 +1,9 @@
-import type { ActiveRightSidebarTab } from '../../../shared/ui-chrome/ui-chrome-types'
+import type {
+  ActiveRightSidebarTab,
+  ActivityBarPosition,
+  ActivityBarSide,
+  ActivityBarSideById
+} from '../../../shared/ui-chrome/ui-chrome-types'
 
 export type WorkspaceMode = 'work' | 'code'
 
@@ -12,6 +17,47 @@ export function resolveWorkspaceMode(
   settings: WorkspaceModeSettings | null | undefined
 ): WorkspaceMode {
   return settings?.workspaceMode === 'code' ? 'code' : 'work'
+}
+
+export function selectWorkspaceSidebarSide(state: {
+  settings: WorkspaceModeSettings | null | undefined
+}): 'left' | 'right' {
+  return workspaceModeLayoutBundle(resolveWorkspaceMode(state.settings)).toolsSidebarPosition ===
+    'left'
+    ? 'right'
+    : 'left'
+}
+
+export function selectToolsPanelSide(state: {
+  settings: WorkspaceModeSettings | null | undefined
+  activityBarPosition: ActivityBarPosition
+  activityBarSideById: ActivityBarSideById
+  rightSidebarEffectiveTab: ActiveRightSidebarTab | null
+  rightSidebarTab: ActiveRightSidebarTab
+}): ActivityBarSide {
+  const home = workspaceModeLayoutBundle(resolveWorkspaceMode(state.settings)).toolsSidebarPosition
+  return state.activityBarPosition === 'side'
+    ? (state.activityBarSideById[state.rightSidebarEffectiveTab ?? state.rightSidebarTab] ?? home)
+    : home
+}
+
+export function selectLeftTitlebarInset(state: {
+  settings: WorkspaceModeSettings | null | undefined
+  sidebarOpen: boolean
+}): boolean {
+  return selectWorkspaceSidebarSide(state) === 'right' || !state.sidebarOpen
+}
+
+export function selectRightWorkspaceColumnOpen(
+  state: Parameters<typeof selectToolsPanelSide>[0] & {
+    sidebarOpen: boolean
+    rightSidebarOpen: boolean
+  }
+): boolean {
+  return (
+    (state.sidebarOpen && selectWorkspaceSidebarSide(state) === 'right') ||
+    (state.rightSidebarOpen && selectToolsPanelSide(state) === 'right')
+  )
 }
 
 export type WorkspaceModeLayoutBundle = {

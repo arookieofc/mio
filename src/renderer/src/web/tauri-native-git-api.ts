@@ -15,7 +15,7 @@ export function createTauriNativeGitApi(fallback?: NativeGitFallback): Partial<P
       if ((args.connectionId || args.wakeWslDistro || args.branchLineTotalMergeBase) && fallback) {
         return fallback.status(args)
       }
-      return invokeNative<GitStatusResult>('poc_git_status', {
+      return invokeNative<GitStatusResult>('mio_git_status', {
         args: {
           worktreePath: args.worktreePath,
           includeIgnored: args.includeIgnored,
@@ -27,7 +27,7 @@ export function createTauriNativeGitApi(fallback?: NativeGitFallback): Partial<P
       if ((args.connectionId || args.wakeWslDistro) && fallback) {
         return fallback.diff(args)
       }
-      return invokeNative<GitDiffResult>('poc_git_diff', {
+      return invokeNative<GitDiffResult>('mio_git_diff', {
         args: {
           worktreePath: args.worktreePath,
           filePath: args.filePath,
@@ -41,7 +41,7 @@ export function createTauriNativeGitApi(fallback?: NativeGitFallback): Partial<P
       if (args.connectionId && fallback) {
         return fallback.checkIgnored(args)
       }
-      return invokeNative<string[]>('poc_git_check_ignored', {
+      return invokeNative<string[]>('mio_git_check_ignored', {
         args: {
           worktreePath: args.worktreePath,
           paths: args.paths

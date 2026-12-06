@@ -35,7 +35,7 @@ export async function resolveTauriBrowserClientPartition(
 ): Promise<string> {
   try {
     const resolved = await invokeNative<TauriClientRoutePartition>(
-      'poc_browser_client_route_resolve_partition',
+      'mio_browser_client_route_resolve_partition',
       { args: { environmentId, profileId: browserProfileId, executionHostKey } }
     )
     if (
@@ -56,7 +56,7 @@ export function noteTauriBrowserClientRouteAuthority(
   authority: BrowserHostLeaseAuthority,
   executionHostKey: string
 ): void {
-  void invokeNative<boolean>('poc_browser_client_route_note_authority', {
+  void invokeNative<boolean>('mio_browser_client_route_note_authority', {
     args: {
       environmentId,
       authorityRuntimeId: authority.authorityRuntimeId,
@@ -69,7 +69,7 @@ export function noteTauriBrowserClientRouteAuthority(
 }
 
 export function clearTauriBrowserClientRouteAuthority(environmentId: string): void {
-  void invokeNative<boolean>('poc_browser_client_route_close_authority', {
+  void invokeNative<boolean>('mio_browser_client_route_close_authority', {
     args: { environmentId }
   }).catch(() => {})
 }

@@ -27,6 +27,7 @@ import {
   formatAutomationDateTimeWithRelative
 } from '../automation-page-parts'
 import { AutomationRunStatusLabel } from './AutomationRunStatusDot'
+import { PipelineRunPanel } from './PipelineRunPanel'
 import { AutomationRunRerunButton } from './AutomationRunRerunButton'
 import { formatAutomationCost, formatAutomationTokens } from './automation-usage-model'
 import {
@@ -299,6 +300,14 @@ export function AutomationRunDetailsPage({
           </p>
         </header>
 
+        {run.orchestrationRunId && history.authority && !history.notice && (
+          <PipelineRunPanel
+            key={run.id + history.ownerKey}
+            run={run}
+            now={relativeNow}
+            authority={history.authority}
+          />
+        )}
         {run.setupSkippedReason === 'setup-changed' ? (
           <AutomationRunSetupSkippedNotice
             review={setupReview}

@@ -6,7 +6,6 @@ import { localRepositoryWorktrees } from './local-repository-worktrees.mjs'
 import { worktreeActiveSince } from './worktree-recent-activity.mjs'
 
 const CHECKOUT_FORMAT = 1
-const withReleaseSourceFormatLease = () => {}
 
 const COMMIT = '(?:[\\da-f]{40}|[\\da-f]{64})'
 const LOCAL_ENTRY = new RegExp(`^(${COMMIT})-format-([1-9]\\d*)$`)
@@ -94,7 +93,7 @@ export async function reclaimReleaseTestCaches({
   const processTable = testsStopped ? '' : getProcessTable()
   const result = { entries: 0, logicalBytes: 0, protected: 0 }
 
-  async function processEntry(path, commit, format, recheckParents, verifyLease = () => {}) {
+  async function processEntry(path, commit, format, recheckParents) {
     const info = await directory(path)
     if (!info || info.mtimeMs > cutoff || !(await matchingStamp(path, commit, format))) {
       return
@@ -115,7 +114,6 @@ export async function reclaimReleaseTestCaches({
     try {
       const bytes = await logicalBytes(path)
       if (apply) {
-        verifyLease()
         if (!(await recheckParents())) {
           return
         }
@@ -129,7 +127,6 @@ export async function reclaimReleaseTestCaches({
         ) {
           return
         }
-        verifyLease()
         await rm(path, { recursive: true, force: true })
       }
       result.entries += 1
@@ -177,7 +174,8 @@ export async function reclaimReleaseTestCaches({
   }
 
   const shared = await descend(commonDirectory, ['mio-cache', 'release-source'])
-  if (shared) {
+  // Shared snapshots require the retired cross-version harness lease for deletion.
+  if (shared && !apply) {
     for (const entry of await readdir(shared, { withFileTypes: true })) {
       const match = /^format-([1-9]\d*)$/.exec(entry.name)
       if (!entry.isDirectory() || !match || Number(match[1]) > CHECKOUT_FORMAT) {
@@ -187,45 +185,15 @@ export async function reclaimReleaseTestCaches({
         continue
       }
       const format = Number(match[1])
-      const visit = async (formatRoot, verifyLease) => {
-        for (const seed of await readdir(formatRoot, { withFileTypes: true })) {
-          const key = SHARED_ENTRY.exec(seed.name)
-          if (!seed.isDirectory() || !key) {
-            continue
-          }
-          await processEntry(
-            join(formatRoot, seed.name),
-            key[1],
-            format,
-            async () =>
-              Boolean(await descend(commonDirectory, ['mio-cache', 'release-source', entry.name])),
-            verifyLease
-          )
+      const formatRoot = join(shared, entry.name)
+      for (const seed of await readdir(formatRoot, { withFileTypes: true })) {
+        const key = SHARED_ENTRY.exec(seed.name)
+        if (!seed.isDirectory() || !key) {
+          continue
         }
-      }
-      if (!apply) {
-        await visit(join(shared, entry.name), () => {})
-      } else {
-        try {
-          await withReleaseSourceFormatLease(shared, format, visit, {
-            realpath: false,
-            stale: 60_000,
-            update: 10_000,
-            retries: {
-              retries: 0,
-              factor: 1,
-              minTimeout: 250,
-              maxTimeout: 250,
-              randomize: false
-            }
-          })
-        } catch (error) {
-          if (error.code !== 'ELOCKED') {
-            throw error
-          }
-          result.protected += 1
-          report(`skip locked shared format ${entry.name}`)
-        }
+        await processEntry(join(formatRoot, seed.name), key[1], format, async () =>
+          Boolean(await descend(commonDirectory, ['mio-cache', 'release-source', entry.name]))
+        )
       }
     }
   }

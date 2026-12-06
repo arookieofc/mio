@@ -1,3 +1,4 @@
+import { resolve } from 'node:path'
 import { CrewChanges } from '../crew/crew-changes'
 import Database from '../../../sqlite/sync-database'
 import { attachOrchestrationDbMethods } from './attach-orchestration-db-methods'
@@ -31,6 +32,7 @@ import { WorkerDockSourcePresence } from './worker-dock-source-presence'
 
 class OrchestrationDbCore {
   readonly crewChanges = new CrewChanges()
+  readonly filePath: string | null
   db: Database.Database
   readonly workerDockSources: WorkerDockSourcePresence
 
@@ -66,6 +68,7 @@ class OrchestrationDbCore {
   readonly releasedPointerPtyIds = new Set<string>()
 
   constructor(dbPath: (string & {}) | ':memory:') {
+    this.filePath = dbPath && dbPath !== ':memory:' ? resolve(dbPath) : null
     this.db = new Database(dbPath)
     // First, so opening beside another connection's checkpoint waits rather than failing.
     this.db.pragma('busy_timeout = 5000')
@@ -207,6 +210,10 @@ class OrchestrationDbCore {
         this.sessionWorkersListener?.(sessionId)
       }
     })
+  }
+
+  get isClosed(): boolean {
+    return this.closed
   }
 
   /** Runs once, just before the connection closes; returns its removal. */

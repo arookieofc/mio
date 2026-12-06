@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest'
-import { resolveWorkspaceMode, workspaceModeLayoutBundle } from './workspace-mode'
+import {
+  resolveWorkspaceMode,
+  selectWorkspaceSidebarSide,
+  workspaceModeLayoutBundle
+} from './workspace-mode'
 
 describe('resolveWorkspaceMode', () => {
   it('defaults older settings without a mode to Work', () => {
@@ -12,6 +16,15 @@ describe('resolveWorkspaceMode', () => {
   it('keeps an explicit mode', () => {
     expect(resolveWorkspaceMode({ workspaceMode: 'code' })).toBe('code')
     expect(resolveWorkspaceMode({ workspaceMode: 'work' })).toBe('work')
+  })
+})
+
+describe('selectWorkspaceSidebarSide', () => {
+  it('keeps Work/legacy settings on the left and mirrors Code to the right', () => {
+    expect(selectWorkspaceSidebarSide({ settings: undefined })).toBe('left')
+    expect(selectWorkspaceSidebarSide({ settings: { toolsSidebarPosition: 'left' } })).toBe('left')
+    expect(selectWorkspaceSidebarSide({ settings: { workspaceMode: 'work' } })).toBe('left')
+    expect(selectWorkspaceSidebarSide({ settings: { workspaceMode: 'code' } })).toBe('right')
   })
 })
 

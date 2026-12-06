@@ -2,6 +2,9 @@ import type { SetupTrustMismatch } from '../../worktree/create-types'
 import type { TaskSourceContext, WorkspaceRunContext } from '../../work-items/task-source-context'
 import type { AutomationRunEvent } from '../../automation-event-triggers'
 import type { AutomationTriggeredBy } from '../../bots/bot-acts-for'
+import type { PipelineRunSummary } from '../pipeline-run-summary'
+import type { GitHubWorkflowIssue } from '../github-workflow-gate'
+import type { PipelineNodeOverrides } from '../pipeline-node-execution'
 
 export type AutomationRunStatus =
   | 'pending'
@@ -112,6 +115,16 @@ export type AutomationPrecheckResult = {
 
 export type AutomationRun = {
   id: string
+  /** The durable node graph owned by this run's coordinator chat. */
+  orchestrationRunId?: string
+  checkoutReservation?: { key: string; definition: string }
+  /** Read-time projection of the saved workflow, supplied by run history previews. */
+  workflowSummary?: PipelineRunSummary
+  /** The issue explicitly chosen by a person for a manual workflow run. */
+  manualGitHubIssue?: GitHubWorkflowIssue
+  /** Per-node agent/model/effort overrides supplied when triggering this run. */
+  pipelineNodeOverrides?: PipelineNodeOverrides
+  coordinatorTurnCompletedAt?: number
   automationId: string
   runContext?: WorkspaceRunContext | null
   sourceContext?: TaskSourceContext | null
@@ -175,7 +188,10 @@ export type AutomationRunsPage = {
   nextCursor: string | null
 }
 
-export type AutomationDispatchResult = Pick<AutomationRun, 'handledInTurn'> & {
+export type AutomationDispatchResult = Pick<
+  AutomationRun,
+  'handledInTurn' | 'coordinatorTurnCompletedAt'
+> & {
   runId: string
   sessionKind?: 'terminal' | 'chat'
   chatSessionId?: string | null

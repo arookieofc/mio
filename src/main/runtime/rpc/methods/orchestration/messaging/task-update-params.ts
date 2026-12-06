@@ -14,6 +14,19 @@ export const TaskUpdateParams = lazyZodSchema(() =>
           error: `Invalid --status; expected one of: ${TASK_STATUSES.join(', ')}`
         })
         .optional(),
+      route: z
+        .union([
+          z.strictObject({
+            next: z.array(z.string().min(1).max(64)).max(32),
+            reason: z.string().trim().min(1).max(500).optional()
+          }),
+          z.strictObject({ hold: z.string().trim().min(1).max(500) }),
+          z.strictObject({
+            verifyGitHub: z.literal(true),
+            pr: z.number().int().positive().max(2147483647).optional()
+          })
+        ])
+        .optional(),
       result: OptionalString,
       note: z
         .string()
@@ -31,6 +44,15 @@ export const TaskUpdateParams = lazyZodSchema(() =>
     .superRefine((params, ctx) => {
       const hasStatus = params.status !== undefined
       const hasNote = params.note !== undefined
+      if (params.route) {
+        if (!params.id || hasStatus || hasNote || params.result !== undefined) {
+          ctx.addIssue({
+            code: 'custom',
+            message: 'Routing requires a task id and a single routing decision.'
+          })
+        }
+        return
+      }
       if (hasStatus === hasNote) {
         ctx.addIssue({
           code: z.ZodIssueCode.custom,

@@ -19,7 +19,7 @@ describe('tauri Windows administrator status', () => {
     const { createTauriNativeAppNamespaceApi } = await import('./tauri-native-platform-app-api')
     const api = createTauriNativeAppNamespaceApi()
     await expect(api.app.getWindowsAdministratorStatus?.()).resolves.toBe(false)
-    expect(host.invoke).toHaveBeenCalledWith('poc_get_windows_administrator_status', undefined)
+    expect(host.invoke).toHaveBeenCalledWith('mio_get_windows_administrator_status', undefined)
   })
 
   it('falls back to null off the Tauri host', async () => {

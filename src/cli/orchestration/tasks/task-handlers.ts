@@ -7,10 +7,19 @@ import {
   type TaskListResult,
   type TaskReceiptResult
 } from './task-agent-views'
-import { getOptionalStringFlag, getRequiredStringFlag } from '../../arguments/flags'
+import {
+  getOptionalPositiveIntegerFlag,
+  getOptionalStringFlag,
+  getRequiredStringFlag
+} from '../../arguments/flags'
 import { RuntimeClientError } from '../../runtime/connection/types'
 import { abbreviateOrchestrationTasks } from '../../../shared/orchestration/orchestration-task-summary'
 import { escapeTerminalControlCharacters } from '../../../shared/terminal/output/terminal-control-character-escape'
+import {
+  formatPipelineNodeExecution,
+  type PipelineNodeExecution,
+  type PipelineNodeExecutionOverride
+} from '../../../shared/automations/pipeline-node-execution'
 import { ORCHESTRATION_TASK_UPDATE_NOTE_RUNTIME_CAPABILITY } from '../../../shared/orchestration/orchestration-runtime-capabilities'
 import type { RuntimeStatus } from '../../../shared/remote-runtime/session-graph/runtime-session-contracts'
 import { readInjectedAgentSessionId } from '../../../shared/agent-session/lifecycle/launch/agent-session-caller-env'
@@ -70,6 +79,7 @@ export const ORCHESTRATION_TASK_HANDLERS: Record<string, CommandHandler> = {
       status: getOptionalStringFlag(flags, 'status'),
       ready: flags.has('ready') ? true : undefined,
       brief: brief ? true : undefined,
+      ...(flags.has('graph') ? { graph: true } : {}),
       run,
       callerTerminalHandle
     })
@@ -82,6 +92,10 @@ export const ORCHESTRATION_TASK_HANDLERS: Record<string, CommandHandler> = {
           result: { ...result.result, tasks: abbreviateOrchestrationTasks(result.result.tasks) }
         }
       : result
+    if (flags.has('graph')) {
+      printResult(output, json, (r) => escapeTerminalControlCharacters(JSON.stringify(r, null, 2)))
+      return
+    }
     if (!flags.has('full')) {
       printOrchestrationResult(output, json, TASK_LIST_VIEW)
       return
@@ -109,6 +123,89 @@ export const ORCHESTRATION_TASK_HANDLERS: Record<string, CommandHandler> = {
     })
   },
 
+  'orchestration task-route': async ({ flags, client, cwd, json }) => {
+    if (
+      ['next', 'finish', 'hold', 'verify-github'].filter((flag) => flags.has(flag)).length !== 1
+    ) {
+      throw new RuntimeClientError(
+        'invalid_argument',
+        'Choose --next <node[,node...]>, --finish, --hold <reason> or --verify-github.'
+      )
+    }
+    if (flags.has('pr') && !flags.has('verify-github')) {
+      throw new RuntimeClientError('invalid_argument', '--pr requires --verify-github.')
+    }
+    if (flags.has('reason') && (flags.has('verify-github') || flags.has('hold'))) {
+      throw new RuntimeClientError('invalid_argument', '--reason goes with --next or --finish.')
+    }
+    const route = flags.has('verify-github')
+      ? { verifyGitHub: true, pr: getOptionalPositiveIntegerFlag(flags, 'pr') }
+      : flags.has('hold')
+        ? { hold: getRequiredStringFlag(flags, 'hold') }
+        : {
+            reason: getOptionalStringFlag(flags, 'reason'),
+            next: flags.has('finish')
+              ? []
+              : getRequiredStringFlag(flags, 'next')
+                  .split(',')
+                  .map((id) => id.trim())
+          }
+    const result = await callOrchestrationMutation<
+      TaskReceiptResult & { stopped?: string; hold?: string }
+    >(client, flags, 'orchestration.taskUpdate', {
+      id: getRequiredStringFlag(flags, 'id'),
+      callerTerminalHandle: await resolveCoordinatorTerminalHandle(flags, cwd, client),
+      run: getOptionalStringFlag(flags, 'run'),
+      route
+    })
+    printResult(
+      result,
+      json,
+      (r) => r.stopped ?? r.hold ?? `Recorded routing decision for ${r.task.id}.`
+    )
+  },
+  'orchestration pipeline-override': async ({ flags, client, cwd, json }) => {
+    const node = getRequiredStringFlag(flags, 'node')
+    const clear = flags.has('clear')
+    const rawAgent = getOptionalStringFlag(flags, 'agent')
+    const rawModel = getOptionalStringFlag(flags, 'model')
+    const rawEffort = getOptionalStringFlag(flags, 'effort')
+    const hasFields = rawAgent !== undefined || rawModel !== undefined || rawEffort !== undefined
+    if (clear && hasFields) {
+      throw new RuntimeClientError(
+        'invalid_argument',
+        '--clear cannot be combined with --agent, --model, or --effort.'
+      )
+    }
+    if (!clear && !hasFields) {
+      throw new RuntimeClientError(
+        'invalid_argument',
+        'Specify at least one of --agent, --model, --effort, or --clear.'
+      )
+    }
+    const normalizeClear = (value: string | undefined): string | null | undefined =>
+      value === undefined ? undefined : value === 'none' || value === 'default' ? null : value
+    const result = await callOrchestrationMutation<{
+      nodeId: string
+      override: PipelineNodeExecutionOverride | null
+      resolved: PipelineNodeExecution
+      updatedVisitTaskIds: string[]
+    }>(client, flags, 'orchestration.pipelineOverride', {
+      node,
+      ...(clear ? { clear: true } : {}),
+      ...(rawAgent !== undefined ? { agent: normalizeClear(rawAgent) } : {}),
+      ...(rawModel !== undefined ? { model: normalizeClear(rawModel) } : {}),
+      ...(rawEffort !== undefined ? { effort: normalizeClear(rawEffort) } : {}),
+      run: getOptionalStringFlag(flags, 'run'),
+      callerTerminalHandle: await resolveCoordinatorTerminalHandle(flags, cwd, client)
+    })
+    printResult(result, json, (r) => {
+      const updated = r.updatedVisitTaskIds.length
+        ? ` (updated ready visits: ${r.updatedVisitTaskIds.join(', ')})`
+        : ''
+      return `Node ${r.nodeId}: ${formatPipelineNodeExecution(r.resolved)}${updated}`
+    })
+  },
   'orchestration task-update': async ({ flags, client, cwd, json }) => {
     const hasStatus = flags.has('status')
     const hasNote = flags.has('note') || flags.has('note-file')

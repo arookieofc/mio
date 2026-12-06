@@ -1,4 +1,4 @@
-import { EditorState, type Extension } from '@codemirror/state'
+import { EditorState, Prec, type Extension } from '@codemirror/state'
 import { autocompletion, closeBrackets, closeBracketsKeymap } from '@codemirror/autocomplete'
 import { defaultKeymap, history, historyKeymap, indentWithTab } from '@codemirror/commands'
 import { bracketMatching, foldGutter, foldKeymap, indentOnInput } from '@codemirror/language'
@@ -14,6 +14,7 @@ import {
 import type { OpenIdeaEditorContext } from './openidea-editor-route'
 import { openIdeaInlayHints } from './openidea-inlay-hints'
 import { navigationDocument } from './openidea-navigation'
+import { replaceWithCompletion } from './openidea-completion'
 import { OpenIdeaEditorDocument } from './openidea-editor-document'
 import { createCodeLspSyncExtension } from './code-lsp-sync'
 import { createCodeNavigationExtension } from './code-navigation-extension'
@@ -72,6 +73,7 @@ export function createCodeIntelExtensionBundle(
     createCodeIntelligenceExtension(getContext, document),
     createCodeSignatureHelpExtension(getContext, document),
     autocompletion({ override: [createCodeCompletionSource(getContext, document)] }),
+    Prec.high(keymap.of([{ key: 'Tab', run: replaceWithCompletion }])),
     ...baseExtensions
   ]
 }

@@ -51,10 +51,14 @@ import { botSidebarVirtualScrollers } from './bot-sidebar-virtual-scroll'
 /** Lists bots from this computer and paired servers in the sidebar. */
 export function SidebarBotsSection({
   onOpenBot,
-  reorderable = false
+  reorderable = false,
+  standalone = false,
+  hidden = false
 }: {
   onOpenBot: () => void
   reorderable?: boolean
+  standalone?: boolean
+  hidden?: boolean
 }): React.JSX.Element {
   const t = useTranslate()
   const bots = useBots()
@@ -90,18 +94,18 @@ export function SidebarBotsSection({
   const listRef = useRef<HTMLDivElement>(null)
   // Search shows the list in place and nothing drags while it is open. Its toggle lives only in the
   // unfolded header, so a search always starts unfolded.
-  const search = useBotSidebarSearch({ listRef, savedEntries, onOpenBot })
+  const search = useBotSidebarSearch({ listRef, savedEntries, onOpenBot, standalone })
   const searchOpen = search.open
   // Only the saved order can be dragged, as for workspaces.
   const draggable = useAppStore((s) => s.botSidebarView.sortBy === 'manual') && !searchOpen
   const rows = useMemo(
-    () => entries.flatMap((entry) => (entry.kind === 'bot' ? [entry] : [])),
-    [entries]
+    () => (standalone ? [] : entries.flatMap((entry) => (entry.kind === 'bot' ? [entry] : []))),
+    [entries, standalone]
   )
   const hasEntries = savedEntries.length > 0
   // Folds even while empty, so the onboarding card can be put away. A fold landing mid-search
   // (another writer) still leaves the results showing until the search ends.
-  const collapsed = savedCollapsed && !searchOpen
+  const collapsed = !standalone && savedCollapsed && !searchOpen
   // The + menu unmounts with the folded header's controls; a fold it didn't see must not reopen it on unfold.
   if (collapsed && newMenuOpen) {
     setNewMenuOpen(false)
@@ -156,7 +160,13 @@ export function SidebarBotsSection({
     getScrollContainer: () => listRef.current
   })
   const listShown = !collapsed && entries.length > 0
-  const reveal = useBotsSidebarReveal(listRef, listShown, savedEntries, search.endForReveal)
+  const reveal = useBotsSidebarReveal(
+    listRef,
+    listShown,
+    savedEntries,
+    search.endForReveal,
+    standalone
+  )
   const handleRenameFromPreview = useCallback(
     (entryKey: string) => {
       setPendingRenameKey(entryKey)
@@ -187,28 +197,36 @@ export function SidebarBotsSection({
   return (
     // The sidebar's SidebarBotsSplit owns this section's height cap.
     // While searching it fills the held split, so the search area can center an empty result.
-    <div className={cn('flex min-h-0 flex-col', searchOpen && 'grow')}>
+    <div
+      className={cn('flex min-h-0 flex-col', standalone && 'flex-1', searchOpen && 'grow')}
+      hidden={hidden}
+      data-sidebar-bots-pane={standalone ? '' : undefined}
+    >
       {/* Each folded face is a button of its own above the shared fold button. */}
       <SidebarSectionHeader
         title={t('bots.section.title', 'Bots')}
         sectionId="bots"
         reorderable={reorderable}
-        fold={{
-          collapsed,
-          label: t(
-            'bots.section.summary',
-            '{{action}}, {{total}} bots, {{attention}} need you, {{unread}} unread, {{working}} working',
-            {
-              action: collapseLabel,
-              total: preview.total,
-              attention: preview.attention,
-              unread: preview.unread,
-              working: preview.working
-            }
-          ),
-          tooltip: collapseLabel,
-          onToggle: toggleBots
-        }}
+        fold={
+          standalone
+            ? undefined
+            : {
+                collapsed,
+                label: t(
+                  'bots.section.summary',
+                  '{{action}}, {{total}} bots, {{attention}} need you, {{unread}} unread, {{working}} working',
+                  {
+                    action: collapseLabel,
+                    total: preview.total,
+                    attention: preview.attention,
+                    unread: preview.unread,
+                    working: preview.working
+                  }
+                ),
+                tooltip: collapseLabel,
+                onToggle: toggleBots
+              }
+        }
         titleAccessory={
           !collapsed && collapseAll && !searchOpen ? (
             <BotsCollapseAllButton collapseAll={collapseAll} />

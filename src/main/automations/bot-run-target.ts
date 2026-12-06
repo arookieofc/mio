@@ -14,6 +14,7 @@ import {
 export type AutomationBotRunTarget = {
   ok: true
   cwd: string
+  connectionId?: string | null
   bot: Bot
   /** The bot's folder as a workspace key, which run history records. */
   workspaceId: string
@@ -55,6 +56,7 @@ export function resolveBotAutomationRunTarget(
   return {
     ok: true,
     cwd: folder.folderPath,
+    connectionId: folder.connectionId,
     // The run starts on the automation's own setup when it has one; the bot's identity stays.
     bot: setup.own ? botOnSetup(bot, setup) : bot,
     workspaceId: folderWorkspaceKey(folder.id),

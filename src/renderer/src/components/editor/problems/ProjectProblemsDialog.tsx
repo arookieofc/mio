@@ -1,5 +1,7 @@
+import type { WorkspacePanelRequest } from '../workspace-panel/workspace-panel-state'
 import { ProblemList } from './ProblemList'
 import { useEffect, useState } from 'react'
+import { SecuritySurface } from '@/components/ui/security-surface'
 import { Button } from '@/components/ui/button'
 import {
   Dialog,
@@ -45,7 +47,7 @@ export default function ProjectProblemsDialog() {
         }
       }}
     >
-      <DialogContent size="list" showCloseButton phoneSheet scrollable>
+      <DialogContent surface="security" size="list" showCloseButton phoneSheet scrollable>
         <DialogHeader>
           <DialogTitle>{t('projectProblems.title', 'Workspace problems')}</DialogTitle>
           <DialogDescription>
@@ -91,21 +93,25 @@ async function openProblemSource(
     ? resolveRuntimePath(workspace.root, relativePath)
     : `${workspace.root.replace(/\/$/, '')}/${relativePath}`
   openEditorSource(filePath, line, column, workspace)
-  useAppStore.getState().closeModal()
+  client.finishNavigation()
   return true
 }
 
-function WorkspaceProblems({
+export function WorkspaceProblems({
   taskRun,
+  panel,
   hostId,
   worktreeId
 }: {
+  panel?: WorkspacePanelRequest
   taskRun?: string
   hostId: ExecutionHostId
   worktreeId: string
 }) {
   const t = useTranslate()
-  const [client] = useState(() => editorWorkspaceClient(worktreeId, hostId, 'project-problems'))
+  const [client] = useState(() =>
+    editorWorkspaceClient(worktreeId, hostId, 'project-problems', panel)
+  )
   const [tasks, setTasks] = useState<TaskProblemPage>()
   const [taskOffset, setTaskOffset] = useState(0)
   const [taskSeverity, setTaskSeverity] = useState<WorkspaceProblem['severity']>()
@@ -210,9 +216,11 @@ function WorkspaceProblems({
     <div className="flex min-w-0 flex-col gap-3">
       <div className="flex flex-wrap items-center gap-2">
         {page?.restrictedRoot ? (
-          <Button size="sm" disabled={busy} onClick={() => void act('trust')}>
-            {t('projectRun.trust', 'Trust this project')}
-          </Button>
+          <SecuritySurface>
+            <Button size="sm" disabled={busy} onClick={() => void act('trust')}>
+              {t('projectRun.trust', 'Trust this project')}
+            </Button>
+          </SecuritySurface>
         ) : running ? (
           <Button
             size="sm"
@@ -249,10 +257,12 @@ function WorkspaceProblems({
         </p>
       )}
       {page?.restrictedRoot && (
-        <p className="break-all text-sm">
-          {t('projectProblems.trust', 'Trust this directory to run its language servers.')}{' '}
-          <code>{page.restrictedRoot}</code>
-        </p>
+        <SecuritySurface>
+          <p className="break-all text-sm">
+            {t('projectProblems.trust', 'Trust this directory to run its language servers.')}{' '}
+            <code>{page.restrictedRoot}</code>
+          </p>
+        </SecuritySurface>
       )}
       {tasks && (tasks.total > 0 || taskRun || tasks.active) && (
         <section className="flex min-w-0 flex-col gap-2 border-t border-border pt-3">

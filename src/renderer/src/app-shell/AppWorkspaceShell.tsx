@@ -1,4 +1,4 @@
-import { memo, Suspense, useCallback, useRef } from 'react'
+import { memo, Suspense, useCallback, useRef, useState } from 'react'
 import { lazyWithRetry as lazy } from '@/app-shell/startup/lazy-with-retry'
 import { useTranslate } from '@/i18n/use-translate'
 import { useAppStore } from '@/store/index'
@@ -9,7 +9,7 @@ import { pendingCreationOpensNativeChat } from '@/lib/workspace/creation/pending
 import { showsFloatingRightSidebarToggle } from '@/components/right-sidebar/visibility/right-sidebar-visibility'
 import Sidebar from '../components/sidebar/index'
 import { AppRail } from '../components/app-rail/AppRail'
-import { APP_RAIL_WIDTH } from '../components/app-rail/app-rail-layout'
+import { AppRailPopupSide } from '../components/app-rail/app-rail-popup-side'
 import RightSidebar from '../components/right-sidebar/RightSidebar'
 import { RecoverableRenderErrorBoundary } from '../components/error-boundaries/RecoverableRenderErrorBoundary'
 import { FloatingTerminalToggleButton } from '../components/floating-terminal/trigger/FloatingTerminalToggleButton'
@@ -17,6 +17,7 @@ import { TerminalWorkbenchContainer } from '../components/terminal/workbench/Ter
 import type { VirtualizedScrollAnchor } from '../lib/list-interaction/virtualized-scrolling/useVirtualizedScrollAnchor'
 import { TitlebarLeftControls } from './chrome/TitlebarLeftControls'
 import { AppShellLeftColumn } from './chrome/AppShellLeftColumn'
+import { useNarrowWorkspaceSidebars } from './chrome/use-narrow-workspace-sidebars'
 import { useRailPageFocusRecovery } from './chrome/use-rail-page-focus-recovery'
 import { RightSidebarToggle } from './chrome/RightSidebarToggle'
 import { TitlebarMainStrip } from './chrome/TitlebarMainStrip'
@@ -26,6 +27,9 @@ import type { FloatingWorkspacePanelState } from '../components/floating-termina
 // Skips the shell render each workspace switch causes; its props only change on toggle.
 const MemoFloatingTerminalToggleButton = memo(FloatingTerminalToggleButton)
 
+const WorkspaceBottomPanel = lazy(
+  () => import('../components/editor/workspace-panel/WorkspaceBottomPanel')
+)
 const Landing = lazy(() => import('../components/onboarding/landing/Landing'))
 const WorktreeCreationPanel = lazy(
   () => import('../components/worktree-creation/WorktreeCreationPanel')
@@ -162,7 +166,9 @@ function ActivePage({ layout }: { layout: AppChromeLayout }): React.JSX.Element 
       {activeView === 'terminal' && creationLayoutActive && activePendingCreationId ? (
         <PendingCreationSurface
           creationId={activePendingCreationId}
-          reserveCollapsedSidebarHeaderSpace={layout.leftTitlebarChromeLayout.isFloating}
+          reserveCollapsedSidebarHeaderSpace={
+            layout.headerOverTools || layout.leftTitlebarChromeLayout.isFloating
+          }
         />
       ) : null}
       {activeView === 'terminal' && !hasActiveWorktree && !creationLayoutActive ? (
@@ -178,6 +184,8 @@ export function AppWorkspaceShell(props: {
 }): React.JSX.Element {
   const t = useTranslate()
   const { layout, floatingWorkspace } = props
+  const shellRef = useRef<HTMLDivElement>(null)
+  useNarrowWorkspaceSidebars(shellRef, layout.headerOverTools)
   const titlebarLeftControls = <TitlebarLeftControls layout={layout} />
   const pageColumnRef = useRef<HTMLDivElement | null>(null)
   useRailPageFocusRecovery(pageColumnRef)
@@ -193,7 +201,9 @@ export function AppWorkspaceShell(props: {
     () => setOpenWithFocus((open) => !open),
     [setOpenWithFocus]
   )
-  const toolsOnLeft = layout.toolsSidebarSide === 'left'
+  const toolsOnLeft = layout.toolsOnLeft
+  const [leftToolsDock, setLeftToolsDock] = useState<HTMLDivElement | null>(null)
+  const [rightToolsDock, setRightToolsDock] = useState<HTMLDivElement | null>(null)
   const toolsSidebar = layout.showRightSidebarControls ? (
     <RecoverableRenderErrorBoundary
       boundaryId="right-sidebar"
@@ -210,8 +220,9 @@ export function AppWorkspaceShell(props: {
       )}
     >
       <RightSidebar
-        side={layout.toolsSidebarSide}
-        reserveTitlebarSpace={toolsOnLeft && layout.leftTitlebarChromeLayout.isFloating}
+        defaultSide={layout.toolsSidebarSide}
+        leftDock={leftToolsDock}
+        rightDock={rightToolsDock}
       />
     </RecoverableRenderErrorBoundary>
   ) : null
@@ -229,9 +240,32 @@ export function AppWorkspaceShell(props: {
       )}
     >
       <div
+        ref={shellRef}
+        data-tool-workspace=""
         className="flex flex-row flex-1 min-h-0 overflow-hidden"
         data-rail-page-active={layout.listHiddenByRailPage ? '' : undefined}
       >
+        <div data-left-tool-column="" className="relative flex min-h-0 shrink-0">
+          {layout.headerOverTools && layout.leftTitlebarChromeLayout.shouldMount ? (
+            <div
+              className={`titlebar-left absolute top-0 left-0 z-10${
+                !layout.leftToolsPanelOpen
+                  ? ' titlebar-left-floating w-max border-r border-border'
+                  : ' right-0 min-w-max border-r border-border'
+              }`}
+            >
+              {titlebarLeftControls}
+            </div>
+          ) : null}
+          <div
+            ref={setLeftToolsDock}
+            className={`relative flex min-h-0 shrink-0${
+              layout.headerOverTools && layout.leftTitlebarChromeLayout.shouldMount
+                ? ' bg-sidebar pt-(--app-header-height)'
+                : ''
+            }`}
+          />
+        </div>
         {/* Keep the non-workspace titlebar from spanning the right sidebar. */}
         <div className="flex flex-col flex-1 min-w-0 min-h-0">
           {/* Workspace tab groups reach the top; other pages retain the titlebar. */}
@@ -242,9 +276,9 @@ export function AppWorkspaceShell(props: {
                 // Why: a rail page lays the left segment out as Workspaces does for the saved state, so Back/Forward
                 // keep their x across the switch; untinted, because the list itself is not on screen.
                 style={
-                  layout.listHiddenByRailPage && layout.savedSidebarOpen
+                  !toolsOnLeft && layout.listHiddenByRailPage && layout.savedSidebarOpen
                     ? {
-                        width: APP_RAIL_WIDTH + layout.sidebarWidth,
+                        width: layout.sidebarWidth,
                         alignSelf: 'stretch',
                         marginRight: 0
                       }
@@ -256,19 +290,14 @@ export function AppWorkspaceShell(props: {
               {titlebarMainStrip}
             </div>
           ) : null}
-          <div className="flex flex-row flex-1 min-h-0 overflow-hidden">
+          <div
+            className={`flex flex-1 min-h-0 overflow-hidden ${toolsOnLeft ? 'flex-row-reverse' : 'flex-row'}`}
+          >
             <AppShellLeftColumn
               layout={layout}
               titlebarLeftControls={titlebarLeftControls}
-              rail={
-                <AppRail
-                  listVisible={layout.showSidebar && layout.sidebarOpen}
-                  style={layout.leftSidebarStyle}
-                />
-              }
               list={<WorktreeSidebar layout={layout} scrollRefs={sidebarScrollRefs} />}
             />
-            {toolsOnLeft ? toolsSidebar : null}
             <div
               className="flex flex-col flex-1 min-w-0 min-h-0 overflow-hidden"
               data-workspace-shell-content=""
@@ -279,20 +308,22 @@ export function AppWorkspaceShell(props: {
               ) : null}
               <div className="relative flex flex-1 min-w-0 min-h-0 overflow-hidden">
                 {/* Match the open sidebar header’s alignment to prevent toggle jitter. */}
-                {!toolsOnLeft && showsFloatingRightSidebarToggle(layout) && (
-                  <div
-                    className="absolute top-0 z-10 flex h-(--app-header-height) items-center"
-                    style={
-                      {
-                        // Why: --window-controls-width keeps the toggle clear of the fixed window-controls overlay (138px on custom chrome, 0px otherwise); no internal spacer — one would cover the pane-actions Ellipsis button with an unclickable div.
-                        right: 'var(--window-controls-width)',
-                        WebkitAppRegion: 'no-drag'
-                      } as React.CSSProperties
-                    }
-                  >
-                    <RightSidebarToggle />
-                  </div>
-                )}
+                {layout.showToolsSidebarToggle &&
+                  !toolsOnLeft &&
+                  showsFloatingRightSidebarToggle(layout) && (
+                    <div
+                      className="absolute top-0 z-10 flex h-(--app-header-height) items-center"
+                      style={
+                        {
+                          // Why: --window-controls-width keeps the toggle clear of the fixed window-controls overlay (138px on custom chrome, 0px otherwise); no internal spacer — one would cover the pane-actions Ellipsis button with an unclickable div.
+                          right: 'var(--window-controls-width)',
+                          WebkitAppRegion: 'no-drag'
+                        } as React.CSSProperties
+                      }
+                    >
+                      <RightSidebarToggle />
+                    </div>
+                  )}
                 <div
                   ref={pageColumnRef}
                   data-app-page-column=""
@@ -338,11 +369,27 @@ export function AppWorkspaceShell(props: {
                   />
                 ) : null}
               </div>
+              {layout.toolsOnLeft && layout.workspaceChromeActive && (
+                <Suspense fallback={null}>
+                  <WorkspaceBottomPanel />
+                </Suspense>
+              )}
             </div>
           </div>
         </div>
-        {/* Retain the shell for stable layout while heavy panels disconnect; tasks can unmount it. */}
-        {toolsOnLeft ? null : toolsSidebar}
+        <div ref={setRightToolsDock} className="relative flex min-h-0 shrink-0" />
+        {toolsSidebar}
+        {layout.appRailVisible ? (
+          <div className="flex min-h-0 shrink-0 flex-col">
+            <div aria-hidden className="titlebar shrink-0" />
+            <AppRailPopupSide.Provider value="left">
+              <AppRail
+                listVisible={layout.showSidebar && layout.sidebarOpen}
+                style={layout.leftSidebarStyle}
+              />
+            </AppRailPopupSide.Provider>
+          </div>
+        ) : null}
       </div>
     </RecoverableRenderErrorBoundary>
   )

@@ -6,6 +6,10 @@ import type { AutomationListItem } from '../../shared/automations/ownership/auto
 import type { AutomationOwnerPrecondition } from '../../shared/automations/ownership/automation-owner-precondition'
 import { getAutomationLegacyRepoId } from '../../shared/automations/history/automation-run-identity'
 import { formatAutomationPrecheckTimeout } from '../../shared/automations/launch/automation-precheck'
+import {
+  formatPipelineNodeOverridesSummary,
+  formatPipelineShowLines
+} from '../../shared/automations/pipeline-node-execution'
 import { formatAutomationSchedule } from '../../shared/automations/scheduling/automation-schedules'
 import { hasAutomationSchedule } from '../../shared/automation-event-triggers'
 import {
@@ -175,6 +179,7 @@ export function formatAutomationShow(result: AutomationShowPayload): string {
       ? [formatRunsInChat(automation) ?? `runs in: ${automation.bot.runsIn}`]
       : []),
     ...(automation.once ? [`once: ${formatOnce(automation)}`] : []),
+    ...(automation.pipeline ? formatPipelineShowLines(automation.pipeline.nodes) : []),
     ...(hasAutomationSchedule(automation)
       ? [`schedule: ${formatAutomationSchedule(automation.rrule)}`, `rrule: ${automation.rrule}`]
       : [`schedule: none${automation.on?.length ? ' (runs on events)' : ''}`]),
@@ -270,6 +275,10 @@ export function formatAutomationRun(
     `id: ${result.run.id}`,
     `automationId: ${result.run.automationId}`,
     `title: ${result.run.title}`,
+    ...(result.run.orchestrationRunId ? [`Orchestration: ${result.run.orchestrationRunId}`] : []),
+    ...(result.run.pipelineNodeOverrides && Object.keys(result.run.pipelineNodeOverrides).length > 0
+      ? [`nodeOverrides: ${formatPipelineNodeOverridesSummary(result.run.pipelineNodeOverrides)}`]
+      : []),
     `status: ${result.run.status}`,
     `trigger: ${result.run.trigger}`,
     `scheduledFor: ${new Date(result.run.scheduledFor).toISOString()}`,
@@ -312,7 +321,7 @@ export function formatAutomationRuns(result: { runs: AutomationRun[] }): string 
   return result.runs
     .map(
       (run) =>
-        `${run.id}  ${run.automationId}  ${run.status}  ${run.trigger}  ${new Date(run.scheduledFor).toISOString()}\n${run.title}${run.precheckResult ? `\nprecheck: ${formatAutomationRunPrecheck(run)}` : ''}${run.error ? `\nerror: ${run.error}` : ''}`
+        `${run.id}  ${run.automationId}  ${run.status}  ${run.trigger}  ${new Date(run.scheduledFor).toISOString()}\n${run.title}${run.orchestrationRunId ? `\norchestrationRunId: ${run.orchestrationRunId}` : ''}${run.orchestrationRunId && run.chatSessionId ? `\ncoordinator: ${run.chatSessionId}` : ''}${run.coordinatorTurnCompletedAt ? `\ncoordinatorTurnCompletedAt: ${new Date(run.coordinatorTurnCompletedAt).toISOString()}` : ''}${run.precheckResult ? `\nprecheck: ${formatAutomationRunPrecheck(run)}` : ''}${run.error ? `\nerror: ${run.error}` : ''}`
     )
     .join('\n\n')
 }

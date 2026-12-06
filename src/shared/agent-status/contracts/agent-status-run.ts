@@ -2,7 +2,7 @@ import { isRecord } from '../../validation/is-record'
 import {
   isAgentHookSource,
   type AgentHookSource
-} from '../../agent-hook-listener/transport/agent-hook-relay'
+} from '../../agent-hook-listener/agent-hook-source'
 import type { AgentProviderSessionKey } from '../../agent-session/lifecycle/agent-session-resume'
 import { hasOnlyKeys } from '../agent-status-record-keys'
 

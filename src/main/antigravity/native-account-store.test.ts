@@ -244,6 +244,40 @@ describe('protected Antigravity account snapshots', () => {
     }
   )
 
+  it('allows ready host-key sealing while still refusing unsealed miod states', async () => {
+    const h = harness()
+    await h.service.addCurrentAccount()
+    const path = join(dir, 'host-key-vault')
+    const store = createEncryptedAntigravityAccountStore(path)
+    setSecretStore({
+      isEncryptionAvailable: () => true,
+      describeProtectionGap: () => 'host key kept beside credentials',
+      describeSealing: () => ({ kind: 'host-key', warning: 'host key kept beside credentials' }),
+      encryptString: (value) => Buffer.from(`sealed:${Buffer.from(value).toString('base64')}`),
+      decryptString: (value) => Buffer.from(value.toString().slice(7), 'base64').toString()
+    })
+    await store.write(h.getVault())
+    expect(await store.read()).toEqual(h.getVault())
+
+    const before = readFileSync(path)
+    setSecretStore({
+      isEncryptionAvailable: () => true,
+      describeProtectionGap: () => 'key not loaded yet',
+      describeSealing: () => ({ kind: 'none', reason: 'key not loaded yet' }),
+      encryptString: () => {
+        throw new Error('must not encrypt')
+      },
+      decryptString: () => {
+        throw new Error('must not decrypt')
+      }
+    })
+    await expect(store.write({ accounts: [], selectedAccountId: null })).rejects.toThrow(
+      'Protected secret storage'
+    )
+    await expect(store.read()).rejects.toThrow('Protected secret storage')
+    expect(readFileSync(path).equals(before)).toBe(true)
+  })
+
   it('keeps the selected account launchable across refreshes and a verified grant rotation', async () => {
     const h = harness()
     const store = createEncryptedAntigravityAccountStore(join(dir, 'vault'))

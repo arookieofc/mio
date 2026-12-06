@@ -28,7 +28,7 @@ describe('tauri elevation restart', () => {
 
   it('restarts the owned daemon when the marker was taken and the token is elevated', async () => {
     const { globals, invoke } = installTauriHost((command) => {
-      if (command === 'poc_take_elevation_restart_request') {
+      if (command === 'mio_take_elevation_restart_request') {
         return true
       }
       throw new Error(`unexpected native call: ${command}`)
@@ -37,7 +37,7 @@ describe('tauri elevation restart', () => {
     callRuntimeResult.mockResolvedValue({ killedCount: 1 })
     const { consumeElevationRestartRequest } = await import('./tauri-native-elevation-restart')
     await expect(consumeElevationRestartRequest()).resolves.toBeUndefined()
-    expect(invoke).toHaveBeenCalledWith('poc_take_elevation_restart_request', undefined)
+    expect(invoke).toHaveBeenCalledWith('mio_take_elevation_restart_request', undefined)
     expect(getWindowsAdministratorStatus).toHaveBeenCalled()
     expect(callRuntimeResult).toHaveBeenCalledWith('terminalDaemon.restart')
   })
@@ -47,7 +47,7 @@ describe('tauri elevation restart', () => {
     const { getWindowsAdministratorStatus } = installStatusStub(globals, true)
     const { consumeElevationRestartRequest } = await import('./tauri-native-elevation-restart')
     await expect(consumeElevationRestartRequest()).resolves.toBeUndefined()
-    expect(invoke).toHaveBeenCalledWith('poc_take_elevation_restart_request', undefined)
+    expect(invoke).toHaveBeenCalledWith('mio_take_elevation_restart_request', undefined)
     expect(getWindowsAdministratorStatus).not.toHaveBeenCalled()
     expect(callRuntimeResult).not.toHaveBeenCalled()
   })

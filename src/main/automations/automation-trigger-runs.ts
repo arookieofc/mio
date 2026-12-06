@@ -1,5 +1,12 @@
 import type { Automation } from '../../shared/automations/automation-definition'
-import type { AutomationRun } from '../../shared/automations/history/automation-run'
+import {
+  isFinalAutomationRunStatus,
+  type AutomationRun
+} from '../../shared/automations/history/automation-run'
+import {
+  githubWorkflowIssueFromUrl,
+  type GitHubWorkflowIssue
+} from '../../shared/automations/github-workflow-gate'
 import { runHasEvent, type AutomationRunEvent } from '../../shared/automation-event-triggers'
 import type { Store } from '../persistence/loading-store/store'
 import type { AutomationRunWriter } from './run-history/run-writer'
@@ -20,6 +27,10 @@ export type AutomationOnceEffects = {
 export type AutomationTriggerRunContext = {
   store: Pick<Store, 'listAutomations' | 'listAutomationRuns' | 'getLatestAutomationOccurrence'>
   runs: AutomationRunWriter
+  createDispatchableRun(
+    target: AutomationRunTargetResult,
+    ...args: Parameters<AutomationRunWriter['createRun']>
+  ): Promise<AutomationRun>
   /** The wait the wake gate imposed before this scheduler pass. */
   wakeGateDelayMs: number
   /** The automation's dispatch lane; the operation must not dispatch itself. */
@@ -70,7 +81,7 @@ export async function runScheduledOccurrence(
     return
   }
 
-  const run = await ctx.runs.createRun(automation, scheduledFor)
+  const run = await ctx.createDispatchableRun(target, automation, scheduledFor)
   ctx.launch(automation, run, target, () => ctx.runs.advanceNextRun(automation.id, now))
 }
 
@@ -104,10 +115,6 @@ export async function runForEvent(
   event: AutomationRunEvent,
   gate?: EventRunOptions
 ): Promise<AutomationRun | null> {
-  if (gate && 'inTurn' in gate) {
-    return await recordRunInTurn(ctx, automationId, event, gate.inTurn)
-  }
-  // Admit one event at a time, so two on one subject cannot both miss the run to fold into.
   const admitted = await ctx.inLane(automationId, () => admitEvent(ctx, automationId, event, gate))
   if (!admitted?.launch) {
     return admitted?.run ?? null
@@ -119,15 +126,45 @@ async function admitEvent(
   ctx: AutomationTriggerRunContext,
   automationId: string,
   event: AutomationRunEvent,
-  gate: EventStartGate | undefined
+  gate: EventRunOptions | undefined
 ): Promise<EventAdmission | null> {
   const automation = takingAutomation(ctx.store, automationId, event)
-  // A wait whose run started, on an event or its deadline, takes nothing more.
-  if (!automation || (automation.once && onceClaimed(ctx.store.listAutomationRuns(automationId)))) {
+  if (!automation) {
     return null
   }
-  const seen = eventRun(ctx.store, automationId, event)
-  const folded = seen ?? (await ctx.runs.foldEvent(automationId, event))
+  if (gate && 'inTurn' in gate && !automation.pipeline) {
+    if (eventRun(ctx.store, automationId, event)) {
+      return null
+    }
+    const run = await ctx.runs.createRun(automation, event.occurredAt, 'event', event)
+    const chat = gate.inTurn
+    return {
+      run: await ctx.runs.updateRun({
+        runId: run.id,
+        status: 'completed',
+        handledInTurn: true,
+        ...(chat
+          ? { sessionKind: 'chat', chatSessionId: chat.sessionId, workspaceId: chat.worktreeId }
+          : {})
+      })
+    }
+  }
+  // A wait whose run started, on an event or its deadline, takes nothing more.
+  if (automation.once && onceClaimed(ctx.store.listAutomationRuns(automationId))) {
+    return null
+  }
+  const issue =
+    automation.pipeline && event.source === 'github' && githubWorkflowIssueFromUrl(event.url)
+  const seen =
+    eventRun(ctx.store, automationId, event) ??
+    (issue
+      ? activeGitHubWorkflowRun(
+          ctx.store.listAutomationRuns(automationId).filter((run) => run.manualGitHubIssue),
+          issue
+        )
+      : undefined)
+  const folded =
+    seen ?? (automation.pipeline ? null : await ctx.runs.foldEvent(automationId, event))
   if (folded) {
     return { run: folded }
   }
@@ -144,11 +181,13 @@ async function admitEvent(
   if (repeated) {
     return { run: repeated }
   }
-  const reserved = refusal || !gate ? null : await gate.reserve(automation)
+  const startGate = gate && 'reserve' in gate ? gate : undefined
+  const reserved = refusal || !startGate ? null : await startGate.reserve(automation)
   if (reserved && !('event' in reserved)) {
     return null
   }
-  const run = await ctx.runs.createRun(
+  const run = await ctx.createDispatchableRun(
+    target,
     automation,
     scheduledFor,
     'event',
@@ -156,7 +195,7 @@ async function admitEvent(
     reserved?.runId
   )
   if (reserved) {
-    gate?.created(run)
+    startGate?.created(run)
   }
   return { run, launch: { automation, target } }
 }
@@ -186,31 +225,20 @@ export function eventRun(
     .find((run) => run.trigger === 'event' && runHasEvent(run, event.key))
 }
 
-/**
- * An event a bot's conversation turn ran instead of a run of its own: recorded in the automation's
- * history as handled there, so a resend of it starts nothing. Null once the automation no longer
- * takes it, or another run already has it.
- */
-async function recordRunInTurn(
-  ctx: Pick<AutomationTriggerRunContext, 'store' | 'runs' | 'inLane'>,
-  automationId: string,
-  event: AutomationRunEvent,
-  chat: EventInTurn['inTurn']
-): Promise<AutomationRun | null> {
-  return await ctx.inLane(automationId, async () => {
-    const automation = takingAutomation(ctx.store, automationId, event)
-    if (!automation || eventRun(ctx.store, automationId, event)) {
-      return null
-    }
-    const run = await ctx.runs.createRun(automation, event.occurredAt, 'event', event)
-    return await ctx.runs.updateRun({
-      runId: run.id,
-      status: 'completed',
-      handledInTurn: true,
-      ...(chat
-        ? { sessionKind: 'chat', chatSessionId: chat.sessionId, workspaceId: chat.worktreeId }
-        : {})
-    })
+export function activeGitHubWorkflowRun(
+  runs: readonly AutomationRun[],
+  issue: GitHubWorkflowIssue
+): AutomationRun | undefined {
+  return runs.find((run) => {
+    const source =
+      run.manualGitHubIssue ??
+      (run.event?.source === 'github' && githubWorkflowIssueFromUrl(run.event.url))
+    return (
+      source &&
+      source.repository === issue.repository &&
+      source.number === issue.number &&
+      !isFinalAutomationRunStatus(run.status)
+    )
   })
 }
 

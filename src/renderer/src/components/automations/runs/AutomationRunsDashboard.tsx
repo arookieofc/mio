@@ -31,13 +31,16 @@ import {
   type AutomationRunsStatusFilter
 } from './automation-runs-dashboard-model'
 import { AutomationRunsTable } from './AutomationRunsTable'
+import { activeWorkflowDecision } from '../../../../../shared/automations/pipeline-run-summary'
+import { WorkflowDecisionQueue } from './WorkflowDecisionQueue'
 
 const STATUS_LABELS: Record<AutomationRunsStatusFilter, { key: string; fallback: string }> = {
   all: { key: 'allStatuses', fallback: 'All statuses' },
   successful: { key: 'successful', fallback: 'Successful' },
   failed: { key: 'failed', fallback: 'Failed' },
   active: { key: 'active', fallback: 'In progress' },
-  skipped: { key: 'skipped', fallback: 'Skipped' }
+  skipped: { key: 'skipped', fallback: 'Skipped' },
+  decision: { key: 'decision', fallback: 'Needs a decision' }
 }
 
 function SummaryCard({ label, value }: { label: string; value: number }): React.JSX.Element {
@@ -102,8 +105,15 @@ export function AutomationRunsDashboard({
     [entries, hostKeys]
   )
   const visibleEntries = useMemo(
-    () => filterAutomationRunsDashboardEntries({ entries, status, query: deferredQuery, hostKeys }),
-    [deferredQuery, entries, hostKeys, status]
+    () =>
+      filterAutomationRunsDashboardEntries({
+        entries,
+        status,
+        query: deferredQuery,
+        hostKeys,
+        now
+      }),
+    [deferredQuery, entries, hostKeys, now, status]
   )
   const counts = useMemo(() => countAutomationRunOutcomes(hostEntries, now), [hostEntries, now])
   const visibleFailures = failures.filter(
@@ -165,10 +175,12 @@ export function AutomationRunsDashboard({
                     >
                       {Object.entries(STATUS_LABELS).map(([value, label]) => (
                         <DropdownMenuRadioItem key={value} value={value}>
-                          {t(
-                            `auto.components.automations.AutomationRunsDashboard.status.${label.key}`,
-                            label.fallback
-                          )}
+                          {value === 'decision'
+                            ? t('automations.pipeline.queue.filter', 'Needs a decision')
+                            : t(
+                                `auto.components.automations.AutomationRunsDashboard.status.${label.key}`,
+                                label.fallback
+                              )}
                         </DropdownMenuRadioItem>
                       ))}
                     </DropdownMenuRadioGroup>
@@ -205,6 +217,18 @@ export function AutomationRunsDashboard({
       />
       <RailPageNotice>{notice}</RailPageNotice>
       <RailPageBody>
+        {status === 'all' &&
+          !deferredQuery &&
+          hostEntries.some((entry) => activeWorkflowDecision(entry.run.workflowSummary, now)) && (
+            <div className={cn('mt-3', RAIL_PAGE_GUTTER_X)}>
+              <WorkflowDecisionQueue
+                entries={hostEntries}
+                now={now}
+                onOpenRun={onOpenRun}
+                showAll={() => setStatus('decision')}
+              />
+            </div>
+          )}
         <div
           className={cn('my-3 grid shrink-0 grid-cols-2 gap-2 md:grid-cols-4', RAIL_PAGE_GUTTER_X)}
         >

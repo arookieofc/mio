@@ -7,6 +7,7 @@ import {
   useMenuHeldInPlace,
   type AppRailCustomizeRow
 } from './app-rail-menu-focus'
+import { AppRailPopupSide } from './app-rail-popup-side'
 
 /** One checkbox row per rail page; toggling keeps the menu open so several can change in one visit. */
 export function AppRailCustomizeRows({
@@ -47,10 +48,11 @@ export function AppRailCustomizeMenuContent({
   rows: readonly AppRailCustomizeRow[]
   triggerRef: React.RefObject<HTMLButtonElement | null>
 }): React.JSX.Element {
+  const popupSide = React.useContext(AppRailPopupSide)
   const heldInPlace = useMenuHeldInPlace(open, triggerRef, rows)
   return (
     <DropdownMenuContent
-      side="right"
+      side={popupSide}
       align="start"
       sideOffset={8}
       {...heldInPlace}

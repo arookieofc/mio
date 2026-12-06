@@ -1,17 +1,57 @@
 name: Mio desktop release
 
 on:
-  workflow_dispatch:
+  push:
+    tags:
+      - '[vV][0-9]+.[0-9]+.[0-9]+'
 
 permissions:
   contents: read
 
 concurrency:
-  group: mio-desktop-release
+  group: mio-desktop-release-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
+  release-version:
+    if: >-
+      github.repository == 'arookieofc/mio' && github.ref_type == 'tag' &&
+      github.event.created && !github.event.deleted
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - name: Validate desktop release tag and source
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          node --input-type=module <<'NODE'
+          import { readFileSync } from 'node:fs'
+          import { DESKTOP_STABLE_TAG } from './config/scripts/release/versioning/release-tag-patterns.mjs'
+
+          const tag = process.env.GITHUB_REF_NAME
+          const { version } = JSON.parse(readFileSync('package.json', 'utf8'))
+          if (!DESKTOP_STABLE_TAG.test(tag) || tag.slice(1) !== version) {
+            throw new Error(`Release tag ${tag} must match package.json version ${version}`)
+          }
+          NODE
+
+          commit="$(git rev-parse HEAD)"
+          status="$(gh api "repos/$GITHUB_REPOSITORY/compare/$commit...main?per_page=1" --jq .status)"
+          if [[ "$status" != ahead && "$status" != identical ]]; then
+            echo "::error::The release tag must point to a commit on main."
+            exit 1
+          fi
+
   ide-service:
+    needs: release-version
     strategy:
       fail-fast: false
       matrix: &desktop-matrix
@@ -29,6 +69,7 @@ jobs:
     steps:
       - uses: actions/checkout@v6
         with:
+          ref: ${{ github.sha }}
           persist-credentials: false
       - uses: dtolnay/rust-toolchain@stable
       - uses: ./.github/actions/install-node-dependencies
@@ -52,6 +93,7 @@ jobs:
     steps:
       - uses: actions/checkout@v6
         with:
+          ref: ${{ github.sha }}
           persist-credentials: false
       - uses: dtolnay/rust-toolchain@stable
       - if: runner.os == 'Linux'
@@ -68,7 +110,8 @@ jobs:
           path: out/openidea-release
           merge-multiple: true
       - name: Pin IDE downloads and reuse this platform's executable
-        run: node config/scripts/miod-distribution/prebuilds/package-openidea-release.mjs prepare-desktop out/openidea-release
+        shell: bash
+        run: node config/scripts/miod-distribution/prebuilds/package-openidea-release.mjs prepare-desktop out/openidea-release "$GITHUB_REF_NAME"
       - uses: ./.github/actions/install-mobile-dependencies
       - if: runner.os == 'Windows'
         uses: ./.github/actions/prepare-windows-cli-launcher
@@ -77,8 +120,10 @@ jobs:
       - if: runner.os == 'Linux'
         name: Keep bundled runtime binaries intact
         run: echo 'NO_STRIP=1' >> "$GITHUB_ENV"
+      - if: runner.os == 'Windows'
+        uses: ./.github/actions/restore-codex-niubash
       - name: Build signed desktop update
-        run: pnpm exec tauri build --verbose --ci --config tauri-poc/src-tauri/tauri.conf.json --config tauri-poc/updater-release.json --bundles ${{ matrix.bundles }}
+        run: pnpm exec tauri build --verbose --ci --config tauri/src-tauri/tauri.conf.json --config tauri/updater-release.json --bundles ${{ matrix.bundles }}
         env:
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
@@ -87,12 +132,12 @@ jobs:
           name: ${{ matrix.platform }}
           if-no-files-found: error
           path: |
-            tauri-poc/src-tauri/target/release/bundle/nsis/*-setup.exe*
-            tauri-poc/src-tauri/target/release/bundle/macos/*.app.tar.gz*
-            tauri-poc/src-tauri/target/release/bundle/dmg/*.dmg
-            tauri-poc/src-tauri/target/release/bundle/appimage/*.AppImage*
+            tauri/src-tauri/target/release/bundle/nsis/*-setup.exe*
+            tauri/src-tauri/target/release/bundle/macos/*.app.tar.gz*
+            tauri/src-tauri/target/release/bundle/dmg/*.dmg
+            tauri/src-tauri/target/release/bundle/appimage/*.AppImage*
 
-  draft:
+  publish:
     needs: build
     runs-on: ubuntu-24.04
     permissions:
@@ -100,6 +145,7 @@ jobs:
     steps:
       - uses: actions/checkout@v6
         with:
+          ref: ${{ github.sha }}
           persist-credentials: false
       - uses: actions/download-artifact@v4
         with:
@@ -110,11 +156,17 @@ jobs:
           pattern: ide-*
           path: ide-packages
           merge-multiple: true
-      - name: Create signed update manifest and draft release
+      - name: Publish signed release for the pushed tag
         env:
           GH_TOKEN: ${{ github.token }}
+        shell: bash
         run: |
-          node tauri-poc/scripts/write-update-manifest.mjs artifacts
-          tag="v$(node -p 'require("./package.json").version')"
+          tag="$GITHUB_REF_NAME"
+          git fetch --no-tags --depth=1 origin "$GITHUB_REF"
+          if [[ "$(git rev-parse 'FETCH_HEAD^{commit}')" != "$(git rev-parse HEAD)" ]]; then
+            echo "::error::The release tag moved after the build started."
+            exit 1
+          fi
+          node tauri/scripts/write-update-manifest.mjs artifacts "$tag"
           mapfile -d '' assets < <(find artifacts ide-packages -type f -print0)
-          gh release create "$tag" "${assets[@]}" --draft --target "$GITHUB_SHA" --title "Mio $tag" --generate-notes
+          gh release create "$tag" "${assets[@]}" --verify-tag --title "Mio $tag" --generate-notes

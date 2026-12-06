@@ -239,8 +239,8 @@
   inherits: false;
 }
 
-/* Why: only the docked board sheets read their right edge; don't restyle their subtrees on every resize. */
-@property --workspace-board-right-edge {
+/* Why: only the docked board sheets read the center width; don't restyle their subtrees on every resize. */
+@property --workspace-board-center-width {
   syntax: '*';
   inherits: false;
 }
@@ -1664,7 +1664,21 @@ html.native-shell .app-layout {
 }
 
 [data-rail-page-active] [data-app-rail-nav] {
-  border-right-color: transparent;
+  border-inline-color: transparent;
+}
+
+[data-app-rail-nav='right'] [aria-current='page'] {
+  position: relative;
+}
+
+[data-app-rail-nav='right'] [aria-current='page']::after {
+  content: '';
+  position: absolute;
+  right: -6px;
+  inset-block: 25%;
+  width: 2px;
+  border-radius: var(--radius) 0 0 var(--radius);
+  background: var(--tab-active-indicator, var(--foreground));
 }
 
 /* Reserve the same 36px baseline (4px drag strip + 32px tabs) for macOS traffic lights and sidebar chrome. */
@@ -3045,9 +3059,15 @@ html.native-shell .app-layout {
   animation-timing-function: cubic-bezier(0.7, 0, 0.84, 0);
 }
 
+.workspace-kanban-sheet-content[data-drawer-side='right'] {
+  --workspace-board-fold: inset(0 0 0 100%);
+  --workspace-board-seam: -1px;
+}
+
 /* Attached sidebar boards need no floating Sheet haze. */
 .workspace-kanban-sheet-content {
-  box-shadow: inset 1px 0 0 color-mix(in srgb, var(--worktree-sidebar-border) 80%, transparent);
+  box-shadow: inset var(--workspace-board-seam, 1px) 0 0
+    color-mix(in srgb, var(--worktree-sidebar-border) 80%, transparent);
   backdrop-filter: none;
 }
 
@@ -3089,7 +3109,7 @@ html.native-shell .app-layout {
 
 @keyframes workspace-kanban-sheet-in {
   from {
-    clip-path: inset(0 100% 0 0);
+    clip-path: var(--workspace-board-fold, inset(0 100% 0 0));
   }
 
   to {
@@ -3103,7 +3123,7 @@ html.native-shell .app-layout {
   }
 
   to {
-    clip-path: inset(0 100% 0 0);
+    clip-path: var(--workspace-board-fold, inset(0 100% 0 0));
   }
 }
 

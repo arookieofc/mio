@@ -1,3 +1,4 @@
+import { DebugTaskTakeover } from './DebugTaskTakeover'
 import { useState } from 'react'
 import { Plus, Trash2, X } from 'lucide-react'
 import { DebugDataBreakpointList } from './DebugDataBreakpoints'
@@ -61,6 +62,7 @@ export function DebugSessionPanel({
           <span className="text-[11px] font-medium text-muted-foreground">
             {t('auto.components.editor.debug.callStackTitle', 'Call Stack')}
           </span>
+          <DebugTaskTakeover />
           {threads.length > 1 ? (
             <select
               aria-label={t('auto.components.editor.debug.threadSelect', 'Thread')}

@@ -19,7 +19,7 @@ export type AutomationRunTerminalObserver = {
   resolveRunTerminal: (run: AutomationRun) => string | null
   observeCompletion: (
     handle: string,
-    options: { signal: AbortSignal; run?: AutomationRun }
+    options: { signal: AbortSignal; run?: AutomationRun; retained?: boolean }
   ) => Promise<AutomationRunCompletionObservation>
 }
 
@@ -100,14 +100,14 @@ export class AutomationRunCompletionWatcher {
     if (!handle) {
       return false
     }
-    this.startWatch(run, handle)
+    this.startWatch(run, handle, true)
     return true
   }
 
-  private startWatch(run: AutomationRun, handle: string): void {
+  private startWatch(run: AutomationRun, handle: string, retained = false): void {
     const controller = new AbortController()
     this.watching.set(run.id, controller)
-    void this.observeUntilTerminal(run, handle, controller).finally(() => {
+    void this.observeUntilTerminal(run, handle, controller, retained).finally(() => {
       if (this.watching.get(run.id) === controller) {
         this.watching.delete(run.id)
       }
@@ -117,12 +117,14 @@ export class AutomationRunCompletionWatcher {
   private async observeUntilTerminal(
     run: AutomationRun,
     handle: string,
-    controller: AbortController
+    controller: AbortController,
+    retained: boolean
   ): Promise<void> {
     let observation: AutomationRunCompletionObservation
     try {
       observation = await this.observer.observeCompletion(handle, {
         signal: controller.signal,
+        ...(retained ? { retained } : {}),
         run
       })
     } catch (error) {
@@ -148,7 +150,7 @@ export class AutomationRunCompletionWatcher {
   /** Fail unclaimed rows now (no lane survives startup); reattach launched ones within the ready-surface grace. */
   reconcileRetainedRuns(runs: readonly AutomationRun[]): void {
     for (const run of runs) {
-      if (run.status === 'pending') {
+      if (run.status === 'pending' && !run.checkoutReservation) {
         this.strand(run)
       }
     }

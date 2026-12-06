@@ -1,3 +1,4 @@
+import { automationFolderWorkflowId } from '../../../../shared/automations/ownership/folder-workflow'
 import type {
   Automation,
   AutomationBotTarget,
@@ -6,7 +7,10 @@ import type {
 import type { Bot } from '../../../../shared/bot-types'
 import { assertHostBotsEnabled } from '../../../bots/bot-team-policy'
 import type { Repo } from '../../../../shared/repository/repo-types'
-import { folderWorkspaceKey } from '../../../../shared/workspace/identity/workspace-scope'
+import {
+  folderIdOfSelector,
+  folderWorkspaceKey
+} from '../../../../shared/workspace/identity/workspace-scope'
 import { hasExtraAgentArgs } from '../../../../shared/agent-launch/startup/automation-extra-agent-args'
 import {
   THREAD_REPLIES_UNSUPPORTED,
@@ -56,6 +60,27 @@ export async function resolveRuntimeAutomationTarget(
       (!input.repo && !input.workspace ? current?.runContext?.hostId : undefined)
   )
   const hostId = contextHost?.kind === 'runtime' ? 'local' : contextHost?.id
+  const folderId = input.workspace && folderIdOfSelector(input.workspace)
+  if (folderId && input.workspace) {
+    if (
+      hasRepo ||
+      input.runContext ||
+      input.workspaceMode === 'new_per_run' ||
+      (current && automationFolderWorkflowId(current) !== folderId)
+    ) {
+      throw new Error('A folder workflow must use its existing folder workspace.')
+    }
+    const folder = await resolvers.showManagedWorktree(input.workspace)
+    if (folder.id !== folderWorkspaceKey(folderId)) {
+      throw new Error('The folder workflow workspace is unavailable.')
+    }
+    return {
+      projectId: '',
+      workspaceMode: 'existing',
+      workspaceId: folder.id,
+      repo: null
+    }
+  }
   const workspace = input.workspace
     ? await resolvers.showManagedWorktree(input.workspace, hostId)
     : null

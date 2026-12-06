@@ -19,6 +19,7 @@ export type WorkerThreadRole =
   | 'mio-opencode-sqlite-reader'
   | 'mio-orchestration-checkpoint'
   | 'mio-orchestration-reader'
+  | 'mio-pipeline-writer'
   | 'mio-plugin-transpile'
   | 'mio-port-scan'
   | 'mio-profile-state-backup'

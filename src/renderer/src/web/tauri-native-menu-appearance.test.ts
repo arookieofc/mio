@@ -32,7 +32,7 @@ describe('tauri appearance menu sync', () => {
     })
 
     expect(native.invoke).toHaveBeenCalledTimes(1)
-    expect(native.invoke).toHaveBeenCalledWith('poc_menu_set_appearance_checks', {
+    expect(native.invoke).toHaveBeenCalledWith('mio_menu_set_appearance_checks', {
       args: { statusBarVisible: false, showTasksButton: true, showTitlebarAppName: false }
     })
   })

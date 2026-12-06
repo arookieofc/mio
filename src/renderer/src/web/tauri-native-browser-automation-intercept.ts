@@ -3,8 +3,7 @@ import type {
   BrowserInterceptedRequest,
   BrowserInterceptEnableResult
 } from '../../../shared/browser/runtime/runtime-browser-contracts'
-import type { AutomationCommandContext } from './tauri-native-browser-automation'
-import { isRecord } from './tauri-native-browser-automation'
+import { type AutomationCommandContext, isRecord } from './tauri-native-browser-automation-cdp'
 import {
   registerTauriBrowserCdpEventSink,
   subscribeTauriBrowserCdpEvents,

@@ -390,7 +390,6 @@ export default function OpenIdeaCodeEditor({
           context={debugContext}
           relativePath={relativePath}
           launchRef={launchDebugRef}
-          onSmartStepInto={() => triggerSmartStepFromEditorView(viewRef.current, fileKey)}
         />
       ) : null}
       <div ref={containerRef} className="min-h-0 flex-1 overflow-hidden" />
@@ -408,6 +407,7 @@ export default function OpenIdeaCodeEditor({
         <EditorDebugFooter
           context={debugContext}
           language={language}
+          onSmartStepInto={() => triggerSmartStepFromEditorView(viewRef.current, fileKey)}
           onOpenOutline={() => {
             const view = viewRef.current
             if (view) {

@@ -2,7 +2,7 @@ import { isRecord } from '../../shared/validation/is-record'
 import { credentialFileExists, inCredentialFileOrder } from '../credentials/credential-file-io'
 import { lstat, mkdir, readFile, stat } from 'node:fs/promises'
 import { dirname } from 'node:path'
-import { getSecretStore } from '../../shared/secure-storage/secret-store'
+import { getSecretStore, isSecretStoreSealed } from '../../shared/secure-storage/secret-store'
 import { writeCredentialFileAtomic } from '../credentials/integration-credential-file'
 import type { AntigravityAccountSummary } from '../../shared/agent-accounts/antigravity/antigravity-account-types'
 import { parseAntigravityNativeCredential } from './native-credential-codec'
@@ -61,8 +61,7 @@ function isVerifiedLogin(value: unknown): value is VerifiedAntigravityLogin {
 }
 
 function requireProtection(): void {
-  const secrets = getSecretStore()
-  if (!secrets.isEncryptionAvailable() || secrets.describeProtectionGap() !== null) {
+  if (!isSecretStoreSealed(getSecretStore())) {
     throw new Error(
       'Protected secret storage is unavailable; Antigravity accounts were not changed.'
     )

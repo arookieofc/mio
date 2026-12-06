@@ -1,7 +1,6 @@
 import { resolveEditorHost, type OpenIdeaEditorContext } from './openidea-editor-route'
 import type { OpenIdeaEditorDocument } from './openidea-editor-document'
-import type { Text } from '@codemirror/state'
-import type { Extension } from '@codemirror/state'
+import type { Extension, Text } from '@codemirror/state'
 import { ViewPlugin, type EditorView } from '@codemirror/view'
 import { setDiagnostics, type Diagnostic as LintDiagnostic } from '@codemirror/lint'
 import type { CodeDiagnostic } from '@/store/code-intelligence/code-intelligence-types'
@@ -56,7 +55,7 @@ export function notifyLspDidSave(ctx: OpenIdeaEditorContext, text: string): void
   if (!isTauriNativeHost() || resolveEditorHost(ctx)?.kind !== 'local') {
     return
   }
-  void invokeNative('poc_lsp_did_save', { filePath: ctx.filePath, text }).catch(() => {})
+  void invokeNative('mio_lsp_did_save', { filePath: ctx.filePath, text }).catch(() => {})
 }
 
 export type CodeLspSyncParams = OpenIdeaEditorContext & {
@@ -87,7 +86,7 @@ export function createCodeLspSyncExtension(
         return
       }
       nativeOpen = false
-      void invokeNative('poc_lsp_did_close', { filePath }).catch(() => {})
+      void invokeNative('mio_lsp_did_close', { filePath }).catch(() => {})
     }
 
     const pushCurrentDiagnostics = (
@@ -122,7 +121,7 @@ export function createCodeLspSyncExtension(
         closeNative()
         return
       }
-      const command = nativeOpen ? 'poc_lsp_did_change' : 'poc_lsp_did_open'
+      const command = nativeOpen ? 'mio_lsp_did_change' : 'mio_lsp_did_open'
       if (!nativeOpen) {
         nativeOpen = true
         pushCurrentDiagnostics(useCodeIntelligenceStore.getState().diagnosticsByFile[fileKey] ?? [])

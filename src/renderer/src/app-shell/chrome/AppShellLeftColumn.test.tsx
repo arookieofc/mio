@@ -25,14 +25,7 @@ function ListProbe(): React.JSX.Element {
 
 function Host(): React.JSX.Element {
   const layout = useAppChromeLayout()
-  return (
-    <AppShellLeftColumn
-      layout={layout}
-      titlebarLeftControls={<div />}
-      rail={<div />}
-      list={<ListProbe />}
-    />
-  )
+  return <AppShellLeftColumn layout={layout} titlebarLeftControls={<div />} list={<ListProbe />} />
 }
 
 const initial = useAppStore.getState()
@@ -117,5 +110,26 @@ it('keeps the list instance across rail flag flips while the header is mounted',
     expect(mounts).toBe(1)
     cleanup()
     useAppStore.setState(initial, true)
+  }
+})
+
+it('retains the workspace list instance across dock swaps and rail-page navigation', () => {
+  start({ ...ACTIVE_WORKSPACE, sidebarOpen: true, rightSidebarOpen: true })
+  for (const mode of ['code', 'work'] as const) {
+    act(() => {
+      useAppStore.setState((s) => ({
+        settings: {
+          ...(s.settings ?? getDefaultSettings('/fixture-home')),
+          workspaceMode: mode,
+          toolsSidebarPosition: mode === 'code' ? 'left' : 'right'
+        }
+      }))
+      useAppStore.getState().openTaskPage()
+    })
+    act(() => {
+      showWorkspaceListThen(useAppStore)
+    })
+    expect(mounts).toBe(1)
+    expect(useAppStore.getState()).toMatchObject({ sidebarOpen: true, rightSidebarOpen: true })
   }
 })

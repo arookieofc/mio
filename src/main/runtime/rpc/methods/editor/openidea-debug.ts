@@ -1,3 +1,4 @@
+import { TASK_DEBUG_CONTROL_METHOD } from './task-debug-control'
 import { acquireOpenIdeaProject } from '../../../../editor/openidea/openidea-project'
 import { WorktreeSelector } from '../../../../../shared/rpc-contract/filesystem/files-target-params'
 import { randomUUID } from 'node:crypto'
@@ -12,6 +13,7 @@ import { defineMethod, defineStreamingMethod } from '../../core'
 import { bindStructuredAgentSessionStream } from '../structured-sessions/subscriptions/structured-agent-session-status-stream'
 
 export const OPENIDEA_DEBUG_METHODS = [
+  TASK_DEBUG_CONTROL_METHOD,
   defineMethod({
     name: 'editor.debugProcesses',
     permission: 'host-admin',

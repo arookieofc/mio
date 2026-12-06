@@ -6,10 +6,10 @@ import { installDebugEventListener } from './debug-event-bridge'
 import { createDebugDataBreakpointActions } from './debug-data-breakpoints'
 import { createDebugEvaluationActions } from './debug-session-evaluation'
 import { createDebugExecutionActions } from './debug-session-execution'
+import { createDebugLineBreakpointActions, pushFileBreakpoints } from './debug-line-breakpoints'
 import {
   createDebugSessionEventHandlers,
   clearDebugFrameValues,
-  pushFileBreakpoints,
   type DebugSessionState
 } from './debug-session-lifecycle'
 import {
@@ -18,12 +18,7 @@ import {
   loadPersistedFunctionBreakpoints,
   syncStoredBreakpointsAndFilters
 } from './debug-session-management'
-import {
-  persistFileBreakpoints,
-  loadPersistedBreakpoints,
-  loadPersistedWatches,
-  normalizeDebugPathKey
-} from './debug-session-paths'
+import { loadPersistedBreakpoints, loadPersistedWatches } from './debug-session-paths'
 import { createConsoleEntry, type DebugSessionInfo } from './debug-session-types'
 
 export {
@@ -106,35 +101,7 @@ export const useDebugSessionStore = create<DebugSessionState>((set, get) => ({
     ])
   },
 
-  toggleBreakpoint: async (filePath, line1Based, key = normalizeDebugPathKey(filePath)) => {
-    const current = get().breakpointsByFile[key] ?? []
-    const exists = current.some((b) => b.line === line1Based)
-    const next = exists
-      ? current.filter((b) => b.line !== line1Based)
-      : [...current, { line: line1Based, enabled: true }].sort((a, b) => a.line - b.line)
-
-    persistFileBreakpoints(filePath, next, get, set, key)
-    await pushFileBreakpoints(filePath, next, set, get().breakpointsMuted, key)
-  },
-
-  updateBreakpoint: async (filePath, line1Based, patch, key = normalizeDebugPathKey(filePath)) => {
-    const current = get().breakpointsByFile[key] ?? []
-    const next = current.map((bp) => (bp.line === line1Based ? { ...bp, ...patch } : bp))
-    persistFileBreakpoints(filePath, next, get, set, key)
-    await pushFileBreakpoints(filePath, next, set, get().breakpointsMuted, key)
-  },
-
-  removeBreakpoint: async (filePath, line1Based, key = normalizeDebugPathKey(filePath)) => {
-    const current = get().breakpointsByFile[key] ?? []
-    const next = current.filter((bp) => bp.line !== line1Based)
-    persistFileBreakpoints(filePath, next, get, set, key)
-    await pushFileBreakpoints(filePath, next, set, get().breakpointsMuted, key)
-  },
-
-  remapFileBreakpoints: (filePath, next, key = normalizeDebugPathKey(filePath)) => {
-    persistFileBreakpoints(filePath, next, get, set, key)
-    void pushFileBreakpoints(filePath, next, set, get().breakpointsMuted, key)
-  },
+  ...createDebugLineBreakpointActions(set, get),
 
   startSession: async (config, context, reloadPreset) => {
     if (launchInFlight) {
@@ -228,7 +195,7 @@ export const useDebugSessionStore = create<DebugSessionState>((set, get) => ({
       )
       if (!isCurrent()) {
         if (!connection && isTauriNativeHost()) {
-          await invokeNative('poc_debug_stop', { session: sid }).catch(() => {})
+          await invokeNative('mio_debug_stop', { session: sid }).catch(() => {})
         }
         return
       }
@@ -301,7 +268,7 @@ export const useDebugSessionStore = create<DebugSessionState>((set, get) => ({
     }
     if (isTauriNativeHost()) {
       for (const sid of targets) {
-        await invokeNative('poc_debug_stop', { session: sid }).catch(() => {})
+        await invokeNative('mio_debug_stop', { session: sid }).catch(() => {})
       }
     }
   },

@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-mio-browser-await-grab-selection"
+description = "Enables the mio_browser_await_grab_selection command without any pre-configured scope."
+commands.allow = ["mio_browser_await_grab_selection"]
+
+[[permission]]
+identifier = "deny-mio-browser-await-grab-selection"
+description = "Denies the mio_browser_await_grab_selection command without any pre-configured scope."
+commands.deny = ["mio_browser_await_grab_selection"]

@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-mio-is-minimized"
+description = "Enables the mio_is_minimized command without any pre-configured scope."
+commands.allow = ["mio_is_minimized"]
+
+[[permission]]
+identifier = "deny-mio-is-minimized"
+description = "Denies the mio_is_minimized command without any pre-configured scope."
+commands.deny = ["mio_is_minimized"]

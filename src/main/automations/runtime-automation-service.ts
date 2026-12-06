@@ -81,7 +81,7 @@ export function createRuntimeAutomationService(input: {
             // A run that sends its own prompt has no launch receipt: its prompt's chat is its receipt.
             const receipt =
               readAutomationRunReceipt(records, run) ??
-              (bot
+              (bot || run.orchestrationRunId
                 ? await (
                     await import('./observation/self-sent-run-restart-recovery')
                   ).selfSentRunReceipt(runtime, run)
@@ -128,19 +128,73 @@ export function createRuntimeAutomationService(input: {
           }
           if (run.sessionKind === 'chat') {
             try {
-              // A bot automation sends its own prompt; any other chat run is launched with a receipt.
               const sentByRun = Boolean(
+                run.orchestrationRunId ||
                 store.listAutomations().find((entry) => entry.id === run?.automationId)?.bot
               )
               const { observeAutomationChatRun } =
                 await import('./observation/runtime-chat-run-observer')
-              if (sentByRun) {
+              if (sentByRun && run.coordinatorTurnCompletedAt === undefined) {
                 const recovery = await import('./observation/self-sent-run-restart-recovery')
                 await recovery.sendRunPromptKeptAtRestart(runtime, run, options.signal)
               }
+              if (run.orchestrationRunId) {
+                const { observePipeline } = await import('./automation-pipeline-run')
+                if (run.coordinatorTurnCompletedAt === undefined) {
+                  const firstTurn = await observeAutomationChatRun(
+                    runtime,
+                    run,
+                    options.signal,
+                    true
+                  )
+                  if (firstTurn.status !== 'completed') {
+                    return firstTurn
+                  }
+                  options.signal.throwIfAborted()
+                  await service.markDispatchResult({
+                    runId: run.id,
+                    status: 'dispatched',
+                    dispatchedAt: run.dispatchedAt ?? run.createdAt,
+                    coordinatorTurnCompletedAt: Date.now()
+                  })
+                }
+                const pipelineRunId = run.orchestrationRunId
+                const coordinatorId = run.chatSessionId
+                const automationId = run.automationId
+                const wakeCoordinator = async (reason: 'restart' | 'automatic-step') => {
+                  if (coordinatorId) {
+                    const { restorePipelineCoordinator } =
+                      await import('./observation/restore-pipeline-coordinator')
+                    await restorePipelineCoordinator(
+                      runtime,
+                      pipelineRunId,
+                      coordinatorId,
+                      options.signal,
+                      reason
+                    )
+                  }
+                }
+                if (options.retained) {
+                  await wakeCoordinator('restart')
+                }
+                return await observePipeline(
+                  runtime.getOrchestrationDb(),
+                  pipelineRunId,
+                  options.signal,
+                  () => wakeCoordinator('automatic-step'),
+                  () => {
+                    const selector = store.automationChangeSelector(automationId)
+                    service.publishAutomationsChanged({
+                      reason: 'run',
+                      ...(selector ? { selector } : {})
+                    })
+                  },
+                  runtime
+                )
+              }
               return await observeAutomationChatRun(runtime, run, options.signal, sentByRun)
             } catch (error) {
-              if (options.signal.aborted) {
+              if (options.signal.aborted || input.isHostQuitting?.()) {
                 throw error
               }
               console.error('[automations] chat run observation failed:', error)
@@ -186,12 +240,14 @@ export function createRuntimeAutomationService(input: {
       })
       const launch = {
         ...launched,
-        ...(await automationRunSetupSkip(
-          runtime,
-          request.automation,
-          request.target.repo,
-          launched.workspaceId
-        ))
+        ...('repo' in request.target
+          ? await automationRunSetupSkip(
+              runtime,
+              request.automation,
+              request.target.repo,
+              launched.workspaceId
+            )
+          : {})
       }
       if (launch.terminalPaneKey && terminalHandle) {
         launchedHandles.set(launch.terminalPaneKey, terminalHandle)

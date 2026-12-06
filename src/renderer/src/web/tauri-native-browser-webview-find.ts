@@ -99,7 +99,7 @@ export function runPageFind(
   })()`
   void Promise.resolve(page.ready)
     .then(() =>
-      invokeNative<unknown>('poc_browser_cdp', {
+      invokeNative<unknown>('mio_browser_cdp', {
         args: {
           browserPageId: page.browserPageId,
           method: 'Runtime.evaluate',
@@ -135,7 +135,7 @@ export function stopPageFind(page: FindableBrowserPage, action?: string): void {
   }
   void Promise.resolve(page.ready)
     .then(() =>
-      invokeNative<unknown>('poc_browser_cdp', {
+      invokeNative<unknown>('mio_browser_cdp', {
         args: {
           browserPageId: page.browserPageId,
           method: 'Runtime.evaluate',

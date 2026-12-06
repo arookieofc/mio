@@ -1,4 +1,5 @@
 import * as z from 'zod'
+import { AutomationPipelineSchema } from '../../automations/automation-pipeline'
 import { lazyZodSchema } from '../../schema/lazy-zod-schema'
 import { ChoicePatch, OptionKey } from '../agent-launch/agent-launch-settings-params'
 import { AGENT_PERMISSION_CHOICES } from '../../agent-launch/permissions/tui-agent-permission-choice'
@@ -102,6 +103,18 @@ export const AutomationLaunchSetupPatch = lazyZodSchema(() =>
     })
 )
 
+export const AutomationStartProjectWorkflow = lazyZodSchema(() =>
+  z.strictObject({
+    requestId: z.uuid(),
+    name: z.string().trim().min(1).max(160),
+    prompt: z.string().trim().min(1).max(16_000),
+    agentId: TuiAgent,
+    launchSetupPatch: AutomationLaunchSetupPatch.optional(),
+    workspace: requiredString('Missing workspace'),
+    pipeline: AutomationPipelineSchema
+  })
+)
+
 export const AutomationCreate = lazyZodSchema(() =>
   z
     .object({
@@ -115,6 +128,7 @@ export const AutomationCreate = lazyZodSchema(() =>
       runContext: WorkspaceRunContext,
       sourceContext: TaskSourceContext,
       bot: AutomationBotTarget.optional(),
+      pipeline: AutomationPipelineSchema.optional(),
       on: AutomationEventTriggers,
       once: AutomationOnceParam,
       repo: OptionalString,
@@ -153,6 +167,7 @@ export const AutomationUpdateFields = lazyZodSchema(() =>
       runContext: WorkspaceRunContext,
       sourceContext: TaskSourceContext,
       bot: AutomationBotTarget.optional(),
+      pipeline: AutomationPipelineSchema.nullable().optional(),
       on: AutomationEventTriggers,
       once: AutomationOnceParam,
       repo: OptionalString,

@@ -1,6 +1,9 @@
 // Compose shared admission, cwd, environment, visuals and child sealing; agent parts add only agent-specific inputs and never set cwd/sealed env.
 
 import { toolFreeSession, type ReadOnlySessionMode } from '../../../bots/bot-look-around-policy'
+import { resolveWindowsAgentNiubashEnv } from '../../../agent-launch/windows-agent-niubash-env'
+import { overlayEnvironmentVariables } from '../../../../shared/shell/launch/environment-overlay'
+import { isWslUncPath } from '../../../../shared/file-access/wsl-paths'
 import { SessionMcpTools } from '../../../mcp-servers/session-mcp-tools'
 import type { AgentSessionJournalIdentity } from '../../../../shared/agent-session/journal/agent-session-journal-identity'
 import type { AgentChatPermissionChoice } from '../../../../shared/agent-launch/permissions/agent-chat-permission-mode'
@@ -182,7 +185,9 @@ async function composedPart<L>(
   part: StructuredAgentLaunchPartResolver<L>,
   identity: AgentSessionJournalIdentity,
   permissionMode?: AgentChatPermissionChoice
-): Promise<StructuredAgentLaunchPart<L> & { cwd: string }> {
+): Promise<
+  StructuredAgentLaunchPart<L> & { cwd: string; launchEnv: () => Record<string, string> }
+> {
   const record = admittedRecord(definition, sources.store, identity.sessionId)
   const launchEnv = once(() => sources.resolveAgentLaunchEnv?.(definition.agent) ?? {})
   const launchDirectory = once(() => resolveAgentSessionLaunchDirectory(sources, record))
@@ -251,7 +256,8 @@ async function composedPart<L>(
     ...composed,
     // Why: applied once here so no agent can opt out of stripping the launching pane's identity.
     inheritedEnvToDelete: [...STRUCTURED_CHILD_ENV_TO_DELETE, ...composed.inheritedEnvToDelete],
-    cwd: await basis.launchDirectory()
+    cwd: await launchDirectory(),
+    launchEnv
   }
 }
 
@@ -261,13 +267,17 @@ export function composeStructuredLaunch<L>(
   part: StructuredAgentLaunchPartResolver<L>
 ): StructuredAgentLaunchResolver<L> {
   return async ({ identity, spawnToken, permissionMode }) => {
-    const { launch, cwd, env, inheritedEnvToDelete, cliRuntimeCommand, commandEnv } =
+    const { launch, cwd, env, inheritedEnvToDelete, cliRuntimeCommand, commandEnv, launchEnv } =
       await composedPart(definition, sources, part, identity, permissionMode)
+    const shellEnv =
+      process.platform === 'win32' && !isWslUncPath(cwd)
+        ? await resolveWindowsAgentNiubashEnv(definition.agent, env, launchEnv())
+        : undefined
     admittedRecord(definition, sources.store, identity.sessionId)
     const child = sealStructuredSessionChild({
       sessionId: identity.sessionId,
       spawnToken,
-      env,
+      env: shellEnv ? overlayEnvironmentVariables(env, shellEnv, 'win32') : env,
       inheritedEnvToDelete,
       ...(cliRuntimeCommand ? { cliRuntimeCommand } : {})
     })

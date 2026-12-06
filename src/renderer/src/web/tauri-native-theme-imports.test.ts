@@ -18,7 +18,7 @@ describe('tauri theme-import previews', () => {
 
   it('previewWarpThemeImport returns an empty found:false result when no Warp themes exist', async () => {
     installTauriHost((command) => {
-      if (command === 'poc_list_directory') {
+      if (command === 'mio_list_directory') {
         throw new Error('Directory is outside the authorized roots.')
       }
       throw new Error(`unexpected native call: ${command}`)
@@ -32,7 +32,7 @@ describe('tauri theme-import previews', () => {
 
   it('previewGhosttyImport returns found:false when no config is staged', async () => {
     installTauriHost((command) => {
-      if (command === 'poc_stage_external_paths') {
+      if (command === 'mio_stage_external_paths') {
         return { sources: [{ sourcePath: 'x', status: 'skipped', reason: 'missing' }] }
       }
       throw new Error(`unexpected native call: ${command}`)

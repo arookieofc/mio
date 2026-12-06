@@ -1,9 +1,8 @@
-import { invokeDebug, hasDebugTransport } from './debug-runtime-connection'
-import { isSessionFile, sessionFileKey } from './debug-file-owner'
+import { sessionFileKey } from './debug-file-owner'
+import { consumeTemporaryBreakpoint } from './debug-line-breakpoints'
 import type { DebugEventBridgeHandlers } from './debug-event-bridge'
 import type { DebugDataBreakpointActions } from './debug-data-breakpoints'
 import type { DebugManagementState } from './debug-session-management'
-import { normalizeDebugPathKey } from './debug-session-paths'
 import {
   createConsoleEntry,
   type DebugBreakpoint,
@@ -51,7 +50,12 @@ type DebugCoreSessionState = {
   panelOpen: boolean
   setPanelOpen: (open: boolean) => void
   setBreakpointsMuted: (muted: boolean) => Promise<void>
-  toggleBreakpoint: (filePath: string, line1Based: number, key?: string) => Promise<void>
+  toggleBreakpoint: (
+    filePath: string,
+    line1Based: number,
+    key?: string,
+    options?: { temporary?: boolean }
+  ) => Promise<void>
   updateBreakpoint: (
     filePath: string,
     line1Based: number,
@@ -130,28 +134,6 @@ export function captureDebugFrame(get: DebugGet): () => boolean {
       state.frames === frames &&
       state.status === status
     )
-  }
-}
-
-export async function pushFileBreakpoints(
-  filePath: string,
-  next: DebugBreakpoint[],
-  set: DebugSet,
-  muted = false,
-  key = normalizeDebugPathKey(filePath)
-): Promise<void> {
-  if (!hasDebugTransport() || !isSessionFile(filePath, key)) {
-    return
-  }
-  const payload = muted ? next.map((bp) => ({ ...bp, enabled: false })) : next
-  try {
-    const states = await invokeDebug<DebugBreakpointState[]>('set_breakpoints', {
-      path: filePath,
-      breakpoints: payload
-    })
-    set((s) => ({ breakpointStatesByFile: { ...s.breakpointStatesByFile, [key]: states } }))
-  } catch (err) {
-    set({ lastError: err instanceof Error ? err.message : String(err) })
   }
 }
 
@@ -273,8 +255,18 @@ export function createDebugSessionEventHandlers(
           consoleLines: nextLines
         }
       }),
-    onStopped: async ({ sessionId, stop, threads, frames, capabilities }) => {
+    onStopped: async ({ sessionId, stop, threads, frames, capabilities, isCurrent }) => {
       const top = frames[0]
+      if (top?.path && stop.reason === 'breakpoint') {
+        const removal = consumeTemporaryBreakpoint(get, set, top.path, top.line, isCurrent)
+        if (removal) {
+          // Disarm the breakpoint before the paused UI enables Continue.
+          await removal
+          if (!isCurrent()) {
+            return
+          }
+        }
+      }
       set((s) => {
         const existing = s.sessionsById[sessionId]
         const sessionsById = existing

@@ -7,8 +7,10 @@ import {
 } from './rpc-acceptance-policies'
 import { RpcIncompatibleReplyError } from './rpc-incompatible-reply-error'
 import type { UnvalidatedRpcRequestPort, SendRequestOptions } from './unvalidated-rpc-request-port'
-import type { RpcMethodName } from '../../../../src/shared/rpc-contract/rpc-params-catalog.generated'
-import type { RpcSendParams } from '../../../../src/shared/rpc-contract/rpc-send-params'
+import type {
+  MobileRpcMethodName as RpcMethodName,
+  MobileRpcSendParams as RpcSendParams
+} from './mobile-rpc-send-contract'
 import { classifyRpcReply } from './rpc-operation-reply'
 import type { RpcResponse } from './rpc-wire-types'
 import type {

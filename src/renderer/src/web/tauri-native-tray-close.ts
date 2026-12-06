@@ -9,7 +9,7 @@ export async function syncTauriMinimizeToTray(enabled: boolean): Promise<void> {
   if (!isTauriNativeHost()) {
     return
   }
-  await invokeNative('poc_set_minimize_to_tray', { enabled }).catch(() => {})
+  await invokeNative('mio_set_minimize_to_tray', { enabled }).catch(() => {})
 }
 
 const EVENT_MINIMIZED_TO_TRAY = 'window:minimized-to-tray'

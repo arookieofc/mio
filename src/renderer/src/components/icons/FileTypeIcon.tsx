@@ -12,7 +12,11 @@ import {
 
 type IconProps = { className?: string; style?: CSSProperties }
 
-function PluginIcon({ index, className, style }: IconProps & { index: number }): React.JSX.Element {
+export function PluginIcon({
+  index,
+  className,
+  style
+}: IconProps & { index: number }): React.JSX.Element {
   return (
     <span
       aria-hidden="true"

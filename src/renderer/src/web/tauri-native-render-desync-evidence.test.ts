@@ -36,7 +36,7 @@ describe('tauri render desync evidence', () => {
     const { createTauriNativeAppNamespaceApi } = await import('./tauri-native-platform-app-api')
     const api = createTauriNativeAppNamespaceApi()
     await expect(api.app.writeTerminalRenderDesyncEvidence?.(args)).resolves.toEqual(result)
-    expect(host.invoke).toHaveBeenCalledWith('poc_write_terminal_render_desync_evidence', { args })
+    expect(host.invoke).toHaveBeenCalledWith('mio_write_terminal_render_desync_evidence', { args })
   })
 
   it('rejects off the Tauri host like the browser fallback', async () => {

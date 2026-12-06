@@ -16,7 +16,7 @@ import {
 } from '../../miod/native-runtime/native-host-abi'
 import releaseIndex from './openidea-release-assets.json'
 
-const release: { version: string; assets: Record<string, string> } = releaseIndex
+const release: { version: string; tag?: string; assets: Record<string, string> } = releaseIndex
 const maxArchiveBytes = 256 * 1024 * 1024
 let host: ReturnType<typeof detectNativeHostAbi> | undefined
 
@@ -77,7 +77,8 @@ export async function stageOpenIdeaPrebuild(
     await copyFile(file, archive)
     await verifyFileSha256(archive, digest, label, signal)
   } else {
-    const url = `https://github.com/arookieofc/mio/releases/download/v${release.version}/${name}`
+    const tag = release.tag ?? `v${release.version}`
+    const url = `https://github.com/arookieofc/mio/releases/download/${tag}/${name}`
     await downloadVerifiedArchive(
       { label, url, archiveSha256: release.assets[name], maxArchiveBytes },
       archive,

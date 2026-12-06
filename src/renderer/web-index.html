@@ -6,6 +6,60 @@
     <link rel="icon" href="../../resources/icon.png" />
     <link rel="license" href="/LICENSE.txt" />
     <title>Mio Web</title>
+    <style>
+      html:not([data-window-material]),
+      html:not([data-window-material]) body {
+        margin: 0;
+        height: 100%;
+        background-color: var(--background, var(--mio-boot-bg, #ffffff));
+      }
+      html.dark:not([data-window-material]),
+      html.dark:not([data-window-material]) body {
+        background-color: var(--background, var(--mio-boot-bg, #0a0a0a));
+      }
+      @media (prefers-color-scheme: dark) {
+        html:not(.light):not([data-window-material]),
+        html:not(.light):not([data-window-material]) body {
+          background-color: var(--background, var(--mio-boot-bg, #0a0a0a));
+        }
+      }
+    </style>
+    <script>
+      ;(function () {
+        try {
+          var isDark = null
+          var bootBg = null
+          var rawCached = localStorage.getItem('mio.pluginAppTheme.lastApplied')
+          if (rawCached) {
+            var cached = JSON.parse(rawCached)
+            if (cached && (cached.base === 'dark' || cached.base === 'light')) {
+              isDark = cached.base === 'dark'
+              if (cached.tokens && typeof cached.tokens['--background'] === 'string') {
+                bootBg = cached.tokens['--background']
+              }
+            }
+          }
+          if (isDark === null) {
+            var rawSettings = localStorage.getItem('mio.web.settings.v1')
+            var theme = rawSettings ? JSON.parse(rawSettings).theme : null
+            if (theme === 'dark') isDark = true
+            else if (theme === 'light') isDark = false
+            else {
+              isDark =
+                typeof window.matchMedia === 'function' &&
+                window.matchMedia('(prefers-color-scheme: dark)').matches
+            }
+          }
+          var root = document.documentElement
+          root.classList.toggle('dark', isDark)
+          root.classList.toggle('light', !isDark)
+          root.style.colorScheme = isDark ? 'dark' : 'light'
+          if (bootBg) {
+            root.style.setProperty('--mio-boot-bg', bootBg)
+          }
+        } catch (_error) {}
+      })()
+    </script>
   </head>
   <body>
     <div id="root"></div>

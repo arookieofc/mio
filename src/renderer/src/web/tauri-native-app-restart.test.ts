@@ -60,7 +60,7 @@ describe('Tauri renderer restart lifecycle', () => {
         expect(fixture.reload).toHaveBeenCalledOnce()
         expect(native.invoke).not.toHaveBeenCalled()
       } else {
-        expect(native.invoke).toHaveBeenCalledWith('poc_relaunch')
+        expect(native.invoke).toHaveBeenCalledWith('mio_relaunch')
         expect(fixture.reload).not.toHaveBeenCalled()
       }
       expect(fixture.aborted).not.toHaveBeenCalled()

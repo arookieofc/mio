@@ -7,6 +7,7 @@ import {
 } from '../workspace-view/sleeping-workspace-visibility'
 import { DEFAULT_AGENT_ACTIVITY_DISPLAY_MODE } from '../agent-status/presentation/agent-activity-display-mode'
 import type { GlobalSettings } from '../settings/global-settings-types'
+import { DEFAULT_ACTIVITY_BAR_POSITION } from '../ui-chrome/ui-chrome-types'
 import type { PersistedState } from './persisted-state-types'
 import type { PersistedUIState } from './persisted-ui-state-types'
 
@@ -129,7 +130,7 @@ export function getDefaultUIState(): PersistedUIState {
     rightSidebarTab: 'explorer',
     rightSidebarExplorerView: 'files',
     rightSidebarWidth: 350,
-    activityBarPosition: 'top',
+    activityBarPosition: DEFAULT_ACTIVITY_BAR_POSITION,
     markdownTocPanelWidth: 240,
     combinedDiffFileTreeWidth: 256,
     groupBy: 'repo',

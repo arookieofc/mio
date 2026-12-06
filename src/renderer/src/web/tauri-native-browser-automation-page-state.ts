@@ -1,15 +1,28 @@
+import { normalizeBrowserNavigationUrl } from '../../../shared/browser/navigation/browser-url'
+import { getTauriNativeBrowserPageInfo } from './tauri-native-browser-webview'
 import { invokeNative } from './tauri-native-host'
-import type { AutomationCommandContext } from './tauri-native-browser-automation'
 import {
+  type AutomationCommandContext,
   evaluatePageExpression,
   isRecord,
-  normalizeAutomationNavigationUrl,
-  readAutomationPageInfo,
   readBoolean,
   readNumber,
   readString,
   requireString
-} from './tauri-native-browser-automation'
+} from './tauri-native-browser-automation-cdp'
+
+function normalizeAutomationNavigationUrl(url: string): string {
+  const normalized = normalizeBrowserNavigationUrl(url)
+  if (!normalized) {
+    throw new Error('browser_invalid_params')
+  }
+  return normalized
+}
+
+function readAutomationPageInfo(browserPageId: string): { url: string; title: string } {
+  const info = getTauriNativeBrowserPageInfo(browserPageId)
+  return { url: info?.url ?? '', title: info?.title ?? '' }
+}
 
 async function invokePageCommand<T>(command: string, args: Record<string, unknown>): Promise<T> {
   return invokeNative<T>(command, { args }).catch(() => {
@@ -22,7 +35,7 @@ export async function gotoAutomationPage(
   url: string
 ): Promise<{ url: string; title: string }> {
   const normalized = normalizeAutomationNavigationUrl(url)
-  await invokePageCommand('poc_browser_navigate', {
+  await invokePageCommand('mio_browser_navigate', {
     browserPageId: context.browserPageId,
     url: normalized
   })
@@ -33,21 +46,21 @@ export async function gotoAutomationPage(
 export async function goBackAutomationPage(
   context: AutomationCommandContext
 ): Promise<{ url: string; title: string }> {
-  await invokePageCommand('poc_browser_go_back', { browserPageId: context.browserPageId })
+  await invokePageCommand('mio_browser_go_back', { browserPageId: context.browserPageId })
   return readAutomationPageInfo(context.browserPageId)
 }
 
 export async function goForwardAutomationPage(
   context: AutomationCommandContext
 ): Promise<{ url: string; title: string }> {
-  await invokePageCommand('poc_browser_go_forward', { browserPageId: context.browserPageId })
+  await invokePageCommand('mio_browser_go_forward', { browserPageId: context.browserPageId })
   return readAutomationPageInfo(context.browserPageId)
 }
 
 export async function reloadAutomationPage(
   context: AutomationCommandContext
 ): Promise<{ url: string; title: string }> {
-  await invokePageCommand('poc_browser_reload', { browserPageId: context.browserPageId })
+  await invokePageCommand('mio_browser_reload', { browserPageId: context.browserPageId })
   return readAutomationPageInfo(context.browserPageId)
 }
 
@@ -56,7 +69,7 @@ export async function proceedAutomationCertificate(
   params: Record<string, unknown>
 ): Promise<{ proceeded: boolean }> {
   const challengeId = requireString(params, 'challengeId')
-  const result = await invokePageCommand<unknown>('poc_browser_proceed_certificate', {
+  const result = await invokePageCommand<unknown>('mio_browser_proceed_certificate', {
     browserPageId: context.browserPageId,
     challengeId
   })

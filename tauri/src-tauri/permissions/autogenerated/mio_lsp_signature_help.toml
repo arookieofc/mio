@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-mio-lsp-signature-help"
+description = "Enables the mio_lsp_signature_help command without any pre-configured scope."
+commands.allow = ["mio_lsp_signature_help"]
+
+[[permission]]
+identifier = "deny-mio-lsp-signature-help"
+description = "Denies the mio_lsp_signature_help command without any pre-configured scope."
+commands.deny = ["mio_lsp_signature_help"]

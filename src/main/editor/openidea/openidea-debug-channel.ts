@@ -1,3 +1,5 @@
+import { TaskDebugDelegation, type DebugDelegation } from './task-debug-delegation'
+import type { TaskDebugOperation } from '../../../shared/rpc-contract/editor/task-debug'
 import { randomUUID } from 'node:crypto'
 import {
   OpenIdeaDebugEventSchema,
@@ -16,8 +18,10 @@ const projectChannels = new WeakMap<Project['server'], OpenIdeaDebugChannel>()
 
 export class OpenIdeaDebugChannel {
   readonly handle = randomUUID()
+  readonly delegation = new TaskDebugDelegation(this)
   private readonly history: Extract<OpenIdeaDebugFrame, { kind: 'event' }>[] = []
   private readonly pending = new Set<Promise<unknown>>()
+  private readonly pausedThreads = new Map<number, { threadId: number; reason: string }>()
   private readonly events
   private readonly disconnect
   private listener?: Emit
@@ -42,8 +46,17 @@ export class OpenIdeaDebugChannel {
         if (!data.success) {
           return
         }
-        if (data.data.event.kind === 'terminated' || data.data.event.kind === 'exited') {
-          this.tasks.exited(data.data.session)
+        const { session, event: debugEvent } = data.data
+        if (debugEvent.kind === 'stopped') {
+          this.pausedThreads.set(session, {
+            threadId: debugEvent.threadId,
+            reason: debugEvent.reason
+          })
+        } else if (debugEvent.kind === 'continued') {
+          this.pausedThreads.delete(session)
+        } else if (debugEvent.kind === 'terminated' || debugEvent.kind === 'exited') {
+          this.pausedThreads.delete(session)
+          this.tasks.exited(session)
         }
         const frame = { kind: 'event' as const, sequence: ++this.sequence, payload: data.data }
         if (frame.payload.event.kind === 'output' && frame.payload.event.output.length > 65536) {
@@ -138,7 +151,35 @@ export class OpenIdeaDebugChannel {
     this.expiry.unref()
   }
 
+  grantTaskControl(grant: DebugDelegation): void {
+    if (!this.launched || !this.listener || this.closing || this.pending.size > 0) {
+      throw new Error('Wait for the existing debug session to be ready before delegating.')
+    }
+    this.delegation.allow(grant)
+  }
+
+  async runTaskOperation(operation: TaskDebugOperation): Promise<unknown> {
+    if (operation.command === 'status') {
+      if (this.closing || !this.listener) {
+        throw new Error('Debug stream is disconnected')
+      }
+      const sessions = await this.held.server.invoke<{ id: number }[]>('debug_sessions', {})
+      return sessions.map((session) => ({
+        ...session,
+        stopped: this.pausedThreads.get(session.id) ?? null
+      }))
+    }
+    return this.runOperation(operation)
+  }
+
   async run(op: OpenIdeaDebugOperation): Promise<unknown> {
+    if (op.command !== 'release') {
+      this.delegation.assertHumanOperation(op.command)
+    }
+    return this.runOperation(op)
+  }
+
+  private async runOperation(op: OpenIdeaDebugOperation): Promise<unknown> {
     if (op.command === 'release') {
       return this.close()
     }
@@ -179,6 +220,7 @@ export class OpenIdeaDebugChannel {
   close(message = 'Debug session closed'): Promise<void> {
     this.closing ??= Promise.resolve().then(async () => {
       clearTimeout(this.expiry)
+      await this.delegation.takeover()
       this.events.dispose()
       this.disconnect.dispose()
       const emit = this.listener

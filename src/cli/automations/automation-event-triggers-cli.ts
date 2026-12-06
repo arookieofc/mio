@@ -70,7 +70,8 @@ export function getCreateScheduleFlag(
   once?: AutomationOnce
 ): { rrule: string; dtstart: number } {
   // A wait's only time is its --by.
-  const startsWithoutSchedule = Boolean(on?.length) || once?.by !== undefined
+  const startsWithoutSchedule =
+    Boolean(on?.length) || once?.by !== undefined || flags.has('pipeline-file')
   const schedule = getScheduleFlag(flags, !startsWithoutSchedule)
   if (schedule) {
     return schedule

@@ -22,7 +22,8 @@ import { AgentDashboardSettingsMenu } from './settings/AgentDashboardSettingsMen
 import { useLiveDashboardSnapshot } from './snapshot/useLiveDashboardSnapshot'
 import { useAgentDashboardTelemetry } from './board/use-agent-dashboard-telemetry'
 import { useTranslate } from '@/i18n/use-translate'
-import { resolveSidebarDrawerLeftEdge } from '@/components/sidebar/chrome/sidebar-drawer-left-edge'
+import { selectWorkspaceSidebarSide } from '@/app-shell/workspace-mode'
+import { resolveSidebarDrawerInset } from '@/components/sidebar/chrome/sidebar-drawer-inset'
 import { selectAppRailWidth, selectWorkspaceListOpen } from '@/components/app-rail/app-rail-layout'
 
 // Nested interactive overlays own Escape before the companion sheet; exclude the sheet’s own role=dialog marker.
@@ -186,10 +187,11 @@ export function AgentDashboardDrawer({
   }, [close, open])
 
   const railWidth = useAppStore(selectAppRailWidth)
-  const { left: drawerLeft, leftCss: drawerLeftCss } = resolveSidebarDrawerLeftEdge({
+  const side = useAppStore(selectWorkspaceSidebarSide)
+  const inset = resolveSidebarDrawerInset({
     sidebarOpen,
     sidebarWidth,
-    railWidth
+    railWidth: side === 'right' ? railWidth : 0
   })
   // Reserve the same status-row space as App so the portal cannot cover its controls.
   const drawerBottom = `${statusBarVisible ? STATUS_BAR_RESERVE_HEIGHT : 0}px`
@@ -203,14 +205,18 @@ export function AgentDashboardDrawer({
       event.preventDefault()
       return
     }
-    const liveDrawerLeft =
-      boardRef.current?.closest<HTMLElement>('[data-slot="sheet-content"]')?.getBoundingClientRect()
-        .left ?? drawerLeft
+    const sheet = boardRef.current
+      ?.closest<HTMLElement>('[data-slot="sheet-content"]')
+      ?.getBoundingClientRect()
     const pointerX =
       'clientX' in originalEvent && typeof originalEvent.clientX === 'number'
         ? originalEvent.clientX
         : null
-    if (pointerX !== null && pointerX < liveDrawerLeft) {
+    if (
+      sheet &&
+      pointerX !== null &&
+      (side === 'left' ? pointerX < sheet.left : pointerX > sheet.right)
+    ) {
       // Why: keep the workspace sidebar interactive while the companion board stays open.
       event.preventDefault()
     }
@@ -219,7 +225,8 @@ export function AgentDashboardDrawer({
   return (
     <Sheet open={open} onOpenChange={handleSheetOpenChange} modal={false}>
       <SheetContent
-        side="left"
+        side={side}
+        data-drawer-side={side}
         showCloseButton={false}
         ref={trackWorkspaceBoardBounds}
         aria-describedby={undefined}
@@ -227,18 +234,18 @@ export function AgentDashboardDrawer({
         overlayStyle={{
           top: WORKSPACE_TOP_CHROME_HEIGHT,
           bottom: drawerBottom,
-          left: drawerLeftCss,
+          [side]: inset,
           pointerEvents: 'none'
         }}
         style={{
           ...leftSidebarStyle,
           // Why: the board is a companion to the workspace sidebar, so it
           // expands from the sidebar edge instead of covering the sidebar.
-          left: drawerLeftCss,
+          [side]: inset,
           top: WORKSPACE_TOP_CHROME_HEIGHT,
           bottom: drawerBottom,
           height: 'auto',
-          width: workspaceBoardSheetWidth(drawerLeftCss)
+          width: workspaceBoardSheetWidth(inset)
         }}
         data-agent-dashboard-sheet=""
         onOpenAutoFocus={(event) => {

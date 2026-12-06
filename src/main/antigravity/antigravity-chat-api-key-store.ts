@@ -2,7 +2,7 @@
 
 import { mkdir, readFile, rm, stat } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
-import { getSecretStore } from '../../shared/secure-storage/secret-store'
+import { getSecretStore, isSecretStoreSealed } from '../../shared/secure-storage/secret-store'
 import { durableWriteTempPath, writeFileDurable } from '../filesystem/durable-file-write'
 import { getProfileUserDataPath } from '../mio-profiles/profile-storage-paths'
 import { ANTIGRAVITY_CHAT_HOME_FOLDER } from './antigravity-chat-home'
@@ -37,7 +37,7 @@ export async function saveAntigravityChatApiKey(apiKey: string): Promise<void> {
   }
   const store = getSecretStore()
   // Never write the key unsealed or weakly sealed; the environment variable remains the alternative.
-  if (!store.isEncryptionAvailable() || store.describeProtectionGap() !== null) {
+  if (!isSecretStoreSealed(store)) {
     throw new Error(
       "This host can't encrypt saved keys. Set GEMINI_API_KEY in your shell or in Antigravity's environment variables instead."
     )

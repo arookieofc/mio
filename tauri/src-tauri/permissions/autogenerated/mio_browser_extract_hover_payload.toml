@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-mio-browser-extract-hover-payload"
+description = "Enables the mio_browser_extract_hover_payload command without any pre-configured scope."
+commands.allow = ["mio_browser_extract_hover_payload"]
+
+[[permission]]
+identifier = "deny-mio-browser-extract-hover-payload"
+description = "Denies the mio_browser_extract_hover_payload command without any pre-configured scope."
+commands.deny = ["mio_browser_extract_hover_payload"]

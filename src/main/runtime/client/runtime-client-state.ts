@@ -1,3 +1,15 @@
+import { homedir } from 'node:os'
+import { getAppEnvironment } from '../../../shared/app-lifecycle/app-environment'
+import type {
+  OrcaImportApplyArgs,
+  OrcaImportApplyResult,
+  OrcaImportInspectArgs,
+  OrcaImportPreview
+} from '../../../shared/orca-import/orca-import-types'
+import {
+  applyOrcaImport as runOrcaImportApply,
+  inspectOrcaImport as runOrcaImportInspect
+} from '../../mio-profiles/orca-import/orca-import-service'
 import { MioRuntimeWithStateFields } from '../construction/runtime-construction'
 import {
   persistClientHostedBrowserPages,
@@ -284,5 +296,32 @@ export abstract class MioRuntimeWithPtyForegroundProcessReads extends MioRuntime
 
   listAutomations(): Automation[] {
     return this.automation.list()
+  }
+
+  inspectOrcaImport(args?: OrcaImportInspectArgs): Promise<OrcaImportPreview> {
+    return runOrcaImportInspect(
+      {
+        store: this.requireStore(),
+        currentUserDataPath: getAppEnvironment().getPath('userData'),
+        homeDir: homedir(),
+        platform: process.platform,
+        env: process.env
+      },
+      args
+    )
+  }
+
+  applyOrcaImport(args: OrcaImportApplyArgs): Promise<OrcaImportApplyResult> {
+    return runOrcaImportApply(
+      {
+        store: this.requireStore(),
+        currentUserDataPath: getAppEnvironment().getPath('userData'),
+        homeDir: homedir(),
+        platform: process.platform,
+        env: process.env,
+        notifyReposChanged: () => this.notifyReposChanged()
+      },
+      args
+    )
   }
 }

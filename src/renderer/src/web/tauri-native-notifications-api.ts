@@ -3,13 +3,17 @@ import type {
   NotificationDismissResult,
   NotificationDispatchResult,
   NotificationPermissionStatusResult,
+  NotificationSettings,
   NotificationSoundResult
 } from '../../../shared/notifications/notification-settings-types'
 import { getRepoIdFromWorktreeId } from '../../../shared/worktree/id'
 import { parsePaneKey } from '../../../shared/workspace-layout/stable-pane-id'
-import { getBrowserPlatform } from './preload-api/web-storage'
+import { buildNotificationOptions } from '../../../shared/notifications/notification-options'
+import { getDefaultNotificationSettings } from '../../../shared/notifications/notification-settings-defaults'
+import { isNotificationSourceEnabled } from '../../../shared/notifications/notification-source-gate'
+import { translate } from '@/i18n/i18n'
+import { getBrowserPlatform, readJson, SETTINGS_STORAGE_KEY } from './preload-api/web-storage'
 import { emitTauriNativeUiEvent } from './tauri-native-ui-api'
-import { setTauriTrayAttention } from './tauri-native-tray-api'
 import { invokeNative, invokePlugin, isTauriNativeHost } from './tauri-native-host'
 
 type TauriNotificationAction = {
@@ -40,7 +44,7 @@ export function createTauriNativeNotificationsApi(): PreloadApi['notifications']
   installNotificationActionListener()
   return {
     getDesktopAwayState: async () => {
-      const { away } = await invokeNative<{ away: boolean | null }>('poc_desktop_away_state').catch(
+      const { away } = await invokeNative<{ away: boolean | null }>('mio_desktop_away_state').catch(
         () => ({ away: null })
       )
       return away ?? undefined
@@ -50,9 +54,27 @@ export function createTauriNativeNotificationsApi(): PreloadApi['notifications']
       if (!isSupported) {
         return { delivered: false, reason: 'not-supported' }
       }
-      const title = args.repoLabel ?? args.worktreeLabel ?? 'Mio'
-      const body = buildNotificationBody(args)
       try {
+        const settings = readNotificationSettings()
+        const source = args.source
+        if (!isNotificationSourceEnabled(settings, source, args.agentState)) {
+          return { delivered: false, reason: settings.enabled ? 'source-disabled' : 'disabled' }
+        }
+        if (
+          args.notificationSourceId &&
+          settings.mutedNotificationSourceIds.includes(args.notificationSourceId)
+        ) {
+          return { delivered: false, reason: 'host-muted' }
+        }
+        if (
+          settings.suppressWhenFocused &&
+          args.isActiveWorktree &&
+          typeof document !== 'undefined' &&
+          document.hasFocus()
+        ) {
+          return { delivered: false, reason: 'suppressed-focus' }
+        }
+        const { title, body } = buildNotificationOptions(args, translate)
         if (Notification.permission === 'default') {
           await Notification.requestPermission()
         }
@@ -82,10 +104,6 @@ export function createTauriNativeNotificationsApi(): PreloadApi['notifications']
             ...(args.notificationId ? { extra: { mioNotificationId: args.notificationId } } : {})
           }
         })
-        // A bell the user cannot see yet keeps the tray dot until focus returns.
-        if (typeof document !== 'undefined' && document.hidden) {
-          setTauriTrayAttention(true)
-        }
         return { delivered: true }
       } catch {
         if (args.notificationId) {
@@ -119,7 +137,7 @@ export function createTauriNativeNotificationsApi(): PreloadApi['notifications']
       authoritative: false
     }),
     playSound: async (options): Promise<NotificationSoundResult> => {
-      const configuredPath = readConfiguredNotificationSoundPath()
+      const configuredPath = readNotificationSettings().customSoundPath
       if (!configuredPath) {
         return { played: false, reason: 'missing-path' }
       }
@@ -131,7 +149,7 @@ export function createTauriNativeNotificationsApi(): PreloadApi['notifications']
         reason?: NotificationSoundResult['reason']
       }
       try {
-        resolved = await invokeNative('poc_notification_sound_path', {
+        resolved = await invokeNative('mio_notification_sound_path', {
           args: { path: configuredPath }
         })
       } catch {
@@ -189,7 +207,7 @@ function installNotificationActionListener(): void {
 async function routeNotificationTarget(
   target: Parameters<PreloadApi['notifications']['dispatch']>[0]
 ): Promise<void> {
-  await invokeNative('poc_reveal_window').catch(() => {})
+  await invokeNative('mio_reveal_window').catch(() => {})
   const worktreeId = target.worktreeId
   if (!worktreeId) {
     return
@@ -253,41 +271,21 @@ function notificationIdToNumber(notificationId: string): number {
   return (hash >>> 0) % 2147483647 || 1
 }
 
-function buildNotificationBody(
-  args: Parameters<PreloadApi['notifications']['dispatch']>[0]
-): string {
-  if (args.surface === 'agent-session') {
-    return args.agentLastAssistantMessage ?? args.agentPrompt ?? ''
-  }
-  return args.terminalTitle ?? ''
-}
-
 function pathToFileUrl(path: string): string {
   const normalized = path.replaceAll('\\', '/')
   const prefixed = normalized.startsWith('/') ? normalized : `/${normalized}`
   return `file://${encodeURI(prefixed)}`
 }
 
-function readConfiguredNotificationSoundPath(): string | null {
+function readNotificationSettings(): NotificationSettings {
+  const defaults = getDefaultNotificationSettings()
   try {
-    const raw = window.localStorage.getItem('mio-settings')
-    if (!raw) {
-      return null
-    }
-    const parsed: unknown = JSON.parse(raw)
-    if (typeof parsed !== 'object' || parsed === null) {
-      return null
-    }
-    if (!('notifications' in parsed) || typeof parsed.notifications !== 'object') {
-      return null
-    }
-    const notifications = parsed.notifications
-    if (notifications === null || !('customSoundPath' in notifications)) {
-      return null
-    }
-    const path = notifications.customSoundPath
-    return typeof path === 'string' && path.trim() ? path : null
+    const { notifications } = readJson<{ notifications?: Partial<NotificationSettings> }>(
+      SETTINGS_STORAGE_KEY,
+      {}
+    )
+    return { ...defaults, ...notifications }
   } catch {
-    return null
+    return defaults
   }
 }

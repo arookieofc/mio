@@ -1,14 +1,20 @@
+import { EVENT_ONLY_SCHEDULE } from '../../../../../shared/automation-event-triggers'
+import { canonicalAgentSessionDigest } from '../../../../../shared/agent-session/lifecycle/operations/agent-session-mutation-envelope'
 import '../../../../../shared/remote-runtime/protocol/protocol-version'
 import { AUTOMATION_OWNER_FENCING_RUNTIME_CAPABILITY } from '../../../../../shared/automations/automation-runtime-capabilities'
 import type { AutomationOwnerPrecondition } from '../../../../../shared/automations/ownership/automation-owner-precondition'
 import { remoteRpcContentBudget } from '../../../../../shared/remote-runtime/rpc/remote-rpc-content-budget'
 import { defineMethod, type RpcContext, InvalidArgumentError } from '../../core'
 import { previewAutomationRunsPage } from './automation-runs-preview-page'
+import { addWorkflowSummaries } from './automation-runs-workflow-summary'
 import {
   AutomationCreate,
   AutomationId,
   AutomationList,
+  AutomationRunIssue,
+  AutomationRunNow,
   AutomationRuns,
+  AutomationStartProjectWorkflow,
   AutomationUpdate
 } from '../../../../../shared/rpc-contract/automations/automation-params'
 import { recordAutomationSavedCard } from '../../../automation-saved-card'
@@ -18,6 +24,7 @@ import { automationForClient, readsGoogleRules } from '../../google-rules-for-cl
 import { targetInCallerChat } from './runs-in-caller-chat'
 import type { Automation } from '../../../../../shared/automations/automation-definition'
 import { onceClaimed } from '../../../../../shared/automation-once'
+import { githubWorkflowIssueFromUrl } from '../../../../../shared/automations/github-workflow-gate'
 
 function mutationOwner(
   id: string,
@@ -158,21 +165,67 @@ export const AUTOMATION_METHODS = [
       )
   }),
   defineMethod({
+    name: 'automation.startProjectWorkflow',
+    permission: 'workspace',
+    params: AutomationStartProjectWorkflow,
+    handler: async ({ requestId, ...input }, context) => {
+      const { runtime } = context
+      const automation = await runtime.createAutomation({
+        ...input,
+        ...EVENT_ONLY_SCHEDULE,
+        launchSetupPatch: { ...input.launchSetupPatch, surface: 'chat' },
+        creationKey: `workbench:${requestId}:${canonicalAgentSessionDigest(input)}`,
+        enabled: false,
+        workspaceMode: 'existing'
+      })
+      return {
+        run: await runtime.runAutomationNow(
+          automation.id,
+          runtime.automationOwnerPrecondition(automation.id) ?? undefined,
+          undefined,
+          undefined,
+          true
+        )
+      }
+    }
+  }),
+  defineMethod({
     name: 'automation.runNow',
     permission: 'workspace',
-    params: AutomationId,
+    params: AutomationRunNow,
     handler: async (params, context) => ({
       run: await context.runtime.runAutomationNow(
         params.id,
-        mutationOwner(params.id, params.expectedOwner, context)
+        mutationOwner(params.id, params.expectedOwner, context),
+        undefined,
+        params.nodeOverrides
       )
     })
+  }),
+  defineMethod({
+    name: 'automation.runIssue',
+    permission: 'workspace',
+    params: AutomationRunIssue,
+    handler: async (params, context) => {
+      const issue = githubWorkflowIssueFromUrl(params.issueUrl)
+      if (!issue) {
+        throw new InvalidArgumentError('Use a GitHub issue URL.')
+      }
+      return {
+        run: await context.runtime.runAutomationNow(
+          params.id,
+          mutationOwner(params.id, params.expectedOwner, context),
+          issue,
+          params.nodeOverrides
+        )
+      }
+    }
   }),
   defineMethod({
     name: 'automation.runs',
     permission: 'workspace',
     params: AutomationRuns,
-    handler: (params, { runtime, requestId }) => {
+    handler: async (params, { runtime, requestId }) => {
       if (params.runId !== undefined) {
         if (!params.automationId) {
           throw new Error('A run id requires an automation id.')
@@ -183,11 +236,14 @@ export const AUTOMATION_METHODS = [
       }
       if (params.preview) {
         return previewAutomationRunsPage(
-          runtime.listAutomationRunsPage(
-            params.automationId,
-            params.expectedOwner,
-            params.limit,
-            params.cursor
+          await addWorkflowSummaries(
+            runtime.listAutomationRunsPage(
+              params.automationId,
+              params.expectedOwner,
+              params.limit,
+              params.cursor
+            ),
+            runtime
           ),
           remoteRpcContentBudget(requestId ?? '')
         )

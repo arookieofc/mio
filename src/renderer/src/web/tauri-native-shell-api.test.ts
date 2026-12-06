@@ -54,10 +54,10 @@ describe('tauri native shell open ownership', () => {
     native.plugin.mockResolvedValue(undefined)
     native.invoke.mockImplementation(
       async (command: string, args: { path?: unknown; paths?: unknown } = {}) => {
-        if (command === 'poc_path_exists') {
+        if (command === 'mio_path_exists') {
           return typeof args.path === 'string' && existing.has(args.path)
         }
-        if (command === 'poc_paths_exist') {
+        if (command === 'mio_paths_exist') {
           if (!Array.isArray(args.paths)) {
             throw new Error('expected paths array')
           }

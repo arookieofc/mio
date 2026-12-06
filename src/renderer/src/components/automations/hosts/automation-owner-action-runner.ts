@@ -38,6 +38,7 @@ import {
   listOrphanAutomationRuns,
   listOrphanAutomationRunsPage,
   runAutomationNowForOwner,
+  runIssueWorkflowForOwner,
   updateAutomationForOwner,
   updateOrphanAutomation
 } from './automation-scoped-list-client'
@@ -186,9 +187,12 @@ export async function deleteOwnedAutomation(
 
 export async function runOwnedAutomationNow(
   availability: AutomationActionAvailability,
-  id: string
+  id: string,
+  issueUrl?: string
 ): Promise<AutomationActionResult<AutomationRun>> {
-  return await attempt(availability, (owner) => runAutomationNowForOwner(owner, id))
+  return await attempt(availability, (owner) =>
+    issueUrl ? runIssueWorkflowForOwner(owner, id, issueUrl) : runAutomationNowForOwner(owner, id)
+  )
 }
 
 /** Re-read edit data within its captured scope so a moved row cannot silently become another authority’s same-ID record. */

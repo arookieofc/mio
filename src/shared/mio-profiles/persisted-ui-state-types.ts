@@ -18,6 +18,7 @@ import type {
   ManualRepoOrderEntry,
   ProjectOrderBy,
   ActivityBarPosition,
+  ActivityBarSideById,
   RightSidebarExplorerView,
   RightSidebarTab,
   StatusBarItem,
@@ -53,8 +54,8 @@ export type PersistedUIState = {
   rightSidebarTab: RightSidebarTab
   rightSidebarExplorerView: RightSidebarExplorerView
   rightSidebarWidth: number
-  /** Right sidebar activity-bar edge. Missing on older profiles, which stay at the top. */
   activityBarPosition?: ActivityBarPosition
+  activityBarSideById?: ActivityBarSideById
   activityBarOrder?: string[]
   activityBarBotOrder?: string[]
   activityBarHidden?: string[]
@@ -154,8 +155,10 @@ export type PersistedUIState = {
   _kimiStatusBarDefaultAdded?: boolean
   /** One-shot migration flag for adding the default-on MiniMax status item. */
   _minimaxStatusBarDefaultAdded?: boolean
-  /** Retired with Antigravity usage; kept so older builds sharing the profile don't re-add the item. */
+  /** Legacy flag from before Antigravity usage was removed; kept for older builds sharing the profile. */
   _antigravityStatusBarDefaultAdded?: boolean
+  /** One-shot migration flag for restoring the default-on Antigravity status item. */
+  _antigravityStatusBarDefaultRestored?: boolean
   /** One-shot migration flag for adding the default-on Grok status item. */
   _grokStatusBarDefaultAdded?: boolean
   /** One-shot migration flag for adding the default-on Cursor status item. */

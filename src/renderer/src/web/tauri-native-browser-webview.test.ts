@@ -37,7 +37,7 @@ function createPage() {
 }
 
 function closeCalls() {
-  return native.invoke.mock.calls.filter(([command]) => command === 'poc_browser_close')
+  return native.invoke.mock.calls.filter(([command]) => command === 'mio_browser_close')
 }
 
 describe('Tauri browser webview removal', () => {
@@ -45,7 +45,7 @@ describe('Tauri browser webview removal', () => {
     native.invoke
       .mockReset()
       .mockImplementation(async (command: string) =>
-        command === 'poc_browser_create' ? { url: 'about:blank' } : undefined
+        command === 'mio_browser_create' ? { url: 'about:blank' } : undefined
       )
   })
 
@@ -57,7 +57,7 @@ describe('Tauri browser webview removal', () => {
   it('detaches the proxy and closes its native page exactly once', async () => {
     const { container, webview } = createPage()
     await vi.waitFor(() =>
-      expect(native.invoke).toHaveBeenCalledWith('poc_browser_set_bounds', expect.anything())
+      expect(native.invoke).toHaveBeenCalledWith('mio_browser_set_bounds', expect.anything())
     )
 
     expect(() => webview.remove()).not.toThrow()
@@ -66,7 +66,7 @@ describe('Tauri browser webview removal', () => {
     expect(container.children).toHaveLength(0)
     expect(hasTauriNativeBrowserPage(browserPageId)).toBe(false)
     await vi.waitFor(() => expect(closeCalls()).toHaveLength(1))
-    expect(closeCalls()[0]).toEqual(['poc_browser_close', { args: { browserPageId } }])
+    expect(closeCalls()[0]).toEqual(['mio_browser_close', { args: { browserPageId } }])
   })
 
   it('supports removal through the browser page registry', async () => {
@@ -83,7 +83,7 @@ describe('Tauri browser webview removal', () => {
   it('waits for pending native creation before closing a removed page', async () => {
     const pending = Promise.withResolvers<{ url: string }>()
     native.invoke.mockImplementation((command: string) =>
-      command === 'poc_browser_create' ? pending.promise : Promise.resolve()
+      command === 'mio_browser_create' ? pending.promise : Promise.resolve()
     )
     const { container, webview } = createPage()
 
@@ -98,10 +98,10 @@ describe('Tauri browser webview removal', () => {
   describe('Tauri browser webview find', () => {
     beforeEach(() => {
       native.invoke.mockReset().mockImplementation(async (command: string, args: unknown) => {
-        if (command === 'poc_browser_create') {
+        if (command === 'mio_browser_create') {
           return { url: 'about:blank' }
         }
-        if (command === 'poc_browser_cdp') {
+        if (command === 'mio_browser_cdp') {
           const params = (args as { args?: { method?: string } }).args
           if (params?.method === 'Runtime.evaluate') {
             return { result: { value: { found: true, matches: 3, ordinal: 1 } } }
@@ -135,7 +135,7 @@ describe('Tauri browser webview removal', () => {
         expect(
           native.invoke.mock.calls.some(
             ([command, args]) =>
-              command === 'poc_browser_cdp' && JSON.stringify(args).includes('removeAllRanges')
+              command === 'mio_browser_cdp' && JSON.stringify(args).includes('removeAllRanges')
           )
         ).toBe(true)
       )
@@ -145,7 +145,7 @@ describe('Tauri browser webview removal', () => {
       webview.reloadIgnoringCache()
       await vi.waitFor(() =>
         expect(native.invoke).toHaveBeenCalledWith(
-          'poc_browser_cdp',
+          'mio_browser_cdp',
           expect.objectContaining({
             args: expect.objectContaining({ method: 'Page.reload' })
           })
@@ -156,7 +156,7 @@ describe('Tauri browser webview removal', () => {
   describe('Tauri browser webview lifecycle parity events', () => {
     beforeEach(() => {
       native.invoke.mockReset().mockImplementation(async (command: string) => {
-        if (command === 'poc_browser_create') {
+        if (command === 'mio_browser_create') {
           return { url: 'https://example.com/' }
         }
         return undefined

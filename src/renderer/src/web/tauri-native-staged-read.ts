@@ -21,7 +21,7 @@ export async function stagePath(path: string): Promise<{
   file?: { relativePath: string; identity: StagedRuntimeUploadFileIdentity }
 }> {
   const { sources } = await invokeNative<{ sources: StagedExternalImportSource[] }>(
-    'poc_stage_external_paths',
+    'mio_stage_external_paths',
     { args: { sourcePaths: [path] } }
   )
   const source = sources[0]
@@ -52,7 +52,7 @@ export async function readStagedFileText(
   let offset = 0
   while (offset < file.identity.byteLength) {
     const length = Math.min(READ_CHUNK_BYTES, file.identity.byteLength - offset)
-    const chunk = await invokeNative<NativeFileChunk>('poc_read_external_file_chunk', {
+    const chunk = await invokeNative<NativeFileChunk>('mio_read_external_file_chunk', {
       args: {
         sourceRootPath,
         entryRelativePath: file.relativePath,

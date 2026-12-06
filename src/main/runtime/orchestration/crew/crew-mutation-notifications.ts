@@ -275,6 +275,14 @@ export function attachCrewMutationNotifications(ctor: { prototype: CrewMutationP
                   : {})
               })
             )
+          } else if (
+            name === 'updateTaskStatus' &&
+            result &&
+            typeof result === 'object' &&
+            'run_id' in result &&
+            typeof result.run_id === 'string'
+          ) {
+            notify(scopedCrewChange(['topology'], { parties: new Set([`run:${result.run_id}`]) }))
           }
         } else if (runParties) {
           notify(scopedCrewChange(['topology'], { parties: runParties }))

@@ -1,11 +1,11 @@
 // @vitest-environment happy-dom
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { isRecord } from './tauri-native-browser-automation-cdp'
 import {
   executeTauriBrowserClientAutomation,
   retireTauriBrowserClientAutomation
 } from './tauri-native-browser-automation'
 import { resetTauriBrowserCdpEventsForTest } from './tauri-native-browser-cdp-events'
-import { invokeBrowserCdpStub } from './tauri-native-browser-automation.test-fixture'
 
 const native = vi.hoisted(() => ({
   invoke: vi.fn(),
@@ -23,13 +23,43 @@ vi.mock('./tauri-native-browser-webview', () => ({
   getTauriNativeBrowserPageInfo: () => ({ url: 'https://example.com/', title: 'Example' })
 }))
 
+function readCdpMethod(args: unknown): string {
+  if (!isRecord(args) || !isRecord(args.args)) {
+    return ''
+  }
+  const method = args.args.method
+  return typeof method === 'string' ? method : ''
+}
+
+const AX_TREE = {
+  nodes: [
+    {
+      nodeId: '1',
+      childIds: [],
+      role: { type: 'role', value: 'RootWebArea' },
+      name: { type: 'computed', value: '' }
+    }
+  ]
+}
+
 function emitCdpEvent(payload: unknown): void {
   native.listeners.get('browser:cdp-event')?.(payload)
 }
 
 beforeEach(() => {
   native.invoke.mockReset()
-  native.invoke.mockImplementation(invokeBrowserCdpStub)
+  native.invoke.mockImplementation(async (command: string, args: unknown) => {
+    if (command === 'mio_browser_cdp_subscribe') {
+      return undefined
+    }
+    if (command !== 'mio_browser_cdp') {
+      return undefined
+    }
+    if (readCdpMethod(args) === 'Accessibility.getFullAXTree') {
+      return AX_TREE
+    }
+    return { result: {} }
+  })
   retireTauriBrowserClientAutomation('page-1')
   resetTauriBrowserCdpEventsForTest()
 })
@@ -74,7 +104,7 @@ describe('Tauri browser CDP event logs', () => {
       ],
       truncated: false
     })
-    expect(native.invoke).toHaveBeenCalledWith('poc_browser_cdp_subscribe', {
+    expect(native.invoke).toHaveBeenCalledWith('mio_browser_cdp_subscribe', {
       args: { browserPageId: 'page-1', eventName: 'Runtime.consoleAPICalled' }
     })
   })
