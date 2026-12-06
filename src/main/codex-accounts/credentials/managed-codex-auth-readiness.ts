@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs'
+import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 
 import { normalizeRuntimePathForComparison } from '../../../shared/file-access/cross-platform-path'
@@ -60,7 +61,7 @@ async function waitForStoredCodexCredential(authPath: string): Promise<boolean> 
   const deadline = Date.now() + AUTH_READY_TIMEOUT_MS
   do {
     await delay(AUTH_READY_RETRY_MS)
-    if (hasStoredCodexCredential(authPath)) {
+    if ((await readStoredCodexCredentialStateAsync(authPath)) === 'present') {
       return true
     }
   } while (Date.now() < deadline)
@@ -92,16 +93,14 @@ export type StoredCodexCredentialState =
   | 'unreadable'
   | 'no-credential'
 
-// Preserve missing/unreadable states so transient rotation cannot be mistaken for settled logout.
-export function readStoredCodexCredentialState(authPath: string): StoredCodexCredentialState {
-  let raw: string
-  try {
-    raw = readFileSync(authPath, 'utf8')
-  } catch (error) {
-    const code = (error as NodeJS.ErrnoException).code
-    // Windows rotation can temporarily fail reads with EPERM/EBUSY.
-    return code === 'ENOENT' || code === 'ENOTDIR' ? 'missing' : 'unreadable'
-  }
+function readErrorState(error: unknown): 'missing' | 'unreadable' {
+  const code =
+    typeof error === 'object' && error !== null && 'code' in error ? error.code : undefined
+  // Windows rotation can temporarily fail reads with EPERM/EBUSY.
+  return code === 'ENOENT' || code === 'ENOTDIR' ? 'missing' : 'unreadable'
+}
+
+function parseStoredCodexCredentialState(raw: string): StoredCodexCredentialState {
   let parsed: unknown
   try {
     parsed = JSON.parse(raw)
@@ -112,7 +111,7 @@ export function readStoredCodexCredentialState(authPath: string): StoredCodexCre
   if (!isRecord(parsed) || Object.keys(parsed).length === 0) {
     return 'no-credential'
   }
-  const auth = parsed as StoredCodexAuth
+  const auth: StoredCodexAuth = parsed
   const hasCredential =
     auth.auth_mode == null
       ? hasCredentialWithoutDeclaredMode(auth)
@@ -121,6 +120,29 @@ export function readStoredCodexCredentialState(authPath: string): StoredCodexCre
     return 'present'
   }
   return hasIncompleteCredentialMaterial(auth) ? 'incomplete' : 'no-credential'
+}
+
+// Preserve missing/unreadable states so transient rotation cannot be mistaken for settled logout.
+export function readStoredCodexCredentialState(authPath: string): StoredCodexCredentialState {
+  let raw: string
+  try {
+    raw = readFileSync(authPath, 'utf8')
+  } catch (error) {
+    return readErrorState(error)
+  }
+  return parseStoredCodexCredentialState(raw)
+}
+
+export async function readStoredCodexCredentialStateAsync(
+  authPath: string
+): Promise<StoredCodexCredentialState> {
+  let raw: string
+  try {
+    raw = await readFile(authPath, 'utf8')
+  } catch (error) {
+    return readErrorState(error)
+  }
+  return parseStoredCodexCredentialState(raw)
 }
 
 export function hasStoredCodexCredential(authPath: string): boolean {

@@ -11,7 +11,11 @@ import { getSpawnArgsForWindows } from '../../../shared/shell/launch/windows-bat
 import { runWslProcess } from '../../wsl/execution/wsl-runner'
 import { parseCodexLoginAuthUrl } from './codex-login-auth-url'
 import { DEVICE_AUTH_TIMEOUT_MS, parseCodexDeviceAuthPrompt } from './codex-device-auth-prompt'
-import { loginAuthChanged, readLoginAuthSnapshot } from './codex-login-auth-snapshot'
+import {
+  loginAuthChanged,
+  readLoginAuthSnapshot,
+  readLoginAuthSnapshotAsync
+} from './codex-login-auth-snapshot'
 import {
   buildWslCodexAvailabilityScript,
   buildWslCodexLoginArgs,
@@ -108,7 +112,7 @@ async function runCodexLoginProcess(
   // Reauthentication requires changed credential bytes; avoid pre-spawn UNC reads for WSL.
   const initialAuthSnapshot = wslInfo
     ? null
-    : readLoginAuthSnapshot(join(managedHomePath, 'auth.json'))
+    : await readLoginAuthSnapshotAsync(join(managedHomePath, 'auth.json'))
   const hasAuthBaseline = !wslInfo
   if (cancellation.isCancelled()) {
     throw new Error(CODEX_LOGIN_CANCELLED_MESSAGE)
@@ -231,18 +235,29 @@ async function runCodexLoginProcess(
 
     // After credentials change, stop lingering Windows login processes that hold home files open.
     if (process.platform === 'win32' && !wslInfo) {
+      let authPollInFlight = false
       authWatchInterval = startRepeatingTimer(() => {
-        if (!loginAuthChanged(initialAuthSnapshot, readLoginAuthSnapshot(authJsonPath))) {
+        if (authPollInFlight || settled) {
           return
         }
-        if (authWatchInterval) {
-          authWatchInterval.stop()
-          authWatchInterval = null
-        }
-        postAuthExitTimeout = setTimeout(() => {
-          loginTreeKilledAfterAuth = true
-          dependencies.killProcessTree(child, spawnConfig.interactiveLogin)
-        }, WINDOWS_LOGIN_POST_AUTH_EXIT_GRACE_MS)
+        authPollInFlight = true
+        void readLoginAuthSnapshotAsync(authJsonPath)
+          .then((snapshot) => {
+            if (settled || !loginAuthChanged(initialAuthSnapshot, snapshot)) {
+              return
+            }
+            if (authWatchInterval) {
+              authWatchInterval.stop()
+              authWatchInterval = null
+            }
+            postAuthExitTimeout = setTimeout(() => {
+              loginTreeKilledAfterAuth = true
+              dependencies.killProcessTree(child, spawnConfig.interactiveLogin)
+            }, WINDOWS_LOGIN_POST_AUTH_EXIT_GRACE_MS)
+          })
+          .finally(() => {
+            authPollInFlight = false
+          })
       }, WINDOWS_LOGIN_AUTH_POLL_INTERVAL_MS)
     }
 
@@ -259,13 +274,14 @@ async function runCodexLoginProcess(
 
     const onClose = async (closeEventCode: number | null): Promise<void> => {
       const code = (await spawnConfig.interactiveLogin?.readExitCode()) ?? closeEventCode
+      const finalAuthSnapshot =
+        code !== 0 && loginTreeKilledAfterAuth
+          ? await readLoginAuthSnapshotAsync(authJsonPath)
+          : undefined
       settle(() => {
         // A forced post-auth exit remains successful unless credentials are definitively absent.
         // An unreadable snapshot cannot revoke success and trigger destructive rollback.
-        if (
-          code === 0 ||
-          (loginTreeKilledAfterAuth && readLoginAuthSnapshot(authJsonPath) !== null)
-        ) {
+        if (code === 0 || (loginTreeKilledAfterAuth && finalAuthSnapshot !== null)) {
           resolvePromise()
           return
         }
