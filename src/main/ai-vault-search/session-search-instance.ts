@@ -9,7 +9,7 @@ import type { AiVaultSearchSettings } from '../../shared/ai-vault/search/ai-vaul
 import { SessionSearchIndexer } from './indexing/session-search-indexer'
 import { SessionSearchReaders } from './worker/session-search-readers'
 import { sessionSearchHistoryCutoffMs } from './session-search-retention-policy'
-import { removeSessionSearchDatabaseAsync } from './storage/session-search-schema'
+import { removeSessionSearchDatabaseAsync } from './storage/session-search-database-files'
 import type { SessionSearchScanRoots } from './discovery/session-search-scan-roots'
 import type { SessionSearchIndexerOptions } from './indexing/session-search-indexer-options'
 import type { SessionSearchHostScope } from './session-search-service'
