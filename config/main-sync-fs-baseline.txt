@@ -109,8 +109,6 @@
 1 src/main/daemon/history/storage/history-manager.ts
 3 src/main/daemon/history/storage/terminal-history-metadata.ts
 8 src/main/daemon/history/storage/terminal-history-recovery-quarantine.ts
-1 src/main/daemon/history/storage/terminal-history-session-files.ts
-1 src/main/daemon/launch/daemon-endpoint-adoption.ts
 2 src/main/daemon/launch/daemon-launch-paths.ts
 11 src/main/daemon/launch/daemon-spawner.ts
 1 src/main/daemon/observability/daemon-file-log.ts
@@ -118,10 +116,8 @@
 1 src/main/daemon/process-scopes/daemon-user-manager-lifetime.ts
 1 src/main/daemon/process-scopes/terminal-scopes-runtime.ts
 2 src/main/daemon/process-scopes/terminal-scopes.ts
-1 src/main/daemon/providers/adapter/daemon-pty-daemon-recovery.ts
 2 src/main/daemon/pty-subprocess/spawn-preflight.ts
 1 src/main/daemon/shell-readiness/shell-ready.ts
-1 src/main/daemon/transport/client/daemon-client-token.ts
 4 src/main/devin/hook-config-json.ts
 3 src/main/dsh/dsh-hook-packages.ts
 3 src/main/dsh/hook-service.ts

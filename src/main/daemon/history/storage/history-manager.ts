@@ -80,7 +80,7 @@ export class HistoryManager {
       writeTerminalHistoryMeta(dir, newTerminalHistoryMeta(opts, this.hostingResizeModel() ?? null))
 
       if (!opts.quarantineUnreadableRecovery) {
-        clearReplayableTerminalHistorySessionFiles(dir)
+        await clearReplayableTerminalHistorySessionFiles(dir)
       }
 
       this.writers.set(

@@ -87,7 +87,7 @@ export abstract class DaemonPtySessionInventory extends DaemonPtyProcessInspecti
         }
       })
     } catch (error) {
-      const missingAuthenticatedToken = this.isRetiredEndpointTokenMissing()
+      const missingAuthenticatedToken = await this.isRetiredEndpointTokenMissing()
       const missingNamedPipe = isMissingWindowsNamedPipeError(error)
       this.observeAuditFailure(
         missingAuthenticatedToken

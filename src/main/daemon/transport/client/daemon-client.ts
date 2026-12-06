@@ -131,7 +131,7 @@ export class DaemonClient {
     sharedBudget: boolean
   ): Promise<void> {
     const hello = {
-      token: readDaemonClientToken(this.tokenPath),
+      token: await readDaemonClientToken(this.tokenPath),
       protocolVersion: this.protocolVersion,
       clientId: this.clientId
     }

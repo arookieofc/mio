@@ -1,5 +1,5 @@
 import { emitPtyListeners } from './daemon-pty-listener-emission'
-import { existsSync } from 'node:fs'
+import { access } from 'node:fs/promises'
 import { getMacDaemonSystemResolverHealth } from '../../health/daemon-health'
 import { getMacDaemonTccAttributionHealth } from '../../permissions/daemon-tcc-attribution'
 import { isDaemonStaleForCurrentBundle } from '../../launch/daemon-bundle-staleness'
@@ -49,15 +49,23 @@ export abstract class DaemonPtyDaemonRecovery extends DaemonPtyCheckpointPersist
   }
 
   // Token reads no longer throw; check absence explicitly after an authenticated disconnect.
-  protected isRetiredEndpointTokenMissing(): boolean {
-    return this.client.hasObservedAuthenticatedDisconnect() && !existsSync(this.tokenPath)
+  protected async isRetiredEndpointTokenMissing(): Promise<boolean> {
+    if (!this.client.hasObservedAuthenticatedDisconnect()) {
+      return false
+    }
+    try {
+      await access(this.tokenPath)
+      return false
+    } catch {
+      return true
+    }
   }
 
   protected async withDaemonRetry<T>(fn: () => Promise<T>): Promise<T> {
     try {
       return await fn()
     } catch (err) {
-      const missingRetiredEndpointToken = this.isRetiredEndpointTokenMissing()
+      const missingRetiredEndpointToken = await this.isRetiredEndpointTokenMissing()
       if (missingRetiredEndpointToken) {
         this.observeAuditFailure(
           'token_missing_after_authenticated_disconnect',

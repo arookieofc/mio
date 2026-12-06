@@ -1,4 +1,4 @@
-import { unlinkSync } from 'node:fs'
+import { unlink } from 'node:fs/promises'
 import { join } from 'node:path'
 import {
   PRIVATE_DIR_MODE,
@@ -17,12 +17,10 @@ export const TERMINAL_HISTORY_SESSION_FILE_NAMES = [
 const REPLAYABLE_SESSION_FILE_NAMES = ['checkpoint.json', 'scrollback.bin', 'output.log'] as const
 
 /** A crash before the first new checkpoint must not replay a prior, cleanly ended session. */
-export function clearReplayableTerminalHistorySessionFiles(dir: string): void {
-  for (const name of REPLAYABLE_SESSION_FILE_NAMES) {
-    try {
-      unlinkSync(join(dir, name))
-    } catch {}
-  }
+export async function clearReplayableTerminalHistorySessionFiles(dir: string): Promise<void> {
+  await Promise.all(
+    REPLAYABLE_SESSION_FILE_NAMES.map((name) => unlink(join(dir, name)).catch(() => {}))
+  )
 }
 
 /** Tighten existing files too: writeFile creation modes leave older permissions unchanged. */
