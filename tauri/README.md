@@ -274,6 +274,10 @@ first native slice covers the low-risk operations that the renderer already expe
   `v1.4.215` is pushed. The tag must point to a commit on `main` and match the root
   `package.json` version. After signing each platform using `TAURI_SIGNING_PRIVATE_KEY`,
   the workflow publishes the installers and `latest.json` to that tag for the in-app updater.
+- On Windows, Mio also prefers Niubash for new Claude Code, OpenClaude, OpenCode, OpenCode 2,
+  Kimi CLI, Qwen Code, and Mistral Vibe sessions. This uses the Niubash installer's `bash.exe`
+  alias when `niu.exe` is on PATH. Agent-specific shell choices take priority, and the
+  environment applies to the launched session only. WSL and SSH launches use their host's shell.
 - Run **Mio main installers** from Actions on `main` to build a Windows x64 NSIS installer
   and an Android ARM64 test APK. Download them from the completed Actions run.
   Each download contains `source-commit.txt` and `SHA256SUMS`. The Android test APK uses the

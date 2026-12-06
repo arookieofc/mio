@@ -11,6 +11,7 @@ import {
 import type { RuntimeStore } from '../../construction/runtime-store-contract'
 import type { TerminalWorkspaceLaunchScope } from '../../orchestration/terminal-authority/structured-sessions/runtime-legacy-worker-terminal-recovery-types'
 import type { TerminalCreateOptions } from './terminal-create-options'
+import { applyWindowsAgentNiubash } from './runtime-agent-terminal-niubash'
 import { resolveBareAgentLaunchCommand } from './runtime-agent-launch-resolution'
 import {
   buildExecutionHostAgentStartupPlan,
@@ -136,7 +137,8 @@ export async function resolveAgentTerminalCreateOptions(
     return launch
   }
   const qoderLaunch = await resolveQoderLaunchCommand(launch, workspace, store, runtime)
-  return runtime ? { ...qoderLaunch, launchRuntime: runtime } : qoderLaunch
+  const withShell = await applyWindowsAgentNiubash(qoderLaunch, workspace, store, runtime)
+  return runtime ? { ...withShell, launchRuntime: runtime } : withShell
 }
 
 /** Desktop-selected account env overrides the launch plan; explicit caller env/accountEnv still wins. */
