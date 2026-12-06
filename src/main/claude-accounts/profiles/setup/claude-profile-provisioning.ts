@@ -1,6 +1,5 @@
 import { randomUUID } from 'node:crypto'
-import { existsSync } from 'node:fs'
-import { readdir, rm, stat, writeFile } from 'node:fs/promises'
+import { access, readdir, rm, stat, writeFile } from 'node:fs/promises'
 import { dirname, join, resolve } from 'node:path'
 import { isDefinitiveAbsence } from '../../../../shared/errors/definitive-filesystem-absence'
 import {
@@ -209,15 +208,22 @@ export async function provisionClaudeProfile(args: {
       join(dirname(args.profileHome), 'settings-sync.json')
     )
   )
-  const statePath = (configDir: string | undefined): string =>
-    resolveClaudeGlobalConfigFile({
+  const statePath = async (configDir: string | undefined): Promise<string> => {
+    const style = platform === 'win32' ? 'win32' : 'posix'
+    const resolveArgs = {
       env: { CLAUDE_CONFIG_DIR: configDir },
       homeDir: args.userHome,
-      style: platform === 'win32' ? 'win32' : 'posix',
-      exists: existsSync
-    })
-  await runClaudeProfileSurface(report, '.claude.json', () =>
-    copyState(statePath(args.userConfigDir), statePath(args.profileHome))
+      style
+    } as const
+    const legacy = resolveClaudeGlobalConfigFile({ ...resolveArgs, exists: () => true })
+    const present = await access(legacy).then(
+      () => true,
+      () => false
+    )
+    return present ? legacy : resolveClaudeGlobalConfigFile({ ...resolveArgs, exists: () => false })
+  }
+  await runClaudeProfileSurface(report, '.claude.json', async () =>
+    copyState(await statePath(args.userConfigDir), await statePath(args.profileHome))
   )
   return report
 }

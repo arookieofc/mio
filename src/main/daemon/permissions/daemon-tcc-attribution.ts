@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from 'node:fs'
+import { access, readFile } from 'node:fs/promises'
 import { getDaemonPidPath } from '../launch/daemon-spawner'
 import { parseDaemonPidFile } from '../endpoint/identity/daemon-pid-file-parse'
 import { readVerifiedDaemonPid } from '../endpoint/identity/daemon-pid-identity'
@@ -12,19 +12,28 @@ let cachedMacDaemonTccAttributionHealth: {
   pending: Promise<MacDaemonTccAttributionHealth>
 } | null = null
 
-function getMacDaemonTccAttributionCacheKey(
+async function pathExists(path: string): Promise<boolean> {
+  return await access(path).then(
+    () => true,
+    () => false
+  )
+}
+
+async function getMacDaemonTccAttributionCacheKey(
   runtimeDir: string,
   socketPath: string,
   tokenPath: string,
   protocolVersion: number
-): string | null {
+): Promise<string | null> {
   try {
-    const pidRecord = readFileSync(getDaemonPidPath(runtimeDir, protocolVersion), 'utf8')
+    const pidRecord = await readFile(getDaemonPidPath(runtimeDir, protocolVersion), 'utf8')
     const parsedPid = parseDaemonPidFile(pidRecord)
     if (!parsedPid) {
       return null
     }
-    const spawnerExists = parsedPid.spawnerExecPath ? existsSync(parsedPid.spawnerExecPath) : null
+    const spawnerExists = parsedPid.spawnerExecPath
+      ? await pathExists(parsedPid.spawnerExecPath)
+      : null
     return JSON.stringify([socketPath, tokenPath, protocolVersion, pidRecord, spawnerExists])
   } catch {
     return null
@@ -41,7 +50,7 @@ export async function getMacDaemonTccAttributionHealth(
   if (process.platform !== 'darwin') {
     return 'unknown'
   }
-  const cacheKey = getMacDaemonTccAttributionCacheKey(
+  const cacheKey = await getMacDaemonTccAttributionCacheKey(
     runtimeDir,
     socketPath,
     tokenPath,
@@ -62,7 +71,7 @@ export async function getMacDaemonTccAttributionHealth(
       return 'unknown'
     }
     if (parsedPid.spawnerExecPath) {
-      return existsSync(parsedPid.spawnerExecPath) ? 'intact' : 'severed'
+      return (await pathExists(parsedPid.spawnerExecPath)) ? 'intact' : 'severed'
     }
     return 'unknown'
   })()

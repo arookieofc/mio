@@ -1,5 +1,5 @@
-import { existsSync, mkdirSync, rmSync } from 'node:fs'
-import { rm } from 'node:fs/promises'
+import { mkdirSync } from 'node:fs'
+import { access, mkdir, rm } from 'node:fs/promises'
 import { join, relative, resolve } from 'node:path'
 import type { SpeechModelState, SpeechModelStatus } from '../../shared/speech/speech-types'
 import { SPEECH_MODEL_CATALOG, getCatalogModel, isLocalSpeechModel } from './model-catalog'
@@ -17,6 +17,13 @@ import type { OpenSpeechDownloadRequest } from './speech-model-download-response
 import { getAppEnvironment } from '../../shared/app-lifecycle/app-environment'
 import { removeModelDownloadStaging } from './speech-model-download-cleanup'
 import { previousSpeechModelDir, swapInSpeechModelDir } from './speech-model-dir-swap'
+
+async function pathExists(path: string): Promise<boolean> {
+  return await access(path).then(
+    () => true,
+    () => false
+  )
+}
 
 type DownloadHandle = {
   abort: () => void
@@ -107,12 +114,13 @@ export class ModelManager extends SpeechModelDownloadTransport {
     }
 
     const modelDir = this.getModelDir(modelId)
-    if (existsSync(modelDir) && hasSpeechModelFiles(manifest.downloadFiles, modelDir)) {
+    const modelDirExists = await pathExists(modelDir)
+    if (modelDirExists && (await hasSpeechModelFiles(manifest.downloadFiles, modelDir))) {
       const state: SpeechModelState = { id: modelId, status: 'ready' }
       this.modelStates.set(modelId, state)
       return state
     }
-    if (existsSync(modelDir) && hasSpeechModelFiles(manifest.legacyDownloadFiles, modelDir)) {
+    if (modelDirExists && (await hasSpeechModelFiles(manifest.legacyDownloadFiles, modelDir))) {
       return { id: modelId, status: 'not-downloaded', needsUpdate: true }
     }
 
@@ -155,24 +163,10 @@ export class ModelManager extends SpeechModelDownloadTransport {
     }
 
     const modelDir = this.getModelDir(modelId)
-    if (existsSync(modelDir) && hasSpeechModelFiles(manifest.downloadFiles, modelDir)) {
-      this.updateState(modelId, 'ready')
-      return
-    }
-
-    this.updateState(modelId, 'downloading', 0)
-
     const stagingDir = `${modelDir}.partial`
     const legacyArchivePath = join(this.modelsDir, `${modelId}.tar.bz2`)
-    // Crash leftovers are unverified; resuming could retain corrupt bytes.
-    rmSync(stagingDir, { recursive: true, force: true })
-    try {
-      rmSync(legacyArchivePath, { force: true })
-    } catch {
-      // best-effort legacy cleanup
-    }
-    mkdirSync(stagingDir, { recursive: true })
     let aborted = false
+    let startedStaging = false
     const abortController = new AbortController()
     const settled = Promise.withResolvers<void>()
 
@@ -187,6 +181,37 @@ export class ModelManager extends SpeechModelDownloadTransport {
     this.activeDownloads.set(modelId, handle)
 
     try {
+      if (
+        (await pathExists(modelDir)) &&
+        (await hasSpeechModelFiles(manifest.downloadFiles, modelDir))
+      ) {
+        if (!aborted) {
+          this.updateState(modelId, 'ready')
+        }
+        return
+      }
+      if (aborted) {
+        return
+      }
+
+      this.updateState(modelId, 'downloading', 0)
+
+      startedStaging = true
+      // Crash leftovers are unverified; resuming could retain corrupt bytes.
+      await rm(stagingDir, { recursive: true, force: true })
+      try {
+        await rm(legacyArchivePath, { force: true })
+      } catch {
+        // best-effort legacy cleanup
+      }
+      if (aborted) {
+        return
+      }
+      await mkdir(stagingDir, { recursive: true })
+      if (aborted) {
+        return
+      }
+
       await this.downloadModelFiles(
         manifest,
         stagingDir,
@@ -213,7 +238,9 @@ export class ModelManager extends SpeechModelDownloadTransport {
       }
     } finally {
       this.activeDownloads.delete(modelId)
-      removeModelDownloadStaging(stagingDir, legacyArchivePath)
+      if (startedStaging) {
+        await removeModelDownloadStaging(stagingDir, legacyArchivePath)
+      }
       settled.resolve()
     }
   }
@@ -322,7 +349,7 @@ export class ModelManager extends SpeechModelDownloadTransport {
       completedBytes += file.sizeBytes
     }
 
-    if (!hasSpeechModelFiles(manifest.downloadFiles, stagingDir)) {
+    if (!(await hasSpeechModelFiles(manifest.downloadFiles, stagingDir))) {
       throw new Error('Model files missing after download')
     }
   }
