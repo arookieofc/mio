@@ -1,4 +1,3 @@
-import { existsSync } from 'node:fs'
 import {
   getForkedChildEntryPath,
   resolveForkedChildEntryPath,
@@ -11,7 +10,7 @@ export const AI_VAULT_SERVICE_ENTRY_FILENAME = 'session-scanner-service-entry.js
 export function resolveAiVaultServiceEntryPath(
   appPath: string,
   isPackaged: boolean,
-  pathExists: (candidate: string) => boolean = existsSync
+  pathExists?: (candidate: string) => boolean
 ): string {
   return resolveForkedChildEntryPath(
     AI_VAULT_SERVICE_ENTRY_FILENAME,
@@ -24,7 +23,7 @@ export function resolveAiVaultServiceEntryPath(
 export function resolveAiVaultServiceEntryPathWithoutApp(
   cwd: string,
   resourcesPath: string | undefined,
-  pathExists: (candidate: string) => boolean = existsSync
+  pathExists?: (candidate: string) => boolean
 ): string {
   return resolveForkedChildEntryPathWithoutApp(
     AI_VAULT_SERVICE_ENTRY_FILENAME,

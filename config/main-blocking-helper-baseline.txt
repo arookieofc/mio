@@ -428,11 +428,9 @@
 2 src/main/ipc/filesystem/search/filesystem-list-files.ts
 2 src/main/ipc/filesystem/search/filesystem-search-file-paths.ts
 1 src/main/ipc/filesystem/search/markdown-documents.ts
-2 src/main/ipc/filesystem/watcher-process/child-lifecycle/parcel-watcher-child-launch.ts
-1 src/main/ipc/filesystem/watcher-process/child-lifecycle/parcel-watcher-child-slot.ts
+1 src/main/ipc/filesystem/watcher-process/child-lifecycle/parcel-watcher-child-launch.ts
 3 src/main/ipc/filesystem/watcher-process/parcel-watcher-entry-path.ts
-6 src/main/ipc/filesystem/watcher-process/supervision/parcel-watcher-process-supervisor.ts
-1 src/main/ipc/filesystem/watcher-process/supervision/parcel-watcher-supervisor-disposal.ts
+5 src/main/ipc/filesystem/watcher-process/supervision/parcel-watcher-process-supervisor.ts
 1 src/main/ipc/filesystem/watcher-process/supervision/parcel-watcher-supervisor-subscribe.ts
 1 src/main/ipc/filesystem/watchers/filesystem-watcher-wsl.ts
 1 src/main/ipc/filesystem/watchers/wsl-watcher-spawn.ts

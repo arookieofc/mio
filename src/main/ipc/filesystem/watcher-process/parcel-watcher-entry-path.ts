@@ -18,7 +18,7 @@ export function watcherProcessEntryExists(entryPath: string): boolean {
 export function resolveWatcherProcessEntryPath(
   appPath: string,
   isPackaged: boolean,
-  pathExists: (candidate: string) => boolean = existsSync
+  pathExists?: (candidate: string) => boolean
 ): string {
   return resolveForkedChildEntryPath(WATCHER_ENTRY_FILENAME, appPath, isPackaged, pathExists)
 }
@@ -26,7 +26,7 @@ export function resolveWatcherProcessEntryPath(
 export function resolveWatcherProcessEntryPathWithoutApp(
   cwd: string,
   resourcesPath: string | undefined,
-  pathExists: (candidate: string) => boolean = existsSync
+  pathExists?: (candidate: string) => boolean
 ): string {
   return resolveForkedChildEntryPathWithoutApp(
     WATCHER_ENTRY_FILENAME,

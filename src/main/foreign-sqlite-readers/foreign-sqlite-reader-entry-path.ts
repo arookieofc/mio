@@ -43,7 +43,7 @@ export async function locateForeignSqliteReaderEntry(runtimeDir: string): Promis
 
 export function resolveForeignSqliteReaderEntryPath(
   layout: WorkerEntryLayout,
-  pathExists: (path: string) => boolean = existsSync
+  pathExists?: (path: string) => boolean
 ): string {
   if (layout.isPackaged && layout.resourcesPath) {
     return resolveWorkerThreadEntryPath(layout, FOREIGN_SQLITE_READER_ENTRY_FILENAME)
