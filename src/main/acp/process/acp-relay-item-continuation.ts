@@ -2,6 +2,7 @@ import {
   RELAY_CUT_KEYS_OVERFLOW,
   type ProviderRelayAttachResult
 } from '../../daemon/protocol/daemon-provider-relay-protocol'
+import { parseJsonOrNull as safeJson } from '../../../shared/json-stream/parse-json-or-null'
 import type { ProviderRelayItemContinuation } from '../../provider-relay/relayed-provider-continuation'
 import { jsonRpcAnswerId } from '../../provider-relay/relayed-json-rpc-lines'
 import type { AcpInheritedCut } from './acp-relay-ack-floor'
@@ -17,14 +18,6 @@ const PROMPT = 'session/prompt'
 
 /** More messages than this in one cut replay can't be real; later ones read as started. */
 const MAX_SEEN_MESSAGES = 1_024
-
-function safeJson(text: string): unknown {
-  try {
-    return JSON.parse(text)
-  } catch {
-    return null
-  }
-}
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value)

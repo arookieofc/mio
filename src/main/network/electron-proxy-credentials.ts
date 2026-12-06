@@ -1,3 +1,4 @@
+import { decodeUriComponentOrOriginal as decodeProxyCredential } from '../../shared/text/decode-uri-component'
 import { normalizeProxyUrl } from '../../shared/network/network-proxy'
 import type { ProxySession } from './electron-default-proxy-session'
 
@@ -22,14 +23,6 @@ const DEFAULT_PROXY_PORTS: Record<string, number> = {
 }
 
 let proxyCredentialsBySession = new WeakMap<ProxySession, ElectronProxyCredentials>()
-
-function decodeProxyCredential(value: string): string {
-  try {
-    return decodeURIComponent(value)
-  } catch {
-    return value
-  }
-}
 
 function normalizeProxyHost(host: string): string {
   return host.replace(/^\[|\]$/g, '').toLowerCase()

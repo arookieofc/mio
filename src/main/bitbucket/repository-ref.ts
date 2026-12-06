@@ -1,3 +1,4 @@
+import { decodeUriComponentOrOriginal as decodeSegment } from '../../shared/text/decode-uri-component'
 import { normalizeBitbucketRemoteHost } from '../../shared/git/remotes/git-remote-host-alias'
 import { createRemoteRefProbeCache } from '../git/remotes/remote-ref-probe-cache'
 
@@ -11,14 +12,6 @@ type LocalGitExecOptions = {
 }
 
 const repoRefProbeCache = createRemoteRefProbeCache(parseBitbucketRepoRef)
-
-function decodeSegment(value: string): string {
-  try {
-    return decodeURIComponent(value)
-  } catch {
-    return value
-  }
-}
 
 function parseBitbucketPath(pathname: string): BitbucketRepoRef | null {
   const withoutSuffix = pathname.replace(/\/+$/, '').replace(/\.git$/i, '')

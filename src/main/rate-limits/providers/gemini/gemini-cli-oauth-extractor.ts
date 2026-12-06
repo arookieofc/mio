@@ -1,16 +1,8 @@
-import { access, readdir, readFile, realpath } from 'node:fs/promises'
+import { readdir, readFile, realpath } from 'node:fs/promises'
 import { runProcess } from '@mio/process-host'
 import { homedir } from 'node:os'
 import path from 'node:path'
-
-async function fileExists(filePath: string): Promise<boolean> {
-  try {
-    await access(filePath)
-    return true
-  } catch {
-    return false
-  }
-}
+import { pathExists as fileExists } from '../../../filesystem/path-exists'
 
 const OAUTH2_SUBPATH = path.join('dist', 'src', 'code_assist', 'oauth2.js')
 

@@ -7,6 +7,7 @@ import type {
   AgentHookInstallStatus
 } from '../../shared/agent-hook-listener/configuration/agent-hook-types'
 import { isDefinitiveAbsence } from '../../shared/errors/definitive-filesystem-absence'
+import { parseJsonOrNull } from '../../shared/json-stream/parse-json-or-null'
 import { buildStandardAgentHookScript } from '../agent-hooks/installation/scripts/standard-agent-hook-script'
 import { writeHooksJson } from '../agent-hooks/installation/configuration/hooks-json-write'
 import { writeManagedScript } from '../agent-hooks/installation/scripts/managed-hook-script-write'
@@ -57,14 +58,6 @@ function readTextOrAbsent(path: string): string | null {
     return readFileSync(path, 'utf-8')
   } catch (error) {
     return isDefinitiveAbsence(error) ? '' : null
-  }
-}
-
-function parseJsonOrNull(text: string): unknown {
-  try {
-    return JSON.parse(text)
-  } catch {
-    return null
   }
 }
 

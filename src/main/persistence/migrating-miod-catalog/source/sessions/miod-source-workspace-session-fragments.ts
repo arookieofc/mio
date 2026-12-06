@@ -1,4 +1,5 @@
 import { serializeMiodMigrationValue } from '../../../../../shared/miod-migration/miod-migration-manifest'
+import { isEmptyValue as isEmptyRow } from '../../../../../shared/validation/is-empty-value'
 import type { WorkspaceSessionState } from '../../../../../shared/workspace-session/workspace-session-state-types'
 import { mergeWorkspaceSessions } from '../../../../mio-profiles/project-transfer/profile-project-session-state'
 import { SESSION_FIELDS_PRUNED_BY_OWNER_KEY } from '../../../../mio-profiles/project-transfer/profile-project-session-field-disposition'
@@ -98,16 +99,6 @@ function withoutEmptyRowsFilledElsewhere(
     }
   }
   return next ?? fragment
-}
-
-function isEmptyRow(value: unknown): boolean {
-  if (value === null || value === undefined) {
-    return true
-  }
-  if (Array.isArray(value)) {
-    return value.length === 0
-  }
-  return typeof value === 'object' && Object.keys(value).length === 0
 }
 
 const OWNER_KEYED_FIELDS = [

@@ -1,3 +1,4 @@
+import { decodeUriComponentOrOriginal as decodeSegment } from '../../shared/text/decode-uri-component'
 import { createRemoteRefProbeCache } from '../git/remotes/remote-ref-probe-cache'
 import { getPublicForgeProviderForHost } from '../../shared/git/remotes/public-forge-host'
 
@@ -14,14 +15,6 @@ type LocalGitExecOptions = {
 }
 
 const repoRefProbeCache = createRemoteRefProbeCache(parseGiteaRepoRef)
-
-function decodeSegment(value: string): string {
-  try {
-    return decodeURIComponent(value)
-  } catch {
-    return value
-  }
-}
 
 function parsePath(pathname: string): { owner: string; repo: string; basePath: string } | null {
   const withoutSuffix = pathname.replace(/\/+$/, '').replace(/\.git$/i, '')

@@ -1,3 +1,4 @@
+import { decodeUriComponentOrOriginal as decodeSegment } from '../../shared/text/decode-uri-component'
 import { createRemoteRefProbeCache } from '../git/remotes/remote-ref-probe-cache'
 import { isAzureDevOpsOrganizationName } from '../../shared/git/remotes/azure-devops-organization-name'
 
@@ -15,14 +16,6 @@ type LocalGitExecOptions = {
 }
 
 const repoRefProbeCache = createRemoteRefProbeCache(parseAzureDevOpsRepoRef)
-
-function decodeSegment(value: string): string {
-  try {
-    return decodeURIComponent(value)
-  } catch {
-    return value
-  }
-}
 
 function encodeSegment(value: string): string {
   return encodeURIComponent(value)
