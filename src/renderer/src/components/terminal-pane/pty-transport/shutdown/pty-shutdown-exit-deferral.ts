@@ -1,4 +1,4 @@
-import { trimBoundedCollection } from '../../../../../../shared/collections/bounded-collection'
+import { pruneExpiringMap } from '../../../../../../shared/cache/expiring-map'
 import type { RuntimeClientEvent } from '../../../../../../shared/remote-runtime/session-graph/runtime-client-events'
 import { toRemoteRuntimePtyId } from '../../../../../../shared/remote-runtime/remote-runtime-pty-id'
 import {
@@ -32,12 +32,7 @@ const COMMITTED_EXIT_MAX = 512
 const HOST_SLEEP_DISPOSITION_GRACE_MS = 30_000
 
 function pruneCommittedExitGuards(now = Date.now()): void {
-  for (const [ptyId, expiresAt] of committedExitExpiresAtByPtyId) {
-    if (expiresAt <= now) {
-      committedExitExpiresAtByPtyId.delete(ptyId)
-    }
-  }
-  trimBoundedCollection(committedExitExpiresAtByPtyId, COMMITTED_EXIT_MAX)
+  pruneExpiringMap(committedExitExpiresAtByPtyId, COMMITTED_EXIT_MAX, now)
 }
 
 function pruneHostSleepDispositions(now = Date.now()): void {

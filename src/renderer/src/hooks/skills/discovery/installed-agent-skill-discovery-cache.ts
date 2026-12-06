@@ -1,5 +1,6 @@
 import type { SkillDiscoveryResult } from '../../../../../shared/skills/discovery/skills'
 import { setBoundedMapEntry } from '../../../../../shared/collections/bounded-collection'
+import { readUnexpiredMapEntry } from '../../../../../shared/cache/expiring-map'
 
 // Bound runtime/project keys accumulated across long renderer sessions to recent targets.
 export const INSTALLED_AGENT_SKILL_DISCOVERY_CACHE_MAX = 256
@@ -12,15 +13,7 @@ type CachedDiscovery = { result: SkillDiscoveryResult; expiresAt: number }
 let cachedDiscoveryByTarget = new Map<string, CachedDiscovery>()
 
 function readUnexpired(key: string): CachedDiscovery | null {
-  const cached = cachedDiscoveryByTarget.get(key)
-  if (!cached) {
-    return null
-  }
-  if (cached.expiresAt <= Date.now()) {
-    cachedDiscoveryByTarget.delete(key)
-    return null
-  }
-  return cached
+  return readUnexpiredMapEntry(cachedDiscoveryByTarget, key) ?? null
 }
 
 // Why: render reads must not reorder recency — React can discard a render pass.

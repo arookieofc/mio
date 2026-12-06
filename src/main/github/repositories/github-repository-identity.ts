@@ -173,7 +173,7 @@ export async function getOwnerRepoForRemote(
   const now = Date.now()
   pruneOwnerRepoCache(now)
   const cached = ownerRepoCache.get(cacheKey)
-  if (cached && cached.expiresAt > now) {
+  if (cached) {
     // Revalidate signed hits so remote changes are immediately visible.
     if (cached.configSignature !== undefined) {
       const currentSignature = await readLocalGitConfigSignature(context)
@@ -186,10 +186,6 @@ export async function getOwnerRepoForRemote(
       return cached.value
     }
   }
-  if (cached && cached.expiresAt <= now) {
-    ownerRepoCache.delete(cacheKey)
-  }
-
   const nextConfigSignature = await readLocalGitConfigSignature(context)
   const refreshedNow = Date.now()
   const refreshedCached = ownerRepoCache.get(cacheKey)

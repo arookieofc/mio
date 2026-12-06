@@ -2,6 +2,10 @@ import * as path from 'node:path'
 
 import { trimBoundedCollection } from '../../../../shared/collections/bounded-collection'
 import {
+  pruneExpiredMapEntries,
+  readUnexpiredMapEntry
+} from '../../../../shared/cache/expiring-map'
+import {
   type GitRuntimeOptions,
   gitOptionsForWorktree
 } from '../../command-runner/git-runtime-options'
@@ -29,11 +33,7 @@ function getSubmodulePathsCacheKey(worktreePath: string, options: GitRuntimeOpti
 }
 
 function pruneExpiredSubmodulePathsCache(now: number): void {
-  for (const [cacheKey, entry] of submodulePathsCache) {
-    if (entry.expiresAt <= now) {
-      submodulePathsCache.delete(cacheKey)
-    }
-  }
+  pruneExpiredMapEntries(submodulePathsCache, now)
 }
 
 function trimSubmodulePathsCache(): void {
@@ -41,12 +41,8 @@ function trimSubmodulePathsCache(): void {
 }
 
 function getCachedSubmodulePaths(cacheKey: string, now: number): string[] | null {
-  const cached = submodulePathsCache.get(cacheKey)
+  const cached = readUnexpiredMapEntry(submodulePathsCache, cacheKey, now)
   if (!cached) {
-    return null
-  }
-  if (cached.expiresAt <= now) {
-    submodulePathsCache.delete(cacheKey)
     return null
   }
   submodulePathsCache.delete(cacheKey)

@@ -1,5 +1,6 @@
 import type { GitUpstreamStatus } from '../../../../shared/git/status/git-status-types'
 import type { GitRuntimeOptions } from '../../command-runner/git-runtime-options'
+import { readUnexpiredMapEntry } from '../../../../shared/cache/expiring-map'
 
 const EFFECTIVE_UPSTREAM_NEGATIVE_CACHE_TTL_MS = 5 * 60_000
 export const MAX_EFFECTIVE_UPSTREAM_NEGATIVE_CACHE_ENTRIES = 512
@@ -59,15 +60,7 @@ export function readCachedEffectiveUpstreamStatus(
   cacheKey: string,
   now: number
 ): GitUpstreamStatus | undefined {
-  const entry = effectiveUpstreamStatusCache.get(cacheKey)
-  if (!entry) {
-    return undefined
-  }
-  if (entry.expiresAt <= now) {
-    effectiveUpstreamStatusCache.delete(cacheKey)
-    return undefined
-  }
-  return entry.status
+  return readUnexpiredMapEntry(effectiveUpstreamStatusCache, cacheKey, now)?.status
 }
 
 export function rememberEffectiveUpstreamStatus(

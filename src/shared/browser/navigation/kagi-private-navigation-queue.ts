@@ -3,6 +3,7 @@ import {
   normalizeKagiSessionLink,
   redactKagiSessionToken
 } from './browser-url'
+import { pruneExpiredMapEntries } from '../../cache/expiring-map'
 
 export function createKagiPrivateNavigationQueue() {
   const MAX_PENDING_NAVIGATIONS = 128
@@ -15,11 +16,7 @@ export function createKagiPrivateNavigationQueue() {
 
   function expirePendingNavigations(): void {
     const now = Date.now()
-    for (const [pageId, pending] of pendingNavigations) {
-      if (pending.expiresAt <= now) {
-        pendingNavigations.delete(pageId)
-      }
-    }
+    pruneExpiredMapEntries(pendingNavigations, now)
     scheduleExpiry()
   }
 

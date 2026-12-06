@@ -1,4 +1,5 @@
 import { trimBoundedCollection } from '../../../shared/collections/bounded-collection'
+import { pruneExpiredMapEntries } from '../../../shared/cache/expiring-map'
 
 export function prunePreflightWslCache(
   cached: Map<string, { expiresAt: number }>,
@@ -6,11 +7,7 @@ export function prunePreflightWslCache(
   now: number,
   maxEntries: number
 ): void {
-  for (const [key, entry] of cached) {
-    if (entry.expiresAt <= now) {
-      cached.delete(key)
-    }
-  }
+  pruneExpiredMapEntries(cached, now)
   while (cached.size > maxEntries) {
     const oldest = cached.keys().next().value
     if (oldest === undefined) {

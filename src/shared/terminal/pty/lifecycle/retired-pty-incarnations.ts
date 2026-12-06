@@ -1,4 +1,4 @@
-import { trimBoundedCollection } from '../../../collections/bounded-collection'
+import { pruneExpiringMap } from '../../../cache/expiring-map'
 
 export type RetiredPtyIncarnation = {
   incarnationId: string
@@ -13,10 +13,5 @@ export function pruneRetiredPtyIncarnations(
   records: Map<string, RetiredPtyIncarnation>,
   now = Date.now()
 ): void {
-  for (const [id, record] of records) {
-    if (record.expiresAt <= now) {
-      records.delete(id)
-    }
-  }
-  trimBoundedCollection(records, MAX_RETIRED_PTY_INCARNATIONS)
+  pruneExpiringMap(records, MAX_RETIRED_PTY_INCARNATIONS, now)
 }
