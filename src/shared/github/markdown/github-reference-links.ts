@@ -20,14 +20,14 @@ type MarkdownNode = {
 
 const GITHUB_REFERENCE_PATTERN = /(?:\b([A-Za-z0-9_.-]+)\/([A-Za-z0-9_.-]+))?#([1-9][0-9]*)\b/g
 
-/** Where bare `#123` points: upstream unless the repo prefers origin. github.com only. */
+/** Where bare `#123` points: origin unless the repo explicitly prefers upstream. github.com only. */
 export function githubReferenceRepo(
   repo: Pick<Repo, 'upstream' | 'issueSourcePreference'>,
   originIdentityKey: string
 ): GitHubRepoReference | null {
   const upstreamKey = repoUpstreamIdentityKey(repo, originIdentityKey)
   const key =
-    upstreamKey && repo.issueSourcePreference !== 'origin' ? upstreamKey : originIdentityKey
+    upstreamKey && repo.issueSourcePreference === 'upstream' ? upstreamKey : originIdentityKey
   if (githubHostFromIdentityKey(key)) {
     return null
   }
