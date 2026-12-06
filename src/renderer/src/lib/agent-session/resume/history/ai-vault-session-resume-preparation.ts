@@ -234,6 +234,7 @@ function isDefiniteMissingPathError(error: unknown): boolean {
   )
 }
 
+const MAX_RUNTIME_SERVER_PATH_FLAVORS = 64
 const runtimeServerPathFlavors = new Map<string, Promise<FilesystemPathFlavor>>()
 
 function runtimeServerPathFlavor(environmentId: string): Promise<FilesystemPathFlavor> {
@@ -245,6 +246,12 @@ function runtimeServerPathFlavor(environmentId: string): Promise<FilesystemPathF
     // A failed probe must not pin its verdict; the next resume asks again.
     flavor.catch(() => runtimeServerPathFlavors.delete(key))
     runtimeServerPathFlavors.set(key, flavor)
+    if (runtimeServerPathFlavors.size > MAX_RUNTIME_SERVER_PATH_FLAVORS) {
+      const oldest = runtimeServerPathFlavors.keys().next().value
+      if (oldest !== undefined) {
+        runtimeServerPathFlavors.delete(oldest)
+      }
+    }
   }
   return flavor
 }

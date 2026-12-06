@@ -32,7 +32,19 @@ import {
 } from '../NativeChatCardFrame'
 
 // Hooks whose URL was copied here this session, so the receipt survives the row scrolling away.
+const MAX_COPIED_HOOKS = 256
 const copiedHooks = new Set<string>()
+
+function rememberCopiedHook(hookId: string): void {
+  copiedHooks.delete(hookId)
+  copiedHooks.add(hookId)
+  for (const oldest of copiedHooks) {
+    if (copiedHooks.size <= MAX_COPIED_HOOKS) {
+      break
+    }
+    copiedHooks.delete(oldest)
+  }
+}
 
 export function NativeChatWebhookSetupCard({
   target,
@@ -96,7 +108,7 @@ export function NativeChatWebhookSetupCard({
             variant={called ? 'outline' : 'default'}
             copied={copied}
             onCopied={() => {
-              copiedHooks.add(hookId)
+              rememberCopiedHook(hookId)
               setCopied(true)
             }}
           />
