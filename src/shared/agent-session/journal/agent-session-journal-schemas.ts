@@ -8,6 +8,7 @@
 import { BOT_JOURNAL_ITEM_BODIES } from './agent-session-journal-bot-item-schemas'
 import { BoundedPayload, ProviderFrame } from './agent-session-journal-bounded-payload-schema'
 import * as z from 'zod'
+import { lazyZodSchema } from '../../schema/lazy-zod-schema'
 import { AgentSessionContextUsageSchema } from '../conversation-context/agent-session-context-usage-schema'
 import { AgentJournalThreadGoalStateSchema } from './agent-session-journal-thread-goal-schema'
 import { AgentSessionFailureFactSchema } from '../failures/agent-session-failure-fact-schema'
@@ -22,152 +23,168 @@ import type {
 } from './agent-session-journal-types'
 import { AGENT_JOURNAL_PROMPT_INTENTS } from './agent-session-journal-types'
 
-const ToolMetadata = {
+const toolMetadata = () => ({
   mcpIdentity: z.object({ server: z.string(), tool: z.string() }).optional(),
   exitCode: z.number().int().optional(),
   durationMs: z.number().nonnegative().optional(),
   webSearchResults: z.array(z.object({ title: z.string(), url: z.string() })).optional(),
   outputImagePaths: z.array(z.string()).optional()
-}
+})
 
 /** Provider IDs are opaque; reject all-whitespace values without rewriting valid IDs. */
-const ProviderCallId = z
-  .string()
-  .refine((value) => value.trim().length > 0, 'callId must contain a non-whitespace character')
-
-/** Skip unknown block types, but reject malformed payloads of known types. */
-const Block = openDiscriminatedUnion(
-  z.discriminatedUnion('type', [
-    z.object({
-      type: z.literal('text'),
-      text: z.string(),
-      presentation: z.string().optional(),
-      tone: z.string().optional(),
-      providerFrame: ProviderFrame.optional()
-    }),
-    // JSON.stringify drops input: undefined, so persisted canonical calls may omit it.
-    z.object({
-      type: z.literal('tool-call'),
-      name: z.string(),
-      input: z.unknown().optional(),
-      callId: ProviderCallId.optional(),
-      ...ToolMetadata
-    }),
-    z.object({
-      type: z.literal('tool-result'),
-      output: z.string(),
-      isError: z.boolean().optional()
-    }),
-    z.object({
-      type: z.literal('image-ref'),
-      path: z.string().optional(),
-      url: z.string().optional(),
-      alt: z.string().optional()
-    }),
-    z.object({
-      type: z.literal('subagent-group'),
-      groupId: z.string(),
-      agents: z.array(SubagentEntry)
-    }),
-    // `outcomeBasis` and `background` stay open for the same reason `state` does.
-    SubagentEntry.extend({
-      type: z.literal('subagent'),
-      groupId: z.string(),
-      parentId: z.string().optional(),
-      run: z.string().optional(),
-      outcomeBasis: z.string().optional(),
-      background: z.boolean().optional()
-    }),
-    // Keep kind/state open for newer vocabularies; renderers fall back on unknown values.
-    z.object({
-      type: z.literal('background-task'),
-      taskId: z.string().min(1),
-      kind: z.string().min(1),
-      label: z.string(),
-      state: z.string().min(1),
-      parentToolUseId: z.string().optional(),
-      summary: z.string().optional(),
-      error: z.string().optional(),
-      outputFile: z.string().optional(),
-      tokens: z.number().optional(),
-      startedAt: z.number().optional(),
-      settledAt: z.number().optional()
-    })
-  ])
+const ProviderCallId = lazyZodSchema(() =>
+  z
+    .string()
+    .refine((value) => value.trim().length > 0, 'callId must contain a non-whitespace character')
 )
 
-const PromptOption = z.object({
-  id: z.string(),
-  label: z.string(),
-  description: z.string().optional(),
-  preview: z.string().optional(),
-  intent: z.enum(AGENT_JOURNAL_PROMPT_INTENTS).optional()
-})
-
-const FreeTextInput = z.object({
-  allowEmpty: z.boolean().optional(),
-  multiline: z.boolean().optional(),
-  initialValue: z.string().optional(),
-  placeholder: z.string().optional()
-})
-
-const Question = z.object({
-  id: z.string(),
-  question: z.string(),
-  header: z.string().optional(),
-  multiSelect: z.boolean(),
-  options: z.array(PromptOption),
-  freeTextQuestionId: z.string().optional(),
-  freeTextInput: FreeTextInput.optional(),
-  skippable: z.literal(true).optional()
-})
-
-const Resolution = z.object({
-  state: z.string().min(1),
-  selectedOptionId: z.string().nullable(),
-  answers: z
-    .array(
+/** Skip unknown block types, but reject malformed payloads of known types. */
+const Block = lazyZodSchema(() =>
+  openDiscriminatedUnion(
+    z.discriminatedUnion('type', [
       z.object({
-        questionId: z.string(),
-        optionIds: z.array(z.string()),
-        other: z.string().optional()
+        type: z.literal('text'),
+        text: z.string(),
+        presentation: z.string().optional(),
+        tone: z.string().optional(),
+        providerFrame: ProviderFrame.optional()
+      }),
+      // JSON.stringify drops input: undefined, so persisted canonical calls may omit it.
+      z.object({
+        type: z.literal('tool-call'),
+        name: z.string(),
+        input: z.unknown().optional(),
+        callId: ProviderCallId.optional(),
+        ...toolMetadata()
+      }),
+      z.object({
+        type: z.literal('tool-result'),
+        output: z.string(),
+        isError: z.boolean().optional()
+      }),
+      z.object({
+        type: z.literal('image-ref'),
+        path: z.string().optional(),
+        url: z.string().optional(),
+        alt: z.string().optional()
+      }),
+      z.object({
+        type: z.literal('subagent-group'),
+        groupId: z.string(),
+        agents: z.array(SubagentEntry)
+      }),
+      // `outcomeBasis` and `background` stay open for the same reason `state` does.
+      SubagentEntry.extend({
+        type: z.literal('subagent'),
+        groupId: z.string(),
+        parentId: z.string().optional(),
+        run: z.string().optional(),
+        outcomeBasis: z.string().optional(),
+        background: z.boolean().optional()
+      }),
+      // Keep kind/state open for newer vocabularies; renderers fall back on unknown values.
+      z.object({
+        type: z.literal('background-task'),
+        taskId: z.string().min(1),
+        kind: z.string().min(1),
+        label: z.string(),
+        state: z.string().min(1),
+        parentToolUseId: z.string().optional(),
+        summary: z.string().optional(),
+        error: z.string().optional(),
+        outputFile: z.string().optional(),
+        tokens: z.number().optional(),
+        startedAt: z.number().optional(),
+        settledAt: z.number().optional()
       })
-    )
-    .optional(),
-  resolvedBy: z.string().nullable(),
-  resolvedByDevice: z
-    .discriminatedUnion('kind', [
-      z.object({ kind: z.literal('current') }),
-      z.object({ kind: z.literal('named'), name: z.string() })
     ])
-    .optional(),
-  resolvedAt: z.number().nullable()
-})
+  )
+)
 
-const ApprovalMatchedAskRule = z.object({
-  source: z.string(),
-  toolName: z.string(),
-  ruleContent: z.string().optional()
-})
+const PromptOption = lazyZodSchema(() =>
+  z.object({
+    id: z.string(),
+    label: z.string(),
+    description: z.string().optional(),
+    preview: z.string().optional(),
+    intent: z.enum(AGENT_JOURNAL_PROMPT_INTENTS).optional()
+  })
+)
 
-const MessageBody = z.object({
-  kind: z.literal('message'),
-  role: z.string().min(1),
-  blocks: z.array(Block),
-  // Open like roles: a send mode a newer build writes must not turn the row malformed.
-  sentAs: z.string().min(1).optional(),
-  command: z
-    .object({ name: z.string().min(1), instructions: z.string().min(1).optional() })
-    .optional(),
-  skills: z.array(z.object({ name: z.string().min(1), path: z.string().min(1) })).optional(),
-  // Open like `sentAs`: a state a newer host writes reads as completed, never malformed.
-  state: z.string().min(1).optional(),
-  completedAt: z.number().finite().optional()
-})
-const MessageMetadata = MessageBody.omit({ blocks: true })
+const FreeTextInput = lazyZodSchema(() =>
+  z.object({
+    allowEmpty: z.boolean().optional(),
+    multiline: z.boolean().optional(),
+    initialValue: z.string().optional(),
+    placeholder: z.string().optional()
+  })
+)
+
+const Question = lazyZodSchema(() =>
+  z.object({
+    id: z.string(),
+    question: z.string(),
+    header: z.string().optional(),
+    multiSelect: z.boolean(),
+    options: z.array(PromptOption),
+    freeTextQuestionId: z.string().optional(),
+    freeTextInput: FreeTextInput.optional(),
+    skippable: z.literal(true).optional()
+  })
+)
+
+const Resolution = lazyZodSchema(() =>
+  z.object({
+    state: z.string().min(1),
+    selectedOptionId: z.string().nullable(),
+    answers: z
+      .array(
+        z.object({
+          questionId: z.string(),
+          optionIds: z.array(z.string()),
+          other: z.string().optional()
+        })
+      )
+      .optional(),
+    resolvedBy: z.string().nullable(),
+    resolvedByDevice: z
+      .discriminatedUnion('kind', [
+        z.object({ kind: z.literal('current') }),
+        z.object({ kind: z.literal('named'), name: z.string() })
+      ])
+      .optional(),
+    resolvedAt: z.number().nullable()
+  })
+)
+
+const ApprovalMatchedAskRule = lazyZodSchema(() =>
+  z.object({
+    source: z.string(),
+    toolName: z.string(),
+    ruleContent: z.string().optional()
+  })
+)
+
+const MessageBody = lazyZodSchema(() =>
+  z.object({
+    kind: z.literal('message'),
+    role: z.string().min(1),
+    blocks: z.array(Block),
+    // Open like roles: a send mode a newer build writes must not turn the row malformed.
+    sentAs: z.string().min(1).optional(),
+    command: z
+      .object({ name: z.string().min(1), instructions: z.string().min(1).optional() })
+      .optional(),
+    skills: z.array(z.object({ name: z.string().min(1), path: z.string().min(1) })).optional(),
+    // Open like `sentAs`: a state a newer host writes reads as completed, never malformed.
+    state: z.string().min(1).optional(),
+    completedAt: z.number().finite().optional()
+  })
+)
+const MessageMetadata = lazyZodSchema(() => MessageBody.omit({ blocks: true }))
 
 /** A turn's lifecycle, as the turn item and the legacy status row both carry it. */
-const TurnLifecycleFields = {
+const turnLifecycleFields = () => ({
   turnId: z.string(),
   state: z.string().min(1),
   // Keep newer verdicts readable; readAgentJournalTurnOutcome maps unplaceable ones to unknown.
@@ -177,130 +194,153 @@ const TurnLifecycleFields = {
   requestedAt: z.number().finite().positive().optional(),
   completedAt: z.number().finite().positive().optional(),
   durationMs: z.number().finite().nonnegative().optional()
-}
+})
 
-const KnownItemBody = z.discriminatedUnion('kind', [
-  MessageBody,
-  z.object({
-    kind: z.literal('agent-start'),
-    dispatchId: z.string().min(1),
-    task: z.string(),
-    agent: z.string().min(1).optional()
-  }),
-  z.object({
-    kind: z.literal('agent-handoff'),
-    launchId: z.string().min(1),
-    task: z.string()
-  }),
-  z.object({
-    kind: z.literal('tool-call'),
-    ...ToolMetadata,
-    name: z.string(),
-    // See the tool-call block: the key itself is lost when `input` is undefined.
-    input: z.unknown().optional(),
-    callId: ProviderCallId.optional(),
-    state: z.string().min(1),
-    // Open like `state`: an ending a newer build writes reads as the `state` beside it.
-    endedAs: z.string().min(1).optional(),
-    output: BoundedPayload.optional()
-  }),
-  z.object({
-    kind: z.literal('diff'),
-    path: z.string(),
-    paths: z.array(z.string()).optional(),
-    patch: BoundedPayload
-  }),
-  z.object({
-    kind: z.literal('approval'),
-    title: z.string(),
-    displayName: z.string().optional(),
-    toolName: z.string().optional(),
-    description: z.string().optional(),
-    decisionReason: z.string().optional(),
-    blockedPath: z.string().optional(),
-    matchedAskRule: ApprovalMatchedAskRule.optional(),
-    subject: AgentJournalApprovalSubjectSchema.optional(),
-    personOnly: z.literal(true).optional(),
-    detail: z.string().nullable(),
-    options: z.array(PromptOption),
-    resolution: Resolution
-  }),
-  z.object({
-    kind: z.literal('question'),
-    question: z.string(),
-    options: z.array(PromptOption),
-    questions: z.array(Question).optional(),
-    freeTextQuestionId: z.string().optional(),
-    freeTextInput: FreeTextInput.optional(),
-    resolution: Resolution
-  }),
-  z.object({
-    kind: z.literal('status'),
-    text: z.string(),
-    presentation: z.string().optional(),
-    contextClear: z
-      .object({
-        operationId: z.string().min(1).max(512),
-        afterFence: z.number().int().nonnegative(),
-        clearedAt: z.number().int().nonnegative()
-      })
-      .optional(),
-    tone: z.string().optional(),
-    turnLifecycle: z.object(TurnLifecycleFields).optional(),
-    providerFrame: ProviderFrame.optional(),
-    threadGoal: AgentJournalThreadGoalStateSchema.optional(),
-    failure: AgentSessionFailureFactSchema.optional(),
-    mioStop: z.object({ cause: z.string().min(1) }).optional(),
-    forkedFrom: z
-      .object({
-        sessionId: z.string().min(1),
-        sourceForked: z.literal(true).optional(),
-        sourceMissing: z.literal(true).optional()
-      })
-      .optional()
-  }),
-  z.object({
-    kind: z.literal('turn'),
-    ...TurnLifecycleFields,
-    contextUsage: AgentSessionContextUsageSchema.optional(),
-    providerTurnId: z.string().min(1).optional()
-  }),
-  ...BOT_JOURNAL_ITEM_BODIES
-])
+const KnownItemBody = lazyZodSchema(() =>
+  z.discriminatedUnion('kind', [
+    MessageBody,
+    z.object({
+      kind: z.literal('agent-start'),
+      dispatchId: z.string().min(1),
+      task: z.string(),
+      agent: z.string().min(1).optional()
+    }),
+    z.object({
+      kind: z.literal('agent-handoff'),
+      launchId: z.string().min(1),
+      task: z.string()
+    }),
+    z.object({
+      kind: z.literal('tool-call'),
+      ...toolMetadata(),
+      name: z.string(),
+      // See the tool-call block: the key itself is lost when `input` is undefined.
+      input: z.unknown().optional(),
+      callId: ProviderCallId.optional(),
+      state: z.string().min(1),
+      // Open like `state`: an ending a newer build writes reads as the `state` beside it.
+      endedAs: z.string().min(1).optional(),
+      output: BoundedPayload.optional()
+    }),
+    z.object({
+      kind: z.literal('diff'),
+      path: z.string(),
+      paths: z.array(z.string()).optional(),
+      patch: BoundedPayload
+    }),
+    z.object({
+      kind: z.literal('approval'),
+      title: z.string(),
+      displayName: z.string().optional(),
+      toolName: z.string().optional(),
+      description: z.string().optional(),
+      decisionReason: z.string().optional(),
+      blockedPath: z.string().optional(),
+      matchedAskRule: ApprovalMatchedAskRule.optional(),
+      subject: AgentJournalApprovalSubjectSchema.optional(),
+      personOnly: z.literal(true).optional(),
+      detail: z.string().nullable(),
+      options: z.array(PromptOption),
+      resolution: Resolution
+    }),
+    z.object({
+      kind: z.literal('question'),
+      question: z.string(),
+      options: z.array(PromptOption),
+      questions: z.array(Question).optional(),
+      freeTextQuestionId: z.string().optional(),
+      freeTextInput: FreeTextInput.optional(),
+      resolution: Resolution
+    }),
+    z.object({
+      kind: z.literal('status'),
+      text: z.string(),
+      presentation: z.string().optional(),
+      contextClear: z
+        .object({
+          operationId: z.string().min(1).max(512),
+          afterFence: z.number().int().nonnegative(),
+          clearedAt: z.number().int().nonnegative()
+        })
+        .optional(),
+      tone: z.string().optional(),
+      turnLifecycle: z.object(turnLifecycleFields()).optional(),
+      providerFrame: ProviderFrame.optional(),
+      threadGoal: AgentJournalThreadGoalStateSchema.optional(),
+      failure: AgentSessionFailureFactSchema.optional(),
+      mioStop: z.object({ cause: z.string().min(1) }).optional(),
+      forkedFrom: z
+        .object({
+          sessionId: z.string().min(1),
+          sourceForked: z.literal(true).optional(),
+          sourceMissing: z.literal(true).optional()
+        })
+        .optional()
+    }),
+    z.object({
+      kind: z.literal('turn'),
+      ...turnLifecycleFields(),
+      contextUsage: AgentSessionContextUsageSchema.optional(),
+      providerTurnId: z.string().min(1).optional()
+    }),
+    ...BOT_JOURNAL_ITEM_BODIES
+  ])
+)
+
+let knownItemBodyKindsCache: ReadonlySet<string> | undefined
+const getKnownItemBodyKinds = (): ReadonlySet<string> =>
+  (knownItemBodyKindsCache ??= knownTags(KnownItemBody))
 
 /** Every body kind this build knows; a body of another kind is kept as-is and drawn by nobody. */
-export const AGENT_JOURNAL_ITEM_BODY_KINDS = knownTags(KnownItemBody)
-export const AgentJournalItemBodySchema = openDiscriminatedUnion(KnownItemBody)
+export const AGENT_JOURNAL_ITEM_BODY_KINDS: Pick<
+  ReadonlySet<string>,
+  'size' | 'has' | 'forEach' | 'entries' | 'keys' | 'values' | typeof Symbol.iterator
+> = {
+  get size() {
+    return getKnownItemBodyKinds().size
+  },
+  has: (value) => getKnownItemBodyKinds().has(value),
+  forEach: (cb, thisArg) => getKnownItemBodyKinds().forEach(cb, thisArg),
+  entries: () => getKnownItemBodyKinds().entries(),
+  keys: () => getKnownItemBodyKinds().keys(),
+  values: () => getKnownItemBodyKinds().values(),
+  [Symbol.iterator]: () => getKnownItemBodyKinds()[Symbol.iterator]()
+}
+export const AgentJournalItemBodySchema = lazyZodSchema(() => openDiscriminatedUnion(KnownItemBody))
 
 /** Keep producerKind open so newer producer types remain readable across the wire. */
 export const AgentJournalProducerLinkageFields = {
   // Empty IDs count as present and would permanently hide a parent's own row from parent-scoped readers.
-  agentId: z.string().min(1).optional(),
-  parentAgentId: z.string().min(1).optional(),
-  providerParentRef: z.string().min(1).optional(),
-  producerKind: z.string().min(1).optional(),
-  attempt: z.number().int().optional()
+  agentId: lazyZodSchema(() => z.string().min(1).optional()),
+  parentAgentId: lazyZodSchema(() => z.string().min(1).optional()),
+  providerParentRef: lazyZodSchema(() => z.string().min(1).optional()),
+  producerKind: lazyZodSchema(() => z.string().min(1).optional()),
+  attempt: lazyZodSchema(() => z.number().int().optional())
 } as const
 
 /** Preserve unknown scope kinds from newer hosts without claiming a turn boundary or rejecting their content. */
-export const AgentJournalTurnScopeSchema = z.object({
-  kind: z.string().min(1),
-  turnItemId: z.string().min(1).optional()
-})
+export const AgentJournalTurnScopeSchema = lazyZodSchema(() =>
+  z.object({
+    kind: z.string().min(1),
+    turnItemId: z.string().min(1).optional()
+  })
+)
 
-export const AgentJournalRenderItemSchema = z.object({
-  itemId: z.string().min(1),
-  revision: z.number().int(),
-  body: AgentJournalItemBodySchema,
-  sequence: z.number().int(),
-  sequenceIndex: z.number().int().nonnegative().optional(),
-  observedAt: z.number(),
-  recovered: z.literal(true).optional(),
-  recoveredAt: z.number().optional(),
-  turnScope: AgentJournalTurnScopeSchema.optional(),
-  shortened: z.literal(true).optional(),
-  ...AgentJournalProducerLinkageFields
-})
+export const AgentJournalRenderItemSchema = lazyZodSchema(() =>
+  z.object({
+    itemId: z.string().min(1),
+    revision: z.number().int(),
+    body: AgentJournalItemBodySchema,
+    sequence: z.number().int(),
+    sequenceIndex: z.number().int().nonnegative().optional(),
+    observedAt: z.number(),
+    recovered: z.literal(true).optional(),
+    recoveredAt: z.number().optional(),
+    turnScope: AgentJournalTurnScopeSchema.optional(),
+    shortened: z.literal(true).optional(),
+    ...AgentJournalProducerLinkageFields
+  })
+)
 
 export function isAgentJournalResolution(value: unknown): value is AgentJournalResolution {
   return Resolution.safeParse(value).success
@@ -313,8 +353,12 @@ export function isAdmissibleAgentJournalItemBody(value: unknown): value is Agent
 /** The wire's known arms, in order; saved-outcome storage declares them in full
  *  (journal-storage-schema.ts). */
 export const AgentJournalKnownSchemas = {
-  blocks: Block.options[0].options,
-  bodies: KnownItemBody.options,
+  get blocks() {
+    return Block.options[0].options
+  },
+  get bodies() {
+    return KnownItemBody.options
+  },
   resolution: Resolution
 }
 

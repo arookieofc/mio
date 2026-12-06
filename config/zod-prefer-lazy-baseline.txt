@@ -1,7 +1,6 @@
 # Eager top-level Zod v4 schema constructions per file in src/main and src/shared.
 # This is a RATCHET: counts may only go DOWN. Wrap schemas in `lazyZodSchema(() => ...)` instead.
 # Prune after a fix: pnpm check:zod-prefer-lazy-ratchet --prune
-30 src/shared/agent-session/journal/agent-session-journal-schemas.ts
 1 src/shared/attachment-text/attachment-text-source.ts
 2 src/shared/bots/bot-chat-tree-schema.ts
 1 src/shared/bots/bot-proposal.ts
