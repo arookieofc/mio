@@ -13,7 +13,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: 'Stable desktop release tag to redeploy (vX.Y.Z)'
+        description: 'Stable desktop release tag to redeploy (vX.Y.Z or VX.Y.Z)'
         required: true
         type: string
 
@@ -104,7 +104,7 @@ jobs:
 
           # Use release-policy’s stable desktop tag shape, excluding mobile-* and RC tags.
           stable_tag=false
-          [[ "$tag" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]] && stable_tag=true
+          [[ "$tag" =~ ^[vV](0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]] && stable_tag=true
 
           if [[ "$stable_tag" != "true" ]]; then
             echo "Release $tag is not a stable desktop release; skipping docs deployment."

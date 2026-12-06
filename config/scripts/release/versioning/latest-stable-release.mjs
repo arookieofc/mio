@@ -2,11 +2,12 @@
 
 import { pathToFileURL } from 'node:url'
 
+import { DESKTOP_STABLE_TAG } from './release-tag-patterns.mjs'
+
 const API_VERSION = '2022-11-28'
-const DESKTOP_STABLE_TAG_PATTERN = /^v([0-9]+)\.([0-9]+)\.([0-9]+)$/
 
 export function parseDesktopStableTag(tag) {
-  const match = DESKTOP_STABLE_TAG_PATTERN.exec(tag)
+  const match = DESKTOP_STABLE_TAG.exec(tag)
   if (!match) {
     return null
   }
