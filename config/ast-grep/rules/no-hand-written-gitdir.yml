@@ -1,0 +1,70 @@
+# Upstream #25075 (2026-10-14) deleted restoreMissingWorktreeGitFile and with
+# it the whole worktree-git-file-restore.ts module. Failed and interrupted
+# worktree deletes used to force-delete whatever folder sat at the recorded
+# path, proven only by "git does not list it and it has no .git" -- an
+# ordinary folder the user had put there since was destroyed with all its
+# files, no click needed at startup. To make Git delete such a folder, the
+# flow rebuilt its missing `.git` from the Git admin entry -- the one whose
+# gitdir points back at the path -- by writing `gitdir: <adminDir>\n` with
+# flag 'wx', so `git worktree remove --force` would validate and remove a
+# checkout that had long since stopped existing. The rework records the
+# accepted checkout identity (marker, device, inode, creation time) in the
+# durable removal record, re-checks it inside the delete slot right before
+# Git deletes, refuses any folder Git no longer tracks ("Refusing to delete
+# unregistered worktree path"), and deletes failed or interrupted checkouts
+# only through Git. The fork already reads markers and root identity
+# (worktree-removal-gitdir-identity.ts, worktree-preparation-lock.ts) and
+# refuses with unregisteredFolderRefusal and differentCheckoutAtPathError;
+# the only gitdir pointer write in the tree is the checkout-creation flow
+# gitlink (worktree-preparation-gitlink.ts), which this rule leaves alone.
+# Hand-writing a `gitdir: ` pointer anywhere else would reintroduce the
+# deleted machinery: Git validation alone proves the folder is still a
+# checkout. The TSX document below mirrors the TypeScript one; keep them in
+# sync.
+id: no-hand-written-gitdir
+language: typescript
+severity: error
+message: 'Hand-writing a `gitdir: ` pointer is the machinery upstream deleted in #25075: restoreMissingWorktreeGitFile rebuilt a missing worktree `.git` from the Git admin entry so `git worktree remove --force` would validate and delete the folder, and the delete destroyed whatever ordinary folder the user had put at the recorded path. A folder whose `.git` is missing belongs to the user; refuse the removal instead of repairing the pointer. Only the checkout-creation flow may write a gitlink.'
+note: 'If this call genuinely must write a gitdir pointer outside checkout creation, add `// ast-grep-ignore: no-hand-written-gitdir -- <reason>` above the match.'
+files:
+  - src/main/**
+  - src/shared/**
+  - src/cli/**
+ignores:
+  - '**/*.test.*'
+  - '**/*.test-fixtures.*'
+  - '**/*.test-support.*'
+  - src/main/git/worktrees/creation/**
+rule:
+  kind: call_expression
+  all:
+    - has:
+        field: function
+        regex: "(writeFile|writeFileSync|appendFile|appendFileSync)$"
+    - has:
+        field: arguments
+        regex: "gitdir: "
+---
+id: no-hand-written-gitdir-tsx
+language: tsx
+severity: error
+message: 'Hand-writing a `gitdir: ` pointer is the machinery upstream deleted in #25075: restoreMissingWorktreeGitFile rebuilt a missing worktree `.git` from the Git admin entry so `git worktree remove --force` would validate and delete the folder, and the delete destroyed whatever ordinary folder the user had put at the recorded path. A folder whose `.git` is missing belongs to the user; refuse the removal instead of repairing the pointer. Only the checkout-creation flow may write a gitlink.'
+note: 'If this call genuinely must write a gitdir pointer outside checkout creation, add `// ast-grep-ignore: no-hand-written-gitdir-tsx -- <reason>` above the match.'
+files:
+  - src/main/**
+  - src/shared/**
+  - src/cli/**
+ignores:
+  - '**/*.test.*'
+  - '**/*.test-fixtures.*'
+  - '**/*.test-support.*'
+  - src/main/git/worktrees/creation/**
+rule:
+  kind: call_expression
+  all:
+    - has:
+        field: function
+        regex: "(writeFile|writeFileSync|appendFile|appendFileSync)$"
+    - has:
+        field: arguments
+        regex: "gitdir: "
