@@ -78,6 +78,11 @@ export const DEFAULT_LAZY_RPC_METHOD_GROUPS: readonly LazyRpcMethodGroup[] = [
     { exactNames: ['environment.doctor'] }
   ),
   prefixRpcMethodGroup(
+    [],
+    async () => (await import('./host-management/environment-prune')).ENVIRONMENT_PRUNE_METHODS,
+    { exactNames: ['environment.prune'] }
+  ),
+  prefixRpcMethodGroup(
     ['managedRuntime.'],
     async () =>
       (await import('./host-management/managed-runtime-install')).MANAGED_RUNTIME_INSTALL_METHODS,

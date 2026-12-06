@@ -1,5 +1,9 @@
 import type { CommandHandler } from '../dispatch/dispatch'
-import { formatEnvironment, formatEnvironmentList } from './environment-format'
+import {
+  formatEnvironment,
+  formatEnvironmentList,
+  formatEnvironmentPrune
+} from './environment-format'
 import { formatHostList, formatHostName, type HostNameResult } from './host-format'
 import { printResult } from '../output/command-result-output'
 import { parseHostFlag } from './execution-host-flag'
@@ -14,6 +18,7 @@ import { getDefaultUserDataPath } from '../runtime/profile/metadata'
 import { RuntimeClientError } from '../runtime/connection/types'
 import type { RuntimeClient } from '../runtime/client'
 import type { RuntimeRpcSuccess } from '../../shared/remote-runtime/rpc/runtime-rpc-envelope'
+import type { EnvironmentPruneResult } from '../../shared/rpc-contract/host-management/environment-prune-params'
 
 import { rejectRemoteSelectionFlags } from '../dispatch/remote-selection-flag-rejection'
 import { redactRuntimeEnvironment } from '../../shared/remote-runtime/host-catalog/runtime-environments'
@@ -154,17 +159,24 @@ export const ENVIRONMENT_HANDLERS: Record<string, CommandHandler> = {
       formatEnvironment(value)
     )
   },
-  'environment rm': async ({ flags, json }) => {
+  'environment rm': async ({ client, flags, json }) => {
     const selector = getRequiredStringFlag(flags, 'environment')
     const removed = redactRuntimeEnvironment(
       await removeEnvironment(getDefaultUserDataPath(), selector)
     )
+    // A running runtime still holds the removed partition in memory; drop it now, not at next launch.
+    await client.call('environment.prune', { environmentId: removed.id }).catch(() => undefined)
     printResult(
       localSuccess({ removed }),
       json,
       (result: EnvironmentRemoveResult) =>
         `Removed environment ${result.removed.name} (${result.removed.id}).`
     )
+  },
+  'environment prune': async ({ client, flags, json }) => {
+    const dryRun = flags.has('dry-run') ? true : undefined
+    const response = await client.call<EnvironmentPruneResult>('environment.prune', { dryRun })
+    printResult(response, json, formatEnvironmentPrune)
   }
 }
 

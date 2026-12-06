@@ -76,5 +76,17 @@ export const ENVIRONMENT_COMMAND_SPECS: CommandSpec[] = [
     summary: 'Remove one saved Mio runtime environment',
     usage: 'mio environment rm --environment <selector> [--json]',
     allowedFlags: [...LOCAL_COMMAND_FLAGS, 'environment']
+  },
+  {
+    path: ['environment', 'prune'],
+    destructive: true,
+    summary: 'Clear cached state left behind by removed Mio runtime environments',
+    usage: 'mio environment prune [--dry-run] [--json]',
+    allowedFlags: [...LOCAL_COMMAND_FLAGS, 'dry-run'],
+    notes: [
+      'Only touches runtime hosts whose environment is no longer saved, connected, or a managed VM. Local, SSH, and saved environments are never removed.',
+      '--dry-run reports what would be cleared without changing anything.'
+    ],
+    examples: ['mio environment prune --dry-run', 'mio environment prune']
   }
 ]

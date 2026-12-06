@@ -1,5 +1,6 @@
 import {
   addEnvironmentFromPairingCode as addEnvironmentFromPairingCodeInStore,
+  listEnvironments,
   removeEnvironment as removeEnvironmentFromStore,
   resolveEnvironment as resolveEnvironmentFromStore,
   resolveEnvironmentPairingOffer as resolveEnvironmentPairingOfferFromStore
@@ -13,6 +14,10 @@ import type {
   PublicKnownRuntimeEnvironment
 } from '../../../shared/remote-runtime/host-catalog/runtime-environments'
 import type { PairingOffer } from '../../../shared/remote-runtime/pairing/mobile-relay-pairing-offer'
+import {
+  forgetEnvironmentMetadata,
+  forgetUnreferencedHostPins
+} from '../../../main/ipc/runtime-environments/catalog/runtime-environment-metadata-cleanup'
 import { RuntimeClientError } from '../connection/types'
 
 export type EnvironmentAddResult = {
@@ -36,9 +41,13 @@ export async function removeEnvironment(
   userDataPath: string,
   selector: string
 ): Promise<KnownRuntimeEnvironment> {
-  return await translateStoreError(
-    async () => await removeEnvironmentFromStore(userDataPath, selector)
-  )
+  return await translateStoreError(async () => {
+    const removed = await removeEnvironmentFromStore(userDataPath, selector)
+    const remaining = await listEnvironments(userDataPath)
+    await forgetEnvironmentMetadata(userDataPath, removed.id)
+    forgetUnreferencedHostPins(userDataPath, removed, remaining)
+    return removed
+  })
 }
 
 export async function resolveEnvironment(
