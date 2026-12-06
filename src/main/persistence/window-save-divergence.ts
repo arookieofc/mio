@@ -1,6 +1,6 @@
 // Optional report-only drift logging excludes runtime-owned fields that legitimately outrun renderer snapshots.
 
-import { appendFileSync } from 'node:fs'
+import { appendFile } from 'node:fs/promises'
 import {
   LOCAL_EXECUTION_HOST_ID,
   normalizeExecutionHostId,
@@ -254,20 +254,20 @@ export function windowSaveDivergences(
   return result
 }
 
+let pendingDivergenceAppend: Promise<void> = Promise.resolve()
+
 function report(source: string, partition: ExecutionHostId, divergence: WindowSaveDivergence) {
   console.warn('[layout-owner] window save changed main layout:', source, divergence)
   const logPath = process.env[LOG_PATH_ENV]
   if (!logPath) {
     return
   }
-  try {
-    appendFileSync(
-      logPath,
-      `${JSON.stringify({ at: Date.now(), source, partition, ...divergence })}\n`
-    )
-  } catch (error) {
-    console.warn('[layout-owner] save divergence log write failed:', error)
-  }
+  const line = `${JSON.stringify({ at: Date.now(), source, partition, ...divergence })}\n`
+  pendingDivergenceAppend = pendingDivergenceAppend
+    .then(() => appendFile(logPath, line))
+    .catch((error) => {
+      console.warn('[layout-owner] save divergence log write failed:', error)
+    })
 }
 
 /** Compare without affecting saves; paired-server partitions retain server-owned layout authority. */

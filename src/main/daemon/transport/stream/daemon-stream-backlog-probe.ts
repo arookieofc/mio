@@ -3,7 +3,7 @@ import { startRepeatingTimer } from '../../../lib/repeating-timer'
 import type { DaemonStreamDataBatcher } from './daemon-stream-data-batcher'
 import type { BackgroundTransientFactRelay } from './daemon-background-transient-facts'
 /** Set MIO_DAEMON_STREAM_BACKLOG_FILE to append queue and socket diagnostics as JSONL. */
-import { appendFileSync } from 'node:fs'
+import { appendFile } from 'node:fs/promises'
 
 export type StreamBacklogClientSample = {
   clientId: string
@@ -18,6 +18,16 @@ export type StreamBacklogSample = {
 
 const SAMPLE_INTERVAL_MS = 250
 
+let pendingAppend: Promise<void> = Promise.resolve()
+
+function appendBacklogLine(filePath: string, line: string): void {
+  pendingAppend = pendingAppend
+    .then(() => appendFile(filePath, line))
+    .catch(() => {
+      // Diagnostics must never break the daemon.
+    })
+}
+
 /** Interleave pacing changes with periodic backlog samples. */
 export function recordDaemonStreamBacklogEvent(
   event: string,
@@ -27,11 +37,7 @@ export function recordDaemonStreamBacklogEvent(
   if (!filePath) {
     return
   }
-  try {
-    appendFileSync(filePath, `${JSON.stringify({ atMs: Date.now(), event, ...detail })}\n`)
-  } catch {
-    // Diagnostics must never break the daemon.
-  }
+  appendBacklogLine(filePath, `${JSON.stringify({ atMs: Date.now(), event, ...detail })}\n`)
 }
 
 export function startDaemonStreamBacklogProbe(sample: () => StreamBacklogSample): () => void {
@@ -40,11 +46,7 @@ export function startDaemonStreamBacklogProbe(sample: () => StreamBacklogSample)
     return () => {}
   }
   const timer = startRepeatingTimer(() => {
-    try {
-      appendFileSync(filePath, `${JSON.stringify({ atMs: Date.now(), ...sample() })}\n`)
-    } catch {
-      // Diagnostics must never break the daemon.
-    }
+    appendBacklogLine(filePath, `${JSON.stringify({ atMs: Date.now(), ...sample() })}\n`)
   }, SAMPLE_INTERVAL_MS, { unref: true })
   return () => timer.stop()
 }

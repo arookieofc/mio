@@ -284,7 +284,6 @@
 5 src/main/connector-cloud/connector-token-mint.ts
 1 src/main/connector-cloud/connector-turn-outbox-file.ts # Windows only: the addon load (realpathSync, once per process) and a sync DACL read per staged file, plus a second after a failed check; I/O is async
 6 src/main/copilot/hook-service.ts
-2 src/main/core-desktop/renderer-shutdown-checkpoint-service.ts # moved unchanged from ipc/renderer-shutdown-checkpoint.ts (unload staging drift report)
 4 src/main/crash-reporting/capture/appimage-crashpad-handler-exit.ts
 1 src/main/cursor-accounts/status.ts
 6 src/main/cursor/hook-service.ts
@@ -356,10 +355,7 @@
 3 src/main/daemon/pty-subprocess/spawn-file-child-processes.ts
 2 src/main/daemon/pty-subprocess/spawn-file-foreground-process.ts
 10 src/main/daemon/pty-subprocess/spawn-preflight.ts
-1 src/main/daemon/server/daemon-request-router.ts
-2 src/main/daemon/server/daemon-server.ts
-1 src/main/daemon/server/daemon-session-background-routing.ts
-1 src/main/daemon/server/daemon-terminal-admission.ts
+1 src/main/daemon/server/daemon-server.ts
 7 src/main/daemon/shell-readiness/shell-ready.ts
 2 src/main/daemon/terminal-host/foreground-agent-identity-check.ts # one-shot: both Windows helpers reach the addon file read once on first load (cached); the per-watch check then opens one process (microseconds)
 1 src/main/daemon/terminal-host/terminal-host-session-create.ts
@@ -367,9 +363,6 @@
 2 src/main/daemon/terminal-host/terminal-host-session-publish.ts
 1 src/main/daemon/transport/client/daemon-client-socket-connect.ts
 3 src/main/daemon/transport/client/daemon-client.ts
-1 src/main/daemon/transport/stream/daemon-stream-data-batcher.ts
-2 src/main/daemon/transport/stream/daemon-stream-droppable-membership.ts
-1 src/main/daemon/transport/stream/daemon-stream-keep-tail-drop.ts
 6 src/main/devin/hook-service.ts
 2 src/main/diagnostics/main-thread-churn-probe.ts
 2 src/main/droid/droid-hook-config-files.ts # hooks.json, or legacy hooks/hooks.json while it is absent, is read on the same one-shot startup install, toggle, status and uninstall paths as settings.json
@@ -457,8 +450,6 @@
 1 src/main/ipc/preflight/preflight-local-env.ts
 1 src/main/ipc/preflight/preflight-wsl-agent-detection.ts
 1 src/main/ipc/preflight/preflight-wsl-command.ts
-2 src/main/ipc/pty/delivery/producer-sync.ts
-2 src/main/ipc/pty/delivery/wire-session.ts
 8 src/main/ipc/pty/host-env/assembly.ts
 6 src/main/ipc/pty/host-env/codex-home.ts
 2 src/main/ipc/pty/host-env/opencode-config.ts
@@ -757,7 +748,6 @@
 2 src/main/persistence/profile-state/startup/profile-state-store-factory.ts
 1 src/main/persistence/profile-state/writer/profile-state-writer-connection.ts
 1 src/main/persistence/restoring-sessions/floating-workspace-normalization.ts
-1 src/main/persistence/window-save-divergence.ts
 13 src/main/pi/managed-extensions/legacy-omp-overlay-migration.ts
 3 src/main/pi/managed-extensions/titlebar-extension-service.ts
 2 src/main/pi/rpc/launch/rpc-launch-resolution.ts
@@ -976,7 +966,7 @@
 3 src/main/runtime/rpc/server/pairing/e2ee-keypair.ts
 3 src/main/runtime/rpc/server/runtime-metadata.ts
 2 src/main/runtime/rpc/server/runtime-rpc-binary-routing.ts
-5 src/main/runtime/rpc/server/runtime-rpc-lifecycle.ts
+4 src/main/runtime/rpc/server/runtime-rpc-lifecycle.ts
 1 src/main/runtime/rpc/server/runtime-rpc-request-admission.ts
 1 src/main/runtime/rpc/server/serve-network-source-policy.ts
 1 src/main/runtime/rpc/transports/websocket/static-web-client-handler.ts

@@ -72,7 +72,7 @@ export class RuntimeRpcLifecycle extends RuntimeRpcWebSocketDispatch {
           )) &&
             daemonSocketDirIsTrusted(join(dir, basename(transportMeta.endpoint))))
         ) {
-          sweepOrphanedRuntimeSockets(dir, this.pid)
+          await sweepOrphanedRuntimeSockets(dir, this.pid)
         }
       }
     }

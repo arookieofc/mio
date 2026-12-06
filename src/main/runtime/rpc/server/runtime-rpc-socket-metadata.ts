@@ -1,4 +1,4 @@
-import { readdirSync, rmSync } from 'node:fs'
+import { readdir, rm } from 'node:fs/promises'
 import { join } from 'node:path'
 import type { RuntimeTransportMetadata } from '../../../../shared/remote-runtime/bootstrap/runtime-bootstrap'
 import {
@@ -19,10 +19,13 @@ export function runtimeSocketDirs(
     : [userDataPath, shortDaemonSocketDir(userDataPath, uid)]
 }
 
-export function sweepOrphanedRuntimeSockets(socketDir: string, ownPid: number): void {
+export async function sweepOrphanedRuntimeSockets(
+  socketDir: string,
+  ownPid: number
+): Promise<void> {
   let entries: string[]
   try {
-    entries = readdirSync(socketDir)
+    entries = await readdir(socketDir)
   } catch {
     // First launch may have no userData to sweep.
     return
@@ -44,9 +47,9 @@ export function sweepOrphanedRuntimeSockets(socketDir: string, ownPid: number): 
       // Signal zero only probes liveness: ESRCH is dead; EPERM is a foreign owner and must remain.
       process.kill(pid, 0)
     } catch (error) {
-      if ((error as NodeJS.ErrnoException).code === 'ESRCH') {
+      if (typeof error === 'object' && error !== null && 'code' in error && error.code === 'ESRCH') {
         try {
-          rmSync(join(socketDir, entry), { force: true })
+          await rm(join(socketDir, entry), { force: true })
         } catch {
           // Sweep best-effort; later startup or reboot handles unlink failures.
         }
