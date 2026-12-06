@@ -1,0 +1,59 @@
+# Upstream wrapped every git subprocess a deferred push-target preparer makes
+# (remote get-url, remote add, config, fetch alike) in the fetch timeout; local
+# probes gained network-scale bounds and CI failed three shards before the fix
+# scoped the timeout to `args[0] === 'fetch'` only (#17922). A FETCH-named timeout
+# riding any other command, or a dynamic command list, reintroduces that bug.
+# The TSX document below mirrors the TypeScript one; keep them in sync.
+id: no-unscoped-fetch-timeout
+language: typescript
+severity: error
+message: A fetch-named timeout must ride a fetch-led command only; upstream wrapped every git subprocess of a push-target preparer in the fetch timeout and CI failed three shards before scoping it to `args[0] === 'fetch'` only (#17922). Gate it as in worktree-remote.ts.
+note: 'For a deliberate fetch-named timeout on another command, add `// ast-grep-ignore: no-unscoped-fetch-timeout -- <reason>` above the call.'
+files:
+  - src/main/**
+ignores:
+  - '**/*.test.*'
+  - '**/*.test-fixtures.*'
+  - '**/*.test-support.*'
+rule:
+  all:
+    - kind: arguments
+    - has:
+        kind: object
+        has:
+          all:
+            - kind: pair
+            - has: {field: key, kind: property_identifier, regex: "^timeout$"}
+            - has: {field: value, kind: identifier, regex: "^[A-Z0-9_]*FETCH_TIMEOUT[A-Z0-9_]*$"}
+    - not:
+        has:
+          all:
+            - kind: array
+            - has: {kind: string, regex: "^[\"']fetch[\"']$"}
+---
+id: no-unscoped-fetch-timeout-tsx
+language: tsx
+severity: error
+message: A fetch-named timeout must ride a fetch-led command only; upstream wrapped every git subprocess of a push-target preparer in the fetch timeout and CI failed three shards before scoping it to `args[0] === 'fetch'` only (#17922). Gate it as in worktree-remote.ts.
+note: 'For a deliberate fetch-named timeout on another command, add `// ast-grep-ignore: no-unscoped-fetch-timeout-tsx -- <reason>` above the call.'
+files:
+  - src/main/**
+ignores:
+  - '**/*.test.*'
+  - '**/*.test-fixtures.*'
+  - '**/*.test-support.*'
+rule:
+  all:
+    - kind: arguments
+    - has:
+        kind: object
+        has:
+          all:
+            - kind: pair
+            - has: {field: key, kind: property_identifier, regex: "^timeout$"}
+            - has: {field: value, kind: identifier, regex: "^[A-Z0-9_]*FETCH_TIMEOUT[A-Z0-9_]*$"}
+    - not:
+        has:
+          all:
+            - kind: array
+            - has: {kind: string, regex: "^[\"']fetch[\"']$"}
