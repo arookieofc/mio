@@ -391,13 +391,7 @@
 23 src/main/git/repositories/discovery/repo-detection.ts # main-checkout root lookup moved here from local-repo-registration.ts, which dropped to 1
 16 src/main/git/repositories/discovery/repo-git-marker-scan.ts
 3 src/main/git/worktrees/content-paths/worktree-shared-directories.ts
-1 src/main/github/accounts/account-binding-required-host.ts
-1 src/main/github/client/fetch/repo-slug-upstream.ts
-1 src/main/github/pr-watch/pr-push-remote-resolution.ts
-1 src/main/github/repositories/github-api-repository-remote-probe.ts
-1 src/main/github/repositories/github-enterprise-repository.ts
-1 src/main/github/repositories/github-repository-identity.ts
-5 src/main/github/repositories/github-ssh-host-alias-resolution.ts
+1 src/main/github/repositories/github-ssh-host-alias-resolution.ts
 2 src/main/google/google-drive-read.ts
 1 src/main/google/google-pdf-text-client.ts
 1 src/main/google/google-pdf-text-worker-entry.ts
@@ -974,19 +968,15 @@
 1 src/main/sqlite/row-cache/legacy-json-source.ts
 8 src/main/sqlite/versioned-cache-database.ts
 1 src/main/ssh/authentication/ssh-agent-identity-filter.ts
-2 src/main/ssh/authentication/ssh-auth-resolution.ts
+1 src/main/ssh/authentication/ssh-auth-resolution.ts
 1 src/main/ssh/authentication/ssh-identity-file-read.ts
-2 src/main/ssh/authentication/ssh2-credential-fallback.ts
 2 src/main/ssh/config/ssh-config-alias-claim.ts
-4 src/main/ssh/config/ssh-config-host-picker.ts
+1 src/main/ssh/config/ssh-config-host-picker.ts
 6 src/main/ssh/config/ssh-config-include-expander.ts
 2 src/main/ssh/config/ssh-config-parser.ts
-1 src/main/ssh/config/ssh-g-config-resolution.ts
 2 src/main/ssh/connection/channels/ssh-connection-session-channels.ts
-2 src/main/ssh/connection/ssh-connect-config.ts
-7 src/main/ssh/connection/ssh-connection.ts
+4 src/main/ssh/connection/ssh-connection.ts
 1 src/main/ssh/file-transfer/ssh-connection-file-transfers.ts
-1 src/main/ssh/host-keys/ssh2-host-key-verification.ts
 1 src/main/ssh/port-forwarding/system-ssh-port-forward-provider.ts
 3 src/main/ssh/system-transport/file-transfer/system-ssh-file-binary-transfer.ts
 4 src/main/ssh/system-transport/file-transfer/system-ssh-file-transfer.ts
@@ -1003,7 +993,7 @@
 1 src/main/ssh/system-transport/system-ssh-binary.ts
 4 src/main/ssh/system-transport/system-ssh-command.ts
 3 src/main/ssh/targets/ssh-connection-store.ts
-5 src/main/ssh/targets/ssh-target-route-resolution.ts
+3 src/main/ssh/targets/ssh-target-route-resolution.ts
 2 src/main/startup/diagnostics/startup-diagnostics.ts
 2 src/main/startup/linux-runtime/linux-rttime-limit.ts
 3 src/main/startup/network-compatibility/http1-compatibility-marker.ts
