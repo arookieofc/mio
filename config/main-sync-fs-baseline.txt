@@ -124,7 +124,7 @@
 4 src/main/daemon/executable-host/windows/daemon-host-inventory-roots.ts # moved from daemon-host-build-inventory.ts (row 9 -> 3); sync getRelocatedDaemonHost path only
 2 src/main/daemon/executable-host/windows/daemon-host-pinned-versions.ts # moved unchanged from daemon-host-relocation.ts, whose row shrank by more; once per daemon provider init
 6 src/main/daemon/executable-host/windows/daemon-host-relocation.ts
-2 src/main/daemon/history/restoration/history-reader.ts
+1 src/main/daemon/history/restoration/history-reader.ts
 1 src/main/daemon/history/storage/history-manager.ts
 3 src/main/daemon/history/storage/terminal-history-metadata.ts
 8 src/main/daemon/history/storage/terminal-history-recovery-quarantine.ts
@@ -226,7 +226,6 @@
 4 src/main/miod/instance-lock/miod-instance-lock.ts
 1 src/main/miod/instance-lock/miod-lock-clone-machine.ts
 5 src/main/miod/instance-lock/miod-process-start-time.ts
-3 src/main/miod/instance-lock/miod-stale-lock-reclaim.ts
 1 src/main/miod/instance-lock/miod-wsl-holder-release.ts
 1 src/main/miod/serve-startup/miod-command-arguments.ts
 1 src/main/muse/hook-config-json.ts
@@ -333,7 +332,7 @@
 1 src/main/runtime/client/navigation/desktop-chat-creation-history.ts
 9 src/main/runtime/host-instance-identity.ts
 2 src/main/runtime/mobile-cloud-relay/pairing/relay-revoke-outbox.ts
-5 src/main/runtime/mobile-cloud-relay/region-selection/relay-region-preference.ts
+1 src/main/runtime/mobile-cloud-relay/region-selection/relay-region-preference.ts
 1 src/main/runtime/orchestration/db/runtime-orchestration-database-access.ts
 2 src/main/runtime/push/push-unregister-outbox.ts
 1 src/main/runtime/rpc/methods/mobile-delivery/bundled-mobile-web-bundle.ts

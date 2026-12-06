@@ -1,5 +1,6 @@
 import { measureRelayRegionDecision } from './relay-region-decision'
-import { existsSync, readFileSync, rmSync, statSync } from 'node:fs'
+import { rmSync } from 'node:fs'
+import { readFile, rm, stat } from 'node:fs/promises'
 import { join } from 'node:path'
 import { performance } from 'node:perf_hooks'
 import { z } from 'zod'
@@ -101,7 +102,7 @@ export class RelayRegionPreferenceResolver {
     }
 
     const now = (this.options.now ?? Date.now)()
-    const cache = readRelayRegionCache(this.cachePath(), this.options.directorUrl, now)
+    const cache = await readRelayRegionCache(this.cachePath(), this.options.directorUrl, now)
     if (cache && cache.expiresAt > now) {
       this.log(
         relayRegionCacheHitEvent({
@@ -130,7 +131,7 @@ export class RelayRegionPreferenceResolver {
       return
     }
     const now = (this.options.now ?? Date.now)()
-    const cache = readRelayRegionCache(this.cachePath(), this.options.directorUrl, now)
+    const cache = await readRelayRegionCache(this.cachePath(), this.options.directorUrl, now)
     if (!cache?.region || cache.expiresAt <= now) {
       return
     }
@@ -164,7 +165,7 @@ export class RelayRegionPreferenceResolver {
       outcome.decision = far ? 'deleted' : 'kept'
       outcome.reason = far ? 'assigned-cell-far' : 'assigned-cell-near'
       if (far) {
-        rmSync(this.cachePath(), { force: true })
+        await rm(this.cachePath(), { force: true })
       }
       this.logSelfHeal(outcome)
     } catch {}
@@ -306,16 +307,18 @@ function selectRegionMeasurement(
   return meaningful ? best : current
 }
 
-function readRelayRegionCache(path: string, directorUrl: string, now: number) {
+async function readRelayRegionCache(
+  path: string,
+  directorUrl: string,
+  now: number
+): Promise<RelayRegionCache | null> {
   try {
-    if (!existsSync(path)) {
-      return null
-    }
+    const fileStat = await stat(path)
     hardenExistingSecureFile(path)
-    if (statSync(path).size > CACHE_MAX_BYTES) {
+    if (fileStat.size > CACHE_MAX_BYTES) {
       return null
     }
-    const parsed = RelayRegionCacheSchema.safeParse(JSON.parse(readFileSync(path, 'utf8')))
+    const parsed = RelayRegionCacheSchema.safeParse(JSON.parse(await readFile(path, 'utf8')))
     return parsed.success &&
       parsed.data.directorUrl === directorUrl &&
       parsed.data.expiresAt <= now + CACHE_TTL_MS

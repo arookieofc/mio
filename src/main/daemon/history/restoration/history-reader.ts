@@ -233,7 +233,11 @@ export class HistoryReader {
         return { restoreInfo: null, readFailed: false }
       }
     } catch {
-      return { restoreInfo: null, readFailed: existsSync(logPath) }
+      const exists = await access(logPath).then(
+        () => true,
+        () => false
+      )
+      return { restoreInfo: null, readFailed: exists }
     }
     const release = await coldRestoreReplaySemaphore.acquire(0)
     try {

@@ -628,7 +628,7 @@
 1 src/main/miod/instance-lock/miod-lock-clone-machine.ts
 2 src/main/miod/instance-lock/miod-lock-holder-locality.ts
 7 src/main/miod/instance-lock/miod-process-start-time.ts
-14 src/main/miod/instance-lock/miod-stale-lock-reclaim.ts
+12 src/main/miod/instance-lock/miod-stale-lock-reclaim.ts
 1 src/main/miod/instance-lock/miod-wsl-holder-release.ts
 1 src/main/miod/launcher.ts
 3 src/main/miod/main.ts
