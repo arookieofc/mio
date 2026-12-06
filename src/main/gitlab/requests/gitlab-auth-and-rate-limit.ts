@@ -1,8 +1,7 @@
 import type {
   GetGitLabRateLimitResult,
   GitLabAuthDiagnostic,
-  GitLabRateLimitSnapshot,
-  GitLabViewer
+  GitLabRateLimitSnapshot
 } from '../../../shared/gitlab/gitlab-types'
 import { trimBoundedCollection } from '../../../shared/collections/bounded-collection'
 import { acquire, glabApiWithHeaders, release } from './glab-request-admission'
@@ -15,25 +14,6 @@ import {
 const GITLAB_RATE_LIMIT_CACHE_TTL_MS = 30_000
 const GITLAB_RATE_LIMIT_CACHE_MAX_ENTRIES = 64
 const gitLabRateLimitCache = new Map<string, GitLabRateLimitSnapshot>()
-
-export async function getAuthenticatedViewer(): Promise<GitLabViewer | null> {
-  await acquire()
-  try {
-    const { stdout } = await glabExecFileAsync(['api', 'user'])
-    const viewer = JSON.parse(stdout) as { username?: string; email?: string | null }
-    if (!viewer.username?.trim()) {
-      return null
-    }
-    return {
-      username: viewer.username.trim(),
-      email: viewer.email?.trim() || null
-    }
-  } catch {
-    return null
-  } finally {
-    release()
-  }
-}
 
 // Uncached: a cached viewer goes stale when glab switches accounts on this host, a WSL distro or a paired server.
 export async function readGlabViewer(

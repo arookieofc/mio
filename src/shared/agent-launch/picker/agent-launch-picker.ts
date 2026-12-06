@@ -145,8 +145,6 @@ export { type AgentPickerSetup } from './agent-launch-picker-search'
 
 export { agentPickerEffectiveChoices } from './agent-launch-picker-effective-choices'
 
-export { agentPickerSessionOptions } from '../choices/agent-launch-choices'
-
 export function agentPickerEntriesFromRows(
   rows: readonly NewTabAgentMenuRow[],
   detected: readonly TuiAgent[],

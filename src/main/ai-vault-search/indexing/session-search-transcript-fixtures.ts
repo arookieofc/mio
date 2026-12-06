@@ -1,13 +1,7 @@
 import { stat } from 'node:fs/promises'
-import {
-  createSessionParseStats,
-  parseAgentSessionFileCached,
-  type SessionParseStats
-} from '../../ai-vault/parse-cache/session-scanner-parse-cache'
 import type { SessionFileCandidate } from '../../ai-vault/session-scanner-types'
 
 export const CLAUDE_SESSION_ID = 'aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee'
-export const CODEX_SESSION_ID = '019f0000-1111-7222-8333-444444444444'
 const RECORD_EPOCH_MS = 1740000000000
 
 export function recordTimestamp(index: number): string {
@@ -61,18 +55,4 @@ export async function sessionCandidate(
       ino: fileStat.ino
     }
   }
-}
-
-export async function parseTranscript(
-  path: string,
-  agent: SessionFileCandidate['agent'] = 'claude',
-  codexHome: string | null = null
-): Promise<{ stats: SessionParseStats }> {
-  const stats = createSessionParseStats()
-  await parseAgentSessionFileCached(
-    await sessionCandidate(agent, path, codexHome),
-    process.platform,
-    stats
-  )
-  return { stats }
 }

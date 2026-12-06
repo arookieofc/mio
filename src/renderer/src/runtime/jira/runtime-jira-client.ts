@@ -120,16 +120,6 @@ export async function jiraSearchIssuesForTarget(
   return signal ? searchLocalJiraIssues(args, signal) : window.api.jira.searchIssues(args)
 }
 
-export async function jiraListIssues(
-  settings: RuntimeJiraSettings,
-  filter?: JiraIssueFilter,
-  limit?: number,
-  siteId?: JiraSiteSelection | null,
-  filters?: JiraIssueListFilters
-): Promise<JiraIssue[]> {
-  return jiraListIssuesForTarget(rowLessSourceTarget(settings), filter, limit, siteId, filters)
-}
-
 export async function jiraListIssuesForTarget(
   target: RuntimeClientTarget,
   filter?: JiraIssueFilter,
