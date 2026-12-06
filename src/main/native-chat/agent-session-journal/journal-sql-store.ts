@@ -80,7 +80,7 @@ export class SqlAgentSessionJournal extends SqlJournalAppends {
     opened: JournalWriterCommit
   ) {
     super()
-    this.goalAttachments = new JournalGoalAttachmentInverse(identity.sessionId)
+    this.goalAttachments = new JournalGoalAttachmentInverse()
     this.reads = journalSqlReads(database.readers, identity.sessionId)
     this.stopMarks = new SqlJournalStopMarks(this.reads, (run) => this.readInOrder(run))
     this.queuedMessages = new SqlJournalQueuedMessages(

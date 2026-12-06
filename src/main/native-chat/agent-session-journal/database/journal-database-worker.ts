@@ -12,7 +12,7 @@ import {
 import { ensurePRWatchTables } from '../../../github/pr-watch/pr-watch-tables'
 import { JournalUnreleasedSchemaError } from '../replay/journal-open-failure'
 import { ensureQueuedMessagesTable } from '../queued-messages/queued-message-schema'
-import { ensureCommandReceiptsTable } from '../writing/command-receipt-schema'
+import { ensureCommandReceiptsTable } from '../writing/command-receipt-table'
 import { ensureAgentSessionAttachmentClaimTables } from '../../agent-session-attachments/agent-session-attachment-claims'
 import {
   JOURNAL_BUSY_TIMEOUT_MS,

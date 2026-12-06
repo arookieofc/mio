@@ -653,11 +653,8 @@
 1 src/main/native-chat/agent-session-journal/database/journal-database.ts
 1 src/main/native-chat/agent-session-journal/history-import/adopted-transcript-source.ts
 2 src/main/native-chat/agent-session-journal/history-import/journal-legacy-import.ts
-3 src/main/native-chat/agent-session-journal/writing/command-receipt-table.ts
-1 src/main/native-chat/agent-session-journal/writing/command-receipt-transaction.ts
 1 src/main/native-chat/agent-session-wire/acquisition/imported-agent-session-fork-tip.ts
 1 src/main/native-chat/agent-session-wire/acquisition/structured-agent-session-adopted-import.ts
-2 src/main/native-chat/agent-session-wire/operations/structured-agent-session-command-receipt.ts
 2 src/main/native-chat/conversation-adoption/codex-adoption-preparation.ts
 1 src/main/native-chat/conversation-adoption/structured-agent-cli-conversations.ts
 3 src/main/native-chat/conversation-files/native-chat-media-path.ts

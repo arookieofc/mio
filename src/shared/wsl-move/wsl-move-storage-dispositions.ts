@@ -114,7 +114,7 @@ export const SQLITE_SCHEMA_FILE_DATABASES: Record<string, string> = {
   'src/main/browser/cookies/staging/browser-cookie-staged-import.ts': 'browser-cookie-import',
   'src/main/native-chat/agent-session-attachments/agent-session-attachment-claims.ts':
     'agent-session-journal',
-  'src/main/native-chat/agent-session-journal/writing/command-receipt-schema.ts':
+  'src/main/native-chat/agent-session-journal/writing/command-receipt-table.ts':
     'agent-session-journal',
   'src/main/native-chat/agent-session-journal/database/journal-database-schema.ts':
     'agent-session-journal',
