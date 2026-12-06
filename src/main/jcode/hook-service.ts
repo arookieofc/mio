@@ -1,3 +1,4 @@
+import { isDefinitiveAbsence } from '../../shared/errors/definitive-filesystem-absence'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname } from 'node:path'
 import type { SFTPWrapper } from 'ssh2'
@@ -252,11 +253,14 @@ export class JcodeHookService {
 export const jcodeHookService = new JcodeHookService()
 
 function readJcodeHooksTable(configPath: string): JcodeHooksTable | null {
-  if (!existsSync(configPath)) {
-    return {}
+  let content: string
+  try {
+    content = readFileSync(configPath, 'utf-8')
+  } catch (error) {
+    return isDefinitiveAbsence(error) ? {} : null
   }
   try {
-    return parseJcodeHooksTable(readFileSync(configPath, 'utf-8'))
+    return parseJcodeHooksTable(content)
   } catch {
     return null
   }
@@ -264,7 +268,7 @@ function readJcodeHooksTable(configPath: string): JcodeHooksTable | null {
 
 function readConfigContent(configPath: string): string {
   try {
-    return existsSync(configPath) ? readFileSync(configPath, 'utf-8') : ''
+    return readFileSync(configPath, 'utf-8')
   } catch {
     return ''
   }

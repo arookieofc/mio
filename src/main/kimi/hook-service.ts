@@ -1,7 +1,6 @@
 import {
   copyFileSync,
   chmodSync,
-  existsSync,
   mkdirSync,
   readFileSync,
   renameSync,
@@ -119,13 +118,10 @@ function getManagedScript(target: 'local' | 'posix' = 'local'): string {
 
 /** Empty means missing; null means unreadable and must surface an error. */
 function readConfigToml(configPath: string): string | null {
-  if (!existsSync(configPath)) {
-    return ''
-  }
   try {
     return readFileSync(configPath, 'utf-8')
-  } catch {
-    return null
+  } catch (error) {
+    return isDefinitiveAbsence(error) ? '' : null
   }
 }
 
@@ -135,36 +131,36 @@ function writeConfigToml(configPath: string, text: string): void {
   mkdirSync(dir, { recursive: true })
   // Atomic rename gives the config the temp file's mode.
   let mode = 0o600
-  if (existsSync(configPath)) {
-    try {
-      if (readFileSync(configPath, 'utf-8') === text) {
-        return
-      }
-    } catch {}
-    try {
-      mode = statSync(configPath).mode & 0o777
-    } catch (error) {
-      // Concurrent deletion leaves no mode to preserve; other errors must propagate.
-      if (!isDefinitiveAbsence(error)) {
-        throw error
-      }
+  try {
+    if (readFileSync(configPath, 'utf-8') === text) {
+      return
+    }
+  } catch {}
+  try {
+    mode = statSync(configPath).mode & 0o777
+  } catch (error) {
+    // Concurrent deletion leaves no mode to preserve; other errors must propagate.
+    if (!isDefinitiveAbsence(error)) {
+      throw error
     }
   }
   const tmpPath = join(dir, `.${Date.now()}-${randomUUID()}.tmp`)
   try {
     writeFileSync(tmpPath, text, { encoding: 'utf-8', mode: 0o600 })
     chmodSync(tmpPath, mode)
-    if (existsSync(configPath)) {
+    try {
       copyFileSync(configPath, `${configPath}.bak`)
+    } catch (error) {
+      if (!isDefinitiveAbsence(error)) {
+        throw error
+      }
     }
     renameSync(tmpPath, configPath)
   } finally {
-    if (existsSync(tmpPath)) {
-      try {
-        unlinkSync(tmpPath)
-      } catch {
-        // best effort
-      }
+    try {
+      unlinkSync(tmpPath)
+    } catch {
+      // best effort
     }
   }
 }

@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto'
-import { existsSync, mkdirSync, readFileSync, renameSync, unlinkSync, writeFileSync } from 'node:fs'
+import { mkdirSync, readFileSync, renameSync, unlinkSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import type { SFTPWrapper } from 'ssh2'
 
@@ -24,24 +24,20 @@ import {
 function writeTextFileAtomic(filePath: string, content: string): void {
   const dir = dirname(filePath)
   mkdirSync(dir, { recursive: true })
-  if (existsSync(filePath)) {
-    try {
-      if (readFileSync(filePath, 'utf-8') === content) {
-        return
-      }
-    } catch {}
-  }
+  try {
+    if (readFileSync(filePath, 'utf-8') === content) {
+      return
+    }
+  } catch {}
 
   const tmpPath = join(dir, `.${Date.now()}-${randomUUID()}.tmp`)
   try {
     writeFileSync(tmpPath, content, 'utf-8')
     renameSync(tmpPath, filePath)
   } finally {
-    if (existsSync(tmpPath)) {
-      try {
-        unlinkSync(tmpPath)
-      } catch {}
-    }
+    try {
+      unlinkSync(tmpPath)
+    } catch {}
   }
 }
 
