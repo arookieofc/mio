@@ -37,7 +37,7 @@ import {
   discardJournalDomainImportPage,
   type JournalDomainImportDiscard
 } from './journal-domain-import-discard'
-import { discardForgottenJournalChatPage } from './journal-forgotten-chats'
+import { discardForgottenJournalChatPage } from './journal-forgotten-chats-worker'
 import { installAgentSessionStoreRows } from '../../runtime/agent-session/records/agent-session-record-rows'
 import { storedAgentSessionBackground } from '../../runtime/agent-session/records/agent-session-tab-table'
 import type { JournalSqlStoredRecords } from './journal-sql-database-read'
