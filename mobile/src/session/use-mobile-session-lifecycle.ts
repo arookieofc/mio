@@ -2,6 +2,7 @@ import { useShellStorage } from '../platform/shell-storage/shell-storage'
 import { useDirectionPadAvailable } from '../layout/use-shell-side-rail'
 import { settleSessionPreferenceRead } from './session-preference-read'
 import { useEffect, useRef, useCallback, useMemo, useState } from 'react'
+import { useLatestRef } from '../hooks/use-latest-ref'
 import { recomputeOn } from '../hooks/recompute-on'
 import { AppState, type AppStateStatus, Platform } from 'react-native'
 import { useFocusEffect } from 'expo-router'
@@ -64,10 +65,7 @@ export function useMobileSessionLifecycle(scope: MobileSessionTabReconciliationM
     }
   }, [hostId])
 
-  const customKeysRef = useRef(customKeys)
-  useEffect(() => {
-    customKeysRef.current = customKeys
-  }, [customKeys])
+  const customKeysRef = useLatestRef(customKeys)
   const customKeysReadRevisionRef = useRef(0)
   const refreshCustomKeys = useMemo(
     () =>

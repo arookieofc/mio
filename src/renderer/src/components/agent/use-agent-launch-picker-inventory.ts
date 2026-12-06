@@ -1,6 +1,7 @@
 import { getAgentSessionOptionLaunchCatalog } from '../../../../shared/agent-session/options/agent-session-option-catalog'
 import { fingerprintString } from '../../../../shared/text/string-fingerprint'
 import { recomputeOn } from '@/lib/recompute-on'
+import { useLatestLayoutRef } from '@/hooks/useLatestRef'
 import { useHostStructuredAgentsVersion } from '@/runtime/native-chat/agent-catalogs/chat-provider-agents'
 import {
   createAgentPickerInventorySource,
@@ -23,7 +24,7 @@ import {
   selectWorktreesByRepo,
   selectFolderWorkspaces
 } from '@/store/workspaces/catalog/workspace-record-fields'
-import { useEffect, useLayoutEffect, useMemo, useRef } from 'react'
+import { useEffect, useMemo } from 'react'
 import { readHostAgentLaunchDefaults } from '../../runtime/agent-launch-settings/agent-launch-settings-transport'
 import type { NewTabAgentMenuModel } from './launch-menu/new-tab-agent-menu-model'
 import { buildRouteInputForStatuses } from '@/lib/agent-session/launch/routing/agent-launch-route-input'
@@ -77,10 +78,7 @@ export function useAgentLaunchPickerInventorySource(
     readLocalRuntimeCapabilityObservation,
     readLocalRuntimeCapabilityObservation
   )
-  const selectedRef = useRef(selected)
-  useLayoutEffect(() => {
-    selectedRef.current = selected
-  }, [selected])
+  const selectedRef = useLatestLayoutRef(selected)
   const context = model.state === 'settled' ? model.pickerContext : undefined
   const settings = context ? context.settings : store.getState().settings
   const pickerRoute = () =>

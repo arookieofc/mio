@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from 'react'
+import { useState } from 'react'
 import { toast } from 'sonner'
 import type {
   LinuxPackageInstallInstructions,
@@ -9,6 +9,7 @@ import { translate } from '@/i18n/i18n'
 import { useTranslate } from '@/i18n/use-translate'
 import { linuxPackageCommandUnavailableText } from '@/app-shell/updates/updater-message-copy'
 import { useMountedRef } from '@/hooks/useMountedRef'
+import { useLatestLayoutRef } from '@/hooks/useLatestRef'
 
 function copiedNote(packageFileName: string): string {
   return translate(
@@ -68,10 +69,7 @@ export function LinuxPackageInstallRecoveryCard({
   // No trusted sudo/package manager means no safe install command.
   const [commandUnavailable, setCommandUnavailable] = useState(false)
   const mountedRef = useMountedRef()
-  const recoveryRef = useRef(recovery)
-  useLayoutEffect(() => {
-    recoveryRef.current = recovery
-  }, [recovery])
+  const recoveryRef = useLatestLayoutRef(recovery)
   const isCurrentRecovery = (): boolean => mountedRef.current && recoveryRef.current === recovery
 
   const handleCopyCommand = (): void => {

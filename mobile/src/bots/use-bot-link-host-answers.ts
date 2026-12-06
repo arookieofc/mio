@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { useMountedEffect } from '../../../src/shared/hooks/use-mounted-ref'
+import { useMountedEffect } from '../hooks/use-mounted-ref'
 import {
   selectConnectableHostProfiles,
   sortHostsByLastConnected

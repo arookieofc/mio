@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { useLatestLayoutRef } from '../../../../hooks/use-latest-ref'
 import { appendReturnedDraftText } from '../../../../../../src/shared/native-chat/input/drafts/returned-draft-text'
 import type { MobileNativeChatSendIntent } from './mobile-native-chat-send'
 import type { MobileNativeChatInputLockReason } from '../../MobileNativeChatView'
@@ -62,10 +63,7 @@ export function useMobileNativeChatOfflineQueue(args: {
   // Wait out the settle too, so a connection that blinks back doesn't send into a stale chat.
   const ready = inputLockReason === null && lockReason === null && !held
   const sends = useMobileNativeChatOfflineSends(scope)
-  const sendRef = useRef(send)
-  useLayoutEffect(() => {
-    sendRef.current = send
-  }, [send])
+  const sendRef = useLatestLayoutRef(send)
   const [draining, setDraining] = useState(false)
   const drainingRef = useRef(false)
 

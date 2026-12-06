@@ -1,4 +1,5 @@
-import { useCallback, useLayoutEffect, useRef, useState } from 'react'
+import { useCallback, useRef, useState } from 'react'
+import { useLatestLayoutRefEffect } from '@/hooks/useLatestRef'
 import type { ActiveSurfaceVariant } from '../../workspace-card/controller/worktree-card-model'
 import type { ExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
 import { composeWorktreeHostIdentity } from '../../../../../../shared/worktree/host-qualified-identity'
@@ -25,9 +26,7 @@ export function usePrimaryActiveWorktreeRow(args: {
     ? composeWorktreeHostIdentity(activeWorkspaceExecutionHostId ?? undefined, activeWorktreeId)
     : null
   const rowsRef = useRef(rows)
-  useLayoutEffect(() => {
-    rowsRef.current = rows
-  }, [rows])
+  useLatestLayoutRefEffect(rowsRef, rows)
   const [primaryActiveWorktreeRow, setPrimaryActiveWorktreeRow] = useState<{
     worktreeIdentity: string
     rowKey: string

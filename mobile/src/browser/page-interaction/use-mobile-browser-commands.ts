@@ -1,6 +1,6 @@
 import { useCallback, useRef } from 'react'
 import type { Dispatch, SetStateAction } from 'react'
-import { useMountedEffect } from '../../../../src/shared/hooks/use-mounted-ref'
+import { useMountedEffect } from '../../hooks/use-mounted-ref'
 import { translate } from '../../i18n/mobile-i18n'
 import type { RpcClient } from '../../transport/rpc/rpc-client-contract'
 import { isRpcDeliveryUnknown } from '../../transport/rpc/rpc-delivery-ambiguity'

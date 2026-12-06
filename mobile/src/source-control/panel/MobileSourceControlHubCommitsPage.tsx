@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useMemo, useRef } from 'react'
+import { useCallback, useMemo } from 'react'
+import { useLatestRef } from '../../hooks/use-latest-ref'
 import { useMobileTranslation } from '../../i18n/use-mobile-translation'
 import { MobileCommitsScreen } from '../history/MobileCommitsScreen'
 import {
@@ -34,10 +35,7 @@ export function MobileSourceControlHubCommitsPage({
     [primaryActionArgs, review, t]
   )
   // Pass primitives and a stable runner so commit-message keystrokes do not rerender the Commits list.
-  const branchRemoteActionRef = useRef(branchRemoteAction)
-  useEffect(() => {
-    branchRemoteActionRef.current = branchRemoteAction
-  }, [branchRemoteAction])
+  const branchRemoteActionRef = useLatestRef(branchRemoteAction)
   const runBranchRemoteAction = useCallback(
     () => branchRemoteActionRef.current?.run() ?? Promise.resolve(),
     []

@@ -1,6 +1,7 @@
 import { UnsealedCredentialNotice } from '../../provider-accounts/UnsealedCredentialNotice'
 import type { SecretAtRestProtection } from '../../../../../shared/secure-storage/secret-at-rest-protection'
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { useLatestRefEffect } from '@/hooks/useLatestRef'
 import type { GlobalSettings } from '../../../../../shared/settings/global-settings-types'
 import { getDefaultVoiceSettings } from '../../../../../shared/mio-profiles/constants'
 import type { SpeechModelManifest, VoiceSettings } from '../../../../../shared/speech/speech-types'
@@ -64,9 +65,7 @@ export function VoicePane({
   const mountedRef = useRef(true)
   // Merge async whole-object writes into committed current settings; render snapshots could undo toggles changed during IPC and disable the microphone picker.
   const voiceSettingsRef = useRef(voiceSettings)
-  useEffect(() => {
-    voiceSettingsRef.current = voiceSettings
-  }, [voiceSettings])
+  useLatestRefEffect(voiceSettingsRef, voiceSettings)
 
   const handlePaneRef = useCallback((node: HTMLDivElement | null): void => {
     mountedRef.current = node !== null

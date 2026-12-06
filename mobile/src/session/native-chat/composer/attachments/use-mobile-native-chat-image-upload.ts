@@ -3,7 +3,8 @@ import {
   updateMobileNativeChatDraftInputs,
   type MobileNativeChatDraftDestination
 } from '../drafts/mobile-native-chat-draft-inputs'
-import { useCallback, useLayoutEffect, useRef, useState } from 'react'
+import { useCallback, useRef, useState } from 'react'
+import { useLatestLayoutRef } from '../../../../hooks/use-latest-ref'
 import { translate } from '../../../../i18n/mobile-i18n'
 import { CLIPBOARD_IMAGE_TOO_LARGE_ERROR } from '../../../../../../src/shared/clipboard/clipboard-image'
 import type { RpcClient } from '../../../../transport/rpc/rpc-client-contract'
@@ -62,10 +63,7 @@ export function useMobileNativeChatImageUpload(args: {
   const picker = useMediaPicker()
   const clipboard = useClipboardReader()
   const attachingCount = useRef(0)
-  const connStateRef = useRef(connState)
-  useLayoutEffect(() => {
-    connStateRef.current = connState
-  }, [connState])
+  const connStateRef = useLatestLayoutRef(connState)
 
   const attachImage = useCallback(
     async (source: MobileImageSource | MobilePastedImages): Promise<void> => {

@@ -1,6 +1,7 @@
 import { NO_RESOURCE_EVIDENCE } from '@/lib/workspace/ownership/workspace-copy-owner'
 import { useDiffCommentView } from '../../../diff-comments/use-diff-comment-owner'
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useLatestLayoutRefEffect } from '@/hooks/useLatestRef'
 import { DiffEditor, type DiffOnMount } from '@monaco-editor/react'
 import type { IDisposable, editor } from 'monaco-editor'
 import { useAppStore } from '@/store/index'
@@ -100,9 +101,7 @@ export default function DiffViewer({
   const wordWrapOptionsSubRef = useRef<{ dispose: () => void } | null>(null)
   const wordWrapMountFrameRef = useRef(0)
   const diffWordWrapRef = useRef(diffWordWrap)
-  useLayoutEffect(() => {
-    diffWordWrapRef.current = diffWordWrap
-  }, [diffWordWrap])
+  useLatestLayoutRefEffect(diffWordWrapRef, diffWordWrap)
   const [modifiedEditor, setModifiedEditor] = useState<editor.ICodeEditor | null>(null)
   useEffect(() => {
     const models = diffEditorRef.current?.getModel()

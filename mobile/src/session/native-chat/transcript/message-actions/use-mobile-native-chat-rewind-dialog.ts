@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
+import { useLatestLayoutRef } from '../../../../hooks/use-latest-ref'
 import type { AgentSessionRewindSurface } from '../../../../../../src/shared/agent-session/lifecycle/rewind/agent-session-rewind-request'
 
 export type MobileNativeChatRewindDialogState =
@@ -12,10 +13,7 @@ export function useMobileNativeChatRewindDialog(rewind: AgentSessionRewindSurfac
   close: (confirmed: boolean) => void
 } {
   // Read through a ref: the surface changes as the transcript streams, the opener must not.
-  const latest = useRef(rewind)
-  useLayoutEffect(() => {
-    latest.current = rewind
-  }, [rewind])
+  const latest = useLatestLayoutRef(rewind)
   const [dialog, setDialog] = useState<MobileNativeChatRewindDialogState | null>(null)
   const answer = useRef<((confirmed: boolean) => void) | null>(null)
   const close = useCallback((confirmed: boolean) => {

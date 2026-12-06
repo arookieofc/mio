@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useLatestRef } from '@/hooks/useLatestRef'
 import type { AutomationAuthorityRef } from '../../../../../shared/automations/ownership/automation-owner-ref'
 import { ownerKey } from '../../../../../shared/automations/ownership/automation-owner-key'
 import {
@@ -81,10 +82,7 @@ export function useAutomationRunsDashboard({
     [authorityForRow, context.capturedOwners, legacyTarget, rows]
   )
   const [state, setState] = useState<DashboardState>(EMPTY_STATE)
-  const stateRef = useRef(state)
-  useEffect(() => {
-    stateRef.current = state
-  }, [state])
+  const stateRef = useLatestRef(state)
   const [loadMoreToken, setLoadMoreToken] = useState(0)
   const loadMore = useCallback(() => setLoadMoreToken((token) => token + 1), [])
   // Clear disabled-session generations so re-entry never reuses old load-more cursors.

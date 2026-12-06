@@ -1,13 +1,13 @@
 import { selectWorktreesByRepo } from '../../../../store/workspaces/catalog/workspace-record-fields'
 import {
   useCallback,
-  useEffect,
   useRef,
   useState,
   type Dispatch,
   type MutableRefObject,
   type SetStateAction
 } from 'react'
+import { useLatestRefEffect } from '@/hooks/useLatestRef'
 import {
   activateAndRevealWorkspace,
   activateAndRevealWorktree
@@ -185,9 +185,7 @@ export function useResourceUsageActions({
 
   // Read when an end is asked for, so a reread starting or ending keeps these callbacks and their rows unchanged.
   const sessionsRereadingRef = useRef(sessionsRereading)
-  useEffect(() => {
-    sessionsRereadingRef.current = sessionsRereading
-  }, [sessionsRereading])
+  useLatestRefEffect(sessionsRereadingRef, sessionsRereading)
   const handleKillSession = useCallback(
     (session: UnifiedSessionRow): void => {
       if (session.readOnly) {

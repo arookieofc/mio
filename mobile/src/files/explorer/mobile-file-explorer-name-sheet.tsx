@@ -1,5 +1,5 @@
 import { useRef } from 'react'
-import { useMountedEffect } from '../../../../src/shared/hooks/use-mounted-ref'
+import { useMountedEffect } from '../../hooks/use-mounted-ref'
 import { useDraftRenameSheet } from '../../components/rename/use-draft-rename-sheet'
 import { TextInputSheetContent } from '../../components/sheets/TextInputModal'
 import { useHostDisplay } from '../../host-descriptors/use-host-display'

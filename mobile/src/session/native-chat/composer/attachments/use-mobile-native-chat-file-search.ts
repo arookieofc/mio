@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { useMountedEffect } from '../../../../../../src/shared/hooks/use-mounted-ref'
+import { useMountedEffect } from '../../../../hooks/use-mounted-ref'
 import type { RpcClient } from '../../../../transport/rpc/rpc-client-contract'
 import {
   GenerationScopedRequestOwner,

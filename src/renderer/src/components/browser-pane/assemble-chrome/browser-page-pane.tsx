@@ -1,5 +1,6 @@
 import type { BrowserWebviewElement } from '../../../../../shared/desktop-api/browser-webview-element'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useLatestLayoutRef } from '@/hooks/useLatestRef'
 import { createPortal } from 'react-dom'
 import { cn } from '@/lib/class-names'
 import '@/lib/workspace/ownership/connection-context'
@@ -114,10 +115,7 @@ export function BrowserPagePane({
   const retryGuestRecoveryRef = useRef<() => void>(() => {})
   const onUpdatePageStateRef = useRef(onUpdatePageState)
   const onSetUrlRef = useRef(onSetUrl)
-  const isActiveRef = useRef(isActive)
-  useLayoutEffect(() => {
-    isActiveRef.current = isActive
-  }, [isActive])
+  const isActiveRef = useLatestLayoutRef(isActive)
   const [findOpen, setFindOpen] = useState(false)
   const [browserOverlayViewport, setBrowserOverlayViewport] = useState<BrowserOverlayViewport>({
     scrollX: 0,

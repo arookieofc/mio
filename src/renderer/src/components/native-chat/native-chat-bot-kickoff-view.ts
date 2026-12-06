@@ -1,5 +1,6 @@
 // A new bot's Chat from Mio's kickoff: its first screen, Stop's hold, and sends on the owner's behalf.
-import { createContext, useLayoutEffect, useMemo, useRef } from 'react'
+import { createContext, useMemo, useRef } from 'react'
+import { useLatestLayoutRefEffect } from '@/hooks/useLatestRef'
 import type { Bot } from '../../../../shared/bot-types'
 import type { NativeChatMessage } from '../../../../shared/native-chat/native-chat-types'
 import { useBotForWorkspace } from '../bots/bot-workspace'
@@ -46,9 +47,7 @@ export function useNativeChatBotKickoffView(
 ): NativeChatBotKickoffView {
   const bot = useBotForWorkspace(workspaceId)
   const latestTransport = useRef(transport)
-  useLayoutEffect(() => {
-    latestTransport.current = transport
-  }, [transport])
+  useLatestLayoutRefEffect(latestTransport, transport)
   // Kickoffs and sends are structure, so a streamed reply's text revision keeps these lookups.
   const structure = projectionBesideStreamedText(messages)
   const live = useMemo(() => bot !== null && nativeChatKickoffLive(structure), [bot, structure])

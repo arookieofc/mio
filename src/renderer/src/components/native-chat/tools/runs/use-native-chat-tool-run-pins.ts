@@ -1,4 +1,5 @@
-import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useLayoutEffect, useMemo, useState } from 'react'
+import { useLatestLayoutRef } from '@/hooks/useLatestRef'
 import { nativeChatTranscriptRange } from '../../viewport/virtualization/native-chat-pinned-rows'
 import type { NativeChatToolRunRow } from './native-chat-tool-run-rows'
 
@@ -33,10 +34,7 @@ export function useNativeChatToolRunPins({
   const [interactionKeys, setInteractionKeys] = useState<readonly string[]>([])
   const [focusedKey, setFocusedKey] = useState<string | null>(null)
   const [selectionSpan, setSelectionSpan] = useState<readonly [number, number] | null>(null)
-  const rowIndexByKeyRef = useRef(rowIndexByKey)
-  useLayoutEffect(() => {
-    rowIndexByKeyRef.current = rowIndexByKey
-  }, [rowIndexByKey])
+  const rowIndexByKeyRef = useLatestLayoutRef(rowIndexByKey)
   // Each row's previous and next focusable rows, built once per row list so a focus move is a lookup.
   const focusNeighbors = useMemo(() => {
     const previous = new Int32Array(rows.length).fill(-1)

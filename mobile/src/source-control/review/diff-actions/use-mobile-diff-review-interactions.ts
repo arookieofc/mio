@@ -1,5 +1,5 @@
 import { useRef, type Dispatch, type SetStateAction } from 'react'
-import { useMountedEffect } from '../../../../../src/shared/hooks/use-mounted-ref'
+import { useMountedEffect } from '../../../hooks/use-mounted-ref'
 import { translate } from '../../../i18n/mobile-i18n'
 import type { ConnectionState } from '../../../transport/connection/connection-state'
 import type { RpcClient } from '../../../transport/rpc/rpc-client-contract'

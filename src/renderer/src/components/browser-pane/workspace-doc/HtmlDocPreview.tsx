@@ -2,7 +2,8 @@ import type {
   BrowserWebviewElement,
   BrowserWebviewDidFailLoadEvent
 } from '../../../../../shared/desktop-api/browser-webview-element'
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useLatestLayoutRef } from '@/hooks/useLatestRef'
 import { AlertCircle, Loader2 } from 'lucide-react'
 import type {
   DocPreviewFileFailure,
@@ -61,10 +62,7 @@ export function HtmlDocPreview(props: HtmlDocPreviewProps): React.JSX.Element {
   const confirm = useConfirmationDialog()
   const containerRef = useRef<HTMLDivElement | null>(null)
   const webviewRef = useRef<BrowserWebviewElement | null>(null)
-  const isActiveRef = useRef(isActive)
-  useLayoutEffect(() => {
-    isActiveRef.current = isActive
-  }, [isActive])
+  const isActiveRef = useLatestLayoutRef(isActive)
   const reloadRef = useRef<(() => void) | null>(null)
   const [state, setState] = useState<PreviewState>('loading')
   const [failureReason, setFailureReason] = useState<DocPreviewFileFailureReason | null>(null)

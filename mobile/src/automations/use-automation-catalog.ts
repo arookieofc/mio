@@ -1,14 +1,7 @@
 import { useMobileTranslation } from '../i18n/use-mobile-translation'
 import { translate } from '../i18n/mobile-i18n'
-import {
-  useCallback,
-  useEffect,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState,
-  type SetStateAction
-} from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type SetStateAction } from 'react'
+import { useLatestLayoutRef } from '../hooks/use-latest-ref'
 import { useQueryClient } from '@tanstack/react-query'
 import type { ExecutionHostId } from '../../../src/shared/execution-host/execution-host'
 import type { RpcClient } from '../transport/rpc/rpc-client-contract'
@@ -93,10 +86,7 @@ export function useAutomationCatalog(
   const [actionError, setActionError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const [connected, setConnected] = useState(client?.getState() === 'connected')
-  const latestClient = useRef(client)
-  useLayoutEffect(() => {
-    latestClient.current = client
-  }, [client])
+  const latestClient = useLatestLayoutRef(client)
   const epoch = useRef(0)
   const warningAuthority = useRef(0)
   const setActionWarning = useCallback((value: SetStateAction<string | null>) => {

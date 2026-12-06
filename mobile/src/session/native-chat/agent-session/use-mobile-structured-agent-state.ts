@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useLatestLayoutRef } from '../../../hooks/use-latest-ref'
 import { isRootAgentJournalItem } from '../../../../../src/shared/agent-session/journal/agent-session-journal-producer'
 import type {
   AgentSessionQueuedMessage,
@@ -132,10 +133,7 @@ export function useMobileStructuredAgentState(args: {
     turnSettled: liveRead && !mobileStructuredAgentSessionWorking(state)
   })
   const { phase: olderPages, load: loadOlderPages, supersede } = useMobileOlderPageLoader()
-  const stateRef = useRef(state)
-  useLayoutEffect(() => {
-    stateRef.current = state
-  }, [state])
+  const stateRef = useLatestLayoutRef(state)
 
   const apply = useCallback(
     (action: StructuredAgentSessionAction) => {

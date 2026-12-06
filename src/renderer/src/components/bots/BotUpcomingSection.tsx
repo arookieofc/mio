@@ -2,7 +2,8 @@
 // then running, then soonest; paused ones last. Five automations show, then "All N automations", which
 // opens the Automations page filtered to this bot. Folded, the rows
 // in trouble stay listed under the header. An automation's Delete confirms here and keeps focus near it.
-import { useCallback, useLayoutEffect, useRef, useState, type RefObject } from 'react'
+import { useCallback, useRef, useState, type RefObject } from 'react'
+import { useLatestLayoutRef } from '@/hooks/useLatestRef'
 import { ChevronRight, Plus } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
@@ -106,10 +107,7 @@ export function BotUpcomingSection({
     }
   }, [])
   const membership = useBotAutomationMembership(bot, hasConnectorNeed)
-  const membershipAtCommit = useRef(membership)
-  useLayoutEffect(() => {
-    membershipAtCommit.current = membership
-  }, [membership])
+  const membershipAtCommit = useLatestLayoutRef(membership)
   const hasTrouble = (
     card: NormalAutomationCardRow,
     saved: AutomationEnabledOverride | null,

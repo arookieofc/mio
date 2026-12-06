@@ -1,4 +1,5 @@
-import { useCallback, useLayoutEffect, useMemo, useRef } from 'react'
+import { useCallback, useMemo } from 'react'
+import { useLatestLayoutRef } from '../../hooks/use-latest-ref'
 import { Platform } from 'react-native'
 import { File as FsFile } from 'expo-file-system'
 import { useFocusEffect, useNavigation } from 'expo-router'
@@ -108,10 +109,7 @@ export function useNativeHostFileHandoff<Handoff extends { dispose: () => void }
 ): Handoff {
   const { client } = useHostClient(hostId)
   const navigation = useNavigation()
-  const clientRef = useRef(client)
-  useLayoutEffect(() => {
-    clientRef.current = client
-  }, [client])
+  const clientRef = useLatestLayoutRef(client)
   // `create` is module-level, so a new handoff comes only with a new page session.
   const handoff = useMemo(
     () => recomputeOn([sessionId], () => create(() => clientRef.current, navigation.isFocused)),

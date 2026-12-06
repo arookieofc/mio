@@ -1,4 +1,5 @@
-import React, { useCallback, useEffect, useLayoutEffect, useRef } from 'react'
+import React, { useCallback, useEffect, useRef } from 'react'
+import { useLatestLayoutRefEffect } from '@/hooks/useLatestRef'
 
 import { getRepoExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
 import '@/diagnostics/crash-reporting/crash-diagnostics'
@@ -50,9 +51,7 @@ export function useWorktreeCardActivationActions({
   > &
   Pick<LinkedDetails, 'isDeleting'>) {
   const worktreeRef = useRef(worktree)
-  useLayoutEffect(() => {
-    worktreeRef.current = worktree
-  }, [worktree])
+  useLatestLayoutRefEffect(worktreeRef, worktree)
   const handleClick = useCallback(
     (event: React.MouseEvent<HTMLDivElement>) => {
       if (!isEventTargetInsideCurrentTarget(event.currentTarget, event.target)) {

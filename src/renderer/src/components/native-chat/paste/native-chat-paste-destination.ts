@@ -1,6 +1,7 @@
 import { currentDraftScope } from '../drafts/native-chat-launch-draft-source'
 import { insertNativeChatComposerDraftText } from '../drafts/native-chat-composer-draft-insertion'
-import { useCallback, useLayoutEffect, useMemo, useRef } from 'react'
+import { useCallback, useMemo, useRef } from 'react'
+import { useLatestLayoutRefEffect } from '@/hooks/useLatestRef'
 import { captureNativeChatEditDraftDestination } from '../drafts/native-chat-composer-draft-memory'
 import { nativeChatPasteUnavailableNotice } from '@/components/native-chat/paste/native-chat-paste-request'
 
@@ -46,9 +47,7 @@ export function useNativeChatPasteDestination(
   setNotice: (notice: string | null) => void
 ) {
   const disabledRef = useRef(disabled)
-  useLayoutEffect(() => {
-    disabledRef.current = disabled
-  }, [disabled])
+  useLatestLayoutRefEffect(disabledRef, disabled)
   const canPaste = useCallback(() => lifetime.active && !disabledRef.current, [lifetime])
   const captured = useMemo(
     () => captureNativeChatPasteDestination(scope, lifetime, canPaste, insertTypedText, setNotice),

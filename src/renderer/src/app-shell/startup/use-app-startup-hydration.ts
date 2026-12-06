@@ -1,5 +1,6 @@
 import { restoreStructuredLaunchSurfaces } from '@/lib/agent-session/launch/structured-agent-session-launch-surface'
-import { useEffect, useRef } from 'react'
+import { useEffect } from 'react'
+import { useLatestRef } from '@/hooks/useLatestRef'
 import { restoreLocalStructuredChatsAtStartup } from '@/runtime/native-chat/local-sessions/local-structured-chats'
 import { syncZoomCSSVar } from '@/app-shell/chrome/ui-zoom'
 import { recoverStrandedEditorDrafts } from '@/components/editor/model-lifetime/retention/stranded-editor-draft-recovery'
@@ -50,10 +51,7 @@ import type { OnboardingState } from '../../../../shared/onboarding/onboarding-s
 export function useAppStartupHydration(onOnboardingLoaded: (state: OnboardingState) => void): void {
   const actions = useStartupActions()
   // Keep callback identity from restarting boot. Sync in the preceding effect so discarded renders cannot publish a callback.
-  const onOnboardingLoadedRef = useRef(onOnboardingLoaded)
-  useEffect(() => {
-    onOnboardingLoadedRef.current = onOnboardingLoaded
-  }, [onOnboardingLoaded])
+  const onOnboardingLoadedRef = useLatestRef(onOnboardingLoaded)
 
   useEffect(() => installCodexDetachedPaneRestartExecutor(), [])
 

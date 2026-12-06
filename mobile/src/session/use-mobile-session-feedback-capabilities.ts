@@ -1,5 +1,5 @@
 import { useState, useRef, useCallback, useEffect } from 'react'
-import { useMountedEffect } from '../../../src/shared/hooks/use-mounted-ref'
+import { useMountedEffect } from '../hooks/use-mounted-ref'
 import { Animated, Easing, Platform } from 'react-native'
 import { translate } from '../i18n/mobile-i18n'
 import { reconcileMobileSessionCreateWarningState } from './tabs/mobile-session-create-warning-state'

@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useState, type ReactNode } from 'react'
+import { useLatestLayoutRef } from '../../../../hooks/use-latest-ref'
 import { PickerListDrawer } from '../../../../components/sheets/PickerListDrawer'
 import { useMobileTranslation } from '../../../../i18n/use-mobile-translation'
 import {
@@ -19,10 +20,7 @@ export function useMobileAntigravityChatAccountSheet(
   const close = useCallback(() => setShown(null), [])
   const open = useCallback(() => setShown(accounts ?? null), [accounts])
   // Why a ref: the session's toast callback may change identity every render.
-  const toastRef = useRef(onToast)
-  useLayoutEffect(() => {
-    toastRef.current = onToast
-  }, [onToast])
+  const toastRef = useLatestLayoutRef(onToast)
   // The switch message runs two lines, so it stays up long enough to read.
   const toast = useCallback((message: string) => toastRef.current?.(message, 4_000), [])
   return {

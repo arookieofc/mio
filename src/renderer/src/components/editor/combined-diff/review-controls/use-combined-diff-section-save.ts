@@ -1,4 +1,5 @@
-import { useCallback, useContext, useLayoutEffect, useRef } from 'react'
+import { useCallback, useContext, useRef } from 'react'
+import { useLatestLayoutRef } from '@/hooks/useLatestRef'
 import type React from 'react'
 import type { editor as monacoEditor } from 'monaco-editor'
 import { useAppStore } from '@/store'
@@ -189,10 +190,7 @@ export function useCombinedDiffSectionSave({
     [confirm, runSectionSave, sectionsRef]
   )
 
-  const handleSectionSaveRef = useRef(handleSectionSave)
-  useLayoutEffect(() => {
-    handleSectionSaveRef.current = handleSectionSave
-  }, [handleSectionSave])
+  const handleSectionSaveRef = useLatestLayoutRef(handleSectionSave)
 
   return { handleSectionSaveRef, modifiedEditorsRef }
 }
