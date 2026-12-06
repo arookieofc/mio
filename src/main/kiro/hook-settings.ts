@@ -17,6 +17,7 @@ import {
   wrapWindowsBatchHookCommand,
   wrapWindowsDirectCmdHookCommand
 } from '../agent-hooks/installation/commands/windows-direct-cmd-hook-command'
+import { wrapLocalHookCommand as getKiroManagedCommand } from '../agent-hooks/installation/commands/local-hook-command'
 
 const KIRO_SCRIPT_BASE = 'kiro-hook'
 
@@ -71,12 +72,7 @@ export function getKiroManagedScriptPath(): string {
   return getSharedManagedScriptPath(getKiroManagedScriptFileName())
 }
 
-export function getKiroManagedCommand(scriptPath: string): string {
-  // Kiro uses PowerShell on Windows, sh elsewhere.
-  return process.platform === 'win32'
-    ? wrapWindowsBatchHookCommand(scriptPath)
-    : wrapPosixHookCommand(scriptPath)
-}
+export { getKiroManagedCommand }
 
 export function getKiroRemoteManagedCommand(scriptPath: string): string {
   return wrapPosixHookCommand(scriptPath)

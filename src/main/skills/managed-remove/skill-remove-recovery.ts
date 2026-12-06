@@ -2,7 +2,7 @@ import { lstat, readlink, rm } from 'node:fs/promises'
 import { basename, dirname, join, resolve } from 'node:path'
 import {
   nativeSkillPathSemantics,
-  normalizedSkillPath,
+  normalizedNativeSkillPath as normalizedPath,
   skillPathInside
 } from '../../../shared/skills/paths/skill-path-containment'
 import { readSkillRecoveryJournal } from '../transaction-state/read-skill-recovery-journal'
@@ -50,11 +50,6 @@ function validBackup(move: RemovalMove): boolean {
     dirname(move.sourcePath) === dirname(move.backupPath) &&
     basename(move.backupPath).startsWith(`.${basename(move.sourcePath)}.mio-remove-backup-`)
   )
-}
-
-// Native-only call site: a journal's paths are always the process's own.
-function normalizedPath(path: string): string {
-  return normalizedSkillPath(path, nativeSkillPathSemantics())
 }
 
 function pathInside(root: string, path: string): boolean {

@@ -1,4 +1,5 @@
-import { basename, dirname, isAbsolute, join, resolve } from 'node:path'
+import { basename, dirname, isAbsolute, join } from 'node:path'
+import { normalizedNativeSkillPath as normalizedPath } from '../../../shared/skills/paths/skill-path-containment'
 import { isSkillInstallProviderId } from '../../../shared/skills/installation/skill-install-providers'
 import { readSkillRecoveryJournal } from '../transaction-state/read-skill-recovery-journal'
 import type { SkillInstalledFileMode } from '../filesystem/skill-install-filesystem'
@@ -38,11 +39,6 @@ export type SkillPlacementJournalV1 = {
 
 export function skillPlacementJournalPath(stateDirectory: string, canonicalPath: string): string {
   return join(stateDirectory, 'placement-journals', `${skillInstallStateKey(canonicalPath)}.json`)
-}
-
-function normalizedPath(path: string): string {
-  const normalized = resolve(path)
-  return process.platform === 'win32' ? normalized.toLocaleLowerCase('en-US') : normalized
 }
 
 function scopeRoot(canonicalPath: string): string | null {

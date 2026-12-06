@@ -1,6 +1,7 @@
 import { basename, dirname, join, resolve } from 'node:path'
 import {
   nativeSkillPathSemantics,
+  normalizedNativeSkillPath as bundledSkillPathKey,
   skillPathInside,
   skillPathsEqual
 } from '../../../shared/skills/paths/skill-path-containment'
@@ -33,10 +34,7 @@ export type BundledSkillTargetRequest = {
   providerRootOverrides?: SkillProviderRootOverrides
 }
 
-export function bundledSkillPathKey(path: string): string {
-  const normalized = resolve(path)
-  return process.platform === 'win32' ? normalized.toLocaleLowerCase('en-US') : normalized
-}
+export { bundledSkillPathKey }
 
 /** Missing tails are re-attached, so a root not created yet still resolves through linked parents. */
 export async function resolveBundledSkillRealPath(

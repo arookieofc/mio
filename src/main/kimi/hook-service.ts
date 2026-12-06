@@ -24,7 +24,7 @@ import { createManagedCommandMatcher } from '../agent-hooks/installation/command
 import { getSharedManagedScriptPath } from '../agent-hooks/installation/scripts/managed-hook-script-path'
 import { wrapPosixHookCommand } from '../agent-hooks/installation/commands/posix-hook-command'
 import { writeManagedScript } from '../agent-hooks/installation/scripts/managed-hook-script-write'
-import { wrapWindowsBatchHookCommand } from '../agent-hooks/installation/commands/windows-direct-cmd-hook-command'
+import { wrapLocalHookCommand as getManagedCommand } from '../agent-hooks/installation/commands/local-hook-command'
 import { refreshManagedScriptIfPresent } from '../agent-hooks/installation/scripts/managed-hook-script-refresh'
 import {
   readTextFileRemote,
@@ -63,12 +63,7 @@ function getManagedScriptPath(): string {
   )
 }
 
-export function getManagedCommand(scriptPath: string): string {
-  // Forward slashes preserve ownership matching against still-escaped TOML literals.
-  return process.platform === 'win32'
-    ? wrapWindowsBatchHookCommand(scriptPath)
-    : wrapPosixHookCommand(scriptPath)
-}
+export { getManagedCommand }
 
 function getManagedScript(target: 'local' | 'posix' = 'local'): string {
   return buildStandardAgentHookScript('kimi', target, {

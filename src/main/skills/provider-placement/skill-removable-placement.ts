@@ -2,17 +2,12 @@ import { lstat, readlink } from 'node:fs/promises'
 import { basename, dirname, join, resolve } from 'node:path'
 import {
   nativeSkillPathSemantics,
-  normalizedSkillPath,
+  normalizedNativeSkillPath as normalizedPath,
   skillPathInside
 } from '../../../shared/skills/paths/skill-path-containment'
 import type { SkillPlacementResult } from '../../../shared/skills/installation/skill-install-contract'
 import type { SkillInstallFilesystem } from '../filesystem/skill-install-filesystem'
 import type { SkillInstallReceiptV1 } from '../transaction-state/skill-install-provenance'
-
-// Native-only call site: these placements are always the process's own paths.
-function normalizedPath(path: string): string {
-  return normalizedSkillPath(path, nativeSkillPathSemantics())
-}
 
 function pathInside(root: string, path: string): boolean {
   return skillPathInside(root, path, nativeSkillPathSemantics())

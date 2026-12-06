@@ -1,5 +1,6 @@
 import nacl from 'tweetnacl'
 import type { MobileE2EEPayloadKind } from './mobile-e2ee-v2-contract'
+import { concatBytes, equalBytes } from './e2ee-byte-array'
 
 export type MobileE2EEDirection = 'mobile-to-desktop' | 'desktop-to-mobile'
 
@@ -130,25 +131,4 @@ function writeUint64(target: Uint8Array, offset: number, value: bigint): void {
     target[offset + index] = Number(remaining & 0xffn)
     remaining >>= 8n
   }
-}
-
-function concatBytes(parts: readonly Uint8Array[]): Uint8Array<ArrayBuffer> {
-  const result = new Uint8Array(parts.reduce((total, part) => total + part.length, 0))
-  let offset = 0
-  for (const part of parts) {
-    result.set(part, offset)
-    offset += part.length
-  }
-  return result
-}
-
-function equalBytes(left: Uint8Array, right: Uint8Array): boolean {
-  if (left.length !== right.length) {
-    return false
-  }
-  let difference = 0
-  for (let index = 0; index < left.length; index++) {
-    difference |= left[index]! ^ right[index]!
-  }
-  return difference === 0
 }

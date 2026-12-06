@@ -9,7 +9,7 @@ import { createManagedCommandMatcher } from '../agent-hooks/installation/command
 import { getSharedManagedScriptPath } from '../agent-hooks/installation/scripts/managed-hook-script-path'
 import { wrapPosixHookCommand } from '../agent-hooks/installation/commands/posix-hook-command'
 import { readManagedHookEventsFromJson } from '../agent-hooks/installation/configuration/managed-hooks-json-events'
-import { wrapWindowsBatchHookCommand } from '../agent-hooks/installation/commands/windows-direct-cmd-hook-command'
+import { wrapLocalHookCommand as getMuseManagedCommand } from '../agent-hooks/installation/commands/local-hook-command'
 import { refreshManagedScriptIfPresent } from '../agent-hooks/installation/scripts/managed-hook-script-refresh'
 import { parseMuseSettingsText } from './hook-config-json'
 
@@ -65,11 +65,7 @@ export function getMuseRemoteManagedHooksPath(remoteHome: string): string {
   return `${remoteHome.replace(/\/$/, '')}/.mio/agent-hooks/${MUSE_MANAGED_HOOKS_FILE_NAME}`
 }
 
-export function getMuseManagedCommand(scriptPath: string): string {
-  return process.platform === 'win32'
-    ? wrapWindowsBatchHookCommand(scriptPath)
-    : wrapPosixHookCommand(scriptPath)
-}
+export { getMuseManagedCommand }
 
 export function getMuseRemoteManagedCommand(scriptPath: string): string {
   return wrapPosixHookCommand(scriptPath)
