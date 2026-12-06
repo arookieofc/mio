@@ -1,4 +1,5 @@
 import React, { Suspense } from 'react'
+import { optionalNonEmptyString as optionalText } from '../../../../../../shared/text/non-empty-string'
 import { lazyWithRetry as lazy } from '@/app-shell/startup/lazy-with-retry'
 import type { WorktreeCardController } from '../controller/use-worktree-card-controller'
 import WorktreeCardAgents from '../activity/WorktreeCardAgents'
@@ -25,10 +26,6 @@ const LinearAgentSkillSetupPrompt = lazy(() =>
 
 type Card = WorktreeCardController
 const part = cardElement<Card>
-
-function optionalText(value: unknown): string | undefined {
-  return typeof value === 'string' && value.length > 0 ? value : undefined
-}
 
 /** Wraps one layout element (its hover trigger) in the workspace details hover card. */
 function detailsHover(

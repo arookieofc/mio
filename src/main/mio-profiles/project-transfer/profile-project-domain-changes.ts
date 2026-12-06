@@ -5,6 +5,7 @@ import {
 } from '../../persistence/profile-state/documents/profile-state-document-validation'
 import { prepareProfileStateDomainMutation } from '../../persistence/profile-state/documents/profile-state-domain-write-validation'
 import type { ProfileStateDomainMutation } from '../../persistence/profile-state/documents/profile-state-domain-writes'
+import { isNonEmptyString as isDomain } from '../../../shared/text/non-empty-string'
 
 export type ProfileProjectDomainDigest = { domain: string; hash: string }
 
@@ -90,10 +91,6 @@ export function validateProfileProjectDomainChanges(
   ) {
     throw new Error('Profile move domain changes do not match their fingerprint')
   }
-}
-
-function isDomain(value: unknown): value is string {
-  return typeof value === 'string' && value.length > 0
 }
 
 function isHash(value: unknown): value is string {

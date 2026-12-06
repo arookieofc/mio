@@ -10,6 +10,7 @@ import type {
 } from './agent-status-child-work'
 import type { AgentChildWorkView } from './agent-status-child-work-view'
 import { copyRecord as record } from '../../records/as-record'
+import { optionalNonEmptyString as text } from '../../text/non-empty-string'
 
 const KINDS: readonly AgentChildWorkKind[] = ['agent', 'workflow', 'command', 'monitor', 'unknown']
 const STATES: readonly AgentChildWorkState[] = [
@@ -27,10 +28,6 @@ const MEMBERSHIPS: readonly AgentChildWorkMembership[] = ['live', 'settled']
 
 function arm<T extends string>(arms: readonly T[], value: unknown): T | undefined {
   return arms.find((candidate) => candidate === value)
-}
-
-function text(value: unknown): string | undefined {
-  return typeof value === 'string' && value.length > 0 ? value : undefined
 }
 
 function clock(value: unknown): number | undefined {

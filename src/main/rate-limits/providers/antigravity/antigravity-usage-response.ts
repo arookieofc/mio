@@ -4,6 +4,7 @@ import type {
 } from '../../../../shared/agent-usage/rate-limits/rate-limit-types'
 import { stripPoolDirectionSuffix } from '../../../../shared/agent-usage/display/grouped-usage-pool'
 import { deriveMostConstrainedWindow } from '../../rate-limit-bucket-summary'
+import { nonEmptyString as readString } from '../../../../shared/text/non-empty-string'
 
 /** Parse command.data from agy print envelopes (verified 1.2.11); response text rounds fractions and loses ids/disabled flags. */
 
@@ -34,10 +35,6 @@ type RawBucket = {
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null
-}
-
-function readString(value: unknown): string | null {
-  return typeof value === 'string' && value.length > 0 ? value : null
 }
 
 /** Unknown windows retain named buckets without being relabelled as weekly/session. */
