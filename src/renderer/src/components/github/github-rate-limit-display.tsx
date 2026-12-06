@@ -14,6 +14,7 @@ import {
   useRateLimitSnapshot,
   type RateLimitSnapshotState
 } from '@/components/provider-accounts/use-rate-limit-snapshot'
+import { rateLimitBucketTone } from '../../../../shared/rate-limit-bucket-tone'
 
 type BucketKey = 'core' | 'search' | 'graphql'
 
@@ -63,17 +64,7 @@ export function formatGitHubRateLimitReset(resetAt: number): string {
 }
 
 export function toneForGitHubBucket(remaining: number, limit: number): 'ok' | 'warn' | 'crit' {
-  if (limit <= 0) {
-    return 'ok'
-  }
-  const pct = remaining / limit
-  if (pct < 0.1) {
-    return 'crit'
-  }
-  if (pct < 0.25) {
-    return 'warn'
-  }
-  return 'ok'
+  return rateLimitBucketTone(remaining, limit)
 }
 
 export function useGitHubRateLimitSnapshot(

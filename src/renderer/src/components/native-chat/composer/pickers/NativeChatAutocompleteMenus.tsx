@@ -76,23 +76,25 @@ export const NativeChatPickerMenu = memo(function NativeChatPickerMenu({
       : t('components.native-chat.composer.skillsLoadFailed', "Couldn't load skills")
 
   let optionIndex = 0
+  const renderOptions = (items: readonly NativeChatPickerItem[]) =>
+    items.map((item) => {
+      const index = optionIndex++
+      return (
+        <PickerOption
+          key={item.id}
+          item={item}
+          index={index}
+          activeIndex={activeIndex}
+          listboxId={listboxId}
+          activeItemRef={activeItemRef}
+          onChoose={onChoose}
+        />
+      )
+    })
   return (
     <PickerListbox id={listboxId}>
       {showCommandsHeading ? <PickerGroupHeading kind="commands" /> : null}
-      {commands.map((item) => {
-        const index = optionIndex++
-        return (
-          <PickerOption
-            key={item.id}
-            item={item}
-            index={index}
-            activeIndex={activeIndex}
-            listboxId={listboxId}
-            activeItemRef={activeItemRef}
-            onChoose={onChoose}
-          />
-        )
-      })}
+      {renderOptions(commands)}
       {showSkillsHeading ? <PickerGroupHeading kind="skills" /> : null}
       {autocomplete.skillStatus === 'loading' ? (
         <PickerStatus busy>
@@ -115,20 +117,7 @@ export const NativeChatPickerMenu = memo(function NativeChatPickerMenu({
           ) : null}
         </PickerStatus>
       ) : null}
-      {skills.map((item) => {
-        const index = optionIndex++
-        return (
-          <PickerOption
-            key={item.id}
-            item={item}
-            index={index}
-            activeIndex={activeIndex}
-            listboxId={listboxId}
-            activeItemRef={activeItemRef}
-            onChoose={onChoose}
-          />
-        )
-      })}
+      {renderOptions(skills)}
       {noMatches ? <PickerStatus busy={checkingSkills}>{emptyText}</PickerStatus> : null}
       <div aria-live="polite" className="sr-only">
         {autocomplete.skillStatus === 'loading'
