@@ -1,5 +1,6 @@
 import type { AgentJournalCursor } from '../../../../shared/agent-session/journal/agent-session-journal-identity'
 import type { QueuedMessageRow } from '../queued-messages/queued-message-table'
+import { avlHeight as height, createAvlBalance } from './avl-tree'
 
 export type InputPlaceQuery = {
   head?: QueuedMessageRow
@@ -33,7 +34,6 @@ export function mergeInputPlaces(a: InputPlaceQuery, b: InputPlaceQuery): InputP
     position: Math.max(a.position, b.position)
   }
 }
-const height = (node?: Node) => node?.height ?? 0
 const compare = (a: JournalInputPlaceEntry, b: JournalInputPlaceEntry) =>
   a.sequence - b.sequence || (a.tie ?? 0) - (b.tie ?? 0) || a.id.localeCompare(b.id)
 function update(node: Node): Node {
@@ -44,36 +44,7 @@ function update(node: Node): Node {
   )
   return node
 }
-function left(node: Node): Node {
-  node = { ...node }
-  const next = { ...node.right! }
-  node.right = next.left
-  next.left = update(node)
-  return update(next)
-}
-function right(node: Node): Node {
-  node = { ...node }
-  const next = { ...node.left! }
-  node.left = next.right
-  next.right = update(node)
-  return update(next)
-}
-function balance(node: Node): Node {
-  update(node)
-  if (height(node.left) - height(node.right) > 1) {
-    if (height(node.left!.right) > height(node.left!.left)) {
-      node.left = left(node.left!)
-    }
-    return right(node)
-  }
-  if (height(node.right) - height(node.left) > 1) {
-    if (height(node.right!.left) > height(node.right!.right)) {
-      node.right = right(node.right!)
-    }
-    return left(node)
-  }
-  return node
-}
+const balance = createAvlBalance(update, (node) => ({ ...node }))
 function put(
   node: Node | undefined,
   entry: JournalInputPlaceEntry,

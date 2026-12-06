@@ -1,5 +1,6 @@
 import type { AgentJournalRenderItem } from '../../../../shared/agent-session/journal/agent-session-journal-types'
 import { compareAgentJournalItems } from '../../../../shared/agent-session/journal/agent-session-journal-position'
+import { avlHeight as height, createAvlBalance } from './avl-tree'
 
 /** A turn or context clear, with the row where it first became a holding failure (zero while it is
  * not one). A command that failed on its own terms is not `relevant`: it neither holds nor releases. */
@@ -24,7 +25,6 @@ export type TurnSourceNode = {
 
 export const compareTurnSources = (a: TurnSource, b: TurnSource): number =>
   compareAgentJournalItems(a.item, b.item) || a.item.itemId.localeCompare(b.item.itemId)
-const height = (node?: TurnSourceNode) => node?.height ?? 0
 function update(node: TurnSourceNode): TurnSourceNode {
   const { source, left, right } = node
   node.height = 1 + Math.max(height(left), height(right))
@@ -33,34 +33,7 @@ function update(node: TurnSourceNode): TurnSourceNode {
   node.winner = right?.winner ?? (source.relevant ? source : left?.winner)
   return node
 }
-function rotateLeft(node: TurnSourceNode): TurnSourceNode {
-  const next = node.right!
-  node.right = next.left
-  next.left = update(node)
-  return update(next)
-}
-function rotateRight(node: TurnSourceNode): TurnSourceNode {
-  const next = node.left!
-  node.left = next.right
-  next.right = update(node)
-  return update(next)
-}
-function balance(node: TurnSourceNode): TurnSourceNode {
-  update(node)
-  if (height(node.left) - height(node.right) > 1) {
-    if (height(node.left!.right) > height(node.left!.left)) {
-      node.left = rotateLeft(node.left!)
-    }
-    return rotateRight(node)
-  }
-  if (height(node.right) - height(node.left) > 1) {
-    if (height(node.right!.left) > height(node.right!.right)) {
-      node.right = rotateRight(node.right!)
-    }
-    return rotateLeft(node)
-  }
-  return node
-}
+const balance = createAvlBalance(update)
 
 /** Inserts, replaces (same position) or removes one source along a single root-to-leaf path. */
 export function putTurnSource(
