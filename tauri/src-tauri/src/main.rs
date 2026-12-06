@@ -1663,9 +1663,10 @@ mod tests {
 
     #[test]
     fn shell_dropped_paths_gate_bounds() {
+        let root = if cfg!(windows) { "C:/" } else { "/" };
         // Why the cap counts every entry: the shared validator rejects on
         // paths.length before the native boundary ever sees the batch.
-        let oversized = vec!["C:/a".to_string(); 257];
+        let oversized = vec![format!("{root}a"); 257];
         assert_eq!(
             mio_validate_dropped_paths(oversized).expect_err("oversized drop must be refused"),
             "too-many-paths"
@@ -1677,17 +1678,14 @@ mod tests {
         );
         // Why multibyte: the budget counts UTF-8 bytes like
         // measureClipboardTextByteLength, so one wide char costs two.
-        let big = "C:/".to_string() + &"\u{00e9}".repeat(200 * 1024);
+        let big = root.to_string() + &"\u{00e9}".repeat(200 * 1024);
         assert_eq!(
             mio_validate_dropped_paths(vec![big]).expect_err("oversize drop must be refused"),
             "paths-too-large"
         );
-        let accepted = mio_validate_dropped_paths(vec![
-            "C:/b.txt".to_string(),
-            String::new(),
-            "C:/b.txt".to_string(),
-        ])
-        .expect("well-formed drop lands");
-        assert_eq!(accepted, vec!["C:/b.txt".to_string()]);
+        let path = format!("{root}b.txt");
+        let accepted = mio_validate_dropped_paths(vec![path.clone(), String::new(), path.clone()])
+            .expect("well-formed drop lands");
+        assert_eq!(accepted, vec![path]);
     }
 }

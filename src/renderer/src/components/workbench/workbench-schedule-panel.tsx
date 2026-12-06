@@ -3,16 +3,17 @@ import { Plus, Trash2 } from 'lucide-react'
 import { Button } from '../ui/button'
 import { Card } from '../ui/card'
 import { Input } from '../ui/input'
-import { useTranslate } from '@/i18n/use-translate'
+import { useIntlLocale, useTranslate } from '@/i18n/use-translate'
 
 type ScheduleItem = {
   id: string
   title: string
-  time: string
+  time: number
 }
 
 export function WorkbenchSchedulePanel(): React.JSX.Element {
   const t = useTranslate()
+  const intlLocale = useIntlLocale()
   const [items, setItems] = useState<readonly ScheduleItem[]>([])
   const [draft, setDraft] = useState('')
 
@@ -30,7 +31,7 @@ export function WorkbenchSchedulePanel(): React.JSX.Element {
                 {
                   id: `${Date.now()}`,
                   title: draft.trim(),
-                  time: new Date().toLocaleString()
+                  time: Date.now()
                 }
               ])
               setDraft('')
@@ -47,7 +48,11 @@ export function WorkbenchSchedulePanel(): React.JSX.Element {
             }
             setItems([
               ...items,
-              { id: `${Date.now()}`, title: draft.trim(), time: new Date().toLocaleString() }
+              {
+                id: `${Date.now()}`,
+                title: draft.trim(),
+                time: Date.now()
+              }
             ])
             setDraft('')
           }}
@@ -64,7 +69,9 @@ export function WorkbenchSchedulePanel(): React.JSX.Element {
           >
             <span className="min-w-0">
               <span className="block truncate">{item.title}</span>
-              <span className="block text-3xs text-muted-foreground">{item.time}</span>
+              <span className="block text-3xs text-muted-foreground">
+                {new Date(item.time).toLocaleString(intlLocale)}
+              </span>
             </span>
             <Button
               variant="ghost"

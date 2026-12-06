@@ -1,5 +1,9 @@
-import type { AutomationCommandContext, TauriCdpSender } from './tauri-native-browser-automation'
-import { evaluatePageExpression, isRecord } from './tauri-native-browser-automation'
+import {
+  type AutomationCommandContext,
+  type TauriCdpSender,
+  evaluatePageExpression,
+  isRecord
+} from './tauri-native-browser-automation-cdp'
 import {
   registerTauriBrowserCdpEventSink,
   subscribeTauriBrowserCdpEvents

@@ -1,30 +1,28 @@
-import { mkdir, writeFile } from 'node:fs/promises'
+import { cp, mkdir, writeFile } from 'node:fs/promises'
 import { createRequire } from 'node:module'
 import { join } from 'node:path'
 import { runProcessSync } from '@mio/process-host'
 
 const require = createRequire(import.meta.url)
-const requireFromBuilder = createRequire(require.resolve('electron-builder/package.json'))
-const { copyFiles, FileMatcher } = requireFromBuilder('app-builder-lib/out/fileMatcher')
 const {
-  createPackagedRuntimeNodeModuleResources
+  assertProcessHostOutputBuilt,
+  readPackage
 } = require('../../../packaged-runtime-node-modules.cjs')
 
 export async function stagePackagedProcessHost(resourcesDir) {
-  const resource = createPackagedRuntimeNodeModuleResources().find(
-    (entry) => entry.to === join('node_modules', '@mio', 'process-host')
-  )
-  if (!resource) {
-    throw new Error('Packaged process-host resource is missing')
-  }
-  const packageDir = join(resourcesDir, resource.to)
-  await copyFiles([new FileMatcher(resource.from, packageDir, (value) => value, resource.filter)])
-  return packageDir
+  const { packageDir: source } = readPackage('@mio/process-host')
+  assertProcessHostOutputBuilt(source)
+  const packageDir = join(resourcesDir, 'node_modules', '@mio', 'process-host')
+  await mkdir(packageDir, { recursive: true })
+  await Promise.all([
+    cp(join(source, 'package.json'), join(packageDir, 'package.json')),
+    cp(join(source, 'dist'), join(packageDir, 'dist'), { recursive: true })
+  ])
 }
 
-/** Writes an unpacked-CLI consumer that checks require/import identity, shared state, and subprocesses. */
+/** Writes an isolated consumer that checks require/import identity, shared state, and subprocesses. */
 export async function writePackagedProcessHostConsumer(resourcesDir) {
-  const outDir = join(resourcesDir, 'app.asar.unpacked', 'out')
+  const outDir = join(resourcesDir, 'out')
   const cliDir = join(outDir, 'cli')
   await mkdir(cliDir, { recursive: true })
   await writeFile(join(outDir, 'package.json'), '{"type":"commonjs"}\n', 'utf8')

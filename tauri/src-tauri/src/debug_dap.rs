@@ -874,11 +874,16 @@ mod tests {
         assert_eq!(val["kind"], "started");
         assert_eq!(val["parent"], 7);
 
+        let (native_path, ipc_path) = if cfg!(windows) {
+            (r"C:\repo\src\main.rs", "C:/repo/src/main.rs")
+        } else {
+            ("/repo/src/main.rs", "/repo/src/main.rs")
+        };
         let bp = map_debug_event(ide_core::event::DebugEvent::BreakpointsChanged {
-            path: PathBuf::from(r"C:\repo\src\main.rs").into(),
+            path: PathBuf::from(native_path).into(),
         });
         let bp_val = serde_json::to_value(bp).unwrap();
         assert_eq!(bp_val["kind"], "breakpointsChanged");
-        assert_eq!(bp_val["path"], "C:/repo/src/main.rs");
+        assert_eq!(bp_val["path"], ipc_path);
     }
 }

@@ -25,7 +25,7 @@ export async function readRuntimeAccountsSnapshot(
         ...dataAccounts(),
         claude: claudeAccounts.listAccounts(),
         codex: await codexAccounts.listAccounts(),
-        rateLimits: await rateLimits.getState()
+        rateLimits: rateLimits.getState()
       }
       const currentGenerations = rateLimits.getAccountRefreshGenerations()
       if (

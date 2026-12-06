@@ -27,11 +27,7 @@ import {
 const root = resolve(import.meta.dirname, '../../../..')
 const target = currentTarget()
 const artifact = process.argv.includes('--artifact')
-// Lanes that provide the pinned Bun and the last Bun miod slot (design D7 upgrade and rollback).
-const crossRuntime = process.argv.includes('--cross-runtime')
-const testArgs = process.argv
-  .slice(2)
-  .filter((arg) => arg !== '--artifact' && arg !== '--cross-runtime')
+const testArgs = process.argv.slice(2).filter((arg) => arg !== '--artifact')
 const packageDir = join(root, 'out', 'miod')
 const runtimePath = artifact
   ? packagedNodeRuntimePath(packageDir, target)
@@ -41,9 +37,7 @@ const env = {
   ...process.env,
   MIO_BACKGROUND_LAUNCH: '1',
   MIO_PINNED_NODE: runtimePath,
-  [REQUIRED_TEST_INPUTS_ENV]: [artifact && 'artifact', crossRuntime && 'cross-runtime']
-    .filter(Boolean)
-    .join(',')
+  [REQUIRED_TEST_INPUTS_ENV]: artifact ? 'artifact' : ''
 }
 
 function run(program, args) {

@@ -1,15 +1,28 @@
+import { normalizeBrowserNavigationUrl } from '../../../shared/browser/navigation/browser-url'
+import { getTauriNativeBrowserPageInfo } from './tauri-native-browser-webview'
 import { invokeNative } from './tauri-native-host'
-import type { AutomationCommandContext } from './tauri-native-browser-automation'
 import {
+  type AutomationCommandContext,
   evaluatePageExpression,
   isRecord,
-  normalizeAutomationNavigationUrl,
-  readAutomationPageInfo,
   readBoolean,
   readNumber,
   readString,
   requireString
-} from './tauri-native-browser-automation'
+} from './tauri-native-browser-automation-cdp'
+
+function normalizeAutomationNavigationUrl(url: string): string {
+  const normalized = normalizeBrowserNavigationUrl(url)
+  if (!normalized) {
+    throw new Error('browser_invalid_params')
+  }
+  return normalized
+}
+
+function readAutomationPageInfo(browserPageId: string): { url: string; title: string } {
+  const info = getTauriNativeBrowserPageInfo(browserPageId)
+  return { url: info?.url ?? '', title: info?.title ?? '' }
+}
 
 async function invokePageCommand<T>(command: string, args: Record<string, unknown>): Promise<T> {
   return invokeNative<T>(command, { args }).catch(() => {

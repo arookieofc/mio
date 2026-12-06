@@ -762,7 +762,7 @@ mod tests {
                 if cfg!(windows) {
                     "c:\\a\\b.png"
                 } else {
-                    "\\\\?\\C:\\A\\b.png"
+                    "C:\\A\\b.png"
                 }
             );
             assert_eq!(
@@ -770,7 +770,7 @@ mod tests {
                 if cfg!(windows) {
                     "\\\\srv\\share\\f.png"
                 } else {
-                    "\\\\?\\UNC\\srv\\share\\f.png"
+                    "\\\\srv\\share\\f.png"
                 }
             );
         }

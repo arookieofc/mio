@@ -1,8 +1,8 @@
 // @vitest-environment happy-dom
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { isRecord } from './tauri-native-browser-automation-cdp'
 import {
   executeTauriBrowserClientAutomation,
-  isRecord,
   retireTauriBrowserClientAutomation
 } from './tauri-native-browser-automation'
 import {
