@@ -9,14 +9,14 @@
 6 src/main/agent-hooks/installation/scripts/managed-hook-script-write.ts
 1 src/main/agent-launch/trust/agent-trust-ownership-ledger.ts
 2 src/main/agent-launch/trust/agent-trust-path-canonicalization.ts # moved out of agent-trust-presets.ts (its count dropped by 2) so the Codex trust worker shares it
-12 src/main/agent-launch/trust/agent-trust-presets.ts
+8 src/main/agent-launch/trust/agent-trust-presets.ts
 1 src/main/agent-launch/trust/execution-host-workspace-trust.ts
 1 src/main/ai-vault-search/worker/session-search-worker-client.ts
 1 src/main/ai-vault/scan-service/session-scanner-service-spawn.ts
 3 src/main/ai-vault/scanners/omp/omp-session-root.ts # small fixed profile-dir probes mirroring OMP dirs.ts; one readdir + per-profile candidate checks, not a per-file sweep
 6 src/main/amp/hook-service.ts
 1 src/main/amp/managed-plugin-install-status.ts
-3 src/main/artifacts/artifact-create-intent-store.ts
+2 src/main/artifacts/artifact-create-intent-store.ts
 2 src/main/artifacts/artifact-share-record-store.ts
 1 src/main/bots/bot-look-around-store.ts
 3 src/main/bots/bot-tool-credentials.ts
@@ -49,12 +49,12 @@
 1 src/main/codex-accounts/managed-homes/codex-managed-home-path.ts
 1 src/main/codex-accounts/managed-homes/guest-codex-account-homes.ts
 6 src/main/codex-accounts/managed-homes/host-codex-managed-home-ownership.ts
-8 src/main/codex-accounts/runtime-home/credentials/runtime-home-service-auth-core.ts # +1 stat only before deleting a mirror login on a system logout, so an unreadable auth.json is not taken for one (#45264)
+7 src/main/codex-accounts/runtime-home/credentials/runtime-home-service-auth-core.ts # +1 stat only before deleting a mirror login on a system logout, so an unreadable auth.json is not taken for one (#45264)
 5 src/main/codex-accounts/runtime-home/credentials/runtime-home-service-auth-provenance.ts
 23 src/main/codex-accounts/runtime-home/credentials/runtime-home-service-auth-sync.ts
-2 src/main/codex-accounts/runtime-home/credentials/runtime-home-service-wsl-core.ts
+1 src/main/codex-accounts/runtime-home/credentials/runtime-home-service-wsl-core.ts
 2 src/main/codex-accounts/runtime-home/legacy-host/legacy-shared-auth-migration.ts
-18 src/main/codex-accounts/runtime-home/legacy-host/runtime-home-service-legacy-migration.ts
+17 src/main/codex-accounts/runtime-home/legacy-host/runtime-home-service-legacy-migration.ts
 1 src/main/codex-accounts/runtime-home/routing/runtime-home-service-managed-home.ts
 14 src/main/codex-accounts/runtime-home/runtime-home-service-paths.ts
 1 src/main/codex-accounts/runtime-home/runtime-home-service-sync.ts

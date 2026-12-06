@@ -8,10 +8,12 @@ import {
   readFileSync,
   readdirSync,
   rmSync,
-  statSync
+  statSync,
+  type Dirent
 } from 'node:fs'
 import { dirname, extname, join, parse, relative } from 'node:path'
 import { writeFileAtomically } from '../../../filesystem/atomic-file-publication'
+import { isDefinitiveAbsence } from '../../../../shared/errors/definitive-filesystem-absence'
 import { errnoCodeOrUnknown } from '../../../../shared/errors/errno-code'
 import { migrateLegacySharedAuthToPerAccountHome } from './legacy-shared-auth-migration'
 import { normalizeCodexRuntimeSelection } from '../../account-management/runtime-selection'
@@ -139,11 +141,15 @@ export abstract class CodexRuntimeHomeLegacyMigration extends CodexRuntimeHomePa
 
   protected getLegacyManagedHomes(): string[] {
     const managedAccountsRoot = this.getManagedAccountsRoot()
-    if (!existsSync(managedAccountsRoot)) {
-      return []
+    let accountEntries: Dirent[]
+    try {
+      accountEntries = readdirSync(managedAccountsRoot, { withFileTypes: true })
+    } catch (error) {
+      if (isDefinitiveAbsence(error)) {
+        return []
+      }
+      throw error
     }
-
-    const accountEntries = readdirSync(managedAccountsRoot, { withFileTypes: true })
     const managedHomes: string[] = []
     for (const entry of accountEntries) {
       if (!entry.isDirectory()) {

@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto'
-import { existsSync, readdirSync, rmSync } from 'node:fs'
+import { readdirSync, rmSync } from 'node:fs'
+import { isDefinitiveAbsence } from '../../shared/errors/definitive-filesystem-absence'
 import { mkdir, readdir, rm, stat } from 'node:fs/promises'
 import { join } from 'node:path'
 import { errnoCodeOrUnknown } from '../../shared/errors/errno-code'
@@ -245,10 +246,16 @@ export async function removeArtifactCreateIntent(
 
 export function clearArtifactCreateIntents(profileId: string, userDataPath: string): void {
   const directory = intentDirectory(profileId, userDataPath)
-  if (!existsSync(directory)) {
-    return
+  let names: string[]
+  try {
+    names = readdirSync(directory)
+  } catch (error) {
+    if (isDefinitiveAbsence(error)) {
+      return
+    }
+    throw error
   }
-  for (const name of readdirSync(directory)) {
+  for (const name of names) {
     if (name.endsWith('.json') || name.endsWith('.tmp')) {
       rmSync(join(directory, name), { force: true })
     }

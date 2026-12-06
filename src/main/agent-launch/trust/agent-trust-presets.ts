@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto'
 import { existsSync, mkdirSync, readFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
+import { isDefinitiveAbsence } from '../../../shared/errors/definitive-filesystem-absence'
 import { writeFileAtomically } from '../../filesystem/atomic-file-publication'
 import { grantCodexProjectTrustOffMain } from '../../codex/trust/project-trust/codex-project-trust-worker-client'
 import { runExclusivelyForCodexTrustConfig } from '../../codex/trust/toml/codex-trust-config-mutation-queue'
@@ -39,18 +40,18 @@ export function markCopilotFolderTrusted(workspacePath: string, home: string): v
   const configPath = join(configDir, 'config.json')
   let config: Record<string, unknown> = {}
   try {
-    if (existsSync(configPath)) {
-      const raw = readFileSync(configPath, 'utf-8')
-      const parsed: unknown = JSON.parse(raw)
-      if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
-        config = Object.fromEntries(Object.entries(parsed))
-      }
+    const raw = readFileSync(configPath, 'utf-8')
+    const parsed: unknown = JSON.parse(raw)
+    if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+      config = Object.fromEntries(Object.entries(parsed))
     }
-  } catch {
-    // Preserve corrupt user config; the agent can repair it after manual trust approval.
-    return
+  } catch (error) {
+    if (!isDefinitiveAbsence(error)) {
+      // Preserve corrupt user config; the agent can repair it after manual trust approval.
+      return
+    }
   }
-  const existing = Array.isArray(config.trustedFolders) ? (config.trustedFolders as unknown[]) : []
+  const existing = Array.isArray(config.trustedFolders) ? config.trustedFolders : []
   const normalizedExisting = existing.map((entry) =>
     typeof entry === 'string' ? canonicalize(entry) : null
   )
@@ -59,9 +60,7 @@ export function markCopilotFolderTrusted(workspacePath: string, home: string): v
   }
   const next = [...existing.filter((e) => typeof e === 'string'), absPath]
   config.trustedFolders = next
-  if (!existsSync(configDir)) {
-    mkdirSync(configDir, { recursive: true })
-  }
+  mkdirSync(configDir, { recursive: true })
   // Copilot tokens require owner-only permissions, including on shared SSH hosts.
   writeFileAtomically(configPath, `${JSON.stringify(config, null, 2)}\n`, { mode: 0o600 })
 }
@@ -80,16 +79,16 @@ export function markAntigravityWorkspaceTrusted(
   const configPath = join(configDir, 'settings.json')
   let config: Record<string, unknown> = {}
   try {
-    if (existsSync(configPath)) {
-      const raw = readFileSync(configPath, 'utf-8')
-      const parsed = JSON.parse(raw)
-      if (parsed && typeof parsed === 'object') {
-        config = parsed as Record<string, unknown>
-      }
+    const raw = readFileSync(configPath, 'utf-8')
+    const parsed: unknown = JSON.parse(raw)
+    if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+      config = Object.fromEntries(Object.entries(parsed))
     }
-  } catch {
-    // Preserve corrupt user settings; the agent can repair them after manual trust approval.
-    return
+  } catch (error) {
+    if (!isDefinitiveAbsence(error)) {
+      // Preserve corrupt user settings; the agent can repair them after manual trust approval.
+      return
+    }
   }
   const existing = Array.isArray(config.trustedWorkspaces) ? config.trustedWorkspaces : []
   const normalizedExisting = existing.map((entry) =>
@@ -99,9 +98,7 @@ export function markAntigravityWorkspaceTrusted(
     return
   }
   config.trustedWorkspaces = [...existing.filter((e) => typeof e === 'string'), absPath]
-  if (!existsSync(configDir)) {
-    mkdirSync(configDir, { recursive: true })
-  }
+  mkdirSync(configDir, { recursive: true })
   writeFileAtomically(configPath, `${JSON.stringify(config, null, 2)}\n`)
   recordMioCreatedAntigravityTrust(configPath, workspacePath, absPath)
 }
