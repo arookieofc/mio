@@ -4,10 +4,8 @@ import { lstatSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { isDefinitiveAbsence } from '../../../shared/errors/definitive-filesystem-absence'
 import type Database from '../../sqlite/sync-database'
-import {
-  AGENT_SESSION_EXPIRED_ATTACHMENTS_MAX,
-  type AgentSessionExpiredAttachment
-} from '../../../shared/agent-session/failures/agent-session-expired-attachments'
+import { AGENT_SESSION_EXPIRED_ATTACHMENTS_MAX } from '../../../shared/agent-session/failures/agent-session-expired-attachments'
+import { AgentSessionAttachmentExpiredError } from './agent-session-attachment-expired-error'
 import {
   AGENT_SESSION_ATTACHMENT_PART_FILE,
   agentSessionAttachmentReferenceNames,
@@ -15,6 +13,11 @@ import {
   agentSessionAttachmentStoreRoot,
   type AgentSessionAttachmentReferrer
 } from './agent-session-attachment-references'
+
+export {
+  AgentSessionAttachmentExpiredError,
+  isAgentSessionAttachmentExpiredError
+} from './agent-session-attachment-expired-error'
 
 const CLAIM_SAVEPOINT = 'agent_session_attachment_claims'
 
@@ -32,22 +35,6 @@ CREATE TABLE IF NOT EXISTS agent_session_attachment_sweeps (
   started_at INTEGER NOT NULL
 );
 `)
-}
-
-export class AgentSessionAttachmentExpiredError extends Error {
-  readonly expired: readonly AgentSessionExpiredAttachment[]
-
-  constructor(expired: readonly AgentSessionExpiredAttachment[]) {
-    super('A referenced chat attachment is no longer stored on this host.')
-    this.name = 'AgentSessionAttachmentExpiredError'
-    this.expired = expired
-  }
-}
-
-export function isAgentSessionAttachmentExpiredError(
-  error: unknown
-): error is AgentSessionAttachmentExpiredError {
-  return error instanceof AgentSessionAttachmentExpiredError
 }
 
 function uploadIsStored(root: string, uploadId: string): boolean {

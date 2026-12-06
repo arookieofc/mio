@@ -3,7 +3,7 @@ import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { openJournalDomainDatabase } from './database/journal-domain-database'
-import { runJournalTransaction } from './database/journal-database'
+import { runJournalTransaction } from './database/journal-database-worker'
 import { JOURNAL_ASYNC_QUESTION_INDEXES } from './database/journal-async-question-index'
 import { JOURNAL_ENDED_TURN_COUNTS_SCHEMA } from './database/journal-ended-turn-counts'
 import {

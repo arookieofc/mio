@@ -6,7 +6,7 @@ import {
   openJournalDatabase,
   runJournalTransaction,
   type OpenJournalDatabase
-} from './journal-database'
+} from './journal-database-worker'
 import {
   JOURNAL_LEGACY_CONVERTED_BY,
   journalDatabasePath,

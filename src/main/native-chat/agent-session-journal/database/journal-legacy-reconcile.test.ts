@@ -7,7 +7,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, expect, it } from 'vitest'
 import type Database from '../../../sqlite/sync-database'
-import { openJournalDatabase, runJournalTransaction } from './journal-database'
+import { openJournalDatabase, runJournalTransaction } from './journal-database-worker'
 import {
   initializeJournalDomainDatabase,
   openJournalDomainDatabase

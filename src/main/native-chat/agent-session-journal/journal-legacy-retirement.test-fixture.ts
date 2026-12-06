@@ -3,7 +3,7 @@ import { join } from 'node:path'
 import { tmpdir } from 'node:os'
 import { afterEach, vi } from 'vitest'
 import Database from '../../sqlite/sync-database'
-import { openJournalDatabase, runJournalTransaction } from './database/journal-database'
+import { openJournalDatabase, runJournalTransaction } from './database/journal-database-worker'
 import {
   initializeJournalDomainDatabase,
   openJournalDomainDatabase

@@ -5,7 +5,7 @@ import {
   JOURNAL_DB_OLDEST_RELEASED_VERSION,
   JOURNAL_DB_SCHEMA_VERSION
 } from './journal-database-schema'
-import { journalPragmaNumber, runJournalTransaction } from './journal-database'
+import { journalPragmaNumber, runJournalTransaction } from './journal-database-worker'
 import { JournalUnreleasedSchemaError } from '../replay/journal-open-failure'
 import { AgentSessionJournalError } from '../writing/journal-write-guards'
 

@@ -1,5 +1,5 @@
 import Database from '../../../sqlite/sync-database'
-import { ensureJournalAdditiveTables, journalPragmaNumber } from './journal-database'
+import { ensureJournalAdditiveTables, journalPragmaNumber } from './journal-database-worker'
 import {
   createAgentSessionRecordTablesSql,
   JOURNAL_DB_SCHEMA_VERSION

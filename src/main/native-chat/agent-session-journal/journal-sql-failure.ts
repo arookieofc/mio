@@ -3,7 +3,7 @@ import { storageCapacityErrorCode } from '../../../shared/errors/storage-capacit
 import { AgentSessionJournalError, JournalOutcomeDecodeError } from './writing/journal-write-guards'
 import { JournalDamageError, JournalUnreleasedSchemaError } from './replay/journal-open-failure'
 import { CommandReceiptExistsError } from './writing/command-receipt-transaction'
-import { AgentSessionAttachmentExpiredError } from '../agent-session-attachments/agent-session-attachment-claims'
+import { AgentSessionAttachmentExpiredError } from '../agent-session-attachments/agent-session-attachment-expired-error'
 import {
   JournalHostFactsNeededError,
   type JournalHostFactsNeeded

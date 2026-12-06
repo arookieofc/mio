@@ -1,25 +1,12 @@
-// Read user_version before persistent pragmas/DDL: even enabling WAL mutates newer databases.
+// Lightweight journal database presence check & shared pragma helper; full open/migration/transaction
+// code lives in journal-database-worker.ts so Electron main does not load worker-only SQLite schemas.
 
-import { ensureJournalOutcomeTables } from '../outcomes/journal-outcome-format'
 import Database from '../../../sqlite/sync-database'
-import { hardenSqliteDatabaseFiles } from '../../../sqlite/harden-database-files'
-import {
-  createAgentSessionRecordTablesSql,
-  createJournalTablesSql,
-  JOURNAL_DB_OLDEST_RELEASED_VERSION,
-  JOURNAL_DB_SCHEMA_VERSION
-} from './journal-database-schema'
-import { ensurePRWatchTables } from '../../../github/pr-watch/pr-watch-tables'
-import { JournalUnreleasedSchemaError } from '../replay/journal-open-failure'
 import { readForgottenJournalChats } from '../journal-forgotten-chats'
-import { ensureQueuedMessagesTable } from '../queued-messages/queued-message-schema'
-import { ensureCommandReceiptsTable } from '../writing/command-receipt-schema'
-import { ensureAgentSessionAttachmentClaimTables } from '../../agent-session-attachments/agent-session-attachment-claims'
 import { JOURNAL_SIZE_LIMIT_BYTES } from './journal-database-paths'
 export { JOURNAL_SIZE_LIMIT_BYTES }
 
 export const JOURNAL_BUSY_TIMEOUT_MS = 5000
-const JOURNAL_SYNCHRONOUS = 'NORMAL'
 
 export type OpenJournalDatabase = {
   db: Database.Database
@@ -49,113 +36,5 @@ export function journalDatabaseHoldsAgentSessions(dbPath: string): boolean {
     )
   } finally {
     db.close()
-  }
-}
-
-export function openJournalDatabase(dbPath: string): OpenJournalDatabase {
-  const probe = new Database(dbPath)
-  let stored: number
-  try {
-    stored = journalPragmaNumber(probe, 'user_version')
-  } catch (error) {
-    probe.close()
-    throw error
-  }
-  if (stored > JOURNAL_DB_SCHEMA_VERSION) {
-    probe.close()
-    return {
-      db: new Database(dbPath, { readonly: true, fileMustExist: true }),
-      readOnly: true
-    }
-  }
-  let transferred = false
-  try {
-    if (stored !== 0 && stored < JOURNAL_DB_OLDEST_RELEASED_VERSION) {
-      throw new JournalUnreleasedSchemaError(
-        `chat journal ${dbPath} uses unreleased schema ${stored}, written by an unreleased development build of Mio. Mio can't load its chats. Moving the file aside lets Mio start a new one, but that loses every chat's history, tabs and ownership records stored in it.`
-      )
-    }
-    configureJournalPragmas(probe, stored)
-    migrateJournalSchema(probe, stored)
-    ensureJournalAdditiveTables(probe)
-    hardenSqliteDatabaseFiles(dbPath)
-    transferred = true
-    return { db: probe, readOnly: false }
-  } finally {
-    if (!transferred) {
-      probe.close()
-    }
-  }
-}
-
-/** Additive tables must exist on every writable open, even when version migration returns early. */
-export function ensureJournalAdditiveTables(db: Database.Database): void {
-  ensureQueuedMessagesTable(db)
-  ensureCommandReceiptsTable(db)
-  ensureJournalOutcomeTables(db)
-  // Sender identity follows clear predecessors without scanning saved conversations.
-  db.exec(`CREATE INDEX IF NOT EXISTS idx_agent_session_clear_successor
-    ON agent_session_records (CASE WHEN json_valid(record_json)
-      THEN json_extract(record_json, '$.conversationCommand.replacementSessionId') END)`)
-  ensureAgentSessionAttachmentClaimTables(db)
-  ensurePRWatchTables(db)
-}
-
-function configureJournalPragmas(db: Database.Database, stored: number): void {
-  if (stored === 0) {
-    // INCREMENTAL must precede WAL/table creation to permit later bounded page reclamation.
-    db.pragma('auto_vacuum = INCREMENTAL')
-  }
-  db.pragma('journal_mode = WAL')
-  db.pragma(`busy_timeout = ${JOURNAL_BUSY_TIMEOUT_MS}`)
-  db.pragma('foreign_keys = ON')
-  // WAL commits survive app crashes; OS crashes or power loss may roll back uncheckpointed commits.
-  db.pragma(`synchronous = ${JOURNAL_SYNCHRONOUS}`)
-  db.pragma('checkpoint_fullfsync = ON')
-  db.pragma(`journal_size_limit = ${JOURNAL_SIZE_LIMIT_BYTES}`)
-}
-
-/** Publish tables and user_version atomically so older clients cannot mistake a shaped database for v0. */
-function migrateJournalSchema(db: Database.Database, stored: number): void {
-  if (stored >= JOURNAL_DB_SCHEMA_VERSION) {
-    return
-  }
-  runJournalTransaction(db, () => {
-    if (stored === 0) {
-      db.exec(createJournalTablesSql())
-    }
-    db.exec(createAgentSessionRecordTablesSql())
-    db.pragma(`user_version = ${JOURNAL_DB_SCHEMA_VERSION}`)
-  })
-}
-
-/** Include COMMIT in rollback handling: failed commits can leave the shared connection in a transaction.
- * Callbacks must remain synchronous so another chat cannot write inside this transaction. */
-export function runJournalTransaction<T>(
-  db: Database.Database,
-  run: (db: Database.Database) => T,
-  onStranded: () => void = () => undefined
-): T {
-  db.exec('BEGIN IMMEDIATE')
-  try {
-    const result = run(db)
-    if (result instanceof Promise) {
-      throw new Error('a chat journal transaction must not await')
-    }
-    db.exec('COMMIT')
-    return result
-  } catch (error) {
-    if (db.isTransaction) {
-      try {
-        db.exec('ROLLBACK')
-      } catch (rollbackError) {
-        console.warn(
-          '[agent-session-journal] rolling back a failed transaction failed',
-          rollbackError
-        )
-        onStranded()
-      }
-    }
-    throw error
   }
 }
