@@ -30,8 +30,8 @@ export const PLUGIN_APPEARANCE_API = {
     capability: 'appearance:write',
     mutation: false,
     surfaces: WORKER_ONLY,
-    params: z.strictObject({}).optional(),
-    result: z.strictObject({ revision })
+    params: lazyZodSchema(() => z.strictObject({}).optional()),
+    result: lazyZodSchema(() => z.strictObject({ revision }))
   }),
   'appearance.apply': spec({
     summary:
@@ -42,11 +42,13 @@ export const PLUGIN_APPEARANCE_API = {
     mutation: true,
     surfaces: WORKER_ONLY,
     params: pluginAppearanceApplyParams,
-    result: z.strictObject({
-      revision,
-      themeId: z.templateLiteral(['plugin:', z.string()]),
-      mode: z.enum(['dark', 'light']),
-      delivery: z.literal('published')
-    })
+    result: lazyZodSchema(() =>
+      z.strictObject({
+        revision,
+        themeId: z.templateLiteral(['plugin:', z.string()]),
+        mode: z.enum(['dark', 'light']),
+        delivery: z.literal('published')
+      })
+    )
   })
 }

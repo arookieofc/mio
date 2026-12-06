@@ -19,11 +19,6 @@
 4 src/shared/plugins/contributions/plugin-status-bar-item-contribution.ts
 1 src/shared/plugins/declarative/plugin-declarative-prop-schemas.ts
 3 src/shared/plugins/images/plugin-image-fields.ts
-14 src/shared/plugins/manifest/plugin-manifest.ts
-3 src/shared/plugins/workers/plugin-host-api-appearance.ts
-1 src/shared/plugins/workers/plugin-host-api-editor-typography.ts
-1 src/shared/plugins/workers/plugin-host-api-major.ts
-10 src/shared/plugins/workers/plugin-host-api.ts
 1 src/shared/remote-runtime/host-status/runtime-host-descriptor.ts
 1 src/shared/remote-runtime/host-store/runtime-environment-sidecar.ts
 1 src/shared/remote-runtime/miod-distribution/miod-profile-preflight.ts
