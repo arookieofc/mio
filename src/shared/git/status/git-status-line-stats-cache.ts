@@ -14,6 +14,7 @@ import {
   type CachedLineStats,
   type GitStatusLineStatsEntry
 } from './git-status-line-stats-snapshot'
+import { createAbortError as createGitStatusLineStatsAbortError } from '../../errors/abort-error'
 
 type BranchLineTotalResult = Pick<GitStatusResult, 'branchLineTotal' | 'branchLineTotalUnavailable'>
 
@@ -154,12 +155,6 @@ export function storeGitStatusLineStats(input: {
   lineStatsByWorktree.delete(input.cacheKey)
   lineStatsByWorktree.set(input.cacheKey, snapshot)
   trimLineStatsCache(now)
-}
-
-function createGitStatusLineStatsAbortError(): Error {
-  const error = new Error('The operation was aborted.')
-  error.name = 'AbortError'
-  return error
 }
 
 /** Reuse only for hinted safety reads; otherwise recompute. Incomplete counts must not replace or pin a healthy snapshot. */

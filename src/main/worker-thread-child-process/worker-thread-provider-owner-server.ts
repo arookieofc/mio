@@ -1,29 +1,15 @@
 import { spawnProcess } from '@mio/process-host'
 import { connectProviderOwnerPipe } from '../provider-process/provider-owner-pipe'
-import type {
-  WorkerThreadChildErrorPayload,
-  WorkerThreadChildEvent,
-  WorkerThreadProviderOwnerSpec
+import {
+  toErrorPayload,
+  type WorkerThreadChildEvent,
+  type WorkerThreadProviderOwnerSpec
 } from './worker-thread-child-process-protocol'
 
 const PROVIDER_PIPE_FDS = [1, 2, 3, 4, 5, 6, 7] as const
 
 type ProviderOwnerPort = {
   postMessage(event: WorkerThreadChildEvent): void
-}
-
-function toErrorPayload(error: unknown): WorkerThreadChildErrorPayload {
-  if (!(error instanceof Error)) {
-    return { message: String(error) }
-  }
-  const { code, errno, syscall, path }: NodeJS.ErrnoException = error
-  return {
-    message: error.message,
-    ...(typeof code === 'string' ? { code } : {}),
-    ...(typeof errno === 'number' ? { errno } : {}),
-    ...(typeof syscall === 'string' ? { syscall } : {}),
-    ...(typeof path === 'string' ? { path } : {})
-  }
 }
 
 /** Spawns mio-provider-exec on the worker thread so posix_spawn never blocks Electron's main thread. */

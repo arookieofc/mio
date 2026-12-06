@@ -1,9 +1,11 @@
 // Standalone Electron-free protocol; mirror src/main/ssh/remote-exec/remote-frame-protocol.ts.
 
 import {
-  HEADER_LENGTH,
+  encodeFrame,
   MAX_MESSAGE_SIZE
 } from '../../../shared/remote-runtime/relay/relay-frame-decoder'
+
+export { encodeFrame }
 
 export const RELAY_VERSION = '0.1.0'
 export const RELAY_SENTINEL = `MIO-RELAY v${RELAY_VERSION} READY\n`
@@ -55,20 +57,6 @@ export type PreparedJsonRpcPayload = Readonly<{
   byteLength: number
   [JSON_RPC_PAYLOAD_BYTES]: Buffer
 }>
-
-export function encodeFrame(
-  type: number,
-  id: number,
-  ack: number,
-  payload: Buffer | Uint8Array
-): Buffer {
-  const header = Buffer.alloc(HEADER_LENGTH)
-  header[0] = type
-  header.writeUInt32BE(id, 1)
-  header.writeUInt32BE(ack, 5)
-  header.writeUInt32BE(payload.length, 9)
-  return Buffer.concat([header, payload])
-}
 
 export function encodeJsonRpcFrame(msg: JsonRpcMessage, id: number, ack: number): Buffer {
   return encodePreparedJsonRpcFrame(prepareJsonRpcPayload(msg), id, ack)

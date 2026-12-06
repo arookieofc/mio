@@ -1,5 +1,6 @@
 import type { PRConflictSummary } from '../../../../shared/github/pull-requests/pull-request-types'
 import { dedupeInFlightRun } from '../../../runtime/concurrency/in-flight-run-dedupe'
+import { setBoundedMapEntry } from '../../../runtime/repositories/remote-fetch-cache'
 
 // Throttle even manual refreshes to one base fetch per minute; GitHub recomputes mergeability asynchronously.
 export const CONFLICT_SUMMARY_BASE_FETCH_WINDOW_MS = 60_000
@@ -99,18 +100,4 @@ export function dedupeSummaryDerivation(
   factory: () => Promise<PRConflictSummary | undefined>
 ): Promise<PRConflictSummary | undefined> {
   return dedupeInFlightRun(inFlightSummaryDerivations, key, factory)
-}
-
-function setBoundedMapEntry<K, V>(map: Map<K, V>, key: K, value: V, maxEntries: number): void {
-  if (map.has(key)) {
-    map.delete(key)
-  }
-  map.set(key, value)
-  while (map.size > maxEntries) {
-    const oldest = map.keys().next()
-    if (oldest.done) {
-      return
-    }
-    map.delete(oldest.value)
-  }
 }
