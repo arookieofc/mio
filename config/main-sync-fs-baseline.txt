@@ -106,12 +106,10 @@
 4 src/main/daemon/executable-host/windows/daemon-host-inventory-roots.ts # moved from daemon-host-build-inventory.ts (row 9 -> 3); sync getRelocatedDaemonHost path only
 2 src/main/daemon/executable-host/windows/daemon-host-pinned-versions.ts # moved unchanged from daemon-host-relocation.ts, whose row shrank by more; once per daemon provider init
 6 src/main/daemon/executable-host/windows/daemon-host-relocation.ts
-1 src/main/daemon/history/restoration/history-reader.ts
 1 src/main/daemon/history/storage/history-manager.ts
 3 src/main/daemon/history/storage/terminal-history-metadata.ts
 8 src/main/daemon/history/storage/terminal-history-recovery-quarantine.ts
 1 src/main/daemon/history/storage/terminal-history-session-files.ts
-1 src/main/daemon/history/storage/terminal-history-session-tombstone.ts
 1 src/main/daemon/launch/daemon-endpoint-adoption.ts
 2 src/main/daemon/launch/daemon-launch-paths.ts
 11 src/main/daemon/launch/daemon-spawner.ts
@@ -362,8 +360,6 @@
 1 src/shared/file-write/windows-transient-lock-removal.ts
 2 src/shared/open-directory.ts # opendirSync/readdirSync moved from history-reader.ts and agent-hook-endpoint-temp-cleanup.ts (each dropped by 1); Windows lists with readdir (#50997)
 1 src/shared/plugins/declarative/testing/mio-testing.ts
-1 src/shared/remote-runtime/ephemeral-vm-store/ephemeral-vm-runtime-store.ts
-1 src/shared/remote-runtime/host-store/runtime-e2ee-keypair-file.ts
 1 src/shared/remote-runtime/host-store/runtime-environment-store-records.ts
 2 src/shared/remote-runtime/miod-distribution/miod-build-identity.ts
 3 src/shared/remote-runtime/serve-supervisor/serve-abort-park.ts

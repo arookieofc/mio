@@ -1,5 +1,4 @@
 import { join } from 'node:path'
-import { existsSync } from 'node:fs'
 import { access, stat } from 'node:fs/promises'
 import type { TerminalCheckpointFile } from '../../protocol/daemon-checkpoint-file'
 import { getHistorySessionDirName } from '../storage/history-paths'
@@ -158,10 +157,6 @@ export class HistoryReader {
   }
 
   listRestorable(): string[] {
-    if (!existsSync(this.basePath)) {
-      return []
-    }
-
     let directory: DirectoryHandle
     try {
       directory = openDirectorySync(this.basePath)

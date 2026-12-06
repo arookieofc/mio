@@ -298,7 +298,7 @@
 4 src/main/daemon/health/daemon-health.ts
 3 src/main/daemon/health/daemon-liveness-report.ts
 4 src/main/daemon/history/restoration/history-reader.ts # +1: openDirectorySync replaces its own opendirSync (sync-fs count dropped by 1); one-shot restore listing
-16 src/main/daemon/history/storage/history-manager.ts
+15 src/main/daemon/history/storage/history-manager.ts
 3 src/main/daemon/history/storage/terminal-history-file-reader.ts
 6 src/main/daemon/history/storage/terminal-history-metadata.ts
 4 src/main/daemon/history/storage/terminal-history-permission-repair.ts
@@ -356,12 +356,12 @@
 1 src/main/emulator/android/android-sdk-state.ts
 2 src/main/environment-doctor/environment-doctor-host.ts
 2 src/main/ephemeral-vm/failed-start-cleanup.ts
-2 src/main/ephemeral-vm/recipe-vm-asleep.ts
+1 src/main/ephemeral-vm/recipe-vm-asleep.ts
 2 src/main/ephemeral-vm/runtime-attachment.ts
-21 src/main/ephemeral-vm/runtime-provisioning-persistence.ts
-19 src/main/ephemeral-vm/runtime-service.ts
-9 src/main/ephemeral-vm/runtime-ssh-cleanup.ts
-4 src/main/ephemeral-vm/workspace-removal.ts
+9 src/main/ephemeral-vm/runtime-provisioning-persistence.ts
+9 src/main/ephemeral-vm/runtime-service.ts
+4 src/main/ephemeral-vm/runtime-ssh-cleanup.ts
+2 src/main/ephemeral-vm/workspace-removal.ts
 8 src/main/external-editors/external-editor-launch.ts
 1 src/main/external-editors/remote-ssh-editor-launch.ts
 23 src/main/filesystem/atomic-file-publication.ts
@@ -444,7 +444,6 @@
 1 src/main/ipc/pty/spawn/spawn-begin.ts
 1 src/main/ipc/pty/spawn/spawn-options-assembly.ts
 2 src/main/ipc/runtime-environments/connections/paired-desktop-account-declaration.ts
-1 src/main/ipc/runtime-environments/managed-miod/runtime-environment-recipe-vm-wake.ts
 1 src/main/ipc/workspace-cleanup/workspace-cleanup-git-evidence.ts
 1 src/main/ipc/workspace-cleanup/workspace-cleanup-worktree-listing.ts
 3 src/main/ipc/worktrees/floating-workspace-directory.ts
@@ -1038,7 +1037,7 @@
 1 src/main/workspace-hooks/worktree-runner-script.ts
 6 src/main/workspaces/catalog/folder-repo-git-conversion.ts
 1 src/main/workspaces/catalog/folder-upgrade-worktree-path.ts
-2 src/main/workspaces/catalog/provisioned-root-ssh-adoption.ts
+1 src/main/workspaces/catalog/provisioned-root-ssh-adoption.ts
 2 src/main/workspaces/catalog/repo-worktree-catalog-owner.ts
 5 src/main/workspaces/catalog/repo-worktrees.ts
 1 src/main/workspaces/cleanup/chat-history/deleted-workspace-chat-history.ts
@@ -1135,12 +1134,11 @@
 1 src/shared/remote-runtime/ephemeral-vm-store/ephemeral-vm-workspace-runtime.ts
 2 src/shared/remote-runtime/host-store/runtime-e2ee-keypair-file.ts
 3 src/shared/remote-runtime/host-store/runtime-environment-managed-miod-operations.ts
-2 src/shared/remote-runtime/host-store/runtime-environment-resume-pairing-operations.ts
+1 src/shared/remote-runtime/host-store/runtime-environment-resume-pairing-operations.ts
 2 src/shared/remote-runtime/host-store/runtime-environment-sidecar.ts
-4 src/shared/remote-runtime/host-store/runtime-environment-store-command.ts
 2 src/shared/remote-runtime/host-store/runtime-environment-store-file.ts
 6 src/shared/remote-runtime/host-store/runtime-environment-store-observation.ts
-9 src/shared/remote-runtime/host-store/runtime-environment-store-operations.ts
+5 src/shared/remote-runtime/host-store/runtime-environment-store-operations.ts
 1 src/shared/remote-runtime/host-store/runtime-environment-store-read-cache.ts
 2 src/shared/remote-runtime/host-store/runtime-environment-store-records.ts
 1 src/shared/remote-runtime/host-store/runtime-environment-store-worker-entry.ts
