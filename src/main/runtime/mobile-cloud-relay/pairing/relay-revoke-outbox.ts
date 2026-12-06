@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto'
-import { existsSync, readFileSync } from 'node:fs'
+import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import {
   hardenExistingSecureFile,
@@ -82,12 +82,25 @@ export class RelayRevokeOutbox {
   }
 
   private load(): RelayRevokeOutboxItem[] {
-    if (!existsSync(this.path)) {
+    let raw: string
+    try {
+      raw = readFileSync(this.path, 'utf-8')
+    } catch (error) {
+      if (
+        typeof error === 'object' &&
+        error !== null &&
+        'code' in error &&
+        error.code === 'ENOENT'
+      ) {
+        return []
+      }
+      // Saving [] over an unreadable outbox loses pending revocations and leaves revoked devices live.
+      this.outboxUnreadable = isUnreadableError(error)
       return []
     }
     try {
       hardenExistingSecureFile(this.path)
-      const parsed: unknown = JSON.parse(readFileSync(this.path, 'utf-8'))
+      const parsed: unknown = JSON.parse(raw)
       return Array.isArray(parsed) ? parsed.filter(isItem) : []
     } catch (error) {
       // Saving [] over an unreadable outbox loses pending revocations and leaves revoked devices live.

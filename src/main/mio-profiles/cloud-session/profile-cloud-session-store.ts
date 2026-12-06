@@ -1,4 +1,4 @@
-import { existsSync, readFileSync, rmSync } from 'node:fs'
+import { readFileSync, rmSync } from 'node:fs'
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { getSecretStore } from '../../../shared/secure-storage/secret-store'
@@ -191,12 +191,34 @@ export function readMioCloudSession(
   }
 
   const path = getMioCloudSessionPath(profileId, userDataPath)
-  if (!existsSync(path)) {
-    return { status: 'missing', persistence: 'none' }
+  let raw: string
+  try {
+    raw = readFileSync(path, 'utf-8')
+  } catch (error) {
+    if (
+      typeof error === 'object' &&
+      error !== null &&
+      'code' in error &&
+      (error.code === 'ENOENT' || error.code === 'ENOTDIR')
+    ) {
+      return { status: 'missing', persistence: 'none' }
+    }
+    if (isUnreadableError(error)) {
+      return {
+        status: 'unreadable',
+        persistence: 'none',
+        error: 'Cannot read the saved Mio account session: the read failed.'
+      }
+    }
+    return {
+      status: 'decrypt-failed',
+      persistence: 'none',
+      error: 'Could not decrypt saved Mio account session.'
+    }
   }
 
   try {
-    const result = decodeStoredMioCloudSession(readFileSync(path, 'utf-8'))
+    const result = decodeStoredMioCloudSession(raw)
     if (result.status === 'found' && result.persistence !== 'none') {
       rememberMemorySession(cacheKey, { session: result.session, persistence: result.persistence })
     }

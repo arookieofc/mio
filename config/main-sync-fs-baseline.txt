@@ -99,7 +99,7 @@
 1 src/main/daemon/executable-host/linux/daemon-appimage-launch.ts
 3 src/main/daemon/executable-host/linux/daemon-host-image.ts
 1 src/main/daemon/history/storage/history-manager.ts
-3 src/main/daemon/history/storage/terminal-history-metadata.ts
+2 src/main/daemon/history/storage/terminal-history-metadata.ts
 7 src/main/daemon/history/storage/terminal-history-recovery-quarantine.ts
 2 src/main/daemon/launch/daemon-launch-paths.ts
 11 src/main/daemon/launch/daemon-spawner.ts
@@ -156,7 +156,7 @@
 3 src/main/mio-profiles/catalog/other-profile-workspace-catalog.ts
 2 src/main/mio-profiles/cloud-auth/profile-artifact-cloud-cleanup.ts
 1 src/main/mio-profiles/cloud-auth/profile-cloud-index.ts
-4 src/main/mio-profiles/cloud-session/profile-cloud-session-store.ts # superseded-session unlink on a rare memory-only sign-in or rotation stays ordered with the sync saves, sign-out and quit flush (#44285)
+3 src/main/mio-profiles/cloud-session/profile-cloud-session-store.ts # superseded-session unlink on a rare memory-only sign-in or rotation stays ordered with the sync saves, sign-out and quit flush (#44285)
 10 src/main/mio-profiles/profile-index-store.ts
 4 src/main/mio-profiles/project-transfer/profile-project-move-intent.ts
 2 src/main/mio-profiles/project-transfer/profile-project-move-record.ts
@@ -275,9 +275,9 @@
 3 src/main/runtime/agent-session/records/agent-session-runtime-end-record.ts
 1 src/main/runtime/client/navigation/desktop-chat-creation-history.ts
 9 src/main/runtime/host-instance-identity.ts
-2 src/main/runtime/mobile-cloud-relay/pairing/relay-revoke-outbox.ts
+1 src/main/runtime/mobile-cloud-relay/pairing/relay-revoke-outbox.ts
 1 src/main/runtime/orchestration/db/runtime-orchestration-database-access.ts
-2 src/main/runtime/push/push-unregister-outbox.ts
+1 src/main/runtime/push/push-unregister-outbox.ts
 1 src/main/runtime/rpc/methods/mobile-delivery/bundled-mobile-web-bundle.ts
 1 src/main/runtime/rpc/server/network-source-policy-store.ts
 2 src/main/runtime/rpc/server/pairing/device-registry-corruption.ts
@@ -289,7 +289,7 @@
 1 src/main/runtime/workspaces/persisted-surfaces/crew-operations.ts
 1 src/main/speech/model-manager.ts
 2 src/main/speech/stt-gpu-failure-marker.ts
-2 src/main/sqlite/harden-database-files.ts
+1 src/main/sqlite/harden-database-files.ts
 1 src/main/sqlite/row-cache/keyed-json-row-cache.ts
 2 src/main/sqlite/row-cache/legacy-json-source.ts
 1 src/main/sqlite/sync-database.ts
@@ -301,7 +301,7 @@
 1 src/main/startup/diagnostics/startup-diagnostics.ts
 1 src/main/startup/linux-runtime/linux-rttime-limit.ts
 2 src/main/startup/network-compatibility/http1-compatibility-marker.ts
-2 src/main/stats/stats-file-loader.ts
+1 src/main/stats/stats-file-loader.ts
 9 src/main/updater/linux-package/appimage-runtime-identity.ts
 1 src/main/usage/scan-worker/usage-scan-worker-spawn.ts
 2 src/main/webhooks/webhook-host-ledger.ts

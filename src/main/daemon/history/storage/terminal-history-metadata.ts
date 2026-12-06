@@ -1,4 +1,4 @@
-import { existsSync, promises as fsPromises, readFileSync, writeFileSync } from 'node:fs'
+import { promises as fsPromises, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { getHistorySessionDirName } from './history-paths'
 import { isValidTerminalHistorySize } from '../restoration/terminal-history-dimensions'
@@ -29,15 +29,11 @@ export type SessionMetaRead =
 
 export function readTerminalHistoryMeta(basePath: string, sessionId: string): SessionMetaRead {
   const metaPath = join(basePath, getHistorySessionDirName(sessionId), 'meta.json')
-  if (!existsSync(metaPath)) {
-    return { status: 'missing' }
-  }
   try {
     const meta = readTerminalHistoryJson<unknown>(metaPath, TERMINAL_HISTORY_META_MAX_BYTES)
     return isSessionMeta(meta) ? { status: 'readable', meta } : { status: 'unreadable' }
   } catch (err) {
-    // Concurrent cleanup or quarantine can remove metadata between the existence check and read.
-    if ((err as NodeJS.ErrnoException)?.code === 'ENOENT') {
+    if (typeof err === 'object' && err !== null && 'code' in err && err.code === 'ENOENT') {
       return { status: 'missing' }
     }
     return { status: 'unreadable' }
