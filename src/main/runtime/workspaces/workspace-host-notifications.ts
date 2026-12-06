@@ -49,6 +49,25 @@ export abstract class MioRuntimeWithNotifySshStateChanged extends RuntimeEmulato
     this.emitClientEvent({ type: 'sshStateChanged', targetId, state: getPublicSshState(state)! })
   }
 
+  /** Interactive SSH auth prompt; the answer never enters events — ssh.submitCredential carries it. */
+  notifySshCredentialRequest(request: {
+    requestId: string
+    targetId: string
+    kind: 'passphrase' | 'password' | 'keyboard-interactive'
+    detail: string
+    echo?: boolean
+  }): void {
+    this.emitClientEvent({ type: 'sshCredentialRequest', ...request })
+  }
+
+  notifySshCredentialResolved(requestId: string): void {
+    this.emitClientEvent({ type: 'sshCredentialResolved', requestId })
+  }
+
+  notifySshTargetRemoved(targetId: string): void {
+    this.emitClientEvent({ type: 'sshTargetRemoved', targetId })
+  }
+
   notifySshRelayReady(targetId: string): void {
     const generation = this.bumpSshRelayRecoveryGeneration(targetId)
     const publish = async (): Promise<void> => {

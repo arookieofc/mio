@@ -6,6 +6,7 @@ import type {
   SshTargetAddResult
 } from '../../../../../shared/remote-runtime/ssh/ssh-types'
 import type { FilesystemPathFlavor } from '../../../../../shared/file-access/filesystem-path-flavor'
+import { hasRuntimeRpcErrorCode } from '../../../../../shared/remote-runtime/rpc/runtime-rpc-error-code'
 import {
   SSH_EDITABLE_TARGET_FIELDS,
   type SshEditableTargetInput
@@ -14,6 +15,7 @@ import { translate } from '@/i18n/i18n'
 import { callRuntimeResult } from '../../runtime/client/web-runtime-calls'
 import { requireActiveEnvironmentOrNull } from '../../runtime/client/web-runtime-session'
 import { noopUnsubscribe } from '../web-storage'
+import { webSshEventFanout } from './web-ssh-events'
 
 export function createPtyApi(): NonNullable<Partial<PreloadApi>['pty']> {
   return {
@@ -198,16 +200,50 @@ export function createSshApi(): NonNullable<Partial<PreloadApi>['ssh']> {
     removeTarget: async ({ id }) => {
       await callRuntimeResult('ssh.removeTarget', { targetId: id })
     },
-    importConfig: () => Promise.resolve({ targets: [], repoReadoptions: [] }),
-    listConfigHosts: () =>
-      Promise.resolve({
-        hosts: [],
-        totalHostCount: 0,
-        newHostCount: 0,
-        matchCount: 0,
-        hasMore: false
-      }),
-    resolveConfigHost: () => Promise.resolve(null),
+    importConfig: async (args) => {
+      const result = await callRuntimeResult<{
+        targets: SshTarget[]
+        repoReadoptions: SshTargetAddResult['repoReadoptions']
+      }>('ssh.importConfig', args?.reAdopt === undefined ? {} : { reAdopt: args.reAdopt })
+      return result
+    },
+    listConfigHosts: async (args) =>
+      callRuntimeResult<{
+        hosts: {
+          alias: string
+          hostname: string
+          port: number
+          username: string
+          identityFile?: string
+          proxyCommand?: string
+          jumpHost?: string
+          alreadyInMio: boolean
+          previouslyRemoved?: boolean
+        }[]
+        totalHostCount: number
+        newHostCount: number
+        matchCount: number
+        hasMore: boolean
+      }>('ssh.listConfigHosts', args ?? {}),
+    resolveConfigHost: async ({ alias }) => {
+      const { resolution } = await callRuntimeResult<{
+        resolution: {
+          alias: string
+          hostname: string
+          port: number
+          username: string
+          identityFiles: string[]
+          identityAgent?: string
+          identitiesOnly: boolean
+          forwardAgent: boolean
+          gssapiAuthentication?: boolean
+          proxyCommand?: string
+          proxyUseFdpass: boolean
+          jumpHost?: string
+        } | null
+      }>('ssh.resolveConfigHost', { alias })
+      return resolution
+    },
     connect: async (args) => {
       const { state } = await callRuntimeResult<{ state: SshConnectionState | null }>(
         'ssh.connect',
@@ -236,13 +272,29 @@ export function createSshApi(): NonNullable<Partial<PreloadApi>['ssh']> {
       )
       return needsPrompt
     },
-    testConnection: () =>
-      Promise.resolve({
-        success: false,
-        error: translate('auto.web.web.preload.api.31bfe8ae1a', 'Unavailable in the web client.')
-      }),
-    onStateChanged: () => noopUnsubscribe,
-    onTargetRemoved: () => noopUnsubscribe,
+    testConnection: async ({ targetId }) => {
+      try {
+        // Why 135s: interactive auth waits out the server's 120s credential timeout before failing.
+        return await callRuntimeResult<{
+          success: boolean
+          error?: string
+          state?: SshConnectionState
+        }>('ssh.testConnection', { targetId }, 135_000)
+      } catch (error) {
+        if (!hasRuntimeRpcErrorCode(error, 'method_not_found')) {
+          throw error
+        }
+        return {
+          success: false,
+          error: translate(
+            'auto.web.web.preload.api.sshTestNeedsNewerServer',
+            'Update this Mio server to test SSH connections from here.'
+          )
+        }
+      }
+    },
+    onStateChanged: (callback) => webSshEventFanout.onStateChanged(callback),
+    onTargetRemoved: (callback) => webSshEventFanout.onTargetRemoved(callback),
     addPortForward: () =>
       Promise.reject(new Error('SSH port forwarding is unavailable in the web client.')),
     updatePortForward: () =>
@@ -260,8 +312,12 @@ export function createSshApi(): NonNullable<Partial<PreloadApi>['ssh']> {
         resolvedPath: string
         pathFlavor: FilesystemPathFlavor
       }>('ssh.browseDir', { targetId, dirPath }, 20_000),
-    onCredentialRequest: () => noopUnsubscribe,
-    onCredentialResolved: () => noopUnsubscribe,
-    submitCredential: () => Promise.resolve()
+    onCredentialRequest: (callback) => webSshEventFanout.onCredentialRequest(callback),
+    onCredentialResolved: (callback) => webSshEventFanout.onCredentialResolved(callback),
+    submitCredential: async ({ requestId, value }) => {
+      // Whether or not the id was still open, the answering dialog drops its copy itself;
+      // every other client clears through the resolved event the bridge publishes.
+      await callRuntimeResult('ssh.submitCredential', { requestId, value })
+    }
   }
 }

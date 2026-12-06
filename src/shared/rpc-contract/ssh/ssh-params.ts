@@ -80,6 +80,35 @@ export const RepoAddRemote = lazyZodSchema(() =>
   })
 )
 
+/** Explicit restore re-adopts tombstoned aliases; passive syncs preserve removals. */
+export const SshConfigImport = lazyZodSchema(() =>
+  z.object({
+    reAdopt: z.boolean().optional()
+  })
+)
+
+// Why optional filter/refresh: the picker's keystrokes reuse one cached parse; opening forces one.
+export const SshConfigHostList = lazyZodSchema(() =>
+  z.object({
+    query: z.string().trim().max(512).optional(),
+    refresh: z.boolean().optional()
+  })
+)
+
+export const SshConfigHostResolve = lazyZodSchema(() =>
+  z.object({
+    alias: boundedText(512)
+  })
+)
+
+/** `value: null` declines the prompt; the secret crosses only this authenticated channel, never events. */
+export const SshCredentialSubmit = lazyZodSchema(() =>
+  z.object({
+    requestId: z.string().min(1).max(128),
+    value: z.string().max(4096).nullable()
+  })
+)
+
 export const SshLegacyRelayPane = lazyZodSchema(() =>
   z.object({
     ptyId: boundedText(4096)
