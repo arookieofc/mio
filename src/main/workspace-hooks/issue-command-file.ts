@@ -1,5 +1,6 @@
 // .mio/issue-command is local; mio.yaml supplies the tracked project default.
-import { readFileSync, existsSync, mkdirSync, writeFileSync, rmSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
+import { access, mkdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { loadHooks } from './hooks'
 import type { GitRuntimeOptions } from '../git/command-runner/git-runtime-options'
@@ -140,18 +141,16 @@ export async function writeIssueCommand(
 
   try {
     if (!trimmed) {
-      rmSync(filePath, { force: true })
+      await rm(filePath, { force: true })
       return
     }
 
     const mioDir = join(repoPath, MIO_DIR)
-    if (!existsSync(mioDir)) {
-      mkdirSync(mioDir, { recursive: true })
-    }
+    await mkdir(mioDir, { recursive: true })
     if (!(await isIssueCommandIgnoredByGit(repoPath, options))) {
-      ensureMioDirIgnored(repoPath)
+      await ensureMioDirIgnored(repoPath)
     }
-    writeFileSync(filePath, `${trimmed}\n`, 'utf-8')
+    await writeFile(filePath, `${trimmed}\n`, 'utf-8')
   } catch (err) {
     console.error('[hooks] Failed to write issue command:', err)
     throw err
@@ -195,18 +194,22 @@ async function isIssueCommandIgnoredByGit(
   }
 }
 
-function ensureMioDirIgnored(repoPath: string): void {
+async function ensureMioDirIgnored(repoPath: string): Promise<void> {
   const gitignorePath = join(repoPath, '.gitignore')
   try {
-    if (existsSync(gitignorePath)) {
-      const content = readFileSync(gitignorePath, 'utf-8')
+    const exists = await access(gitignorePath).then(
+      () => true,
+      () => false
+    )
+    if (exists) {
+      const content = await readFile(gitignorePath, 'utf-8')
       if (/^\.mio\/?$/m.test(content)) {
         return
       }
       const separator = content.endsWith('\n') ? '' : '\n'
-      writeFileSync(gitignorePath, `${content}${separator}.mio\n`, 'utf-8')
+      await writeFile(gitignorePath, `${content}${separator}.mio\n`, 'utf-8')
     } else {
-      writeFileSync(gitignorePath, '.mio\n', 'utf-8')
+      await writeFile(gitignorePath, '.mio\n', 'utf-8')
     }
   } catch {
     console.warn('[hooks] Could not update .gitignore to exclude .mio')

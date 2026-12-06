@@ -1,4 +1,5 @@
-import { createWriteStream, existsSync, mkdirSync, renameSync, rmSync, statSync } from 'node:fs'
+import { createWriteStream, existsSync, statSync } from 'node:fs'
+import { mkdir, rename, rm, stat } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { get } from 'node:https'
 import { pipeline } from 'node:stream/promises'
@@ -47,14 +48,14 @@ export async function ensureScrcpyServerJar(): Promise<string> {
 
 async function downloadScrcpyServerJar(path: string): Promise<string> {
   emulatorProbe('scrcpy.jar.download.start', { url: DOWNLOAD_URL, dest: path })
-  mkdirSync(dirname(path), { recursive: true })
+  await mkdir(dirname(path), { recursive: true })
   const downloadPath = `${path}.download`
   try {
     await downloadTo(DOWNLOAD_URL, downloadPath)
-    if (statSync(downloadPath).size < MIN_VALID_BYTES) {
+    if ((await stat(downloadPath)).size < MIN_VALID_BYTES) {
       throw new EmulatorError('emulator_helper_failed', emulatorFailureText('scrcpyServerInvalid'))
     }
-    renameSync(downloadPath, path)
+    await rename(downloadPath, path)
   } catch (error) {
     emulatorProbeError('scrcpy.jar.download.fail', error, { url: DOWNLOAD_URL })
     if (error instanceof EmulatorError) {
@@ -66,9 +67,9 @@ async function downloadScrcpyServerJar(path: string): Promise<string> {
       emulatorFailureText('scrcpyDownloadFailed', { detail })
     )
   } finally {
-    rmSync(downloadPath, { force: true })
+    await rm(downloadPath, { force: true })
   }
-  emulatorProbe('scrcpy.jar.download.ok', { dest: path, bytes: statSync(path).size })
+  emulatorProbe('scrcpy.jar.download.ok', { dest: path, bytes: (await stat(path)).size })
   return path
 }
 

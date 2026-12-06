@@ -1,14 +1,6 @@
 import { fileStatSignature } from '../../filesystem/file-stat-signature'
-import {
-  existsSync,
-  lstatSync,
-  readdirSync,
-  rmdirSync,
-  rmSync,
-  statSync,
-  unlinkSync
-} from 'node:fs'
-import { readFile, stat } from 'node:fs/promises'
+import { existsSync, statSync } from 'node:fs'
+import { lstat, readdir, readFile, rm, rmdir, stat, unlink } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { z } from 'zod'
@@ -224,34 +216,34 @@ export async function removeClaudeAccountFolder(
     }
   }
   const folder = dirname(home)
-  unlinkLinks(folder)
-  rmSync(folder, { recursive: true, force: true })
+  await unlinkLinks(folder)
+  await rm(folder, { recursive: true, force: true })
 }
 
 // Unlink shared history before recursive deletion can follow Windows junctions.
-function unlinkLinks(dir: string): void {
+async function unlinkLinks(dir: string): Promise<void> {
   let names: string[]
   try {
-    names = readdirSync(dir)
+    names = await readdir(dir)
   } catch {
     return
   }
   for (const name of names) {
     const path = join(dir, name)
     // Entries may vanish after listing.
-    const stat = lstatSync(path, { throwIfNoEntry: false })
-    if (!stat) {
+    const entryStat = await lstat(path).catch(() => null)
+    if (!entryStat) {
       continue
     }
-    if (stat.isSymbolicLink()) {
+    if (entryStat.isSymbolicLink()) {
       try {
-        unlinkSync(path)
+        await unlink(path)
       } catch {
         // A Windows directory link is removed as a directory.
-        rmdirSync(path)
+        await rmdir(path)
       }
-    } else if (stat.isDirectory()) {
-      unlinkLinks(path)
+    } else if (entryStat.isDirectory()) {
+      await unlinkLinks(path)
     }
   }
 }

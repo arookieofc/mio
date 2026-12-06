@@ -1,4 +1,5 @@
-import { closeSync, existsSync, openSync, readdirSync, readSync, statSync } from 'node:fs'
+import { existsSync } from 'node:fs'
+import { access, open, readdir, stat } from 'node:fs/promises'
 import { basename, dirname, isAbsolute, join, relative } from 'node:path'
 import { runProcess } from '@mio/process-host'
 import type { ProcessResult } from '@mio/process-host/process-spec'
@@ -42,10 +43,19 @@ export function findWorkspaceInterpreters(
   }
 }
 
+async function pathExists(path: string): Promise<boolean> {
+  try {
+    await access(path)
+    return true
+  } catch {
+    return false
+  }
+}
+
 async function probe(
   program: string,
   args: string[],
-  name: (executable: string) => string
+  name: (executable: string) => string | Promise<string>
 ): Promise<PythonEnvironment | null> {
   try {
     const result = await runProcess({
@@ -55,48 +65,56 @@ async function probe(
     })
     const [executable, version] = result.stdout.trim().split(/\r?\n/)
     return result.code === 0 && executable && version
-      ? { path: executable, name: name(executable), version }
+      ? { path: executable, name: await name(executable), version }
       : null
   } catch {
     return null
   }
 }
 
-function environmentDir(executable: string): string | undefined {
-  return [dirname(dirname(executable)), dirname(executable)].find(
-    (dir) => existsSync(join(dir, 'pyvenv.cfg')) || existsSync(join(dir, 'conda-meta'))
-  )
+async function environmentDir(executable: string): Promise<string | undefined> {
+  for (const dir of [dirname(dirname(executable)), dirname(executable)]) {
+    if (
+      (await pathExists(join(dir, 'pyvenv.cfg'))) ||
+      (await pathExists(join(dir, 'conda-meta')))
+    ) {
+      return dir
+    }
+  }
+  return undefined
 }
 
-function environmentName(executable: string): string {
-  return basename(environmentDir(executable) ?? executable)
+async function environmentName(executable: string): Promise<string> {
+  return basename((await environmentDir(executable)) ?? executable)
 }
 
-function readFileHead(path: string, maxBytes: number): string | undefined {
+async function readFileHead(path: string, maxBytes: number): Promise<string | undefined> {
   // Reject blocking devices/FIFOs; regular procfs files may still report size zero.
-  if (!existsSync(path) || !statSync(path).isFile()) {
+  const info = await stat(path).catch(() => null)
+  if (!info?.isFile()) {
     return undefined
   }
-  const fd = openSync(path, 'r')
+  const handle = await open(path, 'r')
   try {
     const buffer = Buffer.alloc(maxBytes)
-    return buffer.toString('utf8', 0, readSync(fd, buffer, 0, maxBytes, 0))
+    const { bytesRead } = await handle.read(buffer, 0, maxBytes, 0)
+    return buffer.toString('utf8', 0, bytesRead)
   } finally {
-    closeSync(fd)
+    await handle.close()
   }
 }
 
-function recordedVersion(envDir: string): string | undefined {
+async function recordedVersion(envDir: string): Promise<string | undefined> {
   try {
     // Bound bytes even when stat lies: repositories can link pyvenv.cfg to endless files.
-    const cfg = readFileHead(join(envDir, 'pyvenv.cfg'), PYVENV_CFG_MAX_BYTES)
+    const cfg = await readFileHead(join(envDir, 'pyvenv.cfg'), PYVENV_CFG_MAX_BYTES)
     const match = cfg && /^\s*version(?:_info)?\s*=\s*(\d+\.\d+(?:\.\d+)?)/m.exec(cfg)
     if (match) {
       return match[1]
     }
     const condaMeta = join(envDir, 'conda-meta')
-    if (existsSync(condaMeta)) {
-      for (const entry of readdirSync(condaMeta)) {
+    if (await pathExists(condaMeta)) {
+      for (const entry of await readdir(condaMeta)) {
         const match = /^python-(\d+\.\d+(?:\.\d+)?)-.*\.json$/.exec(entry)
         if (match) {
           return match[1]
@@ -107,9 +125,9 @@ function recordedVersion(envDir: string): string | undefined {
   return undefined
 }
 
-function describeWithoutRunning(interpreter: string): PythonEnvironment {
-  const envDir = environmentDir(interpreter)
-  const version = envDir === undefined ? undefined : recordedVersion(envDir)
+async function describeWithoutRunning(interpreter: string): Promise<PythonEnvironment> {
+  const envDir = await environmentDir(interpreter)
+  const version = envDir === undefined ? undefined : await recordedVersion(envDir)
   const name = basename(envDir ?? interpreter)
   return version ? { path: interpreter, name, version } : { path: interpreter, name }
 }
@@ -130,7 +148,7 @@ export async function listPythonEnvironments(
   const [workspace, onPath] = await Promise.all([
     runWorkspaceInterpreters
       ? Promise.all(workspaceInterpreters.map(describePython))
-      : workspaceInterpreters.map(describeWithoutRunning),
+      : Promise.all(workspaceInterpreters.map(describeWithoutRunning)),
     Promise.all(
       pathCommands.map(([program, ...args]) =>
         probe(program, args, () => [program, ...args].join(' '))
@@ -195,7 +213,7 @@ export async function createNotebookVenv(
   const venvPath = join(parent, '.venv')
   const interpreter = join(venvPath, ...venvInterpreterSegments(process.platform === 'win32'))
   // Recreating an existing venv can switch Python and strand installed packages.
-  if (!existsSync(interpreter)) {
+  if (!(await pathExists(interpreter))) {
     try {
       const created = await runProcess({
         program: python,
