@@ -110,7 +110,8 @@ export const pluginPanelIconSchema = lazyZodSchema(() =>
   z.union([z.enum(PLUGIN_PANEL_ICONS), pluginPanelPathIconSchema])
 )
 
-export const pluginPanelContributionSchema = z
+export const pluginPanelContributionSchema = lazyZodSchema(() =>
+  z
   .object({
     id: pluginIdSchema.meta(
       pluginFieldDoc(
@@ -160,5 +161,6 @@ export const pluginPanelContributionSchema = z
     id: 'PanelContribution',
     description: 'A sidebar panel. Requires the `sandboxed-ui` execution profile or higher.'
   })
+)
 
 export type PluginPanelContribution = z.infer<typeof pluginPanelContributionSchema>

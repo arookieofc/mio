@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { lazyZodSchema } from '../../schema/lazy-zod-schema'
 import {
   BOT_TOOL_ENV_NAME_PATTERN,
   BOT_TOOL_NAME_PATTERN,
@@ -21,7 +22,8 @@ const text = (max: number) =>
     .refine((value) => !value.includes('\0') && !/[\r\n]/.test(value), 'must be one line')
 
 // Why no headers: a manifest is public, so anything secret belongs to the user's own sign-in.
-export const pluginMcpServerContributionSchema = z
+export const pluginMcpServerContributionSchema = lazyZodSchema(() =>
+  z
   .object({
     name: z
       .string()
@@ -66,6 +68,7 @@ export const pluginMcpServerContributionSchema = z
     id: 'McpServerContribution',
     description: 'An MCP server Mio offers to the agents it launches, beside the user’s own.'
   })
+)
 
 export type PluginMcpServerContribution = z.infer<typeof pluginMcpServerContributionSchema>
 

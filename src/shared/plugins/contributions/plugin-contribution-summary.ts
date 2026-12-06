@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { lazyZodSchema } from '../../schema/lazy-zod-schema'
 import { safePluginDisplayText } from '../manifest/plugin-display-text'
 import {
   PLUGIN_CONTRIBUTION_POINTS,
@@ -19,7 +20,8 @@ export type PluginContributionSummaryItem = {
 
 const NEXT = PLUGIN_MANIFEST_V2_SINCE
 
-export const pluginContributionSummarySchema = z
+export const pluginContributionSummarySchema = lazyZodSchema(() =>
+  z
   .array(
     z
       .object({
@@ -47,6 +49,7 @@ export const pluginContributionSummarySchema = z
     // Nothing readable is unknown, not "adds nothing".
     return known.length === 0 && items.length > 0 ? undefined : known
   })
+)
 
 // Why clipped: the summary's detail holds 160 characters, and a command line can be longer.
 const pluginMcpServerSummaryDetail = (

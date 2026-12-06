@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { lazyZodSchema } from '../../schema/lazy-zod-schema'
 import { safePluginDisplayText } from '../manifest/plugin-display-text'
 import { pluginIdSchema, pluginRelativePathSchema } from '../manifest/plugin-manifest-fields'
 import {
@@ -23,7 +24,8 @@ export type PluginCustomEditorContentKind = (typeof PLUGIN_CUSTOM_EDITOR_CONTENT
 export const PLUGIN_CUSTOM_EDITOR_FRAMES = ['any', 'isolated'] as const
 export type PluginCustomEditorFrame = (typeof PLUGIN_CUSTOM_EDITOR_FRAMES)[number]
 
-export const pluginCustomEditorContributionSchema = z
+export const pluginCustomEditorContributionSchema = lazyZodSchema(() =>
+  z
   .object({
     id: pluginIdSchema.meta(
       pluginFieldDoc(
@@ -96,6 +98,7 @@ export const pluginCustomEditorContributionSchema = z
     description:
       'An editor for the listed files, shown in the editor tab beside Source. It must list at least one extension or file name. Requires the `sandboxed-ui` execution profile or higher.'
   })
+)
 
 export function customEditorFrame(editor: {
   frame?: PluginCustomEditorFrame

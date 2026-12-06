@@ -30,7 +30,8 @@ export const PLUGIN_COMMAND_WHEN_SINCE = {
   [PLUGIN_ENUM_SINCE_KEY]: { global: PLUGIN_SCHEMA_SINCE_V1, workspace: PLUGIN_MANIFEST_V2_SINCE }
 }
 
-export const pluginCommandContributionSchema = z
+export const pluginCommandContributionSchema = lazyZodSchema(() =>
+  z
   .object({
     id: pluginCommandIdSchema.meta(
       pluginFieldDoc(
@@ -75,5 +76,6 @@ export const pluginCommandContributionSchema = z
     id: 'CommandContribution',
     description: 'A command palette entry. Requires the `declarative` execution profile or higher.'
   })
+)
 
 export type PluginCommandContribution = z.infer<typeof pluginCommandContributionSchema>

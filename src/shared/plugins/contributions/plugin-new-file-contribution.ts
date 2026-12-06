@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { lazyZodSchema } from '../../schema/lazy-zod-schema'
 import { safePluginDisplayText } from '../manifest/plugin-display-text'
 import { pluginIdSchema, pluginRelativePathSchema } from '../manifest/plugin-manifest-fields'
 import {
@@ -13,7 +14,8 @@ export const PLUGIN_NEW_FILE_LIMIT = 16
 // Why small: a template seeds an empty document; anything larger belongs in the editor.
 export const PLUGIN_NEW_FILE_TEMPLATE_MAX_BYTES = 256 * 1024
 
-export const pluginNewFileContributionSchema = z
+export const pluginNewFileContributionSchema = lazyZodSchema(() =>
+  z
   .object({
     id: pluginIdSchema.meta(
       pluginFieldDoc(
@@ -61,3 +63,4 @@ export const pluginNewFileContributionSchema = z
     description:
       'A kind of untitled file the user can create from the tab bar + menu or the command palette, in the active workspace.'
   })
+)

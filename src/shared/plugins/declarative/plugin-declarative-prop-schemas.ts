@@ -46,12 +46,9 @@ export const maxHeight = lazyZodSchema(() => z.enum(['sm', 'md', 'lg', 'none']).
 export const itemKey = lazyZodSchema(() => z.string().min(1).max(LIMITS.maxLabelLength))
 /** Wire-only on value controls (see PLUGIN_DECLARATIVE_EDIT_PROP); authors never set it. */
 export const editAck = {
-  [PLUGIN_DECLARATIVE_EDIT_PROP]: z
-    .number()
-    .int()
-    .nonnegative()
-    .max(Number.MAX_SAFE_INTEGER)
-    .optional()
+  [PLUGIN_DECLARATIVE_EDIT_PROP]: lazyZodSchema(() =>
+    z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER).optional()
+  )
 }
 
 /** What a component accepts as children: `inline` is text plus Text/Link/Code/Badge; `items`,

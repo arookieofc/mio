@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { lazyZodSchema } from '../../schema/lazy-zod-schema'
 import { PLUGIN_PANEL_PATH_ICON_SINCE } from '../manifest/plugin-schema-field-docs'
 import { svgPathDataIssue } from './plugin-panel-path-data'
 
@@ -17,7 +18,8 @@ const VIEW_BOX = new RegExp(`^0 0 ${VIEW_BOX_SIDE} ${VIEW_BOX_SIDE}$`)
 /** Above this, Lucide's 2-unit stroke is too thin to read at activity-bar size. */
 export const PLUGIN_PANEL_PATH_ICON_STROKE_VIEW_BOX_MAX = 48
 
-export const pluginPanelPathIconSchema = z
+export const pluginPanelPathIconSchema = lazyZodSchema(() =>
+  z
   .strictObject({
     path: z
       .string({ error: 'must be a string' })
@@ -54,6 +56,7 @@ export const pluginPanelPathIconSchema = z
       })
   })
   .meta({ 'x-mio-since': PLUGIN_PANEL_PATH_ICON_SINCE })
+)
 
 export type PluginPanelPathIcon = z.infer<typeof pluginPanelPathIconSchema>
 
