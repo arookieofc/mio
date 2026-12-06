@@ -150,9 +150,9 @@
 3 src/main/kiro/hook-service.ts
 1 src/main/kiro/standalone-hooks.ts
 3 src/main/lib/hidden-probe-cwd.ts
-8 src/main/managed-data-accounts/service.ts
+5 src/main/managed-data-accounts/service.ts
 1 src/main/managed-server/activation/miod-held-fence-tokens.ts
-12 src/main/mimo/hook-service.ts
+11 src/main/mimo/hook-service.ts
 3 src/main/mio-profiles/catalog/other-profile-workspace-catalog.ts
 2 src/main/mio-profiles/cloud-auth/profile-artifact-cloud-cleanup.ts
 1 src/main/mio-profiles/cloud-auth/profile-cloud-index.ts
@@ -328,7 +328,7 @@
 4 src/shared/agent-hook-listener/reverse-file-region-scan.ts
 3 src/shared/agent-hook-listener/transcript-reader.ts
 1 src/shared/agent-launch/plugins/opencode/opencode-installed-plugin.ts
-10 src/shared/agent-launch/plugins/opencode/opencode-plugin-atomic-write.ts
+9 src/shared/agent-launch/plugins/opencode/opencode-plugin-atomic-write.ts
 2 src/shared/agent-launch/plugins/opencode/opencode-tui-config-registration.ts
 1 src/shared/agent-launch/plugins/opencode/opencode-tui-plugin-install.ts
 3 src/shared/agent-launch/startup/omp-fresh-config.ts

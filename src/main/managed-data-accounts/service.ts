@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
-import { existsSync, lstatSync, readFileSync, realpathSync } from 'node:fs'
-import { mkdir, rm } from 'node:fs/promises'
+import { lstatSync, readFileSync, realpathSync } from 'node:fs'
+import { access, mkdir, rm } from 'node:fs/promises'
 import { join, resolve, sep } from 'node:path'
 import { z } from 'zod'
 import { lazyZodSchema } from '../../shared/schema/lazy-zod-schema'
@@ -38,6 +38,15 @@ const stateSchema = lazyZodSchema(() =>
   })
 )
 
+function isMissingPathError(error: unknown): boolean {
+  return (
+    typeof error === 'object' &&
+    error !== null &&
+    'code' in error &&
+    (error.code === 'ENOENT' || error.code === 'ENOTDIR')
+  )
+}
+
 export class ManagedDataAccountService {
   private pending: Promise<unknown> = Promise.resolve()
   private readonly listeners = new Set<() => void>()
@@ -54,26 +63,35 @@ export class ManagedDataAccountService {
       (contents) => stateSchema.parse(JSON.parse(contents)),
       removeDirectory
     )
-    if (existsSync(root)) {
+    void this.mutate(async () => {
+      try {
+        await access(root)
+      } catch {
+        return
+      }
       for (const provider of ['opencode', 'devin'] as const) {
-        void this.mutate(async () => {
+        try {
           const registered = new Set(this.list(provider).accounts.map((account) => account.id))
           await this.profileRemoval.retry(provider, registered)
-        }).catch(() => {
+        } catch {
           console.warn(
             '[managed-data-accounts] Could not read accounts for private directory cleanup.'
           )
-        })
+        }
       }
-    }
+    })
   }
 
   list(provider: ManagedDataAccountProvider): ManagedDataAccountsState {
     const path = join(this.root, provider, 'accounts.json')
-    if (!existsSync(path)) {
-      return { accounts: [], activeAccountId: null }
+    try {
+      return this.readState(path)
+    } catch (error) {
+      if (isMissingPathError(error)) {
+        return { accounts: [], activeAccountId: null }
+      }
+      throw error
     }
-    return this.readState(path)
   }
 
   add(
@@ -275,8 +293,12 @@ export class ManagedDataAccountService {
   ): ManagedDataAccountsState {
     const checked = stateSchema.parse(state)
     const path = join(this.root, provider, 'accounts.json')
-    if (existsSync(path)) {
+    try {
       this.assertOwned(path)
+    } catch (error) {
+      if (!isMissingPathError(error)) {
+        throw error
+      }
     }
     if (!writeSecureFile(path, JSON.stringify(checked), { durable: true })) {
       throw new Error('Could not restrict account metadata permissions.')
