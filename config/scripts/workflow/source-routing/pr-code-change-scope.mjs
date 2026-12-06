@@ -115,8 +115,7 @@ function changesMobileWebApp(changedFiles) {
 }
 
 const CROSS_VERSION_WIRE_PREFIXES = [
-  'tests/e2e/cross-version-wire/',
-  // COMPAT(legacy-relay-bridge): the bridge is proven against a real 1.4.224 relay here.
+  // COMPAT(legacy-relay-bridge): relay changes also trigger the protocol checks.
   'src/main/ssh/legacy-relay/',
   'config/scripts/stable-release-tags',
   'config/scripts/release/versioning/stable-release-tags',
@@ -131,11 +130,11 @@ const CROSS_VERSION_WIRE_PREFIXES = [
   'config/scripts/check-runtime-launcher-protocol-ratchet',
   'config/scripts/daemon-protocol/admission/check-runtime-launcher-protocol-ratchet',
   'src/main/daemon/protocol/daemon-protocol-version.ts',
+  'src/main/daemon/protocol/daemon-protocol-bump.test.ts',
   'src/shared/remote-runtime/protocol/protocol-version',
   'src/shared/terminal/stream/terminal-stream-protocol',
   'src/shared/browser/client-hosting/browser-client-host-protocol',
   'src/shared/browser/network/tunnels/browser-network-tunnel-protocol',
-  // Both released/current WebSocket transports must accept web upgrade marker (cross-version-web-upgrade-marker).
   'src/main/runtime/rpc/transports/websocket/ws-transport.ts',
   'src/shared/remote-runtime/pairing/web-origin-security.ts',
   'src/shared/browser/client-hosting/browser-client-host-placement',

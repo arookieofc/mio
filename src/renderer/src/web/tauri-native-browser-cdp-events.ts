@@ -5,7 +5,7 @@ import type {
   BrowserNetworkLogResult
 } from '../../../shared/browser/runtime/runtime-browser-contracts'
 import { invokeNative, listenNative } from './tauri-native-host'
-import { isRecord } from './tauri-native-browser-automation'
+import { isRecord } from './tauri-native-browser-automation-cdp'
 import type { PendingNetworkRequest } from './tauri-native-browser-cdp-network-buffer'
 import { recordNetworkEvent } from './tauri-native-browser-cdp-network-buffer'
 

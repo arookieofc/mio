@@ -4,13 +4,14 @@ import {
   BROWSER_CLIENT_FILE_CHANNEL_TRANSFER_MAX_BYTES
 } from '../../../shared/browser/client-hosting/browser-client-file-channel-protocol'
 import { invokeNative } from './tauri-native-host'
-import type { AutomationCommandContext, TauriCdpSender } from './tauri-native-browser-automation'
 import {
+  type AutomationCommandContext,
+  type TauriCdpSender,
   evaluatePageExpression,
   isRecord,
   resolveAutomationRef,
   resolveElementObjectId
-} from './tauri-native-browser-automation'
+} from './tauri-native-browser-automation-cdp'
 import { dispatchMouse } from './tauri-native-browser-automation-pointer'
 import { senderForAutomationEntry } from './tauri-native-browser-iframe-sessions'
 import type { TauriBrowserHostClient } from './tauri-native-browser-client-host'

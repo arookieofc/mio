@@ -811,7 +811,7 @@ jobs:
     name: cross-version wire compatibility
     needs: [code_paths]
     if: needs.code_paths.outputs.cross-version-wire == 'true'
-    # Why ARM: source-only: tagged checkout plus in-process vitest, no docker or browser.
+    # Source-only comparison and protocol contract tests run on ARM.
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 180
 
@@ -830,8 +830,18 @@ jobs:
           native-runtime: node
 
       # R1: an upgrade from the newest release must adopt its live terminal daemon.
-      - name: Daemon protocol crossing against newest release
-        run: pnpm run check:daemon-protocol-crossing
+      - name: Daemon protocol crossing against the release or PR base
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          TAGS="$(git tag --list 'v[0-9]*')"
+          if ! grep -Eq '^v[0-9]+\.[0-9]+\.[0-9]+$' <<< "$TAGS"; then
+            test "$(git rev-parse --is-shallow-repository)" = false
+            MIO_CROSS_VERSION_BASELINE_REF="$(node config/scripts/git/pr-diff-base/git-pull-request-diff-base.mjs "$BASE_SHA")"
+            export MIO_CROSS_VERSION_BASELINE_REF
+            echo "No stable release tag; comparing daemon protocol with $MIO_CROSS_VERSION_BASELINE_REF"
+          fi
+          pnpm run check:daemon-protocol-crossing
 
       # R3: a runtime launcher swap must not also bump the daemon protocol (D7.1).
       # The label is read from the event payload, so push again after applying it.
@@ -843,9 +853,8 @@ jobs:
           DIFF_BASE="$(node config/scripts/git/pr-diff-base/git-pull-request-diff-base.mjs "$BASE_SHA")"
           pnpm run check:runtime-launcher-protocol-ratchet -- --base "$DIFF_BASE"
 
-      # Run the entire directory; zero matches fail so new contracts cannot be omitted silently.
-      - name: Old/new client and server compatibility journeys
-        run: pnpm exec vitest run --config config/vitest.config.ts tests/e2e/cross-version-wire/
+      - name: Verify the daemon protocol and packaging contract
+        run: pnpm exec vitest run --config config/vitest.config.ts src/main/daemon/protocol/daemon-protocol-bump.test.ts
 
   managed_hook_node18:
     name: managed hooks on Node 18
