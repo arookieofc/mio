@@ -1,0 +1,61 @@
+# Upstream #42709 held one admission grant across its base-branch ownership
+# recheck, and the recheck's own git subprocesses (WSL routing probes, worktree
+# lists) waited on the very slot the caller held — a deadlock. The fix added the
+# beforeStart option with the contract "it must not run Git itself, which could
+# wait on this slot" and made the once-admitted recheck read Git's HEAD, rebase
+# and bisect files instead (worktree-base-refresh.ts). This rule keeps git
+# subprocess calls out of both admission rechecks; a recheck that only reads
+# files, or delegates to a named helper, stays silent — review those helpers
+# separately. The TSX document below mirrors the TypeScript one; keep them in
+# sync.
+id: no-git-in-admission-recheck
+language: typescript
+severity: error
+message: Git inside a canStart/beforeStart admission recheck runs while its caller holds the slot and waits on it; upstream #42709 deadlocked there on WSL routing probes and switched to reading Git files once admitted.
+note: 'If the call provably cannot wait on this slot, add `// ast-grep-ignore: no-git-in-admission-recheck -- <reason>` above the call.'
+files:
+  - src/main/**
+ignores:
+  - '**/*.test.*'
+  - '**/*.test-fixtures.*'
+  - '**/*.test-support.*'
+rule:
+  all:
+    - kind: call_expression
+    - has:
+        field: function
+        kind: identifier
+        regex: '^(git|runGit|gitExec|execGit|runPluginGit|runGitForHostedReview|runGitRepoCommands|runGitProbeOnHost|gitExecFileAsync|gitExecFileAsyncBuffer|gitExecFileSync)$'
+    - inside:
+        stopBy: end
+        kind: pair
+        has:
+          field: key
+          kind: property_identifier
+          regex: '^(canStart|beforeStart)$'
+---
+id: no-git-in-admission-recheck-tsx
+language: tsx
+severity: error
+message: Git inside a canStart/beforeStart admission recheck runs while its caller holds the slot and waits on it; upstream #42709 deadlocked there on WSL routing probes and switched to reading Git files once admitted.
+note: 'If the call provably cannot wait on this slot, add `// ast-grep-ignore: no-git-in-admission-recheck-tsx -- <reason>` above the call.'
+files:
+  - src/main/**
+ignores:
+  - '**/*.test.*'
+  - '**/*.test-fixtures.*'
+  - '**/*.test-support.*'
+rule:
+  all:
+    - kind: call_expression
+    - has:
+        field: function
+        kind: identifier
+        regex: '^(git|runGit|gitExec|execGit|runPluginGit|runGitForHostedReview|runGitRepoCommands|runGitProbeOnHost|gitExecFileAsync|gitExecFileAsyncBuffer|gitExecFileSync)$'
+    - inside:
+        stopBy: end
+        kind: pair
+        has:
+          field: key
+          kind: property_identifier
+          regex: '^(canStart|beforeStart)$'
