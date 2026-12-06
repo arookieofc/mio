@@ -12,6 +12,8 @@
     ".anti-slop-plugin/**",
     "src/main/runtime/__fixtures__/*.timing.json",
     "src/shared/workspace-setup/__fixtures__/setup-script-imports/**",
+    "docs/bug-reproductions/**/*.json",
+    "tests/tools/benchmarks/results/*.json",
     "mobile/rpc-foundation/goldens/*.json",
     "resources/skills/current-manifest.json",
     "resources/skills/released-digests.json",
