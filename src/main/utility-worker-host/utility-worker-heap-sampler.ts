@@ -1,6 +1,6 @@
 import { getHeapStatistics } from 'node:v8'
 import type { Worker } from 'node:worker_threads'
-import { readWorkerSendLedger } from '../worker-threads/worker-send-ledger'
+import { readWorkerSendLedger } from '../worker-threads/worker-send-ledger-host'
 import {
   readWorkerHeap,
   WORKER_HEAP_BREADCRUMB_BYTES,

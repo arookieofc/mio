@@ -1,5 +1,5 @@
 import type { Worker } from 'node:worker_threads'
-import type { WorkerSendLedgerEntry } from './worker-send-ledger'
+import type { WorkerSendLedgerEntry } from './worker-send-ledger-host'
 
 /**
  * Heap sampling shared by every process that runs worker threads. Node only: a utility process
