@@ -1,0 +1,86 @@
+# Upstream #57771 (2026-12-06), "fix(ssh): enable ServerAlive keepalive for
+# system SSH forward processes" (fixes #57770): system-SSH -L and -D forwards
+# run with -S none and never passed ServerAlive options, so a silently dropped
+# link left the local listener accepting connections that never completed.
+# buildForwardProcessSshArgs now always enables keepAlive
+# (ServerAliveInterval=15, ServerAliveCountMax=3), and the loopback route no
+# longer needs its own override; orphaned-forward recovery strips the
+# later-added leading option pairs (LogLevel=INFO, -S none and the keepalive
+# pairs) only within Mio's leading options and at most once each, so forwards
+# started by older builds are still recovered after upgrade while user
+# forwards with other ServerAlive values, duplicated pairs or ProxyCommand
+# keepalives do not match. A forward is the one system SSH process that
+# outlives every command with no ControlMaster watching the link, so its argv
+# builder owns this contract. The rule flags a buildSshArgs call inside
+# buildForwardProcessSshArgs (function or arrow form) whose call arguments do
+# not pass keepAlive: true. The TSX document below mirrors the TypeScript one;
+# keep them in sync.
+id: no-forward-args-without-keepalive
+language: typescript
+severity: error
+message: 'A system SSH forward runs with -S none and outlives every command, so no ControlMaster watches its link; without keepAlive: true the local listener kept accepting connections that never completed after a silently dropped link (upstream #57770, fixed in #57771). Pass keepAlive: true so the ServerAliveInterval=15 and ServerAliveCountMax=3 probes recycle the forward.'
+note: 'If this forward builder genuinely must run without ServerAlive probes, add // ast-grep-ignore: no-forward-args-without-keepalive -- <reason> above the buildSshArgs call.'
+files:
+  - src/main/**
+  - src/shared/**
+  - src/cli/**
+ignores:
+  - '**/*.test.*'
+  - '**/*.test-fixtures.*'
+  - '**/*.test-support.*'
+rule:
+  all:
+    - kind: call_expression
+    - has:
+        field: function
+        regex: '^buildSshArgs$'
+    - not:
+        has:
+          field: arguments
+          regex: 'keepAlive: true'
+    - inside:
+        stopBy: end
+        any:
+          - kind: function_declaration
+            has:
+              field: name
+              regex: '^buildForwardProcessSshArgs$'
+          - kind: variable_declarator
+            has:
+              field: name
+              regex: '^buildForwardProcessSshArgs$'
+---
+id: no-forward-args-without-keepalive-tsx
+language: tsx
+severity: error
+message: 'A system SSH forward runs with -S none and outlives every command, so no ControlMaster watches its link; without keepAlive: true the local listener kept accepting connections that never completed after a silently dropped link (upstream #57770, fixed in #57771). Pass keepAlive: true so the ServerAliveInterval=15 and ServerAliveCountMax=3 probes recycle the forward.'
+note: 'If this forward builder genuinely must run without ServerAlive probes, add // ast-grep-ignore: no-forward-args-without-keepalive-tsx -- <reason> above the buildSshArgs call.'
+files:
+  - src/main/**
+  - src/shared/**
+  - src/cli/**
+ignores:
+  - '**/*.test.*'
+  - '**/*.test-fixtures.*'
+  - '**/*.test-support.*'
+rule:
+  all:
+    - kind: call_expression
+    - has:
+        field: function
+        regex: '^buildSshArgs$'
+    - not:
+        has:
+          field: arguments
+          regex: 'keepAlive: true'
+    - inside:
+        stopBy: end
+        any:
+          - kind: function_declaration
+            has:
+              field: name
+              regex: '^buildForwardProcessSshArgs$'
+          - kind: variable_declarator
+            has:
+              field: name
+              regex: '^buildForwardProcessSshArgs$'

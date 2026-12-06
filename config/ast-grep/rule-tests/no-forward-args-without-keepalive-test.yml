@@ -1,0 +1,18 @@
+id: no-forward-args-without-keepalive
+valid:
+  - "export function buildForwardProcessSshArgs(target: SshTarget, options?: SystemSshBuildArgsOptions): string[] { return buildSshArgs(target, { ...options, disableControlMaster: true, keepAlive: true }) }"
+  - "function buildCommandSshArgs(target: SshTarget, options?: SystemSshBuildArgsOptions): string[] { return buildSshArgs(target, { ...options, disableControlMaster: true }) }"
+  - "const buildForwardProcessSshArgs = (target: SshTarget): string[] => buildSshArgs(target, { disableControlMaster: true, keepAlive: true })"
+  - "function buildForwardProcessSshArgs(target: SshTarget): string[] { return spawnSshArgs(target, { disableControlMaster: true }) }"
+invalid:
+  - "export function buildForwardProcessSshArgs(target: SshTarget, options?: SystemSshBuildArgsOptions): string[] { return buildSshArgs(target, { ...options, loopbackRoute: undefined, disableControlMaster: true }) }"
+  - "function buildForwardProcessSshArgs(target: SshTarget): string[] { return buildSshArgs(target, { suppressMioControlMaster: true, disableControlMaster: true }) }"
+  - "const buildForwardProcessSshArgs = (target: SshTarget, options?: SystemSshBuildArgsOptions): string[] => buildSshArgs(target, { ...options, disableControlMaster: true })"
+---
+id: no-forward-args-without-keepalive-tsx
+valid:
+  - "export function buildForwardProcessSshArgs(target: SshTarget): string[] { return buildSshArgs(target, { disableControlMaster: true, keepAlive: true }) }"
+  - "function buildCommandSshArgs(target: SshTarget): string[] { return buildSshArgs(target, { disableControlMaster: true }) }"
+invalid:
+  - "export function buildForwardProcessSshArgs(target: SshTarget): string[] { return buildSshArgs(target, { disableControlMaster: true }) }"
+  - "const buildForwardProcessSshArgs = (target: SshTarget): string[] => buildSshArgs(target, { disableControlMaster: true })"
