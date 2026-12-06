@@ -60,7 +60,7 @@
 1 src/main/codex-accounts/runtime-home/runtime-home-service-sync.ts
 1 src/main/codex/configuration/codex-path-observation.ts
 21 src/main/codex/configuration/homes/codex-home-paths.ts
-6 src/main/codex/configuration/homes/codex-managed-home-resource-copy-marker.ts
+5 src/main/codex/configuration/homes/codex-managed-home-resource-copy-marker.ts
 8 src/main/codex/configuration/homes/codex-managed-home-rules.ts
 5 src/main/codex/configuration/homes/codex-pane-account-registry.ts
 1 src/main/codex/configuration/settings/codex-config-path-reference-rewrite.ts
@@ -96,13 +96,12 @@
 2 src/main/daemon/endpoint/publication/daemon-endpoint-ownership.ts
 3 src/main/daemon/endpoint/publication/daemon-private-file-modes.ts
 2 src/main/daemon/endpoint/publication/daemon-socket-endpoint-path.ts
-3 src/main/daemon/executable-host/linux/daemon-appimage-generation-launch.ts
 1 src/main/daemon/executable-host/linux/daemon-appimage-launch.ts
 3 src/main/daemon/executable-host/linux/daemon-host-image.ts
 2 src/main/daemon/executable-host/windows/daemon-host-pinned-versions.ts # moved unchanged from daemon-host-relocation.ts, whose row shrank by more; once per daemon provider init
 1 src/main/daemon/history/storage/history-manager.ts
 3 src/main/daemon/history/storage/terminal-history-metadata.ts
-8 src/main/daemon/history/storage/terminal-history-recovery-quarantine.ts
+7 src/main/daemon/history/storage/terminal-history-recovery-quarantine.ts
 2 src/main/daemon/launch/daemon-launch-paths.ts
 11 src/main/daemon/launch/daemon-spawner.ts
 1 src/main/daemon/observability/daemon-file-log.ts
@@ -112,7 +111,7 @@
 2 src/main/daemon/process-scopes/terminal-scopes.ts
 2 src/main/daemon/pty-subprocess/spawn-preflight.ts
 1 src/main/daemon/shell-readiness/shell-ready.ts
-4 src/main/devin/hook-config-json.ts
+2 src/main/devin/hook-config-json.ts
 3 src/main/dsh/dsh-hook-packages.ts
 3 src/main/dsh/hook-service.ts
 1 src/main/emulator/android/android-sdk-host-discovery.ts
@@ -200,7 +199,7 @@
 4 src/main/persistence/migrating-miod-catalog/blob-transfer/miod-migration-blob-installers.ts
 3 src/main/persistence/migrating-miod-catalog/blob-transfer/miod-migration-blob-staging.ts
 17 src/main/persistence/migrating-miod-catalog/blob-transfer/miod-migration-staged-file.ts
-9 src/main/persistence/migrating-miod-catalog/cutover-journals/migration-journal-directory.ts
+7 src/main/persistence/migrating-miod-catalog/cutover-journals/migration-journal-directory.ts
 1 src/main/persistence/migrating-miod-catalog/terminal-history/miod-scrollback-snapshot-transfer.ts
 11 src/main/persistence/migrating-miod-catalog/terminal-history/miod-shell-history-installer.ts
 7 src/main/persistence/migrating-miod-catalog/terminal-history/miod-terminal-history-installer.ts
@@ -227,7 +226,7 @@
 2 src/main/persistence/profile-state/profile-state-sqlite-authority.ts
 5 src/main/persistence/profile-state/recovery/profile-state-database-quarantine.ts
 9 src/main/persistence/profile-state/recovery/profile-state-database-recovery.ts
-6 src/main/persistence/profile-state/recovery/profile-state-recovery-command.ts
+5 src/main/persistence/profile-state/recovery/profile-state-recovery-command.ts
 8 src/main/persistence/profile-state/recovery/profile-state-recovery-copy.ts
 1 src/main/persistence/profile-state/recovery/profile-state-recovery-required.ts
 1 src/main/persistence/profile-state/recovery/profile-state-section-repair.ts

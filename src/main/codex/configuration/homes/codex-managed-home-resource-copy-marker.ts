@@ -1,4 +1,4 @@
-import { existsSync, lstatSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { lstatSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { readFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { parseWslUncPath, toLinuxPath } from '../../../../shared/file-access/wsl-paths'
@@ -74,7 +74,7 @@ export function targetIsOwnedFallbackCopy(
     return false
   }
   try {
-    return existsSync(targetPath) && !lstatSync(targetPath).isSymbolicLink()
+    return !lstatSync(targetPath).isSymbolicLink()
   } catch {
     return false
   }

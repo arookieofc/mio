@@ -142,7 +142,7 @@ export function createOutOfProcessLauncher(
       })
       const resolveGeneration = (): ReturnType<typeof resolveAppImageGenerationDaemonLaunch> =>
         resolveAppImageGenerationDaemonLaunch({ entryPath, appVersion: environment.getVersion() })
-      let generation = resolveGeneration()
+      let generation = await resolveGeneration()
       const extractedGeneration = generation && 'launch' in generation ? generation.launch : null
       const preservedHandle = await prepareDaemonReplacement({
         runtimeDir,
@@ -169,7 +169,7 @@ export function createOutOfProcessLauncher(
         generation.fallback === 'no-extracted-copy' &&
         (await waitForAppImageCopyPreExtraction())
       ) {
-        generation = resolveGeneration()
+        generation = await resolveGeneration()
       }
       const launchGeneration = generation && 'launch' in generation ? generation.launch : null
       const userDataPath = environment.getPath('userData')

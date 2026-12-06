@@ -1,5 +1,5 @@
 // Prefer an extracted generation: FUSE teardown cannot invalidate its mapped daemon pages.
-import { existsSync, readFileSync } from 'node:fs'
+import { access, readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { relativePathInsideRoot } from '../../../../shared/file-access/cross-platform-path'
 import { APPIMAGE_NODE_RUNTIME_SEGMENTS } from '../../../../shared/desktop-distribution/appimage/appimage-node-runtime'
@@ -32,16 +32,24 @@ type ResolveInput = {
   cacheRootPath?: string
 }
 
+function pathExists(path: string): Promise<boolean> {
+  return access(path).then(
+    () => true,
+    () => false
+  )
+}
+
 /** Null outside validated AppImages; fallback reasons identify unavailable generation launches. */
-export function resolveAppImageGenerationDaemonLaunch({
+export async function resolveAppImageGenerationDaemonLaunch({
   entryPath,
   appVersion,
   environment = process.env,
   cacheRootPath
-}: ResolveInput):
+}: ResolveInput): Promise<
   | { launch: AppImageGenerationDaemonLaunch }
   | { fallback: AppImageGenerationFallback }
-  | null {
+  | null
+> {
   const appDir = environment.APPDIR
   const entryPathInAppDir = appDir ? relativePathInsideRoot(appDir, entryPath) : null
   if (!entryPathInAppDir) {
@@ -56,15 +64,17 @@ export function resolveAppImageGenerationDaemonLaunch({
     return { fallback: 'no-extracted-copy' }
   }
   const nodePath = join(root.rootPath, 'resources', ...APPIMAGE_NODE_RUNTIME_SEGMENTS)
-  if (!existsSync(nodePath)) {
+  if (!(await pathExists(nodePath))) {
     return { fallback: 'no-bundled-node' }
   }
   const generationEntryPath = join(root.rootPath, entryPathInAppDir)
-  if (!existsSync(generationEntryPath)) {
+  if (!(await pathExists(generationEntryPath))) {
     return { fallback: 'no-daemon-entry' }
   }
   // Updates can replace the file at APPIMAGE before this launch resolves its extracted generation.
-  if (readStampedVersion(join(generationEntryPath, '..', '..', 'package.json')) !== appVersion) {
+  if (
+    (await readStampedVersion(join(generationEntryPath, '..', '..', 'package.json'))) !== appVersion
+  ) {
     return { fallback: 'version-mismatch' }
   }
   return {
@@ -77,9 +87,9 @@ export function resolveAppImageGenerationDaemonLaunch({
   }
 }
 
-function readStampedVersion(packageJsonPath: string): string | null {
+async function readStampedVersion(packageJsonPath: string): Promise<string | null> {
   try {
-    const parsed: unknown = JSON.parse(readFileSync(packageJsonPath, 'utf8'))
+    const parsed: unknown = JSON.parse(await readFile(packageJsonPath, 'utf8'))
     return typeof parsed === 'object' &&
       parsed !== null &&
       'version' in parsed &&

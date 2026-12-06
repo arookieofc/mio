@@ -285,7 +285,7 @@
 4 src/main/daemon/endpoint/publication/daemon-endpoint-lifecycle.ts
 1 src/main/daemon/endpoint/publication/daemon-private-file-modes.ts
 3 src/main/daemon/endpoint/publication/daemon-socket-endpoint-path.ts
-4 src/main/daemon/executable-host/linux/daemon-appimage-generation-launch.ts
+3 src/main/daemon/executable-host/linux/daemon-appimage-generation-launch.ts
 1 src/main/daemon/executable-host/linux/daemon-appimage-launch.ts
 1 src/main/daemon/executable-host/macos/macos-daemon-bundle.ts
 2 src/main/daemon/executable-host/macos/macos-daemon-launchd.ts
