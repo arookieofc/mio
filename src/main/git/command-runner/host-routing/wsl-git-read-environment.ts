@@ -5,6 +5,7 @@ import {
   buildWslCapturedLoginShellCommand,
   buildWslExecArgs
 } from '../../../../shared/shell/wsl/wsl-login-shell-command'
+import { refreshMapEntry } from '../../../../shared/collections/bounded-collection'
 import { resolveWslInteropSpawnCwd } from '../../../wsl/execution/wsl-interop-spawn-directory'
 
 export type WslGitReadEnvironment = { gitPath: string; home: string; path: string }
@@ -21,11 +22,7 @@ const settledEnvironmentByDistro = new Map<string, WslGitReadEnvironment | null>
 const transientRetryAfterByDistro = new Map<string, number>()
 
 function touchDistroState(distro: string): void {
-  const settled = settledEnvironmentByDistro.get(distro)
-  if (settledEnvironmentByDistro.has(distro)) {
-    settledEnvironmentByDistro.delete(distro)
-    settledEnvironmentByDistro.set(distro, settled ?? null)
-  }
+  refreshMapEntry(settledEnvironmentByDistro, distro)
   while (settledEnvironmentByDistro.size > MAX_WSL_GIT_READ_ENVIRONMENT_DISTROS) {
     const oldest = settledEnvironmentByDistro.keys().next().value
     if (oldest === undefined) {

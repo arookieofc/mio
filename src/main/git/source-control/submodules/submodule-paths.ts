@@ -1,6 +1,6 @@
 import * as path from 'node:path'
 
-import { trimBoundedCollection } from '../../../../shared/collections/bounded-collection'
+import { setBoundedMapEntry } from '../../../../shared/collections/bounded-collection'
 import {
   pruneExpiredMapEntries,
   readUnexpiredMapEntry
@@ -36,10 +36,6 @@ function pruneExpiredSubmodulePathsCache(now: number): void {
   pruneExpiredMapEntries(submodulePathsCache, now)
 }
 
-function trimSubmodulePathsCache(): void {
-  trimBoundedCollection(submodulePathsCache, MAX_SUBMODULE_PATHS_CACHE_ENTRIES)
-}
-
 function getCachedSubmodulePaths(cacheKey: string, now: number): string[] | null {
   const cached = readUnexpiredMapEntry(submodulePathsCache, cacheKey, now)
   if (!cached) {
@@ -51,9 +47,12 @@ function getCachedSubmodulePaths(cacheKey: string, now: number): string[] | null
 }
 
 function rememberSubmodulePaths(cacheKey: string, paths: string[], now: number): void {
-  submodulePathsCache.delete(cacheKey)
-  submodulePathsCache.set(cacheKey, { paths, expiresAt: now + SUBMODULE_PATHS_CACHE_TTL_MS })
-  trimSubmodulePathsCache()
+  setBoundedMapEntry(
+    submodulePathsCache,
+    cacheKey,
+    { paths, expiresAt: now + SUBMODULE_PATHS_CACHE_TTL_MS },
+    MAX_SUBMODULE_PATHS_CACHE_ENTRIES
+  )
 }
 
 /** Reject submodule paths that escape the parent worktree. */

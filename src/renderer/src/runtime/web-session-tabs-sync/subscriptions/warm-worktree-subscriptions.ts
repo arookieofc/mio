@@ -4,6 +4,7 @@ import {
 } from '@/lib/window-activity/window-park-visibility'
 import { TERMINAL_WORKTREE_HOT_RETAIN_LIMIT } from '@/components/terminal-pane/parking/retention/terminal-hidden-view-parking'
 import { lastVerifiedRuntimeStatus } from '../../../../../shared/remote-runtime/host-status/runtime-host-status'
+import { refreshMapEntry } from '../../../../../shared/collections/bounded-collection'
 import type { AppState } from '../../../store/types'
 import {
   subscribeAppStoreWithStatuses,
@@ -131,10 +132,8 @@ export function createWarmWorktreeSessionSubscriptions(
       if (!key || !environmentId) {
         return
       }
-      const warm = entries.get(key)
+      const warm = refreshMapEntry(entries, key)
       if (warm) {
-        entries.delete(key)
-        entries.set(key, warm)
         warm.subscription.reconsiderSelected()
       } else {
         const subscription = install(args)

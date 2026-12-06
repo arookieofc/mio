@@ -28,6 +28,14 @@ export function setBoundedMapEntry<K, V>(
   trimBoundedCollection(map, maxEntries)
 }
 
+export function refreshMapEntry<K, V>(map: Map<K, V>, key: K): V | undefined {
+  const value = map.get(key)
+  if (value !== undefined) {
+    setBoundedMapEntry(map, key, value, map.size)
+  }
+  return value
+}
+
 export function addBoundedSetEntry<T>(set: Set<T>, value: T, maxEntries: number): void {
   set.delete(value)
   set.add(value)

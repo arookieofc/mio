@@ -1,6 +1,7 @@
 import { existsSync, readFileSync, rmSync } from 'node:fs'
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
+import { refreshMapEntry } from '../../../shared/collections/bounded-collection'
 import { getSecretStore } from '../../../shared/secure-storage/secret-store'
 import {
   MioCloudSessionStorageRefusedError,
@@ -179,10 +180,8 @@ export function readMioCloudSession(
   if (unsaved) {
     return { status: 'found', session: unsaved.session, persistence: 'memory-only' }
   }
-  const memorySession = memorySessions.get(cacheKey)
+  const memorySession = refreshMapEntry(memorySessions, cacheKey)
   if (memorySession) {
-    memorySessions.delete(cacheKey)
-    memorySessions.set(cacheKey, memorySession)
     return {
       status: 'found',
       session: memorySession.session,

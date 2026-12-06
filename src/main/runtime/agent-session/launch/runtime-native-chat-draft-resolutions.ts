@@ -1,5 +1,5 @@
 import type { RuntimeClientEvent } from '../../../../shared/remote-runtime/session-graph/runtime-client-events'
-import { trimBoundedCollection } from '../../../../shared/collections/bounded-collection'
+import { setBoundedMapEntry } from '../../../../shared/collections/bounded-collection'
 import type {
   RuntimeMobileSessionTabsSnapshot,
   RuntimeNativeChatLaunchDraftResolution
@@ -45,9 +45,7 @@ export class RuntimeNativeChatDraftResolutions {
       return
     }
     const tombstone = { ...owner, ...resolution }
-    this.byTabId.delete(owner.tabId)
-    this.byTabId.set(owner.tabId, tombstone)
-    trimBoundedCollection(this.byTabId, MAX_TOMBSTONES)
+    setBoundedMapEntry(this.byTabId, owner.tabId, tombstone, MAX_TOMBSTONES)
     this.retireFromMobileSnapshot(tombstone)
     this.deps.notifyResolved(owner.tabId, resolution, {
       type: 'nativeChatLaunchDraftResolved',

@@ -1,4 +1,5 @@
 import type { TerminalOutputCadence } from '../../../../../../shared/terminal/stream/terminal-multiplex-flow-control'
+import { trimBoundedCollection } from '../../../../../../shared/collections/bounded-collection'
 import { lastVerifiedRuntimeStatus } from '../../../../../../shared/remote-runtime/host-status/runtime-host-status'
 import { webTerminalPlacementParentTabId } from '@/runtime/hosted-terminals/placement/web-session-terminal-placement'
 import { pairedAgentLaunchInputs } from '@/lib/agent-session/launch/routing/paired-agent-launch-inputs'
@@ -738,13 +739,7 @@ export function createRemoteRuntimePtyTransport(
     if (surfacedErrorMessages.has(message)) {
       return
     }
-    while (surfacedErrorMessages.size >= MAX_SURFACED_TERMINAL_ERRORS) {
-      const oldest = surfacedErrorMessages.values().next().value
-      if (typeof oldest !== 'string') {
-        break
-      }
-      surfacedErrorMessages.delete(oldest)
-    }
+    trimBoundedCollection(surfacedErrorMessages, MAX_SURFACED_TERMINAL_ERRORS - 1)
     surfacedErrorMessages.add(message)
     storedCallbacks.onError?.(localizeWslDistroHoldText(message))
   }
