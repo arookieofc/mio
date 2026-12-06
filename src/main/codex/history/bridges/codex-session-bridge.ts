@@ -1,5 +1,4 @@
-import { lstatSync, readFileSync } from 'node:fs'
-import { access, lstat, mkdir, readlink, rename, rm } from 'node:fs/promises'
+import { access, lstat, mkdir, readFile, readlink, rename, rm } from 'node:fs/promises'
 import { dirname, isAbsolute, join, normalize, relative, sep } from 'node:path'
 import {
   getMioManagedCodexHomePath,
@@ -221,9 +220,9 @@ async function replaceSymlinkSessionBridgeWithHardlink(
 }
 
 /** Keep resume scans coherent until legacy copies can be replaced with links. */
-export function getLegacyCopiedCodexSessionBridgeScanPreference(
+export async function getLegacyCopiedCodexSessionBridgeScanPreference(
   sessionFilePath: string
-): LegacyCopiedCodexSessionBridgeScanPreference | null {
+): Promise<LegacyCopiedCodexSessionBridgeScanPreference | null> {
   const managedSessionsRoot = join(getMioManagedCodexHomePath(), 'sessions')
   const relativePath = relative(managedSessionsRoot, sessionFilePath)
   if (
@@ -234,7 +233,7 @@ export function getLegacyCopiedCodexSessionBridgeScanPreference(
   ) {
     return null
   }
-  const marker = readLegacyCopiedSessionMarker(relativePath)
+  const marker = await readLegacyCopiedSessionMarker(relativePath)
   if (!marker) {
     return null
   }
@@ -242,10 +241,10 @@ export function getLegacyCopiedCodexSessionBridgeScanPreference(
   let targetMatchesMarker = false
   let sourceMatchesMarker = false
   try {
-    targetMatchesMarker = fileStatsMatchMarker(lstatSync(sessionFilePath), marker, 'target')
+    targetMatchesMarker = fileStatsMatchMarker(await lstat(sessionFilePath), marker, 'target')
   } catch {}
   try {
-    sourceMatchesMarker = fileStatsMatchMarker(lstatSync(marker.sourcePath), marker, 'source')
+    sourceMatchesMarker = fileStatsMatchMarker(await lstat(marker.sourcePath), marker, 'source')
   } catch {}
 
   return {
@@ -257,10 +256,12 @@ export function getLegacyCopiedCodexSessionBridgeScanPreference(
   }
 }
 
-function readLegacyCopiedSessionMarker(relativePath: string): LegacyCopiedSessionMarker | null {
+async function readLegacyCopiedSessionMarker(
+  relativePath: string
+): Promise<LegacyCopiedSessionMarker | null> {
   try {
     return parseLegacyCopiedSessionMarker(
-      readFileSync(legacySessionCopyMarkerPath(getMioManagedCodexHomePath(), relativePath), 'utf-8')
+      await readFile(legacySessionCopyMarkerPath(getMioManagedCodexHomePath(), relativePath), 'utf-8')
     )
   } catch {
     return null

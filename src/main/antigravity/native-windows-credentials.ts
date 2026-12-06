@@ -10,9 +10,8 @@ import {
   projectAntigravityWindowsToken
 } from './native-windows-token-decode'
 import {
-  createAntigravityFileCredentialBackend,
-  isAntigravityContainerOrWslHost,
-  isAntigravityFileStorageHost
+  antigravityUsesFileStoreAsync,
+  createAntigravityFileCredentialBackend
 } from './native-file-credentials'
 import type { AntigravityCredentialBackend } from './native-account-service'
 
@@ -121,23 +120,23 @@ export async function writeAntigravityWindowsCredential(contents: string, target
   }
 }
 
-export function isAntigravityWindowsFileHost(env: NodeJS.ProcessEnv): boolean {
+export async function isAntigravityWindowsFileHost(env: NodeJS.ProcessEnv): Promise<boolean> {
   const folded = Object.fromEntries(
     Object.entries(env).map(([key, value]) => [key.toUpperCase(), value])
   )
-  return isAntigravityFileStorageHost(folded) || isAntigravityContainerOrWslHost()
+  return antigravityUsesFileStoreAsync(folded)
 }
 
 export function createAntigravityWindowsCredentialBackend(
   home: string,
-  isFileHost = isAntigravityWindowsFileHost
+  isFileHost: (env: NodeJS.ProcessEnv) => boolean | Promise<boolean> = isAntigravityWindowsFileHost
 ): AntigravityCredentialBackend {
   const file = createAntigravityFileCredentialBackend(
     join(home, '.gemini', 'antigravity-cli', 'antigravity-oauth-token'),
     parseAntigravityWindowsSnapshot
   )
   async function effective() {
-    if (isFileHost(process.env)) {
+    if (await isFileHost(process.env)) {
       return { current: await file.read(), file: true }
     }
     let nativeError: unknown
