@@ -1,3 +1,4 @@
+import { errorMessage as errorText } from '../../errors/error-message'
 import type { PluginHookName } from '../contributions/plugin-hook-contribution'
 import { PLUGIN_HOOK_SPECS } from '../events/plugin-hook-payloads'
 import { isPluginJsonObject } from '../manifest/plugin-json-object'
@@ -23,10 +24,6 @@ export type PluginHookChainInput = {
   /** Plugins listing the hook with `onError: "deny"`: their failure refuses the action. */
   failsClosed?: (pluginKey: string) => boolean
   deadlineMs?: number
-}
-
-function errorText(error: unknown): string {
-  return error instanceof Error ? error.message : String(error)
 }
 
 function withinDeadline<T>(work: Promise<T>, deadlineMs: number, what = 'timed out'): Promise<T> {

@@ -1,3 +1,4 @@
+import { errorMessage as errorText } from '../../shared/errors/error-message'
 import type { WorkerThreadFactory } from '../worker-threads/worker-thread-transport'
 import { WorkerThreadRequestQueue } from '../worker-threads/worker-thread-request-queue'
 import {
@@ -215,8 +216,4 @@ export class ForeignSqliteReaderClient {
       ...query
     }))
   }
-}
-
-function errorText(err: unknown): string {
-  return err instanceof Error ? err.message : String(err)
 }

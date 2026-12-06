@@ -1,3 +1,4 @@
+import { errorMessage as messageOf } from '../../../../shared/errors/error-message'
 import type { AgentSessionWorkspaceSleepResult } from '../../../../shared/agent-session/lifecycle/stopping/agent-session-workspace-sleep'
 import type { SleepingAgentSessionRecord } from '../../../../shared/agent-session/lifecycle/agent-session-resume'
 import {
@@ -64,10 +65,6 @@ const ANSWERED_ENVIRONMENT_FAILURES = new Set([
   'terminal_worktree_sleep_still_live',
   'terminal_worktree_sleep_invalid_response'
 ])
-
-function messageOf(error: unknown): string {
-  return error instanceof Error ? error.message : String(error)
-}
 
 function hasCode(error: unknown): boolean {
   return error instanceof Error && 'code' in error

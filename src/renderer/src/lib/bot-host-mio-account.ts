@@ -2,6 +2,7 @@
 // "Sign <server> in to Mio" per host: the host starts an approve-in-browser sign-in, this window
 // opens its page where that host's own pages open, and the host finishes on its own.
 import { useEffect, useSyncExternalStore } from 'react'
+import { errorMessage as messageOf } from '../../../shared/errors/error-message'
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
 import {
   isMioAccountApprovalPrompt,
@@ -255,8 +256,4 @@ export function cancelBotHostSignIn(hostId: ExecutionHostId): void {
       () => undefined
     )
   }
-}
-
-function messageOf(error: unknown): string {
-  return error instanceof Error ? error.message : String(error)
 }
