@@ -1,7 +1,7 @@
 // One Mio address per Composio project: the "Composio events" hook. Composio sends every bot's
 // events there, and the host hands each call to the bot automation it's for, by the Composio user it
 // names (mio-bot-<id>) and that automation's own filter. Adding a bot never takes another's events.
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { z } from 'zod'
 import { lazyZodSchema } from '../../shared/schema/lazy-zod-schema'
@@ -33,51 +33,48 @@ export class ComposioIngressStore {
     private readonly file = join(dirname(composioKeyEnvelopeFile().path), 'composio-events.json')
   ) {}
 
-  all(): Record<string, ComposioSavedIngress> {
-    if (!existsSync(this.file)) {
-      return {}
-    }
+  async all(): Promise<Record<string, ComposioSavedIngress>> {
     try {
-      return SavedFile.parse(JSON.parse(readFileSync(this.file, 'utf8'))).projects
+      return SavedFile.parse(JSON.parse(await readFile(this.file, 'utf8'))).projects
     } catch {
       return {}
     }
   }
 
-  read(project: string | null): ComposioSavedIngress | null {
-    return project ? (this.all()[project] ?? null) : null
+  async read(project: string | null): Promise<ComposioSavedIngress | null> {
+    return project ? ((await this.all())[project] ?? null) : null
   }
 
   /** The project's ingress whose hook this is, so an older project's calls are still recognised. */
-  byHook(hookId: string): ComposioSavedIngress | null {
-    return Object.values(this.all()).find((entry) => entry.hookId === hookId) ?? null
+  async byHook(hookId: string): Promise<ComposioSavedIngress | null> {
+    return Object.values(await this.all()).find((entry) => entry.hookId === hookId) ?? null
   }
 
   /** The project whose saved hook this is. */
-  projectOfHook(hookId: string): string | null {
-    return Object.entries(this.all()).find(([, entry]) => entry.hookId === hookId)?.[0] ?? null
+  async projectOfHook(hookId: string): Promise<string | null> {
+    return Object.entries(await this.all()).find(([, entry]) => entry.hookId === hookId)?.[0] ?? null
   }
 
   /** `from`'s record becomes `to`'s, unless `to` has its own. */
-  relabel(from: string, to: string): void {
-    const { [from]: moved, ...others } = this.all()
+  async relabel(from: string, to: string): Promise<void> {
+    const { [from]: moved, ...others } = await this.all()
     if (moved && from !== to && !others[to]) {
-      this.save({ ...others, [to]: moved })
+      await this.save({ ...others, [to]: moved })
     }
   }
 
-  write(project: string, ingress: ComposioSavedIngress | null): void {
-    const { [project]: _old, ...others } = this.all()
-    this.save(ingress ? { ...others, [project]: ingress } : others)
+  async write(project: string, ingress: ComposioSavedIngress | null): Promise<void> {
+    const { [project]: _old, ...others } = await this.all()
+    await this.save(ingress ? { ...others, [project]: ingress } : others)
   }
 
-  private save(projects: Record<string, ComposioSavedIngress>): void {
+  private async save(projects: Record<string, ComposioSavedIngress>): Promise<void> {
     if (Object.keys(projects).length === 0) {
-      rmSync(this.file, { force: true })
+      await rm(this.file, { force: true })
       return
     }
-    mkdirSync(dirname(this.file), { recursive: true })
-    writeFileSync(this.file, `${JSON.stringify({ projects })}\n`, { mode: 0o600 })
+    await mkdir(dirname(this.file), { recursive: true })
+    await writeFile(this.file, `${JSON.stringify({ projects })}\n`, { mode: 0o600 })
   }
 }
 
@@ -103,22 +100,24 @@ export type ComposioCallRoute =
   | { kind: 'expired'; accountId: string; app: string }
   | { kind: 'none' }
 
+const composioCallBodySchema = lazyZodSchema(() =>
+  z.object({
+    type: z.string().optional(),
+    metadata: z.object({ user_id: z.string().optional() }).partial().optional(),
+    data: z
+      .object({ id: z.string().optional(), toolkit: z.object({ slug: z.string() }).optional() })
+      .partial()
+      .optional()
+  })
+)
+
 /** Where one call to the ingress goes: a bot's automation, an expired sign-in, or nowhere. */
 export function routeComposioCall(
   automations: readonly Automation[],
   ingress: ComposioIngress,
   call: { headers: Readonly<Record<string, string>>; body: unknown }
 ): ComposioCallRoute {
-  const body = z
-    .object({
-      type: z.string().optional(),
-      metadata: z.object({ user_id: z.string().optional() }).partial().optional(),
-      data: z
-        .object({ id: z.string().optional(), toolkit: z.object({ slug: z.string() }).optional() })
-        .partial()
-        .optional()
-    })
-    .safeParse(call.body).data
+  const body = composioCallBodySchema.safeParse(call.body).data
   if (body?.type === EXPIRED_EVENT) {
     const accountId = body.data?.id
     const app = body.data?.toolkit?.slug
