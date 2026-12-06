@@ -43,6 +43,8 @@ import { useBotsEnabled } from '@/lib/bot-catalog'
 import { StartupWorktreeRefreshStatus } from './worktree-list/listing/StartupWorktreeRefreshStatus'
 import { WorktreeCardsIntroNotice } from './workspace-card/template/WorktreeCardsIntroNotice'
 import {
+  selectAppRailVisible,
+  selectBotsRailPanel,
   selectRailPageHidesWorkspaceList,
   selectWorkspaceListOpen,
   WORKSPACE_LIST_REGION_ID
@@ -100,6 +102,8 @@ function Sidebar({
   const setSidebarWidth = useAppStore((s) => s.setSidebarWidth)
   const repos = useAppStore((s) => s.repos)
   const botsEnabled = useBotsEnabled()
+  const botsPanelSelected = useAppStore(selectBotsRailPanel)
+  const standaloneBots = useAppStore(selectAppRailVisible) && botsEnabled
   const startupWorktreeRefreshCompleted = useAppStore((s) => s.startupWorktreeRefreshCompleted)
   const settings = useAppStore((s) => s.settings)
   const sidebarBody = useAppStore((s) => s.sidebarBody ?? 'sessions')
@@ -193,14 +197,15 @@ function Sidebar({
   const drawerCoversSeam =
     workspaceBoardRenderedOpen || (showAgentDashboard && agentDashboardDrawerOpen)
 
-  useWorkspaceRevealBodyRedirect(sidebarOpen && sidebarBody !== 'workspaces')
+  const worktreeListHidden = sidebarBody !== 'workspaces' || botsPanelSelected
+  useWorkspaceRevealBodyRedirect(sidebarOpen && worktreeListHidden, standaloneBots)
   const projectsFirst = useAppStore((s) => s.sidebarProjectsFirst)
   const setProjectsFirst = useAppStore((s) => s.setSidebarProjectsFirst)
   const sidebarSectionDragSensors = useSensors(
     useSensor(MouseSensor, { activationConstraint: { distance: 4 } }),
     useSensor(TouchSensor, { activationConstraint: { delay: 200, tolerance: 6 } })
   )
-  const botsShown = sidebarBody !== 'agents' && botsEnabled
+  const botsShown = sidebarBody !== 'agents' && botsEnabled && !standaloneBots
   // Projects folds only when Bots is shown, so turning bots off always brings the list back.
   const projectsCollapsed = useAppStore(
     (s) => botsShown && s.collapsedGroups.has(PROJECTS_SECTION_GROUP_KEY)
@@ -208,10 +213,10 @@ function Sidebar({
   const sidebarRef = React.useCallback(
     (node: HTMLDivElement | null) => {
       containerRef.current = node
-      dropOwnerRef(sidebarOpen ? node : null)
+      dropOwnerRef(sidebarOpen && !botsPanelSelected ? node : null)
       setWorkspaceListRegionPresent(node !== null)
     },
-    [containerRef, dropOwnerRef, sidebarOpen]
+    [containerRef, dropOwnerRef, sidebarOpen, botsPanelSelected]
   )
 
   const botsSection = botsShown ? (
@@ -318,7 +323,7 @@ function Sidebar({
           // Hidden rows stay mounted but out of the tab order, pointer and accessibility tree.
           inert={hiddenByRailPage || undefined}
           aria-hidden={hiddenByRailPage || undefined}
-          {...dropHandlers}
+          {...(botsPanelSelected ? {} : dropHandlers)}
         >
           {rowsMounted && (
             <>
@@ -332,10 +337,19 @@ function Sidebar({
                   }
                 }}
               >
-                <SidebarContentViewport>
+                <SidebarContentViewport hidden={botsPanelSelected}>
                   <SidebarNav />
                   {projectsFirst ? [projectsSection, botsSection] : [botsSection, projectsSection]}
                 </SidebarContentViewport>
+                {standaloneBots ? (
+                  <React.Suspense fallback={null}>
+                    <SidebarBotsSection
+                      onOpenBot={closeWorkspaceBoard}
+                      standalone
+                      hidden={!botsPanelSelected}
+                    />
+                  </React.Suspense>
+                ) : null}
                 <SidebarSectionDragOverlay sidebarStyle={leftSidebarStyle} />
               </DndContext>
 
@@ -352,7 +366,7 @@ function Sidebar({
             </>
           )}
 
-          {sidebarOpen && affordance.visible ? (
+          {sidebarOpen && !botsPanelSelected && affordance.visible ? (
             <div
               className={cn(
                 'pointer-events-none absolute inset-2 z-20 flex flex-col items-center justify-center gap-1.5 rounded-md border bg-worktree-sidebar-accent/95 px-4 text-center text-worktree-sidebar-accent-foreground shadow-xs',
