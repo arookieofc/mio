@@ -2,6 +2,7 @@ import type {
   AiVaultListResult,
   AiVaultSubagentListResult
 } from '../../../shared/ai-vault/contracts/ai-vault-types'
+import { setBoundedMapEntry } from '../../../shared/collections/bounded-collection'
 import type { CachedAiVaultSessionTitle } from '../session-titles/session-title-file-reader'
 import type {
   AiVaultSessionTitleRequest,
@@ -193,13 +194,5 @@ export function cacheServiceTitle(
   maxEntries = 4_096
 ): void {
   const key = `${title.agent}\0${title.sessionId}`
-  titleIndex.delete(key)
-  titleIndex.set(key, title)
-  while (titleIndex.size > maxEntries) {
-    const oldest = titleIndex.keys().next().value
-    if (oldest === undefined) {
-      break
-    }
-    titleIndex.delete(oldest)
-  }
+  setBoundedMapEntry(titleIndex, key, title, maxEntries)
 }

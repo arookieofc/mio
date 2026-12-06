@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto'
 
+import { addBoundedSetEntry } from '../../../shared/collections/bounded-collection'
 import { isNewTurnEvent } from '../../../shared/agent-hook-listener/provider-event-routing'
 import {
   parseLegacyNumericPaneKey,
@@ -201,14 +202,6 @@ export abstract class AgentHookServerStatusDisposition extends AgentHookServerCo
   }
 
   protected markPaneClosedForAgentStatus(paneKey: string): void {
-    this.closedAgentStatusPaneKeys.delete(paneKey)
-    this.closedAgentStatusPaneKeys.add(paneKey)
-    while (this.closedAgentStatusPaneKeys.size > CLOSED_AGENT_STATUS_PANE_KEYS_MAX) {
-      const oldest = this.closedAgentStatusPaneKeys.keys().next().value
-      if (oldest === undefined) {
-        break
-      }
-      this.closedAgentStatusPaneKeys.delete(oldest)
-    }
+    addBoundedSetEntry(this.closedAgentStatusPaneKeys, paneKey, CLOSED_AGENT_STATUS_PANE_KEYS_MAX)
   }
 }

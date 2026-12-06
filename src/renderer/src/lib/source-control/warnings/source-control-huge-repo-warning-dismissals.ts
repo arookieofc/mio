@@ -1,3 +1,5 @@
+import { setBoundedMapEntry } from '../../../../../shared/collections/bounded-collection'
+
 // Bound the recent working set independently of visibility-filtered ownership maps.
 export const HUGE_REPO_WARNING_DISMISSAL_MAX_WORKTREES = 1024
 
@@ -24,15 +26,12 @@ function refreshHugeRepoWarningState(
   worktreeId: string,
   state: HugeRepoWarningWorktreeState
 ): void {
-  hugeRepoWarningStateByWorktreeId.delete(worktreeId)
-  hugeRepoWarningStateByWorktreeId.set(worktreeId, state)
-  while (hugeRepoWarningStateByWorktreeId.size > HUGE_REPO_WARNING_DISMISSAL_MAX_WORKTREES) {
-    const oldestWorktreeId = hugeRepoWarningStateByWorktreeId.keys().next().value
-    if (oldestWorktreeId === undefined) {
-      break
-    }
-    hugeRepoWarningStateByWorktreeId.delete(oldestWorktreeId)
-  }
+  setBoundedMapEntry(
+    hugeRepoWarningStateByWorktreeId,
+    worktreeId,
+    state,
+    HUGE_REPO_WARNING_DISMISSAL_MAX_WORKTREES
+  )
 }
 
 export function beginHugeRepoWarningProbe(

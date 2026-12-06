@@ -1,4 +1,5 @@
 import type { AgentGenerationFailureOutput } from '../../text-generation/failures/agent-failure-output'
+import { setBoundedMapEntry } from '../../../shared/collections/bounded-collection'
 
 // Keep full CLI diagnostics local and ephemeral; persist only the sanitized failure badge.
 const MAX_ENTRIES = 32
@@ -13,12 +14,5 @@ export function rememberBranchRenameFailureOutput(
   if (!output) {
     return
   }
-  entriesByWorktreeId.set(worktreeId, output)
-  while (entriesByWorktreeId.size > MAX_ENTRIES) {
-    const oldest = entriesByWorktreeId.keys().next().value
-    if (oldest === undefined) {
-      break
-    }
-    entriesByWorktreeId.delete(oldest)
-  }
+  setBoundedMapEntry(entriesByWorktreeId, worktreeId, output, MAX_ENTRIES)
 }

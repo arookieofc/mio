@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useMountedEffect } from '../../../../hooks/use-mounted-ref'
+import { setBoundedMapEntry } from '../../../../../../src/shared/collections/bounded-collection'
 import type { RpcClient } from '../../../../transport/rpc/rpc-client-contract'
 import {
   GenerationScopedRequestOwner,
@@ -136,15 +137,12 @@ export function useMobileNativeChatFileSearch(args: {
           if (!isCurrentRequest()) {
             return
           }
-          queryCacheRef.current.delete(normalizedQuery)
-          queryCacheRef.current.set(normalizedQuery, { paths, at: Date.now() })
-          while (queryCacheRef.current.size > FILE_SEARCH_QUERY_CACHE_LIMIT) {
-            const oldest = queryCacheRef.current.keys().next().value
-            if (oldest === undefined) {
-              break
-            }
-            queryCacheRef.current.delete(oldest)
-          }
+          setBoundedMapEntry(
+            queryCacheRef.current,
+            normalizedQuery,
+            { paths, at: Date.now() },
+            FILE_SEARCH_QUERY_CACHE_LIMIT
+          )
           setNativeChatFilePaths(paths, normalizedQuery)
         }
         // A failed read answers the query with nothing, uncached, so a caller waiting on it stops waiting.

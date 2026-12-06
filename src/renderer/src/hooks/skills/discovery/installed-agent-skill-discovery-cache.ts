@@ -1,4 +1,5 @@
 import type { SkillDiscoveryResult } from '../../../../../shared/skills/discovery/skills'
+import { setBoundedMapEntry } from '../../../../../shared/collections/bounded-collection'
 
 // Bound runtime/project keys accumulated across long renderer sessions to recent targets.
 export const INSTALLED_AGENT_SKILL_DISCOVERY_CACHE_MAX = 256
@@ -42,18 +43,12 @@ export function writeInstalledAgentSkillDiscoveryCache(
   key: string,
   result: SkillDiscoveryResult
 ): void {
-  cachedDiscoveryByTarget.delete(key)
-  cachedDiscoveryByTarget.set(key, {
-    result,
-    expiresAt: Date.now() + INSTALLED_AGENT_SKILL_DISCOVERY_FRESH_MS
-  })
-  while (cachedDiscoveryByTarget.size > INSTALLED_AGENT_SKILL_DISCOVERY_CACHE_MAX) {
-    const oldestKey = cachedDiscoveryByTarget.keys().next().value
-    if (oldestKey === undefined) {
-      break
-    }
-    cachedDiscoveryByTarget.delete(oldestKey)
-  }
+  setBoundedMapEntry(
+    cachedDiscoveryByTarget,
+    key,
+    { result, expiresAt: Date.now() + INSTALLED_AGENT_SKILL_DISCOVERY_FRESH_MS },
+    INSTALLED_AGENT_SKILL_DISCOVERY_CACHE_MAX
+  )
 }
 
 export function clearInstalledAgentSkillDiscoveryCache(): void {

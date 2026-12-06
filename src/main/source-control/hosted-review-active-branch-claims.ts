@@ -1,4 +1,5 @@
 import { ACTIVE_CLAIM_TTL_MS, MAX_ACTIVE_BRANCHES } from './hosted-review-refresh-pacing'
+import { setBoundedMapEntry } from '../../shared/collections/bounded-collection'
 
 /** Track selection separately from cached answers: active branches earn per-minute pacing (#11532). */
 const activeClaims = new Map<string, number>()
@@ -12,15 +13,7 @@ export function noteActiveClaim(key: string): boolean {
     }
   }
   const wasActive = activeClaims.has(key)
-  activeClaims.delete(key)
-  activeClaims.set(key, now)
-  while (activeClaims.size > MAX_ACTIVE_BRANCHES) {
-    const oldest = activeClaims.keys().next().value
-    if (oldest === undefined) {
-      break
-    }
-    activeClaims.delete(oldest)
-  }
+  setBoundedMapEntry(activeClaims, key, now, MAX_ACTIVE_BRANCHES)
   return !wasActive
 }
 

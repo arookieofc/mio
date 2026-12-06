@@ -6,6 +6,7 @@ import type {
 } from '../../../shared/github/api/rate-limit-types'
 import { isDefaultGitHubHost } from '../../../shared/github/repositories/repository-identity-key'
 import { PrioritySemaphore } from '../../../shared/concurrency/priority-semaphore'
+import { setBoundedMapEntry } from '../../../shared/collections/bounded-collection'
 import { isWslUncPath } from '../../../shared/file-access/wsl-paths'
 import { ghExecFileAsync } from '../../git/command-runner/hosted-cli/gh-exec-file'
 import {
@@ -200,15 +201,7 @@ function rememberScopeProbeFailure(scope: string, failedAt: number): void {
       scopeProbeFailureAtMs.delete(key)
     }
   }
-  scopeProbeFailureAtMs.delete(scope)
-  scopeProbeFailureAtMs.set(scope, failedAt)
-  while (scopeProbeFailureAtMs.size > SCOPE_PROBE_FAILURE_MAX_ENTRIES) {
-    const oldestKey = scopeProbeFailureAtMs.keys().next().value
-    if (oldestKey === undefined) {
-      break
-    }
-    scopeProbeFailureAtMs.delete(oldestKey)
-  }
+  setBoundedMapEntry(scopeProbeFailureAtMs, scope, failedAt, SCOPE_PROBE_FAILURE_MAX_ENTRIES)
 }
 
 function refineBreakerForScope(scope: string): void {

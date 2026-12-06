@@ -4,6 +4,7 @@ import type {
   HostedReviewBranchCacheOptions
 } from './hosted-review-branch-cache-types'
 import type { ExecutionHostId } from '../../shared/execution-host/execution-host'
+import { setBoundedMapEntry } from '../../shared/collections/bounded-collection'
 import type {
   HostedReviewForBranchOutcome,
   HostedReviewInfo
@@ -97,15 +98,7 @@ function isFresh(entry: CacheEntry, headOid: string | null, active: boolean): bo
 }
 
 function storeEntry(key: string, entry: CacheEntry): void {
-  entries.delete(key)
-  entries.set(key, entry)
-  while (entries.size > MAX_ENTRIES) {
-    const oldest = entries.keys().next().value
-    if (oldest === undefined) {
-      break
-    }
-    entries.delete(oldest)
-  }
+  setBoundedMapEntry(entries, key, entry, MAX_ENTRIES)
 }
 
 /** Invalidate after review creation so long negative-cache intervals cannot hide the new review. */

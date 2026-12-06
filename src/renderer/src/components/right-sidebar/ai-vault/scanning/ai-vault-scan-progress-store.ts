@@ -1,4 +1,5 @@
 import { createVoidListeners } from '../../../../../../shared/events/void-listeners'
+import { addBoundedSetEntry } from '../../../../../../shared/collections/bounded-collection'
 import { useCallback, useState, useSyncExternalStore } from 'react'
 import type { AiVaultScanProgress } from '../../../../../../shared/ai-vault/scanning/ai-vault-scan-progress'
 import {
@@ -15,15 +16,7 @@ const { listeners, notify: emit } = createVoidListeners()
 let subscribed = false
 
 function rememberKey(keys: Set<string>, scanKey: string): void {
-  keys.delete(scanKey)
-  keys.add(scanKey)
-  while (keys.size > MAX_PROGRESS_ENTRIES) {
-    const oldest = keys.values().next().value
-    if (oldest === undefined) {
-      break
-    }
-    keys.delete(oldest)
-  }
+  addBoundedSetEntry(keys, scanKey, MAX_PROGRESS_ENTRIES)
 }
 
 function setProgress(scanKey: string, progress: AiVaultScanProgress | null): void {
