@@ -275,7 +275,7 @@ export async function activateBackendRuntime(
       )
   })
 
-  await new ServeReadinessPublisher().publish(readiness, servePublishMode(options))
+  await new ServeReadinessPublisher().publish(readiness, await servePublishMode(options))
   // Background chat-journal maintenance, CI-line watches and runtime release reclaim start once this host is serving.
   chatJournal.serving(runtime)
   await startMiodManagedRuntimeReleases(runtime)

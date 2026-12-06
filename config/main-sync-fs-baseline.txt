@@ -20,7 +20,6 @@
 2 src/main/artifacts/artifact-share-record-store.ts
 1 src/main/bots/bot-look-around-store.ts
 3 src/main/bots/bot-tool-credentials.ts
-1 src/main/bots/bot-tools-claude.ts
 2 src/main/browser-passwords/browser-password-vault-file.ts
 1 src/main/browser/identity/mode/browser-identity-mode-record.ts
 2 src/main/claude-accounts/profiles/claude-profile-homes.ts
@@ -82,7 +81,6 @@
 1 src/main/codex/trust/identity/codex-trust-identity.ts
 1 src/main/codex/trust/toml/config-toml-project-trust.ts
 3 src/main/computer/macos-native/macos-native-provider-paths.ts
-1 src/main/computer/sidecar-transport/sidecar-client.ts
 1 src/main/connector-cloud/connector-turn-outbox-file.ts
 1 src/main/copilot/hook-service.ts
 4 src/main/crash-reporting/capture/appimage-crashpad-handler-exit.ts
@@ -298,7 +296,6 @@
 3 src/main/runtime/rpc/server/runtime-metadata.ts
 2 src/main/runtime/terminal/launch/claude-agent-teams-shim-env.ts
 1 src/main/runtime/workspaces/persisted-surfaces/crew-operations.ts
-1 src/main/server/serve-pairing-output.ts
 1 src/main/speech/model-manager.ts
 2 src/main/speech/stt-gpu-failure-marker.ts
 2 src/main/sqlite/harden-database-files.ts
