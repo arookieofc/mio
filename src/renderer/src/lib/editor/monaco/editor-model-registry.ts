@@ -1,3 +1,4 @@
+import { createListenerSubscription } from '../../../../../shared/events/listener-set'
 import type * as Monaco from 'monaco-editor'
 
 type EditorModelRegistry = Pick<typeof Monaco, 'editor' | 'Uri'>
@@ -18,10 +19,7 @@ export function createEditorModelRegistry(): EditorModelRegistryBridge {
   }
   return {
     get: (): EditorModelRegistry | null => registration?.registry ?? null,
-    subscribe(listener: () => void): () => void {
-      listeners.add(listener)
-      return () => listeners.delete(listener)
-    },
+    subscribe: createListenerSubscription(listeners),
     register(registry: EditorModelRegistry): () => void {
       const next = { registry }
       registration = next

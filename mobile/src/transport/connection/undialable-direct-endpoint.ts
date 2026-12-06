@@ -1,3 +1,4 @@
+import { createListenerSubscription } from '../../../../src/shared/events/listener-set'
 import { abortSignalReason } from '../../../../src/shared/concurrency/abort-signal-reason'
 import { isLinkLocalEndpoint } from '../../../../src/shared/network/link-local-address'
 import type { HostProfile } from '../../host-catalog/host-profile'
@@ -61,10 +62,7 @@ export function createUndialableDirectClient(): RpcClient {
     getState: () => state,
     getReconnectAttempt: () => 0,
     getLastConnectedAt: () => null,
-    onStateChange(listener) {
-      listeners.add(listener)
-      return () => listeners.delete(listener)
-    },
+    onStateChange: createListenerSubscription(listeners),
     notifyForeground: () => {},
     close() {
       if (closed) {

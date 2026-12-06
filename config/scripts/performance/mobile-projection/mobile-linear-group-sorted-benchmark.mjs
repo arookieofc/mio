@@ -1,10 +1,9 @@
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
-import { dirname, resolve } from 'node:path'
 import { performance } from 'node:perf_hooks'
-import { build } from 'esbuild'
 import { buildCounterbalancedSchedule } from '../measurement/counterbalanced-benchmark-schedule.mjs'
+import { createMobileProjectionLoader } from './mobile-projection-loader.mjs'
 
 const baseline = process.argv[2]
 if (!baseline) {
@@ -12,53 +11,8 @@ if (!baseline) {
     'Usage: node config/scripts/performance/mobile-projection/mobile-linear-group-sorted-benchmark.mjs <baseline-ref>'
   )
 }
-async function load(file, contents) {
-  const result = await build({
-    stdin: {
-      contents,
-      sourcefile: resolve(file),
-      loader: 'ts',
-      resolveDir: dirname(resolve(file))
-    },
-    bundle: true,
-    platform: 'node',
-    format: 'esm',
-    write: false,
-    logLevel: 'silent',
-    tsconfigRaw: {},
-    plugins: [
-      {
-        name: 'theme-only',
-        setup(bundler) {
-          bundler.onResolve({ filter: /mobile-tasks-dependencies$/ }, () => ({
-            path: resolve('mobile/src/theme/mobile-theme.ts')
-          }))
-          const relocatedImports = new Map([
-            [
-              resolve('mobile/src/tasks/mobile-tasks-hosted-review'),
-              resolve('mobile/src/tasks/hosted-review/mobile-tasks-hosted-review.ts')
-            ],
-            [
-              resolve('mobile/src/tasks/mobile-tasks-item-mapping'),
-              resolve('mobile/src/tasks/item-detail/mobile-tasks-item-mapping.ts')
-            ]
-          ])
-          bundler.onResolve({ filter: /^\./ }, (args) => {
-            if (args.importer !== resolve(originalFile)) {
-              return
-            }
-            const target = relocatedImports.get(resolve(args.resolveDir, args.path))
-            return target ? { path: target } : undefined
-          })
-        }
-      }
-    ]
-  })
-  return await import(
-    `data:text/javascript;base64,${Buffer.from(result.outputFiles[0].text).toString('base64')}`
-  )
-}
 const originalFile = 'mobile/src/tasks/mobile-tasks-reviewer-linear.ts'
+const load = createMobileProjectionLoader(originalFile)
 const file = 'mobile/src/tasks/item-detail/mobile-tasks-reviewer-linear.ts'
 const original = await load(
   originalFile,

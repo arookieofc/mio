@@ -1,3 +1,5 @@
+import { createListenerSubscription } from '../../../../../../src/shared/events/listener-set'
+
 /** Whether the composer previews sending the head queued card; only the head row subscribes. */
 export type MobileQueuedHeadLight = {
   get: () => boolean
@@ -17,9 +19,6 @@ export function createMobileQueuedHeadLight(): MobileQueuedHeadLight {
         listeners.forEach((listener) => listener())
       }
     },
-    subscribe: (listener) => {
-      listeners.add(listener)
-      return () => listeners.delete(listener)
-    }
+    subscribe: createListenerSubscription(listeners)
   }
 }

@@ -1,3 +1,4 @@
+import { createListenerSubscription } from '../../../src/shared/events/listener-set'
 import type { AppUpdatePreferences, KnownAppUpdate } from '../storage/app-update-preferences'
 import { EMPTY_APP_UPDATE_PREFERENCES } from '../storage/app-update-preferences'
 import type { AppUpdateSource } from './app-update-source'
@@ -196,9 +197,6 @@ export function createAppUpdateChecker(deps: AppUpdateCheckerDeps) {
     checkNow,
     dismiss,
     getSnapshot: (): AppUpdateState => snapshot,
-    subscribe(listener: () => void): () => void {
-      listeners.add(listener)
-      return () => listeners.delete(listener)
-    }
+    subscribe: createListenerSubscription(listeners)
   }
 }
