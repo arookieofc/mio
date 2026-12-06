@@ -279,8 +279,7 @@
 1 src/main/providers/shell-launch/macos/tcc-login-shell.ts
 3 src/main/providers/shell-launch/windows/powershell-executable.ts
 1 src/main/providers/shell-launch/windows/windows-interactive-login-spawn.ts
-4 src/main/pty/history/fish-history-session.ts
-4 src/main/pty/history/terminal-history-deletion.ts
+3 src/main/pty/history/terminal-history-deletion.ts
 2 src/main/pty/history/terminal-history-paths.ts
 5 src/main/pty/history/terminal-history.ts
 1 src/main/pty/process-retirement/posix-pty-process-table.ts
@@ -337,7 +336,7 @@
 5 src/main/ssh/config/ssh-config-include-expander.ts
 1 src/main/ssh/config/ssh-config-parser.ts
 1 src/main/ssh/config/ssh-g-config-resolution.ts
-3 src/main/ssh/system-transport/ssh-control-socket.ts
+2 src/main/ssh/system-transport/ssh-control-socket.ts
 3 src/main/ssh/system-transport/system-ssh-binary.ts
 1 src/main/startup/diagnostics/startup-diagnostics.ts
 1 src/main/startup/linux-runtime/linux-rttime-limit.ts

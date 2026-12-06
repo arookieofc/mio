@@ -3,7 +3,7 @@ import { existsSync, mkdirSync, renameSync } from 'node:fs'
 import { readdir } from 'node:fs/promises'
 import { removeHostTree } from '../../filesystem/host-tree-removal'
 import { deleteFishHistoryFile, resolveFishHistoryDir } from './fish-history-session'
-import { readHistoryMeta } from './terminal-history'
+import { readHistoryMeta, readHistoryMetaAsync } from './terminal-history'
 import {
   getHistoryRoot,
   listWslHistoryRoots,
@@ -14,6 +14,7 @@ import { deleteWslFishHistoryFile } from '../../wsl/history/wsl-fish-history-cle
 import { deferUntilWslDistroRunning } from '../../wsl/discovery/wsl-background-distro-gate'
 
 const pendingHistoryTreeRemovals = new Map<string, Promise<void>>()
+const pendingFishHistoryDeletions = new Set<Promise<unknown>>()
 export const MAX_PENDING_HISTORY_TREE_REMOVALS = 64
 // Retry transient failures such as Windows EBUSY without polling a stuck tree indefinitely.
 export const HISTORY_TREE_REMOVAL_RETRY_DELAYS_MS = [30_000, 120_000]
@@ -143,9 +144,7 @@ function tombstoneHistoryTree(dir: string, historyRoot: string): string | null {
   }
   const pendingRoot = getPendingDeleteRoot(historyRoot)
   try {
-    if (!existsSync(pendingRoot)) {
-      mkdirSync(pendingRoot, { recursive: true })
-    }
+    mkdirSync(pendingRoot, { recursive: true })
     const tombstone = join(
       pendingRoot,
       `${basename(dir)}.${Date.now()}.${Math.random().toString(16).slice(2)}`
@@ -196,23 +195,25 @@ function scheduleHistoryTreeRemoval(dir: string, wslDistro?: string): void {
   let removalSucceeded = false
   let awaitingDistro = false
   const cleanupDistro = wslDistroByTombstone.get(dir)
-  const meta = cleanupDistro ? readHistoryMeta(dir) : null
-  const cleanup =
-    cleanupDistro && meta?.fishSession
-      ? // Missing fish must not block removal of the other history files.
-        deleteWslFishHistoryFile(cleanupDistro, meta.fishSession).catch((err: unknown) => {
-          console.warn(
-            `[pty:history] Failed to delete WSL fish history: ${err instanceof Error ? err.message : String(err)}`
-          )
-          return undefined
-        })
-      : null
   const removal = (
-    cleanup
-      ? cleanup.then((outcome) => {
-          // meta.json is the only record of the guest-side file; retain it while its distro is stopped.
-          awaitingDistro = outcome === 'distro-stopped'
-          return awaitingDistro ? undefined : removeHostTree(dir)
+    cleanupDistro
+      ? readHistoryMetaAsync(dir).then((meta) => {
+          if (!meta?.fishSession) {
+            return removeHostTree(dir)
+          }
+          // Missing fish must not block removal of the other history files.
+          return deleteWslFishHistoryFile(cleanupDistro, meta.fishSession)
+            .catch((err: unknown) => {
+              console.warn(
+                `[pty:history] Failed to delete WSL fish history: ${err instanceof Error ? err.message : String(err)}`
+              )
+              return undefined
+            })
+            .then((outcome) => {
+              // meta.json is the only record of the guest-side file; retain it while its distro is stopped.
+              awaitingDistro = outcome === 'distro-stopped'
+              return awaitingDistro ? undefined : removeHostTree(dir)
+            })
         })
       : removeHostTree(dir)
   )
@@ -255,10 +256,13 @@ export function scheduleWorktreeHistoryTreeDeletion(dir: string, historyRoot: st
   const wslDistro = wslDistroForHistoryRoot(historyRoot)
   if (meta?.fishSession && !wslDistro) {
     // Old metadata lacks the spawn-time directory; fall back to this process's fish data dir.
-    deleteFishHistoryFile(meta.fishSession, [
+    const fishDeletion = deleteFishHistoryFile(meta.fishSession, [
       ...(meta.fishHistoryDir ? [meta.fishHistoryDir] : []),
       resolveFishHistoryDir()
-    ])
+    ]).finally(() => {
+      pendingFishHistoryDeletions.delete(fishDeletion)
+    })
+    pendingFishHistoryDeletions.add(fishDeletion)
   }
   const tombstone = tombstoneHistoryTree(dir, historyRoot)
   if (!tombstone) {
@@ -285,6 +289,7 @@ export function cancelPendingHistoryTreeRemovalRetries(): void {
   historyRemovalQueues.clear()
   // Held test removals must not leave the next test's flush waiting forever.
   pendingHistoryTreeRemovals.clear()
+  pendingFishHistoryDeletions.clear()
   for (const timer of historyTreeRemovalRetryTimers.values()) {
     clearTimeout(timer)
   }
@@ -304,6 +309,7 @@ export async function flushPendingWorktreeHistoryDeletions(): Promise<void> {
     }
     const outstanding = [
       ...pendingHistoryTreeRemovals.values(),
+      ...pendingFishHistoryDeletions,
       ...[...historyRemovalQueues.values()].flatMap((queue) => (queue.refill ? [queue.refill] : []))
     ]
     if (outstanding.length === 0) {

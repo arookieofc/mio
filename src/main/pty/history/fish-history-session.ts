@@ -1,4 +1,4 @@
-import { lstatSync, readdirSync, rmSync } from 'node:fs'
+import { lstat, readdir, rm } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { isAbsolute, join } from 'node:path'
 
@@ -38,12 +38,12 @@ export function resolveFishHistoryDir(env: NodeJS.ProcessEnv = process.env): str
   return join(dataHome, 'fish')
 }
 
-function removeHistoryFile(path: string): boolean {
+async function removeHistoryFile(path: string): Promise<boolean> {
   try {
-    if (!lstatSync(path).isFile()) {
+    if (!(await lstat(path)).isFile()) {
       return false
     }
-    rmSync(path)
+    await rm(path)
     return true
   } catch {
     return false
@@ -51,24 +51,27 @@ function removeHistoryFile(path: string): boolean {
 }
 
 /** Check both spawn-time and current history directories when their environments differ. */
-export function deleteFishHistoryFile(session: string, dirs: Iterable<string>): boolean {
+export async function deleteFishHistoryFile(
+  session: string,
+  dirs: Iterable<string>
+): Promise<boolean> {
   if (!isSafeFishHistorySession(session)) {
     return false
   }
   let removed = false
   for (const dir of new Set(dirs)) {
-    removed = removeHistoryFile(join(dir, `${session}_history`)) || removed
+    removed = (await removeHistoryFile(join(dir, `${session}_history`))) || removed
   }
   return removed
 }
 
 /** Age guards protect post-snapshot workspaces; an empty live set may mean failed hydration. */
-export function sweepOrphanedFishHistoryFiles(
+export async function sweepOrphanedFishHistoryFiles(
   liveWorktreeHashes: ReadonlySet<string>,
   dirs: Iterable<string>,
   minAgeMs = 0,
   now = Date.now()
-): number {
+): Promise<number> {
   if (liveWorktreeHashes.size === 0) {
     return 0
   }
@@ -76,7 +79,7 @@ export function sweepOrphanedFishHistoryFiles(
   for (const dir of new Set(dirs)) {
     let entries: string[]
     try {
-      entries = readdirSync(dir)
+      entries = await readdir(dir)
     } catch {
       continue
     }
@@ -86,10 +89,10 @@ export function sweepOrphanedFishHistoryFiles(
         continue
       }
       const path = join(dir, entry)
-      if (minAgeMs > 0 && !isOlderThan(path, minAgeMs, now)) {
+      if (minAgeMs > 0 && !(await isOlderThan(path, minAgeMs, now))) {
         continue
       }
-      if (removeHistoryFile(path)) {
+      if (await removeHistoryFile(path)) {
         removed += 1
       }
     }
@@ -98,9 +101,9 @@ export function sweepOrphanedFishHistoryFiles(
 }
 
 /** Treats an unreadable file as too young: never delete on a failed stat. */
-function isOlderThan(path: string, minAgeMs: number, now: number): boolean {
+async function isOlderThan(path: string, minAgeMs: number, now: number): Promise<boolean> {
   try {
-    return now - lstatSync(path).mtimeMs >= minAgeMs
+    return now - (await lstat(path)).mtimeMs >= minAgeMs
   } catch {
     return false
   }
