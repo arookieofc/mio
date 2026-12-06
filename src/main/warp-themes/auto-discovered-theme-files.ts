@@ -69,7 +69,7 @@ async function directoryHasThemeFileCandidate(
 export async function filesFromAutoDirectories(
   budget?: PreviewOperationBudget
 ): Promise<ThemeSourceSelection> {
-  const directories = getWarpThemeDirectories()
+  const directories = await getWarpThemeDirectories()
   const mergedFiles: ThemeFileCandidate[] = []
   const seenFilePaths = new Set<string>()
   const skippedFiles: WarpThemeImportSkippedFile[] = []

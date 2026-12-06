@@ -1,5 +1,5 @@
-import { readdirSync } from 'node:fs'
 import type { Dirent } from 'node:fs'
+import { readdir } from 'node:fs/promises'
 import { homedir, platform } from 'node:os'
 import path from 'node:path'
 import { sortDirectoryEntriesByName } from './directory-entry-order'
@@ -17,13 +17,13 @@ const WARP_CHANNELS = [
   }
 ]
 
-function readDirectoryEntries(
+async function readDirectoryEntries(
   directoryPath: string,
   include: (entry: Dirent) => boolean
-): Dirent[] {
+): Promise<Dirent[]> {
   try {
     return sortDirectoryEntriesByName(
-      readdirSync(directoryPath, { withFileTypes: true }).filter(include)
+      (await readdir(directoryPath, { withFileTypes: true })).filter(include)
     )
   } catch {
     return []
@@ -56,21 +56,22 @@ function warpThemeDirectoriesFromDataHomes(
   return directories
 }
 
-function getMacWarpThemeDirectories(home: string): string[] {
+async function getMacWarpThemeDirectories(home: string): Promise<string[]> {
   const pathImpl = path.posix
+  const discovered = await readDirectoryEntries(
+    home,
+    (entry) => entry.isDirectory() && entry.name.startsWith('.warp')
+  )
   return warpThemeDirectoriesFromDataHomes(
     [
       ...WARP_CHANNELS.map((channel) => pathImpl.join(home, channel.macName)),
-      ...readDirectoryEntries(
-        home,
-        (entry) => entry.isDirectory() && entry.name.startsWith('.warp')
-      ).map((entry) => pathImpl.join(home, entry.name))
+      ...discovered.map((entry) => pathImpl.join(home, entry.name))
     ],
     pathImpl
   )
 }
 
-function getLinuxWarpThemeDirectories(home: string): string[] {
+async function getLinuxWarpThemeDirectories(home: string): Promise<string[]> {
   const pathImpl = path.posix
   const xdgDataHome = process.env.XDG_DATA_HOME
   // XDG_DATA_HOME must be absolute or discovery depends on Mio's launch directory.
@@ -78,20 +79,21 @@ function getLinuxWarpThemeDirectories(home: string): string[] {
     xdgDataHome && pathImpl.isAbsolute(xdgDataHome)
       ? xdgDataHome
       : pathImpl.join(home, '.local', 'share')
+  const discovered = await readDirectoryEntries(
+    dataHome,
+    (entry) =>
+      entry.isDirectory() && (entry.name === 'warp-terminal' || entry.name.startsWith('warp-'))
+  )
   return warpThemeDirectoriesFromDataHomes(
     [
       ...WARP_CHANNELS.map((channel) => pathImpl.join(dataHome, channel.linuxName)),
-      ...readDirectoryEntries(
-        dataHome,
-        (entry) =>
-          entry.isDirectory() && (entry.name === 'warp-terminal' || entry.name.startsWith('warp-'))
-      ).map((entry) => pathImpl.join(dataHome, entry.name))
+      ...discovered.map((entry) => pathImpl.join(dataHome, entry.name))
     ],
     pathImpl
   )
 }
 
-function getWindowsWarpThemeDirectories(home: string): string[] {
+async function getWindowsWarpThemeDirectories(home: string): Promise<string[]> {
   const appData = process.env.APPDATA || home
   const warpAppData = path.win32.join(appData, 'warp')
   const directories: string[] = []
@@ -104,7 +106,7 @@ function getWindowsWarpThemeDirectories(home: string): string[] {
       path.win32
     )
   }
-  for (const entry of readDirectoryEntries(warpAppData, (entry) => entry.isDirectory())) {
+  for (const entry of await readDirectoryEntries(warpAppData, (entry) => entry.isDirectory())) {
     addDedupeDirectory(
       directories,
       seenDirectories,
@@ -115,7 +117,7 @@ function getWindowsWarpThemeDirectories(home: string): string[] {
   return directories
 }
 
-export function getWarpThemeDirectories(): string[] {
+export async function getWarpThemeDirectories(): Promise<string[]> {
   const home = homedir()
   const plat = platform()
 
