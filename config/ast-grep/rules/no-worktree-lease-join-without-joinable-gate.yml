@@ -1,0 +1,86 @@
+# Upstream #57099 (2026-12-04) let renderer change-driven refreshes join an
+# in-flight detected-worktree listing. A joined flight could have started
+# before the change's metadata write, so its stale listing landed over the
+# fresh state the change demanded (#57424 reverted the offload wholesale the
+# same day; #57454 re-landed it an hour later). #57454's renderer half has
+# two pieces: change-driven fetchWorktrees calls pass forceFresh so they
+# start their own flight, and the refresh lease registry demotes compatible
+# in-flight invocations (candidate.joinable = false) when a fresh acquire
+# arrives, with the join search gated on candidate.joinable so later
+# non-fresh joiners cannot share a pre-change flight either. This rule
+# guards the registry: an acquire with a requestsAreCompatible join search
+# must keep both halves — the demotion write and the join gate; dropping
+# either one reopens the stale-join hole. The fetch-options half is
+# deliberately not pattern-matched: many fetchWorktrees callers
+# legitimately join in-flight listings, and suppressRemoteLineageRefresh
+# has forceFresh-less uses upstream left alone. Complements
+# no-stale-worktree-catalog-offload, which guards the main-side offload
+# vocabulary. The TSX document below mirrors the TypeScript one; keep them
+# in sync.
+id: no-worktree-lease-join-without-joinable-gate
+language: typescript
+severity: error
+message: 'A joined detected-worktree refresh lease can share a provider listing that started before the change which triggered the refresh, so the stale listing overwrites fresh worktree state (upstream #57424 reverted the #57099 offload for exactly this; #57454 re-landed it with the joinable gate). A fresh acquire must demote compatible in-flight invocations (candidate.joinable = false) and the join search must gate on candidate.joinable — keep both halves of the #57454 fix.'
+note: 'If this registry genuinely does not need to shield fresh acquires from pre-change flights, add `// ast-grep-ignore: no-worktree-lease-join-without-joinable-gate -- <reason>` above the function.'
+files:
+  - src/renderer/**
+ignores:
+  - '**/*.test.*'
+  - '**/*.test-fixtures.*'
+  - '**/*.test-support.*'
+
+rule:
+  all:
+    - any:
+        - kind: function_declaration
+          has:
+            field: name
+            regex: '^acquire$'
+        - kind: variable_declarator
+          has:
+            field: name
+            regex: '^acquire$'
+    - has:
+        regex: 'requestsAreCompatible'
+    - has:
+        regex: '\.find\('
+    - not:
+        all:
+          - has:
+              regex: 'candidate\.joinable'
+          - has:
+              regex: 'candidate\.joinable = false'
+---
+id: no-worktree-lease-join-without-joinable-gate-tsx
+language: tsx
+severity: error
+message: 'A joined detected-worktree refresh lease can share a provider listing that started before the change which triggered the refresh, so the stale listing overwrites fresh worktree state (upstream #57424 reverted the #57099 offload for exactly this; #57454 re-landed it with the joinable gate). A fresh acquire must demote compatible in-flight invocations (candidate.joinable = false) and the join search must gate on candidate.joinable — keep both halves of the #57454 fix.'
+note: 'If this registry genuinely does not need to shield fresh acquires from pre-change flights, add `// ast-grep-ignore: no-worktree-lease-join-without-joinable-gate-tsx -- <reason>` above the function.'
+files:
+  - src/renderer/**
+ignores:
+  - '**/*.test.*'
+  - '**/*.test-fixtures.*'
+  - '**/*.test-support.*'
+
+rule:
+  all:
+    - any:
+        - kind: function_declaration
+          has:
+            field: name
+            regex: '^acquire$'
+        - kind: variable_declarator
+          has:
+            field: name
+            regex: '^acquire$'
+    - has:
+        regex: 'requestsAreCompatible'
+    - has:
+        regex: '\.find\('
+    - not:
+        all:
+          - has:
+              regex: 'candidate\.joinable'
+          - has:
+              regex: 'candidate\.joinable = false'
