@@ -1,4 +1,3 @@
-import type { JournalWriterCommit } from '../../native-chat/agent-session-journal/journal-writer-changes'
 // A finished call's PR obligations, saved in the transaction that commits the call, so a crash
 // between the call and its verification loses nothing and nothing older is ever replayed.
 
@@ -6,36 +5,27 @@ import type { AgentJournalItemBody } from '../../../shared/agent-session/journal
 import type { JournalRow } from '../../native-chat/agent-session-journal/durable-rows/journal-row-schema'
 import type { SqliteRow } from '../../sqlite/sqlite-statement'
 import type Database from '../../sqlite/sync-database'
-import type { GitPushUpdate } from './git-push-update-lines'
 import {
   finishedShellCall,
   pullRequestsOpenedByCall,
-  pushUpdatesByCall,
-  type PRChatOpened
+  pushUpdatesByCall
 } from './pr-chat-action-recorder'
+import type { PRPendingActionRow, PRPendingObligation } from './pr-pending-action-helpers'
 import { numberColumn, textColumn } from './pr-watch-sqlite-columns'
 import { hasPRChatActionFrom } from './pr-watch-tables'
+
+export {
+  finishesPRActionCall,
+  openPRPendingObligations,
+  prPendingActionKey,
+  type PRPendingActionRow,
+  type PRPendingObligation
+} from './pr-pending-action-helpers'
 
 /** Workspace and repository resolution may still succeed until then. */
 export const PR_ACTION_RESOLVE_WINDOW_MS = 24 * 60 * 60_000
 /** A push's PR-head check: git's two minutes, plus three for GitHub to show the push. */
 export const PR_ACTION_VERIFY_WINDOW_MS = 5 * 60_000
-
-/** `done`: verified (its action already saved) or terminal; the row ends when all are. */
-export type PRPendingObligation = (
-  | { kind: 'opened'; target: PRChatOpened }
-  | { kind: 'pushed'; target: { branch: string }; evidence: Omit<GitPushUpdate, 'branch'> }
-) & { done?: true }
-
-export type PRPendingActionRow = {
-  chatId: string
-  anchor: { itemId: string; revision: number }
-  obligations: PRPendingObligation[]
-  finishedAt: number
-  resolveDeadlineAt: number
-  verifyDeadlineAt: number
-  attempts: number
-}
 
 type ItemWrite = { itemId: string; revision: number; body: AgentJournalItemBody }
 
@@ -53,16 +43,6 @@ function liveItemWrites(rows: readonly JournalRow[]): ItemWrite[] {
       ? row.mutations.flatMap((mutation) => (mutation.kind === 'item' ? [mutation] : []))
       : []
   })
-}
-
-/** A committed batch that finished a call, so it may have captured work to resume. */
-export function finishesPRActionCall(commit: JournalWriterCommit | undefined): boolean {
-  return (
-    commit?.publication?.items.some(
-      ({ body }) =>
-        body.kind === 'tool-call' && (body.state === 'completed' || body.state === 'failed')
-    ) === true
-  )
 }
 
 /** The call's obligations: each PR it created and each ref its own output says it updated. */
@@ -251,13 +231,4 @@ export function deletePRPendingAction(db: Database.Database, row: PRPendingActio
     row.chatId,
     row.anchor.itemId
   )
-}
-
-export function openPRPendingObligations(row: PRPendingActionRow): number[] {
-  return row.obligations.flatMap((obligation, index) => (obligation.done ? [] : [index]))
-}
-
-/** The key due reads exclude a running row by. */
-export function prPendingActionKey(row: PRPendingActionRow): string {
-  return `${row.chatId}\0${row.anchor.itemId}`
 }

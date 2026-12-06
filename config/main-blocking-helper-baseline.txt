@@ -429,10 +429,7 @@
 3 src/main/git/worktrees/content-paths/worktree-shared-directories.ts
 1 src/main/github/accounts/account-binding-required-host.ts
 1 src/main/github/client/fetch/repo-slug-upstream.ts
-17 src/main/github/pr-watch/pr-head-evaluation.ts
-3 src/main/github/pr-watch/pr-pending-actions.ts
 1 src/main/github/pr-watch/pr-push-remote-resolution.ts
-18 src/main/github/pr-watch/pr-watch-storage.ts
 3 src/main/github/pr-watch/pr-watch-tables.ts
 1 src/main/github/repositories/github-api-repository-remote-probe.ts
 1 src/main/github/repositories/github-enterprise-repository.ts

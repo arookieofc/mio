@@ -1,4 +1,4 @@
-import { prWatchStorage } from '../../../github/pr-watch/pr-watch-storage'
+import { prWatchStorage } from '../../../github/pr-watch/pr-watch-storage-client'
 // Owns the host's CI-line watches apart from the chat host: they start once startup settles, so a
 // PR is watched whether or not any chat was opened.
 
