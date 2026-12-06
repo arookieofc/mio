@@ -1,4 +1,4 @@
-import { existsSync } from 'node:fs'
+import { access } from 'node:fs/promises'
 import { spawnWorkerThread } from '../../worker-threads/worker-thread-spawn'
 import type { WorkerRequestTransport } from '../../worker-threads/worker-thread-transport'
 import {
@@ -26,12 +26,16 @@ export type PluginSourceTranspileWorker = Omit<WorkerRequestTransport, 'removeAl
 
 const WORKER_ENTRY_FILENAME = 'plugin-source-transpile-worker-entry.js'
 
-function defaultWorkerFactory(): PluginSourceTranspileWorker {
+async function defaultWorkerFactory(): Promise<PluginSourceTranspileWorker> {
   const path = resolveWorkerThreadEntryPath(
     currentWorkerEntryLayout(__dirname),
     WORKER_ENTRY_FILENAME
   )
-  if (!existsSync(path)) {
+  const exists = await access(path).then(
+    () => true,
+    () => false
+  )
+  if (!exists) {
     throw new Error(`plugin source transpile worker entry not found: ${path}`)
   }
   return spawnWorkerThread(path, { name: 'mio-plugin-transpile' })
@@ -43,7 +47,10 @@ function defaultWorkerFactory(): PluginSourceTranspileWorker {
  * budget starts once the worker reports ready, so cold start does not count against a file.
  */
 export function createPluginSourceTranspileClient(
-  options: { createWorker?: () => PluginSourceTranspileWorker; budgetMs?: number } = {}
+  options: {
+    createWorker?: () => PluginSourceTranspileWorker | Promise<PluginSourceTranspileWorker>
+    budgetMs?: number
+  } = {}
 ): PluginSourceTranspile {
   const createWorker = options.createWorker ?? defaultWorkerFactory
   const budgetMs = options.budgetMs ?? PLUGIN_SOURCE_MODULE_BUDGET_MS
@@ -52,21 +59,20 @@ export function createPluginSourceTranspileClient(
   let nextId = 0
   let queue: Promise<unknown> = Promise.resolve()
 
-  const runOne = (request: PluginSourceTranspileRequest): Promise<PluginSourceTranspiled> =>
-    new Promise((resolve) => {
-      let active: PluginSourceTranspileWorker
-      try {
-        if (!worker) {
-          worker = createWorker()
-          workerReady = false
-        }
-        active = worker
-        // Why unref: an idle warm worker must not keep the process alive at quit.
-        active.unref()
-      } catch (error) {
-        resolve({ ok: false, message: error instanceof Error ? error.message : String(error) })
-        return
+  const runOne = async (request: PluginSourceTranspileRequest): Promise<PluginSourceTranspiled> => {
+    let active: PluginSourceTranspileWorker
+    try {
+      if (!worker) {
+        worker = await createWorker()
+        workerReady = false
       }
+      active = worker
+      // Why unref: an idle warm worker must not keep the process alive at quit.
+      active.unref()
+    } catch (error) {
+      return { ok: false, message: error instanceof Error ? error.message : String(error) }
+    }
+    return new Promise((resolve) => {
       const finish = (result: PluginSourceTranspiled, discardWorker: boolean): void => {
         clearTimeout(timer)
         active.off('message', onMessage)
@@ -114,6 +120,7 @@ export function createPluginSourceTranspileClient(
       active.on('exit', onFailure)
       active.postMessage(request)
     })
+  }
 
   return (relativePath, source) => {
     const request = { id: (nextId += 1), relativePath, source }

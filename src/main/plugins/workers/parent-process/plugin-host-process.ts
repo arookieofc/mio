@@ -1,5 +1,5 @@
 import { fork, type ChildProcess } from 'node:child_process'
-import { existsSync } from 'node:fs'
+import { access } from 'node:fs/promises'
 import { join } from 'node:path'
 import {
   PLUGIN_WORKER_INVOKE_TIMEOUT_MS,
@@ -32,10 +32,18 @@ const PLUGIN_WORKER_EVENT_TIMEOUT_MS = 5 * 60_000
 const PLUGIN_WORKER_MAX_PENDING_EVENTS = 64
 
 /** Fork the unpacked entry because Node cannot execute inside app.asar. */
-export function resolvePluginHostEntryPath(appPath: string, isPackaged: boolean): string {
+export async function resolvePluginHostEntryPath(
+  appPath: string,
+  isPackaged: boolean
+): Promise<string> {
   const basePath = isPackaged ? appPath.replace('app.asar', 'app.asar.unpacked') : appPath
   const directEntryPath = join(basePath, 'plugin-host-entry.js')
-  if (existsSync(directEntryPath)) {
+  if (
+    await access(directEntryPath).then(
+      () => true,
+      () => false
+    )
+  ) {
     return directEntryPath
   }
   return join(basePath, 'out', 'main', 'plugin-host-entry.js')
