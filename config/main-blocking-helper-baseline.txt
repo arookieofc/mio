@@ -141,7 +141,7 @@
 1 src/main/claude/child-process/claude-agent-sdk-process-spawn.ts
 1 src/main/claude/claude-stream-json-connection.ts
 1 src/main/claude/configuration/claude-diff-panel-auto-open.ts
-13 src/main/claude/configuration/claude-folder-trust-file.ts
+12 src/main/claude/configuration/claude-folder-trust-file.ts
 1 src/main/claude/configuration/claude-in-chrome-default.ts
 1 src/main/claude/configuration/claude-rejected-api-key.ts
 1 src/main/claude/conversation-naming/claude-naming-invocation.ts
@@ -633,7 +633,7 @@
 2 src/main/miod/credentials/miod-secret-store-startup.ts
 3 src/main/miod/credentials/miod-secret-store.ts
 3 src/main/miod/daemon/miod-daemon-supervision.ts
-7 src/main/miod/diagnostics/miod-health.ts
+6 src/main/miod/diagnostics/miod-health.ts
 1 src/main/miod/diagnostics/miod-observability.ts
 2 src/main/miod/host-lifecycle/idle-exit/miod-idle-stop-record.ts
 10 src/main/miod/host-lifecycle/idle-exit/miod-managed-idle-exit-host.ts
@@ -777,9 +777,7 @@
 1 src/main/persistence/moving-wsl-projects/cutover-recovery/wsl-move-cutover-journal.ts
 1 src/main/persistence/moving-wsl-projects/cutover-recovery/wsl-move-owed-host-aborts.ts
 13 src/main/persistence/moving-wsl-projects/desktop-state/wsl-move-orchestration-history-rewrite.ts
-1 src/main/persistence/moving-wsl-projects/execution/wsl-move-driver-transfer.ts
 1 src/main/persistence/moving-wsl-projects/orchestration/wsl-move-orchestrator-store.ts
-1 src/main/persistence/moving-wsl-projects/wsl-move-driver.ts
 1 src/main/persistence/preferences/active-view-preference.ts
 5 src/main/persistence/profile-state/access/profile-state-access-identity.ts
 26 src/main/persistence/profile-state/access/profile-state-access-owner.ts
@@ -905,7 +903,7 @@
 5 src/main/rate-limits/providers/claude/claude-oauth-credentials.ts
 8 src/main/rate-limits/providers/codex/codex-fetcher.ts
 4 src/main/rate-limits/providers/codex/codex-rpc-rate-limit-probe.ts
-4 src/main/rate-limits/providers/cursor/cursor-auth.ts
+3 src/main/rate-limits/providers/cursor/cursor-auth.ts
 1 src/main/rate-limits/providers/cursor/cursor-fetcher.ts
 1 src/main/rate-limits/providers/grok/grok-fetcher.ts
 1 src/main/rate-limits/providers/muse/muse-usage-fetcher.ts

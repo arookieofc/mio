@@ -3,7 +3,7 @@
  * profile names the drive paths and recorded in the journal's ledger. Each is idempotent: a step
  * that crashed before its ledger entry finds its own earlier work and changes nothing.
  */
-import { existsSync, readdirSync, readFileSync, renameSync } from 'node:fs'
+import { access, readdir, readFile, rename } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { PTY_SESSION_ID_SEPARATOR } from '../../../shared/terminal/pty/lifecycle/pty-session-id-format'
 import { isRecord } from '../../../shared/miod-migration/miod-migration-manifest-fields'
@@ -50,7 +50,11 @@ export function wslDriveUncConversionStores(
     },
     {
       id: 'shell-history',
-      run: (ids) => paths.shellHistoryRoots.forEach((root) => renameShellHistories(root, ids))
+      run: async (ids) => {
+        for (const root of paths.shellHistoryRoots) {
+          await renameShellHistories(root, ids)
+        }
+      }
     },
     {
       id: 'orchestration-history',
@@ -67,17 +71,29 @@ export function wslDriveUncConversionStores(
   ]
 }
 
+async function pathExists(path: string): Promise<boolean> {
+  try {
+    await access(path)
+    return true
+  } catch {
+    return false
+  }
+}
+
 /**
  * A slept pane's session id embeds its worktree id, and the pane wakes by reattaching to that id:
  * its folder (checkpoint, output log) follows the id, so wake restores its scrollback and folder.
  * The folder holds no id of its own (meta.json is cwd, size and times).
  */
-function renameTerminalSessions(dir: string, ids: ReadonlyMap<string, string>): void {
-  if (!existsSync(dir)) {
+async function renameTerminalSessions(
+  dir: string,
+  ids: ReadonlyMap<string, string>
+): Promise<void> {
+  if (!(await pathExists(dir))) {
     return
   }
   let renamed = false
-  for (const name of readdirSync(dir)) {
+  for (const name of await readdir(dir)) {
     const sessionId = safeDecode(name)
     const at = sessionId?.lastIndexOf(PTY_SESSION_ID_SEPARATOR) ?? -1
     const owner = sessionId && at > 0 ? ids.get(sessionId.slice(0, at)) : undefined
@@ -86,8 +102,8 @@ function renameTerminalSessions(dir: string, ids: ReadonlyMap<string, string>): 
     }
     const target = join(dir, getHistorySessionDirName(`${owner}${sessionId.slice(at)}`))
     // Already there: a resumed run, or a session the woken pane started since.
-    if (!existsSync(target)) {
-      renameSync(join(dir, name), target)
+    if (!(await pathExists(target))) {
+      await rename(join(dir, name), target)
       renamed = true
     }
   }
@@ -97,31 +113,38 @@ function renameTerminalSessions(dir: string, ids: ReadonlyMap<string, string>): 
 }
 
 /** Bash and zsh history follows the hashed id; fish keeps its own file by session name. */
-function renameShellHistories(root: string, ids: ReadonlyMap<string, string>): void {
-  if (!existsSync(root)) {
+async function renameShellHistories(
+  root: string,
+  ids: ReadonlyMap<string, string>
+): Promise<void> {
+  if (!(await pathExists(root))) {
     return
   }
   let renamed = false
   for (const [oldId, newId] of ids) {
     const from = join(root, hashWorktreeId(oldId))
     const to = join(root, hashWorktreeId(newId))
-    if (existsSync(from) && !existsSync(to)) {
-      renameSync(from, to)
+    if ((await pathExists(from)) && !(await pathExists(to))) {
+      await rename(from, to)
       renamed = true
     }
     // The history sweep keeps a folder whose meta names a live worktree.
-    rewriteShellHistoryMeta(to, oldId, newId)
+    await rewriteShellHistoryMeta(to, oldId, newId)
   }
   if (renamed) {
     syncDirectoryDurablySync(root)
   }
 }
 
-function rewriteShellHistoryMeta(dir: string, oldId: string, newId: string): void {
+async function rewriteShellHistoryMeta(
+  dir: string,
+  oldId: string,
+  newId: string
+): Promise<void> {
   const path = join(dir, 'meta.json')
   let meta: unknown
   try {
-    meta = JSON.parse(readFileSync(path, 'utf8'))
+    meta = JSON.parse(await readFile(path, 'utf8'))
   } catch {
     // Missing, or torn by a crash: the history file is what matters, and a throw here would stall
     // every later startup before the chats are re-keyed.

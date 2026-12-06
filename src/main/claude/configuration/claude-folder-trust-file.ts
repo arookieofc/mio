@@ -1,14 +1,6 @@
 import { randomUUID } from 'node:crypto'
-import {
-  chmodSync,
-  existsSync,
-  lstatSync,
-  readFileSync,
-  realpathSync,
-  rmSync,
-  statSync,
-  writeFileSync
-} from 'node:fs'
+import { existsSync, lstatSync, readFileSync, realpathSync, statSync, writeFileSync } from 'node:fs'
+import { chmod, rm, stat, writeFile } from 'node:fs/promises'
 import { dirname, join, posix, resolve, win32 } from 'node:path'
 import { homedir } from 'node:os'
 import '../../filesystem/atomic-file-publication'
@@ -142,7 +134,7 @@ async function createReplacementFile(target: string): Promise<ReplacementFile> {
   try {
     if (guestFile) {
       // Copy modes in the guest: Windows exposes synthetic permissions for WSL UNC files.
-      writeFileSync(path, '', { flag: 'wx' })
+      await writeFile(path, '', { flag: 'wx' })
       const copied = await runWslProcess({
         distro: guestFile.distro,
         loginPath: 'none',
@@ -153,15 +145,15 @@ async function createReplacementFile(target: string): Promise<ReplacementFile> {
         throw new Error(`could not copy the guest mode of ${target}: ${copied.stderr.trim()}`)
       }
     } else {
-      const mode = statSync(target).mode & 0o777
-      writeFileSync(path, '', { flag: 'wx', mode })
+      const mode = (await stat(target)).mode & 0o777
+      await writeFile(path, '', { flag: 'wx', mode })
       if (process.platform !== 'win32') {
         // Restore bits narrowed by umask.
-        chmodSync(path, mode)
+        await chmod(path, mode)
       }
     }
   } catch (error) {
-    rmSync(path, { force: true })
+    await rm(path, { force: true })
     throw error
   }
   return { target, path }
@@ -245,7 +237,7 @@ async function updateClaudeGlobalConfigNow(args: {
       await release().catch(() => {})
     }
   } finally {
-    rmSync(replacement.path, { force: true })
+    await rm(replacement.path, { force: true })
   }
 }
 
