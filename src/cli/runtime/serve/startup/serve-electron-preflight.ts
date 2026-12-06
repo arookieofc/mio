@@ -117,8 +117,8 @@ export type ElectronServePreflightArgs = {
   force?: boolean
 }
 
-/** Null permits launch; refusal returns an exit code. Fresh profiles are checked synchronously. */
-export function preflightElectronServe(
+/** Null permits launch; refusal returns an exit code. */
+export async function preflightElectronServe(
   args: ElectronServePreflightArgs,
   userDataPath: string,
   options: {
@@ -127,13 +127,13 @@ export function preflightElectronServe(
     fingerprint?: () => string
     deps?: PreflightDeps
   } = {}
-): number | null | Promise<number | null> {
+): Promise<number | null> {
   const platform = options.platform ?? process.platform
   if (platform === 'darwin') {
     if (args.force) {
-      clearServeAbortPark(userDataPath)
+      await clearServeAbortPark(userDataPath)
     } else {
-      const park = readServeAbortPark(userDataPath)
+      const park = await readServeAbortPark(userDataPath)
       const fingerprint = options.fingerprint ?? serveEnvironmentFingerprint
       if (park && isServeAbortParkActive(park, fingerprint(), options.now ?? Date.now())) {
         const minutes = Math.max(1, Math.round(((options.now ?? Date.now()) - park.at) / 60_000))
@@ -173,12 +173,12 @@ export function refuseIfProfileServed(
 }
 
 /** Remembers a macOS startup abort so a later, separate `mio serve` here refuses before exec. */
-export function recordElectronServeStartupAbort(
+export async function recordElectronServeStartupAbort(
   userDataPath: string,
   diagnostic: string,
   options: { now?: number; fingerprint?: () => string } = {}
-): void {
-  writeServeAbortPark(userDataPath, {
+): Promise<void> {
+  await writeServeAbortPark(userDataPath, {
     schemaVersion: 1,
     verdict: 'environment_abort',
     at: options.now ?? Date.now(),

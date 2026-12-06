@@ -210,7 +210,7 @@ async function serveWithSelectedRuntime(
       args,
       userDataPath,
       stripElectronRunAsNode(process.env),
-      findBundledWebClientRoot(resolveAppRoot()),
+      await findBundledWebClientRoot(resolveAppRoot()),
       findAppSpeechRecognizerDir(resolveAppRoot()),
       servedAppImageForBrowser(executable)
     )
@@ -230,18 +230,13 @@ function servedAppImageForBrowser(executable: string): string | undefined {
   return resolveAppImageBuildWatch(executable)?.appImagePath
 }
 
-function serveWithElectron(
+async function serveWithElectron(
   executable: string,
   args: ServeMioAppArgs,
   userDataPath: string
 ): Promise<number> {
-  const preflight = preflightElectronServe(args, userDataPath)
-  if (preflight === null) {
-    return spawnElectronServe(executable, args, userDataPath)
-  }
-  return Promise.resolve(preflight).then(
-    (refusal) => refusal ?? spawnElectronServe(executable, args, userDataPath)
-  )
+  const refusal = await preflightElectronServe(args, userDataPath)
+  return refusal ?? spawnElectronServe(executable, args, userDataPath)
 }
 
 function spawnElectronServe(
@@ -316,10 +311,10 @@ function spawnElectronServe(
     child,
     handoffPath,
     expectedHandoff: null
-  }).catch((error: unknown) => {
+  }).catch(async (error: unknown) => {
     // Registration aborts happen before child JS runs; record only immediate startup failures.
     if (error instanceof MacServeStartupAbortError && Date.now() - spawnedAt < STARTUP_ABORT_MS) {
-      recordElectronServeStartupAbort(userDataPath, error.message)
+      await recordElectronServeStartupAbort(userDataPath, error.message)
     }
     throw error
   })

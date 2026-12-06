@@ -1,4 +1,4 @@
-import { readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { readFile, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 
 /** How long a macOS startup abort keeps later `mio serve` runs from the same environment out. */
@@ -50,9 +50,9 @@ function parseServeAbortPark(raw: string): ServeAbortPark | null {
   return null
 }
 
-export function readServeAbortPark(userDataPath: string): ServeAbortPark | null {
+export async function readServeAbortPark(userDataPath: string): Promise<ServeAbortPark | null> {
   try {
-    return parseServeAbortPark(readFileSync(serveAbortParkPath(userDataPath), 'utf8'))
+    return parseServeAbortPark(await readFile(serveAbortParkPath(userDataPath), 'utf8'))
   } catch {
     return null
   }
@@ -72,18 +72,21 @@ export function isServeAbortParkActive(
   )
 }
 
-export function writeServeAbortPark(userDataPath: string, park: ServeAbortPark): void {
+export async function writeServeAbortPark(
+  userDataPath: string,
+  park: ServeAbortPark
+): Promise<void> {
   try {
-    writeFileSync(serveAbortParkPath(userDataPath), JSON.stringify(park), { mode: 0o600 })
+    await writeFile(serveAbortParkPath(userDataPath), JSON.stringify(park), { mode: 0o600 })
   } catch {
     // Fail open: a park that cannot be recorded only costs the next run one more abort.
   }
 }
 
 /** A serve that reached readiness, or an explicit --force, proves the park no longer applies. */
-export function clearServeAbortPark(userDataPath: string): void {
+export async function clearServeAbortPark(userDataPath: string): Promise<void> {
   try {
-    rmSync(serveAbortParkPath(userDataPath), { force: true })
+    await rm(serveAbortParkPath(userDataPath), { force: true })
   } catch {
     // Nothing to clear, or the profile is read-only; either way nothing is parked by us.
   }
