@@ -588,7 +588,6 @@
 3 src/main/node-runtime/managed-runtime-installation.ts
 1 src/main/node-runtime/managed-runtime-release-install.ts
 1 src/main/node-runtime/managed-runtime-release.ts
-1 src/main/notebook/python-environments.ts
 2 src/main/observability/index.ts
 4 src/main/observability/local-file-sink.ts
 2 src/main/omp/omp-transcript-import.ts
@@ -732,7 +731,7 @@
 8 src/main/providers/shell-launch/windows/powershell-executable.ts
 3 src/main/providers/shell-launch/windows/shell-args.ts
 1 src/main/providers/shell-launch/windows/shell-fallback-chain.ts
-4 src/main/providers/shell-launch/windows/windows-interactive-login-spawn.ts
+1 src/main/providers/shell-launch/windows/windows-interactive-login-spawn.ts
 1 src/main/pty/history/history-gc-worktree-ids.ts
 7 src/main/pty/history/terminal-history-deletion.ts
 10 src/main/pty/history/terminal-history-gc.ts

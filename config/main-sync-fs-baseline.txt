@@ -184,7 +184,6 @@
 2 src/main/muse/hook-service.ts
 2 src/main/native-chat/transcript-filesystem/process/wsl-transcript-fs-process-spawn.ts
 7 src/main/node-runtime/managed-runtime-release.ts
-1 src/main/notebook/python-environments.ts
 1 src/main/observability/bounded-log-file-writer.ts
 2 src/main/observability/local-file-sink.ts
 1 src/main/opencode/opencode-private-server.ts
@@ -261,7 +260,6 @@
 1 src/main/pty/shell-startup/powershell-profile-env.ts
 2 src/main/pty/shell-startup/shell-startup-env.ts
 5 src/main/pty/shell-startup/shell-wrapper-file-writer.ts
-2 src/main/pty/shell-startup/zsh-startup-hook-pty-harness.ts
 2 src/main/pty/shell-startup/zsh-wrapper-dir-ownership.ts
 1 src/main/qoder/workspace-trust.ts
 1 src/main/qwen-code/workspace-trust.ts # Qwen fresh-launch trust (#43989): sync read-modify-write like qoder/workspace-trust.ts so concurrent launches and the sync Qwen hook install cannot lose entries

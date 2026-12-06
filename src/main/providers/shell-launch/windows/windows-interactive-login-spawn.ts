@@ -74,23 +74,20 @@ async function removeRelayFiles(filePaths: string[]): Promise<void> {
   await Promise.all(filePaths.map((filePath) => rm(filePath, { force: true }).catch(() => {})))
 }
 
-function waitForPidFile(pidFilePath: string): Promise<number | null> {
-  const current = readPidFile(pidFilePath)
-  if (current !== null) {
-    return Promise.resolve(current)
-  }
+async function readPidFileAsync(pidFilePath: string): Promise<number | null> {
+  const pid = await readRelayInteger(pidFilePath)
+  return pid !== null && pid > 0 ? pid : null
+}
+
+async function waitForPidFile(pidFilePath: string): Promise<number | null> {
   const deadline = Date.now() + PID_RELAY_WAIT_TIMEOUT_MS
-  return new Promise((resolve) => {
-    const poll = (): void => {
-      const pid = readPidFile(pidFilePath)
-      if (pid !== null || Date.now() >= deadline) {
-        resolve(pid)
-        return
-      }
-      setTimeout(poll, PID_RELAY_POLL_INTERVAL_MS)
+  while (true) {
+    const pid = await readPidFileAsync(pidFilePath)
+    if (pid !== null || Date.now() >= deadline) {
+      return pid
     }
-    setTimeout(poll, PID_RELAY_POLL_INTERVAL_MS)
-  })
+    await new Promise<void>((resolve) => setTimeout(resolve, PID_RELAY_POLL_INTERVAL_MS))
+  }
 }
 
 export function buildWindowsHostInteractiveLoginSpawn(

@@ -1,7 +1,6 @@
 /** Reach a real PTY prompt so precmd runs; collect probe values in a file to avoid matching echoed commands. */
 import { spawnSync } from 'node:child_process'
-import { mkdtempSync, writeFileSync } from 'node:fs'
-import { mkdtemp, readFile, rm } from 'node:fs/promises'
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import * as pty from 'node-pty'
@@ -164,10 +163,10 @@ export async function runZshPty(options: ZshPtyOptions): Promise<ZshPtyRun> {
   }
 }
 
-export function makeZshHome(files: Record<string, string>): string {
-  const home = mkdtempSync(join(tmpdir(), 'mio-zsh-home-'))
-  for (const [name, content] of Object.entries(files)) {
-    writeFileSync(join(home, name), content)
-  }
+export async function makeZshHome(files: Record<string, string>): Promise<string> {
+  const home = await mkdtemp(join(tmpdir(), 'mio-zsh-home-'))
+  await Promise.all(
+    Object.entries(files).map(([name, content]) => writeFile(join(home, name), content))
+  )
   return home
 }

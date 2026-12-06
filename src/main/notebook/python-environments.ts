@@ -1,4 +1,3 @@
-import { existsSync } from 'node:fs'
 import { access, open, readdir, stat } from 'node:fs/promises'
 import { basename, dirname, isAbsolute, join, relative } from 'node:path'
 import { runProcess } from '@mio/process-host'
@@ -18,12 +17,12 @@ const INSTALL_DETAIL_CHARS = 4000
 const VENV_TIMEOUT_MS = 2 * 60_000
 const PYVENV_CFG_MAX_BYTES = 64 * 1024
 
-export function findWorkspaceInterpreters(
+export async function findWorkspaceInterpreters(
   notebookPath: string,
   rootPath: string | null,
   platform: NodeJS.Platform = process.platform,
-  exists: (path: string) => boolean = existsSync
-): string[] {
+  exists: (path: string) => boolean | Promise<boolean> = pathExists
+): Promise<string[]> {
   const interpreters: string[] = []
   for (let dir = dirname(notebookPath); ; dir = dirname(dir)) {
     for (const envDir of WORKSPACE_ENV_DIRS.map((name) => join(dir, name))) {
@@ -31,9 +30,11 @@ export function findWorkspaceInterpreters(
       // Windows conda keeps python.exe at the environment root.
       const candidates =
         platform === 'win32' ? [venvInterpreter, join(envDir, 'python.exe')] : [venvInterpreter]
-      const interpreter = candidates.find(exists)
-      if (interpreter) {
-        interpreters.push(interpreter)
+      for (const candidate of candidates) {
+        if (await exists(candidate)) {
+          interpreters.push(candidate)
+          break
+        }
       }
     }
     const fromRoot = rootPath === null ? '' : relative(rootPath, dir)
@@ -144,7 +145,7 @@ export async function listPythonEnvironments(
 ): Promise<PythonEnvironments> {
   const pathCommands =
     process.platform === 'win32' ? [['py', '-3'], ['python']] : [['python3'], ['python']]
-  const workspaceInterpreters = findWorkspaceInterpreters(notebookPath, rootPath)
+  const workspaceInterpreters = await findWorkspaceInterpreters(notebookPath, rootPath)
   const [workspace, onPath] = await Promise.all([
     runWorkspaceInterpreters
       ? Promise.all(workspaceInterpreters.map(describePython))
