@@ -78,7 +78,6 @@
 2 src/main/codex/history/index/codex-state-db.ts
 2 src/main/codex/history/resume/codex-session-resume-home.ts
 1 src/main/codex/history/rollouts/codex-session-file-listing.ts
-2 src/main/codex/history/rollouts/codex-session-link.ts
 1 src/main/codex/hooks/installation/codex-hook-managed-strip.ts # moved from codex-hook-local-maintenance with the managed-hook strip
 2 src/main/codex/hooks/reconciliation/codex-hook-status.ts
 1 src/main/codex/hooks/reconciliation/codex-real-home-hooks-json.ts
@@ -151,7 +150,6 @@
 1 src/main/github/client/check/check-job-log-cache-retention-child.mjs
 1 src/main/google/google-pdf-text-client.ts
 3 src/main/google/google-setup-runs.ts
-2 src/main/google/google-trigger-state.ts
 3 src/main/grok/grok-hook-backup-cleanup.ts
 3 src/main/grok/grok-hook-owners.ts
 4 src/main/grok/grok-hook-symlink-cleanup-marker.ts
@@ -233,7 +231,6 @@
 1 src/main/persistence/moving-wsl-projects/desktop-state/wsl-move-orchestration-history-rewrite.ts
 2 src/main/persistence/moving-wsl-projects/orchestration/wsl-move-orchestrator-store.ts # one read per load (retried on a wake only while unreadable) and one rename setting an unparseable file aside (#49980)
 1 src/main/persistence/moving-wsl-projects/terminal-state/wsl-move-slept-scrollback.ts
-2 src/main/persistence/moving-wsl-projects/terminal-state/wsl-move-slept-spool-sweep.ts
 5 src/main/persistence/preferences/active-view-preference.ts
 5 src/main/persistence/profile-state/access/profile-state-access-identity.ts
 12 src/main/persistence/profile-state/access/profile-state-access-owner.ts

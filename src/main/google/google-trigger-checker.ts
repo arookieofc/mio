@@ -42,8 +42,8 @@ export type GoogleTriggerCheckerDeps = {
   defaultAccount(): Promise<GoogleDefaultAccount>
   api(account: string): GoogleApi | Promise<GoogleApi>
   runForEvent(automationId: string, event: AutomationRunEvent): Promise<unknown>
-  readState(): GoogleTriggerState
-  writeState(state: GoogleTriggerState): void
+  readState(): GoogleTriggerState | Promise<GoogleTriggerState>
+  writeState(state: GoogleTriggerState): void | Promise<void>
   now(): number
   tickMs: number
   setTimer?(run: () => void, ms: number): Timer
@@ -99,7 +99,7 @@ export class GoogleTriggerChecker {
       await this.deps.accounts(),
       fallback
     )
-    const state = this.deps.readState()
+    const state = await this.deps.readState()
     const before = JSON.stringify(state)
     const now = this.deps.now()
     this.trackListeners(state, targets, now)
@@ -125,7 +125,7 @@ export class GoogleTriggerChecker {
       )
     }
     if (JSON.stringify(state) !== before) {
-      this.deps.writeState(state)
+      await this.deps.writeState(state)
     }
   }
 

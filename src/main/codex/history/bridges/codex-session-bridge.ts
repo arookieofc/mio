@@ -5,7 +5,7 @@ import {
   getSystemCodexHomePath
 } from '../../configuration/homes/codex-home-paths'
 import { listCodexSessionJsonlFilesIncrementally } from '../rollouts/codex-session-file-listing'
-import { linkCodexSessionFile, tryHardlinkCodexSessionFile } from '../rollouts/codex-session-link'
+import { linkCodexSessionFileAsync } from '../rollouts/codex-session-link'
 import type { CodexSessionBridgeIncrementalOptions } from '../rollouts/codex-session-file-listing'
 import { legacyCopyLocks } from './codex-legacy-session-copy-lock-holder'
 import {
@@ -172,7 +172,8 @@ async function linkSystemCodexSessionFile(
   targetPath: string,
   relativePath: string
 ): Promise<boolean> {
-  const linked = linkCodexSessionFile(sourcePath, targetPath)
+  const linked =
+    (await linkCodexSessionFileAsync(sourcePath, targetPath, { hardlinkOnly: false })) === 'linked'
   if (linked) {
     await clearLegacyCopiedSessionMarker(relativePath)
   }
@@ -199,7 +200,10 @@ async function replaceSymlinkSessionBridgeWithHardlink(
     }
 
     replacementPath = `${targetPath}.mio-link-${process.pid}-${Date.now()}`
-    if (!tryHardlinkCodexSessionFile(sourcePath, replacementPath)) {
+    if (
+      (await linkCodexSessionFileAsync(sourcePath, replacementPath, { hardlinkOnly: true })) !==
+      'linked'
+    ) {
       return false
     }
     await rm(targetPath, { force: true })
