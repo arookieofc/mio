@@ -1,6 +1,7 @@
 /** Reach a real PTY prompt so precmd runs; collect probe values in a file to avoid matching echoed commands. */
 import { spawnSync } from 'node:child_process'
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdtempSync, writeFileSync } from 'node:fs'
+import { mkdtemp, readFile, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import * as pty from 'node-pty'
@@ -42,12 +43,18 @@ function buildProbe(report: readonly string[], resultPath: string): string {
   return `{ ${prints} } > ${JSON.stringify(resultPath)}`
 }
 
-function parseValues(resultPath: string): Record<string, string> {
-  if (!existsSync(resultPath)) {
-    return {}
+async function parseValues(resultPath: string): Promise<Record<string, string>> {
+  let content: string
+  try {
+    content = await readFile(resultPath, 'utf8')
+  } catch (error) {
+    if (error instanceof Error && 'code' in error && error.code === 'ENOENT') {
+      return {}
+    }
+    throw error
   }
   const values: Record<string, string> = {}
-  for (const line of readFileSync(resultPath, 'utf8').split('\n')) {
+  for (const line of content.split('\n')) {
     const match = /^(\w+)=<(.*)>$/.exec(line.trim())
     if (match) {
       values[match[1]] = match[2]
@@ -59,7 +66,7 @@ function parseValues(resultPath: string): Record<string, string> {
 /** A second-prompt sentinel proves readiness; initial output quiescence only gates the first input. */
 export async function runZshPty(options: ZshPtyOptions): Promise<ZshPtyRun> {
   const sentinel = '@@MIO-PTY-READY@@'
-  const workDir = mkdtempSync(join(tmpdir(), 'mio-zsh-pty-'))
+  const workDir = await mkdtemp(join(tmpdir(), 'mio-zsh-pty-'))
   const resultPath = join(workDir, 'probe.txt')
   const timeoutMs = options.timeoutMs ?? 20_000
 
@@ -126,14 +133,14 @@ export async function runZshPty(options: ZshPtyOptions): Promise<ZshPtyRun> {
   try {
     await Promise.race([waitForQuiet(250), exited, timedOut])
     if (hasExited) {
-      return { output, values: parseValues(resultPath), exitedBeforePrompt: true }
+      return { output, values: await parseValues(resultPath), exitedBeforePrompt: true }
     }
     // Replace the second prompt, after deferred init; PS1 works in both zsh and sh emulation.
     proc.write(`PS1="$MIO_PTY_SENTINEL"\r`)
     // A .zshenv exit is an observable outcome, not a prompt timeout.
     await Promise.race([ready, exited, timedOut])
     if (hasExited) {
-      return { output, values: parseValues(resultPath), exitedBeforePrompt: true }
+      return { output, values: await parseValues(resultPath), exitedBeforePrompt: true }
     }
     for (const command of options.commands ?? []) {
       proc.write(`${command}\r`)
@@ -143,7 +150,7 @@ export async function runZshPty(options: ZshPtyOptions): Promise<ZshPtyRun> {
     }
     proc.write('exit\r')
     await Promise.race([exited, timedOut])
-    return { output, values: parseValues(resultPath), exitedBeforePrompt: false }
+    return { output, values: await parseValues(resultPath), exitedBeforePrompt: false }
   } finally {
     if (timer !== null) {
       clearTimeout(timer)
@@ -153,7 +160,7 @@ export async function runZshPty(options: ZshPtyOptions): Promise<ZshPtyRun> {
     } catch {
       // Already exited normally.
     }
-    rmSync(workDir, { recursive: true, force: true })
+    await rm(workDir, { recursive: true, force: true })
   }
 }
 

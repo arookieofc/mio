@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto'
-import { existsSync, lstatSync, mkdirSync, readFileSync, realpathSync, rmSync } from 'node:fs'
+import { existsSync, lstatSync, readFileSync, realpathSync } from 'node:fs'
+import { mkdir, rm } from 'node:fs/promises'
 import { join, resolve, sep } from 'node:path'
 import { z } from 'zod'
 import { lazyZodSchema } from '../../shared/schema/lazy-zod-schema'
@@ -87,7 +88,7 @@ export class ManagedDataAccountService {
       }
       const id = randomUUID()
       const directory = join(this.root, provider, id)
-      mkdirSync(directory, { recursive: true, mode: 0o700 })
+      await mkdir(directory, { recursive: true, mode: 0o700 })
       this.assertOwned(directory)
       try {
         const integrations = await captureDataAccountCredentials(
@@ -116,7 +117,7 @@ export class ManagedDataAccountService {
           // Unreadable registry metadata cannot prove the profile is unregistered.
         }
         if (!registered) {
-          rmSync(directory, { recursive: true, force: true })
+          await rm(directory, { recursive: true, force: true })
         }
         throw error
       }

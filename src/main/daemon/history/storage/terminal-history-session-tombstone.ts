@@ -1,7 +1,8 @@
 // Tombstone history trees so terminal teardown can defer large recursive deletions.
 
 import { randomUUID } from 'node:crypto'
-import { existsSync, readdirSync, renameSync } from 'node:fs'
+import { readdirSync } from 'node:fs'
+import { access, rename } from 'node:fs/promises'
 import { join } from 'node:path'
 import { removeHostTree } from '../../../filesystem/host-tree-removal'
 import { ensurePrivateDir } from '../../endpoint/publication/daemon-private-file-modes'
@@ -24,12 +25,12 @@ function getPendingDeleteRoot(basePath: string): string {
   return join(basePath, PENDING_DELETE_DIR_NAME)
 }
 
-function tombstoneSessionTree(basePath: string, dir: string): string | null {
+async function tombstoneSessionTree(basePath: string, dir: string): Promise<string | null> {
   const pendingRoot = getPendingDeleteRoot(basePath)
   try {
     ensurePrivateDir(pendingRoot)
     const tombstone = join(pendingRoot, randomUUID())
-    renameSync(dir, tombstone)
+    await rename(dir, tombstone)
     return tombstone
   } catch {
     return null
@@ -95,10 +96,14 @@ export async function removeTerminalHistorySessionTrees(
 }
 
 async function removeSessionOwnedTree(basePath: string, dir: string): Promise<void> {
-  if (!existsSync(dir)) {
+  const present = await access(dir).then(
+    () => true,
+    () => false
+  )
+  if (!present) {
     return
   }
-  const tombstone = tombstoneSessionTree(basePath, dir)
+  const tombstone = await tombstoneSessionTree(basePath, dir)
   if (tombstone) {
     scheduleSessionTreeRemoval(tombstone)
     return

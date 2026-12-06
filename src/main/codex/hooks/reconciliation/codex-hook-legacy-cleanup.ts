@@ -13,7 +13,7 @@ import { readHooksJsonWithRaw } from '../../../agent-hooks/installation/configur
 import { resolveHooksJsonWritePath } from '../../../agent-hooks/installation/configuration/hook-config-write-path'
 import { findManagedTomlBlocks } from '../../../agent-hooks/installation/configuration/managed-toml-ownership'
 import type { CodexTrustEntry } from '../../trust/toml/config-toml-trust'
-import { unlinkSync } from 'node:fs'
+import { unlink } from 'node:fs/promises'
 import { writeTomlConfigAtomically as writeConfigAtomically } from '../../configuration/toml/config-toml-atomic-write'
 import { ConcurrentFileEditError } from '../../../filesystem/concurrent-file-edit-guard'
 import {
@@ -142,7 +142,7 @@ export function stripLegacyManagedProfileBlock(content: string): string {
   return `${before}${eol}${eol}${after}`
 }
 
-function cleanupLegacyCodexProfileHooks(): void {
+async function cleanupLegacyCodexProfileHooks(): Promise<void> {
   const profilePath = getLegacyCodexProfileTomlPath()
   if (!existsSync(profilePath)) {
     return
@@ -163,14 +163,14 @@ function cleanupLegacyCodexProfileHooks(): void {
   if (readFileSync(profilePath, 'utf-8') !== existing) {
     throw new ConcurrentFileEditError(profilePath)
   }
-  unlinkSync(profilePath)
+  await unlink(profilePath)
   observeFilePublication(profilePath, null)
 }
 
 export async function cleanupLegacyManagedHookRepresentations(): Promise<boolean> {
   try {
     await cleanupLegacySystemManagedHooks()
-    cleanupLegacyCodexProfileHooks()
+    await cleanupLegacyCodexProfileHooks()
     return true
   } catch (error) {
     console.warn('[codex-hook-service] failed to clean legacy Codex hooks', error)

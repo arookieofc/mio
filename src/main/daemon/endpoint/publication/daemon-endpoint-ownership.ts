@@ -1,6 +1,7 @@
 // Only publishers replace canonical entries they prove dead; see AGENTS.md for ownership rules.
 import { randomBytes } from 'node:crypto'
-import { linkSync, lstatSync, renameSync, statSync, unlinkSync } from 'node:fs'
+import { statSync } from 'node:fs'
+import { link, lstat, rename, stat, unlink } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { endpointIsProvenDead, type SocketProbeOutcome } from './daemon-endpoint-probe'
 
@@ -49,14 +50,14 @@ export async function publishDaemonEndpoint(
     return { status: 'published', identity: null }
   }
   // Read the private bound inode so a racing canonical-name replacement cannot corrupt our identity.
-  const identity = readDaemonSocketIdentity(boundPath)
+  const identity = await readDaemonSocketIdentityAsync(boundPath)
   if (!identity) {
     throw new Error(`Cannot identify the bound daemon endpoint at ${boundPath}`)
   }
   // Retry when a name change invalidates the evidence.
   for (let attempt = 0; attempt < PUBLISH_ATTEMPTS; attempt++) {
     try {
-      linkSync(boundPath, canonicalPath)
+      await link(boundPath, canonicalPath)
     } catch (error) {
       const noHardLinks = isLinkUnsupportedError(error)
       if (!isFileExistsError(error) && !noHardLinks) {
@@ -72,14 +73,14 @@ export async function publishDaemonEndpoint(
       if (blocked === 'evidence-stale') {
         continue
       }
-      return blocked ?? confirmPublishedEndpoint(canonicalPath, identity)
+      return blocked ?? (await confirmPublishedEndpoint(canonicalPath, identity))
     }
     try {
-      unlinkSync(boundPath)
+      await unlink(boundPath)
     } catch {
       // The canonical link serves clients; failure to remove our private name is harmless.
     }
-    return confirmPublishedEndpoint(canonicalPath, identity)
+    return await confirmPublishedEndpoint(canonicalPath, identity)
   }
   // Repeated name changes prove no live owner to adopt.
   return { status: 'inconclusive' }
@@ -105,7 +106,7 @@ async function replaceProvenDeadEndpoint(
   absentIsStable: boolean
 ): Promise<DaemonEndpointPublishOutcome | null | 'evidence-stale'> {
   // Capture before probing so a stalled probe cannot authorize replacing a different entry.
-  const proven = readDaemonEndpointEntryIdentity(canonicalPath)
+  const proven = await readDaemonEndpointEntryIdentity(canonicalPath)
   const outcome = await probeEndpointSafely(canonicalPath, probeEndpoint)
   if (outcome === 'connected') {
     return { status: 'occupied' }
@@ -115,7 +116,11 @@ async function replaceProvenDeadEndpoint(
     return { status: 'inconclusive' }
   }
   if (
-    !isSameEndpointEntry(proven, readDaemonEndpointEntryIdentity(canonicalPath), absentIsStable)
+    !isSameEndpointEntry(
+      proven,
+      await readDaemonEndpointEntryIdentity(canonicalPath),
+      absentIsStable
+    )
   ) {
     // A name change invalidates the death proof.
     return 'evidence-stale'
@@ -129,7 +134,7 @@ async function replaceProvenDeadEndpoint(
     // Inconclusive evidence proves no owner to adopt.
     return { status: 'inconclusive' }
   }
-  renameSync(boundPath, canonicalPath)
+  await rename(boundPath, canonicalPath)
   // The caller must still verify ownership after the rename.
   return null
 }
@@ -152,13 +157,13 @@ function isSameEndpointEntry(
 }
 
 /** A losing publisher must stand down; our open listener prevents inode reuse during verification. */
-function confirmPublishedEndpoint(
+async function confirmPublishedEndpoint(
   canonicalPath: string,
   identity: DaemonSocketIdentity
-): DaemonEndpointPublishOutcome {
+): Promise<DaemonEndpointPublishOutcome> {
   let published: DaemonSocketIdentity | null = null
   try {
-    const stats = statSync(canonicalPath, { bigint: true })
+    const stats = await stat(canonicalPath, { bigint: true })
     published = { dev: stats.dev, ino: stats.ino }
   } catch (error) {
     return isMissingFileError(error) ? { status: 'lost' } : { status: 'inconclusive' }
@@ -169,12 +174,28 @@ function confirmPublishedEndpoint(
 }
 
 /** lstat preserves dangling symlink identity so it can be compared before replacement. */
-function readDaemonEndpointEntryIdentity(socketPath: string): DaemonSocketIdentity | null {
+async function readDaemonEndpointEntryIdentity(
+  socketPath: string
+): Promise<DaemonSocketIdentity | null> {
   if (process.platform === 'win32') {
     return null
   }
   try {
-    const stats = lstatSync(socketPath, { bigint: true })
+    const stats = await lstat(socketPath, { bigint: true })
+    return { dev: stats.dev, ino: stats.ino }
+  } catch {
+    return null
+  }
+}
+
+async function readDaemonSocketIdentityAsync(
+  socketPath: string
+): Promise<DaemonSocketIdentity | null> {
+  if (process.platform === 'win32') {
+    return null
+  }
+  try {
+    const stats = await stat(socketPath, { bigint: true })
     return { dev: stats.dev, ino: stats.ino }
   } catch {
     return null
