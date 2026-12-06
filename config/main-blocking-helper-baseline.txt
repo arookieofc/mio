@@ -564,7 +564,7 @@
 3 src/main/mio-profiles/storage/profile-legacy-state-import.ts
 3 src/main/miod/account-launch/miod-account-services.ts
 4 src/main/miod/account-launch/miod-codex-account-homes.ts
-3 src/main/miod/account-launch/miod-host-account-launch-env-store.ts
+1 src/main/miod/account-launch/miod-host-account-launch-env-store.ts
 2 src/main/miod/browser-providers/electron/electron-serve-browser-process.ts
 1 src/main/miod/browser-providers/electron/electron-sidecar-profile.ts
 2 src/main/miod/browser-providers/miod-browser-provider.ts

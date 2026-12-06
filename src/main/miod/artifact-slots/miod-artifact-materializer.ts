@@ -1,5 +1,4 @@
 import { randomUUID } from 'node:crypto'
-import { existsSync } from 'node:fs'
 import {
   access,
   chmod,
@@ -307,10 +306,6 @@ export function getMiodTemplateCandidates(): string[] {
     join(appPath, 'resources', 'miod-template')
   )
   return [...new Set(candidates)]
-}
-
-export function hasMiodTemplate(): boolean {
-  return getMiodTemplateCandidates().some((candidate) => existsSync(candidate))
 }
 
 async function resolveMiodTemplateDir(): Promise<string> {

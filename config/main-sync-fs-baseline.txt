@@ -195,8 +195,6 @@
 4 src/main/mio-profiles/project-transfer/profile-project-state-file.ts
 2 src/main/mio-profiles/storage/new-profile-state.ts
 5 src/main/mio-profiles/storage/profile-legacy-state-import.ts
-4 src/main/miod/account-launch/miod-host-account-launch-env-store.ts
-1 src/main/miod/artifact-slots/miod-artifact-materializer.ts
 1 src/main/miod/credentials/miod-plaintext-credential-migration.ts
 2 src/main/miod/host-lifecycle/idle-exit/miod-idle-stop-record.ts
 1 src/main/miod/host-lifecycle/managed-stop/miod-completed-stop-receipt.ts

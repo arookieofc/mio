@@ -205,7 +205,7 @@ export async function activateBackendRuntime(
   // Restore prior desktop-pushed account selection before automations or CLI launches.
   const { restoreMiodHostAccountLaunchEnv } =
     await import('../miod/account-launch/miod-host-account-launch-env-store')
-  restoreMiodHostAccountLaunchEnv(runtime, runtimeUserDataPath)
+  await restoreMiodHostAccountLaunchEnv(runtime, runtimeUserDataPath)
   featureReadiness.open('accounts')
   sessionSearch = await startMiodHostSearchAndModels(profileStore, runtimeUserDataPath)
   featureReadiness.open('sessionSearch')
