@@ -9,6 +9,7 @@ import {
   codexSubagentPathLabel,
   codexSubagentPathSegments
 } from '../../../../shared/agent-hook-listener/providers/codex/codex-agent-path'
+import { asRecord as record } from '../../../../shared/records/as-record'
 
 export const CODEX_SUBAGENT_ITEM_TYPE = 'subAgentActivity'
 export const CODEX_TOKEN_USAGE_METHOD = 'thread/tokenUsage/updated'
@@ -23,12 +24,6 @@ export type CodexSubagentActivity = {
 
 function nonEmptyString(value: unknown): string | null {
   return typeof value === 'string' && value.length > 0 ? value : null
-}
-
-function record(value: unknown): Record<string, unknown> | null {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-    ? (value as Record<string, unknown>)
-    : null
 }
 
 export function readCodexSubagentActivity(item: CodexThreadItem): CodexSubagentActivity | null {

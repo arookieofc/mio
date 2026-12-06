@@ -4,6 +4,7 @@ import type {
 } from '../../../../shared/agent-session/journal/agent-session-journal-types'
 import type { AgentJournalItemIdentity } from '../../../../shared/agent-session/journal/agent-session-journal-identity'
 import type { NativeChatBlock } from '../../../../shared/native-chat/native-chat-types'
+import { asRecord as claudeRecord } from '../../../../shared/records/as-record'
 import { journalPayload } from '../../../native-chat/agent-session-journal/item-lifecycle/journal-payload-bounds'
 import { isClaudeInjectedUserMessage } from './claude-internal-message-content'
 import {
@@ -27,11 +28,7 @@ export type ClaudeMessageEnvelope = {
 export type ClaudeToolUse = { id: string; name: string; input: unknown }
 export type ClaudeToolResult = { toolUseId: string; output: string; failed: boolean }
 
-export function claudeRecord(value: unknown): Record<string, unknown> | null {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-    ? (value as Record<string, unknown>)
-    : null
-}
+export { claudeRecord }
 
 export function claudeText(value: unknown): string | null {
   return typeof value === 'string' && value.length > 0 ? value : null

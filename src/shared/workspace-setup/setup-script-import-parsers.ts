@@ -3,14 +3,11 @@ import { parse as parseToml } from 'smol-toml'
 import { parseDocument } from 'yaml'
 import { MAX_MIO_YAML_ALIAS_COUNT } from './mio-yaml-file-limit'
 import { isMioYamlConversionWithinLimit } from './mio-yaml-merge-expansion'
+import { asRecord } from '../records/as-record'
 
 // Data-only parsers: imports never evaluate repo content, they only read values out of it.
 
-export function asRecord(value: unknown): Record<string, unknown> | null {
-  return value !== null && typeof value === 'object' && !Array.isArray(value)
-    ? (value as Record<string, unknown>)
-    : null
-}
+export { asRecord }
 
 // Editors on Windows often save a BOM, which the parsers otherwise report as an error.
 // A charCode check, not a regex literal: bundlers emit that as a raw BOM, which the miod bundle rejects.

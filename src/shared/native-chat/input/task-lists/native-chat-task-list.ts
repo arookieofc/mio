@@ -1,3 +1,5 @@
+import { asRecord as record } from '../../../records/as-record'
+
 export type NativeChatTaskStatus = 'pending' | 'in_progress' | 'completed'
 export type NativeChatTask = {
   content: string
@@ -14,12 +16,6 @@ export type NativeChatTaskListTool = 'todowrite' | 'update_plan'
 export function nativeChatTaskListTool(name: string): NativeChatTaskListTool | null {
   const normalized = name.trim().toLowerCase()
   return normalized === 'todowrite' || normalized === 'update_plan' ? normalized : null
-}
-
-function record(value: unknown): Record<string, unknown> | null {
-  return value !== null && typeof value === 'object' && !Array.isArray(value)
-    ? (value as Record<string, unknown>)
-    : null
 }
 
 function nonemptyString(value: unknown): string | undefined {
