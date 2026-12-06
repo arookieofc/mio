@@ -220,7 +220,6 @@
 1 src/main/ipc/filesystem/watcher-process/supervision/parcel-watcher-supervisor-subscribe.ts
 1 src/main/ipc/pty/host-env/spawn-pane-env.ts
 1 src/main/ipc/worktrees/floating-workspace-directory.ts
-2 src/main/ipc/worktrees/worktree-remote.ts
 7 src/main/jcode/hook-service.ts
 13 src/main/kimi/hook-service.ts
 3 src/main/kiro/hook-service.ts
