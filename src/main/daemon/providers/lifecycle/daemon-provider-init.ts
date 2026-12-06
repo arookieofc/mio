@@ -82,8 +82,8 @@ export async function initDaemonPtyProvider(
   // Publish the spawner and adapter together after initialization succeeds.
   const info = await newSpawner.ensureRunning()
   // Reclaim superseded hosts after every adoption or spawn, retaining current and live-pinned versions.
-  void pruneOldDaemonHosts(collectPinnedDaemonVersions(runtimeDir), () =>
-    recheckPinnedDaemonVersions(runtimeDir)
+  void collectPinnedDaemonVersions(runtimeDir).then((evidence) =>
+    pruneOldDaemonHosts(evidence, () => recheckPinnedDaemonVersions(runtimeDir))
   )
   const launchMode = newSpawner.getHandle()?.mode
   const quarantine = newSpawner.getHandle()?.quarantine

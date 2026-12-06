@@ -481,7 +481,7 @@ describe('pruneOldDaemonHosts', () => {
       throw Object.assign(new Error('access denied'), { code: 'EPERM' })
     })
 
-    const evidence = collectPinnedDaemonVersions(runtimeDir)
+    const evidence = await collectPinnedDaemonVersions(runtimeDir)
     expect(evidence).toEqual({
       status: 'complete',
       versionLiveness: new Map([['8.0.0', { status: 'live' }]])
@@ -506,7 +506,7 @@ describe('pruneOldDaemonHosts', () => {
       throw Object.assign(new Error('timed out'), { code: 'ETIMEDOUT' })
     })
 
-    const evidence = collectPinnedDaemonVersions(runtimeDir)
+    const evidence = await collectPinnedDaemonVersions(runtimeDir)
     expect(evidence).toEqual({
       status: 'complete',
       versionLiveness: new Map([
@@ -524,7 +524,7 @@ describe('pruneOldDaemonHosts', () => {
     const root = getDaemonHostRootDir()
     mkdirSync(join(root, '1.0.0'), { recursive: true })
 
-    const evidence = collectPinnedDaemonVersions(join(userDataDir, 'daemon-never-created'))
+    const evidence = await collectPinnedDaemonVersions(join(userDataDir, 'daemon-never-created'))
 
     expect(evidence).toEqual({
       status: 'unverifiable',
@@ -555,7 +555,7 @@ describe('pruneOldDaemonHosts', () => {
       throw Object.assign(new Error('no such process'), { code: 'ESRCH' })
     })
 
-    const evidence = collectPinnedDaemonVersions(runtimeDir)
+    const evidence = await collectPinnedDaemonVersions(runtimeDir)
     expect(evidence).toEqual({
       status: 'complete',
       versionLiveness: new Map([['7.0.0', { status: 'live' }]])
@@ -566,7 +566,7 @@ describe('pruneOldDaemonHosts', () => {
     killSpy.mockRestore()
   })
 
-  it('quarantines a record torn inside the pid digits', () => {
+  it('quarantines a record torn inside the pid digits', async () => {
     const root = getDaemonHostRootDir()
     const runtimeDir = join(userDataDir, 'daemon')
     mkdirSync(join(root, '1.0.0'), { recursive: true })
@@ -580,7 +580,7 @@ describe('pruneOldDaemonHosts', () => {
     })
     const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {})
 
-    const evidence = collectPinnedDaemonVersions(runtimeDir)
+    const evidence = await collectPinnedDaemonVersions(runtimeDir)
 
     expect(evidence).toEqual({
       status: 'unverifiable',
@@ -602,7 +602,7 @@ describe('pruneOldDaemonHosts', () => {
     writeFileSync(pidPath, '')
     const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {})
 
-    const evidence = collectPinnedDaemonVersions(runtimeDir)
+    const evidence = await collectPinnedDaemonVersions(runtimeDir)
 
     expect(evidence).toEqual({
       status: 'unverifiable',
@@ -627,7 +627,7 @@ describe('pruneOldDaemonHosts', () => {
     const killSpy = vi.spyOn(process, 'kill').mockImplementation(() => true)
     const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {})
 
-    const evidence = collectPinnedDaemonVersions(runtimeDir)
+    const evidence = await collectPinnedDaemonVersions(runtimeDir)
 
     expect(evidence).toEqual({
       status: 'unverifiable',
@@ -651,7 +651,7 @@ describe('pruneOldDaemonHosts', () => {
     ageRecordPastQuarantineFloor(pidPath)
     const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {})
 
-    const evidence = collectPinnedDaemonVersions(runtimeDir)
+    const evidence = await collectPinnedDaemonVersions(runtimeDir)
     expect(evidence).toEqual({
       status: 'unverifiable',
       reason: 'the daemon pid file could not be parsed and was quarantined: daemon-v7.pid'
@@ -663,7 +663,7 @@ describe('pruneOldDaemonHosts', () => {
       'not a daemon record'
     )
 
-    const nextEvidence = collectPinnedDaemonVersions(runtimeDir)
+    const nextEvidence = await collectPinnedDaemonVersions(runtimeDir)
     expect(nextEvidence).toEqual({ status: 'complete', versionLiveness: new Map() })
     await pruneOldDaemonHosts(nextEvidence)
     expect(existsSync(join(root, '1.0.0'))).toBe(false)
@@ -687,7 +687,7 @@ describe('pruneOldDaemonHosts', () => {
       return ctx.skip() // Running as root: the permission bit cannot make the read fail.
     } catch {}
 
-    const evidence = collectPinnedDaemonVersions(runtimeDir)
+    const evidence = await collectPinnedDaemonVersions(runtimeDir)
 
     // Transient read failures veto pruning without quarantining the record.
     expect(evidence).toEqual({
@@ -711,7 +711,7 @@ describe('pruneOldDaemonHosts', () => {
 })
 
 describe('collectPinnedDaemonVersions', () => {
-  it('pins the app version of a live daemon pid file and skips dead ones', () => {
+  it('pins the app version of a live daemon pid file and skips dead ones', async () => {
     const runtimeDir = join(userDataDir, 'daemon')
     mkdirSync(runtimeDir, { recursive: true })
     writeFileSync(
@@ -722,7 +722,7 @@ describe('collectPinnedDaemonVersions', () => {
       join(runtimeDir, 'daemon-v3.pid'),
       JSON.stringify({ pid: 2147483646, startedAtMs: null, appVersion: '6.0.0' })
     )
-    const pinned = collectPinnedDaemonVersions(runtimeDir)
+    const pinned = await collectPinnedDaemonVersions(runtimeDir)
     expect(pinned).toEqual({
       status: 'complete',
       versionLiveness: new Map([

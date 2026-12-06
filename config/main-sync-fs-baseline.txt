@@ -98,7 +98,6 @@
 2 src/main/daemon/endpoint/publication/daemon-socket-endpoint-path.ts
 1 src/main/daemon/executable-host/linux/daemon-appimage-launch.ts
 3 src/main/daemon/executable-host/linux/daemon-host-image.ts
-2 src/main/daemon/executable-host/windows/daemon-host-pinned-versions.ts # moved unchanged from daemon-host-relocation.ts, whose row shrank by more; once per daemon provider init
 1 src/main/daemon/history/storage/history-manager.ts
 3 src/main/daemon/history/storage/terminal-history-metadata.ts
 7 src/main/daemon/history/storage/terminal-history-recovery-quarantine.ts
@@ -188,7 +187,7 @@
 7 src/main/node-runtime/managed-runtime-release.ts
 1 src/main/notebook/python-environments.ts
 1 src/main/observability/bounded-log-file-writer.ts
-3 src/main/observability/local-file-sink.ts
+2 src/main/observability/local-file-sink.ts
 1 src/main/opencode/opencode-private-server.ts
 13 src/main/opencode/status-hooks/hook-service.ts
 1 src/main/opencode/status-hooks/legacy-plugin-acl-retry.ts
@@ -285,7 +284,7 @@
 2 src/main/runtime/rpc/server/pairing/device-registry-disk-merge.ts
 1 src/main/runtime/rpc/server/pairing/device-registry-file-read.ts
 2 src/main/runtime/rpc/server/pairing/e2ee-keypair.ts
-3 src/main/runtime/rpc/server/runtime-metadata.ts
+2 src/main/runtime/rpc/server/runtime-metadata.ts
 2 src/main/runtime/terminal/launch/claude-agent-teams-shim-env.ts
 1 src/main/runtime/workspaces/persisted-surfaces/crew-operations.ts
 1 src/main/speech/model-manager.ts

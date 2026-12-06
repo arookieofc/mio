@@ -1,6 +1,6 @@
 // Trace writes are queued and appended off the event loop; a stalled disk drops spans instead of freezing the process.
 
-import { chmodSync, existsSync, mkdirSync } from 'node:fs'
+import { chmodSync, mkdirSync } from 'node:fs'
 import { access, stat } from 'node:fs/promises'
 import { dirname } from 'node:path'
 import { createBoundedLogFileWriter, DEFAULT_MAX_QUEUED_CHARS } from './bounded-log-file-writer'
@@ -34,9 +34,7 @@ export type LocalFileSink = {
 
 function chmodPathIfPresent(path: string, mode: number): void {
   try {
-    if (existsSync(path)) {
-      chmodSync(path, mode)
-    }
+    chmodSync(path, mode)
   } catch {
     // Permission hardening must not stop trace writes.
   }
