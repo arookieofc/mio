@@ -1,5 +1,6 @@
-import { existsSync, mkdirSync, readFileSync } from 'node:fs'
+import { mkdirSync, readFileSync } from 'node:fs'
 import { dirname } from 'node:path'
+import { isDefinitiveAbsence } from '../../../../shared/errors/definitive-filesystem-absence'
 import { durableWriteTempPath, writeFileDurableSync } from '../../../filesystem/durable-file-write'
 import { readProfileStateSnapshot } from '../documents/profile-state-documents'
 import {
@@ -46,7 +47,14 @@ export function writeProfileStateRecoveryJsonExport(
     },
     { retainAllExports: true }
   )
-  const retained = existsSync(targetPath) ? readFileSync(targetPath, 'utf8') : undefined
+  let retained: string | undefined
+  try {
+    retained = readFileSync(targetPath, 'utf8')
+  } catch (error) {
+    if (!isDefinitiveAbsence(error)) {
+      throw error
+    }
+  }
   stageProfileStateRecoveryJson(db, snapshot.json, snapshot.revision, retained)
   writeFileDurableSync(durableWriteTempPath(targetPath), targetPath, snapshot.json)
   acceptProfileStateRecoveryJson(db, snapshot.json, snapshot.revision)

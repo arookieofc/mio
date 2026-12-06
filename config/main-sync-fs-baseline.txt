@@ -166,7 +166,7 @@
 4 src/main/mio-profiles/cloud-session/profile-cloud-session-store.ts # superseded-session unlink on a rare memory-only sign-in or rotation stays ordered with the sync saves, sign-out and quit flush (#44285)
 11 src/main/mio-profiles/profile-index-store.ts
 4 src/main/mio-profiles/project-transfer/profile-project-move-intent.ts
-3 src/main/mio-profiles/project-transfer/profile-project-move-record.ts
+2 src/main/mio-profiles/project-transfer/profile-project-move-record.ts
 4 src/main/mio-profiles/project-transfer/profile-project-state-file.ts
 2 src/main/mio-profiles/storage/new-profile-state.ts
 5 src/main/mio-profiles/storage/profile-legacy-state-import.ts
@@ -221,14 +221,14 @@
 1 src/main/persistence/profile-state/database/profile-state-authority-marker.ts
 2 src/main/persistence/profile-state/database/profile-state-database.ts
 2 src/main/persistence/profile-state/database/profile-state-storage-classification.ts
-4 src/main/persistence/profile-state/legacy-json/profile-state-authority-exports.ts
-2 src/main/persistence/profile-state/legacy-json/profile-state-export-path.ts
+3 src/main/persistence/profile-state/legacy-json/profile-state-authority-exports.ts
+1 src/main/persistence/profile-state/legacy-json/profile-state-export-path.ts
 1 src/main/persistence/profile-state/legacy-json/profile-state-legacy-backup-path.ts
-2 src/main/persistence/profile-state/legacy-json/profile-state-legacy-import.ts
+1 src/main/persistence/profile-state/legacy-json/profile-state-legacy-import.ts
 8 src/main/persistence/profile-state/legacy-json/profile-state-recovery.ts
 6 src/main/persistence/profile-state/legacy-json/profile-state-versioned-export.ts
 2 src/main/persistence/profile-state/offline-access/profile-state-active-location.ts
-6 src/main/persistence/profile-state/offline-access/profile-state-offline-settings.ts
+3 src/main/persistence/profile-state/offline-access/profile-state-offline-settings.ts
 2 src/main/persistence/profile-state/profile-state-sqlite-authority.ts
 5 src/main/persistence/profile-state/recovery/profile-state-database-quarantine.ts
 9 src/main/persistence/profile-state/recovery/profile-state-database-recovery.ts

@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from 'node:fs'
+import { readFileSync } from 'node:fs'
 import { Store } from '../../loading-store/store'
 import type { ProfileStateStartupPaneAlias } from '../../loading-store/profile-writing/profile-state-authority'
 import { ProfileStateAuthorityBootstrapError } from '../recovery/profile-state-recovery-required'
@@ -14,15 +14,12 @@ export function prepareLegacyProfileState(dataFile: string, rawJson: string) {
     // Preserve the damaged source while trying the backup ring.
     for (let index = 0; index < PROFILE_STATE_LEGACY_BACKUP_COUNT; index += 1) {
       const path = profileStateLegacyBackupPath(dataFile, index)
-      if (!existsSync(path)) {
-        continue
-      }
       try {
         const prepared = prepareLegacySnapshot(dataFile, readFileSync(path, 'utf8'))
         console.warn(`[profile-state] Recovered legacy state from ${path}`)
         return prepared
       } catch {
-        // Keep trying later backups after corruption.
+        // Keep trying later backups after missing or corrupt files.
       }
     }
     throw new ProfileStateAuthorityBootstrapError(
