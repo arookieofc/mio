@@ -39,7 +39,8 @@ const requiredFiles = [
   'codex-path/rg.exe',
   'codex-resources/codex-command-runner.exe',
   'codex-resources/codex-windows-sandbox-setup.exe',
-  'LICENSE'
+  'LICENSE',
+  'NOTICE'
 ]
 
 async function command(program, args, cwd, options = {}) {
@@ -225,7 +226,9 @@ export async function prepareCodexNiubashBundle() {
     })
     const { source, built } = await buildPatchedExecutables(scratch)
     await pipeline(createReadStream(archive), tar.x({ cwd: staging, strict: true }))
-    await copyFile(join(source, 'LICENSE'), join(staging, 'LICENSE'))
+    for (const notice of ['LICENSE', 'NOTICE']) {
+      await copyFile(join(source, notice), join(staging, notice))
+    }
     for (const name of patchedExecutables) {
       await copyFile(join(built, name), join(staging, 'bin', name))
     }
