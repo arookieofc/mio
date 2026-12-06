@@ -375,15 +375,8 @@
 2 src/main/droid/droid-hook-config-files.ts # hooks.json, or legacy hooks/hooks.json while it is absent, is read on the same one-shot startup install, toggle, status and uninstall paths as settings.json
 6 src/main/droid/hook-service.ts
 11 src/main/dsh/hook-service.ts
-2 src/main/emulator/android/android-avd-boot.ts
-2 src/main/emulator/android/android-command-runner.ts
 1 src/main/emulator/android/android-sdk-host-discovery.ts
 1 src/main/emulator/android/android-sdk-state.ts
-5 src/main/emulator/android/scrcpy-server-download.ts
-10 src/main/emulator/android/scrcpy-stream-session.ts
-3 src/main/emulator/backends/android-emulator-backend.ts
-1 src/main/emulator/backends/ios-emulator-backend.ts
-2 src/main/emulator/emulator-probe.ts
 2 src/main/environment-doctor/environment-doctor-host.ts
 2 src/main/ephemeral-vm/failed-start-cleanup.ts
 2 src/main/ephemeral-vm/recipe-vm-asleep.ts
@@ -832,7 +825,7 @@
 5 src/main/rate-limits/providers/claude/claude-oauth-credentials.ts
 8 src/main/rate-limits/providers/codex/codex-fetcher.ts
 4 src/main/rate-limits/providers/codex/codex-rpc-rate-limit-probe.ts
-3 src/main/rate-limits/providers/cursor/cursor-auth.ts
+1 src/main/rate-limits/providers/cursor/cursor-auth.ts
 1 src/main/rate-limits/providers/cursor/cursor-fetcher.ts
 1 src/main/rate-limits/providers/grok/grok-fetcher.ts
 1 src/main/rate-limits/providers/muse/muse-usage-fetcher.ts
@@ -842,7 +835,7 @@
 2 src/main/rate-limits/providers/zcode/zcode-usage-fetcher.ts
 1 src/main/rate-limits/service/service-fetch-targets.ts
 1 src/main/rate-limits/service/service-full-cycle-application.ts
-7 src/main/rate-limits/service/service-full-cycle-preparation.ts
+6 src/main/rate-limits/service/service-full-cycle-preparation.ts
 1 src/main/rate-limits/service/service-inactive-accounts.ts
 1 src/main/rate-limits/service/service-muse-usage-fetch.ts
 3 src/main/rate-limits/service/service-provider-cycles.ts
@@ -956,7 +949,6 @@
 1 src/main/runtime/repositories/runtime-repository-issue-command.ts
 2 src/main/runtime/repositories/runtime-repository-registration-controller.ts
 1 src/main/runtime/repositories/runtime-repository-settings-controller.ts
-2 src/main/runtime/rpc/dispatcher.ts
 3 src/main/runtime/rpc/methods/accounts/usage-credentials.ts
 2 src/main/runtime/rpc/methods/bots-tools-owned-sign-in.ts
 11 src/main/runtime/rpc/methods/bots-tools.ts # +1 botOwnTool now reads the credential store in its own file; it always did, through botToolSignInState

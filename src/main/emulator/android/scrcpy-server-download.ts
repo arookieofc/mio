@@ -1,4 +1,4 @@
-import { createWriteStream, existsSync, statSync } from 'node:fs'
+import { createWriteStream } from 'node:fs'
 import { mkdir, rename, rm, stat } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { get } from 'node:https'
@@ -22,10 +22,10 @@ export function scrcpyServerJarPath(): string {
   )
 }
 
-export function isScrcpyServerJarReady(): boolean {
+export async function isScrcpyServerJarReady(): Promise<boolean> {
   try {
     const path = scrcpyServerJarPath()
-    return existsSync(path) && statSync(path).size >= MIN_VALID_BYTES
+    return (await stat(path)).size >= MIN_VALID_BYTES
   } catch {
     return false
   }
@@ -35,7 +35,7 @@ let inFlightDownload: Promise<string> | null = null
 
 export async function ensureScrcpyServerJar(): Promise<string> {
   const path = scrcpyServerJarPath()
-  if (isScrcpyServerJarReady()) {
+  if (await isScrcpyServerJarReady()) {
     return path
   }
   if (!inFlightDownload) {

@@ -67,7 +67,7 @@ describe('scrcpy server download publication', () => {
     )
     await new Promise<void>((resolve) => setImmediate(resolve))
     try {
-      expect(download.isScrcpyServerJarReady()).toBe(false)
+      expect(await download.isScrcpyServerJarReady()).toBe(false)
       expect(completed).toEqual([])
     } finally {
       response.end(Buffer.alloc(49_152, 2))
@@ -91,7 +91,7 @@ describe('scrcpy server download publication', () => {
     download.responses[0]!.write(Buffer.alloc(16_384))
     download.responses[0]!.destroy(new Error('interrupted'))
     await rejection
-    expect(download.isScrcpyServerJarReady()).toBe(false)
+    expect(await download.isScrcpyServerJarReady()).toBe(false)
     expect(await readdir(dirname(download.scrcpyServerJarPath()))).toEqual([])
 
     const retry = download.ensureScrcpyServerJar()

@@ -1,5 +1,4 @@
 import { lazyZodSchema } from '../../../../shared/schema/lazy-zod-schema'
-import { existsSync, readFileSync } from 'node:fs'
 import { access, readFile } from 'node:fs/promises'
 import { z } from 'zod'
 import { readKeychainPassword } from '../../../macos-keychain/generic-password'
@@ -55,12 +54,11 @@ const cliConfigSchema = lazyZodSchema(() =>
 const cliAuthFileSchema = lazyZodSchema(() => z.object({ accessToken: z.unknown() }).partial())
 
 /** `cli-config.json` carries the signed-in identity for keychain-backed CLI sessions. */
-export function readCursorCliIdentity(configPath = getCursorCliConfigPath()): CursorIdentity {
-  if (!existsSync(configPath)) {
-    return emptyIdentity()
-  }
+export async function readCursorCliIdentity(
+  configPath = getCursorCliConfigPath()
+): Promise<CursorIdentity> {
   try {
-    const parsed = cliConfigSchema.safeParse(JSON.parse(readFileSync(configPath, 'utf8')))
+    const parsed = cliConfigSchema.safeParse(JSON.parse(await readFile(configPath, 'utf8')))
     if (!parsed.success) {
       return emptyIdentity()
     }
@@ -169,7 +167,7 @@ export async function readCursorAuthSession(
   }
   if (keychainRead.status === 'ok') {
     const session = takeLive(
-      sessionFrom(keychainRead.token, 'keychain', readCursorCliIdentity(cliConfigPath))
+      sessionFrom(keychainRead.token, 'keychain', await readCursorCliIdentity(cliConfigPath))
     )
     if (session) {
       return { status: 'ok', session }
@@ -182,7 +180,7 @@ export async function readCursorAuthSession(
   }
   if (cliRead.status === 'ok') {
     const session = takeLive(
-      sessionFrom(cliRead.token, 'cli', readCursorCliIdentity(cliConfigPath))
+      sessionFrom(cliRead.token, 'cli', await readCursorCliIdentity(cliConfigPath))
     )
     if (session) {
       return { status: 'ok', session }
