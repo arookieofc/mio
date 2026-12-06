@@ -271,6 +271,7 @@
 2 src/renderer/src/store/slices/linear/linear-custom-view-detail-actions.ts
 3 src/renderer/src/store/slices/linear/linear-custom-view-list-actions.ts
 2 src/renderer/src/store/slices/linear/linear-custom-view-project-actions.ts
+4 src/renderer/src/store/slices/linear/linear-entity-issue-actions.ts
 4 src/renderer/src/store/slices/linear/linear-invalidation-actions.ts
 1 src/renderer/src/store/slices/linear/linear-issue-cache-actions.ts
 5 src/renderer/src/store/slices/linear/linear-issue-detail-actions.ts
