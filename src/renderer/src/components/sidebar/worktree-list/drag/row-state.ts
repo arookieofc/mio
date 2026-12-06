@@ -6,6 +6,7 @@ import type {
   WorktreeSidebarStatusDropTarget,
   WorktreeSidebarTrackedStatusDropTarget
 } from './worktree-sidebar-drop-preview'
+import { mapEntriesEqual } from '../../../../../../shared/collections/map-entries-equal'
 
 export type WorktreeRowDragState = {
   /** Host identity of the dragged card; preview offsets are keyed the same way. */
@@ -74,18 +75,7 @@ export function areWorktreeDragPreviewOffsetsEqual(
   a: ReadonlyMap<string, number>,
   b: ReadonlyMap<string, number>
 ): boolean {
-  if (a === b) {
-    return true
-  }
-  if (a.size !== b.size) {
-    return false
-  }
-  for (const [key, value] of a) {
-    if (b.get(key) !== value) {
-      return false
-    }
-  }
-  return true
+  return mapEntriesEqual(a, b)
 }
 
 export function updateLatestWorktreeStatusDropTarget(

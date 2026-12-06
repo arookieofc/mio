@@ -1,7 +1,4 @@
-import type {
-  ComputerActionMetadata,
-  ComputerProviderCapabilities
-} from '../../../../shared/computer/computer-use-runtime-types'
+import type { ComputerActionMetadata } from '../../../../shared/computer/computer-use-runtime-types'
 import { optionalNumberParam, optionalStringParam } from '../desktop-script-provider-params'
 import { RuntimeClientError } from '../../runtime-client-error'
 import type {
@@ -10,6 +7,8 @@ import type {
   BridgeSnapshot,
   NativeActionMethod
 } from '../desktop-script-provider-types'
+
+export { computerActionCapabilityKey as actionCapabilityKey } from '../../../../shared/computer/computer-action-capability'
 
 export function bridgeTool(method: NativeActionMethod): string {
   return {
@@ -23,23 +22,6 @@ export function bridgeTool(method: NativeActionMethod): string {
     pasteText: 'paste_text',
     setValue: 'set_value'
   }[method]
-}
-
-export function actionCapabilityKey(
-  method: NativeActionMethod
-): keyof ComputerProviderCapabilities['supports']['actions'] {
-  const keys = {
-    click: 'click',
-    performSecondaryAction: 'performAction',
-    scroll: 'scroll',
-    drag: 'drag',
-    typeText: 'typeText',
-    pressKey: 'pressKey',
-    hotkey: 'hotkey',
-    pasteText: 'pasteText',
-    setValue: 'setValue'
-  } satisfies Record<NativeActionMethod, keyof ComputerProviderCapabilities['supports']['actions']>
-  return keys[method]
 }
 
 function desktopActionMetadata(

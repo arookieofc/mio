@@ -1,4 +1,3 @@
-import { compareBaseSensitivityLocaleText } from '../../../../../../shared/i18n/locale-text-collators'
 import {
   comparePaletteTabResults,
   isOmniboxPaletteTabFieldAllowed,
@@ -18,6 +17,7 @@ import type { PaletteDocumentRank } from '../../../../../../shared/palette-match
 import type { PaletteResultQualityClass } from '../../../../../../shared/palette-match/match-quality'
 import {
   createPaletteSearchContext,
+  compareEmptyQueryPaletteResults as compareEmptyQueryResults,
   encodePaletteIdentity,
   maxValidPaletteActivityTimestamp,
   preparePaletteActivity,
@@ -61,26 +61,6 @@ export type WorkspaceTabPaletteSearchResult = {
   /** Most recent activity for this tab, or null when nothing is known. */
   lastActiveAt: number | null
   activity: PaletteActivityRank
-}
-
-function compareEmptyQueryResults(
-  a: WorkspaceTabPaletteSearchResult,
-  b: WorkspaceTabPaletteSearchResult
-): number {
-  if (a.isCurrentTab !== b.isCurrentTab) {
-    return a.isCurrentTab ? -1 : 1
-  }
-  if (a.isCurrentWorktree !== b.isCurrentWorktree) {
-    return a.isCurrentWorktree ? -1 : 1
-  }
-  if (a.score !== b.score) {
-    return a.score - b.score
-  }
-  const worktreeCmp = compareBaseSensitivityLocaleText(a.worktreeName, b.worktreeName)
-  if (worktreeCmp !== 0) {
-    return worktreeCmp
-  }
-  return compareBaseSensitivityLocaleText(a.title, b.title)
 }
 
 function positionScore(entry: SearchableWorkspaceTab): number {
