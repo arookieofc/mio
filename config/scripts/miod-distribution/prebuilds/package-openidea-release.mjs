@@ -40,6 +40,7 @@ async function pack() {
 
 async function prepareDesktopRelease() {
   const { version } = JSON.parse(await readFile(join(root, 'package.json'), 'utf8'))
+  const tag = process.argv[4] ?? `v${version}`
   const assets = {}
   for (const platform of ['win32-x64', 'darwin-arm64', 'linux-x64-glibc']) {
     const name = openIdeaPrebuildName(platform)
@@ -59,7 +60,7 @@ async function prepareDesktopRelease() {
   tar.extract({ cwd, file: join(directory, filename), strict: true, sync: true }, ['bin'])
   await writeFile(
     join(root, 'src/main/editor/openidea/openidea-release-assets.json'),
-    `${JSON.stringify({ version, assets }, null, 2)}\n`
+    `${JSON.stringify({ version, tag, assets }, null, 2)}\n`
   )
 }
 
