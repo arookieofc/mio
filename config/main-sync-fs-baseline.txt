@@ -120,7 +120,6 @@
 3 src/main/dsh/dsh-hook-packages.ts
 3 src/main/dsh/hook-service.ts
 1 src/main/emulator/android/android-sdk-host-discovery.ts
-12 src/main/external-editors/external-editor-launch.ts
 13 src/main/filesystem/atomic-file-publication.ts
 9 src/main/filesystem/durable-file-write.ts
 3 src/main/filesystem/file-content-observation.ts # Existing reads/existence checks relocated from observed callers; no new synchronous I/O.

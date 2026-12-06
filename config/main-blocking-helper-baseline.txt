@@ -360,8 +360,7 @@
 9 src/main/ephemeral-vm/runtime-service.ts
 4 src/main/ephemeral-vm/runtime-ssh-cleanup.ts
 2 src/main/ephemeral-vm/workspace-removal.ts
-8 src/main/external-editors/external-editor-launch.ts
-1 src/main/external-editors/remote-ssh-editor-launch.ts
+1 src/main/external-editors/external-editor-launch.ts
 23 src/main/filesystem/atomic-file-publication.ts
 5 src/main/filesystem/durable-file-write.ts
 2 src/main/filesystem/local-file-io/filesystem-path-containment.ts

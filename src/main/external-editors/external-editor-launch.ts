@@ -1,7 +1,7 @@
 import { quotePosixShellUnlessPlain } from '../../shared/shell/launch/shell-argument-quoting'
 import { spawn, type ChildProcess } from 'node:child_process'
 import { spawnProcess } from '@mio/process-host'
-import { existsSync } from 'node:fs'
+import { access } from 'node:fs/promises'
 import { posix, win32 } from 'node:path'
 import { parseWslUncPath } from '../../shared/file-access/wsl-paths'
 import { isVsCodeLauncherExecutable } from '../../shared/editor/launch/remote-ssh-editor-launcher'
@@ -60,11 +60,20 @@ function isWindowsExecutablePath(command: string): boolean {
   return win32.isAbsolute(command) && /\.(?:cmd|exe|bat|com)$/i.test(command)
 }
 
-function isDirectExecutablePath(
+async function defaultFileExists(filePath: string): Promise<boolean> {
+  try {
+    await access(filePath)
+    return true
+  } catch {
+    return false
+  }
+}
+
+async function isDirectExecutablePath(
   command: string,
   platform: NodeJS.Platform,
-  fileExists: (path: string) => boolean
-): boolean {
+  fileExists: (path: string) => boolean | Promise<boolean>
+): Promise<boolean> {
   const unquoted = stripMatchingQuotes(command)
   if (!/[\\/]/.test(unquoted)) {
     return false
@@ -78,7 +87,7 @@ function isDirectExecutablePath(
     return true
   }
   // An unquoted POSIX path with spaces is ambiguous; only treat existing files as executables.
-  return platform === 'win32' ? isWindowsExecutablePath(unquoted) : fileExists(unquoted)
+  return platform === 'win32' ? isWindowsExecutablePath(unquoted) : await fileExists(unquoted)
 }
 
 function shouldShowWindowsConsole(
@@ -118,35 +127,35 @@ function isCompoundShellCommand(command: string): boolean {
   return /\s/.test(command)
 }
 
-function preferJetBrainsGuiExecutable(
+async function preferJetBrainsGuiExecutable(
   editorCommand: string,
   platform: NodeJS.Platform,
-  fileExists: (path: string) => boolean
-): string {
+  fileExists: (path: string) => boolean | Promise<boolean>
+): Promise<string> {
   if (platform !== 'win32') {
     return editorCommand
   }
-  return resolveColocatedJetBrainsGuiExecutable(editorCommand, fileExists) ?? editorCommand
+  return (await resolveColocatedJetBrainsGuiExecutable(editorCommand, fileExists)) ?? editorCommand
 }
 
-function resolveEditorCliCommand(
+async function resolveEditorCliCommand(
   command: string,
   platform: NodeJS.Platform,
-  fileExists: (path: string) => boolean
-): string {
+  fileExists: (path: string) => boolean | Promise<boolean>
+): Promise<string> {
   const resolved = resolveCliCommand(command, { platform })
   return resolved === command
-    ? (findInstalledVsCodeCli(command, platform, fileExists) ?? command)
+    ? ((await findInstalledVsCodeCli(command, platform, fileExists)) ?? command)
     : resolved
 }
 
-function resolveSimpleEditorCommand(
+async function resolveSimpleEditorCommand(
   command: string,
   platform: NodeJS.Platform,
-  fileExists: (path: string) => boolean
-): string {
+  fileExists: (path: string) => boolean | Promise<boolean>
+): Promise<string> {
   return preferJetBrainsGuiExecutable(
-    resolveEditorCliCommand(command, platform, fileExists),
+    await resolveEditorCliCommand(command, platform, fileExists),
     platform,
     fileExists
   )
@@ -194,19 +203,22 @@ function buildShellLaunchSpec(
   }
 }
 
-export function resolveExternalEditorLaunchSpec(
+export async function resolveExternalEditorLaunchSpec(
   command: string | undefined,
   pathValue: string,
-  options: { platform?: NodeJS.Platform; fileExists?: (path: string) => boolean } = {}
-): ExternalEditorLaunchSpec {
+  options: {
+    platform?: NodeJS.Platform
+    fileExists?: (path: string) => boolean | Promise<boolean>
+  } = {}
+): Promise<ExternalEditorLaunchSpec> {
   const platform = options.platform ?? process.platform
-  const fileExists = options.fileExists ?? existsSync
+  const fileExists = options.fileExists ?? defaultFileExists
   const trimmed = command?.trim() || EXTERNAL_EDITOR_CLI_COMMAND
 
-  if (isDirectExecutablePath(trimmed, platform, fileExists)) {
+  if (await isDirectExecutablePath(trimmed, platform, fileExists)) {
     // Upgrade explicit JetBrains paths to a colocated GUI executable, just like PATH-resolved names.
     return buildExecutableLaunchSpec(
-      preferJetBrainsGuiExecutable(stripMatchingQuotes(trimmed), platform, fileExists),
+      await preferJetBrainsGuiExecutable(stripMatchingQuotes(trimmed), platform, fileExists),
       pathValue,
       platform
     )
@@ -217,21 +229,24 @@ export function resolveExternalEditorLaunchSpec(
   }
 
   return buildExecutableLaunchSpec(
-    resolveSimpleEditorCommand(trimmed, platform, fileExists),
+    await resolveSimpleEditorCommand(trimmed, platform, fileExists),
     pathValue,
     platform
   )
 }
 
 /** The executable a remote launch would spawn; null for compound shell commands, which carry no single launcher. */
-export function resolveExternalEditorExecutable(
+export async function resolveExternalEditorExecutable(
   command: string | undefined,
-  options: { platform?: NodeJS.Platform; fileExists?: (path: string) => boolean } = {}
-): string | null {
+  options: {
+    platform?: NodeJS.Platform
+    fileExists?: (path: string) => boolean | Promise<boolean>
+  } = {}
+): Promise<string | null> {
   const platform = options.platform ?? process.platform
-  const fileExists = options.fileExists ?? existsSync
+  const fileExists = options.fileExists ?? defaultFileExists
   const trimmed = command?.trim() || EXTERNAL_EDITOR_CLI_COMMAND
-  if (isDirectExecutablePath(trimmed, platform, fileExists)) {
+  if (await isDirectExecutablePath(trimmed, platform, fileExists)) {
     return stripMatchingQuotes(trimmed)
   }
   return isCompoundShellCommand(trimmed)
