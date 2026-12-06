@@ -184,8 +184,6 @@
 3 src/main/linear/accounts/linear-legacy-viewer-store.ts
 8 src/main/managed-data-accounts/service.ts
 1 src/main/managed-server/activation/miod-held-fence-tokens.ts
-1 src/main/managed-server/install/miod-deployment-target.ts
-2 src/main/managed-server/install/remote-versioned-install.ts
 13 src/main/mimo/hook-service.ts
 3 src/main/mio-profiles/catalog/other-profile-workspace-catalog.ts
 3 src/main/mio-profiles/cloud-auth/profile-artifact-cloud-cleanup.ts
@@ -223,8 +221,7 @@
 7 src/main/node-runtime/managed-runtime-release.ts
 1 src/main/notebook/python-environments.ts
 1 src/main/observability/bounded-log-file-writer.ts
-2 src/main/observability/bundle.ts
-6 src/main/observability/local-file-sink.ts
+3 src/main/observability/local-file-sink.ts
 1 src/main/opencode/opencode-private-server.ts
 14 src/main/opencode/status-hooks/hook-service.ts
 1 src/main/opencode/status-hooks/legacy-plugin-acl-retry.ts

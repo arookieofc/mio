@@ -168,10 +168,10 @@ export type DiagnosticsStatus = {
   readonly disabledReason?: ObservabilityConsent['disabledReason']
 }
 
-export function getDiagnosticsStatus(): DiagnosticsStatus {
+export async function getDiagnosticsStatus(): Promise<DiagnosticsStatus> {
   const c = consent ?? resolveObservabilityConsent()
   const traceFilePath = getTraceFilePath()
-  const traceFamilySize = c.localFileEnabled ? getRotatedFamilySize(traceFilePath) : 0
+  const traceFamilySize = c.localFileEnabled ? await getRotatedFamilySize(traceFilePath) : 0
   return {
     localFileEnabled: c.localFileEnabled,
     bundleEnabled: c.bundleEnabled,

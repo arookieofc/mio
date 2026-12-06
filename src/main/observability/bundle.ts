@@ -2,7 +2,7 @@
 // so a compromised renderer cannot substitute upload bytes.
 
 import { randomBytes } from 'node:crypto'
-import { readFileSync, statSync } from 'node:fs'
+import { readFile, stat } from 'node:fs/promises'
 import { MAX_BUNDLE_BYTES } from './diagnostic-bundle-limits'
 import { listRotatedFiles } from './local-file-sink'
 import { redactValue } from '../../shared/observability/redactor'
@@ -67,11 +67,11 @@ type RecordWindow = {
   readonly maxRecordBytes: number
 }
 
-function collectNewestRecords(
+async function collectNewestRecords(
   files: readonly string[],
   budgetBytes: number,
   recordWindow: RecordWindow
-): { lines: string[]; bytes: number } {
+): Promise<{ lines: string[]; bytes: number }> {
   const lines: string[] = []
   // Incremental byte counts avoid quadratic joins.
   let bytes = 0
@@ -79,11 +79,11 @@ function collectNewestRecords(
     let text: string
     try {
       // Stat before reading to bound allocation from tampered files.
-      const size = statSync(file).size
+      const size = (await stat(file)).size
       if (size > 50 * 1024 * 1024) {
         continue
       }
-      text = readFileSync(file, 'utf8')
+      text = await readFile(file, 'utf8')
     } catch {
       continue
     }
@@ -155,7 +155,7 @@ function takeNewestLines(
   return { lines: taken, bytes }
 }
 
-export function collectBundle(opts: CollectBundleOptions): CollectedBundle {
+export async function collectBundle(opts: CollectBundleOptions): Promise<CollectedBundle> {
   const lookbackMs = (opts.lookbackMinutes ?? DEFAULT_LOOKBACK_MINUTES) * 60 * 1000
   const cutoffMs = Date.now() - lookbackMs
   const cutoffNanos = BigInt(cutoffMs) * 1_000_000n
@@ -191,8 +191,8 @@ export function collectBundle(opts: CollectBundleOptions): CollectedBundle {
   const traceReservation = nativeLine ? Math.min(256 * 1024, Math.floor(available / 2)) : 0
   // Collect up to the full cap, reserve the daemon floor, then return unused trace space.
   const daemonAll = opts.daemonLogFilePath
-    ? collectNewestRecords(
-        listRotatedFiles(opts.daemonLogFilePath, opts.daemonLogMaxFiles ?? opts.maxFiles),
+    ? await collectNewestRecords(
+        await listRotatedFiles(opts.daemonLogFilePath, opts.daemonLogMaxFiles ?? opts.maxFiles),
         available,
         recordWindow
       )
@@ -201,8 +201,8 @@ export function collectBundle(opts: CollectBundleOptions): CollectedBundle {
     daemonAll.lines,
     Math.min(DAEMON_LOG_BUDGET_BYTES, available - traceReservation)
   )
-  const traces = collectNewestRecords(
-    listRotatedFiles(opts.traceFilePath, opts.maxFiles),
+  const traces = await collectNewestRecords(
+    await listRotatedFiles(opts.traceFilePath, opts.maxFiles),
     available - reserved.bytes,
     recordWindow
   )

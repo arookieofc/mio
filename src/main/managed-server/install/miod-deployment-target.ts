@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs'
+import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import {
   isNodeRuntimeTarget,
@@ -38,8 +38,10 @@ export async function resolveMiodDeploymentTargetFacts(options: {
 }
 
 /** Read the assembled bundle's recorded runtime target, including compatibility builds. */
-export function readMiodBundleTarget(localMiodDir: string): NodeRuntimeTarget {
-  const recorded = readFileSync(join(localMiodDir, MIOD_SERVER_TARGET_FILENAME), 'utf8').trim()
+export async function readMiodBundleTarget(localMiodDir: string): Promise<NodeRuntimeTarget> {
+  const recorded = (
+    await readFile(join(localMiodDir, MIOD_SERVER_TARGET_FILENAME), 'utf8')
+  ).trim()
   if (!isNodeRuntimeTarget(recorded)) {
     throw new Error(`The miod bundle names no known server target: ${recorded}`)
   }

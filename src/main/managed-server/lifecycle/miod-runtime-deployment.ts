@@ -124,7 +124,7 @@ export async function createManagedMiodEnvironment(
         signal: args.signal
       })
       // Adopt before upload: only the paired incumbent can count terminals; redeploy would defer.
-      const localVersion = readLocalFullVersion(localMiodDir)
+      const localVersion = await readLocalFullVersion(localMiodDir)
       const adopted = args.force
         ? null
         : await adoptRunningMiodVersion(slot, context.activationRecord, localVersion)

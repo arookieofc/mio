@@ -510,20 +510,15 @@
 1 src/main/managed-server/activation/miod-installed-activation.ts
 1 src/main/managed-server/install/miod-local-build-hash.ts
 1 src/main/managed-server/install/miod-remote-decommission.ts
-5 src/main/managed-server/install/miod-remote-deploy.ts
+2 src/main/managed-server/install/miod-remote-deploy.ts
 4 src/main/managed-server/install/miod-remote-install.ts
 1 src/main/managed-server/install/miod-remote-rollback.ts
 1 src/main/managed-server/lifecycle/miod-idle-restart-stop.ts # moved from miod-managed-launch-session.ts with the idle-restart stop (withMiodActivationLock), now shared with the WSL host relaunch
-2 src/main/managed-server/lifecycle/miod-managed-auto-update.ts
 1 src/main/managed-server/lifecycle/miod-managed-runtime-context.ts
 1 src/main/managed-server/lifecycle/miod-managed-stale-lock-reclaim.ts
 1 src/main/managed-server/lifecycle/miod-managed-tunnel-transport.ts
 4 src/main/managed-server/lifecycle/miod-managed-wake.ts
-1 src/main/managed-server/lifecycle/miod-runtime-conversion.ts
 1 src/main/managed-server/lifecycle/miod-runtime-decommission.ts
-2 src/main/managed-server/lifecycle/miod-runtime-deployment.ts
-1 src/main/managed-server/lifecycle/miod-runtime-maintenance.ts
-1 src/main/managed-server/lifecycle/miod-runtime-status.ts
 1 src/main/managed-server/migration/cutover/miod-unreachable-setup-release.ts
 3 src/main/mcp-servers/mcp-host-list-launch.ts # mcpServersForLaunch moved from mcp-host-list.ts: reads the host list per chat launch and per mio mcp connect; +2 the saved-values digests, read at launch and after Mio writes the list
 4 src/main/mcp-servers/mcp-host-list-sign-in.ts # the host MCP list reuses the bot tools file and its synchronous credential store, read per user action as bots-tools.ts does; +1 commitBotToolOAuth: Sign in replaces a saved entry that doesn't open on this computer, once per press
@@ -647,8 +642,7 @@
 1 src/main/node-runtime/managed-runtime-release-install.ts
 1 src/main/node-runtime/managed-runtime-release.ts
 1 src/main/notebook/python-environments.ts
-4 src/main/observability/bundle.ts
-4 src/main/observability/index.ts
+2 src/main/observability/index.ts
 4 src/main/observability/local-file-sink.ts
 2 src/main/omp/omp-transcript-import.ts
 1 src/main/opencode-usage/opencode-usage-provider.ts
@@ -1037,7 +1031,6 @@
 8 src/main/ssh/connection/ssh-connection.ts
 1 src/main/ssh/file-transfer/ssh-connection-file-transfers.ts
 1 src/main/ssh/host-keys/ssh2-host-key-verification.ts
-1 src/main/ssh/host-server/managed-server-update-deps.ts
 1 src/main/ssh/port-forwarding/system-ssh-port-forward-provider.ts
 3 src/main/ssh/system-transport/file-transfer/system-ssh-file-binary-transfer.ts
 4 src/main/ssh/system-transport/file-transfer/system-ssh-file-transfer.ts
@@ -1137,15 +1130,15 @@
 1 src/main/wsl/filesystem/wsl-unc-delete.ts
 1 src/main/wsl/history/wsl-fish-history-cleanup.ts
 1 src/main/wsl/host-lifecycle/wsl-host-account-migration.ts # per user Connect of an unpinned host after a mismatch: one root wsl.exe transport; its only sync step is the cached wsl.exe existsSync
-3 src/main/wsl/host-lifecycle/wsl-host-connector.ts
+2 src/main/wsl/host-lifecycle/wsl-host-connector.ts
 6 src/main/wsl/host-lifecycle/wsl-host-kept-for-peers.ts
 2 src/main/wsl/host-lifecycle/wsl-host-removal.ts
 1 src/main/wsl/host-lifecycle/wsl-host-uninstall-server-stop.ts
 1 src/main/wsl/host-lifecycle/wsl-hosts-policy-live-update.ts
 1 src/main/wsl/miod/wsl-miod-account-facts.ts # per connect of a pinned host: one default-user wsl.exe transport; its only sync step is the cached wsl.exe existsSync
 1 src/main/wsl/miod/wsl-miod-active-probe.ts
-2 src/main/wsl/miod/wsl-miod-connection.ts
-5 src/main/wsl/miod/wsl-miod-deploy.ts
+1 src/main/wsl/miod/wsl-miod-connection.ts
+2 src/main/wsl/miod/wsl-miod-deploy.ts
 1 src/main/wsl/miod/wsl-miod-failed-install-removal.ts
 2 src/main/wsl/miod/wsl-miod-host-transport.ts
 5 src/main/wsl/miod/wsl-miod-instance-adoption.ts

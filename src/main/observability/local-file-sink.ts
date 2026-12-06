@@ -1,6 +1,7 @@
 // Trace writes are queued and appended off the event loop; a stalled disk drops spans instead of freezing the process.
 
-import { chmodSync, existsSync, mkdirSync, statSync } from 'node:fs'
+import { chmodSync, existsSync, mkdirSync } from 'node:fs'
+import { access, stat } from 'node:fs/promises'
 import { dirname } from 'node:path'
 import { createBoundedLogFileWriter, DEFAULT_MAX_QUEUED_CHARS } from './bounded-log-file-writer'
 
@@ -120,30 +121,35 @@ export function createLocalFileSink(opts: LocalFileSinkOptions): LocalFileSink {
   }
 }
 
-export function getRotatedFamilySize(
+export async function getRotatedFamilySize(
   filePath: string,
   maxFiles: number = DEFAULT_MAX_FILES
-): number {
+): Promise<number> {
   let total = 0
   for (let i = 0; i < maxFiles; i++) {
     const path = i === 0 ? filePath : `${filePath}.${i}`
-    if (existsSync(path)) {
-      try {
-        total += statSync(path).size
-      } catch {
-        // The file may disappear between exists and stat.
-      }
+    try {
+      total += (await stat(path)).size
+    } catch {
+      // Missing or concurrently rotated files contribute zero bytes.
     }
   }
   return total
 }
 
 /** Newest to oldest. */
-export function listRotatedFiles(filePath: string, maxFiles: number = DEFAULT_MAX_FILES): string[] {
+export async function listRotatedFiles(
+  filePath: string,
+  maxFiles: number = DEFAULT_MAX_FILES
+): Promise<string[]> {
   const out: string[] = []
   for (let i = 0; i < maxFiles; i++) {
     const path = i === 0 ? filePath : `${filePath}.${i}`
-    if (existsSync(path)) {
+    const present = await access(path).then(
+      () => true,
+      () => false
+    )
+    if (present) {
       out.push(path)
     }
   }
