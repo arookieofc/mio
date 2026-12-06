@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { useMountedEffect } from '../../../../../../src/shared/hooks/use-mounted-ref'
 import type { RpcClient } from '../../../../transport/rpc/rpc-client-contract'
 import {
   GenerationScopedRequestOwner,
@@ -74,12 +75,7 @@ export function useMobileNativeChatFileSearch(args: {
 
   const loadRef = useRef<(query: string) => void>(() => {})
   const mountedRef = useRef(true)
-  useEffect(() => {
-    mountedRef.current = true
-    return () => {
-      mountedRef.current = false
-    }
-  }, [])
+  useMountedEffect(mountedRef)
 
   useEffect(() => {
     sequenceRef.current++

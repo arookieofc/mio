@@ -1,4 +1,5 @@
-import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
+import { useId, useLayoutEffect, useRef, useState } from 'react'
+import { useMountedEffect } from '@/hooks/useMountedRef'
 import { csvGridKeyDown } from './csv-grid-keyboard'
 import type { CsvCellEditSession, CsvGridInteraction } from '../grid/csv-grid-interaction'
 import {
@@ -57,12 +58,7 @@ export function useCsvTableEditor({
   useLayoutEffect(() => {
     current.current = document
   }, [document])
-  useEffect(() => {
-    mounted.current = true
-    return () => {
-      mounted.current = false
-    }
-  }, [])
+  useMountedEffect(mounted)
   const count = inspectionRows?.length ?? Math.max(0, (document?.rows.length ?? 0) - 1)
   const columns = document?.columnCount ?? 0
   const clamp = (position: { row: number; column: number }) => ({

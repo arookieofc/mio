@@ -1,4 +1,5 @@
 import { useState, useRef, useCallback, useEffect } from 'react'
+import { useMountedEffect } from '../../../src/shared/hooks/use-mounted-ref'
 import { Animated, Easing, Platform } from 'react-native'
 import { translate } from '../i18n/mobile-i18n'
 import { reconcileMobileSessionCreateWarningState } from './tabs/mobile-session-create-warning-state'
@@ -69,12 +70,7 @@ export function useMobileSessionFeedbackCapabilities(scope: MobileSessionTermina
   const createWarning = reconciledCreateWarningState.visible
 
   const mountedRef = useRef(true)
-  useEffect(() => {
-    mountedRef.current = true
-    return () => {
-      mountedRef.current = false
-    }
-  }, [])
+  useMountedEffect(mountedRef)
 
   const clearDelayedActionTimers = useCallback(() => {
     for (const timer of delayedActionTimersRef.current) {

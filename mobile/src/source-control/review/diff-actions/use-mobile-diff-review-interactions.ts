@@ -1,4 +1,5 @@
-import { useEffect, useRef, type Dispatch, type SetStateAction } from 'react'
+import { useRef, type Dispatch, type SetStateAction } from 'react'
+import { useMountedEffect } from '../../../../../src/shared/hooks/use-mounted-ref'
 import { translate } from '../../../i18n/mobile-i18n'
 import type { ConnectionState } from '../../../transport/connection/connection-state'
 import type { RpcClient } from '../../../transport/rpc/rpc-client-contract'
@@ -79,12 +80,7 @@ export function useMobileDiffReviewInteractions(input: InteractionInput) {
   const navigationRef = useRef(0)
   // Open in session waits for the desktop's tab; leaving first must not replace the route the user went to.
   const mountedRef = useRef(true)
-  useEffect(() => {
-    mountedRef.current = true
-    return () => {
-      mountedRef.current = false
-    }
-  }, [])
+  useMountedEffect(mountedRef)
 
   const {
     clearSavedNote,

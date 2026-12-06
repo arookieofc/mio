@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
+import { useMountedEffect } from '@/hooks/useMountedRef'
 import {
   isPluginUiLanguage,
   normalizeUiLanguage,
@@ -31,12 +32,7 @@ export function useUiLanguageSelection({
   const [error, setError] = useState<string | null>(null)
   const selectionPending = useRef(false)
   const mounted = useRef(true)
-  useEffect(() => {
-    mounted.current = true
-    return () => {
-      mounted.current = false
-    }
-  }, [])
+  useMountedEffect(mounted)
   const choose = async (language: UiLanguage, name: string): Promise<void> => {
     if (selectionPending.current || disabled) {
       return

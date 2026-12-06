@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { useMountedEffect } from '../../../../src/shared/hooks/use-mounted-ref'
 import { ClockFading, CloudOff } from 'lucide-react-native'
 import { useMobileTranslation } from '../../i18n/use-mobile-translation'
 import { isHostRouteUnreachableError, type HostMutationPhase } from '../../query/host-mutation'
@@ -87,12 +88,7 @@ export function useDraftRenameSheet({
     [shownKey]
   )
   const mountedRef = useRef(true)
-  useEffect(() => {
-    mountedRef.current = true
-    return () => {
-      mountedRef.current = false
-    }
-  }, [])
+  useMountedEffect(mountedRef)
 
   async function submit(name: string) {
     if (!draftKey) {

@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useRef } from 'react'
+import { useCallback, useRef } from 'react'
 import type { Dispatch, SetStateAction } from 'react'
+import { useMountedEffect } from '../../../../src/shared/hooks/use-mounted-ref'
 import { translate } from '../../i18n/mobile-i18n'
 import type { RpcClient } from '../../transport/rpc/rpc-client-contract'
 import { isRpcDeliveryUnknown } from '../../transport/rpc/rpc-delivery-ambiguity'
@@ -68,12 +69,7 @@ export function useMobileBrowserCommands(args: MobileBrowserCommandArgs) {
     zoomRef
   })
   const mountedRef = useRef(true)
-  useEffect(() => {
-    mountedRef.current = true
-    return () => {
-      mountedRef.current = false
-    }
-  }, [])
+  useMountedEffect(mountedRef)
 
   const clickPage = useCallback(
     async (point: BrowserPoint, button: 'left' | 'right') => {

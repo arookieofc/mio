@@ -1,5 +1,6 @@
 import { settleSessionPreferenceRead } from './session-preference-read'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useMountedEffect } from '../../../src/shared/hooks/use-mounted-ref'
 import { useFocusEffect } from 'expo-router'
 import {
   loadDefaultSessionView,
@@ -65,12 +66,7 @@ export function useMobileSessionViewMode(args: {
   viewOverridesStateRef.current = viewOverridesState
   const viewOverridesRuntimeRef = useRef<ViewOverridesRuntime | null>(null)
   const mountedRef = useRef(true)
-  useEffect(() => {
-    mountedRef.current = true
-    return () => {
-      mountedRef.current = false
-    }
-  }, [])
+  useMountedEffect(mountedRef)
   const ensureViewOverridesRuntime = useCallback((scopeHostId: string, scopeWorktreeId: string) => {
     const current = viewOverridesRuntimeRef.current
     if (current?.hostId === scopeHostId && current.worktreeId === scopeWorktreeId) {

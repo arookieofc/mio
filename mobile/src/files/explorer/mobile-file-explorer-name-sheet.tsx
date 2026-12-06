@@ -1,4 +1,5 @@
-import { useEffect, useRef } from 'react'
+import { useRef } from 'react'
+import { useMountedEffect } from '../../../../src/shared/hooks/use-mounted-ref'
 import { useDraftRenameSheet } from '../../components/rename/use-draft-rename-sheet'
 import { TextInputSheetContent } from '../../components/sheets/TextInputModal'
 import { useHostDisplay } from '../../host-descriptors/use-host-display'
@@ -39,12 +40,7 @@ export function NameSheet({
   const { hostId, target, onCreated, onMoved } = writes
   const hostName = useHostDisplay(useHostProfile(hostId)).title
   const mounted = useRef(true)
-  useEffect(() => {
-    mounted.current = true
-    return () => {
-      mounted.current = false
-    }
-  }, [])
+  useMountedEffect(mounted)
   const renaming = view.kind === 'rename' ? view.node : null
   const parent = renaming
     ? parentPathOf(renaming.relativePath)

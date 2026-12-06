@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { useMountedEffect } from '../../../src/shared/hooks/use-mounted-ref'
 import {
   selectConnectableHostProfiles,
   sortHostsByLastConnected
@@ -79,12 +80,7 @@ export function useBotLinkHostAnswers(): {
 
   // `clients` is rebuilt on every connection tick; reads outlive those renders, so only unmount drops them.
   const mountedRef = useRef(true)
-  useEffect(() => {
-    mountedRef.current = true
-    return () => {
-      mountedRef.current = false
-    }
-  }, [])
+  useMountedEffect(mountedRef)
 
   useEffect(() => {
     const record = (hostId: string, answers: BotLinkComputerAnswer[]) => {
