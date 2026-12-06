@@ -171,7 +171,7 @@ export class RelayAgentHookServer extends RelayAgentHookCanonicalStatus {
       }
     })
     if (isCurrent() && options.publishEndpoint !== false) {
-      this.publishEndpointFile()
+      await this.publishEndpointFile()
     }
   }
 
@@ -179,19 +179,24 @@ export class RelayAgentHookServer extends RelayAgentHookCanonicalStatus {
     return this.portFallbackApplied
   }
 
-  publishEndpointFile(): boolean {
+  async publishEndpointFile(): Promise<boolean> {
     if (this.port <= 0 || !this.token) {
       this.endpointFileWritten = false
       return false
     }
-    this.endpointFileWritten = writeEndpointFile(this.endpointDir, this.endpointFilePath, {
-      port: this.port,
-      token: this.token,
+    const port = this.port
+    const token = this.token
+    const ok = await writeEndpointFile(this.endpointDir, this.endpointFilePath, {
+      port,
+      token,
       env: this.env,
       version: MIO_HOOK_PROTOCOL_VERSION,
       openCodeTui: true,
       transport: MIO_HOOK_RAW_JSON_TRANSPORT
     })
+    if (this.port === port && this.token === token) {
+      this.endpointFileWritten = ok
+    }
     return this.endpointFileWritten
   }
 

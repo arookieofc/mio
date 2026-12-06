@@ -61,7 +61,7 @@ it('waits for the owner probe before later records and preserves appended record
     admitted.push(record.payload)
   })
   const draining = drainAgentHookSpoolAsync({ ...data, ingest })
-  expect(ingest).toHaveBeenCalledTimes(1)
+  await vi.waitFor(() => expect(ingest).toHaveBeenCalledTimes(1))
   expect(admitted).toEqual([])
   expect(readFileSync(data.path, 'utf8')).toBe(data.contents)
   const appended = data.line('stop')

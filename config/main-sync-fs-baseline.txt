@@ -399,9 +399,6 @@
 1 src/shared/agent-hook-listener/providers/muse/muse-session-log.ts
 4 src/shared/agent-hook-listener/reverse-file-region-scan.ts
 3 src/shared/agent-hook-listener/transcript-reader.ts
-2 src/shared/agent-hook-listener/transport/agent-hook-endpoint-temp-cleanup.ts
-13 src/shared/agent-hook-listener/transport/agent-hook-spool.ts
-5 src/shared/agent-hook-listener/transport/endpoint-publication.ts
 1 src/shared/agent-launch/plugins/opencode/opencode-installed-plugin.ts
 10 src/shared/agent-launch/plugins/opencode/opencode-plugin-atomic-write.ts
 5 src/shared/agent-launch/plugins/opencode/opencode-tui-config-registration.ts

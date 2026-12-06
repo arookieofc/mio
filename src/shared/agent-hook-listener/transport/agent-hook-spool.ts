@@ -1,16 +1,5 @@
 import { createHash } from 'node:crypto'
-import {
-  closeSync,
-  fstatSync,
-  ftruncateSync,
-  openSync,
-  readFileSync,
-  readSync,
-  readdirSync,
-  statSync,
-  unlinkSync,
-  writeSync
-} from 'node:fs'
+import { open, readdir, readFile, stat, unlink } from 'node:fs/promises'
 import { join } from 'node:path'
 
 export const AGENT_HOOK_SPOOL_MAX_FILES = 1024
@@ -56,13 +45,13 @@ export function launchTokenHash(token: string | undefined): string | null {
 }
 
 /** Consume through complete newlines only; a writer may still be finishing the trailing record. */
-export function readSpoolFile(
+export async function readSpoolFile(
   path: string,
   now = Date.now()
-): { records: SpoolRecord[]; consumed: number } {
+): Promise<{ records: SpoolRecord[]; consumed: number }> {
   let bytes: Buffer
   try {
-    bytes = readFileSync(path)
+    bytes = await readFile(path)
   } catch {
     return { records: [], consumed: 0 }
   }
@@ -108,47 +97,51 @@ export type SpoolDrainOptions = {
 }
 
 /** Drain JSONL files in place; never replace or unlink an inode held by a hook writer. */
-function spoolCandidates(endpointDir: string): { path: string; mtimeMs: number }[] {
+async function spoolCandidates(
+  endpointDir: string
+): Promise<{ path: string; mtimeMs: number }[]> {
   const spoolDir = join(endpointDir, 'spool')
   let names: string[]
   try {
-    names = readdirSync(spoolDir)
+    names = await readdir(spoolDir)
   } catch {
     return []
   }
-  return names
-    .map((name) => {
+  const entries = await Promise.all(
+    names.map(async (name) => {
       const path = join(spoolDir, name)
       try {
-        const stat = statSync(path)
+        const fileStat = await stat(path)
         // Retain empty files for append handles but exclude them from the bounded replay candidate set.
-        return stat.isFile() && stat.size > 0 ? { path, mtimeMs: stat.mtimeMs } : null
+        return fileStat.isFile() && fileStat.size > 0 ? { path, mtimeMs: fileStat.mtimeMs } : null
       } catch {
         return null
       }
     })
+  )
+  return entries
     .filter((entry): entry is { path: string; mtimeMs: number } => entry !== null)
     .sort((a, b) => a.mtimeMs - b.mtimeMs)
     .slice(0, AGENT_HOOK_SPOOL_MAX_FILES)
 }
 
-function consumeSpoolPrefix(path: string, consumed: number): void {
+async function consumeSpoolPrefix(path: string, consumed: number): Promise<void> {
   try {
-    const fd = openSync(path, 'r+')
+    const handle = await open(path, 'r+')
     try {
       // Keep the inode so a concurrent append handle cannot silently orphan writes.
-      const size = fstatSync(fd).size
+      const size = (await handle.stat()).size
       if (size > consumed) {
         // Preserve appends made since the read by shifting the unread tail before truncation.
         const tail = Buffer.alloc(size - consumed)
-        readSync(fd, tail, 0, tail.length, consumed)
-        writeSync(fd, tail, 0, tail.length, 0)
-        ftruncateSync(fd, tail.length)
+        await handle.read(tail, 0, tail.length, consumed)
+        await handle.write(tail, 0, tail.length, 0)
+        await handle.truncate(tail.length)
       } else {
-        ftruncateSync(fd, 0)
+        await handle.truncate(0)
       }
     } finally {
-      closeSync(fd)
+      await handle.close()
     }
   } catch {
     // A concurrently removed or inaccessible file is harmless; the next launch retries it.
@@ -164,40 +157,42 @@ function matchesLaunchToken(
 }
 
 // Age is since the hook last wrote the file; pruning a live pane's file only costs it one repack.
-function pruneHookMetadataCache(endpointDir: string, now: number): void {
+async function pruneHookMetadataCache(endpointDir: string, now: number): Promise<void> {
   const dir = join(endpointDir, AGENT_HOOK_METADATA_CACHE_DIR)
   let names: string[]
   try {
-    names = readdirSync(dir)
+    names = await readdir(dir)
   } catch {
     return
   }
-  for (const name of names) {
-    const path = join(dir, name)
-    try {
-      if (statSync(path).mtimeMs < now - AGENT_HOOK_SPOOL_MAX_AGE_MS) {
-        unlinkSync(path)
+  await Promise.all(
+    names.map(async (name) => {
+      const path = join(dir, name)
+      try {
+        if ((await stat(path)).mtimeMs < now - AGENT_HOOK_SPOOL_MAX_AGE_MS) {
+          await unlink(path)
+        }
+      } catch {
+        // A hook may have replaced or removed the file meanwhile.
       }
-    } catch {
-      // A hook may have replaced or removed the file meanwhile.
-    }
-  }
+    })
+  )
 }
 
 /** Await each admission before consuming a file so owner probes preserve replay order and retry. */
 export async function drainAgentHookSpoolAsync(options: SpoolDrainOptions): Promise<number> {
   const now = options.now ?? Date.now()
-  pruneHookMetadataCache(options.endpointDir, now)
+  await pruneHookMetadataCache(options.endpointDir, now)
   let drained = 0
-  for (const candidate of spoolCandidates(options.endpointDir)) {
-    const { records, consumed } = readSpoolFile(candidate.path, now)
+  for (const candidate of await spoolCandidates(options.endpointDir)) {
+    const { records, consumed } = await readSpoolFile(candidate.path, now)
     for (const record of records) {
       if (matchesLaunchToken(record, options)) {
         await options.ingest({ ...record, isReplay: true })
         drained += 1
       }
     }
-    consumeSpoolPrefix(candidate.path, consumed)
+    await consumeSpoolPrefix(candidate.path, consumed)
   }
   return drained
 }

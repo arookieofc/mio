@@ -211,7 +211,6 @@ export abstract class AgentHookServerLifecycle extends AgentHookServerClaudeStat
             this.port = address.port
           }
           this.activateClaudeHelperObservations()
-          this.maybeWriteEndpointFile()
           this.scheduleReplayTranscriptPolls()
         },
         (error) => console.error('[agent-hooks] server error', error)
@@ -219,6 +218,9 @@ export abstract class AgentHookServerLifecycle extends AgentHookServerClaudeStat
     } catch (error) {
       this.rollbackTransportStart()
       throw error
+    }
+    if (isCurrent()) {
+      await this.maybeWriteEndpointFile()
     }
     if (isCurrent() && this.statusHooksEnabled) {
       this.startOpenCodeBinderLoop()

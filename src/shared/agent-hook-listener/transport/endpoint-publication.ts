@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto'
-import { chmodSync, mkdirSync, renameSync, unlinkSync, writeFileSync } from 'node:fs'
+import { chmod, mkdir, rename, unlink, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 
 import { sweepStaleAgentHookEndpointTemps } from './agent-hook-endpoint-temp-cleanup'
@@ -24,11 +24,11 @@ export type EndpointFileFields = {
 }
 
 /** Atomically publish; false lets callers fall back to PTY env. Keep aligned with AgentHookServer.writeEndpointFile. */
-export function writeEndpointFile(
+export async function writeEndpointFile(
   endpointDir: string,
   finalPath: string,
   fields: EndpointFileFields
-): boolean {
+): Promise<boolean> {
   const tmpPath = join(endpointDir, `.endpoint-${process.pid}-${randomUUID()}.tmp`)
   const prefix = process.platform === 'win32' ? 'set ' : ''
   const valuesToWrite: [string, string][] = [
@@ -56,27 +56,27 @@ export function writeEndpointFile(
   let tmpWritten = false
   try {
     // Keep the endpoint directory owner-only to hide this install from other local users.
-    mkdirSync(endpointDir, { recursive: true, mode: 0o700 })
+    await mkdir(endpointDir, { recursive: true, mode: 0o700 })
     if (process.platform !== 'win32') {
       // Creation mode does not repair existing directories; chmod them on POSIX.
       try {
-        chmodSync(endpointDir, 0o700)
+        await chmod(endpointDir, 0o700)
       } catch {
         // best-effort
       }
     }
     // Bound crash-orphan sweeps even in tampered directories.
-    sweepStaleAgentHookEndpointTemps(endpointDir)
+    await sweepStaleAgentHookEndpointTemps(endpointDir)
     const separator = process.platform === 'win32' ? '\r\n' : '\n'
-    writeFileSync(tmpPath, lines.join(separator), { mode: 0o600 })
+    await writeFile(tmpPath, lines.join(separator), { mode: 0o600 })
     tmpWritten = true
-    renameSync(tmpPath, finalPath)
+    await rename(tmpPath, finalPath)
     return true
   } catch (err) {
     console.error('[agent-hooks] failed to write endpoint file:', err)
     if (tmpWritten) {
       try {
-        unlinkSync(tmpPath)
+        await unlink(tmpPath)
       } catch {
         // tmp may already be gone
       }
