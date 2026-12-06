@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto'
+import { trimBoundedCollection } from '../../../../shared/collections/bounded-collection'
 import type { StructuredAgentSessionEventSink } from '../../../native-chat/agent-session-wire/journal-ingress/structured-agent-session-event-sink'
 import {
   CODEX_JOURNAL_ADMITTED,
@@ -63,12 +64,7 @@ export class CodexJournalCompactions {
       return published
     }
     this.turns.set(key, source)
-    while (this.turns.size > MAX_CODEX_GENERIC_TURN_BUCKETS) {
-      const oldest = this.turns.keys().next().value
-      if (oldest !== undefined) {
-        this.turns.delete(oldest)
-      }
-    }
+    trimBoundedCollection(this.turns, MAX_CODEX_GENERIC_TURN_BUCKETS)
     return CODEX_JOURNAL_ADMITTED
   }
 

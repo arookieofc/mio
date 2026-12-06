@@ -2,6 +2,7 @@ import {
   independentAgentModelCatalog,
   usesModelSpecificAcpEfforts
 } from '../../../shared/agent-session/options/model-catalog/agent-model-catalog-ownership'
+import { trimBoundedCollection } from '../../../shared/collections/bounded-collection'
 import { seenAgentModelRows, seenRowsTiebreak, withSeenRows } from './agent-model-catalog-seen-rows'
 import type { AgentModelCatalogFailures } from './agent-model-catalog-failures'
 import type { AgentModelCatalogPersistence } from './agent-model-catalog-persistence'
@@ -30,12 +31,7 @@ export function recordAgentModelCatalogPartialAttempt(
   cap: number
 ): void {
   attempts.set(key, { agent, at: now })
-  while (attempts.size > cap) {
-    const oldest = attempts.keys().next().value
-    if (oldest !== undefined) {
-      attempts.delete(oldest)
-    }
-  }
+  trimBoundedCollection(attempts, cap)
 }
 
 export function agentModelEffortProbeDue(

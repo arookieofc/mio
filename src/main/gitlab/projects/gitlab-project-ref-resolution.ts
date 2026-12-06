@@ -1,4 +1,5 @@
 import { glabExecFileAsync } from '../../git/command-runner/hosted-cli/glab-exec-file'
+import { trimBoundedCollection } from '../../../shared/collections/bounded-collection'
 import type { GitAdmissionTier } from '../../../shared/rpc-contract/source-control/git-admission-tier-params'
 import { addWslEnvKeys } from '../../../shared/shell/wsl/wsl-env'
 import { isTransientGitProbeError, readRemoteUrl } from '../../git/remotes/remote-url-probe'
@@ -42,13 +43,7 @@ function rememberProjectRefCacheEntry(
       (configSignature === undefined ? UNSIGNED_REMOTE_NAME_LISTING_TTL_MS : NEGATIVE_ENTRY_TTL_MS),
     ...(configSignature !== undefined ? { configSignature } : {})
   })
-  while (projectRefCache.size > PROJECT_REF_CACHE_MAX_ENTRIES) {
-    const oldestKey = projectRefCache.keys().next().value
-    if (oldestKey === undefined) {
-      return
-    }
-    projectRefCache.delete(oldestKey)
-  }
+  trimBoundedCollection(projectRefCache, PROJECT_REF_CACHE_MAX_ENTRIES)
 }
 
 export async function getProjectRefForRemote(

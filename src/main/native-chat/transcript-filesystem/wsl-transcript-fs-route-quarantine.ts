@@ -1,3 +1,5 @@
+import { trimBoundedCollection } from '../../../shared/collections/bounded-collection'
+
 // After killing a stalled helper, recovery needs a new real task as probe; briefly block then escalate repeat stalls.
 
 const ROUTE_RETRY_DELAY_MULTIPLIER = 2
@@ -41,13 +43,7 @@ export function quarantineRoute(route: string, deadlineMs: number, taskStartedAt
       blockedRoutes.delete(key)
     }
   }
-  while (blockedRoutes.size > MAX_BLOCKED_ROUTES) {
-    const oldest = blockedRoutes.keys().next()
-    if (oldest.done) {
-      break
-    }
-    blockedRoutes.delete(oldest.value)
-  }
+  trimBoundedCollection(blockedRoutes, MAX_BLOCKED_ROUTES)
 }
 
 /** Only real mount answers reset strike history. */

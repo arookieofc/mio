@@ -1,3 +1,4 @@
+import { trimBoundedCollection } from '../../../../shared/collections/bounded-collection'
 import {
   resolveAgentStatusBinding,
   type AgentStatusRuntimeEnrichment,
@@ -25,13 +26,7 @@ export class AgentStatusObservedPaneIdentities {
     }
     this.byPaneKey.delete(paneKey)
     this.byPaneKey.set(paneKey, identity)
-    while (this.byPaneKey.size > MAX_OBSERVED_PANES) {
-      const oldest = this.byPaneKey.keys().next().value
-      if (typeof oldest !== 'string') {
-        break
-      }
-      this.byPaneKey.delete(oldest)
-    }
+    trimBoundedCollection(this.byPaneKey, MAX_OBSERVED_PANES)
   }
 
   read(paneKey: string): ObservedAgentStatusPaneIdentity {

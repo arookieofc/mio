@@ -1,3 +1,4 @@
+import { trimBoundedCollection } from '../../collections/bounded-collection'
 import { settleGitBranchLineTotalWithinSoftDeadline } from './git-branch-line-total'
 import {
   beginGitStatusLineStatsCacheWrite,
@@ -42,13 +43,7 @@ function trimLineStatsCache(now: number): void {
       lineStatsByWorktree.delete(key)
     }
   }
-  while (lineStatsByWorktree.size > GIT_STATUS_LINE_STATS_CACHE_MAX_ENTRIES) {
-    const oldestKey = lineStatsByWorktree.keys().next().value
-    if (oldestKey === undefined) {
-      return
-    }
-    lineStatsByWorktree.delete(oldestKey)
-  }
+  trimBoundedCollection(lineStatsByWorktree, GIT_STATUS_LINE_STATS_CACHE_MAX_ENTRIES)
 }
 
 export function applyCachedGitStatusLineStats(input: {

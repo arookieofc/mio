@@ -1,5 +1,6 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { posix } from 'node:path'
+import { trimBoundedCollection } from '../../../shared/collections/bounded-collection'
 
 // Scan only the active shell family; mixing files lets unused config override the real startup value.
 const ZSH_ENV_FILE = '.zshenv'
@@ -234,13 +235,7 @@ function readStartupFilesEnvVar(
   }
 
   cache.set(cacheKey, lastMatch)
-  while (cache.size > SHELL_STARTUP_ENV_CACHE_MAX_ENTRIES) {
-    const oldest = cache.keys().next()
-    if (oldest.done) {
-      break
-    }
-    cache.delete(oldest.value)
-  }
+  trimBoundedCollection(cache, SHELL_STARTUP_ENV_CACHE_MAX_ENTRIES)
   return lastMatch
 }
 

@@ -1,3 +1,7 @@
+import {
+  setBoundedMapEntry,
+  trimBoundedCollection
+} from '../../../../../../shared/collections/bounded-collection'
 import type { RuntimeMobileSessionTabsResult } from '../../../../../../shared/remote-runtime/session-graph/runtime-session-contracts'
 import type {
   RecoverySurface,
@@ -104,15 +108,12 @@ export function cacheStableSurfaceRecoveryFailure(args: {
   expectedEnvironmentPairingRevision?: number
 }): void {
   const { key, fingerprint } = surfaceRecoveryCoordinates(args)
-  stableSurfaceRecoveryFailures.delete(key)
-  stableSurfaceRecoveryFailures.set(key, { fingerprint })
-  while (stableSurfaceRecoveryFailures.size > MAX_CACHED_SURFACE_RESOLUTIONS) {
-    const oldest = stableSurfaceRecoveryFailures.keys().next().value
-    if (typeof oldest !== 'string') {
-      return
-    }
-    stableSurfaceRecoveryFailures.delete(oldest)
-  }
+  setBoundedMapEntry(
+    stableSurfaceRecoveryFailures,
+    key,
+    { fingerprint },
+    MAX_CACHED_SURFACE_RESOLUTIONS
+  )
 }
 
 function buildPaneResolutionFingerprint(
@@ -161,13 +162,7 @@ export function confirmSurfaceInventoryAbsence(args: {
     fingerprint,
     observations: Math.min(observations, 2)
   })
-  while (surfaceInventoryAbsences.size > MAX_CACHED_INVENTORY_ABSENCES) {
-    const oldest = surfaceInventoryAbsences.keys().next().value
-    if (typeof oldest !== 'string') {
-      break
-    }
-    surfaceInventoryAbsences.delete(oldest)
-  }
+  trimBoundedCollection(surfaceInventoryAbsences, MAX_CACHED_INVENTORY_ABSENCES)
   return observations >= 2
 }
 
@@ -220,15 +215,10 @@ export function cacheStablePaneResolutionFailure(args: {
     surfaceKey: args.surface.surfaceKey,
     expectedEnvironmentPairingRevision: args.expectedEnvironmentPairingRevision
   })
-  cachedPaneResolutionFailures.delete(key)
-  cachedPaneResolutionFailures.set(key, {
-    fingerprint: buildPaneResolutionFingerprint(args.snapshot, args.surface)
-  })
-  while (cachedPaneResolutionFailures.size > MAX_CACHED_PANE_RESOLUTION_FAILURES) {
-    const oldest = cachedPaneResolutionFailures.keys().next().value
-    if (typeof oldest !== 'string') {
-      return
-    }
-    cachedPaneResolutionFailures.delete(oldest)
-  }
+  setBoundedMapEntry(
+    cachedPaneResolutionFailures,
+    key,
+    { fingerprint: buildPaneResolutionFingerprint(args.snapshot, args.surface) },
+    MAX_CACHED_PANE_RESOLUTION_FAILURES
+  )
 }

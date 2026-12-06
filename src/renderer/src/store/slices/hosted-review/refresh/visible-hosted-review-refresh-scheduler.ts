@@ -1,3 +1,4 @@
+import { setBoundedMapEntry } from '../../../../../../shared/collections/bounded-collection'
 import { REVIEW_REFRESH_COOLDOWN_MS } from '../../../../../../shared/source-control/hosted-review/review-refresh-policy'
 import type { OwningHostCadence } from './owning-host-cadence-replan'
 
@@ -119,14 +120,7 @@ export function createVisibleHostedReviewRefreshScheduler() {
   const dueAt = (entry: Entry): number => Math.max(plannedAt(entry), entry.heldUntil ?? -Infinity)
 
   const remember = (key: string, entry: Entry): void => {
-    recent.delete(key)
-    recent.set(key, entry)
-    while (recent.size > 512) {
-      const oldest = recent.keys().next().value
-      if (oldest !== undefined) {
-        recent.delete(oldest)
-      }
-    }
+    setBoundedMapEntry(recent, key, entry, 512)
   }
 
   const finish = (

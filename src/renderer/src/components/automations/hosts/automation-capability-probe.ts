@@ -1,3 +1,4 @@
+import { trimBoundedCollection } from '../../../../../shared/collections/bounded-collection'
 import type {
   AutomationCreateInput,
   AutomationUpdateInput
@@ -51,13 +52,7 @@ function rememberAuthorityCapabilities(
 ): void {
   confirmedAuthorityCapabilities.delete(key)
   confirmedAuthorityCapabilities.set(key, { capabilities, confirmedAt })
-  while (confirmedAuthorityCapabilities.size > AUTHORITY_CAPABILITY_CONFIRMATION_MAX) {
-    const oldest = confirmedAuthorityCapabilities.keys().next()
-    if (oldest.done) {
-      break
-    }
-    confirmedAuthorityCapabilities.delete(oldest.value)
-  }
+  trimBoundedCollection(confirmedAuthorityCapabilities, AUTHORITY_CAPABILITY_CONFIRMATION_MAX)
 }
 
 export async function assertAuthorityCapability(

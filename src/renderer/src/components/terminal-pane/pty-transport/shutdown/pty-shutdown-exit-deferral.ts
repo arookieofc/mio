@@ -1,3 +1,4 @@
+import { trimBoundedCollection } from '../../../../../../shared/collections/bounded-collection'
 import type { RuntimeClientEvent } from '../../../../../../shared/remote-runtime/session-graph/runtime-client-events'
 import { toRemoteRuntimePtyId } from '../../../../../../shared/remote-runtime/remote-runtime-pty-id'
 import {
@@ -36,13 +37,7 @@ function pruneCommittedExitGuards(now = Date.now()): void {
       committedExitExpiresAtByPtyId.delete(ptyId)
     }
   }
-  while (committedExitExpiresAtByPtyId.size > COMMITTED_EXIT_MAX) {
-    const oldestPtyId = committedExitExpiresAtByPtyId.keys().next().value
-    if (typeof oldestPtyId !== 'string') {
-      break
-    }
-    committedExitExpiresAtByPtyId.delete(oldestPtyId)
-  }
+  trimBoundedCollection(committedExitExpiresAtByPtyId, COMMITTED_EXIT_MAX)
 }
 
 function pruneHostSleepDispositions(now = Date.now()): void {
