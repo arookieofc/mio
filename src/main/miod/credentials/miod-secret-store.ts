@@ -60,7 +60,7 @@ export function createMiodSecretStore(
       }
     },
     async prepare(next) {
-      sweepStaleRecordStaging(miodSecretStatePath(next))
+      await sweepStaleRecordStaging(miodSecretStatePath(next))
       state = await resolveState(next, log)
       return state.kind === 'ready'
     }

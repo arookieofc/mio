@@ -596,10 +596,10 @@
 1 src/main/miod/browser-providers/miod-browser-startup.ts
 1 src/main/miod/browser-providers/miod-sidecar-runtime-client.ts
 4 src/main/miod/credentials/miod-plaintext-credential-migration.ts
-7 src/main/miod/credentials/miod-secret-key-record.ts
-10 src/main/miod/credentials/miod-secret-key-resolution.ts
+6 src/main/miod/credentials/miod-secret-key-record.ts
+5 src/main/miod/credentials/miod-secret-key-resolution.ts
 2 src/main/miod/credentials/miod-secret-store-startup.ts
-3 src/main/miod/credentials/miod-secret-store.ts
+2 src/main/miod/credentials/miod-secret-store.ts
 3 src/main/miod/daemon/miod-daemon-supervision.ts
 6 src/main/miod/diagnostics/miod-health.ts
 1 src/main/miod/diagnostics/miod-observability.ts
@@ -615,7 +615,7 @@
 3 src/main/miod/host-lifecycle/managed-stop/miod-stop-request-listener.ts
 5 src/main/miod/host-lifecycle/miod-lifecycle.ts
 3 src/main/miod/host-runtime/miod-entry.ts
-5 src/main/miod/host-runtime/miod-host-adapters.ts
+4 src/main/miod/host-runtime/miod-host-adapters.ts
 2 src/main/miod/host-runtime/miod-runtime-rpc.ts
 2 src/main/miod/host-runtime/miod-session-scanner-idle.ts
 1 src/main/miod/host-runtime/miod-speech-services.ts
@@ -881,7 +881,7 @@
 1 src/main/runtime/agent-session/ownership/agent-session-claim-identity.ts
 4 src/main/runtime/agent-session/ownership/agent-session-process-identity-probe.ts
 1 src/main/runtime/agent-session/records/agent-session-record-store-slot.ts
-8 src/main/runtime/agent-session/records/agent-session-runtime-end-record.ts
+7 src/main/runtime/agent-session/records/agent-session-runtime-end-record.ts
 2 src/main/runtime/agent-session/records/agent-session-store-transactions.ts
 1 src/main/runtime/agent-session/records/local-agent-session-record-store-startup-open.ts
 1 src/main/runtime/client/settings/runtime-client-settings.ts

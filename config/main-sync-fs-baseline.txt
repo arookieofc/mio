@@ -211,7 +211,6 @@
 4 src/main/miod/account-launch/miod-host-account-launch-env-store.ts
 1 src/main/miod/artifact-slots/miod-artifact-materializer.ts
 1 src/main/miod/credentials/miod-plaintext-credential-migration.ts
-11 src/main/miod/credentials/miod-secret-key-record.ts
 2 src/main/miod/host-lifecycle/idle-exit/miod-idle-stop-record.ts
 1 src/main/miod/host-lifecycle/managed-stop/miod-completed-stop-receipt.ts
 1 src/main/miod/host-lifecycle/managed-stop/miod-managed-stop-cancellation.ts
@@ -330,7 +329,7 @@
 1 src/main/runtime/agent-session/installation/structured-agent-session-attachment-wiring.ts
 8 src/main/runtime/agent-session/ownership/agent-session-claim-identity.ts
 1 src/main/runtime/agent-session/records/agent-session-record-store-slot.ts
-7 src/main/runtime/agent-session/records/agent-session-runtime-end-record.ts
+3 src/main/runtime/agent-session/records/agent-session-runtime-end-record.ts
 1 src/main/runtime/client/navigation/desktop-chat-creation-history.ts
 9 src/main/runtime/host-instance-identity.ts
 2 src/main/runtime/mobile-cloud-relay/pairing/relay-revoke-outbox.ts
