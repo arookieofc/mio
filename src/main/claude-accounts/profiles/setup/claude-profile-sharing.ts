@@ -1,36 +1,36 @@
 import {
-  lstatSync,
-  mkdirSync,
-  readFileSync,
-  readdirSync,
-  realpathSync,
-  rmdirSync,
-  statSync,
-  symlinkSync,
-  unlinkSync
-} from 'node:fs'
+  lstat,
+  mkdir,
+  readFile,
+  readdir,
+  realpath,
+  rmdir,
+  stat,
+  symlink,
+  unlink
+} from 'node:fs/promises'
 import { dirname } from 'node:path'
 import { isDefinitiveAbsence } from '../../../../shared/errors/definitive-filesystem-absence'
 import { writeFileAtomically } from '../../../filesystem/atomic-file-publication'
 import type { ClaudeProfileSurfaceOutcome } from '../claude-profile-report'
 
-export function linkClaudeProfileDirectory(
+export async function linkClaudeProfileDirectory(
   source: string,
   target: string,
   platform: NodeJS.Platform
-): ClaudeProfileSurfaceOutcome {
+): Promise<ClaudeProfileSurfaceOutcome> {
   let canonical: string
   try {
-    canonical = realpathSync(source)
+    canonical = await realpath(source)
   } catch (error) {
     if (isDefinitiveAbsence(error)) {
       return 'absent'
     }
     throw error
   }
-  let entry: ReturnType<typeof lstatSync> | undefined
+  let entry: Awaited<ReturnType<typeof lstat>> | undefined
   try {
-    entry = lstatSync(target)
+    entry = await lstat(target)
   } catch (error) {
     if (!isDefinitiveAbsence(error)) {
       throw error
@@ -38,36 +38,36 @@ export function linkClaudeProfileDirectory(
   }
   if (entry?.isSymbolicLink()) {
     try {
-      return realpathSync(target) === canonical ? 'unchanged' : 'user-owned'
+      return (await realpath(target)) === canonical ? 'unchanged' : 'user-owned'
     } catch (error) {
       if (!isDefinitiveAbsence(error)) {
         throw error
       }
-      unlinkSync(target)
+      await unlink(target)
     }
   } else if (entry) {
-    if (!entry.isDirectory() || readdirSync(target).length > 0) {
+    if (!entry.isDirectory() || (await readdir(target)).length > 0) {
       return 'user-owned'
     }
-    rmdirSync(target)
+    await rmdir(target)
   }
-  mkdirSync(dirname(target), { recursive: true })
+  await mkdir(dirname(target), { recursive: true })
   // Link the source path so later user symlink changes are followed.
-  symlinkSync(source, target, platform === 'win32' ? 'junction' : 'dir')
+  await symlink(source, target, platform === 'win32' ? 'junction' : 'dir')
   return 'linked'
 }
 
 /** Copy files because rename-replace saves break links. */
-export function copyClaudeProfileFile(
+export async function copyClaudeProfileFile(
   source: string,
   target: string,
   render: (sourceText: Buffer) => Buffer = (sourceText) => sourceText
-): ClaudeProfileSurfaceOutcome {
+): Promise<ClaudeProfileSurfaceOutcome> {
   let desired: Buffer
   let mode: number
   try {
-    desired = render(readFileSync(source))
-    mode = statSync(source).mode & 0o777
+    desired = render(await readFile(source))
+    mode = (await stat(source)).mode & 0o777
   } catch (error) {
     if (isDefinitiveAbsence(error)) {
       return 'absent'
@@ -75,10 +75,10 @@ export function copyClaudeProfileFile(
     throw error
   }
   try {
-    if (lstatSync(target).isSymbolicLink()) {
+    if ((await lstat(target)).isSymbolicLink()) {
       return 'user-owned'
     }
-    if (readFileSync(target).equals(desired)) {
+    if ((await readFile(target)).equals(desired)) {
       return 'unchanged'
     }
   } catch (error) {

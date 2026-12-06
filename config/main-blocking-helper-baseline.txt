@@ -115,7 +115,7 @@
 11 src/main/claude-accounts/profiles/routing/claude-profile-router.ts
 3 src/main/claude-accounts/profiles/setup/claude-profile-history.ts
 14 src/main/claude-accounts/profiles/setup/claude-profile-prompt-history.ts
-11 src/main/claude-accounts/profiles/setup/claude-profile-provisioning.ts
+10 src/main/claude-accounts/profiles/setup/claude-profile-provisioning.ts
 6 src/main/claude-accounts/profiles/setup/claude-profile-settings.ts
 1 src/main/claude-accounts/profiles/setup/claude-profile-setup-worker.ts
 3 src/main/claude-accounts/profiles/setup/claude-profile-setup.ts
@@ -401,11 +401,8 @@
 5 src/main/emulator/android/scrcpy-server-download.ts
 10 src/main/emulator/android/scrcpy-stream-session.ts
 3 src/main/emulator/backends/android-emulator-backend.ts
-4 src/main/emulator/backends/ios-emulator-backend.ts
+1 src/main/emulator/backends/ios-emulator-backend.ts
 2 src/main/emulator/emulator-probe.ts
-4 src/main/emulator/serve-sim-execution.ts
-9 src/main/emulator/serve-sim-runtime-materializer.ts
-1 src/main/emulator/simctl-simulator-devices.ts
 2 src/main/environment-doctor/environment-doctor-host.ts
 4 src/main/environment-providers/shell-recipe-driver.ts
 2 src/main/ephemeral-vm/failed-start-cleanup.ts

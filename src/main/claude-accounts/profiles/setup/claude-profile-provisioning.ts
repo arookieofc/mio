@@ -185,7 +185,7 @@ export async function provisionClaudeProfile(args: {
         isDefinitiveAbsence(error) ? undefined : Promise.reject(error)
       )
       if (entry?.isDirectory()) {
-        const outcome = linkClaudeProfileDirectory(source, target, platform)
+        const outcome = await linkClaudeProfileDirectory(source, target, platform)
         // Why: a pane's `claude` can run before setup and create e.g. plugins/installed_plugins.json.
         return outcome === 'user-owned' && args.firstSetup && lstatIfPresent(target)?.isDirectory()
           ? mergeClaudeProfileDirectory(args.profileHome, defaultHome, name, platform, report)
@@ -195,8 +195,8 @@ export async function provisionClaudeProfile(args: {
         return 'absent'
       }
       return name === 'CLAUDE.md' && imported
-        ? copyClaudeProfileFile(source, target, () => Buffer.from(CLAUDE_PROFILE_MEMORY_IMPORT))
-        : copyClaudeProfileFile(source, target)
+        ? await copyClaudeProfileFile(source, target, () => Buffer.from(CLAUDE_PROFILE_MEMORY_IMPORT))
+        : await copyClaudeProfileFile(source, target)
     })
   }
   await runClaudeProfileSurface(report, 'settings.json', () =>

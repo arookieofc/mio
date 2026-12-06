@@ -63,7 +63,7 @@ describe('materializeServeSimRuntime', () => {
     const bundledPackageDir = await createBundledServeSimPackage(root)
     const clearQuarantine = vi.fn()
 
-    const materialized = materializeServeSimRuntime({
+    const materialized = await materializeServeSimRuntime({
       bundledPackageDir,
       targetRootDir: join(root, 'runtime'),
       version: '1.2.3',
@@ -89,7 +89,7 @@ describe('materializeServeSimRuntime', () => {
     const winnerPackageDir = join(winnerNodeModulesDir, 'serve-sim')
 
     // Simulate another instance publishing a complete runtime just before our rename.
-    const materialized = materializeServeSimRuntime({
+    const materialized = await materializeServeSimRuntime({
       bundledPackageDir,
       targetRootDir,
       version: '1.2.3',
@@ -111,7 +111,7 @@ describe('materializeServeSimRuntime', () => {
     const bundledPackageDir = await createBundledServeSimPackage(root)
     const targetRootDir = join(root, 'runtime')
 
-    const materialized = materializeServeSimRuntime({
+    const materialized = await materializeServeSimRuntime({
       bundledPackageDir,
       targetRootDir,
       version: '1.2.3',
@@ -131,7 +131,7 @@ describe('materializeServeSimRuntime', () => {
     const bundledPackageDir = await createBundledServeSimPackage(root)
     const seenEntries: string[][] = []
 
-    materializeServeSimRuntime({
+    await materializeServeSimRuntime({
       bundledPackageDir,
       targetRootDir: join(root, 'runtime'),
       version: '1.2.3',
@@ -149,7 +149,7 @@ describe('materializeServeSimRuntime', () => {
     const root = await createRoot()
     const bundledPackageDir = await createBundledServeSimPackage(root)
     const targetRootDir = join(root, 'runtime')
-    materializeServeSimRuntime({
+    await materializeServeSimRuntime({
       bundledPackageDir,
       targetRootDir,
       version: '1.2.3',
@@ -158,7 +158,7 @@ describe('materializeServeSimRuntime', () => {
     await rename(join(root, 'bundle'), join(root, 'moved-bundle'))
     const movedPackageDir = join(root, 'moved-bundle', 'node_modules', 'serve-sim')
 
-    const materialized = materializeServeSimRuntime({
+    const materialized = await materializeServeSimRuntime({
       bundledPackageDir: movedPackageDir,
       targetRootDir,
       version: '1.2.3',
@@ -185,7 +185,7 @@ describe('materializeServeSimRuntime', () => {
       symlinkDir(join(installedPackageDir, '..', name), join(bundledNodeModulesDir, name))
     }
 
-    const materialized = materializeServeSimRuntime({
+    const materialized = await materializeServeSimRuntime({
       bundledPackageDir,
       targetRootDir: join(root, 'runtime'),
       version: '1.2.3',
