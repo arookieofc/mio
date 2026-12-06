@@ -1,4 +1,5 @@
 import type { MessageRow, MessageType } from '../../../../orchestration/db/orchestration-records'
+import { startRepeatingTimer } from '../../../../../lib/repeating-timer'
 import type { OrchestrationDb } from '../../../../orchestration/db/orchestration-db'
 import type { MailboxDeliveryBatch } from '../../../../orchestration/db/messages/role-mailbox-delivery'
 import type { MioRuntimeService } from '../../../../mio-runtime'
@@ -194,7 +195,7 @@ export async function checkRunMailbox(
     }
   }
 
-  const rearmRelays = setInterval(() => {
+  const rearmRelays = startRepeatingTimer(() => {
     try {
       runtime.ensureOrchestrationFederationRelay(run.id, { keepAwake: true })
     } catch (error) {
@@ -208,7 +209,7 @@ export async function checkRunMailbox(
       timeoutMs: params.timeoutMs ?? undefined,
       signal
     })
-    .finally(() => clearInterval(rearmRelays))
+    .finally(() => rearmRelays.stop())
   try {
     revalidateConsumer()
   } catch (error) {

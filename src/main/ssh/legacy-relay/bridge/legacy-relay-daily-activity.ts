@@ -1,5 +1,6 @@
 /** Report active bridging once per target per UTC day to measure relay retirement. COMPAT(legacy-relay-bridge): revisit 2027-01-15. */
 import type { EventProps } from '../../../../shared/telemetry/telemetry-event-classification'
+import { startRepeatingTimer, type RepeatingTimerHandle } from '../../../lib/repeating-timer'
 
 type TerminalsBucket = EventProps<'ssh_host_server_legacy_relay_bridge'>['terminals']
 type ActivityReport = (targetId: string, phase: 'active', terminals: number) => void
@@ -8,7 +9,7 @@ type ActivityReport = (targetId: string, phase: 'active', terminals: number) => 
 const CHECK_INTERVAL_MS = 60 * 60 * 1000
 
 const reportedDayByTarget = new Map<string, string>()
-let timer: ReturnType<typeof setInterval> | null = null
+let timer: RepeatingTimerHandle | null = null
 
 export function reportDailyRelayActivity(
   targetId: string,
@@ -29,13 +30,13 @@ export function watchDailyRelayActivity(
 ): void {
   reportedDayByTarget.clear()
   if (timer) {
-    clearInterval(timer)
+    timer.stop()
     timer = null
   }
   if (!host) {
     return
   }
-  timer = setInterval(() => {
+  timer = startRepeatingTimer(() => {
     for (const [targetId, live] of liveByTarget()) {
       reportDailyRelayActivity(targetId, live, host.report)
     }

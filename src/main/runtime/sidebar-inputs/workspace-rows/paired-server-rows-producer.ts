@@ -1,4 +1,5 @@
 import { observeEnvironmentStoreReads } from '../../../../shared/remote-runtime/host-store/runtime-environment-store-read-observation'
+import { startRepeatingTimer } from '../../../lib/repeating-timer'
 import { newPairedServerEntry, type ServerEntry } from './paired-server-rows-state'
 import { pairedServerRowsSnapshot } from './paired-server-rows-snapshot'
 import { watchPairedServerRows } from './paired-server-rows-watch'
@@ -89,7 +90,7 @@ export class PairedServerRowsProducer implements ServerWorktreeRows {
       changed()
     })
     const stopCatalog = hosts.onCatalogChanged?.(changed)
-    const fallback = setInterval(() => {
+    const fallback = startRepeatingTimer(() => {
       if (this.options.hasDemand()) {
         for (const entry of this.servers.values()) {
           if (entry.inContact) {
@@ -107,7 +108,7 @@ export class PairedServerRowsProducer implements ServerWorktreeRows {
       this.hosts = null
       this.detachHosts = null
       this.sourceGeneration++
-      clearInterval(fallback)
+      fallback.stop()
       stopStatus()
       stopRetired()
       stopCatalog?.()

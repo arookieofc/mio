@@ -1,5 +1,6 @@
 import { lstat, mkdir, mkdtemp, readdir, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
+import { startRepeatingTimer } from '../../lib/repeating-timer'
 import { join } from 'node:path'
 import {
   isAllowedPluginGitUrl,
@@ -93,7 +94,7 @@ async function runBoundedDownload(
   const controller = new AbortController()
   let exceeded = false
   let measuring = false
-  const timer = setInterval(() => {
+  const timer = startRepeatingTimer(() => {
     if (measuring) {
       return
     }
@@ -117,7 +118,7 @@ async function runBoundedDownload(
     }
     throw error
   } finally {
-    clearInterval(timer)
+    timer.stop()
   }
   if ((await directoryBytes(repository)) > maxBytes) {
     throw new Error('plugin repository exceeds the download size limit')

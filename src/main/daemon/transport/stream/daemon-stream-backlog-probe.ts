@@ -1,4 +1,5 @@
 import type { DaemonClientConnections } from '../../server/daemon-client-connections'
+import { startRepeatingTimer } from '../../../lib/repeating-timer'
 import type { DaemonStreamDataBatcher } from './daemon-stream-data-batcher'
 import type { BackgroundTransientFactRelay } from './daemon-background-transient-facts'
 /** Set MIO_DAEMON_STREAM_BACKLOG_FILE to append queue and socket diagnostics as JSONL. */
@@ -38,15 +39,14 @@ export function startDaemonStreamBacklogProbe(sample: () => StreamBacklogSample)
   if (!filePath) {
     return () => {}
   }
-  const timer = setInterval(() => {
+  const timer = startRepeatingTimer(() => {
     try {
       appendFileSync(filePath, `${JSON.stringify({ atMs: Date.now(), ...sample() })}\n`)
     } catch {
       // Diagnostics must never break the daemon.
     }
-  }, SAMPLE_INTERVAL_MS)
-  timer.unref?.()
-  return () => clearInterval(timer)
+  }, SAMPLE_INTERVAL_MS, { unref: true })
+  return () => timer.stop()
 }
 
 export function daemonClientBacklogSampler(

@@ -1,4 +1,5 @@
 import type { CrashReportDetailValue } from '../../../shared/crash-reporting/crash-reporting'
+import { startRepeatingTimer, type RepeatingTimerHandle } from '../../lib/repeating-timer'
 import { readSwapVolumeFreeSpace } from './swap-volume-free-space'
 import { notePreGoneHostMemorySample } from './pre-gone-pty-tree-memory'
 import {
@@ -21,7 +22,7 @@ type PreGoneSystemMemorySample = {
 }
 
 let preGoneSample: PreGoneSystemMemorySample | null = null
-let preGoneTimer: ReturnType<typeof setInterval> | null = null
+let preGoneTimer: RepeatingTimerHandle | null = null
 let swapVolumeReadInFlight = false
 let samplingGeneration = 0
 let sampleTick = 0
@@ -103,8 +104,9 @@ export function startPreGoneSystemMemorySampling(
     return
   }
   void samplePreGoneSystemMemory()
-  preGoneTimer = setInterval(() => void samplePreGoneSystemMemory(), intervalMs)
-  preGoneTimer.unref?.()
+  preGoneTimer = startRepeatingTimer(() => samplePreGoneSystemMemory(), intervalMs, {
+    unref: true
+  })
 }
 
 export function preGoneSystemMemoryDetails(nowMs: number): CrashReportDetails {

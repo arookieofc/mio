@@ -1,3 +1,4 @@
+import { startRepeatingTimer } from '../lib/repeating-timer'
 import {
   DESKTOP_PRESENCE_REPORT_INTERVAL_MS,
   NOTIFICATIONS_DESKTOP_PRESENCE_RUNTIME_CAPABILITY
@@ -94,14 +95,13 @@ export function startDesktopPresenceReporter(
   }
 ): () => void {
   const reporter = createDesktopPresenceReporter(deps)
-  const timer = setInterval(reporter.tick, SAMPLE_INTERVAL_MS)
-  timer.unref?.()
+  const timer = startRepeatingTimer(reporter.tick, SAMPLE_INTERVAL_MS, { unref: true })
   const unsubscribe = deps.subscribePowerEvents({
     away: () => reporter.setForcedAway(true),
     back: () => reporter.setForcedAway(false)
   })
   return () => {
-    clearInterval(timer)
+    timer.stop()
     unsubscribe()
   }
 }

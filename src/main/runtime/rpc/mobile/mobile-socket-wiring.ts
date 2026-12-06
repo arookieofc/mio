@@ -1,5 +1,6 @@
 import type { RuntimeClientCapabilities } from '../callers/runtime-client-capabilities'
 import { randomBytes } from 'node:crypto'
+import { startRepeatingTimer, type RepeatingTimerHandle } from '../../../lib/repeating-timer'
 import type { WebSocket } from 'ws'
 import type { DeviceEntry } from '../server/pairing/device-entry'
 import type { DeviceRegistry } from '../server/pairing/device-registry'
@@ -84,7 +85,7 @@ export class MobileSocketWiring {
   private readonly onClose: MobileSocketWiringOptions['onClose']
   private readonly onReady: MobileSocketWiringOptions['onReady']
   private readonly onUnpairedDeviceAuthFailure: MobileSocketWiringOptions['onUnpairedDeviceAuthFailure']
-  private readonly ephemeralSweep: ReturnType<typeof setInterval>
+  private readonly ephemeralSweep: RepeatingTimerHandle
   private readonly channels = new Map<WebSocket, E2EEChannel>()
   private readonly connectionIds = new Map<WebSocket, string>()
   private readonly authenticatedSockets = new Map<WebSocket, AuthenticatedMobileSocket>()
@@ -99,16 +100,17 @@ export class MobileSocketWiring {
     this.onClose = options.onClose
     this.onReady = options.onReady
     this.onUnpairedDeviceAuthFailure = options.onUnpairedDeviceAuthFailure
-    this.ephemeralSweep = setInterval(
+    this.ephemeralSweep = startRepeatingTimer(
       () => this.sweepIdleEphemeralDevices(Date.now()),
-      EPHEMERAL_DEVICE_SWEEP_INTERVAL_MS
+      EPHEMERAL_DEVICE_SWEEP_INTERVAL_MS,
+      { unref: true }
     )
     // Why: bookkeeping must never hold the process open.
     this.ephemeralSweep.unref?.()
   }
 
   dispose(): void {
-    clearInterval(this.ephemeralSweep)
+    this.ephemeralSweep.stop()
   }
 
   /** Removes idle session-only browser rows and cuts any socket still bound to them. */

@@ -1,5 +1,6 @@
 // Local Unix socket/named pipe RPC: NDJSON, 1-MB frames, 32 connections, Unix mode 0600 and 30s idle timeout suspended during dispatch.
 // Own per-connection cancellation and opt-in long-poll keepalives (design §3.1).
+import { startRepeatingTimer, type RepeatingTimerHandle } from '../../../lib/repeating-timer'
 import { createServer, type Server, type Socket } from 'node:net'
 import { chmod, rm } from 'node:fs/promises'
 import type { RpcMessageContext, RpcTransport } from '../transport'
@@ -163,7 +164,7 @@ export class UnixSocketTransport implements RpcTransport {
     rearmIdleTimer: () => void
   ): void {
     let replied = false
-    let keepaliveTimer: NodeJS.Timeout | null = null
+    let keepaliveTimer: RepeatingTimerHandle | null = null
     // Each dispatch owns abort/timer cleanup; socket close runs all without affecting already-completed siblings.
     const abortController = new AbortController()
     let cleanedUp = false
@@ -173,7 +174,7 @@ export class UnixSocketTransport implements RpcTransport {
       }
       cleanedUp = true
       if (keepaliveTimer) {
-        clearInterval(keepaliveTimer)
+        keepaliveTimer.stop()
         keepaliveTimer = null
       }
       if (abort) {
@@ -201,7 +202,7 @@ export class UnixSocketTransport implements RpcTransport {
       if (keepaliveTimer || replied) {
         return
       }
-      keepaliveTimer = setInterval(() => {
+      keepaliveTimer = startRepeatingTimer(() => {
         if (replied || socket.destroyed || !socket.writable) {
           cleanupDispatch(socket.destroyed || !socket.writable)
           return

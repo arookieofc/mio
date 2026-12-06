@@ -1,3 +1,5 @@
+import { startRepeatingTimer } from '../../../lib/repeating-timer'
+
 /**
  * Bounds on the relay-era CLI calls one host can hold open on this desktop, and the one replay
  * that may skip part of the scope check.
@@ -56,7 +58,7 @@ export async function runLegacyRelayCliCall<T>(
   const controller = new AbortController()
   const abort = (): void => controller.abort()
   relaySignal.addEventListener('abort', abort, { once: true })
-  const revoked = setInterval(() => {
+  const revoked = startRepeatingTimer(() => {
     if (!allowed()) {
       abort()
     }
@@ -67,7 +69,7 @@ export async function runLegacyRelayCliCall<T>(
     }
     return await run(controller.signal)
   } finally {
-    clearInterval(revoked)
+    revoked.stop()
     relaySignal.removeEventListener('abort', abort)
     const remaining = (inFlightByHost.get(targetId) ?? 1) - 1
     if (remaining > 0) {

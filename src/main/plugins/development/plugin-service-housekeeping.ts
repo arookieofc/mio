@@ -1,4 +1,5 @@
 import { resolve } from 'node:path'
+import { startRepeatingTimer, type RepeatingTimerHandle } from '../../lib/repeating-timer'
 import { PLUGIN_WORKER_REAP_INTERVAL_MS } from '../../../shared/plugins/workers/plugin-host-protocol'
 import { PluginDevWatcher } from './plugin-dev-watcher'
 import { teamAllowsMemberPluginSource } from '../installation/plugin-team-install-policy'
@@ -11,7 +12,7 @@ type DevRootWatch = {
 
 export class PluginServiceHousekeeping {
   private readonly devWatchers = new Map<string, DevRootWatch>()
-  private reapTimer: ReturnType<typeof setInterval> | null = null
+  private reapTimer: RepeatingTimerHandle | null = null
   private retryRefresh: (() => void) | null = null
 
   sync(options: {
@@ -26,7 +27,7 @@ export class PluginServiceHousekeeping {
     }
     this.retryRefresh = options.refresh
     if (!this.reapTimer) {
-      this.reapTimer = setInterval(() => {
+      this.reapTimer = startRepeatingTimer(() => {
         options.reapIdle()
         this.checkBindings()
       }, PLUGIN_WORKER_REAP_INTERVAL_MS)
@@ -97,7 +98,7 @@ export class PluginServiceHousekeeping {
 
   private stop(): void {
     if (this.reapTimer) {
-      clearInterval(this.reapTimer)
+      this.reapTimer.stop()
       this.reapTimer = null
     }
     for (const watch of this.devWatchers.values()) {

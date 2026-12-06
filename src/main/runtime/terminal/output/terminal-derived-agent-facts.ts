@@ -1,4 +1,5 @@
 import { RuntimeCommandCodeCompletion } from './terminal-command-code-completion'
+import { startRepeatingTimer, type RepeatingTimerHandle } from '../../../lib/repeating-timer'
 
 import type { RuntimePtyWorktreeRecord } from '../records/runtime-terminal-state-records'
 
@@ -29,7 +30,7 @@ export abstract class MioRuntimeWithCreateTerminalSideEffectCommandCodeDetector 
     string,
     { payload: ParsedAgentStatusPayload; trackedAt: number }
   >()
-  private programStatusLeaseTimer: ReturnType<typeof setInterval> | null = null
+  private programStatusLeaseTimer: RepeatingTimerHandle | null = null
 
   protected extractLastOsc7CwdForPty(
     ptyId: string,
@@ -172,7 +173,7 @@ export abstract class MioRuntimeWithCreateTerminalSideEffectCommandCodeDetector 
     }
     this.liveProgramStatusPayloadByPtyId.set(ptyId, { payload, trackedAt: Date.now() })
     if (this.programStatusLeaseTimer === null) {
-      this.programStatusLeaseTimer = setInterval(
+      this.programStatusLeaseTimer = startRepeatingTimer(
         () => this.renewProgramStatusLeases(),
         PROGRAM_STATUS_LEASE_RENEWAL_MS
       )
@@ -221,7 +222,7 @@ export abstract class MioRuntimeWithCreateTerminalSideEffectCommandCodeDetector 
       )
     }
     if (this.liveProgramStatusPayloadByPtyId.size === 0 && this.programStatusLeaseTimer) {
-      clearInterval(this.programStatusLeaseTimer)
+      this.programStatusLeaseTimer.stop()
       this.programStatusLeaseTimer = null
     }
   }

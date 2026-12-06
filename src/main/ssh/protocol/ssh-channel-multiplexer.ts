@@ -1,5 +1,6 @@
 /* eslint-disable max-lines -- Why: the SSH relay protocol state machine keeps
    request, notification, keepalive, and cancellation semantics paired. */
+import { startRepeatingTimer, type RepeatingTimerHandle } from '../../lib/repeating-timer'
 import { FrameDecoder } from '../../../shared/remote-runtime/relay/relay-frame-decoder'
 import type { DecodedFrame } from '../../../shared/remote-runtime/relay/relay-frame-decoder-contract'
 import {
@@ -87,7 +88,7 @@ export class SshChannelMultiplexer {
   // Dispatch streaming subscribers by method without adding branches to the generic fs.changed listener.
   private methodNotificationHandlers = new Map<string, Set<MethodNotificationHandler>>()
   private disposeHandlers: ((reason: 'shutdown' | 'connection_lost') => void)[] = []
-  private connectionHealthTimer: ReturnType<typeof setInterval> | null = null
+  private connectionHealthTimer: RepeatingTimerHandle | null = null
   private disposed = false
   private disposeReason: 'shutdown' | 'connection_lost' | null = null
   private decoderReadPaused = false
@@ -337,7 +338,7 @@ export class SshChannelMultiplexer {
     this.disposeReason = reason
 
     if (this.connectionHealthTimer) {
-      clearInterval(this.connectionHealthTimer)
+      this.connectionHealthTimer.stop()
       this.connectionHealthTimer = null
     }
 
@@ -537,7 +538,7 @@ export class SshChannelMultiplexer {
   // One timer preserves keepalive-send-before-health-check order while halving per-connection timers.
   private startConnectionHealthTimer(): void {
     let lastTickAt = Date.now()
-    this.connectionHealthTimer = setInterval(() => {
+    this.connectionHealthTimer = startRepeatingTimer(() => {
       const now = Date.now()
       const sinceLastTick = now - lastTickAt
       lastTickAt = now

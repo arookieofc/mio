@@ -1,4 +1,5 @@
 import { join } from 'node:path'
+import { startRepeatingTimer, type RepeatingTimerHandle } from '../lib/repeating-timer'
 import { readFetchResponseTextWithinLimit } from '../../shared/network/fetch-response-body'
 import {
   readNodeFileSyncWithinLimit,
@@ -133,7 +134,7 @@ export type ReleaseAssetPolicyLiveUpdateDeps<P> = {
  */
 export class ReleaseAssetPolicyLiveUpdater<P extends { revision: number }> {
   private channel: ReleaseAssetPolicyChannel | null = null
-  private timer: ReturnType<typeof setInterval> | null = null
+  private timer: RepeatingTimerHandle | null = null
   private fetched: { policy: P; downloaded: P; at: number } | null = null
   // The newest policy this process has known, so a cache write that failed can't let an older
   // download win later.
@@ -157,15 +158,14 @@ export class ReleaseAssetPolicyLiveUpdater<P extends { revision: number }> {
     if (!this.channel) {
       return
     }
-    this.timer = setInterval(() => void this.refresh(), REFRESH_INTERVAL_MS)
-    this.timer.unref?.()
+    this.timer = startRepeatingTimer(() => this.refresh(), REFRESH_INTERVAL_MS, { unref: true })
     await this.refresh()
   }
 
   stop(): void {
     this.channel = null
     if (this.timer) {
-      clearInterval(this.timer)
+      this.timer.stop()
       this.timer = null
     }
   }

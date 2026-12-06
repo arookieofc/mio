@@ -1,4 +1,5 @@
 import { compareAppVersions } from '../../../shared/app-lifecycle/identity/app-version'
+import { startRepeatingTimer, type RepeatingTimerHandle } from '../../lib/repeating-timer'
 import { pluginUpdateGrowsAccess } from '../../../shared/plugins/approval/plugin-update-access-growth'
 import type {
   PluginAutoUpdateState,
@@ -58,7 +59,7 @@ export class PluginAutoUpdater {
   private state: PluginAutoUpdateState = { updated: {}, needsReview: {} }
   private held: Record<string, PluginUpdateHold> = {}
   private running: Promise<void> | null = null
-  private timer: ReturnType<typeof setInterval> | null = null
+  private timer: RepeatingTimerHandle | null = null
 
   constructor(options: PluginAutoUpdater['options']) {
     this.options = options
@@ -89,15 +90,15 @@ export class PluginAutoUpdater {
     if (this.timer) {
       return
     }
-    this.timer = setInterval(() => {
-      void this.run().catch((error) => console.warn('[plugins] auto-update failed:', error))
+    this.timer = startRepeatingTimer(() => {
+      return this.run().catch((error) => console.warn('[plugins] auto-update failed:', error))
     }, intervalMs)
     this.timer.unref?.()
   }
 
   dispose(): void {
     if (this.timer) {
-      clearInterval(this.timer)
+      this.timer.stop()
       this.timer = null
     }
   }

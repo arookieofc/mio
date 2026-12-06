@@ -1,6 +1,7 @@
 import { access, lstat, mkdir, readdir, readFile } from 'node:fs/promises'
 import { hostname } from 'node:os'
 import { join } from 'node:path'
+import { startRepeatingTimer } from '../../../lib/repeating-timer'
 import { runProcess } from '@mio/process-host'
 import { getSystem32ExePath } from '../../../windows/windows-command-paths'
 
@@ -65,7 +66,7 @@ function pollForSetupMarker(codexHome: string): void {
   markerPolls.add(codexHome)
   const startedAt = Date.now()
   let checking = false
-  const timer = setInterval(() => {
+  const timer = startRepeatingTimer(() => {
     if (checking) {
       return
     }
@@ -77,7 +78,7 @@ function pollForSetupMarker(codexHome: string): void {
         } else if (Date.now() - startedAt < MARKER_POLL_LIMIT_MS) {
           return
         }
-        clearInterval(timer)
+        timer.stop()
         markerPolls.delete(codexHome)
       } finally {
         checking = false

@@ -1,3 +1,4 @@
+import { startRepeatingTimer, type RepeatingTimerHandle } from '../../lib/repeating-timer'
 import {
   findKilledPlugin,
   isPluginKillListTooFarInFuture,
@@ -26,7 +27,7 @@ export class PluginKillListService {
   private readonly listeners = new Set<() => void>()
   private currentList: PluginKillList | null = null
   private loadPromise: Promise<void> | null = null
-  private periodicTimer: ReturnType<typeof setInterval> | null = null
+  private periodicTimer: RepeatingTimerHandle | null = null
   private retryTimer: ReturnType<typeof setTimeout> | null = null
   private failures = 0
   private refreshChain: Promise<PluginKillList> = Promise.resolve(emptyKillList())
@@ -110,8 +111,9 @@ export class PluginKillListService {
     if (this.periodicTimer) {
       return
     }
-    this.periodicTimer = setInterval(() => this.refreshInBackground(), intervalMs)
-    this.periodicTimer.unref?.()
+    this.periodicTimer = startRepeatingTimer(() => this.refreshInBackground(), intervalMs, {
+      unref: true
+    })
   }
 
   private refreshInBackground(): void {
@@ -122,7 +124,7 @@ export class PluginKillListService {
 
   dispose(): void {
     if (this.periodicTimer) {
-      clearInterval(this.periodicTimer)
+      this.periodicTimer.stop()
       this.periodicTimer = null
     }
     if (this.retryTimer) {

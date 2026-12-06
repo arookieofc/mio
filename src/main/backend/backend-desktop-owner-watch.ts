@@ -1,4 +1,5 @@
 import { readFile, readlink } from 'node:fs/promises'
+import { startRepeatingTimer } from '../lib/repeating-timer'
 import { parseLinuxStartTicks } from '../agent-hooks/installation/locking/managed-hook-owner-identity'
 import type { BackendDesktopOwner } from '../../shared/backend/backend-service-contract'
 
@@ -51,7 +52,7 @@ export async function watchDesktopOwner(
     void isGone(owner)
       .then((gone) => {
         if (gone) {
-          clearInterval(timer)
+          timer.stop()
           onGone()
         }
       })
@@ -60,8 +61,7 @@ export async function watchDesktopOwner(
       })
   }
   // Node exposes no exit event for a process it didn't spawn; this stops once main is gone.
-  const timer = setInterval(check, DESKTOP_OWNER_POLL_MS)
-  timer.unref()
+  const timer = startRepeatingTimer(check, DESKTOP_OWNER_POLL_MS, { unref: true })
 }
 
 /** True only on proof main is gone; an unreadable stat on a live pid never stops the backend. */

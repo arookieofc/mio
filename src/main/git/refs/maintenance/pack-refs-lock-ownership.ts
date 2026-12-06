@@ -1,5 +1,6 @@
 import { readFile, rm, stat, writeFile } from 'node:fs/promises'
 import { posix, win32 } from 'node:path'
+import { startRepeatingTimer } from '../../../lib/repeating-timer'
 import { isWindowsAbsolutePathLike } from '../../../../shared/file-access/cross-platform-path'
 import {
   PACK_REFS_TIMEOUT_MS,
@@ -54,13 +55,12 @@ export class PackRefsLockOwnership {
         report(held)
       }
     }
-    const timer = setInterval(() => void tick(), PACKED_REFS_LOCK_POLL_MS)
-    timer.unref?.()
+    const timer = startRepeatingTimer(() => tick(), PACKED_REFS_LOCK_POLL_MS, { unref: true })
     void tick()
     return {
       stop: () => {
         stopped = true
-        clearInterval(timer)
+        timer.stop()
       }
     }
   }

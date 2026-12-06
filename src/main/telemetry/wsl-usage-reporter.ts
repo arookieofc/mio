@@ -1,5 +1,6 @@
 // Windows-only daily usage; gather registry/WSL state only while transmission is enabled. Reuse confirmed running distros, otherwise share one probe when user distros exist.
 import { readFile, writeFile } from 'node:fs/promises'
+import { startRepeatingTimer, type RepeatingTimerHandle } from '../lib/repeating-timer'
 import { join } from 'node:path'
 import type { Store } from '../persistence/loading-store/store'
 import type { GlobalSettings } from '../../shared/settings/global-settings-types'
@@ -216,7 +217,7 @@ export type WslUsageReporterDeps = {
 export class WslUsageReporter {
   private lastSentAt: number | null | undefined
   private running = false
-  private timer: ReturnType<typeof setInterval> | null = null
+  private timer: RepeatingTimerHandle | null = null
   private readonly stampFile: string
 
   constructor(
@@ -232,13 +233,12 @@ export class WslUsageReporter {
       return
     }
     void this.reportIfDue()
-    this.timer = setInterval(() => void this.reportIfDue(), RECHECK_MS)
-    this.timer.unref?.()
+    this.timer = startRepeatingTimer(() => this.reportIfDue(), RECHECK_MS, { unref: true })
   }
 
   stop(): void {
     if (this.timer) {
-      clearInterval(this.timer)
+      this.timer.stop()
       this.timer = null
     }
   }
