@@ -7,8 +7,6 @@
 6 src/main/agent-hooks/installation/configuration/hooks-json-write.ts
 6 src/main/agent-hooks/installation/scripts/locked-executable-rename.ts
 6 src/main/agent-hooks/installation/scripts/managed-hook-script-write.ts
-1 src/main/agent-hooks/wsl-relay/wsl-hook-relay-deps.ts
-3 src/main/agent-hooks/wsl-relay/wsl-hook-relay-launch.ts
 1 src/main/agent-launch/trust/agent-trust-ownership-ledger.ts
 2 src/main/agent-launch/trust/agent-trust-path-canonicalization.ts # moved out of agent-trust-presets.ts (its count dropped by 2) so the Codex trust worker shares it
 12 src/main/agent-launch/trust/agent-trust-presets.ts
@@ -391,7 +389,6 @@
 2 src/main/wsl/host-lifecycle/wsl-host-automation-wake-store.ts
 1 src/main/wsl/host-lifecycle/wsl-host-early-wake.ts
 1 src/main/zcode/hook-config-json.ts
-6 src/shared/agent-hook-listener/claude-session-continuation.ts
 9 src/shared/agent-hook-listener/providers/codex/codex-rollout-jsonl-cursor.ts
 1 src/shared/agent-hook-listener/providers/codex/codex-subagent-roster.ts
 3 src/shared/agent-hook-listener/providers/grok/grok-session-paths.ts

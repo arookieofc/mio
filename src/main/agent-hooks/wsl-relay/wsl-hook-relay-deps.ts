@@ -1,7 +1,7 @@
 import { CLAUDE_AGENT_VIEW_MOD_SOURCE } from '../../claude/agent-view/agent-view-mod-source'
 import { bindRemoteClaudeInterruptReconciliation } from '../transport/ssh-agent-hook-interrupt-reconciliation'
 import { createHash } from 'node:crypto'
-import { readFileSync } from 'node:fs'
+import { readFile } from 'node:fs/promises'
 
 import { isAgentStatusHooksEnabled } from '../../../shared/agent-hook-listener/configuration/agent-status-hooks-setting'
 import { AGENT_STATUS_LEGACY_UNADVERTISED_PEER_CAPABILITIES } from '../../../shared/agent-status/transport/agent-status-legacy-adapter'
@@ -61,8 +61,10 @@ export type WslHookRelayManagerDeps = {
   hookCoordsEnv: () => Record<string, string>
   /** Restart-stable, instance-unique key for the guest endpoint dir. */
   instanceKey: () => string | null
-  resolveBundle: typeof resolveWslHookRelayBundle
-  readBundle: (jsPath: string) => Buffer
+  resolveBundle: () =>
+    | Awaited<ReturnType<typeof resolveWslHookRelayBundle>>
+    | ReturnType<typeof resolveWslHookRelayBundle>
+  readBundle: (jsPath: string) => Buffer | Promise<Buffer>
   listDistros: () => Promise<string[]>
   /** Recovery must not boot a distro the user shut down. */
   isDistroRunning: typeof isWslDistroRunning
@@ -126,7 +128,7 @@ export const defaultWslHookRelayDeps: WslHookRelayManagerDeps = {
   bridgePtyPresence: wslBridgePtyPresence,
   daemonBridgeSessions: readDaemonBridgeSessions,
   resolveBundle: resolveWslHookRelayBundle,
-  readBundle: (jsPath) => readFileSync(jsPath),
+  readBundle: (jsPath) => readFile(jsPath),
   // The exec gate's resolver: inside a user act it returns the act's own default.
   listDistros: async () => {
     const distro = await resolveSharedWslDefaultDistro()

@@ -176,15 +176,15 @@ export class AgentHookServer extends AgentHookServerLifecycle {
     this.unprovenExits.onCommandFinished(resolved, isLocalHookConnectionId(row?.connectionId))
   }
 
-  checkAgentPresence(paneKey: string): Promise<AgentProcessVerdict | null> {
+  async checkAgentPresence(paneKey: string): Promise<AgentProcessVerdict | null> {
     const resolved = this.resolvePaneKeyAlias(paneKey)
-    this.followClaudeSessionContinuation(resolved)
+    await this.followClaudeSessionContinuation(resolved)
     const row = this.state.lastStatusByPaneKey.get(resolved)
     if (!row?.agentPresence?.process || row.agentPresence.ended) {
-      return Promise.resolve(null)
+      return null
     }
     if (row.connectionId !== null) {
-      return Promise.resolve('unverifiable')
+      return 'unverifiable'
     }
     const token = this.token
     const statusHookGeneration = this.statusHookGeneration
@@ -238,17 +238,17 @@ export class AgentHookServer extends AgentHookServerLifecycle {
 
   /** A Claude session forked into a daemon job keeps running in this pane, but #15304 declines
    *  the job's hooks; the pane's own transcript names the fork, so rebind the row to it. */
-  private followClaudeSessionContinuation(paneKey: string): void {
+  private async followClaudeSessionContinuation(paneKey: string): Promise<void> {
     const row = this.state.lastStatusByPaneKey.get(paneKey)
     if (!row || row.connectionId !== null) {
       return
     }
-    const next = resolvePaneClaudeContinuation(
+    const next = await resolvePaneClaudeContinuation(
       this.claudeContinuations,
       this.state.lastStatusByPaneKey,
       paneKey
     )
-    if (next) {
+    if (next && this.state.lastStatusByPaneKey.get(paneKey) === row) {
       // The conversation moved, not its host: the row keeps its executionHost.
       this.applyNormalizedStatus(
         {

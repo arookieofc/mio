@@ -1,5 +1,5 @@
 import type { ChildProcessWithoutNullStreams } from 'node:child_process'
-import { existsSync, readFileSync } from 'node:fs'
+import { access, readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { spawnProcess } from '@mio/process-host'
 import { relayBundleCandidates } from '../../wsl/execution/relay-bundle-paths'
@@ -31,12 +31,19 @@ const INSTALL_TIMEOUT_MS = 30_000
 
 export type WslHookRelayBundle = { jsPath: string; version: string }
 
-export function resolveWslHookRelayBundle(): WslHookRelayBundle | null {
+async function pathExists(filePath: string): Promise<boolean> {
+  return access(filePath).then(
+    () => true,
+    () => false
+  )
+}
+
+export async function resolveWslHookRelayBundle(): Promise<WslHookRelayBundle | null> {
   for (const dir of relayBundleCandidates('wsl')) {
     const jsPath = join(dir, WSL_HOOK_RELAY_BUNDLE_NAME)
     const versionPath = join(dir, WSL_HOOK_RELAY_VERSION_FILE)
-    if (existsSync(jsPath) && existsSync(versionPath)) {
-      const version = readFileSync(versionPath, 'utf8').trim()
+    if ((await pathExists(jsPath)) && (await pathExists(versionPath))) {
+      const version = (await readFile(versionPath, 'utf8')).trim()
       // Versions become shell literals and path segments; accept only a safe alphabet.
       if (/^[A-Za-z0-9+.-]+$/.test(version)) {
         return { jsPath, version: withWslGuestLauncherRevision(version, buildGuestLaunchScript) }
@@ -141,7 +148,7 @@ export type WslRelayLaunchIo = {
   spawnRelay: typeof spawnWslRelayProcess
   waitForSentinel: typeof waitForWslRelaySentinel
   runInstall: typeof runWslInstallProcess
-  readBundle: (jsPath: string) => Buffer
+  readBundle: (jsPath: string) => Buffer | Promise<Buffer>
   transientRetryDelayMs: number
 }
 
@@ -194,7 +201,7 @@ export async function launchWslRelayWithInstall(options: {
       }
       if (!installTried) {
         installTried = true
-        const script = buildGuestInstallScript(io.readBundle(bundleJsPath), version)
+        const script = buildGuestInstallScript(await io.readBundle(bundleJsPath), version)
         const result = await io.runInstall(distro, script, env)
         if (result.code === 0) {
           continue
