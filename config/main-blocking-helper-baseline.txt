@@ -120,7 +120,6 @@
 1 src/main/claude-accounts/profiles/setup/claude-profile-setup-worker.ts
 3 src/main/claude-accounts/profiles/setup/claude-profile-setup.ts
 1 src/main/claude-accounts/profiles/setup/claude-profile-sharing.ts
-1 src/main/claude-accounts/profiles/wsl/claude-profile-wsl-entry.ts
 1 src/main/claude-accounts/profiles/wsl/claude-profile-wsl-provision.ts
 1 src/main/claude-accounts/profiles/wsl/claude-profile-wsl-router.ts
 2 src/main/claude-accounts/runtime-auth/keychain.ts
@@ -311,7 +310,7 @@
 6 src/main/daemon/admission/host-terminal-ledger.ts
 1 src/main/daemon/admission/host-terminal-policy.ts
 1 src/main/daemon/admission/legacy-restore-records.ts
-12 src/main/daemon/daemon-entry.ts
+10 src/main/daemon/daemon-entry.ts
 7 src/main/daemon/endpoint/identity/daemon-pid-identity.ts
 1 src/main/daemon/endpoint/identity/daemon-process-inspection.ts
 4 src/main/daemon/endpoint/identity/daemon-process-start-time.ts
@@ -330,7 +329,7 @@
 18 src/main/daemon/executable-host/windows/daemon-host-relocation.ts
 4 src/main/daemon/health/daemon-health.ts
 3 src/main/daemon/health/daemon-liveness-report.ts
-6 src/main/daemon/history/restoration/history-reader.ts # +1: openDirectorySync replaces its own opendirSync (sync-fs count dropped by 1); one-shot restore listing
+4 src/main/daemon/history/restoration/history-reader.ts # +1: openDirectorySync replaces its own opendirSync (sync-fs count dropped by 1); one-shot restore listing
 16 src/main/daemon/history/storage/history-manager.ts
 3 src/main/daemon/history/storage/terminal-history-file-reader.ts
 6 src/main/daemon/history/storage/terminal-history-metadata.ts
@@ -347,7 +346,7 @@
 8 src/main/daemon/launch/daemon-launched-child.ts
 19 src/main/daemon/launch/daemon-out-of-process-launcher.ts
 5 src/main/daemon/launch/daemon-protocol-cleanup.ts
-13 src/main/daemon/launch/daemon-replacement-preflight.ts
+12 src/main/daemon/launch/daemon-replacement-preflight.ts
 6 src/main/daemon/launch/daemon-spawner.ts
 8 src/main/daemon/launch/daemon-stale-kill.ts
 4 src/main/daemon/launch/local-terminal-daemon-stop.ts
@@ -357,7 +356,7 @@
 1 src/main/daemon/process-scopes/daemon-rttime-limit.ts
 3 src/main/daemon/process-scopes/terminal-scopes-runtime.ts
 2 src/main/daemon/process-scopes/terminal-scopes.ts
-3 src/main/daemon/providers/adapter/daemon-pty-daemon-recovery.ts
+2 src/main/daemon/providers/adapter/daemon-pty-daemon-recovery.ts
 1 src/main/daemon/providers/adapter/daemon-pty-runtime-state.ts
 1 src/main/daemon/providers/adapter/daemon-pty-session-control.ts
 5 src/main/daemon/providers/adapter/daemon-pty-session-spawn.ts
@@ -615,8 +614,6 @@
 3 src/main/miod/account-launch/miod-account-services.ts
 4 src/main/miod/account-launch/miod-codex-account-homes.ts
 4 src/main/miod/account-launch/miod-host-account-launch-env-store.ts
-2 src/main/miod/account-launch/miod-wsl-host-claude-profile-refresh.ts
-1 src/main/miod/artifact-slots/miod-artifact-identity.ts
 1 src/main/miod/artifact-slots/miod-artifact-materializer.ts
 2 src/main/miod/browser-providers/electron/electron-serve-browser-process.ts
 1 src/main/miod/browser-providers/electron/electron-sidecar-profile.ts
@@ -671,8 +668,7 @@
 2 src/main/miod/profile-state/miod-host-identity-reset.ts
 3 src/main/miod/profile-state/miod-profile-state-startup.ts
 6 src/main/miod/runtime-launch/miod-bundled-runtime.ts
-9 src/main/miod/runtime-launch/miod-profile-preflight.ts
-1 src/main/miod/runtime-launch/miod-startup-qualification.ts
+7 src/main/miod/runtime-launch/miod-profile-preflight.ts
 3 src/main/miod/runtime-launch/windows-breakaway-launcher.ts
 6 src/main/miod/serve-startup/miod-cli-launcher.ts
 3 src/main/miod/serve-startup/miod-command-startup.ts
@@ -829,9 +825,7 @@
 3 src/main/pi/managed-extensions/titlebar-extension-service.ts
 2 src/main/pi/rpc/launch/rpc-launch-resolution.ts
 1 src/main/plugins/appearance/plugin-appearance-service.ts
-1 src/main/plugins/cli/plugin-cli-install-candidates.ts
 5 src/main/plugins/development/plugin-dev-watcher.ts
-1 src/main/plugins/installation/plugin-staged-install.ts
 1 src/main/plugins/panels/frame-serving/plugin-frame-module-transform.ts
 1 src/main/plugins/panels/plugin-frame-protocol.ts
 2 src/main/plugins/panels/plugin-source-transpile-client.ts
@@ -865,9 +859,8 @@
 1 src/main/providers/local-pty/local-pty-session-operations.ts
 4 src/main/providers/local-pty/local-pty-shell-ready-wrapper-generation.ts
 8 src/main/providers/local-pty/local-pty-shell-ready.ts
-5 src/main/providers/local-pty/local-pty-spawn.ts
+4 src/main/providers/local-pty/local-pty-spawn.ts
 2 src/main/providers/local-pty/local-pty-termination.ts
-4 src/main/providers/shell-launch/macos/tcc-login-shell.ts
 8 src/main/providers/shell-launch/windows/powershell-executable.ts
 3 src/main/providers/shell-launch/windows/shell-args.ts
 1 src/main/providers/shell-launch/windows/shell-fallback-chain.ts
@@ -947,7 +940,6 @@
 3 src/main/runtime/integrations/git/runtime-git-generation-commands.ts
 1 src/main/runtime/integrations/linear/runtime-linear-connection-commands.ts
 2 src/main/runtime/mio-runtime-bots.ts
-1 src/main/runtime/mio-runtime.ts
 2 src/main/runtime/mobile-cloud-relay/authentication/relay-auth-context.ts
 1 src/main/runtime/mobile-cloud-relay/desktop-relay-service.ts
 2 src/main/runtime/mobile-cloud-relay/pairing/relay-revoke-outbox.ts
@@ -1024,7 +1016,7 @@
 2 src/main/runtime/rpc/dispatcher.ts
 3 src/main/runtime/rpc/methods/accounts/usage-credentials.ts
 2 src/main/runtime/rpc/methods/bots-tools-owned-sign-in.ts
-12 src/main/runtime/rpc/methods/bots-tools.ts # +1 botOwnTool now reads the credential store in its own file; it always did, through botToolSignInState
+11 src/main/runtime/rpc/methods/bots-tools.ts # +1 botOwnTool now reads the credential store in its own file; it always did, through botToolSignInState
 1 src/main/runtime/rpc/methods/bots.ts
 1 src/main/runtime/rpc/methods/browser/browser-identity-rpc.ts
 15 src/main/runtime/rpc/methods/computer/computer.ts
@@ -1210,7 +1202,6 @@
 1 src/main/wsl/execution/wsl-guest-process-table.ts
 1 src/main/wsl/execution/wsl-interop-health.ts
 2 src/main/wsl/execution/wsl-interop-spawn-directory.ts
-2 src/main/wsl/execution/wsl-node-runtime-prefetch.ts
 4 src/main/wsl/execution/wsl-runner.ts
 2 src/main/wsl/filesystem/unc-path-access.ts
 4 src/main/wsl/filesystem/wsl-automount-root.ts

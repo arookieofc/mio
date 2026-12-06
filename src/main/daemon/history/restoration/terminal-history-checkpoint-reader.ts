@@ -1,4 +1,4 @@
-import { existsSync } from 'node:fs'
+import { access } from 'node:fs/promises'
 import { isTerminalOscLinkRanges } from '../../../../shared/terminal/links/terminal-osc-link-ranges'
 import { readTerminalHistoryJsonAsync } from '../storage/terminal-history-file-reader'
 import { TERMINAL_HISTORY_CHECKPOINT_MAX_BYTES } from '../storage/terminal-history-file-limits'
@@ -15,7 +15,12 @@ export type TerminalHistoryCheckpointRead =
 export async function readTerminalHistoryCheckpoint(
   path: string
 ): Promise<TerminalHistoryCheckpointRead> {
-  if (!existsSync(path)) {
+  if (
+    !(await access(path).then(
+      () => true,
+      () => false
+    ))
+  ) {
     return { status: 'missing' }
   }
   try {

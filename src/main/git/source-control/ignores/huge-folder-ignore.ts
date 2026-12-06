@@ -1,5 +1,4 @@
-import { existsSync } from 'node:fs'
-import { appendFile, readFile, stat } from 'node:fs/promises'
+import { access, appendFile, readFile, stat } from 'node:fs/promises'
 import * as path from 'node:path'
 import { checkIgnoredPaths } from './check-ignored-paths'
 import type { GitRuntimeOptions } from '../../command-runner/git-runtime-options'
@@ -22,9 +21,15 @@ export async function findKnownHugeFolderPathsToIgnore(
   worktreePath: string,
   options: GitRuntimeOptions = {}
 ): Promise<string[]> {
-  const candidates = KNOWN_HUGE_FOLDER_NAMES.filter((name) =>
-    existsSync(path.join(worktreePath, name))
+  const candidateFlags = await Promise.all(
+    KNOWN_HUGE_FOLDER_NAMES.map((name) =>
+      access(path.join(worktreePath, name)).then(
+        () => true,
+        () => false
+      )
+    )
   )
+  const candidates = KNOWN_HUGE_FOLDER_NAMES.filter((_, index) => candidateFlags[index])
   // Fixed six-name allowlist, so the independent stats can all run at once.
   const isDirectory = await Promise.all(
     candidates.map((name) =>

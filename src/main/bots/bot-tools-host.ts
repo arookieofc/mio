@@ -2,8 +2,7 @@
 // agent's own CLI, under the account its next turn uses.
 import { BotFailureError } from '../../shared/bots/bot-failure-copy'
 import { setTimeout as delay } from 'node:timers/promises'
-import { mkdir } from 'node:fs/promises'
-import { existsSync } from 'node:fs'
+import { access, mkdir } from 'node:fs/promises'
 import { join } from 'node:path'
 import { runProcess } from '@mio/process-host'
 import { z } from 'zod'
@@ -176,7 +175,12 @@ export async function claudeSignInFolder(
   const servers = allServers.filter((server) => !('url' in server && server.credential))
   const folder = cli.signInFolder
   await mkdir(folder, { recursive: true })
-  if (!existsSync(join(folder, '.git'))) {
+  if (
+    !(await access(join(folder, '.git')).then(
+      () => true,
+      () => false
+    ))
+  ) {
     const made = await runProcess({ program: 'git', args: ['init', '-q'], cwd: folder })
     if (made.code !== 0) {
       throw new BotFailureError('toolSignInFolderFailed', {

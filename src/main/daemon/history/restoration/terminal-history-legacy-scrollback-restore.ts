@@ -1,5 +1,5 @@
 import { join } from 'node:path'
-import { existsSync } from 'node:fs'
+import { access } from 'node:fs/promises'
 import type { SessionMeta } from '../storage/terminal-history-metadata'
 import type { ColdRestoreInfo } from './terminal-history-cold-restore-info'
 import { getHistorySessionDirName } from '../storage/history-paths'
@@ -16,7 +16,12 @@ export async function detectColdRestoreFromLegacyScrollback(
   meta: SessionMeta
 ): Promise<ColdRestoreInfo | null> {
   const scrollbackPath = join(basePath, getHistorySessionDirName(sessionId), 'scrollback.bin')
-  if (!existsSync(scrollbackPath)) {
+  if (
+    !(await access(scrollbackPath).then(
+      () => true,
+      () => false
+    ))
+  ) {
     return null
   }
   try {

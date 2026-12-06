@@ -1,4 +1,4 @@
-import { unlinkSync } from 'node:fs'
+import { unlink } from 'node:fs/promises'
 import {
   getDaemonHistoryDir as getHistoryDir,
   probeDaemonSocket as probeSocket
@@ -30,7 +30,7 @@ export async function createLegacyDaemonAdapters(
           getDaemonTokenPath(runtimeDir, protocolVersion)
         ]) {
           try {
-            unlinkSync(stalePath)
+            await unlink(stalePath)
           } catch {
             // Stale-record cleanup must not block discovery.
           }
