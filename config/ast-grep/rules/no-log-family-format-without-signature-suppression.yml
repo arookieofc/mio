@@ -1,0 +1,72 @@
+# Upstream #55652 (2026-12-03, fixing #55630) and #56582 (2026-12-04,
+# fixing #56547) reworked every structured git reader that broke under
+# log.showSignature=true: git prints GPG signature verification lines
+# ahead of each log-family entry (show, log, reflog, whatchanged), so
+# readers parsing that output through --format/--pretty got records they
+# never asked for. The revert and cherry-pick parent check
+# (commitActionDiffRefs and applyCommit in commit-actions.ts) read
+# `git show --no-patch --format=%P`, treated every signed commit as a
+# merge, and refused with "Can't revert a merge commit from here"
+# (#55652); headMovedOnlyByRebaseRun (mio-rebase-reflog.ts) parsed
+# `git reflog show --format=%H%x00%gs` and missed that its own rebase had
+# finished; the worktree drift reader
+# (runtime-worktree-base-reconciliation.ts) listed the signature lines
+# as recentSubjects; and branchNetPatchMatchesTargetSquashCommit
+# (git-branch-cleanup.ts) hashed them into patch ids, breaking the
+# squash-merge proof (#56582). Both fixes pass --no-show-signature in
+# the args array, and every later structured reader must too.
+# for-each-ref and ls-files print no signatures, so the rule arms only
+# on show/log/reflog/whatchanged arrays carrying a --format/--pretty
+# element in any quoting style (single, double or backtick) without
+# --no-show-signature; arrays whose first element is not the command
+# (e.g. a -C path prefix) stay valid. The TSX document below mirrors
+# the TypeScript one; keep them in sync.
+id: no-log-family-format-without-signature-suppression
+language: typescript
+severity: error
+message: 'With log.showSignature=true git prints signature verification lines ahead of every log-family entry, so a reader parsing this show/log/reflog/whatchanged output through --format/--pretty gets records it never asked for (upstream #55652/#56582: the revert parent check refused signed commits as merges, the rebase reflog reader missed its own rebase finishing, drift readers listed signature lines as subjects, patch-id proofs hashed them in). Pass --no-show-signature in this args array.'
+note: 'If this call genuinely consumes signature output rather than parsing log entries, add `// ast-grep-ignore: no-log-family-format-without-signature-suppression -- <reason>` above the match.'
+files:
+  - src/main/**
+  - src/shared/**
+  - src/cli/**
+ignores:
+  - '**/*.test.*'
+  - '**/*.test-fixtures.*'
+  - '**/*.test-support.*'
+rule:
+  kind: array
+  any:
+    - pattern: "['show', $$$]"
+    - pattern: "['log', $$$]"
+    - pattern: "['reflog', $$$]"
+    - pattern: "['whatchanged', $$$]"
+  has:
+    regex: "--(format|pretty)"
+  not:
+    regex: "--no-show-signature"
+---
+id: no-log-family-format-without-signature-suppression-tsx
+language: tsx
+severity: error
+message: 'With log.showSignature=true git prints signature verification lines ahead of every log-family entry, so a reader parsing this show/log/reflog/whatchanged output through --format/--pretty gets records it never asked for (upstream #55652/#56582: the revert parent check refused signed commits as merges, the rebase reflog reader missed its own rebase finishing, drift readers listed signature lines as subjects, patch-id proofs hashed them in). Pass --no-show-signature in this args array.'
+note: 'If this call genuinely consumes signature output rather than parsing log entries, add `// ast-grep-ignore: no-log-family-format-without-signature-suppression-tsx -- <reason>` above the match.'
+files:
+  - src/main/**
+  - src/shared/**
+  - src/cli/**
+ignores:
+  - '**/*.test.*'
+  - '**/*.test-fixtures.*'
+  - '**/*.test-support.*'
+rule:
+  kind: array
+  any:
+    - pattern: "['show', $$$]"
+    - pattern: "['log', $$$]"
+    - pattern: "['reflog', $$$]"
+    - pattern: "['whatchanged', $$$]"
+  has:
+    regex: "--(format|pretty)"
+  not:
+    regex: "--no-show-signature"
