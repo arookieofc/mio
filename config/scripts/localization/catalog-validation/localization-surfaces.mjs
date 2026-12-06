@@ -9,6 +9,13 @@ const BROWSER_CERTIFICATE_COPY_PATH = path.join(
   'certificate-trust',
   'browser-certificate-failure-match.ts'
 )
+const AGENT_CHAT_PERMISSION_MODE_PATH = path.join(
+  'src',
+  'shared',
+  'agent-launch',
+  'permissions',
+  'agent-chat-permission-mode.ts'
+)
 
 // Desktop and mobile ship separate catalogs under one contract: same call shape, key rules and gates.
 export const LOCALIZATION_SURFACES = {
@@ -33,6 +40,8 @@ export const LOCALIZATION_SURFACES = {
       path.join('src', 'shared', 'bot-tools.ts'),
       path.join('src', 'shared', 'bot-tool-paste.ts'),
       path.join('src', 'shared', 'bot-tool-sign-in.ts'),
+      AGENT_CHAT_PERMISSION_MODE_PATH,
+      path.join('src', 'shared', 'agent-status', 'presentation', 'dashboard-snapshot.ts'),
       path.join('src', 'shared', 'plugins', 'plugin-display-text.ts'),
       path.join('src', 'shared', 'agent-session', 'journal', 'agent-journal-typed-by.ts'),
       path.join('src', 'shared', 'agent-session', 'chat-deletion', 'mio-chat-delete.ts'),
@@ -78,6 +87,7 @@ export const LOCALIZATION_SURFACES = {
       path.join('src', 'shared', 'bots', 'bot-tool-draft.ts'),
       path.join('src', 'shared', 'bot-tools.ts'),
       path.join('src', 'shared', 'bot-tool-sign-in.ts'),
+      AGENT_CHAT_PERMISSION_MODE_PATH,
       path.join('src', 'shared', 'connectors', 'connector-message-asker-view.ts'),
       path.join('src', 'shared', 'agent-session', 'journal', 'agent-journal-typed-by.ts'),
       path.join('src', 'shared', 'agent-session', 'chat-deletion', 'mio-chat-delete.ts'),

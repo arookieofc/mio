@@ -3,6 +3,7 @@ import type { AgentType, AgentWorkingMode } from '../contracts/agent-status-type
 import type { ExecutionHostId } from '../../execution-host/execution-host'
 import type { RepoIcon } from '../../repository/appearance/repo-icon'
 import type { TuiAgent } from '../../agent-launch/catalog/tui-agent'
+import type { CopyTranslate } from '../../i18n/english-translate'
 
 /** Main renderer owns live state and relays structured-clone-safe snapshots through main to the presentation-only pop-out; no functions/class instances. */
 
@@ -16,6 +17,19 @@ export const DASHBOARD_BUCKET_ORDER: readonly DashboardBucket[] = [
   'done',
   'idle'
 ]
+
+export function dashboardBucketLabel(bucket: DashboardBucket, t: CopyTranslate): string {
+  switch (bucket) {
+    case 'attention':
+      return t('dashboardPopout.bucket.attention', 'Needs You')
+    case 'working':
+      return t('dashboardPopout.bucket.working', 'Working')
+    case 'done':
+      return t('dashboardPopout.bucket.done', 'Done')
+    case 'idle':
+      return t('dashboardPopout.bucket.idle', 'Idle')
+  }
+}
 
 /** Producer truncation must match validation so oversized names/OSC titles cannot drop cards from the board. */
 export const DASHBOARD_MAX_LABEL_LENGTH = 1_024

@@ -12,6 +12,7 @@ import { resolveWindowsShellStartupFamily } from '../../../../../shared/shell/la
 import { useAppStore } from '@/store/index'
 import { translate } from '@/i18n/i18n'
 import type { Translate } from '@/i18n/use-translate'
+import { getSkillRuntimePlatform } from './skill-runtime-platform'
 
 export type LocalAgentRuntime = {
   runtime: 'host' | 'wsl'
@@ -68,7 +69,7 @@ const NPX_SKILLS_ADD_COMMAND = /^npx\s+skills(?:@[\w.-]+)?\s+add\b/i
 export function buildSkillCommandForRuntime(
   command: string,
   runtime?: LocalAgentRuntime,
-  currentPlatform = getSkillCommandPlatform()
+  currentPlatform = getSkillRuntimePlatform()
 ): string {
   const resolvedRuntime = runtime ?? LOCAL_HOST_AGENT_RUNTIME
   if (resolvedRuntime.runtime === 'wsl') {
@@ -94,7 +95,7 @@ export function buildSkillSetupTerminalCommand(
   copiedCommand: string,
   effectiveShell: string | undefined,
   runtime?: LocalAgentRuntime,
-  currentPlatform = getSkillCommandPlatform()
+  currentPlatform = getSkillRuntimePlatform()
 ): string {
   // The created tab’s shell wins when project runtime overrides the requested shell.
   const wslNative = isWslShellName(effectiveShell)
@@ -195,23 +196,6 @@ function isPosixFamilyWindowsShellConfigured(): boolean {
 function isRemoteRuntimeEnvironmentFocused(): boolean {
   // Callers track focused ID, not environment count; conservatively skip to avoid sending cmd.exe to remote shells.
   return Boolean(useAppStore.getState().settings?.activeRuntimeEnvironmentId?.trim())
-}
-
-function getSkillCommandPlatform(): NodeJS.Platform {
-  const platform =
-    typeof window === 'undefined' ? undefined : window.api?.platform?.get?.()?.platform
-  if (platform) {
-    return platform
-  }
-
-  const userAgent = typeof navigator === 'undefined' ? '' : navigator.userAgent
-  if (userAgent.includes('Windows')) {
-    return 'win32'
-  }
-  if (userAgent.includes('Mac')) {
-    return 'darwin'
-  }
-  return 'linux'
 }
 
 export function getSkillDiscoveryTargetForRuntime(
