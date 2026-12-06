@@ -1,5 +1,5 @@
 /** MIO_E2E_FAKE_WSL_HOSTS maps fake distros directly to a headless server pairing so any CI OS can test WSL host UI without wsl.exe. */
-import { appendFileSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
+import { appendFile, readFile, rename, writeFile } from 'node:fs/promises'
 import { z } from 'zod'
 import { parsePairingCode } from '../../../shared/remote-runtime/pairing/pairing'
 import type { WslHostConnector } from './wsl-host-connector-contract'
@@ -66,14 +66,14 @@ export function createFakeWslHostConnector(
   const port = offer ? Number(new URL(offer.endpoint).port) : 0
   const active = new Map<string, WslMiodConnection>()
   const key = (distro: string): string => distro.toLowerCase()
-  const readDistros = (): z.infer<ReturnType<typeof fakeDistrosSchema>> =>
+  const readDistros = async (): Promise<z.infer<ReturnType<typeof fakeDistrosSchema>>> =>
     config.distrosFile
-      ? fakeDistrosSchema().parse(JSON.parse(readFileSync(config.distrosFile, 'utf8')))
+      ? fakeDistrosSchema().parse(JSON.parse(await readFile(config.distrosFile, 'utf8')))
       : config.distros
   // Only a distros file can stop a distro, so fixed listings keep their always-running hosts.
-  const isStopped = (distro: string): boolean =>
+  const isStopped = async (distro: string): Promise<boolean> =>
     Boolean(config.distrosFile) &&
-    readDistros().some((entry) => key(entry.name) === key(distro) && entry.state === 'stopped')
+    (await readDistros()).some((entry) => key(entry.name) === key(distro) && entry.state === 'stopped')
   const dropBridge = (distro: string, status: WslMiodConnectionStatus): void => {
     if (active.delete(key(distro))) {
       onChange(distro, null, status)
@@ -87,25 +87,25 @@ export function createFakeWslHostConnector(
     if (!(await options.isKnownDistro(distro))) {
       throw new Error(`${distro} is no longer a WSL host; Mio will not start anything for it.`)
     }
-    if (isStopped(distro)) {
+    if (await isStopped(distro)) {
       if (intent?.noBoot || !config.distrosFile) {
         throw new Error(`${distro} is not running.`)
       }
       // A booting connect starts the distro, as wsl.exe would; atomic so no read sees half a file.
       // Own temp name: the test also stages distros.json writes beside it.
       const tmp = `${config.distrosFile}.${process.pid}.tmp`
-      writeFileSync(
+      await writeFile(
         tmp,
         JSON.stringify(
-          readDistros().map((entry) =>
+          (await readDistros()).map((entry) =>
             key(entry.name) === key(distro) ? { ...entry, state: 'running' } : entry
           )
         )
       )
-      renameSync(tmp, config.distrosFile)
+      await rename(tmp, config.distrosFile)
     }
     if (config.connectLogFile) {
-      appendFileSync(config.connectLogFile, `${distro}\n`)
+      await appendFile(config.connectLogFile, `${distro}\n`)
     }
     onChange(distro, null, { state: 'connecting' })
     const connection: WslMiodConnection = {
@@ -129,18 +129,18 @@ export function createFakeWslHostConnector(
   }
   return {
     listDistros: async () =>
-      readDistros().map((distro, index) => ({
+      (await readDistros()).map((distro, index) => ({
         ...distro,
         id: `00000000-0000-4000-8000-${String(index + 1).padStart(12, '0')}`
       })),
     readMiodPublicKey: async () => null,
     connect,
     get: (distro) => active.get(key(distro)) ?? null,
-    isReachable: async (distro) => !isStopped(distro) && active.has(key(distro)),
+    isReachable: async (distro) => !(await isStopped(distro)) && active.has(key(distro)),
     isSettling: () => false,
     // A running fake distro's missing server is reachable by a reconnect; a stopped one's bridge is gone.
     reachability: async (distro) => {
-      if (isStopped(distro)) {
+      if (await isStopped(distro)) {
         // As production liveness reports a stopped distro's lost bridge, unless told to stay quiet.
         dropBridge(
           distro,

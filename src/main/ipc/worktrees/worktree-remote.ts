@@ -5,7 +5,7 @@ import { canCheckoutExistingLocalBranch } from '../../runtime/workspaces/creatio
 import { worktreeCreateGit } from '../../git/worktrees/creation/worktree-create-git-executor'
 import { getStoredRepoExecutionHostId } from '../../workspaces/execution-host/repo-execution-host'
 import type { RuntimeDesktopWindow } from '../../runtime/construction/runtime-desktop-surface'
-import { existsSync } from 'node:fs'
+import { access } from 'node:fs/promises'
 import { randomUUID } from 'node:crypto'
 import type { Store } from '../../persistence/loading-store/store'
 import type { GitAdmissionTier } from '../../../shared/rpc-contract/source-control/git-admission-tier-params'
@@ -1315,14 +1315,18 @@ async function performLocalWorktreeCreate(
     }
     selectedReuseBranchName = branchName
   }
-  const pathIsAvailable = (): boolean => {
+  const pathIsAvailable = async (): Promise<boolean> => {
     worktreePath = ensurePathWithinWorkspace(
       computeWorktreePath(effectiveSanitizedName, repo.path, worktreePathSettings, workspaceRoot),
       workspaceRoot
     )
+    const existsOnDisk = await access(worktreePath).then(
+      () => true,
+      () => false
+    )
     // Pending removals and archived workspaces still own paths Git may already have deleted.
     return (
-      !existsSync(worktreePath) &&
+      !existsOnDisk &&
       !isWorktreePathReserved(store, repo, worktreePath) &&
       pathClaim.claim(worktreePath)
     )
@@ -1358,7 +1362,7 @@ async function performLocalWorktreeCreate(
       }
       attempts += 1
       if (selectedReuseBranchName) {
-        if (pathIsAvailable()) {
+        if (await pathIsAvailable()) {
           resolved = true
           break
         }
@@ -1479,7 +1483,7 @@ async function performLocalWorktreeCreate(
         }
       }
 
-      if (!pathIsAvailable()) {
+      if (!(await pathIsAvailable())) {
         continue
       }
 
@@ -1655,7 +1659,11 @@ async function performLocalWorktreeCreate(
       ? await exactNameLateCollision(error, {
           branchName,
           worktreePath,
-          pathExists: async (path) => existsSync(path)
+          pathExists: async (path) =>
+            access(path).then(
+              () => true,
+              () => false
+            )
         })
       : error
   }

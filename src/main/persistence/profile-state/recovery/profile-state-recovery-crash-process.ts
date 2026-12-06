@@ -1,5 +1,5 @@
 import { once } from 'node:events'
-import { writeFileSync } from 'node:fs'
+import { writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { buildSync, type Metafile } from 'esbuild'
 import { spawnProcess } from '@mio/process-host'
@@ -118,8 +118,10 @@ export async function killRecoveryAt(
 ): Promise<void> {
   const childScript = join(dirname(bundle), 'recovery-crash-child.cjs')
   const payloadPath = join(dirname(bundle), 'recovery-crash-payload.json')
-  writeFileSync(childScript, CHILD_SOURCE, 'utf8')
-  writeFileSync(payloadPath, payload, 'utf8')
+  await Promise.all([
+    writeFile(childScript, CHILD_SOURCE, 'utf8'),
+    writeFile(payloadPath, payload, 'utf8')
+  ])
   const childEnv = {
     MIO_BACKGROUND_LAUNCH: '1',
     ...(process.env.PATH ? { PATH: process.env.PATH } : {}),

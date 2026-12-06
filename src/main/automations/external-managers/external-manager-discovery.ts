@@ -1,5 +1,4 @@
-import { existsSync } from 'node:fs'
-import { readFile } from 'node:fs/promises'
+import { access, readFile } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 import type {
@@ -19,7 +18,11 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 async function readLocalOpenClawJobs(): Promise<unknown[]> {
-  if (!existsSync(OPENCLAW_JOBS_FILE)) {
+  const exists = await access(OPENCLAW_JOBS_FILE).then(
+    () => true,
+    () => false
+  )
+  if (!exists) {
     return []
   }
   const content = await readFile(OPENCLAW_JOBS_FILE, 'utf-8')

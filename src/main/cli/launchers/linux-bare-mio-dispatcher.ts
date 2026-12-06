@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
-import { constants, existsSync } from 'node:fs'
-import { copyFile, link, lstat, mkdir, readFile, rename, unlink, writeFile } from 'node:fs/promises'
+import { constants } from 'node:fs'
+import { access, copyFile, link, lstat, mkdir, readFile, rename, unlink, writeFile } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { dirname, join } from 'node:path'
 import {
@@ -46,13 +46,22 @@ export type LinuxBareMioDispatcherResult = {
   target: string | null
 }
 
+async function pathExists(path: string): Promise<boolean> {
+  try {
+    await access(path)
+    return true
+  } catch {
+    return false
+  }
+}
+
 // Team launchers invoke bare `mio`, and a login shell can drop Mio's PATH entry ahead of it.
 // A regular file avoids the installer's legacy-symlink cleanup.
 export async function installLinuxBareMioDispatcher(
   options: LinuxBareMioDispatcherOptions
 ): Promise<LinuxBareMioDispatcherResult> {
   const dispatcherPath = join(options.homePath ?? homedir(), '.local', 'bin', 'mio')
-  if (existsSync(dispatcherPath) && !(await isOwnedDispatcher(dispatcherPath))) {
+  if ((await pathExists(dispatcherPath)) && !(await isOwnedDispatcher(dispatcherPath))) {
     return { state: 'skipped-foreign', dispatcherPath, target: null }
   }
 
@@ -179,7 +188,7 @@ async function resolveStableLauncherPath(
   }
   const launcher = getBundledLauncherPath('linux', options.resourcesPath)
   // Path resolution does not check existence; do not publish a broken dispatcher.
-  return launcher && existsSync(launcher) ? launcher : null
+  return launcher && (await pathExists(launcher)) ? launcher : null
 }
 
 function insertDispatcherMarker(script: string): string {

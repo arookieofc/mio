@@ -25,11 +25,9 @@
 3 src/main/antigravity/native-file-credentials.ts
 3 src/main/artifacts/artifact-create-intent-store.ts
 2 src/main/artifacts/artifact-share-record-store.ts
-1 src/main/automations/external-managers/external-manager-discovery.ts
 2 src/main/bots/bot-access-request-watch.ts
 1 src/main/bots/bot-look-around-store.ts
 3 src/main/bots/bot-tool-credentials.ts
-1 src/main/bots/bot-tool-secret-scrub.ts
 1 src/main/bots/bot-tools-claude.ts
 1 src/main/bots/bot-tools-host.ts
 2 src/main/browser-passwords/browser-password-vault-file.ts
@@ -40,7 +38,6 @@
 2 src/main/claude-accounts/profiles/claude-profile-homes.ts
 7 src/main/claude-accounts/profiles/claude-profile-paths.ts
 1 src/main/claude-accounts/profiles/routing/claude-observed-config-dirs.ts
-1 src/main/claude-accounts/profiles/routing/claude-profile-launch-preparation.ts
 5 src/main/claude-accounts/profiles/routing/claude-profile-router.ts
 5 src/main/claude-accounts/profiles/setup/claude-profile-history.ts
 26 src/main/claude-accounts/profiles/setup/claude-profile-prompt-history.ts
@@ -63,14 +60,12 @@
 1 src/main/claude/transcripts/claude-rewind-transcript.ts
 1 src/main/cli/appimage/appimage-copy-pre-extraction.ts
 3 src/main/cli/appimage/appimage-extracted-root.ts
-1 src/main/cli/appimage/appimage-extraction-pruning.ts
 2 src/main/cli/appimage/appimage-generation-lease.ts
 4 src/main/cli/appimage/appimage-generation-residency.ts
 16 src/main/cli/appimage/appimage-stable-launcher.ts
 1 src/main/cli/installation/cli-command-inspection.ts
 1 src/main/cli/installation/cli-install-location.ts
 1 src/main/cli/launchers/cli-dev-launcher.ts
-2 src/main/cli/launchers/linux-bare-mio-dispatcher.ts
 6 src/main/cli/launchers/linux-terminal-mio-cli-shim.ts
 2 src/main/cli/wsl/wsl-managed-cli.ts
 2 src/main/codex-accounts/credentials/codex-account-identity.ts
@@ -143,7 +138,6 @@
 3 src/main/daemon/executable-host/linux/daemon-appimage-generation-launch.ts
 1 src/main/daemon/executable-host/linux/daemon-appimage-launch.ts
 3 src/main/daemon/executable-host/linux/daemon-host-image.ts
-2 src/main/daemon/executable-host/macos/macos-daemon-bundle.ts
 3 src/main/daemon/executable-host/windows/daemon-host-build-inventory.ts
 2 src/main/daemon/executable-host/windows/daemon-host-file-hash-cache.ts
 4 src/main/daemon/executable-host/windows/daemon-host-inventory-roots.ts # moved from daemon-host-build-inventory.ts (row 9 -> 3); sync getRelocatedDaemonHost path only
@@ -220,7 +214,6 @@
 1 src/main/ipc/filesystem/watcher-process/supervision/parcel-watcher-supervisor-subscribe.ts
 1 src/main/ipc/pty/host-env/spawn-pane-env.ts
 1 src/main/ipc/worktrees/floating-workspace-directory.ts
-2 src/main/ipc/worktrees/worktree-remote.ts
 7 src/main/jcode/hook-service.ts
 7 src/main/keybindings/keybinding-file-parser.ts
 1 src/main/keybindings/keybinding-file.ts
@@ -327,7 +320,6 @@
 9 src/main/persistence/profile-state/recovery/profile-state-database-recovery.ts
 6 src/main/persistence/profile-state/recovery/profile-state-recovery-command.ts
 8 src/main/persistence/profile-state/recovery/profile-state-recovery-copy.ts
-2 src/main/persistence/profile-state/recovery/profile-state-recovery-crash-process.ts
 1 src/main/persistence/profile-state/recovery/profile-state-recovery-required.ts
 2 src/main/persistence/profile-state/recovery/profile-state-section-repair.ts
 5 src/main/persistence/profile-state/startup/profile-state-authority-bootstrap.ts
@@ -353,7 +345,7 @@
 1 src/main/providers/local-pty/local-pty-session-operations.ts
 1 src/main/providers/local-pty/local-pty-shell-ready-wrapper-root.ts
 1 src/main/providers/shell-launch/macos/login-session-pty-probe.ts
-3 src/main/providers/shell-launch/macos/tcc-login-shell.ts
+1 src/main/providers/shell-launch/macos/tcc-login-shell.ts
 3 src/main/providers/shell-launch/windows/powershell-executable.ts
 1 src/main/providers/shell-launch/windows/windows-interactive-login-spawn.ts
 4 src/main/pty/history/fish-history-session.ts
@@ -429,7 +421,6 @@
 2 src/main/stats/stats-file-loader.ts
 2 src/main/text-generation/prompts/source-control-prompt-files.ts
 9 src/main/updater/linux-package/appimage-runtime-identity.ts
-2 src/main/usage/provider-lifecycle/usage-provider-store-lifecycle.ts
 1 src/main/usage/scan-worker/usage-scan-worker-spawn.ts
 1 src/main/warp-themes/discovery.ts
 1 src/main/webhooks/webhook-call-file.ts
@@ -452,7 +443,6 @@
 2 src/main/wsl/filesystem/wsl-guest-windows-drive-path.ts
 1 src/main/wsl/filesystem/wsl-share-path-resolution.ts # realpathSync.native of a drive root, only on Windows for a drive-letter config target in a promotion pass that writes back or holds values back, so a drive mapped to a distro share is never written (#45247)
 2 src/main/wsl/host-lifecycle/wsl-host-automation-wake-store.ts
-4 src/main/wsl/host-lifecycle/wsl-host-e2e-fake-connector.ts
 1 src/main/wsl/host-lifecycle/wsl-host-early-wake.ts
 1 src/main/wsl/host-lifecycle/wsl-orphan-holder-release.ts
 1 src/main/zcode/hook-config-json.ts

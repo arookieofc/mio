@@ -70,8 +70,6 @@
 1 src/main/artifacts/artifact-publisher.ts
 8 src/main/artifacts/artifact-share-record-store.ts
 1 src/main/automations/bot-automation-service-wiring.ts
-1 src/main/automations/external-managers/external-manager-discovery.ts
-1 src/main/automations/external-managers/scoped-external-automations.ts
 1 src/main/automations/launch/automation-run-setup-skip.ts
 11 src/main/backend/core-runtime-activation.ts
 2 src/main/backend/core-runtime.ts
@@ -157,8 +155,8 @@
 2 src/main/claude/transcripts/claude-rewind-transcript.ts
 1 src/main/claude/transcripts/claude-transcript-catch-up.ts
 1 src/main/claude/transcripts/claude-transcript-recovery.ts
-12 src/main/cli/appimage/appimage-copy-pre-extraction.ts
-29 src/main/cli/appimage/appimage-extracted-root.ts
+10 src/main/cli/appimage/appimage-copy-pre-extraction.ts
+27 src/main/cli/appimage/appimage-extracted-root.ts
 5 src/main/cli/appimage/appimage-extraction-pruning.ts
 1 src/main/cli/appimage/appimage-generation-residency.ts
 1 src/main/cli/appimage/appimage-generation-stable-launcher.ts
@@ -861,7 +859,7 @@
 5 src/main/providers/local-pty/local-pty-executable-spawn.ts
 3 src/main/providers/local-pty/local-pty-finalize-environment.ts
 8 src/main/providers/local-pty/local-pty-launch-plan.ts
-2 src/main/providers/local-pty/local-pty-provider.ts
+1 src/main/providers/local-pty/local-pty-provider.ts
 1 src/main/providers/local-pty/local-pty-runtime-spawn.ts
 2 src/main/providers/local-pty/local-pty-session-activation.ts
 1 src/main/providers/local-pty/local-pty-session-operations.ts

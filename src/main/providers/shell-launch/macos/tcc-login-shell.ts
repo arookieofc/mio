@@ -1,5 +1,6 @@
 import { runProcess } from '@mio/process-host'
 import { existsSync } from 'node:fs'
+import { access } from 'node:fs/promises'
 import { userInfo } from 'node:os'
 import { basename } from 'node:path'
 import { runMacosLoginSessionPtyProbe, type LoginPreflightOutcome } from './login-session-pty-probe'
@@ -176,7 +177,12 @@ export async function prepareMacosTccLoginShell(): Promise<LoginPreflightOutcome
   if (transientLoginPreflightFailure && Date.now() < transientLoginPreflightFailure.retryAtMs) {
     return null
   }
-  if (!existsSync(MACOS_LOGIN_PATH)) {
+  if (
+    !(await access(MACOS_LOGIN_PATH).then(
+      () => true,
+      () => false
+    ))
+  ) {
     return null
   }
 
@@ -200,7 +206,14 @@ export async function prepareMacosTccLoginShell(): Promise<LoginPreflightOutcome
 export async function probeMacosLoginSessionAlive(
   signal?: AbortSignal
 ): Promise<LoginPreflightOutcome | null> {
-  if (process.platform !== 'darwin' || isDisabledByEnv() || !existsSync(MACOS_LOGIN_PATH)) {
+  if (
+    process.platform !== 'darwin' ||
+    isDisabledByEnv() ||
+    !(await access(MACOS_LOGIN_PATH).then(
+      () => true,
+      () => false
+    ))
+  ) {
     return null
   }
   let username: string
