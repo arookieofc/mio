@@ -15,6 +15,7 @@ import {
   writeStoredSettings,
   type WebSettingsApi
 } from './web-preferences-store'
+import { applyWebOrcaImport, inspectWebOrcaImport } from './web-orca-import-api'
 
 import {
   requireActiveEnvironmentOrNull,
@@ -103,6 +104,8 @@ export function createWebSettingsApi(): Pick<Partial<PreloadApi>, 'agentAwake'> 
         return next
       },
       updatePRBotAuthorOverride: (args) => updateRuntimePRBotAuthorOverride(args),
+      inspectOrcaImport: (args) => inspectWebOrcaImport(args),
+      applyOrcaImport: (args) => applyWebOrcaImport(args),
       listFonts: () => Promise.resolve([]),
       onChanged: () => noopUnsubscribe
     },
