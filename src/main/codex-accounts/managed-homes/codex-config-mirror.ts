@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from 'node:fs'
+import { readFileSync } from 'node:fs'
 import { readFile } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
@@ -237,13 +237,12 @@ export class CodexConfigMirror {
   private readHostConfig(): CanonicalCodexConfig | null {
     const sourceHomePath = join(homedir(), '.codex')
     const primaryConfigPath = join(sourceHomePath, 'config.toml')
-    if (!existsSync(primaryConfigPath)) {
-      return null
-    }
     try {
       return { contents: this.readHostConfigContents(primaryConfigPath), sourceHomePath }
     } catch (error) {
-      console.warn('[codex-accounts] Failed to read canonical config:', error)
+      if (!isDefinitiveAbsence(error)) {
+        console.warn('[codex-accounts] Failed to read canonical config:', error)
+      }
       return null
     }
   }
