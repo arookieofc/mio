@@ -18,6 +18,7 @@ import { runProcess } from '@mio/process-host'
 import * as tar from 'tar'
 import { CODEX_NIUBASH_BUNDLE } from '../../../../../src/shared/agent-launch/startup/codex-niubash-bundle.ts'
 import { sha256File } from '../../../node-runtime/archive-identity/update-node-runtime-pin.mjs'
+import { describeProcessFailure } from '../../../tool-invocation/process-failure-message.mjs'
 import { isDirectInvocation } from '../../../tool-invocation/script-entry-detection.mjs'
 import { fetchPinnedFile } from '../pinned-node-downloads.mjs'
 
@@ -54,8 +55,8 @@ async function command(program, args, cwd, options = {}) {
     },
     'tail'
   )
-  if (result.code !== 0) {
-    throw new Error(`${program} ${args[0]} failed: ${result.stderr || result.stdout}`)
+  if (result.code !== 0 || result.timedOut) {
+    throw new Error(`${program} ${args[0]} failed: ${describeProcessFailure(result)}`)
   }
   return result.stdout.trim()
 }
@@ -173,7 +174,7 @@ async function buildPatchedExecutables(scratch) {
         CARGO_PROFILE_RELEASE_LTO: 'false',
         CARGO_PROFILE_RELEASE_OPT_LEVEL: '2'
       },
-      timeoutMs: 45 * 60_000,
+      timeoutMs: 90 * 60_000,
       onStderr: (chunk) => process.stderr.write(chunk)
     }
   )
