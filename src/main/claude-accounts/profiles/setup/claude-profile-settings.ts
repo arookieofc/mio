@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto'
-import { statSync } from 'node:fs'
+import { stat } from 'node:fs/promises'
 import { writeFileAtomically } from '../../../filesystem/atomic-file-publication'
 import { readClaudeProfileObject } from '../claude-profile-paths'
 import { lstatIfPresent } from './claude-profile-prompt-history'
@@ -22,12 +22,12 @@ function digestSettings(value: Record<string, unknown>): Record<string, string> 
  * Apply each top-level key the default home changed since the last sync, and keep the rest of
  * the profile copy so settings Claude saves there itself, like `/model`, survive the next launch.
  */
-export function syncClaudeProfileSettings(
+export async function syncClaudeProfileSettings(
   source: string,
   target: string,
   record: string
-): ClaudeProfileSurfaceOutcome {
-  if (lstatIfPresent(target)?.isSymbolicLink()) {
+): Promise<ClaudeProfileSurfaceOutcome> {
+  if ((await lstatIfPresent(target))?.isSymbolicLink()) {
     return 'user-owned'
   }
   const input = readClaudeProfileObject(source)
@@ -65,7 +65,7 @@ export function syncClaudeProfileSettings(
   let outcome: ClaudeProfileSurfaceOutcome = 'unchanged'
   if (!unchanged) {
     writeFileAtomically(target, `${JSON.stringify(settings, null, 2)}\n`, {
-      mode: input.kind === 'present' ? statSync(source).mode & 0o777 : 0o600
+      mode: input.kind === 'present' ? (await stat(source)).mode & 0o777 : 0o600
     })
     outcome = 'synced'
   }

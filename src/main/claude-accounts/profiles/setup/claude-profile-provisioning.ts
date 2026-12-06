@@ -111,7 +111,7 @@ function isSharedEntry(name: string): boolean {
 }
 
 async function copyState(source: string, target: string): Promise<ClaudeProfileSurfaceOutcome> {
-  if (lstatIfPresent(target)?.isSymbolicLink()) {
+  if ((await lstatIfPresent(target))?.isSymbolicLink()) {
     return 'user-owned'
   }
   const input = readClaudeProfileObject(source)
@@ -122,7 +122,7 @@ async function copyState(source: string, target: string): Promise<ClaudeProfileS
     return 'absent'
   }
   const shared = selectSharedClaudeProfileState(input.value)
-  if (!lstatIfPresent(target)) {
+  if (!(await lstatIfPresent(target))) {
     const staged = `${target}.${process.pid}.${randomUUID()}.tmp`
     try {
       await writeFile(staged, `${JSON.stringify(mergeClaudeProfileState({}, shared), null, 2)}\n`, {
@@ -187,7 +187,9 @@ export async function provisionClaudeProfile(args: {
       if (entry?.isDirectory()) {
         const outcome = await linkClaudeProfileDirectory(source, target, platform)
         // Why: a pane's `claude` can run before setup and create e.g. plugins/installed_plugins.json.
-        return outcome === 'user-owned' && args.firstSetup && lstatIfPresent(target)?.isDirectory()
+        return outcome === 'user-owned' &&
+          args.firstSetup &&
+          (await lstatIfPresent(target))?.isDirectory()
           ? mergeClaudeProfileDirectory(args.profileHome, defaultHome, name, platform, report)
           : outcome
       }
