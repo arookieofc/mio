@@ -72,7 +72,7 @@
 2 src/main/codex/history/index/codex-state-db.ts
 2 src/main/codex/history/resume/codex-session-resume-home.ts
 1 src/main/codex/hooks/installation/codex-hook-managed-strip.ts # moved from codex-hook-local-maintenance with the managed-hook strip
-2 src/main/codex/hooks/reconciliation/codex-hook-status.ts
+1 src/main/codex/hooks/reconciliation/codex-hook-status.ts
 1 src/main/codex/hooks/reconciliation/codex-real-home-hooks-json.ts
 3 src/main/codex/trust/grants/codex-trust-grant-ledger.ts
 2 src/main/codex/trust/hooks/codex-hook-trust-derivation.ts
@@ -151,7 +151,7 @@
 1 src/main/ipc/pty/host-env/spawn-pane-env.ts
 1 src/main/ipc/worktrees/floating-workspace-directory.ts
 5 src/main/jcode/hook-service.ts
-7 src/main/keybindings/keybinding-file-parser.ts
+5 src/main/keybindings/keybinding-file-parser.ts
 1 src/main/keybindings/keybinding-file.ts
 9 src/main/kimi/hook-service.ts
 3 src/main/kiro/hook-service.ts
@@ -189,14 +189,14 @@
 1 src/main/miod/instance-lock/miod-wsl-holder-release.ts
 1 src/main/miod/serve-startup/miod-command-arguments.ts
 1 src/main/muse/hook-config-json.ts
-4 src/main/muse/hook-service.ts
+2 src/main/muse/hook-service.ts
 2 src/main/native-chat/transcript-filesystem/process/wsl-transcript-fs-process-spawn.ts
 7 src/main/node-runtime/managed-runtime-release.ts
 1 src/main/notebook/python-environments.ts
 1 src/main/observability/bounded-log-file-writer.ts
 3 src/main/observability/local-file-sink.ts
 1 src/main/opencode/opencode-private-server.ts
-14 src/main/opencode/status-hooks/hook-service.ts
+13 src/main/opencode/status-hooks/hook-service.ts
 1 src/main/opencode/status-hooks/legacy-plugin-acl-retry.ts
 2 src/main/opencode/status-hooks/opencode-overlay-manifest.ts
 1 src/main/opencode/status-hooks/opencode-plugin-config-writer.ts

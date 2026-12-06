@@ -1,4 +1,5 @@
-import { existsSync, readFileSync, unlinkSync } from 'node:fs'
+import { readFileSync, unlinkSync } from 'node:fs'
+import { isDefinitiveAbsence } from '../../shared/errors/definitive-filesystem-absence'
 import type { SFTPWrapper } from 'ssh2'
 
 // Muse allowlists hook environment variables; persist Mio coordinates to preserve attribution.
@@ -78,13 +79,10 @@ function getManagedScript(target: 'local' | 'posix' = 'local'): string {
 }
 
 function readManagedHooksFile(managedHooksPath: string): string | null {
-  if (!existsSync(managedHooksPath)) {
-    return ''
-  }
   try {
     return readFileSync(managedHooksPath, 'utf-8')
-  } catch {
-    return null
+  } catch (error) {
+    return isDefinitiveAbsence(error) ? '' : null
   }
 }
 
@@ -303,9 +301,7 @@ export class MuseHookService {
       }
     }
     try {
-      if (existsSync(managedHooksPath)) {
-        unlinkSync(managedHooksPath)
-      }
+      unlinkSync(managedHooksPath)
     } catch {}
     return this.getStatus()
   }

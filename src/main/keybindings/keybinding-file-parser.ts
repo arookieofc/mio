@@ -1,5 +1,6 @@
-import { existsSync, mkdirSync, readFileSync, renameSync, unlinkSync, writeFileSync } from 'node:fs'
+import { mkdirSync, readFileSync, renameSync, unlinkSync, writeFileSync } from 'node:fs'
 import { dirname } from 'node:path'
+import { isDefinitiveAbsence } from '../../shared/errors/definitive-filesystem-absence'
 import { findKeybindingConflicts } from '../../shared/keybindings/formatting'
 import { getKeybindingDefinition, isKeybindingActionId } from '../../shared/keybindings/definitions'
 import {
@@ -48,11 +49,21 @@ export function readJsonDocument(path: string): {
   error?: string
   errorCode?: KeybindingReasonCode
 } {
-  if (!existsSync(path)) {
-    return { exists: false, document: createEmptyDocument() }
+  let raw: string
+  try {
+    raw = readFileSync(path, 'utf8')
+  } catch (error) {
+    if (isDefinitiveAbsence(error)) {
+      return { exists: false, document: createEmptyDocument() }
+    }
+    return {
+      exists: true,
+      document: null,
+      error: error instanceof Error ? error.message : String(error)
+    }
   }
   try {
-    const parsed = JSON.parse(readFileSync(path, 'utf8')) as unknown
+    const parsed: unknown = JSON.parse(raw)
     if (!isJsonObject(parsed)) {
       return {
         exists: true,
@@ -79,9 +90,7 @@ export function writeJsonDocument(path: string, document: JsonObject): void {
     renameSync(tempPath, path)
   } catch (error) {
     try {
-      if (existsSync(tempPath)) {
-        unlinkSync(tempPath)
-      }
+      unlinkSync(tempPath)
     } catch {
       // Ignore cleanup failure; the original write error is more actionable.
     }
