@@ -1,4 +1,5 @@
 import type { GitRuntimeOptions } from '../../command-runner/git-runtime-options'
+import { setBoundedMapEntry } from '../../../../shared/collections/bounded-collection'
 import { canonicalWorktreePath } from '../catalog/worktree-path-comparison'
 import { detectSparseCheckout } from './worktree-sparse-state'
 
@@ -19,15 +20,7 @@ type SparseCheckoutCacheEntry = {
 const sparseCheckoutStateCache = new Map<string, SparseCheckoutCacheEntry>()
 
 function retainSparseCheckoutCacheEntry(key: string, entry: SparseCheckoutCacheEntry): void {
-  sparseCheckoutStateCache.delete(key)
-  sparseCheckoutStateCache.set(key, entry)
-  while (sparseCheckoutStateCache.size > MAX_SPARSE_CHECKOUT_CACHE_ENTRIES) {
-    const oldest = sparseCheckoutStateCache.keys().next()
-    if (oldest.done || oldest.value === key) {
-      break
-    }
-    sparseCheckoutStateCache.delete(oldest.value)
-  }
+  setBoundedMapEntry(sparseCheckoutStateCache, key, entry, MAX_SPARSE_CHECKOUT_CACHE_ENTRIES)
 }
 
 // Distro last so the repo- and worktree-scoped prefix deletes below still match every variant.

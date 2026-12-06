@@ -6,11 +6,12 @@ type BoundedCollection<K> = {
 
 export function trimBoundedCollection<K>(
   collection: BoundedCollection<K>,
-  maxEntries: number
+  maxEntries: number,
+  protectedKey?: K
 ): void {
   while (collection.size > maxEntries) {
     const oldest = collection.keys().next()
-    if (oldest.done) {
+    if (oldest.done || oldest.value === protectedKey) {
       break
     }
     collection.delete(oldest.value)

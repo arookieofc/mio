@@ -1,3 +1,5 @@
+import { trimBoundedCollection } from '../../../../../../shared/collections/bounded-collection'
+
 type WebAgentSessionHandoff = {
   environmentId: string
   worktreeId: string
@@ -41,13 +43,7 @@ export function recordWebAgentSessionHandoff(args: WebAgentSessionHandoff): void
     hostTerminalHandle: args.hostTerminalHandle,
     postCreateSnapshotConfirmed: false
   })
-  while (handoffByProvisionalTab.size > MAX_WEB_AGENT_SESSION_HANDOFFS) {
-    const oldest = handoffByProvisionalTab.keys().next()
-    if (oldest.done || oldest.value === key) {
-      break
-    }
-    handoffByProvisionalTab.delete(oldest.value)
-  }
+  trimBoundedCollection(handoffByProvisionalTab, MAX_WEB_AGENT_SESSION_HANDOFFS, key)
 }
 
 export function resolveWebAgentSessionHandoff(args: WebAgentSessionHandoffKey): string | null {

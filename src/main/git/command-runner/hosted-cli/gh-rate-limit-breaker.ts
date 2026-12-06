@@ -1,5 +1,7 @@
 /** Share primary-limit blocks across gh calls; no imports to avoid runner/prober cycles. */
 
+import { setBoundedMapEntry } from '../../../../shared/collections/bounded-collection'
+
 export type GhRateLimitBucket = 'core' | 'search' | 'graphql'
 
 // Use short fallback blocks until the reset probe learns the true reset time.
@@ -138,15 +140,12 @@ export function recordGhPrimaryRateLimit(
   const key = breakerKey(bucket, scope)
   const existing = blockedUntilMsByScopeAndBucket.get(key) ?? 0
   // Bound pasted-host state and refresh insertion order so one-off failures cannot grow the map forever.
-  blockedUntilMsByScopeAndBucket.delete(key)
-  blockedUntilMsByScopeAndBucket.set(key, Math.max(existing, blockedUntilMs))
-  while (blockedUntilMsByScopeAndBucket.size > GH_RATE_LIMIT_BLOCK_MAX_ENTRIES) {
-    const oldestKey = blockedUntilMsByScopeAndBucket.keys().next().value
-    if (oldestKey === undefined) {
-      break
-    }
-    blockedUntilMsByScopeAndBucket.delete(oldestKey)
-  }
+  setBoundedMapEntry(
+    blockedUntilMsByScopeAndBucket,
+    key,
+    Math.max(existing, blockedUntilMs),
+    GH_RATE_LIMIT_BLOCK_MAX_ENTRIES
+  )
 }
 
 export function clearGhRateLimitBlock(bucket: GhRateLimitBucket, scope = DEFAULT_SCOPE): void {
