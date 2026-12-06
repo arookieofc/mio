@@ -135,7 +135,10 @@
       "excludeFiles": [
         "**/*.{test,spec}.{js,cjs,mjs,jsx,ts,tsx,mts,cts}",
         "**/__tests__/**",
-        "src/renderer/src/runtime/web-runtime-browser-creation-placement-test-rig.ts"
+        "src/renderer/src/runtime/web-runtime-browser-creation-placement-test-rig.ts",
+        "config/scripts/performance/check-job-log/check-job-log-component-profile.mjs",
+        "config/scripts/performance/check-job-log/check-job-log-fix-smoke.mjs",
+        "src/main/github/client/check/check-job-log-host-measurement.mjs"
       ],
       "rules": {
         "no-restricted-imports": [
@@ -161,6 +164,10 @@
               {
                 "regex": "\\.fixture(?:\\.tsx?)?(?:[?#].*)?$",
                 "message": "Component fixtures are dev-only and load through the fixture explorer's import.meta.glob; importing one would ship it in a production bundle."
+              },
+              {
+                "regex": "(?:^|[/\\\\])benchmarks(?:[/\\\\].*)?(?:[?#].*)?$|-benchmark(?:\\.[cm]?[jt]sx?)?(?:[?#].*)?$",
+                "message": "Benchmark-only modules are dev/CI measurement tooling, not product; upstream reverted a benchmark-only study that landed on main wholesale (#33912, revert #34162). Production source must not import them."
               }
             ]
           }
@@ -198,6 +205,10 @@
               {
                 "regex": "\\.fixture(?:\\.tsx?)?(?:[?#].*)?$",
                 "message": "Component fixtures are dev-only and load through the fixture explorer's import.meta.glob; importing one would ship it in a production bundle."
+              },
+              {
+                "regex": "(?:^|[/\\\\])benchmarks(?:[/\\\\].*)?(?:[?#].*)?$|-benchmark(?:\\.[cm]?[jt]sx?)?(?:[?#].*)?$",
+                "message": "Benchmark-only modules are dev/CI measurement tooling, not product; upstream reverted a benchmark-only study that landed on main wholesale (#33912, revert #34162). Production source must not import them."
               },
               {
                 "group": ["electron", "electron/*"],
@@ -241,6 +252,10 @@
                 "message": "Component fixtures are dev-only and load through the fixture explorer's import.meta.glob; importing one would ship it in a production bundle."
               },
               {
+                "regex": "(?:^|[/\\\\])benchmarks(?:[/\\\\].*)?(?:[?#].*)?$|-benchmark(?:\\.[cm]?[jt]sx?)?(?:[?#].*)?$",
+                "message": "Benchmark-only modules are dev/CI measurement tooling, not product; upstream reverted a benchmark-only study that landed on main wholesale (#33912, revert #34162). Production source must not import them."
+              },
+              {
                 "regex": "(?:^|[/\\\\])persistence[/\\\\]loading-store[/\\\\]store(?:\\.ts)?$",
                 "message": "Native code reads settings through NativeSettingsProjection (src/main/core-desktop/native-settings-projection.ts) and asks the core for writes; the profile Store belongs to the core."
               }
@@ -280,6 +295,10 @@
               {
                 "regex": "\\.fixture(?:\\.tsx?)?(?:[?#].*)?$",
                 "message": "Component fixtures are dev-only and load through the fixture explorer's import.meta.glob; importing one would ship it in a production bundle."
+              },
+              {
+                "regex": "(?:^|[/\\\\])benchmarks(?:[/\\\\].*)?(?:[?#].*)?$|-benchmark(?:\\.[cm]?[jt]sx?)?(?:[?#].*)?$",
+                "message": "Benchmark-only modules are dev/CI measurement tooling, not product; upstream reverted a benchmark-only study that landed on main wholesale (#33912, revert #34162). Production source must not import them."
               },
               {
                 "group": ["electron", "electron/*"],
