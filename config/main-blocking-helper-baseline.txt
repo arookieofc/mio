@@ -416,7 +416,6 @@
 1 src/main/google/google-trigger-state.ts
 1 src/main/grok-accounts/status.ts
 1 src/main/grok/grok-hook-backup-cleanup.ts
-1 src/main/grok/grok-text-task.ts
 17 src/main/grok/hook-service.ts
 4 src/main/hermes/hermes-acp-launch-spec.ts
 4 src/main/hermes/hermes-default-home.ts
@@ -1028,8 +1027,7 @@
 1 src/main/text-generation/commit-message-text-generation.ts
 3 src/main/text-generation/execution/commit-message-agent-environment.ts
 3 src/main/text-generation/execution/source-control-agent-launch.ts
-1 src/main/text-generation/execution/source-control-local-generation.ts
-2 src/main/text-generation/execution/source-control-local-process.ts
+1 src/main/text-generation/execution/source-control-local-process.ts
 1 src/main/text-generation/execution/source-control-remote-generation.ts
 4 src/main/text-generation/execution/source-control-supervised-agent-spawn.ts
 1 src/main/text-generation/failures/kimi-generation-failure.ts

@@ -1,5 +1,4 @@
 // .mio/issue-command is local; mio.yaml supplies the tracked project default.
-import { existsSync, readFileSync } from 'node:fs'
 import { access, mkdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { loadHooks } from './hooks'
@@ -35,17 +34,15 @@ export type ResolvedIssueCommand = {
   localUntracked?: true
 }
 
-export function readIssueCommand(repoPath: string): ResolvedIssueCommand {
+export async function readIssueCommand(repoPath: string): Promise<ResolvedIssueCommand> {
   const filePath = getIssueCommandFilePath(repoPath)
   let localContent: string | null = null
 
-  if (existsSync(filePath)) {
-    try {
-      const content = readFileSync(filePath, 'utf-8').trim()
-      localContent = content || null
-    } catch {
-      localContent = null
-    }
+  try {
+    const content = (await readFile(filePath, 'utf-8')).trim()
+    localContent = content || null
+  } catch {
+    localContent = null
   }
 
   const sharedContent = getSharedIssueCommand(repoPath)
@@ -73,7 +70,7 @@ export async function readIssueCommandUnlessWslStopped(
     return await guardWslUncPathAccess(
       repoPath,
       async () => {
-        const result = readIssueCommand(repoPath)
+        const result = await readIssueCommand(repoPath)
         // Only launches gate on trust, so Settings renders skip the Git spawn.
         if (
           result.source === 'local' &&

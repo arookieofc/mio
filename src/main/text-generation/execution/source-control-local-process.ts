@@ -56,13 +56,14 @@ export function runLocalSourceControlPlan(
   const labelValue = { label: plan.label }
   const couldNotStart = textGenerationFailure('agentCouldNotStart', labelValue)
   const result = new Promise<InternalTextGenerationResult>((resolve) => {
+    void (async () => {
     let child: ReturnType<LocalSourceControlPlanInput['spawnAgent']>
     try {
       plan =
         guest?.plan ??
-        stageLocalPromptFiles(plan, (directory) => {
+        (await stageLocalPromptFiles(plan, (directory) => {
           promptDirectory = directory
-        })
+        }))
       // Reject oversized argv before opaque E2BIG spawn failure so users can act on the prompt-size limit.
       const budgetFailure = argumentBudgetFailure(plan)
       if (budgetFailure) {
@@ -295,6 +296,7 @@ export function runLocalSourceControlPlan(
       startTermination()
       onError(error instanceof Error ? error : new Error(String(error)))
     }
+    })()
   })
   return { result, processClosed }
 }

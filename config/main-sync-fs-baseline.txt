@@ -320,7 +320,6 @@
 1 src/main/server/serve-pairing-output.ts
 1 src/main/speech/model-manager.ts
 1 src/main/speech/speech-model-download-transport.ts
-2 src/main/speech/speech-model-http-download.ts
 1 src/main/speech/speech-vad-model.ts
 2 src/main/speech/stt-gpu-failure-marker.ts
 2 src/main/sqlite/harden-database-files.ts
@@ -339,7 +338,6 @@
 1 src/main/startup/linux-runtime/linux-rttime-limit.ts
 2 src/main/startup/network-compatibility/http1-compatibility-marker.ts
 2 src/main/stats/stats-file-loader.ts
-2 src/main/text-generation/prompts/source-control-prompt-files.ts
 9 src/main/updater/linux-package/appimage-runtime-identity.ts
 1 src/main/usage/scan-worker/usage-scan-worker-spawn.ts
 1 src/main/warp-themes/discovery.ts
@@ -351,7 +349,6 @@
 2 src/main/worker-threads/forked-child-entry-path.ts
 3 src/main/worker-threads/worker-large-send-log.ts
 3 src/main/workspace-hooks/hooks.ts
-2 src/main/workspace-hooks/issue-command-file.ts
 2 src/main/workspaces/catalog/folder-upgrade-worktree-path.ts
 3 src/main/workspaces/execution-host/project-runtime-git-router.ts
 1 src/main/workspaces/space-analysis/workspace-space-scan-worker-client.ts
