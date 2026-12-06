@@ -1,6 +1,10 @@
-import { inCredentialFileOrder, credentialFileExists } from '../credentials/credential-file-io'
-import { mkdir, readFile, unlink } from 'node:fs/promises'
-import { homedir } from 'node:os'
+import {
+  credentialFileExists,
+  ensureMioDir,
+  getMioDir,
+  inCredentialFileOrder
+} from '../credentials/credential-file-io'
+import { readFile, unlink } from 'node:fs/promises'
 import { join } from 'node:path'
 import {
   CredentialDecryptionError,
@@ -46,23 +50,12 @@ let metadataLoadedFromDisk = false
 let cachedSecret: BitbucketStoredSecret | null = null
 let credentialError: string | null = null
 
-function getMioDir(): string {
-  return join(homedir(), '.mio')
-}
-
 function getMetadataPath(): string {
   return join(getMioDir(), 'bitbucket-credential.json')
 }
 
 export function getSecretPath(): string {
   return join(getMioDir(), 'bitbucket-credential.enc')
-}
-
-async function ensureMioDir(): Promise<void> {
-  const dir = getMioDir()
-  if (!(await credentialFileExists(dir))) {
-    await mkdir(dir, { recursive: true })
-  }
 }
 
 function asOptionalString(value: unknown): string | null {

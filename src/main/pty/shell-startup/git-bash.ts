@@ -2,6 +2,7 @@ import { existsSync } from 'node:fs'
 import { access } from 'node:fs/promises'
 import { win32 as pathWin32 } from 'node:path'
 import { WINDOWS_GIT_BASH_SHELL } from '../../../shared/shell/launch/windows-terminal-shell'
+import { pushUniqueWindowsPathCandidate as pushCandidate } from '../../windows/windows-command-paths'
 
 type GitBashPathOptions = {
   env?: NodeJS.ProcessEnv
@@ -22,22 +23,6 @@ function readEnv(env: NodeJS.ProcessEnv, names: string[]): string | undefined {
 function normalizePathSegment(segment: string): string {
   const trimmed = segment.trim()
   return trimmed.startsWith('"') && trimmed.endsWith('"') ? trimmed.slice(1, -1) : trimmed
-}
-
-function pushCandidate(
-  candidates: string[],
-  seen: Set<string>,
-  candidate: string | undefined
-): void {
-  if (!candidate) {
-    return
-  }
-  const normalized = pathWin32.normalize(candidate)
-  const key = normalized.toLowerCase()
-  if (!seen.has(key)) {
-    seen.add(key)
-    candidates.push(normalized)
-  }
 }
 
 export function getGitBashCandidatePaths(env: NodeJS.ProcessEnv = process.env): string[] {

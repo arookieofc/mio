@@ -3,6 +3,7 @@ import { createConnection } from 'node:net'
 import { join } from 'node:path'
 import { codexDaemonSocketPath } from './codex-daemon-socket-path-guard'
 import { readWindowsProcessCreationTime } from '../../../windows/windows-process-table'
+import { errorCode } from '../../../../shared/errors/errno-code'
 
 /** `absent` only on proof; anything the probe cannot settle is `unknown`. */
 export type CodexSharedServerState = 'live' | 'absent' | 'unknown'
@@ -10,10 +11,6 @@ export type CodexSharedServerState = 'live' | 'absent' | 'unknown'
 const CONNECT_TIMEOUT_MS = 1_000
 // Codex's FILETIME epoch (1601) sits this far before the Unix epoch.
 const FILETIME_UNIX_EPOCH_OFFSET_MS = 11_644_473_600_000n
-
-function errorCode(error: unknown): unknown {
-  return typeof error === 'object' && error !== null && 'code' in error ? error.code : undefined
-}
 
 // A crashed server can leave its socket file behind.
 function probeSocket(socketPath: string): Promise<CodexSharedServerState> {

@@ -1,6 +1,7 @@
 import { randomBytes } from 'node:crypto'
 import { chmod, mkdir, open, rename, rm, stat } from 'node:fs/promises'
-import { dirname, resolve } from 'node:path'
+import { homedir } from 'node:os'
+import { dirname, join, resolve } from 'node:path'
 import {
   DEFAULT_HARDENING_CACHE_BOUNDS,
   SecurePathHardeningCache
@@ -39,6 +40,17 @@ export async function credentialFileExists(path: string): Promise<boolean> {
     return true
   } catch {
     return false
+  }
+}
+
+export function getMioDir(): string {
+  return join(homedir(), '.mio')
+}
+
+export async function ensureMioDir(): Promise<void> {
+  const dir = getMioDir()
+  if (!(await credentialFileExists(dir))) {
+    await mkdir(dir, { recursive: true })
   }
 }
 

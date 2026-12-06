@@ -7,6 +7,9 @@ import { join } from 'node:path'
 import { normalizeHead, trimGitSpace } from './git-ref-text'
 import { forEachBounded } from './bounded-reads'
 import { checkedIo, throwIfCheckExpired } from './file-check-deadline'
+import { errorCode } from '../../../../shared/errors/errno-code'
+
+export { errorCode }
 
 /** A HEAD whose branch the files cannot tell: reftable leaves this placeholder, and odd symlinks map to it. */
 export const UNRESOLVED_HEAD = 'ref: refs/heads/.invalid'
@@ -217,10 +220,6 @@ export async function readOptional(path: string, maxBytes?: number): Promise<str
     throw new Error(`Not a readable regular file: ${path}`)
   }
   return text
-}
-
-export function errorCode(error: unknown): unknown {
-  return typeof error === 'object' && error !== null && 'code' in error ? error.code : undefined
 }
 
 /** Every error path reading files goes through here, so a late error from an expired check stops too. */

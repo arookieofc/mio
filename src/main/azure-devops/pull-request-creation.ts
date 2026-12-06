@@ -28,6 +28,7 @@ import {
 import { getAzureDevOpsPullRequestForBranch } from './client'
 import { mapAzureDevOpsPullRequest, type RawAzureDevOpsPullRequest } from './pull-request-mappers'
 import { getAzureDevOpsRepoRef, type AzureDevOpsRepoRef } from './repository-ref'
+import { nonEmptyEnvValue as envValue } from '../lib/nonempty-env-value'
 
 const CREATE_REQUEST_TIMEOUT_MS = 60_000
 
@@ -35,11 +36,6 @@ type AzureDevOpsCreateAuthConfig = {
   pat: string | null
   accessToken: string | null
   username: string | null
-}
-
-function envValue(name: string): string | null {
-  const value = process.env[name]?.trim() ?? ''
-  return value.length > 0 ? value : null
 }
 
 function getAuthConfig(): AzureDevOpsCreateAuthConfig {

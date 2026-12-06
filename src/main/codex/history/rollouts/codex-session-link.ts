@@ -1,10 +1,7 @@
 import { linkSync, symlinkSync } from 'node:fs'
 
 import { isCodexRolloutHeldForDeletion } from './codex-rollout-deletion-guard'
-
-function errorCode(error: unknown): unknown {
-  return typeof error === 'object' && error !== null && 'code' in error ? error.code : undefined
-}
+import { errorCode } from '../../../../shared/errors/errno-code'
 
 function hardlinkCodexSessionFile(
   sourcePath: string,

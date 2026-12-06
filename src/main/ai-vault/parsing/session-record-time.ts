@@ -11,6 +11,11 @@ export function timestampMs(value: unknown): number {
   return value > 1_000_000_000_000 ? value : value * 1000
 }
 
+export function nullableTimestampMs(value: unknown): number | null {
+  const parsed = timestampMs(value)
+  return Number.isFinite(parsed) ? parsed : null
+}
+
 export function timeObjectValue(value: unknown, key: string): string | null {
   const record = asRecord(value)
   if (!record) {
