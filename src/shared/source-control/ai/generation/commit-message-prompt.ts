@@ -4,6 +4,14 @@ import { extractLeadingEnvAssignments } from '../../../shell/launch/command-envi
 
 export const STAGED_DIFF_BYTE_BUDGET = 200_000
 
+export function limitSection(value: string, maxChars: number): string {
+  if (value.length <= maxChars) {
+    return value
+  }
+  const omitted = value.length - maxChars
+  return `${value.slice(0, maxChars)}\n\n[truncated: ${omitted} characters omitted]`
+}
+
 /** Split at diff --git headers while retaining boundary newlines so concatenation exactly reproduces input. */
 function splitDiffIntoFileSections(diff: string): string[] {
   const boundary = '\ndiff --git '

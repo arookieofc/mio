@@ -1,17 +1,5 @@
-import type {
-  TerminalLayoutSnapshot,
-  TerminalPaneLayoutNode
-} from '../../../../../shared/workspace-layout/terminal-tab-types'
-
-function countTerminalLayoutLeaves(node: TerminalPaneLayoutNode | null | undefined): number {
-  if (!node) {
-    return 0
-  }
-  if (node.type === 'leaf') {
-    return 1
-  }
-  return countTerminalLayoutLeaves(node.first) + countTerminalLayoutLeaves(node.second)
-}
+import type { TerminalLayoutSnapshot } from '../../../../../shared/workspace-layout/terminal-tab-types'
+import { countTerminalLayoutLeaves } from '../../../../../shared/workspace-layout/terminal-topology/terminal-pane-tree'
 
 export function getTerminalActivationSpawnSuppression(
   layout: TerminalLayoutSnapshot | undefined
