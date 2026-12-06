@@ -1,5 +1,5 @@
 // CLI entry for `mio serve reset-identity`; plain Node, loaded from the packaged CLI.
-import { existsSync } from 'node:fs'
+import { access } from 'node:fs/promises'
 import { acquireMiodInstanceLock } from '../instance-lock/miod-instance-lock'
 import { MiodInstanceLockError } from '../instance-lock/miod-data-root-privacy'
 import {
@@ -22,8 +22,14 @@ const RUNNING_LOCK_CODES: ReadonlySet<string> = new Set([
 ])
 
 /** Holds the profile lock so no running Mio reads or rewrites the files mid-rotation. */
-export function resetHostIdentityUnderLock(userDataPath: string): HostIdentityResetResult {
-  if (!existsSync(userDataPath)) {
+export async function resetHostIdentityUnderLock(
+  userDataPath: string
+): Promise<HostIdentityResetResult> {
+  const exists = await access(userDataPath).then(
+    () => true,
+    () => false
+  )
+  if (!exists) {
     return { status: 'missing' }
   }
   let lock: ReturnType<typeof acquireMiodInstanceLock>

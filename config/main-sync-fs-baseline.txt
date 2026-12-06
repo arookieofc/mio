@@ -47,7 +47,6 @@
 3 src/main/claude/hooks/statusline-install.ts
 6 src/main/claude/hooks/windows-hook-files.ts
 1 src/main/claude/transcripts/claude-rewind-transcript.ts
-1 src/main/cli/appimage/appimage-copy-pre-extraction.ts
 3 src/main/cli/appimage/appimage-extracted-root.ts
 2 src/main/cli/appimage/appimage-generation-lease.ts
 4 src/main/cli/appimage/appimage-generation-residency.ts
@@ -86,7 +85,6 @@
 7 src/main/codex/configuration/toml/config-toml-atomic-write.ts # compare-before-publish re-read of config.toml so a save made after Mio read it is never overwritten (moved here from the worker-only trust transaction)
 4 src/main/codex/history/backfill/codex-session-backfill-marker.ts
 3 src/main/codex/history/bridges/codex-session-bridge.ts
-5 src/main/codex/history/index/codex-session-index-heal-state.ts
 2 src/main/codex/history/index/codex-state-db.ts
 2 src/main/codex/history/resume/codex-session-resume-home.ts
 1 src/main/codex/history/rollouts/codex-session-file-listing.ts
@@ -213,9 +211,7 @@
 2 src/main/mio-profiles/storage/new-profile-state.ts
 5 src/main/mio-profiles/storage/profile-legacy-state-import.ts
 4 src/main/miod/account-launch/miod-host-account-launch-env-store.ts
-2 src/main/miod/account-launch/miod-wsl-host-claude-profile-refresh.ts
-2 src/main/miod/artifact-slots/miod-artifact-materializer.ts
-2 src/main/miod/browser-providers/miod-agent-browser-binary.ts
+1 src/main/miod/artifact-slots/miod-artifact-materializer.ts
 1 src/main/miod/credentials/miod-plaintext-credential-migration.ts
 11 src/main/miod/credentials/miod-secret-key-record.ts
 2 src/main/miod/host-lifecycle/idle-exit/miod-idle-stop-record.ts
@@ -235,7 +231,6 @@
 5 src/main/miod/instance-lock/miod-process-start-time.ts
 3 src/main/miod/instance-lock/miod-stale-lock-reclaim.ts
 1 src/main/miod/instance-lock/miod-wsl-holder-release.ts
-1 src/main/miod/profile-state/miod-host-identity-reset.ts
 1 src/main/miod/serve-startup/miod-command-arguments.ts
 1 src/main/muse/hook-config-json.ts
 4 src/main/muse/hook-service.ts

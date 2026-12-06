@@ -1,6 +1,16 @@
 import { randomUUID } from 'node:crypto'
 import { existsSync } from 'node:fs'
-import { chmod, copyFile, mkdir, readFile, rename, rm, utimes, writeFile } from 'node:fs/promises'
+import {
+  access,
+  chmod,
+  copyFile,
+  mkdir,
+  readFile,
+  rename,
+  rm,
+  utimes,
+  writeFile
+} from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { getAppEnvironment } from '../../../shared/app-lifecycle/app-environment'
 import { waitForPromiseWithSignal } from '../../../shared/concurrency/abort-signal-reason'
@@ -65,7 +75,7 @@ export async function materializeMiodArtifact(
   options: MaterializeOptions = {}
 ): Promise<string> {
   options.signal?.throwIfAborted()
-  const templateDir = options.templateDir ?? resolveMiodTemplateDir()
+  const templateDir = options.templateDir ?? (await resolveMiodTemplateDir())
   const cacheRoot =
     options.cacheRoot ?? join(getAppEnvironment().getPath('userData'), 'miod-artifacts')
   const trustVerificationRecord = options.trustVerificationRecord === true
@@ -303,12 +313,18 @@ export function hasMiodTemplate(): boolean {
   return getMiodTemplateCandidates().some((candidate) => existsSync(candidate))
 }
 
-function resolveMiodTemplateDir(): string {
-  const found = getMiodTemplateCandidates().find((candidate) => existsSync(candidate))
-  if (!found) {
-    throw new MiodArtifactsUnavailableError('The packaged miod deployment template is missing')
+async function resolveMiodTemplateDir(): Promise<string> {
+  for (const candidate of getMiodTemplateCandidates()) {
+    if (
+      await access(candidate).then(
+        () => true,
+        () => false
+      )
+    ) {
+      return candidate
+    }
   }
-  return found
+  throw new MiodArtifactsUnavailableError('The packaged miod deployment template is missing')
 }
 
 export function resetMiodArtifactMaterializationsForTests(): void {

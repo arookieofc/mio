@@ -30,7 +30,7 @@ export type MiodBrowserProviderOptions = {
   signal?: AbortSignal
   environment?: NodeJS.ProcessEnv
   resolveInstalledElectronExecutable?: () => Promise<string | null>
-  resolveAgentBrowserBinary?: () => string | null
+  resolveAgentBrowserBinary?: () => string | null | Promise<string | null>
 }
 
 type ExecutableProbe = 'ok' | 'missing' | 'not_executable'
@@ -239,7 +239,9 @@ export async function resolveMiodBrowserProvider(
     return declined(electronFailure ?? { reason: 'unconfigured' })
   }
 
-  const agentBrowserPath = (options.resolveAgentBrowserBinary ?? resolveMiodAgentBrowserBinary)()
+  const agentBrowserPath = await (
+    options.resolveAgentBrowserBinary ?? resolveMiodAgentBrowserBinary
+  )()
   if (!agentBrowserPath) {
     return declined({ reason: 'driver_missing' })
   }

@@ -1,4 +1,4 @@
-import { appendFileSync, mkdirSync, readFileSync, statSync } from 'node:fs'
+import { appendFile, mkdir, readFile, stat } from 'node:fs/promises'
 import { dirname } from 'node:path'
 import {
   createNormalizedPathInsideOrEqualMatcher,
@@ -139,15 +139,15 @@ export async function collectPendingHealThreads(
   )
 }
 
-export function appendHealLedgerRecord(
+export async function appendHealLedgerRecord(
   paths: CodexSessionIndexHealPaths,
   threadId: string,
   outcome: HealLedgerOutcome,
   auditRecordId?: string | null
-): boolean {
+): Promise<boolean> {
   try {
-    mkdirSync(dirname(paths.healLedgerPath), { recursive: true })
-    appendFileSync(
+    await mkdir(dirname(paths.healLedgerPath), { recursive: true })
+    await appendFile(
       paths.healLedgerPath,
       // A leading newline isolates this outcome from a torn ledger tail.
       `\n${JSON.stringify({
@@ -167,9 +167,9 @@ export function appendHealLedgerRecord(
   }
 }
 
-export function readAuditLogSize(auditLogPath: string): number {
+export async function readAuditLogSize(auditLogPath: string): Promise<number> {
   try {
-    return statSync(auditLogPath).size
+    return (await stat(auditLogPath)).size
   } catch (error) {
     if (!isNotFoundError(error)) {
       throw error
@@ -182,12 +182,12 @@ function isNotFoundError(error: unknown): boolean {
   return (error as NodeJS.ErrnoException | null)?.code === 'ENOENT'
 }
 
-export function isHealMarkerCurrent(
+export async function isHealMarkerCurrent(
   paths: CodexSessionIndexHealPaths,
   auditBytes: number
-): boolean {
+): Promise<boolean> {
   try {
-    const parsed: unknown = JSON.parse(readFileSync(paths.healMarkerPath, 'utf-8'))
+    const parsed: unknown = JSON.parse(await readFile(paths.healMarkerPath, 'utf-8'))
     if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
       return false
     }
@@ -224,14 +224,14 @@ export function isHealMarkerCurrent(
   }
 }
 
-export function writeHealMarker(
+export async function writeHealMarker(
   paths: CodexSessionIndexHealPaths,
   auditBytes: number,
   summary: HealMarkerSummary,
   retry?: { unsupportedAt?: number; retryableFailureAt?: number }
-): void {
+): Promise<void> {
   try {
-    mkdirSync(dirname(paths.healMarkerPath), { recursive: true })
+    await mkdir(dirname(paths.healMarkerPath), { recursive: true })
     writeFileAtomically(
       paths.healMarkerPath,
       `${JSON.stringify(

@@ -146,7 +146,7 @@
 2 src/main/claude/transcripts/claude-rewind-transcript.ts
 1 src/main/claude/transcripts/claude-transcript-catch-up.ts
 1 src/main/claude/transcripts/claude-transcript-recovery.ts
-10 src/main/cli/appimage/appimage-copy-pre-extraction.ts
+9 src/main/cli/appimage/appimage-copy-pre-extraction.ts
 27 src/main/cli/appimage/appimage-extracted-root.ts
 5 src/main/cli/appimage/appimage-extraction-pruning.ts
 1 src/main/cli/appimage/appimage-generation-residency.ts
@@ -224,7 +224,7 @@
 2 src/main/codex/history/cleanup/codex-host-rollout-homes.ts
 1 src/main/codex/history/index/codex-account-session-index-heal.ts
 1 src/main/codex/history/index/codex-session-index-heal-state.ts
-13 src/main/codex/history/index/codex-session-index-heal.ts
+9 src/main/codex/history/index/codex-session-index-heal.ts
 3 src/main/codex/history/index/codex-state-db-backfill-recovery-process.ts
 5 src/main/codex/history/index/codex-state-db-backfill-recovery.ts
 5 src/main/codex/history/index/codex-state-db.ts
@@ -539,19 +539,19 @@
 1 src/main/managed-server/activation/miod-installed-activation.ts
 1 src/main/managed-server/install/miod-local-build-hash.ts
 1 src/main/managed-server/install/miod-remote-decommission.ts
-6 src/main/managed-server/install/miod-remote-deploy.ts
+5 src/main/managed-server/install/miod-remote-deploy.ts
 4 src/main/managed-server/install/miod-remote-install.ts
 1 src/main/managed-server/install/miod-remote-rollback.ts
 1 src/main/managed-server/lifecycle/miod-idle-restart-stop.ts # moved from miod-managed-launch-session.ts with the idle-restart stop (withMiodActivationLock), now shared with the WSL host relaunch
-4 src/main/managed-server/lifecycle/miod-managed-auto-update.ts
+2 src/main/managed-server/lifecycle/miod-managed-auto-update.ts
 1 src/main/managed-server/lifecycle/miod-managed-runtime-context.ts
 1 src/main/managed-server/lifecycle/miod-managed-stale-lock-reclaim.ts
 1 src/main/managed-server/lifecycle/miod-managed-tunnel-transport.ts
 4 src/main/managed-server/lifecycle/miod-managed-wake.ts
 1 src/main/managed-server/lifecycle/miod-runtime-conversion.ts
 1 src/main/managed-server/lifecycle/miod-runtime-decommission.ts
-3 src/main/managed-server/lifecycle/miod-runtime-deployment.ts
-3 src/main/managed-server/lifecycle/miod-runtime-maintenance.ts
+2 src/main/managed-server/lifecycle/miod-runtime-deployment.ts
+1 src/main/managed-server/lifecycle/miod-runtime-maintenance.ts
 1 src/main/managed-server/lifecycle/miod-runtime-status.ts
 1 src/main/managed-server/migration/cutover/miod-unreachable-setup-release.ts
 3 src/main/mcp-servers/mcp-host-list-launch.ts # mcpServersForLaunch moved from mcp-host-list.ts: reads the host list per chat launch and per mio mcp connect; +2 the saved-values digests, read at launch and after Mio writes the list
@@ -598,11 +598,10 @@
 3 src/main/mio-profiles/storage/profile-legacy-state-import.ts
 3 src/main/miod/account-launch/miod-account-services.ts
 4 src/main/miod/account-launch/miod-codex-account-homes.ts
-4 src/main/miod/account-launch/miod-host-account-launch-env-store.ts
-1 src/main/miod/artifact-slots/miod-artifact-materializer.ts
+3 src/main/miod/account-launch/miod-host-account-launch-env-store.ts
 2 src/main/miod/browser-providers/electron/electron-serve-browser-process.ts
 1 src/main/miod/browser-providers/electron/electron-sidecar-profile.ts
-3 src/main/miod/browser-providers/miod-browser-provider.ts
+2 src/main/miod/browser-providers/miod-browser-provider.ts
 1 src/main/miod/browser-providers/miod-browser-startup.ts
 1 src/main/miod/browser-providers/miod-sidecar-runtime-client.ts
 4 src/main/miod/credentials/miod-plaintext-credential-migration.ts
@@ -1197,7 +1196,7 @@
 1 src/main/wsl/miod/wsl-miod-account-facts.ts # per connect of a pinned host: one default-user wsl.exe transport; its only sync step is the cached wsl.exe existsSync
 1 src/main/wsl/miod/wsl-miod-active-probe.ts
 2 src/main/wsl/miod/wsl-miod-connection.ts
-6 src/main/wsl/miod/wsl-miod-deploy.ts
+5 src/main/wsl/miod/wsl-miod-deploy.ts
 1 src/main/wsl/miod/wsl-miod-failed-install-removal.ts
 2 src/main/wsl/miod/wsl-miod-host-transport.ts
 5 src/main/wsl/miod/wsl-miod-instance-adoption.ts

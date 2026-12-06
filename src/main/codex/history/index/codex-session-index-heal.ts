@@ -104,8 +104,8 @@ export async function runCodexSessionIndexHeal(
   paths: CodexSessionIndexHealPaths,
   options: CodexSessionIndexHealOptions = {}
 ): Promise<CodexSessionIndexHealSummary> {
-  const auditBytes = readAuditLogSize(paths.auditLogPath)
-  if (isHealMarkerCurrent(paths, auditBytes)) {
+  const auditBytes = await readAuditLogSize(paths.auditLogPath)
+  if (await isHealMarkerCurrent(paths, auditBytes)) {
     return {
       outcome: 'up-to-date',
       pendingThreads: 0,
@@ -124,7 +124,7 @@ export async function runCodexSessionIndexHeal(
     failedThreads: 0
   }
   if (pending.length === 0) {
-    writeHealMarker(paths, auditBytes, summary)
+    await writeHealMarker(paths, auditBytes, summary)
     return summary
   }
 
@@ -132,7 +132,7 @@ export async function runCodexSessionIndexHeal(
   const outcome = await readCodexThreadsForIndexHeal(
     dirname(paths.systemSessionsRoot),
     pending,
-    (thread, readOutcome) => {
+    async (thread, readOutcome) => {
       if (readOutcome === 'healed') {
         summary.healedThreads += 1
       } else if (readOutcome === 'missing') {
@@ -140,18 +140,18 @@ export async function runCodexSessionIndexHeal(
       } else {
         summary.failedThreads += 1
       }
-      recordHealOutcome(paths, thread, readOutcome)
+      await recordHealOutcome(paths, thread, readOutcome)
     },
     options
   )
   if (outcome === 'unsupported') {
-    writeHealMarker(paths, auditBytes, summary, { unsupportedAt: Date.now() })
+    await writeHealMarker(paths, auditBytes, summary, { unsupportedAt: Date.now() })
   }
   if (outcome !== 'completed' || shouldStop()) {
     summary.outcome = outcome === 'completed' ? 'stopped' : outcome
     return summary
   }
-  writeHealMarker(
+  await writeHealMarker(
     paths,
     auditBytes,
     summary,
@@ -164,7 +164,7 @@ export async function runCodexSessionIndexHeal(
 export async function readCodexThreadsForIndexHeal<T extends { threadId: string }>(
   codexHomePath: string,
   threads: readonly T[],
-  onOutcome: (thread: T, outcome: CodexThreadReadOutcome) => void,
+  onOutcome: (thread: T, outcome: CodexThreadReadOutcome) => void | Promise<void>,
   options: CodexSessionIndexHealOptions = {}
 ): Promise<CodexThreadReadPassOutcome> {
   const buildInvocation = options.buildInvocation ?? buildNativeHealInvocation
@@ -200,7 +200,7 @@ export async function readCodexThreadsForIndexHeal<T extends { threadId: string 
             nextIndex += 1
             const outcome = await readOneThread(rpc, thread.threadId)
             settled.push({ threadId: thread.threadId, outcome })
-            onOutcome(thread, outcome)
+            await onOutcome(thread, outcome)
           }
         }
         await Promise.all(Array.from({ length: readConcurrency }, () => worker()))
@@ -266,12 +266,12 @@ async function readOneThread(
   }
 }
 
-function recordHealOutcome(
+async function recordHealOutcome(
   paths: CodexSessionIndexHealPaths,
   thread: PendingHealThread,
   outcome: HealLedgerOutcome
-): void {
-  if (!appendHealLedgerRecord(paths, thread.threadId, outcome, thread.auditRecordId)) {
+): Promise<void> {
+  if (!(await appendHealLedgerRecord(paths, thread.threadId, outcome, thread.auditRecordId))) {
     throw new Error(`Failed to persist Codex session index-heal outcome for ${thread.threadId}`)
   }
 }
