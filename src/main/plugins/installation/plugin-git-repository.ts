@@ -146,6 +146,7 @@ export async function readPluginGitCommit<T>(
     await mkdir(repository)
     if (exactCommit) {
       await runPluginGit([...config, 'init', '--quiet', '--template=', repository], temporaryRoot)
+      // ast-grep-ignore: no-unpinned-remote-add -- throwaway repository whose only fetch passes an explicit commit ref that replaces the configured refspec (pluginGitFetchCommitArgs); the repo is deleted right after the read (upstream #17887).
       await runPluginGit([...config, 'remote', 'add', 'origin', input.url], repository)
       await runBoundedDownload(
         [...config, ...pluginGitFetchCommitArgs(ref)],

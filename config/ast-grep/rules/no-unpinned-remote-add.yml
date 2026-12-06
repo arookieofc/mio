@@ -1,0 +1,59 @@
+# A git remote added without `-t <branch> --no-tags` mints the wide default fetch refspec
+# (+refs/heads/*:refs/remotes/<name>/*) and auto-follows tags, so any later plain fetch re-imports
+# the fork's entire branch set; one upstream machine accrued 59,716 remote-tracking refs (#17887).
+# The TSX document below mirrors the TypeScript one; keep them in sync.
+id: no-unpinned-remote-add
+language: typescript
+severity: error
+message: A git remote added without `-t <branch> --no-tags` keeps the wide fetch refspec and tag auto-follow, re-importing the fork's entire branch set on every plain fetch (#17887). Pin remotes as in worktree-push-target-setup.ts.
+note: 'For a deliberate unpinned remote add, add `// ast-grep-ignore: no-unpinned-remote-add -- <reason>` above it.'
+files:
+  - src/main/**
+ignores:
+  - '**/*.test.*'
+  - '**/*.test-fixtures.*'
+  - '**/*.test-support.*'
+rule:
+  any:
+    - all:
+        - kind: array
+        - has: {kind: string, regex: "^[\"']remote[\"']$"}
+        - has: {kind: string, regex: "^[\"']add[\"']$"}
+        - any:
+            - not: {has: {kind: string, regex: "^[\"'](-t|--track)[\"']$"}}
+            - not: {has: {kind: string, regex: "^[\"']--no-tags[\"']$"}}
+    - all:
+        - kind: arguments
+        - has: {kind: string, regex: "^[\"']remote[\"']$"}
+        - has: {kind: string, regex: "^[\"']add[\"']$"}
+        - any:
+            - not: {has: {kind: string, regex: "^[\"'](-t|--track)[\"']$"}}
+            - not: {has: {kind: string, regex: "^[\"']--no-tags[\"']$"}}
+---
+id: no-unpinned-remote-add-tsx
+language: tsx
+severity: error
+message: A git remote added without `-t <branch> --no-tags` keeps the wide fetch refspec and tag auto-follow, re-importing the fork's entire branch set on every plain fetch (#17887). Pin remotes as in worktree-push-target-setup.ts.
+note: 'For a deliberate unpinned remote add, add `// ast-grep-ignore: no-unpinned-remote-add-tsx -- <reason>` above it.'
+files:
+  - src/main/**
+ignores:
+  - '**/*.test.*'
+  - '**/*.test-fixtures.*'
+  - '**/*.test-support.*'
+rule:
+  any:
+    - all:
+        - kind: array
+        - has: {kind: string, regex: "^[\"']remote[\"']$"}
+        - has: {kind: string, regex: "^[\"']add[\"']$"}
+        - any:
+            - not: {has: {kind: string, regex: "^[\"'](-t|--track)[\"']$"}}
+            - not: {has: {kind: string, regex: "^[\"']--no-tags[\"']$"}}
+    - all:
+        - kind: arguments
+        - has: {kind: string, regex: "^[\"']remote[\"']$"}
+        - has: {kind: string, regex: "^[\"']add[\"']$"}
+        - any:
+            - not: {has: {kind: string, regex: "^[\"'](-t|--track)[\"']$"}}
+            - not: {has: {kind: string, regex: "^[\"']--no-tags[\"']$"}}
