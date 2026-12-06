@@ -1,0 +1,40 @@
+# Helper binaries and entry scripts must never resolve relative to process.cwd():
+# a cloned checkout can plant files exactly where cwd-relative probing expects them.
+# The TSX document below mirrors the TypeScript one; keep them in sync.
+id: no-cwd-relative-helper-resolution
+language: typescript
+severity: error
+message: Resolving helper paths from process.cwd() executes whatever a cloned repo planted there (#54378). Resolve from the app root (getAppEnvironment().getAppPath()), __dirname, or process.resourcesPath instead.
+note: 'For a deliberate cwd-based resolution, add `// ast-grep-ignore: no-cwd-relative-helper-resolution -- <reason>` above it.'
+files:
+  - src/main/**
+ignores:
+  - '**/*.test.*'
+  - '**/*.test-fixtures.*'
+  - '**/__fixtures__/**'
+rule:
+  any:
+    - pattern: $FN(process.cwd(), $$$)
+    - kind: array
+      has:
+        pattern: process.cwd()
+    - pattern: $FN($$$A, process.cwd(), $$$B)
+---
+id: no-cwd-relative-helper-resolution-tsx
+language: tsx
+severity: error
+message: Resolving helper paths from process.cwd() executes whatever a cloned repo planted there (#54378). Resolve from the app root (getAppEnvironment().getAppPath()), __dirname, or process.resourcesPath instead.
+note: 'For a deliberate cwd-based resolution, add `// ast-grep-ignore: no-cwd-relative-helper-resolution-tsx -- <reason>` above it.'
+files:
+  - src/main/**
+ignores:
+  - '**/*.test.*'
+  - '**/*.test-fixtures.*'
+  - '**/__fixtures__/**'
+rule:
+  any:
+    - pattern: $FN(process.cwd(), $$$)
+    - kind: array
+      has:
+        pattern: process.cwd()
+    - pattern: $FN($$$A, process.cwd(), $$$B)

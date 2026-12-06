@@ -8,6 +8,7 @@ export function codeHostReadExecutionScope<T extends object>(
   // gh wrappers and credential selection can depend on cwd and the inherited environment.
   return createHash('sha256')
     .update(
+      // ast-grep-ignore: no-cwd-relative-helper-resolution -- hashes the host cwd into a cache key; never resolves file paths.
       JSON.stringify([
         executionOptions,
         process.cwd(),

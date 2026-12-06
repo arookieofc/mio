@@ -32,6 +32,7 @@ export function resolveDesktopScriptProviderPath(
   // miod has no resourcesPath; its bundled sidecar (this module's __dirname) holds the runtimes.
   const bundled = join(__dirname, directory, filename)
   const dev = [
+    // ast-grep-ignore: no-cwd-relative-helper-resolution -- dev-only fallback behind the packaged and bundled candidates; tracked for the app-root helper port (upstream #54378).
     join(process.cwd(), sourceDirectory, filename),
     resolve(__dirname, '../../', sourceDirectory, filename)
   ]

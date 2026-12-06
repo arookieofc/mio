@@ -37,6 +37,7 @@ function candidatePaths(platform: string): string[] {
     return candidates
   }
   // Dev/test binaries live under node_modules in the checkout.
+  // ast-grep-ignore: no-cwd-relative-helper-resolution -- dev-only roots behind the isPackagedApp guard; tracked for the app-root helper port (upstream #54378).
   const roots = [hasAppEnvironment() ? getAppEnvironment().getAppPath() : null, process.cwd()]
   for (const root of roots) {
     if (root) {

@@ -9,6 +9,7 @@ export function resolveMacOSComputerUseAppPath(): string | null {
 
   const packaged = [join(process.resourcesPath ?? '', 'Mio Computer Use.app')]
   const dev = [
+    // ast-grep-ignore: no-cwd-relative-helper-resolution -- dev-only fallback behind the packaged candidate; tracked for the app-root helper port (upstream #54378).
     join(process.cwd(), 'native/computer-use-macos/.build/release/Mio Computer Use.app'),
     resolve(__dirname, '../../native/computer-use-macos/.build/release/Mio Computer Use.app')
   ]

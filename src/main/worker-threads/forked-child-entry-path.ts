@@ -41,5 +41,6 @@ export function getForkedChildEntryPath(entryFileName: string): string {
     const app = getAppEnvironment()
     return resolveForkedChildEntryPath(entryFileName, app.getAppPath(), app.isPackaged())
   }
+  // ast-grep-ignore: no-cwd-relative-helper-resolution -- plain-Node fallback with no app environment; the resourcesPath-packaged entry is probed first (upstream #54378).
   return resolveForkedChildEntryPathWithoutApp(entryFileName, process.cwd(), process.resourcesPath)
 }
