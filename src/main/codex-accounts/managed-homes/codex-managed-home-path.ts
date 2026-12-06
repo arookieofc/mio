@@ -1,4 +1,5 @@
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { mkdirSync } from 'node:fs'
+import { access, mkdir, readFile, writeFile } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
 import { getAppEnvironment } from '../../../shared/app-lifecycle/app-environment'
 import { buildPosixStdoutFence } from '../../../shared/shell/launch/posix-stdout-fence'
@@ -95,17 +96,17 @@ export class CodexManagedHomePath {
     return this.assertMountedWslPath(candidatePath, wslInfo.linuxPath, expectedAccountId)
   }
 
-  private recreateExpectedHostHome(
+  private async recreateExpectedHostHome(
     account: CodexManagedAccount,
     originalError: unknown
-  ): string | Promise<string> {
+  ): Promise<string> {
     const expectedPath = join(this.getRoot(), account.id, 'home')
     if (!this.pathsEqual(account.managedHomePath, expectedPath)) {
       throw originalError
     }
     // Recreate missing homes only at this account's exact persisted Mio path.
-    mkdirSync(expectedPath, { recursive: true })
-    writeFileSync(join(expectedPath, '.mio-managed-home'), `${account.id}\n`, 'utf-8')
+    await mkdir(expectedPath, { recursive: true })
+    await writeFile(join(expectedPath, '.mio-managed-home'), `${account.id}\n`, 'utf-8')
     return this.assert(expectedPath, account.id)
   }
 
@@ -184,24 +185,32 @@ export class CodexManagedHomePath {
     }
   }
 
-  private assertMountedWslPath(
+  private async assertMountedWslPath(
     candidatePath: string,
     linuxPath: string,
     expectedAccountId?: string
-  ): string {
+  ): Promise<string> {
     if (linuxPath.split('/').includes('..')) {
       throw new Error('Managed WSL Codex home is outside Mio account storage.')
     }
-    if (!existsSync(candidatePath)) {
+    const pathPresent = await access(candidatePath).then(
+      () => true,
+      () => false
+    )
+    if (!pathPresent) {
       throw new Error('Managed Codex home directory does not exist on disk.')
     }
     const markerPath = join(candidatePath, '.mio-managed-home')
-    if (!existsSync(markerPath)) {
+    const markerPresent = await access(markerPath).then(
+      () => true,
+      () => false
+    )
+    if (!markerPresent) {
       throw new Error('Managed Codex home is missing Mio ownership marker.')
     }
     if (
       expectedAccountId !== undefined &&
-      readFileSync(markerPath, 'utf-8').trim() !== expectedAccountId
+      (await readFile(markerPath, 'utf-8')).trim() !== expectedAccountId
     ) {
       throw new Error('Managed WSL Codex home ownership marker does not match its account ID.')
     }

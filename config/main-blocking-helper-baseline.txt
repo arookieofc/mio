@@ -175,14 +175,13 @@
 1 src/main/cli/launchers/this-app-mio-cli-launcher.ts # resolves this app's CLI launcher once per data folder per run (the Linux packaged shim check), for the MCP agent-file and terminal entries
 1 src/main/cli/wsl/wsl-cli-installer.ts
 1 src/main/cli/wsl/wsl-managed-cli.ts
-2 src/main/codex-accounts/account-management/codex-account-registration.ts
 1 src/main/codex-accounts/credentials/codex-credential-absence-grace.ts
 5 src/main/codex-accounts/credentials/managed-codex-auth-readiness.ts
 1 src/main/codex-accounts/legacy-wsl-auth-drain/legacy-wsl-runtime-auth-drain-script-harness.ts
 4 src/main/codex-accounts/legacy-wsl-auth-drain/legacy-wsl-runtime-auth-drain.ts
 10 src/main/codex-accounts/login/codex-login-session.ts
 2 src/main/codex-accounts/managed-homes/codex-config-mirror.ts
-7 src/main/codex-accounts/managed-homes/codex-managed-home-lifecycle.ts
+5 src/main/codex-accounts/managed-homes/codex-managed-home-lifecycle.ts
 4 src/main/codex-accounts/managed-homes/codex-managed-home-path.ts
 2 src/main/codex-accounts/managed-homes/guest-codex-account-homes.ts
 5 src/main/codex-accounts/managed-homes/host-codex-managed-home-ownership.ts
@@ -214,9 +213,8 @@
 3 src/main/codex/configuration/homes/codex-managed-home-rules.ts
 12 src/main/codex/configuration/homes/codex-pane-account-registry.ts
 3 src/main/codex/configuration/homes/codex-real-home-path.ts
-2 src/main/codex/configuration/homes/codex-runtime-home-launch-preparation.ts # +1: the deferred config mirror now runs here from data (it was a closure built in runtime-home-service-*); main runs it only when the trust worker did not
+1 src/main/codex/configuration/homes/codex-runtime-home-launch-preparation.ts # +1: the deferred config mirror now runs here from data (it was a closure built in runtime-home-service-*); main runs it only when the trust worker did not
 1 src/main/codex/configuration/homes/codex-stale-pane-accounts.ts
-9 src/main/codex/configuration/homes/codex-windows-sandbox-read-grant.ts
 2 src/main/codex/configuration/settings/codex-config-guest-carry-forward.ts # writeFileAtomicallyIfUnchanged, writeCodexSettingsBaseline: one-time migration of kept values per WSL home, run by the guest helper inside the distro
 1 src/main/codex/configuration/settings/codex-config-mirror-merge.ts
 3 src/main/codex/configuration/settings/codex-config-mirror-source.ts # moved from codex-config-mirror.ts with the system-config preparation helpers; no new calls
@@ -618,7 +616,7 @@
 13 src/main/mio-profiles/project-transfer/profile-project-transfer.ts
 2 src/main/mio-profiles/storage/new-profile-state.ts
 3 src/main/mio-profiles/storage/profile-legacy-state-import.ts
-4 src/main/miod/account-launch/miod-account-services.ts
+3 src/main/miod/account-launch/miod-account-services.ts
 4 src/main/miod/account-launch/miod-codex-account-homes.ts
 4 src/main/miod/account-launch/miod-host-account-launch-env-store.ts
 2 src/main/miod/account-launch/miod-wsl-host-claude-profile-refresh.ts
@@ -629,7 +627,7 @@
 3 src/main/miod/browser-providers/miod-browser-provider.ts
 1 src/main/miod/browser-providers/miod-browser-startup.ts
 1 src/main/miod/browser-providers/miod-sidecar-runtime-client.ts
-7 src/main/miod/credentials/miod-plaintext-credential-migration.ts
+4 src/main/miod/credentials/miod-plaintext-credential-migration.ts
 7 src/main/miod/credentials/miod-secret-key-record.ts
 10 src/main/miod/credentials/miod-secret-key-resolution.ts
 2 src/main/miod/credentials/miod-secret-store-startup.ts

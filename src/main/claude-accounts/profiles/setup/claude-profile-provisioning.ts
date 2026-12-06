@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto'
-import { existsSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs'
+import { existsSync } from 'node:fs'
+import { readdir, rm, stat, writeFile } from 'node:fs/promises'
 import { dirname, join, resolve } from 'node:path'
 import { isDefinitiveAbsence } from '../../../../shared/errors/definitive-filesystem-absence'
 import {
@@ -124,7 +125,7 @@ async function copyState(source: string, target: string): Promise<ClaudeProfileS
   if (!lstatIfPresent(target)) {
     const staged = `${target}.${process.pid}.${randomUUID()}.tmp`
     try {
-      writeFileSync(staged, `${JSON.stringify(mergeClaudeProfileState({}, shared), null, 2)}\n`, {
+      await writeFile(staged, `${JSON.stringify(mergeClaudeProfileState({}, shared), null, 2)}\n`, {
         flag: 'wx',
         mode: 0o600
       })
@@ -133,7 +134,7 @@ async function copyState(source: string, target: string): Promise<ClaudeProfileS
         return 'synced'
       }
     } finally {
-      rmSync(staged, { force: true })
+      await rm(staged, { force: true })
     }
   }
   // Preserve keys Claude added only in this account folder.
@@ -169,7 +170,7 @@ export async function provisionClaudeProfile(args: {
   const imported = resolve(defaultHome) === resolve(args.userHome, '.claude')
   let names: string[] = []
   try {
-    names = readdirSync(defaultHome).filter(isSharedEntry)
+    names = (await readdir(defaultHome)).filter(isSharedEntry)
   } catch (error) {
     if (!isDefinitiveAbsence(error)) {
       warnClaudeProfile(report, 'profile', error)
@@ -178,9 +179,11 @@ export async function provisionClaudeProfile(args: {
   for (const name of names) {
     const source = join(defaultHome, name)
     const target = join(args.profileHome, name)
-    await runClaudeProfileSurface(report, name, () => {
+    await runClaudeProfileSurface(report, name, async () => {
       // Share linked entries according to their target type.
-      const entry = statSync(source, { throwIfNoEntry: false })
+      const entry = await stat(source).catch((error: unknown) =>
+        isDefinitiveAbsence(error) ? undefined : Promise.reject(error)
+      )
       if (entry?.isDirectory()) {
         const outcome = linkClaudeProfileDirectory(source, target, platform)
         // Why: a pane's `claude` can run before setup and create e.g. plugins/installed_plugins.json.

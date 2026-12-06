@@ -1,7 +1,7 @@
 // Local Unix socket/named pipe RPC: NDJSON, 1-MB frames, 32 connections, Unix mode 0600 and 30s idle timeout suspended during dispatch.
 // Own per-connection cancellation and opt-in long-poll keepalives (design §3.1).
 import { createServer, type Server, type Socket } from 'node:net'
-import { chmodSync, existsSync, rmSync } from 'node:fs'
+import { chmod, rm } from 'node:fs/promises'
 import type { RpcMessageContext, RpcTransport } from '../transport'
 import { MAX_LOCAL_RUNTIME_RPC_MESSAGE_BYTES } from '../../../../shared/remote-runtime/rpc/local-runtime-rpc-limits'
 
@@ -45,8 +45,8 @@ export class UnixSocketTransport implements RpcTransport {
       return
     }
 
-    if (this.kind === 'unix' && existsSync(this.endpoint)) {
-      rmSync(this.endpoint, { force: true })
+    if (this.kind === 'unix') {
+      await rm(this.endpoint, { force: true })
     }
 
     const server = createServer((socket) => {
@@ -63,7 +63,7 @@ export class UnixSocketTransport implements RpcTransport {
     })
 
     if (this.kind === 'unix') {
-      chmodSync(this.endpoint, 0o600)
+      await chmod(this.endpoint, 0o600)
     }
 
     this.server = server
@@ -89,8 +89,8 @@ export class UnixSocketTransport implements RpcTransport {
       socket.destroy()
     }
     await closePromise
-    if (this.kind === 'unix' && existsSync(this.endpoint)) {
-      rmSync(this.endpoint, { force: true })
+    if (this.kind === 'unix') {
+      await rm(this.endpoint, { force: true })
     }
   }
 

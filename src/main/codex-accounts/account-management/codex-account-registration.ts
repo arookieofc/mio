@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto'
-import { copyFileSync, mkdirSync, rmSync } from 'node:fs'
+import { copyFile, mkdir, rm } from 'node:fs/promises'
 import { join } from 'node:path'
 import { isDefinitiveAbsence } from '../../../shared/errors/definitive-filesystem-absence'
 import {
@@ -49,8 +49,8 @@ type CodexAccountRegistrationDependencies = {
 
 const REAUTH_STAGING_DIR_NAME = '.mio-reauth-login'
 
-function removeStagingHome(stagingHomePath: string): void {
-  rmSync(stagingHomePath, {
+async function removeStagingHome(stagingHomePath: string): Promise<void> {
+  await rm(stagingHomePath, {
     recursive: true,
     force: true,
     maxRetries: WINDOWS_RM_MAX_RETRIES,
@@ -169,11 +169,11 @@ export class CodexAccountRegistration {
     login: (managedHomePath: string) => Promise<void>
   ): Promise<void> {
     const stagingHomePath = join(managedHomePath, REAUTH_STAGING_DIR_NAME)
-    removeStagingHome(stagingHomePath)
-    mkdirSync(stagingHomePath, { recursive: true })
+    await removeStagingHome(stagingHomePath)
+    await mkdir(stagingHomePath, { recursive: true })
     try {
       // Carry forced-workspace and credential-store settings into the login.
-      copyFileSync(join(managedHomePath, 'config.toml'), join(stagingHomePath, 'config.toml'))
+      await copyFile(join(managedHomePath, 'config.toml'), join(stagingHomePath, 'config.toml'))
     } catch (error) {
       if (!isDefinitiveAbsence(error)) {
         throw error
@@ -188,7 +188,7 @@ export class CodexAccountRegistration {
       )
     } finally {
       try {
-        removeStagingHome(stagingHomePath)
+        await removeStagingHome(stagingHomePath)
       } catch (error) {
         console.warn('[codex-accounts] Failed to remove reauthentication staging home:', error)
       }
