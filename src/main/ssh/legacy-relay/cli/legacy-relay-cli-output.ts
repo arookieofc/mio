@@ -9,7 +9,10 @@ import {
   type OrchestrationCheckOutput
 } from '../../../../shared/orchestration/mailbox/orchestration-check-output'
 import type { RpcResponse } from '../../../runtime/rpc/core'
+import { isRecord } from '../../../../shared/validation/is-record'
 import { stringFlag } from './legacy-relay-cli-args'
+
+export { isRecord }
 import type { LegacyRelayCliCall, LegacyRelayCliCaller } from './legacy-relay-cli-caller'
 
 export type CliResult = {
@@ -21,10 +24,6 @@ export type CliResult = {
 type PostOutput =
   | { kind: 'legacy_check_ack'; terminal: string; messageIds: string[]; types?: string[] }
   | { kind: 'legacy_question_ack'; terminal: string; questionId: string; answerMessageId: string }
-
-export function isRecord(value: unknown): value is Record<string, unknown> {
-  return Boolean(value) && typeof value === 'object' && !Array.isArray(value)
-}
 
 function formatError(response: Extract<RpcResponse, { ok: false }>, json: boolean): CliResult {
   return json

@@ -7,6 +7,7 @@ import type {
   BrowserTabShowResult,
   BrowserTabSwitchResult
 } from '../../../shared/browser/runtime/runtime-browser-contracts'
+import { isRecord } from '../../../shared/validation/is-record'
 import { browserUnavailableError } from '../../runtime/browser/installation/runtime-browser-commands-factory'
 import { browserTabCreateClientPageStartsActive } from '../../runtime/browser/tabs/browser-tab-create-publication'
 import {
@@ -291,8 +292,4 @@ function miodProfileLabel(browserProfileId: string): { id: string; label: string
     id: browserProfileId,
     label: browserProfileId === DEFAULT_BROWSER_PROFILE_ID ? 'Default' : browserProfileId
   }
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return Boolean(value && typeof value === 'object' && !Array.isArray(value))
 }

@@ -5,6 +5,7 @@ import {
 import { agentPermissionChoices } from '../../../agent-launch/permissions/tui-agent-permission-choice'
 import { isTuiAgent } from '../../../agent-launch/catalog/tui-agent-config'
 import type { TuiAgent } from '../../../agent-launch/catalog/tui-agent'
+import { isRecord } from '../../../validation/is-record'
 import type {
   ActionChoiceValue,
   ActionModelSelection,
@@ -107,9 +108,7 @@ export function actionModelSelectionChoices(
   }
 }
 
-export function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-}
+export { isRecord }
 
 export function normalizeSourceControlActionLaunchPreferences(
   value: unknown,

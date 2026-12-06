@@ -3,6 +3,7 @@ import { useMemo, useSyncExternalStore } from 'react'
 import { hasBoundedCommentBodyText } from '@/lib/source-control/review/comments/comment-body-submit-state'
 import type { GitHubPRReviewDraftComment } from '../../../../../shared/github/pull-requests/pull-request-types'
 import { createNonSecureContextUuid } from '../../../../../shared/identifiers/non-secure-context-uuid'
+import { isRecord } from '../../../../../shared/validation/is-record'
 
 export type PendingPRReviewCommentInput = Readonly<GitHubPRReviewDraftComment>
 
@@ -20,10 +21,6 @@ const STORAGE_PREFIX = 'mio:pending-pr-review:v1:'
 const EMPTY_COMMENTS: readonly PendingPRReviewComment[] = []
 const commentsByScope = new Map<string, readonly PendingPRReviewComment[]>()
 const { listeners, subscribe } = createVoidListeners()
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return value !== null && typeof value === 'object' && !Array.isArray(value)
-}
 
 function normalizeComment({
   path,

@@ -4,6 +4,9 @@ import {
   toWslDistroUncPath,
   wslMappedDriveFileUrlToLinux
 } from '../../../../shared/wsl-move/wsl-mapped-drive-paths'
+import { isRecord } from '../../../../shared/validation/is-record'
+
+export { isRecord }
 
 export const WSL_MOVE_FREE_TEXT_KEYS: ReadonlySet<string> = new Set([
   'dirtyDraftContent',
@@ -91,10 +94,6 @@ export function createWslMoveStringNormalizer(
     return `${prefix}${rest.replace(/\\/g, '/') || '/'}${suffix}`
   }
   return normalize
-}
-
-export function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
 function escapeRegExp(value: string): string {

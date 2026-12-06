@@ -1,6 +1,7 @@
 import { isDefinitiveAbsence } from '../../../../shared/errors/definitive-filesystem-absence'
 import { JsonTextStructureCapacityError } from '../../../../shared/json-stream/json-text-structure-limit'
 import { NodeFileReadTooLargeError } from '../../../../shared/file-content/node-bounded-file-reader'
+import { isRecord } from '../../../../shared/validation/is-record'
 import { join } from 'node:path'
 import { readAgentStateFileSync, readAgentStateJsonFileSync } from '../agent-state-file-reader'
 import {
@@ -173,10 +174,6 @@ function isStoredRegistrationPromotion(value: unknown): value is CodexRegistrati
     : value.kind === 'field' &&
         typeof value.field === 'string' &&
         (typeof value.raw === 'string' || value.raw === null)
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return !!value && typeof value === 'object' && !Array.isArray(value)
 }
 
 function readStoredMcpServers(stored: string[] | undefined): ReadonlySet<string> {

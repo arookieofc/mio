@@ -1,14 +1,12 @@
 import { normalizeOptionalField } from '../contracts/agent-status-field-normalization'
 import { isNonNegativeSafeInteger as isChildWorkTokenCount } from '../../validation/positive-safe-integer'
+import { isRecord } from '../../validation/is-record'
 
 export { hasOnlyKeys } from '../agent-status-record-keys'
 export { isChildWorkTokenCount }
+export { isRecord }
 
 export const AGENT_CHILD_WORK_ID_MAX_LENGTH = 256
-
-export function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-}
 
 /** A C0 control or DEL: never part of a record's one-line text. */
 function isControlCharCode(code: number): boolean {
