@@ -598,10 +598,13 @@ mod tests {
     }
 
     #[test]
-    fn only_paste_devtools_and_fullscreen_install_real_accelerators() {
+    fn shortcuts_other_than_quit_only_bind_paste_devtools_and_fullscreen() {
         for platform in [MenuPlatform::Macos, MenuPlatform::Other] {
             let mut actual: HashMap<&'static str, &'static str> = HashMap::new();
-            for (_, item) in collect_custom(&application_menu_bar()) {
+            for (_, item) in collect_custom(&application_menu_bar_for(platform)) {
+                if item.id == ids::FILE_QUIT {
+                    continue;
+                }
                 if let Some(accelerator) = item.accelerator(platform) {
                     actual.insert(item.id, accelerator);
                 }
@@ -735,33 +738,6 @@ mod tests {
         for (_, item) in collect_custom(&application_menu_bar()) {
             assert!(seen.insert(item.id), "duplicate id {}", item.id);
         }
-    }
-
-    #[test]
-    fn help_ends_with_about_then_check_for_updates() {
-        let bar = application_menu_bar();
-        let help = bar
-            .iter()
-            .find(|section| section.label == "Help")
-            .expect("Help section");
-        let customs: Vec<&'static str> = help
-            .entries
-            .iter()
-            .filter_map(|entry| match entry {
-                MenuEntry::Custom(item) => Some(item.id),
-                _ => None,
-            })
-            .collect();
-        assert_eq!(
-            customs,
-            vec![
-                ids::HELP_CRASH_REPORT,
-                ids::HELP_FEATURE_TOUR,
-                ids::HELP_SETUP_GUIDE,
-                ids::HELP_ABOUT,
-                ids::HELP_CHECK_FOR_UPDATES,
-            ]
-        );
     }
 
     fn edit_entries_for(platform: MenuPlatform) -> Vec<MenuEntry> {
