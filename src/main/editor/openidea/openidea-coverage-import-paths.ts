@@ -7,7 +7,8 @@ import {
   relativePathInsideRoot
 } from '../../../shared/file-access/cross-platform-path'
 
-const windowsReserved = /^(?:con|prn|aux|nul|com[1-9¹²³]|lpt[1-9¹²³])(?:[. ]|$)/iu
+const windowsReserved =
+  /^(?:con|prn|aux|nul|com[1-9\u00b9\u00b2\u00b3]|lpt[1-9\u00b9\u00b2\u00b3])(?:[. ]|$)/iu
 
 function hasControlOrColon(segment: string): boolean {
   for (let index = 0; index < segment.length; index++) {

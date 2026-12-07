@@ -1,5 +1,10 @@
 import { copyLineDown, insertNewlineAndIndent, isolateHistory } from '@codemirror/commands'
-import { foldedRanges, syntaxTree, syntaxTreeAvailable } from '@codemirror/language'
+import {
+  ensureSyntaxTree,
+  foldedRanges,
+  syntaxTree,
+  syntaxTreeAvailable
+} from '@codemirror/language'
 import {
   EditorSelection,
   Text,
@@ -79,8 +84,9 @@ export const splitEditorLine: StateCommand = ({ state, dispatch }) =>
     }
   })
 
-function lineCommentAt(state: EditorState, line: Line, token: string) {
-  const tree = syntaxTree(state)
+type SourceTree = ReturnType<typeof syntaxTree>
+
+function lineCommentAt(state: EditorState, tree: SourceTree, line: Line, token: string) {
   let node = tree.resolveInner(line.to, -1)
   while (!node.type.isTop) {
     if (
@@ -100,16 +106,16 @@ function lineCommentAt(state: EditorState, line: Line, token: string) {
 
 type JoinEdit = { from: number; to: number; omitSpace: boolean; leftComment: boolean }
 
-function joinAt(state: EditorState, left: Line, right: Line): JoinEdit | null {
+function joinAt(state: EditorState, tree: SourceTree, left: Line, right: Line): JoinEdit | null {
   const a = left.text.trimEnd()
   const b = right.text.trimStart()
   const start = right.to - b.length
   const token = state.languageDataAt<{ line?: string }>('commentTokens', left.to)[0]?.line
-  if (token && !syntaxTreeAvailable(state, right.to)) {
+  if (token && (tree.length < right.to || !syntaxTreeAvailable(state, right.to))) {
     return null
   }
-  const lineComment = token ? lineCommentAt(state, left, token) : null
-  const strip = token && lineComment !== null && lineCommentAt(state, right, token) === start
+  const lineComment = token ? lineCommentAt(state, tree, left, token) : null
+  const strip = token && lineComment !== null && lineCommentAt(state, tree, right, token) === start
   if (lineComment !== null && b && !strip) {
     return null
   }
@@ -147,9 +153,16 @@ export const joinEditorLines: StateCommand = ({ state, dispatch }) => {
     }
   }
 
+  const ordered = [...boundaries].sort((a, b) => a - b)
+  const last = ordered.at(-1)
+  if (last === undefined) {
+    return false
+  }
+  // Even a short document may still be parsing when its first editing command arrives.
+  const tree = ensureSyntaxTree(state, state.doc.line(last + 1).to) ?? syntaxTree(state)
   const edits: JoinEdit[] = []
-  for (const number of [...boundaries].sort((a, b) => a - b)) {
-    const edit = joinAt(state, state.doc.line(number), state.doc.line(number + 1))
+  for (const number of ordered) {
+    const edit = joinAt(state, tree, state.doc.line(number), state.doc.line(number + 1))
     if (!edit) {
       continue
     }

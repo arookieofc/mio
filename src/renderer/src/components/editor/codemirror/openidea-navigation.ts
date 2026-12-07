@@ -87,7 +87,7 @@ export function captureEditorNavigation(view: EditorView): EditorNavigationSourc
     )
   }
   const isCurrent = () => view.state.doc === doc && isOwner()
-  return {
+  const navigation: EditorNavigationSource = {
     workspace,
     viewId: context.viewId,
     isOwner,
@@ -100,6 +100,7 @@ export function captureEditorNavigation(view: EditorView): EditorNavigationSourc
               context,
               isCurrent,
               position,
+              navigation,
               preferCompletion
             )
         : undefined,
@@ -258,4 +259,5 @@ export function captureEditorNavigation(view: EditorView): EditorNavigationSourc
       }
     }
   }
+  return navigation
 }

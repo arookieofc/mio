@@ -23,7 +23,9 @@ function safeName(part: string) {
     part.toLowerCase() !== '.git' &&
     (process.platform !== 'win32' ||
       (!/[:*?"<>|]|[. ]$/.test(part) &&
-        !/^(?:con|prn|aux|nul|com[1-9¹²³]|lpt[1-9¹²³])(?:\.|$)/i.test(part)))
+        !/^(?:con|prn|aux|nul|com[1-9\u00b9\u00b2\u00b3]|lpt[1-9\u00b9\u00b2\u00b3])(?:\.|$)/i.test(
+          part
+        )))
   )
 }
 

@@ -1,5 +1,6 @@
-import { constants, copyFile, cp, link, lstat, mkdtemp, rm } from 'node:fs/promises'
+import { constants, copyFile, link, lstat, mkdtemp, rm } from 'node:fs/promises'
 import { basename, dirname, join } from 'node:path'
+import { copyPath } from '../../../shared/copy-path'
 import { relativePathInsideRoot } from '../../../shared/file-access/cross-platform-path'
 import { isHardLinkUnsupported } from '../hard-link-unsupported-error'
 import { renameLocalPathSerializedByDestination } from '../destination-serialized-local-rename'
@@ -36,7 +37,7 @@ export async function copyWorkspaceEntry(
   const staging = await mkdtemp(join(dirname(destination), '.mio-copy-'))
   const prepared = join(staging, 'entry')
   try {
-    await cp(source, prepared, {
+    await copyPath(source, prepared, {
       recursive: kind === 'directory',
       dereference: false,
       filter: async (path) => {

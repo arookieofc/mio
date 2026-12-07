@@ -12,7 +12,9 @@ import { EditorView } from '@codemirror/view'
 import { useCodeIntelligenceStore } from '@/store/code-intelligence/use-code-intelligence-store'
 import type { CodeIntelBundleContext } from './codemirror-code-intel-bundle'
 import type { OpenIdeaEditorDocument } from './openidea-editor-document'
-import { caretPopupAnchor, triggerCodeAction, wordAtPosition } from './code-navigation-actions'
+import { caretPopupAnchor, wordAtPosition } from './openidea-text-position'
+import { dispatchCodeAction } from './code-navigation-dispatch'
+import type { EditorNavigationSource } from '@/store/code-intelligence/code-intelligence-types'
 import { readCompletionDocumentation, readEditorHover } from './editor-documentation-source'
 
 let nextDocumentationId = 0
@@ -59,6 +61,7 @@ export function requestEditorDocumentation(
   context: CodeIntelBundleContext,
   isCurrent: () => boolean,
   position: { line: number; column: number },
+  navigation: EditorNavigationSource,
   preferCompletion = false
 ): void {
   if (!isCurrent()) {
@@ -99,7 +102,7 @@ export function requestEditorDocumentation(
       openSource:
         completion || !word
           ? undefined
-          : () => triggerCodeAction(view, context, 'definition', offset, anchor)
+          : () => dispatchCodeAction(view, context, 'definition', navigation, offset, anchor)
     }
   })
 }

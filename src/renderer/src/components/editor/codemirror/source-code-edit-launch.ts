@@ -5,7 +5,7 @@ import type {
   SurroundCodeAction
 } from '@/store/code-intelligence/code-intelligence-types'
 import { useCodeIntelligenceStore } from '@/store/code-intelligence/use-code-intelligence-store'
-import { caretPopupAnchor } from './code-navigation-actions'
+import { caretPopupAnchor } from './openidea-text-position'
 import { applySourceCodeEdits, type SourceCodeEdit } from './source-code-edits'
 import { availableSurroundPlans } from './surround-code-edits'
 import { availableUnwrapPlans, type UnwrapCodePlan } from './unwrap-code-edits'
