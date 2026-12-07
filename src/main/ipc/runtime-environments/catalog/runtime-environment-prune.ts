@@ -1,6 +1,11 @@
 import { parseRoutableExecutionHostId } from '../../../../shared/execution-host/execution-host'
+import { readNodeFileWithinLimit } from '../../../../shared/file-content/node-bounded-file-reader'
 import type { EnvironmentPruneResult } from '../../../../shared/rpc-contract/host-management/environment-prune-params'
-import { listEphemeralVmRuntimes } from '../../../../shared/remote-runtime/ephemeral-vm-store/ephemeral-vm-runtime-store'
+import {
+  getEphemeralVmRuntimeStorePath,
+  MAX_EPHEMERAL_VM_RUNTIME_STORE_FILE_BYTES
+} from '../../../../shared/remote-runtime/ephemeral-vm-store/ephemeral-vm-runtime-store'
+import { getEphemeralVmWriteAheadRuntimeStorePath } from '../../../../shared/remote-runtime/ephemeral-vm-store/ephemeral-vm-runtime-write-ahead-store'
 import type { RuntimeStore } from '../../../runtime/construction/runtime-store-contract'
 import { getRuntimeEnvironmentStatusSnapshot } from '../connections/runtime-environment-request-connections'
 import { forgetEnvironmentMetadata } from './runtime-environment-metadata-cleanup'
@@ -18,15 +23,15 @@ export async function pruneOrphanedRuntimeEnvironments(
   userDataPath: string,
   { dryRun = false, environmentId }: RuntimeEnvironmentPruneOptions = {}
 ): Promise<EnvironmentPruneResult> {
-  const saved = await readSavedRuntimeEnvironmentIds(userDataPath)
-  if (!saved) {
+  const [saved, managed] = await Promise.all([
+    readSavedRuntimeEnvironmentIds(userDataPath),
+    environmentId === undefined
+      ? readManagedEphemeralVmEnvironmentIds(userDataPath)
+      : new Set<string>()
+  ])
+  if (!saved || !managed) {
     return { dryRun, unverifiable: true, pruned: [] }
   }
-  const managed = new Set(
-    listEphemeralVmRuntimes(userDataPath).flatMap((runtime) =>
-      runtime.runtimeEnvironmentId ? [runtime.runtimeEnvironmentId] : []
-    )
-  )
   const pruned: EnvironmentPruneResult['pruned'] = []
   for (const hostId of store.getWorkspaceSessionHostIds?.() ?? []) {
     const parsed = parseRoutableExecutionHostId(hostId)
@@ -45,7 +50,7 @@ export async function pruneOrphanedRuntimeEnvironments(
   }
   if (!dryRun) {
     for (const target of pruned) {
-      store.removeWorkspaceSessionHost?.(target.hostId)
+      store.pruneRuntimeWorkspaceSessionHost?.(target.hostId)
       store.setRemoteLayoutSnapshot?.(target.environmentId, null, 'now')
       store.setHostRepoCatalogSnapshot?.(target.environmentId, null)
       store.setPairedPortForwards?.(target.environmentId, null)
@@ -60,6 +65,54 @@ export async function pruneOrphanedRuntimeEnvironments(
     }
   }
   return { dryRun, unverifiable: false, pruned }
+}
+
+async function readManagedEphemeralVmEnvironmentIds(
+  userDataPath: string
+): Promise<Set<string> | null> {
+  const environmentIds = new Set<string>()
+  for (const filePath of [
+    getEphemeralVmRuntimeStorePath(userDataPath),
+    getEphemeralVmWriteAheadRuntimeStorePath(userDataPath)
+  ]) {
+    let raw: string
+    try {
+      raw = (
+        await readNodeFileWithinLimit(filePath, MAX_EPHEMERAL_VM_RUNTIME_STORE_FILE_BYTES)
+      ).buffer.toString('utf8')
+    } catch (error) {
+      if (error instanceof Error && 'code' in error && error.code === 'ENOENT') {
+        continue
+      }
+      return null
+    }
+    try {
+      const parsed: unknown = JSON.parse(raw)
+      if (
+        typeof parsed !== 'object' ||
+        parsed === null ||
+        !('runtimes' in parsed) ||
+        !Array.isArray(parsed.runtimes)
+      ) {
+        return null
+      }
+      for (const entry of parsed.runtimes) {
+        if (typeof entry !== 'object' || entry === null) {
+          return null
+        }
+        if (
+          'runtimeEnvironmentId' in entry &&
+          typeof entry.runtimeEnvironmentId === 'string' &&
+          entry.runtimeEnvironmentId.length > 0
+        ) {
+          environmentIds.add(entry.runtimeEnvironmentId)
+        }
+      }
+    } catch {
+      return null
+    }
+  }
+  return environmentIds
 }
 
 function isOrphanedEnvironment(

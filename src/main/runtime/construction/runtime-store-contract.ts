@@ -69,7 +69,7 @@ export type RuntimeStore = {
   onWorkspaceSessionOperationEnded?: Store['onWorkspaceSessionOperationEnded']
   onStateWritten?: Store['onStateWritten']
   setWorkspaceSession?: Store['setWorkspaceSession']
-  removeWorkspaceSessionHost?: Store['removeWorkspaceSessionHost']
+  pruneRuntimeWorkspaceSessionHost?: Store['pruneRuntimeWorkspaceSessionHost']
   retireSleepingAgentSession?: Store['retireSleepingAgentSession']
   getRemoteLayoutSnapshots?: Store['getRemoteLayoutSnapshots']
   setRemoteLayoutSnapshot?: Store['setRemoteLayoutSnapshot']

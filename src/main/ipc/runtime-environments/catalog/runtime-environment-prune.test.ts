@@ -1,5 +1,5 @@
 import '../../../../shared/remote-runtime/host-store/environment-store-worker-test-fixture'
-import { mkdtempSync } from 'node:fs'
+import { mkdtempSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -107,6 +107,16 @@ describe('pruneOrphanedRuntimeEnvironments', () => {
     }
   })
 
+  it('cleans nothing when the ephemeral VM runtime store cannot be parsed', async () => {
+    writeFileSync(join(userDataPath, 'mio-ephemeral-vm-runtimes.json'), '{not-json')
+
+    const result = await pruneOrphanedRuntimeEnvironments(store.asRuntimeStore(), userDataPath)
+
+    expect(result).toEqual({ dryRun: false, unverifiable: true, pruned: [] })
+    expect(store.hostIds).toContain('runtime:orphan')
+    expect(forgetEnvironmentMetadata).not.toHaveBeenCalled()
+  })
+
   it('clears the named environment even when it is still saved, connected, or a managed VM', async () => {
     for (const environmentId of ['saved', 'live', 'managed']) {
       const result = await pruneOrphanedRuntimeEnvironments(store.asRuntimeStore(), userDataPath, {
@@ -159,8 +169,10 @@ class FakeRuntimeStore {
     return [...this.hostIds]
   }
 
-  removeWorkspaceSessionHost(hostId: string): void {
+  pruneRuntimeWorkspaceSessionHost(hostId: string): boolean {
+    const before = this.hostIds.length
     this.hostIds = this.hostIds.filter((candidate) => candidate !== hostId)
+    return this.hostIds.length !== before
   }
 
   setRemoteLayoutSnapshot(environmentId: string, snapshot: unknown): void {

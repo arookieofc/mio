@@ -2,16 +2,8 @@ import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { KnownRuntimeEnvironmentSchema } from '../../../../shared/remote-runtime/host-catalog/runtime-environments'
-import {
-  configureRemoteRuntimeE2EEV2HostLatch,
-  remoteRuntimeE2EEV2HostLatchStore
-} from '../../../../shared/remote-runtime/e2ee/node/remote-runtime-e2ee-v2-host-latch'
 import { removeTempDirs } from '../../../../shared/testing/remove-temp-dirs.test-support'
-import {
-  forgetEnvironmentMetadata,
-  forgetUnreferencedHostPins
-} from './runtime-environment-metadata-cleanup'
+import { forgetEnvironmentMetadata } from './runtime-environment-metadata-cleanup'
 
 describe('forgetEnvironmentMetadata', () => {
   let userDataPath: string
@@ -45,52 +37,6 @@ describe('forgetEnvironmentMetadata', () => {
   })
 })
 
-describe('forgetUnreferencedHostPins', () => {
-  let userDataPath: string
-  beforeEach(() => {
-    userDataPath = mkdtempSync(join(tmpdir(), 'mio-env-pins-'))
-  })
-  afterEach(async () => {
-    await removeTempDirs([userDataPath])
-  })
-
-  it('unlatches only the pins no remaining saved environment references', () => {
-    configureRemoteRuntimeE2EEV2HostLatch(userDataPath)
-    const latch = remoteRuntimeE2EEV2HostLatchStore()
-    latch.latch('shared-key')
-    latch.latch('removed-only-key')
-
-    forgetUnreferencedHostPins(
-      userDataPath,
-      environment('removed', ['shared-key', 'removed-only-key']),
-      [environment('kept', ['shared-key'])]
-    )
-
-    expect(latch.isLatched('shared-key')).toBe(true)
-    expect(latch.isLatched('removed-only-key')).toBe(false)
-  })
-})
-
 function readJson(path: string): unknown {
   return JSON.parse(readFileSync(path, 'utf8'))
-}
-
-function environment(id: string, publicKeyB64s: readonly string[]) {
-  return KnownRuntimeEnvironmentSchema.parse({
-    id,
-    name: id,
-    createdAt: 1,
-    updatedAt: 1,
-    lastUsedAt: null,
-    runtimeId: null,
-    endpoints: publicKeyB64s.map((publicKeyB64, index) => ({
-      id: `endpoint-${index}`,
-      kind: 'websocket',
-      label: 'WebSocket',
-      endpoint: `ws://127.0.0.1:${1234 + index}`,
-      deviceToken: `token-${index}`,
-      publicKeyB64
-    })),
-    preferredEndpointId: 'endpoint-0'
-  })
 }
