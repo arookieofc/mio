@@ -1,0 +1,51 @@
+id: no-dropped-terminal-orchestration-cli-command-ids
+valid:
+  - |
+    export type OrchestrationCliTarget = {
+      cliCommand: OrchestrationCliCommand
+      runsOnNativeWindows: boolean
+    }
+
+    export function resolveRuntimeTerminalOrchestrationCliTarget(
+      handle: string,
+      source: {
+        resolvePtyId: (handle: string) => string | null | undefined
+        getPty: (ptyId: string) => RuntimePtyWorktreeRecord | undefined
+      }
+    ): OrchestrationCliTarget {
+      return {
+        cliCommand: localOrchestrationCliCommand(),
+        runsOnNativeWindows: process.platform === 'win32'
+      }
+    }
+  - |
+    export const authority = {
+      getTerminalOrchestrationCliTarget(handle: string) {
+        return resolveRuntimeTerminalOrchestrationCliTarget(handle, {
+          resolvePtyId: (handle) => this.resolveLeafForHandle(handle)?.ptyId,
+          getPty: (ptyId) => this.ptysById.get(ptyId)
+        })
+      }
+    }
+  - |
+    const dispatch = {
+      devMode: params.devMode,
+      ...runtime.getTerminalOrchestrationCliTarget(to)
+    }
+    void dispatch
+invalid:
+  - |
+    export function resolveRuntimeTerminalOrchestrationCliCommand(
+      handle: string
+    ): OrchestrationCliCommand {
+      return localOrchestrationCliCommand()
+    }
+  - |
+    export const runtime = {
+      getTerminalOrchestrationCliCommand(handle: string) {
+        return resolveRuntimeTerminalOrchestrationCliCommand(handle, {
+          resolvePtyId: (handle) => this.resolveLeafForHandle(handle)?.ptyId,
+          getPty: (ptyId) => this.ptysById.get(ptyId)
+        })
+      }
+    }
