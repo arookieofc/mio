@@ -18,7 +18,6 @@
 1 src/main/agent-hooks/installation/managed-agent-hook-controls.ts
 1 src/main/agent-hooks/installation/scripts/managed-hook-script-refresh.ts
 6 src/main/agent-hooks/installation/scripts/managed-hook-script-write.ts
-1 src/main/agent-hooks/server/server-opencode-binder.ts
 1 src/main/agent-hooks/wsl-relay/wsl-hook-relay-deps.ts
 3 src/main/agent-hooks/wsl-relay/wsl-hook-relay-launch.ts
 2 src/main/agent-launch/trust/agent-trust-ownership-ledger.ts
@@ -29,7 +28,6 @@
 12 src/main/agent-launch/trust/execution-host-workspace-trust.ts
 3 src/main/ai-vault-search/session-search-child-service.ts
 4 src/main/ai-vault-search/session-search-enablement.ts
-1 src/main/ai-vault-search/worker/session-search-worker-client.ts
 1 src/main/ai-vault/discovery/ai-vault-scan-roots.ts
 1 src/main/ai-vault/discovery/session-scanner-agent-sources.ts
 3 src/main/ai-vault/discovery/session-scanner-roots.ts
@@ -110,7 +108,6 @@
 3 src/main/claude-accounts/sign-in/claude-account-folder.ts
 2 src/main/claude-accounts/sign-in/claude-account-registration.ts
 7 src/main/claude-accounts/sign-in/claude-command-process.ts
-2 src/main/claude-usage/store.ts
 2 src/main/claude-usage/transcript-file-discovery.ts
 13 src/main/claude/agent-view/agent-view-install.ts
 2 src/main/claude/agent-view/agent-view-plugin.ts
@@ -164,8 +161,6 @@
 1 src/main/codex-accounts/runtime-home/wsl/wsl-codex-auth-batch-reader.ts
 2 src/main/codex-accounts/service.ts
 10 src/main/codex-cli/command.ts
-1 src/main/codex-usage/codex-usage-provider.ts
-1 src/main/codex-usage/store.ts
 1 src/main/codex/app-server/codex-app-server-connection.ts
 2 src/main/codex/app-server/codex-app-server-session.ts
 1 src/main/codex/app-server/shared-servers/codex-shared-server-windows-job.ts # the windows-process-tree loader: one cached readFileSync per process (relay addon check)
@@ -262,7 +257,6 @@
 1 src/main/connector-cloud/connector-turn-outbox-file.ts # Windows only: the addon load (realpathSync, once per process) and a sync DACL read per staged file, plus a second after a failed check; I/O is async
 6 src/main/copilot/hook-service.ts
 4 src/main/crash-reporting/capture/appimage-crashpad-handler-exit.ts
-1 src/main/cursor-accounts/status.ts
 6 src/main/cursor/hook-service.ts
 3 src/main/daemon/admission/automatic-work-run-marker-store.ts
 2 src/main/daemon/admission/daemon-process-growth-monitor.ts
@@ -353,8 +347,6 @@
 2 src/main/filesystem/local-file-io/filesystem-path-containment.ts
 7 src/main/filesystem/owner-only-durable-file-write.ts # Windows only: the addon load (realpathSync, once per process) and a sync DACL read per staged file, plus a second after a failed check; I/O is async
 4 src/main/filesystem/rolling-file-backup.ts # stageRollingFileBackup + commit (same sync copy and rename); the staged-copy rmSync moved into removeFileWithWindowsRetry so Windows AV locks are retried
-1 src/main/foreign-sqlite-readers/foreign-sqlite-reader-entry-path.ts
-5 src/main/foreign-sqlite-readers/foreign-sqlite-reader-spawn.ts
 1 src/main/git/command-runner/git-environment/git-ssh-policy-env.ts
 1 src/main/git/command-runner/git-exec-file-sync.ts
 3 src/main/git/command-runner/git-exec-file.ts
@@ -547,8 +539,6 @@
 5 src/main/miod/runtime-launch/miod-profile-preflight.ts
 6 src/main/miod/serve-startup/miod-cli-launcher.ts
 3 src/main/miod/serve-startup/miod-command-startup.ts
-1 src/main/muse-usage/muse-usage-provider.ts
-1 src/main/muse-usage/store.ts
 8 src/main/muse/hook-service.ts
 5 src/main/native-chat/agent-launch/structured-agent-command-resolution.ts
 1 src/main/native-chat/agent-model-catalog/agent-model-catalog-probe-runner.ts
@@ -575,9 +565,6 @@
 2 src/main/observability/index.ts
 4 src/main/observability/local-file-sink.ts
 2 src/main/omp/omp-transcript-import.ts
-1 src/main/opencode-usage/opencode-usage-provider.ts
-1 src/main/opencode-usage/store.ts
-1 src/main/opencode/acp/opencode-acp-connection.ts
 1 src/main/opencode/model-launch/opencode-launch-capabilities.ts
 1 src/main/opencode/model-launch/opencode-launch-model-context.ts
 2 src/main/opencode/opencode-private-server.ts
@@ -725,8 +712,6 @@
 1 src/main/rate-limits/providers/antigravity/antigravity-usage-fetcher.ts
 8 src/main/rate-limits/providers/codex/codex-fetcher.ts
 4 src/main/rate-limits/providers/codex/codex-rpc-rate-limit-probe.ts
-1 src/main/rate-limits/providers/cursor/cursor-auth.ts
-1 src/main/rate-limits/providers/cursor/cursor-fetcher.ts
 1 src/main/rate-limits/providers/grok/grok-fetcher.ts
 1 src/main/rate-limits/providers/muse/muse-usage-fetcher.ts
 2 src/main/rate-limits/providers/opencode-go/opencode-go-api-key-source.ts
@@ -735,7 +720,7 @@
 2 src/main/rate-limits/providers/zcode/zcode-usage-fetcher.ts
 1 src/main/rate-limits/service/service-fetch-targets.ts
 1 src/main/rate-limits/service/service-full-cycle-application.ts
-6 src/main/rate-limits/service/service-full-cycle-preparation.ts
+5 src/main/rate-limits/service/service-full-cycle-preparation.ts
 1 src/main/rate-limits/service/service-inactive-accounts.ts
 1 src/main/rate-limits/service/service-muse-usage-fetch.ts
 3 src/main/rate-limits/service/service-provider-cycles.ts
@@ -748,7 +733,7 @@
 2 src/main/runtime/agent-session/environment/structured-session-child-env.ts
 2 src/main/runtime/agent-session/installation/runtime-structured-agent-host.ts
 3 src/main/runtime/agent-session/installation/structured-agent-runtime-metadata.ts
-2 src/main/runtime/agent-session/installation/structured-agent-runtime-registrations.ts # claudeStructuredLaunchPart now names claudeOwnServerNames (one config lookup per launch with host servers)
+1 src/main/runtime/agent-session/installation/structured-agent-runtime-registrations.ts # claudeStructuredLaunchPart now names claudeOwnServerNames (one config lookup per launch with host servers)
 1 src/main/runtime/agent-session/installation/structured-agent-session-host-assembly.ts
 1 src/main/runtime/agent-session/installation/structured-agent-session-runtime-teardown.ts
 2 src/main/runtime/agent-session/installation/structured-agent-session-runtime.ts
@@ -963,7 +948,6 @@
 1 src/main/text-generation/policies/source-control-read-only-policy.ts
 1 src/main/text-generation/requests/jira-issue-summary-requests.ts
 10 src/main/updater/linux-package/appimage-runtime-identity.ts
-6 src/main/usage/scan-worker/usage-scan-worker-spawn.ts
 1 src/main/webhooks/webhook-call-file.ts
 1 src/main/webhooks/webhook-call-runs.ts
 1 src/main/webhooks/webhook-host-ledger.ts

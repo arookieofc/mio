@@ -11,7 +11,6 @@
 2 src/main/agent-launch/trust/agent-trust-path-canonicalization.ts # moved out of agent-trust-presets.ts (its count dropped by 2) so the Codex trust worker shares it
 8 src/main/agent-launch/trust/agent-trust-presets.ts
 1 src/main/agent-launch/trust/execution-host-workspace-trust.ts
-1 src/main/ai-vault-search/worker/session-search-worker-client.ts
 1 src/main/ai-vault/scan-service/session-scanner-service-spawn.ts
 3 src/main/ai-vault/scanners/omp/omp-session-root.ts # small fixed profile-dir probes mirroring OMP dirs.ts; one readdir + per-profile candidate checks, not a per-file sweep
 6 src/main/amp/hook-service.ts
@@ -105,8 +104,6 @@
 3 src/main/filesystem/file-content-observation.ts # Existing reads/existence checks relocated from observed callers; no new synchronous I/O.
 2 src/main/filesystem/local-file-io/filesystem-path-containment.ts
 2 src/main/filesystem/rolling-file-backup.ts # +1 Windows-only chmod inside the existing sync backup copy: clears the read-only attribute so a later rename over the backup cannot fail (STA-16113)
-1 src/main/foreign-sqlite-readers/foreign-sqlite-reader-entry-path.ts
-1 src/main/foreign-sqlite-readers/foreign-sqlite-reader-spawn.ts
 4 src/main/git/repositories/discovery/repo-detection.ts
 13 src/main/git/repositories/discovery/repo-git-marker-scan.ts
 1 src/main/github/client/check/check-job-log-cache-retention-child.mjs
@@ -276,7 +273,6 @@
 2 src/main/startup/network-compatibility/http1-compatibility-marker.ts
 1 src/main/stats/stats-file-loader.ts
 9 src/main/updater/linux-package/appimage-runtime-identity.ts
-1 src/main/usage/scan-worker/usage-scan-worker-spawn.ts
 2 src/main/webhooks/webhook-host-ledger.ts
 1 src/main/webhooks/webhook-host-newer-agent-hooks.ts # one read of the small newer-agent hooks file per signed-in account, next to the ledger's own read (STA-16837)
 1 src/main/windows/windows-command-paths.ts
