@@ -1,6 +1,4 @@
 import { createHash } from 'node:crypto'
-import { createReadStream } from 'node:fs'
-import { pipeline } from 'node:stream/promises'
 import {
   cp,
   copyFile,
@@ -226,7 +224,7 @@ export async function prepareCodexNiubashBundle() {
       sha256: PACKAGE_SHA256
     })
     const { source, built } = await buildPatchedExecutables(scratch)
-    await pipeline(createReadStream(archive), tar.x({ cwd: staging, strict: true }))
+    await tar.x({ file: archive, cwd: staging, strict: true })
     for (const notice of ['LICENSE', 'NOTICE']) {
       await copyFile(join(source, notice), join(staging, notice))
     }
