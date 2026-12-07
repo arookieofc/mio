@@ -1,0 +1,145 @@
+# A fresh default-terminal seed must consult structured agent launch ownership
+# before creating the surface. Upstream #19123 ("fix(native-chat): stop seeding
+# a stray terminal beside a chat create", 5a46703ce525, 2026-09-06) reached that
+# invariant through a three-iteration squash chain. A native-chat worktree
+# create activates with providesInitialSurface: true -- "I open my own primary
+# surface, don't seed a shell" -- yet the seeding paths still created a bare
+# terminal purely to act as the primary tab. Iteration 1 taught only the
+# activation forwarding (providesInitialSurface -> callerProvidesSurface);
+# iteration 2 found the background creation path (executeWorktreeCreation)
+# still seeded; iteration 3 found the passive watcher effect still
+# auto-created a tab and needed a getStructuredAgentLaunchStatus guard -- "A
+# pending or unanswered chat create owns the surface even before its tab is
+# published." Optional-property omission is TypeScript-legal, so the compiler
+# cannot catch a future seeding path forgetting the ownership consult.
+#
+# The fork carries the fix and generalizes it through two ownership channels.
+# The active channel forwards callerProvidesSurface beyond structured chat to
+# any agent creation (worktree-creation-flow-execute, the initial-tabs planner,
+# the main-process runtime provisioners, and the shared
+# shouldSeedWorktreePrimaryTerminal decision in worktree-initial-terminal-
+# seeding). The passive channel self-consults hasStructuredAgentLaunchInWorktree
+# at exactly three fresh auto-surface entries: use-terminal-startup-
+# activation's seeded createTab (the shouldSeedDefaultSurface green light and
+# the layout-owner create), initial-terminal-seeder's web-runtime bootstrap
+# dispatch, and terminal-tab-create-through-layout-owner's createAsToday
+# fallback. The upstream watcher auto-create site is structurally gone
+# (use-terminal-watcher-effects only syncs parked watchers and delegates to
+# useTerminalStartupActivation). The rule pins the surviving regression shape:
+# a positive call to any of the three seeding entries inside a function that
+# never consults hasStructuredAgentLaunchInWorktree. The negated
+# wake-recovery veto in web-runtime-worktree-terminal-after-wake
+# (!shouldSeedDefaultSurface) stays legal -- it gate-checks rather than seeds
+# -- so only calls under a `!`-negation are excluded; a `void`-discarded
+# fire-and-forget dispatch still requires the consult. ast-grep applies a
+# rule only to files of its own language, so the TSX document below mirrors
+# this one to cover component files; keep them in sync.
+id: no-unowned-default-surface-seed
+language: typescript
+severity: error
+message: |
+  A fresh default-surface terminal seed (shouldSeedDefaultSurface green light,
+  dispatchWebRuntimeInitialTerminalBootstrap, createInitialTerminalThroughLayoutOwner)
+  must run inside a function that consults hasStructuredAgentLaunchInWorktree;
+  a pending or unanswered chat create owns the surface before its tab is
+  published, and without the consult a stray terminal is seeded beside it
+  (upstream #19123). Add the ownership consult to the seeding function.
+note: 'If this seed genuinely owns the surface, add `// ast-grep-ignore: no-unowned-default-surface-seed -- <reason>` above the match.'
+files:
+  - 'src/renderer/**/*.ts'
+  - 'src/renderer/**/*.tsx'
+ignores:
+  - '**/*.test.*'
+  - '**/*.test-fixtures.*'
+  - '**/*.test-support.*'
+rule:
+  all:
+    - any:
+        - pattern: 'shouldSeedDefaultSurface($$$)'
+        - pattern: 'dispatchWebRuntimeInitialTerminalBootstrap($$$)'
+        - pattern: 'createInitialTerminalThroughLayoutOwner($$$)'
+    - not:
+        inside:
+          pattern: '!$_'
+          stopBy: end
+    - not:
+        any:
+          - inside:
+              kind: function_declaration
+              stopBy: end
+              has:
+                stopBy: end
+                pattern: 'hasStructuredAgentLaunchInWorktree($$$)'
+          - inside:
+              kind: function_expression
+              stopBy: end
+              has:
+                stopBy: end
+                pattern: 'hasStructuredAgentLaunchInWorktree($$$)'
+          - inside:
+              kind: arrow_function
+              stopBy: end
+              has:
+                stopBy: end
+                pattern: 'hasStructuredAgentLaunchInWorktree($$$)'
+          - inside:
+              kind: method_definition
+              stopBy: end
+              has:
+                stopBy: end
+                pattern: 'hasStructuredAgentLaunchInWorktree($$$)'
+---
+id: no-unowned-default-surface-seed-tsx
+language: tsx
+severity: error
+message: |
+  A fresh default-surface terminal seed (shouldSeedDefaultSurface green light,
+  dispatchWebRuntimeInitialTerminalBootstrap, createInitialTerminalThroughLayoutOwner)
+  must run inside a function that consults hasStructuredAgentLaunchInWorktree;
+  a pending or unanswered chat create owns the surface before its tab is
+  published, and without the consult a stray terminal is seeded beside it
+  (upstream #19123). Add the ownership consult to the seeding function.
+note: 'If this seed genuinely owns the surface, add `// ast-grep-ignore: no-unowned-default-surface-seed-tsx -- <reason>` above the match.'
+files:
+  - 'src/renderer/**/*.ts'
+  - 'src/renderer/**/*.tsx'
+ignores:
+  - '**/*.test.*'
+  - '**/*.test-fixtures.*'
+  - '**/*.test-support.*'
+rule:
+  all:
+    - any:
+        - pattern: 'shouldSeedDefaultSurface($$$)'
+        - pattern: 'dispatchWebRuntimeInitialTerminalBootstrap($$$)'
+        - pattern: 'createInitialTerminalThroughLayoutOwner($$$)'
+    - not:
+        inside:
+          pattern: '!$_'
+          stopBy: end
+    - not:
+        any:
+          - inside:
+              kind: function_declaration
+              stopBy: end
+              has:
+                stopBy: end
+                pattern: 'hasStructuredAgentLaunchInWorktree($$$)'
+          - inside:
+              kind: function_expression
+              stopBy: end
+              has:
+                stopBy: end
+                pattern: 'hasStructuredAgentLaunchInWorktree($$$)'
+          - inside:
+              kind: arrow_function
+              stopBy: end
+              has:
+                stopBy: end
+                pattern: 'hasStructuredAgentLaunchInWorktree($$$)'
+          - inside:
+              kind: method_definition
+              stopBy: end
+              has:
+                stopBy: end
+                pattern: 'hasStructuredAgentLaunchInWorktree($$$)'
