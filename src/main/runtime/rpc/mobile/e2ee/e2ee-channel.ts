@@ -24,7 +24,7 @@ import {
   trackMobileE2EEOutboundBudgetClose,
   type MobileE2EEOutboundBudgetClose
 } from './mobile-e2ee-outbound-admission'
-import { parseRemoteRuntimeJsonText } from '../../../../../shared/remote-runtime/requests/remote-runtime-request-frames'
+import { parseMobileE2EEHello } from './mobile-e2ee-hello'
 import type { MobileE2EEOutboundMemoryBudget } from './mobile-e2ee-outbound-memory-budget'
 import { MobileE2EEDesktopOutboundOwner } from './mobile-e2ee-desktop-outbound-owner'
 import { createLegacyReplySenders } from './mobile-e2ee-legacy-reply-senders'
@@ -174,24 +174,23 @@ export class E2EEChannel {
   }
 
   private trackDecryptFailure(): void {
-    // A wrong key cannot recover on this socket; closing invokes the client's bounded auth retry.
     if (this.state === 'awaiting_auth') {
-      this.onError(4001, 'Unauthorized')
+      // V2 clients pin desktopPublicKeyB64 in e2ee_ready before sending auth, so a post-ready
+      // decrypt failure before credential evaluation is a corrupt/stale frame, not an auth rejection.
+      if (this.v2Session) {
+        this.onError(4003, 'Decryption failed before authentication')
+      } else {
+        // Legacy e2ee_ready omits the server key; a wrong key cannot recover and invokes auth retry.
+        this.onError(4001, 'Unauthorized')
+      }
     } else if (++this.consecutiveFailures >= MAX_CONSECUTIVE_DECRYPT_FAILURES) {
       this.onError(4003, 'Too many decryption failures')
     }
   }
 
   private handleHello(raw: string): void {
-    let hello: Record<string, unknown>
-    try {
-      const parsed = parseRemoteRuntimeJsonText(raw)
-      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
-        this.onError(4001, 'Invalid handshake message')
-        return
-      }
-      hello = { ...parsed }
-    } catch {
+    const hello = parseMobileE2EEHello(raw)
+    if (!hello) {
       this.onError(4001, 'Invalid handshake message')
       return
     }
