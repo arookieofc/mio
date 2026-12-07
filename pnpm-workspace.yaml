@@ -80,9 +80,26 @@ packageExtensions:
       vfile: ^6.0.0
 
 overrides:
-  dompurify@<3.4.17: 3.4.17
+  dompurify@<3.4.18: 3.4.18
   # Upstream markdown/math packages still require the vulnerable 0.16 line.
   katex@>=0.11.0 <0.18.2: 0.18.10
+  # GHSA-ghv9-86vm-4v8m: command injection on Windows when spawning batch files.
+  cross-spawn@>=7.0.0 <7.1.0: 7.1.2
+  # tar UnpackSync never completes after a failing entry (PEND/UNPEND imbalance).
+  tar@>=7.5.22 <8.0.0: 8.0.5
+
+# glob 13.0.7/minimatch 11.x are semver-incompatible with i18next-cli and eslint, so the
+# config/patches carry these fixes back onto glob@13.0.6 and minimatch@10.2.x instead.
+# The SAFE_FOR_TEMPLATES reparsing bypass has no fix below dompurify 3.5.0; monaco-editor
+# pins 3.2.7, so direct usage pins the 3.4.18 fix and the residual stays tracked here.
+auditConfig:
+  ignoreGhsas:
+    - GHSA-3g3m-2fjr-6pw4
+    - GHSA-c6wh-w8c3-cv3g
+    - GHSA-qxr8-q827-836c
+    - GHSA-c859-jr93-m5j4
+    - GHSA-g3hv-75wg-m249
+    - GHSA-hrxw-jjj6-2g2j
 
 patchedDependencies:
   '@radix-ui/react-collapsible@1.1.20': config/patches/@radix-ui__react-collapsible@1.1.20.patch
