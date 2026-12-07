@@ -123,6 +123,7 @@
     "allow-mio-debug-run-to",
     "allow-mio-debug-step-in-targets",
     "allow-mio-debug-step-in-target",
+    "allow-mio-debug-restart-frame",
     "allow-mio-debug-exception-filters",
     "allow-mio-debug-set-exception-breakpoints",
     "allow-mio-debug-set-function-breakpoints",

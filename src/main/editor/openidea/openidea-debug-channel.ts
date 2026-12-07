@@ -13,6 +13,7 @@ import { runDebugCommand, startDebugAdapter } from './openidea-debug-command'
 type Project = Awaited<ReturnType<typeof acquireOpenIdeaProject>>
 type DebugOwner = { caller: string; worktreeId: string; root: string }
 type Emit = (frame: OpenIdeaDebugFrame) => void
+type PausedThread = { threadId: number; reason: string; sequence: number; restartSent?: boolean }
 const channels = new Map<string, OpenIdeaDebugChannel>()
 const projectChannels = new WeakMap<Project['server'], OpenIdeaDebugChannel>()
 
@@ -21,7 +22,7 @@ export class OpenIdeaDebugChannel {
   readonly delegation = new TaskDebugDelegation(this)
   private readonly history: Extract<OpenIdeaDebugFrame, { kind: 'event' }>[] = []
   private readonly pending = new Set<Promise<unknown>>()
-  private readonly pausedThreads = new Map<number, { threadId: number; reason: string }>()
+  private readonly pausedThreads = new Map<number, PausedThread>()
   private readonly events
   private readonly disconnect
   private listener?: Emit
@@ -47,10 +48,12 @@ export class OpenIdeaDebugChannel {
           return
         }
         const { session, event: debugEvent } = data.data
+        const frame = { kind: 'event' as const, sequence: ++this.sequence, payload: data.data }
         if (debugEvent.kind === 'stopped') {
           this.pausedThreads.set(session, {
             threadId: debugEvent.threadId,
-            reason: debugEvent.reason
+            reason: debugEvent.reason,
+            sequence: frame.sequence
           })
         } else if (debugEvent.kind === 'continued') {
           this.pausedThreads.delete(session)
@@ -58,7 +61,6 @@ export class OpenIdeaDebugChannel {
           this.pausedThreads.delete(session)
           this.tasks.exited(session)
         }
-        const frame = { kind: 'event' as const, sequence: ++this.sequence, payload: data.data }
         if (frame.payload.event.kind === 'output' && frame.payload.event.output.length > 65536) {
           this.history.length = 0
         } else {
@@ -96,7 +98,7 @@ export class OpenIdeaDebugChannel {
   }
 
   static async open(binary: string, owner: DebugOwner) {
-    const held = await acquireOpenIdeaProject(binary, owner.root, owner.caller)
+    const held = await acquireOpenIdeaProject(binary, owner.root, owner.caller, 'debugger')
     if (projectChannels.has(held.server)) {
       held.release()
       throw new Error('A debugger is already connected to this project')
@@ -164,10 +166,13 @@ export class OpenIdeaDebugChannel {
         throw new Error('Debug stream is disconnected')
       }
       const sessions = await this.held.server.invoke<{ id: number }[]>('debug_sessions', {})
-      return sessions.map((session) => ({
-        ...session,
-        stopped: this.pausedThreads.get(session.id) ?? null
-      }))
+      return sessions.map((session) => {
+        const stop = this.pausedThreads.get(session.id)
+        return {
+          ...session,
+          stopped: stop ? { threadId: stop.threadId, reason: stop.reason } : null
+        }
+      })
     }
     return this.runOperation(operation)
   }
@@ -200,12 +205,28 @@ export class OpenIdeaDebugChannel {
         ? this.tasks.prepare(this.held.server, op.tasks, op.watchReadiness === true)
         : op.command === 'start'
           ? this.start(op)
-          : runDebugCommand(this.held.server, this.owner.root, op)
+          : op.command === 'restart_frame'
+            ? this.restartFrame(op)
+            : runDebugCommand(this.held.server, this.owner.root, op)
     this.pending.add(request)
     try {
       return await request
     } finally {
       this.pending.delete(request)
+    }
+  }
+
+  private async restartFrame(op: Extract<OpenIdeaDebugOperation, { command: 'restart_frame' }>) {
+    const paused = this.pausedThreads.get(op.session)
+    if (!paused || paused.sequence !== op.stopSequence || paused.restartSent) {
+      throw new Error('The debugger is no longer paused at this stack frame.')
+    }
+    paused.restartSent = true
+    try {
+      await runDebugCommand(this.held.server, this.owner.root, op)
+    } catch (error) {
+      paused.restartSent = false
+      throw error
     }
   }
 

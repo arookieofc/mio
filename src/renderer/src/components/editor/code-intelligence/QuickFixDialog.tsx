@@ -18,6 +18,7 @@ import { WorkspaceEditFileList } from './WorkspaceEditFileList'
 
 export function QuickFixDialog({ request }: { request: EditorQuickFixRequest }) {
   const t = useTranslate()
+  const refactor = request.scope === 'refactor'
   const [attempt, refresh] = useState(0)
   const [list, setList] = useState<EditorQuickFixList>()
   const [selection, select] = useState<{ title: string; preview: EditorQuickFixPreview }>()
@@ -81,14 +82,21 @@ export function QuickFixDialog({ request }: { request: EditorQuickFixRequest }) 
     >
       <DialogContent size="list" phoneSheet scrollable showCloseButton>
         <DialogHeader>
-          <DialogTitle>{t('ideFix.title', 'Quick Fix')}</DialogTitle>
+          <DialogTitle>
+            {refactor ? t('ideRefactor.title', 'Refactor…') : t('ideFix.title', 'Quick Fix')}
+          </DialogTitle>
           <DialogDescription>
-            {selection?.title ?? t('ideFix.choose', 'Choose a fix to preview its file edits.')}
+            {selection?.title ??
+              (refactor
+                ? t('ideRefactor.choose', 'Choose a refactoring to preview its file edits.')
+                : t('ideFix.choose', 'Choose a fix to preview its file edits.'))}
           </DialogDescription>
         </DialogHeader>
         {!list && !error && (
           <p role="status" className="text-sm text-muted-foreground">
-            {t('ideFix.loading', 'Looking for fixes…')}
+            {refactor
+              ? t('ideRefactor.loading', 'Looking for refactorings…')
+              : t('ideFix.loading', 'Looking for fixes…')}
           </p>
         )}
         {list &&
@@ -121,7 +129,9 @@ export function QuickFixDialog({ request }: { request: EditorQuickFixRequest }) 
             </div>
           ) : (
             <p role="status" className="text-sm text-muted-foreground">
-              {t('ideFix.none', 'No quick fixes at this location.')}
+              {refactor
+                ? t('ideRefactor.none', 'No extraction or inline refactoring here.')
+                : t('ideFix.none', 'No quick fixes at this location.')}
             </p>
           ))}
         {selection && (
@@ -130,11 +140,14 @@ export function QuickFixDialog({ request }: { request: EditorQuickFixRequest }) 
               <p className="text-xs text-muted-foreground">
                 {t(
                   'ideFix.textEdits',
-                  'This fix also includes a command. Applying the preview changes only the listed text.'
+                  'This fix also includes a command. Apply runs the listed edits without running the command.'
                 )}
               </p>
             )}
-            <WorkspaceEditFileList files={selection.preview.files} />
+            <WorkspaceEditFileList
+              files={selection.preview.files}
+              steps={selection.preview.steps}
+            />
             {phase !== 'preview' && (
               <p role="status" className="text-sm">
                 {phase === 'undone'
@@ -181,7 +194,9 @@ export function QuickFixDialog({ request }: { request: EditorQuickFixRequest }) 
         )}
         {((selection && phase === 'preview') || error) && !selection?.preview.awaitingReceipt && (
           <Button size="sm" variant="ghost" disabled={busy} onClick={() => refresh((n) => n + 1)}>
-            {t('ideFix.reload', 'Refresh quick fixes')}
+            {refactor
+              ? t('ideRefactor.reload', 'Refresh refactorings')
+              : t('ideFix.reload', 'Refresh quick fixes')}
           </Button>
         )}
       </DialogContent>

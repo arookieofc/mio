@@ -18,6 +18,7 @@ import {
 import { documentFolderAccess } from '@/lib/files/access/local-file-access'
 import { contentRekeyOutcome } from '@/runtime/workspace-layout/intents/layout-owner-content-rekeys'
 import { MIO_LAYOUT_OWNER_IS_MAIN } from '../../../../../shared/workspace-layout/layout-owner-switch'
+import { moveEditorBookmarks } from '@/lib/editor/bookmarks/editor-bookmark-workspace'
 
 let moveOperationCounter = 0
 
@@ -30,6 +31,7 @@ export async function executeOpenEditorPathMove(args: {
   worktreePath: string
   /** The moved file is a user-named document: main allows any destination, and the move back. */
   documentScoped?: boolean
+  assertCurrent?: () => void
   mutation?: { forward: () => Promise<void>; rollback: () => Promise<void> }
 }): Promise<void> {
   const { context, fromPath, toPath, worktreeId, worktreePath } = args
@@ -38,7 +40,8 @@ export async function executeOpenEditorPathMove(args: {
       context,
       from,
       to,
-      args.documentScoped ? documentFolderAccess(from) : undefined
+      args.documentScoped ? documentFolderAccess(from) : undefined,
+      args.assertCurrent
     )
   const operationId = `editor-move-${(moveOperationCounter += 1)}`
 
@@ -133,6 +136,8 @@ export async function executeOpenEditorPathMove(args: {
           : base
       )
     }
+
+    moveEditorBookmarks(context, worktreeId, worktreePath, fromPath, toPath)
 
     // Close old mirrored host tabs after local rekey; close intent prevents snapshots resurrecting the old path.
     for (const file of mirroredAffected) {

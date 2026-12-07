@@ -1,6 +1,7 @@
 import { useAppStore } from '@/store/index'
 import { getFileExplorerOperationOwner } from '../navigation/file-explorer-operation-owner'
 import type { DirCache, FileExplorerTreeRefreshOptions } from './file-explorer-types'
+import { normalizeDirEntryOrder } from '../../../../../../shared/file-listing/file-name-sort'
 
 // Bounds what Files keeps for workspaces it is not showing: the few most recent, listings only.
 const MAX_WORKTREE_SNAPSHOTS = 4
@@ -58,12 +59,12 @@ export function fileExplorerTreeOwner(
   if (!worktreePath) {
     return null
   }
-  // Followed folder links survive rereads, so a tree listed under the other setting is not reused.
-  const followSymlinks = useAppStore.getState().settings?.followSymlinkedDirectories ?? false
+  const { settings } = useAppStore.getState()
   return {
     key: JSON.stringify([
       fileExplorerWorktreeSnapshotKey(worktreeId, worktreePath),
-      followSymlinks
+      settings?.followSymlinkedDirectories ?? false,
+      normalizeDirEntryOrder(settings?.fileExplorerOrder)
     ]),
     rootPath: worktreePath
   }

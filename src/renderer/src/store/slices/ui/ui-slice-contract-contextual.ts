@@ -50,6 +50,7 @@ export type UISliceContextual = {
     | 'project-run'
     | 'project-problems'
     | 'project-tools'
+    | 'editor-bookmarks'
     | 'worktree-palette'
     | 'workspace-cleanup'
     | 'project-added'

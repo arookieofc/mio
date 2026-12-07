@@ -187,7 +187,7 @@ export function CodeRenamePopover({
           {error}
         </p>
       )}
-      {preview && <WorkspaceEditFileList files={preview.files} />}
+      {preview && <WorkspaceEditFileList files={preview.files} steps={preview.steps} />}
     </div>
   )
 }

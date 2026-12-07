@@ -1,25 +1,4 @@
-import {
-  createNormalizedPathInsideOrEqualMatcher,
-  normalizeRuntimePathForComparison
-} from '../../../../../../shared/file-access/cross-platform-path'
 import type { TreeNode } from '../tree/file-explorer-types'
-
-// Delete selected ancestors only; separate descendant requests would race missing paths and report spurious errors.
-export function selectDeletionRoots(nodes: TreeNode[]): TreeNode[] {
-  const directories = nodes
-    .filter((node) => node.isDirectory)
-    .map((node) => ({
-      node,
-      matches: createNormalizedPathInsideOrEqualMatcher(node.path)
-    }))
-  if (directories.length === 0) {
-    return [...nodes]
-  }
-  return nodes.filter((node) => {
-    const candidate = normalizeRuntimePathForComparison(node.path)
-    return !directories.some((other) => other.node !== node && other.matches(candidate))
-  })
-}
 
 type RunBatchDeletionParams = {
   roots: TreeNode[]

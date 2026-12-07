@@ -34,6 +34,7 @@ export const codeMirrorHistoryCache = new Map<
     doc: Text
     selection: EditorSelection
     history: unknown
+    workspaceHistoryMarkers?: ReadonlySet<string>
   }
 >()
 

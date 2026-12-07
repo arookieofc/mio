@@ -31,6 +31,8 @@ import { editorTabFileAccess, isClientLocalReadOnlyTab } from '@/lib/files/acces
 import { placeAbsoluteTab } from '../file-ownership/absolute-tab-placement'
 import type { RuntimeFileReadArgs } from '@/runtime/files/runtime-file-client-types'
 import { stampCleanTabDiskBaseline } from '../external-changes/editor-clean-tab-disk-baseline'
+import { isOpenIdeaLibraryPath } from '../../../../../shared/editor/openidea-library-path'
+import { readEditorLibrarySource } from './editor-library-source-read'
 import {
   applyEditorFileLoadFailure,
   getEditorFileLoadFailureContent
@@ -80,15 +82,20 @@ export function useEditorPanelFileContentLoader({
         }
       }
       try {
-        const resolvedConnectionId = getConnectionIdForFile(worktreeId ?? null, filePath)
-        const connectionId = resolvedConnectionId ?? undefined
         const liveAtStart = useAppStore.getState().openFiles.find((file) => file.id === id)
         const restoredOpenFile = liveAtStart ?? openFilesRef.current.find((file) => file.id === id)
         requestedFile = restoredOpenFile
         requiredLive = liveAtStart !== undefined
-        if (restoredOpenFile && restoredOpenFile.filePath !== filePath) {
+        if (restoredOpenFile && !matchesRequest(restoredOpenFile)) {
           return
         }
+        if (isOpenIdeaLibraryPath(filePath)) {
+          const content = await readEditorLibrarySource(restoredOpenFile)
+          setFileContents((prev) => (requestCurrent() ? { ...prev, [id]: content } : prev))
+          return
+        }
+        const resolvedConnectionId = getConnectionIdForFile(worktreeId ?? null, filePath)
+        const connectionId = resolvedConnectionId ?? undefined
         const isLiveTailLogTab =
           restoredOpenFile?.readOnly === true && restoredOpenFile.liveTail === true
         // Client-local tabs must not inherit workspace SSH/runtime ownership; explicit stamps still route.
@@ -190,9 +197,6 @@ export function useEditorPanelFileContentLoader({
               readConnectionId = undefined
             }
           }
-        }
-        if (restoredOpenFile && !matchesRequest(restoredOpenFile)) {
-          return
         }
         acquisition =
           liveAtStart && !isClientLocalTab

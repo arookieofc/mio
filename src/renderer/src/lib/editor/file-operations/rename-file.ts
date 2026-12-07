@@ -11,6 +11,7 @@ import {
 import type { FileExplorerOperationOwner } from '@/components/right-sidebar/file-explorer/tree/file-explorer-types'
 import { translate } from '@/i18n/i18n'
 import { runKeyedSerializedOperation } from '../../../../../shared/concurrency/keyed-serialized-operations'
+import { parentDirForWatchPath } from '@/components/right-sidebar/file-explorer/watching/file-explorer-watch-path'
 import { extractIpcErrorMessage } from '../../../../../shared/errors/ipc-error-message'
 
 export { extractIpcErrorMessage }
@@ -38,15 +39,16 @@ export async function moveFileOnDisk(args: {
   confirmRefactor: ConfirmationDialogContextValue
   refreshDir?: (dirPath: string) => Promise<void>
   documentScoped?: boolean
-}): Promise<void> {
+}): Promise<'moved' | 'cancelled'> {
   const { from, to, worktreeId, worktreePath, guard, documentScoped, refreshDir } = args
   const refresh = async () => {
     if (refreshDir) {
-      await Promise.all([...new Set([dirname(from), dirname(to)])].map((dir) => refreshDir(dir)))
+      const parents = new Set([parentDirForWatchPath(from), parentDirForWatchPath(to)])
+      await Promise.all([...parents].map((dir) => refreshDir(dir)))
     }
   }
   // A multi-file drop may rewrite the same importer more than once. Preview each move after the preceding commit.
-  await runKeyedSerializedOperation(
+  return runKeyedSerializedOperation(
     pendingMoves,
     JSON.stringify([worktreeId, guard.route]),
     async () => {
@@ -65,7 +67,7 @@ export async function moveFileOnDisk(args: {
               guard.assertCurrent
             )
       if (refactor === 'cancelled') {
-        return
+        return 'cancelled'
       }
       const move = async (forward: boolean) => {
         guard.assertCurrent()
@@ -76,7 +78,8 @@ export async function moveFileOnDisk(args: {
           toPath: forward ? to : from,
           worktreeId,
           worktreePath,
-          documentScoped
+          documentScoped,
+          assertCurrent: guard.assertCurrent
         })
       }
       await move(true)
@@ -86,6 +89,7 @@ export async function moveFileOnDisk(args: {
       }
       commitFileExplorerOp({ undo: () => replay(false), redo: () => replay(true) })
       await refresh()
+      return 'moved'
     }
   )
 }

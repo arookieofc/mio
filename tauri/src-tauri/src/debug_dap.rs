@@ -669,6 +669,20 @@ pub async fn mio_debug_step_in_target(
 }
 
 #[tauri::command]
+pub async fn mio_debug_restart_frame(
+    state: State<'_, DebugDapState>,
+    session: u64,
+    frame_id: i64,
+) -> Result<(), String> {
+    map_err(
+        state
+            .manager
+            .restart_frame(session_id(session)?, frame_id)
+            .await,
+    )
+}
+
+#[tauri::command]
 pub fn mio_debug_exception_filters(
     state: State<'_, DebugDapState>,
 ) -> Result<Vec<SessionExceptionFilters>, String> {

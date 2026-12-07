@@ -99,7 +99,12 @@ export function caretPopupAnchor(view: EditorView, pos?: number): { x: number; y
   return { x: box.left + 32, y: box.top + 32 }
 }
 
-export type CodeActionKind = CodeGotoKind | 'references' | 'rename' | 'outline'
+export type CodeActionKind =
+  | CodeGotoKind
+  | 'references'
+  | 'rename'
+  | 'outline'
+  | 'previewDefinition'
 
 export function triggerCodeAction(
   view: EditorView,
@@ -158,8 +163,7 @@ export function triggerCodeAction(
     })
     return
   }
-  void store.runGoto({
-    kind: action,
+  const params = {
     navigation,
     filePath: ctx.filePath,
     workspaceRoot: ctx.workspaceRoot,
@@ -169,7 +173,12 @@ export function triggerCodeAction(
     column,
     word,
     anchor
-  })
+  }
+  if (action === 'previewDefinition') {
+    void store.previewDefinition(params)
+  } else {
+    void store.runGoto({ ...params, kind: action })
+  }
 }
 
 export function runCodeEditorClipboardCommand(

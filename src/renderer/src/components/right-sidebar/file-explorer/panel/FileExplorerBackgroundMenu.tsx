@@ -1,14 +1,16 @@
 import { preventSecondaryMenuSelection } from '@/components/ui/prevent-secondary-menu-selection'
 import React, { useEffect } from 'react'
-import { FilePlus, FolderPlus } from 'lucide-react'
+import { ClipboardPaste, FilePlus, FolderPlus } from 'lucide-react'
 import { CLOSE_ALL_CONTEXT_MENUS_EVENT } from '@/lib/overlay-interaction/close-all-context-menus'
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuShortcut,
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu'
 import { useTranslate } from '@/i18n/use-translate'
+import { useOptionalShortcutLabel } from '@/lib/keyboard/useShortcutLabel'
 
 /** Targets creation and paste at the displayed directory while keeping workspace operations rooted at the worktree. */
 export function FileExplorerBackgroundMenu({
@@ -17,7 +19,8 @@ export function FileExplorerBackgroundMenu({
   point,
   worktreePath,
   displayDepth = 0,
-  onStartNew
+  onStartNew,
+  onPasteFiles
 }: {
   open: boolean
   onOpenChange: (open: boolean) => void
@@ -25,8 +28,10 @@ export function FileExplorerBackgroundMenu({
   displayDepth?: number
   worktreePath: string
   onStartNew: (type: 'file' | 'folder', dir: string, depth: number) => void
+  onPasteFiles?: () => void
 }): React.JSX.Element {
   const t = useTranslate()
+  const pasteShortcut = useOptionalShortcutLabel('fileExplorer.pasteFiles')
   useEffect(() => {
     const close = (): void => onOpenChange(false)
     window.addEventListener(CLOSE_ALL_CONTEXT_MENUS_EVENT, close)
@@ -58,6 +63,13 @@ export function FileExplorerBackgroundMenu({
           <FolderPlus />
           {t('auto.components.right.sidebar.FileExplorerBackgroundMenu.3b5e2dcb8d', 'New Folder')}
         </DropdownMenuItem>
+        {onPasteFiles && (
+          <DropdownMenuItem onSelect={() => onPasteFiles()}>
+            <ClipboardPaste />
+            {t('fileExplorerPaste.action', 'Paste Files')}
+            {pasteShortcut && <DropdownMenuShortcut>{pasteShortcut}</DropdownMenuShortcut>}
+          </DropdownMenuItem>
+        )}
       </DropdownMenuContent>
     </DropdownMenu>
   )

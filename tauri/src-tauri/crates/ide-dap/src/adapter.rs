@@ -370,13 +370,37 @@ pub type BoxWriter = Box<dyn AsyncWrite + Unpin + Send>;
 pub struct AdapterIo {
     pub reader: BoxReader,
     pub writer: BoxWriter,
-    pub child: Option<Child>,
+    pub child: Option<AdapterProcess>,
     /// TCP port of a server-mode adapter; child sessions (`startDebugging`) connect to it again.
     pub port: Option<u16>,
     /// Recent stderr lines of the adapter process, for error messages.
     pub stderr: Arc<parking_lot::Mutex<Vec<String>>>,
     /// (category, line) printed by the debuggee when it shares the adapter's stdio.
     pub program_output: Option<ProgramOutput>,
+}
+
+/// Owns cleanup before TCP startup, including when the launch future is discarded.
+pub struct AdapterProcess {
+    child: Child,
+    owns_group: bool,
+}
+
+impl AdapterProcess {
+    pub(crate) fn id(&self) -> Option<u32> {
+        self.child.id()
+    }
+}
+
+impl Drop for AdapterProcess {
+    fn drop(&mut self) {
+        if (cfg!(windows) || self.owns_group)
+            && let Some(pid) = self.child.id()
+        {
+            // On Windows the adapter may be a .cmd launcher waiting for its Node child.
+            ide_core::process::kill_tree_of(pid);
+        }
+        let _ = self.child.start_kill();
+    }
 }
 
 pub type ProgramOutput = tokio::sync::mpsc::UnboundedReceiver<(&'static str, String)>;
@@ -535,21 +559,23 @@ async fn spawn_adapter(
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
         .kill_on_drop(true);
-    let mut child =
-        cmd.spawn().map_err(|e| IdeError::unavailable(format!("failed to start {}: {e}", binary.display())))?;
+    let mut child = AdapterProcess {
+        child: cmd.spawn().map_err(|e| IdeError::unavailable(format!("failed to start {}: {e}", binary.display())))?,
+        owns_group: spec.adapter == "rdbg",
+    };
     let (program_sink, program_output) = if SHARES_STDIO.contains(&spec.adapter.as_str()) {
         let (tx, rx) = tokio::sync::mpsc::unbounded_channel();
         (Some(tx), Some(rx))
     } else {
         (None, None)
     };
-    if let Some(err) = child.stderr.take() {
+    if let Some(err) = child.child.stderr.take() {
         pump_lines(err, spec.adapter.clone(), stderr.clone(), program_sink.clone().map(|tx| (tx, "stderr")));
     }
     match port {
         None => {
-            let stdin = child.stdin.take().ok_or_else(|| IdeError::internal("adapter stdin unavailable"))?;
-            let stdout = child.stdout.take().ok_or_else(|| IdeError::internal("adapter stdout unavailable"))?;
+            let stdin = child.child.stdin.take().ok_or_else(|| IdeError::internal("adapter stdin unavailable"))?;
+            let stdout = child.child.stdout.take().ok_or_else(|| IdeError::internal("adapter stdout unavailable"))?;
             Ok(AdapterIo {
                 reader: Box::new(stdout),
                 writer: Box::new(stdin),
@@ -560,18 +586,12 @@ async fn spawn_adapter(
             })
         }
         Some(port) => {
-            if let Some(out) = child.stdout.take() {
+            if let Some(out) = child.child.stdout.take() {
                 pump_lines(out, spec.adapter.clone(), stderr.clone(), program_sink.map(|tx| (tx, "stdout")));
             }
-            let stream = match connect_with_retries(LOOPBACK, port, Some(&mut child), start_timeout).await {
+            let stream = match connect_with_retries(LOOPBACK, port, Some(&mut child.child), start_timeout).await {
                 Ok(s) => s,
                 Err(e) => {
-                    if spec.adapter == "rdbg"
-                        && let Some(pid) = child.id()
-                    {
-                        ide_core::process::kill_tree_of(pid);
-                    }
-                    let _ = child.start_kill();
                     let tail = stderr.lock().join("\n");
                     return Err(if tail.is_empty() {
                         e

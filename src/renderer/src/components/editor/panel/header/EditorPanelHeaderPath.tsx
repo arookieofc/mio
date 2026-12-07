@@ -67,6 +67,9 @@ export function EditorPanelHeaderPath({
       <div
         className="editor-header-path-row"
         onContextMenuCapture={(event) => {
+          if (isVirtualEditorTab) {
+            return
+          }
           event.preventDefault()
           window.dispatchEvent(new Event(CLOSE_ALL_CONTEXT_MENUS_EVENT))
           setPathMenuPoint({ x: event.clientX, y: event.clientY })

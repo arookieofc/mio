@@ -14,6 +14,7 @@ import { folderRelativePathToIncludeGlob } from '../content-search/file-search-i
 import type { InlineInput } from './file-explorer-inline-input-row'
 import type { TreeNode } from '../tree/file-explorer-types'
 import { useFileDuplicate } from './useFileDuplicate'
+import type { ExplorerClipboardCommands } from '../selection/file-explorer-clipboard-keys'
 import { useFileExplorerKeys } from '../selection/useFileExplorerKeys'
 import type { LocalPathOpenOwner } from '@/lib/files/os-open/local-path-open-guard'
 
@@ -41,6 +42,7 @@ type UseFileExplorerNodeCommandsParams = {
   toggleDir: (worktreeId: string, dirPath: string) => void
   scrollToIndex: (index: number) => void
   pathOwner: LocalPathOpenOwner
+  clipboard?: ExplorerClipboardCommands
 }
 
 type UseFileExplorerNodeCommandsResult = {
@@ -73,7 +75,8 @@ export function useFileExplorerNodeCommands({
   handleClick,
   toggleDir,
   scrollToIndex,
-  pathOwner
+  pathOwner,
+  clipboard
 }: UseFileExplorerNodeCommandsParams): UseFileExplorerNodeCommandsResult {
   const collapseDirSubtree = useAppStore((s) => s.collapseDirSubtree)
   const openModal = useAppStore((s) => s.openModal)
@@ -107,7 +110,8 @@ export function useFileExplorerNodeCommands({
     requestDeleteAll,
     scrollToIndex,
     activeWorktreeId,
-    pathOwner
+    pathOwner,
+    clipboard
   })
 
   // Delete the multi-selection only when the context-menu target belongs to it.

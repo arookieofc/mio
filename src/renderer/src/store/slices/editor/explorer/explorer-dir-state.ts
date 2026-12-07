@@ -5,6 +5,7 @@ export type ExplorerDirState = {
   expandedDirs: Record<string, Set<string>>
   collapseAllDirs: (worktreeId: string) => void
   collapseDirSubtree: (worktreeId: string, dirPath: string) => void
+  expandDirs: (worktreeId: string, dirPaths: readonly string[]) => void
   toggleDir: (worktreeId: string, dirPath: string) => void
   pendingExplorerReveal: {
     worktreeId: string
@@ -45,6 +46,17 @@ export function createExplorerDirState(set: EditorSet, _get: EditorGet): Explore
           return s
         }
         return { expandedDirs: { ...s.expandedDirs, [worktreeId]: next } }
+      }),
+    expandDirs: (worktreeId, dirPaths) =>
+      set((s) => {
+        const current = s.expandedDirs[worktreeId]
+        const next = new Set(current)
+        for (const dirPath of dirPaths) {
+          next.add(dirPath)
+        }
+        return next.size === (current?.size ?? 0)
+          ? s
+          : { expandedDirs: { ...s.expandedDirs, [worktreeId]: next } }
       }),
     toggleDir: (worktreeId, dirPath) =>
       set((s) => {

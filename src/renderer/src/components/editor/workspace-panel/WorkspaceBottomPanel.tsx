@@ -1,5 +1,5 @@
 import { Suspense, useId, useSyncExternalStore } from 'react'
-import { ChevronDown, ListChecks, SquareTerminal, Play } from 'lucide-react'
+import { ChevronDown, ListChecks, ListTodo, SquareTerminal, Play, SearchCode } from 'lucide-react'
 import { lazyWithRetry } from '@/app-shell/startup/lazy-with-retry'
 import { getActiveExecutionHostIdForWorktree } from '@/lib/workspace/ownership/unified-tab-host-ownership'
 import { useAppStore } from '@/store'
@@ -10,7 +10,7 @@ import {
   hideWorkspacePanel,
   showWorkspacePanel,
   useWorkspacePanel,
-  workspacePanelRevision
+  workspacePanelRegistration
 } from './workspace-panel-state'
 
 const RunWorkspace = lazyWithRetry(() =>
@@ -19,7 +19,9 @@ const RunWorkspace = lazyWithRetry(() =>
 const WorkspaceProblems = lazyWithRetry(() =>
   import('../problems/ProjectProblemsDialog').then((m) => ({ default: m.WorkspaceProblems }))
 )
+const WorkspaceReferences = lazyWithRetry(() => import('../references/WorkspaceReferences'))
 const WorkspaceTerminal = lazyWithRetry(() => import('./WorkspacePanelTerminal'))
+const WorkspaceTodoPanel = lazyWithRetry(() => import('../todo/WorkspaceTodoPanel'))
 
 export default function WorkspaceBottomPanel() {
   const t = useTranslate()
@@ -28,9 +30,10 @@ export default function WorkspaceBottomPanel() {
   const hostId = useAppStore(
     (s) => s.activeWorktreeId && getActiveExecutionHostIdForWorktree(s, s.activeWorktreeId)
   )
-  const revision = useSyncExternalStore(onRuntimeEnvironmentRevisionsPublished, () =>
-    workspacePanelRevision(hostId || undefined)
+  const registration = useSyncExternalStore(onRuntimeEnvironmentRevisionsPublished, () =>
+    workspacePanelRegistration(hostId || undefined)
   )
+  const revision = registration?.revision
   const request = useWorkspacePanel((s) => s.request)
   if (!worktreeId || !hostId) {
     return null
@@ -38,20 +41,22 @@ export default function WorkspaceBottomPanel() {
   const current =
     request?.worktreeId === worktreeId &&
     request.hostId === hostId &&
-    request.pairingRevision === revision
+    request.pairingRegistration === registration
       ? request
       : null
   const views = [
     { id: 'terminal', label: t('workspacePanel.terminal', 'Terminal'), icon: SquareTerminal },
     { id: 'project-problems', label: t('workspacePanel.problems', 'Problems'), icon: ListChecks },
-    { id: 'project-run', label: t('workspacePanel.output', 'Task output'), icon: Play }
+    { id: 'project-run', label: t('workspacePanel.output', 'Task output'), icon: Play },
+    { id: 'references', label: t('ideReferences.panel', 'References'), icon: SearchCode },
+    { id: 'todo', label: t('workspaceTodo.panel', 'TODO'), icon: ListTodo }
   ] as const
   return (
     <section
       className="flex min-h-0 shrink-0 flex-col border-t border-border bg-card"
       data-workspace-bottom-panel=""
     >
-      <div className="flex min-w-0 items-center gap-1 px-2 py-0.5">
+      <div className="flex min-w-0 flex-wrap items-center gap-1 px-2 py-0.5">
         {views.map(({ id, label, icon: Icon }) => (
           <Button
             key={id}
@@ -94,6 +99,10 @@ export default function WorkspaceBottomPanel() {
           <Suspense fallback={null}>
             {current.view === 'terminal' ? (
               <WorkspaceTerminal request={current} />
+            ) : current.view === 'references' ? (
+              <WorkspaceReferences request={current} />
+            ) : current.view === 'todo' ? (
+              <WorkspaceTodoPanel request={current} />
             ) : (
               <div className="px-3 py-2">
                 {current.view === 'project-run' ? (

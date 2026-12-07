@@ -53,7 +53,8 @@ import {
 const editorDialogs = new Map([
   ['project-tools', lazy(() => import('../components/editor/tools/ProjectToolsDialog'))],
   ['project-run', lazy(() => import('../components/editor/run/ProjectRunDialog'))],
-  ['project-problems', lazy(() => import('../components/editor/problems/ProjectProblemsDialog'))]
+  ['project-problems', lazy(() => import('../components/editor/problems/ProjectProblemsDialog'))],
+  ['editor-bookmarks', lazy(() => import('../components/editor/bookmarks/EditorBookmarksDialog'))]
 ])
 const QuickOpen = lazy(() => import('../components/file-actions/quick-open/QuickOpen'))
 const WorkspaceCleanupDialog = lazy(

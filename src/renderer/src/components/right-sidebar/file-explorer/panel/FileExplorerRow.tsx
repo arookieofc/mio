@@ -4,7 +4,7 @@ import { ContextMenu, ContextMenuTrigger } from '@/components/ui/context-menu'
 import { cn } from '@/lib/class-names'
 import { WorkspaceFileIcon } from '@/components/WorkspaceFileIcon'
 import { FileExplorerIndentGuides } from '../../FileExplorerIndentGuides'
-import { getFileExplorerRowPadding } from '../../file-explorer-row-layout'
+import { FILE_EXPLORER_ROW_HEIGHT, getFileExplorerRowPadding } from '../../file-explorer-row-layout'
 import {
   encodeWorkspaceFilePaths,
   WORKSPACE_FILE_PATH_MIME,
@@ -22,15 +22,23 @@ import type { RuntimeFileOperationArgs } from '@/runtime/files/runtime-file-clie
 import { createMultiSelectDragGhost } from '../mutations/file-explorer-multi-drag-image'
 import { FileExplorerRowContextMenu } from './file-explorer-row-context-menu'
 import { TextTooltip } from '@/components/ui/tooltip'
+import { getFileExplorerRowDepth } from '../tree/file-explorer-row-projection'
+import { useAppStore } from '@/store/index'
+import { getShortcutPlatform } from '@/lib/keyboard/shortcut-platform'
+import { keybindingMatchesAction } from '../../../../../../shared/keybindings/matching'
+import type { FileExplorerComparisonKind } from '../comparison/file-explorer-comparison-request'
 
 export type FileExplorerRowProps = {
   node: TreeNode
   displayDepthOffset?: number
+  highlightedGuideLevel?: number
   isExpanded: boolean
   isLoading: boolean
   /** Distinguish failed reads from empty folders. */
   loadError?: string | null
   isSelected: boolean
+  isCut?: boolean
+  isCurrent: boolean
   isFlashing: boolean
   selectedPaths: Set<string>
   nodeStatus: GitFileStatus | null
@@ -53,16 +61,25 @@ export type FileExplorerRowProps = {
   onDoubleClick: () => void
   onViewFile: () => void
   onContextMenuSelect: () => void
+  comparison?: { kind: FileExplorerComparisonKind; open: () => void }
   onCopyPaths: (pathKind: 'absolute' | 'relative') => void
+  onCopyFiles?: () => void
+  onCutFiles?: () => void
+  onPasteFiles?: () => void
   onStartNew: (type: 'file' | 'folder', dir: string, depth: number) => void
   onStartRename: (node: TreeNode) => void
+  onMoveToFolder?: () => void
   onDuplicate: (node: TreeNode) => void
   onAddFolderAsProject: () => void
   canAddAsProject: boolean
   onOpenInTerminal: () => void
   onRequestDelete: () => void
+  onRequestSafeDelete?: () => void
   onCollapseFolderSubtree: () => void
+  onFocusFolder?: () => void
+  onExpandSubfolders?: () => void
   onFindInFolder: () => void
+  fileOutline?: { open: boolean; toggle: () => void }
   onMoveDrop: (sourcePath: string, destDir: string) => void
   onDragTargetChange: (dir: string | null) => void
   onDragSourceChange: (path: string | null) => void
@@ -75,10 +92,13 @@ export type FileExplorerRowProps = {
 export function FileExplorerRow({
   node,
   displayDepthOffset = 0,
+  highlightedGuideLevel,
   isExpanded,
   isLoading,
   loadError = null,
   isSelected,
+  isCut,
+  isCurrent,
   isFlashing,
   selectedPaths,
   nodeStatus,
@@ -98,16 +118,25 @@ export function FileExplorerRow({
   onDoubleClick,
   onViewFile,
   onContextMenuSelect,
+  comparison,
   onCopyPaths,
+  onCopyFiles,
+  onCutFiles,
+  onPasteFiles,
   onStartNew,
   onStartRename,
+  onMoveToFolder,
   onDuplicate,
   onAddFolderAsProject,
   canAddAsProject,
   onOpenInTerminal,
   onRequestDelete,
+  onRequestSafeDelete,
   onCollapseFolderSubtree,
+  onFocusFolder,
+  onExpandSubfolders,
   onFindInFolder,
+  fileOutline,
   onMoveDrop,
   onDragTargetChange,
   onDragSourceChange,
@@ -143,15 +172,44 @@ export function FileExplorerRow({
     >
       <ContextMenuTrigger asChild>
         <button
+          onKeyDown={(event) => {
+            if (
+              onMoveToFolder &&
+              keybindingMatchesAction(
+                'fileExplorer.moveToFolder',
+                event.nativeEvent,
+                getShortcutPlatform(),
+                useAppStore.getState().keybindings
+              )
+            ) {
+              event.preventDefault()
+              event.stopPropagation()
+              onMoveToFolder()
+            }
+          }}
           data-file-explorer-row=""
+          aria-description={isCut ? t('explorerCut.pending', 'Cut, ready to move') : undefined}
+          data-cut={isCut || undefined}
           data-selected={isSelected ? 'true' : undefined}
+          data-current={isCurrent ? 'true' : undefined}
+          aria-current={isCurrent ? 'true' : undefined}
+          aria-expanded={node.isDirectory ? isExpanded : undefined}
+          aria-busy={isLoading || undefined}
           className={cn(
-            'relative flex h-[22px] w-full items-center gap-1.5 rounded-sm px-2 text-left text-xs transition-colors',
+            'relative flex w-full select-none items-center gap-1.5 rounded-sm px-2 text-left text-xs transition-colors focus-visible:outline-1 focus-visible:-outline-offset-1 focus-visible:outline-ring',
             !isSelected && 'hover:bg-accent hover:text-foreground',
             isSelected && 'text-accent-foreground',
+            isCut && '[&_[data-workspace-file-icon]]:opacity-50',
+            isCurrent &&
+              'before:absolute before:inset-y-1 before:left-0 before:w-0.5 before:rounded-full before:bg-primary',
             isFlashing && 'bg-amber-400/20 ring-1 ring-inset ring-amber-400/70'
           )}
-          style={{ paddingLeft: getFileExplorerRowPadding(node.depth - displayDepthOffset) }}
+          style={{
+            height: FILE_EXPLORER_ROW_HEIGHT,
+            paddingLeft: getFileExplorerRowPadding(
+              getFileExplorerRowDepth(node) - displayDepthOffset
+            )
+          }}
           ref={setRowDragNode}
           // The OS-drop owner reads the target folder here at drop time.
           data-file-explorer-drop-dir={rowDropDir}
@@ -193,7 +251,10 @@ export function FileExplorerRow({
           onClick={(e) => onClick(e)}
           onDoubleClick={onDoubleClick}
         >
-          <FileExplorerIndentGuides depth={Math.max(0, node.depth - displayDepthOffset)} />
+          <FileExplorerIndentGuides
+            depth={getFileExplorerRowDepth(node) - displayDepthOffset}
+            highlightedLevel={highlightedGuideLevel}
+          />
           {node.isDirectory ? (
             <>
               <ChevronRight
@@ -227,19 +288,23 @@ export function FileExplorerRow({
           <span
             className={cn(
               'truncate',
-              isSelected && !nodeStatus && !isIgnored && 'text-accent-foreground',
+              node.isDirectory && isExpanded && 'font-medium',
+              isSelected && !nodeStatus && !isIgnored && !isCut && 'text-accent-foreground',
+              isCut && 'text-muted-foreground',
               // Reserve space for italic overhang so truncation does not clip the final letter.
               isIgnored && 'italic pr-0.5'
             )}
             style={
-              nodeStatus
-                ? { color: statusColor ?? undefined }
-                : isIgnored
-                  ? { color: 'var(--git-decoration-ignored)' }
-                  : undefined
+              isCut
+                ? undefined
+                : nodeStatus
+                  ? { color: statusColor ?? undefined }
+                  : isIgnored
+                    ? { color: 'var(--git-decoration-ignored)' }
+                    : undefined
             }
           >
-            {node.name}
+            {node.compactFolderLabel ?? node.name}
           </span>
           {showLoadError ? (
             <TextTooltip text={loadError}>
@@ -267,6 +332,7 @@ export function FileExplorerRow({
       </ContextMenuTrigger>
       <FileExplorerRowContextMenu
         node={node}
+        sourceWorkspaceId={sourceWorkspaceId}
         isExpanded={isExpanded}
         deleteShortcutLabel={deleteShortcutLabel}
         connectionId={connectionId}
@@ -277,16 +343,25 @@ export function FileExplorerRow({
         targetDepth={targetDepth}
         selectionSize={selectionSize}
         onViewFile={onViewFile}
+        comparison={comparison}
         onCopyPaths={onCopyPaths}
+        onCopyFiles={onCopyFiles}
+        onCutFiles={onCutFiles}
+        onPasteFiles={onPasteFiles}
         onStartNew={onStartNew}
         onStartRename={onStartRename}
+        onMoveToFolder={onMoveToFolder}
         onDuplicate={onDuplicate}
         onAddFolderAsProject={onAddFolderAsProject}
         canAddAsProject={canAddAsProject}
         onOpenInTerminal={onOpenInTerminal}
         onRequestDelete={onRequestDelete}
+        onRequestSafeDelete={onRequestSafeDelete}
         onCollapseFolderSubtree={onCollapseFolderSubtree}
+        onFocusFolder={onFocusFolder}
+        onExpandSubfolders={onExpandSubfolders}
         onFindInFolder={onFindInFolder}
+        fileOutline={fileOutline}
       />
     </ContextMenu>
   )

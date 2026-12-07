@@ -4,11 +4,12 @@ import { useAppStore } from '@/store/index'
 import { shouldResetFileExplorerForVisibleWorktree } from '../navigation/file-explorer-reset'
 import { decideExpandedDirLoad } from '../watching/file-explorer-stale-dir-cache'
 import { clearFileExplorerUndoHistory } from '../mutations/fileExplorerUndoRedo'
-import type { DirCache } from './file-explorer-types'
-import { splitPathSegments } from '../../../../../../shared/file-access/cross-platform-path'
+import type { DirCache, UseFileExplorerTreeResult } from './file-explorer-types'
+import { fileExplorerDirDepth } from './file-explorer-dir-pages'
 import { takeRecentWorkspaceSwitchWake } from '@/lib/workspace/activation/workspace-switch-user-act'
 import { runtimeEnvironmentIdOrLocalUnlessTwin } from '@/lib/workspace/ownership/worktree-runtime-owner'
 import { subscribeRuntimeHostContactRegained } from '@/runtime/hosts/connections/runtime-host-contact-regained'
+import { normalizeDirEntryOrder } from '../../../../../../shared/file-listing/file-name-sort'
 
 type UseFileExplorerTreeLoadEffectsParams = {
   /** The store worktree id, keying the user's own switches to this workspace. */
@@ -26,7 +27,7 @@ type UseFileExplorerTreeLoadEffectsParams = {
     options?: { force?: boolean; wakeWslDistro?: boolean }
   ) => Promise<boolean>
   refreshTree: () => Promise<unknown>
-  resetAndLoad: (options?: { wakeWslDistro?: boolean }) => void
+  resetAndLoad: UseFileExplorerTreeResult['resetAndLoad']
   resetSelection: () => void
   setNameFilterQuery: Dispatch<SetStateAction<string>>
 }
@@ -57,22 +58,16 @@ export function useFileExplorerTreeLoadEffects({
       staleRefreshRef.current = null
     }
   }, [visibleFilesWorktreePath])
-  const followSymlinks = useAppStore((s) => s.settings?.followSymlinkedDirectories ?? false)
-  const lastFollowSymlinks = useRef(followSymlinks)
-  useEffect(() => {
-    if (lastFollowSymlinks.current !== followSymlinks) {
-      lastFollowSymlinks.current = followSymlinks
-      if (visibleFilesWorktreePath) {
-        resetAndLoad()
-      }
-    }
-  }, [followSymlinks, visibleFilesWorktreePath, resetAndLoad])
+  const directoryOptions = useAppStore(
+    (s) =>
+      `${s.settings?.followSymlinkedDirectories ?? false}:${normalizeDirEntryOrder(s.settings?.fileExplorerOrder)}`
+  )
   const sshConnectedGeneration = useAppStore((s) => s.sshConnectedGeneration)
 
-  const lastResetWorktreePathRef = useRef<string | null>(null)
+  const lastResetRef = useRef<{ path: string; options: string } | null>(null)
   useEffect(
     () => () => {
-      lastResetWorktreePathRef.current = null
+      lastResetRef.current = null
     },
     []
   )
@@ -81,22 +76,24 @@ export function useFileExplorerTreeLoadEffects({
       return
     }
     // The hidden sidebar stays mounted for caches; avoid probing every clicked workspace while closed.
+    const previous = lastResetRef.current
     if (
-      !shouldResetFileExplorerForVisibleWorktree(
-        lastResetWorktreePathRef.current,
-        visibleFilesWorktreePath
-      )
+      !shouldResetFileExplorerForVisibleWorktree(previous?.path ?? null, visibleFilesWorktreePath)
     ) {
+      if (previous?.options !== directoryOptions) {
+        lastResetRef.current = { path: visibleFilesWorktreePath, options: directoryOptions }
+        resetAndLoad({ reloadExpanded: true })
+      }
       return
     }
-    lastResetWorktreePathRef.current = visibleFilesWorktreePath
+    lastResetRef.current = { path: visibleFilesWorktreePath, options: directoryOptions }
     resetSelection()
     setNameFilterQuery('')
     // Only the user's own switch here may start its stopped WSL distro (E9), once per switch.
     const wake = workspaceKey !== null && takeRecentWorkspaceSwitchWake(workspaceKey, 'explorer')
     resetAndLoad(wake ? { wakeWslDistro: true } : undefined)
     clearFileExplorerUndoHistory()
-  }, [visibleFilesWorktreePath, resetSelection]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [visibleFilesWorktreePath, directoryOptions, resetSelection]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // Retry prior errors after SSH providers register; explorer startup may precede connection readiness.
   const sshGenRef = useRef(sshConnectedGeneration)
@@ -141,8 +138,7 @@ export function useFileExplorerTreeLoadEffects({
     ) {
       return
     }
-    const depth =
-      splitPathSegments(displayRootPath.slice(visibleFilesWorktreePath.length + 1)).length - 1
+    const depth = fileExplorerDirDepth(visibleFilesWorktreePath, displayRootPath)
     void loadDir(displayRootPath, depth)
   }, [visibleFilesWorktreePath, displayRootPath, dirCache, loadingDirPaths, loadDir])
 
@@ -172,7 +168,7 @@ export function useFileExplorerTreeLoadEffects({
       if (decision === 'skip') {
         continue
       }
-      const depth = splitPathSegments(dirPath.slice(visibleFilesWorktreePath.length + 1)).length - 1
+      const depth = fileExplorerDirDepth(visibleFilesWorktreePath, dirPath)
       void loadDir(dirPath, depth, {
         ...(sameWorkspace && !seen.dirs.has(dirPath) ? { wakeWslDistro: true } : {}),
         ...(decision === 'reload' ? { force: true } : {})

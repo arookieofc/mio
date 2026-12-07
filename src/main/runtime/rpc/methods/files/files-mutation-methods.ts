@@ -4,6 +4,7 @@ import {
   FileCommitUpload,
   FileReplaceWithUpload,
   FileCopy,
+  FileCopyEntry,
   FileDelete,
   FileMutationOpen,
   FileRename,
@@ -182,6 +183,21 @@ export const FILE_MUTATION_METHODS = [
         params.sourceRelativePath,
         params.destinationRelativePath,
         ...sshMutationArguments(params)
+      )
+  }),
+  defineMethod({
+    name: 'files.copyEntry',
+    permission: 'workspace',
+    params: FileCopyEntry,
+    handler: async (params, { runtime }) =>
+      runtime.copyFileExplorerPath(
+        params.worktree,
+        params.sourceRelativePath,
+        params.destinationRelativePath,
+        params.expectedSshConnectionGeneration,
+        params.expectedSshTargetId,
+        params.expectedExecutionHostId,
+        { expectedRoot: params.expectedRoot, kind: params.sourceKind }
       )
   }),
   defineMethod({

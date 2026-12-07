@@ -17,10 +17,15 @@ import { RichMarkdownSpellcheckSetting } from './RichMarkdownSpellcheckSetting'
 import { MarkdownDefaultViewSetting } from './MarkdownDefaultViewSetting'
 import { DiffShowWhitespaceSetting } from './DiffShowWhitespaceSetting'
 import { EditorSaveBeforeRunSetting } from './EditorSaveBeforeRunSetting'
+import { EditorLiveTemplatesSetting } from './EditorLiveTemplatesSetting'
 import { EditorInlayHintsSetting } from './EditorInlayHintsSetting'
+import { EditorUsageHintsSetting } from './EditorUsageHintsSetting'
+import { EditorBreadcrumbsSetting } from './EditorBreadcrumbsSetting'
+import { EditorStickyScrollSetting } from './EditorStickyScrollSetting'
+import { EditorHighlightingSettings } from './EditorHighlightingSettings'
 import { EditorWordWrapSetting } from './EditorWordWrapSetting'
 import { EditorFontFamilySetting } from './EditorFontFamilySetting'
-import { EditorFormatOnSaveSetting } from './EditorFormatOnSaveSetting'
+import { EditorSourceSaveActionSettings } from './EditorFormatOnSaveSetting'
 import { EditorInsertFinalNewlineSetting } from './EditorInsertFinalNewlineSetting'
 import { EditorEndOfLineSetting } from './EditorEndOfLineSetting'
 import { EditorTypographySettings } from './EditorTypographySettings'
@@ -97,7 +102,7 @@ export function GeneralEditorSettingsSection({
       className="space-y-6"
     >
       <SettingsGroup title={t('settings.general.editorGroups.saving', 'Saving')}>
-        <EditorFormatOnSaveSetting settings={settings} updateSettings={updateSettings} />
+        <EditorSourceSaveActionSettings settings={settings} updateSettings={updateSettings} />
         <EditorInsertFinalNewlineSetting settings={settings} updateSettings={updateSettings} />
         <EditorEndOfLineSetting settings={settings} updateSettings={updateSettings} />
         <SearchableSetting
@@ -165,6 +170,10 @@ export function GeneralEditorSettingsSection({
         />
         <EditorTypographySettings settings={settings} updateSettings={updateSettings} />
         <EditorInlayHintsSetting settings={settings} updateSettings={updateSettings} />
+        <EditorHighlightingSettings settings={settings} updateSettings={updateSettings} />
+        <EditorBreadcrumbsSetting settings={settings} updateSettings={updateSettings} />
+        <EditorStickyScrollSetting settings={settings} updateSettings={updateSettings} />
+        <EditorUsageHintsSetting settings={settings} updateSettings={updateSettings} />
         <EditorWordWrapSetting settings={settings} updateSettings={updateSettings} />
         <SearchableSetting
           id={GENERAL_SETTING_ANCHORS.minimap}
@@ -363,6 +372,7 @@ export function GeneralEditorSettingsSection({
           />
         </SearchableSetting>
       </SettingsGroup>
+      <EditorLiveTemplatesSetting settings={settings} updateSettings={updateSettings} />
       <SettingsGroup title={t('settings.general.editorGroups.markdown', 'Markdown')}>
         <MarkdownDefaultViewSetting settings={settings} />
         <RichMarkdownSpellcheckSetting settings={settings} updateSettings={updateSettings} />

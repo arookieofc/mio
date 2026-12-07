@@ -192,6 +192,7 @@ export type DebugEventPayload = {
     | { kind: 'initialized' }
     | {
         kind: 'stopped'
+        stopSequence?: number
         threadId: number
         reason: string
         description?: string | null

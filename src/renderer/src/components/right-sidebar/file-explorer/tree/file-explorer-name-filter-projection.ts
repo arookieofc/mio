@@ -3,7 +3,10 @@ import {
   normalizeRelativePath,
   splitPathSegments
 } from '../../../../../../shared/file-access/cross-platform-path'
-import { compareFileNames } from '../../../../../../shared/file-listing/file-name-sort'
+import {
+  dirEntryComparator,
+  type DirEntryOrder
+} from '../../../../../../shared/file-listing/file-name-sort'
 import {
   FILE_NAME_FILTER_QUERY_MAX_BYTES,
   isFileNameFilterQueryTooLarge,
@@ -118,6 +121,7 @@ export function createNameFilteredFileExplorerProjection({
   nameFilter,
   showDotfiles,
   showGitIgnoredFiles,
+  order,
   worktreePath,
   displayRootPath = worktreePath
 }: {
@@ -126,6 +130,7 @@ export function createNameFilteredFileExplorerProjection({
   nameFilter: FileExplorerNameFilterProjectionSource
   showDotfiles: boolean
   showGitIgnoredFiles: boolean
+  order?: DirEntryOrder
   worktreePath: string
   displayRootPath?: string
 }): FileExplorerRowProjection {
@@ -192,7 +197,13 @@ export function createNameFilteredFileExplorerProjection({
     }
     displayChildren = entry.children
   }
-  appendNameFilteredEntries(displayChildren.values(), visibleFlatRows, rowsByPath, collapsedPaths)
+  appendNameFilteredEntries(
+    displayChildren.values(),
+    visibleFlatRows,
+    rowsByPath,
+    dirEntryComparator(order),
+    collapsedPaths
+  )
   return createFileExplorerRowProjectionFromParts(visibleFlatRows, rowsByPath)
 }
 
@@ -200,14 +211,10 @@ function appendNameFilteredEntries(
   entries: Iterable<SyntheticTreeEntry>,
   visibleFlatRows: TreeNode[],
   rowsByPath: Map<string, TreeNode>,
+  compare: ReturnType<typeof dirEntryComparator>,
   collapsedPaths?: ReadonlySet<string>
 ): void {
-  const sortedEntries = Array.from(entries).sort((a, b) => {
-    if (a.node.isDirectory !== b.node.isDirectory) {
-      return a.node.isDirectory ? -1 : 1
-    }
-    return compareFileNames(a.node.name, b.node.name)
-  })
+  const sortedEntries = Array.from(entries).sort((a, b) => compare(a.node, b.node))
   for (const entry of sortedEntries) {
     visibleFlatRows.push(entry.node)
     rowsByPath.set(entry.node.path, entry.node)
@@ -216,6 +223,7 @@ function appendNameFilteredEntries(
         entry.children.values(),
         visibleFlatRows,
         rowsByPath,
+        compare,
         collapsedPaths
       )
     }

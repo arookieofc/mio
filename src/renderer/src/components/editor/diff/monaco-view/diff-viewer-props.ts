@@ -12,6 +12,8 @@ export type DiffViewerProps = {
   language: string
   filePath: string
   relativePath: string
+  /** Compare separate files and dispose the temporary models with the viewer. */
+  originalFile?: { path: string; relativePath: string }
   sideBySide: boolean
   editable?: boolean
   // Hosted review dialogs may have no workspace for local comments.

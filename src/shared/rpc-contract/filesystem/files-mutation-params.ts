@@ -128,6 +128,14 @@ export const FileReplaceWithUpload = lazyZodSchema(() =>
   })
 )
 
+export const FileCopyEntry = lazyZodSchema(() =>
+  FileCopy.extend({
+    expectedExecutionHostId: z.string().min(1),
+    expectedRoot: z.string().min(1),
+    sourceKind: z.enum(['file', 'directory'])
+  })
+)
+
 export const FileDelete = lazyZodSchema(() =>
   FileMutationOpen.extend({
     recursive: z.boolean().optional()

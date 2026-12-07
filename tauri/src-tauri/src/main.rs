@@ -1357,6 +1357,7 @@ fn main() {
             debug_dap::mio_debug_run_to,
             debug_dap::mio_debug_step_in_targets,
             debug_dap::mio_debug_step_in_target,
+            debug_dap::mio_debug_restart_frame,
             debug_dap::mio_debug_exception_filters,
             debug_dap::mio_debug_set_exception_breakpoints,
             debug_dap::mio_debug_set_function_breakpoints,

@@ -118,6 +118,7 @@ export const EXECUTION_HOST_METHODS = [
   // The Files browser's New Folder, Rename, Duplicate and Delete on the workspace's host; no-clobber, and
   // owner-fenced like files.createFile. Gated on files.mobile-explorer-mutations.v1. Delete is permanent.
   'files.copy',
+  'files.copyEntry',
   'files.createDir',
   'files.delete',
   'files.rename',

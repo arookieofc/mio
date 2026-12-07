@@ -1,3 +1,5 @@
+import { normalizeRuntimePathForComparison } from '../../../shared/file-access/cross-platform-path'
+import type { WorkspaceCopyKind } from '../../filesystem/local-file-io/copy-workspace-entry'
 import { assertRuntimeFileMutationExpectation } from './file-mutation-expectation'
 import { formatEditorText } from '../../editor/format-editor-text'
 import {
@@ -263,7 +265,8 @@ export class RuntimeFileMutations {
     destinationRelativePath: string,
     expectedSshConnectionGeneration?: number,
     expectedSshTargetId?: string,
-    expectedExecutionHostId?: string
+    expectedExecutionHostId?: string,
+    entry?: { expectedRoot: string; kind: WorkspaceCopyKind }
   ): Promise<{ ok: true }> {
     const [sourceTarget, destinationTarget] = await resolveFileExplorerPaths(
       this.host,
@@ -276,9 +279,17 @@ export class RuntimeFileMutations {
       expectedSshTargetId,
       expectedSshConnectionGeneration
     )
+    if (
+      entry &&
+      normalizeRuntimePathForComparison(entry.expectedRoot) !==
+        normalizeRuntimePathForComparison(sourceTarget.worktree.path)
+    ) {
+      throw new Error('The workspace folder changed. Open the current workspace and try again.')
+    }
     await requireRuntimeFileProvider(sourceTarget, this.host).copy(
       sourceTarget.path,
-      destinationTarget.path
+      destinationTarget.path,
+      entry && { root: sourceTarget.worktree.path, kind: entry.kind }
     )
     return { ok: true }
   }

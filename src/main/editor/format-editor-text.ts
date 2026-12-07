@@ -49,7 +49,7 @@ export async function formatEditorText(
         row.id === target.worktree.repoId && getRepoExecutionHostId(row) === target.executionHostId
     )
   if (!repo?.editorFormatter?.command.trim()) {
-    return { kind: 'skipped' }
+    return { kind: 'skipped', reason: 'unconfigured' }
   }
   const config = editorFormatterSchema.parse(repo.editorFormatter)
   const relativePath = relative(target.worktree.path, target.path).replace(/\\/g, '/')

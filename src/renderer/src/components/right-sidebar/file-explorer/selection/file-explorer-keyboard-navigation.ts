@@ -26,18 +26,19 @@ export function resolveFileExplorerNavigationTarget(args: {
   currentIndex: number | null
   rowProjection: FileExplorerRowProjection
   total: number
+  pageSize: number
   isExpanded: (path: string) => boolean
 }): ResolvedNavigation {
-  const { key, currentIndex, rowProjection, total, isExpanded } = args
+  const { key, currentIndex, rowProjection, total, pageSize, isExpanded } = args
   if (total === 0) {
     return { type: 'no-op' }
   }
 
   if (currentIndex === null) {
-    if (key === 'ArrowDown' || key === 'End' || key === 'PageDown') {
+    if (key === 'ArrowDown' || key === 'Home' || key === 'PageDown') {
       return { type: 'move', targetIndex: 0 }
     }
-    if (key === 'ArrowUp' || key === 'Home' || key === 'PageUp') {
+    if (key === 'ArrowUp' || key === 'End' || key === 'PageUp') {
       return { type: 'move', targetIndex: total - 1 }
     }
     return { type: 'unhandled' }
@@ -52,14 +53,10 @@ export function resolveFileExplorerNavigationTarget(args: {
       return { type: 'move', targetIndex: 0 }
     case 'End':
       return { type: 'move', targetIndex: total - 1 }
-    case 'PageDown': {
-      const pageSize = Math.max(1, Math.floor(total / 10))
+    case 'PageDown':
       return { type: 'move', targetIndex: Math.min(total - 1, currentIndex + pageSize) }
-    }
-    case 'PageUp': {
-      const pageSize = Math.max(1, Math.floor(total / 10))
+    case 'PageUp':
       return { type: 'move', targetIndex: Math.max(0, currentIndex - pageSize) }
-    }
     case 'ArrowRight': {
       const node = rowProjection.getRowAtIndex(currentIndex)
       if (!node || !node.isDirectory) {
@@ -116,6 +113,7 @@ export type NavigationContext = {
   selectedNode: TreeNode | null
   isExpanded: (path: string) => boolean
   canToggleDirectories?: boolean
+  pageSize: number
   findFocusedIndex: () => number | null
   handlers: NavigationHandlers
 }
@@ -139,6 +137,7 @@ export function applyFileExplorerNavigation(ctx: NavigationContext, e: KeyboardE
     currentIndex,
     rowProjection: ctx.rowProjection,
     total,
+    pageSize: ctx.pageSize,
     isExpanded: ctx.isExpanded
   })
 
@@ -168,10 +167,8 @@ export function applyFileExplorerNavigation(ctx: NavigationContext, e: KeyboardE
   const mode: SelectionMode = e.shiftKey && currentIndex !== null ? 'range' : 'replace'
   ctx.handlers.moveSelection(targetNode.path, mode)
 
-  // Focus the new row so subsequent arrows and existing Enter/Delete shortcuts follow the selection.
-  requestAnimationFrame(() => {
-    ctx.handlers.focusRowAtIndex(resolved.targetIndex)
-    ctx.handlers.scrollToIndex(resolved.targetIndex)
-  })
+  // Scroll first so a target outside the virtual window can mount before receiving focus.
+  ctx.handlers.scrollToIndex(resolved.targetIndex)
+  requestAnimationFrame(() => ctx.handlers.focusRowAtIndex(resolved.targetIndex))
   return true
 }

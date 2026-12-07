@@ -40,7 +40,7 @@ pub(crate) struct Session {
     /// TCP port of a server-mode adapter (for `startDebugging` child sessions).
     pub port: Option<u16>,
     pub caps: Mutex<Value>,
-    pub adapter_process: Mutex<Option<Child>>,
+    pub adapter_process: Mutex<Option<crate::adapter::AdapterProcess>>,
     /// Processes started for `runInTerminal`.
     pub debuggees: Mutex<Vec<Child>>,
     /// The terminal a `runInTerminal` program runs in: typed input goes to it.
@@ -88,7 +88,7 @@ impl Session {
         conn: Connection,
         spec: AdapterSpec,
         port: Option<u16>,
-        child: Option<Child>,
+        child: Option<crate::adapter::AdapterProcess>,
     ) -> Self {
         Self {
             id,
@@ -280,14 +280,8 @@ impl Session {
     /// Kills the adapter and every debuggee we started.
     pub fn kill_processes(&self) {
         self.kotlin_relay.lock().take();
-        if let Some(mut c) = self.adapter_process.lock().take() {
-            if self.adapter == "rdbg"
-                && let Some(pid) = c.id()
-            {
-                ide_core::process::kill_tree_of(pid);
-            }
-            let _ = c.start_kill();
-        }
+        let adapter = self.adapter_process.lock().take();
+        drop(adapter);
         for mut c in std::mem::take(&mut *self.debuggees.lock()) {
             let _ = c.start_kill();
         }

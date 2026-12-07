@@ -5,6 +5,7 @@ import {
 } from '../../../shared/rpc-contract/editor/openidea-problems'
 import { problemSource } from './openidea-task-problems'
 import { createHash, randomUUID } from 'node:crypto'
+import { getRuntimePathBasename } from '../../../shared/file-access/cross-platform-path'
 import type {
   OpenIdeaRunOperation,
   OpenIdeaRunResult,
@@ -13,6 +14,7 @@ import type {
 import { acquireOpenIdeaProject } from './openidea-project'
 import { readWorkspaceDebugPresets } from './openidea-debug-presets'
 import { loadRunConfigs } from './openidea-run-configs'
+import { canCollectProjectCoverage } from './openidea-project-coverage'
 import { ProjectRun, type RunOwner } from './openidea-run-session'
 import { readWorkspaceTasks, type TaskPlan } from './openidea-task-plan'
 const runs = new Map<string, ProjectRun>()
@@ -107,7 +109,17 @@ export async function runProjectOperation(
         path: owner.root
       })
       if (!trust.trusted) {
-        return { kind: 'restricted', root: owner.root }
+        return {
+          kind: 'restricted',
+          root: owner.root,
+          ...(op.kind === 'catalog' && {
+            coverageImportProtocol: 1,
+            coverageReports: Array.from(runs.values())
+              .filter((run) => sameOwner(run.owner, owner) && run.start.coverageImport)
+              .toReversed()
+              .map((run) => run.summary())
+          })
+        }
       }
       if (op.kind === 'debugPresets') {
         return {
@@ -119,8 +131,14 @@ export async function runProjectOperation(
       return {
         kind: 'catalog',
         sourceTestProtocol: 1,
+        javascriptSourceTestProtocol: 1,
+        coverageProtocol: 1,
+        coverageImportProtocol: 1,
         configs: [
-          ...configs.map(({ summary }) => summary),
+          ...configs.map(({ config, summary }) => ({
+            ...summary,
+            canCollectCoverage: canCollectProjectCoverage(config)
+          })),
           ...(await readWorkspaceTasks(owner.root)).summaries
         ],
         runs: Array.from(runs.values())
@@ -132,6 +150,16 @@ export async function runProjectOperation(
       held.release()
     }
   }
+  if (op.kind === 'importCoverage') {
+    const revision = createHash('sha256').update(JSON.stringify(op.report)).digest('hex')
+    return startProjectRun(binary, owner, {
+      kind: 'start',
+      handle: op.handle,
+      configId: `coverage-import:${revision}`,
+      revision,
+      coverageImport: op.report
+    })
+  }
   if (op.kind === 'startTest') {
     const revision = createHash('sha256').update(JSON.stringify(op.test)).digest('hex')
     return startProjectRun(binary, owner, {
@@ -142,12 +170,46 @@ export async function runProjectOperation(
       sourceTest: op.test
     })
   }
-  if (op.kind === 'start') {
-    return startProjectRun(binary, owner, op)
+  if (op.kind === 'start' || op.kind === 'startCoverage') {
+    return startProjectRun(
+      binary,
+      owner,
+      op.kind === 'start' ? op : { ...op, kind: 'start', withCoverage: true }
+    )
+  }
+  if (op.kind === 'rerunFailed') {
+    const existing = runs.get(op.handle)
+    if (existing) {
+      if (
+        !sameOwner(existing.owner, owner) ||
+        existing.start.testRerun?.previousHandle !== op.previousHandle
+      ) {
+        throw new Error('Project run is unavailable in this workspace')
+      }
+      return { kind: 'run', run: existing.snapshot(0) }
+    }
+    const previous = runs.get(op.previousHandle)
+    const plan = previous && sameOwner(previous.owner, owner) ? previous.failedTestPlan() : null
+    if (!plan) {
+      throw new Error('There are no verified failed tests to rerun in this workspace.')
+    }
+    return startProjectRun(binary, owner, {
+      kind: 'start',
+      handle: op.handle,
+      configId: `${plan.kind}-failed:${op.previousHandle}`,
+      revision: plan.base.revision,
+      testRerun: { previousHandle: op.previousHandle, plan }
+    })
   }
   const run = runs.get(op.handle)
   if (!run || !sameOwner(run.owner, owner)) {
     throw new Error('Project run is unavailable in this workspace')
+  }
+  if (op.kind === 'coverageFiles') {
+    return { kind: 'coverageFiles', files: run.coverage?.page(op.offset) ?? [] }
+  }
+  if (op.kind === 'coverageSource') {
+    return { kind: 'coverageSource', source: (await run.coverage?.source(op.relativePath)) ?? null }
   }
   if (op.kind === 'source') {
     return { kind: 'source', location: await run.source(binary, op.index) }
@@ -173,13 +235,18 @@ function startProjectRun(
       existing.start.revision !== start.revision ||
       existing.start.configId !== start.configId ||
       existing.start.activeFile !== start.activeFile ||
-      Boolean(existing.start.sourceTest) !== Boolean(start.sourceTest)
+      Boolean(existing.start.withCoverage) !== Boolean(start.withCoverage) ||
+      Boolean(existing.start.sourceTest) !== Boolean(start.sourceTest) ||
+      existing.start.testRerun?.previousHandle !== start.testRerun?.previousHandle
     ) {
       throw new Error('Project run is unavailable in this workspace')
     }
     return { kind: 'run', run: existing.snapshot(0) }
   }
-  const run = new ProjectRun(owner, start, start.sourceTest?.name)
+  const name = start.coverageImport
+    ? getRuntimePathBasename(start.coverageImport.relativePath)
+    : start.sourceTest?.name
+  const run = new ProjectRun(owner, start, name)
   registerRun(binary, run)
   return { kind: 'run', run: run.snapshot(0) }
 }

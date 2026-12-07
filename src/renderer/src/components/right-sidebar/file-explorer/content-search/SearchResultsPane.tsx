@@ -9,6 +9,9 @@ import type { SearchRow } from './search-rows'
 import { FileResultRow, MatchResultRow } from './SearchResultItems'
 import { translate } from '@/i18n/i18n'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
+import { Button } from '@/components/ui/button'
+import { WorkspaceReplaceDialog, type WorkspaceReplaceSource } from './WorkspaceReplaceDialog'
+import { WORKSPACE_REPLACE_MAX_TEXT } from '../../../../../../shared/rpc-contract/editor/openidea-replace'
 
 const SEARCH_VIRTUAL_OVERSCAN = 12
 
@@ -22,6 +25,9 @@ type SearchResultsPaneProps = {
   scrollRef: React.RefObject<HTMLDivElement | null>
   onToggleCollapsedFile: (filePath: string) => void
   onMatchClick: (fileResult: SearchFileResult, match: SearchMatch) => void
+  replacement?: WorkspaceReplaceSource | null
+  onReplaceChanged?: () => void
+  onFocusQuery?: () => void
 }
 
 function formatSearchResultSummary(
@@ -52,9 +58,14 @@ export function SearchResultsPane({
   rows,
   scrollRef,
   onToggleCollapsedFile,
-  onMatchClick
+  onMatchClick,
+  replacement,
+  onReplaceChanged,
+  onFocusQuery
 }: SearchResultsPaneProps): React.JSX.Element {
   const t = useTranslate()
+  const [replaceDialog, setReplaceDialog] = React.useState<WorkspaceReplaceSource | null>(null)
+  const replaceTrigger = React.useRef<HTMLButtonElement>(null)
   const virtualizer = useVirtualizer({
     count: rows.length,
     getScrollElement: () => scrollRef.current,
@@ -87,11 +98,41 @@ export function SearchResultsPane({
   return (
     <>
       {!error && results && (rows.length > 0 || results.truncated) && (
-        <div className="px-2 py-1 text-2xs text-muted-foreground border-b border-border">
-          {formatSearchResultSummary(results.totalMatches, results.files.length, t)}{' '}
-          {results.truncated &&
-            t('auto.components.right.sidebar.Search.dcc294f28d', '(results truncated)')}
+        <div className="flex items-center justify-between gap-2 px-2 py-1 text-2xs text-muted-foreground border-b border-border">
+          <span>
+            {formatSearchResultSummary(results.totalMatches, results.files.length, t)}{' '}
+            {results.truncated &&
+              t('auto.components.right.sidebar.Search.dcc294f28d', '(results truncated)')}
+          </span>
+          {replacement?.pattern &&
+            replacement.pattern.length <= WORKSPACE_REPLACE_MAX_TEXT &&
+            results.files.some((file) => file.matches.length > 0) && (
+              <Button
+                ref={replaceTrigger}
+                variant="ghost-muted"
+                size="xs"
+                onClick={() => setReplaceDialog(replacement)}
+              >
+                {'structural' in replacement
+                  ? t('ideStructural.replace', 'Structural Replace')
+                  : t('workspaceReplace.title', 'Replace in Files')}
+              </Button>
+            )}
         </div>
+      )}
+      {replaceDialog && onReplaceChanged && (
+        <WorkspaceReplaceDialog
+          source={replaceDialog}
+          onChanged={onReplaceChanged}
+          onClose={() => setReplaceDialog(null)}
+          onRestoreFocus={() => {
+            if (replaceTrigger.current) {
+              replaceTrigger.current.focus()
+            } else {
+              onFocusQuery?.()
+            }
+          }}
+        />
       )}
 
       <div ref={scrollRef} className="flex-1 min-h-0 overflow-y-auto scrollbar-sleek">

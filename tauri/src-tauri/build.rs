@@ -172,6 +172,7 @@ fn main() {
             "mio_debug_run_to",
             "mio_debug_step_in_targets",
             "mio_debug_step_in_target",
+            "mio_debug_restart_frame",
             "mio_debug_exception_filters",
             "mio_debug_set_exception_breakpoints",
             "mio_debug_set_function_breakpoints",

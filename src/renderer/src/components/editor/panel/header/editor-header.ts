@@ -5,6 +5,7 @@ import { getEditorDisplayLabel } from './editor-labels'
 import { translate } from '@/i18n/i18n'
 import type { Translate } from '@/i18n/use-translate'
 import { isVirtualEditorFile } from '@/store/slices/editor/tabs/editor-tab-content-type'
+import { isOpenIdeaLibraryPath } from '../../../../../../shared/editor/openidea-library-path'
 
 export type EditorHeaderCopyState = {
   copyText: string | null
@@ -19,13 +20,19 @@ export type EditorHeaderOpenFileState = {
 
 /** Whether the panel shows its own path header; virtual tabs name the document themselves. */
 export function shouldShowEditorPanelHeader(file: OpenFile, isCombinedDiff: boolean): boolean {
-  return !isCombinedDiff && !isVirtualEditorFile(file)
+  return isOpenIdeaLibraryPath(file.filePath) || (!isCombinedDiff && !isVirtualEditorFile(file))
 }
 
 export function getEditorHeaderCopyState(
   file: OpenFile,
   t: Translate = translate
 ): EditorHeaderCopyState {
+  if (isOpenIdeaLibraryPath(file.filePath)) {
+    const label = t('ideLibrarySource.title', 'Library source · {{file}}', {
+      file: file.relativePath
+    })
+    return { copyText: null, copyToastLabel: '', pathLabel: label, pathTitle: label }
+  }
   if (file.mode === 'conflict-review') {
     return {
       copyText: file.filePath,

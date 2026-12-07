@@ -22,12 +22,14 @@ export function createDebugSmartStepActions(set: DebugSet, get: DebugGet): Debug
         activeFrameId,
         status,
         capabilities,
-        stoppedLocation
+        stoppedLocation,
+        restartingFrame
       } = get()
       if (
         activeSessionId === null ||
         activeFrameId === null ||
         status !== 'stopped' ||
+        restartingFrame ||
         !hasDebugTransport()
       ) {
         return

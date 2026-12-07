@@ -35,6 +35,7 @@ type DebugCoreSessionState = {
   threads: DebugThreadInfo[]
   activeThreadId: number | null
   activeFrameId: number | null
+  restartingFrame: boolean
   frames: DebugStackFrame[]
   scopes: DebugScope[]
   variablesByRef: Record<number, DebugVariable[]>
@@ -73,6 +74,7 @@ type DebugCoreSessionState = {
   stepOver: () => Promise<void>
   stepInto: () => Promise<void>
   stepOut: () => Promise<void>
+  restartFrame: () => Promise<void>
   runToCursor: (
     filePath: string,
     line1Based: number,
@@ -282,7 +284,7 @@ export function createDebugSessionEventHandlers(
           activeFrameId: top?.id ?? null,
           frames,
           ...clearDebugFrameValues(s.watches),
-          capabilities: capabilities ?? s.capabilities,
+          capabilities: capabilities ?? (s.activeSessionId === sessionId ? s.capabilities : null),
           supportsProgramInput: Boolean(sessionsById[sessionId]?.supportsProgramInput),
           smartStep: null,
           stoppedLocation: null

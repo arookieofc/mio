@@ -1,4 +1,4 @@
-import { currentDebugConnection, invokeDebug } from './debug-runtime-connection'
+import { currentDebugConnection, debugCapabilities, invokeDebug } from './debug-runtime-connection'
 import { listenNative } from '@/web/tauri-native-host'
 import {
   createConsoleEntry,
@@ -55,7 +55,7 @@ export function installDebugEventListener(ops: DebugEventBridgeHandlers, isCurre
       }
     }
   }
-  const receive = (payload: DebugEventPayload) => {
+  const receive = (payload: DebugEventPayload, stopSequence?: number) => {
     if (!isCurrent()) {
       return
     }
@@ -138,14 +138,14 @@ export function installDebugEventListener(ops: DebugEventBridgeHandlers, isCurre
               }
               return []
             }),
-            invokeDebug<DebugCapabilities>('capabilities', { session: sid }).catch(() => null)
+            debugCapabilities(sid).catch(() => null)
           ])
           if (!stillCurrent()) {
             return
           }
           await ops.onStopped({
             sessionId: sid,
-            stop: ev,
+            stop: stopSequence === undefined ? ev : { ...ev, stopSequence },
             threads,
             frames,
             capabilities,

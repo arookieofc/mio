@@ -17,6 +17,11 @@ import {
   type FileExplorerNameFilterProjectionSource
 } from './file-explorer-name-filter-projection'
 import { useFileExplorerIgnoredPaths } from './use-file-explorer-ignored-paths'
+import { compactFileExplorerFolder } from './file-explorer-compact-folders'
+import {
+  normalizeDirEntryOrder,
+  type DirEntryOrder
+} from '../../../../../../shared/file-listing/file-name-sort'
 
 const EMPTY_RELATIVE_PATHS: string[] = []
 
@@ -26,6 +31,9 @@ type VisibleFileExplorerRowProjectionOptions = {
   nameFilterCollapsedPaths?: ReadonlySet<string> | null
   showDotfiles: boolean
   showGitIgnoredFiles: boolean
+  compactFolders?: boolean
+  order?: DirEntryOrder
+  keepFolderPath?: string
 }
 
 type VisibleFileExplorerRowProjectionInput = {
@@ -83,6 +91,7 @@ export function createVisibleFileExplorerRowProjection(
       collapsedPaths: options.nameFilterCollapsedPaths ?? undefined,
       ignoredSet: options.ignoredSet,
       nameFilter: options.nameFilter,
+      order: options.order,
       showDotfiles: options.showDotfiles,
       showGitIgnoredFiles: options.showGitIgnoredFiles,
       worktreePath,
@@ -90,14 +99,15 @@ export function createVisibleFileExplorerRowProjection(
     })
   }
 
+  const isGitIgnored = (row: TreeNode) => isPathIgnored(options.ignoredSet, row.relativePath)
   const shouldHideRow = (row: TreeNode): boolean => {
     if (!options.showDotfiles && isDotfileRelativePath(row.relativePath, worktreePath)) {
       return true
     }
-    return !options.showGitIgnoredFiles && isPathIgnored(options.ignoredSet, row.relativePath)
+    return !options.showGitIgnoredFiles && isGitIgnored(row)
   }
 
-  const visitChildren = (parentPath: string): void => {
+  const visitChildren = (parentPath: string, depthOffset = 0): void => {
     const cached = dirCache[parentPath]
     if (!cached?.children) {
       return
@@ -106,10 +116,23 @@ export function createVisibleFileExplorerRowProjection(
       if (shouldHideRow(row)) {
         continue
       }
-      visibleFlatRows.push(row)
-      rowsByPath.set(row.path, row)
-      if (row.isDirectory && expanded.has(row.path)) {
-        visitChildren(row.path)
+      const folder =
+        options.compactFolders && row.isDirectory && expanded.has(row.path)
+          ? compactFileExplorerFolder(
+              row,
+              dirCache,
+              expanded,
+              shouldHideRow,
+              isGitIgnored,
+              options.keepFolderPath
+            )
+          : row
+      const depth = row.depth - depthOffset
+      const projected = depth === folder.depth ? folder : { ...folder, projectedDepth: depth }
+      visibleFlatRows.push(projected)
+      rowsByPath.set(projected.path, projected)
+      if (projected.isDirectory && expanded.has(projected.path)) {
+        visitChildren(projected.path, projected.depth - depth)
       }
     }
   }
@@ -157,7 +180,8 @@ export function useFileExplorerVisibleRowProjection(
   showDotfiles: boolean,
   nameFilter: FileExplorerNameFilterProjectionSource | null,
   nameFilterCollapsedPaths: ReadonlySet<string> | null = null,
-  displayRootPath: string | null = worktreePath
+  displayRootPath: string | null = worktreePath,
+  keepFolderPath?: string
 ): {
   rowProjection: FileExplorerRowProjection
   ignoredByRelativePath: Set<string>
@@ -168,6 +192,8 @@ export function useFileExplorerVisibleRowProjection(
   const settings = useAppStore((s) => s.settings)
   const updateSettings = useAppStore((s) => s.updateSettings)
   const showGitIgnoredFiles = settings?.showGitIgnoredFiles ?? true
+  const compactFolders = settings?.fileExplorerCompactFolders ?? false
+  const order = normalizeDirEntryOrder(settings?.fileExplorerOrder)
   const rebuiltRelativePaths = useMemo(
     () =>
       activeRepoSupportsGit
@@ -216,19 +242,25 @@ export function useFileExplorerVisibleRowProjection(
       createVisibleFileExplorerRowProjection(
         { dirCache, expanded, worktreePath, displayRootPath },
         {
+          compactFolders,
           ignoredSet,
+          keepFolderPath,
           nameFilter,
           nameFilterCollapsedPaths,
+          order,
           showDotfiles,
           showGitIgnoredFiles
         }
       ),
     [
+      compactFolders,
       dirCache,
       expanded,
       ignoredSet,
+      keepFolderPath,
       nameFilter,
       nameFilterCollapsedPaths,
+      order,
       showDotfiles,
       showGitIgnoredFiles,
       worktreePath,

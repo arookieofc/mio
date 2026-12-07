@@ -907,7 +907,7 @@ impl DebugManager {
             )
         };
         let rdbg_pid = (adapter_name == "rdbg" && request == "launch")
-            .then(|| io.child.as_ref().and_then(tokio::process::Child::id))
+            .then(|| io.child.as_ref().and_then(adapter::AdapterProcess::id))
             .flatten();
         let session =
             Arc::new(Session::new(id, owner, name, adapter_name, parent, request, conn, spec, io.port, io.child));

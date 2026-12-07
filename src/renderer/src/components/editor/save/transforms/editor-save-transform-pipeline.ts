@@ -2,7 +2,7 @@ import type { OpenFile } from '@/store/slices/editor/types/open-file'
 import type { AppStoreApi } from '../queue/editor-save-queue-contract'
 import type { EditorSaveRequest } from '../queue/editor-save-slots'
 import { EditorSaveDiscardedError } from '../flush/editor-discard-epoch'
-import { editorFormatOnSave } from './editor-format-on-save'
+import { editorSaveSourceActions } from './editor-save-source-actions'
 import { editorSavePluginHook } from './editor-save-plugin-hook'
 
 export function editorSaveTransform(
@@ -15,7 +15,7 @@ export function editorSaveTransform(
     throw request.invocation.error
   }
   const { operation } = request.invocation
-  const formatted = editorFormatOnSave(
+  const edited = editorSaveSourceActions(
     store,
     file,
     operation.mutationContext(),
@@ -29,5 +29,5 @@ export function editorSaveTransform(
     }
   )
   const hook = (content: string) => editorSavePluginHook(store, file, request.trigger, content)
-  return formatted ? formatted.then((content) => hook(content) ?? content) : hook(text)
+  return edited ? edited.then((content) => hook(content) ?? content) : hook(text)
 }

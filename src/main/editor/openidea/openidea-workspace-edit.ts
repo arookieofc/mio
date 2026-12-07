@@ -8,30 +8,48 @@ import type {
   OpenIdeaRenamePreview
 } from '../../../shared/rpc-contract/editor/openidea-document'
 import { canonicalProjectPath } from './openidea-project-path'
-import type { startOpenIdeaServer } from './openidea-server'
+import { openIdeaErrorDetails, type startOpenIdeaServer } from './openidea-server'
+import type {
+  OpenIdeaEditTransition,
+  OpenIdeaResourcePreview
+} from '../../../shared/rpc-contract/editor/openidea-workspace-edit'
 
+import {
+  prepareWorkspaceResourceEdit,
+  type WorkspaceEdit,
+  type WorkspaceResourceEdit
+} from './openidea-workspace-resource-edit'
+
+export type { WorkspaceEdit } from './openidea-workspace-resource-edit'
+const historyLifetimeMs = 15 * 60_000
 type Server = ReturnType<typeof startOpenIdeaServer>
-type FileOperation =
-  | (OpenIdeaRenameFile & { kind: 'edit'; version?: number | null })
-  | { kind: 'rename' | 'create' | 'delete' }
-export type WorkspaceEdit = {
-  files: FileOperation[]
-  preconditions: { path: string; hash: string }[]
-}
 type RenameResult = { edit: WorkspaceEdit; incomplete: string | null }
 
 export class OpenIdeaWorkspaceEdit {
   readonly ticket = randomUUID()
   phase: OpenIdeaEditStatus['phase'] = 'preview'
   private historyId?: number
+  private historyUntil?: number
+  get expired() {
+    return this.phase !== 'preview' && this.historyId === undefined
+  }
+
+  retainHistory() {
+    if (this.historyId !== undefined) {
+      this.historyUntil ??= Date.now() + historyLifetimeMs
+    }
+    return this.historyUntil ?? 0
+  }
   get applied() {
     return this.phase === 'applied'
   }
   status(): OpenIdeaEditStatus {
+    const remaining = (this.historyUntil ?? 0) - Date.now()
     return {
       kind: 'workspaceEditStatus',
       phase: this.phase,
-      canUndo: this.applied && this.historyId !== undefined
+      canUndo: this.applied && this.historyId !== undefined,
+      ...(remaining > 0 && this.historyId !== undefined ? { historyRemainingMs: remaining } : {})
     }
   }
   drafts?: ReadonlyMap<string, string>
@@ -40,7 +58,8 @@ export class OpenIdeaWorkspaceEdit {
     private readonly root: string,
     private readonly edit: WorkspaceEdit,
     private readonly canonical: Map<string, string>,
-    readonly files: OpenIdeaRenameFile[]
+    readonly files: OpenIdeaRenameFile[],
+    private readonly resource?: WorkspaceResourceEdit
   ) {}
 
   static async rename(
@@ -49,7 +68,8 @@ export class OpenIdeaWorkspaceEdit {
     doc: number,
     pos: { line: number; col: number },
     newName: string,
-    request: number
+    request: number,
+    resourcePreview?: OpenIdeaResourcePreview
   ) {
     const result = await server.invoke<RenameResult>('lsp_rename', { doc, pos, newName, request })
     if (result.incomplete || !result.edit.files.length) {
@@ -59,20 +79,26 @@ export class OpenIdeaWorkspaceEdit {
           : 'No symbol edits were found.'
       )
     }
-    return OpenIdeaWorkspaceEdit.prepare(root, result.edit)
+    return OpenIdeaWorkspaceEdit.prepare(root, result.edit, resourcePreview)
   }
 
-  static async prepare(root: string, edit: WorkspaceEdit) {
+  static async prepare(
+    root: string,
+    edit: WorkspaceEdit,
+    resourcePreview?: OpenIdeaResourcePreview
+  ) {
     if (!edit.files.length) {
       throw new Error('The action has no text edits.')
+    }
+    if (resourcePreview && edit.files.some((file) => file.kind !== 'edit')) {
+      const resource = await prepareWorkspaceResourceEdit(root, edit, resourcePreview)
+      return new OpenIdeaWorkspaceEdit(root, edit, new Map(), resource.files, resource)
     }
     const canonical = new Map<string, string>()
     const files = new Map<string, OpenIdeaRenameFile>()
     for (const file of edit.files) {
       if (file.kind !== 'edit') {
-        throw new Error(
-          'This edit also changes files or directories. Resource operations are not supported yet.'
-        )
+        throw new Error('This client cannot preview changes that create, move, or delete files.')
       }
       if (!isAbsolute(file.path)) {
         throw new Error('Edit target has no absolute workspace path')
@@ -106,11 +132,23 @@ export class OpenIdeaWorkspaceEdit {
     return this.files.some((file) => relative(this.root, path) === file.path)
   }
 
+  affectsResource(path: string): boolean {
+    return this.resource?.affectsResource(path) ?? false
+  }
+
   describe(): OpenIdeaRenamePreview {
-    return { kind: 'renamePreview', ticket: this.ticket, files: this.files }
+    return {
+      kind: 'renamePreview',
+      ticket: this.ticket,
+      files: this.files,
+      steps: this.resource?.steps
+    }
   }
 
   private async checkPaths() {
+    if (this.resource) {
+      return this.resource.checkPaths(this.applied)
+    }
     for (const [path, expected] of this.canonical) {
       if ((await canonicalProjectPath(this.root, path)) !== expected) {
         throw new Error('The edit target moved. Refresh the preview.')
@@ -118,16 +156,30 @@ export class OpenIdeaWorkspaceEdit {
     }
   }
 
-  async undo(server: Server) {
-    if (this.phase === 'undone') {
+  async restore(server: Server, direction: 'undo' | 'redo') {
+    const redo = direction === 'redo'
+    if (this.historyId === undefined || (redo && (this.historyUntil ?? 0) <= Date.now())) {
+      throw new Error('The workspace edit history has expired.')
+    }
+    const phase = redo ? 'applied' : 'undone'
+    if (this.phase === phase) {
       return
     }
-    if (!this.applied || this.historyId === undefined) {
-      throw new Error('Undo is unavailable for this workspace edit.')
+    if (this.phase === 'preview') {
+      throw new Error('Apply the workspace edit before restoring its history.')
     }
     await this.checkPaths()
-    await server.invoke('undo_workspace_edit', { id: this.historyId })
-    this.phase = 'undone'
+    try {
+      await server.invoke(redo ? 'redo_workspace_edit' : 'undo_workspace_edit', {
+        id: this.historyId
+      })
+    } catch (error) {
+      if (openIdeaErrorDetails(error)?.kind === 'not_found') {
+        this.historyId = undefined
+      }
+      throw error
+    }
+    this.phase = phase
     this.drafts = undefined
   }
 
@@ -146,16 +198,18 @@ export class OpenIdeaWorkspaceEdit {
       type: string
       id: number
       paths: string[]
-      moves: unknown[]
+      moves: { from: string; to: string }[]
       byAgent: boolean
     }>(({ event, window }) => {
       if (
         window === 'main' &&
         event.type === 'workspaceEditApplied' &&
         !event.byAgent &&
-        !event.moves.length &&
-        event.paths.length === paths.size &&
-        event.paths.every((path) => paths.has(resolve(path)))
+        (this.resource
+          ? this.resource.matchesReceipt(event.paths, event.moves)
+          : !event.moves.length &&
+            event.paths.length === paths.size &&
+            event.paths.every((path) => paths.has(resolve(path))))
       ) {
         received.push(event.id)
       }
@@ -191,17 +245,22 @@ export function commitDocumentEdit(
   leases: ReadonlyMap<string, { workspace: string; doc: number; path: string }>,
   workspace: string,
   draftHandles: string[],
-  undo: boolean
+  transition: OpenIdeaEditTransition
 ) {
   return runKeyedSerializedOperation(queues, 'workspace-edit', async () => {
     const retained = Array.from(new Set(draftHandles)).map((handle) => {
       const pinned = leases.get(handle)
-      if (!pinned || pinned.workspace !== workspace || !edit.affects(pinned.path)) {
+      if (
+        !pinned ||
+        pinned.workspace !== workspace ||
+        !edit.affects(pinned.path) ||
+        edit.affectsResource(pinned.path)
+      ) {
         throw new Error('The workspace draft has expired. Refresh the preview.')
       }
       return { handle, doc: pinned.doc }
     })
-    await (undo ? edit.undo(server) : edit.apply(server))
+    await (transition === 'apply' ? edit.apply(server) : edit.restore(server, transition))
     const texts = new Map<number, string>()
     await Promise.all(
       Array.from(new Set(retained.map((pin) => pin.doc)), async (doc) => {
