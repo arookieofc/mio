@@ -96,7 +96,7 @@
 1 src/main/claude-accounts/profiles/routing/claude-profile-installed-router.ts
 1 src/main/claude-accounts/profiles/routing/claude-profile-launch-preparation.ts
 1 src/main/claude-accounts/profiles/routing/claude-profile-routed-home.ts
-10 src/main/claude-accounts/profiles/routing/claude-profile-router.ts
+9 src/main/claude-accounts/profiles/routing/claude-profile-router.ts
 1 src/main/claude-accounts/profiles/setup/claude-profile-history.ts
 2 src/main/claude-accounts/profiles/setup/claude-profile-prompt-history.ts
 7 src/main/claude-accounts/profiles/setup/claude-profile-provisioning.ts
@@ -105,10 +105,9 @@
 1 src/main/claude-accounts/profiles/setup/claude-profile-sharing.ts
 1 src/main/claude-accounts/profiles/wsl/claude-profile-wsl-provision.ts
 1 src/main/claude-accounts/profiles/wsl/claude-profile-wsl-router.ts
-2 src/main/claude-accounts/runtime-auth/keychain.ts
-5 src/main/claude-accounts/selection/claude-account-selection.ts
+4 src/main/claude-accounts/selection/claude-account-selection.ts
 1 src/main/claude-accounts/service.ts
-4 src/main/claude-accounts/sign-in/claude-account-folder.ts
+3 src/main/claude-accounts/sign-in/claude-account-folder.ts
 2 src/main/claude-accounts/sign-in/claude-account-registration.ts
 7 src/main/claude-accounts/sign-in/claude-command-process.ts
 2 src/main/claude-usage/store.ts
@@ -431,11 +430,8 @@
 1 src/main/ipc/pty/spawn/spawn-options-assembly.ts
 2 src/main/ipc/runtime-environments/connections/paired-desktop-account-declaration.ts
 1 src/main/ipc/workspace-cleanup/workspace-cleanup-git-evidence.ts
-1 src/main/ipc/workspace-cleanup/workspace-cleanup-worktree-listing.ts
 3 src/main/ipc/worktrees/floating-workspace-directory.ts
-3 src/main/ipc/worktrees/listing/detected-worktree-scan-cache.ts
 1 src/main/ipc/worktrees/removal/registered-worktree-root-match.ts
-1 src/main/ipc/worktrees/removal/registered-worktree-root-probes.ts
 3 src/main/ipc/worktrees/removal/registered-worktree-roots-cache.ts
 5 src/main/ipc/worktrees/worktree-remote.ts
 8 src/main/jcode/hook-service.ts
@@ -476,7 +472,6 @@
 1 src/main/mcp-servers/terminal/terminal-mcp-launch.ts # the stale-terminal count reads the host list once per count (after an MCP edit or a host start), in place of one read per terminal
 1 src/main/mcp-servers/terminal/terminal-mcp-servers.ts # wslGuestMioLauncher: the managed WSL CLI launcher, resolved once per data folder per run
 3 src/main/mcp-servers/terminal/terminal-mcp-wsl-servers.ts # resolves the managed WSL CLI launcher (getManagedWslCliDir) once per data folder per run; settleWslAutomountRoot reads a distro mount root once per distro start (cached after)
-1 src/main/memory/hydrate-local-pty-registry.ts
 13 src/main/mimo/hook-service.ts
 7 src/main/mio-profiles/catalog/other-profile-workspace-catalog.ts
 2 src/main/mio-profiles/catalog/profile-project-presence.ts
@@ -743,8 +738,6 @@
 2 src/main/qoder/workspace-trust.ts
 3 src/main/qwen-code/workspace-trust.ts # Qwen fresh-launch trust (#43989): sync read-modify-write like qoder/workspace-trust.ts so concurrent launches and the sync Qwen hook install cannot lose entries
 1 src/main/rate-limits/providers/antigravity/antigravity-usage-fetcher.ts
-1 src/main/rate-limits/providers/claude/claude-active-usage-fetch.ts
-5 src/main/rate-limits/providers/claude/claude-oauth-credentials.ts
 8 src/main/rate-limits/providers/codex/codex-fetcher.ts
 4 src/main/rate-limits/providers/codex/codex-rpc-rate-limit-probe.ts
 1 src/main/rate-limits/providers/cursor/cursor-auth.ts
@@ -916,11 +909,6 @@
 1 src/main/runtime/terminal/launch/wsl-host-windows-drive-guard.ts
 1 src/main/runtime/terminal/output/tail/terminal-history-last-output.ts
 2 src/main/runtime/terminal/output/terminal-kitty-file-read.ts
-2 src/main/runtime/workspaces/catalog/repo-worktree-row-resolution.ts
-1 src/main/runtime/workspaces/catalog/resolved-worktree-scan-join.ts
-2 src/main/runtime/workspaces/catalog/scoped-worktree-row-resolution.ts
-2 src/main/runtime/workspaces/catalog/workspace-catalog.ts
-1 src/main/runtime/workspaces/catalog/workspace-repo-scan-refresh.ts
 2 src/main/runtime/workspaces/creation/created-worktree-approved-setup.ts
 1 src/main/runtime/workspaces/creation/runtime-folder-worktree-setup.ts
 1 src/main/runtime/workspaces/creation/runtime-group-folder-setup.ts
@@ -1006,10 +994,7 @@
 3 src/main/workspace-hooks/issue-command-file.ts
 1 src/main/workspace-hooks/worktree-runner-script.ts
 6 src/main/workspaces/catalog/folder-repo-git-conversion.ts
-1 src/main/workspaces/catalog/folder-upgrade-worktree-path.ts
 1 src/main/workspaces/catalog/provisioned-root-ssh-adoption.ts
-2 src/main/workspaces/catalog/repo-worktree-catalog-owner.ts
-5 src/main/workspaces/catalog/repo-worktrees.ts
 1 src/main/workspaces/cleanup/chat-history/deleted-workspace-chat-history.ts
 4 src/main/workspaces/cleanup/workspace-cleanup-removal-step.ts # folder workspace group (#44715): decideWorkspaceCleanups wraps the per-workspace decision; same mio.yaml read, now also for folder siblings in the re-check
 2 src/main/workspaces/cleanup/workspace-cleanup-runner.ts
@@ -1023,7 +1008,7 @@
 1 src/main/workspaces/removal/retirement/worktree-retirement-discovery.ts
 1 src/main/workspaces/removal/worktree-removal-process-cleanup.ts
 1 src/main/workspaces/space-analysis/workspace-space-analysis.ts
-2 src/main/workspaces/space-analysis/workspace-space-repo-scan.ts
+1 src/main/workspaces/space-analysis/workspace-space-repo-scan.ts
 2 src/main/workspaces/space-analysis/workspace-space-scan-worker-client.ts
 9 src/main/wsl/discovery/distro-catalog.ts
 3 src/main/wsl/discovery/wsl-availability.ts

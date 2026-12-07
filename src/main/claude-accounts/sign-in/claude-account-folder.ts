@@ -198,7 +198,7 @@ export async function removeClaudeAccountFolder(
     runtime: 'host'
   })
   if (process.platform === 'darwin') {
-    for (const spelling of claudeConfigDirSpellings(home, homedir())) {
+    for (const spelling of await claudeConfigDirSpellings(home, homedir())) {
       // Each delete removes only one Keychain item for this service.
       for (let attempt = 0; attempt < 4; attempt += 1) {
         const deleted = await execSecurityCommand([
