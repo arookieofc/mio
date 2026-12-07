@@ -1,0 +1,41 @@
+# A chat worker whose tool call goes quiet should surface through the existing
+# model-wait watchdog, not through a dedicated in-memory index. Upstream #55191
+# ("Alert coordinators when chat worker tools go quiet", squash-landed
+# e1015d8b6bc on 2026-12-03) built that index anyway: a ChatWorkerQuietTools
+# class tracking RunningChatTool records (quietFrom timestamps, lastOutputAt),
+# a ToolCallLink pair of linksByItem/linksByCall maps walked by progressOwner
+# and shifted by updatePause, fed by a chat-model-wait-journal adapter, plus
+# a quietByDispatch map with a reportedTool notice in bot-active-work for
+# quietLabel reporting. The PR reworked itself seven times mid-review and
+# lasted under two hours: #56272 reverted it the same day (128bbb98318) with
+# no stated reason. #56815 re-landed the alert the next day (6143a3e3d3c4,
+# "Safely report quiet chat worker tools") without the index - running tools
+# live in a plain watch.tools set behind a quietReported flag on the existing
+# model-wait watchdog, reusing the land's WORKER_QUIET_TOOL_WAIT_MS deadline.
+# The index design stayed dead: upstream main greps zero for every id here
+# (only the land and its revert ever contained them), and the fork never had
+# it - every id greps zero in this tree too.
+id: no-chat-worker-quiet-tools-index
+language: typescript
+severity: error
+message: |
+  A quiet tool call surfaces through the existing model-wait watchdog; the
+  fork tracks no per-tool index. These ids rebuild the class-based quiet-tool
+  index upstream landed in #55191 and reverted the same day in #56272, later
+  superseded by the watch.tools set in #56815. Do not rebuild it.
+note: 'If quiet-tool alerting genuinely needs an indexed class, add `// ast-grep-ignore: no-chat-worker-quiet-tools-index -- <reason>` above the match.'
+files:
+  - '**/src/main/runtime/orchestration/workers/turn-stops/**'
+  - '**/src/main/bots/**'
+rule:
+  any:
+    - kind: identifier
+      regex: '^(ChatWorkerQuietTools|RunningChatTool|ToolCallLink|quietByDispatch|quietFrom|progressOwner|updatePause|linksByItem|linksByCall|reportedTool)$'
+    - kind: property_identifier
+      regex: '^(ChatWorkerQuietTools|RunningChatTool|ToolCallLink|quietByDispatch|quietFrom|progressOwner|updatePause|linksByItem|linksByCall|reportedTool)$'
+    - kind: shorthand_property_identifier
+      regex: '^(ChatWorkerQuietTools|RunningChatTool|ToolCallLink|quietByDispatch|quietFrom|progressOwner|updatePause|linksByItem|linksByCall|reportedTool)$'
+    - kind: shorthand_property_identifier_pattern
+      regex: '^(ChatWorkerQuietTools|RunningChatTool|ToolCallLink|quietByDispatch|quietFrom|progressOwner|updatePause|linksByItem|linksByCall|reportedTool)$'
+    - kind: type_identifier
+      regex: '^(ChatWorkerQuietTools|RunningChatTool|ToolCallLink|quietByDispatch|quietFrom|progressOwner|updatePause|linksByItem|linksByCall|reportedTool)$'
