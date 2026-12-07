@@ -56,6 +56,56 @@ export function valueHash(value: RecordedValue): string {
   return canonicalJsonHash(canonicalJson(value))
 }
 
+function rewriteHashes(node: unknown, rekey: ReadonlyMap<string, string>): unknown {
+  if (typeof node === 'string') {
+    return rekey.get(node) ?? node
+  }
+  if (Array.isArray(node)) {
+    return node.map((entry) => rewriteHashes(entry, rekey))
+  }
+  if (node !== null && typeof node === 'object') {
+    return Object.fromEntries(
+      Object.entries(node).map(([key, value]) => [key, rewriteHashes(value, rekey)])
+    )
+  }
+  return node
+}
+
+// Bases committed before a rename that edited pooled values carry entries whose key no longer
+// matches their content hash. The diff tool still needs those recordings, so it normalizes the
+// pool instead of reading strictly: re-key to the content hash and rewrite every reference.
+export function normalizeGoldenPool(
+  values: ValuePool,
+  recording: InternedRecording
+): { values: ValuePool; recording: InternedRecording } {
+  const rekey = new Map<string, string>()
+  for (const [hash, value] of Object.entries(values)) {
+    const correct = valueHash(value)
+    if (correct !== hash) {
+      rekey.set(hash, correct)
+    }
+  }
+  if (!rekey.size) {
+    return { values, recording }
+  }
+  const pool: ValuePool = {}
+  for (const [hash, value] of Object.entries(values)) {
+    const key = rekey.get(hash) ?? hash
+    if (Object.hasOwn(pool, key) && canonicalJson(pool[key]!) !== canonicalJson(value)) {
+      throw new Error(`Golden value hash collision at ${key} while normalizing`)
+    }
+    pool[key] = value
+  }
+  const sorted = Object.fromEntries(
+    Object.keys(pool)
+      .sort()
+      // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: keys come from the pool just built above.
+      .map((hash) => [hash, pool[hash] as RecordedValue])
+  )
+  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: rewriteHashes only renames interned hash strings, preserving every declared field shape.
+  return { values: sorted, recording: rewriteHashes(recording, rekey) as InternedRecording }
+}
+
 function canonicalJsonHash(json: string): string {
   return createHash('sha256').update(json).digest('hex').slice(0, 12)
 }
