@@ -1,0 +1,62 @@
+# Upstream #57091 (2026-12-04, "Paired computers and shared
+# agents (team sharing behind the allow-list), server-to-client
+# messaging") landed team sharing carrying a squashed rework
+# round "treat a connecting host as unreachable everywhere,
+# through one read": the group face pictures, the sidebar
+# reveal and the settings computers list compared the host
+# state to 'offline', so a shared agent still connecting read
+# as reachable. One read beside the host-state views,
+# readBotHostDown / isBotHostDown, now answers unreachable-
+# ness for every caller, so a new host state lands in one
+# place instead of behind a scatter of raw comparisons.
+# This fork has no 'connecting' state yet (BotHostState is
+# 'live' | 'offline'), and the porting commit e19bb28f8dc
+# moved every renderer call site onto the one read: the bot
+# palette line's offline filter and row hook, the group face
+# pictures' host-offline and host-watch reads, the settings
+# computers list's state ternary, and the sidebar reveal's
+# owner hostDown. The avatar's away check stays raw
+# deliberately, only an away paired server being offline
+# there as upstream kept it too, and carries the suppression
+# comment. The rule flags 'offline' comparisons on
+# readBotHostState in either operand order, === or !==,
+# under src/renderer, so unreachability never grows a second
+# decision point when a state like 'connecting' arrives;
+# comparisons to 'live' or null are reachability reads for
+# optimistic work and stay allowed. The TSX document below
+# mirrors the TypeScript one; keep them in sync.
+id: no-raw-bot-host-offline-compare
+language: typescript
+severity: error
+message: "A raw 'offline' comparison on readBotHostState decides unreachability at the call site, so a later unreachable state (a host still connecting) reads as reachable (upstream #57091). Read unreachability in one place: readBotHostDown / isBotHostDown / useBotHostDown from bot-host-views."
+note: "If a site genuinely means only the offline state (the avatar's away check), add `// ast-grep-ignore: no-raw-bot-host-offline-compare -- <reason>` above the line."
+files:
+  - src/renderer/**
+ignores:
+  - '**/*.test.*'
+  - '**/*.test-fixtures.*'
+  - '**/*.test-support.*'
+rule:
+  any:
+    - pattern: "readBotHostState($X) === 'offline'"
+    - pattern: "readBotHostState($X) !== 'offline'"
+    - pattern: "'offline' === readBotHostState($X)"
+    - pattern: "'offline' !== readBotHostState($X)"
+---
+id: no-raw-bot-host-offline-compare-tsx
+language: tsx
+severity: error
+message: "A raw 'offline' comparison on readBotHostState decides unreachability at the call site, so a later unreachable state (a host still connecting) reads as reachable (upstream #57091). Read unreachability in one place: readBotHostDown / isBotHostDown / useBotHostDown from bot-host-views."
+note: "If a site genuinely means only the offline state (the avatar's away check), add `// ast-grep-ignore: no-raw-bot-host-offline-compare-tsx -- <reason>` above the line."
+files:
+  - src/renderer/**
+ignores:
+  - '**/*.test.*'
+  - '**/*.test-fixtures.*'
+  - '**/*.test-support.*'
+rule:
+  any:
+    - pattern: "readBotHostState($X) === 'offline'"
+    - pattern: "readBotHostState($X) !== 'offline'"
+    - pattern: "'offline' === readBotHostState($X)"
+    - pattern: "'offline' !== readBotHostState($X)"

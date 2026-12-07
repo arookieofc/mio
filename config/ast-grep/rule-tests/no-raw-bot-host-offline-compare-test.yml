@@ -1,0 +1,25 @@
+id: no-raw-bot-host-offline-compare
+valid:
+  - "const offline = isBotHostDown(hostId)"
+  - "const down = readBotHostDown(hostId)"
+  - "const offline = useBotHostDown(bot.hostId) !== null"
+  - "readBotHostState(bot.hostId) === 'live' && bot.active"
+  - "readBotHostState(hostId) ?? (readKeptBotHostList(hostId) ? 'offline' : null)"
+  - "if (readBotHostState(hostId) === null) return"
+invalid:
+  - "const offline = readBotHostState(hostId) === 'offline'"
+  - "const reachable = readBotHostState(hostId) !== 'offline'"
+  - "const owners = entries.map((entry) => ({ hostDown: readBotHostState(entry.hostId) === 'offline' }))"
+  - "const offlineHosts = readBotHostIds().filter((hostId) => readBotHostState(hostId) === 'offline')"
+  - "const reachable = 'offline' !== readBotHostState(hostId)"
+  - "const state = readBotHostState(hostId) === 'offline' ? 'offline' : 'live'"
+---
+id: no-raw-bot-host-offline-compare-tsx
+valid:
+  - "const offline = isBotHostDown(hostId)"
+  - "const offline = useBotHostDown(bot.hostId) !== null"
+  - "readBotHostState(bot.hostId) === 'live' && bot.active"
+invalid:
+  - "const offline = readBotHostState(bot.hostId) === 'offline'"
+  - "readBotHostState((entry.kind === 'bot' ? entry.bot : entry.group).hostId) !== 'offline'"
+  - "const offline = 'offline' === readBotHostState(hostId)"
