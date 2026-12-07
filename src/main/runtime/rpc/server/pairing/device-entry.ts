@@ -65,6 +65,8 @@ export type DeviceEntry = {
   servesSessionBrowsers?: true
   // Minted by `mio pair` in a terminal this paired client opened; revoking that client revokes this.
   createdByDeviceId?: string
+  // Distinguishes explicit network runtime pairings from legacy pre-#56 Tauri CLI bootstrap rows.
+  restoresNetworkExposure?: true
   // A phone's desktop installation (the one relaying it, or whose terminal minted its offer), whose
   // current account claim names its messages; a shared parent row's last claim may be another's.
   originClientInstanceId?: string
@@ -74,6 +76,7 @@ export type PendingOfferOptions = {
   // Desktop UI only; absent keeps headless offers valid until scanned.
   offerTtlMs?: number
   createdByDeviceId?: string
+  restoresNetworkExposure?: true
 }
 
 export type TokenDeviceEntry = DeviceEntry & { token: string }

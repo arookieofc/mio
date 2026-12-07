@@ -212,6 +212,7 @@ export class RuntimeRpcPairing extends RuntimeRpcNetworkExposure {
     offerTtlMs?: number
     // The paired client whose terminal asked; revoking it revokes the offer and whoever paired with it.
     createdByDeviceId?: string
+    restoresNetworkExposure?: true
   }):
     | PairingOfferUnavailable
     | {
@@ -251,7 +252,11 @@ export class RuntimeRpcPairing extends RuntimeRpcNetworkExposure {
     try {
       const reach = args.reach ?? 'network'
       const grants = args.grants ?? []
-      const options = { offerTtlMs: args.offerTtlMs, createdByDeviceId: args.createdByDeviceId }
+      const options = {
+        offerTtlMs: args.offerTtlMs,
+        createdByDeviceId: args.createdByDeviceId,
+        restoresNetworkExposure: args.restoresNetworkExposure
+      }
       device = args.rotate
         ? this.deviceRegistry.rotatePendingDevice(deviceName, scope, reach, grants, options)
         : this.deviceRegistry.getOrCreatePendingDevice(deviceName, scope, reach, grants, options)
