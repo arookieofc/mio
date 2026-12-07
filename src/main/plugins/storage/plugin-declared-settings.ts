@@ -19,15 +19,15 @@ function store(host: SettingsHost, pluginKey: string): PluginKvStore {
 }
 
 /** What Mio's Settings shows under a plugin; null when it declares none. */
-export function readPluginDeclaredSettings(
+export async function readPluginDeclaredSettings(
   host: SettingsHost,
   pluginKey: string
-): PluginDeclaredSettingsSnapshot | null {
+): Promise<PluginDeclaredSettingsSnapshot | null> {
   const settings = host.findValidPlugin(pluginKey)?.manifest.contributes.settings ?? []
   if (settings.length === 0) {
     return null
   }
-  const stored = store(host, pluginKey).getAll()
+  const stored = await store(host, pluginKey).getAll()
   const values = pluginSettingDefaults(settings)
   for (const setting of settings) {
     if (Object.hasOwn(stored, setting.key)) {
@@ -38,12 +38,12 @@ export function readPluginDeclaredSettings(
 }
 
 /** The person's edit in Settings; `null` goes back to the default. Only declared keys. */
-export function writePluginDeclaredSetting(
+export async function writePluginDeclaredSetting(
   host: SettingsHost,
   pluginKey: string,
   key: string,
   value: PluginJsonValue
-): { ok: true } | { ok: false; error: string } {
+): Promise<{ ok: true } | { ok: false; error: string }> {
   const setting = host
     .findValidPlugin(pluginKey)
     ?.manifest.contributes.settings.find((entry) => entry.key === key)
@@ -52,13 +52,13 @@ export function writePluginDeclaredSetting(
   }
   const settings = store(host, pluginKey)
   if (value === null) {
-    settings.delete(key)
+    await settings.delete(key)
   } else {
     const issue = pluginSettingValueIssue(setting, value)
     if (issue) {
       return { ok: false, error: `${setting.title} ${issue}` }
     }
-    const written = settings.set(key, value)
+    const written = await settings.set(key, value)
     if (!written.ok) {
       return written
     }

@@ -691,7 +691,6 @@
 3 src/main/pi/managed-extensions/titlebar-extension-service.ts
 2 src/main/pi/rpc/launch/rpc-launch-resolution.ts
 1 src/main/plugins/appearance/plugin-appearance-service.ts
-5 src/main/plugins/development/plugin-dev-watcher.ts
 2 src/main/plugins/storage/plugin-secrets-store.ts
 2 src/main/plugins/storage/plugin-storage-store.ts
 2 src/main/ports/darwin-process-metadata.ts

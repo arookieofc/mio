@@ -1,4 +1,4 @@
-import { readFileSync, statSync } from 'node:fs'
+import { readFile, stat } from 'node:fs/promises'
 import { join } from 'node:path'
 import { getSecretStore, hasSecretStore } from '../../../shared/secure-storage/secret-store'
 import { isUnreadableError, writeSecureFile } from '../../../shared/secure-storage/secure-file'
@@ -50,6 +50,22 @@ export function pluginSecretsProtection(): SecretProtectionAssessment {
   return { level: 'os', gap: null }
 }
 
+function isPersistedSecretsFile(value: unknown): value is PersistedSecretsFile {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) {
+    return false
+  }
+  const version = Reflect.get(value, 'version')
+  const format = Reflect.get(value, 'format')
+  const ciphertexts = Reflect.get(value, 'ciphertexts')
+  return (
+    version === 1 &&
+    format === 'electron-safe-storage-v1' &&
+    Boolean(ciphertexts) &&
+    typeof ciphertexts === 'object' &&
+    !Array.isArray(ciphertexts)
+  )
+}
+
 export class PluginSecretsStore {
   private readonly filePath: string
 
@@ -58,25 +74,18 @@ export class PluginSecretsStore {
   }
 
   /** Null means unreadable, never empty. */
-  private read(): PersistedSecretsFile | null {
+  private async read(): Promise<PersistedSecretsFile | null> {
     const empty: PersistedSecretsFile = {
       version: 1,
       format: 'electron-safe-storage-v1',
       ciphertexts: {}
     }
     try {
-      if (statSync(this.filePath).size > PLUGIN_STORAGE_TOTAL_MAX_BYTES) {
+      if ((await stat(this.filePath)).size > PLUGIN_STORAGE_TOTAL_MAX_BYTES) {
         return empty
       }
-      const parsed = JSON.parse(readFileSync(this.filePath, 'utf8')) as PersistedSecretsFile
-      if (
-        parsed &&
-        parsed.version === 1 &&
-        parsed.format === 'electron-safe-storage-v1' &&
-        parsed.ciphertexts &&
-        typeof parsed.ciphertexts === 'object' &&
-        !Array.isArray(parsed.ciphertexts)
-      ) {
+      const parsed: unknown = JSON.parse(await readFile(this.filePath, 'utf8'))
+      if (isPersistedSecretsFile(parsed)) {
         return parsed
       }
     } catch (error) {
@@ -89,8 +98,8 @@ export class PluginSecretsStore {
     return empty
   }
 
-  get(key: string): PluginSecretsResult<string | null> {
-    const file = this.read()
+  async get(key: string): Promise<PluginSecretsResult<string | null>> {
+    const file = await this.read()
     if (!file) {
       return { ok: false, error: UNREADABLE_VAULT_ERROR }
     }
@@ -108,7 +117,7 @@ export class PluginSecretsStore {
     }
   }
 
-  set(key: string, value: string): PluginSecretsResult<true> {
+  async set(key: string, value: string): Promise<PluginSecretsResult<true>> {
     if (!hasSecretStore() || !getSecretStore().isEncryptionAvailable()) {
       return { ok: false, error: 'OS-backed encryption is unavailable; secret not stored' }
     }
@@ -120,7 +129,7 @@ export class PluginSecretsStore {
           'OS keyring is unavailable (Linux basic_text backend); secret not stored. Install and unlock gnome-keyring or kwallet, then restart Mio.'
       }
     }
-    const file = this.read()
+    const file = await this.read()
     if (!file) {
       return { ok: false, error: UNREADABLE_VAULT_ERROR }
     }
@@ -139,8 +148,8 @@ export class PluginSecretsStore {
     return { ok: true, value: true }
   }
 
-  delete(key: string): void {
-    const file = this.read()
+  async delete(key: string): Promise<void> {
+    const file = await this.read()
     if (!file) {
       // Rewriting what we could not read would drop every other secret in the vault.
       return

@@ -94,22 +94,32 @@ export type PluginHostServices = {
     body?: string
   }): Promise<{ delivered: boolean }>
   storage: {
-    get(pluginId: string, key: string): PluginJsonValue | undefined
+    get(
+      pluginId: string,
+      key: string
+    ): PluginJsonValue | undefined | Promise<PluginJsonValue | undefined>
     set(
       pluginId: string,
       key: string,
       value: PluginJsonValue
-    ): { ok: true } | { ok: false; error: string }
-    delete(pluginId: string, key: string): void
-    keys(pluginId: string): string[]
+    ): { ok: true } | { ok: false; error: string } | Promise<{ ok: true } | { ok: false; error: string }>
+    delete(pluginId: string, key: string): void | Promise<void>
+    keys(pluginId: string): string[] | Promise<string[]>
   }
   secrets: {
     get(
       pluginId: string,
       key: string
-    ): { ok: true; value: string | null } | { ok: false; error: string }
-    set(pluginId: string, key: string, value: string): { ok: true } | { ok: false; error: string }
-    delete(pluginId: string, key: string): void
+    ):
+      | { ok: true; value: string | null }
+      | { ok: false; error: string }
+      | Promise<{ ok: true; value: string | null } | { ok: false; error: string }>
+    set(
+      pluginId: string,
+      key: string,
+      value: string
+    ): { ok: true } | { ok: false; error: string } | Promise<{ ok: true } | { ok: false; error: string }>
+    delete(pluginId: string, key: string): void | Promise<void>
     protection(): 'os-keyring' | 'unavailable'
   }
   desktop?: PluginDesktopFrameServices | null
@@ -125,12 +135,14 @@ export type PluginHostServices = {
    *  Re-checks the plugin's approval once the person answers. */
   confirm?: PluginDesktopFrameServices['confirm'] | null
   settings: {
-    getAll(pluginId: string): Record<string, PluginJsonValue>
+    getAll(
+      pluginId: string
+    ): Record<string, PluginJsonValue> | Promise<Record<string, PluginJsonValue>>
     set(
       pluginId: string,
       key: string,
       value: PluginJsonValue
-    ): { ok: true } | { ok: false; error: string }
+    ): { ok: true } | { ok: false; error: string } | Promise<{ ok: true } | { ok: false; error: string }>
   }
 }
 
@@ -218,7 +230,7 @@ const HANDLERS: Record<PluginHostMethodName, BoundPluginHostMethod> = {
     services.dispatchPluginNotification({ pluginId, title: params.title, body: params.body })
   ),
   'storage.get': bind(api['storage.get'], async ({ key }, { pluginId, services }) => ({
-    value: services.storage.get(pluginId, key) ?? null
+    value: (await services.storage.get(pluginId, key)) ?? null
   })),
   'storage.set': bind(api['storage.set'], async ({ key, value }, { pluginId, services }) =>
     changed(
@@ -226,35 +238,35 @@ const HANDLERS: Record<PluginHostMethodName, BoundPluginHostMethod> = {
       pluginId,
       'storage',
       key,
-      okOrThrow(services.storage.set(pluginId, key, value))
+      okOrThrow(await services.storage.set(pluginId, key, value))
     )
   ),
   'storage.delete': bind(api['storage.delete'], async ({ key }, { pluginId, services }) => {
-    services.storage.delete(pluginId, key)
+    await services.storage.delete(pluginId, key)
     return changed(services, pluginId, 'storage', key, OK)
   }),
   'storage.keys': bind(api['storage.keys'], async (_params, { pluginId, services }) => ({
-    keys: services.storage.keys(pluginId)
+    keys: await services.storage.keys(pluginId)
   })),
   'secrets.get': bind(api['secrets.get'], async ({ key }, { pluginId, services }) => {
-    const result = services.secrets.get(pluginId, key)
+    const result = await services.secrets.get(pluginId, key)
     if (!result.ok) {
       throw new Error(result.error)
     }
     return { value: result.value }
   }),
   'secrets.set': bind(api['secrets.set'], async ({ key, value }, { pluginId, services }) =>
-    okOrThrow(services.secrets.set(pluginId, key, value))
+    okOrThrow(await services.secrets.set(pluginId, key, value))
   ),
   'secrets.delete': bind(api['secrets.delete'], async ({ key }, { pluginId, services }) => {
-    services.secrets.delete(pluginId, key)
+    await services.secrets.delete(pluginId, key)
     return OK
   }),
   'secrets.protection': bind(api['secrets.protection'], async (_params, { services }) => ({
     status: services.secrets.protection()
   })),
   'settings.get': bind(api['settings.get'], async (_params, { pluginId, services }) => ({
-    settings: services.settings.getAll(pluginId)
+    settings: await services.settings.getAll(pluginId)
   })),
   'settings.set': bind(api['settings.set'], async ({ key, value }, { pluginId, services }) =>
     changed(
@@ -262,7 +274,7 @@ const HANDLERS: Record<PluginHostMethodName, BoundPluginHostMethod> = {
       pluginId,
       'settings',
       key,
-      okOrThrow(services.settings.set(pluginId, key, value))
+      okOrThrow(await services.settings.set(pluginId, key, value))
     )
   ),
   'shell.openExternal': bind(

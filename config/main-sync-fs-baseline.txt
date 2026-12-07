@@ -232,10 +232,6 @@
 1 src/main/persistence/tracking-repos/worktree-metadata-normalization.ts
 8 src/main/pi/managed-extensions/legacy-omp-overlay-migration.ts
 5 src/main/pi/managed-extensions/titlebar-extension-service.ts
-2 src/main/plugins/appearance/plugin-appearance-service.ts
-2 src/main/plugins/development/plugin-dev-watcher.ts
-2 src/main/plugins/storage/plugin-secrets-store.ts
-2 src/main/plugins/storage/plugin-storage-store.ts
 1 src/main/ports/port-scan-command-client.ts
 2 src/main/provider-process/provider-executable-missing.ts
 3 src/main/provider-process/provider-ownership-journal.ts
