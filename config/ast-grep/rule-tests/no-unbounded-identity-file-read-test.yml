@@ -1,0 +1,23 @@
+id: no-unbounded-identity-file-read
+valid:
+  - "readSshIdentityFileSync(resolveSshConfigHomePath(keyPath))"
+  - "readFileSync(filePath, 'utf-8')"
+  - "readFile(storeFile, 'utf8')"
+  - "fs.statSync(resolveSshConfigHomePath(keyPath))"
+invalid:
+  - "readFileSync(resolvedPath)"
+  - "readFileSync(resolveSshConfigHomePath(keyPath))"
+  - "readFile(identityPath)"
+  - "fs.readFileSync(keyPath)"
+---
+id: no-unbounded-identity-file-read-tsx
+valid:
+  - "readSshIdentityFileSync(resolveSshConfigHomePath(keyPath))"
+  - "readFileSync(filePath, 'utf-8')"
+  - "readFile(storeFile, 'utf8')"
+  - "fs.statSync(resolveSshConfigHomePath(keyPath))"
+invalid:
+  - "readFileSync(resolvedPath)"
+  - "readFileSync(resolveSshConfigHomePath(keyPath))"
+  - "readFile(identityPath)"
+  - "fs.readFileSync(keyPath)"

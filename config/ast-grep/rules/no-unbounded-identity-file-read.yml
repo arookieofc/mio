@@ -1,0 +1,55 @@
+# Upstream #32274 (2026-10-23, fixing #31965): SSH identity paths come
+# from user config, so a raw whole-file read on one could block the
+# main process on a FIFO or device named in the config and load an
+# oversized file whole. After a first fix proposal in #31966, upstream
+# landed its own take as #32274 ("fix(ssh): never block or over-read on
+# an SSH identity file"): one bounded reader, readSshIdentityFileSync/
+# readSshIdentityFile backed by readNodeFileWithinLimit -- nonblocking
+# open, refusal of directories, FIFOs and devices including through
+# symlinks, and a MAX_SSH_IDENTITY_FILE_BYTES cap -- plus skip-reason
+# bookkeeping so an auth failure names the key it skipped, and the
+# parallel hand-rolled readBoundedKeyFile in ssh-transport-selection
+# deleted. The subject sits twice in the fetched history 54 minutes
+# apart (branch commit c393e182fa1b, landed squash 699c17ca162d) with
+# identical content over these paths. The pre-fix shapes read key
+# material as raw Buffers (readFileSync(resolvedPath) in
+# findDefaultKeyFile and readPrivateKey) while every config-text read
+# in this tree passes an encoding, so under src/main/ssh a whole-file
+# read without an encoding argument is the identity-material shape.
+# The TSX document below mirrors the TypeScript one; keep them in
+# sync.
+id: no-unbounded-identity-file-read
+language: typescript
+severity: error
+message: 'A whole-file read without an encoding argument in SSH code reads raw identity-file bytes: a FIFO or device named in user config can block the main process and an oversized file loads whole (upstream #31965, #32274). Read identity material through readSshIdentityFileSync/readSshIdentityFile (non-regular files refused, MAX_SSH_IDENTITY_FILE_BYTES cap); pass an encoding for config-text reads.'
+note: 'If this raw byte read is genuinely bounded and non-blocking, add `// ast-grep-ignore: no-unbounded-identity-file-read -- <reason>` above the line.'
+files:
+  - src/main/ssh/**
+ignores:
+  - '**/*.test.*'
+  - '**/*.test-fixtures.*'
+  - '**/*.test-support.*'
+rule:
+  any:
+    - pattern: 'readFileSync($PATH)'
+    - pattern: 'readFile($PATH)'
+    - pattern: '$FS.readFileSync($PATH)'
+    - pattern: '$FS.readFile($PATH)'
+---
+id: no-unbounded-identity-file-read-tsx
+language: tsx
+severity: error
+message: 'A whole-file read without an encoding argument in SSH code reads raw identity-file bytes: a FIFO or device named in user config can block the main process and an oversized file loads whole (upstream #31965, #32274). Read identity material through readSshIdentityFileSync/readSshIdentityFile (non-regular files refused, MAX_SSH_IDENTITY_FILE_BYTES cap); pass an encoding for config-text reads.'
+note: 'If this raw byte read is genuinely bounded and non-blocking, add `// ast-grep-ignore: no-unbounded-identity-file-read-tsx -- <reason>` above the line.'
+files:
+  - src/main/ssh/**
+ignores:
+  - '**/*.test.*'
+  - '**/*.test-fixtures.*'
+  - '**/*.test-support.*'
+rule:
+  any:
+    - pattern: 'readFileSync($PATH)'
+    - pattern: 'readFile($PATH)'
+    - pattern: '$FS.readFileSync($PATH)'
+    - pattern: '$FS.readFile($PATH)'
