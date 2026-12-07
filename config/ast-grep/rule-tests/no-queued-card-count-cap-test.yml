@@ -1,0 +1,15 @@
+id: no-queued-card-count-cap
+valid:
+  - "function refuse(bytes: number) { return bytes > QUEUED_MESSAGES_PUBLISHED_MAX_BYTES }"
+  - "function personBound(fromPerson: boolean) { return fromPerson ? QUEUED_MESSAGES_PUBLISHED_MAX_BYTES : QUEUED_MESSAGES_PUBLISHED_MAX_BYTES - QUEUED_MESSAGES_PERSON_RESERVE_BYTES }"
+  - "function hasQueued(queued: any[]) { return queued.length > 0 }"
+  - "function isEmpty(journal: any) { return journal.queuedMessages.list().length === 0 }"
+  - "function trimHistory(pending: any, limit: number) { return pending.size > limit }"
+  - "function compactSettlements(state: any, limit: number) { return state.appliedSettlementIds.size > limit }"
+  - "function hasQueuedId(row: any) { return row.queuedMessageId.length > 0 }"
+invalid:
+  - "function refuse(unsettled: any[]) { return unsettled.length >= QUEUED_MESSAGES_MAX_COUNT }"
+  - "function refuse(queuedMessages: any[]) { return queuedMessages.length >= 20 }"
+  - "function refuse(unsettled: any[], bytes: number) { return unsettled.length >= QUEUED_MESSAGES_MAX_COUNT || bytes > QUEUED_MESSAGES_MAX_TOTAL_BYTES }"
+  - "function refuse(journal: any) { return journal.queuedMessages.list().filter(isUnsettledQueuedMessage).length >= QUEUED_MESSAGES_MAX_COUNT }"
+  - "function refuse(unsettledCards: any, cap: number) { return unsettledCards.size > cap }"
