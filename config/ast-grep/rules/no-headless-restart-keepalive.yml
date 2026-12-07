@@ -1,0 +1,51 @@
+# Upstream #52854 ("fix(chat): keep chats alive through orcad and orca serve
+# restarts", squash-landed 59af1a602dd on 2026-11-30, 78 files +2548/-339
+# after ~45 mid-review reworks) routed headless hosts' chats through the
+# host's terminal daemon: a relay route installed before the chat journal
+# opens, a daemon-start MCP server-set key derived from the start's private
+# token and launch nonce (STA-19409), launch-listing snapshots a startup
+# reattach burst reads once per daemon start, an outstanding-relays tally
+# feeding the census, idle exit and retirement, an end-host-chats RPC for
+# WSL host removal, and a build ID that leaves the optional browser driver
+# out (#45450, STA-19403). #53772 reverted it ~24h later (c1335de6704,
+# 77 files, STA-20127/STA-20128/STA-20129), keeping only the named relayList
+# filtering #52840 depended on; that sibling fell to #54306 the next day.
+# The feature returned 2026-12-04 as the POSIX re-land #56819 (bfe3b4d0146,
+# with #55336, #56419 and #57039 rebuilding the front-pin scoping,
+# finished-relays cleanup and targeted relayList), so the re-land's ids
+# (keptProviderRelayUnread, listProviderRelayInstance,
+# providerRelayListedIdleStopped) stay live and are not pinned here; the
+# fork ships that re-landed design under its own names. Nothing rebuilt the
+# first design: upstream main and this fork grep zero for every id here.
+id: no-headless-restart-keepalive
+language: typescript
+severity: error
+message: |
+  These ids rebuild the first headless chat keepalive, landed in
+  #52854 and reverted ~24h later in #53772; the shipped design is
+  the later re-land. Do not rebuild it.
+note: 'If a host genuinely needs chat plumbing beyond the shipped re-landed design, add `// ast-grep-ignore: no-headless-restart-keepalive -- <reason>` above the match.'
+files:
+  - '**/src/main/miod/**'
+  - '**/src/main/provider-relay/**'
+  - '**/src/main/daemon/**'
+  - '**/src/main/runtime/agent-session/**'
+  - '**/src/main/wsl/**'
+  - '**/src/main/managed-server/**'
+  - '**/src/main/mcp-servers/**'
+  - '**/src/main/native-chat/**'
+  - '**/src/main/bots/**'
+  - '**/src/main/pty/**'
+  - '**/src/shared/remote-runtime/**'
+rule:
+  any:
+    - kind: identifier
+      regex: '^(END_HOST_CHATS_TIMEOUT_MS|LAUNCH_LISTING_MS|ORCAD_END_HOST_CHATS_METHOD|ORCAD_END_HOST_CHATS_RUNTIME_CAPABILITY|STRUCTURED_AGENT_SESSION_END_HOST_CHATS_METHOD|DaemonRelayClients|OrcadDaemonGenerationCensus|OrcadEndHostChatsResult|OrcadEndHostChatsResultSchema|closeFinishedRelays|closeFinishedRelaysWhenIdle|countLiveOrcadDaemonWork|countOutstandingRelays|countSettledOutstandingRelays|deriveDaemonStartKey|endChatsLazily|endStructuredAgentSessionHostChats|expireInstanceListings|forgetProviderRelayChatHistory|installProviderRelayListingCleanup|launchListings|listOrcadRequiredArtifactFilenames|listRelaysByStart|orcadAgentBrowserBinaryPresent|outstandingByProtocol|outstandingRelaysByProtocol|providerRelayActivityRevision|providerRelayLaunchListing|providerRelayLaunchListingSpent|readOrcadSlotTarget|rememberLaunchListing|relaysByProtocol|setStructuredAgentSessionHostReattached|spendProviderRelayLaunchListing|tallyOutstandingRelays|topUpOrcadBrowserDriver|unsupportedProviderRelayEnded)$'
+    - kind: property_identifier
+      regex: '^(END_HOST_CHATS_TIMEOUT_MS|LAUNCH_LISTING_MS|ORCAD_END_HOST_CHATS_METHOD|ORCAD_END_HOST_CHATS_RUNTIME_CAPABILITY|STRUCTURED_AGENT_SESSION_END_HOST_CHATS_METHOD|DaemonRelayClients|OrcadDaemonGenerationCensus|OrcadEndHostChatsResult|OrcadEndHostChatsResultSchema|closeFinishedRelays|closeFinishedRelaysWhenIdle|countLiveOrcadDaemonWork|countOutstandingRelays|countSettledOutstandingRelays|deriveDaemonStartKey|endChatsLazily|endStructuredAgentSessionHostChats|expireInstanceListings|forgetProviderRelayChatHistory|installProviderRelayListingCleanup|launchListings|listOrcadRequiredArtifactFilenames|listRelaysByStart|orcadAgentBrowserBinaryPresent|outstandingByProtocol|outstandingRelaysByProtocol|providerRelayActivityRevision|providerRelayLaunchListing|providerRelayLaunchListingSpent|readOrcadSlotTarget|rememberLaunchListing|relaysByProtocol|setStructuredAgentSessionHostReattached|spendProviderRelayLaunchListing|tallyOutstandingRelays|topUpOrcadBrowserDriver|unsupportedProviderRelayEnded)$'
+    - kind: shorthand_property_identifier
+      regex: '^(END_HOST_CHATS_TIMEOUT_MS|LAUNCH_LISTING_MS|ORCAD_END_HOST_CHATS_METHOD|ORCAD_END_HOST_CHATS_RUNTIME_CAPABILITY|STRUCTURED_AGENT_SESSION_END_HOST_CHATS_METHOD|DaemonRelayClients|OrcadDaemonGenerationCensus|OrcadEndHostChatsResult|OrcadEndHostChatsResultSchema|closeFinishedRelays|closeFinishedRelaysWhenIdle|countLiveOrcadDaemonWork|countOutstandingRelays|countSettledOutstandingRelays|deriveDaemonStartKey|endChatsLazily|endStructuredAgentSessionHostChats|expireInstanceListings|forgetProviderRelayChatHistory|installProviderRelayListingCleanup|launchListings|listOrcadRequiredArtifactFilenames|listRelaysByStart|orcadAgentBrowserBinaryPresent|outstandingByProtocol|outstandingRelaysByProtocol|providerRelayActivityRevision|providerRelayLaunchListing|providerRelayLaunchListingSpent|readOrcadSlotTarget|rememberLaunchListing|relaysByProtocol|setStructuredAgentSessionHostReattached|spendProviderRelayLaunchListing|tallyOutstandingRelays|topUpOrcadBrowserDriver|unsupportedProviderRelayEnded)$'
+    - kind: shorthand_property_identifier_pattern
+      regex: '^(END_HOST_CHATS_TIMEOUT_MS|LAUNCH_LISTING_MS|ORCAD_END_HOST_CHATS_METHOD|ORCAD_END_HOST_CHATS_RUNTIME_CAPABILITY|STRUCTURED_AGENT_SESSION_END_HOST_CHATS_METHOD|DaemonRelayClients|OrcadDaemonGenerationCensus|OrcadEndHostChatsResult|OrcadEndHostChatsResultSchema|closeFinishedRelays|closeFinishedRelaysWhenIdle|countLiveOrcadDaemonWork|countOutstandingRelays|countSettledOutstandingRelays|deriveDaemonStartKey|endChatsLazily|endStructuredAgentSessionHostChats|expireInstanceListings|forgetProviderRelayChatHistory|installProviderRelayListingCleanup|launchListings|listOrcadRequiredArtifactFilenames|listRelaysByStart|orcadAgentBrowserBinaryPresent|outstandingByProtocol|outstandingRelaysByProtocol|providerRelayActivityRevision|providerRelayLaunchListing|providerRelayLaunchListingSpent|readOrcadSlotTarget|rememberLaunchListing|relaysByProtocol|setStructuredAgentSessionHostReattached|spendProviderRelayLaunchListing|tallyOutstandingRelays|topUpOrcadBrowserDriver|unsupportedProviderRelayEnded)$'
+    - kind: type_identifier
+      regex: '^(END_HOST_CHATS_TIMEOUT_MS|LAUNCH_LISTING_MS|ORCAD_END_HOST_CHATS_METHOD|ORCAD_END_HOST_CHATS_RUNTIME_CAPABILITY|STRUCTURED_AGENT_SESSION_END_HOST_CHATS_METHOD|DaemonRelayClients|OrcadDaemonGenerationCensus|OrcadEndHostChatsResult|OrcadEndHostChatsResultSchema|closeFinishedRelays|closeFinishedRelaysWhenIdle|countLiveOrcadDaemonWork|countOutstandingRelays|countSettledOutstandingRelays|deriveDaemonStartKey|endChatsLazily|endStructuredAgentSessionHostChats|expireInstanceListings|forgetProviderRelayChatHistory|installProviderRelayListingCleanup|launchListings|listOrcadRequiredArtifactFilenames|listRelaysByStart|orcadAgentBrowserBinaryPresent|outstandingByProtocol|outstandingRelaysByProtocol|providerRelayActivityRevision|providerRelayLaunchListing|providerRelayLaunchListingSpent|readOrcadSlotTarget|rememberLaunchListing|relaysByProtocol|setStructuredAgentSessionHostReattached|spendProviderRelayLaunchListing|tallyOutstandingRelays|topUpOrcadBrowserDriver|unsupportedProviderRelayEnded)$'

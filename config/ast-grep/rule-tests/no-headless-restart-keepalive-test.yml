@@ -1,0 +1,216 @@
+id: no-headless-restart-keepalive
+valid:
+  - |
+    export function keptProviderRelayUnread(info: { nextSeq: number; ackedSeq: number }): boolean {
+      return info.nextSeq - 1 > info.ackedSeq
+    }
+
+    export async function listProviderRelayInstance(
+      client: unknown,
+      instance: string,
+      fresh = false
+    ): Promise<Map<string, unknown> | null> {
+      void fresh
+      return new Map([[instance, client]])
+    }
+
+    export function providerRelayListedIdleStopped(instance: string, relayId: string): boolean {
+      return instance === relayId
+    }
+  - |
+    export function launchListingOf(instance: string): null {
+      void instance
+      return null
+    }
+
+    export function rememberInstanceListing(instance: string, at: number): void {
+      void instance
+      void at
+    }
+
+    export const MIOD_END_HOST_CHATS_METHOD = 'agentSession.endHostChats'
+  - |
+    export function computeOrcadFullVersion(): string {
+      return '1.0.0'
+    }
+
+    export function countLiveOrcadDaemonSessions(): Promise<number | null> {
+      return Promise.resolve(0)
+    }
+  - |
+    export function sweepIdleRelayRecords(root: string): number {
+      return root.length
+    }
+
+    export function closeIdleDaemonIfIdle(): boolean {
+      return sweepIdleRelayRecords('') === 0
+    }
+invalid:
+  - |
+    const LAUNCH_LISTING_MS = 5 * 60_000
+    const launchListings = new Map<string, { listing: Map<string, unknown>; at: number }>()
+
+    export function rememberLaunchListing(instance: string, at: number): void {
+      launchListings.set(instance, { listing: new Map(), at })
+    }
+
+    export function providerRelayLaunchListing(instance: string): Map<string, unknown> | null {
+      const kept = launchListings.get(instance)
+      return kept && Date.now() - kept.at < LAUNCH_LISTING_MS ? kept.listing : null
+    }
+
+    export function spendProviderRelayLaunchListing(chatKey: string): void {
+      void chatKey
+    }
+
+    export function providerRelayLaunchListingSpent(chatKey: string): boolean {
+      return spendProviderRelayLaunchListing.length > 0 && chatKey.length > 0
+    }
+  - |
+    type ListingCleanup = (relays: readonly unknown[]) => Promise<void>
+
+    let cleanup: ListingCleanup = async () => {}
+
+    export function installProviderRelayListingCleanup(installed: ListingCleanup): void {
+      cleanup = installed
+    }
+
+    function expireInstanceListings(): void {
+      void installProviderRelayListingCleanup
+      cleanup([])
+    }
+
+    export function providerRelayActivityRevision(): number {
+      expireInstanceListings()
+      return 0
+    }
+  - |
+    type Start = { protocolVersion: number; count: number }
+
+    async function listRelaysByStart(): Promise<Start[]> {
+      return [{ protocolVersion: 1, count: 0 }]
+    }
+
+    export async function tallyOutstandingRelays(): Promise<{
+      relaysByProtocol: Map<number, number>
+      settled: boolean
+    }> {
+      const starts = await listRelaysByStart()
+      const relaysByProtocol = new Map<number, number>()
+      let settled = true
+      for (const start of starts) {
+        relaysByProtocol.set(start.protocolVersion, start.count)
+        settled &&= start.count === 0
+      }
+      return { relaysByProtocol, settled }
+    }
+
+    export async function outstandingRelaysByProtocol(): Promise<Map<number, number> | null> {
+      return (await tallyOutstandingRelays()).relaysByProtocol
+    }
+
+    export async function countOutstandingRelays(): Promise<number | null> {
+      const outstandingByProtocol = await outstandingRelaysByProtocol()
+      return outstandingByProtocol ? [...outstandingByProtocol.values()].reduce((sum, n) => sum + n, 0) : null
+    }
+
+    export async function countSettledOutstandingRelays(): Promise<{
+      count: number
+      settled: boolean
+    } | null> {
+      const { relaysByProtocol, settled } = await tallyOutstandingRelays()
+      return { count: relaysByProtocol.size, settled }
+    }
+
+    export async function closeFinishedRelays(): Promise<void> {
+      await countOutstandingRelays()
+    }
+
+    export async function closeFinishedRelaysWhenIdle(): Promise<void> {
+      if ((await countOutstandingRelays()) === 0) {
+        await closeFinishedRelays()
+      }
+    }
+  - |
+    export type OrcadDaemonGenerationCensus = {
+      terminals: number
+      chats: number
+    }
+
+    export async function countLiveOrcadDaemonWork(): Promise<number | null> {
+      const census: OrcadDaemonGenerationCensus = { terminals: 1, chats: 0 }
+      return census.terminals + census.chats
+    }
+  - |
+    export const ORCAD_END_HOST_CHATS_METHOD = 'agentSession.endHostChats'
+    export const STRUCTURED_AGENT_SESSION_END_HOST_CHATS_METHOD = ORCAD_END_HOST_CHATS_METHOD
+    export const ORCAD_END_HOST_CHATS_RUNTIME_CAPABILITY = 'endHostChats'
+
+    export type OrcadEndHostChatsResult = { chats: number; relays: number }
+
+    export const OrcadEndHostChatsResultSchema = {
+      parse: (value: unknown): OrcadEndHostChatsResult => value as OrcadEndHostChatsResult
+    }
+
+    const END_HOST_CHATS_TIMEOUT_MS = 20_000
+
+    export const endHostChatsBudget = END_HOST_CHATS_TIMEOUT_MS
+  - |
+    let reattached: () => Promise<unknown> = async () => {}
+
+    export function setStructuredAgentSessionHostReattached(wait: () => Promise<unknown>): void {
+      reattached = wait
+    }
+
+    export async function endStructuredAgentSessionHostChats(): Promise<{ chats: number }> {
+      await reattached()
+      return { chats: 0 }
+    }
+  - |
+    type DaemonRelayClients = {
+      current: () => string | null
+      all: () => string[]
+    }
+
+    export async function deriveDaemonStartKey(token: string, nonce: string): Promise<string | null> {
+      return token && nonce ? token + ':' + nonce : null
+    }
+
+    export function endChatsLazily(): () => Promise<void> {
+      const clients: DaemonRelayClients = { current: () => null, all: () => [] }
+      void deriveDaemonStartKey
+      return async () => {
+        void clients
+      }
+    }
+  - |
+    const ended = new Set<string>()
+
+    export function unsupportedProviderRelayEnded(relayId: string): boolean {
+      return ended.has(relayId)
+    }
+
+    export function forgetProviderRelayChatHistory(chatKey: string): void {
+      if (unsupportedProviderRelayEnded(chatKey)) {
+        ended.delete(chatKey)
+      }
+    }
+  - |
+    export function listOrcadRequiredArtifactFilenames(): string[] {
+      return ['server', 'driver']
+    }
+
+    export async function readOrcadSlotTarget(slot: string): Promise<string | null> {
+      return slot || null
+    }
+
+    export function orcadAgentBrowserBinaryPresent(root: string): boolean {
+      return root.length > 0
+    }
+
+    export async function topUpOrcadBrowserDriver(slot: string): Promise<void> {
+      const target = await readOrcadSlotTarget(slot)
+      void orcadAgentBrowserBinaryPresent
+      void listOrcadRequiredArtifactFilenames
+      void target
+    }
