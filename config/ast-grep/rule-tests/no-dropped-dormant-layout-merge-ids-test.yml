@@ -1,0 +1,75 @@
+id: no-dropped-dormant-layout-merge-ids
+valid:
+  - |
+    type SessionRefsIndex = ReverseIndexedMap<string, ReadonlySet<string>, string>
+    let lastSessionRefs: SessionRefsIndex | null = null
+
+    export function cachedSessionRefs(session: WorkspaceSessionState): SessionRefsIndex | null {
+      lastSessionRefs ??= buildFreshSessionRefs(session)
+      return lastSessionRefs
+    }
+  - |
+    export function projectSurfaces(
+      hosts: readonly string[],
+      parts: ReadonlyMap<string, string[]>,
+      routes: ReadonlyMap<string, string>
+    ) {
+      const projected: ProjectedWorkspace[] = []
+      for (const host of hosts) {
+        projected.push(projectHostSurface(host, parts.get(host), routes))
+      }
+      return projected
+    }
+  - |
+    function removedWorkspaceResidue(
+      before: readonly WorkspaceKey[],
+      after: readonly WorkspaceKey[],
+      frame: LayoutFrame
+    ) {
+      const residue: WorkspaceKey[] = []
+      for (const key of before) {
+        if (!after.includes(key) && !frame.keeps(key)) residue.push(key)
+      }
+      return residue
+    }
+  - |
+    export function combinedSessionRefIndex(sessions: readonly WorkspaceSessionState[]) {
+      const refs = new ReverseIndexedMap<string, ReadonlySet<string>, string>((value) => value)
+      for (const session of sessions) {
+        for (const ref of collectSessionRefs(session)) refs.add(ref)
+      }
+      return refs
+    }
+invalid:
+  - |
+    type RefsIndex = ReverseIndexedMap<string, ReadonlySet<string>, string>
+
+    let lastRefs: RefsIndex | null = null
+
+    export function combinedRefs(sessions: readonly WorkspaceSessionState[]): RefsIndex | null {
+      const refs: RefsIndex = (lastRefs ??= new ReverseIndexedMap((value) => value))
+      return refs
+    }
+  - |
+    export function surfaceIndex(hostIds: readonly string[], loaded: LoadedSurfaces) {
+      const next = projectTerminalSurfaces(hostIds, loaded, this.routes, this.titles)
+      return next
+    }
+  - |
+    let lastSessionRefs: RefsIndex | null = null
+
+    function sessionRefs(session: WorkspaceSessionState): RefsIndex | null {
+      return (lastSessionRefs ??= indexSessionRefs(session))
+    }
+  - |
+    export function removedFrameWorkspaces(
+      before: readonly WorkspaceKey[],
+      after: readonly WorkspaceKey[],
+      frame: LayoutFrame
+    ) {
+      const removed: WorkspaceKey[] = []
+      for (const key of workspacesLeft(before, after, frame)) {
+        removed.push(key)
+      }
+      return removed
+    }
