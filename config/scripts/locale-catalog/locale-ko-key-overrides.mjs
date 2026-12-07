@@ -38,9 +38,26 @@ function consistentValue(catalogs, key) {
 const parsed = readJson(jsonPath)
 const explicit = parsed.overrides ?? parsed
 const derivedKeys = parsed.derivedKeys ?? []
-const localeCatalogs = localeCatalogPaths.map((filePath) => readJson(path.join(repoRoot, filePath)))
+// Bootstrap fixtures generate the catalogs after this module loads, so absent
+// or unparseable catalogs contribute no derived entries instead of failing the import.
+function readCatalog(filePath) {
+  try {
+    return JSON.parse(fs.readFileSync(filePath, 'utf8'))
+  } catch (error) {
+    if (error?.code === 'ENOENT') {
+      return {}
+    }
+    if (error instanceof SyntaxError) {
+      return {}
+    }
+    throw new Error(`Failed to load ${path.basename(filePath)}: ${error.message}`)
+  }
+}
+const localeCatalogs = localeCatalogPaths.map((filePath) =>
+  readCatalog(path.join(repoRoot, filePath))
+)
 const englishCatalogs = englishCatalogPaths.map((filePath) =>
-  readJson(path.join(repoRoot, filePath))
+  readCatalog(path.join(repoRoot, filePath))
 )
 const derived = derivedKeys.flatMap((key) => {
   const value = consistentValue(localeCatalogs, key) ?? consistentValue(englishCatalogs, key)
