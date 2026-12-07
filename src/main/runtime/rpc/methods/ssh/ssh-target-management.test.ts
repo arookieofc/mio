@@ -19,6 +19,7 @@ const mocks = vi.hoisted(() => ({
 
 vi.mock('../../../../ssh/targets/ssh-target-registry', () => ({
   connectRegisteredSshTarget: vi.fn(),
+  disconnectRegisteredSshTarget: vi.fn(),
   getRegisteredSshState: mocks.getRegisteredSshState,
   getSshTargetRegistryStore: mocks.getSshTargetRegistryStore,
   getRegisteredSshTargetMutations: () => mocks.mutations,

@@ -8,9 +8,8 @@ import type {
   SshTargetUpdateInput
 } from '../../../shared/remote-runtime/ssh/ssh-types'
 
-/** Keep runtime SSH access free of Electron imports from ipc/ssh.ts. Resolve callbacks on each call because handler registration may replace the manager. */
+/** Register or query the host's active SSH store, connection handlers, and mutations cleanly without Electron imports. */
 
-/** miod has no SSH stack yet still advertises ssh.target-management.v1 (D3), so clients show this. */
 export const SSH_TARGET_MANAGEMENT_UNSERVED_MESSAGE =
   "This Mio server runs without the desktop app, so it can't manage SSH hosts yet."
 
@@ -29,9 +28,24 @@ type ConnectSshTarget = (
 
 let registeredConnectSshTarget: ConnectSshTarget | null = null
 let registeredGetSshState: ((targetId: string) => SshConnectionState | undefined) | null = null
+let registeredDisconnectSshTarget: ((targetId: string) => Promise<void>) | null = null
+
+export function setSshTargetRegistryStore(store: SshConnectionStore | null): void {
+  sshStore = store
+}
 
 export function getSshTargetRegistryStore(): SshConnectionStore | null {
   return sshStore
+}
+
+export function setSshTargetRegistryHandlers(handlers: {
+  connect: ConnectSshTarget | null
+  getState: ((targetId: string) => SshConnectionState | undefined) | null
+  disconnect?: ((targetId: string) => Promise<void>) | null
+}): void {
+  registeredConnectSshTarget = handlers.connect
+  registeredGetSshState = handlers.getState
+  registeredDisconnectSshTarget = handlers.disconnect ?? null
 }
 
 /** `automatic`: no user asked for this connect, so a cancelled sign-in stays cancelled. */
@@ -48,6 +62,13 @@ export async function connectRegisteredSshTarget(
 
 export function getRegisteredSshState(targetId: string): SshConnectionState | undefined {
   return registeredGetSshState?.(targetId)
+}
+
+export async function disconnectRegisteredSshTarget(targetId: string): Promise<void> {
+  if (!registeredDisconnectSshTarget) {
+    throw new SshTargetManagementUnservedError()
+  }
+  await registeredDisconnectSshTarget(targetId)
 }
 
 /** Public targets for runtime RPC clients — same list the desktop renderer gets. */
@@ -68,6 +89,10 @@ type SshTargetMutations = {
 
 let registeredSshTargetMutations: SshTargetMutations | null = null
 
+export function setSshTargetMutations(mutations: SshTargetMutations | null): void {
+  registeredSshTargetMutations = mutations
+}
+
 export function getRegisteredSshTargetMutations(): SshTargetMutations {
   if (!registeredSshTargetMutations) {
     throw new SshTargetManagementUnservedError()
@@ -76,6 +101,12 @@ export function getRegisteredSshTargetMutations(): SshTargetMutations {
 }
 
 let registeredGetSshConnectionManager: (() => SshConnectionManager | null) | null = null
+
+export function setSshConnectionManagerResolver(
+  resolve: (() => SshConnectionManager | null) | null
+): void {
+  registeredGetSshConnectionManager = resolve
+}
 
 /** Null means no registered SSH stack, never a connection exit (docs/reference/ssh-execution-boundary.md). Resolve each call because handlers may replace the manager. */
 export function getSshConnectionManager(): SshConnectionManager | null {

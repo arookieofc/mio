@@ -1320,6 +1320,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'ssh.closeLegacyRelayBridgedPane': Schema160.SshLegacyRelayPane,
   'ssh.connect': Schema160.SshConnect,
   'ssh.detachLegacyRelayBridgedPane': Schema160.SshLegacyRelayPaneDetach,
+  'ssh.disconnect': Schema160.SshTarget,
   'ssh.getState': Schema160.SshTarget,
   'ssh.importConfig': Schema160.SshConfigImport,
   'ssh.listConfigHosts': Schema160.SshConfigHostList,

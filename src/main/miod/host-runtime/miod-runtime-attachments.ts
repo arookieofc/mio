@@ -32,6 +32,8 @@ export async function attachMiodRuntimeServices(args: {
   registerCleanup(installAgentTurnWorktreeActivity())
 
   args.attachAccounts()
+  const { startMiodSshHost } = await import('./miod-ssh-host')
+  startMiodSshHost({ runtime, store, registerCleanup })
   const { wireGitHubIssueLinkTitleFill } =
     await import('../../github/workspace-links/github-issue-link-title-wiring')
   registerCleanup(wireGitHubIssueLinkTitleFill(store, runtime))
