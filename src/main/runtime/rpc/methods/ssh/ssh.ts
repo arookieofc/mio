@@ -1,5 +1,6 @@
 import {
   connectRegisteredSshTarget,
+  disconnectRegisteredSshTarget,
   getRegisteredSshState,
   getRegisteredSshTargetMutations,
   getSshConnectionManager,
@@ -60,6 +61,15 @@ export const SSH_METHODS = [
         const state = getRegisteredSshState(params.targetId)
         throw new Error(getPublicSshError(state?.status ?? 'error'))
       }
+    }
+  }),
+  defineMethod({
+    name: 'ssh.disconnect',
+    permission: 'host-admin',
+    params: SshTarget,
+    handler: async (params) => {
+      await disconnectRegisteredSshTarget(params.targetId)
+      return { disconnected: true }
     }
   }),
   defineMethod({

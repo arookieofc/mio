@@ -12,6 +12,10 @@ export function recordSshCredentialDeclined(targetId: string, attempt?: AbortSig
   declinedTargets.set(targetId, { attempt, awaitingSignIn: false })
 }
 
+export function clearSshCredentialDeclined(targetId: string): void {
+  declinedTargets.delete(targetId)
+}
+
 /** Omit `attempt` to ask whether a new connect may be started at all. */
 export function isSshCredentialDeclined(targetId: string, attempt?: AbortSignal): boolean {
   const decline = declinedTargets.get(targetId)
