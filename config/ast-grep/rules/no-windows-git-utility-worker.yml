@@ -1,0 +1,48 @@
+# Windows Git spawns share the process worker thread: canSpawnOnWorkerThread() /
+# spawnProcessOnWorkerThread() run route-less in the fork, and every child rides the
+# shared orca-child-process-spawner host. Upstream #54925 ("Keep Windows Git refreshes
+# moving during agent launches", squash-landed 6e17336ed093 on 2026-12-02) forked that
+# host in two on Windows: installElectronWindowsGitWorkerHost spawned a Chromium
+# utilityProcess ("Orca Git" service) from getProcessWorkerEntry through the
+# setWindowsGitWorkerFactory slot, GIT_UTILITY_READY_TIMEOUT_MS = 4_000 fenced its port
+# handshake, and the ProcessWorkerRoute 'git' route threaded workerRoute through
+# git-exec-file / exec-file-capture / worker-exec-file / process-spec-worker-launch so
+# Git spawns piled onto a reuseUntilExit host that fell back to the shared host through
+# its startupFailed getter. Lost-pipe grief was fenced with spawnOutcomeUnverified
+# (ProcessSpec flag, run-process read, WorkerThreadChildProcess field) and copiesOutput
+# kept MessagePort chunk-copy semantics off worker threads.
+#
+# It lasted under ten hours: reverted the same night (#55637, bfb7fc67c160 on main at
+# 2026-12-02, cherry-picked 6708f2bac671 to release/v1.4.288, with an author-branch
+# revert 1a99dd698c3 in between), and the 12-04 rewrite ("Keep Windows Git reads moving
+# after process exit", 4c9e048b3456 - bounded-child-output-drain) lives only on the
+# never-merged fix-windows-git-refresh branch. Upstream main greps clean for every id
+# here today: the isolated Git worker never came back. The fork never had it - src/
+# greps zero for all 14 ids. This tombstone spans the four domains the land touched;
+# any of these ids re-opens the reverted isolation machinery.
+id: no-windows-git-utility-worker
+language: typescript
+severity: error
+message: |
+  Windows Git commands spawn on the shared child-process worker; the fork has no
+  per-route Git worker. These ids re-open the isolated "Orca Git" utility-process
+  worker upstream landed in #54925 and reverted the same day in #55637; keep Git
+  spawns on the shared worker.
+note: 'If this domain genuinely needs an isolated Git utility process, add `// ast-grep-ignore: no-windows-git-utility-worker -- <reason>` above the match.'
+files:
+  - '**/src/main/host/**'
+  - '**/src/main/worker-thread-child-process/**'
+  - '**/src/main/git/command-runner/**'
+  - '**/src/packages/process-host/src/**'
+rule:
+  any:
+    - kind: identifier
+      regex: '^(installElectronWindowsGitWorkerHost|startWindowsGitWorker|setWindowsGitWorkerFactory|GIT_UTILITY_READY_TIMEOUT_MS|getProcessWorkerEntry|createSpawnerWorker|windowsGitHost|windowsGitWorkerFactory|ProcessWorkerRoute|reuseUntilExit|startupFailed|workerRoute|spawnOutcomeUnverified|copiesOutput)$'
+    - kind: property_identifier
+      regex: '^(installElectronWindowsGitWorkerHost|startWindowsGitWorker|setWindowsGitWorkerFactory|GIT_UTILITY_READY_TIMEOUT_MS|getProcessWorkerEntry|createSpawnerWorker|windowsGitHost|windowsGitWorkerFactory|ProcessWorkerRoute|reuseUntilExit|startupFailed|workerRoute|spawnOutcomeUnverified|copiesOutput)$'
+    - kind: shorthand_property_identifier
+      regex: '^(installElectronWindowsGitWorkerHost|startWindowsGitWorker|setWindowsGitWorkerFactory|GIT_UTILITY_READY_TIMEOUT_MS|getProcessWorkerEntry|createSpawnerWorker|windowsGitHost|windowsGitWorkerFactory|ProcessWorkerRoute|reuseUntilExit|startupFailed|workerRoute|spawnOutcomeUnverified|copiesOutput)$'
+    - kind: shorthand_property_identifier_pattern
+      regex: '^(installElectronWindowsGitWorkerHost|startWindowsGitWorker|setWindowsGitWorkerFactory|GIT_UTILITY_READY_TIMEOUT_MS|getProcessWorkerEntry|createSpawnerWorker|windowsGitHost|windowsGitWorkerFactory|ProcessWorkerRoute|reuseUntilExit|startupFailed|workerRoute|spawnOutcomeUnverified|copiesOutput)$'
+    - kind: type_identifier
+      regex: '^(installElectronWindowsGitWorkerHost|startWindowsGitWorker|setWindowsGitWorkerFactory|GIT_UTILITY_READY_TIMEOUT_MS|getProcessWorkerEntry|createSpawnerWorker|windowsGitHost|windowsGitWorkerFactory|ProcessWorkerRoute|reuseUntilExit|startupFailed|workerRoute|spawnOutcomeUnverified|copiesOutput)$'
