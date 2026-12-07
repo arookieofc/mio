@@ -94,3 +94,90 @@ invalid:
         activateTabAndFocusPane(args.tabId, args.leafId, { flashFocusedPane: true })
       })
     }
+---
+id: no-undispatched-workspace-reveal-tsx
+valid:
+  - |
+    export function RevealDrawer(props: { args: AgentRevealArgs }): string {
+      const handleRevealAgent = (args: AgentRevealArgs) => {
+        const activated = activateAndRevealWorkspace(args.worktreeId, args.executionHostId)
+        if (activated === false) {
+          return
+        }
+        activateTabAndFocusPane(args.tabId, args.leafId, { flashFocusedPane: true })
+      }
+      return <button onClick={() => handleRevealAgent(props.args)}>Reveal</button>
+    }
+  - |
+    function focusOrigin(workspace: Worktree, tab: Tab, paneKey: string | undefined): void {
+      const state = useAppStore.getState()
+      if (!state.setActiveWorktree(workspace.id, workspace.hostId)) {
+        return
+      }
+      state.activateTab(tab.id, { worktreeId: workspace.id })
+      if (paneKey && state.tabsByWorktree[workspace.id]?.some((entry) => entry.id === tab.entityId)) {
+        activateTabAndFocusPane(tab.entityId, paneKey)
+      }
+    }
+
+    export function WorkspaceAttachmentOrigins(props: { workspace: Worktree; tab: Tab; paneKey: string | undefined }): string {
+      return <button onClick={() => focusOrigin(props.workspace, props.tab, props.paneKey)}>Focus</button>
+    }
+  - |
+    export function HostGoneNotice(): null {
+      useEffect(() => {
+        const state = useAppStore.getState()
+        state.setActiveWorktree(null)
+        state.setActiveWorktree(null, undefined, { reason: 'host-gone' })
+        activateTabAndFocusPane('tab-1', 'leaf-1')
+      }, [])
+      return null
+    }
+  - |
+    export function SyncRestoredOwner(props: { target: string }): null {
+      useEffect(() => {
+        get().setActiveWorktree(props.target, undefined, { preserveFocusedTab: true })
+        setActiveView('terminal')
+      }, [props.target])
+      return null
+    }
+invalid:
+  - |
+    export function ActivityRow(props: { worktreeId: string; hostId: string; tabId: string; leafId: string }): string {
+      return (
+        <button
+          onClick={() => {
+            useAppStore.getState().setActiveWorktree(props.worktreeId, props.hostId)
+            activateTabAndFocusPane(props.tabId, props.leafId, { flashFocusedPane: true })
+          }}
+        >
+          Reveal
+        </button>
+      )
+    }
+  - |
+    export function DashboardDrawer(props: { args: AgentRevealArgs }): string {
+      const handleRevealAgent = useCallback(
+        (args: AgentRevealArgs) => {
+          useAppStore.getState().setActiveWorktree(args.worktreeId, args.executionHostId)
+          activateTabAndFocusPane(args.tabId, args.leafId, { flashFocusedPane: true })
+        },
+        []
+      )
+      return <div onClick={() => handleRevealAgent(props.args)}>Drawer</div>
+    }
+  - |
+    class DashboardRevealController {
+      revealFromBoard(args: DashboardRevealAgentArgs): boolean {
+        this.setActiveWorktree(args.worktreeId, args.executionHostId)
+        this.activateTabAndFocusPane(args.tabId, args.leafId, { flashFocusedPane: true })
+        return true
+      }
+    }
+  - |
+    function focusOrigin(workspace: Worktree, tab: Tab): void {
+      const state = useAppStore.getState()
+      state.setActiveWorktree(workspace.id, workspace.hostId)
+      state.activateTab(tab.id, { worktreeId: workspace.id })
+      activateTabAndFocusPane(tab.entityId, 'leaf-1')
+    }

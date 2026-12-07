@@ -32,6 +32,11 @@
 # null-clear setters stay legal because no pane focus shares their function;
 # short-circuit forms stay legal because the statement's direct child is the
 # binary expression, not the call.
+#
+# ast-grep applies a rule only to files of its own language, so the *.tsx
+# entry in files below never reached component files until this gained a
+# TSX document; the TSX document at the end mirrors this one. Keep the two
+# documents in sync.
 id: no-undispatched-workspace-reveal
 language: typescript
 severity: error
@@ -42,6 +47,68 @@ message: |
   resident tab until those run, so the reveal lands on an empty workspace
   (upstream #18403). Route the reveal through activateAndRevealWorkspace.
 note: 'If the bare pair is genuinely correct, add `// ast-grep-ignore: no-undispatched-workspace-reveal -- <reason>` above the match.'
+files:
+  - 'src/renderer/**/*.ts'
+  - 'src/renderer/**/*.tsx'
+ignores:
+  - '**/*.test.*'
+  - '**/*.test-fixtures.*'
+  - '**/*.test-support.*'
+rule:
+  all:
+    - kind: expression_statement
+    - not:
+        has:
+          regex: 'setActiveWorktree\(\s*null\b'
+    - any:
+        - has:
+            pattern: 'setActiveWorktree($$$)'
+        - has:
+            pattern: '$_.setActiveWorktree($$$)'
+    - any:
+        - inside:
+            kind: function_declaration
+            stopBy: end
+            has:
+              stopBy: end
+              any:
+                - pattern: 'activateTabAndFocusPane($$$)'
+                - pattern: '$_.activateTabAndFocusPane($$$)'
+        - inside:
+            kind: function_expression
+            stopBy: end
+            has:
+              stopBy: end
+              any:
+                - pattern: 'activateTabAndFocusPane($$$)'
+                - pattern: '$_.activateTabAndFocusPane($$$)'
+        - inside:
+            kind: arrow_function
+            stopBy: end
+            has:
+              stopBy: end
+              any:
+                - pattern: 'activateTabAndFocusPane($$$)'
+                - pattern: '$_.activateTabAndFocusPane($$$)'
+        - inside:
+            kind: method_definition
+            stopBy: end
+            has:
+              stopBy: end
+              any:
+                - pattern: 'activateTabAndFocusPane($$$)'
+                - pattern: '$_.activateTabAndFocusPane($$$)'
+---
+id: no-undispatched-workspace-reveal-tsx
+language: tsx
+severity: error
+message: |
+  Bare setActiveWorktree paired with activateTabAndFocusPane skips the terminal
+  view switch, initial-terminal seeding and sleeping-session resume that the
+  activateAndRevealWorkspace dispatcher runs; a parked SSH workspace has no
+  resident tab until those run, so the reveal lands on an empty workspace
+  (upstream #18403). Route the reveal through activateAndRevealWorkspace.
+note: 'If the bare pair is genuinely correct, add `// ast-grep-ignore: no-undispatched-workspace-reveal-tsx -- <reason>` above the match.'
 files:
   - 'src/renderer/**/*.ts'
   - 'src/renderer/**/*.tsx'
