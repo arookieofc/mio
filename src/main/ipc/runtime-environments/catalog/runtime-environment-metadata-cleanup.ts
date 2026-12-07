@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs'
+import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { AtomicSnapshotWriter } from '../../../persistence/atomic-snapshot-writer'
 import { RelayedPhoneServers } from '../../../runtime/mobile-desktop-relay/relayed-phone-servers'
@@ -9,16 +9,20 @@ async function forgetChatCreationHistory(
   environmentId: string
 ): Promise<void> {
   const file = join(userDataPath, 'desktop-chat-creation-history.json')
-  let saved: unknown
+  let entries: [string, unknown][]
   try {
-    saved = JSON.parse(readFileSync(file, 'utf8'))
+    const parsed: unknown = JSON.parse(await readFile(file, 'utf8'))
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+      return
+    }
+    entries = Object.entries(parsed)
   } catch {
     return
   }
-  if (!saved || typeof saved !== 'object' || !(environmentId in saved)) {
+  if (!entries.some(([key]) => key === environmentId)) {
     return
   }
-  delete (saved as Record<string, unknown>)[environmentId]
+  const saved = Object.fromEntries(entries.filter(([key]) => key !== environmentId))
   await new AtomicSnapshotWriter(() => file, { fileMode: 0o600, skipUnchanged: true }).write(() =>
     JSON.stringify(saved)
   )
