@@ -167,7 +167,8 @@ overrides:
   dompurify@<3.4.18: 3.4.18
   katex@>=0.11.0 <0.18.2: 0.18.10
   cross-spawn@>=7.0.0 <7.1.0: 7.1.2
-  tar@>=7.5.22 <8.0.0: 7.5.21
+  tar@>=7.5.22 <8.0.0: 8.0.5
+  node-gyp>tar: 7.5.21
 
 packageExtensionsChecksum: sha256-p5mgAgw/vtoHyb6BfLC6qpPKmb0V1SuomA/NKIP4AJY=
 
@@ -707,8 +708,8 @@ importers:
         specifier: ^4.3.5
         version: 4.3.5
       tar:
-        specifier: 7.5.21
-        version: 7.5.21
+        specifier: 8.0.5
+        version: 8.0.5
       tsrs:
         specifier: 0.23.0-ts7.1.0-beta
         version: 0.23.0-ts7.1.0-beta
@@ -7254,6 +7255,10 @@ packages:
   tar@7.5.21:
     resolution: {integrity: sha512-XdhtCvlMywwxpCW8YEq3lOXBJpUPTR2OHHcwLPO3HwsJqOHa2Ok/oJ7ruGzp+JrKoRPVCzJwAdEjqLW/vNRPHA==}
     engines: {node: '>=18'}
+
+  tar@8.0.5:
+    resolution: {integrity: sha512-iYroSHv/iVs5Bfy7uXCZVTye64oecqEETP3jvxksDcJlf8E3hreHYyhT+Qu7b+JgniditLaQbk4ZujNAnPEX9w==}
+    engines: {node: '>=22'}
 
   thenify-all@1.6.0:
     resolution: {integrity: sha512-RNxQH/qI8/t3thXJDwcstUO4zeqo64+Uy/+sNVRBx4Xn2OX+OZ9oP+iJnNFqplFra2ZUVeKCSa2oVWi3T4uVmA==}
@@ -13999,6 +14004,8 @@ snapshots:
       minipass: 7.1.3
       minizlib: 3.1.0
       yallist: 5.0.0
+
+  tar@8.0.5: {}
 
   thenify-all@1.6.0:
     dependencies:
