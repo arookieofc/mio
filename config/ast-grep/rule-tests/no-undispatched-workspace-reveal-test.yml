@@ -1,0 +1,96 @@
+id: no-undispatched-workspace-reveal
+valid:
+  - |
+    export function revealDashboardAgent(args: DashboardRevealAgentArgs): boolean {
+      const activated = activateAndRevealWorkspace(
+        args.worktreeId,
+        args.executionHostId ? { executionHostId: args.executionHostId } : undefined
+      )
+      if (activated === false) {
+        return false
+      }
+      activateTabAndFocusPane(args.tabId, args.leafId, { flashFocusedPane: true })
+      return true
+    }
+  - |
+    function focusOrigin(workspace: Worktree, tab: Tab, paneKey: string | undefined): void {
+      const state = useAppStore.getState()
+      if (!state.setActiveWorktree(workspace.id, workspace.hostId)) {
+        return
+      }
+      state.activateTab(tab.id, { worktreeId: workspace.id })
+      activateTabAndFocusPane(tab.entityId, 'leaf-1')
+    }
+  - |
+    export function syncRestoredEditorOwner(args: RestoreOwnerArgs): void {
+      get().setActiveWorktree(args.targetWorktreeId, args.targetExecutionHostId, {
+        preserveFocusedTab: true
+      })
+    }
+  - |
+    export function deactivateHostWorkspaces(): void {
+      const state = useAppStore.getState()
+      state.setActiveWorktree(null)
+      state.setActiveWorktree(null, undefined, { reason: 'host-gone' })
+      activateTabAndFocusPane('tab-1', 'leaf-1')
+    }
+  - |
+    export function revealIfResident(workspace: Worktree, tab: Tab): void {
+      const state = useAppStore.getState()
+      workspace.isResident && state.setActiveWorktree(workspace.id, workspace.hostId)
+      activateTabAndFocusPane(tab.entityId, 'leaf-1')
+    }
+invalid:
+  - |
+    export function makeDrawerHandlers(onClose: () => void) {
+      const handleRevealAgent = useCallback(
+        (args: AgentRevealArgs) => {
+          useAppStore.getState().setActiveWorktree(args.worktreeId, args.executionHostId)
+          activateTabAndFocusPane(args.tabId, args.leafId, { flashFocusedPane: true })
+          onClose()
+        },
+        [onClose]
+      )
+      return { handleRevealAgent }
+    }
+  - |
+    export function registerRevealAgent(onRevealAgent: RegisterRevealAgent): void {
+      onRevealAgent((args: DashboardRevealAgentArgs) => {
+        useAppStore.getState().setActiveWorktree(args.worktreeId, args.executionHostId)
+        activateTabAndFocusPane(args.tabId, args.leafId, { flashFocusedPane: true })
+      })
+    }
+  - |
+    export const activateThreadTarget = (thread: AgentPaneThread): void => {
+      const state = useAppStore.getState()
+      if (
+        state.activeWorktreeId !== thread.worktree.id ||
+        state.activeWorkspaceExecutionHostId !== thread.hostId
+      ) {
+        state.setActiveWorktree(thread.worktree.id, thread.hostId)
+      }
+      state.setActiveTabType('terminal')
+      activateTabAndFocusPane(thread.tab.id, thread.leafId, { flashFocusedPane: true })
+    }
+  - |
+    export class DashboardRevealController {
+      revealFromBoard(args: DashboardRevealAgentArgs): boolean {
+        this.setActiveWorktree(args.worktreeId, args.executionHostId)
+        this.activateTabAndFocusPane(args.tabId, args.leafId, { flashFocusedPane: true })
+        return true
+      }
+    }
+  - |
+    export function revealAgentOnHost(args: DashboardRevealAgentArgs): boolean {
+      const state = useAppStore.getState()
+      state.setActiveWorktree(args.worktreeId, args.executionHostId)
+      state.activateTabAndFocusPane(args.tabId, args.leafId, { flashFocusedPane: true })
+      return true
+    }
+  - |
+    export function registerRevealAgent(onRevealAgent: RegisterRevealAgent): void {
+      onRevealAgent(function (args: DashboardRevealAgentArgs) {
+        useAppStore.getState().setActiveWorktree(args.worktreeId, args.executionHostId)
+        activateTabAndFocusPane(args.tabId, args.leafId, { flashFocusedPane: true })
+      })
+    }
