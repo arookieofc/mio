@@ -1,0 +1,126 @@
+id: no-chat-questions-running-pill
+valid:
+  - |
+    export interface NativeChatBotNeedsYouCardProps {
+      question: string
+      quickReplies: string[]
+    }
+
+    export function NativeChatBotNeedsYouCard(props: NativeChatBotNeedsYouCardProps): string {
+      return props.quickReplies.length > 0
+        ? `${props.question} (${props.quickReplies.join(', ')})`
+        : props.question
+    }
+  - |
+    export type BotItemQuestionSteps = { id: string; text: string }[]
+    export type BotItemQuickReplyActions = { label: string; href?: string }[]
+
+    export interface StepsOverride {
+      maxQuestionSteps: number
+    }
+
+    export function botItemQuestionStepCount(
+      steps: BotItemQuestionSteps,
+      override?: StepsOverride
+    ): number {
+      return override?.maxQuestionSteps ?? steps.length
+    }
+  - |
+    export type NativeChatBotChatRowKind = 'update' | 'kept'
+
+    export function nativeChatBotRowKind(update: boolean): NativeChatBotChatRowKind {
+      return update ? 'update' : 'kept'
+    }
+invalid:
+  - |
+    export const MAX_BOT_FOLD_MARKS = 3
+
+    export interface NativeChatBotFoldMarkEntry {
+      id: string
+      title: string
+    }
+
+    export interface NativeChatBotFoldMarkContext {
+      entries: NativeChatBotFoldMarkEntry[]
+      open: boolean
+    }
+
+    export function nativeChatBotFoldMarkOf(entry: NativeChatBotFoldMarkEntry): string {
+      return entry.title
+    }
+
+    export function nativeChatBotFoldMarks(
+      entries: NativeChatBotFoldMarkEntry[]
+    ): NativeChatBotFoldMarkEntry[] {
+      return entries.slice(0, MAX_BOT_FOLD_MARKS)
+    }
+
+    export function FoldMarkStack(context: NativeChatBotFoldMarkContext): string[] {
+      return nativeChatBotFoldMarks(context.entries).map((entry) => nativeChatBotFoldMarkOf(entry))
+    }
+  - |
+    export interface BotChatOpenQuestionCommentEntry {
+      commentId: string
+      question: string
+    }
+
+    export interface BotChatOpenQuestionsState {
+      entries: BotChatOpenQuestionCommentEntry[]
+      pillText: string
+    }
+
+    export function botChatOpenQuestionFallbackEntry(item: { id: string }): BotChatOpenQuestionCommentEntry {
+      return { commentId: item.id, question: '' }
+    }
+
+    export function botChatOpenQuestionCountLabel(count: number): string {
+      return `${count} open`
+    }
+
+    export function isBotItemOpenQuestion(item: { kind: string }, now: number): boolean {
+      return item.kind === 'question' && now > 0
+    }
+
+    export function botChatOpenQuestionItems(
+      items: { kind: string }[],
+      now: number
+    ): { kind: string }[] {
+      return items.filter((item) => isBotItemOpenQuestion(item, now))
+    }
+
+    export function botChatOpenQuestionPillText(item: { title: string }): string {
+      return item.title
+    }
+  - |
+    export function useBotChatOpenQuestions(bot: { items: unknown[] }): BotChatOpenQuestionsProp {
+      return { entries: bot.items.length, pillText: '' }
+    }
+
+    export function chatQuestionCardRef(): unknown {
+      return BotChatOpenQuestionCard
+    }
+  - |
+    export const BOT_ITEM_HEADER_TITLE_CLASS = 'bot-item-header-title'
+
+    export const NATIVE_CHAT_BOT_CARD_ROW_KIND: Record<string, 'update' | 'kept'> = {
+      default: 'update',
+    }
+
+    export type BotItemQuestionSurface = 'item' | 'popover'
+
+    export interface WorkerDockPillQuestions {
+      count: number
+      surface: BotItemQuestionSurface
+    }
+
+    export function WorkerDockPanelHeader(questions: WorkerDockPillQuestions): string {
+      return questions.count > 0 ? `${questions.count}` : ''
+    }
+
+    export function workerDockPanelSlot(): unknown {
+      return WorkerDockPanel
+    }
+
+    function singleAskIntent(asked: { id: string }, text: string): boolean {
+      return asked.id === text
+    }

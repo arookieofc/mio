@@ -1,0 +1,46 @@
+# Upstream added chat questions to the running pill and cleaner update
+# folds on 2026-12-05 in #57491 (3dee0b48d6a, 42 files +2548/-501):
+# bot-chat-open-questions aggregated a bot item's open questions
+# (isBotItemOpenQuestion, botChatOpenQuestionItems,
+# botChatOpenQuestionPillText, botChatOpenQuestionCountLabel,
+# BotChatOpenQuestionCommentEntry, botChatOpenQuestionFallbackEntry)
+# into a BotChatOpenQuestionCard (BotChatOpenQuestionsProp) surfaced by
+# use-bot-chat-open-questions (BotChatOpenQuestionsState) in a new
+# WorkerDockPanel (WorkerDockPanelHeader, WorkerDockPillQuestions) pill
+# that replaced the NativeChatBotNeedsYouCard it deleted, while
+# native-chat-bot-fold-marks capped stacked update lines at
+# MAX_BOT_FOLD_MARKS (NativeChatBotFoldMarkEntry, NativeChatBotFoldMarkContext,
+# nativeChatBotFoldMarkOf, nativeChatBotFoldMarks, FoldMarkStack) with
+# BOT_ITEM_HEADER_TITLE_CLASS, BotItemQuestionSurface, singleAskIntent
+# and NATIVE_CHAT_BOT_CARD_ROW_KIND wiring. #57978 (29074ac0f1f)
+# reverted all 42 files later the same day in an exact diffstat mirror
+# (+501/-2548), restoring the needs-you card and the unmarked update
+# folds. Nothing rebuilt it: a pickaxe across the 404 commits since
+# finds none of these ids, and upstream main still surfaces pending
+# bot questions through the needs-you card alone.
+id: no-chat-questions-running-pill
+language: typescript
+severity: error
+message: |
+  These ids rebuild the chat questions running pill and fold-marked
+  update folds landed in #57491 and reverted the same day in #57978;
+  pending bot questions stay on the needs-you card and update folds
+  stay unmarked. Do not rebuild them.
+note: 'If chat questions in the running pill are genuinely needed again, add `// ast-grep-ignore: no-chat-questions-running-pill -- <reason>` above the match.'
+files:
+  - '**/src/renderer/src/components/bots/items/**'
+  - '**/src/renderer/src/components/native-chat/**'
+  - '**/src/shared/bots/**'
+  - '**/src/shared/native-chat/**'
+rule:
+  any:
+    - kind: identifier
+      regex: '^(BOT_ITEM_HEADER_TITLE_CLASS|BotChatOpenQuestionCard|BotChatOpenQuestionCommentEntry|BotChatOpenQuestionsProp|BotChatOpenQuestionsState|BotItemQuestionSurface|FoldMarkStack|MAX_BOT_FOLD_MARKS|NATIVE_CHAT_BOT_CARD_ROW_KIND|NativeChatBotFoldMarkContext|NativeChatBotFoldMarkEntry|WorkerDockPanel|WorkerDockPanelHeader|WorkerDockPillQuestions|botChatOpenQuestionCountLabel|botChatOpenQuestionFallbackEntry|botChatOpenQuestionItems|botChatOpenQuestionPillText|isBotItemOpenQuestion|nativeChatBotFoldMarkOf|nativeChatBotFoldMarks|singleAskIntent|useBotChatOpenQuestions)$'
+    - kind: property_identifier
+      regex: '^(BOT_ITEM_HEADER_TITLE_CLASS|BotChatOpenQuestionCard|BotChatOpenQuestionCommentEntry|BotChatOpenQuestionsProp|BotChatOpenQuestionsState|BotItemQuestionSurface|FoldMarkStack|MAX_BOT_FOLD_MARKS|NATIVE_CHAT_BOT_CARD_ROW_KIND|NativeChatBotFoldMarkContext|NativeChatBotFoldMarkEntry|WorkerDockPanel|WorkerDockPanelHeader|WorkerDockPillQuestions|botChatOpenQuestionCountLabel|botChatOpenQuestionFallbackEntry|botChatOpenQuestionItems|botChatOpenQuestionPillText|isBotItemOpenQuestion|nativeChatBotFoldMarkOf|nativeChatBotFoldMarks|singleAskIntent|useBotChatOpenQuestions)$'
+    - kind: shorthand_property_identifier
+      regex: '^(BOT_ITEM_HEADER_TITLE_CLASS|BotChatOpenQuestionCard|BotChatOpenQuestionCommentEntry|BotChatOpenQuestionsProp|BotChatOpenQuestionsState|BotItemQuestionSurface|FoldMarkStack|MAX_BOT_FOLD_MARKS|NATIVE_CHAT_BOT_CARD_ROW_KIND|NativeChatBotFoldMarkContext|NativeChatBotFoldMarkEntry|WorkerDockPanel|WorkerDockPanelHeader|WorkerDockPillQuestions|botChatOpenQuestionCountLabel|botChatOpenQuestionFallbackEntry|botChatOpenQuestionItems|botChatOpenQuestionPillText|isBotItemOpenQuestion|nativeChatBotFoldMarkOf|nativeChatBotFoldMarks|singleAskIntent|useBotChatOpenQuestions)$'
+    - kind: shorthand_property_identifier_pattern
+      regex: '^(BOT_ITEM_HEADER_TITLE_CLASS|BotChatOpenQuestionCard|BotChatOpenQuestionCommentEntry|BotChatOpenQuestionsProp|BotChatOpenQuestionsState|BotItemQuestionSurface|FoldMarkStack|MAX_BOT_FOLD_MARKS|NATIVE_CHAT_BOT_CARD_ROW_KIND|NativeChatBotFoldMarkContext|NativeChatBotFoldMarkEntry|WorkerDockPanel|WorkerDockPanelHeader|WorkerDockPillQuestions|botChatOpenQuestionCountLabel|botChatOpenQuestionFallbackEntry|botChatOpenQuestionItems|botChatOpenQuestionPillText|isBotItemOpenQuestion|nativeChatBotFoldMarkOf|nativeChatBotFoldMarks|singleAskIntent|useBotChatOpenQuestions)$'
+    - kind: type_identifier
+      regex: '^(BOT_ITEM_HEADER_TITLE_CLASS|BotChatOpenQuestionCard|BotChatOpenQuestionCommentEntry|BotChatOpenQuestionsProp|BotChatOpenQuestionsState|BotItemQuestionSurface|FoldMarkStack|MAX_BOT_FOLD_MARKS|NATIVE_CHAT_BOT_CARD_ROW_KIND|NativeChatBotFoldMarkContext|NativeChatBotFoldMarkEntry|WorkerDockPanel|WorkerDockPanelHeader|WorkerDockPillQuestions|botChatOpenQuestionCountLabel|botChatOpenQuestionFallbackEntry|botChatOpenQuestionItems|botChatOpenQuestionPillText|isBotItemOpenQuestion|nativeChatBotFoldMarkOf|nativeChatBotFoldMarks|singleAskIntent|useBotChatOpenQuestions)$'
