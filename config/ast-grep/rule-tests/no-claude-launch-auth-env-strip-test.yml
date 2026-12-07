@@ -1,0 +1,12 @@
+id: no-claude-launch-auth-env-strip
+valid:
+  - "function accountLaunchEnv(sources: any, claudeChildEnv: any, decorateEnv: any) { return claudeChildEnv(sources, decorateEnv) }"
+  - "function patchedEnv(base: any, patch: any, platform: any) { return applyClaudeEnvPatch(base, patch, { platform }) }"
+  - "function stripGuard(base: any, options: any) { if (options?.stripAuthEnv) { return applyClaudeEnvPatch(base, {}) } return base }"
+  - "function stripOptionsType(options: { stripAuthEnv?: boolean; platform?: NodeJS.Platform }) { return options }"
+  - "function authKept(base: any, patch: any, platform: any) { return applyClaudeEnvPatch(base, patch, { stripAuthEnv: false, platform }) }"
+invalid:
+  - "function launchStrip(launch: any, platform: any) { return applyClaudeEnvPatch(launch.env, {}, { stripAuthEnv: true, platform }) }"
+  - "function wslStrip(base: any, patch: any, platform: any) { const options = { platform, stripAuthEnv: true }; return applyClaudeEnvPatch(base, patch, options) }"
+  - "function soleKeyStrip(base: any) { return applyClaudeEnvPatch(base, {}, { stripAuthEnv: true }) }"
+  - "function multilineStrip(launch: any, platform: any) { return applyClaudeEnvPatch(launch.env, {}, {\n    stripAuthEnv: true,\n    platform,\n  }) }"

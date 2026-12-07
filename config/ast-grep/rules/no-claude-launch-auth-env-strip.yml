@@ -1,0 +1,54 @@
+# Upstream #24434/#26405 landed per-account Claude folders and broke two
+# flows: a user with a saved Claude account was signed out of every Claude
+# feature until they signed in again, and a shell proxy (API key plus
+# ANTHROPIC_BASE_URL) got 401s once signed in, because a signed-in
+# account's launches dropped ANTHROPIC_API_KEY, ANTHROPIC_AUTH_TOKEN and
+# CLAUDE_CODE_OAUTH_TOKEN while ANTHROPIC_BASE_URL passed through.
+# #26638 (9ca9b4e36b9f) reverted the folders before release; #26801
+# (8b2a5e45f110 on main; release picks 98996ff46a44 and 67ad9ff45055)
+# re-landed them with the invariant this rule pins: "Never drop the
+# user's Anthropic auth from a Claude launch."
+#
+# The reworked-away code stripped the auth for WSL terminals, terminal
+# splits and through the preparation's stripAuthEnv flag, refused a
+# launch whose agent env set the variables, and keyed the strip on the
+# account:
+#
+#   claudeChildEnv(sources, stripAuthEnv: boolean /* home !== null */)
+#   shouldStripClaudeAuthEnvForAccount / CLAUDE_AUTH_ENV_CONFLICT_MESSAGE
+#
+# The rework deleted the flag, the strip paths and the override refusal:
+# "If the user's shell overrides the login, that is their setup: every
+# launch now keeps it, on accounts, System default and WSL alike," and
+# claudeChildEnv now merges onto the shell env to retain PATH and ambient
+# Anthropic auth. Strips survive only where the env is Orca's own, not
+# the user's launch -- the claude --version probe ("Version probes need
+# the launch runtime and PATH, without auth credentials."), Orca's own
+# process env, and the SDK headless connection's scrubbed env ("Always
+# supply scrubbed env to prevent ambient auth leaks."). This rule flags
+# any stripAuthEnv: true outside those sanctioned sites so the proxy-401
+# rework cannot silently return.
+id: no-claude-launch-auth-env-strip
+language: typescript
+severity: error
+message: |
+  This stripAuthEnv: true drops ANTHROPIC_API_KEY, ANTHROPIC_AUTH_TOKEN,
+  CLAUDE_CODE_OAUTH_TOKEN, AWS_BEARER_TOKEN_BEDROCK and auth-like
+  ANTHROPIC_CUSTOM_HEADERS from the env it builds, so a shell proxy
+  overrides the account login and answers 401 (#26801). Every Claude
+  launch must keep the user's shell Anthropic auth: build the launch env
+  with claudeChildEnv or applyClaudeEnvPatch without the strip option.
+  Only Orca's own process env, the claude --version probe and the SDK
+  headless scrubbed env may strip auth.
+note: 'If a site genuinely builds an Orca-owned env rather than a user launch, add `// ast-grep-ignore: no-claude-launch-auth-env-strip -- <reason>` above the pair.'
+ignores:
+  - '**/*.test.*'
+  - '**/*.test-fixture.*'
+  - '**/*.test-fixtures.*'
+  - '**/*.test-support.*'
+  - 'src/main/claude-accounts/runtime-auth/environment.ts'
+  - 'src/main/claude/structured/launch/claude-structured-child-env.ts'
+  - 'src/main/claude/child-process/claude-child-process-environment.ts'
+rule:
+  kind: pair
+  regex: '^stripAuthEnv:\s*true$'
