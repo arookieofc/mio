@@ -94,15 +94,16 @@ export function WorkspaceReplaceDialog({
   }, [])
   useEffect(() => () => preview?.edit.dispose(), [preview])
 
-  async function run(operation: () => Promise<void>) {
+  async function run<T>(operation: () => Promise<T>): Promise<T | undefined> {
     setBusy(true)
     setError('')
-    await runWithFinally(
+    return runWithFinally(
       async () => {
         try {
-          await operation()
+          return await operation()
         } catch (error) {
           setError(error instanceof Error ? error.message : String(error))
+          return undefined
         }
       },
       () => {
@@ -111,62 +112,69 @@ export function WorkspaceReplaceDialog({
     )
   }
 
-  const prepare = () =>
-    run(async () => {
-      const { pattern, owner, results } = source
-      const preview =
-        'structural' in source
-          ? await previewSearchReplace(
-              owner,
-              {
-                pattern,
-                replacement,
-                language: source.structural.language,
-                files:
-                  selectedStructuralFiles?.map(({ relativePath, matches }) => ({
-                    relativePath,
-                    matches: matches.map(({ range, digest }) => ({ range, digest }))
-                  })) ?? []
-              },
-              source.structural.pairingRevision
-            )
-          : await previewSearchReplace(owner, {
+  async function prepare() {
+    const { pattern, owner, results } = source
+    const result = await run(() =>
+      'structural' in source
+        ? previewSearchReplace(
+            owner,
+            {
               pattern,
               replacement,
-              caseSensitive: source.caseSensitive,
-              wholeWord: source.wholeWord,
-              useRegex: source.useRegex,
-              files: results.files
-                .filter(({ relativePath }) => included.has(relativePath))
-                .map((file) => ({
-                  relativePath: file.relativePath,
-                  matches: file.matches.map(({ line, column, matchLength }) => ({
-                    line: line - 1,
-                    col: column - 1,
-                    length: matchLength
-                  }))
+              language: source.structural.language,
+              files:
+                selectedStructuralFiles?.map(({ relativePath, matches }) => ({
+                  relativePath,
+                  matches: matches.map(({ range, digest }) => ({ range, digest }))
+                })) ?? []
+            },
+            source.structural.pairingRevision
+          )
+        : previewSearchReplace(owner, {
+            pattern,
+            replacement,
+            caseSensitive: source.caseSensitive,
+            wholeWord: source.wholeWord,
+            useRegex: source.useRegex,
+            files: results.files
+              .filter(({ relativePath }) => included.has(relativePath))
+              .map((file) => ({
+                relativePath: file.relativePath,
+                matches: file.matches.map(({ line, column, matchLength }) => ({
+                  line: line - 1,
+                  col: column - 1,
+                  length: matchLength
                 }))
-            })
-      if (!active.current) {
-        preview.edit.dispose()
-        return
-      }
-      setPreview(preview)
-    })
-  const commit = () =>
-    run(async () => {
-      if (!preview) {
-        return
-      }
+              }))
+          })
+    )
+    if (!result) {
+      return
+    }
+    if (!active.current) {
+      result.edit.dispose()
+      return
+    }
+    setPreview(result)
+  }
+
+  async function commit() {
+    if (!preview) {
+      return
+    }
+    const nextPhase = await run(async () => {
       if (phase === 'applied') {
         await preview.edit.undo()
-        setPhase('undone')
-      } else {
-        await preview.edit.apply()
-        setPhase('applied')
+        return 'undone'
       }
-      onChanged()
+      await preview.edit.apply()
+      return 'applied'
     })
+    if (nextPhase) {
+      setPhase(nextPhase)
+      onChanged()
+    }
+  }
 
   return (
     <Dialog

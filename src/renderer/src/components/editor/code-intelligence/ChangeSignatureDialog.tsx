@@ -73,18 +73,19 @@ export function ChangeSignatureDialog({ request }: { request: EditorChangeSignat
     }
   }, [request])
 
-  async function run(operation: (id: number) => Promise<void>) {
+  async function run<T>(operation: () => Promise<T>): Promise<T | undefined> {
     const id = active.current
     setBusy(true)
     setError('')
-    await runWithFinally(
+    return runWithFinally(
       async () => {
         try {
-          await operation(id)
+          return await operation()
         } catch (reason) {
           if (active.current === id) {
             setError(reason instanceof Error ? reason.message : String(reason))
           }
+          return undefined
         }
       },
       () => {
@@ -95,7 +96,7 @@ export function ChangeSignatureDialog({ request }: { request: EditorChangeSignat
     )
   }
 
-  function buildPreview(acceptWarnings: boolean) {
+  async function buildPreview(acceptWarnings: boolean) {
     const submitted = OpenIdeaChangeSignatureInput.safeParse(form)
     if (
       !submitted.success ||
@@ -110,32 +111,38 @@ export function ChangeSignatureDialog({ request }: { request: EditorChangeSignat
       )
       return
     }
-    void run(async (id) => {
-      setWarnings(undefined)
-      const result = await target.preview(submitted.data, acceptWarnings)
-      if (active.current !== id) {
-        if (result.kind === 'preview') {
-          result.edit.dispose()
-        }
-        return
+    const id = active.current
+    const { data } = submitted
+    setWarnings(undefined)
+    const result = await run(() => target.preview(data, acceptWarnings))
+    if (!result) {
+      return
+    }
+    if (active.current !== id) {
+      if (result.kind === 'preview') {
+        result.edit.dispose()
       }
-      if (result.kind === 'warnings') {
-        setWarnings(result.messages)
-      } else {
-        disposal.current = result.edit.dispose
-        setPreview(result.edit)
-      }
-    })
+      return
+    }
+    if (result.kind === 'warnings') {
+      setWarnings(result.messages)
+    } else {
+      disposal.current = result.edit.dispose
+      setPreview(result.edit)
+    }
   }
 
-  function apply(undo: boolean) {
-    if (preview) {
-      void run(async (id) => {
-        await (undo ? preview.undo() : preview.apply())
-        if (active.current === id) {
-          setPhase(undo ? 'undone' : 'applied')
-        }
-      })
+  async function apply(undo: boolean) {
+    if (!preview) {
+      return
+    }
+    const id = active.current
+    const nextPhase = await run(async () => {
+      await (undo ? preview.undo() : preview.apply())
+      return undo ? 'undone' : 'applied'
+    })
+    if (nextPhase && active.current === id) {
+      setPhase(nextPhase)
     }
   }
 
@@ -222,7 +229,7 @@ export function ChangeSignatureDialog({ request }: { request: EditorChangeSignat
             </Button>
           )}
           {!preview && form && (
-            <Button disabled={busy} onClick={() => buildPreview(Boolean(warnings))}>
+            <Button disabled={busy} onClick={() => void buildPreview(Boolean(warnings))}>
               {busy
                 ? t('ideChangeSignature.checking', 'Checking changes…')
                 : warnings
@@ -231,12 +238,12 @@ export function ChangeSignatureDialog({ request }: { request: EditorChangeSignat
             </Button>
           )}
           {preview && phase === 'preview' && (
-            <Button disabled={busy} onClick={() => apply(false)}>
+            <Button disabled={busy} onClick={() => void apply(false)}>
               {t('ideFix.apply', 'Apply edits')}
             </Button>
           )}
           {preview && phase === 'applied' && (preview.canUndo || preview.awaitingReceipt) && (
-            <Button disabled={busy} variant="outline" onClick={() => apply(true)}>
+            <Button disabled={busy} variant="outline" onClick={() => void apply(true)}>
               {t('ideFix.undo', 'Undo workspace edit')}
             </Button>
           )}
