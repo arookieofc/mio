@@ -6,6 +6,14 @@ export function isSshUserDisconnected(targetId: string): boolean {
   return userDisconnectedTargets.has(targetId)
 }
 
+export function markSshUserDisconnected(targetId: string): void {
+  userDisconnectedTargets.add(targetId)
+}
+
+export function clearSshUserDisconnected(targetId: string): void {
+  userDisconnectedTargets.delete(targetId)
+}
+
 /** Not an auth or transient failure: callers neither ask for a sign-in nor retry it. */
 export function createSshUserDisconnectedError(label: string): Error {
   return Object.assign(new Error(formatSshUserDisconnectedMessage(label)), {
