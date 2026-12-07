@@ -1,0 +1,278 @@
+id: no-dropped-agent-hook-consent-ids
+valid:
+  - |
+    export function reconcileStartupManagedAgentHooks(host: {
+      getSettings: () => StartupHookSettings
+    }): void {
+      if (!isAgentStatusHooksEnabled(host.getSettings())) {
+        return
+      }
+      void import('./managed-agent-hook-controls').then(({ installManagedAgentHooks }) => {
+        installManagedAgentHooks(host.getSettings(), {
+          shouldHydrateShellPath: host.shouldHydrateShellPath,
+          onInstallError: recordManagedHookInstallFailure
+        })
+      })
+    }
+  - |
+    const hooksEnabled =
+      isAgentStatusHooksEnabled(settings) &&
+      isAgentStatusHooksEnabledForAgent(settings, agent)
+    if (hooksEnabled) {
+      recordManagedHookInstallFailure(new Error('boom'))
+    }
+invalid:
+  - |
+    const droppedConsentVocabulary1 = {
+      AGENT_HOOK_BASE_COMMAND_SPECS: 1,
+      AGENT_HOOK_BIRTH_ADMISSION: 1,
+      AGENT_HOOK_CONSENT_ACTIVE: 1,
+      AGENT_HOOK_CONSENT_COMMAND_SPECS: 1,
+      AGENT_HOOK_QUESTION_BODY: 1,
+      AGENT_HOOK_QUESTION_CHOICES: 1,
+      AGENT_HOOK_QUESTION_GROUP: 1,
+      AGENT_HOOK_QUESTION_HANDLERS: 1,
+      AGENT_HOOK_QUESTION_TITLE: 1,
+      AgentHookAdmission: 1,
+      AgentHookAnswerOpenQuestionParams: 1,
+      AgentHookAnswerOutcome: 1,
+      AgentHookAnswerParams: 1,
+      AgentHookAnswerResult: 1,
+    }
+  - |
+    const droppedConsentVocabulary2 = {
+      AgentHookDecideParams: 1,
+      AgentHookDecision: 1,
+      AgentHookFootprint: 1,
+      AgentHookOpenQuestion: 1,
+      AgentHookPrompt: 1,
+      AgentHookQuestion: 1,
+      AgentHookQuestionChoice: 1,
+      AgentHookQuestionParams: 1,
+      AgentHookQuestionResult: 1,
+      AgentHookRowList: 1,
+      AgentHookRowsSource: 1,
+      AnswerResult: 1,
+      BirthProofOptions: 1,
+      BirthProofStore: 1,
+    }
+  - |
+    const droppedConsentVocabulary3 = {
+      COMMAND_FIELDS: 1,
+      CodexFootprintTrust: 1,
+      FOOTPRINT_WAIT_MS: 1,
+      GroupedHookQuestion: 1,
+      HOOK_QUESTION_OPEN_EXIT_CODE: 1,
+      HOST_HOOKS_DECIDE_TIMEOUT_MS: 1,
+      HOST_HOOKS_TIMEOUT_MS: 1,
+      HOST_WIDE_CHOICES: 1,
+      HookAnswerReport: 1,
+      HookQuestionHost: 1,
+      HostAgentHookConsentRows: 1,
+      HostHookSettings: 1,
+      HostHookStatuses: 1,
+      HostHooksTarget: 1,
+    }
+  - |
+    const droppedConsentVocabulary4 = {
+      HostWideChoice: 1,
+      LocalAgentHookAccountPaths: 1,
+      MAX_OBSERVED_CLAUDE_HOMES: 1,
+      MAX_RETAINED_HOMES: 1,
+      NO_HOST_QUESTION: 1,
+      ORCAD_AGENT_HOOK_FRESH_HOST_ENV: 1,
+      ORCA_AGENT_HOOK_FRESH_HOST: 1,
+      ORCA_FOLDER_NAMES: 1,
+      ORCA_FOLDER_PARENTS: 1,
+      OpenHost: 1,
+      OpenQuestion: 1,
+      OrcaRootTrace: 1,
+      PairedClient: 1,
+      PairedHostAgentHookRows: 1,
+    }
+  - |
+    const droppedConsentVocabulary5 = {
+      SHARED_HOOK_NAMES: 1,
+      _agentHookConsent: 1,
+      agentHookAdmission: 1,
+      agentHookFootprint: 1,
+      agentHookFreshHost: 1,
+      agentHookPrompt: 1,
+      agentHookQuestionResult: 1,
+      agentHookSettingsForOtherHost: 1,
+      answerAgentHookOpenQuestion: 1,
+      answerAgentHookQuestion: 1,
+      answerCommands: 1,
+      answerHookQuestions: 1,
+      answerOpenQuestion: 1,
+      askAtTerminal: 1,
+    }
+  - |
+    const droppedConsentVocabulary6 = {
+      belowBreakpoint: 1,
+      birthProof: 1,
+      byHostOrder: 1,
+      cachedWslAgents: 1,
+      callHostHooks: 1,
+      captureHandStartedServerTraceAtEntry: 1,
+      captureOrcaRootTraceAtEntry: 1,
+      capturedAtEntry: 1,
+      choiceCount: 1,
+      claudeFootprint: 1,
+      combineAgentHookFootprints: 1,
+      createCodexHookFootprintReader: 1,
+      createHomeInspector: 1,
+      decideForAllAgents: 1,
+    }
+  - |
+    const droppedConsentVocabulary7 = {
+      decideOnThisComputer: 1,
+      decidePairedClientAgentHooks: 1,
+      ensureAgentHookBirthProof: 1,
+      envHome: 1,
+      findLegacyManagedProfileBlocks: 1,
+      formatAgentHookQuestion: 1,
+      formatAgentHookQuestionResult: 1,
+      formatGroupedHookQuestion: 1,
+      formatHookAnswerReports: 1,
+      freshHost: 1,
+      gateable: 1,
+      getCommandCodeHookConfigPath: 1,
+      getCopilotHookConfigPath: 1,
+      getCursorHookConfigPath: 1,
+    }
+  - |
+    const droppedConsentVocabulary8 = {
+      getDroidHookConfigDirectory: 1,
+      getGrokHookConfigPath: 1,
+      getKimiHookConfigPath: 1,
+      getLedgerHome: 1,
+      hasMalformedCommandFields: 1,
+      hashesFromVersions: 1,
+      hookAgentDisplayName: 1,
+      hookFootprint: 1,
+      hookQuestionHostSelector: 1,
+      hookQuestionHosts: 1,
+      hostWindow520: 1,
+      inspectEventConfig: 1,
+      inspectGroups: 1,
+      inspectHermesPlugin: 1,
+    }
+  - |
+    const droppedConsentVocabulary9 = {
+      inspectHomes: 1,
+      inspectHookEventRegistrations: 1,
+      inspectProviders: 1,
+      inspectScript: 1,
+      installedAmong: 1,
+      isAgentHookConsentProfile: 1,
+      isAgentHookInstallAllowed: 1,
+      isAgentHookQuestionChoice: 1,
+      isAtTerminal: 1,
+      isCleanOrcaHostTraceAnswer: 1,
+      isFreshHostServerLaunch: 1,
+      isHostFreeOfOrca: 1,
+      isHostQuestionRefused: 1,
+      isWellFormedKiroHookList: 1,
+    }
+  - |
+    const droppedConsentVocabulary10 = {
+      isWslHookRemovalUnavailable: 1,
+      isWslHostOrcadProcessAsync: 1,
+      isWslRemovalUnavailable: 1,
+      kiroCommand: 1,
+      knownOrcaAccountRoots: 1,
+      ledgerForHome: 1,
+      legacyUpdates: 1,
+      liveAvailability: 1,
+      loadAgentHookConsentService: 1,
+      localAccountPaths: 1,
+      malformedStatusLine: 1,
+      markServeFreshHost: 1,
+      meansNoQuestion: 1,
+      observedClaudeConfigDirsPath: 1,
+    }
+  - |
+    const droppedConsentVocabulary11 = {
+      onlyAsked: 1,
+      openQuestionAgents: 1,
+      orcaHostTraceProbeCommand: 1,
+      orcaRootTraceAtEntry: 1,
+      parseAgentHookQuestionChoice: 1,
+      parseAgentHookRoute: 1,
+      parseHostWideChoice: 1,
+      parseLedgerFile: 1,
+      pendingAgentHookBirthProof: 1,
+      pendingProof: 1,
+      pendingReconciliations: 1,
+      profileBornThisLoad: 1,
+      questionHostId: 1,
+      readAgentHookFootprintDirectory: 1,
+    }
+  - |
+    const droppedConsentVocabulary12 = {
+      readAgentHookFootprintFile: 1,
+      readAgentHookOpenQuestion: 1,
+      readAgentHookPrompt: 1,
+      readAgentHookQuestion: 1,
+      readChangedLocalStatuses: 1,
+      readCodexFootprintTrust: 1,
+      readCodexHomeHookFootprint: 1,
+      readCodexTrustGrantLedgerHomesFromContent: 1,
+      readFootprint: 1,
+      readFootprintOffMain: 1,
+      readHookJsonFootprint: 1,
+      readHookQuestions: 1,
+      readHostHookSettings: 1,
+      readLocalAgentHookAccountFootprint: 1,
+    }
+  - |
+    const droppedConsentVocabulary13 = {
+      readLocalAgentHookFootprint: 1,
+      readLocalAgentHookFootprintOffMain: 1,
+      readLocalProviderHookFootprint: 1,
+      readLocalStatuses: 1,
+      readManagedHookScriptFootprint: 1,
+      readMemoizedCodexHookHashesFromContent: 1,
+      readOrcaRootTrace: 1,
+      readWslDetectedAgents: 1,
+      rejectRemoteHookQuestion: 1,
+      reloadRequest: 1,
+      removeWslUnavailable: 1,
+      requireChoice: 1,
+      retrySettings: 1,
+      rootTrace: 1,
+    }
+  - |
+    const droppedConsentVocabulary14 = {
+      runAfterAgentHookBirthProof: 1,
+      savedOrcaProfileMarkers: 1,
+      savedProfileMarkers: 1,
+      sendHookAnswer: 1,
+      setAnswered: 1,
+      setLiveAvailability: 1,
+      settingsFailed: 1,
+      settingsOptions: 1,
+      sharedWithDesktop: 1,
+      startAgentHookBirthProof: 1,
+      startHooks: 1,
+      statusRequest: 1,
+      sweepOptions: 1,
+      traceAtEntry: 1,
+    }
+  - |
+    const droppedConsentVocabulary15 = {
+      trackAgentHookBirthProof: 1,
+      trackClientHookReconcile: 1,
+      unreachableStatuses: 1,
+      unwrapClaudeAsyncPermissionRequest: 1,
+      useHostAgentHookRows: 1,
+      useLocalAgentHookRows: 1,
+      wantsAllHosts: 1,
+      whenClientHooksReconciled: 1,
+      window520: 1,
+      window600: 1,
+      withinWait: 1,
+      wslRemovalMessage: 1,
+      wslRemovalUnavailable: 1,
+    }
