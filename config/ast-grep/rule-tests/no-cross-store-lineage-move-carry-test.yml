@@ -1,0 +1,30 @@
+id: no-cross-store-lineage-move-carry
+valid:
+  - |
+    export function assertNoCrossStoreLinkedWorkspaceInMove(
+      state: { crossStoreLineageByChildKey?: Record<string, string> },
+      inMove: (childKey: string) => boolean
+    ): void {
+      const linked = Object.keys(state.crossStoreLineageByChildKey ?? {}).find(inMove)
+      if (linked !== undefined) {
+        throw new Error('refuse before staging')
+      }
+    }
+invalid:
+  - |
+    export interface DormantRecord {
+      crossStoreLineage?: unknown
+    }
+  - |
+    type crossStoreLineage = { parent: unknown }
+  - |
+    export function buildDormantCarry(lineage: unknown) {
+      const crossStoreLineage = lineage
+      const carried: Record<string, unknown> = { crossStoreLineage }
+      return carried
+    }
+  - |
+    export function readDormantCarry(carried: Record<string, unknown>) {
+      const { crossStoreLineage } = carried
+      return carried.crossStoreLineage
+    }
