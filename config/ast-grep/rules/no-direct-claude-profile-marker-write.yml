@@ -1,0 +1,49 @@
+# Upstream #24434/#26405 landed per-account Claude profile folders and
+# burned seven stations on them -- land 8fdad2a3af74, revert 466dbe187fc6,
+# pre-release revert 9ca9b4e36b9f, revert-of-revert 6b7ec0a086a0, and the
+# three re-lands 98996ff46a44 / 67ad9ff45055 / 8b2a5e45f110 that carried
+# "the upgrade and proxy fixes (#26801)". The final-pass companion
+# 80ab6d03a801 ("fix(claude): a launch waits for an account setup that is
+# still running") is the rework this rule pins: upstream's setup wrote the
+# profile marker when it STARTED, so a launch gate that checked only marker
+# existence raced the setup still in flight; the fix bolted
+# `this.setups.has(accountId) ||` onto both routers' marker-only guards
+# ("Why the running check: setup writes its marker when it starts, not
+# when it finishes.").
+#
+# The fork carries the opposite, write-side contract instead: the marker is
+# a completion signal -- "Setup writes this marker only after completing
+# successfully" (claude-profile-paths.ts), "the returned marker writer must
+# run last during setup" (prepareClaudeProfileDirectory), and
+# provisionClaudeAccountProfile marks last "so interrupted setup is retried
+# before the next launch"; the WSL guest setup reuses that flow
+# (provisionWslClaudeAccountProfile -> provisionClaudeAccountProfile).
+# Marker-only launch gates are therefore correct here, and both routers
+# plus the WSL host refresh already reuse in-flight setups -- but only
+# while nobody writes the marker directly or early. This rule flags write
+# calls that target claudeProfileMarkerPath(...) inline, the shape that
+# reintroduces the start-written marker upstream had to patch around.
+id: no-direct-claude-profile-marker-write
+language: typescript
+severity: error
+message: |
+  Writing the Claude profile marker directly breaks its completion
+  contract: "Setup writes this marker only after completing successfully",
+  and the writer returned by prepareClaudeProfileDirectory must run last
+  so an interrupted setup is retried before the next launch. Upstream
+  #24434 wrote its marker when setup started, so marker-only launch gates
+  raced setups still in flight, patched in 80ab6d03a801 by consulting the
+  in-flight setup registry in both routers. Route the write through the
+  run-last writer instead of calling writeFileSync, writeFileAtomically
+  or writeFile on claudeProfileMarkerPath directly.
+note: 'If a site genuinely must write the marker outside the run-last writer, route it through prepareClaudeProfileDirectory; add `// ast-grep-ignore: no-direct-claude-profile-marker-write -- <reason>` above the call only as a last resort.'
+ignores:
+  - '**/*.test.*'
+  - '**/*.test-fixture.*'
+  - '**/*.test-fixtures.*'
+  - '**/*.test-support.*'
+rule:
+  any:
+    - pattern: writeFileSync(claudeProfileMarkerPath($$$MARKED), $$$REST)
+    - pattern: writeFileAtomically(claudeProfileMarkerPath($$$MARKED), $$$REST)
+    - pattern: writeFile(claudeProfileMarkerPath($$$MARKED), $$$REST)
