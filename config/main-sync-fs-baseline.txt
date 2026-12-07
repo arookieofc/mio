@@ -108,10 +108,6 @@
 13 src/main/git/repositories/discovery/repo-git-marker-scan.ts
 1 src/main/github/client/check/check-job-log-cache-retention-child.mjs
 3 src/main/google/google-setup-runs.ts
-3 src/main/grok/grok-hook-backup-cleanup.ts
-3 src/main/grok/grok-hook-owners.ts
-4 src/main/grok/grok-hook-symlink-cleanup-marker.ts
-4 src/main/grok/hook-service.ts
 1 src/main/hermes/hermes-default-home.ts
 6 src/main/hermes/hermes-home-filesystem.ts
 2 src/main/hermes/hook-service.ts
