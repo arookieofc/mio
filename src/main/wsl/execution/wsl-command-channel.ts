@@ -8,16 +8,6 @@ export const WSL_CHANNEL_CLOSE_GRACE_MS = 2_000
 // wsl.exe children inside their close grace; quit kills them so none outlives Mio.
 const closingChildren = new Set<ChildProcessWithoutNullStreams>()
 
-/** App quit: no grace left, so a guest still running after close must not keep wsl.exe up. */
-export function killWslChannelsInCloseGrace(): void {
-  for (const child of closingChildren) {
-    if (child.exitCode === null && child.signalCode === null) {
-      child.kill()
-    }
-  }
-  closingChildren.clear()
-}
-
 /** Expose wsl.exe stdio as an SSH-style channel; exit reports status and close follows stdio teardown. */
 export function wrapWslCommandProcess(child: ChildProcessWithoutNullStreams): RemoteCommandChannel {
   // Only the child emits close, once after exit status, like ssh2.

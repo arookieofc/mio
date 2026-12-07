@@ -1,6 +1,4 @@
 import type { BrowserLoadStallEvent } from './browser-guest-events'
-export const BROWSER_GUEST_PROTECTION_CHALLENGE = 'browser:guest-protection-challenge'
-export const BROWSER_GUEST_PROTECTION_REPORT = 'browser:guest-protection-report'
 
 export type BrowserGuestDiscardProtection = {
   webContentsId: number

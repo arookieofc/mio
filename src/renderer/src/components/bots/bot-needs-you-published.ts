@@ -1,3 +1,5 @@
+import { createListenerSubscription } from '../../../../shared/events/listener-set'
+
 // The Needs you count (`botNeedsYouCount`) as the surfaces that already read it publish it: the bot's
 // panel, its Items tab badge and the panel toggle. The sidebar row and Cmd+J read it from here, so they
 // start no host read of their own; with no publisher for a bot they count from what they hold.
@@ -11,10 +13,7 @@ function emit(): void {
   listeners.forEach((listener) => listener())
 }
 
-function subscribe(listener: () => void): () => void {
-  listeners.add(listener)
-  return () => listeners.delete(listener)
-}
+const subscribe = createListenerSubscription(listeners)
 
 /** The bot's published count, or null while nothing that reads it is mounted. */
 export function readPublishedBotNeedsYou(key: string): number | null {

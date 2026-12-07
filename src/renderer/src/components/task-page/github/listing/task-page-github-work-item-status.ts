@@ -47,10 +47,6 @@ export function getTaskPageGitHubWorkItemStateTone(item: GitHubWorkItemStatusIte
   return 'border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-300'
 }
 
-export function isTaskPageGitHubDraftPR(item: GitHubWorkItemStatusItem): boolean {
-  return item.type === 'pr' && item.state === 'draft'
-}
-
 export function getTaskPageGitHubPRIconTone(item: GitHubWorkItemStatusItem): string {
   if (item.type !== 'pr') {
     return 'text-muted-foreground'

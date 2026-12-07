@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
+import { toggleSetValue } from '../../../../../../shared/collections/toggle-set-value'
 import { requireGitOwnerTarget } from '../sync/worktree-git-owner-target'
 import type { RuntimeClientTarget } from '../../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 import type { GitStatusEntry } from '../../../../../../shared/git/status/git-status-types'
@@ -127,13 +128,7 @@ export function useSourceControlSubmoduleStatus(
   const toggleSubmodule = useCallback((entry: Pick<GitStatusEntry, 'area' | 'path'>) => {
     const expansionKey = getSubmoduleExpansionKey(entry)
     setExpandedSubmoduleKeys((prev) => {
-      const next = new Set(prev)
-      if (next.has(expansionKey)) {
-        next.delete(expansionKey)
-      } else {
-        next.add(expansionKey)
-      }
-      return next
+      return toggleSetValue(prev, expansionKey)
     })
   }, [])
 

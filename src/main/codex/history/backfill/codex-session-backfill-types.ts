@@ -1,5 +1,3 @@
-import type { CodexSessionBridgeIncrementalOptions } from '../rollouts/codex-session-file-listing'
-
 export type CodexSessionBackfillSummary = {
   scanTruncated?: boolean
   stopped: boolean
@@ -22,25 +20,4 @@ export type CodexSessionBackfillPaths = {
   markerPath: string
 }
 
-export type CodexSessionBackfillOptions = CodexSessionBridgeIncrementalOptions & {
-  /** Polled between file mutations, preserving progress on opt-out. */
-  shouldStop?: () => boolean
-  scanFrom?: CodexSessionBackfillDate
-  scanCursor?: readonly string[]
-  boundedScan?: boolean
-  fullScanRequired?: boolean
-  /** Scheduled launch passes still publish new rollouts when nothing is pending. */
-  ignoreCompletionMarker?: boolean
-  /** Keep dates pending while a live pane can still write into them. */
-  retainPendingScanDates?: boolean
-  /** Recheck scheduling after async writes, before certifying completion. */
-  canWriteCompletionMarker?: () => boolean
-}
-
 export type CodexSessionBackfillDate = readonly [year: string, month: string, day: string]
-
-export type CodexSessionBackfillScanProgress = {
-  recentDates: CodexSessionBackfillDate[]
-  cursor?: readonly string[]
-  truncated: boolean
-}

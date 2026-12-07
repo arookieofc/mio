@@ -3,11 +3,11 @@ import { getSecretStore } from '../../shared/secure-storage/secret-store'
 import { readFile, rm, stat } from 'node:fs/promises'
 import {
   credentialFileExists,
+  getMioDir,
   hardenCredentialFile,
   inCredentialFileOrder,
   stageCredentialFile
 } from './credential-file-io'
-import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { isUnreadableError } from '../../shared/secure-storage/secure-file'
 import type { SecretAtRestProtection } from '../../shared/secure-storage/secret-at-rest-protection'
@@ -47,10 +47,6 @@ export function createEncryptedApiKeyFileStore({
   type ApiKeyEnvelope = {
     kind: 'encrypted' | 'plaintext'
     payload: Buffer
-  }
-
-  function getMioDir(): string {
-    return join(homedir(), '.mio')
   }
 
   function getApiKeyPath(): string {

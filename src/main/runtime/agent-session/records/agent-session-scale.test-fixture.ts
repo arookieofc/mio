@@ -12,11 +12,7 @@ import {
   createTrackedJournalOpener
 } from '../../../native-chat/agent-session-journal/store-lifecycle/journal-host-database-test-support'
 import { setStructuredAgentSessionHost } from '../../../native-chat/agent-session-wire/host/structured-agent-session-registry'
-import {
-  closeTestAgentSessionDatabase,
-  openTestAgentSessionRecordStore
-} from './agent-session-record-store-test-harness'
-import { seedTestAgentSessionRecordStore } from './agent-session-record-store-persistence.test-fixture'
+import { closeTestAgentSessionDatabase } from './agent-session-record-store-test-harness'
 
 const roots: string[] = []
 export const journals = createTrackedJournalOpener()
@@ -42,23 +38,6 @@ export async function scaleDirectory() {
   const root = await mkdtemp(join(tmpdir(), 'mio-session-scale-'))
   roots.push(root)
   return root
-}
-
-/** `size` saved chats in a real record store. `work()` counts walks through its whole-store listing
- *  methods, including the store's own calls; an index walk builds views, so count those separately. */
-export async function savedChatFleet(size: number) {
-  const root = await scaleDirectory()
-  const chatIds = Array.from(
-    { length: size },
-    (_, index) => `chat-${String(index).padStart(5, '0')}`
-  )
-  await seedTestAgentSessionRecordStore(root, { records: chatIds.map((id) => scaleRecord(id)) })
-  const store = await openTestAgentSessionRecordStore(root)
-  const listings = [vi.spyOn(store, 'listConversations'), vi.spyOn(store, 'listRecords')]
-  const work = () => ({
-    wholeListings: listings.reduce((calls, spy) => calls + spy.mock.calls.length, 0)
-  })
-  return { store, chatIds, work }
 }
 
 afterEach(async () => {

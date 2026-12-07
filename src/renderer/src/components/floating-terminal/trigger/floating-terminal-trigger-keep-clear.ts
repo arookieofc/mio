@@ -1,3 +1,5 @@
+import { createListenerSubscription } from '../../../../../shared/events/listener-set'
+
 // Page parts the floating terminal button must never cover, such as the item page's comment box. The button
 // gets out of their way by showing just below or above them, so pages never reserve space for it.
 import { useEffect, useSyncExternalStore, type RefObject } from 'react'
@@ -109,10 +111,7 @@ export function useKeepFloatingTerminalTriggerClear(
   }, [element, enabled])
 }
 
-function subscribe(listener: () => void): () => void {
-  listeners.add(listener)
-  return () => listeners.delete(listener)
-}
+const subscribe = createListenerSubscription(listeners)
 
 export function useFloatingTerminalTriggerKeepClearRects(): readonly FloatingTerminalTriggerKeepClearRect[] {
   return useSyncExternalStore(

@@ -1,14 +1,9 @@
 import { parse as parseJsonc, type ParseError } from 'jsonc-parser'
 import { parse as parseToml } from 'smol-toml'
 import { parse as parseYaml } from 'yaml'
+import { copyRecord as record } from '../../../shared/records/as-record'
 
 // Permissions/hooks/MCP config does not invalidate defaults unless it can change models or efforts.
-
-function record(value: unknown): Record<string, unknown> | null {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-    ? Object.fromEntries(Object.entries(value))
-    : null
-}
 
 function setsAny(table: Record<string, unknown>, keys: readonly string[]): boolean {
   return keys.some((key) => table[key] !== undefined)

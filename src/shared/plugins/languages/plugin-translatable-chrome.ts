@@ -79,8 +79,3 @@ export function translatablePluginChromeContainer(path: string): boolean {
   }
   return false
 }
-
-/** The exempt paths, for tests that check the list against the English catalog. */
-export function translatablePluginChromePaths(): string[] {
-  return [...TRANSLATABLE_PLUGIN_CHROME]
-}

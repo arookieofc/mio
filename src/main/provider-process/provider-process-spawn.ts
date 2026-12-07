@@ -7,11 +7,7 @@ import { DirectProviderChild } from './direct-provider-child'
 import { LegacyProviderChild } from './legacy-provider-child'
 import { providerOwnershipBootId } from './provider-ownership-journal'
 import { DeferredProviderOwner } from './deferred-provider-owner'
-import {
-  launchProviderOwner,
-  type HostedCwdReporter,
-  type ProviderHostRoute
-} from './hosted-provider-launch'
+import { launchProviderOwner, type ProviderHostRoute } from './hosted-provider-launch'
 import { launchProviderOwnerOnWorker } from './worker-provider-owner-launch'
 import { PROVIDER_BOOTSTRAP_DEADLINE_MS } from './provider-bootstrap-status'
 import { OWNERSHIP_PROOF_WINDOW_MS } from './provider-ownership-launch-proof'
@@ -22,14 +18,6 @@ const WORKER_START_BUDGET_MS = PROVIDER_BOOTSTRAP_DEADLINE_MS - OWNERSHIP_PROOF_
 export type ProviderProcessSpawner = (spec: ProcessSpec) => ChildProcess
 
 let hostRoute: ProviderHostRoute | null = null
-
-/** Only desktop composition installs this route; server and remote launchers keep direct spawn. */
-export function installProviderProcessHost(
-  getClient: ProviderHostRoute['getClient'],
-  reportCwd: HostedCwdReporter = () => {}
-): void {
-  hostRoute = { getClient, reportCwd }
-}
 
 /** Shared launch seam; native owners may start under the host, but this runtime owns them. */
 export function spawnProviderProcess(

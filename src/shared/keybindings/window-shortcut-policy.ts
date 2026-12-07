@@ -1,12 +1,5 @@
-import { getKeybindingDefinition } from './definitions'
-import { isKeybindingAllowedInTerminal, isKeybindingPotentialTerminalConflict } from './effective'
 import { keybindingMatchesAction, matchKeybindingDigitIndex } from './matching'
-import type {
-  KeybindingActionId,
-  KeybindingMatchOptions,
-  KeybindingOverrides,
-  PhysicalModifierToken
-} from './types'
+import type { KeybindingMatchOptions, KeybindingOverrides, PhysicalModifierToken } from './types'
 
 export type WindowShortcutInput = {
   type?: string
@@ -43,20 +36,6 @@ export type WindowShortcutAction =
   | { type: 'jumpToTabIndex'; index: number }
   | { type: 'worktreeHistoryNavigate'; direction: 'back' | 'forward' }
   | { type: 'dictationKeyDown' }
-
-function platformPrimaryModifier(
-  input: Pick<WindowShortcutInput, 'meta' | 'control'>,
-  platform: NodeJS.Platform
-): boolean {
-  return platform === 'darwin' ? Boolean(input.meta) : Boolean(input.control)
-}
-
-export function isWindowShortcutModifierChord(
-  input: Pick<WindowShortcutInput, 'meta' | 'control' | 'alt'>,
-  platform: NodeJS.Platform
-): boolean {
-  return platformPrimaryModifier(input, platform) && !input.alt
-}
 
 export function matchesRecentTabSwitcherChord(
   input: WindowShortcutInput,
@@ -114,38 +93,6 @@ export function isRecentTabSwitcherCommitRelease(input: WindowShortcutInput): bo
   const control = input.control ?? input.ctrlKey
   // Some Electron surfaces release Tab after Control is already up; commit rather than strand the switcher.
   return isTabKey(input) && control === false
-}
-
-export function nativeZoomCommandMatchesKeybindings(
-  direction: 'in' | 'out',
-  platform: NodeJS.Platform,
-  keybindings?: KeybindingOverrides,
-  options: KeybindingMatchOptions = {}
-): boolean {
-  const primary =
-    platform === 'darwin' ? { meta: true, control: false } : { meta: false, control: true }
-  const actionId = direction === 'in' ? 'zoom.in' : 'zoom.out'
-  const candidates =
-    direction === 'in'
-      ? [
-          { key: '=', code: 'Equal', shift: false },
-          { key: '+', code: 'Equal', shift: true },
-          { key: 'Add', code: 'NumpadAdd', shift: false }
-        ]
-      : [
-          { key: '-', code: 'Minus', shift: false },
-          { key: 'Subtract', code: 'NumpadSubtract', shift: false }
-        ]
-
-  return candidates.some((candidate) =>
-    keybindingMatchesAction(
-      actionId,
-      { ...primary, alt: false, ...candidate },
-      platform,
-      keybindings,
-      options
-    )
-  )
 }
 
 export function resolveWindowShortcutAction(
@@ -262,61 +209,4 @@ export function resolveWindowShortcutAction(
 
   // Only explicitly allowlisted actions may intercept; leave readline/terminal chords such as Ctrl+R/U/E to the renderer/PTTY.
   return null
-}
-
-export function getWindowShortcutActionId(action: WindowShortcutAction): KeybindingActionId | null {
-  switch (action.type) {
-    case 'zoom':
-      return action.direction === 'in'
-        ? 'zoom.in'
-        : action.direction === 'out'
-          ? 'zoom.out'
-          : 'zoom.reset'
-    case 'openSettings':
-      return 'app.settings'
-    case 'forceReload':
-      return 'app.forceReload'
-    case 'toggleWorktreePalette':
-      return 'worktree.palette'
-    case 'toggleFloatingTerminal':
-      return 'floatingTerminal.toggle'
-    case 'toggleLeftSidebar':
-      return 'sidebar.left.toggle'
-    case 'toggleRightSidebar':
-      return 'sidebar.right.toggle'
-    case 'openQuickOpen':
-      return 'worktree.quickOpen'
-    case 'toggleQuickCommandsMenu':
-      return 'tab.openQuickCommandsMenu'
-    case 'openNewWorkspace':
-      return 'workspace.create'
-    case 'openWorkspaceBoard':
-      return 'workspace.openBoard'
-    case 'openTasks':
-      return 'view.tasks'
-    case 'toggleAgentDashboard':
-      return 'dashboard.toggle'
-    case 'switchRecentTab':
-      return 'tab.previousRecent'
-    case 'worktreeHistoryNavigate':
-      return action.direction === 'back' ? 'worktree.history.back' : 'worktree.history.forward'
-    case 'dictationKeyDown':
-      return 'voice.dictation'
-    case 'jumpToWorktreeIndex':
-      return 'workspace.selectByIndex'
-    case 'jumpToTabIndex':
-      return 'tab.selectByIndex'
-  }
-}
-
-export function windowShortcutActionCapturesTerminal(action: WindowShortcutAction): boolean {
-  const actionId = getWindowShortcutActionId(action)
-  if (!actionId) {
-    return false
-  }
-  const definition = getKeybindingDefinition(actionId)
-  if (!definition || isKeybindingAllowedInTerminal(definition)) {
-    return false
-  }
-  return isKeybindingPotentialTerminalConflict(definition)
 }

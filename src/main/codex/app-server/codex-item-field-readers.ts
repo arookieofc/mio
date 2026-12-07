@@ -1,10 +1,9 @@
+import { readNonEmptyStringField as readString } from '../../../shared/records/as-record'
+
+export { readString }
+
 export function readRecord(value: unknown): Record<string, unknown> {
   return typeof value === 'object' && value !== null ? (value as Record<string, unknown>) : {}
-}
-
-export function readString(source: Record<string, unknown>, key: string): string | null {
-  const value = source[key]
-  return typeof value === 'string' && value.length > 0 ? value : null
 }
 
 export function readFirstString(

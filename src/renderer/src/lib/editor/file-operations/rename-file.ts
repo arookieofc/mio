@@ -11,17 +11,11 @@ import {
 import type { FileExplorerOperationOwner } from '@/components/right-sidebar/file-explorer/tree/file-explorer-types'
 import { translate } from '@/i18n/i18n'
 import { runKeyedSerializedOperation } from '../../../../../shared/concurrency/keyed-serialized-operations'
+import { extractIpcErrorMessage } from '../../../../../shared/errors/ipc-error-message'
+
+export { extractIpcErrorMessage }
 
 const pendingMoves = new Map<string, Promise<void>>()
-
-/** Strip ipcRenderer.invoke’s remote-method wrapper so toasts show the underlying error. */
-export function extractIpcErrorMessage(err: unknown, fallback: string): string {
-  if (!(err instanceof Error)) {
-    return fallback
-  }
-  const match = err.message.match(/Error invoking remote method '[^']*': (?:Error: )?(.+)/)
-  return match ? match[1] : err.message
-}
 
 type RenameFileArgs = {
   oldPath: string

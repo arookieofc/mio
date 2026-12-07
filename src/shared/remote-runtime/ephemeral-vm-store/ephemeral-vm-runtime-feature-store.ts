@@ -3,10 +3,6 @@ import { join } from 'node:path'
 import { z } from 'zod'
 import { lazyZodSchema } from '../../schema/lazy-zod-schema'
 import { readNodeFileSyncWithinLimit } from '../../file-content/node-bounded-file-reader'
-import {
-  JsonStringifyByteLimitError,
-  stringifyJsonWithinByteLimit
-} from '../../json-stream/node-bounded-json-stringify'
 import { writeSecureJsonFileWithinLimit } from '../../secure-storage/bounded-secure-json-file'
 import { hardenExistingSecureFile } from '../../secure-storage/secure-file'
 import {
@@ -56,38 +52,6 @@ export function getEphemeralVmRuntimeFeatureStorePath(userDataPath: string): str
   return join(userDataPath, EPHEMERAL_VM_RUNTIME_FEATURES_FILE)
 }
 
-export function assertEphemeralVmRuntimeCheckoutModeCanPersist(
-  userDataPath: string,
-  args: {
-    id: string
-    recipeId: string
-    createdAt: number
-    checkoutMode: NonNullable<NonNullable<EphemeralVmRuntimeRecord['recipe']>['checkoutMode']>
-  }
-): void {
-  const snapshot = readEphemeralVmRuntimeFeatureStore(userDataPath)
-  if (!snapshot.writable) {
-    throw new Error('Could not preserve ephemeral VM runtime compatibility metadata.')
-  }
-  const required: EphemeralVmRuntimeFeatureEntry = {
-    id: args.id,
-    recipeId: args.recipeId,
-    createdAt: args.createdAt,
-    recipeCheckoutMode: args.checkoutMode,
-    ...(args.checkoutMode === 'provisioned-root' ? { resultCheckoutMode: 'provisioned-root' } : {})
-  }
-  try {
-    assertFeatureStoreCanPersist(snapshot, mergeFeatureEntries(snapshot.features, [required]))
-  } catch (error) {
-    if (error instanceof JsonStringifyByteLimitError) {
-      throw new Error(
-        'Could not preserve ephemeral VM runtime compatibility metadata; the feature store exceeds its durable capacity.'
-      )
-    }
-    throw error
-  }
-}
-
 export function readEphemeralVmRuntimeFeatureStore(
   userDataPath: string
 ): EphemeralVmRuntimeFeatureStoreSnapshot {
@@ -125,30 +89,6 @@ export function writeEphemeralVmRuntimeFeatureStore(
     MAX_EPHEMERAL_VM_RUNTIME_FEATURE_STORE_FILE_BYTES,
     { durable: true }
   )
-}
-
-function assertFeatureStoreCanPersist(
-  snapshot: EphemeralVmRuntimeFeatureStoreSnapshot,
-  features: EphemeralVmRuntimeFeatureEntry[]
-): void {
-  if (!snapshot.writable) {
-    throw new Error('The ephemeral VM runtime feature store is not writable.')
-  }
-  stringifyJsonWithinByteLimit(
-    runtimeFeatureStoreValue(snapshot, features),
-    MAX_EPHEMERAL_VM_RUNTIME_FEATURE_STORE_FILE_BYTES
-  )
-}
-
-function mergeFeatureEntries(
-  existing: readonly EphemeralVmRuntimeFeatureEntry[],
-  required: readonly EphemeralVmRuntimeFeatureEntry[]
-): EphemeralVmRuntimeFeatureEntry[] {
-  const merged = new Map(existing.map((entry) => [featureIdentity(entry), entry]))
-  for (const entry of required) {
-    merged.set(featureIdentity(entry), entry)
-  }
-  return sortRuntimeFeatures([...merged.values()])
 }
 
 export function featureEntryFromRuntime(

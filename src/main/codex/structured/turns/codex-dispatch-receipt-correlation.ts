@@ -1,5 +1,6 @@
 import type { AgentJournalItemIdentity } from '../../../../shared/agent-session/journal/agent-session-journal-identity'
 import type { AgentJournalTurnJoin } from '../../../../shared/agent-session/journal/agent-session-journal-types'
+import { trimBoundedCollection } from '../../../../shared/collections/bounded-collection'
 export const MAX_CODEX_PENDING_DISPATCH_ECHOES = 256
 export const MAX_CODEX_RECORDED_TURN_ENDS = 64
 
@@ -76,17 +77,13 @@ export function createCodexDispatchReceiptCorrelation(
       const first = firstEchoes.get(key)
       if (first === undefined) {
         firstEchoes.set(key, id)
-        if (firstEchoes.size > MAX_CODEX_PENDING_DISPATCH_ECHOES) {
-          firstEchoes.delete(firstEchoes.keys().next().value ?? '')
-        }
+        trimBoundedCollection(firstEchoes, MAX_CODEX_PENDING_DISPATCH_ECHOES)
       }
       const via = sentVia(id, turnId) ?? echoedJoins.get(id) ?? null
       const taken = via === 'start' && first !== undefined && first !== id ? 'steer' : via
       if (taken !== null) {
         echoedJoins.set(id, taken)
-        if (echoedJoins.size > MAX_CODEX_PENDING_DISPATCH_ECHOES) {
-          echoedJoins.delete(echoedJoins.keys().next().value ?? '')
-        }
+        trimBoundedCollection(echoedJoins, MAX_CODEX_PENDING_DISPATCH_ECHOES)
       }
       return taken
     },
@@ -118,9 +115,7 @@ export function createCodexDispatchReceiptCorrelation(
         return seenReceipts.get(key) ?? null
       }
       seenReceipts.set(key, null)
-      if (seenReceipts.size > MAX_CODEX_PENDING_DISPATCH_ECHOES) {
-        seenReceipts.delete(seenReceipts.keys().next().value ?? '')
-      }
+      trimBoundedCollection(seenReceipts, MAX_CODEX_PENDING_DISPATCH_ECHOES)
       const eligible = [...armed].filter(
         ([, entry]) =>
           !entry.turnEnded &&
@@ -152,9 +147,7 @@ export function createCodexDispatchReceiptCorrelation(
       const waiting = opener && !opener[1].turn && !steer ? opener : deferred
       if (waiting) {
         receipts.set(turnKey(identity.threadId, identity.turnId), { id: waiting[0], identity })
-        if (receipts.size > MAX_CODEX_RECORDED_TURN_ENDS) {
-          receipts.delete(receipts.keys().next().value ?? '')
-        }
+        trimBoundedCollection(receipts, MAX_CODEX_RECORDED_TURN_ENDS)
         return null
       }
       const id = opener && steer ? null : (steer?.[0] ?? (opener?.[1].turn ? opener[0] : null))

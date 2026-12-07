@@ -4,6 +4,9 @@ import {
   toWslDistroUncPath,
   wslMappedDriveFileUrlToLinux
 } from '../../../../shared/wsl-move/wsl-mapped-drive-paths'
+import { isRecord } from '../../../../shared/validation/is-record'
+
+export { isRecord }
 
 export const WSL_MOVE_FREE_TEXT_KEYS: ReadonlySet<string> = new Set([
   'dirtyDraftContent',
@@ -91,55 +94,6 @@ export function createWslMoveStringNormalizer(
     return `${prefix}${rest.replace(/\\/g, '/') || '/'}${suffix}`
   }
   return normalize
-}
-
-/** Normalize identities and sorted keys; refuse collisions unless their values match. */
-export function canonicalizeWslMoveValue(
-  value: unknown,
-  normalize: (value: string) => string,
-  droppedKeys: ReadonlySet<string>,
-  freeText = false
-): unknown {
-  if (typeof value === 'string') {
-    return freeText ? value : normalize(value)
-  }
-  if (Array.isArray(value)) {
-    return value.map((item) => canonicalizeWslMoveValue(item, normalize, droppedKeys, freeText))
-  }
-  if (!isRecord(value)) {
-    return value
-  }
-  const entries: [string, unknown][] = []
-  const originalByKey = new Map<string, string>()
-  for (const [key, child] of Object.entries(value)) {
-    if (droppedKeys.has(key) || child === undefined) {
-      continue
-    }
-    const normalizedKey = freeText ? key : normalize(key)
-    const canonical = canonicalizeWslMoveValue(
-      child,
-      normalize,
-      droppedKeys,
-      freeText || WSL_MOVE_FREE_TEXT_KEYS.has(key)
-    )
-    const earlier = originalByKey.get(normalizedKey)
-    if (earlier !== undefined) {
-      // Equal aliases can collapse; conflicting rows must refuse.
-      const kept = entries.find(([existing]) => existing === normalizedKey)?.[1]
-      if (JSON.stringify(kept) !== JSON.stringify(canonical)) {
-        throw new Error(`Two keys name the same thing after the move: ${earlier} and ${key}`)
-      }
-      continue
-    }
-    originalByKey.set(normalizedKey, key)
-    entries.push([normalizedKey, canonical])
-  }
-  entries.sort(([left], [right]) => (left < right ? -1 : left > right ? 1 : 0))
-  return Object.fromEntries(entries)
-}
-
-export function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
 function escapeRegExp(value: string): string {

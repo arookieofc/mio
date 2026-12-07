@@ -1,5 +1,6 @@
 import type { AgentPickerEntry } from '../../../../../../shared/agent-launch/picker/agent-launch-picker'
-import React, { useCallback, useLayoutEffect, useMemo, useRef } from 'react'
+import React, { useCallback, useMemo, useRef } from 'react'
+import { useLatestLayoutRefEffect } from '@/hooks/useLatestRef'
 import {
   canonicalSourceControlActionSelection,
   type SelectedSourceControlActionRecipe
@@ -146,9 +147,7 @@ export function SourceControlAgentActionDialogForm({
       : startLabel
 
   const currentPick = useRef(onAgentPick)
-  useLayoutEffect(() => {
-    currentPick.current = onAgentPick
-  }, [onAgentPick])
+  useLatestLayoutRefEffect(currentPick, onAgentPick)
   const onPickerPick = useCallback<
     NonNullable<React.ComponentProps<typeof AgentLaunchPicker>['onPick']>
   >((agent, draft, entry, surface) => currentPick.current(agent, surface, draft, entry), [])

@@ -204,7 +204,7 @@ describe('terminateDescendantSnapshot', () => {
   })
 })
 
-describe('terminateDescendantSnapshotAndWait', () => {
+describe('terminateDescendantSnapshotWithVerdict', () => {
   beforeEach(() => {
     vi.useFakeTimers()
   })

@@ -1,7 +1,4 @@
-import type {
-  TerminalLayoutSnapshot,
-  TerminalTab
-} from '../../../../../shared/workspace-layout/terminal-tab-types'
+import type { TerminalTab } from '../../../../../shared/workspace-layout/terminal-tab-types'
 
 import { translate } from '@/i18n/i18n'
 
@@ -17,8 +14,4 @@ export function makeTab(
     createdAt: Date.now(),
     ...overrides
   }
-}
-
-export function makeLayout(): TerminalLayoutSnapshot {
-  return { root: null, activeLeafId: null, expandedLeafId: null }
 }

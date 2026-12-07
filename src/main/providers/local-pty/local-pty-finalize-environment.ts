@@ -22,7 +22,7 @@ import {
 } from '../../pty/history/terminal-history'
 import { addWslEnvKeys } from '../../../shared/shell/wsl/wsl-env'
 import { dropInheritedMioHistFile } from '../../pty/history/worktree-history-file-path'
-import { promoteAgentTeamsShimPath } from './local-pty-launch-context'
+import { promoteAgentTeamsShimPath } from '../../pty/environment/agent-teams-shim-path'
 import type { LocalPtyLaunchPlan } from './local-pty-launch-plan'
 import type { LocalPtyProviderOptions } from './local-pty-provider-types'
 import { getShellLaunchConfig } from './local-pty-shell-ready'

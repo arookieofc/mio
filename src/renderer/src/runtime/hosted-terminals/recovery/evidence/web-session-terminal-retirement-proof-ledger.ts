@@ -1,3 +1,4 @@
+import { trimBoundedCollection } from '../../../../../../shared/collections/bounded-collection'
 import type { RuntimeMobileSessionTabsResult } from '../../../../../../shared/remote-runtime/session-graph/runtime-session-contracts'
 import {
   appendRetiredTerminalSurfaceProofs,
@@ -49,13 +50,7 @@ export function mergeRetainedTerminalRetirementProofs(
   retainedByKey.delete(key)
   if (merged.length > 0) {
     retainedByKey.set(key, { connectionGeneration, proofs: merged })
-    while (retainedByKey.size > MAX_LEDGER_WORKTREES) {
-      const oldest = retainedByKey.keys().next().value
-      if (typeof oldest !== 'string') {
-        break
-      }
-      retainedByKey.delete(oldest)
-    }
+    trimBoundedCollection(retainedByKey, MAX_LEDGER_WORKTREES)
   }
   const unchanged =
     merged.length === (snapshot.retiredTerminalSurfaces?.length ?? 0) &&

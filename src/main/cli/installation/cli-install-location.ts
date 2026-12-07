@@ -1,5 +1,4 @@
 import { existsSync } from 'node:fs'
-import { access } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { basename, dirname, join } from 'node:path'
 import { getAppEnvironment } from '../../../shared/app-lifecycle/app-environment'
@@ -35,15 +34,7 @@ import {
   readWindowsUserPathRegistry,
   type WindowsUserPathReadResult
 } from '../command-paths/windows-user-path-registry'
-
-async function pathExists(filePath: string): Promise<boolean> {
-  try {
-    await access(filePath)
-    return true
-  } catch {
-    return false
-  }
-}
+import { pathExists } from '../../filesystem/path-exists'
 
 export abstract class CliInstallLocation {
   protected abstract inspectSymlink(

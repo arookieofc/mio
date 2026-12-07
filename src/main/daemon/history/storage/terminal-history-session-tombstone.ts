@@ -118,15 +118,6 @@ export function schedulePendingSessionTreeRemovals(basePath: string): void {
   }
 }
 
-/** Tests only: prevent retry timers from reviving removals after fixture teardown. */
-export function cancelPendingSessionTreeRemovalRetries(): void {
-  for (const timer of sessionTreeRemovalRetryTimers.values()) {
-    clearTimeout(timer)
-  }
-  sessionTreeRemovalRetryTimers.clear()
-  sessionTreeRemovalAttempts.clear()
-}
-
 /** Tests only: wait for current removals; production reclaims asynchronously. */
 export async function flushPendingSessionTreeRemovals(): Promise<void> {
   while (pendingSessionTreeRemovals.size > 0) {

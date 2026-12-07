@@ -1,5 +1,4 @@
 import type { ProviderRateLimits } from '../../../../shared/agent-usage/rate-limits/rate-limit-types'
-import type { AgentSessionRecord } from '../../../../shared/agent-session/lifecycle/agent-session-record'
 import type { AgentSessionRecordStore } from '../../../runtime/agent-session/records/agent-session-record-store'
 import type { StructuredAgentSessionHostDeps } from '../host/structured-agent-session-host-types'
 
@@ -38,42 +37,6 @@ export type UsageLimitAttributionBinding = {
   witness: string | undefined
   launchFence: number | undefined
   runtimeFence: number | undefined
-}
-
-/** What `record`'s attribution would be computed under now. */
-export function attributionBinding(
-  host: UsageLimitAccountAttributionHost,
-  record: AgentSessionRecord | null
-): UsageLimitAttributionBinding {
-  return {
-    witness: record ? liveWitness(host, record.provider) : undefined,
-    launchFence: record?.launchedAccount?.fence,
-    runtimeFence: record?.lease.runtimeFence
-  }
-}
-
-/** Whether `binding` still describes `record`: same sources, same launch. */
-export function attributionBindingHolds(
-  host: UsageLimitAccountAttributionHost,
-  record: AgentSessionRecord | null,
-  binding: UsageLimitAttributionBinding | undefined
-): boolean {
-  const now = attributionBinding(host, record)
-  return (
-    binding !== undefined &&
-    record !== null &&
-    now.witness === binding.witness &&
-    now.launchFence === binding.launchFence &&
-    now.runtimeFence === binding.runtimeFence
-  )
-}
-
-/** Changes whenever a source the provider's attribution reads changes. */
-function liveWitness(
-  host: UsageLimitAccountAttributionHost,
-  provider: AgentSessionRecord['provider']
-): string | undefined {
-  return host.usageLimitAutoContinue?.accountWitness?.(provider)
 }
 
 export type UsageLimitAccountVerdict = {

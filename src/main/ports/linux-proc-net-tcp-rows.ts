@@ -2,7 +2,6 @@ import {
   getProcessOutputFields,
   iterateProcessOutputLines
 } from '../../shared/process-observation/process-output-field-scanner'
-import { parseProcAddress } from './local-workspace-port-address'
 
 /** One /proc/net/tcp{,6} row; addresses stay in the kernel's hex `ADDR:PORT` form. */
 export type ProcNetTcpRow = {
@@ -42,15 +41,4 @@ export function parseProcNetTcpRow(line: string): ProcNetTcpRow | null {
     return null
   }
   return { localAddress: fields[1], remoteAddress: fields[2], state: fields[3], uid, inode }
-}
-
-const IPV4_MAPPED_IPV6_PREFIX = '0000000000000000FFFF0000'
-
-/** Decodes a row address; IPv4-mapped IPv6 (dual-stack sockets in tcp6) comes back as dotted IPv4. */
-export function parseProcNetTcpEndpoint(hexAddress: string): { host: string; port: number } | null {
-  const [addrHex = '', portHex = ''] = hexAddress.split(':')
-  if (addrHex.length === 32 && addrHex.toUpperCase().startsWith(IPV4_MAPPED_IPV6_PREFIX)) {
-    return parseProcAddress(`${addrHex.slice(24)}:${portHex}`)
-  }
-  return parseProcAddress(hexAddress)
 }

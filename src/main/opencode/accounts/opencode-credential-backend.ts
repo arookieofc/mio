@@ -12,10 +12,6 @@ const probes = new Map<
 >()
 const MAX_PROBES = 32
 
-export function resetOpenCodeCredentialBackendProbes(): void {
-  probes.clear()
-}
-
 export async function detectOpenCodeCredentialBackend(
   environment: NodeJS.ProcessEnv = process.env,
   cwd = process.cwd()

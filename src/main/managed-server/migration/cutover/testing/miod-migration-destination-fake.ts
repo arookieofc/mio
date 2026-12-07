@@ -3,10 +3,6 @@ import type {
   MiodMigrationCatalogState,
   MiodMigrationManifest
 } from '../../../../../shared/miod-migration/miod-migration-manifest'
-import { parseMiodMigrationManifest } from '../../../../../shared/miod-migration/miod-migration-manifest-validation'
-import { advertisedMiodMigrationDestinationCapabilities } from '../../../../miod/migration/miod-migration-destination-capabilities'
-import { assertMiodMigrationManifestDigest } from '../../../../miod/migration/miod-migration-manifest-digest'
-import type { Store } from '../../../../persistence/loading-store/store'
 import type { MiodMigrationDestinationCatalog } from '../miod-migration-cutover-coordinator'
 
 type Catalog = MiodMigrationDestinationCatalog
@@ -85,27 +81,4 @@ export function fakeMiodMigrationDestination(): FakeMiodMigrationDestination {
     stageBlobChunk: vi.fn<Catalog['stageBlobChunk']>()
   }
   return destination
-}
-
-/** A host server's real import, behind manifests sent as the RPC handler receives them. */
-export function storeBackedMiodMigrationDestination(server: Store): Catalog {
-  const sent = (manifest: MiodMigrationManifest): MiodMigrationManifest => {
-    const raw = JSON.parse(JSON.stringify(manifest))
-    assertMiodMigrationManifestDigest(raw)
-    return parseMiodMigrationManifest(raw)
-  }
-  return {
-    readState: async (manifest) => server.getMiodMigrationCatalogState(sent(manifest)),
-    stage: async (manifest) => server.stageMiodMigrationCatalog(sent(manifest)),
-    commit: async (manifest) => server.commitStagedMiodMigrationCatalog(sent(manifest)),
-    abort: async (manifest) => {
-      const result = server.abortStagedMiodMigrationCatalog(sent(manifest))
-      return result.aborted ? result : { ...result, durableAbsent: true as const }
-    },
-    abortByReference: async (reference) =>
-      server.abortStagedMiodMigrationCatalogByReference(reference),
-    stageChunk: async (request) => server.stageMiodMigrationSnapshotChunk(request),
-    readCapabilities: async () => advertisedMiodMigrationDestinationCapabilities(),
-    stageBlobChunk: async (request) => server.stageMiodMigrationBlobChunk(request)
-  }
 }

@@ -3,6 +3,7 @@ import { ClaudeIcon } from '@/components/status-bar/accounts/provider-icons'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
 import { FeatureWallClickRing } from '../storyboard-interaction/FeatureWallClickRing'
+import { CursorIcon } from '../storyboard-interaction/storyboard-glyphs'
 import { BrowserPricingStoryboard } from './BrowserPricingStoryboard'
 import { BrowserSignupStoryboard } from './BrowserSignupStoryboard'
 import {
@@ -254,7 +255,6 @@ export function BrowserStoryboardWindow(props: {
     </div>
   )
 }
-
 function BrowserTab(props: {
   icon: ReactNode
   title: string
@@ -352,27 +352,6 @@ function GlobeGlyph(): JSX.Element {
     >
       <circle cx={8} cy={8} r={5.5} />
       <path d="M2.5 8h11M8 2.5c2 1.7 2 9.3 0 11M8 2.5c-2 1.7-2 9.3 0 11" />
-    </svg>
-  )
-}
-
-function CursorIcon(): JSX.Element {
-  return (
-    <svg
-      width={16}
-      height={16}
-      viewBox="0 0 16 16"
-      aria-hidden
-      focusable="false"
-      className="drop-shadow-[0_1px_1px_rgba(0,0,0,0.35)]"
-    >
-      <path
-        d="M2 1.5 L2 12 L5 9 L7.2 14.5 L9.5 13.6 L7.3 8 L11.5 8 Z"
-        fill="#fff"
-        stroke="#18181b"
-        strokeWidth={1}
-        strokeLinejoin="round"
-      />
     </svg>
   )
 }

@@ -1,15 +1,11 @@
 import { mkdir, readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { durableWriteTempPath, writeFileDurable } from '../../filesystem/durable-file-write'
-import {
-  getKeyedSerializedQueueTail,
-  runKeyedSerializedOperation
-} from '../../../shared/concurrency/keyed-serialized-operations'
+import { runKeyedSerializedOperation } from '../../../shared/concurrency/keyed-serialized-operations'
 import { normalizeWslDistroKey } from './wsl-cli-registration-operation'
 
 const REGISTRY_FILE_NAME = 'wsl-cli-registrations.json'
 const REGISTRY_SCHEMA_VERSION = 2
-const DEFAULT_NEGATIVE_INSPECTION_TTL_MS = 7 * 24 * 60 * 60 * 1_000
 // Bound advisory bookkeeping on hosts that cycle through many distro names.
 const MAX_INSPECTION_ENTRIES = 64
 
@@ -193,40 +189,6 @@ function updateState(
   })
 }
 
-export async function getWslCliRegistrationCandidates(
-  userDataPath: string,
-  availableDistros: string[],
-  timing: WslCliRegistrationRegistryTiming = {}
-): Promise<string[]> {
-  // Wait for complete writes; the nonrejecting tail keeps failed writes from aborting discovery.
-  await getKeyedSerializedQueueTail(writeQueues, getRegistryPath(userDataPath))
-  const state = await readState(userDataPath)
-  const registered = new Set(state.registeredDistros.map(normalizeWslDistroKey))
-  const now = timing.now ?? Date.now()
-  const negativeInspectionTtlMs =
-    timing.negativeInspectionTtlMs ?? DEFAULT_NEGATIVE_INSPECTION_TTL_MS
-  const inspectable = new Set((timing.inspectableDistros ?? []).map(normalizeWslDistroKey))
-  return uniqueDistros(availableDistros).filter((distro) => {
-    const key = normalizeWslDistroKey(distro)
-    if (registered.has(key)) {
-      const reconciliation = state.reconciliations[key]
-      return !(
-        reconciliation &&
-        timing.currentTarget &&
-        reconciliation.target === timing.currentTarget &&
-        reconciliation.appVersion === (timing.appVersion ?? '')
-      )
-    }
-    if (!inspectable.has(key)) {
-      return false
-    }
-    const inspectedAt = state.inspectionTimes[key]
-    return (
-      inspectedAt === undefined || inspectedAt > now || now - inspectedAt >= negativeInspectionTtlMs
-    )
-  })
-}
-
 export function recordWslCliRegistrationObservations(
   userDataPath: string,
   observations: WslCliRegistrationObservation[],
@@ -285,19 +247,4 @@ export function recordWslCliRegistrationRemoved(
   return recordWslCliRegistrationObservations(userDataPath, [
     { distro, inspected: true, managed: false, reconciled: null }
   ])
-}
-
-/** A deleted distro has nothing left to inspect or reconcile, so every entry for it goes. */
-export function forgetWslCliRegistration(userDataPath: string, distro: string): Promise<void> {
-  const key = normalizeWslDistroKey(distro)
-  return updateState(userDataPath, (state) => {
-    const { [key]: _inspected, ...inspectionTimes } = state.inspectionTimes
-    const { [key]: _reconciled, ...reconciliations } = state.reconciliations
-    return {
-      ...state,
-      registeredDistros: removeDistro(state.registeredDistros, distro),
-      inspectionTimes,
-      reconciliations
-    }
-  })
 }

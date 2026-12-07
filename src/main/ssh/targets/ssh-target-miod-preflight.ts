@@ -11,10 +11,6 @@ import {
 } from '../../persistence/migrating-miod-catalog/source/catalog/miod-migration-manifest-export'
 import { collectTargetCatalogBlockers, resolveMiodPreflightTarget } from './ssh-target-miod-claims'
 import { collectUntransferredDependentBlockers } from './ssh-target-miod-dependents'
-import {
-  preservesMiodMigrationBridgedPanes,
-  type MiodMigrationPaneLeasePredicate
-} from '../migration-source/miod-migration-bridged-panes'
 
 export type MiodMigrationPreflightStore = MiodMigrationExportStore &
   Pick<
@@ -64,48 +60,6 @@ export function preflightMiodMigrationExport(
     claimable: !blockers.some(isBlockingMiodMigrationBlocker),
     blockers
   }
-}
-
-/** Confirmed Move anyway can leave saved state, but desktop drafts that cannot be left still block. */
-export function leaveBehindClearsMiodMigrationBlockers(
-  store: MiodMigrationPreflightStore & Pick<Store, 'createMiodMigrationLeaveBehindView'>,
-  targetId: string,
-  bridgedPtyIds: readonly string[] = [],
-  isBridgedPaneLease?: MiodMigrationPaneLeasePredicate
-): boolean {
-  const view = store.createMiodMigrationLeaveBehindView(targetId)
-  const preflight = preflightMiodMigrationExport(
-    {
-      ...view,
-      getSshTarget: (id) => store.getSshTarget(id),
-      getSshRemotePtyLeases: (id) => store.getSshRemotePtyLeases(id)
-    },
-    targetId,
-    undefined,
-    bridgedPtyIds
-  )
-  const target = store.getSshTarget(targetId)
-  return (
-    preflight.claimable &&
-    target !== undefined &&
-    preservesMiodMigrationBridgedPanes(
-      createMiodMigrationManifest(view, target).payload,
-      store.getSshRemotePtyLeases(targetId),
-      bridgedPtyIds,
-      isBridgedPaneLease
-    )
-  )
-}
-
-/** Only saved state blocks: a confirmed "Move anyway" may leave it on this desktop. */
-export function onlyLeavableMiodMigrationBlockers(
-  blockers: readonly MiodMigrationBlocker[]
-): boolean {
-  const blocking = blockers.filter(isBlockingMiodMigrationBlocker)
-  return (
-    blocking.length > 0 &&
-    blocking.every((blocker) => blocker.code === 'miod_migration_dependent_state')
-  )
 }
 
 export function isBlockingMiodMigrationBlocker(blocker: MiodMigrationBlocker): boolean {

@@ -21,10 +21,6 @@ const PHONE_REQUEST_DEADLINE_MS = 30_000
 /** What the desktop relay may spend, after the hold, connecting the phone to the woken server. */
 export const PHONE_RELAY_CONNECT_BUDGET_MS = 15_000
 const PHONE_REPLY_MARGIN_MS = 3_000
-/** A phone's open is held only as long as still leaves the relay time to connect and answer
- *  before the phone gives up. */
-export const RECIPE_VM_PHONE_OPEN_HOLD_MS =
-  PHONE_REQUEST_DEADLINE_MS - PHONE_RELAY_CONNECT_BUDGET_MS - PHONE_REPLY_MARGIN_MS
 /** Everything a phone link does to open (server preparation, any hold, grant sync, the socket)
  *  fits in this, so the phone's request is answered before it gives up. */
 export const PHONE_RELAY_OPEN_BUDGET_MS = PHONE_REQUEST_DEADLINE_MS - PHONE_REPLY_MARGIN_MS

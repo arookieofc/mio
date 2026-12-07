@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef } from 'react'
+import { useLatestRefEffect } from '@/hooks/useLatestRef'
 import { listenForWorkspaceCleanupListInput } from './workspace-cleanup-list-input'
 
 /** Re-sorting at settle is safe only while nothing is selected and the user has not touched the list. */
@@ -12,9 +13,7 @@ export function useWorkspaceCleanupSettleResortGate({
   rowsScrollElement: HTMLElement | null
 }): () => boolean {
   const selectedIdsRef = useRef(selectedIds)
-  useEffect(() => {
-    selectedIdsRef.current = selectedIds
-  }, [selectedIds])
+  useLatestRefEffect(selectedIdsRef, selectedIds)
   // Held order must never wait on the user's first touch, so interaction is tracked in a ref.
   const listInteractedRef = useRef(false)
   useEffect(() => {

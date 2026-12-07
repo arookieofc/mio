@@ -37,18 +37,6 @@ let configuredWindowsFallbackShell: string | null = null
 let windowsShellConfigurationVersion = 0
 const windowsPathOwnership = new WindowsShellPathOwnership()
 
-/** @internal - tests need a clean hydration cache between cases. */
-export function _resetHydrateShellPathCache(): void {
-  cached = null
-  probeQueue = Promise.resolve()
-  launchPathOverride = null
-  configuredWindowsShell = 'powershell.exe'
-  configuredWindowsGitBashPath = null
-  configuredWindowsFallbackShell = null
-  windowsShellConfigurationVersion = 0
-  windowsPathOwnership.reset()
-}
-
 export function resolveProfileLoadingShell(): string | null {
   if (process.platform === 'win32') {
     const family = resolveWindowsShellStartupFamily(configuredWindowsShell)
@@ -124,29 +112,6 @@ export function withLaunchPath(env: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
 
 function shellProbeEnv(): NodeJS.ProcessEnv {
   return withLaunchPath({ ...process.env, [PROBE_MARKER_ENV_VAR]: '1' })
-}
-
-/** Run a synchronous launcher without passing Mio's seeded PATH to its child. */
-export function runWithLaunchPath<T>(action: () => T): T {
-  const key = launchPathOverride?.key ?? LAUNCH_PATH_KEY
-  const value = launchPathOverride?.value ?? LAUNCH_PATH
-  if (value === null) {
-    return action()
-  }
-  const previous = Object.entries(process.env).filter(([name]) => isLaunchPathKey(name, key))
-  applyLaunchPath(process.env, key, value)
-  try {
-    return action()
-  } finally {
-    for (const name of Object.keys(process.env)) {
-      if (isLaunchPathKey(name, key)) {
-        delete process.env[name]
-      }
-    }
-    for (const [name, previousValue] of previous) {
-      process.env[name] = previousValue
-    }
-  }
 }
 
 function spawnShellAndReadPath(shell: string): Promise<HydrationResult> {
@@ -277,27 +242,6 @@ export function hydrateShellPath(options: HydrateOptions = {}): Promise<Hydratio
     }
   })
   return hydration
-}
-
-export function configureWindowsShellPathHydration(
-  shell: string | null | undefined,
-  gitBashPath: string | null = null,
-  fallbackShell: string | null = null
-): void {
-  const next = shell?.trim() || 'powershell.exe'
-  if (
-    next === configuredWindowsShell &&
-    gitBashPath === configuredWindowsGitBashPath &&
-    fallbackShell === configuredWindowsFallbackShell
-  ) {
-    return
-  }
-  windowsPathOwnership.restore(process.env)
-  configuredWindowsShell = next
-  configuredWindowsGitBashPath = gitBashPath
-  configuredWindowsFallbackShell = fallbackShell
-  windowsShellConfigurationVersion += 1
-  cached = null
 }
 
 function uniquePathSegments(segments: string[], pathKey: (segment: string) => string): string[] {

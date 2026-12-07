@@ -4,6 +4,10 @@ import {
   probeWslLinkedWorktreeGitRoute,
   type WslLinkedWorktreeRoutingFileSystem
 } from './wsl-linked-worktree-git-route-probe'
+import {
+  pruneExpiredMapEntries,
+  readUnexpiredMapEntry
+} from '../../../../shared/cache/expiring-map'
 
 type CachedRoute = { usesHostGit: boolean; expiresAt: number }
 type TransientRouteFailure = { count: number; retryAfter: number }
@@ -38,15 +42,7 @@ function normalize(path: string): string {
 }
 
 function cachedRoute(cwd: string, now: number): boolean | undefined {
-  const exact = routeByCwd.get(cwd)
-  if (!exact) {
-    return undefined
-  }
-  if (exact.expiresAt <= now) {
-    routeByCwd.delete(cwd)
-    return undefined
-  }
-  return exact.usesHostGit
+  return readUnexpiredMapEntry(routeByCwd, cwd, now)?.usesHostGit
 }
 
 export type WslLinkedWorktreeRoutingOptions = {
@@ -62,11 +58,7 @@ function rememberRoute(cwd: string, usesHostGit: boolean, now: number): boolean 
     routeByCwd.size >= WSL_LINKED_WORKTREE_ROUTE_CACHE_PRUNE_THRESHOLD &&
     now >= nextRoutePruneAt
   ) {
-    for (const [cachedCwd, route] of routeByCwd) {
-      if (route.expiresAt <= now) {
-        routeByCwd.delete(cachedCwd)
-      }
-    }
+    pruneExpiredMapEntries(routeByCwd, now)
     nextRoutePruneAt = now + WSL_LINKED_WORKTREE_ROUTE_TTL_MS
   }
   routeByCwd.set(cwd, { usesHostGit, expiresAt })

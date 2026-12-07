@@ -302,22 +302,6 @@ export function installNativeChatComposerDraftBroadcast(): void {
   }
 }
 
-/** Flush deferred changes and await every already-issued scope write; true requires commits, false means refusal/failure, and never treat a timeout as success. */
-export async function nativeChatComposerDraftWriteSettled(scopeKey: string): Promise<boolean> {
-  if (dirtyScopes.has(scopeKey)) {
-    flushNativeChatComposerDrafts()
-  }
-  const pending = scopeWrites.get(scopeKey)
-  return pending ? (await Promise.all(pending)).every(Boolean) : true
-}
-
-/** Settles once every write issued so far has been confirmed or refused. */
-export async function nativeChatComposerDraftWritesSettled(): Promise<void> {
-  while (inFlight.size > 0) {
-    await Promise.allSettled(inFlight)
-  }
-}
-
 export function resetNativeChatComposerDraftPersistenceForTests(): void {
   if (flushTimer !== null) {
     clearTimeout(flushTimer)

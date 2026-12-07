@@ -1,4 +1,5 @@
-import { useCallback, useLayoutEffect, useMemo, useRef } from 'react'
+import { useCallback, useMemo } from 'react'
+import { useLatestLayoutRefAlways } from '../hooks/use-latest-ref'
 import { useHostProtocolGates } from '../components/host-connection/host-protocol-gates-context'
 import type { TuiAgent } from '../../../src/shared/agent-launch/catalog/tui-agent'
 import type { StructuredAgentSessionForkSource } from '../../../src/shared/agent-session/lifecycle/operations/structured-agent-session-create'
@@ -22,10 +23,7 @@ export function MobileNativeChatForkProvider({
   const { client, nativeChatController: chat, openNativeSession, worktreeId } = controller
   const { statusPending } = useHostProtocolGates()
   // The controller is rebuilt each render; a fork reads its session state at the press.
-  const latestController = useRef(controller)
-  useLayoutEffect(() => {
-    latestController.current = controller
-  })
+  const latestController = useLatestLayoutRefAlways(controller)
   const createFork = useCallback(
     (agent: TuiAgent, forkFrom: StructuredAgentSessionForkSource) =>
       forkMobileStructuredChat(latestController.current, agent, forkFrom),

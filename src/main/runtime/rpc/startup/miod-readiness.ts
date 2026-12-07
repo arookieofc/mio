@@ -56,10 +56,6 @@ export class MiodFeatureReadiness {
 // One runtime per miod process; the desktop's never installs one, so all features read open.
 let current = new MiodFeatureReadiness()
 
-export function miodFeatureReadiness(): MiodFeatureReadiness {
-  return current
-}
-
 /** miod startup: every feature starts closed and opens where its phase finishes. */
 export function installMiodFeatureReadiness(): MiodFeatureReadiness {
   current = new MiodFeatureReadiness(MIOD_FEATURES)

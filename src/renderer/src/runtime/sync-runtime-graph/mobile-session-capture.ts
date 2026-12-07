@@ -9,6 +9,7 @@ import {
   type RegisteredTerminalTab
 } from '../hosted-terminals/mounted-surfaces/mounted-terminal-tab-registry'
 import { isTerminalLeafId } from '../../../../shared/workspace-layout/stable-pane-id'
+import { mapEntriesEqual } from '../../../../shared/collections/map-entries-equal'
 
 export function narrowRecordByKeys<T>(
   source: Record<string, T> | undefined,
@@ -81,21 +82,6 @@ function captureMountedTerminalSurface(
   }
 }
 
-function narrowedEntriesEqual<K, T>(a: ReadonlyMap<K, T>, b: ReadonlyMap<K, T>): boolean {
-  if (a === b) {
-    return true
-  }
-  if (a.size !== b.size) {
-    return false
-  }
-  for (const [key, value] of a) {
-    if (b.get(key) !== value) {
-      return false
-    }
-  }
-  return true
-}
-
 function mountedTerminalSurfaceCaptureEquals(
   a: MountedTerminalSurfaceCapture,
   b: MountedTerminalSurfaceCapture
@@ -105,8 +91,8 @@ function mountedTerminalSurfaceCaptureEquals(
     a.liveActiveLeafId === b.liveActiveLeafId &&
     a.paneLeafIds.length === b.paneLeafIds.length &&
     a.paneLeafIds.every((leafId, index) => b.paneLeafIds[index] === leafId) &&
-    narrowedEntriesEqual(a.numericPaneIdByLeafId, b.numericPaneIdByLeafId) &&
-    narrowedEntriesEqual(a.ptyIdByNumericPaneId, b.ptyIdByNumericPaneId) &&
+    mapEntriesEqual(a.numericPaneIdByLeafId, b.numericPaneIdByLeafId) &&
+    mapEntriesEqual(a.ptyIdByNumericPaneId, b.ptyIdByNumericPaneId) &&
     a.tabWideAgentHintLeafId === b.tabWideAgentHintLeafId &&
     // Serialization allocates a fresh tree per capture, so compare its content.
     jsonContentEquals(a.liveLayoutRoot, b.liveLayoutRoot)
@@ -140,8 +126,8 @@ export function canReuseBrowserPageInventory(
   return (
     previous.browserWorkspaces === next.browserWorkspaces &&
     previous.browserRuntimeEnvironmentId === next.browserRuntimeEnvironmentId &&
-    narrowedEntriesEqual(previous.pagesByBrowserWorkspaceId, next.pagesByBrowserWorkspaceId) &&
-    narrowedEntriesEqual(
+    mapEntriesEqual(previous.pagesByBrowserWorkspaceId, next.pagesByBrowserWorkspaceId) &&
+    mapEntriesEqual(
       previous.certificateFailureByBrowserPageId,
       next.certificateFailureByBrowserPageId
     )
@@ -153,7 +139,7 @@ export function canReuseMobileSessionSnapshot(
   next: MobileSessionWorktreeInputs
 ): boolean {
   return (
-    narrowedEntriesEqual(previous.hostTabIds, next.hostTabIds) &&
+    mapEntriesEqual(previous.hostTabIds, next.hostTabIds) &&
     previous.worktreeId === next.worktreeId &&
     previous.worktreeInstanceId === next.worktreeInstanceId &&
     previous.terminalTabs === next.terminalTabs &&
@@ -172,20 +158,17 @@ export function canReuseMobileSessionSnapshot(
     previous.activeBrowserWorkspaceId === next.activeBrowserWorkspaceId &&
     previous.generatedTitlesEnabled === next.generatedTitlesEnabled &&
     previous.terminalTheme === next.terminalTheme &&
-    narrowedEntriesEqual(previous.terminalLayoutByTabId, next.terminalLayoutByTabId) &&
-    narrowedEntriesEqual(previous.paneTitlesByTabId, next.paneTitlesByTabId) &&
-    narrowedEntriesEqual(previous.launchDraftByPaneKey, next.launchDraftByPaneKey) &&
-    narrowedEntriesEqual(previous.editorDraftVersionByFileId, next.editorDraftVersionByFileId) &&
-    narrowedEntriesEqual(previous.pagesByBrowserWorkspaceId, next.pagesByBrowserWorkspaceId) &&
-    narrowedEntriesEqual(
+    mapEntriesEqual(previous.terminalLayoutByTabId, next.terminalLayoutByTabId) &&
+    mapEntriesEqual(previous.paneTitlesByTabId, next.paneTitlesByTabId) &&
+    mapEntriesEqual(previous.launchDraftByPaneKey, next.launchDraftByPaneKey) &&
+    mapEntriesEqual(previous.editorDraftVersionByFileId, next.editorDraftVersionByFileId) &&
+    mapEntriesEqual(previous.pagesByBrowserWorkspaceId, next.pagesByBrowserWorkspaceId) &&
+    mapEntriesEqual(
       previous.certificateFailureByBrowserPageId,
       next.certificateFailureByBrowserPageId
     ) &&
-    narrowedEntriesEqual(previous.audibleBrowserPageIds, next.audibleBrowserPageIds) &&
-    narrowedEntriesEqual(
-      previous.audioMutedBrowserWorkspaceIds,
-      next.audioMutedBrowserWorkspaceIds
-    ) &&
+    mapEntriesEqual(previous.audibleBrowserPageIds, next.audibleBrowserPageIds) &&
+    mapEntriesEqual(previous.audioMutedBrowserWorkspaceIds, next.audioMutedBrowserWorkspaceIds) &&
     mountedSurfaceCapturesEqual(
       previous.mountedSurfaceCaptureByTabId,
       next.mountedSurfaceCaptureByTabId

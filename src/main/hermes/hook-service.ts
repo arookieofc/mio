@@ -9,16 +9,11 @@ import type {
 
 import {
   type HermesConfig,
-  disablePlugin,
-  enablePlugin,
   getConfigEnablement,
   installMioStatusContent,
-  parseHermesConfig,
   refreshProfileMioStatusContent,
-  removeMioStatusContent,
-  updateConfigContent
+  removeMioStatusContent
 } from './hermes-config-yaml'
-import { getHermesHome } from './hermes-default-home'
 import { ensureHermesGatewayPluginCurrent } from './hermes-gateway-plugin-currency'
 import {
   getConfigPath,
@@ -29,12 +24,6 @@ import {
   writeConfigFile,
   writePluginFiles
 } from './hermes-home-filesystem'
-import {
-  HERMES_EVENTS,
-  HERMES_PLUGIN_NAME,
-  getPluginInitSource,
-  getPluginManifest
-} from './hermes-managed-plugin-source'
 import { installHermesHooksRemote } from './hermes-remote-hook-install'
 
 function buildStatus(configPath: string, config: HermesConfig): AgentHookInstallStatus {
@@ -212,15 +201,3 @@ export class HermesHookService {
 }
 
 export const hermesHookService = new HermesHookService()
-
-export const _internals = {
-  HERMES_PLUGIN_NAME,
-  HERMES_EVENTS,
-  getHermesHome,
-  getPluginManifest,
-  getPluginInitSource,
-  parseHermesConfig,
-  enablePlugin,
-  disablePlugin,
-  updateConfigContent
-}

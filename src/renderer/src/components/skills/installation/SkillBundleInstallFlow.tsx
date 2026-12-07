@@ -79,7 +79,7 @@ export function SkillBundleInstallFlow(props: {
   )
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  const installProgress = useSkillInstallProgress()
+  const installProgress = useSkillInstallProgress(setError)
   const detectedAgents = useSkillInstallDetectedAgents({
     environmentId,
     wslDistro: executionTarget?.distro ?? null
@@ -215,23 +215,7 @@ export function SkillBundleInstallFlow(props: {
     }
   }
 
-  const cancelInstall = async (): Promise<void> => {
-    if (!installProgress.activeOperationId) {
-      return
-    }
-    const cancelled = await window.api.skills.cancelInstall({
-      operationId: installProgress.activeOperationId,
-      ...(environmentId === 'local' ? {} : { environmentId })
-    })
-    if (!cancelled.cancelled) {
-      setError(
-        t(
-          'auto.components.skills.install.destinationAlreadyFinished',
-          'The destination had already finished this installation.'
-        )
-      )
-    }
-  }
+  const cancelInstall = (): Promise<void> => installProgress.cancel(environmentId)
 
   const retryIds = retryableSkillIds(result)
 

@@ -5,7 +5,8 @@ import {
   automationRunEventSourceKey,
   sayAutomationRunEnglish
 } from '../../../src/shared/automations/automation-run-row-words'
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useLatestLayoutRef } from '../hooks/use-latest-ref'
 import { ScrollView, Text, View, type HostInstance } from 'react-native'
 import { Copy, Ellipsis, SquareTerminal } from 'lucide-react-native'
 import type { ExecutionHostId } from '../../../src/shared/execution-host/execution-host'
@@ -70,10 +71,7 @@ export function AutomationRunDetails(props: {
   const router = useRouteHandoff()
   const mounted = useRef(false)
   const epoch = useRef(0)
-  const latest = useRef(props)
-  useLayoutEffect(() => {
-    latest.current = props
-  }, [props])
+  const latest = useLatestLayoutRef(props)
   useEffect(() => {
     mounted.current = true
     const changed = () => {

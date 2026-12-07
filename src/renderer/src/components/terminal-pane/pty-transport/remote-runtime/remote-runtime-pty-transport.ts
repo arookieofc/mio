@@ -1,4 +1,5 @@
 import type { TerminalOutputCadence } from '../../../../../../shared/terminal/stream/terminal-multiplex-flow-control'
+import { trimBoundedCollection } from '../../../../../../shared/collections/bounded-collection'
 import { lastVerifiedRuntimeStatus } from '../../../../../../shared/remote-runtime/host-status/runtime-host-status'
 import { webTerminalPlacementParentTabId } from '@/runtime/hosted-terminals/placement/web-session-terminal-placement'
 import { pairedAgentLaunchInputs } from '@/lib/agent-session/launch/routing/paired-agent-launch-inputs'
@@ -738,13 +739,7 @@ export function createRemoteRuntimePtyTransport(
     if (surfacedErrorMessages.has(message)) {
       return
     }
-    while (surfacedErrorMessages.size >= MAX_SURFACED_TERMINAL_ERRORS) {
-      const oldest = surfacedErrorMessages.values().next().value
-      if (typeof oldest !== 'string') {
-        break
-      }
-      surfacedErrorMessages.delete(oldest)
-    }
+    trimBoundedCollection(surfacedErrorMessages, MAX_SURFACED_TERMINAL_ERRORS - 1)
     surfacedErrorMessages.add(message)
     storedCallbacks.onError?.(localizeWslDistroHoldText(message))
   }
@@ -905,6 +900,24 @@ export function createRemoteRuntimePtyTransport(
     )
   }
 
+  function listHostSessionTabs(
+    sessionWorktreeId: string,
+    timeoutMs?: number
+  ): ReturnType<typeof listRemoteRuntimeSessionTabsAfterCurrentInFlight> {
+    const worktree = toRuntimeWorktreeSelector(sessionWorktreeId)
+    return listRemoteRuntimeSessionTabsAfterCurrentInFlight({
+      environmentId: currentRuntimeEnvironmentId,
+      worktreeId: sessionWorktreeId,
+      load: async () => ({
+        snapshot: await callRuntime<RuntimeMobileSessionTabsResult>(
+          'session.tabs.list',
+          { worktree },
+          timeoutMs
+        )
+      })
+    })
+  }
+
   function isMissingHostSessionSurfaceError(error: unknown): boolean {
     const message = runtimeTerminalErrorMessage(error)
     return message.includes('tab_not_found') || message.includes('terminal_not_found')
@@ -956,21 +969,7 @@ export function createRemoteRuntimePtyTransport(
         // Why: a joined pre-publication inventory cannot prove this leaf is gone (#20923).
         snapshot =
           request === 'list'
-            ? (
-                await listRemoteRuntimeSessionTabsAfterCurrentInFlight({
-                  environmentId: currentRuntimeEnvironmentId,
-                  worktreeId,
-                  load: async () => ({
-                    snapshot: await callRuntime<RuntimeMobileSessionTabsResult>(
-                      'session.tabs.list',
-                      {
-                        worktree
-                      },
-                      requestRemainingMs
-                    )
-                  })
-                })
-              ).snapshot
+            ? (await listHostSessionTabs(worktreeId, requestRemainingMs)).snapshot
             : await activateHostSessionSurface(hostTabId, worktree, 'user', requestRemainingMs)
       } catch (error) {
         if (request === 'list') {
@@ -1121,21 +1120,7 @@ export function createRemoteRuntimePtyTransport(
         // Why: a joined pre-publication inventory cannot prove this leaf is gone (#20923).
         const listed =
           request === 'list'
-            ? (
-                await listRemoteRuntimeSessionTabsAfterCurrentInFlight({
-                  environmentId: currentRuntimeEnvironmentId,
-                  worktreeId,
-                  load: async () => ({
-                    snapshot: await callRuntime<RuntimeMobileSessionTabsResult>(
-                      'session.tabs.list',
-                      {
-                        worktree
-                      },
-                      requestRemainingMs
-                    )
-                  })
-                })
-              ).snapshot
+            ? (await listHostSessionTabs(worktreeId, requestRemainingMs)).snapshot
             : // Reconnect is machinery, not user wake; leave intentionally slept pending panes asleep.
               await activateHostSessionSurface(hostTabId, worktree, 'automatic', requestRemainingMs)
         lastRequestError = null
@@ -1611,17 +1596,8 @@ export function createRemoteRuntimePtyTransport(
       throw new Error('terminal_owner_mismatch')
     }
     if (terminal.worktreeId === undefined) {
-      const worktree = toRuntimeWorktreeSelector(worktreeId)
       // Why: an inventory that started before resolvePane answered can predate this handle.
-      const { snapshot: listed } = await listRemoteRuntimeSessionTabsAfterCurrentInFlight({
-        environmentId: currentRuntimeEnvironmentId,
-        worktreeId,
-        load: async () => ({
-          snapshot: await callRuntime<RuntimeMobileSessionTabsResult>('session.tabs.list', {
-            worktree
-          })
-        })
-      })
+      const { snapshot: listed } = await listHostSessionTabs(worktreeId)
       const exactLegacyOwner = getHostSessionTerminalSurfaces(listed, tabId, {
         matchRequestedLeaf: true
       }).some((surface) => surface.status === 'ready' && surface.terminal === terminal.handle)
@@ -2554,15 +2530,7 @@ export function createRemoteRuntimePtyTransport(
     const paneTabId = isWebTerminalSurfaceTabId(tabId) ? toHostSessionTabId(tabId) : tabId
     try {
       if (isWebTerminalSurfaceTabId(tabId)) {
-        const { snapshot } = await listRemoteRuntimeSessionTabsAfterCurrentInFlight({
-          environmentId: currentRuntimeEnvironmentId,
-          worktreeId,
-          load: async () => ({
-            snapshot: await callRuntime<RuntimeMobileSessionTabsResult>('session.tabs.list', {
-              worktree: toRuntimeWorktreeSelector(worktreeId)
-            })
-          })
-        })
+        const { snapshot } = await listHostSessionTabs(worktreeId)
         // Why: a stopped surface the host still publishes is re-created on activation, not ended.
         const surfaces = getHostSessionTerminalSurfaces(snapshot, paneTabId, {
           matchRequestedLeaf: true
@@ -4051,6 +4019,22 @@ export function createRemoteRuntimePtyTransport(
     }
   }
 
+  function resetTransportForTeardown(): void {
+    settleSignInConnectWait()
+    lifecycleEpoch += 1
+    attachGeneration += 1
+    discardPendingInput()
+    cancelTerminalCreateRetryWait()
+    recovery.cancel()
+    resetRecoveryReplacementPolicy()
+    resetSameHandleEndReuse()
+    clearPublishedHandleWait()
+    inputBatcher.flush()
+    inputBatcher.clear()
+    viewportBatcher.flush()
+    outputProcessor.clearAccumulatedState()
+  }
+
   const transport: PtyTransport = {
     connect: connectHoldingRestoredInput,
 
@@ -4066,19 +4050,7 @@ export function createRemoteRuntimePtyTransport(
     },
 
     disconnect() {
-      settleSignInConnectWait()
-      lifecycleEpoch += 1
-      attachGeneration += 1
-      discardPendingInput()
-      cancelTerminalCreateRetryWait()
-      recovery.cancel()
-      resetRecoveryReplacementPolicy()
-      resetSameHandleEndReuse()
-      clearPublishedHandleWait()
-      inputBatcher.flush()
-      inputBatcher.clear()
-      viewportBatcher.flush()
-      outputProcessor.clearAccumulatedState()
+      resetTransportForTeardown()
       if (!connected && !handle) {
         return
       }
@@ -4103,19 +4075,7 @@ export function createRemoteRuntimePtyTransport(
     detach() {
       // Drop the processor gauge before detach callbacks/batcher flush can throw; the successor already owns the PTY.
       outputProcessor.disposePendingSideEffectGauge()
-      settleSignInConnectWait()
-      lifecycleEpoch += 1
-      attachGeneration += 1
-      discardPendingInput()
-      cancelTerminalCreateRetryWait()
-      recovery.cancel()
-      resetRecoveryReplacementPolicy()
-      resetSameHandleEndReuse()
-      clearPublishedHandleWait()
-      inputBatcher.flush()
-      inputBatcher.clear()
-      viewportBatcher.flush()
-      outputProcessor.clearAccumulatedState()
+      resetTransportForTeardown()
       unregisterShutdownHandlers(remotePtyId)
       connected = false
       connecting = false

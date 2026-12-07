@@ -1,6 +1,5 @@
 // Record each store only after durable rewrite so crashes retry the unfinished stores.
 import type { WslMoveCutover } from '../../../../shared/wsl-move/wsl-move-cutover'
-import { WSL_MOVE_RENDERER_REWRITE_STORE_IDS } from '../../../../shared/wsl-move/wsl-move-renderer-rewrite-types'
 import type { MiodMigrationPathRewriter } from '../../migrating-miod-catalog/path-rewrite/miod-migration-path-rewrite'
 
 export type WslMoveDesktopRewriteContext = {
@@ -60,13 +59,6 @@ export function registerWslMoveDesktopRewriteStore(store: WslMoveDesktopRewriteS
     throw new Error('wsl_move_rewrite_store_limit')
   }
   stores.push(store)
-}
-
-/** The renderer's localStorage stores; the renderer rewrites and records each. */
-export function registerWslMoveRendererRewriteStores(): void {
-  for (const id of WSL_MOVE_RENDERER_REWRITE_STORE_IDS) {
-    registerWslMoveDesktopRewriteStore({ id, side: 'renderer' })
-  }
 }
 
 export function listWslMoveDesktopRewriteStores(): readonly WslMoveDesktopRewriteStore[] {

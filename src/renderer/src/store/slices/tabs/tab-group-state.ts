@@ -2,10 +2,7 @@ import type { Tab, TabGroup } from '../../../../../shared/workspace-layout/tab-g
 import { createNonSecureContextUuid as createBrowserUuid } from '../../../../../shared/identifiers/non-secure-context-uuid'
 import { MIO_LAYOUT_OWNER_IS_MAIN } from '../../../../../shared/workspace-layout/layout-owner-switch'
 import { workspaceRootGroupId } from '../../../../../shared/workspace-layout/persistence/workspace-layout-minted-ids'
-import {
-  replaceRecordEntries,
-  replaceTabBuckets
-} from '../../record-transitions/keyed-record-transitions'
+import { replaceTabBuckets } from '../../record-transitions/keyed-record-transitions'
 
 export function findTabAndWorktree(
   tabsByWorktree: Record<string, Tab[]>,
@@ -58,31 +55,6 @@ export function findTabByEntityInGroup(
         (contentType ? tab.contentType === contentType : true)
     ) ?? null
   )
-}
-
-export function ensureGroup(
-  groupsByWorktree: Record<string, TabGroup[]>,
-  activeGroupIdByWorktree: Record<string, string>,
-  worktreeId: string,
-  preferredGroupId?: string
-): {
-  group: TabGroup
-  groupsByWorktree: Record<string, TabGroup[]>
-  activeGroupIdByWorktree: Record<string, string>
-} {
-  const { group, created } = ensureWorktreeGroup(
-    groupsByWorktree[worktreeId],
-    worktreeId,
-    preferredGroupId
-  )
-  if (!created) {
-    return { group, groupsByWorktree, activeGroupIdByWorktree }
-  }
-  return {
-    group,
-    groupsByWorktree: replaceRecordEntries(groupsByWorktree, [[worktreeId, [group]]]),
-    activeGroupIdByWorktree: replaceRecordEntries(activeGroupIdByWorktree, [[worktreeId, group.id]])
-  }
 }
 
 /** ensureGroup for one worktree's groups; a created group becomes the worktree's only and active group. */

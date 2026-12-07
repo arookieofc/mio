@@ -115,9 +115,3 @@ export async function preloadHostModelCatalogSnapshots(
     })
   )
 }
-
-export function resetHostModelCatalogSnapshotsForTests(): void {
-  snapshots.clear()
-  generations.clear()
-  chatAnswers.clear()
-}

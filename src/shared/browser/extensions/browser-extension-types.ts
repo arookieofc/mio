@@ -1,24 +1,6 @@
 /** How an extension reached this machine; store installs own their folder, unpacked ones never do. */
 export type BrowserExtensionSource = 'webstore' | 'unpacked'
 
-/** One installed extension, shared by every local browser profile that enables it. */
-export type InstalledBrowserExtension = {
-  id: string
-  name: string
-  version: string
-  /** Store installs: `<userData>/browser-extensions/<id>/<version>`; unpacked: the user's folder (loaded from Mio's copy). */
-  path: string
-  source: BrowserExtensionSource
-  /** Stable install/update precedence; absent on records written by older versions. */
-  installTime?: number
-  /** Relative to `path`. */
-  iconPath: string | null
-  permissions: string[]
-  hostPermissions: string[]
-  /** Relative to the extension origin. */
-  optionsPage: string | null
-}
-
 /** What Settings shows for one extension in one browser profile. */
 export type BrowserExtensionListing = {
   id: string
@@ -53,9 +35,6 @@ export type BrowserExtensionFailure =
 export type BrowserExtensionActionResult =
   | { ok: true }
   | { ok: false; error: string; failure?: BrowserExtensionFailure }
-
-/** Main → trusted renderer: the installed list, a load error or a held update changed; Settings refetches. */
-export const BROWSER_EXTENSIONS_CHANGED_CHANNEL = 'browserExtensions:changed'
 
 export type BrowserExtensionListParams = { profileId?: string }
 /** What the CLI lists: no icon data or permission lists, which would bloat agent context. */

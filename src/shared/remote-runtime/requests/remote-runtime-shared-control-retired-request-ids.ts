@@ -1,3 +1,6 @@
+import { setBoundedMapEntry } from '../../collections/bounded-collection'
+import { pruneExpiredMapEntries } from '../../cache/expiring-map'
+
 const DEFAULT_MAX_RETIRED_REQUEST_IDS = 2_048
 const DEFAULT_RETIRED_REQUEST_ID_TTL_MS = 60_000
 
@@ -22,15 +25,7 @@ export class SharedControlRetiredRequestIds {
   retire(requestId: string): void {
     const now = this.now()
     this.pruneExpired(now)
-    this.ids.delete(requestId)
-    this.ids.set(requestId, now + this.ttlMs)
-    while (this.ids.size > this.maxIds) {
-      const oldestId = this.ids.keys().next().value
-      if (oldestId === undefined) {
-        return
-      }
-      this.ids.delete(oldestId)
-    }
+    setBoundedMapEntry(this.ids, requestId, now + this.ttlMs, this.maxIds)
   }
 
   has(requestId: string): boolean {
@@ -44,10 +39,6 @@ export class SharedControlRetiredRequestIds {
   }
 
   private pruneExpired(now: number): void {
-    for (const [requestId, expiresAt] of this.ids) {
-      if (expiresAt <= now) {
-        this.ids.delete(requestId)
-      }
-    }
+    pruneExpiredMapEntries(this.ids, now)
   }
 }

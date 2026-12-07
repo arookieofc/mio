@@ -3,7 +3,7 @@ import { mkdir, writeFile } from 'node:fs/promises'
 import { basename, dirname, join, resolve } from 'node:path'
 import { parsePluginManifest } from '../../../shared/plugins/manifest/plugin-manifest'
 import { pluginDisplayNameFromId } from './plugin-display-name'
-import { PLUGIN_TEMPLATE_NAMES, type PluginTemplateName } from './plugin-template-names'
+import type { PluginTemplateName } from './plugin-template-names'
 import { pluginTemplateKey } from './plugin-template-files'
 import { renderPluginTemplate } from './plugin-templates'
 import { writePluginTypeFiles } from './plugin-type-files'
@@ -71,8 +71,3 @@ export async function createPluginFromTemplate(input: {
   const typeFiles = template.files['tsconfig.json'] ? await writePluginTypeFiles(dir) : []
   return { path: dir, template: input.template, pluginKey, files, typeFiles }
 }
-
-export const PLUGIN_TEMPLATE_LIST = PLUGIN_TEMPLATE_NAMES.map((name) => ({
-  name,
-  description: renderPluginTemplate(name, { id: 'x', name: 'X' }).description
-}))

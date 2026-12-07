@@ -1,3 +1,4 @@
+import { isRecord } from '../../../../shared/validation/is-record'
 import type { ProtectedSecretPersistence } from '../../../credentials/protected-secret-persistence'
 
 // Only migration reads the former encrypted settings slot.
@@ -12,10 +13,6 @@ export type OpenCodeGoApiKeyTarget = {
   has: () => boolean | Promise<boolean>
   read: () => string | null | Promise<string | null>
   save: (key: string) => void | Promise<void>
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
 // Legacy storage accepted plaintext key-shaped values after decryption failure.

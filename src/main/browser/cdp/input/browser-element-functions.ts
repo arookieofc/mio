@@ -54,11 +54,6 @@ export const FILL_ELEMENT_FUNCTION = `function (value) {
   return null;
 }`
 
-export const FOCUS_ELEMENT_FUNCTION = `function () {
-  this.focus();
-  return null;
-}`
-
 // Returns whether an editable element holds focus, so a select-all shortcut would stay inside it.
 export const SELECT_ALL_ELEMENT_FUNCTION = `function () {
   this.focus();
@@ -78,18 +73,4 @@ export const SELECT_OPTION_TARGET_FUNCTION = `function () {
     return 'it is ' + (role ? 'a ' + role : '<' + this.localName + '>') + ', not a <select>; click it and choose the option instead';
   }
   return this.matches(':disabled') ? 'it is disabled' : null;
-}`
-
-// Returns true for a file input; anything else is clicked so the picker it opens can be caught.
-export const FILE_UPLOAD_TARGET_FUNCTION = `function () {
-  if (this.matches(':disabled')) return 'it is disabled';
-  if (this.localName === 'input' && this.type === 'file') return true;
-  // SVG controls have no click(); a dispatched click still reaches their handlers.
-  if (typeof this.click === 'function') this.click();
-  else this.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, composed: true }));
-  return false;
-}`
-
-export const FILE_INPUT_FRAME_URL_FUNCTION = `function () {
-  return this.ownerDocument.URL;
 }`

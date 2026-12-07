@@ -2,7 +2,7 @@ import { waitForAiVaultScan } from '../../scan-lifecycle/ai-vault-scan-cancellat
 import { wslGatedReadFile } from '../../../native-chat/transcript-filesystem/wsl-transcript-fs-access'
 import type { AiVaultSession } from '../../../../shared/ai-vault/contracts/ai-vault-types'
 import { unwrapMuseLogRecords } from '../../../../shared/agent-hook-listener/providers/muse/muse-session-log'
-import type { ExecutionHostId } from '../../../../shared/execution-host/execution-host'
+
 import type { FileWithMtime, SessionAccumulator } from '../../session-scanner-types'
 import type { TranscriptMessageSink } from '../../transcripts/session-transcript-consumers'
 import {
@@ -18,11 +18,6 @@ import { parseJsonObject } from '../../parsing/session-json-object'
 import { timestampMs } from '../../parsing/session-record-time'
 import { normalizeTitleText } from '../../parsing/session-scanner-text-normalization'
 import { numberValue } from '../../parsing/session-scanner-token-values'
-
-type ParserSessionOptions = {
-  executionHostId?: ExecutionHostId
-  executionHostPlatform?: NodeJS.Platform | null
-}
 
 type MuseRecord = {
   recordType: string | null
@@ -193,10 +188,6 @@ function foldSessionEvent(
 
 type MuseDedupeState = { text: string | null; ms: number | null }
 
-function foldMuseContent(accumulator: SessionAccumulator, content: string): void {
-  foldMuseLines(accumulator, content.split('\n'))
-}
-
 function foldMuseLines(
   accumulator: SessionAccumulator,
   lines: Iterable<string>,
@@ -234,21 +225,4 @@ export async function parseMuseSessionFile(
     await waitForAiVaultScan(messages?.drain?.() ?? Promise.resolve(), signal)
   }
   return finalizeSession(accumulator, platform)
-}
-
-export function parseMuseSessionContent(
-  file: FileWithMtime,
-  content: string,
-  platform: NodeJS.Platform = process.platform,
-  options: ParserSessionOptions = {},
-  messages?: TranscriptMessageSink
-): AiVaultSession | null {
-  const accumulator = createAccumulator({
-    agent: 'muse',
-    file,
-    sessionId: museSessionIdFromFilePath(file.path),
-    messages
-  })
-  foldMuseContent(accumulator, content)
-  return finalizeSession(accumulator, platform, options)
 }

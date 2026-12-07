@@ -54,10 +54,6 @@ export function startChild(
   })
 }
 
-export function exitRunner(harness: AgentStatusExtensionHarness, runId: string): void {
-  harness.emitPiEvent('subagent:process-terminal', { runId, state: 'observed' })
-}
-
 export function complete(harness: AgentStatusExtensionHarness, id: string): void {
   harness.emitPiEvent('subagent:async-complete', { id, runId: id, state: 'complete' })
 }

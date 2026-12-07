@@ -22,44 +22,6 @@ export type FocusedLineBlame = {
 
 const focusedLineBlameStore = createStore<FocusedLineBlame | null>(() => null)
 
-function sameLineBlame(a: FocusedLineBlame | null, b: FocusedLineBlame | null): boolean {
-  if (!a || !b) {
-    return a === b
-  }
-  const commitA = a.line.kind === 'commit' ? a.line.commit : null
-  const commitB = b.line.kind === 'commit' ? b.line.commit : null
-  return (
-    a.ownerId === b.ownerId &&
-    a.fileId === b.fileId &&
-    a.stale === b.stale &&
-    a.released === b.released &&
-    a.git === b.git &&
-    a.line.kind === b.line.kind &&
-    commitA === commitB
-  )
-}
-
-export function getFocusedLineBlame(): FocusedLineBlame | null {
-  return focusedLineBlameStore.getState()
-}
-
-export function publishFocusedLineBlame(next: FocusedLineBlame | null): void {
-  if (!sameLineBlame(focusedLineBlameStore.getState(), next)) {
-    focusedLineBlameStore.setState(next, true)
-  }
-}
-
-/**
- * Keep the owner's blame (hidden) when its editor goes away, so the next active editor can take it
- * over as its loading placeholder instead of the status bar shifting.
- */
-export function releaseFocusedLineBlame(ownerId: string): void {
-  const current = focusedLineBlameStore.getState()
-  if (current?.ownerId === ownerId && !current.released) {
-    focusedLineBlameStore.setState({ ...current, stale: true, released: true }, true)
-  }
-}
-
 export function useFocusedLineBlame(): FocusedLineBlame | null {
   return useStore(focusedLineBlameStore, (state) => state)
 }

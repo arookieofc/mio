@@ -8,142 +8,37 @@ import {
   type ReviewStartPointFailureCode
 } from '../../../../../shared/worktree/hosted-review/review-start-point-failure-copy'
 
-// null = required detail missing; caller shows the host's English `error`.
-const COPY: Record<CodeHostFailureCode, (detail: string | null) => string | null> = {
-  titleRequired: () => translate('codeHost.errors.titleRequired', EN.titleRequired),
-  networkError: () => translate('codeHost.errors.networkError', EN.networkError),
-  invalidUpdate: (detail) =>
-    detail === null
-      ? null
-      : translate('codeHost.errors.invalidUpdate', EN.invalidUpdate, { detail }),
-  invalidRequest: (detail) =>
-    detail === null
-      ? null
-      : translate('codeHost.errors.invalidRequest', EN.invalidRequest, { detail }),
-  issueNotFound: () => translate('codeHost.errors.issueNotFound', EN.issueNotFound),
-  issueUpdateFailed: (detail) =>
-    detail === null
-      ? null
-      : translate('codeHost.errors.issueUpdateFailed', EN.issueUpdateFailed, { detail }),
-  'github.repoUnresolved': () =>
-    translate('codeHost.errors.github.repoUnresolved', EN['github.repoUnresolved']),
-  'github.unexpectedResponse': () =>
-    translate('codeHost.errors.github.unexpectedResponse', EN['github.unexpectedResponse']),
-  'github.pullRequestIdUnresolved': () =>
-    translate(
-      'codeHost.errors.github.pullRequestIdUnresolved',
-      EN['github.pullRequestIdUnresolved']
-    ),
-  'github.reviewerRequired': () =>
-    translate('codeHost.errors.github.reviewerRequired', EN['github.reviewerRequired']),
-  'github.stackAutoMergeUnsupported': () =>
-    translate(
-      'codeHost.errors.github.stackAutoMergeUnsupported',
-      EN['github.stackAutoMergeUnsupported']
-    ),
-  'github.autoMergeAlreadyMergeable': () =>
-    translate(
-      'codeHost.errors.github.autoMergeAlreadyMergeable',
-      EN['github.autoMergeAlreadyMergeable']
-    ),
-  'github.noFailedChecks': () =>
-    translate('codeHost.errors.github.noFailedChecks', EN['github.noFailedChecks']),
-  'github.noRerunnableChecks': () =>
-    translate('codeHost.errors.github.noRerunnableChecks', EN['github.noRerunnableChecks']),
-  'github.stackMergeInvalidResponse': () =>
-    translate(
-      'codeHost.errors.github.stackMergeInvalidResponse',
-      EN['github.stackMergeInvalidResponse']
-    ),
-  'github.stackMergePending': () =>
-    translate('codeHost.errors.github.stackMergePending', EN['github.stackMergePending']),
-  'github.rateLimited': () =>
-    translate('codeHost.errors.github.rateLimited', EN['github.rateLimited']),
-  'github.issuePermissionDenied': () =>
-    translate('codeHost.errors.github.issuePermissionDenied', EN['github.issuePermissionDenied']),
-  'github.issuesDisabled': () =>
-    translate('codeHost.errors.github.issuesDisabled', EN['github.issuesDisabled']),
-  'github.pullRequestPermissionDenied': () =>
-    translate(
-      'codeHost.errors.github.pullRequestPermissionDenied',
-      EN['github.pullRequestPermissionDenied']
-    ),
-  'github.pullRequestNotFound': () =>
-    translate('codeHost.errors.github.pullRequestNotFound', EN['github.pullRequestNotFound']),
-  'github.pullRequestUpdateFailed': (detail) =>
-    detail === null
-      ? null
-      : translate(
-          'codeHost.errors.github.pullRequestUpdateFailed',
-          EN['github.pullRequestUpdateFailed'],
-          { detail }
-        ),
-  'github.autoMergeEnableFailed': (detail) =>
-    detail === null
-      ? null
-      : translate(
-          'codeHost.errors.github.autoMergeEnableFailed',
-          EN['github.autoMergeEnableFailed'],
-          { detail }
-        ),
-  'github.autoMergeDisableFailed': (detail) =>
-    detail === null
-      ? null
-      : translate(
-          'codeHost.errors.github.autoMergeDisableFailed',
-          EN['github.autoMergeDisableFailed'],
-          { detail }
-        ),
-  'github.mergeQueueAddFailed': (detail) =>
-    detail === null
-      ? null
-      : translate('codeHost.errors.github.mergeQueueAddFailed', EN['github.mergeQueueAddFailed'], {
-          detail
-        }),
-  'github.rerunPermissionDenied': () =>
-    translate('codeHost.errors.github.rerunPermissionDenied', EN['github.rerunPermissionDenied']),
-  'github.rerunTargetNotFound': () =>
-    translate('codeHost.errors.github.rerunTargetNotFound', EN['github.rerunTargetNotFound']),
-  'github.rerunRejected': (detail) =>
-    detail === null
-      ? null
-      : translate('codeHost.errors.github.rerunRejected', EN['github.rerunRejected'], { detail }),
-  'github.rerunFailed': (detail) =>
-    detail === null
-      ? null
-      : translate('codeHost.errors.github.rerunFailed', EN['github.rerunFailed'], { detail }),
-  'gitlab.projectUnresolved': () =>
-    translate('codeHost.errors.gitlab.projectUnresolved', EN['gitlab.projectUnresolved']),
-  'gitlab.unexpectedResponse': () =>
-    translate('codeHost.errors.gitlab.unexpectedResponse', EN['gitlab.unexpectedResponse']),
-  'gitlab.commentBodyRequired': () =>
-    translate('codeHost.errors.gitlab.commentBodyRequired', EN['gitlab.commentBodyRequired']),
-  'gitlab.discussionIdRequired': () =>
-    translate('codeHost.errors.gitlab.discussionIdRequired', EN['gitlab.discussionIdRequired']),
-  'gitlab.readyTitleConflict': () =>
-    translate('codeHost.errors.gitlab.readyTitleConflict', EN['gitlab.readyTitleConflict']),
-  'gitlab.mergeRequestTitleUnreadable': () =>
-    translate(
-      'codeHost.errors.gitlab.mergeRequestTitleUnreadable',
-      EN['gitlab.mergeRequestTitleUnreadable']
-    ),
-  'gitlab.rateLimited': () =>
-    translate('codeHost.errors.gitlab.rateLimited', EN['gitlab.rateLimited']),
-  'gitlab.issuePermissionDenied': () =>
-    translate('codeHost.errors.gitlab.issuePermissionDenied', EN['gitlab.issuePermissionDenied']),
-  'gitlab.jobLogPermissionDenied': () =>
-    translate('codeHost.errors.gitlab.jobLogPermissionDenied', EN['gitlab.jobLogPermissionDenied']),
-  'gitlab.jobProjectNotFound': () =>
-    translate('codeHost.errors.gitlab.jobProjectNotFound', EN['gitlab.jobProjectNotFound']),
-  'gitlab.jobLogFailed': (detail) =>
-    detail === null
-      ? null
-      : translate('codeHost.errors.gitlab.jobLogFailed', EN['gitlab.jobLogFailed'], { detail })
+function isCodeHostFailureCode(code: unknown): code is CodeHostFailureCode {
+  return typeof code === 'string' && Object.hasOwn(EN, code)
 }
 
-function isCodeHostFailureCode(code: unknown): code is CodeHostFailureCode {
-  return typeof code === 'string' && Object.hasOwn(COPY, code)
+type Copy = Record<CodeHostFailureCode, (detail: string | null) => string | null>
+
+function isCopy(copy: Record<string, Copy[CodeHostFailureCode]>): copy is Copy {
+  return Object.keys(EN).every((code) => typeof copy[code] === 'function')
 }
+
+// null = required detail missing; caller shows the host's English `error`.
+const copy = Object.fromEntries(
+  Object.keys(EN)
+    .filter(isCodeHostFailureCode)
+    .map((code) => [
+      code,
+      (detail: string | null) => {
+        const fallback = EN[code]
+        if (!fallback.includes('{{detail}}')) {
+          return translate(`codeHost.errors.${code}`, fallback)
+        }
+        return detail === null ? null : translate(`codeHost.errors.${code}`, fallback, { detail })
+      }
+    ])
+)
+
+if (!isCopy(copy)) {
+  throw new Error('Code host error copy is incomplete.')
+}
+
+const COPY: Copy = copy
 
 type CodeHostFailureLike = { errorCode?: unknown; errorDetail?: unknown }
 
@@ -165,78 +60,57 @@ export function codeHostErrorText(
 type StartPointValues = { number: number | null; ref: string | null; detail: string | null }
 
 // null = required values missing; caller shows the host's English `error`.
-const START_POINT_COPY: Record<
+type StartPointCopy = Record<
   ReviewStartPointFailureCode,
   (values: StartPointValues) => string | null
-> = {
-  repoNotFound: () => translate('codeHost.startPoint.repoNotFound', START_EN.repoNotFound),
-  folderUnsupported: () =>
-    translate('codeHost.startPoint.folderUnsupported', START_EN.folderUnsupported),
-  fetchFailed: ({ ref, detail }) =>
-    ref === null || detail === null
-      ? null
-      : translate('codeHost.startPoint.fetchFailed', START_EN.fetchFailed, { ref, detail }),
-  remoteRefMissing: ({ ref }) =>
-    ref === null
-      ? null
-      : translate('codeHost.startPoint.remoteRefMissing', START_EN.remoteRefMissing, { ref }),
-  'github.prNotFound': ({ number }) =>
-    number === null
-      ? null
-      : translate('codeHost.startPoint.github.prNotFound', START_EN['github.prNotFound'], {
-          number
-        }),
-  'github.prHeadBranchMissing': ({ number }) =>
-    number === null
-      ? null
-      : translate(
-          'codeHost.startPoint.github.prHeadBranchMissing',
-          START_EN['github.prHeadBranchMissing'],
-          { number }
-        ),
-  'github.forkHeadUnresolved': ({ number }) =>
-    number === null
-      ? null
-      : translate(
-          'codeHost.startPoint.github.forkHeadUnresolved',
-          START_EN['github.forkHeadUnresolved'],
-          { number }
-        ),
-  'github.headShaEmpty': ({ number }) =>
-    number === null
-      ? null
-      : translate('codeHost.startPoint.github.headShaEmpty', START_EN['github.headShaEmpty'], {
-          number
-        }),
-  'gitlab.projectNotFound': () =>
-    translate('codeHost.startPoint.gitlab.projectNotFound', START_EN['gitlab.projectNotFound']),
-  'gitlab.mrNotFound': ({ number }) =>
-    number === null
-      ? null
-      : translate('codeHost.startPoint.gitlab.mrNotFound', START_EN['gitlab.mrNotFound'], {
-          number
-        }),
-  'gitlab.mrSourceBranchMissing': ({ number }) =>
-    number === null
-      ? null
-      : translate(
-          'codeHost.startPoint.gitlab.mrSourceBranchMissing',
-          START_EN['gitlab.mrSourceBranchMissing'],
-          { number }
-        ),
-  'gitlab.forkHeadUnresolved': ({ number }) =>
-    number === null
-      ? null
-      : translate(
-          'codeHost.startPoint.gitlab.forkHeadUnresolved',
-          START_EN['gitlab.forkHeadUnresolved'],
-          { number }
-        )
-}
+>
 
 function isReviewStartPointFailureCode(code: unknown): code is ReviewStartPointFailureCode {
-  return typeof code === 'string' && Object.hasOwn(START_POINT_COPY, code)
+  return typeof code === 'string' && Object.hasOwn(START_EN, code)
 }
+
+function isStartPointCopy(
+  copy: Record<string, StartPointCopy[ReviewStartPointFailureCode]>
+): copy is StartPointCopy {
+  return Object.keys(START_EN).every((code) => typeof copy[code] === 'function')
+}
+
+const startPointCopy = Object.fromEntries(
+  Object.keys(START_EN)
+    .filter(isReviewStartPointFailureCode)
+    .map((code) => [
+      code,
+      (values: StartPointValues) => {
+        const fallback = START_EN[code]
+        if (fallback.includes('{{number}}')) {
+          return values.number === null
+            ? null
+            : translate(`codeHost.startPoint.${code}`, fallback, { number: values.number })
+        }
+        if (fallback.includes('{{ref}}')) {
+          if (values.ref === null) {
+            return null
+          }
+          if (fallback.includes('{{detail}}')) {
+            return values.detail === null
+              ? null
+              : translate(`codeHost.startPoint.${code}`, fallback, {
+                  ref: values.ref,
+                  detail: values.detail
+                })
+          }
+          return translate(`codeHost.startPoint.${code}`, fallback, { ref: values.ref })
+        }
+        return translate(`codeHost.startPoint.${code}`, fallback)
+      }
+    ])
+)
+
+if (!isStartPointCopy(startPointCopy)) {
+  throw new Error('Review start-point error copy is incomplete.')
+}
+
+const START_POINT_COPY: StartPointCopy = startPointCopy
 
 /** PR/MR start-point failure text; uncoded, unknown, or incomplete results show the English `error`. */
 export function reviewStartPointErrorText(failure: {

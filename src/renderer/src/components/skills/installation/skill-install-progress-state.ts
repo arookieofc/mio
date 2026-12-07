@@ -2,11 +2,12 @@ import { useEffect, useRef, useState } from 'react'
 import type { SkillInstallProgress } from '../../../../../shared/skills/sharing/skill-sharing-contract'
 import { useTranslate } from '@/i18n/use-translate'
 
-export function useSkillInstallProgress(): {
+export function useSkillInstallProgress(setError: (message: string) => void): {
   activeOperationId: string | null
   phaseLabel: string | null
   begin: (operationId: string) => void
   finish: () => void
+  cancel: (environmentId: string) => Promise<void>
 } {
   const t = useTranslate()
   const [activeOperationId, setActiveOperationId] = useState<string | null>(null)
@@ -52,6 +53,23 @@ export function useSkillInstallProgress(): {
       activeOperationIdRef.current = null
       setActiveOperationId(null)
       setProgress(null)
+    },
+    cancel: async (environmentId) => {
+      if (!activeOperationId) {
+        return
+      }
+      const cancelled = await window.api.skills.cancelInstall({
+        operationId: activeOperationId,
+        ...(environmentId === 'local' ? {} : { environmentId })
+      })
+      if (!cancelled.cancelled) {
+        setError(
+          t(
+            'auto.components.skills.install.destinationAlreadyFinished',
+            'The destination had already finished this installation.'
+          )
+        )
+      }
     }
   }
 }

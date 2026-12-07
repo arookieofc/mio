@@ -63,7 +63,3 @@ export async function resolveUniqueBranchName(
   }
   return null
 }
-
-export async function renameCurrentBranch(exec: GitExec, newBranch: string): Promise<void> {
-  await exec(['branch', '-m', newBranch])
-}

@@ -1,4 +1,5 @@
 import type { PRCheckContract } from '@/lib/source-control/checks/pr-check-observation-contract'
+import { trimBoundedCollection } from '../../../../../shared/collections/bounded-collection'
 import {
   acceptPRCheckObservation,
   completePRCheckOwnerScope
@@ -132,13 +133,10 @@ export function setPRRefreshStartedEntry(
     checkContract,
     expiresAt: performance.now() + PR_REFRESH_ACTIVE_STALE_MS
   })
-  while (prRefreshStartedHostedReviewEntries.size > PR_REFRESH_STARTED_HOSTED_REVIEW_ENTRY_MAX) {
-    const oldest = prRefreshStartedHostedReviewEntries.keys().next()
-    if (oldest.done) {
-      return
-    }
-    prRefreshStartedHostedReviewEntries.delete(oldest.value)
-  }
+  trimBoundedCollection(
+    prRefreshStartedHostedReviewEntries,
+    PR_REFRESH_STARTED_HOSTED_REVIEW_ENTRY_MAX
+  )
 }
 
 export function setGitHubPRResultCaches(

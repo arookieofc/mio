@@ -8,7 +8,6 @@ import type {
   LinearSliceGet,
   LinearSliceSet
 } from './linear-slice-contract'
-import { isIntegrationCredentialDecryptionError } from '../../../../../shared/secure-storage/integration-credential-errors'
 import { linearListCustomViews } from '@/runtime/linear/runtime-linear-project-client'
 import {
   collectionWithWorkspaceError,
@@ -16,21 +15,11 @@ import {
   evictStaleEntries,
   getSelectedWorkspaceId,
   isFresh,
-  linearCollectionCacheKey,
-  looksLikeAuthError,
-  shouldRefreshStatusAfterRead
+  linearCollectionCacheKey
 } from './linear-cache'
-import {
-  getLinearCacheGeneration,
-  getLinearMutationGeneration,
-  inflightCustomViewRequests,
-  type InflightLinearCollectionRequest
-} from './linear-slice-request-state'
-import {
-  canWriteLinearReadResult,
-  getLinearReadScope,
-  scopedLinearCacheKey
-} from './linear-slice-scope'
+import { inflightCustomViewRequests } from './linear-slice-request-state'
+import { getLinearReadScope, scopedLinearCacheKey } from './linear-slice-scope'
+import { runLinearMetadataRead } from './linear-metadata-read'
 
 export function createLinearCustomViewListActions(
   set: LinearSliceSet,
@@ -51,7 +40,6 @@ export function createLinearCustomViewListActions(
       options?: LinearFetchOptions
     ) => {
       const scope = getLinearReadScope(get().settings, options?.sourceContext)
-      const { contextKey } = scope
       const resolvedWorkspaceId = workspaceId ?? getSelectedWorkspaceId(get().linearStatus)
       const cacheKey = scopedLinearCacheKey(
         scope,
@@ -62,87 +50,33 @@ export function createLinearCustomViewListActions(
         return cached.data ?? emptyLinearCollection<LinearCustomViewSummary>()
       }
 
-      const inflight = inflightCustomViewRequests.get(cacheKey)
-      if (
-        inflight &&
-        inflight.contextKey === contextKey &&
-        inflight.mutationGeneration === getLinearMutationGeneration() &&
-        !options?.force
-      ) {
-        return inflight.promise
-      }
-
-      let entry: InflightLinearCollectionRequest<LinearCustomViewSummary>
-      const requestCacheGeneration = getLinearCacheGeneration()
-      const requestMutationGeneration = getLinearMutationGeneration()
-      const promise = linearListCustomViews(scope.settings, model, limit, resolvedWorkspaceId, {
-        force: options?.force
-      })
-        .then((result) => {
-          if (
-            inflightCustomViewRequests.get(cacheKey) === entry &&
-            canWriteLinearReadResult(
-              contextKey,
-              requestCacheGeneration,
-              requestMutationGeneration,
-              get().settings,
-              scope.explicitSource
-            )
-          ) {
-            set((s) => ({
-              linearCustomViewCache: evictStaleEntries({
-                ...s.linearCustomViewCache,
-                [cacheKey]: { data: result, fetchedAt: Date.now() }
-              })
-            }))
-          }
-          return result
-        })
-        .catch((error) => {
-          console.warn('[linear] listLinearCustomViews failed:', error)
-          if (
-            (isIntegrationCredentialDecryptionError(error) || looksLikeAuthError(error)) &&
-            canWriteLinearReadResult(
-              contextKey,
-              requestCacheGeneration,
-              requestMutationGeneration,
-              get().settings,
-              scope.explicitSource
-            )
-          ) {
-            void get().checkLinearConnection(true)
-          }
-          const fallback =
+      return runLinearMetadataRead({
+        operation: 'listLinearCustomViews',
+        get,
+        scope,
+        cacheKey,
+        workspaceId: resolvedWorkspaceId,
+        requests: inflightCustomViewRequests,
+        force: options?.force,
+        dispatch: () =>
+          linearListCustomViews(scope.settings, model, limit, resolvedWorkspaceId, {
+            force: options?.force
+          }),
+        publish: (result) =>
+          set((state) => ({
+            linearCustomViewCache: evictStaleEntries({
+              ...state.linearCustomViewCache,
+              [cacheKey]: { data: result, fetchedAt: Date.now() }
+            })
+          })),
+        fallback: (error) =>
+          collectionWithWorkspaceError(
             get().linearCustomViewCache[cacheKey]?.data ??
-            emptyLinearCollection<LinearCustomViewSummary>()
-          return collectionWithWorkspaceError(fallback, resolvedWorkspaceId ?? 'default', error)
-        })
-        .finally(() => {
-          if (inflightCustomViewRequests.get(cacheKey) === entry) {
-            inflightCustomViewRequests.delete(cacheKey)
-          }
-          if (
-            shouldRefreshStatusAfterRead(resolvedWorkspaceId, get().linearStatus) &&
-            canWriteLinearReadResult(
-              contextKey,
-              requestCacheGeneration,
-              requestMutationGeneration,
-              get().settings,
-              scope.explicitSource
-            )
-          ) {
-            void get().checkLinearConnection(true)
-          }
-        })
-
-      entry = {
-        promise,
-        generation: requestCacheGeneration,
-        contextKey,
-        mutationGeneration: requestMutationGeneration
-      }
-      inflightCustomViewRequests.set(cacheKey, entry)
-      return promise
+              emptyLinearCollection<LinearCustomViewSummary>(),
+            resolvedWorkspaceId ?? 'default',
+            error
+          )
+      })
     }
   }
 }

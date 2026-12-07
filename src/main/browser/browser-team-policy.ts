@@ -81,12 +81,6 @@ export function isTeamBrowserUseBlocked(): boolean {
   return isTeamFeatureBlocked(MIO_CLOUD_TEAM_POLICY_FLAGS.browserUse)
 }
 
-export function assertTeamAllowsBrowserUse(): void {
-  if (isTeamBrowserUseBlocked()) {
-    throw new BrowserError('browser_use_disabled', 'Browser Use is turned off by your team.')
-  }
-}
-
 export function assertTeamAllowsBrowserRpc(
   method: string,
   caller: RpcCallerIdentity | undefined

@@ -12,12 +12,4 @@ export const ConfirmableResumeTupleSchema = z
   })
   .strict()
 
-export const RESUME_CONFIRMATION_COMMIT_OUTCOME = {
-  RENEW_CURRENT: 'renew-current',
-  RETURN_UNCHANGED_GRACE: 'return-unchanged-grace',
-  REJECT_RETIRED: 'reject-retired',
-  REJECT_EXPIRED: 'reject-expired',
-  REJECT_REVOKED: 'reject-revoked'
-} as const
-
 export type ConfirmableResumeTuple = z.infer<typeof ConfirmableResumeTupleSchema>

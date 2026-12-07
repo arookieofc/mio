@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
+import { useLatestRef } from '../../../../hooks/use-latest-ref'
 import {
   agentSessionContextClearOutstanding,
   agentSessionTranscriptRows,
@@ -42,10 +43,7 @@ export function useMobileStructuredTranscript(
   } | null>(null)
   // The newest row the last commit drew: the rows a press hides.
   const tail = state.items.at(-1)?.sequence ?? 0
-  const drawnTail = useRef(tail)
-  useEffect(() => {
-    drawnTail.current = tail
-  }, [tail])
+  const drawnTail = useLatestRef(tail)
   const onClearSent = useCallback(() => {
     const sent = { sessionKey, epoch: state.epoch, tail: drawnTail.current }
     setClearSent(sent)

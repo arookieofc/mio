@@ -1,3 +1,4 @@
+import { createListenerSubscription } from '../../../../../../shared/events/listener-set'
 import { useSyncExternalStore } from 'react'
 import { toast } from 'sonner'
 import { translate } from '@/i18n/i18n'
@@ -16,10 +17,7 @@ function notify(): void {
   listeners.forEach((listener) => listener())
 }
 
-function subscribe(listener: () => void): () => void {
-  listeners.add(listener)
-  return () => listeners.delete(listener)
-}
+const subscribe = createListenerSubscription(listeners)
 
 async function runKeep(): Promise<void> {
   const store = useAppStore.getState

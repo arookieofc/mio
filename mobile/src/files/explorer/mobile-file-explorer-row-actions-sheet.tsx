@@ -1,4 +1,5 @@
-import { lazy, Suspense, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { lazy, Suspense, useState, type ReactNode } from 'react'
+import { useLatestLayoutRef } from '../../hooks/use-latest-ref'
 import {
   Copy,
   CopyPlus,
@@ -78,10 +79,7 @@ export function useMobileFileExplorerRowActions(writes: ExplorerWrites) {
   const [opened, setOpened] = useState<{ scope: string; view: SheetView } | null>(null)
   const view = opened?.scope === scope ? opened.view : null
   const sharing = useMobileFileExplorerShare(scope, target.worktree, showToast)
-  const shownScope = useRef(scope)
-  useLayoutEffect(() => {
-    shownScope.current = scope
-  }, [scope])
+  const shownScope = useLatestLayoutRef(scope)
   const pin = (): WritePin => {
     const sent = scope
     const current = () => shownScope.current === sent

@@ -1,3 +1,5 @@
+import { setBoundedMapEntry } from '../../../shared/collections/bounded-collection'
+
 const MAX_WSL_HOME_CACHE_ENTRIES = 64
 const wslHomeCache = new Map<string, string>()
 
@@ -19,22 +21,10 @@ export function getCachedWslHome(distro: string): string | undefined {
 
 export function rememberWslHome(distro: string, home: string): string {
   const key = cacheKey(distro)
-  wslHomeCache.delete(key)
-  wslHomeCache.set(key, home)
-  while (wslHomeCache.size > MAX_WSL_HOME_CACHE_ENTRIES) {
-    const oldest = wslHomeCache.keys().next().value
-    if (oldest === undefined) {
-      break
-    }
-    wslHomeCache.delete(oldest)
-  }
+  setBoundedMapEntry(wslHomeCache, key, home, MAX_WSL_HOME_CACHE_ENTRIES)
   return home
 }
 
 export function hasCachedWslHome(distro: string): boolean {
   return wslHomeCache.has(cacheKey(distro))
-}
-
-export function clearWslHomeCache(): void {
-  wslHomeCache.clear()
 }

@@ -20,24 +20,12 @@ import { buildRecentSessions } from './codex-usage-session-rows'
 import { buildBreakdown, buildDaily, buildSummary } from './codex-usage-rollup-projections'
 import { UsageProviderStoreLifecycle } from '../usage/provider-lifecycle/usage-provider-store-lifecycle'
 import { splitUsageCacheFileViaWorker } from '../usage/scan-worker/usage-scan-worker-spawn'
+import { createDefaultUsageProviderState } from '../usage/provider-lifecycle/create-default-usage-provider-state'
 
 const SCHEMA_VERSION = CODEX_USAGE_SCHEMA_VERSION
 
-function getDefaultState(): CodexUsagePersistedState {
-  return {
-    schemaVersion: SCHEMA_VERSION,
-    worktreeFingerprint: null,
-    processedFiles: [],
-    sessions: [],
-    dailyAggregates: [],
-    scanState: {
-      enabled: false,
-      lastScanStartedAt: null,
-      lastScanCompletedAt: null,
-      lastScanError: null
-    }
-  }
-}
+const getDefaultState = (): CodexUsagePersistedState =>
+  createDefaultUsageProviderState(SCHEMA_VERSION)
 
 export function normalizePersistedState(state: CodexUsagePersistedState): CodexUsagePersistedState {
   if (state.schemaVersion !== SCHEMA_VERSION) {

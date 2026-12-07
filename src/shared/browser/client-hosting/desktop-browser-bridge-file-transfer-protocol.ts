@@ -10,10 +10,6 @@ import {
 export const DESKTOP_BROWSER_BRIDGE_FILE_TRANSFER_CAPABILITY =
   'browser.desktopBridge.file-transfer.v1'
 
-export const DESKTOP_BROWSER_BRIDGE_FILE_READ_METHOD = 'desktopBrowserBridge.fileRead'
-export const DESKTOP_BROWSER_BRIDGE_DOWNLOAD_WRITE_METHOD = 'desktopBrowserBridge.downloadWrite'
-export const DESKTOP_BROWSER_BRIDGE_DOWNLOAD_ABORT_METHOD = 'desktopBrowserBridge.downloadAbort'
-
 const Identity = lazyZodSchema(() => z.string().min(1).max(256))
 const Offset = lazyZodSchema(() =>
   z.number().int().nonnegative().max(BROWSER_CLIENT_FILE_CHANNEL_TRANSFER_MAX_BYTES)
@@ -47,14 +43,6 @@ export const DesktopBrowserBridgeDownloadWriteParams = lazyZodSchema(() =>
 export type DesktopBrowserBridgeDownloadWriteParams = z.infer<
   typeof DesktopBrowserBridgeDownloadWriteParams
 >
-
-export const DesktopBrowserBridgeDownloadWriteResult = lazyZodSchema(() =>
-  z.object({
-    accepted: z.literal(true),
-    /** Only the final write names where the file was saved. */
-    path: z.string().max(4096).optional()
-  })
-)
 
 export const DesktopBrowserBridgeDownloadAbortParams = lazyZodSchema(() =>
   z.object({

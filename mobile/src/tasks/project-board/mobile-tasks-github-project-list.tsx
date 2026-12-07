@@ -1,4 +1,5 @@
 import { projectContentField } from '../../../../src/shared/github/projects/project-content-field'
+import { toggleSetValue } from '../../../../src/shared/collections/toggle-set-value'
 import type { ConnectionPresentationModel } from '../screen-state/use-mobile-tasks-connection-presentation'
 import { View, Text, Pressable, FlatList } from 'react-native'
 import { spacing, type MobileColorScheme, pressedStyle } from '../../theme/mobile-theme'
@@ -150,13 +151,7 @@ export function renderMobileTasksGitHubProjectList(
               style={({ pressed }) => [styles.projectGroupHeader, pressed && pressedStyle]}
               onPress={() =>
                 setCollapsedGitHubProjectGroups((current) => {
-                  const next = new Set(current)
-                  if (next.has(entry.group.key)) {
-                    next.delete(entry.group.key)
-                  } else {
-                    next.add(entry.group.key)
-                  }
-                  return next
+                  return toggleSetValue(current, entry.group.key)
                 })
               }
             >

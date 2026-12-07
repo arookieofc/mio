@@ -1,7 +1,7 @@
 /**
  * What a committed WSL move's renderer stores ask of a key: does it name a moved local workspace,
  * and what are that workspace's id and paths on the host. Ids keep their repo; only a UNC path of
- * the moved distro changes, as the main-side rewrite (wsl-move-rewrite-scope.ts) maps it.
+ * the moved distro changes through the same mapping as the committed move.
  */
 import { parseWorkspaceKey } from '../workspace/identity/workspace-scope'
 import {

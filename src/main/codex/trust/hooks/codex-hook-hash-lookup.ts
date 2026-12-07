@@ -175,11 +175,3 @@ export function readEveryKnownCodexHookHashes(): CodexHookHashes[] {
     ...readEveryMemoizedCodexHookHashes()
   ]
 }
-
-export const _internals = {
-  resetForTesting(): void {
-    answers.clear()
-    derivations.clear()
-    appPathReady = null
-  }
-}

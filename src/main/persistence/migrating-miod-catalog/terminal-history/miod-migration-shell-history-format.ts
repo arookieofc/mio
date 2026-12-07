@@ -22,9 +22,6 @@ const HeaderSchema = lazyZodSchema(() =>
   })
 )
 
-export const MAX_MIOD_MIGRATION_SHELL_HISTORY_BYTES =
-  MIOD_MIGRATION_BLOB_KIND_CONTRACTS['shell-history'].maxBytes
-
 export type MiodMigrationShellHistoryKey = {
   worktreeHash: string
   shell: MiodMigrationShellHistoryShell
@@ -35,13 +32,6 @@ export type MiodMigrationShellHistoryHeader = {
   /** WSL bridge history uses bash_history for the distro login shell when no zsh sibling exists. */
   loginShell: boolean
   byteLength: number
-}
-
-export function miodMigrationShellHistoryKey(
-  worktreeId: string,
-  shell: MiodMigrationShellHistoryShell
-): string {
-  return `${hashWorktreeId(worktreeId)}-${shell}`
 }
 
 export function shellHistoryFileName(shell: MiodMigrationShellHistoryShell): string {
@@ -58,22 +48,6 @@ export function parseMiodMigrationShellHistoryKey(key: string): MiodMigrationShe
     throw new Error('miod_migration_shell_history_shell_unsupported')
   }
   return { worktreeHash, shell: supported }
-}
-
-export function encodeMiodMigrationShellHistoryHeader(
-  worktreeId: string,
-  options: { loginShell?: boolean } = {}
-): Buffer {
-  const document = {
-    version: MIOD_MIGRATION_SHELL_HISTORY_VERSION,
-    worktreeId,
-    ...(options.loginShell ? { loginShell: true } : {})
-  }
-  const header = Buffer.from(`${JSON.stringify(document)}\n`, 'utf8')
-  if (header.length > MIOD_MIGRATION_SHELL_HISTORY_HEADER_SCAN_BYTES) {
-    throw new Error('miod_migration_shell_history_worktree_id_too_long')
-  }
-  return header
 }
 
 /** Verify the header matches the hashed key; totalBytes includes the header and must leave history bytes. */

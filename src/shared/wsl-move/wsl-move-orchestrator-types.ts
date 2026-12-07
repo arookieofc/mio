@@ -70,8 +70,6 @@ export type WslMoveOrchestratorState =
   /** R38: the distro was replaced (new GUID) or its host lost the moved projects. */
   | { kind: 'restore-offered' }
 
-export type WslMoveOrchestratorStateKind = WslMoveOrchestratorState['kind']
-
 /** One distro's persisted record. */
 export type WslMoveOrchestratorRecord = {
   distro: string
@@ -85,8 +83,3 @@ export type WslMoveOrchestratorRecord = {
 
 /** What the user asked of a distro's move from its status line. */
 export type WslMoveOrchestratorUserAction = 'retry' | 'not-now' | 'restore'
-
-export const WSL_MOVE_ORCHESTRATOR_STATUS_CHANNEL = 'wslMoveOrchestrator:status'
-/** Main asks the window for its slept-pane bindings before an automatic start. */
-export const WSL_MOVE_ORCHESTRATOR_SLEPT_PANES_REQUEST_CHANNEL =
-  'wslMoveOrchestrator:requestSleptPanes'

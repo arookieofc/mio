@@ -54,10 +54,6 @@ export type ManagedMiodStartListener = {
 
 let startListener: ManagedMiodStartListener | null = null
 
-export function setManagedMiodStartListener(listener: ManagedMiodStartListener | null): void {
-  startListener = listener
-}
-
 export function ensureManagedMiodServing(
   input: MiodManagedServingInput,
   now: () => number = Date.now
@@ -99,11 +95,6 @@ export function ensureManagedMiodServing(
     }
   )
   return next.check
-}
-
-/** An explicit Connect must not reuse a cached verdict from before it. */
-export function forgetManagedMiodServingVerdict(environmentId: string): void {
-  checks.delete(environmentId)
 }
 
 async function checkAndStart(input: MiodManagedServingInput): Promise<MiodManagedServing> {

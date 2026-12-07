@@ -23,13 +23,3 @@ export function runTargetLifecycle<T>(targetId: string, operation: () => Promise
   targetLifecycleInFlight.set(targetId, trackedPromise)
   return operationPromise
 }
-
-export async function awaitTargetLifecycle(targetId: string): Promise<void> {
-  while (true) {
-    const lifecycle = targetLifecycleInFlight.get(targetId)
-    if (!lifecycle) {
-      return
-    }
-    await lifecycle.catch(() => undefined)
-  }
-}

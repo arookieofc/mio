@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useMountedEffect } from '@/hooks/useMountedRef'
 import type { ProviderRateLimits } from '../../../../../shared/agent-usage/rate-limits/rate-limit-types'
 import { isCodexUsageSignInRequired } from '../../../../../shared/agent-accounts/codex/codex-auth-errors'
 import {
@@ -62,12 +63,7 @@ export function useCodexResetAction(
         })
       : null
 
-  useEffect(() => {
-    mountedRef.current = true
-    return () => {
-      mountedRef.current = false
-    }
-  }, [])
+  useMountedEffect(mountedRef)
 
   useLayoutEffect(() => {
     if (resetBlocked) {

@@ -149,6 +149,3 @@ export function useTerminalPaneProjection(controller: TerminalPaneMobileControll
     handleContextMenuToggleNativeChat
   }
 }
-
-export type TerminalPaneProjectionController = TerminalPaneMobileController &
-  ReturnType<typeof useTerminalPaneProjection>

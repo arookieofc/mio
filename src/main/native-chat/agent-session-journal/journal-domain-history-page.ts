@@ -88,14 +88,6 @@ export type JournalDomainHistoryFrame = {
   acceptedUnopened?: boolean
 }
 
-export function readJournalDomainHistoryPage(
-  db: Database.Database,
-  request: JournalDomainHistoryRequest,
-  reader?: HistoryReaderForm
-): AgentSessionHistoryResult {
-  return readJournalDomainHistoryFrame(db, request, undefined, reader).result
-}
-
 /** The caller owns a readonly connection; head, headers, bodies, any reset and work share one snapshot. */
 export function readJournalDomainHistoryFrame(
   db: Database.Database,

@@ -299,10 +299,6 @@ export function getMiodTemplateCandidates(): string[] {
   return [...new Set(candidates)]
 }
 
-export function hasMiodTemplate(): boolean {
-  return getMiodTemplateCandidates().some((candidate) => existsSync(candidate))
-}
-
 function resolveMiodTemplateDir(): string {
   const found = getMiodTemplateCandidates().find((candidate) => existsSync(candidate))
   if (!found) {

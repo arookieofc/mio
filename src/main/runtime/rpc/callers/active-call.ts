@@ -37,14 +37,3 @@ export function getActiveRpcCaller(): RpcCallerIdentity | undefined {
 export function getActiveRpcClientInstanceId(): string | undefined {
   return activeCall.getStore()?.clientInstanceId
 }
-
-/** The chat whose agent sent this call, as its CLI claims it: display attribution, never authority. */
-export function getActiveRpcAgentSessionId(): string | undefined {
-  return activeCall.getStore()?.agentSessionId
-}
-
-/** Re-enters this call later, for work a queue runs from inside another caller's call. */
-export function captureActiveRpcCall(): <T>(run: () => T) => T {
-  const call = activeCall.getStore()
-  return (run) => (call ? activeCall.run(call, run) : activeCall.exit(run))
-}

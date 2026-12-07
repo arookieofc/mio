@@ -5,6 +5,7 @@ import { decodeGitCQuotedPath } from '../paths/git-cquoted-path'
 import { DEFAULT_GIT_STATUS_LIMIT } from './git-status-limit'
 import { iterateNulDelimitedFields } from '../commands/nul-delimited-fields'
 import { readNodeFileWithinLimit } from '../../file-content/node-bounded-file-reader'
+import { createAbortError as createGitLineStatsAbortError } from '../../errors/abort-error'
 
 export type GitLineStats = { added?: number; removed?: number }
 
@@ -171,12 +172,6 @@ function rememberUntrackedStats(
     }
   }
   return stats
-}
-
-function createGitLineStatsAbortError(): Error {
-  const error = new Error('The operation was aborted.')
-  error.name = 'AbortError'
-  return error
 }
 
 /** Untracked files have no Git baseline; read their contents directly to count additions. */

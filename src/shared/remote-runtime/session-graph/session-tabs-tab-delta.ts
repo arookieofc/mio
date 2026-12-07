@@ -1,5 +1,6 @@
 // Capable streams stamp tabsRevision and may encode updated tabs as previous-frame indexes or full tabs.
 // Bases are per-worktree/per-stream; non-tab fields stay whole, and legacy clients see neither delta nor revision.
+import { isRecord } from '../../validation/is-record'
 import { SESSION_TABS_TAB_DELTA_RUNTIME_CAPABILITY } from '../protocol/session-tabs-runtime-capabilities'
 
 export type SessionTabsTabDeltaRef = number | Record<string, unknown>
@@ -169,8 +170,4 @@ export function createSessionTabsTabDeltaDecoder(): {
       return restored === null ? { ok: false } : { ok: true, result: restored }
     }
   }
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
 }

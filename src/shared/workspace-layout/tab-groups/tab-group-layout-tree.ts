@@ -96,6 +96,24 @@ export function removeGroupLayoutLeaf(
   return { ...root, first, second }
 }
 
+export function pruneTabGroupLayout(
+  layout: TabGroupLayoutNode | null | undefined,
+  validGroupIds: ReadonlySet<string>
+): TabGroupLayoutNode | null {
+  if (!layout) {
+    return null
+  }
+  if (layout.type === 'leaf') {
+    return validGroupIds.has(layout.groupId) ? layout : null
+  }
+  const first = pruneTabGroupLayout(layout.first, validGroupIds)
+  const second = pruneTabGroupLayout(layout.second, validGroupIds)
+  if (first && second) {
+    return { ...layout, first, second }
+  }
+  return first ?? second
+}
+
 /** Builds a record from `previous` with one entry set, or deleted for null; the renderer passes its seam helper. */
 export type ReplaceRecordEntries = <V>(
   previous: Readonly<Record<string, V>>,

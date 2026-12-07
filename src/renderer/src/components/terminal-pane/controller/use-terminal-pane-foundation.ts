@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { useLatestLayoutRef } from '@/hooks/useLatestRef'
 import { shallow } from 'zustand/shallow'
 import type { IDisposable } from '@xterm/xterm'
 import { useAppStore } from '../../../store/index'
@@ -82,10 +83,7 @@ export function useTerminalPaneFoundation(props: TerminalPaneProps) {
   const sshReconnectOwnsTerminalErrors = Boolean(
     sshReconnectTargetId && sshReconnectStatus && sshReconnectStatus !== 'connected'
   )
-  const sshReconnectOwnsTerminalErrorsRef = useRef(sshReconnectOwnsTerminalErrors)
-  useLayoutEffect(() => {
-    sshReconnectOwnsTerminalErrorsRef.current = sshReconnectOwnsTerminalErrors
-  }, [sshReconnectOwnsTerminalErrors])
+  const sshReconnectOwnsTerminalErrorsRef = useLatestLayoutRef(sshReconnectOwnsTerminalErrors)
   useEffect(() => {
     if (!sshReconnectEnvironmentId) {
       return

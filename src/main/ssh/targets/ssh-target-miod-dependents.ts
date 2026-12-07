@@ -6,6 +6,7 @@ import {
   type ExecutionHostId
 } from '../../../shared/execution-host/execution-host'
 import { getRepoRegistrationHostIds } from '../../../shared/repository/repo-host-identity'
+import { isEmptyValue } from '../../../shared/validation/is-empty-value'
 import { getRepoIdFromWorktreeId } from '../../../shared/worktree/id'
 import { GLOBAL_WORKSPACE_SESSION_FIELDS } from '../../../shared/workspace-session/workspace-session-host-field-ownership'
 import {
@@ -152,16 +153,6 @@ function workspaceSessionReferences(store: DependentStateStore, hostId: string):
     }
   }
   return references
-}
-
-function isEmptyValue(value: unknown): boolean {
-  if (value === null || value === undefined) {
-    return true
-  }
-  if (Array.isArray(value)) {
-    return value.length === 0
-  }
-  return typeof value === 'object' && Object.keys(value).length === 0
 }
 
 export function dependentStateSummary(dependencies: MiodMigrationDependency[]): string {

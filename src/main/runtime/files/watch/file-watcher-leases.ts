@@ -185,7 +185,3 @@ export function registerRuntimeFileWatcherRelease(
     return attempt
   }
 }
-
-export async function awaitRuntimeFileWatcherUnsubscribes(): Promise<void> {
-  await Promise.allSettled(Array.from(pendingRuntimeFileWatcherUnsubscribes))
-}

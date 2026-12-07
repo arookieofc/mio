@@ -1,3 +1,4 @@
+import { createListenerSubscription } from '../../../../../shared/events/listener-set'
 import { useSyncExternalStore } from 'react'
 
 // A login is per account, not per chat: a second press from any chat or tab would cancel the first one.
@@ -8,10 +9,7 @@ function notify(): void {
   listeners.forEach((listener) => listener())
 }
 
-function subscribe(listener: () => void): () => void {
-  listeners.add(listener)
-  return () => listeners.delete(listener)
-}
+const subscribe = createListenerSubscription(listeners)
 
 /** Claims the account's sign-in; false while one is already running. */
 export function beginClaudeAccountSignIn(accountId: string): boolean {

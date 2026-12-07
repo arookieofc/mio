@@ -1,4 +1,5 @@
 import { parsePaneKey } from '../workspace-layout/stable-pane-id'
+import { setBoundedMapEntry } from '../collections/bounded-collection'
 import type { AgentHookSource } from './transport/agent-hook-relay'
 import type { HookListenerState } from './listener-state'
 
@@ -35,15 +36,7 @@ export function bindOpenCodeSession(
   }
   const map = bindings(state)
   // Delete then set to refresh insertion-order eviction age.
-  map.delete(id)
-  map.set(id, binding)
-  while (map.size > OPENCODE_SESSION_BINDINGS_MAX) {
-    const oldest = map.keys().next().value
-    if (oldest === undefined) {
-      break
-    }
-    map.delete(oldest)
-  }
+  setBoundedMapEntry(map, id, binding, OPENCODE_SESSION_BINDINGS_MAX)
   return true
 }
 
@@ -150,15 +143,7 @@ export function trackOpenCodePaneLaunchToken(
     return
   }
   const map = state.lastLaunchTokenByPaneKey
-  map.delete(paneKey)
-  map.set(paneKey, token)
-  while (map.size > OPENCODE_PANE_LAUNCH_TOKENS_MAX) {
-    const oldest = map.keys().next().value
-    if (oldest === undefined) {
-      break
-    }
-    map.delete(oldest)
-  }
+  setBoundedMapEntry(map, paneKey, token, OPENCODE_PANE_LAUNCH_TOKENS_MAX)
 }
 
 /** Live token for a pane, if any tokened post has arrived since startup. */

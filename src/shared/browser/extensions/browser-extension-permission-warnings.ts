@@ -24,12 +24,6 @@ export type BrowserExtensionPermissionWarning =
   | 'screenCapture'
   | 'email'
 
-/** The access lists an install prompt and an update check work from. */
-export type BrowserExtensionAccessLists = {
-  permissions: string[]
-  hostPermissions: string[]
-}
-
 export function browserExtensionPermissionWarning(
   permission: string
 ): BrowserExtensionPermissionWarning | null {
@@ -96,42 +90,4 @@ export function browserExtensionHostWarning(
     kind: 'sites',
     hosts: [...new Set(labels.filter((label): label is string => label !== null))]
   }
-}
-
-function permissionWarningCovered(
-  warning: BrowserExtensionPermissionWarning,
-  granted: ReadonlySet<BrowserExtensionPermissionWarning>
-): boolean {
-  // Why: Chrome folds "read history" into "read and change history".
-  return granted.has(warning) || (warning === 'history' && granted.has('historyWrite'))
-}
-
-/**
- * The part of `candidate` whose warnings `granted` does not already show. Empty lists mean an
- * update can apply without asking, as Chrome does when its warning set does not grow.
- */
-export function newBrowserExtensionWarnings(
-  candidate: BrowserExtensionAccessLists,
-  granted: BrowserExtensionAccessLists
-): BrowserExtensionAccessLists {
-  const grantedWarnings = new Set(
-    granted.permissions.map(browserExtensionPermissionWarning).filter((warning) => warning !== null)
-  )
-  const permissions = candidate.permissions.filter((permission) => {
-    const warning = browserExtensionPermissionWarning(permission)
-    return warning !== null && !permissionWarningCovered(warning, grantedWarnings)
-  })
-  const grantedHosts = browserExtensionHostWarning(granted.hostPermissions)
-  const hostPermissions =
-    grantedHosts?.kind === 'allSites'
-      ? []
-      : candidate.hostPermissions.filter((pattern) => {
-          const label = browserExtensionHostLabel(pattern)
-          return label === null || !grantedHosts?.hosts.includes(label)
-        })
-  return { permissions, hostPermissions }
-}
-
-export function hasBrowserExtensionWarnings(access: BrowserExtensionAccessLists): boolean {
-  return access.permissions.length > 0 || access.hostPermissions.length > 0
 }

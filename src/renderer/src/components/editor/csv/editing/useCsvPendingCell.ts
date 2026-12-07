@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, type RefObject } from 'react'
+import { useCallback, useEffect, useRef, type RefObject } from 'react'
+import { useLatestLayoutRefEffectAlways } from '@/hooks/useLatestRef'
 import { registerPendingEditorFlush } from '../../save/flush/editor-pending-flush'
 import { MIO_EDITOR_FILE_SAVED_EVENT } from '../../autosave/editor-autosave'
 import { isEditorSavedEventFor } from '../../save/commands/editor-saved-event-view'
@@ -22,9 +23,7 @@ export function useCsvPendingCell({
   onSessionChange: (session: CsvCellEditSession) => void
 }) {
   const latest = useRef({ commit, document, onContentChange, onSessionChange })
-  useLayoutEffect(() => {
-    latest.current = { commit, document, onContentChange, onSessionChange }
-  })
+  useLatestLayoutRefEffectAlways(latest, { commit, document, onContentChange, onSessionChange })
   useEffect(() => {
     if (!fileId) {
       return

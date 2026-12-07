@@ -1,4 +1,5 @@
 import React, { useCallback, useMemo, useState } from 'react'
+import { toggleSetValue } from '../../../../../shared/collections/toggle-set-value'
 import { flushSync } from 'react-dom'
 import { VirtualizedList } from '@/components/ui/virtualized-list'
 import { isEditableTarget } from '@/lib/text-input/focus/editable-target'
@@ -220,13 +221,7 @@ export default function ProjectViewList({
 
   const toggleGroup = (key: string): void => {
     setCollapsed((prev) => {
-      const next = new Set(prev)
-      if (next.has(key)) {
-        next.delete(key)
-      } else {
-        next.add(key)
-      }
-      return next
+      return toggleSetValue(prev, key)
     })
   }
 

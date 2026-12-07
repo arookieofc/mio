@@ -4,17 +4,11 @@ import { editorFormatterSchema } from '../../../shared/editor/formatting/editor-
 import type { GitRemoteIdentity } from '../../../shared/git/remotes/git-remote-identity'
 import { normalizeRepoBadgeColor } from '../../../shared/repository/appearance/repo-badge-color'
 import { sanitizeRepoIcon } from '../../../shared/repository/appearance/repo-icon'
-import {
-  normalizeGhAccountBinding,
-  type GhAccountBinding
-} from '../../../shared/github/accounts/account-binding'
+import type { GhAccountBinding } from '../../../shared/github/accounts/account-binding'
 import { normalizeJiraProjectReference } from '../../../shared/jira/jira-project-reference'
 
 import { sanitizeAgentWorkspaceTrustDecision } from '../../../shared/agent-launch/permissions/agent-workspace-trust-decision'
-import {
-  normalizeCustomWorktreeVisibilitySources,
-  normalizeWorktreeVisibilitySourcePreferences
-} from '../../../shared/worktree/visibility/visibility-sources'
+import { sanitizeRepoVisibilityUpdates } from '../../../shared/repository/repo-update-sanitizers'
 
 export function sanitizeRepoUpstream(value: unknown): Repo['upstream'] | undefined {
   if (value === undefined) {
@@ -174,34 +168,5 @@ export function sanitizeRepoUpdatesForPersistence<
   ) {
     delete sanitized.browserProfileId
   }
-  // Null explicitly clears ghAccount; only malformed shapes are discarded.
-  if ('ghAccount' in sanitized && sanitized.ghAccount != null) {
-    const ghAccount = normalizeGhAccountBinding(sanitized.ghAccount)
-    if (!ghAccount) {
-      delete sanitized.ghAccount
-    } else {
-      sanitized.ghAccount = ghAccount
-    }
-  }
-  if ('customWorktreeVisibilitySources' in sanitized) {
-    const sources = normalizeCustomWorktreeVisibilitySources(
-      sanitized.customWorktreeVisibilitySources
-    )
-    if (!sources) {
-      delete sanitized.customWorktreeVisibilitySources
-    } else {
-      sanitized.customWorktreeVisibilitySources = sources
-    }
-  }
-  if ('worktreeVisibilitySourcePreferences' in sanitized) {
-    const preferences = normalizeWorktreeVisibilitySourcePreferences(
-      sanitized.worktreeVisibilitySourcePreferences
-    )
-    if (!preferences) {
-      delete sanitized.worktreeVisibilitySourcePreferences
-    } else {
-      sanitized.worktreeVisibilitySourcePreferences = preferences
-    }
-  }
-  return sanitized
+  return sanitizeRepoVisibilityUpdates(sanitized)
 }

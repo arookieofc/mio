@@ -15,10 +15,6 @@ const indexedDirectories = new BoundedMap<string, { stamp: string; writtenAt: nu
   maxEntries: 64
 })
 
-export function clearRepoPackIndexMaintenanceCache(): void {
-  indexedDirectories.clear()
-}
-
 export function isUnsetGitConfigError(error: unknown): boolean {
   return typeof error === 'object' && error !== null && 'code' in error && error.code === 1
 }

@@ -7,8 +7,6 @@ import type {
 import type { Repo } from '../../shared/repository/repo-types'
 import {
   getRuntimePathBasename,
-  isPathInsideOrEqual,
-  isRuntimePathAbsolute,
   normalizeRuntimePathForComparison,
   relativePathInsideRoot,
   resolveRuntimePath
@@ -40,13 +38,6 @@ type FolderScope = {
   name: string
   folderPath: string
   parentRelativePath: string | null
-}
-
-function canonicalizeImportPath(path: string): string | null {
-  if (!isRuntimePathAbsolute(path)) {
-    return null
-  }
-  return resolveRuntimePath(path, path)
 }
 
 function trimPathSeparators(path: string): string {
@@ -280,44 +271,6 @@ export function resolveNestedRepoSelection(args: {
       // Scan-derived imports cannot admit paths outside their selected parent.
       rejectedPaths.push(repoPath)
     }
-  }
-
-  return { selectedPaths, rejectedPaths }
-}
-
-export function resolveNestedRepoImportPaths(args: {
-  parentPath: string
-  projectPaths: readonly string[]
-}): ResolvedNestedRepoSelection {
-  const selectedPaths: string[] = []
-  const rejectedPaths: string[] = []
-  const seen = new Set<string>()
-  const canonicalParentPath = canonicalizeImportPath(args.parentPath)
-
-  if (!canonicalParentPath) {
-    return { selectedPaths, rejectedPaths: [...args.projectPaths] }
-  }
-  const normalizedParentPath = normalizeRuntimePathForComparison(canonicalParentPath)
-
-  for (const repoPath of args.projectPaths) {
-    const canonicalRepoPath = canonicalizeImportPath(repoPath)
-    const normalizedPath = canonicalRepoPath
-      ? normalizeRuntimePathForComparison(canonicalRepoPath)
-      : normalizeRuntimePathForComparison(repoPath)
-    if (seen.has(normalizedPath)) {
-      continue
-    }
-    seen.add(normalizedPath)
-    if (
-      !canonicalRepoPath ||
-      normalizedPath === normalizedParentPath ||
-      !isPathInsideOrEqual(canonicalParentPath, canonicalRepoPath)
-    ) {
-      // Partial selections after stopped scans still need parent-boundary validation without rescanning.
-      rejectedPaths.push(repoPath)
-      continue
-    }
-    selectedPaths.push(canonicalRepoPath)
   }
 
   return { selectedPaths, rejectedPaths }

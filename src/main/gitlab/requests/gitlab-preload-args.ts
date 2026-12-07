@@ -1,4 +1,4 @@
-import type { GitLabMRInvolvement, MRListState } from '../../../shared/gitlab/gitlab-types'
+import type { MRListState } from '../../../shared/gitlab/gitlab-types'
 
 export type GitLabIssueListState = 'opened' | 'closed' | 'all'
 
@@ -17,27 +17,11 @@ export function normalizeGitLabMRListState(value: unknown): MRListState {
   return value === 'merged' || value === 'closed' || value === 'all' ? value : 'opened'
 }
 
-export function normalizeGitLabMRInvolvement(value: unknown): GitLabMRInvolvement | undefined {
-  return value === 'authored' || value === 'reviewing' ? value : undefined
-}
-
 export function normalizeGitLabIssueListState(value: unknown): GitLabIssueListState {
   return value === 'closed' || value === 'all' ? value : 'opened'
 }
 
 // RPC/SSH callers bypass renderer limits; bound search bytes at this boundary too.
-const GITLAB_SEARCH_QUERY_MAX_BYTES = 2048
-
-export function normalizeGitLabSearchQuery(value: unknown): string | undefined {
-  if (typeof value !== 'string') {
-    return undefined
-  }
-  const trimmed = value.trim()
-  if (!trimmed) {
-    return undefined
-  }
-  return Buffer.byteLength(trimmed, 'utf8') > GITLAB_SEARCH_QUERY_MAX_BYTES ? undefined : trimmed
-}
 
 export function normalizeGitLabIssueAssignee(value: unknown): '@me' | undefined {
   // Accept only the renderer-supported assignment filter, not arbitrary CLI flags.

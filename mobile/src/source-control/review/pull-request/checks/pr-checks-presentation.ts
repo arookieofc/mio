@@ -105,17 +105,6 @@ export function summarizePRChecks(checks: readonly PRCheckDetail[], t: Translate
   }
 }
 
-/** An unreadable checks reply is not an absent one, so the header must not read "No checks". */
-export function prChecksSummaryLabel(
-  summary: PRChecksSummary,
-  checksError: string | null,
-  t: Translate
-): string {
-  return checksError === null
-    ? summary.label
-    : t('pullRequest.prChecksPresentation.unavailable', 'Checks unavailable')
-}
-
 export function checkOutcomeToken(outcome: CheckPresentationOutcome | 'none'): MobileStatusToken {
   switch (outcome) {
     case 'success':

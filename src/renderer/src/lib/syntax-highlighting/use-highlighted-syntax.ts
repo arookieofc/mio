@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useReducer, useRef, useState } from 'react'
+import { useLatestRefEffectAlways } from '@/hooks/useLatestRef'
 import {
   createIncrementalSyntaxTokenizer,
   type SyntaxProgress
@@ -109,9 +110,7 @@ export function useHighlightedSyntax(code: string, language: string): SyntaxProg
   }, [source, started, tokenize])
 
   const latest = useRef({ language, source, progress })
-  useEffect(() => {
-    latest.current = { language, source, progress }
-  })
+  useLatestRefEffectAlways(latest, { language, source, progress })
   // Why: remembered on unmount, not on every streamed chunk, which would fill the cache with prefixes.
   useEffect(
     () => () => {

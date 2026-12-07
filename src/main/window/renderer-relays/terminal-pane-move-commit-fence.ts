@@ -19,22 +19,6 @@ export type RelayedPaneMove = {
 /** Client moves a window is still carrying out, by the new tab's id. */
 const relayedPaneMoves = new Map<string, RelayedPaneMove>()
 
-/** Fences the new tab's id for one move; null while another move still holds it. */
-export function holdRelayedPaneMove(
-  targetTabId: string,
-  relayed: RelayedPaneMove
-): (() => void) | null {
-  if (relayedPaneMoves.has(targetTabId)) {
-    return null
-  }
-  relayedPaneMoves.set(targetTabId, relayed)
-  return () => {
-    if (relayedPaneMoves.get(targetTabId) === relayed) {
-      relayedPaneMoves.delete(targetTabId)
-    }
-  }
-}
-
 /**
  * Commits a window's pane move. A move a client asked for commits nothing once the client was told
  * it timed out, and a committed one answers the client at once, so the client never hears a refusal

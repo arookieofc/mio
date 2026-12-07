@@ -1,4 +1,5 @@
 import { useSyncExternalStore, type SetStateAction } from 'react'
+import { createVoidListenerSubscription } from '../../../../../../src/shared/events/listener-set'
 import type { AgentJournalSkillRef } from '../../../../../../src/shared/agent-session/journal/agent-session-journal-types'
 import { appendReturnedDraftText } from '../../../../../../src/shared/native-chat/input/drafts/returned-draft-text'
 import {
@@ -109,12 +110,7 @@ export function readMobileNativeChatPickedSkills(draftKey: string): AgentJournal
   return [...readMobileNativeChatDraftInputs(draftKey).skills]
 }
 
-function subscribe(listener: () => void): () => void {
-  listeners.add(listener)
-  return () => {
-    listeners.delete(listener)
-  }
-}
+const subscribe = createVoidListenerSubscription(listeners)
 
 function writeDraft(
   target: string | MobileNativeChatDraftDestination,

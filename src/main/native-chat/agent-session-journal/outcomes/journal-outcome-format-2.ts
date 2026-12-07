@@ -2,12 +2,7 @@ import { z } from 'zod'
 import { lazyZodSchema } from '../../../../shared/schema/lazy-zod-schema'
 import type { JournalReducerState } from '../projection/journal-reducer'
 import { admitOutcomeFormat1, type AdmittedOutcome } from './journal-outcome-format-1'
-import {
-  strictStorage,
-  storageVerdict,
-  type StorageDeclaresAll,
-  type UndeclaredStorageKeys
-} from '../durable-rows/journal-storage-strict'
+import { strictStorage, storageVerdict } from '../durable-rows/journal-storage-strict'
 
 export const JOURNAL_OUTCOME_FORMAT_2 = 2
 const ordinal = lazyZodSchema(() => z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER))
@@ -95,18 +90,3 @@ export function decodeNativeOutcome(
     }
   }
 }
-
-export type OutcomeFormat2DeclaresNativeKeys = [
-  StorageDeclaresAll<
-    UndeclaredStorageKeys<
-      JournalReducerState['inputEntries'] extends Map<string, infer V> ? V : never,
-      z.output<typeof inputEntrySchema>
-    >
-  >,
-  StorageDeclaresAll<
-    UndeclaredStorageKeys<
-      JournalReducerState['inputCards'] extends Map<string, infer V> ? V : never,
-      z.output<typeof inputCardSchema>
-    >
-  >
-]

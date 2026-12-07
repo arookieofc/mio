@@ -1,3 +1,4 @@
+import { pruneExpiredMapEntries } from '../../../../../../shared/cache/expiring-map'
 import type { RuntimeClientEvent } from '../../../../../../shared/remote-runtime/session-graph/runtime-client-events'
 
 type HostSleepPhase = Extract<RuntimeClientEvent, { type: 'worktreeTerminalSleepState' }>['phase']
@@ -14,11 +15,7 @@ const hostSleepPhaseByPtyId = new Map<
 const HOST_SLEEP_PHASE_GRACE_MS = 60_000
 
 function pruneHostSleepPhases(now = Date.now()): void {
-  for (const [key, state] of hostSleepPhaseByPtyId) {
-    if (state.expiresAt <= now) {
-      hostSleepPhaseByPtyId.delete(key)
-    }
-  }
+  pruneExpiredMapEntries(hostSleepPhaseByPtyId, now)
 }
 
 export function shouldApplyHostSleepPhase(

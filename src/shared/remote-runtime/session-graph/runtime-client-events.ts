@@ -57,6 +57,19 @@ export type RuntimeClientEvent =
   | SidebarInputsChangedEvent
   // Paired clients lack ssh:state-changed IPC; publish host SSH transitions so their reconnect overlays update (STA-1468).
   | { type: 'sshStateChanged'; targetId: string; state: SshConnectionState }
+  /** An interactive SSH auth prompt opened on the host; the secret never enters events — replies travel by ssh.submitCredential. */
+  | {
+      type: 'sshCredentialRequest'
+      requestId: string
+      targetId: string
+      kind: 'passphrase' | 'password' | 'keyboard-interactive'
+      detail: string
+      echo?: boolean
+    }
+  /** The prompt settled by any client or timed out; every listener dismisses its copy. */
+  | { type: 'sshCredentialResolved'; requestId: string }
+  /** A target was removed; paired clients drop its state, credential prompts and reconnect overlays. */
+  | { type: 'sshTargetRemoved'; targetId: string }
   | {
       type: 'worktreeTerminalSleepState'
       worktreeId: string
@@ -112,6 +125,14 @@ export type RuntimeClientEventStreamMessage =
         nativeChatCiResultLines?: boolean
         repos?: unknown[]
         sshStates?: { targetId: string; state: SshConnectionState }[]
+        /** Prompts already open when this subscriber attached; absent on hosts predating credential events. */
+        sshCredentialRequests?: {
+          requestId: string
+          targetId: string
+          kind: 'passphrase' | 'password' | 'keyboard-interactive'
+          detail: string
+          echo?: boolean
+        }[]
       }
     })
   | RuntimeClientEvent

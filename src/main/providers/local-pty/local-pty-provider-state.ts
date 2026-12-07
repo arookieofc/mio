@@ -145,7 +145,3 @@ export function getLoadGeneration(): number {
 export function advanceLoadGeneration(): number {
   return ++loadGeneration
 }
-
-export function resetLoadGeneration(): void {
-  loadGeneration = 0
-}

@@ -1,4 +1,5 @@
-import { useLayoutEffect, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
+import { useLatestLayoutRef } from '@/hooks/useLatestRef'
 import { toast } from 'sonner'
 import {
   createOsFileDropSequence,
@@ -24,10 +25,7 @@ export function useNewWorkspaceComposerFileDrop(args: Args) {
   const [sequence] = useState(createOsFileDropSequence)
   const mounted = useMountedRef()
   const identity = JSON.stringify([args.projectPath, args.hostId, args.connectionId])
-  const identityRef = useRef(identity)
-  useLayoutEffect(() => {
-    identityRef.current = identity
-  }, [identity])
+  const identityRef = useLatestLayoutRef(identity)
   return useOsFileDropOwner(ownerRef, {
     consumer: 'agent',
     sequence,

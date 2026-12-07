@@ -1,3 +1,4 @@
+import { errorMessage } from '../../../shared/errors/error-message'
 import type {
   MioProfileCloudSummary,
   MioProfileListState
@@ -163,8 +164,4 @@ function revokeInBackground(config: MioCloudAuthConfig, session: MioCloudSession
   void Promise.resolve()
     .then(() => revokeMioCloudSession(config, session))
     .catch(() => console.warn('[mio-account] Could not revoke an unused sign-in'))
-}
-
-function errorMessage(error: unknown): string {
-  return error instanceof Error ? error.message : String(error)
 }

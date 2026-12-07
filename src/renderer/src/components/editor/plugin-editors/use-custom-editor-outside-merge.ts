@@ -1,4 +1,5 @@
-import { useEffect, useLayoutEffect, useRef } from 'react'
+import { useEffect, useRef } from 'react'
+import { useLatestLayoutRefEffectAlways } from '@/hooks/useLatestRef'
 import { create } from 'zustand'
 import { getConnectionIdForFile } from '@/lib/workspace/ownership/connection-context'
 import { editorTabFileAccess } from '@/lib/files/access/local-file-access'
@@ -165,9 +166,7 @@ export function useCustomEditorOutsideMerge(
   content: string
 ): void {
   const contentRef = useRef(content)
-  useLayoutEffect(() => {
-    contentRef.current = content
-  })
+  useLatestLayoutRefEffectAlways(contentRef, content)
   const clean = useAppStore((state) =>
     fileId === undefined
       ? false

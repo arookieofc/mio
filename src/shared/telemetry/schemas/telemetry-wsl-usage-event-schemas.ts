@@ -3,20 +3,6 @@ import { lazyZodSchema } from '../../schema/lazy-zod-schema'
 
 // Counts only ever leave as these buckets, so a payload can't single out an install by an exact tally.
 export const WSL_USAGE_COUNT_BUCKETS = ['0', '1', '2-5', '6-20', '21+'] as const
-export type WslUsageCountBucket = (typeof WSL_USAGE_COUNT_BUCKETS)[number]
-
-export function bucketWslUsageCount(count: number): WslUsageCountBucket {
-  if (count <= 0) {
-    return '0'
-  }
-  if (count === 1) {
-    return '1'
-  }
-  if (count <= 5) {
-    return '2-5'
-  }
-  return count <= 20 ? '6-20' : '21+'
-}
 
 const countBucketSchema = lazyZodSchema(() => z.enum(WSL_USAGE_COUNT_BUCKETS))
 
@@ -58,5 +44,3 @@ export const wslUsageSnapshotSchema = lazyZodSchema(() =>
     })
     .strict()
 )
-
-export type WslUsageSnapshotProps = z.infer<typeof wslUsageSnapshotSchema>

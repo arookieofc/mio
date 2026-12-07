@@ -3,9 +3,12 @@ import type {
   TerminalPaneLayoutNode
 } from '../../../../shared/workspace-layout/terminal-tab-types'
 import {
+  countTerminalLayoutLeaves,
   insertLeafBeside,
   removeLayoutLeaf
 } from '../../../../shared/workspace-layout/terminal-topology/terminal-pane-tree'
+
+export { countTerminalLayoutLeaves }
 
 /** Persist headless splits so snapshot rebuilds cannot collapse them to a stale single pane. */
 export function buildHeadlessTerminalSplitLayout(
@@ -40,14 +43,4 @@ export function buildHeadlessTerminalSplitLayout(
       [args.leafId]: args.ptyId
     }
   }
-}
-
-export function countTerminalLayoutLeaves(node: TerminalPaneLayoutNode | null | undefined): number {
-  if (!node) {
-    return 0
-  }
-  if (node.type === 'leaf') {
-    return 1
-  }
-  return countTerminalLayoutLeaves(node.first) + countTerminalLayoutLeaves(node.second)
 }

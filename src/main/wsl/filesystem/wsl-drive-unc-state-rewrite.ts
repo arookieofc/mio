@@ -126,15 +126,6 @@ function isStateField(field: string): field is keyof PersistedState {
   return Object.hasOwn(WSL_DRIVE_UNC_STATE_DISPOSITIONS, field)
 }
 
-/** Every converted worktree id the rewritten fields name, old to new. */
-/** The folders whose bare paths a conversion of this scope rewrites. */
-export function wslDriveUncRewriteRoots(
-  saved: PersistedState,
-  scope: WslDriveUncStateScope
-): string[] {
-  return collectRewriteRoots(saved, scope).roots
-}
-
 function collectRewriteRoots(
   saved: PersistedState,
   scope: WslDriveUncStateScope

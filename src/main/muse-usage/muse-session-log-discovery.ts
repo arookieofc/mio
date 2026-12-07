@@ -1,6 +1,7 @@
 import { readdir } from 'node:fs/promises'
 import { join } from 'node:path'
 import { resolveMuseSessionsDir } from '../../shared/agent-hook-listener/providers/muse/muse-session-log'
+import { isMissingPathError } from '../../shared/filesystem/missing-path-error'
 
 const YEAR_DIR = /^\d{4}$/
 const MONTH_OR_DAY_DIR = /^\d{2}$/
@@ -14,10 +15,6 @@ export type MuseSessionLogRef = {
   /** Roll subagent usage into its top-level session. */
   sessionId: string
   isSubagent: boolean
-}
-
-function isMissingPathError(error: unknown): boolean {
-  return error instanceof Error && 'code' in error && error.code === 'ENOENT'
 }
 
 async function listSubdirectories(

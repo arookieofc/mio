@@ -1,4 +1,5 @@
 // #15036: retry transient contention, but missing wal-index is structural; opaque driver text must not conflate them.
+import { errorMessage as errorText } from '../../shared/errors/error-message'
 
 /** Primary result codes; extended codes pack the primary code in the low byte. */
 const SQLITE_BUSY = 5
@@ -28,10 +29,6 @@ export function isSqliteCorruption(error: unknown): boolean {
   }
   const errcode = primaryErrcode(error)
   return errcode === SQLITE_CORRUPT || errcode === SQLITE_NOTADB
-}
-
-function errorText(error: unknown): string {
-  return error instanceof Error ? error.message : String(error)
 }
 
 /** Transient contention may succeed on retry; never persist it as permanent failure. */

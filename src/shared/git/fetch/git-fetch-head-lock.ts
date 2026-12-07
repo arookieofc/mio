@@ -12,12 +12,8 @@ import {
   isWslUncPath,
   toWindowsWslDrivePath
 } from '../../file-access/wsl-paths'
+import { createAbortError as abortError } from '../../errors/abort-error'
 
-function abortError(): Error {
-  const error = new Error('The operation was aborted.')
-  error.name = 'AbortError'
-  return error
-}
 type GitFetchHeadCommand = { needsLock: boolean; cwd: string; gitDir?: string }
 
 export function resolveGitFetchHeadCommand(

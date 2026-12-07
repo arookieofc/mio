@@ -2,6 +2,8 @@ import type {
   ProviderRateLimits,
   UsageReadingAccount
 } from '../../../shared/agent-usage/rate-limits/rate-limit-types'
+import '../../../shared/errors/error-message'
+export { errorMessage as toErrorMessage } from '../../../shared/errors/error-message'
 import type { ZcodePlanSite } from '../../../shared/agent-accounts/usage-credentials/zcode-plan-sites'
 import type { ClaudeRuntimeAuthPreparation } from '../../claude-accounts/runtime-auth/runtime-auth-types'
 import type { ClaudeAccountSelectionTarget } from '../../claude-accounts/selection/runtime-selection'
@@ -135,10 +137,6 @@ export function isSystemDefaultClaudeAuth(
   }
   const provenance = authPreparation?.provenance
   return provenance === 'system' || Boolean(provenance?.endsWith(':system'))
-}
-
-export function toErrorMessage(error: unknown): string {
-  return error instanceof Error ? error.message : String(error)
 }
 
 export function normalizeClaudeConfigDir(dir: string | null | undefined): string | null {

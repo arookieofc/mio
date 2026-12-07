@@ -1,3 +1,5 @@
+import { createListenerSubscription } from '../../../../shared/events/listener-set'
+
 /**
  * Which share each drive letter maps to, as main last answered, for the move's entry points. Render
  * reads only the stored answer; an effect refreshes it, so a menu opened again shows its item at
@@ -15,10 +17,7 @@ let entries: ReadonlyMap<string, Entry> = new Map()
 const listeners = new Set<() => void>()
 const inFlight = new Set<string>()
 
-function subscribe(listener: () => void): () => void {
-  listeners.add(listener)
-  return () => listeners.delete(listener)
-}
+const subscribe = createListenerSubscription(listeners)
 
 const snapshot = (): ReadonlyMap<string, Entry> => entries
 

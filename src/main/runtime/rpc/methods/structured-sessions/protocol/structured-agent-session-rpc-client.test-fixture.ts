@@ -11,13 +11,6 @@ export const STRUCTURED_CLIENT = {
     AGENT_SESSION_PENDING_SEND_RESULT_RUNTIME_CAPABILITY
   ]
 }
-export const STRUCTURED_MOBILE_CLIENT = {
-  clientKind: 'mobile' as const,
-  clientCapabilities: [
-    STRUCTURED_AGENT_SESSION_RUNTIME_CAPABILITY,
-    AGENT_SESSION_PENDING_SEND_RESULT_RUNTIME_CAPABILITY
-  ]
-}
 
 export const SESSION = 'session-alpha'
 export const FINGERPRINT = 'f'.repeat(64)

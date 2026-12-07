@@ -1,8 +1,5 @@
+import { isRecord } from '../../../shared/validation/is-record'
 import type { ProviderRelayAckFloor } from '../../provider-relay/relayed-provider-output'
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-}
 
 function scopeOf(frame: Record<string, unknown>): string {
   return `${String(frame.session_id ?? '')}/${String(frame.parent_tool_use_id ?? '')}`

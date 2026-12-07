@@ -1,10 +1,4 @@
-import { writeStartupDiagnosticLine } from '../startup/diagnostics/startup-diagnostics'
-
 export const MAIN_THREAD_DIAGNOSTICS_ENV = 'MIO_MAIN_THREAD_DIAGNOSTICS'
-
-// Match the startup probe's 25ms sampling interval for comparable stall windows.
-const TICK_MS = 25
-const REPORT_EVERY_MS = 5_000
 
 export function isMainThreadDiagnosticsEnabled(env: NodeJS.ProcessEnv = process.env): boolean {
   return env[MAIN_THREAD_DIAGNOSTICS_ENV] === '1'
@@ -85,77 +79,4 @@ export function recordSubprocessSpawn(
   } else {
     spawnStatsByCommand.set(key, { count: 1, blockMsTotal: blockMs, blockMsMax: blockMs })
   }
-}
-
-export function drainSubprocessSpawnStats(): Record<string, SubprocessSpawnStats> {
-  const drained: Record<string, SubprocessSpawnStats> = {}
-  for (const [key, stats] of spawnStatsByCommand) {
-    drained[key] = {
-      count: stats.count,
-      blockMsTotal: Math.round(stats.blockMsTotal * 100) / 100,
-      blockMsMax: Math.round(stats.blockMsMax * 100) / 100
-    }
-  }
-  spawnStatsByCommand.clear()
-  return drained
-}
-
-/** Correlate process activity with stall windows and captured macOS diagnostics. */
-export function writeMainThreadDiagnosticMarker(marker: string): void {
-  if (!isMainThreadDiagnosticsEnabled()) {
-    return
-  }
-  writeStartupDiagnosticLine(
-    `[main-thread] ${JSON.stringify({ marker, t: Math.round(performance.now()) })}`
-  )
-}
-
-export type MainThreadChurnProbeOptions = {
-  /** Extra counters folded into each report line, sampled once per window. */
-  extraStats?: () => Record<string, unknown>
-}
-
-/** Unlike the startup probe, report steady-state stalls and subprocess costs throughout the session. */
-export function startMainThreadChurnProbe(options: MainThreadChurnProbeOptions = {}): void {
-  if (!isMainThreadDiagnosticsEnabled()) {
-    return
-  }
-  let last = performance.now()
-  let lastReport = last
-  let windowMaxGapMs = 0
-  let gapsOver50Ms = 0
-  let gapsOver250Ms = 0
-  const timer = setInterval(() => {
-    const now = performance.now()
-    const gap = now - last - TICK_MS
-    last = now
-    if (gap > windowMaxGapMs) {
-      windowMaxGapMs = gap
-    }
-    if (gap > 50) {
-      gapsOver50Ms++
-    }
-    if (gap > 250) {
-      gapsOver250Ms++
-    }
-    if (now - lastReport < REPORT_EVERY_MS) {
-      return
-    }
-    lastReport = now
-    const spawns = drainSubprocessSpawnStats()
-    const report = {
-      t: Math.round(now),
-      maxGapMs: Math.max(0, Math.round(windowMaxGapMs)),
-      gapsOver50Ms,
-      gapsOver250Ms,
-      spawnCount: Object.values(spawns).reduce((sum, s) => sum + s.count, 0),
-      spawns,
-      ...options.extraStats?.()
-    }
-    windowMaxGapMs = 0
-    gapsOver50Ms = 0
-    gapsOver250Ms = 0
-    writeStartupDiagnosticLine(`[main-thread] ${JSON.stringify(report)}`)
-  }, TICK_MS)
-  timer.unref?.()
 }

@@ -1,4 +1,5 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { useLatestLayoutRefEffectAlways } from '@/hooks/useLatestRef'
 import type { AutomationRun } from '../../../../../shared/automations/history/automation-run'
 import { automationActionAvailability } from '../hosts/automation-captured-owner'
 import { readFullAutomationRun } from '../hosts/automation-scoped-list-client'
@@ -42,9 +43,7 @@ export function useFullAutomationRun(
         ])
       : null
   const latest = useRef({ authority, expectedOwner })
-  useLayoutEffect(() => {
-    latest.current = { authority, expectedOwner }
-  })
+  useLatestLayoutRefEffectAlways(latest, { authority, expectedOwner })
   const [full, setFull] = useState<{ key: string; run: AutomationRun } | null>(null)
   const [failedKey, setFailedKey] = useState<string | null>(null)
   const [attempt, setAttempt] = useState(0)

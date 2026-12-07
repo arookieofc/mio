@@ -1,3 +1,4 @@
+import { createListenerSubscription } from '../../../../../../shared/events/listener-set'
 import {
   recordDraft,
   replaceRecordEntries,
@@ -56,10 +57,7 @@ export function createAgentStatusRuntime(
   let committing = 0
   let notifying = false
   let batchedPaneKeys: Set<string> | null = null
-  const subscribeAgentStatusChanges = (listener: AgentStatusChangeListener): (() => void) => {
-    listeners.add(listener)
-    return () => listeners.delete(listener)
-  }
+  const subscribeAgentStatusChanges = createListenerSubscription(listeners)
   const flushChanges = (): void => {
     if (committing || notifying) {
       return

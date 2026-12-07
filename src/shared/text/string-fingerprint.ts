@@ -25,7 +25,7 @@ export type StringListFingerprinter = {
   digest: () => string
 }
 
-/** Incremental counterpart to `fingerprintStringList`, avoiding an intermediate string array. */
+/** Incremental string-list fingerprinting without an intermediate string array. */
 export function createStringListFingerprinter(): StringListFingerprinter {
   // Store 32-bit unsigned hashes in a typed array and mix in locals so V8 never boxes HeapNumbers into closure slots.
   const hashes = new Uint32Array(2)
@@ -53,12 +53,4 @@ export function createStringListFingerprinter(): StringListFingerprinter {
       return `${count}:${totalChars}:${hashes[0].toString(16).padStart(8, '0')}${hashes[1].toString(16).padStart(8, '0')}`
     }
   }
-}
-
-export function fingerprintStringList(values: readonly string[]): string {
-  const fingerprinter = createStringListFingerprinter()
-  for (let i = 0; i < values.length; i += 1) {
-    fingerprinter.push(values[i])
-  }
-  return fingerprinter.digest()
 }

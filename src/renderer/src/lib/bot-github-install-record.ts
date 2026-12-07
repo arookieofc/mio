@@ -1,3 +1,5 @@
+import { createListenerSubscription } from '../../../shared/events/listener-set'
+
 // The one "Add <bot> to GitHub" in progress: which bot, whether it shows as the dialog or the pill, and
 // what the owner had before going to GitHub's page. The dialog and the pill both render from it, so
 // minimizing closes the dialog for real; a wait still pending survives a restart.
@@ -74,10 +76,7 @@ export function readGitHubInstallRecord(): GitHubInstallRecord | null {
   return record
 }
 
-function subscribe(listener: () => void): () => void {
-  listeners.add(listener)
-  return () => listeners.delete(listener)
-}
+const subscribe = createListenerSubscription(listeners)
 
 export function useGitHubInstallRecord(): GitHubInstallRecord | null {
   return useSyncExternalStore(subscribe, readGitHubInstallRecord)

@@ -1,5 +1,4 @@
 import type { GitHubWorkItem } from '../../../../../../shared/github/work-items/work-item-types'
-import type { GitHubAssignableUser } from '../../../../../../shared/github/pull-requests/pull-request-types'
 import type { Repo } from '../../../../../../shared/repository/repo-types'
 import type { TaskSourceContext } from '../../../../../../shared/work-items/task-source-context'
 import React, { useState, useMemo, useRef, useCallback } from 'react'
@@ -8,9 +7,9 @@ import { useShallow } from 'zustand/react/shallow'
 import { getGitHubRepoRoutingTarget } from '@/lib/work-items/github/github-source-runtime-context'
 import { useRepoAssigneesBySlug } from '@/lib/work-items/github/useGitHubSlugMetadata'
 import {
-  getGitHubPRReviewerQueryState,
-  filterGitHubPRReviewerCandidates
-} from '@/components/github/github-pr-reviewer-candidate-filter'
+  useGitHubPRReviewerDraft,
+  useGitHubPRReviewerOptions
+} from '@/components/github/github-pr-reviewer-picker-state'
 import { useTranslate } from '@/i18n/use-translate'
 import {
   getGitHubPRPrimaryReviewer,
@@ -42,23 +41,20 @@ export function PRReviewCell({
   workItemMutation: TaskPageGitHubWorkItemMutationRunner
 }): React.JSX.Element {
   const t = useTranslate()
-  const [open, setOpen] = useState(false)
-  const [reviewerInput, setReviewerInput] = useState('')
-  const [localReviewRequests, setLocalReviewRequests] = useState<GitHubAssignableUser[]>(
-    () => item.reviewRequests ?? []
-  )
+  const {
+    hasReviewerMetadata,
+    localReviewRequests,
+    open,
+    reviewerInput,
+    reviewerSeedUsers,
+    setLocalReviewRequests,
+    setOpen,
+    setReviewerInput,
+    setSubmitting,
+    submitting
+  } = useGitHubPRReviewerDraft(item)
   const [reviewerPickerSide, setReviewerPickerSide] = useState<'top' | 'bottom'>('bottom')
   const [reviewerPickerMaxHeight, setReviewerPickerMaxHeight] = useState<number | null>(null)
-  const [reviewRequestsSource, setReviewRequestsSource] = useState(() => ({
-    itemId: item.id,
-    repoId: item.repoId,
-    reviewRequests: item.reviewRequests
-  }))
-  const [activeReviewerCursor, setActiveReviewerCursor] = useState({
-    resetKey: '',
-    index: 0
-  })
-  const [submitting, setSubmitting] = useState(false)
   const ownerTarget = useAppStore(
     useShallow((s) => getGitHubRepoRoutingTarget(s, repo?.id ?? null, sourceContext))
   )
@@ -83,46 +79,6 @@ export function PRReviewCell({
     [cancelReviewerInputFocusFrame]
   )
 
-  // Why: reviewer edits are optimistic, but item switches/refetches must clear stale local requests before paint (a passive Effect leaves one stale frame).
-  if (
-    reviewRequestsSource.itemId !== item.id ||
-    reviewRequestsSource.repoId !== item.repoId ||
-    reviewRequestsSource.reviewRequests !== item.reviewRequests
-  ) {
-    setReviewRequestsSource({
-      itemId: item.id,
-      repoId: item.repoId,
-      reviewRequests: item.reviewRequests
-    })
-    setLocalReviewRequests(item.reviewRequests ?? [])
-  }
-  const reviewerSeedUsers = useMemo<GitHubAssignableUser[]>(() => {
-    const byLogin = new Map<string, GitHubAssignableUser>()
-    const add = (user: GitHubAssignableUser): void => {
-      if (!user.login) {
-        return
-      }
-      byLogin.set(user.login.toLowerCase(), user)
-    }
-    for (const user of localReviewRequests) {
-      add(user)
-    }
-    for (const review of item.latestReviews ?? []) {
-      add({
-        login: review.login,
-        name: null,
-        avatarUrl: review.avatarUrl ?? ''
-      })
-    }
-    if (item.author) {
-      add({
-        login: item.author,
-        name: null,
-        avatarUrl: ''
-      })
-    }
-    return Array.from(byLogin.values())
-  }, [item.author, item.latestReviews, localReviewRequests])
   const reviewRepo = useMemo(() => resolveTaskPullRequestRepo(item), [item])
   const reviewerMetadata = useRepoAssigneesBySlug(
     open && reviewRepo ? reviewRepo.owner : null,
@@ -131,87 +87,23 @@ export function PRReviewCell({
     ownerTarget,
     reviewRepo?.host
   )
-  const authorLogin = item.author?.toLowerCase() ?? null
-  const reviewerCandidates = useMemo(
-    () =>
-      mergeReviewerSuggestions(reviewerMetadata.data, reviewerSeedUsers).filter(
-        (user) => user.login.toLowerCase() !== authorLogin
-      ),
-    [authorLogin, reviewerMetadata.data, reviewerSeedUsers]
-  )
-  const reviewerCandidatesByLogin = useMemo(
-    () => new Map(reviewerCandidates.map((user) => [user.login.toLowerCase(), user])),
-    [reviewerCandidates]
-  )
-  const selectedReviewerLogins = useMemo(
-    () =>
-      new Set(
-        localReviewRequests.map((reviewer) => reviewer.login.trim().toLowerCase()).filter(Boolean)
-      ),
-    [localReviewRequests]
-  )
-  const reviewerQueryState = useMemo(
-    () => getGitHubPRReviewerQueryState(reviewerInput),
-    [reviewerInput]
-  )
-  const reviewerQuery = reviewerQueryState.query
-  const filteredReviewerCandidates = useMemo(
-    () =>
-      filterGitHubPRReviewerCandidates({
-        candidates: reviewerCandidates,
-        queryState: reviewerQueryState
-      }),
-    [reviewerCandidates, reviewerQueryState]
-  )
-  const suggestedReviewerRows = useMemo(
-    () =>
-      reviewerQuery.length === 0 && !reviewerQueryState.isTooLarge
-        ? reviewerSeedUsers
-            .filter((user) => !selectedReviewerLogins.has(user.login.toLowerCase()))
-            .filter((user) => user.login.toLowerCase() !== authorLogin)
-            .map((user) => reviewerCandidatesByLogin.get(user.login.toLowerCase()) ?? user)
-            .slice(0, 1)
-        : [],
-    [
-      authorLogin,
-      reviewerCandidatesByLogin,
-      reviewerQuery.length,
-      reviewerQueryState.isTooLarge,
-      reviewerSeedUsers,
-      selectedReviewerLogins
-    ]
-  )
-  const everyoneElseReviewerRows = useMemo(() => {
-    const suggestedLogins = new Set(suggestedReviewerRows.map((user) => user.login.toLowerCase()))
-    return filteredReviewerCandidates.filter(
-      (user) => !suggestedLogins.has(user.login.toLowerCase())
-    )
-  }, [filteredReviewerCandidates, suggestedReviewerRows])
-  const actionableReviewerRows = useMemo(
-    () => [...suggestedReviewerRows, ...everyoneElseReviewerRows],
-    [everyoneElseReviewerRows, suggestedReviewerRows]
-  )
-  const reviewerCursorResetKey = `${reviewerQuery}\u0000${actionableReviewerRows.length}`
-  if (activeReviewerCursor.resetKey !== reviewerCursorResetKey) {
-    setActiveReviewerCursor({
-      resetKey: reviewerCursorResetKey,
-      index: 0
-    })
-  }
-  const activeReviewerIndex =
-    activeReviewerCursor.resetKey === reviewerCursorResetKey ? activeReviewerCursor.index : 0
-  const setActiveReviewerIndex = useCallback(
-    (nextIndex: number | ((current: number) => number)): void => {
-      setActiveReviewerCursor((current) => {
-        const currentIndex = current.resetKey === reviewerCursorResetKey ? current.index : 0
-        return {
-          resetKey: reviewerCursorResetKey,
-          index: typeof nextIndex === 'function' ? nextIndex(currentIndex) : nextIndex
-        }
-      })
-    },
-    [reviewerCursorResetKey]
-  )
+  const {
+    actionableReviewerRows,
+    activeReviewerIndex,
+    everyoneElseReviewerRows,
+    filteredReviewerCandidates,
+    reviewerCandidates,
+    selectedReviewerLogins,
+    setActiveReviewerIndex,
+    suggestedReviewerRows
+  } = useGitHubPRReviewerOptions({
+    author: item.author,
+    localReviewRequests,
+    mergeSuggestions: mergeReviewerSuggestions,
+    metadataUsers: reviewerMetadata.data,
+    reviewerInput,
+    reviewerSeedUsers
+  })
   if (item.type !== 'pr') {
     return (
       <span className="text-[11px] text-muted-foreground">
@@ -226,11 +118,6 @@ export function PRReviewCell({
   const primaryReviewer = getGitHubPRPrimaryReviewer(itemWithLocalReviewRequests)
   const reviewerRows = getGitHubPRReviewerRows(itemWithLocalReviewRequests)
   const extraReviewerCount = Math.max(0, reviewerRows.length - 1)
-  const hasReviewerMetadata =
-    item.reviewDecision !== undefined ||
-    localReviewRequests.length > 0 ||
-    item.reviewRequests !== undefined ||
-    item.latestReviews !== undefined
   const { handleRequestReview, requestReviewer } = createTaskPageGitHubReviewerActions({
     item,
     localReviewRequests,

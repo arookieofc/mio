@@ -1,4 +1,6 @@
+import { isRecord as isPlainRecord } from '../../validation/is-record'
 import { isWorkspaceKey, type WorkspaceKey } from '../../workspace/identity/workspace-scope'
+import { isNonEmptyString } from '../../text/non-empty-string'
 import type { CrossStoreWorkspaceLineage } from '../lineage-types'
 
 const ORIGINS: readonly unknown[] = ['orchestration', 'cli', 'manual']
@@ -9,14 +11,6 @@ const OPTIONAL_STRING_FIELDS = [
   'coordinatorHandle',
   'createdByTerminalHandle'
 ] as const
-
-function isPlainRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-}
-
-function isNonEmptyString(value: unknown): value is string {
-  return typeof value === 'string' && value.length > 0
-}
 
 /** Shape check only; fields a newer build added are allowed and kept. */
 export function isCrossStoreWorkspaceLineage(value: unknown): value is CrossStoreWorkspaceLineage {

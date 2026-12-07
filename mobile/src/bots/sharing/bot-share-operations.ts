@@ -2,15 +2,14 @@
 // whose Mio account publishes and lists its links.
 import * as z from 'zod'
 import { BotShareOutsidePickSchema } from '../../../../src/shared/bots/bot-share-skill-picks'
-import {
-  BOT_SHARE_ERRORS,
-  type BotShareErrorCode
-} from '../../../../src/shared/bots/bot-share-errors'
+import { BOT_SHARE_ERRORS, botShareErrorCode } from '../../../../src/shared/bots/bot-share-errors'
 import type { BotOwnedShare } from '../../../../src/shared/bots/bot-share-status'
 import { salvagingArray } from '../../../../src/shared/validation/zod-salvage'
 import { bindDeferredRpcOperation, defineRpcOperation } from '../../transport/rpc/rpc-operation'
 import { rpcResultVariant } from '../../transport/rpc/rpc-operation-result-reader'
 import type { RpcClient } from '../../transport/rpc/rpc-client-contract'
+
+export { botShareErrorCode }
 
 export const BOT_SHARE_FLAG_KINDS = [
   'secret',
@@ -238,14 +237,6 @@ export async function stopPhoneBotShare(
       await botShareStop.request(client, { shareId, ...(botId ? { botId } : {}) }, WRITE)
     )
   )
-}
-
-const CODES = Object.values(BOT_SHARE_ERRORS)
-
-/** The share code a failure carries, whichever host or wrapper it came through. */
-export function botShareErrorCode(cause: unknown): BotShareErrorCode | null {
-  const message = cause instanceof Error ? cause.message : ''
-  return CODES.find((code) => message.includes(code)) ?? null
 }
 
 export function isBotShareSignIn(cause: unknown): boolean {

@@ -1,5 +1,6 @@
 import { GitCapabilityCache } from '../../../../shared/git/commands/git-capability-cache'
 import { parseWslUncPath } from '../../../../shared/file-access/wsl-paths'
+import { setBoundedMapEntry } from '../../../../shared/collections/bounded-collection'
 import {
   isWslLinkedWorktreeGitRoutingCandidate,
   prepareWslLinkedWorktreeGitRouting
@@ -28,15 +29,12 @@ export function getLocalGitCapabilityCache(
   if (!cache) {
     cache = new GitCapabilityCache()
   }
-  localCapabilitiesByExecutionHost.delete(executionHost)
-  localCapabilitiesByExecutionHost.set(executionHost, cache)
-  while (localCapabilitiesByExecutionHost.size > MAX_LOCAL_GIT_CAPABILITY_HOSTS) {
-    const oldest = localCapabilitiesByExecutionHost.keys().next().value
-    if (oldest === undefined) {
-      break
-    }
-    localCapabilitiesByExecutionHost.delete(oldest)
-  }
+  setBoundedMapEntry(
+    localCapabilitiesByExecutionHost,
+    executionHost,
+    cache,
+    MAX_LOCAL_GIT_CAPABILITY_HOSTS
+  )
   return cache
 }
 

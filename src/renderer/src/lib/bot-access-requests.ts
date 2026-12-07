@@ -1,3 +1,5 @@
+import { createListenerSubscription } from '../../../shared/events/listener-set'
+
 // People asking the account's bots for access, as Mio Cloud lists them. The owner reviews a request
 // in the bot's People with access, which confirms first; the host's bots.access.decide adds the person.
 import { useSyncExternalStore } from 'react'
@@ -40,10 +42,7 @@ function publish(): void {
   listeners.forEach((listener) => listener())
 }
 
-function subscribe(listener: () => void): () => void {
-  listeners.add(listener)
-  return () => listeners.delete(listener)
-}
+const subscribe = createListenerSubscription(listeners)
 
 function openBotWhoCanAsk(botId: string): void {
   openBotSettings(botId, 'who-can-ask')

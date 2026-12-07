@@ -10,11 +10,3 @@ export type PdfExportFailureCode = keyof typeof PDF_EXPORT_FAILURE_COPY
 export type PdfExportResult =
   | { success: true; filePath: string }
   | { success: false; cancelled?: boolean; error?: string; errorCode?: string }
-
-export function pdfExportFailure(errorCode: PdfExportFailureCode): {
-  success: false
-  error: string
-  errorCode: PdfExportFailureCode
-} {
-  return { success: false, error: PDF_EXPORT_FAILURE_COPY[errorCode], errorCode }
-}

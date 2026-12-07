@@ -11,10 +11,7 @@ import {
   formatUnpushedCommitCount,
   formatWorkspaceCleanupContextDetail,
   formatWorkspaceCleanupGitStatusLabel,
-  getGitStatusUnknownLabel,
   getNoUnpushedCommitsLabel,
-  getUncommittedChangesLabel,
-  getUnpushedCommitsLabel,
   getWorkspaceCleanupBlockerLabel,
   formatWorkspaceCleanupIgnoredFilesLabel
 } from './workspace-cleanup-candidate-labels'
@@ -199,52 +196,4 @@ export function formatContextDetails(
 ): string | null {
   const parts = formatContextDetailLabels(candidate, t)
   return parts.length > 0 ? parts.join(', ') : null
-}
-
-export function getDirtyGitLabel(
-  candidate: WorkspaceCleanupCandidate,
-  t: Translate = translate
-): string | null {
-  if (candidate.blockers.includes('git-status-error')) {
-    return t('components.workspace.cleanup.browse.gitStatusCheckFailed', 'Git status check failed')
-  }
-  if (candidate.blockers.includes('unknown-base')) {
-    return t(
-      'components.workspace.cleanup.browse.gitStatusUnverified',
-      'Git status could not be verified'
-    )
-  }
-  if (candidate.blockers.includes('unpushed-commits')) {
-    if (candidate.git.upstreamAhead && candidate.git.upstreamAhead > 0) {
-      return formatUnpushedCommitCount(candidate.git.upstreamAhead, t)
-    }
-    return getUnpushedCommitsLabel(t)
-  }
-  if (candidate.git.upstreamAhead && candidate.git.upstreamAhead > 0) {
-    return formatUnpushedCommitCount(candidate.git.upstreamAhead, t)
-  }
-  if (candidate.git.clean === false) {
-    return getUncommittedChangesLabel(t)
-  }
-  if (candidate.git.clean == null) {
-    return getGitStatusUnknownLabel(t)
-  }
-  return null
-}
-
-export function shouldShowGitMetadataChip(
-  candidate: WorkspaceCleanupCandidate,
-  t?: Translate
-): boolean {
-  return !getCandidateFactStatuses(candidate, t).some((status) => status.git)
-}
-
-export function getContextCount(candidate: WorkspaceCleanupCandidate): number {
-  return (
-    candidate.localContext.terminalTabCount +
-    candidate.localContext.cleanEditorTabCount +
-    candidate.localContext.browserTabCount +
-    candidate.localContext.diffCommentCount +
-    (candidate.localContext.finishedAgentCount ?? 0)
-  )
 }

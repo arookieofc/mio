@@ -4,12 +4,9 @@ import { dirname, join } from 'node:path'
 import { grantDirAclAsync } from '../../../windows/windows-directory-acl'
 import { isPermissionError } from '../../../filesystem/permission-errors'
 import { renameOverLockedTargetAsync } from './locked-executable-rename'
+import { isMissingPathError } from '../../../../shared/filesystem/missing-path-error'
 
 type ExistingScript = { exists: false } | { exists: true; content: Buffer | null }
-
-function isMissingPathError(error: unknown): boolean {
-  return error instanceof Error && 'code' in error && error.code === 'ENOENT'
-}
 
 async function readExistingScript(scriptPath: string): Promise<ExistingScript> {
   try {

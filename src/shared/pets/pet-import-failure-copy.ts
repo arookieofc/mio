@@ -48,27 +48,6 @@ export type PetImportFailure = {
 export const CUSTOM_PET_DEFAULT_LABEL = 'Custom pet'
 export const PET_BUNDLE_DEFAULT_LABEL = 'Pet bundle'
 
-/** Thrown inside main's import steps; the IPC handler returns it as a PetImportFailure. */
-export class PetImportError extends Error {
-  readonly failure: PetImportFailure
-
-  constructor(code: PetImportFailureCode, params: PetImportFailureParams = {}, detail?: string) {
-    const values = detail === undefined ? params : { ...params, detail }
-    // One pass, so a value containing "{{detail}}" stays verbatim.
-    const error = PET_IMPORT_FAILURE_COPY[code].replace(/\{\{(\w+)\}\}/g, (slot, name: string) =>
-      Object.hasOwn(values, name) ? String(values[name]) : slot
-    )
-    super(error)
-    this.failure = {
-      ok: false,
-      error,
-      errorCode: code,
-      ...(Object.keys(params).length > 0 ? { errorParams: params } : {}),
-      ...(detail !== undefined ? { errorDetail: detail } : {})
-    }
-  }
-}
-
 export function isPetImportFailure(value: unknown): value is PetImportFailure {
   return (
     typeof value === 'object' &&

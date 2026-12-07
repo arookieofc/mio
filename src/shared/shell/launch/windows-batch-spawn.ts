@@ -25,7 +25,6 @@ export class UnsafeWindowsBatchArgumentsError extends Error {
 const WINDOWS_BATCH_UNSAFE_CHARACTERS = ['&', '|', '<', '>', '^', '"', '%', '!'] as const
 
 /** The rejected characters, spelled for error messages so they cannot drift from the guard. */
-export const WINDOWS_BATCH_UNSAFE_CHARACTERS_LABEL = WINDOWS_BATCH_UNSAFE_CHARACTERS.join(' ')
 
 const UNSAFE_WINDOWS_BATCH_SYNTAX = new RegExp(
   `[${WINDOWS_BATCH_UNSAFE_CHARACTERS.map((character) => character.replace(/[\\^\]-]/, '\\$&')).join('')}\\r\\n]`

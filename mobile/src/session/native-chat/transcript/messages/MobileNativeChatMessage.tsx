@@ -1,4 +1,5 @@
-import { memo, useCallback, useContext, useLayoutEffect, useMemo, useRef } from 'react'
+import { memo, useCallback, useContext, useMemo } from 'react'
+import { useLatestLayoutRef } from '../../../../hooks/use-latest-ref'
 import { Text, View } from 'react-native'
 import { INLINE_TEXT_SELECTION } from '../../../../platform/text-selection/inline-text-selection'
 import { MobileNativeChatLongPressContent as Content } from '../message-content/MobileNativeChatLongPressContent'
@@ -172,10 +173,7 @@ function MobileNativeChatMessageImpl({
       />
     ) : null
   // A ref keeps the memoized Markdown context stable as the message streams.
-  const pressedMessage = useRef(message)
-  useLayoutEffect(() => {
-    pressedMessage.current = message
-  }, [message])
+  const pressedMessage = useLatestLayoutRef(message)
   const openActions = useCallback(() => openSheet(pressedMessage.current), [openSheet])
   const onLongPress = INLINE_TEXT_SELECTION ? undefined : openActions
   const renderVisual = useContext(MobileNativeChatVisualContext) ?? undefined

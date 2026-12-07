@@ -51,13 +51,6 @@ export type UncapturedCrashReportContext = {
   electronVersion: string
   chromeVersion: string
 }
-export type CrashReportCreateInput = Omit<
-  CrashReportRecord,
-  'id' | 'createdAt' | 'status' | 'details' | 'breadcrumbs'
-> & {
-  details: Record<string, unknown>
-  breadcrumbs?: CrashReportBreadcrumbInput[]
-}
 export type ReactErrorBoundarySurface =
   | 'app-root'
   | 'web-root'
@@ -132,17 +125,6 @@ const USER_NOTES_TRUNCATION_SUFFIX = '...'
 const MAX_FORMATTED_REPORT_LENGTH = 64_000
 const FORMATTED_REPORT_TRUNCATION_SUFFIX =
   '\n\n[Crash report truncated to fit feedback endpoint limits.]'
-export function isCrashReportReason(reason: string): boolean {
-  return [
-    'abnormal-exit',
-    'crashed',
-    'integrity-failure',
-    'killed',
-    'launch-failed',
-    'memory-eviction',
-    'oom'
-  ].includes(reason)
-}
 
 export function isReactErrorBoundaryReport(report: CrashReportRecord): boolean {
   return (

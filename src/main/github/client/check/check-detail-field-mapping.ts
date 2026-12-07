@@ -1,7 +1,7 @@
 import type { PRCheckRunDetails } from '../../../../shared/github/checks/check-types'
-export function nullableString(value: unknown): string | null {
-  return typeof value === 'string' && value.length > 0 ? value : null
-}
+import { nonEmptyString as nullableString } from '../../../../shared/text/non-empty-string'
+
+export { nullableString }
 
 export function nullableNumber(value: unknown): number | null {
   return typeof value === 'number' && Number.isFinite(value) ? value : null

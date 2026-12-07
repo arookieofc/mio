@@ -12,10 +12,7 @@ import {
 } from 'node:fs'
 import { basename, dirname, join, resolve } from 'node:path'
 import { renameFileWithWindowsRetry } from '../../../file-write/windows-retry-file-operations'
-
-function isEnoentError(error: unknown): boolean {
-  return error instanceof Error && 'code' in error && error.code === 'ENOENT'
-}
+import { isMissingPathError as isEnoentError } from '../../../filesystem/missing-path-error'
 
 // Why: atomic rename on a dotfiles symlink replaces the link itself; resolving canonical target updates the real repo file.
 export function resolveCanonicalPluginWritePath(pluginPath: string): string {

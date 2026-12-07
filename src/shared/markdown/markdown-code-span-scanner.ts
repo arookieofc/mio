@@ -207,11 +207,3 @@ export function createMarkdownCodeSpanScanner(content: string): MarkdownCodeSpan
 
   return createMarkdownBacktickRunLookup(starts, lengths, runsByLength, blocks, escaped)
 }
-
-export function skipMarkdownBacktickRun(content: string, index: number): number {
-  let end = index
-  while (content[end] === '`') {
-    end += 1
-  }
-  return end
-}

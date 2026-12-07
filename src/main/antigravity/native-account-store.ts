@@ -1,3 +1,4 @@
+import { isRecord } from '../../shared/validation/is-record'
 import { credentialFileExists, inCredentialFileOrder } from '../credentials/credential-file-io'
 import { lstat, mkdir, readFile, stat } from 'node:fs/promises'
 import { dirname } from 'node:path'
@@ -31,10 +32,6 @@ export type AntigravityAccountStore = {
 }
 
 const MAX_VAULT_BYTES = 4 * 1024 * 1024
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-}
 
 function isAccount(value: unknown): value is StoredAntigravityAccount {
   return (

@@ -1,4 +1,6 @@
 import type { DirEntry } from '../../../../../../shared/file-listing/directory-entry'
+import { isEcmaWhitespace as isMarkdownTemplateTitleWhitespace } from '../../../../../../shared/text/ecma-whitespace'
+import { foldWhitespace } from '../../../../../../shared/text/fold-whitespace'
 import type { RuntimeClientTarget } from '../../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 import type { RuntimeFileOperationArgs } from '@/runtime/files/runtime-file-client-types'
 import { readRuntimeDirectory } from '@/runtime/files/reads/runtime-directory-read'
@@ -49,37 +51,7 @@ function titleFromName(name: string): string {
 
 // Template names may be large pasted/remote filenames; collapse only enough whitespace for display.
 function foldMarkdownTemplateTitleWhitespace(value: string): string {
-  let normalized = ''
-  let pendingWhitespace = false
-  for (let index = 0; index < value.length; index += 1) {
-    const code = value.charCodeAt(index)
-    if (isMarkdownTemplateTitleWhitespace(code)) {
-      pendingWhitespace = normalized.length > 0
-      continue
-    }
-    if (pendingWhitespace) {
-      normalized += ' '
-      pendingWhitespace = false
-    }
-    normalized += value.charAt(index)
-  }
-  return normalized
-}
-
-function isMarkdownTemplateTitleWhitespace(code: number): boolean {
-  return (
-    code === 32 ||
-    (code >= 9 && code <= 13) ||
-    code === 160 ||
-    code === 5760 ||
-    (code >= 8192 && code <= 8202) ||
-    code === 8232 ||
-    code === 8233 ||
-    code === 8239 ||
-    code === 8287 ||
-    code === 12288 ||
-    code === 65279
-  )
+  return foldWhitespace(value, isMarkdownTemplateTitleWhitespace)
 }
 
 function padDatePart(value: number): string {

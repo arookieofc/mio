@@ -27,6 +27,7 @@ import {
   hostNotebookEnvironment,
   hostQuickOpenHistoryScope
 } from './wsl-move-renderer-store-keys'
+import { readAppliedMarkers, writeAppliedMarker } from './renderer-store-applied-markers'
 
 const APPLIED_STORAGE_KEY = 'mio.wsl-move.renderer-rewrites.v1'
 const MAX_APPLIED_MARKERS = 2_048
@@ -64,26 +65,6 @@ const STORE_REWRITES: Record<
   }
 }
 
-function readAppliedMarkers(): string[] {
-  try {
-    const parsed: unknown = JSON.parse(localStorage.getItem(APPLIED_STORAGE_KEY) ?? '[]')
-    return Array.isArray(parsed)
-      ? parsed.filter((entry): entry is string => typeof entry === 'string')
-      : []
-  } catch {
-    return []
-  }
-}
-
-function writeAppliedMarker(marker: string): void {
-  const markers = [...readAppliedMarkers().filter((entry) => entry !== marker), marker]
-  try {
-    localStorage.setItem(APPLIED_STORAGE_KEY, JSON.stringify(markers.slice(-MAX_APPLIED_MARKERS)))
-  } catch {
-    // Unavailable storage: the next startup re-applies, which only re-finds its copies.
-  }
-}
-
 // Main's refusals a later call can clear. Another window (`not-main-window`) never becomes the main
 // one, and the rest mean the store is no longer pending.
 const RETRYABLE_RECORD_REASONS: ReadonlySet<string> = new Set(['gated-off', 'failed'])
@@ -95,9 +76,9 @@ async function rewriteMove(move: WslMovePendingRendererRewrite): Promise<boolean
   for (const storeId of WSL_MOVE_RENDERER_REWRITE_STORE_IDS) {
     const marker = `${move.migrationId}:${storeId}`
     try {
-      if (!readAppliedMarkers().includes(marker)) {
+      if (!readAppliedMarkers(APPLIED_STORAGE_KEY).includes(marker)) {
         await STORE_REWRITES[storeId](scope)
-        writeAppliedMarker(marker)
+        writeAppliedMarker(APPLIED_STORAGE_KEY, MAX_APPLIED_MARKERS, marker)
       }
       if (move.storeIds.includes(storeId)) {
         const result = await recordWslMoveRendererStoreRewritten(move.migrationId, storeId)

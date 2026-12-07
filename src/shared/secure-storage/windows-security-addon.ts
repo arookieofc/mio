@@ -17,8 +17,6 @@ export type WindowsSecurity = {
 
 /** FILE_ALL_ACCESS, what SDDL prints as `FA`. */
 export const WINDOWS_FILE_ALL_ACCESS = 0x1f01ff
-/** FILE_GENERIC_READ | FILE_GENERIC_EXECUTE, what icacls calls `(RX)`. */
-export const WINDOWS_FILE_READ_EXECUTE = 0x1200a9
 
 const nativeLookupDirectory =
   basename(__dirname) === 'secure-storage' &&

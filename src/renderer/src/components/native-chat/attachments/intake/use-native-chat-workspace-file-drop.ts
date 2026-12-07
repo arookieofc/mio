@@ -1,4 +1,5 @@
-import { useCallback, useLayoutEffect, useRef } from 'react'
+import { useCallback, useRef } from 'react'
+import { useLatestLayoutRefEffect } from '@/hooks/useLatestRef'
 import type { DragEventHandler } from 'react'
 import { useAppStore } from '@/store/index'
 import {
@@ -75,9 +76,7 @@ export function useNativeChatWorkspaceFileDrop({
 }: Args): WorkspaceFileDropHandlers {
   // IME flushing retains the drop-time closure; read live workspace ownership through a ref to detect later switches.
   const structuredWorktreeIdRef = useRef(structuredWorktreeId)
-  useLayoutEffect(() => {
-    structuredWorktreeIdRef.current = structuredWorktreeId
-  }, [structuredWorktreeId])
+  useLatestLayoutRefEffect(structuredWorktreeIdRef, structuredWorktreeId)
 
   const onDragOverCapture = useCallback<DragEventHandler<HTMLDivElement>>(
     (event) => {

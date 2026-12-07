@@ -1,9 +1,6 @@
 import type { MiodActivationRecord } from './miod-activation-record'
 import { MIOD_ACTIVATION_TRANSACTION_SCHEMA_VERSION } from './miod-activation-transaction-schema'
-import type {
-  MiodActivateTransaction,
-  MiodRollbackTransaction
-} from './miod-activation-transaction'
+import type { MiodActivateTransaction } from './miod-activation-transaction'
 
 export function createMiodActivationTransaction(options: {
   transactionId: string
@@ -63,51 +60,5 @@ export function withMiodActivationCandidateReady(
     phase: 'candidate-ready',
     updatedAt: now.toISOString(),
     recordAfter
-  }
-}
-
-export function createMiodRollbackTransaction(options: {
-  transactionId: string
-  incumbentVersion: string
-  targetVersion: string
-  recordBefore: MiodActivationRecord
-  recordAfter: MiodActivationRecord
-  rescueDirName: string
-  now: Date
-}): MiodRollbackTransaction {
-  const timestamp = options.now.toISOString()
-  return {
-    schemaVersion: MIOD_ACTIVATION_TRANSACTION_SCHEMA_VERSION,
-    transactionId: options.transactionId,
-    operation: 'rollback',
-    phase: 'prepared',
-    startedAt: timestamp,
-    updatedAt: timestamp,
-    incumbentVersion: options.incumbentVersion,
-    targetVersion: options.targetVersion,
-    recordBefore: options.recordBefore,
-    recordAfter: options.recordAfter,
-    rescue: { dirName: options.rescueDirName, state: 'pending' }
-  }
-}
-
-export function withMiodRollbackPhase(
-  transaction: MiodRollbackTransaction,
-  phase: 'incumbent-stopped' | 'rollback-state-restored' | 'target-ready',
-  now: Date
-): MiodRollbackTransaction {
-  return { ...transaction, phase, updatedAt: now.toISOString() }
-}
-
-export function withMiodRollbackRescue(
-  transaction: MiodRollbackTransaction,
-  state: 'captured' | 'empty',
-  now: Date
-): MiodRollbackTransaction {
-  return {
-    ...transaction,
-    phase: 'rescue-captured',
-    updatedAt: now.toISOString(),
-    rescue: { dirName: transaction.rescue.dirName, state }
   }
 }

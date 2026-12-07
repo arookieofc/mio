@@ -1,6 +1,7 @@
 import { isWindowsAbsolutePathLike } from '../../file-access/cross-platform-path'
 import { fileUriToFilesystemPath } from '../../file-links/file-uri-path'
 import { encodeWellFormedURIComponent } from '../../text/well-formed-uri-component'
+import { decodeUriComponentOrOriginal as maybeDecodeHrefPath } from '../../text/decode-uri-component'
 
 export type NativeChatHrefRoute =
   | { kind: 'web'; url: string }
@@ -66,14 +67,6 @@ function stripQueryAndHash(value: string): { pathText: string; line: number | nu
       ? ''
       : value.slice(hashIndex + 1, queryIndex > hashIndex ? queryIndex : undefined)
   return { pathText, line: parseLineFragment(hash) }
-}
-
-function maybeDecodeHrefPath(value: string): string {
-  try {
-    return decodeURIComponent(value)
-  } catch {
-    return value
-  }
 }
 
 export function routeNativeChatHref(href: string | null | undefined): NativeChatHrefRoute {

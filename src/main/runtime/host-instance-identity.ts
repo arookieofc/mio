@@ -12,6 +12,7 @@ import { writeNewE2EEKeypair } from './rpc/server/pairing/e2ee-keypair'
 import { DEVICE_REGISTRY_FILENAME } from './rpc/server/pairing/mobile-pairing-files'
 import { HOST_INSTALLATION_FILENAME } from './hosts/platform-probe/host-descriptor'
 import { lazyZodSchema } from '../../shared/schema/lazy-zod-schema'
+import { isMissingPathError as isMissing } from '../../shared/filesystem/missing-path-error'
 
 export const HOST_INSTANCE_FILENAME = 'mio-host-instance.json'
 export const MIO_INSTANCE_ID_ENV = 'MIO_INSTANCE_ID'
@@ -63,10 +64,6 @@ export class HostIdentityRotationNotStartedError extends Error {
 export function hostInstanceIdFromEnv(env: NodeJS.ProcessEnv = process.env): string | null {
   const raw = env[MIO_INSTANCE_ID_ENV]?.trim()
   return raw ? createHash('sha256').update(`mio-host-instance\0${raw}`).digest('hex') : null
-}
-
-function isMissing(error: unknown): boolean {
-  return error instanceof Error && 'code' in error && error.code === 'ENOENT'
 }
 
 /** `malformed` means a file exists but its contents could not be trusted. */

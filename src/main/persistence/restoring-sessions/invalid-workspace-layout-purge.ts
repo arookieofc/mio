@@ -8,7 +8,6 @@ import {
 import type { PersistedState } from '../../../shared/mio-profiles/persisted-state-types'
 import type { WorkspaceSessionState } from '../../../shared/workspace-session/workspace-session-state-types'
 import { parseWorkspaceKey } from '../../../shared/workspace/identity/workspace-scope'
-import { isWorktreeCatalogVersionBefore } from '../../../shared/worktree/catalog/catalog-version'
 import {
   buildValidWorktreeIdsForSessionHydration,
   collectPersistedWorktreeIdsForSessionHydration
@@ -18,8 +17,6 @@ import {
   hostWorktreeTarget,
   type HostWorktreeTarget
 } from '../../../shared/worktree/host-qualified-identity'
-import type { DetectedWorktreeListResult } from '../../../shared/worktree/types'
-import { getLocalWorktreeCatalogVersion } from '../../workspaces/catalog/local-worktree-scan-generation'
 
 type WorkspaceValidityCatalog = Parameters<typeof buildValidWorktreeIdsForSessionHydration>[0]
 
@@ -89,35 +86,4 @@ export function dropInvalidWorkspaceLayoutsAtLoad(store: PurgeStore, state: Pers
     repos: [...repoIds].map((id) => ({ id })),
     worktreesByRepo: {}
   })
-}
-
-/** Authoritative scans can invalidate absent workspaces; hidden rows must retain their tabs. */
-export function dropWorkspacesTheListingInvalidates(
-  store: PurgeStore,
-  result: DetectedWorktreeListResult | { providerAbortStatus: unknown } | null
-): void {
-  if (!result || 'providerAbortStatus' in result) {
-    return
-  }
-  const { repoId, catalogVersion } = result
-  // Catalog mutations since scan start make absence evidence stale.
-  if (
-    !catalogVersion ||
-    isWorktreeCatalogVersionBefore(catalogVersion, getLocalWorktreeCatalogVersion(repoId))
-  ) {
-    return
-  }
-  // One host's scan cannot invalidate keys shared by same-ID repos on other hosts.
-  if (store.getRepos().filter((repo) => repo.id === repoId).length !== 1) {
-    return
-  }
-  dropInvalidWorkspaces(
-    store,
-    {
-      repos: store.getRepos(),
-      worktreesByRepo: { [repoId]: result.worktrees },
-      detectedWorktreesByRepo: { [repoId]: result }
-    },
-    (key) => getRepoIdFromWorktreeId(key) === repoId
-  )
 }

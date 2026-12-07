@@ -1,6 +1,7 @@
 import { isSafeGitRefName } from '../../../shared/git/status/git-status-upstream-ref'
 import { isRemoteHeadRef } from '../../../shared/source-control/hosted-review/hosted-review-refs'
 import { isSafeReviewHeadFetchRemote } from '../../../shared/worktree/hosted-review/review-head-tracking-ref'
+import { iterateTextLines as iterateGitOutputLines } from '../../../shared/text/text-lines'
 import {
   probeExactRefsViaForEachRef,
   type ExactRefProbeExecOptions
@@ -15,24 +16,6 @@ export type PullRequestRemoteRefState = {
   remotes: string[]
   refs: string[]
   probeUnknown: boolean
-}
-
-function* iterateGitOutputLines(output: string): Generator<string> {
-  let lineStart = 0
-  for (let index = 0; index < output.length; index++) {
-    const code = output.charCodeAt(index)
-    if (code !== 10 && code !== 13) {
-      continue
-    }
-    yield output.slice(lineStart, index)
-    if (code === 13 && output.charCodeAt(index + 1) === 10) {
-      index++
-    }
-    lineStart = index + 1
-  }
-  if (lineStart <= output.length) {
-    yield output.slice(lineStart)
-  }
 }
 
 function splitGitLines(output: string): string[] {

@@ -1,3 +1,4 @@
+import { setBoundedMapEntry } from '../../../collections/bounded-collection'
 import { resolve } from 'node:path'
 
 export const GROK_SESSION_PATH_CACHE_MAX_ENTRIES = 64
@@ -110,15 +111,7 @@ export class GrokSessionPathLookupQueue {
   }
 
   private cache(key: string, path: string): void {
-    this.successfulPaths.delete(key)
-    this.successfulPaths.set(key, path)
-    while (this.successfulPaths.size > GROK_SESSION_PATH_CACHE_MAX_ENTRIES) {
-      const oldest = this.successfulPaths.keys().next().value
-      if (typeof oldest !== 'string') {
-        return
-      }
-      this.successfulPaths.delete(oldest)
-    }
+    setBoundedMapEntry(this.successfulPaths, key, path, GROK_SESSION_PATH_CACHE_MAX_ENTRIES)
   }
 
   private start(pending: PendingLookup): void {

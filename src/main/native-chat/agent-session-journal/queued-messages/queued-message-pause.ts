@@ -223,23 +223,6 @@ export function queuePauseHolding(
   return pauses.find((pause) => queuedBefore(pause, card))
 }
 
-/** Automatic claims skip held rows; a live edit lease is a barrier. */
-export function nextSendableQueuedCard<T extends QueueCard & { messageId: string }>(
-  pauses: readonly DerivedQueuePause[],
-  cards: readonly T[],
-  editHeld: ReadonlySet<string> = new Set()
-): T | null {
-  for (const card of cards) {
-    if (editHeld.has(card.messageId)) {
-      return null
-    }
-    if (card.state === 'waiting' && card.holdReason === null && !queuePauseHolding(pauses, card)) {
-      return card
-    }
-  }
-  return null
-}
-
 /** Resume applies when any waiting row is held by a queue pause. */
 export function resumableQueuePause(
   pauses: readonly DerivedQueuePause[],

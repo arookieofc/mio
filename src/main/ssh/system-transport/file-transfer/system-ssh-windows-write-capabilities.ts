@@ -1,5 +1,6 @@
 import type { SshTarget } from '../../../../shared/remote-runtime/ssh/ssh-types'
 import { CapabilityProbeCache } from '../../../../shared/concurrency/capability-probe-cache'
+import { setBoundedMapEntry } from '../../../../shared/collections/bounded-collection'
 
 /** Cache SFTP/PowerShell 7 absence per execution host to avoid per-file probes. */
 type WindowsRemoteWriteCapability = 'sftp-subsystem' | 'pwsh'
@@ -17,15 +18,7 @@ function rememberCapabilityCache(
   key: string,
   cache: CapabilityProbeCache<WindowsRemoteWriteCapability>
 ): CapabilityProbeCache<WindowsRemoteWriteCapability> {
-  capabilitiesByExecutionHost.delete(key)
-  capabilitiesByExecutionHost.set(key, cache)
-  while (capabilitiesByExecutionHost.size > MAX_WINDOWS_WRITE_CAPABILITY_HOSTS) {
-    const oldest = capabilitiesByExecutionHost.keys().next().value
-    if (oldest === undefined) {
-      break
-    }
-    capabilitiesByExecutionHost.delete(oldest)
-  }
+  setBoundedMapEntry(capabilitiesByExecutionHost, key, cache, MAX_WINDOWS_WRITE_CAPABILITY_HOSTS)
   return cache
 }
 

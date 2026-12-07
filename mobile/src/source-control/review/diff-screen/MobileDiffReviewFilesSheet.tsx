@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { toggleSetValue } from '../../../../../src/shared/collections/toggle-set-value'
 import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native'
 import { ChevronDown, MessageSquare } from 'lucide-react-native'
 import {
@@ -71,13 +72,7 @@ export function MobileDiffReviewFilesSheet({
 
   const toggleFolder = (key: string) =>
     setCollapsed((prev) => {
-      const next = new Set(prev)
-      if (next.has(key)) {
-        next.delete(key)
-      } else {
-        next.add(key)
-      }
-      return next
+      return toggleSetValue(prev, key)
     })
 
   return (

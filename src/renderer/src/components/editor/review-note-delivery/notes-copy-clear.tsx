@@ -1,7 +1,8 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react'
+import React, { useCallback, useRef, useState } from 'react'
 import { Copy, Trash2 } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
+import { useMountedEffect } from '@/hooks/useMountedRef'
 import {
   Dialog,
   DialogContent,
@@ -151,12 +152,7 @@ export function useClearNotesConfirm(): {
   const [pending, setPending] = useState<NotesClearRequest | null>(null)
   const [isClearing, setIsClearing] = useState(false)
   const mountedRef = useRef(true)
-  useEffect(() => {
-    mountedRef.current = true
-    return () => {
-      mountedRef.current = false
-    }
-  }, [])
+  useMountedEffect(mountedRef)
 
   const confirm = useCallback(async (): Promise<void> => {
     if (!pending || isClearing) {

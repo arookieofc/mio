@@ -3,21 +3,13 @@ import { useMemo } from 'react'
 import { gitHubSlugApiForTarget } from '@/runtime/repository-github/github-slug-owner-api'
 import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 import type { GitHubAssignableUser } from '../../../../../shared/github/pull-requests/pull-request-types'
-import {
-  clearMetadataRequestStore,
-  createMetadataRequestStore
-} from '../metadata/metadata-request-cache'
+import { createMetadataRequestStore } from '../metadata/metadata-request-cache'
 import { githubRepoIdentityKey } from '../../../../../shared/github/repositories/repository-identity-key'
 import { githubProjectHost } from '../../../../../shared/github/projects/project-identity'
 import { useMetadataListRequest, type MetadataListState } from '../metadata/useMetadataListRequest'
 
 const slugLabelStore = createMetadataRequestStore<string[]>()
 const slugAssigneeStore = createMetadataRequestStore<GitHubAssignableUser[]>()
-
-export function clearGitHubSlugMetadataCache(): void {
-  clearMetadataRequestStore(slugLabelStore)
-  clearMetadataRequestStore(slugAssigneeStore)
-}
 
 export function useRepoLabelsBySlug(
   owner: string | null,

@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useMemo, useRef } from 'react'
+import { useCallback, useEffect, useMemo } from 'react'
+import { useLatestRefAlways } from '../../hooks/use-latest-ref'
 import { AppState } from 'react-native'
 import { useFocusEffect } from 'expo-router'
 import type { RpcClient } from '../../transport/rpc/rpc-client-contract'
@@ -67,11 +68,8 @@ export function useMobileSessionTabsReconciliation<Result, Tab>({
   onFetchErrored
 }: Params<Result, Tab>): ResultActions {
   const pendingTerminalRecoveryBudget = useMemo(() => new PendingTerminalHandleRecoveryBudget(), [])
-  const onPendingTerminalRecoveryParkedRef = useRef(onPendingTerminalRecoveryParked)
   // Sync post-commit callbacks in effects so discarded renders cannot leak an unmounted callback.
-  useEffect(() => {
-    onPendingTerminalRecoveryParkedRef.current = onPendingTerminalRecoveryParked
-  })
+  const onPendingTerminalRecoveryParkedRef = useLatestRefAlways(onPendingTerminalRecoveryParked)
   const combinedHasRecoveryNeed = useCallback(() => {
     const contextKey = getPendingTerminalRecoveryContextKey?.() ?? null
     pendingTerminalRecoveryBudget.observeContext(contextKey)

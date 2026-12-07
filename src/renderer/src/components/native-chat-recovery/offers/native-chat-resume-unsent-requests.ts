@@ -55,5 +55,3 @@ export function createUnsentResumes() {
 
   return { markUnsentResumes, forgetUnsentResumes, withUnsentResumes }
 }
-
-export const { markUnsentResumes, forgetUnsentResumes, withUnsentResumes } = createUnsentResumes()

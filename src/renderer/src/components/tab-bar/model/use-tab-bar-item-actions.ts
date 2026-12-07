@@ -1,4 +1,5 @@
-import { useLayoutEffect, useMemo, useRef } from 'react'
+import { useMemo, useRef } from 'react'
+import { useLatestLayoutRefEffectAlways } from '@/hooks/useLatestRef'
 import { clearClientHostedBrowserRowSelection } from '@/runtime/browser/client-hosting/client-hosted-browser-row-state'
 import { noteUserWorkspaceSwitch } from '@/lib/workspace/activation/workspace-switch-user-act'
 import { cancelPendingBotThreadOpen } from '@/lib/agent-session/open/bot-thread-open-lifecycle'
@@ -60,9 +61,7 @@ export type TabBarItemActions = {
 export function useTabBarItemActions(source: TabBarItemActionSource): TabBarItemActions {
   const latest = useRef(source)
   // Why an effect: a render React abandons must not hand its handlers to the tabs already on screen.
-  useLayoutEffect(() => {
-    latest.current = source
-  })
+  useLatestLayoutRefEffectAlways(latest, source)
   return useMemo(() => {
     // Clear client-hosted selection for every real-tab activation, including re-clicks that leave activeTabId unchanged.
     function activateRealTab(activate: () => void): void {

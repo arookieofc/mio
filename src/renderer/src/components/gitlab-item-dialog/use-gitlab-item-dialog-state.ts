@@ -1,4 +1,5 @@
-import { useCallback, useLayoutEffect, useRef, useState } from 'react'
+import { useCallback, useRef, useState } from 'react'
+import { useLatestLayoutRefEffectAlways } from '@/hooks/useLatestRef'
 import { useMountedRef } from '@/hooks/useMountedRef'
 import type {
   GitLabAssignableUser,
@@ -16,9 +17,7 @@ export function useGitLabItemDialogState(itemId: string | null, detailsOwner: st
   }
   // The committed owner: a render React discards must not let a late result claim a target never shown.
   const detailsOwnerRef = useRef(detailsOwner)
-  useLayoutEffect(() => {
-    detailsOwnerRef.current = detailsOwner
-  })
+  useLatestLayoutRefEffectAlways(detailsOwnerRef, detailsOwner)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [refreshNonce, setRefreshNonce] = useState(0)

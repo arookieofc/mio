@@ -174,20 +174,3 @@ async function findCodexAnswer(realHomeLaunch: boolean): Promise<CodexHookAnswer
   // Reuse Codex's saved answer so a slow startup probe does not disturb existing hooks.
   return live && live.kind !== 'pending' ? live : readKnownCodexHookAnswer(codexPath)
 }
-
-export const _internals = {
-  resetForTesting(): void {
-    config = null
-    releaseStartup = null
-    running = null
-    rerun = false
-    convertRequested = false
-    realHomeLaunchRequested = false
-    findingCodexAnswer = false
-  },
-  async settledForTesting(): Promise<void> {
-    while (running) {
-      await running
-    }
-  }
-}

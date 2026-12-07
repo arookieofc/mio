@@ -285,10 +285,3 @@ export function retireAbsentStructuredAgentLaunchCancellationTombstonesPersisted
   }
   return retired
 }
-
-export function resetStructuredAgentLaunchPersistenceForTests(): void {
-  records.clear()
-  tombstones.clear()
-  remoteTombstoneCancelledAt.clear()
-  loaded = false
-}

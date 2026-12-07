@@ -1,13 +1,5 @@
-import { BROWSER_SITE_PERMISSION_LOCAL_FILES_ORIGIN } from './browser-site-permission'
-
 /** A site's own color scheme; a site with none matches Mio's theme. */
 export type BrowserSiteColorScheme = 'light' | 'dark'
-
-/** What a browser profile remembers about how one site is shown. */
-export type BrowserSiteDisplay = {
-  zoomLevel?: number
-  colorScheme?: BrowserSiteColorScheme
-}
 
 /** How the page in a tab is shown right now, for the browser menu. */
 export type BrowserPageSiteDisplay = {
@@ -21,20 +13,4 @@ export type BrowserPageSiteDisplay = {
 
 export function isBrowserSiteColorScheme(value: unknown): value is BrowserSiteColorScheme {
   return value === 'light' || value === 'dark'
-}
-
-/** Ignore ports as Chromium zoom does, preventing localhost dev servers resetting each other. Return null for opaque/blank/error pages. */
-export function browserSiteDisplayKey(url: string): string | null {
-  try {
-    const parsed = new URL(url)
-    if (parsed.protocol === 'file:') {
-      return BROWSER_SITE_PERMISSION_LOCAL_FILES_ORIGIN
-    }
-    if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
-      return parsed.hostname || null
-    }
-  } catch {
-    // Not a URL; no site.
-  }
-  return null
 }

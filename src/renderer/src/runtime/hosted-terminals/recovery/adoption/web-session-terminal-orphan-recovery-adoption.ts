@@ -1,3 +1,4 @@
+import { isRecord } from '../../../../../../shared/validation/is-record'
 import type { RuntimeMobileSessionTabsResult } from '../../../../../../shared/remote-runtime/session-graph/runtime-session-contracts'
 import type {
   RuntimeTerminalOrphanAdoptionClaim,
@@ -39,10 +40,6 @@ export type TerminalOrphanRecoveryCall = (args: {
   timeoutMs: number
   expectedEnvironmentPairingRevision?: number
 }) => Promise<RuntimeRpcResponse<unknown>>
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-}
 
 export function isAdoptionResult(value: unknown): value is RuntimeTerminalOrphanAdoptionResult {
   return (

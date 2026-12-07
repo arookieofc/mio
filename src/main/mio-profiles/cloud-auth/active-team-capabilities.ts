@@ -1,3 +1,4 @@
+import { createVoidListenerSubscription } from '../../../shared/events/listener-set'
 import type { MioCloudCapabilities } from '../../../shared/mio-profiles/mio-cloud-capabilities'
 import {
   getGoverningTeamCapabilities,
@@ -37,21 +38,6 @@ export function getActivePolicyRefreshState(): 'governed' | 'member' | 'personal
     return 'governed'
   }
   return session.organizations?.length || active?.profile.cloud?.activeOrgId ? 'member' : 'personal'
-}
-
-export function getActiveTeamProfileScope():
-  | { profileId: string; userId: string; cloudProfileId: string; root: string }
-  | undefined {
-  const profile = active?.profile
-  if (active && profile?.cloud && getActiveTeamCapabilities()) {
-    return {
-      profileId: profile.id,
-      userId: profile.cloud.userId,
-      cloudProfileId: profile.cloud.cloudProfileId,
-      root: active.root
-    }
-  }
-  return undefined
 }
 
 export function initializeActiveTeamProfile(
@@ -111,12 +97,7 @@ function notify(): void {
   })
 }
 
-export function onTeamCapabilitiesInvalidated(listener: () => void): () => void {
-  listeners.add(listener)
-  return () => {
-    listeners.delete(listener)
-  }
-}
+export const onTeamCapabilitiesInvalidated = createVoidListenerSubscription(listeners)
 
 export function isTeamFeatureBlocked(flag: MioCloudTeamFeatureFlag): boolean {
   return getActiveTeamCapabilities()?.flags[flag] === false

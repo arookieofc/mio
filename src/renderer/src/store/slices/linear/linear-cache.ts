@@ -1,4 +1,6 @@
 import type { LinearIssueData } from './linear-issue-read'
+export { errorMessage as workspaceErrorMessage } from '../../../../../shared/errors/error-message'
+import { errorMessage as workspaceErrorMessage } from '../../../../../shared/errors/error-message'
 import { isIntegrationCredentialDecryptionError } from '../../../../../shared/secure-storage/integration-credential-errors'
 import { RuntimeRpcCallError } from '@/runtime/rpc/calls/runtime-rpc-result'
 import {
@@ -132,10 +134,6 @@ export function workspaceErrorType(error: unknown): LinearWorkspaceError['type']
     return 'network'
   }
   return 'unknown'
-}
-
-export function workspaceErrorMessage(error: unknown): string {
-  return error instanceof Error ? error.message : String(error)
 }
 
 export function getSelectedWorkspaceId(

@@ -115,16 +115,6 @@ const AUTHORITY_INPUT_KEYS = [
   'worktreesByRepo'
 ] as const satisfies readonly (keyof WorkspaceTerminalHostAuthorityState)[]
 
-/** Check key-list completeness too: satisfies validates membership only, silently missing new inputs and caching stale authority verdicts. */
-type MissingAuthorityInputKey = Exclude<
-  keyof WorkspaceTerminalHostAuthorityState,
-  (typeof AUTHORITY_INPUT_KEYS)[number]
->
-/** Require an empty missing-key union; an empty array typed MissingKey[] accepts every union and proves nothing. */
-type AssertNoMissingAuthorityInputKey<T extends never> = T
-export type AuthorityInputKeysAreComplete =
-  AssertNoMissingAuthorityInputKey<MissingAuthorityInputKey>
-
 type AuthorityInputs = readonly unknown[]
 
 function captureAuthorityInputs(state: WorkspaceTerminalHostAuthorityState): AuthorityInputs {

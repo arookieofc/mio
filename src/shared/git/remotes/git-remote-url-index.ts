@@ -48,3 +48,17 @@ export function findGitRemoteNameByFetchUrl(
   }
   return null
 }
+
+type GitCommandRunner = (args: string[]) => Promise<{ stdout: string }>
+
+export async function findGitRemoteNameForUrl(
+  runGit: GitCommandRunner,
+  remoteUrl: string
+): Promise<string | null> {
+  try {
+    const { stdout } = await runGit(['remote', '-v'])
+    return findGitRemoteNameByFetchUrl(stdout, (candidateUrl) => candidateUrl === remoteUrl)
+  } catch {
+    return null
+  }
+}

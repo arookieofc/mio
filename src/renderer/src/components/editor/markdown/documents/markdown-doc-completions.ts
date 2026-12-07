@@ -2,10 +2,6 @@ import type { MarkdownDocument } from '../../../../../../shared/file-listing/fil
 import { isClipboardTextByteLengthOverLimit } from '../../../../../../shared/clipboard/clipboard-text'
 import { composeQuickOpenText } from '../../../../../../shared/quick-open/quick-open-path-search'
 
-export type MarkdownDocCompletionContext = {
-  partial: string
-}
-
 export const MARKDOWN_DOC_COMPLETION_QUERY_MAX_BYTES = 2 * 1024
 
 export function isMarkdownDocCompletionQueryTooLarge(
@@ -88,29 +84,6 @@ function matchesCompletionEntry(
     (entry.composedName !== null && entry.composedName.startsWith(composedPartial)) ||
     (entry.composedRelativePath !== null && entry.composedRelativePath.startsWith(composedPartial))
   )
-}
-
-export function getMarkdownDocCompletionContext(
-  linePrefix: string
-): MarkdownDocCompletionContext | null {
-  const start = linePrefix.lastIndexOf('[[')
-  if (start === -1) {
-    return null
-  }
-
-  if (linePrefix.length - start - 2 > MARKDOWN_DOC_COMPLETION_QUERY_MAX_BYTES) {
-    return null
-  }
-
-  const partial = linePrefix.slice(start + 2)
-  if (isMarkdownDocCompletionQueryTooLarge(partial)) {
-    return null
-  }
-  if (partial.includes('[') || partial.includes(']') || partial.includes('|')) {
-    return null
-  }
-
-  return { partial }
 }
 
 export function getMarkdownDocCompletionMatches(

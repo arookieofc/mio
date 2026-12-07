@@ -21,7 +21,6 @@ export function getMiniMaxEndpointUrl(endpoint: MiniMaxEndpoint): string {
  * status-bar copy and any older callers that still compare against the
  * hardcoded URL string.
  */
-export const MINIMAX_USAGE_ENDPOINT = getMiniMaxEndpointUrl('overseas')
 
 // Keep cookie jar origin and Referer aligned with the chosen host, including CN.
 function getMiniMaxOrigin(endpoint: MiniMaxEndpoint): string {

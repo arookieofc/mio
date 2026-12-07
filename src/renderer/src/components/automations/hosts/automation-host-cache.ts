@@ -1,3 +1,5 @@
+import { trimBoundedCollection } from '../../../../../shared/collections/bounded-collection'
+
 /** Commit only while request, authority-catalog and connection generations match. This rejects stale answers after re-pair, re-registration or host changes; removal tombstones advance the same catalog fence. */
 
 import { getRuntimeEnvironmentRevision } from '@/runtime/rpc/environment-revisions/runtime-environment-revision'
@@ -266,13 +268,7 @@ export function createAutomationHostCache(
       records.delete(stableKey)
       retired.set(stableKey, record)
       // Insertion order is LRU order here: reviving re-inserts at the end.
-      while (retired.size > retiredLimit) {
-        const oldest = retired.keys().next()
-        if (oldest.done) {
-          break
-        }
-        retired.delete(oldest.value)
-      }
+      trimBoundedCollection(retired, retiredLimit)
       notify()
     },
     keys: () => [...records.keys()],

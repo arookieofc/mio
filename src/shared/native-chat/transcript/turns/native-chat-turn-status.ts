@@ -111,26 +111,6 @@ export function describeNativeChatActiveTurnLabel({
   return { source: 'status', key: thinking ? 'thinking' : 'working' }
 }
 
-/** The live tail line's label in English. For platforms without i18n (mobile). */
-export function formatNativeChatActiveTurnLabel(input: {
-  activityText?: string | null
-  thinking: boolean
-  stopping?: boolean
-}): string {
-  const label = describeNativeChatActiveTurnLabel(input)
-  return label.source === 'activity' ? label.text : NATIVE_CHAT_TURN_STATUS_COPY[label.key]
-}
-
-/** Resolve the turn bar's label in English. For platforms without i18n (mobile). */
-export function formatNativeChatTurnStatusLabel(input: {
-  workedSeconds?: number | null
-  elapsedSeconds: number
-  verdict?: AgentTurnOutcome
-}): string {
-  const { key, duration } = describeNativeChatTurnStatus(input)
-  return NATIVE_CHAT_TURN_STATUS_COPY[key].replaceAll('{{value0}}', duration)
-}
-
 export type NativeChatTurnTiming = {
   startedAt: number
   workedSeconds: number | null

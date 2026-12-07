@@ -1,5 +1,4 @@
 import type {
-  BrowserDownloadFinishedEvent,
   BrowserPermissionDeniedEvent,
   BrowserPopupEvent
 } from '../../../../../shared/browser/guest-lifecycle/browser-guest-events'
@@ -76,16 +75,6 @@ export function formatPopupNotice(event: BrowserPopupEvent): string | null {
     return `${target} opened a new window in your default browser.`
   }
   return `${target} tried to open a popup Mio does not support here.`
-}
-
-export function formatDownloadFinishedNotice(event: BrowserDownloadFinishedEvent): string {
-  if (event.status === 'completed') {
-    return event.savePath ? `Downloaded to ${event.savePath}.` : 'Download complete.'
-  }
-  if (event.status === 'failed') {
-    return event.error ?? 'Download failed.'
-  }
-  return event.error ?? 'Download canceled.'
 }
 
 export function formatByteCount(bytes: number | null): string | null {
@@ -170,54 +159,30 @@ export function formatLoadFailureDescription(
   return formatLoadFailureNetworkText(loadError, failure).description
 }
 
-// Each piece whole, with its English as the fallback, so the catalog extractor sees every key.
-const LOAD_FAILURE_PIECES: Record<BrowserLoadFailureCopyId, (values: { host: string }) => string> =
-  {
-    notRunningTitle: (v) =>
-      translate('browser.loadFailure.notRunningTitle', COPY.notRunningTitle, v),
-    notRunningDescription: () =>
-      translate('browser.loadFailure.notRunningDescription', COPY.notRunningDescription),
-    refusedTitle: (v) => translate('browser.loadFailure.refusedTitle', COPY.refusedTitle, v),
-    refusedDescription: () =>
-      translate('browser.loadFailure.refusedDescription', COPY.refusedDescription),
-    dnsTitle: (v) => translate('browser.loadFailure.dnsTitle', COPY.dnsTitle, v),
-    dnsDescription: () => translate('browser.loadFailure.dnsDescription', COPY.dnsDescription),
-    offlineTitle: () => translate('browser.loadFailure.offlineTitle', COPY.offlineTitle),
-    timeoutTitle: (v) => translate('browser.loadFailure.timeoutTitle', COPY.timeoutTitle, v),
-    resetTitle: (v) => translate('browser.loadFailure.resetTitle', COPY.resetTitle, v),
-    routeDownTitle: () => translate('browser.loadFailure.routeDownTitle', COPY.routeDownTitle),
-    blockedTitle: (v) => translate('browser.loadFailure.blockedTitle', COPY.blockedTitle, v),
-    blockedDescription: () =>
-      translate('browser.loadFailure.blockedDescription', COPY.blockedDescription),
-    routeDownDescription: () =>
-      translate('browser.loadFailure.routeDownDescription', COPY.routeDownDescription),
-    otherTitle: (v) =>
-      translate('browser.loadFailure.cantReachHost', "Can't reach {{value0}}", {
-        value0: v.host
-      }),
-    otherTitleWithoutHost: () =>
-      translate('browser.loadFailure.cantLoadPage', COPY.otherTitleWithoutHost),
-    waiting: () => translate('browser.loadFailure.waiting', COPY.waiting),
-    waitingForServer: () =>
-      translate('browser.loadFailure.waitingForServer', COPY.waitingForServer),
-    notRunningSshDescription: () =>
-      translate('browser.loadFailure.notRunningSshDescription', COPY.notRunningSshDescription),
-    waitingForHost: () => translate('browser.loadFailure.waitingForHost', COPY.waitingForHost),
-    waitingForNetwork: () =>
-      translate('browser.loadFailure.waitingForNetwork', COPY.waitingForNetwork)
+function renderLoadFailurePiece(id: BrowserLoadFailureCopyId, values: { host: string }): string {
+  if (id === 'otherTitle') {
+    return translate('browser.loadFailure.cantReachHost', "Can't reach {{value0}}", {
+      value0: values.host
+    })
   }
+  if (id === 'otherTitleWithoutHost') {
+    return translate('browser.loadFailure.cantLoadPage', COPY.otherTitleWithoutHost)
+  }
+  const fallback = COPY[id]
+  return fallback.includes('{{')
+    ? translate(`browser.loadFailure.${id}`, fallback, values)
+    : translate(`browser.loadFailure.${id}`, fallback)
+}
 
 export function translateLoadFailurePiece(id: BrowserLoadFailureCopyId): string {
-  return LOAD_FAILURE_PIECES[id]({ host: '' })
+  return renderLoadFailurePiece(id, { host: '' })
 }
 
 function formatLoadFailureNetworkText(
   loadError: BrowserLoadError,
   failure: BrowserLoadFailureDescription
 ): { title: string; description: string | null } {
-  return formatBrowserLoadFailureText(loadError, failure, (id, values) =>
-    LOAD_FAILURE_PIECES[id](values)
-  )
+  return formatBrowserLoadFailureText(loadError, failure, renderLoadFailurePiece)
 }
 
 export function isCertificateLoadError(loadError: BrowserLoadErrorLike): boolean {

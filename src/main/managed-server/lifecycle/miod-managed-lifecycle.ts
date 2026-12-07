@@ -3,8 +3,6 @@ import { runTargetLifecycle } from '../../ipc/ssh/ssh-target-lifecycle-queue'
 import { rebuildMiodManagedTunnel } from './miod-managed-tunnel'
 import { requireManagedMiodEnvironment } from './miod-managed-runtime-context'
 
-export type LifecycleArgs = { selector: string; signal?: AbortSignal }
-
 export async function withManagedMiodLifecycle<T>(
   userDataPath: string,
   selector: string,

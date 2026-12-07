@@ -49,13 +49,6 @@ export function resolveNodeLabel(
   return n.labelKey ? t(n.labelKey, n.defaultLabel) : n.defaultLabel
 }
 
-export function resolveNodeDescription(
-  n: WorkflowNodeDef,
-  t: (key: string, defaultValue: string) => string
-): string {
-  return n.descriptionKey ? t(n.descriptionKey, n.defaultDescription) : n.defaultDescription
-}
-
 export const WORKFLOW_PRESETS: readonly WorkflowPreset[] = [
   {
     id: 'dev-e2e',

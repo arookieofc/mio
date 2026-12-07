@@ -17,9 +17,6 @@ import {
 } from 'node:fs/promises'
 import { join } from 'node:path'
 
-/** Older launches wrote this fixed name; it is never written or removed now, since its author is unknowable. */
-export const CURSOR_OPENING_RULE_FILE = 'mio-standing-instructions.mdc'
-
 // Each launch writes its own file named after a hash of its bytes, so a crashed launch's rule is
 // provably Mio's only while its bytes are untouched; an edited one is the user's.
 const OWN_RULE_NAME = /^mio-standing-instructions-([0-9a-f]{32})-[0-9a-f-]{36}\.mdc$/

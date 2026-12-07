@@ -37,13 +37,6 @@ import {
 
 const statusListeners = new Set<(snapshot: RuntimeHostStatusSnapshot) => void>()
 
-export function onRuntimeEnvironmentStatusPublished(
-  listener: (snapshot: RuntimeHostStatusSnapshot) => void
-): () => void {
-  statusListeners.add(listener)
-  return () => statusListeners.delete(listener)
-}
-
 /** SSH-managed servers recover pairing automatically; failed repair keeps authentication blocked. */
 async function answerRefusedPairing(
   environment: KnownRuntimeEnvironment,

@@ -1,4 +1,5 @@
 import type { ConnectionPresentationModel } from '../screen-state/use-mobile-tasks-connection-presentation'
+import { toggleSetValue } from '../../../../src/shared/collections/toggle-set-value'
 import type { Translate } from '../../i18n/mobile-i18n'
 import { useMobileTranslation } from '../../i18n/use-mobile-translation'
 import { useEffect } from 'react'
@@ -250,13 +251,7 @@ function toggleLinearDisplayProperty(model: ConnectionPresentationModel, key: st
     model.setLinearTeamPropertyTouched(true)
   }
   model.setLinearDisplayProperties((current) => {
-    const next = new Set(current)
-    if (next.has(property)) {
-      next.delete(property)
-    } else {
-      next.add(property)
-    }
-    return next
+    return toggleSetValue(current, property)
   })
 }
 

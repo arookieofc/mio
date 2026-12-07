@@ -1,4 +1,5 @@
 import { randomBytes } from 'node:crypto'
+import { trimBoundedCollection } from '../../../shared/collections/bounded-collection'
 
 export type PluginLogLine = { ts: number; level: 'info' | 'warn' | 'error'; line: string }
 type StoredLogLine = PluginLogLine & { seq: number }
@@ -54,13 +55,7 @@ export class PluginLogBuffer {
     if (!entry) {
       entry = { token: {}, lines: [] }
       this.logs.set(pluginKey, entry)
-      while (this.logs.size > PLUGIN_LOG_KEY_LIMIT) {
-        const oldest = this.logs.keys().next()
-        if (oldest.done) {
-          break
-        }
-        this.logs.delete(oldest.value)
-      }
+      trimBoundedCollection(this.logs, PLUGIN_LOG_KEY_LIMIT)
     }
     return entry
   }

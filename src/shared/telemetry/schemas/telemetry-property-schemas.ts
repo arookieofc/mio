@@ -68,7 +68,6 @@ export type ErrorClass = z.infer<typeof errorClassSchema>
 export const repoMethodSchema = lazyZodSchema(() =>
   z.enum(['folder_picker', 'clone_url', 'drag_drop'])
 )
-export type RepoMethod = z.infer<typeof repoMethodSchema>
 
 // Historical setup-step choices (current flows skip that screen); kept for pre-rollout rows and compatibility.
 export const addRepoSetupStepActionSchema = lazyZodSchema(() =>
@@ -215,4 +214,3 @@ export const SETTINGS_CHANGED_WHITELIST = [
   'botsEnabled'
 ] as const satisfies readonly BooleanGlobalSettingsKey[]
 export const settingsChangedKeySchema = lazyZodSchema(() => z.enum(SETTINGS_CHANGED_WHITELIST))
-export type SettingsChangedKey = z.infer<typeof settingsChangedKeySchema>

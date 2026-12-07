@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useRef } from 'react'
+import { useCallback } from 'react'
+import { useLatestRefAlways } from '../../hooks/use-latest-ref'
 import { Pressable, ScrollView, Text, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Plus } from 'lucide-react-native'
@@ -75,10 +76,7 @@ export function MobileSessionSidebar({
     }
   }
   // Stable for the memoized tab list; each call runs this render's handlers.
-  const latest = useRef({ pick, ask: stopConfirm.ask, close: handleCloseSessionTab })
-  useEffect(() => {
-    latest.current = { pick, ask: stopConfirm.ask, close: handleCloseSessionTab }
-  })
+  const latest = useLatestRefAlways({ pick, ask: stopConfirm.ask, close: handleCloseSessionTab })
   const onPick = useCallback((tab: MobileSessionTabSummary['tab']) => latest.current.pick(tab), [])
   const closeTab = useCallback<typeof handleCloseSessionTab>(
     (tab, closingTogether) => latest.current.close(tab, closingTogether),

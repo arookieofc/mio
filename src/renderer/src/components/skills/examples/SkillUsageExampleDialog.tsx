@@ -1,6 +1,5 @@
 import { Fragment } from 'react'
 import { Copy, type LucideIcon } from 'lucide-react'
-import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import {
   Dialog,
@@ -12,6 +11,7 @@ import {
 } from '@/components/ui/dialog'
 import type { SkillUsageExample } from '@/lib/skills/examples/skill-usage-example'
 import { useTranslate } from '@/i18n/use-translate'
+import { copyTextWithErrorToast } from '@/components/clipboard/copy-text-with-toast'
 
 function SkillUsageExamplePromptText(props: {
   prompt: string
@@ -49,23 +49,12 @@ export function SkillUsageExampleDialog(props: {
   const t = useTranslate()
   const { example, slashCommand, icon: Icon, open, onOpenChange } = props
 
-  const copyPrompt = async (prompt: string): Promise<void> => {
-    try {
-      await window.api.ui.writeClipboardText(prompt)
-      toast.success(
-        t('auto.components.settings.SkillUsageExampleDialog.copiedPrompt', 'Copied example prompt.')
-      )
-    } catch (error) {
-      toast.error(
-        error instanceof Error
-          ? error.message
-          : t(
-              'auto.components.settings.SkillUsageExampleDialog.copyFailed',
-              'Failed to copy prompt.'
-            )
-      )
-    }
-  }
+  const copyPrompt = (prompt: string): Promise<void> =>
+    copyTextWithErrorToast(
+      prompt,
+      t('auto.components.settings.SkillUsageExampleDialog.copiedPrompt', 'Copied example prompt.'),
+      t('auto.components.settings.SkillUsageExampleDialog.copyFailed', 'Failed to copy prompt.')
+    )
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>

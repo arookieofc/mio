@@ -186,16 +186,6 @@ export type MiodMigrationCatalogIds = {
   projectGroupIds: ReadonlySet<string>
 }
 
-export function miodMigrationCatalogIds(
-  payloads: readonly MiodMigrationCatalogPayload[]
-): MiodMigrationCatalogIds {
-  return {
-    repositoryIds: new Set(payloads.flatMap((p) => p.repositories.map((row) => row.id))),
-    folderWorkspaceIds: new Set(payloads.flatMap((p) => p.folderWorkspaces.map((row) => row.id))),
-    projectGroupIds: new Set(payloads.flatMap((p) => p.projectGroups.map((row) => row.id)))
-  }
-}
-
 function restrictCatalog(
   payload: MiodMigrationCatalogPayload,
   ids: MiodMigrationCatalogIds | undefined

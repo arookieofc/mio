@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { trimBoundedCollection } from '../../../../../../shared/collections/bounded-collection'
 import {
   getPRCommentGroupId,
   groupPRComments,
@@ -38,13 +39,7 @@ const persistedSelectionByContextKey = new Map<
 >()
 
 function trimPersistedSelectionContexts(): void {
-  while (persistedSelectionByContextKey.size > MAX_PERSISTED_PR_COMMENTS_LIST_SELECTIONS) {
-    const oldestContextKey = persistedSelectionByContextKey.keys().next().value
-    if (oldestContextKey === undefined) {
-      break
-    }
-    persistedSelectionByContextKey.delete(oldestContextKey)
-  }
+  trimBoundedCollection(persistedSelectionByContextKey, MAX_PERSISTED_PR_COMMENTS_LIST_SELECTIONS)
 }
 
 function persistSelectionState(state: PRCommentsListSelectionState): void {

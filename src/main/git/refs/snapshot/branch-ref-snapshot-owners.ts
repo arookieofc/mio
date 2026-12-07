@@ -1,4 +1,5 @@
 import type { BaseRefSearchResult } from '../../../../shared/repository/repo-types'
+import { refreshMapEntry } from '../../../../shared/collections/bounded-collection'
 import {
   resolveBranchSnapshotIdentity,
   type BranchSnapshotIdentity
@@ -123,10 +124,8 @@ export class BranchSnapshotOwners {
         this.retire(candidate)
       }
     }
-    let owner = this.owners.get(identity.key)
+    let owner = refreshMapEntry(this.owners, identity.key)
     if (owner) {
-      this.owners.delete(identity.key)
-      this.owners.set(identity.key, owner)
       return owner
     }
     if (this.owners.size >= MAX_OWNERS) {

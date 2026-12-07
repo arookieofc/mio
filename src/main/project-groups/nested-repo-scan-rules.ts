@@ -95,11 +95,6 @@ function compileGlobSegment(pattern: string): GlobSegment {
 
 let globMatchSteps = 0
 
-/** Monotonic matcher work counter lets budget tests measure deltas independent of machine speed. */
-export function readNestedRepoGlobMatchSteps(): number {
-  return globMatchSteps
-}
-
 function globSegmentMatches(segment: GlobSegment, value: string): boolean {
   globMatchSteps++
   if (typeof segment === 'string') {

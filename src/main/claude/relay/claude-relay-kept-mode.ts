@@ -1,3 +1,4 @@
+import { isRecord } from '../../../shared/validation/is-record'
 import type { ProviderRelayKeepSpec } from '../../daemon/protocol/daemon-provider-relay-protocol'
 import type { RelayedProviderChild } from '../../provider-relay/relayed-provider-child'
 import { readClaudeReportedPermissionMode } from '../structured/startup/claude-structured-init-proof'
@@ -101,10 +102,6 @@ export function feedClaudeKeptModeLines(
     confirmedMode: confirmed,
     ownSettings: ownLaunch && launched != null && confirmed === launched
   }
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
 function readKeptMode(line: string): string | null | undefined {

@@ -24,10 +24,6 @@ type TrackedField =
   | (typeof SEAM_WORKSPACE_RECORD_FIELDS)[number]
   | (typeof SEAM_SCOPED_TAB_RECORD_FIELDS)[number]
 
-export function isSeamTabMapField(field: string): field is SeamTabMapField {
-  return SEAM_TAB_MAP_FIELDS.some((name) => name === field)
-}
-
 /** Cold path: every tracked record this patch replaces was rebuilt wholesale. Records equal to
  *  `previous`'s are left alone: the patch passes them through rather than replacing them. */
 export function markPatchFullResync<P extends Partial<Pick<AppState, TrackedField>>>(

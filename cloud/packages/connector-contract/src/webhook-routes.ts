@@ -12,8 +12,6 @@ import {
 // zod-free files. ':hookId' and ':callId' give the route patterns.
 const HOOKS = '/v1/connector/webhooks'
 const CALLS = '/v1/connector/webhook-calls'
-/** The two roots every webhook route sits under. */
-export const WEBHOOK_ROUTE_ROOTS = { hooks: HOOKS, calls: CALLS } as const
 
 // Typed to the literal path, so a route registered with ':hookId' or ':callId' names its param.
 const hookRoute =
@@ -134,7 +132,6 @@ export const WebhookViewSchema = z.object({
   // Calls admitted but not yet started on the host: what a stop-now rotation would cancel.
   pendingCalls: z.number().int().nonnegative()
 })
-export const WebhookListSchema = z.object({ hooks: z.array(WebhookViewSchema) })
 
 export const WebhookCallRowSchema = z.discriminatedUnion('kind', [
   z.object({
@@ -153,12 +150,6 @@ export const WebhookCallRowSchema = z.discriminatedUnion('kind', [
     count: z.number().int().positive()
   })
 ])
-export const WebhookCallsSchema = z.object({ calls: z.array(WebhookCallRowSchema) })
-export const WebhookRevealedSchema = z.object({ key: z.string().min(1) })
-export const WebhookRotatedSchema = z.object({ cancelledCalls: z.number().int().nonnegative() })
-// Only a secret Mio generates comes back, for the owner to paste into the sender.
-export const WebhookSecretSetSchema = z.object({ secret: z.string().min(1).optional() })
-export const WebhookSampleSentSchema = z.object({ callId: CallId })
 
 export type WebhookView = z.infer<typeof WebhookViewSchema>
 export type WebhookCallRow = z.infer<typeof WebhookCallRowSchema>

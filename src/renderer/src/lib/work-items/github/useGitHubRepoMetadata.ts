@@ -7,7 +7,10 @@ import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/h
 import type { GitHubAssignableUser } from '../../../../../shared/github/pull-requests/pull-request-types'
 import type { GitHubRepositoryIdentity as GitHubOwnerRepo } from '../../../../../shared/github/repositories/repository-identity'
 import { githubRepoIdentityKey } from '../../../../../shared/github/repositories/repository-identity-key'
-import { createMetadataRequestStore } from '../metadata/metadata-request-cache'
+import {
+  createMetadataRequestStore,
+  type MetadataRequestStore
+} from '../metadata/metadata-request-cache'
 import { useMetadataListRequest, type MetadataListState } from '../metadata/useMetadataListRequest'
 
 type GitHubMetadataOptions = {
@@ -19,63 +22,33 @@ type GitHubMetadataOptions = {
 const ghLabelStore = createMetadataRequestStore<string[]>()
 const ghAssigneeStore = createMetadataRequestStore<GitHubAssignableUser[]>()
 
+type GitHubRepoMetadataRequest<T> = {
+  store: MetadataRequestStore<T[]>
+  errorFallback: string
+  method: 'github.listLabels' | 'github.listAssignableUsers'
+  local: (args: Parameters<typeof window.api.gh.listLabels>[0]) => Promise<T[]>
+}
+
+const ghLabelRequest: GitHubRepoMetadataRequest<string> = {
+  store: ghLabelStore,
+  errorFallback: 'Failed to load labels',
+  method: 'github.listLabels',
+  local: (args) => window.api.gh.listLabels(args)
+}
+
+const ghAssigneeRequest: GitHubRepoMetadataRequest<GitHubAssignableUser> = {
+  store: ghAssigneeStore,
+  errorFallback: 'Failed to load assignees',
+  method: 'github.listAssignableUsers',
+  local: (args) => window.api.gh.listAssignableUsers(args)
+}
+
 export function useRepoLabels(
   repoPath: string | null,
   repoId?: string | null,
   options?: GitHubMetadataOptions
 ): MetadataListState<string> {
-  const bound = useGitHubWorkItemTarget()
-  const owner = useGitHubOperationOwner({
-    target: bound?.target ?? options?.target,
-    repoId,
-    repoPath,
-    sourceContext: bound?.sourceContext
-  })
-  const target = owner.target
-  const runtimeEnvironmentId = target.kind === 'environment' ? target.environmentId : null
-  const repoSelector = runtimeEnvironmentId
-    ? (getGitHubRuntimeRepoId(bound?.sourceContext, repoId) ?? repoPath ?? '')
-    : (repoId ?? repoPath ?? '')
-  const ownerRepo = options?.ownerRepo ?? bound?.resource.repository
-  const operationScope = owner.scope
-  const repositoryKey = ownerRepo
-    ? `${repoSelector}::${githubRepoIdentityKey(ownerRepo)}::${bound?.sourceContext ? getTaskSourceCacheScope(bound.sourceContext) : ''}::${operationScope}`
-    : `${repoSelector}::${operationScope}`
-  const cacheKey =
-    repoPath || repoId
-      ? runtimeEnvironmentId
-        ? `runtime:${runtimeEnvironmentId}:${repositoryKey}`
-        : repositoryKey
-      : null
-
-  const result = useMetadataListRequest({
-    cacheKey,
-    store: ghLabelStore,
-    errorFallback: 'Failed to load labels',
-    load: async () => {
-      return callGitHubTargetOperation<string[]>({
-        target,
-        ownerRepo,
-        expectedGhAccount: owner.expectedGhAccount,
-        method: 'github.listLabels',
-        params: { repo: repoSelector },
-        timeoutMs: 15_000,
-        local: (exact) =>
-          window.api.gh.listLabels({
-            repoPath: repoPath ?? '',
-            repoId: repoId ?? undefined,
-            ...(bound?.sourceContext ? { sourceContext: bound.sourceContext } : {}),
-            ...exact
-          })
-      })
-    }
-  })
-  return {
-    ...result,
-    data: result.resolvedKey === cacheKey ? result.data : [],
-    loading:
-      result.loading || (cacheKey !== null && result.resolvedKey !== cacheKey && !result.error)
-  }
+  return useRepoMetadata(repoPath, repoId, options, ghLabelRequest)
 }
 
 export function useRepoAssignees(
@@ -83,6 +56,15 @@ export function useRepoAssignees(
   repoId?: string | null,
   options?: GitHubMetadataOptions
 ): MetadataListState<GitHubAssignableUser> {
+  return useRepoMetadata(repoPath, repoId, options, ghAssigneeRequest)
+}
+
+function useRepoMetadata<T>(
+  repoPath: string | null,
+  repoId: string | null | undefined,
+  options: GitHubMetadataOptions | undefined,
+  request: GitHubRepoMetadataRequest<T>
+): MetadataListState<T> {
   const bound = useGitHubWorkItemTarget()
   const owner = useGitHubOperationOwner({
     target: bound?.target ?? options?.target,
@@ -109,25 +91,24 @@ export function useRepoAssignees(
 
   const result = useMetadataListRequest({
     cacheKey,
-    store: ghAssigneeStore,
-    errorFallback: 'Failed to load assignees',
-    load: async () => {
-      return callGitHubTargetOperation<GitHubAssignableUser[]>({
+    store: request.store,
+    errorFallback: request.errorFallback,
+    load: () =>
+      callGitHubTargetOperation<T[]>({
         target,
         ownerRepo,
         expectedGhAccount: owner.expectedGhAccount,
-        method: 'github.listAssignableUsers',
+        method: request.method,
         params: { repo: repoSelector },
         timeoutMs: 15_000,
         local: (exact) =>
-          window.api.gh.listAssignableUsers({
+          request.local({
             repoPath: repoPath ?? '',
             repoId: repoId ?? undefined,
             ...(bound?.sourceContext ? { sourceContext: bound.sourceContext } : {}),
             ...exact
           })
       })
-    }
   })
   return {
     ...result,

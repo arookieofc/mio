@@ -15,10 +15,6 @@ const DECLARE_TIMEOUT_MS = 10_000
 // The runtime owns the machine name (setting, then detected); it starts after this module loads.
 let readComputerName: () => string = () => ''
 
-export function providePairedDesktopComputerName(read: () => string): void {
-  readComputerName = read
-}
-
 type ControlRequest = (
   method: string,
   params: unknown,

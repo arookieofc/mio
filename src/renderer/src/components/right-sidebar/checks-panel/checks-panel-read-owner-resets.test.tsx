@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 
-import { act, useEffect, useRef } from 'react'
+import { act, useRef } from 'react'
+import { useLatestRefEffectAlways } from '@/hooks/useLatestRef'
 import { createRoot } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ChecksDetailPollingPolicy } from '../../../../../shared/github/checks/checks-detail-polling-policy'
@@ -76,9 +77,7 @@ function TimerHost({
 }): null {
   const modelRef = useRef(model)
   // Same order as the production polling hook: refresh the ref before the timer effect runs.
-  useEffect(() => {
-    modelRef.current = model
-  })
+  useLatestRefEffectAlways(modelRef, model)
   const policyRef = useRef(new ChecksDetailPollingPolicy())
   useChecksDetailTimer({
     model,

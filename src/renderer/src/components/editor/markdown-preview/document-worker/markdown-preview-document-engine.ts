@@ -1,5 +1,6 @@
 import type { Root } from 'hast'
 import { yieldToEventLoop } from '../../../../../../shared/concurrency/event-loop-yield'
+import { trimBoundedCollection } from '../../../../../../shared/collections/bounded-collection'
 import { isClipboardTextByteLengthOverLimit } from '../../../../../../shared/clipboard/clipboard-text'
 import '../search/markdown-preview-search'
 import {
@@ -89,12 +90,7 @@ export class MarkdownPreviewDocumentEngine {
     }
     const block = this.compile(index)
     this.cache.set(index, block)
-    while (this.cache.size > 64) {
-      const oldest = this.cache.keys().next().value
-      if (oldest !== undefined) {
-        this.cache.delete(oldest)
-      }
-    }
+    trimBoundedCollection(this.cache, 64)
     return block
   }
 

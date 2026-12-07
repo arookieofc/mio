@@ -6,6 +6,7 @@ import { discoverSkillsForRuntimeTarget } from '@/runtime/skills/configuration/r
 import type { RuntimeClientTarget } from '../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 import { useActiveSkillDiscoveryRuntimeTarget } from '@/hooks/skills/discovery/use-active-skill-discovery-runtime-target'
 import { useMountedRef } from '@/hooks/useMountedRef'
+import { useLatestRefEffect } from '@/hooks/useLatestRef'
 import { getRuntimeTargetHostId } from '@/runtime/rpc/targets/runtime-client-target'
 import { UNRESOLVED_OWNER_HOST_ID } from '../../../../shared/execution-host/execution-host'
 import type {
@@ -97,9 +98,7 @@ export default function SkillsPage(): React.JSX.Element {
   const scanGenerationRef = useRef(0)
   // Keep selection mode in a ref so changing modes cannot trigger discovery; mode changes already clear selection.
   const selectionModeRef = useRef(selectionMode)
-  useEffect(() => {
-    selectionModeRef.current = selectionMode
-  }, [selectionMode])
+  useLatestRefEffect(selectionModeRef, selectionMode)
 
   const loadSkills = useCallback(
     async (refresh = false): Promise<void> => {

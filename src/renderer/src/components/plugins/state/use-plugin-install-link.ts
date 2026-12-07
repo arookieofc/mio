@@ -1,4 +1,5 @@
-import { useEffect, useLayoutEffect, useRef } from 'react'
+import { useEffect, useRef } from 'react'
+import { useLatestLayoutRefEffectAlways } from '@/hooks/useLatestRef'
 import type { PluginMarketplaceHostSourceState } from '../../../../../shared/desktop-api/api/plugins/plugin-host-api'
 import { isSameGitRepository } from '../../../../../shared/plugins/catalog/plugin-marketplace'
 import type { PluginInstallLinkCatalog } from '../../../../../shared/plugins/catalog/plugin-install-link'
@@ -35,9 +36,7 @@ export function usePluginInstallLink({
   const link = usePluginPreviewRequestStore((state) => state.link)
   const catalogToAdd = usePluginPreviewRequestStore((state) => state.catalogToAdd)
   const openRef = useRef(open)
-  useLayoutEffect(() => {
-    openRef.current = open
-  })
+  useLatestLayoutRefEffectAlways(openRef, open)
   useEffect(() => {
     if (!link || loading) {
       return

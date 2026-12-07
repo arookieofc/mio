@@ -4,6 +4,9 @@ import type { GitHubWorkItem } from '../../../../../../shared/github/work-items/
 import { sameGitHubOwnerRepo } from '@/components/github/IssueSourceIndicator'
 import { parseGitHubIssueOrPRLink } from '../../../../../../shared/github/repositories/links'
 import { githubProjectHost } from '../../../../../../shared/github/projects/project-identity'
+
+export { buildRequestedReviewUsers } from '@/components/github/requested-review-users'
+
 export function sameOptionalGitHubOwnerRepo(
   left: GitHubOwnerRepo | null | undefined,
   right: GitHubOwnerRepo | null | undefined
@@ -49,30 +52,4 @@ export function mergeReviewerSuggestions(
     }
   }
   return Array.from(byLogin.values()).sort((a, b) => a.login.localeCompare(b.login))
-}
-export function buildRequestedReviewUsers(
-  logins: string[],
-  candidates: GitHubAssignableUser[],
-  existingRequests: GitHubAssignableUser[]
-): GitHubAssignableUser[] {
-  const byLogin = new Map<string, GitHubAssignableUser>()
-  for (const user of existingRequests) {
-    byLogin.set(user.login.toLowerCase(), user)
-  }
-  const candidatesByLogin = new Map(candidates.map((user) => [user.login.toLowerCase(), user]))
-  for (const login of logins) {
-    const key = login.toLowerCase()
-    if (byLogin.has(key)) {
-      continue
-    }
-    byLogin.set(
-      key,
-      candidatesByLogin.get(key) ?? {
-        login,
-        name: null,
-        avatarUrl: ''
-      }
-    )
-  }
-  return Array.from(byLogin.values())
 }

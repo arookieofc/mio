@@ -1,11 +1,7 @@
 import { preserveFolderUpgradeWorktreePath } from './folder-upgrade-worktree-path'
 import type { Repo } from '../../../shared/repository/repo-types'
 import type { GitWorktreeInfo } from '../../../shared/worktree/types'
-import {
-  listWorktreeGraph,
-  listWorktrees,
-  listWorktreesSharedStrictAllowingTrueEmpty
-} from '../../git/worktrees/catalog/worktree-scan-cache'
+import { listWorktreeGraph, listWorktrees } from '../../git/worktrees/catalog/worktree-scan-cache'
 import { listWorktreesStrict } from '../../git/worktrees/catalog/worktree-listing'
 import { isFolderRepo } from '../../../shared/repository/repo-kind'
 import {
@@ -13,7 +9,6 @@ import {
   LOCAL_EXECUTION_HOST_ID
 } from '../../../shared/execution-host/execution-host'
 import { resolveGitRouteForHost } from '../../providers/execution-host-provider-dispatch'
-import { areWorktreePathsEqual } from '../../git/worktrees/catalog/worktree-path-comparison'
 import { WorktreeCatalogUnavailableError } from '../../../shared/worktree/catalog/worktree-catalog-availability'
 
 type LocalRepoWorktreeListOptions = {
@@ -23,14 +18,6 @@ type LocalRepoWorktreeListOptions = {
 
 function hasLocalRepoWorktreeListOptions(options: LocalRepoWorktreeListOptions | undefined) {
   return options?.wslDistro !== undefined || options?.signal !== undefined
-}
-
-export function isRepoRoot(repos: Repo[], resolvedTarget: string): boolean {
-  return repos.some(
-    (repo) =>
-      getRepoExecutionHostId(repo) === LOCAL_EXECUTION_HOST_ID &&
-      areWorktreePathsEqual(repo.path, resolvedTarget)
-  )
 }
 
 export function createFolderWorktree(repo: Repo): GitWorktreeInfo {
@@ -49,14 +36,6 @@ export async function listRepoWorktrees(
   options?: LocalRepoWorktreeListOptions
 ): Promise<GitWorktreeInfo[]> {
   return listRoutedRepoWorktrees(repo, options, listWorktrees)
-}
-
-// A failed scan must reject: an authoritative empty list would prune live worktrees.
-export async function listRepoWorktreesForDetectedScan(
-  repo: Repo,
-  options?: LocalRepoWorktreeListOptions
-): Promise<GitWorktreeInfo[]> {
-  return listRoutedRepoWorktrees(repo, options, listWorktreesSharedStrictAllowingTrueEmpty)
 }
 
 function assertLocalGitRoute(repo: Repo): void {

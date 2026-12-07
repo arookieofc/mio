@@ -3,6 +3,7 @@ import { readRuntimeStatuses } from '@/store/slices/runtime-status/views/runtime
 import { getRuntimeEnvironmentConnectionGeneration } from '@/store/slices/runtime-status/runtime-status-connection-generation'
 import { WEB_SESSION_TAB_RPC_TIMEOUT_MS } from '@/runtime/web-session-tabs-sync/actions/web-session-tab-rpc-timeout'
 import { parseRemoteRuntimePtyId } from '../../../../../shared/remote-runtime/remote-runtime-pty-id'
+import { trimBoundedCollection } from '../../../../../shared/collections/bounded-collection'
 import {
   isDisconnectedRuntimeHostState,
   runtimeHostConnectionStateForEntry
@@ -116,13 +117,7 @@ function recordExpiredWait(environmentId: string, key: string): void {
   }
   // Record BEFORE release using the waiter’s park-time identity; fresh binding reads could assign this wait to a replacement pane. Generation checks are independent; capped eviction merely adds another wait.
   if (!expiredGenerationByPane.has(key)) {
-    while (expiredGenerationByPane.size >= MAX_EXPIRED_HANDLE_GAP_VERDICTS) {
-      const oldest = expiredGenerationByPane.keys().next()
-      if (oldest.done) {
-        break
-      }
-      expiredGenerationByPane.delete(oldest.value)
-    }
+    trimBoundedCollection(expiredGenerationByPane, MAX_EXPIRED_HANDLE_GAP_VERDICTS - 1)
   }
   expiredGenerationByPane.set(key, {
     generation,

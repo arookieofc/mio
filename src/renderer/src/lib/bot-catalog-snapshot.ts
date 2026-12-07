@@ -1,3 +1,5 @@
+import { createListenerSubscription } from '../../../shared/events/listener-set'
+
 // Each listed host's last bot list, held apart from bot-catalog so store code can read it without importing the store.
 import type { Bot } from '../../../shared/bot-types'
 import type { BotListWait, BotListWaits } from '../../../shared/bots/bot-list-waits'
@@ -358,10 +360,7 @@ export function readBotWaits(
 }
 
 /** Hears later changes to the list without loading it; the sidebar keeps it loaded. */
-export function subscribeToBotChanges(listener: () => void): () => void {
-  listeners.add(listener)
-  return () => listeners.delete(listener)
-}
+export const subscribeToBotChanges = createListenerSubscription(listeners)
 
 /** Every listed host's bots, for code outside React; the sidebar keeps them loaded. */
 export function readBots(): readonly Bot[] {

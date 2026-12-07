@@ -137,27 +137,6 @@ function recordCommit(
   reportCascade(state, pendingLanes, nowMs)
 }
 
-/** Injectable entry point; production uses observeReactCommit. */
-export function recordReactCommit(args: {
-  state: ReactCommitCascadeState
-  root: unknown
-  pendingLanes: number
-  readNowMs: () => number
-  noticeLimit?: number
-  armCommits?: number
-  minReportIntervalMs?: number
-}): void {
-  recordCommit(
-    args.state,
-    args.root,
-    args.pendingLanes,
-    args.readNowMs,
-    args.noticeLimit ?? REACT_COMMIT_CASCADE_NOTICE_LIMIT,
-    args.armCommits ?? REACT_COMMIT_CASCADE_ARM_COMMITS,
-    args.minReportIntervalMs ?? REACT_COMMIT_CASCADE_MIN_REPORT_INTERVAL_MS
-  )
-}
-
 /**
  * Per-commit hot path: one property read, one mask, two compares, one
  * increment. No clock read and no allocation until a cascade arms.

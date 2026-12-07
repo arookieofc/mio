@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { useLatestRefEffectAlways } from '@/hooks/useLatestRef'
 import { FileKey } from 'lucide-react'
 import { Button } from '../../../ui/button'
 import {
@@ -58,9 +59,7 @@ export function SshTargetForm({
   const baselineRef = useRef(form)
   // Mirror committed drafts for session/dismiss handlers without per-keystroke resubscription or impure render writes.
   const formRef = useRef(form)
-  useEffect(() => {
-    formRef.current = form
-  })
+  useLatestRefEffectAlways(formRef, form)
   const sessionRef = useRef<{ open: boolean; editingId: string | null }>({
     open: false,
     editingId: null

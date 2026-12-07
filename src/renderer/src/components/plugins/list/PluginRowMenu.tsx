@@ -1,8 +1,8 @@
 import { Info, MoreHorizontal } from 'lucide-react'
-import { toast } from 'sonner'
 import { translate } from '@/i18n/i18n'
 import { useTranslate } from '@/i18n/use-translate'
 import { Button } from '../../ui/button'
+import { copyTextWithToast } from '@/components/clipboard/copy-text-with-toast'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -11,37 +11,22 @@ import {
   DropdownMenuTrigger
 } from '../../ui/dropdown-menu'
 
-export async function copyPluginId(pluginKey: string): Promise<void> {
-  try {
-    await window.api.ui.writeClipboardText(pluginKey)
-    toast.success(
-      translate('auto.components.settings.PluginManagerRows.copied', 'Plugin ID copied')
+export const copyPluginId = (pluginKey: string): Promise<void> =>
+  copyTextWithToast(
+    pluginKey,
+    translate('auto.components.settings.PluginManagerRows.copied', 'Plugin ID copied'),
+    translate(
+      'auto.components.settings.PluginManagerRows.copyFailed',
+      "Couldn't copy the plugin ID."
     )
-  } catch {
-    toast.error(
-      translate(
-        'auto.components.settings.PluginManagerRows.copyFailed',
-        "Couldn't copy the plugin ID."
-      )
-    )
-  }
-}
+  )
 
-export async function copyContentHash(hash: string): Promise<void> {
-  try {
-    await window.api.ui.writeClipboardText(hash)
-    toast.success(
-      translate('auto.components.settings.PluginDetailInfo.hashCopied', 'Content hash copied')
-    )
-  } catch {
-    toast.error(
-      translate(
-        'auto.components.settings.PluginDetailInfo.hashCopyFailed',
-        "Couldn't copy the hash."
-      )
-    )
-  }
-}
+export const copyContentHash = (hash: string): Promise<void> =>
+  copyTextWithToast(
+    hash,
+    translate('auto.components.settings.PluginDetailInfo.hashCopied', 'Content hash copied'),
+    translate('auto.components.settings.PluginDetailInfo.hashCopyFailed', "Couldn't copy the hash.")
+  )
 
 export function MoreButton({
   name,

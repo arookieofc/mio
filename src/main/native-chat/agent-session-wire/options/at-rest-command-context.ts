@@ -67,8 +67,6 @@ export async function refreshAtRestCommandContext<T>(operation: () => Promise<T>
   }
 }
 
-export const atRestCommandContextRevision = (): number => revision
-
 export function onAtRestCommandContextRetired(
   listener: (workspaceId?: string) => void
 ): () => void {

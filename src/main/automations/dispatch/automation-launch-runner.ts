@@ -1,4 +1,5 @@
 import type { Automation } from '../../../shared/automations/automation-definition'
+import { errorMessage as describeDispatchError } from '../../../shared/errors/error-message'
 import type {
   AutomationDispatchResult,
   AutomationPrecheckResult,
@@ -39,10 +40,6 @@ export class AutomationDispatchRefusedError extends Error {
   constructor(readonly failure: AutomationRunFailure) {
     super(failure.error)
   }
-}
-
-function describeDispatchError(error: unknown): string {
-  return error instanceof Error ? error.message : String(error)
 }
 
 /** A launch the runtime held for a stopped WSL distro is a retryable skip, not a crash (E9). */

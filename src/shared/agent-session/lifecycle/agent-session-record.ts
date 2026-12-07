@@ -1,3 +1,4 @@
+import { isNonNullObject as isStoredRecordObject } from '../../validation/is-record'
 import { isOptionalUsageLimitContinueCancel } from './stopping/agent-session-usage-limit-continue'
 import type { AgentSessionDeathEvidence } from './leases/agent-session-death-evidence'
 import { isAgentSessionRewindRecord } from './rewind/agent-session-rewind'
@@ -269,10 +270,6 @@ function isAgentSessionDeathEvidence(value: unknown): value is AgentSessionDeath
       (isNonNegativeSafeInteger(lastProvenAliveAt) && lastProvenAliveAt <= observedAt)) &&
     (runtimeEnd === undefined || isBoundedString(runtimeEnd, MAX_ID_LENGTH))
   )
-}
-
-function isStoredRecordObject(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null
 }
 
 function isPersistedAgentSessionObservationLease(

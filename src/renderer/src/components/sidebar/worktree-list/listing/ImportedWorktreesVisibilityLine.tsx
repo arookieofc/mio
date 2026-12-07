@@ -1,4 +1,5 @@
 import React, { useState } from 'react'
+import { toggleSetValue } from '../../../../../../shared/collections/toggle-set-value'
 import { ChevronRight, X } from 'lucide-react'
 
 import { Button } from '@/components/ui/button'
@@ -121,13 +122,7 @@ export default function ImportedWorktreesVisibilityLine({
   const toggleGroupExpanded = (path: string): void => {
     const key = normalizeRuntimePathForComparison(path)
     setExpandedGroupPathKeys((previous) => {
-      const next = new Set(previous)
-      if (next.has(key)) {
-        next.delete(key)
-      } else {
-        next.add(key)
-      }
-      return next
+      return toggleSetValue(previous, key)
     })
   }
 

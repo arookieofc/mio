@@ -6,6 +6,8 @@ import { formatUiRelativeTimeFromDate } from '@/i18n/relative-time-format'
 import { getTaskPageGitHubWorkItemStateLabel } from '@/components/task-page/github/listing/task-page-github-work-item-status'
 import type { Translate } from '@/i18n/use-translate'
 
+export { buildRequestedReviewUsers } from './requested-review-users'
+
 export function formatRelativeTime(input: string, intlLocale?: string): string {
   return formatUiRelativeTimeFromDate(input, undefined, intlLocale)
 }
@@ -40,24 +42,4 @@ export function mergeReviewerSuggestions(
     }
   }
   return Array.from(byLogin.values()).sort((a, b) => a.login.localeCompare(b.login))
-}
-
-export function buildRequestedReviewUsers(
-  logins: string[],
-  candidates: GitHubAssignableUser[],
-  existingRequests: GitHubAssignableUser[]
-): GitHubAssignableUser[] {
-  const byLogin = new Map<string, GitHubAssignableUser>()
-  for (const user of existingRequests) {
-    byLogin.set(user.login.toLowerCase(), user)
-  }
-  const candidatesByLogin = new Map(candidates.map((user) => [user.login.toLowerCase(), user]))
-  for (const login of logins) {
-    const key = login.toLowerCase()
-    if (byLogin.has(key)) {
-      continue
-    }
-    byLogin.set(key, candidatesByLogin.get(key) ?? { login, name: null, avatarUrl: '' })
-  }
-  return Array.from(byLogin.values())
 }

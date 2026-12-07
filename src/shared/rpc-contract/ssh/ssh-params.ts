@@ -20,14 +20,6 @@ export const SshConnect = lazyZodSchema(() =>
   })
 )
 
-export const SshSubmitCredential = lazyZodSchema(() =>
-  z.object({
-    requestId: z.string().trim().min(1).max(200),
-    // Do not trim: keyboard-interactive answers and passphrases may contain whitespace.
-    value: z.string().max(65_536).nullable()
-  })
-)
-
 const boundedText = (max: number) => z.string().trim().min(1).max(max)
 
 // Reject unknown keys, including credentials and host-owned fences, so callers cannot believe secrets were saved.
@@ -58,6 +50,7 @@ export const SshEditableTargetInput = lazyZodSchema(() =>
         .optional(),
       systemSshConnectionReuse: z.boolean().optional(),
       systemSshProxyConnectionReuse: z.boolean().optional(),
+      reconnectOnLaunch: z.boolean().optional(),
       remoteRuntime: z.enum(SSH_REMOTE_RUNTIMES).optional(),
       allowRemoteCliControl: z.boolean().optional()
     })
@@ -87,25 +80,32 @@ export const RepoAddRemote = lazyZodSchema(() =>
   })
 )
 
-// Why these bounds: relay-era app PTY ids (`ssh:<target>@@<relay id>`) stay well under
-// 4k, matching the fork's bridge schemas for the same channels.
-export const SshFileReadChunk = lazyZodSchema(() =>
-  SshTarget.extend({
-    filePath: z.string().min(1).max(4096),
-    offset: z.number().int().nonnegative(),
-    length: z
-      .number()
-      .int()
-      .positive()
-      .max(512 * 1024),
-    expectedGeneration: z.number().int().positive().optional()
+/** Explicit restore re-adopts tombstoned aliases; passive syncs preserve removals. */
+export const SshConfigImport = lazyZodSchema(() =>
+  z.object({
+    reAdopt: z.boolean().optional()
   })
 )
 
+// Why optional filter/refresh: the picker's keystrokes reuse one cached parse; opening forces one.
 export const SshConfigHostList = lazyZodSchema(() =>
   z.object({
-    query: z.string().max(4096).optional(),
+    query: z.string().trim().max(512).optional(),
     refresh: z.boolean().optional()
+  })
+)
+
+export const SshConfigHostResolve = lazyZodSchema(() =>
+  z.object({
+    alias: boundedText(512)
+  })
+)
+
+/** `value: null` declines the prompt; the secret crosses only this authenticated channel, never events. */
+export const SshCredentialSubmit = lazyZodSchema(() =>
+  z.object({
+    requestId: z.string().min(1).max(128),
+    value: z.string().max(4096).nullable()
   })
 )
 

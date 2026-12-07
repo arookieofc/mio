@@ -51,13 +51,6 @@ let cursor: ProtectedMilestoneCursor | null = null
 let session: MilestoneSession | null = null
 let lastTerminalInputCheckAt: number | null = null
 
-/** Bind the telemetry session's store, capture path and live gates; each launch starts from persisted cursors. */
-export function bindSession(store: Store, enqueue: Enqueue, isEnabled: () => boolean): void {
-  session = { store, enqueue, isEnabled }
-  cursor = null
-  lastTerminalInputCheckAt = null
-}
-
 /** Cheap pre-check before consent reads: the UTC day an observation could still earn a milestone for, else null. */
 export function observationDay(name: EventName, now = Date.now()): number | null {
   if (!SOURCE_EVENTS.has(name)) {

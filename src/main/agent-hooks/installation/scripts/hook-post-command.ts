@@ -7,6 +7,22 @@ export function posixCurlCommand(curlCommand = 'curl'): string {
   return `LC_ALL= LC_NUMERIC=C ${curlCommand}`
 }
 
+export function buildPosixFormAgentHookPostCommand(source: AgentHookSource): string[] {
+  return [
+    `printf '%s' "$payload" | ${posixCurlCommand()} -sS -X POST "http://127.0.0.1:\${MIO_AGENT_HOOK_PORT}/hook/${source}" \\`,
+    '  --connect-timeout 0.5 --max-time 1.5 \\',
+    '  -H "Content-Type: application/x-www-form-urlencoded" \\',
+    '  -H "X-Mio-Agent-Hook-Token: ${MIO_AGENT_HOOK_TOKEN}" \\',
+    '  --data-urlencode "paneKey=${MIO_PANE_KEY}" \\',
+    '  --data-urlencode "tabId=${MIO_TAB_ID}" \\',
+    '  --data-urlencode "launchToken=${MIO_AGENT_LAUNCH_TOKEN}" \\',
+    '  --data-urlencode "worktreeId=${MIO_WORKTREE_ID}" \\',
+    '  --data-urlencode "env=${MIO_AGENT_HOOK_ENV}" \\',
+    '  --data-urlencode "version=${MIO_AGENT_HOOK_VERSION}" \\',
+    '  --data-urlencode "payload@-"'
+  ]
+}
+
 const PACK_HOOK_METADATA = `printf '%s\\037%s\\037%s\\037%s\\037%s\\037%s' "$MIO_PANE_KEY" "$MIO_TAB_ID" "$MIO_AGENT_LAUNCH_TOKEN" "$MIO_WORKTREE_ID" "$MIO_AGENT_HOOK_ENV" "$MIO_AGENT_HOOK_VERSION" | base64 | tr -d '\\n'`
 
 /** Defines the pane's file in the endpoint's metadata cache: `mio_hook_cache_file` names it,

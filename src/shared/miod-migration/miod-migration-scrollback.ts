@@ -63,58 +63,6 @@ export type MiodMigrationSnapshotUploadState = MiodMigrationTerminalScrollbackSn
   receivedBytes: number
 }
 
-export function parseMiodMigrationSnapshotUploadStates(
-  value: unknown,
-  snapshots: readonly MiodMigrationTerminalScrollbackSnapshot[]
-): MiodMigrationSnapshotUploadState[] | undefined {
-  if (snapshots.length === 0) {
-    return undefined
-  }
-  if (!Array.isArray(value) || value.length !== snapshots.length) {
-    throw new Error('miod_migration_snapshot_transfer_unsupported')
-  }
-  return snapshots.map((expected, index) => {
-    const record = requiredRecord(value[index], 'miod_migration_snapshot_state_invalid')
-    if (
-      record.tabId !== expected.tabId ||
-      record.leafId !== expected.leafId ||
-      record.ref !== expected.ref ||
-      record.sha256 !== expected.sha256 ||
-      record.byteLength !== expected.byteLength ||
-      !Number.isSafeInteger(record.receivedBytes) ||
-      Number(record.receivedBytes) < 0 ||
-      Number(record.receivedBytes) > expected.byteLength
-    ) {
-      throw new Error('miod_migration_snapshot_state_invalid')
-    }
-    return { ...expected, receivedBytes: Number(record.receivedBytes) }
-  })
-}
-
-export function parseMiodMigrationSnapshotChunkResult(
-  value: unknown,
-  request: MiodMigrationSnapshotChunkRequest
-): MiodMigrationSnapshotChunkResult {
-  const record = requiredRecord(value, 'miod_migration_snapshot_chunk_result_invalid')
-  const acknowledgedOffset =
-    request.offset + decodeMiodMigrationSnapshotChunk(request.bytesBase64).length
-  if (
-    record.migrationId !== request.migrationId ||
-    record.manifestSha256 !== request.manifestSha256 ||
-    record.ref !== request.ref ||
-    !Number.isSafeInteger(record.acknowledgedOffset) ||
-    Number(record.acknowledgedOffset) !== acknowledgedOffset
-  ) {
-    throw new Error('miod_migration_snapshot_chunk_result_invalid')
-  }
-  return {
-    migrationId: request.migrationId,
-    manifestSha256: request.manifestSha256,
-    ref: request.ref,
-    acknowledgedOffset
-  }
-}
-
 export function parseMiodMigrationTerminalScrollbackSnapshots(
   value: unknown
 ): MiodMigrationTerminalScrollbackSnapshot[] {

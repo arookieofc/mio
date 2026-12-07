@@ -1,3 +1,4 @@
+import { createListenerSubscription } from '../../../../shared/events/listener-set'
 import { useSyncExternalStore } from 'react'
 export type SetupGuideProgressSnapshot = {
   ready: boolean
@@ -26,10 +27,7 @@ export function publishSetupGuideProgress(next: SetupGuideProgressSnapshot | nul
   }
 }
 
-function subscribe(listener: () => void): () => void {
-  listeners.add(listener)
-  return () => listeners.delete(listener)
-}
+const subscribe = createListenerSubscription(listeners)
 
 const getSnapshot = (): SetupGuideProgressSnapshot | null => snapshot
 

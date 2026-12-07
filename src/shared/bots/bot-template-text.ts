@@ -1,6 +1,11 @@
 // Built-in template words as the template pages show them, in the UI language, under named keys
 // (`bots.templates.<id>.<field>`). Bots made from a template keep the English: display words only.
-import { BOT_TEMPLATES, type BotTemplate, type BotTemplateSkill } from './bot-templates'
+import {
+  BOT_TEMPLATES,
+  type BotTemplate,
+  type BotTemplateCategory,
+  type BotTemplateSkill
+} from './bot-templates'
 import { BOT_TEMPLATE_SKILL_LINES, botTemplateEventParts, freeBotName } from './bot-template-view'
 
 type Translate = (key: string, fallback: string, values?: Record<string, unknown>) => string
@@ -17,6 +22,23 @@ type BotTemplateField =
   | 'example2'
 type BotTemplateSchedule = BotTemplate['schedules'][number]
 type BotTemplateEvent = BotTemplate['events'][number]
+
+export function botTemplateCategoryLabel(category: BotTemplateCategory, t: Translate): string {
+  switch (category) {
+    case 'coding':
+      return t('bots.templates.category.coding', 'Coding')
+    case 'releases':
+      return t('bots.templates.category.releases', 'Releases & CI')
+    case 'support':
+      return t('bots.templates.category.support', 'Support & triage')
+    case 'planning':
+      return t('bots.templates.category.planning', 'Planning & docs')
+    case 'ops':
+      return t('bots.templates.category.ops', 'Ops')
+    case 'personal':
+      return t('bots.templates.category.personal', 'Personal assistant')
+  }
+}
 
 const scheduleKey = (schedule: BotTemplateSchedule, part: 'when' | 'what'): string =>
   `schedules.${schedule.id}.${part}`

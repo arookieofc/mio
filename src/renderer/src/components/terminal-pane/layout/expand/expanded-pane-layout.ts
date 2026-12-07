@@ -2,6 +2,10 @@ import { useMemo } from 'react'
 import type { PaneManager } from '@/lib/pane-manager/pane-manager'
 import { safeFit } from '@/lib/pane-manager/terminal-fit/pane-fit'
 import { focusPanePreservingOverlays } from '@/lib/pane-manager/pane-focus/pane-overlay-focus'
+import {
+  cancelTrackedAnimationFrames,
+  requestTrackedAnimationFrame
+} from '../../../../lib/animation/tracked-animation-frames'
 
 type ExpandCollapseState = {
   expandedPaneIdRef: React.MutableRefObject<number | null>
@@ -84,31 +88,14 @@ export function applyExpandedLayoutTo(
 export function cancelPendingPaneSizeRefreshFrames(
   state: Pick<ExpandCollapseState, 'pendingPaneSizeRefreshFrameIdsRef'>
 ): void {
-  for (const frameId of state.pendingPaneSizeRefreshFrameIdsRef.current) {
-    cancelAnimationFrame(frameId)
-  }
-  state.pendingPaneSizeRefreshFrameIdsRef.current = []
+  cancelTrackedAnimationFrames(state.pendingPaneSizeRefreshFrameIdsRef)
 }
 
 function requestPaneSizeRefreshFrame(
   state: ExpandCollapseState,
   callback: FrameRequestCallback
 ): void {
-  let completed = false
-  let frameId: number | undefined
-  frameId = requestAnimationFrame((timestamp) => {
-    completed = true
-    if (frameId !== undefined) {
-      state.pendingPaneSizeRefreshFrameIdsRef.current =
-        state.pendingPaneSizeRefreshFrameIdsRef.current.filter(
-          (pendingFrameId) => pendingFrameId !== frameId
-        )
-    }
-    callback(timestamp)
-  })
-  if (!completed) {
-    state.pendingPaneSizeRefreshFrameIdsRef.current.push(frameId)
-  }
+  requestTrackedAnimationFrame(state.pendingPaneSizeRefreshFrameIdsRef, callback)
 }
 
 export function createExpandCollapseActions(state: ExpandCollapseState) {

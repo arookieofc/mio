@@ -1,3 +1,4 @@
+import { createListenerSubscription } from '../../../../../shared/events/listener-set'
 import { onDesktopSidebarFeedInstalled } from './desktop-sidebar-feed'
 
 // Bounds an id main never lists, such as a create cancelled before main opened it.
@@ -28,10 +29,7 @@ export function endWindowCreation(creationId: string): void {
   setTimeout(() => keep((id) => id !== creationId), ENDED_LIMIT_MS)
 }
 
-export function subscribeEndedCreations(listener: () => void): () => void {
-  listeners.add(listener)
-  return () => listeners.delete(listener)
-}
+export const subscribeEndedCreations = createListenerSubscription(listeners)
 
 export function readEndedCreations(): ReadonlySet<string> {
   return ended

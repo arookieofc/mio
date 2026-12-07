@@ -1,4 +1,5 @@
 import type { PRCheckRunDetails } from '../../../../shared/github/checks/check-types'
+import { trimBoundedCollection } from '../../../../shared/collections/bounded-collection'
 import { sliceCheckLogTail } from '../../../../shared/source-control/checks/logs/check-job-log-tail-slice'
 import type { GitHubRepositoryIdentity as GitHubApiRepository } from '../../../../shared/github/repositories/repository-identity'
 import { githubRepoIdentityKey } from '../../../../shared/github/repositories/repository-identity-key'
@@ -27,13 +28,7 @@ function excerpt(value: string): LogExcerpt {
 
 function setPrCheckLogTailCache(cacheKey: string, value: string): void {
   prCheckLogTailCache.set(cacheKey, excerpt(value))
-  while (prCheckLogTailCache.size > PR_CHECK_LOG_TAIL_CACHE_MAX_ENTRIES) {
-    const oldestKey = prCheckLogTailCache.keys().next().value
-    if (oldestKey === undefined) {
-      break
-    }
-    prCheckLogTailCache.delete(oldestKey)
-  }
+  trimBoundedCollection(prCheckLogTailCache, PR_CHECK_LOG_TAIL_CACHE_MAX_ENTRIES)
 }
 
 export function isCheckJobFailureState(state: string | null | undefined): boolean {

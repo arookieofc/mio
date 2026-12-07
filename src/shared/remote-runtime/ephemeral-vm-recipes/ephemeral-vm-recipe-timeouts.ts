@@ -24,16 +24,6 @@ export function getEphemeralVmRecipeTimeoutSeconds(
   return recipe.timeoutSeconds?.[mode]
 }
 
-/** Runtime records keep a recipe snapshot under a strict schema that current and older builds
- * share, so the snapshot never carries timeoutSeconds or passEnv; lifecycle calls re-read them
- * from the repo's mio.yaml instead (see getRuntimeRecipeContext). */
-export function toEphemeralVmRuntimeRecipeSnapshot(
-  recipe: MioVmRecipe
-): Omit<MioVmRecipe, 'timeoutSeconds' | 'passEnv'> {
-  const { timeoutSeconds: _timeoutSeconds, passEnv: _passEnv, ...snapshot } = recipe
-  return snapshot
-}
-
 /** "15m", "1h 30m", "45s": compact enough to read the same in every locale. */
 export function formatEphemeralVmRecipeTimeout(seconds: number): string {
   const hours = Math.floor(seconds / 3600)

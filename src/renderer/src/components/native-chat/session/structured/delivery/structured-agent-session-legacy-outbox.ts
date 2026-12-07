@@ -1,3 +1,4 @@
+import { isNonNullObject as isRecord } from '../../../../../../../shared/validation/is-record'
 import { agentJournalSubmissionKey } from '../../../../../../../shared/agent-session/journal/agent-session-journal-item-key'
 import type {
   AgentJournalMessageItem,
@@ -19,10 +20,6 @@ type LegacyOutboxMessage = { clientMessageId: string; body: AgentJournalMessageI
 
 function legacyKey(sessionId: string): string {
   return `${LEGACY_OUTBOX_PREFIX}${encodeURIComponent(sessionId)}`
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null
 }
 
 function readLegacyBody(value: unknown): AgentJournalMessageItem | null {

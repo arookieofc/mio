@@ -7,6 +7,7 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '../ui/
 import { ShareUsageCard, type ShareUsageCardProps } from './ShareUsageCard'
 import { getIntlLocale } from '@/i18n/i18n'
 import { useTranslate } from '@/i18n/use-translate'
+import { useClipboardCopyFeedbackState } from '@/hooks/clipboard/use-clipboard-copy-feedback-state'
 
 type ShareUsageButtonProps = ShareUsageCardProps
 
@@ -21,28 +22,13 @@ function XIcon(): React.JSX.Element {
 export function ShareUsageButton(props: ShareUsageButtonProps): React.JSX.Element {
   const t = useTranslate()
   const cardRef = useRef<HTMLDivElement>(null)
-  const [copied, setCopied] = useState(false)
   const [capturing, setCapturing] = useState(false)
-  const copiedResetTimerRef = useRef<number | null>(null)
-  // Capture/clipboard IPC may finish after unmount; guard later state writes and reset timers.
-  const isMountedRef = useRef(false)
-
-  const clearCopiedResetTimer = useCallback((): void => {
-    if (copiedResetTimerRef.current !== null) {
-      window.clearTimeout(copiedResetTimerRef.current)
-      copiedResetTimerRef.current = null
-    }
-  }, [])
-
-  const setShareButtonRef = useCallback(
-    (node: HTMLButtonElement | null) => {
-      isMountedRef.current = node !== null
-      if (node === null) {
-        clearCopiedResetTimer()
-      }
-    },
-    [clearCopiedResetTimer]
-  )
+  const {
+    copied,
+    isMountedRef,
+    setCopyButtonRef: setShareButtonRef,
+    showCopied
+  } = useClipboardCopyFeedbackState(2000)
 
   const captureToClipboard = useCallback(async () => {
     if (!cardRef.current || capturing) {
@@ -61,19 +47,14 @@ export function ShareUsageButton(props: ShareUsageButtonProps): React.JSX.Elemen
         setCapturing(false)
       }
     }
-  }, [capturing])
+  }, [capturing, isMountedRef])
 
   const handleCopy = useCallback(async () => {
     const ok = await captureToClipboard()
-    if (ok && isMountedRef.current) {
-      clearCopiedResetTimer()
-      setCopied(true)
-      copiedResetTimerRef.current = window.setTimeout(() => {
-        copiedResetTimerRef.current = null
-        setCopied(false)
-      }, 2000)
+    if (ok) {
+      showCopied()
     }
-  }, [captureToClipboard, clearCopiedResetTimer])
+  }, [captureToClipboard, showCopied])
 
   const handleShareToX = useCallback(async () => {
     const { provider, summary, range } = props

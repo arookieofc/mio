@@ -4,8 +4,9 @@ import { lstatSync, readFileSync, readdirSync, realpathSync, statSync } from 'no
 import { lstat, readdir, rm, writeFile } from 'node:fs/promises'
 import { basename, dirname, join } from 'node:path'
 import { z } from 'zod'
-import { lazyZodSchema } from '../../shared/schema/lazy-zod-schema'
 import { isDefinitiveAbsence } from '../../shared/errors/definitive-filesystem-absence'
+import { parseJsonOrNull as parseJson } from '../../shared/json-stream/parse-json-or-null'
+import { lazyZodSchema } from '../../shared/schema/lazy-zod-schema'
 import type { ProviderProcessExit } from '../provider-process/managed-provider-process'
 import type { ArchiveDigest } from './runtime-archive-download'
 
@@ -266,13 +267,5 @@ function readRelease(folder: string, version: string): ReleaseRead {
     return whole ? { releaseId: receipt.data.releaseId } : 'broken'
   } catch (error) {
     return isDefinitiveAbsence(error) ? 'broken' : 'unreadable'
-  }
-}
-
-function parseJson(text: string): unknown {
-  try {
-    return JSON.parse(text)
-  } catch {
-    return null
   }
 }

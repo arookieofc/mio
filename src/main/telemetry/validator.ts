@@ -1,3 +1,5 @@
+import { trimBoundedCollection } from '../../shared/collections/bounded-collection'
+
 // Use shared event schemas as the runtime contract for untrusted IPC and main callers. Fail closed on unknown names, extra/missing keys, wrong enums/types and overlong strings; cap warnings per name/minute to prevent stderr flooding.
 
 import {
@@ -21,13 +23,7 @@ function pruneWarnCache(now: number): void {
       lastWarnAt.delete(key)
     }
   }
-  while (lastWarnAt.size > WARN_CACHE_MAX_ENTRIES) {
-    const oldest = lastWarnAt.keys().next()
-    if (oldest.done) {
-      break
-    }
-    lastWarnAt.delete(oldest.value)
-  }
+  trimBoundedCollection(lastWarnAt, WARN_CACHE_MAX_ENTRIES)
 }
 
 function warnRateLimited(key: string, message: string): void {

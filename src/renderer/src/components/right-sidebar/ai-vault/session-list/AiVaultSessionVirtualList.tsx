@@ -1,4 +1,5 @@
 import { SubagentExpansionProvider } from './ai-vault-subagent-expansion'
+import { toggleSetValue } from '../../../../../../shared/collections/toggle-set-value'
 import { useVirtualizer } from '@tanstack/react-virtual'
 import { useCallback, useLayoutEffect, useMemo, useRef, useState, type Ref } from 'react'
 import type { AgentDotState } from '@/components/agent/status/AgentStateDot'
@@ -216,13 +217,7 @@ export function AiVaultSessionVirtualList({
 
   const toggleSessionDetails = useCallback((sessionId: string) => {
     setExpandedSessionIds((current) => {
-      const next = new Set(current)
-      if (next.has(sessionId)) {
-        next.delete(sessionId)
-      } else {
-        next.add(sessionId)
-      }
-      return next
+      return toggleSetValue(current, sessionId)
     })
   }, [])
 

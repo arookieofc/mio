@@ -13,20 +13,6 @@ export type PendingNativeChatImage = {
   readonly previewUri: string
 }
 
-export function appendPendingNativeChatImages(
-  current: readonly PendingNativeChatImage[],
-  uploaded: readonly Omit<PendingNativeChatImage, 'id'>[],
-  idCounter: { current: number }
-): PendingNativeChatImage[] {
-  return [
-    ...current,
-    ...uploaded.map((image) => {
-      idCounter.current += 1
-      return { id: `img-${idCounter.current}`, ...image }
-    })
-  ]
-}
-
 export type UploadNativeChatImagesDeps<S = MobileImageSource> = {
   readonly canContinue?: () => boolean
   readonly client: MobileClipboardImageRpcSender

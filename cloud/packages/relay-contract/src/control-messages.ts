@@ -58,14 +58,6 @@ export const RELAY_HOST_CAPABILITY_CLIENT_KEEPALIVE = 'client-keepalive-v1'
 export const RELAY_CLIENT_KEEPALIVE_FRAME = '{"type":"keepalive"}'
 export const RELAY_CLIENT_KEEPALIVE_ACK_FRAME = '{"type":"keepalive-ack"}'
 
-export const KeepaliveOfferSchema = z
-  .object({
-    type: z.literal('keepalive-offer'),
-    v: z.literal(1),
-    intervalMs: z.number().int().min(1_000).max(60_000)
-  })
-  .strict()
-
 export function parseRelayHostCapabilities(
   header: string | string[] | undefined
 ): ReadonlySet<string> {

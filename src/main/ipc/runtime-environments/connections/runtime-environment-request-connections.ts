@@ -12,7 +12,6 @@ import type {
 } from '../../../../shared/remote-runtime/rpc/runtime-rpc-envelope'
 import { RemoteRuntimeRequestConnection } from '../../../../shared/remote-runtime/requests/remote-runtime-request-connection'
 import { RemoteRuntimeSharedControlConnection } from '../../../../shared/remote-runtime/control/remote-runtime-shared-control-connection'
-import { probeAllRemoteRuntimeSocketsNow } from '../../../../shared/remote-runtime/remote-runtime-socket-liveness'
 import type {
   RemoteRuntimeSharedConnectionDiagnostics,
   RemoteRuntimeSharedSubscription
@@ -211,17 +210,6 @@ export function closeRemoteRuntimeSharedControlConnection(environmentId: string)
   cached?.connection.close()
 }
 
-/** This desktop signed in, out or switched: every paired host it holds open hears the new account. */
-export function redeclarePairedDesktopAccounts(): void {
-  for (const { connection } of sharedControlConnections.values()) {
-    if (connection.getDiagnostics().state === 'ready') {
-      declarePairedDesktopAccount((method, params, timeoutMs) =>
-        connection.request(method, params, timeoutMs)
-      )
-    }
-  }
-}
-
 export function getRemoteRuntimeSharedControlDiagnostics(
   environmentId: string
 ): RemoteRuntimeSharedConnectionDiagnostics | null {
@@ -247,14 +235,6 @@ export function ensureRemoteRuntimeSharedControlConnection(
 
 // A woken host's held control socket reopens at once, replaying its streams (#46567).
 onWslHostIdleStopCleared(reconnectRemoteRuntimeSharedControlConnection)
-
-export function retryRemoteRuntimeSharedControlConnectionsNow(): void {
-  for (const { connection } of sharedControlConnections.values()) {
-    connection.retryNow()
-  }
-  // OPEN sockets can be dead after suspend with no reconnect timer; probe every socket (#9092).
-  probeAllRemoteRuntimeSocketsNow()
-}
 
 function getSharedControlConnection(
   environmentId: string,

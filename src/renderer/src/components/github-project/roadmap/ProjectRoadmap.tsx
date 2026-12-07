@@ -1,4 +1,5 @@
-import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useLatestLayoutRefEffectAlways } from '@/hooks/useLatestRef'
 import { CalendarClock } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { usePrefersReducedMotion } from '@/hooks/theme/usePrefersReducedMotion'
@@ -112,9 +113,7 @@ export default function ProjectRoadmap({
     })
   }, [todayPx, prefersReducedMotion])
   const todayPxRef = useRef(todayPx)
-  useLayoutEffect(() => {
-    todayPxRef.current = todayPx
-  })
+  useLatestLayoutRefEffectAlways(todayPxRef, todayPx)
   // Center when the timeline appears or zoom changes; refetches must preserve user scroll.
   useEffect(() => {
     const scroller = scrollRef.current

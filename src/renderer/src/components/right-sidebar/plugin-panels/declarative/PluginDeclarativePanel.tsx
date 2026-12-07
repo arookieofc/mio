@@ -1,4 +1,5 @@
 import React, { useCallback, useLayoutEffect, useRef, useSyncExternalStore } from 'react'
+import { useLatestLayoutRefEffectAlways } from '@/hooks/useLatestRef'
 import { PLUGIN_DECLARATIVE_MESSAGES } from '../../../../../../shared/plugins/declarative/plugin-declarative-message-names'
 import type { PluginFrameGuest } from '../../../../../../shared/plugins/frames/plugin-frame-bridge'
 import { pluginEvent } from '../../../../../../shared/plugins/frames/plugin-protocol'
@@ -95,9 +96,7 @@ export function PluginDeclarativePanel({
   }, [frameKey, resetDocument])
   const loadImage = usePluginDeclarativeImages(sessionToken)
   const sessionTokenRef = useRef(sessionToken)
-  useLayoutEffect(() => {
-    sessionTokenRef.current = sessionToken
-  })
+  useLatestLayoutRefEffectAlways(sessionTokenRef, sessionToken)
 
   useReportDeclarativePanelDraw(tabKey, guest.url, rendered?.document ?? null, issue)
 

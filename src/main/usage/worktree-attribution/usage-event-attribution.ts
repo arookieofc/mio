@@ -15,7 +15,7 @@ export type UsageEventAttribution = {
   worktreeId: string | null
 }
 
-function defaultProjectLabel(cwd: string | null): string {
+export function getDefaultProjectLabel(cwd: string | null): string {
   if (!cwd) {
     return 'Unknown location'
   }
@@ -40,7 +40,7 @@ export function attributeUsageEvent<T extends UnattributedUsageEvent>(
       : event.cwd
         ? `cwd:${normalizeComparablePath(event.cwd)}`
         : 'unscoped',
-    projectLabel: worktree?.displayName ?? defaultProjectLabel(event.cwd),
+    projectLabel: worktree?.displayName ?? getDefaultProjectLabel(event.cwd),
     repoId: worktree?.repoId ?? null,
     worktreeId: worktree?.worktreeId ?? null
   }

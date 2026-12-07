@@ -1,10 +1,7 @@
 import type { editor } from 'monaco-editor'
 import { yieldToEventLoop } from '../../../../../shared/concurrency/event-loop-yield'
 import { getUtf8ChunkEndIndex } from '../../../../../shared/text/utf8-byte-limits'
-import {
-  measureTextControlPasteByteLength,
-  measureTextControlPasteByteLengthWithYield
-} from '@/lib/text-input/paste/text-control-paste'
+import { measureTextControlPasteByteLengthWithYield } from '@/lib/text-input/paste/text-control-paste'
 
 export const MONACO_PASTE_DIRECT_MAX_BYTES = 64 * 1024
 export const MONACO_PASTE_CHUNK_MAX_BYTES = 16 * 1024
@@ -65,10 +62,6 @@ export type MonacoPasteSnapshot = {
 type Position = {
   lineNumber: number
   column: number
-}
-
-function getPlainTextFromPasteEvent(event: ClipboardEvent): string {
-  return event.clipboardData?.getData('text/plain') ?? ''
 }
 
 function getEndPositionAfterInsert(start: Position, text: string): Position {
@@ -212,66 +205,4 @@ export async function executeMonacoLargeTextPaste(
     options,
     snapshot
   )
-}
-
-export function handleMonacoLargeTextPaste(
-  monacoEditor: editor.IStandaloneCodeEditor | null,
-  event: ClipboardEvent,
-  options: MonacoLargeTextPasteOptions = {}
-): MonacoLargeTextPasteResult {
-  if (event.defaultPrevented) {
-    return { status: 'ignored', reason: 'already-handled' }
-  }
-  if (options.readOnly) {
-    return { status: 'ignored', reason: 'read-only' }
-  }
-  // Why: find/replace/rename overlay inputs sit inside the editor container.
-  if (!monacoEditor?.getModel() || !monacoEditor.hasTextFocus()) {
-    return { status: 'ignored', reason: 'no-editor' }
-  }
-
-  const text = getPlainTextFromPasteEvent(event)
-  if (!text) {
-    return { status: 'ignored', reason: 'empty' }
-  }
-
-  const directMaxBytes = options.directMaxBytes ?? MONACO_PASTE_DIRECT_MAX_BYTES
-  const maxBytes = options.maxBytes ?? MONACO_PASTE_MAX_BYTES
-  const ownershipMeasurement = measureTextControlPasteByteLength(text, {
-    stopAfterBytes: Math.min(directMaxBytes, maxBytes)
-  })
-  if (!ownershipMeasurement.exceededLimit) {
-    return { status: 'ignored', reason: 'small' }
-  }
-
-  if (maxBytes <= directMaxBytes) {
-    event.preventDefault()
-    event.stopPropagation()
-    const result = {
-      status: 'rejected',
-      reason: 'too-large',
-      byteLength: ownershipMeasurement.byteLength,
-      chunksWritten: 0
-    } as const
-    options.onPasteResult?.(result)
-    return result
-  }
-
-  event.preventDefault()
-  event.stopPropagation()
-
-  options.onPasteStart?.()
-  // Why the catch: a throwing paste must still settle, or its start-side state never releases.
-  void executeMonacoLargeTextPaste(monacoEditor, text, options)
-    .catch((error: unknown) => {
-      console.error('[editor] large paste failed', error)
-      return {
-        status: 'cancelled',
-        reason: 'target-unavailable',
-        byteLength: ownershipMeasurement.byteLength,
-        chunksWritten: 0
-      } as const
-    })
-    .then(options.onPasteResult)
-  return { status: 'handled' }
 }

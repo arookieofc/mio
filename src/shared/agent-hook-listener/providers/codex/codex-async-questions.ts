@@ -2,6 +2,7 @@ import {
   CODEX_ASYNC_QUESTION_TOOL,
   parseCodexAsyncQuestionsInput
 } from '../../../native-chat/input/questions/codex-async-question-input'
+import { parseJsonOrNull as parseJson } from '../../../json-stream/parse-json-or-null'
 import type { ToolSnapshot } from '../../listener-event'
 import type { HookListenerState } from '../../listener-state'
 import { readString } from '../../tool-input-preview'
@@ -289,12 +290,4 @@ function readReplyItems(json: string): [string, number][] {
       ? [[id[1], id[2]]]
       : []
   })
-}
-
-function parseJson(text: string): unknown {
-  try {
-    return JSON.parse(text)
-  } catch {
-    return null
-  }
 }

@@ -1,4 +1,7 @@
 import { Buffer } from 'node:buffer'
+import { nonEmptyEnvValue as envValue } from '../lib/nonempty-env-value'
+
+export { envValue }
 
 export const DEFAULT_API_BASE_URL = 'https://api.bitbucket.org/2.0'
 
@@ -7,11 +10,6 @@ export type BitbucketAuthConfig = {
   accessToken: string | null
   email: string | null
   apiToken: string | null
-}
-
-export function envValue(name: string): string | null {
-  const value = process.env[name]?.trim() ?? ''
-  return value.length > 0 ? value : null
 }
 
 export function getEnvAuthConfig(): BitbucketAuthConfig {

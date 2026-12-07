@@ -5,28 +5,17 @@ import type {
   LinearSliceGet,
   LinearSliceSet
 } from './linear-slice-contract'
-import { isIntegrationCredentialDecryptionError } from '../../../../../shared/secure-storage/integration-credential-errors'
 import { linearListTeams } from '@/runtime/linear/runtime-linear-project-client'
 import {
   evictStaleEntries,
   getSelectedWorkspaceId,
   isFresh,
   linearTeamsCacheKey,
-  looksLikeAuthError,
-  shouldRefreshStatusAfterRead,
   TEAM_CACHE_TTL
 } from './linear-cache'
-import {
-  getLinearCacheGeneration,
-  getLinearMutationGeneration,
-  inflightTeamRequests,
-  type InflightLinearTeamRequest
-} from './linear-slice-request-state'
-import {
-  canWriteLinearReadResult,
-  getLinearReadScope,
-  scopedLinearCacheKey
-} from './linear-slice-scope'
+import { inflightTeamRequests } from './linear-slice-request-state'
+import { getLinearReadScope, scopedLinearCacheKey } from './linear-slice-scope'
+import { runLinearMetadataRead } from './linear-metadata-read'
 
 export function createLinearTeamActions(
   set: LinearSliceSet,
@@ -41,7 +30,6 @@ export function createLinearTeamActions(
 
     listLinearTeams: async (workspaceId, options?: LinearFetchOptions) => {
       const scope = getLinearReadScope(get().settings, options?.sourceContext)
-      const { contextKey } = scope
       const resolvedWorkspaceId = workspaceId ?? getSelectedWorkspaceId(get().linearStatus)
       const cacheKey = scopedLinearCacheKey(scope, linearTeamsCacheKey(resolvedWorkspaceId))
       const cached = get().linearTeamCache[cacheKey]
@@ -49,86 +37,26 @@ export function createLinearTeamActions(
         return cached.data ?? []
       }
 
-      const inflight = inflightTeamRequests.get(cacheKey)
-      if (
-        inflight &&
-        inflight.contextKey === contextKey &&
-        inflight.mutationGeneration === getLinearMutationGeneration() &&
-        !options?.force
-      ) {
-        return inflight.promise
-      }
-
-      let entry: InflightLinearTeamRequest
-      const requestCacheGeneration = getLinearCacheGeneration()
-      const requestMutationGeneration = getLinearMutationGeneration()
-      const promise = linearListTeams(scope.settings, resolvedWorkspaceId)
-        .then((teams) => {
-          const data = teams as LinearTeam[]
-          if (
-            inflightTeamRequests.get(cacheKey) === entry &&
-            canWriteLinearReadResult(
-              contextKey,
-              requestCacheGeneration,
-              requestMutationGeneration,
-              get().settings,
-              scope.explicitSource
-            )
-          ) {
-            set((s) => ({
-              linearTeamCache: evictStaleEntries({
-                ...s.linearTeamCache,
-                [cacheKey]: { data, fetchedAt: Date.now() }
-              })
-            }))
-          }
-          return data
-        })
-        .catch((error) => {
-          console.warn('[linear] listLinearTeams failed:', error)
-          if (
-            (isIntegrationCredentialDecryptionError(error) || looksLikeAuthError(error)) &&
-            canWriteLinearReadResult(
-              contextKey,
-              requestCacheGeneration,
-              requestMutationGeneration,
-              get().settings,
-              scope.explicitSource
-            )
-          ) {
-            if (!shouldRefreshStatusAfterRead(resolvedWorkspaceId, get().linearStatus)) {
-              void get().checkLinearConnection(true)
-            }
-            return []
-          }
-          return get().linearTeamCache[cacheKey]?.data ?? []
-        })
-        .finally(() => {
-          if (inflightTeamRequests.get(cacheKey) === entry) {
-            inflightTeamRequests.delete(cacheKey)
-          }
-          if (
-            shouldRefreshStatusAfterRead(resolvedWorkspaceId, get().linearStatus) &&
-            canWriteLinearReadResult(
-              contextKey,
-              requestCacheGeneration,
-              requestMutationGeneration,
-              get().settings,
-              scope.explicitSource
-            )
-          ) {
-            void get().checkLinearConnection(true)
-          }
-        })
-
-      entry = {
-        promise,
-        generation: requestCacheGeneration,
-        contextKey,
-        mutationGeneration: requestMutationGeneration
-      }
-      inflightTeamRequests.set(cacheKey, entry)
-      return promise
+      return runLinearMetadataRead<LinearTeam[]>({
+        operation: 'listLinearTeams',
+        get,
+        scope,
+        cacheKey,
+        workspaceId: resolvedWorkspaceId,
+        requests: inflightTeamRequests,
+        force: options?.force,
+        deferAuthRefreshToFinally: true,
+        dispatch: () => linearListTeams(scope.settings, resolvedWorkspaceId),
+        publish: (data) =>
+          set((state) => ({
+            linearTeamCache: evictStaleEntries({
+              ...state.linearTeamCache,
+              [cacheKey]: { data, fetchedAt: Date.now() }
+            })
+          })),
+        fallback: (_error, authFailure) =>
+          authFailure ? [] : (get().linearTeamCache[cacheKey]?.data ?? [])
+      })
     }
   }
 }

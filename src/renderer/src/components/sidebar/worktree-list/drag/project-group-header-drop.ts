@@ -5,6 +5,9 @@ import {
 } from './worktree-sidebar-header-drop-preview'
 import type { Row } from '../../../../../../shared/sidebar-list/row-types'
 import type { ProjectGroup } from '../../../../../../shared/project/groups/project-group-types'
+import { mapSidebarProjectHeaderDropIndexToSiblingInsertIndex } from './project-header-drop'
+
+export { mapSidebarProjectHeaderDropIndexToSiblingInsertIndex as mapSidebarProjectGroupDropIndexToSiblingInsertIndex } from './project-header-drop'
 
 export type ProjectGroupHeaderDragBucketKey = string
 
@@ -74,19 +77,6 @@ export function getSidebarOrderedProjectGroupHeaderIdsByBucket(
   return buckets
 }
 
-export function mapSidebarProjectGroupDropIndexToSiblingInsertIndex(args: {
-  sidebarDropIndex: number
-  sourceIndex: number
-  siblingCount: number
-}): number {
-  // Convert the row-model insertion slot to the sibling list with the dragged header removed.
-  const adjustedDropIndex =
-    args.sourceIndex >= 0 && args.sidebarDropIndex > args.sourceIndex
-      ? args.sidebarDropIndex - 1
-      : args.sidebarDropIndex
-  return Math.max(0, Math.min(args.siblingCount, adjustedDropIndex))
-}
-
 export function getProjectGroupTabOrderUpdatesForSidebarDrop(args: {
   sidebarProjectGroupHeaderIds: readonly string[]
   draggedGroupId: string
@@ -100,7 +90,7 @@ export function getProjectGroupTabOrderUpdatesForSidebarDrop(args: {
   const siblingIds = args.sidebarProjectGroupHeaderIds.filter(
     (groupId) => groupId !== args.draggedGroupId
   )
-  const siblingDropIndex = mapSidebarProjectGroupDropIndexToSiblingInsertIndex({
+  const siblingDropIndex = mapSidebarProjectHeaderDropIndexToSiblingInsertIndex({
     sidebarDropIndex: args.sidebarDropIndex,
     sourceIndex,
     siblingCount: siblingIds.length

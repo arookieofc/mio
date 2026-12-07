@@ -1,7 +1,9 @@
 import type { PermissionResult, PermissionUpdate } from '@anthropic-ai/claude-agent-sdk'
-import type {
-  AgentSessionPromptResponse,
-  AgentSessionQuestionAnswer
+import {
+  decodeAgentSessionQuestionOptionId,
+  encodeAgentSessionQuestionOptionId,
+  type AgentSessionPromptResponse,
+  type AgentSessionQuestionAnswer
 } from '../../../../shared/agent-session/requests/prompts/agent-session-question-answer'
 import type { StructuredAgentSessionAdapterStop } from '../../../native-chat/agent-session-wire/providers/structured-agent-session-adapter-stop'
 import {
@@ -68,26 +70,8 @@ function questionAnswer(prompt: ClaudePendingPrompt, questionId: string, optionI
     : optionId
 }
 
-export function encodeClaudeQuestionOptionId(questionId: string, answer: string): string {
-  return `${encodeURIComponent(questionId)}:${encodeURIComponent(answer)}`
-}
-
-export function decodeClaudeQuestionOptionId(
-  optionId: string
-): { questionId: string; answer: string } | null {
-  const separator = optionId.indexOf(':')
-  if (separator <= 0) {
-    return null
-  }
-  try {
-    return {
-      questionId: decodeURIComponent(optionId.slice(0, separator)),
-      answer: decodeURIComponent(optionId.slice(separator + 1))
-    }
-  } catch {
-    return null
-  }
-}
+export const encodeClaudeQuestionOptionId = encodeAgentSessionQuestionOptionId
+export const decodeClaudeQuestionOptionId = decodeAgentSessionQuestionOptionId
 
 /** Claude suggests rules saved to settings files; "Allow for this session" must not persist them. */
 function sessionScopedPermission(suggestion: PermissionUpdate): PermissionUpdate {

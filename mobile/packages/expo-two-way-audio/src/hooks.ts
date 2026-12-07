@@ -1,10 +1,6 @@
 import { createPermissionHook } from 'expo-modules-core'
-import { useEffect, useSyncExternalStore } from 'react'
-import {
-  getMicrophonePermissionsAsync,
-  isRecording,
-  requestMicrophonePermissionsAsync
-} from './core'
+import { useEffect } from 'react'
+import { getMicrophonePermissionsAsync, requestMicrophonePermissionsAsync } from './core'
 import { ExpoTwoWayAudioEventMap, addExpoTwoWayAudioEventListener } from './events'
 
 export const useMicrophonePermissions = createPermissionHook({
@@ -13,20 +9,6 @@ export const useMicrophonePermissions = createPermissionHook({
 })
 
 // Stable listener identities avoid useSyncExternalStore resubscriptions on every render.
-const subscribeToRecordingChanges = (cb: () => void) => {
-  const sub = addExpoTwoWayAudioEventListener('onRecordingChange', cb)
-  return () => sub.remove()
-}
-const getRecordingSnapshot = () => isRecording()
-const getServerRecordingSnapshot = () => false
-
-export function useIsRecording() {
-  return useSyncExternalStore(
-    subscribeToRecordingChanges,
-    getRecordingSnapshot,
-    getServerRecordingSnapshot
-  )
-}
 
 export function useExpoTwoWayAudioEventListener<K extends keyof ExpoTwoWayAudioEventMap>(
   eventName: K,

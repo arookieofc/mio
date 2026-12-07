@@ -29,8 +29,6 @@ export type GoogleRuleTarget<Rule extends AutomationGoogleTrigger = AutomationGo
   rule: Rule
 }
 
-export type GoogleRunEvent = { automationId: string; event: AutomationRunEvent }
-
 /**
  * The enabled bot automations' Google rules on accounts connected here that the bot may use, for bots
  * whose owner turned Google on. A rule without an account listens on the bot's default, while connected.

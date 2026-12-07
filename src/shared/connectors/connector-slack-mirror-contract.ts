@@ -51,13 +51,6 @@ export type SlackMirrorFileBody = {
   file: { name: string; data: string }
 }
 
-export type SlackMirrorUpdateBody = {
-  v: 1
-  clientMessageId: string
-  conversation: ConnectorConversation
-  text: string
-}
-
 export type SlackMirrorDeleteBody = {
   v: 1
   clientMessageId: string
@@ -65,26 +58,6 @@ export type SlackMirrorDeleteBody = {
 }
 
 export const SlackMirrorPostResponse = lazyZodSchema(() => z.object({ ts: z.string().min(1) }))
-
-/** The cloud's refusals (409, 429, 503); a code this build doesn't know reads as permanent. */
-export const SLACK_MIRROR_ERRORS = [
-  'thread_not_found',
-  'is_archived',
-  'not_in_channel',
-  'missing_scope',
-  'file_too_large',
-  'rate_limited',
-  'transient',
-  'not_found',
-  // The named fileIds are no longer staged.
-  'files_expired',
-  // Update or delete after Delete from Slack, or a post reusing its id.
-  'deleted',
-  'not_installed',
-  // Any other refusal from Slack.
-  'slack_refused'
-] as const
-export type SlackMirrorError = (typeof SLACK_MIRROR_ERRORS)[number]
 
 /** GET `…/mirror/status`: what the chat's Slack menu says of the thread, cached by the cloud. */
 export const SlackMirrorStatus = lazyZodSchema(() =>

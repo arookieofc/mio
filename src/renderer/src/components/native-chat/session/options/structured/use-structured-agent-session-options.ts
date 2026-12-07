@@ -3,6 +3,7 @@ import { runtimeTargetForOwnerEnvironment } from '@/runtime/rpc/targets/runtime-
 import type { StructuredAgentSessionOptionsArgs } from './structured-agent-session-options-contract'
 import { toast } from 'sonner'
 import { useCallback, useLayoutEffect, useMemo, useRef } from 'react'
+import { useLatestLayoutRefEffectAlways } from '@/hooks/useLatestRef'
 import { structuredAgentSessionSeedCatalog } from '../../../../../../../shared/agent-session/options/model-catalog/structured-agent-session-seed-catalog'
 import type { SessionOptionsSurface } from '../../../../../../../shared/native-chat/input/native-chat-session-options'
 import {
@@ -138,9 +139,7 @@ export function useStructuredAgentSessionOptions(args: StructuredAgentSessionOpt
     }
   }
   const writeContextRef = useRef(readWriteContext)
-  useLayoutEffect(() => {
-    writeContextRef.current = readWriteContext
-  })
+  useLatestLayoutRefEffectAlways(writeContextRef, readWriteContext)
   const writer = useMemo(
     () => createStructuredAgentSessionOptionsWriteOwner(() => writeContextRef.current()),
     []

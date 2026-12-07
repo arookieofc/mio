@@ -1,5 +1,3 @@
-import { isQualifiedPluginKey } from '../manifest/plugin-manifest'
-
 /**
  * Consent + enablement state derivation. Consent is recorded against the
  * (qualified plugin key → consent fingerprint) pair, never the bare id. The
@@ -40,24 +38,6 @@ export function needsReconsent(
 ): boolean {
   const recorded = lists.pluginConsents[qualifiedKey]
   return recorded !== undefined && recorded !== currentConsentFingerprint
-}
-
-export function normalizePluginConsents(value: unknown): Record<string, string> {
-  if (typeof value !== 'object' || value === null || Array.isArray(value)) {
-    return {}
-  }
-  const consents: Record<string, string> = {}
-  for (const [key, hash] of Object.entries(value)) {
-    if (
-      typeof hash === 'string' &&
-      hash.length > 0 &&
-      hash.length <= 256 &&
-      isQualifiedPluginKey(key)
-    ) {
-      consents[key] = hash
-    }
-  }
-  return consents
 }
 
 export function normalizePluginIdList(value: unknown): string[] {

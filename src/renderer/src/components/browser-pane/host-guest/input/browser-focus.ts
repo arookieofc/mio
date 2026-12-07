@@ -1,3 +1,5 @@
+import { pruneExpiredMapEntries } from '../../../../../../shared/cache/expiring-map'
+
 export type BrowserFocusTarget = 'webview' | 'address-bar'
 
 export type BrowserFocusRequestDetail = {
@@ -26,11 +28,7 @@ function clearExpiredRequestCleanupTimerIfIdle(): void {
 }
 
 function purgeExpiredFocusRequests(now = Date.now()): void {
-  for (const [pageId, request] of pendingBrowserFocusByPageId) {
-    if (request.expiresAt <= now) {
-      pendingBrowserFocusByPageId.delete(pageId)
-    }
-  }
+  pruneExpiredMapEntries(pendingBrowserFocusByPageId, now)
   clearExpiredRequestCleanupTimerIfIdle()
 }
 

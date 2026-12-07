@@ -1,16 +1,13 @@
 import { parseExecutionHostId, type ExecutionHostId } from '../../execution-host/execution-host'
 import type { TextActionPickerCatalog } from './agent-launch-picker-text-action'
-import { agentPickerLaunchChoices } from './agent-launch-picker-effective-choices'
+import './agent-launch-picker-effective-choices'
 import { agentPickerPanelArguments } from './agent-launch-picker-arguments'
 import { agentPickerArgumentsKnown } from './agent-launch-picker-authority'
 
 import { agentPickerOptions } from './agent-launch-picker-catalog'
 import { projectAgentLaunchInputViews } from '../choices/agent-launch-profile'
 import type { AgentChoicePatch, AgentDedicatedChoices } from '../choices/agent-launch-choices'
-import {
-  reconcileAgentChoiceArgs,
-  reconcileAgentChoiceArgsDetailed
-} from '../choices/agent-choice-reconciliation'
+import { reconcileAgentChoiceArgsDetailed } from '../choices/agent-choice-reconciliation'
 import type { AgentSessionModelCatalogResult } from '../../agent-session/agent-session-wire'
 import type { AgentSessionModelOption } from '../../agent-session/options/model-catalog/agent-session-model-option'
 import {
@@ -83,45 +80,6 @@ export function agentPickerDraft(
   return { agent: entry.agent, surface, choices: {}, arguments: undefined }
 }
 
-export function editAgentPickerDraft(
-  draft: AgentPickerDraft,
-  patch: AgentChoicePatch
-): AgentPickerDraft {
-  const keys = new Set([
-    ...(patch.model !== undefined ? ['model'] : []),
-    ...Object.keys(patch.options ?? {})
-  ])
-  const result = reconcileAgentChoiceArgs({
-    agent: draft.agent,
-    userArgs: '',
-    choices: draft.choices,
-    mode: 'choice-edit',
-    keys,
-    patch
-  })
-  // Terminal text can clear its own flags without making its other lifted values shared choices.
-  const argumentsEdit =
-    draft.arguments === undefined
-      ? undefined
-      : reconcileAgentChoiceArgs({
-          agent: draft.agent,
-          userArgs: draft.arguments ?? '',
-          choices: agentPickerLaunchChoices({ ...draft, surface: 'terminal' }).choices,
-          mode: 'choice-edit',
-          keys,
-          patch
-        })
-  return {
-    ...draft,
-    choices: result.choices,
-    ...(argumentsEdit ? { arguments: argumentsEdit.userArgs || null } : {})
-  }
-}
-
-export function editAgentPickerArguments(draft: AgentPickerDraft, text: string): AgentPickerDraft {
-  return { ...draft, arguments: text || null }
-}
-
 export function agentPickerLaunchInputs(draft: AgentPickerDraft, entry?: AgentPickerEntry) {
   const authorized = !entry || agentPickerArgumentsKnown(entry, draft)
   const current = entry ? agentPickerPanelArguments(entry, draft) : undefined
@@ -187,8 +145,6 @@ export { type AgentPickerSetup } from './agent-launch-picker-search'
 
 export { agentPickerEffectiveChoices } from './agent-launch-picker-effective-choices'
 
-export { agentPickerSessionOptions } from '../choices/agent-launch-choices'
-
 export function agentPickerEntriesFromRows(
   rows: readonly NewTabAgentMenuRow[],
   detected: readonly TuiAgent[],
@@ -223,5 +179,3 @@ export function agentPickerEntriesFromRows(
     ...entries.filter((_, index) => !ready[index])
   ]
 }
-
-export { agentPickerHydrationQueue } from './agent-launch-picker-rows'

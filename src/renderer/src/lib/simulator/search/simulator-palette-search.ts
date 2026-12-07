@@ -6,7 +6,6 @@ import {
 } from '../../workspace/search/palette-repo-resolution'
 import { getActiveSimulatorTabId } from './simulator-palette-active-tab'
 import { isClipboardTextByteLengthOverLimit } from '../../../../../shared/clipboard/clipboard-text'
-import { compareBaseSensitivityLocaleText } from '../../../../../shared/i18n/locale-text-collators'
 import {
   comparePaletteTabResults,
   isOmniboxPaletteTabFieldAllowed,
@@ -21,6 +20,7 @@ import {
 import type { MatchRange } from '../../../../../shared/palette-match/normalized-text'
 import {
   createPaletteSearchContext,
+  compareEmptyQueryPaletteResults as compareEmptyQueryResults,
   encodePaletteIdentity,
   maxValidPaletteActivityTimestamp,
   preparePaletteActivity,
@@ -58,26 +58,6 @@ function isSimulatorPaletteQueryTooLarge(
   maxBytes = SIMULATOR_PALETTE_QUERY_MAX_BYTES
 ): boolean {
   return isClipboardTextByteLengthOverLimit(query, maxBytes)
-}
-
-function compareEmptyQueryResults(
-  a: SimulatorPaletteSearchResult,
-  b: SimulatorPaletteSearchResult
-): number {
-  if (a.isCurrentTab !== b.isCurrentTab) {
-    return a.isCurrentTab ? -1 : 1
-  }
-  if (a.isCurrentWorktree !== b.isCurrentWorktree) {
-    return a.isCurrentWorktree ? -1 : 1
-  }
-  if (a.score !== b.score) {
-    return a.score - b.score
-  }
-  const worktreeCmp = compareBaseSensitivityLocaleText(a.worktreeName, b.worktreeName)
-  if (worktreeCmp !== 0) {
-    return worktreeCmp
-  }
-  return compareBaseSensitivityLocaleText(a.title, b.title)
 }
 
 // Empty queries use deterministic context order; lastActiveAt only breaks equal-ranked match ties.

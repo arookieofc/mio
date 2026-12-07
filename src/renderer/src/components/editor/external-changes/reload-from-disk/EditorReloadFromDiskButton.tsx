@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import { useLatestRefEffectAlways } from '@/hooks/useLatestRef'
 import { LoaderCircle, RefreshCw } from 'lucide-react'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
 import { useTranslate } from '@/i18n/use-translate'
@@ -24,9 +25,7 @@ export function EditorReloadFromDiskButton({
   // Why a flag: removal doesn't reliably fire blur, and by passive cleanup the node is already gone.
   const focusedRef = useRef(false)
   const onLoseFocusRef = useRef(onLoseFocus)
-  useEffect(() => {
-    onLoseFocusRef.current = onLoseFocus
-  })
+  useLatestRefEffectAlways(onLoseFocusRef, onLoseFocus)
   useEffect(
     () => () => {
       // Hand focus to a neighbour instead of letting it fall to <body>.

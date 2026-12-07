@@ -25,12 +25,6 @@ export function listActiveWorkspaceCleanupFacetGroups(
   return FACET_GROUP_KEYS.filter((key) => !isGroupEqual(filters[key], defaults[key]))
 }
 
-export function hasActiveWorkspaceCleanupFilters(filters: WorkspaceCleanupFilterState): boolean {
-  return (
-    filters.query.trim().length > 0 || listActiveWorkspaceCleanupFacetGroups(filters).length > 0
-  )
-}
-
 /** Selection order is not meaning, so array members compare as sets. */
 function isGroupEqual(left: unknown, right: unknown): boolean {
   if (Array.isArray(left) || Array.isArray(right)) {

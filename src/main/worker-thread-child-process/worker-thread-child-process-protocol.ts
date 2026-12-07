@@ -40,6 +40,20 @@ export type WorkerThreadChildErrorPayload = {
   path?: string
 }
 
+export function toErrorPayload(error: unknown): WorkerThreadChildErrorPayload {
+  if (!(error instanceof Error)) {
+    return { message: String(error) }
+  }
+  const { code, errno, syscall, path }: NodeJS.ErrnoException = error
+  return {
+    message: error.message,
+    ...(typeof code === 'string' ? { code } : {}),
+    ...(typeof errno === 'number' ? { errno } : {}),
+    ...(typeof syscall === 'string' ? { syscall } : {}),
+    ...(typeof path === 'string' ? { path } : {})
+  }
+}
+
 export type WorkerThreadChildEvent =
   // Posted once the server listens, before it handles any request: a worker lost before it ran nothing.
   | { type: 'ready' }

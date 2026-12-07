@@ -1,3 +1,4 @@
+import { isNonNullObject as isRecord } from '../../shared/validation/is-record'
 import { withMioClaudeChatEntrypoint } from '../../shared/agent-launch/startup/claude-chat-entrypoint'
 import { claudeStartupAnswerObservation } from './child-process/claude-startup-answer-observation'
 import type { ProviderProcessSpawner } from '../provider-process/provider-process-spawn'
@@ -36,10 +37,6 @@ let claudeAgentSdk: Promise<typeof ClaudeAgentSdk> | null = null
 export function loadClaudeAgentSdk(): Promise<typeof ClaudeAgentSdk> {
   claudeAgentSdk ??= import('@anthropic-ai/claude-agent-sdk')
   return claudeAgentSdk
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null
 }
 
 export type ClaudeStreamJsonLaunch = {

@@ -1,8 +1,10 @@
+import { isRecord } from '../../validation/is-record'
 import {
   parseAgentChildWorkAliasInput,
   parseAgentChildWorkAliasRecord
 } from '../child-work/agent-status-child-work-alias'
 import { isBoundedString } from '../child-work/agent-status-child-work-value-guards'
+import { isNonNegativeSafeInteger as isRevision } from '../../validation/positive-safe-integer'
 import {
   parseAgentChildWorkInput,
   parseAgentChildWorkRecord
@@ -26,29 +28,10 @@ import {
   parseAgentStatusParentRecord
 } from './agent-status-store-parent'
 import { parseAgentStatusSubject } from '../contracts/agent-status-subject'
+import { hasOnlyKeys } from '../agent-status-record-keys'
 
 const MAX_EPOCH_LENGTH = 256
 const MAX_TOMBSTONE_KEY_LENGTH = 32_768
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-}
-
-function hasOnlyKeys(
-  record: Record<string, unknown>,
-  required: readonly string[],
-  optional: readonly string[] = []
-): boolean {
-  const keys = Object.keys(record)
-  return (
-    required.every((key) => Object.hasOwn(record, key)) &&
-    keys.every((key) => required.includes(key) || optional.includes(key))
-  )
-}
-
-function isRevision(value: unknown): value is number {
-  return typeof value === 'number' && Number.isSafeInteger(value) && value >= 0
-}
 
 export function isAgentStatusStoreEpoch(value: unknown): value is string {
   return isBoundedString(value, MAX_EPOCH_LENGTH)

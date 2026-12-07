@@ -19,14 +19,15 @@ function expectedRunIdentityParams(request: GitAbortOperationRequest) {
   return request.expectedRunIdentity ? { expectedRunIdentity: request.expectedRunIdentity } : {}
 }
 
-export async function abortRuntimeGitMerge(
+async function runRuntimeGitAbort(
   context: RuntimeGitContext,
-  request: GitAbortOperationRequest = {}
+  request: GitAbortOperationRequest,
+  method: 'abortMerge' | 'abortRebase'
 ): Promise<void> {
   const target = context.target
   const expected = expectedRunIdentityParams(request)
   if (target.kind === 'local' || !context.worktreeId) {
-    await window.api.git.abortMerge({
+    await window.api.git[method]({
       worktreePath: resolveLocalWorktreePath(context),
       connectionId: context.connectionId,
       ...expected
@@ -36,32 +37,24 @@ export async function abortRuntimeGitMerge(
   // Older servers drop the unknown field and abort as before.
   await callRuntimeRpc(
     target,
-    'git.abortMerge',
+    `git.${method}`,
     { worktree: toRuntimeWorktreeSelector(context.worktreeId), ...expected },
     { timeoutMs: 30_000 }
   )
+}
+
+export async function abortRuntimeGitMerge(
+  context: RuntimeGitContext,
+  request: GitAbortOperationRequest = {}
+): Promise<void> {
+  return runRuntimeGitAbort(context, request, 'abortMerge')
 }
 
 export async function abortRuntimeGitRebase(
   context: RuntimeGitContext,
   request: GitAbortOperationRequest = {}
 ): Promise<void> {
-  const target = context.target
-  const expected = expectedRunIdentityParams(request)
-  if (target.kind === 'local' || !context.worktreeId) {
-    await window.api.git.abortRebase({
-      worktreePath: resolveLocalWorktreePath(context),
-      connectionId: context.connectionId,
-      ...expected
-    })
-    return
-  }
-  await callRuntimeRpc(
-    target,
-    'git.abortRebase',
-    { worktree: toRuntimeWorktreeSelector(context.worktreeId), ...expected },
-    { timeoutMs: 30_000 }
-  )
+  return runRuntimeGitAbort(context, request, 'abortRebase')
 }
 
 export async function getRuntimeGitUpstreamStatus(
@@ -88,13 +81,14 @@ export async function getRuntimeGitUpstreamStatus(
   )
 }
 
-export async function fetchRuntimeGit(
+async function runRuntimeGitPushTargetMutation(
   context: RuntimeGitContext,
+  method: 'fetch' | 'pull' | 'fastForward',
   pushTarget?: GitPushTarget
 ): Promise<void> {
   const target = context.target
   if (target.kind === 'local' || !context.worktreeId) {
-    await window.api.git.fetch({
+    await window.api.git[method]({
       worktreePath: resolveLocalWorktreePath(context),
       connectionId: context.connectionId,
       ...(context.worktreeId ? { worktreeId: context.worktreeId } : {}),
@@ -104,13 +98,20 @@ export async function fetchRuntimeGit(
   }
   await callRuntimeRpc(
     target,
-    'git.fetch',
+    `git.${method}`,
     {
       worktree: toRuntimeWorktreeSelector(context.worktreeId),
       ...(pushTarget ? { pushTarget } : {})
     },
     { timeoutMs: 30_000 }
   )
+}
+
+export async function fetchRuntimeGit(
+  context: RuntimeGitContext,
+  pushTarget?: GitPushTarget
+): Promise<void> {
+  return runRuntimeGitPushTargetMutation(context, 'fetch', pushTarget)
 }
 
 export async function syncRuntimeGitForkDefaultBranch(
@@ -137,50 +138,14 @@ export async function pullRuntimeGit(
   context: RuntimeGitContext,
   pushTarget?: GitPushTarget
 ): Promise<void> {
-  const target = context.target
-  if (target.kind === 'local' || !context.worktreeId) {
-    await window.api.git.pull({
-      worktreePath: resolveLocalWorktreePath(context),
-      connectionId: context.connectionId,
-      ...(context.worktreeId ? { worktreeId: context.worktreeId } : {}),
-      ...(pushTarget ? { pushTarget } : {})
-    })
-    return
-  }
-  await callRuntimeRpc(
-    target,
-    'git.pull',
-    {
-      worktree: toRuntimeWorktreeSelector(context.worktreeId),
-      ...(pushTarget ? { pushTarget } : {})
-    },
-    { timeoutMs: 30_000 }
-  )
+  return runRuntimeGitPushTargetMutation(context, 'pull', pushTarget)
 }
 
 export async function fastForwardRuntimeGit(
   context: RuntimeGitContext,
   pushTarget?: GitPushTarget
 ): Promise<void> {
-  const target = context.target
-  if (target.kind === 'local' || !context.worktreeId) {
-    await window.api.git.fastForward({
-      worktreePath: resolveLocalWorktreePath(context),
-      connectionId: context.connectionId,
-      ...(context.worktreeId ? { worktreeId: context.worktreeId } : {}),
-      ...(pushTarget ? { pushTarget } : {})
-    })
-    return
-  }
-  await callRuntimeRpc(
-    target,
-    'git.fastForward',
-    {
-      worktree: toRuntimeWorktreeSelector(context.worktreeId),
-      ...(pushTarget ? { pushTarget } : {})
-    },
-    { timeoutMs: 30_000 }
-  )
+  return runRuntimeGitPushTargetMutation(context, 'fastForward', pushTarget)
 }
 
 export async function rebaseRuntimeGitFromBase(

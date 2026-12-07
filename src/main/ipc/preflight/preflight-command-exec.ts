@@ -3,7 +3,6 @@ import { execFile } from 'node:child_process'
 import path from 'node:path'
 import { homedir } from 'node:os'
 import { promisify } from 'node:util'
-import { buildPosixCommandPathLookupScript } from '../../../shared/shell/command-resolution/posix-command-path-lookup'
 import { getSystemCliInstallDirectories } from '../../../shared/shell/command-resolution/system-cli-install-dirs'
 import { runProcess } from '@mio/process-host'
 import {
@@ -18,7 +17,6 @@ import type { WslPreflightTarget } from './preflight-wsl-agent-detection'
 
 const execFileAsync = promisify(execFile)
 export const PREFLIGHT_COMMAND_TIMEOUT_MS = 5000
-const WSL_COMMAND_PATH_SENTINEL = '__MIO_PREFLIGHT_COMMAND_PATH__'
 
 export type PreflightCommandResult = { stdout: string; stderr: string }
 
@@ -225,41 +223,6 @@ export async function isCommandAvailable(
   try {
     await execCommandInWslOrThrow(wslTarget, `${quotePosixShell(command)} --version`)
     return true
-  } catch {
-    return false
-  }
-}
-
-export async function isCommandOnPath(
-  command: string,
-  wslTarget?: WslPreflightTarget
-): Promise<boolean> {
-  if (!wslTarget) {
-    // Filesystem PATH lookup avoids privilege-gated per-agent where/which spawns (#9297).
-    return isCommandOnLocalPath(command, { env: buildLocalPreflightEnv() })
-  }
-  try {
-    // Require an executable, excluding shell aliases and functions.
-    const { stdout } = await execCommandInWslOrThrow(
-      wslTarget,
-      [
-        // Match agent detection by skipping Windows interop binaries during the PATH walk.
-        buildPosixCommandPathLookupScript(
-          { kind: 'literal', value: command },
-          { skipWindowsMountDirs: true }
-        ),
-        'if [ -n "$resolved" ]; then',
-        `printf '${WSL_COMMAND_PATH_SENTINEL}%s\\n' "$resolved"`,
-        'fi'
-      ].join('\n')
-    )
-    // Why: WSL startup chatter can contain unrelated absolute paths.
-    return stdout
-      .split(/\r?\n/)
-      .map((line) => line.trim())
-      .filter((line) => line.startsWith(WSL_COMMAND_PATH_SENTINEL))
-      .map((line) => line.slice(WSL_COMMAND_PATH_SENTINEL.length))
-      .some((line) => path.posix.isAbsolute(line))
   } catch {
     return false
   }

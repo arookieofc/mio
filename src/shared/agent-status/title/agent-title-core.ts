@@ -14,7 +14,6 @@ import {
 } from './agent-name-token-match'
 import { stripLeadingAgentTitleDecorationOrEmpty } from './agent-title-decoration'
 import { isLegacyPiCompatibleTitle } from './providers/pi-compatible-synthetic-title'
-import { getWrapperTitleSegments } from './terminal-title-wrapper-segments'
 
 export type AgentStatus = 'working' | 'permission' | 'idle'
 
@@ -100,10 +99,6 @@ export function isClaudeIdentityFrameSegment(title: string): boolean {
   return CLAUDE_IDENTITY_FRAME_RE.test(
     stripLeadingAgentTitleDecorationOrEmpty(title).trim().toLowerCase()
   )
-}
-
-export function isClaudeIdentityFrameTitle(title: string): boolean {
-  return getWrapperTitleSegments(title).some(isClaudeIdentityFrameSegment)
 }
 
 // Cursor is ordinary task vocabulary; match only its native literal and controlled hook-synthesized titles.

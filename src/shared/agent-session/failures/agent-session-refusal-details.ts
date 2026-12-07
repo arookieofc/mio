@@ -1,5 +1,6 @@
 // Codes span situations with different next steps (cleared chat versus busy command). Name only a listed reason; otherwise omit it for the code fallback, as older hosts do.
 
+import { isRecord } from '../../validation/is-record'
 import type { AgentSessionAccountKind } from './agent-session-availability'
 import type { AgentJournalResolution } from '../journal/agent-session-journal-types'
 import {
@@ -251,10 +252,6 @@ export type AgentSessionRefusalDetails<C extends AgentSessionWireRefusalCode> = 
 
 /** Details under whichever code, for a store that keeps them beside a code it reads as a string. */
 export type AgentSessionAnyRefusalDetails = AgentSessionRefusalDetails<AgentSessionWireRefusalCode>
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-}
 
 /** An agent this build can name; a newer host's agent reads as none. */
 function isNamedAgent(value: unknown): value is TuiAgent {
