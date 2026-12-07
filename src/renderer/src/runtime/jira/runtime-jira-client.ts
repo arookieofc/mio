@@ -4,20 +4,15 @@ import {
 } from '../../../../shared/jira/jira-quick-filters'
 import type {
   JiraAuthType,
-  JiraComment,
   JiraConnectionStatus,
   JiraCreateField,
   JiraIssue,
   JiraIssueFilter,
   JiraIssueListFilters,
   JiraIssueType,
-  JiraIssueUpdate,
-  JiraMutationResult,
-  JiraPriority,
   JiraProject,
   JiraProjectStatusOrder,
   JiraSiteSelection,
-  JiraTransition,
   JiraViewer
 } from '../../../../shared/jira/jira-types'
 import type { RuntimeClientTarget } from '../../../../shared/remote-runtime/host-catalog/runtime-client-target'
@@ -31,20 +26,12 @@ import type { RowLessSource as RuntimeJiraSettings } from '../hosts/selection/de
 import { parseJiraConnectionStatus } from './runtime-jira-connection-status'
 import { jiraListProjectsForTarget, jiraStatusForTarget } from './runtime-jira-project-client'
 
-import {
-  jiraGetIssueForTarget,
-  jiraUpdateIssueForTarget,
-  jiraAddIssueCommentForTarget,
-  jiraIssueCommentsForTarget,
-  jiraListPrioritiesForTarget,
-  jiraListTransitionsForTarget
-} from './runtime-jira-detail-client'
+import { jiraGetIssueForTarget } from './runtime-jira-detail-client'
 
 import { JIRA_CURRENT_SPRINT_RUNTIME_CAPABILITY } from '../../../../shared/jira/jira-detail-capabilities'
 
 export type JiraConnectResult = { ok: true; viewer: JiraViewer } | { ok: false; error: string }
 
-import type { JiraCommentResult } from './runtime-jira-detail-client'
 import { translate } from '@/i18n/i18n'
 
 export async function jiraStatus(settings: RuntimeJiraSettings): Promise<JiraConnectionStatus> {
@@ -133,16 +120,6 @@ export async function jiraSearchIssuesForTarget(
   return signal ? searchLocalJiraIssues(args, signal) : window.api.jira.searchIssues(args)
 }
 
-export async function jiraListIssues(
-  settings: RuntimeJiraSettings,
-  filter?: JiraIssueFilter,
-  limit?: number,
-  siteId?: JiraSiteSelection | null,
-  filters?: JiraIssueListFilters
-): Promise<JiraIssue[]> {
-  return jiraListIssuesForTarget(rowLessSourceTarget(settings), filter, limit, siteId, filters)
-}
-
 export async function jiraListIssuesForTarget(
   target: RuntimeClientTarget,
   filter?: JiraIssueFilter,
@@ -183,32 +160,6 @@ export async function jiraGetIssue(
   return jiraGetIssueForTarget(rowLessSourceTarget(settings), key, siteId)
 }
 
-export async function jiraUpdateIssue(
-  settings: RuntimeJiraSettings,
-  key: string,
-  updates: JiraIssueUpdate,
-  siteId?: string | null
-): Promise<JiraMutationResult> {
-  return jiraUpdateIssueForTarget(rowLessSourceTarget(settings), key, updates, siteId)
-}
-
-export async function jiraAddIssueComment(
-  settings: RuntimeJiraSettings,
-  key: string,
-  body: string,
-  siteId?: string | null
-): Promise<JiraCommentResult> {
-  return jiraAddIssueCommentForTarget(rowLessSourceTarget(settings), key, body, siteId)
-}
-
-export async function jiraIssueComments(
-  settings: RuntimeJiraSettings,
-  key: string,
-  siteId?: string | null
-): Promise<JiraComment[]> {
-  return jiraIssueCommentsForTarget(rowLessSourceTarget(settings), key, siteId)
-}
-
 export async function jiraListProjects(
   settings: RuntimeJiraSettings,
   siteId?: JiraSiteSelection | null
@@ -241,21 +192,6 @@ export async function jiraListCreateFields(
         timeoutMs: 30_000
       })
     : window.api.jira.listCreateFields(args)
-}
-
-export async function jiraListPriorities(
-  settings: RuntimeJiraSettings,
-  siteId?: string | null
-): Promise<JiraPriority[]> {
-  return jiraListPrioritiesForTarget(rowLessSourceTarget(settings), siteId)
-}
-
-export async function jiraListTransitions(
-  settings: RuntimeJiraSettings,
-  key: string,
-  siteId?: string | null
-): Promise<JiraTransition[]> {
-  return jiraListTransitionsForTarget(rowLessSourceTarget(settings), key, siteId)
 }
 
 export async function jiraGetProjectStatusOrder(

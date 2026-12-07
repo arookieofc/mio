@@ -6,6 +6,7 @@ import {
   wslGatedStat
 } from '../../native-chat/transcript-filesystem/wsl-transcript-fs-access'
 import type { createAiVaultScopeCwdMatcher } from '../../../shared/ai-vault/scanning/ai-vault-scope-cwd-match'
+import { trimBoundedCollection } from '../../../shared/collections/bounded-collection'
 import type { CwdBucketLayout } from './session-cwd-bucket-layouts'
 import type {
   AiVaultAgent,
@@ -65,12 +66,7 @@ export async function cachedProjectDirCwd(
   }
   const cwd = await readProjectDirCwd(projectDir, issues, agent, signal)
   if (cwd) {
-    if (projectDirCwdCache.size >= PROJECT_DIR_CWD_CACHE_MAX) {
-      const oldest = projectDirCwdCache.keys().next()
-      if (!oldest.done) {
-        projectDirCwdCache.delete(oldest.value)
-      }
-    }
+    trimBoundedCollection(projectDirCwdCache, PROJECT_DIR_CWD_CACHE_MAX - 1)
     projectDirCwdCache.set(projectDir, cwd)
   }
   return cwd

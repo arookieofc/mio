@@ -1,9 +1,5 @@
 import './linear-issue-read'
-import {
-  abandonLinearIssueReads,
-  invalidateLinearIssueReads,
-  type LinearIssueRequest
-} from './linear-issue-read-lifecycle'
+import { invalidateLinearIssueReads, type LinearIssueRequest } from './linear-issue-read-lifecycle'
 import { rowLessSourceTarget } from '@/runtime/hosts/selection/default-creation-host'
 import { taskSourceCacheScopeHostId } from '../../../../../shared/work-items/task-source-context'
 import type { LinearSlice } from './linear-slice-contract'
@@ -25,25 +21,20 @@ export type InflightLinearIssueRequest = LinearIssueRequest<LinearIssue | null>
 export type InflightLinearListRequest = LinearIssueRequest<LinearIssue[]>
 export type InflightLinearPlainListRequest = LinearIssueRequest<LinearCollectionResult<LinearIssue>>
 
-export type InflightLinearCollectionRequest<T> = {
-  promise: Promise<LinearCollectionResult<T>>
-  generation: number
-  contextKey: string
-  mutationGeneration: number
-}
-
-export type InflightLinearDetailRequest<T> = {
+export type InflightLinearMetadataRequest<T> = {
   promise: Promise<T>
-  contextKey: string
-  mutationGeneration: number
-}
-
-export type InflightLinearTeamRequest = {
-  promise: Promise<LinearTeam[]>
   generation: number
   contextKey: string
   mutationGeneration: number
 }
+
+export type InflightLinearCollectionRequest<T> = InflightLinearMetadataRequest<
+  LinearCollectionResult<T>
+>
+
+export type InflightLinearDetailRequest<T> = InflightLinearMetadataRequest<T>
+
+export type InflightLinearTeamRequest = InflightLinearMetadataRequest<LinearTeam[]>
 
 type InflightLinearStatusRequest = {
   contextKey: string
@@ -87,11 +78,6 @@ export const inflightCustomViewRequests = linearRequestState.customViewRequests
 export const inflightCustomViewDetailRequests = linearRequestState.customViewDetailRequests
 export const inflightCustomViewIssueRequests = linearRequestState.customViewIssueRequests
 export const inflightCustomViewProjectRequests = linearRequestState.customViewProjectRequests
-
-export function clearLinearRequestMaps(): void {
-  abandonLinearIssueReads()
-  clearLinearMetadataRequests()
-}
 
 function clearLinearMetadataRequests(): void {
   linearRequestState.teamRequests.clear()

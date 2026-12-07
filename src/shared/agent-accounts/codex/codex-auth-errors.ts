@@ -1,5 +1,4 @@
-/** Carries the sign-in link of an in-flight `codex login` from main to every window. */
-export const CODEX_PENDING_LOGIN_URL_CHANGED_CHANNEL = 'codexAccounts:pendingLoginUrlChanged'
+import { iterateTextLines as iterateCodexOutputLines } from '../../text/text-lines'
 
 /** The rejection a cancelled `codex login` produces; the Accounts pane reads it to keep a cancellation out of the error toast. */
 export const CODEX_LOGIN_CANCELLED_MESSAGE = 'Codex sign-in was cancelled.'
@@ -80,25 +79,4 @@ export function extractCodexAuthError(output: string | null | undefined): string
   }
 
   return isCodexAuthError(cleanPrefix) ? cleanPrefix : null
-}
-
-function* iterateCodexOutputLines(output: string): Generator<string> {
-  let lineStart = 0
-
-  for (let index = 0; index < output.length; index++) {
-    const code = output.charCodeAt(index)
-    if (code !== 10 && code !== 13) {
-      continue
-    }
-
-    yield output.slice(lineStart, index)
-    if (code === 13 && output.charCodeAt(index + 1) === 10) {
-      index++
-    }
-    lineStart = index + 1
-  }
-
-  if (lineStart <= output.length) {
-    yield output.slice(lineStart)
-  }
 }

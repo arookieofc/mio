@@ -1,5 +1,5 @@
 import { gitRefTargetsBranchOnRemote } from './git-remote-branch-name'
-import { findGitRemoteNameByFetchUrl } from './git-remote-url-index'
+import { findGitRemoteNameForUrl } from './git-remote-url-index'
 
 type GitCommandRunner = (args: string[]) => Promise<{ stdout: string }>
 
@@ -26,19 +26,6 @@ function isUrlValuedRemote(remote: string): boolean {
   return /^[A-Za-z][A-Za-z0-9+.-]*:\/\//.test(remote) || /^[^@/:]+@[^:]+:.+/.test(remote)
 }
 
-// Two URL-valued remotes formerly cost up to 2 × (1 + remotes) subprocesses.
-async function findRemoteNameForUrl(
-  runGit: GitCommandRunner,
-  remoteUrl: string
-): Promise<string | null> {
-  try {
-    const { stdout } = await runGit(['remote', '-v'])
-    return findGitRemoteNameByFetchUrl(stdout, (candidateUrl) => candidateUrl === remoteUrl)
-  } catch {
-    return null
-  }
-}
-
 export async function getConfiguredBranchRemoteUpstream(
   runGit: GitCommandRunner,
   currentBranchName: string,
@@ -54,7 +41,9 @@ export async function getConfiguredBranchRemoteUpstream(
     return null
   }
 
-  const remoteName = isUrlValuedRemote(remote) ? await findRemoteNameForUrl(runGit, remote) : remote
+  const remoteName = isUrlValuedRemote(remote)
+    ? await findGitRemoteNameForUrl(runGit, remote)
+    : remote
   if (
     !remoteName ||
     gitRefTargetsBranchOnRemote(baseRef, remoteName, branchName) ||
@@ -87,7 +76,7 @@ export async function hasConfiguredBranchPushTarget(
     return false
   }
   const pushRemoteName = isUrlValuedRemote(remote)
-    ? ((await findRemoteNameForUrl(runGit, remote)) ?? remote)
+    ? ((await findGitRemoteNameForUrl(runGit, remote)) ?? remote)
     : remote
   // The two usually name the same URL; resolving it twice reads the remote table twice.
   const branchRemoteName = !branchRemote
@@ -95,7 +84,7 @@ export async function hasConfiguredBranchPushTarget(
     : branchRemote === remote
       ? pushRemoteName
       : isUrlValuedRemote(branchRemote)
-        ? ((await findRemoteNameForUrl(runGit, branchRemote)) ?? branchRemote)
+        ? ((await findGitRemoteNameForUrl(runGit, branchRemote)) ?? branchRemote)
         : branchRemote
   if (gitRefTargetsBranchOnRemote(baseRef, pushRemoteName, branchName)) {
     return false

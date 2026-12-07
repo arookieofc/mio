@@ -13,7 +13,6 @@ import {
   hookIdOfActor,
   hookIdOfRule
 } from './webhook-names.js'
-import { WebhookRunIdSchema as RunId } from './webhook-routes.js'
 
 export const WebhookHookIdSchema = z.string().regex(WEBHOOK_HOOK_ID_PATTERN)
 export const WebhookCallIdSchema = z.string().regex(WEBHOOK_CALL_ID_PATTERN)
@@ -99,15 +98,3 @@ export type WebhookTriggerEvent = z.infer<typeof WebhookTriggerEventSchema>
 
 export const WEBHOOK_NOTICE_CONDITIONS = ['refusal_burst', 'cap_reached'] as const
 export type WebhookNoticeCondition = (typeof WEBHOOK_NOTICE_CONDITIONS)[number]
-
-// The answers to POST /v1/connector/webhook-calls/:callId/start, whose request is in webhook-routes.ts.
-export const WebhookCallStartAnswerSchema = z.discriminatedUnion('started', [
-  z.object({ started: z.literal(true), runId: RunId.optional() }),
-  z.object({ started: z.literal(false), retryAt: z.number() })
-])
-// 409 names the run that already holds the grant; 410 means the call can never start again.
-export const WebhookCallStartConflictSchema = z.object({
-  error: z.literal('started_for_another_run'),
-  runId: RunId
-})
-export const WebhookCallStartSettledSchema = z.object({ error: z.literal('settled') })

@@ -1,4 +1,5 @@
 import type { GitHubWorkItem } from '../../../../../../shared/github/work-items/work-item-types'
+import { setBoundedMapEntry } from '../../../../../../shared/collections/bounded-collection'
 
 export const TASK_PAGE_GITHUB_RESUME_CACHE_LIMIT = 5
 export const TASK_PAGE_GITHUB_RESUME_CACHE_TTL_MS = 10 * 60_000
@@ -70,15 +71,12 @@ export function createTaskPageResumePageCache<T>(options: TaskPageResumePageCach
     write(contextKey, page, items, now = Date.now(), owners = []) {
       pruneExpired(now)
       const key = keyFor(contextKey, page)
-      entries.delete(key)
-      entries.set(key, { items: [...items], cachedAt: now, lastAccessedAt: now, owners })
-      while (entries.size > maxEntries) {
-        const oldestKey = entries.keys().next().value
-        if (oldestKey === undefined) {
-          break
-        }
-        entries.delete(oldestKey)
-      }
+      setBoundedMapEntry(
+        entries,
+        key,
+        { items: [...items], cachedAt: now, lastAccessedAt: now, owners },
+        maxEntries
+      )
     },
     retireOwner(owner) {
       for (const [key, entry] of entries) {

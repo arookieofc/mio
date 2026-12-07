@@ -1,4 +1,5 @@
 import { setActiveSink } from '../../observability/tracer'
+import { trimBoundedCollection } from '../../../shared/collections/bounded-collection'
 import { requestSessionSearchRoots } from './session-scanner-service-root-request'
 import { aiVaultScanWork, trackAiVaultScanProgress } from '../scan-lifecycle/ai-vault-scan-progress'
 import type { AiVaultScanWork } from '../../../shared/ai-vault/scanning/ai-vault-scan-progress'
@@ -235,13 +236,7 @@ process.on('message', (raw: AiVaultServiceParentMessage) => {
       invalidatedPaths.add(path)
       invalidateSessionParseCacheEntry(path)
     }
-    while (invalidatedPaths.size > 4_096) {
-      const oldest = invalidatedPaths.values().next().value
-      if (oldest === undefined) {
-        break
-      }
-      invalidatedPaths.delete(oldest)
-    }
+    trimBoundedCollection(invalidatedPaths, 4_096)
     titleIndex.clear()
     send({ type: 'invalidated', generation: raw.generation })
     return

@@ -1,3 +1,4 @@
+import { createListenerSubscription } from '../../../../src/shared/events/listener-set'
 import { WORKTREE_CREATE_EXACT_NAME_TAKEN_CODE } from '../../../../src/shared/new-workspace/worktree-create-collision'
 import { hasRuntimeRpcErrorCode } from '../../../../src/shared/remote-runtime/rpc/runtime-rpc-error-code'
 import type { RpcClient } from '../../transport/rpc/rpc-client-contract'
@@ -60,10 +61,7 @@ export function folderRepoCreateKey(target: FolderRepoTarget): string {
   )
 }
 
-export function subscribeFolderRepoCreates(listener: () => void): () => void {
-  listeners.add(listener)
-  return () => listeners.delete(listener)
-}
+export const subscribeFolderRepoCreates = createListenerSubscription(listeners)
 
 export function getFolderRepoCreatesVersion(): number {
   return version

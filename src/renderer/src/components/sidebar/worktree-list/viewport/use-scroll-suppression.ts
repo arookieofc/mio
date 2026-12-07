@@ -10,10 +10,6 @@ import {
   type PendingRevealScroll
 } from '../navigation/worktree-sidebar-reveal-scroll-settle'
 
-export type WorktreeSidebarScrollSuppression = ReturnType<
-  typeof useWorktreeSidebarScrollSuppression
->
-
 // Explicit input retires the previous target; smooth reveal owns its settling position.
 export function useWorktreeSidebarScrollSuppression(
   scrollRef: React.RefObject<HTMLDivElement | null>

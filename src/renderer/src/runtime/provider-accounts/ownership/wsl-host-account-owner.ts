@@ -37,10 +37,3 @@ export function accountOwnerFor(
 ): AccountOwner {
   return wslHostDistro ? { target: LOCAL_TARGET, wslHostDistro } : { target, wslHostDistro: null }
 }
-
-export function resolveAccountOwner(
-  target: RuntimeClientTarget,
-  environments: AccountOwnerEnvironments
-): AccountOwner {
-  return accountOwnerFor(target, wslHostDistroForTarget(target, environments))
-}

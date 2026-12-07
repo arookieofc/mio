@@ -1,3 +1,5 @@
+import { createListenerSubscription } from '../../../../shared/events/listener-set'
+
 // Which installed agents can make pictures, kept app-wide so a picture picker knows at its first
 // render whether it has a Generate face. Fetched after startup settles and again on each open.
 import { useEffect, useSyncExternalStore } from 'react'
@@ -77,10 +79,7 @@ export function readAvatarCapability(): readonly AvatarImageAgentStatus[] | null
   return agents
 }
 
-function subscribe(listener: () => void): () => void {
-  listeners.add(listener)
-  return () => listeners.delete(listener)
-}
+const subscribe = createListenerSubscription(listeners)
 
 export function useAvatarCapability(): readonly AvatarImageAgentStatus[] | null {
   return useSyncExternalStore(subscribe, readAvatarCapability)

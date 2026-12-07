@@ -7,7 +7,7 @@ export type RuntimePaneTitleLeafResolution = {
   hasAnyPaneTitle: boolean
 }
 
-function getLeftmostLeafId(node: TerminalPaneLayoutNode): string {
+export function getLeftmostLeafId(node: TerminalPaneLayoutNode): string {
   return node.type === 'leaf' ? node.leafId : getLeftmostLeafId(node.first)
 }
 
@@ -29,7 +29,7 @@ function collectReplayCreatedPaneLeafIds(
   }
 }
 
-function collectLeafIdsInReplayCreationOrder(
+export function collectLeafIdsInReplayCreationOrder(
   node: TerminalPaneLayoutNode | null | undefined
 ): string[] {
   if (!node) {

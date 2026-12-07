@@ -7,12 +7,6 @@ type BrowserHostClientProfileResolver = (browserProfileId: string) => unknown
 
 let resolveProfile: BrowserHostClientProfileResolver | null = null
 
-export function setBrowserHostClientProfileResolver(
-  resolver: BrowserHostClientProfileResolver | null
-): void {
-  resolveProfile = resolver
-}
-
 /** Restore/recovery must carry the same host-owned profile metadata as a switch; the desktop default needs none. */
 export function browserHostClientProfileFor(
   lease: { hostCapabilities: readonly string[] },

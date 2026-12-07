@@ -5,6 +5,7 @@ import Database from '../../../sqlite/sync-database'
 import { hardenSqliteDatabaseFiles } from '../../../sqlite/harden-database-files'
 import { durableWriteTempPath, renameDurable } from '../../../filesystem/durable-file-write'
 import { refreshStaleProfileStateLegacyDocuments } from '../document-parts/profile-state-legacy-document-refresh'
+import { isMissingPathError as isMissingPath } from '../../../../shared/filesystem/missing-path-error'
 
 /** Caller owns the destination and keeps the source connection open until completion. */
 export async function writeProfileStateDatabaseSnapshotAsync(
@@ -120,8 +121,4 @@ async function assertNoSnapshotSidecars(targetPath: string): Promise<void> {
       throw new Error('Profile state snapshot destination has SQLite sidecars')
     }
   }
-}
-
-function isMissingPath(error: unknown): boolean {
-  return error instanceof Error && 'code' in error && error.code === 'ENOENT'
 }

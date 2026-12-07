@@ -1,4 +1,5 @@
 import { useCallback, useLayoutEffect, useReducer, useRef, useState } from 'react'
+import { useLatestLayoutRef } from '../../hooks/use-latest-ref'
 import { useWindowDimensions, type LayoutChangeEvent } from 'react-native'
 import type { DetailCardAnchor, DetailCardPlacement } from './AnchoredDetailCard'
 import { useBackClaim } from '../../navigation/use-back-claim'
@@ -80,10 +81,7 @@ export function useAnchoredDetailCard({
   const contentRef = useRef<MobileHostHandle>(null)
   const backRef = useRef<MobileHostHandle>(null)
   const boundaryRefs = useRef<unknown[]>([])
-  const measureRef = useRef(measure)
-  useLayoutEffect(() => {
-    measureRef.current = measure
-  }, [measure])
+  const measureRef = useLatestLayoutRef(measure)
   const [state, dispatch] = useReducer(reduce, {
     serial: 0,
     request: null,

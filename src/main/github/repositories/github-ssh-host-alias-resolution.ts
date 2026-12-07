@@ -1,3 +1,4 @@
+import { pruneExpiringMap } from '../../../shared/cache/expiring-map'
 import type { GitHubRepositoryIdentity as GitHubOwnerRepo } from '../../../shared/github/repositories/repository-identity'
 import { commandExecFileAsync } from '../../git/command-runner/process-capture/command-exec-file'
 import { parseWslPath } from '../../wsl/filesystem/unc-path-access'
@@ -34,25 +35,8 @@ type SshHostnameCacheEntry = {
 const sshHostnameCache = new Map<string, SshHostnameCacheEntry>()
 const sshHostnameInFlight = new Map<string, Promise<SshHostnameCacheEntry>>()
 
-/** @internal - tests only */
-export function _resetSshHostnameResolutionCache(): void {
-  sshHostnameCache.clear()
-  sshHostnameInFlight.clear()
-}
-
 function pruneSshHostnameCache(now: number): void {
-  for (const [key, entry] of sshHostnameCache) {
-    if (entry.expiresAt <= now) {
-      sshHostnameCache.delete(key)
-    }
-  }
-  while (sshHostnameCache.size > SSH_HOSTNAME_CACHE_MAX) {
-    const oldest = sshHostnameCache.keys().next().value
-    if (oldest === undefined) {
-      return
-    }
-    sshHostnameCache.delete(oldest)
-  }
+  pruneExpiringMap(sshHostnameCache, SSH_HOSTNAME_CACHE_MAX, now)
 }
 
 function sshRuntimeCacheKey(context: SshConfigResolutionContext): string {
@@ -162,12 +146,4 @@ export async function classifyGitHubOwnerRepoFromRemoteUrl(
   return ownerRepo
     ? { kind: 'github', ownerRepo }
     : { kind: 'not-github', cacheWithGitConfigSignature: false }
-}
-
-export async function resolveGitHubOwnerRepoFromRemoteUrl(
-  remoteUrl: string,
-  context: SshConfigResolutionContext = { repoPath: '' }
-): Promise<GitHubOwnerRepo | null> {
-  const result = await classifyGitHubOwnerRepoFromRemoteUrl(remoteUrl, context)
-  return result.kind === 'github' ? result.ownerRepo : null
 }

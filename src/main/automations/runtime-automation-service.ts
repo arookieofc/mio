@@ -1,4 +1,5 @@
 import type { AutomationUsageClient } from '../../shared/backend/backend-service-contract'
+import { trimBoundedCollection } from '../../shared/collections/bounded-collection'
 import { readAutomationRunReceipt } from './launch/automation-run-receipt'
 import { tuiAgentDisplayName } from '../../shared/agent-launch/catalog/tui-agent-display-names'
 import type { Store } from '../persistence/loading-store/store'
@@ -250,9 +251,7 @@ export function createRuntimeAutomationService(input: {
       }
       if (launch.terminalPaneKey && terminalHandle) {
         launchedHandles.set(launch.terminalPaneKey, terminalHandle)
-        if (launchedHandles.size > MAX_REMEMBERED_LAUNCHES) {
-          launchedHandles.delete(launchedHandles.keys().next().value ?? '')
-        }
+        trimBoundedCollection(launchedHandles, MAX_REMEMBERED_LAUNCHES)
       }
       return launch
     },
@@ -277,9 +276,7 @@ export function createRuntimeAutomationService(input: {
         }
         if (launch.terminalPaneKey) {
           launchedHandles.set(launch.terminalPaneKey, terminalHandle)
-          if (launchedHandles.size > MAX_REMEMBERED_LAUNCHES) {
-            launchedHandles.delete(launchedHandles.keys().next().value ?? '')
-          }
+          trimBoundedCollection(launchedHandles, MAX_REMEMBERED_LAUNCHES)
         }
         // Let the watcher retry wait timeouts until completion or its observation deadline.
         return launch

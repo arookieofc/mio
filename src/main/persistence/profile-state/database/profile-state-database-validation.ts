@@ -1,3 +1,4 @@
+import { isRecord } from '../../../../shared/validation/is-record'
 import { withProfileStateReadSnapshot } from './profile-state-read-snapshot'
 import type Database from '../../../sqlite/sync-database'
 import {
@@ -135,8 +136,4 @@ function verifyProfileStateIdentity(db: Database.Database, profileId: string): v
       'Profile state database belongs to a different profile'
     )
   }
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
 }

@@ -1,3 +1,4 @@
+import { createListenerSubscription } from '../../../../../../shared/events/listener-set'
 import { useSyncExternalStore } from 'react'
 import { isWebClientLocation } from '@/app-shell/platform/web-client-location'
 import { isWindowsDesktopClient } from '@/lib/files/os-open/windows-path-access'
@@ -18,10 +19,7 @@ export function setInstalledFontsUnavailable(unavailable: boolean): void {
   }
 }
 
-function subscribe(listener: () => void): () => void {
-  listeners.add(listener)
-  return () => listeners.delete(listener)
-}
+const subscribe = createListenerSubscription(listeners)
 
 function getInstalledFontsUnavailable(): boolean {
   return installedFontsUnavailable

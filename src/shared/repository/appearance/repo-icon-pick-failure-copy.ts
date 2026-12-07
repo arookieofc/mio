@@ -10,7 +10,3 @@ export type RepoIconPickFailureCode = keyof typeof REPO_ICON_PICK_FAILURE_COPY
 export type RepoIconPickFailure = { ok: false; error: string; errorCode?: string }
 
 export type RepoIconPickResult = { dataUrl: string; fileName: string } | RepoIconPickFailure | null
-
-export function repoIconPickFailure(errorCode: RepoIconPickFailureCode): RepoIconPickFailure {
-  return { ok: false, error: REPO_ICON_PICK_FAILURE_COPY[errorCode], errorCode }
-}

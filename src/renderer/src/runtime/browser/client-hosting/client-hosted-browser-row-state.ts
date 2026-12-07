@@ -105,10 +105,6 @@ export function clearClientHostedBrowserRowSelection(): void {
   notifyChange()
 }
 
-export function getClientHostedBrowserRowSelection(): ClientHostedBrowserRowSelection | null {
-  return selection
-}
-
 export function useClientHostedBrowserRowSelection(): ClientHostedBrowserRowSelection | null {
   const storeVersion = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot)
   return recomputeOn([storeVersion], () => selection)

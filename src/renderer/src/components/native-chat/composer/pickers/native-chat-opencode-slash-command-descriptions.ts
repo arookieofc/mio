@@ -1,117 +1,20 @@
-import { translate } from '@/i18n/i18n'
-import type { SlashCommandDescriptionCopy } from './native-chat-slash-command-descriptions'
+import { slashCommandDescriptionTable } from './native-chat-slash-command-description-table'
 
-export const OPENCODE_SLASH_COMMAND_DESCRIPTIONS: SlashCommandDescriptionCopy = {
-  models: {
-    'Open the model selector in Terminal': () =>
-      translate(
-        'components.native-chat.slashCommandDescriptions.modelTerminal',
-        'Open the model selector in Terminal'
-      )
-  },
-  agents: {
-    'Choose the agent in Terminal': () =>
-      translate(
-        'components.native-chat.slashCommandDescriptions.agentsTerminal',
-        'Choose the agent in Terminal'
-      )
-  },
-  sessions: {
-    'Switch sessions in Terminal': () =>
-      translate(
-        'components.native-chat.slashCommandDescriptions.sessionsTerminal',
-        'Switch sessions in Terminal'
-      )
-  },
-  skills: {
-    'Browse skills in Terminal': () =>
-      translate(
-        'components.native-chat.slashCommandDescriptions.skillsTerminal',
-        'Browse skills in Terminal'
-      )
-  },
-  mcps: {
-    'Manage MCP servers in Terminal': () =>
-      translate(
-        'components.native-chat.slashCommandDescriptions.mcpsTerminal',
-        'Manage MCP servers in Terminal'
-      )
-  },
-  connect: {
-    'Connect a provider in Terminal': () =>
-      translate(
-        'components.native-chat.slashCommandDescriptions.connectTerminal',
-        'Connect a provider in Terminal'
-      )
-  },
-  status: {
-    'View status in Terminal': () =>
-      translate(
-        'components.native-chat.slashCommandDescriptions.statusTerminal',
-        'View status in Terminal'
-      )
-  },
-  themes: {
-    'Choose a theme in Terminal': () =>
-      translate(
-        'components.native-chat.slashCommandDescriptions.themesTerminal',
-        'Choose a theme in Terminal'
-      )
-  },
-  diff: {
-    'Open the diff viewer in Terminal': () =>
-      translate(
-        'components.native-chat.slashCommandDescriptions.diffTerminal',
-        'Open the diff viewer in Terminal'
-      )
-  },
-  editor: {
-    'Open your editor in Terminal': () =>
-      translate(
-        'components.native-chat.slashCommandDescriptions.editorTerminal',
-        'Open your editor in Terminal'
-      )
-  },
-  debug: {
-    'View debug info in Terminal': () =>
-      translate(
-        'components.native-chat.slashCommandDescriptions.debugTerminal',
-        'View debug info in Terminal'
-      )
-  },
-  help: {
-    'Show help in Terminal': () =>
-      translate(
-        'components.native-chat.slashCommandDescriptions.helpTerminal',
-        'Show help in Terminal'
-      )
-  },
-  fork: {
-    'Fork the session in Terminal': () =>
-      translate(
-        'components.native-chat.slashCommandDescriptions.forkSessionTerminal',
-        'Fork the session in Terminal'
-      )
-  },
-  rename: {
-    'Rename the session in Terminal': () =>
-      translate(
-        'components.native-chat.slashCommandDescriptions.renameSessionTerminal',
-        'Rename the session in Terminal'
-      )
-  },
-  timeline: {
-    'Browse the session timeline in Terminal': () =>
-      translate(
-        'components.native-chat.slashCommandDescriptions.timelineTerminal',
-        'Browse the session timeline in Terminal'
-      )
-  },
-  export: {
-    'Export the session in Terminal': () =>
-      translate(
-        'components.native-chat.slashCommandDescriptions.exportTerminal',
-        'Export the session in Terminal'
-      )
-  }
-}
+export const OPENCODE_SLASH_COMMAND_DESCRIPTIONS = slashCommandDescriptionTable([
+  ['models', 'Open the model selector in Terminal', 'modelTerminal'],
+  ['agents', 'Choose the agent in Terminal', 'agentsTerminal'],
+  ['sessions', 'Switch sessions in Terminal', 'sessionsTerminal'],
+  ['skills', 'Browse skills in Terminal', 'skillsTerminal'],
+  ['mcps', 'Manage MCP servers in Terminal', 'mcpsTerminal'],
+  ['connect', 'Connect a provider in Terminal', 'connectTerminal'],
+  ['status', 'View status in Terminal', 'statusTerminal'],
+  ['themes', 'Choose a theme in Terminal', 'themesTerminal'],
+  ['diff', 'Open the diff viewer in Terminal', 'diffTerminal'],
+  ['editor', 'Open your editor in Terminal', 'editorTerminal'],
+  ['debug', 'View debug info in Terminal', 'debugTerminal'],
+  ['help', 'Show help in Terminal', 'helpTerminal'],
+  ['fork', 'Fork the session in Terminal', 'forkSessionTerminal'],
+  ['rename', 'Rename the session in Terminal', 'renameSessionTerminal'],
+  ['timeline', 'Browse the session timeline in Terminal', 'timelineTerminal'],
+  ['export', 'Export the session in Terminal', 'exportTerminal']
+])

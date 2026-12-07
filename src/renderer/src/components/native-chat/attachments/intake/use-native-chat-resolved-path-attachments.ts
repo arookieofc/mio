@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, type RefObject } from 'react'
+import { useLatestLayoutRef } from '@/hooks/useLatestRef'
 import { translate } from '@/i18n/i18n'
 import { NATIVE_FILE_DROP_MAX_PATHS } from '../../../../../../shared/file-import/native-file-drop'
 import { formatNativeChatFileReference } from '../../../../../../shared/native-chat/input/composer/agent-image-paste'
@@ -186,10 +187,7 @@ export function useNativeChatResolvedPathAttachments({
       textareaRef
     ]
   )
-  const applyRef = useRef(applyResolvedPaths)
-  useLayoutEffect(() => {
-    applyRef.current = applyResolvedPaths
-  }, [applyResolvedPaths])
+  const applyRef = useLatestLayoutRef(applyResolvedPaths)
   useEffect(
     () => () => {
       const batches = pendingResolvedBatchesRef.current

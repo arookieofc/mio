@@ -6,10 +6,6 @@ export type GitStageWorktreeScope = 'all' | 'tracked'
 /** What a host that ran a scoped stage replies with; a host without scope support replies without it. */
 export type GitStageWorktreeScopeReceipt = { stagedScope: GitStageWorktreeScope }
 
-export function parseGitStageWorktreeScope(value: unknown): GitStageWorktreeScope | undefined {
-  return value === 'all' || value === 'tracked' ? value : undefined
-}
-
 export const GIT_STAGE_WORKTREE_SCOPE_UNSUPPORTED_MESSAGE =
   'The Mio version running this workspace cannot stage changes beyond the ones listed, so nothing was staged. Update Mio on that host, or stage from a terminal.'
 

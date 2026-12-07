@@ -21,10 +21,3 @@ export function rpcUncheckedPayloadReader<Variant extends string>(
 ): RpcCompatibleReader<unknown, Variant, unknown> {
   return (raw) => rpcReadUnchecked(variant, raw)
 }
-
-export function rpcUncheckedMemberReader<Variant extends string>(
-  variant: Variant,
-  key: string
-): RpcCompatibleReader<unknown, Variant, unknown> {
-  return (raw) => rpcReadUnchecked(variant, rpcPayloadMember(raw, key))
-}

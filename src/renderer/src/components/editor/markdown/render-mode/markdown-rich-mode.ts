@@ -77,10 +77,6 @@ const UNSUPPORTED_PATTERNS: UnsupportedMatch[] = [
   }
 ]
 
-export function getMarkdownRichModeUnsupportedMessage(content: string): string | null {
-  return resolveMarkdownRichModeUnsupportedMessage(getMarkdownRichModeUnsupportedReason(content))
-}
-
 /** Resolve through the getter so messages follow the active UI language. */
 export function resolveMarkdownRichModeUnsupportedMessage(
   reason: MarkdownRichModeUnsupportedReason | null
@@ -165,17 +161,6 @@ export function getMarkdownRichModeEligibilityDecision({
   return {
     exceedsSizeLimit: !canRenderMarkdownAtSize(content, sizeOverridden),
     unsupportedReason: getMarkdownRichModeUnsupportedReason(content)
-  }
-}
-
-export function getMarkdownRichModeEligibility(params: {
-  content: string
-  sizeOverridden: boolean
-}): MarkdownRichModeEligibility {
-  const decision = getMarkdownRichModeEligibilityDecision(params)
-  return {
-    exceedsSizeLimit: decision.exceedsSizeLimit,
-    unsupportedMessage: resolveMarkdownRichModeUnsupportedMessage(decision.unsupportedReason)
   }
 }
 

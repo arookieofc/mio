@@ -1,6 +1,7 @@
 import '../../../../../../shared/remote-runtime/protocol/protocol-version'
 import { readRecordChanges } from '@/store/record-transitions/keyed-record-change-reads'
 import { TERMINAL_PAIRED_PARKING_RUNTIME_CAPABILITY } from '../../../../../../shared/terminal/runtime-policy/terminal-runtime-capabilities'
+import { setsEqual } from '../../../../../../shared/collections/sets-equal'
 import {
   isRuntimeHostContactRevoked,
   lastVerifiedRuntimeStatus,
@@ -28,17 +29,7 @@ type PairedRuntimeParkingEnvironmentIdsCache = {
   environmentIds: ReadonlySet<string>
 }
 
-function haveSameEnvironmentIds(left: ReadonlySet<string>, right: ReadonlySet<string>): boolean {
-  if (left.size !== right.size) {
-    return false
-  }
-  for (const environmentId of left) {
-    if (!right.has(environmentId)) {
-      return false
-    }
-  }
-  return true
-}
+const haveSameEnvironmentIds = setsEqual
 
 export function runtimeEnvironmentSupportsTerminalParking(
   entry: PairedRuntimeParkingCapabilityStatus | null | undefined

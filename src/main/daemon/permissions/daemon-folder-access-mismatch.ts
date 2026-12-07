@@ -8,14 +8,7 @@ import {
 } from '../../../shared/telemetry/daemon-adoption-telemetry'
 import type { EventProps } from '../../../shared/telemetry/telemetry-event-classification'
 import { track } from '../../telemetry/client'
-import {
-  probeFolderAccessForFreshDaemon,
-  type FreshDaemonFolderAccess
-} from './daemon-folder-access-probe'
 import type { DaemonEndpointIdentity } from '../protocol/daemon-hello-protocol'
-
-// Throttle child probes during focus-time polling.
-const PROBE_REFRESH_INTERVAL_MS = 5_000
 
 /** A fresh child of the current app may inherit different TCC access from the running daemon. */
 export type FreshDaemonAccess = 'allowed' | 'denied' | 'unknown'
@@ -36,7 +29,6 @@ type StoredMismatch = DaemonFolderAccessMismatchNotice & {
 }
 
 let stored: StoredMismatch | null = null
-let probeInFlight: Promise<void> | null = null
 
 function emit(
   action: EventProps<'daemon_folder_access_notice'>['action'],
@@ -63,33 +55,6 @@ function entryFor(identity: DaemonEndpointIdentity | null): StoredMismatch | nul
     return null
   }
   return stored
-}
-
-function freshDaemonAccessFrom(outcome: FreshDaemonFolderAccess): FreshDaemonAccess {
-  if (outcome === 'ok') {
-    return 'allowed'
-  }
-  return outcome === 'denied' ? 'denied' : 'unknown'
-}
-
-async function probeStoredEntry(entry: StoredMismatch): Promise<void> {
-  const outcome = await probeFolderAccessForFreshDaemon(entry.canonicalPath)
-  // Ignore a stale child result if a later spawn replaced the record.
-  if (stored !== entry) {
-    return
-  }
-  stored = { ...entry, freshDaemonAccess: freshDaemonAccessFrom(outcome), probedAtMs: Date.now() }
-}
-
-function startProbe(entry: StoredMismatch): Promise<void> {
-  const run = probeStoredEntry(entry).catch(() => {})
-  probeInFlight = run
-  void run.then(() => {
-    if (probeInFlight === run) {
-      probeInFlight = null
-    }
-  })
-  return run
 }
 
 /** Judge a restart from its first spawn in the denied folder class; prior same-daemon recovery clears evidence. */
@@ -121,7 +86,6 @@ export function recordDaemonFolderAccessMismatch(
   const daemonKey = daemonKeyOf(identity)
   const cwdClass = classifyDaemonPtyCwd(cwd, homedir())
   reportOutcomeIfReplacementDaemon(daemonKey, cwdClass, false)
-  // Keep child probes off the PTY spawn path; focus-time polling performs them.
   stored = {
     daemonKey,
     daemonScope: daemonScopeOf(daemonKey, cwdClass),
@@ -145,51 +109,5 @@ export function clearDaemonFolderAccessMismatch(
   reportOutcomeIfReplacementDaemon(daemonKeyOf(identity), cwdClass, true)
   if (entryFor(identity)?.cwdClass === cwdClass) {
     stored = null
-  }
-}
-
-/** Focus-time polling notices new grants; force bypasses cached verdicts after a reset. */
-export async function refreshDaemonFolderAccessProbe(
-  identity: DaemonEndpointIdentity | null,
-  options?: { force?: boolean }
-): Promise<void> {
-  const force = options?.force === true
-  // Wait for the pre-reset probe to settle before starting one that can observe the remedy.
-  if (force && probeInFlight) {
-    await probeInFlight
-  }
-  const entry = entryFor(identity)
-  if (!entry || (!force && entry.freshDaemonAccess === 'allowed')) {
-    return
-  }
-  if (
-    !force &&
-    entry.probedAtMs !== null &&
-    Date.now() - entry.probedAtMs < PROBE_REFRESH_INTERVAL_MS
-  ) {
-    return
-  }
-  await (force ? startProbe(entry) : (probeInFlight ?? startProbe(entry)))
-}
-
-/** Main-process remedies need the canonical path; renderer notices must never include it. */
-export function getDaemonFolderAccessTarget(
-  identity: DaemonEndpointIdentity | null
-): { canonicalPath: string; cwdClass: DaemonPtyCwdClass } | null {
-  const entry = entryFor(identity)
-  return entry ? { canonicalPath: entry.canonicalPath, cwdClass: entry.cwdClass } : null
-}
-
-export function getDaemonFolderAccessMismatch(
-  currentIdentity: DaemonEndpointIdentity | null
-): DaemonFolderAccessMismatchNotice | null {
-  const entry = entryFor(currentIdentity)
-  if (!entry) {
-    return null
-  }
-  return {
-    daemonScope: entry.daemonScope,
-    cwdClass: entry.cwdClass,
-    freshDaemonAccess: entry.freshDaemonAccess
   }
 }

@@ -4,7 +4,7 @@
  * host retries on the next pass, and the move never finishes with them left off.
  */
 import type { WslMoveCutover } from '../../../../shared/wsl-move/wsl-move-cutover'
-import type { WslMoveUnfinished } from '../../../../shared/wsl-move/wsl-move-driver-types'
+
 import {
   listWslMoveCutovers,
   writeWslMoveCutover
@@ -132,23 +132,4 @@ export function wslMoveAutomationsPending(
   }
   const done = new Set(cutover.reenabledAutomationIds ?? [])
   return ids.filter((id) => !done.has(id))
-}
-
-/** Committed moves whose host steps are not all confirmed, for the notice the UI shows. */
-export function listUnfinishedWslMoves(userDataPath: string): WslMoveUnfinished[] {
-  return listWslMoveCutovers(userDataPath).flatMap((cutover) => {
-    // Plus what a refused undo turned off on the host and could not turn back on yet.
-    const automationsPending = [
-      ...new Set([...wslMoveAutomationsPending(cutover), ...(cutover.hostAutomationsLeftOff ?? [])])
-    ]
-    return automationsPending.length > 0
-      ? [
-          {
-            migrationId: cutover.migrationId,
-            distro: cutover.manifest.source.distro,
-            automationsPending
-          }
-        ]
-      : []
-  })
 }

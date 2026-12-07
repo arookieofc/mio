@@ -100,18 +100,3 @@ export function usablePiHistoryClaim(
 ): PiHistoryClaim | null {
   return claim && claim.epoch === view.epoch && claim.sequence <= view.sequence ? claim : null
 }
-
-export function samePiHistoryJournalView(
-  a: PiHistoryJournalView,
-  b: PiHistoryJournalView
-): boolean {
-  return (
-    a.epoch === b.epoch &&
-    a.physicalCursor?.epoch === b.physicalCursor?.epoch &&
-    a.physicalCursor?.sequence === b.physicalCursor?.sequence &&
-    a.hasRows === b.hasRows &&
-    a.ownWorkSequence === b.ownWorkSequence &&
-    a.accounted.size === b.accounted.size &&
-    [...a.accounted].every((id) => b.accounted.has(id))
-  )
-}

@@ -3,6 +3,7 @@
 // answer, so it wakes and checks again instead of waiting for a chat message.
 import React from 'react'
 import { toast } from 'sonner'
+import { errorMessage as errorText } from '../../../../../../shared/errors/error-message'
 import { Button } from '@/components/ui/button'
 import { useTranslate } from '@/i18n/use-translate'
 import { botTarget, type BotRef } from '@/lib/bot-hosts'
@@ -29,10 +30,6 @@ import type { useGoogleSignIn } from '../use-google-sign-in'
 import { googleSetupActionText, googleSetupBlockerText } from './google-setup-blocker-copy'
 import { answerGoogleSetup } from './google-setup-run-store'
 import { useNativeChatViewGuard } from '../../../native-chat/pane/ownership/native-chat-view-memory'
-
-function errorText(error: unknown): string {
-  return error instanceof Error ? error.message : String(error)
-}
 
 export function GoogleSetupBlockerPanel({
   bot,

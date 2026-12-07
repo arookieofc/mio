@@ -1,3 +1,4 @@
+import { createListenerSubscription } from '../../../../../shared/events/listener-set'
 import type { BundledSkillTarget } from '@/lib/skills/runtime/bundled-skill-target'
 
 type SkillFreshnessUpdateDialogRequest = { target?: BundledSkillTarget | null }
@@ -32,7 +33,4 @@ export function getSkillFreshnessUpdateDialogOpenRequest(): SkillFreshnessUpdate
   return pendingOpen
 }
 
-export function subscribeSkillFreshnessUpdateDialog(listener: () => void): () => void {
-  listeners.add(listener)
-  return () => listeners.delete(listener)
-}
+export const subscribeSkillFreshnessUpdateDialog = createListenerSubscription(listeners)

@@ -1,3 +1,4 @@
+import { isNonNullObject as isRecord } from '../../shared/validation/is-record'
 import { ARTIFACT_RATE_LIMITED_CODE } from '../../shared/artifacts/artifacts'
 import { MioCloudRequestError } from '../mio-profiles/cloud-auth/profile-cloud-client'
 
@@ -35,10 +36,6 @@ export function parseRetryAfterSeconds(header: string | null, now = Date.now()):
   }
   const at = Date.parse(value)
   return Number.isNaN(at) ? null : Math.max(0, Math.ceil((at - now) / 1000))
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null
 }
 
 function nonNegativeNumber(value: unknown): number | null {

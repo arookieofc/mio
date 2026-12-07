@@ -9,9 +9,3 @@ export function advanceRuntimeEnvironmentConnectionGeneration(environmentId: str
   connectionGenerationByEnvironment.set(environmentId, next)
   return next
 }
-
-export function clearRuntimeEnvironmentConnectionGenerations(): Iterable<string> {
-  const environmentIds = [...connectionGenerationByEnvironment.keys()]
-  connectionGenerationByEnvironment.clear()
-  return environmentIds
-}

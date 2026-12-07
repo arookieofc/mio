@@ -136,5 +136,3 @@ export const BridgeNotifySchema = z.discriminatedUnion('name', [
     toolbar: BridgeTerminalToolbarSchema.optional()
   })
 ])
-
-export type BridgeNotifyMessage = z.infer<typeof BridgeNotifySchema>

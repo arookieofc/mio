@@ -2,6 +2,7 @@ import {
   sanitizeCrashReportBreadcrumbs,
   sanitizeCrashReportDetails
 } from '../../../shared/crash-reporting/crash-report-redaction'
+import { setBoundedMapEntry } from '../../../shared/collections/bounded-collection'
 import type {
   CrashReportBreadcrumbData,
   CrashReportBreadcrumb
@@ -68,15 +69,7 @@ export function recordCrashBreadcrumb(
   }
   const retainedKey = retainedBreadcrumbKey(breadcrumb)
   if (retainedKey) {
-    retainedBreadcrumbs.delete(retainedKey)
-    retainedBreadcrumbs.set(retainedKey, breadcrumb)
-    while (retainedBreadcrumbs.size > MAX_RETAINED_BREADCRUMBS) {
-      const oldestKey = retainedBreadcrumbs.keys().next()
-      if (oldestKey.done) {
-        break
-      }
-      retainedBreadcrumbs.delete(oldestKey.value)
-    }
+    setBoundedMapEntry(retainedBreadcrumbs, retainedKey, breadcrumb, MAX_RETAINED_BREADCRUMBS)
     return breadcrumb
   }
   breadcrumbs.push(breadcrumb)
@@ -272,35 +265,9 @@ function preservePendingCoalescedBreadcrumb(state: CoalescedBreadcrumbState): vo
   state.pending = undefined
 }
 
-function resolveAllPendingCoalescedBreadcrumbs(reporterOrigin?: string): void {
-  for (const state of coalescedBreadcrumbs.values()) {
-    if (reporterOrigin && state.origin && state.origin !== reporterOrigin) {
-      continue
-    }
-    resolvePendingCoalescedBreadcrumb(state, reporterOrigin)
-  }
-}
-
 function isVisibleToReporter(
   breadcrumb: CrashReportBreadcrumb,
   reporterOrigin: string | undefined
 ): boolean {
   return !reporterOrigin || !breadcrumb.origin || breadcrumb.origin === reporterOrigin
-}
-
-export function getCrashBreadcrumbSnapshot(reporterOrigin?: string): CrashReportBreadcrumb[] {
-  resolveAllPendingCoalescedBreadcrumbs(reporterOrigin)
-  const retained = [...retainedBreadcrumbs.values()].filter((breadcrumb) =>
-    isVisibleToReporter(breadcrumb, reporterOrigin)
-  )
-  const visibleRecent = breadcrumbs.filter((breadcrumb) =>
-    isVisibleToReporter(breadcrumb, reporterOrigin)
-  )
-  const recent = visibleReportWindow(visibleRecent, MAX_BREADCRUMBS - retained.length)
-  return [...retained, ...recent]
-    .sort((left, right) => left.createdAt.localeCompare(right.createdAt))
-    .map((breadcrumb) => ({
-      ...breadcrumb,
-      ...(breadcrumb.data ? { data: { ...breadcrumb.data } } : {})
-    }))
 }

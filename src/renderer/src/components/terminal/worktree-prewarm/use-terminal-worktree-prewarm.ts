@@ -1,4 +1,5 @@
-import { useEffect, useLayoutEffect, useRef } from 'react'
+import { useEffect, useRef } from 'react'
+import { useLatestLayoutRefEffectAlways } from '@/hooks/useLatestRef'
 import { invalidateTerminalParkingInputs } from '../../terminal-pane/parking/terminal-parking-input-events'
 import { useAppStore } from '@/store'
 import type { TerminalTab } from '../../../../../shared/workspace-layout/terminal-tab-types'
@@ -44,9 +45,7 @@ type PrewarmLease = {
  */
 export function useTerminalWorktreePrewarm(controller: TerminalColdActivationController): void {
   const controllerRef = useRef(controller)
-  useLayoutEffect(() => {
-    controllerRef.current = controller
-  })
+  useLatestLayoutRefEffectAlways(controllerRef, controller)
 
   useEffect(() => {
     const leases = new Map<string, PrewarmLease>()

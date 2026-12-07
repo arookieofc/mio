@@ -1,3 +1,4 @@
+import { decodeUriComponentOrOriginal as decodeProxyCredential } from '../../shared/text/decode-uri-component'
 import { normalizeProxyUrl } from '../../shared/network/network-proxy'
 import type { ProxySession } from './electron-default-proxy-session'
 
@@ -22,14 +23,6 @@ const DEFAULT_PROXY_PORTS: Record<string, number> = {
 }
 
 let proxyCredentialsBySession = new WeakMap<ProxySession, ElectronProxyCredentials>()
-
-function decodeProxyCredential(value: string): string {
-  try {
-    return decodeURIComponent(value)
-  } catch {
-    return value
-  }
-}
 
 function normalizeProxyHost(host: string): string {
   return host.replace(/^\[|\]$/g, '').toLowerCase()
@@ -73,47 +66,4 @@ export function setElectronProxyCredentialsForSession(
   } else {
     proxyCredentialsBySession.delete(proxySession)
   }
-}
-
-export function clearElectronProxyCredentialsForSession(proxySession: ProxySession): void {
-  proxyCredentialsBySession.delete(proxySession)
-}
-
-export function hasElectronProxyCredentialsForSession(proxySession: ProxySession): boolean {
-  return proxyCredentialsBySession.has(proxySession)
-}
-
-export function getElectronProxyCredentialsForChallenge(
-  proxySession: ProxySession,
-  authInfo: { isProxy: boolean; host: string; port: number }
-): ElectronProxyCredentials | null {
-  const credentials = proxyCredentialsBySession.get(proxySession)
-  return authInfo.isProxy &&
-    credentials?.host === normalizeProxyHost(authInfo.host) &&
-    credentials.port === authInfo.port
-    ? credentials
-    : null
-}
-
-export function handleElectronProxyLogin(
-  event: { preventDefault(): void },
-  webContents: { session: ProxySession } | null,
-  _authenticationResponseDetails: unknown,
-  authInfo: { isProxy: boolean; host: string; port: number; scheme?: string; realm?: string },
-  callback: (username?: string, password?: string) => void,
-  defaultProxySession?: ProxySession
-): void {
-  if (!authInfo.isProxy) {
-    return
-  }
-  const proxySession = webContents?.session ?? defaultProxySession
-  if (!proxySession) {
-    return
-  }
-  const credentials = getElectronProxyCredentialsForChallenge(proxySession, authInfo)
-  if (!credentials) {
-    return
-  }
-  event.preventDefault()
-  callback(credentials.username, credentials.password)
 }

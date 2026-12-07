@@ -1,5 +1,6 @@
 import { normalizePaletteText } from '../../../../shared/palette-match/normalized-text'
 import { PALETTE_QUERY_MAX_TOKENS } from '../../../../shared/palette-match/palette-query'
+import { foldWhitespace } from '../../../../shared/text/fold-whitespace'
 
 // Unicode spaces are already folded; only ASCII control whitespace remains to collapse.
 function isCmdJPaletteWhitespace(code: number): boolean {
@@ -9,20 +10,7 @@ function isCmdJPaletteWhitespace(code: number): boolean {
 // Reuse shared Unicode/case folding across sections; collapse runs locally without regex over untrusted input.
 export function normalizeCmdJPaletteQuery(value: string): string {
   const folded = normalizePaletteText(value).normalized
-  let normalized = ''
-  let pendingWhitespace = false
-  for (let index = 0; index < folded.length; index += 1) {
-    if (isCmdJPaletteWhitespace(folded.charCodeAt(index))) {
-      pendingWhitespace = normalized.length > 0
-      continue
-    }
-    if (pendingWhitespace) {
-      normalized += ' '
-      pendingWhitespace = false
-    }
-    normalized += folded[index]
-  }
-  return normalized
+  return foldWhitespace(folded, isCmdJPaletteWhitespace)
 }
 
 // Count unique whitespace tokens like entity sections before bounding the punctuation-split scoring tokens separately.

@@ -9,6 +9,7 @@ import {
   useSyncExternalStore
 } from 'react'
 import { recomputeOn } from '@/lib/recompute-on'
+import { useLatestLayoutRef } from '@/hooks/useLatestRef'
 import { sameAgentPickerSetupSource as sameSource } from './agent-launch-picker-setup-source'
 import {
   agentPickerDraft,
@@ -219,10 +220,7 @@ export function useAgentPickerSetup({
       activeRecord.active = false
     }
   }, [open, read, acquire, retained, mode, initial])
-  const readOnUnmount = useRef(read)
-  useLayoutEffect(() => {
-    readOnUnmount.current = read
-  }, [read])
+  const readOnUnmount = useLatestLayoutRef(read)
   // Why: a panel that unmounts while open (a closed dropdown) never renders closed, so release its
   // pick here; reopening then starts from the form's saved setup, including edits made meanwhile.
   useLayoutEffect(

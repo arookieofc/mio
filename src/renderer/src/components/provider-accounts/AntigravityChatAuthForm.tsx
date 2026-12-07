@@ -5,6 +5,7 @@ import {
 } from '@/runtime/provider-accounts/sign-in/antigravity-chat-sign-in-status'
 import type { ReactNode } from 'react'
 import { useCallback, useEffect, useId, useRef, useState, useSyncExternalStore } from 'react'
+import { useMountedEffect } from '@/hooks/useMountedRef'
 import { translate } from '@/i18n/i18n'
 import { useTranslate } from '@/i18n/use-translate'
 import { callAntigravityChatAuthConfig } from '@/runtime/provider-accounts/sign-in/runtime-antigravity-accounts-client'
@@ -110,12 +111,7 @@ function AuthForm({
   const saveInFlight = useRef<{ key: string; result: Promise<boolean> } | null>(null)
   const starting = useRef(false)
   const [preparing, setPreparing] = useState(false)
-  useEffect(() => {
-    mounted.current = true
-    return () => {
-      mounted.current = false
-    }
-  }, [])
+  useMountedEffect(mounted)
   const [method, setMethod] = useState('oauth-personal')
   const [project, setProject] = useState('')
   const [location, setLocation] = useState('')

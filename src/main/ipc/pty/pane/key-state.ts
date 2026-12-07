@@ -13,11 +13,6 @@ export function getPtyIdForPaneKey(paneKey: string): string | undefined {
 export type PaneKeyTeardownListener = (paneKey: string) => void
 export const paneKeyTeardownListeners = new Set<PaneKeyTeardownListener>()
 
-export function registerPaneKeyTeardownListener(listener: PaneKeyTeardownListener): () => void {
-  paneKeyTeardownListeners.add(listener)
-  return () => paneKeyTeardownListeners.delete(listener)
-}
-
 export function parseValidPaneKey(paneKey: unknown): ReturnType<typeof parsePaneKey> {
   if (typeof paneKey !== 'string' || paneKey.length > 256) {
     return null

@@ -1,5 +1,6 @@
 import { useAppStateValue } from '@/store/retained-views/app-state-view'
-import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useMemo, useRef, useState } from 'react'
+import { useLatestLayoutRefEffectAlways } from '@/hooks/useLatestRef'
 import type { Dispatch, SetStateAction } from 'react'
 import { useAppStore } from '@/store'
 import {
@@ -51,9 +52,7 @@ export function useOwnedDiffCommentTarget<T extends object>(
   const capturedOwner = useRef<DiffCommentOwner | null>(null)
   // Installed keyboard openers keep the first setter they were given, so it reads the current surface.
   const current = useRef({ worktreeId, source })
-  useLayoutEffect(() => {
-    current.current = { worktreeId, source }
-  })
+  useLatestLayoutRefEffectAlways(current, { worktreeId, source })
   const setOwnedTarget = useCallback<Dispatch<SetStateAction<T | null>>>((value) => {
     // Opening reads the copy this surface shows now; position-only updates keep it.
     if (value && typeof value !== 'function') {

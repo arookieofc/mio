@@ -16,10 +16,6 @@ export type MioCloudConsoleOpenResult =
   | { status: 'unconfigured' }
   | { status: 'failed'; error: string }
 
-export function isMioCloudConsoleSection(value: unknown): value is MioCloudConsoleSection {
-  return MIO_CLOUD_CONSOLE_SECTIONS.some((section) => section === value)
-}
-
 /** UI only: the console re-checks access server side. */
 export function isMioCloudConsoleAvailable(auth: MioProfileAuthStatus | null): boolean {
   return (

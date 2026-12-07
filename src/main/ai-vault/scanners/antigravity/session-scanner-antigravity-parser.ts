@@ -1,11 +1,7 @@
-import {
-  remoteSessionContentLines,
-  type RemoteSessionContent
-} from '../../transcripts/remote-session-content-lines'
 import { consumeCompleteJsonlLines } from '../../parsing/session-scanner-jsonl-reader'
 import { MAX_SESSION_TRANSCRIPT_RECORD_BYTES } from '../../transcripts/session-transcript-record-budget'
 import type { AiVaultSession } from '../../../../shared/ai-vault/contracts/ai-vault-types'
-import type { ExecutionHostId } from '../../../../shared/execution-host/execution-host'
+
 import {
   accumulatorFoldResumeState,
   createAccumulator,
@@ -25,11 +21,6 @@ import { extractString } from '../../../../shared/text/trimmed-string'
 import { parseJsonObject } from '../../parsing/session-json-object'
 import { normalizeTitleText } from '../../parsing/session-scanner-text-normalization'
 
-type ParserSessionOptions = {
-  executionHostId?: ExecutionHostId
-  executionHostPlatform?: NodeJS.Platform | null
-}
-
 export async function parseAntigravitySessionFile(
   file: FileWithMtime,
   platform: NodeJS.Platform = process.platform,
@@ -47,21 +38,6 @@ export async function parseAntigravitySessionFile(
   return state.finalize(platform)
 }
 
-export async function parseAntigravitySessionContent(
-  file: FileWithMtime,
-  content: RemoteSessionContent,
-  platform: NodeJS.Platform = process.platform,
-  options: ParserSessionOptions = {},
-  signal?: AbortSignal
-): Promise<AiVaultSession | null> {
-  return parseAntigravitySessionLines({
-    file,
-    lines: remoteSessionContentLines(content, signal),
-    platform,
-    options
-  })
-}
-
 export function createAntigravitySessionResumeState(
   file: FileWithMtime,
   messages?: TranscriptMessageSink
@@ -72,20 +48,6 @@ export function createAntigravitySessionResumeState(
     createAccumulator({ agent: 'antigravity', file, sessionId, messages }),
     consumeAntigravityRecordLine
   )
-}
-
-async function parseAntigravitySessionLines(args: {
-  file: FileWithMtime
-  lines: AsyncIterable<string> | Iterable<string>
-  platform: NodeJS.Platform
-  options?: ParserSessionOptions
-  messages?: TranscriptMessageSink
-}): Promise<AiVaultSession | null> {
-  const state = createAntigravitySessionResumeState(args.file, args.messages)
-  for await (const line of args.lines) {
-    state.consumeLine(line)
-  }
-  return state.finalize(args.platform, args.options)
 }
 
 function consumeAntigravityRecordLine(accumulator: SessionAccumulator, line: string): void {

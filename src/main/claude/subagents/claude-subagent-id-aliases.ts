@@ -1,6 +1,10 @@
 // Resumes change tool IDs but keep task IDs; retain aliases across restarts and remember non-agent exclusions.
 
 import { isBoundedClaudeTaskId } from '../background-tasks/claude-background-task-frames'
+import {
+  addBoundedSetEntry,
+  setBoundedMapEntry
+} from '../../../shared/collections/bounded-collection'
 
 /** Bound event-accumulated aliases and exclusions. */
 const MAX_TOOL_USE_ALIASES = 512
@@ -25,28 +29,14 @@ export class ClaudeSubagentIds {
     if (!isBoundedClaudeTaskId(toolUseId) || !isBoundedClaudeTaskId(taskId)) {
       return
     }
-    this.canonicalByToolUse.set(toolUseId, taskId)
-    while (this.canonicalByToolUse.size > MAX_TOOL_USE_ALIASES) {
-      const oldest = this.canonicalByToolUse.keys().next()
-      if (oldest.done || oldest.value === toolUseId) {
-        break
-      }
-      this.canonicalByToolUse.delete(oldest.value)
-    }
+    setBoundedMapEntry(this.canonicalByToolUse, toolUseId, taskId, MAX_TOOL_USE_ALIASES)
   }
 
   exclude(id: string): void {
     if (!isBoundedClaudeTaskId(id)) {
       return
     }
-    this.excluded.add(id)
-    while (this.excluded.size > MAX_EXCLUDED_IDS) {
-      const oldest = this.excluded.values().next()
-      if (oldest.done || oldest.value === id) {
-        break
-      }
-      this.excluded.delete(oldest.value)
-    }
+    addBoundedSetEntry(this.excluded, id, MAX_EXCLUDED_IDS)
   }
 
   isExcluded(...ids: (string | null)[]): boolean {

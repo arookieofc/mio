@@ -1,9 +1,10 @@
 import type React from 'react'
-import { useCallback, useRef, useState } from 'react'
+import { useCallback } from 'react'
 import { AlertTriangle, Check, Copy } from 'lucide-react'
 import { Trans } from 'react-i18next'
 import { i18n } from '@/i18n/i18n'
 import { useTranslate } from '@/i18n/use-translate'
+import { useClipboardCopyFeedbackState } from '@/hooks/clipboard/use-clipboard-copy-feedback-state'
 
 export type QuickOpenInstallRgGuidanceParts = {
   reason: string
@@ -39,27 +40,7 @@ export function QuickOpenInstallRgGuidance({
   guidance
 }: QuickOpenInstallRgGuidanceParts): React.JSX.Element {
   const t = useTranslate()
-  const [copied, setCopied] = useState(false)
-  const copiedResetTimerRef = useRef<number | null>(null)
-  // Late clipboard completion must not start timers after unmount.
-  const isMountedRef = useRef(false)
-
-  const clearCopiedResetTimer = useCallback((): void => {
-    if (copiedResetTimerRef.current !== null) {
-      window.clearTimeout(copiedResetTimerRef.current)
-      copiedResetTimerRef.current = null
-    }
-  }, [])
-
-  const setCopyButtonRef = useCallback(
-    (node: HTMLButtonElement | null) => {
-      isMountedRef.current = node !== null
-      if (node === null) {
-        clearCopiedResetTimer()
-      }
-    },
-    [clearCopiedResetTimer]
-  )
+  const { copied, setCopyButtonRef, showCopied } = useClipboardCopyFeedbackState()
 
   const handleCopy = useCallback(() => {
     if (!command) {
@@ -68,19 +49,9 @@ export function QuickOpenInstallRgGuidance({
     // Use Electron clipboard IPC because browser focus/permission checks can fail inside dialogs.
     void window.api.ui
       .writeClipboardText(command)
-      .then(() => {
-        if (!isMountedRef.current) {
-          return
-        }
-        clearCopiedResetTimer()
-        setCopied(true)
-        copiedResetTimerRef.current = window.setTimeout(() => {
-          copiedResetTimerRef.current = null
-          setCopied(false)
-        }, 1500)
-      })
+      .then(showCopied)
       .catch(() => {})
-  }, [clearCopiedResetTimer, command])
+  }, [command, showCopied])
 
   return (
     <div className="px-4 py-5 text-sm text-muted-foreground space-y-3">

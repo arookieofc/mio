@@ -23,11 +23,3 @@ export function getLocalWatcherRoot(rootPath: string): { key: string; path: stri
     path: normalizedPath
   }
 }
-
-export function normalizeWatcherEventPath(eventPath: string): string {
-  let resolved = path.resolve(eventPath)
-  if (/^[a-zA-Z]:/.test(resolved)) {
-    resolved = resolved.charAt(0).toUpperCase() + resolved.slice(1)
-  }
-  return resolved
-}

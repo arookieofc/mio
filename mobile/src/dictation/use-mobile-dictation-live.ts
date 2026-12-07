@@ -1,5 +1,6 @@
 import { useMobileTranslation } from '../i18n/use-mobile-translation'
-import { useCallback, useLayoutEffect, useMemo, useRef } from 'react'
+import { useCallback, useMemo } from 'react'
+import { useLatestLayoutRef } from '../hooks/use-latest-ref'
 import type { UseMobileDictationResult } from '../hooks/mobile-dictation-session-state'
 import { useWorkspaceExecutionHost } from '../navigation/workspace-execution-host'
 import { useHostDisplay } from '../host-descriptors/use-host-display'
@@ -13,10 +14,7 @@ export function useMobileDictationLive(
   cancel: () => void,
   hostId: string
 ): MobileDictationLive {
-  const cancelLatest = useRef(cancel)
-  useLayoutEffect(() => {
-    cancelLatest.current = cancel
-  }, [cancel])
+  const cancelLatest = useLatestLayoutRef(cancel)
   const stableCancel = useCallback(() => cancelLatest.current(), [])
   const computerName = useDictationComputerName(hostId)
   const t = useMobileTranslation()

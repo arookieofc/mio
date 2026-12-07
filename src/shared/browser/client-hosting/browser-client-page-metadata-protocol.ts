@@ -5,8 +5,6 @@ import { MAX_REMOTE_TAB_FAVICON_URL_LENGTH } from '../browser-favicon-url'
 const Identity = lazyZodSchema(() => z.string().min(1).max(256))
 const Generation = lazyZodSchema(() => z.number().int().min(1).max(0xffff_ffff))
 
-export const BROWSER_CLIENT_PAGE_METADATA_METHOD = 'browser.clientHost.pageMetadata' as const
-
 export const BrowserClientPageMetadataParams = lazyZodSchema(() =>
   z.object({
     browserHostClientId: Identity,

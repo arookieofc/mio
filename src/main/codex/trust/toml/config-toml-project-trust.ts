@@ -13,6 +13,7 @@ import {
 } from '../../configuration/toml/config-toml-syntax'
 import { findProjectTrustLevelEntries } from './config-toml-project-trust-level'
 import { repairMioDuplicateTrustTables } from './config-toml-project-duplicate-repair'
+import { stripByteOrderMark as stripLeadingBom } from '../../../../shared/text/byte-order-mark'
 
 export function upsertProjectTrustContent(
   existingContent: string,
@@ -130,8 +131,4 @@ function findProjectHeaderLineEnd(content: string, projectPath: string): number 
     cursor = newlineIndex + 1
   }
   return null
-}
-
-function stripLeadingBom(content: string): string {
-  return content.charCodeAt(0) === 0xfeff ? content.slice(1) : content
 }

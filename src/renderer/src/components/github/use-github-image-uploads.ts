@@ -1,5 +1,6 @@
 import { useOsFileDropOwner } from '@/lib/files/drop/use-os-file-drop-owner'
 import { useCallback, useLayoutEffect, useRef, useState, type RefObject } from 'react'
+import { useLatestLayoutRefEffectAlways } from '@/hooks/useLatestRef'
 import { toast } from 'sonner'
 import { useTranslate } from '@/i18n/use-translate'
 import { captureGitHubImageUpload, type GitHubImageUploadAddress } from './github-image-upload'
@@ -105,9 +106,7 @@ export function useGitHubImageEvents<Destination>(
   canAccept: (event: DragEvent) => boolean
 ) {
   const latest = useRef(receive)
-  useLayoutEffect(() => {
-    latest.current = receive
-  })
+  useLatestLayoutRefEffectAlways(latest, receive)
   const attachDrop = useOsFileDropOwner(root, {
     kind: 'files',
     captureDestination,

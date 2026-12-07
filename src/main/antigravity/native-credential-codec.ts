@@ -1,3 +1,5 @@
+import { isRecord } from '../../shared/validation/is-record'
+
 const MAX_CREDENTIAL_BYTES = 64 * 1024
 
 function invalidCredential(): Error {
@@ -40,10 +42,6 @@ export function encodeAntigravityKeychainValue(contents: string): string {
     throw invalidCredential()
   }
   return `go-keyring-base64:${Buffer.from(contents, 'utf8').toString('base64')}`
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
 export type AntigravityCredentialIdentity = {

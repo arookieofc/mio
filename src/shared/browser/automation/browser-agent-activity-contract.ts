@@ -1,10 +1,3 @@
-// Main owns which pages an agent drives and where it is about to act; renderers only draw it.
-
-export const BROWSER_AGENT_ACTIVITY_CHANNEL = 'browser:agentActivity'
-export const BROWSER_AGENT_CURSOR_CHANNEL = 'browser:agentCursor'
-export const BROWSER_AGENT_CURSOR_ARRIVED_CHANNEL = 'browser:agentCursorArrived'
-export const BROWSER_AGENT_VIEWPORT_CHANNEL = 'browser:agentViewportApplied'
-
 export type BrowserAgentActivityEvent = {
   browserPageId: string
   worktreeId: string | null
@@ -28,7 +21,7 @@ export type BrowserAgentPointerPoint = {
 export type BrowserAgentCursorEvent = BrowserAgentPointerPoint & {
   browserPageId: string
   sequence: number
-  /** Main waits for `BROWSER_AGENT_CURSOR_ARRIVED_CHANNEL` with this sequence before acting. */
+  /** Main waits for the cursor-arrived notification with this sequence before acting. */
   awaitsArrival: boolean
 }
 

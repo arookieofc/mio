@@ -1,4 +1,5 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
+import { useLatestLayoutRefAlways } from '../hooks/use-latest-ref'
 import type { RpcClient } from '../transport/rpc/rpc-client-contract'
 import { automationRunRead } from './automation-operations'
 import type { MobileAutomationRun } from './automation-reply-schema'
@@ -23,10 +24,7 @@ export function useFullAutomationRun(
   const key = run.outputSnapshot?.truncated
     ? JSON.stringify([run.id, run.status, run.outputSnapshot.capturedAt, expectedOwner ?? null])
     : null
-  const latest = useRef(expectedOwner)
-  useLayoutEffect(() => {
-    latest.current = expectedOwner
-  })
+  const latest = useLatestLayoutRefAlways(expectedOwner)
   const [full, setFull] = useState<{ key: string; run: MobileAutomationRun } | null>(null)
   const [failedKey, setFailedKey] = useState<string | null>(null)
   const [attempt, setAttempt] = useState(0)

@@ -1,8 +1,5 @@
+import { isRecord as record } from '../../../shared/validation/is-record'
 import type { AcpLaunchSpec } from './acp-launch-contract'
-
-function record(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-}
 
 function appendedPrompt(antigravity: Record<string, unknown>): string | undefined {
   const prompt = antigravity.systemPrompt

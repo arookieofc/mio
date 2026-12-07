@@ -1,3 +1,4 @@
+import { isNonNegativeSafeInteger as isRevision } from '../../validation/positive-safe-integer'
 import {
   AGENT_CHILD_WORK_DESCRIPTION_MAX_LENGTH,
   AGENT_CHILD_WORK_INVOCATION_HISTORY_MAX,
@@ -34,10 +35,6 @@ const CHILD_WORK_KIND_SET: ReadonlySet<string> = new Set(AGENT_CHILD_WORK_KINDS)
 const CHILD_WORK_STATE_SET: ReadonlySet<string> = new Set(AGENT_CHILD_WORK_STATES)
 const CHILD_WORK_MEMBERSHIP_SET: ReadonlySet<string> = new Set(AGENT_CHILD_WORK_MEMBERSHIPS)
 const CHILD_WORK_OUTCOME_SET: ReadonlySet<string> = new Set(AGENT_CHILD_WORK_OUTCOMES)
-
-function isRevision(value: unknown): value is number {
-  return Number.isSafeInteger(value) && typeof value === 'number' && value >= 0
-}
 
 function isKind(value: unknown): value is AgentChildWorkKind {
   return typeof value === 'string' && CHILD_WORK_KIND_SET.has(value)

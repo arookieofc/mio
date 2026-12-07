@@ -1,4 +1,4 @@
-import { gunzipSync, gzipSync } from 'node:zlib'
+import { gzipSync } from 'node:zlib'
 import { encodePowerShellCommand } from '../../../shared/shell/launch/powershell-command-encoding'
 import { CMD_EXE_COMMAND_LINE_MAX_CHARS } from '../../providers/shell-launch/windows/shell-args'
 
@@ -45,16 +45,4 @@ function selfExtractingPowerShellScript(script: string): string {
     '$MioScriptReader.Dispose()',
     'Invoke-Expression $MioScriptText'
   ].join('\n')
-}
-
-export function decodeRemotePowerShellScript(command: string): string {
-  const encoded = command.match(/-EncodedCommand\s+([A-Za-z0-9+/=]+)/u)?.[1]
-  if (!encoded) {
-    return command
-  }
-  const script = Buffer.from(encoded, 'base64').toString('utf16le')
-  const payload = script.match(
-    /^\$MioScriptBytes = \[Convert\]::FromBase64String\('([A-Za-z0-9+/=]+)'\)/u
-  )?.[1]
-  return payload ? gunzipSync(Buffer.from(payload, 'base64')).toString('utf-8') : script
 }

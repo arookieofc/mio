@@ -16,10 +16,6 @@ import { callerChat } from '../automations/automation-caller-chat'
 import { formatBotChats, type BotChatsResult } from './bot-chats-format'
 import { mioCloudNeedsSignIn } from '../../shared/bots/host-mio-sign-in'
 
-export function formatBot(bot: Bot): string {
-  return `${bot.name} (${bot.agent}${bot.paused ? ', paused' : ''})  id: ${bot.id}`
-}
-
 export function callBots<TResult>(
   client: HandlerContext['client'],
   method: string,

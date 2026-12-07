@@ -71,17 +71,6 @@ async function retryIdempotentActivationAfterCutover(
   }
 }
 
-export function focusMobileTerminal(
-  client: ActivationClient,
-  terminal: string
-): Promise<RpcResponse> {
-  return retryIdempotentActivationAfterCutover(
-    () => sessionTerminalFocus.request(client, { terminal, navigation: 'host' }),
-    'terminal.focus',
-    terminal
-  )
-}
-
 export function activateMobileSessionTab(
   client: ActivationClient,
   params: MobileSessionTabActivationParams

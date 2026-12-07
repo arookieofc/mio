@@ -1,21 +1,13 @@
 import type { SshPortForwardManager } from '../../ssh/port-forwarding/ssh-port-forward'
-import type {
-  DetectedPort,
-  EnrichedDetectedPort,
-  SshConnectionState
-} from '../../../shared/remote-runtime/ssh/ssh-types'
+import type { SshConnectionState } from '../../../shared/remote-runtime/ssh/ssh-types'
 import { isOwnedSshTargetId } from '../../../shared/execution-host/execution-host'
 import {
-  enrichSshDetectedPorts,
   enrichSshForwardEntries,
   getWorktreeIdsForConnection
 } from '../../ports/ssh-advertised-url-enrichment'
 import { isRuntimeOwnedSshTarget } from '../../ssh/targets/ssh-target-runtime-ownership'
 import { getSshProviderAuthority } from '../../ssh/connection/authority/ssh-provider-authority'
-import {
-  clearSshHostServerStatus,
-  getSshHostServerStatus
-} from '../../ssh/host-server/ssh-host-server-status'
+import { getSshHostServerStatus } from '../../ssh/host-server/ssh-host-server-status'
 import { getSshTargetRegistryStore } from '../../ssh/targets/ssh-target-registry'
 import {
   connectionManager,
@@ -54,23 +46,9 @@ function withSshRemotePlatform(targetId: string, state: SshConnectionState): Ssh
   }
 }
 
-/** Unlinking clears managed status and republishes to invalidate cached worktree scans without reconnecting. */
-export function clearPublishedManagedServer(targetId: string): void {
-  clearSshHostServerStatus(targetId)
-  const state = connectionManager?.getState(targetId)
-  if (state) {
-    broadcastSshState(targetId, state)
-  }
-}
-
 export function getPublicSshState(targetId: string): SshConnectionState | undefined {
   const state = connectionManager!.getState(targetId)
   return state ? withSshRemotePlatform(targetId, state) : undefined
-}
-
-/** Settings, CLI and paired-client removals all publish this so the renderer drops the target's live state once. */
-export function broadcastSshTargetRemoved(targetId: string): void {
-  sshDesktopHost().publish('ssh:target-removed', { targetId })
 }
 
 export function broadcastPortForwards(targetId: string): void {
@@ -91,20 +69,4 @@ function listForwardsEnriched(targetId: string): ReturnType<SshPortForwardManage
     return raw
   }
   return enrichSshForwardEntries(raw, getWorktreeIdsForConnection(persistedStore, targetId))
-}
-
-export function enrichDetected(
-  targetId: string,
-  ports: DetectedPort[],
-  options?: Parameters<typeof enrichSshDetectedPorts>[3]
-): EnrichedDetectedPort[] {
-  if (!persistedStore) {
-    return ports
-  }
-  return enrichSshDetectedPorts(
-    ports,
-    getWorktreeIdsForConnection(persistedStore, targetId),
-    undefined,
-    options
-  )
 }

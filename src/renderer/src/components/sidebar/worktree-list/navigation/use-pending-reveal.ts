@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { useLatestLayoutRefEffectAlways } from '@/hooks/useLatestRef'
 import { useAppStore } from '@/store'
 import { toastSidebarRowRevealMissing } from './sidebar-row-reveal-missing'
 import {
@@ -34,9 +35,7 @@ export function usePendingSidebarReveal(args: PendingSidebarRevealArgs): void {
     count: number
   } | null>(null)
   const argsRef = useRef(args)
-  useLayoutEffect(() => {
-    argsRef.current = args
-  })
+  useLatestLayoutRefEffectAlways(argsRef, args)
 
   const {
     pendingRevealWorktree,

@@ -1,3 +1,4 @@
+import { isNonNullObject as isRecord } from '../../../../shared/validation/is-record'
 import {
   parsePtyProcessCeilingState,
   type PtyProcessCeilingState
@@ -25,10 +26,6 @@ export function salvagePidFromCorruptDaemonRecord(contents: string): number | nu
   }
   const pid = Number(match[1])
   return Number.isSafeInteger(pid) && pid > 0 ? pid : null
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null
 }
 
 export function parseDaemonPidFile(contents: string): ParsedDaemonPid | null {

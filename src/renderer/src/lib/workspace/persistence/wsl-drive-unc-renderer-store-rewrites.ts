@@ -17,6 +17,7 @@ import type {
   WslDriveUncRendererKeys
 } from '../../../../../shared/wsl-move/wsl-drive-unc-renderer-store-keys'
 import { WSL_MOVE_RENDERER_REWRITE_STORE_IDS } from '../../../../../shared/wsl-move/wsl-move-renderer-rewrite-types'
+import { readAppliedMarkers, writeAppliedMarker } from './renderer-store-applied-markers'
 
 const APPLIED_STORAGE_KEY = 'mio.wsl-drive-unc.renderer-rewrites.v1'
 const MAX_APPLIED_MARKERS = 256
@@ -53,34 +54,14 @@ const STORE_REWRITES: Record<StoreId, (keys: WslDriveUncRendererKeys) => Promise
   }
 }
 
-function readAppliedMarkers(): string[] {
-  try {
-    const parsed: unknown = JSON.parse(localStorage.getItem(APPLIED_STORAGE_KEY) ?? '[]')
-    return Array.isArray(parsed)
-      ? parsed.filter((entry): entry is string => typeof entry === 'string')
-      : []
-  } catch {
-    return []
-  }
-}
-
-function writeAppliedMarker(marker: string): void {
-  const markers = [...readAppliedMarkers().filter((entry) => entry !== marker), marker]
-  try {
-    localStorage.setItem(APPLIED_STORAGE_KEY, JSON.stringify(markers.slice(-MAX_APPLIED_MARKERS)))
-  } catch {
-    // Unavailable storage: the next startup re-applies, which only re-finds its copies.
-  }
-}
-
 async function rewriteConversion(conversion: WslDriveUncPendingRendererRewrite): Promise<void> {
   const keys = wslDriveUncRendererKeys(conversion)
   for (const storeId of WSL_MOVE_RENDERER_REWRITE_STORE_IDS) {
     const marker = `${conversion.migrationId}:${storeId}`
     try {
-      if (!readAppliedMarkers().includes(marker)) {
+      if (!readAppliedMarkers(APPLIED_STORAGE_KEY).includes(marker)) {
         await STORE_REWRITES[storeId](keys)
-        writeAppliedMarker(marker)
+        writeAppliedMarker(APPLIED_STORAGE_KEY, MAX_APPLIED_MARKERS, marker)
       }
       if (conversion.storeIds.includes(storeId)) {
         await window.api.wslDriveUnc.recordStoreRewritten({

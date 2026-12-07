@@ -68,7 +68,7 @@ export function SkillInstallDialog({
   const [error, setError] = useState<string | null>(null)
   const [result, setResult] = useState<SkillInstallResult | null>(null)
   const [destinationPreview, setDestinationPreview] = useState<SkillInstallPreview | null>(null)
-  const installProgress = useSkillInstallProgress()
+  const installProgress = useSkillInstallProgress(setError)
   const detectedAgents = useSkillInstallDetectedAgents({
     environmentId,
     wslDistro: executionTarget?.distro ?? null
@@ -221,23 +221,7 @@ export function SkillInstallDialog({
     }
   }
 
-  const cancelInstall = async (): Promise<void> => {
-    if (!installProgress.activeOperationId) {
-      return
-    }
-    const cancelled = await window.api.skills.cancelInstall({
-      operationId: installProgress.activeOperationId,
-      ...(environmentId === 'local' ? {} : { environmentId })
-    })
-    if (!cancelled.cancelled) {
-      setError(
-        t(
-          'auto.components.skills.install.destinationAlreadyFinished',
-          'The destination had already finished this installation.'
-        )
-      )
-    }
-  }
+  const cancelInstall = (): Promise<void> => installProgress.cancel(environmentId)
 
   const close = (): void => {
     setPreview(null)

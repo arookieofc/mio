@@ -3,11 +3,7 @@ import type {
   DirectSshAuthority,
   SshProviderEpoch
 } from '../../../../shared/remote-runtime/ssh/ssh-types'
-import {
-  advanceSshConnectionGeneration,
-  isSshConnectionGenerationInCurrentSession,
-  getSshConnectionGeneration
-} from './ssh-connection-generation'
+import { getSshConnectionGeneration } from './ssh-connection-generation'
 
 const authorityByTarget = new Map<string, DirectSshAuthority>()
 type ProviderRequestAbortRegistration = {
@@ -53,39 +49,6 @@ function removeProviderRequestAbort(registration: ProviderRequestAbortRegistrati
   }
 }
 
-function abortProviderRequestsForAuthority(authority: DirectSshAuthority): void {
-  const registrations = providerRequestAbortsByTarget.get(authority.targetId)
-  if (!registrations) {
-    return
-  }
-  const matching = [...registrations].filter((registration) =>
-    authoritiesEqual(registration.authority, authority)
-  )
-  for (const registration of matching) {
-    removeProviderRequestAbort(registration)
-  }
-  for (const registration of matching) {
-    if (!registration.controller.signal.aborted) {
-      registration.controller.abort()
-    }
-  }
-}
-
-function abortAllProviderRequests(): void {
-  const registrations = [...providerRequestAbortsByTarget.values()].flatMap((entries) => [
-    ...entries
-  ])
-  providerRequestAbortsByTarget.clear()
-  for (const registration of registrations) {
-    registration.controller.signal.removeEventListener('abort', registration.onAbort)
-  }
-  for (const registration of registrations) {
-    if (!registration.controller.signal.aborted) {
-      registration.controller.abort()
-    }
-  }
-}
-
 export function registerSshProviderRequestAbort(
   authority: DirectSshAuthority,
   controller: AbortController
@@ -119,25 +82,6 @@ export function getSshProviderAuthority(targetId: string): DirectSshAuthority {
   return authority
 }
 
-export function rotateSshProviderAuthority(targetId: string): DirectSshAuthority {
-  const previous = authorityByTarget.get(targetId)
-  const previousGeneration = getSshConnectionGeneration(targetId)
-  const nextGeneration = advanceSshConnectionGeneration(targetId)
-  const authority = createAuthority(targetId, nextGeneration)
-  // Recreated targets advance their forgotten floor; only session-scope rollover revokes all targets.
-  if (!isSshConnectionGenerationInCurrentSession(previousGeneration)) {
-    authorityByTarget.clear()
-    authorityByTarget.set(targetId, authority)
-    abortAllProviderRequests()
-    return authority
-  }
-  authorityByTarget.set(targetId, authority)
-  if (previous) {
-    abortProviderRequestsForAuthority(previous)
-  }
-  return authority
-}
-
 export function isCurrentSshProviderAuthority(authority: DirectSshAuthority): boolean {
   const current = authorityByTarget.get(authority.targetId)
   return (
@@ -145,9 +89,4 @@ export function isCurrentSshProviderAuthority(authority: DirectSshAuthority): bo
     current.connectionGeneration === getSshConnectionGeneration(authority.targetId) &&
     authoritiesEqual(current, authority)
   )
-}
-
-export function resetSshProviderAuthorities(): void {
-  abortAllProviderRequests()
-  authorityByTarget.clear()
 }

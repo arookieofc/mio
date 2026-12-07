@@ -5,6 +5,7 @@ import {
   type WebSessionIntentOwner
 } from '../identity/web-session-intent-owner'
 import { toVisibleTabType } from '../../../../../shared/workspace-layout/tab-groups/tab-types'
+import { trimBoundedCollection } from '../../../../../shared/collections/bounded-collection'
 import type { AppState } from '../../../store/types'
 
 export type WebSessionFocusIntent = {
@@ -147,13 +148,7 @@ export function recordWebSessionFocusIntent(
     ...(expectedCurrentLocalTabId !== undefined ? { expectedCurrentLocalTabId } : {}),
     ...(expectedCurrentLocalLeafId !== undefined ? { expectedCurrentLocalLeafId } : {})
   })
-  while (pendingFocusByOwnerAndWorktree.size > MAX_WEB_SESSION_FOCUS_INTENTS) {
-    const oldest = pendingFocusByOwnerAndWorktree.keys().next()
-    if (oldest.done || oldest.value === key) {
-      break
-    }
-    pendingFocusByOwnerAndWorktree.delete(oldest.value)
-  }
+  trimBoundedCollection(pendingFocusByOwnerAndWorktree, MAX_WEB_SESSION_FOCUS_INTENTS, key)
 }
 
 export function peekWebSessionFocusIntent(

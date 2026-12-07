@@ -6,6 +6,7 @@ import {
   InFlightPromiseDedupe,
   stableInFlightKey
 } from '../../../../shared/concurrency/in-flight-promise-dedupe'
+import { setBoundedMapEntry } from '../../../../shared/collections/bounded-collection'
 import { wslGatedStat } from '../../../native-chat/transcript-filesystem/wsl-transcript-fs-access'
 
 // Thread names may arrive here after the transcript was written.
@@ -139,12 +140,10 @@ function storeCodexSessionIndexTitleCacheEntry(
   codexHome: string,
   pending: Promise<CodexSessionIndexTitleCacheEntry>
 ): void {
-  codexSessionIndexTitleCache.delete(codexHome)
-  codexSessionIndexTitleCache.set(codexHome, pending)
-  if (codexSessionIndexTitleCache.size > CODEX_SESSION_INDEX_TITLE_CACHE_MAX) {
-    const oldest = codexSessionIndexTitleCache.keys().next()
-    if (!oldest.done) {
-      codexSessionIndexTitleCache.delete(oldest.value)
-    }
-  }
+  setBoundedMapEntry(
+    codexSessionIndexTitleCache,
+    codexHome,
+    pending,
+    CODEX_SESSION_INDEX_TITLE_CACHE_MAX
+  )
 }

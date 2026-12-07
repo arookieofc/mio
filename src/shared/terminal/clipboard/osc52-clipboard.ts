@@ -31,6 +31,8 @@
 // matches kitty and Ghostty, which both allow OSC 52 writes unprompted by
 // default while still gating reads.
 
+import { decodeBase64Bytes } from '../../text/base64-bytes'
+
 export type Osc52ParseResult =
   /** `selections` is normalized: an empty Pc is reported as 'c'. */
   | { kind: 'write'; selections: string; text: string }
@@ -184,11 +186,7 @@ function decodeBase64Utf8(b64: string): string | null {
     return null
   }
   try {
-    const binary = atob(stripped)
-    const bytes = new Uint8Array(binary.length)
-    for (let i = 0; i < binary.length; i++) {
-      bytes[i] = binary.charCodeAt(i)
-    }
+    const bytes = decodeBase64Bytes(stripped)
     return new TextDecoder('utf-8', { fatal: false }).decode(bytes)
   } catch {
     return null

@@ -1,9 +1,9 @@
 import { Copy, Sparkles } from 'lucide-react'
-import { toast } from 'sonner'
 import { Button } from '../../../ui/button'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '../../../ui/tooltip'
 import { translate } from '@/i18n/i18n'
 import { useTranslate } from '@/i18n/use-translate'
+import { copyTextWithErrorToast } from '@/components/clipboard/copy-text-with-toast'
 
 const EXAMPLE_PROMPTS: string[] = [
   'Using Mio CLI, open https://github.com/notifications and click the first unread pull request.',
@@ -11,22 +11,14 @@ const EXAMPLE_PROMPTS: string[] = [
   'With Mio CLI, go to our staging app, log in (my cookies are imported), and verify the checkout flow works.'
 ]
 
-async function handleCopyText(text: string, label: string): Promise<void> {
-  try {
-    await window.api.ui.writeClipboardText(text)
-    toast.success(
-      translate('auto.components.settings.BrowserUseExamples.a602d43069', 'Copied {{value0}}.', {
-        value0: label
-      })
-    )
-  } catch (error) {
-    toast.error(
-      error instanceof Error
-        ? error.message
-        : translate('auto.components.settings.BrowserUseExamples.5ec620ccc4', 'Failed to copy.')
-    )
-  }
-}
+const handleCopyText = (text: string, label: string): Promise<void> =>
+  copyTextWithErrorToast(
+    text,
+    translate('auto.components.settings.BrowserUseExamples.a602d43069', 'Copied {{value0}}.', {
+      value0: label
+    }),
+    translate('auto.components.settings.BrowserUseExamples.5ec620ccc4', 'Failed to copy.')
+  )
 
 export function BrowserUseExamples(): React.JSX.Element {
   const t = useTranslate()

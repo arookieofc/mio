@@ -1,3 +1,5 @@
+import { createListenerSubscription } from '../../../../src/shared/events/listener-set'
+
 // Each paired computer's one kept record for Home: its device copy read once, each live read folded in,
 // and dropped whenever the computer's generation moves (unpaired, revoked, accepted again).
 import {
@@ -32,10 +34,7 @@ function publish(next: ReadonlyMap<string, KeptHomeComputer>): void {
   listeners.forEach((listener) => listener())
 }
 
-export function subscribeKeptHomeComputers(listener: () => void): () => void {
-  listeners.add(listener)
-  return () => listeners.delete(listener)
-}
+export const subscribeKeptHomeComputers = createListenerSubscription(listeners)
 
 export function keptHomeComputers(): ReadonlyMap<string, KeptHomeComputer> {
   return records

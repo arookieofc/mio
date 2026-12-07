@@ -10,6 +10,7 @@ import {
   DESKTOP_BROWSER_BRIDGE_UNAVAILABLE_MESSAGE,
   isDesktopBrowserBridgeMethod
 } from '../../../shared/browser/client-hosting/desktop-browser-bridge-protocol'
+import { isRecord } from '../../../shared/validation/is-record'
 import { BROWSER_EXPECT_URL_UNSUPPORTED_CODE } from '../../../shared/browser/client-hosting/browser-expected-url'
 import { browserWaitRequestTimeoutMs } from '../../../shared/browser/automation/browser-wait-timeout'
 import type { RpcCallerIdentity } from '../rpc/callers/rpc-caller-identity'
@@ -204,8 +205,4 @@ function notForwardedReason(method: string): string {
     return 'Browser extensions belong to the Mio desktop that shares its browser with this host. Manage them there.'
   }
   return `${method} is not available from an SSH host.`
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return Boolean(value && typeof value === 'object' && !Array.isArray(value))
 }

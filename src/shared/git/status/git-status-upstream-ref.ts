@@ -1,6 +1,4 @@
 const REF_PREFIX = 'refs/'
-const LOCAL_BRANCH_REF_PREFIX = 'refs/heads/'
-const WORKTREE_REF_PREFIXES = ['refs/bisect/', 'refs/rewritten/', 'refs/worktree/']
 const FORBIDDEN_REF_CHARS = '~^:?*[\\'
 
 function hasForbiddenRefChar(ref: string): boolean {
@@ -31,14 +29,5 @@ export function isSafeGitRefName(ref: string): boolean {
         !part.startsWith('.') &&
         !part.endsWith('.lock')
     )
-  )
-}
-
-export function isSafeGitStatusUpstreamRef(ref: string): boolean {
-  return (
-    isSafeGitRefName(ref) &&
-    ref !== 'refs/heads' &&
-    !ref.startsWith(LOCAL_BRANCH_REF_PREFIX) &&
-    !WORKTREE_REF_PREFIXES.some((prefix) => ref === prefix.slice(0, -1) || ref.startsWith(prefix))
   )
 }

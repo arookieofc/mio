@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { toggleSetValue } from '../../../../../../shared/collections/toggle-set-value'
 import { toast } from 'sonner'
 import type { GlobalSettings } from '../../../../../../shared/settings/global-settings-types'
 import {
@@ -101,13 +102,7 @@ export function useWarpThemeImport(
 
   function handleToggleTheme(id: string): void {
     setSelectedThemeIds((current) => {
-      const next = new Set(current)
-      if (next.has(id)) {
-        next.delete(id)
-      } else {
-        next.add(id)
-      }
-      return next
+      return toggleSetValue(current, id)
     })
   }
 

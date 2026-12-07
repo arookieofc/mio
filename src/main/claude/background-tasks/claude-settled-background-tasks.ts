@@ -4,6 +4,7 @@ import type {
   AgentSessionBackgroundTask,
   AgentSessionBackgroundTaskRunState
 } from '../../../shared/agent-session/background-tasks/agent-session-background-task-wire'
+import { setBoundedMapEntry } from '../../../shared/collections/bounded-collection'
 
 const MAX_RETAINED_TASKS = 256
 
@@ -59,14 +60,7 @@ export function hasLiveClaudeBackgroundWork(tasks: Iterable<TrackedClaudeBackgro
 }
 
 function setBounded<K, V>(map: Map<K, V>, key: K, value: V): void {
-  map.delete(key)
-  map.set(key, value)
-  if (map.size > MAX_RETAINED_TASKS) {
-    const oldest = map.keys().next()
-    if (!oldest.done) {
-      map.delete(oldest.value)
-    }
-  }
+  setBoundedMapEntry(map, key, value, MAX_RETAINED_TASKS)
 }
 
 export class ClaudeSettledBackgroundTasks {

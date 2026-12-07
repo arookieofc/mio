@@ -1,7 +1,6 @@
 import { z } from 'zod'
 
 export const Base64Url32ByteSchema = z.string().regex(/^[A-Za-z0-9_-]{43}$/)
-export const Base64Url24ByteSchema = z.string().regex(/^[A-Za-z0-9_-]{32}$/)
 export const Base6432ByteSchema = z.string().regex(/^(?:[A-Za-z0-9+/]{4}){10}[A-Za-z0-9+/]{3}=$/)
 export const Base64Raw24ByteSchema = z.string().regex(/^(?:[A-Za-z0-9+/]{4}){8}$/)
 export const RelayHostIdSchema = z.string().regex(/^[A-Za-z0-9_-]{16}$/)

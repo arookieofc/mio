@@ -2,10 +2,10 @@ import { lstat, readlink, rm } from 'node:fs/promises'
 import { basename, dirname, join, resolve } from 'node:path'
 import {
   nativeSkillPathSemantics,
-  normalizedSkillPath,
+  normalizedNativeSkillPath as normalizedPath,
   skillPathInside
 } from '../../../shared/skills/paths/skill-path-containment'
-import { readNodeFileWithinLimit } from '../../../shared/file-content/node-bounded-file-reader'
+import { readSkillRecoveryJournal } from '../transaction-state/read-skill-recovery-journal'
 import type { SkillPlacementResult } from '../../../shared/skills/installation/skill-install-contract'
 import type { SkillInstallFilesystem } from '../filesystem/skill-install-filesystem'
 import { nativeSkillInstallFilesystem } from '../filesystem/skill-install-filesystem'
@@ -50,11 +50,6 @@ function validBackup(move: RemovalMove): boolean {
     dirname(move.sourcePath) === dirname(move.backupPath) &&
     basename(move.backupPath).startsWith(`.${basename(move.sourcePath)}.mio-remove-backup-`)
   )
-}
-
-// Native-only call site: a journal's paths are always the process's own.
-function normalizedPath(path: string): string {
-  return normalizedSkillPath(path, nativeSkillPathSemantics())
 }
 
 function pathInside(root: string, path: string): boolean {
@@ -146,25 +141,12 @@ export async function readSkillRemovalRecoveryJournal(
   stateDirectory: string,
   canonicalPath: string
 ): Promise<SkillRemovalJournalV1 | null> {
-  try {
-    const value: unknown = JSON.parse(
-      (
-        await readNodeFileWithinLimit(
-          skillRemovalJournalPath(stateDirectory, canonicalPath),
-          SKILL_TRANSACTION_JOURNAL_MAX_BYTES
-        )
-      ).buffer.toString('utf8')
-    )
-    if (!isRemovalJournal(value, canonicalPath)) {
-      throw new Error('skill-removal-journal-invalid')
-    }
-    return value
-  } catch (error) {
-    if ((error as NodeJS.ErrnoException).code === 'ENOENT') {
-      return null
-    }
-    throw error
-  }
+  return readSkillRecoveryJournal(
+    skillRemovalJournalPath(stateDirectory, canonicalPath),
+    SKILL_TRANSACTION_JOURNAL_MAX_BYTES,
+    (value): value is SkillRemovalJournalV1 => isRemovalJournal(value, canonicalPath),
+    'skill-removal-journal-invalid'
+  )
 }
 
 export async function skillRemovalPathExists(path: string): Promise<boolean> {

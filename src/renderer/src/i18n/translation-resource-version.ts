@@ -1,3 +1,5 @@
+import { createVoidListenerSubscription } from '../../../shared/events/listener-set'
+
 let version = 0
 const listeners = new Set<() => void>()
 
@@ -12,9 +14,4 @@ export function advanceTranslationResourceVersion(): void {
   }
 }
 
-export function subscribeTranslationResourceVersion(listener: () => void): () => void {
-  listeners.add(listener)
-  return () => {
-    listeners.delete(listener)
-  }
-}
+export const subscribeTranslationResourceVersion = createVoidListenerSubscription(listeners)

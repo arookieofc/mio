@@ -39,10 +39,6 @@ async function isExistingDirectoryAsync(path: string | undefined | null): Promis
   }
 }
 
-export function resetWslInteropSpawnDirectoryCache(): void {
-  cachedSpawnCwd = null
-}
-
 export function resolveWslInteropSpawnCwd(): string | undefined {
   if (isExistingDirectory(cachedSpawnCwd)) {
     return cachedSpawnCwd

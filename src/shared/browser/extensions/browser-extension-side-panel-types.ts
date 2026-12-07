@@ -18,9 +18,6 @@ export type BrowserExtensionSidePanel = {
   iconDataUrl: string | null
 }
 
-/** Main → renderer: every open side panel, replacing the previous list. */
-export const BROWSER_EXTENSION_SIDE_PANELS_CHANGED_CHANNEL = 'browserExtensions:sidePanelsChanged'
-
 /** Chrome's narrowest side panel; the user's width never goes below it. */
 export const BROWSER_EXTENSION_SIDE_PANEL_MIN_WIDTH = 360
 export const DEFAULT_BROWSER_EXTENSION_SIDE_PANEL_WIDTH = 400

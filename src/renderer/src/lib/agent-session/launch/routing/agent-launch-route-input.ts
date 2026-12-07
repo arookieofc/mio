@@ -80,12 +80,6 @@ const AGENT_LAUNCH_ROUTE_STATE_KEYS = [
   'projects'
 ] as const satisfies readonly (keyof AgentLaunchRouteStore & keyof AppState)[]
 type AgentLaunchRouteStateKey = (typeof AGENT_LAUNCH_ROUTE_STATE_KEYS)[number]
-type AgentLaunchRouteKey = AgentLaunchRouteStateKey | 'hostStatuses'
-// Completeness, not just membership: a reader input missing from the list fails to compile.
-type AssertNoMissingRouteKey<T extends never> = T
-export type AgentLaunchRouteKeysAreComplete = AssertNoMissingRouteKey<
-  Exclude<keyof AgentLaunchRouteStore, AgentLaunchRouteKey>
->
 export type AgentLaunchRouteView = { [K in AgentLaunchRouteStateKey]: AppState[K] } & {
   hostStatuses: RuntimeStatuses
 }

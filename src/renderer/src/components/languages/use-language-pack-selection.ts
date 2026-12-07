@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
+import { useMountedEffect } from '@/hooks/useMountedRef'
 import type { PluginMarketplaceHostListing } from '../../../../shared/desktop-api/api/plugins/plugin-host-api'
 import { pluginExecutionProfile } from '../../../../shared/plugins/contributions/plugin-execution-profile'
 import { isUsablePluginLanguagePack } from '../../../../shared/plugins/languages/plugin-language-pack-coverage'
@@ -37,12 +38,7 @@ export function useLanguagePackSelection(
   const pending = useRef<{ pack: CatalogLanguagePack; previous: string; revision: number } | null>(
     null
   )
-  useEffect(() => {
-    mounted.current = true
-    return () => {
-      mounted.current = false
-    }
-  }, [])
+  useMountedEffect(mounted)
 
   const action = usePluginInstallAction({
     fetchPreview: async (listing: PluginMarketplaceHostListing) => {

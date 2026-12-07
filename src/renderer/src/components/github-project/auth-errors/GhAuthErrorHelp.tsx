@@ -1,7 +1,6 @@
 /** Diagnose gh auth failures because environment tokens override keyring credentials and make auth refresh ineffective. */
 import { useEffect, useState } from 'react'
 import { Copy, ExternalLink, RotateCw } from 'lucide-react'
-import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import type { GitHubProjectViewError } from '../../../../../shared/github/projects/project-result-types'
 import type { GhAuthDiagnostic } from '../../../../../shared/github/accounts/auth-types'
@@ -10,6 +9,7 @@ import {
   ghAuthRefreshCommand
 } from '../../../../../shared/github/projects/project-gh-auth-commands'
 import { translate } from '@/i18n/i18n'
+import { copyTextWithToast } from '@/components/clipboard/copy-text-with-toast'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
 import { projectViewErrorMessage } from './project-view-error-copy'
 import { openAppHttpLink } from '@/lib/browser/navigation/app-http-link-open'
@@ -81,18 +81,12 @@ function unsetEnvVarCommand(
   }
 }
 
-async function copyToClipboard(text: string): Promise<void> {
-  try {
-    await window.api.ui.writeClipboardText(text)
-    toast.success(
-      translate('auto.components.github.project.GhAuthErrorHelp.224c9d0ae8', 'Copied to clipboard')
-    )
-  } catch {
-    toast.error(
-      translate('auto.components.github.project.GhAuthErrorHelp.8a7f6bf5dc', 'Failed to copy')
-    )
-  }
-}
+const copyToClipboard = (text: string): Promise<void> =>
+  copyTextWithToast(
+    text,
+    translate('auto.components.github.project.GhAuthErrorHelp.224c9d0ae8', 'Copied to clipboard'),
+    translate('auto.components.github.project.GhAuthErrorHelp.8a7f6bf5dc', 'Failed to copy')
+  )
 
 type Remediation = {
   summary: string

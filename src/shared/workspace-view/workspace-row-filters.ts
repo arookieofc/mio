@@ -187,11 +187,6 @@ export function activeWorkspaceRowFilterKeys(
   return WORKSPACE_ROW_FILTER_KEYS.filter((key) => key in changed)
 }
 
-/** Pluralized "N filter(s)" for an options trigger's tooltip and accessibility label. */
-export function formatActiveFilterLabel(count: number): string {
-  return `${count} ${count === 1 ? 'filter' : 'filters'}`
-}
-
 /** The active-filter count as an options trigger's corner badge shows it. */
 export function formatActiveFilterBadge(count: number): string {
   return count > 9 ? '9+' : String(count)

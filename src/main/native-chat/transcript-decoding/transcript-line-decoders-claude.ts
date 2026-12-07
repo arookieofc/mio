@@ -8,7 +8,7 @@ import {
 import { asRecord } from '../../ai-vault/parsing/session-record-fields'
 import { extractString } from '../../../shared/text/trimmed-string'
 import { parseJsonObject } from '../../ai-vault/parsing/session-json-object'
-import { timestampMs } from '../../ai-vault/parsing/session-record-time'
+import { nullableTimestampMs as parseTimestamp } from '../../ai-vault/parsing/session-record-time'
 import { imageSourcePathFromText } from '../../../shared/native-chat/transcript/images/native-chat-image-transcript-markers'
 import { claudeContentBlocks } from './transcript-record-blocks'
 import { isClaudeToolResultContent } from '../../../shared/agent-hook-listener/providers/claude/transcripts/claude-tool-content'
@@ -273,11 +273,6 @@ function isThinkingOnlyContent(content: unknown): boolean {
       return type === 'thinking' || type === 'redacted_thinking'
     })
   )
-}
-
-function parseTimestamp(value: unknown): number | null {
-  const parsed = timestampMs(value)
-  return Number.isFinite(parsed) ? parsed : null
 }
 
 /** Anything but a typed record with no message, or a user record Claude flags as meta, may be a

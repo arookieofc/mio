@@ -15,10 +15,3 @@ export function bundleDigestBuiltFrom(cwd: string, generator: string, member: st
     { cwd, encoding: 'utf8' }
   )
 }
-
-// Reject machine-specific absolute or escaping paths; one ../ from the pinned mobile root still names repository src/shared.
-export function machinePathCommentsIn(script: string): string[] {
-  return script
-    .split('\n')
-    .filter((line) => /^\s*\/\/ (\/|\.\.\/\.\.\/)/.test(line) || line.includes('/Users/'))
-}

@@ -22,10 +22,6 @@ const ABSENT_LAST_FIELDS: ReadonlySet<WorkspaceCleanupSortField> = new Set([
   'ticket'
 ])
 
-export function isWorkspaceCleanupAbsentLastSortField(field: WorkspaceCleanupSortField): boolean {
-  return ABSENT_LAST_FIELDS.has(field)
-}
-
 export function sortWorkspaceCleanupFacets(
   facets: readonly WorkspaceCleanupFacets[],
   sort: WorkspaceCleanupSortState

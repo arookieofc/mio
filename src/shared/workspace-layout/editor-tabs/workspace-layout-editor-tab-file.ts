@@ -16,9 +16,6 @@ export function editorTabShowsFile(entityId: string, file: FileOwner, worktreeId
 }
 
 /** Include runtime owner in owner-build keys because local/remote files can share paths; stream frame keys remain stable across builds. */
-export const EDITOR_FILE_KEY_FIELDS: readonly (keyof FileOwner)[] = MIO_LAYOUT_OWNER_IS_MAIN
-  ? ['filePath', 'runtimeEnvironmentId']
-  : ['filePath']
 
 export function editorFileKey(file: FileOwner): string {
   // These maps are workspace-scoped, including during cross-workspace moves; omit worktree from their internal keys.

@@ -17,10 +17,6 @@ export type InstalledRuntime = {
 /** Latch the resume-marker trigger: the startup-ordering ratchet requires the quit call without arguments. */
 let teardownTrigger: AgentSessionResumeTrigger = 'quit'
 
-export function setStructuredAgentSessionTeardownTrigger(trigger: AgentSessionResumeTrigger): void {
-  teardownTrigger = trigger
-}
-
 export function structuredAgentSessionTeardownTrigger(): AgentSessionResumeTrigger {
   return teardownTrigger
 }

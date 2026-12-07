@@ -1,4 +1,5 @@
 import { parseWslUncPath } from '../../../../shared/file-access/wsl-paths'
+import { trimBoundedCollection } from '../../../../shared/collections/bounded-collection'
 import { wasWslDistroLastSeenRunningSettled } from '../../../wsl/discovery/wsl-background-distro-gate'
 import { WSL_TRANSCRIPT_RUNNING_LEASE_MS } from '../../../native-chat/transcript-filesystem/wsl-transcript-running-admission'
 import { AsyncLocalStorage } from 'node:async_hooks'
@@ -109,12 +110,7 @@ export function devinSessionsIndexForSidecar(sidecar: SessionSidecarObservation 
   }
   try {
     const index = readDevinSessionsIndex(dbPath)
-    if (indexCache.size >= INDEX_CACHE_LIMIT) {
-      const oldest = indexCache.keys().next().value
-      if (oldest !== undefined) {
-        indexCache.delete(oldest)
-      }
-    }
+    trimBoundedCollection(indexCache, INDEX_CACHE_LIMIT - 1)
     indexCache.set(dbPath, {
       sidecarPath: sidecar.path,
       mtimeMs: sidecar.mtimeMs,

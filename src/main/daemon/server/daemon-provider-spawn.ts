@@ -1,6 +1,6 @@
-import { connect, type Socket } from 'node:net'
 import { basename, isAbsolute } from 'node:path'
 import { spawnProcess } from '@mio/process-host'
+import { connectProviderOwnerPipe } from '../../provider-process/provider-owner-pipe'
 import { hostedProviderOwners } from './hosted-provider-owners'
 import {
   HOSTED_PROVIDER_PIPE_FDS,
@@ -8,7 +8,6 @@ import {
   type HostedProviderSpawnResult
 } from '../protocol/daemon-provider-process-protocol'
 
-const CONNECT_TIMEOUT_MS = 5_000
 const PROVIDER_OWNER_EXECUTABLE = 'mio-provider-exec'
 
 const launchString = (value: unknown): value is string =>
@@ -33,36 +32,6 @@ function validLaunch(spec: HostedProviderSpawn | undefined): spec is HostedProvi
   )
 }
 
-function connectPipe(path: string, nonce: string, fd: number): Promise<Socket> {
-  return new Promise((resolve, reject) => {
-    // The child shares this socket's description: an automatic end on EOF would shut it down there too.
-    const socket = connect({ path, allowHalfOpen: true })
-    const timer = setTimeout(
-      () => fail(new Error('Provider owner connection timed out')),
-      CONNECT_TIMEOUT_MS
-    )
-    const fail = (error: Error): void => {
-      clearTimeout(timer)
-      socket.destroy()
-      reject(error)
-    }
-    socket.once('error', fail)
-    socket.once('connect', () => {
-      // The header precedes every byte the owner process writes, so the app reads it first.
-      socket.write(`${nonce} ${fd}\n`, (error) => {
-        if (error) {
-          fail(error)
-          return
-        }
-        clearTimeout(timer)
-        socket.off('error', fail)
-        socket.on('error', () => {})
-        resolve(socket)
-      })
-    })
-  })
-}
-
 /** Starts the app's native owner under this host for attribution; the app keeps every pipe end. */
 export async function spawnHostedProvider(
   spec: HostedProviderSpawn | undefined,
@@ -75,7 +44,7 @@ export async function spawnHostedProvider(
     throw new Error('Invalid provider launch')
   }
   const pipes = await Promise.allSettled(
-    HOSTED_PROVIDER_PIPE_FDS.map((fd) => connectPipe(spec.path, spec.nonce, fd))
+    HOSTED_PROVIDER_PIPE_FDS.map((fd) => connectProviderOwnerPipe(spec.path, spec.nonce, fd))
   )
   const sockets = pipes.flatMap((pipe) => (pipe.status === 'fulfilled' ? [pipe.value] : []))
   try {

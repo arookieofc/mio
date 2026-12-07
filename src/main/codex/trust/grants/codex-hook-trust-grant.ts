@@ -35,9 +35,7 @@ import {
 import { readCodexStateDbBackfillPendingState } from '../../history/index/codex-state-db'
 import {
   clearCodexTrustGrantCooldown,
-  countCodexTrustGrantCooldowns,
   isCodexTrustGrantCoolingDown,
-  resetCodexTrustGrantCooldowns,
   startCodexTrustGrantCooldown
 } from './codex-trust-grant-cooldown'
 
@@ -59,9 +57,6 @@ const diagnostics = {
   verifyFailed: 0,
   lastFallbackReason: null as CodexTrustGrantFallbackReason | null
 }
-export type CodexTrustGrantDiagnostics = typeof diagnostics
-
-export const getCodexTrustGrantDiagnostics = (): CodexTrustGrantDiagnostics => ({ ...diagnostics })
 
 type GrantSessionRunner = (
   request: CodexHookTrustGrantRequest
@@ -258,22 +253,5 @@ export async function grantManagedCodexHookTrust(
     return await runGrantAttempt(plan, expected, resolvedHost, hostKey, beforeSession)
   } catch (error) {
     return fallback(plan, 'error', error)
-  }
-}
-
-export const _internals = {
-  setGrantSessionRunner(runner: GrantSessionRunner | null): void {
-    runSession = runner ?? runCodexHookTrustGrantSession
-  },
-  resetDiagnostics(): void {
-    diagnostics.granted = 0
-    diagnostics.ledgerHits = 0
-    diagnostics.fellBack = 0
-    diagnostics.verifyFailed = 0
-    diagnostics.lastFallbackReason = null
-    resetCodexTrustGrantCooldowns()
-  },
-  transientCooldownCountForTests(): number {
-    return countCodexTrustGrantCooldowns()
   }
 }

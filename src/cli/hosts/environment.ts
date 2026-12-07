@@ -19,6 +19,7 @@ import { RuntimeClientError } from '../runtime/connection/types'
 import type { RuntimeClient } from '../runtime/client'
 import type { RuntimeRpcSuccess } from '../../shared/remote-runtime/rpc/runtime-rpc-envelope'
 import type { EnvironmentPruneResult } from '../../shared/rpc-contract/host-management/environment-prune-params'
+import { localSuccess } from '../runtime/local-success'
 
 import { rejectRemoteSelectionFlags } from '../dispatch/remote-selection-flag-rejection'
 import { redactRuntimeEnvironment } from '../../shared/remote-runtime/host-catalog/runtime-environments'
@@ -235,15 +236,4 @@ function getRequiredStringFlag(flags: Map<string, string | boolean>, name: strin
     throw new RuntimeClientError('invalid_argument', `Missing required --${name}`)
   }
   return value
-}
-
-function localSuccess<TResult>(result: TResult): RuntimeRpcSuccess<TResult> {
-  return {
-    id: 'local',
-    ok: true,
-    result,
-    _meta: {
-      runtimeId: 'local'
-    }
-  }
 }

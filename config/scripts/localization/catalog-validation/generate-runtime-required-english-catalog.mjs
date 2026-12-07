@@ -108,7 +108,7 @@ export async function main(root = process.cwd(), argv = process.argv.slice(2), s
 
   if (fix) {
     const catalog = buildRuntimeRequiredCatalog(catalogEntries, requiredKeys)
-    await fs.writeFile(outputPath, `${JSON.stringify(catalog, null, 2)}\n`, 'utf8')
+    await fs.writeFile(outputPath, `${JSON.stringify(catalog)}\n`, 'utf8')
     console.log(
       `Wrote ${requiredKeys.size} of ${catalogEntries.size} English entries to ${outputLabel}.`
     )

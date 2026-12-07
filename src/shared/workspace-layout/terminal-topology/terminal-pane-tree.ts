@@ -31,6 +31,16 @@ export function collectLayoutLeafIdsInOrder(
   return leaves
 }
 
+export function countTerminalLayoutLeaves(node: TerminalPaneLayoutNode | null | undefined): number {
+  if (!node) {
+    return 0
+  }
+  if (node.type === 'leaf') {
+    return 1
+  }
+  return countTerminalLayoutLeaves(node.first) + countTerminalLayoutLeaves(node.second)
+}
+
 export function firstLayoutLeafId(node: TerminalPaneLayoutNode | null): string | null {
   if (!node) {
     return null

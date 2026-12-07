@@ -1,3 +1,4 @@
+import { isRecord } from '../../../shared/validation/is-record'
 import { DELEGATED_PHONE_SERVER_OFFER_METHOD } from '../../../shared/remote-runtime/pairing/delegated-phone-server-offer-contract'
 import type { MobilePairingConnectionMode } from '../../../shared/remote-runtime/pairing/mobile-pairing-connection-mode'
 import {
@@ -302,8 +303,4 @@ export class RelayedPhoneReplies {
       this.desktopStreamIds.delete(hostStreamId)
     }
   }
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
 }

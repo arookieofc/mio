@@ -90,7 +90,7 @@ async function main() {
     }
     // Why: write-then-rename so an interrupted run can't leave the catalog truncated.
     const tmpPath = `${localePath}.${process.pid}.tmp`
-    await fs.writeFile(tmpPath, `${JSON.stringify(localeCatalog, null, 2)}\n`, 'utf8')
+    await fs.writeFile(tmpPath, `${JSON.stringify(localeCatalog)}\n`, 'utf8')
     await fs.rename(tmpPath, localePath)
     console.log(`[${locale}] added ${added}, skipped ${skipped}`)
   }

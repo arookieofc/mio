@@ -1,3 +1,5 @@
+import { createListenerSubscription } from '../../../shared/events/listener-set'
+
 // Whether each host's link to Mio Cloud (its bots.list connectorStatus) was read lately, and whether that
 // read landed, so a surface that must not act on a kept status can wait for one read sent after it opened.
 // Also each host's comings-back: a read sent before a host went away answers for a host that may have
@@ -14,10 +16,7 @@ const generations = new Map<ExecutionHostId, number>()
 const listeners = new Set<() => void>()
 const cameBackListeners = new Set<(hostId: ExecutionHostId) => void>()
 
-function subscribe(listener: () => void): () => void {
-  listeners.add(listener)
-  return () => listeners.delete(listener)
-}
+const subscribe = createListenerSubscription(listeners)
 
 function notify(): void {
   listeners.forEach((listener) => listener())

@@ -1,3 +1,5 @@
+import { trimBoundedCollection } from '../../../../../../shared/collections/bounded-collection'
+
 // Remember chrome insets across shell recovery/profile/slot rebuilds that do not trigger React remeasurement.
 const heights = new Map<string, number>()
 const MAX_REMEMBERED_BROWSER_PAGE_INSETS = 512
@@ -15,13 +17,7 @@ export function rememberBrowserPageChromeInsetHeight(
   const insetHeight = Math.max(0, heightPx)
   const changed = heights.get(browserPageId) !== insetHeight
   heights.set(browserPageId, insetHeight)
-  while (heights.size > MAX_REMEMBERED_BROWSER_PAGE_INSETS) {
-    const oldest = heights.keys().next()
-    if (oldest.done) {
-      break
-    }
-    heights.delete(oldest.value)
-  }
+  trimBoundedCollection(heights, MAX_REMEMBERED_BROWSER_PAGE_INSETS)
   if (changed) {
     for (const listener of listeners) {
       listener(browserPageId)

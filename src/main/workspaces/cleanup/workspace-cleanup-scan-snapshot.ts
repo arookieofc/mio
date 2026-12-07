@@ -1,7 +1,7 @@
+import { isRecord } from '../../../shared/validation/is-record'
 import {
   WORKSPACE_CLEANUP_CLASSIFIER_VERSION,
   type WorkspaceCleanupCandidate,
-  type WorkspaceCleanupScanArgs,
   type WorkspaceCleanupScanResult
 } from '../../../shared/workspace-cleanup/workspace-cleanup'
 import {
@@ -12,7 +12,6 @@ import {
 } from '../../filesystem/sidecar-snapshot-file'
 import type { ExecutionHostId } from '../../../shared/execution-host/execution-host'
 import {
-  activeWorkspaceSnapshotPruneKeys,
   registerWorkspaceSnapshotPrunesForFile,
   workspaceSnapshotPruneKey,
   workspaceSnapshotPruneTargetKeys,
@@ -36,10 +35,6 @@ type PersistedWorkspaceCleanupScanSnapshot = {
 /** Classifier changes invalidate cached tiers and blockers. */
 export function workspaceCleanupScanSnapshotFingerprint(): string {
   return `classifier:${WORKSPACE_CLEANUP_CLASSIFIER_VERSION}|includeAllWorkspaces`
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
 function isPersistableCandidate(value: unknown): value is WorkspaceCleanupCandidate {
@@ -104,28 +99,6 @@ async function writeSnapshot(file: string, result: WorkspaceCleanupScanResult): 
   } satisfies PersistedWorkspaceCleanupScanSnapshot)
 }
 
-function patchCandidates(
-  existing: WorkspaceCleanupScanResult,
-  fresh: WorkspaceCleanupCandidate[]
-): WorkspaceCleanupScanResult {
-  const freshById = new Map(fresh.map((candidate) => [candidateSnapshotKey(candidate), candidate]))
-  const candidates = existing.candidates.map((candidate) => {
-    const key = candidateSnapshotKey(candidate)
-    const replacement = freshById.get(key)
-    freshById.delete(key)
-    return replacement ?? candidate
-  })
-  candidates.push(...freshById.values())
-  // Only a full scan may advance fleet-wide freshness.
-  return { ...existing, candidates }
-}
-
-function candidateSnapshotKey(
-  candidate: Pick<WorkspaceCleanupCandidate, 'executionHostId' | 'worktreeId'>
-): string {
-  return `${candidate.executionHostId ?? 'local'}\0${candidate.worktreeId}`
-}
-
 /** Register anti-resurrection tombstones without scheduling a sidecar rewrite. */
 export function registerWorkspaceCleanupScanSnapshotPruneTombstones(
   snapshotDirectory: string,
@@ -139,111 +112,6 @@ export function registerWorkspaceCleanupScanSnapshotPruneTombstones(
     sidecarSnapshotFile(snapshotDirectory, SNAPSHOT_FILE_NAME),
     targets
   )
-}
-
-function excludeRowsPrunedDuringScan(
-  file: string,
-  result: WorkspaceCleanupScanResult
-): WorkspaceCleanupScanResult {
-  const prunedKeys = activeWorkspaceSnapshotPruneKeys(
-    prunedWorkspacesByFile.get(file),
-    result.scannedAt
-  )
-  if (prunedKeys.size === 0) {
-    return result
-  }
-  const candidates = result.candidates.filter(
-    (candidate) =>
-      !prunedKeys.has(workspaceSnapshotPruneKey(candidate.worktreeId, candidate.executionHostId)) &&
-      !prunedKeys.has(workspaceSnapshotPruneKey(candidate.worktreeId))
-  )
-  return candidates.length === result.candidates.length ? result : { ...result, candidates }
-}
-
-function clearSupersededPrunes(
-  file: string,
-  result: WorkspaceCleanupScanResult,
-  broad: boolean
-): void {
-  const pruned = prunedWorkspacesByFile.get(file)
-  if (!pruned) {
-    return
-  }
-  const candidateKeys = broad
-    ? undefined
-    : new Set(
-        result.candidates.flatMap((candidate) => [
-          workspaceSnapshotPruneKey(candidate.worktreeId, candidate.executionHostId),
-          workspaceSnapshotPruneKey(candidate.worktreeId)
-        ])
-      )
-  for (const [key, entry] of pruned) {
-    if (entry.prunedAt < result.scannedAt && (broad || candidateKeys?.has(key))) {
-      pruned.delete(key)
-    }
-  }
-  if (pruned.size === 0) {
-    prunedWorkspacesByFile.delete(file)
-  }
-}
-
-// Avoid reading and parsing the full snapshot just to compare scan times.
-const lastPersistedScannedAtByFile = new Map<string, number>()
-const MAX_PERSISTED_SCAN_FILES = 512
-
-function prunePersistedScanTimes(): void {
-  while (lastPersistedScannedAtByFile.size > MAX_PERSISTED_SCAN_FILES) {
-    const oldest = lastPersistedScannedAtByFile.keys().next()
-    if (oldest.done) {
-      return
-    }
-    lastPersistedScannedAtByFile.delete(oldest.value)
-  }
-}
-
-export async function persistWorkspaceCleanupScanResult(
-  snapshotDirectory: string,
-  args: WorkspaceCleanupScanArgs,
-  result: WorkspaceCleanupScanResult
-): Promise<void> {
-  const file = sidecarSnapshotFile(snapshotDirectory, SNAPSHOT_FILE_NAME)
-  try {
-    await withSidecarSnapshotQueue(file, async () => {
-      const filteredResult = excludeRowsPrunedDuringScan(file, result)
-      // Even an empty worktreeIds array scopes the scan; it cannot replace the fleet snapshot.
-      const broad =
-        !args.worktreeId && !Array.isArray(args.worktreeIds) && args.includeAllWorkspaces === true
-      if (broad) {
-        let knownScannedAt = lastPersistedScannedAtByFile.get(file)
-        if (knownScannedAt === undefined) {
-          const existing = await readWorkspaceCleanupScanSnapshot(snapshotDirectory)
-          knownScannedAt = existing?.scannedAt
-        }
-        if (knownScannedAt !== undefined && knownScannedAt > filteredResult.scannedAt) {
-          lastPersistedScannedAtByFile.set(file, knownScannedAt)
-          prunePersistedScanTimes()
-          return
-        }
-        await writeSnapshot(file, filteredResult)
-        lastPersistedScannedAtByFile.set(file, filteredResult.scannedAt)
-        prunePersistedScanTimes()
-        clearSupersededPrunes(file, result, true)
-        return
-      }
-      if (filteredResult.candidates.length === 0) {
-        return
-      }
-      const existing = await readWorkspaceCleanupScanSnapshot(snapshotDirectory)
-      // A focused scan cannot establish a fleet-wide baseline.
-      if (!existing) {
-        return
-      }
-      await writeSnapshot(file, patchCandidates(existing, filteredResult.candidates))
-      clearSupersededPrunes(file, result, false)
-    })
-  } catch (error) {
-    console.warn('[workspace-cleanup] failed to persist scan snapshot:', error)
-  }
 }
 
 async function pruneWorkspaceCleanupScanSnapshotsWithRegisteredTombstones(

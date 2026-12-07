@@ -72,13 +72,6 @@ export function keybindingFromInputWithOptions(
   return normalizeKeybindingWithOptions(parts.join('+'), options)
 }
 
-export function keybindingFromInput(
-  input: KeybindingInput,
-  platform: NodeJS.Platform
-): KeybindingValidationResult {
-  return keybindingFromInputWithOptions(input, platform)
-}
-
 export function keybindingFromInputForAction(
   actionId: KeybindingActionId,
   input: KeybindingInput,

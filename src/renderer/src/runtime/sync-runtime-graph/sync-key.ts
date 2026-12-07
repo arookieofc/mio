@@ -17,6 +17,7 @@ import { resolveMobileTerminalTheme } from '../../../../shared/terminal-themes/m
 import { selectFolderWorkspaces } from '@/store/workspaces/catalog/workspace-record-fields'
 import type { AppState } from '@/store/types'
 import type { RuntimeMobileSessionSyncKey } from './types'
+import { mapEntriesEqual } from '../../../../shared/collections/map-entries-equal'
 
 function getTerminalThemeSystemPrefersDark(
   state: Pick<AppState, 'settings'>,
@@ -131,24 +132,6 @@ export function getRuntimeMobileSessionSyncKey(
   }
 }
 
-function editorDraftsEqual(
-  a: ReadonlyMap<string, string>,
-  b: ReadonlyMap<string, string>
-): boolean {
-  if (a === b) {
-    return true
-  }
-  if (a.size !== b.size) {
-    return false
-  }
-  for (const [fileId, content] of a) {
-    if (b.get(fileId) !== content) {
-      return false
-    }
-  }
-  return true
-}
-
 export function runtimeMobileSessionSyncKeysEqual(
   a: RuntimeMobileSessionSyncKey,
   b: RuntimeMobileSessionSyncKey
@@ -177,6 +160,6 @@ export function runtimeMobileSessionSyncKeysEqual(
     a.tabsProjection === b.tabsProjection &&
     a.openFilesProjection === b.openFilesProjection &&
     a.browserProjection === b.browserProjection &&
-    editorDraftsEqual(a.editorDraftsProjection, b.editorDraftsProjection)
+    mapEntriesEqual(a.editorDraftsProjection, b.editorDraftsProjection)
   )
 }

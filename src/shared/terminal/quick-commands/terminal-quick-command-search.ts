@@ -1,4 +1,5 @@
 import { getTerminalQuickCommandBody, isTerminalAgentQuickCommand } from './terminal-quick-commands'
+import { isEcmaWhitespace as isTerminalQuickCommandSearchWhitespace } from '../../text/ecma-whitespace'
 import { isClipboardTextByteLengthOverLimit } from '../../clipboard/clipboard-text'
 import type { TerminalQuickCommand } from './terminal-quick-command-types'
 
@@ -41,32 +42,6 @@ export function searchTerminalQuickCommands(
 
   matches.sort((a, b) => a.score - b.score || a.index - b.index)
   return matches.map((match) => match.command)
-}
-
-export function getTerminalQuickCommandPickerValue({
-  preferredCommandId,
-  filteredCommands,
-  rawQuery
-}: {
-  preferredCommandId: string | null
-  filteredCommands: readonly TerminalQuickCommand[]
-  rawQuery: string
-}): string {
-  if (isTerminalQuickCommandSearchQueryTooLarge(rawQuery)) {
-    return ''
-  }
-
-  const query = normalizeSearchText(rawQuery)
-  if (!query) {
-    if (
-      preferredCommandId &&
-      filteredCommands.some((command) => command.id === preferredCommandId)
-    ) {
-      return preferredCommandId
-    }
-    return filteredCommands[0]?.id ?? ''
-  }
-  return filteredCommands[0]?.id ?? ''
 }
 
 function scoreQuickCommand(command: TerminalQuickCommand, query: string): number {
@@ -134,20 +109,4 @@ function normalizeSearchText(value: string): string {
     normalized += value.charAt(index).toLowerCase()
   }
   return normalized
-}
-
-function isTerminalQuickCommandSearchWhitespace(code: number): boolean {
-  return (
-    code === 32 ||
-    (code >= 9 && code <= 13) ||
-    code === 160 ||
-    code === 5760 ||
-    (code >= 8192 && code <= 8202) ||
-    code === 8232 ||
-    code === 8233 ||
-    code === 8239 ||
-    code === 8287 ||
-    code === 12288 ||
-    code === 65279
-  )
 }

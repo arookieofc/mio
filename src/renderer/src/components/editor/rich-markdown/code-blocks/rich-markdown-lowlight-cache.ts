@@ -1,4 +1,5 @@
 import type { AutoOptions, createLowlight, LanguageFn, Options } from 'lowlight'
+import { refreshMapEntry } from '../../../../../../shared/collections/bounded-collection'
 
 type Lowlight = ReturnType<typeof createLowlight>
 type HighlightResult = ReturnType<Lowlight['highlight']>
@@ -64,10 +65,8 @@ export function createCachedLowlight(
     }
 
     const key = createKey()
-    const cached = cache.get(key)
+    const cached = refreshMapEntry(cache, key)
     if (cached) {
-      cache.delete(key)
-      cache.set(key, cached)
       return cached.result
     }
     const result = highlight()

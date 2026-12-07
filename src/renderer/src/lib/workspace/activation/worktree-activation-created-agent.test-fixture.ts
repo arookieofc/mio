@@ -4,30 +4,6 @@ import { vi } from 'vitest'
 import type { Worktree } from '../../../../../shared/worktree/types'
 import { useAppStore } from '@/store/index'
 
-export function makeCreatedAgentWorktree(): Worktree {
-  const workspacePath = path.join(path.sep, 'workspace', 'feature')
-  return {
-    id: `repo-1::${workspacePath}`,
-    repoId: 'repo-1',
-    path: workspacePath,
-    head: 'abc123',
-    branch: 'refs/heads/feature',
-    isBare: false,
-    isMainWorktree: false,
-    displayName: 'feature',
-    comment: '',
-    linkedIssue: null,
-    linkedPR: null,
-    linkedLinearIssue: null,
-    isArchived: false,
-    isUnread: false,
-    isPinned: false,
-    sortOrder: 0,
-    lastActivityAt: 0,
-    createdWithAgent: 'codex'
-  }
-}
-
 type StoreState = ReturnType<typeof useAppStore.getState>
 
 /** The empty-workspace store shape both seeds start from; each layers its own tabs/actions on top. */

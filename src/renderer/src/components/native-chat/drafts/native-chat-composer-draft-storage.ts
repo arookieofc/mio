@@ -1,5 +1,6 @@
 // Use IndexedDB so drafts do not compete with settings for localStorage quota.
 
+import { isRecord } from '../../../../../shared/validation/is-record'
 import type { JSONContent } from '@tiptap/react'
 import {
   parseExecutionHostId,
@@ -105,10 +106,6 @@ export function setNativeChatComposerDraftStorageForTests(
   next: NativeChatComposerDraftStorage | null
 ): void {
   storage = next
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
 /** Only the editor's own root node is restored; anything else falls back to the plain text. */

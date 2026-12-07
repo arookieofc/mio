@@ -2,7 +2,8 @@ import type {
   TextModelChange,
   TextActionPickerProps
 } from './source-control-text-action-picker-props'
-import { memo, useCallback, useLayoutEffect, useMemo, useRef } from 'react'
+import { memo, useCallback, useMemo, useRef } from 'react'
+import { useLatestLayoutRefEffectAlways } from '@/hooks/useLatestRef'
 import { shallow } from 'zustand/shallow'
 import { useShallow } from 'zustand/react/shallow'
 import { useUiLanguageRevision } from '@/i18n/use-ui-language-revision'
@@ -52,9 +53,7 @@ import { getAgentCatalogForAction } from '../source-control-action-recipe-option
 
 export function SourceControlTextActionAgentPicker(props: TextActionPickerProps) {
   const current = useRef(props)
-  useLayoutEffect(() => {
-    current.current = props
-  })
+  useLatestLayoutRefEffectAlways(current, props)
   const onAgentChange = useCallback((value: string) => current.current.onAgentChange(value), [])
   const onChange = useCallback<TextModelChange>(
     (choice, args, edits) => current.current.onChange?.(choice, args, edits),

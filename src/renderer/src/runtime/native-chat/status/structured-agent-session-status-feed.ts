@@ -280,11 +280,3 @@ export function getStructuredAgentSessionStatusFeed(
   }
   return owner
 }
-
-export function resetStructuredAgentSessionStatusFeedsForTests(): void {
-  // Stop subscriptions/reconnects before clearing map or they reopen unheld streams in the next test.
-  for (const owner of owners.values()) {
-    owner.stop()
-  }
-  owners.clear()
-}

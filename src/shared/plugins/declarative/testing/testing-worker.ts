@@ -1,3 +1,4 @@
+import { errorMessage as messageOf } from '../../../errors/error-message'
 import { PLUGIN_V1_EVENT_ALIASES } from '../../contributions/plugin-event-contribution'
 import { PLUGIN_EVENT_PAYLOAD_SCHEMAS } from '../../events/plugin-events'
 import { isPluginHookName } from '../../contributions/plugin-hook-contribution'
@@ -38,10 +39,6 @@ const TEST_PANEL = { id: 'test-panel', surface: 'panel', contributionId: 'panel'
 
 function isEventName(name: string): name is keyof typeof PLUGIN_EVENT_PAYLOAD_SCHEMAS {
   return Object.hasOwn(PLUGIN_EVENT_PAYLOAD_SCHEMAS, name)
-}
-
-function messageOf(error: unknown): string {
-  return error instanceof Error ? error.message : String(error)
 }
 
 /**

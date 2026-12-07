@@ -103,13 +103,6 @@ export function workspaceMarkerTabs(
   return tabs
 }
 
-/** A tab marker on a live terminal or structured chat tab — the Dock's folder rule. */
-export function hasLiveTabMarker(sources: LiveMarkerSources, workspaceId: string): boolean {
-  return workspaceMarkerTabs(sources, workspaceId).some((tab) =>
-    Boolean(sources.unreadTerminalTabs?.[tab.id])
-  )
-}
-
 /** The live tabs holding a tab or completion marker: where the workspace's unread actually is. */
 export function workspaceLiveMarkerTabIds(
   sources: LiveMarkerSources & { unreadAgentCompletionPanes: MarkerRecord },
@@ -126,12 +119,4 @@ export function workspaceLiveMarkerTabIds(
           : Boolean(sources.unreadAgentCompletionPanes[chatPaneKey(tab.sessionId)]))
     )
     .map((tab) => tab.id)
-}
-
-/** What the workspace flag follows: a tab or completion marker on a live tab. */
-export function workspaceHasLiveMarker(
-  sources: LiveMarkerSources & { unreadAgentCompletionPanes: MarkerRecord },
-  workspaceId: string
-): boolean {
-  return workspaceLiveMarkerTabIds(sources, workspaceId).length > 0
 }

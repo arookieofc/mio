@@ -1,3 +1,4 @@
+import { pruneExpiringMap } from '../../shared/cache/expiring-map'
 import {
   resolveDefaultBaseRefViaExec,
   resolveRemoteHeadBranchViaExec,
@@ -36,18 +37,7 @@ function getRepoDefaultBranchCacheKey(
 }
 
 function pruneRepoDefaultBranchCache(now: number): void {
-  for (const [key, entry] of repoDefaultBranchCache) {
-    if (entry.expiresAt <= now) {
-      repoDefaultBranchCache.delete(key)
-    }
-  }
-  while (repoDefaultBranchCache.size > REPO_DEFAULT_BRANCH_CACHE_MAX_ENTRIES) {
-    const oldestKey = repoDefaultBranchCache.keys().next().value
-    if (oldestKey === undefined) {
-      break
-    }
-    repoDefaultBranchCache.delete(oldestKey)
-  }
+  pruneExpiringMap(repoDefaultBranchCache, REPO_DEFAULT_BRANCH_CACHE_MAX_ENTRIES, now)
 }
 
 function createRepoGitExec(

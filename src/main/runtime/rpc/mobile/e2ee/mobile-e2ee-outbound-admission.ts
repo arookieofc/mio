@@ -18,7 +18,6 @@ import { MOBILE_RPC_METHOD_ALLOWLIST } from '../../server/runtime-rpc-mobile-met
 import { classifyJsonRpcPrefix } from '../../../../../shared/json-stream/json-rpc-record-prefix'
 
 export type MobileE2EEOutboundBudgetClose = EventProps<'remote_outbound_budget_close'>
-export type MobileE2EEOutboundBudgetEmitter = MobileE2EEOutboundBudgetClose['emitter']
 export type MobileE2EEOutboundCap = NonNullable<MobileE2EEOutboundBudgetClose['cap']>
 
 /** The phone request a reply answers, as a known method name so telemetry stays bounded. */

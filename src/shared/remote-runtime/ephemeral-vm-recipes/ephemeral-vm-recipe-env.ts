@@ -44,23 +44,9 @@ export const RECIPE_BASE_ENV_NAMES: readonly string[] = [
 
 const BASE_ENV_NAME_SET = new Set(RECIPE_BASE_ENV_NAMES)
 
-const CREDENTIAL_ENV_NAME_PATTERN =
-  /(^|_)(API_?KEY|KEY|TOKEN|SECRET|PASSWORD|PASSWD|PASS|CREDENTIALS?|AUTH|PAT)(_|$)/
-
-const CREDENTIAL_ENV_PREFIXES = ['AWS_', 'AZURE_', 'GOOGLE_', 'GCLOUD_', 'CLOUDSDK_AUTH_']
-
 // Windows env names are case-insensitive; everywhere else they are exact.
 function normalizeEnvName(name: string, platform: NodeJS.Platform): string {
   return platform === 'win32' ? name.toUpperCase() : name
-}
-
-/** Names only; a positive match means "show this name in the exposure warning", never its value. */
-export function isCredentialLikeEnvName(name: string): boolean {
-  const upper = name.toUpperCase()
-  return (
-    CREDENTIAL_ENV_NAME_PATTERN.test(upper) ||
-    CREDENTIAL_ENV_PREFIXES.some((prefix) => upper.startsWith(prefix))
-  )
 }
 
 /** `passEnv` entries are exact names or a prefix ending in `*` (e.g. `AWS_*`). */
@@ -99,14 +85,6 @@ export function buildRecipeInheritedEnv(
     }
   }
   return env
-}
-
-/** Sorted credential-like names with a non-empty value in `source`. Never returns values. */
-export function listCredentialLikeEnvNames(source: NodeJS.ProcessEnv): string[] {
-  return Object.entries(source)
-    .filter(([name, value]) => Boolean(value) && isCredentialLikeEnvName(name))
-    .map(([name]) => name)
-    .sort((a, b) => a.localeCompare(b))
 }
 
 /** Parse an mio.yaml `passEnv` list. Returns null when the value is malformed. */

@@ -11,6 +11,7 @@ import {
   type RefObject,
   type SetStateAction
 } from 'react'
+import { useLatestLayoutRef } from '@/hooks/useLatestRef'
 import { createNonSecureContextUuid as createBrowserUuid } from '../../../../../shared/identifiers/non-secure-context-uuid'
 import { useAppStore } from '@/store/index'
 import type { BrowserGrabPayload } from '../../../../../shared/browser/element-grab/browser-grab-types'
@@ -199,10 +200,9 @@ export function useBrowserPageWebviewLifecycle({
     pendingAnnotationPayloadRef.current = null
     syncBrowserAnnotationViewportBridge()
   }, [browserTabId, syncBrowserAnnotationViewportBridge])
-  const invalidateBrowserAnnotationDocumentRef = useRef(invalidateBrowserAnnotationDocument)
-  useLayoutEffect(() => {
-    invalidateBrowserAnnotationDocumentRef.current = invalidateBrowserAnnotationDocument
-  }, [invalidateBrowserAnnotationDocument])
+  const invalidateBrowserAnnotationDocumentRef = useLatestLayoutRef(
+    invalidateBrowserAnnotationDocument
+  )
 
   useEffect(() => {
     return attachBrowserPageWebview({

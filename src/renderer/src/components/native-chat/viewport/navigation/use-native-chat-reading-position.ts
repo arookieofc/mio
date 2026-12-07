@@ -1,4 +1,5 @@
 import { useCallback, useContext, useEffect, useLayoutEffect, useRef } from 'react'
+import { useLatestLayoutRefEffectAlways } from '@/hooks/useLatestRef'
 import type { HistoryJumpResult } from './use-native-chat-history-jump'
 import { nativeChatRowDrawnAbove } from '../virtualization/use-native-chat-viewport-align'
 import {
@@ -93,8 +94,12 @@ export function useNativeChatReadingPosition({
   // A restore that never read history: its bookmark waits for a later remount unless the reader moves on.
   const gaveUpRef = useRef(false)
   const latest = useRef({ readerAtEnd, jumpTo, messageIdAt, waitingMessageIdAt, onGiveUp })
-  useLayoutEffect(() => {
-    latest.current = { readerAtEnd, jumpTo, messageIdAt, waitingMessageIdAt, onGiveUp }
+  useLatestLayoutRefEffectAlways(latest, {
+    readerAtEnd,
+    jumpTo,
+    messageIdAt,
+    waitingMessageIdAt,
+    onGiveUp
   })
   // A given-up restore belongs to its own transcript; another one's bookmark is handled as usual.
   useLayoutEffect(() => {

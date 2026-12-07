@@ -95,9 +95,6 @@ const REMOTE_MANAGED_HOOK_INSTALLERS: readonly RemoteManagedHookInstaller[] = [
   ]
 ]
 
-export const REMOTE_MANAGED_HOOK_INSTALLER_AGENTS: readonly AgentHookInstallStatus['agent'][] =
-  REMOTE_MANAGED_HOOK_INSTALLERS.map(([agent]) => agent)
-
 export async function installRemoteManagedAgentHooks(
   sftp: SFTPWrapper,
   remoteHome: string,

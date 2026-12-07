@@ -1,3 +1,4 @@
+import { isNonNullObject as isRecord } from '../../../shared/validation/is-record'
 import {
   MAX_CONTEXT_CATEGORIES,
   MAX_CONTEXT_CATEGORY_NAME_CHARS,
@@ -11,10 +12,6 @@ import type { ClaudeJournalTranslator } from '../structured/journal/claude-journ
 import { baseModelId } from '../../../shared/agent-session/options/model-catalog/model-id-label'
 
 export const CLAUDE_CONTEXT_USAGE_TIMEOUT_MS = 5_000
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null
-}
 
 function count(value: unknown): number | null {
   return typeof value === 'number' && Number.isFinite(value) && value >= 0 ? value : null

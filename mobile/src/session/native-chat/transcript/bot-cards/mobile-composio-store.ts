@@ -1,3 +1,5 @@
+import { createListenerSubscription } from '../../../../../../src/shared/events/listener-set'
+
 // A bot's Composio as its chat's setup cards read it, like the computer's composio-client: the key's state
 // and the bot's sign-ins, one read per bot however many cards show, again on the host's notices, a
 // reconnect or the foreground (so a sign-in finished in the browser shows on return).
@@ -152,10 +154,7 @@ function attach(key: string, client: RpcClient, botId: string): () => void {
   }
 }
 
-function subscribe(listener: () => void): () => void {
-  listeners.add(listener)
-  return () => listeners.delete(listener)
-}
+const subscribe = createListenerSubscription(listeners)
 
 export function useMobileComposio(
   client: RpcClient | null,

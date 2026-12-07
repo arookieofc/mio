@@ -8,9 +8,6 @@ export const MIOD_SNAPSHOT_MEMBERS = [
   'profile-move-intents'
 ] as const
 
-/** Live daemon ownership and regenerable logs must survive restore untouched. */
-export const MIOD_SNAPSHOT_EXCLUDED = ['daemon', 'logs'] as const
-
 export const MIOD_STATE_RESTORE_STAGE_DIRNAME = '.miod-state-restore-stage'
 
 export const MIOD_STATE_MUTATION_LOCK_DIRNAME = 'miod-state-mutation.lock'

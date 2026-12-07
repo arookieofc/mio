@@ -37,10 +37,6 @@ export type OpenFileIndexes = {
   byWorktreeAndId: OpenFileByWorktreeAndId
   idsByWorktree: Map<string, string[]>
 }
-export type FallbackEditorTabTarget = {
-  tabId: string
-  groupId: string | null
-}
 export type TabsProjectionCacheEntry = {
   worktreeId: string
   tabs: NonNullable<AppState['tabsByWorktree'][string]>

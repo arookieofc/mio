@@ -118,25 +118,6 @@ export function isWildcardBindHost(hostname: string): boolean {
   return normalized === '0.0.0.0' || normalized === '::'
 }
 
-export function toSecureCertificateEndpoint(rawUrl: string): string | null {
-  try {
-    const parsed = new URL(rawUrl)
-    if (parsed.protocol !== 'https:' && parsed.protocol !== 'wss:') {
-      return null
-    }
-    const normalizedHostname = normalizeCertificateHostname(parsed.hostname)
-    if (!normalizedHostname) {
-      return null
-    }
-    const endpointHost = normalizedHostname.includes(':')
-      ? `[${normalizedHostname}]`
-      : normalizedHostname
-    return `https://${endpointHost}:${parsed.port || '443'}`
-  } catch {
-    return null
-  }
-}
-
 // Offer remote-page external opening only for public URLs; remote loopback is unreachable from the desktop browser.
 export function resolveRemoteFailureExternalUrl(rawUrl: string): string | null {
   try {

@@ -1,10 +1,7 @@
 // Validate parsed JSON before socket handlers access it; malformed frames must not crash the daemon.
+import { isRecord } from '../../../shared/validation/is-record'
 import type { DaemonRequest } from '../protocol/daemon-rpc-contract'
 import type { HelloMessage } from '../protocol/daemon-hello-protocol'
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-}
 
 /** Field types only; the caller still checks version, token and role values for its replies. */
 export function isHelloFrame(value: unknown): value is HelloMessage {

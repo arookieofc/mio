@@ -8,9 +8,6 @@ export const SKILL_INSTALL_PROGRESS_CAPABILITY = 'skills.install-progress.v1' as
 /** Gate providers because strict older hosts reject the whole request instead of ignoring the new field. */
 export const SKILL_INSTALL_PROVIDERS_CAPABILITY = 'skills.install-providers.v1' as const
 
-export const SKILL_INSTALL_UPDATE_REQUIRED_MESSAGE =
-  'Update Mio on the selected machine to install shared skills.'
-
 /** Gate the new method so old hosts show a disabled action rather than a method-not-found failure. */
 export const SKILL_DELETE_CAPABILITY = 'skills.delete.v1' as const
 

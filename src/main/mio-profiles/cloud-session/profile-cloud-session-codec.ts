@@ -1,3 +1,4 @@
+import { isRecord as isObject } from '../../../shared/validation/is-record'
 import { getSecretStore, type SecretStore } from '../../../shared/secure-storage/secret-store'
 import { allowsPlaintextMioCloudSession } from '../cloud-auth/profile-cloud-auth-config'
 import type { MioCloudSession, MioCloudSessionReadResult } from './profile-cloud-session-store'
@@ -24,10 +25,6 @@ export type PersistedPlaintextSession = {
   format: 'dev-plaintext-v1'
   savedAt: number
   session: MioCloudSession
-}
-
-function isObject(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
 function isMioCloudSession(value: unknown): value is MioCloudSession {

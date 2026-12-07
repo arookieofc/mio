@@ -1,60 +1,15 @@
-import { connect, type Socket } from 'node:net'
 import { spawnProcess } from '@mio/process-host'
-import type {
-  WorkerThreadChildErrorPayload,
-  WorkerThreadChildEvent,
-  WorkerThreadProviderOwnerSpec
+import { connectProviderOwnerPipe } from '../provider-process/provider-owner-pipe'
+import {
+  toErrorPayload,
+  type WorkerThreadChildEvent,
+  type WorkerThreadProviderOwnerSpec
 } from './worker-thread-child-process-protocol'
 
-const CONNECT_TIMEOUT_MS = 5_000
 const PROVIDER_PIPE_FDS = [1, 2, 3, 4, 5, 6, 7] as const
 
 type ProviderOwnerPort = {
   postMessage(event: WorkerThreadChildEvent): void
-}
-
-function connectPipe(path: string, nonce: string, fd: number): Promise<Socket> {
-  return new Promise((resolve, reject) => {
-    // The child shares this socket's description: an automatic end on EOF would shut it down there too.
-    const socket = connect({ path, allowHalfOpen: true })
-    const timer = setTimeout(
-      () => fail(new Error('Provider owner connection timed out')),
-      CONNECT_TIMEOUT_MS
-    )
-    const fail = (error: Error): void => {
-      clearTimeout(timer)
-      socket.destroy()
-      reject(error)
-    }
-    socket.once('error', fail)
-    socket.once('connect', () => {
-      // The header precedes every byte the owner process writes, so the app reads it first.
-      socket.write(`${nonce} ${fd}\n`, (error) => {
-        if (error) {
-          fail(error)
-          return
-        }
-        clearTimeout(timer)
-        socket.off('error', fail)
-        socket.on('error', () => {})
-        resolve(socket)
-      })
-    })
-  })
-}
-
-function toErrorPayload(error: unknown): WorkerThreadChildErrorPayload {
-  if (!(error instanceof Error)) {
-    return { message: String(error) }
-  }
-  const { code, errno, syscall, path }: NodeJS.ErrnoException = error
-  return {
-    message: error.message,
-    ...(typeof code === 'string' ? { code } : {}),
-    ...(typeof errno === 'number' ? { errno } : {}),
-    ...(typeof syscall === 'string' ? { syscall } : {}),
-    ...(typeof path === 'string' ? { path } : {})
-  }
 }
 
 /** Spawns mio-provider-exec on the worker thread so posix_spawn never blocks Electron's main thread. */
@@ -64,7 +19,7 @@ export async function spawnWorkerThreadProviderOwner(
   spec: WorkerThreadProviderOwnerSpec
 ): Promise<void> {
   const pipes = await Promise.allSettled(
-    PROVIDER_PIPE_FDS.map((fd) => connectPipe(spec.path, spec.nonce, fd))
+    PROVIDER_PIPE_FDS.map((fd) => connectProviderOwnerPipe(spec.path, spec.nonce, fd))
   )
   const sockets = pipes.flatMap((pipe) => (pipe.status === 'fulfilled' ? [pipe.value] : []))
   try {

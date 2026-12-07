@@ -12,10 +12,6 @@ vi.mock('../../../shared/app-lifecycle/app-environment', () => ({
   hasAppEnvironment: () => true,
   getAppEnvironment: () => ({ getVersion: () => '4.2.0' })
 }))
-vi.mock('../../plugins/catalog/required-plugin-failures', () => ({
-  getRequiredPluginFailureHeader: () => 'acme.theme'
-}))
-
 afterEach(() => vi.unstubAllGlobals())
 
 it('keeps device data off authorization requests and only uploads after fresh opt-in', async () => {
@@ -73,6 +69,6 @@ it('keeps device data off authorization requests and only uploads after fresh op
   const [authorizationCheck, report] = sent.slice(5)
   expect(authorizationCheck?.has('x-mio-client')).toBe(false)
   expect(report?.get('x-mio-client')).toMatch(/^v=4\.2\.0; os=/)
-  expect(report?.get('x-mio-required-plugin-failures')).toBe('acme.theme')
+  expect(report?.has('x-mio-required-plugin-failures')).toBe(false)
   expect(report?.get('authorization')).toBe('Bearer fixture-access')
 })

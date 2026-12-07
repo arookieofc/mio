@@ -14,11 +14,3 @@ export function isRuntimeOwnedSshTarget(target: SshTarget): boolean {
 export function isManagedMiodSshTarget(target: SshTarget): boolean {
   return target.miodFence !== undefined || target.miodProvisioning !== undefined
 }
-
-/** Managed hosts cannot serve direct relays unless older retained projects still require their previous relay. */
-export function allowsDirectSshRelay(target: SshTarget): boolean {
-  if (target.miodProvisioning) {
-    return false
-  }
-  return !target.miodFence || target.miodFence.sourceChangedAt !== undefined
-}

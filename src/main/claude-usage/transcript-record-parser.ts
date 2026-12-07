@@ -1,7 +1,6 @@
 import { basename } from 'node:path'
 import { readJsonlFileSnapshot } from '../usage/source-input/jsonl/jsonl-file-snapshot'
-import { createReadStream } from 'node:fs'
-import { createInterface } from 'node:readline'
+
 import type {
   ClaudeUsageParseResumeState,
   ClaudeUsageParsedTurn,
@@ -47,23 +46,6 @@ type ClaudeUsageSourceRecord = {
 
 export type ClaudeUsageParsedSourceTurn = ClaudeUsageParsedTurn & {
   dedupeKey: string | null
-}
-
-export function stripClaudeSourceMetadata(
-  turn: ClaudeUsageParsedSourceTurn
-): ClaudeUsageParsedTurn {
-  return {
-    sessionId: turn.sessionId,
-    timestamp: turn.timestamp,
-    model: turn.model,
-    cwd: turn.cwd,
-    gitBranch: turn.gitBranch,
-    inputTokens: turn.inputTokens,
-    outputTokens: turn.outputTokens,
-    cacheReadTokens: turn.cacheReadTokens,
-    cacheWriteTokens: turn.cacheWriteTokens,
-    cacheWrite1hTokens: turn.cacheWrite1hTokens
-  }
 }
 
 function dedupeClaudeUsageTurns(
@@ -169,29 +151,6 @@ function buildClaudeUsageDedupeKey(parsed: ClaudeUsageSourceRecord): string | nu
     return `uuid:${uuid}`
   }
   return null
-}
-
-export function parseClaudeUsageRecord(line: string): ClaudeUsageParsedTurn | null {
-  const parsed = parseClaudeUsageSourceRecord(line)
-  return parsed ? stripClaudeSourceMetadata(parsed) : null
-}
-
-export async function parseClaudeUsageFile(filePath: string): Promise<ClaudeUsageParsedTurn[]> {
-  const turns: ClaudeUsageParsedSourceTurn[] = []
-  const fallbackSessionId = basename(filePath, '.jsonl')
-  const lines = createInterface({
-    input: createReadStream(filePath, { encoding: 'utf-8' }),
-    crlfDelay: Infinity
-  })
-
-  for await (const line of lines) {
-    const parsed = parseClaudeUsageSourceRecord(line, fallbackSessionId)
-    if (parsed) {
-      turns.push(parsed)
-    }
-  }
-
-  return dedupeClaudeUsageTurns(turns).map(stripClaudeSourceMetadata)
 }
 
 export type ClaudeUsageScanFile = {

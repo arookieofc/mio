@@ -4,14 +4,11 @@ import { Button } from '@/components/ui/button'
 import { HoverCard, HoverCardContent, HoverCardTrigger } from '@/components/ui/hover-card'
 import { cn } from '@/lib/class-names'
 import { useTranslate } from '@/i18n/use-translate'
-import { GhAuthErrorHelp } from '../auth-errors/GhAuthErrorHelp'
-import { projectViewErrorMessage } from '../auth-errors/project-view-error-copy'
 import {
   isRenderableProjectViewLayout,
   type GitHubProjectViewSummary
 } from '../../../../../shared/github/projects/project-types'
 
-import type { GitHubProjectViewError } from '../../../../../shared/github/projects/project-result-types'
 import { openAppHttpLink } from '@/lib/browser/navigation/app-http-link-open'
 import { TextTooltip } from '@/components/ui/tooltip'
 
@@ -145,59 +142,12 @@ function ProjectViewTab({
   )
 }
 
-export function ProjectViewErrorState({
-  error,
-  totalCount,
-  host,
-  onOpenInGitHub
-}: {
-  error: GitHubProjectViewError
-  totalCount?: number
-  host?: string
-  onOpenInGitHub: () => void
-}): React.JSX.Element {
-  const t = useTranslate()
-  if (error.type === 'auth_required' || error.type === 'scope_missing') {
-    return (
-      <div className="flex flex-1 flex-col items-start gap-3 p-6 text-sm">
-        <GhAuthErrorHelp
-          error={error as GitHubProjectViewError & { type: 'auth_required' | 'scope_missing' }}
-          host={host}
-        />
-        <OpenInGitHubButton onClick={onOpenInGitHub} />
-      </div>
-    )
-  }
-  const copy =
-    error.type === 'not_found'
-      ? t('projectViews.error.notFoundState', 'Could not find this project or view.')
-      : error.type === 'schema_drift'
-        ? t('projectViews.error.schemaDrift', 'Could not read this project view.')
-        : projectViewErrorMessage(error, { host, totalCount }, t)
-  return (
-    <div className="flex flex-1 flex-col items-start gap-3 p-6 text-sm">
-      <div className="text-muted-foreground">{copy}</div>
-      <OpenInGitHubButton onClick={onOpenInGitHub} />
-    </div>
-  )
-}
-
 function formatUnknownLayout(layout: string): string {
   const base = layout
     .replace(/_LAYOUT$/, '')
     .replaceAll('_', ' ')
     .toLowerCase()
   return base ? base.charAt(0).toUpperCase() + base.slice(1) : layout
-}
-
-function OpenInGitHubButton({ onClick }: { onClick: () => void }): React.JSX.Element {
-  const t = useTranslate()
-  return (
-    <Button size="sm" variant="outline" onClick={onClick}>
-      <ExternalLink className="mr-1 size-3.5" />
-      {t('auto.components.github.project.ProjectViewWrapper.23b87ba9f7', 'Open in GitHub')}
-    </Button>
-  )
 }
 
 export function ProjectTableSkeleton(): React.JSX.Element {

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useRef, useState } from 'react'
 import type { GlobalSettings } from '../../../../../shared/settings/global-settings-types'
 import {
   AiVaultSearchSettingsSchema,
@@ -10,6 +10,7 @@ import {
   toRuntimeExecutionHostId
 } from '../../../../../shared/execution-host/execution-host'
 import { Button } from '@/components/ui/button'
+import { useMountedEffect } from '@/hooks/useMountedRef'
 import { Label } from '@/components/ui/label'
 import { translateLocalExecutionHostLabel } from '@/runtime/hosts/display/execution-host-label'
 import { isWebClientLocation } from '@/app-shell/platform/web-client-location'
@@ -62,12 +63,7 @@ export function SessionHistorySettingsPane({
     refresh
   })
   const mounted = useRef(true)
-  useEffect(() => {
-    mounted.current = true
-    return () => {
-      mounted.current = false
-    }
-  }, [])
+  useMountedEffect(mounted)
 
   const servers = isWebClient ? [] : environments
   const localEntry: SessionSearchComputerEntry = {

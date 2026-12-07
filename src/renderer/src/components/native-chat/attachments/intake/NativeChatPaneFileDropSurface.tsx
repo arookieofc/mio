@@ -7,6 +7,7 @@ import {
   useRef,
   useState
 } from 'react'
+import { useLatestLayoutRefEffectAlways } from '@/hooks/useLatestRef'
 import { Paperclip } from 'lucide-react'
 import { useTranslate } from '@/i18n/use-translate'
 import { toast } from 'sonner'
@@ -38,9 +39,7 @@ const NativeChatPaneFileDropContext = createContext<RegisterPaneDropClaim | null
 export function useNativeChatPaneFileDropClaim(claim: NativeChatPaneDropClaim): void {
   const register = useContext(NativeChatPaneFileDropContext)
   const claimRef = useRef(claim)
-  useLayoutEffect(() => {
-    claimRef.current = claim
-  })
+  useLatestLayoutRefEffectAlways(claimRef, claim)
   useLayoutEffect(() => {
     if (claim.disabled) {
       register?.clearHover?.()

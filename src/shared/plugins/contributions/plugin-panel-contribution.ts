@@ -102,7 +102,6 @@ export function canonicalPluginPanelIcon(name: string): PluginPanelIconName | nu
 /** `html`: the entry is a web page in an isolated frame. `components`: the entry is a module whose
  *  component tree Mio draws with its own controls. */
 export const PLUGIN_PANEL_UI_KINDS = ['html', 'components'] as const
-export type PluginPanelUi = (typeof PLUGIN_PANEL_UI_KINDS)[number]
 const COMPONENTS_PANEL_ENTRY = /\.(?:m?js|tsx?|mts|jsx)$/i
 
 /** A built-in icon name, or (format 2) one inline SVG path drawn in the theme color. */

@@ -1,7 +1,8 @@
 import { translate } from '@/i18n/i18n'
 import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
-import { useCallback, useLayoutEffect, useRef, useState } from 'react'
+import { useCallback, useRef, useState } from 'react'
 import { useMountedRef } from '@/hooks/useMountedRef'
+import { useLatestLayoutRefEffect } from '@/hooks/useLatestRef'
 import type { GitHubProjectSummary } from '../../../../../shared/github/projects/project-types'
 import type { GitHubProjectViewError } from '../../../../../shared/github/projects/project-result-types'
 import {
@@ -27,9 +28,7 @@ export function useProjectPickerBrowse(
   const mountedRef = useMountedRef()
   const cacheKey = getProjectPickerRuntimeScope(settings, browseHost)
   const activeCacheKeyRef = useRef(cacheKey)
-  useLayoutEffect(() => {
-    activeCacheKeyRef.current = cacheKey
-  }, [cacheKey])
+  useLatestLayoutRefEffect(activeCacheKeyRef, cacheKey)
   const cached = peekProjectPickerBrowseCacheEntry(cacheKey)
   const [browseProjects, setBrowseProjects] = useState<GitHubProjectSummary[]>(
     () => cached?.projects ?? []

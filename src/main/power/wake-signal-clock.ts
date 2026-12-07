@@ -4,10 +4,6 @@ export type WakeSignal = 'resume' | 'unlock-screen' | 'user-did-become-active'
 
 const lastSeenAtMs = new Map<WakeSignal, number>()
 
-export function recordWakeSignal(signal: WakeSignal, nowMs: number = Date.now()): void {
-  lastSeenAtMs.set(signal, nowMs)
-}
-
 /** Null when the signal has not fired since this app process started. */
 export function msSinceWakeSignal(signal: WakeSignal, nowMs: number): number | null {
   const at = lastSeenAtMs.get(signal)

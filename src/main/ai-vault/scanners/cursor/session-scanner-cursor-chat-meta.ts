@@ -9,6 +9,7 @@ import { WslTranscriptFsError } from '../../../native-chat/transcript-filesystem
 import { timestampIso } from '../../parsing/session-scanner-accumulator'
 import { scanIssueTextFromError } from '../../parsing/session-scan-issues'
 import type { AiVaultScanIssueText } from '../../../../shared/ai-vault/scanning/ai-vault-scan-issue-copy'
+import { setBoundedMapEntry } from '../../../../shared/collections/bounded-collection'
 import { extractString } from '../../../../shared/text/trimmed-string'
 import { readJsonObjectIfExists } from '../../discovery/session-json-file'
 import { normalizeTitleText } from '../../parsing/session-scanner-text-normalization'
@@ -273,12 +274,5 @@ function storeCursorChatMetaIndexEntry(
   chatsRoot: string,
   pending: Promise<CursorChatMetaIndexEntry>
 ): void {
-  cursorChatMetaIndexCache.delete(chatsRoot)
-  cursorChatMetaIndexCache.set(chatsRoot, pending)
-  if (cursorChatMetaIndexCache.size > CURSOR_CHAT_META_INDEX_CACHE_MAX) {
-    const oldest = cursorChatMetaIndexCache.keys().next()
-    if (!oldest.done) {
-      cursorChatMetaIndexCache.delete(oldest.value)
-    }
-  }
+  setBoundedMapEntry(cursorChatMetaIndexCache, chatsRoot, pending, CURSOR_CHAT_META_INDEX_CACHE_MAX)
 }

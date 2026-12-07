@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from 'react'
+import { useCallback } from 'react'
 import type {
   MioHooks,
   RepoHookSettings
@@ -32,6 +32,7 @@ import { getRepositoryIconSectionId } from './repository-settings-targets'
 import { RepositoryIconPicker } from './identity/RepositoryIconPicker'
 import { getRepositoryPaneSearchMetadata } from './repository-search'
 import { RepositoryHostSetupsSection } from './hosts/RepositoryHostSetupsSection'
+import { useClipboardCopyFeedbackState } from '@/hooks/clipboard/use-clipboard-copy-feedback-state'
 import { RepoSettingsDraftInput } from './RepositorySettingsDraftInput'
 import { RepositoryForkSyncSection } from './source-control/RepositoryForkSyncSection'
 import { RepositoryAgentTrustSection } from './RepositoryAgentTrustSection'
@@ -135,29 +136,13 @@ export function RepositoryPane({
   const runtimeSessionSummary = useAppStore(
     useShallow((state) => getProjectRuntimeSessionSummary(state, repo.id))
   )
-  const [copiedTemplate, setCopiedTemplate] = useState(false)
-  const copiedTemplateResetTimerRef = useRef<number | null>(null)
-  // Clipboard IPC may outlive navigation; do not start timers after pane detach.
-  const isMountedRef = useRef(false)
+  const {
+    copied: copiedTemplate,
+    setCopyButtonRef: setRepositoryPaneRootRef,
+    showCopied: showCopiedTemplate
+  } = useClipboardCopyFeedbackState()
   // Project-name search navigates to the project; it must not hide child controls that omit the name.
   const forceFullPaneForRepoMatch = matchesRepositoryIdentitySearch(searchQuery, repo)
-
-  const clearCopiedTemplateResetTimer = useCallback((): void => {
-    if (copiedTemplateResetTimerRef.current !== null) {
-      window.clearTimeout(copiedTemplateResetTimerRef.current)
-      copiedTemplateResetTimerRef.current = null
-    }
-  }, [])
-
-  const setRepositoryPaneRootRef = useCallback(
-    (node: HTMLDivElement | null) => {
-      isMountedRef.current = node !== null
-      if (node === null) {
-        clearCopiedTemplateResetTimer()
-      }
-    },
-    [clearCopiedTemplateResetTimer]
-  )
 
   const updateSelectedRepoHookSettings = (nextSettings: RepoHookSettings) => {
     updateSelectedRepo(repo.id, {
@@ -172,15 +157,7 @@ export function RepositoryPane({
     pnpm worktree:setup
   archive: |
     echo "Cleaning up before archive"`)
-    if (!isMountedRef.current) {
-      return
-    }
-    clearCopiedTemplateResetTimer()
-    setCopiedTemplate(true)
-    copiedTemplateResetTimerRef.current = window.setTimeout(() => {
-      copiedTemplateResetTimerRef.current = null
-      setCopiedTemplate(false)
-    }, 1500)
+    showCopiedTemplate()
   }
 
   const {

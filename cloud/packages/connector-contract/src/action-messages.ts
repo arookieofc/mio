@@ -79,26 +79,6 @@ function isActionSource(source: string): source is ConnectorActionSource {
   return ACTION_SOURCES.includes(source)
 }
 
-/**
- * `source:workspace:container[:thread][:message]`, each id percent-encoded. The thread slot holds a
- * thread's root only: a message not in a thread leaves it empty (`slack:T1:C1::1712.0001`).
- */
-export function formatConnectorRef(ref: ConnectorRef): string {
-  // An empty id would write a ref that reads back as none.
-  for (const id of [ref.workspaceId, ref.containerId, ref.threadId, ref.messageId]) {
-    if (id === '') {
-      throw new Error('A connector ref takes no empty id.')
-    }
-  }
-  const ids = [ref.workspaceId, ref.containerId]
-  if (ref.messageId !== undefined) {
-    ids.push(ref.threadId ?? '', ref.messageId)
-  } else if (ref.threadId !== undefined) {
-    ids.push(ref.threadId)
-  }
-  return [ref.source, ...ids.map((id) => encodeURIComponent(id))].join(':')
-}
-
 const validId = (id: string | undefined) =>
   id !== undefined && id.length > 0 && id.length <= CONNECTOR_LIMITS.maxBotIdLength
 

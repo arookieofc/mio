@@ -9,7 +9,7 @@ import { isChromiumCertificateErrorCode } from '../../../../src/shared/browser/c
 import {
   browserCertificateFailureReason,
   browserCertificatePresentationLoadError,
-  browserCertificateProceedFailureKind,
+  formatBrowserCertificateProceedFailure,
   matchBrowserCertificateFailure
 } from '../../../../src/shared/browser/certificate-trust/browser-certificate-failure-match'
 import type { MobileCertificateProceedFailure } from '../certificate/mobile-browser-certificate-proceed'
@@ -108,7 +108,7 @@ export function useMobileBrowserLoadFailure({
     title: text.title,
     message:
       activeProceed?.state === 'failed' && activeProceed.reason !== 'host-update-needed'
-        ? certificateProceedFailureText(t, activeProceed.reason)
+        ? formatBrowserCertificateProceedFailure(activeProceed.reason, t)
         : text.description,
     hostUpdateChallengeId:
       activeProceed?.state === 'failed' && activeProceed.reason === 'host-update-needed'
@@ -202,35 +202,6 @@ function certificateFailureDescription(t: Translate, code: number, host: string)
     'browser.loadFailure.certificateVerificationFailed',
     "Mio couldn't verify the certificate for {{value0}}.",
     { value0: host }
-  )
-}
-
-function certificateProceedFailureText(
-  t: Translate,
-  reason: Exclude<MobileCertificateProceedFailure, 'host-update-needed'>
-): string {
-  const kind = browserCertificateProceedFailureKind(reason)
-  if (kind === 'expired') {
-    return t(
-      'browser.loadFailure.certificateChallengeExpired',
-      'This certificate approval expired. Retry the page to request a new one.'
-    )
-  }
-  if (kind === 'changed') {
-    return t(
-      'browser.loadFailure.certificateChallengeChanged',
-      'The certificate request changed. Retry the page and review the new warning.'
-    )
-  }
-  if (kind === 'request-failed') {
-    return t(
-      'browser.loadFailure.certificateProceedFailed',
-      'Mio could not approve this certificate request. Retry the page and try again.'
-    )
-  }
-  return t(
-    'browser.loadFailure.certificateChallengeUnavailable',
-    'This certificate request is no longer available. Retry the page to request a new one.'
   )
 }
 

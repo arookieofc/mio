@@ -1,6 +1,6 @@
 // The desktop's share words on the phone: refusals, flag labels and the safety check's summary.
 import {
-  BOT_SHARE_ERRORS,
+  botShareErrorCopy,
   type BotShareErrorCode
 } from '../../../../src/shared/bots/bot-share-errors'
 import type { BotShareFlag } from '../../../../src/shared/bots/bot-package'
@@ -9,54 +9,7 @@ import { translate, type Translate } from '../../i18n/mobile-i18n'
 import { botShareErrorCode } from './bot-share-operations'
 
 function copyFor(code: BotShareErrorCode): string {
-  switch (code) {
-    case BOT_SHARE_ERRORS.blocked:
-      return translate(
-        'bots.share.error.blocked',
-        'A secret was found in what would be shared. Remove it, then try again.'
-      )
-    case BOT_SHARE_ERRORS.noteSecret:
-      return translate(
-        'bots.share.error.noteSecret',
-        'The setup note looks like it holds a secret. Remove it, then try again.'
-      )
-    case BOT_SHARE_ERRORS.expired:
-      return translate(
-        'bots.share.error.expired',
-        'This share preview expired. Open Share bot again.'
-      )
-    case BOT_SHARE_ERRORS.prepareAgain:
-      return translate(
-        'bots.share.error.prepareAgain',
-        'This bot was shared from another window meanwhile. Open Share bot again.'
-      )
-    case BOT_SHARE_ERRORS.stopped:
-      return translate(
-        'bots.share.error.stopped',
-        'This link was stopped. Publish to make a new link.'
-      )
-    case BOT_SHARE_ERRORS.moved:
-      return translate(
-        'bots.share.error.moved',
-        'This link was updated somewhere else. Open Share bot again to see it.'
-      )
-    case BOT_SHARE_ERRORS.unavailable:
-      return translate('bots.share.error.unavailable', 'Mio Cloud doesn’t accept bot shares yet.')
-    case BOT_SHARE_ERRORS.avatarRefused:
-      return translate(
-        'bots.share.error.avatarRefused',
-        'Mio Cloud refused the bot’s picture. Pick another picture, then try again.'
-      )
-    case BOT_SHARE_ERRORS.tooLarge:
-      return translate(
-        'bots.share.error.tooLarge',
-        'This bot is too large to share. Leave out some memory or skills, then try again.'
-      )
-    case BOT_SHARE_ERRORS.signIn:
-      return translate('bots.share.signIn', 'Sign in to Mio to share.')
-    case BOT_SHARE_ERRORS.reconnect:
-      return translate('bots.share.reconnect', 'Sign in to Mio again to share.')
-  }
+  return botShareErrorCopy(code, translate, true)
 }
 
 export function botShareErrorMessage(cause: unknown): string {

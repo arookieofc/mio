@@ -56,9 +56,6 @@ type PathProbeFs = Pick<NativeFs, 'stat' | 'lstat' | 'realpath'>
 function pathProbeFs(): PathProbeFs {
   return process.platform === 'win32' ? nativeFs() : patchedFsPromises
 }
-
-export const statWithoutArchiveLock = (path: string): Promise<nodeFs.Stats> =>
-  pathProbeFs().stat(path)
 export const lstatWithoutArchiveLock = (path: string): Promise<nodeFs.Stats> =>
   pathProbeFs().lstat(path)
 export const realpathWithoutArchiveLock = (path: string): Promise<string> =>

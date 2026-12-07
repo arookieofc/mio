@@ -1,3 +1,4 @@
+import { isRecord } from '../../../../shared/validation/is-record'
 import { join } from 'node:path'
 import { existsSync, readFileSync } from 'node:fs'
 import {
@@ -42,8 +43,4 @@ export function getActiveProfileStateLocation(
     'runtime_error',
     `Could not resolve ${selectedProfileId ?? 'active'} profile from index ${indexPath}`
   )
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
 }

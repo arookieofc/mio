@@ -2,13 +2,6 @@ import type { IssueInfo } from '../pull-requests/pull-request-types'
 
 export type WorkbenchKanbanColumnId = 'todo' | 'doing' | 'review' | 'done'
 
-export const WORKBENCH_KANBAN_COLUMNS: readonly WorkbenchKanbanColumnId[] = [
-  'todo',
-  'doing',
-  'review',
-  'done'
-]
-
 const DOING_LABELS = new Set(['doing', 'in progress', 'in-progress', 'wip', 'working'])
 
 const REVIEW_LABELS = new Set([

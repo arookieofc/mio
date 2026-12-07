@@ -59,24 +59,3 @@ export type UpdaterCodedMessage = {
   messageCode?: string
   messageParams?: UpdaterFailureParams
 }
-
-// One pass, so a value containing "{{status}}" stays verbatim.
-export function updaterFailureText(
-  code: UpdaterFailureCode,
-  params: UpdaterFailureParams = {}
-): string {
-  return UPDATER_FAILURE_COPY[code].replace(/\{\{(\w+)\}\}/g, (slot, name: string) =>
-    Object.hasOwn(params, name) ? String(params[name]) : slot
-  )
-}
-
-export function updaterCodedMessage(
-  code: UpdaterFailureCode,
-  params?: UpdaterFailureParams
-): UpdaterCodedMessage {
-  return {
-    message: updaterFailureText(code, params),
-    messageCode: code,
-    ...(params ? { messageParams: params } : {})
-  }
-}

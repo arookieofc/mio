@@ -23,22 +23,11 @@ let observer: LayoutFrameObserver | null = null
 const DEV_BUILD_CHECK: LayoutFrameObserver | null =
   process.env.NODE_ENV === 'development' ? logLayoutFrameModelErrors : null
 
-export function observeWorkspaceLayoutFrames(next: LayoutFrameObserver | null): void {
-  observer = next
-}
-
 export function workspaceLayoutFrameObserver(): LayoutFrameObserver | null {
   return observer ?? DEV_BUILD_CHECK
 }
 
 let partitionReadObserver: ((loaded: LoadedWorkspaceLayoutRead) => void) | null = null
-
-/** Tests freeze partition reads to catch mutations; null removes the observer. */
-export function observeWorkspaceLayoutPartitionReads(
-  next: ((loaded: LoadedWorkspaceLayoutRead) => void) | null
-): void {
-  partitionReadObserver = next
-}
 
 export function workspaceLayoutPartitionReadObserver():
   | ((loaded: LoadedWorkspaceLayoutRead) => void)

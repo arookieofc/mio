@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react'
+import { useState } from 'react'
+import { useLatestRefAlways } from '../../hooks/use-latest-ref'
 import { ConfirmModal } from '../../components/sheets/ConfirmModal'
 import { useMobileTranslation } from '../../i18n/use-mobile-translation'
 import type { MobileSessionTab } from './mobile-session-tabs'
@@ -44,10 +45,7 @@ export function useMobileSessionTabStopConfirm(
 ) {
   const t = useMobileTranslation()
   // The confirm answers after the sheet has gone; a named tab may have started working, or closed, since.
-  const latestRef = useRef({ rows, activeTabId })
-  useEffect(() => {
-    latestRef.current = { rows, activeTabId }
-  })
+  const latestRef = useLatestRefAlways({ rows, activeTabId })
   const stillFinished = (tabIds: readonly string[]) =>
     finishedMobileSessionTabs(latestRef.current.rows, latestRef.current.activeTabId)
       .filter((row) => tabIds.includes(row.tab.id))

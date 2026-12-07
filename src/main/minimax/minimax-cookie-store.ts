@@ -1,12 +1,12 @@
 import {
-  inCredentialFileOrder,
   credentialFileExists,
+  getMioDir,
   hardenCredentialFile,
+  inCredentialFileOrder,
   writeCredentialEnvelope as writeSecureFile
 } from '../credentials/credential-file-io'
 import { getSecretStore } from '../../shared/secure-storage/secret-store'
 import { readFile, rm } from 'node:fs/promises'
-import { homedir } from 'node:os'
 import { join } from 'node:path'
 import type { SecretAtRestProtection } from '../../shared/secure-storage/secret-at-rest-protection'
 
@@ -18,10 +18,6 @@ let warnedMiniMaxCookieStatusHardenFailure = false
 type MiniMaxCookieEnvelope = {
   kind: 'encrypted' | 'plaintext'
   payload: Buffer
-}
-
-function getMioDir(): string {
-  return join(homedir(), '.mio')
 }
 
 export function getMiniMaxCookiePath(): string {

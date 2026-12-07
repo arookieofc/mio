@@ -22,6 +22,7 @@ import {
 } from './codex-prompt-registry-bounds'
 import { codexMcpToolApprovalDecisions } from './codex-mcp-tool-approval'
 import { codexFileChangeApprovalDetail } from './codex-file-change-approval-detail'
+import { readNonEmptyStringField as readString } from '../../../../shared/records/as-record'
 
 const APPROVAL_DECISION_LABELS: Record<CodexApprovalDecision, string> = {
   accept: 'Allow',
@@ -56,11 +57,6 @@ const PROMPT_OPTION_LIMITS = { inlineHeadBytes: 1024 }
 
 function readParams(params: unknown): Record<string, unknown> {
   return typeof params === 'object' && params !== null ? (params as Record<string, unknown>) : {}
-}
-
-function readString(source: Record<string, unknown>, key: string): string | null {
-  const value = source[key]
-  return typeof value === 'string' && value.length > 0 ? value : null
 }
 
 function boundNullablePromptText(value: string | null): string | null {

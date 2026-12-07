@@ -2,14 +2,12 @@
 // as its download starts, wherever the page's browser runs. Each host installs this once; its own
 // browser, if any, is the only adapter.
 import { folderWorkspaceKey } from '../../shared/workspace/identity/workspace-scope'
-import { setPageTextWithheld } from '../browser/agent-browser/agent-browser-withheld-page-text'
 import { setClientDownloadClaimant } from '../runtime/browser/downloads/client-download-claims'
 import type { MioRuntimeService } from '../runtime/mio-runtime'
 import { resolveGoogleConnect } from './google-connect-slot'
 import {
   googleSetupClientDownloadClaimant,
   googleSetupKeyDownloadClaim,
-  googleSetupWithholdsPageText,
   type GoogleSetupKeyDownloadDeps,
   type StandingDownloadClaimResolver
 } from './google-setup-key-download'
@@ -61,12 +59,9 @@ export function installGoogleSetupHostWatch(
   )
   setClientDownloadClaimant(googleSetupClientDownloadClaimant(deps))
   setOwnBrowserPageWorkspace(browser ? (id) => browser.getWorktreeIdForTab(id) ?? null : null)
-  // This host's own browser keeps Google's client page out of click effects.
-  setPageTextWithheld((page) => googleSetupWithholdsPageText(googleSetupRuns().list(), page))
   return () => {
     browser?.setStandingDownloadClaim(null)
     setClientDownloadClaimant(null)
     setOwnBrowserPageWorkspace(null)
-    setPageTextWithheld(null)
   }
 }

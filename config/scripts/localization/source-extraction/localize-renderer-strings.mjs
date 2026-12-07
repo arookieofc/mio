@@ -235,7 +235,7 @@ export async function main(root = process.cwd()) {
     count += await localizeFile(root, filePath, catalog)
   }
 
-  await fs.writeFile(catalogPath, `${JSON.stringify(catalog, null, 2)}\n`)
+  await fs.writeFile(catalogPath, `${JSON.stringify(catalog)}\n`)
   console.log(`Localized ${count} renderer string candidates.`)
   return 0
 }

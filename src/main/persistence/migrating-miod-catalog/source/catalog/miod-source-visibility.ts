@@ -59,16 +59,6 @@ export function hiddenRetainedSourceTargetIds(
     .map((target) => target.id)
 }
 
-/** Freeze fenced ssh: partitions: renderer saves could mutate in-flight source or strip retained rows after commit. */
-export function isFrozenMiodSourceSessionPartition(
-  store: Pick<Store, 'getSshTarget'>,
-  hostId: string | null | undefined
-): boolean {
-  const parsed = parseExecutionHostId(hostId)
-  const fence = parsed?.kind === 'ssh' ? store.getSshTarget(parsed.targetId)?.miodFence : undefined
-  return fence !== undefined && !fence.sourceChangedAt
-}
-
 export function visibleRepos(
   store: CatalogStore & Pick<Store, 'getSshTargets'>,
   getUserDataPath = appUserDataPath

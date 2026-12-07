@@ -1,5 +1,6 @@
 import { readFile, stat } from 'node:fs/promises'
 import * as path from 'node:path'
+import { refreshMapEntry } from '../../../../shared/collections/bounded-collection'
 import { resolveWorktreeHostPath } from '../../../../shared/git/metadata/git-metadata-path'
 import type { GitRuntimeOptions } from '../../command-runner/git-runtime-options'
 import { resolveGitCommonDir, resolveGitDir } from '../resolve-git-dir'
@@ -126,10 +127,8 @@ export async function rememberCommitPair<T>(
     return compute()
   }
   const key = JSON.stringify([scope, baseOid, headOid])
-  const cached = entries.get(key)
+  const cached = refreshMapEntry(entries, key)
   if (cached !== undefined) {
-    entries.delete(key)
-    entries.set(key, cached)
     return cached
   }
   const value = await compute()

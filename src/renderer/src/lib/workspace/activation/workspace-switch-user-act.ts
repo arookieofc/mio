@@ -37,11 +37,6 @@ export function noteUserWorkspaceSwitch(workspaceKey: string | null | undefined)
   }
 }
 
-/** Wall-clock time of the user's last switch to the workspace, if any. */
-export function lastUserWorkspaceSwitchAt(workspaceKey: string): number | undefined {
-  return switchesByWorkspace.get(workspaceKey)?.at
-}
-
 /** How recent a switch must be for the mounts it causes to count as that switch (`withinMs`). */
 export const WORKSPACE_SWITCH_MOUNT_WINDOW_MS = 10_000
 

@@ -50,19 +50,6 @@ export function journalDomainMessageEditHeld(
   )
 }
 
-export function journalDomainHeldMessageIds(
-  db: Database.Database,
-  target: Target,
-  now: number
-): string[] {
-  requireWallClock(now)
-  return db
-    .prepare(`SELECT lease.message_id ${LIVE_HOLDS}
-      GROUP BY lease.message_id ORDER BY MIN(lease.expires_at), lease.message_id`)
-    .all(target.sessionId, target.epoch, now)
-    .map((row) => String(row.message_id))
-}
-
 export function journalDomainEditLeaseDeadline(
   db: Database.Database,
   target: Target,

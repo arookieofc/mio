@@ -1,4 +1,5 @@
 // Omit only identities their complete locator rows regenerate; older builds can remint the same keys on downgrade.
+import { isRecord as isPlainRecord } from '../../../../shared/validation/is-record'
 import { isDeepStrictEqual } from 'node:util'
 import type { PersistedState } from '../../../../shared/mio-profiles/persisted-state-types'
 import type { WorktreeMeta } from '../../../../shared/worktree/meta-types'
@@ -12,10 +13,6 @@ export type WorktreeMetaAliasProjectionSource = Pick<
   PersistedState,
   'worktreeMeta' | 'worktreeIdentityAliases'
 >
-
-function isPlainRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-}
 
 /** Share reader/writer derivation; retained hostId/instanceId make default-field omission irrelevant. */
 function identityKeyDerivedFromLocatorRow(alias: string, locatorRow: unknown): string | undefined {

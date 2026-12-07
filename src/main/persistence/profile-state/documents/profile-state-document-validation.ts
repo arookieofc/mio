@@ -1,4 +1,7 @@
 import { createHash } from 'node:crypto'
+import { isRecord } from '../../../../shared/validation/is-record'
+
+export { isRecord }
 
 export type ProfileStateDocument = {
   domain: string
@@ -110,8 +113,4 @@ export function validateProfileStateDocumentRow(
     contentHash: row.content_hash,
     ...(options.retainParsedValue ? { value } : {})
   }
-}
-
-export function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
 }

@@ -23,51 +23,9 @@ const installedSessionStores = new WeakSet<SessionStore>()
 const installedLayoutApplies = new WeakSet<SessionStore>()
 const writeListenersByStore = new WeakMap<SessionStore, Set<WriteListener>>()
 
-/** Install before first graph subscription; direct and layout-command writes must notify main's post-commit merge. */
-export function announceSessionWrites(store: SessionStore & Pick<RuntimeStore, 'getRepos'>): void {
-  if (store.onWorkspaceSessionWritten) {
-    return
-  }
-  const listeners = new Set<WriteListener>()
-  writeListenersByStore.set(store, listeners)
-  const subscribe: SessionStore['onWorkspaceSessionWritten'] = (listener) => {
-    listeners.add(listener)
-    return () => {
-      listeners.delete(listener)
-    }
-  }
-  // Keep subscription non-enumerable so spread copies do not inherit another store's write listeners.
-  Object.defineProperty(store, 'onWorkspaceSessionWritten', {
-    value: subscribe,
-    configurable: true,
-    writable: true,
-    enumerable: false
-  })
-}
-
 function announceWrite(store: SessionStore, hostId: string | undefined): void {
   for (const listener of writeListenersByStore.get(store) ?? []) {
     listener(resolveHostId(hostId))
-  }
-}
-
-/** Drops the in-memory session bindPaneFirst gave a store shared across tests, so none leaks. */
-export function forgetInstalledPaneSession(
-  store: SessionStore & Pick<RuntimeStore, 'getRepos'>
-): void {
-  if (installedLayoutApplies.delete(store)) {
-    delete store.applyLayoutCommand
-  }
-  if (writeListenersByStore.delete(store)) {
-    delete store.onWorkspaceSessionWritten
-  }
-  if (!installedSessionStores.delete(store)) {
-    return
-  }
-  delete store.getWorkspaceSession
-  delete store.setWorkspaceSession
-  if (boundHostIdsByStore.delete(store)) {
-    delete store.getWorkspaceSessionHostIds
   }
 }
 
@@ -119,12 +77,4 @@ export function asProfileSessionStore(
     get: (host) => getWorkspaceSession(host) ?? getDefaultWorkspaceSession(),
     set: (session, host) => setWorkspaceSession(session, host)
   }
-}
-
-/** The session main's layout reads from the runtime's store, as bindPaneFirst left it. */
-export function boundSessionOf(
-  runtime: MioRuntimeService,
-  hostId = 'local'
-): WorkspaceSessionState {
-  return storeOf(runtime)?.getWorkspaceSession?.(hostId) ?? getDefaultWorkspaceSession()
 }

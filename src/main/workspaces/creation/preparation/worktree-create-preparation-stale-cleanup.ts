@@ -13,19 +13,11 @@ import {
   unlockPreparedWorktree
 } from '../../../git/worktrees/creation/worktree-create-preparation'
 import { retryPendingPreparationDiscards } from './worktree-preparation-discard-retry'
+import { processMayBeAlive as isProcessAlive } from '../../../../shared/process-observation/process-may-be-alive'
 
 const STALE_PREPARATION_CLEANUP_CONCURRENCY = 4
 
 const staleCleanupInFlight = new Map<string, { scanned: Promise<void>; settled: Promise<void> }>()
-
-function isProcessAlive(pid: number): boolean {
-  try {
-    process.kill(pid, 0)
-    return true
-  } catch (error) {
-    return (error as NodeJS.ErrnoException).code !== 'ESRCH'
-  }
-}
 
 export type PreparationOwnerProbe = {
   machineIdentity: () => string | null
@@ -125,11 +117,6 @@ export async function startStalePreparationCleanup(
       }
     })
   await scanned.catch(() => {})
-}
-
-/** Keeps repo maintenance paused through crash-recovery scanning and reclamation. */
-export function hasPendingStalePreparationCleanup(): boolean {
-  return staleCleanupInFlight.size > 0
 }
 
 export async function resetStalePreparationCleanupForTests(): Promise<void> {

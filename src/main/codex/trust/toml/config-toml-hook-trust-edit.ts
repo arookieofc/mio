@@ -29,6 +29,7 @@ import {
   isTomlStructuralLine,
   updateTomlLineScanState
 } from '../../configuration/toml/config-toml-line-scan'
+import { stripByteOrderMark as stripLeadingBom } from '../../../../shared/text/byte-order-mark'
 
 export function upsertHookTrustContent(
   existingContent: string,
@@ -314,8 +315,4 @@ function findHooksStateHeaders(content: string): {
     cursor = newlineIndex + 1
   }
   return { hasParent: false, firstChildOffset }
-}
-
-function stripLeadingBom(content: string): string {
-  return content.charCodeAt(0) === 0xfeff ? content.slice(1) : content
 }

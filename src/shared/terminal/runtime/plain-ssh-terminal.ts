@@ -1,14 +1,3 @@
-/** The plain SSH terminal's IPC contract: open by saved target id, then talk by session id. */
-export const PLAIN_SSH_TERMINAL_CHANNELS = {
-  open: 'plainSsh:open',
-  write: 'plainSsh:write',
-  resize: 'plainSsh:resize',
-  close: 'plainSsh:close',
-  /** Output the window has rendered, in UTF-16 units of `data`; ssh is paused while too much is unrendered. */
-  ack: 'plainSsh:ack',
-  event: 'plainSsh:event'
-} as const
-
 export type PlainSshTerminalOpenResult =
   | { ok: true; sessionId: string; label: string }
   /** `already-open`: another window holds this host's one session. */

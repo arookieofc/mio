@@ -1,5 +1,7 @@
 import { readdirSync, renameSync } from 'node:fs'
 import { basename, dirname, join } from 'node:path'
+import { isMissingPathError as isMissingFileError } from '../../../../../shared/filesystem/missing-path-error'
+export { isMissingFileError }
 
 // Corrupt registries may recover from backup; absence cannot justify a client erasing its key.
 function corruptCopyPrefix(registryPath: string): string {
@@ -27,8 +29,4 @@ export function quarantineCorruptRegistry(registryPath: string): boolean {
     }
     return false
   }
-}
-
-export function isMissingFileError(error: unknown): boolean {
-  return error instanceof Error && 'code' in error && error.code === 'ENOENT'
 }

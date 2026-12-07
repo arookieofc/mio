@@ -1,5 +1,7 @@
 import { realpath } from 'node:fs/promises'
 import type { ClaudeUsageAttributedTurn, ClaudeUsageParsedTurn } from './types'
+import { getLocalUsageDay } from '../usage/reporting/range-query/usage-calendar-range'
+import { getDefaultProjectLabel } from '../usage/worktree-attribution/usage-event-attribution'
 
 export type ClaudeUsageWorktreeRef = {
   repoId: string
@@ -14,17 +16,6 @@ const sortedWorktreeEntriesByLookup = new WeakMap<
   Map<string, ClaudeUsageWorktreeRef>,
   ClaudeUsageWorktreeEntry[]
 >()
-
-function getDefaultProjectLabel(cwd: string | null): string {
-  if (!cwd) {
-    return 'Unknown location'
-  }
-  const parts = cwd.replace(/\\/g, '/').split('/').filter(Boolean)
-  if (parts.length >= 2) {
-    return parts.slice(-2).join('/')
-  }
-  return parts.at(-1) ?? cwd
-}
 
 async function canonicalizePath(pathValue: string): Promise<string> {
   try {
@@ -79,17 +70,6 @@ function getSortedWorktreeEntries(
   return sorted
 }
 
-function localDayFromTimestamp(timestamp: string): string | null {
-  const parsed = new Date(timestamp)
-  if (Number.isNaN(parsed.getTime())) {
-    return null
-  }
-  const year = parsed.getFullYear()
-  const month = String(parsed.getMonth() + 1).padStart(2, '0')
-  const day = String(parsed.getDate()).padStart(2, '0')
-  return `${year}-${month}-${day}`
-}
-
 export async function buildWorktreeLookup(
   worktrees: ClaudeUsageWorktreeRef[]
 ): Promise<Map<string, ClaudeUsageWorktreeRef>> {
@@ -108,7 +88,7 @@ export async function attributeClaudeUsageTurns(
   const worktreeByCwd = new Map<string, ClaudeUsageWorktreeRef | null>()
 
   for (const turn of turns) {
-    const day = localDayFromTimestamp(turn.timestamp)
+    const day = getLocalUsageDay(turn.timestamp)
     if (!day) {
       continue
     }

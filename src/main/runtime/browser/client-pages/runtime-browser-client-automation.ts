@@ -4,6 +4,7 @@ import { actOnRuntimeBrowserInitialization } from './runtime-browser-page-initia
 import { isSameBrowserUrl } from '../../../../shared/browser/client-hosting/browser-expected-url'
 import type { BrowserExecutionHostKeyResolution } from './runtime-browser-client-page-adoption'
 import { BrowserClientAutomationMethod } from '../../../../shared/browser/client-hosting/browser-client-automation-protocol'
+import { isRecord } from '../../../../shared/validation/is-record'
 import { BrowserError } from '../../../browser/browser-error'
 import {
   browserClientPageRefusal,
@@ -188,8 +189,4 @@ async function toWorkspaceRelativeUploadParams(
 
 function realpathOrSelf(path: string): Promise<string> {
   return realpath(path).catch(() => path)
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return Boolean(value && typeof value === 'object' && !Array.isArray(value))
 }

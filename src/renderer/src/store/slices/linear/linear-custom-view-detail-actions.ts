@@ -1,33 +1,15 @@
-import type {
-  LinearCustomViewModel,
-  LinearCustomViewSummary
-} from '../../../../../shared/linear/project-types'
+import type { LinearCustomViewModel } from '../../../../../shared/linear/project-types'
 import type {
   LinearFetchOptions,
   LinearSlice,
   LinearSliceGet,
   LinearSliceSet
 } from './linear-slice-contract'
-import { isIntegrationCredentialDecryptionError } from '../../../../../shared/secure-storage/integration-credential-errors'
 import { linearGetCustomView } from '@/runtime/linear/runtime-linear-project-client'
-import {
-  evictStaleEntries,
-  isFresh,
-  linearCollectionCacheKey,
-  looksLikeAuthError,
-  shouldRefreshStatusAfterRead
-} from './linear-cache'
-import {
-  getLinearCacheGeneration,
-  getLinearMutationGeneration,
-  inflightCustomViewDetailRequests,
-  type InflightLinearDetailRequest
-} from './linear-slice-request-state'
-import {
-  canWriteLinearReadResult,
-  getLinearReadScope,
-  scopedLinearCacheKey
-} from './linear-slice-scope'
+import { evictStaleEntries, isFresh, linearCollectionCacheKey } from './linear-cache'
+import { inflightCustomViewDetailRequests } from './linear-slice-request-state'
+import { getLinearReadScope, scopedLinearCacheKey } from './linear-slice-scope'
+import { runLinearMetadataRead } from './linear-metadata-read'
 
 export function createLinearCustomViewDetailActions(
   set: LinearSliceSet,
@@ -41,7 +23,6 @@ export function createLinearCustomViewDetailActions(
       options?: LinearFetchOptions
     ) => {
       const scope = getLinearReadScope(get().settings, options?.sourceContext)
-      const { contextKey } = scope
       const cacheKey = scopedLinearCacheKey(
         scope,
         linearCollectionCacheKey(workspaceId, 'custom-view-detail', model, viewId)
@@ -51,90 +32,33 @@ export function createLinearCustomViewDetailActions(
         return cached.data
       }
 
-      const inflight = inflightCustomViewDetailRequests.get(cacheKey)
-      if (
-        inflight &&
-        inflight.contextKey === contextKey &&
-        inflight.mutationGeneration === getLinearMutationGeneration() &&
-        !options?.force
-      ) {
-        return inflight.promise
-      }
-
-      let entry: InflightLinearDetailRequest<LinearCustomViewSummary | null>
-      const requestCacheGeneration = getLinearCacheGeneration()
-      const requestMutationGeneration = getLinearMutationGeneration()
-      const promise = linearGetCustomView(scope.settings, viewId, model, workspaceId, {
-        force: options?.force
-      })
-        .then((view) => {
-          if (
-            inflightCustomViewDetailRequests.get(cacheKey) === entry &&
-            canWriteLinearReadResult(
-              contextKey,
-              requestCacheGeneration,
-              requestMutationGeneration,
-              get().settings,
-              scope.explicitSource
-            )
-          ) {
-            set((s) => ({
-              linearCustomViewDetailCache: evictStaleEntries({
-                ...s.linearCustomViewDetailCache,
-                [cacheKey]: { data: view, fetchedAt: Date.now() }
-              })
-            }))
-          }
-          return view
-        })
-        .catch((error) => {
-          console.warn('[linear] fetchLinearCustomView failed:', error)
-          if (
-            (isIntegrationCredentialDecryptionError(error) || looksLikeAuthError(error)) &&
-            canWriteLinearReadResult(
-              contextKey,
-              requestCacheGeneration,
-              requestMutationGeneration,
-              get().settings,
-              scope.explicitSource
-            )
-          ) {
-            void get().checkLinearConnection(true)
-          }
-          if (options?.force) {
-            throw error
-          }
-          const cachedResult = get().linearCustomViewDetailCache[cacheKey]
-          if (cachedResult) {
-            return cachedResult.data
+      return runLinearMetadataRead({
+        operation: 'fetchLinearCustomView',
+        get,
+        scope,
+        cacheKey,
+        workspaceId,
+        requests: inflightCustomViewDetailRequests,
+        force: options?.force,
+        dispatch: () =>
+          linearGetCustomView(scope.settings, viewId, model, workspaceId, {
+            force: options?.force
+          }),
+        publish: (view) =>
+          set((state) => ({
+            linearCustomViewDetailCache: evictStaleEntries({
+              ...state.linearCustomViewDetailCache,
+              [cacheKey]: { data: view, fetchedAt: Date.now() }
+            })
+          })),
+        fallback: (error) => {
+          const cached = options?.force ? undefined : get().linearCustomViewDetailCache[cacheKey]
+          if (cached) {
+            return cached.data
           }
           throw error
-        })
-        .finally(() => {
-          if (inflightCustomViewDetailRequests.get(cacheKey) === entry) {
-            inflightCustomViewDetailRequests.delete(cacheKey)
-          }
-          if (
-            shouldRefreshStatusAfterRead(workspaceId, get().linearStatus) &&
-            canWriteLinearReadResult(
-              contextKey,
-              requestCacheGeneration,
-              requestMutationGeneration,
-              get().settings,
-              scope.explicitSource
-            )
-          ) {
-            void get().checkLinearConnection(true)
-          }
-        })
-
-      entry = {
-        promise,
-        contextKey,
-        mutationGeneration: requestMutationGeneration
-      }
-      inflightCustomViewDetailRequests.set(cacheKey, entry)
-      return promise
+        }
+      })
     }
   }
 }

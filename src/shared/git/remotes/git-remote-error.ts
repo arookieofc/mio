@@ -115,7 +115,7 @@ function extractTailLine(message: string): string {
   return message
 }
 
-function* iterateLinesFromEnd(value: string): Generator<string> {
+export function* iterateLinesFromEnd(value: string): Generator<string> {
   let lineEnd = value.length
   let index = value.length - 1
 

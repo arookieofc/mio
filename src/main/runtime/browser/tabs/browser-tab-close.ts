@@ -1,4 +1,4 @@
-import { closeBrowserMemoryPage } from '../../../browser/guest-lifecycle/browser-page-memory'
+import { getBrowserPageIdleDiscard } from '../../../browser/guest-lifecycle/browser-page-idle-discard'
 import type { RuntimeBrowserTabQueries } from './browser-tab-queries'
 import {
   resolveClientPageToClose,
@@ -151,7 +151,7 @@ export class RuntimeBrowserTabClose {
     const win = authoritativeWindow ?? this.host.getAuthoritativeWindow()
     await closeBrowserTabInRenderer(win, tabId, worktreeId)
     if (tabId) {
-      closeBrowserMemoryPage(tabId)
+      getBrowserPageIdleDiscard().close(tabId)
     }
 
     return { closed: true }

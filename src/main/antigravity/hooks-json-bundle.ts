@@ -1,3 +1,4 @@
+import { isRecord } from '../../shared/validation/is-record'
 import {
   buildManagedCommandHook,
   MANAGED_HOOK_TIMEOUT_SECONDS,
@@ -15,10 +16,6 @@ import {
   ANTIGRAVITY_MANAGED_SCRIPT_FILE_NAMES,
   type AntigravityEvent
 } from './hook-events'
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-}
 
 export function getBundle(config: HooksConfig): Record<string, unknown> {
   const existing = config[ANTIGRAVITY_HOOK_BUNDLE_NAME]

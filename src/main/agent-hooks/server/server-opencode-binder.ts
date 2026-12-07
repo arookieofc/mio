@@ -7,6 +7,7 @@ import {
   runOpenCodeBinderRound,
   type BinderPaneSnapshot
 } from '../../opencode/session-correlation/opencode-session-binder'
+import { trimBoundedCollection } from '../../../shared/collections/bounded-collection'
 import type {
   BinderSessionRow,
   OpenCodeSessionCursor
@@ -144,13 +145,7 @@ export abstract class AgentHookServerOpenCodeBinder extends AgentHookServerPersi
         this.openCodeBinderParents.delete(session.id)
         this.openCodeBinderParents.set(session.id, session.parentId)
       }
-      while (this.openCodeBinderParents.size > OPENCODE_BINDER_PARENTS_MAX) {
-        const oldest = this.openCodeBinderParents.keys().next().value
-        if (oldest === undefined) {
-          break
-        }
-        this.openCodeBinderParents.delete(oldest)
-      }
+      trimBoundedCollection(this.openCodeBinderParents, OPENCODE_BINDER_PARENTS_MAX)
       const { ownerships } = runOpenCodeBinderRound({
         nowMs,
         sessions,

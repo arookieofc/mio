@@ -4,19 +4,14 @@ import {
   AgentJournalProducerLinkageFields,
   AgentJournalTurnScopeSchema
 } from '../../../../shared/agent-session/journal/agent-session-journal-schemas'
-import type { JournalRow } from './journal-row-schema'
+
 import {
   storedFailureFact,
   storedItemBody,
   storedMessageBody,
   storedProviderHandle
 } from './journal-storage-schema'
-import {
-  storageVerdict,
-  strictStorage,
-  type StorageDeclaresAll,
-  type UndeclaredStorageKeys
-} from './journal-storage-strict'
+import { storageVerdict, strictStorage } from './journal-storage-strict'
 
 // Every key an input row may hold. Only builds before outcome records wrote input rows, so a key
 // this build does not declare is refused before main's reader normalizes it away; values keep
@@ -188,7 +183,3 @@ const getSourceRow = (): z.ZodType => (sourceRowCache ??= strictStorage(sourceRo
 export function journalRowDeclaresMore(row: unknown, sourceAnnotations = false): boolean {
   return storageVerdict(sourceAnnotations ? getSourceRow() : getStrictRow(), row) === 'newer'
 }
-
-export type JournalRowsAreDeclared = StorageDeclaresAll<
-  UndeclaredStorageKeys<JournalRow, z.output<typeof sourceRowDeclaration>>
->

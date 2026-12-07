@@ -167,7 +167,7 @@ async function buildCurrentManifest() {
 }
 
 function serialized(value) {
-  return `${JSON.stringify(value, null, 2)}\n`
+  return `${JSON.stringify(value)}\n`
 }
 
 function textDigest(bytes) {

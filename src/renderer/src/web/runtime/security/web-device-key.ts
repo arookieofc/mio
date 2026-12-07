@@ -1,5 +1,6 @@
 import nacl from 'tweetnacl'
 import type { WebDeviceKeyRecord, WebDeviceKeyStore } from './web-device-key-store'
+import { encodeBase64Bytes as bytesToBase64 } from '@/lib/base64-bytes'
 
 /**
  * - persistent: a non-extractable Ed25519 key survives reloads.
@@ -90,12 +91,4 @@ export function createSessionDeviceSigningKey(): WebDeviceSigningKey {
     publicKeyB64: bytesToBase64(pair.publicKey),
     sign: async (message) => nacl.sign.detached(message, pair.secretKey)
   }
-}
-
-function bytesToBase64(bytes: Uint8Array): string {
-  let binary = ''
-  for (const byte of bytes) {
-    binary += String.fromCharCode(byte)
-  }
-  return btoa(binary)
 }

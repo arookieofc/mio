@@ -1,5 +1,3 @@
-import type { PluginMarketplaceInstaller } from './plugin-marketplace-installer'
-import { marketplaceInstallOf } from './plugin-marketplace-install-origin'
 import type { PluginMarketplaceSourceState } from './plugin-marketplace-projection'
 
 /** How long one update review's catalog refresh is reused by its other previews. */
@@ -67,27 +65,4 @@ export function sharedSourceRefresh(refresh: SourceRefresh): SharedSourceRefresh
     },
     { evict }
   )
-}
-
-/**
- * Re-fetches the catalog an installed plugin updates from, before its update preview. Why: a user
- * checking for updates must see releases published since the last fetch. A failed fetch keeps the
- * cached catalog, so offline still previews what it knows.
- */
-export async function refreshInstalledPluginCatalog(
-  services: {
-    installer: Pick<PluginMarketplaceInstaller, 'readInstallLockfile'>
-    marketplace: { refreshSourceShared: (sourceId: string) => Promise<unknown> }
-  },
-  pluginKey: string
-): Promise<void> {
-  try {
-    // Why the lock entry, not the cached listing: a snapshot that lost the listing is exactly the
-    // one a refresh would repair.
-    const lock = await services.installer.readInstallLockfile()
-    const installed = marketplaceInstallOf(lock.plugins[pluginKey] ?? null)
-    await (installed ? services.marketplace.refreshSourceShared(installed.sourceId) : null)
-  } catch (error) {
-    console.warn('[plugins] catalog refresh before update preview failed:', error)
-  }
 }

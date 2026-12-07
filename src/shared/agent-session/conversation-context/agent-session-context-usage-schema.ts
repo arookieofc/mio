@@ -60,8 +60,3 @@ export function isAdmissibleAgentSessionContextUsage(
 ): value is AgentSessionContextUsage {
   return AgentSessionContextUsageSchema.validate(value)
 }
-
-type Admits<T extends true> = T
-export type CanonicalContextUsageIsAdmissible = Admits<
-  AgentSessionContextUsage extends z.input<typeof AgentSessionContextUsageSchema> ? true : false
->

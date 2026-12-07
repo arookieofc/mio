@@ -1,4 +1,4 @@
-// Only publishers replace canonical entries they prove dead; see AGENTS.md for ownership rules.
+// Only publishers replace canonical entries they prove dead.
 import { randomBytes } from 'node:crypto'
 import { linkSync, lstatSync, renameSync, statSync, unlinkSync } from 'node:fs'
 import { dirname, join } from 'node:path'

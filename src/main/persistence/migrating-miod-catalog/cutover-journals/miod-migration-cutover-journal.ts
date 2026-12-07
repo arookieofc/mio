@@ -17,27 +17,13 @@ class MiodMigrationCutoverJournalUnreadableError extends Error {
   }
 }
 
-type JournalChangeListener = (userDataPath: string) => void
-let journalChangeListener: JournalChangeListener | null = null
-
-export function setMiodMigrationJournalChangeListener(
-  listener: JournalChangeListener | null
-): void {
-  journalChangeListener = listener
-}
-
 const journals = createMigrationJournalDirectory({
   directoryName: 'miod-migration-cutovers',
   // A manifest carries catalog rows and dormant session state, never scrollback bytes.
   maxFileBytes: 16 * 1024 * 1024,
   parse: parseMiodMigrationSourceCutover,
-  unreadable: (detail) => new MiodMigrationCutoverJournalUnreadableError(detail),
-  onChange: (userDataPath) => journalChangeListener?.(userDataPath)
+  unreadable: (detail) => new MiodMigrationCutoverJournalUnreadableError(detail)
 })
-
-export function miodMigrationCutoverJournalDirectory(userDataPath: string): string {
-  return journals.directory(userDataPath)
-}
 
 /** Never skip an unreadable or untrusted journal. */
 export function listMiodMigrationSourceCutovers(
@@ -91,16 +77,4 @@ export function writeMiodMigrationSourceCutover(
 
 export function removeMiodMigrationSourceCutover(userDataPath: string, migrationId: string): void {
   journals.remove(userDataPath, migrationId)
-}
-
-export function removeMiodMigrationJournalsForDestination(
-  userDataPath: string,
-  sshTargetId: string,
-  environmentId: string
-): void {
-  for (const cutover of listMiodMigrationSourceCutovers(userDataPath)) {
-    if (cutover.sshTargetId === sshTargetId && cutover.destinationEnvironmentId === environmentId) {
-      removeMiodMigrationSourceCutover(userDataPath, cutover.migrationId)
-    }
-  }
 }

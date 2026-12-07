@@ -7,11 +7,6 @@ let storeRef: Store | null = null
 // Warn once per session so missing cohort data has evidence without per-event stderr noise.
 let warnedThisSession = false
 
-export function initCohortClassifier(store: Store): void {
-  storeRef = store
-  warnedThisSession = false
-}
-
 export function getCohortAtEmit(): { nth_repo_added: number | undefined } {
   if (!storeRef) {
     warnOnce('store not initialized')
@@ -36,8 +31,4 @@ function warnOnce(reason: string): void {
 
 export function _setStoreForTests(store: Store | null): void {
   storeRef = store
-}
-
-export function _resetSessionWarnFlagForTests(): void {
-  warnedThisSession = false
 }

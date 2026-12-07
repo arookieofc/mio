@@ -3,22 +3,13 @@ import type { KeybindingContext } from '../../../../../shared/keybindings/types'
 import { useAppStore } from '../../../store/index'
 import { runtimeEnvironmentIdOrLocalUnlessTwin } from '@/lib/workspace/ownership/worktree-runtime-owner'
 import { isEditorTabContentType } from '@/store/slices/editor/tabs/editor-tab-content-type'
+import { setsEqual } from '../../../../../shared/collections/sets-equal'
 
 export const CLOSE_DIALOG_DEBOUNCE_MS = 200
 
 type TerminalStoreSnapshot = ReturnType<typeof useAppStore.getState>
 
-export function haveSameIdSet(left: ReadonlySet<string>, right: ReadonlySet<string>): boolean {
-  if (left.size !== right.size) {
-    return false
-  }
-  for (const id of left) {
-    if (!right.has(id)) {
-      return false
-    }
-  }
-  return true
-}
+export const haveSameIdSet = setsEqual
 
 function findActiveUnifiedTab(state: TerminalStoreSnapshot, worktreeId: string): Tab | null {
   const activeGroupId = state.activeGroupIdByWorktree[worktreeId]
@@ -57,16 +48,6 @@ export function isPinnedActiveEditorTab(
       (tab) =>
         tab.entityId === fileId && isEditorTabContentType(tab.contentType) && tab.isPinned === true
     ) ?? false
-  )
-}
-
-export function isPinnedEditorFileTab(
-  state: TerminalStoreSnapshot,
-  worktreeId: string,
-  fileId: string
-): boolean {
-  return (state.unifiedTabsByWorktree[worktreeId] ?? []).some(
-    (tab) => tab.entityId === fileId && isEditorTabContentType(tab.contentType) && tab.isPinned
   )
 }
 

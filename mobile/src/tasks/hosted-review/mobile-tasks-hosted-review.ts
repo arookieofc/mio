@@ -9,8 +9,7 @@ import type {
 import type {
   GitHubAssignableUser,
   GitHubPRReviewSummary,
-  GitHubPRReviewerRow,
-  GitHubWorkItem
+  GitHubPRReviewerRow
 } from '../mobile-tasks-provider-detail-types'
 import { GITHUB_PR_MERGE_METHOD_I18N_KEYS } from '../../../../src/shared/github/pull-requests/merge/pull-request-merge-methods'
 import type { Translate } from '../../i18n/mobile-i18n'
@@ -100,20 +99,6 @@ export function getGitHubReviewSummary(item: {
     return `${rows[0]!.login} - ${rows[0]!.stateLabel}`
   }
   return `${rows[0]!.login} +${rows.length - 1}`
-}
-
-export function formatGitHubPRDelta(item: GitHubWorkItem): string | null {
-  const parts: string[] = []
-  if (typeof item.additions === 'number') {
-    parts.push(`+${item.additions}`)
-  }
-  if (typeof item.deletions === 'number') {
-    parts.push(`-${item.deletions}`)
-  }
-  if (typeof item.changedFiles === 'number') {
-    parts.push(`${item.changedFiles} ${item.changedFiles === 1 ? 'file' : 'files'}`)
-  }
-  return parts.length > 0 ? parts.join(' ') : null
 }
 
 export function hostedBranchSummary(item: TaskItem): { head: string; base: string } | null {

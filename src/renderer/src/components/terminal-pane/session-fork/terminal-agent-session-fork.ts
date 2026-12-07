@@ -271,10 +271,3 @@ function notifyForkOpened(): void {
     )
   )
 }
-
-export async function forkAgentSessionFromPane(args: ForkAgentSessionFromPaneArgs): Promise<void> {
-  const fork = prepareAgentSessionForkFromPane(args)
-  if (fork) {
-    await startAgentSessionFork(fork)
-  }
-}

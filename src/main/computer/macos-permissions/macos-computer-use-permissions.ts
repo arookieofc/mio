@@ -7,9 +7,8 @@ import {
   COMPUTER_SCREEN_LOCKED_MESSAGE
 } from '../../../shared/computer/computer-use-runtime-types'
 import { isHostShuttingDown } from '../../startup/quit/host-shutdown-state'
-import { readMacosBundleId, resetMacosTccPermission } from '../../macos-permissions/macos-tcc-reset'
 import { resolveMacOSComputerUseAppPath } from '../macos-native/macos-native-provider-paths'
-import { resolveComputerUseHelperUnavailableReason } from './macos-computer-use-permission-status'
+
 import { computerUsePermissionStatusGate } from './macos-computer-use-permission-status-gate'
 import type {
   ComputerUsePermissionId,
@@ -17,8 +16,6 @@ import type {
   ComputerUsePermissionSetupResult,
   ComputerUsePermissionStatusResult
 } from '../../../shared/computer/computer-use-permissions-types'
-
-const DEFAULT_COMPUTER_USE_BUNDLE_ID = 'com.arookieofc.mio.computer-use'
 
 // One setup-helper spawn per 5s across every permission, on the monotonic clock; claimed synchronously.
 const SETUP_HELPER_LAUNCH_WINDOW_MS = 5_000
@@ -41,15 +38,6 @@ export function openComputerUsePermissions(
   options: { locale?: string; skipGranted?: boolean } = {}
 ): Promise<ComputerUsePermissionSetupResult> {
   return openComputerUsePermissionsAsync(permissionId, options, ++setupRequestSeq, setupGeneration)
-}
-
-function cancelPendingSetupLaunches(): void {
-  setupGeneration += 1
-  if (queuedSetupTimer) {
-    clearTimeout(queuedSetupTimer)
-    queuedSetupTimer = null
-  }
-  queuedSetupLaunch = null
 }
 
 const setupWindowOpensAt = (): number =>
@@ -248,62 +236,6 @@ async function openComputerUsePermissionsAsync(
   }
 }
 
-export function resetComputerUsePermissions(): Promise<ComputerUsePermissionResetResult> {
-  // Every click cancels older Opens, including when joining an active reset.
-  cancelPendingSetupLaunches()
-  if (resetInProgress) {
-    return resetInProgress
-  }
-  const reset = resetComputerUsePermissionsAsync().finally(() => {
-    if (resetInProgress === reset) {
-      resetInProgress = null
-    }
-  })
-  resetInProgress = reset
-  return reset
-}
-
-async function resetComputerUsePermissionsAsync(): Promise<ComputerUsePermissionResetResult> {
-  if (process.platform !== 'darwin') {
-    return {
-      platform: process.platform,
-      helperAppPath: null,
-      helperUnavailableReason: null,
-      bundleId: null,
-      permissions: [
-        { id: 'accessibility', status: 'unsupported' },
-        { id: 'screenshots', status: 'unsupported' }
-      ]
-    }
-  }
-
-  const helperAppPath = resolveMacOSComputerUseAppPath()
-  if (!helperAppPath) {
-    throw new RuntimeClientError('accessibility_error', 'Mio Computer Use.app was not found')
-  }
-
-  const unavailableReason = resolveComputerUseHelperUnavailableReason()
-  if (unavailableReason) {
-    throw new RuntimeClientError('accessibility_error', unavailableReason)
-  }
-
-  const bundleId = (await readMacosBundleId(helperAppPath)) ?? DEFAULT_COMPUTER_USE_BUNDLE_ID
-  await setupLaunchInFlight?.done.catch(() => {})
-  await closeExistingPermissionHelpers()
-  try {
-    await resetTccPermission('Accessibility', bundleId)
-    await resetTccPermission('ScreenCapture', bundleId)
-  } finally {
-    // Even a partial reset may have revoked grants; never serve the pre-reset snapshot again.
-    computerUsePermissionStatusGate.invalidate()
-  }
-
-  return {
-    ...(await computerUsePermissionStatusGate.read()),
-    bundleId
-  }
-}
-
 async function closeExistingPermissionHelpers(): Promise<void> {
   // Preserve concurrent status probes when replacing permission-setup helpers.
   const setupHelperPatterns = [
@@ -318,17 +250,6 @@ async function closeExistingPermissionHelpers(): Promise<void> {
       timeoutMs: null,
       stdio: 'ignore'
     }).catch(() => undefined)
-  }
-}
-
-async function resetTccPermission(service: string, bundleId: string): Promise<void> {
-  // TCC grants survive uninstall; explicitly reset the helper's stable bundle identity.
-  const result = await resetMacosTccPermission(service, bundleId)
-  if (!result.ok) {
-    throw new RuntimeClientError(
-      'accessibility_error',
-      `Could not reset ${service}: ${result.detail}`
-    )
   }
 }
 

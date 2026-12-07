@@ -48,7 +48,7 @@ export async function repairLocale(root, locale) {
   const catalogRepairs = repairCatalog(enCatalog, localeCatalog, locale)
   const cacheRepairs = repairCacheMap(cache, locale)
 
-  await fs.writeFile(localePath, `${JSON.stringify(localeCatalog, null, 2)}\n`, 'utf8')
+  await fs.writeFile(localePath, `${JSON.stringify(localeCatalog)}\n`, 'utf8')
   await saveCache(cachePath, cache)
 
   console.log(`Repaired ${locale}.json (${catalogRepairs} leaf updates)`)

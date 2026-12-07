@@ -38,13 +38,3 @@ export function isRasterImagePath(filePath: string): boolean {
   const preview = filePreviewForPath(filePath)
   return preview?.kind === 'image' && isKnownRasterImageMimeType(preview.mimeType)
 }
-
-/** Audio and video always stream by range; their players can't take base64. */
-export function streamsPreviewByRange(preview: FilePreview | null): boolean {
-  return preview?.kind === 'audio' || preview?.kind === 'video'
-}
-
-/** Images and PDFs read a URL when their viewer asks, and base64 elsewhere (diffs, the web client). */
-export function isDocumentPreview(preview: FilePreview | null): boolean {
-  return preview?.kind === 'image' || preview?.kind === 'pdf'
-}

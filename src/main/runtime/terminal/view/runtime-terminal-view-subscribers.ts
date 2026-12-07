@@ -1,3 +1,5 @@
+import { createRelease } from '../../../../shared/callbacks/create-release'
+
 type RuntimeTerminalViewSubscriberDependencies = {
   notifyPresenceChanged: (ptyId: string) => void
   hasMobileSubscribers: (ptyId: string) => boolean
@@ -54,7 +56,7 @@ export class RuntimeTerminalViewSubscribers {
     }
     this.deps.ensureProviderAttach(ptyId)
     this.deps.notifyPresenceChanged(ptyId)
-    return this.releaseOnce(() => {
+    return createRelease(() => {
       this.decrement(this.remoteCounts, ptyId)
       const blindViews = this.respawnBlindViews.get(ptyId)
       if (blindView && blindViews?.delete(blindView) && blindViews.size === 0) {
@@ -100,7 +102,7 @@ export class RuntimeTerminalViewSubscribers {
   registerRaw(ptyId: string): () => void {
     this.rawCounts.set(ptyId, (this.rawCounts.get(ptyId) ?? 0) + 1)
     this.deps.notifyPresenceChanged(ptyId)
-    return this.releaseOnce(() => {
+    return createRelease(() => {
       this.decrement(this.rawCounts, ptyId)
       this.deps.notifyPresenceChanged(ptyId)
     })
@@ -135,17 +137,6 @@ export class RuntimeTerminalViewSubscribers {
       counts.delete(ptyId)
     } else {
       counts.set(ptyId, next)
-    }
-  }
-
-  private releaseOnce(release: () => void): () => void {
-    let released = false
-    return () => {
-      if (released) {
-        return
-      }
-      released = true
-      release()
     }
   }
 }

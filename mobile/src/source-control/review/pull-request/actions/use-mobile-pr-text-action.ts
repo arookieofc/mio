@@ -1,4 +1,5 @@
-import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useMemo, useRef, useState } from 'react'
+import { useLatestLayoutRefAlways } from '../../../../hooks/use-latest-ref'
 import type { QueryClient, QueryKey } from '@tanstack/react-query'
 import { githubRepoIdentityKey } from '../../../../../../src/shared/github/repositories/repository-identity-key'
 import type { ConnectionState } from '../../../../transport/connection/connection-state'
@@ -105,10 +106,7 @@ export function useMobilePrTextAction(input: PrTextActionInput) {
   const [ownership] = useState(createPrTextEditOwnership)
   // A write that settles after the view moved to another PR must not show its error there.
   const identity = `${prNumber}:${prRepo ? githubRepoIdentityKey(prRepo) : ''}`
-  const identityRef = useRef(identity)
-  useLayoutEffect(() => {
-    identityRef.current = identity
-  })
+  const identityRef = useLatestLayoutRefAlways(identity)
   const { mutate, blockedOffline } = useHostMutation(prTextWrite, { hostId, client })
   const ready = client !== null && connState === 'connected' && !blockedOffline
   const keys = useMemo(() => prQueryKeys(queries), [queries])
@@ -183,5 +181,3 @@ export function useMobilePrTextAction(input: PrTextActionInput) {
     save
   }
 }
-
-export type MobilePrTextAction = ReturnType<typeof useMobilePrTextAction>

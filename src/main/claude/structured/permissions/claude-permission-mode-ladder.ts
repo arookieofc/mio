@@ -1,6 +1,7 @@
 // Writes a Claude permission mode, falling back where Claude refuses Full access or Approve for
 // me, and records what Claude accepted or refused for its process.
 
+import { isRecord } from '../../../../shared/validation/is-record'
 import type { PermissionMode } from '@anthropic-ai/claude-agent-sdk'
 import { claudePermissionPickHolds, recordClaudeBuildMode } from './claude-permission-picks'
 import type {
@@ -19,10 +20,6 @@ import {
   claudeOwesFullAccessFallback,
   type ClaudeBypassFacts
 } from './claude-full-access-refusal'
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-}
 
 function causeField(error: unknown, field: string): unknown {
   const cause: unknown = error instanceof Error ? error.cause : undefined

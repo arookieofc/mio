@@ -1,4 +1,7 @@
-import { highestUsageKey } from '../usage/rollups/highest-usage-key'
+import {
+  buildUsageTopKeys,
+  countUsageBreakdownSessions
+} from '../usage/rollups/usage-token-rollups'
 import type {
   ClaudeUsageBreakdownKind,
   ClaudeUsageBreakdownRow,
@@ -26,8 +29,6 @@ export function buildSummary(
   let cacheWriteTokens = 0
   let turns = 0
   let zeroCacheReadTurns = 0
-  const byModel = new Map<string, number>()
-  const byProject = new Map<string, number>()
   let estimatedCostUsd = 0
   let hasAnyBillableCost = false
   let hasUnpricedModels = false
@@ -39,12 +40,6 @@ export function buildSummary(
     cacheWriteTokens += row.cacheWriteTokens
     turns += row.turnCount
     zeroCacheReadTurns += row.zeroCacheReadTurnCount
-    const modelKey = row.model ?? 'Unknown model'
-    byModel.set(modelKey, (byModel.get(modelKey) ?? 0) + row.inputTokens + row.outputTokens)
-    byProject.set(
-      row.projectLabel,
-      (byProject.get(row.projectLabel) ?? 0) + row.inputTokens + row.outputTokens
-    )
     const cost = estimateCostUsd(row.model, row)
     if (cost !== null) {
       hasAnyBillableCost = true
@@ -54,8 +49,10 @@ export function buildSummary(
     }
   }
 
-  const topModel = highestUsageKey(byModel)
-  const topProject = highestUsageKey(byProject)
+  const { topModel, topProject } = buildUsageTopKeys(
+    filteredDaily,
+    (row) => row.inputTokens + row.outputTokens
+  )
 
   return {
     scope,
@@ -136,30 +133,17 @@ export function buildBreakdown(
     rows.set(key, existing)
   }
 
-  for (const session of filteredSessions) {
-    if (kind === 'model') {
-      const key = session.model ?? 'unknown'
-      const row = rows.get(key)
-      if (row) {
-        row.sessions++
-      }
-      continue
-    }
-    const matchingLocations = session.locationBreakdown.filter((entry) =>
-      scope === 'all' ? true : entry.worktreeId !== null
-    )
-    const seen = new Set<string>()
-    for (const location of matchingLocations) {
-      if (seen.has(location.locationKey)) {
-        continue
-      }
-      seen.add(location.locationKey)
-      const row = rows.get(location.locationKey)
-      if (row) {
-        row.sessions++
-      }
-    }
-  }
+  countUsageBreakdownSessions(
+    rows,
+    filteredSessions,
+    (session) =>
+      kind === 'model'
+        ? [session.model ?? 'unknown']
+        : session.locationBreakdown
+            .filter((entry) => scope === 'all' || entry.worktreeId !== null)
+            .map((entry) => entry.locationKey),
+    true
+  )
 
   for (const row of rows.values()) {
     if (kind === 'model') {

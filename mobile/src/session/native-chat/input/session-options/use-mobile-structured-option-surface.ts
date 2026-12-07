@@ -1,4 +1,5 @@
-import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
+import { useLatestLayoutRef } from '../../../../hooks/use-latest-ref'
 import type {
   SessionOptionDescriptor,
   SessionOptionsSurface,
@@ -14,10 +15,7 @@ export function useMobileStructuredOptionSurface(args: {
 }) {
   const { admits, optionSnapshot, readOptionSnapshot, setStructuredOption, demandModelCatalog } =
     args
-  const snapshotRef = useRef(readOptionSnapshot)
-  useLayoutEffect(() => {
-    snapshotRef.current = readOptionSnapshot
-  }, [readOptionSnapshot])
+  const snapshotRef = useLatestLayoutRef(readOptionSnapshot)
   const [optionPickerRequest, setOptionPickerRequest] = useState<{
     id: string
     sequence: number

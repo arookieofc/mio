@@ -1,3 +1,5 @@
+import { createListenerSubscription } from '../../../../../src/shared/events/listener-set'
+
 /**
  * Shell to page, a frame: the app is leaving the foreground. iOS sends a page `visibilitychange`
  * only once the app reaches the background, and a swipe-kill from the app switcher can stop it
@@ -10,10 +12,7 @@ export const BRIDGE_APP_INACTIVE_FRAME = 'appInactive'
 const listeners = new Set<() => void>()
 
 /** Page side: runs `listener` each time the shell says the app is leaving the foreground. */
-export function onPageAppInactive(listener: () => void): () => void {
-  listeners.add(listener)
-  return () => listeners.delete(listener)
-}
+export const onPageAppInactive = createListenerSubscription(listeners)
 
 export function emitPageAppInactive(): void {
   for (const listener of listeners) {

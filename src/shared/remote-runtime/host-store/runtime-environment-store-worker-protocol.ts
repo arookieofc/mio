@@ -8,180 +8,52 @@ import type * as core4 from './runtime-environment-resume-pairing-operations'
 import type * as core5 from './runtime-environment-store-records'
 import type * as core6 from './wsl-host-deployment-store'
 
-export type EnvironmentStoreCommand =
-  | { operation: 'listEnvironments'; args: Parameters<typeof core0.listEnvironments> }
-  | {
-      operation: 'addEnvironmentFromPairingCode'
-      args: Parameters<typeof core0.addEnvironmentFromPairingCode>
-    }
-  | {
-      operation: 'addOrUpdateEnvironmentFromPairingCode'
-      args: Parameters<typeof core0.addOrUpdateEnvironmentFromPairingCode>
-    }
-  | { operation: 'parseRemotePairingCode'; args: Parameters<typeof core0.parseRemotePairingCode> }
-  | { operation: 'removeEnvironment'; args: Parameters<typeof core0.removeEnvironment> }
-  | {
-      operation: 'updateEnvironmentFromPairingCode'
-      args: Parameters<typeof core0.updateEnvironmentFromPairingCode>
-    }
-  | {
-      operation: 'replaceEnvironmentPairing'
-      args: Parameters<typeof core0.replaceEnvironmentPairing>
-    }
-  | { operation: 'resolveEnvironment'; args: Parameters<typeof core0.resolveEnvironment> }
-  | {
-      operation: 'resolveEnvironmentPairingOffer'
-      args: Parameters<typeof core0.resolveEnvironmentPairingOffer>
-    }
-  | { operation: 'markEnvironmentUsed'; args: Parameters<typeof core0.markEnvironmentUsed> }
-  | {
-      operation: 'addManagedMiodEnvironment'
-      args: Parameters<typeof core1.addManagedMiodEnvironment>
-    }
-  | {
-      operation: 'removeManagedMiodEnvironment'
-      args: Parameters<typeof core1.removeManagedMiodEnvironment>
-    }
-  | {
-      operation: 'refreshManagedMiodPairing'
-      args: Parameters<typeof core1.refreshManagedMiodPairing>
-    }
-  | {
-      operation: 'moveManagedMiodLocalPort'
-      args: Parameters<typeof core1.moveManagedMiodLocalPort>
-    }
-  | {
-      operation: 'recordManagedMiodMigration'
-      args: Parameters<typeof core1.recordManagedMiodMigration>
-    }
-  | {
-      operation: 'prepareRuntimeEnvironmentSshAccessLink'
-      args: Parameters<typeof core2.prepareRuntimeEnvironmentSshAccessLink>
-    }
-  | {
-      operation: 'linkVerifiedRuntimeEnvironmentSshAccess'
-      args: Parameters<typeof core2.linkVerifiedRuntimeEnvironmentSshAccess>
-    }
-  | {
-      operation: 'prepareRuntimeEnvironmentSshAccessUnlink'
-      args: Parameters<typeof core2.prepareRuntimeEnvironmentSshAccessUnlink>
-    }
-  | {
-      operation: 'completeRuntimeEnvironmentSshAccessUnlink'
-      args: Parameters<typeof core2.completeRuntimeEnvironmentSshAccessUnlink>
-    }
-  | {
-      operation: 'cancelRuntimeEnvironmentSshAccessLink'
-      args: Parameters<typeof core2.cancelRuntimeEnvironmentSshAccessLink>
-    }
-  | { operation: 'findWslHostDeployment'; args: Parameters<typeof core3.findWslHostDeployment> }
-  | { operation: 'addWslHostEnvironment'; args: Parameters<typeof core3.addWslHostEnvironment> }
-  | { operation: 'refreshWslHostPairing'; args: Parameters<typeof core3.refreshWslHostPairing> }
-  | {
-      operation: 'reconcileWslHostBridgePorts'
-      args: Parameters<typeof core3.reconcileWslHostBridgePorts>
-    }
-  | { operation: 'setWslHostPendingStop'; args: Parameters<typeof core3.setWslHostPendingStop> }
-  | {
-      operation: 'removeWslHostEnvironment'
-      args: Parameters<typeof core3.removeWslHostEnvironment>
-    }
-  | {
-      operation: 'refreshEnvironmentFromResumePairingCode'
-      args: Parameters<typeof core4.refreshEnvironmentFromResumePairingCode>
-    }
-  | {
-      operation: 'readEnvironmentStoreRecords'
-      args: Parameters<typeof core5.readEnvironmentStoreRecords>
-    }
-  | { operation: 'readWslHostDeployments'; args: Parameters<typeof core6.readWslHostDeployments> }
-export type EnvironmentStoreSuccess =
-  | { operation: 'listEnvironments'; value: ReturnType<typeof core0.listEnvironments> }
-  | {
-      operation: 'addEnvironmentFromPairingCode'
-      value: ReturnType<typeof core0.addEnvironmentFromPairingCode>
-    }
-  | {
-      operation: 'addOrUpdateEnvironmentFromPairingCode'
-      value: ReturnType<typeof core0.addOrUpdateEnvironmentFromPairingCode>
-    }
-  | { operation: 'parseRemotePairingCode'; value: ReturnType<typeof core0.parseRemotePairingCode> }
-  | { operation: 'removeEnvironment'; value: ReturnType<typeof core0.removeEnvironment> }
-  | {
-      operation: 'updateEnvironmentFromPairingCode'
-      value: ReturnType<typeof core0.updateEnvironmentFromPairingCode>
-    }
-  | {
-      operation: 'replaceEnvironmentPairing'
-      value: ReturnType<typeof core0.replaceEnvironmentPairing>
-    }
-  | { operation: 'resolveEnvironment'; value: ReturnType<typeof core0.resolveEnvironment> }
-  | {
-      operation: 'resolveEnvironmentPairingOffer'
-      value: ReturnType<typeof core0.resolveEnvironmentPairingOffer>
-    }
-  | { operation: 'markEnvironmentUsed'; value: ReturnType<typeof core0.markEnvironmentUsed> }
-  | {
-      operation: 'addManagedMiodEnvironment'
-      value: ReturnType<typeof core1.addManagedMiodEnvironment>
-    }
-  | {
-      operation: 'removeManagedMiodEnvironment'
-      value: ReturnType<typeof core1.removeManagedMiodEnvironment>
-    }
-  | {
-      operation: 'refreshManagedMiodPairing'
-      value: ReturnType<typeof core1.refreshManagedMiodPairing>
-    }
-  | {
-      operation: 'moveManagedMiodLocalPort'
-      value: ReturnType<typeof core1.moveManagedMiodLocalPort>
-    }
-  | {
-      operation: 'recordManagedMiodMigration'
-      value: ReturnType<typeof core1.recordManagedMiodMigration>
-    }
-  | {
-      operation: 'prepareRuntimeEnvironmentSshAccessLink'
-      value: ReturnType<typeof core2.prepareRuntimeEnvironmentSshAccessLink>
-    }
-  | {
-      operation: 'linkVerifiedRuntimeEnvironmentSshAccess'
-      value: ReturnType<typeof core2.linkVerifiedRuntimeEnvironmentSshAccess>
-    }
-  | {
-      operation: 'prepareRuntimeEnvironmentSshAccessUnlink'
-      value: ReturnType<typeof core2.prepareRuntimeEnvironmentSshAccessUnlink>
-    }
-  | {
-      operation: 'completeRuntimeEnvironmentSshAccessUnlink'
-      value: ReturnType<typeof core2.completeRuntimeEnvironmentSshAccessUnlink>
-    }
-  | {
-      operation: 'cancelRuntimeEnvironmentSshAccessLink'
-      value: ReturnType<typeof core2.cancelRuntimeEnvironmentSshAccessLink>
-    }
-  | { operation: 'findWslHostDeployment'; value: ReturnType<typeof core3.findWslHostDeployment> }
-  | { operation: 'addWslHostEnvironment'; value: ReturnType<typeof core3.addWslHostEnvironment> }
-  | { operation: 'refreshWslHostPairing'; value: ReturnType<typeof core3.refreshWslHostPairing> }
-  | {
-      operation: 'reconcileWslHostBridgePorts'
-      value: ReturnType<typeof core3.reconcileWslHostBridgePorts>
-    }
-  | { operation: 'setWslHostPendingStop'; value: ReturnType<typeof core3.setWslHostPendingStop> }
-  | {
-      operation: 'removeWslHostEnvironment'
-      value: ReturnType<typeof core3.removeWslHostEnvironment>
-    }
-  | {
-      operation: 'refreshEnvironmentFromResumePairingCode'
-      value: ReturnType<typeof core4.refreshEnvironmentFromResumePairingCode>
-    }
-  | {
-      operation: 'readEnvironmentStoreRecords'
-      value: ReturnType<typeof core5.readEnvironmentStoreRecords>
-    }
-  | { operation: 'readWslHostDeployments'; value: ReturnType<typeof core6.readWslHostDeployments> }
+export type EnvironmentStoreOperations = {
+  listEnvironments: typeof core0.listEnvironments
+  addEnvironmentFromPairingCode: typeof core0.addEnvironmentFromPairingCode
+  addOrUpdateEnvironmentFromPairingCode: typeof core0.addOrUpdateEnvironmentFromPairingCode
+  parseRemotePairingCode: typeof core0.parseRemotePairingCode
+  removeEnvironment: typeof core0.removeEnvironment
+  updateEnvironmentFromPairingCode: typeof core0.updateEnvironmentFromPairingCode
+  replaceEnvironmentPairing: typeof core0.replaceEnvironmentPairing
+  resolveEnvironment: typeof core0.resolveEnvironment
+  resolveEnvironmentPairingOffer: typeof core0.resolveEnvironmentPairingOffer
+  markEnvironmentUsed: typeof core0.markEnvironmentUsed
+  addManagedMiodEnvironment: typeof core1.addManagedMiodEnvironment
+  removeManagedMiodEnvironment: typeof core1.removeManagedMiodEnvironment
+  refreshManagedMiodPairing: typeof core1.refreshManagedMiodPairing
+  moveManagedMiodLocalPort: typeof core1.moveManagedMiodLocalPort
+  recordManagedMiodMigration: typeof core1.recordManagedMiodMigration
+  prepareRuntimeEnvironmentSshAccessLink: typeof core2.prepareRuntimeEnvironmentSshAccessLink
+  linkVerifiedRuntimeEnvironmentSshAccess: typeof core2.linkVerifiedRuntimeEnvironmentSshAccess
+  prepareRuntimeEnvironmentSshAccessUnlink: typeof core2.prepareRuntimeEnvironmentSshAccessUnlink
+  completeRuntimeEnvironmentSshAccessUnlink: typeof core2.completeRuntimeEnvironmentSshAccessUnlink
+  cancelRuntimeEnvironmentSshAccessLink: typeof core2.cancelRuntimeEnvironmentSshAccessLink
+  findWslHostDeployment: typeof core3.findWslHostDeployment
+  addWslHostEnvironment: typeof core3.addWslHostEnvironment
+  refreshWslHostPairing: typeof core3.refreshWslHostPairing
+  reconcileWslHostBridgePorts: typeof core3.reconcileWslHostBridgePorts
+  setWslHostPendingStop: typeof core3.setWslHostPendingStop
+  removeWslHostEnvironment: typeof core3.removeWslHostEnvironment
+  refreshEnvironmentFromResumePairingCode: typeof core4.refreshEnvironmentFromResumePairingCode
+  readEnvironmentStoreRecords: typeof core5.readEnvironmentStoreRecords
+  readWslHostDeployments: typeof core6.readWslHostDeployments
+}
+
+export type EnvironmentStoreCommand = {
+  [Operation in keyof EnvironmentStoreOperations]: {
+    operation: Operation
+    args: Parameters<EnvironmentStoreOperations[Operation]>
+  }
+}[keyof EnvironmentStoreOperations]
+
+export type EnvironmentStoreSuccess = {
+  [Operation in keyof EnvironmentStoreOperations]: {
+    operation: Operation
+    value: ReturnType<EnvironmentStoreOperations[Operation]>
+  }
+}[keyof EnvironmentStoreOperations]
+
 export type EnvironmentStoreRequest = {
   id: number
   servingWsl: boolean

@@ -11,7 +11,3 @@ export const DIAGNOSTICS_BUNDLE_FAILURE_COPY = {
 } as const
 
 export type DiagnosticsBundleFailureCode = keyof typeof DIAGNOSTICS_BUNDLE_FAILURE_COPY
-
-export function diagnosticsBundleFailure(code: DiagnosticsBundleFailureCode): Error {
-  return new Error(DIAGNOSTICS_BUNDLE_FAILURE_COPY[code])
-}

@@ -3,6 +3,7 @@
 // desktop's runtime-host-account-sign-in-client, on the same shared run, which keeps asking while the
 // phone is away on that page.
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { useLatestRefAlways } from '../../hooks/use-latest-ref'
 import { HostAccountSignInRun } from '../../../../src/shared/agent-accounts/host-account-sign-in-run'
 import type { HostAccountSignInProvider } from '../../../../src/shared/agent-accounts/host-account-sign-in-types'
 import type { RpcClient } from '../../transport/rpc/rpc-client-contract'
@@ -56,10 +57,7 @@ export function useHostAccountSignIn(
   const runRef = useRef<Run | null>(null)
   // A lookup that answers after the screen closed must not start a sign-in nothing can cancel.
   const mounted = useRef(false)
-  const signedIn = useRef(onSignedIn)
-  useEffect(() => {
-    signedIn.current = onSignedIn
-  })
+  const signedIn = useLatestRefAlways(onSignedIn)
 
   const start = useCallback(
     (next: HostAccountSignInTarget) => {

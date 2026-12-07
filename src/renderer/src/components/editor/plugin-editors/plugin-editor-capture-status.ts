@@ -1,3 +1,4 @@
+import { createListenerSubscription } from '../../../../../shared/events/listener-set'
 import { useCallback, useEffect } from 'react'
 import { usePluginViewCaptureStore } from '@/store/plugins/capture/plugin-view-capture'
 
@@ -31,10 +32,7 @@ export function pluginEditmioptureStatus(fileId: string): PluginEditmioptureStat
   return statuses.get(fileId) ?? null
 }
 
-export function subscribePluginEditmiopture(listener: () => void): () => void {
-  listeners.add(listener)
-  return () => listeners.delete(listener)
-}
+export const subscribePluginEditmiopture = createListenerSubscription(listeners)
 
 /** Reports one editor frame's state while it is mounted; returns the host's progress callback. */
 export function usePluginEditmioptureReport(

@@ -8,12 +8,6 @@ import {
 
 export type BrowserTabCreatePlacementKind = 'client' | 'offscreen' | 'renderer'
 
-export const BROWSER_TAB_CREATE_PLACEMENT_KINDS = [
-  'client',
-  'offscreen',
-  'renderer'
-] as const satisfies readonly BrowserTabCreatePlacementKind[]
-
 type BrowserTabCreatePublicationBridge = Pick<
   AgentBrowserBridge,
   'getRegisteredTabs' | 'setActiveTab'
@@ -127,11 +121,6 @@ export function browserTabCreateClientPageStartsActive(activate: boolean | undef
 
 /** bridge covers renderer/offscreen, whose bridge already updates its own active state. */
 export type BrowserTabSwitchPlacementKind = 'client' | 'bridge'
-
-export const BROWSER_TAB_SWITCH_PLACEMENT_KINDS = [
-  'client',
-  'bridge'
-] as const satisfies readonly BrowserTabSwitchPlacementKind[]
 
 export type BrowserTabSwitchPublication = {
   placementKind: BrowserTabSwitchPlacementKind

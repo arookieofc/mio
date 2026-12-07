@@ -1,5 +1,11 @@
 import type { ExecutionHostId } from '../../../shared/execution-host/execution-host'
 import { hostedReviewSshConnectionId } from '../../source-control/hosted-review-execution-host'
+import {
+  hostedReviewAlreadyExists,
+  hostedReviewUnconfirmed,
+  settleHostedReviewCreation,
+  settleHostedReviewCreationError
+} from '../../source-control/hosted-review-creation-settlement'
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import type {
@@ -54,20 +60,10 @@ function classifyCreateMRError(error: unknown): CreateHostedReviewResult {
     }
   }
   if (lower.includes('already exists') || lower.includes('merge request already exists')) {
-    return {
-      ok: false,
-      code: 'already_exists',
-      error: 'A merge request already exists for this branch.',
-      reason: 'existing_review'
-    }
+    return hostedReviewAlreadyExists('merge-request')
   }
   if (lower.includes('timed out') || lower.includes('timeout')) {
-    return {
-      ok: false,
-      code: 'unknown_completion',
-      error: 'MR creation may have completed. Refreshing branch review state...',
-      reason: 'creation_unconfirmed'
-    }
+    return hostedReviewUnconfirmed('merge-request')
   }
   if (lower.includes('validation failed') || lower.includes('http 422')) {
     return {
@@ -191,6 +187,10 @@ export async function createGitLabMergeRequest(
     if (input.draft) {
       createArgs.push('--draft')
     }
+    const findExisting = () =>
+      head
+        ? findOpenMRByHeadBase({ repoPath, projectRef, head, base, connectionId, options })
+        : Promise.resolve(null)
     try {
       const { stdout } = await glabExecFileAsync(createArgs, {
         ...glabRepoExecOptions(repoPath, connectionId),
@@ -200,54 +200,13 @@ export async function createGitLabMergeRequest(
         idempotent: false
       })
       const created = parseMergeRequestPayload(stdout)
-      if (created) {
-        return { ok: true, ...created }
-      }
-      const found = head
-        ? await findOpenMRByHeadBase({
-            repoPath,
-            projectRef,
-            head,
-            base,
-            connectionId,
-            options
-          }).catch(() => null)
-        : null
-      if (found) {
-        return { ok: true, ...found }
-      }
-      return {
-        ok: false,
-        code: 'unknown_completion',
-        error: 'MR creation may have completed. Refreshing branch review state...',
-        reason: 'creation_unconfirmed'
-      }
+      return await settleHostedReviewCreation(created, findExisting, 'merge-request')
     } catch (error) {
-      const classified = classifyCreateMRError(error)
-      if (
-        !classified.ok &&
-        (classified.code === 'already_exists' || classified.code === 'unknown_completion') &&
-        head
-      ) {
-        const existing = await findOpenMRByHeadBase({
-          repoPath,
-          projectRef,
-          head,
-          base,
-          connectionId,
-          options
-        }).catch(() => null)
-        if (existing) {
-          return {
-            ok: false,
-            code: 'already_exists',
-            error: 'A merge request already exists for this branch.',
-            reason: 'existing_review',
-            existingReview: existing
-          }
-        }
-      }
-      return classified
+      return await settleHostedReviewCreationError(
+        classifyCreateMRError(error),
+        findExisting,
+        'merge-request'
+      )
     }
   } finally {
     release()

@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react'
+import React, { useCallback, useEffect } from 'react'
 import { Check, Copy } from 'lucide-react'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
@@ -8,6 +8,7 @@ import type { PRCheckJob } from '../../../../../../shared/github/checks/check-ty
 import type { CheckDetailsReadingOwner } from '@/components/editor/check-details/reading/check-details-reading-owner'
 import { resolveStepOutcome } from '../../../../../../shared/source-control/checks/pr-check-step-status'
 import { useCheckLogReadingPosition } from './use-check-log-reading-position'
+import { useClipboardCopyFeedbackState } from '@/hooks/clipboard/use-clipboard-copy-feedback-state'
 
 const LOG_EXCERPT_ERROR_LINE_PATTERN =
   /(?:##\[error\]|::error::|::error\b|\berror:|FAILED|exit code|ENOENT|EACCES|panic:|AssertionError)/i
@@ -39,44 +40,14 @@ function CopyButton({
   title?: string
 }): React.JSX.Element {
   const t = useTranslate()
-  const [copied, setCopied] = useState(false)
-  const copiedResetTimerRef = useRef<number | null>(null)
-  // Clipboard IPC may settle after unmount; do not start a reset timer then.
-  const isMountedRef = useRef(false)
-
-  const clearCopiedResetTimer = useCallback((): void => {
-    if (copiedResetTimerRef.current !== null) {
-      window.clearTimeout(copiedResetTimerRef.current)
-      copiedResetTimerRef.current = null
-    }
-  }, [])
-
-  const setCopyButtonRef = useCallback(
-    (node: HTMLButtonElement | null) => {
-      isMountedRef.current = node !== null
-      if (node === null) {
-        clearCopiedResetTimer()
-      }
-    },
-    [clearCopiedResetTimer]
-  )
+  const { copied, setCopyButtonRef, showCopied } = useClipboardCopyFeedbackState()
 
   const handleCopy = useCallback(
     (e: React.MouseEvent) => {
       e.stopPropagation()
-      void window.api.ui.writeClipboardText(text).then(() => {
-        if (!isMountedRef.current) {
-          return
-        }
-        clearCopiedResetTimer()
-        setCopied(true)
-        copiedResetTimerRef.current = window.setTimeout(() => {
-          copiedResetTimerRef.current = null
-          setCopied(false)
-        }, 1500)
-      })
+      void window.api.ui.writeClipboardText(text).then(showCopied)
     },
-    [clearCopiedResetTimer, text]
+    [showCopied, text]
   )
 
   return (

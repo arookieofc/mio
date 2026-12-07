@@ -8,12 +8,6 @@ const entriesByPtyId = new Map<string, MigrationUnsupportedPtyEntry>()
 let listener: ((event: MigrationUnsupportedPtyEvent) => void) | null = null
 let persistenceListener: ((entries: MigrationUnsupportedPtyEntry[]) => void) | null = null
 
-export function setMigrationUnsupportedPtyListener(
-  nextListener: ((event: MigrationUnsupportedPtyEvent) => void) | null
-): void {
-  listener = nextListener
-}
-
 export function getMigrationUnsupportedPtySnapshot(): MigrationUnsupportedPtyEntry[] {
   return [...entriesByPtyId.values()]
 }
@@ -49,24 +43,6 @@ export function clearMigrationUnsupportedPtysForPaneKey(paneKey: string): void {
     return
   }
   // Batch persistence while still emitting individual renderer clear events.
-  for (const ptyId of ptyIdsToClear) {
-    entriesByPtyId.delete(ptyId)
-    listener?.({ type: 'clear', ptyId })
-  }
-  persistenceListener?.(getMigrationUnsupportedPtySnapshot())
-}
-
-export function clearMigrationUnsupportedPtysByTabPrefix(tabId: string): void {
-  const prefix = `${tabId}:`
-  const ptyIdsToClear: string[] = []
-  for (const [ptyId, entry] of entriesByPtyId) {
-    if (entry.paneKey?.startsWith(prefix)) {
-      ptyIdsToClear.push(ptyId)
-    }
-  }
-  if (ptyIdsToClear.length === 0) {
-    return
-  }
   for (const ptyId of ptyIdsToClear) {
     entriesByPtyId.delete(ptyId)
     listener?.({ type: 'clear', ptyId })

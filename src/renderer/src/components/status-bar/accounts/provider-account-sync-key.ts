@@ -1,9 +1,6 @@
+import { isRecord as record } from '../../../../../shared/validation/is-record'
 import type { ClaudeAccountSettings } from './status-bar-claude-accounts'
 import type { GlobalSettings } from '../../../../../shared/settings/global-settings-types'
-
-function record(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-}
 
 function sameProviderAccountData(left: unknown, right: unknown): boolean {
   if (Object.is(left, right)) {

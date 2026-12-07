@@ -1,3 +1,4 @@
+import { pruneExpiringMap } from '../../../shared/cache/expiring-map'
 import { codeHostReadExecutionScope as githubReadExecutionScope } from '../../source-control/code-host-read-execution-scope'
 import { ghExecFileAsync } from '../../git/command-runner/hosted-cli/gh-exec-file'
 import type { GitHubRepositoryIdentity as GitHubOwnerRepo } from '../../../shared/github/repositories/repository-identity'
@@ -53,25 +54,8 @@ function runtimeCacheKey(
   return `local:${resolvedDistro?.toLowerCase() ?? 'host'}`
 }
 
-/** @internal - exposed for tests only */
-export function _resetGitHubHostAuthCache(): void {
-  hostAuthCache.clear()
-  hostAuthInFlight.clear()
-}
-
 function pruneHostAuthCache(now: number): void {
-  for (const [key, entry] of hostAuthCache) {
-    if (entry.expiresAt <= now) {
-      hostAuthCache.delete(key)
-    }
-  }
-  while (hostAuthCache.size > HOST_AUTH_CACHE_MAX_ENTRIES) {
-    const oldestKey = hostAuthCache.keys().next().value
-    if (oldestKey === undefined) {
-      return
-    }
-    hostAuthCache.delete(oldestKey)
-  }
+  pruneExpiringMap(hostAuthCache, HOST_AUTH_CACHE_MAX_ENTRIES, now)
 }
 
 // Only command streams are authoritative; message-only spawn failures leave auth indeterminate.

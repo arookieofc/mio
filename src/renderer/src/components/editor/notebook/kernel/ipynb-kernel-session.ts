@@ -1,5 +1,6 @@
 // @protected-copy: notebook trust and kernel setup copy.
 import { toast } from 'sonner'
+import { errorMessage as errorDetail } from '../../../../../../shared/errors/error-message'
 import { translate } from '@/i18n/i18n'
 import { useAppStore } from '@/store/index'
 import type {
@@ -211,10 +212,6 @@ function failSetup(filePath: string, detail: string): void {
   updateSession(filePath, ({ setup }) => ({
     setup: setup && { ...setup, phase: 'idle', error: detail }
   }))
-}
-
-function errorDetail(error: unknown): string {
-  return error instanceof Error ? error.message : String(error)
 }
 
 export async function installIpykernel(filePath: string): Promise<void> {

@@ -1,6 +1,22 @@
 import { delimiter, join, win32 } from 'node:path'
 import { existsSync } from 'node:fs'
 
+export function pushUniqueWindowsPathCandidate(
+  candidates: string[],
+  seen: Set<string>,
+  candidate: string | undefined
+): void {
+  if (!candidate) {
+    return
+  }
+  const normalized = win32.normalize(candidate)
+  const key = normalized.toLowerCase()
+  if (!seen.has(key)) {
+    seen.add(key)
+    candidates.push(normalized)
+  }
+}
+
 /** Absolute path because service-launched Electron can omit System32 from PATH.
  * Blank or relative roots would resolve System32 binaries against the cwd. */
 export function getSystem32ExePath(exe: string, env: NodeJS.ProcessEnv = process.env): string {

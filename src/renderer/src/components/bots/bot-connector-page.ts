@@ -1,3 +1,5 @@
+import { createListenerSubscription } from '../../../../shared/events/listener-set'
+
 // Which connector's own page the Connectors list shows in its place, kept for the session: leaving
 // the tab and coming back finds it open; another bot's list starts on the list.
 import {
@@ -13,10 +15,7 @@ import { botRefKey, type BotRef } from '@/lib/bot-hosts'
 let openPage: string | null = null
 const listeners = new Set<() => void>()
 
-function subscribe(listener: () => void): () => void {
-  listeners.add(listener)
-  return () => listeners.delete(listener)
-}
+const subscribe = createListenerSubscription(listeners)
 
 /** A connector row's key: its host, bot and connector entry. */
 export function botConnectorRowKey(bot: BotRef, entryKey: string): string {

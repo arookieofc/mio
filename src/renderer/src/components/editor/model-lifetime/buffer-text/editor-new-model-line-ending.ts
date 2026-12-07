@@ -1,44 +1,11 @@
-import { useCallback, useEffect } from 'react'
 import type { editor } from 'monaco-editor'
-import type { AppState } from '@/store/types'
-import type { RuntimeStatuses } from '@/store/slices/runtime-status/views/runtime-status-owner'
-import { useAppStoreWithHostStatuses } from '@/store/slices/runtime-status/views/use-runtime-status-view'
-import {
-  resolveNewModelLineEnding,
-  type EditorLineEnding
-} from '../../../../../../shared/editor/saving/editor-end-of-line'
-import { resolveEditorFileHostPlatform } from '../identity/editor-file-host-platform'
+import type { EditorLineEnding } from '../../../../../../shared/editor/saving/editor-end-of-line'
 import { isExistingFileModel, markExistingFileModel } from './existing-file-line-ending'
 import {
   beginProgrammaticContentSync,
   endProgrammaticContentSync,
   isProgrammaticContentSyncInFlight
 } from './monaco-programmatic-sync'
-
-export function resolveOpenFileNewModelLineEnding(
-  state: AppState,
-  statuses: RuntimeStatuses,
-  fileId: string,
-  language: string
-): EditorLineEnding | null {
-  if (language === 'shellscript') {
-    return null
-  }
-  const file = state.openFiles?.find((entry) => entry.id === fileId)
-  if (!file) {
-    return null
-  }
-  const setting = state.settings?.editorEndOfLine
-  return resolveNewModelLineEnding({
-    setting,
-    // Explicit LF/CRLF needs no host lookup.
-    hostPlatform:
-      setting === 'lf' || setting === 'crlf'
-        ? null
-        : resolveEditorFileHostPlatform(state, statuses, file),
-    language
-  })
-}
 
 type LineEndingModel = Pick<
   editor.ITextModel,
@@ -102,31 +69,4 @@ export function trackNewModelLineEnding(
       subscription.dispose()
     }
   }
-}
-
-export function useNewModelLineEnding(
-  mountedEditor: editor.IStandaloneCodeEditor | null,
-  modelUri: string,
-  fileId: string,
-  language: string
-): void {
-  const model = mountedEditor?.getModel()
-  const activeModel = model && model.uri.toString() === modelUri ? model : null
-  const selectLineEnding = useCallback(
-    (state: AppState, statuses: RuntimeStatuses): EditorLineEnding | null => {
-      if (!activeModel || isExistingFileModel(activeModel) || language === 'shellscript') {
-        return null
-      }
-      return resolveOpenFileNewModelLineEnding(state, statuses, fileId, language)
-    },
-    [activeModel, fileId, language]
-  )
-  const lineEnding = useAppStoreWithHostStatuses(selectLineEnding)
-  useEffect(() => {
-    if (!activeModel) {
-      return
-    }
-    const tracker = trackNewModelLineEnding(activeModel, lineEnding, modelUri)
-    return () => tracker.dispose()
-  }, [activeModel, modelUri, lineEnding])
 }

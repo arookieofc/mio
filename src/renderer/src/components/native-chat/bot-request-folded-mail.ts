@@ -1,3 +1,5 @@
+import { createListenerSubscription } from '../../../../shared/events/listener-set'
+
 // Mail a bot-request card already shows (its answer, or Mio's word that none came): the chat folds
 // the "Message from" notice for it into the card rather than drawing the mailbox pointer.
 import { useSyncExternalStore } from 'react'
@@ -20,10 +22,7 @@ export function foldBotRequestMail(ids: readonly string[]): void {
   }
 }
 
-function subscribe(listener: () => void): () => void {
-  listeners.add(listener)
-  return () => listeners.delete(listener)
-}
+const subscribe = createListenerSubscription(listeners)
 
 /** Whether every message a mail notice points at is shown on a request card. */
 export function useFoldedIntoBotRequest(from: AgentMessageSource | undefined): boolean {

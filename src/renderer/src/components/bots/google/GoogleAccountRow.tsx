@@ -1,6 +1,7 @@
 import React, { useState } from 'react'
 import { Ellipsis, Plus, Unplug } from 'lucide-react'
 import { toast } from 'sonner'
+import { errorMessage as errorText } from '../../../../../shared/errors/error-message'
 import { useConfirmationDialog } from '@/components/dismiss/confirmation/confirmation-dialog-context'
 import { SettingsBadge } from '@/components/settings/form-controls/SettingsFormControls'
 import { Button } from '@/components/ui/button'
@@ -39,10 +40,6 @@ import {
   googleReadinessFace,
   googleRowProblem
 } from './google-copy'
-
-function errorText(error: unknown): string {
-  return error instanceof Error ? error.message : String(error)
-}
 
 /**
  * One Google account in Settings › Google, styled like the GitHub accounts list: its services or its

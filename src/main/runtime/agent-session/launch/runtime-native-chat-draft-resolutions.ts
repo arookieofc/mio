@@ -1,4 +1,5 @@
 import type { RuntimeClientEvent } from '../../../../shared/remote-runtime/session-graph/runtime-client-events'
+import { setBoundedMapEntry } from '../../../../shared/collections/bounded-collection'
 import type {
   RuntimeMobileSessionTabsSnapshot,
   RuntimeNativeChatLaunchDraftResolution
@@ -44,15 +45,7 @@ export class RuntimeNativeChatDraftResolutions {
       return
     }
     const tombstone = { ...owner, ...resolution }
-    this.byTabId.delete(owner.tabId)
-    this.byTabId.set(owner.tabId, tombstone)
-    while (this.byTabId.size > MAX_TOMBSTONES) {
-      const oldestTabId = this.byTabId.keys().next().value
-      if (typeof oldestTabId !== 'string') {
-        break
-      }
-      this.byTabId.delete(oldestTabId)
-    }
+    setBoundedMapEntry(this.byTabId, owner.tabId, tombstone, MAX_TOMBSTONES)
     this.retireFromMobileSnapshot(tombstone)
     this.deps.notifyResolved(owner.tabId, resolution, {
       type: 'nativeChatLaunchDraftResolved',

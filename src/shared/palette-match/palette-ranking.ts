@@ -1,4 +1,5 @@
 import { comparePaletteSemanticRank, type PaletteDocumentRank } from './palette-document'
+import { compareBaseSensitivityLocaleText } from '../i18n/locale-text-collators'
 
 const HOUR_MS = 60 * 60 * 1000
 const DAY_MS = 24 * HOUR_MS
@@ -9,6 +10,34 @@ export type PaletteSearchContext = { nowMs: number }
 export type PaletteActivityRank = {
   ageBucket: number | null
   timestamp: number
+}
+
+export type PaletteEmptyQueryResult = {
+  isCurrentTab: boolean
+  isCurrentWorktree: boolean
+  score: number
+  worktreeName: string
+  title: string
+}
+
+export function compareEmptyQueryPaletteResults(
+  a: PaletteEmptyQueryResult,
+  b: PaletteEmptyQueryResult
+): number {
+  if (a.isCurrentTab !== b.isCurrentTab) {
+    return a.isCurrentTab ? -1 : 1
+  }
+  if (a.isCurrentWorktree !== b.isCurrentWorktree) {
+    return a.isCurrentWorktree ? -1 : 1
+  }
+  if (a.score !== b.score) {
+    return a.score - b.score
+  }
+  const worktreeCmp = compareBaseSensitivityLocaleText(a.worktreeName, b.worktreeName)
+  if (worktreeCmp !== 0) {
+    return worktreeCmp
+  }
+  return compareBaseSensitivityLocaleText(a.title, b.title)
 }
 
 export type PaletteEntityRankInput = {

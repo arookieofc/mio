@@ -1,5 +1,6 @@
 import { spawnProcess } from '@mio/process-host'
 import { windowsPowerShellPath } from '@mio/process-host/windows-system-binary'
+import { errorMessage as errorText } from '../../../../shared/errors/error-message'
 import { reportComputerDiagnostic } from '../../sidecar-transport/computer-sidecar-diagnostics'
 import { isReplayableTool } from '../actions/desktop-script-action'
 import type { BridgeRequest, BridgeResponse } from '../desktop-script-provider-types'
@@ -312,8 +313,4 @@ export class DesktopScriptRuntimeHost {
       `desktop provider runtime host could not start: ${message}`
     )
   }
-}
-
-function errorText(error: unknown): string {
-  return error instanceof Error ? error.message : String(error)
 }

@@ -210,9 +210,3 @@ export const PLUGIN_HOOK_SPECS = {
       'The person is about to save a text file from an Mio editor tab (an explicit save, not autosave). Change `text` with `next` (format on save) or return `{ deny }` to refuse the save, which shows your reason. Edits made while the hook ran stay unsaved.'
   }
 } satisfies Record<PluginHookName, PluginHookSpec>
-
-export type PluginHookPayload<H extends PluginHookName> = z.infer<
-  (typeof PLUGIN_HOOK_SPECS)[H]['payload']
->
-
-export type PluginHookDenyResult = z.infer<typeof denyResultSchema>

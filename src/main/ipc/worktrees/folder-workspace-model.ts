@@ -12,10 +12,6 @@ export function getFolderWorkspaceRootId(repo: Repo): string {
   return getRepoMainWorktreeId(repo)
 }
 
-export function getFolderWorkspaceInstanceId(repo: Repo, instanceId: string): string {
-  return `${getFolderWorkspaceRootId(repo)}${FOLDER_WORKSPACE_INSTANCE_SEPARATOR}${instanceId}`
-}
-
 export function getFolderWorkspaceInstanceIdentity(repo: Repo, worktreeId: string): string {
   const prefix = `${getFolderWorkspaceRootId(repo)}${FOLDER_WORKSPACE_INSTANCE_SEPARATOR}`
   return worktreeId.startsWith(prefix) ? worktreeId.slice(prefix.length) : randomUUID()

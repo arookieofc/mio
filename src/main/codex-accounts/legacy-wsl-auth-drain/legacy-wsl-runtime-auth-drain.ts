@@ -1,5 +1,9 @@
 import { createHash } from 'node:crypto'
 import { posix as pathPosix } from 'node:path'
+import {
+  addBoundedSetEntry,
+  setBoundedMapEntry
+} from '../../../shared/collections/bounded-collection'
 import { wslCodexRuntimeHomeForGuestHome } from '../../pty/shell-startup/codex-home-wsl-env'
 import { WSL_SESSION_BRIDGE_TIMEOUT_MS } from '../../codex/history/bridges/wsl-codex-session-bridge-script'
 import { runWslProcess } from '../../wsl/execution/wsl-runner'
@@ -55,27 +59,11 @@ const pendingSessionBridgeRouteByDistro = new Map<string, string>()
 const MAX_DRAIN_DISTRO_ENTRIES = 128
 
 function rememberCompletedDistro(key: string): void {
-  completedDistroKeys.delete(key)
-  completedDistroKeys.add(key)
-  while (completedDistroKeys.size > MAX_DRAIN_DISTRO_ENTRIES) {
-    const oldest = completedDistroKeys.values().next().value
-    if (oldest === undefined) {
-      break
-    }
-    completedDistroKeys.delete(oldest)
-  }
+  addBoundedSetEntry(completedDistroKeys, key, MAX_DRAIN_DISTRO_ENTRIES)
 }
 
 function rememberPendingRoute(key: string, route: string): void {
-  pendingSessionBridgeRouteByDistro.delete(key)
-  pendingSessionBridgeRouteByDistro.set(key, route)
-  while (pendingSessionBridgeRouteByDistro.size > MAX_DRAIN_DISTRO_ENTRIES) {
-    const oldest = pendingSessionBridgeRouteByDistro.keys().next().value
-    if (oldest === undefined) {
-      break
-    }
-    pendingSessionBridgeRouteByDistro.delete(oldest)
-  }
+  setBoundedMapEntry(pendingSessionBridgeRouteByDistro, key, route, MAX_DRAIN_DISTRO_ENTRIES)
 }
 
 export function startLegacyWslRuntimeAuthDrain(

@@ -26,6 +26,10 @@ export function normalizedSkillPath(path: string, semantics: SkillPathSemantics)
   return comparable(path, semantics)
 }
 
+export function normalizedNativeSkillPath(path: string): string {
+  return normalizedSkillPath(path, nativeSkillPathSemantics())
+}
+
 export function skillPathsEqual(
   left: string,
   right: string,

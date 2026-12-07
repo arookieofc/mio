@@ -23,10 +23,6 @@ function collectSentinelMatches(
 /** Count full scans of unseen arrays; constructor-produced tails must already be indexed so tests can detect bypassed carry paths. */
 let sentinelFullScanCount = 0
 
-export function getTerminalTailSentinelFullScanCount(): number {
-  return sentinelFullScanCount
-}
-
 /** Ascending indices of sentinel-matching lines; full-scans an unseen array. */
 export function getTerminalTailSentinelMatches(lines: readonly string[]): readonly number[] {
   const sentinel = terminalWaitBlockedSentinelRe()

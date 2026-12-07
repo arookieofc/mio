@@ -1,3 +1,4 @@
+import { isRecord } from '../../../shared/validation/is-record'
 import { finished } from 'node:stream/promises'
 import type { StructuredAgentSessionEventSink } from '../../native-chat/agent-session-wire/journal-ingress/structured-agent-session-event-sink'
 import {
@@ -74,10 +75,6 @@ function isKeptConnection(
   connection: ClaudeStreamJsonConnection
 ): connection is ClaudeKeptAgentConnection {
   return 'kept' in connection
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
 /** The kept agent's answer to the first app's `initialize`. */

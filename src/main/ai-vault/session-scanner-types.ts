@@ -11,6 +11,7 @@ import type {
   TranscriptSessionIdentity
 } from './transcripts/session-transcript-consumers'
 import type { SessionSidecarObservation } from './parse-cache/session-sidecar-stat'
+import type { CodexUsageTokenTotals } from '../../shared/agent-usage/analytics/codex-usage-token-math'
 import type { OpenCodeWslRuntime } from './scanners/opencode/reader-transport/session-scanner-opencode-wsl-runtime'
 import type { SessionDiscoveryStatCache } from './discovery/session-discovery-stat-cache'
 
@@ -181,13 +182,7 @@ export type SessionAccumulator = {
   latestTimestampMs: number
 }
 
-export type CodexUsageSnapshot = {
-  inputTokens: number
-  cachedInputTokens: number
-  outputTokens: number
-  reasoningOutputTokens: number
-  totalTokens: number
-}
+export type CodexUsageSnapshot = CodexUsageTokenTotals
 
 export type SessionFileWalkOptions = {
   extensions: Set<string>

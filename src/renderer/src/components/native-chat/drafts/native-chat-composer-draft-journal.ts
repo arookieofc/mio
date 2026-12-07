@@ -1,5 +1,6 @@
 // Journal unconfirmed drafts synchronously on unload; journal returned additions immediately because crashes skip unload and their source is deleted.
 
+import { isRecord } from '../../../../../shared/validation/is-record'
 import type { UnconfirmedDraftChange } from './native-chat-composer-draft-memory'
 import {
   withNativeChatComposerDraftAddition,
@@ -22,10 +23,6 @@ type EntryBase = { readonly scopeKey: string; readonly at: number; readonly run?
 type DraftEntry = EntryBase & { readonly draft: StoredNativeChatComposerDraft | null }
 type AdditionEntry = EntryBase & { readonly addition: NativeChatComposerDraftAddition }
 type JournalEntry = DraftEntry | AdditionEntry
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-}
 
 function isAddition(entry: JournalEntry): entry is AdditionEntry {
   return 'addition' in entry

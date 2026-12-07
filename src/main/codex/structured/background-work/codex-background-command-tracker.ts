@@ -1,4 +1,5 @@
 import type { AgentSessionBackgroundTask } from '../../../../shared/agent-session/background-tasks/agent-session-background-task-wire'
+import { trimBoundedCollection } from '../../../../shared/collections/bounded-collection'
 import {
   boundCodexCommandDescription,
   codexChildCommandDescription
@@ -183,12 +184,7 @@ export class CodexBackgroundCommandTracker {
 
   private rememberSettled(key: string): void {
     this.settled.add(key)
-    if (this.settled.size > MAX_SETTLED_COMMANDS) {
-      const oldest = this.settled.values().next().value
-      if (oldest !== undefined) {
-        this.settled.delete(oldest)
-      }
-    }
+    trimBoundedCollection(this.settled, MAX_SETTLED_COMMANDS)
   }
 
   private parse(

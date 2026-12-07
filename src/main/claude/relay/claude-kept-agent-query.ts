@@ -1,3 +1,4 @@
+import { isRecord } from '../../../shared/validation/is-record'
 import { randomBytes } from 'node:crypto'
 import type { Query } from '@anthropic-ai/claude-agent-sdk'
 import {
@@ -6,10 +7,6 @@ import {
 } from '../sdk-transport/claude-agent-sdk-control-requests'
 
 type ControlAnswer = { subtype?: unknown; response?: unknown; error?: unknown }
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-}
 
 function responseField(answer: ControlAnswer, key: string): unknown {
   return isRecord(answer.response) ? answer.response[key] : undefined

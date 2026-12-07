@@ -1,4 +1,5 @@
 import React, { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
+import { toggleSetValue } from '../../../../../shared/collections/toggle-set-value'
 import {
   defaultRangeExtractor,
   measureElement as measureVirtualElementSize,
@@ -140,13 +141,7 @@ export function ActivityThreadListPane({
     : (contextCollapse?.onToggleGroupCollapse ??
       ((groupKey: string) => {
         setInternalCollapsedGroupKeys((prev) => {
-          const next = new Set(prev)
-          if (next.has(groupKey)) {
-            next.delete(groupKey)
-          } else {
-            next.add(groupKey)
-          }
-          return next
+          return toggleSetValue(prev, groupKey)
         })
       }))
 

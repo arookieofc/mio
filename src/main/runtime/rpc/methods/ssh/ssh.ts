@@ -7,90 +7,34 @@ import {
   listRegisteredSshTargets,
   SshTargetManagementUnservedError
 } from '../../../../ssh/targets/ssh-target-registry'
-import { isManagedMiodSshTarget } from '../../../../ssh/targets/ssh-target-runtime-ownership'
 import { browseSshDirectory } from '../../../../ssh/filesystem/ssh-remote-directory-browse'
+import { submitSshRuntimeCredential } from '../../../../ssh/ssh-runtime-credential-bridge'
 import { defineMethod } from '../../core'
 import {
   getPublicSshError,
   getPublicSshState
 } from '../../../hosts/platform-probe/public-ssh-state'
-import type {
-  SshTarget as SshTargetRecord,
-  SshTargetSummary
-} from '../../../../../shared/remote-runtime/ssh/ssh-types'
-import { isRemoteCliControlAllowed } from '../../../../../shared/remote-runtime/ssh/ssh-remote-cli-control'
-import type {
-  SshEditableTarget,
-  SshEditableTargetField,
-  SshEditableTargetInput
-} from '../../../../../shared/remote-runtime/ssh/ssh-target-management'
+import type { SshTargetSummary } from '../../../../../shared/remote-runtime/ssh/ssh-types'
 import {
   SshBrowseDir,
   SshConnect,
+  SshCredentialSubmit,
   SshTarget,
   SshTargetAdd,
   SshTargetUpdate
 } from '../../../../../shared/rpc-contract/ssh/ssh-params'
 import { SSH_LEGACY_RELAY_BRIDGE_METHODS } from '../../../../ipc/pty/runtime/kill'
 import { SSH_NEEDS_PASSPHRASE_METHODS } from '../ssh-needs-passphrase'
-
-// Keep generation optional so older server rows still key by target id.
-function toSshTargetSummary(
-  target: SshTargetRecord
-): SshTargetSummary & Pick<SshEditableTarget, 'managedServer'> {
-  const { id, label, generation } = target
-  const state = getRegisteredSshState(id)
-  const remotePlatform = state?.remotePlatform
-  return {
-    id,
-    label,
-    ...(generation === undefined ? {} : { generation }),
-    connected: state?.status === 'connected',
-    ...(state?.status === undefined ? {} : { connectionStatus: state.status }),
-    ...(remotePlatform === undefined ? {} : { remotePlatform }),
-    ...(isManagedMiodSshTarget(target) ? { managedServer: true as const } : {})
-  }
-}
+import { SSH_CONFIG_MANAGEMENT_METHODS } from './ssh-config-management'
+import {
+  pickSshEditableFields,
+  toSshEditableTarget,
+  toSshTargetSummary,
+  withExplicitRemoteCliControl
+} from './ssh-editable-target'
 
 function listRegisteredSshTargetSummaries(): SshTargetSummary[] {
   return listRegisteredSshTargets().map(toSshTargetSummary)
-}
-
-// Allowlist editable fields so new/stray SshTarget keys cannot leak to paired clients; satisfies enforces parity.
-function pickSshEditableFields(source: SshEditableTargetInput): SshEditableTargetInput {
-  return {
-    label: source.label,
-    configHost: source.configHost,
-    host: source.host,
-    port: source.port,
-    username: source.username,
-    identityFile: source.identityFile,
-    identityAgent: source.identityAgent,
-    identitiesOnly: source.identitiesOnly,
-    gssapiAuthentication: source.gssapiAuthentication,
-    proxyCommand: source.proxyCommand,
-    jumpHost: source.jumpHost,
-    relayGracePeriodSeconds: source.relayGracePeriodSeconds,
-    systemSshConnectionReuse: source.systemSshConnectionReuse,
-    systemSshProxyConnectionReuse: source.systemSshProxyConnectionReuse,
-    remoteRuntime: source.remoteRuntime,
-    allowRemoteCliControl: source.allowRemoteCliControl
-  } satisfies Record<SshEditableTargetField, unknown>
-}
-
-// Send/save an explicit boolean for clients predating the default flip, which read omission as off.
-function withExplicitRemoteCliControl(input: SshEditableTargetInput): SshEditableTargetInput {
-  return { ...input, allowRemoteCliControl: input.allowRemoteCliControl ?? false }
-}
-
-function toSshEditableTarget(target: SshTargetRecord): SshEditableTarget {
-  return {
-    ...pickSshEditableFields(target),
-    allowRemoteCliControl: isRemoteCliControlAllowed(target),
-    ...toSshTargetSummary(target),
-    ...(target.source === undefined ? {} : { source: target.source }),
-    ...(isManagedMiodSshTarget(target) ? { managedServer: true as const } : {})
-  }
 }
 
 export const SSH_METHODS = [
@@ -180,8 +124,10 @@ export const SSH_METHODS = [
     name: 'ssh.removeTarget',
     permission: 'workspace',
     params: SshTarget,
-    handler: async (params) => {
+    handler: async (params, { runtime }) => {
       await getRegisteredSshTargetMutations().remove(params.targetId)
+      // Paired clients mirror removal locally; the desktop window hears it through its own IPC.
+      runtime.notifySshTargetRemoved(params.targetId)
       return { removed: true }
     }
   }),
@@ -197,6 +143,17 @@ export const SSH_METHODS = [
         throw new SshTargetManagementUnservedError()
       }
       return browseSshDirectory(manager, params.targetId, params.dirPath)
+    }
+  }),
+  // Config sync and connection tests live in their own module; ssh.ts stays under the lint cap.
+  ...SSH_CONFIG_MANAGEMENT_METHODS,
+  defineMethod({
+    name: 'ssh.submitCredential',
+    permission: 'workspace',
+    params: SshCredentialSubmit,
+    handler: (params) => {
+      // A settled or expired id answers false; the client then drops its stale copy of the prompt.
+      return { accepted: submitSshRuntimeCredential(params.requestId, params.value) }
     }
   }),
   // Desktop answers over IPC; paired clients ask the runtime instead.

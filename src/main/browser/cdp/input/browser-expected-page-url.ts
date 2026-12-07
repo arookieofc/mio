@@ -57,33 +57,10 @@ export class ExpectedPageUrlGuard {
 
 // Queued commands run under the caller ahead of them, so the queue reads this at enqueue.
 const requestedPageUrl = new AsyncLocalStorage<string>()
-const stepCheck = new AsyncLocalStorage<() => void>()
 
 /** Lets the command below an RPC handler see the URL its caller expects. */
 export function runWithRequestedPageUrl<T>(params: unknown, run: () => T): T {
   return isRecord(params) && typeof params.expectUrl === 'string'
     ? requestedPageUrl.run(params.expectUrl, run)
     : run()
-}
-
-export function getRequestedPageUrl(): string | undefined {
-  return requestedPageUrl.getStore()
-}
-
-/** Checks now, then again at every step `run` announces with assertExpectedPageUrlForStep. */
-export async function runExpectingPageUrl<T>(
-  expectedUrl: string,
-  browserPageId: string,
-  readLiveUrls: () => readonly string[],
-  run: () => Promise<T>
-): Promise<T> {
-  const guard = new ExpectedPageUrlGuard(expectedUrl, browserPageId)
-  guard.verify(readLiveUrls())
-  const result = await stepCheck.run(() => guard.verifyStep(readLiveUrls()), run)
-  return guard.withReceipt(result)
-}
-
-/** Call right before a guarded command touches the page; does nothing for an unguarded one. */
-export function assertExpectedPageUrlForStep(): void {
-  stepCheck.getStore()?.()
 }

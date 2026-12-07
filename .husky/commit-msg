@@ -1,0 +1,2 @@
+#!/usr/bin/env sh
+node config/scripts/git-hooks/check-conventional-commit-message.mjs "${1:-$(git rev-parse --git-path COMMIT_EDITMSG)}"

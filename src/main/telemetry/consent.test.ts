@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { GlobalSettings } from '../../shared/settings/global-settings-types'
 import { getDefaultSettings } from '../../shared/mio-profiles/constants'
-import { telemetryAtLaunch, telemetryWithOptIn } from './consent'
+import { telemetryAtLaunch } from './consent'
 
 const ENV = [
   'DO_NOT_TRACK',
@@ -41,15 +41,13 @@ describe('sharing resumed day', () => {
 
     vi.stubEnv('DO_NOT_TRACK', '1')
     t = telemetryAtLaunch(settings(t), noon(20)) ?? t
-    // Toggling on while the env var still blocks sharing leaves the next clean launch to stamp.
-    t = telemetryWithOptIn(settings({ ...t, optedIn: false }), true, noon(21))
     vi.stubEnv('DO_NOT_TRACK', '')
     t = telemetryAtLaunch(settings(t), noon(23)) ?? t
     expect(t.sharingResumedDay).toBe('2026-11-23')
     expect(telemetryAtLaunch(settings(t), noon(24))).toBeNull()
 
-    t = telemetryWithOptIn(settings(t), false, noon(25))
-    t = telemetryWithOptIn(settings(t), true, noon(26))
+    t = { ...t, sharingWasOff: true }
+    t = telemetryAtLaunch(settings(t), noon(26)) ?? t
     expect(t.sharingResumedDay).toBe('2026-11-26')
   })
 })

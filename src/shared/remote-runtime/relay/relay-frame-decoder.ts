@@ -13,6 +13,20 @@ export const FRAME_DECODER_MAX_BYTES_PER_TURN = MAX_MESSAGE_SIZE + HEADER_LENGTH
 export const FRAME_DECODER_MAX_TURN_MS = 4,
   FRAME_DECODER_MAX_RETAINED_BYTES = MAX_MESSAGE_SIZE + HEADER_LENGTH + 1024 * 1024
 
+export function encodeFrame(
+  type: number,
+  id: number,
+  ack: number,
+  payload: Buffer | Uint8Array
+): Buffer {
+  const header = Buffer.alloc(HEADER_LENGTH)
+  header[0] = type
+  header.writeUInt32BE(id, 1)
+  header.writeUInt32BE(ack, 5)
+  header.writeUInt32BE(payload.length, 9)
+  return Buffer.concat([header, payload])
+}
+
 export class FrameDecoder {
   private readonly buffer = new RelayFrameBuffer()
   private oversizedPayloadBytesRemaining = 0

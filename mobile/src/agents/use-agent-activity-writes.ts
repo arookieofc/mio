@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useMemo, useRef, useState } from 'react'
+import { useLatestRef } from '../hooks/use-latest-ref'
 import * as z from 'zod'
 import { bindDeferredRpcOperation, defineRpcOperation } from '../transport/rpc/rpc-operation'
 import { rpcResultVariant } from '../transport/rpc/rpc-operation-result-reader'
@@ -73,10 +74,7 @@ export function useAgentActivityWrites(
     Readonly<Record<string, { change: AgentActivityChange; token: number }>>
   >({})
   const tokenRef = useRef(0)
-  const clientsRef = useRef(clients)
-  useEffect(() => {
-    clientsRef.current = clients
-  }, [clients])
+  const clientsRef = useLatestRef(clients)
 
   const apply = useCallback(
     async (

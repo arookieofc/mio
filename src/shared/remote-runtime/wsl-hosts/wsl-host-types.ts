@@ -1,12 +1,6 @@
 /** Desktop-only WSL host IPC; never part of the wire protocol (C7). */
 import type { WslHostCopyParams } from './wsl-host-failure-copy'
 
-export const WSL_HOST_STATUS_CHANNEL = 'wslHosts:statusChanged'
-/** Main's capability changed mid-run, such as a live policy block stopping new work. */
-export const WSL_HOST_CAPABILITY_CHANNEL = 'wslHosts:capabilityChanged'
-/** What an in-flight Add waits for, before the host has a status of its own. */
-export const WSL_HOST_ADD_PROGRESS_CHANNEL = 'wslHosts:addProgress'
-
 /** The launch step an Add's connect is on; deploy can't tell a fresh install from a no-op one, so both read as installing. */
 export type WslHostAddStage = 'starting-distro' | 'installing-server' | 'connecting'
 

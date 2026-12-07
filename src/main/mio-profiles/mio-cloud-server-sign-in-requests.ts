@@ -1,3 +1,4 @@
+import { isNonNullObject as isRecord } from '../../shared/validation/is-record'
 import type { MioAccountMachinePlatform } from '../../shared/mio-account-server-sign-in'
 import type { MioCloudAuthConfig } from './cloud-auth/profile-cloud-auth-config'
 
@@ -215,8 +216,4 @@ function parsePoll(value: unknown): ServerSignInPollResult | null {
   }
   const state = POLL_STATES.find((candidate) => candidate === value.status)
   return state ? { status: state } : null
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null
 }

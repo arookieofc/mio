@@ -1,6 +1,7 @@
 // Main places live local terminals absent from every pane at startup/window load, reusing their free recorded pane or creating a tab.
 
 import { randomUUID } from 'node:crypto'
+import { errorMessage as reasonOf } from '../../../../shared/errors/error-message'
 import { FLOATING_TERMINAL_WORKTREE_ID } from '../../../../shared/workspace/identity/floating-workspace-id'
 import type { ExecutionHostId } from '../../../../shared/execution-host/execution-host'
 import { parsePaneKey } from '../../../../shared/workspace-layout/stable-pane-id'
@@ -149,10 +150,6 @@ async function placeOne(
   } else if (reply.code !== 'host_not_owned') {
     placement.declined.push(pty.ptyId)
   }
-}
-
-function reasonOf(error: unknown): string {
-  return error instanceof Error ? error.message : String(error)
 }
 
 /** Placement failures must never block startup or client attachment. */

@@ -13,14 +13,8 @@ const CODEX_COLLAB_TOOL_NAMES: ReadonlyMap<string, string> = new Map([
   ['listAgents', 'list_agents']
 ])
 
-const CODEX_COLLAB_ROW_NAMES: ReadonlySet<string> = new Set(CODEX_COLLAB_TOOL_NAMES.values())
-
 export function codexCollabToolRowName(wireTool: string): string {
   return CODEX_COLLAB_TOOL_NAMES.get(wireTool) ?? wireTool
-}
-
-export function isCodexCollabToolRowName(name: string): boolean {
-  return CODEX_COLLAB_ROW_NAMES.has(name)
 }
 
 /** The row input's key for the helper thread ids a call acts on, in the order the call names them. */

@@ -1,3 +1,7 @@
+import { isRecord } from '../validation/is-record'
+
+export { isRecord }
+
 /** Catalog bounds, shared by the manifest parser and the WSL source's scope lists. */
 export const MAX_MIOD_MIGRATION_REPOSITORIES = 1_024
 export const MAX_MIOD_MIGRATION_FOLDER_WORKSPACES = 16_384
@@ -80,8 +84,4 @@ export function requiredDate(value: unknown, label: string): string {
     throw new Error(`${label}_invalid`)
   }
   return result
-}
-
-export function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
 }

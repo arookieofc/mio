@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useLatestLayoutRef } from '../../../../hooks/use-latest-ref'
 import type { AgentJournalCursor } from '../../../../../../src/shared/agent-session/journal/agent-session-journal-identity'
 import type { AgentJournalSubmission } from '../../../../../../src/shared/agent-session/journal/agent-session-journal-types'
 import { agentJournalSubmissionKey } from '../../../../../../src/shared/agent-session/journal/agent-session-journal-item-key'
@@ -68,10 +69,7 @@ export function useMobileStructuredSends(args: {
     Record<string, Record<string, string[]>>
   >({})
   const mountedRef = useRef(false)
-  const sendsBySessionRef = useRef(sendsBySession)
-  useLayoutEffect(() => {
-    sendsBySessionRef.current = sendsBySession
-  }, [sendsBySession])
+  const sendsBySessionRef = useLatestLayoutRef(sendsBySession)
   // Held sends by journal id; their deadlines pause while the host is out.
   const [holds] = useState(createUnconfirmedSendDeadlines<string>)
   // Expired holds whose host lookup is out: a row arriving meanwhile still settles them.

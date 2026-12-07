@@ -1,4 +1,5 @@
 import { BotFailureError } from '../../shared/bots/bot-failure-copy'
+import { errorMessage as text } from '../../shared/errors/error-message'
 import { RemoteComputerRefusal, refusedAsk } from './bot-group-remote-refusal'
 import type { z } from 'zod'
 import {
@@ -255,10 +256,6 @@ function refusedBeforeAdmission(error: unknown): boolean {
       ? data.effectsApplied
       : undefined
   return effectsApplied === false || REFUSED_BEFORE_ADMISSION.has(error.code)
-}
-
-function text(error: unknown): string {
-  return error instanceof Error ? error.message : String(error)
 }
 
 /** Writes one ask's delivery outcome on the current post, in the room's queue. It never replaces

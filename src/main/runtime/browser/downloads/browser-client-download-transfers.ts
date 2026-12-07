@@ -3,6 +3,7 @@ import {
   BROWSER_CLIENT_FILE_CHANNEL_TRANSFER_MAX_BYTES,
   decodeBrowserClientFileChannelChunk
 } from '../../../../shared/browser/client-hosting/browser-client-file-channel-protocol'
+import { trimBoundedCollection } from '../../../../shared/collections/bounded-collection'
 import {
   buildBrowserDownloadCollisionCandidate,
   MAX_BROWSER_DOWNLOAD_COLLISION_ATTEMPTS,
@@ -310,13 +311,7 @@ export class BrowserClientDownloadTransferStore {
       this.sessions.delete(session.key)
     }
     this.settled.add(session.key)
-    while (this.settled.size > this.maxSettledTrail) {
-      const oldest = this.settled.values().next()
-      if (oldest.done) {
-        return
-      }
-      this.settled.delete(oldest.value)
-    }
+    trimBoundedCollection(this.settled, this.maxSettledTrail)
   }
 }
 

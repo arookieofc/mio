@@ -1,3 +1,4 @@
+import { isRecord } from '../../../../shared/validation/is-record'
 import type {
   JiraAuthType,
   JiraConnectionStatus,
@@ -16,10 +17,6 @@ const SECRET_AT_REST_PROTECTIONS = { sealed: true, plaintext: true } as const sa
 
 // Every key of the status, site and viewer must be listed, so a newly added field cannot be dropped silently.
 type EveryKey<T> = { [K in keyof Required<T>]: T[K] }
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-}
 
 function isJiraAuthType(value: unknown): value is JiraAuthType {
   return typeof value === 'string' && Object.hasOwn(JIRA_AUTH_TYPES, value)

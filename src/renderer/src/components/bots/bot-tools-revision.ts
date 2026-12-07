@@ -1,3 +1,5 @@
+import { createListenerSubscription } from '../../../../shared/events/listener-set'
+
 // Bumped by every change from this window, so the Tools section, Connectors and chat cards read again.
 let revision = 0
 const listeners = new Set<() => void>()
@@ -22,7 +24,4 @@ export function retryBotToolCheck(): void {
   changed()
 }
 
-export function subscribe(listener: () => void): () => void {
-  listeners.add(listener)
-  return () => listeners.delete(listener)
-}
+export const subscribe = createListenerSubscription(listeners)

@@ -1,4 +1,6 @@
+import { isRecord } from '../../../../shared/validation/is-record'
 import type { OrchestrationWorkerLaunchReceipt } from '../../rpc/methods/orchestration/worker/start/launch/worker-launch-preferences'
+import { isNonEmptyString } from '../../../../shared/text/non-empty-string'
 
 export type RemoteFederatedWorkerStartReceipt = {
   dispatchId: string
@@ -42,12 +44,4 @@ export function isReadyRemoteFederatedWorkerStartReceipt(
   receipt: RemoteFederatedWorkerStartReceipt
 ): receipt is ReadyRemoteFederatedWorkerStartReceipt {
   return receipt.state === 'ready'
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-}
-
-function isNonEmptyString(value: unknown): value is string {
-  return typeof value === 'string' && value.length > 0
 }

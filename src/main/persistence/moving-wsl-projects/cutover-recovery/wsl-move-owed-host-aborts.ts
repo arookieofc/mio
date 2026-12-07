@@ -5,6 +5,7 @@
  * reset leaves this record; the next move into the distro aborts that stage by identity first.
  */
 import type { MiodMigrationCatalogReferenceAbortResult } from '../../../../shared/miod-migration/miod-migration-manifest'
+import { errorMessage as describe } from '../../../../shared/errors/error-message'
 import { isRecord } from '../../../../shared/miod-migration/miod-migration-manifest-fields'
 import type { WslMoveCutover } from '../../../../shared/wsl-move/wsl-move-cutover'
 import { createMigrationJournalDirectory } from '../../migrating-miod-catalog/cutover-journals/migration-journal-directory'
@@ -53,10 +54,6 @@ export function recordWslMoveOwedHostAbort(
   })
 }
 
-export function listWslMoveOwedHostAborts(userDataPath: string): WslMoveOwedHostAbort[] {
-  return owed.list(userDataPath)
-}
-
 /**
  * Aborts each owed stage of this distro on its now-connected host. Only an answer settles one:
  * a failure keeps it for the next move, whose own stage the leftover would refuse anyway.
@@ -88,8 +85,4 @@ export async function settleWslMoveOwedHostAborts(
     }
     owed.remove(userDataPath, entry.migrationId)
   }
-}
-
-function describe(error: unknown): string {
-  return error instanceof Error ? error.message : String(error)
 }

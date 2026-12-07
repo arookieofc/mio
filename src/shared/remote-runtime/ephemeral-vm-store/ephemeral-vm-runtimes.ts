@@ -95,15 +95,6 @@ export function hasEphemeralVmRecipeResult(
   return runtime.recipeResult !== undefined
 }
 
-export function requireEphemeralVmRecipeResult(
-  runtime: EphemeralVmRuntimeRecord
-): EphemeralVmProvisionedRuntimeRecord {
-  if (!hasEphemeralVmRecipeResult(runtime)) {
-    throw new Error(`Ephemeral VM runtime never finished provisioning: ${runtime.id}`)
-  }
-  return runtime
-}
-
 /** Fields `updateEphemeralVmRuntimeStatus` may change; undefined leaves a field as is. */
 export type EphemeralVmRuntimeStatusPatch = {
   status?: EphemeralVmRuntimeStatus

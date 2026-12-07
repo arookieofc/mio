@@ -10,6 +10,7 @@ import type {
 import type { TabGroupLayoutNode } from '../../../../shared/workspace-layout/tab-groups/tab-types'
 import { appendRetiredTerminalSurfaceProofs } from '../../../../shared/workspace-layout/terminal-surfaces/terminal-retirement-proof-ledger'
 import { retireLeavesFromTerminalLayout } from '../../../../shared/workspace-layout/terminal-topology/terminal-layout-leaf-retirement'
+import { pruneTabGroupLayout } from '../../../../shared/workspace-layout/tab-groups/tab-group-layout-tree'
 
 export type RetiredTerminalSurface = {
   worktreeId: string
@@ -24,18 +25,7 @@ export function pruneTabGroupLayoutAfterRetirement(
   layout: TabGroupLayoutNode | undefined,
   retainedGroupIds: ReadonlySet<string>
 ): TabGroupLayoutNode | undefined {
-  if (!layout) {
-    return undefined
-  }
-  if (layout.type === 'leaf') {
-    return retainedGroupIds.has(layout.groupId) ? layout : undefined
-  }
-  const first = pruneTabGroupLayoutAfterRetirement(layout.first, retainedGroupIds)
-  const second = pruneTabGroupLayoutAfterRetirement(layout.second, retainedGroupIds)
-  if (first && second) {
-    return { ...layout, first, second }
-  }
-  return first ?? second
+  return pruneTabGroupLayout(layout, retainedGroupIds) ?? undefined
 }
 
 function chooseGroupActiveTab(

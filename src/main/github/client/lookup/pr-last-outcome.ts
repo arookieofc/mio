@@ -1,4 +1,5 @@
 import type { PRRefreshOutcome } from '../../../../shared/github/pull-requests/refresh/pull-request-refresh-types'
+import { trimBoundedCollection } from '../../../../shared/collections/bounded-collection'
 import {
   isQuietPR,
   QUIET_PR_REFRESH_INTERVAL_MS
@@ -39,9 +40,7 @@ export function startPRLookup(): PRLookupStart {
 }
 
 function trim<T>(entries: Map<string, T>): void {
-  while (entries.size > MAX_ENTRIES) {
-    entries.delete(entries.keys().next().value!)
-  }
+  trimBoundedCollection(entries, MAX_ENTRIES)
 }
 
 function pinned(entry: ExactOutcome): boolean {

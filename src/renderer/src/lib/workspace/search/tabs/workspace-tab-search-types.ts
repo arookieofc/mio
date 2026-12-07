@@ -46,9 +46,6 @@ export type SearchableWorkspaceTab = {
   isCurrentWorktree: boolean
 }
 
-// Keep terminal type aliases searchable but undisplayed; icons already communicate type.
-export const TERMINAL_TYPE_SEARCH_ALIASES = ['terminal tab', 'terminal'] as const
-
 export type BuildSearchableWorkspaceTabsOptions = WorkspaceTabAgentMetadataState & {
   worktrees: readonly Worktree[]
   ownershipWorktrees?: readonly Pick<Worktree, 'id'>[]

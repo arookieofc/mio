@@ -1,3 +1,4 @@
+import { useLatestLayoutRefEffect } from '@/hooks/useLatestRef'
 import { useNativeChatPickerContext } from './use-native-chat-picker-context'
 import {
   applyNativeChatMention as applyMention,
@@ -8,7 +9,6 @@ import {
   useCallback,
   useEffect,
   useId,
-  useLayoutEffect,
   useMemo,
   useRef,
   type Dispatch,
@@ -108,9 +108,7 @@ export function useNativeChatPickerState(args: {
   } = args
   const profile = useMemo(() => getNativeChatAgentProfile(agent), [agent])
   const disabledRef = useRef(disabled)
-  useLayoutEffect(() => {
-    disabledRef.current = disabled
-  }, [disabled])
+  useLatestLayoutRefEffect(disabledRef, disabled)
   const skillPickerTriggered = !disabled && isSkillPickerTriggered(draft.slice(0, caret), profile)
   const discovery = useNativeChatSkills(
     agent,

@@ -20,16 +20,6 @@ export function isProgrammaticContentSyncInFlight(modelKey: string): boolean {
   return (programmaticContentSyncDepthByModelKey.get(modelKey) ?? 0) > 0
 }
 
-export function shouldIgnoreMonacoContentChange(args: {
-  modelKey: string
-  isApplyingProgrammaticContent: boolean
-}): boolean {
-  const { modelKey, isApplyingProgrammaticContent } = args
-
-  // Every pane sharing a retained model must ignore programmatic update echoes from any sibling.
-  return isApplyingProgrammaticContent || isProgrammaticContentSyncInFlight(modelKey)
-}
-
 export function resetProgrammaticContentSyncForTests(): void {
   programmaticContentSyncDepthByModelKey.clear()
 }

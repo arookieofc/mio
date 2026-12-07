@@ -163,26 +163,6 @@ export async function ensureAppImageExtractedRoot(
   return null
 }
 
-/** Prepare daemon/update copies without publishing a CLI endpoint or pruning generations. */
-export async function stageAppImageExtractedRoot(
-  options: AppImageExtractionOptions
-): Promise<AppImageExtractedRoot | null> {
-  const root = resolveAppImageExtractedRoot(options)
-  if (!root) {
-    return null
-  }
-  if (!isAppImageExtractionComplete(root)) {
-    await extractAppImageGeneration(options, root)
-    // Staging never publishes a launcher, so it needs no publication marker.
-    await rm(getAppImageActiveExtractionPath(root.rootPath), { force: true }).catch(() => {})
-  }
-  if (!isAppImageExtractionComplete(root)) {
-    return null
-  }
-  await recordAppImageSource(dirname(root.rootPath), installedPathOf(options))
-  return root
-}
-
 async function cleanFailedEndpointPublication(root: AppImageExtractedRoot): Promise<void> {
   await rm(getAppImageActiveExtractionPath(root.rootPath), { force: true }).catch(() => {})
   await pruneAppImageExtractedRoots(root.rootPath)

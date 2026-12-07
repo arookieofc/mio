@@ -68,10 +68,6 @@ type CodexTrustGrantTelemetry = (event: CodexTrustGrantTelemetryEvent) => void
 // Inject telemetry because plain-Node CLI bundles cannot import its Electron dependencies.
 let telemetry: CodexTrustGrantTelemetry = () => {}
 
-export function setCodexTrustGrantTelemetry(tracker: CodexTrustGrantTelemetry): void {
-  telemetry = tracker
-}
-
 export function emitCodexTrustGrantTelemetry(event: CodexTrustGrantTelemetryEvent): void {
   try {
     telemetry(event)

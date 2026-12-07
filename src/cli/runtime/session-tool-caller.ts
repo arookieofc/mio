@@ -1,3 +1,4 @@
+import { isNonNullObject as isRecord } from '../../shared/validation/is-record'
 import { readFile } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
@@ -8,6 +9,7 @@ import {
   SHARED_TOOL_PROCESS_SESSION_FILES,
   SHARED_TOOL_PROCESS_SESSION_ID_PATTERN
 } from '../../shared/agent-session/lifecycle/launch/agent-session-caller-env'
+import { parseJsonOrNull as safeJson } from '../../shared/json-stream/parse-json-or-null'
 import type { RuntimeClient } from './client'
 import { resolveHermesActiveProfileHome } from '../../shared/hermes/hermes-active-profile-home'
 import { RuntimeClientError } from './connection/types'
@@ -46,18 +48,6 @@ async function publishedBotSession(env: NodeJS.ProcessEnv): Promise<boolean> {
     }
   }
   return false
-}
-
-function safeJson(text: string): unknown {
-  try {
-    return JSON.parse(text)
-  } catch {
-    return null
-  }
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null
 }
 
 /** A chat whose tools run in a process other chats share carries a token in place of its identity:

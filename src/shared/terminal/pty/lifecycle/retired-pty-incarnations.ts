@@ -1,3 +1,5 @@
+import { pruneExpiringMap } from '../../../cache/expiring-map'
+
 export type RetiredPtyIncarnation = {
   incarnationId: string
   code: number
@@ -11,16 +13,5 @@ export function pruneRetiredPtyIncarnations(
   records: Map<string, RetiredPtyIncarnation>,
   now = Date.now()
 ): void {
-  for (const [id, record] of records) {
-    if (record.expiresAt <= now) {
-      records.delete(id)
-    }
-  }
-  while (records.size > MAX_RETIRED_PTY_INCARNATIONS) {
-    const oldest = records.keys().next().value
-    if (oldest === undefined) {
-      break
-    }
-    records.delete(oldest)
-  }
+  pruneExpiringMap(records, MAX_RETIRED_PTY_INCARNATIONS, now)
 }

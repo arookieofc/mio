@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useLatestLayoutRef } from '../../../hooks/use-latest-ref'
+import { setBoundedMapEntry } from '../../../../../src/shared/collections/bounded-collection'
 import { isRootAgentJournalItem } from '../../../../../src/shared/agent-session/journal/agent-session-journal-producer'
 import type {
   AgentSessionQueuedMessage,
@@ -132,10 +134,7 @@ export function useMobileStructuredAgentState(args: {
     turnSettled: liveRead && !mobileStructuredAgentSessionWorking(state)
   })
   const { phase: olderPages, load: loadOlderPages, supersede } = useMobileOlderPageLoader()
-  const stateRef = useRef(state)
-  useLayoutEffect(() => {
-    stateRef.current = state
-  }, [state])
+  const stateRef = useLatestLayoutRef(state)
 
   const apply = useCallback(
     (action: StructuredAgentSessionAction) => {
@@ -152,15 +151,7 @@ export function useMobileStructuredAgentState(args: {
           return current
         }
         const updated = new Map(current)
-        updated.delete(sessionKey)
-        updated.set(sessionKey, next)
-        while (updated.size > MAX_RETAINED_SESSION_STATES) {
-          const oldest = updated.keys().next().value
-          if (oldest === undefined) {
-            break
-          }
-          updated.delete(oldest)
-        }
+        setBoundedMapEntry(updated, sessionKey, next, MAX_RETAINED_SESSION_STATES)
         return updated
       })
     },

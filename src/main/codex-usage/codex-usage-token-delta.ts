@@ -1,12 +1,11 @@
 import { ensureNumber } from '../usage/source-input/usage-record-coercion'
+import {
+  addCodexUsageTokenTotals as addRawUsage,
+  subtractCodexUsageTokenTotals as subtractRawUsage,
+  type CodexUsageTokenTotals
+} from '../../shared/agent-usage/analytics/codex-usage-token-math'
 
-export type CodexUsageRawUsage = {
-  inputTokens: number
-  cachedInputTokens: number
-  outputTokens: number
-  reasoningOutputTokens: number
-  totalTokens: number
-}
+export type CodexUsageRawUsage = CodexUsageTokenTotals
 
 type CodexUsageDeltaResolution =
   | { kind: 'event'; delta: CodexUsageRawUsage; nextTotals: CodexUsageRawUsage | null }
@@ -33,32 +32,6 @@ export function normalizeRawUsage(value: unknown): CodexUsageRawUsage | null {
     reasoningOutputTokens,
     // Legacy logs may omit totals; reasoning is already included in output.
     totalTokens: totalTokens > 0 ? totalTokens : inputTokens + outputTokens
-  }
-}
-
-function subtractRawUsage(
-  current: CodexUsageRawUsage,
-  previous: CodexUsageRawUsage | null
-): CodexUsageRawUsage {
-  return {
-    inputTokens: Math.max(current.inputTokens - (previous?.inputTokens ?? 0), 0),
-    cachedInputTokens: Math.max(current.cachedInputTokens - (previous?.cachedInputTokens ?? 0), 0),
-    outputTokens: Math.max(current.outputTokens - (previous?.outputTokens ?? 0), 0),
-    reasoningOutputTokens: Math.max(
-      current.reasoningOutputTokens - (previous?.reasoningOutputTokens ?? 0),
-      0
-    ),
-    totalTokens: Math.max(current.totalTokens - (previous?.totalTokens ?? 0), 0)
-  }
-}
-
-function addRawUsage(left: CodexUsageRawUsage, right: CodexUsageRawUsage): CodexUsageRawUsage {
-  return {
-    inputTokens: left.inputTokens + right.inputTokens,
-    cachedInputTokens: left.cachedInputTokens + right.cachedInputTokens,
-    outputTokens: left.outputTokens + right.outputTokens,
-    reasoningOutputTokens: left.reasoningOutputTokens + right.reasoningOutputTokens,
-    totalTokens: left.totalTokens + right.totalTokens
   }
 }
 

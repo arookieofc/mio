@@ -1,14 +1,7 @@
 // Accept nested and envelope fields for compatibility across Codex versions.
 
-function record(value: unknown): Record<string, unknown> | null {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-    ? (value as Record<string, unknown>)
-    : null
-}
-
-function nonEmptyString(value: unknown): string | null {
-  return typeof value === 'string' && value.length > 0 ? value : null
-}
+import { asRecord as record } from '../../../shared/records/as-record'
+import { nonEmptyString } from '../../../shared/text/non-empty-string'
 
 export function readCodexThreadId(payload: unknown): string | null {
   const root = record(payload)

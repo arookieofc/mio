@@ -1,6 +1,8 @@
 import { parseClaudeModelList } from '../../../agent-session/options/model-catalog/claude-model-list-probe'
+import { isEcmaWhitespace as isPiModelTableWhitespace } from '../../../text/ecma-whitespace'
 import { labelFromModelId } from '../../../agent-session/options/model-catalog/model-id-label'
 import type { CommitMessageModel, ThinkingLevel } from './commit-message-agent-spec'
+import { iterateTextLines as iterateModelOutputLines } from '../../../text/text-lines'
 
 export const BASIC_THINKING_LEVELS: ThinkingLevel[] = [
   { id: 'low', label: 'Low' },
@@ -32,27 +34,6 @@ function uniqueModels(models: CommitMessageModel[]): CommitMessageModel[] {
     seen.add(model.id)
     return true
   })
-}
-
-function* iterateModelOutputLines(output: string): Generator<string> {
-  let lineStart = 0
-
-  for (let index = 0; index < output.length; index++) {
-    const code = output.charCodeAt(index)
-    if (code !== 10 && code !== 13) {
-      continue
-    }
-
-    yield output.slice(lineStart, index)
-    if (code === 13 && output.charCodeAt(index + 1) === 10) {
-      index++
-    }
-    lineStart = index + 1
-  }
-
-  if (lineStart <= output.length) {
-    yield output.slice(lineStart)
-  }
 }
 
 export function withOpenAiThinking(
@@ -160,22 +141,6 @@ function getPiModelTableFields(line: string, maxFields: number): string[] {
   }
 
   return fields
-}
-
-function isPiModelTableWhitespace(code: number): boolean {
-  return (
-    code === 32 ||
-    (code >= 9 && code <= 13) ||
-    code === 160 ||
-    code === 5760 ||
-    (code >= 8192 && code <= 8202) ||
-    code === 8232 ||
-    code === 8233 ||
-    code === 8239 ||
-    code === 8287 ||
-    code === 12288 ||
-    code === 65279
-  )
 }
 
 export function parseCursorModels(stdout: string): CommitMessageModel[] {

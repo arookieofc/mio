@@ -4,10 +4,6 @@ import { isRuntimeOwnedSshTargetId } from '../../../shared/execution-host/execut
  *  it; the SSH layer only reads it, so it stays free of the VM store. */
 let asleepCheck: ((targetId: string) => boolean) | null = null
 
-export function setSshHostAsleepCheck(check: ((targetId: string) => boolean) | null): void {
-  asleepCheck = check
-}
-
 /** An asleep VM's SSH host takes no background login: some providers resume a paused VM on any
  *  SSH login, which would undo the sleep (#36363). Only a wake of the workspace lifts it. */
 export function isSshHostHeldAsleep(targetId: string): boolean {
