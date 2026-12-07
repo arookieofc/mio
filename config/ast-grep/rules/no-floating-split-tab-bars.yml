@@ -1,0 +1,39 @@
+# Upstream showed tabs for every floating workspace split on 2026-12-04 in
+# #57224 (92016329bf0, 32 files +381/-805): a per-split tab-strip chrome model
+# (TabGroupHostChrome with the MAIN_WINDOW_CHROME default and hostChrome
+# threading, plus FLOATING_CONTROLS_STRIP_MIN_WIDTH), unified floating tab
+# creation commands (floatingWorkspaceTabCreationCommands with
+# openFloatingMarkdownDocument and openFileTab), a drag-surface selector for
+# panel drags (FLOATING_PANEL_DRAG_SURFACE with getFloatingPanelDragSurface),
+# split geometry (secondPaneMinWidth), and strip placement logic
+# (touchesTopRight, topRightTrailing, reserveSidebarHeaderSpace,
+# activeTabIsTerminal, panelControls). The same change deleted the split
+# close button and the per-terminal panel-input, store-state, and
+# create-action modules in favor of the strips. #57423 (dda1b2e7859) reverted
+# the mirror the same day, about 3 hours later (+795/-382), restoring those
+# modules -- they live on upstream main. Nothing came back: a pickaxe since
+# the revert finds none of these ids anywhere upstream. The rule is not
+# path-scoped because the design spanned the tab-group, floating-terminal,
+# and pane-resize trees.
+id: no-floating-split-tab-bars
+language: typescript
+severity: error
+message: |
+  These ids rebuild the show-tabs-for-every-floating-split design landed in
+  #57224 and reverted the same day in #57423. Upstream rolled it back within
+  hours -- the restored per-terminal create/close action modules and the
+  split close button remain the supported floating split chrome, without
+  per-split tab strips, host chrome models, or strip drag geometry.
+note: 'If the reverted floating split tab bars are genuinely needed again, add `// ast-grep-ignore: no-floating-split-tab-bars -- <reason>` above the match.'
+rule:
+  any:
+    - kind: identifier
+      regex: '^(FLOATING_CONTROLS_STRIP_MIN_WIDTH|FLOATING_PANEL_DRAG_SURFACE|MAIN_WINDOW_CHROME|TabGroupHostChrome|activeTabIsTerminal|floatingWorkspaceTabCreationCommands|getFloatingPanelDragSurface|hostChrome|openFileTab|openFloatingMarkdownDocument|panelControls|reserveSidebarHeaderSpace|secondPaneMinWidth|topRightTrailing|touchesTopRight)$'
+    - kind: property_identifier
+      regex: '^(FLOATING_CONTROLS_STRIP_MIN_WIDTH|FLOATING_PANEL_DRAG_SURFACE|MAIN_WINDOW_CHROME|TabGroupHostChrome|activeTabIsTerminal|floatingWorkspaceTabCreationCommands|getFloatingPanelDragSurface|hostChrome|openFileTab|openFloatingMarkdownDocument|panelControls|reserveSidebarHeaderSpace|secondPaneMinWidth|topRightTrailing|touchesTopRight)$'
+    - kind: shorthand_property_identifier
+      regex: '^(FLOATING_CONTROLS_STRIP_MIN_WIDTH|FLOATING_PANEL_DRAG_SURFACE|MAIN_WINDOW_CHROME|TabGroupHostChrome|activeTabIsTerminal|floatingWorkspaceTabCreationCommands|getFloatingPanelDragSurface|hostChrome|openFileTab|openFloatingMarkdownDocument|panelControls|reserveSidebarHeaderSpace|secondPaneMinWidth|topRightTrailing|touchesTopRight)$'
+    - kind: shorthand_property_identifier_pattern
+      regex: '^(FLOATING_CONTROLS_STRIP_MIN_WIDTH|FLOATING_PANEL_DRAG_SURFACE|MAIN_WINDOW_CHROME|TabGroupHostChrome|activeTabIsTerminal|floatingWorkspaceTabCreationCommands|getFloatingPanelDragSurface|hostChrome|openFileTab|openFloatingMarkdownDocument|panelControls|reserveSidebarHeaderSpace|secondPaneMinWidth|topRightTrailing|touchesTopRight)$'
+    - kind: type_identifier
+      regex: '^(FLOATING_CONTROLS_STRIP_MIN_WIDTH|FLOATING_PANEL_DRAG_SURFACE|MAIN_WINDOW_CHROME|TabGroupHostChrome|activeTabIsTerminal|floatingWorkspaceTabCreationCommands|getFloatingPanelDragSurface|hostChrome|openFileTab|openFloatingMarkdownDocument|panelControls|reserveSidebarHeaderSpace|secondPaneMinWidth|topRightTrailing|touchesTopRight)$'
