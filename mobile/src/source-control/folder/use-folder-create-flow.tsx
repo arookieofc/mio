@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, useSyncExternalStore } from 'react'
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { useLatestRef } from '../../hooks/use-latest-ref'
 import type { Repo } from '../../../../src/shared/repository/repo-types'
 import { getRepoExecutionHostId } from '../../../../src/shared/execution-host/execution-host'

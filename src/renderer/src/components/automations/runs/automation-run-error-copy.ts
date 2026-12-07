@@ -29,67 +29,88 @@ const SETUP_STATE_COPY: Record<string, () => string> = {
     )
 }
 
-function isAutomationRunFailureCode(code: unknown): code is AutomationRunFailureCode {
-  return typeof code === 'string' && Object.hasOwn(EN, code)
-}
-
-type Copy = Record<
+// null = unusable params; caller shows the stored English `error`.
+const COPY: Record<
   AutomationRunFailureCode,
   (params: AutomationRun['errorParams']) => string | null
->
-
-function isCopy(copy: Record<string, Copy[AutomationRunFailureCode]>): copy is Copy {
-  return Object.keys(EN).every((code) => typeof copy[code] === 'function')
+> = {
+  noDispatchHost: () => translate('automations.runFailures.noDispatchHost', EN.noDispatchHost),
+  unevaluableSchedule: () =>
+    translate('automations.runFailures.unevaluableSchedule', EN.unevaluableSchedule),
+  noRunnableHost: () => translate('automations.runFailures.noRunnableHost', EN.noRunnableHost),
+  wslMoveInProgress: () =>
+    translate('automations.runFailures.wslMoveInProgress', EN.wslMoveInProgress),
+  wslMoveOwnedByHost: () =>
+    translate('automations.runFailures.wslMoveOwnedByHost', EN.wslMoveOwnedByHost),
+  managedHostServer: (params) => {
+    const host = params?.host
+    return typeof host === 'string'
+      ? translate('automations.runFailures.managedHostServer', EN.managedHostServer, { host })
+      : null
+  },
+  missedGraceWindow: () =>
+    translate('automations.runFailures.missedGraceWindow', EN.missedGraceWindow),
+  targetMissing: () => translate('automations.runFailures.targetMissing', EN.targetMissing),
+  targetReplaced: () => translate('automations.runFailures.targetReplaced', EN.targetReplaced),
+  workspaceHostAmbiguous: () =>
+    translate('automations.runFailures.workspaceHostAmbiguous', EN.workspaceHostAmbiguous),
+  legacyTwinHosts: () => translate('automations.runFailures.legacyTwinHosts', EN.legacyTwinHosts),
+  targetUnavailable: () =>
+    translate('automations.runFailures.targetUnavailable', EN.targetUnavailable),
+  remoteSchedulingUnavailable: () =>
+    translate(
+      'automations.runFailures.remoteSchedulingUnavailable',
+      EN.remoteSchedulingUnavailable
+    ),
+  projectSetupMissing: () =>
+    translate('automations.runFailures.projectSetupMissing', EN.projectSetupMissing),
+  projectSetupNotReady: (params) => {
+    const state = params?.setupState
+    return typeof state === 'string' && Object.hasOwn(SETUP_STATE_COPY, state)
+      ? SETUP_STATE_COPY[state]()
+      : null
+  },
+  targetSetupMismatch: () =>
+    translate('automations.runFailures.targetSetupMismatch', EN.targetSetupMismatch),
+  repoUnavailable: () => translate('automations.runFailures.repoUnavailable', EN.repoUnavailable),
+  repoDetached: () => translate('automations.runFailures.repoDetached', EN.repoDetached),
+  projectPathChanged: () =>
+    translate('automations.runFailures.projectPathChanged', EN.projectPathChanged),
+  automationChanged: () =>
+    translate('automations.runFailures.automationChanged', EN.automationChanged),
+  destinationChanged: () =>
+    translate('automations.runFailures.destinationChanged', EN.destinationChanged),
+  hooksReviewBlocked: () =>
+    translate('automations.runFailures.hooksReviewBlocked', EN.hooksReviewBlocked),
+  agentNeverStarted: () =>
+    translate('automations.runFailures.agentNeverStarted', EN.agentNeverStarted),
+  agentNoCompletion: () =>
+    translate('automations.runFailures.agentNoCompletion', EN.agentNoCompletion),
+  agentInterrupted: () =>
+    translate('automations.runFailures.agentInterrupted', EN.agentInterrupted),
+  watchTimedOut: () => translate('automations.runFailures.watchTimedOut', EN.watchTimedOut),
+  wslDistroStopped: (params) => {
+    const distro = params?.distro
+    return typeof distro === 'string'
+      ? translate('automations.runFailures.wslDistroStopped', EN.wslDistroStopped, { distro })
+      : null
+  },
+  botsOff: () => translate('automations.runFailures.botsOff', EN.botsOff),
+  botsOffByTeam: () => translate('automations.runFailures.botsOffByTeam', EN.botsOffByTeam),
+  botMissing: () => translate('automations.runFailures.botMissing', EN.botMissing),
+  botFolderMissing: () =>
+    translate('automations.runFailures.botFolderMissing', EN.botFolderMissing),
+  botPaused: (params) => {
+    const bot = params?.bot
+    return typeof bot === 'string'
+      ? translate('automations.runFailures.botPaused', EN.botPaused, { bot })
+      : null
+  }
 }
 
-// null = unusable params; caller shows the stored English `error`.
-const copy = Object.fromEntries(
-  Object.keys(EN)
-    .filter(isAutomationRunFailureCode)
-    .map((code) => [
-      code,
-      (params: AutomationRun['errorParams']) => {
-        switch (code) {
-          case 'managedHostServer': {
-            const host = params?.host
-            return typeof host === 'string'
-              ? translate('automations.runFailures.managedHostServer', EN.managedHostServer, {
-                  host
-                })
-              : null
-          }
-          case 'projectSetupNotReady': {
-            const state = params?.setupState
-            return typeof state === 'string' && Object.hasOwn(SETUP_STATE_COPY, state)
-              ? SETUP_STATE_COPY[state]()
-              : null
-          }
-          case 'wslDistroStopped': {
-            const distro = params?.distro
-            return typeof distro === 'string'
-              ? translate('automations.runFailures.wslDistroStopped', EN.wslDistroStopped, {
-                  distro
-                })
-              : null
-          }
-          case 'botPaused': {
-            const bot = params?.bot
-            return typeof bot === 'string'
-              ? translate('automations.runFailures.botPaused', EN.botPaused, { bot })
-              : null
-          }
-          default:
-            return translate(`automations.runFailures.${code}`, EN[code])
-        }
-      }
-    ])
-)
-
-if (!isCopy(copy)) {
-  throw new Error('Automation run error copy is incomplete.')
+function isAutomationRunFailureCode(code: unknown): code is AutomationRunFailureCode {
+  return typeof code === 'string' && Object.hasOwn(COPY, code)
 }
-
-const COPY: Copy = copy
 
 // Main records a blocked agent as "Automation agent is blocked: <reason>." with no code.
 const BLOCKED_AGENT_ERROR = /^Automation agent is blocked: ([a-z0-9-]+)\.?$/

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useLatestLayoutRefAlways } from '../hooks/use-latest-ref'
 import type { RpcClient } from '../transport/rpc/rpc-client-contract'
 import { automationRunRead } from './automation-operations'

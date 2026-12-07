@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import { useLatestLayoutRefAlways } from '../../../../hooks/use-latest-ref'
 import type { AgentSessionOptionResult } from '../../../../../../src/shared/agent-session/agent-session-wire'
 import { acceptedStructuredSessionSelectionOutcome } from '../../../../../../src/shared/agent-session/options/reconciliation/structured-agent-session-options-write-owner'

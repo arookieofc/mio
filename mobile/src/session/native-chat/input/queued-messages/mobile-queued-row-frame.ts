@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef } from 'react'
+import { useEffect, useLayoutEffect, useRef } from 'react'
 import { useLatestLayoutRefAlways } from '../../../../hooks/use-latest-ref'
 import type { LayoutRectangle } from 'react-native'
 
