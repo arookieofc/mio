@@ -1,0 +1,45 @@
+# Saved Claude chats open through the shared bounded import: the jsonl/legacy path reads
+# transcript lines with mayBeClaudeConversationEntry kept local in the decoder and
+# MAX_LEGACY_IMPORT_RECORD_BYTES bounding each read. Upstream #54411 ("Open saved Claude
+# chats on the branch Claude resumes, read off the main thread", squash-landed c7e5be695bf7
+# on 2026-12-02) built a dedicated path instead: journal-claude-branch-index.ts interned
+# transcript rows into numeric slots (createClaudeBranchIndex with the OFF_BRANCH / NOT_LEAF /
+# META / TOOL_RESULT / TURN / SIDECHAIN flags and the ClaudeToolLinks links), and
+# journal-claude-active-branch.ts walked that index (readClaudeActiveBranch with a
+# ClaudeActiveBranchJob, throwing ClaudeTranscriptChangedError when the file changed
+# mid-read) while journal-claude-import-worker.ts bounded the work to MAX_ACTIVE_IMPORTS = 2
+# concurrent importClaudeActiveBranch runs on the orca-claude-history-import worker role.
+#
+# The whole path was reverted the same day (#55288, 4b929b04ad19, about 15 hours after
+# landing): both new files were deleted, the worker additions unwound, and the decoder
+# export un-exported. Between the land and the revert the author kept evolving the same
+# machinery on the sta-21751-claude-adoption-rebuild branch (four commits on the afternoon
+# of 2026-12-02, compaction relinks) - that branch was never merged, and upstream main
+# greps clean for every id here today: the branch-resume read never came back.
+#
+# The fork predates the mechanism entirely - no claude import worker files exist, and the
+# Pi analog (journal-pi-active-branch.ts, createPiTranscriptCollector) does its own
+# branch-following deliberately. This rule is a tombstone scoped to the journal domain:
+# any of these ids re-opens the abandoned branch-resume import path.
+id: no-claude-active-branch-import
+language: typescript
+severity: error
+message: |
+  Saved Claude chats import through the shared bounded jsonl/legacy path; the fork has no
+  per-chat branch-resume reader. These ids re-open the active-branch import upstream landed
+  in #54411 and reverted the same day in #55288; keep the shared bounded import.
+note: 'If this domain genuinely needs a per-chat branch-resume reader, add `// ast-grep-ignore: no-claude-active-branch-import -- <reason>` above the match.'
+files:
+  - '**/src/main/native-chat/agent-session-journal/**'
+rule:
+  any:
+    - kind: identifier
+      regex: '^(readClaudeActiveBranch|importClaudeActiveBranch|ClaudeActiveBranchJob|ClaudeActiveBranchImport|ClaudeTranscriptChangedError|createClaudeBranchIndex|ClaudeToolLinks|OFF_BRANCH|NOT_LEAF|SIDECHAIN)$'
+    - kind: property_identifier
+      regex: '^(readClaudeActiveBranch|importClaudeActiveBranch|ClaudeActiveBranchJob|ClaudeActiveBranchImport|ClaudeTranscriptChangedError|createClaudeBranchIndex|ClaudeToolLinks|OFF_BRANCH|NOT_LEAF|SIDECHAIN)$'
+    - kind: shorthand_property_identifier
+      regex: '^(readClaudeActiveBranch|importClaudeActiveBranch|ClaudeActiveBranchJob|ClaudeActiveBranchImport|ClaudeTranscriptChangedError|createClaudeBranchIndex|ClaudeToolLinks|OFF_BRANCH|NOT_LEAF|SIDECHAIN)$'
+    - kind: shorthand_property_identifier_pattern
+      regex: '^(readClaudeActiveBranch|importClaudeActiveBranch|ClaudeActiveBranchJob|ClaudeActiveBranchImport|ClaudeTranscriptChangedError|createClaudeBranchIndex|ClaudeToolLinks|OFF_BRANCH|NOT_LEAF|SIDECHAIN)$'
+    - kind: type_identifier
+      regex: '^(readClaudeActiveBranch|importClaudeActiveBranch|ClaudeActiveBranchJob|ClaudeActiveBranchImport|ClaudeTranscriptChangedError|createClaudeBranchIndex|ClaudeToolLinks|OFF_BRANCH|NOT_LEAF|SIDECHAIN)$'
