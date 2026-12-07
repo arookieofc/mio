@@ -1,5 +1,11 @@
 import type { DirEntry } from '../../../../../shared/file-listing/directory-entry'
 import {
+  DEFAULT_DIR_ENTRY_ORDER,
+  dirEntryOrderUsesModifiedTime,
+  sortDirEntries,
+  type DirEntryOrder
+} from '../../../../../shared/file-listing/file-name-sort'
+import {
   dirEntryPageAfter,
   FILE_READ_DIR_MAX_PAGE_ENTRIES,
   type DirEntryCursor,
@@ -20,6 +26,8 @@ type DirPageRequest = {
   followSymlinks?: boolean
   after?: DirEntryCursor
   limit?: number
+  order?: DirEntryOrder
+  includeModifiedTime?: boolean
 }
 
 type CachedListing = {
@@ -37,9 +45,8 @@ function workspaceKey(worktree: string): string {
 
 /**
  * Host-wide, keyed per (connection, folder): 8 listings and 200k entries across all clients, so
- * later pages skip re-listing. Pages start after a cursor, not at an offset: a listing that
- * expired, was evicted or changed between pages never skips or repeats an entry, so this cache
- * only saves work.
+ * later pages skip re-listing. A cursor carries all sort keys, so rebuilding a listing can resume
+ * after a deleted cursor without depending on a saved offset.
  */
 export class DirListingPageCache {
   private readonly listings = new Map<string, CachedListing>()
@@ -59,6 +66,7 @@ export class DirListingPageCache {
     request: DirPageRequest,
     list: () => Promise<DirEntry[]>
   ): Promise<DirEntryPage> {
+    const order = request.order ?? DEFAULT_DIR_ENTRY_ORDER
     // Why per connection: a socket that never listed this folder cannot read another's snapshot.
     const key =
       connectionId === undefined
@@ -67,18 +75,24 @@ export class DirListingPageCache {
             connectionId,
             request.worktree,
             request.relativePath,
-            request.followSymlinks === true
+            request.followSymlinks === true,
+            order,
+            request.includeModifiedTime === true || dirEntryOrderUsesModifiedTime(order)
           ])
     const cached = key !== null && request.after ? this.take(key) : null
     const listing = cached ?? {
       workspace: workspaceKey(request.worktree),
-      entries: await this.listOnce(key, list),
+      entries: await this.listOnce(key, async () => {
+        const entries = await list()
+        return order === DEFAULT_DIR_ENTRY_ORDER ? entries : sortDirEntries([...entries], order)
+      }),
       listedAt: this.now()
     }
     const page = dirEntryPageAfter(
       listing.entries,
       request.after,
-      request.limit ?? FILE_READ_DIR_MAX_PAGE_ENTRIES
+      request.limit ?? FILE_READ_DIR_MAX_PAGE_ENTRIES,
+      order
     )
     if (key !== null) {
       this.remember(key, listing, page.hasMore)

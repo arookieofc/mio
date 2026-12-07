@@ -147,12 +147,14 @@ export async function renameRuntimePath(
   context: RuntimeFileOperationArgs,
   oldPath: string,
   newPath: string,
-  access?: LocalFileAccess
+  access?: LocalFileAccess,
+  beforeSend?: () => void
 ): Promise<void> {
   const oldRemoteArgs = getRemoteFileArgs(context, oldPath)
   const newRelativePath = getRelativePathInsideWorktree(context.worktreePath, newPath)
   if (!oldRemoteArgs || newRelativePath === null) {
     assertLocalFilesystemFallbackAllowed(context)
+    beforeSend?.()
     await window.api.fs.rename(
       withSshMutationExpectation(context, {
         oldPath,
@@ -171,7 +173,9 @@ export async function renameRuntimePath(
       oldRelativePath: oldRemoteArgs.relativePath,
       newRelativePath
     }),
-    15_000
+    15_000,
+    context.expectedEnvironmentPairingRevision,
+    beforeSend
   )
 }
 

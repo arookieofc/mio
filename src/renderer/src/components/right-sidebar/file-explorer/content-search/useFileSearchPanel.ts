@@ -5,37 +5,16 @@ import { useFileSearchScope } from './useFileSearchScope'
 import { useActiveWorktree } from '@/store/workspaces/selection/use-selected-worktree'
 import type {
   SearchFileResult,
-  SearchMatch,
-  SearchResult
+  SearchMatch
 } from '../../../../../../shared/file-search/code-search-types'
 import { buildSearchRows } from './search-rows'
 import { cancelRevealFrame, openMatchResult } from './search-match-open'
-import type { SearchQueryRowProps } from './SearchQueryRow'
-import type { SearchFiltersProps } from './SearchFilters'
 import { useFileSearchRunner } from './useFileSearchRunner'
 import { useSearchFiltersDisclosure } from './use-search-filters-disclosure'
 
 const EMPTY_COLLAPSED_FILES = new Set<string>()
 
-export type FileSearchPanelModel = {
-  activeWorktreeId: string | null
-  queryRowProps: SearchQueryRowProps
-  filtersProps: SearchFiltersProps
-  resultsProps: {
-    results: SearchResult | null
-    error?: string | null
-    hasCommittedResults: boolean
-    query: string
-    loading: boolean
-    rows: ReturnType<typeof buildSearchRows>
-    scrollRef: React.RefObject<HTMLDivElement | null>
-    onToggleCollapsedFile: (filePath: string) => void
-    onMatchClick: (fileResult: SearchFileResult, match: SearchMatch) => void
-  }
-  focusQueryInput: () => void
-}
-
-export function useFileSearchPanel(explorerView: 'files' | 'search'): FileSearchPanelModel {
+export function useFileSearchPanel(explorerView: 'files' | 'search') {
   const activeWorktree = useActiveWorktree()
   const activeWorktreeId = useAppStore((s) => s.activeWorktreeId)
   const openFile = useAppStore((s) => s.openFile)
@@ -271,6 +250,7 @@ export function useFileSearchPanel(explorerView: 'files' | 'search'): FileSearch
     activeWorktreeId,
     queryRowProps: {
       inputRef,
+      worktreeId: activeWorktreeId,
       query: fileSearchQuery,
       loading: fileSearchLoading,
       caseSensitive: fileSearchCaseSensitive,
@@ -316,6 +296,23 @@ export function useFileSearchPanel(explorerView: 'files' | 'search'): FileSearch
       loading: fileSearchLoading,
       rows: searchRows,
       scrollRef: resultsScrollRef,
+      replacement:
+        !fileSearchLoading &&
+        deferredResultsAreCurrent &&
+        deferredSearchResults.owner &&
+        deferredSearchResults.results &&
+        deferredSearchResults.results === committedSearchResults.results
+          ? {
+              owner: deferredSearchResults.owner,
+              results: deferredSearchResults.results,
+              pattern: fileSearchQuery,
+              caseSensitive: fileSearchCaseSensitive,
+              wholeWord: fileSearchWholeWord,
+              useRegex: fileSearchUseRegex
+            }
+          : null,
+      onReplaceChanged: rerunSearch,
+      onFocusQuery: focusQueryInput,
       onToggleCollapsedFile: toggleActiveCollapsedFile,
       onMatchClick: handleMatchClick
     },

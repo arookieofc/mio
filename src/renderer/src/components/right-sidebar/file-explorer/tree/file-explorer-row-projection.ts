@@ -1,5 +1,9 @@
 import type { TreeNode } from './file-explorer-types'
 
+export function getFileExplorerRowDepth(row: TreeNode): number {
+  return row.projectedDepth ?? row.depth
+}
+
 export type FileExplorerRowProjection = {
   getVisibleCount: () => number
   getVisibleSlice: (startIndex: number, endIndex: number) => TreeNode[]
@@ -73,12 +77,13 @@ function getParentIndex(visibleFlatRows: readonly TreeNode[], index: number): nu
   if (!current) {
     return null
   }
-  if (current.depth <= 0) {
+  const depth = getFileExplorerRowDepth(current)
+  if (depth <= 0) {
     return null
   }
   for (let i = index - 1; i >= 0; i -= 1) {
     const node = visibleFlatRows[i]
-    if (node && node.depth < current.depth) {
+    if (node && getFileExplorerRowDepth(node) < depth) {
       return i
     }
   }
@@ -91,7 +96,7 @@ function getFirstChildIndex(visibleFlatRows: readonly TreeNode[], index: number)
     return null
   }
   const next = visibleFlatRows[index + 1]
-  if (next && next.depth === current.depth + 1) {
+  if (next && getFileExplorerRowDepth(next) === getFileExplorerRowDepth(current) + 1) {
     return index + 1
   }
   return null
@@ -154,9 +159,12 @@ function getInsertIndexAfterSubtree(
     return 0
   }
 
-  const parentDepth = visibleFlatRows[parentIndex].depth
+  const parentDepth = getFileExplorerRowDepth(visibleFlatRows[parentIndex])
   let insertIndex = parentIndex + 1
-  while (insertIndex < visibleFlatRows.length && visibleFlatRows[insertIndex].depth > parentDepth) {
+  while (
+    insertIndex < visibleFlatRows.length &&
+    getFileExplorerRowDepth(visibleFlatRows[insertIndex]) > parentDepth
+  ) {
     insertIndex += 1
   }
   return insertIndex

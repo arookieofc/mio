@@ -18,7 +18,7 @@ pub struct ImportExternalPathsArgs {
 }
 
 #[derive(Debug, Serialize)]
-#[serde(tag = "status", rename_all = "camelCase")]
+#[serde(tag = "status", rename_all_fields = "camelCase")]
 enum ImportItemResult {
     #[serde(rename = "imported")]
     Imported {
@@ -48,11 +48,17 @@ pub fn mio_import_external_paths(
 ) -> Result<ImportExternalPathsResult, String> {
     let destination =
         resolve_authorized_destination(&args.dest_dir, args.access.as_ref(), args.ensure_dir)?;
+    let display_destination = Path::new(&args.dest_dir);
     let mut reserved_names = HashSet::new();
     let mut results = Vec::with_capacity(args.source_paths.len());
 
     for source_path in args.source_paths {
-        let result = import_one_source(&source_path, &destination, &reserved_names);
+        let result = import_one_source(
+            &source_path,
+            &destination,
+            display_destination,
+            &reserved_names,
+        );
         if let ImportItemResult::Imported { dest_path, .. } = &result {
             if let Some(name) = Path::new(dest_path).file_name() {
                 reserved_names.insert(name.to_string_lossy().into_owned());
@@ -67,6 +73,7 @@ pub fn mio_import_external_paths(
 fn import_one_source(
     source_display_path: &str,
     destination: &Path,
+    display_destination: &Path,
     reserved_names: &HashSet<String>,
 ) -> ImportItemResult {
     let source = resolve_input_path(source_display_path);
@@ -88,6 +95,21 @@ fn import_one_source(
     }
 
     if metadata.is_dir() {
+        let source_real = match canonicalize_existing(&source) {
+            Ok(path) => path,
+            Err(reason) => {
+                return ImportItemResult::Failed {
+                    source_path: source_display_path.to_string(),
+                    reason,
+                }
+            }
+        };
+        if destination.starts_with(source_real) {
+            return ImportItemResult::Failed {
+                source_path: source_display_path.to_string(),
+                reason: "Cannot copy a folder into itself.".to_string(),
+            };
+        }
         match contains_symlink(&source) {
             Ok(true) => {
                 return ImportItemResult::Skipped {
@@ -138,7 +160,10 @@ fn import_one_source(
 
     ImportItemResult::Imported {
         source_path: source_display_path.to_string(),
-        dest_path: target.to_string_lossy().into_owned(),
+        dest_path: display_destination
+            .join(&final_name)
+            .to_string_lossy()
+            .into_owned(),
         kind: if metadata.is_dir() {
             "directory"
         } else {
@@ -442,6 +467,18 @@ mod tests {
             read_to_string(destination.join("source copy.txt")).expect("copy"),
             "first"
         );
+        let response = serde_json::to_value(&result).expect("IPC response");
+        assert_eq!(
+            response["results"][0]["sourcePath"],
+            source.to_string_lossy().as_ref()
+        );
+        assert_eq!(
+            response["results"][0]["destPath"],
+            destination
+                .join("source copy.txt")
+                .to_string_lossy()
+                .as_ref()
+        );
         remove_dir_all(root).expect("cleanup");
     }
 
@@ -472,6 +509,26 @@ mod tests {
             "icon"
         );
         remove_dir_all(root).expect("cleanup");
+    }
+
+    #[test]
+    fn refuses_copying_a_directory_into_its_descendant() {
+        let source = temp_dir();
+        let destination = source.join("nested");
+        create_dir_all(&destination).expect("source folder");
+        let result = mio_import_external_paths(ImportExternalPathsArgs {
+            source_paths: vec![source.to_string_lossy().into_owned()],
+            dest_dir: destination.to_string_lossy().into_owned(),
+            ensure_dir: false,
+            access: Some(document_access(&source.join("note.md"))),
+        })
+        .expect("import response");
+        assert!(
+            matches!(&result.results[0], ImportItemResult::Failed { reason, .. }
+            if reason == "Cannot copy a folder into itself.")
+        );
+        assert_eq!(destination.read_dir().expect("read destination").count(), 0);
+        remove_dir_all(source).expect("cleanup");
     }
 
     #[test]

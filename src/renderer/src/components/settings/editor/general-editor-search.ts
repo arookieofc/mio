@@ -5,15 +5,48 @@ import { translateSearchKeyword } from '../search/settings-search-keywords'
 import { createLocalizedCatalog } from '@/i18n/localized-catalog'
 import { getVisibleEditorTypographySearchDescriptors } from './editor-typography-search'
 import { getEditorSaveBeforeRunEntry } from './EditorSaveBeforeRunSetting'
+import { getEditorUsageHintsEntry } from './EditorUsageHintsSetting'
+import { getEditorBreadcrumbsEntry } from './EditorBreadcrumbsSetting'
+import { getEditorStickyScrollEntry } from './EditorStickyScrollSetting'
+import { getEditorLiveTemplatesEntry } from './EditorLiveTemplatesSetting'
+import { getEditorPostfixTemplatesEntry } from './EditorPostfixTemplatesSetting'
 import { getEditorInlayHintsEntry } from './EditorInlayHintsSetting'
-import { getFormatOnSaveSearchEntry } from './EditorFormatOnSaveSetting'
+import {
+  getEditorSemanticHighlightingEntry,
+  getEditorSymbolOccurrencesEntry,
+  getEditorIndentGuidesEntry,
+  getEditorWhitespaceEntry
+} from './EditorHighlightingSettings'
+import {
+  getFormatOnSaveSearchEntry,
+  getOrganizeImportsOnSaveSearchEntry
+} from './EditorFormatOnSaveSetting'
 import { getInsertFinalNewlineSearchEntry } from './EditorInsertFinalNewlineSetting'
 import { getEndOfLineSearchEntry } from './EditorEndOfLineSetting'
 
 export const getGeneralEditorSearchDescriptors = createLocalizedCatalog(() => [
   generalSetting(GENERAL_SETTING_ANCHORS.editorSaveBeforeRun, getEditorSaveBeforeRunEntry()),
+  generalSetting(GENERAL_SETTING_ANCHORS.editorLiveTemplates, getEditorLiveTemplatesEntry()),
+  generalSetting(GENERAL_SETTING_ANCHORS.editorPostfixTemplates, getEditorPostfixTemplatesEntry()),
   generalSetting(GENERAL_SETTING_ANCHORS.editorInlayHints, getEditorInlayHintsEntry()),
+  generalSetting(
+    GENERAL_SETTING_ANCHORS.editorSemanticHighlighting,
+    getEditorSemanticHighlightingEntry()
+  ),
+  generalSetting(
+    GENERAL_SETTING_ANCHORS.editorSymbolOccurrences,
+    getEditorSymbolOccurrencesEntry()
+  ),
+  generalSetting(GENERAL_SETTING_ANCHORS.editorSymbolBreadcrumbs, getEditorBreadcrumbsEntry()),
+  generalSetting(GENERAL_SETTING_ANCHORS.editorStickyScroll, getEditorStickyScrollEntry()),
+  generalSetting(GENERAL_SETTING_ANCHORS.editorIndentGuides, getEditorIndentGuidesEntry()),
+  generalSetting(GENERAL_SETTING_ANCHORS.editorWhitespace, getEditorWhitespaceEntry()),
+  generalSetting(GENERAL_SETTING_ANCHORS.editorUsageHints, getEditorUsageHintsEntry()),
   generalSetting(GENERAL_SETTING_ANCHORS.formatOnSave, getFormatOnSaveSearchEntry()),
+  generalSetting(
+    GENERAL_SETTING_ANCHORS.organizeImportsOnSave,
+    getOrganizeImportsOnSaveSearchEntry()
+  ),
   generalSetting(GENERAL_SETTING_ANCHORS.finalNewline, getInsertFinalNewlineSearchEntry()),
   generalSetting(GENERAL_SETTING_ANCHORS.endOfLine, getEndOfLineSearchEntry()),
   generalSetting(GENERAL_SETTING_ANCHORS.autoSave, getAutoSaveSearchEntry()),

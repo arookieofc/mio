@@ -186,23 +186,10 @@ export function useFileExplorerReveal({
     }
 
     const { targetPath, ancestorDirs } = pendingRevealTarget
-    const parentDirPath = ancestorDirs.at(-1) ?? displayRootPath ?? worktreePath
-    const parentDirCache = dirCache[parentDirPath]
-    const missingExpandedAncestor = ancestorDirs.find((dirPath) => !expanded.has(dirPath))
-    const missingAncestor = ancestorDirs.find((dirPath) => !rowProjection.hasPath(dirPath))
     const rootStillLoading = !rootCache || loadingDirPaths.has(displayRootPath ?? worktreePath)
-    const parentDirStillLoading =
-      parentDirPath === (displayRootPath ?? worktreePath)
-        ? rootStillLoading
-        : !parentDirCache || loadingDirPaths.has(parentDirPath)
-    const parentDirKnown =
-      parentDirPath === (displayRootPath ?? worktreePath) ? !!rootCache : !!parentDirCache
-
     if (
       !rootStillLoading &&
-      (rootCache?.error ||
-        parentDirCache?.error ||
-        ancestorDirs.some((path) => dirCache[path]?.error))
+      (rootCache?.error || ancestorDirs.some((path) => dirCache[path]?.error))
     ) {
       clearPendingExplorerReveal()
       return
@@ -216,17 +203,17 @@ export function useFileExplorerReveal({
       }
       return
     }
+    // Compacted ancestors have listings but no rows of their own.
     if (
       rootStillLoading ||
-      missingExpandedAncestor ||
-      missingAncestor ||
-      parentDirStillLoading ||
-      !parentDirKnown
+      ancestorDirs.some(
+        (path) => !expanded.has(path) || !dirCache[path] || loadingDirPaths.has(path)
+      )
     ) {
       return
     }
 
-    const fallbackPath = rowProjection.hasPath(parentDirPath) ? parentDirPath : null
+    const fallbackPath = ancestorDirs.findLast((path) => rowProjection.hasPath(path))
     const revealPath = rowProjection.hasPath(targetPath) ? targetPath : fallbackPath
     if (!revealPath) {
       clearPendingExplorerReveal()

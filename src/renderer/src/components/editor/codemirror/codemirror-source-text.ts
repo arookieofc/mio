@@ -1,3 +1,4 @@
+import { Transaction } from '@codemirror/state'
 import type { EditorView } from '@codemirror/view'
 import {
   detectDominantEol,
@@ -5,6 +6,7 @@ import {
   toLf
 } from '../../../../../shared/editor/saving/editor-end-of-line'
 import { externalSyncAnnotation } from './breakpoint-gutter'
+import { codeMirrorPropSyncChanges } from './codemirror-prop-sync-changes'
 
 export function createSourceSerializer(initial: string) {
   let ending = detectDominantEol(initial)
@@ -22,16 +24,19 @@ export function synchronizeCodeMirrorContent(
   content: string,
   followTail: boolean
 ) {
-  const doc = view.state.doc
-  if (toLf(content) === doc.toString()) {
+  const previous = view.state.doc.toString()
+  const next = toLf(content)
+  if (next === previous) {
     return
   }
   const scroller = view.scrollDOM
   const wasNearBottom =
     followTail && scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight <= 48
   view.dispatch({
-    changes: { from: 0, to: doc.length, insert: content },
-    annotations: externalSyncAnnotation.of(true)
+    changes: followTail
+      ? { from: 0, to: previous.length, insert: next }
+      : codeMirrorPropSyncChanges(previous, next),
+    annotations: [externalSyncAnnotation.of(true), Transaction.addToHistory.of(false)]
   })
   if (wasNearBottom) {
     requestAnimationFrame(() => {

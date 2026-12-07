@@ -1,4 +1,7 @@
-import type { DirEntry } from '../../../../../shared/file-listing/directory-entry'
+import type {
+  DirEntry,
+  DirectoryReadOptions
+} from '../../../../../shared/file-listing/directory-entry'
 import type { LocalFileAccess } from '../../../../../shared/file-access/local-file-access'
 import type { RuntimeFileOperationArgs } from '../runtime-file-client-types'
 import { assertLocalFilesystemFallbackAllowed, getRemoteFileArgs } from '../runtime-file-routing'
@@ -11,7 +14,7 @@ export async function readRuntimeDirectory(
     wakeWslDistro,
     access,
     ...options
-  }: { followSymlinks?: boolean; wakeWslDistro?: boolean; access?: LocalFileAccess } = {}
+  }: DirectoryReadOptions & { wakeWslDistro?: boolean; access?: LocalFileAccess } = {}
 ): Promise<DirEntry[]> {
   const remoteArgs = getRemoteFileArgs(context, dirPath)
   if (!remoteArgs) {

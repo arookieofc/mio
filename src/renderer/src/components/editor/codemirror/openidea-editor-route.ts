@@ -21,18 +21,24 @@ export type OpenIdeaRoute = {
   pairingRevision?: number
   documentActionsProtocol: number
   quickFixProtocol: number
+  changeSignatureProtocol?: number
+  fileHistoryProtocol?: number
   renameProtocol: number
   semanticViewsProtocol: number
   navigationProtocol: number
+  testNavigationProtocol?: number
 }
 type Capability = {
   configured: boolean
   documentProtocol?: number
   documentActionsProtocol?: number
   quickFixProtocol?: number
+  changeSignatureProtocol?: number
+  fileHistoryProtocol?: number
   renameProtocol?: number
   semanticViewsProtocol?: number
   navigationProtocol?: number
+  testNavigationProtocol?: number
 }
 
 let serviceRevision = 0
@@ -88,9 +94,12 @@ export function createEditorRouteResolver() {
       documentProtocol: status.documentProtocol ?? 0,
       documentActionsProtocol: status.documentActionsProtocol ?? 0,
       quickFixProtocol: status.quickFixProtocol ?? 0,
+      changeSignatureProtocol: status.changeSignatureProtocol ?? 0,
+      fileHistoryProtocol: status.fileHistoryProtocol ?? 0,
       renameProtocol: status.renameProtocol ?? 0,
       semanticViewsProtocol: status.semanticViewsProtocol ?? 0,
-      navigationProtocol: status.navigationProtocol ?? 0
+      navigationProtocol: status.navigationProtocol ?? 0,
+      testNavigationProtocol: status.testNavigationProtocol ?? 0
     }
   }
 }

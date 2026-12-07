@@ -1,3 +1,4 @@
+import { DEFAULT_EDITOR_LANGUAGE_PRESENTATION_SETTINGS } from '../editor/appearance/editor-language-presentation-settings'
 import type { GlobalSettings } from './global-settings-types'
 import { DEFAULT_EXPERIMENTAL_SETTINGS } from './default-experimental-settings'
 import type { NotificationSettings } from '../notifications/notification-settings-types'
@@ -68,6 +69,7 @@ export function buildDefaultSettings(args: {
     editorSaveBeforeRun: false,
     editorAutoSave: false,
     editorFormatOnSave: false,
+    editorOrganizeImportsOnSave: false,
     editorInsertFinalNewline: false,
     editorEndOfLine: 'auto',
     editorAutoSaveDelayMs: args.editorAutoSaveDelayMs,
@@ -76,7 +78,7 @@ export function buildDefaultSettings(args: {
     // Why empty: the editor keeps following the terminal font unless the user opts in.
     editorFontFamily: '',
     editorWordWrap: true,
-    editorInlayHints: true,
+    ...DEFAULT_EDITOR_LANGUAGE_PRESENTATION_SETTINGS,
     richMarkdownSpellcheckEnabled: true,
     markdownDefaultViewMode: 'rich',
     markdownReviewToolsEnabled: true,

@@ -1,4 +1,9 @@
 import { captureEditorNavigation } from './openidea-navigation'
+import { codeActionKeymap } from './code-action-keymap'
+import { editorCommandPaletteKey, editorEditingCommandKeymap } from './editor-command-catalog'
+import { openEditorCommandPalette } from './editor-command-palette'
+import { unwrapCodePreview } from './unwrap-code-preview'
+import { bookmarkActionsForLine } from './editor-bookmark-extension'
 import { EditorSelection, Prec, StateEffect, StateField, type Extension } from '@codemirror/state'
 import { Decoration, EditorView, ViewPlugin, keymap, type DecorationSet } from '@codemirror/view'
 import { useCodeIntelligenceStore } from '@/store/code-intelligence/use-code-intelligence-store'
@@ -142,14 +147,20 @@ function createCtrlHoverAndClickPlugin(getContext: () => CodeNavigationContext):
         const clickedPos =
           view.posAtCoords({ x: event.clientX, y: event.clientY }, false) ??
           view.state.selection.main.head
-        const sel = view.state.selection.main
-        if (sel.empty || clickedPos < sel.from || clickedPos > sel.to) {
+        const { ranges } = view.state.selection
+        if (
+          !ranges.some(
+            (range) => !range.empty && clickedPos >= range.from && clickedPos <= range.to
+          )
+        ) {
           view.dispatch({ selection: EditorSelection.cursor(clickedPos) })
         }
         const { line, column } = posToLineCol(view.state.doc, clickedPos)
         const word = wordAtPosition(view.state.doc, clickedPos)?.text ?? ''
         useCodeIntelligenceStore.getState().openContextMenu({
           navigation: captureEditorNavigation(view),
+          openCommands: () => openEditorCommandPalette(view, getContext),
+          bookmarks: bookmarkActionsForLine(view, line),
           filePath: ctx.filePath,
           workspaceRoot: ctx.workspaceRoot,
           language: ctx.language,
@@ -167,8 +178,21 @@ function createCtrlHoverAndClickPlugin(getContext: () => CodeNavigationContext):
     })
   )
 
-  return [navLinkField, hoverPlugin, pointerHandlers]
+  return [navLinkField, hoverPlugin, pointerHandlers, unwrapCodePreview]
 }
+
+export const codeNavigationHistoryKeymap = Prec.high(
+  keymap.of([
+    ...['Alt-ArrowLeft', 'Mod-Alt-ArrowLeft', 'Mod-['].map((key) => ({
+      key,
+      run: () => useCodeIntelligenceStore.getState().navigateBack()
+    })),
+    ...['Alt-ArrowRight', 'Mod-Alt-ArrowRight', 'Mod-]'].map((key) => ({
+      key,
+      run: () => useCodeIntelligenceStore.getState().navigateForward()
+    }))
+  ])
+)
 
 export function createCodeNavigationExtension(getContext: () => CodeNavigationContext): Extension {
   const navKeymap = Prec.high(
@@ -198,6 +222,14 @@ export function createCodeNavigationExtension(getContext: () => CodeNavigationCo
         key: 'Mod-Alt-b',
         run: (view) => {
           triggerCodeAction(view, getContext(), 'implementation')
+          return true
+        }
+      },
+      {
+        key: 'Alt-F12',
+        mac: 'Alt-Space',
+        run: (view) => {
+          triggerCodeAction(view, getContext(), 'previewDefinition')
           return true
         }
       },
@@ -253,18 +285,9 @@ export function createCodeNavigationExtension(getContext: () => CodeNavigationCo
           return true
         }
       },
-      {
-        key: 'Mod-.',
-        run: (view) => {
-          const { line, column } = posToLineCol(view.state.doc, view.state.selection.main.head)
-          const req = captureEditorNavigation(view)?.quickFixes?.(line, column)
-          if (!req) {
-            return false
-          }
-          useCodeIntelligenceStore.setState({ quickFixRequest: req })
-          return true
-        }
-      },
+      { key: editorCommandPaletteKey, run: (view) => openEditorCommandPalette(view, getContext) },
+      ...editorEditingCommandKeymap,
+      ...codeActionKeymap,
       {
         key: 'F2',
         run: (view) => {
@@ -278,33 +301,9 @@ export function createCodeNavigationExtension(getContext: () => CodeNavigationCo
           triggerCodeAction(view, getContext(), 'rename')
           return true
         }
-      },
-      {
-        key: 'Alt-ArrowLeft',
-        run: () => useCodeIntelligenceStore.getState().navigateBack()
-      },
-      {
-        key: 'Mod-Alt-ArrowLeft',
-        run: () => useCodeIntelligenceStore.getState().navigateBack()
-      },
-      {
-        key: 'Mod-[',
-        run: () => useCodeIntelligenceStore.getState().navigateBack()
-      },
-      {
-        key: 'Alt-ArrowRight',
-        run: () => useCodeIntelligenceStore.getState().navigateForward()
-      },
-      {
-        key: 'Mod-Alt-ArrowRight',
-        run: () => useCodeIntelligenceStore.getState().navigateForward()
-      },
-      {
-        key: 'Mod-]',
-        run: () => useCodeIntelligenceStore.getState().navigateForward()
       }
     ])
   )
 
-  return [navKeymap, createCtrlHoverAndClickPlugin(getContext)]
+  return [navKeymap, codeNavigationHistoryKeymap, createCtrlHoverAndClickPlugin(getContext)]
 }

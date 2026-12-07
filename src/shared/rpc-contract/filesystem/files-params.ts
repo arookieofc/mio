@@ -1,5 +1,6 @@
 import { PATH_EXISTENCE_BATCH_MAX } from '../../file-access/path-existence-batch'
 import { FILE_READ_DIR_MAX_PAGE_ENTRIES } from '../../file-listing/file-dir-page'
+import { DIR_ENTRY_ORDERS } from '../../file-listing/file-name-sort'
 import { z } from 'zod'
 import { lazyZodSchema } from '../../schema/lazy-zod-schema'
 import { QUICK_OPEN_REMOTE_QUERY_MAX_CODE_UNITS } from '../../quick-open/quick-open-path-search'
@@ -99,10 +100,18 @@ export const FileTreePath = lazyZodSchema(() =>
   })
 )
 
-/** With `after` or `limit` the reply is a `DirEntryPage`; without both it stays the bare entry array. */
+/** Paging or a requested order returns a `DirEntryPage`; otherwise the reply is a bare entry array. */
 export const FileDirRead = lazyZodSchema(() =>
   FileTreePath.extend({
-    after: z.object({ name: z.string().min(1).max(4096), isDirectory: z.boolean() }).optional(),
+    after: z
+      .object({
+        name: z.string().min(1).max(4096),
+        isDirectory: z.boolean(),
+        modifiedAtMs: z.number().int().optional()
+      })
+      .optional(),
+    includeModifiedTime: z.boolean().optional(),
+    order: z.enum(DIR_ENTRY_ORDERS).optional(),
     limit: z.number().int().positive().max(FILE_READ_DIR_MAX_PAGE_ENTRIES).optional()
   })
 )

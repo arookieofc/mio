@@ -16,6 +16,7 @@ import {
   MIO_WORKTREE_FILE_CHANGE_EVENT
 } from '@/runtime/files/watching/worktree-file-change-event'
 import { normalizeRuntimePathForComparison } from '../../../../../../shared/file-access/cross-platform-path'
+import { dirEntryOrderUsesModifiedTime } from '../../../../../../shared/file-listing/file-name-sort'
 import {
   getFileExplorerOperationOwner,
   getFileExplorerOperationOwnerFromState,
@@ -163,13 +164,15 @@ export function useFileExplorerWatch({
     }
 
     function processPayload(payload: FsChangedPayload): void {
+      const { settings } = useAppStore.getState()
       processFileExplorerFsPayload({
         payload,
         currentWorktreePath,
         worktreeId: currentWorktreeId,
         cache: dirCacheRef.current,
         expanded: expandedRef.current,
-        followSymlinks: useAppStore.getState().settings?.followSymlinkedDirectories ?? false,
+        followSymlinks: settings?.followSymlinkedDirectories ?? false,
+        trackModifiedTime: dirEntryOrderUsesModifiedTime(settings?.fileExplorerOrder),
         setDirCache,
         setSelectedPath,
         refreshDir: scheduler.requestDirRefresh,

@@ -7,19 +7,14 @@ import {
 } from '../../../../../shared/editor/saving/editor-end-of-line'
 import type { OpenIdeaPosition } from '../../../../../shared/rpc-contract/editor/openidea-params'
 import type { OpenIdeaTextEdit } from '../../../../../shared/rpc-contract/editor/openidea-document'
+import { openIdeaOffset } from './openidea-text-position'
 
 export function documentEditOffset(doc: Text, pos: OpenIdeaPosition): number {
-  if (
-    !Number.isInteger(pos.line) ||
-    pos.line < 0 ||
-    pos.line >= doc.lines ||
-    !Number.isInteger(pos.col) ||
-    pos.col < 0 ||
-    pos.col > doc.line(pos.line + 1).text.replace(/\r$/, '').length
-  ) {
+  const offset = openIdeaOffset(doc, pos)
+  if (offset === null) {
     throw new Error(t('ideDocument.invalidRange', 'The provider returned an invalid edit range.'))
   }
-  return doc.line(pos.line + 1).from + pos.col
+  return offset
 }
 
 export function documentTextChanges(doc: Text, edits: OpenIdeaTextEdit[]) {

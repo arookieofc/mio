@@ -1,17 +1,25 @@
 import { goLanguage } from '@codemirror/lang-go'
 import { pythonLanguage } from '@codemirror/lang-python'
+import {
+  findJavaScriptSourceTestTargets,
+  javascriptSourceTestLanguage,
+  type JavaScriptSourceTestLanguage,
+  type JavaScriptSourceTestTarget
+} from './javascript-source-test-targets'
 type SyntaxNode = ReturnType<typeof pythonLanguage.parser.parse>['topNode']
 
 export const SOURCE_TEST_MAX_LENGTH = 256 * 1024
-export type SourceTestLanguage = 'go' | 'pytest'
-export type SourceTestTarget = { from: number; to: number; name: string }
+export type SourceTestLanguage = 'go' | 'pytest' | JavaScriptSourceTestLanguage
+export type SourceTestTarget =
+  | { from: number; to: number; name: string }
+  | JavaScriptSourceTestTarget
 
 export function sourceTestLanguage(path: string): SourceTestLanguage | null {
   const name = path.split(/[\\/]/).at(-1) ?? ''
   if (!name.startsWith('.') && !name.startsWith('_') && name.endsWith('_test.go')) {
     return 'go'
   }
-  return /^(?:test_.*|.*_test)\.py$/u.test(name) ? 'pytest' : null
+  return /^(?:test_.*|.*_test)\.py$/u.test(name) ? 'pytest' : javascriptSourceTestLanguage(path)
 }
 
 function goTargets(source: string, root: SyntaxNode): SourceTestTarget[] {
@@ -100,6 +108,9 @@ export function findSourceTestTargets(
   }
   if (language === 'go') {
     return goTargets(source, tree ?? goLanguage.parser.parse(source).topNode)
+  }
+  if (language !== 'pytest') {
+    return findJavaScriptSourceTestTargets(language, source, tree)
   }
   const targets: SourceTestTarget[] = []
   collectPytestTargets(tree ?? pythonLanguage.parser.parse(source).topNode, source, targets, '')

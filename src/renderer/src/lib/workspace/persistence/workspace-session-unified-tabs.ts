@@ -1,4 +1,5 @@
 import type { OpenFile } from '@/store/slices/editor/types/open-file'
+import { isOpenIdeaLibraryPath } from '../../../../../shared/editor/openidea-library-path'
 import { editorPlacementIndex } from '@/store/slices/editor/tabs/workspace-editor-files'
 import { getOpenFileExecutionHostId } from '@/lib/workspace/ownership/unified-tab-host-ownership'
 import { isEditorTabContentType } from '@/store/slices/editor/tabs/editor-tab-content-type'
@@ -141,6 +142,18 @@ export function buildPersistedUnifiedTabSessionData(
     snapshot.unifiedTabsByWorktree,
     snapshot.groupsByWorktree
   )
+  const libraryIds = snapshot.openFiles?.filter((file) => isOpenIdeaLibraryPath(file.filePath))
+  if (libraryIds?.length) {
+    const ids = new Set(libraryIds.map((file) => file.id))
+    for (const [workspace, tabs] of Object.entries(sourceTabs)) {
+      const retained = tabs.filter(
+        (tab) => !isEditorTabContentType(tab.contentType) || !ids.has(tab.entityId)
+      )
+      if (retained.length !== tabs.length) {
+        sourceTabs[workspace] = retained
+      }
+    }
+  }
   return buildUnifiedTabSessionData(snapshot, sourceTabs, sourceGroups, cache)
 }
 

@@ -43,3 +43,36 @@ test('pytest node names follow the class hierarchy and exclude ambiguous or loca
     'TestOuter::TestInner::test_nested'
   ])
 })
+
+test('JS source tests resolve static full names and reject ambiguous or computed declarations', () => {
+  const source = [
+    "import { describe as group, test as check } from 'vitest'",
+    "import { it } from 'custom-library'",
+    "import type { test as typeOnly } from '@jest/globals'",
+    "group('math', () => {",
+    "  check('adds \\u03b1 [x]', () => {})",
+    '  check(`calculates literals`, () => {})',
+    '  check(`computed ${value}`, () => {})',
+    "  check.each(values)('case %s', () => {})",
+    "  it('foreign', () => {})",
+    "  typeOnly('not a runtime import', () => {})",
+    "  check('ambiguous', () => {})",
+    "  group('ambiguous', () => {})",
+    '})',
+    "const { test: nodeTest } = require('node:test')",
+    "nodeTest('uses CommonJS', () => {})"
+  ].join('\n')
+  expect(
+    findSourceTestTargets('typescript', source).map(({ name, ...target }) => [
+      name,
+      'runner' in target ? target.runner : null
+    ])
+  ).toEqual([
+    ['math adds α [x]', 'vitest'],
+    ['math calculates literals', 'vitest'],
+    ['uses CommonJS', 'node-test']
+  ])
+  expect(sourceTestLanguage('C:\\project\\__tests__\\component.tsx')).toBe('tsx')
+  expect(sourceTestLanguage('src/feature.test.mjs')).toBe('javascript')
+  expect(sourceTestLanguage('src/component.tsx')).toBeNull()
+})

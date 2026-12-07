@@ -10,6 +10,7 @@ import {
   ListFilter
 } from 'lucide-react'
 import { cn } from '@/lib/class-names'
+import { StructuralSearchTrigger } from './StructuralSearchTrigger'
 import { ToggleButton } from './SearchResultItems'
 import { useTranslate } from '@/i18n/use-translate'
 import {
@@ -19,6 +20,7 @@ import {
 
 export type SearchQueryRowProps = {
   inputRef: React.Ref<HTMLInputElement>
+  worktreeId?: string | null
   query: string
   loading: boolean
   caseSensitive: boolean
@@ -39,6 +41,7 @@ export type SearchQueryRowProps = {
 
 export function SearchQueryRow({
   inputRef,
+  worktreeId,
   query,
   loading,
   caseSensitive,
@@ -169,6 +172,7 @@ export function SearchQueryRow({
             <ListFilter className="size-3.5" />
           </ToggleButton>
         </span>
+        {worktreeId && <StructuralSearchTrigger worktreeId={worktreeId} />}
       </div>
     </div>
   )

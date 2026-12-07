@@ -46,11 +46,12 @@ export function createFileApi(): NonNullable<Partial<PreloadApi>['fs']> {
         length
       })
     },
-    readDir: async ({ dirPath }) => {
+    readDir: async ({ dirPath, includeModifiedTime }) => {
       const file = await resolveRuntimeFilePath(dirPath)
       return callRuntimeResult<DirEntry[]>('files.readDir', {
         worktree: toRuntimeWorktreeSelector(file.worktree.id),
-        relativePath: file.relativePath
+        relativePath: file.relativePath,
+        ...(includeModifiedTime ? { includeModifiedTime } : {})
       })
     },
     // No mio-media protocol in a browser; audio and video keep the binary placeholder.

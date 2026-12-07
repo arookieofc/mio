@@ -6,98 +6,155 @@ import {
   normalizeRuntimePathForComparison,
   resolveRuntimePath
 } from '../../../../../shared/file-access/cross-platform-path'
-import type { OpenIdeaRenamePreview } from '../../../../../shared/rpc-contract/editor/openidea-document'
+import type {
+  OpenIdeaEditStatus,
+  OpenIdeaEditTransition,
+  OpenIdeaRenamePreview
+} from '../../../../../shared/rpc-contract/editor/openidea-workspace-edit'
 import { openEditorFilesOnHost } from '@/lib/editor/file-operations/editor-language-host'
 import {
   assertDraftsCurrent,
   changed,
   updateOpenFiles,
-  type PinnedWorkspaceDrafts
+  type captureDrafts
 } from './openidea-workspace-drafts'
-import type { OpenIdeaRoute } from './openidea-editor-route'
-import { sendOpenIdeaDocument as send } from './openidea-document-rpc'
-async function readEditedDraft(
-  route: OpenIdeaRoute,
-  handle: string,
-  ticket: string,
-  draft: string,
-  history: boolean
-): Promise<string> {
-  let text = ''
-  while (true) {
-    const chunk = await send(route, {
-      kind: history ? 'workspaceEditDraft' : 'renameDraft',
-      handle,
-      ticket,
-      draft,
-      offset: text.length
-    })
-    if (chunk.kind !== 'renameDraft' && chunk.kind !== 'workspaceEditDraft') {
-      throw new Error('The edited draft is no longer available')
-    }
-    text += chunk.text
-    if (!chunk.remaining) {
-      return text
-    }
-  }
+import { translate as t } from '@/i18n/i18n'
+import { toast } from 'sonner'
+import { workspaceResourceTabs } from './openidea-resource-tabs'
+import {
+  isCurrentEditorSourceWorkspace,
+  type EditorSourceWorkspace
+} from '@/lib/editor/file-operations/editor-source-location'
+import { offerWorkspaceEditUndo } from '../code-intelligence/workspace-edit-history-actions'
+import { sendOpenIdeaDocument as send, type OpenIdeaDocumentRoute } from './openidea-document-rpc'
+import {
+  beginWorkspaceEdit,
+  discardWorkspaceEditHistory,
+  recordWorkspaceEditHistory,
+  restoreWorkspaceEditHistory,
+  workspaceEditHistoryAvailable,
+  workspaceEditHistoryScope
+} from '@/store/code-intelligence/workspace-edit-history'
+import {
+  receiveWorkspaceEditStatus,
+  resultMatchesWorkspaceEdit,
+  readEditedDraft
+} from './openidea-edit-receipt'
+
+type EditPreviewLease = {
+  workspace: EditorSourceWorkspace
+  handle: string
+  version: number
+  route: OpenIdeaDocumentRoute
+  draftPaths?: ReadonlySet<string>
+  drafts: ReturnType<typeof captureDrafts>
+  pins: readonly { handle: string; key: string }[]
+  target: { isOwnerCurrent: () => boolean | Promise<boolean>; isCurrent: () => boolean }
+  release: () => void
 }
 
 export function createEditPreview(
-  pinned: PinnedWorkspaceDrafts,
-  preview: Pick<OpenIdeaRenamePreview, 'files' | 'ticket'> & { hasCommand?: boolean },
+  pinned: EditPreviewLease,
+  preview: Pick<OpenIdeaRenamePreview, 'files' | 'ticket' | 'steps'> & { hasCommand?: boolean },
   history: boolean
 ) {
-  const { workspace, handle, version, route, target } = pinned
+  const { workspace, handle, version, route, target, draftPaths, release: releaseLease } = pinned
+  const ticket = preview.ticket
+  const key = (path: string) =>
+    normalizeRuntimePathForComparison(resolveRuntimePath(workspace.root, path))
+  const resources = preview.steps?.length ? workspaceResourceTabs(workspace, preview.steps) : null
   const changes = new Map(
-    preview.files.map((file) => [
-      normalizeRuntimePathForComparison(resolveRuntimePath(workspace.root, file.path)),
-      file
-    ])
+    preview.files
+      .map((file) => [key(file.path), file] as const)
+      .filter(([path]) => !resources?.pathEntry(path))
   )
-  assertDraftsCurrent(workspace, pinned.drafts)
+  const textPaths = new Set(changes.keys())
+  const editPaths = resources?.withTextPaths(textPaths) ?? { paths: textPaths }
+  const anchorMoved = resources?.pathEntry(key(route.relativePath))?.existsAfter === false
+  const scope = workspaceEditHistoryScope(
+    workspace.worktreeId,
+    workspace.root,
+    workspace.target.kind === 'environment' ? workspace.target.environmentId : null,
+    route.pairingRevision
+  )
+  assertDraftsCurrent(workspace, pinned.drafts, draftPaths)
   const affected = pinned.pins.filter((pin) => changes.has(pin.key) && pinned.drafts.has(pin.key))
-  let expected = pinned.drafts
+  const originals = new Map([...pinned.drafts].filter(([path]) => textPaths.has(path)))
+  const expected = new Map(pinned.drafts)
   let pending = false
   let disposed = false
-  let awaitingReceipt = false
+  let awaitingReceipt: OpenIdeaEditTransition | undefined
   let canUndo = false
+  let recorded = false
+  let toastOwnsLease = false
 
-  async function receipt(undo: boolean) {
-    if (!history) {
-      const result = await send(route, { kind: 'renameStatus', handle, ticket: preview.ticket })
-      if (result.kind !== 'renameStatus') {
-        throw new Error('The edit receipt has expired. Check the affected files.')
-      }
-      return result.applied
-    }
-    const result = await send(route, {
-      kind: 'workspaceEditStatus',
-      handle,
-      ticket: preview.ticket
-    })
-    if (result.kind !== 'workspaceEditStatus') {
-      throw new Error('The edit receipt has expired. Check the affected files.')
-    }
-    canUndo = result.canUndo
-    return result.phase === (undo ? 'undone' : 'applied')
+  const retained = () => recorded || toastOwnsLease
+  function expired() {
+    discardWorkspaceEditHistory(ticket)
+    return new Error(t('ideFix.historyExpired', 'The workspace edit history has expired.'))
+  }
+  function updateStatus(status: OpenIdeaEditStatus, transition: OpenIdeaEditTransition) {
+    canUndo = status.canUndo
+    return resultMatchesWorkspaceEdit(status, transition)
   }
 
-  async function commit(undo: boolean) {
-    if (pending || disposed) {
-      throw new Error('This edit preview is unavailable.')
+  function offerUndo() {
+    if (!recorded) {
+      toastOwnsLease = true
     }
+    const release = () => {
+      toastOwnsLease = false
+      if (!recorded && !pending) {
+        releaseLease()
+      }
+    }
+    offerWorkspaceEditUndo(undo, release)
+  }
+
+  function checkDrafts(transition: OpenIdeaEditTransition) {
+    if (transition === 'apply') {
+      assertDraftsCurrent(workspace, expected, draftPaths)
+    } else {
+      const relevant = new Map([...expected].filter(([path]) => textPaths.has(path)))
+      assertDraftsCurrent(workspace, relevant, textPaths)
+    }
+  }
+
+  async function commit(transition: OpenIdeaEditTransition) {
+    const applying = transition === 'apply'
+    const undoing = transition === 'undo'
+    if (
+      pending ||
+      (disposed && (applying || !retained())) ||
+      (awaitingReceipt && awaitingReceipt !== transition)
+    ) {
+      throw new Error(t('ideFix.historyBusy', 'Another workspace edit is in progress.'))
+    }
+
+    const finishScope = beginWorkspaceEdit(scope, editPaths)
     pending = true
+    let finishResources = () => {}
     try {
-      if (!(await target.isOwnerCurrent())) {
+      if (
+        !(!applying && retained()
+          ? isCurrentEditorSourceWorkspace(workspace, route.pairingRevision)
+          : await target.isOwnerCurrent())
+      ) {
         throw new Error(changed)
       }
-      const acknowledged = awaitingReceipt && (await receipt(undo))
+      const receipt = awaitingReceipt
+        ? await receiveWorkspaceEditStatus(route, handle, ticket, history)
+        : undefined
+      if (receipt === null) {
+        throw expired()
+      }
+      const acknowledged = Boolean(receipt && updateStatus(receipt, transition))
       if (!acknowledged) {
-        awaitingReceipt = false
-        if (!undo && !target.isCurrent()) {
+        awaitingReceipt = undefined
+        if (applying && !target.isCurrent()) {
           throw new Error(changed)
         }
-        assertDraftsCurrent(workspace, expected)
+        checkDrafts(transition)
         const protectedFile = openEditorFilesOnHost(
           workspace.target,
           workspace.root,
@@ -116,69 +173,138 @@ export function createEditPreview(
           )
         }
       }
-      const args = { handle, ticket: preview.ticket, drafts: affected.map((pin) => pin.handle) }
-      awaitingReceipt = true
-      // Repeat the same operation to recover its post-edit drafts even if the first reply was lost.
+      if (resources) {
+        finishResources = await resources.hold(undoing, ticket, acknowledged)
+        if (!acknowledged) {
+          checkDrafts(transition)
+        }
+      }
+      const args = { handle, ticket, drafts: affected.map((pin) => pin.handle) }
+      awaitingReceipt = transition
+      // Replay only the same transition when its reply or draft snapshot was lost.
       const result = await send(
         route,
-        undo
-          ? { kind: 'undoWorkspaceEdit', ...args }
-          : { kind: history ? 'applyWorkspaceEdit' : 'applyRename', version, ...args }
+        applying
+          ? {
+              kind: history ? 'applyWorkspaceEdit' : 'applyRename',
+              version,
+              ...args,
+              retainHistory: history ? true : undefined
+            }
+          : { kind: undoing ? 'undoWorkspaceEdit' : 'redoWorkspaceEdit', ...args }
       )
-      if (result.kind === 'workspaceEditStatus' && result.phase === (undo ? 'undone' : 'applied')) {
-        canUndo = result.canUndo
+      if (result.kind === 'expired') {
+        awaitingReceipt = undefined
+        throw expired()
+      }
+      if (result.kind === 'workspaceEditStatus') {
+        if (!updateStatus(result, transition)) {
+          throw new Error(changed)
+        }
       } else if (history || result.kind !== 'renameApplied') {
         throw new Error(changed)
       }
       const updated = new Map<string, string>()
       for (const pin of affected) {
-        const text = await readEditedDraft(route, handle, preview.ticket, pin.handle, history)
-        const original = pinned.drafts.get(pin.key)
+        const text = await readEditedDraft(route, handle, ticket, pin.handle, history)
+        const original = originals.get(pin.key)
         if (original) {
           updated.set(pin.key, restoreEol(text, detectDominantEol(original.text)))
         }
       }
       updateOpenFiles(workspace, changes, expected, updated)
-      const next = new Map(expected)
       for (const [key, text] of updated) {
         const previous = expected.get(key)
         if (previous) {
-          next.set(key, { ...previous, text })
+          expected.set(key, { ...previous, text })
         }
       }
-      expected = next
-      awaitingReceipt = false
+      if (
+        applying &&
+        result.kind === 'workspaceEditStatus' &&
+        result.historyRemainingMs &&
+        canUndo
+      ) {
+        recorded = true
+        recordWorkspaceEditHistory(
+          {
+            scope,
+            ...editPaths,
+            ticket,
+            restore: commit,
+            release: () => {
+              recorded = false
+              if (!pending && !toastOwnsLease) {
+                releaseLease()
+              }
+            }
+          },
+          result.historyRemainingMs
+        )
+      }
+      if (resources) {
+        if (applying && anchorMoved && canUndo) {
+          // The current editor can unmount when its tab follows the new path.
+          offerUndo()
+        }
+        if (!(await resources.reconcile(undoing))) {
+          toast.error(
+            t(
+              'ideFix.resourceTabsChanged',
+              'The edit changed files, but some open tabs could not follow the move.'
+            )
+          )
+        }
+      }
+      awaitingReceipt = undefined
     } catch (error) {
       if (awaitingReceipt) {
-        const committed = await receipt(undo).catch(() => null)
-        if (committed !== null) {
-          awaitingReceipt = committed
+        const receipt = await receiveWorkspaceEditStatus(route, handle, ticket, history).catch(
+          () => undefined
+        )
+        if (receipt === null) {
+          awaitingReceipt = undefined
+          throw expired()
+        }
+        if (receipt && !updateStatus(receipt, transition)) {
+          awaitingReceipt = undefined
         }
       }
       throw error
     } finally {
+      finishResources()
+      finishScope()
       pending = false
-      if (disposed || (!history && !awaitingReceipt)) {
-        pinned.release()
+      if (!retained() && (disposed || (!history && !awaitingReceipt))) {
+        releaseLease()
       }
     }
   }
 
+  function undo() {
+    return recorded ? restoreWorkspaceEditHistory(scope, 'undo', ticket) : commit('undo')
+  }
+
   return {
     files: preview.files,
+    steps: preview.steps,
     hasCommand: preview.hasCommand ?? false,
     get awaitingReceipt() {
-      return awaitingReceipt
+      return awaitingReceipt !== undefined
     },
     get canUndo() {
-      return canUndo
+      return (
+        canUndo &&
+        !anchorMoved &&
+        (!recorded || workspaceEditHistoryAvailable(scope, 'undo', ticket))
+      )
     },
-    apply: () => commit(false),
-    undo: () => commit(true),
+    apply: () => commit('apply'),
+    undo,
     dispose() {
       disposed = true
-      if (!pending) {
-        pinned.release()
+      if (!pending && !retained()) {
+        releaseLease()
       }
     }
   }

@@ -2,6 +2,7 @@ import { defineMethod, defineStreamingMethod } from '../../core'
 import { runFileWatchStream } from './file-watch-stream-lifecycle'
 import { FILE_MUTATION_METHODS } from './files-mutation-methods'
 import { dirListingPageCache } from './files-read-dir-page'
+import { dirEntryOrderUsesModifiedTime } from '../../../../../shared/file-listing/file-name-sort'
 import { FILE_STAGED_SAVE_METHODS } from './files-staged-save-methods'
 import {
   assertDirListingWithinRemoteBudget,
@@ -188,13 +189,13 @@ export const FILE_METHODS = [
     params: FileDirRead,
     handler: async (params, { runtime, clientKind, requestId, connectionId }) => {
       const list = () =>
-        params.followSymlinks === undefined
-          ? runtime.readFileExplorerDir(params.worktree, params.relativePath)
-          : runtime.readFileExplorerDir(params.worktree, params.relativePath, {
-              followSymlinks: params.followSymlinks
-            })
+        runtime.readFileExplorerDir(params.worktree, params.relativePath, {
+          followSymlinks: params.followSymlinks,
+          includeModifiedTime:
+            params.includeModifiedTime || dirEntryOrderUsesModifiedTime(params.order)
+        })
       const budget = remoteFileContentBudget(clientKind, requestId)
-      if (params.after === undefined && params.limit === undefined) {
+      if (params.after === undefined && params.limit === undefined && params.order === undefined) {
         return assertDirListingWithinRemoteBudget(await list(), budget)
       }
       const page = await dirListingPageCache.readPage(connectionId, params, list)

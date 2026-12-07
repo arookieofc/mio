@@ -18,6 +18,8 @@ pub struct DirEntryDto {
     pub name: String,
     pub is_directory: bool,
     pub is_symlink: bool,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub modified_at_ms: Option<i64>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -25,6 +27,7 @@ pub struct DirEntryDto {
 pub struct ReadDirArgs {
     pub dir_path: String,
     pub follow_symlinks: Option<bool>,
+    pub include_modified_time: Option<bool>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -97,9 +100,9 @@ fn is_excluded_rel(rel: &str, excludes: &[String]) -> bool {
     if trimmed == ".git" || trimmed.starts_with(".git/") {
         return true;
     }
-    excludes.iter().any(|ex| {
-        trimmed == ex || trimmed.starts_with(&format!("{ex}/"))
-    })
+    excludes
+        .iter()
+        .any(|ex| trimmed == ex || trimmed.starts_with(&format!("{ex}/")))
 }
 
 fn compile_glob_set(pattern: Option<&str>) -> Result<Option<GlobSet>, String> {
@@ -123,7 +126,11 @@ fn compile_glob_set(pattern: Option<&str>) -> Result<Option<GlobSet>, String> {
     Ok(Some(set))
 }
 
-fn read_dir_sync(dir_path: &str, follow_symlinks: bool) -> Result<Vec<DirEntryDto>, String> {
+fn read_dir_sync(
+    dir_path: &str,
+    follow_symlinks: bool,
+    include_modified_time: bool,
+) -> Result<Vec<DirEntryDto>, String> {
     let entries = fs::read_dir(dir_path)
         .map_err(|err| format!("Failed to read directory '{dir_path}': {err}"))?;
     let mut out = Vec::new();
@@ -142,6 +149,9 @@ fn read_dir_sync(dir_path: &str, follow_symlinks: bool) -> Result<Vec<DirEntryDt
             name,
             is_directory,
             is_symlink,
+            modified_at_ms: include_modified_time
+                .then(|| entry_modified_time_ms(&entry))
+                .flatten(),
         });
     }
     out.sort_by(|a, b| {
@@ -151,6 +161,17 @@ fn read_dir_sync(dir_path: &str, follow_symlinks: bool) -> Result<Vec<DirEntryDt
             .then_with(|| a.name.cmp(&b.name))
     });
     Ok(out)
+}
+
+fn entry_modified_time_ms(entry: &fs::DirEntry) -> Option<i64> {
+    use std::time::UNIX_EPOCH;
+    let modified = entry.metadata().ok()?.modified().ok()?;
+    match modified.duration_since(UNIX_EPOCH) {
+        Ok(after_epoch) => i64::try_from(after_epoch.as_millis()).ok(),
+        Err(before_epoch) => i64::try_from(before_epoch.duration().as_millis())
+            .ok()
+            .map(|ms| -ms),
+    }
 }
 
 fn matches_file_filters(rel: &str, query_lower: Option<&str>, name_lower: Option<&str>) -> bool {
@@ -382,7 +403,8 @@ fn search_files_sync(args: SearchFilesArgs) -> Result<SearchResultDto, String> {
 pub async fn mio_read_dir(args: ReadDirArgs) -> Result<Vec<DirEntryDto>, String> {
     let follow = args.follow_symlinks.unwrap_or(true);
     let dir_path = args.dir_path;
-    tokio::task::spawn_blocking(move || read_dir_sync(&dir_path, follow))
+    let include_modified_time = args.include_modified_time.unwrap_or(false);
+    tokio::task::spawn_blocking(move || read_dir_sync(&dir_path, follow, include_modified_time))
         .await
         .map_err(|err| format!("read_dir task failed: {err}"))?
 }
@@ -424,7 +446,7 @@ mod tests {
         fs::write(dir.join("beta.txt"), "hi").unwrap();
         fs::write(dir.join("aardvark.txt"), "hi").unwrap();
 
-        let entries = read_dir_sync(dir.to_str().unwrap(), true).unwrap();
+        let entries = read_dir_sync(dir.to_str().unwrap(), true, false).unwrap();
         let names: Vec<(&str, bool)> = entries
             .iter()
             .map(|e| (e.name.as_str(), e.is_directory))
@@ -446,7 +468,11 @@ mod tests {
         let dir = make_temp_dir("search");
         fs::create_dir_all(dir.join("src")).unwrap();
         fs::create_dir_all(dir.join(".git")).unwrap();
-        fs::write(dir.join("src/hello.ts"), "export const greet = 'hello world'\n").unwrap();
+        fs::write(
+            dir.join("src/hello.ts"),
+            "export const greet = 'hello world'\n",
+        )
+        .unwrap();
         fs::write(dir.join("src/skip.rs"), "fn nope() {}\n").unwrap();
         fs::write(dir.join(".git/config"), "greet = hidden\n").unwrap();
 

@@ -199,6 +199,39 @@ export const KEYBINDING_DEFINITION_CORE_3: readonly KeybindingDefinition[] = [
     defaultBindings: platformBindings(['Mod+Alt+Shift+C'])
   },
   {
+    id: 'fileExplorer.copyFiles',
+    title: 'Copy',
+    group: 'File Explorer',
+    scope: 'fileExplorer',
+    searchKeywords: ['shortcut', 'file explorer', 'copy', 'clipboard'],
+    defaultBindings: platformBindings(['Mod+C'])
+  },
+  {
+    id: 'fileExplorer.cutFiles',
+    title: 'Cut',
+    group: 'File Explorer',
+    scope: 'fileExplorer',
+    searchKeywords: ['shortcut', 'file explorer', 'cut', 'move', 'clipboard'],
+    defaultBindings: platformBindings(['Mod+X'])
+  },
+  {
+    id: 'fileExplorer.pasteFiles',
+    title: 'Paste Files',
+    group: 'File Explorer',
+    scope: 'fileExplorer',
+    searchKeywords: ['shortcut', 'file explorer', 'paste', 'clipboard'],
+    defaultBindings: platformBindings(['Mod+V'])
+  },
+  {
+    id: 'fileExplorer.moveToFolder',
+    title: 'Move to Folder',
+    group: 'File Explorer',
+    scope: 'fileExplorer',
+    searchKeywords: ['shortcut', 'file explorer', 'move', 'folder'],
+    defaultBindings: platformBindings(['F6']),
+    allowBareKeybindings: true
+  },
+  {
     id: 'fileExplorer.delete',
     title: 'Delete file',
     group: 'File Explorer',
@@ -269,41 +302,5 @@ export const KEYBINDING_DEFINITION_CORE_3: readonly KeybindingDefinition[] = [
       linux: ['Ctrl+Shift+A'],
       win32: ['Ctrl+Shift+A']
     }
-  },
-  {
-    id: 'terminal.paste',
-    title: 'Paste into terminal',
-    group: 'Terminal Panes',
-    scope: 'terminal',
-    searchKeywords: ['shortcut', 'terminal', 'paste', 'clipboard'],
-    defaultBindings: {
-      darwin: ['Mod+V'],
-      linux: ['Ctrl+V', 'Ctrl+Shift+V', 'Shift+Insert'],
-      win32: ['Ctrl+V', 'Ctrl+Shift+V', 'Shift+Insert']
-    }
-  },
-  {
-    id: 'terminal.search',
-    title: 'Search active pane',
-    group: 'Terminal Panes',
-    scope: 'terminal',
-    searchKeywords: ['shortcut', 'terminal', 'search', 'find'],
-    defaultBindings: platformBindings(['Mod+F'])
-  },
-  {
-    id: 'terminal.clear',
-    title: 'Clear active pane',
-    group: 'Terminal Panes',
-    scope: 'terminal',
-    searchKeywords: ['shortcut', 'pane', 'clear'],
-    defaultBindings: platformBindings([])
-  },
-  {
-    id: 'terminal.focusNextPane',
-    title: 'Focus next pane',
-    group: 'Terminal Panes',
-    scope: 'terminal',
-    searchKeywords: ['shortcut', 'pane', 'focus', 'next'],
-    defaultBindings: platformBindings(['Mod+BracketRight'])
   }
 ]

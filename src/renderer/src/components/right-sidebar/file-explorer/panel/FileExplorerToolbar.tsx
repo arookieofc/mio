@@ -1,10 +1,11 @@
 import React from 'react'
-import { Ellipsis, ListCollapse, Loader2, RefreshCw } from 'lucide-react'
+import { Ellipsis, ListCollapse, Loader2, LocateFixed, RefreshCw } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import {
   DropdownMenu,
   DropdownMenuCheckboxItem,
   DropdownMenuContent,
+  DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuShortcut,
   DropdownMenuTrigger
@@ -15,6 +16,15 @@ import { translate } from '@/i18n/i18n'
 import { useTranslate } from '@/i18n/use-translate'
 import { useOptionalShortcutLabel } from '@/lib/keyboard/useShortcutLabel'
 import { cn } from '@/lib/class-names'
+import { useAppStore } from '@/store/index'
+import { selectedBookmarkWorkspace } from '@/lib/editor/bookmarks/editor-bookmark-workspace'
+import { showEditorBookmarks } from '@/lib/editor/bookmarks/editor-bookmark-navigation'
+import { FileExplorerSortMenu } from './FileExplorerSortMenu'
+import {
+  currentWorkspaceEditHistoryScope,
+  runWorkspaceEditHistoryAction,
+  useWorkspaceEditHistoryActions
+} from '@/components/editor/code-intelligence/workspace-edit-history-actions'
 
 type FileExplorerToolbarProps = {
   repoName: string
@@ -23,6 +33,7 @@ type FileExplorerToolbarProps = {
   runtimeEnvironmentId?: string | null
   ownerUnresolved?: boolean
   workspaceId?: string | null
+  activeEditorFilePath: string | null
   refresh: {
     isRefreshing: boolean
     showRefreshSpinner: boolean
@@ -55,6 +66,7 @@ export function FileExplorerToolbar({
   runtimeEnvironmentId,
   ownerUnresolved,
   workspaceId,
+  activeEditorFilePath,
   refresh,
   canRefresh,
   canCollapseAll,
@@ -67,12 +79,39 @@ export function FileExplorerToolbar({
 }: FileExplorerToolbarProps): React.JSX.Element {
   const t = useTranslate()
   const toggleDotfilesShortcut = useOptionalShortcutLabel('fileExplorer.toggleDotfiles')
+  const revealInExplorer = useAppStore((s) => s.revealInExplorer)
+  const followActiveFile = useAppStore((s) => s.settings?.fileExplorerFollowActiveFile ?? true)
+  const compactFolders = useAppStore((s) => s.settings?.fileExplorerCompactFolders ?? false)
+  const updateSettings = useAppStore((s) => s.updateSettings)
+  const historyScope =
+    ownerUnresolved || connectionId
+      ? null
+      : currentWorkspaceEditHistoryScope(workspaceId, worktreePath, runtimeEnvironmentId)
+  const { hasUndo, hasRedo } = useWorkspaceEditHistoryActions(historyScope)
+  const selectOpenedFileLabel = t('fileExplorer.selectOpenedFile', 'Select Opened File')
   return (
     <div className="flex h-8 min-h-8 items-center gap-2 border-b border-border px-2">
       <TextTooltip text={repoName}>
         <span className="min-w-0 flex-1 truncate text-xs font-medium text-foreground">
           {repoName}
         </span>
+      </TextTooltip>
+      <TextTooltip text={selectOpenedFileLabel}>
+        <Button
+          type="button"
+          variant="ghost-muted"
+          size="icon-xs"
+          aria-label={selectOpenedFileLabel}
+          aria-disabled={!activeEditorFilePath || !workspaceId}
+          data-ignore-file-explorer-keys="true"
+          onClick={() => {
+            if (activeEditorFilePath && workspaceId) {
+              revealInExplorer(workspaceId, activeEditorFilePath)
+            }
+          }}
+        >
+          <LocateFixed className="size-3.5" />
+        </Button>
       </TextTooltip>
       <Tooltip>
         <TooltipTrigger asChild>
@@ -166,12 +205,51 @@ export function FileExplorerToolbar({
           </TooltipContent>
         </Tooltip>
         <DropdownMenuContent align="end" className="min-w-[12rem]">
+          {historyScope && hasUndo && (
+            <DropdownMenuItem onSelect={() => runWorkspaceEditHistoryAction(historyScope, 'undo')}>
+              {t('ideFix.undoLast', 'Undo Last Workspace Edit')}
+            </DropdownMenuItem>
+          )}
+          {historyScope && hasRedo && (
+            <DropdownMenuItem onSelect={() => runWorkspaceEditHistoryAction(historyScope, 'redo')}>
+              {t('ideFix.redoLast', 'Redo Workspace Edit')}
+            </DropdownMenuItem>
+          )}
+          {workspaceId && !ownerUnresolved && (
+            <DropdownMenuItem
+              onSelect={() => {
+                const workspace = selectedBookmarkWorkspace()
+                if (workspace?.worktreeId === workspaceId) {
+                  showEditorBookmarks(workspace.scope)
+                }
+              }}
+            >
+              {t('editorBookmarks.browse', 'Show Bookmarks…')}
+            </DropdownMenuItem>
+          )}
+          <DropdownMenuCheckboxItem
+            checked={followActiveFile}
+            onCheckedChange={(checked) =>
+              void updateSettings({ fileExplorerFollowActiveFile: checked })
+            }
+          >
+            {t('fileExplorer.followActiveFile', 'Always Select Opened File')}
+          </DropdownMenuCheckboxItem>
           <DropdownMenuCheckboxItem checked={showDotfiles} onCheckedChange={onToggleDotfiles}>
             {t('auto.components.right.sidebar.FileExplorerToolbar.78f133232c', 'Show Dotfiles')}
             {toggleDotfilesShortcut ? (
               <DropdownMenuShortcut>{toggleDotfilesShortcut}</DropdownMenuShortcut>
             ) : null}
           </DropdownMenuCheckboxItem>
+          <DropdownMenuCheckboxItem
+            checked={compactFolders}
+            onCheckedChange={(checked) =>
+              void updateSettings({ fileExplorerCompactFolders: checked })
+            }
+          >
+            {t('fileExplorer.compactFolders', 'Compact Folders')}
+          </DropdownMenuCheckboxItem>
+          <FileExplorerSortMenu />
           {showGitIgnoredFilesToggle ? (
             <DropdownMenuCheckboxItem
               checked={showGitIgnoredFiles}

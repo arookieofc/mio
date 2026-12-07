@@ -14,6 +14,9 @@ import type { NativeChatIdleStopSettings } from '../native-chat/settings/native-
 import type { SharedCodexServersSettings } from '../native-chat/settings/native-chat-shared-codex-servers'
 import type { NativeChatUsageLimitAutoContinueSettings } from '../native-chat/settings/native-chat-usage-limit-auto-continue'
 import type { EditorTypographySettings } from '../editor/appearance/editor-typography-settings-types'
+import type { EditorLiveTemplateSettings } from '../editor/editor-live-templates'
+import type { EditorLanguagePresentationSettings } from '../editor/appearance/editor-language-presentation-settings'
+import type { FileExplorerSettings } from '../file-listing/file-explorer-settings'
 import type { PluginAppearanceSettings } from '../plugins/appearance/plugin-appearance-settings-types'
 import type { PluginFileTypeSuggestionSettings } from '../plugins/contributions/plugin-file-type'
 import type { PluginUpdatePolicySettings } from '../plugins/catalog/plugin-update-policy'
@@ -64,6 +67,9 @@ export type GlobalSettingsBase = AntigravityChatAuthSettings &
   BrowserExtensionGlobalSettings &
   PluginAppearanceSettings &
   EditorTypographySettings &
+  EditorLanguagePresentationSettings &
+  EditorLiveTemplateSettings &
+  FileExplorerSettings &
   PluginFileTypeSuggestionSettings &
   PluginUpdatePolicySettings &
   PluginSystemSettings &

@@ -141,12 +141,11 @@ class ProjectInspection {
             return
           }
           docs.push(
-            await held.project.documents.retainInspectionDraft(
-              held.server,
-              this.owner.worktreeId,
-              draft.handle,
-              draft.version
-            )
+            await held.project.documents.retainInspectionDraft(held.server, {
+              workspace: this.owner.worktreeId,
+              handle: draft.handle,
+              version: draft.version
+            })
           )
         }
         prepared()

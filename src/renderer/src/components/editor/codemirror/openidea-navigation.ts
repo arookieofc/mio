@@ -1,11 +1,32 @@
+import { useAppStore } from '@/store'
+import {
+  captureWorkspaceSelection,
+  isWorkspaceSelected
+} from '@/lib/workspace/ownership/active-workspace-host'
+import { columnSelectionActions } from './editor-column-selection'
+import { requestEditorDocumentation } from './editor-documentation-surface'
+import { openSourceCodeEdit } from './source-code-edit-launch'
+import { sourceSyntaxLanguage } from './source-syntax-inspection'
 import { editorHierarchy } from './openidea-symbol-hierarchy'
 import { runEditorDocumentAction } from './openidea-document-actions'
 import { loadEditorQuickFixes } from './openidea-quick-fixes'
+import { loadChangeSignature } from './openidea-change-signature'
+import { prepareSymbolDeleteRequest } from './openidea-symbol-delete'
+import { useCodeIntelligenceStore } from '@/store/code-intelligence/use-code-intelligence-store'
+import { prepareFileHistoryRequest } from './openidea-file-history'
+import { syntaxSelectionActions } from './syntax-selection-extension'
+import { recentCodeLocationActions } from './recent-code-location-extension'
+import { testCounterpartAction } from './openidea-test-navigation'
 import { prepareEditorRename } from './openidea-rename'
-import { Facet } from '@codemirror/state'
+import { Facet, type Text } from '@codemirror/state'
 import type { EditorView } from '@codemirror/view'
 import { relativePathInsideRoot } from '../../../../../shared/file-access/cross-platform-path'
-import { editorSourceWorkspace } from '@/lib/editor/file-operations/editor-source-location'
+import { openIdeaLibraryPath } from '../../../../../shared/editor/openidea-library-path'
+import { getRuntimeEnvironmentRevision } from '@/runtime/rpc/environment-revisions/runtime-environment-revision'
+import {
+  editorSourceWorkspace,
+  isCurrentEditorSourceWorkspace
+} from '@/lib/editor/file-operations/editor-source-location'
 import { resolveEditorHost } from '@/lib/editor/file-operations/editor-language-host'
 import type { OpenIdeaOutlineItem } from '../../../../../shared/rpc-contract/editor/openidea-document'
 import type {
@@ -30,6 +51,11 @@ function toDocumentSymbol(item: OpenIdeaOutlineItem): CodeDocumentSymbol {
   }
 }
 
+function documentPosition(doc: Text, offset: number) {
+  const line = doc.lineAt(offset)
+  return { line: line.number - 1, col: offset - line.from }
+}
+
 export const navigationDocument = Facet.define<{
   document: OpenIdeaEditorDocument
   context: () => CodeIntelBundleContext
@@ -41,10 +67,56 @@ export function captureEditorNavigation(view: EditorView): EditorNavigationSourc
   }
   const context = binding.context()
   const workspace = editorSourceWorkspace(context)
-  const doc = view.state.doc
-  return {
+  const { doc, selection } = view.state
+  const workspaceSelection = captureWorkspaceSelection(useAppStore.getState())
+  const pairingRevision =
+    workspace?.target.kind === 'environment'
+      ? getRuntimeEnvironmentRevision(workspace.target.environmentId)
+      : undefined
+  const target = workspace?.target ?? resolveEditorHost(context)
+  const isOwner = () => {
+    const current = binding.context()
+    return (
+      view.dom.isConnected &&
+      current.filePath === context.filePath &&
+      current.viewId === context.viewId &&
+      isWorkspaceSelected(useAppStore.getState(), workspaceSelection) &&
+      (workspace
+        ? Boolean(isCurrentEditorSourceWorkspace(workspace, pairingRevision))
+        : resolveEditorHost(current)?.kind === 'local')
+    )
+  }
+  const isCurrent = () => view.state.doc === doc && isOwner()
+  const navigation: EditorNavigationSource = {
     workspace,
     viewId: context.viewId,
+    isOwner,
+    showDocumentation:
+      workspace || target?.kind === 'local'
+        ? (position, preferCompletion) =>
+            requestEditorDocumentation(
+              view,
+              binding.document,
+              context,
+              isCurrent,
+              position,
+              navigation,
+              preferCompletion
+            )
+        : undefined,
+    definitionPreview: workspace
+      ? { workspace, pairingRevision, isCurrent, restoreFocus: () => view.focus() }
+      : undefined,
+    syntaxSelection: syntaxSelectionActions(view),
+    columnSelection: columnSelectionActions(view),
+    recentLocations: recentCodeLocationActions(view),
+    testCounterparts: testCounterpartAction(
+      view,
+      binding.document,
+      workspace,
+      context.filePath,
+      context.viewId
+    ),
     hierarchy: workspace
       ? (mode, line, column) =>
           editorHierarchy(
@@ -58,6 +130,10 @@ export function captureEditorNavigation(view: EditorView): EditorNavigationSourc
             column
           )
       : undefined,
+    showSourceCodeEdit:
+      !context.readOnly && !view.state.readOnly && sourceSyntaxLanguage(view.state)
+        ? (mode) => openSourceCodeEdit(view, context.viewId, isCurrent, mode)
+        : undefined,
     editDocument:
       workspace && !context.readOnly
         ? (action) => runEditorDocumentAction(binding.document, view, doc, action)
@@ -75,7 +151,57 @@ export function captureEditorNavigation(view: EditorView): EditorNavigationSourc
               )
           })
         : undefined,
-    local: (workspace?.target ?? resolveEditorHost(context))?.kind === 'local',
+    refactor:
+      workspace && !context.readOnly && selection.ranges.length === 1
+        ? () => {
+            const start = documentPosition(doc, selection.main.from)
+            const end = documentPosition(doc, selection.main.to)
+            return {
+              viewId: context.viewId,
+              scope: 'refactor',
+              load: () => loadEditorQuickFixes(binding.document, doc, { start, end }, workspace)
+            }
+          }
+        : undefined,
+    safeDelete:
+      workspace &&
+      !context.readOnly &&
+      !view.state.readOnly &&
+      selection.ranges.length === 1 &&
+      sourceSyntaxLanguage(view.state)
+        ? () => {
+            if (isCurrent()) {
+              useCodeIntelligenceStore.setState({
+                symbolDeleteRequest: prepareSymbolDeleteRequest(
+                  view,
+                  binding.document,
+                  workspace,
+                  context.filePath,
+                  context.viewId,
+                  isOwner,
+                  () => binding.context().readOnly
+                )
+              })
+            }
+          }
+        : undefined,
+    changeSignature:
+      workspace && !context.readOnly && context.language === 'java'
+        ? () => ({
+            viewId: context.viewId,
+            load: () =>
+              loadChangeSignature(
+                binding.document,
+                doc,
+                documentPosition(doc, selection.main.head),
+                workspace
+              )
+          })
+        : undefined,
+    fileHistory: workspace
+      ? () => prepareFileHistoryRequest(binding.document, view, doc, context)
+      : undefined,
+    local: target?.kind === 'local',
     rename: (line, column) =>
       prepareEditorRename(binding.document, doc, { line: line - 1, col: column - 1 }, workspace),
     async outline() {
@@ -86,6 +212,11 @@ export function captureEditorNavigation(view: EditorView): EditorNavigationSourc
       return { source: 'openidea', symbols: items.map(toDocumentSymbol) }
     },
     async lookup(action, line, column) {
+      const environmentId =
+        workspace?.target.kind === 'environment' ? workspace.target.environmentId : undefined
+      const pairingRevision = environmentId
+        ? getRuntimeEnvironmentRevision(environmentId)
+        : undefined
       const reply = await binding.document.locations(doc, action, {
         line: line - 1,
         col: column - 1
@@ -93,22 +224,33 @@ export function captureEditorNavigation(view: EditorView): EditorNavigationSourc
       if (!reply || reply === 'legacy') {
         return reply
       }
-      const locations = reply.items.flatMap(({ path, range, uri }) =>
-        workspace && !uri && relativePathInsideRoot(workspace.root, path)
-          ? [
-              {
-                filePath: path,
-                workspace,
-                line: range.start.line + 1,
-                column: range.start.col + 1,
-                endLine: range.end.line + 1,
-                endColumn: range.end.col + 1,
-                preview: null,
-                symbolName: null
-              }
-            ]
-          : []
-      )
+      if (
+        !workspace ||
+        (environmentId && getRuntimeEnvironmentRevision(environmentId) !== pairingRevision)
+      ) {
+        return null
+      }
+      const locations = reply.items.flatMap(({ path, range, uri, library }) => {
+        const libraryPath =
+          library && (!environmentId || pairingRevision !== undefined)
+            ? openIdeaLibraryPath(library.handle, library.title, pairingRevision)
+            : null
+        if (!libraryPath && (uri || !relativePathInsideRoot(workspace.root, path))) {
+          return []
+        }
+        return [
+          {
+            filePath: libraryPath ?? path,
+            workspace,
+            line: range.start.line + 1,
+            column: range.start.col + 1,
+            endLine: range.end.line + 1,
+            endColumn: range.end.col + 1,
+            preview: null,
+            symbolName: null
+          }
+        ]
+      })
       return {
         source: 'lsp',
         serverId: null,
@@ -117,4 +259,5 @@ export function captureEditorNavigation(view: EditorView): EditorNavigationSourc
       }
     }
   }
+  return navigation
 }

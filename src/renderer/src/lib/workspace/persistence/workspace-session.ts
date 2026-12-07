@@ -10,6 +10,7 @@ import type { AppState } from '../../../store/types'
 import { getRepoIdFromWorktreeId } from '../../../../../shared/worktree/id'
 import { getRepoSshConnectionId } from '../../../../../shared/execution-host/execution-host'
 import type { OpenFile } from '../../../store/slices/editor/types/open-file'
+import { isOpenIdeaLibraryPath } from '../../../../../shared/editor/openidea-library-path'
 import { buildPersistedUnifiedTabSessionData } from './workspace-session-unified-tabs'
 import { buildLastVisitedAtByWorktreeId } from './workspace-session-focus-recency'
 import { buildSleepingAgentSessionData } from './workspace-session-sleeping-agents'
@@ -136,7 +137,7 @@ export function buildEditorSessionData(
   | 'activeTabTypeByWorktree'
   | 'markdownFrontmatterVisible'
 > {
-  const editFiles = openFiles.filter((f) => f.mode === 'edit')
+  const editFiles = openFiles.filter((f) => f.mode === 'edit' && !isOpenIdeaLibraryPath(f.filePath))
   const byWorktree: Record<string, PersistedOpenFile[]> = {}
   const editFileIdsByWorktree: Record<string, Set<string>> = {}
   for (const f of editFiles) {

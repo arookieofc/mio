@@ -11,8 +11,11 @@ import { normalizeRuntimeRelativePath } from '../../runtime/files/paths/runtime-
 import { canonicalProjectPath } from './openidea-project-path'
 import { loadRunConfigs, type RunConfig } from './openidea-run-configs'
 import type { startOpenIdeaServer } from './openidea-server'
+import { javascriptTestConfig } from './openidea-javascript-test-config'
+import type { TestRunOrigin } from './openidea-run-configuration'
+import { readGoTestModule } from './openidea-go-test-run'
 
-async function closestTestConfig(
+export async function closestTestConfig(
   root: string,
   path: string,
   kind: 'go' | 'pytest',
@@ -49,7 +52,7 @@ export async function loadSourceTestConfig(
   root: string,
   test: OpenIdeaSourceTest,
   id: string
-): Promise<RunConfig> {
+): Promise<{ config: RunConfig; origin?: TestRunOrigin }> {
   const relativePath = normalizeRuntimeRelativePath(test.relativePath, root)
   const path = await canonicalProjectPath(root, relativePath)
   const language = sourceTestLanguage(path)
@@ -65,6 +68,12 @@ export async function loadSourceTestConfig(
   )
   if (!target) {
     throw new Error('The test has changed on disk. Save the source file and try again.')
+  }
+  if ('titles' in target) {
+    return { config: await javascriptTestConfig(root, path, target, test.line, id) }
+  }
+  if (language !== 'go' && language !== 'pytest') {
+    throw new Error('This file does not have a supported source test runner.')
   }
 
   const configs = await loadRunConfigs(server)
@@ -82,13 +91,18 @@ export async function loadSourceTestConfig(
     )
   }
   const { config, cwd } = base
+  const summary = configs.find((item) => item.config === config)?.summary
   if (language === 'go') {
+    const module = await readGoTestModule(root, config)
     return {
-      ...config,
-      id,
-      name: target.name,
-      cwd: dirname(path),
-      args: ['test', '-v', '-count=1', '-run', `^${target.name}$`, '.']
+      config: {
+        ...config,
+        id,
+        name: target.name,
+        cwd: dirname(path),
+        args: ['test', '-v', '-count=1', '-run', `^${target.name}$`, '.']
+      },
+      origin: module && summary ? { kind: 'go', base: summary, module } : undefined
     }
   }
   const nodePath = relative(cwd, path).split(sep).join('/')
@@ -96,10 +110,13 @@ export async function loadSourceTestConfig(
     throw new Error('pytest cannot address a test in a path that contains ::.')
   }
   return {
-    ...config,
-    id,
-    name: target.name,
-    cwd,
-    args: [...config.args, '-v', '--', `./${nodePath}::${target.name}`]
+    config: {
+      ...config,
+      id,
+      name: target.name,
+      cwd,
+      args: [...config.args, '-v', '--', `./${nodePath}::${target.name}`]
+    },
+    origin: config.args.length === 0 && summary ? { kind: 'pytest', base: summary } : undefined
   }
 }

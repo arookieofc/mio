@@ -37,6 +37,10 @@ import type {
   FileWriteResult
 } from '../../../shared/file-write/file-write-disk-precondition'
 import { writeLocalTextFileWithDiskPrecondition } from '../../filesystem/local-file-io/local-disk-write-precondition'
+import {
+  copyWorkspaceEntry,
+  type WorkspaceCopyKind
+} from '../../filesystem/local-file-io/copy-workspace-entry'
 import { windowsFsPath } from '../../wsl/filesystem/wsl-unc-drive-fs-path'
 
 export type LocalFilesystemProviderOptions = {
@@ -64,9 +68,13 @@ export type LocalFilesystemProvider = Required<
     | 'createDir'
     | 'createDirNoClobber'
     | 'renameNoClobber'
-    | 'copy'
     | 'search'
   > & {
+    copy(
+      source: string,
+      destination: string,
+      entry?: { root: string; kind: WorkspaceCopyKind }
+    ): Promise<void>
     writeFileWithDiskPrecondition(
       filePath: string,
       content: string,
@@ -125,13 +133,15 @@ export function createLocalFilesystemProvider(
   }
   return {
     readDir: async (dirPath, readOptions = {}) => {
-      const entries = await readdir(await authorize(dirPath), { withFileTypes: true })
+      const authorizedPath = await authorize(dirPath)
+      const entries = await readdir(authorizedPath, { withFileTypes: true })
       const store = options.requireStore()
       return classifyFilesystemDirectoryEntries(
         dirPath,
         entries,
         readOptions.followSymlinks ?? store.getSettings().followSymlinkedDirectories ?? false,
-        (path) => resolveAuthorizedPath(path, store)
+        (path) => resolveAuthorizedPath(path, store),
+        readOptions.includeModifiedTime ? authorizedPath : undefined
       )
     },
     readDocPreviewFile: readAuthorizedDocPreviewFile,
@@ -167,9 +177,17 @@ export function createLocalFilesystemProvider(
       const authorizedOldPath = await authorizeLink(oldPath)
       await renameLocalPathSerializedByDestination(authorizedOldPath, await authorizeLink(newPath))
     },
-    copy: async (source, destination) => {
+    copy: async (source, destination, entry) => {
       const authorizedSource = await authorizeLink(source)
       const authorizedDestination = await authorizeLink(destination)
+      if (entry) {
+        return copyWorkspaceEntry(
+          await authorize(entry.root),
+          authorizedSource,
+          authorizedDestination,
+          entry.kind
+        )
+      }
       await mkdir(dirname(authorizedDestination), { recursive: true })
       // Callers deconflict names; COPYFILE_EXCL preserves no-clobber if a destination appears meanwhile.
       await copyFile(authorizedSource, authorizedDestination, constants.COPYFILE_EXCL)

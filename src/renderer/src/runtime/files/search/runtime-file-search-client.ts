@@ -64,7 +64,11 @@ export async function searchRuntimeFiles(
     target,
     'files.search',
     { worktree: toRuntimeWorktreeSelector(context.worktreeId), ...runtimeOptions },
-    { timeoutMs: 15_000, signal }
+    {
+      timeoutMs: 15_000,
+      signal,
+      expectedEnvironmentPairingRevision: context.expectedEnvironmentPairingRevision
+    }
   )
 }
 
