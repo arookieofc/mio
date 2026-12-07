@@ -1,0 +1,35 @@
+id: mobile-no-hand-written-row-equality
+valid:
+  - "export function areWorktreeListsEqual(left: readonly Worktree[], right: readonly Worktree[]): boolean { return areStructurallyEqual(left, right) }"
+  - "import { areStructurallyEqual } from '../catalog/structural-equality'"
+  - "if (areStructurallyEqual(leftRow, rightRow)) return true"
+  - |
+    return (
+      params.hostId === session.hostId &&
+      params.worktreeId === session.worktreeId &&
+      (params.executionHost ?? '') === (session.executionHost ?? '')
+    )
+invalid:
+  - "export function areWorktreesEqual(left: Worktree, right: Worktree): boolean { return areStructurallyEqual(left, right) }"
+  - "function areStringArraysEqual(left: readonly string[], right: readonly string[]): boolean { return left.length === right.length }"
+  - "const areAgentRowsEqual = (a: AgentRow, b: AgentRow): boolean => a.paneKey === b.paneKey"
+  - "const arePullRequestsEqual = function (a: PullRequest, b: PullRequest): boolean { return a.number === b.number }"
+  - "class RowTable { areMainAgentsEqual(a: MainAgent, b: MainAgent): boolean { return a.state === b.state } }"
+  - |
+    return (
+      left.worktreeId === right.worktreeId &&
+      (left.hostId ?? null) === (right.hostId ?? null) &&
+      (left.terminalPlatform ?? null) === (right.terminalPlatform ?? null) &&
+      left.branch === right.branch
+    )
+---
+id: mobile-no-hand-written-row-equality-tsx
+valid:
+  - "export const WorktreeListRow = memo(WorktreeListRowComponent, areStructurallyEqual)"
+  - "export function areWorktreeListsEqual(left: readonly Worktree[], right: readonly Worktree[]): boolean { return areStructurallyEqual(left, right) }"
+invalid:
+  - "function areWorktreesEqual(left: Row, right: Row): boolean { return left.id === right.id }"
+  - |
+    const rowsEqual =
+      (left.rowId ?? null) === (right.rowId ?? null) &&
+      (left.branch ?? null) === (right.branch ?? null)

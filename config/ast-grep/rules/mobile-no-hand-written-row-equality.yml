@@ -1,0 +1,93 @@
+# Upstream #28058 (2026-10-12, two squashed rounds) fixed frozen mobile
+# worktree rows. Round 1: rows arrive freshly parsed and copied from every
+# worktree.ps poll, so the row memo's identity check never skipped and the
+# whole list re-rendered; the memo was made to compare rows by value, with
+# areWorktreesEqual extended to every Worktree and agent-row field. Round 2
+# superseded that hand-written fix: the field list needs a completeness guard
+# no compiler gives (mobile test files sit outside tsc), so a field added to
+# the row type is silently skipped and the memoized row freezes at stale data;
+# a generic structural equality covers every field by construction, so a new
+# field can never be skipped. Round 2 deleted all five private comparators --
+# areWorktreesEqual (a 35-field chain of bare === and normalized
+# (left.f ?? d) === (right.f ?? d) pairs), areStringArraysEqual,
+# arePullRequestsEqual, areAgentRowsEqual, areMainAgentsEqual -- deleted the
+# hand-written 24-field WorktreeListRowItem structural-subset type, and
+# switched the row memo to memo(WorktreeListRowComponent, areStructurallyEqual)
+# (rows compare by value, callbacks and the clock by identity). The fork's
+# canonical home is mobile/src/worktree/catalog/structural-equality;
+# areWorktreeListsEqual survives there as a thin delegate and no remnant of
+# the five names exists. This rule bans re-introducing the deleted comparator
+# names in function, arrow or method form, and the chained normalized
+# coalesce-pair idiom that is the signature of a hand-written field list -- a
+# single normalized pair beside bare identity checks (one field compared with
+# its own default) stays valid. The TSX document below mirrors the TypeScript
+# one; keep them in sync.
+id: mobile-no-hand-written-row-equality
+language: typescript
+severity: error
+message: 'Hand-written per-field row comparators are the freeze upstream deleted in #28058 round 2: the field list has no compiler completeness check (mobile test files sit outside tsc), so a field added to the row type is silently skipped and the memoized row freezes. Compare rows with areStructurallyEqual from worktree/catalog/structural-equality, which covers every field by construction.'
+note: 'If this comparison genuinely must stay hand-written, add // ast-grep-ignore: mobile-no-hand-written-row-equality -- <reason> above it.'
+files:
+  - '**/mobile/src/**'
+ignores:
+  - '**/*.test.*'
+  - '**/*.test-fixture.*'
+  - '**/*.test-fixtures.*'
+  - '**/*.test-support.*'
+rule:
+  any:
+    - kind: function_declaration
+      has:
+        field: name
+        regex: "^(areWorktreesEqual|areStringArraysEqual|arePullRequestsEqual|areAgentRowsEqual|areMainAgentsEqual)$"
+    - kind: variable_declarator
+      all:
+        - has:
+            field: name
+            regex: "^(areWorktreesEqual|areStringArraysEqual|arePullRequestsEqual|areAgentRowsEqual|areMainAgentsEqual)$"
+        - has:
+            field: value
+            any:
+              - kind: arrow_function
+              - kind: function_expression
+    - kind: method_definition
+      has:
+        field: name
+        regex: "^(areWorktreesEqual|areStringArraysEqual|arePullRequestsEqual|areAgentRowsEqual|areMainAgentsEqual)$"
+    - kind: binary_expression
+      regex: '(?s)\([^()]*\?\?[^()]*\)\s*===\s*\([^()]*\?\?[^()]*\).*\([^()]*\?\?[^()]*\)\s*===\s*\([^()]*\?\?[^()]*\)'
+---
+id: mobile-no-hand-written-row-equality-tsx
+language: tsx
+severity: error
+message: 'Hand-written per-field row comparators are the freeze upstream deleted in #28058 round 2: the field list has no compiler completeness check (mobile test files sit outside tsc), so a field added to the row type is silently skipped and the memoized row freezes. Compare rows with areStructurallyEqual from worktree/catalog/structural-equality, which covers every field by construction.'
+note: 'If this comparison genuinely must stay hand-written, add // ast-grep-ignore: mobile-no-hand-written-row-equality-tsx -- <reason> above it.'
+files:
+  - '**/mobile/src/**'
+ignores:
+  - '**/*.test.*'
+  - '**/*.test-fixture.*'
+  - '**/*.test-fixtures.*'
+  - '**/*.test-support.*'
+rule:
+  any:
+    - kind: function_declaration
+      has:
+        field: name
+        regex: "^(areWorktreesEqual|areStringArraysEqual|arePullRequestsEqual|areAgentRowsEqual|areMainAgentsEqual)$"
+    - kind: variable_declarator
+      all:
+        - has:
+            field: name
+            regex: "^(areWorktreesEqual|areStringArraysEqual|arePullRequestsEqual|areAgentRowsEqual|areMainAgentsEqual)$"
+        - has:
+            field: value
+            any:
+              - kind: arrow_function
+              - kind: function_expression
+    - kind: method_definition
+      has:
+        field: name
+        regex: "^(areWorktreesEqual|areStringArraysEqual|arePullRequestsEqual|areAgentRowsEqual|areMainAgentsEqual)$"
+    - kind: binary_expression
+      regex: '(?s)\([^()]*\?\?[^()]*\)\s*===\s*\([^()]*\?\?[^()]*\).*\([^()]*\?\?[^()]*\)\s*===\s*\([^()]*\?\?[^()]*\)'
