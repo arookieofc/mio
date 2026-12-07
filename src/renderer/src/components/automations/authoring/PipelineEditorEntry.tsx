@@ -29,7 +29,7 @@ export function PipelineEditorEntry({
           ? t('automations.pipeline.edit', 'Edit workflow')
           : t('automations.pipeline.add', 'Add workflow nodes')}
       </Button>
-      <SheetContent aria-describedby={undefined} className="w-full sm:max-w-3xl">
+      <SheetContent aria-describedby={undefined} className="w-full sm:max-w-6xl">
         <SheetHeader>
           <SheetTitle>{t('automations.pipeline.editor', 'Workflow editor')}</SheetTitle>
         </SheetHeader>

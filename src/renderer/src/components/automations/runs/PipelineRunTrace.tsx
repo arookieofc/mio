@@ -147,6 +147,7 @@ export function PipelineRunTrace({
             onSelect={(id) => setSelected(id === selected ? undefined : id)}
             detail={new Map([...detail, ...activeDetail])}
             active={active}
+            visits={visits}
           />
           {selected && (
             <div className="grid gap-1 text-xs text-muted-foreground">

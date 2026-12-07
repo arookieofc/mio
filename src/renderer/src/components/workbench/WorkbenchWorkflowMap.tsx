@@ -1,0 +1,104 @@
+import { useState } from 'react'
+import { List, Network } from 'lucide-react'
+import { useTranslate } from '@/i18n/use-translate'
+import { Button } from '../ui/button'
+import { PipelineTopology } from '../automations/PipelineTopology'
+import type { MapNodeKind } from '../automations/map/PipelineMapNode'
+import type { PipelineEdge } from '../../../../shared/automations/automation-pipeline'
+import type { WorkflowNodeDef, WorkflowNodeKind } from './workflow-presets'
+import { WorkbenchAutomationBar, idleWorkflowStages } from './workbench-automation-bar'
+import { workflowStepGroups } from './workflow-step-groups'
+
+const stepKind: Record<WorkflowNodeKind, MapNodeKind> = {
+  analyze: 'review',
+  implement: 'worker',
+  cli: 'command',
+  verify: 'check',
+  accept: 'review',
+  commit: 'commit'
+}
+
+export function WorkbenchWorkflowMap({
+  nodes,
+  selected,
+  onSelect,
+  labelOf,
+  onInsertNode,
+  onDeleteNode
+}: {
+  nodes: readonly WorkflowNodeDef[]
+  selected?: string
+  onSelect: (id: string) => void
+  labelOf: (node: WorkflowNodeDef) => string
+  onInsertNode: (index: number, kind: WorkflowNodeKind) => void
+  onDeleteNode: (id: string) => void
+}) {
+  const t = useTranslate()
+  const [showMap, setShowMap] = useState(true)
+  const { primary, repairFor, duplicateRepair } = workflowStepGroups(nodes)
+  const steps = (
+    <WorkbenchAutomationBar
+      stages={idleWorkflowStages(nodes, labelOf)}
+      selectedNodeId={selected}
+      onSelectNode={onSelect}
+      onInsertNode={onInsertNode}
+      onDeleteNode={onDeleteNode}
+    />
+  )
+  if (duplicateRepair || new Set(nodes.map((node) => node.id)).size !== nodes.length) {
+    return steps
+  }
+  const edges: PipelineEdge[] = []
+  primary.forEach((node, index) => {
+    const next = primary[index + 1]
+    if (next) {
+      edges.push({ from: node.id, to: next.id })
+    }
+    const repair = repairFor.get(node.id)
+    if (repair) {
+      edges.push({ from: node.id, to: repair.id }, { from: repair.id, to: node.id })
+    }
+  })
+  return (
+    <div className="grid min-w-0 gap-2">
+      <div className="flex items-center gap-1">
+        <Button
+          size="sm"
+          variant={showMap ? 'secondary' : 'ghost'}
+          aria-pressed={showMap}
+          onClick={() => setShowMap(true)}
+        >
+          <Network />
+          {t('automations.map.title', 'Workflow map')}
+        </Button>
+        <Button
+          size="sm"
+          variant={showMap ? 'ghost' : 'secondary'}
+          aria-pressed={!showMap}
+          onClick={() => setShowMap(false)}
+        >
+          <List />
+          {t('automations.map.steps', 'Steps')}
+        </Button>
+      </div>
+      {showMap ? (
+        <PipelineTopology
+          graph={{
+            nodes: nodes.map((node) => ({
+              id: node.id,
+              name: labelOf(node),
+              prompt: node.instruction || node.defaultDescription
+            })),
+            entry: primary[0] ? [primary[0].id] : [],
+            edges
+          }}
+          kinds={new Map(nodes.map((node) => [node.id, stepKind[node.kind]]))}
+          selected={selected}
+          onSelect={onSelect}
+        />
+      ) : (
+        steps
+      )}
+    </div>
+  )
+}

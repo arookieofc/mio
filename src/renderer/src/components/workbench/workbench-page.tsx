@@ -19,7 +19,7 @@ import type {
   AgentPickerDraft,
   AgentPickerEntry
 } from '../../../../shared/agent-launch/picker/agent-launch-picker'
-import { WorkbenchAutomationBar, idleWorkflowStages } from './workbench-automation-bar'
+import { WorkbenchWorkflowMap } from './WorkbenchWorkflowMap'
 import { WorkflowNodeConfigStrip } from './workflow-node-config-strip'
 import { WorkflowRunProgressCard } from './workflow-run-progress-card'
 import { WorkflowYamlGuidePopover } from './WorkflowYamlGuidePopover'
@@ -258,14 +258,14 @@ function WorkflowProjectPage({
             />
           ) : (
             <>
-              <WorkbenchAutomationBar
-                stages={idleWorkflowStages(selectedPreset.nodes, getNodeLabel)}
-                selectedNodeId={editingNodeId}
-                onSelectNode={(nodeId) =>
-                  setEditingNodeId((prev) => (prev === nodeId ? null : nodeId))
-                }
-                onInsertNode={(index, kind) => void handleInsertNode(index, kind)}
-                onDeleteNode={(nodeId) => void handleDeleteNode(nodeId)}
+              <WorkbenchWorkflowMap
+                key={selectedPreset.id}
+                nodes={selectedPreset.nodes}
+                labelOf={getNodeLabel}
+                selected={editingNodeId ?? undefined}
+                onSelect={(id) => setEditingNodeId((prev) => (prev === id ? null : id))}
+                onInsertNode={handleInsertNode}
+                onDeleteNode={handleDeleteNode}
               />
 
               {editingNode ? (
