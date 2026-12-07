@@ -29,6 +29,11 @@
 # trip() and dispose() paths legitimately clear the timer unconditionally;
 # they live outside recordInbound and stay legal, as do short-circuit and
 # ternary forms whose statement-level child is not the call.
+#
+# ast-grep applies a rule only to files of its own language, so the *.tsx
+# entry in files below never reached component files until this gained a
+# TSX document; the TSX document at the end mirrors this one. Keep the two
+# documents in sync.
 id: no-ungated-command-response-clear
 language: typescript
 severity: error
@@ -39,6 +44,55 @@ message: |
   snapshot -- silently disarm the probe awaiting the command's answer. Gate
   the clear behind carriesOutput.
 note: 'If a clear genuinely must be ungated, add `// ast-grep-ignore: no-ungated-command-response-clear -- <reason>` above the match.'
+files:
+  - 'src/renderer/**/*.ts'
+  - 'src/renderer/**/*.tsx'
+ignores:
+  - '**/*.test.*'
+  - '**/*.test-fixtures.*'
+  - '**/*.test-support.*'
+rule:
+  all:
+    - kind: expression_statement
+    - not:
+        inside:
+          kind: if_statement
+          stopBy: end
+    - any:
+        - has:
+            pattern: clearResponseTimer()
+        - has:
+            pattern: this.clearResponseTimer()
+    - any:
+        - inside:
+            kind: method_definition
+            stopBy: end
+            has:
+              field: name
+              regex: '^recordInbound$'
+        - inside:
+            kind: function_declaration
+            stopBy: end
+            has:
+              field: name
+              regex: '^recordInbound$'
+        - inside:
+            kind: pair
+            stopBy: end
+            has:
+              field: key
+              regex: '^recordInbound$'
+---
+id: no-ungated-command-response-clear-tsx
+language: tsx
+severity: error
+message: |
+  recordInbound clears the command-response timer only when the inbound frame
+  carries live output (upstream #19006); an ungated clear lets a control frame
+  -- a resize ack, metadata, a fit-override or driver change, an unsolicited
+  snapshot -- silently disarm the probe awaiting the command's answer. Gate
+  the clear behind carriesOutput.
+note: 'If a clear genuinely must be ungated, add `// ast-grep-ignore: no-ungated-command-response-clear-tsx -- <reason>` above the match.'
 files:
   - 'src/renderer/**/*.ts'
   - 'src/renderer/**/*.tsx'

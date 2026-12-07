@@ -93,3 +93,119 @@ invalid:
         this.clearResponseTimer()
       }
     }
+---
+id: no-ungated-command-response-clear-tsx
+valid:
+  - |
+    class ResponseWatchdog {
+      recordInbound(carriesOutput: boolean) {
+        if (carriesOutput) {
+          this.clearResponseTimer()
+        }
+      }
+      clearResponseTimer() {}
+    }
+    export function TerminalProbe(props: { watchdog: ResponseWatchdog; carriesOutput: boolean }) {
+      return <button onClick={() => props.watchdog.recordInbound(props.carriesOutput)}>Mark inbound</button>
+    }
+  - |
+    class ResponseWatchdog {
+      recordInbound(carriesOutput: boolean) {
+        if (carriesOutput) {
+          if (this.pendingResponse) {
+            this.clearResponseTimer()
+          }
+        }
+      }
+      clearResponseTimer() {}
+    }
+    export function TerminalProbe(props: { watchdog: ResponseWatchdog; carriesOutput: boolean }) {
+      return <button onClick={() => props.watchdog.recordInbound(props.carriesOutput)}>Mark inbound</button>
+    }
+  - |
+    class ResponseWatchdog {
+      recordInbound(carriesOutput: boolean) {
+        if (carriesOutput) {
+          this.clearResponseTimer()
+        }
+      }
+      trip(reason: string) {
+        this.clearResponseTimer()
+      }
+      dispose() {
+        this.clearResponseTimer()
+      }
+      clearResponseTimer() {}
+    }
+    export function TerminalProbe(props: { watchdog: ResponseWatchdog }) {
+      return <button onClick={() => props.watchdog.dispose()}>Dispose</button>
+    }
+  - |
+    const watchdog = {
+      recordInbound: (carriesOutput: boolean) => {
+        carriesOutput && clearResponseTimer()
+      },
+    }
+    export function StreamControls(props: { carriesOutput: boolean }) {
+      return <button onClick={() => watchdog.recordInbound(props.carriesOutput)}>Mark inbound</button>
+    }
+  - |
+    const watchdog = {
+      recordInbound: (carriesOutput: boolean) => {
+        if (carriesOutput) {
+          clearResponseTimer()
+        }
+      },
+    }
+    export function StreamControls(props: { carriesOutput: boolean }) {
+      return <button onClick={() => watchdog.recordInbound(props.carriesOutput)}>Mark inbound</button>
+    }
+invalid:
+  - |
+    const watchdog = {
+      recordInbound() {
+        clearResponseTimer()
+      },
+    }
+    export function StreamControls(props: { carriesOutput: boolean }) {
+      return <button onClick={() => watchdog.recordInbound()}>Mark inbound</button>
+    }
+  - |
+    class ResponseWatchdog {
+      recordInbound(carriesOutput: boolean) {
+        this.clearResponseTimer()
+      }
+      clearResponseTimer() {}
+    }
+    export function TerminalProbe(props: { watchdog: ResponseWatchdog; carriesOutput: boolean }) {
+      return <button onClick={() => props.watchdog.recordInbound(props.carriesOutput)}>Mark inbound</button>
+    }
+  - |
+    function recordInbound(carriesOutput: boolean) {
+      clearResponseTimer()
+    }
+    export function StreamControls(props: { carriesOutput: boolean }) {
+      return <button onClick={() => recordInbound(props.carriesOutput)}>Mark inbound</button>
+    }
+  - |
+    const watchdog = {
+      recordInbound: (carriesOutput: boolean) => {
+        clearResponseTimer()
+      },
+    }
+    export function StreamControls(props: { carriesOutput: boolean }) {
+      return <button onClick={() => watchdog.recordInbound(props.carriesOutput)}>Mark inbound</button>
+    }
+  - |
+    class ResponseWatchdog {
+      recordInbound(carriesOutput: boolean) {
+        if (carriesOutput) {
+          this.clearResponseTimer()
+        }
+        this.clearResponseTimer()
+      }
+      clearResponseTimer() {}
+    }
+    export function TerminalProbe(props: { watchdog: ResponseWatchdog; carriesOutput: boolean }) {
+      return <button onClick={() => props.watchdog.recordInbound(props.carriesOutput)}>Mark inbound</button>
+    }
