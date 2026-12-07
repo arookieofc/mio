@@ -1,0 +1,112 @@
+# The first dispatch into a launched agent must wait for that agent's own
+# composer readiness, not for terminal idleness. Upstream #24601 ("Wait for
+# OpenCode worker input before the first dispatch", 751d58ab0e0b, rebased as
+# 7f2ba67db4cc, squash-landed as 88e9517eb1b1 on 2026-10-03) reached that
+# guarantee as a rework: the first cut chose the readiness lane at the dispatch
+# site with a hardcoded `agent === 'zcode'` ternary, so every other agent
+# silently fell to the tui-idle lane and got a blind first dispatch into an
+# unready composer, and the bracketed-paste show-cursor anchor never expired,
+# letting a launching shell's own cursor pose as readiness. The rework replaced
+# the ternary with a centralized router and revoked the anchor at DECRST 2004.
+#
+# The fork carries the final shape as data, not branches: tui agent configs
+# declare composerReadyCaptures, launched-agent-composer-readiness.ts maps
+# those captures to the composer-marker lane with a tui-idle fallback and a
+# reused-terminal exemption, and both dispatch sites call
+# waitForWorkerAgentReady. A new agent-name conditional around
+# waitForFreshWorkerComposer would silently skip the router's lane selection
+# and that exemption and reintroduce the blind first dispatch for every agent
+# it forgets.
+#
+# The rule pins the dispatch-site bug shape, not the router's vocabulary: it
+# fires only when an identifier-or-dot-chain ===/!== string comparison sits in
+# a conditional that also calls waitForFreshWorkerComposer. The router's own
+# lane guard keeps a call expression on the comparison's left and stays legal,
+# as do the abort-signal ternary and the boolean marker guard, which contain
+# no string comparison; raw waitForTerminal tui-idle sites that do not gate a
+# composer wait are not this rule's business.
+id: no-hardcoded-agent-composer-readiness
+language: typescript
+severity: error
+message: |
+  Fresh-worker composer readiness is chosen by the data-driven router in
+  launched-agent-composer-readiness.ts, never by a hardcoded agent-name
+  conditional at the dispatch site (upstream #24601); call
+  waitForWorkerAgentReady instead.
+note: 'If a site genuinely must branch on an agent name around a composer wait, add `// ast-grep-ignore: no-hardcoded-agent-composer-readiness -- <reason>` above the match.'
+files:
+  - '**/src/**/*.ts'
+ignores:
+  - '**/*.test.*'
+  - '**/*.test-fixtures.*'
+  - '**/*.test-support.*'
+rule:
+  any:
+    - all:
+        - any:
+            - pattern: $A === $B
+            - pattern: $A !== $B
+        - any:
+            - has:
+                field: left
+                kind: identifier
+            - has:
+                field: left
+                kind: member_expression
+            - has:
+                field: right
+                kind: identifier
+            - has:
+                field: right
+                kind: member_expression
+        - any:
+            - has:
+                field: left
+                kind: string
+            - has:
+                field: right
+                kind: string
+        - inside:
+            kind: ternary_expression
+            stopBy: end
+            has:
+              stopBy: end
+              any:
+                - pattern: waitForFreshWorkerComposer($$$)
+                - pattern: $RT.waitForFreshWorkerComposer($$$)
+                - pattern: waitForFreshWorkerComposer<$$$>($$$)
+                - pattern: $RT.waitForFreshWorkerComposer<$$$>($$$)
+    - all:
+        - any:
+            - pattern: $A === $B
+            - pattern: $A !== $B
+        - any:
+            - has:
+                field: left
+                kind: identifier
+            - has:
+                field: left
+                kind: member_expression
+            - has:
+                field: right
+                kind: identifier
+            - has:
+                field: right
+                kind: member_expression
+        - any:
+            - has:
+                field: left
+                kind: string
+            - has:
+                field: right
+                kind: string
+        - inside:
+            kind: if_statement
+            stopBy: end
+            has:
+              stopBy: end
+              any:
+                - pattern: waitForFreshWorkerComposer($$$)
+                - pattern: $RT.waitForFreshWorkerComposer($$$)
+                - pattern: waitForFreshWorkerComposer<$$$>($$$)
+                - pattern: $RT.waitForFreshWorkerComposer<$$$>($$$)
