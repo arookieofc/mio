@@ -6,12 +6,9 @@ import {
   SSH_REMOTE_RUNTIMES
 } from '../../remote-runtime/ssh/ssh-types'
 import { OptionalString, requiredString } from '../rpc-param-primitives'
+import { SshTarget } from './ssh-target'
 
-export const SshTarget = lazyZodSchema(() =>
-  z.object({
-    targetId: z.string().min(1)
-  })
-)
+export { SshTarget }
 
 // Why `automatic`: a client's background connect must not lift the host's cancelled sign-in.
 export const SshConnect = lazyZodSchema(() =>
@@ -141,3 +138,5 @@ export const SshLegacyRelayPaneOutputPaused = lazyZodSchema(() =>
     paused: z.boolean()
   })
 )
+
+export * from './ssh-port-forward-params'

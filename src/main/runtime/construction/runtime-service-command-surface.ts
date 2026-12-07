@@ -65,11 +65,19 @@ export type RuntimeServiceCommandSurface = {
   selectCodexAccountForTarget: RuntimeAccountController['selectCodexForTarget']
   consumeCodexRateLimitResetCredit: RuntimeAccountController['consumeCodexResetCredit']
   removeClaudeAccount: RuntimeAccountController['removeClaude']
+  addClaudeAccount: RuntimeAccountController['addClaude']
+  reauthenticateClaudeAccount: RuntimeAccountController['reauthenticateClaude']
+  cancelClaudePendingLogin: RuntimeAccountController['cancelClaudePendingLogin']
+  waitForClaudeSignInLink: RuntimeAccountController['waitForClaudeSignInLink']
   beginClaudeSignIn: RuntimeAccountController['beginClaudeSignIn']
   finishClaudeSignIn: RuntimeAccountController['finishClaudeSignIn']
   cancelClaudeSignIn: RuntimeAccountController['cancelClaudeSignIn']
   runHostAccountSignIn: RuntimeAccountController['runHostSignIn']
   removeCodexAccount: RuntimeAccountController['removeCodex']
+  addCodexAccount: RuntimeAccountController['addCodex']
+  reauthenticateCodexAccount: RuntimeAccountController['reauthenticateCodex']
+  cancelCodexPendingLogin: RuntimeAccountController['cancelCodexPendingLogin']
+  getCodexPendingLoginUrl: RuntimeAccountController['getCodexPendingLoginUrl']
   renameManagedAccount: RuntimeAccountController['renameAccount']
   addCodexAccountFromHome: RuntimeAccountController['addCodexFromHome']
   addDataAccountFromHome: RuntimeAccountController['addDataFromHome']
@@ -184,11 +192,19 @@ export function installRuntimeServiceCommandSurface(
     selectCodexAccountForTarget: accounts.selectCodexForTarget.bind(accounts),
     consumeCodexRateLimitResetCredit: accounts.consumeCodexResetCredit.bind(accounts),
     removeClaudeAccount: accounts.removeClaude.bind(accounts),
+    addClaudeAccount: accounts.addClaude.bind(accounts),
+    reauthenticateClaudeAccount: accounts.reauthenticateClaude.bind(accounts),
+    cancelClaudePendingLogin: accounts.cancelClaudePendingLogin.bind(accounts),
+    waitForClaudeSignInLink: accounts.waitForClaudeSignInLink.bind(accounts),
     beginClaudeSignIn: accounts.beginClaudeSignIn.bind(accounts),
     finishClaudeSignIn: accounts.finishClaudeSignIn.bind(accounts),
     cancelClaudeSignIn: accounts.cancelClaudeSignIn.bind(accounts),
     runHostAccountSignIn: accounts.runHostSignIn.bind(accounts),
     removeCodexAccount: accounts.removeCodex.bind(accounts),
+    addCodexAccount: accounts.addCodex.bind(accounts),
+    reauthenticateCodexAccount: accounts.reauthenticateCodex.bind(accounts),
+    cancelCodexPendingLogin: accounts.cancelCodexPendingLogin.bind(accounts),
+    getCodexPendingLoginUrl: accounts.getCodexPendingLoginUrl.bind(accounts),
     renameManagedAccount: accounts.renameAccount.bind(accounts),
     addCodexAccountFromHome: accounts.addCodexFromHome.bind(accounts),
     addDataAccountFromHome: accounts.addDataFromHome.bind(accounts),

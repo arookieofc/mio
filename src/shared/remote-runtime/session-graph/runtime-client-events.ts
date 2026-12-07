@@ -6,7 +6,7 @@ import type {
   WorktreeSetupLaunch,
   WorktreeStartupLaunch
 } from '../../worktree/creation/launch-types'
-import type { SshConnectionState } from '../ssh/ssh-types'
+import type { PortForwardEntry, SshConnectionState, UnrestoredPortForward } from '../ssh/ssh-types'
 import type { TerminalSideEffectBatch } from '../../terminal/output/terminal-side-effect-facts'
 import type { RuntimeNativeChatLaunchDraftResolution } from './runtime-session-contracts'
 import type { RuntimeNavigationTarget } from './runtime-navigation'
@@ -70,6 +70,12 @@ export type RuntimeClientEvent =
   | { type: 'sshCredentialResolved'; requestId: string }
   /** A target was removed; paired clients drop its state, credential prompts and reconnect overlays. */
   | { type: 'sshTargetRemoved'; targetId: string }
+  | {
+      type: 'sshPortForwardsChanged'
+      targetId: string
+      forwards: PortForwardEntry[]
+      unrestored?: UnrestoredPortForward[]
+    }
   | {
       type: 'worktreeTerminalSleepState'
       worktreeId: string

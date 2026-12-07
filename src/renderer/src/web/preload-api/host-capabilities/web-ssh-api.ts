@@ -15,6 +15,7 @@ import { callRuntimeResult } from '../../runtime/client/web-runtime-calls'
 import { requireActiveEnvironmentOrNull } from '../../runtime/client/web-runtime-session'
 import { noopUnsubscribe } from '../web-storage'
 import { webSshEventFanout } from './web-ssh-events'
+import { createWebSshPortForwardsApi } from './web-ssh-port-forwards-api'
 
 /** Exposes paired-runtime SSH target management and connection controls to the renderer preload. */
 export function createSshApi(): NonNullable<Partial<PreloadApi>['ssh']> {
@@ -182,16 +183,7 @@ export function createSshApi(): NonNullable<Partial<PreloadApi>['ssh']> {
     },
     onStateChanged: (callback) => webSshEventFanout.onStateChanged(callback),
     onTargetRemoved: (callback) => webSshEventFanout.onTargetRemoved(callback),
-    addPortForward: () =>
-      Promise.reject(new Error('SSH port forwarding is unavailable in the web client.')),
-    updatePortForward: () =>
-      Promise.reject(new Error('SSH port forwarding is unavailable in the web client.')),
-    removePortForward: () => Promise.resolve(null),
-    listPortForwards: () => Promise.resolve([]),
-    listUnrestoredPortForwards: () => Promise.resolve([]),
-    removeSavedPortForward: () => Promise.resolve(),
-    listDetectedPorts: () => Promise.resolve([]),
-    onPortForwardsChanged: () => noopUnsubscribe,
+    ...createWebSshPortForwardsApi(),
     onDetectedPortsChanged: () => noopUnsubscribe,
     browseDir: async ({ targetId, dirPath }) =>
       callRuntimeResult<{

@@ -212,6 +212,13 @@ fn main() {
             "mio_git_diff",
             "mio_git_check_ignored",
             "mio_run_workflow_command",
+            "mio_browser_guest_edit",
+            "mio_list_directory",
+            "mio_list_system_fonts",
+            "mio_restart_as_administrator",
+            "mio_shell_availability",
+            "mio_take_elevation_restart_request",
+            "mio_write_terminal_render_desync_evidence",
         ]));
     tauri_build::try_build(attributes).expect("failed to run tauri-build");
 }

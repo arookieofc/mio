@@ -27,6 +27,7 @@ import {
 import { SSH_LEGACY_RELAY_BRIDGE_METHODS } from '../../../../ipc/pty/runtime/kill'
 import { SSH_NEEDS_PASSPHRASE_METHODS } from '../ssh-needs-passphrase'
 import { SSH_CONFIG_MANAGEMENT_METHODS } from './ssh-config-management'
+import { SSH_PORT_FORWARD_METHODS } from './ssh-port-forward-methods'
 import {
   pickSshEditableFields,
   toSshEditableTarget,
@@ -167,5 +168,6 @@ export const SSH_METHODS = [
     }
   }),
   // Desktop answers over IPC; paired clients ask the runtime instead.
-  ...SSH_NEEDS_PASSPHRASE_METHODS
+  ...SSH_NEEDS_PASSPHRASE_METHODS,
+  ...SSH_PORT_FORWARD_METHODS
 ]

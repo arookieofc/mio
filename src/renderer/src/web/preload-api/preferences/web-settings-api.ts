@@ -23,6 +23,8 @@ import {
   webRuntimeState
 } from '../../runtime/client/web-runtime-session'
 import { noopUnsubscribe } from '../web-storage'
+import { createTauriNativeAgentAwakeApi } from '../../tauri-native-agent-awake-api'
+import { syncTauriMinimizeToTray } from '../../tauri-native-tray-close'
 
 export function createWebSettingsApi(): Pick<Partial<PreloadApi>, 'agentAwake'> & {
   settings: Partial<WebSettingsApi>
@@ -90,6 +92,9 @@ export function createWebSettingsApi(): Pick<Partial<PreloadApi>, 'agentAwake'> 
           preserveAutoRenameBranchFromWorkUpdate: 'autoRenameBranchFromWork' in sanitizedUpdates
         })
         writeStoredSettings(next)
+        if ('minimizeToTrayOnClose' in sanitizedUpdates) {
+          void syncTauriMinimizeToTray(sanitizedUpdates.minimizeToTrayOnClose === true)
+        }
         return settingsForActiveVisibilityOwner(await syncRuntimeBackedSettings(sanitizedUpdates))
       },
       setActiveRuntimeEnvironmentPreference: async ({ environmentId }) => {
@@ -109,7 +114,7 @@ export function createWebSettingsApi(): Pick<Partial<PreloadApi>, 'agentAwake'> 
       listFonts: () => Promise.resolve([]),
       onChanged: () => noopUnsubscribe
     },
-    agentAwake: {
+    agentAwake: createTauriNativeAgentAwakeApi() ?? {
       getStatus: async () => {
         const settings = getStoredSettings()
         return {
