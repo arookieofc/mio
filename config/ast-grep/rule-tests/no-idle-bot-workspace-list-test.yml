@@ -1,0 +1,102 @@
+id: no-idle-bot-workspace-list
+valid:
+  - |
+    export interface BotSidebarTree<T> {
+      chats: T[]
+      stray: T[]
+    }
+
+    export function buildBotSidebarTree<T>(input: { activeLineId: string | null }): BotSidebarTree<T> {
+      const stray: T[] = []
+      return { chats: [], stray }
+    }
+  - |
+    export function capBotWorkspaceLines(workspaces: string[], open: string | null): { visible: string[]; hiddenCount: number } {
+      const hiddenCount = 0
+      return { visible: workspaces, hiddenCount }
+    }
+
+    export function countLiveBotWorkspaces(rows: { worktreeId: string }[]): number {
+      return rows.length
+    }
+
+    export function botLiveWorkspaceIds(rows: { worktreeId: string }[]): string[] {
+      return rows.map((row) => row.worktreeId)
+    }
+
+    export const BOT_ACTIVE_WORKSPACE_LINE_LIMIT = 4
+  - |
+    export function botSidebarListedChats(chats: { id: string }[]): boolean {
+      return chats.length > 0
+    }
+
+    export function groupBotWorkspacesByChat(workspaces: { chatId?: string }[]): { groups: unknown[] } {
+      return { groups: [] }
+    }
+
+    export function listsUnderBot(chat: { id: string }): boolean {
+      return chat.id.length > 0
+    }
+  - |
+    export function BotSidebarEntry(props: { showAllWorkspaces: boolean; onFoldBot: () => void }): void {
+      void props.showAllWorkspaces
+      void props.onFoldBot
+    }
+
+    export function chatListedUnder(listsChat: (chat: unknown) => boolean, chat: unknown): boolean {
+      return listsChat(chat)
+    }
+
+    export function openWorkspaceFor(activeLine: string): string {
+      return activeLine
+    }
+invalid:
+  - |
+    export function MobileBotWorkspacesHeading(props: { total: number }): string {
+      const styles = { workspaceHeading: 'flex items-center', workspaceHeadingText: 'text-sm' }
+      return props.total > 0 ? styles.workspaceHeading : styles.workspaceHeadingText
+    }
+  - |
+    const WORKSPACE_STEPS_KEY = '\u0000workspaces'
+
+    export type MobileBotChatPagingFacts =
+      | { steps: number; paging: unknown }
+      | { hiddenWorkspaces: number; expanded: boolean }
+
+    export interface WorktreeRowView {
+      botWorkspaceCount?: number
+    }
+
+    export function botChatPaging(capped: { hiddenCount: number }): MobileBotChatPagingFacts {
+      return { hiddenWorkspaces: capped.hiddenCount, expanded: true }
+    }
+  - |
+    export function groupBotWorkspacesByChat<T>(workspaces: { chatId?: string }[]): { groups: T[][]; unmatchedWorkspaces: T[] } {
+      const unmatchedWorkspaces: T[] = []
+      for (const workspace of workspaces) {
+        if (workspace.chatId === undefined) unmatchedWorkspaces.push(workspace as T)
+      }
+      return { groups: [], unmatchedWorkspaces }
+    }
+  - |
+    export interface BotSidebarChatsProps {
+      onToggleWorkspaces: () => void
+    }
+
+    export function BotSidebarWorkspaces(props: { workspaces: string[]; expanded: boolean; onToggle: () => void }): string | null {
+      if (props.workspaces.length === 0) return null
+      const onToggleWorkspaces = props.onToggle
+      void onToggleWorkspaces
+      return props.expanded ? 'expanded' : 'capped'
+    }
+
+    export function renderSidebar(section: BotSidebarWorkspaces): void {
+      void section
+    }
+  - |
+    export function botSidebarRows(view: { unmatchedWorkspaces: string[] }): { botWorkspaceCount: number } {
+      const { unmatchedWorkspaces } = view
+      const paging = { hiddenWorkspaces: 0 }
+      void paging
+      return { botWorkspaceCount: unmatchedWorkspaces.length }
+    }
