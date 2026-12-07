@@ -1,0 +1,95 @@
+id: no-ungated-command-response-clear
+valid:
+  - |
+    export function createRemoteTerminalStreamWatchdog() {
+      return {
+        recordInbound(carriesOutput) {
+          lastInboundAtMs = Date.now()
+          if (carriesOutput) {
+            clearResponseTimer()
+          }
+        }
+      }
+    }
+  - |
+    export function createRemoteTerminalStreamWatchdog() {
+      return {
+        recordInbound(carriesOutput: boolean) {
+          if (carriesOutput) {
+            if (disposed) {
+              clearResponseTimer()
+            }
+          }
+        }
+      }
+    }
+  - |
+    export function createRemoteTerminalStreamWatchdog() {
+      return {
+        recordInbound(carriesOutput: boolean) {
+          if (carriesOutput) {
+            clearResponseTimer()
+          }
+        },
+        trip(reason: string) {
+          clearResponseTimer()
+          onStall(reason)
+        },
+        dispose() {
+          clearResponseTimer()
+          clearDeliveryTimer()
+        }
+      }
+    }
+  - |
+    export function createRemoteTerminalStreamWatchdog() {
+      return {
+        recordInbound(carriesOutput: boolean) {
+          carriesOutput && clearResponseTimer()
+        }
+      }
+    }
+  - |
+    export class Watchdog {
+      recordInbound(carriesOutput: boolean): void {
+        if (carriesOutput) {
+          this.clearResponseTimer()
+        }
+      }
+    }
+invalid:
+  - |
+    export function createRemoteTerminalStreamWatchdog() {
+      return {
+        recordInbound() {
+          lastInboundAtMs = Date.now()
+          clearResponseTimer()
+        }
+      }
+    }
+  - |
+    export function createRemoteTerminalStreamWatchdog() {
+      return {
+        recordInbound(carriesOutput: boolean) {
+          lastInboundAtMs = Date.now()
+          clearResponseTimer()
+        }
+      }
+    }
+  - |
+    export function recordInbound(carriesOutput: boolean): void {
+      lastInboundAtMs = Date.now()
+      clearResponseTimer()
+    }
+  - |
+    export const watchdog = {
+      recordInbound: (carriesOutput: boolean) => {
+        clearResponseTimer()
+      }
+    }
+  - |
+    export class Watchdog {
+      recordInbound(carriesOutput: boolean): void {
+        this.clearResponseTimer()
+      }
+    }
