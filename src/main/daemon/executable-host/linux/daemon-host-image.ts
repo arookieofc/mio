@@ -1,6 +1,6 @@
 // Missing AppImage files can cause SIGBUS on later page faults; severed does not prove process death.
 // Probe proc metadata rather than traversing potentially wedged FUSE mounts.
-import { lstatSync, readFileSync, readlinkSync } from 'node:fs'
+import { lstat, readFile, readlink } from 'node:fs/promises'
 import type { ParsedDaemonPid } from '../../endpoint/identity/daemon-pid-file-parse'
 import { parseLinuxStartTicks } from '../../../agent-hooks/installation/locking/managed-hook-owner-identity'
 import { isFuseMountPoint } from './daemon-appimage-launch'
@@ -16,18 +16,18 @@ export type DaemonHostImageInspection = {
 }
 
 export type DaemonHostImageProc = {
-  readlink(path: string): string
-  readFile(path: string): string
+  readlink(path: string): string | Promise<string>
+  readFile(path: string): string | Promise<string>
   /** Tests entry existence; ENOENT and ENOTDIR mean absent, other errors propagate. */
-  exists(path: string): boolean
+  exists(path: string): boolean | Promise<boolean>
 }
 
 const linuxProc: DaemonHostImageProc = {
-  readlink: (path) => readlinkSync(path),
-  readFile: (path) => readFileSync(path, 'utf8'),
-  exists: (path) => {
+  readlink: (path) => readlink(path),
+  readFile: (path) => readFile(path, 'utf8'),
+  exists: async (path) => {
     try {
-      lstatSync(path)
+      await lstat(path)
       return true
     } catch (error) {
       if (hasErrorCode(error, 'ENOENT') || hasErrorCode(error, 'ENOTDIR')) {
@@ -40,10 +40,10 @@ const linuxProc: DaemonHostImageProc = {
 
 const DELETED_SUFFIX = ' (deleted)'
 
-export function inspectDaemonHostImage(
+export async function inspectDaemonHostImage(
   record: ParsedDaemonPid | null,
   options: { proc?: DaemonHostImageProc; platform?: NodeJS.Platform } = {}
-): DaemonHostImageInspection {
+): Promise<DaemonHostImageInspection> {
   const unknown = (): DaemonHostImageInspection => ({
     verdict: 'unknown',
     pid: record?.pid ?? null,
@@ -63,12 +63,16 @@ export function inspectDaemonHostImage(
   })
   try {
     // Reject PID reuse before inspecting the daemon's image.
-    const startTicks = parseLinuxStartTicks(proc.readFile(`/proc/${record.pid}/stat`))
-    const bootId = proc.readFile('/proc/sys/kernel/random/boot_id').trim()
+    const [statContent, bootIdRaw] = await Promise.all([
+      proc.readFile(`/proc/${record.pid}/stat`),
+      proc.readFile('/proc/sys/kernel/random/boot_id')
+    ])
+    const startTicks = parseLinuxStartTicks(statContent)
+    const bootId = bootIdRaw.trim()
     if (startTicks !== record.linuxStartTicks || bootId !== record.bootId) {
       return unknown()
     }
-    const executable = proc.readlink(`/proc/${record.pid}/exe`)
+    const executable = await proc.readlink(`/proc/${record.pid}/exe`)
     const deleted = executable.endsWith(DELETED_SUFFIX)
     const path = deleted ? executable.slice(0, -DELETED_SUFFIX.length) : executable
     const ephemeralOrigin = [record.spawnerExecPath, record.entryPath, path].some(
@@ -79,14 +83,17 @@ export function inspectDaemonHostImage(
     }
     const root = appImageEphemeralRootOf(path)
     if (root?.kind === 'mount') {
-      const mounted = isFuseMountPoint(proc.readFile(`/proc/${record.pid}/mountinfo`), root.path)
+      const mounted = isFuseMountPoint(
+        await proc.readFile(`/proc/${record.pid}/mountinfo`),
+        root.path
+      )
       return result(mounted && !deleted ? 'intact' : 'severed')
     }
     if (deleted) {
       return result(root ? 'severed' : 'not-ephemeral')
     }
     // Lazy unmounts can leave an executable path relative to the detached root, such as /mio.
-    const resolves = proc.exists(`/proc/${record.pid}/root${path}`)
+    const resolves = await proc.exists(`/proc/${record.pid}/root${path}`)
     if (root) {
       return result(resolves ? 'intact' : 'severed')
     }

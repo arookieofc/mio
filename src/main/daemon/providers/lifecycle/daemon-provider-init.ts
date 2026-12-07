@@ -149,7 +149,7 @@ export async function initDaemonPtyProvider(
             // A severed daemon can pass health checks; require a new incarnation before routing fresh terminals.
             probeCurrentDaemonSpawn: async () =>
               (quarantine !== 'host-image-severed' ||
-                hasSeveredDaemonBeenReplaced(getDaemonPidPath(runtimeDir))) &&
+                (await hasSeveredDaemonBeenReplaced(getDaemonPidPath(runtimeDir)))) &&
               (await checkDaemonHealth(info.socketPath, info.tokenPath)) === 'healthy'
           })
         : legacyAdapters.length > 0 || isHoldingForNewerProtocolDaemon()

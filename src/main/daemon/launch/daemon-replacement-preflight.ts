@@ -67,7 +67,7 @@ export async function prepareDaemonReplacement(
       )
     }
     // Check image loss before path mismatch can preserve it as a normal target for fresh terminals.
-    const hostImage = inspectDaemonHostImage(pidRecord)
+    const hostImage = await inspectDaemonHostImage(pidRecord)
     const resolverHealth =
       hostImage.verdict === 'severed'
         ? null

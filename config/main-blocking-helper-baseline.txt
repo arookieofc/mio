@@ -206,11 +206,8 @@
 5 src/main/codex/history/index/codex-state-db-backfill-recovery.ts
 5 src/main/codex/history/index/codex-state-db.ts
 1 src/main/codex/history/journal-views/codex-cli-conversations.ts
-3 src/main/codex/history/resume/codex-ai-vault-session-resume.ts
 2 src/main/codex/history/resume/codex-legacy-session-resume.ts
-6 src/main/codex/history/resume/codex-session-resume-home.ts
-4 src/main/codex/history/resume/codex-session-resume-launch-preparation.ts
-1 src/main/codex/history/resume/codex-session-resume-preparation.ts
+3 src/main/codex/history/resume/codex-session-resume-launch-preparation.ts
 2 src/main/codex/history/shared-store/wsl-codex-account-history.ts
 3 src/main/codex/hooks/definitions/codex-hook-definition.ts
 8 src/main/codex/hooks/installation/codex-hook-launch-preparation.ts # unchanged from main: Off now routes its strip through the worker (strip runs on main only when the worker is down)
@@ -503,7 +500,7 @@
 13 src/main/mio-profiles/project-transfer/profile-project-transfer.ts
 2 src/main/mio-profiles/storage/new-profile-state.ts
 3 src/main/mio-profiles/storage/profile-legacy-state-import.ts
-3 src/main/miod/account-launch/miod-account-services.ts
+2 src/main/miod/account-launch/miod-account-services.ts
 4 src/main/miod/account-launch/miod-codex-account-homes.ts
 1 src/main/miod/account-launch/miod-host-account-launch-env-store.ts
 2 src/main/miod/browser-providers/electron/electron-serve-browser-process.ts

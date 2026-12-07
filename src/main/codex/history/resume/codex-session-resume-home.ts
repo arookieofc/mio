@@ -1,4 +1,4 @@
-import { lstatSync, statSync } from 'node:fs'
+import { lstat, stat } from 'node:fs/promises'
 import { join } from 'node:path'
 import {
   getRuntimePathBasename,
@@ -50,38 +50,38 @@ function isCodexRolloutInsideSessionsRoot(sessionsRoot: string, filePath: string
   return codexDatedRolloutRelativePath(sessionsRoot, filePath) !== null
 }
 
-function isRegularFile(filePath: string): boolean {
+async function isRegularFile(filePath: string): Promise<boolean> {
   try {
-    return lstatSync(filePath).isFile()
+    return (await lstat(filePath)).isFile()
   } catch {
     return false
   }
 }
 
-function resolveExistingRolloutPath(
+async function resolveExistingRolloutPath(
   transcriptPath: string,
-  fileIsRegular: (filePath: string) => boolean
-): string | null {
+  fileIsRegular: (filePath: string) => boolean | Promise<boolean>
+): Promise<string | null> {
   const plainPath = transcriptPath.endsWith('.jsonl.zst')
     ? transcriptPath.slice(0, -'.zst'.length)
     : transcriptPath.endsWith('.jsonl')
       ? transcriptPath
       : null
   if (!plainPath) {
-    return fileIsRegular(transcriptPath) ? transcriptPath : null
+    return (await fileIsRegular(transcriptPath)) ? transcriptPath : null
   }
-  if (fileIsRegular(plainPath)) {
+  if (await fileIsRegular(plainPath)) {
     return plainPath
   }
   const compressedPath = `${plainPath}.zst`
-  return fileIsRegular(compressedPath) ? compressedPath : null
+  return (await fileIsRegular(compressedPath)) ? compressedPath : null
 }
 
-function resolveTrustedCodexSessionResume(args: {
+async function resolveTrustedCodexSessionResume(args: {
   transcriptPath: string | undefined
   trustedCodexHomes: readonly string[]
-  fileIsRegular?: (filePath: string) => boolean
-}): { homePath: string; transcriptPath: string } | null {
+  fileIsRegular?: (filePath: string) => boolean | Promise<boolean>
+}): Promise<{ homePath: string; transcriptPath: string } | null> {
   const persistedPath = args.transcriptPath?.trim()
   if (!persistedPath) {
     return null
@@ -92,7 +92,7 @@ function resolveTrustedCodexSessionResume(args: {
     if (!isCodexRolloutInsideSessionsRoot(sessionsRoot, persistedPath)) {
       continue
     }
-    const transcriptPath = resolveExistingRolloutPath(
+    const transcriptPath = await resolveExistingRolloutPath(
       persistedPath,
       args.fileIsRegular ?? isRegularFile
     )
@@ -111,12 +111,12 @@ export function trustedCodexResumeHomes(
   return [systemHomePath, ...runtimeHome.getHostCodexHomePathsForSessionDiscovery()]
 }
 
-export function resolveTrustedCodexSessionResumeHome(args: {
+export async function resolveTrustedCodexSessionResumeHome(args: {
   transcriptPath: string | undefined
   trustedCodexHomes: readonly string[]
-  fileIsRegular?: (filePath: string) => boolean
-}): string | null {
-  return resolveTrustedCodexSessionResume(args)?.homePath ?? null
+  fileIsRegular?: (filePath: string) => boolean | Promise<boolean>
+}): Promise<string | null> {
+  return (await resolveTrustedCodexSessionResume(args))?.homePath ?? null
 }
 
 /** Recognize rejected Codex provenance even under a removed or untrusted home. */
@@ -135,7 +135,7 @@ export async function resolveCodexSessionResumeProvenance(args: {
   getSelectedAccountCodexHome: () => string | null
   systemCodexHomePath: string | null
   sharedRuntimeCodexHomePath: string | null
-  fileIsRegular?: (filePath: string) => boolean
+  fileIsRegular?: (filePath: string) => boolean | Promise<boolean>
   listSessionFiles?: (sessionsRoot: string) => AsyncIterable<string>
 }): Promise<
   | { outcome: 'resume'; homePath: string; transcriptPath: string }
@@ -200,13 +200,15 @@ function isSelectedAccountHome(selectedAccountHome: string | null, homePath: str
 }
 
 // Only definitive absence may skip the selected account; transient errors risk wrong credentials.
-function sessionsTreeIsPresent(sessionsRoot: string, isSelectedAccount: boolean): boolean {
+async function sessionsTreeIsPresent(
+  sessionsRoot: string,
+  isSelectedAccount: boolean
+): Promise<boolean> {
   try {
-    statSync(sessionsRoot)
+    await stat(sessionsRoot)
     return true
   } catch (error) {
-    const code = (error as NodeJS.ErrnoException | null)?.code
-    if (code === 'ENOENT' || code === 'ENOTDIR') {
+    if (isDefinitiveSessionTreeAbsence(error)) {
       return false
     }
     if (isSelectedAccount) {
@@ -217,7 +219,8 @@ function sessionsTreeIsPresent(sessionsRoot: string, isSelectedAccount: boolean)
 }
 
 function isDefinitiveSessionTreeAbsence(error: unknown): boolean {
-  const code = (error as NodeJS.ErrnoException | null)?.code
+  const code =
+    typeof error === 'object' && error !== null && 'code' in error ? error.code : undefined
   return code === 'ENOENT' || code === 'ENOTDIR'
 }
 
@@ -228,10 +231,10 @@ export async function findTrustedCodexSessionResume(args: {
   getSelectedAccountCodexHome: () => string | null
   systemCodexHomePath: string | null
   sharedRuntimeCodexHomePath: string | null
-  fileIsRegular?: (filePath: string) => boolean
+  fileIsRegular?: (filePath: string) => boolean | Promise<boolean>
   listSessionFiles?: (sessionsRoot: string) => AsyncIterable<string>
 }): Promise<{ homePath: string; transcriptPath: string } | null> {
-  const directSession = resolveTrustedCodexSessionResume(args)
+  const directSession = await resolveTrustedCodexSessionResume(args)
   if (directSession) {
     return directSession
   }
@@ -273,7 +276,10 @@ export async function findTrustedCodexSessionResume(args: {
     const sessionsRoot = join(homePath, 'sessions')
     if (
       !args.listSessionFiles &&
-      !sessionsTreeIsPresent(sessionsRoot, isSelectedAccountHome(selectedAccountHome, homePath))
+      !(await sessionsTreeIsPresent(
+        sessionsRoot,
+        isSelectedAccountHome(selectedAccountHome, homePath)
+      ))
     ) {
       continue
     }
@@ -283,7 +289,7 @@ export async function findTrustedCodexSessionResume(args: {
         : filePath
       // The entry proves the compressed file exists; only probe its preferred plain sibling.
       const preferredFilePath =
-        plainFilePath !== filePath && (args.fileIsRegular ?? isRegularFile)(plainFilePath)
+        plainFilePath !== filePath && (await (args.fileIsRegular ?? isRegularFile)(plainFilePath))
           ? plainFilePath
           : filePath
       const plainFileName = getRuntimePathBasename(preferredFilePath)

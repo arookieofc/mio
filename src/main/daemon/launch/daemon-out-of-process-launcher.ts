@@ -53,18 +53,18 @@ export function attributeNextDaemonReplacement(reason: DaemonReplaceReason): voi
 }
 
 // Check every adoption: severed AppImage daemons can answer RPCs but must not receive new terminals.
-function createPreservedDaemonHandle(
+async function createPreservedDaemonHandle(
   runtimeDir: string,
   pidPath: string,
   mode?: 'degraded-new-pty-fallback'
-): DaemonProcessHandle {
+): Promise<DaemonProcessHandle> {
   const handle: DaemonProcessHandle = {
     adopted: true,
     shutdown: async () => {
       await cleanupDaemonForProtocol(runtimeDir, PROTOCOL_VERSION)
     }
   }
-  const hostImage = inspectDaemonHostImage(readDaemonPidRecord(pidPath))
+  const hostImage = await inspectDaemonHostImage(readDaemonPidRecord(pidPath))
   if (hostImage.verdict === 'severed') {
     console.warn(
       `[daemon] DEGRADED MODE: keeping daemon PID ${hostImage.pid} whose AppImage files are gone. Existing sessions keep working; fresh terminals run on the local provider WITHOUT daemon persistence until you restart the terminal daemon.`
@@ -126,16 +126,19 @@ export function createOutOfProcessLauncher(
     ): Promise<DaemonProcessHandle> => {
       const connectedClient = adoptionClient ?? undefined
       adoptionClient = null
-      return holdDaemonAdoptionLease(createPreservedDaemonHandle(runtimeDir, pidPath, mode), {
-        socketPath,
-        tokenPath,
-        pidPath,
-        connectedClient
-      })
+      return holdDaemonAdoptionLease(
+        await createPreservedDaemonHandle(runtimeDir, pidPath, mode),
+        {
+          socketPath,
+          tokenPath,
+          pidPath,
+          connectedClient
+        }
+      )
     }
     try {
       const environment = getAppEnvironment()
-      const appImage = resolveAppImageDaemonLaunch({
+      const appImage = await resolveAppImageDaemonLaunch({
         entryPath,
         appPath: environment.getAppPath(),
         appVersion: environment.getVersion()
@@ -228,7 +231,7 @@ export function createOutOfProcessLauncher(
           '[daemon] Endpoint was taken by another daemon during startup — adopting it instead'
         )
         // Adoption repairs PID records that name another incarnation.
-        return await holdDaemonAdoptionLease(createPreservedDaemonHandle(runtimeDir, pidPath), {
+        return await holdDaemonAdoptionLease(await createPreservedDaemonHandle(runtimeDir, pidPath), {
           socketPath,
           tokenPath,
           pidPath
