@@ -2,7 +2,6 @@ import type {
   AiVaultListResult,
   AiVaultSubagentListResult
 } from '../../../shared/ai-vault/contracts/ai-vault-types'
-import { setBoundedMapEntry } from '../../../shared/collections/bounded-collection'
 import type { CachedAiVaultSessionTitle } from '../session-titles/session-title-file-reader'
 import type {
   AiVaultSessionTitleRequest,
@@ -194,5 +193,14 @@ export function cacheServiceTitle(
   maxEntries = 4_096
 ): void {
   const key = `${title.agent}\0${title.sessionId}`
-  setBoundedMapEntry(titleIndex, key, title, maxEntries)
+  // Inline on purpose: the miod build smoke-imports this file with native Node type stripping, which cannot resolve extensionless value imports.
+  titleIndex.delete(key)
+  titleIndex.set(key, title)
+  while (titleIndex.size > maxEntries) {
+    const oldest = titleIndex.keys().next().value
+    if (oldest === undefined) {
+      break
+    }
+    titleIndex.delete(oldest)
+  }
 }

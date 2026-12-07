@@ -8125,8 +8125,12 @@ export class RelayAssignmentStore {
     const cell = (
       await transaction.queryLocked(`SELECT * FROM relay_cells WHERE cell_id = ?`, [cellId])
     )[0]
-    if (!cell) throw new Error('cell_not_found')
-    if (integer(cell, 'enabled') !== 0) throw new Error('cell_fence_admission_enabled')
+    if (!cell) {
+      throw new Error('cell_not_found')
+    }
+    if (integer(cell, 'enabled') !== 0) {
+      throw new Error('cell_fence_admission_enabled')
+    }
     return (
       await transaction.queryLocked(`SELECT * FROM relay_cell_runtime WHERE cell_id = ?`, [
         cellId
@@ -8621,7 +8625,9 @@ export class RelayAssignmentStore {
     cellId: string
   ): Promise<void> {
     const assignmentCellId = text(assignment, 'cell_id')
-    if (cellId === assignmentCellId) return
+    if (cellId === assignmentCellId) {
+      return
+    }
     // Origin controls may renew work only while the exact forward migration is
     // active; completion must fence late source activity.
     const migration = (
@@ -8640,7 +8646,9 @@ export class RelayAssignmentStore {
         ]
       )
     )[0]
-    if (!migration) throw new Error('activity_cell_not_authoritative')
+    if (!migration) {
+      throw new Error('activity_cell_not_authoritative')
+    }
   }
 
   private async regionalRehomeRows(
