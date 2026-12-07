@@ -1,0 +1,107 @@
+id: no-provider-receipts
+valid:
+  - |
+    export function structuredAgentSessionEphemeralPublications(queue: {
+      submit: (job: { publicationKey: string; run: () => void }) => void
+    }) {
+      return {
+        setPromptSuggestion: (suggestion: string | null) => {
+          queue.submit({ publicationKey: 'prompt-suggestion', run: () => {} })
+        },
+        setContextUsage: (usage: number | null) => {
+          queue.submit({ publicationKey: 'context-usage', run: () => {} })
+        }
+      }
+    }
+  - |
+    export type NativeChatDeliveryNotice =
+      | { sending: true; text?: never }
+      | { sending?: never; text: string }
+
+    function userMessageMeta(sending: boolean): string | null {
+      return sending ? 'components.native-chat.messageSending' : null
+    }
+  - |
+    import { useSyncExternalStore } from 'react'
+
+    export function useTurnActivityFeed(sessionId: string | undefined): string | null {
+      const subscribe = (listener: () => void) => subscribeTurnActivityFeed(sessionId, listener)
+      return useSyncExternalStore(subscribe, () => readTurnActivityFeed(sessionId))
+    }
+  - |
+    const MAX_ITEMS = 64
+
+    function trimIdle(cache: Map<string, string>): void {
+      for (const key of cache.keys()) {
+        if (cache.size <= MAX_ITEMS) {
+          return
+        }
+        cache.delete(key)
+      }
+    }
+invalid:
+  - |
+    const MAX_RECEIPTS_PER_SESSION = 64
+    const bySession = new Map<string, ReadonlySet<string>>()
+
+    export function noteStructuredAgentSessionProviderReceived(
+      sessionId: string,
+      clientMessageId: string
+    ): void {
+      bySession.set(sessionId, new Set([clientMessageId]))
+      trimUnwatched()
+    }
+  - |
+    export function subscribeStructuredAgentSessionProviderReceipts(
+      sessionId: string,
+      listener: () => void
+    ): () => void {
+      return () => listener()
+    }
+
+    export function readStructuredAgentSessionProviderReceipts(sessionId: string): ReadonlySet<string> {
+      return new Set()
+    }
+
+    export function useStructuredAgentSessionProviderReceipts(sessionId: string | undefined): ReadonlySet<string> {
+      return sessionId ? readStructuredAgentSessionProviderReceipts(sessionId) : new Set()
+    }
+  - |
+    export function withStructuredAgentSessionProviderReceipts(
+      notices: ReadonlyMap<string, { sending: boolean }>,
+      received: ReadonlySet<string>
+    ): ReadonlyMap<string, { sending: boolean }> {
+      return notices
+    }
+  - |
+    type ReceivedFrame = { type: 'batch'; providerReceived?: string }
+
+    export function handleReceivedFrame(
+      received: ReceivedFrame,
+      onProviderReceived: (clientMessageId: string) => void
+    ): void {
+      if (received.type === 'batch' && received.providerReceived !== undefined) {
+        onProviderReceived(received.providerReceived)
+      }
+    }
+  - |
+    export type StructuredAgentSessionEphemeralTarget = {
+      publishProviderReceived?: (clientMessageId: string) => void
+    }
+
+    export function providerReceivedSink(setProviderReceived: (clientMessageId: string) => void) {
+      return { setProviderReceived }
+    }
+  - |
+    type ReceiptSubscriber = {
+      receivesProviderReceipts?: boolean
+      emit: (event: { providerReceived?: string }) => void
+    }
+
+    const messageReceivedBy = 'components.native-chat.messageReceivedBy'
+
+    export function deliverReceipt(subscriber: ReceiptSubscriber, clientMessageId: string): void {
+      if (subscriber.receivesProviderReceipts) {
+        subscriber.emit({ providerReceived: clientMessageId })
+      }
+    }

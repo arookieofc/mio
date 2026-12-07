@@ -1,0 +1,48 @@
+# A send shows "Sending..." until its echo lands in the journal; the provider
+# acknowledging it needs no side channel. Upstream #55169 ("Show "Received -
+# Claude is responding..." when Claude acknowledges a message", squash-landed
+# 5031ae6b2ae on 2026-12-02) built one anyway: a module-level provider-receipts
+# cache (per-chat id sets kept across tab switches, listeners, trimUnwatched
+# eviction, MAX_RECEIPTS_PER_SESSION bound) behind
+# note/subscribe/read/useStructuredAgentSessionProviderReceipts exports, a
+# withStructuredAgentSessionProviderReceipts relabel of still-sending rows
+# into a receivedBy notice under a messageReceivedBy label, and a
+# providerReceived client-message id riding a bare batch frame from the
+# claude-command-lifecycle acknowledgement through setProviderReceived in the
+# ephemeral-publications sink onto a StructuredAgentSessionEphemeralTarget
+# publishProviderReceived, gated by receivesProviderReceipts desktop
+# subscribers and dropped by onProviderReceived in the live-read frame
+# handler. The PR reworked itself eight times mid-review (per-chat receipts,
+# bare out-of-lane sends, bounding, append-encoder exclusion, tab-switch
+# persistence, relabel without rebuild, bounded cache, wording) and #55565
+# reverted it that same evening (67ebad666ae, ~7.5h after land) with no
+# stated reason. Nothing re-landed it: upstream main greps zero for every id
+# here (only the land and its revert ever contained them), and the fork never
+# had the feature.
+id: no-provider-receipts
+language: typescript
+severity: error
+message: |
+  A still-sending row keeps its label until the journal echo lands; the fork
+  ships no provider-receipt side channel. These ids rebuild the receipt
+  plumbing upstream landed in #55169 and reverted the same evening in #55565.
+  Do not rebuild it.
+note: 'If provider acknowledgement genuinely needs a receipt channel, add `// ast-grep-ignore: no-provider-receipts -- <reason>` above the match.'
+files:
+  - '**/src/main/claude/structured/turns/**'
+  - '**/src/main/native-chat/agent-session-wire/**'
+  - '**/src/main/runtime/rpc/methods/structured-sessions/**'
+  - '**/src/renderer/src/components/native-chat/**'
+  - '**/src/shared/agent-session/**'
+rule:
+  any:
+    - kind: identifier
+      regex: '^(noteStructuredAgentSessionProviderReceived|subscribeStructuredAgentSessionProviderReceipts|useStructuredAgentSessionProviderReceipts|readStructuredAgentSessionProviderReceipts|withStructuredAgentSessionProviderReceipts|publishProviderReceived|setProviderReceived|receivesProviderReceipts|onProviderReceived|providerReceived|MAX_RECEIPTS_PER_SESSION|trimUnwatched|StructuredAgentSessionEphemeralTarget|messageReceivedBy)$'
+    - kind: property_identifier
+      regex: '^(noteStructuredAgentSessionProviderReceived|subscribeStructuredAgentSessionProviderReceipts|useStructuredAgentSessionProviderReceipts|readStructuredAgentSessionProviderReceipts|withStructuredAgentSessionProviderReceipts|publishProviderReceived|setProviderReceived|receivesProviderReceipts|onProviderReceived|providerReceived|MAX_RECEIPTS_PER_SESSION|trimUnwatched|StructuredAgentSessionEphemeralTarget|messageReceivedBy)$'
+    - kind: shorthand_property_identifier
+      regex: '^(noteStructuredAgentSessionProviderReceived|subscribeStructuredAgentSessionProviderReceipts|useStructuredAgentSessionProviderReceipts|readStructuredAgentSessionProviderReceipts|withStructuredAgentSessionProviderReceipts|publishProviderReceived|setProviderReceived|receivesProviderReceipts|onProviderReceived|providerReceived|MAX_RECEIPTS_PER_SESSION|trimUnwatched|StructuredAgentSessionEphemeralTarget|messageReceivedBy)$'
+    - kind: shorthand_property_identifier_pattern
+      regex: '^(noteStructuredAgentSessionProviderReceived|subscribeStructuredAgentSessionProviderReceipts|useStructuredAgentSessionProviderReceipts|readStructuredAgentSessionProviderReceipts|withStructuredAgentSessionProviderReceipts|publishProviderReceived|setProviderReceived|receivesProviderReceipts|onProviderReceived|providerReceived|MAX_RECEIPTS_PER_SESSION|trimUnwatched|StructuredAgentSessionEphemeralTarget|messageReceivedBy)$'
+    - kind: type_identifier
+      regex: '^(noteStructuredAgentSessionProviderReceived|subscribeStructuredAgentSessionProviderReceipts|useStructuredAgentSessionProviderReceipts|readStructuredAgentSessionProviderReceipts|withStructuredAgentSessionProviderReceipts|publishProviderReceived|setProviderReceived|receivesProviderReceipts|onProviderReceived|providerReceived|MAX_RECEIPTS_PER_SESSION|trimUnwatched|StructuredAgentSessionEphemeralTarget|messageReceivedBy)$'
