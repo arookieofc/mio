@@ -1,0 +1,61 @@
+# Upstream #47978 (4139d3093ef, "perf(items): read Send anyway's events from its ask
+# on; memoize Google settings' last-visited bot") also reworked Google settings'
+# last-visited-bot lookup: the inline useAppStore((state) => { for (...) ... })
+# selector re-walked every bot and recomputed its visit timestamps on EVERY store
+# update — any slice change re-ran the O(bots) loop. The fix moved the loop into a
+# selector factory memoized with useMemo and keyed on the bots array, caching on
+# state.lastVisitedAtByWorktreeId identity. This branch already uses the memoized
+# factory, so the rule is preventive: an inline selector whose body loops is the
+# reworked-away shape. The TSX document below mirrors the TypeScript one; keep them
+# in sync.
+id: no-inline-store-selector-loop
+language: typescript
+severity: error
+message: |
+  An inline useAppStore selector that loops re-runs its loop on every store update.
+  Hoist it into a selector factory memoized with useMemo (as upstream #47978 did
+  for the last-visited-bot lookup) so the loop re-runs only when its inputs change.
+  Suppress with a reason only if the loop is genuinely cheap and state-driven.
+note: "Suppress with `// ast-grep-ignore: no-inline-store-selector-loop -- <reason>`."
+rule:
+  pattern: useAppStore($$$)
+  has:
+    field: arguments
+    has:
+      all:
+        - kind: arrow_function
+        - has:
+            field: body
+            kind: statement_block
+            has:
+              any:
+                - kind: for_in_statement
+                - kind: for_statement
+                - kind: while_statement
+                - kind: do_statement
+---
+id: no-inline-store-selector-loop-tsx
+language: tsx
+severity: error
+message: |
+  An inline useAppStore selector that loops re-runs its loop on every store update.
+  Hoist it into a selector factory memoized with useMemo (as upstream #47978 did
+  for the last-visited-bot lookup) so the loop re-runs only when its inputs change.
+  Suppress with a reason only if the loop is genuinely cheap and state-driven.
+note: "Suppress with `// ast-grep-ignore: no-inline-store-selector-loop-tsx -- <reason>`."
+rule:
+  pattern: useAppStore($$$)
+  has:
+    field: arguments
+    has:
+      all:
+        - kind: arrow_function
+        - has:
+            field: body
+            kind: statement_block
+            has:
+              any:
+                - kind: for_in_statement
+                - kind: for_statement
+                - kind: while_statement
+                - kind: do_statement
