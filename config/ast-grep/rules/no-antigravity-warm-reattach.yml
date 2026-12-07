@@ -1,0 +1,46 @@
+# Upstream built the second-generation Antigravity chat keepalive as a
+# four-PR stack on 2026-12-06: #57446 (0c03a46ee8f) added per-session
+# relay keep, multi-prompt adoption, and the unrouted router; #57513
+# (dcfea8312d8) lifted the pooled-relay helpers and per-session kept
+# floors; #57535 (70eef9cb47f, 14 files +1535/-199) added the
+# shared-server keep, relay reattach, and lease frame hold; #57569
+# (65c57745cef, 22 files +1952/-102 after ~18 mid-review reworks) wired
+# AcpKeptServers into the pool so Antigravity chats kept running across
+# restart and app update: a warm-reattach handshake seeded from the last
+# run, delete-only relay attach with a settling guard, chat-delete
+# stopping the kept shared server, and a relay fallback exit. #58708
+# (9041e50bcfd) reverted both 2b layers ~2h after the second land
+# (+286/-3472, deleting handshake, keep, relay-keep, kept-servers, and
+# pool-resolve); the #57446/#57513 base layers survive on upstream main,
+# so their ids (resolveAcpSharedServerPool, acpSharedRelayAgent,
+# keptAcpLaunchPermission, takeAcpKeptVersionSkip) stay live and are not
+# pinned here. The first-generation temp-folder design this replaced
+# fell to #54306 earlier (see no-acp-restart-keepalive). Nothing rebuilt
+# the 2b design: upstream main and this fork grep zero for every id
+# here.
+id: no-antigravity-warm-reattach
+language: typescript
+severity: error
+message: |
+  These ids rebuild the Antigravity shared-server warm-reattach keepalive
+  landed in #57535/#57569 and reverted the same day in #58708; the
+  pooled-relay base layers it sat on remain the shipped design. Do not
+  rebuild it.
+note: 'If Antigravity chats genuinely need restart keepalive beyond the surviving pooled-relay design, add `// ast-grep-ignore: no-antigravity-warm-reattach -- <reason>` above the match.'
+files:
+  - '**/src/main/acp/**'
+  - '**/src/main/provider-relay/**'
+  - '**/src/main/native-chat/**'
+  - '**/src/main/antigravity/**'
+rule:
+  any:
+    - kind: identifier
+      regex: '^(AcpKeptServers|AcpLeaseKeepOptions|AcpSharedServerHandshake|AcpSharedServerKeep|AcpSharedServerRelayedLaunch|DeleteOnly|KeepServer|RELAY_FALLBACK_EXIT|ReattachTarget|ResolvedKeptOpen|StopKeptAcpSharedChat|StopKeptInput|acpSpecUsesRelay|attachServerKeep|bindKeptLeaseHold|buildRelayedLaunchResult|buildSharedRelayProcessOptions|cancelRelayedLaunch|chatUnregisters|deleteOnly|dropClaimedSession|failRelayedPlacement|finishDeleteOnly|finishHandOff|handBackReattached|heldForKept|isRelayOwnershipEnabled|keptSessions|leaseBindings|loseSession|onAcpSharedRelayChats|onLeaseAttached|onLeaseReleased|onOwnerExited|onSessionBound|prepareSharedRelayTempFolder|reattachKeptSharedServer|relayKeep|requireLeaseSessionId|sharedRelayCallbacks|stopKeptAcpSharedChat|wrapRelayedManagedProcess)$'
+    - kind: property_identifier
+      regex: '^(AcpKeptServers|AcpLeaseKeepOptions|AcpSharedServerHandshake|AcpSharedServerKeep|AcpSharedServerRelayedLaunch|DeleteOnly|KeepServer|RELAY_FALLBACK_EXIT|ReattachTarget|ResolvedKeptOpen|StopKeptAcpSharedChat|StopKeptInput|acpSpecUsesRelay|attachServerKeep|bindKeptLeaseHold|buildRelayedLaunchResult|buildSharedRelayProcessOptions|cancelRelayedLaunch|chatUnregisters|deleteOnly|dropClaimedSession|failRelayedPlacement|finishDeleteOnly|finishHandOff|handBackReattached|heldForKept|isRelayOwnershipEnabled|keptSessions|leaseBindings|loseSession|onAcpSharedRelayChats|onLeaseAttached|onLeaseReleased|onOwnerExited|onSessionBound|prepareSharedRelayTempFolder|reattachKeptSharedServer|relayKeep|requireLeaseSessionId|sharedRelayCallbacks|stopKeptAcpSharedChat|wrapRelayedManagedProcess)$'
+    - kind: shorthand_property_identifier
+      regex: '^(AcpKeptServers|AcpLeaseKeepOptions|AcpSharedServerHandshake|AcpSharedServerKeep|AcpSharedServerRelayedLaunch|DeleteOnly|KeepServer|RELAY_FALLBACK_EXIT|ReattachTarget|ResolvedKeptOpen|StopKeptAcpSharedChat|StopKeptInput|acpSpecUsesRelay|attachServerKeep|bindKeptLeaseHold|buildRelayedLaunchResult|buildSharedRelayProcessOptions|cancelRelayedLaunch|chatUnregisters|deleteOnly|dropClaimedSession|failRelayedPlacement|finishDeleteOnly|finishHandOff|handBackReattached|heldForKept|isRelayOwnershipEnabled|keptSessions|leaseBindings|loseSession|onAcpSharedRelayChats|onLeaseAttached|onLeaseReleased|onOwnerExited|onSessionBound|prepareSharedRelayTempFolder|reattachKeptSharedServer|relayKeep|requireLeaseSessionId|sharedRelayCallbacks|stopKeptAcpSharedChat|wrapRelayedManagedProcess)$'
+    - kind: shorthand_property_identifier_pattern
+      regex: '^(AcpKeptServers|AcpLeaseKeepOptions|AcpSharedServerHandshake|AcpSharedServerKeep|AcpSharedServerRelayedLaunch|DeleteOnly|KeepServer|RELAY_FALLBACK_EXIT|ReattachTarget|ResolvedKeptOpen|StopKeptAcpSharedChat|StopKeptInput|acpSpecUsesRelay|attachServerKeep|bindKeptLeaseHold|buildRelayedLaunchResult|buildSharedRelayProcessOptions|cancelRelayedLaunch|chatUnregisters|deleteOnly|dropClaimedSession|failRelayedPlacement|finishDeleteOnly|finishHandOff|handBackReattached|heldForKept|isRelayOwnershipEnabled|keptSessions|leaseBindings|loseSession|onAcpSharedRelayChats|onLeaseAttached|onLeaseReleased|onOwnerExited|onSessionBound|prepareSharedRelayTempFolder|reattachKeptSharedServer|relayKeep|requireLeaseSessionId|sharedRelayCallbacks|stopKeptAcpSharedChat|wrapRelayedManagedProcess)$'
+    - kind: type_identifier
+      regex: '^(AcpKeptServers|AcpLeaseKeepOptions|AcpSharedServerHandshake|AcpSharedServerKeep|AcpSharedServerRelayedLaunch|DeleteOnly|KeepServer|RELAY_FALLBACK_EXIT|ReattachTarget|ResolvedKeptOpen|StopKeptAcpSharedChat|StopKeptInput|acpSpecUsesRelay|attachServerKeep|bindKeptLeaseHold|buildRelayedLaunchResult|buildSharedRelayProcessOptions|cancelRelayedLaunch|chatUnregisters|deleteOnly|dropClaimedSession|failRelayedPlacement|finishDeleteOnly|finishHandOff|handBackReattached|heldForKept|isRelayOwnershipEnabled|keptSessions|leaseBindings|loseSession|onAcpSharedRelayChats|onLeaseAttached|onLeaseReleased|onOwnerExited|onSessionBound|prepareSharedRelayTempFolder|reattachKeptSharedServer|relayKeep|requireLeaseSessionId|sharedRelayCallbacks|stopKeptAcpSharedChat|wrapRelayedManagedProcess)$'
