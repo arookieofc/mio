@@ -1,5 +1,5 @@
 // A PDF's text, read by a worker thread so the host's main thread stays free.
-import { existsSync } from 'node:fs'
+import { access } from 'node:fs/promises'
 import type { Worker } from 'node:worker_threads'
 import { spawnWorkerThread } from '../worker-threads/worker-thread-spawn'
 import { WorkerThreadRequestQueue } from '../worker-threads/worker-thread-request-queue'
@@ -13,17 +13,31 @@ const WORKER_FILENAME = 'google-pdf-text-worker-entry.js'
 const WORKER_TIMEOUT_MS = 2 * 60_000
 const IDLE_TEARDOWN_MS = 10_000
 
+function resolveWorkerPath(): string {
+  return resolveWorkerThreadEntryPath(currentWorkerEntryLayout(__dirname), WORKER_FILENAME)
+}
+
 function createWorker(): Worker {
-  const path = resolveWorkerThreadEntryPath(currentWorkerEntryLayout(__dirname), WORKER_FILENAME)
-  if (!existsSync(path)) {
-    throw new Error(`PDF text worker entry not found: ${path}`)
-  }
-  return spawnWorkerThread(path, { name: 'mio-google-pdf-text' })
+  return spawnWorkerThread(resolveWorkerPath(), { name: 'mio-google-pdf-text' })
 }
 
 let queue: WorkerThreadRequestQueue<PdfTextWorkerRequest, PdfTextWorkerResponse> | null = null
+let warnedMissingEntry = false
 
 export async function pdfTextViaWorker(data: Uint8Array): Promise<{ text: string; pages: number }> {
+  const path = resolveWorkerPath()
+  const exists = await access(path).then(
+    () => true,
+    () => false
+  )
+  if (!exists) {
+    const error = new Error(`PDF text worker entry not found: ${path}`)
+    if (!warnedMissingEntry) {
+      warnedMissingEntry = true
+      console.warn('[google] PDF text worker unavailable:', error)
+    }
+    throw new Error(`PDF reader unavailable: ${error.message}`)
+  }
   queue ??= new WorkerThreadRequestQueue({
     factory: createWorker,
     idleTeardownMs: IDLE_TEARDOWN_MS,

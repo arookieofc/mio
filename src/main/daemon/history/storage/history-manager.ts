@@ -1,6 +1,6 @@
 import { join } from 'node:path'
 import { randomUUID } from 'node:crypto'
-import { existsSync } from 'node:fs'
+import { access } from 'node:fs/promises'
 import { getHistorySessionDirName } from './history-paths'
 import { ensurePrivateDir } from '../../endpoint/publication/daemon-private-file-modes'
 import { clearReplayableTerminalHistorySessionFiles } from './terminal-history-session-files'
@@ -293,8 +293,11 @@ export class HistoryManager {
     return this.writers.has(sessionId)
   }
 
-  hasHistory(sessionId: string): boolean {
-    return existsSync(join(this.sessionDir(sessionId), 'meta.json'))
+  hasHistory(sessionId: string): Promise<boolean> {
+    return access(join(this.sessionDir(sessionId), 'meta.json')).then(
+      () => true,
+      () => false
+    )
   }
 
   readMeta(sessionId: string): SessionMeta | null {

@@ -1,4 +1,4 @@
-import { existsSync } from 'node:fs'
+import { access } from 'node:fs/promises'
 import type { Worker } from 'node:worker_threads'
 import { spawnWorkerThread } from '../worker-threads/worker-thread-spawn'
 import type { WorkerThreadFactory } from '../worker-threads/worker-thread-transport'
@@ -105,21 +105,31 @@ export function resolveWorkerEntryPath(layout: WorkerEntryLayout): string {
 
 function defaultWorkerFactory(): Worker {
   const workerPath = resolveWorkerEntryPath(currentWorkerEntryLayout(__dirname))
-  // Fail synchronously when no built entry exists rather than await an impossible worker reply.
-  if (!existsSync(workerPath)) {
-    throw new Error(`Port scan command worker entry not found: ${workerPath}`)
-  }
   return spawnWorkerThread(workerPath, { name: 'mio-port-scan' })
 }
 
 let sharedClient: PortScanCommandClient | null = null
+let warnedMissingEntry = false
 
-export function runPortScanCommand(
+export async function runPortScanCommand(
   command: string,
   args: string[],
   darwinOperation?: DarwinPortScanOperation,
   linuxSocketInodes?: number[]
 ): Promise<PortScanCommandResult> {
+  const workerPath = resolveWorkerEntryPath(currentWorkerEntryLayout(__dirname))
+  const exists = await access(workerPath).then(
+    () => true,
+    () => false
+  )
+  if (!exists) {
+    const message = `Port scan command worker entry not found: ${workerPath}`
+    if (!warnedMissingEntry) {
+      warnedMissingEntry = true
+      console.warn(`[workspace-ports] probe worker unavailable. ${message}`)
+    }
+    throw new PortScanWorkerUnavailableError(message)
+  }
   sharedClient ??= new PortScanCommandClient({ workerFactory: defaultWorkerFactory })
   return sharedClient.run(command, args, darwinOperation, linuxSocketInodes)
 }

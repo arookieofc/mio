@@ -376,8 +376,6 @@
 16 src/main/git/repositories/discovery/repo-git-marker-scan.ts
 3 src/main/git/worktrees/content-paths/worktree-shared-directories.ts
 1 src/main/github/repositories/github-ssh-host-alias-resolution.ts
-2 src/main/google/google-drive-read.ts
-1 src/main/google/google-pdf-text-client.ts
 1 src/main/google/google-pdf-text-worker-entry.ts
 2 src/main/google/google-setup-runs.ts
 1 src/main/google/google-trigger-runtime.ts
@@ -390,7 +388,6 @@
 10 src/main/hermes/hermes-home-filesystem.ts
 2 src/main/hermes/hermes-transcript-import.ts
 27 src/main/hermes/hook-service.ts
-1 src/main/ipc/command-path/command-path-directory-worker-client.ts
 15 src/main/ipc/filesystem/access/filesystem-auth.ts
 20 src/main/ipc/filesystem/access/local-file-access-resolution.ts
 2 src/main/ipc/filesystem/search/filesystem-list-files.ts
@@ -681,11 +678,6 @@
 1 src/main/plugins/appearance/plugin-appearance-service.ts
 2 src/main/plugins/storage/plugin-secrets-store.ts
 2 src/main/plugins/storage/plugin-storage-store.ts
-2 src/main/ports/darwin-process-metadata.ts
-1 src/main/ports/linux-socket-owners.ts # Linux socket listing runs in the port-scan worker; the only sync call is the worker client's one existsSync per lazy worker spawn
-8 src/main/ports/local-workspace-platform-port-scanner.ts # Linux socket listing runs in the port-scan worker; the only sync call is the worker client's one existsSync per lazy worker spawn
-1 src/main/ports/local-workspace-port-scanner.ts
-1 src/main/ports/port-scan-command-client.ts
 3 src/main/preflight/agent-command-detection.ts
 1 src/main/preflight/agent-detection.ts # glab auth env = the same cached /proc/mounts read the exec helper does by default
 1 src/main/preflight/installed-agent-detection.ts
@@ -862,7 +854,6 @@
 1 src/main/runtime/rpc/methods/bots.ts
 1 src/main/runtime/rpc/methods/browser/browser-identity-rpc.ts
 14 src/main/runtime/rpc/methods/computer/computer.ts
-1 src/main/runtime/rpc/methods/google-files.ts
 1 src/main/runtime/rpc/methods/host-management/environment-doctor.ts
 1 src/main/runtime/rpc/methods/host-management/host-capabilities.ts
 1 src/main/runtime/rpc/methods/host-management/managed-runtime-install.ts
@@ -1000,9 +991,6 @@
 2 src/main/workspaces/removal/folder-workspace-archive-hook.ts
 1 src/main/workspaces/removal/retirement/worktree-retirement-discovery.ts
 1 src/main/workspaces/removal/worktree-removal-process-cleanup.ts
-1 src/main/workspaces/space-analysis/workspace-space-analysis.ts
-1 src/main/workspaces/space-analysis/workspace-space-repo-scan.ts
-2 src/main/workspaces/space-analysis/workspace-space-scan-worker-client.ts
 9 src/main/wsl/discovery/distro-catalog.ts
 3 src/main/wsl/discovery/wsl-availability.ts
 2 src/main/wsl/discovery/wsl-console-running-distros.ts

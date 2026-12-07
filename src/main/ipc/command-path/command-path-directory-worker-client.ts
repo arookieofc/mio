@@ -1,4 +1,4 @@
-import { existsSync } from 'node:fs'
+import { access } from 'node:fs/promises'
 import type { Worker } from 'node:worker_threads'
 import { spawnWorkerThread } from '../../worker-threads/worker-thread-spawn'
 import { LazyWorkerThreadHost } from '../../worker-threads/lazy-worker-thread-host'
@@ -16,15 +16,15 @@ const IDLE_TEARDOWN_MS = 10_000
 const REQUEST_TIMEOUT_MS = 10_000
 const MAX_PENDING_LISTINGS = 16
 
-function createWorker(): Worker {
-  const workerPath = resolveWorkerThreadEntryPath(
+function resolveWorkerPath(): string {
+  return resolveWorkerThreadEntryPath(
     currentWorkerEntryLayout(__dirname),
     'command-path-directory-worker-entry.js'
   )
-  if (!existsSync(workerPath)) {
-    throw new Error(`Detection directory worker entry not found: ${workerPath}`)
-  }
-  return spawnWorkerThread(workerPath, { name: 'mio-command-path-directory' })
+}
+
+function createWorker(): Worker {
+  return spawnWorkerThread(resolveWorkerPath(), { name: 'mio-command-path-directory' })
 }
 
 /** fs.Dir can synchronously lstat unknown entry types, even during async iteration. */
@@ -36,7 +36,10 @@ export class DetectionDirectoryWorkerClient {
   >()
   private nextId = 1
 
+  private readonly usesDefaultFactory: boolean
+
   constructor(workerFactory: WorkerThreadFactory = createWorker) {
+    this.usesDefaultFactory = workerFactory === createWorker
     this.host = new LazyWorkerThreadHost({
       factory: workerFactory,
       idleTeardownMs: IDLE_TEARDOWN_MS,
@@ -60,13 +63,22 @@ export class DetectionDirectoryWorkerClient {
     })
   }
 
-  read(dir: string): Promise<Map<string, string> | null> {
+  async read(dir: string): Promise<Map<string, string> | null> {
     if (this.pending.size >= MAX_PENDING_LISTINGS) {
-      return Promise.resolve(null)
+      return null
+    }
+    if (this.usesDefaultFactory && !this.host.current) {
+      const exists = await access(resolveWorkerPath()).then(
+        () => true,
+        () => false
+      )
+      if (!exists) {
+        return null
+      }
     }
     const worker = this.host.ensure()
     if (!worker) {
-      return Promise.resolve(null)
+      return null
     }
     this.host.clearIdleTimer()
     const id = this.nextId++

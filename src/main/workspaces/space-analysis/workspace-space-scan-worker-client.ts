@@ -1,4 +1,4 @@
-import { existsSync } from 'node:fs'
+import { access } from 'node:fs/promises'
 import { spawnHeavyWorker } from '../../utility-worker-host/heavy-worker-spawn'
 import type { HostedWorkerThread } from '../../utility-worker-host/utility-worker-host-protocol'
 import type { Repo } from '../../../shared/repository/repo-types'
@@ -18,18 +18,19 @@ const WORKER_FILENAME = 'workspace-space-scan-worker-entry.js'
 const WORKER_TIMEOUT_MS = 5 * 60_000
 const IDLE_TEARDOWN_MS = 10_000
 
+function resolveWorkerPath(): string {
+  return resolveWorkerThreadEntryPath(currentWorkerEntryLayout(__dirname), WORKER_FILENAME)
+}
+
 function createWorker(): HostedWorkerThread {
-  const path = resolveWorkerThreadEntryPath(currentWorkerEntryLayout(__dirname), WORKER_FILENAME)
-  if (!existsSync(path)) {
-    throw new Error(`Workspace space scan worker entry not found: ${path}`)
-  }
-  return spawnHeavyWorker(path, { name: 'mio-workspace-space-scan' })
+  return spawnHeavyWorker(resolveWorkerPath(), { name: 'mio-workspace-space-scan' })
 }
 
 let queue: WorkerThreadRequestQueue<
   WorkspaceSpaceScanWorkerRequest,
   WorkspaceSpaceScanWorkerResponse
 > | null = null
+let warnedMissingEntry = false
 
 function getQueue(): WorkerThreadRequestQueue<
   WorkspaceSpaceScanWorkerRequest,
@@ -57,6 +58,19 @@ export async function scanLocalWorkspaceSpaceWorktreeViaWorker(
   duOutput: string | null,
   signal?: AbortSignal
 ): Promise<WorkspaceSpaceWorktree> {
+  const path = resolveWorkerPath()
+  const exists = await access(path).then(
+    () => true,
+    () => false
+  )
+  if (!exists) {
+    const error = new Error(`Workspace space scan worker entry not found: ${path}`)
+    if (!warnedMissingEntry) {
+      warnedMissingEntry = true
+      console.warn('[workspace-space] Scan worker unavailable:', error)
+    }
+    throw new Error(`Workspace space worker unavailable: ${error.message}`)
+  }
   const response = await getQueue().dispatch(
     (id) => ({ id, repo, worktree, scannedAt, duOutput }),
     WORKER_TIMEOUT_MS,
