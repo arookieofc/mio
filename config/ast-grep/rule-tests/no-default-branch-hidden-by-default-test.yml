@@ -1,0 +1,138 @@
+id: no-default-branch-hidden-by-default
+valid:
+  - |
+    function setHideDefaultBranchWorkspace(hidden: boolean): void {}
+
+    export const workspaceFilterSlice = {
+      hideDefaultBranchWorkspace: false,
+      setHideDefaultBranchWorkspace
+    }
+  - |
+    type WorkspaceRow = { key: string; hidden: boolean }
+
+    function changedWorkspaceRowFilters(before: readonly WorkspaceRow[]): boolean {
+      return before.some((row) => row.hidden)
+    }
+
+    export function WorktreeCardsIntroNotice(): null {
+      return null
+    }
+  - |
+    type OptionsHint = { id: string; message: string }
+
+    function showOptionsHint(hint: OptionsHint | null): OptionsHint | null {
+      return hint
+    }
+
+    function filtersHideRow(filters: Record<string, boolean>, key: string): boolean {
+      return filters[key] === true
+    }
+invalid:
+  - |
+    export const DEFAULT_HIDE_DEFAULT_BRANCH_WORKSPACE = true
+
+    export type DefaultBranchVisibilityFields = {
+      hideDefaultBranchWorkspace: boolean
+      defaultBranchHiddenNoticeSeen: boolean
+      _defaultBranchHiddenByDefaultMigrated: boolean
+    }
+
+    export function migrateDefaultBranchHiddenByDefault(
+      ui: Partial<DefaultBranchVisibilityFields> | undefined
+    ): DefaultBranchVisibilityFields | null {
+      const defaultBranchHiddenByDefault = ui?.defaultBranchHiddenNoticeSeen === true
+      return {
+        hideDefaultBranchWorkspace: DEFAULT_HIDE_DEFAULT_BRANCH_WORKSPACE,
+        defaultBranchHiddenNoticeSeen: defaultBranchHiddenByDefault,
+        _defaultBranchHiddenByDefaultMigrated: true
+      }
+    }
+  - |
+    function markDefaultBranchHiddenNoticeSeen(): void {}
+
+    export function setDefaultBranchHiddenByUser(hidden: boolean): void {
+      markDefaultBranchHiddenNoticeSeen()
+    }
+
+    export function showDefaultBranchForReveal(): void {
+      setDefaultBranchHiddenByUser(false)
+    }
+
+    export function showDefaultBranchWorkspaces(): void {
+      setDefaultBranchHiddenByUser(false)
+    }
+
+    export function hideDefaultBranchWorkspaces(): void {
+      setDefaultBranchHiddenByUser(true)
+    }
+
+    export function setWorkspaceOptionsHint(hint: string | null): void {}
+  - |
+    type HidesSomeInputs = readonly unknown[]
+
+    const hidesSomeCache: { inputs: HidesSomeInputs; result: boolean } | null = null
+    const POINTER_MS = 8_000
+
+    function selectHidesSomeDefaultBranch(state: { repos: readonly string[] }): boolean {
+      return state.repos.length > 1
+    }
+
+    export function DefaultBranchHiddenNotice(): null {
+      return hidesSomeCache === null && selectHidesSomeDefaultBranch({ repos: ['a', 'b'] })
+        ? null
+        : null
+    }
+  - |
+    function isWorktreeListingDecidedByDefaultBranchHide(worktree: { branch: string }): boolean {
+      return worktree.branch === 'main'
+    }
+
+    export function HideDefaultBranchMenuItem(props: { disabled: boolean }): null {
+      return props.disabled ? null : null
+    }
+
+    const LazyWorkspaceOptionsHintContent = { dismissOptionsHint }
+
+    function dismissOptionsHint(): void {}
+
+    const WorkspaceOptionsHintContent = function (): null {
+      return null
+    }
+  - |
+    type WorkspaceRow = { repo: string; key: string; isDefaultBranch: boolean }
+
+    const WORKSPACE_ROW_PREFERENCE_KEYS = ['hideDefaultBranchWorkspace']
+
+    function repoCopyKey(row: WorkspaceRow): string {
+      return row.repo
+    }
+
+    function defaultBranchHideableRepoCopies(rows: readonly WorkspaceRow[]): readonly string[] {
+      return [...new Set(rows.filter((row) => row.isDefaultBranch).map(repoCopyKey))]
+    }
+
+    function withDefaultBranchHideScope(rows: readonly WorkspaceRow[]): readonly WorkspaceRow[] {
+      return rows
+    }
+
+    function clearedWorkspaceRowFilters(filters: Record<string, boolean>): Record<string, boolean> {
+      return Object.fromEntries(
+        Object.entries(filters).filter(([key]) => !WORKSPACE_ROW_PREFERENCE_KEYS.includes(key))
+      )
+    }
+
+    function hidingWorkspaceRowKeys(rows: readonly WorkspaceRow[]): readonly string[] {
+      return rows.map((row) => row.key)
+    }
+
+    function isRowHiddenWith(id: string, switches: Record<string, boolean>): boolean {
+      return switches[id] === true
+    }
+  - |
+    function sidebarHidesWorkspaces(filters: Record<string, boolean>): boolean {
+      return filters['hideDefaultBranchWorkspace'] === true
+    }
+
+    function workspaceOptionsHint(hint: string | null): string | null {
+      return hint
+    }

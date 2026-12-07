@@ -1,0 +1,37 @@
+# Upstream hid the default branch workspace by default on 2026-12-01 in
+# #54337 (69962ca3e44, 37 files +659/-80): a one-time notice component
+# (DefaultBranchHiddenNotice with selectHidesSomeDefaultBranch), a hideable
+# menu item, and a workspace-options hint joined the sidebar; a shared
+# workspace-view module migrated profiles once (migrateDefaultBranchHiddenByDefault
+# with DEFAULT_HIDE_DEFAULT_BRANCH_WORKSPACE and the _defaultBranchHiddenByDefaultMigrated
+# marker); row filters learned default-branch hide scopes; and the UI contract
+# grew notice and hint state across the ui slices, profile loading, and the
+# push/attention notification mutes. #54580 (b783ab0ecc3) reverted the exact
+# mirror the same day, about 4.5 hours later (+80/-659, the 7 added files
+# deleted). Nothing came back: the deleted workspace-visibility files never
+# reappeared upstream, the defaultBranchHiddenNotice i18n keys are gone from
+# upstream main, and a pickaxe since the revert finds none of these ids. The
+# rule is not path-scoped because the design spanned the sidebar, shared
+# workspace-view, ui slices, profile loading, and notification mutes.
+id: no-default-branch-hidden-by-default
+language: typescript
+severity: error
+message: |
+  These ids rebuild the hide-the-default-branch-by-default design landed in
+  #54337 and reverted the same day in #54580. Upstream rolled it back within
+  hours without a replacement -- the hideDefaultBranchWorkspace preference
+  remains the supported switch, without the migrated default, the one-time
+  notice, or the workspace-options hint.
+note: 'If the reverted default-branch hiding is genuinely needed again, add `// ast-grep-ignore: no-default-branch-hidden-by-default -- <reason>` above the match.'
+rule:
+  any:
+    - kind: identifier
+      regex: '^(DEFAULT_HIDE_DEFAULT_BRANCH_WORKSPACE|DefaultBranchHiddenNotice|DefaultBranchVisibilityFields|HideDefaultBranchMenuItem|HidesSomeInputs|LazyWorkspaceOptionsHintContent|POINTER_MS|WORKSPACE_ROW_PREFERENCE_KEYS|WorkspaceOptionsHintContent|_defaultBranchHiddenByDefaultMigrated|clearedWorkspaceRowFilters|defaultBranchHiddenByDefault|defaultBranchHiddenNoticeSeen|defaultBranchHideableRepoCopies|dismissOptionsHint|hideDefaultBranchWorkspaces|hidesSomeCache|hidingWorkspaceRowKeys|isRowHiddenWith|isWorktreeListingDecidedByDefaultBranchHide|markDefaultBranchHiddenNoticeSeen|migrateDefaultBranchHiddenByDefault|repoCopyKey|selectHidesSomeDefaultBranch|setDefaultBranchHiddenByUser|setWorkspaceOptionsHint|showDefaultBranchForReveal|showDefaultBranchWorkspaces|sidebarHidesWorkspaces|withDefaultBranchHideScope|workspaceOptionsHint)$'
+    - kind: property_identifier
+      regex: '^(DEFAULT_HIDE_DEFAULT_BRANCH_WORKSPACE|DefaultBranchHiddenNotice|DefaultBranchVisibilityFields|HideDefaultBranchMenuItem|HidesSomeInputs|LazyWorkspaceOptionsHintContent|POINTER_MS|WORKSPACE_ROW_PREFERENCE_KEYS|WorkspaceOptionsHintContent|_defaultBranchHiddenByDefaultMigrated|clearedWorkspaceRowFilters|defaultBranchHiddenByDefault|defaultBranchHiddenNoticeSeen|defaultBranchHideableRepoCopies|dismissOptionsHint|hideDefaultBranchWorkspaces|hidesSomeCache|hidingWorkspaceRowKeys|isRowHiddenWith|isWorktreeListingDecidedByDefaultBranchHide|markDefaultBranchHiddenNoticeSeen|migrateDefaultBranchHiddenByDefault|repoCopyKey|selectHidesSomeDefaultBranch|setDefaultBranchHiddenByUser|setWorkspaceOptionsHint|showDefaultBranchForReveal|showDefaultBranchWorkspaces|sidebarHidesWorkspaces|withDefaultBranchHideScope|workspaceOptionsHint)$'
+    - kind: shorthand_property_identifier
+      regex: '^(DEFAULT_HIDE_DEFAULT_BRANCH_WORKSPACE|DefaultBranchHiddenNotice|DefaultBranchVisibilityFields|HideDefaultBranchMenuItem|HidesSomeInputs|LazyWorkspaceOptionsHintContent|POINTER_MS|WORKSPACE_ROW_PREFERENCE_KEYS|WorkspaceOptionsHintContent|_defaultBranchHiddenByDefaultMigrated|clearedWorkspaceRowFilters|defaultBranchHiddenByDefault|defaultBranchHiddenNoticeSeen|defaultBranchHideableRepoCopies|dismissOptionsHint|hideDefaultBranchWorkspaces|hidesSomeCache|hidingWorkspaceRowKeys|isRowHiddenWith|isWorktreeListingDecidedByDefaultBranchHide|markDefaultBranchHiddenNoticeSeen|migrateDefaultBranchHiddenByDefault|repoCopyKey|selectHidesSomeDefaultBranch|setDefaultBranchHiddenByUser|setWorkspaceOptionsHint|showDefaultBranchForReveal|showDefaultBranchWorkspaces|sidebarHidesWorkspaces|withDefaultBranchHideScope|workspaceOptionsHint)$'
+    - kind: shorthand_property_identifier_pattern
+      regex: '^(DEFAULT_HIDE_DEFAULT_BRANCH_WORKSPACE|DefaultBranchHiddenNotice|DefaultBranchVisibilityFields|HideDefaultBranchMenuItem|HidesSomeInputs|LazyWorkspaceOptionsHintContent|POINTER_MS|WORKSPACE_ROW_PREFERENCE_KEYS|WorkspaceOptionsHintContent|_defaultBranchHiddenByDefaultMigrated|clearedWorkspaceRowFilters|defaultBranchHiddenByDefault|defaultBranchHiddenNoticeSeen|defaultBranchHideableRepoCopies|dismissOptionsHint|hideDefaultBranchWorkspaces|hidesSomeCache|hidingWorkspaceRowKeys|isRowHiddenWith|isWorktreeListingDecidedByDefaultBranchHide|markDefaultBranchHiddenNoticeSeen|migrateDefaultBranchHiddenByDefault|repoCopyKey|selectHidesSomeDefaultBranch|setDefaultBranchHiddenByUser|setWorkspaceOptionsHint|showDefaultBranchForReveal|showDefaultBranchWorkspaces|sidebarHidesWorkspaces|withDefaultBranchHideScope|workspaceOptionsHint)$'
+    - kind: type_identifier
+      regex: '^(DEFAULT_HIDE_DEFAULT_BRANCH_WORKSPACE|DefaultBranchHiddenNotice|DefaultBranchVisibilityFields|HideDefaultBranchMenuItem|HidesSomeInputs|LazyWorkspaceOptionsHintContent|POINTER_MS|WORKSPACE_ROW_PREFERENCE_KEYS|WorkspaceOptionsHintContent|_defaultBranchHiddenByDefaultMigrated|clearedWorkspaceRowFilters|defaultBranchHiddenByDefault|defaultBranchHiddenNoticeSeen|defaultBranchHideableRepoCopies|dismissOptionsHint|hideDefaultBranchWorkspaces|hidesSomeCache|hidingWorkspaceRowKeys|isRowHiddenWith|isWorktreeListingDecidedByDefaultBranchHide|markDefaultBranchHiddenNoticeSeen|migrateDefaultBranchHiddenByDefault|repoCopyKey|selectHidesSomeDefaultBranch|setDefaultBranchHiddenByUser|setWorkspaceOptionsHint|showDefaultBranchForReveal|showDefaultBranchWorkspaces|sidebarHidesWorkspaces|withDefaultBranchHideScope|workspaceOptionsHint)$'
