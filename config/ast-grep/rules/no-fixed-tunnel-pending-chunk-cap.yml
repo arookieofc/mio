@@ -1,0 +1,74 @@
+# Upstream #38839 (1038adb786d2, four squashed rounds) grew tunnel
+# windows for high-latency links while keeping floods bounded by
+# connection credit. Its round 3 deleted the fixed module constants
+# BROWSER_NETWORK_TUNNEL_MAX_PENDING_SOCKET_BYTES and
+# BROWSER_NETWORK_TUNNEL_MAX_PENDING_SOCKET_CHUNKS, which hand-picked
+# one chunk-count cap for every tunnel pending queue:
+#
+#   stream.pendingDestinationWriteReleases.size >= BROWSER_NETWORK_TUNNEL_MAX_PENDING_SOCKET_CHUNKS
+#   stream.pendingToClient.length >= BROWSER_NETWORK_TUNNEL_MAX_PENDING_SOCKET_CHUNKS
+#   stream.pendingWrites.length >= BROWSER_NETWORK_TUNNEL_MAX_PENDING_SOCKET_CHUNKS
+#   stream.pendingToSocket.length >= BROWSER_NETWORK_TUNNEL_MAX_PENDING_SOCKET_CHUNKS
+#
+# The fixed count ignored the negotiated window it was supposed to
+# bound: once windows grew to 2 MiB the queue kept accepting far past
+# the constant before the paired byte guard tripped, and a small
+# window inherited the same oversized count. The rework derived the
+# cap from the window instead -- one chunk per KiB of window keeps
+# tiny-frame floods bounded while a full window of 1 KiB frames fits:
+#
+#   export function browserNetworkTunnelMaxPendingChunks(windowBytes: number): number {
+#     return windowBytes / 1024
+#   }
+#
+#   stream.pendingToClient.length >= browserNetworkTunnelMaxPendingChunks(stream.windowBytes)
+#
+# The fork's four queue bounds -- destination-flow's
+# pendingDestinationWriteReleases and pendingToClient, source-flow's
+# pendingWrites, source-receive-flow's pendingToSocket -- all call the
+# derived function. This rule fires on any >= cap comparison against
+# a pending-queue .length/.size whose bound is not the derived call,
+# so the fixed hand-picked shape cannot return. Drain/emptiness checks
+# (=== 0, > 0) and byte-budget guards are unaffected.
+id: no-fixed-tunnel-pending-chunk-cap
+language: typescript
+severity: error
+message: |
+  Tunnel pending-queue chunk caps derive from the stream window:
+  browserNetworkTunnelMaxPendingChunks(stream.windowBytes), one chunk
+  per KiB of window. A fixed hand-picked count repeats upstream #38839
+  round 3's pre-fix shape: the constant ignored the negotiated window,
+  so large windows flooded memory and small windows starved. Derive
+  the cap from the window it bounds instead.
+note: 'If the bound genuinely derives from the stream window another way, add `// ast-grep-ignore: no-fixed-tunnel-pending-chunk-cap -- <reason>` above the match.'
+files:
+  - '**/browser/network/tunnels/**'
+ignores:
+  - '**/*.test.*'
+  - '**/*.test-fixture.*'
+  - '**/*.test-fixtures.*'
+  - '**/*.test-support.*'
+rule:
+  all:
+    - kind: binary_expression
+    - has:
+        field: operator
+        regex: ^>=$
+    - has:
+        field: left
+        all:
+          - kind: member_expression
+          - has:
+              field: object
+              regex: pending
+          - has:
+              field: property
+              regex: ^(length|size)$
+    - not:
+        has:
+          field: right
+          stopBy: end
+          kind: call_expression
+          has:
+            field: function
+            regex: browserNetworkTunnelMaxPendingChunks
