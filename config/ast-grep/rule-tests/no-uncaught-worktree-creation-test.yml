@@ -37,3 +37,56 @@ invalid:
     export function retryBackgroundWorktreeCreation(creationId: string, entry: { request: WorktreeCreationRequest }): void {
       void executeWorktreeCreation(creationId, entry.request, 'sidebar')
     }
+---
+id: no-uncaught-worktree-creation-tsx
+valid:
+  - |
+    export function WorktreeCreatePanel(props: { creationId: string; request: WorktreeCreationRequest }) {
+      const startCreation = () => {
+        const originView = useAppStore.getState().activeView
+        executeWorktreeCreation(props.creationId, props.request, originView).catch((error: unknown) => {
+          console.error('worktree create: unhandled failure', props.creationId, error)
+        })
+      }
+      return <button onClick={startCreation}>Create</button>
+    }
+  - |
+    export function RetryCreationButton(props: { creationId: string; request: WorktreeCreationRequest }) {
+      return <button onClick={() => {
+        void executeWorktreeCreation(props.creationId, props.request).catch((error: unknown) => {
+          console.error('worktree create: unhandled failure', props.creationId, error)
+        })
+      }}>Retry</button>
+    }
+  - |
+    export function ForegroundCreationSection(props: { creationId: string; request: WorktreeCreationRequest }) {
+      const runCreation = async () => {
+        await executeWorktreeCreation(props.creationId, props.request)
+      }
+      return <button onClick={runCreation}>Create</button>
+    }
+  - |
+    export async function executeWorktreeCreation(creationId: string, request: WorktreeCreationRequest): Promise<void> {
+      await createWorktree(request)
+    }
+invalid:
+  - |
+    export function WorktreeCreateButton(props: { creationId: string; request: WorktreeCreationRequest }) {
+      return <button onClick={() => {
+        void executeWorktreeCreation(props.creationId, props.request)
+      }}>Create</button>
+    }
+  - |
+    export function AutoRetryCreation(props: { creationId: string; request: WorktreeCreationRequest }) {
+      useEffect(() => {
+        executeWorktreeCreation(props.creationId, props.request)
+      }, [props.creationId, props.request])
+      return null
+    }
+  - |
+    export function BackgroundCreationRow(props: { creationId: string; request: WorktreeCreationRequest }) {
+      const retryFromSidebar = () => {
+        void executeWorktreeCreation(props.creationId, props.request, 'sidebar')
+      }
+      return <button onClick={retryFromSidebar}>Retry</button>
+    }

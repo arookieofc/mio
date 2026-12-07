@@ -28,6 +28,11 @@
 # cannot coexist with a .catch chain: void's operand would be a member expression)
 # and the bare call as a statement. Awaited calls, .catch chains, and the function's
 # own declaration stay legal.
+#
+# ast-grep applies a rule only to files of its own language, so the *.tsx
+# entry in files below never reached component files until this gained a
+# TSX document; the TSX document at the end mirrors this one. Keep the two
+# documents in sync.
 id: no-uncaught-worktree-creation
 language: typescript
 severity: error
@@ -37,6 +42,29 @@ message: |
   no error shown (upstream #20175). Fire it through startWorktreeCreation, or attach
   a .catch that routes the failure to a visible error state.
 note: 'If a site genuinely needs the uncaught fire, add `// ast-grep-ignore: no-uncaught-worktree-creation -- <reason>` above the match.'
+files:
+  - 'src/renderer/**/*.ts'
+  - 'src/renderer/**/*.tsx'
+ignores:
+  - '**/*.test.*'
+  - '**/*.test-fixtures.*'
+  - '**/*.test-support.*'
+rule:
+  any:
+    - pattern: 'void executeWorktreeCreation($$$)'
+    - kind: expression_statement
+      has:
+        pattern: 'executeWorktreeCreation($$$)'
+---
+id: no-uncaught-worktree-creation-tsx
+language: tsx
+severity: error
+message: |
+  executeWorktreeCreation removes the pending creation entry only by completing, so
+  an uncaught rejection strands the creation surface over a finished workspace with
+  no error shown (upstream #20175). Fire it through startWorktreeCreation, or attach
+  a .catch that routes the failure to a visible error state.
+note: 'If a site genuinely needs the uncaught fire, add `// ast-grep-ignore: no-uncaught-worktree-creation-tsx -- <reason>` above the match.'
 files:
   - 'src/renderer/**/*.ts'
   - 'src/renderer/**/*.tsx'
