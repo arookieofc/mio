@@ -76,7 +76,6 @@
 1 src/main/codex/trust/hooks/hook-trust-promotion.ts
 1 src/main/codex/trust/identity/codex-trust-identity.ts
 1 src/main/codex/trust/toml/config-toml-project-trust.ts
-3 src/main/computer/macos-native/macos-native-provider-paths.ts
 1 src/main/connector-cloud/connector-turn-outbox-file.ts
 1 src/main/copilot/hook-service.ts
 4 src/main/crash-reporting/capture/appimage-crashpad-handler-exit.ts
@@ -99,7 +98,6 @@
 1 src/main/daemon/observability/daemon-file-log.ts
 5 src/main/daemon/process-scopes/daemon-cgroup-scope.ts
 1 src/main/daemon/process-scopes/daemon-user-manager-lifetime.ts
-1 src/main/daemon/process-scopes/terminal-scopes-runtime.ts
 2 src/main/daemon/process-scopes/terminal-scopes.ts
 1 src/main/daemon/shell-readiness/shell-ready.ts
 2 src/main/devin/hook-config-json.ts
@@ -232,7 +230,6 @@
 3 src/main/provider-process/provider-ownership-journal.ts
 4 src/main/providers/local-pty/local-pty-executable-spawn.ts
 1 src/main/providers/local-pty/local-pty-shell-ready-wrapper-root.ts
-1 src/main/providers/shell-launch/macos/tcc-login-shell.ts
 2 src/main/providers/shell-launch/windows/powershell-executable.ts
 1 src/main/providers/shell-launch/windows/windows-interactive-login-spawn.ts
 3 src/main/pty/history/terminal-history-deletion.ts

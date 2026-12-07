@@ -39,9 +39,9 @@ async function getComputerUsePermissionStatusAsync(
     }
   }
 
-  const helperAppPath = resolveMacOSComputerUseAppPath()
-  const executablePath = resolveMacOSComputerUseExecutablePath()
-  const unavailableReason = resolveComputerUseHelperUnavailableReason()
+  const helperAppPath = await resolveMacOSComputerUseAppPath()
+  const executablePath = await resolveMacOSComputerUseExecutablePath()
+  const unavailableReason = await resolveComputerUseHelperUnavailableReason()
   if (!helperAppPath || !executablePath || unavailableReason) {
     return createUnavailablePermissionStatus(
       unavailableReason ?? 'Mio Computer Use.app was not found',
@@ -64,12 +64,12 @@ async function getComputerUsePermissionStatusAsync(
 }
 
 // Answers from the bundle layout alone, without launching the helper.
-export function resolveComputerUseHelperUnavailableReason(): string | null {
-  const helperAppPath = resolveMacOSComputerUseAppPath()
+export async function resolveComputerUseHelperUnavailableReason(): Promise<string | null> {
+  const helperAppPath = await resolveMacOSComputerUseAppPath()
   if (!helperAppPath) {
     return 'Mio Computer Use.app was not found'
   }
-  if (!resolveMacOSComputerUseExecutablePath()) {
+  if (!(await resolveMacOSComputerUseExecutablePath())) {
     return `${helperAppPath}/Contents/MacOS/mio-computer-use-macos was not found`
   }
   return null

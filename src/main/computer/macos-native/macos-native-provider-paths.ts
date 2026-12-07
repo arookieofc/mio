@@ -1,9 +1,16 @@
-import { existsSync } from 'node:fs'
+import { access } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
 
-export function resolveMacOSComputerUseAppPath(): string | null {
+async function pathExists(candidate: string): Promise<boolean> {
+  return access(candidate).then(
+    () => true,
+    () => false
+  )
+}
+
+export async function resolveMacOSComputerUseAppPath(): Promise<string | null> {
   const override = process.env.MIO_COMPUTER_MACOS_HELPER_APP_PATH
-  if (override && existsSync(override)) {
+  if (override && (await pathExists(override))) {
     return override
   }
 
@@ -14,14 +21,19 @@ export function resolveMacOSComputerUseAppPath(): string | null {
   ]
   const candidates = process.resourcesPath ? [...packaged, ...dev] : dev
 
-  return candidates.find((candidate) => candidate && existsSync(candidate)) ?? null
+  for (const candidate of candidates) {
+    if (candidate && (await pathExists(candidate))) {
+      return candidate
+    }
+  }
+  return null
 }
 
-export function resolveMacOSComputerUseExecutablePath(): string | null {
-  const appPath = resolveMacOSComputerUseAppPath()
+export async function resolveMacOSComputerUseExecutablePath(): Promise<string | null> {
+  const appPath = await resolveMacOSComputerUseAppPath()
   if (!appPath) {
     return null
   }
   const executablePath = join(appPath, 'Contents', 'MacOS', 'mio-computer-use-macos')
-  return existsSync(executablePath) ? executablePath : null
+  return (await pathExists(executablePath)) ? executablePath : null
 }

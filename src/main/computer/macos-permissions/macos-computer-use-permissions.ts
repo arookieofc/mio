@@ -178,7 +178,7 @@ async function openComputerUsePermissionsAsync(
     }
   }
 
-  const helperAppPath = resolveMacOSComputerUseAppPath()
+  const helperAppPath = await resolveMacOSComputerUseAppPath()
   if (!helperAppPath) {
     throw new RuntimeClientError('accessibility_error', 'Mio Computer Use.app was not found')
   }
@@ -277,12 +277,12 @@ async function resetComputerUsePermissionsAsync(): Promise<ComputerUsePermission
     }
   }
 
-  const helperAppPath = resolveMacOSComputerUseAppPath()
+  const helperAppPath = await resolveMacOSComputerUseAppPath()
   if (!helperAppPath) {
     throw new RuntimeClientError('accessibility_error', 'Mio Computer Use.app was not found')
   }
 
-  const unavailableReason = resolveComputerUseHelperUnavailableReason()
+  const unavailableReason = await resolveComputerUseHelperUnavailableReason()
   if (unavailableReason) {
     throw new RuntimeClientError('accessibility_error', unavailableReason)
   }

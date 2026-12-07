@@ -254,10 +254,6 @@
 6 src/main/command-code/hook-service.ts
 5 src/main/composio/composio-bot-tool.ts
 5 src/main/composio/composio-bots.ts
-1 src/main/computer/macos-native/macos-native-provider-paths.ts
-1 src/main/computer/macos-permissions/macos-computer-use-permission-status-gate.ts
-6 src/main/computer/macos-permissions/macos-computer-use-permission-status.ts
-5 src/main/computer/macos-permissions/macos-computer-use-permissions.ts
 7 src/main/computer/sidecar-transport/sidecar-client.ts
 2 src/main/connector-cloud/connector-cloud-install.ts
 1 src/main/connector-cloud/connector-cloud.ts
@@ -324,8 +320,8 @@
 2 src/main/daemon/providers/routing/daemon-legacy-adapters.ts
 3 src/main/daemon/providers/routing/daemon-newer-protocol-hold.ts
 1 src/main/daemon/providers/wsl/daemon-wsl-bridge-boot-identity.ts
-2 src/main/daemon/pty-subprocess/native-pty-spawn.ts
-4 src/main/daemon/pty-subprocess/pty-subprocess.ts
+1 src/main/daemon/pty-subprocess/native-pty-spawn.ts
+3 src/main/daemon/pty-subprocess/pty-subprocess.ts
 4 src/main/daemon/pty-subprocess/shell-launch-plan.ts
 3 src/main/daemon/pty-subprocess/spawn-file-child-processes.ts
 2 src/main/daemon/pty-subprocess/spawn-file-foreground-process.ts
@@ -704,7 +700,7 @@
 1 src/main/providers/foreground/windows/process-rows.ts
 1 src/main/providers/foreground/windows/shell-alone-in-job.ts
 1 src/main/providers/git/local-provider.ts
-5 src/main/providers/local-pty/local-pty-executable-spawn.ts
+3 src/main/providers/local-pty/local-pty-executable-spawn.ts
 3 src/main/providers/local-pty/local-pty-finalize-environment.ts
 8 src/main/providers/local-pty/local-pty-launch-plan.ts
 1 src/main/providers/local-pty/local-pty-provider.ts
@@ -865,7 +861,7 @@
 9 src/main/runtime/rpc/methods/bots-tools.ts # +1 botOwnTool now reads the credential store in its own file; it always did, through botToolSignInState
 1 src/main/runtime/rpc/methods/bots.ts
 1 src/main/runtime/rpc/methods/browser/browser-identity-rpc.ts
-15 src/main/runtime/rpc/methods/computer/computer.ts
+14 src/main/runtime/rpc/methods/computer/computer.ts
 1 src/main/runtime/rpc/methods/google-files.ts
 1 src/main/runtime/rpc/methods/host-management/environment-doctor.ts
 1 src/main/runtime/rpc/methods/host-management/host-capabilities.ts
