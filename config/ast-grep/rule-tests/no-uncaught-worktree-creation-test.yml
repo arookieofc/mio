@@ -1,0 +1,39 @@
+id: no-uncaught-worktree-creation
+valid:
+  - |
+    export function startWorktreeCreation(creationId: string, request: WorktreeCreationRequest): void {
+      const originView = useAppStore.getState().activeView
+      executeWorktreeCreation(creationId, request, originView).catch((error: unknown) => {
+        console.error('worktree create: unhandled failure', creationId, error)
+      })
+    }
+  - |
+    export function guardedCreation(creationId: string, request: WorktreeCreationRequest): void {
+      void executeWorktreeCreation(creationId, request).catch((error: unknown) => {
+        console.error('worktree create: unhandled failure', creationId, error)
+      })
+    }
+  - |
+    export async function runForegroundCreation(creationId: string, request: WorktreeCreationRequest): Promise<void> {
+      await executeWorktreeCreation(creationId, request)
+    }
+  - |
+    export async function executeWorktreeCreation(creationId: string, request: WorktreeCreationRequest): Promise<void> {
+      await createWorktree(request)
+    }
+invalid:
+  - |
+    export function runBackgroundWorktreeCreation(request: WorktreeCreationRequest): string {
+      const creationId = createBrowserUuid()
+      void executeWorktreeCreation(creationId, request)
+      return creationId
+    }
+  - |
+    export function continueBackgroundWorktreeCreation(creationId: string, request: WorktreeCreationRequest): boolean {
+      executeWorktreeCreation(creationId, request)
+      return true
+    }
+  - |
+    export function retryBackgroundWorktreeCreation(creationId: string, entry: { request: WorktreeCreationRequest }): void {
+      void executeWorktreeCreation(creationId, entry.request, 'sidebar')
+    }
