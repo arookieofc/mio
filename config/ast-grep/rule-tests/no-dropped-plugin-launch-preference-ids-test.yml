@@ -1,0 +1,44 @@
+id: no-dropped-plugin-launch-preference-ids
+valid:
+  - |
+    const factory = agentLaunchSurfaceFactory(context, operationId, callerKey, true, dispatch, view)
+    const session = await factory.createStructuredSession({ worktreeId, agent, options })
+    await deliverTerminalAgentLaunchPrompt(session, prompt)
+  - |
+    const preferences = toAgentLaunchPreferences(request)
+    if (preferences.chatLaunchPreference) {
+      context.agentLaunchPolicy?.assertActive?.(operationId)
+    }
+  - |
+    if (runtime.shuttingDown) {
+      pendingChatCreations.delete(operationId)
+      return
+    }
+  - |
+    try {
+      await createStructuredAgentSessionForWorktree(worktreeId, agent, options)
+    } catch (error) {
+      if (error instanceof AgentLaunchStructuredSessionRefusedError) throw error
+    }
+invalid:
+  - |
+    const surface = await agentLaunchStructuredSurface(context, request)
+    return surface.createStructuredSession(seed)
+  - |
+    if (!prompt) {
+      throw new PluginChatPromptRequiredError('plugin Chat launch requires a prompt')
+    }
+  - |
+    let structuredSessionsShuttingDown = false
+    holdChatPreparation()
+    if (structuredSessionsShuttingDown) {
+      assertBackgroundChatCreateActive(operationId)
+      trackBackgroundChatCreate(operationId)
+      backgroundCreations.set(operationId, creation)
+    }
+  - |
+    const bindings = {
+      chatPreference,
+      preferChat: () => createRealChat(seed),
+      prepare: () => deferAccountPreparation(account)
+    }
