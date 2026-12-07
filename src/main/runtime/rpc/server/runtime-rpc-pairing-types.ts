@@ -42,8 +42,8 @@ export type MioRuntimeRpcServerOptions = {
   requirePinnedWsPort?: boolean
   // Only explicit serve opt-in and E2E expose at startup; desktop widens when network pairing requires it (STA-2370).
   exposeNetworkByDefault?: boolean
-  /** Older desktop launchers minted local UI credentials marked as network-reachable. */
-  restoreNetworkExposureFromMobileOnly?: boolean
+  // Exclude legacy Tauri CLI bootstrap rows that lacked offerExpiresAt when restoring 0.0.0.0 exposure.
+  ignoreLegacyBootstrapRuntimeExposure?: boolean
   /** Explicit address pins govern the whole process: override startup exposure and reconnect defaults, and refuse pairing-time widening. Loopback must survive pairing and restart. */
   pinnedBindHost?: string
   // `mio serve` only: refuse public source addresses unless allowed (desktop listeners never filter).

@@ -62,6 +62,7 @@ export function planDeviceKeyFork(
     scope: legacy.scope,
     ...(legacy.grants ? { grants: [...legacy.grants] } : {}),
     pairingReach: legacy.pairingReach,
+    ...(legacy.restoresNetworkExposure ? { restoresNetworkExposure: true as const } : {}),
     ...(legacy.mobilePairingConnectionMode
       ? { mobilePairingConnectionMode: legacy.mobilePairingConnectionMode }
       : {}),

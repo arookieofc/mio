@@ -21,7 +21,7 @@ export function createMiodRuntimeRpcServer(
     enableWebSocket: true,
     // Pin operator exposure across restarts; pairing must not silently widen a loopback bind.
     ...(desktopLauncherChannel && options.bind === undefined
-      ? { restoreNetworkExposureFromMobileOnly: true }
+      ? { ignoreLegacyBootstrapRuntimeExposure: true }
       : { pinnedBindHost: bindHost }),
     serveNetworkSources: {
       allowPublic: options.allowPublic === true,

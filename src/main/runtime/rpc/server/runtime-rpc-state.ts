@@ -67,7 +67,7 @@ export class RuntimeRpcState {
   protected readonly preferPinnedWsPort: boolean
   protected readonly requirePinnedWsPort: boolean
   protected readonly exposeNetworkByDefault: boolean
-  protected readonly restoreNetworkExposureFromMobileOnly: boolean
+  protected readonly ignoreLegacyBootstrapRuntimeExposure: boolean
   protected readonly pinnedBindHost: string | null
   protected readonly serveNetworkSources: ServeNetworkSourceOptions | null
   protected webSocketSourceGuard: WebSocketSourceGuard | null = null
@@ -147,7 +147,7 @@ export class RuntimeRpcState {
     preferPinnedWsPort = false,
     requirePinnedWsPort = false,
     exposeNetworkByDefault = false,
-    restoreNetworkExposureFromMobileOnly = false,
+    ignoreLegacyBootstrapRuntimeExposure = false,
     pinnedBindHost,
     serveNetworkSources,
     webClientRoot,
@@ -175,7 +175,7 @@ export class RuntimeRpcState {
     this.preferPinnedWsPort = preferPinnedWsPort
     this.requirePinnedWsPort = requirePinnedWsPort
     this.exposeNetworkByDefault = exposeNetworkByDefault
-    this.restoreNetworkExposureFromMobileOnly = restoreNetworkExposureFromMobileOnly
+    this.ignoreLegacyBootstrapRuntimeExposure = ignoreLegacyBootstrapRuntimeExposure
     this.pinnedBindHost = pinnedBindHost ?? null
     this.serveNetworkSources = serveNetworkSources ?? null
     this.webClientRoot = webClientRoot
@@ -245,7 +245,9 @@ export class RuntimeRpcState {
           (device) =>
             device.lastSeenAt > 0 &&
             device.pairingReach !== 'this-computer' &&
-            (!this.restoreNetworkExposureFromMobileOnly || device.scope === 'mobile')
+            (!this.ignoreLegacyBootstrapRuntimeExposure ||
+              device.scope === 'mobile' ||
+              device.restoresNetworkExposure === true)
         ) ?? false
     )
   }
