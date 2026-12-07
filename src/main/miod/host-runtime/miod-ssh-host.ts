@@ -14,6 +14,7 @@ import {
   requestSshRuntimeCredential
 } from '../../ssh/ssh-runtime-credential-bridge'
 import { SshConnectionStore } from '../../ssh/targets/ssh-connection-store'
+import { installMiodSshPortForwards } from './miod-ssh-port-forwards'
 import {
   getSshTargetRegistryStore,
   setSshConnectionManagerResolver,
@@ -43,6 +44,7 @@ export function startMiodSshHost(args: {
   installSshRuntimeCredentialBridge(runtime, registerCleanup)
 
   const connectInFlight = new Map<string, Promise<SshConnectionState>>()
+  let portForwards: ReturnType<typeof installMiodSshPortForwards> | null = null
   const manager = new SshConnectionManager({
     onStateChange: (targetId, state) => {
       if (!shouldPublishSshTargetState(sshStore, targetId)) {
@@ -50,9 +52,16 @@ export function startMiodSshHost(args: {
         return
       }
       runtime.notifySshStateChanged(targetId, state)
+      portForwards?.handleStateChange(targetId, state)
     },
     onCredentialRequest: (targetId, kind, detail, echo, signal) =>
       requestSshRuntimeCredential(targetId, kind, detail, echo, signal)
+  })
+  portForwards = installMiodSshPortForwards({
+    runtime,
+    sshStore,
+    manager,
+    shouldPublish: (targetId) => shouldPublishSshTargetState(sshStore, targetId)
   })
 
   setSshTargetRegistryStore(sshStore)
@@ -123,6 +132,7 @@ export function startMiodSshHost(args: {
       connectInFlight.delete(targetId)
       clearSshCredentialDeclined(targetId)
       clearSshUserDisconnected(targetId)
+      await portForwards?.removeTarget(targetId)
       await manager.disconnect(targetId)
       sshStore.removeTarget(targetId)
     }
@@ -130,6 +140,7 @@ export function startMiodSshHost(args: {
 
   registerCleanup(async () => {
     connectInFlight.clear()
+    await portForwards?.cleanup()
     await manager.disconnectAll()
     setSshConnectionManagerResolver(null)
     setSshTargetRegistryHandlers({ connect: null, getState: null, disconnect: null })

@@ -3,7 +3,11 @@ import type { MioRuntimeWithHydrateHeadlessMobileSessionTabsFromWorkspaceSession
 import type { MioRuntimeWithBuildHeadlessMobileSessionBrowserTabs } from '../session-lifecycle/projection/build-headless-mobile-session-browser-tabs'
 import type { MioRuntimeWithScheduleMobileSessionTabsChanged } from '../session-tabs/publication/session-tabs-change-publication'
 import type { RuntimeWorkspaceRepoScanRefresh } from './catalog/workspace-repo-scan-refresh'
-import type { SshConnectionState } from '../../../shared/remote-runtime/ssh/ssh-types'
+import type {
+  PortForwardEntry,
+  SshConnectionState,
+  UnrestoredPortForward
+} from '../../../shared/remote-runtime/ssh/ssh-types'
 import { getPublicSshState } from '../hosts/platform-probe/public-ssh-state'
 import { splitWorktreeId } from '../../../shared/worktree/id'
 import { RuntimeEmulatorBinding } from '../emulator/runtime-emulator-binding'
@@ -66,6 +70,19 @@ export abstract class MioRuntimeWithNotifySshStateChanged extends RuntimeEmulato
 
   notifySshTargetRemoved(targetId: string): void {
     this.emitClientEvent({ type: 'sshTargetRemoved', targetId })
+  }
+
+  notifySshPortForwardsChanged(
+    targetId: string,
+    forwards: PortForwardEntry[],
+    unrestored?: UnrestoredPortForward[]
+  ): void {
+    this.emitClientEvent({
+      type: 'sshPortForwardsChanged',
+      targetId,
+      forwards,
+      ...(unrestored ? { unrestored } : {})
+    })
   }
 
   notifySshRelayReady(targetId: string): void {

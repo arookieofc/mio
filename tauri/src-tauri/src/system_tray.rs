@@ -100,6 +100,12 @@ pub struct TrayAttentionArgs {
     pub active: bool,
 }
 
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct TrayVisibleArgs {
+    pub visible: bool,
+}
+
 #[derive(Debug, Default)]
 pub struct SystemTrayState {
     inner: Mutex<SystemTrayInner>,
@@ -509,11 +515,11 @@ pub fn mio_tray_rebuild(
 
 /// Applies the macOS visibility preference without affecting other platforms.
 #[tauri::command]
-pub fn mio_tray_set_visible(app: AppHandle, visible: bool) -> Result<bool, String> {
+pub fn mio_tray_set_visible(app: AppHandle, args: TrayVisibleArgs) -> Result<bool, String> {
     if !cfg!(target_os = "macos") {
         return Ok(false);
     }
-    if visible {
+    if args.visible {
         return Ok(app.tray_by_id(TRAY_ICON_ID).is_some());
     }
     app.remove_tray_by_id(TRAY_ICON_ID);
