@@ -39,7 +39,7 @@ import { resolveDaemonFdClosingExec } from './daemon-fd-closing-exec'
 import { ensureDaemonSocketDir } from '../endpoint/publication/daemon-socket-endpoint-path'
 import { inspectDaemonHostImage } from '../executable-host/linux/daemon-host-image'
 import { noteSeveredDaemon } from '../providers/lifecycle/daemon-host-image-state'
-import { readDaemonPidRecord } from '../endpoint/identity/daemon-endpoint-incarnation'
+import { readDaemonPidRecordAsync } from '../endpoint/identity/daemon-endpoint-incarnation'
 
 // Carry the adapter's cause into launch reporting even if the outgoing daemon self-retires first.
 let attributedReplaceReason: DaemonReplaceReason | null = null
@@ -64,7 +64,7 @@ async function createPreservedDaemonHandle(
       await cleanupDaemonForProtocol(runtimeDir, PROTOCOL_VERSION)
     }
   }
-  const hostImage = await inspectDaemonHostImage(readDaemonPidRecord(pidPath))
+  const hostImage = await inspectDaemonHostImage(await readDaemonPidRecordAsync(pidPath))
   if (hostImage.verdict === 'severed') {
     console.warn(
       `[daemon] DEGRADED MODE: keeping daemon PID ${hostImage.pid} whose AppImage files are gone. Existing sessions keep working; fresh terminals run on the local provider WITHOUT daemon persistence until you restart the terminal daemon.`

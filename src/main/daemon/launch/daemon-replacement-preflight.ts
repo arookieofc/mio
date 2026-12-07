@@ -11,7 +11,7 @@ import {
 } from './daemon-launch-paths'
 import { trackDaemonReplaced } from '../observability/daemon-lifecycle-event'
 import { getDaemonLaunchIdentity } from '../endpoint/identity/daemon-pid-identity'
-import { readDaemonPidRecord } from '../endpoint/identity/daemon-endpoint-incarnation'
+import { readDaemonPidRecordAsync } from '../endpoint/identity/daemon-endpoint-incarnation'
 import { cleanupDaemonForProtocol } from './daemon-protocol-cleanup'
 import { getDaemonPidPath, type DaemonProcessHandle } from './daemon-spawner'
 import { killStaleDaemon } from './daemon-stale-kill'
@@ -60,7 +60,7 @@ export async function prepareDaemonReplacement(
   let confirmedReplacement = false
   const health = await checkDaemonHealth(socketPath, tokenPath)
   if (health === 'healthy') {
-    const pidRecord = readDaemonPidRecord(getDaemonPidPath(runtimeDir))
+    const pidRecord = await readDaemonPidRecordAsync(getDaemonPidPath(runtimeDir))
     if (pidRecord && migrateLegacyDaemonScope(pidRecord.pid, launchNonce)) {
       console.warn(
         `[daemon] Migrated adopted daemon PID ${pidRecord.pid} out of legacy app scope into a durable scope`

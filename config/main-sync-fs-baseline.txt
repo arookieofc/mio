@@ -36,13 +36,11 @@
 3 src/main/cli/appimage/appimage-extracted-root.ts
 1 src/main/cli/appimage/appimage-generation-lease.ts
 16 src/main/cli/appimage/appimage-stable-launcher.ts
-1 src/main/cli/installation/cli-install-location.ts
 6 src/main/cli/launchers/linux-terminal-mio-cli-shim.ts
 2 src/main/cli/wsl/wsl-managed-cli.ts
 1 src/main/codex-accounts/credentials/codex-credential-absence-grace.ts
 1 src/main/codex-accounts/credentials/managed-codex-auth-readiness.ts
 1 src/main/codex-accounts/login/codex-login-auth-snapshot.ts
-1 src/main/codex-accounts/managed-homes/codex-config-mirror.ts
 1 src/main/codex-accounts/managed-homes/codex-managed-home-path.ts
 1 src/main/codex-accounts/managed-homes/guest-codex-account-homes.ts
 6 src/main/codex-accounts/managed-homes/host-codex-managed-home-ownership.ts
@@ -86,7 +84,6 @@
 1 src/main/daemon/endpoint/identity/daemon-endpoint-incarnation.ts
 2 src/main/daemon/endpoint/identity/daemon-pid-record-quarantine.ts
 2 src/main/daemon/endpoint/identity/daemon-process-start-time.ts
-2 src/main/daemon/endpoint/publication/daemon-endpoint-lifecycle.ts
 2 src/main/daemon/endpoint/publication/daemon-endpoint-ownership.ts
 2 src/main/daemon/endpoint/publication/daemon-private-file-modes.ts
 2 src/main/daemon/endpoint/publication/daemon-socket-endpoint-path.ts

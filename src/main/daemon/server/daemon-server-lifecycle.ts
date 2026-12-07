@@ -57,16 +57,18 @@ export class DaemonServerLifecycle {
       this.server.on('error', onServerError)
       const bindPath = this.options.endpoint.bindPath()
       this.server.listen(bindPath, () => {
-        this.options.endpoint.secureBindPath(bindPath)
         const abandonStartup = (error: unknown): void => {
           startupSettled = true
           const server = this.server
           this.server = null
           reject(error)
           server?.close()
-          this.options.endpoint.abandonBindPath(bindPath)
+          void this.options.endpoint.abandonBindPath(bindPath)
         }
-        void this.options.endpoint.publish(bindPath).then(() => {
+        void this.options.endpoint
+          .secureBindPath(bindPath)
+          .then(() => this.options.endpoint.publish(bindPath))
+          .then(() => {
           if (this.startupFailure) {
             this.options.endpoint.retireUnstarted()
             this.cancelInitialAdoptionTimer()

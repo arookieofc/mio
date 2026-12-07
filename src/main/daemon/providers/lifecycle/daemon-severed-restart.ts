@@ -1,6 +1,6 @@
 /** Reverify the displayed incarnation before restarting, since every hosted process will end. */
 import { getDaemonRuntimeDir } from '../../launch/daemon-launch-paths'
-import { readDaemonPidRecord } from '../../endpoint/identity/daemon-endpoint-incarnation'
+import { readDaemonPidRecordAsync } from '../../endpoint/identity/daemon-endpoint-incarnation'
 import {
   inspectDaemonHostImage,
   type DaemonHostImageInspection
@@ -29,8 +29,8 @@ type Dependencies = {
 }
 
 const defaultDependencies: Dependencies = {
-  inspect: () =>
-    inspectDaemonHostImage(readDaemonPidRecord(getDaemonPidPath(getDaemonRuntimeDir()))),
+  inspect: async () =>
+    inspectDaemonHostImage(await readDaemonPidRecordAsync(getDaemonPidPath(getDaemonRuntimeDir()))),
   restart: (expectedDaemonPid) => restartDaemon({ expectedDaemonPid }),
   listSessions: async () => {
     const provider = getDaemonProvider()
@@ -92,8 +92,8 @@ export async function hasSeveredDaemonBeenReplaced(
   pidPath: string,
   inspect: (
     pidPath: string
-  ) => DaemonHostImageInspection | Promise<DaemonHostImageInspection> = (path) =>
-    inspectDaemonHostImage(readDaemonPidRecord(path))
+  ) => DaemonHostImageInspection | Promise<DaemonHostImageInspection> = async (path) =>
+    inspectDaemonHostImage(await readDaemonPidRecordAsync(path))
 ): Promise<boolean> {
   const severed = getSeveredDaemon()
   if (!severed) {

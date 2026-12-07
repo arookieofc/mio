@@ -1,5 +1,4 @@
-import { chmodSync, unlinkSync } from 'node:fs'
-import { writeFile } from 'node:fs/promises'
+import { chmod, unlink, writeFile } from 'node:fs/promises'
 import type { DaemonFileLog } from '../../observability/daemon-file-log'
 import {
   DaemonEndpointUnavailableError,
@@ -42,20 +41,20 @@ export class DaemonEndpointLifecycle {
       : getDaemonSocketBindPath(this.options.socketPath)
   }
 
-  secureBindPath(bindPath: string): void {
+  async secureBindPath(bindPath: string): Promise<void> {
     try {
-      chmodSync(bindPath, 0o600)
+      await chmod(bindPath, 0o600)
     } catch {
       // Best-effort on platforms that support it.
     }
   }
 
-  abandonBindPath(bindPath: string): void {
+  async abandonBindPath(bindPath: string): Promise<void> {
     if (process.platform === 'win32') {
       return
     }
     try {
-      unlinkSync(bindPath)
+      await unlink(bindPath)
     } catch {
       // Already consumed by publication, or never created.
     }

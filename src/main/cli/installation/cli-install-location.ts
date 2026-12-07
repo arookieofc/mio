@@ -1,4 +1,3 @@
-import { existsSync } from 'node:fs'
 import { access } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { basename, dirname, join } from 'node:path'
@@ -63,7 +62,8 @@ export abstract class CliInstallLocation {
   protected readonly localAppDataPath: string
   protected readonly processPathEnv: string | null
   protected readonly commandPathOverride: string | null
-  protected readonly macCommandPath: string
+  private readonly candidateMacCommandPath: string
+  private resolvedMacCommandPath: string | null = null
   protected readonly privilegedRunner: (command: string) => Promise<void>
   protected readonly userPathReader: () => Promise<WindowsUserPathReadResult>
   protected readonly userPathMutationReader: () => Promise<WindowsUserPathReadResult>
@@ -104,11 +104,7 @@ export abstract class CliInstallLocation {
     this.processPathEnv = options.processPathEnv ?? process.env.PATH ?? process.env.Path ?? null
     this.commandPathOverride =
       options.commandPathOverride ?? process.env.MIO_CLI_INSTALL_PATH ?? null
-    // Resolve once for hot status reads; Apple Silicon Macs may lack /usr/local/bin.
-    const candidateMacPath = options.defaultMacCommandPath ?? DEFAULT_MAC_COMMAND_PATH
-    this.macCommandPath = existsSync(dirname(candidateMacPath))
-      ? candidateMacPath
-      : join(this.homePath, '.local', 'bin', 'mio')
+    this.candidateMacCommandPath = options.defaultMacCommandPath ?? DEFAULT_MAC_COMMAND_PATH
     this.privilegedRunner = options.privilegedRunner ?? runMacPrivilegedCommand
     this.userPathReader = options.userPathReader ?? readWindowsUserPathRegistry
     this.userPathMutationReader =
@@ -141,8 +137,8 @@ export abstract class CliInstallLocation {
     this.appImageDeadlineAt = options.appImageDeadlineAt
   }
 
-  protected resolveInstallSpec(): InstallSpec | null {
-    const commandPath = this.resolveCommandPath()
+  protected async resolveInstallSpec(): Promise<InstallSpec | null> {
+    const commandPath = await this.resolveCommandPath()
     if (!commandPath) {
       return null
     }
@@ -226,7 +222,7 @@ export abstract class CliInstallLocation {
     return uniquePathEntries(this.platform, pathCandidates)
   }
 
-  protected resolveCommandPath(): string | null {
+  protected async resolveCommandPath(): Promise<string | null> {
     if (this.commandPathOverride) {
       return this.commandPathOverride
     }
@@ -244,7 +240,13 @@ export abstract class CliInstallLocation {
     }
 
     if (this.platform === 'darwin') {
-      return this.macCommandPath
+      if (this.resolvedMacCommandPath === null) {
+        // Resolve once for hot status reads; Apple Silicon Macs may lack /usr/local/bin.
+        this.resolvedMacCommandPath = (await pathExists(dirname(this.candidateMacCommandPath)))
+          ? this.candidateMacCommandPath
+          : join(this.homePath, '.local', 'bin', 'mio')
+      }
+      return this.resolvedMacCommandPath
     }
 
     if (this.platform === 'linux') {
