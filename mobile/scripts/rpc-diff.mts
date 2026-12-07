@@ -54,6 +54,7 @@ function decodeGoldenLenient(file: unknown, id: string): DecodedGolden {
   if (file === null || typeof file !== 'object' || Array.isArray(file)) {
     throw new Error(`Golden ${id} is not a JSON object`)
   }
+  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the guard above rejected null, arrays and primitives.
   const copy = { ...(file as Record<string, unknown>) }
   if (
     copy.values &&
@@ -61,11 +62,11 @@ function decodeGoldenLenient(file: unknown, id: string): DecodedGolden {
     copy.recording &&
     typeof copy.recording === 'object'
   ) {
-    const normalized = normalizeGoldenPool(
-      // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: decodeGoldenFile validates the member shapes; normalization only renames keys.
-      copy.values as ValuePool,
-      copy.recording as InternedRecording
-    )
+    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: decodeGoldenFile validates the member shapes; normalization only renames keys.
+    const pooled = copy.values as ValuePool
+    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: decodeGoldenFile validates the member shapes; normalization only renames keys.
+    const interned = copy.recording as InternedRecording
+    const normalized = normalizeGoldenPool(pooled, interned)
     copy.values = normalized.values
     copy.recording = normalized.recording
   }
