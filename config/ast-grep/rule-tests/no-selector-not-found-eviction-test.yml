@@ -1,0 +1,19 @@
+id: no-selector-not-found-eviction
+valid:
+  - |
+    export function isTabNotFoundError(message: string): boolean {
+      return message.includes('tab_not_found') || message.includes('terminal_tab_not_found')
+    }
+invalid:
+  - |
+    export function isSelectorNotFoundError(message: string): boolean {
+      return message.includes('selector_not_found')
+    }
+  - |
+    import { useAppStore } from '../../../store'
+    export function evictStaleMirror(fileId: string, mirroredFromRuntimeSession: boolean) {
+      const noopCloseFile = (id: string) => useAppStore.getState().closeFile(id)
+      if (mirroredFromRuntimeSession) {
+        noopCloseFile(fileId)
+      }
+    }
