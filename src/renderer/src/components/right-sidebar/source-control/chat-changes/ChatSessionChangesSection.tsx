@@ -1,15 +1,17 @@
-import { useCallback } from 'react'
+import { useCallback, useEffect, useRef } from 'react'
 import { ChevronLeft, ChevronRight, MessageSquare } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { cn } from '@/lib/class-names'
 import { useTranslate } from '@/i18n/use-translate'
+import { motionSafeScrollBehavior } from '@/hooks/theme/usePrefersReducedMotion'
 import type { NativeChatDiffTarget } from '../../../../../../shared/native-chat/tools/native-chat-turn-diffs'
 import type { ChatTurnDiffSessionRecord } from '@/store/native-chat/chat-turn-diffs-store'
 import { DiffLineCounts } from '../listing/diff-line-counts'
 import { SourceControlFilterRow, SourceControlFilterToggle } from '../panel/file-filter-controls'
 import { ChatChangeFileRow } from './ChatChangeFileRow'
 import type { filterChatChangeFiles } from './chat-changes-projection'
+import { ChatDiffTimeline } from './ChatDiffTimeline'
 
 import { useChatChangesView } from './use-chat-changes-view'
 function turnLabel(
@@ -134,6 +136,10 @@ export function ChatSessionChangesSection(props: Parameters<typeof useChatChange
     currentTurnFiles,
     sessionFiles,
     byTurnSections,
+    timeline,
+    timelineSelection,
+    timelineSelectedTurnKey,
+    handleTimelineSelect,
     handleOpenFile,
     handleReveal,
     selectMode,
@@ -149,6 +155,24 @@ export function ChatSessionChangesSection(props: Parameters<typeof useChatChange
     emptyHint,
     showInlineFilter
   } = useChatChangesView(props)
+  const byTurnListRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    const turnKey = timelineSelection.turnKey
+    const section = turnKey
+      ? byTurnListRef.current?.querySelector<HTMLElement>(
+          `[data-turn-key="${CSS.escape(turnKey)}"]`
+        )
+      : null
+    if (!section) {
+      return
+    }
+    if (timelineSelection.focusSection) {
+      section.scrollIntoView({ block: 'nearest', behavior: motionSafeScrollBehavior() })
+      section.querySelector<HTMLElement>('button[aria-expanded]')?.focus({ preventScroll: true })
+    }
+  }, [timelineSelection])
+
   return (
     <div className="flex min-h-0 flex-1 flex-col" data-testid="chat-session-changes">
       <div
@@ -321,31 +345,44 @@ export function ChatSessionChangesSection(props: Parameters<typeof useChatChange
             {t('components.rightSidebar.chatChanges.noMatchingFiles', 'No matching files.')}
           </div>
         ) : (
-          <div className="divide-y divide-border/50">
-            {byTurnSections.map((section) => {
-              const isOpen =
-                Boolean(normalizedFilter) ||
-                (foldOverrides.get(section.turnKey) ?? section.turnKey === defaultOpenTurnKey)
-              return (
-                <TurnSection
-                  key={section.turnKey}
-                  turnKey={section.turnKey}
-                  turnNumber={section.turnNumber}
-                  promptPreview={section.promptPreview}
-                  files={section.files}
-                  added={section.added}
-                  removed={section.removed}
-                  rootPath={rootPath}
-                  fileLinkContext={fileLinkContext}
-                  isOpen={isOpen}
-                  expandedFiles={expandedFiles}
-                  onToggleSection={toggleTurnSection}
-                  onToggleFile={toggleFile}
-                  onOpenFile={handleOpenFile}
-                  onReveal={handleReveal}
-                />
-              )
-            })}
+          <div className="flex min-h-0 flex-1 flex-col">
+            {record && record.turnOrder.length > 0 ? (
+              <ChatDiffTimeline
+                timeline={timeline}
+                rootPath={rootPath}
+                selectedTurnKey={timelineSelectedTurnKey}
+                canOpenFiles={fileLinkContext !== null}
+                onSelectTurn={handleTimelineSelect}
+                onReveal={handleReveal}
+                onOpenFile={handleOpenFile}
+              />
+            ) : null}
+            <div ref={byTurnListRef} className="divide-y divide-border/50">
+              {byTurnSections.map((section) => {
+                const isOpen =
+                  Boolean(normalizedFilter) ||
+                  (foldOverrides.get(section.turnKey) ?? section.turnKey === defaultOpenTurnKey)
+                return (
+                  <TurnSection
+                    key={section.turnKey}
+                    turnKey={section.turnKey}
+                    turnNumber={section.turnNumber}
+                    promptPreview={section.promptPreview}
+                    files={section.files}
+                    added={section.added}
+                    removed={section.removed}
+                    rootPath={rootPath}
+                    fileLinkContext={fileLinkContext}
+                    isOpen={isOpen}
+                    expandedFiles={expandedFiles}
+                    onToggleSection={toggleTurnSection}
+                    onToggleFile={toggleFile}
+                    onOpenFile={handleOpenFile}
+                    onReveal={handleReveal}
+                  />
+                )
+              })}
+            </div>
           </div>
         )
       ) : sessionFiles.length === 0 ? (
