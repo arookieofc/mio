@@ -1,0 +1,15 @@
+id: no-canonical-pty-hydration-ids
+valid:
+  - |
+    await runMirrorStepRef(store, hydration)
+invalid:
+  - |
+    const ptyIds = collectPersistedTerminalPtyIds(rows)
+    const terminalIds = canonicalTerminalIds(ptyIds)
+    const ids = canonicalPtyIds(rows)
+  - |
+    const hydration = {
+      canonicalPtyIds: 1,
+      canonicalTerminalIds: 1,
+      collectPersistedTerminalPtyIds: 1,
+    }
