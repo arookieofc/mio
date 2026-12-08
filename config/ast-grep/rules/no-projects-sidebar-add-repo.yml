@@ -1,0 +1,59 @@
+# Upstream made the Projects sidebar +Add flow discoverable and
+# reverted it the next day. #4426 (58d36e4c1c09, 2026-06-01,
+# "Make adding projects discoverable in sidebar") added the
+# contextual tour target and #4439 (709adbc76101, 2026-06-01,
+# "Make add project create action a button") turned the
+# add-project action into a button with the ButtonCapture /
+# MenuItemCapture menu plumbing; d0c8f26b2c22 (#4459, 2026-06-02)
+# reverted both. The +Add flow never came back. The TSX document
+# below mirrors the TypeScript one; keep them in sync. Fork and
+# upstream grep clean for these ids today.
+id: no-projects-sidebar-add-repo
+language: typescript
+severity: error
+message: |
+  This is the next-day-reverted Projects sidebar +Add flow: #4426
+  (58d36e4c1c09) and #4439 (709adbc76101) added the sidebar
+  add-repo button with its menu capture plumbing and #4459
+  (d0c8f26b2c22) reverted both. Keep the live projects sidebar
+  vocabulary instead of the +Add button flow.
+note: 'If the projects sidebar add-repo flow is genuinely needed again, add `// ast-grep-ignore: no-projects-sidebar-add-repo -- <reason>` above the match.'
+files:
+  - '**/src/renderer/src/components/sidebar/**'
+rule:
+  any:
+    - kind: identifier
+      regex: '^(ButtonCapture|MenuItemCapture|ReactModule|addToOrca|autoBrowse|autoBrowseHandledRef|dataContextualTourTarget|findMenuItem|initialStepHandledRef|isRepoGrouping|openAddRepo|openLocalFolder|remoteProject)$'
+    - kind: property_identifier
+      regex: '^(ButtonCapture|MenuItemCapture|ReactModule|addToOrca|autoBrowse|autoBrowseHandledRef|dataContextualTourTarget|findMenuItem|initialStepHandledRef|isRepoGrouping|openAddRepo|openLocalFolder|remoteProject)$'
+    - kind: shorthand_property_identifier
+      regex: '^(ButtonCapture|MenuItemCapture|ReactModule|addToOrca|autoBrowse|autoBrowseHandledRef|dataContextualTourTarget|findMenuItem|initialStepHandledRef|isRepoGrouping|openAddRepo|openLocalFolder|remoteProject)$'
+    - kind: shorthand_property_identifier_pattern
+      regex: '^(ButtonCapture|MenuItemCapture|ReactModule|addToOrca|autoBrowse|autoBrowseHandledRef|dataContextualTourTarget|findMenuItem|initialStepHandledRef|isRepoGrouping|openAddRepo|openLocalFolder|remoteProject)$'
+    - kind: type_identifier
+      regex: '^(ButtonCapture|MenuItemCapture|ReactModule|addToOrca|autoBrowse|autoBrowseHandledRef|dataContextualTourTarget|findMenuItem|initialStepHandledRef|isRepoGrouping|openAddRepo|openLocalFolder|remoteProject)$'
+---
+id: no-projects-sidebar-add-repo-tsx
+language: tsx
+severity: error
+message: |
+  This is the next-day-reverted Projects sidebar +Add flow: #4426
+  (58d36e4c1c09) and #4439 (709adbc76101) added the sidebar
+  add-repo button with its menu capture plumbing and #4459
+  (d0c8f26b2c22) reverted both. Keep the live projects sidebar
+  vocabulary instead of the +Add button flow.
+note: 'If the projects sidebar add-repo flow is genuinely needed again, add `// ast-grep-ignore: no-projects-sidebar-add-repo-tsx -- <reason>` above the match.'
+files:
+  - '**/src/renderer/src/components/sidebar/**'
+rule:
+  any:
+    - kind: identifier
+      regex: '^(ButtonCapture|MenuItemCapture|ReactModule|addToOrca|autoBrowse|autoBrowseHandledRef|dataContextualTourTarget|findMenuItem|initialStepHandledRef|isRepoGrouping|openAddRepo|openLocalFolder|remoteProject)$'
+    - kind: property_identifier
+      regex: '^(ButtonCapture|MenuItemCapture|ReactModule|addToOrca|autoBrowse|autoBrowseHandledRef|dataContextualTourTarget|findMenuItem|initialStepHandledRef|isRepoGrouping|openAddRepo|openLocalFolder|remoteProject)$'
+    - kind: shorthand_property_identifier
+      regex: '^(ButtonCapture|MenuItemCapture|ReactModule|addToOrca|autoBrowse|autoBrowseHandledRef|dataContextualTourTarget|findMenuItem|initialStepHandledRef|isRepoGrouping|openAddRepo|openLocalFolder|remoteProject)$'
+    - kind: shorthand_property_identifier_pattern
+      regex: '^(ButtonCapture|MenuItemCapture|ReactModule|addToOrca|autoBrowse|autoBrowseHandledRef|dataContextualTourTarget|findMenuItem|initialStepHandledRef|isRepoGrouping|openAddRepo|openLocalFolder|remoteProject)$'
+    - kind: type_identifier
+      regex: '^(ButtonCapture|MenuItemCapture|ReactModule|addToOrca|autoBrowse|autoBrowseHandledRef|dataContextualTourTarget|findMenuItem|initialStepHandledRef|isRepoGrouping|openAddRepo|openLocalFolder|remoteProject)$'
