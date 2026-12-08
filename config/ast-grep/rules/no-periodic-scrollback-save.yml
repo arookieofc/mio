@@ -1,0 +1,30 @@
+# Upstream periodically saved terminal scrollback every three minutes and
+# later removed the timer as pure overhead. #461 (821e205c6fa8, 2026-04-10,
+# "fix: preserve terminal session state during periodic saves") introduced
+# PERIODIC_SAVE_INTERVAL_MS, and 57b0617e374 (#869, 2026-04-20,
+# "perf(terminal): remove 3-minute periodic scrollback save") removed it.
+# The periodic-save vocabulary never came back. Fork and upstream grep
+# clean for these ids today.
+id: no-periodic-scrollback-save
+language: tsx
+severity: error
+message: |
+  This is the retired periodic scrollback save: #461 (821e205c6fa8) added
+  PERIODIC_SAVE_INTERVAL_MS and #869 (57b0617e374) removed it. Persist
+  scrollback through the live hydration-aware path without the retired
+  timer.
+note: 'If the periodic scrollback save is genuinely needed again, add `// ast-grep-ignore: no-periodic-scrollback-save -- <reason>` above the match.'
+files:
+  - '**/src/renderer/**'
+rule:
+  any:
+    - kind: identifier
+      regex: '^(PERIODIC_SAVE_INTERVAL_MS)$'
+    - kind: property_identifier
+      regex: '^(PERIODIC_SAVE_INTERVAL_MS)$'
+    - kind: shorthand_property_identifier
+      regex: '^(PERIODIC_SAVE_INTERVAL_MS)$'
+    - kind: shorthand_property_identifier_pattern
+      regex: '^(PERIODIC_SAVE_INTERVAL_MS)$'
+    - kind: type_identifier
+      regex: '^(PERIODIC_SAVE_INTERVAL_MS)$'
