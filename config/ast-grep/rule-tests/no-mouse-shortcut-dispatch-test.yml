@@ -1,0 +1,36 @@
+id: no-mouse-shortcut-dispatch
+valid:
+  - |
+    export type KeybindingInput = {
+      key: string
+      altKey?: boolean
+      ctrlKey?: boolean
+      metaKey?: boolean
+      shiftKey?: boolean
+    }
+    export function keybindingMatchesInput(
+      binding: KeybindingInput,
+      input: KeyboardEvent
+    ): boolean {
+      return binding.key === input.key
+    }
+invalid:
+  - |
+    export type MouseShortcutInput = {
+      key: 'MouseBack' | 'MouseForward'
+      altKey: boolean
+      ctrlKey: boolean
+      metaKey: boolean
+      shiftKey: boolean
+    }
+    export function parseMouseShortcutInput(value: unknown): MouseShortcutInput | null {
+      if (typeof value !== 'object' || value === null) return null
+      return { ...(value as MouseShortcutInput) }
+    }
+  - |
+    import { registerMouseShortcutDispatch } from '../lib/mouse-shortcut-dispatch'
+    export function registerAppMouseShortcuts(getState: () => unknown) {
+      return registerMouseShortcutDispatch(
+        (input) => Boolean(getState()) && input.key === 'MouseBack'
+      )
+    }
