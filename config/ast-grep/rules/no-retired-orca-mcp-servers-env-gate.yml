@@ -1,0 +1,37 @@
+# Upstream #48631 (261f5034c73, 2026-11-25) landed the per-host MCP server
+# list behind a dev-only switch: mcp-servers-feature.ts read
+# `process.env.ORCA_MCP_SERVERS === '1'` on every call, off until the
+# feature shipped. Five days later #48972 (fabb410e2f1, 2026-11-30) turned
+# MCP servers on for every host and deleted the switch module and its
+# gate call sites, retiring the env var name; it stayed dead in every
+# upstream ref since. This fork still keeps the feature behind its own
+# renamed switch, `MIO_MCP_SERVERS` in mcp-servers-feature.ts, so porting
+# the old upstream name reads an env var nothing honors. Do not bring the
+# retired `ORCA_MCP_SERVERS` back.
+id: no-retired-orca-mcp-servers-env-gate
+language: typescript
+severity: error
+message: |
+  This is the retired upstream MCP-servers switch: #48631 (261f5034c73)
+  landed the per-host MCP server list behind `ORCA_MCP_SERVERS=1`, and
+  #48972 (fabb410e2f1) turned the feature on for every host and deleted
+  the switch module. The env var name stayed dead in every upstream ref
+  since. This fork's own switch reads MIO_MCP_SERVERS
+  (src/main/mcp-servers/mcp-servers-feature.ts), so code touching
+  ORCA_MCP_SERVERS silently reads an env var nothing honors. Read
+  MIO_MCP_SERVERS or isMcpServersFeatureEnabled() instead.
+note: 'If the retired upstream env var is genuinely needed again, add `// ast-grep-ignore: no-retired-orca-mcp-servers-env-gate -- <reason>` above the match.'
+rule:
+  any:
+    - kind: identifier
+      regex: '^(ORCA_MCP_SERVERS)$'
+    - kind: property_identifier
+      regex: '^(ORCA_MCP_SERVERS)$'
+    - kind: shorthand_property_identifier
+      regex: '^(ORCA_MCP_SERVERS)$'
+    - kind: shorthand_property_identifier_pattern
+      regex: '^(ORCA_MCP_SERVERS)$'
+    - kind: type_identifier
+      regex: '^(ORCA_MCP_SERVERS)$'
+files:
+  - '**/src/**'
