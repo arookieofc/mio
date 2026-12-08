@@ -1,0 +1,363 @@
+id: no-reverted-orcad-ssh-migration
+valid:
+  - |
+    const managedVersion = readManagedVersion()
+  - |
+    const orcadServer = startOrcadServer()
+  - |
+    const relayOwnerResetStatus = null
+invalid:
+  - |
+    export const BROWSER_WORKSPACE_ID = null
+  - |
+    export const CanonicalBase64Chunk = null
+  - |
+    export const CloseContinuityHarness = null
+  - |
+    export const ClosureMockState = null
+  - |
+    export const MANAGED_LOCAL_PORT = null
+  - |
+    export const MANAGED_PREVIOUS_VERSION = null
+  - |
+    export const MANAGED_VERSION = null
+  - |
+    export const ManagerBookkeeping = null
+  - |
+    export const OWNED_CONNECTION_DRAIN_TIMEOUT_MS = null
+  - |
+    export const OrcadDecommissionResultSchema = null
+  - |
+    export const OrcadMigrationBlockerCategory = null
+  - |
+    export const OrcadMigrationImportResult = null
+  - |
+    export const OrcadRuntimeCleanup = null
+  - |
+    export const OrcadSshPendingProvisioning = null
+  - |
+    export const OrcadSshProvisioningRequest = null
+  - |
+    export const OrcadSshProvisioningResult = null
+  - |
+    export const PTY_CONSUMER_RESUME_CLIENT_METHOD = null
+  - |
+    export const PTY_OWNERSHIP_TRANSFER_CANARY_ENV = null
+  - |
+    export const PtyConsumerSessionHello = null
+  - |
+    export const PublicationDispatcher = null
+  - |
+    export const RELAY_AGENT_CLOSE_DEADLINE_MS = null
+  - |
+    export const RELAY_DURABLE_RESET_PREPARATION_CAPABILITY = null
+  - |
+    export const RELAY_OWNER_RESET_CAPABILITY = null
+  - |
+    export const RELAY_OWNER_RESET_METHOD = null
+  - |
+    export const RELAY_PREPARED_RESET_RECOVERY_METHOD = null
+  - |
+    export const RELAY_RESET_PREPARATION_READ_FLAG = null
+  - |
+    export const RelayOwnerResetAcknowledgment = null
+  - |
+    export const RelayOwnerResetRequest = null
+  - |
+    export const RelayResetPreparationBinding = null
+  - |
+    export const RelayResetPreparationRecord = null
+  - |
+    export const RuntimeEnvironmentSidecarSshAccess = null
+  - |
+    export const ShippedEnvironmentSchema = null
+  - |
+    export const ShippedStoreSchema = null
+  - |
+    export const SshChannelOpenWork = null
+  - |
+    export const SshConnectionDestination = null
+  - |
+    export const SshConnectionWorkChannel = null
+  - |
+    export const SshPtyNotificationSubscription = null
+  - |
+    export const SshPtyNotificationTestSubscription = null
+  - |
+    export const SshShutdownDetachPredicate = null
+  - |
+    export const TransportPublicationSettlement = null
+  - |
+    export const allowsRelayWorkDuringDrain = null
+  - |
+    export const assertContinuation = null
+  - |
+    export const assertDaemonRecoverySpawnAdmission = null
+  - |
+    export const assertDrained = null
+  - |
+    export const assertManagerTargetTransportsClosed = null
+  - |
+    export const assertOrcadSourceWorktreeMetadataRetired = null
+  - |
+    export const assertSshForwardClient = null
+  - |
+    export const assertSshStreamLocalForwardAllowed = null
+  - |
+    export const automationFilter = null
+  - |
+    export const automationMatchesScope = null
+  - |
+    export const blockedAutomationIds = null
+  - |
+    export const boundWsPort = null
+  - |
+    export const clientHostedPagesAreTransferable = null
+  - |
+    export const closeIncumbent = null
+  - |
+    export const collectDependencyCensus = null
+  - |
+    export const collectOrcadMigrationSourceDependencyCensus = null
+  - |
+    export const countMutations = null
+  - |
+    export const countOwnedRecordKeys = null
+  - |
+    export const countRetiredWorktreeNameState = null
+  - |
+    export const countUiRoutingState = null
+  - |
+    export const countUnrepresentableMarkdownState = null
+  - |
+    export const countUnsupportedSessionState = null
+  - |
+    export const createDaemonRecoveryProvider = null
+  - |
+    export const createManagedLifecycleHarness = null
+  - |
+    export const createManagedOrcadSshOwner = null
+  - |
+    export const createOrcadSshHost = null
+  - |
+    export const createSshPtyProcessLister = null
+  - |
+    export const deployedTargets = null
+  - |
+    export const detachEveryTarget = null
+  - |
+    export const disconnectSecond = null
+  - |
+    export const disposeOwnedProcesses = null
+  - |
+    export const dormantLineage = null
+  - |
+    export const dormantMatches = null
+  - |
+    export const dormantSession = null
+  - |
+    export const drainRequests = null
+  - |
+    export const emptyDependentStateStore = null
+  - |
+    export const executionContextMatchesScope = null
+  - |
+    export const expectExactlyTheRecordedSlot = null
+  - |
+    export const expectNoSlotOrSnapshotRemoved = null
+  - |
+    export const expectStillLinked = null
+  - |
+    export const fakeSshProcess = null
+  - |
+    export const fenceSshConnectionWork = null
+  - |
+    export const fencedGrant = null
+  - |
+    export const finishPump = null
+  - |
+    export const firstDrain = null
+  - |
+    export const forwardTrackedSshChannel = null
+  - |
+    export const forwardTrackedSshStreamLocalChannel = null
+  - |
+    export const getDaemonProviderMock = null
+  - |
+    export const getManagedOrcadOwnerEnvironmentId = null
+  - |
+    export const hasEndpointEvidence = null
+  - |
+    export const hasRegisteredDirectSshAuthority = null
+  - |
+    export const hasSshProviderContinuations = null
+  - |
+    export const hasSshTestConnectionProbes = null
+  - |
+    export const headlessPtyTab = null
+  - |
+    export const hostedPage = null
+  - |
+    export const initDaemonRecoveryProvider = null
+  - |
+    export const installOrcadSourceExportPersistenceContext = null
+  - |
+    export const isCanonicalSha256Fingerprint = null
+  - |
+    export const isJournalText = null
+  - |
+    export const isPtyOwnershipTransferMutationEnabled = null
+  - |
+    export const isRelayResetPreparationReadMode = null
+  - |
+    export const listLocalRepoWorktreesStrictMock = null
+  - |
+    export const listPendingOrcadSshProvisioning = null
+  - |
+    export const longWaitQueueKey = null
+  - |
+    export const managedContext = null
+  - |
+    export const managedReadiness = null
+  - |
+    export const managerTargetActive = null
+  - |
+    export const managerUnclosedTransportTargets = null
+  - |
+    export const matchingFinalSnapshot = null
+  - |
+    export const mobileSelectionIsRepresentable = null
+  - |
+    export const observeSshTransportClose = null
+  - |
+    export const observedBeforeClose = null
+  - |
+    export const observedBeforeOtherClose = null
+  - |
+    export const orcadMigrationDormantStateMatchesSource = null
+  - |
+    export const orcadMigrationPaneBelongsToTabs = null
+  - |
+    export const ownerMatchesMarker = null
+  - |
+    export const ownerReset = null
+  - |
+    export const parseOrcadMigrationClientHostedBrowserCloseIntents = null
+  - |
+    export const parseOrcadMigrationSavedPortForwards = null
+  - |
+    export const parseOrcadMigrationUiRoutingState = null
+  - |
+    export const parseRelayOwnerResetAcknowledgment = null
+  - |
+    export const parseRelayOwnerResetRequest = null
+  - |
+    export const parseRelayResetPreparationBinding = null
+  - |
+    export const parseRelayResetPreparationRecord = null
+  - |
+    export const parseSshConnectionDestination = null
+  - |
+    export const pendingTerminalFramesByClient = null
+  - |
+    export const preferredHolder = null
+  - |
+    export const preflightStore = null
+  - |
+    export const provisioningTargetSchema = null
+  - |
+    export const proxyRouteDigest = null
+  - |
+    export const ptyHandler = null
+  - |
+    export const readDaemonHealthIdentity = null
+  - |
+    export const readManagedOrcadUpdateDeferral = null
+  - |
+    export const readOwnerResetStatus = null
+  - |
+    export const readRelayOwnerResetIncarnation = null
+  - |
+    export const readRelayResetPreparation = null
+  - |
+    export const readRelayResetPreparationBinding = null
+  - |
+    export const readRelayResetRecord = null
+  - |
+    export const readRuntimeIdentity = null
+  - |
+    export const recoverManagedTunnels = null
+  - |
+    export const recoveryLease = null
+  - |
+    export const registerOrcadSshProvisioningHandlers = null
+  - |
+    export const registerRelayOwnerReset = null
+  - |
+    export const registerRuntimeEnvironmentSubscriptions = null
+  - |
+    export const removeStagingDirectory = null
+  - |
+    export const removedTombstones = null
+  - |
+    export const requireStagedManifest = null
+  - |
+    export const reserveTerminalFrameSlot = null
+  - |
+    export const resolvePtyIncarnation = null
+  - |
+    export const resumeOrcadSshHost = null
+  - |
+    export const retainedAfterTargetStop = null
+  - |
+    export const retireOrcadSourceWorktreeMetadata = null
+  - |
+    export const retiredSnapshot = null
+  - |
+    export const retiredSnapshotWithVersion = null
+  - |
+    export const runCanTransfer = null
+  - |
+    export const secondDrain = null
+  - |
+    export const secondFence = null
+  - |
+    export const sessionWithPages = null
+  - |
+    export const sessionWithRef = null
+  - |
+    export const setDirectSshAuthorityResolver = null
+  - |
+    export const settledExclusiveStartup = null
+  - |
+    export const shippedBuildRewrite = null
+  - |
+    export const shippedEnvelope = null
+  - |
+    export const shutdownMarkerHasTerminalAuthority = null
+  - |
+    export const sshProxyRouteDigest = null
+  - |
+    export const stagedMemberChecks = null
+  - |
+    export const stagedSnapshotSize = null
+  - |
+    export const stagedState = null
+  - |
+    export const stagingKey = null
+  - |
+    export const unreachableRead = null
+  - |
+    export const unregisterSshFilesystemProviderIfCurrent = null
+  - |
+    export const unregisterSshGitProviderIfCurrent = null
+  - |
+    export const unrelatedOwner = null
+  - |
+    export const uploadingFirst = null
+  - |
+    export const uploadingSecond = null
+  - |
+    export const validateRelayResetPreparationRecord = null
+  - |
+    export const verifiedPairing = null
