@@ -56,7 +56,7 @@ export async function requestPRReviewers(
       logins.length === 1
         ? translate('auto.components.GitHubItemDialog.ea985e657f', 'Reviewer requested')
         : translate('auto.components.GitHubItemDialog.c016e4bac3', 'Reviewers requested'),
-    onSuccess: () => useAppStore.getState().recordFeatureInteraction('github-tasks')
+    onSuccess: () => void useAppStore.getState().recordFeatureInteraction('github-tasks')
   })
 }
 
@@ -94,6 +94,6 @@ export async function removePRReviewers(
       logins.length === 1
         ? translate('auto.components.GitHubItemDialog.69515bff81', 'Reviewer removed')
         : translate('auto.components.GitHubItemDialog.2e69540652', 'Reviewers removed'),
-    onSuccess: () => useAppStore.getState().recordFeatureInteraction('github-tasks')
+    onSuccess: () => void useAppStore.getState().recordFeatureInteraction('github-tasks')
   })
 }
