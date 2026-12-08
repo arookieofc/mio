@@ -63,9 +63,3 @@ Every change must consider these areas:
 3. Mobile
 4. Folder Workspaces
    - Don't assume every workspace is a git worktree.
-
-# Footguns
-
-## Git / GitHub
-
-If changing code around `git`, `gh`, source-control, or review behavior read [`docs/agents-md-refs/git-workflow.md`](./docs/agents-md-refs/git-workflow.md).

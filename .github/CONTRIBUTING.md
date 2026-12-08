@@ -6,7 +6,7 @@ Found a security vulnerability? Do not open a public issue or PR; report it priv
 
 ## Local Setup
 
-Install Node 24, the pnpm version in `packageManager` in [`package.json`](../package.json), and the Bun version in [`config/.bun-version`](../config/.bun-version). `pnpm install` compiles native modules, so you also need a C++ toolchain and Python 3 (Xcode Command Line Tools on macOS, Visual Studio Build Tools on Windows, `build-essential` and Electron's libraries on Linux).
+Install Node 24, the pnpm version in `packageManager` in [`package.json`](../package.json), and the Bun version in [`config/.bun-version`](../config/.bun-version). `pnpm install` compiles native modules, so you also need a C++ toolchain and Python 3 (Xcode Command Line Tools on macOS, Visual Studio Build Tools on Windows, `build-essential` and WebKitGTK/Tauri system libraries on Linux).
 
 ```bash
 pnpm install
@@ -25,7 +25,7 @@ Use a clear, descriptive branch name that reflects the change, such as `fix/ctrl
 ## Code Guidelines
 
 - Keep changes scoped to a clear user-facing improvement, bug fix, or refactor.
-- Mio targets macOS, Linux, and Windows. Guard platform-specific code with runtime checks, use `CmdOrCtrl` in Electron menu accelerators, show `⌘`/`⇧` labels on macOS and `Ctrl+`/`Shift+` elsewhere, and build paths with `path.join`. See [cross-platform support](../docs/agents-md-refs/cross-platform-support.md).
+- Mio targets macOS, Linux, and Windows. Guard platform-specific code with runtime checks, use `CmdOrCtrl` in desktop menu accelerators, show `⌘`/`⇧` labels on macOS and `Ctrl+`/`Shift+` elsewhere, and build paths with `path.join`. See [cross-platform support](../docs/agents-md-refs/cross-platform-support.md).
 - Mio must work against local repositories, remote servers, and SSH worktrees. Do not assume a process, file, credential, shell, or network path exists only on the local machine.
 - Keep generic behavior provider-neutral across CLI agents, integrations, and git providers; guard integration-specific logic behind explicit checks.
 - Follow existing architecture, avoid unnecessary work in hot paths, clean up owned resources, and use concrete module names.
@@ -37,14 +37,13 @@ Put project-owned types in `.ts` files. `.d.ts` is reserved for ambient shims (e
 
 ## Checks Before Opening a PR
 
-Run the same checks CI runs, after the `mobile/` install above:
+Run the incremental preflight gate before pushing:
 
 ```bash
-pnpm lint
-pnpm typecheck
-pnpm test
-pnpm build
+pnpm check:changed
 ```
+
+For full local sweeps across every package (CI runs these on PRs), run `pnpm lint`, `pnpm typecheck`, `pnpm test`, and `pnpm build` after the `mobile/` install above.
 
 For faster repeat typechecks use `pnpm tc` (or `pnpm tc:node`, `pnpm tc:web`, `pnpm tc:cli`); run `pnpm tc:node` after editing shared tests.
 
@@ -68,8 +67,8 @@ Affected tests follow Vitest's static import graph, so run suites explicitly for
 
 Fill in every section of [`.github/pull_request_template.md`](./pull_request_template.md): an ELI5, what changed and why, a linked issue (required for outside contributors), a before and after (screenshots or videos) for any UI or behavior change (only if there is truly no visual or interaction change, write exactly `N/A` and briefly say why), how you tested it, the risk, its performance impact (one line such as `None, because …` is fine when nothing gets slower or heavier), and under Review a short summary from your AI coding agent covering cross-platform, SSH/remote, agent and integration compatibility, performance, UI quality, and security. Keep each PR small and focused on one topic.
 
-Version bumps, tags, and releases are maintainer-managed. Do not include release version changes unless a maintainer asks. Maintainers cut releases with the [Cut Release](https://github.com/stablyai/orca/actions/workflows/release-cut.yml) workflow.
+Version bumps, tags, and releases are maintainer-managed. Do not include release version changes unless a maintainer asks. Maintainers cut releases with the [Mio desktop release](https://github.com/arookieofc/mio/actions/workflows/tauri-release.yml) workflow.
 
 ## Getting Help
 
-Ask questions on [Discord](https://discord.gg/fzjDKHxv8Q), or open an [issue](https://github.com/stablyai/orca/issues/new/choose) for bugs and feature requests.
+Ask questions on [Discord](https://discord.gg/fzjDKHxv8Q), or open an [issue](https://github.com/arookieofc/mio/issues/new/choose) for bugs and feature requests.

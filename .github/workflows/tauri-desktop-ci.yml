@@ -4,6 +4,7 @@ on:
   pull_request:
     paths:
       - 'tauri/src-tauri/**'
+      - 'native/windows-agent-hook/**'
       - 'resources/icon.png'
       - 'resources/build/entitlements.mac.plist'
       - '.github/workflows/tauri-desktop-ci.yml'
@@ -31,9 +32,19 @@ jobs:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - uses: dtolnay/rust-toolchain@stable
+      - uses: dtolnay/rust-toolchain@1.99.1
+        with:
+          components: clippy
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: tauri/src-tauri -> target
       - if: matrix.os == 'ubuntu-22.04'
         run: |
           sudo apt-get update
           sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev
-      - run: cargo test --locked --manifest-path tauri/src-tauri/Cargo.toml
+      - run: cargo clippy --locked --workspace --all-targets --manifest-path tauri/src-tauri/Cargo.toml -- -A warnings -D clippy::correctness
+      - run: cargo test --locked --workspace --manifest-path tauri/src-tauri/Cargo.toml
+      - if: matrix.os == 'windows-latest'
+        env:
+          MIO_HOOK_BUILD_VERSION: '0.0.0-test'
+        run: cargo test --locked --manifest-path native/windows-agent-hook/Cargo.toml

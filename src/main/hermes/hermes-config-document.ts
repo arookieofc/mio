@@ -129,12 +129,13 @@ export function updateHermesPluginDocument(
           throw new Error(`Hermes ${sectionKey}.${key} must be a string list`)
         }
       }
-      if (typeof nextSection !== 'object' || nextSection === null) {
+      if (typeof nextSection !== 'object' || nextSection === null || Array.isArray(nextSection)) {
         throw new Error(`Hermes ${sectionKey} must be a mapping`)
       }
+      const nextEntries = new Map<string, unknown>(Object.entries(nextSection))
       for (const key of keys) {
-        if (key in nextSection) {
-          updateStringSequence(section, sectionKey, key, nextSection[key])
+        if (nextEntries.has(key)) {
+          updateStringSequence(section, sectionKey, key, nextEntries.get(key))
         }
       }
     }
