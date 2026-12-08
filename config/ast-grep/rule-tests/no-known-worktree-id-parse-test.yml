@@ -1,0 +1,15 @@
+id: no-known-worktree-id-parse
+valid:
+  - |
+    const id = parseWorktreeRef(ref)
+  - |
+    const known = readKnownWorktrees(store)
+invalid:
+  - |
+    const retiredNoKnownWorktreeIdParse = {
+      parseKnownWorktreeId: 1,
+    }
+  - |
+    const id = parseKnownWorktreeId(input)
+  - |
+    if (parseKnownWorktreeId(value)) return value
