@@ -1,4 +1,5 @@
 import { workflowStepGroups } from './workflow-step-groups'
+import { compileBugfixPipeline } from './bugfix-pipeline'
 import {
   AutomationPipelineSchema,
   type AutomationPipelineNode,
@@ -39,6 +40,12 @@ export function compileWorkflowPipeline(
   selection: WorkflowAgentSelection,
   labelOf: (node: WorkflowNodeDef) => string
 ) {
+  if (preset.configurationError) {
+    throw new Error(preset.configurationError)
+  }
+  if (preset.regression) {
+    return compileBugfixPipeline(preset.regression, selection, harnessPolicy)
+  }
   if (new Set(preset.nodes.map((node) => node.id)).size !== preset.nodes.length) {
     throw new Error('Each workflow step needs a unique ID.')
   }

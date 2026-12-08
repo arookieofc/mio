@@ -1,3 +1,4 @@
+import type { BugfixRegression } from '../../../../shared/automations/bugfix-regression'
 export { useWorkflowSelectionStore } from './workflow-selection-store'
 
 export type WorkflowNodeKind = 'analyze' | 'implement' | 'verify' | 'accept' | 'commit' | 'cli'
@@ -18,6 +19,8 @@ export type WorkflowNodeDef = {
 }
 
 export type WorkflowPreset = {
+  configurationError?: string
+  regression?: BugfixRegression
   id: string
   custom?: boolean
   filePath?: string

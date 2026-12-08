@@ -37,7 +37,11 @@ export type RunTask = {
   created_at?: string
   completed_at?: string | null
 }
-export type PipelineRunTasks = { tasks: RunTask[]; pipeline?: PipelineExecution }
+export type PipelineRunTasks = {
+  tasks: RunTask[]
+  pipeline?: PipelineExecution
+  objective?: string
+}
 
 export function PipelineRunTrace({
   tasks,
