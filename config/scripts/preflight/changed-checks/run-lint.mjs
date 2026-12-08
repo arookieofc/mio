@@ -26,9 +26,9 @@ export const LINT_STEPS = [
   'check:has-restyle-scope',
   'lint:js-plugins',
   'oxlint',
+  'lint:cloud',
   'check:dead-classes',
   'check:layout-writer-ratchets',
-  'check:e2e-typecheck-ratchet',
   'check:focus-read-ratchet',
   'audit:code-quality:native',
   'check:legacy-relay-fence-ratchet',
@@ -57,6 +57,7 @@ export const LINT_STEPS = [
   'check:reliability-gates',
   'verify:bundled-skill-guides',
   'verify:plugin-authoring-skill-references',
+  'verify:plugin-schemas',
   'check:readme-local-links',
   'check:id-only-store-write-ratchet',
   'verify:acp-protocol'

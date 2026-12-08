@@ -1,0 +1,25 @@
+# Tautological boolean expectations assert nothing real (see docs/agents-md-refs/test-antipatterns.md).
+# The TSX document below mirrors the TypeScript one; keep them in sync.
+id: test-no-constant-expect
+language: typescript
+severity: error
+message: Avoid tautological expect(true)/expect(false) assertions; assert a concrete runtime value or throw explicitly instead.
+files:
+  - '**/*.test.*'
+  - '**/*.spec.*'
+rule:
+  any:
+    - pattern: expect(true)
+    - pattern: expect(false)
+---
+id: test-no-constant-expect-tsx
+language: tsx
+severity: error
+message: Avoid tautological expect(true)/expect(false) assertions; assert a concrete runtime value or throw explicitly instead.
+files:
+  - '**/*.test.*'
+  - '**/*.spec.*'
+rule:
+  any:
+    - pattern: expect(true)
+    - pattern: expect(false)

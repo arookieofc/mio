@@ -1,6 +1,6 @@
 # Component Fixtures
 
-Render one renderer component in isolation and screenshot it headlessly in about a second, without booting Electron. Use it as the fast verify loop for presentational UI changes. Use the `$electron` skill when the change depends on real app state, IPC, terminals, or window chrome.
+Render one renderer component in isolation and screenshot it headlessly in about a second, without booting the desktop app. Use it as the fast verify loop for presentational UI changes. Use Playwright CDP against a background Tauri launch (`MIO_BACKGROUND_LAUNCH=1`) when the change depends on real app state, IPC, terminals, or window chrome.
 
 ## Writing a fixture
 

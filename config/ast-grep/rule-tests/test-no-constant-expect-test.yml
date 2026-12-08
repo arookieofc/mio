@@ -1,0 +1,14 @@
+id: test-no-constant-expect
+valid:
+  - 'expect(result).toBe(true)'
+  - 'expect(isReady).toBe(false)'
+invalid:
+  - 'expect(true).toBe(true)'
+  - 'expect(false).toBe(true)'
+---
+id: test-no-constant-expect-tsx
+valid:
+  - 'expect(screen.getByText("ok")).toBeTruthy()'
+invalid:
+  - 'expect(true).toBe(true)'
+  - 'expect(false).toBe(false)'
