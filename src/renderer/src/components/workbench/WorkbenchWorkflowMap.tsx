@@ -6,7 +6,7 @@ import { PipelineTopology } from '../automations/PipelineTopology'
 import type { MapNodeKind } from '../automations/map/PipelineMapNode'
 import type { PipelineEdge } from '../../../../shared/automations/automation-pipeline'
 import type { TuiAgent } from '../../../../shared/agent-launch/catalog/tui-agent'
-import type { WorkflowNodeDef, WorkflowNodeKind } from './workflow-presets'
+import type { WorkflowNodeDef, WorkflowNodeKind, WorkflowPreset } from './workflow-presets'
 import { WorkbenchAutomationBar, idleWorkflowStages } from './workbench-automation-bar'
 import { workflowStepGroups } from './workflow-step-groups'
 
@@ -20,7 +20,7 @@ const stepKind: Record<WorkflowNodeKind, MapNodeKind> = {
 }
 
 export function WorkbenchWorkflowMap({
-  nodes,
+  preset,
   defaultAgent,
   selected,
   onSelect,
@@ -28,7 +28,7 @@ export function WorkbenchWorkflowMap({
   onInsertNode,
   onDeleteNode
 }: {
-  nodes: readonly WorkflowNodeDef[]
+  preset: WorkflowPreset
   defaultAgent: TuiAgent
   selected?: string
   onSelect: (id: string) => void
@@ -38,6 +38,23 @@ export function WorkbenchWorkflowMap({
 }) {
   const t = useTranslate()
   const [showMap, setShowMap] = useState(true)
+  const { nodes, regression, configurationError } = preset
+  if (configurationError) {
+    return (
+      <p role="alert" className="text-sm text-destructive">
+        {configurationError}
+      </p>
+    )
+  }
+  if (regression) {
+    return (
+      <div className="flex flex-col gap-2 text-sm">
+        <p>{regression.criterion}</p>
+        <code className="break-all text-xs">{regression.command}</code>
+        <code className="break-all text-xs">{regression.verify}</code>
+      </div>
+    )
+  }
   const { primary, repairFor, duplicateRepair } = workflowStepGroups(nodes)
   const stages = idleWorkflowStages(nodes, labelOf, defaultAgent)
   const steps = (

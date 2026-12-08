@@ -261,7 +261,7 @@ function WorkflowProjectPage({
             <>
               <WorkbenchWorkflowMap
                 key={selectedPreset.id}
-                nodes={selectedPreset.nodes}
+                preset={selectedPreset}
                 defaultAgent={selectedAgent ?? 'claude'}
                 labelOf={getNodeLabel}
                 selected={editingNodeId ?? undefined}

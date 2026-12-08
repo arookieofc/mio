@@ -34,7 +34,7 @@ function successfulResult(
 }
 
 export async function executeProjectWorkflowGate(
-  gate: Extract<PipelineTestGate, { workingTree: true }>,
+  gate: Exclude<Extract<PipelineTestGate, { workingTree: true }>, { regression: unknown }>,
   graph: PipelineExecution['graph'],
   parentReport: string | null | undefined,
   visit: { runId: string; taskId: string },

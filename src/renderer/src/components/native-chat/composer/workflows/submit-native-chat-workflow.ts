@@ -6,7 +6,7 @@ import {
   resolvePresetLabel,
   WORKFLOW_PRESETS
 } from '../../../workbench/workflow-presets'
-import { loadRepoYamlWorkflows } from '../../../workbench/workflow-yaml'
+import { loadRepoYamlWorkflows, projectBugfixPreset } from '../../../workbench/workflow-yaml'
 import { loadHarnessPolicy } from '../../../workbench/harness-policy-io'
 import {
   projectWorkflowInput,
@@ -30,7 +30,14 @@ export async function submitChatWorkflow(
   const candidates = workflowId.startsWith('yaml:')
     ? await loadRepoYamlWorkflows(owner.path, undefined, reader)
     : WORKFLOW_PRESETS.filter((p) => !saved.hiddenPresetIds.includes(p.id))
-  const base = candidates.find((p) => p.id === workflowId)
+  const selected = candidates.find((p) => p.id === workflowId)
+  const base =
+    selected?.id === 'bugfix'
+      ? (projectBugfixPreset(
+          await loadRepoYamlWorkflows(owner.path, undefined, reader),
+          owner.path
+        ) ?? selected)
+      : selected
   if (!base || !isTuiAgent(agent)) {
     throw new Error(
       translate(

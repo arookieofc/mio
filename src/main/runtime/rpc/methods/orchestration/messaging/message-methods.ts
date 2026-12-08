@@ -134,7 +134,9 @@ export const ORCHESTRATION_MESSAGE_METHODS = [
       })
       return {
         runId: run.id,
-        ...(params.graph ? { pipeline: readPipelineExecution(db, run.id) } : {}),
+        ...(params.graph
+          ? { objective: run.objective, pipeline: readPipelineExecution(db, run.id) }
+          : {}),
         legacyReadOnly: run.legacy === 1,
         tasks: params.brief ? abbreviateOrchestrationTasks(tasks) : tasks,
         count: tasks.length

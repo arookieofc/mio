@@ -17,6 +17,7 @@ import {
 import {
   buildSampleWorkflowYaml,
   loadRepoYamlWorkflows,
+  projectBugfixPreset,
   serializeWorkflowYaml
 } from './workflow-yaml'
 import { getDefaultNodeTemplate } from './workflow-node-templates'
@@ -88,8 +89,13 @@ export function useWorkflowCatalog({
 
   const baseSelectedPreset = useMemo(
     () =>
-      allWorkflows.find((p) => p.id === selectedPresetId) ?? allWorkflows[0] ?? WORKFLOW_PRESETS[0],
-    [allWorkflows, selectedPresetId]
+      (selectedPresetId === 'bugfix'
+        ? projectBugfixPreset(yamlWorkflows, rootPath ?? null)
+        : undefined) ??
+      allWorkflows.find((p) => p.id === selectedPresetId) ??
+      allWorkflows[0] ??
+      WORKFLOW_PRESETS[0],
+    [allWorkflows, selectedPresetId, yamlWorkflows, rootPath]
   )
 
   const selectedPreset = useMemo<WorkflowPreset>(() => {
@@ -113,7 +119,8 @@ export function useWorkflowCatalog({
         const content = serializeWorkflowYaml(
           getPresetLabel(selectedPreset),
           getPresetDesc(selectedPreset),
-          normalized
+          normalized,
+          selectedPreset.regression
         )
         await window.api.fs.writeFile({ filePath: selectedPreset.filePath, content, connectionId })
         await refreshYamlWorkflows()
@@ -166,11 +173,25 @@ export function useWorkflowCatalog({
       const filePath = `${rootPath.replace(/[\\/]+$/, '')}/${relPath}`
       const yamlContent = createNew
         ? buildSampleWorkflowYaml(`Custom Workflow (${slug})`)
-        : serializeWorkflowYaml(
-            getPresetLabel(selectedPreset),
-            getPresetDesc(selectedPreset),
-            selectedPreset.nodes.map((n) => ({ ...n, defaultLabel: getNodeLabel(n) }))
-          )
+        : selectedPreset.id === 'bugfix'
+          ? serializeWorkflowYaml(
+              getPresetLabel(selectedPreset),
+              getPresetDesc(selectedPreset),
+              [],
+              {
+                criterion: 'Describe the expected behaviour',
+                command: 'node tests/reproduce.cjs',
+                inputs: ['tests/reproduce.cjs'],
+                failure: 'Defect reproduced',
+                success: 'Expected behaviour observed',
+                verify: 'Replace with the project verification command'
+              }
+            )
+          : serializeWorkflowYaml(
+              getPresetLabel(selectedPreset),
+              getPresetDesc(selectedPreset),
+              selectedPreset.nodes.map((n) => ({ ...n, defaultLabel: getNodeLabel(n) }))
+            )
       await window.api.fs.writeFile({ filePath, content: yamlContent, connectionId })
       await refreshYamlWorkflows()
       triggerWorkflowRefresh()
