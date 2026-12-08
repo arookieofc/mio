@@ -1,5 +1,6 @@
 import type { MioSessionId } from '../../../../../shared/agent-session/identity/mio-session-address'
 import type { AutomationPipeline } from '../../../../../shared/automations/automation-pipeline'
+import type { BugfixRegression } from '../../../../../shared/automations/bugfix-regression'
 import type {
   GitHubWorkflowEvidence,
   GitHubWorkflowIssue
@@ -27,7 +28,7 @@ export type PipelineCoordinator = Pick<
 >
 
 export type PipelineRoute =
-  | { next: string[]; reason?: string }
+  | { next: string[]; reason?: string; acceptance?: BugfixRegression }
   | { hold: string }
   | { retryWorker: true }
   | { startTest: true }

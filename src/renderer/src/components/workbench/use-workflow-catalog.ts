@@ -110,6 +110,9 @@ export function useWorkflowCatalog({
 
   const persistNodes = useCallback(
     async (updatedNodes: WorkflowNodeDef[]) => {
+      if (selectedPreset.id === 'bugfix' || selectedPreset.projectVerify) {
+        return
+      }
       const normalized = updatedNodes.map((n) => ({
         ...n,
         labelKey: undefined,

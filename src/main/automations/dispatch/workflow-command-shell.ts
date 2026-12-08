@@ -1,5 +1,6 @@
 import { runProcess } from '@mio/process-host'
 import { windowsSystem32Binary } from '@mio/process-host/windows-system-binary'
+import { regressionSandboxInvocation } from './workflow-regression-sandbox'
 import { getSshConnectionManager } from '../../ssh/targets/ssh-target-registry'
 import { quotePosixShell } from '../../../shared/shell/launch/shell-argument-quoting'
 import { parseWslUncPath } from '../../../shared/file-access/wsl-paths'
@@ -44,12 +45,17 @@ export async function runWorkflowCommand(
   target: AutomationPrecheckExecutionTarget,
   signal: AbortSignal,
   shell: WorkflowCommandShell = 'auto',
-  observeFiles = false
+  execution: 'direct' | 'observe-files' | 'workspace-sandbox' = 'direct'
 ): Promise<PipelineTestEvidence> {
   signal.throwIfAborted()
   const startedAt = Date.now()
   try {
     const { command, timeoutSeconds } = precheck
+    const sandboxed = execution === 'workspace-sandbox'
+    const observeFiles = execution === 'observe-files'
+    if (sandboxed && (target.type !== 'local' || shell !== 'auto' || parseWslUncPath(target.cwd))) {
+      throw new Error('Run this check on the Mio host that owns the workspace.')
+    }
     if (target.type === 'ssh') {
       const connection = getSshConnectionManager()?.getConnection(target.connectionId)
       if (connection?.getState().status !== 'connected') {
@@ -97,7 +103,10 @@ export async function runWorkflowCommand(
       timeoutMs: timeoutSeconds * 1000
     }
     const observed = observeFiles ? await observeWorkflowShellFiles(spec, signal) : undefined
-    const result = observed?.result ?? (await runProcess(spec, 'tail'))
+    const executionSpec = sandboxed
+      ? { ...spec, ...(await regressionSandboxInvocation(command, target.cwd)) }
+      : spec
+    const result = observed?.result ?? (await runProcess(executionSpec, 'tail'))
     const completedAt = Date.now()
     return {
       command,

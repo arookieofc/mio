@@ -1,4 +1,6 @@
 import type { MioSessionId } from '../../../../../shared/agent-session/identity/mio-session-address'
+import { isDeepStrictEqual } from 'node:util'
+import { bindRunRegressionAcceptance } from '../../../../automations/observation/run-regression-acceptance'
 import {
   AutomationPipelineSchema,
   pipelineGraph,
@@ -175,7 +177,10 @@ export function routePipelineVisit(
     const next = 'next' in decision ? [...decision.next].sort() : undefined
     const recorded = visit.rejected ?? visit.next
     if (recorded) {
-      if (JSON.stringify(recorded) !== JSON.stringify(next)) {
+      if (
+        JSON.stringify(recorded) !== JSON.stringify(next) ||
+        ('acceptance' in decision && !isDeepStrictEqual(visit.acceptance, decision.acceptance))
+      ) {
         throw new Error('This visit already has a different route.')
       }
       return { task, stopped: state.stopped, github: visit.github }
@@ -257,6 +262,13 @@ export function routePipelineVisit(
       ) {
         throw new Error('Choose distinct targets of outgoing edges.')
       }
+      if (!automatic && 'next' in decision) {
+        bindRunRegressionAcceptance(state, visit, next, decision.acceptance, task.result)
+      }
+      const answer =
+        visit.hold && 'reason' in decision && decision.reason
+          ? `Question: ${visit.hold}\nDecision: ${decision.reason}`
+          : undefined
       visit.next = next
       delete visit.hold
       const starts = next.flatMap((id) => {
@@ -268,7 +280,7 @@ export function routePipelineVisit(
         visit.rejected = next
         state.stopped = `The requested route would exceed the workflow limit of ${state.graph.maxSteps} visits. No visits were added.`
       } else if (starts.length) {
-        const context = eventContext(db, runId)
+        const context = [eventContext(db, runId), answer].filter(Boolean).join('\n\n')
         for (const { id, parents } of starts) {
           startVisit(db, runId, state, context, id, parents)
         }

@@ -46,6 +46,16 @@ export function WorkbenchWorkflowMap({
       </p>
     )
   }
+  if (preset.id === 'bugfix' || preset.projectVerify) {
+    return (
+      <p className="text-sm text-muted-foreground">
+        {t(
+          'automations.regression.runPlan',
+          'Mio investigates the reported defect, reproduces it, and checks the fix against the acceptance criterion for this Run.'
+        )}
+      </p>
+    )
+  }
   if (regression) {
     return (
       <div className="flex flex-col gap-2 text-sm">
