@@ -25,3 +25,26 @@ it('opens notes.md at its line for an item link to notes.md:12', () => {
     expect.objectContaining({ relativePath: 'notes.md', name: 'notes.md', line: '12' })
   ])
 })
+
+it('opens Windows-separated links in the folder and refuses drive and UNC paths', () => {
+  const dotted = open('.\\notes.md')
+  expect(dotted.toasts).toEqual([])
+  expect(dotted.pushed[0]?.params).toMatchObject({ relativePath: 'notes.md', name: 'notes.md' })
+
+  const nested = open('docs\\plan.md')
+  expect(nested.pushed[0]?.params).toMatchObject({ relativePath: 'docs\\plan.md', name: 'plan.md' })
+
+  for (const outside of [
+    'C:\\bots\\home\\notes.md',
+    'c:/bots/notes.md',
+    '\\\\srv\\share\\a.md',
+    '\\notes.md'
+  ]) {
+    const refused = open(outside)
+    expect(refused.pushed).toEqual([])
+    expect(refused.toasts).toEqual(["{{path}} isn't in this bot's folder"])
+  }
+
+  // A POSIX name with a colon is not a drive path.
+  expect(open('a:b.md').pushed[0]?.params).toMatchObject({ relativePath: 'a:b.md' })
+})
