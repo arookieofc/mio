@@ -1,0 +1,21 @@
+id: no-worktree-delete-preflight-os-metadata
+valid:
+  - |
+    assertWorktreeCleanForRemoval(worktreePath)
+  - |
+    const status = gitStatusPorcelain(cwd)
+invalid:
+  - |
+    const retiredNoWorktreeDeletePreflightOsMetadata = {
+      assertRelayWorktreeCleanForRemoval: 1,
+      disposableWorktreeMetadataFilenames: 1,
+      disposableWorktreeMetadataPathspecs: 1,
+      hasOnlyDisposableWorktreeMetadata: 1,
+      isDisposableWorktreeMetadataPath: 1,
+      statusAfterCleanup: 1,
+      stripSurroundingGitStatusQuotes: 1,
+    }
+  - |
+    const ok = hasOnlyDisposableWorktreeMetadata(statusLines)
+  - |
+    const pathspec = disposableWorktreeMetadataPathspecs[0]
