@@ -1,0 +1,11 @@
+id: no-retained-breadcrumb-slots
+valid:
+  - |
+    while (keys.length > MAX_RETAINED_BREADCRUMBS) {
+      store.delete(keys.shift())
+    }
+    const key = retainedBreadcrumbKey(breadcrumb)
+invalid:
+  - |
+    const MAX_RETAINED_MEMORY_BREADCRUMBS = 4
+    const RETAINED_SINGLETON_BREADCRUMB_NAMES = new Set(['terminal_parking_pass'])

@@ -1,0 +1,39 @@
+# #14867 (28c93da4744, 2026-08-16, "give the parking census a retained
+# breadcrumb slot without starving memory highwaters") taught
+# crash-breadcrumb-store.ts to keep entries alive past the 30-entry snapshot
+# window: RETAINED_SINGLETON_BREADCRUMB_NAMES (a Set holding
+# 'terminal_parking_pass') kept the parking census's singleton slot and
+# MAX_RETAINED_MEMORY_BREADCRUMBS guarded four renderer_memory_highwater
+# entries, both feeding the eviction decisions in retainedBreadcrumbKey.
+# #15005 (a9f93172cf5, 2026-08-16) reverted it the same day. MAX_RETAINED_BREADCRUMBS
+# and retainedBreadcrumbKey stayed live at their pre-land shape and are not
+# pinned, and the 'terminal_parking_pass' breadcrumb name is a string, not an
+# identifier. Upstream's later freeze-report work (#57459, 2026-12-05) compacts
+# breadcrumbs without retained slots. Fork and upstream grep clean for these
+# ids today.
+id: no-retained-breadcrumb-slots
+language: typescript
+severity: error
+message: |
+  This is the retained-breadcrumb-slot scheme from #14867 (28c93da4744):
+  RETAINED_SINGLETON_BREADCRUMB_NAMES kept the parking census's singleton entry
+  and MAX_RETAINED_MEMORY_BREADCRUMBS kept four memory highwaters alive past
+  the snapshot window, and #15005 (a9f93172cf5) reverted it the same day. The
+  ids are dead in every upstream ref since and this fork never carried them.
+  Keep the bounded MAX_RETAINED_BREADCRUMBS window and let retainedBreadcrumbKey
+  evict strictly instead of reviving retained slots.
+note: 'If retained slots are genuinely needed again, add `// ast-grep-ignore: no-retained-breadcrumb-slots -- <reason>` above the match.'
+files:
+  - '**/src/main/crash-reporting/**'
+rule:
+  any:
+    - kind: identifier
+      regex: '^(MAX_RETAINED_MEMORY_BREADCRUMBS|RETAINED_SINGLETON_BREADCRUMB_NAMES)$'
+    - kind: property_identifier
+      regex: '^(MAX_RETAINED_MEMORY_BREADCRUMBS|RETAINED_SINGLETON_BREADCRUMB_NAMES)$'
+    - kind: shorthand_property_identifier
+      regex: '^(MAX_RETAINED_MEMORY_BREADCRUMBS|RETAINED_SINGLETON_BREADCRUMB_NAMES)$'
+    - kind: shorthand_property_identifier_pattern
+      regex: '^(MAX_RETAINED_MEMORY_BREADCRUMBS|RETAINED_SINGLETON_BREADCRUMB_NAMES)$'
+    - kind: type_identifier
+      regex: '^(MAX_RETAINED_MEMORY_BREADCRUMBS|RETAINED_SINGLETON_BREADCRUMB_NAMES)$'
