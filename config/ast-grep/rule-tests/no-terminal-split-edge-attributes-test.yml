@@ -1,0 +1,34 @@
+id: no-terminal-split-edge-attributes
+valid:
+  - |
+    const paneTree = buildPaneTree()
+  - |
+    styleDivider(divider)
+invalid:
+  - |
+    const retiredNoTerminalSplitEdgeAttributes = {
+      MockElement: 1,
+      MockHTMLElement: 1,
+      TERMINAL_EDGE_ATTRIBUTES: 1,
+      TerminalSplitEdges: 1,
+      applyTerminalSplitEdgeAttributes: 1,
+      classToken: 1,
+      clearTerminalSplitEdgeState: 1,
+      expectEdges: 1,
+      inlineEnd: 1,
+      inlineStart: 1,
+      isPaneTreeHTMLElement: 1,
+      leftNestedHorizontal: 1,
+      markTerminalSplitEdges: 1,
+      promotedSplit: 1,
+      rootSplit: 1,
+      setupDocument: 1,
+      terminalPaneManagerRoot: 1,
+      topNestedVertical: 1,
+      updateTerminalSplitEdgeState: 1,
+      visitPaneTree: 1,
+    }
+  - |
+    const attrs = TERMINAL_EDGE_ATTRIBUTES
+  - |
+    visitPaneTree(paneTree, node => markTerminalSplitEdges(node))
