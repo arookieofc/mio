@@ -1,0 +1,29 @@
+# Upstream's first ctrl-click link detection shipped a dedicated renderer
+# detector. Merge PR #4 (97cba848f65, 2026-03-19, feat/ctrl-click-links)
+# introduced the TerminalLinkDetector module with cell-metric hit testing,
+# and the revert 844a82c3000 (same day) removed it wholesale. The
+# detector vocabulary never came back. Fork and upstream grep clean for
+# these ids today.
+id: no-ctrl-click-terminal-links
+language: typescript
+severity: error
+message: |
+  This is the reverted ctrl-click terminal link detector: merge PR #4
+  (97cba848f65) added the TerminalLinkDetector and 844a82c3000 removed
+  it. Resolve terminal links through the terminal's own matcher without
+  the retired detector.
+note: 'If the ctrl-click terminal link detector is genuinely needed again, add `// ast-grep-ignore: no-ctrl-click-terminal-links -- <reason>` above the match.'
+files:
+  - '**/src/renderer/**'
+rule:
+  any:
+    - kind: identifier
+      regex: '^(ANSI_RE|TerminalLink|TerminalLinkDetector|URL_RE|cellSizeRef|getCellAtEvent|linkDetector|linkDetectorsRef|resolveClickPane)$'
+    - kind: property_identifier
+      regex: '^(ANSI_RE|TerminalLink|TerminalLinkDetector|URL_RE|cellSizeRef|getCellAtEvent|linkDetector|linkDetectorsRef|resolveClickPane)$'
+    - kind: shorthand_property_identifier
+      regex: '^(ANSI_RE|TerminalLink|TerminalLinkDetector|URL_RE|cellSizeRef|getCellAtEvent|linkDetector|linkDetectorsRef|resolveClickPane)$'
+    - kind: shorthand_property_identifier_pattern
+      regex: '^(ANSI_RE|TerminalLink|TerminalLinkDetector|URL_RE|cellSizeRef|getCellAtEvent|linkDetector|linkDetectorsRef|resolveClickPane)$'
+    - kind: type_identifier
+      regex: '^(ANSI_RE|TerminalLink|TerminalLinkDetector|URL_RE|cellSizeRef|getCellAtEvent|linkDetector|linkDetectorsRef|resolveClickPane)$'
