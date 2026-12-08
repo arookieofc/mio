@@ -11,9 +11,17 @@ import {
   useWorkflowSelectionStore,
   workflowCatalogKey
 } from '../../../workbench/workflow-selection-store'
-import { chatWorkflowWorkspace } from './native-chat-workflow-workspace'
+import { chatWorkflowWorkspace, type WorkflowWorkspace } from './native-chat-workflow-workspace'
 import type { NativeChatStructuredComposerTransport } from '../submit/native-chat-structured-composer-transport'
 import type { WorkflowMention } from '../editor/native-chat-workflow-reference'
+
+async function readWorkspaceWorkflowPresets(owner: WorkflowWorkspace) {
+  const [{ loadRepoYamlWorkflows }, { chatWorkflowReader }] = await Promise.all([
+    import('../../../workbench/workflow-yaml'),
+    import('./native-chat-workflow-reader')
+  ])
+  return loadRepoYamlWorkflows(owner.path, undefined, chatWorkflowReader(owner))
+}
 
 export function useNativeChatWorkflowMentions(
   enabled: boolean,
@@ -35,16 +43,8 @@ export function useNativeChatWorkflowMentions(
       return undefined
     }
     let current = true
-    void Promise.all([
-      import('../../../workbench/workflow-yaml'),
-      import('./native-chat-workflow-reader')
-    ])
-      .then(async ([{ loadRepoYamlWorkflows }, { chatWorkflowReader }]) => {
-        const presets = await loadRepoYamlWorkflows(
-          path,
-          undefined,
-          chatWorkflowReader({ path, host, workspaceId, pairingRevision })
-        )
+    void readWorkspaceWorkflowPresets({ path, host, workspaceId, pairingRevision })
+      .then((presets) => {
         if (current) {
           setLoaded({ scope, presets })
         }

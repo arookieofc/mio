@@ -15,6 +15,10 @@ import { nativeChatNoticeFromError } from '../controls/native-chat-composer-noti
 import { sameNativeChatComposerDraftDocument } from '../../drafts/native-chat-composer-draft-comparison'
 import { openWorkflowRun } from '../../../workbench/open-workflow-run'
 
+function loadWorkflowSubmission() {
+  return import('./submit-native-chat-workflow')
+}
+
 const inFlight = new Set<string>()
 export function useChatWorkflowSubmission(
   scope: string,
@@ -83,7 +87,7 @@ export function useChatWorkflowSubmission(
         tone: 'muted',
         text: t('components.native-chat.workflow.starting', 'Starting workflow…')
       })
-      void import('./submit-native-chat-workflow')
+      void loadWorkflowSubmission()
         .then(({ submitChatWorkflow }) =>
           submitChatWorkflow(workspace, ref.workflowId, ref.requestId, prompt, agent)
         )
