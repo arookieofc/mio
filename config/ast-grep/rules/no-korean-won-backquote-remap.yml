@@ -1,0 +1,79 @@
+# Upstream mapped the Korean Won key to backquote for Korean keyboards
+# and reverted the whole scheme the next day. #13104 (24003936a534,
+# 2026-08-08, "Korean Won to backquote key mapping for Korean
+# keyboards") added the Korean input-source probe with its KOREAN_* ids
+# and the TERMINAL_KOREAN_WON_* terminal input plumbing behind
+# isPlainBackquoteKeystroke; #13181 (42fc5375e88) gated the probe on
+# its setting, #13182 (434959965a0b) stopped the gate caching an
+# unknown input source as negative and #13283 (5a84dbb564bd) detached
+# the probe when its setting went off, all the same day. #13312
+# (c6ded160b23, 2026-08-09, "Revert the Korean Won to backquote
+# mapping") backed the entire scheme out. InputSourceIdReader,
+# defaultInputSourceIdReader, readInputSourceId and requestRefresh
+# stayed live and are not pinned. The TSX document below mirrors the
+# TypeScript one; keep them in sync. Fork and upstream grep clean for
+# these ids today.
+id: no-korean-won-backquote-remap
+language: typescript
+severity: error
+message: |
+  This is the next-day-reverted Korean Won backquote remap vocabulary:
+  #13104 (24003936a534) added the Korean input-source probe and the
+  TERMINAL_KOREAN_WON_* terminal input plumbing, #13181 (42fc5375e88),
+  #13182 (434959965a0b) and #13283 (5a84dbb564bd) iterated on the
+  probe, and #13312 (c6ded160b23) reverted the whole scheme. None of
+  these ids ever came back. Keep the live InputSourceIdReader /
+  readInputSourceId / requestRefresh keyboard vocabulary instead of
+  reintroducing the Won remap.
+note: 'If the Won backquote remap is genuinely needed again, add `// ast-grep-ignore: no-korean-won-backquote-remap -- <reason>` above the match.'
+files:
+  - '**/src/main/codex-accounts/**'
+  - '**/src/renderer/src/components/settings/**'
+  - '**/src/renderer/src/components/terminal-pane/**'
+  - '**/src/renderer/src/lib/keyboard-layout/**'
+  - '**/src/shared/**'
+rule:
+  any:
+    - kind: identifier
+      regex: '^(INITIAL_PROBE_BACKOFF_MS|INPUT_TOGGLE_KEY_CODES|KEYBOARD_ACTIVITY_REFRESH_COOLDOWN_MS|KOREAN_INPUT_METHOD_ID_PREFIX|KOREAN_KEYLAYOUT_IDS|PrefetchKoreanInputSourceOptions|TerminalKoreanWonInputAction|TerminalKoreanWonInputEvent|TerminalKoreanWonInputOptions|_resetKoreanInputSourceForTests|_setKoreanInputSourceForTests|getTerminalKoreanWonSearchEntries|isKoreanInputSourceActive|isKoreanInputSourceId|isPlainBackquoteKeystroke|prefetchKoreanInputSource|refreshInputSourceId|resolveTerminalKoreanWonInput|runInitialProbe|stopKoreanInputSourcePrefetch)$'
+    - kind: property_identifier
+      regex: '^(INITIAL_PROBE_BACKOFF_MS|INPUT_TOGGLE_KEY_CODES|KEYBOARD_ACTIVITY_REFRESH_COOLDOWN_MS|KOREAN_INPUT_METHOD_ID_PREFIX|KOREAN_KEYLAYOUT_IDS|PrefetchKoreanInputSourceOptions|TerminalKoreanWonInputAction|TerminalKoreanWonInputEvent|TerminalKoreanWonInputOptions|_resetKoreanInputSourceForTests|_setKoreanInputSourceForTests|getTerminalKoreanWonSearchEntries|isKoreanInputSourceActive|isKoreanInputSourceId|isPlainBackquoteKeystroke|prefetchKoreanInputSource|refreshInputSourceId|resolveTerminalKoreanWonInput|runInitialProbe|stopKoreanInputSourcePrefetch)$'
+    - kind: shorthand_property_identifier
+      regex: '^(INITIAL_PROBE_BACKOFF_MS|INPUT_TOGGLE_KEY_CODES|KEYBOARD_ACTIVITY_REFRESH_COOLDOWN_MS|KOREAN_INPUT_METHOD_ID_PREFIX|KOREAN_KEYLAYOUT_IDS|PrefetchKoreanInputSourceOptions|TerminalKoreanWonInputAction|TerminalKoreanWonInputEvent|TerminalKoreanWonInputOptions|_resetKoreanInputSourceForTests|_setKoreanInputSourceForTests|getTerminalKoreanWonSearchEntries|isKoreanInputSourceActive|isKoreanInputSourceId|isPlainBackquoteKeystroke|prefetchKoreanInputSource|refreshInputSourceId|resolveTerminalKoreanWonInput|runInitialProbe|stopKoreanInputSourcePrefetch)$'
+    - kind: shorthand_property_identifier_pattern
+      regex: '^(INITIAL_PROBE_BACKOFF_MS|INPUT_TOGGLE_KEY_CODES|KEYBOARD_ACTIVITY_REFRESH_COOLDOWN_MS|KOREAN_INPUT_METHOD_ID_PREFIX|KOREAN_KEYLAYOUT_IDS|PrefetchKoreanInputSourceOptions|TerminalKoreanWonInputAction|TerminalKoreanWonInputEvent|TerminalKoreanWonInputOptions|_resetKoreanInputSourceForTests|_setKoreanInputSourceForTests|getTerminalKoreanWonSearchEntries|isKoreanInputSourceActive|isKoreanInputSourceId|isPlainBackquoteKeystroke|prefetchKoreanInputSource|refreshInputSourceId|resolveTerminalKoreanWonInput|runInitialProbe|stopKoreanInputSourcePrefetch)$'
+    - kind: type_identifier
+      regex: '^(INITIAL_PROBE_BACKOFF_MS|INPUT_TOGGLE_KEY_CODES|KEYBOARD_ACTIVITY_REFRESH_COOLDOWN_MS|KOREAN_INPUT_METHOD_ID_PREFIX|KOREAN_KEYLAYOUT_IDS|PrefetchKoreanInputSourceOptions|TerminalKoreanWonInputAction|TerminalKoreanWonInputEvent|TerminalKoreanWonInputOptions|_resetKoreanInputSourceForTests|_setKoreanInputSourceForTests|getTerminalKoreanWonSearchEntries|isKoreanInputSourceActive|isKoreanInputSourceId|isPlainBackquoteKeystroke|prefetchKoreanInputSource|refreshInputSourceId|resolveTerminalKoreanWonInput|runInitialProbe|stopKoreanInputSourcePrefetch)$'
+
+---
+id: no-korean-won-backquote-remap-tsx
+language: tsx
+severity: error
+message: |
+  This is the next-day-reverted Korean Won backquote remap vocabulary:
+  #13104 (24003936a534) added the Korean input-source probe and the
+  TERMINAL_KOREAN_WON_* terminal input plumbing, #13181 (42fc5375e88),
+  #13182 (434959965a0b) and #13283 (5a84dbb564bd) iterated on the
+  probe, and #13312 (c6ded160b23) reverted the whole scheme. None of
+  these ids ever came back. Keep the live InputSourceIdReader /
+  readInputSourceId / requestRefresh keyboard vocabulary instead of
+  reintroducing the Won remap.
+note: 'If the Won backquote remap is genuinely needed again, add `// ast-grep-ignore: no-korean-won-backquote-remap-tsx -- <reason>` above the match.'
+files:
+  - '**/src/main/codex-accounts/**'
+  - '**/src/renderer/src/components/settings/**'
+  - '**/src/renderer/src/components/terminal-pane/**'
+  - '**/src/renderer/src/lib/keyboard-layout/**'
+  - '**/src/shared/**'
+rule:
+  any:
+    - kind: identifier
+      regex: '^(INITIAL_PROBE_BACKOFF_MS|INPUT_TOGGLE_KEY_CODES|KEYBOARD_ACTIVITY_REFRESH_COOLDOWN_MS|KOREAN_INPUT_METHOD_ID_PREFIX|KOREAN_KEYLAYOUT_IDS|PrefetchKoreanInputSourceOptions|TerminalKoreanWonInputAction|TerminalKoreanWonInputEvent|TerminalKoreanWonInputOptions|_resetKoreanInputSourceForTests|_setKoreanInputSourceForTests|getTerminalKoreanWonSearchEntries|isKoreanInputSourceActive|isKoreanInputSourceId|isPlainBackquoteKeystroke|prefetchKoreanInputSource|refreshInputSourceId|resolveTerminalKoreanWonInput|runInitialProbe|stopKoreanInputSourcePrefetch)$'
+    - kind: property_identifier
+      regex: '^(INITIAL_PROBE_BACKOFF_MS|INPUT_TOGGLE_KEY_CODES|KEYBOARD_ACTIVITY_REFRESH_COOLDOWN_MS|KOREAN_INPUT_METHOD_ID_PREFIX|KOREAN_KEYLAYOUT_IDS|PrefetchKoreanInputSourceOptions|TerminalKoreanWonInputAction|TerminalKoreanWonInputEvent|TerminalKoreanWonInputOptions|_resetKoreanInputSourceForTests|_setKoreanInputSourceForTests|getTerminalKoreanWonSearchEntries|isKoreanInputSourceActive|isKoreanInputSourceId|isPlainBackquoteKeystroke|prefetchKoreanInputSource|refreshInputSourceId|resolveTerminalKoreanWonInput|runInitialProbe|stopKoreanInputSourcePrefetch)$'
+    - kind: shorthand_property_identifier
+      regex: '^(INITIAL_PROBE_BACKOFF_MS|INPUT_TOGGLE_KEY_CODES|KEYBOARD_ACTIVITY_REFRESH_COOLDOWN_MS|KOREAN_INPUT_METHOD_ID_PREFIX|KOREAN_KEYLAYOUT_IDS|PrefetchKoreanInputSourceOptions|TerminalKoreanWonInputAction|TerminalKoreanWonInputEvent|TerminalKoreanWonInputOptions|_resetKoreanInputSourceForTests|_setKoreanInputSourceForTests|getTerminalKoreanWonSearchEntries|isKoreanInputSourceActive|isKoreanInputSourceId|isPlainBackquoteKeystroke|prefetchKoreanInputSource|refreshInputSourceId|resolveTerminalKoreanWonInput|runInitialProbe|stopKoreanInputSourcePrefetch)$'
+    - kind: shorthand_property_identifier_pattern
+      regex: '^(INITIAL_PROBE_BACKOFF_MS|INPUT_TOGGLE_KEY_CODES|KEYBOARD_ACTIVITY_REFRESH_COOLDOWN_MS|KOREAN_INPUT_METHOD_ID_PREFIX|KOREAN_KEYLAYOUT_IDS|PrefetchKoreanInputSourceOptions|TerminalKoreanWonInputAction|TerminalKoreanWonInputEvent|TerminalKoreanWonInputOptions|_resetKoreanInputSourceForTests|_setKoreanInputSourceForTests|getTerminalKoreanWonSearchEntries|isKoreanInputSourceActive|isKoreanInputSourceId|isPlainBackquoteKeystroke|prefetchKoreanInputSource|refreshInputSourceId|resolveTerminalKoreanWonInput|runInitialProbe|stopKoreanInputSourcePrefetch)$'
+    - kind: type_identifier
+      regex: '^(INITIAL_PROBE_BACKOFF_MS|INPUT_TOGGLE_KEY_CODES|KEYBOARD_ACTIVITY_REFRESH_COOLDOWN_MS|KOREAN_INPUT_METHOD_ID_PREFIX|KOREAN_KEYLAYOUT_IDS|PrefetchKoreanInputSourceOptions|TerminalKoreanWonInputAction|TerminalKoreanWonInputEvent|TerminalKoreanWonInputOptions|_resetKoreanInputSourceForTests|_setKoreanInputSourceForTests|getTerminalKoreanWonSearchEntries|isKoreanInputSourceActive|isKoreanInputSourceId|isPlainBackquoteKeystroke|prefetchKoreanInputSource|refreshInputSourceId|resolveTerminalKoreanWonInput|runInitialProbe|stopKoreanInputSourcePrefetch)$'
