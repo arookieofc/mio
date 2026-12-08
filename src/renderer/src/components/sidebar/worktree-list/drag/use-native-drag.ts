@@ -1,4 +1,4 @@
-import { getWorktreeReorderDropPoint } from './worktree-lineage-drag-drop'
+import { commitSidebarNativeDrop } from './sidebar-drop-commit'
 import {
   uniqueDraggedIds,
   uniqueDraggedKeys,
@@ -7,18 +7,16 @@ import {
 import { useCallback } from 'react'
 import type React from 'react'
 import { getWorkspaceKanbanSidebarDropTarget } from '../../workspace-board/drag/workspace-kanban-sidebar-drop'
-import { getFullDropIndexForWorktreeDragUnit } from './worktree-drag-units'
 import { getWorktreeSidebarDragGrab } from './worktree-sidebar-drag-geometry'
 import { getPointerDropStatusTarget } from './status-target'
 import type { WorktreeDropCommitContext } from './drop-commit-context'
 import type { WorktreeDragRuntime } from './use-runtime'
 import type { WorktreeDragSession } from './use-session'
-import { useWorktreeNativeDragAutoscroll } from './use-native-autoscroll'
+import { useWorktreeDragAutoscroll } from './use-worktree-drag-autoscroll'
 import {
   applyWorktreeDropPreview,
   clearWorktreeDropPreview,
-  EMPTY_WORKTREE_DRAG_PREVIEW_OFFSETS,
-  NO_WORKTREE_SIDEBAR_DROP_TARGET
+  EMPTY_WORKTREE_DRAG_PREVIEW_OFFSETS
 } from './row-state'
 
 export function useWorktreeNativeDrag(args: {
@@ -36,7 +34,7 @@ export function useWorktreeNativeDrag(args: {
     setNativeLineageDropTargetIdentity
   } = runtime
 
-  const startWorktreeNativeAutoscroll = useWorktreeNativeDragAutoscroll({
+  const startWorktreeNativeAutoscroll = useWorktreeDragAutoscroll({
     ctx,
     session,
     runtime,
@@ -185,75 +183,14 @@ export function useWorktreeNativeDrag(args: {
         return
       }
 
-      const container = scrollRef.current
-      const target = ctx.getEligibleLineageDropTarget(
-        container
-          ? getPointerDropStatusTarget({
-              container,
-              x: event.clientX,
-              y: event.clientY
-            })
-          : NO_WORKTREE_SIDEBAR_DROP_TARGET,
-        dragSession.pickedCopies
-      )
-
-      if (target.lineageParentIdentity) {
-        event.preventDefault()
-        event.stopPropagation()
-        ctx.commitWorktreeLineageParentDrop(dragSession.pickedCopies, target.lineageParentIdentity)
-        clearWorktreeDrag()
-        return
-      }
-
-      const drop = ctx.computeWorktreeDrop(event.clientY)
-      if (!drop) {
-        const statusDrop = target.status
-          ? ctx.computeWorktreeStatusDrop({
-              pointerY: event.clientY,
-              status: target.status,
-              draggedKeys: dragSession.reorderDraggedKeys
-            })
-          : null
-        if (target.status && statusDrop) {
-          event.preventDefault()
-          event.stopPropagation()
-          ctx.onMoveWorktreesToStatusAtIndex({
-            worktreeIds: dragSession.reorderDraggedIds,
-            status: target.status,
-            dropIndex: statusDrop.dropIndex,
-            groups: ctx.getWorktreeDragGroups()
-          })
-          clearWorktreeDrag()
-          return
-        }
-        clearWorktreeDrag()
-        return
-      }
-      event.preventDefault()
-      const rawDropPoint = getWorktreeReorderDropPoint(event, drop, ctx.scrollRef.current)
-      const dropPoint =
-        ctx.captureFolderRetention?.(
-          rawDropPoint,
-          dragSession.pickedCopies,
-          dragSession.sourceGroupKey
-        ) ?? rawDropPoint
-      ctx.onReorderWorktrees({
-        groups: ctx.getWorktreeDragGroups(),
-        sourceGroupKey: dragSession.sourceGroupKey,
-        draggedKeys: dragSession.reorderDraggedKeys,
-        dropIndex: getFullDropIndexForWorktreeDragUnit({
-          groups: ctx.getWorktreeDragUnitGroups(),
-          sourceGroupKey: dragSession.sourceGroupKey,
-          dropIndex: drop.dropIndex
-        })
+      commitSidebarNativeDrop({
+        ctx,
+        event,
+        drag: dragSession,
+        container: scrollRef.current,
+        clearWorktreeDrag,
+        stopReorderPropagation: false
       })
-      ctx.clearReorderedWorktreeParents({
-        draggedIds: dragSession.draggedIds,
-        sourceGroupKey: dragSession.sourceGroupKey,
-        pickedCopies: dragSession.pickedCopies,
-        dropPoint
-      })
-      clearWorktreeDrag()
     },
     [clearWorktreeDrag, ctx, scrollRef, session]
   )

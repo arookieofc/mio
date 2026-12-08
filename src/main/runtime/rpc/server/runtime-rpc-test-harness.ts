@@ -34,17 +34,3 @@ export function withCurrentOrchestrationContract(
     ? { ...request, orchestrationContractVersion: ORCHESTRATION_CONTRACT_VERSION }
     : request
 }
-
-export function sleep(ms: number): Promise<void> {
-  return new Promise((resolve) => setTimeout(resolve, ms))
-}
-
-export async function waitFor(predicate: () => boolean, timeoutMs = 2_000): Promise<void> {
-  const start = Date.now()
-  while (!predicate()) {
-    if (Date.now() - start > timeoutMs) {
-      throw new Error('timed out waiting for condition')
-    }
-    await sleep(20)
-  }
-}

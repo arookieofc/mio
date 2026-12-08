@@ -3,7 +3,7 @@ import { fetchActiveClaudeRateLimits } from '../providers/claude/claude-active-u
 import { fetchCodexRateLimits } from '../providers/codex/codex-fetcher'
 import { fetchGrokRateLimits } from '../providers/grok/grok-fetcher'
 import { readGrokAuthSession } from '../providers/grok/grok-auth'
-import type { ProviderRateLimits } from '../../../shared/agent-usage/rate-limits/rate-limit-types'
+import { providerFetchError } from './service-sibling-provider-result'
 
 export abstract class RateLimitServiceProviderCycles extends RateLimitServiceFullCycleApplication {
   protected async runFetchCodexOnlyCycle(signal: AbortSignal): Promise<void> {
@@ -44,14 +44,7 @@ export abstract class RateLimitServiceProviderCycles extends RateLimitServiceFul
             networkProxySettings: this.networkProxySettingsResolver?.(),
             signal
           })
-    ).catch((err): ProviderRateLimits => ({
-      provider: 'codex',
-      session: null,
-      weekly: null,
-      updatedAt: Date.now(),
-      error: err instanceof Error ? err.message : 'Unknown error',
-      status: 'error'
-    }))
+    ).catch((err) => providerFetchError('codex', err))
 
     if (signal.aborted) {
       return
@@ -118,14 +111,7 @@ export abstract class RateLimitServiceProviderCycles extends RateLimitServiceFul
       allowUsagePanelSupplement: this.shouldAllowClaudeUsagePanelSupplement(),
       networkProxySettings: this.networkProxySettingsResolver?.(),
       signal: this.claudeUsageFetchSignal(signal)
-    }).catch((err): ProviderRateLimits => ({
-      provider: 'claude',
-      session: null,
-      weekly: null,
-      updatedAt: Date.now(),
-      error: err instanceof Error ? err.message : 'Unknown error',
-      status: 'error'
-    }))
+    }).catch((err) => providerFetchError('claude', err))
 
     if (signal.aborted) {
       return
@@ -170,14 +156,7 @@ export abstract class RateLimitServiceProviderCycles extends RateLimitServiceFul
     const grok = await fetchGrokRateLimits({
       signal,
       authReadResult: grokAuthReadResult
-    }).catch((err): ProviderRateLimits => ({
-      provider: 'grok',
-      session: null,
-      weekly: null,
-      updatedAt: Date.now(),
-      error: err instanceof Error ? err.message : 'Unknown error',
-      status: 'error'
-    }))
+    }).catch((err) => providerFetchError('grok', err))
 
     if (signal.aborted) {
       return

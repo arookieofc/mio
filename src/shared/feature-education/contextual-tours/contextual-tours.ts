@@ -305,3 +305,14 @@ export function normalizeContextualTourIds(value: unknown): ContextualTourId[] {
   }
   return [...seen]
 }
+
+export function mergeContextualTourSeenIds(
+  current: unknown,
+  incoming: unknown
+): ContextualTourId[] {
+  const merged = new Set<ContextualTourId>(normalizeContextualTourIds(current))
+  for (const id of normalizeContextualTourIds(incoming)) {
+    merged.add(id)
+  }
+  return [...merged]
+}

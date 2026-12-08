@@ -1,9 +1,11 @@
+// @protected-copy scope=file
 import type {
   BrowserCertificateFailure,
   BrowserCertificateProceedFailureReason,
   BrowserLoadError
 } from '../workspaces/browser-workspace-types'
 import { normalizeCertificateError } from './browser-certificate-errors'
+import type { CopyTranslate } from '../../i18n/english-translate'
 
 /** The host's certificate challenge when it is the one this failure shows and can be proceeded past; desktop and phone share the rule. */
 export function matchBrowserCertificateFailure(args: {
@@ -50,6 +52,40 @@ export function browserCertificateFailureReason(
       : code === -202
         ? 'authority-invalid'
         : 'unverified'
+}
+
+export function formatBrowserCertificateFailure(
+  code: number,
+  host: string,
+  t: CopyTranslate
+): string {
+  const reason = browserCertificateFailureReason(code)
+  if (reason === 'name-mismatch') {
+    return t(
+      'browser.loadFailure.certificateNameMismatch',
+      "The certificate doesn't match {{value0}}.",
+      { value0: host }
+    )
+  }
+  if (reason === 'date-invalid') {
+    return t(
+      'browser.loadFailure.certificateDateInvalid',
+      "The certificate for {{value0}} isn't valid at the current date and time.",
+      { value0: host }
+    )
+  }
+  if (reason === 'authority-invalid') {
+    return t(
+      'browser.loadFailure.certificateAuthorityInvalid',
+      "Mio doesn't trust the authority that issued the certificate for {{value0}}.",
+      { value0: host }
+    )
+  }
+  return t(
+    'browser.loadFailure.certificateVerificationFailed',
+    "Mio couldn't verify the certificate for {{value0}}.",
+    { value0: host }
+  )
 }
 
 /** Chromium can replace the certificate code with -1 after the host captured the exact challenge; show the challenge's. */

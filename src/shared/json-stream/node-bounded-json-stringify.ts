@@ -8,22 +8,16 @@ export class JsonStringifyByteLimitError extends Error {
   }
 }
 
-function jsonStringBytes(value: string): number {
-  let bytes = 2
+/** UTF-8 bytes inside a JSON string's quotes, including escapes. */
+export function jsonStringContentBytes(value: string): number {
+  let bytes = 0
   for (let index = 0; index < value.length; index += 1) {
     const code = value.charCodeAt(index)
-    if (
-      code === 0x22 ||
-      code === 0x5c ||
-      code === 0x08 ||
-      code === 0x09 ||
-      code === 0x0a ||
-      code === 0x0c ||
-      code === 0x0d
-    ) {
+    if (code === 0x22 || code === 0x5c) {
       bytes += 2
     } else if (code < 0x20) {
-      bytes += 6
+      bytes +=
+        code === 0x08 || code === 0x09 || code === 0x0a || code === 0x0c || code === 0x0d ? 2 : 6
     } else if (code <= 0x7f) {
       bytes += 1
     } else if (code <= 0x7ff) {
@@ -43,6 +37,10 @@ function jsonStringBytes(value: string): number {
     }
   }
   return bytes
+}
+
+function jsonStringBytes(value: string): number {
+  return jsonStringContentBytes(value) + 2
 }
 
 function normalizedJsonValue(value: unknown, container: unknown): unknown {

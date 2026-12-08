@@ -1,4 +1,5 @@
 import { TERMINAL_HTTP_URL_MAX_LENGTH } from './terminal-http-link-limits'
+import { isAsciiWordCode } from './terminal-http-url-extraction'
 import { translateLineWithColumns, type WrappedLogicalLine } from './wrapped-terminal-link-ranges'
 import type { TerminalLinkBuffer, TerminalLinkBufferLine } from './terminal-link-buffer'
 
@@ -56,15 +57,6 @@ function firstCellWidth(row: TrimmedTranslatedLine, padding: number): number {
   }
   const nextColumn = row.columns.find((column) => column > firstColumn)
   return nextColumn === undefined ? 0 : nextColumn - firstColumn
-}
-
-function isAsciiWordCode(code: number): boolean {
-  return (
-    (code >= 48 && code <= 57) ||
-    (code >= 65 && code <= 90) ||
-    code === 95 ||
-    (code >= 97 && code <= 122)
-  )
 }
 
 function findHttpSchemeIndex(text: string): number {

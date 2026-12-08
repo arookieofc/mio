@@ -1,7 +1,12 @@
 import {
+  addUsagePriceEstimate,
+  addUsageTotals,
   buildUsageDailyPoints,
   buildUsageTopKeys,
-  countUsageBreakdownSessions
+  countUsageBreakdownSessions,
+  emptyUsagePriceEstimate,
+  emptyUsageTotals,
+  usageLocationsInScope
 } from '../usage/rollups/usage-token-rollups'
 import type {
   CodexUsageBreakdownKind,
@@ -13,43 +18,27 @@ import type {
 } from '../../shared/agent-usage/analytics/codex-usage-types'
 import type { CodexLongContextTokens, CodexUsagePersistedState } from './types'
 import { estimateCostUsd } from './codex-usage-cost-estimate'
+import { getScopedSessionModels } from './codex-usage-scope-filters'
 import {
-  getFilteredDaily,
-  getFilteredSessions,
-  getScopedSessionModels
-} from './codex-usage-scope-filters'
+  filterUsageDaily,
+  filterUsageSessions
+} from '../usage/reporting/range-query/usage-scope-filters'
 
 export function buildSummary(
   state: CodexUsagePersistedState,
   scope: CodexUsageScope,
   range: CodexUsageRange
 ): CodexUsageSummary {
-  const filteredDaily = getFilteredDaily(state, scope, range)
-  const filteredSessions = getFilteredSessions(state, scope, range)
+  const filteredDaily = filterUsageDaily(state.dailyAggregates, scope, range)
+  const filteredSessions = filterUsageSessions(state.sessions, scope, range)
 
-  let inputTokens = 0
-  let cachedInputTokens = 0
-  let outputTokens = 0
-  let reasoningOutputTokens = 0
-  let totalTokens = 0
+  const totals = emptyUsageTotals()
   let events = 0
-  let estimatedCostUsd = 0
-  let hasAnyBillableCost = false
-  let hasUnpricedModels = false
+  const pricing = emptyUsagePriceEstimate()
   for (const row of filteredDaily) {
-    inputTokens += row.inputTokens
-    cachedInputTokens += row.cachedInputTokens
-    outputTokens += row.outputTokens
-    reasoningOutputTokens += row.reasoningOutputTokens
-    totalTokens += row.totalTokens
+    addUsageTotals(totals, row)
     events += row.eventCount
-    const cost = estimateCostUsd(row.model, row)
-    if (cost !== null) {
-      hasAnyBillableCost = true
-      estimatedCostUsd += cost
-    } else if (row.model !== null) {
-      hasUnpricedModels = true
-    }
+    addUsagePriceEstimate(pricing, row.model, estimateCostUsd(row.model, row))
   }
 
   const { topModel, topProject } = buildUsageTopKeys(filteredDaily, (row) => row.totalTokens)
@@ -59,13 +48,8 @@ export function buildSummary(
     range,
     sessions: filteredSessions.length,
     events,
-    inputTokens,
-    cachedInputTokens,
-    outputTokens,
-    reasoningOutputTokens,
-    totalTokens,
-    estimatedCostUsd: hasAnyBillableCost ? estimatedCostUsd : null,
-    hasUnpricedModels,
+    ...totals,
+    ...pricing,
     topModel,
     topProject,
     hasAnyCodexData: filteredSessions.length > 0 || filteredDaily.length > 0
@@ -77,7 +61,7 @@ export function buildDaily(
   scope: CodexUsageScope,
   range: CodexUsageRange
 ): CodexUsageDailyPoint[] {
-  return buildUsageDailyPoints(getFilteredDaily(state, scope, range))
+  return buildUsageDailyPoints(filterUsageDaily(state.dailyAggregates, scope, range))
 }
 
 export function buildBreakdown(
@@ -89,11 +73,11 @@ export function buildBreakdown(
   const rows = new Map<string, CodexUsageBreakdownRow>()
   // Keep billing-only long-context counts out of renderer-facing rows.
   const longContextByKey = new Map<string, CodexLongContextTokens>()
-  const filteredDaily = getFilteredDaily(state, scope, range)
+  const filteredDaily = filterUsageDaily(state.dailyAggregates, scope, range)
   if (filteredDaily.length === 0) {
     return []
   }
-  const filteredSessions = getFilteredSessions(state, scope, range)
+  const filteredSessions = filterUsageSessions(state.sessions, scope, range)
 
   for (const daily of filteredDaily) {
     const key = kind === 'model' ? (daily.model ?? 'unknown') : daily.projectKey
@@ -103,20 +87,12 @@ export function buildBreakdown(
       label,
       sessions: 0,
       events: 0,
-      inputTokens: 0,
-      cachedInputTokens: 0,
-      outputTokens: 0,
-      reasoningOutputTokens: 0,
-      totalTokens: 0,
+      ...emptyUsageTotals(),
       estimatedCostUsd: null,
       hasInferredPricing: false
     }
     existing.events += daily.eventCount
-    existing.inputTokens += daily.inputTokens
-    existing.cachedInputTokens += daily.cachedInputTokens
-    existing.outputTokens += daily.outputTokens
-    existing.reasoningOutputTokens += daily.reasoningOutputTokens
-    existing.totalTokens += daily.totalTokens
+    addUsageTotals(existing, daily)
     existing.hasInferredPricing ||= daily.hasInferredPricing
     rows.set(key, existing)
     const longContext = longContextByKey.get(key) ?? {
@@ -136,9 +112,7 @@ export function buildBreakdown(
     (session) =>
       kind === 'model'
         ? getScopedSessionModels(session, scope).map((entry) => entry.modelKey)
-        : session.locationBreakdown
-            .filter((entry) => scope === 'all' || entry.worktreeId !== null)
-            .map((entry) => entry.locationKey),
+        : usageLocationsInScope(session.locationBreakdown, scope).map((entry) => entry.locationKey),
     true
   )
 

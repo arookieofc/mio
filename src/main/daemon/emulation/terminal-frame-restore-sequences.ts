@@ -8,6 +8,7 @@ import {
 } from '../../../shared/terminal/replay/terminal-serialize-absolute-cursor'
 
 import type { TerminalModes } from '../protocol/terminal-modes'
+import { buildMouseModeRestoreSequences } from './terminal-mode-rehydrate-sequences'
 
 export function buildFrameRestoreSnapshotFields(
   serializer: SerializeAddon,
@@ -55,27 +56,7 @@ function buildTerminalFrameRestoreSequences(
   if (!terminalModes.wraparoundMode) {
     seqs.push('\x1b[?7l')
   }
-  switch (modes.mouseTracking ? (modes.mouseTrackingMode ?? 'vt200') : 'none') {
-    case 'x10':
-      seqs.push('\x1b[?9h')
-      break
-    case 'vt200':
-      seqs.push('\x1b[?1000h')
-      break
-    case 'drag':
-      seqs.push('\x1b[?1002h')
-      break
-    case 'any':
-      seqs.push('\x1b[?1003h')
-      break
-    case 'none':
-      break
-  }
-  if (modes.sgrMousePixelsMode) {
-    seqs.push('\x1b[?1016h')
-  } else if (modes.sgrMouseMode) {
-    seqs.push('\x1b[?1006h')
-  }
+  seqs.push(buildMouseModeRestoreSequences(modes))
   if (!terminalModes.showCursor) {
     seqs.push('\x1b[?25l')
   }

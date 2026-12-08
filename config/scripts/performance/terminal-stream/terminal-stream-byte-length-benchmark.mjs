@@ -1,34 +1,13 @@
 #!/usr/bin/env node
 // Measure production batcher/snapshot byte budgets; assert Buffer.byteLength branch use per fixture so implementation drift cannot preserve stale wins.
-import { spawnSync } from 'node:child_process'
 import { performance } from 'node:perf_hooks'
 import fs from 'node:fs'
-import nodeModule from 'node:module'
 import path from 'node:path'
 import process from 'node:process'
-import { fileURLToPath } from 'node:url'
+import { medianBenchmarkSamples as median } from '../measurement/benchmark-sample-summary.mjs'
+import { registerBenchmarkTypeScriptImports } from '../measurement/benchmark-typescript-imports.mjs'
 
-if (!process.execArgv.includes('--experimental-transform-types')) {
-  const result = spawnSync(
-    process.execPath,
-    ['--experimental-transform-types', '--no-warnings', import.meta.filename],
-    { stdio: 'inherit' }
-  )
-  process.exit(result.status ?? 1)
-}
-
-// The app's TS sources import siblings without an extension; Node's ESM resolver needs it.
-nodeModule.registerHooks({
-  resolve(specifier, context, nextResolve) {
-    if (specifier.startsWith('.') && !/\.[cm]?[jt]s$/.test(specifier) && context.parentURL) {
-      const candidate = new URL(`${specifier}.ts`, context.parentURL)
-      if (fs.existsSync(fileURLToPath(candidate))) {
-        return { url: candidate.href, shortCircuit: true }
-      }
-    }
-    return nextResolve(specifier, context)
-  }
-})
+registerBenchmarkTypeScriptImports(import.meta.filename)
 
 const ROOT = path.resolve(import.meta.dirname, '../../../..')
 const ITERATIONS = Number(process.env.MIO_BYTE_LENGTH_BENCH_ITERATIONS ?? '61')
@@ -168,12 +147,6 @@ function makeEarlyTripText(byteBudget, sampleId) {
   const marker = String.fromCharCode(0x4e00 + (sampleId % 4096))
   const prefix = `${marker}${'走'.repeat(tripUnits - 1)}`
   return `${prefix}${'a'.repeat(byteBudget - tripUnits)}`
-}
-
-function median(samples) {
-  const sorted = [...samples].sort((a, b) => a - b)
-  const middle = Math.floor(sorted.length / 2)
-  return sorted.length % 2 === 0 ? (sorted[middle - 1] + sorted[middle]) / 2 : sorted[middle]
 }
 
 function consume(value) {

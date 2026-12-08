@@ -34,15 +34,3 @@ export function createTestStore() {
       }) as unknown as AppState
   )
 }
-
-export function runtimeStatuses(capabilities: string[]): AppState['runtimeStatusByEnvironmentId'] {
-  return new Map([
-    [
-      'env-1',
-      {
-        status: { capabilities },
-        checkedAt: 1
-      }
-    ]
-  ]) as AppState['runtimeStatusByEnvironmentId']
-}

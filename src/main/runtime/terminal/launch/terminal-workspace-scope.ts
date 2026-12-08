@@ -27,6 +27,7 @@ import {
 import type { FolderWorkspace } from '../../../../shared/folder-workspaces/folder-workspace-types'
 import { launchTargetGitSelector } from '../../workspaces/catalog/launch-target-git-selector'
 import type { ResolvedWorktree } from '../../workspaces/catalog/runtime-worktree-path-identity'
+import { resolvedWorktreeWithoutLineage } from '../../workspaces/catalog/resolved-worktree-row'
 import type { Worktree } from '../../../../shared/worktree/types'
 import { folderWorkspaceToWorktree } from '../../../../shared/folder-workspaces/folder-workspace-worktree'
 import type { TerminalWorkspaceLaunchScope } from '../../orchestration/terminal-authority/structured-sessions/runtime-legacy-worker-terminal-recovery-types'
@@ -56,23 +57,6 @@ export type TerminalWorkspaceCreationEvidence = [
   resolvedWorktree?: ResolvedWorktree,
   resolvedFolder?: FolderWorkspace
 ]
-
-// Why: folder and floating workspaces have no worktree row, so no parent, children or lineage.
-function withoutWorktreeLineage(worktree: Worktree): ResolvedWorktree {
-  return {
-    ...worktree,
-    parentWorktreeId: null,
-    childWorktreeIds: [],
-    lineage: null,
-    git: {
-      path: worktree.path,
-      head: worktree.head,
-      branch: worktree.branch,
-      isBare: worktree.isBare,
-      isMainWorktree: worktree.isMainWorktree
-    }
-  }
-}
 
 export abstract class MioRuntimeWithResolveBrowserNetworkExecutionHostForWorktree extends MioRuntimeWithBrowserWorkspaceRouting {
   protected resolveBrowserNetworkExecutionHostForWorktree(worktree?: {
@@ -120,11 +104,11 @@ export abstract class MioRuntimeWithResolveBrowserNetworkExecutionHostForWorktre
   }
 
   protected floatingWorkspaceToResolvedWorktree(path: string): ResolvedWorktree {
-    return withoutWorktreeLineage(floatingWorkspaceToWorktree(path))
+    return resolvedWorktreeWithoutLineage(floatingWorkspaceToWorktree(path))
   }
 
   protected folderWorkspaceToResolvedWorktree(folderWorkspace: FolderWorkspace): ResolvedWorktree {
-    return withoutWorktreeLineage(folderWorkspaceToWorktree(folderWorkspace))
+    return resolvedWorktreeWithoutLineage(folderWorkspaceToWorktree(folderWorkspace))
   }
 
   resolveWorkspaceTerminalStartupCwd(

@@ -32,12 +32,6 @@ function getDeleteStateTargetKey(
     : getWorktreeDeleteStateKey(state, target.id, target.hostId)
 }
 
-function getDeleteStateTargetHostId(
-  target: string | WorktreeDeleteStateTarget
-): ExecutionHostId | undefined {
-  return typeof target === 'string' ? undefined : target.hostId
-}
-
 export function removeDeleteStatesForWorktreeIds(
   states: Readonly<Record<string, WorktreeDeleteState>>,
   worktreeIds: ReadonlySet<string>
@@ -57,9 +51,9 @@ export function removeDeleteStatesForWorktreeIds(
   }
   return next
 }
-export function createMarkWorktreesDeleting(
+export function createMarkWorktreesForDeletion(
   set: WorktreeSliceSet,
-  _get: WorktreeSliceGet
+  phase: NonNullable<WorktreeDeleteState['phase']>
 ): WorktreeSlice['markWorktreesDeleting'] {
   return (worktrees) => {
     if (worktrees.length === 0) {
@@ -71,12 +65,12 @@ export function createMarkWorktreesDeleting(
       for (const [key, target] of new Map(
         worktrees.map((item) => [getDeleteStateTargetKey(s, item), item])
       )) {
-        const executionHostId = getDeleteStateTargetHostId(target)
+        const executionHostId = typeof target === 'string' ? undefined : target.hostId
         const current = nextDeleteState[key]
-        // Phase-aware: a queued row must still be promoted to deleting.
+        // A start promotes queued rows, but queueing never moves an active deletion back.
         if (
           current?.isDeleting &&
-          current.phase === 'deleting' &&
+          (phase === 'queued' || current.phase === phase) &&
           current.error === null &&
           !current.canForceDelete
         ) {
@@ -84,41 +78,7 @@ export function createMarkWorktreesDeleting(
         }
         nextDeleteState[key] = {
           isDeleting: true,
-          phase: 'deleting',
-          ...(executionHostId ? { executionHostId } : {}),
-          error: null,
-          canForceDelete: false,
-          forceDeleteReason: null
-        }
-        changed = true
-      }
-      return changed ? { deleteStateByWorktreeId: nextDeleteState } : s
-    })
-  }
-}
-
-export function createMarkWorktreesQueuedForDeletion(
-  set: WorktreeSliceSet,
-  _get: WorktreeSliceGet
-): WorktreeSlice['markWorktreesQueuedForDeletion'] {
-  return (worktrees) => {
-    if (worktrees.length === 0) {
-      return
-    }
-    set((s) => {
-      const nextDeleteState = { ...s.deleteStateByWorktreeId }
-      let changed = false
-      for (const [key, target] of new Map(
-        worktrees.map((item) => [getDeleteStateTargetKey(s, item), item])
-      )) {
-        const executionHostId = getDeleteStateTargetHostId(target)
-        const current = nextDeleteState[key]
-        if (current?.isDeleting && current.error === null && !current.canForceDelete) {
-          continue
-        }
-        nextDeleteState[key] = {
-          isDeleting: true,
-          phase: 'queued',
+          phase,
           ...(executionHostId ? { executionHostId } : {}),
           error: null,
           canForceDelete: false,

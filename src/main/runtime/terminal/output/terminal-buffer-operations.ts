@@ -6,7 +6,7 @@ import type {
 } from '../records/runtime-terminal-state-records'
 import type { MioRuntimeWithSerializeTerminalBufferFromAvailableState } from './terminal-buffer-selection'
 import { MioRuntimeWithNotifyRemoteTerminalViewPresenceChanged } from '../layout/terminal-view-presence'
-import type { TerminalOscLinkRange } from '../../../../shared/terminal/links/terminal-osc-link-ranges'
+import type { TerminalBufferSnapshot as SerializedTerminalBufferSnapshot } from '../../../../shared/terminal/replay/terminal-buffer-snapshot'
 import {
   applyRestoredTerminalTailSeed,
   buildRestoredTerminalTailSeed,
@@ -24,23 +24,6 @@ import {
 } from '../input/terminal-command-paint-record'
 import type { RuledScreen } from '../wait/screen-input-veto'
 import type { AgentStatus } from '../../../../shared/agent-status/title/agent-title-core'
-
-type SerializedTerminalBufferSnapshot = {
-  data: string
-  frameRestoreAnsi?: string
-  cols: number
-  rows: number
-  seq?: number
-  cwd?: string | null
-  lastTitle?: string
-  source?: 'headless' | 'renderer'
-  oscLinks?: TerminalOscLinkRange[]
-  alternateScreen?: boolean
-  scrollbackAnsi?: string
-  pendingEscapeTailAnsi?: string
-  kittyKeyboardFlags?: number
-  terminalOwner?: 'shell'
-}
 
 export abstract class MioRuntimeWithSerializeMainTerminalBuffer extends MioRuntimeWithNotifyRemoteTerminalViewPresenceChanged {
   protected abstract readCaughtUpRuledScreen(ptyId: string): RuledScreen | null

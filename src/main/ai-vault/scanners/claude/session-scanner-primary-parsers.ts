@@ -1,14 +1,10 @@
-import { openTranscriptReadStream } from '../../../native-chat/transcript-filesystem/wsl-transcript-fs-access'
-import { createInterface } from 'node:readline'
 import type { AiVaultSession } from '../../../../shared/ai-vault/contracts/ai-vault-types'
-import {
-  LOCAL_EXECUTION_HOST_ID,
-  type ExecutionHostId
-} from '../../../../shared/execution-host/execution-host'
+import { LOCAL_EXECUTION_HOST_ID } from '../../../../shared/execution-host/execution-host'
 import { isKnownHarnessInjectedUserTurnText } from '../../../../shared/agent-session/journal/harness-injected-user-turns'
 import { normalizePromptField } from '../../../../shared/agent-status/contracts/agent-status-field-normalization'
 import type {
   FileWithMtime,
+  ResumableParseFinalizeOptions,
   ResumableSessionParseState,
   SessionAccumulator
 } from '../../session-scanner-types'
@@ -32,12 +28,7 @@ import {
 } from '../../parsing/session-scanner-text-normalization'
 import { extractString } from '../../../../shared/text/trimmed-string'
 import { readJsonObjectMembers } from '../../parsing/session-json-object'
-
-type ParserSessionOptions = {
-  signal?: AbortSignal
-  executionHostId?: ExecutionHostId
-  executionHostPlatform?: NodeJS.Platform | null
-}
+import { foldSessionTranscriptFile } from '../../parsing/session-transcript-file-fold'
 
 export type ClaudeSessionParseState = {
   accumulator: SessionAccumulator
@@ -211,7 +202,7 @@ export function consumeClaudeSessionRecord(
 export async function finalizeClaudeSessionParseState(
   state: ClaudeSessionParseState,
   platform: NodeJS.Platform,
-  options: ParserSessionOptions = {}
+  options: ResumableParseFinalizeOptions = {}
 ): Promise<AiVaultSession | null> {
   // Detach previews so later appends cannot mutate a published session.
   const snapshot = cloneClaudeSessionParseState(state)
@@ -258,23 +249,7 @@ export async function parseClaudeSessionFile(
   platform: NodeJS.Platform = process.platform,
   messages?: TranscriptMessageSink
 ): Promise<AiVaultSession | null> {
-  const lines = createInterface({
-    input: openTranscriptReadStream(file.path, { encoding: 'utf-8' }, 'scan'),
-    crlfDelay: Infinity
-  })
-  return parseClaudeSessionLines({ file, lines, platform, messages })
-}
-
-async function parseClaudeSessionLines(args: {
-  file: FileWithMtime
-  lines: AsyncIterable<string> | Iterable<string>
-  platform: NodeJS.Platform
-  options?: ParserSessionOptions
-  messages?: TranscriptMessageSink
-}): Promise<AiVaultSession | null> {
-  const state = createClaudeSessionParseState(args.file, args.messages)
-  for await (const line of args.lines) {
-    consumeClaudeSessionLine(state, line)
-  }
-  return finalizeClaudeSessionParseState(state, args.platform, args.options)
+  return foldSessionTranscriptFile(file.path, platform, () =>
+    createClaudeSessionResumeState(file, messages)
+  )
 }

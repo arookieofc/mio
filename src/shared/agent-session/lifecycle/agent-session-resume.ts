@@ -205,33 +205,23 @@ export function extractAgentProviderSession(
     case 'qwen-code':
     case 'qoder':
     case 'codebuddy':
+    case 'muse':
     case 'claude':
     case 'codex': {
       const id = readSessionId(payload, ['session_id'])
       return id ? withTranscriptPath({ key: 'session_id', id }, payload) : null
     }
     case 'droid':
-    // Why: Kimi Code posts a Claude-shaped `session_id` (e.g. session_<uuid>).
-    // falls through
-    case 'kimi': {
-      const id = readSessionId(payload, ['session_id'])
-      return id ? { key: 'session_id', id } : null
-    }
-    case 'muse': {
-      const id = readSessionId(payload, ['session_id'])
-      return id ? withTranscriptPath({ key: 'session_id', id }, payload) : null
-    }
-    // ZCode deletes its per-invocation transcript_path temp file when the hook returns; only its ID is durable.
-    case 'zcode': {
-      const id = readSessionId(payload, ['session_id'])
-      return id ? { key: 'session_id', id } : null
-    }
-    // DSH's bridge has no persistence artifact and sends an empty transcript_path; retain its session ID only.
-    // Kiro also reports no transcript path; its ID feeds --resume-id.
-    // Hermes' managed plugin posts the live session_id on every hook; `hermes --resume` takes it.
+    case 'kimi':
+    case 'zcode':
     case 'hermes':
     case 'kiro':
     case 'dsh': {
+      // Why: Kimi Code posts a Claude-shaped `session_id` (e.g. session_<uuid>).
+      // ZCode deletes its per-invocation transcript_path temp file when the hook returns; only its ID is durable.
+      // DSH's bridge has no persistence artifact and sends an empty transcript_path; retain its session ID only.
+      // Kiro also reports no transcript path; its ID feeds --resume-id.
+      // Hermes' managed plugin posts the live session_id on every hook; `hermes --resume` takes it.
       const id = readSessionId(payload, ['session_id'])
       return id ? { key: 'session_id', id } : null
     }
@@ -257,11 +247,11 @@ export function extractAgentProviderSession(
       const id = readSessionId(payload, ['sessionId', 'session_id'])
       return id ? { key: 'session_id', id } : null
     }
-    case 'devin': {
-      const id = readSessionId(payload, ['session_id', 'sessionId'])
-      return id ? { key: 'session_id', id } : null
-    }
-    case 'jcode': {
+    case 'devin':
+    case 'jcode':
+    case 'copilot': {
+      // Why: Copilot's hook `session_id` is also its `~/.copilot/session-state/<id>/`
+      // directory name, so the same id is the CLI's resume locator.
       const id = readSessionId(payload, ['session_id', 'sessionId'])
       return id ? { key: 'session_id', id } : null
     }
@@ -269,12 +259,6 @@ export function extractAgentProviderSession(
     case 'omp': {
       const id = readSessionId(payload, ['session_id'])
       return id ? withTranscriptPath({ key: 'session_id', id }, payload, ['session_file']) : null
-    }
-    // Why: Copilot's hook `session_id` is also its `~/.copilot/session-state/<id>/`
-    // directory name, so the same id is the CLI's resume locator.
-    case 'copilot': {
-      const id = readSessionId(payload, ['session_id', 'sessionId'])
-      return id ? { key: 'session_id', id } : null
     }
     case 'cursor': {
       const id = readSessionId(payload, ['conversation_id'])

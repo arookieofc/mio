@@ -193,11 +193,7 @@ export function normalizeMuseEvent(
       resetOnNewTurn: isNewTurnEvent('muse', eventName)
     }),
     agentType: 'muse',
-    toolName: snapshot.toolName,
-    toolInput: snapshot.toolInput,
-    interactivePrompt: snapshot.interactivePrompt,
-    lastAssistantMessage: snapshot.lastAssistantMessage,
-    lastAssistantMessageIsToolOutput: snapshot.lastAssistantMessageIsToolOutput,
+    ...snapshot,
     interrupted,
     // Published only while held, so unheld rows keep their existing interrupt handling.
     ...(heldOpen ? { mainAgent: pane.mainAgent } : {})

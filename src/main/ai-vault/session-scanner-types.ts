@@ -129,11 +129,12 @@ export type SessionParseResult = {
   issue: AiVaultScanIssue | null
 }
 
-export type ResumableParseFinalizeOptions = {
-  signal?: AbortSignal
+export type SessionParseHostOptions = {
   executionHostId?: ExecutionHostId
   executionHostPlatform?: NodeJS.Platform | null
 }
+
+export type ResumableParseFinalizeOptions = SessionParseHostOptions & { signal?: AbortSignal }
 
 // clone() must isolate mutable fold state so failed or display-only reads cannot corrupt the cache.
 export type ResumableSessionParseState = {

@@ -1,35 +1,17 @@
-import { execFileSync } from 'node:child_process'
-import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
-import { formatReleaseTitleTimestamp } from './release-title-timestamp.mjs'
+import { readPublishedVersionsFromEnv } from './dev-channel-base-version.mjs'
 import {
-  readPublishedVersionsFromEnv,
-  resolveDevChannelBaseVersion
-} from './dev-channel-base-version.mjs'
+  createTimestampedBuildVersion,
+  formatBuildReleaseName,
+  resolveBuildContext
+} from './build-version.mjs'
 
 /** Long enough to name a feature, short enough that a picker row stays readable. */
 export const ADHOC_LABEL_MAX_LENGTH = 32
 
 // UTC seconds avoid tag collisions between concurrent branch builds; hourly runs serialize and can use minutes.
 export function createAdhocBuildVersion(baseVersion, date) {
-  const match = /^(\d+\.\d+\.\d+)(?:-[0-9A-Za-z.-]+)?$/.exec(baseVersion)
-  if (!match) {
-    throw new Error(`Package version is not valid semver: ${baseVersion}`)
-  }
-  if (!(date instanceof Date) || Number.isNaN(date.getTime())) {
-    throw new Error('Adhoc build timestamp is invalid.')
-  }
-  const pad = (value, width = 2) => String(value).padStart(width, '0')
-  const stamp = [
-    pad(date.getUTCFullYear(), 4),
-    pad(date.getUTCMonth() + 1),
-    pad(date.getUTCDate()),
-    pad(date.getUTCHours()),
-    pad(date.getUTCMinutes()),
-    pad(date.getUTCSeconds())
-  ].join('')
-  // Strip RC tail so adhoc sorts below RC/hourly/stable; routine update checks must not offer unreviewed branch builds.
-  return `${match[1]}-adhoc.${stamp}`
+  return createTimestampedBuildVersion('adhoc', baseVersion, date, true)
 }
 
 // Replace title separators/newlines from dispatch labels to prevent forged fields and broken GITHUB_OUTPUT lines.
@@ -52,20 +34,11 @@ export function normalizeAdhocLabel(label) {
 
 // Release title names the branch where hourly uses a counter, distinguishing simultaneous adhoc builds in the picker.
 export function formatAdhocReleaseName(version, label, commit, date) {
-  return [
-    version.split('-')[0],
-    normalizeAdhocLabel(label),
-    formatReleaseTitleTimestamp(date),
-    commit.slice(0, 7)
-  ].join(' • ')
+  return formatBuildReleaseName(version, normalizeAdhocLabel(label), commit, date)
 }
 
 export function getAdhocBuildIdentity(now = new Date(), label = '', publishedVersions = []) {
-  const packageJson = JSON.parse(readFileSync(resolve('package.json'), 'utf8'))
-  const commit = execFileSync('git', ['rev-parse', '--short=12', 'HEAD'], {
-    encoding: 'utf8'
-  }).trim()
-  const base = resolveDevChannelBaseVersion(packageJson.version, publishedVersions)
+  const { commit, base } = resolveBuildContext(undefined, publishedVersions)
   const version = createAdhocBuildVersion(base, now)
   return {
     commit,

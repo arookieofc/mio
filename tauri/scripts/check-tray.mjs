@@ -1,8 +1,7 @@
 import assert from 'node:assert/strict'
 import { writeFile } from 'node:fs/promises'
-import { join, resolve } from 'node:path'
-import { fileURLToPath } from 'node:url'
-import { assertReadyHidden, connectDevelopmentRenderer } from './hidden-renderer-connection.mjs'
+import { join } from 'node:path'
+import { assertReadyHidden, createDevelopmentRendererProbe } from './hidden-renderer-connection.mjs'
 
 // Live Windows proof for tray parity: ensure the notification-area icon,
 // flip the attention badge on and off, and rebuild translated labels, all
@@ -11,9 +10,7 @@ import { assertReadyHidden, connectDevelopmentRenderer } from './hidden-renderer
 // (Open/Settings/Quit) still need a visible run with OS-level input and are
 // not exercised here. Refuses visible windows and foreign checkouts, and
 // leaves attention off when done.
-const root = resolve(fileURLToPath(new URL('../..', import.meta.url)))
-const endpoint = process.env.MIO_TAURI_CDP_ENDPOINT ?? 'http://127.0.0.1:9224'
-const connections = new Set()
+const { root, connections, connectRenderer } = createDevelopmentRendererProbe()
 let page
 
 const invoke = (command, args) =>
@@ -23,7 +20,7 @@ const invoke = (command, args) =>
   })
 
 try {
-  page = await connectDevelopmentRenderer(endpoint, connections)
+  page = await connectRenderer()
   await assertReadyHidden(page, root)
   const identity = await page.evaluate(() => window.api.app.getIdentity())
   assert.ok(identity, 'The renderer has no app identity.')

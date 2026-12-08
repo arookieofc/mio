@@ -148,22 +148,17 @@ export function requireLegacyMailPrincipal(
   return principal
 }
 
-export type LegacyWorkerCompletionMethods = {
-  findLegacyWorkerCompletion: typeof findLegacyWorkerCompletion
-  hasPendingCurrentDelivery: typeof hasPendingCurrentDelivery
-  setLegacyCompatibilityPrincipalStatus: typeof setLegacyCompatibilityPrincipalStatus
-  getLegacyOperationReceipt: typeof getLegacyOperationReceipt
-  requireCommittedLegacyPrincipal: typeof requireCommittedLegacyPrincipal
-  requireLegacyMailPrincipal: typeof requireLegacyMailPrincipal
+const legacyWorkerCompletionMethods = {
+  findLegacyWorkerCompletion,
+  hasPendingCurrentDelivery,
+  setLegacyCompatibilityPrincipalStatus,
+  getLegacyOperationReceipt,
+  requireCommittedLegacyPrincipal,
+  requireLegacyMailPrincipal
 }
 
+export type LegacyWorkerCompletionMethods = typeof legacyWorkerCompletionMethods
+
 export function attachLegacyWorkerCompletion(ctor: { prototype: object }): void {
-  Object.assign(ctor.prototype, {
-    findLegacyWorkerCompletion,
-    hasPendingCurrentDelivery,
-    setLegacyCompatibilityPrincipalStatus,
-    getLegacyOperationReceipt,
-    requireCommittedLegacyPrincipal,
-    requireLegacyMailPrincipal
-  })
+  Object.assign(ctor.prototype, legacyWorkerCompletionMethods)
 }

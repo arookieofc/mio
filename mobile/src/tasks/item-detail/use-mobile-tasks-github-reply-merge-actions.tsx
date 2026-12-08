@@ -1,10 +1,7 @@
 import { githubTaskKey, requireGitHubTaskTarget } from './github-task-identity'
 import type { GithubCheckFileActionsModel } from './use-mobile-tasks-github-check-file-actions'
 import { useCallback } from 'react'
-import {
-  githubIssueCommentWrite,
-  githubReviewCommentReplyWrite
-} from './mobile-task-item-comment-operations'
+import { prepareGitHubTaskReply } from './github-task-comment-reply'
 import {
   githubPullRequestMerge,
   gitlabMergeRequestMerge,
@@ -12,7 +9,7 @@ import {
 } from './mobile-task-item-state-operations'
 import type { DetailComment, LinearState } from '../mobile-tasks-provider-detail-types'
 import type { HostedReviewMergeMethod, TaskItem } from '../mobile-tasks-project-workspace-types'
-import { commentAuthor, isGitHubPrMergeBlocked } from './mobile-tasks-item-comments'
+import { isGitHubPrMergeBlocked } from './mobile-tasks-item-comments'
 import { createLinearTask } from './mobile-tasks-item-mapping'
 import {
   type CommentDraftSlot,
@@ -87,62 +84,19 @@ export function useMobileTasksGithubReplyMergeActions<
           delete next[key]
           return next
         })
-      const reviewAnchor =
-        item.source.type === 'pr' &&
-        comment.path &&
-        typeof comment.line === 'number' &&
-        typeof comment.id === 'number'
-          ? { path: comment.path, line: comment.line, commentId: comment.id }
-          : null
-      // Without a review anchor the reply posts as an issue comment that mentions the author.
-      const postedBody = reviewAnchor ? body : `@${commentAuthor(comment)} ${body}`
+      const draft = prepareGitHubTaskReply(item.source.type, comment, body)
       try {
-        const replyResult = reviewAnchor
-          ? githubReviewCommentReplyWrite.interpret(
-              await githubReviewCommentReplyWrite.request(
-                client,
-                {
-                  repo: `id:${item.source.repoId}`,
-                  prNumber: item.source.number,
-                  prRepo: requireGitHubTaskTarget(item.source).repository,
-                  commentId: reviewAnchor.commentId,
-                  body,
-                  threadId: comment.threadId,
-                  path: reviewAnchor.path,
-                  line: reviewAnchor.line
-                },
-                { timeoutMs: 30_000 }
-              )
-            )
-          : githubIssueCommentWrite.interpret(
-              await githubIssueCommentWrite.request(
-                client,
-                {
-                  repo: `id:${item.source.repoId}`,
-                  number: item.source.number,
-                  body: postedBody,
-                  type: item.source.type,
-                  prRepo: requireGitHubTaskTarget(item.source).repository
-                },
-                { timeoutMs: 30_000 }
-              )
-            )
-        if (replyResult.ok === false) {
-          throw new Error(replyResult.error ?? 'Failed to reply')
-        }
+        const request = draft.start(client, {
+          repo: `id:${item.source.repoId}`,
+          number: item.source.number,
+          prRepo: requireGitHubTaskTarget(item.source).repository
+        })
+        const written = request.read(await request.pending)
         clearDraft()
         if (!isCurrent()) {
           return
         }
-        const reply: DetailComment = replyResult.comment ?? {
-          id: `local-${Date.now()}`,
-          body,
-          createdAt: new Date().toISOString(),
-          author: 'You',
-          path: comment.path,
-          line: comment.line,
-          threadId: comment.threadId
-        }
+        const reply = written ?? draft.localEcho()
         setDetailPayload((current) =>
           current?.provider === 'github' && current.targetKey === githubTaskKey(item.source)
             ? { ...current, comments: [...current.comments, reply] }
@@ -150,7 +104,7 @@ export function useMobileTasksGithubReplyMergeActions<
         )
       } catch (err) {
         if (isCommentSendUnconfirmed(err)) {
-          holdUnconfirmedCommentSend(send, slot, postedBody, clearDraft)
+          holdUnconfirmedCommentSend(send, slot, draft.postedBody, clearDraft)
         } else if (!isCurrent()) {
           noteCommentNotSent(send, slot)
         }

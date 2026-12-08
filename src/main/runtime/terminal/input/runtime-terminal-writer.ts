@@ -12,6 +12,7 @@ import {
   writeUnverifiable,
   type WriteSettlement
 } from '../../../../shared/terminal/pty/lifecycle/pty-write-settlement'
+import { waitForAgentPromptDelay } from './agent-prompt-signals'
 
 export type RuntimeTerminalWriteOptions = {
   inputSource?: TerminalInputSource
@@ -105,7 +106,7 @@ export class RuntimeTerminalWriter {
           )
         )
         // A failed idle proof already spent part of that wait, so a send is never slower than before.
-        await waitForTerminalWriteDelay(
+        await waitForAgentPromptDelay(
           Math.max(0, delayMs - (performance.now() - claimStartedAt)),
           options.signal
         )
@@ -197,28 +198,4 @@ function isSingleLine(text: string): boolean {
 
 function yieldBetweenTerminalInputChunks(): Promise<void> {
   return new Promise<void>((resolve) => setImmediate(resolve))
-}
-
-async function waitForTerminalWriteDelay(delayMs: number, signal?: AbortSignal): Promise<void> {
-  if (!signal) {
-    await new Promise((resolve) => setTimeout(resolve, delayMs))
-    return
-  }
-  if (signal.aborted) {
-    throw new Error('request_aborted')
-  }
-  await new Promise<void>((resolve, reject) => {
-    const onAbort = (): void => {
-      clearTimeout(timer)
-      reject(new Error('request_aborted'))
-    }
-    const timer = setTimeout(() => {
-      signal.removeEventListener('abort', onAbort)
-      resolve()
-    }, delayMs)
-    signal.addEventListener('abort', onAbort, { once: true })
-    if (signal.aborted) {
-      onAbort()
-    }
-  })
 }

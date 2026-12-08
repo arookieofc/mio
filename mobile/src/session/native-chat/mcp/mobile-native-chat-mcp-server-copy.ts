@@ -3,9 +3,9 @@ import type {
   AgentSessionMcpSignIn
 } from '../../../../../src/shared/agent-session/options/protocol/agent-session-mcp'
 import {
-  agentSessionMcpServerDisplayName,
-  agentSessionMcpShownStatus,
-  MIO_MCP_SOURCE
+  agentSessionMcpTraySummary,
+  MIO_MCP_SOURCE,
+  type AgentSessionMcpSummaryPart
 } from '../../../../../src/shared/agent-session/view/agent-session-mcp-server-presentation'
 import type { Translate } from '../../../i18n/mobile-i18n'
 
@@ -74,7 +74,7 @@ export function mobileMcpServerStatusLine(server: AgentSessionMcpServer, t: Tran
   }
 }
 
-export type MobileMcpSummaryPart = { text: string; attention: boolean }
+export type MobileMcpSummaryPart = AgentSessionMcpSummaryPart
 
 /** The tray header's summary after the title: the sign-in under way, else the non-zero counts. */
 export function mobileMcpTraySummary(
@@ -82,44 +82,15 @@ export function mobileMcpTraySummary(
   signIn: AgentSessionMcpSignIn | null,
   t: Translate
 ): MobileMcpSummaryPart[] {
-  if (signIn) {
-    const server = servers.find((entry) => entry.name === signIn.server)
-    const name = server ? agentSessionMcpServerDisplayName(server) : signIn.server
-    return [
-      {
-        text: t('chat.mcp.summary.signingIn', 'signing in to {{name}}', { name }),
-        attention: false
-      }
-    ]
-  }
-  const count = (status: AgentSessionMcpServer['status']): number =>
-    servers.filter((server) => agentSessionMcpShownStatus(server) === status).length
-  const connected = count('connected')
-  const needsAuth = count('needs-auth')
-  const failed = count('failed')
-  const parts: MobileMcpSummaryPart[] = []
-  if (connected > 0) {
-    parts.push({
-      text: t('chat.mcp.summary.connected', '{{count}} connected', { count: connected }),
-      attention: false
-    })
-  }
-  if (needsAuth > 0) {
-    parts.push({
-      text:
-        needsAuth === 1
-          ? t('chat.mcp.summary.needsAuth_one', '{{count}} needs sign-in', { count: 1 })
-          : t('chat.mcp.summary.needsAuth_other', '{{count}} need sign-in', { count: needsAuth }),
-      attention: true
-    })
-  }
-  if (failed > 0) {
-    parts.push({
-      text: t('chat.mcp.summary.failed', '{{count}} failed', { count: failed }),
-      attention: false
-    })
-  }
-  return parts
+  return agentSessionMcpTraySummary(servers, signIn, {
+    signingIn: (name) => t('chat.mcp.summary.signingIn', 'signing in to {{name}}', { name }),
+    connected: (count) => t('chat.mcp.summary.connected', '{{count}} connected', { count }),
+    needsAuth: (count) =>
+      count === 1
+        ? t('chat.mcp.summary.needsAuth_one', '{{count}} needs sign-in', { count: 1 })
+        : t('chat.mcp.summary.needsAuth_other', '{{count}} need sign-in', { count }),
+    failed: (count) => t('chat.mcp.summary.failed', '{{count}} failed', { count })
+  })
 }
 
 function urlHost(url: string): string {

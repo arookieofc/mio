@@ -6,6 +6,8 @@ import { pathToFileURL } from 'node:url'
 // TypeScript 7 is a native CLI; AST consumers still need the legacy JavaScript API.
 import ts from 'typescript-api'
 
+import { localizationRelativePath } from '../source-extraction/localization-source-files.mjs'
+import { flattenCatalogEntries as flattenCatalog } from './flatten-catalog-entries.mjs'
 import { main as verifyRuntimeCatalog } from './generate-runtime-required-english-catalog.mjs'
 import { LOCALIZATION_SURFACES } from './localization-surfaces.mjs'
 import {
@@ -38,24 +40,6 @@ const FUNCTION_LIKE_KINDS = new Set([
   ts.SyntaxKind.GetAccessor,
   ts.SyntaxKind.SetAccessor
 ])
-
-function normalizePath(root, filePath) {
-  return path.relative(root, filePath).split(path.sep).join('/')
-}
-
-function flattenCatalog(value, prefix = '', entries = new Map()) {
-  if (typeof value === 'string') {
-    entries.set(prefix, value)
-    return entries
-  }
-  if (typeof value !== 'object' || value === null || Array.isArray(value)) {
-    return entries
-  }
-  for (const [key, child] of Object.entries(value)) {
-    flattenCatalog(child, prefix ? `${prefix}.${key}` : key, entries)
-  }
-  return entries
-}
 
 function nestCatalog(entries) {
   const catalog = {}
@@ -354,7 +338,9 @@ async function scanSources(root) {
   for (const file of files) {
     const text = await fs.readFile(file, 'utf8')
     collectKeyLiterals(text, keyEvidence)
-    liveSwitchViolations.push(...collectLiveSwitchViolations(normalizePath(root, file), text))
+    liveSwitchViolations.push(
+      ...collectLiveSwitchViolations(localizationRelativePath(root, file), text)
+    )
   }
   return { keyEvidence, liveSwitchViolations }
 }

@@ -5,6 +5,15 @@ export type SleepingAgentLaunchConfig = {
   ompResumeFilePath?: string
 }
 
+export function copyLaunchConfig(config: SleepingAgentLaunchConfig): SleepingAgentLaunchConfig {
+  return {
+    ...(config.agentCommand ? { agentCommand: config.agentCommand } : {}),
+    agentArgs: config.agentArgs,
+    agentEnv: { ...config.agentEnv },
+    ...(config.ompResumeFilePath ? { ompResumeFilePath: config.ompResumeFilePath } : {})
+  }
+}
+
 export function buildSleepingAgentLaunchConfig(args: {
   agentCommand?: string | null
   agentArgs?: string | null

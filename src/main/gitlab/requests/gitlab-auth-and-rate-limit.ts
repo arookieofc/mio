@@ -4,7 +4,7 @@ import type {
   GitLabRateLimitSnapshot
 } from '../../../shared/gitlab/gitlab-types'
 import { trimBoundedCollection } from '../../../shared/collections/bounded-collection'
-import { acquire, glabApiWithHeaders, release } from './glab-request-admission'
+import { glabApiWithHeaders, withGlabRequestSlot } from './glab-request-admission'
 import { glabExecFileAsync } from '../../git/command-runner/hosted-cli/glab-exec-file'
 import {
   parseGlabAuthStatusHosts,
@@ -141,18 +141,18 @@ export async function getRateLimit(options?: {
     return { ok: true, snapshot: cached }
   }
 
-  await acquire()
-  try {
-    // Hosts can omit REST budget headers; absent buckets remain unknown.
-    const args = host ? ['--hostname', host, 'user'] : ['user']
-    const { headers } = await glabApiWithHeaders(args)
-    const snapshot = parseGitLabRateLimitSnapshot(headers, host)
-    rememberGitLabRateLimitSnapshot(cacheKey, snapshot)
-    return { ok: true, snapshot }
-  } catch (err) {
-    const message = err instanceof Error ? err.message : String(err)
-    return { ok: false, error: message }
-  } finally {
-    release()
-  }
+  return withGlabRequestSlot(
+    async () => {
+      // Hosts can omit REST budget headers; absent buckets remain unknown.
+      const args = host ? ['--hostname', host, 'user'] : ['user']
+      const { headers } = await glabApiWithHeaders(args)
+      const snapshot = parseGitLabRateLimitSnapshot(headers, host)
+      rememberGitLabRateLimitSnapshot(cacheKey, snapshot)
+      return { ok: true, snapshot }
+    },
+    (err) => {
+      const message = err instanceof Error ? err.message : String(err)
+      return { ok: false, error: message }
+    }
+  )
 }

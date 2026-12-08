@@ -7,9 +7,7 @@ import {
 } from '../../../../../shared/editor/markdown/markdown-default-view-mode'
 import { useTranslate } from '@/i18n/use-translate'
 import { useAppStore } from '@/store'
-import { Label } from '../../ui/label'
-import { SearchableSetting } from '../section-layout/SearchableSetting'
-import { SettingsSegmentedControl } from '../form-controls/SettingsFormControls'
+import { EditorSegmentedSetting } from './EditorSegmentedSetting'
 
 type MarkdownDefaultViewSettingProps = {
   settings: Pick<GlobalSettings, 'markdownDefaultViewMode'>
@@ -31,32 +29,23 @@ export function MarkdownDefaultViewSetting({
   )
 
   return (
-    <SearchableSetting
+    <EditorSegmentedSetting<MarkdownDefaultViewMode>
       id={GENERAL_SETTING_ANCHORS.markdownView}
       title={title}
       description={description}
       keywords={['markdown', 'default', 'view', 'source', 'rich', 'editor', 'raw']}
-      className="flex items-center justify-between gap-4 py-3"
-    >
-      <div className="min-w-0 flex-1 space-y-0.5">
-        <Label>{title}</Label>
-        <p className="text-xs text-muted-foreground">{description}</p>
-      </div>
-      <SettingsSegmentedControl<MarkdownDefaultViewMode>
-        ariaLabel={title}
-        value={normalizeMarkdownDefaultViewMode(settings.markdownDefaultViewMode)}
-        onChange={(mode) => setMarkdownDefaultViewMode(mode)}
-        options={[
-          {
-            value: 'source',
-            label: t('auto.components.editor.EditorViewToggle.4d6ccb7ba6', 'Source')
-          },
-          {
-            value: 'rich',
-            label: t('auto.components.editor.EditorViewToggle.bcaccaddf1', 'Rich editor')
-          }
-        ]}
-      />
-    </SearchableSetting>
+      value={normalizeMarkdownDefaultViewMode(settings.markdownDefaultViewMode)}
+      onChange={(mode) => setMarkdownDefaultViewMode(mode)}
+      options={[
+        {
+          value: 'source',
+          label: t('auto.components.editor.EditorViewToggle.4d6ccb7ba6', 'Source')
+        },
+        {
+          value: 'rich',
+          label: t('auto.components.editor.EditorViewToggle.bcaccaddf1', 'Rich editor')
+        }
+      ]}
+    />
   )
 }

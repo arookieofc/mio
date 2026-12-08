@@ -13,11 +13,6 @@ import {
   type PRCommentGroup
 } from '../../../../../shared/source-control/review-comments/pr-comment-groups'
 import { useTranslate } from '@/i18n/use-translate'
-import type { GitHubRepositoryIdentity as GitHubOwnerRepo } from '../../../../../shared/github/repositories/repository-identity'
-import type { GitHubPRFile } from '../../../../../shared/github/pull-requests/pull-request-types'
-import type { PRComment } from '../../../../../shared/github/comments/comment-types'
-import type { TaskSourceContext } from '../../../../../shared/work-items/task-source-context'
-import type { MentionOption } from '../page-types'
 import { ConversationCommentCard } from './comment-card'
 
 export function ConversationCommentGroup({
@@ -36,22 +31,8 @@ export function ConversationCommentGroup({
   resolvedReplyingTo,
   onToggleReply,
   onSubmitReply
-}: {
+}: Omit<React.ComponentProps<typeof ConversationCommentCard>, 'comment'> & {
   group: PRCommentGroup
-  itemType: 'issue' | 'pr'
-  repoPath: string | null
-  repoId: string
-  sourceContext?: TaskSourceContext | null
-  prNumber: number
-  prRepo: GitHubOwnerRepo | null
-  files: GitHubPRFile[]
-  headSha: string | undefined
-  baseSha: string | undefined
-  markdownGitHubRepo: { owner: string; repo: string; host?: string } | null
-  mentionOptions: MentionOption[]
-  resolvedReplyingTo: number | null
-  onToggleReply: (commentId: number) => void
-  onSubmitReply: (comment: PRComment, replyBody: string) => Promise<boolean>
 }): React.JSX.Element {
   const t = useTranslate()
   const cardProps = {

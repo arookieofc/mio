@@ -1,7 +1,7 @@
 import { appendFileSync, globSync, readFileSync } from 'node:fs'
 import { isAbsolute, relative, resolve, sep } from 'node:path'
 import { pathToFileURL } from 'node:url'
-import { nodeServerTestPaths } from './node-server-test-paths.mjs'
+import { nodeServerTestPaths, NODE_SERVER_PTY_PROCESS_PATHS } from './node-server-test-paths.mjs'
 import { nodeServerQualification } from './node-server-qualification.mjs'
 import { classifyNativeCompatChanges } from './node-server-native-compat-scope.mjs'
 
@@ -58,19 +58,7 @@ const ALWAYS_PREFIXES = [
   'src/main/miod/',
   'src/main/runtime/',
   'src/main/claude/',
-  'src/main/daemon/pty-subprocess/conpty-startup-input-reader.ts',
-  'src/main/daemon/pty-subprocess/daemon-pty-physical-owner.ts',
-  'src/main/daemon/pty-subprocess/foreground-fallback-process.ts',
-  'src/main/daemon/pty-subprocess/foreground-process-tracker.ts',
-  'src/main/daemon/pty-subprocess/native-pty-spawn.ts',
-  'src/main/daemon/pty-subprocess/pre-listener-events.ts',
-  'src/main/daemon/pty-subprocess/pty-shell-foreground-confirmation.ts',
-  'src/main/daemon/pty-subprocess/shell-launch-plan.ts',
-  'src/main/daemon/pty-subprocess/spawn-environment.ts',
-  'src/main/daemon/pty-subprocess/spawn-file-child-processes.ts',
-  'src/main/daemon/pty-subprocess/spawn-file-foreground-process.ts',
-  'src/main/daemon/pty-subprocess/spawn-preflight.ts',
-  'src/main/daemon/pty-subprocess/subprocess-handle.ts',
+  ...NODE_SERVER_PTY_PROCESS_PATHS,
   'src/main/providers/',
   'config/patches/',
   'config/tsconfig',

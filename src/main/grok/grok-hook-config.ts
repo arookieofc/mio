@@ -1,12 +1,5 @@
-import {
-  buildManagedCommandHook,
-  type HookDefinition,
-  type HooksConfig
-} from '../agent-hooks/installation/configuration/hook-config-schema'
-import {
-  createManagedCommandMatcher,
-  removeManagedCommands
-} from '../agent-hooks/installation/commands/managed-hook-command-matching'
+import type { HooksConfig } from '../agent-hooks/installation/configuration/hook-config-schema'
+import { buildInstalledManagedHookEvents } from '../agent-hooks/installation/configuration/managed-hooks-json-events'
 
 export const GROK_TOOL_EVENT_MATCHER = '.*'
 
@@ -38,31 +31,5 @@ export function buildInstalledGrokConfig(
   command: string,
   scriptFileName: string
 ): void {
-  const nextHooks = { ...config.hooks }
-  const isManagedCommand = createManagedCommandMatcher(scriptFileName)
-  const managedEvents = new Set<string>(GROK_EVENTS.map((event) => event.eventName))
-
-  for (const [eventName, definitions] of Object.entries(nextHooks)) {
-    if (managedEvents.has(eventName) || !Array.isArray(definitions)) {
-      continue
-    }
-    const cleaned = removeManagedCommands(definitions, isManagedCommand)
-    if (cleaned.length === 0) {
-      delete nextHooks[eventName]
-    } else {
-      nextHooks[eventName] = cleaned
-    }
-  }
-
-  for (const event of GROK_EVENTS) {
-    const current = Array.isArray(nextHooks[event.eventName]) ? nextHooks[event.eventName] : []
-    const cleaned = removeManagedCommands(current, isManagedCommand)
-    const definition: HookDefinition = {
-      ...event.definition,
-      hooks: [buildManagedCommandHook(command)]
-    }
-    nextHooks[event.eventName] = [...cleaned, definition]
-  }
-
-  config.hooks = nextHooks
+  config.hooks = buildInstalledManagedHookEvents(config, GROK_EVENTS, command, scriptFileName)
 }

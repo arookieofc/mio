@@ -12,10 +12,7 @@ import type {
 } from '../../../../shared/remote-runtime/rpc/runtime-rpc-envelope'
 import { RemoteRuntimeRequestConnection } from '../../../../shared/remote-runtime/requests/remote-runtime-request-connection'
 import { RemoteRuntimeSharedControlConnection } from '../../../../shared/remote-runtime/control/remote-runtime-shared-control-connection'
-import type {
-  RemoteRuntimeSharedConnectionDiagnostics,
-  RemoteRuntimeSharedSubscription
-} from '../../../../shared/remote-runtime/control/remote-runtime-shared-control-types'
+import type { RemoteRuntimeSharedConnectionDiagnostics } from '../../../../shared/remote-runtime/control/remote-runtime-shared-control-types'
 import { isRuntimeEnvironmentManuallyDisconnected } from '../connectivity/runtime-environment-manual-disconnect'
 import { publishRuntimeEnvironmentDiagnostics } from '../status/runtime-environment-diagnostics-broadcast'
 import { sharedControlEnvironmentPolicy } from './runtime-environment-shared-control-policy'
@@ -178,29 +175,6 @@ export async function sendRemoteRuntimeSharedControlRequestOnRuntime<TResult>(
     }
     throw error
   }
-}
-
-export function subscribeRemoteRuntimeSharedControlRequest<TResult>(
-  environmentId: string,
-  pairedConnection: PairedRuntimeConnection,
-  method: string,
-  params: unknown,
-  timeoutMs: number,
-  callbacks: {
-    onResponse: (response: RuntimeRpcResponse<TResult>) => void
-    onBinary?: (bytes: Uint8Array<ArrayBufferLike>) => void
-    onError: (error: { code: string; message: string }) => void
-    onClose?: () => void
-  },
-  signal?: AbortSignal
-): Promise<RemoteRuntimeSharedSubscription> {
-  return getSharedControlConnection(environmentId, pairedConnection).subscribe(
-    method,
-    params,
-    timeoutMs,
-    callbacks,
-    signal
-  )
 }
 
 export function closeRemoteRuntimeSharedControlConnection(environmentId: string): void {

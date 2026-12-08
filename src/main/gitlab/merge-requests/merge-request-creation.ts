@@ -1,13 +1,13 @@
 import type { ExecutionHostId } from '../../../shared/execution-host/execution-host'
 import { hostedReviewSshConnectionId } from '../../source-control/hosted-review-execution-host'
+import { unsupportedHostedReviewProvider } from '../../source-control/hosted-review-creation-input'
 import {
   hostedReviewAlreadyExists,
   hostedReviewUnconfirmed,
   settleHostedReviewCreation,
   settleHostedReviewCreationError
 } from '../../source-control/hosted-review-creation-settlement'
-import { readFile } from 'node:fs/promises'
-import { join } from 'node:path'
+import { resolveHostedReviewBody } from '../../source-control/pull-request-template'
 import type {
   CreateHostedReviewInput,
   CreateHostedReviewResult
@@ -22,7 +22,7 @@ import {
   type HostedReviewExecutionOptions
 } from '../../source-control/hosted-review-git-options'
 import { getProjectSlug } from './merge-request-lookup'
-import { acquire, release } from '../requests/glab-request-admission'
+import { withGlabRequestSlot } from '../requests/glab-request-admission'
 import { glabExecFileAsync } from '../../git/command-runner/hosted-cli/glab-exec-file'
 import { glabHostEnvOptions, glabRepoExecOptions } from '../projects/gitlab-project-ref-resolution'
 import { findOpenMRByHeadBase, parseMergeRequestPayload } from './merge-request-creation-lookup'
@@ -88,29 +88,6 @@ function hostedReviewExecutionOptionArgs(
   return hasHostedReviewLocalGitOptions(options) ? [options] : []
 }
 
-async function readMergeRequestTemplate(
-  repoPath: string,
-  connectionId?: string | null
-): Promise<string> {
-  const relativeCandidates = [
-    '.gitlab/merge_request_templates/Default.md',
-    '.gitlab/merge_request_templates/default.md',
-    '.gitlab/merge_request_template.md',
-    '.gitlab/MERGE_REQUEST_TEMPLATE.md'
-  ]
-  if (connectionId) {
-    return ''
-  }
-  for (const relativeCandidate of relativeCandidates) {
-    try {
-      return await readFile(join(repoPath, relativeCandidate), 'utf8')
-    } catch {
-      // Try the next conventional GitLab merge-request template path.
-    }
-  }
-  return ''
-}
-
 export async function createGitLabMergeRequest(
   repoPath: string,
   input: CreateHostedReviewInput,
@@ -118,12 +95,7 @@ export async function createGitLabMergeRequest(
   options: HostedReviewExecutionOptions = {}
 ): Promise<CreateHostedReviewResult> {
   if (input.provider !== 'gitlab') {
-    return {
-      ok: false,
-      code: 'unsupported_provider',
-      error: 'Creating reviews for this provider is not supported yet.',
-      reason: 'provider_not_supported'
-    }
+    return unsupportedHostedReviewProvider()
   }
 
   // `glab` runs on this client whatever the host; only the git reads under it are routed.
@@ -162,12 +134,8 @@ export async function createGitLabMergeRequest(
     }
   }
 
-  await acquire()
-  try {
-    const body =
-      input.useTemplate && !input.body?.trim()
-        ? await readMergeRequestTemplate(repoPath, connectionId)
-        : (input.body ?? '')
+  return withGlabRequestSlot(async () => {
+    const body = await resolveHostedReviewBody(input, repoPath, { connectionId })
     const createArgs = [
       'mr',
       'create',
@@ -208,7 +176,5 @@ export async function createGitLabMergeRequest(
         'merge-request'
       )
     }
-  } finally {
-    release()
-  }
+  })
 }

@@ -1,61 +1,22 @@
 import assert from 'node:assert/strict'
-import { createServer } from 'node:http'
-import { mkdir, writeFile } from 'node:fs/promises'
-import { join, resolve } from 'node:path'
 import { setTimeout as delay } from 'node:timers/promises'
-import { fileURLToPath } from 'node:url'
-import { assertReadyHidden, connectDevelopmentRenderer } from './hidden-renderer-connection.mjs'
+import { createDevelopmentRendererProbe } from './hidden-renderer-connection.mjs'
+import { createHiddenGuestProbe, invoke, writeGuestProbeEvidence } from './hidden-guest-probe.mjs'
 
 // Live Windows proof for Shift-held chords: Shift-held chords cross the bridge with the shift flag intact, so typing a capital between two Shift taps resets the shared double-tap detector instead of phantom-triggering it, while plain typing still lands in the guest unsuppressed. Refuses visible windows and foreign checkouts like the sibling checks.
-const root = resolve(fileURLToPath(new URL('../..', import.meta.url)))
-const endpoint = process.env.MIO_TAURI_CDP_ENDPOINT ?? 'http://127.0.0.1:9224'
-const HOST = '127.0.0.1'
+const { root, connections, connectRenderer } = createDevelopmentRendererProbe()
 const PORT = 19236
 const PAGE_ID = `e2e-guest-shift-chord-${Date.now().toString(36)}`
-const connections = new Set()
 
 // Why input focused: Shift+A must land as plain typing in a focused editable,
 // mirroring a user typing a capital while the guest has focus.
 const guestHtml = `<!doctype html><html><body><input id="f" value=""><script>document.getElementById("f").focus();</script></body></html>`
 
-function serve(handler) {
-  const server = createServer(handler)
-  const sockets = new Set()
-  server.on('connection', (socket) => {
-    sockets.add(socket)
-    socket.on('close', () => sockets.delete(socket))
-  })
-  server.destroySockets = () => {
-    for (const socket of sockets) {
-      socket.destroy()
-    }
-  }
-  return new Promise((fulfill) => server.listen(PORT, HOST, () => fulfill(server)))
-}
-
-async function invoke(page, command, args) {
-  return page.evaluate(
-    ({ command, args }) => window.__TAURI_INTERNALS__.invoke(command, { args }),
-    { command, args }
-  )
-}
-
-async function childEvaluate(page, expression) {
-  const reply = await invoke(page, 'mio_browser_cdp', {
-    browserPageId: PAGE_ID,
-    method: 'Runtime.evaluate',
-    params: { expression, returnByValue: true }
-  })
-  return reply?.result?.value
-}
-
-async function childKey(page, params) {
-  await invoke(page, 'mio_browser_cdp', {
-    browserPageId: PAGE_ID,
-    method: 'Input.dispatchKeyEvent',
-    params
-  })
-}
+const { serve, prepareGuest, childEvaluate, childKey, closeGuest } = createHiddenGuestProbe({
+  html: guestHtml,
+  port: PORT,
+  pageId: PAGE_ID
+})
 
 function step(message) {
   console.log(`[guest-shift-chord-check] ${message}`)
@@ -124,41 +85,9 @@ async function tapShiftChordShift(page) {
 let server
 let page
 try {
-  server = await serve((request, response) => {
-    response.writeHead(200, { 'content-type': 'text/html' })
-    response.end(guestHtml)
-  })
-  page = await connectDevelopmentRenderer(endpoint, connections)
-  await assertReadyHidden(page, root)
-  step('renderer ready and hidden')
-
-  try {
-    await invoke(page, 'mio_browser_close', { browserPageId: PAGE_ID })
-  } catch {
-    // No stale page from a previous run; create fresh below.
-  }
-  await invoke(page, 'mio_browser_create', {
-    browserPageId: PAGE_ID,
-    bounds: { x: 0, y: 0, width: 800, height: 600 },
-    visible: false
-  })
-  step('child webview created')
-  await invoke(page, 'mio_browser_navigate', {
-    browserPageId: PAGE_ID,
-    url: `http://${HOST}:${PORT}/`
-  })
-  step('navigated to guest page')
-
-  let installed = false
-  for (let attempt = 0; attempt < 100; attempt++) {
-    installed = await childEvaluate(page, 'window.__mioGuestShortcutInstalled === true')
-    if (installed) {
-      break
-    }
-    await delay(100)
-  }
-  assert.equal(installed, true, 'The guest shortcut init script never ran.')
-  step('guest init script installed')
+  server = await serve()
+  page = await connectRenderer()
+  await prepareGuest(page, root, step)
   await childEvaluate(
     page,
     `window.__shiftChordPrevented = []; document.addEventListener("keydown", (event) => window.__shiftChordPrevented.push(event.defaultPrevented), true);`
@@ -260,27 +189,13 @@ try {
   step('plain typing still lands in the guest')
 
   await invoke(page, 'mio_browser_close', { browserPageId: PAGE_ID })
-  const cache = join(root, '.cache')
-  await mkdir(cache, { recursive: true })
-  await writeFile(
-    join(cache, 'tauri-guest-shift-chord-check-latest.json'),
-    JSON.stringify({ native, dispatched, guestState }, null, 2)
-  )
+  await writeGuestProbeEvidence(root, 'tauri-guest-shift-chord-check-latest.json', {
+    native,
+    dispatched,
+    guestState
+  })
   step('evidence written, page closed')
 } finally {
-  try {
-    if (page && PAGE_ID) {
-      await invoke(page, 'mio_browser_close', { browserPageId: PAGE_ID }).catch(() => {})
-    }
-  } catch {
-    // Best effort cleanup.
-  }
-  for (const browser of connections) {
-    await browser.close().catch(() => {})
-  }
-  if (server) {
-    server.destroySockets()
-    await new Promise((fulfill) => server.close(() => fulfill()))
-  }
+  await closeGuest(page, connections, server)
 }
 console.log('[guest-shift-chord-check] passed')

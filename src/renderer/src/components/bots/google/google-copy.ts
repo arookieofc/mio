@@ -5,6 +5,7 @@ import type {
   GoogleServiceReadiness
 } from '../../../../../shared/google/google-connect-types'
 import type { GoogleConsoleStep } from '../../../../../shared/google/google-console-setup'
+import { googleSetupStepNotes } from '../../../../../shared/google/google-setup-card-messages'
 import {
   GOOGLE_CHOICE_SERVICES,
   GOOGLE_SERVICE_INFO,
@@ -170,86 +171,9 @@ export function googleStepNotes(
   step: GoogleConsoleStep,
   kind: 'work' | 'personal' | undefined
 ): string[] {
-  switch (step) {
-    case 'project':
-      return [
-        translate(
-          'bots.google.notes.project.account',
-          'Check the account at the top right is the one you want.'
-        ),
-        translate(
-          'bots.google.notes.project.create',
-          'Click <b>Create</b>. The name doesn’t matter.'
-        )
-      ]
-    case 'apis':
-      return [
-        translate(
-          'bots.google.notes.apis.project',
-          'Check the project at the top is the one you just made.'
-        ),
-        translate('bots.google.notes.apis.enable', 'Click <b>Next</b>, then <b>Enable</b>.')
-      ]
-    case 'branding':
-      return [
-        translate('bots.google.notes.branding.start', 'Click <b>Get started</b>.'),
-        translate(
-          'bots.google.notes.branding.name',
-          'App name <b>Mio</b>, and your email as the support email.'
-        ),
-        kind === 'personal'
-          ? translate('bots.google.notes.branding.external', 'Audience: <b>External</b>.')
-          : kind === 'work'
-            ? translate('bots.google.notes.branding.internal', 'Audience: <b>Internal</b>.')
-            : translate(
-                'bots.google.notes.branding.either',
-                'Audience: <b>External</b> for a Gmail account, <b>Internal</b> for a work account.'
-              ),
-        translate('bots.google.notes.branding.contact', 'Your email as the contact email.'),
-        translate(
-          'bots.google.notes.branding.agree',
-          'Tick <b>I agree to the Google API Services: User Data Policy</b>, then <b>Create</b>.'
-        )
-      ]
-    case 'links':
-      return [
-        translate(
-          'bots.google.notes.links.domain',
-          'Under <b>App domain</b>, paste the home page and privacy policy links.'
-        ),
-        translate(
-          'bots.google.notes.links.authorized',
-          'Under <b>Authorized domains</b>, add the domain.'
-        ),
-        translate('bots.google.notes.links.save', 'Click <b>Save</b>.')
-      ]
-    case 'publish':
-      return [
-        translate(
-          'bots.google.notes.publish.publish',
-          'Click <b>Publish app</b>, then <b>Confirm</b>.'
-        ),
-        translate(
-          'bots.google.notes.publish.why',
-          'A published app keeps you signed in past 7 days.'
-        )
-      ]
-    case 'client':
-      return [
-        translate(
-          'bots.google.notes.client.type',
-          'Application type: <b>Desktop app</b>, then <b>Create</b>.'
-        ),
-        translate(
-          'bots.google.notes.client.agent',
-          'If you see <b>Use this client for an AI-powered agent</b>, tick it.'
-        ),
-        translate(
-          'bots.google.notes.client.download',
-          'Click <b>Download JSON</b>. Mio saves the key.'
-        )
-      ]
-  }
+  return googleSetupStepNotes(step, kind, (noteId, fallback) =>
+    translate(`bots.google.notes.${noteId}`, fallback)
+  )
 }
 
 /** A host's refusal of a key file without its Google Cloud how-to, for the checklist that shows the steps. */

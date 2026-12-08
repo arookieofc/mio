@@ -1,12 +1,15 @@
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import { readFile, writeFile } from 'node:fs/promises'
-import { dirname, extname, join, relative, resolve, sep } from 'node:path'
+import { dirname, extname, join, relative, sep } from 'node:path'
 import { performance } from 'node:perf_hooks'
 import { fileURLToPath } from 'node:url'
 import { build, version } from 'esbuild'
+import {
+  resolvePinnedBenchmarkSource,
+  runBenchmarkGit
+} from '../measurement/pinned-benchmark-source.mjs'
 
-const MIB = 1024 * 1024
 const ROOT = fileURLToPath(new URL('../../../..', import.meta.url))
 const BASELINE_MODULES = [
   'src/main/claude-usage/scanner.ts',
@@ -20,6 +23,7 @@ export async function describeClaudeUsageBenchmarkTooling() {
   const paths = [
     'config/scripts/performance/claude-usage/claude-usage-append-benchmark.mjs',
     'config/scripts/performance/claude-usage/claude-usage-benchmark-scanner.mjs',
+    'config/scripts/performance/measurement/pinned-benchmark-source.mjs',
     'config/scripts/performance/measurement/counterbalanced-benchmark-schedule.mjs',
     'src/packages/process-host/src/run-process.ts',
     'src/packages/process-host/dist/run-process.js'
@@ -41,16 +45,8 @@ export async function describeClaudeUsageBenchmarkTooling() {
 }
 
 export async function readClaudeUsageBenchmarkBaselineSources() {
-  const { runProcessSync } = await import('@mio/process-host')
   const readGit = (args) => {
-    const result = runProcessSync({
-      program: 'git',
-      args,
-      cwd: ROOT,
-      timeoutMs: 10_000,
-      maxOutputBytes: MIB,
-      env: { ...process.env, MIO_BACKGROUND_LAUNCH: '1' }
-    })
+    const result = runBenchmarkGit(ROOT, args)
     assert.equal(result.code, 0, `Git baseline read failed: ${result.stderr}`)
     return result.stdout
   }
@@ -72,7 +68,6 @@ export async function loadClaudeUsageBenchmarkScanner(
   baselineCommit = null
 ) {
   const sourceFingerprints = {}
-  const { runProcessSync } = await import('@mio/process-host')
   const result = await build({
     stdin: {
       contents: `export { scanClaudeUsageFiles } from './src/main/claude-usage/scanner';
@@ -90,38 +85,16 @@ export async function loadClaudeUsageBenchmarkScanner(
       {
         name: 'isolated-transcript-filesystem',
         setup(bundler) {
-          bundler.onResolve({ filter: /(?:^|[/\\])event-loop-yield(?:\.[jt]s)?$/ }, (args) => {
-            if (typeof baselineCommit !== 'string') {
-              return undefined
-            }
-            const logicalPath = relative(ROOT, resolve(args.resolveDir, args.path))
-              .split(sep)
-              .join('/')
-            if (
-              ![
-                'src/shared/event-loop-yield',
-                'src/shared/event-loop-yield.ts',
-                'src/shared/event-loop-yield.js'
-              ].includes(logicalPath)
-            ) {
-              return undefined
-            }
-            return { path: join(ROOT, 'src/shared/event-loop-yield.ts') }
-          })
           bundler.onLoad({ filter: /[/\\]src[/\\].*\.[cm]?[jt]sx?$/ }, async (args) => {
             const modulePath = relative(ROOT, args.path).split(sep).join('/')
             if (!modulePath.startsWith('src/')) {
               return undefined
             }
             if (typeof baselineCommit === 'string' && !baselineSources.has(args.path)) {
-              const pinned = runProcessSync({
-                program: 'git',
-                args: ['show', `${String(baselineCommit)}:${modulePath}`],
-                cwd: ROOT,
-                timeoutMs: 10_000,
-                maxOutputBytes: MIB,
-                env: { ...process.env, MIO_BACKGROUND_LAUNCH: '1' }
-              })
+              const pinned = runBenchmarkGit(ROOT, [
+                'show',
+                `${String(baselineCommit)}:${modulePath}`
+              ])
               assert.equal(pinned.code, 0, `Pinned source read failed: ${pinned.stderr}`)
               assert.equal(pinned.outputTruncated, false, `Pinned source truncated: ${modulePath}`)
               baselineSources.set(args.path, pinned.stdout)
@@ -162,6 +135,7 @@ export async function loadClaudeUsageBenchmarkScanner(
             path: 'profiles',
             namespace: 'benchmark'
           }))
+          bundler.onResolve({ filter: /^\./ }, resolvePinnedBenchmarkSource(ROOT, baselineCommit))
           bundler.onLoad({ filter: /.*/, namespace: 'benchmark' }, (args) => {
             if (args.path === 'profiles') {
               return { contents: 'export const claudeProfileHistoryDirs = () => [];' }

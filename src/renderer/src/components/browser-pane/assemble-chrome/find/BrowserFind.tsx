@@ -9,6 +9,7 @@ import { ChevronUp, ChevronDown, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { useTranslate } from '@/i18n/use-translate'
 import { getFindRequestQuery } from '@/lib/text-search/find-query-bounds'
+import { useFindKeyboardShortcuts } from '@/lib/text-search/use-find-keyboard-shortcuts'
 import { useGuestEscape } from '../../host-guest/input/use-guest-escape'
 
 type BrowserFindProps = {
@@ -179,20 +180,7 @@ export default function BrowserFind({
   // Like Chrome, Escape typed in the page closes the bar.
   useGuestEscape(browserPageId, isOpen, onClose)
 
-  const handleKeyDown = useCallback(
-    (e: React.KeyboardEvent) => {
-      e.stopPropagation()
-
-      if (e.key === 'Escape') {
-        onClose()
-      } else if (e.key === 'Enter' && e.shiftKey) {
-        findPrevious()
-      } else if (e.key === 'Enter') {
-        findNext()
-      }
-    },
-    [onClose, findNext, findPrevious]
-  )
+  const handleKeyDown = useFindKeyboardShortcuts(onClose, findNext, findPrevious)
 
   if (!isOpen) {
     return null

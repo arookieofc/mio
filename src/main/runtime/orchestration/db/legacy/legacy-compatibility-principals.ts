@@ -170,20 +170,16 @@ export function getLegacyCoordinatorPrincipal(
     .get(runId) as LegacyCompatibilityPrincipalRow | undefined
 }
 
-export type LegacyCompatibilityPrincipalsMethods = {
-  getLegacyAdoption: typeof getLegacyAdoption
-  commitLegacyCompatibilityPrincipal: typeof commitLegacyCompatibilityPrincipal
-  getLegacyCompatibilityPrincipal: typeof getLegacyCompatibilityPrincipal
-  listLegacyCompatibilityPrincipals: typeof listLegacyCompatibilityPrincipals
-  getLegacyCoordinatorPrincipal: typeof getLegacyCoordinatorPrincipal
+const legacyCompatibilityPrincipalsMethods = {
+  getLegacyAdoption,
+  commitLegacyCompatibilityPrincipal,
+  getLegacyCompatibilityPrincipal,
+  listLegacyCompatibilityPrincipals,
+  getLegacyCoordinatorPrincipal
 }
 
+export type LegacyCompatibilityPrincipalsMethods = typeof legacyCompatibilityPrincipalsMethods
+
 export function attachLegacyCompatibilityPrincipals(ctor: { prototype: object }): void {
-  Object.assign(ctor.prototype, {
-    getLegacyAdoption,
-    commitLegacyCompatibilityPrincipal,
-    getLegacyCompatibilityPrincipal,
-    listLegacyCompatibilityPrincipals,
-    getLegacyCoordinatorPrincipal
-  })
+  Object.assign(ctor.prototype, legacyCompatibilityPrincipalsMethods)
 }

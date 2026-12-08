@@ -98,8 +98,8 @@ export function useMobileTasksProjectReviewCheckActions(model: ProjectMetadataAc
     ]
   )
 
-  const refreshProjectGitHubChecks = useCallback(
-    async (row: GitHubProjectRow): Promise<void> => {
+  const runProjectGitHubCheckAction = useCallback(
+    async (row: GitHubProjectRow, rerun?: { failedOnly: boolean }): Promise<void> => {
       const repo = findProjectRowRepo(row)
       if (
         !client ||
@@ -112,16 +112,30 @@ export function useMobileTasksProjectReviewCheckActions(model: ProjectMetadataAc
       }
       setProjectMutating(true)
       setProjectRowDetailError('')
+      const failure = rerun ? 'Failed to rerun checks' : 'Failed to refresh checks'
       try {
+        const target = {
+          repo: `id:${repo.id}`,
+          prNumber: row.content.number,
+          prRepo: projectRowGitHubRepository(row, activeGitHubProjectHost),
+          headSha: projectRowDetail?.provider === 'github' ? projectRowDetail.headSha : undefined
+        }
+        if (rerun) {
+          const reply = await githubPullRequestChecksRerun.request(
+            client,
+            { ...target, failedOnly: rerun.failedOnly },
+            { timeoutMs: 60_000 }
+          )
+          const result = githubPullRequestChecksRerun.interpret(reply)
+          if (result.ok === false) {
+            throw new Error(result.error ?? failure)
+          }
+          setProjectRowDetailRefreshSeq((current) => current + 1)
+          return
+        }
         const reply = await githubPullRequestChecksRead.request(
           client,
-          {
-            repo: `id:${repo.id}`,
-            prNumber: row.content.number,
-            prRepo: projectRowGitHubRepository(row, activeGitHubProjectHost),
-            headSha: projectRowDetail?.provider === 'github' ? projectRowDetail.headSha : undefined,
-            noCache: true
-          },
+          { ...target, noCache: true },
           { timeoutMs: 30_000 }
         )
         const checks = githubPullRequestChecksRead.interpret(reply)
@@ -129,7 +143,7 @@ export function useMobileTasksProjectReviewCheckActions(model: ProjectMetadataAc
           current?.provider === 'github' ? { ...current, checks } : current
         )
       } catch (err) {
-        setProjectRowDetailError(err instanceof Error ? err.message : 'Failed to refresh checks')
+        setProjectRowDetailError(err instanceof Error ? err.message : failure)
       } finally {
         setProjectMutating(false)
       }
@@ -137,44 +151,14 @@ export function useMobileTasksProjectReviewCheckActions(model: ProjectMetadataAc
     [activeGitHubProjectHost, client, findProjectRowRepo, projectMutating, projectRowDetail]
   )
 
+  const refreshProjectGitHubChecks = useCallback(
+    (row: GitHubProjectRow) => runProjectGitHubCheckAction(row),
+    [runProjectGitHubCheckAction]
+  )
   const rerunProjectGitHubChecks = useCallback(
-    async (row: GitHubProjectRow, failedOnly: boolean): Promise<void> => {
-      const repo = findProjectRowRepo(row)
-      if (
-        !client ||
-        projectMutating ||
-        row.itemType !== 'PULL_REQUEST' ||
-        !repo ||
-        !row.content.number
-      ) {
-        return
-      }
-      setProjectMutating(true)
-      setProjectRowDetailError('')
-      try {
-        const reply = await githubPullRequestChecksRerun.request(
-          client,
-          {
-            repo: `id:${repo.id}`,
-            prNumber: row.content.number,
-            prRepo: projectRowGitHubRepository(row, activeGitHubProjectHost),
-            headSha: projectRowDetail?.provider === 'github' ? projectRowDetail.headSha : undefined,
-            failedOnly
-          },
-          { timeoutMs: 60_000 }
-        )
-        const result = githubPullRequestChecksRerun.interpret(reply)
-        if (result.ok === false) {
-          throw new Error(result.error ?? 'Failed to rerun checks')
-        }
-        setProjectRowDetailRefreshSeq((current) => current + 1)
-      } catch (err) {
-        setProjectRowDetailError(err instanceof Error ? err.message : 'Failed to rerun checks')
-      } finally {
-        setProjectMutating(false)
-      }
-    },
-    [activeGitHubProjectHost, client, findProjectRowRepo, projectMutating, projectRowDetail]
+    (row: GitHubProjectRow, failedOnly: boolean) =>
+      runProjectGitHubCheckAction(row, { failedOnly }),
+    [runProjectGitHubCheckAction]
   )
 
   const toggleProjectGitHubFileViewed = useCallback(

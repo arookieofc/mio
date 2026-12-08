@@ -1,4 +1,8 @@
-import { clampLinearSearchLimit } from '../../../../shared/linear/agent-access'
+import {
+  clampLinearSearchLimit,
+  type LinearIssueListRequest,
+  type LinearProjectListRequest
+} from '../../../../shared/linear/agent-access'
 import { clampLinearIssueListLimit } from '../../../../shared/linear/issue-read-limits'
 import { listIssues as listLinearIssues } from '../../../linear/issues/linear-issue-listing'
 import { listMcpIssues } from '../../../linear/issues/mcp-issue-list'
@@ -8,7 +12,6 @@ import {
   listTeamsForAgent as listLinearTeamsForAgent
 } from '../../../linear/teams/linear-team-queries'
 import { sanitizeLinearErrorMessage } from '../../../linear/issues/context/linear-access-errors'
-import type { LinearIssueListFilter } from '../../../../shared/linear/agent-access'
 import type {
   LinearIssueListResult,
   LinearProjectListResult,
@@ -103,11 +106,7 @@ export class RuntimeLinearReadCommands extends RuntimeLinearContextCommands {
   }
 
   async linearProjectListForAgents(
-    params: {
-      query?: string
-      limit?: number
-      workspaceId?: (string & {}) | 'all'
-    },
+    params: LinearProjectListRequest,
     signal?: AbortSignal
   ): Promise<LinearProjectListResult> {
     // An omitted limit lists every project; an explicit one keeps its clamp.
@@ -150,12 +149,7 @@ export class RuntimeLinearReadCommands extends RuntimeLinearContextCommands {
   }
 
   async linearIssueListForAgents(
-    params: {
-      filter?: LinearIssueListFilter
-      teamInput?: string
-      limit?: number
-      workspaceId?: (string & {}) | 'all'
-    },
+    params: LinearIssueListRequest,
     signal?: AbortSignal
   ): Promise<LinearIssueListResult> {
     const filter = params.filter ?? 'assigned'

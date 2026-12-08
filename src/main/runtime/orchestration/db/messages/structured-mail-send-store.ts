@@ -219,30 +219,21 @@ export function retireStructuredMailSend(
   })
 }
 
-export type StructuredMailSendStoreMethods = {
-  getStructuredMailSendsForMessages: typeof getStructuredMailSendsForMessages
-  getStructuredMailSends: typeof getStructuredMailSends
-  getStructuredMailSend: typeof getStructuredMailSend
-  getStructuredMailSendMailboxes: typeof getStructuredMailSendMailboxes
-  hasStructuredMailSend: typeof hasStructuredMailSend
-  holdsStructuredMailSendOperation: typeof holdsStructuredMailSendOperation
-  getStructuredMailSendMailboxesForSession: typeof getStructuredMailSendMailboxesForSession
-  reserveStructuredMailSend: typeof reserveStructuredMailSend
-  releaseStructuredMailSend: typeof releaseStructuredMailSend
-  retireStructuredMailSend: typeof retireStructuredMailSend
+const structuredMailSendStoreMethods = {
+  getStructuredMailSendsForMessages,
+  getStructuredMailSends,
+  getStructuredMailSend,
+  getStructuredMailSendMailboxes,
+  hasStructuredMailSend,
+  holdsStructuredMailSendOperation,
+  getStructuredMailSendMailboxesForSession,
+  reserveStructuredMailSend,
+  releaseStructuredMailSend,
+  retireStructuredMailSend
 }
 
+export type StructuredMailSendStoreMethods = typeof structuredMailSendStoreMethods
+
 export function attachStructuredMailSendStore(ctor: { prototype: object }): void {
-  Object.assign(ctor.prototype, {
-    getStructuredMailSendsForMessages,
-    getStructuredMailSends,
-    getStructuredMailSend,
-    getStructuredMailSendMailboxes,
-    hasStructuredMailSend,
-    holdsStructuredMailSendOperation,
-    getStructuredMailSendMailboxesForSession,
-    reserveStructuredMailSend,
-    releaseStructuredMailSend,
-    retireStructuredMailSend
-  })
+  Object.assign(ctor.prototype, structuredMailSendStoreMethods)
 }

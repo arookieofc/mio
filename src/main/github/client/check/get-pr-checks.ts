@@ -9,7 +9,7 @@ import type { PRCheckDetail } from '../../../../shared/github/checks/check-types
 import { summarizePRCheckRollup } from '../../../../shared/source-control/checks/pr-check-status'
 import { GITHUB_WORK_ITEMS_SSH_REMOTE_REQUIRED_MESSAGE } from '../../../../shared/github/work-items/work-item-ssh-error'
 import { ghExecFileAsync } from '../../../git/command-runner/hosted-cli/gh-exec-file'
-import { acquire, release } from '../../execution/github-operation-slots'
+import { acquire, release, withGitHubOperationSlot } from '../../execution/github-operation-slots'
 
 import { extractExecError } from '../../../git/command-runner/process-capture/exec-error'
 import { resolveGitHubRepoExecution } from '../../repositories/github-api-repository'
@@ -53,8 +53,7 @@ async function readPRChecks(
   }
   const fallbackToPRChecks = async (): Promise<PRCheckDetail[]> => {
     await assertRateLimitBudget('graphql', ownerRepo, ghOptions)
-    await acquire()
-    try {
+    return withGitHubOperationSlot(async () => {
       const readFallback = (fields: string) => {
         const fallbackArgs = ['pr', 'checks', String(prNumber), '--json', fields]
         if (ownerRepo) {
@@ -94,9 +93,7 @@ async function readPRChecks(
         ...checkRunTimes(d.startedAt, d.completedAt),
         workflowRunId: parseActionsRunId(d.link)
       }))
-    } finally {
-      release()
-    }
+    })
   }
 
   if (ownerRepo) {

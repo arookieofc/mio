@@ -1,11 +1,9 @@
+import { gitLabProjectReader } from '../projects/gitlab-project-resource'
 import type {
   GitLabAssignableUser,
   GitLabMRApprovalState
 } from '../../../shared/gitlab/gitlab-types'
 import { mapGitLabUser, type GitLabRawUser } from '../projects/gitlab-assignable-user-mapping'
-import { encodedProject } from '../projects/project-path-encoding'
-import { glabHostnameArgs, glabRepoExecOptions } from '../projects/gitlab-project-ref-resolution'
-import { glabExecFileAsync } from '../../git/command-runner/hosted-cli/glab-exec-file'
 import type { LocalGitExecOptions } from '../projects/gitlab-known-host-probe'
 import type { ProjectRef } from '../projects/project-ref-parser'
 
@@ -16,14 +14,8 @@ export async function fetchMRReviewers(
   connectionId?: string | null,
   localGitOptions: LocalGitExecOptions = {}
 ): Promise<GitLabAssignableUser[]> {
-  const { stdout } = await glabExecFileAsync(
-    [
-      'api',
-      ...glabHostnameArgs(projectRef, connectionId),
-      `projects/${encodedProject(projectRef.path)}/merge_requests/${iid}/reviewers`
-    ],
-    glabRepoExecOptions(repoPath, connectionId, localGitOptions)
-  )
+  const read = gitLabProjectReader(repoPath, projectRef, connectionId, localGitOptions)
+  const { stdout } = await read(`/merge_requests/${iid}/reviewers`)
   const data = JSON.parse(stdout) as { user?: GitLabRawUser | null }[]
   return data
     .map((entry) => mapGitLabUser(entry.user))
@@ -37,23 +29,10 @@ export async function fetchMRApprovalState(
   connectionId?: string | null,
   localGitOptions: LocalGitExecOptions = {}
 ): Promise<GitLabMRApprovalState | undefined> {
+  const read = gitLabProjectReader(repoPath, projectRef, connectionId, localGitOptions)
   const [approvalsRes, stateRes] = await Promise.allSettled([
-    glabExecFileAsync(
-      [
-        'api',
-        ...glabHostnameArgs(projectRef, connectionId),
-        `projects/${encodedProject(projectRef.path)}/merge_requests/${iid}/approvals`
-      ],
-      glabRepoExecOptions(repoPath, connectionId, localGitOptions)
-    ),
-    glabExecFileAsync(
-      [
-        'api',
-        ...glabHostnameArgs(projectRef, connectionId),
-        `projects/${encodedProject(projectRef.path)}/merge_requests/${iid}/approval_state`
-      ],
-      glabRepoExecOptions(repoPath, connectionId, localGitOptions)
-    )
+    read(`/merge_requests/${iid}/approvals`),
+    read(`/merge_requests/${iid}/approval_state`)
   ])
   if (approvalsRes.status === 'rejected' && stateRes.status === 'rejected') {
     return undefined

@@ -4,6 +4,7 @@ import path from 'node:path'
 import process from 'node:process'
 import { pathToFileURL } from 'node:url'
 
+import { flattenCatalogEntries as flattenCatalog } from '../catalog-validation/flatten-catalog-entries.mjs'
 import { collectSourceFiles } from '../catalog-validation/verify-localization-catalog.mjs'
 
 const EN_CATALOG_PATH = path.join('src', 'renderer', 'src', 'i18n', 'locales', 'en.json')
@@ -24,20 +25,6 @@ const DYNAMIC_KEY_HEAD_RE =
 // i18next resolves `key_one` etc. from the base key at runtime.
 const PLURAL_SUFFIXES = ['zero', 'one', 'two', 'few', 'many', 'other']
 const PLURAL_SUFFIX_RE = new RegExp(`_(?:${PLURAL_SUFFIXES.join('|')})$`)
-
-function flattenCatalog(value, prefix = '', entries = new Map()) {
-  if (typeof value === 'string') {
-    entries.set(prefix, value)
-    return entries
-  }
-  if (typeof value !== 'object' || value === null || Array.isArray(value)) {
-    return entries
-  }
-  for (const [key, child] of Object.entries(value)) {
-    flattenCatalog(child, prefix ? `${prefix}.${key}` : key, entries)
-  }
-  return entries
-}
 
 function placeholders(value) {
   return [...(value.match(PLACEHOLDER_RE) ?? [])].sort().join('|')

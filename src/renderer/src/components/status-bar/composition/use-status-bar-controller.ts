@@ -14,7 +14,7 @@ import {
   usageRowSignInOpensSettings
 } from '../usage/usage-provider-settings-target'
 import { useStatusBarMenuFocusHandoff } from '../usage/ProviderDetailsMenu'
-import { CLOSE_ALL_CONTEXT_MENUS_EVENT } from '@/lib/overlay-interaction/close-all-context-menus'
+import { useCloseAllContextMenus } from '@/lib/overlay-interaction/close-all-context-menus'
 import {
   getUsageOwnerHostScope,
   useOwnerUsageRateLimits
@@ -64,11 +64,7 @@ export function useStatusBarController(floatingTerminalOpen: boolean) {
   const [menuPoint, setMenuPoint] = useState({ x: 0, y: 0 })
   useMountedEffect(mountedRef)
 
-  useEffect(() => {
-    const closeMenu = (): void => setMenuOpen(false)
-    window.addEventListener(CLOSE_ALL_CONTEXT_MENUS_EVENT, closeMenu)
-    return () => window.removeEventListener(CLOSE_ALL_CONTEXT_MENUS_EVENT, closeMenu)
-  }, [])
+  useCloseAllContextMenus(setMenuOpen)
 
   // Why: detect agents on mount so per-CLI usage bars hide when the CLI isn't installed; the slice dedupes concurrent callers.
   useEffect(() => {

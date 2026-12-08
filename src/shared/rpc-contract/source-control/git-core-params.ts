@@ -3,13 +3,11 @@ import { z } from 'zod'
 import { lazyZodSchema } from '../../schema/lazy-zod-schema'
 import { OptionalGitAdmissionTier } from './git-admission-tier-params'
 import { CONFLICT_RESOLUTIONS } from '../../source-control/listing/source-control-entry-actions'
+import { requiredString } from '../rpc-param-primitives'
 
 export const WorktreeSelector = lazyZodSchema(() =>
   z.object({
-    worktree: z
-      .unknown()
-      .transform((v) => (typeof v === 'string' ? v : ''))
-      .pipe(z.string().min(1, 'Missing worktree selector'))
+    worktree: requiredString('Missing worktree selector')
   })
 )
 
@@ -33,16 +31,11 @@ export const GitCheckIgnored = lazyZodSchema(() =>
 
 export const GitSubmoduleStatus = lazyZodSchema(() =>
   WorktreeSelector.extend({
-    submodulePath: z
-      .unknown()
-      .transform((v) => (typeof v === 'string' ? v : ''))
-      .pipe(
-        z
-          .string()
-          .min(1, 'Missing submodule path')
-          // Why: never let a submodule path be parsed as a git flag (arg injection).
-          .refine((value) => !value.startsWith('-'), 'Submodule path must not start with -')
-      ),
+    // A leading dash would make git treat the path as a flag.
+    submodulePath: requiredString('Missing submodule path').refine(
+      (value) => !value.startsWith('-'),
+      'Submodule path must not start with -'
+    ),
     // The Source Control row selects HEAD→index versus index→worktree gitlink ranges.
     area: z.enum(['staged', 'unstaged', 'untracked']).optional()
   })
@@ -50,10 +43,7 @@ export const GitSubmoduleStatus = lazyZodSchema(() =>
 
 export const GitFilePath = lazyZodSchema(() =>
   WorktreeSelector.extend({
-    filePath: z
-      .unknown()
-      .transform((v) => (typeof v === 'string' ? v : ''))
-      .pipe(z.string().min(1, 'Missing file path'))
+    filePath: requiredString('Missing file path')
   })
 )
 
@@ -78,18 +68,17 @@ export const GitBlame = lazyZodSchema(() =>
   })
 )
 
+export const GitBaseRefParam = lazyZodSchema(() =>
+  requiredString('Missing base ref').refine(
+    (value) => !value.startsWith('-'),
+    'Base ref must not start with -'
+  )
+)
+
 export const GitBranchCompare = lazyZodSchema(() =>
   WorktreeSelector.extend({
     admissionTier: OptionalGitAdmissionTier,
-    baseRef: z
-      .unknown()
-      .transform((v) => (typeof v === 'string' ? v : ''))
-      .pipe(
-        z
-          .string()
-          .min(1, 'Missing base ref')
-          .refine((value) => !value.startsWith('-'), 'Base ref must not start with -')
-      )
+    baseRef: GitBaseRefParam
   })
 )
 
@@ -97,13 +86,15 @@ export const FullGitObjectId = lazyZodSchema(() =>
   z.string().regex(/^(?:[0-9a-fA-F]{40}|[0-9a-fA-F]{64})$/, 'Expected a full git object id')
 )
 
+export const GitObjectIdParam = lazyZodSchema(() =>
+  z
+    .unknown()
+    .transform((value) => (typeof value === 'string' ? value : ''))
+    .pipe(FullGitObjectId)
+)
+
 export const GitCommitCompare = lazyZodSchema(() =>
-  WorktreeSelector.extend({
-    commitId: z
-      .unknown()
-      .transform((v) => (typeof v === 'string' ? v : ''))
-      .pipe(FullGitObjectId)
-  })
+  WorktreeSelector.extend({ commitId: GitObjectIdParam })
 )
 
 export const GitSequencer = lazyZodSchema(() =>
@@ -176,9 +167,6 @@ export const GitCommitDiff = lazyZodSchema(() =>
 
 export const GitCommit = lazyZodSchema(() =>
   WorktreeSelector.extend({
-    message: z
-      .unknown()
-      .transform((v) => (typeof v === 'string' ? v : ''))
-      .pipe(z.string().min(1, 'Missing commit message'))
+    message: requiredString('Missing commit message')
   })
 )

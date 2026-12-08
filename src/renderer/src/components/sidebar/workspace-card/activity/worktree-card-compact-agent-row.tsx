@@ -1,13 +1,12 @@
 import React, { useCallback, useState } from 'react'
 import { DashboardAgentChildDisclosure } from '@/components/dashboard/rows/DashboardAgentChildDisclosure'
 import { AGENT_ROW_TITLE_BESIDE_MODEL_CHIP } from '@/components/dashboard/rows/agent-row-title-floor'
-import {
-  AgentStateDot,
-  agentStateLabel,
-  type AgentDotState
-} from '@/components/agent/status/AgentStateDot'
+import { AgentStateDot, agentStateLabel } from '@/components/agent/status/AgentStateDot'
 import { AgentChildRowContent } from '@/components/agent/status/AgentChildRowContent'
-import type { DashboardAgentRow as DashboardAgentRowData } from '@/components/dashboard/rows/dashboard-agent-row'
+import type {
+  AgentRowProps,
+  DashboardAgentRow as DashboardAgentRowData
+} from '@/components/dashboard/rows/dashboard-agent-row'
 import { AgentTypeIcon } from '@/components/agent/icons/agent-type-icon'
 import { formatAgentTypeLabel } from '../../../../../../shared/agent-status/presentation/agent-type-label'
 import { cn } from '@/lib/class-names'
@@ -96,25 +95,9 @@ function getCompactAgentTime(agent: DashboardAgentRowData, now: number): string 
   return at === null ? null : formatShortTimeAgo(at, now)
 }
 
-type CompactAgentRowProps = {
-  showModel?: boolean
-  agent: DashboardAgentRowData
-  now: number
+type CompactAgentRowProps = AgentRowProps & {
   parentConversationDescription?: string
-  onActivate: (tabId: string, paneKey: string) => void
-  // Send-target mode temporarily turns compact rows into the picker, matching full agent rows.
-  sendTargetStatus?: 'eligible' | 'disabled' | 'sending'
-  sendTargetDisabledReason?: string
-  onSendTargetClick?: (paneKey: string) => void
-  childAgentCount?: number
-  childAgentsExpanded?: boolean
-  // Shown beside the collapsed count so hidden sub-agent work stays visible.
-  collapsedChildAgentsState?: AgentDotState
-  onToggleChildAgents?: () => void
-  isFocusedPane?: boolean
-  hideIdentityIcon?: boolean
   cacheTimerActive?: boolean
-  isUnvisited?: boolean
 }
 
 export const CompactAgentRow = React.memo(function CompactAgentRow({

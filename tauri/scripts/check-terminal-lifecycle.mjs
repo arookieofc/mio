@@ -1,17 +1,14 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import { mkdir, mkdtemp, writeFile } from 'node:fs/promises'
-import { join, resolve } from 'node:path'
+import { join } from 'node:path'
 import { setTimeout as delay } from 'node:timers/promises'
-import { fileURLToPath } from 'node:url'
-import { assertReadyHidden, connectDevelopmentRenderer } from './hidden-renderer-connection.mjs'
+import { assertReadyHidden, createDevelopmentRendererProbe } from './hidden-renderer-connection.mjs'
 // Live Windows proof that a local terminal on the Tauri path behaves like Electron: spawn a
 // hidden PowerShell, drive a command and read its output, resize and re-read the size, exit
 // with a code and observe it, then spawn a sleeper and kill it. Refuses visible windows and
 // foreign checkouts.
-const root = resolve(fileURLToPath(new URL('../..', import.meta.url)))
-const endpoint = process.env.MIO_TAURI_CDP_ENDPOINT ?? 'http://127.0.0.1:9224'
-const connections = new Set()
+const { root, connections, connectRenderer } = createDevelopmentRendererProbe()
 const token = randomUUID().slice(0, 8)
 let page
 const spawned = []
@@ -58,7 +55,7 @@ async function waitExit(id) {
   )
 }
 try {
-  page = await connectDevelopmentRenderer(endpoint, connections)
+  page = await connectRenderer()
   await assertReadyHidden(page, root)
   const directory = await mkdtemp(join(root, '.cache', 'tauri-lifecycle-check-'))
   await mkdir(directory, { recursive: true })

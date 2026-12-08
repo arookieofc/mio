@@ -2,13 +2,10 @@ import { spawn } from 'node:child_process'
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { writeSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join, resolve } from 'node:path'
+import { join } from 'node:path'
 import { setTimeout as delay } from 'node:timers/promises'
-import { fileURLToPath } from 'node:url'
-import { assertReadyHidden, connectDevelopmentRenderer } from './hidden-renderer-connection.mjs'
-const root = resolve(fileURLToPath(new URL('../..', import.meta.url)))
-const endpoint = process.env.MIO_TAURI_CDP_ENDPOINT ?? 'http://127.0.0.1:9224'
-const connections = new Set()
+import { assertReadyHidden, createDevelopmentRendererProbe } from './hidden-renderer-connection.mjs'
+const { root, connections, connectRenderer } = createDevelopmentRendererProbe()
 // Live Windows proof for single-instance enforcement: a second OS launch exits
 // fast, its argv reaches the running app as a second-instance payload, opened
 // documents resolve, --open-settings flips the pending flag once, share links
@@ -28,7 +25,7 @@ const invoke = (page, cmd, payload) =>
 let page
 const scratch = mkdtempSync(join(tmpdir(), 'mio-second-instance-'))
 try {
-  page = await connectDevelopmentRenderer(endpoint, connections)
+  page = await connectRenderer()
   await assertReadyHidden(page, root)
   step('renderer ready and hidden')
   const drained = await invoke(page, 'mio_consume_second_instance_events')

@@ -1,6 +1,9 @@
 import type {
+  AgentUsageBreakdownRow,
   AgentUsageScanState,
+  AgentUsageSessionRow,
   AgentUsageSnapshot,
+  AgentUsageSummary,
   AgentUsageTokenTotals
 } from './usage-analytics-types'
 
@@ -10,39 +13,20 @@ export type CodexUsageBreakdownKind = 'model' | 'project'
 
 export type CodexUsageScanState = AgentUsageScanState<'hasAnyCodexData'>
 
-export type CodexUsageSummary = AgentUsageTokenTotals & {
-  scope: CodexUsageScope
-  range: CodexUsageRange
-  sessions: number
-  events: number
+export type CodexUsageSummary = AgentUsageSummary<'hasAnyCodexData'> & {
   estimatedCostUsd: number | null
   /** A row carried a model name that `MODEL_PRICING` has no entry for, so its tokens are missing from `estimatedCostUsd`. */
   hasUnpricedModels: boolean
-  topModel: string | null
-  topProject: string | null
-  hasAnyCodexData: boolean
 }
 
 export type CodexUsageDailyPoint = AgentUsageTokenTotals & { day: string }
 
-export type CodexUsageBreakdownRow = AgentUsageTokenTotals & {
-  key: string
-  label: string
-  sessions: number
-  events: number
+export type CodexUsageBreakdownRow = AgentUsageBreakdownRow & {
   estimatedCostUsd: number | null
   hasInferredPricing: boolean
 }
 
-export type CodexUsageSessionRow = AgentUsageTokenTotals & {
-  sessionId: string
-  lastActiveAt: string
-  durationMinutes: number
-  projectLabel: string
-  model: string | null
-  events: number
-  hasInferredPricing: boolean
-}
+export type CodexUsageSessionRow = AgentUsageSessionRow & { hasInferredPricing: boolean }
 
 export type CodexUsageSnapshot = AgentUsageSnapshot<
   CodexUsageScanState,

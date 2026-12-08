@@ -105,19 +105,6 @@ export function summarizePRChecks(checks: readonly PRCheckDetail[], t: Translate
   }
 }
 
-export function checkOutcomeToken(outcome: CheckPresentationOutcome | 'none'): MobileStatusToken {
-  switch (outcome) {
-    case 'success':
-      return 'statusGreen'
-    case 'pending':
-      return 'statusAmber'
-    case 'failure':
-      return 'statusRed'
-    default:
-      return 'textSecondary'
-  }
-}
-
 // Cache detail by numeric run id, falling back to name (unique per head), so re-expansion avoids refetch.
 export function prCheckKey(check: PRCheckDetail): string {
   if (typeof check.checkRunId === 'number') {

@@ -190,7 +190,6 @@ export const featureWallExitActionSchema = lazyZodSchema(() => z.enum(FEATURE_WA
 
 // Env/CI consent overrides emit no opt event; fresh installs have no first-launch surface and opt out through settings.
 export const optInViaSchema = lazyZodSchema(() => z.enum(['first_launch_banner', 'settings']))
-export type OptInVia = z.infer<typeof optInViaSchema>
 
 // Exclude build-time mio_channel and the opt-in toggle, which has dedicated events.
 export type BooleanGlobalSettingsKey = {

@@ -176,56 +176,34 @@ export function getScheduleFlag(
   return { rrule, dtstart: Date.now() }
 }
 
-export function getEnabledFlag(flags: Map<string, string | boolean>): boolean | undefined {
-  const enabledFlag = flags.get('enabled')
-  const disabledFlag = flags.get('disabled')
-  if (typeof enabledFlag === 'string') {
-    throw new RuntimeClientError('invalid_argument', '--enabled does not take a value')
+function getOpposingBooleanFlags(
+  flags: Map<string, string | boolean>,
+  positiveName: string,
+  negativeName: string
+): boolean | undefined {
+  const positive = flags.get(positiveName)
+  const negative = flags.get(negativeName)
+  if (typeof positive === 'string') {
+    throw new RuntimeClientError('invalid_argument', `--${positiveName} does not take a value`)
   }
-  if (typeof disabledFlag === 'string') {
-    throw new RuntimeClientError('invalid_argument', '--disabled does not take a value')
+  if (typeof negative === 'string') {
+    throw new RuntimeClientError('invalid_argument', `--${negativeName} does not take a value`)
   }
-  const enabled = enabledFlag === true
-  const disabled = disabledFlag === true
-  if (enabled && disabled) {
+  if (positive === true && negative === true) {
     throw new RuntimeClientError(
       'invalid_argument',
-      'Use either --enabled or --disabled, not both.'
+      `Use either --${positiveName} or --${negativeName}, not both.`
     )
   }
-  if (enabled) {
-    return true
-  }
-  if (disabled) {
-    return false
-  }
-  return undefined
+  return positive === true ? true : negative === true ? false : undefined
+}
+
+export function getEnabledFlag(flags: Map<string, string | boolean>): boolean | undefined {
+  return getOpposingBooleanFlags(flags, 'enabled', 'disabled')
 }
 
 export function getReuseSessionFlag(flags: Map<string, string | boolean>): boolean | undefined {
-  const reuseFlag = flags.get('reuse-session')
-  const freshFlag = flags.get('fresh-session')
-  if (typeof reuseFlag === 'string') {
-    throw new RuntimeClientError('invalid_argument', '--reuse-session does not take a value')
-  }
-  if (typeof freshFlag === 'string') {
-    throw new RuntimeClientError('invalid_argument', '--fresh-session does not take a value')
-  }
-  const reuse = reuseFlag === true
-  const fresh = freshFlag === true
-  if (reuse && fresh) {
-    throw new RuntimeClientError(
-      'invalid_argument',
-      'Use either --reuse-session or --fresh-session, not both.'
-    )
-  }
-  if (reuse) {
-    return true
-  }
-  if (fresh) {
-    return false
-  }
-  return undefined
+  return getOpposingBooleanFlags(flags, 'reuse-session', 'fresh-session')
 }
 
 export function getSourceContextFlag(

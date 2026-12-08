@@ -3,10 +3,12 @@ import type {
   RuntimeMobileSessionTabsResult
 } from '../../../../../shared/remote-runtime/session-graph/runtime-session-contracts'
 import type { TabGroupLayoutNode } from '../../../../../shared/workspace-layout/tab-groups/tab-types'
+import { collectTabGroupLayoutGroupIds as collectLayoutGroupIds } from '../../../../../shared/workspace-layout/tab-groups/tab-group-moves'
 import { WEB_SESSION_GROUP_PREFIX, type WebSessionTabsSyncState } from '../state'
 import { sanitizeRecentTabIds } from '../snapshots/state-equality-core'
 
 export { pruneTabGroupLayout } from '../../../../../shared/workspace-layout/tab-groups/tab-group-layout-tree'
+export { collectLayoutGroupIds }
 
 export function chooseTargetGroupId(
   state: WebSessionTabsSyncState,
@@ -31,23 +33,6 @@ export function chooseTargetGroupId(
     snapshot.activeGroupId ??
     `${WEB_SESSION_GROUP_PREFIX}${snapshot.worktree}`
   )
-}
-
-export function collectLayoutGroupIds(layout: TabGroupLayoutNode | undefined): Set<string> {
-  const result = new Set<string>()
-  const visit = (node: TabGroupLayoutNode | undefined): void => {
-    if (!node) {
-      return
-    }
-    if (node.type === 'leaf') {
-      result.add(node.groupId)
-      return
-    }
-    visit(node.first)
-    visit(node.second)
-  }
-  visit(layout)
-  return result
 }
 
 export function buildHostGroupIdByTabId(

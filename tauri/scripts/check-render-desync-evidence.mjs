@@ -1,19 +1,16 @@
 import assert from 'node:assert/strict'
 import { readFile, rm, stat } from 'node:fs/promises'
-import { basename, dirname, resolve } from 'node:path'
-import { fileURLToPath } from 'node:url'
-import { assertReadyHidden, connectDevelopmentRenderer } from './hidden-renderer-connection.mjs'
+import { basename, dirname } from 'node:path'
+import { assertReadyHidden, createDevelopmentRendererProbe } from './hidden-renderer-connection.mjs'
 
 // Live Windows proof for render-desync evidence parity: the renderer call must
 // persist PNG + metadata sidecars under the app-owned profile like Electron
 // main writes under userData, instead of the web reject fallback.
-const root = resolve(fileURLToPath(new URL('../..', import.meta.url)))
-const endpoint = process.env.MIO_TAURI_CDP_ENDPOINT ?? 'http://127.0.0.1:9224'
+const { root, connections, connectRenderer } = createDevelopmentRendererProbe()
 const captureId = 'miod-tauri-desync-probe'
-const connections = new Set()
 let page
 try {
-  page = await connectDevelopmentRenderer(endpoint, connections)
+  page = await connectRenderer()
   await assertReadyHidden(page, root)
   const result = await page.evaluate(
     (id) =>

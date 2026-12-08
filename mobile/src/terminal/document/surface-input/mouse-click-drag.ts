@@ -2,10 +2,9 @@ import { handleDragMove, repositionOverlay, stopEdgeScroll } from '../selection/
 import { cancelSelect } from '../selection/selection-mode'
 import { applyXtermSelection } from '../selection/selection-range'
 import { notify } from '../host-bridge/host-notify'
-import { getMouseTrackingMode, isSafeSgrMouseCoordinate } from './mouse-input-encoding'
+import { encodeMouseReport, getMouseTrackingMode } from './mouse-input-encoding'
 import { viewportToCell } from '../viewport/viewport-cell'
 import type { TerminalDocumentScope } from '../document-scope'
-import { ESC } from './escape-introducers'
 import { notifyTerminalSurfaceTap } from './surface-tap'
 import { viewportToMouseReportCell } from './mouse-report-cell'
 import { dispatcherShouldBlockSurface, TAP_SLOP } from './tap-dispatch'
@@ -41,31 +40,11 @@ export function buildMouseButtonReport(
   if (!cell) {
     return ''
   }
-  const sgrButton = kind === 'motion' ? 32 : 0
-  const sgrFinal = kind === 'release' ? 'm' : 'M'
-  if (scope.sgrMousePixelsMode) {
-    if (!isSafeSgrMouseCoordinate(cell.x) || !isSafeSgrMouseCoordinate(cell.y)) {
-      return ''
-    }
-    return ESC + '[<' + sgrButton + ';' + cell.x + ';' + cell.y + sgrFinal
-  }
-  if (scope.sgrMouseMode) {
-    const sgrCol = cell.col + 1
-    const sgrRow = cell.row + 1
-    if (!isSafeSgrMouseCoordinate(sgrCol) || !isSafeSgrMouseCoordinate(sgrRow)) {
-      return ''
-    }
-    return ESC + '[<' + sgrButton + ';' + sgrCol + ';' + sgrRow + sgrFinal
-  }
-  const button = kind === 'motion' ? 64 : kind === 'release' ? 35 : 32
-  const col = cell.col + 1 + 32
-  const row = cell.row + 1 + 32
-  // Non-SGR bytes above ASCII are unsafe through JSON/RPC; drop unencodable input.
-  if (col > 126 || row > 126) {
-    return ''
-  }
-  return (
-    ESC + '[M' + String.fromCharCode(button) + String.fromCharCode(col) + String.fromCharCode(row)
+  return encodeMouseReport(
+    scope,
+    cell,
+    kind === 'motion' ? 32 : 0,
+    kind === 'release' ? 'release' : 'report'
   )
 }
 

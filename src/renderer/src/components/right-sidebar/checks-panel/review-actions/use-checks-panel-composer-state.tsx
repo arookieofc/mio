@@ -1,7 +1,5 @@
 import { useCallback, useEffect } from 'react'
-import { useCreatePullRequestDialogFields } from '../../hosted-review/creation/useCreatePullRequestDialogFields'
-import { useHostedReviewStackParent } from '../../hosted-review/provider-actions/useHostedReviewStackParent'
-import { shouldHydratePullRequestGenerationResult } from '@/store/slices/hosted-review/generation/pull-request-generation'
+import { useHostedReviewComposerFields } from '../../hosted-review/creation/use-hosted-review-composer-fields'
 import {
   checksPanelAsyncResultKey,
   checksPanelHostedReviewAsyncResultKey,
@@ -94,122 +92,41 @@ export function useChecksPanelComposerState(model: ChecksPanelComposerStateInput
     commentResolutionLaunchAcceptedRef,
     updatePullRequestGenerationRecord
   } = model
-  const {
-    aiGenerationEnabled: prAiGenerationEnabled,
-    base: prBase,
-    setBase: setPrBase,
-    title: prTitle,
-    setTitle: setPrTitle,
-    imageUploadPending: prImageUploadPending,
-    imageUploadPendingRef: prImageUploadPendingRef,
-    onImageUploadPending: onPrImageUploadPending,
-    body: prBody,
-    setBody: setPrBody,
-    draft: prDraft,
-    setDraft: setPrDraft,
-    fieldRevisions: prFieldRevisions,
-    fieldsAreSeedPlaceholders: prFieldsAreSeedPlaceholders,
-    stackedCreationSupported: prStackedCreationSupported,
-    repoDefaultBaseRef: prRepoDefaultBaseRef,
-    baseQuery: prBaseQuery,
-    setBaseQuery: setPrBaseQuery,
-    baseResults: prBaseResults,
-    setBaseResults: setPrBaseResults,
-    baseSearchPending: prBaseSearchPending,
-    baseSearchError: prBaseSearchError,
-    generating: prGenerating,
-    generateError: prGenerateError,
-    generateDisabled: prGenerateDisabled,
-    generateDisabledReason: prGenerateDisabledReason,
-    handleGenerate: handleGeneratePullRequestFields,
-    handleCancelGenerate: handleCancelGeneratePullRequestFields,
-    applyGeneratedFields: applyGeneratedPullRequestFields,
-    initializedFromEligibility: pullRequestFieldsInitialized
-  } = useCreatePullRequestDialogFields({
-    open: createComposerOpen,
-    repoId: repo?.id ?? '',
-    worktreeId: activeWorktreeId,
-    worktreePath: activeWorktreePath ?? '',
-    branch,
-    workspace: activeWorktree,
-    eligibility: hostedReviewCreation,
-    repo,
-    settings: ownerSettings,
-    target: ownerTarget,
-    submitting: isCreatingPr,
-    prCreationDefaults,
-    sourceControlAiActionsVisible,
-    // Preserve the draft when a hard refresh error hides the composer so title/body/base survive recovery for the same context.
-    retainDraftWhenClosed: true,
-    generation: {
-      generating: activePullRequestGenerationRecord?.status === 'running',
-      generateError: activePullRequestGenerationRecord?.error ?? null,
-      seedRestoreKey: activePullRequestGenerationSeedRestoreKey,
-      seed:
-        activePullRequestGenerationRecord?.editedFields?.fields ??
-        activePullRequestGenerationRecord?.seed ??
-        null,
-      seedFieldRevisions:
-        activePullRequestGenerationRecord?.editedFields?.revisions ??
-        activePullRequestGenerationRecord?.seedFieldRevisions ??
-        null,
-      onSeedRestored: handlePullRequestGenerationSeedRestored,
-      onGenerate: handleGeneratePullRequestFieldsForActive,
-      onCancelGenerate: handleCancelGeneratePullRequestFieldsForActive
-    }
-  })
-  const stackParentReview = useHostedReviewStackParent({
-    enabled: hostedReviewCreateProvider === 'github' && prStackedCreationSupported,
-    repoPath: repo?.path ?? '',
-    repoId: repo?.id ?? null,
-    base: prBase,
-    // Use the repo default; eligibility's default may be the stacked worktree's parent branch.
-    repoDefaultBase: prRepoDefaultBaseRef,
-    head: branch,
-    fetchHostedReviewForBranch
-  })
-  useEffect(() => {
-    // Generation can finish while hidden after a workspace switch; hydrate when its composer returns.
-    if (
-      !activePullRequestGenerationKey ||
-      !activePullRequestGenerationRecord ||
-      activePullRequestGenerationRecord.status !== 'succeeded' ||
-      !activePullRequestGenerationRecord.result ||
-      activePullRequestGenerationRecord.hydrated ||
-      !pullRequestFieldsInitialized
-    ) {
-      return
-    }
-    if (
-      !shouldHydratePullRequestGenerationResult({
-        record: activePullRequestGenerationRecord
-      })
-    ) {
-      return
-    }
-    applyGeneratedPullRequestFields(
-      activePullRequestGenerationRecord.result,
-      activePullRequestGenerationRecord.seedFieldRevisions
-    )
-    updatePullRequestGenerationRecord(activePullRequestGenerationKey, (record) => {
-      if (
-        !record ||
-        record.context.requestId !== activePullRequestGenerationRecord.context.requestId
-      ) {
-        return null
-      }
-      return {
-        ...record,
-        hydrated: true
-      }
-    })
-  }, [
+  const composer = useHostedReviewComposerFields({
     activePullRequestGenerationKey,
     activePullRequestGenerationRecord,
-    applyGeneratedPullRequestFields,
-    pullRequestFieldsInitialized,
-    updatePullRequestGenerationRecord
-  ])
+    updatePullRequestGenerationRecord,
+    fields: {
+      open: createComposerOpen,
+      repoId: repo?.id ?? '',
+      worktreeId: activeWorktreeId,
+      worktreePath: activeWorktreePath ?? '',
+      branch,
+      workspace: activeWorktree,
+      eligibility: hostedReviewCreation,
+      repo,
+      settings: ownerSettings,
+      target: ownerTarget,
+      submitting: isCreatingPr,
+      prCreationDefaults,
+      sourceControlAiActionsVisible,
+      retainDraftWhenClosed: true,
+      generation: {
+        seedRestoreKey: activePullRequestGenerationSeedRestoreKey,
+        onSeedRestored: handlePullRequestGenerationSeedRestored,
+        onGenerate: handleGeneratePullRequestFieldsForActive,
+        onCancelGenerate: handleCancelGeneratePullRequestFieldsForActive
+      }
+    },
+    stackParent: {
+      enabled: hostedReviewCreateProvider === 'github',
+      repoPath: repo?.path ?? '',
+      repoId: repo?.id ?? null,
+      head: branch,
+      fetchHostedReviewForBranch
+    }
+  })
+  const { setPrBase, setPrTitle } = composer
   const handlePrBaseChange = useCallback(
     (value: string): void => {
       setCreatePrError(null)
@@ -266,37 +183,7 @@ export function useChecksPanelComposerState(model: ChecksPanelComposerStateInput
     commentResolutionLaunchAcceptedRef
   ])
   return {
-    prAiGenerationEnabled,
-    prBase,
-    setPrBase,
-    prTitle,
-    setPrTitle,
-    prImageUploadPending,
-    prImageUploadPendingRef,
-    onPrImageUploadPending,
-    prBody,
-    setPrBody,
-    prDraft,
-    setPrDraft,
-    prFieldRevisions,
-    prFieldsAreSeedPlaceholders,
-    prStackedCreationSupported,
-    prRepoDefaultBaseRef,
-    prBaseQuery,
-    setPrBaseQuery,
-    prBaseResults,
-    setPrBaseResults,
-    prBaseSearchPending,
-    prBaseSearchError,
-    prGenerating,
-    prGenerateError,
-    prGenerateDisabled,
-    prGenerateDisabledReason,
-    handleGeneratePullRequestFields,
-    handleCancelGeneratePullRequestFields,
-    applyGeneratedPullRequestFields,
-    pullRequestFieldsInitialized,
-    stackParentReview,
+    ...composer,
     handlePrBaseChange,
     handlePrTitleChange,
     stateRequestKey,

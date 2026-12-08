@@ -1,12 +1,8 @@
 import { vi } from 'vitest'
 
-import {
-  AGENT_STATUS_EXTENSION_SELF_PID,
-  type AgentStatusExtensionHarness
-} from './agent-status-extension-test-harness'
+import type { AgentStatusExtensionHarness } from './agent-status-extension-test-harness'
 
 // Event shapes and orderings mirror traces recorded from pi-subagents 0.71.0.
-export const WORKFLOW = 'workflow-1'
 export const idle = { isIdle: () => true }
 
 type PostedChild = { id: string; state: string; startedAt: number; agentType?: string }
@@ -30,28 +26,6 @@ export function postedHookNames(harness: AgentStatusExtensionHarness): string[] 
 
 export function agentEndCount(harness: AgentStatusExtensionHarness): number {
   return postedHookNames(harness).filter((name) => name === 'agent_end').length
-}
-
-export function startWorkflow(harness: AgentStatusExtensionHarness): void {
-  harness.emitPiEvent('subagent:async-started', {
-    id: WORKFLOW,
-    mode: 'workflow',
-    agent: 'workflow',
-    pid: AGENT_STATUS_EXTENSION_SELF_PID
-  })
-}
-
-export function startChild(
-  harness: AgentStatusExtensionHarness,
-  id: string,
-  parent = WORKFLOW
-): void {
-  harness.emitPiEvent('subagent:async-started', {
-    id,
-    mode: 'single',
-    pid: 4000,
-    parentWorkflowRunId: parent
-  })
 }
 
 export function complete(harness: AgentStatusExtensionHarness, id: string): void {

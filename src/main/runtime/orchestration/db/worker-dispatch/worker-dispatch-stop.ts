@@ -290,26 +290,19 @@ export function markWorkerStopUnknown(
   }
 }
 
-export type WorkerDispatchStopMethods = {
-  isDispatchProcessCurrent: typeof isDispatchProcessCurrent
-  isWorkerStopRequested: typeof isWorkerStopRequested
-  listHelperDispatchIds: typeof listHelperDispatchIds
-  beginWorkerStop: typeof beginWorkerStop
-  settleWorkerStop: typeof settleWorkerStop
-  reconcileFederatedWorkerStop: typeof reconcileFederatedWorkerStop
-  resumeFederatedWorkerForTerminalRelay: typeof resumeFederatedWorkerForTerminalRelay
-  markWorkerStopUnknown: typeof markWorkerStopUnknown
+const workerDispatchStopMethods = {
+  isDispatchProcessCurrent,
+  isWorkerStopRequested,
+  listHelperDispatchIds,
+  beginWorkerStop,
+  settleWorkerStop,
+  reconcileFederatedWorkerStop,
+  resumeFederatedWorkerForTerminalRelay,
+  markWorkerStopUnknown
 }
 
+export type WorkerDispatchStopMethods = typeof workerDispatchStopMethods
+
 export function attachWorkerDispatchStop(ctor: { prototype: object }): void {
-  Object.assign(ctor.prototype, {
-    isDispatchProcessCurrent,
-    isWorkerStopRequested,
-    listHelperDispatchIds,
-    beginWorkerStop,
-    settleWorkerStop,
-    reconcileFederatedWorkerStop,
-    resumeFederatedWorkerForTerminalRelay,
-    markWorkerStopUnknown
-  })
+  Object.assign(ctor.prototype, workerDispatchStopMethods)
 }

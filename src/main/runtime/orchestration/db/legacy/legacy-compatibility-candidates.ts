@@ -166,20 +166,16 @@ export function isLegacyCoordinatorDeliveryTarget(
   return this.getLegacyCoordinatorPrincipal(runId)?.status !== 'committed'
 }
 
-export type LegacyCompatibilityCandidatesMethods = {
-  resolveLegacyCompatibilityPrincipalByIdentity: typeof resolveLegacyCompatibilityPrincipalByIdentity
-  resolveLegacyWorkerCandidate: typeof resolveLegacyWorkerCandidate
-  resolveLegacyCoordinatmiondidate: typeof resolveLegacyCoordinatmiondidate
-  isLegacyCoordinatorHandle: typeof isLegacyCoordinatorHandle
-  isLegacyCoordinatorDeliveryTarget: typeof isLegacyCoordinatorDeliveryTarget
+const legacyCompatibilityCandidatesMethods = {
+  resolveLegacyCompatibilityPrincipalByIdentity,
+  resolveLegacyWorkerCandidate,
+  resolveLegacyCoordinatmiondidate,
+  isLegacyCoordinatorHandle,
+  isLegacyCoordinatorDeliveryTarget
 }
 
+export type LegacyCompatibilityCandidatesMethods = typeof legacyCompatibilityCandidatesMethods
+
 export function attachLegacyCompatibilityCandidates(ctor: { prototype: object }): void {
-  Object.assign(ctor.prototype, {
-    resolveLegacyCompatibilityPrincipalByIdentity,
-    resolveLegacyWorkerCandidate,
-    resolveLegacyCoordinatmiondidate,
-    isLegacyCoordinatorHandle,
-    isLegacyCoordinatorDeliveryTarget
-  })
+  Object.assign(ctor.prototype, legacyCompatibilityCandidatesMethods)
 }

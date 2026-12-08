@@ -2,17 +2,12 @@ import { z } from 'zod'
 import { lazyZodSchema } from '../../schema/lazy-zod-schema'
 import { WorktreeSelector } from './files-target-params'
 import { FileChunkRange } from './files-params'
+import { requiredString } from '../rpc-param-primitives'
 
 export const TerminalArtifactFile = lazyZodSchema(() =>
   WorktreeSelector.extend({
-    grantId: z
-      .unknown()
-      .transform((v) => (typeof v === 'string' ? v : ''))
-      .pipe(z.string().min(1, 'Missing terminal artifact grant')),
-    absolutePath: z
-      .unknown()
-      .transform((v) => (typeof v === 'string' ? v : ''))
-      .pipe(z.string().min(1, 'Missing terminal artifact path'))
+    grantId: requiredString('Missing terminal artifact grant'),
+    absolutePath: requiredString('Missing terminal artifact path')
   })
 )
 

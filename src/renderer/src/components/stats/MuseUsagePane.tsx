@@ -1,7 +1,11 @@
 import { Sigma } from 'lucide-react'
 import type { MuseUsageSnapshot } from '../../../../shared/agent-usage/analytics/muse-usage-types'
 import { LocalUsageDetails } from './LocalUsageDetails'
-import { LocalUsagePane, type LocalUsagePaneConfig } from './LocalUsagePane'
+import {
+  LocalUsagePane,
+  renderLocalUsageTokenCards,
+  type LocalUsagePaneConfig
+} from './LocalUsagePane'
 import { StatCard } from './StatCard'
 import { formatTokens } from './usage-formatters'
 import { translate } from '@/i18n/i18n'
@@ -63,12 +67,15 @@ const config: LocalUsagePaneConfig<MuseUsageSnapshot> = {
       )
   },
   hasAnyData: (scanState, summary) => summary?.hasAnyMuseData ?? scanState.hasAnyMuseData,
-  finalCard: (summary, intlLocale, t) => (
-    <StatCard
-      label={t('auto.components.stats.UsageOverviewPane.3887b94ce5', 'Total tokens')}
-      value={formatTokens(summary?.totalTokens ?? 0, intlLocale)}
-      icon={<Sigma className="size-4" />}
-    />
+  summaryCards: (summary, intlLocale, t) => (
+    <>
+      {renderLocalUsageTokenCards(summary, intlLocale, t)}
+      <StatCard
+        label={t('auto.components.stats.UsageOverviewPane.3887b94ce5', 'Total tokens')}
+        value={formatTokens(summary?.totalTokens ?? 0, intlLocale)}
+        icon={<Sigma className="size-4" />}
+      />
+    </>
   ),
   details: ({ daily, modelBreakdown, projectBreakdown, recentSessions, summary }, t) => (
     <LocalUsageDetails

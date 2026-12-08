@@ -8,14 +8,16 @@ import {
   statSync,
   type Stats
 } from 'node:fs'
-import { dirname, join, resolve } from 'node:path'
+import { join } from 'node:path'
 import {
   APPIMAGE_HEADER_LENGTH,
   MIO_PACKAGE_MARKER_MAX_BYTES,
   PACKAGE_TYPE_MARKER_MAX_BYTES,
-  isAbsolutePath,
-  isInside
-} from './appimage-runtime-probe'
+  hasExecutableAppImageHeader,
+  isInside,
+  isMioCompiledOutputMarker,
+  resolveAppImageRuntimePaths
+} from './appimage-runtime-evidence'
 
 export type AppImageRuntimeIdentity = {
   appImagePath: string
@@ -65,14 +67,9 @@ function inspectRegularFile<T>(
 
 function hasAppImageHeader(appImagePath: string): boolean {
   return (
-    inspectRegularFile(appImagePath, (fd, stats) => {
-      const header = readExact(fd, APPIMAGE_HEADER_LENGTH)
-      return (
-        (stats.mode & 0o111) !== 0 &&
-        header?.subarray(0, 4).equals(Buffer.from([0x7f, 0x45, 0x4c, 0x46])) === true &&
-        header.subarray(8, 11).equals(Buffer.from([0x41, 0x49, 0x02]))
-      )
-    }) === true
+    inspectRegularFile(appImagePath, (fd, stats) =>
+      hasExecutableAppImageHeader(readExact(fd, APPIMAGE_HEADER_LENGTH), stats.mode)
+    ) === true
   )
 }
 
@@ -121,19 +118,7 @@ function hasAppImagePackageEvidence(runtimeRoot: string, resourcesPath: string):
     join(resourcesPath, 'app.asar.unpacked', 'out', 'package.json'),
     MIO_PACKAGE_MARKER_MAX_BYTES
   )
-  try {
-    const marker: unknown = JSON.parse(content ?? '')
-    return (
-      typeof marker === 'object' &&
-      marker !== null &&
-      'name' in marker &&
-      marker.name === 'mio-compiled-output' &&
-      'type' in marker &&
-      marker.type === 'commonjs'
-    )
-  } catch {
-    return false
-  }
+  return isMioCompiledOutputMarker(content)
 }
 
 export function hasAppImagePathEnvironment(environment: NodeJS.ProcessEnv = process.env): boolean {
@@ -143,33 +128,12 @@ export function hasAppImagePathEnvironment(environment: NodeJS.ProcessEnv = proc
 export function resolveAppImageRuntimeIdentity(
   input: AppImageRuntimeIdentityInput = {}
 ): AppImageRuntimeIdentity | null {
-  if ((input.platform ?? process.platform) !== 'linux') {
+  const paths = resolveAppImageRuntimePaths(input)
+  if (!paths || !hasAppImageHeader(paths.appImagePath)) {
     return null
   }
 
-  const environment = input.environment ?? process.env
-  const appImagePath = environment.APPIMAGE
-  const appDirPath = environment.APPDIR
-  const execPath = input.execPath ?? process.execPath
-  const resourcesPath = input.resourcesPath ?? process.resourcesPath
-  if (
-    !isAbsolutePath(appImagePath) ||
-    !isAbsolutePath(appDirPath) ||
-    !isAbsolutePath(execPath) ||
-    !isAbsolutePath(resourcesPath)
-  ) {
-    return null
-  }
-
-  const runtimeRoot = resolve(appDirPath)
-  if (
-    resolve(dirname(execPath)) !== runtimeRoot ||
-    resolve(resourcesPath) !== resolve(join(runtimeRoot, 'resources')) ||
-    !hasAppImageHeader(appImagePath)
-  ) {
-    return null
-  }
-
+  const { appImagePath, runtimeRoot, execPath, resourcesPath } = paths
   try {
     const realRuntimeRoot = realpathSync(runtimeRoot)
     if (

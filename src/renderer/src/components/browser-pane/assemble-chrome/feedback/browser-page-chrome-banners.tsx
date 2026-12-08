@@ -2,17 +2,10 @@ import type { Dispatch, SetStateAction } from 'react'
 import { cn } from '@/lib/class-names'
 import { CircleCheck, Copy, Crosshair, Send, Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuTrigger
-} from '@/components/ui/dropdown-menu'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { useTranslate } from '@/i18n/use-translate'
-import {
-  BrowserAnnotationSendMenuContent,
-  browserAnnotationCopyTooltip
-} from '../../annotate/delivery/BrowserAnnotationSendMenuContent'
+import { BrowserAnnotationSendMenu } from '../../annotate/delivery/BrowserAnnotationSendMenu'
+import { browserAnnotationCopyTooltip } from '../../annotate/delivery/BrowserAnnotationSendMenuContent'
 import { browserAnnotationLimitMessage } from '../../annotate/delivery/browser-annotation-limit-message'
 import {
   isBrowserAnnotationPageFull,
@@ -20,7 +13,6 @@ import {
   type GrabIntent
 } from '../../../../../../shared/browser/element-grab/browser-grab-types'
 import type { GrabModeHook } from '../../annotate/grab/useGrabMode'
-import { preventAgentSendTargetOutsideDismiss } from '../../annotate/delivery/prevent-agent-send-target-outside-dismiss'
 
 export function BrowserPageChromeBanners({
   resourceNotice,
@@ -139,49 +131,27 @@ export function BrowserPageChromeBanners({
           </span>
           {grabIntent === 'annotate' && browserAnnotationsLength > 0 ? (
             <>
-              <DropdownMenu
-                modal={false}
+              <BrowserAnnotationSendMenu
                 open={annotationBannerSendOpen}
                 onOpenChange={handleAnnotationBannerSendOpenChange}
+                worktreeId={worktreeId}
+                groupId={activeGroupId ?? worktreeId}
+                prompt={browserAnnotationsPrompt}
+                includePageDetails={includePageDetails}
+                onIncludePageDetailsChange={handleIncludePageDetailsChange}
+                onPromptDelivered={handleBrowserAnnotationsSentToAgent}
+                onPromptHandedOff={handleBrowserAnnotationsHandedOff}
               >
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <DropdownMenuTrigger asChild>
-                      <Button
-                        size="xs"
-                        variant="outline"
-                        className="h-6 gap-1.5"
-                        disabled={!browserAnnotationsPrompt}
-                      >
-                        <Send className="size-3" />
-                        {t('auto.components.browser.pane.BrowserPane.ac39b9366b', 'Send')}
-                      </Button>
-                    </DropdownMenuTrigger>
-                  </TooltipTrigger>
-                  <TooltipContent side="bottom" sideOffset={6}>
-                    {t(
-                      'auto.components.browser.pane.BrowserPane.95af781091',
-                      'Send feedback to an agent'
-                    )}
-                  </TooltipContent>
-                </Tooltip>
-                <DropdownMenuContent
-                  align="end"
-                  className="min-w-[180px]"
-                  onInteractOutside={preventAgentSendTargetOutsideDismiss}
-                  onPointerDownOutside={preventAgentSendTargetOutsideDismiss}
+                <Button
+                  size="xs"
+                  variant="outline"
+                  className="h-6 gap-1.5"
+                  disabled={!browserAnnotationsPrompt}
                 >
-                  <BrowserAnnotationSendMenuContent
-                    worktreeId={worktreeId}
-                    groupId={activeGroupId ?? worktreeId}
-                    prompt={browserAnnotationsPrompt}
-                    includePageDetails={includePageDetails}
-                    onIncludePageDetailsChange={handleIncludePageDetailsChange}
-                    onPromptDelivered={handleBrowserAnnotationsSentToAgent}
-                    onPromptHandedOff={handleBrowserAnnotationsHandedOff}
-                  />
-                </DropdownMenuContent>
-              </DropdownMenu>
+                  <Send className="size-3" />
+                  {t('auto.components.browser.pane.BrowserPane.ac39b9366b', 'Send')}
+                </Button>
+              </BrowserAnnotationSendMenu>
               <Tooltip>
                 <TooltipTrigger asChild>
                   <Button

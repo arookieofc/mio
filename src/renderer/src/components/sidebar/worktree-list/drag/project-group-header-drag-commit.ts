@@ -22,7 +22,7 @@ export function commitProjectGroupHeaderDragDrop(
     return
   }
   const updates = getProjectGroupTabOrderUpdatesForSidebarDrop({
-    sidebarProjectGroupHeaderIds: args.session.sidebarProjectGroupHeaderIds,
+    sidebarProjectGroupHeaderIds: args.session.sidebarHeaderIds,
     draggedGroupId: args.session.groupId,
     sidebarDropIndex: args.sidebarDropIndex,
     projectGroupById: args.projectGroupById

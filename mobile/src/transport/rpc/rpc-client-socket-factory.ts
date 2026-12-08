@@ -3,28 +3,12 @@ import { createDirectE2EEFramingPolicy } from '../encryption/direct-e2ee-framing
 import { publicKeyFromBase64 } from '../encryption/e2ee'
 import { RpcClientSocketSession } from './rpc-client-socket-session'
 import { redactSocketEndpoint } from '../../diagnostics/connection/socket-event-debug'
-import type { ConnectionLogEmitter } from '../../diagnostics/connection/connection-log-types'
-import type { ConnectionState } from '../connection/connection-state'
-import type { RpcResponse } from './rpc-wire-types'
 
-type SocketFactoryOptions = {
-  endpoint: string
-  deviceToken: string
-  serverPublicKeyB64: string
-  getCurrentSocket: () => WebSocket | null
-  getState: () => ConnectionState
-  getReconnectAttempt: () => number
+type SocketFactoryOptions = Omit<
+  ConstructorParameters<typeof RpcClientSocketSession>[0],
+  'framingPolicy' | 'onAnyInbound'
+> & {
   getLastConnectedAt: () => number | null
-  isIntentionallyClosed: () => boolean
-  emitLog: ConnectionLogEmitter
-  onHandshakeStarted: () => void
-  onAuthenticated: (session: RpcClientSocketSession) => void
-  onAuthRejected: (reason: string) => void
-  onRpcResponse: (session: RpcClientSocketSession, response: RpcResponse) => void
-  onBinary: (bytes: Uint8Array) => void
-  onAuthenticatedInbound: (session: RpcClientSocketSession) => void
-  onClosed: (session: RpcClientSocketSession, closeCode?: number) => void
-  onForcedClose: (session: RpcClientSocketSession) => void
 }
 
 export class RpcClientSocketFactory {

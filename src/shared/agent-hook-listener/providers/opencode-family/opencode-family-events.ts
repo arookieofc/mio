@@ -72,11 +72,7 @@ export function normalizeOpenCodeFamilyEvent(
       resetOnNewTurn: resetsTurn
     }),
     agentType: source,
-    toolName: snapshot.toolName,
-    toolInput: snapshot.toolInput,
-    interactivePrompt: snapshot.interactivePrompt,
-    lastAssistantMessage: snapshot.lastAssistantMessage,
-    lastAssistantMessageIsToolOutput: snapshot.lastAssistantMessageIsToolOutput,
+    ...snapshot,
     sessionBoundary:
       (source === 'opencode' || source === 'opencode2') && eventName === 'SessionStart'
         ? true

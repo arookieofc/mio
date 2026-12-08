@@ -33,7 +33,7 @@ import {
 import { commitChanges, completeMerge } from '../../git/source-control/mutations/commit-changes'
 import { getBranchCompare } from '../../git/source-control/comparisons/branch-compare'
 import { getCommitCompare } from '../../git/source-control/comparisons/commit-compare'
-import { getCommitDiff } from '../../git/source-control/comparisons/commit-diff'
+import { getCommitDiff } from '../../git/source-control/comparisons/comparison-diff'
 import { getDiff } from '../../git/source-control/diffs/file-diff'
 import { getBlame } from '../../git/source-control/blame/git-blame-read'
 import { getStagedCommitContext } from '../../git/source-control/mutations/staged-commit-context'

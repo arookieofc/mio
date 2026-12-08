@@ -1,4 +1,8 @@
 import { randomUUID } from 'node:crypto'
+import {
+  worktreeCreationLinks,
+  type WorktreeCreationLinks
+} from '../../../shared/worktree/creation/worktree-creation-links'
 import type { Store } from '../../persistence/loading-store/store'
 import type { Repo } from '../../../shared/repository/repo-types'
 import type { CreateWorktreeArgs } from '../../../shared/worktree/create-types'
@@ -28,19 +32,7 @@ export type ProvisionedRootRequest = Pick<
   | 'compareBaseRef'
   | 'branchNameOverride'
   | 'sparseCheckout'
-  | 'linkedIssue'
-  | 'linkedPR'
-  | 'linkedLinearIssue'
-  | 'linkedLinearIssueWorkspaceId'
-  | 'linkedLinearIssueOrganizationUrlKey'
-  | 'linkedGitLabIssue'
-  | 'linkedGitLabMR'
-  | 'linkedBitbucketPR'
-  | 'linkedAzureDevOpsPR'
-  | 'linkedGiteaPR'
-  | 'linkedWorkItem'
-  | 'linkedItems'
-  | 'linkedTaskSourceContext'
+  | keyof WorktreeCreationLinks
   | 'pushTarget'
   | 'workspaceStatus'
   | 'manualOrder'
@@ -155,28 +147,8 @@ export function buildProvisionedRootMeta(
     ...(args.pendingFirstAgentMessageRename === true && isTuiAgent(args.createdWithAgent)
       ? { pendingFirstAgentMessageRename: true }
       : {}),
-    ...(args.linkedIssue !== undefined ? { linkedIssue: args.linkedIssue } : {}),
-    ...(args.linkedPR !== undefined ? { linkedPR: args.linkedPR } : {}),
-    ...(args.linkedLinearIssue !== undefined ? { linkedLinearIssue: args.linkedLinearIssue } : {}),
-    ...(args.linkedLinearIssueWorkspaceId !== undefined
-      ? { linkedLinearIssueWorkspaceId: args.linkedLinearIssueWorkspaceId }
-      : {}),
-    ...(args.linkedLinearIssueOrganizationUrlKey !== undefined
-      ? { linkedLinearIssueOrganizationUrlKey: args.linkedLinearIssueOrganizationUrlKey }
-      : {}),
     ...(args.manualOrder !== undefined ? { manualOrder: args.manualOrder } : {}),
     ...(args.workspaceStatus !== undefined ? { workspaceStatus: args.workspaceStatus } : {}),
-    ...(args.linkedGitLabIssue !== undefined ? { linkedGitLabIssue: args.linkedGitLabIssue } : {}),
-    ...(args.linkedGitLabMR !== undefined ? { linkedGitLabMR: args.linkedGitLabMR } : {}),
-    ...(args.linkedBitbucketPR !== undefined ? { linkedBitbucketPR: args.linkedBitbucketPR } : {}),
-    ...(args.linkedAzureDevOpsPR !== undefined
-      ? { linkedAzureDevOpsPR: args.linkedAzureDevOpsPR }
-      : {}),
-    ...(args.linkedGiteaPR !== undefined ? { linkedGiteaPR: args.linkedGiteaPR } : {}),
-    ...(args.linkedWorkItem !== undefined ? { linkedWorkItem: args.linkedWorkItem } : {}),
-    ...(args.linkedItems !== undefined ? { linkedItems: args.linkedItems } : {}),
-    ...(args.linkedTaskSourceContext !== undefined
-      ? { linkedTaskSourceContext: args.linkedTaskSourceContext }
-      : {})
+    ...worktreeCreationLinks(args)
   }
 }

@@ -16,9 +16,6 @@ export type LocalWatcherCapacityRetry = {
   listeners: Map<number, WatcherWebContents>
   cancelWait: () => void
 }
-// Windows watcher setup can cost 500ms+; retain a grace window for rapid switches.
-export const WATCHER_TEARDOWN_GRACE_MS = 30_000
-
 // Cancelled-install waiters need separate ownership while absent from listener maps.
 export type CancelledInstallWaiter = { token: symbol; sender: WatcherWebContents }
 

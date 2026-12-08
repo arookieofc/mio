@@ -11,7 +11,7 @@ import {
 import { COMMIT_MSG, PR_BODY, PR_TITLE, SHIP_FILES } from './review-migration-scenario'
 import { ReviewShipVisualStyles } from './review-animated-visual-ship-styles'
 import { useTranslate } from '@/i18n/use-translate'
-import { forceLayoutReflow } from '@/lib/overlay-interaction/force-layout-reflow'
+import { createReviewStoryboardMotion } from './review-storyboard-motion'
 import { TextTooltip } from '@/components/ui/tooltip'
 
 export function ReviewShipAnimatedVisual(props: { reducedMotion: boolean }): JSX.Element {
@@ -28,61 +28,42 @@ export function ReviewShipAnimatedVisual(props: { reducedMotion: boolean }): JSX
       return
     }
 
-    const cursorMaybe = root.querySelector<HTMLDivElement>('[data-cursor]')
-    const sparkleMaybe = root.querySelector<HTMLButtonElement>('[data-commit-sparkle]')
-    const taMaybe = root.querySelector<HTMLDivElement>('[data-commit-textarea]')
-    const placeholderMaybe = root.querySelector<HTMLSpanElement>('[data-commit-placeholder]')
-    const typedMaybe = root.querySelector<HTMLSpanElement>('[data-commit-typed]')
-    const prGenMaybe = root.querySelector<HTMLButtonElement>('[data-pr-gen-btn]')
-    const prTitleHostMaybe = root.querySelector<HTMLDivElement>('[data-pr-title]')
-    const prTitleTypedMaybe = root.querySelector<HTMLSpanElement>('[data-pr-title-typed]')
-    const prBodyHostMaybe = root.querySelector<HTMLDivElement>('[data-pr-body]')
-    const prBodyTypedMaybe = root.querySelector<HTMLSpanElement>('[data-pr-body-typed]')
-    const prCreateMaybe = root.querySelector<HTMLButtonElement>('[data-pr-create-btn]')
+    const cursor = root.querySelector<HTMLDivElement>('[data-cursor]')
+    const sparkle = root.querySelector<HTMLButtonElement>('[data-commit-sparkle]')
+    const ta = root.querySelector<HTMLDivElement>('[data-commit-textarea]')
+    const placeholder = root.querySelector<HTMLSpanElement>('[data-commit-placeholder]')
+    const typed = root.querySelector<HTMLSpanElement>('[data-commit-typed]')
+    const prGen = root.querySelector<HTMLButtonElement>('[data-pr-gen-btn]')
+    const prTitleHost = root.querySelector<HTMLDivElement>('[data-pr-title]')
+    const prTitleTyped = root.querySelector<HTMLSpanElement>('[data-pr-title-typed]')
+    const prBodyHost = root.querySelector<HTMLDivElement>('[data-pr-body]')
+    const prBodyTyped = root.querySelector<HTMLSpanElement>('[data-pr-body-typed]')
+    const prCreate = root.querySelector<HTMLButtonElement>('[data-pr-create-btn]')
     if (
-      !cursorMaybe ||
-      !sparkleMaybe ||
-      !taMaybe ||
-      !placeholderMaybe ||
-      !typedMaybe ||
-      !prGenMaybe ||
-      !prTitleHostMaybe ||
-      !prTitleTypedMaybe ||
-      !prBodyHostMaybe ||
-      !prBodyTypedMaybe ||
-      !prCreateMaybe
+      !cursor ||
+      !sparkle ||
+      !ta ||
+      !placeholder ||
+      !typed ||
+      !prGen ||
+      !prTitleHost ||
+      !prTitleTyped ||
+      !prBodyHost ||
+      !prBodyTyped ||
+      !prCreate
     ) {
       return
     }
-    const rootEl: HTMLDivElement = root
-    const cursor: HTMLDivElement = cursorMaybe
-    const sparkle: HTMLButtonElement = sparkleMaybe
-    const ta: HTMLDivElement = taMaybe
-    const placeholder: HTMLSpanElement = placeholderMaybe
-    const typed: HTMLSpanElement = typedMaybe
-    const prGen: HTMLButtonElement = prGenMaybe
-    const prTitleTyped: HTMLSpanElement = prTitleTypedMaybe
-    const prBodyTyped: HTMLSpanElement = prBodyTypedMaybe
-    const prCreate: HTMLButtonElement = prCreateMaybe
-    const prTitlePh = prTitleHostMaybe.querySelector<HTMLSpanElement>('.ravs-placeholder')
-    const prBodyPh = prBodyHostMaybe.querySelector<HTMLSpanElement>('.ravs-placeholder')
+    const prTitlePh = prTitleHost.querySelector<HTMLSpanElement>('.ravs-placeholder')
+    const prBodyPh = prBodyHost.querySelector<HTMLSpanElement>('.ravs-placeholder')
     const fileRows = Array.from(root.querySelectorAll<HTMLDivElement>('[data-sc-file]'))
 
-    let cancelled = false
-    const timers: number[] = []
-    const wait = (ms: number): Promise<void> =>
-      new Promise((resolve) => {
-        const id = window.setTimeout(() => resolve(), ms)
-        timers.push(id)
-      })
+    const { wait, isCancelled, moveCursor, resetCursor, cancel } = createReviewStoryboardMotion(
+      root,
+      cursor
+    )
 
-    function moveCursor(anchor: HTMLElement, ox = 0, oy = 0): void {
-      const pr = rootEl.getBoundingClientRect()
-      const ar = anchor.getBoundingClientRect()
-      cursor.style.transform = `translate(${ar.left - pr.left + ox}px, ${ar.top - pr.top + oy}px)`
-    }
-
-    function resetState(): void {
+    const resetState = (): void => {
       placeholder.style.display = ''
       typed.textContent = ''
       sparkle.classList.remove('is-scanning')
@@ -96,22 +77,18 @@ export function ReviewShipAnimatedVisual(props: { reducedMotion: boolean }): JSX
       prTitleTyped.textContent = ''
       prBodyTyped.textContent = ''
       prCreate.classList.remove('is-flash', 'is-ready')
-      const splitEl = rootEl.querySelector<HTMLDivElement>('[data-sc-split]')
+      const splitEl = root.querySelector<HTMLDivElement>('[data-sc-split]')
       if (splitEl) {
         splitEl.classList.remove('is-ready')
       }
       fileRows.forEach((row) => row.classList.remove('is-reading'))
-      cursor.classList.remove('is-visible', 'is-clicking')
-      cursor.style.transition = 'none'
-      cursor.style.transform = 'translate(-30px, 220px)'
-      forceLayoutReflow(cursor)
-      cursor.style.transition = ''
+      resetCursor()
     }
 
     // Pulse staged files before generating text to show which diff the AI reads.
-    async function pulseFileRows(holdLastMs = 0): Promise<void> {
+    const pulseFileRows = async (holdLastMs = 0): Promise<void> => {
       for (let i = 0; i < fileRows.length; i++) {
-        if (cancelled) {
+        if (isCancelled()) {
           return
         }
         fileRows[i].classList.add('is-reading')
@@ -126,24 +103,24 @@ export function ReviewShipAnimatedVisual(props: { reducedMotion: boolean }): JSX
       fileRows.forEach((row) => row.classList.remove('is-reading'))
     }
 
-    async function loop(): Promise<void> {
-      while (!cancelled) {
+    const loop = async (): Promise<void> => {
+      while (!isCancelled()) {
         resetState()
         await wait(520)
-        if (cancelled) {
+        if (isCancelled()) {
           return
         }
 
         cursor.classList.add('is-visible')
         moveCursor(sparkle, 6, 6)
         await wait(620)
-        if (cancelled) {
+        if (isCancelled()) {
           return
         }
 
         cursor.classList.add('is-clicking')
         await wait(220)
-        if (cancelled) {
+        if (isCancelled()) {
           return
         }
         cursor.classList.remove('is-clicking')
@@ -152,12 +129,12 @@ export function ReviewShipAnimatedVisual(props: { reducedMotion: boolean }): JSX
         moveCursor(ta, 200, 10)
         const scanPromise = pulseFileRows(120)
         await wait(380)
-        if (cancelled) {
+        if (isCancelled()) {
           return
         }
 
         for (const ch of COMMIT_MSG) {
-          if (cancelled) {
+          if (isCancelled()) {
             return
           }
           typed.textContent = (typed.textContent ?? '') + ch
@@ -166,7 +143,7 @@ export function ReviewShipAnimatedVisual(props: { reducedMotion: boolean }): JSX
         await scanPromise
         sparkle.classList.remove('is-scanning')
         // Fade the ready-to-commit signal before PR generation starts.
-        const splitEl = rootEl.querySelector<HTMLDivElement>('[data-sc-split]')
+        const splitEl = root.querySelector<HTMLDivElement>('[data-sc-split]')
         if (splitEl) {
           splitEl.classList.add('is-ready')
         }
@@ -174,25 +151,25 @@ export function ReviewShipAnimatedVisual(props: { reducedMotion: boolean }): JSX
         if (splitEl) {
           splitEl.classList.remove('is-ready')
         }
-        if (cancelled) {
+        if (isCancelled()) {
           return
         }
 
         moveCursor(prGen, 11, 11)
         await wait(540)
-        if (cancelled) {
+        if (isCancelled()) {
           return
         }
         cursor.classList.add('is-clicking')
         await wait(220)
-        if (cancelled) {
+        if (isCancelled()) {
           return
         }
         cursor.classList.remove('is-clicking')
         prGen.classList.add('is-scanning')
         // Do not repeat the diff-reading pulse; the commit phase already established that source.
         await wait(420)
-        if (cancelled) {
+        if (isCancelled()) {
           return
         }
 
@@ -200,7 +177,7 @@ export function ReviewShipAnimatedVisual(props: { reducedMotion: boolean }): JSX
           prTitlePh.style.display = 'none'
         }
         for (const ch of PR_TITLE) {
-          if (cancelled) {
+          if (isCancelled()) {
             return
           }
           prTitleTyped.textContent = (prTitleTyped.textContent ?? '') + ch
@@ -210,7 +187,7 @@ export function ReviewShipAnimatedVisual(props: { reducedMotion: boolean }): JSX
           prBodyPh.style.display = 'none'
         }
         for (const ch of PR_BODY) {
-          if (cancelled) {
+          if (isCancelled()) {
             return
           }
           prBodyTyped.textContent = (prBodyTyped.textContent ?? '') + ch
@@ -219,13 +196,13 @@ export function ReviewShipAnimatedVisual(props: { reducedMotion: boolean }): JSX
         prGen.classList.remove('is-scanning')
         prCreate.classList.add('is-ready')
         await wait(540)
-        if (cancelled) {
+        if (isCancelled()) {
           return
         }
         prCreate.classList.remove('is-ready')
 
         await wait(2200)
-        if (cancelled) {
+        if (isCancelled()) {
           return
         }
       }
@@ -233,10 +210,7 @@ export function ReviewShipAnimatedVisual(props: { reducedMotion: boolean }): JSX
 
     void loop()
 
-    return () => {
-      cancelled = true
-      timers.forEach((timer) => window.clearTimeout(timer))
-    }
+    return cancel
   }, [reducedMotion])
 
   return (

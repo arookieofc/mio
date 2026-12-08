@@ -1,25 +1,20 @@
-import { rm, writeFile } from 'node:fs/promises'
-import { join } from 'node:path'
-import {
-  createSessionParseStats,
-  parseAgentSessionFileCached
-} from '../../../../src/main/ai-vault/parse-cache/session-scanner-parse-cache'
+import { rm } from 'node:fs/promises'
 import { resetSessionParseCacheForTests } from '../../../../src/main/ai-vault/parse-cache/session-parse-cache-store'
-import { resetTranscriptConsumersForTests } from '../../../../src/main/ai-vault/transcripts/session-transcript-consumers'
 import { SessionSearchEngine } from '../../../../src/main/ai-vault-search/query/session-search-engine'
 import type {
   SessionSearchRequest,
   SessionSearchScope
 } from '../../../../src/main/ai-vault-search/query/session-search-engine-types'
-import { registerSessionSearchIndexConsumer } from '../../../../src/main/ai-vault-search/indexing/session-search-index-consumer'
-import { SessionSearchStore } from '../../../../src/main/ai-vault-search/storage/session-search-store'
 import type SyncDatabase from '../../../../src/main/sqlite/sync-database'
 import {
   writeSyntheticTranscriptCorpus,
-  type SyntheticCorpus,
   type SyntheticCorpusOptions
 } from '../../../../src/main/ai-vault-search/indexing/session-search-synthetic-corpus'
-import { sessionCandidate } from '../../../../src/main/ai-vault-search/indexing/session-search-transcript-fixtures'
+import {
+  indexSessionSearchBenchmarkCorpus,
+  reportSessionSearchBenchmark,
+  sessionSearchBenchmarkTiming as timing
+} from './session-search-benchmark'
 
 // Measure real engine/store on synthetic corpus only; never use real transcripts.
 
@@ -38,17 +33,7 @@ const QUERIES: { name: string; request: SessionSearchRequest }[] = [
   { name: 'scoped', request: { query: 'worktree', filters: { scopePaths: ['/repo/app-3'] } } }
 ]
 
-type Timing = { p50: number; p95: number }
-
-function percentile(sorted: readonly number[], fraction: number): number {
-  const at = Math.min(sorted.length - 1, Math.floor(sorted.length * fraction))
-  return Math.round((sorted[at] ?? 0) * 100) / 100
-}
-
-function timing(samples: number[]): Timing {
-  const sorted = [...samples].sort((left, right) => left - right)
-  return { p50: percentile(sorted, 0.5), p95: percentile(sorted, 0.95) }
-}
+type Timing = ReturnType<typeof timing>
 
 function time(engine: SessionSearchEngine, request: SessionSearchRequest): number {
   const started = performance.now()
@@ -56,34 +41,10 @@ function time(engine: SessionSearchEngine, request: SessionSearchRequest): numbe
   return performance.now() - started
 }
 
-async function indexCorpus(
-  options: SyntheticCorpusOptions
-): Promise<{ corpus: SyntheticCorpus; db: SyncDatabase; release: () => void }> {
+async function indexCorpus(options: SyntheticCorpusOptions) {
   resetSessionParseCacheForTests()
   const corpus = await writeSyntheticTranscriptCorpus(options)
-  const store = new SessionSearchStore(join(corpus.root, 'index.sqlite'), (error) => {
-    throw error
-  })
-  const unregister = registerSessionSearchIndexConsumer(store)
-  const stats = createSessionParseStats()
-  for (const path of corpus.files) {
-    await parseAgentSessionFileCached(
-      await sessionCandidate('claude', path),
-      process.platform,
-      stats
-    )
-  }
-  return {
-    corpus,
-    // Composed reader performs one synchronous statement per read, preserving its handle contract.
-    db: store.connection,
-    release: () => {
-      unregister()
-      resetTranscriptConsumersForTests()
-      resetSessionParseCacheForTests()
-      store.close()
-    }
-  }
+  return { corpus, ...(await indexSessionSearchBenchmarkCorpus(corpus)) }
 }
 
 /** Per-query and overall latency for one scope. */
@@ -173,9 +134,4 @@ try {
   throw error
 }
 
-// Write report file too: test runners may intercept console output.
-const out = process.env.BENCH_OUT
-if (out) {
-  await writeFile(out, `${report}\n`)
-}
-console.log(report)
+await reportSessionSearchBenchmark(report)

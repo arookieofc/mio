@@ -56,33 +56,7 @@ export function useTerminalKeyboardShortcuts({
     }
 
     // Character-key location cannot identify held Option side; track each modifier separately and clear on blur.
-    const runtime = createTerminalKeyboardRuntime({
-      tabId,
-      worktreeId,
-      isMac,
-      isWindows,
-      shortcutPlatform,
-      keyboardScopeRef,
-      managerRef,
-      paneTransportsRef,
-      panePtyBindingsRef,
-      paneCwdRef,
-      fallbackCwd,
-      macOptionAsAltRef,
-      paneKittyKeyboardModesRef,
-      keybindings,
-      terminalShortcutPolicy
-    })
-    const {
-      optionKittyReleases,
-      deferredNewlineSender,
-      deferredChordSender,
-      modifiedEnterChordOwner,
-      observedEnterKeydownTimeStamps,
-      onModifierDown
-    } = runtime
-
-    const eventHandlers = createTerminalKeyboardEventHandlers({
+    const context = {
       tabId,
       worktreeId,
       isActive,
@@ -111,10 +85,23 @@ export function useTerminalKeyboardShortcuts({
       paneKittyKeyboardModesRef,
       keybindings,
       terminalShortcutPolicy,
-      ...runtime,
       isMac,
       isWindows,
-      shortcutPlatform,
+      shortcutPlatform
+    }
+    const runtime = createTerminalKeyboardRuntime(context)
+    const {
+      optionKittyReleases,
+      deferredNewlineSender,
+      deferredChordSender,
+      modifiedEnterChordOwner,
+      observedEnterKeydownTimeStamps,
+      onModifierDown
+    } = runtime
+
+    const eventHandlers = createTerminalKeyboardEventHandlers({
+      ...context,
+      ...runtime,
       getKeyboardSplitTelemetrySource: () =>
         useAppStore.getState().activeContextualTourId === 'workspace-agent-sessions'
           ? 'contextual_tour'

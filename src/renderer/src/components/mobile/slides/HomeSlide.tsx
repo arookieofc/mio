@@ -1,5 +1,6 @@
 import { cn } from '../../../lib/class-names'
 import { useTranslate } from '@/i18n/use-translate'
+import { PlusIcon } from './mobile-slide-icons'
 
 type AgentIndicator = 'waiting' | 'done' | 'working' | 'idle'
 
@@ -244,15 +245,6 @@ function CalendarClockIcon(): React.JSX.Element {
       <path d="M3 10h5" />
       <path d="M17.5 17.5 16 16.3V14" />
       <circle cx="16" cy="16" r="6" />
-    </svg>
-  )
-}
-
-function PlusIcon(): React.JSX.Element {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
-      <path d="M5 12h14" />
-      <path d="M12 5v14" />
     </svg>
   )
 }

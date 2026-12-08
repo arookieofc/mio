@@ -1,9 +1,9 @@
 import { isAskUserQuestionTool } from '../agent-status/lifecycle/agent-question-answered-intent'
 import type { ToolSnapshot } from './listener-event'
-import { parseAgentHookJson } from './request-body'
 import { readString, toolUpdate } from './tool-input-preview'
 import { normalizeHookEventName } from './provider-event-names'
 import { ellipsizeCodeUnits } from '../text/surrogate-safe-text-slice'
+import { extractAssistantContentText, parseTranscriptRecord } from './transcript-entry-text'
 
 /** Clear failed-tool metadata so compact rows show the error instead of an in-flight tool. */
 export function clearActiveToolFieldsUpdate(): ToolSnapshot {
@@ -85,17 +85,9 @@ export function readFirstString(
 }
 
 export function parseJsonObjectString(value: unknown): Record<string, unknown> | undefined {
-  if (typeof value !== 'string' || value.trim().length === 0) {
-    return undefined
-  }
-  try {
-    const parsed = parseAgentHookJson(value)
-    return typeof parsed === 'object' && parsed !== null && !Array.isArray(parsed)
-      ? (parsed as Record<string, unknown>)
-      : undefined
-  } catch {
-    return undefined
-  }
+  return typeof value === 'string' && value.trim().length > 0
+    ? parseTranscriptRecord(value)
+    : undefined
 }
 
 export function extractToolResponseText(toolResponse: unknown): string | undefined {
@@ -111,15 +103,29 @@ export function extractToolResponseText(toolResponse: unknown): string | undefin
     return directText
   }
   const content = record.content
-  if (Array.isArray(content)) {
-    for (const part of content) {
-      if (typeof part === 'object' && part !== null) {
-        const text = (part as Record<string, unknown>).text
-        if (typeof text === 'string' && text.trim().length > 0) {
-          return text
-        }
-      }
-    }
+  return Array.isArray(content) ? extractAssistantContentText(content) : undefined
+}
+
+export function setToolOutputMessage(update: ToolSnapshot, text: string | undefined): void {
+  if (text) {
+    update.lastAssistantMessage = text
+    update.lastAssistantMessageIsToolOutput = true
   }
-  return undefined
+}
+
+export function setToolOutputFromHookResponse(
+  update: ToolSnapshot,
+  payload: Record<string, unknown>
+): void {
+  setToolOutputMessage(
+    update,
+    extractToolResponseText(payload.tool_response) ?? extractToolResponseText(payload.tool_output)
+  )
+}
+
+export function readStopAssistantMessage(
+  payload: Record<string, unknown>,
+  readTranscript: () => string | undefined
+): string | undefined {
+  return readString(payload, 'last_assistant_message') ?? readTranscript()
 }

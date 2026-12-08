@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import type React from 'react'
 import {
   ChevronDown,
@@ -16,7 +16,10 @@ import {
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu'
 import { cn } from '@/lib/class-names'
-import { CLOSE_ALL_CONTEXT_MENUS_EVENT } from '@/lib/overlay-interaction/close-all-context-menus'
+import {
+  CLOSE_ALL_CONTEXT_MENUS_EVENT,
+  useCloseAllContextMenus
+} from '@/lib/overlay-interaction/close-all-context-menus'
 import type { AiVaultSession } from '../../../../../../shared/ai-vault/contracts/ai-vault-types'
 import './ai-vault-session-filters'
 import { agentLabel } from '../../../../../../shared/ai-vault/session-display/ai-vault-session-filters'
@@ -64,32 +67,18 @@ export function SessionRowTrailingActions({
   deleteBlockedReason,
   onRequestDelete,
   actionsHidden = false
-}: {
+}: Omit<
+  React.ComponentProps<typeof SessionActionMenuItems>,
+  'menuKind' | 'jumpWorkspaceId' | 'onDelete'
+> & {
   session: AiVaultSession
   detailsExpanded: boolean
   detailsId: string
   detailsTooltip: string
-  resumeDisabled: boolean
-  resumeHidden?: boolean
-  resumeLabel: string
   worktreeInfo: AiVaultSessionWorktreeInfo | null
   onToggleDetails: () => void
-  onJumpToOriginalPane?: () => void
-  showJumpToWorktree: boolean
-  onJumpToWorktree?: () => void
-  onResume: () => void
-  onContinueInNewSession?: () => void
   /** Passed through to the overflow menu only; the resting row keeps its two-icon budget. */
   onResumeInNewChat?: () => void
-  onResumeInNewCli?: () => void
-  onCopyResume?: () => void
-  onCopyId: () => void
-  onCopyPath?: () => void
-  onOpenLog?: () => void
-  onRevealLog?: () => void
-  onOpenCwd?: () => void
-  onRevealArtifacts?: () => void
-  deleteBlockedReason: string | null
   onRequestDelete?: () => void
   /** Only the details toggle shows. */
   actionsHidden?: boolean
@@ -98,15 +87,7 @@ export function SessionRowTrailingActions({
   const jumpToWorktreeTooltip = aiVaultWorktreeJumpTooltip(worktreeInfo, t)
   const [menuOpen, setMenuOpen] = useState(false)
 
-  // Why: the wrapper's pointerdown stopPropagation hides this click from other menus' outside-dismiss.
-  useEffect(() => {
-    if (!menuOpen) {
-      return
-    }
-    const closeMenu = (): void => setMenuOpen(false)
-    window.addEventListener(CLOSE_ALL_CONTEXT_MENUS_EVENT, closeMenu)
-    return () => window.removeEventListener(CLOSE_ALL_CONTEXT_MENUS_EVENT, closeMenu)
-  }, [menuOpen])
+  useCloseAllContextMenus(setMenuOpen, menuOpen)
 
   const handleMenuOpenChange = (open: boolean): void => {
     if (open) {

@@ -1,35 +1,14 @@
 #!/usr/bin/env node
 // Benchmark production scrollback capping and pane-key remapping against scan/rebuild baselines.
 // Snapshot disk rewrite is measured separately (#18764).
-import { spawnSync } from 'node:child_process'
 import { performance } from 'node:perf_hooks'
-import fs from 'node:fs'
-import nodeModule from 'node:module'
 import path from 'node:path'
 import process from 'node:process'
-import { fileURLToPath, pathToFileURL } from 'node:url'
+import { pathToFileURL } from 'node:url'
+import { medianBenchmarkSamples as median } from '../measurement/benchmark-sample-summary.mjs'
+import { registerBenchmarkTypeScriptImports } from '../measurement/benchmark-typescript-imports.mjs'
 
-if (!process.execArgv.includes('--experimental-transform-types')) {
-  const result = spawnSync(
-    process.execPath,
-    ['--experimental-transform-types', '--no-warnings', import.meta.filename],
-    { stdio: 'inherit' }
-  )
-  process.exit(result.status ?? 1)
-}
-
-// The app's TS sources import siblings without an extension; Node's ESM resolver needs it.
-nodeModule.registerHooks({
-  resolve(specifier, context, nextResolve) {
-    if (specifier.startsWith('.') && !/\.[cm]?[jt]s$/.test(specifier) && context.parentURL) {
-      const candidate = new URL(`${specifier}.ts`, context.parentURL)
-      if (fs.existsSync(fileURLToPath(candidate))) {
-        return { url: candidate.href, shortCircuit: true }
-      }
-    }
-    return nextResolve(specifier, context)
-  }
-})
+registerBenchmarkTypeScriptImports(import.meta.filename)
 
 const ROOT = path.resolve(import.meta.dirname, '../../../..')
 const ROUNDS = Number(process.env.MIO_SESSION_WRITE_BENCH_ROUNDS ?? '9')
@@ -64,12 +43,6 @@ const { clampUtf8TextTail, measureUtf8ByteLength } = await import(
 const { isTerminalLeafId, makePaneKey, parsePaneKey } = await import(
   pathToFileURL(path.join(ROOT, 'src/shared/workspace-layout/stable-pane-id.ts')).href
 )
-
-function median(samples) {
-  const sorted = [...samples].sort((left, right) => left - right)
-  const middle = Math.floor(sorted.length / 2)
-  return sorted.length % 2 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2
-}
 
 function timeRounds(run) {
   const samples = []

@@ -1,10 +1,9 @@
 import assert from 'node:assert/strict'
 import { generateKeyPairSync } from 'node:crypto'
 import { writeFile } from 'node:fs/promises'
-import { join, resolve } from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { join } from 'node:path'
 import { createRequire } from 'node:module'
-import { assertReadyHidden, connectDevelopmentRenderer } from './hidden-renderer-connection.mjs'
+import { assertReadyHidden, createDevelopmentRendererProbe } from './hidden-renderer-connection.mjs'
 
 // Live Windows proof for the direct-SSH transport on Tauri: a loopback ssh2
 // server with password auth and a canned `uname` answer serves as the remote,
@@ -16,15 +15,13 @@ import { assertReadyHidden, connectDevelopmentRenderer } from './hidden-renderer
 // artifacts_unavailable and the transport is dropped, exactly like Electron
 // main in dev. Refuses visible windows and foreign checkouts, and always
 // removes the target, disconnects, and stops the server.
-const root = resolve(fileURLToPath(new URL('../..', import.meta.url)))
-const endpoint = process.env.MIO_TAURI_CDP_ENDPOINT ?? 'http://127.0.0.1:9224'
+const { root, connections, connectRenderer } = createDevelopmentRendererProbe()
 const USERNAME = 'mio-probe'
 const PASSWORD = 'probe-only-password-not-a-secret'
 
 const require = createRequire(import.meta.url)
 const { Server } = require('ssh2')
 
-const connections = new Set()
 let page
 let targetId
 let server
@@ -71,7 +68,7 @@ async function startLoopbackServer() {
 
 try {
   const port = await startLoopbackServer()
-  page = await connectDevelopmentRenderer(endpoint, connections)
+  page = await connectRenderer()
   await assertReadyHidden(page, root)
   const added = await page.evaluate(
     (params) =>

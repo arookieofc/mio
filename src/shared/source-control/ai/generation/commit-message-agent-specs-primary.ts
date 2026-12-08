@@ -12,6 +12,7 @@ import {
   CLAUDE_MODEL_LIST_ARGS,
   CLAUDE_MODEL_LIST_STDIN
 } from '../../../agent-session/options/model-catalog/claude-model-list-probe'
+import { modelsWithThinkingLevels } from './commit-message-model-parsers'
 
 type PrimaryAgentSpecDeps = {
   CLAUDE_THINKING_LEVELS: ThinkingLevel[]
@@ -32,6 +33,14 @@ export function buildPrimaryCommitMessageAgentSpecs({
   parsePiModels,
   withOpenAiThinking
 }: PrimaryAgentSpecDeps): Partial<Record<TuiAgent, CommitMessageAgentSpec>> {
+  const openCodeModels = (): CommitMessageModel[] => [
+    { id: 'default', label: 'Config default' },
+    {
+      id: 'opencode/gpt-5.4-mini',
+      label: 'OpenCode GPT 5.4 Mini',
+      ...withOpenAiThinking('gpt-5.4-mini')
+    }
+  ]
   return {
     claude: {
       id: 'claude',
@@ -66,18 +75,13 @@ export function buildPrimaryCommitMessageAgentSpecs({
           id: 'haiku',
           label: 'Haiku'
         },
-        {
-          id: 'sonnet',
-          label: 'Sonnet',
-          thinkingLevels: CLAUDE_THINKING_LEVELS,
-          defaultThinkingLevel: 'low'
-        },
-        {
-          id: 'opus',
-          label: 'Opus',
-          thinkingLevels: CLAUDE_THINKING_LEVELS,
-          defaultThinkingLevel: 'low'
-        }
+        ...modelsWithThinkingLevels(
+          [
+            ['sonnet', 'Sonnet'],
+            ['opus', 'Opus']
+          ],
+          CLAUDE_THINKING_LEVELS
+        )
       ],
       defaultModelId: 'sonnet'
     },
@@ -108,51 +112,19 @@ export function buildPrimaryCommitMessageAgentSpecs({
       modelSource: 'dynamic',
       modelDiscovery: { binary: 'codex', listing: 'codex-app-server' },
       // Match the official picker’s descending version order.
-      models: [
-        {
-          id: 'gpt-5.6-terra',
-          label: 'GPT-5.6 Terra',
-          thinkingLevels: OPENAI_THINKING_LEVELS,
-          defaultThinkingLevel: 'low'
-        },
-        {
-          id: 'gpt-5.5',
-          label: 'GPT-5.5',
-          thinkingLevels: OPENAI_THINKING_LEVELS,
-          defaultThinkingLevel: 'low'
-        },
-        {
-          id: 'gpt-5.4',
-          label: 'GPT-5.4',
-          thinkingLevels: OPENAI_THINKING_LEVELS,
-          defaultThinkingLevel: 'low'
-        },
-        {
-          id: 'gpt-5.4-mini',
-          label: 'GPT-5.4 Mini',
-          thinkingLevels: OPENAI_THINKING_LEVELS,
-          defaultThinkingLevel: 'low'
-        },
-        {
-          id: 'gpt-5.3-codex',
-          label: 'GPT-5.3 Codex',
-          thinkingLevels: OPENAI_THINKING_LEVELS,
-          defaultThinkingLevel: 'low'
-        },
-        {
+      models: modelsWithThinkingLevels(
+        [
+          ['gpt-5.6-terra', 'GPT-5.6 Terra'],
+          ['gpt-5.5', 'GPT-5.5'],
+          ['gpt-5.4', 'GPT-5.4'],
+          ['gpt-5.4-mini', 'GPT-5.4 Mini'],
+          ['gpt-5.3-codex', 'GPT-5.3 Codex'],
           // Spark accepts reasoning effort (default medium); unsupported-model refusals concern account tier, not effort.
-          id: 'gpt-5.3-codex-spark',
-          label: 'GPT-5.3 Codex Spark',
-          thinkingLevels: OPENAI_THINKING_LEVELS,
-          defaultThinkingLevel: 'low'
-        },
-        {
-          id: 'gpt-5.2',
-          label: 'GPT-5.2',
-          thinkingLevels: OPENAI_THINKING_LEVELS,
-          defaultThinkingLevel: 'low'
-        }
-      ],
+          ['gpt-5.3-codex-spark', 'GPT-5.3 Codex Spark'],
+          ['gpt-5.2', 'GPT-5.2']
+        ],
+        OPENAI_THINKING_LEVELS
+      ),
       defaultModelId: 'gpt-5.6-terra'
     },
     opencode: {
@@ -175,14 +147,7 @@ export function buildPrimaryCommitMessageAgentSpecs({
       singletonOptions: [['--model', '-m'], ['--agent'], ['--format'], ['--variant']],
       modelSource: 'dynamic',
       modelDiscovery: { binary: 'opencode', args: ['models'], parse: parseLineModels },
-      models: [
-        { id: 'default', label: 'Config default' },
-        {
-          id: 'opencode/gpt-5.4-mini',
-          label: 'OpenCode GPT 5.4 Mini',
-          ...withOpenAiThinking('gpt-5.4-mini')
-        }
-      ],
+      models: openCodeModels(),
       defaultModelId: 'default'
     },
     opencode2: {
@@ -205,14 +170,7 @@ export function buildPrimaryCommitMessageAgentSpecs({
       singletonOptions: [['--model', '-m'], ['--agent'], ['--format']],
       modelSource: 'dynamic',
       modelDiscovery: { binary: 'opencode2', args: ['models'], parse: parseLineModels },
-      models: [
-        { id: 'default', label: 'Config default' },
-        {
-          id: 'opencode/gpt-5.4-mini',
-          label: 'OpenCode GPT 5.4 Mini',
-          ...withOpenAiThinking('gpt-5.4-mini')
-        }
-      ],
+      models: openCodeModels(),
       defaultModelId: 'default'
     },
     pi: {

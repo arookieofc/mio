@@ -1,4 +1,4 @@
-import type { TerminalOscLinkRange } from '../../../../../shared/terminal/links/terminal-osc-link-ranges'
+import type { TerminalBufferSnapshot } from '../../../../../shared/terminal/replay/terminal-buffer-snapshot'
 import type { TerminalSnapshotUnavailableReason } from '../../../../../shared/terminal/replay/terminal-snapshot-unavailability'
 import type {
   TerminalOutputFrameChunk,
@@ -8,50 +8,28 @@ import type { TerminalOutputBatcher } from './terminal-output-batcher'
 import type { TerminalReplyQueryScanState } from '../../../../../shared/terminal/protocol/queries/terminal-reply-query-scan'
 import type { YieldedTerminalQuery } from './terminal-multiplex-yielded-queries'
 
-export type SnapshotFrameOptions = {
+export type SnapshotFrameOptions = Omit<
+  TerminalBufferSnapshot,
+  'frameRestoreAnsi' | 'scrollbackAnsi'
+> & {
   kind: 'scrollback' | 'resized'
-  cols: number
-  rows: number
-  data: string
   requestId?: number
   displayMode?: string
   reason?: string
-  seq?: number
-  cwd?: string | null
   truncated?: boolean
   truncatedByByteBudget?: boolean
   /** History rows this image carries above its screen; 0 tells the client to keep its own. */
   scrollbackRows?: number
   // Distinguish temporary unavailability from an empty buffer; omit on success.
   unavailable?: TerminalSnapshotUnavailableReason
-  source?: 'headless' | 'renderer'
-  oscLinks?: TerminalOscLinkRange[]
-  pendingEscapeTailAnsi?: string
-  /** Effective kitty flags proven at this frame's own `seq`. */
-  kittyKeyboardFlags?: number
-  alternateScreen?: boolean
-  terminalOwner?: 'shell'
-  /** The host's tracked title when this image was taken. */
-  lastTitle?: string
 }
 
-export type SerializedSnapshot = {
-  data: string
-  scrollbackAnsi?: string
-  cols: number
-  rows: number
-  seq?: number
-  cwd?: string | null
-  source?: 'headless' | 'renderer'
-  oscLinks?: TerminalOscLinkRange[]
-  scrollbackRows: number
-  truncatedByByteBudget: boolean
-  pendingEscapeTailAnsi?: string
-  kittyKeyboardFlags?: number
-  alternateScreen?: boolean
-  terminalOwner?: 'shell'
-  lastTitle?: string
-} | null
+export type SerializedSnapshot =
+  | (Omit<TerminalBufferSnapshot, 'frameRestoreAnsi'> & {
+      scrollbackRows: number
+      truncatedByByteBudget: boolean
+    })
+  | null
 
 export type TerminalViewportClient = {
   id: string

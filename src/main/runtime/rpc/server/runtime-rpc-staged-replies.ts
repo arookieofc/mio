@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto'
+import { isHighSurrogate } from '../../../../shared/text/surrogate-safe-text-slice'
 import {
   RUNTIME_RPC_READ_STAGED_REPLY_METHOD,
   RUNTIME_RPC_REPLY_STAGED_CODE,
@@ -120,8 +121,4 @@ export class RuntimeRpcStagedReplies {
       this.stagedBytes -= reply.bytes
     }
   }
-}
-
-function isHighSurrogate(code: number): boolean {
-  return code >= 0xd800 && code <= 0xdbff
 }

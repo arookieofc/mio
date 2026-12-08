@@ -1,19 +1,15 @@
 import assert from 'node:assert/strict'
-import { fileURLToPath } from 'node:url'
-import { resolve } from 'node:path'
-import { assertReadyHidden, connectDevelopmentRenderer } from './hidden-renderer-connection.mjs'
+import { assertReadyHidden, createDevelopmentRendererProbe } from './hidden-renderer-connection.mjs'
 
 // Live Windows proof for feature-wall parity: the renderer base URL names
 // the repo feature-wall dir through the same Vite /@fs route Electron dev
 // uses, and the first tile poster loads as an image instead of the SPA
 // fallback HTML the old `/` base resolved to. Refuses visible windows and
 // foreign checkouts.
-const root = resolve(fileURLToPath(new URL('../..', import.meta.url)))
-const endpoint = process.env.MIO_TAURI_CDP_ENDPOINT ?? 'http://127.0.0.1:9224'
-const connections = new Set()
+const { root, connections, connectRenderer } = createDevelopmentRendererProbe()
 let page
 try {
-  page = await connectDevelopmentRenderer(endpoint, connections)
+  page = await connectRenderer()
   await assertReadyHidden(page, root)
   const base = await page.evaluate(() => window.api.app.getFeatureWallAssetBaseUrl())
   assert.ok(

@@ -1,7 +1,7 @@
 import { notify } from '../host-bridge/host-notify'
 import type { TerminalDocumentScope } from '../document-scope'
 import { ESC } from './escape-introducers'
-import { viewportToMouseReportCell } from './mouse-report-cell'
+import { viewportToMouseReportCell, type MouseReportCell } from './mouse-report-cell'
 
 export function isAlternateBufferActive(scope: TerminalDocumentScope) {
   try {
@@ -69,32 +69,37 @@ export function buildMouseWheelSequence(
     return ''
   }
   const eventCode = lines < 0 ? 64 : 65
-  if (scope.sgrMousePixelsMode) {
-    if (!isSafeSgrMouseCoordinate(cell.x) || !isSafeSgrMouseCoordinate(cell.y)) {
-      return ''
-    }
-    return ESC + '[<' + eventCode + ';' + cell.x + ';' + cell.y + 'M'
-  }
-  if (scope.sgrMouseMode) {
-    // Match xterm’s one-based encoded mouse cells.
-    const sgrCol = cell.col + 1
-    const sgrRow = cell.row + 1
+  return encodeMouseReport(scope, cell, eventCode, 'report')
+}
+
+export function encodeMouseReport(
+  scope: TerminalDocumentScope,
+  cell: MouseReportCell,
+  eventCode: 0 | 32 | 64 | 65,
+  phase: 'report' | 'release' | 'click'
+): string {
+  const pixels = scope.sgrMousePixelsMode
+  if (pixels || scope.sgrMouseMode) {
+    // Mode 1016 uses zero-based pixels; SGR cells are one-based.
+    const sgrCol = pixels ? cell.x : cell.col + 1
+    const sgrRow = pixels ? cell.y : cell.row + 1
     if (!isSafeSgrMouseCoordinate(sgrCol) || !isSafeSgrMouseCoordinate(sgrRow)) {
       return ''
     }
-    return ESC + '[<' + eventCode + ';' + sgrCol + ';' + sgrRow + 'M'
+    const prefix = `${ESC}[<${eventCode};${sgrCol};${sgrRow}`
+    return phase === 'click' ? `${prefix}M${prefix}m` : prefix + (phase === 'release' ? 'm' : 'M')
   }
-  // Match xterm’s one-based encoded mouse cells.
-  const button = eventCode + 32
   const col = cell.col + 1 + 32
   const row = cell.row + 1 + 32
-  // Legacy high bytes are unsafe through JSON/RPC; use keys on wide terminals.
-  if (button > 126 || col > 126 || row > 126) {
+  // Legacy high bytes are unsafe through JSON/RPC.
+  if (col > 126 || row > 126) {
     return ''
   }
-  return (
-    ESC + '[M' + String.fromCharCode(button) + String.fromCharCode(col) + String.fromCharCode(row)
-  )
+  const position = String.fromCharCode(col, row)
+  const legacy = (button: number) => `${ESC}[M${String.fromCharCode(button)}${position}`
+  return phase === 'click'
+    ? legacy(eventCode + 32) + legacy(35)
+    : legacy(phase === 'release' ? 35 : eventCode + 32)
 }
 
 export function isSafeSgrMouseCoordinate(value: number) {
@@ -114,51 +119,7 @@ export function buildMouseClickInput(
   if (!cell) {
     return ''
   }
-  if (scope.sgrMousePixelsMode) {
-    // Mode 1016 uses SGR syntax with zero-based pixel coordinates.
-    const pixelX = cell.x
-    const pixelY = cell.y
-    if (!isSafeSgrMouseCoordinate(pixelX) || !isSafeSgrMouseCoordinate(pixelY)) {
-      return ''
-    }
-    const pixelPress = ESC + '[<0;' + pixelX + ';' + pixelY + 'M'
-    if (mouseTrackingMode === 'x10') {
-      return pixelPress
-    }
-    return pixelPress + ESC + '[<0;' + pixelX + ';' + pixelY + 'm'
-  }
-  if (scope.sgrMouseMode) {
-    // Match xterm’s one-based encoded mouse cells.
-    const sgrCol = cell.col + 1
-    const sgrRow = cell.row + 1
-    if (!isSafeSgrMouseCoordinate(sgrCol) || !isSafeSgrMouseCoordinate(sgrRow)) {
-      return ''
-    }
-    const sgrPress = ESC + '[<0;' + sgrCol + ';' + sgrRow + 'M'
-    if (mouseTrackingMode === 'x10') {
-      return sgrPress
-    }
-    return sgrPress + ESC + '[<0;' + sgrCol + ';' + sgrRow + 'm'
-  }
-  // Legacy click bytes must stay printable ASCII so wide cells cannot corrupt bridge input.
-  const col = cell.col + 1 + 32
-  const row = cell.row + 1 + 32
-  if (col > 126 || row > 126) {
-    return ''
-  }
-  const press =
-    ESC + '[M' + String.fromCharCode(32) + String.fromCharCode(col) + String.fromCharCode(row)
-  if (mouseTrackingMode === 'x10') {
-    return press
-  }
-  return (
-    press +
-    ESC +
-    '[M' +
-    String.fromCharCode(35) +
-    String.fromCharCode(col) +
-    String.fromCharCode(row)
-  )
+  return encodeMouseReport(scope, cell, 0, mouseTrackingMode === 'x10' ? 'report' : 'click')
 }
 
 export function isClickMouseTrackingMode(mode: string) {

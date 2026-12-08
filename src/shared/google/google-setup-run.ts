@@ -72,7 +72,6 @@ export const GoogleSetupAnswerSchema = lazyZodSchema(() =>
     typed: z.literal(true).optional()
   })
 )
-export type GoogleSetupAnswer = z.infer<typeof GoogleSetupAnswerSchema>
 
 /** Card ids answers are recorded under: `google-setup/<card>`. */
 export const GOOGLE_SETUP_CARDS = ['path', 'account', 'kind', 'services', 'step'] as const

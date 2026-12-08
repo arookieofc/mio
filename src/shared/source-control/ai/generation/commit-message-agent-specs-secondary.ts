@@ -4,6 +4,7 @@ import type {
   CommitMessageModel,
   ThinkingLevel
 } from './commit-message-agent-spec'
+import { modelsWithThinkingLevels } from './commit-message-model-parsers'
 
 type SecondaryAgentSpecDeps = {
   BASIC_THINKING_LEVELS: ThinkingLevel[]
@@ -41,18 +42,13 @@ export function buildSecondaryCommitMessageAgentSpecs({
       models: [
         { id: 'smart', label: 'Smart' },
         { id: 'rush', label: 'Rush' },
-        {
-          id: 'large',
-          label: 'Large',
-          thinkingLevels: BASIC_THINKING_LEVELS,
-          defaultThinkingLevel: 'low'
-        },
-        {
-          id: 'deep',
-          label: 'Deep',
-          thinkingLevels: BASIC_THINKING_LEVELS,
-          defaultThinkingLevel: 'low'
-        }
+        ...modelsWithThinkingLevels(
+          [
+            ['large', 'Large'],
+            ['deep', 'Deep']
+          ],
+          BASIC_THINKING_LEVELS
+        )
       ],
       defaultModelId: 'smart'
     },
@@ -211,48 +207,18 @@ export function buildSecondaryCommitMessageAgentSpecs({
           id: 'gpt-4.1',
           label: 'GPT-4.1'
         },
-        {
-          id: 'gpt-5-mini',
-          label: 'GPT-5 Mini',
-          thinkingLevels: OPENAI_THINKING_LEVELS,
-          defaultThinkingLevel: 'low'
-        },
-        {
-          id: 'gpt-5.2',
-          label: 'GPT-5.2',
-          thinkingLevels: OPENAI_THINKING_LEVELS,
-          defaultThinkingLevel: 'low'
-        },
-        {
-          id: 'gpt-5.2-codex',
-          label: 'GPT-5.2 Codex',
-          thinkingLevels: OPENAI_THINKING_LEVELS,
-          defaultThinkingLevel: 'low'
-        },
-        {
-          id: 'gpt-5.3-codex',
-          label: 'GPT-5.3 Codex',
-          thinkingLevels: OPENAI_THINKING_LEVELS,
-          defaultThinkingLevel: 'low'
-        },
-        {
-          id: 'gpt-5.4',
-          label: 'GPT-5.4',
-          thinkingLevels: OPENAI_THINKING_LEVELS,
-          defaultThinkingLevel: 'low'
-        },
-        {
-          id: 'gpt-5.4-mini',
-          label: 'GPT-5.4 Mini',
-          thinkingLevels: OPENAI_THINKING_LEVELS,
-          defaultThinkingLevel: 'low'
-        },
-        {
-          id: 'gpt-5.5',
-          label: 'GPT-5.5',
-          thinkingLevels: OPENAI_THINKING_LEVELS,
-          defaultThinkingLevel: 'low'
-        }
+        ...modelsWithThinkingLevels(
+          [
+            ['gpt-5-mini', 'GPT-5 Mini'],
+            ['gpt-5.2', 'GPT-5.2'],
+            ['gpt-5.2-codex', 'GPT-5.2 Codex'],
+            ['gpt-5.3-codex', 'GPT-5.3 Codex'],
+            ['gpt-5.4', 'GPT-5.4'],
+            ['gpt-5.4-mini', 'GPT-5.4 Mini'],
+            ['gpt-5.5', 'GPT-5.5']
+          ],
+          OPENAI_THINKING_LEVELS
+        )
       ],
       // Plans hide models they do not offer; Auto runs on any plan.
       defaultModelId: 'auto'

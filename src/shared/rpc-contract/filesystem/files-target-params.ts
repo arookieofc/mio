@@ -1,12 +1,10 @@
 import { z } from 'zod'
 import { lazyZodSchema } from '../../schema/lazy-zod-schema'
+import { requiredString } from '../rpc-param-primitives'
 
 export const WorktreeSelector = lazyZodSchema(() =>
   z.object({
-    worktree: z
-      .unknown()
-      .transform((v) => (typeof v === 'string' ? v : ''))
-      .pipe(z.string().min(1, 'Missing worktree selector'))
+    worktree: requiredString('Missing worktree selector')
   })
 )
 
@@ -22,9 +20,6 @@ export type FileWatchBatchCadence = NonNullable<z.infer<typeof FileWatch>['batch
 
 export const FileOpen = lazyZodSchema(() =>
   WorktreeSelector.extend({
-    relativePath: z
-      .unknown()
-      .transform((v) => (typeof v === 'string' ? v : ''))
-      .pipe(z.string().min(1, 'Missing relative path'))
+    relativePath: requiredString('Missing relative path')
   })
 )

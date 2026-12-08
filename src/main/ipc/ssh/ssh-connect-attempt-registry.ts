@@ -2,7 +2,6 @@ import type {
   DirectSshAuthority,
   SshConnectionState
 } from '../../../shared/remote-runtime/ssh/ssh-types'
-import { isCurrentSshProviderAuthority } from '../../ssh/connection/authority/ssh-provider-authority'
 
 // Coalesce tab connects; disconnect must invalidate late continuations before replacement.
 export type ConnectAttempt = {
@@ -20,7 +19,3 @@ export type QuietConnect = {
 }
 
 export const connectInFlight = new Map<string, ConnectAttempt>()
-
-export function isCurrentConnectAttempt(targetId: string, authority: DirectSshAuthority): boolean {
-  return authority.targetId === targetId && isCurrentSshProviderAuthority(authority)
-}

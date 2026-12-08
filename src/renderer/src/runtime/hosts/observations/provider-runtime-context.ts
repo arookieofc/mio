@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react'
 import type { GlobalSettings } from '../../../../../shared/settings/global-settings-types'
+import { recomputeOn } from '@/lib/recompute-on'
 
 export function getProviderRuntimeContextKey(
   settings: Pick<GlobalSettings, 'activeRuntimeEnvironmentId'> | null | undefined
@@ -54,6 +55,11 @@ export function useProviderRuntimeSessionGeneration(): number {
     getProviderRuntimeSessionGeneration,
     getProviderRuntimeSessionGeneration
   )
+}
+
+export function useProviderRuntimeSessionValue<Value>(read: () => Value): Value {
+  const generation = useProviderRuntimeSessionGeneration()
+  return recomputeOn([generation], read)
 }
 
 export function useEnvironmentRuntimeContextKey(environmentId: string | null): string {

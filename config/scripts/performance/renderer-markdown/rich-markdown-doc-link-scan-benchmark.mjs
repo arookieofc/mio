@@ -11,6 +11,7 @@ import {
   DOC_LINK_PATTERN,
   isDocLinkLiteralCodeTextNode
 } from '../../../../src/renderer/src/components/editor/rich-markdown/doc-links/rich-markdown-doc-link-scan.ts'
+import { medianBenchmarkSamples as median } from '../measurement/benchmark-sample-summary.mjs'
 
 const REPO_ROOT = fileURLToPath(new URL('../../../..', import.meta.url))
 const ITERATIONS = Number(process.env.MIO_DOC_LINK_BENCH_ITERATIONS ?? '41')
@@ -95,14 +96,6 @@ function createFixture(doc, nonce) {
     return schema.node('paragraph', null, text ? schema.text(text) : undefined)
   })
   return schema.node('doc', null, paragraphs)
-}
-
-function median(samples) {
-  const sorted = [...samples].sort((a, b) => a - b)
-  const middle = sorted.length / 2
-  return Number.isInteger(middle)
-    ? (sorted[middle - 1] + sorted[middle]) / 2
-    : sorted[Math.floor(middle)]
 }
 
 function measureCorpus(docs) {
