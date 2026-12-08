@@ -1,0 +1,34 @@
+id: no-guarded-tail-preview-assignment
+valid:
+  - |-
+    summary.preview = readTerminalTailPreview(leaf) || summary.preview
+  - |-
+    if (leaf.preview && summary.preview.length === 0) {
+      summary.preview = leaf.preview
+    }
+  - |-
+    const leafPreview = readTerminalTitle(leaf)
+    if (leafPreview) {
+      summary.preview = leafPreview
+    }
+  - |-
+    const kept = readTerminalTailPreview(pty)
+    if (kept) {
+      summary.title = kept
+    }
+invalid:
+  - |-
+    const leafPreview = readTerminalTailPreview(leaf)
+    if (leafPreview) {
+      summary.preview = leafPreview
+    }
+  - |-
+    const ptyPreview = readTerminalTailPreview(pty)
+    if (ptyPreview) {
+      summary.preview = ptyPreview
+    }
+  - |-
+    const kept = readTerminalTailPreview(pty)
+    if (kept) {
+      state.preview = kept
+    }
