@@ -1,0 +1,122 @@
+id: no-locale-catalog-decoupling
+valid:
+  - |
+    const key = 'settings.save'
+  - |
+    export type MessageId = string
+invalid:
+  - |
+    const retiredNoLocaleCatalogDecoupling = {
+      CatalogKey: 1,
+      LocalizationKey: 1,
+    }
+  - |
+    const key: CatalogKey = entry as LocalizationKey
+---
+id: no-locale-catalog-decoupling-tsx
+valid:
+  - |
+    export function Section({ title }: { title: string }) {
+      return <h2>{title}</h2>
+    }
+invalid:
+  - |
+    const retiredNoLocaleCatalogDecoupling = {
+      getConflictsSectionLabel: 1,
+      getSourceControlSectionLabel: 1,
+    }
+  - |
+    export function SourceControlSections() {
+      return (
+        <div>
+          <span>{getConflictsSectionLabel()}</span>
+          <span>{getSourceControlSectionLabel()}</span>
+        </div>
+      )
+    }
+---
+id: no-locale-catalog-decoupling-js
+valid:
+  - |
+    const raw = JSON.parse(content)
+  - |
+    process.exitCode = 1
+invalid:
+  - |
+    const retiredNoLocaleCatalogDecoupling = {
+      ALLOWLIST_CLASSIFICATIONS: 1,
+      AUDIT_PATH: 1,
+      BULK_REASONS: 1,
+      BatchBlobReader: 1,
+      CATALOG_PATH: 1,
+      COMMIT_CLASSIFICATIONS_PATH: 1,
+      CatalogKey: 1,
+      DENIED_MIGRATION: 1,
+      DISPOSITIONS_PATH: 1,
+      DYNAMIC_ALLOWLIST_PATH: 1,
+      FALLBACK_DRIFT_DISPOSITIONS: 1,
+      I18NEXT_OPTION_NAMES: 1,
+      LEGACY_DRIFT_REASON: 1,
+      LEGACY_GENERIC_ALLOWLIST_REASON: 1,
+      LEGACY_ORPHAN_REASON: 1,
+      LOCALIZATION_LOCALES: 1,
+      LocalizationKey: 1,
+      MIGRATION_ARGS: 1,
+      MIGRATION_ENV: 1,
+      MIGRATION_ENVIRONMENT: 1,
+      MIGRATION_FLAG: 1,
+      ORPHAN_DISPOSITIONS: 1,
+      PLACEHOLDER_NAME_RE: 1,
+      RESERVED_PLACEHOLDER_NAMES: 1,
+      REVIEWED_AUDIT_PATH: 1,
+      SOURCE_AREAS: 1,
+      STATE_RELATIVE_DIR: 1,
+      TEMPLATE_PATH: 1,
+      TRANSLATABLE_VALUE_CONTEXTS: 1,
+      allowlistEntryForCandidate: 1,
+      bootstrapLocale: 1,
+      catalogFromEntries: 1,
+      collectCallSitePlaceholderErrors: 1,
+      collectInconsistentFallbackValues: 1,
+      collectLocalizationSourceFiles: 1,
+      collectOptionNames: 1,
+      collectReviewedCorrectionHistory: 1,
+      commitAll: 1,
+      findAllowlistCountMismatches: 1,
+      formatDynamicReferences: 1,
+      formatPlaceholderErrors: 1,
+      generatedSource: 1,
+      interpolationVariableNames: 1,
+      isTranslatableValueContext: 1,
+      localizationCallRecord: 1,
+      objectLiteralStringBranches: 1,
+      parseLocalizationSource: 1,
+      readReviewedAudit: 1,
+      resolveBlobOids: 1,
+      reviewedAuditMatches: 1,
+      reviewedAuditValueMatches: 1,
+      reviewedByPolicy: 1,
+      revisionSpec: 1,
+      sortedObject: 1,
+      sourceHash: 1,
+      startGit: 1,
+      stateDocument: 1,
+      staticStringBranches: 1,
+      translatableContextKeyForValue: 1,
+      updateDispositions: 1,
+      validateAllowlist: 1,
+      validateBulkReasons: 1,
+      validateDispositionRecords: 1,
+      validateDynamicAllowlist: 1,
+      validateReviewedAudit: 1,
+      validateStateEntry: 1,
+      verifyTranslationState: 1,
+      writeAllowlistSnapshot: 1,
+      writeReviewedAudit: 1,
+    }
+  - |
+    const reader = new BatchBlobReader(path)
+  - |
+    const catalog = CATALOG_PATH
+  - |
+    const reasons = BULK_REASONS
