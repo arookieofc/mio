@@ -11,9 +11,7 @@ import { NativeChatAutoReviewDenialRow } from './NativeChatAutoReviewDenialRow'
 import { NativeChatPullRequestEventLine } from './NativeChatPullRequestEventLine'
 import { NativeChatEventRow } from '../events/NativeChatEventRow'
 import { PULL_REQUEST_EVENT_PRESENTATION } from '../../../../../../shared/native-chat/transcript/notices/native-chat-pull-request-event'
-import { NativeChatMarkdown } from '../../markdown/NativeChatMarkdown'
-import { NativeChatCodeBlock } from '../../markdown/code/NativeChatCodeBlock'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { NativeChatPlanNoticeCard } from './NativeChatPlanNoticeCard'
 import { translate } from '@/i18n/i18n'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
@@ -186,25 +184,7 @@ export function NativeChatNoticeRow({
     )
   }
   if (look.kind === 'plan') {
-    return (
-      <Card className="gap-3 py-3 shadow-xs">
-        <CardHeader className="px-4">
-          <CardTitle className="text-sm">
-            {t('components.native-chat.notices.plan', NATIVE_CHAT_NOTICE_COPY.plan)}
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="px-4 text-sm leading-relaxed text-foreground">
-          <NativeChatMarkdown
-            rowKey={messageId === undefined ? undefined : `plan:${messageId}`}
-            content={block.text}
-            variant="document"
-            renderCodeBlock={NativeChatCodeBlock}
-            className="text-sm text-chat-foreground"
-            linkifyFilePaths
-          />
-        </CardContent>
-      </Card>
-    )
+    return <NativeChatPlanNoticeCard text={block.text} messageId={messageId} />
   }
   if (look.kind === 'auto-review-denied') {
     return (

@@ -10,6 +10,7 @@ export function NativeChatQueueHeader({
   count,
   attentionCaption,
   pause,
+  steersHeld,
   queuePending,
   clearCapable,
   expanded,
@@ -22,6 +23,8 @@ export function NativeChatQueueHeader({
   count: number
   attentionCaption: string | null
   pause: { reason: string } | null
+  /** The chat reads Stopping: the cards wait instead of steering into the turn a Stop is ending. */
+  steersHeld: boolean
   queuePending: QueuedMessagesPendingAction | null
   clearCapable: boolean
   expanded: boolean
@@ -33,7 +36,9 @@ export function NativeChatQueueHeader({
   const t = useTranslate()
   const state = pause
     ? t('components.native-chat.queuedMessages.paused', 'Paused')
-    : t('components.native-chat.queuedMessages.queued', 'Queued')
+    : steersHeld
+      ? t('components.native-chat.queuedMessages.held', 'Held')
+      : t('components.native-chat.queuedMessages.queued', 'Queued')
   // Rows already show how many are queued; only a collapsed list needs the count.
   const hiddenCount = t('components.native-chat.queuedMessages.queuedCount', '{{count}} queued', {
     count,
