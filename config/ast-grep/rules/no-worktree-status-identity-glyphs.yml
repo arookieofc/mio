@@ -1,0 +1,62 @@
+# Upstream reworked worktree status identity in the sidebar and reverted
+# it the next day: #12658 (e5f49e0e1dd7, 2026-08-04, "preserve meaningful
+# workspace status indicators") added IDENTITY_REPLACEABLE_STATUSES,
+# quietWorktreeId, branchIdentityGlyph and the waitForLivePty readiness
+# gate; #12825 (b70e33764f0, 2026-08-05) reverted it and kept the status
+# dot/lane vocabulary. liveWorktreeId, statusDot and statusLane stayed
+# live and are not pinned. The TSX document below mirrors the TypeScript
+# one; keep them in sync. Fork and upstream grep clean for these ids
+# today.
+id: no-worktree-status-identity-glyphs
+language: typescript
+severity: error
+message: |
+  This is the next-day-reverted worktree status identity scheme: #12658
+  (e5f49e0e1dd7) added the replaceable-status set, the quiet identity id,
+  the branch glyph and the live-pty readiness gate, and #12825
+  (b70e33764f0) backed it out. None of these ids ever came back. Keep the
+  live liveWorktreeId / statusDot / statusLane indicators instead of
+  reintroducing the identity glyphs.
+note: 'If status identity glyphs are genuinely needed again, add `// ast-grep-ignore: no-worktree-status-identity-glyphs -- <reason>` above the match.'
+files:
+  - '**/src/renderer/src/components/sidebar/**'
+rule:
+  any:
+    - kind: identifier
+      regex: '^(IDENTITY_REPLACEABLE_STATUSES|quietWorktreeId|branchIdentityGlyph|waitForLivePty)$'
+    - kind: property_identifier
+      regex: '^(IDENTITY_REPLACEABLE_STATUSES|quietWorktreeId|branchIdentityGlyph|waitForLivePty)$'
+    - kind: shorthand_property_identifier
+      regex: '^(IDENTITY_REPLACEABLE_STATUSES|quietWorktreeId|branchIdentityGlyph|waitForLivePty)$'
+    - kind: shorthand_property_identifier_pattern
+      regex: '^(IDENTITY_REPLACEABLE_STATUSES|quietWorktreeId|branchIdentityGlyph|waitForLivePty)$'
+    - kind: type_identifier
+      regex: '^(IDENTITY_REPLACEABLE_STATUSES|quietWorktreeId|branchIdentityGlyph|waitForLivePty)$'
+
+---
+id: no-worktree-status-identity-glyphs-tsx
+language: tsx
+severity: error
+message: |
+  This is the next-day-reverted worktree status identity scheme: #12658
+  (e5f49e0e1dd7) added the replaceable-status set, the quiet identity id,
+  the branch glyph and the live-pty readiness gate, and #12825
+  (b70e33764f0) backed it out. None of these ids ever came back. Keep the
+  live liveWorktreeId / statusDot / statusLane indicators instead of
+  reintroducing the identity glyphs.
+note: 'If status identity glyphs are genuinely needed again, add `// ast-grep-ignore: no-worktree-status-identity-glyphs-tsx -- <reason>` above the match.'
+files:
+  - '**/src/renderer/src/components/sidebar/**'
+rule:
+  any:
+    - kind: identifier
+      regex: '^(IDENTITY_REPLACEABLE_STATUSES|quietWorktreeId|branchIdentityGlyph|waitForLivePty)$'
+    - kind: property_identifier
+      regex: '^(IDENTITY_REPLACEABLE_STATUSES|quietWorktreeId|branchIdentityGlyph|waitForLivePty)$'
+    - kind: shorthand_property_identifier
+      regex: '^(IDENTITY_REPLACEABLE_STATUSES|quietWorktreeId|branchIdentityGlyph|waitForLivePty)$'
+    - kind: shorthand_property_identifier_pattern
+      regex: '^(IDENTITY_REPLACEABLE_STATUSES|quietWorktreeId|branchIdentityGlyph|waitForLivePty)$'
+    - kind: type_identifier
+      regex: '^(IDENTITY_REPLACEABLE_STATUSES|quietWorktreeId|branchIdentityGlyph|waitForLivePty)$'
+

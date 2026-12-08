@@ -1,0 +1,31 @@
+id: no-worktree-status-identity-glyphs
+valid:
+  - |
+    const id = liveWorktreeId(entry)
+    const lane = statusLane(entry)
+    const dot = statusDot(entry.status)
+invalid:
+  - |
+    const retiredWorktreeStatusIdentity = {
+      IDENTITY_REPLACEABLE_STATUSES: 1,
+      quietWorktreeId: 1,
+      branchIdentityGlyph: 1,
+      waitForLivePty: 1,
+    }
+  - |
+    if (IDENTITY_REPLACEABLE_STATUSES.has(entry.status)) {
+      return branchIdentityGlyph(entry.branch, quietWorktreeId(entry))
+    }
+    await waitForLivePty(entry)
+---
+id: no-worktree-status-identity-glyphs-tsx
+valid:
+  - |
+    export function WorktreeStatus(props: { entry: WorktreeEntry }) {
+      return <span className={statusLane(props.entry)}>{statusDot(props.entry.status)}</span>
+    }
+invalid:
+  - |
+    export function WorktreeIdentity(props: { entry: WorktreeEntry }) {
+      return <span data-worktree={quietWorktreeId(props.entry)}>{branchIdentityGlyph(props.entry.branch)}</span>
+    }
