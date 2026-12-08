@@ -1,0 +1,37 @@
+id: no-windows-clear-repaint-repair
+valid:
+  - |
+    page.waitForSelector('.terminal')
+  - |
+    const output = readStdout(page)
+invalid:
+  - |
+    const retiredNoWindowsClearRepaintRepair = {
+      cursorLineIndex: 1,
+      getActiveTerminalSnapshot: 1,
+      inputMarker: 1,
+      oldViewportPresent: 1,
+      promptMarker: 1,
+      promptPreserved: 1,
+      staleRowsPresent: 1,
+      typedOnCursorLine: 1,
+      writeActiveViewportMarker: 1,
+    }
+  - |
+    const marker = promptMarker
+  - |
+    expect(promptPreserved).toBe(true)
+---
+id: no-windows-clear-repaint-repair-tsx
+valid:
+  - |
+    export const TerminalPane = () => <div className='terminal' />
+invalid:
+  - |
+    const retiredNoWindowsClearRepaintRepair = {
+      isRemoteRuntimePty: 1,
+      repairWindowsClear: 1,
+      shouldRepairWindowsClear: 1,
+    }
+  - |
+    export const Repair = () => <div>{shouldRepairWindowsClear}</div>
