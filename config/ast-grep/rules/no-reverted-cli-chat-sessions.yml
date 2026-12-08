@@ -1,0 +1,37 @@
+# Upstream #40836 (c2e6ebbf0b6, 2026-11-10 22:37) gave the orca CLI
+# chat list/read/send/wait verbs: src/cli/chat-sessions.ts exported
+# listChatSessions, parseChatSessionSelector, formatChatList,
+# formatChatRead and the ChatSessionEntry/ChatTranscriptEntry types,
+# and #41129 (9a10464bec8, 2026-11-11 10:53) made chat wait poll a
+# shared AgentSessionWorkState (the ChatWorkState view and
+# chatWorkStateReader) instead of re-reading history, adding the
+# settled-turn readers readSettledTurn, formatSettled and
+# explainChatRefusal to chat-history.ts. #41241 (3f84308ec11b, 19:36
+# the same day) reverted both - the verbs and the work-state vocabulary
+# died. The transcript helpers the feature touched (chatTranscript,
+# ChatTranscript, ChatSettled, readHistory, readTranscript,
+# waitForChat) belong to live families and are not pinned.
+id: no-reverted-cli-chat-sessions
+language: typescript
+severity: error
+message: |
+  This is the orca CLI chat list/read/send/wait surface upstream added
+  in #40836 (c2e6ebbf0b6) and reverted the same day in #41241
+  (3f84308ec11b) together with its #41129 work-state wait repair. Do
+  not reintroduce the retired CLI chat vocabulary.
+note: 'If CLI chat verbs are genuinely needed again, add `// ast-grep-ignore: no-reverted-cli-chat-sessions -- <reason>` above the match.'
+rule:
+  any:
+    - kind: identifier
+      regex: '^(listChatSessions|parseChatSessionSelector|formatChatList|formatChatRead|ChatSessionEntry|ChatTranscriptEntry|AgentSessionWorkState|readSettledTurn|formatSettled|explainChatRefusal|ChatWorkState|chatWorkStateReader)$'
+    - kind: property_identifier
+      regex: '^(listChatSessions|parseChatSessionSelector|formatChatList|formatChatRead|ChatSessionEntry|ChatTranscriptEntry|AgentSessionWorkState|readSettledTurn|formatSettled|explainChatRefusal|ChatWorkState|chatWorkStateReader)$'
+    - kind: shorthand_property_identifier
+      regex: '^(listChatSessions|parseChatSessionSelector|formatChatList|formatChatRead|ChatSessionEntry|ChatTranscriptEntry|AgentSessionWorkState|readSettledTurn|formatSettled|explainChatRefusal|ChatWorkState|chatWorkStateReader)$'
+    - kind: shorthand_property_identifier_pattern
+      regex: '^(listChatSessions|parseChatSessionSelector|formatChatList|formatChatRead|ChatSessionEntry|ChatTranscriptEntry|AgentSessionWorkState|readSettledTurn|formatSettled|explainChatRefusal|ChatWorkState|chatWorkStateReader)$'
+    - kind: type_identifier
+      regex: '^(listChatSessions|parseChatSessionSelector|formatChatList|formatChatRead|ChatSessionEntry|ChatTranscriptEntry|AgentSessionWorkState|readSettledTurn|formatSettled|explainChatRefusal|ChatWorkState|chatWorkStateReader)$'
+files:
+  - '**/src/cli/**'
+  - '**/src/shared/**'
