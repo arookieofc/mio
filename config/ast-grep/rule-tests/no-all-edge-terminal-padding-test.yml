@@ -1,0 +1,39 @@
+id: no-all-edge-terminal-padding
+valid:
+  - |
+    const paddingX = settings.terminalPaddingX ?? 4
+    const paddingY = settings.terminalPaddingY ?? 4
+    manager.setPaneStyleOptions({ paddingX, paddingY })
+invalid:
+  - |
+    const MIN_TERMINAL_PADDING = 0
+    const MAX_TERMINAL_PADDING = 512
+    export function normalizeTerminalPadding(value: number): number {
+      return Math.min(MAX_TERMINAL_PADDING, Math.max(MIN_TERMINAL_PADDING, Math.round(value)))
+    }
+  - |
+    manager.setPaneStyleOptions({
+      paddingX: normalizeTerminalPadding(settings.terminalPaddingX ?? 4),
+      paddingY: normalizeTerminalPadding(settings.terminalPaddingY ?? 4)
+    })
+  - |
+    export function composeRendererTerminalTheme(theme: ITheme | null, opacity: number | undefined): ITheme | null {
+      return theme
+    }
+---
+id: no-all-edge-terminal-padding-tsx
+valid:
+  - |
+    export function PaddingFields(props: { value: number; onChange: (value: number) => void }) {
+      return <input value={props.value} onChange={(event) => props.onChange(Number(event.currentTarget.value))} />
+    }
+invalid:
+  - |
+    export function PaddingFields(props: { value: number; onChange: (value: number) => void }) {
+      return (
+        <input
+          value={normalizeTerminalPadding(props.value)}
+          onChange={(event) => props.onChange(normalizeTerminalPadding(Number(event.currentTarget.value)))}
+        />
+      )
+    }

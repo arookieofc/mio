@@ -1,0 +1,69 @@
+# Upstream landed four-edge terminal padding twice and reverted it twice.
+# #14583 (226cf88ba6c9, 2026-08-16, "inset the grid inside the xterm surface")
+# added src/shared/terminal-padding-settings.ts - normalizeTerminalPadding with
+# MIN_TERMINAL_PADDING/MAX_TERMINAL_PADDING clamps - and wired the terminal
+# settings UI and the ghostty numeric config through it; #15181 (1412ae2d914,
+# 2026-08-17) reverted the inset the next day. #15544 (4b2ed5ddd470, 2026-08-20,
+# "apply pane padding on all four edges") re-landed the same vocabulary plus
+# composeRendererTerminalTheme in terminal-appearance.ts; #15623 (d8e9fa1bb94,
+# 2026-08-20) reverted it again the same day. Upstream later fit panes with the
+# configured padding differently (#55281, 2026-12-03) without any of these ids.
+# The terminalPaddingX/terminalPaddingY settings keys and the
+# composedTerminalThemesEqual helper stayed live and are not pinned. The TSX
+# document below mirrors the TypeScript one; keep them in sync. Fork and
+# upstream grep clean for these ids today.
+id: no-all-edge-terminal-padding
+language: typescript
+severity: error
+message: |
+  This is the twice-reverted four-edge terminal padding vocabulary: #14583
+  (226cf88ba6c9) added normalizeTerminalPadding with its MIN/MAX clamps, #15181
+  (1412ae2d914) reverted them the next day, #15544 (4b2ed5ddd470) re-landed them
+  with composeRendererTerminalTheme, and #15623 (d8e9fa1bb94) reverted them
+  again the same day. Upstream fit panes with the configured padding
+  differently (#55281) and none of these ids ever came back. Keep the live
+  terminalPaddingX/terminalPaddingY settings flowing to xterm instead of
+  reintroducing the retired clamp and theme helpers.
+note: 'If all-edge padding is genuinely needed again, add `// ast-grep-ignore: no-all-edge-terminal-padding -- <reason>` above the match.'
+files:
+  - '**/src/**'
+rule:
+  any:
+    - kind: identifier
+      regex: '^(normalizeTerminalPadding|MIN_TERMINAL_PADDING|MAX_TERMINAL_PADDING|composeRendererTerminalTheme)$'
+    - kind: property_identifier
+      regex: '^(normalizeTerminalPadding|MIN_TERMINAL_PADDING|MAX_TERMINAL_PADDING|composeRendererTerminalTheme)$'
+    - kind: shorthand_property_identifier
+      regex: '^(normalizeTerminalPadding|MIN_TERMINAL_PADDING|MAX_TERMINAL_PADDING|composeRendererTerminalTheme)$'
+    - kind: shorthand_property_identifier_pattern
+      regex: '^(normalizeTerminalPadding|MIN_TERMINAL_PADDING|MAX_TERMINAL_PADDING|composeRendererTerminalTheme)$'
+    - kind: type_identifier
+      regex: '^(normalizeTerminalPadding|MIN_TERMINAL_PADDING|MAX_TERMINAL_PADDING|composeRendererTerminalTheme)$'
+---
+id: no-all-edge-terminal-padding-tsx
+language: tsx
+severity: error
+message: |
+  This is the twice-reverted four-edge terminal padding vocabulary: #14583
+  (226cf88ba6c9) added normalizeTerminalPadding with its MIN/MAX clamps, #15181
+  (1412ae2d914) reverted them the next day, #15544 (4b2ed5ddd470) re-landed them
+  with composeRendererTerminalTheme, and #15623 (d8e9fa1bb94) reverted them
+  again the same day. Upstream fit panes with the configured padding
+  differently (#55281) and none of these ids ever came back. Keep the live
+  terminalPaddingX/terminalPaddingY settings flowing to xterm instead of
+  reintroducing the retired clamp and theme helpers.
+note: 'If all-edge padding is genuinely needed again, add `// ast-grep-ignore: no-all-edge-terminal-padding-tsx -- <reason>` above the match.'
+files:
+  - '**/src/**'
+rule:
+  any:
+    - kind: identifier
+      regex: '^(normalizeTerminalPadding|MIN_TERMINAL_PADDING|MAX_TERMINAL_PADDING|composeRendererTerminalTheme)$'
+    - kind: property_identifier
+      regex: '^(normalizeTerminalPadding|MIN_TERMINAL_PADDING|MAX_TERMINAL_PADDING|composeRendererTerminalTheme)$'
+    - kind: shorthand_property_identifier
+      regex: '^(normalizeTerminalPadding|MIN_TERMINAL_PADDING|MAX_TERMINAL_PADDING|composeRendererTerminalTheme)$'
+    - kind: shorthand_property_identifier_pattern
+      regex: '^(normalizeTerminalPadding|MIN_TERMINAL_PADDING|MAX_TERMINAL_PADDING|composeRendererTerminalTheme)$'
+    - kind: type_identifier
+      regex: '^(normalizeTerminalPadding|MIN_TERMINAL_PADDING|MAX_TERMINAL_PADDING|composeRendererTerminalTheme)$'
