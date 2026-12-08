@@ -1,0 +1,29 @@
+id: no-reverted-pane-title-top-row-hover
+valid:
+  - |
+    const bars = layer.querySelectorAll<HTMLElement>('.pane-title-bar[data-chromeless]')
+  - |
+    export function usePaneTitleTopRowFocus(layerRef: RefObject<HTMLElement | null>): void {}
+  - |
+    const TOP_ROW_FOCUS_ATTR = 'data-top-row-focus'
+  - |
+    const REMOVED_HOOKS = ['usePaneTitleTopRowHover', 'chromelessBarAtPoint']
+invalid:
+  - |
+    import { usePaneTitleTopRowHover } from './use-pane-title-top-row-hover'
+  - |
+    export function usePaneTitleTopRowHover(layerRef: RefObject<HTMLElement | null>): void {}
+  - |
+    const TOP_ROW_HOVER_ATTR = 'data-top-row-hover'
+  - |
+    function chromelessBarAtPoint(
+      layer: HTMLElement,
+      clientX: number,
+      clientY: number
+    ): HTMLElement | null {
+      return null
+    }
+  - |
+    usePaneTitleTopRowHover(layerRef)
+  - |
+    const hooks = { usePaneTitleTopRowHover, chromelessBarAtPoint }

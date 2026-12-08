@@ -1,0 +1,37 @@
+# Upstream #48832 (095b7fda5220, 2026-11-25) revealed pane header
+# actions on top-row hover: a usePaneTitleTopRowHover hook hit-tested
+# the chromeless title bar under the pointer (chromelessBarAtPoint
+# scanning .pane-title-bar[data-chromeless]) and flagged it with the
+# TOP_ROW_HOVER_ATTR constant ('data-top-row-hover') so CSS could
+# reveal the actions that the bar's pointer-events passthrough hid
+# from :hover. The PR flipped its interaction design three times in
+# review - hover-or-focus, then touch-only keep-visible, then
+# keyboard focus only - and #50223 (8adf1f26d68c, 2026-11-26)
+# reverted the mechanism the next day; upstream never re-landed it,
+# and the hook, helper and attribute names stay dead in upstream
+# main, this fork's base and its feature branches. Do not bring the
+# retired hover hit-test vocabulary back.
+id: no-reverted-pane-title-top-row-hover
+language: typescript
+severity: error
+message: |
+  This is the pane-title top-row hover reveal upstream added in #48832
+  (095b7fda5220) and reverted the next day in #50223 (8adf1f26d68c)
+  without re-landing it. Pane header actions no longer reveal through
+  a pointer hit-test of the chromeless title bar. Do not reintroduce
+  usePaneTitleTopRowHover, chromelessBarAtPoint or TOP_ROW_HOVER_ATTR.
+note: 'If the retired hover hit-test is genuinely needed again, add `// ast-grep-ignore: no-reverted-pane-title-top-row-hover -- <reason>` above the match.'
+rule:
+  any:
+    - kind: identifier
+      regex: '^(usePaneTitleTopRowHover|chromelessBarAtPoint|TOP_ROW_HOVER_ATTR)$'
+    - kind: property_identifier
+      regex: '^(usePaneTitleTopRowHover|chromelessBarAtPoint|TOP_ROW_HOVER_ATTR)$'
+    - kind: shorthand_property_identifier
+      regex: '^(usePaneTitleTopRowHover|chromelessBarAtPoint|TOP_ROW_HOVER_ATTR)$'
+    - kind: shorthand_property_identifier_pattern
+      regex: '^(usePaneTitleTopRowHover|chromelessBarAtPoint|TOP_ROW_HOVER_ATTR)$'
+    - kind: type_identifier
+      regex: '^(usePaneTitleTopRowHover|chromelessBarAtPoint|TOP_ROW_HOVER_ATTR)$'
+files:
+  - '**/src/renderer/src/components/terminal-pane/**'
