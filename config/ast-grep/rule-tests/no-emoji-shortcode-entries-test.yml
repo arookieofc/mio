@@ -1,0 +1,22 @@
+id: no-emoji-shortcode-entries
+valid:
+  - |
+    const emoji = hexcodeToEmoji(hexcode)
+    const entry: StandardEmojiShortcodeEntry = { emoji, shortcodes: [':tada:'] }
+invalid:
+  - |
+    const retiredEmojiShortcodeEntries = {
+      ACTIVE_SHORTCODE_PATTERN: 1,
+      COMPLETED_SHORTCODE_PATTERN: 1,
+      GITHUB_EMOJI_SHORTCODE_ENTRIES: 1,
+      GITHUB_SHORTCODES: 1,
+      MAX_SHORTCODE_LENGTH: 1,
+      SLACK_EMOJI_SHORTCODE_ENTRIES: 1,
+      STANDARD_EMOJI_SHORTCODE_ENTRIES: 1,
+      toEmojiShortcodeEntries: 1,
+    }
+  - |
+    const entries = toEmojiShortcodeEntries(GITHUB_SHORTCODES, SLACK_EMOJI_SHORTCODE_ENTRIES)
+    if (value.match(ACTIVE_SHORTCODE_PATTERN) || value.slice(0, cursor).match(COMPLETED_SHORTCODE_PATTERN)) {
+      return entries.slice(0, MAX_SHORTCODE_LENGTH)
+    }
