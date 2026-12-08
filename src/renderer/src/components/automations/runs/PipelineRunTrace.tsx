@@ -2,6 +2,7 @@ import { PipelineWorkerDebugControl } from './PipelineWorkerDebugControl'
 import { PipelineShellFiles } from './PipelineShellFiles'
 import { useState } from 'react'
 import { Button } from '@/components/ui/button'
+import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { useTranslate } from '@/i18n/use-translate'
 import { openOrchestrationWorker } from '@/lib/open-orchestration-worker'
 import {
@@ -26,6 +27,11 @@ import { PipelineTopology, type PipelineMapDetail } from '../PipelineTopology'
 import { PipelineVisitEvidence } from './PipelineVisitEvidence'
 import { pipelineCommitsByTask } from '../../../../../shared/automations/pipeline-commit-evidence'
 import { PipelineWorkerJournal } from './PipelineWorkerJournal'
+import { PipelineHandoffSwimlanes } from './PipelineHandoffSwimlanes'
+
+function isPipelineView(value: string): value is 'topology' | 'swimlanes' {
+  return value === 'topology' || value === 'swimlanes'
+}
 
 export type RunTask = {
   id: string
@@ -56,6 +62,7 @@ export function PipelineRunTrace({
 }) {
   const t = useTranslate()
   const [selected, setSelected] = useState<string>()
+  const [view, setView] = useState<'topology' | 'swimlanes'>('topology')
   const byId = new Map(tasks.map((task) => [task.id, task]))
   const commitEvidence = pipeline && pipelineCommitsByTask(pipeline)
   const graph = pipeline?.graph
@@ -163,19 +170,52 @@ export function PipelineRunTrace({
               </Button>
             )}
           </div>
-          <PipelineTopology
-            graph={graph}
-            selected={selected}
-            onSelect={(id) => setSelected(id === selected ? undefined : id)}
-            detail={new Map([...detail, ...activeDetail])}
-            agents={
-              new Map(
-                Object.entries(resolved ?? {}).map(([id, execution]) => [id, execution.agent])
-              )
-            }
-            active={active}
-            visits={visits}
-          />
+          {visits.length > 0 && (
+            <ToggleGroup
+              type="single"
+              variant="segmented-pill"
+              value={view}
+              aria-label={t('automations.pipeline.view.label', 'Pipeline view')}
+              onValueChange={(value) => {
+                if (isPipelineView(value)) {
+                  setView(value)
+                }
+              }}
+            >
+              <ToggleGroupItem value="topology">
+                {t('automations.pipeline.view.topology', 'Topology')}
+              </ToggleGroupItem>
+              <ToggleGroupItem value="swimlanes">
+                {t('automations.pipeline.view.swimlanes', 'Swimlanes')}
+              </ToggleGroupItem>
+            </ToggleGroup>
+          )}
+          {view === 'topology' || !visits.length ? (
+            <PipelineTopology
+              graph={graph}
+              selected={selected}
+              onSelect={(id) => setSelected(id === selected ? undefined : id)}
+              detail={new Map([...detail, ...activeDetail])}
+              agents={
+                new Map(
+                  Object.entries(resolved ?? {}).map(([id, execution]) => [id, execution.agent])
+                )
+              }
+              active={active}
+              visits={visits}
+            />
+          ) : (
+            <PipelineHandoffSwimlanes
+              graph={graph}
+              visits={visits}
+              tasks={tasks}
+              workers={workers}
+              stopped={stopped === true ? (pipeline.stopped ?? 'Run stopped.') : stopped}
+              selectedNodeId={selected}
+              onSelectNode={(id) => setSelected(id === selected ? undefined : id)}
+              target={target}
+            />
+          )}
           {selected && (
             <div className="grid gap-1 text-xs text-muted-foreground">
               {pipeline.resolvedNodes?.[selected] && (
