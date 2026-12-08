@@ -1,0 +1,39 @@
+# Upstream #30185 (ffb818bf6163, 2026-10-17) shipped a locked skills
+# installer instead of executing npx: src/shared/bundled-skills-installer.ts
+# resolved a bundled cli.mjs (BUNDLED_SKILLS_INSTALLER_FILENAME,
+# resolveBundledSkillsInstaller, INSTALLER_ENV_KEYS,
+# buildSkillsInstallerEnvironment, assertSkillsInstallerNodeVersion),
+# src/cli/handlers/skills-wsl-forward.ts forwarded installs to WSL
+# (forwardSkillsToWsl) and config/scripts/build-skills-installer.mjs built
+# the artifact (buildInstallerArgs, formatInstallerCommand, installerRequire,
+# bundledDependencyNotices). #30207 (d4aa9dcadcc, 2026-10-17) reverted it the
+# same day, restoring the pinned npx skills installer, and none of the names
+# came back. PINNED_ADD, WINDOWS_INSTALL_COMMAND and INSTALL_COMMAND predate
+# the change and are not pinned; collectRuntimeClosure stayed live in
+# config/scripts/runtime-verification/skills-cli and is not pinned.
+id: no-reverted-locked-skills-installer
+language: typescript
+severity: error
+message: |
+  This is the locked skills installer upstream shipped in #30185
+  (ffb818bf6163) and reverted the same day in #30207 (d4aa9dcadcc),
+  restoring the pinned npx installer. Do not reintroduce the bundled
+  installer.
+note: 'If a bundled skills installer is genuinely needed again, add `// ast-grep-ignore: no-reverted-locked-skills-installer -- <reason>` above the match.'
+rule:
+  any:
+    - kind: identifier
+      regex: '^(BUNDLED_SKILLS_INSTALLER_FILENAME|resolveBundledSkillsInstaller|buildSkillsInstallerEnvironment|assertSkillsInstallerNodeVersion|INSTALLER_ENV_KEYS|buildInstallerArgs|formatInstallerCommand|installerRequire|bundledDependencyNotices|forwardSkillsToWsl)$'
+    - kind: property_identifier
+      regex: '^(BUNDLED_SKILLS_INSTALLER_FILENAME|resolveBundledSkillsInstaller|buildSkillsInstallerEnvironment|assertSkillsInstallerNodeVersion|INSTALLER_ENV_KEYS|buildInstallerArgs|formatInstallerCommand|installerRequire|bundledDependencyNotices|forwardSkillsToWsl)$'
+    - kind: shorthand_property_identifier
+      regex: '^(BUNDLED_SKILLS_INSTALLER_FILENAME|resolveBundledSkillsInstaller|buildSkillsInstallerEnvironment|assertSkillsInstallerNodeVersion|INSTALLER_ENV_KEYS|buildInstallerArgs|formatInstallerCommand|installerRequire|bundledDependencyNotices|forwardSkillsToWsl)$'
+    - kind: shorthand_property_identifier_pattern
+      regex: '^(BUNDLED_SKILLS_INSTALLER_FILENAME|resolveBundledSkillsInstaller|buildSkillsInstallerEnvironment|assertSkillsInstallerNodeVersion|INSTALLER_ENV_KEYS|buildInstallerArgs|formatInstallerCommand|installerRequire|bundledDependencyNotices|forwardSkillsToWsl)$'
+    - kind: type_identifier
+      regex: '^(BUNDLED_SKILLS_INSTALLER_FILENAME|resolveBundledSkillsInstaller|buildSkillsInstallerEnvironment|assertSkillsInstallerNodeVersion|INSTALLER_ENV_KEYS|buildInstallerArgs|formatInstallerCommand|installerRequire|bundledDependencyNotices|forwardSkillsToWsl)$'
+files:
+  - '**/src/shared/**'
+  - '**/src/cli/**'
+  - '**/config/scripts/**'
+  - '**/src/renderer/**'

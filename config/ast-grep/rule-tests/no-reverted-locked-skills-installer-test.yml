@@ -1,0 +1,29 @@
+id: no-reverted-locked-skills-installer
+valid:
+  - |
+    export const PINNED_ADD = 'pnpm add'
+  - |
+    const installCommand = INSTALL_COMMAND
+  - |
+    const windowsCommand = WINDOWS_INSTALL_COMMAND
+invalid:
+  - |
+    import { resolveBundledSkillsInstaller } from './bundled-skills-installer'
+  - |
+    export const BUNDLED_SKILLS_INSTALLER_FILENAME = 'cli.mjs'
+  - |
+    export const INSTALLER_ENV_KEYS = ['NODE_OPTIONS'] as const
+  - |
+    export function buildSkillsInstallerEnvironment(nodePath, installerDir) {}
+  - |
+    export function assertSkillsInstallerNodeVersion(version = process.versions.node) {}
+  - |
+    export function buildInstallerArgs(installerPath, args) {}
+  - |
+    export function formatInstallerCommand(command) {}
+  - |
+    export function installerRequire(specifier) {}
+  - |
+    export const bundledDependencyNotices = []
+  - |
+    export async function forwardSkillsToWsl(args, cwd) {}
