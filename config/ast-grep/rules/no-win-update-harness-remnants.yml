@@ -1,0 +1,41 @@
+# Upstream laid Phase 0 update-survival groundwork with a packaged-update
+# proof harness, reverted it the same day, and re-landed it reworked the
+# next day. #7532 (e9b9836da568, 2026-07-06, "Phase 0 update-survival
+# groundwork - daemon file log + packaged-update proof harness") added
+# the Windows update E2E harness with TERMINAL_SURFACE and
+# scrollbackFidelity; #7535 (3b081c11e0a9, 2026-07-06) reverted the
+# groundwork; #7538 (c256a5a4172f, 2026-07-07, "Windows terminal
+# update-survival (single consolidated PR)") re-landed the work with the
+# harness reworked onto a new TERMINAL_SURFACE_VISIBLE name while
+# keeping scrollbackFidelity and DAEMON_ENTRY_MARKER. The harness moved
+# to tests/tools/win-update-e2e/ at #11890 (ad1e58d9664e, 2026-08-01),
+# and the #40287 (00f109d9e1f8, 2026-11-09) low-value check cut removed
+# the surviving scrollbackFidelity. TERMINAL_SURFACE_VISIBLE and
+# DAEMON_ENTRY_MARKER are live in the fork harness and are not pinned.
+# Fork and upstream grep clean for these ids today.
+id: no-win-update-harness-remnants
+language: javascript
+severity: error
+message: |
+  This is the reverted Phase 0 update-survival harness vocabulary: #7532
+  (e9b9836da568) added the packaged-update proof harness with
+  TERMINAL_SURFACE and scrollbackFidelity, and #7535 (3b081c11e0a9)
+  reverted the groundwork the same day; #7538 (c256a5a4172f) re-landed
+  the work reworked onto the live TERMINAL_SURFACE_VISIBLE name, and the
+  #40287 check cut later removed the surviving scrollbackFidelity.
+  Keep the live TERMINAL_SURFACE_VISIBLE / DAEMON_ENTRY_MARKER harness
+  vocabulary instead of reintroducing the retired surface and fidelity
+  markers.
+note: 'If the retired harness marker vocabulary is genuinely needed again, add `// ast-grep-ignore: no-win-update-harness-remnants -- <reason>` above the match.'
+files:
+  - '**/tests/tools/win-update-e2e/**'
+rule:
+  any:
+    - kind: identifier
+      regex: '^(TERMINAL_SURFACE|scrollbackFidelity)$'
+    - kind: property_identifier
+      regex: '^(TERMINAL_SURFACE|scrollbackFidelity)$'
+    - kind: shorthand_property_identifier
+      regex: '^(TERMINAL_SURFACE|scrollbackFidelity)$'
+    - kind: shorthand_property_identifier_pattern
+      regex: '^(TERMINAL_SURFACE|scrollbackFidelity)$'
