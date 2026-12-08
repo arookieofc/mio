@@ -1,13 +1,13 @@
 import {
-  copyFileSync,
-  chmodSync,
-  mkdirSync,
-  readFileSync,
-  renameSync,
-  statSync,
-  unlinkSync,
-  writeFileSync
-} from 'node:fs'
+  chmod,
+  copyFile,
+  mkdir,
+  readFile,
+  rename,
+  stat,
+  unlink,
+  writeFile
+} from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { dirname, join, posix as pathPosix } from 'node:path'
 import { randomUUID } from 'node:crypto'
@@ -117,27 +117,27 @@ function getManagedScript(target: 'local' | 'posix' = 'local'): string {
 }
 
 /** Empty means missing; null means unreadable and must surface an error. */
-function readConfigToml(configPath: string): string | null {
+async function readConfigToml(configPath: string): Promise<string | null> {
   try {
-    return readFileSync(configPath, 'utf-8')
+    return await readFile(configPath, 'utf-8')
   } catch (error) {
     return isDefinitiveAbsence(error) ? '' : null
   }
 }
 
 // Atomic replacement protects interrupted writes; a rolling backup permits recovery.
-function writeConfigToml(configPath: string, text: string): void {
+async function writeConfigToml(configPath: string, text: string): Promise<void> {
   const dir = dirname(configPath)
-  mkdirSync(dir, { recursive: true })
+  await mkdir(dir, { recursive: true })
   // Atomic rename gives the config the temp file's mode.
   let mode = 0o600
   try {
-    if (readFileSync(configPath, 'utf-8') === text) {
+    if ((await readFile(configPath, 'utf-8')) === text) {
       return
     }
   } catch {}
   try {
-    mode = statSync(configPath).mode & 0o777
+    mode = (await stat(configPath)).mode & 0o777
   } catch (error) {
     // Concurrent deletion leaves no mode to preserve; other errors must propagate.
     if (!isDefinitiveAbsence(error)) {
@@ -146,19 +146,19 @@ function writeConfigToml(configPath: string, text: string): void {
   }
   const tmpPath = join(dir, `.${Date.now()}-${randomUUID()}.tmp`)
   try {
-    writeFileSync(tmpPath, text, { encoding: 'utf-8', mode: 0o600 })
-    chmodSync(tmpPath, mode)
+    await writeFile(tmpPath, text, { encoding: 'utf-8', mode: 0o600 })
+    await chmod(tmpPath, mode)
     try {
-      copyFileSync(configPath, `${configPath}.bak`)
+      await copyFile(configPath, `${configPath}.bak`)
     } catch (error) {
       if (!isDefinitiveAbsence(error)) {
         throw error
       }
     }
-    renameSync(tmpPath, configPath)
+    await rename(tmpPath, configPath)
   } finally {
     try {
-      unlinkSync(tmpPath)
+      await unlink(tmpPath)
     } catch {
       // best effort
     }
@@ -187,9 +187,9 @@ export class KimiHookService {
     await refreshManagedScriptIfPresent(getManagedScriptPath(), getManagedScript())
   }
 
-  getStatus(): AgentHookInstallStatus {
+  async getStatus(): Promise<AgentHookInstallStatus> {
     const configPath = getConfigPath()
-    const text = readConfigToml(configPath)
+    const text = await readConfigToml(configPath)
     if (text === null) {
       return {
         agent: 'kimi',
@@ -202,9 +202,9 @@ export class KimiHookService {
     return buildStatus(readManagedKimiHookEvents(text, isManagedKimiCommand), configPath)
   }
 
-  install(): AgentHookInstallStatus {
+  async install(): Promise<AgentHookInstallStatus> {
     const configPath = getConfigPath()
-    const text = readConfigToml(configPath)
+    const text = await readConfigToml(configPath)
     if (text === null) {
       return {
         agent: 'kimi',
@@ -222,7 +222,7 @@ export class KimiHookService {
     }
     // A refused merge still writes the repaired text that drops a stale duplicate block.
     if (next) {
-      writeConfigToml(configPath, next.text)
+      await writeConfigToml(configPath, next.text)
     }
     if (!next?.installed) {
       console.warn(
@@ -236,7 +236,7 @@ export class KimiHookService {
         detail: UNMERGEABLE_CONFIG_DETAIL
       }
     }
-    return this.getStatus()
+    return await this.getStatus()
   }
 
   // Remote hooks assume POSIX sh.
@@ -283,9 +283,9 @@ export class KimiHookService {
     }
   }
 
-  remove(): AgentHookInstallStatus {
+  async remove(): Promise<AgentHookInstallStatus> {
     const configPath = getConfigPath()
-    const text = readConfigToml(configPath)
+    const text = await readConfigToml(configPath)
     if (text === null) {
       return {
         agent: 'kimi',
@@ -297,9 +297,9 @@ export class KimiHookService {
     }
     const { text: nextText, changed } = removeManagedKimiHooks(text, isManagedKimiCommand)
     if (changed) {
-      writeConfigToml(configPath, nextText)
+      await writeConfigToml(configPath, nextText)
     }
-    return this.getStatus()
+    return await this.getStatus()
   }
 }
 

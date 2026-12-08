@@ -97,7 +97,6 @@
 1 src/main/daemon/shell-readiness/shell-ready.ts
 2 src/main/devin/hook-config-json.ts
 3 src/main/dsh/dsh-hook-packages.ts
-3 src/main/dsh/hook-service.ts
 1 src/main/emulator/android/android-sdk-host-discovery.ts
 13 src/main/filesystem/atomic-file-publication.ts
 9 src/main/filesystem/durable-file-write.ts
@@ -120,11 +119,8 @@
 1 src/main/ipc/filesystem/watcher-process/supervision/parcel-watcher-supervisor-subscribe.ts
 1 src/main/ipc/pty/host-env/spawn-pane-env.ts
 1 src/main/ipc/worktrees/floating-workspace-directory.ts
-5 src/main/jcode/hook-service.ts
 5 src/main/keybindings/keybinding-file-parser.ts
 1 src/main/keybindings/keybinding-file.ts
-9 src/main/kimi/hook-service.ts
-3 src/main/kiro/hook-service.ts
 1 src/main/kiro/standalone-hooks.ts
 3 src/main/lib/hidden-probe-cwd.ts
 5 src/main/managed-data-accounts/service.ts

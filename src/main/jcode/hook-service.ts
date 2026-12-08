@@ -1,5 +1,5 @@
 import { isDefinitiveAbsence } from '../../shared/errors/definitive-filesystem-absence'
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { access, mkdir, readFile, writeFile } from 'node:fs/promises'
 import { dirname } from 'node:path'
 import type { SFTPWrapper } from 'ssh2'
 import type {
@@ -96,10 +96,10 @@ function getManagedScript(target: 'local' | 'posix' = 'local'): string {
 }
 
 export class JcodeHookService {
-  getStatus(): AgentHookInstallStatus {
+  async getStatus(): Promise<AgentHookInstallStatus> {
     const configPath = getJcodeConfigPath()
     const scriptPath = getJcodeManagedScriptPath()
-    const table = readJcodeHooksTable(configPath)
+    const table = await readJcodeHooksTable(configPath)
     if (table === null) {
       return {
         agent: 'jcode',
@@ -109,7 +109,10 @@ export class JcodeHookService {
         detail: 'Could not parse jcode config.toml [hooks] table'
       }
     }
-    const scriptPresent = existsSync(scriptPath)
+    const scriptPresent = await access(scriptPath).then(
+      () => true,
+      () => false
+    )
     const managedCommand = getJcodeManagedCommand(scriptPath)
     const isManaged = createManagedCommandMatcher(getJcodeManagedScriptFileName())
     const missing: string[] = []
@@ -161,10 +164,10 @@ export class JcodeHookService {
     return { agent: 'jcode', state, configPath, managedHooksPresent, detail }
   }
 
-  install(): AgentHookInstallStatus {
+  async install(): Promise<AgentHookInstallStatus> {
     const configPath = getJcodeConfigPath()
     const scriptPath = getJcodeManagedScriptPath()
-    const table = readJcodeHooksTable(configPath)
+    const table = await readJcodeHooksTable(configPath)
     if (table === null) {
       return {
         agent: 'jcode',
@@ -175,15 +178,15 @@ export class JcodeHookService {
       }
     }
     writeManagedScript(scriptPath, getManagedScript())
-    const content = readConfigContent(configPath)
+    const content = await readConfigContent(configPath)
     const edited = applyJcodeManagedHooks(
       content,
       JCODE_HOOK_EVENTS,
       getJcodeManagedCommand(scriptPath),
       getJcodeManagedScriptFileName()
     )
-    writeConfigContent(configPath, edited.content)
-    return this.getStatus()
+    await writeConfigContent(configPath, edited.content)
+    return await this.getStatus()
   }
 
   // jcode invokes the configured file, so upgrades must refresh existing scripts.
@@ -239,23 +242,23 @@ export class JcodeHookService {
     }
   }
 
-  remove(): AgentHookInstallStatus {
+  async remove(): Promise<AgentHookInstallStatus> {
     const configPath = getJcodeConfigPath()
-    const content = readConfigContent(configPath)
+    const content = await readConfigContent(configPath)
     const removed = removeJcodeManagedHooks(content, getJcodeManagedScriptFileName())
     if (removed.changed) {
-      writeConfigContent(configPath, removed.content)
+      await writeConfigContent(configPath, removed.content)
     }
-    return this.getStatus()
+    return await this.getStatus()
   }
 }
 
 export const jcodeHookService = new JcodeHookService()
 
-function readJcodeHooksTable(configPath: string): JcodeHooksTable | null {
+async function readJcodeHooksTable(configPath: string): Promise<JcodeHooksTable | null> {
   let content: string
   try {
-    content = readFileSync(configPath, 'utf-8')
+    content = await readFile(configPath, 'utf-8')
   } catch (error) {
     return isDefinitiveAbsence(error) ? {} : null
   }
@@ -266,18 +269,18 @@ function readJcodeHooksTable(configPath: string): JcodeHooksTable | null {
   }
 }
 
-function readConfigContent(configPath: string): string {
+async function readConfigContent(configPath: string): Promise<string> {
   try {
-    return readFileSync(configPath, 'utf-8')
+    return await readFile(configPath, 'utf-8')
   } catch {
     return ''
   }
 }
 
-function writeConfigContent(configPath: string, content: string): void {
-  if (readConfigContent(configPath) === content) {
+async function writeConfigContent(configPath: string, content: string): Promise<void> {
+  if ((await readConfigContent(configPath)) === content) {
     return
   }
-  mkdirSync(dirname(configPath), { recursive: true })
-  writeFileSync(configPath, content, 'utf-8')
+  await mkdir(dirname(configPath), { recursive: true })
+  await writeFile(configPath, content, 'utf-8')
 }

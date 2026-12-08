@@ -63,7 +63,7 @@ function isMioOwnedCli(status: CliInstallStatus | null): status is CliInstallSta
 
 /** Read-only: lists what Mio added outside its own folders. */
 export async function buildMioUninstallPlan(host: MioUninstallHost): Promise<MioUninstallPlan> {
-  const registryAgents: MioUninstallAgentEntry[] = getManagedAgentHookStatuses()
+  const registryAgents: MioUninstallAgentEntry[] = (await getManagedAgentHookStatuses())
     .filter((status) => status.managedHooksPresent)
     .map((status) => ({
       agent: status.agent,
