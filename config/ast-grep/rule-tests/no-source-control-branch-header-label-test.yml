@@ -1,0 +1,30 @@
+id: no-source-control-branch-header-label
+valid:
+  - |
+    const t = renderToolbar(p)
+  - |
+    const title = props.title
+invalid:
+  - |
+    const retiredNoSourceControlBranchHeaderLabel = {
+      SourceControlGitIdentityLabel: 1,
+    }
+  - |
+    const label = SourceControlGitIdentityLabel
+---
+id: no-source-control-branch-header-label-tsx
+valid:
+  - |
+    export function HeaderToolbar(props: { branch: string }) {
+      return <div>{props.branch}</div>
+    }
+invalid:
+  - |
+    const retiredNoSourceControlBranchHeaderLabel = {
+      SourceControlGitIdentityLabel: 1,
+    }
+  - |
+    export function BranchLabel(props: { branch: string }) {
+      const Label = SourceControlGitIdentityLabel
+      return <Label branch={props.branch} />
+    }

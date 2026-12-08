@@ -1,0 +1,55 @@
+# Upstream showed the current branch in the Source Control header and
+# reverted it the same day. #9787 (56a31a5af0ab, 2026-07-22) added the
+# SourceControlGitIdentityLabel header toolbar label; #10032
+# (72a0a4dbb83b, 2026-07-22) reverted it. The label never came back.
+# The TSX document below mirrors the TypeScript one; keep them in sync.
+# Fork and upstream grep clean for these ids today.
+id: no-source-control-branch-header-label
+language: typescript
+severity: error
+message: |
+  This is the same-day-reverted Source Control branch header label:
+  #9787 (56a31a5af0ab) added the SourceControlGitIdentityLabel header
+  toolbar label and #10032 (72a0a4dbb83b) reverted it. Keep the live
+  header toolbar vocabulary instead of reintroducing the branch
+  identity label.
+note: 'If the branch header label is genuinely needed again, add `// ast-grep-ignore: no-source-control-branch-header-label -- <reason>` above the match.'
+files:
+  - '**/src/renderer/src/components/right-sidebar/**'
+rule:
+  any:
+    - kind: identifier
+      regex: '^(SourceControlGitIdentityLabel)$'
+    - kind: property_identifier
+      regex: '^(SourceControlGitIdentityLabel)$'
+    - kind: shorthand_property_identifier
+      regex: '^(SourceControlGitIdentityLabel)$'
+    - kind: shorthand_property_identifier_pattern
+      regex: '^(SourceControlGitIdentityLabel)$'
+    - kind: type_identifier
+      regex: '^(SourceControlGitIdentityLabel)$'
+---
+id: no-source-control-branch-header-label-tsx
+language: tsx
+severity: error
+message: |
+  This is the same-day-reverted Source Control branch header label:
+  #9787 (56a31a5af0ab) added the SourceControlGitIdentityLabel header
+  toolbar label and #10032 (72a0a4dbb83b) reverted it. Keep the live
+  header toolbar vocabulary instead of reintroducing the branch
+  identity label.
+note: 'If the branch header label is genuinely needed again, add `// ast-grep-ignore: no-source-control-branch-header-label-tsx -- <reason>` above the match.'
+files:
+  - '**/src/renderer/src/components/right-sidebar/**'
+rule:
+  any:
+    - kind: identifier
+      regex: '^(SourceControlGitIdentityLabel)$'
+    - kind: property_identifier
+      regex: '^(SourceControlGitIdentityLabel)$'
+    - kind: shorthand_property_identifier
+      regex: '^(SourceControlGitIdentityLabel)$'
+    - kind: shorthand_property_identifier_pattern
+      regex: '^(SourceControlGitIdentityLabel)$'
+    - kind: type_identifier
+      regex: '^(SourceControlGitIdentityLabel)$'
