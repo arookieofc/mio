@@ -10,7 +10,7 @@ export type OpenCodeReviewRequest = {
   signal?: AbortSignal
 }
 
-export type OpenCodeReviewVerdict = 'pass' | 'needs_changes'
+export type OpenCodeReviewVerdict = 'pass' | 'needs_changes' | 'inconclusive'
 
 export type OpenCodeReviewResult = {
   verdict: OpenCodeReviewVerdict
@@ -19,15 +19,18 @@ export type OpenCodeReviewResult = {
 }
 
 function verdictFromOutput(output: string): OpenCodeReviewVerdict {
-  const text = output.toLowerCase()
+  const summary = output.trim()
+  if (/^(?:verdict:[ \t]*)?(?:pass|approved|no blocking issues)\.?$/i.test(summary)) {
+    return 'pass'
+  }
   if (
-    text.includes('needs changes') ||
-    text.includes('request changes') ||
-    text.includes('blocking')
+    /^(?:verdict:[ \t]*)?(?:needs[_ ]changes|request changes|blocking)(?:[.:][^\r\n]*)?$/i.test(
+      summary
+    )
   ) {
     return 'needs_changes'
   }
-  return 'pass'
+  return 'inconclusive'
 }
 
 export async function runOpenCodeReview(
@@ -46,8 +49,19 @@ export async function runOpenCodeReview(
     timeoutMs: request.timeoutMs ?? 300_000
   })
   const output = `${result.stdout ?? ''}\n${result.stderr ?? ''}`.trim()
-  if (result.code !== 0) {
-    return { verdict: 'needs_changes', report: output, args }
-  }
-  return { verdict: verdictFromOutput(output), report: output, args }
+  const complete =
+    result.code === 0 && !result.signal && !result.timedOut && !result.outputTruncated
+  const verdict = complete ? verdictFromOutput(result.stdout) : 'inconclusive'
+  const report =
+    verdict === 'inconclusive'
+      ? [
+          complete
+            ? 'OCR returned no recognized verdict.'
+            : 'OCR did not return a complete review.',
+          output
+        ]
+          .filter(Boolean)
+          .join('\n')
+      : output
+  return { verdict, report, args }
 }

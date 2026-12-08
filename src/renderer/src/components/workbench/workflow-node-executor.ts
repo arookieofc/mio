@@ -139,12 +139,10 @@ export async function executeWorkflowNode({
       if (workspace.connectionId) {
         throw new Error('The review must run on the host that owns this workspace.')
       }
-      const res = await callRuntimeRpc<{ verdict: 'pass' | 'needs_changes'; report: string }>(
-        target,
-        'pipeline.review.run',
-        { workdir },
-        { timeoutMs: 310_000, signal }
-      )
+      const res = await callRuntimeRpc<{
+        verdict: 'pass' | 'needs_changes' | 'inconclusive'
+        report: string
+      }>(target, 'pipeline.review.run', { workdir }, { timeoutMs: 310_000, signal })
       return {
         ok: res.verdict === 'pass',
         output: res.report || (res.verdict === 'pass' ? 'Accepted.' : 'Needs changes.')
