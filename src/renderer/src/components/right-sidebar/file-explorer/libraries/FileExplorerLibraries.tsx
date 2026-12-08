@@ -85,8 +85,8 @@ function LibraryPane({
           }
         }}
       >
-        <div className="flex shrink-0 items-center">
-          <CollapsibleTrigger variant="sidebar-section" className="min-w-0 flex-1">
+        <div className="flex h-9 shrink-0 items-center">
+          <CollapsibleTrigger variant="sidebar-section" className="h-9 min-w-0 flex-1">
             <ChevronRight
               className="size-3 shrink-0 text-muted-foreground group-data-[state=open]:rotate-90"
               aria-hidden="true"
@@ -99,7 +99,7 @@ function LibraryPane({
               title={refreshLabel}
               variant="ghost-muted"
               size="icon-xs"
-              className="mx-1 shrink-0"
+              className="mx-1.5 shrink-0"
               disabled={loading}
               onClick={() => void load(true)}
             >

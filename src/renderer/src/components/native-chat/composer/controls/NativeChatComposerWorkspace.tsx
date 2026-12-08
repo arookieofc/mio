@@ -123,13 +123,13 @@ export function NativeChatComposerWorkspace({
     ) : null
 
   return (
-    <div className="@container mt-1 flex h-5.5 shrink-0 min-w-0 items-center gap-1.5 px-3 text-2xs text-chat-foreground-faint">
+    <div className="@container mt-1 flex h-5.5 shrink-0 min-w-0 items-center gap-1.5 px-1.5 text-2xs text-chat-foreground-faint">
       {hostId && (
         <span
           className={
             identity
-              ? 'hidden min-w-0 max-w-40 shrink items-center gap-1 @lg:flex'
-              : 'hidden min-w-0 max-w-40 shrink items-center gap-1 @sm:flex'
+              ? 'hidden min-w-0 max-w-40 shrink items-center gap-1 pl-1.5 @lg:flex'
+              : 'hidden min-w-0 max-w-40 shrink items-center gap-1 pl-1.5 @sm:flex'
           }
         >
           <Server className="size-3 shrink-0" aria-hidden />

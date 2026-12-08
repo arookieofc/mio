@@ -5,6 +5,7 @@ import { getActiveExecutionHostIdForWorktree } from '@/lib/workspace/ownership/u
 import { useAppStore } from '@/store'
 import { useTranslate } from '@/i18n/use-translate'
 import { Button } from '@/components/ui/button'
+import { attachSidewaysWheel } from '@/components/tab-bar/strip/tab-strip-scroll-metrics'
 import { onRuntimeEnvironmentRevisionsPublished } from '@/runtime/rpc/environment-revisions/runtime-environment-revision'
 import {
   hideWorkspacePanel,
@@ -56,35 +57,40 @@ export default function WorkspaceBottomPanel() {
       className="flex min-h-0 shrink-0 flex-col border-t border-border bg-card"
       data-workspace-bottom-panel=""
     >
-      <div className="flex min-w-0 flex-wrap items-center gap-1 px-2 py-0.5">
-        {views.map(({ id, label, icon: Icon }) => (
-          <Button
-            key={id}
-            size="xs"
-            variant={current?.view === id ? 'secondary' : 'ghost-muted'}
-            aria-expanded={current?.view === id}
-            aria-controls={current?.view === id ? regionId : undefined}
-            onClick={() => {
-              if (current?.view === id) {
-                hideWorkspacePanel(current)
-              } else {
-                showWorkspacePanel(id, worktreeId, hostId)
-              }
-            }}
-          >
-            <Icon />
-            {label}
-          </Button>
-        ))}
+      <div className="flex h-9 min-w-0 items-center gap-1 px-2">
+        <div
+          ref={attachSidewaysWheel}
+          className="-mx-1 flex min-w-0 flex-1 items-center gap-1 self-stretch overflow-x-auto px-1 scrollbar-none"
+        >
+          {views.map(({ id, label, icon: Icon }) => (
+            <Button
+              key={id}
+              size="xs"
+              variant={current?.view === id ? 'secondary' : 'ghost-muted'}
+              aria-expanded={current?.view === id}
+              aria-controls={current?.view === id ? regionId : undefined}
+              onClick={() => {
+                if (current?.view === id) {
+                  hideWorkspacePanel(current)
+                } else {
+                  showWorkspacePanel(id, worktreeId, hostId)
+                }
+              }}
+            >
+              <Icon />
+              {label}
+            </Button>
+          ))}
+        </div>
         {current && (
           <Button
-            className="ml-auto"
+            className="shrink-0"
             size="icon-xs"
-            variant="ghost"
+            variant="ghost-muted"
             aria-label={t('workspacePanel.collapse', 'Collapse panel')}
             onClick={() => hideWorkspacePanel(current)}
           >
-            <ChevronDown />
+            <ChevronDown className="size-3.5" />
           </Button>
         )}
       </div>
