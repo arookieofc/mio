@@ -1,3 +1,5 @@
+import { toast } from 'sonner'
+import { errorMessage } from '../../../../shared/errors/error-message'
 import type { ExecutionHostId } from '../../../../shared/execution-host/execution-host'
 import { workflowCatalogKey } from './workflow-selection-store'
 import { useCallback, useEffect, useMemo, useState } from 'react'
@@ -19,6 +21,10 @@ import {
 } from './workflow-yaml'
 import { getDefaultNodeTemplate } from './workflow-node-templates'
 import { runWithBusyFlag } from '@/lib/run-with-busy-flag'
+
+function reportWorkflowEditError(error: unknown): void {
+  toast.error(errorMessage(error))
+}
 
 export function useWorkflowCatalog({
   host,
@@ -186,7 +192,7 @@ export function useWorkflowCatalog({
   )
 
   const handleInsertNode = useCallback(
-    async (insertIndex: number, kind: WorkflowNodeKind) => {
+    (insertIndex: number, kind: WorkflowNodeKind) => {
       const tpl = getDefaultNodeTemplate(kind, t)
       const newNode: WorkflowNodeDef = {
         id: `${kind}-${Date.now().toString().slice(-4)}`,
@@ -197,20 +203,22 @@ export function useWorkflowCatalog({
       }
       const nextNodes = [...selectedPreset.nodes]
       nextNodes.splice(insertIndex, 0, newNode)
-      await persistNodes(nextNodes)
-      setEditingNodeId(newNode.id)
+      void persistNodes(nextNodes)
+        .then(() => setEditingNodeId(newNode.id))
+        .catch(reportWorkflowEditError)
     },
     [persistNodes, selectedPreset.nodes, t]
   )
 
   const handleDeleteNode = useCallback(
-    async (nodeId: string) => {
+    (nodeId: string) => {
       if (selectedPreset.nodes.length <= 1) {
         return
       }
       const nextNodes = selectedPreset.nodes.filter((n) => n.id !== nodeId)
-      await persistNodes(nextNodes)
-      setEditingNodeId((prev) => (prev === nodeId ? null : prev))
+      void persistNodes(nextNodes)
+        .then(() => setEditingNodeId((prev) => (prev === nodeId ? null : prev)))
+        .catch(reportWorkflowEditError)
     },
     [persistNodes, selectedPreset.nodes]
   )

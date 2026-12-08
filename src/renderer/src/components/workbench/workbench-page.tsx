@@ -286,7 +286,7 @@ function WorkflowProjectPage({
                   hasYamlFile={Boolean(selectedPreset.filePath)}
                   onSave={(patch) => void handleSaveNodeConfig(editingNode.id, patch)}
                   onMove={(dir) => void handleMoveNode(editingNode.id, dir)}
-                  onDelete={() => void handleDeleteNode(editingNode.id)}
+                  onDelete={() => handleDeleteNode(editingNode.id)}
                   onClose={() => setEditingNodeId(null)}
                 />
               ) : null}
