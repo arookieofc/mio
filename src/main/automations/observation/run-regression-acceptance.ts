@@ -25,6 +25,27 @@ function readRunRegressionAcceptance(result: string | null | undefined) {
   )
 }
 
+function hasRunScopedRegression(state: PipelineExecution): boolean {
+  return state.graph.nodes.some(
+    (node) =>
+      node.testGate && 'regression' in node.testGate && node.testGate.regression === 'from-run'
+  )
+}
+
+export function declinedDefectReason(
+  state: PipelineExecution,
+  visit: PipelineVisit,
+  decision: { next?: string[]; reason?: string; acceptance?: BugfixRegression }
+) {
+  return decision.next?.length === 0 &&
+    !decision.acceptance &&
+    visit.hold &&
+    decision.reason &&
+    hasRunScopedRegression(state)
+    ? `Defect verification stopped: ${decision.reason}`
+    : undefined
+}
+
 export function bindRunRegressionAcceptance(
   state: PipelineExecution,
   visit: PipelineVisit,
@@ -58,10 +79,7 @@ export function bindRunRegressionAcceptance(
     throw new Error('Acceptance can only be recorded when routing to a Run-scoped reproduction.')
   } else if (
     !next.length &&
-    state.graph.nodes.some(
-      (node) =>
-        node.testGate && 'regression' in node.testGate && node.testGate.regression === 'from-run'
-    ) &&
+    hasRunScopedRegression(state) &&
     !state.graph.nodes.find((node) => node.id === visit.nodeId)?.testGate
   ) {
     throw new Error(

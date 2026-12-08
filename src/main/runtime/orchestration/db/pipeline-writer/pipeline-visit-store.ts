@@ -1,3 +1,5 @@
+import { isDeepStrictEqual } from 'node:util'
+import type { PipelineRoute } from './pipeline-writer-protocol'
 import {
   pipelineWorkerCanRetry,
   type PipelineExecution,
@@ -19,6 +21,20 @@ export type PipelineWriteStore = Pick<
   | 'requireRun'
   | 'rememberRunCoordinatorHandle'
 >
+
+export function assertRecordedRoute(
+  visit: PipelineVisit,
+  recorded: string[],
+  next: string[] | undefined,
+  decision: PipelineRoute
+): void {
+  if (
+    !isDeepStrictEqual(recorded, next) ||
+    ('acceptance' in decision && !isDeepStrictEqual(visit.acceptance, decision.acceptance))
+  ) {
+    throw new Error('This visit already has a different route.')
+  }
+}
 
 export function startVisit(
   db: PipelineWriteStore,
@@ -77,14 +93,23 @@ export function saveGraphAndVisits(
     .run(JSON.stringify(state.graph), JSON.stringify(state.visits), state.stopped ?? null, runId)
 }
 
-export function eventContext(db: PipelineWriteStore, runId: string): string {
+export function eventContext(
+  db: PipelineWriteStore,
+  runId: string,
+  question?: string,
+  decision?: PipelineRoute
+): string {
   const context = db.db
     .prepare('SELECT event_context FROM automation_pipeline_executions WHERE run_id = ?')
     .get(runId)?.event_context
   if (typeof context !== 'string') {
     throw new Error('Missing workflow context.')
   }
-  return context
+  const answer =
+    question && decision && 'reason' in decision && decision.reason
+      ? `Question: ${question}\nDecision: ${decision.reason}`
+      : undefined
+  return [context, answer].filter(Boolean).join('\n\n')
 }
 
 export function retryFailedWorker(
