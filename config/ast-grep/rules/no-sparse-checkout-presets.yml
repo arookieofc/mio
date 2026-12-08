@@ -1,0 +1,57 @@
+# Upstream added sparse-checkout worktree creation and reverted it the same
+# day. #1131 (79faafcc9806, 2026-04-30, "Add sparse checkout worktree
+# creation") introduced the sparse preset settings section, store slice and
+# worktree-create plumbing, and the revert 000d4dc08b1 (#1290, 2026-04-30)
+# removed all of it. The sparse-preset vocabulary never came back. The TSX
+# document below mirrors the TypeScript one; keep them in sync. Fork and
+# upstream grep clean for these ids today.
+id: no-sparse-checkout-presets
+language: typescript
+severity: error
+message: |
+  This is the same-day-reverted sparse checkout vocabulary: #1131
+  (79faafcc9806) added the sparse preset surface and #1290 (000d4dc08b1)
+  removed it. Keep worktree creation on the live full-checkout path without
+  the retired sparse presets.
+note: 'If the sparse checkout preset surface is genuinely needed again, add `// ast-grep-ignore: no-sparse-checkout-presets -- <reason>` above the match.'
+files:
+  - '**/src/main/**'
+  - '**/src/preload/**'
+  - '**/src/renderer/**'
+  - '**/src/shared/**'
+rule:
+  any:
+    - kind: identifier
+      regex: '^(isFeatureWorktree|makePreset|parseNullDelimitedWorktreeBlocks|presetDirectories)$'
+    - kind: property_identifier
+      regex: '^(isFeatureWorktree|makePreset|parseNullDelimitedWorktreeBlocks|presetDirectories)$'
+    - kind: shorthand_property_identifier
+      regex: '^(isFeatureWorktree|makePreset|parseNullDelimitedWorktreeBlocks|presetDirectories)$'
+    - kind: shorthand_property_identifier_pattern
+      regex: '^(isFeatureWorktree|makePreset|parseNullDelimitedWorktreeBlocks|presetDirectories)$'
+    - kind: type_identifier
+      regex: '^(isFeatureWorktree|makePreset|parseNullDelimitedWorktreeBlocks|presetDirectories)$'
+---
+id: no-sparse-checkout-presets-tsx
+language: tsx
+severity: error
+message: |
+  This is the same-day-reverted sparse checkout vocabulary: #1131
+  (79faafcc9806) added the sparse preset surface and #1290 (000d4dc08b1)
+  removed it. Keep worktree creation on the live full-checkout path without
+  the retired sparse presets.
+note: 'If the sparse checkout preset surface is genuinely needed again, add `// ast-grep-ignore: no-sparse-checkout-presets-tsx -- <reason>` above the match.'
+files:
+  - '**/src/renderer/**'
+rule:
+  any:
+    - kind: identifier
+      regex: '^(PresetDraft|collidingPreset|nameCollision|renderDraftEditor)$'
+    - kind: property_identifier
+      regex: '^(PresetDraft|collidingPreset|nameCollision|renderDraftEditor)$'
+    - kind: shorthand_property_identifier
+      regex: '^(PresetDraft|collidingPreset|nameCollision|renderDraftEditor)$'
+    - kind: shorthand_property_identifier_pattern
+      regex: '^(PresetDraft|collidingPreset|nameCollision|renderDraftEditor)$'
+    - kind: type_identifier
+      regex: '^(PresetDraft|collidingPreset|nameCollision|renderDraftEditor)$'
