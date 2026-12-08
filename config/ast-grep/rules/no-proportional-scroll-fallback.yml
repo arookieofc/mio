@@ -1,0 +1,55 @@
+# Upstream added a proportional scroll fallback for sidebar resizes and
+# reverted it the same day. #901 (2ab2db91322b, 2026-04-22) introduced the
+# layout-will-change event, the drift math and the pane scroll lock loops,
+# the revert 7a64ee3a11d (#930, 2026-04-22) removed all of it, and a second
+# revert of the same subject (#937) was already tree-identical. The
+# proportional-fallback vocabulary never came back. The TSX document below
+# mirrors the TypeScript one; keep them in sync. Fork and upstream grep
+# clean for these ids today.
+id: no-proportional-scroll-fallback
+language: typescript
+severity: error
+message: |
+  This is the same-day-reverted proportional scroll fallback: #901
+  (2ab2db91322b) added the drift and settle vocabulary and #930
+  (7a64ee3a11d) removed it. Keep pane scrolling on the live resize path
+  without the retired fallback.
+note: 'If the proportional scroll fallback is genuinely needed again, add `// ast-grep-ignore: no-proportional-scroll-fallback -- <reason>` above the match.'
+files:
+  - '**/src/renderer/**'
+rule:
+  any:
+    - kind: identifier
+      regex: '^(LAYOUT_WILL_CHANGE_EVENT|SIGWINCH_SETTLE_MS|captureAllPaneScrollStates|deferredDragScrollRestore|firstVisibleLineContent|lockAllPaneScrollStates|logicalLineOffset|maxDrift|onLayoutWillChange|preResumeScrollStates|proportionalDrift|ratioAfterWheel|resumeAllRendering|scaledOffset|scrollAfterWheel|scrollToLineSync|startLayoutSettlingLoop|startSettlingLoop|suspendAllRendering|unlockAllPaneScrollStates|wheelJump)$'
+    - kind: property_identifier
+      regex: '^(LAYOUT_WILL_CHANGE_EVENT|SIGWINCH_SETTLE_MS|captureAllPaneScrollStates|deferredDragScrollRestore|firstVisibleLineContent|lockAllPaneScrollStates|logicalLineOffset|maxDrift|onLayoutWillChange|preResumeScrollStates|proportionalDrift|ratioAfterWheel|resumeAllRendering|scaledOffset|scrollAfterWheel|scrollToLineSync|startLayoutSettlingLoop|startSettlingLoop|suspendAllRendering|unlockAllPaneScrollStates|wheelJump)$'
+    - kind: shorthand_property_identifier
+      regex: '^(LAYOUT_WILL_CHANGE_EVENT|SIGWINCH_SETTLE_MS|captureAllPaneScrollStates|deferredDragScrollRestore|firstVisibleLineContent|lockAllPaneScrollStates|logicalLineOffset|maxDrift|onLayoutWillChange|preResumeScrollStates|proportionalDrift|ratioAfterWheel|resumeAllRendering|scaledOffset|scrollAfterWheel|scrollToLineSync|startLayoutSettlingLoop|startSettlingLoop|suspendAllRendering|unlockAllPaneScrollStates|wheelJump)$'
+    - kind: shorthand_property_identifier_pattern
+      regex: '^(LAYOUT_WILL_CHANGE_EVENT|SIGWINCH_SETTLE_MS|captureAllPaneScrollStates|deferredDragScrollRestore|firstVisibleLineContent|lockAllPaneScrollStates|logicalLineOffset|maxDrift|onLayoutWillChange|preResumeScrollStates|proportionalDrift|ratioAfterWheel|resumeAllRendering|scaledOffset|scrollAfterWheel|scrollToLineSync|startLayoutSettlingLoop|startSettlingLoop|suspendAllRendering|unlockAllPaneScrollStates|wheelJump)$'
+    - kind: type_identifier
+      regex: '^(LAYOUT_WILL_CHANGE_EVENT|SIGWINCH_SETTLE_MS|captureAllPaneScrollStates|deferredDragScrollRestore|firstVisibleLineContent|lockAllPaneScrollStates|logicalLineOffset|maxDrift|onLayoutWillChange|preResumeScrollStates|proportionalDrift|ratioAfterWheel|resumeAllRendering|scaledOffset|scrollAfterWheel|scrollToLineSync|startLayoutSettlingLoop|startSettlingLoop|suspendAllRendering|unlockAllPaneScrollStates|wheelJump)$'
+---
+id: no-proportional-scroll-fallback-tsx
+language: tsx
+severity: error
+message: |
+  This is the same-day-reverted proportional scroll fallback: #901
+  (2ab2db91322b) added the drift and settle vocabulary and #930
+  (7a64ee3a11d) removed it. Keep pane scrolling on the live resize path
+  without the retired fallback.
+note: 'If the proportional scroll fallback is genuinely needed again, add `// ast-grep-ignore: no-proportional-scroll-fallback-tsx -- <reason>` above the match.'
+files:
+  - '**/src/renderer/**'
+rule:
+  any:
+    - kind: identifier
+      regex: '^(LAYOUT_WILL_CHANGE_EVENT)$'
+    - kind: property_identifier
+      regex: '^(LAYOUT_WILL_CHANGE_EVENT)$'
+    - kind: shorthand_property_identifier
+      regex: '^(LAYOUT_WILL_CHANGE_EVENT)$'
+    - kind: shorthand_property_identifier_pattern
+      regex: '^(LAYOUT_WILL_CHANGE_EVENT)$'
+    - kind: type_identifier
+      regex: '^(LAYOUT_WILL_CHANGE_EVENT)$'
