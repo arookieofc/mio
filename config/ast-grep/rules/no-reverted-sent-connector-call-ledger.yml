@@ -1,0 +1,38 @@
+# Upstream #51414 (50dc73880db0, 2026-11-28) let a bot's thread-status
+# lines follow every connector call its work makes, through a sent-call
+# observation ledger: SentConnectorCall / installSentConnectorCalls /
+# noteSentConnectorCall in connector-cloud/connector-sent-calls, wired
+# from connector-transport and external-conversations/thread-status.
+# #52644 (1f6089f1270, 2026-11-29) reverted the whole feature the next
+# day and upstream never re-landed it: the thread-status tree is absent
+# from upstream main, and the ledger ids stayed dead in every post-revert
+# upstream ref. This fork kept the feature; the repo-wide orca -> mio
+# rename reached the orCa spanning ConnectorCall, so the live ids are
+# SentConnectmioll / installSentConnectmiolls / noteSentConnectmioll.
+# Do not bring the reverted upstream names back alongside them.
+id: no-reverted-sent-connector-call-ledger
+language: typescript
+severity: error
+message: |
+  This is the sent-call observation ledger upstream added in #51414
+  (50dc73880db0) and reverted the next day in #52644 (1f6089f1270)
+  without re-landing it. This codebase carries the same ledger under
+  renamed ids: use SentConnectmioll, installSentConnectmiolls or
+  noteSentConnectmioll instead. Reusing the reverted names would split
+  one observation seam across two vocabularies.
+note: 'If the reverted upstream ledger vocabulary is genuinely needed again, add `// ast-grep-ignore: no-reverted-sent-connector-call-ledger -- <reason>` above the match.'
+rule:
+  any:
+    - kind: identifier
+      regex: '^(SentConnectorCall|installSentConnectorCalls|noteSentConnectorCall)$'
+    - kind: property_identifier
+      regex: '^(SentConnectorCall|installSentConnectorCalls|noteSentConnectorCall)$'
+    - kind: shorthand_property_identifier
+      regex: '^(SentConnectorCall|installSentConnectorCalls|noteSentConnectorCall)$'
+    - kind: shorthand_property_identifier_pattern
+      regex: '^(SentConnectorCall|installSentConnectorCalls|noteSentConnectorCall)$'
+    - kind: type_identifier
+      regex: '^(SentConnectorCall|installSentConnectorCalls|noteSentConnectorCall)$'
+files:
+  - '**/src/main/connector-cloud/**'
+  - '**/src/main/external-conversations/**'
