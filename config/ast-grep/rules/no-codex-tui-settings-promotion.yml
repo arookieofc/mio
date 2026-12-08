@@ -1,0 +1,35 @@
+# Upstream preserved Codex [tui] settings across managed CODEX_HOME
+# remirrors, reverted it, and re-landed the promotion under new names.
+# #9475 (c8381f3ea780, 2026-07-22) added the [tui] block scan with its
+# promotion keys and settings-baseline files; #10085 (09756dfaff0d,
+# 2026-07-22) reverted it the same day; #10213 (ef985ed8002c,
+# 2026-07-23) re-landed the promotion as anchored top-level settings.
+# The re-landed upsertTopLevelSettingsInContent / TopLevelSettingValue /
+# promoteCodexRuntimeSettingsToSystem vocabulary is live and is not
+# pinned. Fork and upstream grep clean for these ids today.
+id: no-codex-tui-settings-promotion
+language: typescript
+severity: error
+message: |
+  This is the reverted first attempt at Codex [tui] settings promotion:
+  #9475 (c8381f3ea780) added the TUI block scan with its promotion keys
+  and baseline files, #10085 (09756dfaff0d) reverted it, and #10213
+  (ef985ed8002c) re-landed the promotion as anchored top-level settings
+  under new names. Keep the live upsertTopLevelSettingsInContent /
+  TopLevelSettingValue vocabulary instead of reintroducing the [tui]
+  block scan.
+note: 'If the [tui] settings promotion scan is genuinely needed again, add `// ast-grep-ignore: no-codex-tui-settings-promotion -- <reason>` above the match.'
+files:
+  - '**/src/main/codex/**'
+rule:
+  any:
+    - kind: identifier
+      regex: '^(CODEX_TUI_BLOCK|PROMOTED_CODEX_TUI_SETTING_KEYS|SettingsBaselineFile|TUI_STRUCTURED_PREFIX|TuiPlacementScan|appendNewTuiTable|getSettingsBaselinePath|isPromotedTuiKey|isTuiStructuredKey|matchPromotedStructuredKey|matchTuiStructuredKey|readSettingsBaseline|readTopLevelSettingValues|scanTuiPlacement|setRuntimeConfig|tuiKeyFromStructuredKey|tuiStructuredKey|upsertTuiSettingsInContent)$'
+    - kind: property_identifier
+      regex: '^(CODEX_TUI_BLOCK|PROMOTED_CODEX_TUI_SETTING_KEYS|SettingsBaselineFile|TUI_STRUCTURED_PREFIX|TuiPlacementScan|appendNewTuiTable|getSettingsBaselinePath|isPromotedTuiKey|isTuiStructuredKey|matchPromotedStructuredKey|matchTuiStructuredKey|readSettingsBaseline|readTopLevelSettingValues|scanTuiPlacement|setRuntimeConfig|tuiKeyFromStructuredKey|tuiStructuredKey|upsertTuiSettingsInContent)$'
+    - kind: shorthand_property_identifier
+      regex: '^(CODEX_TUI_BLOCK|PROMOTED_CODEX_TUI_SETTING_KEYS|SettingsBaselineFile|TUI_STRUCTURED_PREFIX|TuiPlacementScan|appendNewTuiTable|getSettingsBaselinePath|isPromotedTuiKey|isTuiStructuredKey|matchPromotedStructuredKey|matchTuiStructuredKey|readSettingsBaseline|readTopLevelSettingValues|scanTuiPlacement|setRuntimeConfig|tuiKeyFromStructuredKey|tuiStructuredKey|upsertTuiSettingsInContent)$'
+    - kind: shorthand_property_identifier_pattern
+      regex: '^(CODEX_TUI_BLOCK|PROMOTED_CODEX_TUI_SETTING_KEYS|SettingsBaselineFile|TUI_STRUCTURED_PREFIX|TuiPlacementScan|appendNewTuiTable|getSettingsBaselinePath|isPromotedTuiKey|isTuiStructuredKey|matchPromotedStructuredKey|matchTuiStructuredKey|readSettingsBaseline|readTopLevelSettingValues|scanTuiPlacement|setRuntimeConfig|tuiKeyFromStructuredKey|tuiStructuredKey|upsertTuiSettingsInContent)$'
+    - kind: type_identifier
+      regex: '^(CODEX_TUI_BLOCK|PROMOTED_CODEX_TUI_SETTING_KEYS|SettingsBaselineFile|TUI_STRUCTURED_PREFIX|TuiPlacementScan|appendNewTuiTable|getSettingsBaselinePath|isPromotedTuiKey|isTuiStructuredKey|matchPromotedStructuredKey|matchTuiStructuredKey|readSettingsBaseline|readTopLevelSettingValues|scanTuiPlacement|setRuntimeConfig|tuiKeyFromStructuredKey|tuiStructuredKey|upsertTuiSettingsInContent)$'

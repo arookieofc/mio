@@ -1,0 +1,34 @@
+id: no-codex-tui-settings-promotion
+valid:
+  - |
+    const v: TopLevelSettingValue = readTopLevelValue(c)
+  - |
+    upsertTopLevelSettingsInContent(c, v)
+  - |
+    promoteCodexRuntimeSettingsToSystem(s)
+invalid:
+  - |
+    const retiredNoCodexTuiSettingsPromotion = {
+      CODEX_TUI_BLOCK: 1,
+      PROMOTED_CODEX_TUI_SETTING_KEYS: 1,
+      SettingsBaselineFile: 1,
+      TUI_STRUCTURED_PREFIX: 1,
+      TuiPlacementScan: 1,
+      appendNewTuiTable: 1,
+      getSettingsBaselinePath: 1,
+      isPromotedTuiKey: 1,
+      isTuiStructuredKey: 1,
+      matchPromotedStructuredKey: 1,
+      matchTuiStructuredKey: 1,
+      readSettingsBaseline: 1,
+      readTopLevelSettingValues: 1,
+      scanTuiPlacement: 1,
+      setRuntimeConfig: 1,
+      tuiKeyFromStructuredKey: 1,
+      tuiStructuredKey: 1,
+      upsertTuiSettingsInContent: 1,
+    }
+  - |
+    const scan: TuiPlacementScan = { block: CODEX_TUI_BLOCK }
+  - |
+    if (isPromotedTuiKey(key)) appendNewTuiTable(scan)
