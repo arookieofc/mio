@@ -1,67 +1,59 @@
 import { runProcess } from '@mio/process-host'
+import { delimiter, isAbsolute } from 'node:path'
+import { normalizePathEntry } from '../../../shared/shell/command-resolution/node-cli-command-resolution'
+import { resolveCliCommandAsync } from '../../../shared/shell/command-resolution/node-cli-command-async-resolution'
+import { readOpenCodeReview, type ReviewConclusion } from './open-code-review-report'
+export type { OpenCodeReviewVerdict } from './open-code-review-report'
 
 export type OpenCodeReviewMode = 'delegate' | 'native'
 
 export type OpenCodeReviewRequest = {
   workdir: string
   mode?: OpenCodeReviewMode
+  /** Accept runs before commit. Set a base only for a committed range review. */
   base?: string
   timeoutMs?: number
   signal?: AbortSignal
 }
 
-export type OpenCodeReviewVerdict = 'pass' | 'needs_changes' | 'inconclusive'
-
-export type OpenCodeReviewResult = {
-  verdict: OpenCodeReviewVerdict
-  report: string
+export type OpenCodeReviewResult = ReviewConclusion & {
   args: readonly string[]
-}
-
-function verdictFromOutput(output: string): OpenCodeReviewVerdict {
-  const summary = output.trim()
-  if (/^(?:verdict:[ \t]*)?(?:pass|approved|no blocking issues)\.?$/i.test(summary)) {
-    return 'pass'
-  }
-  if (
-    /^(?:verdict:[ \t]*)?(?:needs[_ ]changes|request changes|blocking)(?:[.:][^\r\n]*)?$/i.test(
-      summary
-    )
-  ) {
-    return 'needs_changes'
-  }
-  return 'inconclusive'
 }
 
 export async function runOpenCodeReview(
   request: OpenCodeReviewRequest
 ): Promise<OpenCodeReviewResult> {
-  const mode = request.mode ?? 'delegate'
-  const args =
-    mode === 'native'
-      ? ['review', '--base', request.base ?? 'HEAD~1']
-      : ['review', '--delegate', '--base', request.base ?? 'HEAD~1']
+  if (request.mode === 'delegate') {
+    return {
+      verdict: 'inconclusive',
+      report: 'OCR delegate prepares input for a host agent. Select native review to run Accept.',
+      args: []
+    }
+  }
+  const args = ['review', '--format', 'json', '--audience', 'agent']
+  if (request.base) {
+    args.push('--from', request.base)
+  }
+  const pathEnv = (process.env.PATH ?? '')
+    .split(delimiter)
+    .map((entry) => normalizePathEntry(process.platform, entry.trim()))
+    .filter(isAbsolute)
+    .join(delimiter)
+  const program = await resolveCliCommandAsync('ocr', { pathEnv })
+  if (!isAbsolute(program)) {
+    return {
+      verdict: 'inconclusive',
+      report:
+        'Install Alibaba OpenCodeReview on the workspace host and configure its model provider.',
+      args
+    }
+  }
   const result = await runProcess({
-    program: 'ocr',
+    program,
     args,
     cwd: request.workdir,
     signal: request.signal,
     timeoutMs: request.timeoutMs ?? 300_000
   })
-  const output = `${result.stdout ?? ''}\n${result.stderr ?? ''}`.trim()
-  const complete =
-    result.code === 0 && !result.signal && !result.timedOut && !result.outputTruncated
-  const verdict = complete ? verdictFromOutput(result.stdout) : 'inconclusive'
-  const report =
-    verdict === 'inconclusive'
-      ? [
-          complete
-            ? 'OCR returned no recognized verdict.'
-            : 'OCR did not return a complete review.',
-          output
-        ]
-          .filter(Boolean)
-          .join('\n')
-      : output
-  return { verdict, report, args }
+  return { ...readOpenCodeReview(result, request.base), args }
 }
