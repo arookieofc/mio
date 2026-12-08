@@ -1,0 +1,38 @@
+# Upstream #48282 (5b59337bdeb, 2026-11-24 12:44) made the paired
+# mobile web bundle fetch the mermaid diagram engine from the computer
+# the first time a page draws a diagram: the build grew a deferred-
+# asset kinds module splitting an 8MB eager / 3.5MB deferred budget,
+# and the shell gained generation-deferred-assets.ts, a deferred-code-
+# verb server and a use-shell-native-verb-server hook publishing the
+# page's mermaid fetch over the bridge verb native.bundle.deferred.
+# #48731 (6e0e2d05ba2, 21:41 the same day) reverted the whole design -
+# the bundle ships the diagram engine eagerly again - and none of the
+# names came back. The locale catalog helpers that briefly moved into
+# the new module (localeCatalogOutputs, pageScriptCount,
+# LOCALE_CATALOG_INPUT) returned to the build script and stay live, so
+# only the deferred-asset vocabulary is pinned here.
+id: no-reverted-mobile-deferred-diagram-assets
+language: typescript
+severity: error
+message: |
+  This is the deferred diagram-asset fetch upstream added in #48282
+  (5b59337bdeb) and reverted the same day in #48731 (6e0e2d05ba2): the
+  mobile web bundle downloaded the mermaid engine from the desktop on
+  first draw. Do not reintroduce the retired deferred-asset build kinds
+  or the bridge verb server.
+note: 'If deferring the diagram engine is genuinely needed again, add `// ast-grep-ignore: no-reverted-mobile-deferred-diagram-assets -- <reason>` above the match.'
+rule:
+  any:
+    - kind: identifier
+      regex: '^(FetchDeferredAssets|DeferredAssetsFiller|deferredAssetsFiller|fetchDeferredAssetsFromDesktop|fillDeferredAssets|isDeferredAsset|publishPageMermaidFetch|BRIDGE_DEFERRED_CODE_VERB|deferredCodeParamsSchema|deferredCodeResultSchema|useDeferredCodeServer|useShellNativeVerbServer|deferredOutputs|outputsBuiltOnlyFrom|DEFERRED_INPUT|MOBILE_WEB_APP_BUNDLE_MAX_DEFERRED_BYTES)$'
+    - kind: property_identifier
+      regex: '^(FetchDeferredAssets|DeferredAssetsFiller|deferredAssetsFiller|fetchDeferredAssetsFromDesktop|fillDeferredAssets|isDeferredAsset|publishPageMermaidFetch|BRIDGE_DEFERRED_CODE_VERB|deferredCodeParamsSchema|deferredCodeResultSchema|useDeferredCodeServer|useShellNativeVerbServer|deferredOutputs|outputsBuiltOnlyFrom|DEFERRED_INPUT|MOBILE_WEB_APP_BUNDLE_MAX_DEFERRED_BYTES)$'
+    - kind: shorthand_property_identifier
+      regex: '^(FetchDeferredAssets|DeferredAssetsFiller|deferredAssetsFiller|fetchDeferredAssetsFromDesktop|fillDeferredAssets|isDeferredAsset|publishPageMermaidFetch|BRIDGE_DEFERRED_CODE_VERB|deferredCodeParamsSchema|deferredCodeResultSchema|useDeferredCodeServer|useShellNativeVerbServer|deferredOutputs|outputsBuiltOnlyFrom|DEFERRED_INPUT|MOBILE_WEB_APP_BUNDLE_MAX_DEFERRED_BYTES)$'
+    - kind: shorthand_property_identifier_pattern
+      regex: '^(FetchDeferredAssets|DeferredAssetsFiller|deferredAssetsFiller|fetchDeferredAssetsFromDesktop|fillDeferredAssets|isDeferredAsset|publishPageMermaidFetch|BRIDGE_DEFERRED_CODE_VERB|deferredCodeParamsSchema|deferredCodeResultSchema|useDeferredCodeServer|useShellNativeVerbServer|deferredOutputs|outputsBuiltOnlyFrom|DEFERRED_INPUT|MOBILE_WEB_APP_BUNDLE_MAX_DEFERRED_BYTES)$'
+    - kind: type_identifier
+      regex: '^(FetchDeferredAssets|DeferredAssetsFiller|deferredAssetsFiller|fetchDeferredAssetsFromDesktop|fillDeferredAssets|isDeferredAsset|publishPageMermaidFetch|BRIDGE_DEFERRED_CODE_VERB|deferredCodeParamsSchema|deferredCodeResultSchema|useDeferredCodeServer|useShellNativeVerbServer|deferredOutputs|outputsBuiltOnlyFrom|DEFERRED_INPUT|MOBILE_WEB_APP_BUNDLE_MAX_DEFERRED_BYTES)$'
+files:
+  - '**/config/scripts/build/mobile-web-app/**'
+  - '**/mobile/**'
