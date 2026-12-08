@@ -1,0 +1,72 @@
+id: no-reverted-remote-server-outage-cards
+valid:
+  - |
+    import { RemoteServerOutageNotice } from './RemoteServerOutageNotice'
+  - |
+    const REMOVED_SUBSCRIBERS = [
+      'useTabHasDownServer',
+      'useRemoteServerOutageNudge',
+      'useReportRemoteServerPaneRetries',
+      'RemoteServerOutageCards',
+      'RemoteServerPaneVeil'
+    ]
+  - |
+    const retries: 'retrying' | 'latched' | null = null
+invalid:
+  - |
+    import { RemoteServerOutageCards } from './RemoteServerOutageCards'
+  - |
+    export function RemoteServerOutageCard(props: { environmentId: string }) {
+      return null
+    }
+  - |
+    export function RemoteServerOutageCards(): React.JSX.Element | null {
+      return null
+    }
+  - |
+    export function RemoteServerOutageCardLine(props: { label: string }) {
+      return null
+    }
+  - |
+    export function RemoteServerOutageCardStack(props: { panes: number }) {
+      return null
+    }
+  - |
+    export function RemoteServerPaneVeil(props: { environmentId: string }) {
+      return null
+    }
+  - |
+    export type RemoteServerPaneRetries = 'retrying' | 'latched' | null
+  - |
+    export function classifyRemoteServerPaneRetries(retries: number): RemoteServerPaneRetries {
+      return retries > 0 ? 'retrying' : null
+    }
+  - |
+    export function nudgeRemoteServerOutageCard(environmentId: string): void {}
+  - |
+    export function useTabHasDownServer(tabId: string): boolean {
+      return false
+    }
+  - |
+    export function useRemoteServerOutageNudge(environmentId: string): number {
+      return 0
+    }
+  - |
+    export function usePublishRemoteServerDownTab(tabId: string, down: boolean): void {}
+  - |
+    export function useReportRemoteServerPaneRetries(environmentId: string): void {}
+  - |
+    export type RemoteServerOutageCardInputs = {
+      speaking: boolean
+      down: boolean
+    }
+  - |
+    export function useRemoteServerOutageCardInputs(environmentId: string): RemoteServerOutageCardInputs {
+      return { speaking: false, down: false }
+    }
+  - |
+    export function useRemoteServerOutageIds(): readonly string[] {
+      return []
+    }
+  - |
+    const hooks = { nudgeRemoteServerOutageCard, useTabHasDownServer }
