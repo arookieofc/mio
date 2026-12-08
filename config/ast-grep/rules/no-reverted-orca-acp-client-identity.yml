@@ -1,0 +1,34 @@
+# Upstream #47585 (97c21de2fb5, 2026-11-23 03:15) made the Antigravity
+# ACP launch identify as orca to the Google ACP server and agy: an
+# orcaAcpClientInfo factory wired the pre-existing ORCA_ACP_CLIENT_INFO
+# constant into the launch spec. #47607 (af2fccdc8cb, 22 minutes later)
+# reverted it - the spec no longer wires clientInfo and identity flows
+# through acp-client-info.ts (#42950, 7a36f95b5e5c, predating the
+# rework), whose acpClientInfo() and ORCA_ACP_CLIENT_INFO stay live.
+# The zed and agy client-info constants the revert restored were later
+# removed by unrelated work; only the retired orca factory name is
+# pinned.
+id: no-reverted-orca-acp-client-identity
+language: typescript
+severity: error
+message: |
+  This is the orca client-identity override upstream added in #47585
+  (97c21de2fb5) and reverted 22 minutes later in #47607 (af2fccdc8cb):
+  Antigravity ACP launches identified as orca to the Google server. The
+  identity now flows through acp-client-info.ts - do not reintroduce
+  the retired factory name.
+note: 'If overriding the ACP client identity is genuinely needed again, add `// ast-grep-ignore: no-reverted-orca-acp-client-identity -- <reason>` above the match.'
+rule:
+  any:
+    - kind: identifier
+      regex: '^(orcaAcpClientInfo)$'
+    - kind: property_identifier
+      regex: '^(orcaAcpClientInfo)$'
+    - kind: shorthand_property_identifier
+      regex: '^(orcaAcpClientInfo)$'
+    - kind: shorthand_property_identifier_pattern
+      regex: '^(orcaAcpClientInfo)$'
+    - kind: type_identifier
+      regex: '^(orcaAcpClientInfo)$'
+files:
+  - '**/src/main/**'
