@@ -1,0 +1,25 @@
+id: no-worktree-startup-timing-harness
+valid:
+  - |
+    const hooks = loadHooks()
+  - |
+    await createWorktree(request)
+invalid:
+  - |
+    const retiredNoWorktreeStartupTimingHarness = {
+      ORCA_AGENT_MODE: 1,
+      addWorktreeMock: 1,
+      backendSpawnedStartup: 1,
+      getEffectiveHooksFromConfigMock: 1,
+      getEffectiveHooksMock: 1,
+      launchSourceParse: 1,
+      listWorktreesMock: 1,
+      loadHooksMock: 1,
+      requestKindParse: 1,
+      setupLaunchMode: 1,
+      shouldRunSetupForCreateMock: 1,
+    }
+  - |
+    const mode = setupLaunchMode()
+  - |
+    const source = launchSourceParse(argv)

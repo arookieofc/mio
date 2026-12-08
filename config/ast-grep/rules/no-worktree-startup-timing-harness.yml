@@ -1,0 +1,34 @@
+# Upstream improved new-worktree startup timing and reverted the
+# change the same day. 3079e4690a37 (2026-06-03, "Improve new
+# worktree startup timing") added the backendSpawnedStartup
+# timing gate with its launch-mode parsing and mock harness
+# (addWorktreeMock, listWorktreesMock, setupLaunchMode,
+# shouldRunSetupForCreateMock) and the ORCA_AGENT_MODE flag, and
+# dd53a46b953c (#4564, 2026-06-03) reverted it. The timing
+# harness never came back. Fork and upstream grep clean for
+# these ids today.
+id: no-worktree-startup-timing-harness
+language: typescript
+severity: error
+message: |
+  This is the same-day-reverted worktree startup timing change:
+  3079e4690a37 added the backendSpawnedStartup gate with its
+  mock harness and #4564 (dd53a46b953c) reverted it. Keep the
+  live worktree startup flow without the timing gate.
+note: 'If the worktree startup timing harness is genuinely needed again, add `// ast-grep-ignore: no-worktree-startup-timing-harness -- <reason>` above the match.'
+files:
+  - '**/src/main/ipc/**'
+  - '**/src/renderer/src/hooks/**'
+  - '**/src/renderer/src/store/slices/**'
+rule:
+  any:
+    - kind: identifier
+      regex: '^(ORCA_AGENT_MODE|addWorktreeMock|backendSpawnedStartup|getEffectiveHooksFromConfigMock|getEffectiveHooksMock|launchSourceParse|listWorktreesMock|loadHooksMock|requestKindParse|setupLaunchMode|shouldRunSetupForCreateMock)$'
+    - kind: property_identifier
+      regex: '^(ORCA_AGENT_MODE|addWorktreeMock|backendSpawnedStartup|getEffectiveHooksFromConfigMock|getEffectiveHooksMock|launchSourceParse|listWorktreesMock|loadHooksMock|requestKindParse|setupLaunchMode|shouldRunSetupForCreateMock)$'
+    - kind: shorthand_property_identifier
+      regex: '^(ORCA_AGENT_MODE|addWorktreeMock|backendSpawnedStartup|getEffectiveHooksFromConfigMock|getEffectiveHooksMock|launchSourceParse|listWorktreesMock|loadHooksMock|requestKindParse|setupLaunchMode|shouldRunSetupForCreateMock)$'
+    - kind: shorthand_property_identifier_pattern
+      regex: '^(ORCA_AGENT_MODE|addWorktreeMock|backendSpawnedStartup|getEffectiveHooksFromConfigMock|getEffectiveHooksMock|launchSourceParse|listWorktreesMock|loadHooksMock|requestKindParse|setupLaunchMode|shouldRunSetupForCreateMock)$'
+    - kind: type_identifier
+      regex: '^(ORCA_AGENT_MODE|addWorktreeMock|backendSpawnedStartup|getEffectiveHooksFromConfigMock|getEffectiveHooksMock|launchSourceParse|listWorktreesMock|loadHooksMock|requestKindParse|setupLaunchMode|shouldRunSetupForCreateMock)$'
