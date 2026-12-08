@@ -1,0 +1,34 @@
+# Upstream tightened renderer idle sync and scrollback caps and
+# retired the first cut of the limits inside the same change.
+# #5926 (dfe3726df179, 2026-06-22, "[codex] Optimize renderer
+# idle sync and scrollback caps") replaced the character-based
+# TERMINAL_SCROLLBACK_SESSION_BUFFER_CHAR_LIMIT with the byte-
+# based TERMINAL_SCROLLBACK_SESSION_BUFFER_BYTE_LIMIT and dropped
+# the per-repo connectionIdByRepoId index. The character cap and
+# the repo id index never came back. Fork and upstream grep
+# clean for these ids today.
+id: no-scrollback-session-char-caps
+language: typescript
+severity: error
+message: |
+  This is the retired first cut of the scrollback session caps:
+  #5926 (dfe3726df179) replaced the character limit with the live
+  byte-based TERMINAL_SCROLLBACK_SESSION_BUFFER_BYTE_LIMIT and
+  dropped connectionIdByRepoId. Keep the byte cap without the
+  character cap or the per-repo connection index.
+note: 'If the character-based scrollback caps is genuinely needed again, add `// ast-grep-ignore: no-scrollback-session-char-caps -- <reason>` above the match.'
+files:
+  - '**/src/renderer/src/components/terminal-pane/**'
+  - '**/src/shared/**'
+rule:
+  any:
+    - kind: identifier
+      regex: '^(TERMINAL_SCROLLBACK_SESSION_BUFFER_CHAR_LIMIT|connectionIdByRepoId)$'
+    - kind: property_identifier
+      regex: '^(TERMINAL_SCROLLBACK_SESSION_BUFFER_CHAR_LIMIT|connectionIdByRepoId)$'
+    - kind: shorthand_property_identifier
+      regex: '^(TERMINAL_SCROLLBACK_SESSION_BUFFER_CHAR_LIMIT|connectionIdByRepoId)$'
+    - kind: shorthand_property_identifier_pattern
+      regex: '^(TERMINAL_SCROLLBACK_SESSION_BUFFER_CHAR_LIMIT|connectionIdByRepoId)$'
+    - kind: type_identifier
+      regex: '^(TERMINAL_SCROLLBACK_SESSION_BUFFER_CHAR_LIMIT|connectionIdByRepoId)$'

@@ -1,0 +1,16 @@
+id: no-scrollback-session-char-caps
+valid:
+  - |
+    const cap = TERMINAL_SCROLLBACK_SESSION_BUFFER_BYTE_LIMIT
+  - |
+    const sessions = listSessions()
+invalid:
+  - |
+    const retiredNoScrollbackSessionCharCaps = {
+      TERMINAL_SCROLLBACK_SESSION_BUFFER_CHAR_LIMIT: 1,
+      connectionIdByRepoId: 1,
+    }
+  - |
+    const cap = TERMINAL_SCROLLBACK_SESSION_BUFFER_CHAR_LIMIT
+  - |
+    const conn = connectionIdByRepoId.get(repoId)
