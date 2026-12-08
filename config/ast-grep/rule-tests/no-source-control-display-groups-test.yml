@@ -1,0 +1,41 @@
+id: no-source-control-display-groups
+valid:
+  - |
+    const order = SOURCE_CONTROL_GROUP_ORDER
+    const groups: SourceControlEntryGroups = { changes: [], untracked: [] }
+    for (const area of AREA_ORDER) {
+      const entries = areaEntries[area]
+    }
+    const updates = sanitizedUpdates(storeState)
+    discardAllPaths(paths)
+invalid:
+  - |
+    const retiredSourceControlDisplayGroups = {
+      discardAllAreaFilter: 1,
+      discardHasUntracked: 1,
+      mergeUntrackedIntoChanges: 1,
+      mergedFilteredGrouped: 1,
+      mergedGrouped: 1,
+      stripRetiredSettingsFields: 1,
+      displayGroups: 1,
+    }
+  - |
+    const grouped = mergedFilteredGrouped(mergeUntrackedIntoChanges(entries), mergedGrouped(entries))
+    const filtered = discardAllAreaFilter(discardHasUntracked ? grouped : [])
+    stripRetiredSettingsFields(displayGroups)
+---
+id: no-source-control-display-groups-tsx
+valid:
+  - |
+    export function GroupedChanges(props: { groups: SourceControlEntryGroups }) {
+      return <div>{props.groups.changes.length} of {AREA_ORDER.length} areas</div>
+    }
+invalid:
+  - |
+    export function SourceControlPanel(props: { entries: SourceControlEntry[] }) {
+      return <div>{displayGroups(mergeUntrackedIntoChanges(props.entries)).map(mergedGrouped)}</div>
+    }
+  - |
+    export function DiscardAllButton(props: { entries: SourceControlEntry[] }) {
+      return <button onClick={() => discardAllAreaFilter(props.entries, discardHasUntracked)}>{mergedFilteredGrouped.length}</button>
+    }
