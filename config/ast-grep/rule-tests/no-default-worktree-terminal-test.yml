@@ -1,0 +1,15 @@
+id: no-default-worktree-terminal
+valid:
+  - |
+    const open = hasLiveTerminal(state)
+  - |
+    const seed = initialTabsFor(id)
+invalid:
+  - |
+    const retiredNoDefaultWorktreeTerminal = {
+      unifiedTabExists: 1,
+    }
+  - |
+    if (unifiedTabExists(state)) keep(state)
+  - |
+    const exists = unifiedTabExists(tabs)
