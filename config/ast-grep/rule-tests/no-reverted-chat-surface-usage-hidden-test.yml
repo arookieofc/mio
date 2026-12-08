@@ -1,0 +1,32 @@
+id: no-reverted-chat-surface-usage-hidden
+valid:
+  - |
+    const usageHidden = surface === 'native-chat'
+  - |
+    const tabType = toVisibleTabType(pane)
+  - |
+    import { AccountSurfaceOwner } from './AccountSurfaceOwner.fixture'
+  - |
+    const RETIRED_CHAT_SURFACE_NAMES = [
+      'nativeChatSurfaceVisible',
+      'shownCreation',
+      'focusedWorkspaceTab'
+    ]
+  - |
+    const nativeChatSurfaceHidden = surface !== 'native-chat'
+invalid:
+  - |
+    const nativeChatSurfaceVisible = surface === 'native-chat'
+  - |
+    export function shownCreation(): boolean {
+      return surface.kind === 'native-chat'
+    }
+  - |
+    const { focusedWorkspaceTab } = workspace
+  - |
+    const state = { nativeChatSurfaceVisible, shownCreation }
+  - |
+    interface PanelUsageState {
+      focusedWorkspaceTab: string
+      nativeChatSurfaceVisible: boolean
+    }
