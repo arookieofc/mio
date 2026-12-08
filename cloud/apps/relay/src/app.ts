@@ -328,7 +328,9 @@ export function createRelayApp(
     operation: (body: z.output<Schema>) => Response | Promise<Response>
   ): Promise<Response> => {
     const bearer = readBearer(context.req.header('authorization'))
-    if (config.role !== 'director') return context.json({ error: 'director_only' }, 404)
+    if (config.role !== 'director') {
+      return context.json({ error: 'director_only' }, 404)
+    }
     if (!bearer || !(await verifyAdminToken(bearer))) {
       return context.json({ error: 'invalid_token' }, 401)
     }
@@ -336,7 +338,9 @@ export function createRelayApp(
       return context.json({ error: 'request_too_large' }, 413)
     }
     const parsed = schema.safeParse(await context.req.json().catch(() => null))
-    if (!parsed.success) return context.json({ error: 'invalid_request' }, 400)
+    if (!parsed.success) {
+      return context.json({ error: 'invalid_request' }, 400)
+    }
     try {
       return await operation(parsed.data)
     } catch (error) {

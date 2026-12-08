@@ -86,10 +86,8 @@ export function encodeMouseReport(
     if (!isSafeSgrMouseCoordinate(sgrCol) || !isSafeSgrMouseCoordinate(sgrRow)) {
       return ''
     }
-    const prefix = ESC + '[<' + eventCode + ';' + sgrCol + ';' + sgrRow
-    return phase === 'click'
-      ? prefix + 'M' + prefix + 'm'
-      : prefix + (phase === 'release' ? 'm' : 'M')
+    const prefix = `${ESC}[<${eventCode};${sgrCol};${sgrRow}`
+    return phase === 'click' ? `${prefix}M${prefix}m` : prefix + (phase === 'release' ? 'm' : 'M')
   }
   const col = cell.col + 1 + 32
   const row = cell.row + 1 + 32
@@ -98,7 +96,7 @@ export function encodeMouseReport(
     return ''
   }
   const position = String.fromCharCode(col, row)
-  const legacy = (button: number) => ESC + '[M' + String.fromCharCode(button) + position
+  const legacy = (button: number) => `${ESC}[M${String.fromCharCode(button)}${position}`
   return phase === 'click'
     ? legacy(eventCode + 32) + legacy(35)
     : legacy(phase === 'release' ? 35 : eventCode + 32)
