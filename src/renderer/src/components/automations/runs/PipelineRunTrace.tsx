@@ -14,11 +14,15 @@ import {
   type PipelineVisit
 } from '../../../../../shared/automations/automation-pipeline'
 import { didAutomationPrecheckPass } from '../../../../../shared/automations/launch/automation-precheck'
-import { formatPipelineNodeExecution } from '../../../../../shared/automations/pipeline-node-execution'
+import {
+  formatPipelineNodeExecution,
+  resolvePipelineNodes
+} from '../../../../../shared/automations/pipeline-node-execution'
+import { isTuiAgent } from '../../../../../shared/agent-launch/catalog/tui-agent-config'
 import { pendingPipelineDecision } from '../../../../../shared/automations/pipeline-run-summary'
 import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 import { GitHubWorkflowRunEvidence, githubWorkflowEvidenceLabel } from './GitHubWorkflowRunEvidence'
-import { PipelineTopology } from '../PipelineTopology'
+import { PipelineTopology, type PipelineMapDetail } from '../PipelineTopology'
 import { PipelineVisitEvidence } from './PipelineVisitEvidence'
 import { pipelineCommitsByTask } from '../../../../../shared/automations/pipeline-commit-evidence'
 import { PipelineWorkerJournal } from './PipelineWorkerJournal'
@@ -51,6 +55,11 @@ export function PipelineRunTrace({
   const byId = new Map(tasks.map((task) => [task.id, task]))
   const commitEvidence = pipeline && pipelineCommitsByTask(pipeline)
   const graph = pipeline?.graph
+  const resolved = pipeline?.resolvedNodes ?? (graph && resolvePipelineNodes(graph))
+  const workerForTask = (task: RunTask) =>
+    workers?.find((worker) =>
+      task.dispatch_id ? worker.dispatchId === task.dispatch_id : worker.taskId === task.id
+    )
   const visits = pipeline?.visits ?? []
   const stopped =
     pipeline &&
@@ -103,19 +112,28 @@ export function PipelineRunTrace({
   const nodeName = (id: string) => graph?.nodes.find((node) => node.id === id)?.name ?? id
   const roundLabel = (round: number) =>
     t('automations.pipeline.round', 'Round {{round}}', { round })
-  const detail = new Map<string, string>()
+  const detail = new Map<string, PipelineMapDetail>()
   const active = new Set<string>()
-  const activeDetail = new Map<string, string>()
+  const activeDetail = new Map<string, PipelineMapDetail>()
   for (const visit of visits) {
     const task = byId.get(visit.taskId)
     if (!task) {
       continue
     }
     const text = `${roundLabel(visit.round)} · ${visitStatus(task, visit)}`
-    detail.set(visit.nodeId, text)
+    const worker = workerForTask(task)
+    const configured = resolved?.[visit.nodeId]?.agent
+    const pinned = graph?.nodes.find((node) => node.id === visit.nodeId)?.workerLaunch?.agent
+    const pending = task.status === 'ready' || task.status === 'pending'
+    const agent = isTuiAgent(worker?.agent)
+      ? worker.agent
+      : (pinned ??
+        (pending ? (configured ?? visit.execution?.agent) : (visit.execution?.agent ?? configured)))
+    const summary = { caption: text, agent }
+    detail.set(visit.nodeId, summary)
     if (task.status === 'dispatched' || (!stopped && task.status === 'ready')) {
       active.add(visit.nodeId)
-      activeDetail.set(visit.nodeId, text)
+      activeDetail.set(visit.nodeId, summary)
     }
   }
   const trace: { task: RunTask; visit?: PipelineVisit }[] = pipeline
@@ -146,7 +164,13 @@ export function PipelineRunTrace({
             selected={selected}
             onSelect={(id) => setSelected(id === selected ? undefined : id)}
             detail={new Map([...detail, ...activeDetail])}
+            agents={
+              new Map(
+                Object.entries(resolved ?? {}).map(([id, execution]) => [id, execution.agent])
+              )
+            }
             active={active}
+            visits={visits}
           />
           {selected && (
             <div className="grid gap-1 text-xs text-muted-foreground">
@@ -182,7 +206,7 @@ export function PipelineRunTrace({
       )}
       <ol className="grid gap-2">
         {trace.map(({ task, visit }) => {
-          const worker = workers?.find((entry) => entry.taskId === task.id)
+          const worker = workerForTask(task)
           const openable = worker
             ? !sessionWorkerNeverStarted(worker) && worker
             : task.dispatch_id && {

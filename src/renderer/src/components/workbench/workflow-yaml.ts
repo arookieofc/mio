@@ -132,11 +132,17 @@ export function parseWorkflowYaml(
 
 export async function loadRepoYamlWorkflows(
   rootPath: string,
-  connectionId?: string
+  connectionId?: string,
+  reader?: {
+    list: (dir: string) => Promise<{ name: string; isDirectory: boolean }[]>
+    read: (file: string) => Promise<{ content: string; isBinary: boolean }>
+  }
 ): Promise<WorkflowPreset[]> {
   const workflowsDir = `${rootPath.replace(/[\\/]+$/, '')}/.mio/workflows`
   try {
-    const entries = await window.api.fs.readDir({ dirPath: workflowsDir, connectionId })
+    const entries = await (reader
+      ? reader.list(workflowsDir)
+      : window.api.fs.readDir({ dirPath: workflowsDir, connectionId }))
     const yamlFiles = entries.filter(
       (entry) => !entry.isDirectory && /\.(ya?ml)$/i.test(entry.name)
     )
@@ -144,7 +150,9 @@ export async function loadRepoYamlWorkflows(
       yamlFiles.map(async (entry) => {
         const filePath = `${workflowsDir}/${entry.name}`
         try {
-          const file = await window.api.fs.readFile({ filePath, connectionId })
+          const file = await (reader
+            ? reader.read(filePath)
+            : window.api.fs.readFile({ filePath, connectionId }))
           if (file.isBinary) {
             return null
           }

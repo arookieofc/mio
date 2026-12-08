@@ -230,6 +230,7 @@ export const NativeChatMentionMenu = memo(function NativeChatMentionMenu({
   // A bot's chats are read once its row has been highlighted or hovered a moment.
   const memberOf = (value: string) =>
     room?.mentions.find((mention) => nativeChatMentionValue(mention) === value) ??
+    room?.workflows?.find((mention) => nativeChatMentionValue(mention) === value) ??
     room?.agents?.find((mention) => nativeChatMentionValue(mention) === value)
   const matchOf = (value: string) => room?.matches?.find((match) => match.value === value)
   const [hovered, setHovered] = useState<string | null>(null)
@@ -280,7 +281,9 @@ export const NativeChatMentionMenu = memo(function NativeChatMentionMenu({
           ? t('components.native-chat.composer.filesLoadFailed', "Couldn't load files")
           : room?.withFiles && room.unavailable.length > 0
             ? null
-            : nativeChatMentionEmptyText(room !== null, room?.query)
+            : room?.workflows?.length
+              ? t('components.native-chat.workflow.noMatches', 'No matching mentions')
+              : nativeChatMentionEmptyText(room !== null, room?.query)
   // The room's bots lead, then this chat's crew agents, then files, each under its heading.
   const { bots, agentCount, listed } = groupNativeChatMentionValues(
     files,
@@ -288,12 +291,16 @@ export const NativeChatMentionMenu = memo(function NativeChatMentionMenu({
     room?.agents
   )
   const recent = Math.min(room?.recentCount ?? 0, bots)
-  const fileCount = files.length - listed
+  const workflowCount = files
+    .slice(listed)
+    .filter((value) => room?.workflows?.some((w) => w.key === value)).length
+  const firstFile = listed + workflowCount
+  const fileCount = files.length - firstFile
   const grouped = room?.withFiles === true && bots + room.unavailable.length > 0
   const botsHeaded = grouped || agentCount > 0 || recent > 0
   // Paused bots are listed in the Bots group too, so they keep its heading when no other bot matches.
   const pausedListed = grouped && (room?.unavailable.length ?? 0) > 0
-  const headed = grouped || agentCount > 0
+  const headed = grouped || agentCount > 0 || workflowCount > 0
   const option = (path: string, index: number) => {
     const member = room ? memberOf(path) : undefined
     const selected = index === selectedIndex
@@ -307,7 +314,7 @@ export const NativeChatMentionMenu = memo(function NativeChatMentionMenu({
         onChoose={() => onChoose(path)}
         onHover={room && onHover ? () => onHover(index) : undefined}
         onPointerEnter={member?.id ? () => setHovered(member.id ?? null) : undefined}
-        title={room ? nativeChatMentionTitle(path, room.mentions) : undefined}
+        title={room ? nativeChatMentionTitle(path, member ? [member] : undefined) : undefined}
         // Room for the Chats action; important, as the row's own px-2 comes later in the CSS.
         className={cn(member && 'items-center', opens && '!pr-20')}
       >
@@ -361,9 +368,11 @@ export const NativeChatMentionMenu = memo(function NativeChatMentionMenu({
       <div className="flex flex-col gap-0.5">
         {files.slice(bots, listed).map((path, index) => option(path, index + bots))}
       </div>
-      {headed && files.length > listed ? <PickerGroupHeading kind="files" /> : null}
+      {workflowCount > 0 ? <PickerGroupHeading kind="workflows" /> : null}
+      {files.slice(listed, firstFile).map((path, index) => option(path, listed + index))}
+      {headed && files.length > firstFile ? <PickerGroupHeading kind="files" /> : null}
       <div className="flex flex-col gap-0.5">
-        {files.slice(listed).map((path, index) => option(path, index + listed))}
+        {files.slice(firstFile).map((path, index) => option(path, index + firstFile))}
       </div>
       {statusText ? (
         <PickerStatus>
@@ -372,13 +381,17 @@ export const NativeChatMentionMenu = memo(function NativeChatMentionMenu({
         </PickerStatus>
       ) : null}
       <div aria-live="polite" className="sr-only">
-        {nativeChatMentionAnnouncement(
-          room?.withFiles,
-          bots,
-          fileCount,
-          statusText,
-          mention.loading || mention.failed
-        )}
+        {workflowCount > 0
+          ? t('components.native-chat.workflow.matchCount', 'Matches: {{count}}', {
+              count: files.length
+            })
+          : nativeChatMentionAnnouncement(
+              room?.withFiles,
+              bots,
+              fileCount,
+              statusText,
+              mention.loading || mention.failed
+            )}
       </div>
     </PickerListbox>
   )

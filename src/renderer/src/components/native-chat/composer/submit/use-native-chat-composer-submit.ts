@@ -24,6 +24,7 @@ import {
   structuredAgentSessionPickEntersGoalMode
 } from '../../../../../../shared/agent-session/view/structured-agent-session-goal-mode'
 import { agentSessionInteractionCommand } from '../../../../../../shared/agent-session/options/permissions/agent-session-interaction-mode'
+import { hasWorkflowMention } from '../editor/native-chat-workflow-reference'
 import { promptHasInteractionModeSkill } from '../editor/native-chat-prompt-document'
 import type { NativeChatResumeCommand } from '../pickers/use-native-chat-resume-command'
 import { runSessionOptionSurfaceCall } from '../../session/options/controls/native-chat-session-option-surface-call'
@@ -49,6 +50,8 @@ export type NativeChatComposerGoalMode = {
 
 /** Reuse goal entry for host controls and native commands, preserving each submission path. */
 export function useNativeChatComposerSubmit(args: {
+  consumeWorkflow?: (draft: string, blocked: boolean, images: boolean) => boolean
+  workflowDisabled?: boolean
   structuredTransport?: NativeChatStructuredComposerTransport
   agent?: AgentType
   draftScopeKey: string
@@ -73,6 +76,7 @@ export function useNativeChatComposerSubmit(args: {
   messageDelivery: boolean
 } {
   const { caret, disabled, draft, draftScopeKey, imageAttachments, sendPty, sendStructured } = args
+  const { consumeWorkflow, workflowDisabled } = args
   const held = args.held === true
   const { agent, mioCommands, setCaret, setDraft, structuredTransport, submitEmpty, textareaRef } =
     args
@@ -204,10 +208,11 @@ export function useNativeChatComposerSubmit(args: {
     ]
   )
 
+  const workflowSelected =
+    draft.includes('@') && hasWorkflowMention(readNativeChatComposerDraft(draftScopeKey).document)
   const send = useCallback(
     (intent?: NativeChatComposerSendIntent) => {
-      // Before goal mode too: a navigation command must never become an objective.
-      if (mioCommands?.consume(draft)) {
+      if (!workflowSelected && mioCommands?.consume(draft)) {
         return
       }
       if (held) {
@@ -220,6 +225,16 @@ export function useNativeChatComposerSubmit(args: {
         return
       }
       if (nativeChatImagesHoldSend(imageAttachments)) {
+        return
+      }
+      if (
+        workflowSelected &&
+        consumeWorkflow?.(
+          draft,
+          Boolean(active || disabled || workflowDisabled),
+          imageAttachments.length > 0
+        )
+      ) {
         return
       }
       if (threadGoal && structuredTransport && isBareStructuredAgentSessionGoalCommand(draft)) {
@@ -245,6 +260,9 @@ export function useNativeChatComposerSubmit(args: {
     },
     [
       active,
+      workflowSelected,
+      consumeWorkflow,
+      workflowDisabled,
       submitEmpty,
       mioCommands,
       disabled,
@@ -269,6 +287,7 @@ export function useNativeChatComposerSubmit(args: {
     ? resolveNativeChatPastedText(draftScopeKey, draft)
     : draft
   const messageDelivery =
+    !workflowSelected &&
     !(active && threadGoal !== undefined) &&
     !mioCommands?.matchesDraft(draft) &&
     !(
