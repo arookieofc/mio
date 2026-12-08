@@ -1,0 +1,31 @@
+id: no-hosted-review-merge-confirm
+valid:
+  - |
+    const { merge } = useHostedReviewActions(review)
+  - |
+    const toolbar = renderToolbar(actions)
+invalid:
+  - |
+    const retiredNoHostedReviewMergeConfirm = {
+      ProviderOverrides: 1,
+    }
+  - |
+    const overrides: ProviderOverrides = { confirm: true }
+---
+id: no-hosted-review-merge-confirm-tsx
+valid:
+  - |
+    export function ReviewActions(props: { merge: () => void }) {
+      const actions = useHostedReviewActions(props.review)
+      return <button onClick={actions.merge}>merge</button>
+    }
+invalid:
+  - |
+    const retiredNoHostedReviewMergeConfirm = {
+      ProviderOverrides: 1,
+    }
+  - |
+    export function ConfirmGate(props: { merge: () => void }) {
+      const overrides: ProviderOverrides = { confirm: true }
+      return <button onClick={props.merge}>merge</button>
+    }
