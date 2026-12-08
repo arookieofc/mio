@@ -1,0 +1,58 @@
+# Upstream added an agent hovercard to the dashboard and sidebar and
+# reverted it the same day. #2459 (3dcc9e69daea, 2026-05-20) added
+# the DashboardAgentHoverCardContent with its AgentHoverSection rows,
+# copySectionText helper, headerTimestamp and makeAgentRow builder,
+# and 20099eb82ef (#2460, 2026-05-20, "Revert agent hovercard")
+# removed it. The hovercard vocabulary never came back. The TSX
+# document below covers the hovercard component names; keep them in
+# sync. Fork and upstream grep clean for these ids today.
+id: no-agent-hovercard
+language: typescript
+severity: error
+message: |
+  This is the same-day-reverted agent hovercard vocabulary: #2459
+  (3dcc9e69daea) added the hovercard components and #2460
+  (20099eb82ef) removed them. Keep agent details in the live panels
+  without the hovercard components.
+note: 'If the agent hovercard is genuinely needed again, add `// ast-grep-ignore: no-agent-hovercard -- <reason>` above the match.'
+files:
+  - '**/src/main/window/**'
+  - '**/src/renderer/src/components/sidebar/**'
+rule:
+  any:
+    - kind: identifier
+      regex: '^(buildReadOnlyTextMenuTemplate|writeTextMock)$'
+    - kind: property_identifier
+      regex: '^(buildReadOnlyTextMenuTemplate|writeTextMock)$'
+    - kind: shorthand_property_identifier
+      regex: '^(buildReadOnlyTextMenuTemplate|writeTextMock)$'
+    - kind: shorthand_property_identifier_pattern
+      regex: '^(buildReadOnlyTextMenuTemplate|writeTextMock)$'
+    - kind: type_identifier
+      regex: '^(buildReadOnlyTextMenuTemplate|writeTextMock)$'
+---
+id: no-agent-hovercard-tsx
+language: tsx
+severity: error
+message: |
+  This is the same-day-reverted agent hovercard vocabulary: #2459
+  (3dcc9e69daea) added the hovercard components and #2460
+  (20099eb82ef) removed them. Keep agent details in the live panels
+  without the hovercard components.
+note: 'If the agent hovercard is genuinely needed again, add `// ast-grep-ignore: no-agent-hovercard-tsx -- <reason>` above the match.'
+files:
+  - '**/src/renderer/src/components/dashboard/**'
+  - '**/src/renderer/src/components/sidebar/**'
+  - '**/src/renderer/src/components/ui/**'
+rule:
+  any:
+    - kind: identifier
+      regex: '^(AgentHoverSection|AgentHoverSectionProps|DashboardAgentHoverCardContent|DashboardAgentHoverCardContentProps|copySectionText|handleHeaderKeyDown|handleHoverCardActivate|hasBodyDetails|hasToolDetails|headerTimestamp|makeAgentRow)$'
+    - kind: property_identifier
+      regex: '^(AgentHoverSection|AgentHoverSectionProps|DashboardAgentHoverCardContent|DashboardAgentHoverCardContentProps|copySectionText|handleHeaderKeyDown|handleHoverCardActivate|hasBodyDetails|hasToolDetails|headerTimestamp|makeAgentRow)$'
+    - kind: shorthand_property_identifier
+      regex: '^(AgentHoverSection|AgentHoverSectionProps|DashboardAgentHoverCardContent|DashboardAgentHoverCardContentProps|copySectionText|handleHeaderKeyDown|handleHoverCardActivate|hasBodyDetails|hasToolDetails|headerTimestamp|makeAgentRow)$'
+    - kind: shorthand_property_identifier_pattern
+      regex: '^(AgentHoverSection|AgentHoverSectionProps|DashboardAgentHoverCardContent|DashboardAgentHoverCardContentProps|copySectionText|handleHeaderKeyDown|handleHoverCardActivate|hasBodyDetails|hasToolDetails|headerTimestamp|makeAgentRow)$'
+    - kind: type_identifier
+      regex: '^(AgentHoverSection|AgentHoverSectionProps|DashboardAgentHoverCardContent|DashboardAgentHoverCardContentProps|copySectionText|handleHeaderKeyDown|handleHoverCardActivate|hasBodyDetails|hasToolDetails|headerTimestamp|makeAgentRow)$'

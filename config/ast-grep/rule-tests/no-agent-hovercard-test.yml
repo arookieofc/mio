@@ -1,0 +1,40 @@
+id: no-agent-hovercard
+valid:
+  - |
+    const menu = buildEditorContextMenu(window)
+  - |
+    const written = writeTextToClipboard(text)
+invalid:
+  - |
+    const retiredNoAgentHovercard = {
+      buildReadOnlyTextMenuTemplate: 1,
+      writeTextMock: 1,
+    }
+  - |
+    const menu = buildReadOnlyTextMenuTemplate(window)
+  - |
+    writeTextMock()
+---
+id: no-agent-hovercard-tsx
+valid:
+  - |
+    export const AgentCard = (props: { name: string }) => <div>{props.name}</div>
+  - |
+    export const SectionRow = (props: { title: string }) => <section>{props.title}</section>
+invalid:
+  - |
+    const retiredNoAgentHovercard = {
+      AgentHoverSection: 1,
+      AgentHoverSectionProps: 1,
+      DashboardAgentHoverCardContent: 1,
+      DashboardAgentHoverCardContentProps: 1,
+      copySectionText: 1,
+      handleHeaderKeyDown: 1,
+      handleHoverCardActivate: 1,
+      hasBodyDetails: 1,
+      hasToolDetails: 1,
+      headerTimestamp: 1,
+      makeAgentRow: 1,
+    }
+  - |
+    export const HoverCard = () => <div>{copySectionText(headerTimestamp)}</div>
