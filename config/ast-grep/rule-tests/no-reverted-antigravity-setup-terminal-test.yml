@@ -1,0 +1,40 @@
+id: no-reverted-antigravity-setup-terminal
+valid:
+  - |
+    import { AntigravityProviderSignInArea } from './AntigravityProviderSignInArea'
+  - |
+    const antigravityInstallTarget = 'antigravity'
+  - |
+    export function resolveAntigravityWorkspaceTarget(): string {
+      return ''
+    }
+  - |
+    const RETIRED_INSTALLER_NAMES = [
+      'AntigravityInstallDialog',
+      'resolveAntigravityInstallTarget',
+      'ANTIGRAVITY_INSTALL_TERMINAL_WORKTREE_ID',
+      'POSIX_INSTALL_COMMAND',
+      'POWERSHELL_INSTALL_COMMAND'
+    ]
+invalid:
+  - |
+    import { AntigravityInstallDialog } from './AntigravityInstallDialog'
+  - |
+    export function AntigravityInstallDialog(): null {
+      return null
+    }
+  - |
+    export type AntigravityInstallTarget = { kind: 'posix' | 'powershell'; command: string }
+  - |
+    export function resolveAntigravityInstallTarget(): AntigravityInstallTarget | null {
+      return null
+    }
+  - |
+    export const ANTIGRAVITY_INSTALL_TERMINAL_WORKTREE_ID = brand('antigravity-install')
+  - |
+    const POSIX_INSTALL_COMMAND = 'curl -fsSL'
+    const POWERSHELL_INSTALL_COMMAND = 'iwr -useb'
+  - |
+    const target = { AntigravityInstallDialog, resolveAntigravityInstallTarget }
+  - |
+    const { ANTIGRAVITY_INSTALL_TERMINAL_WORKTREE_ID } = branding
