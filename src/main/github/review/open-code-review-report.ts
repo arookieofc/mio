@@ -105,8 +105,9 @@ export function readOpenCodeReview(result: ProcessResult, base?: string): Review
         `${comment.path}:${comment.start_line} [${comment.severity || 'unrated'}] ${comment.content}`
     )
   ].join('\n')
-  if (comments.some((comment) => comment.severity !== 'low'))
+  if (comments.some((comment) => comment.severity !== 'low')) {
     return { verdict: 'needs_changes', report }
+  }
   return {
     verdict: excluded.every((item) => configuredExclusions.has(item.exclude_reason))
       ? 'pass'

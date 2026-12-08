@@ -1,5 +1,6 @@
 import { runProcess } from '@mio/process-host'
 import { delimiter, isAbsolute } from 'node:path'
+import { errorMessage } from '../../../shared/errors/error-message'
 import { normalizePathEntry } from '../../../shared/shell/command-resolution/node-cli-command-resolution'
 import { resolveCliCommandAsync } from '../../../shared/shell/command-resolution/node-cli-command-async-resolution'
 import { readOpenCodeReview, type ReviewConclusion } from './open-code-review-report'
@@ -31,8 +32,9 @@ export async function runOpenCodeReview(
     }
   }
   const args = ['review', '--format', 'json', '--audience', 'agent']
-  if (request.base) {
-    args.push('--from', request.base)
+  const base = request.base?.trim() || undefined
+  if (base) {
+    args.push('--from', base)
   }
   const pathEnv = (process.env.PATH ?? '')
     .split(delimiter)
@@ -48,12 +50,18 @@ export async function runOpenCodeReview(
       args
     }
   }
-  const result = await runProcess({
-    program,
-    args,
-    cwd: request.workdir,
-    signal: request.signal,
-    timeoutMs: request.timeoutMs ?? 300_000
-  })
-  return { ...readOpenCodeReview(result, request.base), args }
+  try {
+    const result = await runProcess({
+      program,
+      args,
+      cwd: request.workdir,
+      signal: request.signal,
+      timeoutMs: request.timeoutMs ?? 300_000
+    })
+    request.signal?.throwIfAborted()
+    return { ...readOpenCodeReview(result, base), args }
+  } catch (error) {
+    request.signal?.throwIfAborted()
+    return { verdict: 'inconclusive', report: `Could not run OCR: ${errorMessage(error)}`, args }
+  }
 }
