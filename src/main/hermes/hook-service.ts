@@ -1,4 +1,4 @@
-import { rmSync } from 'node:fs'
+import { rm } from 'node:fs/promises'
 import { dirname } from 'node:path'
 import type { SFTPWrapper } from 'ssh2'
 
@@ -71,10 +71,10 @@ function buildStatus(configPath: string, config: HermesConfig): AgentHookInstall
 }
 
 // Why: each named profile loads plugins and client_env_passthrough from its own home, so a copy there must track Mio's.
-function updateManagedProfiles(
+async function updateManagedProfiles(
   update: (content: string | null) => { content: string | null },
-  onUpdated: (pluginDir: string) => void
-): void {
+  onUpdated: (pluginDir: string) => void | Promise<void>
+): Promise<void> {
   for (const home of listManagedProfileHomes()) {
     try {
       const configPath = getConfigPath(home)
@@ -87,7 +87,7 @@ function updateManagedProfiles(
       if (next.content !== parsed.content) {
         writeConfigFile(configPath, next.content)
       }
-      onUpdated(getPluginDir(home))
+      await onUpdated(getPluginDir(home))
     } catch (error) {
       console.warn(`[hermes] skipped profile ${home}:`, error)
     }
@@ -122,7 +122,7 @@ export class HermesHookService {
     return buildStatus(configPath, parsed.config)
   }
 
-  install(): AgentHookInstallStatus {
+  async install(): Promise<AgentHookInstallStatus> {
     const configPath = getConfigPath()
     const pluginFiles = getPluginFilesState()
     const parsed = readConfigFile(configPath)
@@ -164,7 +164,7 @@ export class HermesHookService {
       writeConfigFile(configPath, next.content)
     }
     reloadStaleGateway(dirname(configPath))
-    updateManagedProfiles(refreshProfileMioStatusContent, (pluginDir) => {
+    await updateManagedProfiles(refreshProfileMioStatusContent, (pluginDir) => {
       writePluginFiles(pluginDir)
       reloadStaleGateway(dirname(dirname(pluginDir)))
     })
@@ -175,7 +175,7 @@ export class HermesHookService {
     return installHermesHooksRemote(sftp, remoteHome)
   }
 
-  remove(): AgentHookInstallStatus {
+  async remove(): Promise<AgentHookInstallStatus> {
     const configPath = getConfigPath()
     const parsed = readConfigFile(configPath)
     if (!parsed.ok) {
@@ -202,10 +202,10 @@ export class HermesHookService {
     }
     const pluginDir = getPluginDir()
     if (getPluginFilesState(pluginDir).managed) {
-      rmSync(pluginDir, { recursive: true, force: true })
+      await rm(pluginDir, { recursive: true, force: true })
     }
-    updateManagedProfiles(removeMioStatusContent, (dir) =>
-      rmSync(dir, { recursive: true, force: true })
+    await updateManagedProfiles(removeMioStatusContent, (dir) =>
+      rm(dir, { recursive: true, force: true })
     )
     return this.getStatus()
   }

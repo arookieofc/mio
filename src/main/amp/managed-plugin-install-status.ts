@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs'
+import { readFile } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 
@@ -37,9 +37,9 @@ function isCompleteManagedPlugin(content: string): boolean {
   )
 }
 
-export function readLocalPluginState(pluginPath: string): PluginFileState {
+export async function readLocalPluginState(pluginPath: string): Promise<PluginFileState> {
   try {
-    const content = readFileSync(pluginPath, 'utf-8')
+    const content = await readFile(pluginPath, 'utf-8')
     if (!isManagedPlugin(content)) {
       return { kind: 'unmanaged' }
     }

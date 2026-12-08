@@ -13,8 +13,6 @@
 1 src/main/agent-launch/trust/execution-host-workspace-trust.ts
 1 src/main/ai-vault/scan-service/session-scanner-service-spawn.ts
 3 src/main/ai-vault/scanners/omp/omp-session-root.ts # small fixed profile-dir probes mirroring OMP dirs.ts; one readdir + per-profile candidate checks, not a per-file sweep
-6 src/main/amp/hook-service.ts
-1 src/main/amp/managed-plugin-install-status.ts
 2 src/main/artifacts/artifact-create-intent-store.ts
 2 src/main/artifacts/artifact-share-record-store.ts
 1 src/main/bots/bot-look-around-store.ts
@@ -74,7 +72,6 @@
 1 src/main/codex/trust/identity/codex-trust-identity.ts
 1 src/main/codex/trust/toml/config-toml-project-trust.ts
 1 src/main/connector-cloud/connector-turn-outbox-file.ts
-1 src/main/copilot/hook-service.ts
 4 src/main/crash-reporting/capture/appimage-crashpad-handler-exit.ts
 2 src/main/daemon/admission/automatic-work-run-marker-store.ts
 5 src/main/daemon/admission/host-terminal-ledger.ts
@@ -109,7 +106,6 @@
 3 src/main/google/google-setup-runs.ts
 1 src/main/hermes/hermes-default-home.ts
 6 src/main/hermes/hermes-home-filesystem.ts
-2 src/main/hermes/hook-service.ts
 1 src/main/ipc/command-path/command-path-resolver.ts
 1 src/main/ipc/filesystem/watcher-process/child-lifecycle/parcel-watcher-canary-directory.ts
 1 src/main/ipc/filesystem/watcher-process/child-lifecycle/parcel-watcher-child-launch.ts
@@ -155,7 +151,6 @@
 1 src/main/miod/instance-lock/miod-wsl-holder-release.ts
 1 src/main/miod/serve-startup/miod-command-arguments.ts
 1 src/main/muse/hook-config-json.ts
-2 src/main/muse/hook-service.ts
 2 src/main/native-chat/transcript-filesystem/process/wsl-transcript-fs-process-spawn.ts
 7 src/main/node-runtime/managed-runtime-release.ts
 1 src/main/observability/bounded-log-file-writer.ts

@@ -1,4 +1,4 @@
-import { readFileSync, unlinkSync } from 'node:fs'
+import { readFile, unlink } from 'node:fs/promises'
 import { isDefinitiveAbsence } from '../../shared/errors/definitive-filesystem-absence'
 import type { SFTPWrapper } from 'ssh2'
 
@@ -78,9 +78,9 @@ function getManagedScript(target: 'local' | 'posix' = 'local'): string {
   ].join('\n')
 }
 
-function readManagedHooksFile(managedHooksPath: string): string | null {
+async function readManagedHooksFile(managedHooksPath: string): Promise<string | null> {
   try {
-    return readFileSync(managedHooksPath, 'utf-8')
+    return await readFile(managedHooksPath, 'utf-8')
   } catch (error) {
     return isDefinitiveAbsence(error) ? '' : null
   }
@@ -151,7 +151,7 @@ export class MuseHookService {
     }
   }
 
-  getStatus(): AgentHookInstallStatus {
+  async getStatus(): Promise<AgentHookInstallStatus> {
     const configPath = getMuseConfigPath()
     const managedHooksPath = getMuseManagedHooksPath()
     const source = readMuseSettingsSource(configPath)
@@ -172,12 +172,12 @@ export class MuseHookService {
       source.config,
       pointer,
       managedHooksPath,
-      readManagedHooksFile(managedHooksPath),
+      await readManagedHooksFile(managedHooksPath),
       configPath
     )
   }
 
-  install(): AgentHookInstallStatus {
+  async install(): Promise<AgentHookInstallStatus> {
     const configPath = getMuseConfigPath()
     const managedHooksPath = getMuseManagedHooksPath()
     const source = readMuseSettingsSource(configPath)
@@ -218,7 +218,7 @@ export class MuseHookService {
     if (source.text !== nextText) {
       writeHooksJson(configPath, source.config, { serialized: nextText })
     }
-    return this.getStatus()
+    return await this.getStatus()
   }
 
   async installRemote(sftp: SFTPWrapper, remoteHome: string): Promise<AgentHookInstallStatus> {
@@ -279,7 +279,7 @@ export class MuseHookService {
     }
   }
 
-  remove(): AgentHookInstallStatus {
+  async remove(): Promise<AgentHookInstallStatus> {
     const configPath = getMuseConfigPath()
     const managedHooksPath = getMuseManagedHooksPath()
     const source = readMuseSettingsSource(configPath)
@@ -301,9 +301,9 @@ export class MuseHookService {
       }
     }
     try {
-      unlinkSync(managedHooksPath)
+      await unlink(managedHooksPath)
     } catch {}
-    return this.getStatus()
+    return await this.getStatus()
   }
 }
 
