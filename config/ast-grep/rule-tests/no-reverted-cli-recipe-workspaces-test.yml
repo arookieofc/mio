@@ -1,0 +1,44 @@
+id: no-reverted-cli-recipe-workspaces
+valid:
+  - |
+    import { EphemeralVmProvisionIpcResult } from './environment-provision'
+  - |
+    const recipeListing = formatRecipeList(result)
+  - |
+    export type RecipeCatalogListing = { id: string }
+  - |
+    const RETIRED_RECIPE_NAMES = [
+      'createWorktreeOnRecipe',
+      'provisionRecipeEnvironment',
+      'VM_RECIPE_LIST_METHOD',
+      'RecipeWorkspaceCreation'
+    ]
+invalid:
+  - |
+    import { formatRecipeListing, VM_RECIPE_LIST_HANDLERS } from './vm-recipe-list'
+  - |
+    export async function assertRecipeHost(client: RuntimeClient): Promise<void> {}
+  - |
+    export async function createWorktreeOnRecipe(args: unknown): Promise<void> {}
+  - |
+    export async function createCliRecipeWorkspace(args: unknown): Promise<void> {}
+    export async function listCliEnvironmentRecipes(): Promise<unknown[]> {
+      return []
+    }
+  - |
+    export type RecipeEnvironmentProvisionPhase = 'cloning' | 'building'
+    export type RecipeEnvironmentProvisionArgs = { recipe: string }
+    export async function provisionRecipeEnvironment(args: RecipeEnvironmentProvisionArgs): Promise<void> {}
+  - |
+    export type RecipeWorkspaceCreateParams = { recipe: string }
+    export const RecipeWorkspaceResult = schema
+    export type RecipeWorkspaceCreation = RecipeWorkspaceCreateParams & { id: string }
+    export function forwardedCreateFields(fields: unknown): unknown {
+      return fields
+    }
+    export function assertRecipeWorkspaceCreateSupported(): void {}
+  - |
+    export const VM_RECIPE_LIST_METHOD = defineMethod({ name: 'vm.recipe.list' })
+  - |
+    const handlers = { formatRecipeListing, assertRecipeHost }
+    const { createWorktreeOnRecipe, provisionRecipeEnvironment } = handlers
