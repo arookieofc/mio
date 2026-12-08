@@ -1,0 +1,16 @@
+id: no-editor-keep-alive-panes
+valid:
+  - |
+    const EditorPane = memo(function EditorPane() { return null })
+  - |
+    const loading = makeFallbackNode()
+invalid:
+  - |
+    const retiredNoEditorKeepAlivePanes = {
+      EditorFilePane: 1,
+      LOADING_FALLBACK: 1,
+    }
+  - |
+    const pane = EditorFilePane(props)
+  - |
+    return LOADING_FALLBACK

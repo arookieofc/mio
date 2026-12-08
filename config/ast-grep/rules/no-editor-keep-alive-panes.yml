@@ -1,0 +1,29 @@
+# Upstream kept editor panes mounted to preserve scroll position and
+# reverted it within days. #373 (755690b5a244, "Keep-alive editor panes to
+# preserve scroll position") introduced the memoized EditorFilePane and
+# its LOADING_FALLBACK, and the revert 94ac8058aab (#385, 2026-04-08)
+# removed them. The keep-alive vocabulary never came back. Fork and
+# upstream grep clean for these ids today.
+id: no-editor-keep-alive-panes
+language: typescript
+severity: error
+message: |
+  This is the reverted editor keep-alive: #373 (755690b5a244) added the
+  memoized EditorFilePane and LOADING_FALLBACK and #385 (94ac8058aab)
+  removed them. Render editor content on the live path without the
+  retired keep-alive panes.
+note: 'If the editor keep-alive panes is genuinely needed again, add `// ast-grep-ignore: no-editor-keep-alive-panes -- <reason>` above the match.'
+files:
+  - '**/src/renderer/**'
+rule:
+  any:
+    - kind: identifier
+      regex: '^(EditorFilePane|LOADING_FALLBACK)$'
+    - kind: property_identifier
+      regex: '^(EditorFilePane|LOADING_FALLBACK)$'
+    - kind: shorthand_property_identifier
+      regex: '^(EditorFilePane|LOADING_FALLBACK)$'
+    - kind: shorthand_property_identifier_pattern
+      regex: '^(EditorFilePane|LOADING_FALLBACK)$'
+    - kind: type_identifier
+      regex: '^(EditorFilePane|LOADING_FALLBACK)$'
