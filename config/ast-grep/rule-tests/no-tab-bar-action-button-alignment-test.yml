@@ -1,0 +1,13 @@
+id: no-tab-bar-action-button-alignment
+valid:
+  - |
+    export const TabBarQuickCommands = () => <div className="tab-bar-quick-commands" />
+  - |
+    export const TabGroupPanel = () => <div className="tab-group-panel" />
+invalid:
+  - |
+    const retiredNoTabBarActionButtonAlignment = {
+      quickCommandToolbarLiftClass: 1,
+    }
+  - |
+    export const LiftedToolbar = () => <div className={quickCommandToolbarLiftClass} />
