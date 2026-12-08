@@ -1,0 +1,27 @@
+id: no-reverted-tidy-up-reads-timeout
+valid:
+  - |
+    const reads = new TidyUpReads(power, 30_000, 'tidy-up reads ran past their limit')
+  - |
+    const cutOff = (): void => reject(signal.reason)
+  - |
+    this.aborted.abort(new Error(reason))
+  - |
+    class Reads {
+      get signal(): AbortSignal {
+        return this.aborted.signal
+      }
+    }
+  - |
+    const TIDY_UP_FAILURES = { unreadChats: 'tidy-up could not read its chats' }
+invalid:
+  - |
+    const TIDY_UP_READS_TIMED_OUT = 'tidy-up reads ran past their limit'
+  - |
+    const cutOff = (): void => reject(new Error(TIDY_UP_READS_TIMED_OUT))
+  - |
+    const rejection = Promise.reject(new Error(TIDY_UP_READS_TIMED_OUT))
+  - |
+    const errors = { TIDY_UP_READS_TIMED_OUT }
+  - |
+    const errors = { TIDY_UP_READS_TIMED_OUT: 'timed out' }
