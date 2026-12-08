@@ -16,6 +16,7 @@ import {
 } from '../../shared/app-lifecycle/identity/app-version'
 import { initializeAntigravityAcp } from './antigravity-acp-runtime-probe'
 import { antigravityTakesSystemPrompt } from '../acp/launch/acp-instructions'
+import { stripByteOrderMark } from '../../shared/text/byte-order-mark'
 
 /** The oldest agy shown to run a chat on a home it is given (`--gemini-dir`) and to ignore an
  *  inherited GEMINI_API_KEY unless its own settings pick a key provider (checked on 1.5.5, 1.5.13
@@ -234,7 +235,7 @@ export async function agyUsesApiKey(homePath: string): Promise<boolean> {
     return false
   }
   try {
-    const settings: unknown = JSON.parse(text)
+    const settings: unknown = JSON.parse(stripByteOrderMark(text))
     return typeof settings === 'object' && settings !== null && 'modelProvider' in settings
       ? Boolean(settings.modelProvider)
       : false
@@ -256,7 +257,7 @@ export async function agySignsInWithPersonalGoogle(homePath: string): Promise<bo
     return text === null
   }
   try {
-    const settings: unknown = JSON.parse(text)
+    const settings: unknown = JSON.parse(stripByteOrderMark(text))
     if (typeof settings !== 'object' || settings === null) {
       return false
     }
