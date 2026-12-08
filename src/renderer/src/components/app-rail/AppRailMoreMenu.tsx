@@ -85,7 +85,8 @@ export function AppRailMoreMenu({
  */
 export function useAppRailSlotCapacity(
   toolbar: HTMLElement | null,
-  onWillChange?: () => void
+  onWillChange?: () => void,
+  toolsDock?: HTMLElement | null
 ): number {
   const [capacity, setCapacity] = useState(Number.POSITIVE_INFINITY)
   const lastRef = useRef(Number.POSITIVE_INFINITY)
@@ -104,7 +105,13 @@ export function useAppRailSlotCapacity(
       const style = getComputedStyle(toolbar)
       const padding =
         (Number.parseFloat(style.paddingTop) || 0) + (Number.parseFloat(style.paddingBottom) || 0)
-      const next = appRailSlotCapacity(toolbar.getBoundingClientRect().height - padding)
+      const scroller =
+        toolsDock?.querySelector<HTMLElement>('[data-app-rail-tools-scroller]') ?? null
+      // Reserve divider height and spacing so docked right-sidebar tools never squeeze Account.
+      const toolsHeight = scroller ? 23 + scroller.scrollHeight : 0
+      const next = appRailSlotCapacity(
+        toolbar.getBoundingClientRect().height - padding - toolsHeight
+      )
       if (next === lastRef.current) {
         return
       }
@@ -116,12 +123,19 @@ export function useAppRailSlotCapacity(
       setCapacity(next)
     }
     measure()
-    const observer = new ResizeObserver(measure)
-    observer.observe(toolbar)
+    const resizeObserver = new ResizeObserver(measure)
+    resizeObserver.observe(toolbar)
+    let mutationObserver: MutationObserver | null = null
+    if (toolsDock) {
+      resizeObserver.observe(toolsDock)
+      mutationObserver = new MutationObserver(measure)
+      mutationObserver.observe(toolsDock, { childList: true, subtree: true })
+    }
     return () => {
       retired = true
-      observer.disconnect()
+      resizeObserver.disconnect()
+      mutationObserver?.disconnect()
     }
-  }, [toolbar])
+  }, [toolbar, toolsDock])
   return capacity
 }
