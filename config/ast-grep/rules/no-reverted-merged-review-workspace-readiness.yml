@@ -1,0 +1,35 @@
+# Upstream #41200 (30fa6b43980a, 2026-11-12 19:49) explained merged
+# workspace cleanup and kept visible reviews fresh: the renderer grew
+# the SourceControlMergedReviewNotice panel notice, and
+# merged-review-workspace-readiness.ts the MergedReviewWorkspaceReadiness
+# type with resolveMergedReviewWorkspaceReadiness, alongside a
+# pr-refresh candidate-policy and queue-alias module. #42275
+# (c7ebf681736, 2026-11-13 22:22) reverted it - the notice and
+# readiness vocabulary died - while the pr-refresh policy and
+# queue-alias modules were re-landed live upstream, so their exports
+# are not pinned.
+id: no-reverted-merged-review-workspace-readiness
+language: typescript
+severity: error
+message: |
+  This is the merged-workspace cleanup explanation upstream added in
+  #41200 (30fa6b43980a) and reverted the next day in #42275
+  (c7ebf681736): the source-control panel explained merged review
+  workspace cleanup through a readiness resolver. Do not reintroduce
+  the retired notice and readiness vocabulary.
+note: 'If explaining merged workspace cleanup is genuinely needed again, add `// ast-grep-ignore: no-reverted-merged-review-workspace-readiness -- <reason>` above the match.'
+rule:
+  any:
+    - kind: identifier
+      regex: '^(SourceControlMergedReviewNotice|MergedReviewWorkspaceReadiness|resolveMergedReviewWorkspaceReadiness)$'
+    - kind: property_identifier
+      regex: '^(SourceControlMergedReviewNotice|MergedReviewWorkspaceReadiness|resolveMergedReviewWorkspaceReadiness)$'
+    - kind: shorthand_property_identifier
+      regex: '^(SourceControlMergedReviewNotice|MergedReviewWorkspaceReadiness|resolveMergedReviewWorkspaceReadiness)$'
+    - kind: shorthand_property_identifier_pattern
+      regex: '^(SourceControlMergedReviewNotice|MergedReviewWorkspaceReadiness|resolveMergedReviewWorkspaceReadiness)$'
+    - kind: type_identifier
+      regex: '^(SourceControlMergedReviewNotice|MergedReviewWorkspaceReadiness|resolveMergedReviewWorkspaceReadiness)$'
+files:
+  - '**/src/renderer/**'
+  - '**/src/shared/**'

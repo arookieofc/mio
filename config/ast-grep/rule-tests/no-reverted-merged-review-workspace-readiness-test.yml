@@ -1,0 +1,31 @@
+id: no-reverted-merged-review-workspace-readiness
+valid:
+  - |
+    import { refreshKey, validateCandidate } from './pr-refresh-candidate-policy'
+  - |
+    export function setLiveAlias(aliases: unknown): void {}
+  - |
+    const mergedReviewNotice = 'merged'
+  - |
+    const RETIRED_READINESS_NAMES = [
+      'SourceControlMergedReviewNotice',
+      'MergedReviewWorkspaceReadiness',
+      'resolveMergedReviewWorkspaceReadiness'
+    ]
+invalid:
+  - |
+    import { SourceControlMergedReviewNotice } from './merged-review-workspace-notice'
+  - |
+    export function SourceControlMergedReviewNotice({ review }: { review: unknown }): null {
+      return null
+    }
+  - |
+    export type MergedReviewWorkspaceReadiness = 'clean' | 'dirty'
+  - |
+    export function resolveMergedReviewWorkspaceReadiness(input: unknown): MergedReviewWorkspaceReadiness {
+      return 'clean'
+    }
+  - |
+    const state = { SourceControlMergedReviewNotice, MergedReviewWorkspaceReadiness }
+  - |
+    const { resolveMergedReviewWorkspaceReadiness } = decisions
