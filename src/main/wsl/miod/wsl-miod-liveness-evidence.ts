@@ -1,16 +1,12 @@
 import type { WslRunningDistrosRead } from '../discovery/wsl-background-distro-gate'
 import { wslDistroHolderKey } from '../discovery/wsl-distro-holder-record'
 import type { WslGuestIdentity } from '../execution/wsl-guest-process-identity'
-import type { Trigger, WslMiodLivenessDependencies } from './wsl-miod-liveness-state'
+import type { WslMiodLivenessDependencies } from './wsl-miod-liveness-state'
 import { nextWslLivenessProbe, type WslLivenessEvidence } from './wsl-miod-liveness-verdict'
 import type { WslMiodWatch } from './wsl-miod-watch'
 
 /** How long a failed exit waits before trusting a list that still shows its distro running. */
 export const EXIT_SETTLE_MS = 500
-
-export function failedExit(trigger: Trigger): boolean {
-  return trigger !== 'heartbeat' && trigger.source !== 'verify' && trigger.code !== 0
-}
 
 export function confirmsRunning(running: WslRunningDistrosRead, key: string): boolean {
   return (

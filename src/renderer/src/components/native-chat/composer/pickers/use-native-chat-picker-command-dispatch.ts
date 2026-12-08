@@ -1,44 +1,22 @@
 import { useCallback, type Dispatch, type SetStateAction } from 'react'
-import type { AgentType } from '../../../../../../shared/agent-status/contracts/agent-status-types'
 import {
   emitNativeChatMessageSent,
   emitNativeChatPickerItemAccepted
 } from '@/components/native-chat/telemetry/native-chat-telemetry'
 import {
   sendNativeChatMessage,
-  sendNativeChatTypedCommand,
-  type NativeChatSendHandle
+  sendNativeChatTypedCommand
 } from '../../session/terminal/send/native-chat-runtime-send'
-import {
-  nativeChatComposerTargetIsRemote,
-  type NativeChatResolvedTarget
-} from '../submit/native-chat-composer-target'
+import { nativeChatComposerTargetIsRemote } from '../submit/native-chat-composer-target'
+import type { NativeChatPtyCommandSendOptions } from '../submit/use-native-chat-pty-composer-send'
 import type { NativeChatPickerItem } from '../../../../../../shared/native-chat/input/composer/native-chat-picker-items'
-import type { NativeChatSendLifecycle } from '../../session/terminal/send/use-native-chat-send-lifecycle'
-import type { NativeChatPtySessionOptionsSurface } from '../../../../../../shared/native-chat/input/session-options/native-chat-pty-session-options'
-import {
-  answerNativeChatCommandInComposer,
-  type NativeChatLocalCommandAnswer
-} from '../../session/options/terminal/use-native-chat-local-command-answer'
+import { answerNativeChatCommandInComposer } from '../../session/options/terminal/use-native-chat-local-command-answer'
 
-export function useNativeChatPickerCommandDispatch(args: {
-  agent: AgentType
-  disabled: boolean
-  isDispatchingSessionOption: boolean
-  resolveTarget: () => NativeChatResolvedTarget | null
-  onSlashCommand?: (command: string, output?: string) => void
-  onCommandSent?: (command: string, delivery: NativeChatSendHandle) => void
-  answerCommandLocally?: NativeChatLocalCommandAnswer
-  onSubmitted?: () => void
-  sessionOptionsSurface: NativeChatPtySessionOptionsSurface | null
-  trackPendingSend: NativeChatSendLifecycle['trackPendingSend']
-  setDraft: (value: string) => void
-  setCaret: Dispatch<SetStateAction<number>>
-  setActiveSuggestion: Dispatch<SetStateAction<number>>
-  clearSkillOrigin: () => void
-  clearImageAttachments: () => void
-  setNotice: (notice: string | null) => void
-}): (command: Extract<NativeChatPickerItem, { kind: 'command' }>) => void {
+export function useNativeChatPickerCommandDispatch(
+  args: NativeChatPtyCommandSendOptions & {
+    setActiveSuggestion: Dispatch<SetStateAction<number>>
+  }
+): (command: Extract<NativeChatPickerItem, { kind: 'command' }>) => void {
   const {
     agent,
     disabled,

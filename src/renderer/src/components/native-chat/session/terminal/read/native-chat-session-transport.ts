@@ -1,7 +1,4 @@
-import type {
-  NativeChatApi,
-  NativeChatAppendedMessages
-} from '../../../../../../../shared/desktop-api/api/native-chat/native-chat-api'
+import type { NativeChatApi } from '../../../../../../../shared/desktop-api/api/native-chat/native-chat-api'
 import { isWebClientLocation } from '@/app-shell/platform/web-client-location'
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
 import { RuntimeRpcCallError } from '@/runtime/rpc/calls/runtime-rpc-result'
@@ -9,9 +6,9 @@ import type { RuntimeClientTarget } from '../../../../../../../shared/remote-run
 import { isRuntimeCompatBlockError } from '@/runtime/rpc/compatibility/runtime-protocol-compat'
 import {
   parseRuntimeNativeChatReadSessionResult,
-  parseRuntimeNativeChatTurnLifecycle,
   runtimeNativeChatReadError
 } from './native-chat-runtime-contract'
+import { RuntimeNativeChatFrameReceiver } from './native-chat-frame-receiver'
 import { translate } from '@/i18n/i18n'
 
 /** Match local IPC so session consumers can read local or runtime-owned transcripts. */
@@ -72,7 +69,7 @@ function createRuntimeNativeChatTransport(environmentId: string): NativeChatSess
     subscribe: (args, onFrame) => {
       const { subscriptionId, agent, sessionId, transcriptPath, limit } = args
       let cancelled = false
-      let receivedInitial = false
+      const frames = new RuntimeNativeChatFrameReceiver(onFrame, { limit })
       let handleUnsubscribe: (() => void) | null = null
       let reconnectTimer: ReturnType<typeof setTimeout> | null = null
       let activeAttempt = 0
@@ -120,84 +117,17 @@ function createRuntimeNativeChatTransport(environmentId: string): NativeChatSess
                   return
                 }
                 if (response.ok === false) {
-                  if (!receivedInitial) {
-                    receivedInitial = true
-                    onFrame({
-                      type: 'snapshot',
-                      messages: [],
-                      hasMore: false,
-                      error: toRuntimeNativeChatErrorMessage(new RuntimeRpcCallError(response))
-                    })
+                  if (!frames.receivedInitial) {
+                    frames.fail(() =>
+                      toRuntimeNativeChatErrorMessage(new RuntimeRpcCallError(response))
+                    )
                   } else {
                     handleUnsubscribe?.()
                     scheduleReconnect(attempt)
                   }
                   return
                 }
-                const frame = response.result as {
-                  type?: string
-                  messages?: NativeChatAppendedMessages
-                  hasMore?: boolean
-                  error?: string
-                  lifecycle?: unknown
-                  pending?: boolean
-                }
-                const lifecycle = parseRuntimeNativeChatTurnLifecycle(frame?.lifecycle)
-                // Pending frames stop the spinner without claiming a settled initial transcript.
-                const pending = frame?.pending === true
-                if (
-                  (frame?.type === 'appended' ||
-                    frame?.type === 'snapshot' ||
-                    frame?.type === 'replacement') &&
-                  Array.isArray(frame.messages)
-                ) {
-                  if (!receivedInitial) {
-                    if (!pending) {
-                      receivedInitial = true
-                    }
-                    onFrame({
-                      type: 'snapshot',
-                      messages: frame.messages,
-                      hasMore: frame.hasMore ?? frame.messages.length >= (limit ?? 300),
-                      ...(frame.error ? { error: frame.error } : {}),
-                      ...(lifecycle ? { lifecycle } : {}),
-                      ...(pending ? { pending: true } : {})
-                    })
-                  } else if (frame.type === 'snapshot') {
-                    onFrame({
-                      type: 'snapshot',
-                      messages: frame.messages,
-                      hasMore: frame.hasMore ?? false,
-                      ...(frame.error ? { error: frame.error } : {}),
-                      ...(lifecycle ? { lifecycle } : {}),
-                      ...(pending ? { pending: true } : {})
-                    })
-                  } else {
-                    onFrame(
-                      frame.type === 'replacement'
-                        ? {
-                            type: 'replacement',
-                            messages: frame.messages,
-                            hasMore: frame.hasMore ?? false,
-                            ...(lifecycle ? { lifecycle } : {})
-                          }
-                        : {
-                            type: 'appended',
-                            messages: frame.messages,
-                            ...(lifecycle ? { lifecycle } : {})
-                          }
-                    )
-                  }
-                } else if (!receivedInitial) {
-                  // Settle unrecognized successful payloads with an empty snapshot/error so loading cannot remain stuck.
-                  receivedInitial = true
-                  onFrame({
-                    type: 'snapshot',
-                    messages: [],
-                    hasMore: false,
-                    ...(frame?.error ? { error: frame.error } : {})
-                  })
-                }
+                frames.receive(response.result)
               },
               // Teardown also closes the stream; cancelled prevents its reconnect.
               onError: () => scheduleReconnect(attempt),
@@ -217,14 +147,8 @@ function createRuntimeNativeChatTransport(environmentId: string): NativeChatSess
               return
             }
             // Initial failures use the direct-read compatibility message.
-            if (!receivedInitial) {
-              receivedInitial = true
-              onFrame({
-                type: 'snapshot',
-                messages: [],
-                hasMore: false,
-                error: toRuntimeNativeChatErrorMessage(err)
-              })
+            if (!frames.receivedInitial) {
+              frames.fail(() => toRuntimeNativeChatErrorMessage(err))
               return
             }
             // Failed reconnects remain transient; retain backoff retries for live views.

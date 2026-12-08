@@ -68,18 +68,15 @@ export function isFederatedHomeAutoReleaseArmed(
   )
 }
 
-export type FederatedHomeAutoReleaseStoreMethods = {
-  armFederatedHomeAutoRelease: typeof armFederatedHomeAutoRelease
-  endFederatedHomeAutoRelease: typeof endFederatedHomeAutoRelease
-  claimDueFederatedHomeAutoReleases: typeof claimDueFederatedHomeAutoReleases
-  isFederatedHomeAutoReleaseArmed: typeof isFederatedHomeAutoReleaseArmed
+const federatedHomeAutoReleaseStoreMethods = {
+  armFederatedHomeAutoRelease,
+  endFederatedHomeAutoRelease,
+  claimDueFederatedHomeAutoReleases,
+  isFederatedHomeAutoReleaseArmed
 }
 
+export type FederatedHomeAutoReleaseStoreMethods = typeof federatedHomeAutoReleaseStoreMethods
+
 export function attachFederatedHomeAutoReleaseStore(ctor: { prototype: object }): void {
-  Object.assign(ctor.prototype, {
-    armFederatedHomeAutoRelease,
-    endFederatedHomeAutoRelease,
-    claimDueFederatedHomeAutoReleases,
-    isFederatedHomeAutoReleaseArmed
-  })
+  Object.assign(ctor.prototype, federatedHomeAutoReleaseStoreMethods)
 }

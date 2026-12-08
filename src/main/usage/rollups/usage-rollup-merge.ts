@@ -10,6 +10,7 @@ import {
   type UsageMetricFold,
   type UsageSession
 } from './usage-rollup-records'
+import { addUsageTotals } from './usage-token-rollups'
 
 export type UsageRollupMergeOptions<TMetric> = {
   fold: UsageMetricFold<never, TMetric>['fold']
@@ -54,11 +55,7 @@ export function mergeUsageSessions<TMetric extends object>(
       const existingLocation = breakdowns.locations.get(location.locationKey)
       if (existingLocation) {
         existingLocation.eventCount += location.eventCount
-        existingLocation.inputTokens += location.inputTokens
-        existingLocation.cachedInputTokens += location.cachedInputTokens
-        existingLocation.outputTokens += location.outputTokens
-        existingLocation.reasoningOutputTokens += location.reasoningOutputTokens
-        existingLocation.totalTokens += location.totalTokens
+        addUsageTotals(existingLocation, location)
         fold(existingLocation, location)
       } else {
         const copy = { ...location }
@@ -71,11 +68,7 @@ export function mergeUsageSessions<TMetric extends object>(
       const existingModel = breakdowns.models.get(model.modelKey)
       if (existingModel) {
         existingModel.eventCount += model.eventCount
-        existingModel.inputTokens += model.inputTokens
-        existingModel.cachedInputTokens += model.cachedInputTokens
-        existingModel.outputTokens += model.outputTokens
-        existingModel.reasoningOutputTokens += model.reasoningOutputTokens
-        existingModel.totalTokens += model.totalTokens
+        addUsageTotals(existingModel, model)
         fold(existingModel, model)
       } else {
         const copy = { ...model }
@@ -90,11 +83,7 @@ export function mergeUsageSessions<TMetric extends object>(
       )
       if (existingLocationModel) {
         existingLocationModel.eventCount += locationModel.eventCount
-        existingLocationModel.inputTokens += locationModel.inputTokens
-        existingLocationModel.cachedInputTokens += locationModel.cachedInputTokens
-        existingLocationModel.outputTokens += locationModel.outputTokens
-        existingLocationModel.reasoningOutputTokens += locationModel.reasoningOutputTokens
-        existingLocationModel.totalTokens += locationModel.totalTokens
+        addUsageTotals(existingLocationModel, locationModel)
         fold(existingLocationModel, locationModel)
       } else {
         const copy = { ...locationModel }
@@ -121,11 +110,7 @@ export function mergeUsageDailyAggregates<TMetric extends object>(
       continue
     }
     existing.eventCount += aggregate.eventCount
-    existing.inputTokens += aggregate.inputTokens
-    existing.cachedInputTokens += aggregate.cachedInputTokens
-    existing.outputTokens += aggregate.outputTokens
-    existing.reasoningOutputTokens += aggregate.reasoningOutputTokens
-    existing.totalTokens += aggregate.totalTokens
+    addUsageTotals(existing, aggregate)
     fold(existing, aggregate)
   }
 }

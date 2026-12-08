@@ -8,11 +8,7 @@ import {
 } from '@/lib/source-control/review/comments/pr-comment-audience-labels'
 import type { PRCommentAudienceFilter } from '../../../../../shared/source-control/review-comments/pr-comment-audience'
 import type { PRConversationEntry } from '../../../../../shared/source-control/review-comments/pr-conversation-entries'
-import type { GitHubRepositoryIdentity as GitHubOwnerRepo } from '../../../../../shared/github/repositories/repository-identity'
-import type { GitHubPRFile } from '../../../../../shared/github/pull-requests/pull-request-types'
 import type { PRComment } from '../../../../../shared/github/comments/comment-types'
-import type { TaskSourceContext } from '../../../../../shared/work-items/task-source-context'
-import type { MentionOption } from '../page-types'
 import { useTranslate } from '@/i18n/use-translate'
 import { ConversationCommentGroup } from './comment-group'
 import { CommentAudienceFilterLoading, CommentCardsLoading } from './conversation-loading'
@@ -71,8 +67,7 @@ export function ConversationCommentsList({
   onFilterChange,
   onToggleReply,
   onSubmitReply
-}: {
-  itemType: 'issue' | 'pr'
+}: Omit<React.ComponentProps<typeof ConversationCommentGroup>, 'group'> & {
   comments: PRComment[]
   /** Cold read: no details yet. Never shows "No comments yet." before a read confirms it. */
   loadingSkeleton?: boolean
@@ -81,20 +76,7 @@ export function ConversationCommentsList({
   timelineItemsLength: number
   commentFilter: PRCommentAudienceFilter
   commentCounts: Record<PRCommentAudienceFilter, number>
-  repoPath: string | null
-  repoId: string
-  sourceContext?: TaskSourceContext | null
-  prNumber: number
-  prRepo: GitHubOwnerRepo | null
-  files: GitHubPRFile[]
-  headSha: string | undefined
-  baseSha: string | undefined
-  markdownGitHubRepo: { owner: string; repo: string; host?: string } | null
-  mentionOptions: MentionOption[]
-  resolvedReplyingTo: number | null
   onFilterChange: (value: PRCommentAudienceFilter) => void
-  onToggleReply: (commentId: number) => void
-  onSubmitReply: (comment: PRComment, replyBody: string) => Promise<boolean>
 }): React.JSX.Element {
   const t = useTranslate()
   const headingId = useId()

@@ -2,6 +2,7 @@ import type { PullRequestDraftContext } from '../../../shared/source-control/ai/
 import { isSafeGitRefName } from '../../../shared/git/status/git-status-upstream-ref'
 import { isSafeReviewHeadFetchRemote } from '../../../shared/worktree/hosted-review/review-head-tracking-ref'
 import { ReviewDraftContextError } from '../../../shared/source-control/ai/generation/review-draft-context-error'
+import { iterateTextLinesFromEnd } from '../../../shared/text/text-lines'
 import {
   canQueryRemoteBaseRefs,
   getPullRequestRemoteRefState,
@@ -38,7 +39,7 @@ function summarizeGitError(error: unknown): string {
   if (!(error instanceof Error)) {
     return 'Git command failed.'
   }
-  for (const rawLine of iterateGitOutputLinesFromEnd(error.message)) {
+  for (const rawLine of iterateTextLinesFromEnd(error.message)) {
     const line = rawLine.trim()
     if (line.length > 0) {
       return line
@@ -57,27 +58,6 @@ async function requiredExec(execGit: GitExec, args: string[], label: string): Pr
 }
 
 type RemoteBranch = { remote: string; branch: string; ref: string }
-
-function* iterateGitOutputLinesFromEnd(output: string): Generator<string> {
-  let lineEnd = output.length
-  let index = output.length - 1
-
-  while (index >= 0) {
-    const code = output.charCodeAt(index)
-    if (code !== 10 && code !== 13) {
-      index--
-      continue
-    }
-
-    const delimiterStart =
-      code === 10 && index > 0 && output.charCodeAt(index - 1) === 13 ? index - 1 : index
-    yield output.slice(index + 1, lineEnd)
-    lineEnd = delimiterStart
-    index = delimiterStart - 1
-  }
-
-  yield output.slice(0, lineEnd)
-}
 
 function parseRemoteBranch(ref: string, remotes: string[]): RemoteBranch | null {
   const remote = [...remotes]

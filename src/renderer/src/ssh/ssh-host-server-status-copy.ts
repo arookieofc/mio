@@ -134,7 +134,7 @@ function sourceChangedLine(t: Translate = translate): SshHostServerStatusLine {
   }
 }
 
-/** `reason` is main's MiodHostUnavailableReason; an unknown one is shown only as a detail. */
+/** Unknown host-unavailable reasons are shown only as a detail. */
 function unavailableLine(
   reason: string | undefined,
   t: Translate = translate

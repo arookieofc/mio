@@ -12,6 +12,7 @@ import {
 } from '@/components/ui/dialog'
 import { getRelativePathInsideRoot } from '@/lib/path'
 import { useMountedRef } from '@/hooks/useMountedRef'
+import { useCancelAnimationFrame } from '@/hooks/use-cancel-animation-frame'
 import { translate } from '@/i18n/i18n'
 import { useTranslate } from '@/i18n/use-translate'
 import { splitUntitledFileName } from './untitled-file-rename-path'
@@ -46,12 +47,7 @@ export function UntitledFileRenameDialog({
 
   const displayError = externalError ?? error
 
-  const cancelFocusFrame = useCallback(() => {
-    if (focusFrameRef.current !== null) {
-      cancelAnimationFrame(focusFrameRef.current)
-      focusFrameRef.current = null
-    }
-  }, [])
+  const cancelFocusFrame = useCancelAnimationFrame(focusFrameRef)
 
   const setNameInputNode = useCallback(
     (node: HTMLInputElement | null): void => {

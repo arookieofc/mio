@@ -26,39 +26,44 @@ import type {
 
 const EMPTY_NOTICE_REPOS: readonly (readonly [string, Repo])[] = []
 
-export function buildOrderedGroups(args: {
+export type SidebarGroupOrdering = {
   groupBy: WorktreeGroupBy
-  naturalWorktrees: readonly Worktree[]
   repoMap: Map<string, Repo>
   prGroupOf: SidebarPRGroupReader
   workspaceStatuses: readonly WorkspaceStatusDefinition[]
-  projectIndex: ProjectGroupingIndex | null
-  displayRootByIdentity?: ReadonlyMap<string, Worktree>
   placeholderRepoIds: ReadonlySet<string>
   importedWorktreesByRepo: ReadonlyMap<string, ImportedWorktreesCardCandidate>
   newExternalWorktreesInboxByRepo: ReadonlyMap<string, NewExternalWorktreesInboxCandidate>
-  pendingByRepo: ReadonlyMap<string, PendingCreationRef[]>
-  repoOrder: Map<string, number> | undefined
+  repoOrder?: Map<string, number>
   projectOrderBy: ProjectOrderBy
-  folderWorkspaces?: readonly RenderableFolderWorkspace[]
-}): OrderedGroupEntry[] {
-  const {
+}
+
+export function buildOrderedGroups(
+  {
     groupBy,
-    naturalWorktrees,
     repoMap,
     prGroupOf,
     workspaceStatuses,
-    projectIndex,
-    displayRootByIdentity,
     placeholderRepoIds,
     importedWorktreesByRepo,
     newExternalWorktreesInboxByRepo,
-    pendingByRepo,
     repoOrder,
-    projectOrderBy,
+    projectOrderBy
+  }: SidebarGroupOrdering,
+  {
+    naturalWorktrees,
+    projectIndex,
+    displayRootByIdentity,
+    pendingByRepo,
     folderWorkspaces = []
-  } = args
-
+  }: {
+    naturalWorktrees: readonly Worktree[]
+    projectIndex: ProjectGroupingIndex | null
+    displayRootByIdentity?: ReadonlyMap<string, Worktree>
+    pendingByRepo: ReadonlyMap<string, PendingCreationRef[]>
+    folderWorkspaces?: readonly RenderableFolderWorkspace[]
+  }
+): OrderedGroupEntry[] {
   if (groupBy === 'repo') {
     let noticeRepos: readonly (readonly [string, Repo])[] = EMPTY_NOTICE_REPOS
     if (importedWorktreesByRepo.size > 0 || newExternalWorktreesInboxByRepo.size > 0) {

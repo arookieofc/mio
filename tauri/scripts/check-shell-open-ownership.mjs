@@ -1,22 +1,19 @@
 import assert from 'node:assert/strict'
 import { writeFile } from 'node:fs/promises'
-import { join, resolve } from 'node:path'
-import { fileURLToPath } from 'node:url'
-import { assertReadyHidden, connectDevelopmentRenderer } from './hidden-renderer-connection.mjs'
+import { join } from 'node:path'
+import { assertReadyHidden, createDevelopmentRendererProbe } from './hidden-renderer-connection.mjs'
 
 // Live Windows proof for shell open-path ownership parity: SSH and absent
 // owners, relative and missing local paths are refused with Electron's reason
 // vocabulary, remote-host file URIs never resolve, and the existence-batch cap
 // holds — all without opening any OS surface. Positive opens stay covered by
 // unit tests, since revealing or launching would pop OS UI.
-const root = resolve(fileURLToPath(new URL('../..', import.meta.url)))
-const endpoint = process.env.MIO_TAURI_CDP_ENDPOINT ?? 'http://127.0.0.1:9224'
-const connections = new Set()
+const { root, connections, connectRenderer } = createDevelopmentRendererProbe()
 let page
 const call = (method, ...args) =>
   page.evaluate((params) => window.api.shell[params.method](...params.args), { method, args })
 try {
-  page = await connectDevelopmentRenderer(endpoint, connections)
+  page = await connectRenderer()
   await assertReadyHidden(page, root)
   const missing = 'C:\\mio-shell-ownership-probe-missing\\a.txt'
   const notFound = await call('openInFileManager', missing, 'local')

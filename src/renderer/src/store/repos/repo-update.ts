@@ -180,60 +180,24 @@ export function createRepoUpdateActions(
                 ...updatesWithoutClearSentinels
               } = sanitizedUpdates
               mergedRepo = { ...mergedRepo, ...updatesWithoutClearSentinels }
-              if (sourceControlAi === null) {
-                const { sourceControlAi: _sourceControlAi, ...repoWithoutSourceControlAi } =
-                  mergedRepo
-                mergedRepo = repoWithoutSourceControlAi
-              } else if (sourceControlAi !== undefined) {
-                mergedRepo = { ...mergedRepo, sourceControlAi }
-              }
-              if (externalWorktreeVisibility === null) {
-                const { externalWorktreeVisibility: _visibility, ...repoWithoutVisibility } =
-                  mergedRepo
-                mergedRepo = { ...repoWithoutVisibility, externalWorktreeVisibilityLegacy: false }
-              } else if (externalWorktreeVisibility !== undefined) {
-                mergedRepo = { ...mergedRepo, externalWorktreeVisibility }
-              }
-              if (agentWorktreeVisibility === null) {
-                const { agentWorktreeVisibility: _agentVisibility, ...repoWithoutAgentVisibility } =
-                  mergedRepo
-                mergedRepo = repoWithoutAgentVisibility
-              } else if (agentWorktreeVisibility !== undefined) {
-                mergedRepo = { ...mergedRepo, agentWorktreeVisibility }
-              }
-              if (externalWorktreeDiscoverySuppressedAt === null) {
-                const {
-                  externalWorktreeDiscoverySuppressedAt: _suppressedAt,
-                  ...repoWithoutSuppression
-                } = mergedRepo
-                mergedRepo = repoWithoutSuppression
-              } else if (externalWorktreeDiscoverySuppressedAt !== undefined) {
-                mergedRepo = { ...mergedRepo, externalWorktreeDiscoverySuppressedAt }
-              }
-              if (hiddenAt === null) {
-                const { hiddenAt: _hiddenAt, ...repoWithoutHiddenAt } = mergedRepo
-                mergedRepo = repoWithoutHiddenAt
-              } else if (hiddenAt !== undefined) {
-                mergedRepo = { ...mergedRepo, hiddenAt }
-              }
-              if (ghAccount === null) {
-                const { ghAccount: _ghAccount, ...repoWithoutGhAccount } = mergedRepo
-                mergedRepo = repoWithoutGhAccount
-              } else if (ghAccount !== undefined) {
-                mergedRepo = { ...mergedRepo, ghAccount }
-              }
-              if (workspaceCleanupPolicy === null) {
-                const { workspaceCleanupPolicy: _policy, ...repoWithoutCleanupPolicy } = mergedRepo
-                mergedRepo = repoWithoutCleanupPolicy
-              } else if (workspaceCleanupPolicy !== undefined) {
-                mergedRepo = { ...mergedRepo, workspaceCleanupPolicy }
-              }
-              if (browserProfileId === null) {
-                const { browserProfileId: _browserProfileId, ...repoWithoutBrowserProfile } =
-                  mergedRepo
-                mergedRepo = repoWithoutBrowserProfile
-              } else if (browserProfileId !== undefined) {
-                mergedRepo = { ...mergedRepo, browserProfileId }
+              for (const [field, value] of [
+                ['sourceControlAi', sourceControlAi],
+                ['externalWorktreeVisibility', externalWorktreeVisibility],
+                ['agentWorktreeVisibility', agentWorktreeVisibility],
+                ['externalWorktreeDiscoverySuppressedAt', externalWorktreeDiscoverySuppressedAt],
+                ['hiddenAt', hiddenAt],
+                ['ghAccount', ghAccount],
+                ['workspaceCleanupPolicy', workspaceCleanupPolicy],
+                ['browserProfileId', browserProfileId]
+              ] as const) {
+                if (value === null) {
+                  delete mergedRepo[field]
+                  if (field === 'externalWorktreeVisibility') {
+                    mergedRepo.externalWorktreeVisibilityLegacy = false
+                  }
+                } else if (value !== undefined) {
+                  mergedRepo = { ...mergedRepo, [field]: value }
+                }
               }
               return s.githubSourceCollections?.adopt(mergedRepo) ?? mergedRepo
             })

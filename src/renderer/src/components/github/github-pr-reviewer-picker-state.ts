@@ -1,10 +1,56 @@
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useMemo, useState, type KeyboardEvent } from 'react'
 import type { GitHubAssignableUser } from '../../../../shared/github/pull-requests/pull-request-types'
 import type { GitHubWorkItem } from '../../../../shared/github/work-items/work-item-types'
 import {
   filterGitHubPRReviewerCandidates,
   getGitHubPRReviewerQueryState
 } from './github-pr-reviewer-candidate-filter'
+
+export function handleGitHubPRReviewerPickerKeyDown(
+  event: KeyboardEvent<HTMLInputElement>,
+  {
+    actionableReviewerRows,
+    activeReviewerIndex,
+    handleRequestReview,
+    handleReviewerPickerOpenChange,
+    requestReviewer,
+    setActiveReviewerIndex
+  }: {
+    actionableReviewerRows: readonly GitHubAssignableUser[]
+    activeReviewerIndex: number
+    handleRequestReview: (requestedLogins?: string[]) => Promise<void>
+    handleReviewerPickerOpenChange: (nextOpen: boolean) => void
+    requestReviewer: (reviewer: GitHubAssignableUser) => Promise<void>
+    setActiveReviewerIndex: (nextIndex: number | ((current: number) => number)) => void
+  }
+): void {
+  if (event.key === 'ArrowDown' && actionableReviewerRows.length > 0) {
+    event.preventDefault()
+    setActiveReviewerIndex((current) => (current + 1) % actionableReviewerRows.length)
+    return
+  }
+  if (event.key === 'ArrowUp' && actionableReviewerRows.length > 0) {
+    event.preventDefault()
+    setActiveReviewerIndex(
+      (current) => (current - 1 + actionableReviewerRows.length) % actionableReviewerRows.length
+    )
+    return
+  }
+  if (event.key === 'Enter') {
+    event.preventDefault()
+    const activeReviewer = actionableReviewerRows[activeReviewerIndex]
+    if (activeReviewer) {
+      void requestReviewer(activeReviewer)
+      return
+    }
+    void handleRequestReview()
+    return
+  }
+  if (event.key === 'Escape') {
+    event.preventDefault()
+    handleReviewerPickerOpenChange(false)
+  }
+}
 
 export function useGitHubPRReviewerDraft(item: GitHubWorkItem) {
   const [open, setOpen] = useState(false)

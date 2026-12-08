@@ -1,5 +1,14 @@
 import { AgentStatusProjectionState } from './agent-status-projection-state'
 
+function copyMapEntries<Key, Value>(
+  source: ReadonlyMap<Key, Value>,
+  target: Map<Key, Value>
+): void {
+  for (const [key, value] of source) {
+    target.set(key, value)
+  }
+}
+
 export function captureProjectionState(
   data: AgentStatusProjectionState
 ): AgentStatusProjectionState {
@@ -22,9 +31,7 @@ export function captureProjectionState(
   for (const [tabId, bucket] of data.terminalTypes) {
     captured.terminalTypes.set(tabId, { leaves: new Map(bucket.leaves), output: bucket.output })
   }
-  for (const [key, tab] of data.represented) {
-    captured.represented.set(key, tab)
-  }
+  copyMapEntries(data.represented, captured.represented)
   captured.nextRank = data.nextRank
   captured.nextRowRevision = data.nextRowRevision
   captured.freshEvidence = data.freshEvidence
@@ -32,69 +39,27 @@ export function captureProjectionState(
   captured.deadCandidates = data.deadCandidates.capture()
   captured.freshCandidates = data.freshCandidates.capture()
   captured.candidateExpiries = data.candidateExpiries.capture()
-  for (const [key, value] of data.orphanOwners) {
-    captured.orphanOwners.set(key, value)
-  }
-  for (const [key, value] of data.handleByKey) {
-    captured.handleByKey.set(key, value)
-  }
-  for (const [key, value] of data.acceptedTabByKey) {
-    captured.acceptedTabByKey.set(key, value)
-  }
-  for (const [key, value] of data.countedRows) {
-    captured.countedRows.set(key, value)
-  }
-  for (const [key, value] of data.countsByWorktree) {
-    captured.countsByWorktree.set(key, value)
-  }
-  for (const [key, value] of data.mobileOwners) {
-    captured.mobileOwners.set(key, value)
-  }
-  for (const [key, value] of data.mobileOutputs) {
-    captured.mobileOutputs.set(key, value)
-  }
-  for (const [key, value] of data.tabs) {
-    captured.tabs.set(key, value)
-  }
-  for (const [key, value] of data.tabWorktrees) {
-    captured.tabWorktrees.set(key, value)
-  }
-  for (const [key, value] of data.rows) {
-    captured.rows.set(key, value)
-  }
-  for (const [key, value] of data.rowsForSource) {
-    captured.rowsForSource.set(key, value)
-  }
-  for (const [key, value] of data.ownerForSource) {
-    captured.ownerForSource.set(key, value)
-  }
-  for (const [key, value] of data.fallbackRows) {
-    captured.fallbackRows.set(key, value)
-  }
-  for (const [key, value] of data.unsupportedRows) {
-    captured.unsupportedRows.set(key, value)
-  }
-  for (const [key, value] of data.contributions) {
-    captured.contributions.set(key, value)
-  }
-  for (const [key, value] of data.suppressed) {
-    captured.suppressed.set(key, value)
-  }
-  for (const [key, value] of data.suppressionsBySource) {
-    captured.suppressionsBySource.set(key, value)
-  }
-  for (const [key, value] of data.ranks) {
-    captured.ranks.set(key, value)
-  }
-  for (const [key, value] of data.candidates) {
-    captured.candidates.set(key, value)
-  }
-  for (const [key, value] of data.icons) {
-    captured.icons.set(key, value)
-  }
-  for (const [key, value] of data.fullRows) {
-    captured.fullRows.set(key, value)
-  }
+  copyMapEntries(data.orphanOwners, captured.orphanOwners)
+  copyMapEntries(data.handleByKey, captured.handleByKey)
+  copyMapEntries(data.acceptedTabByKey, captured.acceptedTabByKey)
+  copyMapEntries(data.countedRows, captured.countedRows)
+  copyMapEntries(data.countsByWorktree, captured.countsByWorktree)
+  copyMapEntries(data.mobileOwners, captured.mobileOwners)
+  copyMapEntries(data.mobileOutputs, captured.mobileOutputs)
+  copyMapEntries(data.tabs, captured.tabs)
+  copyMapEntries(data.tabWorktrees, captured.tabWorktrees)
+  copyMapEntries(data.rows, captured.rows)
+  copyMapEntries(data.rowsForSource, captured.rowsForSource)
+  copyMapEntries(data.ownerForSource, captured.ownerForSource)
+  copyMapEntries(data.fallbackRows, captured.fallbackRows)
+  copyMapEntries(data.unsupportedRows, captured.unsupportedRows)
+  copyMapEntries(data.contributions, captured.contributions)
+  copyMapEntries(data.suppressed, captured.suppressed)
+  copyMapEntries(data.suppressionsBySource, captured.suppressionsBySource)
+  copyMapEntries(data.ranks, captured.ranks)
+  copyMapEntries(data.candidates, captured.candidates)
+  copyMapEntries(data.icons, captured.icons)
+  copyMapEntries(data.fullRows, captured.fullRows)
   for (const field of [
     'orphansByOwner',
     'acceptedByTab',

@@ -1,5 +1,5 @@
 import { githubBodyImageUrls, removeFailedGitHubBodyHtml } from '../attachments/body-image-urls'
-import { assertPositiveInt, validateSlugArgs } from './project-argument-validation'
+import { validateRepoNumberArgs } from './project-argument-validation'
 import { projectGhExecOptions } from './project-host-execution'
 import { runGraphql } from './project-graphql'
 import { normalizePRCheckHeadSha } from '../../../shared/github/checks/pr-check-head'
@@ -50,13 +50,9 @@ type RawWorkItemDetailsResponse = {
 export async function getWorkItemDetailsBySlug(
   args: ProjectWorkItemDetailsBySlugArgs
 ): Promise<ProjectWorkItemDetailsBySlugResult> {
-  const validation = validateSlugArgs(args.owner, args.repo)
+  const validation = validateRepoNumberArgs(args, 'number')
   if (!validation.ok) {
     return validation
-  }
-  const number = assertPositiveInt(args.number, 'number')
-  if (!number.ok) {
-    return { ok: false, error: number.error }
   }
   if (args.type !== 'issue' && args.type !== 'pr') {
     return {

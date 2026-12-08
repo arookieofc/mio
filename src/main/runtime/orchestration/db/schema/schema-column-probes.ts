@@ -122,18 +122,15 @@ export function messagesTypeCheckAllowsQuestion(this: OrchestrationDb): boolean 
   return !!row && row.sql.includes("'question'")
 }
 
-export type SchemaColumnProbesMethods = {
-  hasColumn: typeof hasColumn
-  createMailboxDeliveryIndexesIfPossible: typeof createMailboxDeliveryIndexesIfPossible
-  messagesTypeCheckAllowsHeartbeat: typeof messagesTypeCheckAllowsHeartbeat
-  messagesTypeCheckAllowsQuestion: typeof messagesTypeCheckAllowsQuestion
+const schemaColumnProbesMethods = {
+  hasColumn,
+  createMailboxDeliveryIndexesIfPossible,
+  messagesTypeCheckAllowsHeartbeat,
+  messagesTypeCheckAllowsQuestion
 }
 
+export type SchemaColumnProbesMethods = typeof schemaColumnProbesMethods
+
 export function attachSchemaColumnProbes(ctor: { prototype: object }): void {
-  Object.assign(ctor.prototype, {
-    hasColumn,
-    createMailboxDeliveryIndexesIfPossible,
-    messagesTypeCheckAllowsHeartbeat,
-    messagesTypeCheckAllowsQuestion
-  })
+  Object.assign(ctor.prototype, schemaColumnProbesMethods)
 }

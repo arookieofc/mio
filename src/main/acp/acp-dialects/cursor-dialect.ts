@@ -1,9 +1,6 @@
 import { z } from 'zod'
 import { lazyZodSchema } from '../../../shared/schema/lazy-zod-schema'
-import {
-  isValidAgentSessionQuestionAnswers,
-  legacyAgentSessionQuestionAnswers
-} from '../../../shared/agent-session/requests/prompts/agent-session-question-answer'
+import { acpQuestionGroup, requireAcpQuestionAnswers } from '../requests/acp-question-presentation'
 import type { ToolCallUpdate } from '../generated/acp-protocol.generated'
 import { readAcpPermissionRequest } from '../protocol/acp-permission-requests'
 import { AcpRpcError } from '../transport/acp-errors'
@@ -56,26 +53,14 @@ function questionRequest(params: unknown): AcpRequestPresentation {
     multiSelect: question.allowMultiple ?? false,
     options: question.options
   }))
-  const body = {
-    kind: 'question' as const,
-    question: questions[0]!.question,
-    options: questions[0]!.options,
-    questions,
-    resolution: pendingAcpResolution
-  }
+  const body = acpQuestionGroup(questions)
   return {
     body,
     reply: (response) => {
       if (response === null) {
         return { outcome: { outcome: 'cancelled' } }
       }
-      const answers =
-        response.kind === 'answers'
-          ? response.answers
-          : legacyAgentSessionQuestionAnswers(body, response.optionId)
-      if (!answers || !isValidAgentSessionQuestionAnswers(questions, answers)) {
-        throw new AcpRpcError(-32602, 'Question answer must answer every offered question')
-      }
+      const answers = requireAcpQuestionAnswers(body, questions, response)
       return {
         outcome: {
           outcome: 'answered',

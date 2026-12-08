@@ -49,29 +49,13 @@ type EventContext = KeyboardHandlersDeps & {
 
 export function createTerminalKeyboardEventHandlers(context: EventContext) {
   const {
-    tabId,
-    worktreeId,
     isMac,
     isWindows,
     shortcutPlatform,
     keyboardScopeRef,
     managerRef,
-    paneTransportsRef,
-    paneCwdRef,
-    fallbackCwd,
-    expandedPaneIdRef,
-    setExpandedPane,
-    restoreExpandedLayout,
-    refreshPaneSizes,
-    persistLayoutSnapshot,
-    toggleExpandPane,
-    setSearchOpen,
     focusSearchInput,
     onSearchSelectedText,
-    onRequestClosePane,
-    onClearPaneScrollback,
-    onSetTitle,
-    onClearPaneTitle,
     searchOpenRef,
     searchStateRef,
     paneKittyKeyboardModesRef,
@@ -87,8 +71,7 @@ export function createTerminalKeyboardEventHandlers(context: EventContext) {
     deferredNewlineSender,
     deferredChordSender,
     modifiedEnterChordOwner,
-    observedEnterKeydownTimeStamps,
-    getKeyboardSplitTelemetrySource
+    observedEnterKeydownTimeStamps
   } = context
 
   const onKeyDown = (e: KeyboardEvent): void => {
@@ -289,29 +272,9 @@ export function createTerminalKeyboardEventHandlers(context: EventContext) {
       return
     }
 
-    dispatchTerminalShortcutAction(action, e, manager, {
-      tabId,
-      worktreeId,
-      fallbackCwd,
-      expandedPaneIdRef,
-      setExpandedPane,
-      restoreExpandedLayout,
-      refreshPaneSizes,
-      persistLayoutSnapshot,
-      toggleExpandPane,
-      setSearchOpen,
-      focusSearchInput,
-      searchOpenRef,
-      onRequestClosePane,
-      onClearPaneScrollback,
-      onSetTitle,
-      onClearPaneTitle,
-      paneTransportsRef,
-      paneCwdRef,
-      managerRef,
-      getKeyboardSplitTelemetrySource,
-      armNativeOnlyShortcut: (event) => nativeOnlyShortcutTracker.armKeyDown(event)
-    })
+    dispatchTerminalShortcutAction(action, e, manager, context, (event) =>
+      nativeOnlyShortcutTracker.armKeyDown(event)
+    )
   }
 
   const { onKeyUp, onNativeOnlyShortcutCompanion, onNativeOnlyBeforeInput, onNativeOnlyBlur } =

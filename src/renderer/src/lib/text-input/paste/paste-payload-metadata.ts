@@ -14,22 +14,21 @@ export type PastePayloadMetadata = {
 
 export const PASTE_PAYLOAD_METADATA_YIELD_CODE_UNITS = 256 * 1024
 
-export function measurePastePayloadMetadata(
+function scanPastePayloadMetadata(
   text: string,
-  options: { stopAfterBytes?: number } = {}
-): PastePayloadMetadata {
-  if (!text) {
-    return createEmptyPastePayloadMetadata()
-  }
-
-  const stopAfterBytes = options.stopAfterBytes
-  let byteLength = 0
-  let hasControlSequences = false
-  let lineEndingByteLength = 0
-  let lineCount = 1
-  let previousWasCarriageReturn = false
-
-  for (let index = 0; index < text.length; index += 1) {
+  stopAfterBytes: number | undefined,
+  result: PastePayloadMetadata,
+  startIndex = 0,
+  yieldAt = Infinity
+): number | null {
+  let { byteLength, hasControlSequences, lineEndingByteLength, lineCount } = result
+  const byteLimit = Number.isFinite(stopAfterBytes) ? (stopAfterBytes ?? 0) : Infinity
+  let previousWasCarriageReturn = text.charCodeAt(startIndex - 1) === 0x0d
+  const endIndex = Number.isNaN(yieldAt)
+    ? text.length
+    : Math.min(text.length, Math.ceil(yieldAt) + 1)
+  let index = startIndex
+  for (; index < endIndex; index += 1) {
     const codePoint = readUtf8CodePointAt(text, index)
     byteLength += getUtf8ByteLengthForCodePoint(codePoint)
     hasControlSequences ||= isPasteControlSequenceCodePoint(codePoint)
@@ -46,21 +45,31 @@ export function measurePastePayloadMetadata(
       }
       previousWasCarriageReturn = false
     }
-    if (Number.isFinite(stopAfterBytes) && byteLength > (stopAfterBytes ?? 0)) {
-      return {
-        byteLength,
-        exceededLimit: true,
-        hasControlSequences,
-        lineEndingByteLength,
-        lineCount
-      }
+    if (byteLength > byteLimit) {
+      result.exceededLimit = true
+      break
     }
     if (codePoint > 0xffff) {
       index += 1
     }
   }
 
-  return { byteLength, exceededLimit: false, hasControlSequences, lineEndingByteLength, lineCount }
+  result.byteLength = byteLength
+  result.hasControlSequences = hasControlSequences
+  result.lineEndingByteLength = lineEndingByteLength
+  result.lineCount = lineCount
+  return !result.exceededLimit && index - 1 >= yieldAt ? index : null
+}
+
+export function measurePastePayloadMetadata(
+  text: string,
+  options: { stopAfterBytes?: number } = {}
+): PastePayloadMetadata {
+  const result = createPastePayloadMetadata(text)
+  if (text) {
+    scanPastePayloadMetadata(text, options.stopAfterBytes, result)
+  }
+  return result
 }
 
 export async function measurePastePayloadMetadataWithYield(
@@ -72,7 +81,7 @@ export async function measurePastePayloadMetadataWithYield(
   } = {}
 ): Promise<PastePayloadMetadata> {
   if (!text) {
-    return createEmptyPastePayloadMetadata()
+    return createPastePayloadMetadata(text)
   }
 
   const stopAfterBytes = options.stopAfterBytes
@@ -81,58 +90,28 @@ export async function measurePastePayloadMetadataWithYield(
     options.yieldAfterCodeUnits ?? PASTE_PAYLOAD_METADATA_YIELD_CODE_UNITS
   )
   const yieldBetweenBatches = options.yieldToEventLoop ?? yieldToEventLoop
-  let nextYieldAt = yieldAfterCodeUnits
-  let byteLength = 0
-  let hasControlSequences = false
-  let lineEndingByteLength = 0
-  let lineCount = 1
-  let previousWasCarriageReturn = false
-
-  for (let index = 0; index < text.length; index += 1) {
-    const codePoint = readUtf8CodePointAt(text, index)
-    byteLength += getUtf8ByteLengthForCodePoint(codePoint)
-    hasControlSequences ||= isPasteControlSequenceCodePoint(codePoint)
-    if (codePoint === 0x0d) {
-      lineCount += 1
-      lineEndingByteLength += 1
-      previousWasCarriageReturn = true
-    } else {
-      if (codePoint === 0x0a) {
-        lineEndingByteLength += 1
-        if (!previousWasCarriageReturn) {
-          lineCount += 1
-        }
-      }
-      previousWasCarriageReturn = false
-    }
-    if (Number.isFinite(stopAfterBytes) && byteLength > (stopAfterBytes ?? 0)) {
-      return {
-        byteLength,
-        exceededLimit: true,
-        hasControlSequences,
-        lineEndingByteLength,
-        lineCount
-      }
-    }
-    if (codePoint > 0xffff) {
-      index += 1
-    }
-    if (index >= nextYieldAt) {
-      await yieldBetweenBatches()
-      nextYieldAt = index + yieldAfterCodeUnits
-    }
+  const result = createPastePayloadMetadata(text)
+  let index = scanPastePayloadMetadata(text, stopAfterBytes, result, 0, yieldAfterCodeUnits)
+  while (index !== null) {
+    await yieldBetweenBatches()
+    index = scanPastePayloadMetadata(
+      text,
+      stopAfterBytes,
+      result,
+      index,
+      index - 1 + yieldAfterCodeUnits
+    )
   }
-
-  return { byteLength, exceededLimit: false, hasControlSequences, lineEndingByteLength, lineCount }
+  return result
 }
 
-function createEmptyPastePayloadMetadata(): PastePayloadMetadata {
+function createPastePayloadMetadata(text: string): PastePayloadMetadata {
   return {
     byteLength: 0,
     exceededLimit: false,
     hasControlSequences: false,
     lineEndingByteLength: 0,
-    lineCount: 0
+    lineCount: text ? 1 : 0
   }
 }
 

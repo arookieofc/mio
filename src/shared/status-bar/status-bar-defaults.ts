@@ -1,22 +1,7 @@
 import type { PersistedUIState } from '../mio-profiles/persisted-ui-state-types'
-import type { StatusBarItem } from '../ui-chrome/ui-chrome-types'
+import { STATUS_BAR_ITEM_IDS, type StatusBarItem } from './status-bar-items'
 
-export const DEFAULT_STATUS_BAR_ITEMS: StatusBarItem[] = [
-  'claude',
-  'codex',
-  'antigravity',
-  'opencode-go',
-  'kimi',
-  'minimax',
-  'grok',
-  'cursor',
-  'zcode',
-  'muse',
-  'ssh',
-  'resource-usage',
-  'ports',
-  'git-blame'
-]
+export const DEFAULT_STATUS_BAR_ITEMS: StatusBarItem[] = [...STATUS_BAR_ITEM_IDS]
 
 /** One-time additions for profiles saved before the item joined the default list. */
 const DEFAULT_ON_STATUS_BAR_ITEMS = [

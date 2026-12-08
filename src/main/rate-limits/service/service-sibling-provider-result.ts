@@ -13,19 +13,26 @@ export function settleSiblingProviderFetch(
   )
 }
 
-export function settleSiblingProviderResult(
+export function resolveProviderFetchResult(
   provider: ProviderRateLimits['provider'],
   settled: SettledProviderResult
 ): ProviderRateLimits {
-  if (settled.status === 'fulfilled') {
-    return settled.value
-  }
+  return settled.status === 'fulfilled'
+    ? settled.value
+    : providerFetchError(provider, settled.reason)
+}
+
+export function providerFetchError(
+  provider: ProviderRateLimits['provider'],
+  reason: unknown
+): ProviderRateLimits {
   return {
     provider,
     session: null,
     weekly: null,
+    ...(provider === 'opencode-go' ? { monthly: null } : {}),
     updatedAt: Date.now(),
-    error: settled.reason instanceof Error ? settled.reason.message : 'Unknown error',
+    error: reason instanceof Error ? reason.message : 'Unknown error',
     status: 'error'
   }
 }

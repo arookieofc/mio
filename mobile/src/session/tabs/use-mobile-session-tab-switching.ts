@@ -106,48 +106,26 @@ export function useMobileSessionTabSwitching(scope: MobileSessionKeyboardStateMo
       if (isCachedActiveDocumentRetap(tab, activeSessionTabId, { markdownDocs, fileDocs })) {
         return
       }
-      if (tab.type === 'terminal') {
-        if (typeof tab.terminal === 'string') {
-          if (
-            tab.id === activeSessionTabId &&
-            tab.terminal === activeHandleRef.current &&
-            (terminalUnsubsRef.current.has(tab.terminal) ||
-              subscribingHandlesRef.current.has(tab.terminal))
-          ) {
-            return
-          }
-          switchTab(tab.terminal)
+      if (tab.type === 'terminal' && typeof tab.terminal === 'string') {
+        if (
+          tab.id === activeSessionTabId &&
+          tab.terminal === activeHandleRef.current &&
+          (terminalUnsubsRef.current.has(tab.terminal) ||
+            subscribingHandlesRef.current.has(tab.terminal))
+        ) {
           return
         }
-        terminalDiagnosticsRef.current.tabSwitch('terminal', tab.id, true)
-        triggerSelection()
-        pendingSelectionRef.current = { kind: 'tab', tabId: tab.id }
-        activeSessionTabTypeRef.current = 'terminal'
-        setActiveSessionTabId(tab.id)
-        const prev = activeHandleRef.current
-        if (prev) {
-          if (!keepsTerminalPaneVisible(prev, visibleTerminalHandlesRef?.current)) {
-            unsubscribeTerminal(prev)
-          }
-        }
-        activeHandleRef.current = null
-        setActiveHandle(null)
-        if (client && options?.activate !== false) {
-          void activateMobileSessionTab(client, {
-            worktree: `id:${worktreeId}`,
-            tabId: tab.id,
-            notifyClients: false,
-            navigation: 'caller',
-            intent: 'user'
-          })
-            .then(reportActivation)
-            .catch(() => {})
-        }
+        switchTab(tab.terminal)
         return
       }
 
-      triggerSelection()
-      terminalDiagnosticsRef.current.tabSwitch(tab.type, tab.id, false)
+      if (tab.type === 'terminal') {
+        terminalDiagnosticsRef.current.tabSwitch('terminal', tab.id, true)
+        triggerSelection()
+      } else {
+        triggerSelection()
+        terminalDiagnosticsRef.current.tabSwitch(tab.type, tab.id, false)
+      }
       pendingSelectionRef.current = { kind: 'tab', tabId: tab.id }
       activeSessionTabTypeRef.current = tab.type
       setActiveSessionTabId(tab.id)
@@ -170,14 +148,11 @@ export function useMobileSessionTabSwitching(scope: MobileSessionKeyboardStateMo
           .then(reportActivation)
           .catch(() => {})
       }
-      if (tab.type === 'browser') {
+      if (tab.type === 'terminal' || tab.type === 'browser' || tab.type === 'agent-session') {
         return
       }
       if (tab.type === 'file') {
         void readFileTab(tab)
-        return
-      }
-      if (tab.type === 'agent-session') {
         return
       }
       const cached = markdownDocs.get(tab.id)

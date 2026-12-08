@@ -1,7 +1,7 @@
 import { useConfirmationDialog } from '@/components/dismiss/confirmation/confirmation-dialog-context'
 import { editorTabWorkspace } from '@/store/slices/editor/tabs/workspace-editor-files'
 import { ContextMenu, ContextMenuTrigger } from '@/components/ui/context-menu'
-import React, { useCallback, useEffect, useRef, useState } from 'react'
+import React, { useCallback, useRef, useState } from 'react'
 import { useLatchedOpen } from '@/app-shell/root-surfaces/use-latched-open'
 import { useSortable } from '@dnd-kit/sortable'
 import { Eye, ShieldAlert } from 'lucide-react'
@@ -21,7 +21,11 @@ import { STATUS_COLORS } from '../../../lib/source-control/paths/git-path-decora
 import { STATUS_LABELS } from '../../../../../shared/git/status/git-status-labels'
 import { getUntitledFileRoot } from '@/components/editor/panel/untitled-rename/untitled-file-rename-path'
 import { preventMiddleButtonDefault } from '../strip/middle-button-default-guard'
-import { CLOSE_ALL_CONTEXT_MENUS_EVENT } from '@/lib/overlay-interaction/close-all-context-menus'
+import {
+  CLOSE_ALL_CONTEXT_MENUS_EVENT,
+  useCloseAllContextMenus,
+  useDismissContextMenuOnBlur
+} from '@/lib/overlay-interaction/close-all-context-menus'
 import {
   ACTIVE_TAB_INDICATOR_CLASSES,
   getDropIndicatorClasses,
@@ -201,21 +205,8 @@ export default function EditorFileTab({
       ? { '--tab-status-mixed-ink': `var(--tab-decoration-${tabStatus}, ${tabStatusColor})` }
       : undefined
 
-  useEffect(() => {
-    const closeMenu = (): void => setMenuOpen(false)
-    window.addEventListener(CLOSE_ALL_CONTEXT_MENUS_EVENT, closeMenu)
-    return () => window.removeEventListener(CLOSE_ALL_CONTEXT_MENUS_EVENT, closeMenu)
-  }, [])
-
-  // Webview clicks bypass renderer pointerdown, so window blur dismisses menus Radix cannot detect as outside clicks.
-  useEffect(() => {
-    if (!menuOpen) {
-      return
-    }
-    const dismiss = (): void => setMenuOpen(false)
-    window.addEventListener('blur', dismiss)
-    return () => window.removeEventListener('blur', dismiss)
-  }, [menuOpen])
+  useCloseAllContextMenus(setMenuOpen)
+  useDismissContextMenuOnBlur(setMenuOpen, menuOpen)
 
   const dragListeners = isRenaming ? undefined : listeners
   const { onPointerDown, retirePendingActivation } = useTabStripPointerActivation({

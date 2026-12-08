@@ -36,23 +36,8 @@ export function useFloatingTerminalPanelMaximize({
   lastPersistedBoundsRef,
   open
 }: FloatingTerminalPanelMaximizeInput) {
-  const toggleMaximized = useCallback(() => {
+  const maximizePanel = useCallback(() => {
     if (maximized) {
-      const restoredState = restoreBoundsRef.current ?? {
-        committedBounds: committedBoundsRef.current,
-        renderedBounds: resolveFloatingTerminalPanelCommittedBounds(committedBoundsRef.current),
-        source: boundsSourceRef.current
-      }
-      restoreBoundsRef.current = null
-      boundsSourceRef.current = restoredState.source
-      committedBoundsRef.current = restoredState.committedBounds
-      const restoredBounds = shouldReconcileFloatingTerminalPanelBounds(restoredState.source)
-        ? resolveFloatingTerminalPanelBounds(restoredState.committedBounds, restoredState.source)
-        : restoredState.renderedBounds
-      stagedBoundsRef.current = null
-      setBounds(restoredBounds)
-      setMaximized(false)
-      persistFloatingTerminalPanelMaximized(false)
       return
     }
     restoreBoundsRef.current = {
@@ -75,23 +60,30 @@ export function useFloatingTerminalPanelMaximize({
     stagedBoundsRef
   ])
 
-  const maximizePanel = useCallback(() => {
+  const toggleMaximized = useCallback(() => {
     if (maximized) {
+      const restoredState = restoreBoundsRef.current ?? {
+        committedBounds: committedBoundsRef.current,
+        renderedBounds: resolveFloatingTerminalPanelCommittedBounds(committedBoundsRef.current),
+        source: boundsSourceRef.current
+      }
+      restoreBoundsRef.current = null
+      boundsSourceRef.current = restoredState.source
+      committedBoundsRef.current = restoredState.committedBounds
+      const restoredBounds = shouldReconcileFloatingTerminalPanelBounds(restoredState.source)
+        ? resolveFloatingTerminalPanelBounds(restoredState.committedBounds, restoredState.source)
+        : restoredState.renderedBounds
+      stagedBoundsRef.current = null
+      setBounds(restoredBounds)
+      setMaximized(false)
+      persistFloatingTerminalPanelMaximized(false)
       return
     }
-    restoreBoundsRef.current = {
-      committedBounds: committedBoundsRef.current,
-      renderedBounds: bounds,
-      source: boundsSourceRef.current
-    }
-    stagedBoundsRef.current = null
-    setBounds(getMaximizedFloatingTerminalBounds())
-    setMaximized(true)
-    persistFloatingTerminalPanelMaximized(true)
+    maximizePanel()
   }, [
-    bounds,
     boundsSourceRef,
     committedBoundsRef,
+    maximizePanel,
     maximized,
     restoreBoundsRef,
     setBounds,

@@ -1,25 +1,16 @@
 import React, { useCallback, useState } from 'react'
 import { LoaderCircle, Send } from 'lucide-react'
-import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
-import { useMountedRef } from '@/hooks/useMountedRef'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { cn } from '@/lib/class-names'
 import { GitHubMarkdownComposer } from '@/components/github/GitHubMarkdownComposer'
 import { githubCommentImageUploadAddress } from '@/components/github/github-comment-image-upload-address'
-import { useGitHubImagePending } from '@/components/github/use-github-image-uploads'
-import {
-  getCommentBodySubmitState,
-  hasBoundedCommentBodyText
-} from '@/lib/source-control/review/comments/comment-body-submit-state'
-import { addIssueCommentForRepo } from '@/components/github/github-work-item-comment-mutations'
+import { useGitHubCommentSubmission } from '@/components/github/use-github-comment-submission'
 import type { PRComment } from '../../../../../shared/github/comments/comment-types'
 import type { GitHubRepositoryIdentity as GitHubOwnerRepo } from '../../../../../shared/github/repositories/repository-identity'
 import { isDefaultGitHubHost } from '../../../../../shared/github/repositories/repository-identity-key'
 import type { TaskSourceContext } from '../../../../../shared/work-items/task-source-context'
-import { translate } from '@/i18n/i18n'
 import { useTranslate } from '@/i18n/use-translate'
-import { codeHostErrorText } from '@/lib/source-control/remote/code-host-error-copy'
 
 export function GHCommentComposer({
   className,
@@ -41,83 +32,20 @@ export function GHCommentComposer({
   onCommentAdded: (comment: PRComment) => void
 }): React.JSX.Element {
   const t = useTranslate()
-  const [body, setBody] = useState('')
   const [draftVersion, setDraftVersion] = useState(0)
-  const [submitting, setSubmitting] = useState(false)
-  const images = useGitHubImagePending()
-  const mountedRef = useMountedRef()
-
-  const handleSubmit = useCallback(async () => {
-    if (submitting || images.pendingRef.current) {
-      return
-    }
-    const bodyState = getCommentBodySubmitState(body)
-    if (bodyState.status === 'empty') {
-      return
-    }
-    if (bodyState.status === 'too-large-leading-whitespace') {
-      toast.error(
-        translate(
-          'auto.components.GitHubItemDialog.commentTooLarge',
-          'Comment is too large to submit safely.'
-        )
-      )
-      return
-    }
-    setSubmitting(true)
-    try {
-      const result = await addIssueCommentForRepo({
-        repoPath,
-        repoId: repoId ?? undefined,
-        sourceContext,
-        number: issueNumber,
-        body: bodyState.body,
-        type: itemType,
-        prRepo
-      })
-      if (result.ok) {
-        onCommentAdded(result.comment)
-      }
-      if (!mountedRef.current) {
-        return
-      }
-      if (result.ok) {
-        setBody('')
-        setDraftVersion((version) => version + 1)
-        // Why: use GitHub's returned comment so the optimistic row shows the real login/avatar immediately.
-      } else {
-        toast.error(
-          codeHostErrorText(result) ??
-            translate('auto.components.GitHubItemDialog.082515176a', 'Failed to add comment')
-        )
-      }
-    } catch (err) {
-      if (mountedRef.current) {
-        toast.error(
-          err instanceof Error
-            ? err.message
-            : translate('auto.components.GitHubItemDialog.082515176a', 'Failed to add comment')
-        )
-      }
-    } finally {
-      if (mountedRef.current) {
-        setSubmitting(false)
-      }
-    }
-  }, [
-    body,
-    submitting,
-    images.pendingRef,
-    mountedRef,
-    repoPath,
-    repoId,
-    sourceContext,
-    issueNumber,
-    itemType,
-    prRepo,
-    onCommentAdded
-  ])
-  const canSubmitComment = hasBoundedCommentBodyText(body)
+  const onSubmitted = useCallback(() => setDraftVersion((version) => version + 1), [])
+  const { body, setBody, submitting, images, handleSubmit, canSubmitComment } =
+    useGitHubCommentSubmission({
+      surface: 'issue-dialog',
+      repoPath,
+      repoId,
+      sourceContext,
+      issueNumber,
+      itemType,
+      prRepo,
+      onCommentAdded,
+      onSubmitted
+    })
 
   return (
     <div className={cn('github-issue-comment-composer', className)}>

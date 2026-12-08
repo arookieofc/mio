@@ -15,7 +15,11 @@ import {
 } from './runtime-environment-store-file'
 import { RuntimeEnvironmentStoreError } from './runtime-environment-store-records'
 import { resolveEnvironmentFromStore } from './runtime-environment-store-operations'
-import { findCollidingEnvironmentName } from '../host-catalog/runtime-environment-name-collision'
+import {
+  assertNewManagedEnvironmentAvailable,
+  rebuildManagedRuntimePairing,
+  sameManagedPairing
+} from './runtime-environment-managed-pairing'
 import {
   hasNonWslOwner,
   readWslHostDeployments,
@@ -68,19 +72,7 @@ export function addWslHostEnvironment(
 ): KnownRuntimeEnvironment {
   const offer = parseBridgedPairing(args.pairingCode)
   const known = readEnvironmentStore(userDataPath, { recoverBlankStore: true }).environments
-  if (known.some((entry) => entry.id === args.id)) {
-    throw new RuntimeEnvironmentStoreError(
-      'invalid_argument',
-      `A server with id "${args.id}" already exists.`
-    )
-  }
-  const namesake = findCollidingEnvironmentName(known, args.name)
-  if (namesake) {
-    throw new RuntimeEnvironmentStoreError(
-      'invalid_argument',
-      `A server named "${namesake.name}" already exists.`
-    )
-  }
+  assertNewManagedEnvironmentAvailable(known, args)
   const now = args.now ?? Date.now()
   // No connectionDependency: the overlay treats SSH-dependent environments as conflicting.
   const environment = createEnvironmentFromPairingOffer({
@@ -122,22 +114,9 @@ export function refreshWslHostPairing(
   }
   const store = readPersistedEnvironmentStore(userDataPath)
   const existing = resolveEnvironmentFromStore(store, environmentId)
-  const pairingChanged = !samePairing(getPreferredPairingOffer(existing), offer)
+  const pairingChanged = !sameManagedPairing(getPreferredPairingOffer(existing), offer)
   // Validated before any write, so a refused pairing leaves both files as they were.
-  const next = pairingChanged
-    ? PersistedRuntimeEnvironmentSchema.parse({
-        ...createEnvironmentFromPairingOffer({
-          id: existing.id,
-          name: existing.name,
-          now: existing.createdAt,
-          offer,
-          runtimeId: existing.runtimeId
-        }),
-        updatedAt: now,
-        pairingRevision: Math.max(now, (existing.pairingRevision ?? existing.createdAt) + 1),
-        lastUsedAt: existing.lastUsedAt
-      })
-    : null
+  const next = pairingChanged ? rebuildManagedRuntimePairing(existing, offer, now) : null
   if (next) {
     assertPairingUsesBridge(next, args.localPort)
   }
@@ -233,13 +212,4 @@ export function removeWslHostEnvironment(userDataPath: string, environmentId: st
     })
   }
   writeWslHostDeployment(userDataPath, environmentId, null)
-}
-
-function samePairing(left: PairingOffer, right: PairingOffer): boolean {
-  return (
-    left.endpoint === right.endpoint &&
-    left.deviceToken === right.deviceToken &&
-    left.publicKeyB64 === right.publicKeyB64 &&
-    left.pairedDeviceId === right.pairedDeviceId
-  )
 }

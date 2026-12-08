@@ -1,19 +1,5 @@
-import type { ExecutionHostId } from '../execution-host/execution-host'
-import type { TaskSourceContext } from '../work-items/task-source-context'
-import type { EphemeralVmCheckoutMode } from '../workspace-setup/mio-yaml-hook-types'
-import type {
-  AutomationWorkspaceProvenance,
-  CliWorkspaceProvenance,
-  GitPushTarget,
-  WorkspaceCreatorProvenance,
-  WorkspaceLinkedItem,
-  WorkspaceAttachment,
-  WorkspaceStatus
-} from './types'
-import type { TuiAgent } from '../agent-launch/catalog/tui-agent'
+import type { WorktreeMetadataFields } from './types'
 import type { MioWorkspaceLayout } from './paths/mio-workspace-layout'
-import type { DiffComment, MobileDiffReviewState } from '../file-review/diff-comment-types'
-import type { SmartTier } from '../sidebar-list/sorting/sort-stamps'
 import type { ExternalConversationLink } from '../connectors/external-conversation-link'
 
 export type ArchivedCheckout = {
@@ -23,92 +9,20 @@ export type ArchivedCheckout = {
   wasArchived?: boolean
 }
 
-export type WorktreeMeta = {
-  /** Immutable per-workspace-instance ID used to reject stale lineage after path reuse. */
-  instanceId?: string
-  /** See Worktree.projectId. Persisted for project-first workspace ownership. */
-  projectId?: string
-  /** See Worktree.hostId. Persisted for project-first workspace ownership. */
-  hostId?: ExecutionHostId
-  /** See Worktree.projectHostSetupId. Persisted for project-first workspace ownership. */
-  projectHostSetupId?: string
-  /** See Worktree.ephemeralVmCheckoutMode. */
-  ephemeralVmCheckoutMode?: EphemeralVmCheckoutMode
-  /** See Worktree.creatorProvenance. */
-  creatorProvenance?: WorkspaceCreatorProvenance
-  displayName: string
+export type WorktreeMeta = WorktreeMetadataFields & {
   /** True when a user-authored label must survive branch changes. */
   displayNameIsPinned?: boolean
-  comment: string
-  linkedIssue: number | null
-  linkedPR: number | null
-  /** GitHub PR hidden from branch discovery after an explicit unlink. */
-  suppressedGitHubPR?: number | null
-  linkedLinearIssue: string | null
-  linkedLinearIssueWorkspaceId?: string | null
-  linkedLinearIssueOrganizationUrlKey?: string | null
-  /** Optional for backward compatibility — see Worktree.linkedGitLabMR. */
-  linkedGitLabMR?: number | null
-  /** Optional for backward compatibility — see Worktree.linkedGitLabIssue. */
-  linkedGitLabIssue?: number | null
-  /** Optional for backward compatibility — see Worktree.linkedBitbucketPR. */
-  linkedBitbucketPR?: number | null
-  /** Optional for backward compatibility — see Worktree.linkedAzureDevOpsPR. */
-  linkedAzureDevOpsPR?: number | null
-  /** Optional for backward compatibility — see Worktree.linkedGiteaPR. */
-  linkedGiteaPR?: number | null
-  linkedWorkItem?: WorkspaceLinkedItem | null
-  linkedItems?: WorkspaceAttachment[]
-  linkedTaskSourceContext?: TaskSourceContext | null
-  isArchived: boolean
   /** Set while archived with the checkout removed from disk; restore recreates it from this branch. */
   archivedCheckout?: ArchivedCheckout
-  isUnread: boolean
-  isPinned: boolean
-  sortOrder: number
-  /** User-authored sidebar ordering. Higher values render earlier in Manual sort. */
-  manualOrder?: number
-  lastActivityAt: number
-  /** See {@link Worktree.smartTier}. */
-  smartTier?: SmartTier
-  /** See {@link Worktree.smartAt}. */
-  smartAt?: number
-  /** See {@link Worktree.lastTerminalUseAt}. */
-  lastTerminalUseAt?: number
-  /** See {@link Worktree.createdAt}. Persisted to mio-data.json. */
-  createdAt?: number
-  /** See {@link Worktree.createdWithAgent}. Persisted to mio-data.json. */
-  createdWithAgent?: TuiAgent
-  /** See {@link Worktree.pendingFirstAgentMessageRename}. */
-  pendingFirstAgentMessageRename?: boolean
-  /** See {@link Worktree.firstAgentMessageRenameError}. */
-  firstAgentMessageRenameError?: string | null
-  sparseDirectories?: string[]
-  sparseBaseRef?: string
-  sparsePresetId?: string
-  /** Intended create base for stale-base probes. Persisted metadata, not UI drift state. */
-  baseRef?: string
   /** True when Mio checked out a pre-existing local branch that delete must not prune. */
   preserveBranchOnDelete?: boolean
   /** The user switched to or created the current branch in Mio, so first-work naming must not rename it. */
   branchNameIsUserChosen?: boolean
-  /** See {@link Worktree.pushTarget}. Persisted so refreshed worktree lists keep the target. */
-  pushTarget?: GitPushTarget
   /** Explicit marker stamped when Mio creates the worktree. */
   mioCreatedAt?: number
   mioCreationSource?: 'desktop' | 'runtime' | 'cli' | 'ssh'
   /** Workspace layout active when Mio created the worktree. */
   mioCreationWorkspaceLayout?: MioWorkspaceLayout
-  /** User-assigned workspace board status for manual sidebar organization. */
-  workspaceStatus?: WorkspaceStatus
-  diffComments?: DiffComment[]
-  /** Prior path-derived IDs let session GC/hydration retain sessions across folder renames. Removed with the worktree. */
-  priorWorktreeIds?: string[]
-  mobileDiffReview?: MobileDiffReviewState
-  /** System-owned provenance for workspaces created by automation new-per-run dispatches. */
-  automationProvenance?: AutomationWorkspaceProvenance
-  /** System-owned provenance for workspaces created via `mio worktree create`. */
-  cliProvenance?: CliWorkspaceProvenance
   /** System-owned connector threads whose agents run here; never published on `Worktree`. */
   externalConversations?: ExternalConversationLink[]
 }

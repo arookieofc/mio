@@ -1,39 +1,21 @@
 import assert from 'node:assert/strict'
-import { createServer } from 'node:http'
 import { mkdir, writeFile } from 'node:fs/promises'
-import { join, resolve } from 'node:path'
+import { join } from 'node:path'
 import { setTimeout as delay } from 'node:timers/promises'
-import { fileURLToPath } from 'node:url'
-import { assertReadyHidden, connectDevelopmentRenderer } from './hidden-renderer-connection.mjs'
+import { assertReadyHidden, createDevelopmentRendererProbe } from './hidden-renderer-connection.mjs'
+import { serveProbeHttp } from './hidden-probe-http-server.mjs'
 
 // Live WebView2 proof for the iframe session chain: a hidden child webview
 // loads a parent page with a cross-origin iframe, then the check drives the
 // real CDP path (autoattach, attach events, session AX reads, detach).
 // Refuses visible windows and other checkouts like the sibling checks.
 
-const root = resolve(fileURLToPath(new URL('../..', import.meta.url)))
-const endpoint = process.env.MIO_TAURI_CDP_ENDPOINT ?? 'http://127.0.0.1:9224'
+const { root, connections, connectRenderer } = createDevelopmentRendererProbe()
 const PARENT_HOST = '127.0.0.1'
 const PARENT_PORT = 19223
 const FRAME_HOST = '127.0.0.2'
 const FRAME_PORT = 19224
 const PAGE_ID = 'e2e-iframe-check'
-const connections = new Set()
-
-function serve(host, port, handler) {
-  const server = createServer(handler)
-  const sockets = new Set()
-  server.on('connection', (socket) => {
-    sockets.add(socket)
-    socket.on('close', () => sockets.delete(socket))
-  })
-  server.destroySockets = () => {
-    for (const socket of sockets) {
-      socket.destroy()
-    }
-  }
-  return new Promise((fulfill) => server.listen(port, host, () => fulfill(server)))
-}
 
 // Why two loopback IPs: same-host different-port iframes stay in-process,
 // so no flattened session is ever attached. Distinct hosts force OOPIF.
@@ -69,15 +51,15 @@ let parentServer
 let frameServer
 let page
 try {
-  parentServer = await serve(PARENT_HOST, PARENT_PORT, (request, response) => {
+  parentServer = await serveProbeHttp(PARENT_HOST, PARENT_PORT, (request, response) => {
     response.writeHead(200, { 'content-type': 'text/html' })
     response.end(parentHtml)
   })
-  frameServer = await serve(FRAME_HOST, FRAME_PORT, (request, response) => {
+  frameServer = await serveProbeHttp(FRAME_HOST, FRAME_PORT, (request, response) => {
     response.writeHead(200, { 'content-type': 'text/html' })
     response.end(frameHtml)
   })
-  page = await connectDevelopmentRenderer(endpoint, connections)
+  page = await connectRenderer()
   await assertReadyHidden(page, root)
   step('renderer ready and hidden')
 

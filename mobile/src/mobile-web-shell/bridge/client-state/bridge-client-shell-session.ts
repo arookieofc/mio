@@ -1,3 +1,7 @@
+import {
+  createVoidListenerSubscription,
+  subscribeToListeners
+} from '../../../../../src/shared/events/listener-set'
 import { TERMINAL_SETTINGS_STORAGE_KEYS } from '../../page-storage/page-storage-keys'
 import { readShellSession, type BridgeShellSession } from './bridge-client-session'
 import { bridgeRouteMoved } from '../page-lifecycle/bridge-route-update'
@@ -240,67 +244,19 @@ export function createBridgeClientShellSession(args: {
         listener()
         return () => undefined
       }
-      readyListeners.add(listener)
-      return () => {
-        readyListeners.delete(listener)
-      }
+      return subscribeToListeners(readyListeners, listener)
     },
     // Not fired on subscribe, and no replay: a listener that arrives late reads the route it wants
     // off `current`, and what this publishes is the fact that one moved.
-    onStorageUpdate: (listener) => {
-      storageListeners.add(listener)
-      return () => {
-        storageListeners.delete(listener)
-      }
-    },
-    onRouteUpdate: (listener) => {
-      routeUpdateListeners.add(listener)
-      return () => {
-        routeUpdateListeners.delete(listener)
-      }
-    },
-    onSafeAreaInsetsUpdate: (listener) => {
-      insetsListeners.add(listener)
-      return () => {
-        insetsListeners.delete(listener)
-      }
-    },
-    onKeyboardInsetUpdate: (listener) => {
-      keyboardListeners.add(listener)
-      return () => {
-        keyboardListeners.delete(listener)
-      }
-    },
-    onPageGeometryUpdate: (listener) => {
-      geometryListeners.add(listener)
-      return () => {
-        geometryListeners.delete(listener)
-      }
-    },
-    onFoldDivisionUpdate: (listener) => {
-      foldListeners.add(listener)
-      return () => {
-        foldListeners.delete(listener)
-      }
-    },
-    onTerminalKeyRailUpdate: (listener) => {
-      railListeners.add(listener)
-      return () => {
-        railListeners.delete(listener)
-      }
-    },
-    onColorSchemeUpdate: (listener) => {
-      schemeListeners.add(listener)
-      return () => {
-        schemeListeners.delete(listener)
-      }
-    },
-    onUiLocaleUpdate: (listener) => {
-      uiLocaleListeners.add(listener)
-      return () => {
-        uiLocaleListeners.delete(listener)
-      }
-    },
+    onStorageUpdate: createVoidListenerSubscription(storageListeners),
+    onRouteUpdate: createVoidListenerSubscription(routeUpdateListeners),
+    onSafeAreaInsetsUpdate: createVoidListenerSubscription(insetsListeners),
+    onKeyboardInsetUpdate: createVoidListenerSubscription(keyboardListeners),
+    onPageGeometryUpdate: createVoidListenerSubscription(geometryListeners),
+    onFoldDivisionUpdate: createVoidListenerSubscription(foldListeners),
+    onTerminalKeyRailUpdate: createVoidListenerSubscription(railListeners),
+    onColorSchemeUpdate: createVoidListenerSubscription(schemeListeners),
+    onUiLocaleUpdate: createVoidListenerSubscription(uiLocaleListeners),
     close: () => {
       session = null
       readyListeners.clear()

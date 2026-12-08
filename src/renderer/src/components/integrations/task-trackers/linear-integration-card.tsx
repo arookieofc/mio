@@ -5,9 +5,8 @@ import { LinearApiKeyDialog } from '@/components/integrations/task-trackers/line
 import { Button } from '@/components/ui/button'
 import {
   getProviderRuntimeContextKey,
-  useProviderRuntimeSessionGeneration
+  useProviderRuntimeSessionValue
 } from '@/runtime/hosts/observations/provider-runtime-context'
-import { recomputeOn } from '@/lib/recompute-on'
 import { defaultScopeHost } from '@/runtime/hosts/selection/default-creation-host'
 import { useAppStore } from '@/store/index'
 import {
@@ -39,8 +38,7 @@ export function LinearIntegrationCard(): React.JSX.Element {
   const { testingId, testResultById, resetTestResults, handleTest } =
     useTaskTrackerConnectionTests(testLinearConnection)
 
-  const providerRuntimeSessionGeneration = useProviderRuntimeSessionGeneration()
-  const providerRuntimeContextKey = recomputeOn([providerRuntimeSessionGeneration], () =>
+  const providerRuntimeContextKey = useProviderRuntimeSessionValue(() =>
     getProviderRuntimeContextKey(settings)
   )
   const contextMatches = linearStatusContextKey === providerRuntimeContextKey

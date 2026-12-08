@@ -1,42 +1,16 @@
 import type { DaemonLaunchNote } from '../protocol/daemon-launch-note-protocol'
-import type { StartupCommandDelivery } from '../../../shared/agent-launch/startup/codex-startup-delivery'
 import type { TuiAgent } from '../../../shared/agent-launch/catalog/tui-agent'
-import type { ShellReadyState } from '../protocol/daemon-rpc-contract'
+import type { CreateOrAttachRequest, ShellReadyState } from '../protocol/daemon-rpc-contract'
 import type { TerminalSnapshot } from '../protocol/terminal-snapshot'
-import type { PtyStartupIngressIntent } from '../../../shared/terminal/pty/ingress/pty-startup-ingress-intent'
-import type {
-  AgentSessionClaimedSpawnResult,
-  AgentSessionExecutionClaim,
-  AgentSessionSurfaceBinding
-} from '../../../shared/agent-session/lifecycle/operations/agent-session-host-authority'
+import type { AgentSessionClaimedSpawnResult } from '../../../shared/agent-session/lifecycle/operations/agent-session-host-authority'
 import type { PtyIncarnationId } from '../../../shared/terminal/pty/lifecycle/pty-incarnation'
 import type { TerminalExitCause } from '../../../shared/terminal/pty/lifecycle/terminal-exit-cause'
 
-export type CreateOrAttachOptions = {
-  sessionId: string
-  cols: number
-  rows: number
-  cwd?: string
-  env?: Record<string, string>
-  envToDelete?: string[]
-  command?: string
-  startupNotice?: string
-  startupCommandDelivery?: StartupCommandDelivery
-  launchAgent?: TuiAgent
-  /** Missing ownership is not permission to create during stable-pane adoption. */
-  attachOnly?: boolean
-  shellOverride?: string
-  terminalShellArgs?: string[]
-  terminalWindowsWslDistro?: string | null
-  terminalWindowsPowerShellImplementation?: 'auto' | 'powershell.exe' | 'pwsh.exe'
-  shellReadySupported?: boolean
-  shellReadyTimeoutMs?: number
+export type CreateOrAttachOptions = Omit<
+  CreateOrAttachRequest['payload'],
+  'historySeed' | 'historySeedTransferId' | 'cancelAfterMs' | 'spawnIntent'
+> & {
   historySeedChunks?: readonly string[]
-  startupIngress?: PtyStartupIngressIntent
-  agentSessionEnsure?: {
-    claim: AgentSessionExecutionClaim
-    surface: AgentSessionSurfaceBinding
-  }
   streamClient: {
     onData: (data: string, rawLength?: number, transformed?: boolean, seq?: number) => void
     onExit: (code: number, incarnationId: PtyIncarnationId, cause?: TerminalExitCause) => void

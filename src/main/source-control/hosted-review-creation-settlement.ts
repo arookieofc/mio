@@ -120,3 +120,15 @@ export async function settleHostedReviewCreationError(
   }
   return classified
 }
+
+export async function createAndSettleHostedPullRequest(
+  create: () => Promise<HostedReviewRef | null>,
+  findExisting: FindExisting,
+  classify: (error: unknown) => CreateHostedReviewResult
+): Promise<CreateHostedReviewResult> {
+  try {
+    return await settleHostedReviewCreation(await create(), findExisting)
+  } catch (error) {
+    return settleHostedReviewCreationError(classify(error), findExisting)
+  }
+}

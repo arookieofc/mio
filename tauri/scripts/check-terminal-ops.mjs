@@ -1,17 +1,14 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import { mkdir, mkdtemp, writeFile } from 'node:fs/promises'
-import { join, resolve } from 'node:path'
+import { join } from 'node:path'
 import { setTimeout as delay } from 'node:timers/promises'
-import { fileURLToPath } from 'node:url'
-import { assertReadyHidden, connectDevelopmentRenderer } from './hidden-renderer-connection.mjs'
+import { assertReadyHidden, createDevelopmentRendererProbe } from './hidden-renderer-connection.mjs'
 // Live Windows proof that interrupt, buffer-clear and input-mode reset on the Tauri path
 // behave like Electron: SIGINT ends the pane (ConPTY ignores the ETX byte, and
 // process.kill(pid, 'SIGINT') on Windows is TerminateProcess, exit 1), while clear/reset
 // leave a pane usable. Refuses visible windows and foreign checkouts.
-const root = resolve(fileURLToPath(new URL('../..', import.meta.url)))
-const endpoint = process.env.MIO_TAURI_CDP_ENDPOINT ?? 'http://127.0.0.1:9224'
-const connections = new Set()
+const { root, connections, connectRenderer } = createDevelopmentRendererProbe()
 const token = randomUUID().slice(0, 8)
 let page
 const spawned = []
@@ -52,7 +49,7 @@ async function waitForExit(id, attempts = 150) {
   assert.fail(`Pane ${id} did not report an exit.`)
 }
 try {
-  page = await connectDevelopmentRenderer(endpoint, connections)
+  page = await connectRenderer()
   await assertReadyHidden(page, root)
   await page.evaluate(() => {
     window.__tauriOpsExits = []

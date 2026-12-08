@@ -92,6 +92,32 @@ export type AutomationRunUsage = {
   unavailableMessage: string | null
 }
 
+export function unavailableAutomationRunUsage(
+  collectedAt: number,
+  provider: AutomationRunUsage['provider'],
+  unavailableReason: AutomationRunUsageUnavailableReason,
+  unavailableMessage: string
+): AutomationRunUsage {
+  return {
+    status: 'unavailable',
+    provider,
+    model: null,
+    inputTokens: null,
+    outputTokens: null,
+    cacheReadTokens: null,
+    cacheWriteTokens: null,
+    reasoningOutputTokens: null,
+    totalTokens: null,
+    estimatedCostUsd: null,
+    estimatedCostSource: null,
+    providerSessionId: null,
+    attribution: null,
+    collectedAt,
+    unavailableReason,
+    unavailableMessage
+  }
+}
+
 export type AutomationRunOutputSnapshot = {
   format: 'plain_text'
   content: string

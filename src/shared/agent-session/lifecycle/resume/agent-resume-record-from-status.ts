@@ -8,6 +8,9 @@ import {
   type SleepingAgentSessionRecord
 } from '../agent-session-resume'
 import { agentProviderSessionsEqual } from './agent-provider-session-equality'
+import { copyLaunchConfig } from './sleeping-agent-launch-config'
+
+export { copyLaunchConfig }
 import { getAgentResumeArgv } from '../../../agent-launch/startup/agent-resume-argv'
 import type { AgentStatusEntry } from '../../../agent-status/contracts/agent-status-types'
 import {
@@ -36,15 +39,6 @@ export type ResumeRecordStatus = Pick<
 >
 
 export type ResumeRecordTab = { id: string; title?: string }
-
-export function copyLaunchConfig(config: SleepingAgentLaunchConfig): SleepingAgentLaunchConfig {
-  return {
-    ...(config.agentCommand ? { agentCommand: config.agentCommand } : {}),
-    agentArgs: config.agentArgs,
-    agentEnv: { ...config.agentEnv },
-    ...(config.ompResumeFilePath ? { ompResumeFilePath: config.ompResumeFilePath } : {})
-  }
-}
 
 export function resumeRecordFromStatus(args: {
   entry: ResumeRecordStatus

@@ -37,20 +37,7 @@ export type IncrementalLogRestore = {
   cwdFromSpawn?: true
 }
 
-type RestoredSnapshot = {
-  snapshotAnsi: string
-  scrollbackAnsi: string
-  oscLinks?: TerminalOscLinkRange[]
-  rehydrateSequences: string
-  cols: number
-  rows: number
-  scrollbackLines?: number
-  pendingOutputSeq?: number
-  modes: TerminalModes
-  pendingEscapeTailAnsi?: string
-  lastTitle?: string
-  terminalOwner?: TerminalOwner
-}
+type RestoredSnapshot = Omit<ColdRestoreInfo, 'cwd'>
 
 export function coldRestoreInfoFromSnapshot(
   snapshot: RestoredSnapshot,

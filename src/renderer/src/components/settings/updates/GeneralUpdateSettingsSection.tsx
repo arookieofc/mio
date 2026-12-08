@@ -7,7 +7,7 @@ import { useAppStore } from '../../../store/index'
 import { Button } from '../../ui/button'
 import { SearchableSetting } from '../section-layout/SearchableSetting'
 import { SettingsGroup } from '../section-layout/SettingsGroup'
-import { useIntlLocale, useTranslate } from '@/i18n/use-translate'
+import { useIntlLocale, useTranslate, type Translate } from '@/i18n/use-translate'
 import { updaterMessageText } from '@/app-shell/updates/updater-message-copy'
 import {
   getUpdateCheckClickOptions,
@@ -22,7 +22,28 @@ import { formatUpdateDelayDate } from './update-delay-copy'
 import { useNow } from '@/lib/window-activity/use-now'
 import { isDelayedUpdatePending } from '../../../../../shared/updater/update-delay'
 import { getReleaseNotesUrlForVersion } from '../../../../../shared/updater/release-channel'
+import type { UpdateStatus } from '../../../../../shared/updater/update-status-types'
 import { openAppHttpLinkFromAnchor } from '@/lib/browser/navigation/app-http-link-open'
+
+function updateReleaseNotesLink(
+  { source, releaseUrl, version }: Extract<UpdateStatus, { state: 'available' | 'downloaded' }>,
+  t: Translate
+): React.JSX.Element | null {
+  if (source === 'local') {
+    return null
+  }
+  return (
+    <a
+      href={releaseUrl ?? getReleaseNotesUrlForVersion(version)}
+      target="_blank"
+      onClick={openAppHttpLinkFromAnchor}
+      rel="noopener noreferrer"
+      className="ms-1 whitespace-nowrap underline hover:text-foreground"
+    >
+      {t('auto.components.settings.GeneralUpdateSettingsSection.8a52ca1d02', 'Release notes')}
+    </a>
+  )
+}
 
 export function GeneralUpdateSettingsSection({
   children
@@ -238,22 +259,7 @@ export function GeneralUpdateSettingsSection({
                     'Version {{version}} is available.',
                     { version: updateStatus.version }
                   )}
-              {updateStatus.source !== 'local' && (
-                <a
-                  href={
-                    updateStatus.releaseUrl ?? getReleaseNotesUrlForVersion(updateStatus.version)
-                  }
-                  target="_blank"
-                  onClick={openAppHttpLinkFromAnchor}
-                  rel="noopener noreferrer"
-                  className="ms-1 whitespace-nowrap underline hover:text-foreground"
-                >
-                  {t(
-                    'auto.components.settings.GeneralUpdateSettingsSection.8a52ca1d02',
-                    'Release notes'
-                  )}
-                </a>
-              )}
+              {updateReleaseNotesLink(updateStatus, t)}
             </>
           )}
           {updateStatus.state === 'not-available' &&
@@ -305,22 +311,7 @@ export function GeneralUpdateSettingsSection({
                     'Version {{version}} is ready to install.',
                     { version: updateStatus.version }
                   )}
-              {updateStatus.source !== 'local' && (
-                <a
-                  href={
-                    updateStatus.releaseUrl ?? getReleaseNotesUrlForVersion(updateStatus.version)
-                  }
-                  target="_blank"
-                  onClick={openAppHttpLinkFromAnchor}
-                  rel="noopener noreferrer"
-                  className="ms-1 whitespace-nowrap underline hover:text-foreground"
-                >
-                  {t(
-                    'auto.components.settings.GeneralUpdateSettingsSection.8a52ca1d02',
-                    'Release notes'
-                  )}
-                </a>
-              )}
+              {updateReleaseNotesLink(updateStatus, t)}
             </>
           )}
           {updateStatus.state === 'error' &&

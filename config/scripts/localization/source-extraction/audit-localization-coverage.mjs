@@ -15,13 +15,16 @@ import {
   propertyNameText
 } from './localization-ast-queries.mjs'
 import {
+  collectLocalizationSourceFiles,
+  hasSkippedLocalizationPathPart,
+  localizationRelativePath
+} from './localization-source-files.mjs'
+import {
   catalogDataKind,
   isErrorMessage,
   readCatalogEnglish
 } from './localization-coded-copy-rules.mjs'
 
-const SOURCE_EXTENSIONS = new Set(['.ts', '.tsx', '.js', '.jsx', '.mts', '.cts'])
-const SKIP_PATH_PARTS = new Set(['.git', 'dist', 'node_modules', 'out', '__snapshots__', 'assets'])
 const LOCALIZATION_CALL_NAMES = new Set(['t', 'translate', 'translateMain'])
 const CLASS_PROPERTY_NAMES = new Set(['className', 'classNames'])
 // Why: the children of these elements are CSS or code, never copy a translator should see.
@@ -74,44 +77,14 @@ const DEFAULT_SOURCE_ROOTS = [
   path.join('src', 'shared', 'composio')
 ]
 
-function normalizePath(root, filePath) {
-  return path.relative(root, filePath).split(path.sep).join('/')
-}
-
 export function isSkippedFile(root, filePath) {
-  const relative = normalizePath(root, filePath)
-  if (
+  const relative = localizationRelativePath(root, filePath)
+  return (
     relative.endsWith('.d.ts') ||
     relative.includes('.generated.') ||
-    isTestOnlySourcePath(relative)
-  ) {
-    return true
-  }
-  return relative.split('/').some((part) => SKIP_PATH_PARTS.has(part))
-}
-
-async function collectSourceFiles(root, dir) {
-  const entries = await fs.readdir(dir, { withFileTypes: true })
-  const files = []
-
-  for (const entry of entries) {
-    const fullPath = path.join(dir, entry.name)
-    if (entry.isDirectory()) {
-      if (!SKIP_PATH_PARTS.has(entry.name)) {
-        files.push(...(await collectSourceFiles(root, fullPath)))
-      }
-      continue
-    }
-    if (
-      entry.isFile() &&
-      SOURCE_EXTENSIONS.has(path.extname(entry.name)) &&
-      !isSkippedFile(root, fullPath)
-    ) {
-      files.push(fullPath)
-    }
-  }
-
-  return files
+    isTestOnlySourcePath(relative) ||
+    hasSkippedLocalizationPathPart(relative)
+  )
 }
 
 function hasHumanLanguageText(text) {
@@ -372,7 +345,7 @@ export function collectLocalizationCandidates(
     sourceKind
   )
   const reports = []
-  const relativePath = normalizePath(root, filePath)
+  const relativePath = localizationRelativePath(root, filePath)
 
   function pushReport(node, kind, text, dynamic = false) {
     const value = compactText(text)
@@ -588,7 +561,11 @@ export async function main(root = process.cwd(), argv = process.argv.slice(2)) {
   const options = parseArgs(argv)
   const files = []
   for (const sourceRoot of options.sourceRoots) {
-    files.push(...(await collectSourceFiles(root, path.resolve(root, sourceRoot))))
+    files.push(
+      ...(await collectLocalizationSourceFiles(path.resolve(root, sourceRoot), (file) =>
+        isSkippedFile(root, file)
+      ))
+    )
   }
   const reports = []
   const catalogEnglish = await readCatalogEnglish(root)

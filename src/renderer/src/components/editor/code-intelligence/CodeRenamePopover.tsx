@@ -1,3 +1,4 @@
+import { useCodePopoverPanel } from './CodeNavigationPicker'
 import { WorkspaceEditFileList } from './WorkspaceEditFileList'
 import { useEffect, useRef, useState } from 'react'
 import type { EditorRenamePreview } from '@/store/code-intelligence/code-intelligence-types'
@@ -25,7 +26,6 @@ export function CodeRenamePopover({
   const active = useRef(false)
   const inflight = useRef(false)
   const retained = useRef<EditorRenamePreview | null>(null)
-  const panelRef = useRef<HTMLDivElement | null>(null)
   const inputRef = useRef<HTMLInputElement | null>(null)
   const commitRename = useCodeIntelligenceStore((s) => s.commitRename)
 
@@ -39,15 +39,7 @@ export function CodeRenamePopover({
     }
   }, [])
 
-  useEffect(() => {
-    const onPointerDown = (e: PointerEvent): void => {
-      if (e.target instanceof Node && !panelRef.current?.contains(e.target)) {
-        onClose()
-      }
-    }
-    window.addEventListener('pointerdown', onPointerDown, true)
-    return () => window.removeEventListener('pointerdown', onPointerDown, true)
-  }, [onClose])
+  const panelRef = useCodePopoverPanel(onClose)
 
   async function submit(): Promise<void> {
     const name = value.trim()

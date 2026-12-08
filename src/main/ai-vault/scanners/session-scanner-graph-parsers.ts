@@ -4,15 +4,10 @@ export { rovoSessionCwd, rovoRoleFromKind } from './session-scanner-rovo-metadat
 import { foldOmpTranscriptTitle, type OmpTranscriptTitle } from './omp/session-scanner-omp-title'
 import { isOmpWrittenRecord } from './omp/session-scanner-omp-written-record'
 
-import {
-  openTranscriptReadStream,
-  wslGatedReadFile
-} from '../../native-chat/transcript-filesystem/wsl-transcript-fs-access'
+import { wslGatedReadFile } from '../../native-chat/transcript-filesystem/wsl-transcript-fs-access'
 import { basename, dirname } from 'node:path'
-import { createInterface } from 'node:readline'
 import type { AiVaultSession } from '../../../shared/ai-vault/contracts/ai-vault-types'
 import { rovoTranscriptPathForMetadata } from '../../../shared/ai-vault/session-display/ai-vault-session-log-resource'
-import type { ExecutionHostId } from '../../../shared/execution-host/execution-host'
 import { withOmpSubagentTranscriptCount } from './omp/session-scanner-omp-subagent-transcripts'
 import type {
   FileWithMtime,
@@ -32,17 +27,13 @@ import { addSessionContent } from '../parsing/session-scanner-messages'
 import { arrayValue, firstString, asRecord } from '../parsing/session-record-fields'
 import { extractString } from '../../../shared/text/trimmed-string'
 import { parseJsonObject } from '../parsing/session-json-object'
+import { foldSessionTranscriptFile } from '../parsing/session-transcript-file-fold'
 import { readJsonObjectIfExists } from '../discovery/session-json-file'
 import {
   extractContentText,
   extractMessageText
 } from '../parsing/session-scanner-text-normalization'
 import { tokenTotal } from '../parsing/session-scanner-token-values'
-
-type ParserSessionOptions = {
-  executionHostId?: ExecutionHostId
-  executionHostPlatform?: NodeJS.Platform | null
-}
 
 export async function parseRovoSessionFile(
   file: FileWithMtime,
@@ -170,15 +161,12 @@ export async function parseMessageGraphSessionFile(
   platform: NodeJS.Platform = process.platform,
   messages?: TranscriptMessageSink
 ): Promise<AiVaultSession | null> {
-  const input = openTranscriptReadStream(file.path, { encoding: 'utf-8' }, 'scan')
-  const lines = createInterface({ input, crlfDelay: Infinity })
-  try {
-    return await parseMessageGraphSessionLines({ agent, file, lines, platform, messages })
-  } finally {
-    // readline.close() leaves its input open; destroy the gated stream after parse failures too.
-    lines.close()
-    input.destroy()
-  }
+  return foldSessionTranscriptFile(
+    file.path,
+    platform,
+    () => createMessageGraphSessionResumeState(agent, file, messages),
+    { closeInput: true }
+  )
 }
 
 type MessageGraphParseState = {
@@ -272,19 +260,4 @@ function createMessageGraphResumeState(state: MessageGraphParseState): Resumable
     finalize: (platform, options) =>
       finalizeSession(cloneSessionAccumulator(state.accumulator), platform, options)
   }
-}
-
-async function parseMessageGraphSessionLines(args: {
-  agent: MessageGraphAgent
-  file: FileWithMtime
-  lines: AsyncIterable<string> | Iterable<string>
-  platform: NodeJS.Platform
-  options?: ParserSessionOptions
-  messages?: TranscriptMessageSink
-}): Promise<AiVaultSession | null> {
-  const state = createMessageGraphSessionResumeState(args.agent, args.file, args.messages)
-  for await (const line of args.lines) {
-    state.consumeLine(line)
-  }
-  return state.finalize(args.platform, args.options)
 }

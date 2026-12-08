@@ -1,16 +1,13 @@
 import assert from 'node:assert/strict'
 import { readFile, mkdir } from 'node:fs/promises'
 import { resolve } from 'node:path'
-import { fileURLToPath } from 'node:url'
-import { assertReadyHidden, connectDevelopmentRenderer } from './hidden-renderer-connection.mjs'
+import { assertReadyHidden, createDevelopmentRendererProbe } from './hidden-renderer-connection.mjs'
 
-const root = resolve(fileURLToPath(new URL('../..', import.meta.url)))
-const endpoint = process.env.MIO_TAURI_CDP_ENDPOINT ?? 'http://127.0.0.1:9224'
+const { root, endpoint, connections, connectRenderer } = createDevelopmentRendererProbe()
 assert.equal(new URL(endpoint).hostname, '127.0.0.1', 'Only a local CDP endpoint is allowed.')
 assert.equal(process.env.MIO_BACKGROUND_LAUNCH, '1', 'Run checks with MIO_BACKGROUND_LAUNCH=1.')
 const profile = process.env.MIO_TAURI_RUNTIME_PROFILE ?? resolve(root, '.cache/tauri-miod-profile')
 const screenshotDirectory = resolve(root, '.cache/tauri-restart-check')
-const connections = new Set()
 
 async function runtimeIdentity() {
   const { pid, runtimeId } = JSON.parse(
@@ -21,7 +18,7 @@ async function runtimeIdentity() {
 
 try {
   await mkdir(screenshotDirectory, { recursive: true })
-  let page = await connectDevelopmentRenderer(endpoint, connections)
+  let page = await connectRenderer()
   await assertReadyHidden(page, root)
   const before = await runtimeIdentity()
   await page.screenshot({ path: resolve(screenshotDirectory, 'before.png') })
@@ -45,7 +42,7 @@ try {
       })
     }, action)
     await closed
-    page = await connectDevelopmentRenderer(endpoint, connections)
+    page = await connectRenderer()
     await assertReadyHidden(page, root)
     const next = await runtimeIdentity()
     assert.notEqual(next.pid, previous.pid, `${action} did not replace the runtime process.`)

@@ -1,31 +1,36 @@
 import type { SshChannelMultiplexer } from '../../ssh/protocol/ssh-channel-multiplexer'
 
-export type WslRelayDistroState = {
+export type WslRelayGuestInstallState = {
   distro: string
-  phase: 'starting' | 'running' | 'failed'
-  child?: { kill: () => void }
   mux?: SshChannelMultiplexer
   guestHome?: string
   codexHomePath?: string
-  guestEndpointFilePath?: string
   claudeAgentViewDir?: string
   claudeConfigDir?: string
   opencodeOverlayDir?: string
   opencode2OverlayDir?: string
   piAgentDir?: string
   ompStatusExtension?: string
-  launchKinds: Set<'pi' | 'omp'>
-  startup?: Promise<void>
+  launchKinds?: Set<'pi' | 'omp'>
   installation?: Promise<void>
+  lastInstallAt?: number
+  lastOpenCodeSettings?: string
+  // Failed attempts throttle retries without claiming the guest accepted those settings.
+  lastAttemptOpenCodeSettings?: string
+  lastInstallMux?: SshChannelMultiplexer
+}
+
+export type WslRelayDistroState = WslRelayGuestInstallState & {
+  phase: 'starting' | 'running' | 'failed'
+  child?: { kill: () => void }
+  guestEndpointFilePath?: string
+  launchKinds: NonNullable<WslRelayGuestInstallState['launchKinds']>
+  startup?: Promise<void>
   failures: number
   cooldownUntil: number
   connectedAt?: number
   restartTimer?: ReturnType<typeof setTimeout>
   reinstallTimer?: ReturnType<typeof setTimeout>
-  lastInstallAt?: number
-  lastOpenCodeSettings?: string
-  lastAttemptOpenCodeSettings?: string
-  lastInstallMux?: SshChannelMultiplexer
 }
 
 /** The config a relay served, kept across a stopped-distro drop so its restart brings it all back. */

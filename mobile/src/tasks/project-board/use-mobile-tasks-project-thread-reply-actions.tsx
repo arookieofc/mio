@@ -2,18 +2,14 @@ import type { ProjectWorkspaceCommentActionsModel } from './use-mobile-tasks-pro
 import { useCallback } from 'react'
 import type { DetailComment } from '../mobile-tasks-provider-detail-types'
 import type { GitHubProjectRow } from '../mobile-tasks-view-state-types'
-import { commentAuthor } from '../item-detail/mobile-tasks-item-comments'
+import { prepareGitHubTaskReply } from '../item-detail/github-task-comment-reply'
 import {
   projectRowGitHubRepository,
   projectRowType,
   splitRepositorySlug
 } from '../item-detail/mobile-tasks-item-mapping'
 import { githubProjectCommentDelete } from './mobile-task-project-board-operations'
-import {
-  githubIssueCommentWrite,
-  githubReviewCommentReplyWrite,
-  githubReviewThreadResolve
-} from '../item-detail/mobile-task-item-comment-operations'
+import { githubReviewThreadResolve } from '../item-detail/mobile-task-item-comment-operations'
 
 export function useMobileTasksProjectThreadReplyActions(
   model: ProjectWorkspaceCommentActionsModel
@@ -151,55 +147,13 @@ export function useMobileTasksProjectThreadReplyActions(
       setProjectMutating(true)
       setProjectRowDetailError('')
       try {
-        const reviewAnchor =
-          row.itemType === 'PULL_REQUEST' &&
-          comment.path &&
-          typeof comment.line === 'number' &&
-          typeof comment.id === 'number'
-            ? { path: comment.path, line: comment.line, commentId: comment.id }
-            : null
-        const written = reviewAnchor
-          ? githubReviewCommentReplyWrite.interpret(
-              await githubReviewCommentReplyWrite.request(
-                client,
-                {
-                  repo: `id:${repo.id}`,
-                  prNumber: row.content.number,
-                  prRepo: projectRowGitHubRepository(row, activeGitHubProjectHost),
-                  commentId: reviewAnchor.commentId,
-                  body,
-                  threadId: comment.threadId,
-                  path: reviewAnchor.path,
-                  line: reviewAnchor.line
-                },
-                { timeoutMs: 30_000 }
-              )
-            )
-          : githubIssueCommentWrite.interpret(
-              await githubIssueCommentWrite.request(
-                client,
-                {
-                  repo: `id:${repo.id}`,
-                  number: row.content.number,
-                  prRepo: projectRowGitHubRepository(row, activeGitHubProjectHost),
-                  body: `@${commentAuthor(comment)} ${body}`,
-                  type: projectRowType(row) ?? 'issue'
-                },
-                { timeoutMs: 30_000 }
-              )
-            )
-        if (written.ok === false) {
-          throw new Error(written.error ?? 'Failed to reply')
-        }
-        const reply: DetailComment = written.comment ?? {
-          id: `local-${Date.now()}`,
-          body,
-          createdAt: new Date().toISOString(),
-          author: 'You',
-          path: comment.path,
-          line: comment.line,
-          threadId: comment.threadId
-        }
+        const draft = prepareGitHubTaskReply(projectRowType(row) ?? 'issue', comment, body)
+        const request = draft.start(client, {
+          repo: `id:${repo.id}`,
+          number: row.content.number,
+          prRepo: projectRowGitHubRepository(row, activeGitHubProjectHost)
+        })
+        const reply = request.read(await request.pending) ?? draft.localEcho()
         setItemReplyDrafts((current) => {
           const next = { ...current }
           delete next[key]

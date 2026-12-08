@@ -17,7 +17,7 @@ import type {
 } from './drop-commit-context'
 import type { WorktreeDragRuntime } from './use-runtime'
 import type { WorktreeDragSession } from './use-session'
-import { useWorktreePointerDragAutoscroll } from './use-pointer-autoscroll'
+import { useWorktreeDragAutoscroll } from './use-worktree-drag-autoscroll'
 import { useWorktreePointerDragWindowEvents } from './use-pointer-window-events'
 import { flushWorktreePointerDragFrame } from './pointer-flush'
 import { EMPTY_WORKTREE_DRAG_PREVIEW_OFFSETS, type WorktreePointerDrag } from './row-state'
@@ -101,12 +101,12 @@ export function useWorktreePointerDrag(args: {
     [flushWorktreePointerDrag]
   )
 
-  const startWorktreePointerAutoscroll = useWorktreePointerDragAutoscroll({
+  const startWorktreePointerAutoscroll = useWorktreeDragAutoscroll({
     session,
     runtime,
     scrollRef,
     markScrollMovement,
-    scheduleWorktreePointerDragFrame
+    schedulePointerFrame: scheduleWorktreePointerDragFrame
   })
 
   const beginWorktreePointerDrag = useCallback(

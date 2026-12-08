@@ -1,20 +1,14 @@
 import { z } from 'zod'
 import { lazyZodSchema } from '../../schema/lazy-zod-schema'
 import type { AgentType } from '../../agent-status/contracts/agent-status-types'
+import { requiredString } from '../rpc-param-primitives'
 
 // Expose the same transcript readers over RPC for paired mobile/web native chat.
 
 export const NativeChatSession = lazyZodSchema(() =>
   z.object({
-    agent: z
-      .unknown()
-      .transform((v) => (typeof v === 'string' ? v : ''))
-      .pipe(z.string().min(1, 'Missing agent'))
-      .transform((v) => v as AgentType),
-    sessionId: z
-      .unknown()
-      .transform((v) => (typeof v === 'string' ? v : ''))
-      .pipe(z.string().min(1, 'Missing session id')),
+    agent: requiredString('Missing agent').transform((v) => v as AgentType),
+    sessionId: requiredString('Missing session id'),
     // Clamp history windows so paging past the cap stops cleanly instead of failing “load earlier”.
     limit: z
       .number()

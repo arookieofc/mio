@@ -2,7 +2,6 @@ import type { Repo } from '../../../../shared/repository/repo-types'
 import type { Tab, TabGroup } from '../../../../shared/workspace-layout/tab-groups/tab-types'
 import type { TerminalTab } from '../../../../shared/workspace-layout/terminal-tab-types'
 import type { Worktree } from '../../../../shared/worktree/types'
-import type { FolderWorkspace } from '../../../../shared/folder-workspaces/folder-workspace-types'
 import type {
   AgentStatusEntry,
   AgentStatusState
@@ -42,25 +41,6 @@ export function makeWorktree(
     isPinned: false,
     sortOrder: 0,
     lastActivityAt: 0,
-    ...overrides
-  }
-}
-
-export function makeFolderWorkspace(overrides: Partial<FolderWorkspace> = {}): FolderWorkspace {
-  return {
-    id: 'folder-1',
-    projectGroupId: 'group-1',
-    name: 'Design workspace',
-    folderPath: '/tmp/design',
-    linkedTask: null,
-    comment: '',
-    isArchived: false,
-    isUnread: false,
-    isPinned: false,
-    sortOrder: 0,
-    lastActivityAt: 0,
-    createdAt: 0,
-    updatedAt: 0,
     ...overrides
   }
 }

@@ -1,20 +1,13 @@
 import type { Tab } from '../tab-groups/tab-types'
 import type { TerminalTab } from '../terminal-tab-types'
-import type {
-  LayoutContentTab,
-  LayoutTerminalCreation,
-  LayoutTerminalTab
-} from '../workspace-layout-model'
+import type { LayoutContentTab, LayoutTerminalTab } from '../workspace-layout-model'
 import { pickStoredFields } from './stored-record-fields'
 import { MIO_LAYOUT_OWNER_IS_MAIN } from '../layout-owner-switch'
-
-const TERMINAL_CREATION_FIELDS = [
-  'defaultTitle',
-  'shellOverride',
-  'forceHostRuntime',
-  'startupCwd',
-  'launchAgent'
-] as const satisfies readonly (keyof LayoutTerminalCreation)[]
+import {
+  TAB_BAR_DISPLAY_FIELDS,
+  TERMINAL_CREATION_FIELDS,
+  TERMINAL_ROW_DISPLAY_FIELDS
+} from '../tab-groups/layout-tab-field-keys'
 
 function contentFields(entry: Tab) {
   return {
@@ -23,14 +16,7 @@ function contentFields(entry: Tab) {
     createdAt: entry.createdAt,
     customTitle: entry.customLabel,
     color: entry.color,
-    ...pickStoredFields(entry, [
-      'aiVaultTitle',
-      'quickCommandLabel',
-      'isPinned',
-      'viewMode',
-      'isPreview',
-      'agentSessionAgent'
-    ]),
+    ...pickStoredFields(entry, TAB_BAR_DISPLAY_FIELDS),
     ...(entry.generatedLabel !== undefined ? { generatedTitle: entry.generatedLabel } : {})
   }
 }
@@ -51,13 +37,7 @@ export function loadTerminalTab(
     : { id: row.id, entityId: row.id, customTitle: null, color: null }
   return {
     ...base,
-    ...pickStoredFields(row, [
-      'aiVaultTitle',
-      'quickCommandLabel',
-      'isPinned',
-      'viewMode',
-      'generatedTitle'
-    ]),
+    ...pickStoredFields(row, TERMINAL_ROW_DISPLAY_FIELDS),
     createdAt: row.createdAt,
     customTitle: row.customTitle,
     color: row.color,

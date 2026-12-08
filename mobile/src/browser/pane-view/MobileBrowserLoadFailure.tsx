@@ -7,8 +7,8 @@ import type {
 } from '../../../../src/shared/browser/workspaces/browser-workspace-types'
 import { isChromiumCertificateErrorCode } from '../../../../src/shared/browser/certificate-trust/browser-certificate-errors'
 import {
-  browserCertificateFailureReason,
   browserCertificatePresentationLoadError,
+  formatBrowserCertificateFailure,
   formatBrowserCertificateProceedFailure,
   matchBrowserCertificateFailure
 } from '../../../../src/shared/browser/certificate-trust/browser-certificate-failure-match'
@@ -79,10 +79,10 @@ export function useMobileBrowserLoadFailure({
   const text = certificateError
     ? {
         title: t('browser.loadFailure.connectionNotSecure', "Connection isn't secure"),
-        description: certificateFailureDescription(
-          t,
+        description: formatBrowserCertificateFailure(
           presentationLoadError.code,
-          failure.host ?? 'this address'
+          failure.host ?? 'this address',
+          t
         )
       }
     : formatBrowserLoadFailureText(presentationLoadError, failure)
@@ -170,38 +170,6 @@ export function MobileBrowserLoadFailure({
         />
       )}
     </View>
-  )
-}
-
-type Translate = ReturnType<typeof useMobileTranslation>
-
-function certificateFailureDescription(t: Translate, code: number, host: string): string {
-  const reason = browserCertificateFailureReason(code)
-  if (reason === 'name-mismatch') {
-    return t(
-      'browser.loadFailure.certificateNameMismatch',
-      "The certificate doesn't match {{value0}}.",
-      { value0: host }
-    )
-  }
-  if (reason === 'date-invalid') {
-    return t(
-      'browser.loadFailure.certificateDateInvalid',
-      "The certificate for {{value0}} isn't valid at the current date and time.",
-      { value0: host }
-    )
-  }
-  if (reason === 'authority-invalid') {
-    return t(
-      'browser.loadFailure.certificateAuthorityInvalid',
-      "Mio doesn't trust the authority that issued the certificate for {{value0}}.",
-      { value0: host }
-    )
-  }
-  return t(
-    'browser.loadFailure.certificateVerificationFailed',
-    "Mio couldn't verify the certificate for {{value0}}.",
-    { value0: host }
   )
 }
 

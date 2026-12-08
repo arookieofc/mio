@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button'
 import type { EventBus } from 'pdfjs-dist/web/pdf_viewer.mjs'
 import { useTranslate } from '@/i18n/use-translate'
 import { getFindRequestQuery } from '@/lib/text-search/find-query-bounds'
+import { useFindKeyboardShortcuts } from '@/lib/text-search/use-find-keyboard-shortcuts'
 
 type PdfFindProps = {
   isOpen: boolean
@@ -97,19 +98,7 @@ export default function PdfFind({
     dispatchFind('')
   }, [requestQuery, isOpen, dispatchFind, eventBusRef])
 
-  const handleKeyDown = useCallback(
-    (e: React.KeyboardEvent) => {
-      e.stopPropagation()
-      if (e.key === 'Escape') {
-        onClose()
-      } else if (e.key === 'Enter' && e.shiftKey) {
-        findPrevious()
-      } else if (e.key === 'Enter') {
-        findNext()
-      }
-    },
-    [onClose, findNext, findPrevious]
-  )
+  const handleKeyDown = useFindKeyboardShortcuts(onClose, findNext, findPrevious)
 
   // Reset before the next commit so reopening the same query cannot flash stale counts.
   if ((!isOpen || !requestQuery) && (activeMatch !== 0 || totalMatches !== 0)) {

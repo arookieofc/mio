@@ -7,9 +7,10 @@ import {
 } from '../../tool-input-preview'
 import {
   clearActiveToolFieldsUpdate,
-  extractToolResponseText,
   parseJsonObjectString,
-  readFirstString
+  readFirstString,
+  extractToolResponseText,
+  setToolOutputMessage
 } from '../../interactive-tool'
 import { readLastAssistantFromTranscript } from '../../transcript-lines'
 
@@ -150,28 +151,21 @@ export function extractCopilotToolFields(
       update.lastAssistantMessage = toolInput
     }
   }
-  if (eventName === 'PostToolUse') {
-    const responseText =
+  if (
+    eventName === 'PostToolUse' ||
+    eventName === 'PostToolUseFailure' ||
+    eventName === 'ErrorOccurred'
+  ) {
+    setToolOutputMessage(
+      update,
       extractToolResponseText(hookPayload.tool_result) ??
-      extractToolResponseText(hookPayload.toolResult) ??
-      extractToolResponseText(hookPayload.tool_response) ??
-      extractToolResponseText(hookPayload.toolResponse)
-    if (responseText) {
-      update.lastAssistantMessage = responseText
-      update.lastAssistantMessageIsToolOutput = true
-    }
-  }
-  if (eventName === 'PostToolUseFailure' || eventName === 'ErrorOccurred') {
-    const errorText =
-      extractToolResponseText(hookPayload.tool_result) ??
-      extractToolResponseText(hookPayload.toolResult) ??
-      extractToolResponseText(hookPayload.tool_response) ??
-      extractToolResponseText(hookPayload.toolResponse) ??
-      readFirstString(hookPayload, ['error_message', 'errorMessage', 'error', 'message'])
-    if (errorText) {
-      update.lastAssistantMessage = errorText
-      update.lastAssistantMessageIsToolOutput = true
-    }
+        extractToolResponseText(hookPayload.toolResult) ??
+        extractToolResponseText(hookPayload.tool_response) ??
+        extractToolResponseText(hookPayload.toolResponse) ??
+        (eventName === 'PostToolUse'
+          ? undefined
+          : readFirstString(hookPayload, ['error_message', 'errorMessage', 'error', 'message']))
+    )
   }
   if (eventName === 'Notification') {
     const notificationType = readFirstString(hookPayload, ['notification_type', 'notificationType'])

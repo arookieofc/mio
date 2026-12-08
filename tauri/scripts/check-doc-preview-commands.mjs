@@ -1,11 +1,7 @@
 import assert from 'node:assert/strict'
 import { mkdtempSync, writeFileSync, rmSync } from 'node:fs'
-import { join, resolve } from 'node:path'
-import { fileURLToPath } from 'node:url'
-import {
-  assertReadyHidden,
-  connectDevelopmentRenderer
-} from '../scripts/hidden-renderer-connection.mjs'
+import { join } from 'node:path'
+import { assertReadyHidden, createDevelopmentRendererProbe } from './hidden-renderer-connection.mjs'
 
 // Live Windows proof for the doc-preview command surface: minting accepts the
 // renderer camelCase owner for runtime and ssh grants (the wire shape the
@@ -14,9 +10,7 @@ import {
 // fallback itself is unit-proven: top-level navigation to the custom scheme
 // aborts from an http(s) page, so serving still needs the real guest flow.
 // Refuses visible windows and foreign checkouts like the sibling checks.
-const root = resolve(fileURLToPath(new URL('../..', import.meta.url)))
-const endpoint = process.env.MIO_TAURI_CDP_ENDPOINT ?? 'http://127.0.0.1:9224'
-const connections = new Set()
+const { root, connections, connectRenderer } = createDevelopmentRendererProbe()
 let page
 const dir = mkdtempSync(join(root, '.cache', 'doc-preview-probe-'))
 const invoke = (command, args) =>
@@ -27,7 +21,7 @@ const invoke = (command, args) =>
 try {
   writeFileSync(join(dir, 'doc.md'), '# hello\n')
   writeFileSync(join(dir, 'notes.ts'), 'export const x = 1;\n')
-  page = await connectDevelopmentRenderer(endpoint, connections)
+  page = await connectRenderer()
   await assertReadyHidden(page, root)
   const grant = await invoke('mio_doc_preview_mint_grant', {
     request: {

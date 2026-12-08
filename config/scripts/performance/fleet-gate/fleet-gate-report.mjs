@@ -1,5 +1,7 @@
 // Turns per-run probe snapshots into the OLD vs NEW rate table and its verdict.
 
+import { medianBenchmarkSamples as median } from '../measurement/benchmark-sample-summary.mjs'
+
 // A metric regresses only when every NEW run is worse than every OLD run by more than rel × OLD + abs.
 export const METRICS = [
   { key: 'outPerSec', label: 'M→R msg/s', rel: 0.25, abs: 2 },
@@ -36,14 +38,6 @@ export function windowMetrics(main, renderer, windowMs) {
     mainHeapMb: main.heapUsedMb,
     rendererHeapMb: renderer.heapUsedMb
   }
-}
-
-function median(values) {
-  const sorted = [...values].sort((a, b) => a - b)
-  const middle = sorted.length / 2
-  return Number.isInteger(middle)
-    ? (sorted[middle - 1] + sorted[middle]) / 2
-    : sorted[Math.floor(middle)]
 }
 
 export function compareRuns(runs, scenarios) {

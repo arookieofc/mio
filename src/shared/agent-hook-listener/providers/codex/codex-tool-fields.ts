@@ -5,7 +5,7 @@ import {
   readString,
   toolUpdate
 } from '../../tool-input-preview'
-import { deriveInteractivePrompt } from '../../interactive-tool'
+import { deriveInteractivePrompt, readFirstString } from '../../interactive-tool'
 
 export function extractCodexToolFields(
   eventName: unknown,
@@ -16,7 +16,7 @@ export function extractCodexToolFields(
     eventName === 'PermissionRequest' ||
     eventName === 'PostToolUse'
   ) {
-    const toolName = readString(hookPayload, 'tool_name') ?? readString(hookPayload, 'name')
+    const toolName = readFirstString(hookPayload, ['tool_name', 'name'])
     const rawInput = hookPayload.tool_input ?? hookPayload.input ?? hookPayload.arguments
     const toolInput =
       deriveToolInputPreview(toolName, hookPayload.tool_input) ??

@@ -275,24 +275,18 @@ export function commitDispatchLaunchTokenHash(
   return this.getDispatchContextById(dispatchId) as DispatchContextRow
 }
 
-export type DispatchContextStoreMethods = {
-  createDispatchContext: typeof createDispatchContext
-  getDispatchContext: typeof getDispatchContext
-  getDispatchContextById: typeof getDispatchContextById
-  listDispatchIdsCreatedBySession: typeof listDispatchIdsCreatedBySession
-  listDispatchesCreatedByAny: typeof listDispatchesCreatedByAny
-  listDispatchLinksCreatedByAny: typeof listDispatchLinksCreatedByAny
-  commitDispatchLaunchTokenHash: typeof commitDispatchLaunchTokenHash
+const dispatchContextStoreMethods = {
+  createDispatchContext,
+  getDispatchContext,
+  getDispatchContextById,
+  listDispatchIdsCreatedBySession,
+  listDispatchesCreatedByAny,
+  listDispatchLinksCreatedByAny,
+  commitDispatchLaunchTokenHash
 }
 
+export type DispatchContextStoreMethods = typeof dispatchContextStoreMethods
+
 export function attachDispatchContextStore(ctor: { prototype: object }): void {
-  Object.assign(ctor.prototype, {
-    createDispatchContext,
-    getDispatchContext,
-    getDispatchContextById,
-    listDispatchIdsCreatedBySession,
-    listDispatchesCreatedByAny,
-    listDispatchLinksCreatedByAny,
-    commitDispatchLaunchTokenHash
-  })
+  Object.assign(ctor.prototype, dispatchContextStoreMethods)
 }

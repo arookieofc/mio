@@ -280,32 +280,22 @@ export function rekeyWorkerTerminalResourcePaneKey(
   )
 }
 
-export type WorkerTerminalResourceStoreMethods = {
-  retainReplacedWorkerTerminalResources: typeof retainReplacedWorkerTerminalResources
-  rekeyWorkerTerminalResourcePaneKey: typeof rekeyWorkerTerminalResourcePaneKey
-  backfillWorkerTerminalResources: typeof backfillWorkerTerminalResources
-  createWorkerTerminalResourceStatement: typeof createWorkerTerminalResourceStatement
-  getWorkerTerminalResource: typeof getWorkerTerminalResource
-  getWorkerTerminalResourceByHandle: typeof getWorkerTerminalResourceByHandle
-  getWorkerTerminalResourceByProcessIncarnation: typeof getWorkerTerminalResourceByProcessIncarnation
-  getWorkerTerminalResourceByOwner: typeof getWorkerTerminalResourceByOwner
-  getWorkerTerminalResourceFormerlyOwnedBy: typeof getWorkerTerminalResourceFormerlyOwnedBy
-  recordWorkerTerminalRecoveryAttempt: typeof recordWorkerTerminalRecoveryAttempt
-  transferWorkerTerminalResourceStatement: typeof transferWorkerTerminalResourceStatement
+const workerTerminalResourceStoreMethods = {
+  retainReplacedWorkerTerminalResources,
+  rekeyWorkerTerminalResourcePaneKey,
+  backfillWorkerTerminalResources,
+  createWorkerTerminalResourceStatement,
+  getWorkerTerminalResource,
+  getWorkerTerminalResourceByHandle,
+  getWorkerTerminalResourceByProcessIncarnation,
+  getWorkerTerminalResourceByOwner,
+  getWorkerTerminalResourceFormerlyOwnedBy,
+  recordWorkerTerminalRecoveryAttempt,
+  transferWorkerTerminalResourceStatement
 }
 
+export type WorkerTerminalResourceStoreMethods = typeof workerTerminalResourceStoreMethods
+
 export function attachWorkerTerminalResourceStore(ctor: { prototype: object }): void {
-  Object.assign(ctor.prototype, {
-    retainReplacedWorkerTerminalResources,
-    rekeyWorkerTerminalResourcePaneKey,
-    backfillWorkerTerminalResources,
-    createWorkerTerminalResourceStatement,
-    getWorkerTerminalResource,
-    getWorkerTerminalResourceByHandle,
-    getWorkerTerminalResourceByProcessIncarnation,
-    getWorkerTerminalResourceByOwner,
-    getWorkerTerminalResourceFormerlyOwnedBy,
-    recordWorkerTerminalRecoveryAttempt,
-    transferWorkerTerminalResourceStatement
-  })
+  Object.assign(ctor.prototype, workerTerminalResourceStoreMethods)
 }

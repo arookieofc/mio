@@ -1,6 +1,9 @@
 import {
+  addUsagePriceEstimate,
   buildUsageTopKeys,
-  countUsageBreakdownSessions
+  countUsageBreakdownSessions,
+  emptyUsagePriceEstimate,
+  usageLocationsInScope
 } from '../usage/rollups/usage-token-rollups'
 import type {
   ClaudeUsageBreakdownKind,
@@ -13,15 +16,18 @@ import type {
 import type { ClaudeUsagePersistedState } from './types'
 import { estimateCostUsd } from './claude-model-pricing'
 import { addBillableTokens, NO_TOKENS, type ClaudeBillableTokens } from './claude-billable-tokens'
-import { getFilteredDaily, getFilteredSessions } from './claude-usage-scope-filters'
+import {
+  filterUsageDaily,
+  filterUsageSessions
+} from '../usage/reporting/range-query/usage-scope-filters'
 
 export function buildSummary(
   state: ClaudeUsagePersistedState,
   scope: ClaudeUsageScope,
   range: ClaudeUsageRange
 ): ClaudeUsageSummary {
-  const filteredDaily = getFilteredDaily(state, scope, range)
-  const filteredSessions = getFilteredSessions(state, scope, range)
+  const filteredDaily = filterUsageDaily(state.dailyAggregates, scope, range)
+  const filteredSessions = filterUsageSessions(state.sessions, scope, range)
 
   let inputTokens = 0
   let outputTokens = 0
@@ -29,9 +35,7 @@ export function buildSummary(
   let cacheWriteTokens = 0
   let turns = 0
   let zeroCacheReadTurns = 0
-  let estimatedCostUsd = 0
-  let hasAnyBillableCost = false
-  let hasUnpricedModels = false
+  const pricing = emptyUsagePriceEstimate()
 
   for (const row of filteredDaily) {
     inputTokens += row.inputTokens
@@ -40,13 +44,7 @@ export function buildSummary(
     cacheWriteTokens += row.cacheWriteTokens
     turns += row.turnCount
     zeroCacheReadTurns += row.zeroCacheReadTurnCount
-    const cost = estimateCostUsd(row.model, row)
-    if (cost !== null) {
-      hasAnyBillableCost = true
-      estimatedCostUsd += cost
-    } else if (row.model !== null) {
-      hasUnpricedModels = true
-    }
+    addUsagePriceEstimate(pricing, row.model, estimateCostUsd(row.model, row))
   }
 
   const { topModel, topProject } = buildUsageTopKeys(
@@ -66,8 +64,7 @@ export function buildSummary(
     cacheWriteTokens,
     cacheReuseRate:
       inputTokens + cacheReadTokens > 0 ? cacheReadTokens / (inputTokens + cacheReadTokens) : null,
-    estimatedCostUsd: hasAnyBillableCost ? estimatedCostUsd : null,
-    hasUnpricedModels,
+    ...pricing,
     topModel,
     topProject,
     // Scope the empty state to the selected filters, not all persisted usage.
@@ -81,7 +78,7 @@ export function buildDaily(
   range: ClaudeUsageRange
 ): ClaudeUsageDailyPoint[] {
   const byDay = new Map<string, ClaudeUsageDailyPoint>()
-  for (const row of getFilteredDaily(state, scope, range)) {
+  for (const row of filterUsageDaily(state.dailyAggregates, scope, range)) {
     const existing = byDay.get(row.day) ?? {
       day: row.day,
       inputTokens: 0,
@@ -107,8 +104,8 @@ export function buildBreakdown(
   const rows = new Map<string, ClaudeUsageBreakdownRow>()
   // Keep pricing-only token splits separate from renderer rows.
   const billableByKey = new Map<string, ClaudeBillableTokens>()
-  const filteredDaily = getFilteredDaily(state, scope, range)
-  const filteredSessions = getFilteredSessions(state, scope, range)
+  const filteredDaily = filterUsageDaily(state.dailyAggregates, scope, range)
+  const filteredSessions = filterUsageSessions(state.sessions, scope, range)
 
   for (const daily of filteredDaily) {
     const key = kind === 'model' ? (daily.model ?? 'unknown') : daily.projectKey
@@ -139,9 +136,7 @@ export function buildBreakdown(
     (session) =>
       kind === 'model'
         ? [session.model ?? 'unknown']
-        : session.locationBreakdown
-            .filter((entry) => scope === 'all' || entry.worktreeId !== null)
-            .map((entry) => entry.locationKey),
+        : usageLocationsInScope(session.locationBreakdown, scope).map((entry) => entry.locationKey),
     true
   )
 

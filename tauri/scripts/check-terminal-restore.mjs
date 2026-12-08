@@ -1,14 +1,11 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import { mkdir, mkdtemp, writeFile } from 'node:fs/promises'
-import { join, resolve } from 'node:path'
+import { join } from 'node:path'
 import { setTimeout as delay } from 'node:timers/promises'
-import { fileURLToPath } from 'node:url'
-import { assertReadyHidden, connectDevelopmentRenderer } from './hidden-renderer-connection.mjs'
+import { assertReadyHidden, createDevelopmentRendererProbe } from './hidden-renderer-connection.mjs'
 
-const root = resolve(fileURLToPath(new URL('../..', import.meta.url)))
-const endpoint = process.env.MIO_TAURI_CDP_ENDPOINT ?? 'http://127.0.0.1:9224'
-const connections = new Set()
+const { root, connections, connectRenderer } = createDevelopmentRendererProbe()
 const token = randomUUID()
 const windows = process.platform === 'win32'
 const tabId = `tauri-restore-${randomUUID()}`
@@ -52,7 +49,7 @@ async function spawn(directory) {
 }
 
 try {
-  page = await connectDevelopmentRenderer(endpoint, connections)
+  page = await connectRenderer()
   await assertReadyHidden(page, root)
   const cache = join(root, '.cache')
   await mkdir(cache, { recursive: true })
@@ -74,7 +71,7 @@ try {
     }, action)
     await event
     if (action !== 'reload') {
-      page = await connectDevelopmentRenderer(endpoint, connections)
+      page = await connectRenderer()
     }
     await assertReadyHidden(page, root)
     const restored = await spawn(directory)

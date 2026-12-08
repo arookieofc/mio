@@ -131,7 +131,9 @@ export function formatLinearTeamLabels(result: LinearTeamLabelsResult): string {
     .join('\n')
 }
 
-export function formatLinearIssueList(result: LinearIssueListResult): string {
+export function formatLinearIssueList(
+  result: LinearIssueListResult | LinearMcpIssueListResult
+): string {
   if (result.issues.length === 0) {
     return 'No Linear issues found.'
   }
@@ -143,14 +145,7 @@ export function formatLinearIssueList(result: LinearIssueListResult): string {
 }
 
 export function formatLinearMcpIssueList(result: LinearMcpIssueListResult): string {
-  if (result.issues.length === 0) {
-    return 'No Linear issues found.'
-  }
-  return appendLinearListTruncation(
-    result.issues.map(formatSearchRow).join('\n'),
-    result.issues.length,
-    result.truncated ?? result.meta.hasMore
-  )
+  return formatLinearIssueList(result)
 }
 
 export function printLinearMcpIssueListWarnings(result: LinearMcpIssueListResult): void {

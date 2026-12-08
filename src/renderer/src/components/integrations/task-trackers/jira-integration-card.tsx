@@ -4,11 +4,10 @@ import { JiraConnectDialog } from '@/components/integrations/task-trackers/jira-
 import { JiraIcon } from '@/components/icons/JiraIcon'
 import { Button } from '@/components/ui/button'
 import {
-  getProviderRuntimeContextKey,
   hasRemoteProviderRuntime,
-  useProviderRuntimeSessionGeneration
+  getProviderRuntimeContextKey,
+  useProviderRuntimeSessionValue
 } from '@/runtime/hosts/observations/provider-runtime-context'
-import { recomputeOn } from '@/lib/recompute-on'
 import { defaultScopeHost } from '@/runtime/hosts/selection/default-creation-host'
 import { useAppStore } from '@/store/index'
 import {
@@ -38,8 +37,7 @@ export function JiraIntegrationCard(): React.JSX.Element {
   const { testingId, testResultById, resetTestResults, handleTest } =
     useTaskTrackerConnectionTests(testJiraConnection)
 
-  const providerRuntimeSessionGeneration = useProviderRuntimeSessionGeneration()
-  const providerRuntimeContextKey = recomputeOn([providerRuntimeSessionGeneration], () =>
+  const providerRuntimeContextKey = useProviderRuntimeSessionValue(() =>
     getProviderRuntimeContextKey(settings)
   )
   const contextMatches = jiraStatusContextKey === providerRuntimeContextKey

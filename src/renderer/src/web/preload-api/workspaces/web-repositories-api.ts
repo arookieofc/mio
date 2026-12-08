@@ -1,6 +1,5 @@
 import type { PreloadApi } from '../../../../../shared/desktop-api/api-types'
 import { legacyBaseRefSearchResult } from '../../../../../shared/worktree/base-refs/base-ref-search-result'
-import type { CloneTargetCheck } from '../../../../../shared/git/clone/clone-target-check'
 import type { Repo } from '../../../../../shared/repository/repo-types'
 import { getRuntimeDefaultCreateProjectParent } from '@/components/sidebar/project-admission/create/runtime-create-project-parent'
 import {
@@ -9,6 +8,7 @@ import {
   withRuntimeRepoMutationOwner,
   withRuntimeRepoOwner
 } from '../../runtime/client/web-runtime-calls'
+import { callRuntimeResultField } from '../../runtime/client/web-runtime-result-field'
 import {
   invalidateRuntimeWorktreeCaches,
   requireActiveEnvironment
@@ -61,8 +61,7 @@ export function createReposApi(): NonNullable<Partial<PreloadApi>['repos']> {
       )
       return withRuntimeRepoOwner(owned.result.repo, owned.hostId)
     },
-    checkCloneTarget: async (args) =>
-      (await callRuntimeResult<{ target: CloneTargetCheck }>('repo.checkCloneTarget', args)).target,
+    checkCloneTarget: (args) => callRuntimeResultField('target', 'repo.checkCloneTarget', args),
     cloneAbort: () => Promise.resolve(),
     create: async ({ parentPath, name, kind }) => {
       invalidateRuntimeWorktreeCaches()
@@ -72,21 +71,14 @@ export function createReposApi(): NonNullable<Partial<PreloadApi>['repos']> {
       )
       return withRuntimeRepoMutationOwner(owned.result, owned.hostId)
     },
-    isGitAvailable: async () =>
-      (await callRuntimeResult<{ available: boolean }>('repo.gitAvailable')).available,
+    isGitAvailable: () => callRuntimeResultField('available', 'repo.gitAvailable'),
     getDefaultCreateProjectParent: async () =>
       getRuntimeDefaultCreateProjectParent(requireActiveEnvironment().id, 15_000),
     onCloneProgress: () => noopUnsubscribe,
     getBaseRefDefault: async ({ repoId }) =>
       callRuntimeResult('repo.baseRefDefault', { repo: repoId }),
-    searchBaseRefs: async ({ repoId, query, limit }) =>
-      (
-        await callRuntimeResult<{ refs: string[] }>('repo.searchRefs', {
-          repo: repoId,
-          query,
-          limit
-        })
-      ).refs,
+    searchBaseRefs: ({ repoId, query, limit }) =>
+      callRuntimeResultField('refs', 'repo.searchRefs', { repo: repoId, query, limit }),
     searchBaseRefDetails: async ({ repoId, query, limit }) => {
       const result = await callRuntimeResult<{
         refs: string[]

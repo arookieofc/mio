@@ -50,6 +50,7 @@ export async function classifyMiodTerminalSmokeChanges(
       // CLI emit and runtime resources include files opened by path, outside the import graph.
       file.startsWith('src/cli/') ||
       file.startsWith('src/shared/') ||
+      file.startsWith('skill-guides/') ||
       file.startsWith('resources/')
   )
   if (forced) {

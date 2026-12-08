@@ -1,5 +1,10 @@
-import type { ToolCallContent, ToolCallUpdate } from '../generated/acp-protocol.generated'
+import type { ToolCallUpdate } from '../generated/acp-protocol.generated'
 import { readAcpPermissionRequest } from '../protocol/acp-permission-requests'
+import {
+  acpToolContentText,
+  withAcpShellResult,
+  withoutAcpToolText
+} from '../protocol/acp-tool-content'
 import { acpPermissionPresentation } from '../requests/acp-timeline-requests'
 import { acpReplyNoticeFailure } from './acp-reply-notice-failure'
 import type { AcpCompactionReply, AcpDialect, AcpRequestPresentation } from './acp-dialect'
@@ -19,16 +24,8 @@ const COMPRESSION_FAILED = /^(?:\u274C |\u26A0\uFE0F )?Compression (?:aborted|fa
 // Questions and model-switch confirmations arrive as permission requests; only the person answers.
 const DECISION_REQUEST = /^(?:clarify|model-confirm)-/u
 
-function textBlock(block: ToolCallContent): string | undefined {
-  return block.type === 'content' && block.content.type === 'text' ? block.content.text : undefined
-}
-
 function firstText(update: ToolCallUpdate): string | undefined {
-  return update.content?.map(textBlock).find(Boolean)
-}
-
-function withoutText(update: ToolCallUpdate, text: string): ToolCallContent[] | undefined {
-  return update.content?.filter((block) => textBlock(block) !== text)
+  return update.content?.map(acpToolContentText).find(Boolean)
 }
 
 // Calls carry no arguments: a command is only in its `$ <command>` preview, a target only in locations.
@@ -39,7 +36,11 @@ function runningCall(update: ToolCallUpdate): ToolCallUpdate {
   const preview = update.kind === 'execute' ? firstText(update) : undefined
   const command = preview ? COMMAND_PREVIEW.exec(preview)?.[1] : undefined
   if (preview && command) {
-    return { ...update, rawInput: { command }, content: withoutText(update, preview) }
+    return {
+      ...update,
+      rawInput: { command },
+      content: withoutAcpToolText(update.content, preview)
+    }
   }
   const path = update.locations?.[0]?.path
   if (path) {
@@ -64,11 +65,7 @@ function normalizeToolUpdate(update: ToolCallUpdate): ToolCallUpdate {
   if (!text || !result) {
     return update
   }
-  return {
-    ...update,
-    rawOutput: { stdout: result[1] ?? '', exitCode: Number(result[2]) },
-    content: withoutText(update, text)
-  }
+  return withAcpShellResult(update, { stdout: result[1] ?? '', exitCode: Number(result[2]) }, text)
 }
 
 function compactionReply(text: string): AcpCompactionReply | undefined {

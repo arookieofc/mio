@@ -81,10 +81,6 @@ export async function withRepoRefMaintenancePaused<T>(
 }
 
 /** Wait out a `packed-refs` rewrite without holding the window open. For shutdown. */
-export function awaitPackedRefsLockRelease(): Promise<void> {
-  return shared ? shared.awaitPackedRefsLockRelease() : Promise.resolve()
-}
-
 /** User ref work postpones every repo; resolving one would add a probe to the interactive path. */
 export function postponeRepoRefMaintenance(): void {
   shared?.postponeAll()

@@ -1,8 +1,7 @@
 import assert from 'node:assert/strict'
 import { writeFile } from 'node:fs/promises'
-import { join, resolve } from 'node:path'
-import { fileURLToPath } from 'node:url'
-import { assertReadyHidden, connectDevelopmentRenderer } from './hidden-renderer-connection.mjs'
+import { join } from 'node:path'
+import { assertReadyHidden, createDevelopmentRendererProbe } from './hidden-renderer-connection.mjs'
 
 // Live Windows proof for requested/submit id resolution parity: seed one pending
 // renderer error in the dev profile, then verify the three-way lookup (no args
@@ -10,9 +9,7 @@ import { assertReadyHidden, connectDevelopmentRenderer } from './hidden-renderer
 // by id), and dismiss the seed to leave the profile clean. Submit itself is
 // unit-proven only: a live submit would hit the real feedback endpoint.
 // Refuses visible windows and foreign checkouts.
-const root = resolve(fileURLToPath(new URL('../..', import.meta.url)))
-const endpoint = process.env.MIO_TAURI_CDP_ENDPOINT ?? 'http://127.0.0.1:9224'
-const connections = new Set()
+const { root, connections, connectRenderer } = createDevelopmentRendererProbe()
 let page
 const invoke = (command, args) =>
   page.evaluate((params) => window.__TAURI_INTERNALS__.invoke(params.command, params.args), {
@@ -20,7 +17,7 @@ const invoke = (command, args) =>
     args
   })
 try {
-  page = await connectDevelopmentRenderer(endpoint, connections)
+  page = await connectRenderer()
   await assertReadyHidden(page, root)
   const seed = await invoke('mio_crash_reports_record_renderer_error', {
     args: {

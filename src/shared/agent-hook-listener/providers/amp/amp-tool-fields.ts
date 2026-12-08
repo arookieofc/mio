@@ -3,20 +3,20 @@ import {
   deriveFallbackToolInputPreview,
   deriveToolInputPreview,
   hasAnyOwnField,
-  readString,
   toolUpdate
 } from '../../tool-input-preview'
-import { extractToolResponseText, readFirstString } from '../../interactive-tool'
+import {
+  readFirstString,
+  extractToolResponseText,
+  setToolOutputMessage
+} from '../../interactive-tool'
 
 export function extractAmpToolFields(
   eventName: unknown,
   hookPayload: Record<string, unknown>
 ): ToolSnapshot {
   if (eventName === 'tool.call' || eventName === 'tool.result') {
-    const toolName =
-      readString(hookPayload, 'tool') ??
-      readString(hookPayload, 'toolName') ??
-      readString(hookPayload, 'name')
+    const toolName = readFirstString(hookPayload, ['tool', 'toolName', 'name'])
     const toolInput =
       deriveToolInputPreview(toolName, hookPayload.input) ??
       deriveToolInputPreview(toolName, hookPayload.tool_input) ??
@@ -30,14 +30,12 @@ export function extractAmpToolFields(
       { hasToolInputField: hasAnyOwnField(hookPayload, ['input', 'tool_input', 'arguments']) }
     )
     if (eventName === 'tool.result') {
-      const responseText =
+      setToolOutputMessage(
+        update,
         readFirstString(hookPayload, ['error', 'output', 'result', 'message']) ??
-        extractToolResponseText(hookPayload.output) ??
-        extractToolResponseText(hookPayload.result)
-      if (responseText) {
-        update.lastAssistantMessage = responseText
-        update.lastAssistantMessageIsToolOutput = true
-      }
+          extractToolResponseText(hookPayload.output) ??
+          extractToolResponseText(hookPayload.result)
+      )
     }
     return update
   }

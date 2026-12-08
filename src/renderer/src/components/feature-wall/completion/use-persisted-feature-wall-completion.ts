@@ -1,5 +1,4 @@
 import { useCallback, useState } from 'react'
-import type { Dispatch, SetStateAction } from 'react'
 import type { AgentsStepId } from '../../../../../shared/feature-education/explore/agents-orchestration-steps'
 import type { FeatureWallWorkflowId } from '../../../../../shared/feature-education/explore/feature-wall-workflows'
 import type { ReviewStepId } from '../../../../../shared/feature-education/explore/review-steps'
@@ -42,75 +41,54 @@ export type PersistedFeatureWallCompletionState = {
   markReviewStepCompleted: (id: ReviewStepId) => void
 }
 
-function addToSet<T>(setValue: Dispatch<SetStateAction<Set<T>>>, id: T): void {
-  setValue((prev) => {
-    if (prev.has(id)) {
-      return prev
-    }
-    const next = new Set(prev)
-    next.add(id)
-    return next
-  })
+function usePersistedCompletionSet<Id>(
+  read: () => Set<Id>,
+  persist: (id: Id) => void
+): [Set<Id>, (id: Id) => void] {
+  const [value, setValue] = useState(read)
+  const mark = useCallback(
+    (id: Id) => {
+      persist(id)
+      setValue((previous) => (previous.has(id) ? previous : new Set(previous).add(id)))
+    },
+    [persist]
+  )
+  return [value, mark]
 }
 
 export function usePersistedFeatureWallCompletion(): PersistedFeatureWallCompletionState {
-  const [visitedWorkflows, setVisitedWorkflows] = useState<Set<FeatureWallWorkflowId>>(() =>
-    readPersistedVisitedWorkflows()
+  const [visitedWorkflows, markWorkflowVisited] = usePersistedCompletionSet(
+    readPersistedVisitedWorkflows,
+    persistVisitedWorkflow
   )
-  const [visitedAgentSteps, setVisitedAgentSteps] = useState<Set<AgentsStepId>>(() =>
-    readPersistedVisitedAgentSteps()
+  const [visitedAgentSteps, markAgentStepVisited] = usePersistedCompletionSet(
+    readPersistedVisitedAgentSteps,
+    persistVisitedAgentStep
   )
-  const [visitedWorkbenchSteps, setVisitedWorkbenchSteps] = useState<Set<WorkbenchStepId>>(() =>
-    readPersistedVisitedWorkbenchSteps()
+  const [visitedWorkbenchSteps, markWorkbenchStepVisited] = usePersistedCompletionSet(
+    readPersistedVisitedWorkbenchSteps,
+    persistVisitedWorkbenchStep
   )
-  const [visitedReviewSteps, setVisitedReviewSteps] = useState<Set<ReviewStepId>>(() =>
-    readPersistedVisitedReviewSteps()
+  const [visitedReviewSteps, markReviewStepVisited] = usePersistedCompletionSet(
+    readPersistedVisitedReviewSteps,
+    persistVisitedReviewStep
   )
-  const [completedWorkflows, setCompletedWorkflows] = useState<Set<FeatureWallWorkflowId>>(() =>
-    readPersistedCompletedWorkflows()
+  const [completedWorkflows, markWorkflowCompleted] = usePersistedCompletionSet(
+    readPersistedCompletedWorkflows,
+    persistCompletedWorkflow
   )
-  const [completedAgentSteps, setCompletedAgentSteps] = useState<Set<AgentsStepId>>(() =>
-    readPersistedCompletedAgentSteps()
+  const [completedAgentSteps, markAgentStepCompleted] = usePersistedCompletionSet(
+    readPersistedCompletedAgentSteps,
+    persistCompletedAgentStep
   )
-  const [completedWorkbenchSteps, setCompletedWorkbenchSteps] = useState<Set<WorkbenchStepId>>(() =>
-    readPersistedCompletedWorkbenchSteps()
+  const [completedWorkbenchSteps, markWorkbenchStepCompleted] = usePersistedCompletionSet(
+    readPersistedCompletedWorkbenchSteps,
+    persistCompletedWorkbenchStep
   )
-  const [completedReviewSteps, setCompletedReviewSteps] = useState<Set<ReviewStepId>>(() =>
-    readPersistedCompletedReviewSteps()
+  const [completedReviewSteps, markReviewStepCompleted] = usePersistedCompletionSet(
+    readPersistedCompletedReviewSteps,
+    persistCompletedReviewStep
   )
-
-  const markWorkflowVisited = useCallback((id: FeatureWallWorkflowId): void => {
-    persistVisitedWorkflow(id)
-    addToSet(setVisitedWorkflows, id)
-  }, [])
-  const markAgentStepVisited = useCallback((id: AgentsStepId): void => {
-    persistVisitedAgentStep(id)
-    addToSet(setVisitedAgentSteps, id)
-  }, [])
-  const markWorkbenchStepVisited = useCallback((id: WorkbenchStepId): void => {
-    persistVisitedWorkbenchStep(id)
-    addToSet(setVisitedWorkbenchSteps, id)
-  }, [])
-  const markReviewStepVisited = useCallback((id: ReviewStepId): void => {
-    persistVisitedReviewStep(id)
-    addToSet(setVisitedReviewSteps, id)
-  }, [])
-  const markWorkflowCompleted = useCallback((id: FeatureWallWorkflowId): void => {
-    persistCompletedWorkflow(id)
-    addToSet(setCompletedWorkflows, id)
-  }, [])
-  const markAgentStepCompleted = useCallback((id: AgentsStepId): void => {
-    persistCompletedAgentStep(id)
-    addToSet(setCompletedAgentSteps, id)
-  }, [])
-  const markWorkbenchStepCompleted = useCallback((id: WorkbenchStepId): void => {
-    persistCompletedWorkbenchStep(id)
-    addToSet(setCompletedWorkbenchSteps, id)
-  }, [])
-  const markReviewStepCompleted = useCallback((id: ReviewStepId): void => {
-    persistCompletedReviewStep(id)
-    addToSet(setCompletedReviewSteps, id)
-  }, [])
 
   return {
     visitedWorkflows,

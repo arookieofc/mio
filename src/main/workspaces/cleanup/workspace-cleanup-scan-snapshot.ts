@@ -7,24 +7,18 @@ import {
 import {
   readSidecarSnapshot,
   sidecarSnapshotFile,
-  withSidecarSnapshotQueue,
   writeSidecarSnapshot
 } from '../../filesystem/sidecar-snapshot-file'
 import type { ExecutionHostId } from '../../../shared/execution-host/execution-host'
 import {
-  registerWorkspaceSnapshotPrunesForFile,
-  workspaceSnapshotPruneKey,
-  workspaceSnapshotPruneTargetKeys,
-  type WorkspaceSnapshotPruneTarget,
-  type WorkspaceSnapshotPruneTombstone
+  createWorkspaceSnapshotPruner,
+  type WorkspaceSnapshotPruneTarget
 } from './workspace-snapshot-prune-index'
 
 const SNAPSHOT_FILE_NAME = 'mio-workspace-cleanup-scan.json'
 const SNAPSHOT_VERSION = 3
 
 export type WorkspaceCleanupScanSnapshotPruneTarget = WorkspaceSnapshotPruneTarget
-
-const prunedWorkspacesByFile = new Map<string, Map<string, WorkspaceSnapshotPruneTombstone>>()
 
 type PersistedWorkspaceCleanupScanSnapshot = {
   version: number
@@ -99,81 +93,20 @@ async function writeSnapshot(file: string, result: WorkspaceCleanupScanResult): 
   } satisfies PersistedWorkspaceCleanupScanSnapshot)
 }
 
-/** Register anti-resurrection tombstones without scheduling a sidecar rewrite. */
-export function registerWorkspaceCleanupScanSnapshotPruneTombstones(
-  snapshotDirectory: string,
-  targets: readonly WorkspaceCleanupScanSnapshotPruneTarget[]
-): void {
-  if (targets.length === 0) {
-    return
-  }
-  registerWorkspaceSnapshotPrunesForFile(
-    prunedWorkspacesByFile,
-    sidecarSnapshotFile(snapshotDirectory, SNAPSHOT_FILE_NAME),
-    targets
-  )
-}
-
-async function pruneWorkspaceCleanupScanSnapshotsWithRegisteredTombstones(
-  snapshotDirectory: string,
-  targets: readonly WorkspaceCleanupScanSnapshotPruneTarget[],
-  registerTombstones: boolean
-): Promise<void> {
-  if (targets.length === 0) {
-    return
-  }
-  const file = sidecarSnapshotFile(snapshotDirectory, SNAPSHOT_FILE_NAME)
-  const targetKeys = workspaceSnapshotPruneTargetKeys(targets)
-  if (registerTombstones) {
-    registerWorkspaceSnapshotPrunesForFile(prunedWorkspacesByFile, file, targets)
-  }
-  try {
-    await withSidecarSnapshotQueue(file, async () => {
-      const registered = prunedWorkspacesByFile.get(file)
-      const coalescedTargetKeys = registerTombstones
-        ? targetKeys
-        : new Set([...targetKeys].filter((key) => registered?.has(key)))
-      if (coalescedTargetKeys.size === 0) {
-        return
-      }
-      const existing = await readWorkspaceCleanupScanSnapshot(snapshotDirectory)
-      if (!existing) {
-        return
-      }
-      const candidates = existing.candidates.filter(
-        (candidate) =>
-          !coalescedTargetKeys.has(
-            workspaceSnapshotPruneKey(candidate.worktreeId, candidate.executionHostId)
-          ) && !coalescedTargetKeys.has(workspaceSnapshotPruneKey(candidate.worktreeId))
-      )
-      if (candidates.length === existing.candidates.length) {
-        return
-      }
-      await writeSnapshot(file, { ...existing, candidates })
-    })
-  } catch (error) {
-    console.warn('[workspace-cleanup] failed to prune scan snapshot:', error)
-  }
-}
-
-export async function pruneWorkspaceCleanupScanSnapshots(
-  snapshotDirectory: string,
-  targets: readonly WorkspaceCleanupScanSnapshotPruneTarget[]
-): Promise<void> {
-  await pruneWorkspaceCleanupScanSnapshotsWithRegisteredTombstones(snapshotDirectory, targets, true)
-}
-
-/** Flush only tombstones still active for this batch, preserving their original prune time. */
-export async function finalizeWorkspaceCleanupScanSnapshotPrunes(
-  snapshotDirectory: string,
-  targets: readonly WorkspaceCleanupScanSnapshotPruneTarget[]
-): Promise<void> {
-  await pruneWorkspaceCleanupScanSnapshotsWithRegisteredTombstones(
-    snapshotDirectory,
-    targets,
-    false
-  )
-}
+export const {
+  register: registerWorkspaceCleanupScanSnapshotPruneTombstones,
+  prune: pruneWorkspaceCleanupScanSnapshots,
+  finalize: finalizeWorkspaceCleanupScanSnapshotPrunes
+} = createWorkspaceSnapshotPruner({
+  fileName: SNAPSHOT_FILE_NAME,
+  read: readWorkspaceCleanupScanSnapshot,
+  write: writeSnapshot,
+  withoutRows: (result, matches) => {
+    const candidates = result.candidates.filter((candidate) => !matches(candidate))
+    return candidates.length === result.candidates.length ? result : { ...result, candidates }
+  },
+  warning: '[workspace-cleanup] failed to prune scan snapshot:'
+})
 
 export async function pruneWorkspaceCleanupScanSnapshot(
   snapshotDirectory: string,

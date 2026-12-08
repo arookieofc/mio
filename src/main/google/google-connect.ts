@@ -315,7 +315,6 @@ const keyOf = (client: { clientId: string; savedAt: number }): string =>
   `${client.clientId}:${client.savedAt}`
 
 export {
-  getGoogleConnect,
   googleRuntimeCapabilities,
   installGoogleConnect,
   resolveGoogleConnect

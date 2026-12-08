@@ -17,17 +17,9 @@ import {
   type ClaudeSettledRequest
 } from '../../../shared/agent-hook-listener/claude-settled-permission-requests'
 
-export type RemoteAgentStatusEnvelope = {
-  paneKey: string
-  tabId?: string
+type RemoteEnvelopeFieldInput = {
   worktreeId?: string
-  env?: string
-  version?: string
-  launchToken?: string
-  hostTurnRevision?: unknown
-  hasExplicitPrompt?: boolean
   promptInteractionKey?: string
-  agentPresence?: unknown
   hookEventName?: string
   source?: unknown
   providerPromptId?: unknown
@@ -40,10 +32,21 @@ export type RemoteAgentStatusEnvelope = {
   teammateName?: string
   toolAgentType?: string
   providerSession?: unknown
-  providerSessionOnly?: unknown
   isReplay?: boolean
   turnEndedAt?: unknown
   turnEndDisposition?: unknown
+}
+
+export type RemoteAgentStatusEnvelope = RemoteEnvelopeFieldInput & {
+  paneKey: string
+  tabId?: string
+  env?: string
+  version?: string
+  launchToken?: string
+  hostTurnRevision?: unknown
+  hasExplicitPrompt?: boolean
+  agentPresence?: unknown
+  providerSessionOnly?: unknown
   /** Fields shed to fit the relay frame; validate before restoration. */
   shedFields?: unknown
   claudeRunningNonAgentTask?: unknown
@@ -73,31 +76,16 @@ export type RemoteEnvelopeFields = {
   providerSession?: NonNullable<ReturnType<typeof normalizeAgentProviderSession>>
 }
 
-export function normalizeRemoteEnvelopeFields(envelope: {
-  hookEventName?: string
-  source?: unknown
-  providerPromptId?: unknown
-  grokPromptBoundary?: unknown
-  opensTurn?: unknown
-  turnEndedAt?: unknown
-  turnEndDisposition?: unknown
-  compactTrigger?: unknown
-  worktreeId?: string
-  promptInteractionKey?: string
-  toolUseId?: string
-  claudeSettledRequests?: unknown
-  isReplay?: boolean
-  toolAgentId?: string
-  teammateName?: string
-  toolAgentType?: string
-  providerSession?: unknown
-}): RemoteEnvelopeFields {
+function trimRemoteEnvelopeString(value: unknown): string | undefined {
+  return typeof value === 'string' ? value.trim() || undefined : undefined
+}
+
+export function normalizeRemoteEnvelopeFields(
+  envelope: RemoteEnvelopeFieldInput
+): RemoteEnvelopeFields {
   const source = isAgentHookSource(envelope.source) ? envelope.source : undefined
   return {
-    hookEventName:
-      typeof envelope.hookEventName === 'string' && envelope.hookEventName.trim().length > 0
-        ? envelope.hookEventName.trim()
-        : undefined,
+    hookEventName: trimRemoteEnvelopeString(envelope.hookEventName),
     source,
     providerPromptId:
       source === 'claude'
@@ -126,15 +114,8 @@ export function normalizeRemoteEnvelopeFields(envelope: {
       envelope.worktreeId !== undefined && envelope.worktreeId.trim().length > 0
         ? envelope.worktreeId.trim()
         : undefined,
-    promptInteractionKey:
-      typeof envelope.promptInteractionKey === 'string' &&
-      envelope.promptInteractionKey.trim().length > 0
-        ? envelope.promptInteractionKey.trim()
-        : undefined,
-    toolUseId:
-      typeof envelope.toolUseId === 'string' && envelope.toolUseId.trim().length > 0
-        ? envelope.toolUseId.trim()
-        : undefined,
+    promptInteractionKey: trimRemoteEnvelopeString(envelope.promptInteractionKey),
+    toolUseId: trimRemoteEnvelopeString(envelope.toolUseId),
     // Live hooks settle their own requests, except a batch end, which lists the requests it resolved; retained settlements repair replay gaps.
     claudeSettledRequests:
       source !== 'claude'
@@ -144,18 +125,9 @@ export function normalizeRemoteEnvelopeFields(envelope: {
           : envelope.hookEventName === 'PostToolBatch'
             ? readClaudeSettledRequests(envelope.claudeSettledRequests, Number.POSITIVE_INFINITY)
             : undefined,
-    toolAgentId:
-      typeof envelope.toolAgentId === 'string' && envelope.toolAgentId.trim().length > 0
-        ? envelope.toolAgentId.trim()
-        : undefined,
-    teammateName:
-      typeof envelope.teammateName === 'string' && envelope.teammateName.trim().length > 0
-        ? envelope.teammateName.trim()
-        : undefined,
-    toolAgentType:
-      typeof envelope.toolAgentType === 'string' && envelope.toolAgentType.trim().length > 0
-        ? envelope.toolAgentType.trim()
-        : undefined,
+    toolAgentId: trimRemoteEnvelopeString(envelope.toolAgentId),
+    teammateName: trimRemoteEnvelopeString(envelope.teammateName),
+    toolAgentType: trimRemoteEnvelopeString(envelope.toolAgentType),
     providerSession: normalizeAgentProviderSession(envelope.providerSession) ?? undefined
   }
 }

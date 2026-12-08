@@ -6,8 +6,8 @@ import {
 import { useLocalSearchParams } from 'expo-router'
 import { firstReviewParam } from '../../../../src/source-control/review/diff-state/mobile-diff-review-screen-model'
 import {
-  shellScreenRoute,
-  shellScreenRouteKey
+  shellScreenRouteKey,
+  workspaceShellScreenRoute
 } from '../../../../src/mobile-web-shell/routing/shell-screen-route'
 import { MobileWebShellScreen } from '../../../../src/mobile-web-shell/MobileWebShellScreen'
 import { PageRouteUnavailableScreen } from '../../../../src/mobile-web-shell/presentation/PageRouteUnavailableScreen'
@@ -38,13 +38,7 @@ export default withWorkspaceRoute(function MobileDiffReviewScreen() {
     ),
     ...workspaceRouteParams(executionHost)
   }
-  const route =
-    hostId && worktreeId
-      ? shellScreenRoute({
-          pathname: `/h/${encodeURIComponent(hostId)}/review/${encodeURIComponent(worktreeId)}`,
-          ...(Object.keys(routeParams).length === 0 ? {} : { params: routeParams })
-        })
-      : null
+  const route = workspaceShellScreenRoute(hostId, 'review', worktreeId, routeParams)
 
   if (route === null) {
     return <PageRouteUnavailableScreen hostId={hostId} />

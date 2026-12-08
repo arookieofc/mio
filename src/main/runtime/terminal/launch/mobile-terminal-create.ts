@@ -41,6 +41,8 @@ export type MobileTerminalCreateOptions = {
   activate?: boolean
   clientNavigationId?: string
   clientMutationId?: string
+  // Older mobile clients optimistically append; preserve that placement until they advertise
+  // split-group ordering support.
   supportsSplitGroupPlacement?: boolean
   signal?: AbortSignal
 }
@@ -96,33 +98,10 @@ export abstract class MioRuntimeWithCreateMobileSessionTerminal extends MioRunti
 
   async createMobileSessionTerminal(
     worktreeSelector: string,
-    opts: {
-      afterTabId?: string
-      sourceChatFork?: { sessionId: string }
-      targetGroupId?: string
-      command?: string
-      shellOverride?: string
-      cwd?: string
-      env?: Record<string, string>
-      envToDelete?: string[]
-      startupCommandDelivery?: WorktreeStartupLaunch['startupCommandDelivery']
-      agent?: TuiAgent
-      agentPrompt?: string
-      launchConfig?: SleepingAgentLaunchConfig
+    opts: MobileTerminalCreateOptions & {
       resumeProviderSession?: AgentProviderSessionMetadata
-      launchAgent?: TuiAgent
-      trustWorktreeId?: string
-      terminalImageViewerSupported?: boolean
-      viewMode?: 'terminal' | 'chat'
-      activate?: boolean
       select?: boolean
-      clientNavigationId?: string
       navigation?: RuntimeNavigationTarget
-      clientMutationId?: string
-      // Older mobile clients optimistically append; preserve that placement until they advertise
-      // split-group ordering support.
-      supportsSplitGroupPlacement?: boolean
-      signal?: AbortSignal
     } = {}
   ): Promise<RuntimeMobileSessionCreateTerminalResult> {
     const navigation = opts.navigation ?? 'all'

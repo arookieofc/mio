@@ -62,13 +62,6 @@ export function onStructuredAgentSessionHostChanged(listener: () => void): () =>
   return () => hostListeners.delete(listener)
 }
 
-export function onStructuredAgentSessionsHeldChanged(
-  listener: (held: boolean) => void
-): () => void {
-  heldListeners.add(listener)
-  return () => heldListeners.delete(listener)
-}
-
 export function getStructuredAgentSessionHost(): StructuredAgentSessionHost | null {
   return host
 }

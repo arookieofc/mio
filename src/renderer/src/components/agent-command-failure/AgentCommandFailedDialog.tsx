@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type ReactNode, type Ref } from 'react'
+import { useCallback, useEffect, useState, type ReactNode, type Ref } from 'react'
 import { AlertCircle, Check, Copy } from 'lucide-react'
 import {
   Dialog,
@@ -11,6 +11,7 @@ import { Button } from '@/components/ui/button'
 import { useIntlLocale, useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
 import { uiDateTimeFormat } from '@/i18n/ui-intl-formatters'
+import { useClipboardCopyFeedbackState } from '@/hooks/clipboard/use-clipboard-copy-feedback-state'
 
 type AgentCommandFailedDialogProps = {
   open: boolean
@@ -57,17 +58,8 @@ export function AgentCommandFailedDialog({
 }: AgentCommandFailedDialogProps): React.JSX.Element {
   const t = useTranslate()
   const intlLocale = useIntlLocale()
-  const [copied, setCopied] = useState(false)
+  const { copied, setCopyButtonRef, showCopied } = useClipboardCopyFeedbackState()
   const [fullOutput, setFullOutput] = useState<string | null>(null)
-  const copiedResetTimerRef = useRef<number | null>(null)
-
-  useEffect(() => {
-    return () => {
-      if (copiedResetTimerRef.current !== null) {
-        window.clearTimeout(copiedResetTimerRef.current)
-      }
-    }
-  }, [])
 
   useEffect(() => {
     if (!open || !readFullOutput) {
@@ -114,18 +106,11 @@ export function AgentCommandFailedDialog({
     try {
       // Use Electron clipboard IPC because navigator.clipboard fails silently in Radix dialogs.
       await window.api.ui.writeClipboardText(detailText)
-      setCopied(true)
-      if (copiedResetTimerRef.current !== null) {
-        window.clearTimeout(copiedResetTimerRef.current)
-      }
-      copiedResetTimerRef.current = window.setTimeout(() => {
-        copiedResetTimerRef.current = null
-        setCopied(false)
-      }, 1500)
+      showCopied()
     } catch {
       /* best-effort */
     }
-  }, [detailText])
+  }, [detailText, showCopied])
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -148,6 +133,7 @@ export function AgentCommandFailedDialog({
             <p className="text-xs font-medium text-foreground">{detailsLabel}</p>
             <div className="relative">
               <Button
+                ref={setCopyButtonRef}
                 type="button"
                 variant="ghost"
                 size="icon-xs"

@@ -21,12 +21,11 @@ export function useMobileTasksProjectMetadataActions(model: ProjectThreadReplyAc
     client,
     githubProjectTable,
     projectMutating,
-    setGithubProjectTable,
+    patchProjectRow,
     setProjectFieldDrafts,
     setProjectMutating,
     setProjectRowDetail,
-    setProjectRowDetailError,
-    setProjectRowItem
+    setProjectRowDetailError
   } = model
   const mutateProjectRowMetadata = useCallback(
     async (
@@ -93,19 +92,7 @@ export function useMobileTasksProjectMetadataActions(model: ProjectThreadReplyAc
             }
           }
         }
-        setProjectRowItem((current) =>
-          current && current.id === row.id ? applyContentUpdate(current) : current
-        )
-        setGithubProjectTable((table) =>
-          table
-            ? {
-                ...table,
-                rows: table.rows.map((candidate) =>
-                  candidate.id === row.id ? applyContentUpdate(candidate) : candidate
-                )
-              }
-            : table
-        )
+        patchProjectRow(row.id, applyContentUpdate)
         setProjectRowDetail((current) =>
           current?.provider === 'github'
             ? {
@@ -135,7 +122,7 @@ export function useMobileTasksProjectMetadataActions(model: ProjectThreadReplyAc
         setProjectMutating(false)
       }
     },
-    [activeGitHubProjectHost, client, projectMutating]
+    [activeGitHubProjectHost, client, patchProjectRow, projectMutating]
   )
 
   const mutateProjectRowField = useCallback(
@@ -149,34 +136,24 @@ export function useMobileTasksProjectMetadataActions(model: ProjectThreadReplyAc
       }
       setProjectMutating(true)
       try {
-        const written =
+        const address = {
+          projectId: githubProjectTable.project.id,
+          host: activeGitHubProjectHost,
+          itemId: row.id,
+          fieldId: field.id
+        }
+        const result =
           value === null
             ? githubProjectFieldClear.interpret(
-                await githubProjectFieldClear.request(
-                  client,
-                  {
-                    projectId: githubProjectTable.project.id,
-                    host: activeGitHubProjectHost,
-                    itemId: row.id,
-                    fieldId: field.id
-                  },
-                  { timeoutMs: 30_000 }
-                )
+                await githubProjectFieldClear.request(client, address, { timeoutMs: 30_000 })
               )
             : githubProjectFieldUpdate.interpret(
                 await githubProjectFieldUpdate.request(
                   client,
-                  {
-                    projectId: githubProjectTable.project.id,
-                    host: activeGitHubProjectHost,
-                    itemId: row.id,
-                    fieldId: field.id,
-                    value
-                  },
+                  { ...address, value },
                   { timeoutMs: 30_000 }
                 )
               )
-        const result = written
         if (result.ok === false) {
           throw new Error(result.error?.message ?? 'Failed to update project field')
         }
@@ -189,19 +166,7 @@ export function useMobileTasksProjectMetadataActions(model: ProjectThreadReplyAc
           }
           return { ...candidate, fieldValuesByFieldId }
         }
-        setProjectRowItem((current) =>
-          current && current.id === row.id ? patchRow(current) : current
-        )
-        setGithubProjectTable((table) =>
-          table
-            ? {
-                ...table,
-                rows: table.rows.map((candidate) =>
-                  candidate.id === row.id ? patchRow(candidate) : candidate
-                )
-              }
-            : table
-        )
+        patchProjectRow(row.id, patchRow)
         if (value === null) {
           setProjectFieldDrafts((current) => ({ ...current, [field.id]: '' }))
         }
@@ -213,7 +178,7 @@ export function useMobileTasksProjectMetadataActions(model: ProjectThreadReplyAc
         setProjectMutating(false)
       }
     },
-    [activeGitHubProjectHost, client, githubProjectTable, projectMutating]
+    [activeGitHubProjectHost, client, githubProjectTable, patchProjectRow, projectMutating]
   )
 
   const mutateProjectRowIssueType = useCallback(
@@ -247,26 +212,14 @@ export function useMobileTasksProjectMetadataActions(model: ProjectThreadReplyAc
           ...candidate,
           content: { ...candidate.content, issueType }
         })
-        setProjectRowItem((current) =>
-          current && current.id === row.id ? patchRow(current) : current
-        )
-        setGithubProjectTable((table) =>
-          table
-            ? {
-                ...table,
-                rows: table.rows.map((candidate) =>
-                  candidate.id === row.id ? patchRow(candidate) : candidate
-                )
-              }
-            : table
-        )
+        patchProjectRow(row.id, patchRow)
       } catch (err) {
         setProjectRowDetailError(err instanceof Error ? err.message : 'Failed to update issue type')
       } finally {
         setProjectMutating(false)
       }
     },
-    [activeGitHubProjectHost, client, projectMutating]
+    [activeGitHubProjectHost, client, patchProjectRow, projectMutating]
   )
   return {
     ...model,

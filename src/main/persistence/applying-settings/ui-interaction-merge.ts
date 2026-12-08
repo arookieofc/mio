@@ -1,48 +1,13 @@
 import type { PersistedState } from '../../../shared/mio-profiles/persisted-state-types'
 import type { WorkspaceLineage } from '../../../shared/worktree/lineage-types'
-import { normalizeFeatureInteractions } from '../../../shared/feature-education/interactions/feature-interactions'
-import { normalizeContextualTourIds } from '../../../shared/feature-education/contextual-tours/contextual-tours'
 import { normalizeFeatureTipIds } from '../../../shared/feature-education/feature-tips'
 import {
   type WorkspaceKey,
   isWorkspaceKey
 } from '../../../shared/workspace/identity/workspace-scope'
 
-export function mergeFeatureInteractions(
-  current: PersistedState['ui']['featureInteractions'],
-  incoming: PersistedState['ui']['featureInteractions']
-): PersistedState['ui']['featureInteractions'] {
-  const currentNormalized = normalizeFeatureInteractions(current)
-  const incomingNormalized = normalizeFeatureInteractions(incoming)
-  const merged = { ...currentNormalized }
-  for (const [id, incomingRecord] of Object.entries(incomingNormalized)) {
-    const currentRecord = currentNormalized[id as keyof typeof currentNormalized]
-    merged[id as keyof typeof merged] = currentRecord
-      ? {
-          firstInteractedAt: Math.min(
-            currentRecord.firstInteractedAt,
-            incomingRecord.firstInteractedAt
-          ),
-          interactionCount: Math.max(
-            currentRecord.interactionCount,
-            incomingRecord.interactionCount
-          )
-        }
-      : incomingRecord
-  }
-  return merged
-}
-
-export function mergeContextualTourSeenIds(
-  current: PersistedState['ui']['contextualToursSeenIds'],
-  incoming: PersistedState['ui']['contextualToursSeenIds']
-): PersistedState['ui']['contextualToursSeenIds'] {
-  const merged = new Set(normalizeContextualTourIds(current))
-  for (const id of normalizeContextualTourIds(incoming)) {
-    merged.add(id)
-  }
-  return [...merged]
-}
+export { mergeFeatureInteractionState as mergeFeatureInteractions } from '../../../shared/feature-education/interactions/feature-interactions'
+export { mergeContextualTourSeenIds } from '../../../shared/feature-education/contextual-tours/contextual-tours'
 
 export function mergeFeatureTipSeenIds(
   current: PersistedState['ui']['featureTipsSeenIds'],

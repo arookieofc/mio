@@ -2,6 +2,10 @@
 
 import type { LayoutEditorView } from '../editor-tabs/layout-editor-view'
 import { pickStoredFields } from '../persistence/stored-record-fields'
+import {
+  PUBLISHED_TAB_DISPLAY_FIELDS,
+  TERMINAL_CREATION_FIELDS
+} from '../tab-groups/layout-tab-field-keys'
 import type {
   LayoutLeaf,
   LayoutTab,
@@ -22,15 +26,7 @@ function layoutTab(tab: PublishedTab): LayoutTab {
     createdAt: tab.createdAt,
     customTitle: tab.customTitle,
     color: tab.color,
-    ...pickStoredFields(tab, [
-      'generatedTitle',
-      'aiVaultTitle',
-      'quickCommandLabel',
-      'isPinned',
-      'viewMode',
-      'isPreview',
-      'agentSessionAgent'
-    ])
+    ...pickStoredFields(tab, PUBLISHED_TAB_DISPLAY_FIELDS)
   }
   if (tab.kind !== 'terminal') {
     return { ...fields, kind: tab.kind }
@@ -39,13 +35,7 @@ function layoutTab(tab: PublishedTab): LayoutTab {
   return {
     ...fields,
     kind: 'terminal',
-    terminal: pickStoredFields(terminal, [
-      'defaultTitle',
-      'shellOverride',
-      'forceHostRuntime',
-      'startupCwd',
-      'launchAgent'
-    ]),
+    terminal: pickStoredFields(terminal, TERMINAL_CREATION_FIELDS),
     panes: {
       root: terminal.root ?? null,
       ...pickStoredFields(terminal, ['chatLeafId'])

@@ -3,17 +3,22 @@ import {
   deriveFallbackToolInputPreview,
   deriveToolInputPreview,
   hasAnyOwnField,
-  readString,
   toolUpdate
 } from '../../tool-input-preview'
 import {
   clearActiveToolFieldsUpdate,
   deriveInteractivePrompt,
-  extractToolResponseText
+  extractToolResponseText,
+  readFirstString,
+  setToolOutputMessage
 } from '../../interactive-tool'
 import { readLastAssistantFromTranscriptInline } from '../../transcript-lines'
 import { readLastAssistantFromGrokChatHistory } from '../../grok-result-discovery'
 import { isGrokEvent } from '../../provider-event-names'
+
+export function readGrokToolName(hookPayload: Record<string, unknown>): string | undefined {
+  return readFirstString(hookPayload, ['toolName', 'tool_name', 'name'])
+}
 
 export function extractGrokToolFields(
   eventName: unknown,
@@ -25,10 +30,7 @@ export function extractGrokToolFields(
     if (isGrokEvent(eventName, 'post_tool_use_failure')) {
       Object.assign(update, clearActiveToolFieldsUpdate())
     } else {
-      const toolName =
-        readString(hookPayload, 'toolName') ??
-        readString(hookPayload, 'tool_name') ??
-        readString(hookPayload, 'name')
+      const toolName = readGrokToolName(hookPayload)
       const rawInput =
         hookPayload.toolInput ??
         hookPayload.tool_input ??
@@ -54,24 +56,19 @@ export function extractGrokToolFields(
       )
     }
     if (isGrokEvent(eventName, 'post_tool_use', 'post_tool_use_failure')) {
-      const responseText =
+      setToolOutputMessage(
+        update,
         extractToolResponseText(hookPayload.toolResponse) ??
-        extractToolResponseText(hookPayload.tool_response) ??
-        extractToolResponseText(hookPayload.toolOutput) ??
-        extractToolResponseText(hookPayload.tool_output) ??
-        readString(hookPayload, 'error') ??
-        readString(hookPayload, 'message')
-      if (responseText) {
-        update.lastAssistantMessage = responseText
-        update.lastAssistantMessageIsToolOutput = true
-      }
+          extractToolResponseText(hookPayload.tool_response) ??
+          extractToolResponseText(hookPayload.toolOutput) ??
+          extractToolResponseText(hookPayload.tool_output) ??
+          readFirstString(hookPayload, ['error', 'message'])
+      )
     }
     return update
   }
   if (isGrokEvent(eventName, 'stop', 'session_end', 'stop_failure', 'stop_cancelled')) {
-    const direct =
-      readString(hookPayload, 'lastAssistantMessage') ??
-      readString(hookPayload, 'last_assistant_message')
+    const direct = readFirstString(hookPayload, ['lastAssistantMessage', 'last_assistant_message'])
     if (direct) {
       return { lastAssistantMessage: direct }
     }
@@ -109,18 +106,11 @@ export function isGrokPermissionNotification(message: string | undefined): boole
 }
 
 export function isGrokSubagentEvent(hookPayload: Record<string, unknown>): boolean {
-  return (
-    readString(hookPayload, 'subagentType') !== undefined ||
-    readString(hookPayload, 'subagent_type') !== undefined
-  )
+  return readFirstString(hookPayload, ['subagentType', 'subagent_type']) !== undefined
 }
 
 export function getGrokNotificationType(hookPayload: Record<string, unknown>): string | undefined {
-  return (
-    readString(hookPayload, 'notificationType') ??
-    readString(hookPayload, 'notification_type') ??
-    readString(hookPayload, 'type')
-  )
+  return readFirstString(hookPayload, ['notificationType', 'notification_type', 'type'])
 }
 
 export function isGrokRoutinePermissionPromptNotification(

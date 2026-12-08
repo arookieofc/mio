@@ -322,6 +322,27 @@ export function createRelayApp(
     context.header('Retry-After', String(config.publicAssignmentRetryAfterSeconds))
     return context.json({ error: 'database_temporarily_unavailable' }, 503)
   }
+  const runAdminDirectorOperation = async <Schema extends z.ZodType>(
+    context: Context,
+    schema: Schema,
+    operation: (body: z.output<Schema>) => Response | Promise<Response>
+  ): Promise<Response> => {
+    const bearer = readBearer(context.req.header('authorization'))
+    if (config.role !== 'director') return context.json({ error: 'director_only' }, 404)
+    if (!bearer || !(await verifyAdminToken(bearer))) {
+      return context.json({ error: 'invalid_token' }, 401)
+    }
+    if (requestTooLarge(context.req.header('content-length'))) {
+      return context.json({ error: 'request_too_large' }, 413)
+    }
+    const parsed = schema.safeParse(await context.req.json().catch(() => null))
+    if (!parsed.success) return context.json({ error: 'invalid_request' }, 400)
+    try {
+      return await operation(parsed.data)
+    } catch (error) {
+      return rejectAdminOperation(context, error, 409)
+    }
+  }
   // Log host/reason to distinguish isolated failures; bound windows by route:lane:reason to stay bounded across hosts.
   const rejectionLogWindow = new AssignmentRejectionLogWindow<AdmissionRejectionLogEntry>({
     windowMs: ASSIGNMENT_REJECTION_LOG_WINDOW_MS,
@@ -1143,179 +1164,73 @@ export function createRelayApp(
       return rejectAdminOperation(context, error, 409)
     }
   })
-  app.post('/v1/admin/evacuate', async (context) => {
-    const bearer = readBearer(context.req.header('authorization'))
-    if (config.role !== 'director') return context.json({ error: 'director_only' }, 404)
-    if (!bearer || !(await verifyAdminToken(bearer))) {
-      return context.json({ error: 'invalid_token' }, 401)
-    }
-    if (requestTooLarge(context.req.header('content-length'))) {
-      return context.json({ error: 'request_too_large' }, 413)
-    }
-    const body = AdminAssignmentMoveSchema.safeParse(await context.req.json().catch(() => null))
-    if (!body.success) return context.json({ error: 'invalid_request' }, 400)
-    try {
+  app.post('/v1/admin/evacuate', (context) =>
+    runAdminDirectorOperation(context, AdminAssignmentMoveSchema, async (body) => {
       const migration = await operations.assignments.startEvacuation(
-        { userId: body.data.userId, relayHostId: body.data.relayHostId },
-        body.data.targetCellId
+        { userId: body.userId, relayHostId: body.relayHostId },
+        body.targetCellId
       )
       return context.json({ v: 1, migration })
-    } catch (error) {
-      return rejectAdminOperation(context, error, 409)
-    }
-  })
-  app.post('/v1/admin/migration-complete', async (context) => {
-    const bearer = readBearer(context.req.header('authorization'))
-    if (config.role !== 'director') return context.json({ error: 'director_only' }, 404)
-    if (!bearer || !(await verifyAdminToken(bearer))) {
-      return context.json({ error: 'invalid_token' }, 401)
-    }
-    if (requestTooLarge(context.req.header('content-length'))) {
-      return context.json({ error: 'request_too_large' }, 413)
-    }
-    const body = AdminMigrationCompleteSchema.safeParse(await context.req.json().catch(() => null))
-    if (!body.success) return context.json({ error: 'invalid_request' }, 400)
-    try {
+    })
+  )
+  app.post('/v1/admin/migration-complete', (context) =>
+    runAdminDirectorOperation(context, AdminMigrationCompleteSchema, async (body) => {
       await operations.assignments.completeEvacuation(
-        { userId: body.data.userId, relayHostId: body.data.relayHostId },
-        body.data.assignmentEpoch
+        { userId: body.userId, relayHostId: body.relayHostId },
+        body.assignmentEpoch
       )
       return context.json({ ok: true })
-    } catch (error) {
-      return rejectAdminOperation(context, error, 409)
-    }
-  })
-  app.post('/v1/admin/migration-supersede-cell', async (context) => {
-    const bearer = readBearer(context.req.header('authorization'))
-    if (config.role !== 'director') return context.json({ error: 'director_only' }, 404)
-    if (!bearer || !(await verifyAdminToken(bearer))) {
-      return context.json({ error: 'invalid_token' }, 401)
-    }
-    if (requestTooLarge(context.req.header('content-length'))) {
-      return context.json({ error: 'request_too_large' }, 413)
-    }
-    const body = AdminRegisteredCellMigrationSupersedeSchema.safeParse(
-      await context.req.json().catch(() => null)
-    )
-    if (!body.success) return context.json({ error: 'invalid_request' }, 400)
-    try {
+    })
+  )
+  app.post('/v1/admin/migration-supersede-cell', (context) =>
+    runAdminDirectorOperation(context, AdminRegisteredCellMigrationSupersedeSchema, async (body) => {
       const superseded = await operations.assignments.supersedeRegisteredCellEvacuations(
-        body.data.sourceCellId,
-        body.data.currentTargetCellId,
-        body.data.replacementTargetCellId,
-        body.data.limit
+        body.sourceCellId,
+        body.currentTargetCellId,
+        body.replacementTargetCellId,
+        body.limit
       )
       return context.json({ v: 1, superseded })
-    } catch (error) {
-      return rejectAdminOperation(context, error, 409)
-    }
-  })
-  app.post('/v1/admin/rebalance-dormant', async (context) => {
-    const bearer = readBearer(context.req.header('authorization'))
-    if (config.role !== 'director') return context.json({ error: 'director_only' }, 404)
-    if (!bearer || !(await verifyAdminToken(bearer))) {
-      return context.json({ error: 'invalid_token' }, 401)
-    }
-    if (requestTooLarge(context.req.header('content-length'))) {
-      return context.json({ error: 'request_too_large' }, 413)
-    }
-    const body = AdminAssignmentMoveSchema.safeParse(await context.req.json().catch(() => null))
-    if (!body.success) return context.json({ error: 'invalid_request' }, 400)
-    try {
+    })
+  )
+  app.post('/v1/admin/rebalance-dormant', (context) =>
+    runAdminDirectorOperation(context, AdminAssignmentMoveSchema, async (body) => {
       const assignment = await operations.assignments.rebalanceDormant(
-        { userId: body.data.userId, relayHostId: body.data.relayHostId },
-        body.data.targetCellId
+        { userId: body.userId, relayHostId: body.relayHostId },
+        body.targetCellId
       )
       return context.json({ v: 1, assignment })
-    } catch (error) {
-      return rejectAdminOperation(context, error, 409)
-    }
-  })
-  app.post('/v1/admin/admission-selector/apply', async (context) => {
-    const bearer = readBearer(context.req.header('authorization'))
-    if (config.role !== 'director') return context.json({ error: 'director_only' }, 404)
-    if (!bearer || !(await verifyAdminToken(bearer))) {
-      return context.json({ error: 'invalid_token' }, 401)
-    }
-    if (requestTooLarge(context.req.header('content-length'))) {
-      return context.json({ error: 'request_too_large' }, 413)
-    }
-    const body = AdminAdmissionSelectorApplySchema.safeParse(
-      await context.req.json().catch(() => null)
-    )
-    if (!body.success) return context.json({ error: 'invalid_request' }, 400)
-    try {
-      const result = await operations.assignments.applyCellAdmissionSelector(body.data)
+    })
+  )
+  app.post('/v1/admin/admission-selector/apply', (context) =>
+    runAdminDirectorOperation(context, AdminAdmissionSelectorApplySchema, async (body) => {
+      const result = await operations.assignments.applyCellAdmissionSelector(body)
       return context.json({ v: 1, ...result })
-    } catch (error) {
-      return rejectAdminOperation(context, error, 409)
-    }
-  })
-  app.post('/v1/admin/admission-selector/apply-staging-asia-proof', async (context) => {
-    const bearer = readBearer(context.req.header('authorization'))
-    if (config.role !== 'director') return context.json({ error: 'director_only' }, 404)
-    if (!bearer || !(await verifyAdminToken(bearer))) {
-      return context.json({ error: 'invalid_token' }, 401)
-    }
-    if (requestTooLarge(context.req.header('content-length'))) {
-      return context.json({ error: 'request_too_large' }, 413)
-    }
-    const body = AdminStagingAsiaProofAdmissionApplySchema.safeParse(
-      await context.req.json().catch(() => null)
-    )
-    if (!body.success) return context.json({ error: 'invalid_request' }, 400)
-    try {
+    })
+  )
+  app.post('/v1/admin/admission-selector/apply-staging-asia-proof', (context) =>
+    runAdminDirectorOperation(context, AdminStagingAsiaProofAdmissionApplySchema, async (body) => {
       const current = await operations.assignments.inspectCellAdmissionSelector()
       const result = await operations.assignments.applyCellAdmissionSelector({
-        attemptId: body.data.attemptId,
-        expectedGeneration: body.data.expectedGeneration,
-        membership: stagingAsiaProofMembership(current.selector.membership, body.data.state)
+        attemptId: body.attemptId,
+        expectedGeneration: body.expectedGeneration,
+        membership: stagingAsiaProofMembership(current.selector.membership, body.state)
       })
       return context.json({ v: 1, ...result })
-    } catch (error) {
-      return rejectAdminOperation(context, error, 409)
-    }
-  })
-  app.post('/v1/admin/admission-selector/status', async (context) => {
-    const bearer = readBearer(context.req.header('authorization'))
-    if (config.role !== 'director') return context.json({ error: 'director_only' }, 404)
-    if (!bearer || !(await verifyAdminToken(bearer))) {
-      return context.json({ error: 'invalid_token' }, 401)
-    }
-    if (requestTooLarge(context.req.header('content-length'))) {
-      return context.json({ error: 'request_too_large' }, 413)
-    }
-    const body = AdminAdmissionSelectorStatusSchema.safeParse(
-      await context.req.json().catch(() => null)
-    )
-    if (!body.success) return context.json({ error: 'invalid_request' }, 400)
-    try {
-      const result = await operations.assignments.inspectCellAdmissionSelector(
-        body.data.attemptId
-      )
+    })
+  )
+  app.post('/v1/admin/admission-selector/status', (context) =>
+    runAdminDirectorOperation(context, AdminAdmissionSelectorStatusSchema, async (body) => {
+      const result = await operations.assignments.inspectCellAdmissionSelector(body.attemptId)
       return context.json({ v: 1, ...result })
-    } catch (error) {
-      return rejectAdminOperation(context, error, 409)
-    }
-  })
-  app.post('/v1/admin/admission-selector/add-migration-cells', async (context) => {
-    const bearer = readBearer(context.req.header('authorization'))
-    if (config.role !== 'director') return context.json({ error: 'director_only' }, 404)
-    if (!bearer || !(await verifyAdminToken(bearer))) {
-      return context.json({ error: 'invalid_token' }, 401)
-    }
-    if (requestTooLarge(context.req.header('content-length'))) {
-      return context.json({ error: 'request_too_large' }, 413)
-    }
-    const body = AdminAdmissionSelectorAddMigrationCellsSchema.safeParse(
-      await context.req.json().catch(() => null)
-    )
-    if (!body.success) return context.json({ error: 'invalid_request' }, 400)
-    try {
+    })
+  )
+  app.post('/v1/admin/admission-selector/add-migration-cells', (context) =>
+    runAdminDirectorOperation(context, AdminAdmissionSelectorAddMigrationCellsSchema, async (body) => {
       const result = await operations.assignments.addMigrationCells({
-        attemptId: body.data.attemptId,
-        expectedGeneration: body.data.expectedGeneration,
-        cells: body.data.cells.map((cell) => ({
+        attemptId: body.attemptId,
+        expectedGeneration: body.expectedGeneration,
+        cells: body.cells.map((cell) => ({
           id: cell.cellId,
           url: cell.cellUrl,
           capacityRequests: cell.capacityRequests,
@@ -1325,444 +1240,196 @@ export function createRelayApp(
         }))
       })
       return context.json({ v: 1, ...result })
-    } catch (error) {
-      return rejectAdminOperation(context, error, 409)
-    }
-  })
-  app.post('/v1/admin/cell-state', async (context) => {
-    const bearer = readBearer(context.req.header('authorization'))
-    if (config.role !== 'director') return context.json({ error: 'director_only' }, 404)
-    if (!bearer || !(await verifyAdminToken(bearer))) {
-      return context.json({ error: 'invalid_token' }, 401)
-    }
-    if (requestTooLarge(context.req.header('content-length'))) {
-      return context.json({ error: 'request_too_large' }, 413)
-    }
-    const body = AdminCellStateSchema.safeParse(await context.req.json().catch(() => null))
-    if (!body.success) return context.json({ error: 'invalid_request' }, 400)
-    try {
+    })
+  )
+  app.post('/v1/admin/cell-state', (context) =>
+    runAdminDirectorOperation(context, AdminCellStateSchema, async (body) => {
       await operations.assignments.setCellAdmissionState(
-        body.data.cellId,
-        'state' in body.data
-          ? body.data.state
-          : body.data.enabled
+        body.cellId,
+        'state' in body
+          ? body.state
+          : body.enabled
           ? 'general'
           : 'existing-only'
       )
       return context.json({ ok: true })
-    } catch (error) {
-      return rejectAdminOperation(context, error, 409)
-    }
-  })
+    })
+  )
   // Read without admitMode; writes feed every sweep and refuse reserve during open drain/migration/rehome flows.
-  app.post('/v1/admin/cell-admit-mode', async (context) => {
-    const bearer = readBearer(context.req.header('authorization'))
-    if (config.role !== 'director') return context.json({ error: 'director_only' }, 404)
-    if (!bearer || !(await verifyAdminToken(bearer))) {
-      return context.json({ error: 'invalid_token' }, 401)
-    }
-    if (requestTooLarge(context.req.header('content-length'))) {
-      return context.json({ error: 'request_too_large' }, 413)
-    }
-    const body = AdminCellAdmitModeSchema.safeParse(await context.req.json().catch(() => null))
-    if (!body.success) return context.json({ error: 'invalid_request' }, 400)
-    try {
-      if (body.data.admitMode) {
-        const before = await operations.assignments.cellAdmitMode(body.data.cellId)
-        await operations.assignments.setCellAdmitMode(body.data.cellId, body.data.admitMode)
+  app.post('/v1/admin/cell-admit-mode', (context) =>
+    runAdminDirectorOperation(context, AdminCellAdmitModeSchema, async (body) => {
+      if (body.admitMode) {
+        const before = await operations.assignments.cellAdmitMode(body.cellId)
+        await operations.assignments.setCellAdmitMode(body.cellId, body.admitMode)
         // The sweeps' switch: every write is on the record, the break-glass flip included.
         console.warn(
           JSON.stringify({
             event: 'mio_relay_cell_admit_mode_recorded',
-            cellId: body.data.cellId,
+            cellId: body.cellId,
             from: before.admitMode,
-            to: body.data.admitMode
+            to: body.admitMode
           })
         )
       }
       return context.json({
         v: 1,
-        cellId: body.data.cellId,
-        ...(await operations.assignments.cellAdmitMode(body.data.cellId)),
+        cellId: body.cellId,
+        ...(await operations.assignments.cellAdmitMode(body.cellId)),
         // The break-glass flip refuses a cell that is still heartbeating.
-        heartbeatFresh: await operations.assignments.cellHeartbeatFresh(body.data.cellId)
+        heartbeatFresh: await operations.assignments.cellHeartbeatFresh(body.cellId)
       })
-    } catch (error) {
-      return rejectAdminOperation(context, error, 409)
-    }
-  })
-  app.post('/v1/admin/cell-fence-adopt-legacy', async (context) => {
-    const bearer = readBearer(context.req.header('authorization'))
-    if (config.role !== 'director') return context.json({ error: 'director_only' }, 404)
-    if (!bearer || !(await verifyAdminToken(bearer))) {
-      return context.json({ error: 'invalid_token' }, 401)
-    }
-    if (requestTooLarge(context.req.header('content-length'))) {
-      return context.json({ error: 'request_too_large' }, 413)
-    }
-    const body = AdminCellFenceLegacyAdoptionSchema.safeParse(
-      await context.req.json().catch(() => null)
-    )
-    if (!body.success) return context.json({ error: 'invalid_request' }, 400)
-    try {
+    })
+  )
+  app.post('/v1/admin/cell-fence-adopt-legacy', (context) =>
+    runAdminDirectorOperation(context, AdminCellFenceLegacyAdoptionSchema, async (body) => {
       const expiresAt = await operations.assignments.adoptLegacyCellFence(
-        body.data.cellId,
-        body.data.cellIncarnation
+        body.cellId,
+        body.cellIncarnation
       )
-      return context.json({ v: 1, cellId: body.data.cellId, expiresAt })
-    } catch (error) {
-      return rejectAdminOperation(context, error, 409)
-    }
-  })
-  app.post('/v1/admin/cell-fence-commit-legacy-adoption', async (context) => {
-    const bearer = readBearer(context.req.header('authorization'))
-    if (config.role !== 'director') return context.json({ error: 'director_only' }, 404)
-    if (!bearer || !(await verifyAdminToken(bearer))) {
-      return context.json({ error: 'invalid_token' }, 401)
-    }
-    if (requestTooLarge(context.req.header('content-length'))) {
-      return context.json({ error: 'request_too_large' }, 413)
-    }
-    const body = AdminCellFenceLegacyAdoptionCommitSchema.safeParse(
-      await context.req.json().catch(() => null)
-    )
-    if (!body.success) return context.json({ error: 'invalid_request' }, 400)
-    try {
+      return context.json({ v: 1, cellId: body.cellId, expiresAt })
+    })
+  )
+  app.post('/v1/admin/cell-fence-commit-legacy-adoption', (context) =>
+    runAdminDirectorOperation(context, AdminCellFenceLegacyAdoptionCommitSchema, async (body) => {
       await operations.assignments.commitLegacyCellFenceAdoption(
-        body.data.cellId,
-        body.data.cellIncarnation
+        body.cellId,
+        body.cellIncarnation
       )
-      return context.json({ v: 1, cellId: body.data.cellId, committed: true })
-    } catch (error) {
-      return rejectAdminOperation(context, error, 409)
-    }
-  })
-  app.post('/v1/admin/cell-fence-attest', async (context) => {
-    const bearer = readBearer(context.req.header('authorization'))
-    if (config.role !== 'director') return context.json({ error: 'director_only' }, 404)
-    if (!bearer || !(await verifyAdminToken(bearer))) {
-      return context.json({ error: 'invalid_token' }, 401)
-    }
-    if (requestTooLarge(context.req.header('content-length'))) {
-      return context.json({ error: 'request_too_large' }, 413)
-    }
-    const body = AdminCellFenceAttestSchema.safeParse(
-      await context.req.json().catch(() => null)
-    )
-    if (!body.success) return context.json({ error: 'invalid_request' }, 400)
-    try {
-      const evidence = cellFenceAttemptEvidence(body.data)
+      return context.json({ v: 1, cellId: body.cellId, committed: true })
+    })
+  )
+  app.post('/v1/admin/cell-fence-attest', (context) =>
+    runAdminDirectorOperation(context, AdminCellFenceAttestSchema, async (body) => {
+      const evidence = cellFenceAttemptEvidence(body)
       const result = await operations.assignments.attestCellFenceAttempt(
         evidence,
-        body.data.gceOperation
+        body.gceOperation
       )
       return context.json({
         v: 1,
-        cellId: body.data.cellId,
+        cellId: body.cellId,
         expiresAt: result.expiresAt,
         attempt: result.attempt
       })
-    } catch (error) {
-      return rejectAdminOperation(context, error, 409)
-    }
-  })
-  app.post('/v1/admin/cell-fence-attempt-prepare', async (context) => {
-    const bearer = readBearer(context.req.header('authorization'))
-    if (config.role !== 'director') return context.json({ error: 'director_only' }, 404)
-    if (!bearer || !(await verifyAdminToken(bearer))) {
-      return context.json({ error: 'invalid_token' }, 401)
-    }
-    if (requestTooLarge(context.req.header('content-length'))) {
-      return context.json({ error: 'request_too_large' }, 413)
-    }
-    const body = AdminCellFenceAttemptPrepareSchema.safeParse(
-      await context.req.json().catch(() => null)
-    )
-    if (!body.success) return context.json({ error: 'invalid_request' }, 400)
-    try {
-      const evidence = cellFenceAttemptEvidence(body.data)
+    })
+  )
+  app.post('/v1/admin/cell-fence-attempt-prepare', (context) =>
+    runAdminDirectorOperation(context, AdminCellFenceAttemptPrepareSchema, async (body) => {
+      const evidence = cellFenceAttemptEvidence(body)
       const attempt = await operations.assignments.prepareCellFenceAttempt(evidence)
       return context.json({ v: 1, attempt })
-    } catch (error) {
-      return rejectAdminOperation(context, error, 409)
-    }
-  })
-  app.post('/v1/admin/cell-fence-attempt-start', async (context) => {
-    const bearer = readBearer(context.req.header('authorization'))
-    if (config.role !== 'director') return context.json({ error: 'director_only' }, 404)
-    if (!bearer || !(await verifyAdminToken(bearer))) {
-      return context.json({ error: 'invalid_token' }, 401)
-    }
-    if (requestTooLarge(context.req.header('content-length'))) {
-      return context.json({ error: 'request_too_large' }, 413)
-    }
-    const body = AdminCellFenceAttemptUpdateSchema.safeParse(
-      await context.req.json().catch(() => null)
-    )
-    if (!body.success) return context.json({ error: 'invalid_request' }, 400)
-    try {
-      const evidence = cellFenceAttemptEvidence(body.data)
+    })
+  )
+  app.post('/v1/admin/cell-fence-attempt-start', (context) =>
+    runAdminDirectorOperation(context, AdminCellFenceAttemptUpdateSchema, async (body) => {
+      const evidence = cellFenceAttemptEvidence(body)
       const result = await operations.assignments.startCellFenceApply(
         evidence,
-        body.data.invocationId,
-        body.data.invocationRequestReason
+        body.invocationId,
+        body.invocationRequestReason
       )
       return context.json({ v: 1, ...result })
-    } catch (error) {
-      return rejectAdminOperation(context, error, 409)
-    }
-  })
-  app.post('/v1/admin/cell-fence-attempt-plan', async (context) => {
-    const bearer = readBearer(context.req.header('authorization'))
-    if (config.role !== 'director') return context.json({ error: 'director_only' }, 404)
-    if (!bearer || !(await verifyAdminToken(bearer))) {
-      return context.json({ error: 'invalid_token' }, 401)
-    }
-    if (requestTooLarge(context.req.header('content-length'))) {
-      return context.json({ error: 'request_too_large' }, 413)
-    }
-    const body = AdminCellFencePlanSchema.safeParse(
-      await context.req.json().catch(() => null)
-    )
-    if (!body.success) return context.json({ error: 'invalid_request' }, 400)
-    try {
-      const evidence = cellFenceAttemptEvidence(body.data)
+    })
+  )
+  app.post('/v1/admin/cell-fence-attempt-plan', (context) =>
+    runAdminDirectorOperation(context, AdminCellFencePlanSchema, async (body) => {
+      const evidence = cellFenceAttemptEvidence(body)
       const attempt = await operations.assignments.bindCellFencePlanGeneration(
         evidence,
-        body.data.planObjectGeneration
+        body.planObjectGeneration
       )
       return context.json({ v: 1, attempt })
-    } catch (error) {
-      return rejectAdminOperation(context, error, 409)
-    }
-  })
-  app.post('/v1/admin/cell-fence-attempt-operation', async (context) => {
-    const bearer = readBearer(context.req.header('authorization'))
-    if (config.role !== 'director') return context.json({ error: 'director_only' }, 404)
-    if (!bearer || !(await verifyAdminToken(bearer))) {
-      return context.json({ error: 'invalid_token' }, 401)
-    }
-    if (requestTooLarge(context.req.header('content-length'))) {
-      return context.json({ error: 'request_too_large' }, 413)
-    }
-    const body = AdminCellFenceOperationSchema.safeParse(
-      await context.req.json().catch(() => null)
-    )
-    if (!body.success) return context.json({ error: 'invalid_request' }, 400)
-    try {
-      const evidence = cellFenceAttemptEvidence(body.data)
+    })
+  )
+  app.post('/v1/admin/cell-fence-attempt-operation', (context) =>
+    runAdminDirectorOperation(context, AdminCellFenceOperationSchema, async (body) => {
+      const evidence = cellFenceAttemptEvidence(body)
       const result = await operations.assignments.recordCellFenceOperation(
         evidence,
-        body.data.invocationId,
-        body.data.invocationRequestReason,
-        body.data.gceOperation
+        body.invocationId,
+        body.invocationRequestReason,
+        body.gceOperation
       )
       return context.json({ v: 1, ...result })
-    } catch (error) {
-      return rejectAdminOperation(context, error, 409)
-    }
-  })
-  app.post('/v1/admin/cell-fence-attempt-status', async (context) => {
-    const bearer = readBearer(context.req.header('authorization'))
-    if (config.role !== 'director') return context.json({ error: 'director_only' }, 404)
-    if (!bearer || !(await verifyAdminToken(bearer))) {
-      return context.json({ error: 'invalid_token' }, 401)
-    }
-    if (requestTooLarge(context.req.header('content-length'))) {
-      return context.json({ error: 'request_too_large' }, 413)
-    }
-    const body = AdminCellFenceAttemptStatusSchema.safeParse(
-      await context.req.json().catch(() => null)
-    )
-    if (!body.success) return context.json({ error: 'invalid_request' }, 400)
-    try {
-      const attempt = await operations.assignments.cellFenceAttempt(body.data.cellId)
+    })
+  )
+  app.post('/v1/admin/cell-fence-attempt-status', (context) =>
+    runAdminDirectorOperation(context, AdminCellFenceAttemptStatusSchema, async (body) => {
+      const attempt = await operations.assignments.cellFenceAttempt(body.cellId)
       return context.json({ v: 1, attempt })
-    } catch (error) {
-      return rejectAdminOperation(context, error, 409)
-    }
-  })
-  app.post('/v1/admin/cell-fence-attempt-abort', async (context) => {
-    const bearer = readBearer(context.req.header('authorization'))
-    if (config.role !== 'director') return context.json({ error: 'director_only' }, 404)
-    if (!bearer || !(await verifyAdminToken(bearer))) {
-      return context.json({ error: 'invalid_token' }, 401)
-    }
-    if (requestTooLarge(context.req.header('content-length'))) {
-      return context.json({ error: 'request_too_large' }, 413)
-    }
-    const body = AdminCellFenceAttemptAbortSchema.safeParse(
-      await context.req.json().catch(() => null)
-    )
-    if (!body.success) return context.json({ error: 'invalid_request' }, 400)
-    try {
-      const evidence = cellFenceAttemptEvidence(body.data)
+    })
+  )
+  app.post('/v1/admin/cell-fence-attempt-abort', (context) =>
+    runAdminDirectorOperation(context, AdminCellFenceAttemptAbortSchema, async (body) => {
+      const evidence = cellFenceAttemptEvidence(body)
       const attempt = await operations.assignments.abortCellFenceAttempt(evidence)
       return context.json({ v: 1, attempt })
-    } catch (error) {
-      return rejectAdminOperation(context, error, 409)
-    }
-  })
-  app.post('/v1/admin/drain-attempt-prepare', async (context) => {
-    const bearer = readBearer(context.req.header('authorization'))
-    if (config.role !== 'director') return context.json({ error: 'director_only' }, 404)
-    if (!bearer || !(await verifyAdminToken(bearer))) {
-      return context.json({ error: 'invalid_token' }, 401)
-    }
-    if (requestTooLarge(context.req.header('content-length'))) {
-      return context.json({ error: 'request_too_large' }, 413)
-    }
-    const body = AdminDrainAttemptPrepareSchema.safeParse(
-      await context.req.json().catch(() => null)
-    )
-    if (!body.success) return context.json({ error: 'invalid_request' }, 400)
-    try {
+    })
+  )
+  app.post('/v1/admin/drain-attempt-prepare', (context) =>
+    runAdminDirectorOperation(context, AdminDrainAttemptPrepareSchema, async (body) => {
       const result = await operations.assignments.prepareCellDrainAttempt({
-        attemptId: body.data.attemptId,
-        cellId: body.data.cellId,
-        cellIncarnation: body.data.cellIncarnation,
-        traceValue: body.data.traceValue,
-        plannedGraceMs: body.data.graceMs
+        attemptId: body.attemptId,
+        cellId: body.cellId,
+        cellIncarnation: body.cellIncarnation,
+        traceValue: body.traceValue,
+        plannedGraceMs: body.graceMs
       })
       return context.json({ v: 1, ...result })
-    } catch (error) {
-      return rejectAdminOperation(context, error, 409)
-    }
-  })
-  app.post('/v1/admin/drain-attempt-send', async (context) => {
-    const bearer = readBearer(context.req.header('authorization'))
-    if (config.role !== 'director') return context.json({ error: 'director_only' }, 404)
-    if (!bearer || !(await verifyAdminToken(bearer))) {
-      return context.json({ error: 'invalid_token' }, 401)
-    }
-    if (requestTooLarge(context.req.header('content-length'))) {
-      return context.json({ error: 'request_too_large' }, 413)
-    }
-    const body = AdminDrainAttemptMutationSchema.safeParse(
-      await context.req.json().catch(() => null)
-    )
-    if (!body.success) return context.json({ error: 'invalid_request' }, 400)
-    try {
-      const attempt = await operations.assignments.beginCellDrainSend(body.data)
+    })
+  )
+  app.post('/v1/admin/drain-attempt-send', (context) =>
+    runAdminDirectorOperation(context, AdminDrainAttemptMutationSchema, async (body) => {
+      const attempt = await operations.assignments.beginCellDrainSend(body)
       return context.json({ v: 1, attempt })
-    } catch (error) {
-      return rejectAdminOperation(context, error, 409)
-    }
-  })
-  app.post('/v1/admin/drain-attempt-receipt', async (context) => {
-    const bearer = readBearer(context.req.header('authorization'))
-    if (config.role !== 'director') return context.json({ error: 'director_only' }, 404)
-    if (!bearer || !(await verifyAdminToken(bearer))) {
-      return context.json({ error: 'invalid_token' }, 401)
-    }
-    if (requestTooLarge(context.req.header('content-length'))) {
-      return context.json({ error: 'request_too_large' }, 413)
-    }
-    const body = AdminDrainAttemptReceiptSchema.safeParse(
-      await context.req.json().catch(() => null)
-    )
-    if (!body.success) return context.json({ error: 'invalid_request' }, 400)
-    try {
-      const attempt = await operations.assignments.recordCellDrainApplicationReceipt(
-        body.data
-      )
+    })
+  )
+  app.post('/v1/admin/drain-attempt-receipt', (context) =>
+    runAdminDirectorOperation(context, AdminDrainAttemptReceiptSchema, async (body) => {
+      const attempt = await operations.assignments.recordCellDrainApplicationReceipt(body)
       return context.json({ v: 1, attempt })
-    } catch (error) {
-      return rejectAdminOperation(context, error, 409)
-    }
-  })
-  app.post('/v1/admin/drain-attempt-recover-forward', async (context) => {
-    const bearer = readBearer(context.req.header('authorization'))
-    if (config.role !== 'director') return context.json({ error: 'director_only' }, 404)
-    if (!bearer || !(await verifyAdminToken(bearer))) {
-      return context.json({ error: 'invalid_token' }, 401)
-    }
-    if (requestTooLarge(context.req.header('content-length'))) {
-      return context.json({ error: 'request_too_large' }, 413)
-    }
-    const body = AdminDrainAttemptRecoverSchema.safeParse(
-      await context.req.json().catch(() => null)
-    )
-    if (!body.success) return context.json({ error: 'invalid_request' }, 400)
-    try {
-      const result = await operations.assignments.prepareCellDrainRecovery(body.data)
+    })
+  )
+  app.post('/v1/admin/drain-attempt-recover-forward', (context) =>
+    runAdminDirectorOperation(context, AdminDrainAttemptRecoverSchema, async (body) => {
+      const result = await operations.assignments.prepareCellDrainRecovery(body)
       return context.json({ v: 1, ...result })
-    } catch (error) {
-      return rejectAdminOperation(context, error, 409)
-    }
-  })
-  app.post('/v1/admin/cell-config', async (context) => {
-    const bearer = readBearer(context.req.header('authorization'))
-    if (config.role !== 'director') return context.json({ error: 'director_only' }, 404)
-    if (!bearer || !(await verifyAdminToken(bearer))) {
-      return context.json({ error: 'invalid_token' }, 401)
-    }
-    if (requestTooLarge(context.req.header('content-length'))) {
-      return context.json({ error: 'request_too_large' }, 413)
-    }
-    const body = AdminCellConfigSchema.safeParse(await context.req.json().catch(() => null))
-    if (!body.success) return context.json({ error: 'invalid_request' }, 400)
-    try {
+    })
+  )
+  app.post('/v1/admin/cell-config', (context) =>
+    runAdminDirectorOperation(context, AdminCellConfigSchema, async (body) => {
       await operations.assignments.configureCell(
         {
-          id: body.data.cellId,
-          url: body.data.cellUrl,
-          capacityRequests: body.data.capacityRequests,
-          connectionHardCap: body.data.connectionHardCap,
-          connectionUnobservedBound: body.data.connectionUnobservedBound
+          id: body.cellId,
+          url: body.cellUrl,
+          capacityRequests: body.capacityRequests,
+          connectionHardCap: body.connectionHardCap,
+          connectionUnobservedBound: body.connectionUnobservedBound
         },
-        'state' in body.data ? body.data.state : body.data.enabled
+        'state' in body ? body.state : body.enabled
       )
       return context.json({ ok: true })
-    } catch (error) {
-      return rejectAdminOperation(context, error, 409)
-    }
-  })
-  app.post('/v1/admin/evacuate-cell', async (context) => {
-    const bearer = readBearer(context.req.header('authorization'))
-    if (config.role !== 'director') return context.json({ error: 'director_only' }, 404)
-    if (!bearer || !(await verifyAdminToken(bearer))) {
-      return context.json({ error: 'invalid_token' }, 401)
-    }
-    if (requestTooLarge(context.req.header('content-length'))) {
-      return context.json({ error: 'request_too_large' }, 413)
-    }
-    const body = AdminCellEvacuateSchema.safeParse(await context.req.json().catch(() => null))
-    if (!body.success) return context.json({ error: 'invalid_request' }, 400)
-    try {
+    })
+  )
+  app.post('/v1/admin/evacuate-cell', (context) =>
+    runAdminDirectorOperation(context, AdminCellEvacuateSchema, async (body) => {
       const started = await operations.assignments.startActiveCellEvacuations(
-        body.data.sourceCellId,
-        body.data.targetCellId,
-        body.data.limit
+        body.sourceCellId,
+        body.targetCellId,
+        body.limit
       )
       return context.json({ v: 1, started })
-    } catch (error) {
-      return rejectAdminOperation(context, error, 409)
-    }
-  })
-  app.post('/v1/admin/evacuation-capacity', async (context) => {
-    const bearer = readBearer(context.req.header('authorization'))
-    if (config.role !== 'director') return context.json({ error: 'director_only' }, 404)
-    if (!bearer || !(await verifyAdminToken(bearer))) {
-      return context.json({ error: 'invalid_token' }, 401)
-    }
-    if (requestTooLarge(context.req.header('content-length'))) {
-      return context.json({ error: 'request_too_large' }, 413)
-    }
-    const body = AdminCellEvacuationCapacitySchema.safeParse(
-      await context.req.json().catch(() => null)
-    )
-    if (!body.success) return context.json({ error: 'invalid_request' }, 400)
-    try {
+    })
+  )
+  app.post('/v1/admin/evacuation-capacity', (context) =>
+    runAdminDirectorOperation(context, AdminCellEvacuationCapacitySchema, async (body) => {
       const capacity = await operations.assignments.cellEvacuationCapacity(
-        body.data.sourceCellId,
-        body.data.targetCellId
+        body.sourceCellId,
+        body.targetCellId
       )
       return context.json({ v: 1, ...capacity })
-    } catch (error) {
-      return rejectAdminOperation(context, error, 409)
-    }
-  })
+    })
+  )
   app.post('/v1/admin/evacuation-status', async (context) => {
     const bearer = readBearer(context.req.header('authorization'))
     if (config.role !== 'director') return context.json({ error: 'director_only' }, 404)

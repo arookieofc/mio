@@ -1,18 +1,14 @@
 import assert from 'node:assert/strict'
-import { resolve } from 'node:path'
-import { fileURLToPath } from 'node:url'
-import { assertReadyHidden, connectDevelopmentRenderer } from './hidden-renderer-connection.mjs'
+import { assertReadyHidden, createDevelopmentRendererProbe } from './hidden-renderer-connection.mjs'
 
 // Live Windows proof for floating workspace parity: the renderer floating reads must
 // resolve real paths through the owned miod runtime like Electron main, instead of the
 // web empty-string fallbacks. Trust writes and markdown resolution are covered by unit
 // tests only: they need a native picker a hidden renderer cannot drive.
-const root = resolve(fileURLToPath(new URL('../..', import.meta.url)))
-const endpoint = process.env.MIO_TAURI_CDP_ENDPOINT ?? 'http://127.0.0.1:9224'
-const connections = new Set()
+const { root, connections, connectRenderer } = createDevelopmentRendererProbe()
 let page
 try {
-  page = await connectDevelopmentRenderer(endpoint, connections)
+  page = await connectRenderer()
   await assertReadyHidden(page, root)
   const cwd = await page.evaluate(() => window.api.app.getFloatingTerminalCwd({}))
   assert.ok(

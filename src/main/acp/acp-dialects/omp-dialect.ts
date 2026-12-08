@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { lazyZodSchema } from '../../../shared/schema/lazy-zod-schema'
-import type { ToolCallContent, ToolCallUpdate } from '../generated/acp-protocol.generated'
+import type { ToolCallUpdate } from '../generated/acp-protocol.generated'
+import { acpToolContentText } from '../protocol/acp-tool-content'
 import type { AcpAgentError } from '../transport/acp-errors'
 import type { AcpCompactionReply, AcpDialect, AcpModelCommandReply } from './acp-dialect'
 
@@ -33,10 +34,6 @@ const steeringSupportSchema = lazyZodSchema(() =>
   z.looseObject({ steering: z.looseObject({ supported: z.literal(true) }) })
 )
 
-function contentText(block: ToolCallContent | undefined): string | undefined {
-  return block?.type === 'content' && block.content.type === 'text' ? block.content.text : undefined
-}
-
 // Exit and timing notices already have dedicated row presentation.
 function commandOutput(text: string, exitCode: number | undefined, timed: boolean): string {
   let output = text
@@ -48,7 +45,7 @@ function commandOutput(text: string, exitCode: number | undefined, timed: boolea
 }
 
 function normalizeToolUpdate(update: ToolCallUpdate): ToolCallUpdate {
-  const echo = contentText(update.content?.[0])
+  const echo = acpToolContentText(update.content?.[0])
   if (!echo?.startsWith('$ ')) {
     return update
   }
@@ -71,7 +68,7 @@ function normalizeToolUpdate(update: ToolCallUpdate): ToolCallUpdate {
   }
   // Retain non-output content while moving the raw result text to stdout.
   const content = (update.content ?? []).slice(1).filter((block) => {
-    const text = contentText(block)
+    const text = acpToolContentText(block)
     return text === undefined || !texts.includes(text)
   })
   if (!parsed.success) {

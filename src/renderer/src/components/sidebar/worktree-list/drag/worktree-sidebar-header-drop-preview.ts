@@ -14,15 +14,12 @@ export type WorktreeSidebarHeaderDropPreview = {
 
 const INDICATOR_GAP_PX = 4
 
-export function computeWorktreeSidebarHeaderDropPreview<
-  TRect extends WorktreeSidebarHeaderDragRect
->(args: {
+export function computeWorktreeSidebarHeaderDropPreview(args: {
   pointerY: number
   containerTop: number
   scrollTop: number
-  rects: readonly TRect[]
+  rects: readonly WorktreeSidebarHeaderDragRect[]
   headerCount: number
-  getId: (rect: TRect) => string
   // Measured scroll-content bottom bounds live snap slots; geometry-only tests may omit it.
   contentBottom?: number
 }): WorktreeSidebarHeaderDropPreview | null {
@@ -41,13 +38,11 @@ export function computeWorktreeSidebarHeaderDropPreview<
   const boundaryDrop = getWorktreeSidebarBoundaryDrop({
     localY,
     firstRect: {
-      worktreeId: args.getId(first),
       groupIndex: first.headerIndex,
       top: first.top,
       bottom: first.bottom
     },
     lastRect: {
-      worktreeId: args.getId(last),
       groupIndex: last.headerIndex,
       top: last.top,
       bottom: lastBoundaryBottom

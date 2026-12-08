@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { lazyZodSchema } from '../../../shared/schema/lazy-zod-schema'
 import type { ToolCallUpdate } from '../generated/acp-protocol.generated'
+import { withoutAcpToolText } from '../protocol/acp-tool-content'
 import type { AcpDialect, AcpRequestSettlement } from './acp-dialect'
 import { qwenCodeQuestionRequest } from './qwen-code-questions'
 
@@ -43,9 +44,7 @@ function normalizeToolUpdate(update: ToolCallUpdate): ToolCallUpdate {
       ...(result.error ? { stderr: result.error } : {}),
       ...(result.exitCode === null ? {} : { exitCode: result.exitCode })
     },
-    content: update.content?.filter(
-      (block) => !(block.type === 'content' && block.content.type === 'text')
-    )
+    content: withoutAcpToolText(update.content)
   }
 }
 

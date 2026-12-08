@@ -1,68 +1,17 @@
 import type { TerminalCursorContext } from './terminal-composer-draft'
 import {
   getClippedTerminalLineColumns,
-  translateClippedTerminalLine,
-  type ClippedTerminalLineColumns
+  translateClippedTerminalLine
 } from '../viewport/terminal-line-applied-columns'
 
 import type {
   TerminalCursorCell,
-  TerminalCursorContextSource,
-  TerminalCursorLine
+  TerminalCursorContextSource
 } from './terminal-cursor-line-context'
-
-function undimmedText<Cell extends TerminalCursorCell>(
-  line: TerminalCursorLine<Cell>,
-  clipped: ClippedTerminalLineColumns | undefined,
-  fromX: number,
-  trimRight: boolean,
-  reusableCell?: Cell
-): string {
-  let text = ''
-  const end = clipped?.textEnd ?? line.length
-  for (let x = fromX; x < end; x += 1) {
-    const cell = line.getCell(x, reusableCell)
-    if (!cell || cell.isDim() || cell.getWidth() === 0) {
-      continue
-    }
-    text += cell.getChars() || ' '
-  }
-  if (!trimRight && clipped?.splitWideCell && fromX <= end) {
-    text += ' '
-  }
-  return trimRight ? text.trimEnd() : text
-}
-
-function readUndimmedTextAndFirstVisibleStyle<Cell extends TerminalCursorCell>(
-  line: TerminalCursorLine<Cell>,
-  clipped: ClippedTerminalLineColumns | undefined,
-  trimRight: boolean,
-  style: 'bold' | 'customForeground',
-  reusableCell?: Cell
-): { text: string; firstVisibleStyle: boolean } {
-  let text = ''
-  let firstVisibleStyle = false
-  let foundVisibleCell = false
-  const end = clipped?.textEnd ?? line.length
-  for (let x = 0; x < end; x += 1) {
-    const cell = line.getCell(x, reusableCell)
-    if (!cell || cell.getWidth() === 0) {
-      continue
-    }
-    const chars = cell.getChars()
-    if (!foundVisibleCell && chars.trim()) {
-      firstVisibleStyle = style === 'bold' ? Boolean(cell.isBold()) : !cell.isFgDefault()
-      foundVisibleCell = true
-    }
-    if (!cell.isDim()) {
-      text += chars || ' '
-    }
-  }
-  if (!trimRight && clipped?.splitWideCell) {
-    text += ' '
-  }
-  return { text: trimRight ? text.trimEnd() : text, firstVisibleStyle }
-}
+import {
+  readUndimmedCursorText,
+  readUndimmedTextAndFirstVisibleStyle
+} from './terminal-cursor-cell-text'
 
 export function readTerminalGridCursorLineContext<Cell extends TerminalCursorCell>(
   terminal: TerminalCursorContextSource<Cell>,
@@ -107,7 +56,14 @@ export function readTerminalGridCursorLineContext<Cell extends TerminalCursorCel
         : (line?.translateToString(trimRight) ?? '')
     )
     const scan = line
-      ? readUndimmedTextAndFirstVisibleStyle(line, clipped, trimRight, 'bold', reusableCell)
+      ? readUndimmedTextAndFirstVisibleStyle(
+          line,
+          clipped?.textEnd ?? line.length,
+          trimRight,
+          'bold',
+          reusableCell,
+          clipped?.splitWideCell
+        )
       : undefined
     typedRows.push(scan?.text ?? '')
     promptGlyphBoldRows.push(scan?.firstVisibleStyle ?? false)
@@ -130,10 +86,11 @@ export function readTerminalGridCursorLineContext<Cell extends TerminalCursorCel
     const scan = line
       ? readUndimmedTextAndFirstVisibleStyle(
           line,
-          clipped,
+          clipped?.textEnd ?? line.length,
           trimRight,
           'customForeground',
-          reusableCell
+          reusableCell,
+          clipped?.splitWideCell
         )
       : undefined
     typedRowsBelow.push(scan?.text ?? '')
@@ -141,6 +98,7 @@ export function readTerminalGridCursorLineContext<Cell extends TerminalCursorCel
     rowsBelowCustomForeground.push(scan?.firstVisibleStyle ?? false)
   }
   const trimAfterCursor = !(buffer.getLine(cursorRow + 1)?.isWrapped ?? false)
+  const afterCursorEnd = cursorColumns?.textEnd ?? cursorLine.length
   return {
     rows,
     typedRows,
@@ -160,12 +118,13 @@ export function readTerminalGridCursorLineContext<Cell extends TerminalCursorCel
           buffer.cursorX
         )
       : cursorLine.translateToString(true, 0, buffer.cursorX),
-    afterCursor: undimmedText(
+    afterCursor: readUndimmedCursorText(
       cursorLine,
-      cursorColumns,
       buffer.cursorX,
+      afterCursorEnd,
       trimAfterCursor,
-      reusableCell
+      reusableCell,
+      cursorColumns?.splitWideCell && buffer.cursorX <= afterCursorEnd
     ),
     rawAfterCursor: cursorColumns
       ? translateClippedTerminalLine(

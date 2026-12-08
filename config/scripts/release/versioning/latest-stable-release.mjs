@@ -3,8 +3,7 @@
 import { pathToFileURL } from 'node:url'
 
 import { DESKTOP_STABLE_TAG } from './release-tag-patterns.mjs'
-
-const API_VERSION = '2022-11-28'
+import { fetchRepoReleases } from '../github-release-api.mjs'
 
 export function parseDesktopStableTag(tag) {
   const match = DESKTOP_STABLE_TAG.exec(tag)
@@ -30,21 +29,6 @@ export function latestStableDesktopReleaseTag(releases) {
   return stableTags.at(-1)?.tag ?? ''
 }
 
-async function githubJson(fetchImpl, url, token) {
-  const res = await fetchImpl(url, {
-    headers: {
-      Accept: 'application/vnd.github+json',
-      Authorization: `Bearer ${token}`,
-      'X-GitHub-Api-Version': API_VERSION
-    }
-  })
-  if (!res.ok) {
-    const body = await res.text().catch(() => '')
-    throw new Error(`GitHub request failed ${res.status} ${res.statusText}: ${body.slice(0, 300)}`)
-  }
-  return res.json()
-}
-
 export async function fetchReleases(repo, token, fetchImpl = fetch) {
   if (!repo) {
     throw new Error('repo is required')
@@ -53,24 +37,7 @@ export async function fetchReleases(repo, token, fetchImpl = fetch) {
     throw new Error('token is required')
   }
 
-  const releases = []
-  for (let page = 1; ; page += 1) {
-    const pageReleases = await githubJson(
-      fetchImpl,
-      `https://api.github.com/repos/${repo}/releases?per_page=100&page=${page}`,
-      token
-    )
-    if (!Array.isArray(pageReleases)) {
-      throw new Error(`GitHub releases response page ${page} for ${repo} was not an array`)
-    }
-
-    releases.push(...pageReleases)
-    if (pageReleases.length < 100) {
-      break
-    }
-  }
-
-  return releases
+  return fetchRepoReleases(repo, token, fetchImpl)
 }
 
 async function main() {
