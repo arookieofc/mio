@@ -24,6 +24,7 @@ import { NativeChatComposerPrimaryButton } from './NativeChatComposerPrimaryButt
 import { NativeChatAttachButton } from './NativeChatAttachButton'
 import { NativeChatDictationButton } from './NativeChatDictationButton'
 import { NativeChatContextUsageRing } from '../../usage/NativeChatContextUsageRing'
+import { NativeChatPromptLibraryPopover } from '../prompt-library/NativeChatPromptLibraryPopover'
 import type { NativeChatContextUsageSummary } from '../../../../../../shared/native-chat/native-chat-context-usage-summary'
 import type { NativeChatOptionPickerRequest } from '../../session/options/controls/native-chat-option-picker-request'
 import type { NativeChatSteerChordPreview } from '../../../../../../shared/native-chat/input/composer/use-native-chat-steer-chord-preview'
@@ -31,6 +32,9 @@ import type { NativeChatSteerChordPreview } from '../../../../../../shared/nativ
 export type NativeChatComposerActionsProps = {
   editSession?: { cancel: () => void }
   attachDisabled: boolean
+  promptLibraryDisabled?: boolean
+  /** Inserts assembled prompt text at the draft's caret; false when the draft cannot take it now. */
+  onInsertPromptTemplate?: (text: string) => boolean
   dictationDisabled: boolean
   sendDisabled: boolean
   /** Shown on the disabled send button: what the user can do to send. */
@@ -73,6 +77,8 @@ export type NativeChatComposerActionsProps = {
 export const NativeChatComposerActions = memo(function NativeChatComposerActions({
   editSession,
   attachDisabled,
+  promptLibraryDisabled = false,
+  onInsertPromptTemplate,
   dictationDisabled,
   sendDisabled,
   sendBlockedReason,
@@ -176,6 +182,13 @@ export const NativeChatComposerActions = memo(function NativeChatComposerActions
   )
 
   const attach = <NativeChatAttachButton disabled={attachDisabled} onAttach={onAttach} />
+  const promptLibrary = onInsertPromptTemplate ? (
+    <NativeChatPromptLibraryPopover
+      disabled={promptLibraryDisabled}
+      onInsert={onInsertPromptTemplate}
+      focusComposer={focusComposer}
+    />
+  ) : null
   const dictation = (
     <NativeChatDictationButton
       disabled={dictationDisabled}
@@ -197,6 +210,8 @@ export const NativeChatComposerActions = memo(function NativeChatComposerActions
 
   const left: NativeChatComposerControl[] = [
     { id: 'attach', priority: 6, content: attach },
+    // Gives way before Attach and the agent controls, and lands in More with its own popover.
+    ...(promptLibrary ? [{ id: 'prompts', priority: 3, content: promptLibrary }] : []),
     ...(roomReplies ? [{ id: 'room-replies', priority: 6, content: roomReplies }] : []),
     {
       id: 'permissions',
