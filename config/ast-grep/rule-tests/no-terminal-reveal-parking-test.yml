@@ -1,0 +1,110 @@
+id: no-terminal-reveal-parking
+valid:
+  - |
+    const assignment = activateTerminalTab(pane)
+  - |
+    const terminal = createTerminal(session)
+  - |
+    const parkingDelay = PARKING_DELAY_MS
+invalid:
+  - |
+    const retiredNoTerminalRevealParking = {
+      ApplyTerminalVisibilityTransitionArgs: 1,
+      COLD_PARKED_PRESENTATION_FALLBACK_MS: 1,
+      ColdParkedPresentationState: 1,
+      DrawStats: 1,
+      EVIDENCE_DIR: 1,
+      FALLBACK_RECT_MIN_CHANGE_PX: 1,
+      FIXTURE_PATH: 1,
+      FRAME_RE: 1,
+      GateState: 1,
+      InitialRenderPaneManager: 1,
+      MAX_VISIBLE_FRAME_LAG: 1,
+      MaybeSynchronizedOutputModes: 1,
+      PresentationEntry: 1,
+      PresentationInputs: 1,
+      RendererGeometry: 1,
+      RevealProbe: 1,
+      StreamingTabSetup: 1,
+      TAIL_RE: 1,
+      TerminalPresentationFrame: 1,
+      TerminalVisibilityBookkeepingRefs: 1,
+      TerminalVisibilityEffectPhase: 1,
+      TerminalVisibilityPostPaintRecovery: 1,
+      TerminalWithSynchronizedOutput: 1,
+      activeWebglTerminalReady: 1,
+      applyTerminalVisibilityTransition: 1,
+      assertBufferConverged: 1,
+      assertRevealPixelsNeedNoRepair: 1,
+      availableTargetIds: 1,
+      buildTerminalOverlayAssignments: 1,
+      createColdParkedPresentationState: 1,
+      createGatedPane: 1,
+      describeProbe: 1,
+      drainVisibleTerminalBacklog: 1,
+      forceRefreshAndRead: 1,
+      forceWebglOnActiveTab: 1,
+      freezeMidFrameAndSwitchWorktree: 1,
+      getDecPrivateModes: 1,
+      getTerminalVisibilityEffectPhase: 1,
+      hasWebglPane: 1,
+      haveSameEntries: 1,
+      heartbeatFrame: 1,
+      instrumentDrawCommands: 1,
+      latestMatch: 1,
+      measureInkRatio: 1,
+      paneClip: 1,
+      paneClipRect: 1,
+      presentedTargetId: 1,
+      probeRevealedPane: 1,
+      readRendererGeometry: 1,
+      readScreenText: 1,
+      readSynchronizedOutputLatch: 1,
+      readTerminalPresentationObservation: 1,
+      releaseAbandonedSynchronizedOutput: 1,
+      renderPresentationHook: 1,
+      resolveColdParkedPresentation: 1,
+      resumeTerminalVisibilityBeforePaint: 1,
+      scheduleTerminalInitialRenderSettled: 1,
+      setUpWebglPane: 1,
+      settlePresentationTarget: 1,
+      startStreamingAltScreenTui: 1,
+      startTerminalPresentationObservation: 1,
+      streamWhileHidden: 1,
+      useColdParkedTerminalPresentation: 1,
+      useTerminalOverlayPresentation: 1,
+      useTerminalVisibilityEffect: 1,
+      webglTerminalReady: 1,
+      withCpuThrottle: 1,
+      writeToPane: 1,
+    }
+  - |
+    const state: ColdParkedPresentationState = { fallbackMs: COLD_PARKED_PRESENTATION_FALLBACK_MS }
+  - |
+    const args: ApplyTerminalVisibilityTransitionArgs = { state }
+---
+id: no-terminal-reveal-parking-js
+valid:
+  - |
+    const frameCount = 30
+  - |
+    const marker = 'ready'
+  - |
+    page.waitForSelector('.terminal')
+invalid:
+  - |
+    const retiredNoTerminalRevealParking = {
+      BADGES: 1,
+      FREEZE_MID_FRAME_SENTINEL: 1,
+      FREEZE_SENTINEL: 1,
+      MAX_SENTINEL_LEN: 1,
+      TICKS_PER_SECOND: 1,
+      fullFrame: 1,
+      heartbeatPath: 1,
+    }
+  - |
+    const badges = BADGES
+  - |
+    const frame = fullFrame
+  - |
+    const heartbeat = heartbeatPath
