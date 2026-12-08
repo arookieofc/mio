@@ -1,0 +1,15 @@
+id: no-powershell-like-check
+valid:
+  - |
+    const shell = detectShellKind(process.platform)
+  - |
+    const quote = needsQuoting(command)
+invalid:
+  - |
+    const retiredNoPowershellLikeCheck = {
+      isPowerShellLike: 1,
+    }
+  - |
+    const pwsh = isPowerShellLike(shell)
+  - |
+    if (isPowerShellLike(kind)) return quoteForPwsh(text)
