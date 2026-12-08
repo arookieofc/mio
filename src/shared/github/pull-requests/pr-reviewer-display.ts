@@ -73,6 +73,8 @@ export function formatGitHubReviewState(state: string | null | undefined): strin
       return 'Dismissed'
     case 'PENDING':
       return 'Pending'
+    case null:
+    case undefined:
     default:
       return 'Reviewed'
   }
