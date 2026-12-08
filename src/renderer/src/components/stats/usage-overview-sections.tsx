@@ -1,6 +1,9 @@
-import { AlertCircle } from 'lucide-react'
+import { AlertCircle, ChevronRight } from 'lucide-react'
 import { Badge } from '../ui/badge'
 import { Button } from '../ui/button'
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '../ui/collapsible'
+import { ProviderIcon } from '../status-bar/usage/provider-usage-panel'
+import { ProviderModelBreakdown } from './ProviderModelBreakdown'
 import { formatUsageCost, formatUsageTokens } from './usage-overview-model'
 import type {
   UsageOverviewDailyPoint,
@@ -9,6 +12,7 @@ import type {
 } from './usage-overview-types'
 import { getIntlLocale, translate } from '@/i18n/i18n'
 import { useIntlLocale, useTranslate, type Translate } from '@/i18n/use-translate'
+import { useState } from 'react'
 
 const INTENSITY_CLASS: Record<UsageOverviewDailyPoint['intensity'], string> = {
   0: 'border-border/60 bg-muted/40',
@@ -250,6 +254,7 @@ export function ProviderUsageRow({
 }): React.JSX.Element {
   const t = useTranslate()
   const intlLocale = useIntlLocale()
+  const [open, setOpen] = useState(false)
   const share = totalTokens > 0 ? provider.totalTokens / totalTokens : 0
   const status = provider.enabled
     ? provider.isScanning
@@ -257,12 +262,15 @@ export function ProviderUsageRow({
       : t('auto.components.stats.usage.overview.sections.statusEnabled', 'Enabled')
     : t('auto.components.stats.usage.overview.sections.statusOff', 'Off')
   const statusVariant = provider.enabled ? 'secondary' : 'outline'
+  const hasModels = provider.models.length > 0
+  const canExpand = provider.enabled && provider.hasData && hasModels
 
-  return (
-    <div className="rounded-lg border border-border/60 bg-card/40 p-3">
+  const summary = (
+    <>
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <div className="flex min-w-0 items-center gap-2">
+            <ProviderIcon provider={provider.id} />
             <h5 className="truncate text-sm font-semibold text-foreground">{provider.label}</h5>
             <Badge variant={statusVariant}>{stateKnown ? status : '—'}</Badge>
           </div>
@@ -302,6 +310,36 @@ export function ProviderUsageRow({
           {provider.lastScanError}
         </p>
       ) : null}
+    </>
+  )
+
+  if (!canExpand) {
+    return <div className="rounded-lg border border-border/60 bg-card/40 p-3">{summary}</div>
+  }
+
+  return (
+    <div className="rounded-lg border border-border/60 bg-card/40 p-3">
+      <Collapsible open={open} onOpenChange={setOpen}>
+        {summary}
+        <CollapsibleTrigger asChild>
+          <Button variant="ghost-muted" size="xs" className="mt-2 -ml-2" aria-expanded={open}>
+            <ChevronRight
+              className={`size-3.5 transition-transform motion-reduce:transition-none ${open ? 'rotate-90' : ''}`}
+              aria-hidden
+            />
+            {open
+              ? t('auto.components.stats.usage.overview.sections.hideModels', 'Hide models')
+              : t('auto.components.stats.usage.overview.sections.showModels', 'Show models')}
+          </Button>
+        </CollapsibleTrigger>
+        <CollapsibleContent animation="height">
+          <ProviderModelBreakdown
+            providerId={provider.id}
+            providerLabel={provider.label}
+            models={provider.models}
+          />
+        </CollapsibleContent>
+      </Collapsible>
     </div>
   )
 }

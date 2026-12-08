@@ -11,6 +11,7 @@ import { getRecentUsageDays } from './usage-overview-daily-series'
 import { buildUsageOverview, formatUsageCost, formatUsageTokens } from './usage-overview-model'
 import { DailyIntensityGrid, ProviderUsageRow, TokenMixBar } from './usage-overview-sections'
 import { UsageChangeSummarySection } from './UsageChangeSummarySection'
+import { UsageTokenBudgetSection } from './UsageTokenBudgetSection'
 import { useIntlLocale, useTranslate } from '@/i18n/use-translate'
 import { formatUpdatedAt } from './usage-formatters'
 
@@ -30,18 +31,22 @@ export function UsageOverviewPane(): React.JSX.Element {
   const claudeScanState = useAppStore((state) => state.claudeUsageScanState)
   const claudeSummary = useAppStore((state) => state.claudeUsageSummary)
   const claudeDaily = useAppStore((state) => state.claudeUsageDaily)
+  const claudeModelBreakdown = useAppStore((state) => state.claudeUsageModelBreakdown)
   const codexFailure = useAppStore((state) => state.codexUsageFailure)
   const codexScanState = useAppStore((state) => state.codexUsageScanState)
   const codexSummary = useAppStore((state) => state.codexUsageSummary)
   const codexDaily = useAppStore((state) => state.codexUsageDaily)
+  const codexModelBreakdown = useAppStore((state) => state.codexUsageModelBreakdown)
   const openCodeFailure = useAppStore((state) => state.openCodeUsageFailure)
   const openCodeScanState = useAppStore((state) => state.openCodeUsageScanState)
   const openCodeSummary = useAppStore((state) => state.openCodeUsageSummary)
   const openCodeDaily = useAppStore((state) => state.openCodeUsageDaily)
+  const openCodeModelBreakdown = useAppStore((state) => state.openCodeUsageModelBreakdown)
   const museFailure = useAppStore((state) => state.museUsageFailure)
   const museScanState = useAppStore((state) => state.museUsageScanState)
   const museSummary = useAppStore((state) => state.museUsageSummary)
   const museDaily = useAppStore((state) => state.museUsageDaily)
+  const museModelBreakdown = useAppStore((state) => state.museUsageModelBreakdown)
   const observeClaudeUsage = useAppStore((state) => state.observeClaudeUsage)
   const observeCodexUsage = useAppStore((state) => state.observeCodexUsage)
   const observeOpenCodeUsage = useAppStore((state) => state.observeOpenCodeUsage)
@@ -67,35 +72,43 @@ export function UsageOverviewPane(): React.JSX.Element {
         claude: {
           scanState: claudeScanState,
           summary: claudeSummary,
-          daily: claudeDaily
+          daily: claudeDaily,
+          modelBreakdown: claudeModelBreakdown
         },
         codex: {
           scanState: codexScanState,
           summary: codexSummary,
-          daily: codexDaily
+          daily: codexDaily,
+          modelBreakdown: codexModelBreakdown
         },
         opencode: {
           scanState: openCodeScanState,
           summary: openCodeSummary,
-          daily: openCodeDaily
+          daily: openCodeDaily,
+          modelBreakdown: openCodeModelBreakdown
         },
         muse: {
           scanState: museScanState,
           summary: museSummary,
-          daily: museDaily
+          daily: museDaily,
+          modelBreakdown: museModelBreakdown
         }
       }),
     [
       claudeDaily,
+      claudeModelBreakdown,
       claudeScanState,
       claudeSummary,
       codexDaily,
+      codexModelBreakdown,
       codexScanState,
       codexSummary,
       museDaily,
+      museModelBreakdown,
       museScanState,
       museSummary,
       openCodeDaily,
+      openCodeModelBreakdown,
       openCodeScanState,
       openCodeSummary
     ]
@@ -295,6 +308,12 @@ export function UsageOverviewPane(): React.JSX.Element {
           </>
         ) : null}
       </section>
+
+      {overview.hasAnyData ? (
+        <UsageTokenBudgetSection
+          days={overview.daily.map((entry) => ({ day: entry.day, tokens: entry.totalTokens }))}
+        />
+      ) : null}
 
       <section className="space-y-3">
         <div className="flex items-center justify-between gap-3">
