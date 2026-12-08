@@ -1,0 +1,35 @@
+# Upstream #41896 (3c7980d4fea, 2026-11-24 02:44) folded the titlebar
+# chrome and condensed tabs to icons in narrow panes: titlebar-chrome-
+# fold.ts exposed a TitlebarChromeFoldLevel 0|1|2 state machine with
+# CHROME_FOLD_STEP1_BELOW_PX and CHROME_FOLD_STEP2_BELOW_PX breakpoints
+# plus CHROME_FOLD_HYSTERESIS_PX, and use-titlebar-chrome-fold-
+# observer.ts drove it from the pane chrome width. #48560
+# (a8a334721cb, the same day 21:44) reverted the whole design - the tab
+# shrink-to-icons fold was undone and both files deleted - and
+# upstream never re-landed any of it. The ten names stay dead as
+# identifiers in upstream main, this fork's base and its feature
+# branches, so pin them across the renderer tree.
+id: no-reverted-titlebar-chrome-fold
+language: typescript
+severity: error
+message: |
+  This is the titlebar chrome fold upstream added in #41896
+  (3c7980d4fea) and reverted the same day in #48560 (a8a334721cb):
+  tabs shrank to icons in narrow panes and the design never came back.
+  Do not reintroduce the retired fold-level state machine or its
+  resize observer.
+note: 'If the titlebar fold is genuinely needed again, add `// ast-grep-ignore: no-reverted-titlebar-chrome-fold -- <reason>` above the match.'
+rule:
+  any:
+    - kind: identifier
+      regex: '^(TitlebarChromeFoldLevel|CHROME_FOLD_STEP1_BELOW_PX|CHROME_FOLD_STEP2_BELOW_PX|CHROME_FOLD_HYSTERESIS_PX|resolveTitlebarChromeFoldLevel|decideTitlebarChromeFold|setTitlebarChromeFoldLevel|setTitlebarChromeMeasurementLevel|getTitlebarChromeMeasurementLevel|useTitlebarChromeFoldObserver)$'
+    - kind: property_identifier
+      regex: '^(TitlebarChromeFoldLevel|CHROME_FOLD_STEP1_BELOW_PX|CHROME_FOLD_STEP2_BELOW_PX|CHROME_FOLD_HYSTERESIS_PX|resolveTitlebarChromeFoldLevel|decideTitlebarChromeFold|setTitlebarChromeFoldLevel|setTitlebarChromeMeasurementLevel|getTitlebarChromeMeasurementLevel|useTitlebarChromeFoldObserver)$'
+    - kind: shorthand_property_identifier
+      regex: '^(TitlebarChromeFoldLevel|CHROME_FOLD_STEP1_BELOW_PX|CHROME_FOLD_STEP2_BELOW_PX|CHROME_FOLD_HYSTERESIS_PX|resolveTitlebarChromeFoldLevel|decideTitlebarChromeFold|setTitlebarChromeFoldLevel|setTitlebarChromeMeasurementLevel|getTitlebarChromeMeasurementLevel|useTitlebarChromeFoldObserver)$'
+    - kind: shorthand_property_identifier_pattern
+      regex: '^(TitlebarChromeFoldLevel|CHROME_FOLD_STEP1_BELOW_PX|CHROME_FOLD_STEP2_BELOW_PX|CHROME_FOLD_HYSTERESIS_PX|resolveTitlebarChromeFoldLevel|decideTitlebarChromeFold|setTitlebarChromeFoldLevel|setTitlebarChromeMeasurementLevel|getTitlebarChromeMeasurementLevel|useTitlebarChromeFoldObserver)$'
+    - kind: type_identifier
+      regex: '^(TitlebarChromeFoldLevel|CHROME_FOLD_STEP1_BELOW_PX|CHROME_FOLD_STEP2_BELOW_PX|CHROME_FOLD_HYSTERESIS_PX|resolveTitlebarChromeFoldLevel|decideTitlebarChromeFold|setTitlebarChromeFoldLevel|setTitlebarChromeMeasurementLevel|getTitlebarChromeMeasurementLevel|useTitlebarChromeFoldObserver)$'
+files:
+  - '**/src/renderer/**'
