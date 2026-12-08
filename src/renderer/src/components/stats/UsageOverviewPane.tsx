@@ -1,21 +1,25 @@
 import { usageFailureMessage } from './usage-failure-message'
 import { useUsageObservation } from '../../store/slices/usage/use-usage-observation'
-import { useMemo } from 'react'
-import { Activity, CalendarDays, Coins, DatabaseZap, RefreshCw, Sparkles } from 'lucide-react'
+import { useMemo, useState } from 'react'
+import { CalendarDays, Coins, DatabaseZap, RefreshCw, Sparkles } from 'lucide-react'
 import { useAppStore } from '../../store'
-import { Badge } from '../ui/badge'
 import { Button } from '../ui/button'
 import { Tooltip, TooltipContent, TooltipTrigger } from '../ui/tooltip'
 import { StatCard } from './StatCard'
-import { getRecentUsageDays } from './usage-overview-daily-series'
+import { UsageDateRangePicker } from './UsageDateRangePicker'
+import {
+  ALL_USAGE_DATES,
+  buildUsageWindow,
+  clampUsageDateRange,
+  getUsageDateBounds
+} from './usage-date-range-model'
 import { buildUsageOverview, formatUsageCost, formatUsageTokens } from './usage-overview-model'
-import { DailyIntensityGrid, ProviderUsageRow, TokenMixBar } from './usage-overview-sections'
+import { DailyIntensityGrid, TokenMixBar } from './usage-overview-sections'
 import { UsageChangeSummarySection } from './UsageChangeSummarySection'
+import { UsageOverviewProvidersSection } from './UsageOverviewProvidersSection'
 import { UsageTokenBudgetSection } from './UsageTokenBudgetSection'
 import { useIntlLocale, useTranslate } from '@/i18n/use-translate'
 import { formatUpdatedAt } from './usage-formatters'
-
-const RECENT_DAY_COUNT = 42
 
 function formatPercent(value: number | null): string {
   if (value === null) {
@@ -66,34 +70,33 @@ export function UsageOverviewPane(): React.JSX.Element {
   useUsageObservation(observeOpenCodeUsage)
   useUsageObservation(observeMuseUsage)
 
-  const overview = useMemo(
-    () =>
-      buildUsageOverview({
-        claude: {
-          scanState: claudeScanState,
-          summary: claudeSummary,
-          daily: claudeDaily,
-          modelBreakdown: claudeModelBreakdown
-        },
-        codex: {
-          scanState: codexScanState,
-          summary: codexSummary,
-          daily: codexDaily,
-          modelBreakdown: codexModelBreakdown
-        },
-        opencode: {
-          scanState: openCodeScanState,
-          summary: openCodeSummary,
-          daily: openCodeDaily,
-          modelBreakdown: openCodeModelBreakdown
-        },
-        muse: {
-          scanState: museScanState,
-          summary: museSummary,
-          daily: museDaily,
-          modelBreakdown: museModelBreakdown
-        }
-      }),
+  const input = useMemo(
+    () => ({
+      claude: {
+        scanState: claudeScanState,
+        summary: claudeSummary,
+        daily: claudeDaily,
+        modelBreakdown: claudeModelBreakdown
+      },
+      codex: {
+        scanState: codexScanState,
+        summary: codexSummary,
+        daily: codexDaily,
+        modelBreakdown: codexModelBreakdown
+      },
+      opencode: {
+        scanState: openCodeScanState,
+        summary: openCodeSummary,
+        daily: openCodeDaily,
+        modelBreakdown: openCodeModelBreakdown
+      },
+      muse: {
+        scanState: museScanState,
+        summary: museSummary,
+        daily: museDaily,
+        modelBreakdown: museModelBreakdown
+      }
+    }),
     [
       claudeDaily,
       claudeModelBreakdown,
@@ -113,9 +116,16 @@ export function UsageOverviewPane(): React.JSX.Element {
       openCodeSummary
     ]
   )
-  const recentDays = useMemo(
-    () => getRecentUsageDays(overview.daily, RECENT_DAY_COUNT),
-    [overview.daily]
+  const fullOverview = useMemo(() => buildUsageOverview(input, t), [input, t])
+  // StatsHostScope keys the pane's parent to the selected host.
+  const [rangeChoice, setRangeChoice] = useState(ALL_USAGE_DATES)
+  const [today] = useState(() => new Date())
+  const bounds = getUsageDateBounds(fullOverview.daily, today)
+  const range = clampUsageDateRange(rangeChoice, bounds)
+  const { startDay, endDay } = range
+  const { overview, heatmapDays, windowNote } = useMemo(
+    () => buildUsageWindow(fullOverview, input, { startDay, endDay }, today),
+    [fullOverview, input, startDay, endDay, today]
   )
   const isScanning = overview.providers.some((provider) => provider.isScanning)
 
@@ -162,13 +172,13 @@ export function UsageOverviewPane(): React.JSX.Element {
 
   return (
     <div className="space-y-4" data-testid="usage-overview-pane">
-      <section className="@container rounded-lg border border-border/60 bg-card/30 p-4">
-        <div className="flex items-start justify-between gap-4">
+      <section className="@container">
+        <div className="flex flex-col gap-3 @2xl:flex-row @2xl:items-start @2xl:justify-between">
           <div className="min-w-0">
             <h3 className="text-sm font-semibold text-foreground">
               {t('auto.components.stats.UsageOverviewPane.c760c481c5', 'Usage Overview')}
             </h3>
-            <p className="mt-1 text-xs text-muted-foreground">
+            <p className="mt-1 text-xs tabular-nums text-muted-foreground">
               {formatUpdatedAt(overview.lastUpdatedAt, t, intlLocale)}
               {overview.hasPartialCost
                 ? t(
@@ -183,25 +193,37 @@ export function UsageOverviewPane(): React.JSX.Element {
               </p>
             ))}
           </div>
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Button
-                variant="ghost"
-                size="icon-xs"
-                onClick={handleRefresh}
-                disabled={!canRefresh || isScanning}
-                aria-label={t(
-                  'auto.components.stats.UsageOverviewPane.e06d1baf5c',
-                  'Refresh usage overview'
-                )}
-              >
-                <RefreshCw className={`size-3.5 ${isScanning ? 'animate-spin' : ''}`} />
-              </Button>
-            </TooltipTrigger>
-            <TooltipContent side="bottom" sideOffset={6}>
-              {t('auto.components.stats.UsageOverviewPane.ca6bc5fded', 'Refresh')}
-            </TooltipContent>
-          </Tooltip>
+          <div className="flex min-w-0 max-w-full flex-wrap items-center gap-2">
+            {overview.hasAnyEnabledProvider ? (
+              <UsageDateRangePicker
+                range={range}
+                bounds={bounds}
+                today={today}
+                onChange={setRangeChoice}
+              />
+            ) : null}
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button
+                  variant="ghost"
+                  size="icon-xs"
+                  onClick={handleRefresh}
+                  disabled={!canRefresh || isScanning}
+                  aria-label={t(
+                    'auto.components.stats.UsageOverviewPane.e06d1baf5c',
+                    'Refresh usage overview'
+                  )}
+                >
+                  <RefreshCw
+                    className={`size-3.5 ${isScanning ? 'motion-safe:animate-spin' : ''}`}
+                  />
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent side="bottom" sideOffset={6}>
+                {t('auto.components.stats.UsageOverviewPane.ca6bc5fded', 'Refresh')}
+              </TooltipContent>
+            </Tooltip>
+          </div>
         </div>
 
         {allProvidersKnown && !overview.hasAnyEnabledProvider ? (
@@ -274,7 +296,11 @@ export function UsageOverviewPane(): React.JSX.Element {
                 icon={<Sparkles className="size-4" />}
               />
               <StatCard
-                label={t('auto.components.stats.UsageOverviewPane.0eaf937335', 'Est. cost')}
+                label={
+                  windowNote?.fullScanCost
+                    ? t('stats.usageDates.fullScanCost', 'Est. cost (full scan)')
+                    : t('auto.components.stats.UsageOverviewPane.0eaf937335', 'Est. cost')
+                }
                 value={formatUsageCost(overview.estimatedCostUsd)}
                 icon={<Coins className="size-4" />}
               />
@@ -290,19 +316,23 @@ export function UsageOverviewPane(): React.JSX.Element {
               />
             </div>
 
-            <UsageChangeSummarySection overview={overview} />
+            <UsageChangeSummarySection overview={fullOverview} />
 
-            {!overview.hasAnyData && allProvidersKnown ? (
+            {range.startDay || overview.hasAnyData ? (
+              <div className="mt-4 grid gap-4 @4xl:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)]">
+                <DailyIntensityGrid
+                  days={heatmapDays}
+                  bestDay={overview.bestDay}
+                  isWindowed={Boolean(range.startDay)}
+                />
+                <TokenMixBar overview={overview} />
+              </div>
+            ) : allProvidersKnown ? (
               <div className="mt-4 rounded-lg border border-dashed border-border/60 bg-card/30 px-4 py-5 text-sm text-muted-foreground">
                 {t(
                   'auto.components.stats.UsageOverviewPane.noLocalUsageYet',
                   'No local Claude, Codex, OpenCode, or Muse usage found yet. The overview will populate after the next agent session writes token logs.'
                 )}
-              </div>
-            ) : overview.hasAnyData ? (
-              <div className="mt-4 grid gap-4 xl:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)]">
-                <DailyIntensityGrid days={recentDays} bestDay={overview.bestDay} />
-                <TokenMixBar overview={overview} />
               </div>
             ) : null}
           </>
@@ -315,54 +345,24 @@ export function UsageOverviewPane(): React.JSX.Element {
         />
       ) : null}
 
-      <section className="space-y-3">
-        <div className="flex items-center justify-between gap-3">
-          <div>
-            <h4 className="text-sm font-semibold text-foreground">
-              {t('auto.components.stats.UsageOverviewPane.33f7b043d2', 'Providers')}
-            </h4>
-            <p className="text-xs text-muted-foreground">
-              {allProvidersKnown
-                ? t(
-                    'auto.components.stats.UsageOverviewPane.providersEnabledWithData',
-                    '{{enabled}} enabled - {{withData}} with data',
-                    { enabled: overview.enabledProviderCount, withData: overview.dataProviderCount }
-                  )
-                : '—'}
-            </p>
-          </div>
-          <Badge variant="outline" className="gap-1">
-            <Activity className="size-3" />
-            {t('auto.components.stats.UsageOverviewPane.sessionCount', '{{formatted}} sessions', {
-              count: overview.sessions,
-              formatted: overview.sessions.toLocaleString(intlLocale),
-              defaultValue_one: '{{formatted}} session'
-            })}
-          </Badge>
-        </div>
-        <div className="grid gap-3 xl:grid-cols-2">
-          {overview.providers.map((provider) => (
-            <ProviderUsageRow
-              key={provider.id}
-              provider={provider}
-              totalTokens={overview.totalTokens}
-              stateKnown={!!knownProviders[provider.id]}
-              onEnable={() => {
-                recordFeatureInteraction('usage-tracking')
-                if (provider.id === 'claude') {
-                  void enableClaudeUsage()
-                } else if (provider.id === 'codex') {
-                  void enableCodexUsage()
-                } else if (provider.id === 'opencode') {
-                  void enableOpenCodeUsage()
-                } else {
-                  void enableMuseUsage()
-                }
-              }}
-            />
-          ))}
-        </div>
-      </section>
+      <UsageOverviewProvidersSection
+        overview={overview}
+        allProvidersKnown={allProvidersKnown}
+        fullScanProviderDetails={Boolean(windowNote?.fullScanProviderDetails)}
+        knownProviders={knownProviders}
+        onEnableProvider={(providerId) => {
+          recordFeatureInteraction('usage-tracking')
+          if (providerId === 'claude') {
+            void enableClaudeUsage()
+          } else if (providerId === 'codex') {
+            void enableCodexUsage()
+          } else if (providerId === 'opencode') {
+            void enableOpenCodeUsage()
+          } else {
+            void enableMuseUsage()
+          }
+        }}
+      />
     </div>
   )
 }

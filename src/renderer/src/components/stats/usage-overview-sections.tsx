@@ -121,9 +121,11 @@ export function TokenMixBar({ overview }: { overview: UsageOverviewModel }): Rea
           </p>
         </div>
         {overview.reasoningTokens > 0 ? (
-          <Badge variant="outline" className="shrink-0">
-            {formatUsageTokens(overview.reasoningTokens, intlLocale)}{' '}
-            {t('auto.components.stats.usage.overview.sections.e65084cb4b', 'reasoning')}
+          <Badge variant="outline">
+            <span className="tabular-nums">
+              {formatUsageTokens(overview.reasoningTokens, intlLocale)}{' '}
+              {t('auto.components.stats.usage.overview.sections.e65084cb4b', 'reasoning')}
+            </span>
           </Badge>
         ) : null}
       </div>
@@ -162,7 +164,7 @@ export function TokenMixBar({ overview }: { overview: UsageOverviewModel }): Rea
         {segments.map((segment) => (
           <div key={segment.key} className="flex min-w-0 items-center gap-2">
             <span className={`size-2 shrink-0 rounded-full ${segment.className}`} />
-            <span className="min-w-0 truncate">
+            <span className="min-w-0 truncate tabular-nums">
               {segment.label}: {formatUsageTokens(segment.value, intlLocale)}
             </span>
           </div>
@@ -174,10 +176,12 @@ export function TokenMixBar({ overview }: { overview: UsageOverviewModel }): Rea
 
 export function DailyIntensityGrid({
   days,
-  bestDay
+  bestDay,
+  isWindowed = false
 }: {
   days: UsageOverviewDailyPoint[]
   bestDay: UsageOverviewDailyPoint | null
+  isWindowed?: boolean
 }): React.JSX.Element {
   const t = useTranslate()
   const intlLocale = useIntlLocale()
@@ -189,26 +193,32 @@ export function DailyIntensityGrid({
             {t('auto.components.stats.usage.overview.sections.69e2b50427', 'Daily intensity')}
           </h4>
           <p className="text-xs text-muted-foreground">
-            {t(
-              'auto.components.stats.usage.overview.sections.recentCombinedActivity',
-              'Recent combined Claude, Codex, OpenCode, and Muse token activity.'
-            )}
+            {isWindowed
+              ? t('stats.usageDates.heatmapWindow', 'Token activity in the displayed days.')
+              : t(
+                  'auto.components.stats.usage.overview.sections.recentCombinedActivity',
+                  'Recent combined Claude, Codex, OpenCode, and Muse token activity.'
+                )}
           </p>
         </div>
         {bestDay && bestDay.totalTokens > 0 ? (
-          <Badge variant="outline" className="shrink-0">
+          <Badge variant="outline">
             {t('auto.components.stats.usage.overview.sections.c424eb3f8e', 'Best:')}
-            {formatDayLabel(bestDay.day, intlLocale)}
+            <span className="tabular-nums">{formatDayLabel(bestDay.day, intlLocale)}</span>
           </Badge>
         ) : null}
       </div>
 
       <div
         className="grid grid-cols-[repeat(14,minmax(0,1fr))] gap-1 sm:grid-cols-[repeat(21,minmax(0,1fr))]"
-        aria-label={t(
-          'auto.components.stats.usage.overview.sections.52d9221dc0',
-          'Recent token activity heatmap'
-        )}
+        aria-label={
+          isWindowed
+            ? t('stats.usageDates.heatmapLabel', 'Daily token activity heatmap')
+            : t(
+                'auto.components.stats.usage.overview.sections.52d9221dc0',
+                'Recent token activity heatmap'
+              )
+        }
       >
         {days.map((day) => (
           <div
@@ -223,18 +233,19 @@ export function DailyIntensityGrid({
         ))}
       </div>
 
-      <div className="mt-3 flex items-center justify-between gap-3 text-xs text-muted-foreground">
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-xs tabular-nums text-muted-foreground">
         <span>{formatDayLabel(days[0]?.day ?? '', intlLocale)}</span>
-        <span>{t('auto.components.stats.usage.overview.sections.1dd166c920', 'Less')}</span>
-        <div className="flex items-center gap-1" aria-hidden>
+        <div className="flex items-center gap-1">
+          <span>{t('auto.components.stats.usage.overview.sections.1dd166c920', 'Less')}</span>
           {[0, 1, 2, 3, 4].map((intensity) => (
             <span
               key={intensity}
+              aria-hidden="true"
               className={`size-2 rounded-[2px] border ${INTENSITY_CLASS[intensity as UsageOverviewDailyPoint['intensity']]}`}
             />
           ))}
+          <span>{t('auto.components.stats.usage.overview.sections.f6df0d7d6d', 'More')}</span>
         </div>
-        <span>{t('auto.components.stats.usage.overview.sections.f6df0d7d6d', 'More')}</span>
         <span>{formatDayLabel(days.at(-1)?.day ?? '', intlLocale)}</span>
       </div>
     </section>
@@ -287,7 +298,7 @@ export function ProviderUsageRow({
         ) : null}
       </div>
 
-      <div className="mt-3 grid gap-2 text-xs text-muted-foreground sm:grid-cols-3">
+      <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs tabular-nums text-muted-foreground">
         <span>
           {t('auto.components.stats.usage.overview.sections.tokenTotal', '{{tokens}} tokens', {
             tokens: formatUsageTokens(provider.totalTokens, intlLocale)

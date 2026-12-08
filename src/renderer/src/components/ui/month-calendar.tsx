@@ -7,7 +7,11 @@ import { useTranslate } from '@/i18n/use-translate'
 
 /** Days are local midnights; `min`/`max` bound what can be picked and reached. */
 type MonthCalendarProps = {
-  selected: Date
+  selected?: Date
+  rangeStart?: Date | null
+  rangeEnd?: Date | null
+  hoverDate?: Date | null
+  onDayHover?: (day: Date | null) => void
   onSelect: (day: Date) => void
   today: Date
   min?: Date
@@ -53,6 +57,10 @@ function monthWeeks(month: Date): (Date | null)[][] {
 /** A month grid: arrows move a day or week, Home/End to the week's ends, Page Up/Down a month. */
 export function MonthCalendar({
   selected,
+  rangeStart,
+  rangeEnd,
+  hoverDate,
+  onDayHover,
   onSelect,
   today,
   min,
@@ -61,12 +69,22 @@ export function MonthCalendar({
   className
 }: MonthCalendarProps): React.JSX.Element {
   const t = useTranslate()
-  const [focused, setFocused] = React.useState(selected)
-  const [shown, setMonth] = React.useState(() => monthStart(selected))
-  // Bounds can move while open (a day runs out), so never show a month before the first pickable one.
-  const month = min && shown < monthStart(min) ? monthStart(min) : shown
+  const rangeMode = rangeStart !== undefined || onDayHover !== undefined
+  const initial = clamp(selected ?? rangeEnd ?? rangeStart ?? today, min, max)
+  const [focused, setFocused] = React.useState(initial)
+  const [shown, setMonth] = React.useState(() => monthStart(initial))
+  const month = monthStart(clamp(shown, min, max))
   const grid = React.useRef<HTMLTableElement>(null)
   const moved = React.useRef(autoFocus)
+  const previewEnd = rangeEnd ?? hoverDate ?? rangeStart
+  const rangeBounds =
+    rangeStart && previewEnd
+      ? {
+          start: rangeStart <= previewEnd ? rangeStart : previewEnd,
+          end: rangeStart <= previewEnd ? previewEnd : rangeStart
+        }
+      : null
+  const rowClass = rangeMode ? 'grid w-full grid-cols-7' : 'flex w-full justify-between'
 
   React.useEffect(() => {
     if (moved.current) {
@@ -80,6 +98,7 @@ export function MonthCalendar({
     moved.current = true
     setFocused(next)
     setMonth(monthStart(next))
+    onDayHover?.(next)
   }
   const onKeyDown = (event: React.KeyboardEvent): void => {
     const step: Record<string, () => Date> = {
@@ -105,8 +124,8 @@ export function MonthCalendar({
   // Keep the tab stop on an enabled day this month shows.
   const tabStop = reachable(focused)
     ? focused
-    : reachable(selected)
-      ? selected
+    : reachable(initial)
+      ? initial
       : clamp(month, min, max)
   const caption = uiDateTimeFormat({ month: 'long', year: 'numeric' }).format(month)
   const narrow = uiDateTimeFormat({ weekday: 'narrow' })
@@ -117,7 +136,7 @@ export function MonthCalendar({
   return (
     <div data-slot="month-calendar" className={cn('w-full', className)}>
       <div className="mb-2 flex items-center justify-between">
-        <span className="text-sm font-medium" aria-live="polite">
+        <span className="text-sm font-medium tabular-nums" aria-live="polite">
           {caption}
         </span>
         <div className="flex items-center">
@@ -143,40 +162,85 @@ export function MonthCalendar({
           </Button>
         </div>
       </div>
-      <table ref={grid} role="grid" aria-label={caption} className="flex w-full flex-col gap-1">
+      <table
+        ref={grid}
+        role="grid"
+        aria-label={caption}
+        aria-multiselectable={rangeMode || undefined}
+        className="flex w-full flex-col gap-1"
+      >
         {/* Flex rows, explicit roles: the first and last columns sit on the content edges. */}
         <thead className="flex">
-          <tr role="row" className="flex w-full justify-between">
+          <tr role="row" className={rowClass}>
             {weekdays.map((day) => (
               <th
                 key={day.getDay()}
                 scope="col"
                 role="columnheader"
                 abbr={long.format(day)}
-                className="flex size-8 items-center justify-center text-xs font-normal text-muted-foreground"
+                className={cn(
+                  'flex h-8 items-center justify-center text-xs font-normal text-muted-foreground',
+                  !rangeMode && 'w-8'
+                )}
               >
                 {narrow.format(day)}
               </th>
             ))}
           </tr>
         </thead>
-        <tbody className="flex flex-col gap-1" onKeyDown={onKeyDown}>
+        <tbody
+          className="flex flex-col gap-1"
+          onKeyDown={onKeyDown}
+          onPointerLeave={onDayHover ? () => onDayHover(null) : undefined}
+        >
           {monthWeeks(month).map((week, row) => (
-            <tr key={row} role="row" className="flex w-full justify-between">
+            <tr key={row} role="row" className={rowClass}>
               {week.map((day, column) => {
                 if (!day) {
-                  return <td key={column} role="gridcell" className="size-8" />
+                  return (
+                    <td
+                      key={column}
+                      role="gridcell"
+                      className="size-8"
+                      onPointerEnter={onDayHover ? () => onDayHover(null) : undefined}
+                    />
+                  )
                 }
-                const isSelected = sameDay(day, selected)
+                const endpoint =
+                  (rangeStart && sameDay(day, rangeStart)) || (rangeEnd && sameDay(day, rangeEnd))
+                const isSelected = Boolean((selected && sameDay(day, selected)) || endpoint)
                 const isToday = sameDay(day, today)
                 const outOfRange = (min && day < min) || (max && day > max)
+                const inBand = rangeBounds && day >= rangeBounds.start && day <= rangeBounds.end
+                const connectsLeft = inBand && day > rangeBounds.start && week[column - 1]
+                const connectsRight = inBand && day < rangeBounds.end && week[column + 1]
+                const inCommittedRange =
+                  rangeStart && rangeEnd && day >= rangeStart && day <= rangeEnd
                 return (
                   <td
                     key={column}
                     role="gridcell"
-                    className="size-8 p-0"
-                    aria-selected={isSelected}
+                    className={cn(
+                      'relative flex h-8 items-center justify-center p-0',
+                      !rangeMode && 'w-8'
+                    )}
+                    aria-selected={isSelected || Boolean(inCommittedRange)}
+                    onPointerEnter={
+                      onDayHover ? () => onDayHover(outOfRange ? null : day) : undefined
+                    }
                   >
+                    {inBand && !outOfRange ? (
+                      <span
+                        aria-hidden="true"
+                        className={cn(
+                          'pointer-events-none absolute inset-y-0 bg-muted/70',
+                          isSelected && !connectsLeft ? 'left-1/2' : 'left-0',
+                          isSelected && !connectsRight ? 'right-1/2' : 'right-0',
+                          !connectsLeft && 'rounded-l-md',
+                          !connectsRight && 'rounded-r-md'
+                        )}
+                      />
+                    ) : null}
                     <button
                       type="button"
                       data-day={dayKey(day)}
@@ -187,7 +251,8 @@ export function MonthCalendar({
                       onFocus={() => setFocused(day)}
                       onClick={() => onSelect(day)}
                       className={cn(
-                        'flex size-8 cursor-pointer items-center justify-center rounded-md text-sm tabular-nums outline-none hover:bg-accent hover:text-accent-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:text-muted-foreground disabled:opacity-50',
+                        'relative flex h-8 w-full max-w-8 cursor-pointer items-center justify-center rounded-md text-sm tabular-nums outline-none hover:bg-accent hover:text-accent-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:text-muted-foreground disabled:opacity-50',
+                        inBand && !isSelected && 'text-foreground',
                         isToday && !isSelected && 'ring-1 ring-muted-foreground/50 ring-inset',
                         isSelected &&
                           'bg-primary text-primary-foreground hover:bg-primary/90 hover:text-primary-foreground'

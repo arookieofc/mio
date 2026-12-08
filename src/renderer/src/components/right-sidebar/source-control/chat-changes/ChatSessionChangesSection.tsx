@@ -1,117 +1,22 @@
-import { useCallback, useEffect, useRef } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
 import { ChevronLeft, ChevronRight, MessageSquare } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { cn } from '@/lib/class-names'
 import { useTranslate } from '@/i18n/use-translate'
 import { motionSafeScrollBehavior } from '@/hooks/theme/usePrefersReducedMotion'
-import type { NativeChatDiffTarget } from '../../../../../../shared/native-chat/tools/native-chat-turn-diffs'
-import type { ChatTurnDiffSessionRecord } from '@/store/native-chat/chat-turn-diffs-store'
+import { useWorktreeChatTurnDiffRecords } from '@/store/native-chat/chat-turn-diffs-store'
+import { findChatDiffTabTitle } from '@/store/native-chat/chat-turn-diffs-focus'
+import { useAppStore } from '@/store'
 import { DiffLineCounts } from '../listing/diff-line-counts'
 import { SourceControlFilterRow, SourceControlFilterToggle } from '../panel/file-filter-controls'
 import { ChatChangeFileRow } from './ChatChangeFileRow'
-import type { filterChatChangeFiles } from './chat-changes-projection'
+import { ChatChangesTurnSection, formatChatTurnLabel } from './ChatChangesTurnSection'
 import { ChatDiffTimeline } from './ChatDiffTimeline'
+import { buildConcurrentFileOverlap } from './concurrent-file-overlap-model'
+import { ConcurrentFileOverlapPanel } from './ConcurrentFileOverlapPanel'
 
 import { useChatChangesView } from './use-chat-changes-view'
-function turnLabel(
-  t: ReturnType<typeof useTranslate>,
-  turnNumber: number,
-  promptPreview?: string
-): string {
-  const base = t('components.rightSidebar.chatChanges.turnNumber', 'Turn {{number}}', {
-    number: turnNumber
-  })
-  return promptPreview ? `${base} · ${promptPreview}` : base
-}
-
-function TurnSection({
-  turnKey,
-  turnNumber,
-  promptPreview,
-  files,
-  added,
-  removed,
-  rootPath,
-  fileLinkContext,
-  isOpen,
-  expandedFiles,
-  onToggleSection,
-  onToggleFile,
-  onOpenFile,
-  onReveal
-}: {
-  turnKey: string
-  turnNumber: number
-  promptPreview?: string
-  files: readonly ReturnType<typeof filterChatChangeFiles>[number][]
-  added: number
-  removed: number
-  rootPath: string | null
-  fileLinkContext: ChatTurnDiffSessionRecord['fileLinkContext']
-  isOpen: boolean
-  expandedFiles: ReadonlySet<string>
-  onToggleSection: (turnKey: string) => void
-  onToggleFile: (expandKey: string) => void
-  onOpenFile: (filePath: string) => void
-  onReveal: (target: NativeChatDiffTarget, turnKey: string) => void
-}): React.JSX.Element {
-  const t = useTranslate()
-  const label = turnLabel(t, turnNumber, promptPreview)
-
-  const handleToggleFile = useCallback(
-    (filePath: string) => {
-      onToggleFile(`${turnKey}\0${filePath}`)
-    },
-    [onToggleFile, turnKey]
-  )
-
-  const handleReveal = useCallback(
-    (target: NativeChatDiffTarget) => {
-      onReveal(target, turnKey)
-    },
-    [onReveal, turnKey]
-  )
-
-  return (
-    <section data-testid="chat-changes-turn-section" data-turn-key={turnKey}>
-      <button
-        type="button"
-        onClick={() => onToggleSection(turnKey)}
-        aria-expanded={isOpen}
-        title={label}
-        className="flex w-full min-w-0 cursor-pointer items-center gap-1.5 bg-muted/30 px-3 py-1.5 text-left transition-colors hover:bg-accent/40 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
-      >
-        <ChevronRight
-          aria-hidden="true"
-          className={cn(
-            'size-3 shrink-0 text-muted-foreground transition-transform motion-reduce:transition-none',
-            isOpen && 'rotate-90'
-          )}
-        />
-        <span className="min-w-0 flex-1 truncate text-xs font-medium text-foreground">{label}</span>
-        <span className="shrink-0 text-2xs tabular-nums text-muted-foreground">{files.length}</span>
-        <DiffLineCounts added={added} removed={removed} />
-      </button>
-      {isOpen ? (
-        <div className="py-0.5">
-          {files.map((file) => (
-            <ChatChangeFileRow
-              key={file.path}
-              file={file}
-              rootPath={rootPath}
-              fileLinkContext={fileLinkContext}
-              expanded={expandedFiles.has(`${turnKey}\0${file.path}`)}
-              onToggle={handleToggleFile}
-              onOpenFile={onOpenFile}
-              onReveal={handleReveal}
-            />
-          ))}
-        </div>
-      ) : null}
-    </section>
-  )
-}
 
 export function ChatSessionChangesSection(props: Parameters<typeof useChatChangesView>[0]) {
   const t = useTranslate()
@@ -173,6 +78,23 @@ export function ChatSessionChangesSection(props: Parameters<typeof useChatChange
     }
   }, [timelineSelection])
 
+  const records = useWorktreeChatTurnDiffRecords(props.worktreeId)
+  const tabs = useAppStore((state) =>
+    props.worktreeId ? state.unifiedTabsByWorktree[props.worktreeId] : undefined
+  )
+  const overlapRoot = props.worktreePath ?? rootPath
+  const currentTabId = record?.tabId ?? null
+  const currentSessionId = record?.sessionId ?? null
+  const overlap = useMemo(
+    () =>
+      buildConcurrentFileOverlap({
+        currentTabId,
+        currentSessionId,
+        records,
+        rootPath: overlapRoot
+      }),
+    [currentTabId, currentSessionId, records, overlapRoot]
+  )
   return (
     <div className="flex min-h-0 flex-1 flex-col" data-testid="chat-session-changes">
       <div
@@ -244,6 +166,13 @@ export function ChatSessionChangesSection(props: Parameters<typeof useChatChange
         </div>
       </div>
 
+      {overlap.files.length > 0 ? (
+        <ConcurrentFileOverlapPanel
+          summary={overlap}
+          getChatTitle={(tabId) => (tabs ? findChatDiffTabTitle(tabs, tabId) : null)}
+        />
+      ) : null}
+
       {!hasChatTab && !hasAnyChanges ? (
         <div className="flex flex-1 items-center justify-center px-4 py-8 text-center text-xs text-muted-foreground">
           {emptyHint ??
@@ -264,7 +193,7 @@ export function ChatSessionChangesSection(props: Parameters<typeof useChatChange
           {record && record.turnOrder.length > 1 && activeTurnMeta ? (
             <div className="flex min-w-0 items-center gap-1 border-b border-border/60 px-3 py-1 text-2xs text-muted-foreground">
               <span className="min-w-0 flex-1 truncate" title={activeTurnMeta.promptPreview}>
-                {turnLabel(t, activeTurnMeta.turnNumber, activeTurnMeta.promptPreview)}
+                {formatChatTurnLabel(t, activeTurnMeta.turnNumber, activeTurnMeta.promptPreview)}
               </span>
               <Tooltip>
                 <TooltipTrigger asChild>
@@ -363,7 +292,7 @@ export function ChatSessionChangesSection(props: Parameters<typeof useChatChange
                   Boolean(normalizedFilter) ||
                   (foldOverrides.get(section.turnKey) ?? section.turnKey === defaultOpenTurnKey)
                 return (
-                  <TurnSection
+                  <ChatChangesTurnSection
                     key={section.turnKey}
                     turnKey={section.turnKey}
                     turnNumber={section.turnNumber}
