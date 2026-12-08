@@ -1,0 +1,34 @@
+id: no-sidebar-bulk-close-selection
+valid:
+  - |
+    export const WorktreeRow = () => <div className="worktree-row" />
+  - |
+    const count = worktrees.length
+invalid:
+  - |
+    const retiredNoSidebarBulkCloseSelection = {
+      SidebarBulkSelectionBar: 1,
+      SidebarSelectionCheckbox: 1,
+      bulkSelectedWorktrees: 1,
+      bulkSelectionBar: 1,
+      clearBulkSelection: 1,
+      formatSelectedCount: 1,
+      handleDeleteSelectedWorktrees: 1,
+      handleRemoveSelectedProjects: 1,
+      isBatchRemove: 1,
+      isProjectSelected: 1,
+      onDeleteWorktrees: 1,
+      onProjectCheckboxToggle: 1,
+      onProjectSelectionGesture: 1,
+      onRemoveProjects: 1,
+      onWorktreeCheckboxToggle: 1,
+      prunedProjectSelection: 1,
+      renderedProjectIds: 1,
+      renderedProjects: 1,
+      selectedProjectIds: 1,
+      updateProjectSelectionForCheckbox: 1,
+      updateProjectSelectionForGesture: 1,
+      updateWorktreeSelectionForCheckbox: 1,
+    }
+  - |
+    export const BulkBar = () => <div>{bulkSelectionBar}{selectedProjectIds.length}</div>
