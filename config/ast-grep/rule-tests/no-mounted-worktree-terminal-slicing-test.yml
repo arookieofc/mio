@@ -1,0 +1,34 @@
+id: no-mounted-worktree-terminal-slicing
+valid:
+  - |
+    const ids = collectPaneWorktreeIds(pane)
+  - |
+    const count = browserTabs.length
+invalid:
+  - |
+    const retiredNoMountedWorktreeTerminalSlicing = {
+      IMAGE_SOURCE_IDS: 1,
+      TerminalBrowserPaneWorktreeInput: 1,
+      activeBrowserTabCount: 1,
+      getTerminalBrowserPaneWorktreeIds: 1,
+    }
+  - |
+    const sources = IMAGE_SOURCE_IDS
+  - |
+    const input: TerminalBrowserPaneWorktreeInput = paneInput
+---
+id: no-mounted-worktree-terminal-slicing-tsx
+valid:
+  - |
+    export const PaneTabs = () => <div className="pane-tabs" />
+  - |
+    const ids = paneWorktreeIds(pane)
+invalid:
+  - |
+    const retiredNoMountedWorktreeTerminalSlicing = {
+      activeBrowserTabCount: 1,
+      browserPaneWorktreeIds: 1,
+      getTerminalBrowserPaneWorktreeIds: 1,
+    }
+  - |
+    export const PaneIds = () => <div>{browserPaneWorktreeIds.join(', ')}</div>

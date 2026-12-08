@@ -1,0 +1,65 @@
+# Upstream sliced mounted worktree terminals and bounced the series
+# through the OpenCode TUI perf churn. #2617 (448542af0c44,
+# 2026-05-22) added the mounted worktree terminal slicing
+# (getTerminalBrowserPaneWorktreeIds,
+# TerminalBrowserPaneWorktreeInput, IMAGE_SOURCE_IDS), 51618f1e924
+# (#2716, 2026-05-23, "Finish terminal perf rollback for OpenCode
+# TUIs") removed it, f72de14dbb9 (#2718, "Revert terminal perf
+# rollback for OpenCode TUIs") landed it again, and 82a461c66ea3
+# (2026-05-23, "Fix OpenCode TUI scroll regression") ended the bounce
+# with the slicing vocabulary retired. The TSX document below mirrors
+# the TypeScript one; keep them in sync. Fork and upstream grep
+# clean for these ids today.
+id: no-mounted-worktree-terminal-slicing
+language: typescript
+severity: error
+message: |
+  This is the bounced mounted worktree terminal slicing vocabulary:
+  #2617 (448542af0c44) added it, #2716 (51618f1e924) rolled it back
+  and the OpenCode TUI churn ended with it retired. Keep browser pane
+  worktree terminals driven by the live mounting code.
+note: 'If the mounted worktree terminal slicing is genuinely needed again, add `// ast-grep-ignore: no-mounted-worktree-terminal-slicing -- <reason>` above the match.'
+files:
+  - '**/src/main/**'
+  - '**/src/renderer/src/components/floating-terminal/**'
+  - '**/src/renderer/src/components/settings/**'
+  - '**/src/renderer/src/components/terminal/**'
+  - '**/src/renderer/src/components/terminal-pane/**'
+  - '**/src/renderer/src/store/slices/**'
+  - '**/src/shared/**'
+rule:
+  any:
+    - kind: identifier
+      regex: '^(IMAGE_SOURCE_IDS|TerminalBrowserPaneWorktreeInput|activeBrowserTabCount|getTerminalBrowserPaneWorktreeIds)$'
+    - kind: property_identifier
+      regex: '^(IMAGE_SOURCE_IDS|TerminalBrowserPaneWorktreeInput|activeBrowserTabCount|getTerminalBrowserPaneWorktreeIds)$'
+    - kind: shorthand_property_identifier
+      regex: '^(IMAGE_SOURCE_IDS|TerminalBrowserPaneWorktreeInput|activeBrowserTabCount|getTerminalBrowserPaneWorktreeIds)$'
+    - kind: shorthand_property_identifier_pattern
+      regex: '^(IMAGE_SOURCE_IDS|TerminalBrowserPaneWorktreeInput|activeBrowserTabCount|getTerminalBrowserPaneWorktreeIds)$'
+    - kind: type_identifier
+      regex: '^(IMAGE_SOURCE_IDS|TerminalBrowserPaneWorktreeInput|activeBrowserTabCount|getTerminalBrowserPaneWorktreeIds)$'
+---
+id: no-mounted-worktree-terminal-slicing-tsx
+language: tsx
+severity: error
+message: |
+  This is the bounced mounted worktree terminal slicing vocabulary:
+  #2617 (448542af0c44) added it, #2716 (51618f1e924) rolled it back
+  and the OpenCode TUI churn ended with it retired. Keep browser pane
+  worktree terminals driven by the live mounting code.
+note: 'If the mounted worktree terminal slicing is genuinely needed again, add `// ast-grep-ignore: no-mounted-worktree-terminal-slicing-tsx -- <reason>` above the match.'
+files:
+  - '**/src/renderer/src/**'
+rule:
+  any:
+    - kind: identifier
+      regex: '^(activeBrowserTabCount|browserPaneWorktreeIds|getTerminalBrowserPaneWorktreeIds)$'
+    - kind: property_identifier
+      regex: '^(activeBrowserTabCount|browserPaneWorktreeIds|getTerminalBrowserPaneWorktreeIds)$'
+    - kind: shorthand_property_identifier
+      regex: '^(activeBrowserTabCount|browserPaneWorktreeIds|getTerminalBrowserPaneWorktreeIds)$'
+    - kind: shorthand_property_identifier_pattern
+      regex: '^(activeBrowserTabCount|browserPaneWorktreeIds|getTerminalBrowserPaneWorktreeIds)$'
+    - kind: type_identifier
+      regex: '^(activeBrowserTabCount|browserPaneWorktreeIds|getTerminalBrowserPaneWorktreeIds)$'
