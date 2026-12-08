@@ -1,0 +1,30 @@
+id: no-reverted-journal-blocking-compaction
+valid:
+  - |
+    export function vacuumJournal(database: unknown): boolean {
+      return false
+    }
+  - |
+    const journalOutcomeCleanup = cleanup
+  - |
+    const RETIRED_COMPACTION_NAMES = ['vacuumJournalPage', 'JournalOutcomeCompaction']
+invalid:
+  - |
+    import { vacuumJournalPage } from './journal-incremental-vacuum'
+  - |
+    export function vacuumJournalPage(database: Pick<JournalHostDatabase, 'writeAutocommit'>): boolean {
+      return false
+    }
+  - |
+    import { JournalOutcomeCompaction } from './journal-outcome-compaction'
+  - |
+    export class JournalOutcomeCompaction {
+      compact(): void {}
+    }
+  - |
+    const compaction = new JournalOutcomeCompaction()
+    const didVacuum = vacuumJournalPage(database)
+  - |
+    const policy = { vacuumJournalPage, JournalOutcomeCompaction }
+  - |
+    const { vacuumJournalPage } = journal

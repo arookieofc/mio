@@ -1,0 +1,32 @@
+# Upstream #36053 (2a5ec2bd4791, 2026-11-01 23:48) removed superseded
+# chat-history rows and returned their space: journal-incremental-vacuum.ts
+# exported vacuumJournalPage and journal-outcome-compaction.ts the
+# JournalOutcomeCompaction class, both wired into journal-outcome-cleanup.ts
+# so completed turns compacted live history on the hot path. #37873
+# (25c67577a382, 2026-11-03 14:54) reverted it as blocking live history
+# cleanup - the revert message called it temporary until a later repair,
+# but the names never came back.
+id: no-reverted-journal-blocking-compaction
+language: typescript
+severity: error
+message: |
+  This is the blocking live-history compaction upstream added in
+  #36053 (2a5ec2bd4791) and reverted two days later in #37873
+  (25c67577a382): completed journal turns vacuumed pages and compacted
+  outcome rows on the hot write path. Do not reintroduce the retired
+  blocking compaction.
+note: 'If compacting live journal history is genuinely needed again, add `// ast-grep-ignore: no-reverted-journal-blocking-compaction -- <reason>` above the match.'
+rule:
+  any:
+    - kind: identifier
+      regex: '^(vacuumJournalPage|JournalOutcomeCompaction)$'
+    - kind: property_identifier
+      regex: '^(vacuumJournalPage|JournalOutcomeCompaction)$'
+    - kind: shorthand_property_identifier
+      regex: '^(vacuumJournalPage|JournalOutcomeCompaction)$'
+    - kind: shorthand_property_identifier_pattern
+      regex: '^(vacuumJournalPage|JournalOutcomeCompaction)$'
+    - kind: type_identifier
+      regex: '^(vacuumJournalPage|JournalOutcomeCompaction)$'
+files:
+  - '**/src/main/**'
