@@ -1,0 +1,30 @@
+# Upstream #32182 (afe62effd3a, 2026-10-22) showed launch actions in
+# empty tab groups via a WorkspaceEmptyAgentList component next to the
+# existing WorkspaceEmptyState. #32838 (7eec4ffae0c, 2026-10-23) reverted
+# the fix the next day and only WorkspaceEmptyAgentList disappeared;
+# WorkspaceEmptyState, getWorkspaceClientCreationActionPolicy and
+# creationPolicyForRuntime stayed live and are not pinned.
+id: no-reverted-workspace-empty-agent-list
+language: typescript
+severity: error
+message: |
+  This is the empty-agent launch list upstream added in #32182
+  (afe62effd3a) and reverted the next day in #32838 (7eec4ffae0c):
+  empty tab groups rendered a WorkspaceEmptyAgentList of launch
+  actions instead of the plain empty state. Do not reintroduce the
+  retired empty agent list.
+note: 'If the empty-agent launch list is genuinely needed again, add `// ast-grep-ignore: no-reverted-workspace-empty-agent-list -- <reason>` above the match.'
+rule:
+  any:
+    - kind: identifier
+      regex: '^(WorkspaceEmptyAgentList)$'
+    - kind: property_identifier
+      regex: '^(WorkspaceEmptyAgentList)$'
+    - kind: shorthand_property_identifier
+      regex: '^(WorkspaceEmptyAgentList)$'
+    - kind: shorthand_property_identifier_pattern
+      regex: '^(WorkspaceEmptyAgentList)$'
+    - kind: type_identifier
+      regex: '^(WorkspaceEmptyAgentList)$'
+files:
+  - '**/src/renderer/**'

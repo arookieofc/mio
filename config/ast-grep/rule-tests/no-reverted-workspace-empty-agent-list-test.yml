@@ -1,0 +1,17 @@
+id: no-reverted-workspace-empty-agent-list
+valid:
+  - |
+    const WorkspaceEmptyState = state
+  - |
+    const policy = getWorkspaceClientCreationActionPolicy()
+invalid:
+  - |
+    import { WorkspaceEmptyAgentList } from './WorkspaceEmptyAgentList'
+  - |
+    export function WorkspaceEmptyAgentList(props: unknown): unknown {
+      return props
+    }
+  - |
+    const agentList: WorkspaceEmptyAgentList = list
+  - |
+    const parts = { WorkspaceEmptyAgentList }
