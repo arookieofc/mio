@@ -1,0 +1,34 @@
+# Upstream centered newly opened tabs at the tab-strip end in #14314
+# (b19d99bd00c2, 2026-08-13, "Center newly opened tabs at end, keep close
+# controls visible"): revealNewEndTab with TAB_STRIP_REVEAL_INSET_PX
+# scrolled the strip, TAB_STRIP_TAB_ID_SELECTOR and findLastTabStripTab
+# picked the end tab, computeTabStripScrollLeft and computeTabStripEndInset
+# measured it, and syncTabStripEndPad wired the TAB_STRIP_END_PAD_ATTR pad
+# to keep its close controls visible. #14450 (eb9ac440aab, 2026-08-13)
+# reverted the whole scheme the same day. isLastTabStripTab and
+# activeVisibleTabIdRef stayed live and are not pinned. Fork and upstream
+# grep clean for these ids today.
+id: no-tab-strip-end-reveal
+language: typescript
+severity: error
+message: |
+  This is the same-day-reverted tab-strip end-reveal scheme: #14314
+  (b19d99bd00c2) added the end-tab centering helpers and constants, and
+  #14450 (eb9ac440aab) backed the whole change out. None of these ids ever
+  came back. Keep the live isLastTabStripTab and activeVisibleTabIdRef
+  helpers instead of reintroducing the end-reveal scheme.
+note: 'If end-tab centering is genuinely needed again, add `// ast-grep-ignore: no-tab-strip-end-reveal -- <reason>` above the match.'
+files:
+  - '**/src/renderer/src/components/tab-bar/**'
+rule:
+  any:
+    - kind: identifier
+      regex: '^(TAB_STRIP_END_PAD_ATTR|TAB_STRIP_REVEAL_INSET_PX|TAB_STRIP_TAB_ID_SELECTOR|revealNewEndTab|scrollTabStripTabIntoView|syncTabStripEndPad|computeTabStripEndInset|computeTabStripScrollLeft|findLastTabStripTab)$'
+    - kind: property_identifier
+      regex: '^(TAB_STRIP_END_PAD_ATTR|TAB_STRIP_REVEAL_INSET_PX|TAB_STRIP_TAB_ID_SELECTOR|revealNewEndTab|scrollTabStripTabIntoView|syncTabStripEndPad|computeTabStripEndInset|computeTabStripScrollLeft|findLastTabStripTab)$'
+    - kind: shorthand_property_identifier
+      regex: '^(TAB_STRIP_END_PAD_ATTR|TAB_STRIP_REVEAL_INSET_PX|TAB_STRIP_TAB_ID_SELECTOR|revealNewEndTab|scrollTabStripTabIntoView|syncTabStripEndPad|computeTabStripEndInset|computeTabStripScrollLeft|findLastTabStripTab)$'
+    - kind: shorthand_property_identifier_pattern
+      regex: '^(TAB_STRIP_END_PAD_ATTR|TAB_STRIP_REVEAL_INSET_PX|TAB_STRIP_TAB_ID_SELECTOR|revealNewEndTab|scrollTabStripTabIntoView|syncTabStripEndPad|computeTabStripEndInset|computeTabStripScrollLeft|findLastTabStripTab)$'
+    - kind: type_identifier
+      regex: '^(TAB_STRIP_END_PAD_ATTR|TAB_STRIP_REVEAL_INSET_PX|TAB_STRIP_TAB_ID_SELECTOR|revealNewEndTab|scrollTabStripTabIntoView|syncTabStripEndPad|computeTabStripEndInset|computeTabStripScrollLeft|findLastTabStripTab)$'
