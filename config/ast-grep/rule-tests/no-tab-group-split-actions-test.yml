@@ -1,0 +1,29 @@
+id: no-tab-group-split-actions
+valid:
+  - |
+    const ids = collectPaneIds(root)
+  - |
+    function closeEmptyGroups(state) { return state }
+  - |
+    const cache = new Map<string, string>()
+invalid:
+  - |
+    const retiredNoTabGroupSplitActions = {
+      closeGroupIfEmpty: 1,
+      collectGroupIds: 1,
+      createCloseGroupIfEmpty: 1,
+      createCloseOtherTabs: 1,
+      createCloseTabsToRight: 1,
+      createFocusGroup: 1,
+      createSplitTabToGroup: 1,
+      diffContentCache: 1,
+      fileContentCache: 1,
+      handleSplitTab: 1,
+      splitTabToGroup: 1,
+    }
+  - |
+    store.splitTabToGroup(tabId, 'left')
+  - |
+    handleSplitTab('up')
+  - |
+    fileContentCache.clear()
