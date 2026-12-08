@@ -145,6 +145,7 @@ function WorkflowProjectPage({
     handleMoveNode,
     handleSaveNodeConfig
   } = useWorkflowCatalog({
+    host,
     rootPath,
     connectionId,
     activeWorktreeId: activeWorktree?.id,
@@ -261,6 +262,7 @@ function WorkflowProjectPage({
               <WorkbenchWorkflowMap
                 key={selectedPreset.id}
                 nodes={selectedPreset.nodes}
+                defaultAgent={selectedAgent ?? 'claude'}
                 labelOf={getNodeLabel}
                 selected={editingNodeId ?? undefined}
                 onSelect={(id) => setEditingNodeId((prev) => (prev === id ? null : id))}

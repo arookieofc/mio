@@ -5,6 +5,9 @@ import {
   Background,
   MiniMap,
   MarkerType,
+  getNodesBounds,
+  getViewportForBounds,
+  useStoreApi,
   type Edge,
   type NodeChange,
   type XYPosition
@@ -13,14 +16,17 @@ import '@xyflow/react/dist/base.css'
 import './pipeline-map.css'
 import { useTranslate } from '@/i18n/use-translate'
 import { PipelineMapNode, pipelineNodeKind, type WorkflowMapNode } from './PipelineMapNode'
+import { PipelineMapEdge } from './PipelineMapEdge'
 import { PipelineMapTools } from './PipelineMapTools'
-import { CARD_WIDTH, CARD_HEIGHT, COLUMN_SPACING, pipelineMapLayout } from './pipeline-map-layout'
+import { CARD_WIDTH, CARD_HEIGHT, pipelineMapLayout } from './pipeline-map-layout'
 import type { PipelineTopologyProps } from '../PipelineTopology'
+import { runtimePipelineNode } from '../../../../../shared/automations/pipeline-runtime'
 
 const nodeTypes = { workflow: PipelineMapNode }
+const edgeTypes = { route: PipelineMapEdge }
 const routeColor = 'var(--workflow-progress)'
 const idleColor = 'var(--muted-foreground)'
-const selectedColor = 'var(--foreground)'
+const selectedColor = 'var(--chart-2)'
 
 function PipelineMapCanvas({
   graph,
@@ -29,12 +35,15 @@ function PipelineMapCanvas({
   onConnect,
   detail,
   kinds,
+  agents,
+  defaultAgent,
   active,
   disabledNodes,
   visits
 }: PipelineTopologyProps) {
   const t = useTranslate()
   const instance = useId()
+  const store = useStoreApi()
   const layout = pipelineMapLayout(graph)
   const [moved, setMoved] = useState(new Map<string, XYPosition>())
   const nodes: WorkflowMapNode[] = graph.nodes.map((node) => ({
@@ -46,13 +55,20 @@ function PipelineMapCanvas({
     data: {
       title: node.name || node.id,
       caption:
-        detail?.get(node.id) ||
+        detail?.get(node.id)?.caption ||
         node.testGate?.command ||
         node.workerLaunch?.model ||
         node.model ||
         node.prompt ||
         node.id,
       kind: kinds?.get(node.id) ?? pipelineNodeKind(node),
+      agent: runtimePipelineNode(node)
+        ? undefined
+        : (detail?.get(node.id)?.agent ??
+          node.workerLaunch?.agent ??
+          agents?.get(node.id) ??
+          node.agent ??
+          defaultAgent),
       active: active?.has(node.id) ?? false,
       entry: graph.entry.includes(node.id),
       current: selected === node.id,
@@ -84,26 +100,22 @@ function PipelineMapCanvas({
         ? 'var(--status-warning-text)'
         : selectedRoute
           ? selectedColor
-          : 'var(--chart-2)'
-    const condition = selectedRoute && edge.when
-    const label = condition && condition.length > 22 ? `${condition.slice(0, 21)}…` : condition
+          : idleColor
     return {
       id,
       source: edge.from,
       target: edge.to,
-      type: 'smoothstep',
+      type: 'route',
       sourceHandle: back ? 'return-out' : null,
       targetHandle: back ? 'return-in' : null,
-      label: count ? `×${count}` : label || undefined,
+      label: count ? `×${count}` : selectedRoute ? edge.when : undefined,
       ariaLabel: [edge.from, edge.to, edge.when].filter(Boolean).join(' · '),
-      labelStyle: { fill: 'var(--foreground)' },
-      labelBgStyle: { fill: 'var(--card)' },
       style: {
         stroke: color,
-        strokeWidth: count || selectedRoute ? 2.5 : 1.5,
+        strokeWidth: count || selectedRoute ? 2 : 1.5,
         strokeDasharray: returnRoute ? '5 3' : undefined
       },
-      markerEnd: { type: MarkerType.ArrowClosed, color }
+      markerEnd: { type: MarkerType.ArrowClosed, color, width: 10, height: 10 }
     }
   })
   function moveNodes(changes: NodeChange<WorkflowMapNode>[]) {
@@ -116,20 +128,9 @@ function PipelineMapCanvas({
   }
   const reset = () => {
     setMoved(new Map())
-    if (!nodes.length) {
-      return undefined
-    }
-    const points = [...layout.values()]
-    const xs = points.map((p) => p.x),
-      ys = points.map((p) => p.y)
-    const x = Math.min(...xs),
-      y = Math.min(...ys)
-    return {
-      x,
-      y,
-      width: Math.max(...xs) - x + CARD_WIDTH,
-      height: Math.max(...ys) - y + CARD_HEIGHT
-    }
+    return nodes.length
+      ? getNodesBounds(nodes.map((node) => ({ ...node, position: layout.get(node.id)! })))
+      : undefined
   }
   return (
     <section
@@ -138,18 +139,35 @@ function PipelineMapCanvas({
       className="@container/map min-w-0 overflow-hidden rounded-lg border bg-background"
     >
       <PipelineMapTools nodes={nodes} onReset={reset} />
-      <div className="h-80 min-w-0 bg-muted/20">
+      <div
+        className={
+          [...layout.values()].some((point) => point.y !== 0) ? 'h-80 @lg/map:h-96' : 'h-64'
+        }
+      >
         <ReactFlow<WorkflowMapNode>
           id={instance}
           nodes={nodes}
           edges={edges}
           nodeTypes={nodeTypes}
+          edgeTypes={edgeTypes}
           onNodesChange={moveNodes}
-          fitView
-          fitViewOptions={{
-            padding: 0.15,
-            maxZoom: 1,
-            nodes: nodes.filter((n) => n.position.x < 3 * COLUMN_SPACING)
+          onInit={(flow) => {
+            const first = nodes.find((node) => node.data.entry) ?? nodes[0]
+            const { width, height } = store.getState()
+            if (!first || !width || !height) {
+              return
+            }
+            const fitted = getViewportForBounds(getNodesBounds(nodes), width, height, 0.05, 1, 0.1)
+            const zoom = Math.min(1, (width - 32) / CARD_WIDTH)
+            void flow.setViewport(
+              fitted.zoom >= Math.min(0.9, zoom)
+                ? fitted
+                : {
+                    x: 16 - first.position.x * zoom,
+                    y: height / 2 - (first.position.y + CARD_HEIGHT / 2) * zoom,
+                    zoom
+                  }
+            )
           }}
           minZoom={0.05}
           maxZoom={2}
@@ -166,14 +184,15 @@ function PipelineMapCanvas({
           nodeDragThreshold={4}
           zoomOnDoubleClick={false}
         >
-          <Background color="var(--border)" gap={16} size={1.5} />
+          <Background color="var(--muted-foreground)" gap={20} size={1} style={{ opacity: 0.3 }} />
           {nodes.length > 1 && (
             <MiniMap
+              position="top-right"
               pannable
               zoomable
               ariaLabel={t('automations.map.overview', 'Workflow overview')}
               className="hidden overflow-hidden rounded border @md/map:block"
-              style={{ width: 98, height: 58, backgroundColor: 'var(--card)' }}
+              style={{ width: 98, height: 54, backgroundColor: 'var(--card)' }}
               maskColor="color-mix(in srgb, var(--muted) 55%, transparent)"
               maskStrokeColor="var(--border)"
               nodeColor={(n) => (active?.has(n.id) ? routeColor : idleColor)}

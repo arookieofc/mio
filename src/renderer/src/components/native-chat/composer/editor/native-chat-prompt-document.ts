@@ -1,3 +1,4 @@
+import { NativeChatWorkflowReference, type WorkflowMention } from './native-chat-workflow-reference'
 import type { OrchestrationAgentReference } from '../../../../../../shared/orchestration/mailbox/orchestration-agent-reference'
 import { NativeChatFileReferencePill } from './NativeChatFileReferencePill'
 import { NativeChatSkillPill, skillLabel } from './NativeChatSkillPill'
@@ -100,6 +101,7 @@ export const nativeChatPromptPills = [
   NativeChatFileReference,
   NativeChatImageReference,
   NativeChatBotMention,
+  NativeChatWorkflowReference,
   NativeChatPromptPillKeys
 ]
 
@@ -110,7 +112,7 @@ export function insertPromptMention(
   from: number,
   to: number,
   token: string,
-  agent?: OrchestrationAgentReference
+  agent?: OrchestrationAgentReference | WorkflowMention
 ): void {
   // Mid-IME the composition owns the field: editing under it garbles the composed text. The
   // composer drops a pick made then, as it always has (its own write also defers to the IME).
@@ -122,15 +124,17 @@ export function insertPromptMention(
   const [line] = promptTextContent(`${token} `).content ?? []
   const content = agent
     ? [
-        {
-          type: 'nativeChatAgentReference',
-          attrs: {
-            label: agent.label,
-            address: agent.address,
-            hostKey: agent.hostKey,
-            agentType: agent.agentType ?? ''
-          }
-        },
+        'workflowId' in agent
+          ? { type: NativeChatWorkflowReference.name, attrs: agent }
+          : {
+              type: 'nativeChatAgentReference',
+              attrs: {
+                label: agent.label,
+                address: agent.address,
+                hostKey: agent.hostKey,
+                agentType: agent.agentType ?? ''
+              }
+            },
         { type: 'text', text: ' ' }
       ]
     : (line?.content ?? [])

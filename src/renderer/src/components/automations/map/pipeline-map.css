@@ -24,6 +24,11 @@
   border-inline-start: 3px solid var(--workflow-node-accent);
 }
 
+[data-workflow-map] [data-workflow-glyph] {
+  color: var(--workflow-node-accent);
+  background: color-mix(in srgb, var(--workflow-node-accent) 12%, var(--card));
+}
+
 [data-workflow-map] [data-workflow-kind='check'],
 [data-workflow-map] [data-workflow-kind='review'] {
   --workflow-node-accent: var(--status-warning-text);

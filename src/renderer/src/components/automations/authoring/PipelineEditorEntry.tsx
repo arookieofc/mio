@@ -5,6 +5,8 @@ import { Sheet, SheetContent, SheetTitle, SheetHeader } from '@/components/ui/sh
 import { useTranslate } from '@/i18n/use-translate'
 import type { AutomationDraft } from './AutomationEditorDialog'
 import { PipelineGraphEditor } from './PipelineGraphEditor'
+import { isBotAgent } from '../../../../../shared/bot-types'
+import { botAutomationSetup } from '../../../../../shared/bots/bot-agent-setup'
 
 export function PipelineEditorEntry({
   draft,
@@ -35,6 +37,12 @@ export function PipelineEditorEntry({
         </SheetHeader>
         {open && (
           <PipelineGraphEditor
+            defaultAgent={
+              draft.bot && isBotAgent(draft.agentId)
+                ? botAutomationSetup({ ...draft.bot, runsIn: 'new' }, { agent: draft.agentId })
+                    .agent
+                : draft.agentId
+            }
             initial={draft.pipeline}
             onApply={(pipeline) => {
               onDraftChange((current) => {

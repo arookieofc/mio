@@ -1,9 +1,9 @@
 import type { PipelineGraph } from '../../../../../shared/automations/automation-pipeline'
 
 export type MapGraph = Pick<PipelineGraph, 'nodes' | 'edges' | 'entry'>
-export const CARD_WIDTH = 196
-export const CARD_HEIGHT = 80
-export const COLUMN_SPACING = CARD_WIDTH + 78
+export const CARD_WIDTH = 216
+export const CARD_HEIGHT = 112
+export const COLUMN_SPACING = CARD_WIDTH + 96
 
 // Ignore DFS back edges when ranking columns so repair routes can return to earlier steps.
 export function pipelineMapLayout(graph: MapGraph) {

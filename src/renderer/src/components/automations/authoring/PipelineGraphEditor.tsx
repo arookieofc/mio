@@ -17,12 +17,15 @@ import {
 import { PipelineTopology } from '../PipelineTopology'
 import { PipelineNodeExecutionFields } from './PipelineNodeExecutionFields'
 import { runtimePipelineNode } from '../../../../../shared/automations/pipeline-runtime'
+import type { TuiAgent } from '../../../../../shared/agent-launch/catalog/tui-agent'
 
 export function PipelineGraphEditor({
   initial,
+  defaultAgent,
   onApply
 }: {
   initial?: AutomationPipeline | null
+  defaultAgent?: TuiAgent
   onApply: (pipeline: AutomationPipeline | null) => void
 }) {
   const t = useTranslate()
@@ -104,6 +107,7 @@ export function PipelineGraphEditor({
           </div>
           <PipelineTopology
             graph={graph}
+            defaultAgent={defaultAgent}
             selected={selected}
             onSelect={select}
             onConnect={connect}
@@ -172,7 +176,11 @@ export function PipelineGraphEditor({
                     }}
                   />
                 </label>
-                <PipelineNodeExecutionFields node={node} onChange={changeNode} />
+                <PipelineNodeExecutionFields
+                  node={node}
+                  defaultAgent={defaultAgent}
+                  onChange={changeNode}
+                />
               </>
             )}
             <label className="flex items-center gap-2 text-sm">

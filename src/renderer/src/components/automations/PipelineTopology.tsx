@@ -1,7 +1,10 @@
 import { lazy, Suspense } from 'react'
+import type { TuiAgent } from '../../../../shared/agent-launch/catalog/tui-agent'
 import type { PipelineVisit } from '../../../../shared/automations/automation-pipeline'
 import type { MapGraph } from './map/pipeline-map-layout'
 import type { MapNodeKind } from './map/PipelineMapNode'
+
+export type PipelineMapDetail = { caption: string; agent?: TuiAgent }
 
 export type PipelineTopologyProps = {
   graph: MapGraph
@@ -9,8 +12,10 @@ export type PipelineTopologyProps = {
   onSelect: (id: string) => void
   onConnect?: (from: string, to: string) => void
   disabledNodes?: Set<string>
-  detail?: Map<string, string>
+  detail?: ReadonlyMap<string, PipelineMapDetail>
   active?: Set<string>
+  defaultAgent?: TuiAgent
+  agents?: ReadonlyMap<string, TuiAgent>
   kinds?: Map<string, MapNodeKind>
   visits?: PipelineVisit[]
 }

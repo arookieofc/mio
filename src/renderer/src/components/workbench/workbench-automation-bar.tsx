@@ -17,13 +17,17 @@ import { useTranslate } from '@/i18n/use-translate'
 import type { WorkflowNodeDef, WorkflowNodeKind } from './workflow-presets'
 import type { WorkflowStepStatus } from './workflow-steps'
 import { TextTooltip } from '@/components/ui/tooltip'
+import { AgentVariantIcon } from '@/components/agent/icons/AgentVariantIcon'
+import { getAgentLabel } from '@/lib/agent-catalog/agent-catalog'
+import { isTuiAgent } from '../../../../shared/agent-launch/catalog/tui-agent-config'
+import type { TuiAgent } from '../../../../shared/agent-launch/catalog/tui-agent'
 
 export type AutomationStageState = {
   id: string
   label?: string
   kind?: string
   shell?: string
-  agent?: string
+  agent?: TuiAgent
   model?: string
   command?: string
   status: WorkflowStepStatus
@@ -207,18 +211,23 @@ function FlowConnector({
 
 export function idleWorkflowStages(
   nodes: readonly WorkflowNodeDef[],
-  labelOf: (node: WorkflowNodeDef) => string
+  labelOf: (node: WorkflowNodeDef) => string,
+  defaultAgent: TuiAgent
 ): AutomationStageState[] {
-  return nodes.map((node) => ({
-    id: node.id,
-    label: labelOf(node),
-    kind: node.kind,
-    shell: node.shell,
-    agent: node.agent,
-    model: node.model,
-    command: node.kind === 'cli' ? node.instruction : undefined,
-    status: 'idle'
-  }))
+  return nodes.map((node) => {
+    const usesAgent = node.kind === 'analyze' || node.kind === 'implement' || node.kind === 'commit'
+    const selected = node.agent ?? defaultAgent
+    return {
+      id: node.id,
+      label: labelOf(node),
+      kind: node.kind,
+      shell: node.shell,
+      agent: usesAgent && isTuiAgent(selected) ? selected : undefined,
+      model: usesAgent ? node.model : undefined,
+      command: node.kind === 'cli' ? node.instruction : undefined,
+      status: 'idle'
+    }
+  })
 }
 
 function StatusDot({ status }: { status: AutomationStageState['status'] }): React.JSX.Element {
@@ -258,14 +267,16 @@ export function WorkbenchAutomationBar({
           const connectorActive = stage.status === 'active'
           const connectorPassed = prevStage?.status === 'pass' && stage.status !== 'idle'
           const label = stage.label ?? t(`auto.components.workbench.bar.${stage.id}`, stage.id)
-          const agentSummary = [stage.agent, stage.model].filter(Boolean).join(' · ')
+          const agentSummary = [stage.agent && getAgentLabel(stage.agent), stage.model]
+            .filter(Boolean)
+            .join(' · ')
           const shellTag = stage.shell && stage.shell !== 'auto' ? `[${stage.shell}] ` : ''
           const subtitle =
             stage.kind === 'cli'
               ? stage.command
                 ? `${shellTag}$ ${stage.command}`
                 : `${shellTag}$ cli`
-              : agentSummary || t('auto.components.workbench.flow.inheritAgent', 'Follow ChatUI')
+              : agentSummary
 
           return (
             <div key={stage.id} className="flex items-center">
@@ -299,7 +310,11 @@ export function WorkbenchAutomationBar({
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex min-w-0 items-center gap-1.5">
                       <StatusDot status={stage.status} />
-                      <Icon className="size-3.5 shrink-0 text-muted-foreground" />
+                      {stage.agent ? (
+                        <AgentVariantIcon agent={stage.agent} size={16} />
+                      ) : (
+                        <Icon className="size-3.5 shrink-0 text-muted-foreground" />
+                      )}
                       <span className="truncate text-xs font-medium text-foreground">{label}</span>
                     </div>
                   </div>

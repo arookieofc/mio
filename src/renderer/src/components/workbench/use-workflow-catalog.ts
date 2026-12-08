@@ -1,3 +1,5 @@
+import type { ExecutionHostId } from '../../../../shared/execution-host/execution-host'
+import { workflowCatalogKey } from './workflow-selection-store'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useAppStore } from '@/store/index'
 import {
@@ -19,11 +21,13 @@ import { getDefaultNodeTemplate } from './workflow-node-templates'
 import { runWithBusyFlag } from '@/lib/run-with-busy-flag'
 
 export function useWorkflowCatalog({
+  host,
   rootPath,
   connectionId,
   activeWorktreeId,
   t
 }: {
+  host: ExecutionHostId
   rootPath: string | null
   connectionId: string | undefined
   activeWorktreeId: string | undefined
@@ -36,10 +40,9 @@ export function useWorkflowCatalog({
   const triggerWorkflowRefresh = useWorkflowSelectionStore((s) => s.triggerWorkflowRefresh)
   const [editingNodeId, setEditingNodeId] = useState<string | null>(null)
   const [refreshing, setRefreshing] = useState(false)
-  const [presetNodesOverride, setPresetNodesOverride] = useState<Record<string, WorkflowNodeDef[]>>(
-    {}
-  )
-
+  const scope = workflowCatalogKey(host, rootPath)
+  const presetNodesOverride = useWorkflowSelectionStore((s) => s.overrides[scope])
+  const setOverride = useWorkflowSelectionStore((s) => s.setOverride)
   const getPresetLabel = useCallback((p: WorkflowPreset) => resolvePresetLabel(p, t), [t])
   const getPresetDesc = useCallback((p: WorkflowPreset) => resolvePresetDescription(p, t), [t])
   const getNodeLabel = useCallback((n: WorkflowNodeDef) => resolveNodeLabel(n, t), [t])
@@ -84,7 +87,7 @@ export function useWorkflowCatalog({
   )
 
   const selectedPreset = useMemo<WorkflowPreset>(() => {
-    const overridden = presetNodesOverride[baseSelectedPreset.id]
+    const overridden = presetNodesOverride?.[baseSelectedPreset.id]
     return overridden ? { ...baseSelectedPreset, nodes: overridden } : baseSelectedPreset
   }, [baseSelectedPreset, presetNodesOverride])
 
@@ -110,7 +113,7 @@ export function useWorkflowCatalog({
         await refreshYamlWorkflows()
         triggerWorkflowRefresh()
       } else {
-        setPresetNodesOverride((prev) => ({ ...prev, [selectedPreset.id]: normalized }))
+        setOverride(scope, selectedPreset.id, normalized)
       }
     },
     [
@@ -120,7 +123,9 @@ export function useWorkflowCatalog({
       getPresetLabel,
       refreshYamlWorkflows,
       selectedPreset,
-      triggerWorkflowRefresh
+      triggerWorkflowRefresh,
+      scope,
+      setOverride
     ]
   )
 

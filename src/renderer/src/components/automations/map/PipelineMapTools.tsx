@@ -1,7 +1,8 @@
-import { useState } from 'react'
-import { useReactFlow, type Rect } from '@xyflow/react'
+import { Fragment, useState } from 'react'
+import { useReactFlow, useStore, type Rect } from '@xyflow/react'
 import { Focus, Minus, Plus, Search, Waypoints } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { Separator } from '@/components/ui/separator'
 import {
   Command,
   CommandEmpty,
@@ -23,6 +24,7 @@ export function PipelineMapTools({
 }) {
   const t = useTranslate()
   const flow = useReactFlow<WorkflowMapNode>()
+  const zoom = useStore((state) => Math.round(state.transform[2] * 100))
   const [open, setOpen] = useState(false)
   const search = t('automations.map.find', 'Find a step')
   const tools = [
@@ -56,7 +58,7 @@ export function PipelineMapTools({
     <div className="flex flex-wrap items-center justify-between gap-1 border-b bg-card px-2 py-1">
       <Popover open={open} onOpenChange={setOpen}>
         <PopoverTrigger asChild>
-          <Button size="sm" variant="ghost" disabled={!nodes.length}>
+          <Button size="sm" variant="outline" disabled={!nodes.length}>
             <Search />
             {search}
           </Button>
@@ -85,18 +87,26 @@ export function PipelineMapTools({
       </Popover>
       <div className="flex items-center">
         {tools.map(({ label, icon: Icon, action }) => (
-          <TextTooltip key={label} text={label}>
-            <Button
-              size="icon"
-              variant="ghost"
-              className="size-8"
-              aria-label={label}
-              disabled={!nodes.length}
-              onClick={action}
-            >
-              <Icon />
-            </Button>
-          </TextTooltip>
+          <Fragment key={label}>
+            {Icon === Plus && (
+              <span className="w-11 text-center font-mono text-xs text-muted-foreground tabular-nums">
+                {zoom}%
+              </span>
+            )}
+            {Icon === Focus && <Separator orientation="vertical" className="mx-1 h-4" />}
+            <TextTooltip text={label}>
+              <Button
+                size="icon"
+                variant="ghost"
+                className="size-8"
+                aria-label={label}
+                disabled={!nodes.length}
+                onClick={action}
+              >
+                <Icon />
+              </Button>
+            </TextTooltip>
+          </Fragment>
         ))}
       </div>
     </div>

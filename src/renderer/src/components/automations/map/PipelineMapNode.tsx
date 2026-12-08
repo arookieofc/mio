@@ -1,6 +1,5 @@
 import { Handle, Position, type Node, type NodeProps } from '@xyflow/react'
 import {
-  Bot,
   CircleCheck,
   GitCommitHorizontal,
   GitMerge,
@@ -11,10 +10,14 @@ import {
 import { cn } from '@/lib/class-names'
 import { useTranslate } from '@/i18n/use-translate'
 import { Button } from '@/components/ui/button'
+import { AgentVariantIcon } from '@/components/agent/icons/AgentVariantIcon'
+import { AgentIcon } from '@/components/agent/icons/AgentIcon'
+import { getAgentLabel } from '@/lib/agent-catalog/agent-catalog'
+import type { TuiAgent } from '../../../../../shared/agent-launch/catalog/tui-agent'
 import type { AutomationPipelineNode } from '../../../../../shared/automations/automation-pipeline'
 
 const glyphs = {
-  worker: Bot,
+  worker: null,
   command: Terminal,
   check: CircleCheck,
   review: ScanSearch,
@@ -45,6 +48,7 @@ export type WorkflowMapNode = Node<
     title: string
     caption: string
     kind: MapNodeKind
+    agent?: TuiAgent
     entry: boolean
     active: boolean
     disabled: boolean
@@ -65,6 +69,7 @@ export function PipelineMapNode({ id, data, isConnectable }: NodeProps<WorkflowM
     merge: t('automations.map.merge', 'Merge')
   }
   const Icon = glyphs[data.kind]
+  const executor = data.agent ? getAgentLabel(data.agent) : kindLabels[data.kind]
   return (
     <>
       <Handle type="target" position={Position.Left} isConnectable={isConnectable} />
@@ -72,7 +77,7 @@ export function PipelineMapNode({ id, data, isConnectable }: NodeProps<WorkflowM
         data-workflow-kind={data.kind}
         className={cn(
           'h-full overflow-hidden rounded-md border bg-card text-card-foreground shadow-xs',
-          data.current && 'border-foreground/60 bg-accent',
+          data.current && 'ring-2 ring-ring/60',
           data.active && 'ring-1 ring-workflow-progress'
         )}
       >
@@ -83,13 +88,31 @@ export function PipelineMapNode({ id, data, isConnectable }: NodeProps<WorkflowM
           onClick={() => data.select(id)}
           className="h-full w-full cursor-grab active:cursor-grabbing"
         >
-          <span className="flex w-full flex-col items-start gap-0.5">
-            <span className="flex w-full items-center gap-2 text-xs font-medium text-muted-foreground">
-              <Icon
-                className="size-3.5 shrink-0"
-                style={{ color: 'var(--workflow-node-accent)' }}
-              />
-              {kindLabels[data.kind]}
+          <span className="flex w-full min-w-0 flex-col gap-2 text-left">
+            <span className="flex min-w-0 items-center gap-2">
+              <span
+                data-workflow-glyph={data.agent ? undefined : ''}
+                className="grid size-8 shrink-0 place-items-center rounded-md bg-muted text-foreground"
+              >
+                {data.agent ? (
+                  <AgentVariantIcon agent={data.agent} size={20} />
+                ) : Icon ? (
+                  <Icon className="size-4" />
+                ) : (
+                  <AgentIcon agent={null} size={18} />
+                )}
+              </span>
+              <span className="flex min-w-0 flex-1 flex-col">
+                <span className="truncate text-sm font-semibold" title={data.title}>
+                  {data.title}
+                </span>
+                <span
+                  className="truncate text-xs font-normal text-muted-foreground"
+                  title={executor}
+                >
+                  {executor}
+                </span>
+              </span>
               {data.entry && (
                 <LogIn
                   className="ml-auto size-3 shrink-0"
@@ -97,9 +120,8 @@ export function PipelineMapNode({ id, data, isConnectable }: NodeProps<WorkflowM
                 />
               )}
             </span>
-            <span className="w-full truncate text-left text-sm font-semibold">{data.title}</span>
             <span
-              className="max-w-full truncate text-xs font-normal text-muted-foreground"
+              className="line-clamp-2 whitespace-normal break-words border-t pt-1.5 text-xs font-normal text-muted-foreground"
               title={data.caption}
             >
               {data.caption}

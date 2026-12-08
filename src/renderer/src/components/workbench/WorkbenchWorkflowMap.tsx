@@ -5,6 +5,7 @@ import { Button } from '../ui/button'
 import { PipelineTopology } from '../automations/PipelineTopology'
 import type { MapNodeKind } from '../automations/map/PipelineMapNode'
 import type { PipelineEdge } from '../../../../shared/automations/automation-pipeline'
+import type { TuiAgent } from '../../../../shared/agent-launch/catalog/tui-agent'
 import type { WorkflowNodeDef, WorkflowNodeKind } from './workflow-presets'
 import { WorkbenchAutomationBar, idleWorkflowStages } from './workbench-automation-bar'
 import { workflowStepGroups } from './workflow-step-groups'
@@ -20,6 +21,7 @@ const stepKind: Record<WorkflowNodeKind, MapNodeKind> = {
 
 export function WorkbenchWorkflowMap({
   nodes,
+  defaultAgent,
   selected,
   onSelect,
   labelOf,
@@ -27,6 +29,7 @@ export function WorkbenchWorkflowMap({
   onDeleteNode
 }: {
   nodes: readonly WorkflowNodeDef[]
+  defaultAgent: TuiAgent
   selected?: string
   onSelect: (id: string) => void
   labelOf: (node: WorkflowNodeDef) => string
@@ -36,9 +39,10 @@ export function WorkbenchWorkflowMap({
   const t = useTranslate()
   const [showMap, setShowMap] = useState(true)
   const { primary, repairFor, duplicateRepair } = workflowStepGroups(nodes)
+  const stages = idleWorkflowStages(nodes, labelOf, defaultAgent)
   const steps = (
     <WorkbenchAutomationBar
-      stages={idleWorkflowStages(nodes, labelOf)}
+      stages={stages}
       selectedNodeId={selected}
       onSelectNode={onSelect}
       onInsertNode={onInsertNode}
@@ -93,6 +97,11 @@ export function WorkbenchWorkflowMap({
             edges
           }}
           kinds={new Map(nodes.map((node) => [node.id, stepKind[node.kind]]))}
+          agents={
+            new Map(
+              stages.flatMap((stage) => (stage.agent ? [[stage.id, stage.agent] as const] : []))
+            )
+          }
           selected={selected}
           onSelect={onSelect}
         />
