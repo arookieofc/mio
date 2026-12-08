@@ -1,7 +1,7 @@
 // node:sqlite stand-in for a Durable Object's SqlStorage and storage.transaction(async), with the
 // object semantics the adapter relies on: BEGIN is refused, a throwing transaction rolls back.
 import { DatabaseSync } from 'node:sqlite'
-import { ObjectSqliteDatabase, type ObjectSql } from '../src/object-database'
+import type { ObjectSql } from '../src/object-database'
 
 export function nodeObjectSql(db = new DatabaseSync(':memory:')): ObjectSql {
   return {

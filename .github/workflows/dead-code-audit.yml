@@ -1,0 +1,45 @@
+name: Dead code audit
+
+on:
+  schedule:
+    - cron: '30 6 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dead-code-audit-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  MIO_BACKGROUND_LAUNCH: '1'
+
+jobs:
+  knip:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - uses: ./.github/actions/install-node-dependencies
+        with:
+          native-runtime: node
+          node-version: '24'
+
+      - name: Run Knip dead-code audit
+        continue-on-error: true
+        shell: bash
+        run: |
+          mkdir -p tmp/dead-code-audit
+          pnpm run audit:dead-code -- --reporter json > tmp/dead-code-audit/knip-report.json 2> tmp/dead-code-audit/knip-stderr.log
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: dead-code-audit-report
+          path: tmp/dead-code-audit/
+          retention-days: 30
+          if-no-files-found: warn

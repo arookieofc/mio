@@ -1,3 +1,4 @@
+import { invariant } from '../../../shared/invariants/runtime-invariant'
 import type { MiodActivationRecord } from './miod-activation-record'
 import { MIOD_ACTIVATION_TRANSACTION_SCHEMA_VERSION } from './miod-activation-transaction-schema'
 import type { MiodActivateTransaction } from './miod-activation-transaction'
@@ -30,6 +31,10 @@ export function withMiodActivationIncumbentStopped(
   transaction: MiodActivateTransaction,
   now: Date
 ): MiodActivateTransaction {
+  invariant(
+    transaction.phase === 'prepared',
+    `cannot transition activation transaction to incumbent-stopped from ${transaction.phase}`
+  )
   return {
     ...transaction,
     phase: 'incumbent-stopped',
@@ -42,6 +47,14 @@ export function withMiodActivationSnapshot(
   state: 'captured' | 'empty',
   now: Date
 ): MiodActivateTransaction {
+  invariant(
+    transaction.phase === 'incumbent-stopped',
+    `cannot transition activation transaction to snapshot-captured from ${transaction.phase}`
+  )
+  invariant(
+    transaction.snapshot.state === 'pending',
+    `cannot capture activation snapshot twice (current state: ${transaction.snapshot.state})`
+  )
   return {
     ...transaction,
     phase: 'snapshot-captured',
@@ -55,6 +68,18 @@ export function withMiodActivationCandidateReady(
   recordAfter: MiodActivationRecord,
   now: Date
 ): MiodActivateTransaction {
+  invariant(
+    transaction.phase === 'snapshot-captured',
+    `cannot transition activation transaction to candidate-ready from ${transaction.phase}`
+  )
+  invariant(
+    transaction.snapshot.state !== 'pending',
+    'cannot mark candidate ready while snapshot verdict is still pending'
+  )
+  invariant(
+    recordAfter.active === transaction.candidateVersion,
+    `recordAfter.active (${String(recordAfter.active)}) must match candidateVersion (${transaction.candidateVersion})`
+  )
   return {
     ...transaction,
     phase: 'candidate-ready',

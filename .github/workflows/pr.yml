@@ -55,7 +55,11 @@ jobs:
             /config/scripts/git/pr-diff-base/git-pull-request-diff-base.mjs
             /package.json
             /README.md
+            /AGENTS.md
             /docs/readme/
+            /docs/STYLEGUIDE.md
+            /docs/agents-md-refs/
+            /docs/styleguide/
             /.github/scripts/check-root-directory-entries.mjs
             /.github/scripts/check-required-pr-context.mjs
             /.github/scripts/check-pull-request-job-timeouts.mjs
@@ -260,6 +264,10 @@ jobs:
       - name: Enforce dead design-system classes
         if: needs.code_paths.outputs.static_analysis == 'true'
         run: node node_modules/oxlint/bin/oxlint --config config/oxlint-dead-classes.json src/renderer
+
+      - name: Lint cloud packages and apps
+        if: needs.code_paths.outputs.static_analysis == 'true'
+        run: node node_modules/oxlint/bin/oxlint --config cloud/.oxlintrc.json --format github cloud/apps cloud/packages
 
       - name: Check Node runtime pin
         if: needs.code_paths.outputs.static_analysis == 'true'
@@ -495,6 +503,12 @@ jobs:
       - name: Verify the generated ACP protocol schema
         run: node config/scripts/acp/generate-protocol.mjs --check
 
+      - name: Verify plugin authoring skill references
+        run: node config/scripts/skills/bundle-generation/generate-plugin-authoring-skill-references.mjs --check
+
+      - name: Verify generated plugin schemas and docs
+        run: node config/scripts/plugin-authoring/generated-contracts/generate-plugin-schemas.mjs --check
+
       - name: Verify bundled skill guides
         run: node config/scripts/skills/bundle-generation/generate-bundled-skill-guides.mjs --check
 
@@ -620,73 +634,6 @@ jobs:
         env:
           MIO_BACKGROUND_LAUNCH: '1'
         run: pnpm run smoke:miod-terminal
-
-      - name: Verify the generated RPC params catalog
-        if: needs.code_paths.outputs.static_analysis == 'true'
-        run: node config/scripts/plugin-authoring/rpc-catalog/generate-rpc-params-catalog.mjs --check
-
-      - name: Verify the generated ACP protocol schema
-        if: needs.code_paths.outputs.static_analysis == 'true'
-        run: node config/scripts/acp/generate-protocol.mjs --check
-
-      - name: Verify bundled skill guides
-        if: needs.code_paths.outputs.static_analysis == 'true'
-        run: node config/scripts/skills/bundle-generation/generate-bundled-skill-guides.mjs --check
-
-      - name: Verify skill freshness manifest
-        if: needs.code_paths.outputs.static_analysis == 'true'
-        run: node config/scripts/skills/bundle-generation/generate-skill-bundle-manifest.mjs
-
-      - name: Verify localization catalogs
-        if: '!cancelled()'
-        id: localization-catalogs
-        background: true
-        env:
-          PREFLIGHT_PHASE_SELECTED: ${{ needs.code_paths.outputs.static_analysis == 'true' }}
-          PREFLIGHT_PRIOR_SUCCESS: ${{ job.status == 'success' }}
-        run: |
-          if [ "$PREFLIGHT_PHASE_SELECTED" != true ] || [ "$PREFLIGHT_PRIOR_SUCCESS" != true ]; then exit 0; fi
-          bun config/scripts/localization/catalog-validation/verify-localization-catalogs.mjs
-
-      - name: Verify localization coverage
-        if: needs.code_paths.outputs.static_analysis == 'true'
-        run: bun config/scripts/localization/source-extraction/audit-localization-coverage.mjs --check
-
-      - name: Verify startup and worktree localization coverage
-        if: needs.code_paths.outputs.static_analysis == 'true'
-        run: bun run verify:startup-worktree-localization-coverage
-
-      - name: Verify mobile localization
-        if: needs.code_paths.outputs.static_analysis == 'true'
-        run: bun config/scripts/localization/catalog-validation/verify-mobile-localization.mjs
-
-      - name: Verify mobile localization coverage
-        if: needs.code_paths.outputs.static_analysis == 'true'
-        run: bun run verify:mobile-localization-coverage
-
-      - wait: localization-catalogs
-
-      # Keep project declarations in .ts: skipLibCheck silently widened unresolved .d.ts names to any, hiding #1186 IPC breakage. See .github/CONTRIBUTING.md#type-declarations-prefer-ts-over-dts.
-      - name: Guard against project-owned .d.ts in preload/shared
-        if: needs.code_paths.outputs.static_analysis == 'true'
-        run: |
-          matches=$(find src/preload src/shared -name '*.d.ts' 2>/dev/null || true)
-          if [ -n "$matches" ]; then
-            echo "::error::Project-owned .d.ts files are not allowed under src/preload or src/shared."
-            echo "Move type declarations into a .ts file so skipLibCheck does not hide errors."
-            echo "See .github/CONTRIBUTING.md#type-declarations-prefer-ts-over-dts."
-            echo "Found:"
-            echo "$matches"
-            exit 1
-          fi
-
-      - name: Check feature wall asset budget
-        if: needs.code_paths.outputs.static_analysis == 'true'
-        run: node config/scripts/assets/feature-wall/check-feature-wall-assets.mjs
-
-      - name: Verify macOS entitlements
-        if: needs.code_paths.outputs.static_analysis == 'true'
-        run: node config/scripts/desktop-distribution/macos/verify-macos-entitlements.mjs
 
       - name: Test Mobile CI tools and runtime routing
         if: needs.code_paths.outputs.mobile_ci_tools == 'true'

@@ -6,17 +6,32 @@ import { pathToFileURL } from 'node:url'
 
 // Docs-only CI skips some media owners; check index paths because GitHub cannot render uncommitted docs-site/feature-wall assets.
 const TRANSLATED_README_DIR = path.join('docs', 'readme')
+const AGENT_DOC_DIRS = [path.join('docs', 'agents-md-refs'), path.join('docs', 'styleguide')]
+const ROOT_DOC_FILES = ['README.md', 'AGENTS.md', path.posix.join('docs', 'STYLEGUIDE.md')]
 const EXTERNAL_TARGET = /^(?:[a-z][a-z0-9+.-]*:|#|\/\/)/i
+const FENCED_CODE_BLOCK = /^(`{3,}|~{3,})[^\n]*\n[\s\S]*?^\1[ \t]*$/gm
 const HTML_ATTRIBUTE = /\b(src|srcset|href)\s*=\s*(?:"([^"]*)"|'([^']*)')/gi
 // CommonMark allows spaces and parentheses inside an angle-bracket destination.
 const MARKDOWN_LINK = /!?\[[^\]]*\]\((?:<([^<>\n]*)>|([^)\s]+))(?:\s+"[^"]*")?\)/g
 
+function collectMarkdownFiles(root, relativeDir) {
+  const entries = readdirSync(path.join(root, relativeDir), { withFileTypes: true })
+  const files = []
+  for (const entry of entries) {
+    const posixPath = path.posix.join(relativeDir.split(path.sep).join('/'), entry.name)
+    if (entry.isDirectory()) {
+      files.push(...collectMarkdownFiles(root, path.join(relativeDir, entry.name)))
+    } else if (entry.name.endsWith('.md')) {
+      files.push(posixPath)
+    }
+  }
+  return files.sort()
+}
+
 function readmeFiles(root) {
-  const translated = readdirSync(path.join(root, TRANSLATED_README_DIR))
-    .filter((name) => name.endsWith('.md'))
-    .sort()
-    .map((name) => path.posix.join('docs', 'readme', name))
-  return ['README.md', ...translated]
+  const translated = collectMarkdownFiles(root, TRANSLATED_README_DIR)
+  const agentDocs = AGENT_DOC_DIRS.flatMap((dir) => collectMarkdownFiles(root, dir))
+  return [...ROOT_DOC_FILES, ...translated, ...agentDocs]
 }
 
 // Bound ls-files to referenced pathspecs; full-tree output overflows the child buffer.
@@ -69,7 +84,8 @@ function* srcsetTargets(value) {
 }
 
 function* localTargets(markdown) {
-  for (const [, attribute, doubleQuoted, singleQuoted] of markdown.matchAll(HTML_ATTRIBUTE)) {
+  const stripped = markdown.replace(FENCED_CODE_BLOCK, '')
+  for (const [, attribute, doubleQuoted, singleQuoted] of stripped.matchAll(HTML_ATTRIBUTE)) {
     const value = doubleQuoted ?? singleQuoted
     // Only srcset lists candidates; each begins with its URL. src/href hold one whole URL.
     const targets = attribute.toLowerCase() === 'srcset' ? srcsetTargets(value) : [value.trim()]
@@ -79,7 +95,7 @@ function* localTargets(markdown) {
       }
     }
   }
-  for (const [, angleDestination, bareDestination] of markdown.matchAll(MARKDOWN_LINK)) {
+  for (const [, angleDestination, bareDestination] of stripped.matchAll(MARKDOWN_LINK)) {
     yield angleDestination ?? bareDestination
   }
 }

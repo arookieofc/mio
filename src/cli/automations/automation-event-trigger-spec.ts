@@ -262,7 +262,7 @@ export function formatAutomationTriggerOptions(
     if (source === 'webhook') {
       return WEBHOOK_TRIGGER_OPTIONS
     }
-    if (isGoogleTrigger({ source })) {
+    if (source === 'gmail' || source === 'calendar') {
       return bot && !heard?.includes(source)
         ? `${source}: none of these start ${bot.name}: Google is off for it. Its owner can turn it on with \`mio google bot "${bot.name}" --on\`.`
         : GOOGLE_TRIGGER_OPTIONS[source]

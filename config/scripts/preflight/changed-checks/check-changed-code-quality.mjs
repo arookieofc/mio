@@ -24,6 +24,18 @@ import {
   JS_PLUGIN_DISABLE_PATTERN,
   SECONDARY_SCAN_DISABLE_PATTERN
 } from './secondary-scan-directive-pattern.mjs'
+import {
+  findBackgroundLaunchViolations,
+  findTestFocusStealViolations,
+  findVagueModuleNames,
+  overlapsAddedLines
+} from './changed-code-policy-checks.mjs'
+export {
+  findBackgroundLaunchViolations,
+  findTestFocusStealViolations,
+  findVagueModuleNames,
+  overlapsAddedLines
+} from './changed-code-policy-checks.mjs'
 
 const CASTING_RULE = 'typescript/consistent-type-assertions'
 const CASTING_DISABLE_PATTERN =
@@ -66,6 +78,11 @@ export const OXLINT_SCANS = [
     args: ['--type-aware', '--config', 'config/oxlint-code-quality-type-aware.json']
   },
   {
+    // Gate added lines against unhandled/misused promises without blocking on legacy debt.
+    label: 'async promise safety',
+    args: ['--type-aware', '--config', 'config/oxlint-code-quality-async-safety.json']
+  },
+  {
     label: 'React Doctor',
     args: [
       '--config',
@@ -103,10 +120,6 @@ const SUPPRESSED_REACT_DOCTOR_DIAGNOSTICS = new Map([
     new Set(['mobile/src/session/use-mobile-session-startup.ts'])
   ]
 ])
-
-export function overlapsAddedLines(startLine, endLine, ranges) {
-  return ranges.some((range) => startLine <= range.end && endLine >= range.start)
-}
 
 function parseOxlintOutput(stdout, label) {
   const start = stdout.indexOf('{')
@@ -443,52 +456,6 @@ export function findCastingDirectivesMissingSafety(root, rangesByFile) {
   return findings
 }
 
-const VAGUE_MODULE_SEGMENT = /(?:^|[-_.])(?:helpers|utils|common|misc|shared-stuff)(?:[-_.]|$)/i
-const MODULE_FILE = /\.(?:[cm]?[jt]sx?|rs|py|go|java|kt|swift)$/i
-const ELECTRON_LAUNCH = /\b_?electron\s*\.\s*launch\s*\(/
-const BACKGROUND_LAUNCH_ENV = /(?:MIO|ORCA)_BACKGROUND_LAUNCH/
-
-export function findVagueModuleNames(files) {
-  return files
-    .filter(
-      (file) =>
-        MODULE_FILE.test(file) && file.split('/').some((part) => VAGUE_MODULE_SEGMENT.test(part))
-    )
-    .map((file) => ({
-      filename: file,
-      code: 'orca(module-naming)',
-      message:
-        'Name new modules after their domain responsibility, not helpers/utils/common/misc/shared-stuff.',
-      labels: [{ span: { line: 1 } }]
-    }))
-}
-
-export function findBackgroundLaunchViolations(root, rangesByFile) {
-  const findings = []
-  for (const [file, ranges] of rangesByFile) {
-    const absolutePath = path.join(root, file)
-    if (!existsSync(absolutePath)) {
-      continue
-    }
-    const source = readFileSync(absolutePath, 'utf8')
-    if (BACKGROUND_LAUNCH_ENV.test(source)) {
-      continue
-    }
-    source.split(/\r?\n/).forEach((text, index) => {
-      const line = index + 1
-      if (ELECTRON_LAUNCH.test(text) && overlapsAddedLines(line, line, ranges)) {
-        findings.push({
-          filename: file,
-          code: 'orca(background-launch)',
-          message: 'Pass MIO_BACKGROUND_LAUNCH=1 to agent-launched Electron apps.',
-          labels: [{ span: { line } }]
-        })
-      }
-    })
-  }
-  return findings
-}
-
 function isSuppressedDiagnostic(diagnostic, root) {
   const files = SUPPRESSED_REACT_DOCTOR_DIAGNOSTICS.get(diagnostic.code)
   return files?.has(normalizedDiagnosticPath(root, diagnostic.filename)) ?? false
@@ -610,7 +577,8 @@ export function main(
 
   for (const diagnostic of [
     ...moduleNameFindings,
-    ...findBackgroundLaunchViolations(root, rangesByFile)
+    ...findBackgroundLaunchViolations(root, rangesByFile),
+    ...findTestFocusStealViolations(root, rangesByFile)
   ]) {
     printDiagnostic(diagnostic, root)
     failures += 1

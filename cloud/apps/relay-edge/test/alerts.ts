@@ -5,7 +5,11 @@ import { evaluate } from '../src/alerts'
 let pass = 0
 let fail = 0
 const check = (name: string, ok: boolean, detail = '') => {
-  ok ? pass++ : fail++
+  if (ok) {
+    pass++
+  } else {
+    fail++
+  }
   console.log(`${ok ? 'PASS' : 'FAIL'} ${name} ${detail}`)
 }
 

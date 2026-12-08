@@ -386,6 +386,10 @@ pub struct AdapterProcess {
 }
 
 impl AdapterProcess {
+    pub(crate) fn new(child: Child, owns_group: bool) -> Self {
+        Self { child, owns_group }
+    }
+
     pub(crate) fn id(&self) -> Option<u32> {
         self.child.id()
     }
@@ -559,10 +563,10 @@ async fn spawn_adapter(
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
         .kill_on_drop(true);
-    let mut child = AdapterProcess {
-        child: cmd.spawn().map_err(|e| IdeError::unavailable(format!("failed to start {}: {e}", binary.display())))?,
-        owns_group: spec.adapter == "rdbg",
-    };
+    let mut child = AdapterProcess::new(
+        cmd.spawn().map_err(|e| IdeError::unavailable(format!("failed to start {}: {e}", binary.display())))?,
+        spec.adapter == "rdbg",
+    );
     let (program_sink, program_output) = if SHARES_STDIO.contains(&spec.adapter.as_str()) {
         let (tx, rx) = tokio::sync::mpsc::unbounded_channel();
         (Some(tx), Some(rx))

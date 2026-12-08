@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { Base64Url32ByteSchema, EpochMsSchema, OpaqueIdSchema, RelayHostIdSchema } from './wire-scalars.js'
+import { Base64Url32ByteSchema, EpochMsSchema, OpaqueIdSchema } from './wire-scalars.js'
 
 export const INVITE_STATE = {
   AVAILABLE: 'available',
@@ -39,11 +39,6 @@ export const InviteRecordSchema = z
   })
 
 export type InviteRecord = z.infer<typeof InviteRecordSchema>
-
-function withoutLease(invite: InviteRecord): InviteRecord {
-  const { reservationId: _reservationId, reservationExpiresAt: _reservationExpiresAt, ...rest } = invite
-  return rest
-}
 
 export const TokenFamilySchema = z
   .object({
