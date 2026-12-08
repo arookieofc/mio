@@ -15,6 +15,7 @@ import type { RuntimeEnvironmentSource } from '../remote-runtime/host-catalog/ru
 import type { GlobalSettings } from '../settings/global-settings-types'
 import type { Repo } from '../repository/repo-types'
 import { annotateManagedMiodExecutionHosts } from './managed-miod-execution-host'
+import { getLocalProxyRuntimeEnvironmentId } from './local-proxy-runtime-environment'
 import { getSshConnectionHealth, type EphemeralVmHostLifecycle } from './execution-host-health'
 import { applyEphemeralVmHostLifecycles } from './execution-host-vm-lifecycle'
 import type {
@@ -117,6 +118,8 @@ export function buildExecutionHostRegistry(args: {
   localHostLabelIsDefault?: boolean
   /** VM runtime records by the server they host; their lifecycle outranks transport health. */
   ephemeralVmHosts?: readonly EphemeralVmHostLifecycle[]
+  /** Internal local-daemon proxy id (Tauri) that folds into the local host instead of a remote row. */
+  localProxyEnvironmentId?: string
 }): ExecutionHostRegistryEntry[] {
   const hosts = new Map<ExecutionHostId, ExecutionHostRegistryEntry>()
   hosts.set(LOCAL_EXECUTION_HOST_ID, {
@@ -216,18 +219,61 @@ export function buildExecutionHostRegistry(args: {
     sshConnectionStates: args.sshConnectionStates
   })
   applyEphemeralVmHostLifecycles(hosts, args.ephemeralVmHosts, args.runtimeStatusByEnvironmentId)
+  foldLocalProxyRuntimeHost(
+    hosts,
+    args.localProxyEnvironmentId ?? getLocalProxyRuntimeEnvironmentId()
+  )
 
   const overrides = args.hostLabelOverrides
   if (!overrides || overrides.size === 0) {
     return [...hosts.values()]
   }
+  const resolvedLocalOverride = overrides.get(LOCAL_EXECUTION_HOST_ID)
   return [...hosts.values()].map((host) => {
     // A rename on a merged-away alias still names the merged row.
     const label =
       overrides.get(host.id) ??
+      (host.mergedIntoHostId === LOCAL_EXECUTION_HOST_ID ? resolvedLocalOverride : undefined) ??
       host.aliasHostIds?.map((aliasHostId) => overrides.get(aliasHostId)).find(Boolean)
     return label
-      ? { ...host, label, ...(host.kind === 'local' ? { isDefaultLocalLabel: false } : {}) }
+      ? {
+          ...host,
+          label,
+          ...(host.kind === 'local' || host.mergedIntoHostId === LOCAL_EXECUTION_HOST_ID
+            ? { isDefaultLocalLabel: false }
+            : {})
+        }
       : host
+  })
+}
+
+function foldLocalProxyRuntimeHost(
+  hosts: Map<ExecutionHostId, ExecutionHostRegistryEntry>,
+  localProxyEnvironmentId: string | undefined
+): void {
+  const normalized = normalizeHostPart(localProxyEnvironmentId)
+  if (!normalized) {
+    return
+  }
+  const proxyHostId = toRuntimeExecutionHostId(normalized)
+  const localHost = hosts.get(LOCAL_EXECUTION_HOST_ID)
+  const proxyHost = hosts.get(proxyHostId)
+  if (!localHost || !proxyHost) {
+    return
+  }
+  const existingAliases = localHost.aliasHostIds ?? []
+  hosts.set(LOCAL_EXECUTION_HOST_ID, {
+    ...localHost,
+    aliasHostIds: existingAliases.includes(proxyHostId)
+      ? existingAliases
+      : [...existingAliases, proxyHostId]
+  })
+  hosts.set(proxyHostId, {
+    ...proxyHost,
+    label: localHost.label,
+    detail: localHost.detail,
+    health: 'local',
+    isDefaultLocalLabel: localHost.isDefaultLocalLabel,
+    mergedIntoHostId: LOCAL_EXECUTION_HOST_ID
   })
 }

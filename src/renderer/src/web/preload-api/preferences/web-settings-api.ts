@@ -25,6 +25,8 @@ import {
 import { noopUnsubscribe } from '../web-storage'
 import { createTauriNativeAgentAwakeApi } from '../../tauri-native-agent-awake-api'
 import { syncTauriMinimizeToTray } from '../../tauri-native-tray-close'
+import { isTauriNativeHost } from '../../tauri-native-host'
+import { getTauriRuntimeEnvironmentId } from '../../tauri-runtime-startup'
 
 export function createWebSettingsApi(): Pick<Partial<PreloadApi>, 'agentAwake'> & {
   settings: Partial<WebSettingsApi>
@@ -99,9 +101,17 @@ export function createWebSettingsApi(): Pick<Partial<PreloadApi>, 'agentAwake'> 
       },
       setActiveRuntimeEnvironmentPreference: async ({ environmentId }) => {
         const requestedEnvironmentId = environmentId?.trim() || null
-        const activeRuntimeEnvironmentId = requestedEnvironmentId
-          ? resolveEnvironment(requestedEnvironmentId).id
-          : null
+        const activeRuntimeEnvironmentId = isTauriNativeHost()
+          ? requestedEnvironmentId
+            ? (
+                await window.api.runtimeEnvironments.resolve({
+                  selector: requestedEnvironmentId
+                })
+              ).id
+            : (getTauriRuntimeEnvironmentId() ?? null)
+          : requestedEnvironmentId
+            ? resolveEnvironment(requestedEnvironmentId).id
+            : null
         const next = mergeSettings(getStoredSettings(), {
           activeRuntimeEnvironmentId
         })

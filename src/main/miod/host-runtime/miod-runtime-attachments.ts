@@ -34,6 +34,18 @@ export async function attachMiodRuntimeServices(args: {
   args.attachAccounts()
   const { startMiodSshHost } = await import('./miod-ssh-host')
   startMiodSshHost({ runtime, store, registerCleanup })
+  const [{ onRuntimeEnvironmentStatusSnapshot }, { resetRuntimeEnvironmentStatusOwners }] =
+    await Promise.all([
+      import('../../ipc/runtime-environments/status/runtime-environment-status-owner'),
+      import('../../ipc/runtime-environments/connections/runtime-environment-request-connections')
+    ])
+  const unsubRuntimeEnvironmentStatus = onRuntimeEnvironmentStatusSnapshot((snapshot) => {
+    runtime.notifyRuntimeEnvironmentStatusChanged(snapshot)
+  })
+  registerCleanup(() => {
+    unsubRuntimeEnvironmentStatus()
+    resetRuntimeEnvironmentStatusOwners()
+  })
   const { wireGitHubIssueLinkTitleFill } =
     await import('../../github/workspace-links/github-issue-link-title-wiring')
   registerCleanup(wireGitHubIssueLinkTitleFill(store, runtime))

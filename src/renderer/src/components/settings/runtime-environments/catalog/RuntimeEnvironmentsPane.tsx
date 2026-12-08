@@ -27,6 +27,7 @@ import { useRuntimeEnvironmentCatalog } from './use-runtime-environment-catalog'
 import { useRuntimeEnvironmentConnectionActions } from './use-runtime-environment-connection-actions'
 import { useRuntimeEnvironmentMutationActions } from './use-runtime-environment-mutation-actions'
 import { LOCAL_RUNTIME_VALUE, NO_RUNTIME_VALUE } from './runtime-environment-selection'
+import { isTauriLocalRuntimeEnvironmentId } from '@/web/tauri-runtime-startup'
 
 type RuntimeEnvironmentsPaneProps = {
   settings: GlobalSettings
@@ -139,8 +140,13 @@ export function RuntimeEnvironmentsPane({
     }
   }, [dialog, managedReload])
 
+  const effectiveActiveRuntimeEnvironmentId = isTauriLocalRuntimeEnvironmentId(
+    settings.activeRuntimeEnvironmentId
+  )
+    ? null
+    : settings.activeRuntimeEnvironmentId
   const activeValue =
-    settings.activeRuntimeEnvironmentId ??
+    effectiveActiveRuntimeEnvironmentId ??
     (allowLocalRuntime ? LOCAL_RUNTIME_VALUE : NO_RUNTIME_VALUE)
   const isBusy =
     isSaving ||
@@ -149,7 +155,7 @@ export function RuntimeEnvironmentsPane({
     removingId !== null ||
     disconnectingId !== null
   const removingActiveServer = pendingRemove
-    ? isRuntimeEnvironmentRemovalBlocked(settings.activeRuntimeEnvironmentId, pendingRemove.id)
+    ? isRuntimeEnvironmentRemovalBlocked(effectiveActiveRuntimeEnvironmentId, pendingRemove.id)
     : false
   const searchEntry = canGeneratePairingUrl
     ? getRuntimeEnvironmentsSearchEntry()
@@ -208,7 +214,7 @@ export function RuntimeEnvironmentsPane({
         <RuntimeServerList
           environments={environments}
           detailsByEnvironmentId={detailsByEnvironmentId}
-          activeRuntimeEnvironmentId={settings.activeRuntimeEnvironmentId}
+          activeRuntimeEnvironmentId={effectiveActiveRuntimeEnvironmentId}
           remoteServerUpdates={remoteServerUpdates}
           remoteServerUpdatesRunning={remoteServerUpdatesRunning}
           connectingId={connectingId}

@@ -7,6 +7,7 @@ import type {
   WorktreeStartupLaunch
 } from '../../worktree/creation/launch-types'
 import type { PortForwardEntry, SshConnectionState, UnrestoredPortForward } from '../ssh/ssh-types'
+import type { RuntimeHostStatusSnapshot } from '../host-status/runtime-host-status'
 import type { TerminalSideEffectBatch } from '../../terminal/output/terminal-side-effect-facts'
 import type { RuntimeNativeChatLaunchDraftResolution } from './runtime-session-contracts'
 import type { RuntimeNavigationTarget } from './runtime-navigation'
@@ -76,6 +77,7 @@ export type RuntimeClientEvent =
       forwards: PortForwardEntry[]
       unrestored?: UnrestoredPortForward[]
     }
+  | { type: 'runtimeEnvironmentStatusChanged'; snapshot: RuntimeHostStatusSnapshot }
   | {
       type: 'worktreeTerminalSleepState'
       worktreeId: string

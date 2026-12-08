@@ -5,6 +5,18 @@ const manualDisconnectReasons = new Map<string, string>()
 /** Environment id → how many times the user has disconnected it; a later reconnect keeps it. */
 const manualDisconnects = new Map<string, number>()
 
+export function markRuntimeEnvironmentManuallyDisconnected(
+  environmentId: string,
+  reason: string = RUNTIME_MANUALLY_DISCONNECTED_MESSAGE
+): void {
+  manualDisconnectReasons.set(environmentId, reason)
+  manualDisconnects.set(environmentId, (manualDisconnects.get(environmentId) ?? 0) + 1)
+}
+
+export function clearRuntimeEnvironmentManualDisconnect(environmentId: string): void {
+  manualDisconnectReasons.delete(environmentId)
+}
+
 export function isRuntimeEnvironmentManuallyDisconnected(environmentId: string): boolean {
   return manualDisconnectReasons.has(environmentId)
 }

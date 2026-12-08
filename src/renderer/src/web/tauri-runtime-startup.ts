@@ -1,6 +1,7 @@
 import { invokeNative, isTauriNativeHost } from './tauri-native-host'
 import { parseWebPairingInput } from './pairing/web-pairing'
 import type { GlobalSettings } from '../../../shared/settings/global-settings-types'
+import { setLocalProxyRuntimeEnvironmentId } from '../../../shared/execution-host/local-proxy-runtime-environment'
 import { readJson, writeJson, SETTINGS_STORAGE_KEY } from './preload-api/web-storage'
 import {
   hasStoredUserSettings,
@@ -22,6 +23,16 @@ let nativeRuntimeEnvironmentId: string | undefined
 
 export function getTauriRuntimeEnvironmentId(): string | undefined {
   return nativeRuntimeEnvironmentId
+}
+
+export function isTauriLocalRuntimeEnvironmentId(
+  environmentId: string | null | undefined
+): boolean {
+  return Boolean(
+    isTauriNativeHost() &&
+    nativeRuntimeEnvironmentId &&
+    environmentId === nativeRuntimeEnvironmentId
+  )
 }
 
 export function isTauriWorkflowCommandHost(environmentId: string | undefined): boolean {
@@ -82,26 +93,29 @@ export async function initializeTauriRuntime(): Promise<void> {
       throw new Error('The local runtime did not provide a runtime pairing offer.')
     }
     // Import before mounting: never reconnect to a stale port/key from the previous launch.
+    const previousEnvironment = readStoredWebRuntimeEnvironment()
     const environment = createStoredWebRuntimeEnvironment({
       name: 'Mio Local',
       offer,
-      previousEnvironment: readStoredWebRuntimeEnvironment()
+      previousEnvironment
     })
     closeActiveRuntimeClients()
     nativeRuntimeEnvironmentId = environment.id
+    setLocalProxyRuntimeEnvironmentId(environment.id)
     manuallyDisconnectedEnvironmentIds.clear()
     webRuntimeState.activeEnvironment = environment
     saveStoredWebRuntimeEnvironment(environment)
     // Tauri owns the paired runtime, so local workspace rows must route through it rather than the
-    // browser-only local/SSH transport. Persist this before App mounts and hydrates its catalogs.
-    // Why partitioned write: bootstrap owns the fresh pairing (a creation flow with no source row),
-    // so it stores the id directly instead of routing through the global setting readers.
+    // browser-only local/SSH transport. Preserve an explicit remote-server default if the user set one.
     const rawStoredSettings = window.localStorage.getItem(SETTINGS_STORAGE_KEY)
     const hadUserSettingsBeforeBootstrap = hasStoredUserSettings(rawStoredSettings)
     const storedSettings = readJson<Partial<GlobalSettings>>(SETTINGS_STORAGE_KEY, {})
+    const existingActiveId = storedSettings[ACTIVE_RUNTIME_ENVIRONMENT_ID_KEY]?.trim() || null
+    const shouldPointToLocalProxy =
+      !existingActiveId || existingActiveId === previousEnvironment?.id
     writeJson(SETTINGS_STORAGE_KEY, {
       ...storedSettings,
-      [ACTIVE_RUNTIME_ENVIRONMENT_ID_KEY]: environment.id
+      ...(shouldPointToLocalProxy ? { [ACTIVE_RUNTIME_ENVIRONMENT_ID_KEY]: environment.id } : {})
     })
     await runFirstRunOrcaAutoImport(hadUserSettingsBeforeBootstrap)
   } catch (error) {

@@ -8,6 +8,7 @@ import type {
   SshConnectionState,
   UnrestoredPortForward
 } from '../../../shared/remote-runtime/ssh/ssh-types'
+import type { RuntimeHostStatusSnapshot } from '../../../shared/remote-runtime/host-status/runtime-host-status'
 import { getPublicSshState } from '../hosts/platform-probe/public-ssh-state'
 import { splitWorktreeId } from '../../../shared/worktree/id'
 import { RuntimeEmulatorBinding } from '../emulator/runtime-emulator-binding'
@@ -83,6 +84,10 @@ export abstract class MioRuntimeWithNotifySshStateChanged extends RuntimeEmulato
       forwards,
       ...(unrestored ? { unrestored } : {})
     })
+  }
+
+  notifyRuntimeEnvironmentStatusChanged(snapshot: RuntimeHostStatusSnapshot): void {
+    this.emitClientEvent({ type: 'runtimeEnvironmentStatusChanged', snapshot })
   }
 
   notifySshRelayReady(targetId: string): void {
