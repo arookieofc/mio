@@ -13,7 +13,6 @@ import { BotTidyUpSection } from '../../settings/bots/BotTidyUpSection'
 import { BotToolsSection } from '../../settings/bots/BotToolsSection'
 import { botFolderDisplay } from '../bot-presentation'
 import { BotComputerPage } from './BotComputerPage'
-import { BotMemoryTopicFiles } from './BotMemoryTopicFiles'
 import type { BotSettingsPlace } from './bot-settings-place'
 import { BotSharingPage } from './BotSharingPage'
 import { BotWhoCanAskPage } from './BotWhoCanAskPage'
@@ -69,9 +68,7 @@ export function BotSettingsSubpage({
           home={home}
           defaultTab={place.memoryTab === 'history' ? 'history' : 'facts'}
           onOpenAsFile={() => openBotHomeFileTab(bot, home, 'MEMORY.md')}
-        >
-          <BotMemoryTopicFiles bot={bot} home={home} />
-        </BotMemoryBody>
+        />
       ) : (
         <NoHome bot={bot} />
       )

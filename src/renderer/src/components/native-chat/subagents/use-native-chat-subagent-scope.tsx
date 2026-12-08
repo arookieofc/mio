@@ -38,6 +38,7 @@ import {
 } from './NativeChatSubagentSheetHeader'
 import { NativeChatSubagentViewBar } from './NativeChatSubagentViewBar'
 import { NativeChatSubagentPrompt } from './NativeChatSubagentPrompt'
+import { NativeChatSubagentSheetHandoff } from './NativeChatSubagentSheet'
 import { nativeChatSubagentHandoff } from './native-chat-subagent-handoff'
 import {
   projectionBesideStreamedText,
@@ -249,7 +250,9 @@ export function useNativeChatSubagentScope({
               onShow={() => view.sheet?.showWaiting(sheetWaiting)}
             />
           ) : null}
-          {handoff?.prompt ? (
+          {view?.sheet && handoff ? (
+            <NativeChatSubagentSheetHandoff agentId={agentId} metadata={handoff} />
+          ) : handoff?.prompt ? (
             <NativeChatSubagentPrompt agentId={agentId} prompt={handoff.prompt} />
           ) : null}
         </>
