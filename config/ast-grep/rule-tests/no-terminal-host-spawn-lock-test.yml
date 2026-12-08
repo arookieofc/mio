@@ -1,0 +1,39 @@
+id: no-terminal-host-spawn-lock
+valid:
+  - |-
+    struct DaemonState {
+        spawn_gate: Mutex<SpawnGate>,
+    }
+  - |-
+    struct DaemonState {
+        session_lock: Mutex<()>,
+    }
+  - |-
+    let spawn_lock = Mutex::new(());
+  - |-
+    struct DaemonState {
+        spawn_lock: RwLock<()>,
+    }
+  - |-
+    struct DaemonState {
+        respawn_lock: Mutex<()>,
+    }
+invalid:
+  - |-
+    struct DaemonState {
+        spawn_lock: Mutex<SpawnGate>,
+    }
+  - |-
+    pub struct HostState {
+        spawn_lock: Mutex<()>,
+    }
+  - |-
+    struct DaemonState {
+        pub spawn_lock: Mutex<SpawnGate>,
+    }
+  - |-
+    struct DaemonState {
+        token: String,
+        spawn_lock: Mutex<SpawnGate>,
+        sessions: Mutex<HashMap<String, Arc<PtySession>>>,
+    }

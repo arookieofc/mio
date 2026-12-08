@@ -1,0 +1,29 @@
+# Upstream #53472 (0d4d5a20abf, 2026-11-30) introduced the Rust terminal host
+# with a spawn_lock: Mutex<()> state field serializing session spawns against
+# idle retirement, and the same day #53566 (00c878f7611) reworked it into
+# spawn_lock: Mutex<SpawnGate> with a retiring gate so a committed retirement
+# could not race a createOrAttach. #55278 (c721a8bdb0a, 2026-12-03) rewrote
+# the host thin and deleted the whole DaemonState retirement machinery (with
+# session.rs, protocol.rs, and spawn_admission.rs), and the spawn_lock field
+# name has been extinct upstream ever since, whole tree. The live
+# TerminalSpawnGate in the TypeScript daemon admission layer is a different
+# concept that never owned this field name. This fork has no Rust terminal
+# host (native/ holds only windows-agent-hook and windows-cli-launcher), so a
+# spawn_lock field can only arrive by porting the abandoned pre-#55278 host
+# generation instead of the current thin host.
+id: no-terminal-host-spawn-lock
+language: rust
+severity: error
+message: |
+  This spawn_lock state field is the retired terminal-host retirement gate:
+  upstream #53472 (0d4d5a20abf) added it as Mutex<()>, #53566 (00c878f7611)
+  reworked it into Mutex<SpawnGate> with a retiring flag, and #55278
+  (c721a8bdb0a) deleted it in the thin-host rewrite; the field name is
+  extinct upstream. Port the current thin host instead of the abandoned
+  spawn-gate generation.
+note: 'If the field is genuinely needed again, add `// ast-grep-ignore: no-terminal-host-spawn-lock -- <reason>` above the match.'
+rule:
+  kind: field_declaration
+  regex: '^(pub )?spawn_lock: Mutex<'
+files:
+  - '**/native/**'
