@@ -1,0 +1,45 @@
+# Upstream #54377 (3bc95e9d4f5, 2026-12-01) cleared a batch of Dependabot
+# advisories by forcing every tar in the root workspace to 8.0.2 with a blanket
+# range override ('tar@>=7.5.22 <8.0.0': ^8.0.2) and a package.json bump to
+# 8.0.2. tar 8 removed the streaming tar.extract({ cwd }) API that node-gyp and
+# app-builder-lib still call, so the lock, package, native-smoke, and
+# persistence CI jobs failed on main with 'TypeError: extract needs input or
+# file'. #54424 (08d20624f0c, 2026-12-01) reverted the override and restored
+# tar 7.5.22 the same day. #55709 (a6283953558, 2026-12-03) re-landed tar 8
+# properly: scoped per-consumer overrides ('app-builder-lib@26.15.3>tar',
+# 'node-gyp@12.4.0>tar') and a patchedDependencies entry whose patch restores
+# the streaming extract API. The blanket range override has stayed dead in
+# every build workspace since; upstream keeps one only in docs/site, which
+# builds no native code. Do not reintroduce it in a workspace whose install
+# graph feeds node-gyp or app-builder-lib.
+id: no-blanket-tar-range-override
+language: yaml
+severity: error
+message: |
+  This is the blanket tar range override from upstream #54377 (3bc95e9d4f5):
+  a range-selector key forces every tar in the workspace to one version, but
+  tar 8 removed the streaming tar.extract({ cwd }) API that node-gyp and
+  app-builder-lib still call ('TypeError: extract needs input or file'),
+  breaking the lock, package, native-smoke, and persistence CI jobs.
+  #54424 (08d20624f0c) reverted the override and #55709 (a6283953558)
+  re-landed tar 8 with scoped per-consumer overrides
+  ('app-builder-lib@26.15.3>tar', 'node-gyp@12.4.0>tar') plus a
+  patchedDependencies compat patch. Scope the override to the consumers that
+  still need tar 7.x and patch what breaks instead of blanket-forcing a range.
+note: 'If a blanket tar range override is genuinely wanted, add `# ast-grep-ignore: no-blanket-tar-range-override -- <reason>` above the match.'
+files:
+  - pnpm-workspace.yaml
+  - cloud/pnpm-workspace.yaml
+  - config/audit-tools/pnpm-workspace.yaml
+  - mobile/pnpm-workspace.yaml
+rule:
+  any:
+    - all:
+        - kind: single_quote_scalar
+        - regex: '^.{0,1}tar@[><=~^]'
+    - all:
+        - kind: double_quote_scalar
+        - regex: '^.{0,1}tar@[><=~^]'
+    - all:
+        - kind: plain_scalar
+        - regex: '^.{0,1}tar@[><=~^]'
