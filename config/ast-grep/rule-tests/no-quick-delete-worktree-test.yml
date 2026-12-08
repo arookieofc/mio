@@ -1,0 +1,36 @@
+id: no-quick-delete-worktree
+valid:
+  - |
+    const flow = pickRemovalFlow(entry)
+  - |
+    const next = resetDeleteState(state)
+invalid:
+  - |
+    const retiredNoQuickDeleteWorktree = {
+      ClearWorktreeDeleteState: 1,
+      WorktreeRemovalAction: 1,
+      getWorktreeRemovalAction: 1,
+      openWorktreeRemovalModal: 1,
+    }
+  - |
+    const action = getWorktreeRemovalAction(row)
+  - |
+    openWorktreeRemovalModal(id)
+  - |
+    const cleared = ClearWorktreeDeleteState
+---
+id: no-quick-delete-worktree-tsx
+valid:
+  - |
+    export const Row = ({ id }: { id: string }) => <li>{id}</li>
+  - |
+    export const Icon = ({ name }: { name: string }) => <i data-icon={name} />
+invalid:
+  - |
+    const retiredNoQuickDeleteWorktree = {
+      getWorktreeRemovalAction: 1,
+      handleQuickDelete: 1,
+      openWorktreeRemovalModal: 1,
+    }
+  - |
+    const btn = <button onClick={handleQuickDelete}>delete</button>
