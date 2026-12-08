@@ -1,0 +1,34 @@
+# Upstream hid branch names behind a workspace card property and
+# reverted it the same day. 3dd281eb8e9e (2026-05-23) added the
+# showBranch / showChildBranch / showChildRepoBadge workspace card
+# properties to the settings menu and persistence, and bea744b7e4d
+# (#2740, 2026-05-23, revert of "Hide branch names behind workspace
+# card property") removed them. The branch property vocabulary
+# never came back. Fork and upstream grep clean for these ids
+# today.
+id: no-workspace-card-branch-property
+language: tsx
+severity: error
+message: |
+  This is the same-day-reverted workspace card branch property
+  vocabulary: 3dd281eb8e9e added the showBranch toggle set and
+  #2740 (bea744b7e4d) removed them. Keep showing branch names
+  with the live card layout instead of the property toggles.
+note: 'If the workspace card branch property toggles is genuinely needed again, add `// ast-grep-ignore: no-workspace-card-branch-property -- <reason>` above the match.'
+files:
+  - '**/src/main/**'
+  - '**/src/renderer/src/components/sidebar/**'
+  - '**/src/renderer/src/store/slices/**'
+  - '**/src/shared/**'
+rule:
+  any:
+    - kind: identifier
+      regex: '^(showBranch|showChildBranch|showChildRepoBadge)$'
+    - kind: property_identifier
+      regex: '^(showBranch|showChildBranch|showChildRepoBadge)$'
+    - kind: shorthand_property_identifier
+      regex: '^(showBranch|showChildBranch|showChildRepoBadge)$'
+    - kind: shorthand_property_identifier_pattern
+      regex: '^(showBranch|showChildBranch|showChildRepoBadge)$'
+    - kind: type_identifier
+      regex: '^(showBranch|showChildBranch|showChildRepoBadge)$'
