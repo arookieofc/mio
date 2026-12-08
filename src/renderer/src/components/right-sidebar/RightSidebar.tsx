@@ -24,6 +24,7 @@ import {
   computeMaxRightSidebarPanelWidth,
   RIGHT_SIDEBAR_SIDE_ACTIVITY_BAR_WIDTH as ACTIVITY_BAR_SIDE_WIDTH
 } from './layout/right-sidebar-width'
+import { APP_RAIL_WIDTH } from '@/components/app-rail/app-rail-layout'
 import { useTranslate } from '@/i18n/use-translate'
 import { useUiLanguageRevision } from '@/i18n/use-ui-language-revision'
 import { RightSidebarPanelContent } from './right-sidebar-panel-content'
@@ -51,11 +52,14 @@ import { selectWorktreeCreationSurfaceShown } from '@/lib/workspace/creation/wor
 function RightSidebarInner({
   defaultSide,
   leftDock,
-  rightDock
+  rightDock,
+  rightRailDock
 }: {
   defaultSide: ActivityBarSide
   leftDock: HTMLElement | null
   rightDock: HTMLElement | null
+  /** Defined (`null` while AppRail mounts, then its tools dock element) when AppRail hosts right-docked tools. */
+  rightRailDock?: HTMLElement | null
 }): React.JSX.Element {
   const t = useTranslate()
   const [panelHost] = useState(() => {
@@ -182,6 +186,7 @@ function RightSidebarInner({
     }
   }, [focusVaultSearch])
 
+  const rightInAppRail = rightRailDock !== undefined
   const leftItems = visibleItems.filter(
     (item) => activityBarSideFor(item.id, sideById, defaultSide) === 'left'
   )
@@ -189,9 +194,12 @@ function RightSidebarInner({
     (item) => activityBarSideFor(item.id, sideById, defaultSide) === 'right'
   )
   const activityBarSideWidth = vertical
-    ? (Number(leftItems.length > 0 || (hiddenActiveItem !== undefined && onLeft)) +
-        Number(rightItems.length > 0 || (hiddenActiveItem !== undefined && !onLeft))) *
-      ACTIVITY_BAR_SIDE_WIDTH
+    ? Number(leftItems.length > 0 || (hiddenActiveItem !== undefined && onLeft)) *
+        ACTIVITY_BAR_SIDE_WIDTH +
+      (rightInAppRail
+        ? APP_RAIL_WIDTH
+        : Number(rightItems.length > 0 || (hiddenActiveItem !== undefined && !onLeft)) *
+          ACTIVITY_BAR_SIDE_WIDTH)
     : 0
   const windowWidth = useWindowWidth()
   const maxWidth = computeMaxRightSidebarPanelWidth(windowWidth, activityBarSideWidth)
@@ -275,7 +283,8 @@ function RightSidebarInner({
   const closeButton = rightSidebarOpen ? <RightSidebarToggle side={side} /> : null
   const renderRail = (
     railSide: ActivityBarSide,
-    dock: HTMLElement | null
+    dock: HTMLElement | null,
+    inAppRail = false
   ): React.ReactPortal | null =>
     vertical && dock
       ? createPortal(
@@ -287,6 +296,7 @@ function RightSidebarInner({
             hiddenActiveItem={rightSidebarOpen && side === railSide ? hiddenActiveItem : undefined}
             isBotPage={isBotPage}
             checksStatus={checksStatus}
+            inAppRail={inAppRail}
             onSelect={selectActivityTab}
             onUseTop={() => setActivityBarPosition('top')}
             onMoveItem={setSide}
@@ -378,7 +388,7 @@ function RightSidebarInner({
     >
       {createPortal(panel, panelHost)}
       {renderRail('left', leftDock)}
-      {renderRail('right', rightDock)}
+      {renderRail('right', rightInAppRail ? rightRailDock : rightDock, rightInAppRail)}
       {vertical ? <SideActivityDragOverlay items={visibleItems} /> : null}
     </DndContext>
   )

@@ -204,6 +204,7 @@ export function AppWorkspaceShell(props: {
   const toolsOnLeft = layout.toolsOnLeft
   const [leftToolsDock, setLeftToolsDock] = useState<HTMLDivElement | null>(null)
   const [rightToolsDock, setRightToolsDock] = useState<HTMLDivElement | null>(null)
+  const [rightRailToolsDock, setRightRailToolsDock] = useState<HTMLDivElement | null>(null)
   const toolsSidebar = layout.showRightSidebarControls ? (
     <RecoverableRenderErrorBoundary
       boundaryId="right-sidebar"
@@ -223,6 +224,7 @@ export function AppWorkspaceShell(props: {
         defaultSide={layout.toolsSidebarSide}
         leftDock={leftToolsDock}
         rightDock={rightToolsDock}
+        rightRailDock={layout.appRailVisible ? rightRailToolsDock : undefined}
       />
     </RecoverableRenderErrorBoundary>
   ) : null
@@ -386,6 +388,7 @@ export function AppWorkspaceShell(props: {
               <AppRail
                 listVisible={layout.showSidebar && layout.sidebarOpen}
                 style={layout.leftSidebarStyle}
+                toolsDockRef={setRightRailToolsDock}
               />
             </AppRailPopupSide.Provider>
           </div>
